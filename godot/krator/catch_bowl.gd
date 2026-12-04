@@ -85,7 +85,7 @@ var _ride_pts: Array[Vector3] = []
 var _ride_i := 0
 var minute := 15.6 * 60.0
 var clock_rate := 0.0
-var _saved_rate := 60.0
+var _saved_rate := 1.0              # (the clock's 1x; it was 60: a 24-minute day)
 var _gi_on := false
 var _flora_vis := true
 var _builds_vis := true
@@ -1698,7 +1698,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _update_sky_clock(dt: float) -> void:
 	if clock_rate > 0.0 and dt > 0.0:
-		minute += (dt * clock_rate) / 60.0
+		minute += dt * clock_rate * KGamePace.game_min_per_s()    # (one game day for every scene, clock.day_real_min real minutes at 1x (the Sim master's ruling, 2026-12-04; KGamePace reads it); clock_rate the step)
 	if sky_node != null:
 		var hr := fposmod(minute, 1440.0) / 60.0
 		var day_off := floorf(minute / 1440.0)

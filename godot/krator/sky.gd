@@ -15,7 +15,8 @@ const SKY_HALF := preload("res://shaders/sky_half.gdshader")
 @export var hour := 6.0                        # game start: sunrise
 @export var day := 0.0                         # days since game start
 @export var running := false
-@export var day_seconds := 4320.0              # a 72-minute day (core/clock)
+## real seconds a game day at 1x: one game day for every scene, clock.day_real_min real minutes at 1x (the Sim master's ruling, 2026-12-04; KGamePace reads it). It was 4320 (a 72-minute day, core/clock)
+@export var day_seconds: float = KGamePace.DAY_REAL_MIN * 60.0
 @export var pressure := -1.0                   # atm; < 0 takes the preset's
 @export var cover := -1.0                      # cloud cover 0..1; < 0 takes the preset's
 @export var weather := {}                      # {cover, grey, fog}

@@ -323,10 +323,20 @@ func _encounters() -> void:
 				xp.call("step", 1.0 / 30.0)
 			var h1: Vector3 = xp.call("leader_world")
 			ok("... and does not walk on of itself", h0.distance_to(h1) < 0.5, "%.2f m" % h0.distance_to(h1))
+			# (measured on those still on their feet: the selected leader may be down after the fight, and a downed member stays)
+			var up: Array = []
+			for m_v: Variant in (xp.get("party") as Node).get("members"):
+				var m := m_v as Node3D
+				if is_instance_valid(m) and str(combat.call("condition", m)) != "down":
+					up.append([m, m.global_position])
 			xp.call("go_on")
 			for i in range(150):
 				xp.call("step", 1.0 / 30.0)
-			ok("negative: told to go on, it walks", (xp.call("leader_world") as Vector3).distance_to(h1) > 2.0 and not bool(xp.get("march_held")))
+			var moved := 0.0
+			for u_v: Variant in up:
+				moved = maxf(moved, ((u_v as Array)[0] as Node3D).global_position.distance_to((u_v as Array)[1] as Vector3))
+			ok("negative: told to go on, it walks", moved > 2.0 and not bool(xp.get("march_held")),
+				"%.2f m (the farthest of %d on their feet; the leader %s), held %s" % [moved, up.size(), str(combat.call("condition", (xp.get("party") as Node).call("leader"))), str(xp.get("march_held"))])
 	else:
 		ok("negative: with wax_fire off no pot is thrown (skipped: the party is down)", true)
 

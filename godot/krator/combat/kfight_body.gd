@@ -10,9 +10,12 @@ extends Node3D
 ##   ... the combat steps it ...
 ##   b.give_back()                                                         # the holder is its keeper's again
 
-const WALK := 1.9
-const RUN := 4.2
-const RUN_OVER := 6.0
+## one pace (the owner, 2026-12-04; the Sim master 3d7908894): a body walks travel.walk_ms and runs travel.run_ms's base
+## (its own pace, gear and gait multiply it) past movement.run_over metres to go, in a scene as overland; KGamePace
+## reads them from the registry, its fallbacks the registry's values until kparams.gd is on this line
+static var WALK: float = KGamePace.WALK_MPS
+static var RUN: float = float(KGamePace.RUN["base"])        # (4.2 until the ruling)
+static var RUN_OVER: float = KGamePace.RUN_OVER_M
 const TURN := 9.0
 
 var pid := ""

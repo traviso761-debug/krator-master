@@ -151,6 +151,11 @@ func _process(_dt: float) -> bool:
 	ok("with their keeper looking on it is theft: standing with the Jimjam %d; he is not strong enough to do more, and there is no guard" % int(float(law.call("standing", "jimjam"))),
 		float(law.call("standing", "jimjam")) == -float(KCrime.COST["theft"]) and str(combat.call("stance_of", keeper)) == "neutral" and (law.get("cases") as Array).is_empty())
 
+	# a held day is a game day on the clock (the Sim master's ruling, 2026-12-04: one day for every scene)
+	ok("a held day is a game day on the clock: clock.day_real_min x 60 world seconds (%.0f s), no longer 6 s" % float(law.get("day_s")),
+		float(law.get("day_s")) == KGamePace.DAY_REAL_MIN * 60.0 and float(law.get("day_s")) != 6.0)
+	law.set("day_s", 6.0)                         # (TEST STAGING: a six-second day, so seven of them pass in the test)
+
 	# the alarm: a guard comes, arrests, and what was taken goes back
 	crime.cfg["arrest"]["base"] = 1.0             # (for the test: the guard who comes makes the arrest, however far he came)
 	crime.cfg["arrest"]["reach"] = 1.0e9

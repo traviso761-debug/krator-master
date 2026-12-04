@@ -346,7 +346,7 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 		law = KPartyLaw.new()
 		law.name = "Law"
 		add_child(law)
-		law.call("setup", party, combat, KCrime.new(20261202, {"arrest": {"reach": 60.0}}))
+		law.call("setup", party, combat, KCrime.new(20261202, {}))  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
 		if party_hud != null:
 			law.connect("said", func(text: String): party_hud.call("say", text))
 		_make_captives(combat)

@@ -17,7 +17,8 @@ extends RefCounted
 ## lake's frame holds; each quay the nearest of its cells within QUAY_M of the town's pin; the stops in a round from
 ## the city, each way between them the shortest by the cells (8-way), straightened where the water allows.
 ## PROPOSED to the Sim master (HANDOFF-06): SPEED_MPS, DWELL_GAME_S, ACCEL_S. Missing (content gaps, 09): a lake ferry's hull (the
-## Dalab ledge barge stands in; the owner: the real one is a Xanadu hull), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
+## Xanadu Bullion Carrack stands in, the owner's pick 2026-12-04; the real one a Godot-native Xanadu long-tail ferry, the
+## props session's first job), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
 ## Transit as rides (their routes exist: the sphere's caravans, KTRANSIT; not wired as rides in this pass).
 class_name XsRide
 
@@ -28,9 +29,10 @@ const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, an
 const CELL_M := 1000.0
 const WET_C := -150.0           # a cell is open water where the coast field is this far out (metres, negative: water)
 const QUAY_M := 4000.0          # a town with open water this near its pin has a quay
-const HULL := "dalab_ledge_sail_barge"
-## the deck the party stands on (the barge's, metres in the ship's frame: x across, z along; y its floor)
-const DECK := {"x": 1.15, "z": 3.4, "y": 0.62}
+const HULL := "xanaduCarrack"
+## the deck the party stands on (metres in the ship's frame: x across, z along; y its floor): the carrack's waist between
+## its castles, probed by rays onto the mesh (2.80 m amidships, 2.92 at z +-4: the sheer; clear to +-5 m across)
+const DECK := {"x": 4.0, "z": 4.0, "y": 2.86}
 
 ## the lakes a ferry plies (the sphere's scale-model px): their frame, and their name
 const LAKES := {

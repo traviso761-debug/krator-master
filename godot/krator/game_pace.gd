@@ -28,8 +28,12 @@ static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 48.0))
 static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within
 ## [min, max]; under min it walks (WALK_MPS). Terrain is a stub (1.0). KPartyCombat's numbers are not touched.
-static var RUN: Dictionary = read("travel.run_ms", {"base": 6.0, "athletics_span": 0.25, "load_k": 0.25, "min": 4.5, "max": 7.5})
-static var WALK_MPS: float = float(read("travel.walk_ms", 1.35))
+## ONE PACE (the owner, 2026-12-04, the Sim master 3d7908894): the same walk and run a body has in a scene
+## (KPartyMember, KFightBody read these), the fallbacks the registry's values until kparams.gd is on this line
+static var RUN: Dictionary = read("travel.run_ms", {"base": 4.4, "athletics_span": 0.25, "load_k": 0.25, "min": 3.3, "max": 5.5})
+static var WALK_MPS: float = float(read("travel.walk_ms", 1.9))
+## metres to go past which a body in a scene runs (movement.run_over)
+static var RUN_OVER_M: float = float(read("movement.run_over", 6.0))
 static var TRUDGE_MPS: float = float(read("travel.trudge_ms", 1.1))
 static var ROAD_PER_H: float = float(read("encounter.standin_per_h", 0.12))
 

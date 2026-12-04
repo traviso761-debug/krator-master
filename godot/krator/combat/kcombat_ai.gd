@@ -15,7 +15,9 @@ extends RefCounted
 ## `manual` set, the body is the player's own (first person): the autopilot does not walk it or strike with it, and only
 ## turns it to face a blow when `auto_face` is left on.
 
-const AGGRO_M := 14.0            # how far off an enemy is noticed
+## sense.notice_m (the Sim master's ruling 2026-12-04, ledger godot-notice-14m: one sight for fights and crime), from the
+## registry through KGamePace; the ruled value stands until kparams.gd is on this line
+static var AGGRO_M: float = float(KGamePace.read("sense.notice_m", 14.0))   # how far off an enemy is noticed
 const HOLD_LEASH := 4.5          # how far from its post one who holds will go to fight
 const REACH_TOL := 0.22          # how near its strike's own distance it must stand to throw it
 const TOO_CLOSE := 0.45          # nearer than its strike's distance by this, it steps back

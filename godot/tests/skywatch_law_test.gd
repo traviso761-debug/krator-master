@@ -123,8 +123,9 @@ func _process(_dt: float) -> bool:
 	var rep2: Dictionary = sim.call("get_law_report")
 	ok("with a guard on watch sixty metres off the alarm goes up (\"%s\"), he comes (%.1f minutes), and the player still there is arrested" % [str(r2["line"]).left(70), t],
 		bool(r2.get("alarm", false)) and bool(rep2["held"]) and t > 0.4 and not said.is_empty() and str(said[-1]).begins_with("Arrested"))
-	ok("what was taken goes back into the store (%d measures in the bag before, %d after, %d given back), for a night in the watch-house" % [int(bag_before), int(float((rep2["bag"] as Dictionary).get(good, 0.0))), int(float(rep2["returned"]))],
-		bag_before == 3.0 and (rep2["bag"] as Dictionary).is_empty() and float(rep2["returned"]) == 3.0 and absf(float(rep2["held_until"]) - float(sim.get("sim_minute")) - 1440.0) < 30.0)
+	ok("what was taken goes back into the store (%d measures in the bag before, %d after, %d given back), held the table's term (crime.jail.days, %.0f; no scene's own sentence, the Sim master's ruling 2026-12-04)" % [int(bag_before), int(float((rep2["bag"] as Dictionary).get(good, 0.0))), int(float(rep2["returned"])), float(law.cfg["jail"]["days"])],
+		bag_before == 3.0 and (rep2["bag"] as Dictionary).is_empty() and float(rep2["returned"]) == 3.0 and absf(float(rep2["held_until"]) - float(sim.get("sim_minute")) - float(law.cfg["jail"]["days"]) * 1440.0) < 30.0
+		and float(law.cfg["jail"]["days"]) > 1.0)
 	ok("held, the player takes nothing", not bool((sim.call("player_take", quiet, at) as Dictionary)["ok"]))
 	sim.set("player_held_until", float(sim.get("sim_minute")) + 1.0)
 	sim.call("step_minutes", 2.0)
@@ -149,8 +150,8 @@ func _process(_dt: float) -> bool:
 	sim.set("_law_next_look", 0.0)
 	sim.call("_law_step", far)
 	var rep4: Dictionary = sim.call("get_law_report")
-	ok("a guard on watch who comes near one who is wanted takes them: three days, for running (\"%s\")" % str(said[-1]).left(90),
-		bool(rep4["held"]) and not bool(rep4["wanted"]) and absf(float(rep4["held_until"]) - float(sim.get("sim_minute")) - 3.0 * 1440.0) < 30.0 and (rep4["bag"] as Dictionary).is_empty())
+	ok("a guard on watch who comes near one who is wanted takes them: the table's term for running (crime.jail.resistDays, %.0f days) (\"%s\")" % [float(law.cfg["jail"]["resistDays"]), str(said[-1]).left(90)],
+		bool(rep4["held"]) and not bool(rep4["wanted"]) and absf(float(rep4["held_until"]) - float(sim.get("sim_minute")) - float(law.cfg["jail"]["resistDays"]) * 1440.0) < 30.0 and (rep4["bag"] as Dictionary).is_empty())
 	sim.set("player_held_until", -1.0)
 
 	# one who saw it, angry and strong, takes it back

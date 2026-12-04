@@ -12,6 +12,7 @@ extends SceneTree
 
 const XsTowns := preload("res://xsphere/xs_towns.gd")
 const XsEncounters := preload("res://xsphere/xs_encounters.gd")
+const KMember := preload("res://krator/party/kparty_member.gd")
 
 var passes := 0
 var fails := 0
@@ -113,8 +114,13 @@ func _speed_up() -> void:
 func _pace() -> void:
 	ok("KGamePace: a game day in 48 real minutes is half a game minute a world second", absf(KGamePace.game_min_per_s() - 0.5) < 1e-9 and KGamePace.DAY_REAL_MIN == 48.0)
 	ok("KGamePace: the steps pause / 1x / 2x / 5x, and the clock takes them", KGamePace.LEVELS == [0.0, 1.0, 2.0, 5.0] and _clock(B).levels == KGamePace.LEVELS)
-	ok("the overland run: 4.5 m/s at athletics 0, 6 at 50, 7.5 at 100", KGamePace.overland_mps(0.0) == 4.5 and KGamePace.overland_mps(50.0) == 6.0 and KGamePace.overland_mps(100.0) == 7.5)
-	ok("... a full load takes a quarter off (4.5 at 50), never past 7.5 m/s", is_equal_approx(KGamePace.overland_mps(50.0, 1.0), 4.5) and KGamePace.overland_mps(100.0, 0.0) == 7.5 and KGamePace.overland_mps(100.0, -1.0) == 7.5)
+	var RB := float(KGamePace.RUN["base"])
+	var RS := float(KGamePace.RUN["athletics_span"])
+	var RX := float(KGamePace.RUN["max"])
+	ok("the overland run (travel.run_ms): base x (1 - span) at athletics 0, base at 50, at most max at 100 (%.2f / %.2f / %.2f m/s)" % [KGamePace.overland_mps(0.0), KGamePace.overland_mps(50.0), KGamePace.overland_mps(100.0)],
+		is_equal_approx(KGamePace.overland_mps(0.0), RB * (1.0 - RS)) and is_equal_approx(KGamePace.overland_mps(50.0), RB) and is_equal_approx(KGamePace.overland_mps(100.0), minf(RB * (1.0 + RS), RX)))
+	ok("... a full load takes load_k off, never past max", is_equal_approx(KGamePace.overland_mps(50.0, 1.0), maxf(RB * (1.0 - float(KGamePace.RUN["load_k"])), float(KGamePace.RUN["min"]))) and KGamePace.overland_mps(100.0, -1.0) <= RX)
+	ok("one pace: a body in a scene walks and runs what the party does overland (KPartyMember, KFightBody)", KMember.WALK == KGamePace.WALK_MPS and KMember.RUN == RB and KFightBody.RUN == RB and KFightBody.WALK == KGamePace.WALK_MPS and KMember.RUN_OVER == KGamePace.RUN_OVER_M)
 	ok("under the run's floor (athletics 0, fully laden) it trudges (travel.trudge_ms)", KGamePace.overland_mps(0.0, 1.0) == KGamePace.TRUDGE_MPS, str(KGamePace.overland_mps(0.0, 1.0)))
 	ok("past its limit a party trudges: slow, below the walk, but moving", KGamePace.overland_mps(50.0, 1.2) == KGamePace.TRUDGE_MPS and KGamePace.TRUDGE_MPS < KGamePace.WALK_MPS and KGamePace.TRUDGE_MPS > 0.0, str(KGamePace.overland_mps(50.0, 1.2)))
 	ok("negative: at its limit, not past it, no trudge", KGamePace.overland_mps(50.0, 1.0) > KGamePace.WALK_MPS)
@@ -138,7 +144,8 @@ func _pace() -> void:
 	# negative: the switch off, the member's own pace
 	xp.set("overland", false)
 	var v_off := _speed(A, xp)
-	ok("negative: overland off, the member's own pace (KPartyMember's, unchanged)", absf(v_off - want) > 0.5 and float(lead.get("pace")) == 1.0, "%.2f m/s" % v_off)
+	ok("negative: overland off, the pace factor is the member's own (1): one pace, so its own run is the registry's base too (KPartyMember.RUN %.1f)" % KMember.RUN,
+		float(lead.get("pace")) == 1.0 and v_off > KMember.WALK, "%.2f m/s" % v_off)
 	xp.set("overland", true)
 	# the player's toggle: the whole party walks (the HUD button), then runs again
 	xp.call("toggle_walk", true)
@@ -229,6 +236,27 @@ func _ride() -> void:
 	var P := R.pose(1234.0)
 	ok("posed by KRide.car_pose on the drawn water", absf(float(P["y"]) - float(A.call("water_y_at", float(P["x"]), float(P["z"])))) < 0.5,
 		"%.2f vs %.2f" % [float(P["y"]), float(A.call("water_y_at", float(P["x"]), float(P["z"])))])
+	# ... and that is the water as DRAWN: a ray onto the water mesh's own triangles, in its scaled frame (the ferry once
+	# floated at the unscaled level, 218 m over the lake, terrain_root's vertical exaggeration left out)
+	var wm: MeshInstance3D = A.get("water_mesh")
+	if wm != null and wm.mesh != null:
+		var xf: Transform3D = (A as Node3D).global_transform.affine_inverse() * wm.global_transform
+		var inv := xf.affine_inverse()
+		var o := inv * Vector3(float(P["x"]), 1e5, float(P["z"]))
+		var dn := (inv.basis * Vector3.DOWN).normalized()
+		var f := wm.mesh.get_faces()
+		var hit_y := NAN
+		for i in range(0, f.size(), 3):
+			if absf(f[i].x - o.x) > 4000.0 or absf(f[i].z - o.z) > 4000.0:
+				continue
+			var h: Variant = Geometry3D.ray_intersects_triangle(o, dn, f[i], f[i + 1], f[i + 2])
+			if h != null:
+				hit_y = (xf * (h as Vector3)).y
+				break
+		ok("the ship floats on the water mesh as drawn (scaled with the terrain)", not is_nan(hit_y) and absf(float(P["y"]) - hit_y) < 0.5,
+			"ship %.2f, drawn water %.2f" % [float(P["y"]), hit_y])
+		ok("negative: the unscaled level is not the drawn water (where the ferry flew)", not is_nan(hit_y) and absf(float(A.call("_water_level_at", float(P["x"]), float(P["z"]))) - hit_y) > 1.0)
+		ok("the drawn water is above the drawn ground under the ship", not is_nan(hit_y) and hit_y > float(A.call("drawn_height_at", float(P["x"]), float(P["z"]))))
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:

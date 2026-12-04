@@ -593,6 +593,32 @@ const WATERCRAFT_SPECS: Dictionary = {
 		"pivots": [],
 	},
 
+	# --- Xanadu Hulls (`ringsea.glb`, 1 bound of 3: xanaduSwan and xanaduDragon not yet) ---
+	# The Bullion Carrack: the Lake Erehwon ferry's interim hull (the owner, 2026-12-04; a Godot-native long-tail
+	# ferry is to replace it). Its waist deck between the castles is what passengers stand on.
+	"xanaduCarrack": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "xanaduCarrack",
+		"node_name": "xanaduCarrack__v0",
+		"culture": "xanadu",
+		"factions": ["xanadu"],
+		"bounds_whd": [13.80, 37.87, 42.60],
+		"draft_m": 3.42,
+		"deck_y": 2.80,
+		"helm_offset": Vector3(0.0, 2.85, -9.0),
+		"passenger_offsets": [
+			Vector3(-2.40, 2.85, -4.00), Vector3(2.40, 2.85, -4.00),
+			Vector3(-2.40, 2.85, 0.00), Vector3(2.40, 2.85, 0.00),
+			Vector3(-2.40, 2.85, 4.00), Vector3(2.40, 2.85, 4.00),
+		],
+		"speed_mps": 5.0,
+		"turn_rate_rad_s": 0.22,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
 	# --- Iziz / Hook / Porta Marr Hulls (`ringsea.glb`, 4) ---
 	"izizTurtle": {
 		"glb_path": WATERCRAFT_PACK_RINGSEA,

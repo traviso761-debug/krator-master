@@ -77,9 +77,9 @@ travellers, 1 of theirs dead and 1 struck senseless").
 | (in `xs_world_sim.gd`) | the news of it | kind `bandits`, weight 0.5, tone -0.2 (beaten off) or -0.4, power -0.3 / +0.3, 10 days, learned at the nearest town |
 | `clock.day_real_min` (the Sim master's registry, `core/simulation/params/params.json`, read through `godot/krator/game_pace.gd`, KGamePace, a thin adapter that falls back to these values until `claude/sim-master-1203` is merged) | the base clock | a game day in 48 real minutes at 1x (half a game minute per world second; it was a game minute per real second). The day starts at 08:00. The sim reads it as `rate` |
 | `clock.steps` | the player's clock (D12) | pause, 1x, 2x, 5x. Space pauses, `=` and `-` step up and down, plus a HUD row. KGameClock reads it |
-| `travel.run_ms`, `travel.walk_ms` | the party's pace | **Run by default** (the owner, 2026-12-04): a member on the move runs everywhere, in towns too, at base 6.0 x (1 + 0.25 x (athletics - 50) / 50) x (1 - 0.25 x burden). That is 4.5 m/s at athletics 0, 7.5 at 100, and 4.5 fully laden at 50; never above 7.5, and below 4.5 it trudges (1.1). Walking (1.35) is the player's toggle: R for the selected characters, the HUD's Walk button for the whole party (`xs_party.toggle_walk`, `travel_mps`). Past the load limit a member trudges whatever the toggle says. In a fight the combat code's speeds apply; aboard, pulling a cart or sneaking, a member keeps its own pace. `KPartyMember.WALK` 1.9 and `RUN` 4.4 are unchanged; the fight run differs from KFightBody's 4.2, and the Sim master settles that. Switch `xs_party.overland` |
+| `travel.run_ms`, `travel.walk_ms` | the party's pace | **Run by default** (the owner, 2026-12-04): a member on the move runs everywhere, in towns too, at base 4.4 x (1 + 0.25 x (athletics - 50) / 50) x (1 - 0.25 x burden). That is 3.3 m/s at athletics 0, 5.5 at 100, and 3.3 fully laden at 50; never above 5.5, and below 3.3 it trudges (1.1). ONE PACE (the owner, 2026-12-04; the Sim master 3d7908894): these are the speeds a body has in a scene too: `KPartyMember` and `KFightBody` read WALK from travel.walk_ms (1.9), RUN from travel.run_ms base (4.4) and RUN_OVER from movement.run_over (6 m), all through KGamePace. Walking (1.9) is the player's toggle: R for the selected characters, the HUD's Walk button for the whole party (`xs_party.toggle_walk`, `travel_mps`). Past the load limit a member trudges whatever the toggle says. In a fight the combat code's speeds apply; aboard, pulling a cart or sneaking, a member keeps its own pace. Switch `xs_party.overland` |
 | `encounter.standin_per_h` | the stand-in's odds | A STAND-IN, flat: 0.12 an hour, only where the registry or `danger.json` is not in the checkout (`danger_rule` is on) |
-| `encounter.rule`, `.kinds`, `.party` + `danger.json` | encounters by region danger (the owner, 2026-12-04) | `godot/xsphere/xs_danger.gd`, the GDScript twin of `KPARAMS.encounterRate` (8cfcc8b79). The meeting rate per game hour: groups / area x 2 x sight width x sqrt(v_party^2 + v_group^2) x activity[hour] x engage x min(1, size / (party x nerve)), and p = 1 - exp(-rate). It is summed over the danger sources whose ground the party is on (`xs_world_sim.danger_fn`) and is the Tin-Skulls' `roll_fn`. SIGNED OFF by the Sim master (a2e2030d6): `danger_rule` is ON. The party gives its size, stealth (a STUB, 0) and speed (`xs_party.encounter_ctx`). **The rule's ground is world km** (the scale model's: kmh, along, reach_km): `xs_world_sim.compress` (at) -> world m a ground m (1 on today's 1:1 sphere; on 01's compressed ground 20 far out, 1 inside a town's 0.5 km apron) scales the party's speed and the reach gate's distance before the rule; wire it to 01's ground when that lands. The hour is floored, as the JS. `tests/xanadu_danger_test.gd` 16/0: parity against the Sim master's golden (`res://tests/sim/golden-parity.json`, encounter.rows, 28 rows, worst 1e-14) when `sync_core.py` has copied it, else 8cfcc8b79's pinned rows; the compression, with a negative. `danger.json` reaches Godot when `sync_core.py` copies it to `res://krator/sim/danger.json`; until then the stand-in stands |
+| `encounter.rule`, `.kinds`, `.party` + `danger.json` | encounters by region danger (the owner, 2026-12-04) | `godot/xsphere/xs_danger.gd`, the GDScript twin of `KPARAMS.encounterRate` (8cfcc8b79). The meeting rate per game hour: groups / area x 2 x sight width x sqrt(v_party^2 + v_group^2) x activity[hour] x engage x min(1, size / (party x nerve)), and p = 1 - exp(-rate). It is summed over the danger sources whose ground the party is on (`xs_world_sim.danger_fn`) and is the Tin-Skulls' `roll_fn`. SIGNED OFF by the Sim master (a2e2030d6): `danger_rule` is ON. The party gives its size, stealth (a STUB, 0) and speed (`xs_party.encounter_ctx`). **The rule's ground is world km** (the scale model's: kmh, along, reach_km): `xs_world_sim.compress` (at) -> world m a ground m (1 on today's 1:1 sphere; on 01's compressed ground travel.compress.far, 30, out, 1 inside a town's 0.5 km apron) scales the party's speed and the reach gate's distance before the rule; wire it to 01's ground when that lands. The hour is floored, as the JS. `tests/xanadu_danger_test.gd` 16/0: parity against the Sim master's golden (`res://tests/sim/golden-parity.json`, encounter.rows, 28 rows, worst 1e-14) when `sync_core.py` has copied it, else 8cfcc8b79's pinned rows; the compression, with a negative. `danger.json` reaches Godot when `sync_core.py` copies it to `res://krator/sim/danger.json`; until then the stand-in stands |
 | `travel.trudge_ms` | the trudge | 1.1 m/s (the registry, at labour 1). Taken when the run falls under its floor (4.5), and past the load limit (the owner) whatever the toggle says |
 | `travel.labour` (not read) | needs on the march | 0.6 running, 0.3 walking: for when the sphere's party has needs |
 | `on_event` | the drop-back | an encounter, arriving, boarding, going ashore drop it to 1x (`"normal"`) or pause it (`"pause"`), the player's option |
@@ -100,7 +100,11 @@ No combat, morale or needs number of KPartyCombat was changed.
 - Town bearers as figures (records only now: 03's).
 - Samyu's talk lines for the road (the `said` hook prints plain lines).
 - Tin-Skull camp props for their sub-camp on the Qiblai road.
-- A lake ferry: the Dalab sail barge (`dalab_ledge_sail_barge`) stands in. **The owner (2026-12-04): the real thing
+- A lake ferry: **the Xanadu Bullion Carrack (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`) stands in** (the owner's
+  pick, 2026-12-04), the party on its waist deck (`XsRide.DECK`, probed by rays onto the mesh: y 2.80-2.92, z -4..4,
+  x +-4); the sphere's lake traffic on Erehwon and Gihon too. The real one: a Godot-native Xanadu long-tail ferry
+  (the owner's Thai long-tail references), the props session `props-longtail`'s first job; it swaps in by
+  `XsRide.HULL` and `DECK`. The party stands among the carrack's deck cargo. **The owner (2026-12-04): the real thing
   uses Xanadui watercraft**, never another culture's. The Ring Sea pack's three Xanadu hulls (`ringsea.glb`:
   `xanaduSwan`, the Sultan's 50 m progress barge with 50 paddlers and a throne; `xanaduDragon`, an 18 m festival racer;
   `xanaduCarrack`, a 42 m seagoing bullion carrack, 3.4 m draft, 34 m masts) are none of them a lake ferry, and none is
@@ -148,3 +152,26 @@ one dev/game switch proven by side-by-side digests; drawn ground vs the height g
 with `y = 0` and idle rebase, and nodes writing `global_transform` breaking under it; hour-and-cell hashed encounter
 rolls; halt the march after a fight; band outfits by `preset_kind "pc"` and tier; the fallen are `KCaptives`'; a new
 `class_name` needs `--import`; heredoc `"\n"`.
+
+## Fixed on the way (2026-12-04)
+
+- The lake drew no water in game mode. Two faults: `xanadu_sphere.water_y_at` left out `terrain_root`'s vertical
+  exaggeration (the ferry floated 218 m over the drawn lake), and `catch_bowl_water.gdshader` read its coast and climate
+  maps at the camera's render-frame position, so with the sphere drawn at -origin it sampled the coast 194 km away, found
+  land and discarded the lake. Now `water_y_at` scales as `drawn_height_at` does, and the shader takes
+  `cb_frame_from_model` (the sphere sets it; the Catch Bowl keeps it off) and `salt_below_y` (the sphere's lakes are
+  fresh; the Catch Bowl keeps its -350 m). `xanadu_travel_test` checks the ship against the water mesh's own triangles,
+  with a negative.
+
+## The Sim master's rulings, wired (2026-12-04, c41bdb6ee and 3d7908894 on claude/sim-master-1203)
+
+All read through `KGamePace.read` (kparams.gd when it is on the line; the registry's values as fallbacks till then):
+- One pace: `KPartyMember` and `KFightBody` WALK = travel.walk_ms (1.9), RUN = travel.run_ms base (4.4), RUN_OVER =
+  movement.run_over (6 m; the member's was 9, the fight body's run 4.2). The overland run 3.3-5.5.
+- sense.notice_m (14): `KCombatAI.AGGRO_M`, `KPartyLaw.SEE_M`.
+- `KPartyLaw`'s held day is a game day on the clock (`DAY_S` = clock.day_real_min x 60; it was 6 s).
+- One day for every scene, 48 real minutes at 1x: `sky.gd` `day_seconds`, `hazard/states/breath.gd` `DAY_SECONDS` (both
+  4320 before), `catch_bowl.gd` and `ehighlands_world.gd` (their clock rate now a step on the 48-minute day; the Catch
+  Bowl's default play speed 1x, it was 60).
+- No scene's own crime reach or sentence: `party_yard.gd`, `esper.gd`, `bp_sim_layer.gd`, `sw_sim_layer.gd` take
+  crime.arrest and crime.jail as they are (Skywatch's line no longer says "for running" of a quiet arrest).

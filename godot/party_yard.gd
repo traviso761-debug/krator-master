@@ -144,7 +144,7 @@ func _ready() -> void:
 	law = KPartyLaw.new()
 	law.name = "Law"
 	add_child(law)
-	law.call("setup", party, combat, KCrime.new(20261201, {"arrest": {"reach": 40.0}}))
+	law.call("setup", party, combat, KCrime.new(20261201, {}))  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
 	law.connect("said", func(text: String): hud.call("say", text))
 	for key: String in ["strongbox", "keepers_sword"]:
 		if ids.has(key):

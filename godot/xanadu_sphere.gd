@@ -404,8 +404,13 @@ func drawn_height_at(wx: float, wz: float) -> float:
 
 
 ## the drawn water's surface at world (x, z): the water mesh's own triangles (step 2 of the grid, _build_water), as the
-## ground's are drawn (a ship floats on what is drawn: xsphere/xs_ride.gd)
+## ground's are drawn (a ship floats on what is drawn: xsphere/xs_ride.gd), times the vertical exaggeration as
+## drawn_height_at is: the mesh hangs under terrain_root, scaled by it (unscaled, the ferry flew 218 m over Lake Erehwon)
 func water_y_at(wx: float, wz: float) -> float:
+	return _water_level_at(wx, wz) * vertical_exag
+
+
+func _water_level_at(wx: float, wz: float) -> float:
 	if _nx < 2 or _nz < 2 or _wlevels.is_empty():
 		return 0.0
 	var st := 2
@@ -696,6 +701,8 @@ func _build_water() -> void:
 	water_mat.set_shader_parameter("cb_world_span", Vector2(float(_nx - 1) * _m, float(_nz - 1) * _m))
 	water_mat.set_shader_parameter("cb_grid_dims", Vector2(float(_nx), float(_nz)))
 	water_mat.set_shader_parameter("cb_coast_dims", Vector2(float(_nx), float(_nz)))
+	water_mat.set_shader_parameter("cb_frame_from_model", true)   # (game mode draws the sphere at -origin: the coast and climate maps stay in its frame; off, the water read the coast 194 km away and discarded the lake)
+	water_mat.set_shader_parameter("salt_below_y", -1.0e9)   # (the sphere's lakes are fresh: not the Catch Bowl's salt palette)
 	if cb_coast_tex != null:
 		water_mat.set_shader_parameter("cb_coast_tex", cb_coast_tex)
 		water_mat.set_shader_parameter("has_coast_tex", true)
@@ -914,8 +921,8 @@ func _build_caravans_and_watercraft() -> void:
 			Vector3(ere_c.x - 14000.0, ere_y, ere_c.y + 16000.0),
 		]),
 		"vessels": [
-			{"id": "erehwon_barge_1", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 320.0, "start_t": 0.1},
-			{"id": "erehwon_barge_2", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 280.0, "start_t": 0.6},
+			{"id": "erehwon_barge_1", "hull_id": "xanaduCarrack", "speed_mps": 320.0, "start_t": 0.1},
+			{"id": "erehwon_barge_2", "hull_id": "xanaduCarrack", "speed_mps": 280.0, "start_t": 0.6},
 		],
 	})
 
@@ -934,7 +941,7 @@ func _build_caravans_and_watercraft() -> void:
 			Vector3(gih_c.x - 16000.0, gih_y, gih_c.y + 12000.0),
 		]),
 		"vessels": [
-			{"id": "gihon_mint_barge", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 300.0, "start_t": 0.25},
+			{"id": "gihon_mint_barge", "hull_id": "xanaduCarrack", "speed_mps": 300.0, "start_t": 0.25},
 		],
 	})
 

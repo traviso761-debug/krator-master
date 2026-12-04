@@ -853,7 +853,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if clock_rate > 0.0:
-		minute = fposmod(minute + dt * clock_rate, 1440.0)
+		minute = fposmod(minute + dt * clock_rate * KGamePace.game_min_per_s(), 1440.0)   # (one game day for every scene, clock.day_real_min real minutes at 1x (the Sim master's ruling, 2026-12-04; KGamePace reads it))
 	if sky_node != null:
 		sky_node.hour = fposmod(minute / 60.0, 24.0)
 	if ui != null and absf(minute - _last_sync_min) >= 0.5:

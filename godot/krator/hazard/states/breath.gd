@@ -22,7 +22,9 @@ extends RefCounted
 
 const KSeason := preload("res://tests/clock/kseason.gd")
 
-const DAY_SECONDS := 4320.0          ## KCLOCK.DAY_SECONDS
+## seconds a game day: one game day for every scene, clock.day_real_min real minutes at 1x (the Sim master's ruling, 2026-12-04; KGamePace reads it). It was KCLOCK.DAY_SECONDS, 4320; the JS page's KCLOCK moves with it at the
+## all-builds rebuild (the ledger's godot-four-days)
+static var DAY_SECONDS: float = KGamePace.DAY_REAL_MIN * 60.0
 static var gills_days := NAN
 static var lung_now: Array = [0.5, null]
 

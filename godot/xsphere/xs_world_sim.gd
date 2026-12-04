@@ -44,7 +44,7 @@ var danger_rule := true
 ## the party's size, stealth and speed for the rule: () -> {party, hidden, kmh} (xs_party.encounter_ctx)
 var party_ctx: Callable = Callable()
 ## the rule's ground is WORLD km (the scale model's: kmh, along, reach_km; the Sim master, a2e2030d6). (at) -> world m a
-## ground m here: 1 on today's 1:1 sphere; on 01's compressed ground 20 far out, 1 inside a town's 0.5 km apron. The
+## ground m here: 1 on today's 1:1 sphere; on 01's compressed ground travel.compress's far (30) out, 1 inside a town's 0.5 km apron. The
 ## party's speed and the reach gate's distance are multiplied by it before the rule is called
 var compress: Callable = Callable()
 var wax_fire := true
