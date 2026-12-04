@@ -260,6 +260,27 @@
         {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["days", "resist", "resistDays", "lieLow"], "grep": "jail: \\{ act: 'JAIL', days: ([\\d.]+), resist: ([\\d.]+), resistDays: ([\\d.]+), lieLow: ([\\d.]+)"}
       ],
       "note": "a polity's law may set its own sentence, as an input keyed by polity (ledger godot-jail-days), never by scene"
+    },
+    "movement.fight_run": {
+      "value": {"walk": 1.9, "run": 4.4, "run_over": 6.0},
+      "unit": "m/s a body walks and runs in a scene (its own pace, gear and gait multiply it); run_over the metres to go past which it runs", "domain": "movement", "owner": "combat", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-run-speed)",
+      "readers": ["godot/krator/party/kparty_member.gd (WALK, RUN, RUN_OVER: its owner moves them)", "godot/krator/combat/kfight_body.gd (WALK, RUN, RUN_OVER: its owner moves them)"],
+      "note": "KPartyMember ran 4.4 past 9 m, KFightBody 4.2 past 6 m: one body. Against the overland travel.walk_ms and travel.run_ms: ledger godot-gaits-travel, the owner's call with compression"
+    },
+    "sense.notice_m": {
+      "value": 14.0,
+      "unit": "metres a person notices another in daylight (an enemy to fight, a witness to a crime), before light and stealth", "domain": "sense", "owner": "combat", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-notice-14m)",
+      "readers": ["godot/krator/combat/kcombat_ai.gd (AGGRO_M: its owner moves it)", "godot/krator/party/kparty_law.gd (SEE_M: its owner moves it)"],
+      "note": "one quantity, so a change to sight moves fights and crime together"
+    },
+    "trade.caravan_keep": {
+      "value": {"per_route_day": 1.0, "plus": 1},
+      "unit": "game days of its own use a caravan town keeps before it sells to the caravan: ceil(route days x per_route_day) + plus", "domain": "economy", "owner": "economy", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger er-caravan-keep)",
+      "readers": ["core/region/data/east-rift.js caravanKeep (20 for the 19-day route: equal)"],
+      "note": "the route's length is the input; a town that cannot hold the days spare says so in its stock (Strongbow keeps a month of salt)"
     }
   }
 }

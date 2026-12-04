@@ -27,12 +27,13 @@
    "param": "needs.vital.eat",
    "value": 68,
    "kind": "exception",
-   "status": "review",
-   "reason": "none written: the isle demo and the party use 60. A starving Blakhedi is consoled longer than anyone else; either a cultural endurance (say so) or 60",
+   "status": "refused",
+   "reason": "none written: the isle demo and the party use 60. A starving Blakhedi is consoled longer than anyone else; either a cultural endurance (say so) or 60. Settled 2026-12-04 (the master, sub-sessions held): 60. The line past which hunger caps happiness is the body's, not the town's, and no culture was written. Blakhed takes needs.vital at its rebuild",
    "source": "settlements/blakhed/src/78-bk-sim.js B.NEEDS.vital",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "needs"
+   "owner": "needs",
+   "settled": "2026-12-04"
   },
   {
    "id": "party-rest-drink",
@@ -59,12 +60,13 @@
    "param": "needs.rate.drink",
    "value": 3,
    "kind": "exception",
-   "status": "review",
-   "reason": "none written: Voth and the party thirst at 5. The isle demo is the economy's tuning bed, so this is settled with the needs sub-session against its benchmark, not changed here",
+   "status": "refused",
+   "reason": "none written: Voth and the party thirst at 5. The isle demo is the economy's tuning bed, so this is settled with the needs sub-session against its benchmark, not changed here. Settled 2026-12-04: 5, the rate Voth and the party use. A tropical isle thirsts no less than a temperate city; the air's heat is the input once needs read the hour's temperature, as warmth does. The isle demo comes to 5 at its next rebuild, a deliberate re-cut of the benchmark with its year rerun (test-xan-economy, Voth's stocks proof untouched)",
    "source": "settlements/isle-demo/src/15-isle-tune.js needs.rate",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "needs"
+   "owner": "needs",
+   "settled": "2026-12-04"
   },
   {
    "id": "secperminute-per-town",
@@ -75,12 +77,13 @@
    "param": "clock.day_real_min (sim.secPerMinute derived)",
    "value": "18 / 3 / 60 / timeScale 6",
    "kind": "exception",
-   "status": "review",
-   "reason": "a page's clock is the page's choice of pace, not a place difference, but needs and items read secPerMinute to turn motion seconds into world minutes: a town on 3 and a town on 18 live the same day at different paces. One clock (clock.day_real_min) with the step as the only knob, at the all-builds rebuild",
+   "status": "refused",
+   "reason": "a page's clock is the page's choice of pace, not a place difference, but needs and items read secPerMinute to turn motion seconds into world minutes: a town on 3 and a town on 18 live the same day at different paces. One clock (clock.day_real_min) with the step as the only knob, at the all-builds rebuild. Settled 2026-12-04: one clock. Every page derives secPerMinute from clock.day_real_min and the step at the all-builds rebuild; a page that wants a faster day for a demo sets the step, never its own minute",
    "source": "inventory 2026-12-03 (INVENTORY.md section 3b)",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "needs"
+   "owner": "needs",
+   "settled": "2026-12-04"
   },
   {
    "id": "diet-grain-by-tune",
@@ -91,12 +94,13 @@
    "param": "diet.<kind>.grain",
    "value": "115-233 kg a head a year (town-like kinds)",
    "kind": "culture",
-   "status": "review",
-   "reason": "each people's grain is made up by its other foods (fish in Xanadu, potato in the Free Clans and the West Rift, meat and dairy in the Bowl). Accepted in kind once the peer check shows every diet within one band of energy a head; fc's and pinnacle-rock's T.food grain-equivalents are the start of that scale",
+   "status": "accepted",
+   "reason": "each people's grain is made up by its other foods (fish in Xanadu, potato in the Free Clans and the West Rift, meat and dairy in the Bowl). Accepted in kind once the peer check shows every diet within one band of energy a head; fc's and pinnacle-rock's T.food grain-equivalents are the start of that scale. Accepted 2026-12-04 as culture, on one condition: every diet's energy per head lands in one band (the peer check, step 3, on the grain-equivalent scale of fc's and pinnacle-rock's T.food). A diet outside it is flagged, not accepted",
    "source": "inventory 2026-12-03 (INVENTORY.md section 1b)",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "shumar-giant-diet",
@@ -123,12 +127,13 @@
    "param": "share of grain grown at home (terraces), fish catch factor (fishK)",
    "value": "terraces .25-.6 (lakeTerraces .6 default); fishK .25-1.2",
    "kind": "proxy",
-   "status": "review",
-   "reason": "each stands for an input (terrace area on the place's ground, its shore and water) that the tune does not yet read. Derive from the ground (core/world, KCOAST) and the fishery's water; until then each value needs its one-line reason in xan-tune",
+   "status": "accepted",
+   "reason": "each stands for an input (terrace area on the place's ground, its shore and water) that the tune does not yet read. Derive from the ground (core/world, KCOAST) and the fishery's water; until then each value needs its one-line reason in xan-tune. Accepted 2026-12-04 as proxies, inputs named: terraces for the terrace area on the place's ground (core/world), fishK for its shore and water (KCOAST, the lake's area). Marked to be derived; each value keeps its one-line reason in xan-tune meanwhile",
    "source": "core/region/data/xan-tune.js (lines about 173-302)",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "xan-province-yield",
@@ -139,12 +144,13 @@
    "param": "farm yield t/ha",
    "value": "0.9-2.2",
    "kind": "proxy",
-   "status": "review",
-   "reason": "a province's soil, water and climate as one number. Derive from CROPS.at and the land when the crops kit reads the province; the spread itself is plausible (the Vale 2.2, Opal Valley 0.9)",
+   "status": "accepted",
+   "reason": "a province's soil, water and climate as one number. Derive from CROPS.at and the land when the crops kit reads the province; the spread itself is plausible (the Vale 2.2, Opal Valley 0.9). Accepted 2026-12-04 as a proxy: the province's soil, water and climate. Marked to be derived from CROPS.at and the land when the crops kit reads the province",
    "source": "core/region/data/xan-tune.js T.provinces[].y",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "lz-place-make",
@@ -155,12 +161,13 @@
    "param": "output per worker",
    "value": "absolute kg a year per place (make, extra)",
    "kind": "proxy",
-   "status": "review",
-   "reason": "output set as a total, not workers x rate x resource grade: the peer check cannot see whether a town is skewed. Rewrite as crews and rates when the economy sub-session takes the south",
+   "status": "accepted",
+   "reason": "output set as a total, not workers x rate x resource grade: the peer check cannot see whether a town is skewed. Rewrite as crews and rates when the economy sub-session takes the south. Accepted 2026-12-04 as a proxy for crews x rate x resource grade. Until it is rewritten so, the peer check divides each place's make by its workers",
    "source": "core/region/data/lz-tune.js places",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "drum-site-yield",
@@ -171,12 +178,13 @@
    "param": "SIM.site yield",
    "value": "quarry 1.35, salvage 1.15",
    "kind": "exception",
-   "status": "review",
-   "reason": "none written: a per-site multiplier. Allowed only as a resource grade (kits/resources' three grades) or the site's tools; say which, or 1",
+   "status": "refused",
+   "reason": "none written: a per-site multiplier. Allowed only as a resource grade (kits/resources' three grades) or the site's tools; say which, or 1. Settled 2026-12-04: no per-site factor. The quarry and the salvage become resource nodes with kits/resources' grades (low .5, medium 1, high 2); Drum's builder names the grade (rich Ancient ruin: high, or medium) at its rebuild, and the yield follows",
    "source": "settlements/drum/src/78-drum-sim.js",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "torus-site-yield",
@@ -187,12 +195,13 @@
    "param": "SIM.site yield",
    "value": "orchard 1.45, terraces 1.35, botanical 1.25",
    "kind": "exception",
-   "status": "review",
-   "reason": "none written: as drum-site-yield. An Ancient arcology's managed climate may be the input (say so: CROPS.at under the dome's air)",
+   "status": "refused",
+   "reason": "none written: as drum-site-yield. An Ancient arcology's managed climate may be the input (say so: CROPS.at under the dome's air). Settled 2026-12-04: no per-site factor. The input is the arcology's managed air: its crops take CROPS.at at the dome's warmth, pressure and water, which may well beat the outside. Torus takes that at its rebuild",
    "source": "settlements/torus/src/78-torus-sim.js",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "bk-season-salt",
@@ -203,12 +212,13 @@
    "param": "items meal (seasoning)",
    "value": "salt seasons a meal x1.15",
    "kind": "exception",
-   "status": "review",
-   "reason": "a rule every kitchen could have (a seasoned meal fills more): generalise into 77-sim-6-items with salt as the input, or refuse",
+   "status": "refused",
+   "reason": "a rule every kitchen could have (a seasoned meal fills more): generalise into 77-sim-6-items with salt as the input, or refuse. Settled 2026-12-04: salt adds no food, so a seasoned meal does not fill more. Generalised: a seasoned meal is a better meal (happiness, in 77-sim-6-items, for every kitchen with salt in store), with salt as the input. Blakhed takes the rule at its rebuild",
    "source": "settlements/blakhed/src/78-bk-sim.js season",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "needs"
+   "owner": "needs",
+   "settled": "2026-12-04"
   },
   {
    "id": "lt-meal",
@@ -219,12 +229,13 @@
    "param": "items meal mult/single",
    "value": "2.5 / 1.6 (default 3 / 1)",
    "kind": "culture",
-   "status": "review",
-   "reason": "a fungus diet's meal (MEALS.diet fungus .75): plausible as a food's worth, which then belongs to the food (the fungus crop's fill), not the town",
+   "status": "accepted",
+   "reason": "a fungus diet's meal (MEALS.diet fungus .75): plausible as a food's worth, which then belongs to the food (the fungus crop's fill), not the town. Accepted 2026-12-04 as culture: a fungus diet's meal. It moves to the food at the crops kit's next pass (the fungus crops' fill, kits/crops), and the town then keeps the default",
    "source": "settlements/loj-twenny/src/40-lt-sim.js MEALS",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "needs"
+   "owner": "needs",
+   "settled": "2026-12-04"
   },
   {
    "id": "um-circuit-boost",
@@ -235,12 +246,13 @@
    "param": "pilgrims circuitBoost",
    "value": "jj_observatory x3.5",
    "kind": "exception",
-   "status": "review",
-   "reason": "a pilgrim draw multiplier on one building kind. Should follow the site's renown (an input in 77-sim-6p-pilgrims) rather than a factor",
+   "status": "refused",
+   "reason": "a pilgrim draw multiplier on one building kind. Should follow the site's renown (an input in 77-sim-6p-pilgrims) rather than a factor. Settled 2026-12-04: a site's draw follows its renown, an input in 77-sim-6p-pilgrims (the site's age, relics, the Order's standing), never a factor on one building kind. Umapampa takes it at its rebuild, with the observatory's renown written",
    "source": "settlements/umapampa/src/44-um-sim.js",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "er-caravan-keep",
@@ -250,13 +262,14 @@
    },
    "param": "caravan days of own use kept",
    "value": "20 (Longsong's own 60)",
-   "kind": "exception",
-   "status": "review",
-   "reason": "a stock policy: one keep rule for every caravan town, the days set by the route's length (19 days) and its risk",
+   "kind": "input",
+   "status": "accepted",
+   "reason": "a stock policy: one keep rule for every caravan town, the days set by the route's length (19 days) and its risk. Accepted 2026-12-04 as an input: the route (19 days) and what the far end can hold (Strongbow keeps a month of salt). The rule for every caravan town is trade.caravan_keep (the route's days plus one); Longsong's 60 states its route the same way",
    "source": "core/region/data/east-rift.js caravanKeep",
    "by": "sim-master",
    "date": "2026-12-03",
-   "owner": "economy"
+   "owner": "economy",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-four-days",
@@ -267,12 +280,13 @@
    "param": "clock.day_real_min",
    "value": "24 min (xs_world_sim rate 1; catch_bowl clock_rate 60 of game seconds); ehighlands_world adds clock_rate as game minutes (60x the Catch Bowl's at one value); 72 min (sky.gd, breath.gd DAY_SECONDS 4320); a held day 6 s (kparty_law DAY_S)",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "needs",
-   "reason": "one game day, four lengths: needs, wounds, crime sentences and the sky drift apart in one scene. All read clock.day_real_min and the step; each scene's own session makes the change in its file, the needs sub-session (the time scale) rules",
+   "reason": "one game day, four lengths: needs, wounds, crime sentences and the sky drift apart in one scene. All read clock.day_real_min and the step; each scene's own session makes the change in its file, the needs sub-session (the time scale) rules. Settled 2026-12-04: one day, clock.day_real_min (48 real minutes at 1x), and the step. xs_world_sim, catch_bowl, ehighlands_world, sky.gd and breath.gd read it; a held day passes by the clock (the step, or a skip), never a 6 s day of its own. Each scene's session changes its own file",
    "source": "INVENTORY.md 2; catch_bowl.gd:1701, ehighlands_world.gd:856, sky.gd:18, breath.gd:25, kparty_law.gd:35",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-run-speed",
@@ -283,12 +297,13 @@
    "param": "movement: the fight's run (RUN, RUN_OVER)",
    "value": "RUN 4.4 / RUN_OVER 9 m (KPartyMember) against RUN 4.2 / RUN_OVER 6 m (KFightBody)",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "combat",
-   "reason": "one body, two run speeds by which script steps it. One pair of values in params (movement.fight_run), both read it",
+   "reason": "one body, two run speeds by which script steps it. One pair of values in params (movement.fight_run), both read it. Settled 2026-12-04: one body, one pair. movement.fight_run: walk 1.9, run 4.4, run past 6 m. KPartyMember and KFightBody read it (their owners change the two constants)",
    "source": "kparty_member.gd:10-12, kfight_body.gd:13-15",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-notice-14m",
@@ -299,12 +314,13 @@
    "param": "detection: notice radius",
    "value": "AGGRO_M 14 (a foe notices) and SEE_M 14 (a witness sees), set apart",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "combat",
-   "reason": "one quantity (how far a person notices another at a given light and stealth) kept as two constants that agree by chance: one entry, both read it, so a change to sight moves fights and crime together",
+   "reason": "one quantity (how far a person notices another at a given light and stealth) kept as two constants that agree by chance: one entry, both read it, so a change to sight moves fights and crime together. Settled 2026-12-04: one quantity, sense.notice_m (14 m in daylight, at the near-facing NEAR_M and the cone kept where each script has them). KCombatAI's AGGRO_M and KPartyLaw's SEE_M read it",
    "source": "kcombat_ai.gd:18, kparty_law.gd:27",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-js-crime",
@@ -331,12 +347,13 @@
    "param": "needs.traits.restless, needs.traits.steady",
    "value": "sleep x0.8 / x1.1 (the party) against relax x1.33 / x0.67 (Voth, the isle demo)",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "needs",
-   "reason": "one trait with two effects. Settle when the party takes the relax need (the needs vocabulary)",
+   "reason": "one trait with two effects. Settle when the party takes the relax need (the needs vocabulary). Settled 2026-12-04: a trait has one meaning, Voth's (relax: restless 1.33, steady .67), the settlement sims' and the older. The party's sleep effect takes its own traits (wakeful .8, sound_sleeper 1.1) when the party takes the relax need; until then needs.traits keeps the party's values with this note",
    "source": "params.json needs.traits; 15-vc-tune.js and 15-isle-tune.js traits",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "gait-run-default",
@@ -363,12 +380,13 @@
    "param": "crime.seen.base, crime.arrest (reach, base, ratio, respond)",
    "value": "seen .28 (table .1), reach 180 (400), base .8 (.7), ratio .02 (1/150), respond 20 (30)",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "master",
-   "reason": "none written. A dense arcology is seen more through its witnesses (perWitness x the people there), not a higher base; its guards are nearer, which d already gives. If Drum keeps more guards a head, that is its roster (an input), and ratio stays the rule's. Proposed: the table's values, Drum's own guards counted",
+   "reason": "none written. A dense arcology is seen more through its witnesses (perWitness x the people there), not a higher base; its guards are nearer, which d already gives. If Drum keeps more guards a head, that is its roster (an input), and ratio stays the rule's. Proposed: the table's values, Drum's own guards counted. Settled 2026-12-04: refused. Drum takes crime.seen and crime.arrest at its rebuild, with its own guards counted",
    "source": "settlements/drum/src/78-drum-sim.js:1178-1179",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "torus-crime-odds",
@@ -379,12 +397,13 @@
    "param": "crime.seen.base, crime.arrest",
    "value": "seen .32, reach 200, base .84, ratio .02, respond 20",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "master",
-   "reason": "as drum-crime-odds (the same Vothic tune, a step tighter). Proposed: the table's values, Torus's own guards counted",
+   "reason": "as drum-crime-odds (the same Vothic tune, a step tighter). Proposed: the table's values, Torus's own guards counted. Settled 2026-12-04: refused, as drum-crime-odds",
    "source": "settlements/torus/src/78-torus-sim.js:1380-1381",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-crime-reach",
@@ -395,12 +414,13 @@
    "param": "crime.arrest.reach",
    "value": "party_yard and kparty_law 40, esper 60, battered_port 120 (table 400)",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "master",
-   "reason": "reach set by the scene's size: the same guard 20 m off arrests at .35 in the yard and .67 in the isle demo. A small scene has no guard past its edge, and d says so already. Proposed: hosts drop the override (each host's owner changes its own call); a guard's real limit, if wanted, is how far he hears an alarm, one value",
+   "reason": "reach set by the scene's size: the same guard 20 m off arrests at .35 in the yard and .67 in the isle demo. A small scene has no guard past its edge, and d says so already. Proposed: hosts drop the override (each host's owner changes its own call); a guard's real limit, if wanted, is how far he hears an alarm, one value. Settled 2026-12-04: refused. The hosts drop the reach override; each host's owner changes its own call",
    "source": "godot/party_yard.gd:146, godot/esper.gd:349, godot/battered_port/bp_sim_layer.gd:3840",
    "by": "sim-master",
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
   },
   {
    "id": "godot-jail-days",
@@ -411,10 +431,27 @@
    "param": "crime.jail.days, resistDays",
    "value": "1 and 3 (table 7 and 30)",
    "kind": "proxy",
+   "status": "refused",
+   "owner": "master",
+   "reason": "a short sentence so a play session sees the release. Allowed as a polity's law (an input: the polity's sentence, keyed by polity in its record), never by scene; with the clock step (5x) a week passes in 67 real minutes. Proposed: the polity's law record or the table. Settled 2026-12-04: refused by scene. A short sentence is allowed only as a polity's law (an input in its record); Skywatch and the Battered Port take the table until one is written",
+   "source": "godot/skywatch/sw_sim_layer.gd:9335, godot/battered_port/bp_sim_layer.gd:3840",
+   "by": "sim-master",
+   "date": "2026-12-04",
+   "settled": "2026-12-04"
+  },
+  {
+   "id": "godot-gaits-travel",
+   "scope": {
+    "kind": "code",
+    "ref": "KPartyMember/KFightBody against travel.walk_ms / travel.run_ms"
+   },
+   "param": "movement: walk and run",
+   "value": "in the scene walk 1.9, run 4.4; overland walk 1.35, run 6.0",
+   "kind": "exception",
    "status": "review",
    "owner": "master",
-   "reason": "a short sentence so a play session sees the release. Allowed as a polity's law (an input: the polity's sentence, keyed by polity in its record), never by scene; with the clock step (5x) a week passes in 67 real minutes. Proposed: the polity's law record or the table",
-   "source": "godot/skywatch/sw_sim_layer.gd:9335, godot/battered_port/bp_sim_layer.gd:3840",
+   "reason": "one body walks at 1.9 in a scene and 1.35 on the road, runs at 4.4 in a fight and 6.0 overland. The overland run sets the gap's real minutes, so changing it moves the compression the owner picks: the owner's call, with compression",
+   "source": "kparty_member.gd:10-12, kfight_body.gd:13-15, params travel.*",
    "by": "sim-master",
    "date": "2026-12-04"
   }

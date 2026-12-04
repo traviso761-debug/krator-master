@@ -15,7 +15,7 @@ const K = require('./kparams.js');
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const STATUS = ['moved', 'mirrored', 'proposed'];
-const DOMAINS = ['needs', 'harm', 'clock', 'movement', 'encounter', 'economy', 'items', 'hazard', 'morale', 'crime'];
+const DOMAINS = ['needs', 'harm', 'clock', 'movement', 'encounter', 'economy', 'items', 'hazard', 'morale', 'crime', 'sense'];
 const OWNERS = ['master', 'needs', 'economy', 'combat', 'hazards'];
 
 /* ---- 1. the entries' shape ---- */
@@ -89,6 +89,7 @@ function ledgerProblems(led) {
   for (const e of led.entries) {
     if (seen[e.id]) out.push(e.id + ': twice'); seen[e.id] = 1;
     for (const f of ['id', 'param', 'reason', 'source', 'by', 'date']) if (typeof e[f] !== 'string' || !e[f].trim()) out.push(e.id + ': no ' + f);
+    if (e.status !== 'review' && (e.settled || e.date >= '2026-12-04') && e.kind !== 'input' && !/Settled|Accepted/.test(e.reason)) out.push(e.id + ': ' + e.status + ' with no ruling written');
     if (!e.scope || !e.scope.kind || !e.scope.ref) out.push(e.id + ': no scope');
     if (!KINDS.includes(e.kind)) out.push(e.id + ': kind ' + e.kind);
     if (!OWNERS.includes(e.owner)) out.push(e.id + ': no owner named (' + e.owner + ')');
@@ -100,6 +101,8 @@ function ledgerProblems(led) {
 T.ok('every ledger entry well formed', ledgerProblems(L).length === 0, ledgerProblems(L).join('; '));
 T.neg('an accepted bare multiplier is caught', l => ledgerProblems(l).length === 0,
   (() => { const l = clone(L); const e = l.entries.find(x => x.id === 'drum-site-yield'); e.status = 'accepted'; return l; })(), clone(L));
+T.neg('a ruling with no reason written is caught', l => ledgerProblems(l).length === 0,
+  (() => { const l = clone(L); const e = l.entries.find(x => x.id === 'isle-drink-rate'); e.reason = 'none'; return l; })(), clone(L));
 
 /* ---- 6. the pacing (the owner's travel rule, 2026-12-03 and 04): one 55 km gap between major towns ---- */
 const DANGER = JSON.parse(read('core/simulation/params/danger.json'));

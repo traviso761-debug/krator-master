@@ -104,19 +104,38 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 - **Crime settled** (2026-12-04, ledger `godot-js-crime` refused): `crime.seen`, `crime.arrest` and `crime.jail` hold the isle demo's
   values (seen .1, arrest .7 at 400 m, a week). Those are the benchmark's, and Godot already used them. `crime.gd` reads the table, and
   `crime_test` gives the same 13/0 before and after. The JS fallbacks (.05, .6, 300) are used by no caller, because every
-  `SIM.crime` passes its tune's numbers. They take the table at the all-builds rebuild. Four review entries are new:
+  `SIM.crime` passes its tune's numbers. They take the table at the all-builds rebuild. Four entries are new, refused the same day:
   `drum-crime-odds` and `torus-crime-odds` (their own seen and arrest odds), `godot-crime-reach` (hosts set reach to the
   scene's size: 40, 60 and 120 m) and `godot-jail-days` (1-day sentences in Skywatch and the Battered Port; allowed as a
   polity's law, never by scene). Each owner changes its own call.
-- **Ledger**: 26 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
+- **The held sub-sessions' entries settled by the master** (2026-12-04, the owner: "settle them"). Each entry now says what was ruled.
+  - Refused, with what the build comes back to:
+    - `bk-vital-eat`: 60.
+    - `isle-drink-rate`: 5, re-cut on purpose at the isle's rebuild.
+    - `secperminute-per-town`: one clock.
+    - `drum-site-yield`: a resource grade.
+    - `torus-site-yield`: CROPS.at under the dome's air.
+    - `bk-season-salt`: a seasoned meal is happier, not fuller, for every kitchen.
+    - `um-circuit-boost`: renown.
+    - `godot-four-days`: 48 minutes and the step.
+    - `godot-run-speed`: `movement.fight_run`.
+    - `godot-notice-14m`: `sense.notice_m`.
+    - `traits-two-meanings`: Voth's meaning; the party gets wakeful and sound_sleeper.
+  - Accepted:
+    - `diet-grain-by-tune`: culture, held to the peer check's energy band.
+    - `xan-terraces-fishk`, `xan-province-yield`, `lz-place-make`: proxies, inputs named.
+    - `lt-meal`: culture, moving to the fungus food.
+    - `er-caravan-keep`: input, under the rule `trade.caravan_keep`.
+  - New for the owner: `godot-gaits-travel`. A body walks 1.9 in a scene and 1.35 on the road, and runs 4.4 in a fight and 6.0 overland.
+  - `test-params.js` fails a ruling with no reason written.
+- **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
 **Open decisions**
 - Owner: compression, picked from 01's shots (1:7, 1:13, 1:20); `test-params.js` holds its band at 1:20.
 - The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
-- For the needs sub-session: one need vocabulary; the traits (ledger `traits-two-meanings`); the isle demo's thirst; the
-  four day lengths (`godot-four-days`).
-- For combat: `godot-run-speed`, `godot-notice-14m`. For the master: `drum-crime-odds`, `torus-crime-odds`, `godot-crime-reach`, `godot-jail-days` (proposals written; each needs its build's owner to change its call, and Drum and Torus a rebuild).
+- Owner: `godot-gaits-travel` (one body's walk and run, scene against road), with compression.
+- The rulings land in their builds' files by those files' owners (the ledger names each); the JS ones at each build's rebuild.
 - Sub-sessions: on hold (the owner, 2026-12-04).
 
 **Signed off for audio (2026-12-04, events.json on `claude/audio-design-398b7e`; nothing emits yet)**
