@@ -30,6 +30,7 @@ const KCrime := preload("res://krator/crime.gd")
 const KCaptives := preload("res://krator/party/kcaptives.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const XsTowns := preload("res://xsphere/xs_towns.gd")
+const KMember := preload("res://krator/party/kparty_member.gd")
 const KNews := preload("res://krator/news.gd")
 
 const REBASE_M := 3000.0          # the leader this far from the frame's origin, the party idle: the frame moves to her
@@ -80,6 +81,15 @@ var _press_at := Vector2(-1.0, -1.0)
 var world_lbl: Label = null
 var _lbl_t := 0.0
 var _fallen_bodies: Dictionary = {}    # member node -> corpse id (the dead of a fight, kept by the keeper as figures)
+# travel (D12, the owner 2026-12-03): no teleport; the game clock sped up (krator/game_clock.gd), and rides
+var clock: KGameClock = null      # the scene's shared clock control: its events drop the speed back (arrival, an encounter)
+var ride: XsRide = null           # the transport the party may hitch (the lake ferry: xsphere/xs_ride.gd), or null
+var riding: Dictionary = {}       # {phase: "to_quay" | "waiting" | "aboard", from, to, quay: Vector2}; {} not riding
+var ship: Node3D = null           # the ride's vessel, drawn in the party's frame near it
+var _ship_t := Transform3D.IDENTITY
+var _ship_called := ""            # the stop the ship last stood at, for its arrival's notice
+## THE ONLY TELEPORT (D12: "there is no instant teleport travel except maybe a high level relic"): off, and not built
+var relic_teleport_on := false
 
 signal said(text: String)
 signal fight_begun(enc: Dictionary)
@@ -136,6 +146,8 @@ func local_of(world: Vector3) -> Vector3:
 
 ## the drawn ground under a frame-local x, z (the sphere's triangles, not its bilinear field: feet on what is drawn)
 func ground_local(x: float, z: float) -> float:
+	if str(riding.get("phase", "")) == "aboard" and ship != null:
+		return _ship_t.origin.y + float(XsRide.DECK["y"])        # (aboard: the deck is the ground)
 	return float(sphere.call("drawn_height_at", x + origin.x, z + origin.z))
 
 
@@ -146,14 +158,45 @@ func draw_near(on: bool) -> void:
 
 
 ## move the frame to world (x, z): everything in it shifted by the difference, nobody moved in the world. -> done
+## THE ORIGIN INTERFACE (one floating origin: 01's drives the world, this frame is the coarse sphere's stand-in).
+## `follow_origin(src, shift)` hands the origin to `src`, an object with `origin: Vector2` (its scene frame, metres),
+## `rebase_to(x, z)` and the signal `rebased(delta)` (01's krator/xa_region_ground.gd); `shift` is src's scene-frame zero
+## in this party's world frame (the coarse sphere's: (-432000, -536000) m from 01's, HANDOFF-06). Once it follows, a
+## rebase of the party's own (march, idle, ride, alight) asks src, and src's rebase moves the party's nodes; the frame
+## node stays at zero (src moves the world under its anchor instead).
+var _origin_src: Object = null
+var _origin_shift := Vector2.ZERO
+
+
+func follow_origin(src: Object, shift: Vector2) -> void:
+	_origin_src = src
+	_origin_shift = shift
+	src.connect("rebased", func(_d: Vector3) -> void: _follow_origin())
+	_follow_origin()
+
+
+func _follow_origin() -> void:
+	var o: Vector2 = (_origin_src.get("origin") as Vector2) + _origin_shift
+	_shift_to(o.x, o.y)
+
+
 func rebase(wx: float, wz: float) -> bool:
 	if party == null or not fight.is_empty() or not (party.get("hauls") as Array).is_empty():
+		return false
+	if _origin_src != null:
+		_origin_src.call("rebase_to", wx - _origin_shift.x, wz - _origin_shift.y)   # (its rebased signal moves us)
+		return true
+	return _shift_to(wx, wz)
+
+
+func _shift_to(wx: float, wz: float) -> bool:
+	if party == null:
 		return false
 	var d := Vector3(wx - origin.x, 0.0, wz - origin.z)
 	if d.length() < 0.001:
 		return true
 	origin += d
-	frame.position = origin
+	frame.position = origin if _origin_src == null else Vector3.ZERO
 	for c: Node in party.get_children():
 		if c is Node3D:
 			(c as Node3D).position -= d
@@ -211,11 +254,17 @@ func spawn_at(row: Dictionary) -> void:
 	var at := dry_near(row["pin"] as Vector2)
 	origin = Vector3(at.x, 0.0, at.y)
 	frame.position = origin
+	if _origin_src != null:                 # (01's origin: asked to come here; it snaps, so the zero is within 32 m)
+		_origin_src.call("rebase_to", at.x - _origin_shift.x, at.y - _origin_shift.y)
+		var o: Vector2 = (_origin_src.get("origin") as Vector2) + _origin_shift
+		origin = Vector3(o.x, 0.0, o.y)
+		frame.position = Vector3.ZERO
 	party = KParty.new()
 	party.name = "Party"
 	party.set_meta("stepped_by_host", true)
 	party.set("ground_y", Callable(self, "ground_local"))
 	frame.add_child(party)
+	KCombatUses.ensure_items()            # (before the kit is handed out: an item not yet known does not stack)
 	var i := 0
 	for pr_v: Variant in _presets():
 		var off := Vector3(-1.6 + 1.6 * float(i), 0.0, 1.5 * float(i % 2))
@@ -226,7 +275,6 @@ func spawn_at(row: Dictionary) -> void:
 			inv.call("add", "ration", 3)
 			inv.call("add", "waterskin", 1)
 		i += 1
-	KCombatUses.ensure_items()
 	combat = KPartyCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
@@ -435,36 +483,11 @@ func _step_march() -> void:
 	if march.is_empty():
 		_say("The party is at %s" % str(march_to.get("name", "the end of the road")))
 		march_to = {}
+		_event("arrived")
 		return
 	if Vector2(lw.x, lw.z).distance_to(Vector2(origin.x, origin.z)) > REBASE_M:
 		rebase(lw.x, lw.z)
 	_next_leg()
-
-
-## DEMO AND TEST ONLY (not a game rule: the fast-travel rule is the owner's to set, HANDOFF-06): the party carried
-## `metres` along its march as if walked, the sim's clock moved on by the walk's time, each game hour on the way rolled
-## for an encounter; it stops where one is met (or at the march's end). -> {walked, hours, enc}
-func march_skip(metres: float, pace_mps: float = 1.35) -> Dictionary:
-	var walked := 0.0
-	var hours := 0
-	march_held = false
-	while walked < metres and not march.is_empty() and fight.is_empty():
-		var lw := leader_world()
-		var w: Vector2 = march[0]
-		var leg := Vector2(lw.x, lw.z).distance_to(w)
-		walked += leg
-		sim.set("clock_min", float(sim.get("clock_min")) + leg / pace_mps / 60.0)
-		march.pop_front()
-		rebase(w.x, w.y)
-		_set_party_at(Vector2.ZERO)
-		var h := int(sim.call("hour"))
-		while _last_hour < h and fight.is_empty():
-			_last_hour += 1
-			hours += 1
-			_roll_here(_last_hour)
-	if fight.is_empty():
-		_next_leg()
-	return {"walked": walked, "hours": hours, "enc": fight}
 
 
 ## every member stood round frame-local (x, z), keeping their places to each other
@@ -481,15 +504,41 @@ func _set_party_at(c: Vector2) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------- the frame step
+## the overland pace (KGamePace, D12): on the march between towns, out of any town and out of a fight, a member that
+## runs (a long way to go) runs at KGamePace.overland_mps(its athletics, its load); in a town, at close range, in a fight
+## or aboard it keeps its own pace. Through the member's pace factor: KPartyMember's and KPartyCombat's numbers stand
+var overland := true
+var _paced := {}
+
+
+func _pace_overland() -> void:
+	var lw := leader_world()
+	var on_road := overland and not march.is_empty() and fight.is_empty() and riding.is_empty() \
+			and XsTowns.at(towns, Vector2(lw.x, lw.z)).is_empty()
+	for m_v: Variant in party.get("members") as Array:
+		var m: Node3D = m_v
+		if on_road and bool(m.get("_run")) and not bool(m.get("pull_clip")):
+			var load := float((m.get("inv") as RefCounted).call("speed"))
+			var own: float = KMember.RUN * load * float(m.call("gait"))
+			var burden := float((m.get("inv") as RefCounted).call("burden"))
+			m.set("pace", KGamePace.overland_mps(float(m.get("athletics")), burden) / maxf(own, 0.01))
+			_paced[m] = true
+		elif _paced.has(m):                   # (only a pace this set is given back: a cart's and a fight's are theirs)
+			m.set("pace", 1.0)
+			_paced.erase(m)
+
+
 func step(dt: float) -> void:
 	if not spawned:
 		return
 	var vel := Vector3.ZERO
+	_pace_overland()
 	party.call("step", dt, vel)
 	combat.call("step", dt)
 	law.call("step", dt)
 	captives.call("step", dt)
 	_step_march()
+	_step_ride()
 	_step_fight(dt)
 	var h := int(sim.call("hour"))
 	if h != _last_hour:
@@ -498,14 +547,31 @@ func step(dt: float) -> void:
 			_roll_here(h)
 	_step_bodies()
 	var lw := leader_world()
-	if fight.is_empty() and march.is_empty() and (party.get("hauls") as Array).is_empty() \
+	if fight.is_empty() and march.is_empty() and riding.is_empty() and (party.get("hauls") as Array).is_empty() \
 			and Vector2(lw.x, lw.z).distance_to(Vector2(origin.x, origin.z)) > REBASE_M:
 		rebase(lw.x, lw.z)
+	elif str(riding.get("phase", "")) == "aboard" and fight.is_empty() and _ship_t.origin.length() > REBASE_M:
+		var sw := world_of(_ship_t.origin)
+		rebase(sw.x, sw.z)
+		_place_ship()
+		_stand_on_deck()
+
+
+## once a frame (real time, whatever the clock's speed): the camera and the world's line
+func view(dt: float) -> void:
+	if not spawned:
+		return
 	_place_cam(1.0 - exp(-dt * 6.0))
 	_lbl_t -= dt
 	if _lbl_t <= 0.0:
-		_lbl_t = 0.5
+		_lbl_t = 0.25
 		_world_line()
+
+
+## something of note: the clock's speed drops back (to normal, or paused: the player's option; krator/game_clock.gd)
+func _event(why: String) -> void:
+	if clock != null:
+		clock.event(why)
 
 
 func _world_line() -> void:
@@ -516,7 +582,23 @@ func _world_line() -> void:
 	var near: Dictionary = XsTowns.nearest(towns, Vector2(lw.x, lw.z))
 	var where := "%.1f km from %s" % [float(near["d"]) / 1000.0, str((near["row"] as Dictionary).get("name", "?"))]
 	var lines: Array = ["Day %d, %02d:%02d  ·  %s" % [int(sim.get("day")) + 1, int(fposmod(cm / 60.0, 24.0)), int(fposmod(cm, 60.0)), where]]
-	if not march_to.is_empty():
+	if clock != null:
+		lines[0] += "  ·  " + ("paused (Space)" if clock.is_paused() else "%sx (= faster, - slower)" % str(snappedf(clock.scale(), 0.1)).trim_suffix(".0"))
+	if not riding.is_empty():
+		var to_n := str(ride.stop(str(riding["to"])).get("name", "?")) if ride != null else "?"
+		match str(riding["phase"]):
+			"to_quay":
+				lines.append("To the quay for %s (G: stay ashore)" % str(ride.S.get("name", "the ship")))
+			"waiting":
+				lines.append("Waiting at the quay for %s, in %s (bound for %s; G: stay ashore)" % [str(ride.S.get("name", "the ship")),
+					_hm(ride.next_call(str(riding["from"]), _ride_t()) - _ride_t()), to_n])
+			"aboard":
+				lines.append("Aboard %s, bound for %s (G: off at the next stop)" % [str(ride.S.get("name", "the ship")), to_n])
+	elif ride != null and march_to.is_empty() and fight.is_empty():
+		var here := _quay_here()
+		if not here.is_empty():
+			lines.append("G: take %s from %s" % [str(ride.S.get("name", "the ship")), str(here["name"])])
+	if not march_to.is_empty() and riding.is_empty():
 		lines.append(("Halted on the road to %s, %.0f km to go  (N: go on  B: bury the dead)" if march_held else
 			"On the road to %s: %.0f km to go  (B: bury the dead)") % [str(march_to["name"]), _march_len() / 1000.0])
 	else:
@@ -531,7 +613,9 @@ func _world_line() -> void:
 
 func _roll_here(h: int) -> void:
 	var lw := leader_world()
-	var enc: Dictionary = (sim.get("encounters") as RefCounted).call("roll", Vector2(lw.x, lw.z), h)
+	# (aboard, the ship's risk: what the water holds, not the road's bands)
+	var medium := "water" if str(riding.get("phase", "")) == "aboard" else "road"
+	var enc: Dictionary = (sim.get("encounters") as RefCounted).call("roll", Vector2(lw.x, lw.z), h, medium)
 	if not enc.is_empty():
 		begin_fight(enc)
 
@@ -561,6 +645,7 @@ func begin_fight(enc: Dictionary) -> Array:
 	if lead == null:
 		return []
 	march_hold()
+	_event("encounter")
 	fight = enc
 	fight_t = 0.0
 	_settle = 0.0
@@ -577,8 +662,12 @@ func begin_fight(enc: Dictionary) -> Array:
 			fwd = d.normalized()
 	var side := Vector3(fwd.z, 0.0, -fwd.x)
 	var out: Array = []
+	var aboard := str(riding.get("phase", "")) == "aboard"
 	for k in range(int(enc["n"])):
 		var at := lead.position + fwd * FOE_AHEAD_M + side * (float(k) - float(int(enc["n"]) - 1) * 0.5) * 2.0
+		if aboard:
+			# (aboard: they come over the bow, onto the deck's fore end)
+			at = _ship_t * Vector3((float(k % 3) - 1.0) * 0.7, float(XsRide.DECK["y"]), float(XsRide.DECK["z"]) - 0.4 - 0.7 * float(k / 3))
 		var foe: Node3D = combat.call("add_foe", band_preset(enc, k), at, atan2(-fwd.x, -fwd.z), float(enc["skill"]), str(enc["id"]))
 		if foe == null:
 			continue
@@ -799,6 +888,13 @@ func handle_input(ev: InputEvent) -> bool:
 			party.call("select_index", (ms.find(party.call("leader")) + 1) % maxi(1, ms.size()))
 		KEY_B:
 			bury_here()
+		KEY_G:
+			if riding.is_empty():
+				ride_board()
+			elif str(riding["phase"]) == "aboard":
+				ride_off_next()
+			else:
+				ride_cancel()
 		KEY_N:
 			if march_held:
 				go_on()
@@ -826,6 +922,224 @@ func handle_input(ev: InputEvent) -> bool:
 			else:
 				return false
 	return true
+
+
+# ------------------------------------------------------------------------------------------------------- rides
+## the transport the party may hitch (null: none in this scene); its vessel is drawn in the party's frame
+func use_ride(r: XsRide) -> void:
+	ride = r
+	if ship != null:
+		ship.queue_free()
+		ship = null
+	if r == null:
+		return
+	var body := AnimatableBody3D.new()
+	body.name = "Ferry"
+	body.sync_to_physics = false
+	frame.add_child(body)
+	var hull: Node3D = null
+	if DisplayServer.get_name() != "headless":
+		hull = RideCars.attach_watercraft_hull(body, str(r.S["cars"][0].get("hull", XsRide.HULL)), false)
+	if hull == null:
+		var stand := MeshInstance3D.new()     # (headless, or no hull pack: a plain deck the size of the barge's)
+		var bm := BoxMesh.new()
+		bm.size = Vector3(float(XsRide.DECK["x"]) * 2.0, 0.5, float(XsRide.DECK["z"]) * 2.0)
+		stand.mesh = bm
+		stand.position.y = float(XsRide.DECK["y"]) - 0.25
+		body.add_child(stand)
+	ship = body
+	_place_ship()
+
+
+## the ride's clock: seconds of the world's time (the sim's world_s: what the ship, like the walkers, moves in)
+func _ride_t() -> float:
+	return float(sim.get("world_s"))
+
+
+func _place_ship() -> void:
+	if ship == null or ride == null:
+		return
+	var P := ride.pose(_ride_t())
+	var at := local_of(Vector3(float(P["x"]), float(P["y"]), float(P["z"])))
+	_ship_t = Transform3D(Basis(Vector3.UP, float(P["yaw"])), at)
+	ship.transform = _ship_t
+	ship.visible = drawn and at.length() < 30000.0
+
+
+## the quay of the town the party is in, or {}: a stop of the ride's within its town's mount radius (or 3 km of its pier)
+func _quay_here() -> Dictionary:
+	if ride == null or party == null:
+		return {}
+	var lw := leader_world()
+	var p := Vector2(lw.x, lw.z)
+	for s_v: Variant in ride.stops:
+		var st: Dictionary = s_v
+		var row: Dictionary = st["row"]
+		if p.distance_to(row["pin"] as Vector2) <= maxf(float(row.get("mount_r", 0.0)), 3000.0) or p.distance_to(st["pier"] as Vector2) <= 3000.0:
+			return st
+	return {}
+
+
+## G at a town with a quay: down to the quay, to wait for the ship, bound for `to` (a stop's town row; {}: its next
+## stop). -> {ok, why}; refused where no ship calls (D12: a ride is boarded only where a transport exists)
+func ride_board(to: Dictionary = {}) -> Dictionary:
+	if party == null:
+		return {"ok": false, "why": "no party"}
+	if ride == null:
+		_say("No ship or other transport calls here")
+		return {"ok": false, "why": "no transport in this world"}
+	if not fight.is_empty() or not riding.is_empty():
+		return {"ok": false, "why": "busy"}
+	var q := _quay_here()
+	if q.is_empty():
+		_say("No ship calls here")
+		return {"ok": false, "why": "no quay here"}
+	var to_id := ""
+	if not to.is_empty():
+		to_id = ride.stop_of(to)
+		if to_id == "" or to_id == str(q["id"]):
+			_say("%s does not call at %s" % [str(ride.S["name"]).capitalize(), str(to.get("name", "?"))])
+			return {"ok": false, "why": "not a stop"}
+	else:
+		var i := ride.stops.find(q)
+		to_id = str((ride.stops[(i + 1) % ride.stops.size()] as Dictionary)["id"])
+	var shore := dry_near(q["pier"] as Vector2)
+	riding = {"phase": "to_quay", "from": str(q["id"]), "to": to_id, "quay": shore}
+	march = [shore]
+	march_to = {"id": "quay:" + str(q["id"]), "name": "the quay at " + str(q["name"]), "pin": shore}
+	march_held = false
+	_next_leg()
+	_say("The party goes down to the quay at %s, for %s" % [str(q["name"]), str(ride.stop(to_id).get("name", "?"))])
+	return {"ok": true, "from": str(q["id"]), "to": to_id}
+
+
+## aboard: get off at the ship's next stop instead
+func ride_off_next() -> void:
+	if str(riding.get("phase", "")) != "aboard":
+		return
+	var best := INF
+	for s_v: Variant in ride.stops:
+		var id := str((s_v as Dictionary)["id"])
+		var d := ride.dwell_at(_ride_t())
+		var t0 := ride.next_call(id, _ride_t() + (1.0 if str(d.get("stop", "")) == id else 0.0))
+		if str(d.get("stop", "")) == id:
+			continue
+		if t0 < best:
+			best = t0
+			riding["to"] = id
+	_say("The party will get off at %s" % str(ride.stop(str(riding["to"])).get("name", "?")))
+
+
+func ride_cancel() -> void:
+	if str(riding.get("phase", "")) in ["to_quay", "waiting"]:
+		riding = {}
+		march.clear()
+		march_to = {}
+		_say("The party stays ashore")
+
+
+func _step_ride() -> void:
+	if ride == null:
+		return
+	var prev := _ship_t
+	_place_ship()
+	var t := _ride_t()
+	var d := ride.dwell_at(t)
+	var docked := str(d.get("stop", "")) if bool(d.get("open", false)) else ""
+	if riding.is_empty():
+		_ship_called = docked
+		return
+	match str(riding["phase"]):
+		"to_quay":
+			if march.is_empty() and march_to.is_empty():
+				riding["phase"] = "waiting"
+				_say("At the quay: the ship stands in %s from now" % _hm(ride.next_call(str(riding["from"]), t) - t))
+		"waiting":
+			if docked == str(riding["from"]):
+				_board()
+		"aboard":
+			if not fight.is_empty():
+				_carry(prev)
+			else:
+				_stand_on_deck()
+			if docked == str(riding["to"]) and fight.is_empty():
+				_alight()
+			elif docked != "" and docked != _ship_called and fight.is_empty():
+				_say("%s stands at %s" % [str(ride.S["name"]).capitalize(), str(ride.stop(docked).get("name", "?"))])
+	_ship_called = docked
+
+
+func _board() -> void:
+	riding["phase"] = "aboard"
+	march.clear()
+	march_to = {}
+	_stand_on_deck()
+	_say("The party goes aboard %s at %s, for %s" % [str(ride.S["name"]), str(ride.stop(str(riding["from"])).get("name", "?")),
+		str(ride.stop(str(riding["to"])).get("name", "?"))])
+	_event("aboard")
+
+
+## everyone on the deck's standing places (the ride source's car `stand`, in the ship's frame), facing ahead
+func _stand_on_deck() -> void:
+	var places: Array = (ride.S["cars"][0] as Dictionary)["stand"]
+	var ms: Array = party.get("members")
+	for i in ms.size():
+		var m: Node3D = ms[i]
+		var p: Array = places[i % places.size()]
+		var at := _ship_t * Vector3(float(p[0]), float(p[1]), float(p[2]))
+		if m.position.distance_to(at) > 0.05:
+			m.call("stop")
+			m.call("place", at, _ship_t.basis.get_euler().y)
+
+
+## a fight aboard: everyone on the deck carried with the ship as it moves (the deck a moving floor), kept on the deck
+func _carry(prev: Transform3D) -> void:
+	var delta := _ship_t * prev.affine_inverse()
+	var inv := _ship_t.affine_inverse()
+	var nodes: Array = (party.get("members") as Array).duplicate()
+	nodes.append_array(combat.call("standing", "foe") as Array)
+	for n_v: Variant in nodes:
+		var n: Node3D = n_v
+		if not is_instance_valid(n):
+			continue
+		var l := inv * (delta * n.position)
+		l.x = clampf(l.x, -float(XsRide.DECK["x"]), float(XsRide.DECK["x"]))
+		l.z = clampf(l.z, -float(XsRide.DECK["z"]), float(XsRide.DECK["z"]))
+		l.y = float(XsRide.DECK["y"])
+		n.position = _ship_t * l
+
+
+func _alight() -> void:
+	var st := ride.stop(str(riding["to"]))
+	var shore := dry_near(st["pier"] as Vector2)
+	riding = {}
+	rebase(shore.x, shore.y)
+	var sl := local_of(Vector3(shore.x, 0.0, shore.y))   # (not zero: an origin that snaps, 01's, lands near it)
+	_set_party_at(Vector2(sl.x, sl.z))
+	for m_v: Variant in party.get("members") as Array:
+		var m: Node3D = m_v
+		m.position.y = ground_local(m.position.x, m.position.z)
+	_say("The party goes ashore at %s" % str(st["name"]))
+	_event("ashore")
+
+
+## world seconds, said as the game's hours and minutes (KGamePace's rate)
+static func _hm(world_sec: float) -> String:
+	var sec := world_sec * KGamePace.game_min_per_s() * 60.0
+	if sec == INF or sec < 0.0:
+		return "?"
+	return "%dh %02dm" % [int(sec / 3600.0), int(fposmod(sec / 60.0, 60.0))]
+
+
+## THE ONLY TELEPORT (the owner, D12: "there is no instant teleport travel except maybe a high level relic"): a named
+## entry point that only an item may call (a relic record of 04's, `relic_teleport: true`), off by default
+## (`relic_teleport_on`) and NOT BUILT: when 04 makes the relic and the Sim master sets its cost, it goes here.
+func relic_teleport(item: Dictionary, _to: Dictionary) -> Dictionary:
+	if not relic_teleport_on:
+		return {"ok": false, "why": "off"}
+	if not bool(item.get("relic_teleport", false)):
+		return {"ok": false, "why": "not a relic"}
+	return {"ok": false, "why": "not built (04's relic, the Sim master's cost)"}
 
 
 # ------------------------------------------------------------------------------------------------------- society (hooks)
@@ -872,4 +1186,5 @@ func state() -> Dictionary:
 	for w_v: Variant in march:
 		mw.append(w_v)
 	return {"spawned": true, "members": ms, "march": mw, "held": march_held, "fight": str(fight.get("id", "")),
+		"riding": {"phase": str(riding.get("phase", "")), "from": str(riding.get("from", "")), "to": str(riding.get("to", ""))},
 		"party": (combat.call("standing", "party") as Array).size(), "foe": (combat.call("standing", "foe") as Array).size()}

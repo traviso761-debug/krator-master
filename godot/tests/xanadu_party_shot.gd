@@ -1,11 +1,12 @@
 extends SceneTree
 ## Game mode in the Xanadu sphere, pictured on a GPU lane (sub-session 06's "done when"):
 ##   XS_PARTY_OUT=<stem> <godot> --path godot --resolution 1600x900 --script res://tests/xanadu_party_shot.gd
-## In game mode (krator/game_mode.gd) the party stands outside Erehwon and sets out for Qiblai by the roads:
-##   <stem>-1-leave.png     a few seconds after setting out, the party on the road from Erehwon
-##   <stem>-2-travel.png    on the Alph Cascade highway, walking (the way there carried by march_skip: a demo staging,
-##                          not a game rule; the sim's clock moved on by the walk's time, every hour on the way rolled)
-##   <stem>-3-fight.png     the first encounter the sim rolls on the road, fought (the Tin-Skulls on the Qiblai road)
+## In game mode (krator/game_mode.gd) the party stands outside Gihon and sets out for Qiblai by the roads, the clock
+## sped up as a player would (krator/game_clock.gd, D12: no teleport, the world run faster):
+##   <stem>-1-leave.png     a few seconds after setting out, the party on the road from Gihon at normal speed
+##   <stem>-2-travel.png    the clock at its top step (5x, KGamePace): the party running the road at the overland pace, the HUD's speed row and the world line
+##   <stem>-3-fight.png     the first encounter the sim rolls on the road (the clock at 5x until then: the encounter
+##                          drops it back to normal by itself), fought (the Tin-Skulls on the Qiblai road)
 ##   <stem>-4-fight.png     later in it
 ##   <stem>-5-after.png     over: the fallen where they fell, the outcome on the world line (the sim's ledger and news)
 ## Prints the ledger row. Exits 1 if no encounter was met by the road's end.
@@ -69,6 +70,7 @@ func _process(dt: float) -> bool:
 			if t < 3.0:
 				return false
 			xp = sp.get("xs_party")
+			sp.set("start_town", "sgihon00001")
 			(sp.get("game_mode") as KGameMode).set_game(true)
 			xp.call("travel_to", XsTowns.find(sp.get("towns"), "Qiblai"))
 			phase = 1
@@ -77,39 +79,49 @@ func _process(dt: float) -> bool:
 			_behind_view(11.0, -0.30)
 			if t > 9.0:
 				_shot("1-leave")
-				var r: Dictionary = xp.call("march_skip", 150000.0)
-				print("xanadu_party_shot: skipped %.0f km, %d hours, encounter: %s" % [float(r["walked"]) / 1000.0, int(r["hours"]), str((r["enc"] as Dictionary).get("id", "none"))])
+				(sp.get("game_clock") as KGameClock).set_level(KGamePace.LEVELS.size() - 1)
 				phase = 2
 				t = 0.0
 		2:
 			_behind_view(13.0, -0.26)
 			if t > 7.0:
 				_shot("2-travel")
-				var tries := 0
-				while (xp.get("fight") as Dictionary).is_empty() and not (xp.get("march") as Array).is_empty() and tries < 400:
-					xp.call("march_skip", 20000.0)
-					tries += 1
-				if (xp.get("fight") as Dictionary).is_empty():
-					# Qiblai reached with nobody met: on along the trunk toward Strongbow
-					xp.call("travel_to", XsTowns.find(sp.get("towns"), "Strongbow"))
-					while (xp.get("fight") as Dictionary).is_empty() and not (xp.get("march") as Array).is_empty() and tries < 800:
-						xp.call("march_skip", 20000.0)
-						tries += 1
-				if (xp.get("fight") as Dictionary).is_empty():
-					print("xanadu_party_shot: no encounter by the road's end")
-					quit(1)
-					return true
+				(sp.get("game_clock") as KGameClock).set_level(KGamePace.LEVELS.size() - 1)
+				phase = 6
+				t = 0.0
+		6:
+			# on at the top step (5x) until the sim rolls an encounter (it drops the clock back itself); Qiblai reached: on to Strongbow
+			_behind_view(13.0, -0.26)
+			var clk := sp.get("game_clock") as KGameClock
+			if not (xp.get("fight") as Dictionary).is_empty():
 				var enc: Dictionary = xp.get("fight")
-				print("xanadu_party_shot: met %s (%d) at day %d %.0f min" % [str(enc["label"]), int(enc["n"]), int(sp.get("world_sim").get("day")), float(sp.get("world_sim").get("clock_min"))])
+				print("xanadu_party_shot: met %s (%d) at day %d %.0f min, the clock at %sx" % [str(enc["label"]), int(enc["n"]),
+					int(sp.get("world_sim").get("day")), float(sp.get("world_sim").get("clock_min")), str(clk.scale())])
 				xp.connect("fight_ended", func(r2: Dictionary) -> void: row = r2)
 				phase = 3
 				t = 0.0
+			elif (xp.get("march") as Array).is_empty():
+				if wait == 0:
+					wait = -1
+					xp.call("travel_to", XsTowns.find(sp.get("towns"), "Strongbow"))
+					clk.set_level(clk.levels.size() - 1)
+				else:
+					print("xanadu_party_shot: no encounter by the road's end")
+					quit(1)
+					return true
+			elif clk.scale() < float(clk.levels[-1]):
+				clk.set_level(clk.levels.size() - 1)                     # (an arrival dropped it: on again)
+			if t > 900.0:
+				print("xanadu_party_shot: no encounter in 15 minutes")
+				quit(1)
+				return true
 		3:
 			_side_view(12.0, -0.30)
 			if t > 6.0:
 				_shot("3-fight")
 				phase = 4
 				t = 0.0
+				wait = 0
 		4:
 			_side_view(15.0, -0.38)
 			if wait == 0 and (t > 7.0 or not row.is_empty()):

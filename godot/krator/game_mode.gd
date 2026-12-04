@@ -15,6 +15,7 @@ extends Node
 ##       "dev_camera": cam, "game_camera": party_cam,       # either may be null: the host moves one camera itself
 ##       "on_change": func(game: bool) -> void: ...,        # the host's own swap: mouse mode, which input it reads
 ##       "start": "dev",                                    # or "game"; --mode=game|dev on the command line wins
+##       "clock": {},                                       # the shared clock control (krator/game_clock.gd): gm.clock
 ##   })
 ##   gm.register_dev(node) / gm.register_game(node)          # panels made later (a party HUD made when the party is)
 ##   if gm.is_game(): ...                                    # in the host's own input handlers
@@ -40,6 +41,9 @@ var toggles := 0                        # how many times the mode has changed (a
 var _kept_vis := {}                     # dev node -> its visibility when game mode hid it
 
 
+var clock: KGameClock = null    # the shared clock control, when attach was given {"clock": {...}} (krator/game_clock.gd)
+
+
 ## a toggle under `host`, set up from `o` (see the header); the command line's --mode=game|dev wins over o.start
 static func attach(host: Node, o: Dictionary = {}) -> KGameMode:
 	var gm := KGameMode.new()
@@ -55,6 +59,13 @@ static func attach(host: Node, o: Dictionary = {}) -> KGameMode:
 	if o.has("key"):
 		gm.key = int(o["key"]) as Key
 	host.add_child(gm)
+	# the shared clock control (krator/game_clock.gd, D12): its keys work in game mode, its HUD row is game mode's
+	if o.get("clock") is Dictionary:
+		var co: Dictionary = (o["clock"] as Dictionary).duplicate()
+		co["mode"] = gm
+		gm.clock = KGameClock.attach(host, co)
+		if gm.clock.hud != null:
+			gm.register_game(gm.clock.hud)
 	var start := str(o.get("start", "dev"))
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--mode="):

@@ -127,6 +127,7 @@ var active_subregion_id := "erehwon_vale"
 var walk_mode := false
 
 # Dev mode / game mode (krator/game_mode.gd, F9; sub-session 06): the sim steps in both, the party lives in both
+var game_clock: KGameClock = null
 var game_mode: KGameMode = null
 var world_sim: Node = null          # xsphere/xs_world_sim.gd: the clock, the polities' days, encounters, the dead, news
 var xs_party: Node3D = null         # xsphere/xs_party.gd: the party, stood at a town the first time game mode is entered
@@ -400,6 +401,28 @@ func drawn_height_at(wx: float, wz: float) -> float:
 		var hd := _grid_h(ix + 1, iz + 1, st)
 		h = hd + (1.0 - u) * (hc - hd) + (1.0 - v) * (hb - hd)
 	return h * vertical_exag
+
+
+## the drawn water's surface at world (x, z): the water mesh's own triangles (step 2 of the grid, _build_water), as the
+## ground's are drawn (a ship floats on what is drawn: xsphere/xs_ride.gd)
+func water_y_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or _wlevels.is_empty():
+		return 0.0
+	var st := 2
+	var cell := _m * float(st)
+	var fx := clampf(wx / cell, 0.0, float(int((_nx - 1) / st)) - 0.0001)
+	var fz := clampf(wz / cell, 0.0, float(int((_nz - 1) / st)) - 0.0001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var u := fx - float(ix)
+	var v := fz - float(iz)
+	var wa := _wlevels[mini(iz * st, _nz - 1) * _nx + mini(ix * st, _nx - 1)]
+	var wb := _wlevels[mini(iz * st, _nz - 1) * _nx + mini((ix + 1) * st, _nx - 1)]
+	var wc := _wlevels[mini((iz + 1) * st, _nz - 1) * _nx + mini(ix * st, _nx - 1)]
+	if u + v <= 1.0:
+		return wa + u * (wb - wa) + v * (wc - wa)
+	var wd := _wlevels[mini((iz + 1) * st, _nz - 1) * _nx + mini((ix + 1) * st, _nx - 1)]
+	return wd + (1.0 - u) * (wc - wd) + (1.0 - v) * (wb - wd)
 
 
 func _grid_h(i: int, j: int, st: int) -> float:
@@ -944,8 +967,25 @@ func _build_game_mode() -> void:
 	for w: Node in [watercraft_erehwon, watercraft_gihon]:
 		if w != null:
 			dev.append(w)
+	# the shared clock control (krator/game_clock.gd, D12): pause, normal and faster, a fight capped; the world below steps
+	# through it in both modes, and the party's events (an encounter, an arrival, a stop) drop it back
+	var xp := xs_party
 	game_mode = KGameMode.attach(self, {"dev": dev, "game": [xs_party.get("hud")], "dev_camera": cam,
-		"game_camera": xs_party.get("cam"), "on_change": _on_mode})
+		"game_camera": xs_party.get("cam"), "on_change": _on_mode,
+		"clock": {}})
+	game_clock = game_mode.clock
+	game_clock.cap_fn = func() -> float: return game_clock.fight_cap if not (xp.get("fight") as Dictionary).is_empty() else INF
+	xs_party.set("clock", game_clock)
+	# hitching a ride: the lake ferry (xsphere/xs_ride.gd), from the towns with a quay on Lake Erehwon
+	xs_party.call("use_ride", XsRide.lake_ferry(self, towns))
+
+
+## one step of the world's time: the sim and the party (krator/game_clock.gd calls it in sub-steps)
+func step_world(d: float) -> void:
+	if world_sim != null:
+		world_sim.call("step", d)
+	if xs_party != null:
+		xs_party.call("step", d)
 
 
 func _on_mode(game: bool) -> void:
@@ -1372,11 +1412,14 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_step_caravans(delta)
-	# the world goes on in both modes: the sim's clock and the party (game_mode.gd never holds it)
-	if world_sim != null:
-		world_sim.call("step", delta)
+	# the world goes on in both modes: the sim's clock and the party (game_mode.gd never holds it), at the speed the
+	# shared clock is set to (krator/game_clock.gd), in its sub-steps
+	if game_clock != null:
+		game_clock.advance(delta, step_world)
+	else:
+		step_world(delta)
 	if xs_party != null:
-		xs_party.call("step", delta)
+		xs_party.call("view", delta)
 	if cam == null or (game_mode != null and game_mode.is_game()):
 		return
 	var dir := Vector3.ZERO

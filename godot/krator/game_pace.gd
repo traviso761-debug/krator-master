@@ -1,0 +1,79 @@
+class_name KGamePace
+extends RefCounted
+## THE ONE PLACE the game's pace is read (D12; the owner's target: travel between settlements "like Kenshi's"). A thin
+## adapter on the Sim master's parameter registry (core/simulation/params/params.json, read in Godot by
+## krator/sim/kparams.gd, branch claude/sim-master-1203): each number is read by its id there. Until that branch is
+## merged the reader is absent and the FALLBACK beside each id (06's values) stands. Nothing else holds a copy.
+##   clock.day_real_min    the base clock: real (world) minutes a game day takes at 1x; the sim's clock runs on it
+##   clock.steps           the player's clock (KGameClock): pause, then the multiples of the base clock
+##   travel.run_ms         the overland run (base, athletics_span, load_k, min, max); in a town and at close range a walk
+##   travel.walk_ms        the walk (informational here: a figure keeps KPartyMember.WALK, and below min the run walks)
+##   travel.trudge_ms      over its limit (burden > 1) a party trudges, slow but moving, below the walk (the owner,
+##                         2026-12-03; the id is 06's guess until the registry names it; needs drawn faster: not here yet)
+##   encounter.road_per_h  a STAND-IN only: the owner wants odds by region danger (the Sim master's rule, a source's roll_fn)
+## The world steps in WORLD seconds (what a figure's metres a second are in). Game time is world time x game_min_per_s().
+## Needs, encounter odds and news run on game time only, never on distance or real time: a change to the clock, the
+## pace or the space between towns needs no other code change.
+
+const KPARAMS_PATH := "res://krator/sim/kparams.gd"
+
+static var _reader: Variant = null
+static var _tried := false
+
+## a game day in 48 real minutes (was a game minute a real second, a day in 24 h)
+static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 48.0))
+## pause / 1x / 2x / 5x
+static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
+## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within
+## [min, max]; under min it walks (WALK_MPS). Terrain is a stub (1.0). KPartyCombat's numbers are not touched.
+static var RUN: Dictionary = read("travel.run_ms", {"base": 6.0, "athletics_span": 0.25, "load_k": 0.25, "min": 4.5, "max": 7.5})
+static var WALK_MPS: float = float(read("travel.walk_ms", 1.35))
+static var TRUDGE_MPS: float = float(read("travel.trudge_ms", 0.8))
+static var ROAD_PER_H: float = float(read("encounter.road_per_h", 0.12))
+
+
+## the registry's value for `id`, or `fallback` while the registry is not in this checkout
+static func read(id: String, fallback: Variant) -> Variant:
+	if not _tried:
+		_tried = true
+		if ResourceLoader.exists(KPARAMS_PATH) and FileAccess.file_exists("res://krator/sim/params.json"):
+			_reader = load(KPARAMS_PATH)
+	if _reader != null and bool(_reader.call("has", id)):
+		return _reader.call("value", id)
+	return fallback
+
+
+## is the registry read (true once the Sim master's branch is merged)?
+static func from_registry() -> bool:
+	read("clock.day_real_min", 0)
+	return _reader != null
+
+
+static func _floats(a: Array) -> Array:
+	var out: Array = []
+	for v: Variant in a:
+		out.append(float(v))
+	return out
+
+
+## game minutes a world second
+static func game_min_per_s() -> float:
+	return 1440.0 / (DAY_REAL_MIN * 60.0)
+
+
+## game seconds -> world seconds (a figure given in game time, as a dwell, set in the world's seconds)
+static func world_s(game_s: float) -> float:
+	return game_s / (game_min_per_s() * 60.0)
+
+
+## metres a world second on the open road (travel.run_ms): `athletics` 0..100, `burden` the load over what it can carry
+## (KInventory.burden(): 0 unladen, 1 full), `terrain` the ground's cost (a STUB, 1.0). Under the run's min: a walk;
+## past its limit (burden > 1): a trudge
+static func overland_mps(athletics: float = 50.0, burden: float = 0.0, terrain: float = 1.0) -> float:
+	if burden > 1.0:
+		return TRUDGE_MPS
+	var a := (clampf(athletics, 0.0, 100.0) - 50.0) / 50.0
+	var v := float(RUN["base"]) * (1.0 + float(RUN["athletics_span"]) * a) * (1.0 - float(RUN["load_k"]) * clampf(burden, 0.0, 1.0)) * terrain
+	if v < float(RUN["min"]) - 1e-9:
+		return WALK_MPS
+	return minf(v, float(RUN["max"]))

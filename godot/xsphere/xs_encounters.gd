@@ -7,9 +7,13 @@ extends RefCounted
 ##   enc.add_source({id, kind, band, label, people, tiers: [outfit tier ids], gender, along: [[px, py], ...] (a
 ##       stretch in scale-model px, the sphere's export frame), reach_m, per_hour (the chance an hour that a party on
 ##       the stretch meets them), size: [lo, hi], skill, stats: {} (the autopilot's, optional), hold: {} (optional),
-##       roll_fn: Callable(at: Vector2, hour: int) -> float (optional: the source's own odds an hour, replacing per_hour)})
+##       roll_fn: Callable(at: Vector2, hour: int) -> float (optional: the source's own odds an hour, replacing per_hour:
+##       the owner, 2026-12-03, "by region danger": no flat rate; the Sim master's rule goes in here, a source's odds by
+##       place and hour),
+##       medium: "road" (the default: met by a party on foot or mounted) | "water" (met by a party aboard a ship)})
 ##   enc.offer(rec)        an encounter rolled elsewhere (a raid's band on the move), fought if the party is near it
-##   enc.roll(at, hour)    -> the encounter rolled for a party at `at` (sphere world x, z) in game hour `hour`, or {}
+##   enc.roll(at, hour, medium)  -> the encounter rolled for a party at `at` (sphere world x, z) in game hour `hour`, or
+##       {}; `medium` is how the party travels ("road", or "water" aboard a ship: a ship's risk is the water's, D12)
 ## A rolled encounter: {id, source, kind, band, label, people, tiers, gender, n, skill, stats, hold, at: Vector2,
 ##   hour, state: "rolled" | "fighting" | "over", outcome: "" | "beaten_off" | "overrun" | "broke_off", foes_down,
 ##   party_down}
@@ -37,7 +41,8 @@ static func tin_skulls() -> Dictionary:
 		"tiers": ["bf07_tin_skull_mimic", "bf07_tin_skull_mimic", "bf07_godsgate_scrap_sniper"], "gender": "male",
 		# (the Gihon -> Qiblai -> Strongbow trunk, the sub-camp on the Qiblai road; Lasso to Stair on the Catch's rim)
 		"along": [[955.0, 1608.0], [922.0, 1595.0], [964.0, 1596.0]], "rim": [[1083.0, 1474.0], [1106.0, 1442.0]],
-		"reach_m": 3000.0, "per_hour": 0.12, "size": [3, 5], "skill": 0.55,
+		"reach_m": 3000.0, "per_hour": KGamePace.ROAD_PER_H,   # (A STAND-IN, flat: the owner wants odds by region danger, the Sim master's rule, via roll_fn)
+		"size": [3, 5], "skill": 0.55,
 		"stats": {"martial_arts": 48.0, "melee_atk": 54.0, "melee_def": 46.0, "dodge": 50.0, "toughness": 52.0, "strength": 56.0, "dexterity": 56.0}}
 
 
@@ -85,15 +90,19 @@ static func u01(s: String) -> float:
 
 
 ## the encounter for a party at `at` in game hour `hour`: an offered one near it first, then each source in turn
-func roll(at: Vector2, hour: int) -> Dictionary:
+func roll(at: Vector2, hour: int, medium: String = "road") -> Dictionary:
 	for o_v: Variant in offered:
 		var o: Dictionary = o_v
+		if str(o.get("medium", "road")) != medium:
+			continue
 		if str(o["state"]) == "rolled" and (o["at"] as Vector2).distance_to(at) <= float(o.get("reach_m", 3000.0)):
 			offered.erase(o)
 			return o
 	var cell := "%d,%d" % [int(floor(at.x / CELL_M)), int(floor(at.y / CELL_M))]
 	for s_v: Variant in sources:
 		var s: Dictionary = s_v
+		if str(s.get("medium", "road")) != medium:
+			continue
 		if distance_to(s, at) > float(s.get("reach_m", 3000.0)):
 			continue
 		var id := "enc.%s.%d.%s" % [str(s["id"]), hour, cell]
@@ -117,7 +126,7 @@ func make(s: Dictionary, at: Vector2, hour: int, id: String = "") -> Dictionary:
 	var rec := {"id": id, "source": str(s["id"]), "kind": str(s.get("kind", "bandits")), "band": str(s.get("band", s["id"])),
 		"label": str(s.get("label", s["id"])), "people": str(s.get("people", "bandits")), "tiers": (s.get("tiers", []) as Array).duplicate(),
 		"gender": str(s.get("gender", "male")), "n": n, "skill": float(s.get("skill", 0.6)), "stats": (s.get("stats", {}) as Dictionary).duplicate(),
-		"hold": (s.get("hold", {}) as Dictionary).duplicate(), "at": at, "hour": hour, "state": "rolled", "outcome": "",
+		"hold": (s.get("hold", {}) as Dictionary).duplicate(), "medium": str(s.get("medium", "road")), "at": at, "hour": hour, "state": "rolled", "outcome": "",
 		"foes_down": 0, "party_down": 0}
 	rolled[id] = rec
 	return rec

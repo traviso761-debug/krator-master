@@ -22,7 +22,12 @@ const FETCH_AFTER_MIN := 90.0     # the town's bearers come for a body on its gr
 const BURY_AFTER_MIN := 240.0     # ... and it is in the ground (a friend's or a stranger's) or the pit (an enemy's) by this
 
 var clock_min := START_MIN
-var rate := 1.0                   # game minutes a real second (1: a day in 24 real minutes)
+## game minutes a second of the world's time (the time bodies move by; KGameClock's levels speed both): read from
+## KGamePace, the one place (a game day in DAY_REAL_MIN real minutes at 1x). Everything here (the dead, the bearers,
+## the hour's encounter odds, news; needs when the party has them) runs on clock_min, the game's time, never on distance or real time
+var rate := KGamePace.game_min_per_s()
+## seconds of the world's time stepped (what rides and walkers move in)
+var world_s := 0.0
 var day := 0
 var polities: KSimWorldPolities = null
 var news: RefCounted = KNews.new()
@@ -53,6 +58,7 @@ func hour() -> int:
 func step(dt: float) -> void:
 	steps += 1
 	clock_min += dt * rate
+	world_s += dt
 	var d := int(floor((clock_min - START_MIN) / 1440.0))
 	while day < d:
 		day += 1

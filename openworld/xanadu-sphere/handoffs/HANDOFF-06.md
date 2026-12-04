@@ -34,16 +34,32 @@ travellers, 1 of theirs dead and 1 struck senseless").
    the test checks the shift is one constant for all 39 rows. `seat_m` is kept as `seat_y` but nothing stands on it
    (feet use `drawn_height_at`); `sim_id` is a key (some are `proposed`); `polity` is 01's `polity_node`.
    Tested both ways: 58/0 with 01's table in the checkout, 57/0 without.
-4. Streaming: call `xs_party.rebase(wx, wz)` from the world stream (it refuses in a fight or a haul), or let the
-   party's own idle rebase (past 3 km) run and follow `origin`.
-5. In game mode route input to `xs_party.handle_input(ev)` and step `world_sim` and `xs_party` every frame in both modes.
+4. **One floating origin, 01's** (the coordinator, 2026-12-03). The swap at the merge is one line in
+   `xanadu_open.gd`, after `xs_party.setup(...)`:
+   `xs_party.follow_origin(region_ground, Vector2(432000.0, 536000.0))`
+   (`region_ground`: 01's `krator/xa_region_ground.gd`, with `origin`, `rebase_to` and `rebased`; the vector is 01's
+   scene zero in the party's frame). From then on the party's own rebases (march, idle, ride, going ashore) ask 01's
+   ground, 01's `rebased` moves the party's nodes, and the party's frame node stays at zero (01 moves the world under its
+   anchor). The coarse sphere keeps the party's own origin as the stand-in. Tested with a stand-in ground that snaps to
+   64 m (`tests/xanadu_travel_test.gd`, "one origin").
+5. **Which frame each record uses.** World frame = the coarse sphere's (box origin px 744,1272); 01's scene frame =
+   world - (432000, 536000) m.
+   - World frame: town rows' `pin` (through `px_to_world`), the road graph, `march` waypoints, `leader_world()`,
+     encounter positions (`at`), ledger and news `at`, the ride's `track`, `stops[].pier`, `KRide` poses, `relic_teleport`'s `to`.
+   - 01's scene frame: 01's `x, z` in `towns.json` (kept on each row as `xz01`; nothing places by it).
+   - The party's local frame (world - `origin`): every node under `xs_party.frame` (members, foes, the ship, hazards,
+     the fallen), `KParty.things[].pos`, the members' paths, `_ship_t`.
+   - Pixels: `pin_px` and the sources' `along` (through `px_to_world`).
+6. In game mode route input to `xs_party.handle_input(ev)`. Step `world_sim` and `xs_party` through the clock every frame:
+   `game_clock.advance(delta, step_world)`, then `xs_party.view(delta)`. The coarse sphere's `_process` shows how.
 
 ## Not verified / not done
 
 - **Riding is not done.** Walking is; mounts (KPartyCombat board / unboard, the KSeats beasts) are not wired in the sphere.
 - **Esper is not on KGameMode** (Party Yard and the sphere are); one `attach` call in `es_host.gd` when wanted.
-- **Travel at the sphere's scale** needs the owner's rule for fast travel: `march_skip` (advances the clock, rolls each
-  hour, stops at an encounter) is a demo and test staging, not a game rule. Save/load and fast travel were out of pass.
+- **Esper is not on the shared clock** either (same `attach` call, with `"clock": {}`).
+- Save/load was out of pass. The ferry's route is drawn on the coarse sphere's water (1 km cells); on 01's town table it
+  calls at 22 stops (438 km, about 21 h a round), on the stand-in at 3.
 - **Looks**: the coarse sphere ground (4 km triangles; its shader glare reads like water at the party's scale) is 01's;
   the coarse 110x caravans and watercraft are hidden in game mode (they write `global_transform` and break under the
   floating origin); the burning-ground mark is a dark disc.
@@ -59,7 +75,18 @@ travellers, 1 of theirs dead and 1 struck senseless").
 | `burial` | a town's bearers take the dead on its ground | fetched after 90 game min, buried (friend) or the pit (enemy) by 240 |
 | (in `xs_party.gd`) | a fight's end | the band flees when every foe is past 70 m for 4 s; a fight times out at 180 s; outcome words beaten_off / overrun / broke_off |
 | (in `xs_world_sim.gd`) | the news of it | kind `bandits`, weight 0.5, tone -0.2 (beaten off) or -0.4, power -0.3 / +0.3, 10 days, learned at the nearest town |
-| (in `xs_world_sim.gd`) | the clock | 1 game minute a real second, the day from 08:00 |
+| `clock.day_real_min` (the Sim master's registry, `core/simulation/params/params.json`, read through `godot/krator/game_pace.gd`, KGamePace, a thin adapter that falls back to these values until `claude/sim-master-1203` is merged) | the base clock | a game day in 48 real minutes at 1x (half a game minute per world second; it was a game minute per real second). The day starts at 08:00. The sim reads it as `rate` |
+| `clock.steps` | the player's clock (D12) | pause, 1x, 2x, 5x. Space pauses, `=` and `-` step up and down, plus a HUD row. KGameClock reads it |
+| `travel.run_ms`, `travel.walk_ms` | the overland pace | between towns the party runs at base 6.0 x (1 + 0.25 x (athletics - 50) / 50) x (1 - 0.25 x burden): 4.5 at athletics 0, 7.5 at 100, 4.5 fully laden at 50. The run is capped at 7.5; under 4.5 the party walks (1.35). Terrain is a stub. In a town, in a fight, aboard or pulling a cart, members keep their own pace (`KPartyMember.WALK` 1.9 / `RUN` 4.4, unchanged; the fight run differs from KFightBody's 4.2, the Sim master settles it). Switch `xs_party.overland` |
+| `encounter.road_per_h` | the stand-in's odds | A STAND-IN, flat: 0.12 an hour. The owner (2026-12-03) wants road encounters "by region danger", with no flat rate; the Sim master designs the rule. It goes in through a source's `roll_fn(at, hour)` (`xs_encounters.gd`), the source's own odds by place and hour |
+| `travel.trudge_ms` (06's guessed id) | past its limit | the owner: a party loaded past its limit (burden > 1) trudges, slow but moving, below walking pace. 0.8 m/s until the registry names the value. Needs drawn faster: for when the sphere's party has needs |
+| `travel.labour` (not read) | needs on the march | 0.6 running, 0.3 walking: for when the sphere's party has needs |
+| `on_event` | the drop-back | an encounter, arriving, boarding, going ashore drop it to 1x (`"normal"`) or pause it (`"pause"`), the player's option |
+| `fight_cap` | a fight's speed | no faster than 2x while a fight is on, whatever the level set |
+| `max_sub` | the step | the world stepped in sub-steps of at most 0.25 s at any speed (5x: 20 a frame at 60 fps) |
+| `SPEED_MPS`, `DWELL_GAME_S`, `ACCEL_S` (`xs_ride.gd`) | the lake ferry | 7 m/s of world time, half a game hour at each stop (60 world s), 20 s to gather way and to take it off. The round starts at Erehwon, nearest stop first, then 2-opt. The ride runs on the sim's `world_s`; waits are said in game time |
+| `QUAY_M` | where it calls | a town within 4 km of the lake's water has a quay |
+| `medium` (`xs_encounters.gd`) | whose risk | a source is `"road"` or `"water"`; a party aboard rolls the water's only. No water source ships yet: the test adds one |
 | (in `xs_party.gd`) | after a fight on the march | the party halts until the player says go on (N) |
 
 No combat, morale or needs number of KPartyCombat was changed.
@@ -71,6 +98,37 @@ No combat, morale or needs number of KPartyCombat was changed.
 - Town bearers as figures (records only now: 03's).
 - Samyu's talk lines for the road (the `said` hook prints plain lines).
 - Tin-Skull camp props for their sub-camp on the Qiblai road.
+- A lake ferry: the Dalab sail barge (`dalab_ledge_sail_barge`) stands in; it wants a bigger deck for a party and its
+  foes, a crew (figures), and its cue (sail, hull, the call at a quay).
+- Quays, piers and a gangway at the lake towns: boarding places the party on the deck from the shore.
+- The lake's raiders: a `"water"` encounter source with its band, outfits and boats (03's band, 09's look).
+- More rides: a Lake Gihon ferry, caravans (KCAMP's land carriers) and the Ancient Transit as ride sources of the same
+  shape.
+
+## Travel (D12, the owner's rule)
+
+- **The clock** (`godot/krator/game_clock.gd`, `KGameClock`): one shared control beside KGameMode; a scene takes it with
+  `KGameMode.attach(host, {"clock": {}})` and steps its world with `clock.advance(delta, step_world)`. Party Yard and the
+  sphere are on it. `march_skip` is gone: a march at 150x is the same walk, stepped, as at 1x
+  (`tests/xanadu_travel_test.gd`: two spheres, equal digests).
+- **Hitching a ride** (`godot/xsphere/xs_ride.gd`, `XsRide`): the Erehwon lake ferry as a KRide-shaped source
+  (`track`, `timeline`, `cars`, `stops`), posed by `KRide.car_pose`. G at a lake town: down to the quay, wait (speed up),
+  aboard when it stands in, G again to get off at the next stop. A fight aboard is fought on the moving deck.
+- **The one teleport** (for 04 and the Sim master): `xs_party.relic_teleport(item, to)`, off (`relic_teleport_on`),
+  callable only with an item record carrying `relic_teleport: true`, and not built. 04 makes the relic; the Sim master
+  sets its cost and the switch.
+- **What the defaults make of a trip** (for the Sim master): a 55 km gap at 6 m/s takes 9,200 world seconds. That is
+  2.5 real hours at 1x, 30 real minutes at 5x, and 76 game hours (3.2 game days). The owner's 1.5-2 days wants about
+  half that: the space between towns (01's parameter), a faster run, or a slower day. Each is one number in KGamePace or
+  01's table. The encounter odds are per game hour, so a party covers 720 m per game hour at 6 m/s (4.9 km before). The
+  stand-in's 0.12 per hour now meets about 7x more bands per km of road; the Sim master sets the odds.
+- **Game time everywhere**: the dead (KCorpses), the bearers, the hour's encounter roll and news run on the sim's
+  `clock_min`; distance and real time enter only through `KGamePace`. The sphere's party has no needs yet (KParty
+  keeps none); when they come they step on `clock_min` too. A fight's stamina and bleeding are KPartyCombat's, in world
+  seconds (a fight is capped at 2x and runs in real bodies' time). The tests assert in game time (`xanadu_travel_test.gd`: the
+  sim's clock equals world time x the rate; the crossing's game hours equal its world time x the rate).
+- Fixed on the way: `spawn_at` loads KItems (`KCombatUses.ensure_items`) before it hands out the kit, so the first
+  party's items stack like every later one's.
 
 ## Known failures not chased
 

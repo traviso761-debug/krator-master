@@ -191,9 +191,14 @@ func _ready() -> void:
 	_place_cam(1.0)
 	# dev mode / game mode (krator/game_mode.gd, F9): the spawn panel is a dev tool, gone in game mode with whatever it
 	# had armed; the party, its HUD and the fight are the same in both, and nothing is stepped differently
+	# (the shared clock control, krator/game_clock.gd: its speeds in game mode; Space stays the yard's tactical pause,
+	# a fight with foes standing caps the speed)
 	game_mode = KGameMode.attach(self, {"dev": [spawn_ui], "on_change": func(g: bool) -> void:
 		if g:
-			spawn_ui.set("armed", "")})
+			spawn_ui.set("armed", ""),
+		"clock": {"pause_key": KEY_NONE}})
+	game_mode.clock.cap_fn = func() -> float:
+		return game_mode.clock.fight_cap if not (combat.call("standing", "foe") as Array).is_empty() else INF
 
 
 ## what the yard is now, for the game-mode test: every member where she stands, facing, doing, carrying; every thing
@@ -1009,12 +1014,17 @@ func _process(dt: float) -> void:
 		cam_yaw += ((1.0 if Input.is_key_pressed(KEY_Q) else 0.0) - (1.0 if Input.is_key_pressed(KEY_R) else 0.0)) * dt * 1.6
 	# (the clock stopped, nobody moves; orders are still taken, and wait)
 	if not (combat.get("director") as KCombatDirector).tactical_paused:
-		party.call("step", dt, vel)
-		combat.call("step", dt)
-		law.call("step", dt)
-		captives.call("step", dt)
-		if party_seats != null:
-			party_seats.call("step", dt, vel)
+		var step := func(d: float) -> void:
+			party.call("step", d, vel)
+			combat.call("step", d)
+			law.call("step", d)
+			captives.call("step", d)
+			if party_seats != null:
+				party_seats.call("step", d, vel)
+		if game_mode != null and game_mode.clock != null:
+			game_mode.clock.advance(dt, step)
+		else:
+			step.call(dt)
 		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
