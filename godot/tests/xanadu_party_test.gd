@@ -61,15 +61,37 @@ func _sim() -> Node:
 
 func _towns() -> void:
 	var towns: Array = sp.get("towns")
+	var src := str((towns[0] as Dictionary).get("src", "")) if not towns.is_empty() else ""
+	print("xanadu_party_test: town table from ", "01's towns.json" if src == "01" else "the stand-in (no towns.json in this checkout)")
 	ok("the town table has rows", towns.size() >= 30, str(towns.size()))
 	var e := XsTowns.find(towns, "Erehwon")
 	var fields := true
 	for k: String in ["id", "name", "kind", "pin", "seat_y", "mount_r", "scene", "sim_id", "polity"]:
 		fields = fields and e.has(k)
 	ok("rows carry 01's fields (id, pin, seat height, mount radius, scene, sim id)", fields, str(e.keys()))
-	ok("Erehwon on its pin (841, 1507.9) and the sim's id", (e["pin"] as Vector2).distance_to(sp.call("px_to_world", 841.0, 1507.9)) < 1.0 and str(e["sim_id"]) == "erewhon")
+	ok("Erehwon on its pin (841, 1507.9)", (e["pin"] as Vector2).distance_to(sp.call("px_to_world", 841.0, 1507.9)) < 1.0)
+	ok("Erehwon keyed in the sim", str(e["sim_id"]) == ("xan.citadel" if src == "01" else "erewhon"), str(e["sim_id"]))
 	ok("find by id and by name agree", XsTowns.find(towns, "s57bkv9741") == e)
 	ok("at(): within the mount radius, not outside it", not XsTowns.at(towns, e["pin"]).is_empty() and XsTowns.at(towns, (e["pin"] as Vector2) + Vector2(e["mount_r"] * 1.5, 0.0)).is_empty())
+	if src == "01":
+		var off: Vector2 = (e["xz01"] as Vector2) - (e["pin"] as Vector2)
+		var same := true
+		for r_v: Variant in towns:
+			same = same and ((r_v as Dictionary)["xz01"] as Vector2 - (r_v as Dictionary)["pin"] as Vector2).distance_to(off) < 1.0
+		ok("01's x, z and the drawing's pins agree up to one shift of frame", same, str(off))
+	# 01's table read from a record (always: the reader, whatever this checkout holds)
+	var p2w := Callable(sp, "px_to_world")
+	var fx := {"format": XsTowns.FORMAT, "towns": [
+		{"id": "sA", "name": "A", "kind": "lake-town", "pin_px": [900.0, 1500.0], "x": 1.0, "z": 2.0, "seat_m": -500.0,
+			"mount_r": 3500.0, "drop_r": 6000, "scene": "res://xanadu_lake_town.tscn", "scene_args": "--town=a", "sim_id": "xan.lake.a",
+			"sim_id_src": "proposed", "polity_node": "erewhon", "in_sultanate": true},
+		{"id": "sB", "name": "no pin"}]}
+	var fr := XsTowns.from_table(fx, p2w)
+	ok("01's record read: pin through px_to_world, polity_node, scene_args, a proposed sim id kept as a key",
+		fr.size() == 1 and (fr[0]["pin"] as Vector2).distance_to(sp.call("px_to_world", 900.0, 1500.0)) < 0.01 and str(fr[0]["polity"]) == "erewhon"
+		and str(fr[0]["scene_args"]) == "--town=a" and str(fr[0]["sim_id"]) == "xan.lake.a" and str(fr[0]["sim_id_src"]) == "proposed")
+	ok("neg: a record without a pin is left out, a table of another format is none", fr.size() == 1 and XsTowns.from_table({"format": "x", "towns": fx["towns"]}, p2w).is_empty())
+	ok("neg: no file -> the stand-in", XsTowns.load_table(sp, "res://data/xanadu-sphere/no-such-towns.json").is_empty() and not XsTowns.table(sp, "res://data/xanadu-sphere/no-such-towns.json").is_empty())
 
 
 func _ground() -> void:

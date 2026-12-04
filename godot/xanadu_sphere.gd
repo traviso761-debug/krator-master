@@ -931,7 +931,7 @@ func _build_game_mode() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--town="):
 			start_town = a.trim_prefix("--town=")
-	towns = XsTowns.from_sphere(self)
+	towns = XsTowns.table(self)         # 01's towns.json when the checkout has it, else the stand-in
 	world_sim = XsWorldSim.new()
 	add_child(world_sim)
 	world_sim.call("setup", world_polities, towns, Callable(self, "px_to_world"))

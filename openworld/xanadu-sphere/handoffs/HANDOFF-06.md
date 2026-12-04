@@ -8,7 +8,7 @@ not pushed. Brief: `briefs/06-brief.md`; area: `06-PARTY-COMBAT-MODES.md`.
 | Step | Where | Proof |
 |---|---|---|
 | 1. One dev/game toggle for any open-world scene | `godot/krator/game_mode.gd` (`KGameMode`, F9, `--mode=game|dev`); Party Yard (`party_yard.gd`) and the coarse sphere (`xanadu_sphere.gd`) on it | `tests/game_mode_test.gd` 25/25: two Party Yards stepped side by side on a fixed dt, one toggled twice (also mid-fight), equal digests; negatives: an `on_change` that moves the party, a held clock |
-| 2. A party of Xanadu people at a town of the sphere, walking its ground and roads | `godot/xsphere/xs_towns.gd` (stand-in town table in 01's row shape), `xs_party.gd` (the Party Yard's KParty, KPartyCombat, KPartyLaw, KCaptives, PartyHud; road graph over `meta.routes`; floating-origin frame) | `tests/xanadu_party_test.gd` 53/53 |
+| 2. A party of Xanadu people at a town of the sphere, walking its ground and roads | `godot/xsphere/xs_towns.gd` (stand-in town table in 01's row shape), `xs_party.gd` (the Party Yard's KParty, KPartyCombat, KPartyLaw, KCaptives, PartyHud; road graph over `meta.routes`; floating-origin frame) | `tests/xanadu_party_test.gd` 58/58 with 01's table, 57/57 on the stand-in |
 | 3. Fights the sim rolls on the road | `xs_encounters.gd` (the interface, stand-in Tin-Skulls BF-07), `xs_world_sim.gd` (clock, KNews, KCorpses, ledger, town bearers), `xs_party.gd` `begin_fight` / `_finish` | same test; GPU shots below |
 | 4. Hazards and weather in fights | the fight's air from the sphere (`temp_c_at`, dust when the weather is dust); a Tin-Skull's wax pot thrown as `KPartyCombat.incendiary` (KHazardWorld fire) | same test (`wax_fire` off is the negative) |
 | 5. Hire, bounty, trade, talk, petition | named hooks only in `xs_party.gd` (`hire`, `take_bounty`, `trade`, `talk`, `petition`): each says it waits on 04's records and changes nothing | same test (hooks present, change nothing; negative) |
@@ -23,12 +23,17 @@ travellers, 1 of theirs dead and 1 struck senseless").
 
 ## The hook for 01 (`xanadu_open.gd`)
 
-1. `game_mode = KGameMode.attach(self, {"dev": [<dev panels, tuner>], "game": [xs_party.hud], "dev_camera": <fly cam>,
+1. In `xanadu_open.gd`'s `_ready`, after its world is built, call `KGameMode.attach(self, ...)` (`godot/krator/game_mode.gd`, the one shared copy): `game_mode = KGameMode.attach(self, {"dev": [<dev panels, tuner>], "game": [xs_party.hud], "dev_camera": <fly cam>,
    "game_camera": xs_party.cam, "on_change": <spawn the party the first time; xs_party.draw_near(game)>})`.
 2. `XsParty.setup(host, world_sim, towns)` asks the host for: `meta` (with `routes`), `px_to_world(px, py)`,
    `drawn_height_at(x, z)` (the drawn mesh, not the grid), `coast_c_at(x, z)`, `temp_c_at(x, z)`, `current_weather`.
-3. The town table: swap `XsTowns.from_sphere(self)` for 01's table in one line; rows are `{id, name, kind, pin,
-   seat_y, mount_r, scene, sim_id, polity}`.
+3. The town table: `XsTowns.table(host)` (`godot/xsphere/xs_towns.gd`) reads 01's `res://data/xanadu-sphere/towns.json`
+   (commit f4bd6c16e on `claude/xs01-terrain-d60096`; not copied here, it comes with 01's branch) and falls back to the
+   stand-in while the checkout lacks it. Each pin goes through the host's `px_to_world(pin_px)`, not 01's `x, z`:
+   01's frame (px 960,1540) is the coarse sphere's world (box origin px 744,1272) shifted by (-432000, -536000) m;
+   the test checks the shift is one constant for all 39 rows. `seat_m` is kept as `seat_y` but nothing stands on it
+   (feet use `drawn_height_at`); `sim_id` is a key (some are `proposed`); `polity` is 01's `polity_node`.
+   Tested both ways: 58/0 with 01's table in the checkout, 57/0 without.
 4. Streaming: call `xs_party.rebase(wx, wz)` from the world stream (it refuses in a fight or a haul), or let the
    party's own idle rebase (past 3 km) run and follow `origin`.
 5. In game mode route input to `xs_party.handle_input(ev)` and step `world_sim` and `xs_party` every frame in both modes.
