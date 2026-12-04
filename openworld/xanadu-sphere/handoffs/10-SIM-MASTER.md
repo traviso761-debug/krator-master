@@ -145,6 +145,10 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   **Not twins, so there are no rows:** KUnrest (Godot, the bowl of PLAN-POLITICS section 1) and `SIM.unrest` (JS, stages
   from a town's shortages) are two models. So are KCombatNeeds (the party on the road) and `77-sim-6-needs` (a town's
   people). Making either pair one model is a design step: the bowl is the plan's, and the JS predates it.
+- **A ride goes at its vessel's own speed** (2026-12-04, for 06's `XsRide.hull_speed`, 6c134fb45). The hull's spec (`speed_mps`, `turn`) is
+  the input, so there's no ferry constant in the registry: the sculled long-tail makes 3.0 m/s, and the Lake Erehwon round
+  takes 43,429 world seconds (12.1 game hours, 24 real minutes at 1x, 5 at 5x). XsRide's 7.0 is an engine's speed, and stays
+  only as the fallback for a hull with no spec. Game hours come from world km at the hull's speed, as they do on foot.
 - **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
