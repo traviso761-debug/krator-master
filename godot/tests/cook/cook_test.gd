@@ -419,7 +419,9 @@ func _wiring() -> void:
 	var wi := FileAccess.get_file_as_string("res://krator/world_import.gd")
 	var km := FileAccess.get_file_as_string("res://krator/kmat.gd")
 	var gl := FileAccess.get_file_as_string("res://krator/kground_layers.gd")
-	ok(wi.contains("KratorCook.scene(gp, cooked)") and wi.contains("KratorCook.texture_file(") and km.contains("KratorCook.texture_file(path, role)") and gl.count("KratorCook.image_file(") == 3,
+	# (the ground's layers: three loads at the cook's pass, five since the second layer set and the plume card; the horizon's
+	# shadow maps keep their own exact decode, _load_webp_image, as data, never compressed)
+	ok(wi.contains("KratorCook.scene(gp, cooked)") and wi.contains("KratorCook.texture_file(") and km.contains("KratorCook.texture_file(path, role)") and gl.count("KratorCook.image_file(") >= 3,
 		"the world importer, the pack materials and the ground's layers all load through the cook")
 	ok(not wi.contains("GLTFDocument.new()") and not wi.contains("load_webp_from_buffer") and not km.contains("load_webp_from_buffer"),
 		"negative: none of them parses a glb or decodes a map on its own any more")
