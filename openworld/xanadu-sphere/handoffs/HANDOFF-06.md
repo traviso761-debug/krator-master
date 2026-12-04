@@ -120,7 +120,12 @@ No combat, morale or needs number of KPartyCombat was changed.
   sweep's `rowers` seats (`XsParty._seat_rowers`), held at the hull's row clock every frame in `_place_ship`. The party
   stands on the mid-deck clear of them (the RTX bow shot). Its standing pose is the shared `idle` clip (a lean, a hand on
   the hip), the same ashore; `sit_floor` aboard was tried and dropped (its hips half a metre over the deck). GAP: a
-  cleaner standing idle (the animation owner), or bench seats in the hull for a seated party (props). The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
+  cleaner standing idle (the animation owner), or bench seats in the hull for a seated party (props).
+- FAR-FIELD VILLAGES HIDDEN IN GAME MODE (the coordinator, 2026-12-04): `krator/xanadu_sphere_populator.gd`'s lakeside
+  villages are boxes 180-320 m across on the unscaled height (raw_height_at); from the Erehwon quay one wall filled a third
+  of the ferry's bow shot. `xanadu_sphere.gd` hides Villages_Walls, Villages_Roofs and Villages_Jetties in game mode
+  (`_show_villages`, on a mode change and after each populate_subregion); dev mode draws them. 01 brings them to house
+  scale on the drawn height; then set `game_villages` true. The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
   (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`), the interim hull. **The owner (2026-12-04): the real thing uses
   Xanadui watercraft**, never another culture's. Still wanted: a crew (figures) and the ferry's cue (engine or sweep,
   hull, the call at a quay).

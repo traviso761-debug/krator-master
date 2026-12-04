@@ -996,6 +996,24 @@ func step_world(d: float) -> void:
 		xs_party.call("step", d)
 
 
+## the populator's far-field lakeside villages (krator/xanadu_sphere_populator.gd: boxes 180-320 m across, on the
+## unscaled height) are a view from afar: at the party's eye one wall fills the frame (the ferry's bow shot at the
+## Erehwon quay). Hidden in game mode until 01 brings them to house scale on the drawn ground (the coordinator,
+## 2026-12-04); `game_villages` on draws them in game mode again (turn it on when that lands). Dev mode always draws them
+var game_villages := false
+const VILLAGE_NODES := ["Villages_Walls", "Villages_Roofs", "Villages_Jetties"]
+
+
+func _show_villages() -> void:
+	if populator == null:
+		return
+	var game := game_mode != null and game_mode.is_game()
+	for n: String in VILLAGE_NODES:
+		var mm := populator.find_child(n, false, false) as Node3D
+		if mm != null:
+			mm.visible = not game or game_villages
+
+
 func _on_mode(game: bool) -> void:
 	if game and not bool(xs_party.get("spawned")):
 		var row := XsTowns.find(towns, start_town)
@@ -1004,6 +1022,7 @@ func _on_mode(game: bool) -> void:
 		xs_party.call("spawn_at", row)
 	xs_party.call("draw_near", game)
 	_drag_look = false
+	_show_villages.call_deferred()
 
 
 func _build_camera() -> void:
@@ -1314,6 +1333,7 @@ func fly_to_subregion(sub_id: String) -> bool:
 			if populator != null:
 				var rad_m := float(sr.get("radius_px", 56.0)) * _m * 0.72
 				populator.populate_subregion(self, sub_id, wp, rad_m)
+				_show_villages()
 			return true
 	return false
 
