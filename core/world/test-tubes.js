@@ -120,9 +120,12 @@ const walkLine = (Q, t, inside) => { const st = t.st, n = st.length, e = (a, b) 
   const face = F && WTUBES.voidAt(P, w.at[0], hd + .05, w.at[1]) < 0 && WTUBES.voidAt(P, w.at[0], hd - .05, w.at[1]) > 0;
   T.ok('the walker goes in at the branch portal and along it onto the hall\'s floor as drawn', w.blocked === 0 && w.kinds === 'gt' && w.tube > 50 && w.jump < 2.5 && Math.abs(w.feet - hd) < .75 && face && Math.abs(hd - hy) < 4,
     JSON.stringify(w) + ', the hall floor drawn ' + hd + ' (the plan\'s ' + hy + ', the void\'s face there: ' + face + ')'); }
-T.neg('a hall\'s walked floor is the drawn one, not the plan\'s flat floor', f => { const at = T1.st[T1.halls[0].i], y = f(at[0], at[1]);
+/* the fault was the plan's flat floor until KCAVERN's hall floor stopped sagging under it (8ad3fc881, godot-unity: the smooth
+   join's blend eased out near the floor); since the merge into main the two agree in the hall, so the fault is a floor half a
+   metre under the drawn one, the size of the old sag */
+T.neg('a hall\'s walked floor is the drawn one, not a floor off it', f => { const at = T1.st[T1.halls[0].i], y = f(at[0], at[1]);
   return WTUBES.voidAt(P, at[0], y + .05, at[1]) < 0 && WTUBES.voidAt(P, at[0], y - .05, at[1]) > 0; },
-  (x, z) => WTUBES.floorAt(P, x, z).y, (x, z) => WTUBES.walkFloor(P, x, z).y);
+  (x, z) => WTUBES.walkFloor(P, x, z).y - .5, (x, z) => WTUBES.walkFloor(P, x, z).y);
 { const s = T1.st[Math.floor(T1.st.length * .3)], q = T1.st[Math.floor(T1.st.length * .3) + 1], l = Math.hypot(q[0] - s[0], q[1] - s[1]), px = -(q[1] - s[1]) / l, pz = (q[0] - s[0]) / l;
   const feet = s[2], at = d => [s[0] + px * d, s[1] + pz * d];
   T.neg('the walker is stopped by the tube\'s wall', p => WTUBES.walk(P, p[0], p[1], feet, ground(p[0], p[1])) !== null, at(14), at(0));

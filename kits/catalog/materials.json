@@ -1508,6 +1508,7 @@
    "size": 256
   },
   "fbPaktong": {
+   "class": "flat",
    "lib": "metal.paktong.brushed",
    "scale": [0.42, 0.42],
    "tint": {"keep": 0.35, "mean": 0.68},
@@ -1517,6 +1518,7 @@
    "size": 256
   },
   "fbWaveScale": {
+   "class": "flat",
    "lib": "patterns/fleet-born/paktong-wave-scale",
    "scale": [0.36, 0.36],
    "tint": {"keep": 0.35, "mean": 0.62},
@@ -1526,6 +1528,7 @@
    "size": 256
   },
   "fbNephrite": {
+   "class": "flat",
    "lib": "stone.nephrite",
    "scale": [0.45, 0.45],
    "tint": {"keep": 0.35, "mean": 0.55},
@@ -1535,6 +1538,7 @@
    "size": 256
   },
   "fbCatechu": {
+   "class": "flat",
    "lib": "patterns/fleet-born/catechu-three-ring-border",
    "scale": [0.48, 0.48],
    "tint": {"keep": 0.35, "mean": 0.54},
@@ -1544,6 +1548,7 @@
    "size": 256
   },
   "fbSeveBleue": {
+   "class": "flat",
    "lib": "patterns/fleet-born/seve-bleue-batik",
    "scale": [0.45, 0.45],
    "tint": {"keep": 0.35, "mean": 0.52},
@@ -1553,6 +1558,7 @@
    "size": 256
   },
   "fbSignalFlag": {
+   "class": "flat",
    "lib": "patterns/fleet-born/signal-flag-patchwork",
    "scale": [0.52, 0.52],
    "tint": {"keep": 0.35, "mean": 0.58},
@@ -1562,6 +1568,7 @@
    "size": 256
   },
   "fbKelpOil": {
+   "class": "flat",
    "lib": "cloth.kelp.oilskin",
    "scale": [0.42, 0.42],
    "tint": {"keep": 0.25, "mean": 0.5},
@@ -1571,6 +1578,7 @@
    "size": 256
   },
   "fbByssus": {
+   "class": "flat",
    "lib": "cloth.silk.golden_cable",
    "scale": [0.34, 0.34],
    "tint": {"keep": 0.35, "mean": 0.62},
@@ -1580,6 +1588,7 @@
    "size": 256
   },
   "fbRayHide": {
+   "class": "flat",
    "lib": "leather.shagreen.rayskin",
    "scale": [0.28, 0.28],
    "tint": {"keep": 0.25, "mean": 0.52},
@@ -1589,6 +1598,7 @@
    "size": 256
   },
   "fbCoral": {
+   "class": "flat",
    "lib": "stone.coral",
    "scale": [0.34, 0.34],
    "tint": {"keep": 0.25, "mean": 0.66},
@@ -1598,6 +1608,7 @@
    "size": 256
   },
   "fbSerpentinite": {
+   "class": "flat",
    "lib": "rock.serpentinite",
    "scale": [0.55, 0.55],
    "tint": {"keep": 0.3, "mean": 0.52},
