@@ -40,12 +40,18 @@ ER = np.array([T['s57bkv9741']['x'], T['s57bkv9741']['z']])
 FORT = np.array([T['smarchw0001']['x'], T['smarchw0001']['z']])
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 R_ER, R_FORT = 2400.0, 400.0
-VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c'), ('k20L95', 20.0, 'c')]   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L, k20L95: 1:20 c with Abora's lens (2026-12-04)
+VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c'), ('k20L95', 20.0, 'c'), ('k20L95k5', 20.0, 'c'), ('k20L95k4', 20.0, 'c'), ('k30c', 30.0, 'c'), ('k30d', 30.0, 'd'), ('k30L95', 30.0, 'c'), ('k30L95k4', 30.0, 'c')]   # 1:30: the Sim master's travel.compress after the owner's one pace (2026-12-04)   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L, k20L95: 1:20 c with Abora's lens (2026-12-04)
 # THE LANDMARK LENSES (hscale.Lensed): each lens set draws its landmarks at their own k and height version. k20L: Abora's 6 km;
 # k20L95: 9.5 km (the owner's pick, "widen the lens to 9-10 km", 2026-12-04: at 6 km its flanks past the lens were squeezed
 # to 1:20 and it read as a spire)
 LENSES = {'k20L': [{'name': 'Abora', 'X': ABORA, 'R': 6000.0, 'k': 7.0, 'ver': 'd'}],
-          'k20L95': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 7.0, 'ver': 'd', 'bw': 1200.0}]}   # its hand-over 1.2 km drawn: at 0.8 the wider lens bends 3.7x the town band
+          'k20L95': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 7.0, 'ver': 'd', 'bw': 1200.0}],
+          # THE SHAPE DEMO (the owner, 2026-12-04, before picking; not for the full bake): the lens's own horizontal scale is what
+          # broadens the cone (k7d's broad Abora is One's map drawing it 1:3.8 across and 1:7 along); at 1:5 and 1:4, d heights
+          'k20L95k5': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 5.0, 'ver': 'd', 'bw': 1200.0}],
+          'k30L95': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 7.0, 'ver': 'd', 'bw': 1600.0}],   # the 9.5 km lens in the 1:30 world
+          'k30L95k4': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1600.0}],   # the 1:4 lens in the 1:30 world
+          'k20L95k4': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1600.0}]}   # 1.6 km: at 1.2 the 1:4 to 1:20 hand-over bends 3.3x   # its hand-over 1.2 km drawn: at 0.8 the wider lens bends 3.7x the town band
 LENS_SETS = tuple(LENSES)
 LANDMARKS = LENSES['k20L']
 # a lake town's footprint for the spacing table (the built quarter of a 4,000-person shore town)
@@ -90,6 +96,31 @@ def patch_maps(name, k, lens=None):
     reach = (O.L[0]['r'] + O.lens_bw + O.hand) if lens else 4000.0
     side = max(5000.0, reach) if lens else 5000.0
     return O, (-3000.0, sa + max(4000.0, reach), -side, side), [('Erehwon', 0.0, 0.0, R_ER), ('Abora (summit)', sa, ta, 0.0)]
+
+
+PHER = np.array([(843.0 - 960.0) * 2000.0, (1491.0 - 1540.0) * 2000.0])   # Phēr's seat (map edit 49's HOLD_SEATS), real metres
+
+
+def strait(H, S, Tt, M, sa, ta):
+    """the strait between Abora's isle and Phēr's shore, as drawn (the coordinator, 2026-12-04: "the strait should stay open
+    water"; on the model about 6 km of water part them): the isle's land and Phēr's are labelled on the drawn heights; open
+    when they are not one piece, and the gap is the shortest drawn distance between them. None when Phēr is off the patch"""
+    pu = M.x_to_u(PHER)
+    land = H > BASE + 0.3
+    lab, _ = ndimage.label(land)
+
+    def at(s, t):
+        i, j = int(round((s - S[0, 0]) / CELL)), int(round((t - Tt[0, 0]) / CELL))
+        if not (0 <= j < H.shape[0] and 0 <= i < H.shape[1]):
+            return None
+        return int(lab[j, i])
+    la, lp = at(sa, ta), at(*pu)
+    if lp is None or la is None or la == 0 or lp == 0:
+        return None
+    if la == lp:
+        return {'open': False, 'gap_drawn_m': 0.0, 'pher_drawn': [round(pu[0], 1), round(pu[1], 1)]}
+    d = ndimage.distance_transform_edt(lab != lp) * CELL
+    return {'open': True, 'gap_drawn_m': round(float(d[lab == la].min()), 0), 'pher_drawn': [round(pu[0], 1), round(pu[1], 1)]}
 
 
 def peninsula_crossing(H, S, Tt, sa, ta):
@@ -271,9 +302,11 @@ def bake():
                 if lens:
                     e['lens'] = {'name': M.L[0]['name'], 'R_real_m': M.L[0]['R'], 'k': M.L[0]['kL'], 'ver': M.L[0]['ver'],
                                  'r_drawn_m': round(M.L[0]['r'], 1), 'blend_m': M.lens_bw, 'hand_m': M.hand}
+                e['strait'] = strait(H, S, Tt, M, sa, ta)
                 pc = peninsula_crossing(H, S, Tt, sa, ta)
                 e['to_summit_drawn_m'] = round(float(math.hypot(sa, ta)) - R_ER, 0)
                 e['to_summit_min_6ms'] = round((float(math.hypot(sa, ta)) - R_ER) / 6.0 / 60.0, 1)
+                e['to_summit_min_4_4ms'] = round((float(math.hypot(sa, ta)) - R_ER) / 4.4 / 60.0, 1)   # the owner's one pace (a run)
                 e['peninsula_drawn_m'] = None if pc is None else round(pc, 0)
                 e['peninsula_min_6ms'] = None if pc is None else round(pc / 6.0 / 60.0, 1)
             doc['entries'].append(e)
@@ -319,7 +352,7 @@ def check():
         fails[0] += 0 if good else 1
         print(('PASS  ' if good else 'FAIL  ') + name + ('  (%s)' % detail if detail else ''))
 
-    for k in (7.0, 13.0, 20.0):
+    for k in (7.0, 13.0, 20.0, 30.0):
         P = HS.Pair(ER, FORT, R_ER, R_FORT, {'kind': 'uniform', 'k': k})
         # 1. the footprint is 1:1 (distances inside it kept); negative: a footprint of 0 m
         a = np.array([[300.0, -800.0], [-1500.0, 900.0], [1200.0, 1700.0]])
@@ -386,7 +419,7 @@ def check():
                 x0, z0, w0 = HS.One(ER, R_ER, ABORA, 20.0).u_to_x(us, ut)
                 ds, dt = us - sa, ut - ta
                 rho = np.hypot(ds, dt)
-                f = np.where(rho > 1e-9, HS.h_lens(rho, L['r'], 7.0, 20.0, 800.0) / np.maximum(rho, 1e-9), 7.0)
+                f = np.where(rho > 1e-9, HS.h_lens(rho, L['r'], L['kL'], 20.0, 800.0) / np.maximum(rho, 1e-9), L['kL'])
                 lx = ABORA[0] + f * (ds * M.ax[0] + dt * M.perp[0])
                 lz = ABORA[1] + f * (ds * M.ax[1] + dt * M.perp[1])
                 wl = 1.0 - HS.smoothstep(L['r'] + 800.0, L['r'] + 3200.0, rho)
@@ -410,9 +443,9 @@ def check():
         ref = float(np.max(np.hypot(np.diff(xo, 2), np.diff(zo, 2))))
         ok(lname + ': no step across the lens\'s bands (second difference of the real position along the rays, 10 m, within 3x the town band\'s)', d2 < 3.0 * ref,
            '%.2f m against the town band\'s %.2f m (%.1fx)' % (d2, ref, d2 / ref))
-        xh, zh = ABORA[0] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.cos(Ar), ABORA[1] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.sin(Ar)
+        xh, zh = ABORA[0] + np.where(Rr < L['r'] + 400.0, L['kL'], 20.0) * Rr * np.cos(Ar), ABORA[1] + np.where(Rr < L['r'] + 400.0, L['kL'], 20.0) * Rr * np.sin(Ar)
         d2h = float(np.max(np.hypot(np.diff(xh, 2, axis=1), np.diff(zh, 2, axis=1))))
-        ok('negative: a hard switch from 1:7 to 1:20 steps (the check catches it)', d2h >= 3.0 * ref, '%.0f m' % d2h)
+        ok('negative: a hard switch from the lens\'s scale to 1:20 steps (the check catches it)', d2h >= 3.0 * ref, '%.0f m' % d2h)
         # the pin: the summit is drawn where the lens says, and real Abora is under it
         px, pz, _ = M.u_to_x(np.array([sa]), np.array([ta]))
         pe = math.hypot(px[0] - ABORA[0], pz[0] - ABORA[1])
@@ -421,7 +454,7 @@ def check():
         pxw, pzw, _ = Mw.u_to_x(np.array([sa]), np.array([ta]))
         ok('negative: a lens pinned 1.5 km off moves the summit (the check catches it)', math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]) > 100.0,
            '%.0f m' % math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]))
-        # the scales: Erehwon 1:1, the lens 1:7 both ways
+        # the scales: Erehwon 1:1, the lens 1:k_L both ways
         a = np.array([[300.0, -800.0], [-1500.0, 900.0], [1200.0, 1700.0]])
         xa, za, _ = M.u_to_x(a[:, 0], a[:, 1])
         err = max(abs(math.hypot(xa[i] - xa[j], za[i] - za[j]) - math.hypot(*(a[i] - a[j]))) for i in range(3) for j in range(3))
@@ -429,11 +462,11 @@ def check():
         q = np.array([[sa, ta], [sa + 100.0, ta], [sa, ta + 100.0]])
         xq, zq, _ = M.u_to_x(q[:, 0], q[:, 1])
         s1, s2 = math.hypot(xq[1] - xq[0], zq[1] - zq[0]) / 100.0, math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
-        ok(lname + ': the lens is drawn 1:7 both ways at the summit', abs(s1 - 7.0) < 0.01 and abs(s2 - 7.0) < 0.01, '%.3f and %.3f' % (s1, s2))
+        ok(lname + ': the lens is drawn 1:%g both ways at the summit' % L['kL'], abs(s1 - L['kL']) < 0.01 and abs(s2 - L['kL']) < 0.01, '%.3f and %.3f' % (s1, s2))
         Mn = HS.Lensed(ER, R_ER, ABORA, 20.0, LM, freeze=False)
         xq, zq, _ = Mn.u_to_x(q[:, 0], q[:, 1])
         s2n = math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
-        ok('negative: without the freeze Erehwon\'s push stretches the lens across (the check catches it)', abs(s2n - 7.0) >= 0.01, '%.2f across' % s2n)
+        ok('negative: without the freeze Erehwon\'s push stretches the lens across (the check catches it)', abs(s2n - L['kL']) >= 0.01, '%.2f across' % s2n)
         # the far land at c: beyond the lens's height band every height is version c at k 20 exactly; Abora's summit is d at 7
         Hr5 = real_h(x5, z5).reshape(S5.shape)
         lw = 1.0 - HS.smoothstep(L['R'], L['R'] + HS.LENS_HEIGHT_BAND, np.hypot(x5 - ABORA[0], z5 - ABORA[1]))
@@ -447,9 +480,9 @@ def check():
         ok('negative: the lens\'s d heights spread over the patch lift the far massifs (the check catches it)', float(np.abs(Hd - Hc)[far].max()) > 50.0,
            '%.0f m' % float(np.abs(Hd - Hc)[far].max()))
         top = float(real_h(np.array([ABORA[0]]), np.array([ABORA[1]]))[0])
-        want = BASE + float(HS.height_version(np.array(top - BASE), 'd', 7.0))
+        want = BASE + float(HS.height_version(np.array(top - BASE), L['ver'], L['kL']))
         got = float(HS.lens_heights(np.array([top]), BASE, np.array([1.0]), 20.0, 'c', M.L, [np.array([1.0])], seat_of(ER))[0])
-        ok(lname + ': Abora\'s summit is drawn at its d height for 1:7', abs(got - want) < 1e-6, '%.1f m over the lake' % (got - BASE))
+        ok(lname + ': Abora\'s summit is drawn at its %s height for 1:%g' % (L['ver'], L['kL']), abs(got - want) < 1e-6, '%.1f m over the lake' % (got - BASE))
     # 4. the road: continuous from town to town on dry ground; negative: a gap cut into it
     doc = json.load(open(os.path.join(OUT, 'strip.json'), encoding='utf-8'))
     for e in doc['entries']:
@@ -469,6 +502,24 @@ def check():
             stn = np.hypot(np.diff(cut[:, 0]), np.diff(cut[:, 1])).max()
             ok('negative %s: a road with six points cut out is caught' % e['version'], stn > 2 * CELL * 1.5, 'longest step %.0f m' % stn)
         ok('%s: the road is continuous from Erehwon to the fort' % e['version'], good, det)
+    # 6. THE STRAIT: Abora's isle stays an island, open water between it and Phēr's shore, in every set (map edit 49's note:
+    # the "peninsula" was the compression closing it); negative: the strait's water filled in joins them
+    for e in doc['entries']:
+        if e['patch'] != 'abora':
+            continue
+        s = e.get('strait')
+        ok('%s: open water between Abora\'s isle and Phēr\'s shore' % e['version'], bool(s and s['open']),
+           ('gap %.0f m drawn' % s['gap_drawn_m']) if s else 'not measured (Phēr off the patch, or an old bake: rerun bake_strip.py)')
+        if e['version'] == 'k20L95' and s and s['open']:
+            H = np.fromfile(os.path.join(OUT, e['file']), np.float32).reshape(e['nz'], e['nx'])
+            S, Tt = np.meshgrid(e['s0'] + np.arange(e['nx']) * CELL, e['t0'] + np.arange(e['nz']) * CELL)
+            pu = s['pher_drawn']
+            sa, ta = e['footprints'][1]['s'], e['footprints'][1]['t']
+            fill = np.hypot(S - (sa + pu[0]) / 2.0, Tt - (ta + pu[1]) / 2.0) < 0.75 * math.hypot(pu[0] - sa, pu[1] - ta)
+            Hf = np.where(fill & (H <= BASE + 0.3), BASE + 5.0, H)
+            Mk = HS.Lensed(ER, R_ER, ABORA, e['k'], LENSES[e['version']])
+            sf = strait(Hf, S, Tt, Mk, sa, ta)
+            ok('negative: the strait\'s water filled in joins the isle to Phēr\'s shore (the check catches it)', bool(sf) and not sf['open'], str(sf))
     print('bake_strip --check: %s' % ('all pass' if fails[0] == 0 else '%d failed' % fails[0]))
     return 1 if fails[0] else 0
 
