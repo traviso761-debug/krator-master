@@ -13,6 +13,9 @@
 --add <file>       (optional) more polygons that are part of the cut: a JSON list of {name, map_px:[[x, y], ...]} (map
                    pixels, as the open world's polygon tool copies them). The box covers them all and the mask is the
                    union; region.json records each as 'added'. Without it the cut is the named region's alone.
+--minus <file>     (optional) land held out of the cut: a JSON list of {name, map_px} (a polygon) or {name, land_at: [x, y]}
+                   (the island the pixel stands on: the dry pixels joined to it on the model's water raster, all inside
+                   the box). Taken out of the union after --add; region.json records each as region.held_out.
 --upsample <N>     (optional, Option C) height-grid super-sampling factor relative to full map pixels (2 km/px):
                    1 = 2,000 m/cell, 2 = 1,000 m/cell, 4 = 500 m/cell, 8 = 250 m/cell, or 'auto' (default: 4 for
                    regional/biome/settlement cuts <= 180k map px, 2 for sub-continental cuts > 180k map px).
@@ -1130,10 +1133,15 @@ def main():
     do_relief = '--relief' in argv
     argv = [a for a in argv if a not in ('--smooth', '--relief')]
     origin_arg = None
-    while '--add' in argv or '--upsample' in argv or '--no-synth' in argv or '--legacy-px' in argv or '--origin' in argv:
+    minus = []
+    while '--add' in argv or '--minus' in argv or '--upsample' in argv or '--no-synth' in argv or '--legacy-px' in argv or '--origin' in argv:
         if '--add' in argv:
             k = argv.index('--add')
             added = json.load(open(argv[k + 1], encoding='utf-8'))
+            argv = argv[:k] + argv[k + 2:]
+        elif '--minus' in argv:   # land held out of the cut (cut_site.py hold_out)
+            k = argv.index('--minus')
+            minus = json.load(open(argv[k + 1], encoding='utf-8'))
             argv = argv[:k] + argv[k + 2:]
         elif '--upsample' in argv:
             k = argv.index('--upsample')
@@ -1196,6 +1204,25 @@ def main():
     inside = poly_mask(reg['points'], x0, y0, W, H)
     for a in added:   # the added polygons (--add): the cut is the union
         inside = inside | poly_mask(a['map_px'], x0, y0, W, H)
+    held = []
+    if minus:   # the land held out (--minus): a polygon, or the island a cell stands on (the dry cells joined to it on the model's
+        # water raster, so the hold follows a later edit's coast); taken out of the union
+        dry_lab = None
+        for m in minus:
+            if m.get('land_at'):
+                if dry_lab is None:
+                    dry_lab, _ = ndimage.label(~(raster(D, 'wl')[..., 2] > 127))
+                ax, ay = int(round(m['land_at'][0])), int(round(m['land_at'][1]))
+                if not dry_lab[ay, ax]:
+                    sys.exit('--minus %r: px %d,%d is water, no land to hold out' % (m.get('name', ''), ax, ay))
+                cut_out = (dry_lab == dry_lab[ay, ax])[y0:y0 + H, x0:x0 + W]
+                if (dry_lab == dry_lab[ay, ax]).sum() != cut_out.sum():
+                    sys.exit('--minus %r: the land at px %d,%d runs past the box' % (m.get('name', ''), ax, ay))
+            else:
+                cut_out = poly_mask(m['map_px'], x0, y0, W, H)
+            held.append({'name': m.get('name', ''), 'land_at': m.get('land_at'), 'points_px': m.get('map_px'),
+                         'cells': int(cut_out.sum()), 'cells_were_inside': int((cut_out & inside).sum())})
+            inside = inside & ~cut_out
     save8(os.path.join(out, 'mask.png'), inside * 255)
 
     # ---- biome overlays: the smaller polygon wins an overlap; the rest of the box takes the nearest overlay
@@ -1499,7 +1526,8 @@ def main():
         'region': {'name': reg['name'], 'doc': reg['id'], 'points_px': reg['points'],
                    'points_m': [[(a - cx) * 2000.0, (b - cy) * 2000.0] for a, b in reg['points']],
                    'area_km2': round(poly_area(reg['points']) * 4), 'union_km2': int(inside.sum()) * 4,
-                   'added': [{'name': a.get('name', ''), 'points_px': a['map_px'], 'area_km2': round(poly_area(a['map_px']) * 4)} for a in added]},
+                   'added': [{'name': a.get('name', ''), 'points_px': a['map_px'], 'area_km2': round(poly_area(a['map_px']) * 4)} for a in added],
+                   **({'held_out': held} if held else {})},
         'frame': {'units': 'm', 'x': 'east', 'z': 'south', 'm_per_px': 2000.0, 'origin_px': [cx, cy],
                   'box_px': [x0, y0, x1, y1], 'size_px': [W, H],
                   'map': '5.1'},   # the canvas origin_px is on (openworld/outposts KOUTPOST.toRegion: a frame naming none is the old '4')

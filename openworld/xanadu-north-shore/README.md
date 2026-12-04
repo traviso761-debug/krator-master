@@ -11,7 +11,9 @@ On map 5.1 with edit 7 re-run (5f659c054) and Phēr's polish (`tools/scale-model
   - Phēr's square (16 km) stops a row short of the long isle.
   - Māuṭh, Ōlḍ-Thalaba and Ḍāiyar are small squares joined by corridors along the shore, east to Ḍāiyar.
   - The Thalaba road's two halts, the Qol ford and the Qol head, carry its corridors up the Qol Siṭrīm's valley to Thalaba.
-  - The long isle (Grēṭ-Āil) is outside every polygon.
+  - The long isle (Grēṭ-Āil) is held out of the cut: since edit 46 (Mount Abora, 111 cells) it reaches into Phēr's
+    square, so the region row's `hold_out` takes the whole isle out (`extract_region.py --minus`, the dry cells joined to
+    px 845,1499 on the model's water; region.json `region.held_out`). Verify reads Grēṭ-Āil's pin and Abora's summit outside.
 - **The flora:** the Xanadu kit on the `xanadu` overlay (5,258 of the cut's px). Its pass table and the overlay's greening
   are read in place from `openworld/xanadu-oidong-highrift/src` (49 and 43).
 - **The landforms:** Phēr's headland (two `island` records) and the cove's east point (an `islet`), stamped by

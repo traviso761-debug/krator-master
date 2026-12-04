@@ -3,15 +3,15 @@
  "version": 1,
  "region": "xanadu-north-shore",
  "census": {
-  "area_km2": 4576,
+  "area_km2": 4336,
   "step_m": 4000,
   "provinces": {
-   "rift": 3456,
+   "rift": 3216,
    "water": 1120
   },
   "families": {
    "iron": {
-    "mean": 52.9,
+    "mean": 51.9,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -19,21 +19,21 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 105
+    "nodes": 98
    },
    "copper": {
-    "mean": 90.6,
-    "good_km2": 3456,
+    "mean": 89,
+    "good_km2": 3216,
     "rich_km2": 0,
     "peak": {
      "byte": 120,
      "x": -24000,
      "z": -44000
     },
-    "nodes": 102
+    "nodes": 95
    },
    "tin": {
-    "mean": 37.8,
+    "mean": 37.1,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -41,7 +41,7 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 42
+    "nodes": 39
    },
    "nickel": {
     "mean": 0,
@@ -55,7 +55,7 @@
     "nodes": 0
    },
    "gold": {
-    "mean": 68,
+    "mean": 66.8,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -63,10 +63,10 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 49
+    "nodes": 45
    },
    "silver": {
-    "mean": 60.4,
+    "mean": 59.3,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -74,18 +74,18 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 43
+    "nodes": 40
    },
    "rare-earth": {
-    "mean": 143.5,
-    "good_km2": 3456,
-    "rich_km2": 3456,
+    "mean": 140.9,
+    "good_km2": 3216,
+    "rich_km2": 3216,
     "peak": {
      "byte": 190,
      "x": -24000,
      "z": -44000
     },
-    "nodes": 72
+    "nodes": 67
    },
    "coal": {
     "mean": 0,
@@ -99,15 +99,15 @@
     "nodes": 0
    },
    "oil": {
-    "mean": 48,
-    "good_km2": 1232,
+    "mean": 45.2,
+    "good_km2": 1040,
     "rich_km2": 0,
     "peak": {
      "byte": 110,
      "x": -48000,
      "z": 4000
     },
-    "nodes": 34
+    "nodes": 31
    },
    "sulfur": {
     "mean": 0,
@@ -187,9 +187,9 @@
     "nodes": 0
    },
    "stone": {
-    "mean": 178.1,
-    "good_km2": 3456,
-    "rich_km2": 3296,
+    "mean": 173.9,
+    "good_km2": 3216,
+    "rich_km2": 3056,
     "peak": {
      "byte": 255,
      "x": -8000,
@@ -198,9 +198,9 @@
     "nodes": 0
    },
    "clay": {
-    "mean": 39.4,
-    "good_km2": 784,
-    "rich_km2": 784,
+    "mean": 33.1,
+    "good_km2": 624,
+    "rich_km2": 624,
     "peak": {
      "byte": 230,
      "x": -12000,
@@ -209,9 +209,9 @@
     "nodes": 0
    },
    "wood": {
-    "mean": 158.4,
-    "good_km2": 3408,
-    "rich_km2": 2656,
+    "mean": 156.6,
+    "good_km2": 3216,
+    "rich_km2": 2480,
     "peak": {
      "byte": 255,
      "x": -48000,
@@ -220,9 +220,9 @@
     "nodes": 0
    },
    "water": {
-    "mean": 254.3,
-    "good_km2": 4576,
-    "rich_km2": 4576,
+    "mean": 254.2,
+    "good_km2": 4336,
+    "rich_km2": 4336,
     "peak": {
      "byte": 255,
      "x": -24000,
@@ -231,7 +231,7 @@
     "nodes": 0
    },
    "limestone": {
-    "mean": 52.9,
+    "mean": 51.9,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -298,9 +298,9 @@
    }
   },
   "farm": {
-   "mean": 0.269,
-   "good_km2": 1344,
-   "best_km2": 944,
+   "mean": 0.271,
+   "good_km2": 1296,
+   "best_km2": 896,
    "peak": {
     "score": 0.985,
     "x": -40000,
@@ -337,16 +337,6 @@
    "why": "warm, watered, flat and deep-soiled (Cfb)"
   },
   {
-   "id": "res-farm-0-40",
-   "kind": "farm",
-   "family": "farmland",
-   "x": 0,
-   "z": 40000,
-   "score": 0.56,
-   "label": "Farmland: good (56%, 894 mm, 23 °C)",
-   "why": "warm, watered, flat and deep-soiled (Csa)"
-  },
-  {
    "id": "res-farm--36-4",
    "kind": "farm",
    "family": "farmland",
@@ -354,6 +344,16 @@
    "z": 4000,
    "score": 0.54,
    "label": "Farmland: good (54%, 1020 mm, 20 °C)",
+   "why": "warm, watered, flat and deep-soiled (Csa)"
+  },
+  {
+   "id": "res-farm--4-12",
+   "kind": "farm",
+   "family": "farmland",
+   "x": -4000,
+   "z": 12000,
+   "score": 0.42,
+   "label": "Farmland: fair (42%, 941 mm, 21 °C)",
    "why": "warm, watered, flat and deep-soiled (Csa)"
   },
   {
@@ -365,16 +365,6 @@
    "score": 0.36,
    "label": "Farmland: fair (36%, 847 mm, 22 °C)",
    "why": "warm, watered, flat and deep-soiled (Csa)"
-  },
-  {
-   "id": "res-unique-tin--6-25",
-   "kind": "unique",
-   "family": "tin",
-   "x": -5518.899999999907,
-   "z": 25101.700000000186,
-   "score": 720,
-   "label": "Placer tin (high grade, river r_pher_swit)",
-   "why": "a tin placer the rivers carried down (mouth)"
   },
   {
    "id": "res-unique-gold--1--42",

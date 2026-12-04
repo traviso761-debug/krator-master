@@ -19,6 +19,10 @@ octagon a bend, and region.json's `cut.corridors` keeps the line, so the region'
   - then extract_region.py reads the model's data (model/data, always the 5.1 canvas, never a saved page) with
     `model` for the settlements, so they keep their ids and current pixels.
 
+A region row's `hold_out` ([{name, land_at: [px, py]}] or [{name, map_px}]) is land the cut must not take, written to
+source/held-out.json and taken out of the union (extract_region.py --minus): `land_at` holds out the whole island that
+pixel stands on, on the model's current water, so the hold follows a later edit's coast.
+
 A region row may pin its frame's origin (`origin_px`: [px, py]) so a cut that grows keeps its frame (the world's relief and
 every coordinate are laid in it); otherwise the origin is the polygons' middle.
 
@@ -177,6 +181,8 @@ def cut(region, dry=False):
            os.path.join(src, 'regions.json'), 'model', name, data, '--upsample', str(G.get('upsample', 'auto'))]
     if added:
         cmd += ['--add', os.path.join(src, 'added-areas.json')]
+    if G.get('hold_out'):   # land the cut must not take: {name, land_at: [px, py]} (the island the pixel stands on) or {name, map_px}
+        cmd += ['--minus', os.path.join(src, 'held-out.json')]
     if G.get('smooth'):   # the region opts into core/world's smoothing (core/world/README.md, "Smoothing")
         cmd += ['--smooth']
     if G.get('relief'):   # and into its relief (core/world/PLAN-RELIEF.md)
@@ -201,6 +207,9 @@ def cut(region, dry=False):
         json.dump(regs + [named], f, ensure_ascii=False, indent=0)
     with open(os.path.join(src, 'added-areas.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(added, f, ensure_ascii=False, indent=1)
+    if G.get('hold_out'):
+        with open(os.path.join(src, 'held-out.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(G['hold_out'], f, ensure_ascii=False, indent=1)
     r = subprocess.call(cmd)
     if r:
         sys.exit('cut_site: extract_region.py failed (%d)' % r)

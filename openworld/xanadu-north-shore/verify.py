@@ -8,7 +8,7 @@ On the GPU (KRATOR_GL=gpu, under tools/harness.py lock --lane auto) the harness'
 The checks, each with a negative:
   - the world's own (core/world/91-world-probe.js, round Phēr's first village);
   - the region: each site where the cut put it (Phēr px 843,1491, Thalaba 840,1463), on dry land, the Xanadu kit growing
-    at Phēr; the long isle (845,1504) outside the cut (the owner: "don't take the long isle"). The negative reads Phēr at
+    at Phēr; the long isle (Mount Abora since edit 46: Grēṭ-Āil's pin 845.075,1502.493 and the summit 840,1498, edit 47) outside the cut (the owner: "don't take the long isle"). The negative reads Phēr at
     a spot out on the lake, in the water;
   - the landforms (core/world/41l-world-landforms.js WLAND.check): Phēr's headland and the cove's east point stand over
     the lake at their crests with the waterline round them. The negative runs the same check on a record moved 6 km out
@@ -44,7 +44,7 @@ REGION = r"""(neg)=>{const R=[],M=WORLD_DATA.meta,bad=[],lines=[],O=M.frame.orig
   if(!(A.depth<0))bad.push(S.name+' in water');
   if(W.kit){const k=WORLD_KITS.findIndex(q=>q.name===W.kit),w=WORLD.kitW(k,x,z);if(!(w>.5))bad.push(S.name+': the '+W.kit+' kit weighs '+w.toFixed(2));}
   lines.push(S.name+' px '+S.px+','+S.py+' in '+(b&&b.name)+', '+WORLD.H(x,z).toFixed(0)+' m');}
- const isle=fx(845,1504);if(WORLD.inside(isle[0],isle[1]))bad.push('the long isle is inside the cut');else lines.push('the long isle outside the cut');
+ for(const [ip,iq,inm] of [[845.075,1502.493,'Grēṭ-Āil'],[840,1498,'Abora summit']]){const isle=fx(ip,iq);if(WORLD.inside(isle[0],isle[1]))bad.push('the long isle ('+inm+') is inside the cut');else lines.push('the long isle ('+inm+') outside the cut');}
  R.push({name:'the region: each site where the cut put it, on dry land, the kit at Phēr, the long isle left out',ok:!bad.length,detail:bad.length?bad.join('; '):lines.join('; ')});
  /* the landforms: WLAND's own check (its top at the crest, the waterline round it at its radius) on Phēr's records. They
     are joined to the shore (a headland, a point), so a ray toward the land finds no waterline: a record passes when its

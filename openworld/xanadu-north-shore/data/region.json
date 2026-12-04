@@ -42,7 +42,7 @@
    ]
   ],
   "area_km2": 1024,
-  "union_km2": 4364,
+  "union_km2": 4168,
   "added": [
    {
     "name": "site Thalaba (shvo49k0y2)",
@@ -550,6 +550,18 @@
     ],
     "area_km2": 146
    }
+  ],
+  "held_out": [
+   {
+    "name": "the long isle (Grēṭ-Āil, Mount Abora)",
+    "land_at": [
+     845,
+     1499
+    ],
+    "points_px": null,
+    "cells": 111,
+    "cells_were_inside": 49
+   }
   ]
  },
  "frame": {
@@ -857,7 +869,7 @@
    "drawn_px": 5930,
    "notes": "",
    "px": 5948,
-   "px_in_region": 1091,
+   "px_in_region": 1042,
    "dist_band": 1
   },
   {
