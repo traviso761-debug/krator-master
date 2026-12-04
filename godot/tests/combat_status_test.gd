@@ -163,6 +163,12 @@ func _process(_dt: float) -> bool:
 		_end()
 		return true
 	var kira: Node3D = ms[0]
+	# (the Test Wizard, a third of the party, stood well clear of the blasts; and the raiders do not break and leave
+	# the field as a band, which would take them out of the fight before the fire and the mine: morale_test has that)
+	for i in range(2, ms.size()):
+		(ms[i] as Node3D).position = (kira.call("feet") as Vector3) + Vector3(-9.0, 0.0, -7.0 - 1.5 * float(i))
+		(ms[i] as Node3D).call("stop")
+	combat.set("routs", false)
 	var raiders: Array = yard.call("raid", 3, 12.0, 0.6)
 	run(0.2)
 	# stand them where the test wants them: raider 0 at the blast, raider 1 near, raider 2 well out of it
@@ -226,8 +232,11 @@ func _process(_dt: float) -> bool:
 		ok("its bones keep their lengths", bone_ok)
 		run(4.0)
 		var alive := not ((fr[0] as Dictionary)["ai"] as KCombatAI).out
-		ok("at rest it is handed back: up again if alive, lying still if dead", (alive and not rags.has(raiders[0]) and b0.drive_figure) or (not alive and rags.has(raiders[0])),
-			"alive %s, ragdoll %s" % [str(alive), str(rags.has(raiders[0]))])
+		# (or knocked out: thrown, then burning, the pain can be too much; it lies where it is until it comes to)
+		var ko := String((fr[0] as Dictionary).get("ko", "")) != ""
+		ok("at rest it is handed back: up again if alive, lying still if dead, out cold if the pain was too much",
+			(alive and not rags.has(raiders[0]) and b0.drive_figure) or (not alive and rags.has(raiders[0])) or (not alive and ko),
+			"alive %s, ragdoll %s, knocked out %s" % [str(alive), str(rags.has(raiders[0])), str(ko)])
 	# the ground keeps burning: a body walked into it catches
 	var hz := combat.get("hazards") as KHazardSet
 	ok("the ground is left burning: a heat record where it went off", hz.records.size() == 1 and String(KHazard.of(hz.records[0])["kind"]) == "heat",
@@ -261,7 +270,8 @@ func _process(_dt: float) -> bool:
 	sk.status.clear()
 	var r3: Node3D = null
 	for f_v: Variant in combat.get("fighters") as Array:
-		if not ((f_v as Dictionary)["ai"] as KCombatAI).out:
+		# (not the Test Wizard, the party's third: his toughness of 100 shrugs a frag off)
+		if not ((f_v as Dictionary)["ai"] as KCombatAI).out and str(((f_v as Dictionary)["member"] as Node3D).get("who")) != "Test Wizard":
 			r3 = (f_v as Dictionary)["member"]
 	if r3 != null:
 		var hz2 := combat.get("hazards") as KHazardSet

@@ -23,6 +23,9 @@ var preset: Dictionary = {}
 var fig: KCharFigure = null
 var inv: RefCounted = null                  # KInventory
 var strength := 15.0
+var athletics := 50.0                       # carries more and goes faster (KInventory.athletic_carry, athletic_pace)
+var stealth := 50.0                         # going unseen (KCombatStats.stealth while it fights)
+var sneaking := false                       # moving quietly: the Sneak use; 60% of its pace
 var portrait: Texture2D = null
 var selected := false
 var manual := false                         # walked by hand (first person): orders do not move it
@@ -56,9 +59,12 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	name = ("Member_" + pid).validate_node_name()
 	var spec := PlayerAvatar.build_combat_spec_from_preset(preset)
 	strength = float((spec.get("stats", {}) as Dictionary).get("strength", 15.0))
-	portrait = PlayerAvatar.get_preset_thumbnail_texture(preset)
+	athletics = float((spec.get("stats", {}) as Dictionary).get("athletics", 50.0))
+	stealth = float((spec.get("stats", {}) as Dictionary).get("stealth", 50.0))
+	portrait = PlayerAvatar.get_preset_thumbnail_texture({"id": p_preset["portrait_of"]} if p_preset.has("portrait_of") else preset)      # (portrait_of: another preset's face; sanitize drops it)
 	_idle = str(preset.get("idle_clip", "idle"))
 	inv = KInventory.new(strength)
+	inv.athletics = athletics
 	fig = PlayerAvatar.spawn_figure_from_preset(preset, false, true)
 	if fig != null:
 		fig.name = "Figure"
@@ -170,7 +176,12 @@ func stop() -> void:
 
 ## metres a second now: the pace it could make, less what its load costs it
 func speed_now() -> float:
-	return (WALK if pull_clip else (RUN if _run else WALK)) * float(inv.call("speed")) * pace
+	return (WALK if pull_clip else (RUN if _run and not sneaking else WALK)) * float(inv.call("speed")) * pace * gait()
+
+
+## what its athletics and its sneaking make of its pace
+func gait() -> float:
+	return KInventory.athletic_pace(athletics) * (0.6 if sneaking else 1.0)
 
 
 ## one frame. `manual_vel`: the ground velocity asked for by hand, when it is walked by hand
@@ -179,7 +190,7 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if slaved:
 		pass                                 # the haul has placed it and set `moving`
 	elif manual:
-		vel = manual_vel * float(inv.call("speed")) * pace
+		vel = manual_vel * float(inv.call("speed")) * pace * gait()
 		if pull_clip and vel.length() > WALK * pace:
 			vel = vel.normalized() * WALK * pace
 		moving = vel.length() > 0.2
@@ -287,5 +298,5 @@ func status() -> Dictionary:
 		"portrait": portrait,
 		"carry": {"cur": load, "max": cap, "speed": inv.call("speed")},
 		"equipment": true,
-		"need_bars": [{"label": "Strength", "pct": strength}, {"label": "Pace", "pct": float(inv.call("speed")) * pace * 100.0}],
+		"need_bars": [{"label": "Strength", "pct": strength}, {"label": "Pace", "pct": float(inv.call("speed")) * pace * gait() * 100.0}],
 	}

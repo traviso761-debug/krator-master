@@ -104,7 +104,7 @@ func _process(_dt: float) -> bool:
 	ok("a left click on the other sister selects her", str(hit.get("kind", "")) == "member" and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible)
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, true)
 	ok("shift adds: both are selected, the first still leads", (party.get("selected") as Array).size() == 2 and party.call("leader") == kira)
-	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == 2)
+	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == (party.get("members") as Array).size())
 	# ctrl click: in or out of the selection; a dragged box: everyone in it
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, false, true)
 	var out_one: bool = (party.get("selected") as Array).size() == 1 and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible

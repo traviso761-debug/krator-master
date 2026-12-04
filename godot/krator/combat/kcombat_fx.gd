@@ -131,8 +131,12 @@ static func set_strength(p: CPUParticles3D, k: float) -> void:
 	((p.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("strength", k)
 
 
+var hold_flashes := false        # (a picture's moment: the short-lived flashes stay as they are)
+
+
 func step(dt: float) -> void:
-	_step_flashes(dt)
+	if not hold_flashes:
+		_step_flashes(dt)
 	_step_shields(dt)
 	for t_v: Variant in tracked:
 		var t: Dictionary = t_v
@@ -451,6 +455,95 @@ func blink(at: Vector3, c: Color) -> void:
 	_flashes.append({"node": n, "t": 0.0, "life": 0.8, "kind": "blink", "col": col, "light": l})
 
 
+## an arc caster's lightning: a jagged bolt through each struck body in turn, re-forking as it flickers, a glow on each
+func bolt(points: Array, c: Color, dur: float = 0.35) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	var rods := Node3D.new()
+	n.add_child(rods)
+	for k in range(1, points.size()):
+		var l := OmniLight3D.new()
+		l.light_color = c
+		l.light_energy = 5.0
+		l.omni_range = 3.5
+		n.add_child(l)
+		l.global_position = points[k]
+		var p := puff({"kind": 2, "c": [Color(1, 1, 1), c, c.darkened(0.4)], "amount": 20, "life": 0.3, "speed": 3.5, "up": -4.0, "size": Vector2(0.04, 0.04),
+			"box": Vector3(0.1, 0.3, 0.1), "at": Vector3.ZERO, "spread": 180.0, "energy": 3.0})
+		p.one_shot = true
+		p.explosiveness = 1.0
+		n.add_child(p)
+		p.global_position = points[k]
+		p.emitting = true
+	var f := {"node": n, "t": 0.0, "life": dur, "kind": "bolt", "points": points.duplicate(), "rods": rods, "c": c, "next": 0.0}
+	_jag(f)
+	_flashes.append(f)
+
+
+func _jag(f: Dictionary) -> void:
+	var rods := f["rods"] as Node3D
+	for ch in rods.get_children():
+		ch.queue_free()
+	var pts: Array = f["points"]
+	var c: Color = f["c"]
+	for k in range(1, pts.size()):
+		var a: Vector3 = pts[k - 1]
+		var b: Vector3 = pts[k]
+		var segs := clampi(int(a.distance_to(b) / 0.4), 4, 24)
+		var prev := a
+		for s in segs:
+			var u := float(s + 1) / float(segs)
+			var q := a.lerp(b, u)
+			if s < segs - 1:
+				q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.32
+			var core := _rod(prev, q, 0.014, c.lightened(0.8))
+			core.reparent(rods)
+			var glow := _rod(prev, q, 0.045, c)
+			(glow.material_override as StandardMaterial3D).albedo_color.a = 0.5
+			glow.material_override.set_meta("a0", 0.5)
+			glow.reparent(rods)
+			# (now and then a short fork off the line)
+			if randf() < 0.25:
+				var fk := _rod(q, q + Vector3(randf_range(-1, 1), randf_range(-0.6, 0.4), randf_range(-1, 1)) * 0.6, 0.015, c.lightened(0.4))
+				fk.reparent(rods)
+			prev = q
+
+
+## a grappling claw: a line from the thrower's hand to its mark, flying out, biting, and following both as it reels
+func cable(a: Vector3, b: Vector3, dur: float, c: Color, from_node: Node3D = null, to_node: Node3D = null) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.012
+	cm.bottom_radius = 0.012
+	cm.height = 1.0
+	cm.radial_segments = 6
+	cm.rings = 1
+	mi.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c.darkened(0.3)
+	m.metallic = 0.8
+	m.roughness = 0.35
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var n := Node3D.new()
+	add_child(n)
+	n.add_child(mi)
+	var claw := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(0.16, 0.2, 0.16)
+	claw.mesh = pm
+	claw.material_override = m
+	n.add_child(claw)
+	_flashes.append({"node": n, "t": 0.0, "life": dur, "kind": "cable", "a": a, "b": b, "from": from_node, "to": to_node, "claw": claw, "line": mi})
+
+
+func _span(mi: MeshInstance3D, a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	var L := maxf(0.01, d.length())
+	var bas := Basis(Quaternion(Vector3.UP, d / L)) if absf((d / L).dot(Vector3.UP)) < 0.999 else Basis()
+	mi.global_transform = Transform3D(bas * Basis.from_scale(Vector3(1.0, L, 1.0)), (a + b) * 0.5)
+
+
 func _step_flashes(dt: float) -> void:
 	for i in range(_flashes.size() - 1, -1, -1):
 		var f: Dictionary = _flashes[i]
@@ -479,6 +572,29 @@ func _step_flashes(dt: float) -> void:
 			"blink":
 				((f["col"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 1.0 - u
 				(f["light"] as OmniLight3D).light_energy = 6.0 * (1.0 - u)
+			"bolt":
+				if float(f["t"]) >= float(f["next"]) and u < 0.85:
+					f["next"] = float(f["t"]) + 0.05
+					_jag(f)
+				# (it flickers in brightness, never out)
+				var fl2 := (0.65 + 0.35 * sin(float(f["t"]) * 90.0)) * (1.0 - u * u)
+				for r2 in (f["rods"] as Node3D).get_children():
+					var mt := (r2 as MeshInstance3D).material_override as StandardMaterial3D
+					mt.albedo_color.a = fl2 * float(mt.get_meta("a0", 1.0))
+				for ch in n.get_children():
+					if ch is OmniLight3D:
+						(ch as OmniLight3D).light_energy = 5.0 * (1.0 - u)
+			"cable":
+				var fa: Vector3 = f["a"]
+				var fb: Vector3 = f["b"]
+				if is_instance_valid(f["from"]):
+					fa = ((f["from"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
+				if is_instance_valid(f["to"]):
+					fb = ((f["to"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.1, 0.0)
+				# out in the first eighth of a second, then taut between the two as it reels
+				var tip := fa.lerp(fb, clampf(float(f["t"]) / 0.12, 0.0, 1.0))
+				_span(f["line"] as MeshInstance3D, fa, tip)
+				(f["claw"] as Node3D).global_position = tip
 		if u >= 1.0:
 			n.queue_free()
 			_flashes.remove_at(i)

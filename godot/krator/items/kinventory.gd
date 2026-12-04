@@ -16,6 +16,7 @@ const KItems := preload("res://krator/items/kitems.gd")
 signal changed
 
 var strength := 15.0
+var athletics := 50.0                      # carries more (or less) than its strength alone: athletic_carry
 var worn: Dictionary = {}                  # slot -> item id
 var body: Array = []                       # places: null or {id, n}
 var pack: Array = []                       # the worn pack's places
@@ -33,6 +34,15 @@ func _init(p_strength: float = 15.0) -> void:
 # ---------------------------------------------------------------------------
 
 ## what is carried at no cost, kg. On the generous side on purpose: 63 kg at a new character's 15, 140 at 50, 250 at 100
+## what athletics does to what it carries and how fast it walks: 0.75 / 0.85 at none, 1 at 50, 1.25 / 1.15 at 100
+static func athletic_carry(p_athletics: float) -> float:
+	return 1.0 + (clampf(p_athletics, 0.0, 100.0) - 50.0) * 0.005
+
+
+static func athletic_pace(p_athletics: float) -> float:
+	return 1.0 + (clampf(p_athletics, 0.0, 100.0) - 50.0) * 0.003
+
+
 static func carry_cap_kg(p_strength: float) -> float:
 	return 30.0 + 2.2 * clampf(p_strength, 0.0, 100.0)
 
@@ -142,7 +152,7 @@ func load_kg() -> float:
 
 
 func cap_kg() -> float:
-	return carry_cap_kg(strength)
+	return carry_cap_kg(strength) * athletic_carry(athletics)
 
 
 func burden() -> float:

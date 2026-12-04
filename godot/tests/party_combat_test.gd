@@ -53,6 +53,8 @@ func whole(m: Node3D) -> void:
 		st.limbs[z]["crippled"] = false
 	st.blood_pool = st.max_blood_pool
 	st.poise = st.max_poise
+	st.pain = 0.0
+	st.stamina = st.max_stamina
 
 
 func ai_of(m: Node3D) -> KCombatAI:
@@ -94,7 +96,7 @@ func _process(_dt: float) -> bool:
 
 	# ---- a raid, and nobody at the keys
 	var raiders: Array = yard.call("raid", 3, 12.0, 0.6)
-	ok("three raiders stand at the gate, each a fighter with its own head", raiders.size() == 3 and (combat.get("fighters") as Array).size() == 5,
+	ok("three raiders stand at the gate, each a fighter with its own head", raiders.size() == 3 and (combat.get("fighters") as Array).size() == 3 + (party.get("members") as Array).size(),
 		"%d raiders, %d fighters" % [raiders.size(), (combat.get("fighters") as Array).size()])
 	if raiders.size() < 3:
 		quit(1)
@@ -239,7 +241,8 @@ func _process(_dt: float) -> bool:
 		var thrown := ai_of(me).attacks
 		var met := int(combat.get("exchanges"))
 		combat.call("order_attack", [him], me)
-		run(30.0, func() -> bool: return int(combat.get("exchanges")) > met)      # (he has the yard to cross)
+		ai_of(him).attack(ai_of(me))      # (he comes for her, not for those held off at the side)
+		run(30.0, func() -> bool: return int(combat.get("exchanges")) > met and flat(him.call("feet"), me.call("feet")) < 3.0)      # (he has the yard to cross; the blows counted are between us two)
 		ok("walked by hand, she throws nothing of her own accord, though she is struck at", ai_of(me).manual and ai_of(me).attacks == thrown and int(combat.get("exchanges")) > met,
 			"%d thrown, %d exchanges" % [ai_of(me).attacks - thrown, int(combat.get("exchanges")) - met])
 		# what a look is on: his head, his chest, his knee
@@ -313,6 +316,7 @@ func _process(_dt: float) -> bool:
 				mst.limbs[z]["bleed_rate"] = 0.0
 				mst.limbs[z]["crippled"] = false
 			mst.blood_pool = mst.max_blood_pool
+			KCombatMorale.recover(mst, 70.0)         # (her nerve too)
 			ai_of(him).hold_at(Vector3(17.0, 0.0, -17.0))
 			var fresh: Array = yard.call("raid", 1, 12.0, 0.5)
 			var he: Node3D = fresh[0]

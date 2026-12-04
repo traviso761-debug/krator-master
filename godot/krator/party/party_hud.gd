@@ -55,6 +55,7 @@ var _status_t := 0.0
 var _shown: Node3D = null
 var _store: Dictionary = {}
 var _row_for: Array = []
+var abilities: PanelContainer = null   # the ability bar (krator/party/ability_bar.gd): shown once a fight is set (set_combat)
 
 
 func _ready() -> void:
@@ -75,6 +76,7 @@ func _ready() -> void:
 	status = KratorSelectionStatus.new()
 	add_child(status)
 	status.equipment_requested.connect(func(): toggle_equipment())
+	status.citizen_selected.connect(func(i: int): party.call("select_index", i))
 	status.inventory_requested.connect(func(): toggle_inventory())
 	inv_win = InventoryWindow.new()
 	inv_win.set("thumbs", thumbs)
@@ -210,7 +212,19 @@ func _portrait_button(m: Node3D) -> Button:
 	return b
 
 
+## the fight this HUD shows the ability bar for: the leader's guards, strikes and arms, as icons
+func set_combat(c: Node) -> void:
+	if abilities == null:
+		abilities = preload("res://krator/party/ability_bar.gd").new()
+		add_child(abilities)
+		abilities.connect("said", say)
+	abilities.set("combat", c)
+	abilities.set("member", party.call("leader") if party != null else null)
+
+
 func _on_selection() -> void:
+	if abilities != null:
+		abilities.set("member", party.call("leader"))
 	var ms: Array = party.get("members")
 	if _row_for != ms:
 		for c in row.get_children():
@@ -249,7 +263,23 @@ func _refresh_status() -> void:
 	if m == null:
 		status.clear_selection()
 		return
-	status.show_status(m.call("status") as Dictionary)
+	var data: Dictionary = (m.call("status") as Dictionary).duplicate()
+	# the fight's half (its skills, health, limbs, condition, kit) and the party as its household
+	var cb: Node = abilities.get("combat") if abilities != null else null
+	if cb != null:
+		data.merge(cb.call("status_of", m) as Dictionary, true)
+	var ms: Array = party.get("members")
+	var ties: Array = []
+	for i in ms.size():
+		var o := ms[i] as Node3D
+		if o == m:
+			continue
+		var kin := "Twin" if str(m.get("who")) in ["Kira", "Kiri"] and str(o.get("who")) in ["Kira", "Kiri"] else "Comrade"
+		ties.append({"idx": i, "name": str(o.get("who")), "role": str((o.get("preset") as Dictionary).get("subtitle", "")) if o.get("preset") is Dictionary else "",
+			"label": kin, "affinity": 80.0 if kin == "Twin" else 50.0})
+	data["household_summary"] = "The party · %d strong%s" % [ms.size(), "  ·  leads" if ms.find(m) == 0 else ""]
+	data["social_ties"] = ties
+	status.show_status(data)
 
 
 func toggle_inventory(on: Variant = null) -> void:
@@ -333,6 +363,9 @@ func _process(dt: float) -> void:
 	toast.modulate.a = clampf(_toast_t, 0.0, 1.0)
 	cross.visible = party != null and bool(party.get("first_person"))
 	cross.position = vs * 0.5 - Vector2(6.0, 14.0)
+	if abilities != null:
+		abilities.reset_size()
+		abilities.position = Vector2(vs.x - abilities.size.x - 12.0, vs.y - abilities.size.y - 12.0)
 	_status_t -= dt
 	if _status_t <= 0.0 and party != null:
 		_status_t = 0.25

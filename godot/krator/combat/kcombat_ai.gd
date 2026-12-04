@@ -38,6 +38,8 @@ var post: Variant = null         # a place it was told to hold (Vector3), or nul
 var marching := false            # on its way to that place: it does not look for a fight
 var prefer_zone := ""            # the part of the body it was told to go for
 var target: KCombatAI = null
+var aware: Dictionary = {}       # KCombatAI -> true: the enemies it has noticed (it does not forget them in a fight)
+var light_fn: Callable = Callable()   # (p: Vector3) -> 0..1 how lit a place is; none, broad day
 var spot: Variant = null         # where it means to stand (Vector3) while it walks there: comrades keep off it
 var last_attack := ""
 var attacks := 0                 # strikes it has thrown
@@ -158,6 +160,9 @@ func step(dt: float, everyone: Array) -> void:
 		return
 	if st == KCombatBrain.State.APPROACH:
 		brain._set_state(KCombatBrain.State.IDLE, 0.0)        # (it was kept waiting for room: it thinks again)
+	if brain.stats != null and brain.stats.routed:
+		_flee(dt, everyone)                                   # (its blow done, it runs)
+		return
 	_think = maxf(0.0, _think - dt)
 	if marching:
 		var there := post as Vector3
@@ -276,6 +281,38 @@ func _go(to: Vector3) -> void:
 
 ## who it fights now: the one it was ordered onto while that one stands; else the nearest enemy in notice (of its post,
 ## if it holds one), keeping the one it has unless another is clearly nearer
+## does it notice `o`, `d` metres off: one walking openly within AGGRO_M; one sneaking within AGGRO_M shrunk by how hidden
+## it is ((1 - hidden)^1.5), how dark it stands (0.35 of it on a moonless night), whether it is behind (0.45), and grown by
+## its own perception (0.8..1.2); never less than 0.5 m. Struck by o (unseen or not), o striking near, or noticed once, it knows o for the rest of the fight
+func notices(o: KCombatAI, d: float) -> bool:
+	if aware.has(o):
+		return true
+	var R := notice_m(o)
+	var loud := o.brain != null and o.brain.state in [KCombatBrain.State.WINDUP, KCombatBrain.State.ACTIVE] and d < AGGRO_M * 0.5
+	if d <= maxf(R, 0.5) or loud:                      # (bumped into, anyone is felt)
+		aware[o] = true
+		return true
+	return false
+
+
+## how near `o` must come before it is noticed, metres
+func notice_m(o: KCombatAI) -> float:
+	if o.brain == null or o.brain.stats == null or not o.brain.stats.sneaking:
+		return AGGRO_M
+	var hid := o.brain.stats.hidden_k()
+	var lit := 1.0
+	if light_fn.is_valid():
+		lit = clampf(float(light_fn.call(o.pos())), 0.0, 1.0)
+	var perc := 0.8 + clampf(brain.stats.perception if brain != null and brain.stats != null else 50.0, 0.0, 100.0) * 0.004
+	var R := AGGRO_M * pow(1.0 - hid, 1.5) * (0.35 + 0.65 * lit) * perc
+	if body != null:
+		var p := pos()
+		var q := o.pos()
+		if absf(angle_difference(float(body.get("yaw")), atan2(q.x - p.x, q.z - p.z))) > deg_to_rad(110.0):
+			R *= 0.45                     # (behind it)
+	return R
+
+
 func _pick_target(everyone: Array) -> KCombatAI:
 	if ordered != null:
 		if not ordered.out:
@@ -296,8 +333,10 @@ func _pick_target(everyone: Array) -> KCombatAI:
 		if post != null:
 			if _flat(post as Vector3, o.pos()) > HOLD_LEASH:
 				continue
-		elif d > AGGRO_M:
+		elif d > AGGRO_M or not notices(o, d):
 			continue
+		elif o.brain != null and o.brain.stats != null and o.brain.stats.routed and d > 1.6:
+			continue                          # (one that runs is let go once out of reach)
 		# (in a dust storm or fog it notices nobody past what it can see: KHazardSet.sight)
 		if brain != null and brain.stats != null and d > brain.stats.status.sight_m:
 			continue
@@ -381,7 +420,39 @@ func _pause() -> float:
 			p *= 0.65
 		KCombatBrain.Stance.GUARD:
 			p *= 1.4
+	if brain.stats != null:
+		p *= KCombatMorale.hesitation(brain.stats)          # (shaken, breaking: it hangs back between blows)
 	return p
+
+
+## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again
+func _flee(dt: float, everyone: Array) -> void:
+	if target != null and target.brain != null:
+		(brain.director as KCombatDirector).release_slot(brain, target.brain)
+	target = null
+	_next = {}
+	spot = null
+	var near: KCombatAI = null
+	var nd := INF
+	for o_v: Variant in everyone:
+		var o := o_v as KCombatAI
+		if o == self or o.out or o.side == side or o.body == null:
+			continue
+		var d := _flat(pos(), o.pos())
+		if d < nd:
+			nd = d
+			near = o
+	if near == null or nd > KCombatMorale.SAFE_M:
+		body.call("stop")
+		KCombatMorale.recover(brain.stats)
+		return
+	_repath -= dt
+	if _repath <= 0.0 or (body.get("path") as Array).is_empty():
+		_repath = 0.5
+		var away := pos() - near.pos()
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+		_go(pos() + away * 8.0)
 
 
 ## turn the body toward a place; returns how far off it still faces, radians

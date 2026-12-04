@@ -84,7 +84,12 @@ func whole(st: KCombatStats) -> void:
 		st.limbs[z]["bleed_rate"] = 0.0
 		st.limbs[z]["crippled"] = false
 	st.blood_pool = st.max_blood_pool
+	st.pain = 0.0                 # (and no pain to pass out from: what is measured is the arms, not how long she stands)
+	st.stamina = st.max_stamina
 	st.poise = st.max_poise
+	if not st.fearless and not st.routed:
+		st.morale = maxf(st.morale, 70.0)      # (and steady: nerve is morale_test's)
+		KCombatMorale.sync(st)
 
 
 func _process(_dt: float) -> bool:
@@ -98,6 +103,9 @@ func _process(_dt: float) -> bool:
 		print("SKIP  no character pieces or no stalker rig in this checkout")
 		_end()
 		return true
+	for m_v: Variant in ms:                          # (athletics pinned at 50: the fight timed as these checks were written)
+		(m_v as Node3D).set("athletics", 50.0)
+		((m_v as Node3D).get("inv") as RefCounted).set("athletics", 50.0)
 	var kira: Node3D = ms[0]
 	var kiri: Node3D = ms[1]
 	var k0: Vector3 = kira.call("feet")

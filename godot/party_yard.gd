@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -12,6 +12,13 @@ extends Node3D
 ## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
 ## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
 ## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
+## The ability bar (bottom right, krator/party/ability_bar.gd) is the selected one's guards, strikes, arms and uses as
+## icons, shown before any fight too (pressing one joins her to it): hover for the name, click to do it, right click an
+## arm for its next load; a higher skill, a new arm or a supply carried adds icons (bandages: Tend; a medkit: Splint; a
+## repair kit: Repair; throwing knives, gene shots, a purgative; a cyber mod: Overclock, Targeting; anyone: a stone).
+## The sisters carry bandages, Kiri a medkit. The Test Wizard (the third portrait) has every power: every style's
+## strikes, every arm, which fire only from the bar, every supply and a cyber eye, and icons to bring raiders, a
+## Stalker, and to make the party whole. Space stops the clock anywhere.
 ## The eating corner in the north east (krator/kseats.gd, krator/party/kparty_seats.gd): left click a place on a bench
 ## or the diwan to send the selected to sit; at the table with food in her pack she eats it; any new order gets her up.
 ## The fallen are dead or out cold (krator/party/kcaptives.gd). Right click a body to carry it (one over the shoulder,
@@ -33,6 +40,7 @@ const CaptivePanel := preload("res://krator/party/captive_panel.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KPartySeats := preload("res://krator/party/kparty_seats.gd")
 const TRADE := "res://data/props/trade/"
+const BUS_WIZARD_COAT := "res://data/characters/pieces/mpfb_male/bwz_m_star_coat.glb"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
 
@@ -95,7 +103,31 @@ func _ready() -> void:
 		if presets.has(sid):
 			party.call("add_member", presets[sid], Vector3(-1.2 + 2.4 * float(i), 0.0, 2.0), PI)
 			i += 1
+	# the test wizard: every power there is, by the ability bar's hand (its arms fire only when its icon is pressed).
+	# He wears the Bus Wizard (pc_bus_wizard), or Ogadei in a checkout without the Bus Wizard's pieces (git-ignored)
+	var wiz_base := "pc_bus_wizard" if presets.has("pc_bus_wizard") and FileAccess.file_exists(BUS_WIZARD_COAT) else "pc_ogadei"
+	if presets.has(wiz_base):
+		var wiz: Dictionary = (presets[wiz_base] as Dictionary).duplicate(true)
+		wiz["id"] = "pc_test_wizard"
+		wiz["name"] = "Test Wizard"
+		wiz["subtitle"] = "Every power, for testing"
+		wiz["portrait_of"] = wiz_base
+		var wm: Node3D = party.call("add_member", wiz, Vector3(0.0, 0.0, 4.2), PI)
+		if wm != null:
+			make_test_wizard(wm)
 	_stock()
+	# the sisters' kit: bandages each, and Kiri a medkit (the bar's Tend and Splint)
+	KCombatUses.ensure_items()
+	for j: int in party.get("members").size():
+		var pm: Node3D = party.get("members")[j]
+		if pm.has_meta("all_moves") or pm.get("inv") == null:
+			continue
+		(pm.get("inv") as RefCounted).call("add", "bandage", 3)
+		# and food and water for the road (the sim's needs: KCombatNeeds; the bar's Eat and Drink)
+		(pm.get("inv") as RefCounted).call("add", "ration", 3)
+		(pm.get("inv") as RefCounted).call("add", "waterskin", 1)
+		if j == 1:
+			(pm.get("inv") as RefCounted).call("add", "medkit", 1)
 	hud = PartyHud.new()
 	hud.set("party", party)
 	add_child(hud)
@@ -104,6 +136,9 @@ func _ready() -> void:
 	add_child(combat)
 	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", func(text: String): hud.call("say", text))
+	hud.call("set_combat", combat)
+	party.connect("selection_changed", _on_selection_tools)
+	_on_selection_tools()
 	# the law of the yard: the isle demo's crime and punishment, the guard's reach the yard's own size
 	law = KPartyLaw.new()
 	law.name = "Law"
@@ -153,6 +188,116 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	_place_cam(1.0)
+
+
+## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms
+## fired by hand only
+static func make_test_wizard(m: Node3D) -> void:
+	var top := {}
+	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics", "athletics", "stealth", "leadership"]:
+		top[k] = 100.0
+	m.set_meta("combat_stats", top)
+	m.set("athletics", 100.0)
+	m.set("stealth", 100.0)
+	var winv: RefCounted = m.get("inv")
+	if winv != null:
+		winv.set("athletics", 100.0)
+	var powers: Array = []
+	for id: String in KCombatArms.ARMS.keys():
+		powers.append([id, String((KCombatArms.ARMS[id] as Dictionary).get("default", ""))])
+	m.set_meta("powers", powers)
+	m.set_meta("manual_arms", true)
+	m.set_meta("all_moves", true)
+	# every use: the supplies in its pack, a cyber mod in its body (KCombatUses)
+	m.set_meta("body_mods", ["cyber_eye"])
+	KCombatUses.ensure_items()
+	var inv: RefCounted = m.get("inv")
+	if inv != null:
+		for it: Array in [["bandage", 10], ["medkit", 3], ["repair_kit", 3], ["throwing_knife", 8], ["gene_regen", 5], ["gene_adrenal", 5], ["purgative", 5], ["ration", 6], ["waterskin", 1]]:
+			inv.call("add", String(it[0]), int(it[1]))
+
+
+## the test wizard's own icons on the bar: raiders to try things on, a Stalker, the party made whole
+func _on_selection_tools() -> void:
+	var bar: Node = hud.get("abilities")
+	if bar == null:
+		return
+	var lead: Node3D = party.call("leader")
+	if lead == null or not lead.has_meta("all_moves"):
+		bar.set("host_abilities", [])
+		return
+	bar.set("host_abilities", [
+		{"id": "host:raiders", "label": "Bring raiders", "glyph": "raiders", "tip": "Three raiders come through the gate (H)",
+			"call": func() -> String: return "%d raiders at the gate" % raid(3).size()},
+		{"id": "host:stalker", "label": "Bring a Stalker", "glyph": "stalker", "tip": "A plated Stalker walks in: swords barely mark it; try AP rounds, the arc caster, a blast",
+			"call": _bring_stalker},
+		{"id": "host:hours", "label": "Pass six hours", "glyph": "hourglass", "tip": "Six hours on the road go by for the party: hunger, thirst, weariness (and the cold, in cold air) rise; open wounds fester (fever, then the blood poisoned), dressed ones heal, the healed scar",
+			"call": _pass_hours},
+		{"id": "host:camp", "label": "Make camp", "glyph": "campfire", "tip": "Eight hours asleep by a fire and water: weariness and the cold gone, hunger and thirst risen a little, every waterskin filled; wounds go on festering or healing",
+			"call": _make_camp},
+		{"id": "host:heal", "label": "Make the party whole", "glyph": "heal", "tip": "Every limb, the blood and the poise back, every status gone",
+			"call": _heal_party},
+	])
+
+
+func _bring_stalker() -> String:
+	var lead: Node3D = party.call("leader")
+	var stn := KCombatStalker.make("st_blade", combat.get("director"), combat.get("links"))
+	var body := KMechBody.new().take(stn, "Stalker", party.get("ground_y"))
+	party.add_child(body)
+	body.position = (lead.call("feet") as Vector3) + Vector3(0.0, 0.0, 12.0)
+	combat.call("enlist_mech", body, "foe")
+	return "A Stalker comes on"
+
+
+func _heal_party() -> String:
+	for m_v: Variant in party.get("members"):
+		var f: Dictionary = combat.call("fighter", m_v)
+		if f.is_empty():
+			continue
+		var st := f["stats"] as KCombatStats
+		for z: String in KCombatStats.LIMBS:
+			st.limbs[z]["hp"] = st.limbs[z]["max_hp"]
+			st.limbs[z]["bleed_rate"] = 0.0
+			st.limbs[z]["crippled"] = false
+		st.blood_pool = st.max_blood_pool
+		st.poise = st.max_poise
+		st.status.clear()
+		st.needs = KCombatNeeds.INIT.duplicate()
+		KCombatNeeds.sync(st)
+		st.wounds.clear()
+		st.scars.clear()
+		st.pain = 0.0
+	return "The party is whole"
+
+
+func _make_camp() -> String:
+	for m_v: Variant in party.get("members"):
+		combat.call("ready_member", m_v)
+	var r: Dictionary = combat.call("camp", 8.0)
+	return "The party camps eight hours" + _hours_said(r)
+
+
+func _hours_said(r: Dictionary) -> String:
+	var bits := PackedStringArray()
+	for m_v: Variant in r:
+		var x: Dictionary = r[m_v]
+		var who := String((m_v as Node3D).get("who"))
+		if float(x["fever"]) > 0.0:
+			bits.append("%s fevered%s" % [who, " (septic)" if bool(x["septic"]) else ""])
+		if not (x["scarred"] as Array).is_empty():
+			bits.append("%s scarred" % who)
+		var nd: Dictionary = x.get("needs", {})
+		if not (nd.get("crossed", []) as Array).is_empty():
+			bits.append("%s %s" % [who, ", ".join(nd["crossed"])])
+	return (": " + ", ".join(bits)) if not bits.is_empty() else ""
+
+
+func _pass_hours() -> String:
+	for m_v: Variant in party.get("members"):
+		combat.call("ready_member", m_v)
+	var r: Dictionary = combat.call("pass_hours", 6.0)
+	return "Six hours on the road" + _hours_said(r)
 
 
 static func ground(_x: float, _z: float) -> float:
@@ -375,13 +520,18 @@ func _stock() -> void:
 
 
 ## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
+var _raids := 0
+var _demo_band: Array = []
+
+
 func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	var out: Array = []
+	_raids += 1                                   # (each raid a band of its own: it breaks as one)
 	var mine: Array = party.get("members")
 	for i in range(n):
 		var k := (combat.get("foes") as Array).size()
 		var preset := PlayerAvatar.roll_random_preset(4100 + 37 * k, "fellgangs", "male", "raider_%d" % (k + 1))
-		var foe: Node3D = combat.call("add_foe", preset, Vector3((float(i) - float(n - 1) * 0.5) * 1.8, 0.0, z), PI, skill)
+		var foe: Node3D = combat.call("add_foe", preset, Vector3((float(i) - float(n - 1) * 0.5) * 1.8, 0.0, z), PI, skill, "raid%d" % _raids)
 		if foe == null:
 			continue
 		out.append(foe)
@@ -416,6 +566,24 @@ func _place_cam(k: float) -> void:
 
 func _ray(at: Vector2) -> Array:
 	return [cam.project_ray_origin(at), cam.project_ray_normal(at)]
+
+
+## Space stops and starts the clock wherever the mouse or focus is: it is taken before any button could take it
+func _input(ev: InputEvent) -> void:
+	var k := ev as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_SPACE:
+		toggle_clock()
+		get_viewport().set_input_as_handled()
+
+
+func toggle_clock() -> bool:
+	var dir := combat.get("director") as KCombatDirector
+	var p := dir.toggle_tactical_pause()
+	hud.call("say", "The clock is stopped: orders wait (Space)" if p else "The clock runs")
+	var bar: Node = hud.get("abilities")
+	if bar != null:
+		bar.set("paused", p)
+	return p
 
 
 ## where a ray meets the yard's ground (null when it looks up, or past the yard)
@@ -750,10 +918,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_aim_i = (_aim_i + 1) % AIM_CYCLE.size()
 			combat.call("order_aim", party.get("selected"), AIM_CYCLE[_aim_i])
 			hud.call("say", "Go for the %s" % str(AIM_CYCLE[_aim_i]).replace("_", " ") if AIM_CYCLE[_aim_i] != "" else "Strike where you can")
-		KEY_SPACE:
-			var dir := combat.get("director") as KCombatDirector
-			dir.toggle_tactical_pause()
-			hud.call("say", "The clock is stopped: orders wait" if dir.tactical_paused else "On")
 		KEY_I:
 			hud.call("toggle_inventory")
 		KEY_E:
@@ -1256,6 +1420,175 @@ func _run_demo(dt: float) -> void:
 				cam_yaw = 0.9
 				cam_pitch = -0.3
 				_shot_at = _t + _blast_t
+		"abilities":
+			# the test wizard selected, raiders come, its bar's arc caster pressed: the bar, scrolled to its arms
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				raid(3, 11.0, 0.6)
+				cam_dist = 12.0
+				cam_yaw = 0.7
+				cam_pitch = -0.36
+			if _step == 1 and _t > 2.2:
+				_step = 2
+				var bar: Node = hud.get("abilities")
+				for ab_v: Variant in KCombatAbilities.of(combat, party.call("leader")):
+					if String((ab_v as Dictionary)["id"]) in ["arm:arc_caster", "guard:block"]:
+						bar.call("use", ab_v, false)
+				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
+				_shot_at = _t + _blast_t
+		"wizard":
+			# the Test Wizard selected, close: the Bus Wizard he is dressed as
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				cam_dist = 3.6
+				cam_yaw = PI
+				cam_pitch = -0.12
+				_shot_at = _t + 1.5
+		"ko":
+			# a fight; Kira bleeding out on the ground, selected: the status window's Dying count, Stamina and Pain; the
+			# bar's Revive (Kiri's) next to her
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				raid(2, 12.0, 0.6)
+				cam_dist = 8.0
+				cam_yaw = 0.6
+				cam_pitch = -0.4
+			if _step == 1 and _t > 2.5:
+				_step = 2
+				var kf: Dictionary = combat.call("ready_member", kira)
+				var kst := kf["stats"] as KCombatStats
+				kst.blood_pool = 0.22 * kst.max_blood_pool
+				kst.pain = 70.0
+				kst.limbs["chest"]["bleed_rate"] = 0.8
+				var jf: Dictionary = combat.call("ready_member", kiri)
+				(jf["stats"] as KCombatStats).stamina = 0.18 * (jf["stats"] as KCombatStats).max_stamina
+				party.call("select", kira)
+				_shot_at = _t + maxf(_blast_t, 1.5)
+		"morale":
+			# a raid of three; two struck down, the band breaks and runs; Kira, shaken, selected: the Morale bar and row,
+			# the Shaken pill, the bar's Rally
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				_demo_band = raid(3, 9.0, 0.5)
+				cam_dist = 9.0
+				cam_yaw = 0.5
+				cam_pitch = -0.42
+			if _step == 1 and _t > 1.3:
+				_step = 2
+				var kf: Dictionary = combat.call("ready_member", kira)
+				for i in 2:
+					var bf: Dictionary = combat.call("fighter", _demo_band[i])
+					if not bf.is_empty():
+						combat.call("_down", bf, kf, "chest")
+				var kst := kf["stats"] as KCombatStats
+				kst.morale = 28.0                      # (after the falls she felt: shaken still)
+				KCombatMorale.sync(kst)
+				party.call("select", kira)
+				_shot_at = _t + 1.2
+		"needs":
+			# eighteen hours on the road in cold air (2 °C): hungry, thirsty, weary and cold; Kira eats and drinks from
+			# what she carries, then is selected: the status window's Needs row and pills, the bar's Eat and Drink
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				for m_v: Variant in ms:
+					combat.call("ready_member", m_v)
+				combat.set("ambient_c", 2.0)
+				combat.call("pass_hours", 18.0)
+				combat.call("use_tool", kira, "eat")
+				party.call("select", kira)
+				cam_dist = 7.0
+				cam_yaw = 0.5
+				cam_pitch = -0.3
+				var bar3: Node = hud.get("abilities")
+				(bar3.get("_scroll") as ScrollContainer).scroll_vertical = 100000
+				_shot_at = _t + 1.2
+		"stealth":
+			# by dusk, Kira sneaking up behind a raider who stands with his back to her; selected: the status window's Sneaking
+			# and Stealth row, athletics in Body; the bar scrolled to its uses (Sneak among them)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var rr: Array = raid(1, 9.0, 0.6)
+				if not rr.is_empty():
+					var rd: Node3D = rr[0]
+					var rfd: Dictionary = combat.call("fighter", rd)
+					(rfd["ai"] as KCombatAI).no_orders()
+					(rfd["ai"] as KCombatAI).target = null
+					rd.set("yaw", 0.0)
+					rd.rotation = Vector3.ZERO
+					combat.call("use_tool", kira, "sneak")
+					kira.call("go_to", [(rd.call("feet") as Vector3) - Vector3(0.0, 0.0, 1.4)])
+				cam_dist = 7.5
+				cam_yaw = 2.4
+				cam_pitch = -0.32
+				party.call("select", kira)
+			if _step == 1 and _t > 6.0:
+				_step = 2
+				var bar3: Node = hud.get("abilities")
+				(bar3.get("_scroll") as ScrollContainer).scroll_vertical = 100000
+				_shot_at = _t + 0.8
+		"wounds":
+			# Kira after a fight: a cut arm, a stab, a burn, a broken leg; a day untended (the fever, a wound infected), one
+			# dressed; selected, so the status window lists her wounds, the fractured leg and a scar from an old one
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				cam_dist = 7.0
+				cam_yaw = 0.6
+				cam_pitch = -0.35
+				var wf: Dictionary = combat.call("ready_member", kira)
+				var wst := wf["stats"] as KCombatStats
+				for z: String in KCombatStats.LIMBS:
+					for key: String in ["armor_cut", "armor_blunt", "armor_pierce"]:
+						wst.limbs[z][key] = 0.0
+				wst.apply_limb_damage("left_arm", 16.0, "cut", true)
+				wst.apply_limb_damage("chest", 14.0, "pierce", true)
+				wst.apply_limb_damage("right_leg", 12.0, "fire", true)
+				wst.limbs["left_leg"]["hp"] = 5.0
+				wst.apply_limb_damage("left_leg", 30.0, "blunt", true)
+				wst.scars.append({"limb": "head", "kind": "cut"})
+				combat.call("pass_hours", 14.0)
+				KCombatWounds.treat(wst, 1)
+				wst.pain = minf(wst.pain, 50.0)
+				party.call("select", kira)
+				_shot_at = _t + 1.5
+		"uses":
+			# the test wizard before any fight: its bar shown all the same, scrolled to its uses (tend, splint, repair,
+			# throws, gene shots, cyber mods), and the status window's Crafts and Can rows once a tend joins it to the yard
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				cam_dist = 7.0
+				cam_yaw = 0.5
+				cam_pitch = -0.3
+			if _step == 1 and _t > 1.6:
+				_step = 2
+				var bar2: Node = hud.get("abilities")
+				(bar2.get("_scroll") as ScrollContainer).scroll_vertical = 100000
+				if OS.get_environment("KRATOR_USES_ENLIST") != "":
+					combat.call("ready_member", party.call("leader"))
+				_shot_at = _t + maxf(_blast_t, 0.8)
+		"reach":
+			# the arc caster, the grappling claw and the mine launcher on a raid: Kira's lightning jumps foe to foe, Kiri
+			# reels one in and lobs mines where the rest are running. --blast-t: the picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				for m: Node3D in [kira, kiri]:
+					combat.call("enlist", m, "party")
+				raid(4, 13.0, 0.6)
+				combat.call("arm", kira, "arc_caster")
+				combat.call("arm", kiri, "grapple")
+				combat.call("arm", kiri, "mine_launcher", "incendiary")
+				cam_dist = 12.0
+				cam_yaw = 0.7
+				cam_pitch = -0.32
+				# (the picture is taken as the first bolt after --blast-t crackles, a few frames in)
+				var after := _t + _blast_t
+				_shot_at = after + 6.0
+				combat.connect("fired", func(_s: Node3D, _tg: Node3D, id: String, _h: bool, _d: float):
+					if id == "arc_caster" and _t >= after and _shot_at > _t + 0.1:
+						(combat.get("fx") as KCombatFx).hold_flashes = true
+						_shot_at = _t + 0.15)
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

@@ -51,6 +51,29 @@ const DEFS := {
 	"overheated": {"cap": 1.0, "decay": 0.02, "dmg": 0.6, "dmg_type": "heat", "limbs": ["chest", "head"], "slow": 0.35, "poise": 0.45, "colour": Color(1.0, 0.75, 0.4)},
 	"breathless": {"cap": 1.0, "decay": 0.05, "dmg": 1.2, "dmg_type": "toxic", "limbs": ["chest"], "slow": 0.3, "poise": 0.4, "colour": Color(0.75, 0.7, 0.6)},
 	"chilled": {"cap": 1.0, "decay": 0.02, "dmg": 0.5, "dmg_type": "cold", "limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "slow": 0.4, "poise": 0.6, "colour": Color(0.8, 0.9, 1.0)},
+	# an infected wound's fever (KCombatWounds sets its level as time passes; it does not drain by itself)
+	"fevered": {"cap": 1.0, "decay": 0.0, "slow": 0.25, "poise": 0.6, "roll_own": 0.12, "colour": Color(0.95, 0.55, 0.35)},
+	# nerve (KCombatMorale sets them from morale; they do not drain by themselves): blows go astray, the guard is looser
+	"shaken": {"cap": 1.0, "decay": 0.0, "roll_own": 0.06, "poise": 0.85, "colour": Color(0.85, 0.75, 0.45)},
+	"breaking": {"cap": 1.0, "decay": 0.0, "roll_own": 0.14, "poise": 0.7, "colour": Color(0.9, 0.55, 0.3)},
+	"routed": {"cap": 1.0, "decay": 0.0, "roll_own": 0.25, "colour": Color(0.95, 0.4, 0.3)},
+	# want (KCombatNeeds sets them from the sim's meters; they do not drain by themselves)
+	"hungry": {"cap": 1.0, "decay": 0.0, "colour": Color(0.78, 0.66, 0.38)},
+	"starving": {"cap": 1.0, "decay": 0.0, "slow": 0.12, "poise": 0.75, "colour": Color(0.85, 0.5, 0.3)},
+	"thirsty": {"cap": 1.0, "decay": 0.0, "colour": Color(0.5, 0.7, 0.85)},
+	"parched": {"cap": 1.0, "decay": 0.0, "slow": 0.15, "poise": 0.7, "roll_own": 0.06, "colour": Color(0.9, 0.6, 0.35)},
+	"weary": {"cap": 1.0, "decay": 0.0, "colour": Color(0.6, 0.6, 0.75)},
+	"exhausted": {"cap": 1.0, "decay": 0.0, "slow": 0.15, "poise": 0.7, "roll_own": 0.08, "colour": Color(0.55, 0.5, 0.8)},
+	"cold": {"cap": 1.0, "decay": 0.0, "colour": Color(0.7, 0.85, 0.95)},
+	"hypothermic": {"cap": 1.0, "decay": 0.0, "slow": 0.2, "poise": 0.6, "roll_own": 0.08, "colour": Color(0.55, 0.75, 1.0)},
+	# a blow to the head, a guard broken: the world swims a moment
+	"dazed": {"cap": 1.0, "decay": 0.35, "slow": 0.25, "roll_own": 0.2, "poise": 0.6, "colour": Color(0.95, 0.85, 0.5)},
+	# boons: what a gene shot or a cyber mod puts on (KCombatUses). `boon` marks them good; `heal` hp a second spread over
+	# the limbs (and `clot` bleeding stopped a second); `haste` faster; `time` above 1 its own clock running fast
+	"regenerating": {"cap": 1.0, "decay": 0.05, "heal": 4.0, "clot": 0.6, "boon": true, "colour": Color(0.35, 1.0, 0.55)},
+	"adrenal": {"cap": 1.0, "decay": 0.08, "haste": 0.3, "poise": 1.8, "boon": true, "colour": Color(1.0, 0.4, 0.55)},
+	"overclocked": {"cap": 1.0, "decay": 0.1, "time": 1.3, "boon": true, "colour": Color(0.3, 0.95, 0.95)},
+	"targeting": {"cap": 1.0, "decay": 0.066, "roll_own": -0.2, "boon": true, "colour": Color(1.0, 0.25, 0.25)},
 }
 
 ## a hazard's effect (core/tags hazardEffects) as the status it feeds, and how much a unit of its dose fills the meter
@@ -156,14 +179,16 @@ func rooted() -> bool:
 	return cannot_act() or (has("held") and level("held") > 0.2)
 
 
-## how fast it moves and acts against its own best, 0.15..1
+## how fast it moves and acts against its own best, 0.15..1 (to 1.5 with a haste on it)
 func speed_mult() -> float:
 	var m := 1.0
 	for e: String in levels:
 		m *= 1.0 - float(DEFS[e].get("slow", 0.0)) * clampf(level(e), 0.0, 1.0)
 	if level("radiation") >= _line("radiation", 0):
 		m *= 0.85                              # (sick)
-	return clampf(m, 0.15, 1.0)
+	for e2: String in levels:
+		m *= 1.0 + float(DEFS[e2].get("haste", 0.0)) * clampf(level(e2), 0.0, 1.0)
+	return clampf(m, 0.15, 1.5)
 
 
 ## its local clock: stasis near stopped, aging fast; the slowest wins against the fastest
@@ -226,6 +251,15 @@ func tick(dt: float, st: KCombatStats) -> Array:
 			var limb := String(ls[int(Time.get_ticks_msec() / 250) % ls.size()]) if ls.size() > 1 else String(ls[0])
 			var rep := st.apply_limb_damage(limb, dps * dt, String(d.get("dmg_type", "blunt")), false)
 			dealt.append({"effect": e, "limb": rep.get("limb", limb), "damage": float(rep.get("damage", 0.0))})
+		# a boon's mending: hp back to every whole limb, bleeding stopped, blood made
+		if float(d.get("heal", 0.0)) > 0.0 and st != null:
+			for limb3: String in KCombatStats.LIMBS:
+				var ls3: Dictionary = st.limbs[limb3]
+				if bool(ls3.get("severed", false)):
+					continue
+				ls3["hp"] = minf(float(ls3["max_hp"]), float(ls3["hp"]) + float(d["heal"]) * k * dt)
+				ls3["bleed_rate"] = maxf(0.0, float(ls3["bleed_rate"]) - float(d.get("clot", 0.0)) * k * dt)
+			st.blood_pool = minf(st.max_blood_pool, st.blood_pool + float(d["heal"]) * 0.5 * k * dt)
 		if float(d.get("blood", 0.0)) > 0.0 and st != null:
 			st.blood_pool = maxf(0.0, st.blood_pool - float(d["blood"]) * k * dt)
 		if float(d.get("poise_hit", 0.0)) > 0.0 and st != null and bool(fed.get(e, false)):

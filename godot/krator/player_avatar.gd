@@ -1770,6 +1770,9 @@ static func build_combat_spec_from_preset(preset: Dictionary) -> Dictionary:
 		"toughness": clampf(73.0 + m_wgt * 8.0 + m_mus * 6.0, 54.0, 94.0),
 		"strength": clampf(68.0 + m_mus * 14.0 + m_wgt * 6.0 + m_hgt * 4.0, 50.0, 95.0),
 		"dexterity": clampf(81.0 - m_wgt * 6.0 + m_mus * 4.0, 56.0, 95.0),
+		"athletics": clampf(64.0 + m_mus * 8.0 - m_wgt * 8.0, 40.0, 92.0),
+		"stealth": clampf(52.0 - m_hgt * 6.0 - m_wgt * 6.0, 30.0, 88.0),
+		"leadership": clampf(50.0 + clampf(float(mv.get("age", 0.0)), -1.0, 1.0) * 30.0 + m_hgt * 4.0, 30.0, 85.0),
 	}
 
 	return {

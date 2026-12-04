@@ -33,6 +33,7 @@ var _exchanges: Array[Dictionary] = []
 var _exchange_seq: int = 0
 var _clip_cursor: int = 0
 var rng := RandomNumberGenerator.new()
+var unaware: Callable = Callable()     # (attacker, defender: KCombatBrain) -> bool: the defender never saw it coming (no defence, 1.6x)
 
 
 func _init(p_links: KCombatLinks = null) -> void:
@@ -258,11 +259,13 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 
 	var used_riposte := attacker.consume_riposte()
 	var mid_swing_auto := false
+	var unseen := false
 	var outcome := forced_outcome
 	if outcome == "":
 		var rolled := _evaluate_outcome(attacker, defender, link)
 		outcome = String(rolled["outcome"])
 		mid_swing_auto = bool(rolled["mid_swing"])
+		unseen = bool(rolled.get("unseen", false))
 
 	var out_spec := _outcome_spec(link, outcome)
 	var react_clip := _pick_clip(out_spec.get("clips", ["hit_body"]))
@@ -283,6 +286,7 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 		"defender": defender,
 		"link": link,
 		"outcome": outcome,
+		"unseen": unseen,
 		"react_clip": react_clip,
 		"followup_clip": out_spec.get("followup"),
 		"counter_clip": out_spec.get("counter"),
@@ -347,6 +351,8 @@ func _evaluate_outcome(attacker: KCombatBrain, defender: KCombatBrain, link: Dic
 		return {"outcome": "block", "mid_swing": false}
 
 	var mid_swing := false
+	if unaware.is_valid() and bool(unaware.call(attacker, defender)):
+		return {"outcome": "hit", "mid_swing": false, "unseen": true}
 	if not defender.can_defend_now(true):
 		return {"outcome": "hit", "mid_swing": false}
 	if defender.state in [KCombatBrain.State.WINDUP, KCombatBrain.State.RECOVERY]:
@@ -640,6 +646,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 			atk.enter_active_and_recover(link)
 			var p_dmg := float(link.get("poise_dmg", 18.0)) * atk.stance_poise_dmg_mult() * def.stance_block_poise_taken_mult()
 			var guard_broken := def.stats.apply_block_poise(p_dmg)
+			def.stats.spend_stamina(4.0 + p_dmg * 0.1)
 			if guard_broken:
 				ex["outcome"] = "guard_break"
 				out = "guard_break"
@@ -701,9 +708,13 @@ func _resolve_contact(ex: Dictionary) -> void:
 			else:
 				var dmg_type := String(link.get("dmg_type", "blunt"))
 				var stat_driver := attacker_stat_for_link(atk.stats, link, is_ma)
-				var raw_dmg := float(link.get("base_dmg", 18.0)) * (1.0 + stat_driver * 0.012)
+				var raw_dmg := float(link.get("base_dmg", 18.0)) * (1.0 + stat_driver * 0.012) * atk.stats.fatigue_mult()
 				if bool(ex["used_riposte"]):
 					raw_dmg *= 1.35
+				if bool(ex.get("unseen", false)):
+					raw_dmg *= 1.6                         # (it never saw the blow coming)
+					report["unseen"] = true
+					atk.stats.grant_combat_xp("stealth", 1.0, def.stats.perception, 1.0)
 				var zone := String(link.get("target_zone", "chest"))
 				var limb_rep := def.stats.apply_limb_damage(zone, raw_dmg, dmg_type, true, float(link.get("armor_pen", 0.0)))
 				var poise_hit := float(link.get("poise_dmg", 16.0)) * 0.60 * atk.stance_poise_dmg_mult()
