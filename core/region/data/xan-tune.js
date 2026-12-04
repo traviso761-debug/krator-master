@@ -94,7 +94,7 @@ T.lake=[
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',846.075,1508.493,304],   /* at the cove's head; the Station Watch on the summit (845.05,1504.35) */
+T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
  ['great-isle-west','Wesṭ-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
  ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īsṭ-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],

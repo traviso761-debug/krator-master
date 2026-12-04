@@ -26,6 +26,9 @@ is its charter; read that first). It is here because the Xanadu sphere is its fi
   6.0 m/s × (1 ± 0.25 for athletics) × (1 − 0.25 × burden), clamped to 4.5-7.5. Encounters: **0.06 an hour** (27% a gap) against
   06's stand-in 0.12 (48%).
 - **The 13 sim ids**: ruled (the table below). Grēṭ-Āil's seat in `XAN_TUNE.islands` moved to 845.075,1502.493.
+  This is a source change only: its six builds (26 pages, `tools/reach.py`) are rebuilt at integration. The year of
+  `test-xan-economy` is the same, line for line, before and after; its one failure, the four-minute speed check, fails
+  both ways on a loaded machine. `test-south-integration` passes 13/0.
 
 **The 13 ids from 01's town table.** The rule: a town has one id, the one the sim's valley spec already gives it.
 01's `xan.*` aliases are refused wherever the sim has an id; one is adopted.
