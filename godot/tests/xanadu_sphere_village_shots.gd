@@ -69,6 +69,20 @@ func _plan() -> void:
 	views.append(["village", Vector3(v1.x, _ground(v1.x, v1.y) + 30.0, v1.y), Vector3(near.x, ny + 3.0, near.y)])
 	var v2 := near - dir * 700.0
 	views.append(["village-oblique", Vector3(v2.x, _ground(v2.x, v2.y) + 250.0, v2.y), Vector3(near.x, ny, near.y)])
+	# the forest: 140 m from the tree nearest the quay, 20 m up, toward it; and the whole slope from 1.5 km
+	var tr_near := quay
+	var td := INF
+	for t: Transform3D in ((pop.get("last_xforms") as Dictionary).get("Flora_EmeraldCanopy", []) as Array):
+		var p := Vector2(t.origin.x, t.origin.z)
+		if p.distance_to(quay) < td:
+			td = p.distance_to(quay)
+			tr_near = p
+	print("nearest tree %.0f m from the quay" % td)
+	var fd := (tr_near - quay).normalized()
+	var f1 := tr_near - fd * 140.0
+	views.append(["forest", Vector3(f1.x, _ground(f1.x, f1.y) + 20.0, f1.y), Vector3(tr_near.x, _ground(tr_near.x, tr_near.y) + 6.0, tr_near.y)])
+	var f2 := tr_near - fd * 1500.0
+	views.append(["forest-far", Vector3(f2.x, _ground(f2.x, f2.y) + 120.0, f2.y), Vector3(tr_near.x, _ground(tr_near.x, tr_near.y), tr_near.y)])
 	cam = Camera3D.new()
 	cam.near = 0.3
 	cam.far = 200000.0

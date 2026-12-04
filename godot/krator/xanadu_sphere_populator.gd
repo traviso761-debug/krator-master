@@ -73,6 +73,13 @@ const HOUSES_PER_VILLAGE := Vector2i(6, 16)
 const HOUSE_DRY_M := 25.0
 const TOWN_CLEAR_MIN_M := 2500.0
 const TOWNS_JSON := "res://data/xanadu-sphere/towns.json"
+const TREES_PER_CLUMP := Vector2i(18, 48)
+const TREE_CROWN_R := Vector2(2.5, 6.0)  # broadleaf crown radius, m (crowns 6-14 m across with the 1.15 spread)
+const TREE_DRY_M := 8.0
+# THE BIOME TESTBED PATCHES are whole stations (1.5-3 km across at 1:1, real-size flora seated on each station's own
+# ground); at the 32-42x they were drawn at, one patch spanned 50-100 km with trees 34x real size, too big to keep out
+# of near view. Off unless the host is run with --biome-patches=1 (2026-12-04): the forest clumps carry the far mass.
+var biome_patches_on := false
 var _towns_xz: Array = []                # [Vector2 host xz, clear radius m], read once from towns.json
 var _last_populate: Array = []           # [sub_id, center_xz, radius_m]: repopulate() re-seats on a vertical_exag change
 var last_xforms: Dictionary = {}         # MultiMesh name -> the transforms it was filled with (the headless renderer keeps none)
@@ -263,6 +270,56 @@ func in_town_footprint(wx: float, wz: float) -> bool:
 	return false
 
 
+## one real-size tree standing at ground y gy: a broadleaf (trunk under a crown), a conifer spire or a blossom tree, by
+## the subregion's mix as before; every mesh's bottom at or a little below gy
+func _place_tree(rng: RandomNumberGenerator, wx: float, wz: float, gy: float, raw_y: float, c_dist: float,
+		is_erehwon: bool, is_gihon: bool, is_oidong: bool, is_highrift: bool, is_theodiga: bool, is_catch: bool,
+		xf_canopy: Array[Transform3D], cl_canopy: Array[Color], xf_conifer: Array[Transform3D], cl_conifer: Array[Color],
+		xf_blossom: Array[Transform3D], cl_blossom: Array[Color], xf_trunk: Array[Transform3D], cl_trunk: Array[Color]) -> void:
+	var sc := rng.randf_range(TREE_CROWN_R.x, TREE_CROWN_R.y)
+	var yaw := rng.randf() * TAU
+	var rot := Basis(Vector3.UP, yaw)
+	if is_erehwon and c_dist < 2800.0 and rng.randf() < 0.36:
+		_broadleaf(rng, rot, wx, wz, gy, sc * 0.8, 1.1 / 1.1, 0.95 / 1.3, Color(0.95, 0.56, 0.72).lerp(Color(1.0, 0.76, 0.84), rng.randf()),
+			Color(0.28, 0.20, 0.16), xf_blossom, cl_blossom, xf_trunk, cl_trunk, 1.3)
+	elif is_gihon and c_dist < 3200.0 and rng.randf() < 0.52:
+		_conifer(rot, wx, wz, gy, sc, 0.85, 1.15, Color(0.76, 0.22, 0.12).lerp(Color(0.88, 0.42, 0.14), rng.randf()), xf_conifer, cl_conifer)
+	elif is_oidong or is_highrift or (is_erehwon and raw_y > 500.0 and rng.randf() < 0.45):
+		if is_highrift and rng.randf() < 0.28:
+			_broadleaf(rng, rot, wx, wz, gy, sc * 0.8, 0.95 / 1.1, 0.75 / 1.3, Color(0.88, 0.66, 0.22).lerp(Color(0.86, 0.36, 0.52), rng.randf()),
+				Color(0.28, 0.20, 0.16), xf_blossom, cl_blossom, xf_trunk, cl_trunk, 1.3)
+		else:
+			_conifer(rot, wx, wz, gy, sc, 0.9, 1.25, Color(0.06, 0.24, 0.14).lerp(Color(0.14, 0.36, 0.18), rng.randf()), xf_conifer, cl_conifer)
+	else:
+		var c_a := Color(0.10, 0.36, 0.14) if not is_theodiga else Color(0.12, 0.46, 0.16)
+		var c_b := Color(0.24, 0.52, 0.18) if not is_catch else Color(0.32, 0.44, 0.18)
+		_broadleaf(rng, rot, wx, wz, gy, sc, 1.15, 1.0, c_a.lerp(c_b, rng.randf()), Color(0.30, 0.22, 0.15),
+			xf_canopy, cl_canopy, xf_trunk, cl_trunk, 1.6)
+
+
+## a trunk (mesh 1.6 m tall) from just below the ground, a crown (mesh crown_mesh_h tall, radius 1) on top of it
+func _broadleaf(rng: RandomNumberGenerator, rot: Basis, wx: float, wz: float, gy: float, sc: float, spread: float, flat: float,
+		crown_col: Color, trunk_col: Color, xf_crown: Array[Transform3D], cl_crown: Array[Color],
+		xf_trunk: Array[Transform3D], cl_trunk: Array[Color], crown_mesh_h: float) -> void:
+	var trunk_h := sc * rng.randf_range(0.9, 1.4)
+	var trunk_w := 0.8 + 0.12 * sc
+	xf_trunk.append(Transform3D(rot.scaled_local(Vector3(trunk_w, trunk_h / 1.6, trunk_w)), Vector3(wx, gy + 0.5 * trunk_h, wz)))
+	cl_trunk.append(trunk_col)
+	var crown_h := crown_mesh_h * sc * flat
+	xf_crown.append(Transform3D(rot.scaled_local(Vector3(sc * spread, sc * flat, sc * spread)), Vector3(wx, gy + trunk_h + 0.3 * crown_h, wz)))
+	cl_crown.append(crown_col)
+
+
+## a spire (cone mesh 3.2 m tall, base radius 0.95) standing on the ground: 0.8 x the crown size, so 6-19 m tall and at
+## most 8 m across
+func _conifer(rot: Basis, wx: float, wz: float, gy: float, sc_in: float, spread: float, tall: float, col: Color,
+		xf: Array[Transform3D], cl: Array[Color]) -> void:
+	var sc := 0.8 * sc_in
+	var h := 3.2 * sc * tall
+	xf.append(Transform3D(rot.scaled_local(Vector3(sc * spread, sc * tall, sc * spread)), Vector3(wx, gy + 0.5 * h, wz)))
+	cl.append(col)
+
+
 ## re-seat on the host's current vertical_exag (the Vertical Contrast slider)
 func repopulate(host: Node) -> void:
 	if _last_populate.size() == 3:
@@ -270,7 +327,7 @@ func repopulate(host: Node) -> void:
 
 
 func _ensure_actual_biome_patches(host: Node, sub_id: String, center_xz: Vector2, radius_m: float, rng: RandomNumberGenerator) -> int:
-	if _biome_root == null:
+	if _biome_root == null or not biome_patches_on:
 		return 0
 	for k: String in _biome_buckets.keys():
 		var b: Node3D = _biome_buckets[k] as Node3D
@@ -363,7 +420,11 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 	var is_highrift := (sub_id == "high_rift")
 	var is_catch := (sub_id == "the_catch")
 
-	var tree_budget := 700 if is_catch else 2000
+	# FOREST CLUMPS (2026-12-04; they were single domes 280-580 m across): clump centres where the old trees stood, each a
+	# stand of real-size trees (crowns TREE_CROWN_R m in radius, conifers 10-20 m tall) a few metres apart, every tree on
+	# the drawn ground and out of the water and the towns; a distant forest reads as a mass of many trees
+	var clump_budget := 160 if is_catch else 420
+	var clumps := 0
 	var placed_trees := 0
 	var atitlan_walls := [
 		Color(0.92, 0.50, 0.24), Color(0.32, 0.56, 0.86), Color(0.64, 0.42, 0.84),
@@ -373,50 +434,53 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 		Color(0.74, 0.32, 0.18), Color(0.82, 0.56, 0.16), Color(0.24, 0.38, 0.54), Color(0.58, 0.26, 0.20),
 	]
 
-	for _i: int in range(tree_budget * 3):
-		if placed_trees >= tree_budget:
+	for _i: int in range(clump_budget * 3):
+		if clumps >= clump_budget:
 			break
 		var ang := rng.randf() * TAU
 		var rad := sqrt(rng.randf()) * radius_m
-		var wx := center_xz.x + cos(ang) * rad
-		var wz := center_xz.y + sin(ang) * rad
-		var c_dist: float = float(host.call("coast_c_at", wx, wz))
-		if c_dist < 140.0:
+		var cx := center_xz.x + cos(ang) * rad
+		var cz := center_xz.y + sin(ang) * rad
+		var cc: float = float(host.call("coast_c_at", cx, cz))
+		if cc < 140.0:
 			continue
-		var raw_y: float = float(host.call("raw_height_at", wx, wz))
-		if float(host.call("_slope", wx, wz)) > 0.62:
+		var c_raw: float = float(host.call("raw_height_at", cx, cz))
+		if float(host.call("_slope", cx, cz)) > 0.62:
 			continue
-		if raw_y > (1750.0 if is_erehwon else 4700.0):
+		if c_raw > (1750.0 if is_erehwon else 4700.0):
 			continue
-		if in_town_footprint(wx, wz):
+		if in_town_footprint(cx, cz):
 			continue
-		var wy := ground_y(host, wx, wz)
-		var sc := rng.randf_range(140.0, 290.0)
-		var yaw := rng.randf() * TAU
-
-		if is_erehwon and c_dist < 2800.0 and rng.randf() < 0.36:
-			xf_blossom.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 1.1, sc * 0.95, sc * 1.1)), Vector3(wx, wy + sc * 0.95, wz)))
-			cl_blossom.append(Color(0.95, 0.56, 0.72).lerp(Color(1.0, 0.76, 0.84), rng.randf()))
-			xf_trunk.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.6, sc * 0.7, sc * 0.6)), Vector3(wx, wy + sc * 0.5, wz)))
-			cl_trunk.append(Color(0.28, 0.20, 0.16))
-		elif is_gihon and c_dist < 3200.0 and rng.randf() < 0.52:
-			xf_conifer.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.85, sc * 1.15, sc * 0.85)), Vector3(wx, wy + sc * 1.4, wz)))
-			cl_conifer.append(Color(0.76, 0.22, 0.12).lerp(Color(0.88, 0.42, 0.14), rng.randf()))
-		elif is_oidong or is_highrift or (is_erehwon and raw_y > 500.0 and rng.randf() < 0.45):
-			if is_highrift and rng.randf() < 0.28:
-				xf_blossom.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.95, sc * 0.75, sc * 0.95)), Vector3(wx, wy + sc * 0.65, wz)))
-				cl_blossom.append(Color(0.88, 0.66, 0.22).lerp(Color(0.86, 0.36, 0.52), rng.randf()))
-			else:
-				xf_conifer.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.9, sc * 1.25, sc * 0.9)), Vector3(wx, wy + sc * 1.45, wz)))
-				cl_conifer.append(Color(0.06, 0.24, 0.14).lerp(Color(0.14, 0.36, 0.18), rng.randf()))
-		else:
-			xf_canopy.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 1.15, sc * 1.0, sc * 1.15)), Vector3(wx, wy + sc * 0.9, wz)))
-			var c_a := Color(0.10, 0.36, 0.14) if not is_theodiga else Color(0.12, 0.46, 0.16)
-			var c_b := Color(0.24, 0.52, 0.18) if not is_catch else Color(0.32, 0.44, 0.18)
-			cl_canopy.append(c_a.lerp(c_b, rng.randf()))
-			xf_trunk.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.55, sc * 0.65, sc * 0.55)), Vector3(wx, wy + sc * 0.45, wz)))
-			cl_trunk.append(Color(0.30, 0.22, 0.15))
-		placed_trees += 1
+		clumps += 1
+		var n_trees := rng.randi_range(TREES_PER_CLUMP.x, TREES_PER_CLUMP.y)
+		var clump_r := 6.0 * sqrt(float(n_trees)) + rng.randf_range(10.0, 40.0)
+		var spots: Array[Vector3] = []          # x, z, coast distance of each tree that stands
+		for _t: int in range(n_trees):
+			var ta := rng.randf() * TAU
+			var tr := sqrt(rng.randf()) * clump_r
+			var sx := cx + cos(ta) * tr
+			var sz := cz + sin(ta) * tr
+			var sc_d: float = float(host.call("coast_c_at", sx, sz))
+			if sc_d >= TREE_DRY_M and not in_town_footprint(sx, sz):
+				spots.append(Vector3(sx, sz, sc_d))
+		var kept: Array[Vector3] = []          # a stray on the clump's thin edge goes: each tree has 4 others within 60 m
+		for a: Vector3 in spots:
+			var near := 0
+			for b: Vector3 in spots:
+				if a != b and Vector2(a.x - b.x, a.y - b.y).length() < 60.0:
+					near += 1
+			if near >= 4:
+				kept.append(a)
+		if kept.size() < 6:
+			continue                             # a clump the water or a town cut down to a few trees is no clump
+		for sp: Vector3 in kept:
+			var wx := sp.x
+			var wz := sp.y
+			var c_dist := sp.z
+			var raw_y: float = float(host.call("raw_height_at", wx, wz))
+			_place_tree(rng, wx, wz, ground_y(host, wx, wz) - 0.3, raw_y, c_dist, is_erehwon, is_gihon, is_oidong, is_highrift, is_theodiga, is_catch,
+				xf_canopy, cl_canopy, xf_conifer, cl_conifer, xf_blossom, cl_blossom, xf_trunk, cl_trunk)
+			placed_trees += 1
 
 	# villages: a centre on dry, gentle ground out of every town's footprint, then HOUSES_PER_VILLAGE houses round it at
 	# house scale; each house's walls run from below its lowest corner on the drawn ground, so none floats on a slope
@@ -515,6 +579,7 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 	return {
 		"actual_biome_patches": actual_patches,
 		"trees": placed_trees,
+		"clumps": clumps,
 		"buildings": placed_b,
 		"villages": villages,
 		"jetties": xf_jetty.size(),

@@ -547,6 +547,7 @@ func _build_terrain_and_collider() -> void:
 	# vertical_exag they stood 1.45x too tall); the Vertical Contrast slider re-seats it (repopulate)
 	populator = PopulatorScript.new()
 	populator.name = "XanaduSphereFloraAndVillages"
+	populator.set("biome_patches_on", _arg("biome-patches", "") != "")
 	add_child(populator)
 
 	# Volumetric HeightMapShape3D collider (zero ConcavePolygonShape3D!)

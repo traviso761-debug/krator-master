@@ -107,6 +107,75 @@ func _bad_flora(host: Node, pop: Node, y_off: float = 0.0) -> int:
 	return n
 
 
+## trees as plain records: [xz, crown width or spire base, height, bottom] for crowns (canopy dome 2 x 1.6, blossom 2.2 x
+## 1.3) and spires (cone 1.9 x 3.2)
+func _trees(pop: Node) -> Array:
+	var out: Array = []
+	for spec: Array in [["_mm_canopy", 2.0, 1.6], ["_mm_blossom", 2.2, 1.3], ["_mm_conifer", 1.9, 3.2]]:
+		for t: Transform3D in _xf(pop, String(spec[0])):
+			var h := float(spec[2]) * t.basis.y.length()
+			out.append({"xz": Vector2(t.origin.x, t.origin.z), "w": float(spec[1]) * t.basis.x.length(), "h": h,
+				"bottom": t.origin.y - 0.5 * h, "spire": String(spec[0]) == "_mm_conifer"})
+	return out
+
+
+## tree scale: crowns at most 16 m across, spires at most 9 m across and 26 m tall
+func _bad_tree_size(trees: Array) -> int:
+	var n := 0
+	for t: Dictionary in trees:
+		if float(t["w"]) > (9.0 if bool(t["spire"]) else 16.0) or float(t["h"]) > 26.0:
+			n += 1
+	return n
+
+
+## forest clumps: every tree has at least 4 others within 60 m (a grid of 60 m cells)
+func _lonely_trees(trees: Array) -> int:
+	var grid := {}
+	for i: int in range(trees.size()):
+		var p: Vector2 = trees[i]["xz"]
+		var k := Vector2i(floori(p.x / 60.0), floori(p.y / 60.0))
+		if not grid.has(k):
+			grid[k] = []
+		(grid[k] as Array).append(i)
+	var n := 0
+	for i: int in range(trees.size()):
+		var p: Vector2 = trees[i]["xz"]
+		var k := Vector2i(floori(p.x / 60.0), floori(p.y / 60.0))
+		var near := 0
+		for dx: int in range(-1, 2):
+			for dz: int in range(-1, 2):
+				for j: int in (grid.get(k + Vector2i(dx, dz), []) as Array):
+					if j != i and (trees[j]["xz"] as Vector2).distance_to(p) < 60.0:
+						near += 1
+		if near < 4:
+			n += 1
+	return n
+
+
+## a crown's bottom within 1-30 m above the ground (on its trunk), a spire's bottom within 1 m of it
+func _bad_tree_seat(host: Node, trees: Array) -> int:
+	var n := 0
+	for t: Dictionary in trees:
+		var p: Vector2 = t["xz"]
+		var g := float(host.call("drawn_height_at", p.x, p.y))
+		var b := float(t["bottom"])
+		if bool(t["spire"]):
+			if absf(b - g) > 1.0:
+				n += 1
+		elif b < g - 1.0 or b > g + 30.0:
+			n += 1
+	return n
+
+
+func _bad_tree_place(host: Node, pop: Node, trees: Array) -> int:
+	var n := 0
+	for t: Dictionary in trees:
+		var p: Vector2 = t["xz"]
+		if float(host.call("coast_c_at", p.x, p.y)) < 8.0 or bool(pop.call("in_town_footprint", p.x, p.y)):
+			n += 1
+	return n
+
+
 func _initialize() -> void:
 	print("=== Xanadu sphere villages and flora ===")
 	var packed: PackedScene = load("res://xanadu_sphere.tscn") as PackedScene
@@ -174,12 +243,40 @@ func _initialize() -> void:
 	_check(_bad_flora(host, pop) == 0, "trunks and conifers on the drawn ground (%d off)" % _bad_flora(host, pop))
 	_check(_bad_flora(host, pop, 400.0) > 0, "NEG: flora lifted 400 m fails the flora check")
 
+	# 4b. forest clumps of real-size trees; the biome testbed patches off
+	var trees := _trees(pop)
+	print("  trees %d" % trees.size())
+	_check(trees.size() >= 5000, "forest clumps placed (%d trees)" % trees.size())
+	_check(_bad_tree_size(trees) == 0, "every tree at tree scale (%d off)" % _bad_tree_size(trees))
+	var dome := trees.duplicate(true)
+	(dome[0] as Dictionary)["w"] = 2.0 * 1.15 * 200.0
+	_check(_bad_tree_size(dome) > 0, "NEG: a 460 m dome (the old tree) fails the tree-size check")
+	_check(_lonely_trees(trees) == 0, "every tree in a clump (%d alone)" % _lonely_trees(trees))
+	var stray := trees.duplicate(true)
+	(stray[0] as Dictionary)["xz"] = (stray[0]["xz"] as Vector2) + Vector2(3000.0, 3000.0)
+	_check(_lonely_trees(stray) > 0, "NEG: a tree moved 4 km from its clump fails the clump check")
+	_check(_bad_tree_seat(host, trees) == 0, "every tree on the drawn ground (%d off)" % _bad_tree_seat(host, trees))
+	var floating := trees.duplicate(true)
+	for t: Dictionary in floating:
+		t["bottom"] = float(t["bottom"]) / exag
+	_check(_bad_tree_seat(host, floating) > trees.size() / 2, "NEG: trees seated on raw_height_at fail the tree seat check")
+	_check(_bad_tree_place(host, pop, trees) == 0, "no tree on the water or in a town (%d)" % _bad_tree_place(host, pop, trees))
+	var wet_tree := trees.duplicate(true)
+	(wet_tree[0] as Dictionary)["xz"] = wet_xz
+	(wet_tree[1] as Dictionary)["xz"] = t0
+	_check(_bad_tree_place(host, pop, wet_tree) >= 2, "NEG: trees moved onto the lake and into a town fail the place check")
+	var patches := 0
+	for b: Node in (pop.get("_biome_buckets") as Dictionary).values():
+		patches += (b as Node).get_child_count()
+	_check(not bool(pop.get("biome_patches_on")) and patches == 0, "the 32-42x biome testbed patches are off by default (%d drawn)" % patches)
+
 	# 5. the Vertical Contrast slider: re-seat at 2.2
 	host.set("vertical_exag", 2.2)
 	pop.call("repopulate", host)
 	var houses2 := _houses(pop)
 	_check(_bad_seat(host, houses2) == 0, "after vertical_exag 2.2 + repopulate every house on the drawn ground (%d off)" % _bad_seat(host, houses2))
 	_check(_bad_flora(host, pop) == 0, "after vertical_exag 2.2 + repopulate flora on the drawn ground (%d off)" % _bad_flora(host, pop))
+	_check(_bad_tree_seat(host, _trees(pop)) == 0, "after vertical_exag 2.2 + repopulate every tree on the drawn ground (%d off)" % _bad_tree_seat(host, _trees(pop)))
 	_check(_bad_seat(host, houses) > houses.size() / 2, "NEG: the houses seated at 1.45 fail the seat check at 2.2 (%d)" % _bad_seat(host, houses))
 	# a populator under terrain_root's scale: its world bottoms are y x exag, and the check catches it
 	var scaled := houses2.duplicate(true)
