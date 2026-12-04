@@ -9,7 +9,7 @@ extends Node3D
 ##   var rk := KDestructRockets.new(); add_child(rk); rk.dw = dw; rk.fx = fx
 ##   rk.fire(from, mark)                 a rocket off the rail at `from`, toward `mark`
 ##   rk.step(dt)                         each tick (its flight, its strike, its smoke)
-##   KDestructRockets.make_launcher(at, mark) -> Node3D   a tube on a tripod aimed at `mark` (meta "muzzle": world point)
+##   KDestructRockets.make_launcher(at, mark) -> Node3D   the Ancients' launcher (KAncientLauncher) aimed at `mark` (meta "muzzle": world point)
 ##   signal struck(at, building_id, broke)   building_id "" for the ground or a burst in the air
 
 signal struck(at: Vector3, building_id: String, broke: Array)
@@ -37,6 +37,7 @@ const WARHEADS := {
 var dw: KDestructWorld = null
 var fx: KCombatFx = null
 var ground_y := 0.0
+var back := 1.9          # m behind the mouth the backblast starts (the tripod's breech; a shooter in first person: behind her)
 var clear := 3.0         # m off the tube before the trail starts (a shooter in first person: more, so the trail seen down
                          # its own axis does not sit over the crosshair)
 var looks := DisplayServer.get_name() != "headless"
@@ -102,7 +103,7 @@ func fire(from: Vector3, mark: Vector3, kind: String = "hole") -> bool:
 		r["node"] = _body(from, dir, float(WARHEADS[kind]["scale"]))
 		# the backblast: a short spurt of smoke out of the tube's back
 		for k in 10:
-			_puff(from - dir * (1.9 + 0.25 * k) + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.25)
+			_puff(from - dir * (back + 0.25 * k) + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.25)
 	flying.append(r)
 	fired += 1
 	return true
@@ -210,7 +211,8 @@ func _step_puffs(dt: float) -> void:
 		_mm.set_instance_color(k, Color(g, g * 0.98, g * 0.95, 0.42 * pow(1.0 - a, 1.6)))
 
 
-## the rocket: an olive body, a nose, four fins, and its motor's flame and light
+## the rocket: the Ancients' (KAncientLauncher.rocket: white, a glass seeker, folded fins), and its motor's flame and light
+## at its Exhaust
 func _body(at: Vector3, dir: Vector3, scale_k: float = 1.0) -> Node3D:
 	var n := Node3D.new()
 	n.name = "Rocket%d" % fired
@@ -218,43 +220,14 @@ func _body(at: Vector3, dir: Vector3, scale_k: float = 1.0) -> Node3D:
 	n.global_position = at
 	n.look_at(at + dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT)
 	n.scale = Vector3.ONE * scale_k
-	var olive := StandardMaterial3D.new()
-	olive.albedo_color = Color(0.2, 0.24, 0.14)
-	olive.roughness = 0.6
-	olive.metallic = 0.3
-	var body := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.055
-	cm.bottom_radius = 0.055
-	cm.height = 0.62
-	body.mesh = cm
-	body.material_override = olive
-	body.rotation.x = PI * 0.5
+	var body := KAncientLauncher.rocket()
 	n.add_child(body)
-	var nose := MeshInstance3D.new()
-	var nm := CylinderMesh.new()
-	nm.top_radius = 0.0
-	nm.bottom_radius = 0.075
-	nm.height = 0.3
-	nose.mesh = nm
-	nose.material_override = olive
-	nose.rotation.x = -PI * 0.5
-	nose.position.z = -0.46
-	n.add_child(nose)
-	for k in 4:
-		var fin := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.008, 0.12, 0.14)
-		fin.mesh = bm
-		fin.material_override = olive
-		var ang := k * PI * 0.5
-		fin.position = Vector3(cos(ang), sin(ang), 0.0) * 0.1 + Vector3(0.0, 0.0, 0.26)
-		fin.rotation.z = ang + PI * 0.5
-		n.add_child(fin)
+	var ex := body.get_node_or_null("Exhaust") as Node3D
+	var tail := ex.position.z if ex != null else KAncientLauncher.ROCKET_LEN * 0.5
 	var flame := MeshInstance3D.new()
 	var fs := SphereMesh.new()
-	fs.radius = 0.09
-	fs.height = 0.32
+	fs.radius = 0.07
+	fs.height = 0.3
 	flame.mesh = fs
 	var fm := StandardMaterial3D.new()
 	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -264,91 +237,28 @@ func _body(at: Vector3, dir: Vector3, scale_k: float = 1.0) -> Node3D:
 	fm.emission_energy_multiplier = 6.0
 	flame.material_override = fm
 	flame.rotation.x = PI * 0.5
-	flame.position.z = 0.42
+	flame.position.z = tail + 0.13
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(flame)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.65, 0.3)
 	l.light_energy = 3.0
 	l.omni_range = 5.0
-	l.position.z = 0.5
+	l.position.z = tail + 0.2
 	n.add_child(l)
 	return n
 
 
-## a launch tube on a tripod at `at` (on the ground), aimed at `mark`; meta "muzzle" is its mouth (world)
+## the Ancients' crew-served launcher (KAncientLauncher.launcher) at `at` on the ground, its Aim turned at `mark`; meta
+## "muzzle" is its mouth (world)
 static func make_launcher(at: Vector3, mark: Vector3) -> Node3D:
-	var root := Node3D.new()
+	var root := KAncientLauncher.launcher()
 	root.name = "Launcher"
 	root.position = at
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.16, 0.17, 0.14)
-	dark.roughness = 0.5
-	dark.metallic = 0.5
-	var olive := StandardMaterial3D.new()
-	olive.albedo_color = Color(0.24, 0.28, 0.17)
-	olive.roughness = 0.65
-	olive.metallic = 0.25
-	var pivot := at + Vector3(0.0, 1.15, 0.0)
-	# the tripod's three legs, from the pivot to the ground
-	for k in 3:
-		var ang := k * TAU / 3.0 + 0.4
-		var foot := Vector3(cos(ang), 0.0, sin(ang)) * 0.75
-		var top := Vector3(0.0, 1.1, 0.0)
-		var leg := MeshInstance3D.new()
-		var lm := CylinderMesh.new()
-		lm.top_radius = 0.025
-		lm.bottom_radius = 0.03
-		lm.height = foot.distance_to(top)
-		leg.mesh = lm
-		leg.material_override = dark
-		var mid := (foot + top) * 0.5
-		var up := (top - foot).normalized()
-		var side := up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
-		leg.transform = Transform3D(Basis(side, up, side.cross(up)), mid)
-		root.add_child(leg)
-	var head := MeshInstance3D.new()
-	var hm := SphereMesh.new()
-	hm.radius = 0.07
-	hm.height = 0.14
-	head.mesh = hm
-	head.material_override = dark
-	head.position = Vector3(0.0, 1.12, 0.0)
-	root.add_child(head)
-	# the tube, aimed
+	var aim := root.get_node("Aim") as Node3D
+	var pivot := at + aim.position
 	var dir := (mark - pivot).normalized()
-	var aim := Node3D.new()
-	aim.name = "Aim"
-	aim.position = Vector3(0.0, 1.15, 0.0)
 	aim.basis = Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT)
-	root.add_child(aim)
-	var tube := MeshInstance3D.new()
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.085
-	tm.bottom_radius = 0.085
-	tm.height = 1.5
-	tube.mesh = tm
-	tube.material_override = olive
-	tube.rotation.x = PI * 0.5
-	tube.position.z = -0.2
-	aim.add_child(tube)
-	for zz: float in [-0.92, 0.52]:
-		var ring := MeshInstance3D.new()
-		var rm := CylinderMesh.new()
-		rm.top_radius = 0.1
-		rm.bottom_radius = 0.1
-		rm.height = 0.08
-		ring.mesh = rm
-		ring.material_override = dark
-		ring.rotation.x = PI * 0.5
-		ring.position.z = zz
-		aim.add_child(ring)
-	var sight := MeshInstance3D.new()
-	var sb := BoxMesh.new()
-	sb.size = Vector3(0.05, 0.12, 0.16)
-	sight.mesh = sb
-	sight.material_override = dark
-	sight.position = Vector3(-0.13, 0.06, -0.1)
-	aim.add_child(sight)
-	root.set_meta("muzzle", pivot + dir * 1.0)
+	var mz := aim.get_node("Muzzle") as Node3D
+	root.set_meta("muzzle", pivot + aim.basis * mz.position)
 	return root

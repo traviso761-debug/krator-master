@@ -249,7 +249,7 @@ func _aim(mark: Vector3) -> Vector3:
 	var pivot := launcher.position + a.position
 	var dir := (mark - pivot).normalized()
 	a.basis = Basis.looking_at(dir, Vector3.UP)
-	return pivot + dir * 1.0
+	return pivot + a.basis * (a.get_node("Muzzle") as Node3D).position   # (the tube's mouth)
 
 
 func _fire_at(mark: Vector3) -> void:

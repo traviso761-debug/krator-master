@@ -9,15 +9,16 @@ extends Node3D
 ##   arm.fire(inv, eye, look_dir) -> {ok, why, at, from, kind}   a rocket at what the look meets (a building, the ground)
 ##   arm.next_warhead() -> String                   "hole" / "heavy" (KDestructRockets.WARHEADS)
 ##   arm.step(dt, cam, first_person, inv, eye, look_dir)   the reload, the view model on the camera, the carried one
-## The figure draws no launcher (there is no prop model yet: an Ancient launcher is asked of a props session), so the
-## arm draws two of its own: a view model under the camera in first person, and the tube on her shoulder otherwise.
+## The figure draws no launcher (the item is host_drawn), so the arm draws the Ancients' tube (KAncientLauncher) twice:
+## a view model under the camera in first person, and on her shoulder otherwise.
 
 const KItems := preload("res://krator/items/kitems.gd")
 const ITEM := "rocket_launcher"
 const RELOAD := 2.4        # s between rounds (one tube, loaded by hand)
 const AIM_RANGE := 220.0   # m: a look at nothing nearer aims at a point this far out
-const SHOULDER := Vector3(0.2, -0.12, 0.0)   # the tube's axis from the eye: right of it and just below
-const MOUTH := 0.75        # m ahead of the eye the rocket leaves the tube
+const SHOULDER := Vector3(0.3, -0.3, 0.0)   # the tube's axis from the eye: right of it and below
+const VIEW_Z := -0.9       # the tube's cradle ahead of the eye in first person (its back, 0.74 m behind, stays in view)
+const MOUTH := 1.95        # m ahead of the eye the rocket leaves the tube (VIEW_Z and the tube's mouth, 1.05 on)
 
 var rockets: KDestructRockets = null
 var kind := "hole"
@@ -98,6 +99,7 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	var has := held(inv)
 	if rockets != null:
 		rockets.clear = 8.0 if first_person and has else 3.0
+		rockets.back = MOUTH + 1.6 if first_person and has else 1.9
 	if cam != null and view == null and rockets != null and rockets.looks:
 		view = _tube(true)
 		cam.add_child(view)
@@ -108,8 +110,7 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	view.visible = has and first_person
 	carried.visible = has and not first_person
 	# first person: on the right shoulder, low in the view, thrown back a little by each round
-	# (the tube's back end, 0.45 m behind its middle, sits just ahead of the eye: never behind the near plane)
-	view.position = Vector3(0.27, -0.25, -0.6 + 0.1 * _kick)
+	view.position = Vector3(SHOULDER.x, SHOULDER.y, VIEW_Z + 0.1 * _kick)
 	view.rotation = Vector3(0.06 * _kick, 0.0, 0.0)
 	if carried.visible:
 		var f := d.normalized()
@@ -118,59 +119,25 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 		carried.global_transform = Transform3D(Basis(right, up, -f), eye + right * SHOULDER.x + up * (SHOULDER.y + 0.04) + f * 0.05)
 
 
-## the tube: olive, with its grip, sight and the round's nose in its mouth while loaded (a stand-in for the Ancient prop)
+
+## the Ancients' tube (KAncientLauncher: the launcher's Aim, without its column and legs), with a round in its mouth
+## while it is loaded. Its origin is the cradle; the mouth is on its -Z
 func _tube(fp: bool) -> Node3D:
 	var root := Node3D.new()
 	root.name = "LauncherView" if fp else "LauncherCarried"
-	var olive := StandardMaterial3D.new()
-	olive.albedo_color = Color(0.2, 0.24, 0.14)
-	olive.roughness = 0.6
-	olive.metallic = 0.3
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.1, 0.1, 0.09)
-	dark.roughness = 0.45
-	dark.metallic = 0.6
-	var parts := [
-		["tube", CylinderMesh, Vector3(0.0, 0.0, -0.15), 0.06, 1.2, olive],
-		["ring_f", CylinderMesh, Vector3(0.0, 0.0, -0.74), 0.072, 0.07, dark],
-		["ring_b", CylinderMesh, Vector3(0.0, 0.0, 0.44), 0.075, 0.08, dark],
-	]
-	for p: Array in parts:
-		var mi := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = float(p[3])
-		cm.bottom_radius = float(p[3])
-		cm.height = float(p[4])
-		cm.radial_segments = 20
-		mi.mesh = cm
-		mi.material_override = p[5]
-		mi.rotation.x = PI * 0.5
-		mi.position = p[2]
-		mi.name = str(p[0])
-		root.add_child(mi)
-	for b: Array in [["grip", Vector3(0.0, -0.11, -0.1), Vector3(0.035, 0.14, 0.05)], ["sight", Vector3(-0.075, 0.05, -0.3), Vector3(0.04, 0.09, 0.12)]]:
-		var bi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = b[2]
-		bi.mesh = bm
-		bi.material_override = dark
-		bi.position = b[1]
-		bi.name = str(b[0])
-		root.add_child(bi)
-	var nose := MeshInstance3D.new()
-	var nm := CylinderMesh.new()
-	nm.top_radius = 0.0
-	nm.bottom_radius = 0.055
-	nm.height = 0.16
-	nose.mesh = nm
-	nose.material_override = olive
-	nose.rotation.x = -PI * 0.5
-	nose.position.z = -0.82
-	nose.name = "Round"
-	root.add_child(nose)
+	var l := KAncientLauncher.launcher()
+	var tube := l.get_node("Aim/Tube") as Node3D
+	tube.get_parent().remove_child(tube)
+	root.add_child(tube)
+	l.free()
+	var round := KAncientLauncher.rocket()
+	round.name = "Round"
+	# (its nose just inside the bell)
+	round.position.z = KAncientLauncher.MUZZLE_Z + KAncientLauncher.ROCKET_LEN * 0.5 + 0.03
+	root.add_child(round)
 	if fp:
-		for mi2 in root.find_children("*", "MeshInstance3D", true, false):
-			(mi2 as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return root
 
 

@@ -241,16 +241,20 @@ so it can be aimed in first person view"):
   explosion, 3 m or 9 m). `--demo=launcher` / `--demo=launcher-heavy` builds the yard's kit houses, equips it, and fires
   one round at the stone house from 16 m.
 - Tests:
-  - `tests/destruct/launcher_arm_test.gd` (15 checks): equip; the look meets the wall; a look away meets nothing, a look
+  - `tests/destruct/launcher_arm_test.gd` (17 checks): equip; the look meets the wall; a look away meets nothing, a look
     down the ground; with no launcher, or reloading, nothing fires (negatives); it strikes under the crosshair; the hole
-    warhead leaves the house standing and the heavy one brings it down.
+    warhead leaves the house standing and the heavy one brings it down; the launcher on its legs keeps the props' contract,
+    and one without its Aim breaks it (negative).
+  - The props are the Ancients' (`KAncientLauncher`, `krator/combat/kancient_launcher.gd`, made by a props session,
+    731032cac): `make_launcher` is their crew-served launcher on its legs (the mouth its `Aim/Muzzle`), the rocket in flight
+    theirs with the flame and light at its `Exhaust`, and the arm's view model and carried tube their tube with a round in
+    its bell. In first person the trail starts 8 m out and the backblast behind her, so neither sits over the view.
   - `rocket_test.gd` (22 checks): adds an unknown warhead refused (negative), the heavy round's burst inside the wall, the
     house down, and the house 40 m off untouched (negative).
 
 Known, not fixed:
-- The launcher is a stand-in tube: an Ancient launcher and rocket are asked of a props session
-  (`BRIEF-ancient-launcher.md` in the coordinator's notes folder). The figure's hands hold nothing while she carries it,
-  and its pose is the two-handed rest, not a shouldered tube.
+- The figure's hands hold nothing while she carries the launcher, and her pose is the two-handed rest, not a shouldered
+  tube. The tube on her shoulder in third person has not been looked at in a GPU shot.
 - The yard's kit houses exist only in its house demos (`--demo=houses`, `heap`, `launcher`); in the plain yard a round
   strikes the ground.
 - A heavy round's blast is one `blast` over the whole house: the stone house's 64 pieces break in one frame, so expect a
