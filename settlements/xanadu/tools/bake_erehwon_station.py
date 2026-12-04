@@ -73,7 +73,8 @@ CONES = [
     ('The Sultan\'s Twin, low', 12500.0, 9000.0, 2550.0, 8000.0, 300.0),
     ('The Sultan\'s Twin, high', 19500.0, 15500.0, 3150.0, 9600.0, 380.0),
     ('The Abyssinian Maid (south-west)', -19000.0, 13500.0, 2050.0, 7400.0, 280.0),
-    ('Mount Abora (across the lake)', 12000.0, -34500.0, 2250.0, 8200.0, 340.0),
+    # Mount Abora is the scale model's own since edit 46 (D11a', 2026-12-03: the long isle's cone, summit px 840,1498, 19.1 km
+    # north): the Edit-7 raster's re-cut (4a11785c6) carries it, so the north-shore cone written here is dropped
     ('The Dulcimer (north-west shore)', -24000.0, -41000.0, 2600.0, 9000.0, 360.0),
 ]
 
