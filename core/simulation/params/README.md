@@ -9,6 +9,7 @@ a ledger entry with a reason.
 | `params.json` | the **parameter table**: one entry per quantity (`needs.rate`, `travel.run_ms`, ...) |
 | `ledger.json` | the **tuning ledger**: every place a build differs from the table, with its kind, reason and owner |
 | `danger.json` | **region danger**: per region, the threats that live and travel there (kind, groups out, size, ground), the encounter rule's inputs |
+| `golden-parity.json` | the golden vectors the Godot twins are held to (step 4), written by `golden-parity.gen.js`; so far 28 rows of `encounter.rule` over the four kinds. `test-params.js` fails when the table moves and the golden was not re-cut |
 | `kparams.js` | the JS reader, `KPARAMS` (pure; node or a page), and `KPARAMS.gap`, the travel pacing arithmetic |
 | `../../../godot/krator/sim/kparams.gd` | the Godot reader (`preload`, `KParams.value(id)`), over `godot/krator/sim/params.json` |
 | `test-params.js` | the checks (run by `test_all`: every `core/**/test-*.js`) |
@@ -92,7 +93,9 @@ patrols, raids), how many groups are out, their size, and the ground they work. 
 the hour × its readiness to fight × min(1, its numbers against the party's). A bigger party is seen further, a sneaking
 one less far; a faster party meets more an hour but spends fewer hours, so a road's odds per trip follow its threats,
 not the pace. No source, no encounter; a region is more dangerous only because more, bigger or nearer groups are in it.
-`danger.json` refuses any field that is not an input (a `mult` fails the test). 06's `xs_encounters.gd` takes the rule
-as each source's `roll_fn` (its GDScript twin is 06's to write; the parity test checks it); the stand-in rate
+`danger.json` refuses any field that is not an input (a `mult` fails the test). 06's twin, `godot/xsphere/xs_danger.gd`,
+takes the rule as each source's `roll_fn`; it gives all 28 golden rows within 1e-12 (2026-12-04). `sync_core.py` copies
+`danger.json` to `godot/krator/sim/` and the golden to `godot/tests/sim/`. Along, reach and the party's speed are world
+(scale-model) km: on compressed ground a twin multiplies by the local ratio first; the stand-in rate
 (`encounter.standin_per_h`) stays only until the sources exist. Owners of the sources: 05 (raids), 08 (predators,
 Stalkers), 04 (patrols), the bandit scope.

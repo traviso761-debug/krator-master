@@ -89,6 +89,12 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   player toggle (06 builds it), trudge when overloaded; ledger `gait-run-default`. Checked: a game day of running about
   a town (16 h awake) costs 4 skin draughts of 6 and 3 rations, the night's sleep undoes it, a party is first thirsty
   4.7 game hours after a full drink, and a 1 km town is 1.4 game hours across (`KPARAMS.day`, `KPARAMS.crossKm`).
+- **06's encounter twin reviewed** (2026-12-04, `godot/xsphere/xs_danger.gd` at 33055a446): it gives all 28 rows of
+  `golden-parity.json` (the four kinds × seven contexts, written by `golden-parity.gen.js`) within 1e-12. Signed off to
+  switch on, on one condition: the party's kmh and the reach gate are world (scale-model) km, so on compressed ground the
+  twin multiplies by the local ratio first. On today's 1:1 sphere it is right as it stands. `sync_core.py` now carries
+  `danger.json` (to `godot/krator/sim/`) and the golden (to `godot/tests/sim/`). `test-params.js` fails a golden not
+  re-cut after the table moves. This is the first part of the parity test (step 4).
 - **Ledger**: 22 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 

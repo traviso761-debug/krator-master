@@ -78,6 +78,9 @@ const GD = 'godot/krator/sim/params.json';
 const synced = f => fs.existsSync(path.join(ROOT, f)) && read(f) === read('core/simulation/params/params.json');
 T.ok('Godot reads the same table (sync_core.py)', synced(GD), GD + ' differs: python godot/tools/sync_core.py');
 T.neg('a stale Godot copy is caught', f => synced(f), 'core/simulation/params/ledger.json', GD);
+const SYNCED = [['core/simulation/params/danger.json', 'godot/krator/sim/danger.json'], ['core/simulation/params/golden-parity.json', 'godot/tests/sim/golden-parity.json']];
+const twin = (a, b) => fs.existsSync(path.join(ROOT, b)) && read(a) === read(b);
+T.ok('Godot reads the same danger.json and golden-parity.json', SYNCED.every(([a, b]) => twin(a, b)), 'python godot/tools/sync_core.py');
 
 /* ---- 5. the ledger ---- */
 const KINDS = ['input', 'proxy', 'culture', 'exception'], LSTAT = ['accepted', 'review', 'refused'];
@@ -170,6 +173,25 @@ const RULE = ruleProblems(P, TRUNK);
 T.ok('the encounter rule follows its inputs (none without a threat, more groups more, sneaking less, dusk more, the step none)', RULE.length === 0, RULE.join('; '));
 T.neg('a rule blind to the hour is caught', d => ruleProblems(d, TRUNK).length === 0,
   (() => { const d = clone(P); d.params['encounter.kinds'].value.bandits.activity = Array(24).fill(0.6); return d; })(), clone(P));
+/* ---- 8. The parity golden (golden-parity.json): cut with the live table, and every row recomputes ---- */
+const GOLD = JSON.parse(read('core/simulation/params/golden-parity.json'));
+function goldenProblems(doc, g) {
+  K.load(doc);
+  const out = [], E = g.encounter;
+  if (JSON.stringify(E.kinds) !== JSON.stringify(K.get('encounter.kinds')) || JSON.stringify(E.party) !== JSON.stringify(K.get('encounter.party')))
+    out.push('golden-parity.json was cut with other encounter parameters: node core/simulation/params/golden-parity.gen.js');
+  const kinds = new Set(E.rows.map(r => r.kind));
+  Object.keys(K.get('encounter.kinds')).forEach(k => { if (!kinds.has(k)) out.push('no golden rows for ' + k); });
+  E.rows.forEach((r, i) => {
+    const got = K.encounterRate(r.src, r.ctx);
+    if (Math.abs(got - r.rate) > 1e-12 * Math.max(1, Math.abs(r.rate))) out.push('row ' + i + ' (' + r.kind + ') gives ' + got + ', golden ' + r.rate);
+  });
+  return out;
+}
+const GP = goldenProblems(P, GOLD);
+T.ok('golden-parity.json matches the live rule (' + GOLD.encounter.rows.length + ' rows, every kind)', GP.length === 0, GP.join('; '));
+T.neg('a tuned kind the golden was not re-cut for is caught', d => goldenProblems(d, GOLD).length === 0,
+  (() => { const d = clone(P); d.params['encounter.kinds'].value.raids.engage *= 0.9; return d; })(), clone(P));
 K.load(P);
 T.ok('an unknown id throws, never a silent default', (() => { try { K.get('needs.rates'); return false; } catch (e) { return true; } })());
 T.done();

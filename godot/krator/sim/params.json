@@ -137,7 +137,7 @@
       "value": {"far": 20, "near": 1, "near_km": 0.5},
       "unit": "world metres per ground metre between towns (far), inside near_km of a town (near)", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "coordinator's proposal (55 km about 10 real min at 1x); 01 testing 1:7 and 1:13", "readers": ["godot/xsphere (01's ground)"],
-      "note": "needs and encounters run on game hours, never on compressed metres; a radius in an encounter rule is in ground metres and says so. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
+      "note": "needs and encounters run on game hours, never on compressed metres; an encounter rule's ground (danger.json's along and reach_km, the party's kmh) is in world km, the scale model's, never compressed ground: a twin on compressed ground multiplies by the local ratio first. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
     },
     "travel.labour": {
       "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0},
