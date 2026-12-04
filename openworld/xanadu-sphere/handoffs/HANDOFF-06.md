@@ -316,8 +316,12 @@ thrown away after: nothing was kept. Strength, athletics and stealth never grew;
   3 evade. E at a station works it (a lane walks her along it; a move key stops it). The panel on the right while she is
   in the hall: the line with wins and losses, the bout's score, the last calls.
 
-**Proposals for the Sim master** (each behind its switch; the numbers read through `KGamePace.read` with these
-fallbacks):
+**Registered by the Sim master** (bb05a2cd1 on claude/sim-master-1203): read as `growth.progress`, `growth.dojo`
+(`dojo.json`'s `bout` keys) and `growth.training` (`station_days` 6, `ref_skill` 10, `per_s` 0.00347, `cap` 40, `caps`
+{drill_gong 35}; a station's points a rep = per_s x its rep_s, `training.json`'s `base` gone). Its rates are slowed to one
+pace (a dummy takes a skill from 10 to its cap in 6 game days): run_base 0.0316, walk_base 0.0105, carry_base 0.0527,
+sneak_base 0.0316, the dojo's base 0.0059; the fallbacks in the code are its values. My first proposals, for the record
+(the shape kept, the rates as first written):
 - `progress.on` (true); `progress.level_gain` 5 skill points a level, `feat_every` 3, `max_level` 60; the road:
   `travel_m` 40, `walk_base` 0.06, `run_base` 0.18, `carry_from` 0.5 of the carry, `carry_base` 0.3, `sneak_m` 15,
   `sneak_base` 0.18.

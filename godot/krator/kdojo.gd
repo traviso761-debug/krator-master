@@ -87,7 +87,7 @@ func setup(p_host: Node, p_member: Node3D, p_mo: Object, key: String = "longsong
 	member = p_member
 	mo = p_mo
 	party = host.get("party")
-	B = KGamePace.read("dojo", (D.get("bout", {}) as Dictionary).duplicate())
+	B = KGamePace.read("growth.dojo", (D.get("bout", {}) as Dictionary).duplicate())
 	layer = 13
 	name = "Dojo"
 	var o: Vector3 = mo.call("to_world", Vector3.ZERO)
@@ -435,7 +435,7 @@ func exchange() -> Dictionary:
 	pts[0] = int(pts[0]) + int(r["pa"])
 	pts[1] = int(pts[1]) + int(r["pb"])
 	# the skills used, each against the other's
-	var base := float(B.get("base", 0.35))
+	var base := float(B.get("base", 0.0059))
 	for side: int in 2:
 		var me: Dictionary = fa if side == 0 else fb
 		var th: Dictionary = sb if side == 0 else sa
@@ -588,7 +588,7 @@ func interact(at: Vector3) -> bool:
 		return true
 	var st := KTraining.station(str((training.get("things") as Dictionary)[id]["station"]))
 	var prog: RefCounted = KProgress.of(member)
-	if float(prog.call("skill", str(st["skill"]))) >= float(st.get("cap", 40.0)) - 0.001:
+	if float(prog.call("skill", str(st["skill"]))) >= KTraining.cap_of(st) - 0.001:
 		_say("Nothing more to learn at the %s (%s %.0f): the floor and the road teach the rest." % [str(st["name"]).to_lower(), str(st["skill"]).replace("_", " "), float(prog.call("skill", str(st["skill"])))])
 		return true
 	var sw: Array = training.call("stand_of", id)
@@ -736,7 +736,7 @@ func _draw_hud() -> void:
 	train_lbl.visible = tr.has(member)
 	if tr.has(member):
 		var st := KTraining.station(str((training.get("things") as Dictionary)[str((tr[member] as Dictionary)["id"])]["station"]))
-		train_lbl.text = "%s · %s %.1f (teaches to %.0f)" % [str(st["name"]), str(st["skill"]).replace("_", " "), float(KProgress.of(member).call("skill", str(st["skill"]))), float(st.get("cap", 40.0))]
+		train_lbl.text = "%s · %s %.1f (teaches to %.0f)" % [str(st["name"]), str(st["skill"]).replace("_", " "), float(KProgress.of(member).call("skill", str(st["skill"]))), KTraining.cap_of(st)]
 	if player_in_bout():
 		choose_lbl.visible = true
 		choose_lbl.text = "1  Strike      2  Guard      3  Evade" + (("      (%s)" % _choice) if _choice != "" else "")

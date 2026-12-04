@@ -30,8 +30,10 @@ const SKILLS := ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness",
 const FROM_FIGHT := {"melee_attack": "melee_atk", "melee_defense": "melee_def"}
 const DEFAULTS := {"perception": 55.0, "ranged": 55.0, "medicine": 25.0, "mechanics": 25.0, "leadership": 35.0, "athletics": 50.0, "stealth": 50.0}
 
-static var P: Dictionary = KGamePace.read("progress", {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60,
-	"travel_m": 40.0, "walk_base": 0.06, "run_base": 0.18, "carry_from": 0.5, "carry_base": 0.3, "sneak_m": 15.0, "sneak_base": 0.18})
+## the registry's growth.progress (the Sim master bb05a2cd1: the road's rates slowed to one pace, a dummy's 10 to its cap
+## in 6 game days; the fallbacks its values until kparams.gd is on this line)
+static var P: Dictionary = KGamePace.read("growth.progress", {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60,
+	"travel_m": 40.0, "walk_base": 0.0105, "run_base": 0.0316, "carry_from": 0.5, "carry_base": 0.0527, "sneak_m": 15.0, "sneak_base": 0.0316})
 static var _feats: Array = []
 
 signal gained(skill: String, points: float, value: float)

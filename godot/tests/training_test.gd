@@ -182,11 +182,14 @@ func _yard_checks() -> void:
 	run(10.0)
 	ok("NEG: no more gain once off it", absf(float(prog.call("skill", "martial_arts")) - ma_c) < 1e-6)
 	# the cap: one rep short of it, then told, stopped
-	var cap := float(KTraining.station("pell")["cap"])
-	(prog.get("skills") as Dictionary)["melee_atk"] = cap - 0.02
+	var cap := KTraining.cap_of(KTraining.station("pell"))
+	(prog.get("skills") as Dictionary)["melee_atk"] = cap - 0.0015   # just past the order's refusal (cap - 0.001); a rep is now ~0.003 here
 	party.call("order_interact", tid("pell"), [kira])
-	run(30.0)
+	run(90.0)
 	ok("the cap reached, never passed", absf(float(prog.call("skill", "melee_atk")) - cap) < 1e-4, str(prog.call("skill", "melee_atk")))
+	var pell := KTraining.station("pell")
+	ok("a rep is the registry's pace (growth.training per_s x rep_s)", absf(KTraining.base_of(pell) - float(KTraining.TR["per_s"]) * float(pell["rep_s"])) < 1e-9 and not pell.has("base"), "%.5f" % KTraining.base_of(pell))
+	ok("the gong's cap the registry's (35), the others 40", KTraining.cap_of(KTraining.station("drill_gong")) == 35.0 and cap == 40.0)
 	ok("at the cap she is told and stops", not (tr.get("trainees") as Dictionary).has(kira) and said.any(func(s: Variant) -> bool: return str(s).contains("can teach")))
 	# the lanes: run, and walked sneaking
 	var at_a := float(kp.call("skill", "athletics"))

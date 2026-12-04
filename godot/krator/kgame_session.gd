@@ -161,7 +161,7 @@ func _figure(preset: Dictionary, at: Vector3, yw: float) -> Node3D:
 ## the place's dojo (Longsong's: the White Palace's drill hall), where the host has the monastery it stands in
 func _start_dojo() -> void:
 	var mo: Variant = host.get("monastery")
-	if mo == null or not bool(KGamePace.read("dojo", {"on": true}).get("on", true)) or KDojo.data(str(rec.get("location", {}).get("station", "longsong"))).is_empty():
+	if mo == null or not bool(KGamePace.read("growth.dojo", {"on": true}).get("on", true)) or KDojo.data(str(rec.get("location", {}).get("station", "longsong"))).is_empty():
 		return
 	dojo = KDojo.new()
 	add_child(dojo)
