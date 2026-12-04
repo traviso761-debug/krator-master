@@ -7,7 +7,8 @@ extends RefCounted
 ##   width = sight_km x (party / size_ref)^size_exp x (1 - sneak_k x hidden)
 ## and the chance of a meeting in an hour p = 1 - exp(-rate). Pure functions on plain records ([G data]); the kinds and
 ## the party's rule come in as arguments, so a test can hold them still. Used as a source's roll_fn
-## (xs_encounters.gd) behind xs_world_sim's `danger_rule` switch, off until the parity test runs on the merged registry.
+## (xs_encounters.gd) behind xs_world_sim's `danger_rule` switch (on; the Sim master signed it off, a2e2030d6). Its ground
+## is world km: on compressed ground the caller scales the party's speed and distances first (xs_world_sim `compress`).
 ##   const XsDanger := preload("res://xsphere/xs_danger.gd")
 ##   XsDanger.rate(src, {hour, party, hidden, kmh}, kinds, party_rule)
 ##   XsDanger.roll_fn(src, ctx_fn)   -> Callable(at, hour) -> p for the hour (ctx_fn() -> {party, hidden, kmh})
@@ -44,7 +45,7 @@ static func rate(src: Dictionary, c: Dictionary, kinds: Dictionary, P: Dictionar
 	var sz: Array = src["size"]
 	var size := (float(sz[0]) + float(sz[1])) / 2.0
 	var odds := minf(1.0, size / (n * float(k["nerve"])))
-	var hour := posmod(12 if c.get("hour") == null else int(c["hour"]), 24)
+	var hour := posmod(12 if c.get("hour") == null else int(floor(float(c["hour"]))), 24)   # (floored, as the JS)
 	return float(src["groups"]) / area * 2.0 * w * v * float((k["activity"] as Array)[hour]) * float(k["engage"]) * odds
 
 

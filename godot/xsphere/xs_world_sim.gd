@@ -38,10 +38,15 @@ var towns: Array = []
 var ledger: Array = []
 var standin := true
 ## the owner's rule (encounters by region danger, xs_danger.gd, the twin of KPARAMS.encounterRate) as the Tin-Skulls'
-## roll_fn in place of the stand-in's flat odds: OFF until the parity test runs on the merged registry (the coordinator)
-var danger_rule := false
+## roll_fn in place of the stand-in's flat odds: ON (signed off by the Sim master, a2e2030d6: the golden's 28 rows within
+## 1e-14). Where the registry or danger.json is not in the checkout, danger_fn is invalid and the stand-in's odds stay
+var danger_rule := true
 ## the party's size, stealth and speed for the rule: () -> {party, hidden, kmh} (xs_party.encounter_ctx)
 var party_ctx: Callable = Callable()
+## the rule's ground is WORLD km (the scale model's: kmh, along, reach_km; the Sim master, a2e2030d6). (at) -> world m a
+## ground m here: 1 on today's 1:1 sphere; on 01's compressed ground 20 far out, 1 inside a town's 0.5 km apron. The
+## party's speed and the reach gate's distance are multiplied by it before the rule is called
+var compress: Callable = Callable()
 var wax_fire := true
 var burial := true
 var steps := 0
@@ -70,10 +75,13 @@ func danger_fn(dsrcs: Array, R: Dictionary) -> Callable:
 	return func(at: Vector2, hour: int) -> float:
 		var c: Dictionary = (party_ctx.call() as Dictionary).duplicate() if party_ctx.is_valid() else {}
 		c["hour"] = hour
+		var k := float(compress.call(at)) if compress.is_valid() else 1.0
+		if c.get("kmh") != null:
+			c["kmh"] = float(c["kmh"]) * k
 		var lam := 0.0
 		for d_v: Variant in dsrcs:
 			var d: Dictionary = d_v
-			if float(encounters.call("distance_to", {"along": d.get("along", [])}, at)) <= float(d.get("reach_km", 0.0)) * 1000.0:
+			if float(encounters.call("distance_to", {"along": d.get("along", [])}, at)) * k <= float(d.get("reach_km", 0.0)) * 1000.0:
 				lam += XsDanger.rate(d, c, R["kinds"], R["party"])
 		return 1.0 - exp(-lam)
 

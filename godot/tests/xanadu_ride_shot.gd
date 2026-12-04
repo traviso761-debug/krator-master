@@ -3,7 +3,7 @@ extends SceneTree
 ##   XS_RIDE_OUT=<stem> <godot> --path godot --resolution 1600x900 --script res://tests/xanadu_ride_shot.gd
 ## In game mode the party, at Erehwon, takes the lake ferry (xsphere/xs_ride.gd, posed by KRide): down to the quay, the
 ## clock sped up while it waits (krator/game_clock.gd), aboard when the ship stands in, and under way on the lake:
-##   <stem>-1-quay.png      at the quay, waiting, the clock at 5x (the HUD's speed row, the world line)
+##   <stem>-1-quay.png      at the quay, waiting, the clock at 5x (the HUD's speed row, the world line); none when the ship is in
 ##   <stem>-2-aboard.png    aboard at the quay (the boarding dropped the clock back to normal)
 ##   <stem>-3-under-way.png under way on Lake Erehwon, the party on the deck
 ##   <stem>-4-wide.png      the same, wider: the ship on the lake
@@ -66,14 +66,21 @@ func _process(dt: float) -> bool:
 			phase = 1
 			t = 0.0
 		1:
-			if _phase() == "waiting" and t > 2.0:
+			if _phase() == "aboard":     # (running by default, the party can reach the quay while the ship stands in: no wait to picture)
+				print("xanadu_ride_shot: aboard with no wait at the quay (the ship was in); no 1-quay shot")
+				phase = 3
+				t = 0.0
+			elif _phase() == "waiting" and t > 2.0:
 				_clock().set_level(_clock().levels.size() - 1)   # (5x, the player's top step, for the first shot)
 				xp.call("frame_shot", 2.6, -0.32, 14.0)
 				phase = 2
 				t = 0.0
 			elif _clock().scale() < float(_clock().levels[-1]) and _phase() == "to_quay":
 				_clock().set_level(_clock().levels.size() - 1)
+			if int(t / 10.0) != int((t - dt) / 10.0):
+				print("xanadu_ride_shot: t %.0f phase %s clock x%s fps %.1f" % [t, _phase(), str(_clock().scale()), Engine.get_frames_per_second()])
 			if t > 600.0:
+				print("xanadu_ride_shot: not at the quay in 10 minutes (phase %s)" % _phase())
 				quit(1)
 				return true
 		2:

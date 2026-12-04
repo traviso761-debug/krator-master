@@ -544,7 +544,8 @@ func travel_mps(m: Node3D) -> float:
 
 
 ## the party for the encounter rule (xs_danger.gd): its size, its stealth (STUB 0: a party's hidden_k when sneaking
-## comes with the stealth pass) and its speed in world km a game hour (the leader's pace on the march; 0 standing)
+## comes with the stealth pass) and its speed in GROUND km a game hour (the leader's pace on the march; 0 standing):
+## xs_world_sim.danger_fn turns it into world km by its `compress` ratio
 func encounter_ctx() -> Dictionary:
 	if party == null:
 		return {}

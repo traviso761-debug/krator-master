@@ -17,7 +17,7 @@ extends RefCounted
 ## lake's frame holds; each quay the nearest of its cells within QUAY_M of the town's pin; the stops in a round from
 ## the city, each way between them the shortest by the cells (8-way), straightened where the water allows.
 ## PROPOSED to the Sim master (HANDOFF-06): SPEED_MPS, DWELL_GAME_S, ACCEL_S. Missing (content gaps, 09): a lake ferry's hull (the
-## Dalab ledge barge stands in), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
+## Dalab ledge barge stands in; the owner: the real one is a Xanadu hull), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
 ## Transit as rides (their routes exist: the sphere's caravans, KTRANSIT; not wired as rides in this pass).
 class_name XsRide
 
