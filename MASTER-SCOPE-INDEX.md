@@ -1,12 +1,12 @@
-# Krator Master Scope & Plan Index (`368` Documents)
+# Krator Master Scope & Plan Index (`370` Documents)
 
 > **Living Index Rule:** Update this file whenever a new scope, proposal, or plan is drafted, approved, queued, superseded, or shipped.
-> **Last Census:** `2026-12-03` (`gemini-garments` @ `385681d6a` / `godot-unity` @ `923006315`)
-> **Totals:** `9` active build scopes (`2` approved/queued, `7` awaiting review) · `10` shipped build-wave scopes · `20` repo canonical scopes (`core/region/`, `openworld/`) · `26` regional/settlement proposals · `282` repo `PLAN` files · `21` brain garment/runtime plans.
+> **Last Census:** `2026-12-03` (`gemini-garments` @ `63321c2ed` / `godot-unity` @ `c51d0d3bd`)
+> **Totals:** `11` active build scopes (`3` approved/queued, `8` awaiting review) · `10` shipped build-wave scopes · `20` repo canonical scopes (`core/region/`, `openworld/`) · `26` regional/settlement proposals · `282` repo `PLAN` files · `21` brain garment/runtime plans.
 
 ---
 
-## 1. Active Build-Wave Scopes (`9` — Queued & Awaiting Review)
+## 1. Active Build-Wave Scopes (`11` — Queued & Awaiting Review)
 
 ### A. Approved & Queued (Not Started)
 
@@ -14,6 +14,7 @@
 |---|---|---|---|
 | **Bandits, Screamers & Mercenaries** | [bandits_screamers_mercs_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/bandits_screamers_mercs_scope.md) | **APPROVED · QUEUED** | Mercs spread into home cultures (no standalone `mercenaries` people); Screamer captive-pen hoist station stays; `bf_nazar_chainbreaker` -> BF-10 & `bf_fume_gang` -> BF-09 fixed. `39` tiers (`468` fits), `14` stations, `52` props. |
 | **Port Mira & Hookfleet Polity** | [port_mira_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/port_mira_scope.md) | **APPROVED · QUEUED** | Godot-native scene(s) only (no Three.js twin); whole Hookfleet polity (`9,000` locked pop: Port Mira, Karena, Pharos Mira, Brinehook, cane/`Ranj` slopes) in one build; tri-script `Hykkousik`/`Izani`/`Hikau` plaques. |
+| **Visionary Order of the Needle (*Seers / Flux-Seers / Compass-Seers*)** | [order_of_the_needle_refinement.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/order_of_the_needle_refinement.md) | **APPROVED · QUEUED** | Strictly `0%` ferrous tech portfolio + reworked Ancient alloys; Compass Hills superconductor salvage & secret hoard feeding single-datacenter prediction engine (`80–99.9%` `p(doom)`), future-flux-receivers & anti-extraplanar relics; tacit Vothic delegation & Historian rivalry. `7` tiers (`84` fits), `11` props/edibles, `5` stations, `3` trailside, `5` clips, `1` combat profile. |
 
 ### B. Awaiting Owner Review
 
@@ -26,6 +27,7 @@
 | **Pilgrimages & Diplomacy** | [pilgrimage_diplomacy_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/pilgrimage_diplomacy_scope.md) | Gameplay Systems + Content (Godot) | 9 phases starting w/ `365`-day `kcalendar.gd`: observances, walking cohorts, shrine stamps, `6` locked treaties, missing Tier-A polities, `21` tiers, `30` props, `8` stations, `14` clips. *Needs:* Undefined religions; hostages/gifts/truce rules. |
 | **War & War Camps** | [war_camps_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/war_camps_scope.md) | Gameplay Systems + Content (Godot + Sim) | 7 phases (`W0–W6`): `KCAMP.army`, `rows` castra, MVP Hook legion camp, `KCombatFormation`, 3-tier battle LOD (`<=40` live/side), sieges, `SIM.contract`, `5` camp stations, `12` clips. *Needs:* Can wars wake without player; Izani shields status. |
 | **Unimplemented Trade Goods (`64 / 118`)** | [unimplemented_trade_goods_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/unimplemented_trade_goods_scope.md) | Trade Cargo `.glb`s & Packaging | All `64` missing goods from `trade-gemini.json` across 4 batches (`T1–T4`) + `118/118` `CANONICAL_TRADE_GOOD_MAP` in `item_catalog.gd` + `10` missing packaging triads (`48 -> 58`). |
+| **Remaining Unscoped Peoples & Lore Factions (Excl. Ria Valley)** | [remaining_peoples_and_lore_gaps_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/remaining_peoples_and_lore_gaps_scope.md) | Fits, Props, Stations, Trailside, Anims | All `10` remaining unscoped groups (Shumar, Talovolci & Vrivolci Giants, Frogmen, Yeti/Khaayken & Sasquatch, Tungang & Glaziers, Yonni & Moleshelf, Hush-Kin, South Rim Cliff People & Kraghoul, Crater-wide Amber Seal branches, Extraplanars): `88` tiers, `131` props, `34` stations, `33` trailside, `49` clips. *Excludes Ria Valley & Seers (dedicated scope above).* |
 
 ---
 
@@ -64,7 +66,7 @@
 | [core/region/MERCENARIES-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/MERCENARIES-SCOPE.md) | Mercenary Companies (`MC-01..12`), `10` Bourses & Contracts | **APPROVED** (Rulings `#85–88`) |
 | [core/region/MONASTERY-NETWORK-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/MONASTERY-NETWORK-SCOPE.md) | Order of Historians (`HM-xx`) Monastery & Sanctuary Network | **APPROVED** (Rulings `#33, #64, #70–73, #79, #83, #89`) |
 | [core/region/MULTI-KIT-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/MULTI-KIT-SCOPE.md) | Multi-Kit Settlements & Dynamic Architectural Unlocks | **APPROVED** |
-| [core/region/NORTHERN-CARTELS-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/NORTHERN-CARTELS-SCOPE.md) | *The Pioneers* & *Court of the Amber Seal* | **LOCKED** (Rulings `#102–104, #108`) |
+| [core/region/NORTHERN-CARTELS-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/NORTHERN-CARTELS-SCOPE.md) | *Visionary Order of the Needle (Seers / Flux-Seers / Compass-Seers)* & *Court of the Amber Seal* | **LOCKED · REFINED** (Rulings `#102–104, #108` + `2026-12-03` Seers Canon) |
 | [core/region/RELICS-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/RELICS-SCOPE.md) | Ancient Relics (`RC-1..6`), Tiers `T1–T4` & `relicEdits` | **APPROVED · LOCKED** (Rulings `#52–57, #70, #73, #84`) |
 | [core/region/SETTLEMENT-MIGRATION-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/core/region/SETTLEMENT-MIGRATION-SCOPE.md) | Player Settlement Demography, Migration & Colonization | **APPROVED** (Rulings `#95–98`) |
 | [openworld/TRADE-SCOPE.md](file:///C:/Users/travi/Documents/krator-garments/openworld/TRADE-SCOPE.md) | Resource & Trade Changes Scope (`1,038` lines) | **CANON BASELINE** |
@@ -468,5 +470,5 @@
 
 ## 7. Remaining Unscoped Godot-Native Backlog (Watchlist)
 
-- **Peoples without a dedicated Godot-native station / animation / prop pass yet:** `Shumar`, `Talovolci` & `Vrivolci` (Giants — non-MPFB giant bodies), `Yeti`, `Frogmen`, `Tungang`, `Yonni`, and `Ria Valley` (`Lower/Upper Ria Dynasty`).
+- **Peoples & Regions Reserved for Dedicated Owner Scope:** **`Ria Valley`** (`Lower Ria Dynasty`, `Upper Ria Dynasty`, Ma-Ria River — dedicated future scope with direct owner input). *(All other canonical peoples and organizations, including the Visionary Order of the Needle / Seers, are now scoped!)*
 - **Gameplay systems with locked repo scopes but no Godot-native implementation scope yet:** `SETTLEMENT-MIGRATION-SCOPE.md` (player colonization), `CONTRABAND-LAW-PENAL-SCOPE.md` (courts, scanner arches & penal labor), and `CONVOY-LOGISTICS-SCOPE.md` (3-tier world/abstract/embodied convoys).
