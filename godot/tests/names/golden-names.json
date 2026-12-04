@@ -3282,6 +3282,498 @@
    }
   },
   {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tū",
+    "typed": "Tū",
+    "key": "tu",
+    "gloss": "pearl",
+    "sex": null,
+    "given": "Tū"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sān-té",
+    "typed": "Sān-té",
+    "key": "sante",
+    "gloss": "sun + faith",
+    "sex": null,
+    "given": "Sān"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rǎ-o",
+    "typed": "Rǎ-o",
+    "key": "rao",
+    "gloss": "luck + wall",
+    "sex": null,
+    "given": "Rǎ"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trái",
+    "typed": "Trái",
+    "key": "trai",
+    "gloss": "tide",
+    "sex": null,
+    "given": "Trái"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nu",
+    "typed": "Nu",
+    "key": "nu",
+    "gloss": "mercy",
+    "sex": null,
+    "given": "Nu"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sá-à",
+    "typed": "Sá-à",
+    "key": "saa",
+    "gloss": "shadow + ash",
+    "sex": null,
+    "given": "Sá"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trái-trǎ",
+    "typed": "Trái-trǎ",
+    "key": "traitra",
+    "gloss": "tide + dusk",
+    "sex": null,
+    "given": "Trái"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "En-rǎi",
+    "typed": "En-rǎi",
+    "key": "enrai",
+    "gloss": "ember + light",
+    "sex": "f",
+    "given": "En"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Trōn-sē",
+    "typed": "Trōn-sē",
+    "key": "tronse",
+    "gloss": "storm + shell",
+    "sex": null,
+    "given": "Trōn"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tūn-ě",
+    "typed": "Tūn-ě",
+    "key": "tune",
+    "gloss": "fern + wave",
+    "sex": null,
+    "given": "Tūn"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Win-sī",
+    "typed": "Win-sī",
+    "key": "winsi",
+    "gloss": "wind + silver",
+    "sex": null,
+    "given": "Win"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pái-pu",
+    "typed": "Pái-pu",
+    "key": "paipu",
+    "gloss": "spider + bull",
+    "sex": null,
+    "given": "Pái"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mu-kè",
+    "typed": "Mu-kè",
+    "key": "muke",
+    "gloss": "mercy + grace",
+    "sex": null,
+    "given": "Mu"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tim-tī",
+    "typed": "Tim-tī",
+    "key": "timti",
+    "gloss": "dream + tree",
+    "sex": null,
+    "given": "Tim"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ai-tā",
+    "typed": "Ai-tā",
+    "key": "aita",
+    "gloss": "iron + star",
+    "sex": null,
+    "given": "Ai"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wo-mun",
+    "typed": "Wo-mun",
+    "key": "womun",
+    "gloss": "wall + moon",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tim-tāu",
+    "typed": "Tim-tāu",
+    "key": "timtau",
+    "gloss": "dream + tower",
+    "sex": null,
+    "given": "Tim"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ně-ko",
+    "typed": "Ně-ko",
+    "key": "neko",
+    "gloss": "snake + glory",
+    "sex": "f",
+    "given": "Ně"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Wǒ",
+    "typed": "Wǒ",
+    "key": "wo",
+    "gloss": "water",
+    "sex": null,
+    "given": "Wǒ"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pīn",
+    "typed": "Pīn",
+    "key": "pin",
+    "gloss": "flint",
+    "sex": null,
+    "given": "Pīn"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tong-lǎik",
+    "typed": "Tong-lǎik",
+    "key": "tonglaik",
+    "gloss": "dawn + light",
+    "sex": null,
+    "given": "Tong"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kík-we",
+    "typed": "Kík-we",
+    "key": "kikwe",
+    "gloss": "cliff + whale",
+    "sex": null,
+    "given": "Kík"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wo-pìh",
+    "typed": "Wo-pìh",
+    "key": "wopih",
+    "gloss": "wall + bridge",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lǒk-pîh",
+    "typed": "Lǒk-pîh",
+    "key": "lokpih",
+    "gloss": "road + peace",
+    "sex": null,
+    "given": "Lǒk"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Àh-tī",
+    "typed": "Àh-tī",
+    "key": "ahti",
+    "gloss": "ash + tree",
+    "sex": null,
+    "given": "Àh"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mi-khī",
+    "typed": "Mi-khī",
+    "key": "mikhi",
+    "gloss": "mill + hill",
+    "sex": null,
+    "given": "Mi"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mǒk-mung",
+    "typed": "Mǒk-mung",
+    "key": "mokmung",
+    "gloss": "smoke + moon",
+    "sex": null,
+    "given": "Mǒk"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Pāi-tǎk",
+    "typed": "Pāi-tǎk",
+    "key": "paitak",
+    "gloss": "fire; fly + dusk",
+    "sex": "f",
+    "given": "Pāi"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ték-ták",
+    "typed": "Ték-ták",
+    "key": "tektak",
+    "gloss": "tepui; table + stag",
+    "sex": null,
+    "given": "Ték"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tī-hók",
+    "typed": "Tī-hók",
+    "key": "tihok",
+    "gloss": "tree + salt",
+    "sex": null,
+    "given": "Tī"
+   }
+  },
+  {
    "culture": "hushkin",
    "world": 1,
    "id": "hushkin:0",
@@ -8740,6 +9232,18 @@
    "riders"
   ],
   [
+   "bird-people",
+   "hum_bird"
+  ],
+  [
+   "birdpeople",
+   "hum_bird"
+  ],
+  [
+   "birdperson",
+   "hum_bird"
+  ],
+  [
    "borunsa",
    "borunsa"
   ],
@@ -8924,6 +9428,18 @@
    "hum"
   ],
   [
+   "hum_bird",
+   "hum_bird"
+  ],
+  [
+   "hum_human",
+   "hum_human"
+  ],
+  [
+   "hum_toad",
+   "hum_toad"
+  ],
+  [
    "hush_kin",
    "hushkin"
   ],
@@ -8994,6 +9510,30 @@
   [
    "korona",
    "hum"
+  ],
+  [
+   "korona-bird",
+   "hum_bird"
+  ],
+  [
+   "korona-human",
+   "hum_human"
+  ],
+  [
+   "korona-toad",
+   "hum_toad"
+  ],
+  [
+   "korona_bird",
+   "hum_bird"
+  ],
+  [
+   "korona_human",
+   "hum_human"
+  ],
+  [
+   "korona_toad",
+   "hum_toad"
   ],
   [
    "kulaneva",
@@ -9226,6 +9766,18 @@
   [
    "timpar_kuran",
    "timpar"
+  ],
+  [
+   "toad-men",
+   "hum_toad"
+  ],
+  [
+   "toadman",
+   "hum_toad"
+  ],
+  [
+   "toadmen",
+   "hum_toad"
   ],
   [
    "tungang",
