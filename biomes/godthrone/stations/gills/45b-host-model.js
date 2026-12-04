@@ -32,7 +32,7 @@ const ICE={T:(x,z)=>{const m=marginZ(x),d=m-z;if(d<=0)return 0;
   return (38+Math.min(48,d*.012))*smooth(0,6,d)*(1-bare)*(1+.12*(fb(x*.002,z*.002,2,WORLD+94)-.5));},
  cliff:38};
 // QOL ḌRĀI: from the pool under the falls south out of the map, its bed graded (never climbing), 40-90 m into the flows
-const FALL=(function(){const x=SO.blood[0]+40,z=marginZ(SO.blood[0]+40)+2;return{x,z,top:0,foot:0,name:'The bloodfalls (Qol Ḍrāi\'s head): brine out of the ice, rusting as it falls'};})();
+const FALL=(function(){const x=SO.blood[0]+40,z=marginZ(SO.blood[0]+40)+2;return{x,z,top:0,foot:0,name:'The bloodfalls (Qol Drāi\'s head): brine out of the ice, rusting as it falls'};})();
 const QOL=(function(){const pts=KRELIEF.meander([FALL.x,FALL.z+70],[FALL.x+1600,FALL.z+9000],{amp:240,wave:1700,seed:KR.hash(WORLD,61,0,0x0D1)});
  return{pts};})();
 const _qd=[];{let s=0;for(let i=0;i<QOL.pts.length;i++){if(i)s+=Math.hypot(QOL.pts[i][0]-QOL.pts[i-1][0],QOL.pts[i][1]-QOL.pts[i-1][1]);_qd.push(s);}}

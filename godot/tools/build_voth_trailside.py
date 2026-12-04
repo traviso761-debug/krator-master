@@ -103,8 +103,8 @@ def _paint_driyan_bilingual_truce(alb: np.ndarray, rgh: np.ndarray, met: np.ndar
     draw_vothic_line_pil(dc, dh, "dhriyan voth .", (54, 250, S - 54, S // 2 - 36), ink_rgb=ink_v, mark_rgb=gold, h_val=228)
 
     # Lower half: 28-letter Shumari blade-alphabet
-    draw_shumari_line_pil(dc, dh, "ṣuton qappu .", (54, S // 2 + 38, S - 54, S // 2 + 230), blade_rgb=ink_s, thorn_rgb=gold, h_val=226)
-    draw_shumari_line_pil(dc, dh, "šubaru šu .", (54, S // 2 + 250, S - 54, S - 48), blade_rgb=ink_s, thorn_rgb=gold, h_val=226)
+    draw_shumari_line_pil(dc, dh, "suton qappu .", (54, S // 2 + 38, S - 54, S // 2 + 230), blade_rgb=ink_s, thorn_rgb=gold, h_val=226)
+    draw_shumari_line_pil(dc, dh, "shubaru shu .", (54, S // 2 + 250, S - 54, S - 48), blade_rgb=ink_s, thorn_rgb=gold, h_val=226)
 
     alb[:] = np.asarray(im, np.float32) / 255.0
     h[:] += (np.asarray(hm, np.float32) / 255.0 - 0.5) * 0.90

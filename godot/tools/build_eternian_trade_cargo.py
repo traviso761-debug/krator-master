@@ -291,7 +291,7 @@ def register_eternian_cargo_tiles(tile_lib: Dict[str, TC.TileData]) -> None:
         dc.rectangle([10, 10, s - 10, s - 10], fill=_rgb_u8("#18171f"), outline=_rgb_u8("#e5cf78"), width=7)
         dh.rectangle([10, 10, s - 10, s - 10], fill=120, outline=228, width=7)
         draw_shumari_line_pil(
-            dc, dh, "šumari . yusar",
+            dc, dh, "shumari . yusar",
             (18, 26, s - 18, s * 0.50), blade_rgb=_rgb_u8("#e5cf78"), thorn_rgb=_rgb_u8("#b82924"), h_val=234,
         )
         draw_eternian_board_pil(

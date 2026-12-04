@@ -630,7 +630,7 @@ const MAR_PIERS = [
  { name: 'Guarfa de Kren', key: 'vern_crane_wharf', x: 56, z: coastZ(56) - 2.4, ry: Math.PI },
  { name: 'Piar de Marchondaz Guesta', key: 'vern_pier', x: 86, z: coastZ(86) - 9.8, ry: Math.PI },
  { name: 'Piar de Marchondaz Esta', key: 'vern_pier', x: 118, z: coastZ(118) - 9.8, ry: Math.PI },
- { name: 'Landiñ de Fix', key: 'vern_fish_landing', x: 194, z: coastZ(194) - 4.5, ry: Math.PI },
+ { name: 'Landiny de Fix', key: 'vern_fish_landing', x: 194, z: coastZ(194) - 4.5, ry: Math.PI },
  { name: 'Piar de Xedaz', key: 'vern_pier', x: 226, z: coastZ(226) - 9.8, ry: Math.PI },
  { name: 'Guarfa de Rropa', key: 'vern_crane_wharf', x: 256, z: coastZ(256) - 2.4, ry: Math.PI },
  { name: 'Piar de Rropa', key: 'vern_pier', x: 288, z: coastZ(288) - 9.8, ry: Math.PI }

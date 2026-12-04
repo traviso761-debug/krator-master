@@ -2,7 +2,7 @@
 // the Dream Road from the monastery. The page is Xanadu's, as the isle's is: window.CITY skips the kit sheet's showcase; no sheet
 // rows; the site places itself (src/89zaa, targets/summit/89zad, src/90ad, src/90ae). TITLE is read by build.py for the page <title>.
 window.CITY=true;window.CITY_BUILD='azure-dream-summit';   /* the page's name in core/host and core/tags */
-const TITLE='Grēṭ-Āil — the summit and the High Kora';
+const TITLE='Grēt-Āil — the summit and the High Kora';
 XA.families=()=>[];
 const XA_EXTRA=[];
 const SITES=[];

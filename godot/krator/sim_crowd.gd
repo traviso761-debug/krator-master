@@ -1967,7 +1967,7 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 			],
 		},
 		{
-			"id": "sw_priest_1", "label": "Jamṭōkku Six-Moons Priestess",
+			"id": "sw_priest_1", "label": "Jamtōkku Six-Moons Priestess",
 			"people": "jimjam", "tier": "astronomer_priest", "body": "mpfb_female", "seed": 4104,
 			"role_act": "observe",
 			"night": [
@@ -2310,7 +2310,7 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 			],
 		},
 		{
-			"id": "sw_town_cempu_2", "label": "Karavan-Peṭ Upland Townsman",
+			"id": "sw_town_cempu_2", "label": "Karavan-Pet Upland Townsman",
 			"people": "jimjam", "tier": "cempu_townsfolk", "body": "mpfb_female", "seed": 4210,
 			"day": [
 				_wp(Vector3(2.2, y_tw, 176.0), 4.5, "idle", true, Vector3(0.0, 20.0, 91.0)),
@@ -2377,7 +2377,7 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 			],
 		},
 		{
-			"id": "sw_town_monk_1", "label": "Visiting Monk-Pilgrim in Karavan-Peṭ",
+			"id": "sw_town_monk_1", "label": "Visiting Monk-Pilgrim in Karavan-Pet",
 			"people": "jimjam", "tier": "visiting_monk_scholar", "body": "mpfb_female", "seed": 4215,
 			"hold": {"R": "book"}, "role_act": "monk",
 			"day": [
@@ -2946,13 +2946,13 @@ static func _build_dialogue_db() -> Dictionary:
 		"sw_astro_royal_1": {
 			"talk_name": "Senior Astrologer Vasanti",
 			"day": [
-				"By daylight we cross-check last night's transit timings against the Ephemeris Library's three-century Jamṭōkku block-seals.",
+				"By daylight we cross-check last night's transit timings against the Ephemeris Library's three-century Jamtōkku block-seals.",
 				"A fraction of an arcsecond looks harmless on paper until a sea-captain steers by it six months later.",
-				"Come find me by the Sacred Hearth after sundown when Vīkku and Tarṭīn clear Giant's limb.",
+				"Come find me by the Sacred Hearth after sundown when Vīkku and Thartīn clear Giant's limb.",
 			],
 			"night": [
 				"Hold your lantern low before you climb—one stray glare spoils an hour of dark-adapted sight on the upper deck.",
-				"Tonight Vīkku and Tarṭīn cross the limb of Giant within four minutes of the old Jamṭōkku tables.",
+				"Tonight Vīkku and Thartīn cross the limb of Giant within four minutes of the old Jamtōkku tables.",
 				"Three hundred years of brass and glass, and the moons still keep us honest.",
 			],
 		},
@@ -2960,22 +2960,22 @@ static func _build_dialogue_db() -> Dictionary:
 			"talk_name": "Brother Jamyang · Visiting Monk",
 			"day": [
 				"At Longsong we measure time by what must be slowed; up here at three thousand eight hundred meters, you measure it by six moons racing at once.",
-				"My abbot sent me to reconcile your Tarṭīn eclipse ledger against our Hall of Hours chronicle in the Ephemeris Scriptorium.",
+				"My abbot sent me to reconcile your Thartīn eclipse ledger against our Hall of Hours chronicle in the Ephemeris Scriptorium.",
 			],
 			"night": [
 				"Warm your hands at the Sacred Hearth first—ink freezes right in the nib above the second stair landing!",
 				"At Longsong we measure time by what must be held still; under Skywatch's night sky, six moons turn the heavens like a clockwork loom.",
-				"My abbot sent me to match your Tarṭīn eclipse tables to our Hall of Hours chronicle.",
+				"My abbot sent me to match your Thartīn eclipse tables to our Hall of Hours chronicle.",
 			],
 		},
 		"sw_ephem_1": {
 			"talk_name": "Ephemerist Madhava",
 			"day": [
-				"Do not trust yesterday's almanac for Ḍē—twelve hours round Giant means she rises twice before a mule caravan clears the pass.",
+				"Do not trust yesterday's almanac for Dē—twelve hours round Giant means she rises twice before a mule caravan clears the pass.",
 				"All afternoon in the Scholars' Cloister we reduce parallax tables so the evening watch starts clean.",
 			],
 			"night": [
-				"Do not trust yesterday's almanac for Ḍē—twelve hours round Giant means she rises twice before a mule caravan clears the pass.",
+				"Do not trust yesterday's almanac for Dē—twelve hours round Giant means she rises twice before a mule caravan clears the pass.",
 				"See the shuttered red glass on my lamp? Enough glow to read a vernier scale by the fire, never enough to blind a refractor.",
 			],
 		},
@@ -2998,21 +2998,21 @@ static func _build_dialogue_db() -> Dictionary:
 				"From this south torana parapet you stand above a full negative horizon—every star and storm sets below our feet.",
 			],
 			"night": [
-				"By day I trace sunspots on smoked mica; by night I watch Giant's shadow swallow Ṭū-Ḍē like a snuffed wick.",
+				"By day I trace sunspots on smoked mica; by night I watch Giant's shadow swallow Tū-Dē like a snuffed wick.",
 				"From this torana parapet you have a full negative horizon—even the low stars set below our sandals.",
 			],
 		},
 		"sw_monk_visit_2": {
 			"talk_name": "Sister Choden · Star-Chronicler",
 			"lines": [
-				"Your Jamṭōkku block-seals record a double transit of Rastu and Sinḍar in the very week our Order sealed the Seventh Door.",
+				"Your Jamtōkku block-seals record a double transit of Rastu and Sindar in the very week our Order sealed the Seventh Door.",
 				"History without ephemerides is rumor; stars do not flatter kings.",
 			],
 		},
 		"sw_priest_2": {
 			"talk_name": "Priest Devaraj",
 			"day": [
-				"Even at midday someone tends the Sacred Hearth coals so climbers coming up from Karavan-Peṭ find living fire.",
+				"Even at midday someone tends the Sacred Hearth coals so climbers coming up from Karavan-Pet find living fire.",
 				"Count the risers on the Grand Canyon Stairway if your breath gives out—one step for each day of the half-year.",
 			],
 			"night": [
@@ -3024,11 +3024,11 @@ static func _build_dialogue_db() -> Dictionary:
 			"talk_name": "Master Vaidyanath",
 			"day": [
 				"Afternoons belong to camel-hair brushes and lens tissue—mountain dust is the sworn enemy of crown flint.",
-				"Come back to the East Terrace after twilight and I'll let you sight Ḍē's sulfur plumes through the Lunar Refractor yourself.",
+				"Come back to the East Terrace after twilight and I'll let you sight Dē's sulfur plumes through the Lunar Refractor yourself.",
 			],
 			"night": [
 				"Step right up to the Lunar Refractor eyepiece—press your brow to the brass cup and let your eye settle.",
-				"You can make out the volcanic plumes on Ḍē and the vitriol cloud-bands on Fōr-Ḍē with the naked doublet tonight.",
+				"You can make out the volcanic plumes on Dē and the vitriol cloud-bands on Fōr-Dē with the naked doublet tonight.",
 				"Just don't lean on the counterweight arm; I spent all dusk zeroing the right-ascension worm gear.",
 			],
 		},
@@ -3067,7 +3067,7 @@ static func _build_dialogue_db() -> Dictionary:
 		"sw_priest_3": {
 			"talk_name": "Cantor Savitri",
 			"lines": [
-				"Seven sister worlds round our sun: scorched Āshu, twin Rastu and Sinḍar, bright Vēlu, banded Kraun, cyan Furostu, and tilted Vanḍiraru.",
+				"Seven sister worlds round our sun: scorched Āshu, twin Rastu and Sindar, bright Vēlu, banded Kraun, cyan Furostu, and tilted Vandiraru.",
 				"We sing their mean motions so novices never drop a decimal when copying the tables.",
 			],
 		},
@@ -3088,11 +3088,11 @@ static func _build_dialogue_db() -> Dictionary:
 			"talk_name": "Heliographer Keshav",
 			"day": [
 				"Wind never really stops on the high catwalk, yet the basalt pier anchored into the spire core doesn't tremor a hair's breadth.",
-				"From up here you can trace the whole caravan road winding out of Karavan-Peṭ.",
+				"From up here you can trace the whole caravan road winding out of Karavan-Pet.",
 			],
 			"night": [
 				"Wind never really stops on the crown catwalk, yet the basalt pier under the dome doesn't tremor a hair's breadth.",
-				"Look down toward Karavan-Peṭ—their hooded bazaar lanterns look like a fallen constellation of their own.",
+				"Look down toward Karavan-Pet—their hooded bazaar lanterns look like a fallen constellation of their own.",
 			],
 		},
 
@@ -3155,7 +3155,7 @@ static func _build_dialogue_db() -> Dictionary:
 			"talk_name": "Govind · Resin Purveyor",
 			"lines": [
 				"Clear pine pitch and optical balsam for cementing lens doublets, plus goldroot for aching knees.",
-				"Whether you're grinding glass or driving pack-mules, Karavan-Peṭ has your cure.",
+				"Whether you're grinding glass or driving pack-mules, Karavan-Pet has your cure.",
 			],
 		},
 		"sw_town_gardener_1": {
@@ -3176,7 +3176,7 @@ static func _build_dialogue_db() -> Dictionary:
 			"talk_name": "Rajan · Upland Chai-Seller",
 			"day": [
 				"Fresh morning kettle—yak butter, crushed ginger, black leaf, and a pinch of green cardamom!",
-				"Take a cup for the road before the noon caravan clogs Mirkeṭṭu-Mārkeṭṭu.",
+				"Take a cup for the road before the noon caravan clogs Mirkettu-Mārkettu.",
 			],
 			"night": [
 				"Boiling night-watch masala chai—step in close to the tavern coals before your eyelashes frost over!",
@@ -3184,7 +3184,7 @@ static func _build_dialogue_db() -> Dictionary:
 			],
 		},
 		"sw_town_cempu_2": {
-			"talk_name": "Devaki · Karavan-Peṭ Townsfolk",
+			"talk_name": "Devaki · Karavan-Pet Townsfolk",
 			"lines": [
 				"Born under the shadow of the Spire, and I still stop in the street when all six moons clear the ridge together.",
 				"If you're looking for lodging, the Caravanserai courtyard on the east side still has dry stalls.",
@@ -3200,7 +3200,7 @@ static func _build_dialogue_db() -> Dictionary:
 		"sw_town_xanadu_1": {
 			"talk_name": "Factor Shen · Xanadu Guild",
 			"lines": [
-				"Brick tea from the Oidong terraces and raw silk from Xanadu—forty-two days on the hoof to reach Mirkeṭṭu-Mārkeṭṭu.",
+				"Brick tea from the Oidong terraces and raw silk from Xanadu—forty-two days on the hoof to reach Mirkettu-Mārkettu.",
 				"Our sea-factors buy the Priory's syzygy tables in bulk; accurate tide forecasts save whole merchant fleets.",
 			],
 		},
@@ -3405,7 +3405,7 @@ static func _build_dialogue_db() -> Dictionary:
 				"Four seasons of three weeks each—eighty-four days from frost-ploughing back to winter stubble.",
 			],
 			"night": [
-				"Skywatch has higher air, I'll grant them, but our roof observatory still catches Tarṭīn clearing the canyon rim to the second.",
+				"Skywatch has higher air, I'll grant them, but our roof observatory still catches Thartīn clearing the canyon rim to the second.",
 				"Every star-sighting anchors the Order's calendar against drift beneath the rock.",
 			],
 		},

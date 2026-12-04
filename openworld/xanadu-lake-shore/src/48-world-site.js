@@ -35,13 +35,13 @@ var SITE_SPEC={region:'xanadu-lake-shore',world:1191569,bridges:{culture:'xanadu
      bundle lacks until the all-builds rebuild (kits/xanadu/extra/88g, src/87c's lighthouse is in it but no hamlet row lays
      it): the plan's owed, the villages stand meanwhile */
   sxanlkwestisle01:{culture:'xanadu',hamlets:[
-   {id:'west-isle-n',name:'Wesṭ-Āil',culture:'xanadu-fishing',focus:'fishing',near:[0,-900],look:1500,pop:240},
-   {id:'west-isle-s',name:'Wesṭ-Āil (south landing)',culture:'xanadu-fishing',focus:'fishing',near:[0,900],look:1500,pop:160}]},
+   {id:'west-isle-n',name:'West-Āil',culture:'xanadu-fishing',focus:'fishing',near:[0,-900],look:1500,pop:240},
+   {id:'west-isle-s',name:'West-Āil (south landing)',culture:'xanadu-fishing',focus:'fishing',near:[0,900],look:1500,pop:160}]},
   /* Lāiṭ-Hāus (200) and Bē-Āil (300) (2026-11-23, after their hold: one village at their people did not fit the isle at 1:1, the
      bake leaving 18 and 23 houses unplaced): each two villages at its two ends, as Wesṭ-Āil is, half its people each (PROPOSED) */
   sxanlkeastisle01:{culture:'xanadu',hamlets:[
-   {id:'east-isle-n',name:'Lāiṭ-Hāus',culture:'xanadu-fishing',focus:'fishing',near:[0,-500],look:900,pop:100},
-   {id:'east-isle-s',name:'Lāiṭ-Hāus (the light landing)',culture:'xanadu-fishing',focus:'fishing',near:[0,500],look:900,pop:100}]},
+   {id:'east-isle-n',name:'Lāit-Hāus',culture:'xanadu-fishing',focus:'fishing',near:[0,-500],look:900,pop:100},
+   {id:'east-isle-s',name:'Lāit-Hāus (the light landing)',culture:'xanadu-fishing',focus:'fishing',near:[0,500],look:900,pop:100}]},
   sxanlkbayisle01:{culture:'xanadu',hamlets:[
    {id:'bay-isle-n',name:'Bē-Āil',culture:'xanadu-fishing',focus:'fishing',near:[0,-500],look:900,pop:160},
    {id:'bay-isle-s',name:'Bē-Āil (the ponds landing)',culture:'xanadu-fishing',focus:'fishing',near:[0,500],look:900,pop:140}]},
@@ -53,7 +53,7 @@ var SITE_SPEC={region:'xanadu-lake-shore',world:1191569,bridges:{culture:'xanadu
   sxanrimfarm01:{culture:'xanadu',hamlets:[
    {id:'rim-farm',name:'Rim-Phārm',focus:'farming',near:[0,0],link:[700,660],look:1500,pop:240}]},
   sxanwestroad01:{culture:'xanadu',hamlets:[
-   {id:'west-road',name:'Wesṭ-Rōḍ',focus:'farming',near:[0,0],link:[985,174],look:1500,pop:400}]}}};
+   {id:'west-road',name:'West-Rōd',focus:'farming',near:[0,0],link:[985,174],look:1500,pop:400}]}}};
 /* the lake's fishers' row, as openworld/xanadu-oidong-highrift/src/48-world-site.js defines it for Kirstabal's lake (K6), key for
    key: the Xanadu row with the dugouts' boat sheds and the fish racks with their smokehouse, the racks a pending box (xh_fish_racks)
    because kits/xanadu's xa_fish_racks is opt-in and not in XAK. Both copies fold into core/hamlet's Xanadu row at the all-builds

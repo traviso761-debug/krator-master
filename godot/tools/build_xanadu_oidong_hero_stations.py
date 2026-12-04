@@ -73,7 +73,7 @@ XAN_C: Dict[str, str] = {
 XAN_CONS: List[Tuple[str, str, Optional[str]]] = [
     ("k", "k", None), ("kh", "k", XAN_ASP), ("g", "g", None), ("gh", "g", XAN_ASP), ("ṅ", "ṅ", None),
     ("c", "c", None), ("ch", "c", XAN_ASP), ("j", "j", None), ("jh", "j", XAN_ASP), ("ñ", "ñ", None),
-    ("ṭ", "t", XAN_RET), ("ṭh", "t", XAN_RET + " " + XAN_ASP), ("ḍ", "d", XAN_RET), ("ḍh", "d", XAN_RET + " " + XAN_ASP), ("ṇ", "n", XAN_RET),
+    ("ṭ", "t", XAN_RET), ("th", "t", XAN_RET + " " + XAN_ASP), ("ḍ", "d", XAN_RET), ("dh", "d", XAN_RET + " " + XAN_ASP), ("ṇ", "n", XAN_RET),
     ("t", "t", None), ("th", "t", XAN_ASP), ("d", "d", None), ("dh", "d", XAN_ASP), ("n", "n", None),
     ("p", "p", None), ("ph", "p", XAN_ASP), ("b", "b", None), ("bh", "b", XAN_ASP), ("m", "m", None),
     ("y", "y", None), ("r", "r", None), ("l", "l", None), ("w", "w", None),

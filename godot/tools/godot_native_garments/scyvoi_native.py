@@ -1379,7 +1379,7 @@ SCYVOI_TIER_LABELS = {
     "gol_trigon_horse_archer":   "Göl-Borunsa Trigon Horse-Archer",
     "baelu_redoubt_warden":      "Baelu Fire-Redoubt Warden",
     "chariot_fire_lancer":       "Borunsa Chariot Fire-Lancer",
-    "sinsun_drum_gladiator":     "Sinsun-Uç Drum Arena Veteran",
+    "sinsun_drum_gladiator":     "Sinsun-Uch Drum Arena Veteran",
     "fort_ebon_iron_cataphract": "Fort Ebon Salvage-Steel Cataphract",
     "ember_oracle_kam":          "Borunsa Ember-Oracle Kam Shaman",
     "borunsa_vardo_khan":        "Borunsa Chief's Vardo Khagan",
@@ -1915,7 +1915,7 @@ def build_scyvoi_for_sex(sex: str) -> List[Dict[str, Any]]:
     t9_helm = pf.forged_galea(f"scv_{sex}_drum_arena_helm", p_bronze, p_t3_scute, crest_paint=p_t8_crest,
                               cheek_guards=True, squared_cheeks=True, neck_guard=True, brow_peak=True, brow_f=0.63)
     _tag_pbr(t9_helm[0], metallic=0.91, roughness=0.29, relief="watered_fluted")
-    entries.append(_scv_compile(f"scv_{sex}_drum_arena_helm", "Sinsun-Uç Open-Cheek Crested Drum Arena Helm", "head",
+    entries.append(_scv_compile(f"scv_{sex}_drum_arena_helm", "Sinsun-Uch Open-Cheek Crested Drum Arena Helm", "head",
                                 t9_helm, covers_hair=True))
 
     # torso: `gladiator_harness` (`m` `open_torso=True` asym salamander pauldron + Voth purple silk sash; `f` bronze-scale battle-halter `open_torso=False` + purple sash)
@@ -2347,7 +2347,7 @@ def _build_people_entry() -> Dict[str, Any]:
         "note": (
             "Semi-nomadic Borunsa fire-steppe confederations of the SE Crater-Drylands (-391 m, 1.68 atm; LORE.md §6.12, §6.17; "
             "Boruntun Turkish-Jurchen tongue): salamander wranglers, Baelu redoubt wardens, Demir-Borunsa Fort Ebon salvage-steel "
-            "cataphracts, Göl-Borunsa horse-archers, Sinsun-Uç Drum gladiators, and Chief's Vardo Khagans (12 symmetric M+F tiers)."
+            "cataphracts, Göl-Borunsa horse-archers, Sinsun-Uch Drum gladiators, and Chief's Vardo Khagans (12 symmetric M+F tiers)."
         ),
         "scale": 1.0,
         "ancestry": {

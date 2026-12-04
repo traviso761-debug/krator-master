@@ -115,6 +115,12 @@ function pathCultures(rel) {
   return out;
 }
 
+/* a record's typed form, part by part: a hyphen's plain-ASCII part is English (Veḷḷai-White), not a page spelling, so its t and d
+   are not the dental ones and it stays as written */
+function typedParts(word, rec) {
+  return word.split('-').map(p => (/[^\x00-\x7f]/.test(p) ? names().typed(p, rec) : p)).join('-');
+}
+
 /* the proposal for one word: {form, culture, how} or {uncovered: [letters]}. near: cultures the words beside it resolved to
    ({line: [...], file: [...]}, most votes first). A word with vowel marks only changes only when a record's list spells it and
    that record maps plain letters (the dental t d of Xanadui, Jamṭōkku, Glazier: Tirī > Thirī), how 'dental'. */
@@ -123,7 +129,7 @@ function propose(word, rel, near) {
   const byWord = [...(index().get(word.toLowerCase()) || [])];
   if (!sp.length) {
     for (const c of byWord) {
-      const f = N.typed(word, N.CULTURES[c]);
+      const f = typedParts(word, N.CULTURES[c]);
       if (f !== word) return { form: f, culture: c, how: 'dental' };
     }
     return { form: word, culture: byWord[0] || null, how: 'plain' };
@@ -134,10 +140,10 @@ function propose(word, rel, near) {
   near = near || {};
   for (const [how, list] of [['list', byWord], ['line', near.line || []], ['file', near.file || []], ['path', byPath]]) {
     const c = list.find(covers);
-    if (c) return { form: N.typed(word, N.CULTURES[c]), culture: c, how };
+    if (c) return { form: typedParts(word, N.CULTURES[c]), culture: c, how };
   }
   const only = Object.keys(TB.cov).filter(covers);
-  if (only.length === 1) return { form: N.typed(word, N.CULTURES[only[0]]), culture: only[0], how: 'letters' };
+  if (only.length === 1) return { form: typedParts(word, N.CULTURES[only[0]]), culture: only[0], how: 'letters' };
   const miss = sp.filter(ch => !Object.keys(TB.union).some(k => k.indexOf(ch) >= 0));
   if (miss.length) return { uncovered: miss, culture: byWord[0] || byPath[0] || null };
   return { form: N.typed(word, { typed: TB.union }), culture: byWord[0] || byPath[0] || null, how: 'union' };
@@ -211,16 +217,17 @@ function mask(text, kind) {
 /* the key a string value sits under, and whether the string is itself a key: col..end is the word; the string around it is
    found on the mask (M, at: the word's offset in the text, ls: the line's), its quotes taken as the edges */
 function keyOf(line, col, end, M, at, ls) {
+  let quote = null;
   if (M) {
     let a = col, b = end;
     while (a > 0 && M[ls + a - 1] === 'S') a--;
     while (b < line.length && M[ls + b] === 'S') b++;
-    col = a; end = b;
+    col = a; end = b; quote = line.charAt(a) || null;   /* the mask marks the opening quote S too */
   }
   const before = line.slice(0, col), after = line.slice(end);
   const m = /(["']?)([A-Za-z_$][\w$]*)\1\s*[:=]\s*\[?\s*["'`]?$/.exec(before);
   const isKey = /^["'`]?\s*:(?!:)/.test(after) && !/[?]\s*["'`]?$/.test(before);
-  return { key: m ? m[2] : null, isKey };
+  return { key: m ? m[2] : null, isKey, quote };
 }
 const IDENT_KEYS = /^(id|ids|key|keys|seed|slug|ref|refs|uid|tid|cid|sid|culture|tongue_id|file|path|src|url|res)$/i;
 const DOC_KEYS = /^(note|notes|about|why|comment|_comment|todo|doc|docs|source|sources|desc_dev)$/i;
@@ -268,6 +275,7 @@ function scanText(rel, text) {
       const k = keyOf(line, col, col + w.length, M, at, ls);
       if (k.key && DOC_KEYS.test(k.key)) h.group = 'b';
       h.key = k.key || (k.isKey ? '(object key)' : null);
+      if (k.quote && /['"]/.test(k.quote)) h.quote = k.quote;
       if (h.group === 'a' && !h.hold) {
         if (own) h.hold = 'owner:' + own;
         else if (ctx === ' ' && kind !== 'd') h.hold = 'code';
@@ -349,17 +357,20 @@ function report(R) {
 }
 
 /* ---------- applying ---------- */
-function apply(hitsFile) {
+function apply(hitsFile, root) {
+  root = root || ROOT;
   const R = JSON.parse(fs.readFileSync(hitsFile, 'utf8')), by = {};
   R.hits.filter(h => h.apply && h.group === 'a' && h.proposed && h.proposed !== h.word && !CANON.some(re => re.test(h.file)) && !owner(h.file))
     .forEach(h => (by[h.file] = by[h.file] || []).push(h));
   let n = 0;
   Object.keys(by).forEach(rel => {
-    const full = path.join(ROOT, rel), lines = fs.readFileSync(full, 'utf8').split('\n');
+    const full = path.join(root, rel), lines = fs.readFileSync(full, 'utf8').split('\n');
     by[rel].sort((a, b) => b.line - a.line || b.col - a.col).forEach(h => {
       const s = lines[h.line - 1], i = h.col - 1;
       if (s.substr(i, h.word.length) !== h.word) { console.log('moved, skipped: ' + rel + ':' + h.line + ' ' + h.word); return; }
-      lines[h.line - 1] = s.slice(0, i) + h.proposed + s.slice(i + h.word.length); n++;
+      /* a digraph apostrophe (Shumari ʾ, Kimr ʼ) inside a string quoted with ' is escaped, or it would close the string */
+      const rep = h.quote && h.proposed.indexOf(h.quote) >= 0 ? h.proposed.split(h.quote).join('\\' + h.quote) : h.proposed;
+      lines[h.line - 1] = s.slice(0, i) + rep + s.slice(i + h.word.length); n++;
     });
     fs.writeFileSync(full, lines.join('\n'), 'utf8');
   });

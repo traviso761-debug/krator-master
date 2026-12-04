@@ -49,7 +49,7 @@ func site_title() -> String:
 
 
 func site_subtitle() -> String:
-	return "T2 Hatun Puna (+3,751 m) · Guari Core, Umapampa-Pēṭṭai & Double Bright / Cinder-Split Sanctuary"
+	return "T2 Hatun Puna (+3,751 m) · Guari Core, Umapampa-Pēttai & Double Bright / Cinder-Split Sanctuary"
 
 
 func _setup_world() -> void:
@@ -174,7 +174,7 @@ func site_pois() -> Array:
 	var out: Array = [
 		{"label": "Morning panorama over 4.5k Umapampa", "hour": 8.4, "eye": Vector3(-340.0, y0 + 185.0, 320.0), "target": Vector3(40.0, y0 + 6.0, -35.0)},
 		{"label": "Central Plaza — Hatun Puna Hall & Eastern Almanac Press", "hour": 10.5, "eye": Vector3(-36.0, y0 + 9.0, 26.0), "target": Vector3(24.0, y0 + 5.0, -34.0)},
-		{"label": "Jimjamite Quarter (Umapampa-Pēṭṭai) banded lime & copper cupolas", "hour": 14.2, "eye": Vector3(58.0, y.call(58.0, -38.0) + 3.4, -38.0), "target": Vector3(115.0, y.call(115.0, -95.0) + 6.0, -95.0)},
+		{"label": "Jimjamite Quarter (Umapampa-Pēttai) banded lime & copper cupolas", "hour": 14.2, "eye": Vector3(58.0, y.call(58.0, -38.0) + 3.4, -38.0), "target": Vector3(115.0, y.call(115.0, -95.0) + 6.0, -95.0)},
 	]
 	var hearth := _find_laid_rec("fixed", "um.hearth.eightyone")
 	if not hearth.is_empty():

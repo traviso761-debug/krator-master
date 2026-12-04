@@ -47,7 +47,7 @@
  "onWater": true,
  "drawn": false,
  "river": {
-  "name": "Swīṭ Siṭrīm",
+  "name": "Swīt Sitrīm",
   "join": "r_pher_swit",
   "over": true,
   "mouth_first": true,

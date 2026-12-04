@@ -19,7 +19,7 @@ const RIVER_FALLS=WATER.fallsOf(RIVER,{steep:.3,minDrop:5,fit:true}).map(f=>WATE
 RIVER_FALLS.forEach(F=>{const D=WATER.drawFall(F,{color:lin(0xe4eeec),opacity:.9,rows:24,cols:6,spray:'drop',envMapIntensity:.25,renderOrder:3});D.mesh.userData.inspectLabel='The chasm\'s falls';if(D.plunge)D.plunge.userData.inspectLabel='The chasm\'s falls';});
 // the milky pools: one in each live gill's floor at its middle, at the floor's own height
 const GILL_POOLS=SG.L.gills.filter(g=>g.alive).map((g,i)=>{const a=(g.a0+g.a1)/2,x=g.c[0]+Math.cos(a)*g.r,z=g.c[1]+Math.sin(a)*g.r;
- const S=WATER.spring({key:'gills-pool-'+g.id,name:'A milky pool (Bhlo-wāṭar) in '+g.id,x,z,r:Math.min(9,g.w*.22),level:terrainH(x,z)+.25,temp:.45,mineral:'sinter',milky:.85,boil:0,kind:'pool'});
+ const S=WATER.spring({key:'gills-pool-'+g.id,name:'A milky pool (Bhlo-wātar) in '+g.id,x,z,r:Math.min(9,g.w*.22),level:terrainH(x,z)+.25,temp:.45,mineral:'sinter',milky:.85,boil:0,kind:'pool'});
  const D=WATER.drawSpring(S,{THREE,scene,mats:new Map()});D.mesh.userData.inspectLabel=S.name;return{S,D,x,z,y:terrainH(x,z)+.25};});
 if(XQ_ON('breakup')){WATER.breakupAll();WATER.breakupFlows();}
 window._water={pool:!!POOL_DRAW,river:!!RIVER_DRAW,falls:RIVER_FALLS.length,gillPools:GILL_POOLS.length};

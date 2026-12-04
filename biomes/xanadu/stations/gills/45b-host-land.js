@@ -50,7 +50,7 @@ const FIELD_RAW={
  upland:(x,z)=>clamp((terrainH(x,z)-3000)/1800,0,1),
  flow:(x,z)=>{const c=STATION_GILLS.chasm(x,z);return c?clamp(smooth(80,6,c.dv)*(c.u<=STATION_GILLS.U0?1:0),0,1):0;},
  mist:(x,z)=>{const c=STATION_GILLS.chasm(x,z);if(!c)return 0;return clamp(Math.max(smooth(620,60,c.dh),.9*smooth(200,25,c.dv)*smooth(-3200,STATION_GILLS.U0,c.u)),0,1);}};
-const LAND={station:'gills',label:'Alph\'s head: the White Gills (Wāiṭ Gīl)',
+const LAND={station:'gills',label:'Alph\'s head: the White Gills (Wāit Gīl)',
  hint:'Alph\'s head on the twins\' Xanadu side: ring gills that breathe once a day at the giant\'s nod (Bhlo, the out-breath; Suq, the in-breath), squat white breath pipes (Phlū) out of the glacier\'s edge, the chasm where the Sacred River is forced up on the breath (Ālph-bi Bhlo), the Vale\'s wildwood at the foot',
  sd:(x,z)=>1e4,lake:false,waterY:-1e4,R:3300,dome:false,belt:null,snowH:5700,bands:{upland:[3000,4800]},
  feetOwed:691/*2026-11-03 re-measured after the feet tolerance and the quaternion fix*/,fruitAll:false,   /* 2026-11-03, SwiftShader: the kit's floor clusters (grass, clubmoss, mushroom, blade, lobe...) scatter round a masked centre onto this flank's slopes, up to 4.7 m off the drawn ground; the kit's to fix (60), ratchet down */

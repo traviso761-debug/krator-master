@@ -816,7 +816,7 @@ def band_farport_pelagic_nacre() -> Callable[[int, int], Dict[str, Any]]:
     return _fn
 
 
-def band_yusar_shumari_inlay(shumari_text: str = "šumari . yusar", bg_hex: str = "#1a181e", gold_hex: str = "#e5cf78") -> Callable[[int, int], Dict[str, Any]]:
+def band_yusar_shumari_inlay(shumari_text: str = "shumari . yusar", bg_hex: str = "#1a181e", gold_hex: str = "#e5cf78") -> Callable[[int, int], Dict[str, Any]]:
     """Carcosa / Yusar / Shumar obsidian & pale-electrum gold band w/ 28-letter Shumari blade-script."""
     def _fn(sh_h: int, W: int) -> Dict[str, Any]:
         col_im = Image.new("RGB", (W, sh_h), _hex_u8(bg_hex))
@@ -1465,7 +1465,7 @@ def build_upgraded_21_props(existing_records: Dict[str, Dict[str, Any]]) -> Dict
     yusar_mats = [
         {"color": "#d6dce4", "metallic": 0.96, "roughness": 0.16, "pattern": "shumari/shamshir-watered-steel", "pat_mix": 0.38},
         {"color": "#e5cf78", "metallic": 0.95, "roughness": 0.19, "library": "metal.gold", "relief": "watered_fluted"},
-        {"custom_band_fn": band_yusar_shumari_inlay("šumari . qappu . yusar", "#17161c", "#e5cf78")},
+        {"custom_band_fn": band_yusar_shumari_inlay("shumari . qappu . yusar", "#17161c", "#e5cf78")},
         {"color": "#8c1d1c", "metallic": 0.00, "roughness": 0.22, "pattern": "shumari/urushi-crimson-lamellar", "pat_mix": 0.45},
         {"color": "#5ef0ff", "metallic": 0.04, "roughness": 0.12, "emissive": "#5ef0ff", "emissive_energy": 2.6, "relief": ""},
     ]

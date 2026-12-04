@@ -72,10 +72,10 @@
   // planetary nebula (pn: RA, dec, radius in degrees), a dying member's shell (2 degrees: the owner, 2026-10-27, from 3)
   cluster:{ra:270, dec:-30, core:25, reach:60, dust:100, pn:[255,-36,2.0]},
   // Jimjam's calendar for display (3.1): Earth's months, Jimjam-ized; Jimjam's weekdays and number words (LORE 6.14)
-  months:['Janavari','Pepravari','Mārccu','Ēpral','Mē','Jūn','Julai','Ākasṭu','Ceppaṭampar','Akṭōpar','Navampar','Ṭicampar'],
+  months:['Janavari','Pepravari','Mārccu','Ēpral','Mē','Jūn','Julai','Ākastu','Ceppatampar','Aktōpar','Navampar','Ticampar'],
   monthDays:[31,28,31,30,31,30,31,31,30,31,30,31],
-  weekdays:['Sanḍē','Manḍē','Ṭyūsḍē','Vensḍē','Tarsḍē','Firaiḍē',"Sa'arḍē"],
-  numbers:['Van','Ṭū','Tirī','Fōr','Faiv','Siks','Cevan','Eyiṭ','Nain','Ṭen','Ilevan','Ṭvelv','Tarṭīn']};
+  weekdays:['Sandē','Mandē','Tyūsdē','Vensdē','Tharsdē','Firaidē',"Sa'ardē"],
+  numbers:['Van','Tū','Thirī','Fōr','Faiv','Siks','Cevan','Eyit','Nain','Ten','Ilevan','Tvelv','Thartīn']};
  // lowbias32: the same bits as the cloud deck's and the GLSL sky's hash
  const hash=A.skyHash=(x,y,s)=>{let h=(Math.imul(x,1597334677)^Math.imul(y,-482951495)^Math.imul(s,-1640531527))>>>0;
   h=(h^(h>>>16))>>>0;h=Math.imul(h,2146121005)>>>0;h=(h^(h>>>15))>>>0;h=Math.imul(h,-2073254261)>>>0;return(h^(h>>>16))>>>0;};

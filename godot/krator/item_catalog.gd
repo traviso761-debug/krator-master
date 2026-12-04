@@ -428,7 +428,7 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 		"size": Vector3(0.50, 0.40, 0.42), "cap_m3": 0.056, "cap_kg": 58.0, "tare_kg": 9.5,
 	},
 	"zeijani_silbaru_silver_tuff_coffer": {
-		"label": "Carved Cream-Tuff & Bronze-Pinned Ṣilbaru Silver Ingot Strongbox", "cat_proto": "", "trade_glb": "zeijani_silbaru_silver_tuff_coffer", "culture": "zeijani",
+		"label": "Carved Cream-Tuff & Bronze-Pinned Silbaru Silver Ingot Strongbox", "cat_proto": "", "trade_glb": "zeijani_silbaru_silver_tuff_coffer", "culture": "zeijani",
 		"size": Vector3(0.50, 0.34, 0.38), "cap_m3": 0.046, "cap_kg": 168.0, "tare_kg": 18.0,
 	},
 	"kautoa_shell_money_pearl_chest": {

@@ -54,7 +54,7 @@ T.places=[
  {id:'scatchbitta01',name:'Bitta, "bitter water": the brackish well kept by Stair\'s pens',faction:'stair',px:1088,py:1455,people:40,kind:'oasis',well:[60000,20],fodder:1500},
  {id:'scatchlasso01',name:'Lasso, "the last water": the Yuni Merchants\' Guild\'s well, 4 km from the Rīfar al-Layl',faction:'yuniguild',px:1083,py:1474,people:50,kind:'oasis',well:[200000,10],fodder:3000},
  {id:'scatchlasso01.geo',name:'Lasso: the Geomancers\' well and pens',faction:'geomancer',px:1083.5,py:1474.5,people:50,kind:'oasis',well:[200000,10],fodder:3000},
- {id:'svhmyhf33w',name:'Ṣalṭ al-Bān, the Catch salt works (the Train of Jabal\'s pans)',faction:'train',px:1080,py:1428,people:120,kind:'works',well:[4000,15],fodder:1000,
+ {id:'svhmyhf33w',name:'Salt al-Bān, the Catch salt works (the Train of Jabal\'s pans)',faction:'train',px:1080,py:1428,people:120,kind:'works',well:[4000,15],fodder:1000,
   pans:{salt:600000,soda:200000,potash:60000,saltpeter:30000,gypsum:100000}},
  /* THE GODSGATE (S1 of openworld/catch-bowl/PLAN-SIM.md section 2; the owner, 2026-11-24 kept the pin: "Agree keep
     both"). Bab al-Hawa, the Vent-Shaft Caravanserai at the pass's divide: the sunken apron inside the Ancients'

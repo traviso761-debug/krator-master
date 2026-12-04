@@ -166,7 +166,7 @@ const TBL=(function(){const O={inited:false,problems:[],CELL:12};
   for(const f of TB_FIELDS){if(!/^(terrace|tilled|crop)$/.test(f.kind))continue;const [x0,z0,x1,z1]=f.box,cx=(x0+x1)/2,cz=(z0+z1)/2,sp=[];
    if(!O.graph().near(cx,cz,600))continue;
    for(let i=0;i<4;i++){const x=x0+(x1-x0)*(i+.5)/4;sp.push([x,cz,gY(x,cz)]);}
-   add('F:'+f.id,f.kind==='terrace'?'A terrace of the Siṭēps':'A field of the Bēnch','field',cx,cz,{FARM:4},{spots:sp,wander:6});}
+   add('F:'+f.id,f.kind==='terrace'?'A terrace of the Sitēps':'A field of the Bēnch','field',cx,cz,{FARM:4},{spots:sp,wander:6});}
   // off the page: Salphar's diggings, up the expedition road past Briḍj; the road down to Phēr
   const ex=TB_EXPED[TB_EXPED.length-1],ph=TB_WAYS.find(w=>w.id==='pher').pts[0];
   add('away:salphar','Salphar\'s diggings (up the gorge)','away',ex[0],ex[1],{AWAY:400},{indoor:true});
@@ -175,7 +175,7 @@ const TBL=(function(){const O={inited:false,problems:[],CELL:12};
   add('away:godshearth','Up the gorge to Godshearth (the expedition)','away',ex[0],ex[1],{AWAY:400},{indoor:true});
   // the muster ground at Briḍj: the open ground west of the road below the watch house, where the expeditions gather in spring
   {const z=-9950,x=tbLineX(TB_EXPED,z)-70,sp=[];for(let i=0;i<20;i++)for(let j=0;j<10;j++){const sx=x-38+i*4,sz=z-18+j*4;sp.push([sx,sz,gY(sx,sz)]);}
-   add('C:muster','The muster ground at Briḍj','muster',x,z,{MUSTER:200},{spots:sp,wander:1.6,r:40});}
+   add('C:muster','The muster ground at Bridj','muster',x,z,{MUSTER:200},{spots:sp,wander:1.6,r:40});}
   return out;};
  // ---------------------------------------------------------------- the declaration (once; the host's clock)
  O.init=function(clock){if(O.inited)return O;O.inited=true;const t0=Date.now();

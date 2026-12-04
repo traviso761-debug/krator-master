@@ -71,7 +71,7 @@ TOWNS = {
         'linkOut': 2300,
         # over: the stream comes down the wall over the lake (41t serves it at its own height), joined to the model's
         # r_pher_swit, whose plain edit_517_pher_rim.py raised to the page's (settlements/pher/PLAN.md question 17, "do (a)")
-        'river': {'name': 'Swīṭ Siṭrīm', 'join': 'r_pher_swit', 'over': True},
+        'river': {'name': 'Swīt Sitrīm', 'join': 'r_pher_swit', 'over': True},
         'note': 'Phēr\'s ground (settlements/pher/PLAN.md steps P7, P8): the page\'s phH (the strand and the delta, the town\'s spurs '
                 'and the shelf, the gorge and the gully, the slope rising to meet the range behind; the cove, the headland and the '
                 'point) turned by the shore\'s bearing, the lake at its level, the stream over the lake at its own height, joined '

@@ -93,7 +93,7 @@ var UR = (function () {
   var RIVERS = [
     { id: 'r011', name: 'Dubnosriba (Dubnu-Nārun)', q: 165, pts: RIV_DUBNU },
     { id: 'r_ayn', name: 'ʿAyn al-Dubnu', q: 28, pts: RIV_AYN },
-    { id: 'leat.stud', name: 'Rabaḍ al-Dubnu Mill-Race', q: 5, pts: LEAT_STUD }
+    { id: 'leat.stud', name: 'Rabad al-Dubnu Mill-Race', q: 5, pts: LEAT_STUD }
   ];
 
   /* ---- 2. DEFENSIVE MOAT (KCITY.grid moat record registered by 41-ur-city.js before KCITY runs) ---- */

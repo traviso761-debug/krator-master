@@ -872,7 +872,7 @@ SKIN_MASK_SPECS: List[Dict[str, Any]] = [
     },
     {
         "id": "skin_brn_threeclaw_woad_slash",
-        "name": "Tł'aai Three-Talon Emerald-Woad Claw Slash War-Paint",
+        "name": "Tlh'aai Three-Talon Emerald-Woad Claw Slash War-Paint",
         "culture": "beast_riders",
         "skin2": "#1d7a46",
         "skin3": "#e8e0cc",

@@ -156,7 +156,7 @@ var LUNG=(function(){
  L.sites=function(G){const ms=G.mouths.map(M=>({id:M.id,lung:M.lung,x:Math.round(M.x),y:Math.round(M.y),z:Math.round(M.z),yield:M.yield,live:M.live,mirror:M.mirror}));
   const great=ms.filter(m=>m.live&&!m.mirror).sort((a,b)=>b.yield-a.yield||(a.id<b.id?-1:1))[0]||null;
   const stairs=G.lungs.filter(l=>l.live&&!l.mirror).map(l=>({lung:l.id,rests:l.rings.filter((R,i)=>i&&i%10===0).map(R=>R.a.map(v=>Math.round(v)))}));
-  return {format:'krator-lung-sites',version:1,mouths:ms,hamlet:great?{mouth:great.id,x:great.x,z:great.z,name:'Mariobređuelos (great-breath-well): the hamlet at the greatest mouth',people:50,water:great.yield}:null,stairs};};
+  return {format:'krator-lung-sites',version:1,mouths:ms,hamlet:great?{mouth:great.id,x:great.x,z:great.z,name:'Mariobrethuelos (great-breath-well): the hamlet at the greatest mouth',people:50,water:great.yield}:null,stairs};};
  // ---------------------------------------------------------------- the species (section 7) on the BIOME-API contract
  L.SPIRALS=['twist','coil','whorl','none'];
  L.TAGS={climate:'montane',aridity:'humid..semiarid',abyssal:false,riparian:'both',koppen:['Cfb','Cfa','Af','Dfb','Dfc']};
@@ -170,10 +170,10 @@ var LUNG=(function(){
   rimecap:HV('none',[],false,'Crusted white every night, wet every noon.')};
  const T=(o)=>Object.assign({},L.TAGS,{alien:true,breath:true},o);
  L.SPECIES=[
-  {key:'lung',name:'Cliff lung (Clivobređos)',how:'A coral-like colony of rings, a confined updraught: condensation and the sun drive it, foot to crest.',tags:T({spiral:'twist',koppen:['Cfb','Cfa','Af','Dfb'],harvest:L.HARVEST.lung})},
+  {key:'lung',name:'Cliff lung (Clivobrethos)',how:'A coral-like colony of rings, a confined updraught: condensation and the sun drive it, foot to crest.',tags:T({spiral:'twist',koppen:['Cfb','Cfa','Af','Dfb'],harvest:L.HARVEST.lung})},
   {key:'ring',name:'Lung ring (ringos)',how:'One clonal individual, 20-60 m of pipe, fixed to the pressure it was born at: its skin is its band.',tags:T({spiral:'twist',harvest:L.HARVEST.lung})},
-  {key:'bell',name:'Intake bell (Andemouđos)',how:'The root end: a flared mouth on holdfasts in the canopy, the strainer fringe across it.',tags:T({spiral:'twist',koppen:['Af','Cfa'],harvest:L.HARVEST.lung})},
-  {key:'mouth',name:'Mouth (Uxomouđos)',how:'The growing end on the paramo\'s lip: a weeping collar, a cap cloud at noon.',tags:T({spiral:'twist',koppen:['Dfb','Dfc'],harvest:L.HARVEST.lung})},
+  {key:'bell',name:'Intake bell (Andemouthos)',how:'The root end: a flared mouth on holdfasts in the canopy, the strainer fringe across it.',tags:T({spiral:'twist',koppen:['Af','Cfa'],harvest:L.HARVEST.lung})},
+  {key:'mouth',name:'Mouth (Uxomouthos)',how:'The growing end on the paramo\'s lip: a weeping collar, a cap cloud at noon.',tags:T({spiral:'twist',koppen:['Dfb','Dfc'],harvest:L.HARVEST.lung})},
   {key:'comb',name:'Throat comb (combos)',how:'The bore\'s lining below the condensation band: wet black combs that hold the film and the catch.',tags:T({spiral:'none',harvest:L.HARVEST.comb})},
   {key:'husk',name:'Husk (huscos)',how:'A dead lung: pale, papery, split along its ribs, banded even dead.',tags:T({spiral:'twist',harvest:L.HARVEST.husk})}];
  L.PLANTS={

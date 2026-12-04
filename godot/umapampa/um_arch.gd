@@ -273,7 +273,7 @@ static func jj_dharmashala(rec: Dictionary, mats: Dictionary, parent: Node3D, gr
 	B.ramp("jj_awning_bright", Vector3(0.0, 2.90, 0.15), Vector3(0.0, 2.35, -2.0), 11.0, 0.08, 0.0, "", false)
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.25), Vector2(0.0, 1.0), 3.6)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Umapampa-Pēṭṭai Ḍaramasālā.")), "oxblood")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Umapampa-Pēttai Daramasālā.")), "oxblood")
 	var bmat: Material = mats.get("jj_banner_wheels") as Material
 	var panels: Array = [[pmat, Vector3(0.0, 3.35, d * 0.5 + 0.10), 4.0, 0.0]]
 	if into != null:
@@ -320,7 +320,7 @@ static func jj_press_hall(rec: Dictionary, mats: Dictionary, parent: Node3D, gro
 		B.box("jj_jali_wood", Vector3(rx_off, 1.05, d * 0.5 - 0.6), Vector3(2.4, 1.9, 0.22), 0.0, true)
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.7), Vector2(0.0, 1.0), 3.0)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Veḷi Rasṭu-Piri Pirasu.")), "oxblood")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Velhi Rastu-Piri Pirasu.")), "oxblood")
 	var panels: Array = [[pmat, Vector3(0.0, 3.85, (d - 3.2) * 0.5 + 0.10), 4.2, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)
@@ -362,7 +362,7 @@ static func jj_hearth_tea(rec: Dictionary, mats: Dictionary, parent: Node3D, gro
 
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.15), Vector2(0.0, 1.0), 2.4)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Veḷi Tī-Hōḷ.")), "slate" if heresy else "oxblood")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Velhi Thī-Hōlh.")), "slate" if heresy else "oxblood")
 	var panels: Array = [[pmat, Vector3(0.0, 2.95, 1.38), 3.0, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)
@@ -398,7 +398,7 @@ static func jj_vigil_hall(rec: Dictionary, mats: Dictionary, parent: Node3D, gro
 		B.box("ashlar", Vector3(px, 1.9, d * 0.5 - 0.35), Vector3(0.68, 3.8, 0.68), 0.0, true)
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 3.4)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Veḷi Viĵil Hōḷ.")), "oxblood")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Velhi Viĵil Hōlh.")), "oxblood")
 	var panels: Array = [[pmat, Vector3(0.0, 3.7, (d - 2.4) * 0.5 + 0.12), 3.8, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)
@@ -433,7 +433,7 @@ static func jj_observatory(rec: Dictionary, mats: Dictionary, parent: Node3D, gr
 	B.pop()
 	B.door_ramp("ashlar", ground, rec, y + 0.0, Vector2(0.0, 7.8), Vector2(0.0, 1.0), 2.8)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Rasṭu Cinḍar-Piri.")), "slate")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Rastu Cindar-Piri.")), "slate")
 	var panels: Array = [[pmat, Vector3(0.0, 2.4, -2.2), 2.8, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)
@@ -544,7 +544,7 @@ static func jj_factor_house(rec: Dictionary, mats: Dictionary, parent: Node3D, g
 		_copper_cupola(B, 0.0, 0.0, ry - 0.1, 0.82, "jj_copper_patina", true)
 
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 2.4)
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Umapampa Vāṇipam.")), "slate")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Umapampa Vānipam.")), "slate")
 	var panels: Array = [[pmat, Vector3(0.0, 2.8, d * 0.5 + 0.08), 3.0, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)

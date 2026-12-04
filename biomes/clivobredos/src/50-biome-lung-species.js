@@ -30,7 +30,7 @@
  // ---------------------------------------------------------------- complete 20-species harvest table (0 bioluminescence, 0 wood)
  Object.assign(L.HARVEST,{
   ring:HV('none',[],false,'Sloughed ring-skin sheets twisted into Scinropos cliff-rope, impervious to cloud-sea rot.'),
-  bell:HV('none',[],false,'Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemouđos).'),
+  bell:HV('none',[],false,'Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemouthos).'),
   mouth:HV('none',['warm distilled collar condensate (Clivodeuos)'],false,'Every live mouth weeps 4-20 m3 a day into its hamlet well (uelos).'),
   fringe:HV('none',[],false,'Supple strainer filaments (Siltovilos) braided into mist-nets, sieve-cloth and bowstrings.'),
   holdclaw:HV('none',[],false,'Boiled talons yield horn-glue adhesive and rot-proof crag-line cordage (Garbocingos) for Talovolci cliff rigging.'),
@@ -47,7 +47,7 @@
 
  // ---------------------------------------------------------------- audited 20-species botanical table (scanned by tools/check_botany.py)
  L.BOTANY_SPECIES=[
-  {key:'lung',name:'Cliff lung (Clivobređos)',talovolci:'Clivobređos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
+  {key:'lung',name:'Cliff lung (Clivobrethos)',talovolci:'Clivobrethos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
    how:'A 3 km coral-like colony of rings confining a moist-convection updraught from the 1.54 atm cloud sea to the 1.06 atm paramo lip.',
    harvest:HV('none',[],false,'Water: 4-20 m3 a day a mouth; rope from the sloughed skin (Scinropos), which does not rot in the Ring Sea\'s air.'),
    tags:T({spiral:'twist',guild:'colony',stations:['mouths','bells','stair'],koppen:['Cfb','Cfa','Af','Dfb']})},
@@ -55,11 +55,11 @@
    how:'One clonal pipe module 20-60 m long, fixed to its birth air pressure; its sun-skin carries the pressure band and right-handed ribs.',
    harvest:HV('none',[],false,'Sloughed ring-skin sheets twisted into Scinropos cliff-rope, impervious to cloud-sea rot.'),
    tags:T({spiral:'twist',guild:'colony',stations:['mouths','bells','stair'],koppen:['Cfb','Cfa','Af','Dfb']})},
-  {key:'bell',name:'Intake bell (Andemouđos)',talovolci:'Andemouđos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
+  {key:'bell',name:'Intake bell (Andemouthos)',talovolci:'Andemouthos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
    how:'Flared root-end funnel 8-20 m across gaping north into the hyperjungle cloud sea, hung with strainer filaments.',
-   harvest:HV('none',[],false,'Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemouđos).'),
+   harvest:HV('none',[],false,'Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemouthos).'),
    tags:T({spiral:'twist',guild:'colony',stations:['bells','stair','mouths'],koppen:['Af','Cfa']})},
-  {key:'mouth',name:'Mouth (Uxomouđos)',talovolci:'Uxomouđos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
+  {key:'mouth',name:'Mouth (Uxomouthos)',talovolci:'Uxomouthos',guild:'colony',hand:1,emissive:0,emissiveIntensity:0,
    how:'Growing crest lip leaning downwind on the paramo rim, ringed by a dark weeping condensate collar under a noon cap cloud.',
    harvest:HV('none',['warm distilled collar condensate (Clivodeuos)'],false,'Every live mouth weeps 4-20 m3 a day into its hamlet well (uelos).'),
    tags:T({spiral:'twist',guild:'colony',stations:['mouths','stair'],koppen:['Dfb','Dfc']})},

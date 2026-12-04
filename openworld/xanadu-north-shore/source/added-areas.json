@@ -42,7 +42,7 @@
   ]
  },
  {
-  "name": "site Māuṭh (sxanmouth01)",
+  "name": "site Māuth (sxanmouth01)",
   "map_px": [
    [
     849.0,
@@ -63,7 +63,7 @@
   ]
  },
  {
-  "name": "site Ḍāiyar (sxandyer01)",
+  "name": "site Dāiyar (sxandyer01)",
   "map_px": [
    [
     867.0,
@@ -147,7 +147,7 @@
   ]
  },
  {
-  "name": "site Nēṭ (sxanlknet01)",
+  "name": "site Nēt (sxanlknet01)",
   "map_px": [
    [
     825.2,
@@ -294,7 +294,7 @@
   ]
  },
  {
-  "name": "corridor Phēr - Māuṭh",
+  "name": "corridor Phēr - Māuth",
   "map_px": [
    [
     842.2094305849579,
@@ -315,7 +315,7 @@
   ]
  },
  {
-  "name": "corridor Māuṭh - Ōlḍ-Thalaba",
+  "name": "corridor Māuth - Ōlḍ-Thalaba",
   "map_px": [
    [
     851.3936609374092,
@@ -336,7 +336,7 @@
   ]
  },
  {
-  "name": "corridor Ōlḍ-Thalaba - Ḍāiyar",
+  "name": "corridor Ōlḍ-Thalaba - Dāiyar",
   "map_px": [
    [
     859.0715233091147,
@@ -378,7 +378,7 @@
   ]
  },
  {
-  "name": "corridor Qōqō - Nēṭ",
+  "name": "corridor Qōqō - Nēt",
   "map_px": [
    [
     830.4179261047614,
@@ -399,7 +399,7 @@
   ]
  },
  {
-  "name": "corridor Nēṭ - Malbari",
+  "name": "corridor Nēt - Malbari",
   "map_px": [
    [
     828.1219131190558,

@@ -1285,7 +1285,7 @@ def build_talovolci_for_sex(sex: str) -> List[Dict[str, Any]]:
                               _tlv_sealed_gloves(f"tlv_{sex}_climber_mitts", p_lung_skin, p_lung_cord)))
     br6 = _tlv_braccae(f"tlv_{sex}_climber_braccae", p_lung_skin, bag=0.005)
     items.append(_tlv_compile(f"tlv_{sex}_climber_braccae", "Salt-Proof Lung-Skin & Wool Scarp-Climber Braccae", "legs", br6, legged=True))
-    items.append(_tlv_compile(f"tlv_{sex}_climber_boots", "Iron-Cleated Bređoladra Lung-Stair Climbing Boots", "feet",
+    items.append(_tlv_compile(f"tlv_{sex}_climber_boots", "Iron-Cleated Bretholadra Lung-Stair Climbing Boots", "feet",
                               _tlv_boots(f"tlv_{sex}_climber_boots", p_iron, p_lung_skin, cuff_paint=p_lung_cord, top=0.39)))
     pads6, mnt6 = _dorsal_pad(f"tlv_{sex}_climber_hawser_pack", p_lung_skin, host_torso=h_t6)
     basket6, c_b6 = _dorsal_box(f"tlv_{sex}_comb_creel", mnt6, -0.02, 0.0, 0.22, 0.26, 0.11, p_lung_cord)

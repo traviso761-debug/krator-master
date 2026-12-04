@@ -2,7 +2,7 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "mouth",
- "name": "Māuṭh",
+ "name": "Māuth",
  "site": "sxanmouth01",
  "pin_px": [
   852,
@@ -46,7 +46,7 @@
  "onWater": true,
  "drawn": false,
  "river": {
-  "name": "the stream of Māuṭh",
+  "name": "the stream of Māuth",
   "join": null,
   "over": true,
   "mouth_first": true,

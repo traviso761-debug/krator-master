@@ -235,7 +235,7 @@ func _check_town() -> void:
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("zero ConcavePolygonShape3D under Umapampa world root (%d)" % trimesh_n, trimesh_n == 0)
 	var plaques := _count_named(scene.get("town_root"), "Plaque")
-	ok("Qori & Jamṭōkku lintel plaques carved (plaques=%d)" % plaques, plaques >= 15)
+	ok("Qori & Jamtōkku lintel plaques carved (plaques=%d)" % plaques, plaques >= 15)
 
 
 func _count_class(n: Node, cls: String) -> int:

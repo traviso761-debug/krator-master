@@ -1783,7 +1783,7 @@ def _build_people_entry() -> Dict[str, Any]:
         "godot_native": True,
         "name": "Beast Riders · Mav's Refuge, Girder, Talon & Land-Crab Tribe",
         "note": (
-            "Hyperjungle Tł'aai Confederacy tribes of Mav's Refuge (300–480 m hypertree canopy), Girder, Pinnacle Rock, "
+            "Hyperjungle Tlh'aai Confederacy tribes of Mav's Refuge (300–480 m hypertree canopy), Girder, Pinnacle Rock, "
             "and Talon — plus the Iziz-loyalist littoral Land-Crab 13th tribe (LORE.md §6.6): Mongol/Scythian crossover "
             "deel & Pazyryk felt + Apache/Lakota hairpipe bone breastplates, quillwork yokes, animal-totem belts, "
             "quetzal-saurian lamellar, and crimson land-crab carapace lacquer (12 symmetric M+F 1K PBR tiers)."

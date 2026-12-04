@@ -129,13 +129,13 @@ const CURATED := {
 		"blurb": "South-shore caldera capital on Lake Erehwon (-520 m, Edit-7 px 841.0,1507.9): Harbour Quays, walled Citadel Peacock Throne Hall, Pleasure Dome Bay Islet, Caves of Ice, pack-glyptodont caravans, and lake vessels.",
 	},
 	"native:xanadu-lake-town": {
-		"name": "Xanadu Lake Towns & Grēṭ-Āil",
+		"name": "Xanadu Lake Towns & Grēt-Āil",
 		"section": "world",
 		"source": "settlements/xanadu-lake",
 		"tag": "Godot Native · 21 Towns",
 		"scene": "res://xanadu_lake_town.tscn",
 		"data_dir": "res://data/xanadu-lake",
-		"blurb": "All 20 Erehwon Lake Towns plus Grēṭ-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
+		"blurb": "All 20 Erehwon Lake Towns plus Grēt-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
 	},
 	"native:xanadu-rift": {
 		"name": "East Rift & Xanadu Province Overworld",

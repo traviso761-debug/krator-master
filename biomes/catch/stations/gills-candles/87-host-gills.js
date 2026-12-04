@@ -169,7 +169,7 @@ function stationBuild(){const D=GILLS.dress(SG.country),T3=THREE,t0=performance.
  // and the candles' heat (PLAN.md section 9: `heat`, burn, steady - it does not cycle, the flame burns all day)
  if(typeof KHAZ!=='undefined'){KHAZ.STATES=KHAZ.STATES||{};KHAZ.STATES['GILLS.suck']=(r,h,t)=>{const k=1-GILLS.breath(gillsClockT());return{state:k>0?'drawing':'still',k,on:k>0};};
   SG.L.gills.filter(g=>g.alive).forEach(g=>{const a=(g.a0+g.a1)/2,x=g.c[0]+Math.cos(a)*g.r,z=g.c[1]+Math.sin(a)*g.r,y=terrainH(x,z),d=8;
-   REGISTER({name:'A throat drawing on the '+GILLS.NAMES.in+' ('+g.id+'): Suq-ān na-sṭãḍ, do not stand on the suck',
+   REGISTER({name:'A throat drawing on the '+GILLS.NAMES.in+' ('+g.id+'): Suq-ān na-stãd, do not stand on the suck',
     x,z,y:y-2,r:Math.max(6,g.w*.5),h:d+14,ground:true,
     tags:{hazard:{kind:'grab',danger:.7,falloff:'linear',shape:{type:'cyl',r:6,h:d+4,y0:-d},move:{speed:.5,pull:1.2,to:[0,-d,0]},stateFn:'GILLS.suck',tell:{sign:'dust streaming into the mouth'}}}});
    const pts=[];for(let k=0;k<=8;k++){const an=g.a0+(g.a1-g.a0)*(.3+.4*k/8);pts.push([g.c[0]+Math.cos(an)*(g.r-g.w*.2),g.c[1]+Math.sin(an)*(g.r-g.w*.2)]);}

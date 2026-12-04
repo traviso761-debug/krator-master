@@ -19,7 +19,7 @@ function stationBuild(){const SG=STATION_GILLS,D=GILLS.dress('red'),T3=THREE,t0=
  const k0=BIO.kit('gills'),r0=BIO.range,c0=BIO.cur;BIO.cur='godthrone/gills';
  // ---- the gills as volumes, the pipes as chimney records (core/tags before the draw)
  SG.L.gills.forEach(g=>{const a=(g.a0+g.a1)/2,x=g.c[0]+Math.cos(a)*g.r,z=g.c[1]+Math.sin(a)*g.r;
-  REGISTER({name:GILLS.NAMES.red+': '+g.id+(g.alive?' (breathing)':' (closed: a pipe field, Phlū-phīlḍ)'),kind:'gill',x,z,y:terrainH(x,z)-g.d,r:g.r*(g.a1-g.a0)/2,h:g.d+60});});
+  REGISTER({name:GILLS.NAMES.red+': '+g.id+(g.alive?' (breathing)':' (closed: a pipe field, Phlū-phīld)'),kind:'gill',x,z,y:terrainH(x,z)-g.d,r:g.r*(g.a1-g.a0)/2,h:g.d+60});});
  const recs=[];
  L.pipes.forEach(p=>{let B=null;try{/* RED: tall and single-mouthed, a flare at the lip (the White's squat, bulbous, branching form is the life's default) */
   const RH=Math.min(85,p.H*1.7+8),RR=Math.max(1.2,p.r*.72);p.H=RH;p.r=RR;p.mouths=1;
@@ -60,7 +60,7 @@ function stationBuild(){const SG=STATION_GILLS,D=GILLS.dress('red'),T3=THREE,t0=
     col.push(r+(cI.r-r)*ice,g+(cI.g-g)*ice,bb+(cI.b-bb)*ice);dd.push(Math.max(0,o.B.top-y),ice>.5?-1:Math.min(1,occ*1.6+ice));   /* RED: an iced pipe (the ladder's ice towers) keeps the ice's colour (-1: the lamina under it) */}
    for(let i=0;i<m.idx.length;i++)idx.push(m.idx[i]+n0);});
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(pos,3));g.setAttribute('color',new T3.Float32BufferAttribute(col,3));g.setAttribute('aD',new T3.Float32BufferAttribute(dd,2));g.setIndex(idx);g.computeVertexNormals();
-  const me=new T3.Mesh(g,MATS[v]);me.userData.host=true;me.userData.inspectLabel='Breath pipes (Phlū) of the Reḍ Gīl: rust and carbonate, one lamina a day, a glass band for each of the summit\'s eruptions';scene.add(me);GILLS_DRAW.meshes.push(me);tris+=idx.length/3;});
+  const me=new T3.Mesh(g,MATS[v]);me.userData.host=true;me.userData.inspectLabel='Breath pipes (Phlū) of the Red Gīl: rust and carbonate, one lamina a day, a glass band for each of the summit\'s eruptions';scene.add(me);GILLS_DRAW.meshes.push(me);tris+=idx.length/3;});
  BIO.tally&&BIO.tally(tris,0,0);
  // ---- the items: unit geometries with a white vertex colour (the put's colour is the dress)
  const white=g=>{const n=g.attributes.position.count,c=new Float32Array(n*3).fill(1);g.setAttribute('color',new T3.BufferAttribute(c,3));return g;};
@@ -90,7 +90,7 @@ function stationBuild(){const SG=STATION_GILLS,D=GILLS.dress('red'),T3=THREE,t0=
  BIO.def('gbead',beadG,BM('bead',{breath:{key:'gills',shape:'stream',amp:1}}),{attrs:['aP0','aP1'],label:'Tide beads: rolled out on the Bhlo and back on the Suq (roasted, they are food)'});
  if(turfG)BIO.def('gturf',turfG,new T3.MeshLambertMaterial({map:PT('turf'),alphaTest:.5,side:T3.DoubleSide,vertexColors:true}),{label:'Limed turf: steppe grass and mat crusted with the breath\'s lime'});
  BIO.def('gdew',dewG,new T3.MeshLambertMaterial({vertexColors:true}),{label:'Dew mat, rusted by the mist\'s iron'});
- BIO.def('gcup',cupG,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}),{label:'Salt cup: the breath-water (Bhlo-wāṭar), iron-bitter'});
+ BIO.def('gcup',cupG,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}),{label:'Salt cup: the breath-water (Bhlo-wātar), iron-bitter'});
  BIO.def('gtrunk',trunkG,new T3.MeshLambertMaterial({vertexColors:true}),{label:'Rustwood'});
  BIO.def('gcap',capG,new T3.MeshLambertMaterial({vertexColors:true}),{label:'Rustwood: caps crusted with rust'});
  GILLS_DRAW.lampMat=new T3.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T3.AdditiveBlending,depthWrite:false,fog:false});
@@ -118,7 +118,7 @@ function stationBuild(){const SG=STATION_GILLS,D=GILLS.dress('red'),T3=THREE,t0=
  // Suq draws ('GILLS.suck': 1 - the breath); the live gills' sumps, where the Bhlo's gas pools on the floor (gas, the floor's 4 m)
  if(typeof KHAZ!=='undefined'){KHAZ.STATES=KHAZ.STATES||{};KHAZ.STATES['GILLS.suck']=(r,h,t)=>{const k=1-GILLS.breath(gillsClockT());return{state:k>0?'drawing':'still',k,on:k>0};};
   SG.L.gills.filter(g=>g.alive).forEach(g=>{const a=(g.a0+g.a1)/2,x=g.c[0]+Math.cos(a)*g.r,z=g.c[1]+Math.sin(a)*g.r,y=terrainH(x,z),d=8;
-   REGISTER({name:'A throat drawing on the Suq ('+g.id+'): "Suq-ān na-sṭãḍ", do not stand on the suck',x,z,y:y-2,r:Math.max(6,g.w*.5),h:d+14,   /* RED: the record's volume the crack's floor across; the hazard's shape stays the 6 m throat */
+   REGISTER({name:'A throat drawing on the Suq ('+g.id+'): "Suq-ān na-stãd", do not stand on the suck',x,z,y:y-2,r:Math.max(6,g.w*.5),h:d+14,   /* RED: the record's volume the crack's floor across; the hazard's shape stays the 6 m throat */
     /* the throat is a place on the crack's drawn floor (y is drawnH there), and the floor is the ground mesh, which the probe skips: the
        volume's content is the ground (ground:true, as the field's own record), not whatever pipe happens to stand inside it. The great
        gill (gill0: 300 m deep, 60 m across) has no pipe within 30 m of its throat, so its volume read empty on the GPU verify (2026-11-08) */

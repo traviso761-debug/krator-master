@@ -8812,6 +8812,18 @@
    "dzagh"
   ],
   [
+   "eastabyss",
+   "tabist"
+  ],
+  [
+   "eastern-abyssal",
+   "tabist"
+  ],
+  [
+   "eastern_abyssal",
+   "tabist"
+  ],
+  [
    "eternian",
    "eternian"
   ],
@@ -8902,6 +8914,10 @@
   [
    "historians",
    "historians"
+  ],
+  [
+   "hookfleet",
+   "izani"
   ],
   [
    "hum",
@@ -9004,12 +9020,24 @@
    "lowria"
   ],
   [
+   "mantis",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "izani"
+  ],
+  [
    "marr",
    "izani"
   ],
   [
    "matok",
    "matok"
+  ],
+  [
+   "mira",
+   "izani"
   ],
   [
    "mo-veche",
@@ -9060,6 +9088,22 @@
    "paintedmen"
   ],
   [
+   "pirate",
+   "izani"
+  ],
+  [
+   "pirates",
+   "izani"
+  ],
+  [
+   "port-mira",
+   "izani"
+  ],
+  [
+   "port_mira",
+   "izani"
+  ],
+  [
    "post-apoc",
    ""
   ],
@@ -9078,6 +9122,18 @@
   [
    "qori",
    "tiguantin"
+  ],
+  [
+   "reed-lake",
+   "tabist"
+  ],
+  [
+   "reed_lake",
+   "tabist"
+  ],
+  [
+   "reedlake",
+   "tabist"
   ],
   [
    "republic",
@@ -9230,6 +9286,248 @@
   [
    "zeijani",
    "zeijani"
+  ]
+ ],
+ "mix": [
+  [
+   "mantis",
+   "p0",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p1",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p2",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p3",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p4",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p5",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p6",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p7",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p8",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p9",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p10",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p11",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p0",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p1",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p2",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p3",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p4",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p5",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p6",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p7",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p8",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p9",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p10",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p11",
+   "dasri"
+  ],
+  [
+   "pirate",
+   "p0",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p1",
+   "hykkousoi"
+  ],
+  [
+   "pirate",
+   "p2",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p3",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p4",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p5",
+   "hykkousoi"
+  ],
+  [
+   "pirate",
+   "p6",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p7",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p8",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p9",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p10",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p11",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p0",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p1",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p2",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p3",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p4",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p5",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p6",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p7",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p8",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p9",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p10",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p11",
+   "islanders"
   ]
  ]
 }

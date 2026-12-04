@@ -55,6 +55,10 @@ const CMD = ['go', 'stop', 'open', 'up', 'down', 'yes', 'no', 'on', 'off', 'star
 const said = [];
 for (let i = 0; i < 200; i++) said.push(KNAMES.person('yusar', WORLD, 'yusar-taboo:' + i).name);
 T.ok('no Yusar name holds a command word whole', said.every(n => n.toLowerCase().split(/[^a-z]+/).every(w => CMD.indexOf(w) < 0)), said.filter(n => n.toLowerCase().split(/[^a-z]+/).some(w => CMD.indexOf(w) >= 0)).join(', '));
+/* a mixed people (the owner, 2026-12-04): every one of its tongues is drawn, the same person always the same, and an unmixed id is forCulture's */
+const pir = [...Array(60).keys()].map(i => KNAMES.cultureFor('pirates', 'crew:' + i));
+T.ok('the pirates draw Izani, Hykkousoi and Islander names, a person always the same', ['izani', 'hykkousoi', 'islanders'].every(c => pir.indexOf(c) >= 0) &&
+  pir.every((c, i) => c === KNAMES.cultureFor('pirates', 'crew:' + i)) && KNAMES.cultureFor('tabisti', 'x') === 'tabist' && KNAMES.cultureFor('reedlake', 'x') === 'tabist', pir.join(' '));
 const EX = require('./export.js').build(), cur = f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch (e) { return ''; } };
 T.ok('names.json and golden-names.json are current (node core/names/export.js)', cur('names.json') === EX.names + '\n' && cur('golden-names.json') === EX.golden + '\n');
 T.neg('a harmony part follows the vowels before it', w => KNAMES.vclass(w, KNAMES.CULTURES.borunsa) === 'f', 'Vulf', 'Lizirt');

@@ -24,7 +24,7 @@ function build() {
       .replace(/[ɓ]/g, 'b').replace(/[ɗ]/g, 'd').replace(/ø/g, 'o').replace(/æ/g, 'ae').toLowerCase();
     keymap[c] = k;
   });
-  const names = JSON.stringify({ about: 'core/names records (written by core/names/export.js: do not edit)', cultures: C, keymap, forCulture: KNAMES.FOR_CULTURE, forPeople: KNAMES.FOR_PEOPLE }, null, 0);
+  const names = JSON.stringify({ about: 'core/names records (written by core/names/export.js: do not edit)', cultures: C, keymap, forCulture: KNAMES.FOR_CULTURE, forPeople: KNAMES.FOR_PEOPLE, mix: KNAMES.MIX }, null, 0);
   /* golden: every culture, ten ids, every rank its patterns know, and a case with a set sex and a kin name */
   const cases = [];
   Object.keys(C).sort().forEach(c => {
@@ -41,7 +41,10 @@ function build() {
   const ids = [...new Set(Object.keys(KNAMES.FOR_CULTURE).concat(Object.keys(C), Object.keys(KNAMES.FOR_PEOPLE),
     ['yuni-court', 'xanadu-row', 'iziz-vernacular', 'highland-', 'post-apoc', 'generic', 'ancient']))].sort();
   const forCulture = ids.map(id => [id, KNAMES.forCulture(id) || '']);
-  const golden = JSON.stringify({ about: 'KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)', cases, forCulture }, null, 1);
+  /* the mixes: each mixed id, twelve people (KNAMES.cultureFor; knames.gd culture_for) */
+  const mix = [];
+  Object.keys(KNAMES.MIX).sort().forEach(id => { for (let i = 0; i < 12; i++) mix.push([id, 'p' + i, KNAMES.cultureFor(id, 'p' + i)]); });
+  const golden = JSON.stringify({ about: 'KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)', cases, forCulture, mix }, null, 1);
   return { names, golden };
 }
 

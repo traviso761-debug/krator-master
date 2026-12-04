@@ -343,7 +343,7 @@ KNAMES.def({ id: 'borunsa', typed: { 'ç': 'ch', 'ş': 'sh' },  /* ı stays: the
 /* ---------- 17. Jimjam: Jamṭōkku, the birth-day, and the Maya layer  ---------- */
 KNAMES.def({ id: 'jimjam', tongue: 'Jamṭōkku', peoples: ['jimjam'], givenSlot: 'given', sexed: ['ixah'],
   /* typed: the curled letters plain, the dental ones th / dh (page t d are dental, ṭ ḍ retroflex) */
-  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng' },
+  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', 'ḷḷ': 'llh', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng' },   /* ḷḷ llh: the owner, 2026-12-04 (Veḷḷai > Vellhai) */
   lists: {
     ixah: [['Ix', "she, said ish (written x, as the Maya wrote it): the woman's mark before her name ", 'f'],
       ['Ah', "he: the man's mark before his name ", 'm']],

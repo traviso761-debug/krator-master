@@ -86,7 +86,7 @@ const FC=BOUND.FC,FIELD=BOUND.FIELD;
 const STAGE={
  key:'gills-candles',name:'The Catch: the White pipe field and the candles',title:'Krator biome — the Catch: the White pipe field and the candles',
  seed:51,hour:GILLS.peakHour(GDAY()),
- hint:'The Catch, station 5: the lowest White Gills (Wāiṭ Gīl) at 3,746 m and 1.00 atm, where the swarm has moved on. Hundreds of bone-white brucite breath pipes stand silent over a dead crack, fallen ones across its floor; beside them the dry gills still burn, blue candle flames (Qãḍal) a metre tall at the throats with a black heat crust round each. The History Monks count the pipes day-ring by day-ring from two cells cut into a fallen pipe, and the caravans water at the salt cups on the road to Lasso. The arch-rift-basalt colonnade scarp stands to the south, the Catch floor 3.4 km below to the north. N for night',
+ hint:'The Catch, station 5: the lowest White Gills (Wāit Gīl) at 3,746 m and 1.00 atm, where the swarm has moved on. Hundreds of bone-white brucite breath pipes stand silent over a dead crack, fallen ones across its floor; beside them the dry gills still burn, blue candle flames (Qãdal) a metre tall at the throats with a black heat crust round each. The History Monks count the pipes day-ring by day-ring from two cells cut into a fallen pipe, and the caravans water at the salt cups on the road to Lasso. The arch-rift-basalt colonnade scarp stands to the south, the Catch floor 3.4 km below to the north. N for night',
  site:{px:1015,py:1430},air:{pressure:1.0,humidity:.3},clouds:{cover:.12,cirrus:.3},fogDensity:0.00009,fogH:{y0:SITE_H-90,H:220,k:.6},siteH:SITE_H,
  // the twins' two cones above on the south, the Catch's white floor far below on the north, the Godthrone's mass west
  ridges:[
@@ -101,7 +101,7 @@ const STAGE={
     meshes carried as KSTACKS chimney records, so they answer under `registry` and `terrain` instead. */
  exportProfile:['registry','items','materials','textures','terrain','stage'],
  registers:[
-  {name:'The White pipe field (Phlū-phīlḍ): the dead of a crack the swarm has left',key:'landform.pipefield',x:0,z:-150,y:SITE_H-30,r:1500,h:160},
+  {name:'The White pipe field (Phlū-phīld): the dead of a crack the swarm has left',key:'landform.pipefield',x:0,z:-150,y:SITE_H-30,r:1500,h:160},
   {name:'The colonnade scarp (arch-rift-basalt, 3-7 m tiers)',key:'landform.scarp',x:0,z:1200,y:SITE_H+60,r:1600,h:260},
   /* bare ground falls away here, nothing stands on it: what fills the volume is the ground (ground:true, as the field's own record) */
   {name:'The flank toe falling to the Catch floor 3.4 km below',key:'landform.toe',ground:true,x:0,z:-2900,y:SITE_H-260,r:1700,h:420}]};

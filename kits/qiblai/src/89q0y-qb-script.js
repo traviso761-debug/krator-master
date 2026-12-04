@@ -8,9 +8,9 @@
 // sa-, final -r lost; its names Xanadu, Qubla, Alph, the Pleasure Dome): proposed, for the owner to correct. [web]: canvas.
 const QSCRIPT={
  // "In Xanadu did Kubla Khan / A stately pleasure-dome decree: / Where Alph, the sacred river, ran"
- song:'Ĩ Xānaḍu ḍiḍ Qublā Xān, a saṭeṭlī peleśā-ḍhom ḍikrī. We Ālph, da sekriḍ riwa, rã.',
+ song:'Ĩ Xānadu did Qublā Xān, a satetlī peleshā-dhom dikrī. We Ālph, da sekrid riwa, rã.',
  gate:'Qiblai.',   // the city (Kubla's), over its gates
- hall:'Ḍikrī.',    // the Decree, over the Hall where the Prismarchy sits
+ hall:'Dikrī.',    // the Decree, over the Hall where the Prismarchy sits
 };
 // the tokens of a text, each as {vb:[minx,miny,w,h], ops:[[kind,attrs]]}, words as arrays (unknown letters are dropped)
 function qnScriptToks(text){const out=[];

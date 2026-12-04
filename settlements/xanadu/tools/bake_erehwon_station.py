@@ -327,8 +327,8 @@ PLACE_KINDS = [  # kind, want, height over the lake (m), slope range, more
     ('balcony', 2, (520.0, 1150.0), (0.10, 0.34), ''),
     ('foot', 2, (20.0, 140.0), (0.0, 0.09), 'a beck within 200 m'),
 ]
-NAMES = {'lake': ['Sitaq', 'Phish-Markit', 'Pāṭari', 'Qōqō', 'Hāibh', 'Nēṭ', 'Kēv'],
-         'terrace': ['Kōkō-Bāgh', 'Malbērī', 'Hāiv', 'Ṭī-Ṭeras', 'Grēp-Hil', 'Silk-Rō'],
+NAMES = {'lake': ['Sitaq', 'Phish-Markit', 'Pātari', 'Qōqō', 'Hāibh', 'Nēt', 'Kēv'],
+         'terrace': ['Kōkō-Bāgh', 'Malbērī', 'Hāiv', 'Tī-Teras', 'Grēp-Hil', 'Silk-Rō'],
          'balcony': ['Kubla\'s Lūk', 'Twin-Bālkanī', 'Mist-Ēyrī'],
          'foot': ['Bek-Mil', 'Rīd-Ford', 'Ālph-Fūt']}
 

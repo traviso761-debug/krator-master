@@ -1339,7 +1339,7 @@ def _build_driyan_clan_elder(s):
 
     # Legs: Tailored archaic şalvar cleanly under entari & yemeni shoes
     legs = _vth_assemble(
-        f'vth_{s}_driyan_salvar', 'Driyan Stepped-Fret Ceremonial Şalvar', 'legs', 'chichani',
+        f'vth_{s}_driyan_salvar', 'Driyan Stepped-Fret Ceremonial Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_driyan_slv', P('umber', 0.05, [B('bottom', 0.0, 0.05, 'vth_xicalcoliuhqui_fret', 'vth_oldbrass', 'vth_oldplum')], fabric=WOOL),
                  ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
@@ -1411,7 +1411,7 @@ def _build_azoth_dres_overseer(s):
 
     # Legs: Marsh-estate olive & plum şalvar cleanly under corselet-coat
     legs = _vth_assemble(
-        f'vth_{s}_azoth_estate_salvar', 'Azoth Marsh-Estate Gathered Şalvar', 'legs', 'chichani',
+        f'vth_{s}_azoth_estate_salvar', 'Azoth Marsh-Estate Gathered Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_azoth_slv', P('vth_reedolive', 0.05, [B('bottom', 0.0, 0.05, 'solid', 'vth_oldplum')], fabric=COTTON),
                  ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
@@ -1721,7 +1721,7 @@ def _build_voth_canton_citizen(s):
 
     # Legs: Full gathered şalvar trousers tapered cleanly at the ankle into yemeni shoes
     legs = _vth_assemble(
-        f'vth_{s}_citizen_salvar', 'Gathered Voth Causeway Şalvar Trousers', 'legs', 'chichani',
+        f'vth_{s}_citizen_salvar', 'Gathered Voth Causeway Shalvar Trousers', 'legs', 'chichani',
         trousers(f'vth_{s}_cit_slv', P('slate', 0.05, [B('bottom', 0.0, 0.04, 'vth_blitrit_diamond', 'vth_ashwhite', 'vth_blitrit')], fabric=COTTON),
                  ease=0.016, ease_end=0.011, bag=0.018),
         legged=True,
@@ -1788,7 +1788,7 @@ def _build_almua_port_factor(s):
 
     # Legs: Tailored striped maritime şalvar cleanly under kaftan & harbour boots
     legs = _vth_assemble(
-        f'vth_{s}_almua_salvar', 'Striped Almua Maritime Şalvar', 'legs', 'chichani',
+        f'vth_{s}_almua_salvar', 'Striped Almua Maritime Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_alm_slv', P('sealinen', 0.05, [B('bottom', 0.0, 0.05, 'solid', 'vth_almuaindigo')], fabric='cloth.slops.abaca_stripe'),
                  ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
@@ -1855,7 +1855,7 @@ def _build_zeydanin_colonist(s):
 
     # Legs: Tailored frontier riding şalvar
     legs = _vth_assemble(
-        f'vth_{s}_zeydanin_salvar', 'Frontier Volcanic-Ash Riding Şalvar', 'legs', 'chichani',
+        f'vth_{s}_zeydanin_salvar', 'Frontier Volcanic-Ash Riding Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_zey_slv', p_ochre, ease=0.014, ease_end=0.011, bag=0.012),
         legged=True,
     )
@@ -1923,7 +1923,7 @@ def _build_voth_palace_pasha(s):
 
     # Legs: Silk brocade court şalvar cleanly under floor kaftan
     legs = _vth_assemble(
-        f'vth_{s}_pasha_salvar', 'Silk Brocade Palace Court Şalvar', 'legs', 'chichani',
+        f'vth_{s}_pasha_salvar', 'Silk Brocade Palace Court Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_pasha_slv', p_crim_gold, ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
     )
@@ -1998,7 +1998,7 @@ def _build_caldera_scout(s):
 
     # Legs: Tapered ash-cloth şalvar
     legs = _vth_assemble(
-        f'vth_{s}_scout_salvar', 'Tapered Caldera Ash-Cloth Şalvar', 'legs', 'chichani',
+        f'vth_{s}_scout_salvar', 'Tapered Caldera Ash-Cloth Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_scout_slv', p_ash, ease=0.014, ease_end=0.011, bag=0.012),
         legged=True,
     )
@@ -2048,7 +2048,7 @@ def _build_chosen_janissary(s):
     plume = horn(f'vth_{s}_jan_plume', [p_fr + up * 0.01, p_fr + up * 0.16 - bk * 0.01, p_fr + up * 0.26 + bk * 0.04],
                  0.015, 0.004, P('quetzal', 0.03, fabric='cloth.silk'), n=8, rows=8, rigid_joint='Head')
     head = _vth_assemble(
-        f'vth_{s}_janissary_bork', 'Tall Folded Solar Janissary Börk & Kaşıklık Plume', 'head', 'chichani',
+        f'vth_{s}_janissary_bork', 'Tall Folded Solar Janissary Börk & Kashıklık Plume', 'head', 'chichani',
         [liner, bork, brow_g, yatirma, kasik, plume], covers_hair=True,
     )
 
@@ -2087,7 +2087,7 @@ def _build_chosen_janissary(s):
 
     # Legs: Tailored armored şalvar cleanly under dolama
     legs = _vth_assemble(
-        f'vth_{s}_janissary_salvar', 'Armored Solar Janissary Şalvar', 'legs', 'chichani',
+        f'vth_{s}_janissary_salvar', 'Armored Solar Janissary Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_jan_slv', _p_blitrit(), ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
     )
@@ -2174,7 +2174,7 @@ def _build_temple_ordinator(s):
 
     # Legs: Plated Ordinator şalvar + 4-lame hinged golden thigh tassets
     legs = _vth_assemble(
-        f'vth_{s}_ordinator_tassets', 'Ordinator Blïtrit Şalvar & Hinged Golden Plate Tassets', 'legs', 'chichani',
+        f'vth_{s}_ordinator_tassets', 'Ordinator Blïtrit Shalvar & Hinged Golden Plate Tassets', 'legs', 'chichani',
         [trousers(f'vth_{s}_ord_slv', p_purp, ease=0.012, ease_end=0.010, bag=0.004),
          hinged_tassets(f'vth_{s}_ord_tas', p_ord_plate, trim_paint=p_ord_emerald_metal, lames=4, ease=0.026)],
         legged=True,
@@ -2253,7 +2253,7 @@ def _build_sun_high_priest(s):
 
     # Legs: Crimson-gold underrobe trousers cleanly under vestment
     legs = _vth_assemble(
-        f'vth_{s}_priest_underrobe', 'Liturgical Crimson-and-Gold Under-Şalvar', 'legs', 'chichani',
+        f'vth_{s}_priest_underrobe', 'Liturgical Crimson-and-Gold Under-Shalvar', 'legs', 'chichani',
         trousers(f'vth_{s}_pr_slv', p_vest, ease=0.011, ease_end=0.010, bag=0.004),
         legged=True,
     )

@@ -34,14 +34,14 @@ var UM_TOWN = (function () {
   const FIXED = [
     { id: 'um.hall.hatun-puna', kind: 'hall', bench: 'Hatun Puna', x: -64, z: 0, yaw: Math.PI / 2, w: 20, d: 11, hx: 12, hz: 10, panel: 'hatun puna umapampa' },
     { id: 'um.shrine.plaza', kind: 'shrine', bench: 'Hatun Puna', x: -24, z: 49, yaw: Math.PI, hx: 6, hz: 6 },
-    { id: 'um.press', kind: 'jj_press_hall', x: 18, z: -50, yaw: 0, hx: 12, hz: 9, people: 45, plaque: 'Iru-Veḷi Rasṭu-Piri Pirasu.' },
-    { id: 'um.dharmashala.plaza', kind: 'jj_dharmashala', x: 66, z: -12, yaw: -Math.PI / 2, hx: 13, hz: 11, people: 70, plaque: 'Umapampa-Pēṭṭai Ḍaramasālā.' },
-    { id: 'um.factor.talia', kind: 'jj_factor_house', style: 'talia', x: 64, z: 22, yaw: -Math.PI / 2, hx: 11, hz: 8, people: 38, plaque: 'Tāliyā Vāṇipam.' },
-    { id: 'um.factor.dasri', kind: 'jj_factor_house', style: 'dasri', x: 34, z: 50, yaw: Math.PI, hx: 11, hz: 8, people: 32, plaque: 'Ṭasri Uppu-Vāṇipam.' },
-    { id: 'um.factor.yuni', kind: 'jj_factor_house', style: 'yuni', x: 4, z: 50, yaw: Math.PI, hx: 11, hz: 8, people: 28, plaque: 'Yūni Kāṇṭam.' },
-    { id: 'um.dharmashala.quarter', kind: 'jj_dharmashala', x: 120, z: -102, yaw: -Math.PI * 0.75, hx: 13, hz: 11, people: 65, plaque: 'Vēḷu-Pēṭṭai Ḍaramasālā.' },
-    { id: 'um.hearth.eightyone', kind: 'jj_hearth_tea', heresy: true, x: 56, z: -148, yaw: 0.25, hx: 10, hz: 9, people: 28, plaque: 'Eṇpattu-Onru Iraṇṭām Tī.' },
-    { id: 'um.tea.bright', kind: 'jj_hearth_tea', heresy: false, x: 132, z: -40, yaw: -Math.PI / 2, hx: 9, hz: 8, people: 22, plaque: 'Iru-Veḷi Tī-Hōḷ.' },
+    { id: 'um.press', kind: 'jj_press_hall', x: 18, z: -50, yaw: 0, hx: 12, hz: 9, people: 45, plaque: 'Iru-Velhi Rastu-Piri Pirasu.' },
+    { id: 'um.dharmashala.plaza', kind: 'jj_dharmashala', x: 66, z: -12, yaw: -Math.PI / 2, hx: 13, hz: 11, people: 70, plaque: 'Umapampa-Pēttai Daramasālā.' },
+    { id: 'um.factor.talia', kind: 'jj_factor_house', style: 'talia', x: 64, z: 22, yaw: -Math.PI / 2, hx: 11, hz: 8, people: 38, plaque: 'Tāliyā Vānipam.' },
+    { id: 'um.factor.dasri', kind: 'jj_factor_house', style: 'dasri', x: 34, z: 50, yaw: Math.PI, hx: 11, hz: 8, people: 32, plaque: 'Tasri Uppu-Vānipam.' },
+    { id: 'um.factor.yuni', kind: 'jj_factor_house', style: 'yuni', x: 4, z: 50, yaw: Math.PI, hx: 11, hz: 8, people: 28, plaque: 'Yūni Kāntam.' },
+    { id: 'um.dharmashala.quarter', kind: 'jj_dharmashala', x: 120, z: -102, yaw: -Math.PI * 0.75, hx: 13, hz: 11, people: 65, plaque: 'Vēlhu-Pēttai Daramasālā.' },
+    { id: 'um.hearth.eightyone', kind: 'jj_hearth_tea', heresy: true, x: 56, z: -148, yaw: 0.25, hx: 10, hz: 9, people: 28, plaque: 'Enpattu-Onru Irantām Tī.' },
+    { id: 'um.tea.bright', kind: 'jj_hearth_tea', heresy: false, x: 132, z: -40, yaw: -Math.PI / 2, hx: 9, hz: 8, people: 22, plaque: 'Iru-Velhi Thī-Hōlh.' },
     { id: 'um.gate.pasture', kind: 'gu_warden_gate', x: 0, z: -292, yaw: 0, hx: 10, hz: 6, people: 24, panel: 'hatun puna apu kancha' },
   ];
 
@@ -303,7 +303,7 @@ var UM_TOWN = (function () {
         w: fd ? fd.w : L.w,
         d: fd ? fd.d : L.d,
         people,
-        plaque: jj && v === 'lord' ? 'Iru-Veḷi Umapampa.' : undefined,
+        plaque: jj && v === 'lord' ? 'Iru-Velhi Umapampa.' : undefined,
       };
     });
 
@@ -354,7 +354,7 @@ var UM_TOWN = (function () {
         hx: 11,
         hz: 8,
         people: 36,
-        plaque: 'Iru-Veḷi Viĵil Hōḷ.',
+        plaque: 'Iru-Velhi Viĵil Hōlh.',
       },
       {
         id: 'um.mirror_basin',
@@ -374,7 +374,7 @@ var UM_TOWN = (function () {
         hx: 9,
         hz: 9,
         people: 26,
-        plaque: 'Rasṭu Cinḍar-Piri.',
+        plaque: 'Rastu Cindar-Piri.',
       },
       {
         id: 'um.historians_cell',

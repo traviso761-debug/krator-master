@@ -12,7 +12,7 @@ const BASE_WORLD_Y := 0.0
 
 const SETTLEMENTS := [
 	{"key": "erewhon", "title": "Erehwon (Lake Erehwon, -520 m)", "px": Vector2(841.0, 1507.9), "elev": -520.0, "kind": "capital", "scene": "res://erewhon.tscn"},
-	{"key": "great-isle", "title": "Grēṭ-Āil (Great Isle, -520 m)", "px": Vector2(852.0, 1492.0), "elev": -512.0, "kind": "monastery", "scene": "res://xanadu_lake_town.tscn"},
+	{"key": "great-isle", "title": "Grēt-Āil (Great Isle, -520 m)", "px": Vector2(852.0, 1492.0), "elev": -512.0, "kind": "monastery", "scene": "res://xanadu_lake_town.tscn"},
 	{"key": "qiblai", "title": "Qiblai (Mandala of Decree, -1,900 m)", "px": Vector2(922.0, 1595.0), "elev": -1900.0, "kind": "mandala", "scene": "res://qiblai.tscn"},
 	{"key": "strongbow", "title": "Strongbow (Scarp Arcology, 760..1,400 m)", "px": Vector2(1001.0, 1596.0), "elev": 1220.0, "kind": "arcology", "scene": "res://strongbow.tscn"},
 	{"key": "lightwall", "title": "Lāiṭwāl (Opal Valley Light Wall, 1,330 m)", "px": Vector2(1028.0, 1653.0), "elev": 1330.0, "kind": "lightwall", "scene": "res://lightwall.tscn"},

@@ -2,7 +2,7 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "pottery",
- "name": "Pāṭari",
+ "name": "Pātari",
  "site": "sxanlkpottery01",
  "pin_px": [
   880.98,
@@ -46,7 +46,7 @@
  "onWater": true,
  "drawn": false,
  "river": {
-  "name": "the stream of Pāṭari",
+  "name": "the stream of Pātari",
   "join": null,
   "over": true,
   "mouth_first": true,

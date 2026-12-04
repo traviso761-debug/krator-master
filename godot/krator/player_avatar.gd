@@ -53,13 +53,13 @@ const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 const ALLOWED_CULTURES: Array[Dictionary] = [
 	{
 		"id": "jimjam",
-		"label": "Jimjam (Jamṭōkku)",
+		"label": "Jimjam (Jamtōkku)",
 		"tier": "pass_muleteer",
 		"outfit_label": "Royal Pass Convoy Caravaneer",
 		"spar_style": "polearm",
 		"spar_hold": {"R": "msh_xanadu_spear", "L": "msh_jimjam_dhal_shield", "L_fallback": "msh_xanadu_sipar", "both": false},
-		"names_m": ["Kiran Mirkeṭṭu", "Rohan Vānavan", "Devak Kaunṭar", "Arjun Peṭṭukār", "Taran Sūryavan"],
-		"names_f": ["Kavita Mirkeṭṭu", "Meera Vānavan", "Ananya Peṭṭukār", "Priya Jyōtiṣi", "Lakshmi Kaunṭar"],
+		"names_m": ["Kiran Mirkettu", "Rohan Vānavan", "Devak Kauntar", "Arjun Pettukār", "Taran Sūryavan"],
+		"names_f": ["Kavita Mirkettu", "Meera Vānavan", "Ananya Pettukār", "Priya Jyōtisi", "Lakshmi Kauntar"],
 	},
 	{
 		"id": "izani",
@@ -963,7 +963,7 @@ static func get_verified_beards(kit: Dictionary) -> Array[Dictionary]:
 static func random_cultural_name(culture_id: String, gender: String, seed_val: int = -1) -> String:
 	var cmeta := get_culture_meta(culture_id)
 	var key := "names_f" if gender == "female" else "names_m"
-	var arr: Array = cmeta.get(key, ["Kiran Mirkeṭṭu"])
+	var arr: Array = cmeta.get(key, ["Kiran Mirkettu"])
 	if arr.is_empty():
 		return "Wayfarer"
 	var idx := posmod(seed_val, arr.size()) if seed_val >= 0 else int(Time.get_ticks_usec() % maxi(1, arr.size()))
@@ -1093,7 +1093,7 @@ static func make_default_presets() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		sanitize_preset({
 			"id": "preset_1",
-			"name": "Kiran Mirkeṭṭu",
+			"name": "Kiran Mirkettu",
 			"subtitle": "Royal Pass Caravaneer · Jimjam",
 			"preset_kind": "custom",
 			"culture": "jimjam",

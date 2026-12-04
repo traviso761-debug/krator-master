@@ -124,7 +124,7 @@ const OF_HOSTS=(function(){const H=[],P2=Math.PI/2,c=ofRiverX(OF_SPAN_Z);
  /* the footbridge for the wet months: three spans over the channel a little below the ford, on the water (its deck over the flood) */
  /* the paved ford across the shoal (kits/xanadu/extra/88j: its top a hand under the slack water, the stepping stones upstream),
     and the ferry raft moored below it for the high water */
- {const cf=ofRiverX(0);H.push(['xa_ford',cf,0,0,'the paved ford: the opal road crosses the Sitār Ḍrāi',0,'bridge',0]);
+ {const cf=ofRiverX(0);H.push(['xa_ford',cf,0,0,'the paved ford: the opal road crosses the Sitār Drāi',0,'bridge',0]);
   const zr=-70;H.push(['xa_ferry_raft',ofRiverX(zr)+ofHW(zr)-12,zr,0,'the ferry raft, for the high water when the ford is shut',0,'boat',0]);}
  for(let i=-1;i<=1;i++)H.push(['xa_river_span',c+i*26,OF_SPAN_Z,P2,'the footbridge beside the ford (the wet months)',0,'bridge',2.2]);
  /* the mill's weir across the river above the town, and the three fish weirs below it (kits/xanadu/extra/88j), their tips down the current */
@@ -277,7 +277,7 @@ function ofRun(){
  let people=0;for(const p of OF_PLACE)if(p.kind==='house')people+=ofD(OF_PEOPLE[p.key],5);
  OF.people={total:people,tune:OF_TUNE.people};
  return OF_PLACE;}
-try{ofRun();}catch(e){OF_ERR=String(e&&e.stack||e);if(typeof reportErr==='function')reportErr('Ōpal-Phōrḍ plan: '+OF_ERR);}
+try{ofRun();}catch(e){OF_ERR=String(e&&e.stack||e);if(typeof reportErr==='function')reportErr('Ōpal-Phōrd plan: '+OF_ERR);}
 
 // ---------------------------------------------------------------- the flora's mask (the Vale of Xanadu biome Xanadu's page carries)
 // From the plan's records, never from pixels: the south-west spur wooded (.75), the gorge below the fall (.9), the slope behind

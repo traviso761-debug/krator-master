@@ -9,7 +9,7 @@ ATMOS.init({THREE,scene,camera,hour:()=>TB_SKY.hour,onFrame:fn=>FRAME_HOOKS.push
  err:m=>console.warn(m),viewH:()=>innerHeight,pixelRatio:()=>renderer.getPixelRatio()});
 const TBWATER=(function(){const lin=h=>new THREE.Color(h).convertSRGBToLinear(),out={flows:[],stills:[]};
  // ---- the leat
- {const S=WATER.flow({name:'The leat of the Siṭēps',pts:TB_LEAT.map(p=>[p[0],p[1],p[2]]),width:1.8,speed:.7});
+ {const S=WATER.flow({name:'The leat of the Sitēps',pts:TB_LEAT.map(p=>[p[0],p[1],p[2]]),width:1.8,speed:.7});
   const D=WATER.drawFlow(S,{shallow:lin(0x6a7a6a),deep:lin(0x3a4a44),color:0xffffff,roughness:.12,metalness:.05,envMapIntensity:.45,step:4,across:2,margin:.1});
   D.mesh.userData.inspectLabel=S.name;D.mesh.userData.probeSkip=true;scene.add(D.mesh);out.flows.push({S,D});}
  // ---- the still water: the springs' basins and the tank, one mesh

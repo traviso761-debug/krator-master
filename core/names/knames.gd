@@ -11,6 +11,7 @@ var cultures: Dictionary = {}
 var keymap: Dictionary = {}     # each letter's search-key form (JS's NFD strip, computed by export.js: GDScript has no normalisation)
 var for_culture: Dictionary = {}   # KNAMES.FOR_CULTURE (36-names-for.js): a kit's, faction's or actor's culture id -> a record id
 var for_people: Dictionary = {}    # KNAMES.FOR_PEOPLE: a peoples.json id -> a record id
+var mix: Dictionary = {}           # KNAMES.MIX: a mixed people's id -> [[record id, weight]]
 
 
 func _init(data: Dictionary) -> void:
@@ -18,6 +19,7 @@ func _init(data: Dictionary) -> void:
 	keymap = data.get("keymap", {})
 	for_culture = data.get("forCulture", {})
 	for_people = data.get("forPeople", {})
+	mix = data.get("mix", {})
 
 
 # KNAMES.forCulture's twin: a record's own id, then the culture table, then the people table; `yuni-court` falls back to `yuni`.
@@ -36,6 +38,24 @@ func naming_culture(id: String) -> String:
 	if stem != id:
 		return naming_culture(stem)
 	return ""
+
+
+# KNAMES.cultureFor's twin: a mixed people (names.json "mix": pirates, Mantis) draws its record per person by a hash of the id and the
+# person's stable id; any other id is naming_culture's.
+func culture_for(id: String, person_id: String) -> String:
+	var lid := id.to_lower()
+	if person_id == "" or not mix.has(lid):
+		return naming_culture(id)
+	var m: Array = mix[lid]
+	var tot := 0.0
+	for e in m:
+		tot += float(e[1])
+	var r := float(id_hash("mix:" + lid + ":" + person_id) % 1000000) / 1000000.0 * tot
+	for e in m:
+		r -= float(e[1])
+		if r < 0.0:
+			return String(e[0])
+	return String(m[m.size() - 1][0])
 
 
 static func id_hash(s: String) -> int:

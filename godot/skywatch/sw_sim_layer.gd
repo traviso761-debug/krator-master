@@ -164,8 +164,8 @@ const PHIL_ENTERTAINMENT_PLACES: Array[String] = [
 ]
 
 const WEEKDAYS: Array[String] = [
-	"Sanḍē (Sun-Day)", "Mūnḍē (Moon-Day)", "Faiarḍē (Fire-Day)",
-	"Vāṭṭarḍē (Water-Day)", "Vuḍḍē (Wood-Day)", "Gōḷḍuḍē (Gold-Day)", "Ērtuḍē (Earth-Day)",
+	"Sandē (Sun-Day)", "Mūndē (Moon-Day)", "Faiardē (Fire-Day)",
+	"Vāttardē (Water-Day)", "Vuddē (Wood-Day)", "Gōlhdudē (Gold-Day)", "Ērthudē (Earth-Day)",
 ]
 
 const NEED_KEYS: Array[String] = ["eat", "drink", "sleep", "socialize", "relax", "contemplate", "material"]
@@ -233,9 +233,9 @@ const FIRST_NAMES_F: Array[String] = [
 	"Saranya", "Nandini", "Gayathri", "Kalyani", "Radha", "Vasuki", "Janaki", "Amala", "Mythili", "Sudha",
 ]
 const SURNAMES: Array[String] = [
-	"Vān-Kāval", "Cempu", "Kōṭṭai", "Mirkeṭṭu", "Sērai", "Giḷāsu", "Rūṭṭu", "Kaunṭu",
-	"Pāsu", "Kiḷnu", "Nāḍu", "Sundar", "Vēlu", "Tārā", "Qiblai", "Kalam",
-	"Peṭṭukār", "Jyōtiṣi", "Tanti", "Uppukār", "Mēsa", "Sūryavan", "Chakkara", "Vānavan",
+	"Vān-Kāval", "Cempu", "Kōttai", "Mirkettu", "Sērai", "Gilhāsu", "Rūttu", "Kauntu",
+	"Pāsu", "Kilhnu", "Nādu", "Sundar", "Vēlu", "Tārā", "Qiblai", "Kalam",
+	"Pettukār", "Jyōtisi", "Tanti", "Uppukār", "Mēsa", "Sūryavan", "Chakkara", "Vānavan",
 ]
 
 var terrain: RefCounted = null
@@ -1105,7 +1105,7 @@ func _register_all_places() -> void:
 		"recipe": {"in": {"precision_parts": 0.04, "palm_paper": 0.08}, "out": {"almanacs": 0.30}, "per_hr": 1.0},
 	})
 	_add_place({
-		"id": "sw_scholars_residence", "name": "Kaunṭavan Hōḷ — Scholars' Residence", "kind": "dormitory",
+		"id": "sw_scholars_residence", "name": "Kauntavan Hōlh — Scholars' Residence", "kind": "dormitory",
 		"pos": Vector3(-40.5, 28.18, 8.0), "door": Vector3(-33.0, 28.05, 8.0), "nav_id": "mesa_w",
 		"indoor": true, "walkable_interior": true, "beds": 47, "mess": true,
 		"spots": [Vector3(-37.5, 28.18, 4.0), Vector3(-42.5, 28.18, 4.0), Vector3(-37.5, 28.18, 12.0), Vector3(-42.5, 28.18, 12.0), Vector3(-40.0, 28.18, 8.0)],
@@ -1120,7 +1120,7 @@ func _register_all_places() -> void:
 		"posts": [{"role": "Cloister Steward", "count": 4, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 	_add_place({
-		"id": "sw_visitor_residence", "name": "Gesṭu-Van Hōḷ — Visitors' Residence", "kind": "dormitory",
+		"id": "sw_visitor_residence", "name": "Gestu-Van Hōlh — Visitors' Residence", "kind": "dormitory",
 		"pos": Vector3(40.5, 28.18, 8.0), "door": Vector3(33.0, 28.05, 8.0), "nav_id": "mesa_e",
 		"indoor": true, "walkable_interior": true, "beds": 36, "rent_beds": 8, "rent_rate_talents": 0.30, "mess": true,
 		"spots": [Vector3(37.5, 28.18, 4.0), Vector3(42.5, 28.18, 4.0), Vector3(37.5, 28.18, 12.0), Vector3(42.5, 28.18, 12.0), Vector3(40.0, 28.18, 8.0)],
@@ -1158,7 +1158,7 @@ func _register_all_places() -> void:
 		],
 	})
 	_add_place({
-		"id": "sw_chief_astronomer_office", "name": "Mahā-Jyōtiṣa Kāryālaya — Chief Astronomer's Office & Chambers", "kind": "office",
+		"id": "sw_chief_astronomer_office", "name": "Mahā-Jyōtisa Kāryālaya — Chief Astronomer's Office & Chambers", "kind": "office",
 		"pos": Vector3(0.0, 28.16, -44.0), "door": Vector3(0.0, 28.10, -38.2), "nav_id": "mesa_chief_in",
 		"indoor": true, "walkable_interior": true, "beds": 1, "rent_beds": 0, "mess": true,
 		"spots": [
@@ -1205,7 +1205,7 @@ func _register_all_places() -> void:
 	# --- A2. Sub-Observatory Walkable Mesa Basement Warehouses, Ground-Level Cart Dock & Stepped Hillside Live/Work Terraces! ---
 	_add_place({
 		"id": "sw_mesa_cliff_vault",
-		"name": "Mēsa Aṇḍar-Vōḷṭu — Cliff-Foot Freight Dock & Royal Subsidy Vault",
+		"name": "Mēsa Andar-Vōlhtu — Cliff-Foot Freight Dock & Royal Subsidy Vault",
 		"kind": "warehouse",
 		"pos": Vector3(-20.0, 4.52, 62.0), "door": Vector3(-20.0, 4.52, 82.6), "nav_id": "undercroft_dock_out",
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true, "beds": 0, "mess": false,
@@ -1223,7 +1223,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_hillside_porter_lodge",
-		"name": "Aṇḍar-Kāval Hōḷ — Hillside Factors' & Porters' Live/Work Terrace",
+		"name": "Andar-Kāval Hōlh — Hillside Factors' & Porters' Live/Work Terrace",
 		"kind": "dormitory",
 		"pos": Vector3(-20.5, 11.66, 68.4), "door": Vector3(-20.5, 11.56, 73.8), "nav_id": "terrace1_in",
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
@@ -1247,7 +1247,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_hillside_artisan_ateliers",
-		"name": "Giḷāsu-Śilpi Hōḷ — Hillside Opticians' & Ephemeris Ateliers",
+		"name": "Gilhāsu-Shilpi Hōlh — Hillside Opticians' & Ephemeris Ateliers",
 		"kind": "workshop",
 		"pos": Vector3(-20.0, 19.26, 56.5), "door": Vector3(-20.0, 19.16, 61.8), "nav_id": "terrace2_in",
 		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
@@ -1274,7 +1274,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_east_scribe_terrace",
-		"name": "Paṭṭi-Eḻuttu Hōḷ — East Scarp Folio-Scribes' & Engravers' Lodge",
+		"name": "Paṭṭi-Eḻuttu Hōlh — East Scarp Folio-Scribes' & Engravers' Lodge",
 		"kind": "dormitory",
 		"pos": Vector3(20.5, 11.66, 68.4), "door": Vector3(20.5, 11.56, 73.8), "nav_id": "eter1_in",
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
@@ -1298,7 +1298,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_historian_telegraph_atelier",
-		"name": "Kāla-Tanti Hōḷ — Historian Archive Cell & Pioneers Telegraph Repeater",
+		"name": "Kāla-Tanti Hōlh — Historian Archive Cell & Pioneers Telegraph Repeater",
 		"kind": "workshop",
 		"pos": Vector3(20.0, 19.26, 56.5), "door": Vector3(20.0, 19.16, 61.8), "nav_id": "eter2_in",
 		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
@@ -1321,7 +1321,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_mesa_salt_relic_vault",
-		"name": "Uppu-Rēlikku Vōḷṭu — Bonded Salt-Bond & Relic Assay Alcove",
+		"name": "Uppu-Rēlikku Vōlhtu — Bonded Salt-Bond & Relic Assay Alcove",
 		"kind": "workshop",
 		"pos": Vector3(-27.4, 4.54, 61.0), "door": Vector3(-20.0, 4.54, 61.0), "nav_id": "undercroft_lower_hall",
 		"indoor": true, "walkable_interior": true, "subterranean": true,
@@ -1333,7 +1333,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_mesa_optics_cellar",
-		"name": "Aṇḍar-Hōḷ Giḷāsu-Vōrk — Sub-Observatory Lens & Clockwork Vault",
+		"name": "Andar-Hōlh Gilhāsu-Vōrk — Sub-Observatory Lens & Clockwork Vault",
 		"kind": "workshop",
 		"pos": Vector3(-19.0, 16.54, 0.0), "door": Vector3(-18.5, 16.54, 0.0), "nav_id": "undercroft_w",
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
@@ -1353,7 +1353,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_mesa_almanac_depository",
-		"name": "Lōṅ-Kaunṭu Vōḷṭu — Subterranean Almanac Press & Bullion Vault",
+		"name": "Lōng-Kauntu Vōlhtu — Subterranean Almanac Press & Bullion Vault",
 		"kind": "warehouse",
 		"pos": Vector3(0.0, 16.54, -13.2), "door": Vector3(0.0, 16.54, -13.0), "nav_id": "undercroft_n",
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
@@ -1369,7 +1369,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_mesa_provisions_cellar",
-		"name": "Mēsa Dippu Sṭōr — Priory Deep Reserve Granary & Cold Cellar",
+		"name": "Mēsa Dippu Stōr — Priory Deep Reserve Granary & Cold Cellar",
 		"kind": "warehouse",
 		"pos": Vector3(19.0, 16.54, 0.0), "door": Vector3(18.5, 16.54, 0.0), "nav_id": "undercroft_e",
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
@@ -1398,7 +1398,7 @@ func _register_all_places() -> void:
 		"activities": ["DRINK", "RELAX", "SOCIALIZE"],
 	})
 	_add_place({
-		"id": "sw_almanac_print_shop", "name": "Raja-Pañcāṅga Mudraṇa-Śālā — Royal Almanac Print Shop", "kind": "workshop",
+		"id": "sw_almanac_print_shop", "name": "Raja-Panycāngga Mudhrana-Shālā — Royal Almanac Print Shop", "kind": "workshop",
 		"pos": Vector3(21.2, 4.60, 76.2), "door": Vector3(21.2, 4.56, 82.6), "nav_id": "print_in",
 		"indoor": true, "walkable_interior": true, "beds": 0, "rent_beds": 0,
 		"budget_m3": 18.0, "budget_kg": 9500.0,
@@ -1438,7 +1438,7 @@ func _register_all_places() -> void:
 		"activities": ["DRINK", "SOCIALIZE"],
 	})
 	_add_place({
-		"id": "sw_spring_hammam", "name": "Spriṅ Hammām — Artesian Steam Bathhouse", "kind": "civic",
+		"id": "sw_spring_hammam", "name": "Spring Hammām — Artesian Steam Bathhouse", "kind": "civic",
 		"pos": Vector3(56.0, y0, 183.5), "door": Vector3(56.0, y0, 189.2), "nav_id": "tw_r204_x64",
 		"indoor": true, "walkable_interior": true, "budget_m3": 8.0, "budget_kg": 4200.0,
 		"spots": [Vector3(53.2, y0 + 0.2, 183.5), Vector3(58.8, y0 + 0.2, 183.5), Vector3(56.0, y0 + 0.2, 186.8)],
@@ -1467,7 +1467,7 @@ func _register_all_places() -> void:
 		"activities": ["WORK", "RELAX", "SOCIALIZE"],
 	})
 	_add_place({
-		"id": "sw_pilgrim_inn", "name": "Sēvan-Sṭār Coaching Inn & Hostel", "kind": "inn",
+		"id": "sw_pilgrim_inn", "name": "Sēvan-Stār Coaching Inn & Hostel", "kind": "inn",
 		"pos": Vector3(-34.0, y0, 307.0), "door": Vector3(-15.0, y0, 307.0), "nav_id": "tw_m_314",
 		"indoor": true, "beds": 24, "rent_beds": 16, "rent_rate_talents": 0.25, "mess": true,
 		"spots": [Vector3(-13.8, y0, 304.5), Vector3(-13.8, y0, 309.5), Vector3(-16.2, y0, 307.0)],
@@ -1477,7 +1477,7 @@ func _register_all_places() -> void:
 		"recipe": {"in": {"flour": 0.28, "tea_leaves": 0.12, "charcoal_fuel": 0.08}, "out": {"flatbread": 0.62, "spiced_chai": 0.44}, "per_hr": 1.0},
 	})
 	_add_place({
-		"id": "sw_north_teamster_serai", "name": "Uttara Karavan-Hōḷ — North Teamsters' & Drovers' Hostel", "kind": "inn",
+		"id": "sw_north_teamster_serai", "name": "Uttara Karavan-Hōlh — North Teamsters' & Drovers' Hostel", "kind": "inn",
 		"pos": Vector3(-74.0, y0, 224.0), "door": Vector3(-55.2, y0, 224.0), "nav_id": "tw_r204_x-64",
 		"indoor": true, "beds": 24, "rent_beds": 14, "rent_rate_talents": 0.20, "mess": true,
 		"spots": [Vector3(-54.0, y0, 221.5), Vector3(-54.0, y0, 226.5), Vector3(-56.5, y0, 224.0)],
@@ -1509,7 +1509,7 @@ func _register_all_places() -> void:
 		"recipe": {"in": {"tea_leaves": 0.18, "goldroot": 0.08, "charcoal_fuel": 0.08}, "out": {"spiced_chai": 0.90, "flatbread": 0.32}, "per_hr": 1.0},
 	})
 	_add_place({
-		"id": "sw_rivet_yak_tavern", "name": "Riveṭṭu Yākku Hausu (The Rivet & Yak — Salvage Tavern)", "kind": "tavern",
+		"id": "sw_rivet_yak_tavern", "name": "Rivettu Yākku Hausu (The Rivet & Yak — Salvage Tavern)", "kind": "tavern",
 		"pos": Vector3(24.5, y0 + 0.63, 294.0), "door": Vector3(16.5, y0, 294.0), "nav_id": "tw_m_294",
 		"indoor": true, "beds": 10, "rent_beds": 6, "rent_rate_talents": 0.20, "mess": true,
 		"spots": [Vector3(15.2, y0, 291.5), Vector3(15.2, y0, 296.5), Vector3(17.5, y0, 294.0)],
@@ -1520,7 +1520,7 @@ func _register_all_places() -> void:
 		"recipe": {"in": {"frostoat": 0.20, "apricot": 0.12, "charcoal_fuel": 0.08}, "out": {"spirits": 0.42, "flatbread": 0.30}, "per_hr": 1.0},
 	})
 	_add_place({
-		"id": "sw_bronze_telegraph_hall", "name": "Pāsu Tanti Hōḷ — Pioneers Telegraph & Dispatch Hall", "kind": "civic",
+		"id": "sw_bronze_telegraph_hall", "name": "Pāsu Tanti Hōlh — Pioneers Telegraph & Dispatch Hall", "kind": "civic",
 		"pos": Vector3(46.0, y0, 291.5), "door": Vector3(46.0, y0, 286.5), "nav_id": "tw_r276_x34",
 		"indoor": true, "beds": 4, "budget_m3": 8.0, "budget_kg": 4600.0,
 		"spots": [Vector3(44.0, y0, 285.5), Vector3(48.0, y0, 285.5), Vector3(46.0, y0, 284.2)],
@@ -1568,7 +1568,7 @@ func _register_all_places() -> void:
 		"posts": [{"role": "Kacheri Pass-Clerk", "count": 8, "shift": "day", "tier": "almanac_factor", "people": "jimjam"}],
 	})
 	_add_place({
-		"id": "sw_optics_smithy", "name": "Birāsu Giḷāsu Kiḷnu (Brass & Optics Guild)", "kind": "workshop",
+		"id": "sw_optics_smithy", "name": "Birāsu Gilhāsu Kilhnu (Brass & Optics Guild)", "kind": "workshop",
 		"pos": Vector3(23.0, y0, 183.0), "door": Vector3(14.5, y0, 183.0), "nav_id": "tw_m_188",
 		"indoor": false, "walkable_interior": true, "beds": 0, "budget_m3": 20.0, "budget_kg": 11000.0,
 		"spots": [Vector3(21.5, y0 + 0.2, 181.5), Vector3(24.5, y0 + 0.2, 184.8), Vector3(15.8, y0, 182.5), Vector3(15.8, y0, 184.5)],
@@ -1584,7 +1584,7 @@ func _register_all_places() -> void:
 
 	var shop_defs: Array = [
 		["sw_shop_jeweler", "Astrolabe & Brass Jeweler", Vector3(19.5, y0, 197.0), Vector3(13.2, y0, 197.0), "tw_m_204", 4, "Precision Astrolabe Maker", 6, "school_eye_optician", ["brass_optics", "almanacs", "amber", "placer_gold"], {"in": {"lens_blanks": 0.08, "precision_parts": 0.08, "bronze_ingots": 0.08}, "out": {"brass_optics": 0.26}, "per_hr": 1.0}],
-		["sw_apothecary", "Goḷḍu-Rūṭṭu Apothecary", Vector3(-18.5, y0, 179.0), Vector3(-12.8, y0, 179.0), "tw_m_175", 4, "Goldroot Apothecary", 6, "goldroot_apothecary", ["poultice", "goldroot", "birch_tar"], {"in": {"goldroot": 0.18, "salt": 0.06}, "out": {"poultice": 0.52}, "per_hr": 1.0}],
+		["sw_apothecary", "Golhdu-Rūttu Apothecary", Vector3(-18.5, y0, 179.0), Vector3(-12.8, y0, 179.0), "tw_m_175", 4, "Goldroot Apothecary", 6, "goldroot_apothecary", ["poultice", "goldroot", "birch_tar"], {"in": {"goldroot": 0.18, "salt": 0.06}, "out": {"poultice": 0.52}, "per_hr": 1.0}],
 		["sw_shop_spice", "Saffron & Star-Anise Vault", Vector3(-18.5, y0, 189.0), Vector3(-12.8, y0, 189.0), "tw_m_188", 4, "High-Pass Spice Factor", 6, "spice_merchant", ["spiced_chai", "tea_leaves", "ivanchai", "goldroot", "apricot"], {"in": {"tea_leaves": 0.12, "goldroot": 0.06}, "out": {"spiced_chai": 0.36}, "per_hr": 1.0}],
 		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", Vector3(-19.0, y0, 199.0), Vector3(-12.8, y0, 199.0), "tw_m_204", 5, "Kalamkari Loom-Weaver", 8, "lotus_weaver", ["cloth"], {"in": {"cotton_bale": 0.22}, "out": {"cloth": 0.48}, "per_hr": 1.0}],
 		["sw_shop_food", "Tandoor Flatbread Kitchen", Vector3(-19.0, y0, 233.0), Vector3(-12.8, y0, 233.0), "tw_m_234", 5, "Tandoor Bread-Baker", 9, "tandoor_baker", ["flatbread", "rice", "flour", "snowpotato", "apricot"], {"in": {"flour": 0.46, "salt": 0.06, "charcoal_fuel": 0.10}, "out": {"flatbread": 1.28}, "per_hr": 1.0}],
@@ -1764,7 +1764,7 @@ func _register_all_places() -> void:
 	# --- E2. South Highway *Pēṭṭai* Caravan Kraal (`z = 349..368, y = 2.20 m`) ---
 	var hx_kraal: float = SkywatchTerrainFlora.highway_center_x(358.0)
 	_add_place({
-		"id": "sw_south_wayfarer_inn", "name": "Pēṭṭai Karavan Sarāi — South Gate Wayfarer Inn", "kind": "inn",
+		"id": "sw_south_wayfarer_inn", "name": "Pēttai Karavan Sarāi — South Gate Wayfarer Inn", "kind": "inn",
 		"pos": Vector3(hx_kraal - 28.0, 2.20, 358.0), "door": Vector3(hx_kraal - 10.5, 2.20, 358.0), "nav_id": "hwy_z358",
 		"indoor": true, "beds": 20, "rent_beds": 12, "rent_rate_talents": 0.22, "mess": true,
 		"spots": [Vector3(hx_kraal - 9.5, 2.20, 355.5), Vector3(hx_kraal - 9.5, 2.20, 360.5), Vector3(hx_kraal - 11.5, 2.20, 358.0)],
@@ -1774,7 +1774,7 @@ func _register_all_places() -> void:
 		"recipe": {"in": {"flour": 0.24, "tea_leaves": 0.10, "charcoal_fuel": 0.06}, "out": {"flatbread": 0.54, "spiced_chai": 0.38}, "per_hr": 1.0},
 	})
 	_add_place({
-		"id": "sw_salt_bond_booth", "name": "Uppu-Bōṇḍu Kāval — Salt-Bond & Bullion Assay Booth", "kind": "shop",
+		"id": "sw_salt_bond_booth", "name": "Uppu-Bōndu Kāval — Salt-Bond & Bullion Assay Booth", "kind": "shop",
 		"pos": Vector3(hx_kraal + 21.0, 2.20, 352.5), "door": Vector3(hx_kraal + 14.5, 2.20, 352.5), "nav_id": "hwy_z348",
 		"indoor": true, "beds": 3, "budget_m3": 10.0, "budget_kg": 6200.0,
 		"spots": [Vector3(hx_kraal + 13.5, 2.20, 351.0), Vector3(hx_kraal + 13.5, 2.20, 354.0)],
@@ -1803,7 +1803,7 @@ func _register_all_places() -> void:
 	var hx_392: float = SkywatchTerrainFlora.highway_center_x(392.0)
 	var hx_430: float = SkywatchTerrainFlora.highway_center_x(430.0)
 	var windmills: Array = [
-		["sw_town_windmill", "Karavan-Peṭ NW Ridge Grain Windmill", Vector3(-118.0, 2.4, 186.0), Vector3(-110.5, 2.4, 186.0), "nw_wm_road"],
+		["sw_town_windmill", "Karavan-Pet NW Ridge Grain Windmill", Vector3(-118.0, 2.4, 186.0), Vector3(-110.5, 2.4, 186.0), "nw_wm_road"],
 		["sw_west_windmill", "West Terrace Grain Windmill", Vector3(-164.0, 2.5, 194.0), Vector3(-164.0, 2.5, 202.0), "farm_w_z202"],
 		["sw_south_windmill", "Royal Pass Ridge Windmill", Vector3(hx_392 + 106.0, 1.0, 392.0), Vector3(hx_392 + 96.0, 1.0, 392.0), "sf_392_wm"],
 	]
@@ -3538,7 +3538,7 @@ func player_share_chai_with_citizen(cit_idx: int) -> String:
 	needs["drink"] = maxf(0.0, float(needs["drink"]) - 28.0)
 	needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 24.0)
 	var res: Dictionary = modify_citizen_disposition(cit_idx, 9.0, "shared_chai")
-	return "%s warms their hands on a steaming glass of Kuḷir-Kuppam cardamom chai with you! (Disposition now %+d; word spreads warmly to %d household kin & friends.)" % [
+	return "%s warms their hands on a steaming glass of Kulhir-Kuppam cardamom chai with you! (Disposition now %+d; word spreads warmly to %d household kin & friends.)" % [
 		str(c["name"]), int(round(float(res.get("new_disposition", 60.0)))), int(res.get("rippled_count", 0))
 	]
 
@@ -3563,7 +3563,7 @@ func vouch_with_citizen(cit_idx: int) -> String:
 				best_rel_lbl = str(TIE_DISPLAY_LABELS.get(tk, tk)).to_lower()
 	if best_ally_name != "" and best_ally_disp >= 55.0:
 		var res_v: Dictionary = modify_citizen_disposition(cit_idx, 12.0, "vouched_by_kin")
-		return "\"Ah—any friend of my %s %s (+%d) is welcome under our eaves!\" %s clasps your forearm in Jamṭōkku greeting. (Disposition now %+d.)" % [
+		return "\"Ah—any friend of my %s %s (+%d) is welcome under our eaves!\" %s clasps your forearm in Jamtōkku greeting. (Disposition now %+d.)" % [
 			best_rel_lbl, best_ally_name, int(round(best_ally_disp)), str(c["name"]), int(round(float(res_v.get("new_disposition", 65.0))))
 		]
 	var res_p: Dictionary = modify_citizen_disposition(cit_idx, 4.0, "polite_greeting")
@@ -4700,11 +4700,11 @@ func detect_special_astrological_occasion(day_val: float, hour_val: float, sky_s
 	if ecl_frac > 0.04:
 		return {
 			"id": "total_eclipse",
-			"title": "Gerēṭṭu Saisijī — Total Solar-Giant Syzygy",
+			"title": "Gerēttu Saisijī — Total Solar-Giant Syzygy",
 			"lines": [
-				"Behold, traveler! I am Ambro—even in daytime I keep vigil at the Sacred Hearth for Gerēṭṭu Saisijī, the Grand Syzygy Eclipse!",
+				"Behold, traveler! I am Ambro—even in daytime I keep vigil at the Sacred Hearth for Gerēttu Saisijī, the Grand Syzygy Eclipse!",
 				"Right now the Sun passes directly behind our tidally locked Ringed Sovereign, turning midday twilight-violet while the Giant's ice-rings blaze like a golden halo.",
-				"In Jamṭōkku chronicle, a Royal Syzygy seals the boundary of an epoch. Peer through any eyepiece on the [Sun/Eclipse] setting to witness the ring-plane corona!",
+				"In Jamtōkku chronicle, a Royal Syzygy seals the boundary of an epoch. Peer through any eyepiece on the [Sun/Eclipse] setting to witness the ring-plane corona!",
 			],
 		}
 
@@ -4775,38 +4775,38 @@ func detect_special_astrological_occasion(day_val: float, hour_val: float, sky_s
 				"title": "Six-Moon Arrival Vigil (%s)" % j_date,
 				"lines": [
 					"Peace of the Six Spheres upon you, traveler! I am Ambro, Astronomer-Priest of Skywatch. You arrive on an auspicious vigil—%s, near the heart of our 91-day Count." % j_date,
-					"Look eastward above the Mesa: because Krator is tidally locked to the Ringed Sovereign, our Giant hangs motionless in Skywatch's sky while its six moons—Ḍē, Ṭū-Ḍē, crimson Fōr-Ḍē, Vīkku, Tarṭīn, and Trojan Kampaniyan—weave the living clock of the heavens.",
+					"Look eastward above the Mesa: because Krator is tidally locked to the Ringed Sovereign, our Giant hangs motionless in Skywatch's sky while its six moons—Dē, Tū-Dē, crimson Fōr-Dē, Vīkku, Thartīn, and Trojan Kampaniyan—weave the living clock of the heavens.",
 					"Tonight the moons stand high along the ring-plane, blessing pilgrims and pass-caravans alike. Climb the Rock-Cut Stairway behind me and press [E] at any refractor or minaret alidade to behold their discs magnified!",
 				],
 			}
 		"full_concordance":
 			return {
 				"id": "full_concordance",
-				"title": "Gerēṭṭu Kankōrḍansu — Full-Moons Concordance",
+				"title": "Gerēttu Kankōrdansu — Full-Moons Concordance",
 				"lines": [
-					"Rejoice by the Sacred Hearth, traveler! I am Ambro—tonight is Gerēṭṭu Kankōrḍansu, the Full Concordance of the Counting Moons (%s)!" % j_date,
-					"Both seven-day Vīkku and thirteen-day Tarṭīn blaze at full phase together beside the Ringed Sovereign, flooding our 3,817-metre summit in twin silver ring-light.",
-					"In Jamṭōkku custom this is a Raja's Night: caravan charters, treaties, and marriage vows sworn beneath the Double Full Moon carry the witness of the entire Count.",
+					"Rejoice by the Sacred Hearth, traveler! I am Ambro—tonight is Gerēttu Kankōrdansu, the Full Concordance of the Counting Moons (%s)!" % j_date,
+					"Both seven-day Vīkku and thirteen-day Thartīn blaze at full phase together beside the Ringed Sovereign, flooding our 3,817-metre summit in twin silver ring-light.",
+					"In Jamtōkku custom this is a Raja's Night: caravan charters, treaties, and marriage vows sworn beneath the Double Full Moon carry the witness of the entire Count.",
 				],
 			}
 		"double_dark":
 			return {
 				"id": "double_dark",
-				"title": "Ḍabal Ḍārkku · Van Sanḍē (Count 1/91)",
+				"title": "Dabal Dārkku · Van Sandē (Count 1/91)",
 				"lines": [
-					"Step softly toward the fire, pilgrim—I am Ambro. Tonight is Ḍabal Ḍārkku, Van Sanḍē, the sacred Double Dark that resets our 91-day Count (%s)." % j_date,
-					"Once every ninety-one days—thirteen seven-day weeks matching seven thirteen-day circuits—both Counting Moons, Vīkku and Tarṭīn, turn their unlit hemispheres toward Krator at the same hour.",
-					"With the two great lantern-moons dark, only the inner Laplace trio—volcanic Ḍē, grooved Ṭū-Ḍē, and red Fōr-Ḍē—gleam like coals on the rings, marking a clean slate for debts and ledgers.",
+					"Step softly toward the fire, pilgrim—I am Ambro. Tonight is Dabal Dārkku, Van Sandē, the sacred Double Dark that resets our 91-day Count (%s)." % j_date,
+					"Once every ninety-one days—thirteen seven-day weeks matching seven thirteen-day circuits—both Counting Moons, Vīkku and Thartīn, turn their unlit hemispheres toward Krator at the same hour.",
+					"With the two great lantern-moons dark, only the inner Laplace trio—volcanic Dē, grooved Tū-Dē, and red Fōr-Dē—gleam like coals on the rings, marking a clean slate for debts and ledgers.",
 				],
 			}
 		"day_transit":
 			return {
 				"id": "day_transit",
-				"title": "Ḍē-Kuros — Kiln-Blessed Transit",
+				"title": "Dē-Kuros — Kiln-Blessed Transit",
 				"lines": [
-					"Welcome, traveler! I am Ambro, keeping watch over Ḍē-Kuros—the Kiln-Blessed Transit (%s)!" % j_date,
-					"Innermost Ḍē laps Krator every twelve hours, tidally kneaded until its sulfur calderas glow; tonight it crosses directly across the sunlit cloud-bands of the Ringed Sovereign.",
-					"Down in Karavan-Peṭ, our calamine lens-founders light their glass kilns under this transit so telescope objectives anneal without flaw. Aim an eyepiece at [Ḍē (Day)] to watch its crossing!",
+					"Welcome, traveler! I am Ambro, keeping watch over Dē-Kuros—the Kiln-Blessed Transit (%s)!" % j_date,
+					"Innermost Dē laps Krator every twelve hours, tidally kneaded until its sulfur calderas glow; tonight it crosses directly across the sunlit cloud-bands of the Ringed Sovereign.",
+					"Down in Karavan-Pet, our calamine lens-founders light their glass kilns under this transit so telescope objectives anneal without flaw. Aim an eyepiece at [Dē (Day)] to watch its crossing!",
 				],
 			}
 		"laplace_parade":
@@ -4815,18 +4815,18 @@ func detect_special_astrological_occasion(day_val: float, hour_val: float, sky_s
 				"title": "Laplāsu Chēn — Inner Moon Resonance Trio",
 				"lines": [
 					"Greetings, star-seeker! I am Ambro—tonight the Priory celebrates the Laplāsu Chēn, the Triple Resonance Parade (%s)." % j_date,
-					"Volcanic Ḍē, icy grooved Ṭū-Ḍē, and iron-red Fōr-Ḍē are locked in an ancient 1:2:4 orbital harmony; tonight all three gather side-by-side within a single eyepiece field beside the rings!",
+					"Volcanic Dē, icy grooved Tū-Dē, and iron-red Fōr-Dē are locked in an ancient 1:2:4 orbital harmony; tonight all three gather side-by-side within a single eyepiece field beside the rings!",
 					"Walk up to the East Rim Lunar Refractor or the Raja's Eye at the +77-metre summit to compare all three worlds in one breath.",
 				],
 			}
 		"hidden_child":
 			return {
 				"id": "hidden_child",
-				"title": "Hiḍḍan Chaiḷḍu — Limb-Graze Occultation",
+				"title": "Hiddan Chailhdu — Limb-Graze Occultation",
 				"lines": [
-					"Peace be upon your road, traveler—I am Ambro. Tonight we observe the Hiḍḍan Chaiḷḍu, the Omen of the Hidden Child (%s)." % j_date,
-					"Watch the Ringed Sovereign's rim closely: grooved icy Ṭū-Ḍē is slipping behind the Giant's limb in occultation, hiding from Krator while its sister moons shine on.",
-					"Our day-keepers teach that counsels sworn or children born during Ṭū-Ḍē's hiding keep secrets deeper than the contact-spring cavern.",
+					"Peace be upon your road, traveler—I am Ambro. Tonight we observe the Hiddan Chailhdu, the Omen of the Hidden Child (%s)." % j_date,
+					"Watch the Ringed Sovereign's rim closely: grooved icy Tū-Dē is slipping behind the Giant's limb in occultation, hiding from Krator while its sister moons shine on.",
+					"Our day-keepers teach that counsels sworn or children born during Tū-Dē's hiding keep secrets deeper than the contact-spring cavern.",
 				],
 			}
 		"new_fire_solstice":
@@ -4835,27 +4835,27 @@ func detect_special_astrological_occasion(day_val: float, hour_val: float, sky_s
 				"title": "Nyū Faiyar — Winter Solstice Vigil",
 				"lines": [
 					"Warmth of the New Fire upon you, pilgrim! I am Ambro—tonight is Nyū Faiyar, the Winter Solstice vigil (%s) that anchors our 365-day solar year." % j_date,
-					"At sundown the Sun set at azimuth 242° straight along our Solstice Minaret's alidade; every hearth in Karavan-Peṭ and the Priory was extinguished and relit from this Sacred Hearth behind me.",
+					"At sundown the Sun set at azimuth 242° straight along our Solstice Minaret's alidade; every hearth in Karavan-Pet and the Priory was extinguished and relit from this Sacred Hearth behind me.",
 					"Warm your hands by the newborn flame, then ascend the Mesa to watch the evening moons bless the turning of the year.",
 				],
 			}
 		"planetary_parade":
 			return {
 				"id": "planetary_parade",
-				"title": "Sēvan-Sṭār Parēḍu — Seven Sister Planets",
+				"title": "Sēvan-Stār Parēdu — Seven Sister Planets",
 				"lines": [
-					"Up before daybreak, traveler? Well timed! I am Ambro, greeting observers for the Sēvan-Sṭār Parēḍu—the Dawn Parade of all Seven Sister Planets (%s)." % j_date,
-					"Arcing above Skywatch's negative horizon shine scorched Āshu, the double planet Rastu & Sinḍar, clouded Vēlu, golden Kraun, ringed Furostu, and eccentric Vanḍiraru.",
+					"Up before daybreak, traveler? Well timed! I am Ambro, greeting observers for the Sēvan-Stār Parēdu—the Dawn Parade of all Seven Sister Planets (%s)." % j_date,
+					"Arcing above Skywatch's negative horizon shine scorched Āshu, the double planet Rastu & Sindar, clouded Vēlu, golden Kraun, ringed Furostu, and eccentric Vandiraru.",
 					"Open any telescope eyepiece and use the [Planets] bar—at high magnification you can split the Rust-and-Cinder binary pair yourself!",
 				],
 			}
 		"spring_equinox":
 			return {
 				"id": "spring_equinox",
-				"title": "17 Ceppaṭampar — Equinox First-Crescent Watch",
+				"title": "17 Ceppatampar — Equinox First-Crescent Watch",
 				"lines": [
-					"Welcome to the Equinox Watch of 17 Ceppaṭampar, traveler! I am Ambro—tonight day and night stand in equal balance across Krator (%s)." % j_date,
-					"Following the Double Dark, both Counting Moons—Vīkku and Tarṭīn—emerge tonight as slender waxing crescents beside the Giant's rings.",
+					"Welcome to the Equinox Watch of 17 Ceppatampar, traveler! I am Ambro—tonight day and night stand in equal balance across Krator (%s)." % j_date,
+					"Following the Double Dark, both Counting Moons—Vīkku and Thartīn—emerge tonight as slender waxing crescents beside the Giant's rings.",
 					"Our ephemerists in the Grand Library measure tonight's first crescent to calibrate every star-almanac carried down the Royal Jimjam Pass.",
 				],
 			}
@@ -8515,7 +8515,7 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 		var phil_classic: String = "I don't put much trust in astrology, except when Four-Day and Thirteen are full, I always seem to meet shady dames... None of these priests here mentioned THAT in their almanac."
 		var phil_live: String = ""
 		if bool(c["moving"]):
-			phil_live = "Just stretching my sea-legs over toward %s—a corsair's gotta sample every tavern, tea-house, and bazaar table in Karavan-Peṭ." % pname
+			phil_live = "Just stretching my sea-legs over toward %s—a corsair's gotta sample every tavern, tea-house, and bazaar table in Karavan-Pet." % pname
 		elif act == "SLEEP":
 			phil_live = "Catching some shut-eye upstairs at %s before the next round of taverns opens up." % pname
 		elif act == "EAT":
@@ -8545,14 +8545,14 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 				duty_desc = "inspecting the meridian seals of the 22-metre Raja's Eye Great Refractor"
 			return [
 				"Blessings upon you, traveler. I am Ambro, Astronomer-Priest of Skywatch, currently %s here at %s." % [duty_desc, pname],
-				"When night falls on special astrological dates of our Jamṭōkku Almanac, meet me down at the Sacred Hearth and I shall explain the alignment overhead!",
+				"When night falls on special astrological dates of our Jamtōkku Almanac, meet me down at the Sacred Hearth and I shall explain the alignment overhead!",
 			]
 		elif act == "EAT" or act == "DRINK":
 			return [
 				"Even an astronomer-priest must tend the mortal vessel—pausing at %s for %s before returning to the spheres." % [pname, "snowmelt spring water" if act == "DRINK" else "warm mess rations"],
 			]
 		elif act == "SLEEP":
-			return ["Resting in Kaunṭavan Hōḷ before the next meridian watch."]
+			return ["Resting in Kauntavan Hōlh before the next meridian watch."]
 		return [
 			"I am Ambro, tending the evening incense at %s. Step to any Almanac preset on the top-left bar to witness Skywatch's sacred nights!" % pname,
 		]
@@ -8564,11 +8564,11 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 			]
 		elif act == "WORK":
 			return [
-				"Step right up to the brass samovars, traveler—fresh masala chai steeped from Kuḷir-Kuppam Royal Subsidy tea leaves, cardamom, and high-pasture cream!",
+				"Step right up to the brass samovars, traveler—fresh masala chai steeped from Kulhir-Kuppam Royal Subsidy tea leaves, cardamom, and high-pasture cream!",
 				"Phil's usually propping up one of my booths when he isn't roaming the Caravanserai—take a seat and warm yourself!",
 			]
 		elif act == "DRINK":
-			return ["Fetching a fresh pail of snowmelt water at %s—only sweet spring water makes proper Karavan-Peṭ chai!" % pname]
+			return ["Fetching a fresh pail of snowmelt water at %s—only sweet spring water makes proper Karavan-Pet chai!" % pname]
 		elif act == "EAT":
 			return ["Grabbing hot tandoor flatbread at %s after hours on my feet behind the tea counter!" % pname]
 		elif act == "SLEEP":

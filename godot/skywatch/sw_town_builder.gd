@@ -161,7 +161,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	var serai_node: Node3D = _spawn_jimjam_kit_piece(
 		town_root,
 		"sw_caravanserai",
-		"Raja-Pāsu Karavan-Hōḷ (Royal Courtyard Caravanserai)",
+		"Raja-Pāsu Karavan-Hōlh (Royal Courtyard Caravanserai)",
 		"jj_caravanserai",
 		Vector3(53.0, y0, 234.0),
 		-PI * 0.5,
@@ -169,13 +169,13 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 		[Vector3(0.0, 0.0, 36.0), Vector3(0.0, 0.0, 31.0), Vector3(0.0, 0.0, 26.5), Vector3(0.0, 0.0, 21.0)]
 	)
 	if serai_node != null:
-		citadel._spawn_sign_board(serai_node, "Raja-Pāsu Karavan-Hōḷ.", Vector3(0.0, 7.6, 37.45), 0.0)
+		citadel._spawn_sign_board(serai_node, "Raja-Pāsu Karavan-Hōlh.", Vector3(0.0, 7.6, 37.45), 0.0)
 		interiors.add_bordered_rug(serai_node, Vector3(-8.5, 0.08, 6.5), 2.8, 4.4, 0.0, "rug_crimson")
 		interiors.add_bordered_rug(serai_node, Vector3(8.5, 0.08, 6.5), 2.8, 4.4, 0.0, "rug_saffron")
 		interiors.build_takht_divan(serai_node, Vector3(-8.5, 0.08, 6.5), PI * 0.5)
 		interiors.build_takht_divan(serai_node, Vector3(8.5, 0.08, 6.5), -PI * 0.5)
 		interiors.build_water_jars_stand(serai_node, Vector3(-6.0, 0.08, 18.0), 0.0)
-	citadel._spawn_placard(placards_root, "Raja-Pāsu Karavan-Hōḷ", "Authentic Jimjam Courtyard Caravanserai", Vector3(46.0, y0 + 25.5, 234.0))
+	citadel._spawn_placard(placards_root, "Raja-Pāsu Karavan-Hōlh", "Authentic Jimjam Courtyard Caravanserai", Vector3(46.0, y0 + 25.5, 234.0))
 	_build_serai_cart_yard_dressing(town_root, y0)
 
 	# 3. East-North Optics Guild, Spring Hammam & Mansion Ward + East-South Magistracy, Rivet & Yak Tavern, Telegraph & Customs Ward
@@ -183,14 +183,14 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	_build_optics_smithy(town_root, Vector3(23.0, y0, 183.0))
 	_build_spring_hammam(town_root, Vector3(56.0, y0, 183.5))
 	_spawn_jimjam_kit_piece(town_root, "sw_shop_jeweler", "Astrolabe & Precision Brass Jeweler", "jj_shop_jeweler", Vector3(19.5, y0, 197.0), -PI * 0.5, false)
-	var ry_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_rivet_yak_tavern", "Riveṭṭu Yākku Hausu (The Rivet & Yak — BF-01 Salvage Tavern)", "jj_tavern", Vector3(24.5, y0, 294.0), -PI * 0.5, true)
+	var ry_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_rivet_yak_tavern", "Rivettu Yākku Hausu (The Rivet & Yak — BF-01 Salvage Tavern)", "jj_tavern", Vector3(24.5, y0, 294.0), -PI * 0.5, true)
 	if ry_node != null:
-		citadel._spawn_sign_board(ry_node, "Riveṭṭu Yākku Hausu.", Vector3(0.0, 5.2, 8.2), 0.0)
+		citadel._spawn_sign_board(ry_node, "Rivettu Yākku Hausu.", Vector3(0.0, 5.2, 8.2), 0.0)
 		interiors.build_takht_divan(ry_node, Vector3(4.2, 0.63, -5.0), PI * 0.5)
 		interiors.build_takht_divan(ry_node, Vector3(2.0, 0.63, -5.0), PI * 0.5)
-	var tg_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_bronze_telegraph_hall", "Pāsu Tanti Hōḷ (PN-08 Pioneers Telegraph & Dispatch Hall)", "jj_shop_general", Vector3(46.0, y0, 291.5), PI, true)
+	var tg_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_bronze_telegraph_hall", "Pāsu Tanti Hōlh (PN-08 Pioneers Telegraph & Dispatch Hall)", "jj_shop_general", Vector3(46.0, y0, 291.5), PI, true)
 	if tg_node != null:
-		citadel._spawn_sign_board(tg_node, "Pāsu Tanti Hōḷ.", Vector3(0.0, 4.4, 4.4), 0.0)
+		citadel._spawn_sign_board(tg_node, "Pāsu Tanti Hōlh.", Vector3(0.0, 4.4, 4.4), 0.0)
 		citadel._add_cyl(tg_node, Vector3(0.0, 7.8, 0.0), 0.10, 0.14, 4.6, 8, "brass_dark", false)
 	var court_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_magistrate_court", "Pass-Magistrate's Kacheri Court", "jj_court", Vector3(31.0, y0, 313.5), -PI * 0.5, true)
 	if court_node != null:
@@ -199,7 +199,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 
 	# 4. West Side of Main Bazaar Avenue (`facing +PI * 0.5` East onto the cobbled street; `z = 266.5..285.5` kept wide open for West Gate Boulevard!):
 	var west_avenue_lots: Array = [
-		["sw_apothecary", "Goḷḍu-Rūṭṭu Hausu (Goldroot Apothecary)", "jj_shop_alchemy", Vector3(-18.5, y0, 179.0), PI * 0.5],
+		["sw_apothecary", "Golhdu-Rūttu Hausu (Goldroot Apothecary)", "jj_shop_alchemy", Vector3(-18.5, y0, 179.0), PI * 0.5],
 		["sw_shop_spice", "Saffron & Star-Anise Spice Vault", "jj_shop_spice", Vector3(-18.5, y0, 189.0), PI * 0.5],
 		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", "jj_shop_textiles", Vector3(-19.0, y0, 199.0), PI * 0.5],
 		["sw_chai_tavern", "Chai Karavan Hausu (Chai & Caravan Inn)", "jj_tavern", Vector3(-26.5, y0, 215.0), PI * 0.5],
@@ -207,8 +207,8 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 		["sw_shop_general", "High-Pass Expedition Provisioner", "jj_shop_general", Vector3(-19.0, y0, 244.5), PI * 0.5],
 		["sw_shop_weapons", "Caravan Escort Bladesmith", "jj_shop_weapons", Vector3(-19.0, y0, 256.5), PI * 0.5],
 		["sw_shop_armor", "Calamine Brass & Leather Outfitter", "jj_shop_armor", Vector3(-42.0, y0, 259.5), 0.0],
-		["sw_pilgrim_inn", "Sēvan-Sṭār Coaching Inn & Pilgrim Hostel", "jj_inn", Vector3(-34.0, y0, 307.0), PI * 0.5],
-		["sw_north_teamster_serai", "Uttara Karavan-Hōḷ (North Teamsters' & Drovers' Hostel)", "jj_inn", Vector3(-74.0, y0, 224.0), PI * 0.5],
+		["sw_pilgrim_inn", "Sēvan-Stār Coaching Inn & Pilgrim Hostel", "jj_inn", Vector3(-34.0, y0, 307.0), PI * 0.5],
+		["sw_north_teamster_serai", "Uttara Karavan-Hōlh (North Teamsters' & Drovers' Hostel)", "jj_inn", Vector3(-74.0, y0, 224.0), PI * 0.5],
 	]
 	for wl_v: Variant in west_avenue_lots:
 		var wl: Array = wl_v as Array
@@ -219,11 +219,11 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 			interiors.build_takht_divan(w_node, Vector3(4.2, 0.63, -5.0), PI * 0.5)
 			interiors.build_takht_divan(w_node, Vector3(2.0, 0.63, -5.0), PI * 0.5)
 		elif w_node != null and w_id == "sw_apothecary":
-			citadel._spawn_sign_board(w_node, "Goḷḍu-Rūṭṭu Hausu.", Vector3(0.0, 4.4, 4.2), 0.0)
+			citadel._spawn_sign_board(w_node, "Golhdu-Rūttu Hausu.", Vector3(0.0, 4.4, 4.2), 0.0)
 		elif w_node != null and w_id == "sw_pilgrim_inn":
-			citadel._spawn_sign_board(w_node, "Sēvan-Sṭār Hōṭṭaḷ.", Vector3(0.0, 6.2, 18.8), 0.0)
+			citadel._spawn_sign_board(w_node, "Sēvan-Stār Hōttalh.", Vector3(0.0, 6.2, 18.8), 0.0)
 		elif w_node != null and w_id == "sw_north_teamster_serai":
-			citadel._spawn_sign_board(w_node, "Uttara Karavan-Hōḷ.", Vector3(0.0, 6.2, 18.8), 0.0)
+			citadel._spawn_sign_board(w_node, "Uttara Karavan-Hōlh.", Vector3(0.0, 6.2, 18.8), 0.0)
 
 	# 5. Expanded Residential Wards (30 Courtyard Havelis & Townhouses inside `x = -84..+84`, keeping `x = ±96` Ring Roads 100% clear!)
 	var residential_lots: Array = [
@@ -296,7 +296,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 
 	_flush_batched_kit_multimeshes(town_root)
 	KitLighting.update_rig(town_light_rig, Vector3(0.0, 12.0, 250.0), 0.35, KitLighting.MODE_AUTO, 0.0)
-	citadel._spawn_placard(placards_root, "Karavan-Peṭ · Mirkeṭṭu-Mārkeṭṭu", "Walled Jimjam Caravan Town, Mesa-Entrance Perimeter & Bazaar", Vector3(0.0, y0 + 18.0, 246.0))
+	citadel._spawn_placard(placards_root, "Karavan-Pet · Mirkettu-Mārkettu", "Walled Jimjam Caravan Town, Mesa-Entrance Perimeter & Bazaar", Vector3(0.0, y0 + 18.0, 246.0))
 
 
 func _build_serai_cart_yard_dressing(parent: Node3D, y0: float) -> void:
@@ -350,10 +350,10 @@ func _build_full_perimeter_walls(wall_grp: Node3D, placards_root: Node3D, y0: fl
 		[Vector3(0.0, 0.0, 4.6), 6.4, 2.52],
 	]
 	var gates: Array = [
-		["sw_wall_gate_north", "Vāṉ-Kāval Gēṭṭu (NW Cedar & Priory Gate)", Vector3(-72.0, y0 - 0.08, WALL_Z_N), PI, "Vāṉ-Kāval Gēṭṭu."],
-		["sw_town_caravan_gate", "Karavan Mirkeṭṭu Gēṭṭu (South Royal Highway Gate)", Vector3(0.0, y0 - 0.08, WALL_Z_S), 0.0, "Karavan Mirkeṭṭu Gēṭṭu."],
-		["sw_wall_gate_west", "Goḷḍu-Rūṭṭu Gēṭṭu (West Farmstead Gate)", Vector3(WALL_X_W, y0 - 0.08, 276.0), -PI * 0.5, "Goḷḍu-Rūṭṭu Gēṭṭu."],
-		["sw_wall_gate_east", "Sērai Pāsu Gēṭṭu (East Orchard Gate)", Vector3(WALL_X_E, y0 - 0.08, 276.0), PI * 0.5, "Sērai Pāsu Gēṭṭu."],
+		["sw_wall_gate_north", "Vāṉ-Kāval Gēttu (NW Cedar & Priory Gate)", Vector3(-72.0, y0 - 0.08, WALL_Z_N), PI, "Vāṉ-Kāval Gēttu."],
+		["sw_town_caravan_gate", "Karavan Mirkettu Gēttu (South Royal Highway Gate)", Vector3(0.0, y0 - 0.08, WALL_Z_S), 0.0, "Karavan Mirkettu Gēttu."],
+		["sw_wall_gate_west", "Golhdu-Rūttu Gēttu (West Farmstead Gate)", Vector3(WALL_X_W, y0 - 0.08, 276.0), -PI * 0.5, "Golhdu-Rūttu Gēttu."],
+		["sw_wall_gate_east", "Sērai Pāsu Gēttu (East Orchard Gate)", Vector3(WALL_X_E, y0 - 0.08, 276.0), PI * 0.5, "Sērai Pāsu Gēttu."],
 	]
 	for g_v: Variant in gates:
 		var ga: Array = g_v as Array
@@ -362,7 +362,7 @@ func _build_full_perimeter_walls(wall_grp: Node3D, placards_root: Node3D, y0: fl
 			citadel._spawn_sign_board(g_node, str(ga[4]), Vector3(0.0, 11.4, 5.28), 0.0)
 			citadel._spawn_lantern(g_node, Vector3(-3.3, 4.2, 4.45), true)
 			citadel._spawn_lantern(g_node, Vector3(3.3, 4.2, 4.45), true)
-	citadel._spawn_placard(placards_root, "Karavan Mirkeṭṭu Gēṭṭu", "South Twin-Spire Gate onto the Royal Jimjam Pass Highway", Vector3(0.0, y0 + 27.0, WALL_Z_S))
+	citadel._spawn_placard(placards_root, "Karavan Mirkettu Gēttu", "South Twin-Spire Gate onto the Royal Jimjam Pass Highway", Vector3(0.0, y0 + 27.0, WALL_Z_S))
 
 	# 3. North Shoulder (`z = 168`, `i_ns in [0, 1, 4, 13..17]`; `x = -48..+48` OPEN into Mesa Bailey!) & South (`z = 336`, `ry = 0.0`) Curtain Runs
 	for i_ns: int in range(18):
@@ -425,7 +425,7 @@ func _build_highway_and_outlying_farms(rural_grp: Node3D, people_root: Node3D, p
 
 	var farm_buildings: Array = [
 		["sw_nw_cedar_camp", "NW Cedar-Grove Timber Bunkhouse & Woodcutters' Yard", "jj_farmhouse_a", Vector3(-88.0, 2.45, 145.0), PI * 0.5],
-		["sw_town_windmill", "Karavan-Peṭ NW Ridge Grain Windmill", "jj_windmill", Vector3(-118.0, 2.40, 186.0), 0.35],
+		["sw_town_windmill", "Karavan-Pet NW Ridge Grain Windmill", "jj_windmill", Vector3(-118.0, 2.40, 186.0), 0.35],
 		["sw_west_windmill", "West Terrace Grain Windmill", "jj_windmill", Vector3(-164.0, 2.5, 194.0), 0.45],
 		["sw_farmhouse_w1", "Goldroot Terrace Courtyard Farmhouse", "jj_farmhouse_a", Vector3(-144.0, 2.2, 254.0), 0.0],
 		["sw_farmhouse_w2", "West Frostoat Domed Farmhouse", "jj_farmhouse_b", Vector3(-188.0, 2.2, 256.0), 0.0],
@@ -478,7 +478,7 @@ func _build_highway_and_outlying_farms(rural_grp: Node3D, people_root: Node3D, p
 	if wt_node != null:
 		citadel._spawn_sign_board(wt_node, "Raja-Pāsu · Jimjam.", Vector3(0.0, 5.2, 5.15), 0.0)
 	citadel._spawn_placard(placards_root, "Raja-Pāsu · Royal Jimjam Highway", "High-Pass Caravan Road & Outlying Frostoat Terraces", Vector3(hx_392, 16.5, 392.0))
-	citadel._spawn_placard(placards_root, "Goḷḍu-Rūṭṭu Farm Terraces", "Irrigated Frostoat, Goldroot & Snowpotato Fields", Vector3(-164.0, 16.0, 260.0))
+	citadel._spawn_placard(placards_root, "Golhdu-Rūttu Farm Terraces", "Irrigated Frostoat, Goldroot & Snowpotato Fields", Vector3(-164.0, 16.0, 260.0))
 
 	var hwy_props := Node3D.new()
 	hwy_props.name = "PassHighwayMilestones"
@@ -1210,7 +1210,7 @@ static func _append_kit_collision_faces(out_faces: PackedVector3Array, arrays: A
 
 func _build_optics_smithy(parent: Node3D, pos: Vector3) -> void:
 	# Walkable Open-Arcade Calamine Brass & Telescope-Lens Wind-Furnace Guild (`Birāsu Giḷāsu Kiḷnu`)!
-	var grp: Node3D = citadel._make_record_group(parent, "sw_optics_smithy", "Birāsu Giḷāsu Kiḷnu (Brass & Optics Wind-Furnace)", "jj_smithy", pos, 13.0, 12.0, 9.5, 0, true) as Node3D
+	var grp: Node3D = citadel._make_record_group(parent, "sw_optics_smithy", "Birāsu Gilhāsu Kilhnu (Brass & Optics Wind-Furnace)", "jj_smithy", pos, 13.0, 12.0, 9.5, 0, true) as Node3D
 	citadel._add_box(grp, Vector3(0.0, 0.10, 0.0), Vector3(12.2, 0.20, 11.2), "interior_paving", true)
 	citadel._add_box(grp, Vector3(5.5, 2.8, 0.0), Vector3(1.0, 5.6, 9.0), "brick_dark", true)
 	citadel._add_box(grp, Vector3(0.0, 2.8, -5.0), Vector3(12.0, 5.6, 1.0), "brick_dark", true)
@@ -1235,13 +1235,13 @@ func _build_optics_smithy(parent: Node3D, pos: Vector3) -> void:
 	awn.rotation.z = 0.22
 	for pz2: float in [-4.4, 4.4]:
 		citadel._add_cyl(grp, Vector3(-9.0, 1.52, pz2), 0.07, 0.08, 3.04, 8, "timber_dark", false)
-	citadel._spawn_sign_board(grp, "Birāsu Giḷāsu Kiḷnu.", Vector3(-6.2, 4.65, 0.0), -PI * 0.5)
+	citadel._spawn_sign_board(grp, "Birāsu Gilhāsu Kilhnu.", Vector3(-6.2, 4.65, 0.0), -PI * 0.5)
 	stats["town_buildings"] = int(stats["town_buildings"]) + 1
 
 
 func _build_spring_hammam(parent: Node3D, pos: Vector3) -> void:
 	# Walkable Banded-Brick & Carved Marble Steam Bathhouse (`Spriṅ Hammām`, kept in `town_root` so `water_root` `max_water_y < 5.0` holds!)
-	var grp: Node3D = citadel._make_record_group(parent, "sw_spring_hammam", "Spriṅ Hammām (Artesian Steam Bathhouse)", "jj_hammam", pos, 13.8, 11.4, 8.2, 0, true) as Node3D
+	var grp: Node3D = citadel._make_record_group(parent, "sw_spring_hammam", "Spring Hammām (Artesian Steam Bathhouse)", "jj_hammam", pos, 13.8, 11.4, 8.2, 0, true) as Node3D
 	var w: float = 13.4
 	var d: float = 11.0
 	var h: float = 5.4
@@ -1255,7 +1255,7 @@ func _build_spring_hammam(parent: Node3D, pos: Vector3) -> void:
 	citadel._add_box(grp, Vector3(0.0, 4.35, d * 0.5 - wt * 0.5), Vector3(3.4, 2.1, wt - 0.02), "marble", true)
 	citadel._add_box(grp, Vector3(0.0, h + 0.24, 0.0), Vector3(w + 0.6, 0.48, d + 0.6), "marble", true)
 	citadel._add_dome(grp, Vector3(0.0, h + 0.48, 0.0), 3.8, 2.6, "verdigris")
-	citadel._spawn_sign_board(grp, "Spriṅ Hammām.", Vector3(0.0, 3.85, d * 0.5 + 0.14), 0.0)
+	citadel._spawn_sign_board(grp, "Spring Hammām.", Vector3(0.0, 3.85, d * 0.5 + 0.14), 0.0)
 	# Indoor octagonal marble soaking rim & warm turquoise spring mirror (`y_local = 0.36 m`)
 	citadel._add_cyl(grp, Vector3(0.0, 0.36, -0.5), 2.85, 2.95, 0.34, 12, "marble_warm", true)
 	citadel._add_cyl(grp, Vector3(0.0, 0.48, -0.5), 2.35, 2.35, 0.06, 12, "lens_glass", false)
@@ -1270,12 +1270,12 @@ func _build_south_highway_kraal(rural_grp: Node3D, placards_root: Node3D) -> voi
 	# South Highway *Pēṭṭai* Caravan Kraal (`z = 348..370, y = 2.20 m`) just outside South Caravan Gate (`z = 336`)!
 	var yk: float = 2.20
 	var hx_k: float = SkywatchTerrainFlora.highway_center_x(358.0)
-	var inn_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_south_wayfarer_inn", "Pēṭṭai Karavan Sarāi (South Gate Wayfarer Inn)", "jj_inn", Vector3(hx_k - 28.0, yk, 358.0), PI * 0.5, true)
+	var inn_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_south_wayfarer_inn", "Pēttai Karavan Sarāi (South Gate Wayfarer Inn)", "jj_inn", Vector3(hx_k - 28.0, yk, 358.0), PI * 0.5, true)
 	if inn_k != null:
-		citadel._spawn_sign_board(inn_k, "Pēṭṭai Karavan Sarāi.", Vector3(0.0, 6.2, 18.8), 0.0)
-	var salt_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_salt_bond_booth", "Uppu-Bōṇḍu Kāval (AS-05 Salt-Bond & Bullion Assay Booth)", "jj_shop_jeweler", Vector3(hx_k + 21.0, yk, 352.5), -PI * 0.5, true)
+		citadel._spawn_sign_board(inn_k, "Pēttai Karavan Sarāi.", Vector3(0.0, 6.2, 18.8), 0.0)
+	var salt_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_salt_bond_booth", "Uppu-Bōndu Kāval (AS-05 Salt-Bond & Bullion Assay Booth)", "jj_shop_jeweler", Vector3(hx_k + 21.0, yk, 352.5), -PI * 0.5, true)
 	if salt_k != null:
-		citadel._spawn_sign_board(salt_k, "Uppu-Bōṇḍu Kāval.", Vector3(0.0, 4.2, 4.2), 0.0)
+		citadel._spawn_sign_board(salt_k, "Uppu-Bōndu Kāval.", Vector3(0.0, 4.2, 4.2), 0.0)
 	var whl_k: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_kraal_wheelwright", "Chakkara-Vōrk (Pass Wheelwright, Farrier & Axle Forge)", "jj_shop_weapons", Vector3(hx_k + 21.5, yk, 366.5), -PI * 0.5, false)
 	if whl_k != null:
 		citadel._spawn_sign_board(whl_k, "Chakkara-Vōrk.", Vector3(0.0, 4.2, 4.2), 0.0)
@@ -1286,7 +1286,7 @@ func _build_south_highway_kraal(rural_grp: Node3D, placards_root: Node3D) -> voi
 	citadel._add_box(k_props, Vector3(hx_k + 11.4, yk + 0.34, 359.5), Vector3(1.15, 0.68, 5.4), "basalt_plinth", true)
 	citadel._add_box(k_props, Vector3(hx_k + 11.4, yk + 0.64, 359.5), Vector3(0.82, 0.06, 4.9), "lens_glass", false)
 	_build_public_well(rural_grp, "sw_well_kraal", "South Kraal Teamster Well", Vector3(hx_k - 12.2, yk, 349.5))
-	citadel._spawn_placard(placards_root, "Pēṭṭai Karavan Kraal", "South Gate Wayfarer Inn, AS-05 Salt-Bond Booth & Wheelwright", Vector3(hx_k, yk + 16.0, 358.0))
+	citadel._spawn_placard(placards_root, "Pēttai Karavan Kraal", "South Gate Wayfarer Inn, AS-05 Salt-Bond Booth & Wheelwright", Vector3(hx_k, yk + 16.0, 358.0))
 
 
 func set_moot_active(active: bool) -> void:

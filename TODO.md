@@ -219,8 +219,12 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   tongue written since its thin rules), a new Hill Talei record (`hilltalei`), and `KNAMES.forCulture` for the catalog and kit culture ids
   that had none (guari, hill-talei, nomad and desert-nomads, ash-nomads, korona, pylon, geomancer, sw-arcology, beacon). Pages that
   load `core/names` take it at the next rebuild; nothing else moved (`golden-names.json`: only the Tiguantin and Hill Talei cases).
-  If the typed-spelling replacements (`node core/names/audit.js`, the report in the coordinator's notes) are applied on that branch,
-  the pages built from the changed sources ride along too.
+  The typed-spelling replacements are applied on that branch (the owner, 2026-12-04: 961 player-facing names in 142 source files,
+  and the nine names that were also keys renamed everywhere), so every page built from those sources rides along too: Skywatch's,
+  Umapampa's, the Xanadu lake towns', Lightwall's, Gihon's, Kirstabal's, Opal Ford's, Phēr's, Urundashi's, Thalaba's, the Xanadu works',
+  Viridian's, the gills and lung biome stations', the regions' (`openworld/xanadu-*`), `kits/resources`, `kits/catalog` (Xanadu) and
+  `kits/xanadu`. Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no record
+  maps (a proposal is with the owner); `node core/names/audit.js --out <dir>` lists what is left.
 
 - **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
   record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached

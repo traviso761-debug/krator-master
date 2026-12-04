@@ -41,7 +41,7 @@ var SHUMAR_TUNE = (function () {
     driedfruit: { unit: 'kg', gloss: 'sun-dried twist-apricot' },
     dairy: { unit: 'kg' },
     cheese: { unit: 'kg', gloss: 'aged highland sheep & tulum cheese' },
-    fish: { unit: 'kg', gloss: 'Šīru-Yāmu highland trout & char' },
+    fish: { unit: 'kg', gloss: 'Shīru-Yāmu highland trout & char' },
     wool: { unit: 'kg' },
     kilims: { unit: 'kg', gloss: 'crimson-dyed Shumari wool kilims' },
     hides: { unit: 'kg' },
@@ -66,9 +66,9 @@ var SHUMAR_TUNE = (function () {
     saltpeter: { unit: 'kg' },
     sulfur: { unit: 'kg' },
     powder: { unit: 'kg' },
-    tequila: { unit: 'kg', gloss: 'Ṣūnu-šikaru', note: 'sunny-canyon spiralaloe & whorlapricot arak distilled in copper-dome alembics' },
+    tequila: { unit: 'kg', gloss: 'Sūnu-shikaru', note: 'sunny-canyon spiralaloe & whorlapricot arak distilled in copper-dome alembics' },
     glass: { unit: 'kg', note: 'imported only; zero domestic silica glass-sand' },
-    stoneware: { unit: 'kg', gloss: 'Suṭōn-Fakhkhār glazed stoneware spirit flasks & crocks' },
+    stoneware: { unit: 'kg', gloss: 'Sutōn-Fakhkhār glazed stoneware spirit flasks & crocks' },
     stone: { unit: 'kg', gloss: 'basalt, black impactite & travertine ablaq ashlar' },
     marble: { unit: 'kg', gloss: 'pale NE skarn contact marble' },
     crimson: { unit: 'kg', gloss: 'cave-madder crimson dye & birch-tar scabbard lacquer' },
@@ -134,7 +134,7 @@ var SHUMAR_TUNE = (function () {
   T.provinces = [
     {
       id: 'S1', code: 's1', regiment: 1, regimentName: 'Blades of Amaro',
-      name: 'Qappu-Šubaru', gloss: 'The High Keep & Central Canyons',
+      name: 'Qappu-Shubaru', gloss: 'The High Keep & Central Canyons',
       seat: 'ssgsv5zbd2', px: [726, 1196],
       seatPop: 12850, namedPop: 2800, ringPop: 1310, rural: 22100, total: 39060,
       giants: 860, giantShare: 860 / 39060, grainYield: 1.55
@@ -155,21 +155,21 @@ var SHUMAR_TUNE = (function () {
     },
     {
       id: 'S4', code: 's4', regiment: 4, regimentName: 'Horsemen of the Steppe',
-      name: 'Ṣōrun-Dubnu', gloss: 'The Eastern Flock-Bench & Brine Brooks',
+      name: 'Sōrun-Dubnu', gloss: 'The Eastern Flock-Bench & Brine Brooks',
       seat: 'srbp1bvh1r', px: [766, 1162],
       seatPop: 3500, namedPop: 1950, ringPop: 990, rural: 12635, total: 19075,
       giants: 280, giantShare: 280 / 19075, grainYield: 1.48
     },
     {
       id: 'S5', code: 's5', regiment: 5, regimentName: 'Wardens of the Silver Water',
-      name: 'Šīru-Yāmu', gloss: 'The North-East Lakes & Skarn March',
+      name: 'Shīru-Yāmu', gloss: 'The North-East Lakes & Skarn March',
       seat: 'sm.yamu-qappu', px: [792, 1128],
       seatPop: 2800, namedPop: 1950, ringPop: 670, rural: 7810, total: 13230,
       giants: 170, giantShare: 170 / 13230, grainYield: 1.52
     },
     {
       id: 'S6', code: 's6', regiment: 6, regimentName: 'Masters of the Trial',
-      name: 'Urudīru-Ḫāru', gloss: 'The Ordeal Ramp & Godthrone Contact',
+      name: 'Urudīru-Khāru', gloss: 'The Ordeal Ramp & Godthrone Contact',
       seat: 'sm.urudiru-qappu', px: [776, 1197],
       seatPop: 1400, namedPop: 1150, ringPop: 160, rural: 2045, total: 4755,
       giants: 130, giantShare: 130 / 4755, grainYield: 0.95
@@ -179,7 +179,7 @@ var SHUMAR_TUNE = (function () {
   /* ---- 6. AMARO SUB-DISTRICTS & ALL 36 NAMED PLACES (BUILD-OUT.md section 1a-1e = 38,700 people) ---- */
   T.districts = [
     {
-      id: 'amaro.citadel', name: 'Qappu al-Šubaru (The High Citadel & Grand Dīwān)',
+      id: 'amaro.citadel', name: 'Qappu al-Shubaru (The High Citadel & Grand Dīwān)',
       px: 730, py: 1193, elev: 3104, climate: 'Dsb', people: 1100, province: 'S1',
       parent: 'ssgsv5zbd2', group: 'district', kind: 'citadel',
       giants: 200, sword: 560, cadets: 340
@@ -201,7 +201,7 @@ var SHUMAR_TUNE = (function () {
   T.places = [
     /* 1a. Six regimental seats and towns (26,250 people) */
     {
-      id: 'ssgsv5zbd2', name: 'Amaro (ʾAmāru, capital of Shumar)',
+      id: 'ssgsv5zbd2', name: 'Amaro (\'Amāru, capital of Shumar)',
       px: 731, py: 1192, elev: 3089, climate: 'Dsb',
       people: 12850, cityPeople: 10600, districts: T.districts,
       province: 'S1', group: 'seat', kind: 'seat', pinned: true,
@@ -214,13 +214,13 @@ var SHUMAR_TUNE = (function () {
       giants: 360, sword: 480, cadets: 360, outlanders: 220
     },
     {
-      id: 'sm.suton-qappu', name: 'Suṭōn-Qappu (Stone-Keep of the Scarp)',
+      id: 'sm.suton-qappu', name: 'Sutōn-Qappu (Stone-Keep of the Scarp)',
       px: 727, py: 1158, elev: 2954, climate: 'Cfa',
       people: 2500, province: 'S3', group: 'seat', kind: 'seat',
       giants: 115, sword: 420, cadets: 450, outlanders: 80
     },
     {
-      id: 'srbp1bvh1r', name: 'Urundashi (Urundaši)',
+      id: 'srbp1bvh1r', name: 'Urundashi (Urundashi)',
       px: 779, py: 1153, elev: 3220, climate: 'Dfb',
       people: 3500, province: 'S4', group: 'seat', kind: 'seat', pinned: true,
       giants: 185, sword: 560, cadets: 380, outlanders: 200
@@ -252,7 +252,7 @@ var SHUMAR_TUNE = (function () {
       giants: 15, sword: 70, cadets: 65
     },
     {
-      id: 'sm.siru-qubba', name: 'Šīru-Qubba (The Lake Promontory Shrine)',
+      id: 'sm.siru-qubba', name: 'Shīru-Qubba (The Lake Promontory Shrine)',
       px: 790, py: 1133, elev: 3012, climate: 'Csb',
       people: 150, province: 'S5', group: 'sanctuary-fort', kind: 'sacred',
       giants: 10, sword: 55, cadets: 25
@@ -264,7 +264,7 @@ var SHUMAR_TUNE = (function () {
       giants: 25, sword: 0, cadets: 225
     },
     {
-      id: 'sm.taru-betun', name: 'Ṭāru-Bētun (Upper Tallhouse Gate-Fort)',
+      id: 'sm.taru-betun', name: 'Tāru-Bētun (Upper Tallhouse Gate-Fort)',
       px: 689, py: 1185, elev: 2740, climate: 'Cfb',
       people: 350, province: 'S2', group: 'sanctuary-fort', kind: 'fort',
       giants: 85, sword: 150, cadets: 95
@@ -276,13 +276,13 @@ var SHUMAR_TUNE = (function () {
       giants: 45, sword: 110, cadets: 75
     },
     {
-      id: 'sm.dervu-cicu', name: 'Dervu-Čiču (NW Scarp Beacon-Fort)',
+      id: 'sm.dervu-cicu', name: 'Dervu-Chichu (NW Scarp Beacon-Fort)',
       px: 711, py: 1165, elev: 2886, climate: 'Cfa',
       people: 250, province: 'S2', group: 'sanctuary-fort', kind: 'fort',
       giants: 40, sword: 110, cadets: 80
     },
     {
-      id: 'sm.kattu-cicu', name: 'Kattu-Čiču (East Scarp Beacon-Fort)',
+      id: 'sm.kattu-cicu', name: 'Kattu-Chichu (East Scarp Beacon-Fort)',
       px: 744, py: 1152, elev: 2985, climate: 'Dsc',
       people: 250, province: 'S3', group: 'sanctuary-fort', kind: 'fort',
       giants: 30, sword: 105, cadets: 95
@@ -290,7 +290,7 @@ var SHUMAR_TUNE = (function () {
 
     /* 1c. Eleven specialist canyon and highway villages (6,950 people; Pāyaru-Gisr is Amaro's 3rd sub-district amaro.gisr) */
     {
-      id: 'sm.misu-bustan', name: 'Mīṣu-Bustān',
+      id: 'sm.misu-bustan', name: 'Mīsu-Bustān',
       px: 723, py: 1194, elev: 3081, climate: 'Dsc',
       people: 800, province: 'S1', group: 'canyon-village', kind: 'village',
       giants: 10, trade: 'apricot-orchard'
@@ -302,7 +302,7 @@ var SHUMAR_TUNE = (function () {
       giants: 10, trade: 'spirits-still'
     },
     {
-      id: 'sm.nazaru-head', name: 'Nazāru-Rēšu',
+      id: 'sm.nazaru-head', name: 'Nazāru-Rēshu',
       px: 716, py: 1210, elev: 2986, climate: 'Csb',
       people: 700, province: 'S1', group: 'canyon-village', kind: 'village',
       giants: 10, trade: 'irrigated-terraces'
@@ -320,7 +320,7 @@ var SHUMAR_TUNE = (function () {
       giants: 35, outlanders: 90, trade: 'caravan-wikala'
     },
     {
-      id: 'sm.gedu-wash', name: 'Gēdu-Šaṭṭu (Giant\'s Gravel-Bar)',
+      id: 'sm.gedu-wash', name: 'Gēdu-Shattu (Giant\'s Gravel-Bar)',
       px: 699, py: 1173, elev: 2738, climate: 'Cfa',
       people: 400, province: 'S2', group: 'canyon-village', kind: 'village',
       giants: 45, trade: 'placer-sluice'
@@ -332,19 +332,19 @@ var SHUMAR_TUNE = (function () {
       giants: 10, trade: 'crimson-kilims'
     },
     {
-      id: 'sm.suton-kilns', name: 'Suṭōn-Fakhkhār',
+      id: 'sm.suton-kilns', name: 'Sutōn-Fakhkhār',
       px: 732, py: 1159, elev: 3016, climate: 'BSk',
       people: 600, province: 'S3', group: 'canyon-village', kind: 'village',
       giants: 10, trade: 'stoneware-iron'
     },
     {
-      id: 'sm.sorun-melh', name: 'Ṣōrun-Milḥ (Salt-Brook)',
+      id: 'sm.sorun-melh', name: 'Sōrun-Milh (Salt-Brook)',
       px: 753, py: 1152, elev: 3000, climate: 'Dsc',
       people: 650, province: 'S4', group: 'canyon-village', kind: 'village',
       giants: 15, trade: 'brine-salt'
     },
     {
-      id: 'sm.sorun-wikala', name: 'Ṣōrun-Manzil',
+      id: 'sm.sorun-wikala', name: 'Sōrun-Manzil',
       px: 755, py: 1164, elev: 3092, climate: 'Dsb',
       people: 600, province: 'S4', group: 'canyon-village', kind: 'village',
       giants: 20, trade: 'post-wool'
@@ -358,7 +358,7 @@ var SHUMAR_TUNE = (function () {
 
     /* 1d. Three North-East Lake shore villages on Šīru-Yāmu (1,550 people) */
     {
-      id: 'sm.siru-maru', name: 'Šīru-Māru',
+      id: 'sm.siru-maru', name: 'Shīru-Māru',
       px: 799, py: 1128, elev: 3160, climate: 'Dsb',
       people: 600, province: 'S5', group: 'lake-village', kind: 'lake',
       giants: 10, trade: 'lake-fishery-spirits'
@@ -370,7 +370,7 @@ var SHUMAR_TUNE = (function () {
       giants: 10, trade: 'weir-fishery-mills'
     },
     {
-      id: 'sm.sutaru-betu', name: 'Suṭāru-Bētu',
+      id: 'sm.sutaru-betu', name: 'Sutāru-Bētu',
       px: 809, py: 1117, elev: 2956, climate: 'Csa',
       people: 450, province: 'S5', group: 'lake-village', kind: 'lake',
       giants: 10, trade: 'nickel-bloomery'
@@ -378,7 +378,7 @@ var SHUMAR_TUNE = (function () {
 
     /* 1e. Eight mines, quarries, ordnance works, watch-post and seasonal yayla camps (1,950 people) */
     {
-      id: 'sm.ablaq-quarry', name: 'ʾAblaq-Maqṭaʿ (Royal Basalt & Travertine Quarry)',
+      id: 'sm.ablaq-quarry', name: '\'Ablaq-Maqtaʿ (Royal Basalt & Travertine Quarry)',
       px: 740, py: 1185, elev: 3274, climate: 'Dsb',
       people: 300, province: 'S1', group: 'works-camp', kind: 'mine',
       giants: 15, cadets: 140, trade: 'ablaq-quarry'
@@ -390,7 +390,7 @@ var SHUMAR_TUNE = (function () {
       giants: 45, cadets: 190, trade: 'iron-tin-lode'
     },
     {
-      id: 'sm.skarn-mine', name: 'Suṭāru-Maʿdan (NE Skarn & Marble Works)',
+      id: 'sm.skarn-mine', name: 'Sutāru-Maʿdan (NE Skarn & Marble Works)',
       px: 820, py: 1118, elev: 3388, climate: 'Dsc',
       people: 250, province: 'S5', group: 'works-camp', kind: 'mine',
       giants: 15, cadets: 135, trade: 'skarn-polymetallic'
@@ -402,13 +402,13 @@ var SHUMAR_TUNE = (function () {
       giants: 20, cadets: 260, trade: 'ordeal-polymetallic'
     },
     {
-      id: 'sm.nitre-vats', name: 'Šūru-Bāru (Ordeal Saltpeter & Fumarole Works)',
+      id: 'sm.nitre-vats', name: 'Shūru-Bāru (Ordeal Saltpeter & Fumarole Works)',
       px: 784, py: 1194, elev: 4560, climate: 'Dfc',
       people: 250, province: 'S6', group: 'works-camp', kind: 'mine',
       giants: 10, cadets: 170, trade: 'nitre-sulfur'
     },
     {
-      id: 'sm.haru-cicu', name: 'Ḫāru-Čiču (Godthrone Rim Watch-Post)',
+      id: 'sm.haru-cicu', name: 'Khāru-Chichu (Godthrone Rim Watch-Post)',
       px: 772, py: 1203, elev: 4372, climate: 'Dfc',
       people: 100, province: 'S6', group: 'works-camp', kind: 'fort',
       giants: 5, sword: 45, cadets: 50, trade: 'watch-post'
@@ -462,7 +462,7 @@ var SHUMAR_TUNE = (function () {
   /* ---- 8. SIX BULK PROVINCIAL COUNTRYSIDES (BUILD-OUT.md section 1f = 66,300 people) ---- */
   T.countrysides = [
     {
-      id: 'prov.s1', province: 'S1', seat: 'ssgsv5zbd2', name: 'Qappu-Šubaru countryside',
+      id: 'prov.s1', province: 'S1', seat: 'ssgsv5zbd2', name: 'Qappu-Shubaru countryside',
       px: 726, py: 1196, people: 22100, ringPeople: 1310, giants: 60,
       grain: 6350000, extra: { cheese: 430000, wool: 95000, fruit: 260000, driedfruit: 155000 }
     },
@@ -477,17 +477,17 @@ var SHUMAR_TUNE = (function () {
       grain: 2650000, extra: { cheese: 195000, wool: 52000, driedfruit: 65000, charcoal: 140000, stoneware: 18000 }
     },
     {
-      id: 'prov.s4', province: 'S4', seat: 'srbp1bvh1r', name: 'Ṣōrun-Dubnu countryside',
+      id: 'prov.s4', province: 'S4', seat: 'srbp1bvh1r', name: 'Sōrun-Dubnu countryside',
       px: 766, py: 1162, people: 12635, ringPeople: 990, giants: 35,
       grain: 3500000, extra: { cheese: 440000, wool: 185000, driedfruit: 75000, mounts: 260, salt: 10000 }
     },
     {
-      id: 'prov.s5', province: 'S5', seat: 'sm.yamu-qappu', name: 'Šīru-Yāmu countryside',
+      id: 'prov.s5', province: 'S5', seat: 'sm.yamu-qappu', name: 'Shīru-Yāmu countryside',
       px: 792, py: 1128, people: 7810, ringPeople: 670, giants: 10,
       grain: 2180000, extra: { cheese: 155000, wool: 42000, fruit: 240000, driedfruit: 65000, fish: 95000 }
     },
     {
-      id: 'prov.s6', province: 'S6', seat: 'sm.urudiru-qappu', name: 'Urudīru-Ḫāru countryside',
+      id: 'prov.s6', province: 'S6', seat: 'sm.urudiru-qappu', name: 'Urudīru-Khāru countryside',
       px: 776, py: 1197, people: 2045, ringPeople: 160, giants: 0,
       grain: 380000, extra: { cheese: 55000, wool: 28000, driedfruit: 15000 }
     }
@@ -751,8 +751,8 @@ var SHUMAR_TUNE = (function () {
           { id: 'amaro.armourers', kind: 'armourer', name: 'Mamluk mirror-plate & lamellar armourers', crew: 240, batch: T.chain.armourer },
           { id: 'amaro.toolsmiths', kind: 'smithy', name: 'canyon-lip tool & hardware smiths', crew: 160, batch: T.chain.toolsmith },
           { id: 'amaro.inlay', kind: 'brass-shop', name: 'damascene brass & bronze hardware guild', crew: 80, batch: T.chain.bronzeSmelt },
-          { id: 'amaro.stills-glass', kind: 'spirits-still', name: 'Ṣūnu-šikaru copper-dome alembics (glass-bottled)', crew: 160, batch: T.chain.alembicGlass, seasonRate: { distilling: 1.8 } },
-          { id: 'amaro.stills-jug', kind: 'spirits-still', name: 'Ṣūnu-šikaru copper-dome alembics (stoneware jugs)', crew: 80, batch: T.chain.alembicJug, seasonRate: { distilling: 1.8 } },
+          { id: 'amaro.stills-glass', kind: 'spirits-still', name: 'Sūnu-shikaru copper-dome alembics (glass-bottled)', crew: 160, batch: T.chain.alembicGlass, seasonRate: { distilling: 1.8 } },
+          { id: 'amaro.stills-jug', kind: 'spirits-still', name: 'Sūnu-shikaru copper-dome alembics (stoneware jugs)', crew: 80, batch: T.chain.alembicJug, seasonRate: { distilling: 1.8 } },
           { id: 'amaro.looms', kind: 'kilim-loom', name: 'crimson kilim & scabbard-felt looms', crew: 80, batch: T.chain.kilimLoom }
         );
         extraStart = {
@@ -784,7 +784,7 @@ var SHUMAR_TUNE = (function () {
           { id: 'urundashi.smithy', kind: 'smithy', name: 'steppe toolsmiths', crew: 80, batch: T.chain.toolsmith },
           { id: 'urundashi.powder', kind: 'powder-mill', name: 'eastern ordnance & saltpeter mill', crew: 80, batch: T.chain.powderMill },
           { id: 'urundashi.nitre', kind: 'saltpeter-vats', name: 'steppe limestone nitre vats', crew: 80, out: ['saltpeter'], rate: rate(26000, 80, yr, scale) },
-          { id: 'urundashi.stills', kind: 'spirits-still', name: 'Urundashi Ṣūnu-šikaru copper stills', crew: 80, batch: T.chain.alembicGlass, seasonRate: { distilling: 1.8 } },
+          { id: 'urundashi.stills', kind: 'spirits-still', name: 'Urundashi Sūnu-shikaru copper stills', crew: 80, batch: T.chain.alembicGlass, seasonRate: { distilling: 1.8 } },
           { id: 'urundashi.stud', kind: 'stud-corral', name: '4th-Regiment steppe cavalry remounts', crew: 80, out: ['mounts'], rate: rate(190, 80, yr, scale) }
         );
         extraStart = {
@@ -795,7 +795,7 @@ var SHUMAR_TUNE = (function () {
         };
       } else if (P.id === 'sm.yamu-qappu') {
         works.push(
-          { id: 'yamu.fishery', kind: 'lake-jetty', name: 'Šīru-Yāmu west-shore trout & char fleet', crew: 80, out: ['fish'], rate: rate(115000, 80, yr, scale), site: fishery(115000) },
+          { id: 'yamu.fishery', kind: 'lake-jetty', name: 'Shīru-Yāmu west-shore trout & char fleet', crew: 80, out: ['fish'], rate: rate(115000, 80, yr, scale), site: fishery(115000) },
           { id: 'yamu.brass', kind: 'brass-smelter', name: 'lake-quay skarn copper & zinc assay house', crew: 80, batch: T.chain.brassSmelt },
           { id: 'yamu.smithy', kind: 'smithy', name: 'harbour & boatyard smiths', crew: 80, batch: T.chain.toolsmith },
           { id: 'yamu.orchards', kind: 'apricot-orchard', name: 'lakeshore whorlapricot & canyon-grape terraces', crew: 80, out: ['fruit'], rate: rate(95000, 80, winDays('apricot'), scale), season: 'apricot' }
@@ -857,7 +857,7 @@ var SHUMAR_TUNE = (function () {
         );
       } else if (P.id === 'sm.sorun-melh') {
         works.push(
-          { id: P.id + '.brine', kind: 'salt-evaporator', name: 'Ṣōrun-Nārun halite-22 brine boiling pans', crew: 100, out: ['salt'], rate: rate(35000, 100, yr, scale) },
+          { id: P.id + '.brine', kind: 'salt-evaporator', name: 'Sōrun-Nārun halite-22 brine boiling pans', crew: 100, out: ['salt'], rate: rate(35000, 100, yr, scale) },
           { id: P.id + '.dairy', kind: 'cheese-cellar', name: 'brined sheep-cheese cellars', crew: 50, out: ['cheese'], rate: rate(45000, 50, yr, scale) }
         );
       } else if (P.id === 'sm.sorun-wikala') {
@@ -880,7 +880,7 @@ var SHUMAR_TUNE = (function () {
       } else if (P.id === 'sm.sutaru-betu') {
         works.push(
           { id: P.id + '.nickel', kind: 'nickel-bloomery', name: 'impact-margin nickel-220 master-alloy bloomery', crew: 50, out: ['nickel'], rate: rate(14000, 50, yr, scale), site: T.field('nickel-lode', 14000) },
-          { id: P.id + '.fish', kind: 'lake-jetty', name: 'Suṭāru-Yāmu south-shore fishery', crew: 50, out: ['fish'], rate: rate(35000, 50, yr, scale), site: fishery(35000) }
+          { id: P.id + '.fish', kind: 'lake-jetty', name: 'Sutāru-Yāmu south-shore fishery', crew: 50, out: ['fish'], rate: rate(35000, 50, yr, scale), site: fishery(35000) }
         );
       } else if (P.id === 'sm.ablaq-quarry') {
         works.push({ id: P.id + '.quarry', kind: 'quarry', name: 'royal basalt, impactite & travertine ablaq yard', crew: 50, out: ['stone'], rate: rate(280000, 50, yr, scale) });
@@ -910,7 +910,7 @@ var SHUMAR_TUNE = (function () {
       } else if (P.id === 'sm.nitre-vats') {
         var vatSeason = { yayla: 1.4, ordeal_winter: 0.45 };
         works.push(
-          { id: P.id + '.nitre', kind: 'saltpeter-vats', name: 'Šūru-Bāru saltpeter-184 leaching vats', crew: 50, out: ['saltpeter'], rate: rate(165000, 50, yr, scale), seasonRate: vatSeason, site: T.field('nitre-crust', 165000) },
+          { id: P.id + '.nitre', kind: 'saltpeter-vats', name: 'Shūru-Bāru saltpeter-184 leaching vats', crew: 50, out: ['saltpeter'], rate: rate(165000, 50, yr, scale), seasonRate: vatSeason, site: T.field('nitre-crust', 165000) },
           { id: P.id + '.sulfur', kind: 'sulfur-crusts', name: 'Godthrone fumarolic sulfur-60 scrapings', crew: 25, out: ['sulfur'], rate: rate(16000, 25, yr, scale), seasonRate: vatSeason, site: T.field('fumarole-sulfur', 16000) }
         );
       } else if (P.id === 'sm.dubnu-yayla' || P.id === 'sm.warun-yayla') {
@@ -1405,9 +1405,9 @@ var SHUMAR_TUNE = (function () {
     ];
 
     var factions = [
-      { id: 'shumar', name: 'The Kingdom of Shumar (the Six Regiments of the Šubaru-šu)' },
+      { id: 'shumar', name: 'The Kingdom of Shumar (the Six Regiments of the Shubaru-shu)' },
       { id: 'gate', name: 'Outlander Caravans (-no factors: Dalab, Free Giants, Talovolci, Iziz & Longsong)' },
-      { id: 'voth', name: 'The Vothic Kingdom (cold-truce border market at Suṭōn-Qappu)' }
+      { id: 'voth', name: 'The Vothic Kingdom (cold-truce border market at Sutōn-Qappu)' }
     ];
     var relations = [
       { a: 'shumar', b: 'gate', stance: 'friendly' },

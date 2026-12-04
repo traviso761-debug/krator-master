@@ -3,7 +3,7 @@
 // 0.82 atm, 188 mm, EF, at the ice belt's southern edge at the head of Qol Ḍrāi. The south frame (stations/gills/45b-host-model.js, read in
 // place: one frame with the Red Gill, 11 km north-west, origin on the gill) puts the falls at (8000, 8000): this page's square is centred there.
 const STN={key:'blood',title:'Krator Godthrone: the bloodfalls',
- hint:'The bloodfalls (station 6), the ice belt\'s southern edge at 5.4 km: brine sealed for ages under the ice comes out of the cliff clear and rusts blood-red as it falls, staining the ice, hanging red icicles, stepping down in rust terraces to a red pool that steams on cold days; Qol Ḍrāi, the blood river, leaves south down its valley with the first red riverweed in its rapids, toward the Vale of Xanadu 3.7 km below. The Red Gill breathes 11 km north-west. N for night',
+ hint:'The bloodfalls (station 6), the ice belt\'s southern edge at 5.4 km: brine sealed for ages under the ice comes out of the cliff clear and rusts blood-red as it falls, staining the ice, hanging red icicles, stepping down in rust terraces to a red pool that steams on cold days; Qol Drāi, the blood river, leaves south down its valley with the first red riverweed in its rapids, toward the Vale of Xanadu 3.7 km below. The Red Gill breathes 11 km north-west. N for night',
  centre:[8000,8000],R:4800,step:8,vent:false,portal:false,summit:false,site:{px:594,py:1112},
  items:['boulder','stone'],counts:B=>B.talus>100&&B.stones>500,
  minimap:'The bloodfalls',

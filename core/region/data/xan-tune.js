@@ -49,8 +49,8 @@ T.netKgHH=y=>T.farm.inCropHa*y*1000*(1-T.farm.seed);
 T.provinces=[
  {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000}},
  {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000}},
- {id:'p3',name:'Qāṭarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
- {id:'p4',name:'Gōlḍ-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
+ {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
+ {id:'p4',name:'Gōld-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
  {id:'p5',name:'Siqārp (the Scarp)',seat:'sl758m2396',rural:25000,y:1.3,px:[992,1606],extra:{tea:200000,cacao:90000,latex:150000,saffron:600}},   /* K1: the poppy's latex (150 t, 120 t of opium dried), to the White Monastery's latex house at Kirstabal (the owner, 2026-11-16) */
  {id:'p6',name:'Ōpal-Bhālī (Opal Valley)',seat:'slaitwal0001',rural:7500,y:.9,px:[1036,1668],extra:{}},
  {id:'p7',name:'Nōrth-Shor (the North Shore)',seat:'xan.pher',rural:25000,y:1.5,px:[845,1484],extra:{silk:14000,cacao:60000,honey:12000,fruit:300000}},
@@ -75,17 +75,17 @@ T.provinces=[
    reaching Phēr's headland), Hāibh 812.84,1490.09
    (4 km west: the notch at its old pin is 1.5 km across) */
 T.lake=[
- ['alph-head','Ālph-Hēḍ',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Hoṭ-Bāṭh',16,876,1507.98,1800,{sulfur:40000},'p1'],
- ['tea-terraces','Ṭī-Ṭeras',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Pāṭari',35,880.98,1507.35,1500,{pottery:120000},'p1'],
+ ['alph-head','Ālph-Hēd',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Hot-Bāth',16,876,1507.98,1800,{sulfur:40000},'p1'],
+ ['tea-terraces','Tī-Teras',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Pātari',35,880.98,1507.35,1500,{pottery:120000},'p1'],
  ['saffron','Saphran',51,857,1510.78,1800,{saffron:900},'p1'],['weaver','Wībhar',65,851.8,1509.76,2500,{brocade:0},'p1'],
- ['boatyard','Boṭ-Yārḍ',86,846,1509.88,2000,{},'p1'],['garden','Gārḍan',125,836,1506.91,1800,{fruit:300000},'p1'],
- ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrcharḍ',156,827,1503.79,1600,{fruit:420000},'p1'],
- ['lotus','Lōṭas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkiṭ',186,815,1497.88,4000,{},'p1'],
- ['stack','Siṭāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
- ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēṭ',233,828.2,1487.9,1400,{},'p7'],
+ ['boatyard','Bot-Yārd',86,846,1509.88,2000,{},'p1'],['garden','Gārdan',125,836,1506.91,1800,{fruit:300000},'p1'],
+ ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrchard',156,827,1503.79,1600,{fruit:420000},'p1'],
+ ['lotus','Lōtas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkit',186,815,1497.88,4000,{},'p1'],
+ ['stack','Sitāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
+ ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēt',233,828.2,1487.9,1400,{},'p7'],
  ['cocoa','Qōqō',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1491,6000,{},'p7'],
- ['mouth','Māuṭh',305,852,1494,1500,{},'p7'],['old-thalaba','Ōlḍ-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
- ['dyer','Ḍāiyar',351,870,1500,1400,{},'p7']]
+ ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōlḍ-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
+ ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
 /* the isles: Grēṭ-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
    oblong island in the middle of the lake"), the small isles moved with the lake */
@@ -94,12 +94,12 @@ T.lake=[
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',846.075,1508.493,304],   /* at the cove's head; the Station Watch on the summit (845.05,1504.35) */
- ['great-isle-west','Wesṭ-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
+T.islands=[['great-isle','Grēt-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',846.075,1508.493,304],   /* at the cove's head; the Station Watch on the summit (845.05,1504.35) */
+ ['great-isle-west','West-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
  ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
- ['great-isle-east','Īsṭ-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
+ ['great-isle-east','Īst-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
  ['bay-isle','Bē-Āil (the Sultan\'s fishponds)',844.1,1511.5,300],
- ['west-isle','Wesṭ-Āil (the fishermen\'s isle)',831,1495,400],['east-isle','Lāiṭ-Hāus (the light and the customs)',864,1501,200]]   /* west and east isles: the vale ring's warp moved them north 4 and 2 cells (2026-11-23 re-run) */
+ ['west-isle','West-Āil (the fishermen\'s isle)',831,1495,400],['east-isle','Lāit-Hāus (the light and the customs)',864,1501,200]]   /* west and east isles: the vale ring's warp moved them north 4 and 2 cells (2026-11-23 re-run) */
  .map(([key,name,px,py,people])=>({key,name,px,py,people}));
 /* PHĒR'S RING (the owner, 2026-11-16, settlements/pher/PLAN.md section 4: "the plain's farms as named villages"): KHAMLET
    farming villages on the rim plain behind Phēr (the plain rises north at 6-7 m a km from the rim at -20 m), tithing to
@@ -125,11 +125,11 @@ T.fairDays=[3,6];   /* the fair's two days in the week (proposed: the plan leave
    Names coined (proposed); people and trades proposed, the survey's shore cells.
    G1 (settlements/gihon/PLAN.md; the owner, 2026-11-17 and 22): Ōpal-Māuṭh (955,1607, 1,200) is now the town Gihon (T.gihon,
    below), so eight villages; the Landing grows to 2,500 on its stone piers either side of the outlet ("Keep at the outlet") */
-T.lowerLake=[['sekrid','Sekriḍ (the Red Monastery\'s village)',986,1588,800,{}],['phishari','Phisharī (the fishery)',975,1587,1400,{}],
- ['kako-bagh','Kāko-Bāgh (the cacao garden)',963,1586,1200,{cacao:30000,fruit:120000}],['rid','Rīḍ (the reeds)',948,1589,700,{mats:30000}],
- ['landing','The Landing (the barges\' stop and the portage road\'s head, on its stone piers either side of the outlet)',932,1600,2500,{}],['timbar','Ṭimbar (timber)',938,1606,700,{timber:600000}],
- ['rais-teras','Rāis-Ṭeras (the rice terraces)',967,1606,1000,{grain:300000}],
- ['kattal','Kaṭal (cattle)',979,1605,700,{dairy:60000}]]
+T.lowerLake=[['sekrid','Sekrid (the Red Monastery\'s village)',986,1588,800,{}],['phishari','Phisharī (the fishery)',975,1587,1400,{}],
+ ['kako-bagh','Kāko-Bāgh (the cacao garden)',963,1586,1200,{cacao:30000,fruit:120000}],['rid','Rīd (the reeds)',948,1589,700,{mats:30000}],
+ ['landing','The Landing (the barges\' stop and the portage road\'s head, on its stone piers either side of the outlet)',932,1600,2500,{}],['timbar','Timbar (timber)',938,1606,700,{timber:600000}],
+ ['rais-teras','Rāis-Teras (the rice terraces)',967,1606,1000,{grain:300000}],
+ ['kattal','Katal (cattle)',979,1605,700,{dairy:60000}]]
  .map(([key,name,px,py,people,make])=>({key,name,px,py,people,make,prov:'p5',hub:'sl758m2396',diet:'shore',pre:'ll.'}));
 T.lowerRounds=[['round.lower-north','sl758m2396',['sekrid','phishari','kako-bagh','rid','landing'],'ll.'],['round.lower-south','sl758m2396',['kattal','rais-teras','xan.gihon','timbar'],'ll.']];   /* a key with a dot is a whole id: Gihon, the town where Ōpal-Māuṭh was */
 /* Kirstabal's ring (the proposal's section 3e; settlements/kirstabal/PLAN.md section 3): three farming villages and a ranch on
@@ -159,15 +159,15 @@ T.gihon={id:'xan.gihon',name:'Gihon (the Lower Lake\'s garrison town, at the Opa
   ['xan.gihon.violet','The Violet Storm\'s daughter house at Gihon (the Tempest\'s: monks of sword and bow)','xan.gihon',955.88,1608.06,140]]};
 /* Gihon's ring ("A ring of its own"): four farming villages and a ranch on the floor west and south of the town (the ranch over
    the river), 5-11 km out as the other rings, at core/hamlet's census sizes */
-T.ghRing=[['gh.ring.padi','Paḍī (the paddies)',952.6,1608.2,'farming',240,44],['gh.ring.barli','Bārlī (the barley)',953.6,1609.3,'farming',240,44],
- ['gh.ring.binz','Bīnz (the beans)',955.4,1610.3,'farming',240,44],['gh.ring.ots','Ōṭs (the oats)',950.4,1609.1,'farming',240,44],
+T.ghRing=[['gh.ring.padi','Padī (the paddies)',952.6,1608.2,'farming',240,44],['gh.ring.barli','Bārlī (the barley)',953.6,1609.3,'farming',240,44],
+ ['gh.ring.binz','Bīnz (the beans)',955.4,1610.3,'farming',240,44],['gh.ring.ots','Ōts (the oats)',950.4,1609.1,'farming',240,44],
  ['gh.ring.bulak','Bulak (the bullocks)',958.2,1609.7,'ranch',145,26]];
 /* THE ALPH'S HAMLETS (the owner, 2026-11-17: "at least a few hamlets or something along the river going towards theodiga"): five
    on the Alph's valley from its mouth on the Lower Lake (942,1593) up to Theodiga, on core/hamlet's Xanadu row by name
    (core/hamlet/20-hamlet-cultures.js, KHAMLET.xanaduRow); the lower three in the Scarp tithing to the Landing, the upper two in the Vale
    (P2) tithing to Theodiga, the start of Theodiga's ring. [id, name, px, py, focus, people, households, seat, province, make kg] */
-T.alph=[['alph.weyar','Wēyar (the weir)',936.5,1585.5,'farming',240,44,'ll.landing','p5'],['alph.medo','Mēḍō (the meadow)',929.5,1573.5,'ranch',145,26,'ll.landing','p5'],
- ['alph.gorj','Gōrj-Phuṭ (the gorge\'s foot)',919,1565,'orchard',240,44,'ll.landing','p5',30000],['alph.hil-ti','Hil-Ṭī (the hill tea)',916,1552,'tea',240,44,'s4zvgepuru','p2',8000],
+T.alph=[['alph.weyar','Wēyar (the weir)',936.5,1585.5,'farming',240,44,'ll.landing','p5'],['alph.medo','Mēdō (the meadow)',929.5,1573.5,'ranch',145,26,'ll.landing','p5'],
+ ['alph.gorj','Gōrj-Phut (the gorge\'s foot)',919,1565,'orchard',240,44,'ll.landing','p5',30000],['alph.hil-ti','Hil-Tī (the hill tea)',916,1552,'tea',240,44,'s4zvgepuru','p2',8000],
  ['alph.pheri','Phērī (the ferry)',911.5,1541,'farming',240,44,'s4zvgepuru','p2']];
 T.lift=240;                   /* the Strongbow lift's minutes, foot to lip */
 T.fishKgPerson=260;   /* a fishing town's catch a year, a head of its people: about a third of them fish (the dugouts) */
@@ -202,7 +202,7 @@ T.laitwal={id:'slaitwal0001',name:'Lāiṭwāl (the Light Wall: the Glaziers\' h
    and terraces on the flats grow terraces of its own grain, its weirs some fish; the han at the ford is the road's stage (road.lw-ks
    passes it). Its hub is Gihon (re-pointed at the integration merge, 2026-11-23: Gihon's record is on the line), about
    65 km by the road (58 km straight, 955.7,1607.9 to 969,1634). Proposed, every number: people, the terraces' share, the weirs, the road's 65 km */
-T.opalford={id:'sopalford01',name:'Ōpal-Phōrḍ (the Opal Ford: the opal road\'s river town)',px:[969,1634],people:1500,prov:'p5',hub:'xan.gihon',
+T.opalford={id:'sopalford01',name:'Ōpal-Phōrd (the Opal Ford: the opal road\'s river town)',px:[969,1634],people:1500,prov:'p5',hub:'xan.gihon',
  terraces:.6,fishK:.25,roadKm:65};
 T.thalaba={id:'xan.thalaba',name:'Thalaba (at the mouth of Godshearth, over the spillway)',px:[840,1463],people:2400,make:{sulfur:30000},sulfurCrew:.075,terraces:.5,roadKm:105};
 /* the first stores are last year's harvest: they last to the end of the first harvest the clock reaches and a month over.
@@ -424,7 +424,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     shore's beans into cakes for the Great Caravan, and the boat slip where the hub's launches and cargo boats are repaired */
  town('xan.pher','Phēr (the north shore\'s fair)',843,1491,6000,'lake',[{id:'ph.fishing',kind:'fishing',name:'the dugouts',crew:600,out:['fish'],rate:rate(6000*T.fishKgPerson*.6,600),site:T.fishery(6000*T.fishKgPerson*.6)},
   {id:'ph.cacao',kind:'cacao-house',name:'the cacao house (roasting and pressing the beans into cakes)',crew:40,batch:T.chain.cacaoPress},
-  {id:'ph.slip',kind:'boat-slip',name:'the boat slip (caulkers and sailmakers; the hulls are laid down at Boṭ-Yārḍ)',crew:60,out:[],rate:0}]);
+  {id:'ph.slip',kind:'boat-slip',name:'the boat slip (caulkers and sailmakers; the hulls are laid down at Bot-Yārd)',crew:60,out:[],rate:0}]);
  {const Lw=T.laitwal,id=Lw.id,fc=Math.round(Lw.people*.06),tc=Math.round(Lw.people*.08),fish=Lw.people*T.diet.lake.fish*365*Lw.fishK;
   town(id,Lw.name,Lw.px[0],Lw.px[1],Lw.people,'lake',[
    {id:'lw.potch',kind:'adit',name:'the Great Potch Line\'s adits (the wall\'s foot)',crew:Lw.adits,out:['opal'],rate:rate(Lw.make.opal,Lw.adits),site:T.field('opal-diggings',Lw.make.opal,T.fieldYears)},

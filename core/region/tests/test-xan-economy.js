@@ -347,7 +347,7 @@ const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k
  if(!((h.made.grain||0)>0))bad.push('its terraces made no grain');
  const lc=land('road.er-eye',E+'>'+Fe.id),lt=land('road.eye-tea','lk.tea-terraces>'+Fe.id);
  if(!(lc>0))bad.push('nothing landed from the capital');
- if(!(lt>0))bad.push('no tea landed from Ṭī-Ṭeras');
+ if(!(lt>0))bad.push('no tea landed from Tī-Teras');
  const starved=s=>(Bk[s].hungry.grain||0)>(Bk[s].eaten.grain||1)*.01;   /* the lake check's rule: short of a hundredth of its grain */
  if(starved(Fe.id))bad.push('the house went hungry');
  if((h.eaten.powder||0)>0||(h.eaten.arms||0)>0)bad.push('the monks took arms or powder');
@@ -358,7 +358,7 @@ const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k
   else if(starved(id))bad.push(id+' went hungry');});
  return{ok:!bad.length,bad,h,lc,lt,rings};};
 {const C=recCheck(B,Y.trade,XAN_TUNE);
- T.ok('the records the tune lacked: the Flashing Eye fed on its south flank with its tea, Thalaba\'s and Lāiṭwāl\'s rings tithing, Grēṭ-Āil\'s villages fed',C.ok,
+ T.ok('the records the tune lacked: the Flashing Eye fed on its south flank with its tea, Thalaba\'s and Lāiṭwāl\'s rings tithing, Grēt-Āil\'s villages fed',C.ok,
   C.bad.join(', ')||('the Eye made grain '+t(C.h.made.grain||0)+', landed from the capital '+t(C.lc)+', tea '+t(C.lt)+'; rings '+JSON.stringify(C.rings)));
  T.neg('a tea road that landed nothing is caught',Tr=>recCheck(B,Tr,XAN_TUNE).ok,Object.assign({},Y.trade,{'road.eye-tea':{landed:{}}}),Y.trade);
  T.neg('a house moved to the cone\'s north flank is caught',Tn=>recCheck(B,Y.trade,Tn).ok,Object.assign({},XAN_TUNE,{flashingeye:Object.assign({},XAN_TUNE.flashingeye,{px:[881,1525]})}),XAN_TUNE);}
@@ -382,7 +382,7 @@ const ghCheck=(Bk,Tr,Cu,X,Vs)=>{const bad=[],G=XAN_TUNE.gihon,land=(r,k,g)=>{con
  if(!(coin>tg*250*.8))bad.push('the Mint struck '+Math.round(coin)+' qud of '+tg.toFixed(1)+' kg');if(!(sent>coin*.5))bad.push('the qud not sent to the Treasury');if(!(op5>0))bad.push('no opal Fifth at the Treasury');
  const pay=X['pay.muskets.'+GF]||{sent:{},owed:{}};if(!(((pay.sent||{}).coin||0)+((pay.owed||{}).coin||0)>0))bad.push('the garrison unpaid and not owed');
  const head=XAN_TUNE.tears.houses[0];if(head[0]!=='tears.gihon'||head[2]!==GH)bad.push('the Tears\' head house not at Gihon');
- if(Bk['ll.opal-mouth'])bad.push('Ōpal-Māuṭh still a village');
+ if(Bk['ll.opal-mouth'])bad.push('Ōpal-Māuth still a village');
  if(((Vs.find(s=>s.id==='ll.landing')||{}).people)!==2500)bad.push('the Landing not 2,500');
  if(!(XAN_TUNE.lowerRounds.find(r=>r[0]==='round.lower-south')[2].indexOf(GH)>=0))bad.push('Gihon not on the south round');
  const rings=XAN_TUNE.ghRing.concat(XAN_TUNE.alph);rings.forEach(([id,,,,focus,,,seat])=>{const to=seat||GH;if(starved(id))bad.push(id+' went hungry');

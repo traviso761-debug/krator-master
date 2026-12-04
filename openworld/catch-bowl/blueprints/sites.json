@@ -57,7 +57,7 @@
      "q_m3s": 20.9,
      "bed_m": -1217,
      "q_mouth": 20.9,
-     "to": "Rvr Ḥmm",
+     "to": "Rvr Hmm",
      "at": [
       1227.2,
       1149.2
@@ -65,7 +65,7 @@
     },
     {
      "id": "r037",
-     "name": "Rvr Ḥmm",
+     "name": "Rvr Hmm",
      "kind": "river",
      "perennial": true,
      "km": 5.7,
@@ -182,7 +182,7 @@
    "rivers": [
     {
      "id": "r050",
-     "name": "Rvr Bḥr",
+     "name": "Rvr Bhr",
      "kind": "river",
      "perennial": true,
      "km": 53.3,
@@ -377,7 +377,7 @@
    "rivers": [
     {
      "id": "r172",
-     "name": "Rvr Ḥdd",
+     "name": "Rvr Hdd",
      "kind": "river",
      "perennial": true,
      "km": 20.5,
@@ -407,7 +407,7 @@
     },
     {
      "id": "r772",
-     "name": "Gl Bḥr",
+     "name": "Gl Bhr",
      "kind": "wadi",
      "perennial": false,
      "km": 26.9,

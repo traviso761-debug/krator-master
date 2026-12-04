@@ -43,9 +43,11 @@
   function K(){ return root.KNAMES; }
   function rec(t, id){ return id!=null && SIM.R[t] ? SIM.R[t][id] : null; }
   function actor(a){ return typeof a==='string' ? rec('actor', a) : a; }
-  function map(id){ var N=K(); return N && id!=null ? N.forCulture(id) : null; }
+  var WHO=null;   /* the actor being named: a mixed culture id (KNAMES.MIX: pirates, Mantis) draws its people's tongue by the actor's id */
+  function map(id){ var N=K(); return N && id!=null ? (N.cultureFor ? N.cultureFor(id, WHO) : N.forCulture(id)) : null; }
   SIM.nameCulture = function(a){
     a=actor(a); if(!a || !K()) return null;
+    WHO=a.id;
     var c=map(a.nameCulture) || map(a.culture), R=rec('role', a.role); if(c) return c;
     if(R && (c=map(R.nameCulture))) return c;
     var O=rec('org', a.org); if(O && (c=map(O.culture))) return c;

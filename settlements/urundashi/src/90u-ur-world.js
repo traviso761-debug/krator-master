@@ -307,8 +307,8 @@ const UR_WATER = (function () {
     for (let k = nLoop - 1; k >= iSW; k--) branchNW.push(L[k]);
 
     const branches = [
-      { name: 'Ḫandaq al-Qaṣba (East-South Moat)', raw: branchES },
-      { name: 'Ḫandaq al-Qaṣba (North-West Moat)', raw: branchNW }
+      { name: 'Khandaq al-Qasba (East-South Moat)', raw: branchES },
+      { name: 'Khandaq al-Qasba (North-West Moat)', raw: branchNW }
     ];
     for (let bi = 0; bi < branches.length; bi++) {
       const br = branches[bi];

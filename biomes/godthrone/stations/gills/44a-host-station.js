@@ -3,7 +3,7 @@
 // The south frame (stations/gills/45b-host-model.js) is shared with the bloodfalls (station 6, 11 km south-east). Set in spring, the page opening
 // at the out-breath's middle (GILLS.peakHour on its day: the top of the giant's nod), the first ten seconds of the plan's dawn.
 const STN={key:'gills',title:'Krator Godthrone: the Red Gill',
- hint:'The Red Gill (Reḍ Gīl, station 7) on the Godthrone\'s south flank at 5.4 km: one great crack 1.6 km long and 300 m deep breathing once a day with the giant\'s nod; its lips lined with tall red pipes in rows, rust collars and dark fringes at their mouths, the steam on the out-breath (Bhlo) tipping downwind over the rust-stained ice; on the in-breath (Suq) the throats draw. The ice belt\'s cliff and the bloodfalls 11 km south-east. N for night',
+ hint:'The Red Gill (Red Gīl, station 7) on the Godthrone\'s south flank at 5.4 km: one great crack 1.6 km long and 300 m deep breathing once a day with the giant\'s nod; its lips lined with tall red pipes in rows, rust collars and dark fringes at their mouths, the steam on the out-breath (Bhlo) tipping downwind over the rust-stained ice; on the in-breath (Suq) the throats draw. The ice belt\'s cliff and the bloodfalls 11 km south-east. N for night',
  centre:[0,0],R:4800,step:8,vent:false,portal:false,summit:false,site:{px:590,py:1108},
  items:['boulder','stone'],counts:B=>B.talus>=10&&B.stones>1000,
  minimap:'The Red Gill',iceH:7000,treeH:5300,pipeStep:16,

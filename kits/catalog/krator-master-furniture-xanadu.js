@@ -1524,7 +1524,7 @@ FURN({
   }
 });
 FURN({
-  key: 'xanadu_court_hammam_slab', name: 'The hot stone (göbektaşı) of the hammam', culture: 'xanadu', tier: 'court', type: 'fountain', role: 'hammam_slab', setting: 'indoor',
+  key: 'xanadu_court_hammam_slab', name: 'The hot stone (göbektashı) of the hammam', culture: 'xanadu', tier: 'court', type: 'fountain', role: 'hammam_slab', setting: 'indoor',
   rooms: ['xc_bath'], anchor: 'floor', clearance: { front: 0.7, back: 0.7, left: 0.7, right: 0.7 }, materials: ['stone', 'gold', 'cloth'],
   w: 3.4, d: 3.4, h: 0.6, variants: 1, task: ['resting'],
   build: function (F) {

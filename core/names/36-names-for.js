@@ -41,7 +41,12 @@
        the Beacon is a colour Order) */
     guari: 'tiguantin', qori: 'tiguantin', 'hill-talei': 'hilltalei', hill_talei: 'hilltalei', hilltalei: 'hilltalei', ausari: 'hilltalei',
     nomad: 'dasri', 'desert-nomads': 'dasri', desert_nomads: 'dasri', 'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
-    korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders'
+    korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders',
+    /* the owner, 2026-12-04: the Eastern Abyssal people and the Reed Lake people are Tabisti; Port Mira and the Hookfleet use Izani
+       primarily; the pirates and Mantis are mixes (KNAMES.MIX below), Izani their first tongue where one id must stand for all */
+    eastabyss: 'tabist', 'eastern-abyssal': 'tabist', eastern_abyssal: 'tabist', reedlake: 'tabist', 'reed-lake': 'tabist', reed_lake: 'tabist',
+    'port-mira': 'izani', port_mira: 'izani', mira: 'izani', hookfleet: 'izani', pirates: 'izani', pirate: 'izani',
+    mantis: 'izani', 'mantis-bowl': 'izani'
   };
   var P = {};
   Object.keys(KNAMES.CULTURES).forEach(function (id) {
@@ -49,6 +54,21 @@
   });
   KNAMES.FOR_CULTURE = F;
   KNAMES.FOR_PEOPLE = P;
+  /* mixed peoples (the owner, 2026-12-04): [record, weight]; KNAMES.cultureFor(id, personId) draws one per person, the same person
+     always the same (a hash of the id and the person's stable id, so nothing else's draw moves). Port Mira's other peoples wait for
+     the owner to name them. */
+  KNAMES.MIX = {
+    pirates: [['izani', 1], ['hykkousoi', 1], ['islanders', 1]], pirate: [['izani', 1], ['hykkousoi', 1], ['islanders', 1]],
+    mantis: [['izani', 1], ['dasri', 1]], 'mantis-bowl': [['izani', 1], ['dasri', 1]]
+  };
+  KNAMES.cultureFor = function (id, personId) {
+    var M = id != null && KNAMES.MIX[String(id).toLowerCase()];
+    if (!M || personId == null) return KNAMES.forCulture(id);
+    var tot = 0; M.forEach(function (m) { tot += m[1]; });
+    var r = ((KNAMES.idHash('mix:' + String(id).toLowerCase() + ':' + personId) >>> 0) % 1000000) / 1000000 * tot;
+    for (var i = 0; i < M.length; i++) { r -= M[i][1]; if (r < 0) return M[i][0]; }
+    return M[M.length - 1][0];
+  };
   KNAMES.forCulture = function (id) {
     if (id == null || id === '') return null;
     id = String(id).toLowerCase();

@@ -1,6 +1,6 @@
 [
  {
-  "name": "site Ālph-Hēḍ (sxanlkalph01)",
+  "name": "site Ālph-Hēd (sxanlkalph01)",
   "map_px": [
    [
     873.0,
@@ -21,7 +21,7 @@
   ]
  },
  {
-  "name": "site Hoṭ-Bāṭh (sxanlkhotbath01)",
+  "name": "site Hot-Bāth (sxanlkhotbath01)",
   "map_px": [
    [
     873.0,
@@ -42,7 +42,7 @@
   ]
  },
  {
-  "name": "site Ṭī-Ṭeras (sxanlktea01)",
+  "name": "site Tī-Teras (sxanlktea01)",
   "map_px": [
    [
     869.0,
@@ -63,7 +63,7 @@
   ]
  },
  {
-  "name": "site Pāṭari (sxanlkpottery01)",
+  "name": "site Pātari (sxanlkpottery01)",
   "map_px": [
    [
     877.98,
@@ -126,7 +126,7 @@
   ]
  },
  {
-  "name": "site Boṭ-Yārḍ (sxanlkboatyard01)",
+  "name": "site Bot-Yārd (sxanlkboatyard01)",
   "map_px": [
    [
     843.0,
@@ -147,7 +147,7 @@
   ]
  },
  {
-  "name": "site Gārḍan (sxanlkgarden01)",
+  "name": "site Gārdan (sxanlkgarden01)",
   "map_px": [
    [
     833.0,
@@ -189,7 +189,7 @@
   ]
  },
  {
-  "name": "site Ōrcharḍ (sxanlkorchard01)",
+  "name": "site Ōrchard (sxanlkorchard01)",
   "map_px": [
    [
     824.0,
@@ -210,7 +210,7 @@
   ]
  },
  {
-  "name": "site Lōṭas (sxanlklotus01)",
+  "name": "site Lōtas (sxanlklotus01)",
   "map_px": [
    [
     819.46,
@@ -231,7 +231,7 @@
   ]
  },
  {
-  "name": "site Phish-Mārkiṭ (sxanlkfish01)",
+  "name": "site Phish-Mārkit (sxanlkfish01)",
   "map_px": [
    [
     812.0,
@@ -252,7 +252,7 @@
   ]
  },
  {
-  "name": "site Siṭāq (sxanlkstack01)",
+  "name": "site Sitāq (sxanlkstack01)",
   "map_px": [
    [
     810.5,
@@ -273,7 +273,7 @@
   ]
  },
  {
-  "name": "site Wesṭ-Āil (sxanlkwestisle01)",
+  "name": "site West-Āil (sxanlkwestisle01)",
   "map_px": [
    [
     829.5,
@@ -294,7 +294,7 @@
   ]
  },
  {
-  "name": "site Lāiṭ-Hāus (sxanlkeastisle01)",
+  "name": "site Lāit-Hāus (sxanlkeastisle01)",
   "map_px": [
    [
     862.5,
@@ -357,7 +357,7 @@
   ]
  },
  {
-  "name": "site Wesṭ-Rōḍ (sxanwestroad01)",
+  "name": "site West-Rōd (sxanwestroad01)",
   "map_px": [
    [
     776.0,
@@ -378,7 +378,7 @@
   ]
  },
  {
-  "name": "corridor Ālph-Hēḍ - Hoṭ-Bāṭh",
+  "name": "corridor Ālph-Hēd - Hot-Bāth",
   "map_px": [
    [
     873.5,
@@ -399,7 +399,7 @@
   ]
  },
  {
-  "name": "corridor Hoṭ-Bāṭh - Ṭī-Ṭeras",
+  "name": "corridor Hot-Bāth - Tī-Teras",
   "map_px": [
    [
     874.2366690787062,
@@ -420,7 +420,7 @@
   ]
  },
  {
-  "name": "corridor Ṭī-Ṭeras - Pāṭari",
+  "name": "corridor Tī-Teras - Pātari",
   "map_px": [
    [
     873.1417468577083,
@@ -441,7 +441,7 @@
   ]
  },
  {
-  "name": "corridor Pāṭari - Saphran",
+  "name": "corridor Pātari - Saphran",
   "map_px": [
    [
     880.6260131615577,
@@ -483,7 +483,7 @@
   ]
  },
  {
-  "name": "corridor Wībhar - Boṭ-Yārḍ",
+  "name": "corridor Wībhar - Bot-Yārd",
   "map_px": [
    [
     851.7482869290806,
@@ -504,7 +504,7 @@
   ]
  },
  {
-  "name": "corridor Boṭ-Yārḍ - Gārḍan",
+  "name": "corridor Bot-Yārd - Gārdan",
   "map_px": [
    [
     846.7117710195204,
@@ -525,7 +525,7 @@
   ]
  },
  {
-  "name": "corridor Gārḍan - Qorī",
+  "name": "corridor Gārdan - Qorī",
   "map_px": [
    [
     836.5891739052233,
@@ -546,7 +546,7 @@
   ]
  },
  {
-  "name": "corridor Qorī - Ōrcharḍ",
+  "name": "corridor Qorī - Ōrchard",
   "map_px": [
    [
     832.9875693766486,
@@ -567,7 +567,7 @@
   ]
  },
  {
-  "name": "corridor Ōrcharḍ - Lōṭas",
+  "name": "corridor Ōrchard - Lōtas",
   "map_px": [
    [
     828.3424892945501,
@@ -588,7 +588,7 @@
   ]
  },
  {
-  "name": "corridor Lōṭas - Phish-Mārkiṭ",
+  "name": "corridor Lōtas - Phish-Mārkit",
   "map_px": [
    [
     823.3981089903297,
@@ -609,7 +609,7 @@
   ]
  },
  {
-  "name": "corridor Phish-Mārkiṭ - Siṭāq",
+  "name": "corridor Phish-Mārkit - Sitāq",
   "map_px": [
    [
     814.4784038205738,
@@ -630,7 +630,7 @@
   ]
  },
  {
-  "name": "corridor Erehwon - Gārḍan",
+  "name": "corridor Erehwon - Gārdan",
   "map_px": [
    [
     841.4855732952025,
@@ -651,7 +651,7 @@
   ]
  },
  {
-  "name": "corridor Erehwon - Boṭ-Yārḍ",
+  "name": "corridor Erehwon - Bot-Yārd",
   "map_px": [
    [
     840.0795439614201,
@@ -672,7 +672,7 @@
   ]
  },
  {
-  "name": "corridor Phish-Mārkiṭ - Rim-Phārm",
+  "name": "corridor Phish-Mārkit - Rim-Phārm",
   "map_px": [
    [
     816.5545640961011,
@@ -693,7 +693,7 @@
   ]
  },
  {
-  "name": "corridor Rim-Phārm - Wesṭ-Rōḍ",
+  "name": "corridor Rim-Phārm - West-Rōd",
   "map_px": [
    [
     795.4344633347727,

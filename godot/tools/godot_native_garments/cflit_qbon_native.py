@@ -1741,7 +1741,7 @@ def get_cflit_qbon_tier_specs() -> List[Tuple[str, str, str, Dict[str, Any]]]:
         }),
 
         # --- 5 NAMED SYNDICATE CHAIRS, CARETAKER SPEAKER & PLAYABLE PRESETS (`0.0` STRICTLY LAST!) ---
-        ("npc_qdip_cwad_warden_keel_brine", "0.0", "ɓKīl-qBrain ɗTaid-ɗRīf · Senior Chain-Mate of Deep-Ward (NPC)", {
+        ("npc_qdip_cwad_warden_keel_brine", "0.0", "bKīl-qBrain dTaid-dRīf · Senior Chain-Mate of Deep-Ward (NPC)", {
             "slug": "npc_keel_brine", "region": "deep_ward",
             "type": "important_npc", "char_type": "important_npc", "role": "important_npc",
             "hold": {"R": "fb_trench_trident_gaff", "both": True},

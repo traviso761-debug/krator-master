@@ -132,7 +132,7 @@ FRAME = 'scale-model px %.3f, %.3f' % tuple(ISLE['px'])
 # ---- G the grounds: the cove, the lower ward, the stair, the orchards and the upper precinct
 G_RECT = (-80, 640, -330, 330)
 FLOORS.append(dict(id='G', tier=0, R=368, rect=G_RECT,
-  title='Sheet G: Grēṭ-Āil, the grounds (the cove facing Erehwon to the Hall of Dreaming)',
+  title='Sheet G: Grēt-Āil, the grounds (the cove facing Erehwon to the Hall of Dreaming)',
   sub='Drawn from the page (floors/page-isle.json, export_records.py): the cove\'s head on the 1:1 waterline at the scarp\'s toe; u uphill (right), v along the isle, its east tip up. The wharf in the cove: the mole and the Lustral Steps on the west, the fishermonks\' jetties, beach, boathouse and racks on the east. The lower ward on the drowned flat\'s dry edge under the scarp; the Stair of Lowered Eyes zigzags up the scarp\'s face between the terraced orchards and their bee walls; the walled upper precinct on four terraces above it: the Blue Gate and the court, the great monastery in the blue dress, the cells, the Lotus Garden, and the Hall of Dreaming wrapped in its kora. The Dream Road leaves the back gate for the summit (sheet S) past the relay lamp, 1 km up.',
   axisnote='u -> north, uphill from the cove\'s head (%s); v up = east along the shore; the lake at the left' % FRAME,
   outlines=terraces('isle', ('terrace:', 'orchard:')),
@@ -274,7 +274,7 @@ FLOORS.append(dict(id='H1', tier=0, R=83, rect=(-50, 76, -76, 80),
 # ---- H2 the Hall of Dreaming's upper works
 FLOORS.append(dict(id='H2', tier=1, R=83, rect=(-50, 76, -76, 80),
   title='Sheet H2: the Hall of Dreaming, upper works (+4 m to +12 m)',
-  sub='The cot bays are roofed at +7 m under a ceiling painted as the night: deep blue, gold stars, and over the Keepers\' Walk the Wheel drawn whole (the Station as it was). The two middle bays rise to a clerestory at +12 m, its windows closed by the Station Shutters: on the nights the Station crosses, the keepers open them from the catwalk and its light falls down the walk. The Foot Gallery at +4 m looks the hall\'s length; the hall\'s blue glow through the clerestory is what Erehwon sees of Grēṭ-Āil at night.',
+  sub='The cot bays are roofed at +7 m under a ceiling painted as the night: deep blue, gold stars, and over the Keepers\' Walk the Wheel drawn whole (the Station as it was). The two middle bays rise to a clerestory at +12 m, its windows closed by the Station Shutters: on the nights the Station crosses, the keepers open them from the catwalk and its light falls down the walk. The Foot Gallery at +4 m looks the hall\'s length; the hall\'s blue glow through the clerestory is what Erehwon sees of Grēt-Āil at night.',
   axisnote='u -> from the foot to the head; v across',
   outlines=[(4, 62, -16.2, 16.2, 'the walls'), (9, 57, -15, 15, 'the painted ceiling at +7 m')],
   pillars=[(u, v) for u in range(9, 58, 3) for v in (-3, 3)],
@@ -298,7 +298,7 @@ def _centre(t, pid):
     return (-p[0]['z'], p[0]['x'], p[0]) if p else None
 _sc = _centre('summit', 'summit-chorten')
 FLOORS.append(dict(id='S', tier=0, R=300, rect=(-300, 300, -300, 300), circle=False,
-  title='Sheet S: the summit of Grēṭ-Āil and the High Kora',
+  title='Sheet S: the summit of Grēt-Āil and the High Kora',
   sub='Drawn from the page (floors/page-summit.json). The crest of the isle\'s dome at 1:1, +308 m over the lake, 8 km up the Dream Road from the monastery\'s back gate (the road\'s line runs off the sheet toward the bottom left: south-south-east). The High Kora rings the summit 260 m out (1.6 km round) with sixteen wheel houses on its inner side, the road meeting it between two of them by its chorten; the pilgrims walk it on the Station\'s nights. The Station Watch keeps the sky; its signal lamp is answered by the relay lamp on the shoulder above the monastery, which the dome hides from here. The Summit Chorten, twice the kit\'s large one, bears the isle\'s gilt crown.',
   axisnote='u -> north (scale-model px %.2f, %.2f at the centre); v up = east' % tuple(SUM['px']),
   lines=ways('summit', ('kora',), (60, 90, 170), 6, (-300, 300, -300, 300)) + ways('summit', ('way',), (120, 80, 30), 4, (-300, 300, -300, 300)),
@@ -318,7 +318,7 @@ AD_NEW = {
   'xanadu_common_censer_stand': 'a standing censer on a tripod, lidded, for lotus resin and juniper',
   'xanadu_common_turning_screen': 'a low painted screen (1.2 m) marking a turning\'s end, its number in the sound-grid script',
   'xanadu_common_tablet_rack': 'a rack of wax tablets and styluses for the words spoken in sleep',
-  'xanadu_court_lulling_dais': 'the Lulling dais: a low lacquer platform, a cushion and the dulcimer (ḍalsimar) on its stand',
+  'xanadu_court_lulling_dais': 'the Lulling dais: a low lacquer platform, a cushion and the dulcimer (dalsimar) on its stand',
   'xanadu_court_damsel_image': 'the gilt image of the Damsel with her dulcimer, on a lotus throne, under a canopy',
   'xanadu_common_waking_booth': 'a waking booth: a scribe\'s low desk and inkstone behind a lattice screen, a cushion for the dreamer, a blue thread to tie on the wrist',
   'xanadu_common_register_press': 'a register press: a cupboard of bound dream books by year and turning, its doors lettered',
@@ -450,7 +450,7 @@ def main():
     B.CITY.clear()
     B.CITY['order_reading_table'] = "the History Monks' set, settlements/yuni/src/59-civic.js (the Register's reading table)"
     intro = ('Generated by `azure_blueprint.py` (on `settlements/voth/palace/blueprint.py`, with Longsong\'s Xanadu key map and room programmes) from the same room data as the sheets. Keys are catalog pieces (`kits/catalog`): `xanadu_court_*` and `xanadu_common_*` from the Xanadu sets, `generic_trade_*`. A key marked **NEW** is not in the catalog yet; the list is at the end. Counts are a brief for the furnisher, not a placement. Big zones on the grounds sheet (over 600 m2) are counted at a quarter, as in the other blueprints; the turnings of the Hall of Dreaming are counted whole (their cots are a fixed grid, PLAN.md section 5).\n')
-    B.main(floors=FLOORS, out=OUT, here=HERE, title='# Grēṭ-Āil, the Azure Dream\'s head monastery: furniture manifest\n', intro=intro, section=draw_section, zone_R=368)
+    B.main(floors=FLOORS, out=OUT, here=HERE, title='# Grēt-Āil, the Azure Dream\'s head monastery: furniture manifest\n', intro=intro, section=draw_section, zone_R=368)
 
 if __name__ == '__main__':
     main()

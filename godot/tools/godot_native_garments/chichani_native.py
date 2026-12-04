@@ -2493,7 +2493,7 @@ def _tier_5_porte_rect_janissary(s: str) -> List[Dict[str, Any]]:
         yatirtma = _extrude_nape_guard_from_bowl(gid_h + "_yatirtma_flap", bowl, p_felt, drop=0.082, flare=0.020, span_cols=13)
         a, b, _, bk, _ = head_frame()
         spoon = rosette(gid_h + "_kasiklik", a + (b - a) * 0.78 - bk * 0.118, -bk, np.array([1.0, 0.0, 0.0]), 0.022, p_brass, n=12, thick=0.010, rigid_joint="Head")
-        items.append(_chn_compile(gid_h, "Palace Janissary Keçe Börk & Brass Kaşıklık", "head", [bowl, brow, yatirtma, spoon], covers_hair=True))
+        items.append(_chn_compile(gid_h, "Palace Janissary Keche Börk & Brass Kashıklık", "head", [bowl, brow, yatirtma, spoon], covers_hair=True))
 
         gid_t = f"chn_{s}_rect_janissary_dolama"
         trunk = _tag_pbr(
@@ -2555,7 +2555,7 @@ def _tier_6_porte_composite_archer(s: str) -> List[Dict[str, Any]]:
         bowl = _tag_pbr(_spherical_skull_bowl(gid_h + "_cap", p_silk, f_brow=0.66, ease=0.0180, crown_lift=0.0175), pattern="voth/banner-glyph-lavender", pat_albedo_mix=0.48)
         diadem = _brow_band(gid_h + "_filigree_band", p_brass, f0=0.66, f1=0.79, ease=0.0215)
         nape = _extrude_nape_guard_from_bowl(gid_h + "_neck_silk", bowl, p_plum_lth, drop=0.058, flare=0.018, span_cols=15)
-        items.append(_chn_compile(gid_h, "Imperial Kemankeş Solak Velvet-and-Brass Archer Cap", "head", [bowl, diadem, nape], covers_hair=True))
+        items.append(_chn_compile(gid_h, "Imperial Kemankesh Solak Velvet-and-Brass Archer Cap", "head", [bowl, diadem, nape], covers_hair=True))
 
         gid_t = f"chn_{s}_kemankes_archer_kaftan"
         trunk = _tag_pbr(
@@ -2569,17 +2569,17 @@ def _tier_6_porte_composite_archer(s: str) -> List[Dict[str, Any]]:
         baldric = _proud_baldric(gid_t + "_quiver_strap", p_brass, [trunk, gorget], width=0.048, clearance=0.0106)
         belt = _proud_belt(gid_t + "_belt", WAIST - 0.036, WAIST + 0.030, p_plum_lth, [trunk, baldric], clearance=0.0104)
         clasp = _centerline_medallion(gid_t + "_clasp", CHEST + 0.020, 0.028, p_brass, [trunk, gorget, baldric])
-        items.append(_chn_compile(gid_t, "Imperial Kemankeş Shot-Silk Kaftan & Bowstring Guard", "torso", [trunk, slvs, col, gorget, baldric, belt, clasp]))
+        items.append(_chn_compile(gid_t, "Imperial Kemankesh Shot-Silk Kaftan & Bowstring Guard", "torso", [trunk, slvs, col, gorget, baldric, belt, clasp]))
 
         gid_g = f"chn_{s}_kemankes_zihgir_guards"
-        items.append(_chn_compile(gid_g, "Imperial Kemankeş Brass Zihgir & Plum-Leather Siper Bracers", "gloves", _sealed_gloves(gid_g, p_plum_lth, p_plum_lth, finger_paint=p_brass)))
+        items.append(_chn_compile(gid_g, "Imperial Kemankesh Brass Zihgir & Plum-Leather Siper Bracers", "gloves", _sealed_gloves(gid_g, p_plum_lth, p_plum_lth, finger_paint=p_brass)))
 
         gid_l = f"chn_{s}_kemankes_silk_chalwar"
         trw = _tag_pbr(_tucked_trousers(gid_l, p_silk, ease=0.014, bag=0.014), pattern="voth/banner-glyph-lavender", pat_albedo_mix=0.44)
-        items.append(_chn_compile(gid_l, "Imperial Kemankeş Shot-Silk Archer Chalwar", "legs", trw, legged=True))
+        items.append(_chn_compile(gid_l, "Imperial Kemankesh Shot-Silk Archer Chalwar", "legs", trw, legged=True))
 
         gid_f = f"chn_{s}_kemankes_soft_boots"
-        items.append(_chn_compile(gid_f, "Imperial Kemankeş Supple Plum-Leather Archer Boots", "feet", _proud_boots(gid_f, P("chn_obsidian", 0.04, fabric="leather.polished"), p_plum_lth, cuff_paint=p_brass)))
+        items.append(_chn_compile(gid_f, "Imperial Kemankesh Supple Plum-Leather Archer Boots", "feet", _proud_boots(gid_f, P("chn_obsidian", 0.04, fabric="leather.polished"), p_plum_lth, cuff_paint=p_brass)))
 
         gid_b = f"chn_{s}_kemankes_tirkes_quiver"
         pad_pts, pm = _dorsal_pad(gid_b, p_plum_lth, host_torso=[trunk])
@@ -2597,7 +2597,7 @@ def _tier_6_porte_composite_archer(s: str) -> List[Dict[str, Any]]:
             )
             for ai, dx_a in enumerate((-0.015, -0.005, 0.005, 0.015))
         ]
-        items.append(_chn_compile(gid_b, "Imperial Kemankeş Brass-Bound Tirkeş Quiver & Sadak", "back", _lock_dorsal([pad_pts, sadak, quiver, arrows])))
+        items.append(_chn_compile(gid_b, "Imperial Kemankesh Brass-Bound Tirkesh Quiver & Sadak", "back", _lock_dorsal([pad_pts, sadak, quiver, arrows])))
         return items
 
 
@@ -3415,7 +3415,7 @@ def _tier_12_azoth_dres_overseer(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_azoth_estate_salvar"
         robed = _robed_salvar_legs(gid_l, P("chn_reed_olive", 0.05, fabric=COTTON), p_splint, KNEE + 0.04, flare=0.105)
         _tag_bonepaste(robed[-1])
-        items.append(_chn_compile(gid_l, "Azoth Bone-Splint Coat-Skirt & Marsh-Estate Şalvar", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Azoth Bone-Splint Coat-Skirt & Marsh-Estate Shalvar", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_azoth_stalker_boots"
         items.append(_chn_compile(gid_f, "Oiled Leather & Skarn-Iron Plantation Stalker Boots", "feet", _proud_boots(gid_f, p_dark_lth, p_dark_lth, cuff_paint=p_iron, top=0.46)))
@@ -3627,7 +3627,7 @@ def _tier_16_voth_canton_citizen(s: str) -> List[Dict[str, Any]]:
 
         gid_l = f"chn_{s}_citizen_salvar"
         trw = _tag_pbr(_tucked_trousers(gid_l, P("chn_ash_wool", 0.05, [B("bottom", 0.0, 0.042, "chn_blitrit_brocade", "chn_ash_white", "chn_imperial_purple")], fabric=COTTON), ease=0.016, bag=0.018), pattern="voth/blitrit-diamond-brocade", pat_albedo_mix=0.32)
-        items.append(_chn_compile(gid_l, "Gathered Voth Causeway Şalvar Trousers", "legs", trw, legged=True))
+        items.append(_chn_compile(gid_l, "Gathered Voth Causeway Shalvar Trousers", "legs", trw, legged=True))
 
         gid_f = f"chn_{s}_citizen_yemeni"
         items.append(_chn_compile(gid_f, "Upturned Blïtrit-and-Tan Yemeni Shoes", "feet", _proud_boots(gid_f, P("chn_jaguar_umber", 0.05, fabric="leather.cuir_bouilli"), P("chn_imperial_purple", 0.04, [B("top", 0.0, 0.020, "solid", "chn_ash_gold")], fabric="leather.polished"), upturned_paint=p_brass, top=0.30)))
@@ -3675,7 +3675,7 @@ def _tier_17_almua_port_factor(s: str) -> List[Dict[str, Any]]:
 
         gid_l = f"chn_{s}_almua_salvar"
         robed = _robed_salvar_legs(gid_l, P("chn_ichca_ecru", 0.05, [B("bottom", 0.0, 0.045, "solid", "chn_almua_indigo")], fabric="cloth.slops.abaca_stripe"), p_ind, KNEE + 0.02, flare=0.105)
-        items.append(_chn_compile(gid_l, "Striped Almua Maritime Şalvar & Kaftan Skirt", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Striped Almua Maritime Shalvar & Kaftan Skirt", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_almua_harbour_boots"
         items.append(_chn_compile(gid_f, "Calf-High Oiled Harbour Boots", "feet", _proud_boots(gid_f, p_tar, p_tar, cuff_paint=p_brass, top=0.48)))
@@ -3724,7 +3724,7 @@ def _tier_18_zeydanin_colonist(s: str) -> List[Dict[str, Any]]:
         items.append(_chn_compile(gid_g, "Dust-Sealed Colonial Leather Gauntlets", "gloves", _sealed_gloves(gid_g, P("chn_jaguar_umber", 0.05, fabric="leather.cuir_bouilli"), P("chn_ash_ochre", 0.05, fabric="leather.buckskin"))))
 
         gid_l = f"chn_{s}_zeydanin_salvar"
-        items.append(_chn_compile(gid_l, "Frontier Volcanic-Ash Riding Şalvar", "legs", _tucked_trousers(gid_l, p_ochre, ease=0.015, bag=0.014), legged=True))
+        items.append(_chn_compile(gid_l, "Frontier Volcanic-Ash Riding Shalvar", "legs", _tucked_trousers(gid_l, p_ochre, ease=0.015, bag=0.014), legged=True))
 
         gid_f = f"chn_{s}_zeydanin_boots"
         items.append(_chn_compile(gid_f, "Ash-Sealed Brass-Buckled Colonial Boots", "feet", _proud_boots(gid_f, p_obs, P("chn_jaguar_umber", 0.05, fabric="leather.cuir_bouilli"), cuff_paint=p_brass, top=0.46)))
@@ -3775,7 +3775,7 @@ def _tier_19_voth_palace_pasha(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_pasha_salvar"
         robed = _robed_salvar_legs(gid_l, p_crim_gold, p_kemha, ANKLE + 0.08, flare=0.125)
         _tag_pbr(robed[-1], pattern="_chn/vothic_royal_hem_tube", pat_albedo_mix=0.48)
-        items.append(_chn_compile(gid_l, "Floor-Length Kemha Kaftan Skirt & Silk Court Şalvar", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Floor-Length Kemha Kaftan Skirt & Silk Court Shalvar", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_pasha_court_boots"
         items.append(_chn_compile(gid_f, "Gilt-Embroidered Porphyry Court Boots", "feet", _proud_boots(gid_f, p_gold, p_crim_gold, cuff_paint=p_gold, upturned_paint=p_gold, top=0.42)))
@@ -3819,7 +3819,7 @@ def _tier_20_caldera_scout(s: str) -> List[Dict[str, Any]]:
         items.append(_chn_compile(gid_g, "Ebony Ash-Resin & Skarn-Iron Scout Gloves", "gloves", _tag_bonepaste(_sealed_gloves(gid_g, p_ebon, p_iron, finger_paint=p_brass))))
 
         gid_l = f"chn_{s}_scout_salvar"
-        items.append(_chn_compile(gid_l, "Tapered Caldera Ash-Cloth Şalvar", "legs", _tucked_trousers(gid_l, p_ash, ease=0.014, bag=0.012), legged=True))
+        items.append(_chn_compile(gid_l, "Tapered Caldera Ash-Cloth Shalvar", "legs", _tucked_trousers(gid_l, p_ash, ease=0.014, bag=0.012), legged=True))
 
         gid_f = f"chn_{s}_scout_boots"
         items.append(_chn_compile(gid_f, "Wrapped Caldera-Ash Stalker Boots", "feet", _tag_bonepaste(_proud_boots(gid_f, p_iron, p_ebon, cuff_paint=p_ash, top=0.48))))
@@ -3861,7 +3861,7 @@ def _tier_21_chosen_janissary(s: str) -> List[Dict[str, Any]]:
         p_fr = a + (b - a) * 0.72 - bk * 0.122
         kasik = rosette(gid_h + "_kasik", p_fr, -bk, left, 0.025, p_brass, n=12, thick=0.011, rigid_joint="Head")
         plume = horn(gid_h + "_plume", [p_fr + up * 0.01, p_fr + up * 0.14 - bk * 0.01, p_fr + up * 0.22 + bk * 0.03], 0.014, 0.004, P("chn_quetzal_green", 0.03, fabric="plumage.feathers.raptor"), n=8, rows=8, rigid_joint="Head")
-        items.append(_chn_compile(gid_h, "Tall Folded Janissary Börk & Brass Kaşıklık Plume", "head", [liner, bork, brow_g, yatirma, kasik, plume], covers_hair=True))
+        items.append(_chn_compile(gid_h, "Tall Folded Janissary Börk & Brass Kashıklık Plume", "head", [liner, bork, brow_g, yatirma, kasik, plume], covers_hair=True))
 
         gid_t = f"chn_{s}_janissary_dolama"
         cuir = torso_tube(gid_t + "_cuir", TOP - 0.006, WAIST - 0.058, 0.022, p_brass, ease_bottom=0.019, n=48, rows=16, hull_from=CHEST + 0.02)
@@ -3872,14 +3872,14 @@ def _tier_21_chosen_janissary(s: str) -> List[Dict[str, Any]]:
         plds = _proud_pauldrons(gid_t, p_brass, [cuir, gorg])
         sash = _tag_pbr(_proud_belt(gid_t + "_sash", WAIST - 0.044, WAIST + 0.034, p_purp, [cuir]), pattern="_chn/vothic_citizen_hem_tube", pat_albedo_mix=0.48)
         krug = _centerline_medallion(gid_t + "_krug", CHEST + 0.014, 0.038, p_brass, [cuir, gorg], boss_paint=P("chn_jade_inlay", 0.02, fabric="metal.brass"))
-        items.append(_chn_compile(gid_t, "Chosen Janissary Brass Cuirass, Krug & Kuşak", "torso", [cuir, slvs, col, gorg, plds, sash, krug]))
+        items.append(_chn_compile(gid_t, "Chosen Janissary Brass Cuirass, Krug & Kushak", "torso", [cuir, slvs, col, gorg, plds, sash, krug]))
 
         gid_g = f"chn_{s}_janissary_vambraces"
         items.append(_chn_compile(gid_g, "Burnished-Brass Tüfek Musketeer Vambraces", "gloves", _sealed_gloves(gid_g, p_brass, p_crim, finger_paint=p_brass)))
 
         gid_l = f"chn_{s}_janissary_salvar"
         robed = _robed_salvar_legs(gid_l, p_purp, p_crim, KNEE + 0.04, flare=0.105)
-        items.append(_chn_compile(gid_l, "Chosen Janissary Dolama Skirt & Blïtrit Şalvar", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Chosen Janissary Dolama Skirt & Blïtrit Shalvar", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_janissary_boots"
         items.append(_chn_compile(gid_f, "Brass-Greaved Porphyry Janissary Boots", "feet", _proud_boots(gid_f, p_brass, p_crim, cuff_paint=p_brass, top=0.44)))
@@ -3947,7 +3947,7 @@ def _tier_22_temple_ordinator(s: str) -> List[Dict[str, Any]]:
         trw = _tag_pbr(_tucked_trousers(gid_l, p_purp, bag=0.010), pattern="voth/blitrit-diamond-brocade", pat_albedo_mix=0.40)
         tas = _tag_bonepaste(hinged_tassets(gid_l, p_bone, trim_paint=p_gold, lames=4, ease=0.026))
         stole = _tag_pbr(_open_front_stole(gid_l + "_dhelv_stole", p_emerald, trw, WAIST - 0.038, KNEE + 0.08, hw_top=0.046, hw_bot=0.056), pattern="_chn/ordinator_stole_open", pat_albedo_mix=0.88)
-        items.append(_chn_compile(gid_l, "Ordinator Blïtrit Şalvar, Ash-Resin Tassets & Dhelv Stole", "legs", [trw, tas, stole], legged=True))
+        items.append(_chn_compile(gid_l, "Ordinator Blïtrit Shalvar, Ash-Resin Tassets & Dhelv Stole", "legs", [trw, tas, stole], legged=True))
 
         gid_f = f"chn_{s}_ordinator_greaves"
         items.append(_chn_compile(gid_f, "Ordinator Ash-Resin & 24k Gold Greave-Boots", "feet", _tag_bonepaste(_proud_boots(gid_f, p_gold, p_bone, cuff_paint=p_gold, top=0.44))))
@@ -4006,7 +4006,7 @@ def _tier_23_sun_high_priest(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_priest_underrobe"
         robed = _robed_salvar_legs(gid_l, p_vest, p_vest, ANKLE + 0.08, flare=0.130)
         _tag_pbr(robed[-1], pattern="_chn/vothic_royal_hem_tube", pat_albedo_mix=0.46)
-        items.append(_chn_compile(gid_l, "Liturgical Crimson-and-Gold Vestment Skirt & Under-Şalvar", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Liturgical Crimson-and-Gold Vestment Skirt & Under-Shalvar", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_priest_calcei"
         items.append(_chn_compile(gid_f, "Gilded Temple Platform Calcei", "feet", _proud_boots(gid_f, p_gold, p_vest, cuff_paint=p_gold, top=0.38)))
@@ -4115,7 +4115,7 @@ def _tier_25_temora_clove_factor(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_temora_murex_salvar"
         robed = _robed_salvar_legs(gid_l, p_murex, p_clove, KNEE + 0.04, flare=0.110)
         _tag_pbr(robed[-1], pattern="_chn/vothic_citizen_hem_tube", pat_albedo_mix=0.42)
-        items.append(_chn_compile(gid_l, "Temora Murex Bay-Purple Şalvar & Clove Kaftan Skirt", "legs", robed, legged=True))
+        items.append(_chn_compile(gid_l, "Temora Murex Bay-Purple Shalvar & Clove Kaftan Skirt", "legs", robed, legged=True))
 
         gid_f = f"chn_{s}_temora_upturned_yemeni"
         items.append(_chn_compile(gid_f, "Cinnamon-Morocco & Brass Upturned Yemeni Boots", "feet", _proud_boots(gid_f, P("chn_char_wood", 0.04, fabric="leather.cuir_bouilli"), p_clove, cuff_paint=p_brass, upturned_paint=p_brass, top=0.36)))
@@ -4171,7 +4171,7 @@ def _tier_26_voth_bireme_trierarch(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_trierarch_deck_salvar"
         trw = _tag_pbr(_tucked_trousers(gid_l, p_ind, ease=0.015, bag=0.015), pattern="voth/banner-glyph-blue", pat_albedo_mix=0.42)
         tas = _tag_bonepaste(hinged_tassets(gid_l, p_bone, trim_paint=p_brz, lames=3, ease=0.025))
-        items.append(_chn_compile(gid_l, "Sea-Indigo Marine Şalvar & Bone-Paste Tassets", "legs", [trw, tas], legged=True))
+        items.append(_chn_compile(gid_l, "Sea-Indigo Marine Shalvar & Bone-Paste Tassets", "legs", [trw, tas], legged=True))
 
         gid_f = f"chn_{s}_trierarch_deck_boots"
         items.append(_chn_compile(gid_f, "Tarred-Sole Sea-Indigo & Bronze Deck Greave-Boots", "feet", _proud_boots(gid_f, P("chn_obsidian", 0.05, fabric="leather.cuir_bouilli"), p_ind, cuff_paint=p_brz, top=0.44)))
@@ -4223,7 +4223,7 @@ def _tier_27_silt_strider_caravan_driver(s: str) -> List[Dict[str, Any]]:
 
         gid_l = f"chn_{s}_strider_caravan_salvar"
         trw = _tucked_trousers(gid_l, P("chn_reed_olive", 0.05, [B("bottom", 0.0, 0.045, "solid", "chn_deep_plum")], fabric="cloth.quilted"), ease=0.015, bag=0.015)
-        items.append(_chn_compile(gid_l, "Quilted Heartland Caravan Riding Şalvar", "legs", trw, legged=True))
+        items.append(_chn_compile(gid_l, "Quilted Heartland Caravan Riding Shalvar", "legs", trw, legged=True))
 
         gid_f = f"chn_{s}_strider_stirrup_boots"
         items.append(_chn_compile(gid_f, "Wrapped Volcanic-Ash & Skarn-Iron Stirrup Boots", "feet", _proud_boots(gid_f, p_iron, P("chn_jaguar_umber", 0.05, fabric="leather.cuir_bouilli"), cuff_paint=p_canvas, top=0.48)))
@@ -4451,7 +4451,7 @@ def _tier_31_hero_admiral_of_almua(s: str) -> List[Dict[str, Any]]:
         gid_l = f"chn_{s}_hero_admiral_murex_salvar"
         robed = _robed_salvar_legs(gid_l, p_murex, p_ind_velv, KNEE + 0.02, flare=0.115)
         tas = _tag_bonepaste(hinged_tassets(gid_l, p_bone, trim_paint=p_brass, lames=3, ease=0.026))
-        items.append(_chn_compile(gid_l, "Admiral Murex Bay-Purple Şalvar & Bone-Paste Tassets", "legs", [robed, tas], legged=True))
+        items.append(_chn_compile(gid_l, "Admiral Murex Bay-Purple Shalvar & Bone-Paste Tassets", "legs", [robed, tas], legged=True))
 
         gid_f = f"chn_{s}_hero_admiral_quarterdeck_boots"
         items.append(_chn_compile(gid_f, "Polished Murex-Morocco & Brass Quarterdeck Boots", "feet", _proud_boots(gid_f, P("chn_obsidian", 0.04, fabric="leather.cuir_bouilli"), p_murex, cuff_paint=p_brass, upturned_paint=p_brass, top=0.44)))
@@ -4511,7 +4511,7 @@ def _tier_32_pc_disgraced_ordinator_exile(s: str) -> List[Dict[str, Any]]:
         trw = _tucked_trousers(gid_l, p_faded_plum, ease=0.015, bag=0.014)
         tas = _tag_bonepaste(hinged_tassets(gid_l, p_bone_worn, trim_paint=p_iron, lames=3, ease=0.025))
         torn_stole = _tag_pbr(_open_front_stole(gid_l + "_torn_seal", p_linen_wrap, trw, WAIST - 0.036, KNEE + 0.08, hw_top=0.044, hw_bot=0.052), pattern="_chn/vothic_dhelv_prayer", pat_albedo_mix=0.80)
-        items.append(_chn_compile(gid_l, "Road-Faded Şalvar, Worn Bone-Paste Tassets & Defaced Seal", "legs", [trw, tas, torn_stole], legged=True))
+        items.append(_chn_compile(gid_l, "Road-Faded Shalvar, Worn Bone-Paste Tassets & Defaced Seal", "legs", [trw, tas, torn_stole], legged=True))
 
         gid_f = f"chn_{s}_pc_exile_ash_greaves"
         items.append(_chn_compile(gid_f, "Ash-Bound Tarnished-Bronze Exile Stalker Greaves", "feet", _proud_boots(gid_f, p_iron, p_tarnished, cuff_paint=p_linen_wrap, top=0.46)))
@@ -4633,7 +4633,7 @@ CHICHANI_32_TIERS: List[Tuple[str, str, str, Dict[str, str], Dict[str, str], Opt
     ("voth_porte_rect_janissary", "0.022000", "Palace-Canton Heavy Axe & Rectangular-Pavise Janissary",
      {"head": "rect_janissary_bork", "torso": "rect_janissary_dolama", "gloves": "rect_janissary_bracers", "legs": "rect_janissary_potur", "feet": "rect_janissary_yemeni_boots", "back": "rect_janissary_kit_pack"},
      {"R": "tz_axe", "L": "msh_voth_elegant_rectangular_shield"}, {"region": "inner_crater"}),
-    ("voth_porte_composite_archer", "0.022000", "Imperial Kemankeş Solak Composite-Bow Guard",
+    ("voth_porte_composite_archer", "0.022000", "Imperial Kemankesh Solak Composite-Bow Guard",
      {"head": "kemankes_solak_cap", "torso": "kemankes_archer_kaftan", "gloves": "kemankes_zihgir_guards", "legs": "kemankes_silk_chalwar", "feet": "kemankes_soft_boots", "back": "kemankes_tirkes_quiver"},
      {"L": "msh_voth_elegant_composite_bow"}, {"region": "inner_crater"}),
 
