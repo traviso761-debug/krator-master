@@ -263,6 +263,94 @@ func _ensure_towns(host: Node) -> void:
 		_towns_xz.append([xz, maxf(float(t.get("mount_r", 0.0)), TOWN_CLEAR_MIN_M)])
 
 
+## THE FOREST FIELD: where the subregion is wooded, 0-1 on a FOREST_N grid over its box: ground the trees may stand on
+## (dry, under the slope and height limits, out of the towns, not sunk under the water sheet) times a seeded patch noise
+## a few km across, blurred so the canopy tint runs a little around each wood. Clump centres are drawn by it and the
+## ground shader tints by it (host.set_forest_field), so near and far agree
+const FOREST_N := 192
+const FOREST_MIN := 0.15
+const FOREST_COLS := {"gihon_basin": Color(0.16, 0.07, 0.04), "the_catch": Color(0.09, 0.15, 0.06),
+	"oidong_valley": Color(0.03, 0.11, 0.06), "high_rift": Color(0.05, 0.12, 0.07)}
+var forest_grid := PackedFloat32Array()
+var forest_box := Vector4.ZERO              # x0, z0, width, depth (m)
+var _last_clumps: Array[Vector2] = []
+var _forest_key := ""
+
+
+func forest_at(wx: float, wz: float) -> float:
+	if forest_grid.is_empty() or forest_box.z <= 0.0:
+		return 0.0
+	var fx := clampf((wx - forest_box.x) / forest_box.z * float(FOREST_N) - 0.5, 0.0, float(FOREST_N - 1))
+	var fz := clampf((wz - forest_box.y) / forest_box.w * float(FOREST_N) - 0.5, 0.0, float(FOREST_N - 1))
+	if wx < forest_box.x or wz < forest_box.y or wx > forest_box.x + forest_box.z or wz > forest_box.y + forest_box.w:
+		return 0.0
+	var ix := mini(int(fx), FOREST_N - 2)
+	var iz := mini(int(fz), FOREST_N - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var a := forest_grid[iz * FOREST_N + ix]
+	var b := forest_grid[iz * FOREST_N + ix + 1]
+	var c := forest_grid[(iz + 1) * FOREST_N + ix]
+	var d := forest_grid[(iz + 1) * FOREST_N + ix + 1]
+	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz)
+
+
+func _build_forest_field(host: Node, sub_id: String, center_xz: Vector2, radius_m: float, is_erehwon: bool) -> void:
+	var key := "%s|%s|%.0f" % [sub_id, str(center_xz), radius_m]
+	if key == _forest_key and not forest_grid.is_empty():
+		return                                   # the slider re-seats the trees; the field is the same
+	_forest_key = key
+	forest_box = Vector4(center_xz.x - radius_m, center_xz.y - radius_m, 2.0 * radius_m, 2.0 * radius_m)
+	var noise := FastNoiseLite.new()
+	noise.seed = hash(sub_id) & 0x7fffffff
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 1.0 / 7000.0
+	noise.fractal_octaves = 3
+	var raw_lim := 1750.0 if is_erehwon else 4700.0
+	var cell := forest_box.z / float(FOREST_N)
+	var g := PackedFloat32Array()
+	g.resize(FOREST_N * FOREST_N)
+	for j: int in range(FOREST_N):
+		for i: int in range(FOREST_N):
+			var wx := forest_box.x + (float(i) + 0.5) * cell
+			var wz := forest_box.y + (float(j) + 0.5) * cell
+			var v := 0.0
+			var cc := float(host.call("coast_c_at", wx, wz))
+			if cc >= 140.0 and float(host.call("raw_height_at", wx, wz)) <= raw_lim and float(host.call("_slope", wx, wz)) <= 0.62 \
+					and not in_town_footprint(wx, wz) and not under_drawn_water(host, wx, wz):
+				v = smoothstep(-0.05, 0.25, noise.get_noise_2d(wx, wz)) * smoothstep(140.0, 600.0, cc)
+			g[j * FOREST_N + i] = v
+	# blur once (3x3) so the tint runs a little around the woods
+	forest_grid.resize(FOREST_N * FOREST_N)
+	for j: int in range(FOREST_N):
+		for i: int in range(FOREST_N):
+			var s := 0.0
+			var w := 0.0
+			for dj: int in range(-1, 2):
+				for di: int in range(-1, 2):
+					var ii := clampi(i + di, 0, FOREST_N - 1)
+					var jj := clampi(j + dj, 0, FOREST_N - 1)
+					var k := 2.0 if (di == 0 and dj == 0) else 1.0
+					s += g[jj * FOREST_N + ii] * k
+					w += k
+			forest_grid[j * FOREST_N + i] = s / w
+	var img := Image.create(FOREST_N, FOREST_N, false, Image.FORMAT_RF)
+	for j: int in range(FOREST_N):
+		for i: int in range(FOREST_N):
+			img.set_pixel(i, j, Color(forest_grid[j * FOREST_N + i], 0.0, 0.0))
+	if host.has_method("set_forest_field"):
+		host.call("set_forest_field", ImageTexture.create_from_image(img), forest_box,
+			FOREST_COLS.get(sub_id, Color(0.035, 0.12, 0.05)) as Color)
+
+
+## the coarse drawn ground under the drawn water sheet at a shore (the coast field calls it land, the step-2 triangles
+## sink below the lake): the water shader discards the sheet there and its edge hangs over a pit, so nothing stands there
+func under_drawn_water(host: Node, wx: float, wz: float) -> bool:
+	if not host.has_method("drawn_water_at"):
+		return false
+	return ground_y(host, wx, wz) < float(host.call("drawn_water_at", wx, wz)) + 0.5
+
+
 func in_town_footprint(wx: float, wz: float) -> bool:
 	for tr: Array in _towns_xz:
 		if (tr[0] as Vector2).distance_to(Vector2(wx, wz)) < float(tr[1]):
@@ -423,9 +511,11 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 	# FOREST CLUMPS (2026-12-04; they were single domes 280-580 m across): clump centres where the old trees stood, each a
 	# stand of real-size trees (crowns TREE_CROWN_R m in radius, conifers 10-20 m tall) a few metres apart, every tree on
 	# the drawn ground and out of the water and the towns; a distant forest reads as a mass of many trees
-	var clump_budget := 160 if is_catch else 420
+	var clump_budget := 200 if is_catch else 560
 	var clumps := 0
 	var placed_trees := 0
+	_build_forest_field(host, sub_id, center_xz, radius_m, is_erehwon)
+	_last_clumps.clear()
 	var atitlan_walls := [
 		Color(0.92, 0.50, 0.24), Color(0.32, 0.56, 0.86), Color(0.64, 0.42, 0.84),
 		Color(0.94, 0.78, 0.34), Color(0.90, 0.88, 0.82), Color(0.84, 0.34, 0.42),
@@ -434,7 +524,7 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 		Color(0.74, 0.32, 0.18), Color(0.82, 0.56, 0.16), Color(0.24, 0.38, 0.54), Color(0.58, 0.26, 0.20),
 	]
 
-	for _i: int in range(clump_budget * 3):
+	for _i: int in range(clump_budget * 24):
 		if clumps >= clump_budget:
 			break
 		var ang := rng.randf() * TAU
@@ -451,7 +541,11 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 			continue
 		if in_town_footprint(cx, cz):
 			continue
+		var ff := forest_at(cx, cz)
+		if ff < FOREST_MIN or rng.randf() > ff:
+			continue                             # clumps stand where the forest field (the ground's canopy tint) is
 		clumps += 1
+		_last_clumps.append(Vector2(cx, cz))
 		var n_trees := rng.randi_range(TREES_PER_CLUMP.x, TREES_PER_CLUMP.y)
 		var clump_r := 6.0 * sqrt(float(n_trees)) + rng.randf_range(10.0, 40.0)
 		var spots: Array[Vector3] = []          # x, z, coast distance of each tree that stands
@@ -461,16 +555,21 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 			var sx := cx + cos(ta) * tr
 			var sz := cz + sin(ta) * tr
 			var sc_d: float = float(host.call("coast_c_at", sx, sz))
-			if sc_d >= TREE_DRY_M and not in_town_footprint(sx, sz):
+			if sc_d >= TREE_DRY_M and not in_town_footprint(sx, sz) and not under_drawn_water(host, sx, sz):
 				spots.append(Vector3(sx, sz, sc_d))
-		var kept: Array[Vector3] = []          # a stray on the clump's thin edge goes: each tree has 4 others within 60 m
-		for a: Vector3 in spots:
-			var near := 0
-			for b: Vector3 in spots:
-				if a != b and Vector2(a.x - b.x, a.y - b.y).length() < 60.0:
-					near += 1
-			if near >= 4:
-				kept.append(a)
+		var kept: Array[Vector3] = spots.duplicate()   # strays on the clump's thin edge go, until each tree has 4 others within 60 m
+		while true:
+			var next: Array[Vector3] = []
+			for a: Vector3 in kept:
+				var near := 0
+				for b: Vector3 in kept:
+					if a != b and Vector2(a.x - b.x, a.y - b.y).length() < 60.0:
+						near += 1
+				if near >= 4:
+					next.append(a)
+			if next.size() == kept.size():
+				break
+			kept = next
 		if kept.size() < 6:
 			continue                             # a clump the water or a town cut down to a few trees is no clump
 		for sp: Vector3 in kept:
@@ -521,7 +620,7 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 				if Vector2(o.x - hx, o.y - hz).length() < o.z + foot + 3.0:
 					clash = true
 					break
-			if clash or in_town_footprint(hx, hz):
+			if clash or in_town_footprint(hx, hz) or under_drawn_water(host, hx, hz):
 				continue
 			if float(host.call("coast_c_at", hx, hz)) < HOUSE_DRY_M + foot:
 				continue

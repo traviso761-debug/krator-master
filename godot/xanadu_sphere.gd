@@ -368,9 +368,38 @@ func height_at(wx: float, wz: float) -> float:
 ## diagonal) times vertical_exag. height_at interpolates the 2 km samples bilinearly and differs from the drawn ground by
 ## up to hundreds of metres inside a step-2 cell; whatever must stand on the ground seats on this
 func drawn_height_at(wx: float, wz: float) -> float:
+	return _drawn_tri(_heights, wx, wz)
+
+
+## the populator's forest field for the ground shader's canopy tint (box: x0, z0, width, depth in metres)
+func set_forest_field(tex: Texture2D, box: Vector4, col: Color) -> void:
+	if terrain_mat == null:
+		return
+	terrain_mat.set_shader_parameter("forest_tex", tex)
+	terrain_mat.set_shader_parameter("forest_box", box)
+	terrain_mat.set_shader_parameter("forest_col", Vector3(col.r, col.g, col.b))
+	terrain_mat.set_shader_parameter("has_forest", tex != null)
+
+
+## the water mesh's surface as drawn (its step-2 triangles over _wlevels, x vertical_exag), or -INF where no water mesh
+## is drawn (all four corners over 2.8 km from water). Where the coarse ground dips under it at a shore the water shader
+## discards the sheet (the coast field says land) and its edge hangs over a pit: nothing is placed there
+func drawn_water_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or _coast_c.is_empty():
+		return -INF
+	var x0 := clampi(int(wx / _m / 2.0) * 2, 0, _nx - 1)
+	var z0 := clampi(int(wz / _m / 2.0) * 2, 0, _nz - 1)
+	var x1 := mini(x0 + 2, _nx - 1)
+	var z1 := mini(z0 + 2, _nz - 1)
+	if _coast_c[z0 * _nx + x0] > 2800.0 and _coast_c[z0 * _nx + x1] > 2800.0 and _coast_c[z1 * _nx + x0] > 2800.0 and _coast_c[z1 * _nx + x1] > 2800.0:
+		return -INF
+	return _drawn_tri(_wlevels, wx, wz, 2)
+
+
+func _drawn_tri(arr: PackedFloat32Array, wx: float, wz: float, step_override: int = 0) -> float:
 	if _nx < 2 or _nz < 2:
 		return 0.0
-	var st := maxi(_mesh_step, 1)
+	var st := maxi(step_override if step_override > 0 else _mesh_step, 1)
 	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
 	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
 	var gxm := int((_nx - 1) / st)
@@ -383,10 +412,10 @@ func drawn_height_at(wx: float, wz: float) -> float:
 	var z1 := mini((cz + 1) * st, _nz - 1)
 	var tx := clampf((fx - float(x0)) / maxf(float(x1 - x0), 1.0), 0.0, 1.0)
 	var tz := clampf((fz - float(z0)) / maxf(float(z1 - z0), 1.0), 0.0, 1.0)
-	var ha := _heights[z0 * _nx + x0]
-	var hb := _heights[z0 * _nx + x1]
-	var hc := _heights[z1 * _nx + x0]
-	var hd := _heights[z1 * _nx + x1]
+	var ha := arr[z0 * _nx + x0]
+	var hb := arr[z0 * _nx + x1]
+	var hc := arr[z1 * _nx + x0]
+	var hd := arr[z1 * _nx + x1]
 	var h: float
 	if tx + tz <= 1.0:
 		h = ha + (hb - ha) * tx + (hc - ha) * tz
@@ -521,6 +550,10 @@ func _build_terrain_and_collider() -> void:
 	if kgl.has("albedo_arr") and kgl.has("nr_arr"):
 		layer_albedo_arr = kgl["albedo_arr"] as Texture2DArray
 		layer_nr_arr = kgl["nr_arr"] as Texture2DArray
+		var tm: PackedFloat32Array = kgl.get("tile_ms", PackedFloat32Array()) as PackedFloat32Array
+		if tm.size() >= 6:
+			terrain_mat.set_shader_parameter("layer_tile_a", Vector3(tm[0], tm[1], tm[2]))
+			terrain_mat.set_shader_parameter("layer_tile_b", Vector3(tm[3], tm[4], tm[5]))
 	elif KGroundLayersScript.ensure_s4():
 		layer_albedo_arr = KGroundLayersScript.albedo_arr
 		layer_nr_arr = KGroundLayersScript.nr_arr

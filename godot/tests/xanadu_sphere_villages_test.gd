@@ -265,6 +265,60 @@ func _initialize() -> void:
 	(wet_tree[0] as Dictionary)["xz"] = wet_xz
 	(wet_tree[1] as Dictionary)["xz"] = t0
 	_check(_bad_tree_place(host, pop, wet_tree) >= 2, "NEG: trees moved onto the lake and into a town fail the place check")
+	# no house or tree where the coarse drawn ground sinks under the drawn water sheet (the pits at the shores)
+	var sunk := 0
+	for hs: Dictionary in houses:
+		if bool(pop.call("under_drawn_water", host, (hs["p"] as Vector3).x, (hs["p"] as Vector3).z)):
+			sunk += 1
+	for t: Dictionary in trees:
+		if bool(pop.call("under_drawn_water", host, (t["xz"] as Vector2).x, (t["xz"] as Vector2).y)):
+			sunk += 1
+	_check(sunk == 0, "no house or tree on ground drawn under the water sheet (%d)" % sunk)
+	var pit := Vector2.INF
+	for k: int in range(20000):
+		var q := Vector2(randf_range(0.0, 1.0), randf_range(0.0, 1.0)) * Vector2(float(int(host.get("_nx")) - 1), float(int(host.get("_nz")) - 1)) * float(host.get("_m"))
+		var cq := float(host.call("coast_c_at", q.x, q.y))
+		if cq > 25.0 and bool(pop.call("under_drawn_water", host, q.x, q.y)):
+			pit = q
+			break
+	_check(pit != Vector2.INF, "NEG: a land point (coast field) drawn under the water sheet exists and fails the check (%s)" % str(pit))
+	# the forest field: clump centres stand where it is, the ground shader has it, and it covers a real share of the land
+	var clumps_at: Array = pop.get("_last_clumps") as Array
+	var low := 0
+	for c: Vector2 in clumps_at:
+		if float(pop.call("forest_at", c.x, c.y)) < 0.15:
+			low += 1
+	_check(clumps_at.size() >= 300 and low == 0, "%d clump centres, all where the forest field is (%d outside)" % [clumps_at.size(), low])
+	var bare := Vector2.INF
+	var fb: Vector4 = pop.get("forest_box")
+	for k: int in range(5000):
+		var q := Vector2(fb.x + randf() * fb.z, fb.y + randf() * fb.w)
+		if float(host.call("coast_c_at", q.x, q.y)) > 500.0 and float(pop.call("forest_at", q.x, q.y)) == 0.0:
+			bare = q
+			break
+	_check(bare != Vector2.INF and float(pop.call("forest_at", bare.x, bare.y)) < 0.15, "NEG: a clump centre on bare land (forest 0) fails the forest check")
+	var land_n := 0
+	var forest_n := 0
+	for k: int in range(4000):
+		var q := Vector2(fb.x + randf() * fb.z, fb.y + randf() * fb.w)
+		if float(host.call("coast_c_at", q.x, q.y)) > 140.0 and not bool(pop.call("in_town_footprint", q.x, q.y)):
+			land_n += 1
+			if float(pop.call("forest_at", q.x, q.y)) > 0.4:
+				forest_n += 1
+	var share := float(forest_n) / maxf(1.0, float(land_n))
+	print("  forested share of the open land: %.0f%%" % (share * 100.0))
+	_check(share > 0.15 and share < 0.8, "the forest field covers a real share of the land (%.0f%%)" % (share * 100.0))
+	var tmat: ShaderMaterial = host.get("terrain_mat") as ShaderMaterial
+	_check(bool(tmat.get_shader_parameter("has_forest")) and tmat.get_shader_parameter("forest_tex") != null, "the ground shader has the forest field")
+	var tile_a: Vector3 = tmat.get_shader_parameter("layer_tile_a")
+	var tile_b: Vector3 = tmat.get_shader_parameter("layer_tile_b")
+	var tiles_ok := func(a: Vector3, b: Vector3) -> bool:
+		for v: float in [a.x, a.y, a.z, b.x, b.y, b.z]:
+			if v < 0.5 or v > 8.0:
+				return false
+		return true
+	_check(tiles_ok.call(tile_a, tile_b), "the ground layers drawn at their real tile size (%s, %s m)" % [tile_a, tile_b])
+	_check(not tiles_ok.call(Vector3(200.0, 200.0, 200.0), tile_b), "NEG: 200 m tiles (the old * 0.005) fail the tile check")
 	var patches := 0
 	for b: Node in (pop.get("_biome_buckets") as Dictionary).values():
 		patches += (b as Node).get_child_count()
