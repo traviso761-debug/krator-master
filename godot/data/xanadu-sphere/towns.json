@@ -167,8 +167,8 @@
    ],
    "x": 58000.0,
    "z": 120000.0,
-   "seat_m": -1661.44,
-   "seat_src": "scale model 2 km/px (provisional until the X1 bake covers it)",
+   "seat_m": -1665.69,
+   "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 6000.0,
    "drop_r": 10667,
    "scene": "",
@@ -238,11 +238,11 @@
    "kind": "town",
    "pin_px": [
     843.0,
-    1491.0
+    1489.0
    ],
    "x": -234000.0,
-   "z": -98000.0,
-   "seat_m": -455.89,
+   "z": -102000.0,
+   "seat_m": -440.51,
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 6000.0,
    "drop_r": 10667,
