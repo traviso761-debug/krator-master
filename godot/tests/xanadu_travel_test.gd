@@ -261,16 +261,30 @@ func _ride() -> void:
 	ok("the ferry is the long-tail with the stern sweep (the owner's pick)", XsRide.HULL == "xanadu_longtail_ferry_sweep" and str(R.S["cars"][0]["hull"]) == XsRide.HULL
 		and str((RideCars.WATERCRAFT_SPECS[XsRide.HULL] as Dictionary).get("variant", "")) == "sweep")
 	ok("negative: not the engine build", str((RideCars.WATERCRAFT_SPECS["xanadu_longtail_ferry"] as Dictionary).get("variant", "")) == "engine" and XsRide.HULL != "xanadu_longtail_ferry")
-	# the hull_speed switch (proposed, off): the run at the hull's own speed
-	ok("hull_speed is off: the run at SPEED_MPS", not XsRide.hull_speed and XsRide.speed_mps() == XsRide.SPEED_MPS)
-	XsRide.hull_speed = true
-	var R_hs := XsRide.lake_ferry(A, towns)
-	XsRide.hull_speed = false
+	# the Sim master (2026-12-04): a ride at its vessel's own speed (hull_speed on), SPEED_MPS only the fallback
 	var hv := float((RideCars.WATERCRAFT_SPECS[XsRide.HULL] as Dictionary)["speed_mps"])
-	ok("hull_speed on: the sweep's %.1f m/s makes the round longer (%.0f s vs %.0f s)" % [hv, R_hs.period if R_hs != null else 0.0, R.period],
-		R_hs != null and hv < XsRide.SPEED_MPS and R_hs.period > R.period * 1.2)
-	var R_off := XsRide.lake_ferry(A, towns)
-	ok("negative: switched off again, the round is as it was", R_off != null and is_equal_approx(R_off.period, R.period))
+	ok("hull_speed is on: the ride at the sweep's own %.1f m/s" % hv, XsRide.hull_speed and XsRide.speed_mps() == hv and hv < XsRide.SPEED_MPS)
+	XsRide.hull_speed = false
+	var R_hs := XsRide.lake_ferry(A, towns)
+	XsRide.hull_speed = true
+	ok("negative: switched off, the engine's SPEED_MPS makes the round shorter (%.0f s vs %.0f s)" % [R_hs.period if R_hs != null else 0.0, R.period],
+		R_hs != null and R_hs.period * 1.2 < R.period)
+	# world distance, as on foot: on 01's compressed ground (1:30) a leg's time is its world km at the hull's speed
+	ok("today's 1:1 sphere: no compress, the drawn metre a world metre", not XsRide.compress.is_valid())
+	var run_s := func(rr: XsRide) -> float:
+		var s := 0.0
+		for sg: Dictionary in rr.S["timeline"]["segments"]:
+			if str(sg["name"]) == "run":
+				s += float(sg["dur"])
+		return s
+	XsRide.compress = func(_at: Vector2) -> float: return 30.0
+	var R_c := XsRide.lake_ferry(A, towns)
+	XsRide.compress = Callable()
+	var ride_run1 := float(run_s.call(R))
+	var ride_run30 := float(run_s.call(R_c)) if R_c != null else 0.0
+	ok("at 1:30 the runs take 30 times as long (%.0f s vs %.0f s, the dwells unchanged)" % [ride_run30, ride_run1], R_c != null and absf(ride_run30 / ride_run1 - 30.0) < 1.5)
+	var R_1 := XsRide.lake_ferry(A, towns)
+	ok("negative: unset again, the round is as it was", R_1 != null and is_equal_approx(R_1.period, R.period))
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:

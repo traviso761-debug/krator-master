@@ -22,10 +22,14 @@ extends RefCounted
 class_name XsRide
 
 ## the ride's times are the WORLD's seconds (what the walkers move in; KGamePace), the dwell given in game time
-const SPEED_MPS := 7.0          # the ferry's way through the water, metres a world second
-## PROPOSED to the Sim master (a switch, off): the ferry runs at its hull's own speed_mps (RideCars.WATERCRAFT_SPECS;
-## the sculled long-tail 3 m/s, the engine 7) instead of SPEED_MPS
-static var hull_speed := false
+const SPEED_MPS := 7.0          # the fallback way through the water (an engine's), for a hull with no speed_mps
+## the Sim master (2026-12-04): a ride goes at its vessel's own speed (RideCars.WATERCRAFT_SPECS speed_mps: the
+## sculled long-tail 3 m/s), no registry constant; SPEED_MPS only the fallback. Off: SPEED_MPS for every hull
+static var hull_speed := true
+## the ride's time is WORLD distance at that speed, as on foot: (at: Vector2, the sphere's xz) -> world m a drawn m
+## (xs_world_sim.compress's contract: unset on today's 1:1 sphere, travel.compress.far 30 out on 01's compressed
+## ground). Each leg's distance is multiplied by its ratio at the leg's middle before it is divided by the speed
+static var compress: Callable = Callable()
 const DWELL_GAME_S := 1800.0     # half a game hour at each stop (60 world seconds at a day in 48 minutes)
 const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, and to take it off coming in
 const CELL_M := 1000.0
@@ -178,9 +182,12 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 		tpts.append([p.x, float(sphere.call("water_y_at", p.x, p.y)), p.y])
 	var segs: Array = []
 	var stops_d := {}
-	var v := speed_mps()
+	var v0 := speed_mps()
 	for k in order.size():
 		var q: Dictionary = order[k]
+		# the leg's speed in DRAWN m per world second: the world speed over the ground's world m a drawn m
+		var mid: Vector2 = ((q["pier"] as Vector2) + ((order[(k + 1) % order.size()] as Dictionary)["pier"] as Vector2)) * 0.5
+		var v := v0 / maxf(float(compress.call(mid)) if compress.is_valid() else 1.0, 1e-6)
 		var s0: float = cum[int(stop_pt[k])]
 		var s1: float = cum[int(stop_pt[k + 1])] if k + 1 < stop_pt.size() else total
 		segs.append({"dur": KGamePace.world_s(DWELL_GAME_S), "from": s0, "to": s0, "ease": "smooth", "name": "stop:" + str(q["id"])})
