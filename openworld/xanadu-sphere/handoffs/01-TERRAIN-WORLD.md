@@ -62,6 +62,18 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 - A ground or pin change the scale model needs is sent to the map-edit session as a proposal (coordinates, reason),
   never edited here (rasters don't merge).
 
+## Open follow-ups
+
+- **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide
+  layer at `XG.H_HI = 9000`, but the scale model's north-west massif reaches 17,715 m real. The strip's far land
+  (`bake_strip.py` `far_land`) works around this by taking the model's own heights wherever the wide layer sits at the
+  cap. The sphere's own ground still draws a flat-topped massif there. Lift the cap, or carry the real heights through
+  the wide layer, then re-run `bake_strip.py --check`: check 7's negative must still catch a capped massif.
+- **Coarse triangles and the slope blend.** On any ground drawn at 250 m or coarser, the shared ground's scree and rock
+  threshold (`slope_soft` 2) draws a white sawtooth stripe where its contour crosses the triangles. The strip's far skirt
+  uses its own material copy with `slope_soft` 6 (`xanadu_strip_shots.gd` `FAR_SLOPE_SOFT`). The sphere's coarse far
+  land will need the same when it takes this material.
+
 ## Hands to
 
 02 and 03: the town table. The master: the bake's location, the perf numbers, the knowledge sweep (EH and Oidong

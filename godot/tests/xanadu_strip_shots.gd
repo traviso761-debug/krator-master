@@ -17,6 +17,8 @@ const ER_PX := Vector2(841.0, 1507.9)
 const CHUNK := 128
 const SETTLE := 40
 const VIEW_FRAMES := 24
+## the far skirt's slope blend (the patch's ground keeps xanadu_open.gd's 2.0): see _far
+const FAR_SLOPE_SOFT := 6.0
 
 var out_dir := ""
 var only: Array = []
@@ -261,7 +263,12 @@ func _far(f: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "FarLand"
 	mi.mesh = am
-	mi.material_override = mat_ground
+	# the skirt's own copy of the ground: its 250 m triangles carry the slope in their blended normals, and the ground's
+	# scree/rock threshold (slope_soft 2) drew a white sawtooth stripe across the right-hand ridge where the contour of that
+	# threshold crossed them. Here the slope blends over a far wider range (es_ground.gdshader: slope_soft), with no edge to kink
+	var far_mat := mat_ground.duplicate() as ShaderMaterial
+	far_mat.set_shader_parameter("slope_soft", FAR_SLOPE_SOFT)
+	mi.material_override = far_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
 	# the lake reaches the skirt's edge too
