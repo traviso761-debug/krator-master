@@ -105,7 +105,7 @@ Stalkers), 04 (patrols), the bandit scope.
 ## The peer check (step 3, 2026-12-04)
 
 `tools/peer_check.js` runs every region's valley spec headless (south, fc, jj, shumar, ehighlands: `REGIONS`) and
-holds each settlement against its peers, never against a target. Three checks:
+holds each settlement against its peers, never against a target. Four checks:
 
 - **work**: every works' output a person-hour (a herd's a head-hour), grouped by kind and good. A group whose middle half
   is more than 1.5x apart has no common rate: one `spread:` flag, and its members are not judged one by one. In a group
@@ -114,6 +114,10 @@ holds each settlement against its peers, never against a target. Three checks:
 - **diet**: energy eaten a head a day, `eats` x `economy.food_energy` (grain-equivalent by kcal, 3,400 a kg), off the
   median by more than 15%.
 - **run** (`--run [days]`, 120 by default; nightly): each town's share of its needs met, off its region's by more than 5 points.
+- **role** (static, hard: no ledger entry excuses it): a food good (a row in `economy.food_energy`) is never also a fuel:
+  burned for power (an input of a batch that makes `power`) or drawn by a fuel works (`FUEL_KINDS`: wells, derricks,
+  refineries). A good that is both is two goods. And no good is named bare `oil`, which says neither: `cookingoil` or
+  `petroleum` (the owner, 2026-12-04, for disambiguation).
 
 A flag is excused only by a ledger entry with a `peer` field naming its check and the works' kinds or ids
 (`fields-by-land`, `extraction-by-resource`, `xan-province-yield`): an entry's reason never excuses anything. What is
@@ -140,4 +144,21 @@ What it found on 2026-12-04: 87 diets off the band, 17 crafts with no common rat
   (`extraction-by-resource`); the Bowl's ring farms are land (`fields-by-land`). One works making two goods at one rate
   (the West Rift's `sf.metals`, iron and tin) is two works.
 
-After them the static check holds no flag.
+- **The Pleasure Dome's 90.3%: its imports never reached it.** Not the shared `oil` (the owner's first guess): before
+  any change (08d65b16c) the Dome was hungry for wine, cacao, honey, silk, fruit, pearls and saffron, and the only oil it
+  ate was the wells' crude; with the good split alone it met 82.2%. The chain stopped four ways, each fixed at its cause:
+  the West Rift's join dropped the Dalab gateway's pool behind Shelf (no wine or pearls for the Great Caravan: Shelf now
+  holds what the heartland sends and Shelf does not make); a Xanadu town stored only grain at the year's opening (now
+  `T.startDays` of every good it eats, since cacao, silk and the long caravans come after the fall as the grain does); a
+  feeder asked its roads for its fed towns' goods only by hand-set floors (now at least its own and its fed towns'
+  eating: the Great Caravan's wine 5.7 a day, was 3); the Dome's road had no list for the Dome, so it loaded the Dome's
+  stores back up to the capital (now `[]`). And `oil` is now two goods, `cookingoil` (food) and `petroleum` (the wells,
+  the dynamos, the licence and council roads, the Geomancers' exports), with the `role` and bare-name checks (the owner:
+  "for disambiguation"). The Dome meets 100% over 120 days and 99.8% over a year, every import landing
+  (`core/region/tests/test-dome-imports.js`). Still open: a second year's cooking oil (the capital gets about 250 kg a
+  year against the Dome's 1,570: Iziz's oil lands at Strongbow with no road inward, Yuni's guild reaches Qiblai once),
+  and honey, short across the region (the capital itself goes short). Sixteen other roads leave a stop without a goods
+  list (the marches, the beacon, the Flashing Eye, the Tempest, Gihon to Opal Ford, the gold road, the Order's, the
+  Train's home, the rangers' gates): some rely on it (the gold comes back that way); not changed.
+
+After them the static and the run checks hold no flag.

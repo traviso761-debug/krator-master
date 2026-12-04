@@ -283,7 +283,7 @@ T.join=function(XV,o){o=o||{};const C=T.valley({scale:XV.scale==null?10:Math.min
   const exp={};GW.out.forEach(x=>{if(X.gateWant[x])exp[x]=X.gateWant[x]*g.share/ (X.gateways.filter(q=>q.out.indexOf(x)>=0).length);});
   const goods={[g.pool]:GW.in.concat(['grain','tea','tools']),[g.end]:GW.out.slice()};
   stops.forEach(s=>{if(!goods[s])goods[s]=[];});
-  const expect={[g.pool]:exp,[g.end]:{iron:30*g.share,arms:.5*g.share,pearls:.06,wine:3,oil:2}};
+  const expect={[g.pool]:exp,[g.end]:{iron:30*g.share,arms:.5*g.share,pearls:.06,wine:3,cookingoil:2}};
   const share=poolOf[g.pool],stagger=Math.round(legs.reduce((a,b)=>a+b,0)/g.carriers);
   /* the pool's own slice of the muster window, by how far its caravans come, and the house's share of that slice */
   const slice=T.muster*1440/poolsByKm.length,poolIdx=poolsByKm.indexOf(g.pool);

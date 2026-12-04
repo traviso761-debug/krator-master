@@ -587,5 +587,16 @@
    "by": "sim-master",
    "date": "2026-12-04"
   }
+ ],
+ "errata": [
+  {
+   "commit": "7d2c83573",
+   "branch": "claude/sim-master-1203",
+   "date": "2026-12-04",
+   "by": "sim-master",
+   "what": "its message, README and handout said the Pleasure Dome met all its food over 120 days after the oil split, and it emptied the run ratchet: written before any run finished",
+   "finished": "before the split (08d65b16c) the Dome (260 people) was hungry for wine 683 kg, cacao 512, honey 341, silk 256, fruit 230, oil 73, pearls 17, saffron 4 (90.3%); after the split alone it ate no oil and met 82.2%. The shared good was not the cause: the capital's imports did not reach the Dome (Shelf's pool dropped by the West Rift join, stores of grain only at the year's opening, hand-set floors for the Dome's goods, the Dome's road loading its stores back out). Reverted in f6cbb0ac4; the split and the chain's fixes recommitted with the finished runs' figures. The coordinator's rule from 2026-12-04: commit only on finished runs, read from their output files.",
+   "source": "scratchpad runs: peer/south120.json (before), peer/run120-after.txt (split alone); the coordinator's message 2026-12-04"
+  }
  ]
 }

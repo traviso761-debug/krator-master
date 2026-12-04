@@ -941,6 +941,12 @@ var WR_TUNE = (function () {
     var hasShelf = W.settlements.some(function (s) { return s.id === 'dalab.shelf'; });
     var gone = hasShelf ? ['gate.dalab.blakhed', 'gate.dalab.nulab', 'gate.dalab.shelf'] : ['gate.dalab.blakhed', 'gate.dalab.nulab'];
     V.settlements = XV.settlements.filter(function (s) { return gone.indexOf(s.id) < 0; }).concat(W.settlements);
+    /* Shelf stands where the Great Caravan's Dalab gateway stood: the heartland behind it still sends what Shelf does not
+       make itself (wine and pearls: the gateway's pool), held at Shelf's depot (the Sim master, 2026-12-04: the join
+       dropped the pool, and the capital's wine and pearls stopped) */
+    var gw = hasShelf && XV.settlements.find(function (s) { return s.id === 'gate.dalab.shelf'; }), sh = hasShelf && V.settlements.find(function (s) { return s.id === 'dalab.shelf'; });
+    if (gw && sh) { var makes = {}; sh.works.forEach(function (w) { (w.out || []).forEach(function (g) { makes[g] = 1; }); });
+      sh.start = Object.assign({}, sh.start); Object.keys(gw.start || {}).forEach(function (g) { if (!makes[g] && !(sh.start[g] > 0)) sh.start[g] = gw.start[g]; }); }
     V.goods = Object.assign({}, W.goods, XV.goods);
     V.factions = XV.factions.concat(W.factions.filter(function (f) { return !XV.factions.some(function (g) { return g.id === f.id; }); }));
     var rel = XV.relations.slice(), has = function (a, b) { return rel.some(function (r) { return r.a === a && r.b === b; }); };

@@ -30,6 +30,15 @@ T.neg('a craft with no common rate (0.005 to 0.33, as the smiths were) is one sp
   spreadOf([0.005, 0.02, 0.1, 0.333]), spreadOf([0.034, 0.034, 0.034, 0.034]));
 T.ok('every smithy is on the table now: no spread flag for smithy|tools', !PC.compare(all).flags.some(f => f.key === 'spread:smithy|tools'));
 
+/* the role check: one good is not both food and fuel (the Dome's cooking oil and the Geomancers' crude were one good,
+   `oil`, until 2026-12-04). Burned for power or drawn by a well, a food good is flagged; its fuel twin is not */
+const fuelOf = g => [{ region: 'x', goods: {}, settlements: {}, works: [], fuel: [{ s: 'q', id: 'q.dynamo', good: g, how: 'burned for power' }, { s: 'f', id: 'f.wells', good: g, how: 'drawn by a pumpjacks' }] }];
+T.neg('a food good (cooking oil, 2.6x grain) burned for power and drawn by wells is a role flag', A => !PC.compare(A).flags.some(f => /^role:/.test(f.key)), fuelOf('cookingoil'), fuelOf('petroleum'));
+const named = g => [{ region: 'x', goods: { [g]: 'kg' }, settlements: {}, works: [], fuel: [] }];
+T.neg('a good named bare `oil` is flagged (say which: cookingoil or petroleum)', A => !PC.compare(A).flags.some(f => f.key === 'name:oil'), named('oil'), named('cookingoil'));
+T.ok('today: no good is both food and fuel, and none is named bare oil (the wells and the dynamos on petroleum, the Dome on cookingoil)', all.some(F => F.fuel.some(u => u.good === 'petroleum')) && !PC.compare(all).flags.some(f => /^(role|name):/.test(f.key)),
+  [].concat(...all.map(F => F.fuel)).map(u => u.good).filter((g, i, L) => L.indexOf(g) === i).join(', '));
+
 /* 3. a ledger entry accepted on the peer check's own condition excuses nothing; one with a peer field excuses its works */
 const rows = [1, 1, 1, 1, 1.4].map((x, i) => ({ s: 't' + i, id: 't' + i + '.fields', kind: 'farmstead', base: 'farmstead', good: 'grain', ph: x }));
 const one = [{ region: 'x', goods: {}, settlements: {}, works: rows }];
