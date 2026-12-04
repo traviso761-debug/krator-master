@@ -75,6 +75,7 @@ var _t := 0.0
 var _step := 0
 var _shot_at := -1.0
 var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
+var game_mode: KGameMode                    # dev mode / game mode (F9): krator/game_mode.gd
 static var _trade_cache: Dictionary = {}
 
 
@@ -188,6 +189,29 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	_place_cam(1.0)
+	# dev mode / game mode (krator/game_mode.gd, F9): the spawn panel is a dev tool, gone in game mode with whatever it
+	# had armed; the party, its HUD and the fight are the same in both, and nothing is stepped differently
+	game_mode = KGameMode.attach(self, {"dev": [spawn_ui], "on_change": func(g: bool) -> void:
+		if g:
+			spawn_ui.set("armed", "")})
+
+
+## what the yard is now, for the game-mode test: every member where she stands, facing, doing, carrying; every thing
+## where it lies; the fight's sides. Two equal states give equal KGameMode.digest
+func game_state() -> Dictionary:
+	var ms: Array = []
+	for m_v: Variant in party.get("members") as Array:
+		var m: Node3D = m_v
+		var inv: RefCounted = m.get("inv")
+		ms.append({"id": str(m.get("pid")), "at": m.global_position, "yaw": float(m.get("yaw")), "act": str(m.get("activity")),
+			"inv": inv.call("to_dict") if inv != null else {}})
+	var th := {}
+	for id: String in (party.get("things") as Dictionary):
+		var t: Dictionary = (party.get("things") as Dictionary)[id]
+		var n := t.get("node") as Node3D
+		th[id] = n.global_position if n != null else Vector3.ZERO
+	return {"members": ms, "things": th, "party": (combat.call("standing", "party") as Array).size(),
+		"foe": (combat.call("standing", "foe") as Array).size()}
 
 
 ## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms

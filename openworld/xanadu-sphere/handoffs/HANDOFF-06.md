@@ -1,0 +1,81 @@
+# Hand-off 06: game mode, the party in the sphere, fights on the road (milestone X3)
+
+Sub-session 06, 2026-12-03. Branch `claude/xs06-game-mode-fdf45f` (cut from `godot-unity` bb1a067f7 + 5dcc6d725),
+not pushed. Brief: `briefs/06-brief.md`; area: `06-PARTY-COMBAT-MODES.md`.
+
+## What is done
+
+| Step | Where | Proof |
+|---|---|---|
+| 1. One dev/game toggle for any open-world scene | `godot/krator/game_mode.gd` (`KGameMode`, F9, `--mode=game|dev`); Party Yard (`party_yard.gd`) and the coarse sphere (`xanadu_sphere.gd`) on it | `tests/game_mode_test.gd` 25/25: two Party Yards stepped side by side on a fixed dt, one toggled twice (also mid-fight), equal digests; negatives: an `on_change` that moves the party, a held clock |
+| 2. A party of Xanadu people at a town of the sphere, walking its ground and roads | `godot/xsphere/xs_towns.gd` (stand-in town table in 01's row shape), `xs_party.gd` (the Party Yard's KParty, KPartyCombat, KPartyLaw, KCaptives, PartyHud; road graph over `meta.routes`; floating-origin frame) | `tests/xanadu_party_test.gd` 53/53 |
+| 3. Fights the sim rolls on the road | `xs_encounters.gd` (the interface, stand-in Tin-Skulls BF-07), `xs_world_sim.gd` (clock, KNews, KCorpses, ledger, town bearers), `xs_party.gd` `begin_fight` / `_finish` | same test; GPU shots below |
+| 4. Hazards and weather in fights | the fight's air from the sphere (`temp_c_at`, dust when the weather is dust); a Tin-Skull's wax pot thrown as `KPartyCombat.incendiary` (KHazardWorld fire) | same test (`wax_fire` off is the negative) |
+| 5. Hire, bounty, trade, talk, petition | named hooks only in `xs_party.gd` (`hire`, `take_bounty`, `trade`, `talk`, `petition`): each says it waits on 04's records and changes nothing | same test (hooks present, change nothing; negative) |
+
+Regression, headless: `xanadu_sphere_test` 20/0, `party_test` 46/0, `party_combat_test` 38/0.
+
+GPU shots (RTX lane, Vulkan Forward+, RTX 5060), inspected: `tests/xanadu_party_shot.gd` (`XS_PARTY_OUT=<stem>`),
+copies in the shared notes folder `xs06-shots/`: leaving Erehwon; on the Qiblai road; a sim-rolled fight (four
+Tin-Skulls 5 km from Gihon on the Qiblai trunk, day 3 about 22:00, the wax pot's fire); after it, the party halted by
+the fallen, the outcome on the world line ("Tin-Skulls on the road 5 km from Gihon: beaten off by a party of
+travellers, 1 of theirs dead and 1 struck senseless").
+
+## The hook for 01 (`xanadu_open.gd`)
+
+1. `game_mode = KGameMode.attach(self, {"dev": [<dev panels, tuner>], "game": [xs_party.hud], "dev_camera": <fly cam>,
+   "game_camera": xs_party.cam, "on_change": <spawn the party the first time; xs_party.draw_near(game)>})`.
+2. `XsParty.setup(host, world_sim, towns)` asks the host for: `meta` (with `routes`), `px_to_world(px, py)`,
+   `drawn_height_at(x, z)` (the drawn mesh, not the grid), `coast_c_at(x, z)`, `temp_c_at(x, z)`, `current_weather`.
+3. The town table: swap `XsTowns.from_sphere(self)` for 01's table in one line; rows are `{id, name, kind, pin,
+   seat_y, mount_r, scene, sim_id, polity}`.
+4. Streaming: call `xs_party.rebase(wx, wz)` from the world stream (it refuses in a fight or a haul), or let the
+   party's own idle rebase (past 3 km) run and follow `origin`.
+5. In game mode route input to `xs_party.handle_input(ev)` and step `world_sim` and `xs_party` every frame in both modes.
+
+## Not verified / not done
+
+- **Riding is not done.** Walking is; mounts (KPartyCombat board / unboard, the KSeats beasts) are not wired in the sphere.
+- **Esper is not on KGameMode** (Party Yard and the sphere are); one `attach` call in `es_host.gd` when wanted.
+- **Travel at the sphere's scale** needs the owner's rule for fast travel: `march_skip` (advances the clock, rolls each
+  hour, stops at an encounter) is a demo and test staging, not a game rule. Save/load and fast travel were out of pass.
+- **Looks**: the coarse sphere ground (4 km triangles; its shader glare reads like water at the party's scale) is 01's;
+  the coarse 110x caravans and watercraft are hidden in game mode (they write `global_transform` and break under the
+  floating origin); the burning-ground mark is a dark disc.
+- The floating origin is a stand-in for 01's world stream.
+- Temperature in a fight is the export's mean for the place, not the hour's.
+
+## Proposed mechanics (for the Sim master; each behind a switch)
+
+| Switch | What | Numbers |
+|---|---|---|
+| `standin` (`xs_world_sim.gd`) | the Tin-Skulls on the Gihon-Qiblai-Strongbow trunk and the Catch's rim | per hour 0.12 within 3 km of the stretch; band 3-5; skill 0.55; stats (melee 54/46, dodge 50, toughness 52...); outfits 2x `bf07_tin_skull_mimic`, 1x `bf07_godsgate_scrap_sniper` |
+| `wax_fire` | a Tin-Skull throws a wax pot | once a fight, after 5 s, from within 18 m, lands 2.5 m off its target |
+| `burial` | a town's bearers take the dead on its ground | fetched after 90 game min, buried (friend) or the pit (enemy) by 240 |
+| (in `xs_party.gd`) | a fight's end | the band flees when every foe is past 70 m for 4 s; a fight times out at 180 s; outcome words beaten_off / overrun / broke_off |
+| (in `xs_world_sim.gd`) | the news of it | kind `bandits`, weight 0.5, tone -0.2 (beaten off) or -0.4, power -0.3 / +0.3, 10 days, learned at the nearest town |
+| (in `xs_world_sim.gd`) | the clock | 1 game minute a real second, the day from 08:00 |
+| (in `xs_party.gd`) | after a fight on the march | the party halts until the player says go on (N) |
+
+No combat, morale or needs number of KPartyCombat was changed.
+
+## Content gaps (for 09)
+
+- A throw clip and a wax-pot projectile (the pot is the incendiary's fire only); its cue.
+- A bury clip and a grave marker; the party's B buries by record.
+- Town bearers as figures (records only now: 03's).
+- Samyu's talk lines for the road (the `said` hook prints plain lines).
+- Tin-Skull camp props for their sub-camp on the Qiblai road.
+
+## Known failures not chased
+
+`seats_test` (4) and `godot_native_kits_test` (2) on the base; `kchar_skirt.gd:846 !is_inside_tree()` when
+`KParty.add_member` spawns a figure (prints, does not fail); RID leak messages at headless exit.
+
+## Learned (for the knowledge sweep)
+
+Written into `godot-worldbuilding/references/pitfalls.md` section 22 (`.claude`, `.agents`, `.codex`):
+one dev/game switch proven by side-by-side digests; drawn ground vs the height grid (343 m); the floating-origin frame
+with `y = 0` and idle rebase, and nodes writing `global_transform` breaking under it; hour-and-cell hashed encounter
+rolls; halt the march after a fight; band outfits by `preset_kind "pc"` and tier; the fallen are `KCaptives`'; a new
+`class_name` needs `--import`; heredoc `"\n"`.

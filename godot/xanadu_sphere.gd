@@ -26,6 +26,9 @@ const PopulatorScript := preload("res://krator/xanadu_sphere_populator.gd")
 const GROUND_SHADER := preload("res://shaders/xanadu_sphere_ground.gdshader")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
 const KGroundLayersScript := preload("res://krator/kground_layers.gd")
+const XsWorldSim := preload("res://xsphere/xs_world_sim.gd")
+const XsParty := preload("res://xsphere/xs_party.gd")
+const XsTowns := preload("res://xsphere/xs_towns.gd")
 
 const POLITY_IDS := [
 	"erewhon",
@@ -122,6 +125,14 @@ var active_subregion_id := "erehwon_vale"
 
 # Navigation State
 var walk_mode := false
+
+# Dev mode / game mode (krator/game_mode.gd, F9; sub-session 06): the sim steps in both, the party lives in both
+var game_mode: KGameMode = null
+var world_sim: Node = null          # xsphere/xs_world_sim.gd: the clock, the polities' days, encounters, the dead, news
+var xs_party: Node3D = null         # xsphere/xs_party.gd: the party, stood at a town the first time game mode is entered
+var towns: Array = []               # xsphere/xs_towns.gd rows (a stand-in for 01's town table: the swap is this line's)
+var start_town := "s57bkv9741"      # Erehwon (--town=<id or name>)
+var _mesh_step := 2
 var cam_yaw := -0.45
 var cam_pitch := -0.34
 var fly_speed := 18000.0
@@ -153,6 +164,7 @@ func _ready() -> void:
 	_build_polities_and_diplomacy()
 	_build_camera()
 	_build_tuner_hud()
+	_build_game_mode()
 
 	var start_sub := _arg("at", "erehwon_vale")
 	var start_weather := _arg("weather", "alpenglow")
@@ -363,6 +375,58 @@ func height_at(wx: float, wz: float) -> float:
 	return raw_height_at(wx, wz) * vertical_exag
 
 
+## the ground as drawn (the terrain mesh's own triangles at its step, a, b, c then b, d, c; times the vertical
+## exaggeration), not the bilinear field: what a walker's feet stand on and a camera must stay above
+func drawn_height_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2:
+		return 0.0
+	var st := _mesh_step
+	var cell := _m * float(st)
+	var gx := int((_nx - 1) / st) + 1
+	var gz := int((_nz - 1) / st) + 1
+	var fx := clampf(wx / cell, 0.0, float(gx - 1) - 0.0001)
+	var fz := clampf(wz / cell, 0.0, float(gz - 1) - 0.0001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var u := fx - float(ix)
+	var v := fz - float(iz)
+	var ha := _grid_h(ix, iz, st)
+	var hb := _grid_h(ix + 1, iz, st)
+	var hc := _grid_h(ix, iz + 1, st)
+	var h := 0.0
+	if u + v <= 1.0:
+		h = ha + u * (hb - ha) + v * (hc - ha)
+	else:
+		var hd := _grid_h(ix + 1, iz + 1, st)
+		h = hd + (1.0 - u) * (hc - hd) + (1.0 - v) * (hb - hd)
+	return h * vertical_exag
+
+
+func _grid_h(i: int, j: int, st: int) -> float:
+	return _heights[mini(j * st, _nz - 1) * _nx + mini(i * st, _nx - 1)]
+
+
+func _bilerp(arr: PackedFloat32Array, wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or arr.is_empty():
+		return 0.0
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var ix := mini(int(fx), _nx - 2)
+	var iz := mini(int(fz), _nz - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	return lerpf(lerpf(arr[iz * _nx + ix], arr[iz * _nx + ix + 1], tx), lerpf(arr[(iz + 1) * _nx + ix], arr[(iz + 1) * _nx + ix + 1], tx), tz)
+
+
+## the export's climate at a world point: mean temperature (deg C) and rain (mm a year)
+func temp_c_at(wx: float, wz: float) -> float:
+	return _bilerp(_temp_c, wx, wz)
+
+
+func rain_mm_at(wx: float, wz: float) -> float:
+	return _bilerp(_rain_mm, wx, wz)
+
+
 func _build_sky_and_atmos() -> void:
 	sky_node = KratorSky.new()
 	sky_node.name = "KratorSky"
@@ -415,6 +479,7 @@ func _build_terrain_and_collider() -> void:
 
 	# Fast direct ArrayMesh terrain build (~50 ms) paired with pre-baked KCOAST signed-distance contour texture
 	var step := maxi(1, int(_arg("step", "2")))
+	_mesh_step = step
 	var gx := int((_nx - 1) / step) + 1
 	var gz := int((_nz - 1) / step) + 1
 	var n_v := gx * gz
@@ -859,6 +924,40 @@ func _build_polities_and_diplomacy() -> void:
 	polity_hud.setup(world_polities, active_polity_id, true)
 
 
+## dev mode / game mode (krator/game_mode.gd): the tuner, the polity HUD and the coarse-scale markers (the 110x
+## caravans, the watercraft) are dev; the party's HUD and camera are game. The sim (xs_world_sim.gd) and the party step
+## in both. The party is stood at `start_town` the first time game mode is entered (or at once with --mode=game)
+func _build_game_mode() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--town="):
+			start_town = a.trim_prefix("--town=")
+	towns = XsTowns.from_sphere(self)
+	world_sim = XsWorldSim.new()
+	add_child(world_sim)
+	world_sim.call("setup", world_polities, towns, Callable(self, "px_to_world"))
+	xs_party = XsParty.new()
+	add_child(xs_party)
+	xs_party.call("setup", self, world_sim, towns)
+	var dev: Array = [hud_layer, polity_hud]
+	if caravans != null:
+		dev.append(caravans)
+	for w: Node in [watercraft_erehwon, watercraft_gihon]:
+		if w != null:
+			dev.append(w)
+	game_mode = KGameMode.attach(self, {"dev": dev, "game": [xs_party.get("hud")], "dev_camera": cam,
+		"game_camera": xs_party.get("cam"), "on_change": _on_mode})
+
+
+func _on_mode(game: bool) -> void:
+	if game and not bool(xs_party.get("spawned")):
+		var row := XsTowns.find(towns, start_town)
+		if row.is_empty():
+			row = XsTowns.find(towns, "s57bkv9741")
+		xs_party.call("spawn_at", row)
+	xs_party.call("draw_near", game)
+	_drag_look = false
+
+
 func _build_camera() -> void:
 	cam = Camera3D.new()
 	cam.name = "XanaduSphereCamera"
@@ -1194,6 +1293,13 @@ func save_tuning_preset() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game_mode != null and game_mode.is_game():
+		if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F2:
+			if ResourceLoader.exists("res://home.tscn"):
+				get_tree().change_scene_to_file("res://home.tscn")
+		elif xs_party != null and bool(xs_party.call("handle_input", event)):
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if kc == KEY_T and tuner_panel != null:
@@ -1266,7 +1372,12 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_step_caravans(delta)
-	if cam == null:
+	# the world goes on in both modes: the sim's clock and the party (game_mode.gd never holds it)
+	if world_sim != null:
+		world_sim.call("step", delta)
+	if xs_party != null:
+		xs_party.call("step", delta)
+	if cam == null or (game_mode != null and game_mode.is_game()):
 		return
 	var dir := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W): dir -= cam.global_basis.z
