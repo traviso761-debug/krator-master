@@ -311,29 +311,37 @@
       "readers": ["tools/peer_check.js"],
       "note": "one scale for every diet, so a people's foods can differ and its energy cannot (ledger diet-grain-by-tune). fc's T.food (potato .45, dairy .7, meat 1.15) and pinnacle-rock's (meat 1.6, fruit .5) were values, not energies: the economy sub-session may keep a price scale apart. Guessed for goods the world invents: meat_hide (a carcass, bone and hide in: 1,500), lakecake (a dried algae cake: 2,900), goldroot (a root: 800), fungus (the Sim master, 2026-12-04: the dark beds' mash is counted dried, as the Tungang holds and the Kradz count it; it was a fresh mushroom's 300, which left the holds at 0.19-0.21). Drink, salt and spice count 0; a good missing here is not food"
     },
+    "growth.use": {
+      "value": {"peak_days": 90.0, "ref_skill": 10.0, "max_skill": 100.0, "anchor_ahead": 10.0, "per_s": 0.0005919},
+      "unit": "per_s: skill points a world second of real use before the rule (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); a use of e seconds grants base = per_s x e x its weight", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
+      "readers": ["godot/krator/kprogress.gd, kcombat_director (06 and the combat owner: a fight exchange's base = per_s x its seconds x its weight)"],
+      "derived": {"per_s": "a skill from ref_skill to max_skill in peak_days game days of steady use, always against one anchor_ahead stronger (the stronger rule 2x at the start): 90.0 days; against equals 168.9; always 20 stronger 68.4"},
+      "note": "the owner's 'at least 3 game months' to the peak, anchored on a fighter always meeting one 10 points stronger, so steady use against equals takes 169 days. A fighter always meeting one 20 stronger still reaches the peak in 68 days: the stronger rule (up to 6x) is the one way under 90. The fight's grant today (06's kcombat_director, 0.85-1.2 base an exchange) is about 1126x this: it is to read per_s x the exchange's seconds x its weight. Days are of steady use, every world second; a character who also eats, sleeps and walks takes longer"
+    },
     "growth.progress": {
-      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.0105, "run_base": 0.0316, "carry_from": 0.5, "carry_base": 0.0527, "sneak_m": 15.0, "sneak_base": 0.0316},
+      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.00179, "run_base": 0.00538, "carry_from": 0.5, "carry_base": 0.00897, "sneak_m": 15.0, "sneak_base": 0.00538},
       "unit": "skill points (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); level_gain points a level; a use every travel_m (sneak_m sneaking)", "domain": "growth", "owner": "combat", "status": "proposed",
-      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
+      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); paced by the owner's ruling (2026-12-04, growth.use)",
       "readers": ["godot/krator/kprogress.gd (06: KGamePace.read('growth.progress'))"],
-      "derived": {"run_base": "growth.training.per_s x travel_m / travel.run_ms.base (4.4): running grows athletics as fast a second as a dummy", "walk_base, carry_base, sneak_base": "06's, scaled by the run's factor (5.70)"},
-      "note": "accepted from 06: on, level_gain 5, feat_every 3, max_level 60, travel_m 40, carry_from 0.5, sneak_m 15. Changed: the road's bases, 5.7x slower (06's ran athletics 10 to 40 in a game day, 13 km; now 6 game days, 76 km of running)"
+      "derived": {"run_base": "growth.use.per_s x travel_m / travel.run_ms.base (4.4): the road is real use, not training", "walk_base, carry_base, sneak_base": "06's, scaled by the run's factor (33.5)"},
+      "note": "accepted from 06: on, level_gain 5, feat_every 3, max_level 60, travel_m 40, carry_from 0.5, sneak_m 15. The road's bases 33x slower than 06's: running takes athletics 10 to 50 in 52 game days (654 km), at the real-use pace. Training alone can still reach level 60 (fourteen skills 10 to 45 = 490 points) but takes about 3955 game days at the dummies"
     },
     "growth.training": {
-      "value": {"station_days": 6.0, "ref_skill": 10.0, "per_s": 0.003472, "cap": 40.0, "caps": {"drill_gong": 35}},
-      "unit": "per_s: skill points a world second of steady work before the rule; a station's base a rep = per_s x its rep_s; station_days: game days a dummy takes a ref_skill to its cap", "domain": "growth", "owner": "combat", "status": "proposed",
-      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
-      "readers": ["godot/krator/ktraining.gd (06: reads data/game/training.json; to read base = per_s x rep_s and the caps from here)"],
-      "derived": {"per_s": "((cap - ref_skill) + 0.02 (cap^2 - ref_skill^2)) / (station_days x clock.day_real_min x 60) = 0.003472"},
-      "note": "06's stations took a skill 10 to 40 in 4 to 9 real minutes (0.08 to 0.19 of a game day): the fourteen gave level 60 and every feat point in 1.9 game days, not the owner's 'feats on an occasional basis'. station_days 6 is the Sim master's proposal (no source: Kenshi's dummies teach to a low cap over days); every station now grows at one rate a second (06's bases 0.4-0.6 a rep made the slow reps slower), the gong reaching its 35 in 4.8 days. Accepted from 06: the caps (40, the gong 35) and rep_s (an animation's length)"
+      "value": {"k": 0.3, "k_band": [0.2, 0.4], "ref_skill": 10.0, "per_s": 0.0001776, "cap": 50.0, "taper": "1 - (skill/cap)^2", "caps": {"drill_gong": 35}},
+      "unit": "per_s: skill points a world second of steady work at a station before the rule, x the taper; a station's base a rep = per_s x its rep_s; no gain at or past cap", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
+      "readers": ["godot/krator/ktraining.gd (06: base = per_s x rep_s, x the taper, stop at the cap or its station's caps)"],
+      "derived": {"per_s": "growth.use.per_s x k", "cap": "half growth.use.max_skill (the owner)"},
+      "note": "a dummy takes a weak character (10) to 25 in 58 game days of steady work, 30 in 88, 35 in 127, 40 in 184, 45 in 282, never to 50: semi-competent at best, never elite (the owner). k 0.3 is the band's middle, the owner's to move within 0.2-0.4. The taper (1 - (s/50)^2) is the Sim master's: gentle low down, steep near the cap. Was 06's cap 40 and station_days 6 (a dummy 10 to 40 in 6 game days); the gong keeps its own 35"
     },
     "growth.dojo": {
-      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "base": 0.0059, "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
-      "unit": "a bout to to_win touches; an exchange every exchange_s world seconds; base skill points an exchange before the stronger rule; bonuses, margin and spread in skill points", "domain": "growth", "owner": "combat", "status": "proposed",
-      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
+      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "k": 0.4, "base": 0.000402, "cap": 50.0, "taper": "1 - (skill/cap)^2", "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
+      "unit": "a bout to to_win touches; an exchange every exchange_s world seconds; base skill points an exchange before the stronger rule, x the taper, none at or past cap; bonuses, margin and spread in skill points", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
       "readers": ["godot/krator/kdojo.gd (06: KGamePace.read('growth.dojo'), its fallback data/game/dojo.json bout)"],
-      "derived": {"base": "growth.training.per_s x exchange_s: a dummy's rate a second; the stronger rule (up to 6x) makes sparring the faster teacher"},
-      "note": "accepted from 06: on, to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread (the bout's rules, not the pace). Changed: base 0.35 to 0.0059 (06's took a skill 10 to 40 in 1 to 4 real minutes; now 1.4 to 4.7 game days against the monks, 34 to 62)"
+      "derived": {"base": "growth.use.per_s x k x exchange_s: sparring is training (the band's top), capped and tapered like a dummy; the stronger rule (up to 6x) makes the better partner the faster teacher"},
+      "note": "accepted from 06: on, to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread (the bout's rules). Sparring 10 to 40 against the monks takes 128 (34), 56 (46) and 33 (62) game days of steady bouts; it never passes 50. Was base 0.0059 uncapped (10 to 40 in 1.4 to 4.7 days)"
     }
   }
 }

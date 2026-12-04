@@ -105,13 +105,23 @@ Stalkers), 04 (patrols), the bandit scope.
 ## Growth: skills, levels, feats, training, the dojo (2026-12-04)
 
 06's system (`kprogress.gd`, `ktraining.gd`, `kdojo.gd`, the owner: skills grow with use "similar to Kenshi", levels
-unlocking feats "on an occasional basis") reads `growth.progress`, `growth.training` and `growth.dojo`. Its shape is
-06's (ledger `growth-structure`: a level every 5 points to 60, a feat point every 3 levels, a dummy's cap 40, a bout
-to 3). Its pace is one number, `growth.training.station_days` (ledger `growth-station-days`, for the owner's review):
-a dummy takes a skill from 10 to its cap in 6 game days, so one rate a world second (`per_s`, 0.00347) sets every
-station's base (x its rep), the dojo's (x the exchange; the stronger rule, up to 6x, makes sparring the faster teacher:
-1.4 to 4.7 game days 10 to 40 against the monks) and the road's (running grows athletics as fast as a dummy: 6 game
-days, 76 km). 06's own rates took a skill 10 to 40 in 4 to 9 real minutes at a dummy, and every feat in 1.9 game days.
+unlocking feats "on an occasional basis") reads `growth.use`, `growth.progress`, `growth.training` and `growth.dojo`.
+Its shape is 06's (ledger `growth-structure`: a level every 5 points to 60, a feat point every 3 levels, a bout to 3).
+Its pace is the owner's ruling (ledger `growth-pace`): real use takes a skill to its peak in at least 3 game months;
+training is 0.2-0.4x real use, capped at half the max (50) with diminishing returns before it; a dummy takes a weak
+character to semi-competent, never elite, and stat items are to be coveted.
+
+- `growth.use.per_s` (0.000592 skill points a world second of real use, before the stronger rule): 10 to 100 in 90
+  game days always against one 10 stronger, 169 against equals, 68 always against one 20 stronger. A fight exchange of
+  e seconds grants per_s x e x its weight (06's director grants about 1,100x that today). The road is real use:
+  running takes athletics 10 to 50 in 52 game days, 654 km.
+- `growth.training`: a station at k 0.3 of use, taper 1 - (skill/50)^2, nothing at 50 (the gong stops at 35). 10 to 25
+  in 58 game days of steady work, 30 in 88, 40 in 184, 45 in 283.
+- `growth.dojo`: sparring is training at the band's top (k 0.4), capped and tapered alike; the stronger rule makes the
+  better partner the faster teacher: 10 to 40 in 33 game days against a monk of 62, 128 against one of 34.
+
+The three readings the ruling left (the 90 days' anchor, k 0.3 for a dummy, the taper's shape) are the Sim master's,
+for the owner's review (ledger `growth-pace-choices`). Days are of steady work every world second.
 
 ## The peer check (step 3, 2026-12-04)
 

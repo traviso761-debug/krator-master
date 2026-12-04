@@ -593,29 +593,45 @@
     "kind": "system",
     "ref": "skill growth, levels and feats, training stations, the dojo (godot/krator/kprogress.gd, ktraining.gd, kdojo.gd)"
    },
-   "param": "growth.progress (level_gain, feat_every, max_level, travel_m, carry_from, sneak_m), growth.training (cap, caps), growth.dojo (to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread)",
-   "value": "a level every 5 skill points to 60, a feat point every 3 levels; a road use every 40 m (15 sneaking), carrying past half the load; a dummy teaches to 40 (the gong 35); a bout to 3, an exchange every 1.7 s",
+   "param": "growth.progress (level_gain, feat_every, max_level, travel_m, carry_from, sneak_m), growth.training (caps), growth.dojo (to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread)",
+   "value": "a level every 5 skill points to 60, a feat point every 3 levels; a road use every 40 m (15 sneaking), carrying past half the load; the gong's own cap 35; a bout to 3, an exchange every 1.7 s",
    "kind": "input",
    "status": "accepted",
    "owner": "combat",
-   "reason": "Accepted 2026-12-04: the owner's design (\"stats and skills increase with use similar to Kenshi, with a level system unlocking feats on an occasional basis\"), as 06 built it. These are the system's shape, not its pace: how often a feat comes is the rate's (growth-station-days). The bout's numbers are its rules, played in real time",
+   "reason": "Accepted 2026-12-04: the owner's design (\"stats and skills increase with use similar to Kenshi, with a level system unlocking feats on an occasional basis\"), as 06 built it. These are the system's shape, not its pace: how often a feat comes is the rate's (growth-pace, growth-pace-choices). The bout's numbers are its rules, played in real time",
    "source": "openworld/xanadu-sphere/handoffs/HANDOFF-06.md on claude/xs06-game-mode-fdf45f (5ae18eaaa); the Sim master's pacing, scratchpad peer/pace06.txt and peer/growth_pace.txt (2026-12-04)",
    "by": "sim-master",
    "date": "2026-12-04"
   },
   {
-   "id": "growth-station-days",
+   "id": "growth-pace",
    "scope": {
     "kind": "system",
-    "ref": "skill growth's pace: growth.training.per_s, and from it every station's base, the dojo's base and the road's bases"
+    "ref": "skill growth's pace: growth.use, growth.training, growth.dojo, the road's bases in growth.progress"
    },
-   "param": "growth.training.station_days",
-   "value": "6 game days for a dummy to take a skill from 10 to its cap (growth.training.per_s 0.00347 a world second; the dojo 1.4 to 4.7 game days 10 to 40 against the monks; running 6 game days, 76 km, for athletics 10 to 40; a feat point each 3 game days of station work)",
+   "param": "growth.use.peak_days, growth.training (k_band, cap), growth.dojo (k, cap)",
+   "value": "real use takes a skill to its peak in at least 90 game days; training (dummies, stations, sparring) at 0.2-0.4x real use, capped at 50 (half the max) with diminishing returns before it",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "combat",
+   "reason": "The owner's ruling (2026-12-04): \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that. Dummies should get a weak character to semi competent but never to elite. I'd also say time to peak skill should be something more like at least 3 game months at least. It shouldn't be that easy and stat items should be coveted\". Replaces growth-station-days (a dummy 10 to 40 in 6 game days, the Sim master's proposal)",
+   "source": "the owner, 2026-12-04, in the Sim master's session; the figures from finished runs, scratchpad peer/growth4.py and growth4.txt, peer/growth_write2.py",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "growth-pace-choices",
+   "scope": {
+    "kind": "system",
+    "ref": "how the owner's growth ruling is read into numbers"
+   },
+   "param": "growth.use (anchor_ahead 10, per_s 0.0005919), growth.training (k 0.3, taper), growth.dojo (k 0.4, taper)",
+   "value": "the 90 days anchored on a fighter always meeting one 10 stronger (against equals 169 days; always 20 stronger 68 days); a dummy at 0.3x (the band's middle), sparring at 0.4x (the top); taper 1 - (skill/50)^2. A dummy takes 10 to 25 in 58 game days of steady work, 30 in 88, 40 in 184, 45 in 283; sparring 10 to 40 in 33 to 128 days against the monks",
    "kind": "proxy",
    "status": "review",
    "owner": "combat",
-   "reason": "The pace has no source yet: 06's rates took a skill 10 to 40 in 4 to 9 real minutes at a dummy and 1 to 4 in the dojo, every feat in 1.9 game days of station work, which is not occasional. 6 game days is the Sim master's proposal for the owner, one rate a second for all growth so the stronger rule (sparring) and the caps make the difference. Marked to be set by the owner: a single number (station_days) moves all of it",
-   "source": "openworld/xanadu-sphere/handoffs/HANDOFF-06.md on claude/xs06-game-mode-fdf45f (5ae18eaaa); the Sim master's pacing, scratchpad peer/pace06.txt and peer/growth_pace.txt (2026-12-04)",
+   "reason": "The ruling leaves three choices, made by the Sim master for the owner's review: which fighter the 90 days hold for (the stronger rule, up to 6x, can always beat any anchor: one 20 stronger reaches 100 in 68 days), where in 0.2-0.4 a dummy sits, and the taper's shape (quadratic: gentle low down, steep near the cap; a linear 1 - s/50 made 10 to 30 take 67 days and 45 take 252 at the old use rate). Days are of steady use every world second",
+   "source": "the owner, 2026-12-04, in the Sim master's session; the figures from finished runs, scratchpad peer/growth4.py and growth4.txt, peer/growth_write2.py",
    "by": "sim-master",
    "date": "2026-12-04"
   }

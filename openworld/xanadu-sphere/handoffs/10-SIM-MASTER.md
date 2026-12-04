@@ -67,8 +67,10 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
    `petroleum` (the owner) with the `role` and bare-name checks: 100% over 120 days, 99.8% over a year
    (`test-dome-imports.js`). Open: a second year's cooking oil (no road inward from Strongbow), honey region-wide.
    **06's growth numbers** (5ae18eaaa, 2026-12-04): reviewed against the clock and registered as `growth.progress`,
-   `growth.training`, `growth.dojo` (proposed); the shape accepted, the rates slowed to one pace, `station_days` 6
-   (ledger `growth-station-days`, for the owner). 06 told what to read.
+   `growth.training`, `growth.dojo` (proposed); the shape accepted. Paced by the owner's ruling (ledger `growth-pace`):
+   `growth.use` (10 to 100 in at least 90 game days of real use), training at 0.2-0.4x use capped at 50 with a taper
+   (a dummy 10 to 30 in 88 days, never 50), the dojo at 0.4x; the readings in `growth-pace-choices` (for the owner).
+   06 and the combat owner told what to read (the fight's grant is about 1,100x the use rate today).
 2. **The parity test** (step 4). Fixed records (a party of three, a week of needs, a fight's wounds, a crime and its
    arrest, a day of unrest) go through the JS (`77-sim-6-needs.js`, `-crime`, `-unrest`) and the Godot
    (`kcombat_needs.gd`, `crime.gd`, `unrest.gd`) and must give the same numbers. Golden vectors go in

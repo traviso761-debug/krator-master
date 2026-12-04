@@ -223,4 +223,34 @@ T.neg('a brick wall softer to a blast than timber is caught', d => destructProbl
   (() => { const d = clone(P); d.params['destruct.material'].value.brick.rupture = 20; return d; })(), clone(P));
 K.load(P);
 T.ok('an unknown id throws, never a silent default', (() => { try { K.get('needs.rates'); return false; } catch (e) { return true; } })());
+/* growth's pace against the owner's ruling (2026-12-04, ledger growth-pace): real use takes a skill 10 to 100 in at
+   least 90 game days always against one 10 stronger (growth.use.anchor_ahead); training (stations, the dojo) at 0.2-0.4x
+   use, stopping at half the max; a dummy never passes 50. Steady use each world second, the rule KCombatStats.skill_gain. */
+function growthProblems(doc) {
+  const g = k => doc.params[k].value, U = g('growth.use'), TR = g('growth.training'), DJ = g('growth.dojo');
+  const DAY = doc.params['clock.day_real_min'].value * 60, out = [];
+  const days = (s0, s1, perS, ahead, cap) => {
+    let s = s0, t = 0;
+    while (s < s1) {
+      const m = Math.min(6, Math.max(0.1, 1 + 0.1 * (Math.min(U.max_skill, s + ahead) - s))), tp = cap == null ? 1 : Math.max(0, 1 - (s / cap) ** 2);
+      if (tp <= 0) return Infinity;
+      s += perS * 10 * m * tp / (1 + 0.04 * s); t += 10;
+      if (t > 5000 * DAY) return Infinity;
+    }
+    return t / DAY;
+  };
+  const peak = days(U.ref_skill, U.max_skill, U.per_s, U.anchor_ahead);
+  if (peak < 89.5) out.push('real use reaches the peak in ' + peak.toFixed(1) + ' game days, under 90');
+  const k = TR.per_s / U.per_s, kd = DJ.base / (U.per_s * DJ.exchange_s);
+  if (k < 0.2 - 1e-6 || k > 0.4 + 1e-6) out.push('a station at ' + k.toFixed(3) + 'x use, outside 0.2-0.4');
+  if (kd < 0.2 - 1e-6 || kd > 0.4 + 1e-6) out.push('the dojo at ' + kd.toFixed(3) + 'x use, outside 0.2-0.4');
+  [['training', TR.cap], ['dojo', DJ.cap]].forEach(([n, c]) => { if (!(c <= U.max_skill / 2)) out.push(n + ' caps at ' + c + ', over half the max'); });
+  if (days(U.ref_skill, U.max_skill / 2, TR.per_s, 0, TR.cap) !== Infinity) out.push('a dummy reaches half the max');
+  return out;
+}
+const GRO = growthProblems(P);
+T.ok('growth keeps the owner pace (90 days to the peak; training 0.2-0.4x, never past 50)', GRO.length === 0, GRO.join('; '));
+T.neg('a dummy at the old pace of 06 (0.00347 a second, cap 40 to 60) is caught', d => growthProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['growth.training'].value.per_s = 0.003472; d.params['growth.training'].value.cap = 60; return d; })(), P);
+
 T.done();
