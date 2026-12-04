@@ -17,7 +17,7 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
     (26 cues x 24 plays, 0 off); the suite passes 113/113. Variant choices changed: 289 of 520 picks (20 plays a cue) differ
     from the old hash; one-variant cues are unchanged, except that voice-capped long clips (`energy_burst_charge`: 11 of 20)
     now refuse a play over their record's `maxVoices`.
-  - **The event vocabulary, draft 1.1** (`core/audio/data/events.json`): 108 events and all 165 activities, each with a cue or a
+  - **The event vocabulary, draft 1.2** (`core/audio/data/events.json`): 108 events and all 165 activities, each with a cue or a
     named reason; 26 wired combat cues and the planned ones with catalogue candidates or a gap. `test-events.js` (15 checks)
     enforces it. **Co-owned: waiting on the Sim master and the animation side.**
   - **Erehwon's soundscape** (`data/soundscapes.json`): the lake, the bazaar, and `xanadu.erehwon.city`, the city's **public
@@ -32,8 +32,10 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
   `kparty_combat.gd` plays `punch_heavy`, a key combat-cues.json lacks (silent).
 - **In flight:** nothing.
 - **Next three:** (1) the owner's yes on the finds, then intake and wiring them into the records (clips enter the repo only then);
-  (2) the Sim master's answers (routing, raid alarm and gate, armour in the hit report, KDoor, who schedules the hours signal)
-  and the animation side's (contact marks; no animation session exists yet); (3) a Godot audio host (players and buses for KCue,
+  (2) the emitters: the Sim master agreed all five (2026-12-04, in `events.json` draft 1.2 with payloads: `morale.routed` once per
+  band, `raid.alarm`, `raid.gate.shut` on the gate's own close, `armour` on the hit report with the harm model, `door.opened` /
+  `door.closed` from KDoor on the Godot worldbuilding line; the sim owns the hours signal's schedule, the soundscape its sound),
+  none emitted yet; the animation side's contact marks are still owed (no animation session exists yet); (3) a Godot audio host (players and buses for KCue,
   the soundscape mixer and signals, the music commands) and wiring Erehwon's soundscape into 02's build.
 - **Open decisions (owner):** which finds go in.
 

@@ -1,7 +1,7 @@
 {
  "_doc": "The one event vocabulary (HANDOFF-SESSION-ARCHITECTURE.md rule 10.5) shared by animation, the sim and audio. DRAFT 1 (audio design session, 2026-12-03): the Sim master and the animation side co-own it; nothing here is final until they have answered. Every event has a 'cue' (KCUE ids: sfx.combat.* are wired in godot/data/sfx/combat/combat-cues.json; the others are planned, listed in 'cues' with their catalogue candidates) or a 'none' naming one of 'reasons'. A reason 'gap-event' with a cue means the cue is chosen but the emitter does not send the event yet ('ask' says who). 'actions' gives every activity in activities.json its cue and the event it fires on (its clip's contact mark): a sound hangs on an event, never on a timing guess. core/audio/test-events.js checks it.",
  "status": "draft",
- "version": "draft-1.1 2026-12-03",
+ "version": "draft-1.2 2026-12-04 (the Sim master's answers)",
  "co_owners": {
   "audio": "audio design session (cues, reasons)",
   "sim": "the Sim master (fight, morale, raid, needs, hazard events)",
@@ -805,7 +805,8 @@
    ],
    "rule": "by strike kind and dmg_type; a pain cry 60% of blows (always on a knock-down)",
    "wired": "kcombat_audio.gd",
-   "todo": "by armour struck (metal, leather, cloth, scale) and by creature: the hit report names the limb, not its armour; owed by the combat side"
+   "payload": {"armour": "optional: metal | scale | leather | cloth | none (default none): the outer worn item over the struck zone, its family from items/materials.json via the parameter table (core/simulation/params)"},
+   "todo": "pick hits by armour once the hit report carries it (Sim master 2026-12-04: lands with the shared harm model, step 5); by creature still open"
   },
   {
    "id": "fight.contact.block",
@@ -989,11 +990,13 @@
   {
    "id": "morale.routed",
    "kind": "fight",
-   "source": "KCombatMorale routed (a fighter) / a band breaking as one",
+   "source": "a band breaking as one: kparty_combat.gd where _band_broken[s] is set (about line 2937); once per band. A single fighter's rout (KCombatMorale) fires none",
+   "payload": {"band": "band id", "side": "foe | party | <band name>", "pos": "centroid of the fighters still standing", "size": "how many still stand"},
    "cue": [
     "sfx.voice.rout"
    ],
-   "ask": "sim: one event for a band breaking, so the cry is one, not forty"
+   "none": "gap-event",
+   "ask": "sim/combat: agreed by the Sim master 2026-12-04, not emitted yet (lands with the harm-model pass)"
   },
   {
    "id": "morale.rally",
@@ -1233,18 +1236,23 @@
    "ask": "animation"
   },
   {
-   "id": "door.open",
+   "id": "door.opened",
    "kind": "action",
-   "source": "KDoor opening (krator/door)",
+   "source": "KDoor.pose() through a signal holder on the node build() makes, on the edge: the open amount rises past 0.05; never per frame",
+   "payload": {"door": "door id", "material": "wood | metal | glass (the leaf's style)", "pos": "position"},
    "cue": [
     "sfx.door.open"
    ],
-   "ask": "door: an opened/closed signal on KDoor if it has none"
+   "none": "gap-event",
+   "ask": "Godot worldbuilding line (owns krator/kdoor.gd, static today): names and payload signed off by the Sim master 2026-12-04"
   },
   {
-   "id": "door.close",
+   "id": "door.closed",
    "kind": "action",
-   "source": "KDoor closed",
+   "source": "KDoor.pose() on the edge: the open amount falls below 0.02",
+   "payload": {"door": "door id", "material": "wood | metal | glass", "pos": "position"},
+   "none": "gap-event",
+   "ask": "Godot worldbuilding line, as door.opened",
    "cue": [
     "sfx.door.close"
    ]
@@ -1559,12 +1567,12 @@
   {
    "id": "world.hours.signal",
    "kind": "world",
-   "source": "the world clock crosses one of a town's set hours (a soundscape's 'signals': Erehwon dawn 6, noon 12, dusk 18, night watch 21; draft hours)",
+   "source": "the sim clock crosses one of a town's set hours (game hours). The sim owns WHEN (clock.signals in core/simulation/params, per polity with a per-town override, e.g. xanadu [6, 12, 18, 21]); the soundscape owns WHAT IT SOUNDS LIKE (the cue per kind). Until the sim moves it in, soundscapes.json 'signals' is the source and the sim mirrors it, checked equal (Sim master 2026-12-04)",
+   "payload": {"settlement": "town id", "hour": "game hour", "kind": "bell | horn"},
    "cue": [
     "sfx.city.signal"
    ],
    "rule": "one cue per stroke, the strokes paced by the bell's own decay (the cue's clip length), from the signal's tower; heard across the city's zone",
-   "ask": "sim: whether the schedule is the sim's (per town, per order, feast days); the owner set the signal, not the hours",
    "notes": "replaces a voiced call to prayer (owner, 2026-12-03)"
   },
   {
@@ -1589,20 +1597,23 @@
    "soundscape": "xanadu.erehwon.city"
   },
   {
-   "id": "raid.spotted",
+   "id": "raid.alarm",
    "kind": "raid",
-   "source": "es_sim_layer: a raid seen (raid.state alarm; metrics.bells)",
+   "source": "a drawn town's raid layer on the state change into alarm, once per raid, not per tick (template: es_sim_layer.gd:1531, raid[\"state\"] = \"alarm\"). The JS valley raid layer (core/region/52-region-raid.js) is abstract: no alarm or gates",
+   "payload": {"settlement": "town id", "raid": "raid id", "pos": "where the raiders were first seen"},
    "cue": [
     "sfx.alarm.bell",
     "sfx.alarm.horn"
    ],
    "rule": "the bell rings from the watch post's position, a cue fired per stroke on the ringer's clip (ring_bell: gap-event)",
-   "ask": "sim (05): a raid.alarm event on the Marches' layer; animation: a bell-ringer clip with stroke marks"
+   "none": "gap-event",
+   "ask": "sim: agreed by the Sim master 2026-12-04, not emitted yet; animation: a bell-ringer clip with stroke marks"
   },
   {
    "id": "raid.gate.shut",
    "kind": "raid",
-   "source": "es_sim_layer raid t_shut (the gates close)",
+   "source": "the gate's own close (only where a gate is a real record), not the alarm: the alarm makes the guards shut it, so the two sounds follow each other",
+   "payload": {"settlement": "town id", "gate": "gate id", "pos": "position"},
    "cue": [
     "sfx.gate.move"
    ]
