@@ -1,0 +1,25 @@
+{
+	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station.",
+	"origins": [
+		{
+			"id": "history_monk_novice",
+			"name": "History Monk Novice",
+			"tag": "Order of Historians · Novice",
+			"text": "After a long journey, you have arrived at Longsong, grand monastery of the Monks of History, where they have accepted you among their number. You must prove yourself before you are allowed more responsibility; talk to Brother Tenzin to progress in your training.",
+			"location": {"scene": "res://oidong.tscn", "station": "longsong", "label": "Longsong, the grand monastery of the Monks of History (the Oidong Valley)",
+				"spot": {"monastery": [0, -7.5, -188], "face": [0, -7.5, -150], "note": "just inside the ward's outer gatehouse, on the avenue, facing up it to the rock and the White Palace (monastery-sim.json ward node w48_0), in the case's page frame"}},
+			"gear": {
+				"male": {"head": "-", "torso": "order_m_novice_shirt", "gloves": "-", "legs": "order_m_novice_skirt", "feet": "order_m_sandals", "back": "-"},
+				"female": {"head": "-", "torso": "order_f_novice_shirt", "gloves": "-", "legs": "order_f_novice_skirt", "feet": "order_f_sandals", "back": "-"}
+			},
+			"stats": {"martial_arts": 32, "melee_atk": 26, "melee_def": 30, "dodge": 38, "toughness": 34, "strength": 40, "dexterity": 40, "athletics": 42, "stealth": 36, "leadership": 18},
+			"items": [["white_belt", 1], ["bandage", 4], ["ration", 3], ["bread", 2], ["waterskin", 1]],
+			"meta": {"skin_draughts": 6},
+			"objective": {"id": "novice_tenzin", "text": "Talk to Brother Tenzin"}
+		}
+	],
+	"items": {
+		"white_belt": {"n": "White belt", "kg": 0.12, "cat": "gear", "mat": "cloth", "stack": 1, "rank": "novice",
+			"desc": "A plain white cotton belt, given to a novice of the Order of Historians on acceptance at Longsong: the lowest rank, worn until the brothers judge you have proved yourself."}
+	}
+}

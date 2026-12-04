@@ -181,8 +181,9 @@ func _on_body_made(fallen: Node3D, body: Node3D) -> void:
 		law.call("rebind_body", fallen, body)
 
 
-## the player's party: the player walked by hand (first person, its own body), and the hero beside
-func _make_party(hero_id: String) -> void:
+## the player's party: the player walked by hand (first person, its own body), and the hero beside (hero_id "": the
+## player alone, a game's start in a place without Esper's town sim: oidong.gd, krator/kgame.gd)
+func _make_party(hero_id: String, who: Dictionary = {}) -> void:
 	if party == null:
 		party = KParty.new()
 		party.name = "Party"
@@ -190,7 +191,7 @@ func _make_party(hero_id: String) -> void:
 		party.set("ground_y", Callable(self, "height_at"))
 		people_root.add_child(party)
 		var at: Vector3 = walker.global_position
-		var me: Node3D = party.call("add_member", PlayerAvatar.get_active_preset(), Vector3(at.x, height_at(at.x, at.z), at.z), yaw + PI)
+		var me: Node3D = party.call("add_member", who if not who.is_empty() else PlayerAvatar.get_active_preset(), Vector3(at.x, height_at(at.x, at.z), at.z), yaw + PI)
 		if me != null:
 			me.set("manual", true)
 		party.set("first_person", true)
@@ -202,10 +203,11 @@ func _make_party(hero_id: String) -> void:
 		var ph_hint := party_hud.get("hint") as Label
 		if ph_hint != null:
 			ph_hint.visible = false
-		sim.set("fight_party", party)
-	if heroes != null:
+		if sim != null:
+			sim.set("fight_party", party)
+	if heroes != null and hero_id != "":
 		hero = heroes.call("join", hero_id, party)
-	var dl: Node = sim.get("dead_layer")
+	var dl: Node = sim.get("dead_layer") if sim != null else null
 	if dl != null:
 		dl.set("party", party)
 
@@ -336,7 +338,7 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 	var lead: Node3D = party.call("leader")
 	if lead == null:
 		return
-	var combat: Node = (sim.get("fight") as Node).get("combat") if sim.get("fight") != null else null
+	var combat: Node = (sim.get("fight") as Node).get("combat") if sim != null and sim.get("fight") != null else null
 	var vel: Vector3 = wish * (PARTY_RUN if run > 1.0 else PARTY_WALK)
 	lead.set("look_yaw", yaw + PI)
 	if combat != null and combat.has_method("can_walk") and not bool(combat.call("can_walk", lead)):
@@ -354,14 +356,14 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 		law.call("step", dt)
 	if captives != null:
 		captives.call("step", dt)
-	if venture != "" and (sim.get("raid") as Dictionary).is_empty():
+	if venture != "" and sim != null and (sim.get("raid") as Dictionary).is_empty():
 		_end_venture()
 	var feet: Vector3 = lead.call("feet")
 	walker.global_position = feet + Vector3(0.0, 0.05, 0.0)
 	walker.velocity = Vector3.ZERO
 	cam.global_position = feet + Vector3(0.0, 1.62, 0.0)
 	var hero_busy: bool = hero != null and is_instance_valid(hero) and (not (party.call("_haul_of", hero) as Dictionary).is_empty() or not (hero.get("then") as Dictionary).is_empty())
-	if hero != null and is_instance_valid(hero) and not hero_busy and (combat == null or not bool(combat.get("fighting"))):
+	if sim != null and hero != null and is_instance_valid(hero) and not hero_busy and (combat == null or not bool(combat.get("fighting"))):
 		var r: Dictionary = sim.get("raid")
 		var goal: Vector3 = feet
 		var near_m := 3.0

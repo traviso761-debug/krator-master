@@ -194,3 +194,33 @@ All read through `KGamePace.read` (kparams.gd when it is on the line; the regist
   Bowl's default play speed 1x, it was 60).
 - No scene's own crime reach or sentence: `party_yard.gd`, `esper.gd`, `bp_sim_layer.gd`, `sw_sim_layer.gd` take
   crime.arrest and crime.jail as they are (Skywatch's line no longer says "for running" of a quiet arrest).
+
+## New Game and Load Game (the owner, 2026-12-04)
+
+The home screen's menu bar has **New Game** and **Load Game**:
+- **New Game** opens the character creator in New Game mode (`KGame.creating`, or `--new-game`): a fresh draft, the
+  **Pick Origin** panel over it (`krator/origin_picker.gd`: each origin's text, starting location, gear and stats; Choose),
+  then a strip at the bottom (Change Origin (O), Begin). The look (people, ancestry, face, build) is the player's; the
+  origin sets the clothes, the stats and the kit, and stays applied whatever body or people is picked after.
+- **Begin** writes the game (`krator/kgame.gd`: `user://saves/<slot>.json`) and opens its place through the gallery's
+  loader (entry `game:<slot>`). **Load Game** lists the saves, the newest first.
+- Origins are data: `godot/data/origins/origins.json` (`krator/korigins.gd`). The first is **History Monk Novice**:
+  the owner's text word for word; any people; the novice's shirt, wrap skirt and sandals (`order_{m,f}_novice_*`,
+  `order_{m,f}_sandals`); low stats (martial arts 32, strength 40 ...: a preset's `stats` replace the build's in
+  `build_combat_spec_from_preset`, only for a preset that has them); a **white belt** (a new item, `rank: novice`), 4
+  bandages (Tend wounds), 3 trail rations, 2 bread, a full waterskin (6 draughts); starts at Longsong (`oidong.tscn`,
+  station longsong) just inside the ward's outer gatehouse, facing up the avenue to the rock (monastery-sim.json `w48_0`);
+  objective "Talk to Brother Tenzin".
+- In the place (`krator/kgame_session.gd`, made by `oidong.gd` when `KGame.for_scene()` gives a game): the player is
+  the party's one member (Esper's `_make_party("", preset)`), the kit in the inventory (a load: the saved inventory),
+  the opening text once (Begin / Enter), the objective top right of centre, **F5 saves** (inventory, where she stands,
+  the hour and day, the waterskin).
+- Esper on the way: `_make_party` and `_step_party` run with no town sim (Oidong has none), and the first-person camera
+  is the party's `eye()` (feet + 1.62 m was inside her own head: the shots showed her lips and lids from inside).
+- Tests: `tests/new_game_test.gd` 51/0 (negatives: unknown origin, no origin no Begin, not-a-game files and records,
+  a gallery page is no game, a load gives the saved inventory not a fresh kit). Shots: `tests/new_game_shot.gd`.
+
+Gaps (proposals, not built): **Brother Tenzin is not in Longsong** (he is only a fighter in `character_lab.gd`): the
+novice's objective has no one to talk to yet; his figure, place and talk (and the training's next steps) are the
+next piece. The white belt, bandages and rations have no inventory thumbnails (placeholder squares). Only the
+Oidong scene starts a game so far (a new origin elsewhere needs its scene to make a `KGameSession` the same way).
