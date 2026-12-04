@@ -405,6 +405,17 @@ through their domain session's brief.
 - Scale-model edits never merge. They queue and re-run.
 - A session that has been idle for hours may have been cut off mid-turn by an app restart. Check `isRunning` and
   `lastActivityAt`, and send a "resume" with the next steps written out.
+- A session started by another session can't start sessions while the owner is on Remote Control, even when the owner
+  types "start X" in it. A turn begun by another session's message can't start one either. A region master that must
+  start sub-sessions should be one the owner opened; otherwise the owner starts them in the desktop app.
+- A merge can silently drop scale-model edits from the rasters: d2fb77100 lost edit 44 and 5.1e45. After every merge
+  that touches `tools/scale-model`, check the model's edit ledger against the rasters and `node --check` its `src/`.
+- Check a distance-based request against the model before passing it on as an edit: "15-19 km north" of Erehwon is an
+  island, not the shore.
+- The full set of Godot kit packs (79) is in `krator-stage8\godot\data\kits`, not `krator-integration-2`. A fresh
+  worktree that runs Godot tests needs them and the character pieces hard-linked in.
+- Two systems reacting to one combat signal (`fighter_down`) need one owner per phase: the fight while it runs, the
+  captives keeper after.
 
 ---
 
@@ -454,7 +465,14 @@ These came from what went wrong while coordinating Stage 8. They apply to every 
 - **The machine, cut to four jobs on the owner's word:** Antigravity on Oidong/Xanadu, Gemini's garments folding into
   `godot-unity`, Integration 2, and the Battered Isle open-world port. 305 sessions archived.
 - **Next goal: the Xanadu sphere,** fully playable in Godot. Its master and sub-session handouts are in
-  `openworld/xanadu-sphere/handoffs/`.
+  `openworld/xanadu-sphere/handoffs/`. The master (`local_c6d0c1ee`) is **paused** on the owner's word ("fold all the
+  work back upstairs"); its branch `claude/xanadu-sphere-master-599cdb` (`edcb9ce92`, unpushed) holds `00-MASTER.md`'s
+  State and Answers, the briefs and `HANDOVER-2026-12-03.md`. Sub-session 06 is owed a start (owner said start;
+  `briefs/06-brief.md`), 01 is held. Integration owes four region re-cuts after scale-model edits 46-48.
+- **Later on 2026-12-03:** local `godot-unity` is `cdd953abb` (Battered Isle, then zealous-wiles' combat: morale,
+  stamina, stealth, wounds, needs, the ability bar, the Test Wizard), unpushed. Integration 2 has taken Battered Isle and
+  edits 46-48 onto `claude/merge-godot-unity` and merges `cdd953abb` after its test_all. Known Godot fails on
+  `godot-unity`'s own tip: `seats_test` (4) and `godot_native_kits_test` (2), likely git-ignored data.
 - **Left open for the next all-builds rebuild:**
   - the hamlet test's ~40 new wood-use words (the fix would reach 609 pages);
   - the missing biome fragments on 206 pages (MINSET);
@@ -464,9 +482,6 @@ These came from what went wrong while coordinating Stage 8. They apply to every 
   kilt fixes and the Bus Wizard. The owner asked on 2026-12-03 for it to be merged into `main`; that merge is
   Integration's (about 106 conflicts, 66 of them generated pages and builds' records, plus the scale model's twelve
   rasters and `model.json`, which re-run rather than merge).
-- **Unpushed branches to merge next** (on the owner's word):
-  - Fits' kilt hem fix, `c8d214e30`;
-  - combat and mocap, `claude/zealous-wiles-500c7d`;
-  - the cape and kilt crowd tier, `claude/charming-lumiere-119702` past `7aff75091`;
-  - the Oidong valley in Godot, `claude/oidong-godot`;
-  - the rest is listed in the memory index.
+- **Already in `godot-unity`** (checked 2026-12-03): Fits' kilt hem fix `c8d214e30`, the cape and kilt crowd tier
+  `claude/charming-lumiere-119702`, the Oidong valley `claude/oidong-godot`, combat `claude/zealous-wiles-500c7d`.
+  Other unpushed branches are listed in the coordinator's memory index.
