@@ -48,8 +48,10 @@ is its charter; read that first). It is here because the Xanadu sphere is its fi
 | xan.lake.<key> | rename | `lk.<key>` (all 21, Ōlḍ-Thalaba included) |
 | xan.iridescent | **adopt** as `qb.iridescent` (the Orders' family, beside `qb.viridian`) | not in `XAN_TUNE.valley` yet: 01 shows it unsimulated until the tune adds it (economy sub-session) |
 
-The `xan.*` ids that already exist stay (`xan.citadel`, `xan.gihon`, `xan.pher`, `xan.thalaba`, `xan.tempest`,
-`xan.beacon`, `xan.flashingeye`).
+The `xan.*` ids that are the sim's stay (`xan.gihon`, `xan.pher`, `xan.thalaba`, `xan.tempest`, `xan.beacon`,
+`xan.flashingeye`). **Erehwon is `s57bkv9741`** (the city, 25,000; 2026-12-04, answered to 01): `xan.citadel` is the
+court inside it (1,200) and `xan.dome` the Pleasure Dome (260), each its own sim settlement, listed by 01 as Erehwon's
+parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 
 **In flight:** nothing running.
 
