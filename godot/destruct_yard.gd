@@ -3,9 +3,10 @@ extends Node3D
 ## thatch long shelter (islanders), a canvas ridge tent beside it (tents), a mud house (yuni) and a rendered stone house
 ## of two storeys (highlands-rustic), each a KDestructible on one KDestructWorld; and an Iziz centurion (vehicles/mechs).
 ##
-##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram|door] [--t=<s>] [--until=falling]
-##                                                  [--view=row|shelter|mud|stone|ram|door] [--shot=<png>]
-## door: a charge at the stone house's front door; the wall chunk it stands in goes, and the kit door falls with it.
+##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram|door|post] [--t=<s>] [--until=falling]
+##                                                  [--view=row|shelter|mud|stone|ram|door|post] [--shot=<png>]
+## door: a charge at the stone house's front door; the wall chunk it stands in goes, and the kit door falls with it onto
+## the steps. post: the shelter's corner frame (posts and rails) thrown out of it, resting on its real points.
 ## fire: a torch to the shelter's thatch at 0 s; blast: an Ancient charge (400 kPa, 4 m) at the stone house's front and a
 ## frag (70 kPa, 7.5 m) at the shelter's; ram: the centurion at a run into the mud house's front wall. The world is stepped
 ## to --t (0.1 s steps), then on until something is falling with --until=falling, then the picture.
@@ -33,6 +34,7 @@ var doors: Dictionary = {}       # the buildings' kit doors (KratorKitDoors)
 var door_ents: Dictionary = {}   # building id -> its door entries
 var _args := {}
 var _shot_frames := -1
+var _post: Array = []            # the post scene's [building, chunk index, its way out]
 
 
 func _arg(k: String, d: String = "") -> String:
@@ -105,6 +107,16 @@ func _ready() -> void:
 				sd.door_fell.connect(func(did: String, cid: String): print("destruct_yard: door %s falls with %s" % [did, cid]))
 				dw.blast(at3, 2.5, 400.0)
 				fx.blast(at3, 2.5, 3.0, "explosive")
+		"post":
+			# the shelter's corner frame (its posts and rails, wall:-3:1:0) broken out of the building and thrown clear: it
+			# rests on its real points (a post's foot), not on its box laid flat
+			var sp := dw.by_id("shelter")
+			for i in sp.chunks.size():
+				if String(sp.chunks[i]["key"]) == "wall:-3:1:0":
+					var c := (sp.chunks[i]["aabb"] as AABB).get_center()
+					var out := Vector3(c.x, 0.0, c.z).normalized()
+					sp._break(i, "shot", out * 2.6 + Vector3(0.0, 1.5, 0.0))
+					_post = [sp, i, out]
 	var T := float(_arg("t", "0"))
 	# (fast-forwarded with no frames: the landing dust would all hang in the picture at once)
 	for b: KDestructible in dw.buildings:
@@ -246,6 +258,16 @@ func _view(v: String) -> void:
 			# the stone house's front (its +z side), from the south east
 			cam.position = Vector3(31.0, 3.2, 13.5)
 			cam.look_at(Vector3(25.6, 1.2, 4.0))
+		"post":
+			# the fallen frame where it lies, from further out and a little above
+			if not _post.is_empty():
+				var b := _post[0] as KDestructible
+				var pv := ((b.st[int(_post[1])]["node"] as Node3D).get_parent() as Node3D)
+				var at := b.transform * pv.position
+				var out: Vector3 = _post[2]
+				cam.position = at + out * 4.2 + Vector3(out.z, 0.0, -out.x) * 2.4 + Vector3(0.0, 2.6, 0.0)
+				cam.look_at(at + Vector3(0.0, 0.3, 0.0))
+				print("destruct_yard: the frame lies at %s, its pivot turned %s" % [str(at.snappedf(0.01)), str(pv.basis.get_euler().snappedf(0.01))])
 		_:
 			cam.position = Vector3(2.0, 22.0, -46.0)
 			cam.look_at(Vector3(3.0, 2.0, 0.0))

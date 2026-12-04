@@ -566,3 +566,191 @@ static func support_costs(chunks: Array, alive: PackedByteArray) -> PackedInt32A
 	return cost
 
 
+# ---- what a piece rests on and what lies there: its support points, its triangles, heightfields --------------------------
+
+const REST_DIRS := 64           # a chunk's support points: its vertices furthest out in this many directions
+const GRID_CELL := 0.2          # a heightfield's cell (m): what lies where, walked on and steered round
+
+static var _dirs := PackedVector3Array()
+
+
+## the directions a chunk's support points are taken in: the 26 of a cube (faces, edges, corners) and a spiral's
+static func rest_dirs() -> PackedVector3Array:
+	if not _dirs.is_empty():
+		return _dirs
+	for x in [-1, 0, 1]:
+		for y in [-1, 0, 1]:
+			for z in [-1, 0, 1]:
+				if x != 0 or y != 0 or z != 0:
+					_dirs.append(Vector3(x, y, z).normalized())
+	var n := REST_DIRS - _dirs.size()
+	for k in n:
+		var yy := 1.0 - 2.0 * (k + 0.5) / n
+		var r := sqrt(maxf(0.0, 1.0 - yy * yy))
+		var ph := k * PI * (3.0 - sqrt(5.0))
+		_dirs.append(Vector3(cos(ph) * r, yy, sin(ph) * r))
+	return _dirs
+
+
+## a chunk's triangles, three points each (chunk-local, as its mesh has them); cached in the chunk
+static func tris(ch: Dictionary) -> PackedVector3Array:
+	if ch.has("tri_pts"):
+		return ch["tri_pts"]
+	var out := PackedVector3Array()
+	var m := ch.get("mesh") as ArrayMesh
+	if m != null:
+		for s in m.get_surface_count():
+			var arr := m.surface_get_arrays(s)
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var I: Variant = arr[Mesh.ARRAY_INDEX]
+			if I is PackedInt32Array and not (I as PackedInt32Array).is_empty():
+				for ix: int in I:
+					out.append(V[ix])
+			else:
+				out.append_array(V)
+	ch["tri_pts"] = out
+	return out
+
+
+## what a piece of a chunk rests on: {pts: its vertices furthest out in REST_DIRS directions (a stand-in for its convex
+## hull: a post's foot, a slab's corners), com: its centre of mass (its faces' area-weighted middles)}, both relative to its
+## box's middle (the fall's pivot). Its box's corners when it has no faces. Cached in the chunk, so once a prototype
+static func rest_points(ch: Dictionary) -> Dictionary:
+	if ch.has("rest_pts"):
+		return {"pts": ch["rest_pts"], "com": ch["rest_com"]}
+	var ab: AABB = ch["aabb"]
+	var c := ab.get_center()
+	var tv := tris(ch)
+	var pts := PackedVector3Array()
+	var com := Vector3.ZERO
+	if tv.size() < 3:
+		for cx in [-0.5, 0.5]:
+			for cy in [-0.5, 0.5]:
+				for cz in [-0.5, 0.5]:
+					pts.append(ab.size * Vector3(cx, cy, cz))
+	else:
+		# (its distinct vertices first, on a 1 cm grid: a mesh repeats each one in every face round it)
+		var seen := {}
+		var U := PackedVector3Array()
+		for p: Vector3 in tv:
+			var k := Vector3i(roundi(p.x * 100.0), roundi(p.y * 100.0), roundi(p.z * 100.0))
+			if not seen.has(k):
+				seen[k] = true
+				U.append(p - c)
+		var D := rest_dirs()
+		var best := PackedInt32Array()
+		best.resize(D.size())
+		var bd := PackedFloat32Array()
+		bd.resize(D.size())
+		bd.fill(-INF)
+		for ui in U.size():
+			var u: Vector3 = U[ui]
+			for di in D.size():
+				var dd := u.dot(D[di])
+				if dd > bd[di]:
+					bd[di] = dd
+					best[di] = ui
+		var took := {}
+		for bi: int in best:
+			if not took.has(bi):
+				took[bi] = true
+				pts.append(U[bi])
+		var area := 0.0
+		for k2 in range(0, tv.size() - 2, 3):
+			var a := (tv[k2 + 1] - tv[k2]).cross(tv[k2 + 2] - tv[k2]).length() * 0.5
+			area += a
+			com += (tv[k2] + tv[k2 + 1] + tv[k2 + 2]) / 3.0 * a
+		com = (com / area - c) if area > 1e-6 else Vector3.ZERO
+	ch["rest_pts"] = pts
+	ch["rest_com"] = com
+	return {"pts": pts, "com": com}
+
+
+## a heightfield of triangles `tv` placed by `xf`: the highest surface over each GRID_CELL cell (its faces' middles in the
+## cell, its edges and corners). {o: Vector2 (its corner, x z), nx, nz, h: PackedFloat32Array (-INF where nothing lies),
+## lo: Vector3, hi: Vector3 (its bounds)}
+static func grid(tv: PackedVector3Array, xf: Transform3D, cell: float = GRID_CELL, under: bool = false) -> Dictionary:
+	# (under: the lowest surface over each cell instead, its underside, as -height so the same raster serves)
+	if under:
+		var flip := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1)), Vector3.ZERO) * xf
+		var gu := grid(tv, flip, cell, false)
+		var hu: PackedFloat32Array = gu["h"]
+		for k in hu.size():
+			hu[k] = INF if hu[k] == -INF else -hu[k]
+		gu["h"] = hu
+		var lo_u: Vector3 = gu["lo"]
+		var hi_u: Vector3 = gu["hi"]
+		gu["lo"] = Vector3(lo_u.x, -hi_u.y, lo_u.z)
+		gu["hi"] = Vector3(hi_u.x, -lo_u.y, hi_u.z)
+		return gu
+	var W := PackedVector3Array()
+	W.resize(tv.size())
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for k in tv.size():
+		var p: Vector3 = xf * tv[k]
+		W[k] = p
+		lo = lo.min(p)
+		hi = hi.max(p)
+	if tv.is_empty():
+		return {"o": Vector2.ZERO, "nx": 0, "nz": 0, "h": PackedFloat32Array(), "lo": Vector3.ZERO, "hi": Vector3.ZERO, "cell": cell}
+	var o := Vector2(lo.x, lo.z)
+	var nx := maxi(1, int(ceil((hi.x - lo.x) / cell)) + 1)
+	var nz := maxi(1, int(ceil((hi.z - lo.z) / cell)) + 1)
+	var h := PackedFloat32Array()
+	h.resize(nx * nz)
+	h.fill(-INF)
+	for k in range(0, W.size() - 2, 3):
+		var a: Vector3 = W[k]
+		var b: Vector3 = W[k + 1]
+		var c: Vector3 = W[k + 2]
+		# its edges and corners (a post thinner than a cell, a face on its edge)
+		for e in 3:
+			var p0: Vector3 = W[k + e]
+			var p1: Vector3 = W[k + (e + 1) % 3]
+			var n := maxi(1, int(ceil(Vector2(p1.x - p0.x, p1.z - p0.z).length() / (cell * 0.5))))
+			for s in n + 1:
+				var q := p0.lerp(p1, float(s) / n)
+				var qi := clampi(int(floor((q.x - o.x) / cell)), 0, nx - 1)
+				var qj := clampi(int(floor((q.z - o.y) / cell)), 0, nz - 1)
+				if q.y > h[qj * nx + qi]:
+					h[qj * nx + qi] = q.y
+		# its face: every cell middle inside it, at the face's height there
+		var den := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+		if absf(den) < 1e-8:
+			continue
+		var i0 := maxi(0, int(floor((minf(a.x, minf(b.x, c.x)) - o.x) / cell)))
+		var i1 := mini(nx - 1, int(floor((maxf(a.x, maxf(b.x, c.x)) - o.x) / cell)))
+		var j0 := maxi(0, int(floor((minf(a.z, minf(b.z, c.z)) - o.y) / cell)))
+		var j1 := mini(nz - 1, int(floor((maxf(a.z, maxf(b.z, c.z)) - o.y) / cell)))
+		for j in range(j0, j1 + 1):
+			var pz := o.y + (j + 0.5) * cell
+			for i in range(i0, i1 + 1):
+				var px := o.x + (i + 0.5) * cell
+				var w0 := ((b.z - c.z) * (px - c.x) + (c.x - b.x) * (pz - c.z)) / den
+				var w1 := ((c.z - a.z) * (px - c.x) + (a.x - c.x) * (pz - c.z)) / den
+				var w2 := 1.0 - w0 - w1
+				if w0 < -1e-4 or w1 < -1e-4 or w2 < -1e-4:
+					continue
+				var y := w0 * a.y + w1 * b.y + w2 * c.y
+				var ci := j * nx + i
+				if y > h[ci]:
+					h[ci] = y
+	# (stored when done: a packed array in a dictionary is a copy once written to)
+	return {"o": o, "nx": nx, "nz": nz, "h": h, "lo": lo, "hi": hi, "cell": cell}
+
+
+## the heightfield's top at (x, z), -INF off it or where nothing lies
+static func grid_at(g: Dictionary, x: float, z: float) -> float:
+	var nx := int(g.get("nx", 0))
+	if nx == 0:
+		return -INF
+	var cell := float(g["cell"])
+	var o: Vector2 = g["o"]
+	var i := int(floor((x - o.x) / cell))
+	var j := int(floor((z - o.y) / cell))
+	if i < 0 or j < 0 or i >= nx or j >= int(g["nz"]):
+		return -INF
+	return float((g["h"] as PackedFloat32Array)[j * nx + i])
+
+

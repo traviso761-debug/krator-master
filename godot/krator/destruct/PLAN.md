@@ -156,12 +156,48 @@ Then (2026-12-04, the coordinator's four):
 - A building stepped by a KDestructWorld ignores the fight's own `KRuin.step(dt)` call, so it is not stepped twice.
   The world steps it on after the fight ends, so a fire goes on burning.
 
+Then (2026-12-04, the three known issues, owner's yes):
+- **A fallen chunk rests on its real hull, not its box.**
+  - `KDestructCut.rest_points(ch)`: the mesh's extreme vertices in 64 directions, plus its centre of mass (the faces'
+    area-weighted centroid).
+  - `KDestructible.settle_pose` drops the piece on them over the real support: the ground, plus the standing footing
+    under it as a heightfield (`support_at`).
+    - First the landing's push rolls it over its leading edge, as far as the push pays for the weight's rise.
+    - Then it turns about the nearest contact edge toward its weight, by an exact turn to the next touch, until the
+      weight is inside its contacts.
+    - The weight must have a margin of 0.35 x its height over an area of contacts. On a line of contacts it must sit
+      no higher than 0.25 m (a log lies; a frame on its posts' tips rolls over).
+  - `rest_pose` then checks the piece's underside against the support and adds the points where the footing comes up
+    through a face, so a slab does not sink into a plinth.
+  - The collision body is the convex hull of the rest points. `floor_at` and `covers` read the piece's own faces as a
+    heightfield (`KDestructCut.grid`).
+  - Test `posts()`: the stone house's `roof:0:-2` (balcony brackets) laid as a box has its weight 2.69 m off its feet
+    (the negative). From that pose `rest_pose` is stable and grounded, and so is every real break and fall.
+- **A door lies on its steps, not in them.**
+  - A falling leaf settles on dense samples of both its faces (every 0.2 m) against the same support (ground plus
+    footing), and its rest is kept in `door_rest`.
+  - Test `door_step()`: the stone house's door is blasted. Its leaf's least gap over the 1.49 m footing is above
+    -0.03 m. The old flat-on-the-ground pose cuts 1.49 m into the steps (the negative).
+- **Tall debris is a nav obstacle; low debris is walked on.**
+  - A landed piece's cells more than a step (KRuin.STEP, 0.7 m) over what is under them make a block: their convex
+    hull, in `_blocks`. `nav_blocks()` gives them to `KNav.bake`, which adds them as projected obstructions (an
+    additive loop over any ruin that has the method).
+  - `nav_rev` counts landings, and `kparty_combat._nav_path` adds it to its rebake key.
+  - Test `nav_debris()`: a mud wall thrown out lands as a block, and the KNav path goes round it. With the blocks
+    cleared, the path goes straight through (the negative). A walker does not step onto it.
+  - A low piece from a second house makes no block: the path goes straight across it and a walker stands on it.
+- `kparty_combat`'s dust on `piece_fell` reads a KDestructible's rest point `c` as well as a KRuin's box (it raised
+  a script error on every landing in a fight since a10808b86).
+- GPU shots, inspected: `12_post_frame` (the shelter's corner frame lies as a beam, not on its post tips),
+  `13_door_on_step` (the stone house's door leaning on its steps in the heap), `14_heap_path` (`party_yard --demo=heap`:
+  a raider's path, in yellow, goes round the stone house's heap and its blocks, in red).
+
 Known, not fixed:
-- A chunk's box is laid flat, not its mesh, so a chunk with posts sticking out of its wall lies on its posts like a table
-  (the stone house's balcony brackets).
-- A door torn out lies just past its doorstep, and may meet the steps there.
-- Debris taller than a step is not climbed; it is walked through, with the rubble record's cost on it. Fallen chunks
-  are not obstacles in the nav bake.
+- Settling costs time: the stone house's worst frame at full collapse is about 300 ms (about 160 ms before).
+- The centre of mass is the faces' centroid (a hollow shell's), not a solid's.
+- A piece rests on the ground and the standing footing only, never on other debris, so pieces can overlap in a heap.
+- A nav block is the convex hull of a piece's tall cells, so an L-shaped piece blocks its inside corner too.
+- The heap's path is timing-dependent: the collapse differs run to run, so the raider goes round one side or the other.
 
 ## Proposed numbers (to the Sim master)
 

@@ -47,6 +47,9 @@ func _initialize() -> void:
 	records()
 	doors()
 	debris()
+	posts()
+	door_step()
+	nav_debris()
 	hazard_heat()
 	_end()
 
@@ -445,7 +448,8 @@ func doors() -> void:
 	w.queue_free()
 
 
-## fallen chunks are walked on: floor_at over one is its top (a step up at most), and with collision on each lies as a box
+## fallen chunks are walked on: floor_at over one is its own face there (a step up at most), and with collision on each
+## lies as a body (its hull)
 func debris() -> void:
 	var w := _world()
 	var b := KDestructible.new()
@@ -455,23 +459,318 @@ func debris() -> void:
 	ok("standing, nothing of it is underfoot (negative)", b.floor_at(0.0, -b.d * 0.5 - 2.0, 0.0) == -INF)
 	b.collapse(Vector3(0.0, 0.0, b.d))
 	_run(w, 6.0)
-	var low := 0
-	var found := -INF
-	var at := Vector3.ZERO
-	for i: int in b._rest:
-		var lie: AABB = b._rest[i]
-		if lie.end.y - b.lo_y > 0.1 and lie.end.y - b.lo_y < KRuin.STEP:
-			low += 1
-			if found == -INF:
-				at = lie.get_center()
-				found = lie.end.y
-	var fy := b.floor_at(at.x, at.z, 0.0)
-	ok("over a fallen chunk a walker stands on its top", low > 0 and fy >= found - 0.01, "%d low pieces; stands at %.2f m, its top %.2f m" % [low, fy, found])
-	ok("the debris covers where it lies, past the footprint too", b.covers(at.x, at.z))
+	var spot := low_spot(b)
+	var fy := b.floor_at(spot.x, spot.z, b.support_at(spot.x, spot.z))
+	ok("over a fallen chunk a walker stands on its top (or on another piece over it within a step)", spot != Vector3.INF and fy >= spot.y - 0.01 and fy <= spot.y + KRuin.STEP,
+		"stands at %.2f m, its top %.2f m" % [fy, spot.y])
+	ok("the debris covers where it lies, past the footprint too", spot != Vector3.INF and b.covers(spot.x, spot.z))
 	var bodies := b.st.filter(func(s): return s.has("rest_body")).size()
-	ok("with collision on, each piece lying is a body to stand on", bodies == b._rest.size() and bodies > 0, "%d of %d" % [bodies, b._rest.size()])
-	ok("a walker does not step up onto debris taller than a step (negative)", b._rest.values().all(func(lie): return lie.end.y - b.lo_y < KRuin.STEP or b.floor_at(lie.get_center().x, lie.get_center().z, 0.0) < lie.end.y - 0.01))
+	ok("with collision on, each piece lying is a body to stand on", bodies == b._grids.size() and bodies > 0, "%d of %d" % [bodies, b._grids.size()])
+	var tall := tall_spot(b)
+	ok("a walker does not step up onto debris taller than a step (negative)", tall != Vector3.INF and b.floor_at(tall.x, tall.z, b.support_at(tall.x, tall.z)) < tall.y - 0.01,
+		"a top %.2f m over %.2f m" % [tall.y, b.support_at(tall.x, tall.z)])
 	w.queue_free()
+
+
+## a cell of a lying piece's heightfield between 0.15 m and a step over what is under it (local x, its top, z); INF for none
+static func low_spot(b: KDestructible) -> Vector3:
+	return _spot(b, 0.15, KRuin.STEP - 0.05)
+
+
+## a cell more than a step over what is under it
+static func tall_spot(b: KDestructible) -> Vector3:
+	return _spot(b, KRuin.STEP + 0.1, 100.0)
+
+
+static func _spot(b: KDestructible, lo: float, hi: float) -> Vector3:
+	for i: int in b._grids:
+		var g: Dictionary = b._grids[i]
+		var H: PackedFloat32Array = g["h"]
+		var cell := float(g["cell"])
+		for j in int(g["nz"]):
+			for k in int(g["nx"]):
+				var hy := H[j * int(g["nx"]) + k]
+				if hy == -INF:
+					continue
+				var x := (g["o"] as Vector2).x + (k + 0.5) * cell
+				var z := (g["o"] as Vector2).y + (j + 0.5) * cell
+				var over := hy - b.support_at(x, z)
+				if over > lo and over < hi:
+					return Vector3(x, hy, z)
+	return Vector3.INF
+
+
+## a chunk's real points relative to its box's middle (every vertex of its faces)
+static func _verts(ch: Dictionary) -> PackedVector3Array:
+	var c := (ch["aabb"] as AABB).get_center()
+	var out := PackedVector3Array()
+	for p: Vector3 in KDestructCut.tris(ch):
+		out.append(p - c)
+	return out
+
+
+## how far a piece's weight is off what it stands on at pose (bs, p): 0 over its feet (its real points within 2 cm of the
+## lowest over what is under each), else the distance out; and the least gap of its real points over what is under them
+static func _weight_off(b: KDestructible, bs: Basis, p: Vector3, V: PackedVector3Array, com: Vector3, under_tv: PackedVector3Array = PackedVector3Array()) -> Vector2:
+	var gmin := INF
+	var G := PackedFloat32Array()
+	G.resize(V.size())
+	for k in V.size():
+		var wv := bs * V[k]
+		G[k] = p.y + wv.y - b.support_at(p.x + wv.x, p.z + wv.z)
+		gmin = minf(gmin, G[k])
+	var C := PackedVector2Array()
+	for k in V.size():
+		if G[k] < gmin + 0.02:
+			var wv2 := bs * V[k]
+			C.append(Vector2(wv2.x, wv2.z))
+	# (and its underside where it meets what is under it in the middle of a face: a plinth's edge across a slab)
+	if under_tv.size() > 0:
+		var und := KDestructCut.grid(under_tv, Transform3D(bs, p), 0.1, true)
+		var Hu: PackedFloat32Array = und["h"]
+		var o: Vector2 = und["o"]
+		var gu: Array = []
+		for j in int(und["nz"]):
+			for k2 in int(und["nx"]):
+				var hy := Hu[j * int(und["nx"]) + k2]
+				if hy == INF:
+					continue
+				var x := o.x + (k2 + 0.5) * 0.1
+				var z := o.y + (j + 0.5) * 0.1
+				gu.append([hy - b.support_at(x, z), Vector2(x - p.x, z - p.z)])
+		for e: Array in gu:
+			gmin = minf(gmin, float(e[0]))
+		C.clear()
+		for k3 in V.size():
+			if G[k3] < gmin + 0.02:
+				var wv3 := bs * V[k3]
+				C.append(Vector2(wv3.x, wv3.z))
+		for e2: Array in gu:
+			if float(e2[0]) < gmin + 0.03:
+				C.append(e2[1])
+	var cm := bs * com
+	var m2 := Vector2(cm.x, cm.z)
+	var near := KDestructible.support_near(C, m2)
+	return Vector2(0.0 if bool(near[0]) else m2.distance_to(near[1]), gmin)
+
+
+## the old pose: a chunk's box laid on its broadest face (its smallest side turned up) where it stood, set down on what is
+## under its real points
+static func _box_pose(b: KDestructible, ab: AABB, V: PackedVector3Array) -> Array:
+	var bs := Basis()
+	if ab.size.x <= ab.size.y and ab.size.x <= ab.size.z:
+		bs = Basis(Vector3(0.0, 0.0, 1.0), PI * 0.5)
+	elif ab.size.z <= ab.size.y and ab.size.z <= ab.size.x:
+		bs = Basis(Vector3(1.0, 0.0, 0.0), PI * 0.5)
+	var c := ab.get_center()
+	var p := Vector3(c.x, b.lo_y + 20.0, c.z)
+	var gmin := INF
+	for v: Vector3 in V:
+		var wv := bs * v
+		gmin = minf(gmin, p.y + wv.y - b.support_at(p.x + wv.x, p.z + wv.z))
+	p.y -= gmin
+	return [bs, p]
+
+
+## a fallen piece rests on its real shape (its support points: a post's foot), not on its box laid flat. Negative: of the
+## kit pieces, the box laid flat leaves some piece's weight off what it really stands on (a frame on its posts, a table on
+## a box). From that same pose the solver tips it till its weight is over its feet; and a real fall leaves it there, no
+## point of it in the ground
+func posts() -> void:
+	var w := _world()
+	var best := {"off": 0.0}
+	for pid: String in [SHELTER, MUD, STONE]:
+		var bb := _make(w, pid, Vector3(0.0, 0.0, 0.0) if pid == SHELTER else Vector3(60.0 if pid == MUD else 120.0, 0.0, 0.0), pid.get_slice(":", 0), w.hazards)
+		for i in bb.chunks.size():
+			var ch: Dictionary = bb.chunks[i]
+			if String(ch["phase"]) == "foot" or (ch["aabb"] as AABB).size.length() < 1.0:
+				continue
+			var V0 := _verts(ch)
+			var pose := _box_pose(bb, ch["aabb"], V0)
+			var rp := KDestructCut.rest_points(ch)
+			var wo := _weight_off(bb, pose[0], pose[1], V0, rp["com"])
+			if wo.x > float(best["off"]):
+				best = {"off": wo.x, "b": bb, "i": i, "pose": pose}
+	ok("laid flat as a box, a piece with posts has its weight off its real feet (negative)", float(best["off"]) > 0.05,
+		"%s, %.2f m off" % [str((best["b"] as KDestructible).chunks[best["i"]]["key"]) if best.has("b") else "-", float(best["off"])])
+	if not best.has("b"):
+		w.queue_free()
+		return
+	var b: KDestructible = best["b"]
+	var i: int = best["i"]
+	var ch2: Dictionary = b.chunks[i]
+	var rp2 := KDestructCut.rest_points(ch2)
+	var V := _verts(ch2)
+	var sp := b.rest_pose(i, best["pose"][0], best["pose"][1])
+	var wo2 := _weight_off(b, sp[0], sp[1], V, rp2["com"], V)
+	ok("from there it tips onto its real feet: its weight over them, nothing of it in the ground", wo2.x == 0.0 and wo2.y > -0.03 and wo2.y < 0.03,
+		"%.2f m off, its lowest point %.3f m over the ground" % [wo2.x, wo2.y])
+	# a real fall: pushed out of the building, it lands and settles on its own
+	var out := (ch2["aabb"] as AABB).get_center()
+	out.y = 0.0
+	b._break(i, "test", out.normalized() * 3.0 if out.length() > 0.1 else Vector3(0.0, 0.0, -3.0))
+	var guard := 0
+	while not b.is_settled() and guard < 200:
+		w.step(0.05)
+		guard += 1
+	_run(w, 1.0, 0.05)
+	var pv := (b.st[i]["node"] as Node3D).get_parent() as Node3D
+	var wo3 := _weight_off(b, pv.basis, pv.position, V, rp2["com"], V)
+	ok("fallen for real it lies on its feet: its weight over them, nothing of it in the ground", b._grids.has(i) and wo3.x == 0.0 and wo3.y > -0.05,
+		"%.2f m off, its lowest point %.3f m over the ground" % [wo3.x, wo3.y])
+	w.queue_free()
+
+
+## a fallen door lies on the steps and threshold, never through them: every point of its leaf on or over the standing
+## footing under it. Negative: laid flat on the ground where it lies, as before, the steps cut into it
+func door_step() -> void:
+	var w := _world()
+	var b := _make(w, STONE, Vector3.ZERO, "stone", w.hazards)
+	var rig := KratorKitDoors.create_rig(w, "Doors")
+	var meta: Dictionary = b.cut["meta"]
+	var ents := KratorKitDoors.add_building_doors(rig, {"id": "stone", "transform": b.transform, "lighting": meta.get("lighting", {}), "kit_id": "highlands-rustic"}, true)
+	b.attach_doors(rig, ents)
+	if ents.is_empty():
+		ok("the stone house has a door", false)
+		w.queue_free()
+		return
+	var ent: Dictionary = ents[0]
+	var p0: Array = (ent["rec"] as Dictionary)["p0"]
+	var at := Vector3(float(p0[0]), float(p0[1]), float(p0[2]))
+	b.blast(at + (at - b.position).normalized() * Vector3(1.0, 0.0, 1.0) * 0.8, 3.0, 400.0)
+	_run(w, 5.0)
+	var dr: Dictionary = b.door_rest.get(String(ent["id"]), {})
+	if dr.is_empty():
+		ok("the door falls and lies", false)
+		w.queue_free()
+		return
+	var xf: Transform3D = dr["xf"]
+	var size: Vector3 = dr["size"]
+	var gmin := INF
+	var step_hi := 0.0
+	var old_min := INF
+	# (laid flat on the ground as before: its broadest face down, at its own place and heading)
+	var yaw := atan2(-xf.basis.x.z, xf.basis.x.x)
+	var old := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3(1.0, 0.0, 0.0), -PI * 0.5), Vector3(xf.origin.x, b.lo_y + size.z * 0.5, xf.origin.z))
+	for su in 11:
+		for sv in 21:
+			for sz in [-0.5, 0.5]:
+				var q := Vector3((su / 10.0 - 0.5) * size.x, (sv / 20.0 - 0.5) * size.y, sz * size.z)
+				var wq := xf * q
+				var s := b.support_at(wq.x, wq.z)
+				gmin = minf(gmin, wq.y - s)
+				step_hi = maxf(step_hi, s - b.lo_y)
+				var oq := old * q
+				old_min = minf(old_min, oq.y - b.support_at(oq.x, oq.z))
+	ok("the fallen door lies over the footing's steps (they stand under it)", step_hi > 0.05, "the footing %.2f m over the ground under it" % step_hi)
+	ok("the fallen door lies on the steps and threshold, nothing of it in them", gmin > -0.03, "its lowest point %.3f m over what is under it" % gmin)
+	ok("laid flat on the ground as before, the steps cut into it (negative)", old_min < -0.05, "%.2f m into them" % -old_min)
+	w.queue_free()
+
+
+## a fallen piece taller than a step is steered round: it is in the nav's blocks, a fight's path goes round it, and from
+## the ground a walker does not step onto it. Negative: the same bake without the blocks walks straight through it. A
+## piece lower than a step is walked over: no block, the path straight across it, a walker on its top
+func nav_debris() -> void:
+	var w := _world()
+	var b := _make(w, MUD, Vector3.ZERO, "mud", w.hazards)
+	var it := -1
+	for i in b.chunks.size():
+		if String(b.chunks[i]["key"]) == "wall:0:0:0":
+			it = i
+	var tc := (b.chunks[it]["aabb"] as AABB).get_center()
+	var dir := Vector3(tc.x, 0.0, tc.z).normalized()
+	b._break(it, "test", dir * 4.0)
+	_run(w, 5.0)
+	ok("a fallen piece taller than a step is an obstacle (in the nav's blocks)", b._blocks.has(it), "it lies %.2f m high" % ((b._rest[it] as AABB).end.y - b.lo_y) if b._rest.has(it) else "not landed")
+	if not b._blocks.has(it):
+		w.queue_free()
+		return
+	var outl: PackedVector2Array = b._blocks[it][0]
+	var c2 := Vector2.ZERO
+	for v: Vector2 in outl:
+		c2 += v
+	c2 /= outl.size()
+	var rad := 0.0
+	for v2: Vector2 in outl:
+		rad = maxf(rad, v2.distance_to(c2))
+	var tan := Vector2(-dir.z, dir.x)
+	var A := c2 - tan * (rad + 2.0)
+	var B := c2 + tan * (rad + 2.0)
+	var a3 := Vector3(A.x, 0.0, A.y)
+	var b3 := Vector3(B.x, 0.0, B.y)
+	var rect := Rect2(c2.x - 30.0, c2.y - 30.0, 60.0, 60.0)
+	var gnd := func(_x: float, _z: float) -> float: return 0.0
+	var nav := KNav.new()
+	nav.bake(w.hazards, [b], gnd, rect, {})
+	var p := nav.path(a3, b3)
+	var crosses := _crosses(a3, p, outl)
+	var ln := _len(a3, p)
+	ok("a fight's path goes round the fallen piece", not p.is_empty() and not crosses and ln > A.distance_to(B) + 0.3, "%.1f m against %.1f m straight" % [ln, A.distance_to(B)])
+	var keep: Dictionary = b._blocks.duplicate()
+	b._blocks.clear()
+	nav.bake(w.hazards, [b], gnd, rect, {})
+	var p2 := nav.path(a3, b3)
+	b._blocks = keep
+	ok("without its block the path walks straight through it (negative)", not p2.is_empty() and _crosses(a3, p2, outl), "%.1f m" % _len(a3, p2))
+	var tall := tall_spot(b)
+	ok("from the ground a walker does not step onto it", tall != Vector3.INF and b.floor_at(tall.x, tall.z, b.support_at(tall.x, tall.z)) < tall.y - 0.01)
+	# a low piece: a strip of wall's crown, thrown out of another house
+	var b2 := _make(w, MUD, Vector3(60.0, 0.0, 0.0), "mud2", w.hazards)
+	var il := -1
+	for i2 in b2.chunks.size():
+		if String(b2.chunks[i2]["key"]) == "wall:-1:-2:1":
+			il = i2
+	var lc := (b2.chunks[il]["aabb"] as AABB).get_center()
+	var ldir := Vector3(lc.x, 0.0, lc.z).normalized()
+	b2._break(il, "test", ldir * 4.0)
+	_run(w, 5.0)
+	var lg: Dictionary = b2._grids.get(il, {})
+	ok("a fallen piece lower than a step is no obstacle", not lg.is_empty() and not b2._blocks.has(il) and float((lg["hi"] as Vector3).y) - b2.lo_y > 0.05,
+		"it lies %.2f m high" % (float((lg["hi"] as Vector3).y) - b2.lo_y) if not lg.is_empty() else "not landed")
+	if lg.is_empty():
+		w.queue_free()
+		return
+	var lo3: Vector3 = lg["lo"]
+	var hi3: Vector3 = lg["hi"]
+	var lmid := (lo3 + hi3) * 0.5
+	# (across it, along the house's front, as for the tall one)
+	var ax := Vector2(-ldir.z, ldir.x)
+	var ext := maxf(hi3.x - lo3.x, hi3.z - lo3.z)
+	var foot := PackedVector2Array([Vector2(lo3.x, lo3.z), Vector2(hi3.x, lo3.z), Vector2(hi3.x, hi3.z), Vector2(lo3.x, hi3.z)])
+	var la := Vector2(lmid.x, lmid.z) - ax * (ext * 0.5 + 2.5) + Vector2(60.0, 0.0)
+	var lb := Vector2(lmid.x, lmid.z) + ax * (ext * 0.5 + 2.5) + Vector2(60.0, 0.0)
+	var foot_w := PackedVector2Array()
+	for v3: Vector2 in foot:
+		foot_w.append(v3 + Vector2(60.0, 0.0))
+	nav.bake(w.hazards, [b2], gnd, Rect2(la.x - 20.0, la.y - 20.0, 40.0, 40.0), {})
+	var lp := nav.path(Vector3(la.x, 0.0, la.y), Vector3(lb.x, 0.0, lb.y))
+	for kb: int in b2._blocks:
+		print("    block %s %s" % [b2.chunks[kb]["key"], str((b2._blocks[kb][0] as PackedVector2Array))])
+	print("    the piece %s..%s, from %s to %s" % [str(lo3.snappedf(0.1)), str(hi3.snappedf(0.1)), str(la), str(lb)])
+	ok("the path goes straight across the low piece", not lp.is_empty() and _crosses(Vector3(la.x, 0.0, la.y), lp, foot_w) and _len(Vector3(la.x, 0.0, la.y), lp) < la.distance_to(lb) + 0.3,
+		"%.1f m against %.1f m straight" % [_len(Vector3(la.x, 0.0, la.y), lp), la.distance_to(lb)])
+	var ls := low_spot(b2)
+	var on := b2.floor_at(ls.x + 60.0, ls.z, b2.support_at(ls.x, ls.z)) if ls != Vector3.INF else -INF
+	ok("a walker stands on the low piece", ls != Vector3.INF and absf(on - ls.y) < 0.01, "on %.2f m, its top %.2f m" % [on, ls.y])
+	w.queue_free()
+
+
+static func _len(from: Vector3, p: Array) -> float:
+	var ln := 0.0
+	var a := from
+	for q: Variant in p:
+		ln += Vector2(a.x, a.z).distance_to(Vector2((q as Vector3).x, (q as Vector3).z))
+		a = q
+	return ln
+
+
+## does the walk from `from` along p pass inside the polygon?
+static func _crosses(from: Vector3, p: Array, poly: PackedVector2Array) -> bool:
+	var line := PackedVector2Array([Vector2(from.x, from.z)])
+	for q: Variant in p:
+		line.append(Vector2((q as Vector3).x, (q as Vector3).z))
+	return not Geometry2D.intersect_polyline_with_polygon(line, poly).is_empty()
 
 
 ## a hazard's burning ground (an incendiary's `heat` record) beside a timber wall lights it; 9 m off, nothing

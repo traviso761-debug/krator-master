@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|heap|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -78,6 +78,8 @@ var _blast_t := 0.28                        # --blast-t=<s>: how long after the 
 static var _trade_cache: Dictionary = {}
 var houses_dw: KDestructWorld = null       # the yard's destructible houses (houses(): krator/destruct), stepped each frame
 var house_doors: Dictionary = {}           # their kit doors (KratorKitDoors), which fall with their walls
+var _focus_fixed := Vector3.INF            # a demo's camera focus, held (INF: the leader's)
+var _heap: Dictionary = {}                 # the heap demo's raider, his trail and its drawing
 
 
 func _ready() -> void:
@@ -589,6 +591,52 @@ func houses() -> KDestructWorld:
 	return houses_dw
 
 
+## the heap demo's drawing on the ground: the raider's trail (yellow) and every house's nav blocks (red), flat ribbons
+func _draw_heap() -> void:
+	var mi := _heap.get("draw") as MeshInstance3D
+	if mi == null:
+		return
+	var im := mi.mesh as ImmediateMesh
+	im.clear_surfaces()
+	var lines: Array = []
+	var tr: PackedVector3Array = _heap["trail"]
+	for k in range(1, tr.size()):
+		lines.append([tr[k - 1] + Vector3(0.0, 0.06, 0.0), tr[k] + Vector3(0.0, 0.06, 0.0), Color(1.0, 0.82, 0.1), 0.16])
+	for b_v: Variant in houses_dw.buildings:
+		for nb: Array in (b_v as KDestructible).nav_blocks():
+			var pts: PackedVector3Array = nb[0]
+			for k2 in pts.size():
+				var a := pts[k2] + Vector3(0.0, 0.08, 0.0)
+				var c := pts[(k2 + 1) % pts.size()] + Vector3(0.0, 0.08, 0.0)
+				lines.append([a, c, Color(0.95, 0.18, 0.12), 0.1])
+	if lines.is_empty():
+		return
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, mat)
+	for l: Array in lines:
+		var a2: Vector3 = l[0]
+		var b2: Vector3 = l[1]
+		var d := b2 - a2
+		d.y = 0.0
+		if d.length() < 1e-3:
+			continue
+		var s := Vector3(-d.z, 0.0, d.x).normalized() * float(l[3]) * 0.5
+		im.surface_set_color(l[2])
+		for v: Vector3 in [a2 - s, b2 - s, b2 + s, a2 - s, b2 + s, a2 + s]:
+			im.surface_add_vertex(v)
+	im.surface_end()
+
+
+static func _trail_len(tr: PackedVector3Array) -> float:
+	var n := 0.0
+	for k in range(1, tr.size()):
+		n += tr[k - 1].distance_to(tr[k])
+	return n
+
+
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
 	# a ruin the leader stands in is cut away above its storey, so the camera sees the floor it is on
@@ -604,7 +652,9 @@ func _place_cam(k: float) -> void:
 		cam.global_position = party.call("eye")
 		cam.rotation = Vector3(fp_pitch, fp_yaw + PI, 0.0)
 		return
-	if lead != null:
+	if _focus_fixed != Vector3.INF:
+		focus = _focus_fixed                  # (a demo's own view: the heap)
+	elif lead != null:
 		focus = focus.lerp((lead.call("feet") as Vector3) + Vector3(0.0, 1.0, 0.0), k)
 	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), -sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
 	cam.global_position = focus + dir * cam_dist
@@ -1416,6 +1466,50 @@ func _run_demo(dt: float) -> void:
 				_step = 3
 				var sn := ids["house_mud"] as KDestructible
 				combat.call("explode_load", "frag", sn.global_position + Vector3(0.0, 0.5, -sn.d * 0.5 - 1.0))
+		"heap":
+			# the stone house brought down into a heap toward the gate (houses(): krator/destruct); Kira north of it and a
+			# raider sent at her from the gate straight across it: he goes round the heap (its pieces taller than a step are
+			# the fight's nav blocks; lower ones he would walk over). His trail is drawn yellow, the blocks' outlines red
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				var st := ids.get("house_stone") as KDestructible
+				if st != null:
+					st.collapse(st.global_position + Vector3(0.0, 0.0, -st.d))
+				cam_dist = 25.0
+				cam_yaw = PI - 0.55
+				cam_pitch = -0.95
+			if _step == 1 and _t > 5.0 and ids.has("house_stone"):
+				_step = 2
+				var st2 := ids["house_stone"] as KDestructible
+				_focus_fixed = st2.global_position + Vector3(0.0, 0.0, 3.0)
+				kira.position = Vector3(st2.global_position.x, 0.0, st2.global_position.z - st2.d * 0.5 - 6.0)
+				kiri.position = kira.position + Vector3(-1.6, 0.0, -0.6)
+				var preset := PlayerAvatar.roll_random_preset(4977, "fellgangs", "male", "raider_heap")
+				var foe: Node3D = combat.call("add_foe", preset, Vector3(st2.global_position.x, 0.0, YARD - 1.0), PI, 0.6, "heap")
+				if foe != null:
+					combat.call("order_attack", [foe], kira)
+					_heap = {"foe": foe, "trail": PackedVector3Array(), "z_end": st2.global_position.z - st2.d * 0.5 - 1.5, "t0": _t}
+					var mi := MeshInstance3D.new()
+					mi.name = "HeapTrail"
+					mi.mesh = ImmediateMesh.new()
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					add_child(mi)
+					_heap["draw"] = mi
+			if _step == 2 and _heap.has("foe"):
+				var fp: Vector3 = (_heap["foe"] as Node3D).call("feet")
+				var tr: PackedVector3Array = _heap["trail"]
+				if tr.is_empty() or tr[tr.size() - 1].distance_to(fp) > 0.25:
+					tr.append(fp)
+				_heap["trail"] = tr
+				_draw_heap()
+				if fp.z < float(_heap["z_end"]) or _t - float(_heap["t0"]) > 14.0:
+					_step = 3
+					var blocks := 0
+					for b_v: Variant in houses_dw.buildings:
+						blocks += ((b_v as KDestructible).nav_blocks()).size()
+					print("party_yard: heap: the raider went %d m round %d blocks in %.1f s" % [int(_trail_len(tr)), blocks, _t - float(_heap["t0"])])
+					_shot_at = _t + 0.1
 		"valley":
 			# one of the Ancient's Valley's open towers as the page made it (godot/data/valley/climbs.json: the reed skeleton,
 			# weak floors on its second and third storeys), set down south of the yard: the sisters on its second storey (Kiri

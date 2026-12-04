@@ -132,11 +132,20 @@ func _process(_dt: float) -> bool:
 	# its debris is walked on: the fight's stand_y over a fallen chunk is its top, not the ground; off the debris, the ground
 	var top := -INF
 	var over := Vector3.ZERO
-	for i: int in mud._rest:
-		var lie: AABB = mud._rest[i]
-		if lie.end.y - mud.lo_y > 0.15 and lie.end.y - mud.lo_y < KRuin.STEP:
-			over = mud.to_global(lie.get_center())
-			top = mud.to_global(Vector3(0.0, lie.end.y, 0.0)).y
+	# (a cell of a lying piece's own faces between 0.15 m and a step over what is under it)
+	for i: int in mud._grids:
+		var g: Dictionary = mud._grids[i]
+		var H: PackedFloat32Array = g["h"]
+		var cell := float(g["cell"])
+		for j in int(g["nz"]):
+			for k in int(g["nx"]):
+				var hy := H[j * int(g["nx"]) + k]
+				var lx := (g["o"] as Vector2).x + (k + 0.5) * cell
+				var lz := (g["o"] as Vector2).y + (j + 0.5) * cell
+				if hy != -INF and hy - mud.support_at(lx, lz) > 0.15 and hy - mud.support_at(lx, lz) < KRuin.STEP - 0.05 and top == -INF:
+					over = mud.to_global(Vector3(lx, hy, lz))
+					top = over.y
+		if top > -INF:
 			break
 	var sy := float(combat.call("stand_y", over.x, over.z, 0.0, null)) if top > -INF else -INF
 	ok("a fighter stands on the mud house's debris, not on the ground under it", top > -INF and sy > 0.1, "stand %.2f m, a chunk's top %.2f m" % [sy, top])

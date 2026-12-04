@@ -16,8 +16,11 @@ extends KRuin
 ##                                for fuel_min, losing `burn` of its structure a game minute; stone only chars
 ##   support                      a chunk stands while its support cost (free up through what holds it, one a sideways
 ##                                hop) is at most what it was whole plus its material's slack; else it falls
-## A broken chunk falls (gravity, spin, a push from its cause), and lies where its rotated box meets the ground; landing
-## hard it crushes (`crushed`, as a ruin's debris); what lies there is a `rubble` record (hard going). With every chunk
+## A broken chunk falls (gravity, spin, a push from its cause) till its real support points (KDestructCut.rest_points: a
+## post's foot, a slab's corner) meet the ground or the standing footing (support_at: steps, threshold), then tips over its
+## edge till its weight is over what it stands on (settle_pose); landing hard it crushes (`crushed`, as a ruin's debris).
+## Where it lies is a heightfield of its own faces: walked on below a step (floor_at), steered round above one (nav_blocks,
+## which KNav reads); what lies there is a `rubble` record (hard going). With every chunk
 ## but the footing down, the building is `down` (KRuin's flag) and `collapsed` is sent.
 ##
 ##   var b := KDestructible.new(); parent.add_child(b)
@@ -32,6 +35,12 @@ signal door_fell(door_id: String, chunk_id: String)
 const CHAR := preload("res://shaders/fire_char_overlay.gdshader")
 const NAV_MIN_H := 1.0          # a wall chunk this tall standing on the ground floor is an obstacle to paths
 const DOOR_PAD := 0.15
+const DOOR_SAMPLE := 0.2        # a fallen door's leaf is tried against what is under it every this many metres
+const TIP_STEP := 0.05          # a landed piece tips over its edge in turns this big (rad) till its weight is over its feet
+const TIP_EPS := 0.02           # points this near the lowest are what it stands on (m)
+const STAND_K := 0.35           # at rest, its weight is inside what it stands on by this much of its height over it
+                                # (19 degrees: a frame on its edge or a post on a narrow foot is knocked over by the landing)
+const LINE_H := 0.25            # on a line of contacts (a log on its side) it holds with its weight no higher over it than this
 
 var pid := ""
 var cut: Dictionary = {}
@@ -55,7 +64,13 @@ var _fx: Dictionary = {}         # chunk index -> [flame, smoke, light]
 var _by_world := false          # stepped by a KDestructWorld: the fight's own KRuin.step(dt) call is then passed over
 var _door_rig: Dictionary = {}  # the KratorKitDoors rig its doors are in (attach_doors)
 var _door_of: Dictionary = {}   # chunk index -> [door entry]: the doors in that chunk's wall, which fall with it
-var _rest: Dictionary = {}      # chunk index -> AABB (local): where a landed chunk lies, walked on (floor_at)
+var _rest: Dictionary = {}      # chunk index -> AABB (local): the bounds of where a landed chunk lies
+var _grids: Dictionary = {}     # chunk index -> its heightfield where it lies (local, KDestructCut.grid): walked on (floor_at)
+var _blocks: Dictionary = {}    # chunk index -> [outline (local x z), y0, y1]: where it lies taller than a step (nav_blocks)
+var _rest_pts: Dictionary = {}  # chunk index -> its support points as it settled (rest_pose: its own and its underside's)
+var nav_rev := 0                # one more each time what lies here changes (a fight's nav is baked again on it)
+var _feet: Array = []           # the standing footing's heightfields (local): its steps, thresholds and plinths
+var door_rest: Dictionary = {}  # door id -> {xf: Transform3D (local, its middle), size}: where a fallen door lies
 const SMOKE := [Color(0.16, 0.14, 0.12, 0.0), Color(0.2, 0.18, 0.16, 0.55), Color(0.3, 0.29, 0.28)]
 const DUST := [Color(0.55, 0.5, 0.42, 0.0), Color(0.5, 0.46, 0.4, 0.5), Color(0.45, 0.42, 0.38)]
 
@@ -496,7 +511,8 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	var h1 := float(abs(hash(String(chunks[i]["id"]) + "s")) % 1000) / 1000.0 - 0.5
 	var h2 := float(abs(hash(String(chunks[i]["id"]) + "t")) % 1000) / 1000.0 - 0.5
 	var spin := Vector3(h1 * 2.4, h2 * 0.8, -h1 * 1.6) + Vector3(vel.z, 0.0, -vel.x) * 0.25
-	_falling_c.append({"i": i, "pivot": pivot, "vel": vel, "spin": spin})
+	var rp := KDestructCut.rest_points(chunks[i])
+	_falling_c.append({"i": i, "pivot": pivot, "vel": vel, "spin": spin, "pts": rp["pts"], "com": rp["com"]})
 	_support_dirty = true
 	_doors_fall(i, pivot)
 
@@ -554,7 +570,16 @@ func _doors_fall(i: int, _chunk_pivot: Node3D) -> void:
 		var out := Vector3(sin(yaw), 0.0, cos(yaw))
 		pivot.basis = Basis(Vector3.UP, yaw)
 		var size := Vector3(float(rec.get("w", 1.0)), float(rec.get("h", 2.0)), float(rec.get("t", 0.08)))
-		_falling_c.append({"i": i, "pivot": pivot, "vel": out * 0.8, "spin": Vector3.UP.cross(out) * 1.9, "size": size, "door": true})
+		# (what it rests on: its leaf's two faces, every DOOR_SAMPLE m, so a step's edge under it meets the leaf, not a gap)
+		var dp := PackedVector3Array()
+		var nu := maxi(1, int(ceil(size.x / DOOR_SAMPLE)))
+		var nv := maxi(1, int(ceil(size.y / DOOR_SAMPLE)))
+		for su in nu + 1:
+			for sv in nv + 1:
+				for sz in [-0.5, 0.5]:
+					dp.append(Vector3((float(su) / nu - 0.5) * size.x, (float(sv) / nv - 0.5) * size.y, sz * size.z))
+		_falling_c.append({"i": i, "pivot": pivot, "vel": out * 0.8, "spin": Vector3.UP.cross(out) * 1.9, "size": size, "door": true,
+			"door_id": String(ent.get("id", "")), "pts": dp, "com": Vector3.ZERO})
 		if dn != null and is_instance_valid(dn):
 			if dn.is_inside_tree() and pivot.is_inside_tree():
 				dn.reparent(pivot, true)
@@ -647,27 +672,28 @@ func _fall_step(dt: float) -> void:
 		var sp: Vector3 = f["spin"]
 		if sp.length() > 1e-4:
 			pivot.rotate(sp.normalized(), sp.length() * dt)
-		# its lowest point by its rotated box
-		var ab: AABB = chunks[i]["aabb"]
-		var bsize: Vector3 = f.get("size", ab.size)
-		var half := bsize * 0.5
-		var low := INF
-		for cx in [-1.0, 1.0]:
-			for cy in [-1.0, 1.0]:
-				for cz in [-1.0, 1.0]:
-					low = minf(low, (pivot.basis * Vector3(half.x * cx, half.y * cy, half.z * cz)).y)
-		var g := _ground_local(pivot.position)
-		if pivot.position.y + low <= g:
-			pivot.position.y = g - low
+		# its lowest point by its real support points (a post's foot, a slab's corner), each over what is under it there
+		var pts: PackedVector3Array = f["pts"]
+		var gap := _gap(pivot.basis, pivot.position, pts)
+		if gap <= 0.0:
+			pivot.position.y -= gap
 			var speed := Vector3(f["vel"]).length()
-			# it tips over onto its broadest face (a slab does not stand on its edge): that is where it lies
-			var to := _lying_basis(pivot.basis, bsize)
-			var lie_y := g + _half_height(to, bsize)
-			_tipping.append({"pivot": pivot, "from": pivot.basis.get_rotation_quaternion(), "to": to.get_rotation_quaternion(),
-				"y0": pivot.position.y, "y1": lie_y, "k": 0.0})
+			# it tips over its edge till its weight is over what it stands on: that is where it lies
+			# (its way on: its sideways speed, and its spin's at its top, about half its longest side out)
+			var ext: Vector3 = f.get("size", (chunks[i]["aabb"] as AABB).size)
+			var r_top := maxf(ext.x, maxf(ext.y, ext.z)) * 0.5
+			var sp_h: Vector3 = f["spin"]
+			sp_h.y = 0.0
+			var push := Vector3(f["vel"]) + sp_h.cross(Vector3.UP) * r_top
+			var pose := settle_pose(pivot.basis, pivot.position, pts, f["com"], push) if bool(f.get("door", false)) else rest_pose(i, pivot.basis, pivot.position, push)
+			_tipping.append({"pivot": pivot, "from": pivot.basis.get_rotation_quaternion(), "to": (pose[0] as Basis).get_rotation_quaternion(),
+				"p0": pivot.position, "p1": pose[1], "k": 0.0})
+			var rest_xf := Transform3D(pose[0], pose[1])
 			# (a door lies where it falls: no rubble of its own, no crush to speak of)
-			if not bool(f.get("door", false)):
-				_land(i, pivot, speed, Transform3D(to, Vector3(pivot.position.x, lie_y, pivot.position.z)))
+			if bool(f.get("door", false)):
+				door_rest[String(f.get("door_id", ""))] = {"xf": rest_xf, "size": f["size"]}
+			else:
+				_land(i, pivot, speed, rest_xf)
 			_falling_c.remove_at(k)
 	for k2 in range(_tipping.size() - 1, -1, -1):
 		var tp: Dictionary = _tipping[k2]
@@ -676,38 +702,226 @@ func _fall_step(dt: float) -> void:
 		var e := float(tp["k"])
 		e = e * e
 		pv.basis = Basis((tp["from"] as Quaternion).slerp(tp["to"], e))
-		# (its centre drops as it tips; never below where it lies)
-		pv.position.y = lerpf(float(tp["y0"]), float(tp["y1"]), e)
+		pv.position = (tp["p0"] as Vector3).lerp(tp["p1"], e)
 		if e >= 1.0:
 			_tipping.remove_at(k2)
 
 
-const TIP_S := 0.35             # a landed chunk's tip onto its broadest face, seconds
-var _tipping: Array = []        # [{pivot, from, to (Quaternion), y0, y1, k}]
+const TIP_S := 0.35             # a landed chunk's tip onto where it lies, seconds
+var _tipping: Array = []        # [{pivot, from, to (Quaternion), p0, p1, k}]
 
 
-## the rotation that lays a box of `size` on its broadest face: the axis of its smallest side turned to vertical, its
-## heading kept from `b`
-static func _lying_basis(b: Basis, size: Vector3) -> Basis:
-	var ax := 0
-	if size.y < size[ax]:
-		ax = 1
-	if size.z < size[ax]:
-		ax = 2
-	var cur := b * Vector3([1.0, 0.0, 0.0][ax], [0.0, 1.0, 0.0][ax], [0.0, 0.0, 1.0][ax])
-	# the shortest turn that brings that axis up (or down, whichever is nearer)
-	var want := Vector3.UP if cur.y >= 0.0 else Vector3.DOWN
-	var c := cur.normalized()
-	var axis := c.cross(want)
-	if axis.length() < 1e-5:
-		return b.orthonormalized()
-	var ang := c.angle_to(want)
-	return (Basis(axis.normalized(), ang) * b).orthonormalized()
+## what a piece lands on at local (x, z): the ground, or the standing footing over it (its steps, threshold, plinth)
+func support_at(x: float, z: float) -> float:
+	var g := lo_y if not ground_fn.is_valid() else _ground_local(Vector3(x, 0.0, z))
+	if _feet.is_empty():
+		for i in chunks.size():
+			if String(chunks[i]["phase"]) == "foot":
+				if not chunks[i].has("grid"):
+					chunks[i]["grid"] = KDestructCut.grid(KDestructCut.tris(chunks[i]), Transform3D.IDENTITY)
+				_feet.append(chunks[i]["grid"])
+		if _feet.is_empty():
+			_feet.append({})
+	# (the footing never falls)
+	for fg: Dictionary in _feet:
+		g = maxf(g, KDestructCut.grid_at(fg, x, z))
+	return g
 
 
-static func _half_height(b: Basis, size: Vector3) -> float:
-	var h := size * 0.5
-	return absf(b.x.y) * h.x + absf(b.y.y) * h.y + absf(b.z.y) * h.z
+## the least height of the points `pts` (relative to a pivot at p, turned by b) over what is under each (support_at)
+func _gap(b: Basis, p: Vector3, pts: PackedVector3Array) -> float:
+	var low := INF
+	for q: Vector3 in pts:
+		var w := b * q
+		low = minf(low, p.y + w.y - support_at(p.x + w.x, p.z + w.z))
+	return low
+
+
+## where a piece comes to rest. First its way on (push: its landing's sideways speed, and its spin's at its top, m/s):
+## it rolls over its leading edge while that way pays for its weight's rise (1/2 u^2 against g dh); past the edge it goes
+## over, short of it it rocks back. Then quasi-static: grounded on its lowest points, and while its weight (com) is not
+## over what it stands on (the points within TIP_EPS of the lowest), turned TIP_STEP about the nearest edge of that toward
+## its weight, and grounded again. pts and com relative to its pivot at p, turned by b. Returns [Basis, Vector3 (pivot)]
+func settle_pose(b: Basis, p: Vector3, pts: PackedVector3Array, com: Vector3, push: Vector3 = Vector3.ZERO) -> Array:
+	if pts.is_empty():
+		return [b, p]
+	push.y = 0.0
+	var energy := 0.5 * push.length_squared()
+	if energy > 0.5 * 0.05 * 0.05:
+		var dir := push.normalized()
+		var axis := Vector3.UP.cross(dir).normalized()
+		for _it in 90:
+			p.y -= _gap(b, p, pts)
+			var cm := b * com
+			var y_was := p.y + cm.y
+			# its leading edge: of what it stands on, the point furthest along the push
+			var lead := -INF
+			var Q := Vector3.ZERO
+			var gmin := INF
+			var W: Array = []
+			for q0: Vector3 in pts:
+				var w := b * q0
+				var gp := p.y + w.y - support_at(p.x + w.x, p.z + w.z)
+				W.append([w, gp])
+				gmin = minf(gmin, gp)
+			for wg: Array in W:
+				if float(wg[1]) < gmin + TIP_EPS and (wg[0] as Vector3).dot(dir) > lead:
+					lead = (wg[0] as Vector3).dot(dir)
+					Q = wg[0]
+			if cm.dot(dir) > lead:
+				break                  # its weight is past the edge: it goes over
+			var R := Basis(axis, TIP_STEP)
+			var p2 := p + Q - R * Q
+			var b2 := (R * b).orthonormalized()
+			p2.y -= _gap(b2, p2, pts)
+			energy -= GRAVITY * (p2.y + (b2 * com).y - y_was)
+			if energy < 0.0:
+				break                  # not enough to lift it over: it rocks back
+			p = p2
+			b = b2
+	for _it in 200:
+		var n := pts.size()
+		var W := PackedVector3Array()
+		W.resize(n)
+		var gaps := PackedFloat32Array()
+		gaps.resize(n)
+		var gmin := INF
+		for k in n:
+			var w := b * pts[k]
+			W[k] = w
+			var gp := p.y + w.y - support_at(p.x + w.x, p.z + w.z)
+			gaps[k] = gp
+			gmin = minf(gmin, gp)
+		p.y -= gmin
+		var C := PackedVector2Array()
+		var cy := INF
+		for k in n:
+			if gaps[k] < gmin + TIP_EPS:
+				C.append(Vector2(W[k].x, W[k].z))
+				cy = minf(cy, W[k].y)
+		var cm := b * com
+		var m2 := Vector2(cm.x, cm.z)
+		var near := support_near(C, m2)
+		var q: Vector2 = near[1]
+		var d := m2 - q
+		if bool(near[0]):
+			# over what it stands on, and by enough for its height (a frame on its edge, a post on its foot does not
+			# stand: the landing knocks it over its nearest edge)
+			# (on a line of contacts, a log on its side, it holds only with its weight low over it)
+			var hc := maxf(0.0, cm.y - cy)
+			if (bool(near[3]) and float(near[2]) >= STAND_K * hc) or (not bool(near[3]) and hc < LINE_H):
+				break
+			# knocked over that edge: rolled about it (one roll, not a step a time: the weight is behind the edge till the
+			# crest, and a step a time would rock it back) till its weight is past it, then it settles on from there
+			var u := q - m2
+			if u.length() < 1e-3:
+				u = Vector2(b.x.x, b.x.z) if Vector2(b.x.x, b.x.z).length() > 0.1 else Vector2(1.0, 0.0)
+			u = u.normalized()
+			var ax2 := Vector3.UP.cross(Vector3(u.x, 0.0, u.y)).normalized()
+			var Q2 := Vector3(q.x, cy, q.y)
+			var rolled := false
+			for _r in 40:
+				var R2 := Basis(ax2, TIP_STEP)
+				var b2 := (R2 * b).orthonormalized()
+				var p2 := p + Q2 - R2 * Q2
+				if _gap(b2, p2, pts) < -TIP_EPS * 0.5:
+					break                # (something of it beyond the edge meets the ground first: it rests on that)
+				b = b2
+				p = p2
+				var cm2 := b * com
+				if Vector2(cm2.x - Q2.x, cm2.z - Q2.z).dot(u) > 0.0:
+					rolled = true
+					break
+			if not rolled:
+				break
+			continue
+		elif d.length() < 1e-3:
+			break
+		var axis := Vector3.UP.cross(Vector3(d.x, 0.0, d.y)).normalized()
+		var Q := Vector3(q.x, cy, q.y)
+		# turned about that edge only till its next point comes down onto what is under it (not past: grounding after a
+		# fixed turn lifts the edge it turned on, and the piece walks)
+		var lo_t := 0.0
+		var hi_t := TIP_STEP
+		var R := Basis(axis, hi_t)
+		if _gap((R * b).orthonormalized(), p + Q - R * Q, pts) < -TIP_EPS * 0.5:
+			for _bi in 10:
+				var mid := (lo_t + hi_t) * 0.5
+				var Rm := Basis(axis, mid)
+				if _gap((Rm * b).orthonormalized(), p + Q - Rm * Q, pts) < -TIP_EPS * 0.5:
+					hi_t = mid
+				else:
+					lo_t = mid
+			R = Basis(axis, lo_t)
+			if lo_t < 1e-4:
+				break                  # (it cannot turn there: what it would turn onto is already under it)
+		p += Q - R * Q
+		b = (R * b).orthonormalized()
+	p.y -= _gap(b, p, pts)
+	return [b, p]
+
+
+## a chunk's rest (settle_pose), then checked against its whole underside: where what is under it (a plinth's edge, a
+## step) comes up through the middle of a face its support points do not reach, the point of its underside there is one
+## more support point, and it settles again (at most 3 rounds). Returns [Basis, Vector3]
+func rest_pose(i: int, b: Basis, p: Vector3, push: Vector3 = Vector3.ZERO) -> Array:
+	var rp := KDestructCut.rest_points(chunks[i])
+	var P: PackedVector3Array = (rp["pts"] as PackedVector3Array).duplicate()
+	var com: Vector3 = rp["com"]
+	var to_c := Transform3D(Basis(), -(chunks[i]["aabb"] as AABB).get_center())
+	var tv := KDestructCut.tris(chunks[i])
+	var pose := settle_pose(b, p, P, com, push)
+	for _round in 3:
+		var xf := Transform3D(pose[0], pose[1])
+		var und := KDestructCut.grid(tv, xf * to_c, KDestructCut.GRID_CELL, true)
+		var H: PackedFloat32Array = und["h"]
+		var cell := float(und["cell"])
+		var o: Vector2 = und["o"]
+		var worst: Array = []
+		for j in int(und["nz"]):
+			for k in int(und["nx"]):
+				var hy := H[j * int(und["nx"]) + k]
+				if hy == INF:
+					continue
+				var x := o.x + (k + 0.5) * cell
+				var z := o.y + (j + 0.5) * cell
+				var into := support_at(x, z) - hy
+				if into > TIP_EPS:
+					worst.append([into, Vector3(x, hy, z)])
+		if worst.is_empty():
+			break
+		worst.sort_custom(func(a: Array, c: Array) -> bool: return float(a[0]) > float(c[0]))
+		var inv := xf.affine_inverse()
+		for w_v: Variant in worst.slice(0, 24):
+			P.append(inv * ((w_v as Array)[1] as Vector3))
+		pose = settle_pose(pose[0], pose[1], P, com)
+	_rest_pts[i] = P
+	return pose
+
+
+## is m over the support polygon of the contact points C (x z)? [inside, the nearest point of its edge to m, how far that
+## is (0 for a point or a line), whether it is an area]. A point or a line of contacts holds m within 1 cm of it
+static func support_near(C: PackedVector2Array, m: Vector2) -> Array:
+	if C.size() == 1:
+		return [m.distance_to(C[0]) < 0.01, C[0], 0.0, false]
+	var H := Geometry2D.convex_hull(C)
+	if H.size() > 1 and H[0].is_equal_approx(H[H.size() - 1]):
+		H.remove_at(H.size() - 1)
+	var area := H.size() >= 3
+	var inside := area and Geometry2D.is_point_in_polygon(m, H)
+	if H.size() < 2:
+		H = C
+	var best := Vector2.ZERO
+	var bd := INF
+	var ne := H.size() if area else 1
+	for e in ne:
+		var a: Vector2 = H[e]
+		var c: Vector2 = H[(e + 1) % H.size()]
+		var q := Geometry2D.get_closest_point_to_segment(m, a, c)
+		if m.distance_to(q) < bd:
+			bd = m.distance_to(q)
+			best = q
+	return [inside or (not area and bd < 0.01), best, bd if area else 0.0, area]
 
 
 func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
@@ -721,25 +935,48 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 	var ab: AABB = chunks[i]["aabb"]
 	var mass := float(chunks[i]["mass"])
 	_dust(pivot.position, maxf(ab.size.x, ab.size.z))
-	# where it lies, walked on (floor_at) and, with collision on, a box a body stands on
-	var lie := AABB()
-	var half := ab.size * 0.5
-	var first := true
-	for cx in [-1.0, 1.0]:
-		for cy in [-1.0, 1.0]:
-			for cz in [-1.0, 1.0]:
-				var q := rest_xf * Vector3(half.x * cx, half.y * cy, half.z * cz)
-				lie = AABB(q, Vector3.ZERO) if first else lie.expand(q)
-				first = false
-	_rest[i] = lie
+	# where it lies: its own faces as a heightfield (walked on: floor_at), and what of it is taller than a step over what
+	# is under it (steered round: nav_blocks)
+	var g := KDestructCut.grid(KDestructCut.tris(chunks[i]), rest_xf * Transform3D(Basis(), -ab.get_center()))
+	_grids[i] = g
+	_rest[i] = AABB(g["lo"], (g["hi"] as Vector3) - (g["lo"] as Vector3))
+	var tall := PackedVector2Array()
+	var y0 := INF
+	var cell := float(g["cell"])
+	var o: Vector2 = g["o"]
+	var H: PackedFloat32Array = g["h"]
+	for j in int(g["nz"]):
+		for i2 in int(g["nx"]):
+			var hy := H[j * int(g["nx"]) + i2]
+			if hy == -INF:
+				continue
+			var x0 := o.x + i2 * cell
+			var z0 := o.y + j * cell
+			var sy := support_at(x0 + cell * 0.5, z0 + cell * 0.5)
+			if hy - sy <= STEP:
+				continue
+			y0 = minf(y0, sy)
+			tall.append_array([Vector2(x0, z0), Vector2(x0 + cell, z0), Vector2(x0 + cell, z0 + cell), Vector2(x0, z0 + cell)])
+	if not tall.is_empty():
+		var hull := Geometry2D.convex_hull(tall)
+		if hull.size() > 1 and hull[0].is_equal_approx(hull[hull.size() - 1]):
+			hull.remove_at(hull.size() - 1)
+		_blocks[i] = [hull, y0, float((g["hi"] as Vector3).y)]
+	nav_rev += 1
 	if collide:
 		var body := StaticBody3D.new()
 		body.name = "Rest_%d" % i
 		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		# (a skin of a chunk is thin: its box at least 0.12 m every way, so a foot does not pass through)
-		bs.size = Vector3(maxf(ab.size.x, 0.12), maxf(ab.size.y, 0.12), maxf(ab.size.z, 0.12))
-		cs.shape = bs
+		# its hull from its support points (a post's foot is a foot); a skin of a chunk is thin: then its box, at least
+		# 0.12 m every way, so a foot does not pass through
+		if ab.size.x > 0.06 and ab.size.y > 0.06 and ab.size.z > 0.06:
+			var cp := ConvexPolygonShape3D.new()
+			cp.points = _rest_pts.get(i, KDestructCut.rest_points(chunks[i])["pts"])
+			cs.shape = cp
+		else:
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(maxf(ab.size.x, 0.12), maxf(ab.size.y, 0.12), maxf(ab.size.z, 0.12))
+			cs.shape = bs
 		body.add_child(cs)
 		pivot.add_child(body)
 		s["rest_body"] = body
@@ -768,21 +1005,19 @@ func load_at(_feet: Vector3, _dt: float, _mass: float = 80.0) -> Dictionary:
 	return {}
 
 
-## KRuin's: the highest surface at world (x, z) at or under the feet: here the tops of the fallen chunks (a walker steps
-## up onto debris no higher than STEP over its feet); -INF where none lies
+## KRuin's: the highest surface at world (x, z) at or under the feet: here the fallen chunks' own faces where they lie (a
+## walker steps up onto debris no higher than STEP over its feet; between a piece's posts is the ground); -INF where none
 func floor_at(x: float, z: float, feet_y: float) -> float:
-	if _rest.is_empty():
+	if _grids.is_empty():
 		return -INF
 	var xf := _world_xf()
 	var l := xf.affine_inverse() * Vector3(x, feet_y, z)
 	var best := -INF
-	for i: int in _rest:
-		var lie: AABB = _rest[i]
-		if l.x < lie.position.x or l.x > lie.end.x or l.z < lie.position.z or l.z > lie.end.z:
+	for i: int in _grids:
+		var hy := KDestructCut.grid_at(_grids[i], l.x, l.z)
+		if hy == -INF or hy > l.y + STEP:
 			continue
-		if lie.end.y > l.y + STEP:
-			continue
-		best = maxf(best, (xf * Vector3(l.x, lie.end.y, l.z)).y)
+		best = maxf(best, (xf * Vector3(l.x, hy, l.z)).y)
 	return best
 
 
@@ -791,11 +1026,28 @@ func covers(x: float, z: float) -> bool:
 	if super.covers(x, z):
 		return true
 	var l := _world_xf().affine_inverse() * Vector3(x, 0.0, z)
-	for i: int in _rest:
-		var lie: AABB = _rest[i]
-		if l.x >= lie.position.x and l.x <= lie.end.x and l.z >= lie.position.z and l.z <= lie.end.z:
+	for i: int in _grids:
+		if KDestructCut.grid_at(_grids[i], l.x, l.z) != -INF:
 			return true
 	return false
+
+
+## what a fight's nav steers round (KNav.bake reads it from any ruin that has it): each fallen piece's part taller than a
+## step, as [outline (world, PackedVector3Array), elevation, height] for add_projected_obstruction. Lower debris is not in
+## it: that is walked over (floor_at)
+func nav_blocks() -> Array:
+	var out: Array = []
+	var xf := _world_xf()
+	for i: int in _blocks:
+		var bl: Array = _blocks[i]
+		var pts := PackedVector3Array()
+		for v: Vector2 in (bl[0] as PackedVector2Array):
+			pts.append(xf * Vector3(v.x, float(bl[1]), v.y))
+		if pts.size() < 3:
+			continue
+		var y0 := (xf * Vector3(0.0, float(bl[1]), 0.0)).y
+		out.append([pts, y0 - 0.2, float(bl[2]) - float(bl[1]) + 0.4])
+	return out
 
 
 ## the whole building comes down (KRuin's entry): every chunk but the footing, pushed away from `from`
