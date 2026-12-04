@@ -2429,8 +2429,12 @@ func turn_trunk(rad: float) -> void:
 ## the clip's pose: the right arm reaches it, its elbow toward `pole` (a world direction) if one is given, the hand turned
 ## so the prop lies so; then the left hand takes the prop's support again (_two_hands, at once). A host calls it after
 ## the figure's frame, each frame it wants the prop so (krator/destruct: the shoulder launcher, its pad on the shoulder).
+## `pole_l` (a world direction, optional): the left elbow swung that way about its shoulder-to-wrist line after, the hand
+## kept where and as it holds (an elbow dropped so the forearm comes up under a prop held high, clear of the chin).
+## `support_at` (0..1, optional): where along the prop's support the left hand holds (0 its first point, 1 its second),
+## slid there after _two_hands, its turn kept; below 0, where _two_hands put it.
 ## Returns how far the right wrist fell short, metres (INF with nothing to pose)
-func aim_hold(xf: Transform3D, pole := Vector3.ZERO) -> float:
+func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, support_at := -1.0) -> float:
 	if not skel.has("hands") or not skel["hands"].has("R") or not skel["hands"]["R"].has("arm") or not skeleton.is_inside_tree():
 		return INF
 	var arm: Array = skel["hands"]["R"]["arm"]
@@ -2445,6 +2449,19 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO) -> float:
 	_untwist(int(arm[1]), hand, q)
 	var short := _gp(hand).origin.distance_to(w) * size
 	_two_hands(-1.0)
+	if (pole_l != Vector3.ZERO or support_at >= 0.0) and skel["hands"].has("L") and skel["hands"]["L"].has("arm"):
+		var al: Array = skel["hands"]["L"]["arm"]
+		var hl := int(al[2])
+		var ql := _gp(hl).basis.get_rotation_quaternion()
+		var wl := _gp(hl).origin
+		var sp := _support()
+		if support_at >= 0.0 and sp.size() == 6:
+			var rt := _gp(hand) * gt
+			var p_at := (rt * Vector3(sp[0], sp[1], sp[2])).lerp(rt * Vector3(sp[3], sp[4], sp[5]), clampf(support_at, 0.0, 1.0))
+			wl += p_at - (_gp(hl) * _grip_t("L")).origin
+		var pl_l := (to_skel.basis * pole_l).normalized() if pole_l != Vector3.ZERO else Vector3.ZERO
+		_reach_arm(int(al[0]), int(al[1]), hl, wl, ql, pl_l, 1.0 if pl_l != Vector3.ZERO else 0.0)
+		_untwist(int(al[1]), hl, ql)
 	return short
 
 

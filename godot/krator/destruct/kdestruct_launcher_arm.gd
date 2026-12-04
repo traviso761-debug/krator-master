@@ -17,19 +17,21 @@ extends Node3D
 const KItems := preload("res://krator/items/kitems.gd")
 const ITEM := "ancient_launcher_hand"      # the item's id is the prop's (KInventory.held_want gives KCharFigure.hold ids)
 const PROP_GLB := "res://data/characters/pieces/props/ancient_launcher_hand.glb"
+const PROP_REV := 2       # the model's revision: raise it when KAncientLauncher.handheld() changes (2: the sight on her eye's side)
 const RELOAD := 2.4        # s between rounds (one tube, loaded by hand)
 const AIM_RANGE := 220.0   # m: a look at nothing nearer aims at a point this far out
 # first person: the view model under the camera, the tube's axis right of the eye and below it, its grip VIEW_Z ahead
 # (the venturi behind the eye, out of the view: nothing of it near the camera's near plane is inside the frustum)
-const SHOULDER := Vector3(0.22, -0.3, 0.0)   # the grip (the axis H_AXIS_Y above it)
-const VIEW_Z := -0.5
-const MOUTH := 1.28        # m ahead of the eye the rocket leaves the tube (VIEW_Z and the tube's mouth, 0.78 on)
+const SHOULDER := Vector3(0.25, -0.31, 0.0)   # the grip (the axis H_AXIS_Y above it)
+const VIEW_Z := -0.64
+const MOUTH := 1.42        # m ahead of the eye the rocket leaves the tube (VIEW_Z and the tube's mouth, 0.78 on)
 # third person: the pad's underside (the prop's Shoulder marker) SEAT_UP over the upper arm's head and SEAT_OUT outward
 # of it, on the deltoid, so the tube clears her head; level, along her facing
 const SEAT_UP := 0.075
 const SEAT_OUT := 0.09
-const TRUNK := 0.8         # rad her trunk turns, the left shoulder forward (bladed), for the left hand to reach the forend
-const PAD :=Vector3(0.0, -0.014, -0.2)   # the prop's Shoulder marker: the pad's underside, in its grip frame
+const TRUNK := 1.0         # rad her trunk turns, the left shoulder forward (bladed), for the left hand to reach the forend
+const SUPPORT_AT := 0.7   # the left hand ahead of the forend's middle (GripL is 0.5), further from her chin
+const PAD := Vector3(0.0, -0.014, -0.2)   # the prop's Shoulder marker: the pad's underside, in its grip frame
 
 var rockets: KDestructRockets = null
 var kind := "hole"
@@ -38,6 +40,7 @@ var shots := 0
 var view: Node3D = null     # first person: under the camera
 var laid := Transform3D()   # third person: where the arm last laid the tube's grip frame (world); Transform3D() if not
 var short := 0.0            # how far her right wrist fell short of the grip, metres (aim_hold)
+var drop_elbow := true      # the left elbow dropped under the tube (aim_hold's pole_l); false only to test without it
 var _kick := 0.0
 var _dressed: Node3D = null # the figure's prop instance this arm reskinned and loaded
 
@@ -52,7 +55,9 @@ static func register_item() -> void:
 ## always with `force` (tools/export_ancient_launcher.gd). Plain palette colours, the materials named ancient_<key>;
 ## the arm puts the library's triplanar materials back on the figure's copy (_dress). Returns OK or an error
 static func ensure_prop(force := false) -> int:
-	if not force and FileAccess.file_exists(PROP_GLB):
+	# (a model made before the prop last changed, PROP_REV, is made again: its revision is kept beside it)
+	var rev_path := PROP_GLB.get_basename() + ".rev"
+	if not force and FileAccess.file_exists(PROP_GLB) and FileAccess.get_file_as_string(rev_path).strip_edges() == str(PROP_REV):
 		return OK
 	var h := KAncientLauncher.handheld()
 	for mi in h.find_children("*", "MeshInstance3D", true, false):
@@ -79,6 +84,10 @@ static func ensure_prop(force := false) -> int:
 	if err == OK:
 		err = doc.write_to_filesystem(st, ProjectSettings.globalize_path(PROP_GLB))
 	h.free()
+	if err == OK:
+		var rf := FileAccess.open(rev_path, FileAccess.WRITE)
+		if rf != null:
+			rf.store_string(str(PROP_REV) + "\n")
 	return err
 
 
@@ -197,7 +206,8 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 		var xf := shoulder_lay(fig)
 		if xf != Transform3D() and fig.has_method("aim_hold"):
 			var out := xf.basis.x * -1.0
-			short = float(fig.call("aim_hold", xf, Vector3.DOWN + out * 0.6))
+			# (the right elbow down and out; the left dropped under the tube, so its forearm comes up clear of her chin)
+			short = float(fig.call("aim_hold", xf, Vector3.DOWN + out * 0.6, Vector3.DOWN + xf.basis.z * 0.3 - out * 0.2 if drop_elbow else Vector3.ZERO, SUPPORT_AT if drop_elbow else -1.0))
 			laid = xf
 		_dress(fig)
 	if view == null:

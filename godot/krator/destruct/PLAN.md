@@ -270,7 +270,7 @@ shoulder (83244740c); the tripod stays the crew-served one.
   - calls `KCharFigure.aim_hold(xf, pole)`, which reaches her right arm to that frame (the elbow down and out) and gives the
     left hand the forend again.
   A square stance left the forend out of the left hand's reach: it pulled the right hand 0.12 m off the grip.
-- `tests/destruct/launcher_hold_test.gd` (21 checks):
+- `tests/destruct/launcher_hold_test.gd` (24 checks, with the fixes below):
   - the row and the model; equipped, the figure holds it in both hands, loaded through `hold()` from its model, with its
     markers, its library materials and a round;
   - the right grip frame within 0.009 m of the grip; her fingers closed round the handle (0.02 m); the left hand on the
@@ -282,9 +282,21 @@ shoulder (83244740c); the tripod stays the crew-served one.
   `launcher_carry_test.gd` is renamed and rewritten as this test.
 
 Known, not fixed:
-- The prop's sight pod is on the tube's outer side (its -X, her right), away from her eye: the props session's model.
-- Her left forearm crosses at chin height to reach the forend, 0.024 m clear of her face: a narrow margin for a thick
-  sleeve.
+- Fixed after (the owner: "work on open issues"):
+  - The handheld's sight pod was on the tube's outer side, away from her eye (in the grip frame, +Z forward and +Y up,
+    her left is +X; the model had it at -X). It and the cyan strip are mirrored in `KAncientLauncher.handheld()`. The
+    props branch's later refactor (bcc3fdd44) leaves these lines as they were, so the merge is clean. The sight is now
+    on the face side of the tube, 0.036 m clear of her head.
+  - The prop's model is made again when it is older than `KDestructLauncherArm.PROP_REV` (a `.rev` file beside it).
+  - Her left forearm crossed her chin: measured from the head joint and the skull it looked clear (0.024 m), but a
+    chin point (0.1 m ahead of the head joint) showed it 0.008 m into her chin. Her trunk now turns 1.0 rad (was 0.8),
+    which buys the left arm its reach. `aim_hold` slides the left hand 0.7 of the way along the forend (`support_at`;
+    `_two_hands` left it at the rear end) and drops the left elbow under the tube (`pole_l`). The forearm is now
+    0.027 m clear of the chin, head and skull together; without these it was 0.018 m, the test's negative.
+  - The first-person view model sits further out and to the right (its mouth 1.42 m ahead of the eye).
+  - Seen from below and ahead (`37_fix_hands_under`), her left gauntlet still crosses in front of her mouth: it is about
+    0.13 m out from her chin, as a shooter holds a forend at eye height. Shots `32_fix_1p`, `33_fix_3p_threequarter`,
+    `35_fix_sight_left`, `36_fix_3p_threequarter`, `37_fix_hands_under`, `38_fix_hands_left`.
 - Shots: `25_hold_3p_threequarter`, `28_hold_3p_side`, `29_hold_3p_threequarter_back`, `26_hold_1p`,
   `30_hold_hands_front`, `31_hold_hands_under` (`--demo=launcher-3p --cam-yaw= --cam-dist= --cam-pitch= --focus-y=`).
 - The yard's kit houses exist only in its house demos (`--demo=houses`, `heap`, `launcher`); in the plain yard a round

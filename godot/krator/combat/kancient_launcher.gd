@@ -223,11 +223,11 @@ static func handheld() -> Node3D:
 		spine.append(Vector3(0.0, H_AXIS_Y + _prof_r(outer, z) * ey + 0.003, z))
 		srad.append(0.01 * sin(PI * (0.08 + 0.84 * float(i) / 12.0)))
 	m.sweep("whiteDk", spine, srad, 10)
-	# the cyan strip down the right flank
-	m.box("cyan", Vector3(0.006, 0.014, 0.3), Transform3D(Basis.IDENTITY, Vector3(0.085, H_AXIS_Y, 0.44)))
-	# the sight pod on the left
-	var sp := Vector3(-0.15, H_AXIS_Y + 0.05, 0.04)
-	m.box("bronze", Vector3(0.07, 0.022, 0.06), Transform3D(Basis.IDENTITY, Vector3(-0.105, H_AXIS_Y + 0.035, 0.04)))
+	# the cyan strip down the right flank (in the grip frame, +Z forward and +Y up, her right is -X)
+	m.box("cyan", Vector3(0.006, 0.014, 0.3), Transform3D(Basis.IDENTITY, Vector3(-0.085, H_AXIS_Y, 0.44)))
+	# the sight pod on the left (+X), by her eye with the tube on her right shoulder
+	var sp := Vector3(0.15, H_AXIS_Y + 0.05, 0.04)
+	m.box("bronze", Vector3(0.07, 0.022, 0.06), Transform3D(Basis.IDENTITY, Vector3(0.105, H_AXIS_Y + 0.035, 0.04)))
 	var ps := Transform3D(Basis.from_scale(Vector3(0.75, 0.75, 0.75)), sp)
 	m.lathe("white", [
 		Vector2(0.0, -0.12), Vector2(0.03, -0.12), Vector2(0.042, -0.1), Vector2(0.046, -0.04), Vector2(0.044, 0.06),
