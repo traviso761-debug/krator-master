@@ -58,7 +58,8 @@ func step(dt: float) -> void:
 				if h > b.heat_in[i]:
 					b.heat_in[i] = h
 	for b: KDestructible in buildings:
-		b.step(dt, fire)
+		b._by_world = true
+		b.advance(dt, fire)
 
 
 func blast(at: Vector3, radius: float, force: float) -> Array:

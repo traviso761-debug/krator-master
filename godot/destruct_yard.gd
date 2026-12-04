@@ -3,8 +3,9 @@ extends Node3D
 ## thatch long shelter (islanders), a canvas ridge tent beside it (tents), a mud house (yuni) and a rendered stone house
 ## of two storeys (highlands-rustic), each a KDestructible on one KDestructWorld; and an Iziz centurion (vehicles/mechs).
 ##
-##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram] [--t=<s>] [--until=falling]
-##                                                  [--view=row|shelter|mud|stone|ram] [--shot=<png>]
+##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram|door] [--t=<s>] [--until=falling]
+##                                                  [--view=row|shelter|mud|stone|ram|door] [--shot=<png>]
+## door: a charge at the stone house's front door; the wall chunk it stands in goes, and the kit door falls with it.
 ## fire: a torch to the shelter's thatch at 0 s; blast: an Ancient charge (400 kPa, 4 m) at the stone house's front and a
 ## frag (70 kPa, 7.5 m) at the shelter's; ram: the centurion at a run into the mud house's front wall. The world is stepped
 ## to --t (0.1 s steps), then on until something is falling with --until=falling, then the picture.
@@ -28,6 +29,8 @@ var mech_size := Vector3.ONE
 var mech_speed := 0.0
 var mech_goal_z := 0.0
 var t := 0.0
+var doors: Dictionary = {}       # the buildings' kit doors (KratorKitDoors)
+var door_ents: Dictionary = {}   # building id -> its door entries
 var _args := {}
 var _shot_frames := -1
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--") and a.contains("="):
 			_args[a.substr(2, a.find("=") - 2)] = a.substr(a.find("=") + 1)
+	KDestructParams.on = true            # (the yard opts in to destruction)
 	_stage()
 	hazards = KHazardSet.new()
 	add_child(hazards)
@@ -49,6 +53,7 @@ func _ready() -> void:
 	dw.name = "Destruct"
 	add_child(dw)
 	dw.hazards = hazards
+	doors = KratorKitDoors.create_rig(self, "Doors")
 	var city := KratorMultikitCity.new()
 	for r: Array in ROW:
 		city.only_protos[String(r[0])] = true
@@ -63,6 +68,11 @@ func _ready() -> void:
 		dw.add_child(b)
 		b.take(String(r[0]), city.protos[String(r[0])], {"id": String(r[2]), "xf": Transform3D(Basis(), r[1]), "collide": true}, hazards)
 		dw.buildings.append(b)
+		# its kit doors, tied to the wall chunks they stand in (they fall with them)
+		var ents := KratorKitDoors.add_building_doors(doors, {"id": b.id, "transform": b.transform, "lighting": (b.cut["meta"] as Dictionary).get("lighting", {}),
+			"kit_id": String(r[0]).get_slice(":", 0)}, true)
+		b.attach_doors(doors, ents)
+		door_ents[b.id] = ents
 	var scene := _arg("scene", "before")
 	match scene:
 		"fire":
@@ -82,6 +92,19 @@ func _ready() -> void:
 			fx.blast(at2, 3.0, 3.0, "frag")
 		"ram":
 			_mech()
+		"door":
+			# a charge (400 kPa, 2.5 m) a metre out from the stone house's front door: the wall it stands in goes, and the
+			# door with it
+			var sd := dw.by_id("stone")
+			var de: Array = door_ents.get("stone", [])
+			if not de.is_empty():
+				var rec: Dictionary = (de[0] as Dictionary)["rec"]
+				var p0: Array = rec["p0"]
+				var yaw := float(rec["yaw"])
+				var at3 := Vector3(float(p0[0]), 0.6, float(p0[2])) + Vector3(sin(yaw), 0.0, cos(yaw)) * 1.0
+				sd.door_fell.connect(func(did: String, cid: String): print("destruct_yard: door %s falls with %s" % [did, cid]))
+				dw.blast(at3, 2.5, 400.0)
+				fx.blast(at3, 2.5, 3.0, "explosive")
 	var T := float(_arg("t", "0"))
 	# (fast-forwarded with no frames: the landing dust would all hang in the picture at once)
 	for b: KDestructible in dw.buildings:
@@ -102,6 +125,11 @@ func _ready() -> void:
 			_tick(0.1)
 	_view(_arg("view", "row"))
 	print("destruct_yard: scene %s at %.1f s; %s" % [scene, t, str(dw.buildings.map(func(b): return "%s %d/%d standing, %d burning%s" % [b.id, b.standing_count(), b.chunks.size(), b.burning_count(), " DOWN" if b.down else ""]))])
+	for e_v: Variant in door_ents.get("stone", []):
+		var dn := (e_v as Dictionary)["node"] as Node3D
+		var lf: Array = (e_v as Dictionary)["leaf_nodes"]
+		print("destruct_yard: door %s %s, its leaf at %s, under %s, visible %s" % [(e_v as Dictionary)["id"], "fallen" if bool((e_v as Dictionary).get("broken", false)) else "in place",
+			str((lf[0] as Node3D).global_position.snappedf(0.01)) if not lf.is_empty() else "-", dn.get_parent().name, str(dn.is_visible_in_tree())])
 	if _args.has("shot"):
 		_shot_frames = 90
 
@@ -214,6 +242,10 @@ func _view(v: String) -> void:
 		"ram":
 			cam.position = Vector3(20.0, 7.5, -20.0)
 			cam.look_at(Vector3(9.0, 3.0, -2.0))
+		"door":
+			# the stone house's front (its +z side), from the south east
+			cam.position = Vector3(31.0, 3.2, 13.5)
+			cam.look_at(Vector3(25.6, 1.2, 4.0))
 		_:
 			cam.position = Vector3(2.0, 22.0, -46.0)
 			cam.look_at(Vector3(3.0, 2.0, 0.0))

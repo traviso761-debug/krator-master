@@ -80,9 +80,10 @@ class Pool:
 		return m
 
 
-static func cut(pid: String, proto: Dictionary) -> Dictionary:
-	if _cache.has(pid):
-		return _cache[pid]
+static func cut(pid: String, proto: Dictionary, caps: bool = true) -> Dictionary:
+	var ckey := pid if caps else pid + "#open"
+	if _cache.has(ckey):
+		return _cache[ckey]
 	var meta: Dictionary = proto.get("meta", {})
 	var msurfs: Array = meta.get("surfaces", [])
 	var surfaces: Array = proto.get("surfaces", [])
@@ -142,16 +143,61 @@ static func cut(pid: String, proto: Dictionary) -> Dictionary:
 					sb[si] = []
 				(sb[si] as Array).append_array([i0, i1, i2])
 				tri_total += 1
+	# every edge's use across the whole building (by place): an edge a chunk uses once that another chunk uses too is
+	# where the cut tore the shell, and is capped
+	var edges_all := {}
+	for key0: String in buckets:
+		for si0: int in buckets[key0]["surf"]:
+			var ids0: Array = buckets[key0]["surf"][si0]
+			var V0: PackedVector3Array = (pools[si0] as Pool).v
+			for k0 in range(0, ids0.size(), 3):
+				for e0 in 3:
+					var ek := edge_key(V0[ids0[k0 + e0]], V0[ids0[k0 + (e0 + 1) % 3]])
+					edges_all[ek] = int(edges_all.get(ek, 0)) + 1
 	var chunks: Array = []
 	var keys := buckets.keys()
 	keys.sort()
 	for key: String in keys:
-		chunks.append(_chunk(pid, key, buckets[key], surfaces, msurfs, pools))
+		chunks.append(_chunk(pid, key, buckets[key], surfaces, msurfs, pools, edges_all, caps))
 	_backing(chunks)
 	_supports(chunks)
-	var out := {"pid": pid, "chunks": chunks, "tris": tri_total, "meta": meta}
-	_cache[pid] = out
+	var out := {"pid": pid, "chunks": chunks, "tris": tri_total, "meta": meta, "caps": caps}
+	_cache[ckey] = out
 	return out
+
+
+## an edge by its two ends' places (to the millimetre), either way round: the pair in order as a Basis's first two rows
+## (a Variant compared by value, cheaper to make than a string)
+static func edge_key(a: Vector3, b: Vector3) -> Basis:
+	var ka := (a * 1000.0).round()
+	var kb := (b * 1000.0).round()
+	return Basis(ka, kb, Vector3.ZERO) if ka < kb else Basis(kb, ka, Vector3.ZERO)
+
+
+## the edges of a chunk's triangles where the cut tore it: used once in it, and also by another chunk
+static func torn_edges(tris_v: Array, edges_all: Dictionary) -> Array:
+	var here := {}
+	for k in range(0, tris_v.size(), 3):
+		for e in 3:
+			var ek := edge_key(tris_v[k + e], tris_v[k + (e + 1) % 3])
+			here[ek] = int(here.get(ek, 0)) + 1
+	var out: Array = []
+	for k2 in range(0, tris_v.size(), 3):
+		for e2 in 3:
+			var ek2 := edge_key(tris_v[k2 + e2], tris_v[k2 + (e2 + 1) % 3])
+			if int(here[ek2]) == 1 and int(edges_all.get(ek2, 0)) >= 2:
+				out.append([k2, e2])
+	return out
+
+
+const CAP_SEG := 0.3            # a cap's break face is cut every this many metres along the torn edge, each step rough
+const CAP_MIN := 0.03           # the least depth a break face goes back into the wall (m)
+
+
+## a small, fixed jitter (0..1) for a place: the same place breaks the same way every time
+static func _jit(p: Vector3, salt: int) -> float:
+	var h := hash(Vector3i(roundi(p.x * 200.0), roundi(p.y * 200.0), roundi(p.z * 200.0)) + Vector3i(salt, salt * 3, salt * 7))
+	return float(absi(h) % 10007) / 10006.0
 
 
 static func _key(phase: String, c: Vector3) -> String:
@@ -163,7 +209,7 @@ static func _key(phase: String, c: Vector3) -> String:
 		_:
 			return "wall:%d:%d:%d" % [floori(c.x / CELL), floori(c.z / CELL), floori(c.y / BAND)]
 
-static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msurfs: Array, pools: Array) -> Dictionary:
+static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msurfs: Array, pools: Array, edges_all: Dictionary = {}, caps: bool = true) -> Dictionary:
 	var mesh := ArrayMesh.new()
 	var mix := {}
 	var area := 0.0
@@ -173,6 +219,28 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 	var first := true
 	var sis: Array = (b["surf"] as Dictionary).keys()
 	sis.sort()
+	# where the cut tore it (over all its surfaces), and its box's least extent (how deep a break face can go)
+	var tris_v: Array = []
+	var from: Array = []          # [si, k] per triangle
+	for si0: int in sis:
+		var ids0: Array = b["surf"][si0]
+		var V0: PackedVector3Array = (pools[si0] as Pool).v
+		for k0 in range(0, ids0.size(), 3):
+			tris_v.append_array([V0[ids0[k0]], V0[ids0[k0 + 1]], V0[ids0[k0 + 2]]])
+			from.append([si0, k0])
+	var torn := torn_edges(tris_v, edges_all)
+	var torn_by := {}              # si -> [[k, e]]
+	for te: Array in torn:
+		var fr: Array = from[int(te[0]) / 3]
+		if not torn_by.has(fr[0]):
+			torn_by[fr[0]] = []
+		(torn_by[fr[0]] as Array).append([int(fr[1]), int(te[1])])
+	var box0 := AABB()
+	for q0 in tris_v.size():
+		box0 = AABB(tris_v[q0], Vector3.ZERO) if q0 == 0 else box0.expand(tris_v[q0])
+	var least := minf(box0.size.x, minf(box0.size.y, box0.size.z))
+	var capped := 0
+	var cap_tris := 0
 	for si: int in sis:
 		var ids: Array = b["surf"][si]
 		var pool: Pool = pools[si]
@@ -222,6 +290,35 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 			mass += a * float(m["thick"]) * float(m["density"])
 		else:
 			mix["~" + cls] = float(mix.get("~" + cls, 0.0)) + a
+		# its torn edges capped: a break face back into the wall, in this surface's own material
+		if caps and torn_by.has(si):
+			var depth_cls := float(KDestructParams.mat(cls)["thick"])
+			# (a wall drawn as two faces: each face's cap goes half way back; a single sheet: its class's thickness)
+			var depth := depth_cls if least < 0.06 else minf(depth_cls, least * 0.5 + 0.02)
+			depth = maxf(depth, CAP_MIN)
+			var tgt := {"v": out_v, "n": out_n, "t": out_t, "c": out_c, "uv": out_uv, "uv2": out_uv2, "i": out_i}
+			out_v = PackedVector3Array()
+			out_n = PackedVector3Array()
+			out_t = PackedFloat32Array()
+			out_c = PackedColorArray()
+			out_uv = PackedVector2Array()
+			out_uv2 = PackedVector2Array()
+			out_i = PackedInt32Array()
+			for te2: Array in torn_by[si]:
+				var k := int(te2[0])
+				var e := int(te2[1])
+				var ia: int = ids[k + e]
+				var ib: int = ids[k + (e + 1) % 3]
+				var ic: int = ids[k + (e + 2) % 3]
+				cap_tris += _cap(pool, ia, ib, ic, depth, tgt)
+				capped += 1
+			out_v = tgt["v"]
+			out_n = tgt["n"]
+			out_t = tgt["t"]
+			out_c = tgt["c"]
+			out_uv = tgt["uv"]
+			out_uv2 = tgt["uv2"]
+			out_i = tgt["i"]
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = out_v
@@ -250,7 +347,7 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 	for c2: String in mix:
 		var cc := c2.trim_prefix("~")
 		var share := float(mix[c2]) / maxf(area, 1e-4)
-		var ign := float(KDestructParams.mat(cc)["ign_s"])
+		var ign := float(KDestructParams.mat(cc)["ign_min"])
 		if ign > 0.0 and (share >= 0.2 or (area < 1e-3)) and ign < fastest:
 			fastest = ign
 			burn_cls = cc
@@ -265,7 +362,96 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 			plan = clip
 	return {"id": pid + "/" + key, "key": key, "plan": plan, "phase": String(b["phase"]), "aabb": box, "area": area, "mass": mass,
 		"cls": cls_main, "burn_cls": burn_cls, "mix": mix, "mesh": mesh, "tris": tris, "under": [], "beside": [],
-		"ground": false, "cost0": -1}
+		"ground": false, "cost0": -1, "torn": torn.size(), "capped": capped, "cap_tris": cap_tris}
+
+
+## a break face on a torn edge a..b of triangle (a, b, c): the edge cut into CAP_SEG steps, each step's inner point set
+## back into the wall by `depth` (roughly, by place) and in from the edge a little, so the face is rough and sits inset;
+## the triangles appended to tgt's arrays (packed arrays: written back by the caller). Returns how many
+static func _cap(pool: Pool, ia: int, ib: int, ic: int, depth: float, tgt: Dictionary) -> int:
+	var pa: Vector3 = pool.v[ia]
+	var pb: Vector3 = pool.v[ib]
+	var pc: Vector3 = pool.v[ic]
+	var ed := pb - pa
+	var L := ed.length()
+	if L < 1e-4:
+		return 0
+	# the face's outward normal (the pack's normals; else the winding's, Godot's fronts being clockwise)
+	var nf := -(pb - pa).cross(pc - pa)
+	if pool.has_n:
+		var ns := pool.n[ia] + pool.n[ib] + pool.n[ic]
+		if ns.length_squared() > 1e-8:
+			nf = ns
+	if nf.length_squared() < 1e-10:
+		return 0
+	nf = nf.normalized()
+	# out of the chunk across the edge, in the face's plane
+	var out := ed.cross(nf).normalized()
+	if out.dot((pa + pb) * 0.5 - (pa + pb + pc) / 3.0) < 0.0:
+		out = -out
+	var segs := maxi(1, ceili(L / CAP_SEG))
+	# (packed arrays out of a Dictionary are copies: taken out here, written back at the end)
+	var V: PackedVector3Array = tgt["v"]
+	var NN: PackedVector3Array = tgt["n"]
+	var TT: PackedFloat32Array = tgt["t"]
+	var CC: PackedColorArray = tgt["c"]
+	var UV: PackedVector2Array = tgt["uv"]
+	var UV2: PackedVector2Array = tgt["uv2"]
+	var I: PackedInt32Array = tgt["i"]
+	# (and the Dictionary's hold dropped, so the appends write in place, not copy-on-write each time)
+	for k0: String in ["v", "n", "t", "c", "uv", "uv2", "i"]:
+		tgt[k0] = null
+	var base := V.size()
+	var ua: Vector2 = pool.uv[ia] if pool.has_uv else Vector2.ZERO
+	var ub: Vector2 = pool.uv[ib] if pool.has_uv else Vector2.ZERO
+	for j in segs + 1:
+		var f := float(j) / float(segs)
+		var p := pa.lerp(pb, f)
+		var r1 := _jit(p, 1)
+		var r2 := _jit(p, 2)
+		var r3 := _jit(p, 3)
+		# (the ends stay on the edge's own line back, so the next edge's face meets this one)
+		var end := j == 0 or j == segs
+		var q := p - nf * depth * (0.75 + 0.5 * r1) - out * (0.0 if end else 0.015 + 0.05 * r2) + ed / L * ((r3 - 0.5) * 0.08 if not end else 0.0)
+		for pt: Vector3 in [p, q]:
+			V.append(pt)
+			if pool.has_n:
+				NN.append(out)
+			if pool.has_t:
+				var tt := ed / L
+				TT.append_array([tt.x, tt.y, tt.z, 1.0])
+			if pool.has_c:
+				CC.append(pool.c[ia].lerp(pool.c[ib], f))
+			if pool.has_uv:
+				# (the face takes the wall's texture where it tore, run back over the depth)
+				var u := ua.lerp(ub, f)
+				UV.append(u if pt == p else u + Vector2(0.0, depth * 0.5))
+			if pool.has_uv2:
+				UV2.append(pool.uv2[ia].lerp(pool.uv2[ib], f))
+	tgt["v"] = V
+	tgt["n"] = NN
+	tgt["t"] = TT
+	tgt["c"] = CC
+	tgt["uv"] = UV
+	tgt["uv2"] = UV2
+	var n := 0
+	for j2 in segs:
+		var p0 := base + j2 * 2
+		var q0 := p0 + 1
+		var p1 := p0 + 2
+		var q1 := p0 + 3
+		for tri: Array in [[p0, p1, q1], [p0, q1, q0]]:
+			var a: Vector3 = V[tri[0]]
+			var b2: Vector3 = V[tri[1]]
+			var c2: Vector3 = V[tri[2]]
+			# (front clockwise: its cross product against the face's outward direction)
+			if (b2 - a).cross(c2 - a).dot(out) > 0.0:
+				I.append_array([tri[0], tri[2], tri[1]])
+			else:
+				I.append_array([tri[0], tri[1], tri[2]])
+			n += 1
+	tgt["i"] = I
+	return n
 
 
 ## a render is a skin: a chunk whose structural class is plaster or paint stands on what the building's walls are built

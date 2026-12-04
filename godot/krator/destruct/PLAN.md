@@ -125,51 +125,107 @@ rendered wall's structure is the wall under the render (`KDestructCut._backing`)
 tiled roof (`ign_heat`, the least heat a class catches from); a fast-forwarded scene with no frames shows every
 landing's dust at once (`dust_on`).
 
-Not yet: 5 (`KDestructWorld.swap_lot` is written, not run in a settlement); a fight test with a KDestructible through
-`kparty_combat.add_ruin`; a door falling with its wall; debris that is walked on (fallen chunks have no collision,
-only the rubble record).
+Then (2026-12-04, the coordinator's four):
+- **5, a settlement through the swap: the Party Yard.**
+  - `party_yard.gd houses()` sets out three kit houses as a settlement's lots: islanders shelter, Yuni mud house,
+    Highland stone house. It uses `KratorMultikitCity.build_plan`, so they are MultiMesh batches, and
+    `KDestructWorld.swap_lot` turns each into a KDestructible. Each is given to the fight by `add_ruin`, and their kit
+    doors go in a KratorKitDoors rig.
+  - `--demo=houses`: raiders come in round them; an incendiary sets the shelter burning, and a frag goes off at the mud
+    house.
+  - GPU shots at 14 s and 70 s, inspected: the shelter burns, and by 70 s its thatch and walls lie flat round the
+    standing frame. The mud house holds against a frag, as the test says earth does.
+- **The fight test: `tests/destruct/destruct_fight_test.gd`.**
+  - The houses are in the fight as ruins, and a raider comes in round their walls, never through them.
+  - The fight's own frag breaks the timber wall; the same frag breaks no masonry of the stone house.
+  - An incendiary's burning ground lights the shelter; one 25 m off lights nothing.
+  - The mud house, pushed over, crushes Kiri against it.
+  - A fighter stands on its debris.
+  - For the incendiary: a hazard's burn dose now heats the chunks at its foot (`FIRE.hazard_burn`, proposed: a dose of
+    3/s is full heat, the incendiary's own burning ground).
+- **A door falls with its wall: `KDestructible.attach_doors(rig, entries)`.**
+  - Each kit door is tied to the wall chunk nearest its leaf.
+  - When that chunk breaks, the door leaves the rig: it no longer opens and loses its collision. It topples outward
+    from its frame on a pivot of its own and lies flat. `door_fell(door_id, chunk_id)` is sent.
+  - `destruct_yard.tscn --scene=door`: GPU shots before and falling, with the leaf on the doorstep, inspected.
+- **Walkable debris.**
+  - A landed chunk tips over onto its broadest face (a slab does not stand on its edge), over 0.35 s.
+  - `floor_at` gives the top of what lies there, a step up at most (KRuin.STEP), so the fight's `stand_y` stands
+    fighters on it, and `covers` takes in the debris.
+  - With collision on, each piece lying is a StaticBody box under its pivot.
+- A building stepped by a KDestructWorld ignores the fight's own `KRuin.step(dt)` call, so it is not stepped twice.
+  The world steps it on after the fight ends, so a fire goes on burning.
+
+Known, not fixed:
+- A chunk's box is laid flat, not its mesh, so a chunk with posts sticking out of its wall lies on its posts like a table
+  (the stone house's balcony brackets).
+- A door torn out lies just past its doorstep, and may meet the steps there.
+- Debris taller than a step is not climbed; it is walked through, with the rubble record's cost on it. Fallen chunks
+  are not obstacles in the nav bake.
 
 ## Proposed numbers (to the Sim master)
 
-All in `kdestruct_params.gd` (`KDestructParams`, `STATUS := "proposed"`, the switch `KDestructParams.on`, `adopt(dict)`
-for adopted values). Per material class (KratorWeather's):
+All in `kdestruct_params.gd`. The Sim master ruled them on 2026-12-04: they are its registry's `destruct.*` (8bf529895
+on claude/sim-master-1203), `STATUS := "adopted"`. `KDestructParams.on` is off by default and a host turns it on. At
+integration they are read from `KParams.value("destruct.*")` and `adopt()` goes.
 
-| class | thick m | kg/m3 | rupture kPa | break J/m2 | slack | ign_heat | ign_s | fuel_s | burn /s |
+The fire runs on the game clock, like needs and wounds. One real second at 1x is 0.5 game minutes
+(`game_min_per_s`), times the host's clock step (`clock_rate`), so a 5x clock burns five times as fast in real time,
+and the look at 1x is unchanged.
+
+Per material class (KratorWeather's):
+
+| class | thick m | kg/m3 | rupture kPa | break J/m2 | slack | ign_heat | ign_min | fuel_min | burn /min |
 |---|---|---|---|---|---|---|---|---|---|
 | stone, paving | 0.4, 0.3 | 2300, 2200 | 120 | 30000 | 0 | never | | | |
-| brick | 0.3 | 1900 | 90 | 15000 | 0 | never | | | |
+| brick | 0.3 | 1900 | 70 | 15000 | 0 | never | | | |
 | earth (mud brick, rammed) | 0.4 | 1700 | 60 | 10000 | 0 | never | | | |
 | plaster, painted (a skin: stands on the wall's backing class) | 0.15 | 1400 | 40 | 5000 | 0 | never | | | |
-| wood | 0.1 | 600 | 25 | 4000 | 1 | 0.35 | 12 | 90 | 0.02 |
-| furniture | 0.05 | 600 | 15 | 1500 | 1 | 0.3 | 8 | 60 | 0.03 |
-| plain (no family named) | 0.1 | 900 | 30 | 5000 | 1 | 0.4 | 20 | 60 | 0.015 |
-| roof (tile or slate on battens) | 0.08 | 1200 | 15 | 2500 | 1 | 0.7 | 20 | 70 | 0.012 |
-| thatch | 0.25 | 150 | 8 | 500 | 1 | 0.15 | 2 | 35 | 0.05 |
-| cloth (canvas, hide, felt) | 0.005 | 600 | 3 | 100 | 0 | 0.1 | 1 | 15 | 0.12 |
+| wood | 0.1 | 600 | 25 | 4000 | 1 | 0.35 | 6 | 45 | 0.04 |
+| furniture | 0.05 | 600 | 15 | 1500 | 1 | 0.3 | 4 | 30 | 0.06 |
+| plain (no family named) | 0.1 | 900 | 30 | 5000 | 1 | 0.4 | 10 | 30 | 0.03 |
+| roof (tile or slate on battens) | 0.08 | 1200 | 15 | 2500 | 1 | 0.7 | 10 | 35 | 0.024 |
+| thatch | 0.25 | 150 | 8 | 500 | 1 | 0.15 | 1 | 17.5 | 0.1 |
+| cloth (canvas, hide, felt) | 0.005 | 600 | 3 | 100 | 0 | 0.1 | 0.5 | 7.5 | 0.24 |
 | metal | 0.01 | 7800 | 200 | 40000 | 2 | never | | | |
 | glazed (glass, glazed tile) | 0.01 | 2500 | 4 | 300 | 0 | never | | | |
 
-Fire: a burning chunk heats what touches it 0.6; radiant 0.6 x (1 - d/14 m)^2 to other buildings (KBurnable's 14 m);
-a burning ground cell 1.0 and a smouldering one 0.25 to a chunk whose foot is within 2 m of the ground; out of the heat
-a chunk cools 0.1 a second. A body with no mass: its box x 450 kg/m3 (the centurion, 4 x 7 x 4.2 m: 52.7 t). Crush on
-landing: 0.5 x sqrt(mass x speed). Blast force is read as kPa at the centre: kparty_combat's mine numbers (frag 70,
-incendiary 55, stun 15, cryo 20) stay as they are.
+Fire:
+- A burning chunk heats what touches it by 0.6.
+- Radiant heat to other buildings is 0.6 x (1 - d/14 m)^2 (KBurnable's 14 m).
+- A burning ground cell gives 1.0 and a smouldering one 0.25, to a chunk whose foot is within 2 m of the ground.
+- Out of the heat a chunk cools 0.2 a game minute.
+- A hazard's burn dose of 3 a second (an incendiary's burning ground) is full heat on a chunk at its foot
+  (`hazard_burn`, proposed, sent with this milestone).
 
-What they give (the headless test, `tests/destruct/destruct_test.gd`): a frag 2 m off a timber wall breaks 14 chunks
-and none of a stone one; a 400 kPa charge holes the stone house's ground floor and the wall over it falls; a 10 t walker
-at 3.6 m/s goes through a timber wall at 3.3 m/s, and at 2.2 m/s stops at stone; a thatch roof burns through at 20 s,
-its timber at 70 s, a canvas tent 6 m off catches in 5 s, the stone house beside it chars and stands; the 52.7 t
-centurion at a run goes through the mud house, which loses 28 of its 36 chunks.
+Bodies, crush and blasts:
+- `break_j` is spent by the body's ½ m v² over its cross-section (the face its box meets).
+- A body with no mass is its box x 450 kg/m3: the centurion, 4 x 7 x 4.2 m, is 52.7 t. This is a fallback; walkers
+  should carry their own mass.
+- Crush on landing is 0.5 x sqrt(mass x speed). It is kept for now; debris on bodies moves to the Sim master's harm
+  model from kinetic energy.
+- Blast force is read as kPa at the centre. kparty_combat's mine numbers (frag 70, incendiary 55, stun 15, cryo 20)
+  stay as they are.
 
+What they give (the headless test, `tests/destruct/destruct_test.gd`):
+- A frag 2 m off a timber wall breaks 14 chunks, and none of a stone one.
+- A 400 kPa charge holes the stone house's ground floor, and the wall over it falls.
+- A 10 t walker at 3.6 m/s goes through a timber wall at 3.3 m/s, and at 2.2 m/s stops at stone.
+- A thatch roof burns through at 20 s and its timber at 70 s (1x).
+- A canvas tent 6 m off catches in 5 s; the stone house beside it chars and stands.
+- The 52.7 t centurion at a run goes through the mud house, which loses 28 of its 36 chunks.
 ## Content gaps
 
-- Open-shell broken edges. A chunk is a piece of the kit's shell, so where it breaks off you see into the wall: there
-  is no thickness and no inside face. The owner picks one of two fixes:
-  - (a) Caps generated at cut time. KDestructCut closes each chunk's cut boundary with a slab as thick as its
-    class's `thick`, rough-edged, in the chunk's own material. This costs no content and works for every kit, but
-    every break looks alike.
-  - (b) Authored fracture pieces. Per culture: jambs, splintered beam ends and broken brick courses, placed along the
-    open edge. These look better but are content to make.
-  (a) first and (b) as an upgrade is possible.
+- Open-shell broken edges: **done by (a), the owner's choice (2026-12-04).** Caps are generated at cut time.
+  - `KDestructCut._cap` closes every torn edge: an edge a chunk uses once and another chunk also uses.
+  - The cap is a break face back into the wall, in that surface's own material and texture. Its depth is the class's
+    `thick`, or half the chunk's thinnest extent for a wall drawn as two faces.
+  - The face is cut every 0.3 m, each step's inner point set back and inset roughly by place, so it is rough and sits
+    a little inside the edge. Caps are cached with the cut.
+  - Tested: every torn edge of the mud house and the shelter is met by a break face, and the open cut fails the same
+    check.
+  - A GPU shot of the centurion's hole through the mud house was inspected (`11_mech_hole_caps_*`).
+  - Cost: the stone house's cut went from 82 ms to about 400 ms, once per prototype.
+  - Option (b), authored fracture pieces per culture, stays open as an upgrade.
 - Rubble heaps per culture (brick, stone, mud, timber), to stand in for the fallen chunks once they settle.
 - Dust and debris particles beyond KCombatFx's puffs; fire, crack, crash and dust cues for the audio session.

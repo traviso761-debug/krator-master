@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -76,6 +76,8 @@ var _step := 0
 var _shot_at := -1.0
 var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
 static var _trade_cache: Dictionary = {}
+var houses_dw: KDestructWorld = null       # the yard's destructible houses (houses(): krator/destruct), stepped each frame
+var house_doors: Dictionary = {}           # their kit doors (KratorKitDoors), which fall with their walls
 
 
 func _ready() -> void:
@@ -542,6 +544,51 @@ func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	return out
 
 
+## three kit houses in the south of the yard between the gate and the sisters, set out as a settlement sets out its lots
+## (KratorMultikitCity.build_plan, MultiMesh batches), each then swapped for a KDestructible (KDestructWorld.swap_lot)
+## and given to the fight as a ruin: its walls are in the fight's paths, a blast or burning ground hurts it, its debris
+## crushes and is walked on; its doors fall with their walls. Returns the KDestructWorld (null when the packs are missing)
+const HOUSES := [["islanders", "ie-shelter-long", Vector3(-11.0, 0.0, 11.0), 0.0, "shelter"], ["yuni", "poor_mud_house", Vector3(2.0, 0.0, 12.0), 0.0, "mud"],
+	["highlands-rustic", "hl_rus_wynd_house_a", Vector3(13.5, 0.0, 11.0), 0.0, "stone"]]
+
+
+func houses() -> KDestructWorld:
+	if houses_dw != null:
+		return houses_dw
+	KDestructParams.on = true            # (the yard opts in to destruction)
+	var city := KratorMultikitCity.new()
+	city.enable_lighting = false
+	var lots: Array = []
+	for h: Array in HOUSES:
+		city.only_protos["%s:%s#0" % [h[0], h[1]]] = true
+		var at: Vector3 = h[2]
+		lots.append({"id": h[4], "kit": h[0], "key": h[1], "v": 0, "x": at.x, "y": at.y, "z": at.z, "ry": h[3]})
+	var town := city.build_plan({"lots": lots})
+	town.name = "Houses"
+	add_child(town)
+	houses_dw = KDestructWorld.new()
+	houses_dw.name = "Destruct"
+	add_child(houses_dw)
+	houses_dw.hazards = combat.get("hazards") as KHazardSet
+	house_doors = KratorKitDoors.create_rig(self, "HouseDoors")
+	var g: Variant = party.get("ground_y")
+	for L: Dictionary in lots:
+		var pid := "%s:%s#0" % [L["kit"], L["key"]]
+		var xf := KratorMultikitCity._lot_transform(L)
+		var b := houses_dw.swap_lot(city, town.get_node("Buildings"), pid, xf, String(L["id"]),
+			{"collide": true, "ground_fn": g if g is Callable else Callable()})
+		if b == null:
+			push_warning("party_yard: %s not in the packs (link godot/data/kits)" % pid)
+			continue
+		combat.call("add_ruin", b)
+		var meta: Dictionary = b.cut["meta"]
+		var doors := KratorKitDoors.add_building_doors(house_doors, {"id": b.id, "transform": xf, "lighting": meta.get("lighting", {}),
+			"kit_id": String(L["kit"])}, true)
+		b.attach_doors(house_doors, doors)
+		ids["house_" + b.id] = b
+	return houses_dw
+
+
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
 	# a ruin the leader stands in is cut away above its storey, so the camera sees the floor it is on
@@ -989,6 +1036,9 @@ func _process(dt: float) -> void:
 		combat.call("step", dt)
 		law.call("step", dt)
 		captives.call("step", dt)
+		if houses_dw != null:
+			houses_dw.step(dt)
+			KratorKitDoors.tick(house_doors, dt)
 		if party_seats != null:
 			party_seats.call("step", dt, vel)
 		_step_waves()
@@ -1346,6 +1396,26 @@ func _run_demo(dt: float) -> void:
 			if _step == 2 and _t > 7.4:
 				_step = 3
 				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-2.0, 0.0, 0.0))
+		"houses":
+			# three kit houses between the gate and the sisters (houses(): krator/destruct), raiders coming in round them; at
+			# 3 s an incendiary at the timber shelter's north wall, at 4 s a frag at the mud house's. --blast-t: the
+			# picture's second (the shelter's thatch catches in a few seconds, its timber burns through at about a minute)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				raid(3, YARD - 2.0)
+				cam_dist = 21.0
+				cam_yaw = PI - 0.3
+				cam_pitch = -0.36
+				_shot_at = _t + _blast_t
+			if _step == 1 and _t > 3.0 and ids.has("house_shelter"):
+				_step = 2
+				var sh := ids["house_shelter"] as KDestructible
+				combat.call("incendiary", sh.global_position + Vector3(0.0, 0.0, -sh.d * 0.5 - 1.2))
+			if _step == 2 and _t > 4.0 and ids.has("house_mud"):
+				_step = 3
+				var sn := ids["house_mud"] as KDestructible
+				combat.call("explode_load", "frag", sn.global_position + Vector3(0.0, 0.5, -sn.d * 0.5 - 1.0))
 		"valley":
 			# one of the Ancient's Valley's open towers as the page made it (godot/data/valley/climbs.json: the reed skeleton,
 			# weak floors on its second and third storeys), set down south of the yard: the sisters on its second storey (Kiri

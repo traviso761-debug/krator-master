@@ -12,8 +12,8 @@ extends KRuin
 ##   ram(at, dir, mass, speed, r, h)   a body's 1/2 m v^2 against the chunks in its path (break_j x the face it meets);
 ##                                it breaks through while its energy lasts and goes on slower, or stops at the wall
 ##   fire                         a burning cell under a low chunk, a burning chunk touching it, another building's radiant
-##                                heat (heat_in, set by KDestructWorld); a chunk catches after ign_s of full heat, burns
-##                                for fuel_s, losing `burn` of its structure a second; stone only chars
+##                                heat (heat_in, set by KDestructWorld); a chunk catches after ign_min of full heat, burns
+##                                for fuel_min, losing `burn` of its structure a game minute; stone only chars
 ##   support                      a chunk stands while its support cost (free up through what holds it, one a sideways
 ##                                hop) is at most what it was whole plus its material's slack; else it falls
 ## A broken chunk falls (gravity, spin, a push from its cause), and lies where its rotated box meets the ground; landing
@@ -27,6 +27,7 @@ extends KRuin
 
 signal chunk_broke(chunk_id: String, cause: String)
 signal ignited(chunk_id: String)
+signal door_fell(door_id: String, chunk_id: String)
 
 const CHAR := preload("res://shaders/fire_char_overlay.gdshader")
 const NAV_MIN_H := 1.0          # a wall chunk this tall standing on the ground floor is an obstacle to paths
@@ -51,6 +52,10 @@ var _doors: Array = []          # local door rects: [{c: Vector3, w, h, yaw}]
 var looks := DisplayServer.get_name() != "headless"   # flames, smoke and dust drawn (off headless)
 var dust_on := true             # a host fast-forwarding (no frames to clear it) turns the landing dust off
 var _fx: Dictionary = {}         # chunk index -> [flame, smoke, light]
+var _by_world := false          # stepped by a KDestructWorld: the fight's own KRuin.step(dt) call is then passed over
+var _door_rig: Dictionary = {}  # the KratorKitDoors rig its doors are in (attach_doors)
+var _door_of: Dictionary = {}   # chunk index -> [door entry]: the doors in that chunk's wall, which fall with it
+var _rest: Dictionary = {}      # chunk index -> AABB (local): where a landed chunk lies, walked on (floor_at)
 const SMOKE := [Color(0.16, 0.14, 0.12, 0.0), Color(0.2, 0.18, 0.16, 0.55), Color(0.3, 0.29, 0.28)]
 const DUST := [Color(0.55, 0.5, 0.42, 0.0), Color(0.5, 0.46, 0.4, 0.5), Color(0.45, 0.42, 0.38)]
 
@@ -270,6 +275,8 @@ func ram(at: Vector3, dir: Vector3, mass: float, speed: float, r: float, h: floa
 ## set chunks within `radius` of world `at` alight (a torch, an incendiary's splash), the ones that can burn
 func ignite(at: Vector3, radius: float) -> int:
 	var n := 0
+	if not KDestructParams.on:
+		return 0
 	var l := _world_xf().affine_inverse() * at
 	for i in chunks.size():
 		if String(st[i]["state"]) != "standing" or bool(st[i]["burning"]) or bool(st[i]["burnt"]):
@@ -284,7 +291,7 @@ func ignite(at: Vector3, radius: float) -> int:
 func _catch(i: int) -> void:
 	var m := KDestructParams.mat(String(chunks[i]["burn_cls"]))
 	st[i]["burning"] = true
-	st[i]["fuel"] = float(m["fuel_s"])
+	st[i]["fuel"] = float(m["fuel_min"])
 	_fire_on(i)
 	ignited.emit(chunks[i]["id"])
 
@@ -357,7 +364,14 @@ func burning_count() -> int:
 
 # ---- each frame -------------------------------------------------------------------------------------------------------
 
+## KRuin's entry (the fight calls it for each of its ruins): passed over when a KDestructWorld steps this building
 func step(dt: float, fire: KFireFX = null) -> void:
+	if _by_world:
+		return
+	advance(dt, fire)
+
+
+func advance(dt: float, fire: KFireFX = null) -> void:
 	_t += dt
 	if KDestructParams.on:
 		_fire_step(dt, fire)
@@ -368,13 +382,22 @@ func step(dt: float, fire: KFireFX = null) -> void:
 
 func _fire_step(dt: float, fire: KFireFX) -> void:
 	var F := KDestructParams.FIRE
+	# (the fire runs on the game clock: game minutes this step, at the host's clock rate)
+	var gm := KDestructParams.game_min(dt)
 	var xf := _world_xf()
 	var any_heat := fire != null and fire.on
+	# the hazards' burn (an incendiary's burning ground, a fire or lava record): their records that burn, once a step
+	var hz_burn: Array = []
+	if hazards != null:
+		for r_v: Variant in hazards.records:
+			var kind := String(KHazard.of(r_v)["kind"])
+			if kind in ["heat", "fire", "lava"]:
+				hz_burn.append(r_v)
 	var burning_now: Array = []
 	for i in chunks.size():
 		if bool(st[i]["burning"]) and String(st[i]["state"]) == "standing":
 			burning_now.append(i)
-	if not any_heat and burning_now.is_empty():
+	if not any_heat and burning_now.is_empty() and hz_burn.is_empty():
 		var any_in := false
 		for v in heat_in:
 			if v > 0.0:
@@ -384,7 +407,7 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 			# cooling only
 			for i in chunks.size():
 				if float(st[i]["warm"]) > 0.0:
-					st[i]["warm"] = maxf(0.0, float(st[i]["warm"]) - float(F["cool"]) * dt)
+					st[i]["warm"] = maxf(0.0, float(st[i]["warm"]) - float(F["cool"]) * gm)
 			return
 	for i in chunks.size():
 		var s: Dictionary = st[i]
@@ -397,6 +420,14 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 			var c := xf * ab.get_center()
 			var fs: String = fire.state(c.x, c.z)["fire"]
 			heat = maxf(heat, float(F["ground_burning"]) if fs == "burning" else (float(F["ground_smoulder"]) if fs == "smouldering" else 0.0))
+		if not hz_burn.is_empty() and ab.position.y <= lo_y + float(F["ground_h"]):
+			# (at the chunk's foot, half a metre up: where burning ground reaches it)
+			var c2 := ab.get_center()
+			var hp_w := xf * Vector3(c2.x, ab.position.y + 0.5, c2.z)
+			for r2_v: Variant in hz_burn:
+				var b_dose := float(KHazard.doses(r2_v, hp_w, hazards.t).get("burn", 0.0))
+				if b_dose > 0.0:
+					heat = maxf(heat, clampf(b_dose / float(F["hazard_burn"]), 0.0, 1.0))
 		for j: int in burning_now:
 			if j == i:
 				heat = maxf(heat, 1.0)
@@ -406,21 +437,21 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 		var m_b := KDestructParams.mat(String(ch["burn_cls"])) if String(ch["burn_cls"]) != "" else {}
 		# (it warms towards catching only under heat it can catch from: radiant heat does not light a tiled roof)
 		if heat > 0.0 and not m_b.is_empty() and heat >= float(m_b["ign_heat"]):
-			s["warm"] = float(s["warm"]) + heat * dt
+			s["warm"] = float(s["warm"]) + heat * gm
 		else:
-			s["warm"] = maxf(0.0, float(s["warm"]) - float(F["cool"]) * dt)
-		if not bool(s["burning"]) and not bool(s["burnt"]) and not m_b.is_empty() and float(s["warm"]) >= float(m_b["ign_s"]):
+			s["warm"] = maxf(0.0, float(s["warm"]) - float(F["cool"]) * gm)
+		if not bool(s["burning"]) and not bool(s["burnt"]) and not m_b.is_empty() and float(s["warm"]) >= float(m_b["ign_min"]):
 			_catch(i)
 		if bool(s["burning"]):
-			s["fuel"] = float(s["fuel"]) - dt
-			s["hp"] = float(s["hp"]) - float(m_b["burn"]) * dt
-			s["char"] = minf(1.0, float(s["char"]) + dt / maxf(float(m_b["fuel_s"]), 1.0) * 1.5)
+			s["fuel"] = float(s["fuel"]) - gm
+			s["hp"] = float(s["hp"]) - float(m_b["burn"]) * gm
+			s["char"] = minf(1.0, float(s["char"]) + gm / maxf(float(m_b["fuel_min"]), 0.5) * 1.5)
 			if float(s["fuel"]) <= 0.0:
 				s["burning"] = false
 				s["burnt"] = true
 				_fire_off(i)
 		elif heat > 0.0:
-			s["char"] = minf(0.6, float(s["char"]) + heat * dt * 0.01)
+			s["char"] = minf(0.6, float(s["char"]) + heat * gm * 0.02)
 		_look(i, heat)
 		if float(s["hp"]) <= 0.0:
 			_break(i, "fire", Vector3(0.0, 0.3, 0.0))
@@ -466,6 +497,96 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	var spin := Vector3(h1 * 2.4, h2 * 0.8, -h1 * 1.6) + Vector3(vel.z, 0.0, -vel.x) * 0.25
 	_falling_c.append({"i": i, "pivot": pivot, "vel": vel, "spin": spin})
 	_support_dirty = true
+	_doors_fall(i, pivot)
+
+
+# ---- doors: a kit door in a wall falls with the wall's chunk ----------------------------------------------------------
+
+## the building's doors as KratorKitDoors made them (add_building_doors' entries, in `rig`): each tied to the standing wall
+## chunk nearest its leaf's middle. Returns how many were tied
+func attach_doors(rig: Dictionary, entries: Array) -> int:
+	_door_rig = rig
+	var inv := _world_xf().affine_inverse()
+	var n := 0
+	for e_v: Variant in entries:
+		var ent: Dictionary = e_v
+		var p0: Array = (ent.get("rec", {}) as Dictionary).get("p0", [])
+		if p0.size() < 3:
+			continue
+		var lp := inv * Vector3(float(p0[0]), float(p0[1]), float(p0[2]))
+		var best := -1
+		var best_d := 1.5
+		for i in chunks.size():
+			if String(chunks[i]["phase"]) != "wall" or String(st[i]["state"]) != "standing":
+				continue
+			var dd := _dist_to_box(lp, chunks[i]["aabb"])
+			if dd < best_d:
+				best_d = dd
+				best = i
+		if best < 0:
+			continue
+		if not _door_of.has(best):
+			_door_of[best] = []
+		(_door_of[best] as Array).append(ent)
+		n += 1
+	return n
+
+
+## the doors in chunk i's wall come away with it: out of the rig (no more opening, no collision), each torn from its
+## frame and toppling outward on a pivot of its own at the leaf's middle, falling and tipping flat as a chunk does
+func _doors_fall(i: int, _chunk_pivot: Node3D) -> void:
+	if not _door_of.has(i):
+		return
+	var inv := _world_xf().affine_inverse()
+	for e_v: Variant in _door_of[i]:
+		var ent: Dictionary = e_v
+		_door_out(ent)
+		var dn := ent.get("node") as Node3D
+		var rec: Dictionary = ent["rec"]
+		var mid := inv * KDoor.p0_of(rec)
+		var pivot := Node3D.new()
+		pivot.name = "Door_%s" % String(ent.get("id", "d")).validate_node_name()
+		pivot.position = mid
+		add_child(pivot)
+		# (outward: the door's own heading, in the building's frame)
+		var yaw := float(rec.get("yaw", 0.0)) - _world_xf().basis.get_euler().y
+		var out := Vector3(sin(yaw), 0.0, cos(yaw))
+		pivot.basis = Basis(Vector3.UP, yaw)
+		var size := Vector3(float(rec.get("w", 1.0)), float(rec.get("h", 2.0)), float(rec.get("t", 0.08)))
+		_falling_c.append({"i": i, "pivot": pivot, "vel": out * 0.8, "spin": Vector3.UP.cross(out) * 1.9, "size": size, "door": true})
+		if dn != null and is_instance_valid(dn):
+			if dn.is_inside_tree() and pivot.is_inside_tree():
+				dn.reparent(pivot, true)
+			else:
+				# (out of the tree, a test's: its place kept by the chain of transforms up to the top)
+				var g := _chain(dn)
+				dn.get_parent().remove_child(dn)
+				pivot.add_child(dn)
+				dn.transform = _chain(pivot).affine_inverse() * g
+		door_fell.emit(String(ent.get("id", "")), String(chunks[i]["id"]))
+	_door_of.erase(i)
+
+
+static func _chain(n: Node) -> Transform3D:
+	var xf := Transform3D()
+	while n != null:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+func _door_out(ent: Dictionary) -> void:
+	ent["broken"] = true
+	(ent["rec"] as Dictionary)["locked"] = true
+	if not _door_rig.is_empty():
+		(_door_rig.get("doors", []) as Array).erase(ent)
+		(_door_rig.get("active", []) as Array).erase(ent)
+	var sb := ent.get("body") as StaticBody3D
+	if sb != null and is_instance_valid(sb):
+		sb.queue_free()
+	ent["body"] = null
+	ent["col_shapes"] = []
 
 
 ## what still stands after a loss: a chunk whose support cost passes what it had whole plus its slack, or that nothing
@@ -527,7 +648,8 @@ func _fall_step(dt: float) -> void:
 			pivot.rotate(sp.normalized(), sp.length() * dt)
 		# its lowest point by its rotated box
 		var ab: AABB = chunks[i]["aabb"]
-		var half := ab.size * 0.5
+		var bsize: Vector3 = f.get("size", ab.size)
+		var half := bsize * 0.5
 		var low := INF
 		for cx in [-1.0, 1.0]:
 			for cy in [-1.0, 1.0]:
@@ -537,11 +659,57 @@ func _fall_step(dt: float) -> void:
 		if pivot.position.y + low <= g:
 			pivot.position.y = g - low
 			var speed := Vector3(f["vel"]).length()
-			_land(i, pivot, speed)
+			# it tips over onto its broadest face (a slab does not stand on its edge): that is where it lies
+			var to := _lying_basis(pivot.basis, bsize)
+			var lie_y := g + _half_height(to, bsize)
+			_tipping.append({"pivot": pivot, "from": pivot.basis.get_rotation_quaternion(), "to": to.get_rotation_quaternion(),
+				"y0": pivot.position.y, "y1": lie_y, "k": 0.0})
+			# (a door lies where it falls: no rubble of its own, no crush to speak of)
+			if not bool(f.get("door", false)):
+				_land(i, pivot, speed, Transform3D(to, Vector3(pivot.position.x, lie_y, pivot.position.z)))
 			_falling_c.remove_at(k)
+	for k2 in range(_tipping.size() - 1, -1, -1):
+		var tp: Dictionary = _tipping[k2]
+		var pv := tp["pivot"] as Node3D
+		tp["k"] = minf(1.0, float(tp["k"]) + dt / TIP_S)
+		var e := float(tp["k"])
+		e = e * e
+		pv.basis = Basis((tp["from"] as Quaternion).slerp(tp["to"], e))
+		# (its centre drops as it tips; never below where it lies)
+		pv.position.y = lerpf(float(tp["y0"]), float(tp["y1"]), e)
+		if e >= 1.0:
+			_tipping.remove_at(k2)
 
 
-func _land(i: int, pivot: Node3D, speed: float) -> void:
+const TIP_S := 0.35             # a landed chunk's tip onto its broadest face, seconds
+var _tipping: Array = []        # [{pivot, from, to (Quaternion), y0, y1, k}]
+
+
+## the rotation that lays a box of `size` on its broadest face: the axis of its smallest side turned to vertical, its
+## heading kept from `b`
+static func _lying_basis(b: Basis, size: Vector3) -> Basis:
+	var ax := 0
+	if size.y < size[ax]:
+		ax = 1
+	if size.z < size[ax]:
+		ax = 2
+	var cur := b * Vector3([1.0, 0.0, 0.0][ax], [0.0, 1.0, 0.0][ax], [0.0, 0.0, 1.0][ax])
+	# the shortest turn that brings that axis up (or down, whichever is nearer)
+	var want := Vector3.UP if cur.y >= 0.0 else Vector3.DOWN
+	var c := cur.normalized()
+	var axis := c.cross(want)
+	if axis.length() < 1e-5:
+		return b.orthonormalized()
+	var ang := c.angle_to(want)
+	return (Basis(axis.normalized(), ang) * b).orthonormalized()
+
+
+static func _half_height(b: Basis, size: Vector3) -> float:
+	var h := size * 0.5
+	return absf(b.x.y) * h.x + absf(b.y.y) * h.y + absf(b.z.y) * h.z
+
+
+func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 	var s: Dictionary = st[i]
 	s["state"] = "rubble"
 	# (what falls out of a fire, or was warm in it, lies charred; what a blow brought down, dusted)
@@ -552,6 +720,28 @@ func _land(i: int, pivot: Node3D, speed: float) -> void:
 	var ab: AABB = chunks[i]["aabb"]
 	var mass := float(chunks[i]["mass"])
 	_dust(pivot.position, maxf(ab.size.x, ab.size.z))
+	# where it lies, walked on (floor_at) and, with collision on, a box a body stands on
+	var lie := AABB()
+	var half := ab.size * 0.5
+	var first := true
+	for cx in [-1.0, 1.0]:
+		for cy in [-1.0, 1.0]:
+			for cz in [-1.0, 1.0]:
+				var q := rest_xf * Vector3(half.x * cx, half.y * cy, half.z * cz)
+				lie = AABB(q, Vector3.ZERO) if first else lie.expand(q)
+				first = false
+	_rest[i] = lie
+	if collide:
+		var body := StaticBody3D.new()
+		body.name = "Rest_%d" % i
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		# (a skin of a chunk is thin: its box at least 0.12 m every way, so a foot does not pass through)
+		bs.size = Vector3(maxf(ab.size.x, 0.12), maxf(ab.size.y, 0.12), maxf(ab.size.z, 0.12))
+		cs.shape = bs
+		body.add_child(cs)
+		pivot.add_child(body)
+		s["rest_body"] = body
 	if speed > 2.0 and mass > 1.0:
 		crushed.emit(at, maxf(ab.size.x, ab.size.z) * 0.6, KDestructParams.CRUSH_K * sqrt(mass * speed))
 	# the rubble record: one box over everything lying on the ground (local), regrown as each piece lands
@@ -569,12 +759,42 @@ func _land(i: int, pivot: Node3D, speed: float) -> void:
 
 
 func is_settled() -> bool:
-	return _falling_c.is_empty()
+	return _falling_c.is_empty() and _tipping.is_empty()
 
 
 ## KRuin's: nothing of a kit building gives way underfoot (its floors are not walked yet)
 func load_at(_feet: Vector3, _dt: float, _mass: float = 80.0) -> Dictionary:
 	return {}
+
+
+## KRuin's: the highest surface at world (x, z) at or under the feet: here the tops of the fallen chunks (a walker steps
+## up onto debris no higher than STEP over its feet); -INF where none lies
+func floor_at(x: float, z: float, feet_y: float) -> float:
+	if _rest.is_empty():
+		return -INF
+	var xf := _world_xf()
+	var l := xf.affine_inverse() * Vector3(x, feet_y, z)
+	var best := -INF
+	for i: int in _rest:
+		var lie: AABB = _rest[i]
+		if l.x < lie.position.x or l.x > lie.end.x or l.z < lie.position.z or l.z > lie.end.z:
+			continue
+		if lie.end.y > l.y + STEP:
+			continue
+		best = maxf(best, (xf * Vector3(l.x, lie.end.y, l.z)).y)
+	return best
+
+
+## KRuin's: the footprint and its margin, and wherever its debris lies
+func covers(x: float, z: float) -> bool:
+	if super.covers(x, z):
+		return true
+	var l := _world_xf().affine_inverse() * Vector3(x, 0.0, z)
+	for i: int in _rest:
+		var lie: AABB = _rest[i]
+		if l.x >= lie.position.x and l.x <= lie.end.x and l.z >= lie.position.z and l.z <= lie.end.z:
+			return true
+	return false
 
 
 ## the whole building comes down (KRuin's entry): every chunk but the footing, pushed away from `from`
@@ -622,6 +842,12 @@ func apply_state(rec: Dictionary) -> void:
 		st[i]["state"] = "rubble"
 		_drop_proxies(i)
 		(st[i]["node"] as Node3D).visible = false
+		for e_v: Variant in _door_of.get(i, []):
+			_door_out(e_v)
+			var dn := (e_v as Dictionary).get("node") as Node3D
+			if dn != null and is_instance_valid(dn):
+				dn.visible = false
+		_door_of.erase(i)
 	for cid2: String in (rec.get("hp", {}) as Dictionary):
 		if by.has(cid2):
 			st[by[cid2]]["hp"] = float(rec["hp"][cid2])
