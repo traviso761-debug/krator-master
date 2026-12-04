@@ -74,6 +74,43 @@ func _initialize() -> void:
 	ok("aimed up 22 deg, the tube stays off the ground", b2.position.y > -0.001, "%.4f" % b2.position.y)
 	aim.basis = Basis.IDENTITY
 
+	# the handheld variant, in the character props' grip frame
+	var h := KAncientLauncher.handheld()
+	var hb := KAncientLauncher.check_handheld(h)
+	ok("handheld meets the grip-frame contract", hb.is_empty(), str(hb))
+	var hm := h.get_node_or_null("Muzzle") as Marker3D
+	var hr := h.get_node_or_null("Breech") as Marker3D
+	ok("handheld Muzzle ahead (+Z), Breech behind, on one axis above the grip", hm != null and hr != null and hm.position.z > 0.6 and hr.position.z < -0.4 \
+		and absf(hm.position.y - hr.position.y) < 1e-4 and hm.position.y > 0.08)
+	var hbb := KAncientLauncher.bounds(h)
+	ok("handheld 1.0-1.6 m long, under 0.35 m tall", hbb.size.z > 1.0 and hbb.size.z < 1.6 and hbb.size.y < 0.35, str(hbb.size))
+	ok("the rocket fits the handheld bore", maxf(rbb.size.x, rbb.size.y) * 0.5 < KAncientLauncher.H_BORE_R)
+	var su: Array = KAncientLauncher.HAND_PROP["support"]
+	var gl := h.get_node_or_null("GripL") as Marker3D
+	ok("GripL lies on HAND_PROP's support segment", gl != null and absf(gl.position.y - float(su[1])) < 0.01 and gl.position.z > float(su[2]) and gl.position.z < float(su[5]))
+	var sh := h.get_node_or_null("Shoulder") as Marker3D
+	var stk: Array = KAncientLauncher.HAND_PROP["stock"]
+	ok("Shoulder lies within HAND_PROP's stock span", sh != null and sh.position.z < float(stk[2]) and sh.position.z > float(stk[5]))
+	var htr := KAncientLauncher.triangles(h)
+	ok("handheld triangles 2k-12k", htr > 2000 and htr < 12000, str(htr))
+	ok("handheld winding clockwise", KAncientLauncher.check_winding(h) == 0, str(KAncientLauncher.check_winding(h)))
+	var out_h := _outward(h.get_node("Body") as MeshInstance3D, Vector3(0.0, KAncientLauncher.H_AXIS_Y, 0.0), Vector3.BACK)
+	ok("handheld normals outward", out_h > 0.0, "%.3f" % out_h)
+	ok("no Aim on the handheld (the hand aims it)", h.get_node_or_null("Aim") == null)
+	var n8 := KAncientLauncher.handheld()
+	(n8.get_node("Muzzle") as Node3D).position.z = -0.9
+	ok("NEG a handheld with its muzzle behind fails", not KAncientLauncher.check_handheld(n8).is_empty())
+	var n9 := KAncientLauncher.handheld()
+	var g9 := n9.get_node("GripL")
+	n9.remove_child(g9)
+	g9.free()
+	ok("NEG a handheld without GripL fails", not KAncientLauncher.check_handheld(n9).is_empty())
+	var n10 := KAncientLauncher.handheld()
+	(n10.get_node("Body") as Node3D).position = Vector3(0.0, 0.5, 0.0)
+	ok("NEG a handheld whose grip is off the origin fails", not KAncientLauncher.check_handheld(n10).is_empty())
+	for n: Node in [h, n8, n9, n10]:
+		n.free()
+
 	# negative cases: each must be caught
 	var n1 := KAncientLauncher.launcher()
 	var a1 := n1.get_node("Aim")
