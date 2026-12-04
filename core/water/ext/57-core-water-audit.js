@@ -176,17 +176,20 @@
  // and its level is over the ground): its MOUTH (the flow's end inside it), its SOURCE (its start inside it) or a CROSSING (a run of its
  // middle inside it); and a flow end with no water but another surface's within `reach` m (a near miss).
  //   junction-gap      a flow's end stops short of water that lies within tol.reach (30 m), no fall drawn there (by: the gap, m; other)
- //   junction-step     at the meeting line the flow's level is off the other water's by more than tol.step (.5 m), no fall within
- //                     tol.fallNear (10 m) + the flow's width (by: |the step|, m)
+ //   junction-step     at the meeting line the flow's level is off the other water's by more than tol.step (1 m), no fall within
+ //                     tol.fallNear (10 m) + the flow's width (by: |the step|, m); and at a near miss, an end that stops over the water
+ //                     (a mouth above its level, a source below it) by more than tol.step: a drop with no fall
  //   junction-overrun  the flow's ribbon runs on inside the other water, outside a keep fade, confluence or join, for more than
- //                     max(tol.overrunMin 4 m, tol.overrun (1) x the wider ribbon) (by: m of it)
- //   junction-shore    the other water's edge (a still or open surface) within 2 widths of the mouth is stepped or faceted: its edge, found
+ //                     max(tol.overrunMin 4 m, tol.overrun (4) x the wider ribbon) (by: m of it)
+ //   (tolerances from the trial's 50 pages, 2026-12-04: steps under 1 m and overruns under 4 widths were not seen as faults)
+ //   junction-shore    only with o.junctions.shore: true. On the trial's pages it scored smooth small pools over stepped shores, so it is
+ //                     not yet a check. The other water's edge (a still or open surface) within 2 widths of the mouth is stepped or faceted: its edge, found
  //                     exactly by bisection on a grid out to 2 widths (12 m at least), fitted by one parabola; its RMS residual over the
  //                     flow's width over tol.shore (.06; by: that ratio). Mask cells as wide as the ribbon, or a polygon's corner, read as steps
  // o.junctions.filter(S): which surfaces take part (a page passes the ones it draws: a hidden flood is no junction). o.junctions.step: the
  // sampling along a flow (2 m). WATER.junctions(o) -> the junction records themselves [{flow, other, kind, at, s, x, z, y, w, dir, level,
  // inside, gap?}] (flow and other are the surfaces), for a tool that frames or lists them.
- const JTOL={reach:30,step:.5,overrun:1,overrunMin:4,shore:.06,fallNear:10};
+ const JTOL={reach:30,step:1,overrun:4,overrunMin:4,shore:.06,fallNear:10};
  const jLevel=(S,x,z)=>S.kind==='flow'?S.heightAt(x,z):S.kind==='open'?S.levelAt(0):S.level;
  const jBox=S=>{if(S._jbox)return S._jbox;let b=null;
   if(S.kind==='flow'){const mw=Math.max(...S.pts.map(p=>p.w||0));b=[1e18,1e18,-1e18,-1e18];for(const p of S.pts){b[0]=Math.min(b[0],p.x-mw);b[1]=Math.min(b[1],p.z-mw);b[2]=Math.max(b[2],p.x+mw);b[3]=Math.max(b[3],p.z+mw);}}
@@ -242,14 +245,16 @@
   const falls=W.surfaces.filter(S=>S.kind==='fall').map(S=>{const a=S.lip[0],b=S.lip[S.lip.length-1],pts=[[(a[0]+b[0])/2,(a[1]+b[1])/2]];if(W.plunge){const P=W.plunge(S);pts.push([P.x,P.z]);}if(S.foot)pts.push([S.foot[0],S.foot[1]]);return pts;});
   const fallNear=(x,z,w)=>falls.some(P=>P.some(p=>Math.hypot(p[0]-x,p[1]-z)<=tol.fallNear+w));
   for(const j of L){const F=j.flow,B=j.other,add=(rule,by)=>C.add(rule,F,j.x,j.z,by,B);
-   if(j.near){if(!fallNear(j.x,j.z,j.w))add('junction-gap',j.gap);continue;}
+   if(j.near){if(fallNear(j.x,j.z,j.w))continue;add('junction-gap',j.gap);
+    /* an end over the water it stops short of (a mouth above its level, a source below it): a drop with no fall either */
+    const d=j.at==='mouth'?j.y-j.level:j.level-j.y;if(d>tol.step)add('junction-step',d);continue;}
    if(j.at!=='inside'&&Math.abs(j.y-j.level)>tol.step&&!fallNear(j.x,j.z,j.w))add('junction-step',Math.abs(j.y-j.level));
    /* the ribbon's run inside B, its allowed part left out (a keep fade, a confluence, a join) */
    const Q=lineOf(F),s0=j.at==='source'||j.at==='inside'?0:j.s,s1=j.at==='source'?j.s:j.at==='crossing'?j.s+j.inside:Q.len;let len=0;
    for(let s=s0;s<s1;s+=1){const p=Q.at(Math.min(s1,s+.5));if(!C.allowed(F,B,p.x,p.z))len+=Math.min(1,s1-s);}
    const bw=B.kind==='flow'?Math.max(...B.pts.map(p=>p.w||0)):0,lim=Math.max(tol.overrunMin,tol.overrun*Math.max(j.w,bw/2+j.w/2));
    if(len>lim)add('junction-overrun',len);
-   if(B.kind==='still'||B.kind==='open'){const r=W.edgeRoughness(B,F,j.x,j.z,j.w,ground);if(r!=null&&r/j.w>tol.shore)add('junction-shore',r/j.w);}}};
+   if(J.shore&&(B.kind==='still'||B.kind==='open')){const r=W.edgeRoughness(B,F,j.x,j.z,j.w,ground);if(r!=null&&r/j.w>tol.shore)add('junction-shore',r/j.w);}}};
  W.auditSummary=F=>{const M=new Map();for(const f of F){const k=f.rule+'|'+f.surface;let m=M.get(k);if(!m){m={rule:f.rule,surface:f.surface,n:0,by:-1e18,x:0,z:0};M.set(k,m);}m.n++;if(f.by>m.by){m.by=f.by;m.x=f.x;m.z=f.z;}}
   return[...M.values()].sort((a,b)=>b.by-a.by);};
 })();
