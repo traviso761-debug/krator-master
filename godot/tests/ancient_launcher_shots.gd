@@ -56,7 +56,7 @@ func _initialize() -> void:
 	pm.size = Vector2(30.0, 30.0)
 	g.mesh = pm
 	var gm := StandardMaterial3D.new()
-	var gt := KAncientLauncher._tex("concrete.ancient", "albedo")
+	var gt := KProcMesh.tex("concrete.ancient", "albedo")
 	gm.albedo_color = Color(0.75, 0.73, 0.7) if gt != null else Color(0.35, 0.34, 0.32)
 	if gt != null:
 		gm.albedo_texture = gt
