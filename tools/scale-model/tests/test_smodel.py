@@ -1249,6 +1249,73 @@ check('5.1e45 the benches edit has run; Kraghoul, Sunstep Bench and the five War
 _b45b = ((482, 1474, 960), (568, 1564, 950), (672, 1592, 920), (568, 1572, 1460), (674, 1602, 1440))
 check('5.1e45 the three benches and two wall ledges stand near their heights (%s m)' % ', '.join('%.0f' % float(E[y_, x_]) for x_, y_, _ in _b45b),
       all(abs(float(E[y_, x_]) - h_) < 150 for x_, y_, h_ in _b45b))
+# ---- 40. 5.1 edit 49: Mount Abora's island made hilly: spurs and gullies, the east cone, the east ridge (the owner, 2026-12-04)
+#          Each check is a function of the ground, run on the model (it must pass) and on a copy with a fault (it must fail).
+if D.get('edit_549'):
+    import hashlib, math   # noqa: E402
+    _B49 = (826, 866, 1486, 1512)
+    _ab49 = next((l_ for l_ in D['landforms']['landforms'] if l_['id'] == 'lf_abora'), {})
+    _SEATS49 = {  # the 2 x 2 cells under each seat, as they stood before the edit (edit_549_abora_ridges.report.json "seats")
+        'Grēṭ-Āil (its pin)': (845.075, 1502.493, (-318, -277, -626, -466)),
+        'the summit station': (844.545, 1499.98, (-231, -235, -225, -222)),
+        'the west-end village': (834.72, 1498.14, (-559, -422, -642, -604)),
+        'the north-shore village': (851.48, 1499.2, (-473, -602, -296, -320)),
+        'the east-end village': (856.16, 1501.75, (-582, -624, -411, -563)),
+        'Phēr': (843.0, 1491.0, (-447, -260, -495, -495)),
+        'Erehwon': (841.0, 1507.9, (-586, -684, -485, -569)),
+        'Ōlḍ-Thalaba': (860.0, 1496.0, (-495, -495, -605, -584))}
+
+    def _cells49(x_, y_):
+        return [(int(math.floor(y_)) + a_, int(math.floor(x_)) + b_) for a_ in (0, 1) for b_ in (0, 1)]
+
+    def _summit49(E_, W_, S_):
+        bx_ = E_[1488:1508, 826:866]
+        j_, i_ = np.unravel_index(bx_.argmax(), bx_.shape)
+        return (826 + i_, 1488 + j_) == (840, 1498) and 2470.0 <= float(E_[1498, 840]) <= 2490.0
+
+    def _pin49(E_, W_, S_):
+        g_ = S_.get('sgretail0001')
+        return (g_ is not None and (g_['px'], g_['py']) == (845.075, 1502.493) and not bool(W_[1502, 845])
+                and all(abs(float(E_[c_]) - h_) <= 1.0 for c_, h_ in zip(_cells49(845.075, 1502.493), _SEATS49['Grēṭ-Āil (its pin)'][2])))
+
+    def _shore49(E_, W_, S_):
+        w_ = np.ascontiguousarray(W_[_B49[2]:_B49[3], _B49[0]:_B49[1]])
+        return hashlib.sha1(w_.tobytes()).hexdigest() == '0fc4a97db6f7847617bf8524ba7eff008091abc3' and int(w_.sum()) == 508
+
+    def _relief49(E_, W_, S_):
+        # the spurs and gullies: the east spur's cell over the gullies beside it; the east cone over its saddle; the isle's
+        # ground outside the cone's core (over 5 km from its centre) spanning 700 m or more
+        from scipy import ndimage as _nd49
+        lab_, _ = _nd49.label(~W_[1490:1508, 830:862])
+        isle_ = lab_ == lab_[1499 - 1490, 845 - 830]
+        yy_, xx_ = np.mgrid[1490:1508, 830:862]
+        out_ = isle_ & (np.hypot(xx_ - 840.25, yy_ - 1498.4) * 2.0 > 5.0)
+        v_ = E_[1490:1508, 830:862][out_]
+        return (float(E_[1499, 842]) - max(float(E_[1500, 842]), float(E_[1497, 842])) >= 400.0
+                and float(E_[1501, 848]) - float(E_[1500, 845]) >= 500.0 and 300.0 <= float(E_[1501, 848]) <= 450.0
+                and float(v_.max() - v_.min()) >= 700.0)
+
+    def _seats49(E_, W_, S_):
+        return all(abs(float(E_[c_]) - h_) <= 1.0 for x_, y_, hs_ in _SEATS49.values() for c_, h_ in zip(_cells49(x_, y_), hs_))
+
+    _S49 = {s_['id']: s_ for s_ in P.settlements()}
+    _faults49 = {
+        'summit': lambda E_, W_, S_: (E_.__setitem__((1498, 840), E_[1498, 840] - 300.0), (E_, W_, S_))[1],
+        'pin': lambda E_, W_, S_: (S_.__setitem__('sgretail0001', dict(S_['sgretail0001'], px=845.5)), (E_, W_, S_))[1],
+        'shore': lambda E_, W_, S_: (W_.__setitem__((1499, 848), True), (E_, W_, S_))[1],
+        'relief': lambda E_, W_, S_: (E_.__setitem__((slice(1494, 1505), slice(843, 858)), -250.0), (E_, W_, S_))[1],
+        'seats': lambda E_, W_, S_: (E_.__setitem__((1499, 851), E_[1499, 851] + 30.0), (E_, W_, S_))[1]}
+    for _n49, _f49, _say49 in (
+            ('summit', _summit49, 'the summit unchanged: 840,1498 at %.0f m, the top of its ground' % float(E[1498, 840])),
+            ('pin', _pin49, 'Grēṭ-Āil\'s pin at 845.075,1502.493 and the four cells under it unchanged'),
+            ('shore', _shore49, 'the shoreline unchanged cell for cell over 826-866 x 1486-1512 (508 water cells)'),
+            ('relief', _relief49, 'the ridge relief: the east spur %.0f m over its gullies (%.0f, %.0f), the east cone %.0f m over the '
+                                  'saddle (%.0f)' % (float(E[1499, 842]), float(E[1500, 842]), float(E[1497, 842]),
+                                                     float(E[1501, 848]), float(E[1500, 845]))),
+            ('seats', _seats49, 'every seat\'s 2 x 2 cells within 1 m of their ground before the edit (%s)' % ', '.join(_SEATS49))):
+        check('5.1e49 ' + _say49, _f49(E, whas, _S49) and _ab49.get('flank_cones') and len(_ab49.get('spurs', [])) == 5)
+        _Ef, _Wf, _Sf = _faults49[_n49](E.copy(), whas.copy(), dict(_S49))
+        check('5.1e49 negative: the %s check fails on a faulted copy' % _n49, not _f49(_Ef, _Wf, _Sf))
 print('%d checks passed' % ok)
 
 

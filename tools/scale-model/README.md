@@ -1809,6 +1809,47 @@ Gold-Lode Watch 856,1624 and Tuatara 818,1554. `edit_548_records.py`:
 - The east fort is the Beacon (`sbeacon00001`, 853,1540), which was already inside.
 - Both join `xanadu-lake-shore` in SITES.json with a corridor from Erehwon (regMerged 5.1e48). test_smodel section 38.
 
+## 5.1 edit 49 (2026-12-04, key 5.1e49): Mount Abora's island made hilly
+
+The owner, 2026-12-04: "We may need to make the rest of Mt Abora's island more hilly / ridge lines, to be more realistic."
+After edit 46 the cone stood on the old long isle's platform, flat at -220 to -330 m, and the Xanadu sphere's ground (01)
+showed a perfect cone on a plain. `edit_549_abora_ridges.py` gives the isle an eroded stratovolcano's landform. Every name and
+number is in one table at the head of the script:
+- **Five spurs**, radial ridges down the flanks (bearings 10, 100, 170, 240 and 300 degrees; 7-10 km long). Each raises the
+  cone's own ground by 260 m from 4 km out, easing in from 2.8 km and out over the last 2.5 km. Each is a Gaussian 1.2 km wide.
+- **Gullies** between them, 3-7.5 km out and more than 25 degrees off every spur, cut up to 200 m (deepest at 4.5 km). A cut
+  never takes a cell under 60 m over the lake.
+- **The east cone**, a parasitic cone on the isle's spine at 848,1501, 15.5 km east of the summit. Its crest is 380 m (900 m
+  over the lake) and it is 4.5 km round. It stands between the Azure Dream's summit station and the north-shore village.
+- **The east ridge**, a lava-flow ridge from the east cone along the spine toward the east end. Its crest falls from 120 m to
+  -140 m, and it is 1.6 km wide.
+- **Held byte for byte**: the summit and its first ring of cells (the cone itself); the Dream Road's corridor, x 844-846 by
+  y 1499-1503 (the cove head, the relay and the summit station, so the signal line's ground is the same); and the 2 x 2 cells
+  under every seat: Grēṭ-Āil's pin, the summit station, the three villages, Phēr, Erehwon and Ōlḍ-Thalaba.
+- Only the isle's own dry cells change: 67 of its 111 (61 raised, up to 612 m; 6 cut, up to 198 m). No lake cell or other
+  land changes, so the shoreline and the water raster (`wl.png`) are the same cell for cell.
+- **Relief**: on the isle more than 5 km from the cone's centre (92 cells), the ground spans 900 m (it was 438 m). Its
+  standard deviation is 170 m (was 94 m), and the mean step between neighbouring cells is 243 m (was 160 m). On the flanks,
+  3-7.5 km out, the standard deviation is 328 m (was 305 m). The east spur's cell, 842,1499, is 523 m, with the gullies beside
+  it at -138 and -119 m. The east cone stands 600 m over the saddle at the summit station (-222 m).
+- `lf_abora` takes `spurs`, `gullies`, `flank_cones` and `ridges` (in px and metres), so a bake at 1:1 can sharpen the lines the
+  2 km cells hold. Its kind is still `stratovolcano`, which `core/world/41l` reads and does not draw again.
+- The rasters follow through edit 32's `finish`. The paint, relight and climate change only round the isle, except `ct.jpg`:
+  its re-encode moved 377 pixels elsewhere by 9-16 levels. That is the open re-encode bug (SWEEP-2026-12-03); it is not this
+  edit's ground.
+- On the model the isle is an island. Three cells of water, about 6 km, part the cone's north foot from Phēr's shore. The
+  "peninsula with Phēr at its root" in the sphere's compressed view is the compression closing that strait, so Phēr's shore
+  is not touched.
+- test_smodel section 40 runs five checks, each on the model (it must pass) and on a faulted copy (it must fail): the summit,
+  Grēṭ-Āil's pin and its cells, the shoreline (a hash of the water over 826-866 x 1486-1512), the ridge relief, and every
+  seat's cells within 1 m.
+- Owed downstream: re-cut `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift` and
+  `settlements/azure-dream`'s region (its box, 828-864 x 1490-1536, holds the isle). Then re-verify the Azure Dream's pages.
+  With the corridor held, `signal-lamp`, `signal-relay` and `summit-crest` should stand, but the cubic upsample reads one more
+  cell each side, so the summit station's ground can move a few metres. Also re-bake the Xanadu sphere's lake box (01) and
+  the Erehwon station (`godot/data/erehwon-vale`), and any shared-sky far land that sees the isle (Erehwon's, Phēr's, the
+  Beacon's).
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and
