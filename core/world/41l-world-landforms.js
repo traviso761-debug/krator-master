@@ -58,10 +58,14 @@
 // scale model's secondary_crater (the SE Tharn crater, 108 km: its 2 km cells already hold its floor, slump walls and rim,
 // which edit_522 shaped from the ground under them and its own noise, so the record carries no profile to draw again) and
 // secondary_crater_bay (no record on this line: the Crookshore bays gave way, 2026-11-23); both are listed as skipped.
+// Held by the raster, so read and not skipped (RASTER_KINDS): stratovolcano (the scale model's edit 46, Mount Abora, lf_abora:
+// a cone 8.5 km round, over four 2 km cells, which the edit raised into the heights themselves; the record names its centre,
+// radius and crest for the bakes and draws nothing again here). Listed in WLAND.raster.
 //
 //   WLAND.list        the stamped island records (in metres); WLAND.waters the water records; WLAND.benches the benches;
 //                     WLAND.domes the pancake domes
 //   WLAND.skipped     [{id, kind}] the records of a kind this fragment does not know
+//   WLAND.raster      [{id, kind}] the records the heights already hold (RASTER_KINDS), read and not drawn again
 //   WLAND.at(x,z)     the island record whose reach holds (x,z), or null
 //   WLAND.benchAt(x,z) the bench record whose reach holds (x,z), or null
 //   WLAND.benchD(B,x,z) m off bench B's level ground (0 on it): its rectangle, or its outline as it wanders
@@ -77,8 +81,8 @@ const W=WORLD,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{let t=(x-a)/(b-a);t=t<0?0
 // REACH_W: how far off a water record its shore raise reaches. It covers a whole coarse cell (2 km) and its ring: a channel
 // jogs from wet cell to wet cell, so a wet cell's far side can lie 1.6 km off the line (edit_513's strait)
 const KN=KRELIEF.noise(1414),REACH=1.8,SKIRT=8,REACH_W=2400,TAPER=4000;
-const KINDS={island:1,islet:1,stack:1,shoal:1};
-const api={list:[],waters:[],benches:[],domes:[],skipped:[]};
+const KINDS={island:1,islet:1,stack:1,shoal:1},RASTER_KINDS={stratovolcano:1};
+const api={list:[],waters:[],benches:[],domes:[],skipped:[],raster:[]};
 const smin=(a,b,k)=>{const h=Math.max(0,Math.min(1,.5+.5*(b-a)/k));return lerp(b,a,h)-k*h*(1-h);};
 const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz;let t=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;return[Math.hypot(ax+dx*t-x,az+dz*t-z),t];};
 
@@ -229,7 +233,7 @@ function domeRec(r,xz){const R=r.r_m!=null?r.r_m:r.d_km!=null?r.d_km*500:r.radiu
 // built before 41's init (the hook must be in place when 41 lifts its towns), so the pixels are read on the region's frame
 // here, not through WORLD.fromPx: x = (px - cx) * 2 km, z = (py - cy) * 2 km
 function build(){const R=WORLD_DATA.meta.landforms||[],O=WORLD_DATA.meta.frame.origin_px,px=(p)=>[(p[0]-O[0])*2000,(p[1]-O[1])*2000];
- api.list.length=0;api.waters.length=0;api.benches.length=0;api.domes.length=0;api.skipped.length=0;
+ api.list.length=0;api.waters.length=0;api.benches.length=0;api.domes.length=0;api.skipped.length=0;api.raster.length=0;
  const shelves=new Set(R.filter(r=>r.kind==='shelf').map(r=>r.of));
  for(const r of R){
   if(r.kind==='water'){if(r.form==='river')continue;   // 41's named river (and a town's own) carries it
@@ -248,6 +252,7 @@ function build(){const R=WORLD_DATA.meta.landforms||[],O=WORLD_DATA.meta.frame.o
   if(r.kind==='pancake_dome'){const D=domeRec(r,r.x!=null?[r.x,r.z]:px(Array.isArray(r.px)?r.px:[r.px,r.py]));
    if(!D){api.skipped.push({id:r.id,kind:'pancake_dome (no d_km, r_m or radius_px, or no top_m or base_m with h_m)'});continue;}
    api.domes.push(D);continue;}
+  if(RASTER_KINDS[r.kind]){api.raster.push({id:r.id,kind:r.kind});continue;}   /* the heights hold it: read, not drawn */
   if(!KINDS[r.kind]){api.skipped.push({id:r.id,kind:r.kind});continue;}
   const xz=r.x!=null?[r.x,r.z]:px([r.px,r.py]),h=KRAND.child(1414,r.id||r.kind);   // the record's own noise offset, by its id
   api.list.push({id:r.id,kind:r.kind,x:xz[0],z:xz[1],r:r.r_m,crest:r.crest_m,water:r.water_m,ox:(h%997)/9.97,oz:((h>>>10)%991)/9.91});}}

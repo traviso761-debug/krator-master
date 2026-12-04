@@ -1977,12 +1977,12 @@
    "sha256": "17ca24c396f115ea9ca9bf26e68e56fb95c505a6d86d81123498587b4d7a5dff"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14592635,
-   "sha256": "cdb36a5413cdbe1a066d8f186bf7b5e77fcd6490c7d1702a76db753559fdbbb0"
+   "bytes": 14593275,
+   "sha256": "2883f99746c97d1e2c7c42f45b80f771c694db33d1954d2e37331f5bf4ac93dc"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
-   "bytes": 9381302,
-   "sha256": "33ff94d30709d4c654e60d44f3fc72fc2f6c6d3b28f4447b57f81ab1f1d11d2b"
+   "bytes": 9381942,
+   "sha256": "d5a3a72761e47f6261155e20ad5f82b26035d56b325833f61625110cf264f961"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
    "bytes": 12678163,
@@ -2089,12 +2089,12 @@
    "sha256": "48d06701c3bbfa756e9da5707a17a59c4899e079549a723457ce400302e0181c"
   },
   "settlements/hook/dist/hook-site.html": {
-   "bytes": 8097398,
-   "sha256": "edce0be489fc85b5293f91360ed4abed70b3e01edcd6c7eb5904508510ad1cb4"
+   "bytes": 8098038,
+   "sha256": "a0904e803b518a0e86285cbb0b80c5201ec58a4a22e87b5a6f97c8a7132ef97f"
   },
   "settlements/hook/dist/hook.html": {
-   "bytes": 7990298,
-   "sha256": "d5a84e1170aa6658cba8f7a78b96325ecba5e65ee629b0c976c34f7cd663217a"
+   "bytes": 7990938,
+   "sha256": "a65e16883e4f30db64c0d1a07b6ac0ed496c7f46817cc7bbcff66d4399457287"
   },
   "settlements/iguana/dist/iguana.html": {
    "bytes": 9126186,

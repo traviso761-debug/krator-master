@@ -246,5 +246,13 @@ T.neg('the islet and the page water answer byte-identically with a dome in the r
   S => S.old.length === S0.old.length && S.old.every((h, i) => h === S0.old[i]), Dover, D1);
 T.ok('a pancake dome with no top is skipped by name; a secondary_crater (the 2 km cells hold it: no profile to draw) is skipped by name',
   Dskip.domes === 0 && Dskip.skipped.length === 2 && Dskip.skipped.some(s => s.kind === 'secondary_crater') && Dskip.skipped.some(s => /pancake_dome/.test(s.kind)), JSON.stringify(Dskip));
+/* a stratovolcano (the scale model's edit 46, lf_abora) is held by the heights: read into WLAND.raster, not skipped, and the
+   ground under it is the bare world's (nothing drawn again) */
+const volc = { id: 'lf_t_volc', kind: 'stratovolcano', px: [C + DX / 2000, C + DZ / 2000], r_m: 8500, crest_m: 2480, water_m: -520 };
+const Vsample = recs => { const wv = world(recs); return { skipped: wv.WL.skipped.slice(), raster: (wv.WL.raster || []).slice(), at: domeAt.map(([x, z]) => wv.W.Hbare(x, z)) }; };
+const V0 = Vsample(OLD), V1 = Vsample(OLD.concat([volc]));
+T.neg('a stratovolcano is held by the heights: listed in WLAND.raster, not skipped, the ground under it unchanged',
+  S => !S.skipped.length && S.raster.length === 1 && S.raster[0].id === 'lf_t_volc' && S.at.every((h, i) => h === V0.at[i]),
+  { skipped: [{ id: 'lf_t_volc', kind: 'stratovolcano' }], raster: [], at: V0.at }, V1);
 console.log('      dome at ' + DX + ',' + DZ + ' r ' + DR + ' m: top ' + TOP + ' m over ' + BASE + ' m; ' + JSON.stringify(D1.check));
 T.done();
