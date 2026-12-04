@@ -323,6 +323,18 @@ func _initialize() -> void:
 	for b: Node in (pop.get("_biome_buckets") as Dictionary).values():
 		patches += (b as Node).get_child_count()
 	_check(not bool(pop.get("biome_patches_on")) and patches == 0, "the 32-42x biome testbed patches are off by default (%d drawn)" % patches)
+	# the ground is matte: roughness from the nr map's b (not its a, the luminance detail), floored at 0.5, specular capped at 0.5
+	var matte_ok := func(code: String) -> bool:
+		var r := RegEx.create_from_string("ROUGHNESS = clamp\\(.*, ([0-9.]+), [0-9.]+\\);")
+		var s := RegEx.create_from_string("SPECULAR = clamp\\(.*, [0-9.]+, ([0-9.]+)\\);")
+		var rm := r.search(code)
+		var sm := s.search(code)
+		return rm != null and sm != null and float(rm.get_string(1)) >= 0.5 and float(sm.get_string(1)) <= 0.5 \
+			and code.contains("tex_nr.b") and not code.contains("tex_nr.a, 0.")
+	var ground_code := FileAccess.get_file_as_string("res://shaders/xanadu_sphere_ground.gdshader")
+	_check(matte_ok.call(ground_code), "the sphere ground is matte (roughness from the map's b, >= 0.5; specular <= 0.5)")
+	var glossy := "rough_val = mix(0.86, clamp(tex_nr.a, 0.4, 0.98), 0.85);\n\tROUGHNESS = clamp(rough_val - snow_f * 0.22 - wet_rim * 0.32, 0.18, 0.95);\n\tSPECULAR = mix(0.36, 0.64, snow_f + wet_rim * 0.4 + w_opal * 0.22);"
+	_check(not matte_ok.call(glossy), "NEG: the 12-03 ground (roughness from .a, floor 0.18, specular to 0.64) fails the matte check")
 
 	# 5. the Vertical Contrast slider: re-seat at 2.2
 	host.set("vertical_exag", 2.2)

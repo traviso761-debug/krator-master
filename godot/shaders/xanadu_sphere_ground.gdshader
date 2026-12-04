@@ -247,7 +247,9 @@ void fragment() {
 		vec4 tex_nr = texture(layer_nr_arr, vec3(tuv, float(lay)));
 		vec3 tex_m = mix(tex_a, tex_b, 0.4);
 		base_col = mix(base_col, base_col * (tex_m * 1.55 + 0.22), 0.36);
-		rough_val = mix(0.84, clamp(tex_nr.a, 0.32, 0.96), 0.52);
+		// the repacked nr maps: rg normal, b roughness, a luminance detail (terrain.gdshader reads them the same way; this
+		// read .a as roughness until 2026-12-04, which made the ground glossy)
+		rough_val = mix(0.86, clamp(tex_nr.b, 0.55, 0.98), 0.85);
 	}
 	rough_val = mix(rough_val, 0.92, forest_f * 0.6);
 
@@ -260,7 +262,10 @@ void fragment() {
 	base_col = mix(base_col, adjust_saturation(base_col, 0.42) * 0.68, out_f * outside_dim);
 
 	ALBEDO = clamp(base_col, vec3(0.015), vec3(0.98));
-	ROUGHNESS = clamp(rough_val - snow_f * 0.22 - wet_rim * 0.32, 0.18, 0.95);
+	// matte ground (2026-12-04): only the swash strip, the last 40 m to the water, is wet and a little glossy, and snow
+	// a little smoother; dielectric F0 near 4% (SPECULAR 0.5) at most, lower on vegetation and forest
+	float swash = smoothstep(40.0, 0.0, coast_c);
+	ROUGHNESS = clamp(rough_val - snow_f * 0.15 - swash * 0.25, 0.5, 0.98);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.36, 0.64, snow_f + wet_rim * 0.4 + w_opal * 0.22);
+	SPECULAR = clamp(mix(0.34, 0.5, max(snow_f, swash * 0.6) + w_opal * 0.15) - forest_f * 0.12, 0.2, 0.5);
 }
