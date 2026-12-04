@@ -211,10 +211,19 @@ class Lensed:
         self.L = []
         for lm in landmarks:
             r = float(lm['R']) / float(lm['k'])
-            c = dict(X=np.asarray(lm['X'], float), r=r, kin=float(lm['k']), bw=lens_bw, tab=_hinv_table(r, float(lm['k']), k, lens_bw),
-                     core=float(lm['R']), out=float(h_lens(r + lens_bw, r, float(lm['k']), k, lens_bw)))
+            lb = float(lm.get('bw', lens_bw))      # a landmark's own hand-over width (drawn metres), else the default
+            c = dict(X=np.asarray(lm['X'], float), r=r, kin=float(lm['k']), bw=lb, tab=_hinv_table(r, float(lm['k']), k, lb),
+                     core=float(lm['R']), out=float(h_lens(r + lb, r, float(lm['k']), k, lb)))
             self.cent.append(c)
-            self.L.append(dict(lm, X=c['X'], r=r, kL=float(lm['k'])))
+            self.L.append(dict(lm, X=c['X'], r=r, kL=float(lm['k']), bw=lb))
+        if self.L:
+            self.lens_bw = self.L[0]['bw']          # the first lens's, for the bake's reach and its report
+        # a centre's freeze never reaches into another's core: where it did (Abora's 9.5 km lens, whose band runs out to 20 km
+        # real, over Erehwon's footprint 17.5 km from the summit) the two freezes fought and the footprint lost its 1:1
+        for c in self.cent:
+            for o in self.cent:
+                if o is not c:
+                    c['out'] = max(c['core'] + 1.0, min(c['out'], float(np.hypot(*(c['X'] - o['X']))) - o['core']))
         self.F0 = np.zeros(2)
         self.F0 = self._F(self.XA[0:1], self.XA[1:2])[:, 0]
         for L in self.L:

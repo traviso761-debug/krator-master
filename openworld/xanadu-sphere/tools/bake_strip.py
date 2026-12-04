@@ -40,10 +40,14 @@ ER = np.array([T['s57bkv9741']['x'], T['s57bkv9741']['z']])
 FORT = np.array([T['smarchw0001']['x'], T['smarchw0001']['z']])
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 R_ER, R_FORT = 2400.0, 400.0
-LENS_SETS = ('k20L',)
-VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c')]   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L: 1:20 c with Abora's lens (2026-12-04)
-# THE LANDMARK LENSES (hscale.Lensed): a version whose name ends in L draws these at their own k and height version
-LANDMARKS = [{'name': 'Abora', 'X': ABORA, 'R': 6000.0, 'k': 7.0, 'ver': 'd'}]
+VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c'), ('k20L95', 20.0, 'c')]   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L, k20L95: 1:20 c with Abora's lens (2026-12-04)
+# THE LANDMARK LENSES (hscale.Lensed): each lens set draws its landmarks at their own k and height version. k20L: Abora's 6 km;
+# k20L95: 9.5 km (the owner's pick, "widen the lens to 9-10 km", 2026-12-04: at 6 km its flanks past the lens were squeezed
+# to 1:20 and it read as a spire)
+LENSES = {'k20L': [{'name': 'Abora', 'X': ABORA, 'R': 6000.0, 'k': 7.0, 'ver': 'd'}],
+          'k20L95': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 7.0, 'ver': 'd', 'bw': 1200.0}]}   # its hand-over 1.2 km drawn: at 0.8 the wider lens bends 3.7x the town band
+LENS_SETS = tuple(LENSES)
+LANDMARKS = LENSES['k20L']
 # a lake town's footprint for the spacing table (the built quarter of a 4,000-person shore town)
 R_LAKE_TOWN = 500.0
 
@@ -75,11 +79,12 @@ def grid(s0, s1, t0, t1, cell=CELL):
     return S, Tt
 
 
-def patch_maps(name, k, lens=False):
+def patch_maps(name, k, lens=None):
+    """lens: the landmark list of a lens set (LENSES), or None"""
     if name == 'fort':
         P = HS.Pair(ER, FORT, R_ER, R_FORT, {'kind': 'uniform', 'k': k})
         return P, (-3000.0, P.Dc + 3000.0, -4000.0, 4000.0), [('Erehwon', 0.0, 0.0, R_ER), ('the west watch fort', P.Dc, 0.0, R_FORT)]
-    O = HS.Lensed(ER, R_ER, ABORA, k, LANDMARKS) if lens else HS.One(ER, R_ER, ABORA, k)
+    O = HS.Lensed(ER, R_ER, ABORA, k, lens) if lens else HS.One(ER, R_ER, ABORA, k)
     sa, ta = O.x_to_u(ABORA)
     # past the summit as far again as the lens and its hand-over reach (the far shore and the massifs behind)
     reach = (O.L[0]['r'] + O.lens_bw + O.hand) if lens else 4000.0
@@ -226,9 +231,9 @@ def bake():
                 continue
             if lens and patch == 'fort':
                 continue          # the lens is round Abora: the fort patch is k20c's
-            ck = (k, lens)
+            ck = (k, name if lens else None)
             if ck not in cache:
-                M, ext, fps = patch_maps(patch, k, lens)
+                M, ext, fps = patch_maps(patch, k, LENSES[name] if lens else None)
                 S, Tt = grid(*ext)
                 x, z, w = M.u_to_x(S, Tt)
                 LW = [a.reshape(S.shape) for a in M.lens_w] if lens else []
@@ -361,89 +366,90 @@ def check():
         far = Sr[:, 1:-1] >= R_ER + HS.BLEND
         bq, fq = float(np.percentile(dd[band], 99)), float(np.percentile(dd[far], 99))
         ok('k %g: the real ground across the band is no rougher than beyond it (p99 second difference)' % k, bq <= 1.25 * fq, 'band %.2f m, beyond %.2f m' % (bq, fq))
-    # 5. THE LENS (k20L): no fold, no step, the pin, Erehwon 1:1, the lens at 1:k_L, the far land at c
-    M = HS.Lensed(ER, R_ER, ABORA, 20.0, LANDMARKS)
-    L = M.L[0]
-    sa, ta = L['U']
-    S5, T5 = grid(-3000.0, sa + 5000.0, -5000.0, 5000.0, 20.0)
+    # 5. THE LENSES (k20L, k20L95): no fold, no step, the pin, Erehwon 1:1, the lens at 1:k_L, the far land at c
+    for lname, LM in LENSES.items():
+        M = HS.Lensed(ER, R_ER, ABORA, 20.0, LM)
+        L = M.L[0]
+        sa, ta = L['U']
+        S5, T5 = grid(-3000.0, sa + 5000.0, -5000.0, 5000.0, 20.0)
 
-    def folds(Mx):
-        x, z, _ = Mx.u_to_x(S5, T5)
-        det = np.gradient(x, 20.0, axis=1) * np.gradient(z, 20.0, axis=0) - np.gradient(x, 20.0, axis=0) * np.gradient(z, 20.0, axis=1)
-        return int((det > 0).sum()), x, z      # the drawn frame is left-handed: an unfolded map's determinant is negative
+        def folds(Mx):
+            x, z, _ = Mx.u_to_x(S5, T5)
+            det = np.gradient(x, 20.0, axis=1) * np.gradient(z, 20.0, axis=0) - np.gradient(x, 20.0, axis=0) * np.gradient(z, 20.0, axis=1)
+            return int((det > 0).sum()), x, z      # the drawn frame is left-handed: an unfolded map's determinant is negative
 
-    nf, x5, z5 = folds(M)
-    ok('k20L: no fold anywhere on the patch (Jacobian of drawn -> real keeps its sign, %d cells)' % S5.size, nf == 0, '%d folded' % nf)
+        nf, x5, z5 = folds(M)
+        ok(lname + ': no fold anywhere on the patch (Jacobian of drawn -> real keeps its sign, %d cells)' % S5.size, nf == 0, '%d folded' % nf)
 
-    class _Blend:                              # the first lens tried: two maps blended across a hand-over (it folds)
-        def u_to_x(self, us, ut):
-            x0, z0, w0 = HS.One(ER, R_ER, ABORA, 20.0).u_to_x(us, ut)
-            ds, dt = us - sa, ut - ta
-            rho = np.hypot(ds, dt)
-            f = np.where(rho > 1e-9, HS.h_lens(rho, L['r'], 7.0, 20.0, 800.0) / np.maximum(rho, 1e-9), 7.0)
-            lx = ABORA[0] + f * (ds * M.ax[0] + dt * M.perp[0])
-            lz = ABORA[1] + f * (ds * M.ax[1] + dt * M.perp[1])
-            wl = 1.0 - HS.smoothstep(L['r'] + 800.0, L['r'] + 3200.0, rho)
-            return x0 * (1 - wl) + lx * wl, z0 * (1 - wl) + lz * wl, w0
-    nfb, _, _ = folds(_Blend())
-    ok('negative: two maps blended across a 2.4 km hand-over fold (the check catches it)', nfb > 0, '%d folded' % nfb)
-    # monotonic along rays out of the lens: real distance from the summit grows with drawn distance
-    ang = np.linspace(0, 2 * math.pi, 72, endpoint=False)
-    rr = np.arange(0.0, 4500.0, 10.0)
-    Rr, Ar = np.meshgrid(rr, ang)
-    xr, zr, _ = M.u_to_x(sa + Rr * np.cos(Ar), ta + Rr * np.sin(Ar))
-    dist = np.hypot(xr - ABORA[0], zr - ABORA[1])
-    ok('k20L: real distance from the summit grows along every drawn ray out of the lens (72 rays, 4.5 km)', bool((np.diff(dist, axis=1) > 0).all()),
-       'smallest step %.2f m' % float(np.diff(dist, axis=1).min()))
-    # no step: the drawn -> real scale changes smoothly (second difference of the real position along the rays, 10 m)
-    d2 = float(np.max(np.hypot(np.diff(xr, 2, axis=1), np.diff(zr, 2, axis=1))))
-    # the yardstick: the town's own band on One's map (1:1 to 1:20 across 800 m), the smoothness every set already has;
-    # the lens bends hardest beside itself, where the town's push hands back from its value frozen at the lens
-    rr1 = np.arange(R_ER - 400.0, R_ER + HS.BLEND + 400.0, 10.0)
-    xo, zo, _ = HS.One(ER, R_ER, ABORA, 20.0).u_to_x(rr1, 0.0 * rr1)
-    ref = float(np.max(np.hypot(np.diff(xo, 2), np.diff(zo, 2))))
-    ok('k20L: no step across the lens\'s bands (second difference of the real position along the rays, 10 m, within 3x the town band\'s)', d2 < 3.0 * ref,
-       '%.2f m against the town band\'s %.2f m (%.1fx)' % (d2, ref, d2 / ref))
-    xh, zh = ABORA[0] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.cos(Ar), ABORA[1] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.sin(Ar)
-    d2h = float(np.max(np.hypot(np.diff(xh, 2, axis=1), np.diff(zh, 2, axis=1))))
-    ok('negative: a hard switch from 1:7 to 1:20 steps (the check catches it)', d2h >= 3.0 * ref, '%.0f m' % d2h)
-    # the pin: the summit is drawn where the lens says, and real Abora is under it
-    px, pz, _ = M.u_to_x(np.array([sa]), np.array([ta]))
-    pe = math.hypot(px[0] - ABORA[0], pz[0] - ABORA[1])
-    ok('k20L: the pin holds (the drawn summit maps to real Abora)', pe < 0.01, '%.2e m' % pe)
-    Mw = HS.Lensed(ER, R_ER, ABORA + np.array([1500.0, 0.0]), 20.0, [dict(LANDMARKS[0], X=ABORA + np.array([1500.0, 0.0]))])
-    pxw, pzw, _ = Mw.u_to_x(np.array([sa]), np.array([ta]))
-    ok('negative: a lens pinned 1.5 km off moves the summit (the check catches it)', math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]) > 100.0,
-       '%.0f m' % math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]))
-    # the scales: Erehwon 1:1, the lens 1:7 both ways
-    a = np.array([[300.0, -800.0], [-1500.0, 900.0], [1200.0, 1700.0]])
-    xa, za, _ = M.u_to_x(a[:, 0], a[:, 1])
-    err = max(abs(math.hypot(xa[i] - xa[j], za[i] - za[j]) - math.hypot(*(a[i] - a[j]))) for i in range(3) for j in range(3))
-    ok('k20L: Erehwon\'s footprint is drawn 1:1 with the lens', err < 0.01, '%.2e m' % err)
-    q = np.array([[sa, ta], [sa + 100.0, ta], [sa, ta + 100.0]])
-    xq, zq, _ = M.u_to_x(q[:, 0], q[:, 1])
-    s1, s2 = math.hypot(xq[1] - xq[0], zq[1] - zq[0]) / 100.0, math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
-    ok('k20L: the lens is drawn 1:7 both ways at the summit', abs(s1 - 7.0) < 0.01 and abs(s2 - 7.0) < 0.01, '%.3f and %.3f' % (s1, s2))
-    Mn = HS.Lensed(ER, R_ER, ABORA, 20.0, LANDMARKS, freeze=False)
-    xq, zq, _ = Mn.u_to_x(q[:, 0], q[:, 1])
-    s2n = math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
-    ok('negative: without the freeze Erehwon\'s push stretches the lens across (the check catches it)', abs(s2n - 7.0) >= 0.01, '%.2f across' % s2n)
-    # the far land at c: beyond the lens's height band every height is version c at k 20 exactly; Abora's summit is d at 7
-    Hr5 = real_h(x5, z5).reshape(S5.shape)
-    lw = 1.0 - HS.smoothstep(L['R'], L['R'] + HS.LENS_HEIGHT_BAND, np.hypot(x5 - ABORA[0], z5 - ABORA[1]))
-    W5 = HS.smoothstep(R_ER, M.band_out_A, np.hypot(x5 - ER[0], z5 - ER[1]))
-    Hl = HS.lens_heights(Hr5, BASE, W5, 20.0, 'c', M.L, [lw], seat_of(ER))
-    Hc = HS.heights(Hr5, BASE, W5, 'c', 20.0, seat_of(ER))
-    far = lw == 0.0
-    dev = float(np.abs(Hl - Hc)[far].max())
-    ok('k20L: the far land (beyond the lens and its height band, %d cells, real to %.0f m) is at c heights' % (int(far.sum()), float(Hr5[far].max())), dev < 1e-6, 'worst %.2e m' % dev)
-    Hd = HS.lens_heights(Hr5, BASE, W5, 20.0, 'c', M.L, [np.ones_like(lw)], seat_of(ER))
-    ok('negative: the lens\'s d heights spread over the patch lift the far massifs (the check catches it)', float(np.abs(Hd - Hc)[far].max()) > 50.0,
-       '%.0f m' % float(np.abs(Hd - Hc)[far].max()))
-    top = float(real_h(np.array([ABORA[0]]), np.array([ABORA[1]]))[0])
-    want = BASE + float(HS.height_version(np.array(top - BASE), 'd', 7.0))
-    got = float(HS.lens_heights(np.array([top]), BASE, np.array([1.0]), 20.0, 'c', M.L, [np.array([1.0])], seat_of(ER))[0])
-    ok('k20L: Abora\'s summit is drawn at its d height for 1:7', abs(got - want) < 1e-6, '%.1f m over the lake' % (got - BASE))
+        class _Blend:                              # the first lens tried: two maps blended across a hand-over (it folds)
+            def u_to_x(self, us, ut):
+                x0, z0, w0 = HS.One(ER, R_ER, ABORA, 20.0).u_to_x(us, ut)
+                ds, dt = us - sa, ut - ta
+                rho = np.hypot(ds, dt)
+                f = np.where(rho > 1e-9, HS.h_lens(rho, L['r'], 7.0, 20.0, 800.0) / np.maximum(rho, 1e-9), 7.0)
+                lx = ABORA[0] + f * (ds * M.ax[0] + dt * M.perp[0])
+                lz = ABORA[1] + f * (ds * M.ax[1] + dt * M.perp[1])
+                wl = 1.0 - HS.smoothstep(L['r'] + 800.0, L['r'] + 3200.0, rho)
+                return x0 * (1 - wl) + lx * wl, z0 * (1 - wl) + lz * wl, w0
+        nfb, _, _ = folds(_Blend())
+        ok('negative: two maps blended across a 2.4 km hand-over fold (the check catches it)', nfb > 0, '%d folded' % nfb)
+        # monotonic along rays out of the lens: real distance from the summit grows with drawn distance
+        ang = np.linspace(0, 2 * math.pi, 72, endpoint=False)
+        rr = np.arange(0.0, 4500.0, 10.0)
+        Rr, Ar = np.meshgrid(rr, ang)
+        xr, zr, _ = M.u_to_x(sa + Rr * np.cos(Ar), ta + Rr * np.sin(Ar))
+        dist = np.hypot(xr - ABORA[0], zr - ABORA[1])
+        ok(lname + ': real distance from the summit grows along every drawn ray out of the lens (72 rays, 4.5 km)', bool((np.diff(dist, axis=1) > 0).all()),
+           'smallest step %.2f m' % float(np.diff(dist, axis=1).min()))
+        # no step: the drawn -> real scale changes smoothly (second difference of the real position along the rays, 10 m)
+        d2 = float(np.max(np.hypot(np.diff(xr, 2, axis=1), np.diff(zr, 2, axis=1))))
+        # the yardstick: the town's own band on One's map (1:1 to 1:20 across 800 m), the smoothness every set already has;
+        # the lens bends hardest beside itself, where the town's push hands back from its value frozen at the lens
+        rr1 = np.arange(R_ER - 400.0, R_ER + HS.BLEND + 400.0, 10.0)
+        xo, zo, _ = HS.One(ER, R_ER, ABORA, 20.0).u_to_x(rr1, 0.0 * rr1)
+        ref = float(np.max(np.hypot(np.diff(xo, 2), np.diff(zo, 2))))
+        ok(lname + ': no step across the lens\'s bands (second difference of the real position along the rays, 10 m, within 3x the town band\'s)', d2 < 3.0 * ref,
+           '%.2f m against the town band\'s %.2f m (%.1fx)' % (d2, ref, d2 / ref))
+        xh, zh = ABORA[0] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.cos(Ar), ABORA[1] + np.where(Rr < L['r'] + 400.0, 7.0, 20.0) * Rr * np.sin(Ar)
+        d2h = float(np.max(np.hypot(np.diff(xh, 2, axis=1), np.diff(zh, 2, axis=1))))
+        ok('negative: a hard switch from 1:7 to 1:20 steps (the check catches it)', d2h >= 3.0 * ref, '%.0f m' % d2h)
+        # the pin: the summit is drawn where the lens says, and real Abora is under it
+        px, pz, _ = M.u_to_x(np.array([sa]), np.array([ta]))
+        pe = math.hypot(px[0] - ABORA[0], pz[0] - ABORA[1])
+        ok(lname + ': the pin holds (the drawn summit maps to real Abora)', pe < 0.01, '%.2e m' % pe)
+        Mw = HS.Lensed(ER, R_ER, ABORA + np.array([1500.0, 0.0]), 20.0, [dict(LM[0], X=ABORA + np.array([1500.0, 0.0]))])
+        pxw, pzw, _ = Mw.u_to_x(np.array([sa]), np.array([ta]))
+        ok('negative: a lens pinned 1.5 km off moves the summit (the check catches it)', math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]) > 100.0,
+           '%.0f m' % math.hypot(pxw[0] - ABORA[0], pzw[0] - ABORA[1]))
+        # the scales: Erehwon 1:1, the lens 1:7 both ways
+        a = np.array([[300.0, -800.0], [-1500.0, 900.0], [1200.0, 1700.0]])
+        xa, za, _ = M.u_to_x(a[:, 0], a[:, 1])
+        err = max(abs(math.hypot(xa[i] - xa[j], za[i] - za[j]) - math.hypot(*(a[i] - a[j]))) for i in range(3) for j in range(3))
+        ok(lname + ': Erehwon\'s footprint is drawn 1:1 with the lens', err < 0.01, '%.2e m' % err)
+        q = np.array([[sa, ta], [sa + 100.0, ta], [sa, ta + 100.0]])
+        xq, zq, _ = M.u_to_x(q[:, 0], q[:, 1])
+        s1, s2 = math.hypot(xq[1] - xq[0], zq[1] - zq[0]) / 100.0, math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
+        ok(lname + ': the lens is drawn 1:7 both ways at the summit', abs(s1 - 7.0) < 0.01 and abs(s2 - 7.0) < 0.01, '%.3f and %.3f' % (s1, s2))
+        Mn = HS.Lensed(ER, R_ER, ABORA, 20.0, LM, freeze=False)
+        xq, zq, _ = Mn.u_to_x(q[:, 0], q[:, 1])
+        s2n = math.hypot(xq[2] - xq[0], zq[2] - zq[0]) / 100.0
+        ok('negative: without the freeze Erehwon\'s push stretches the lens across (the check catches it)', abs(s2n - 7.0) >= 0.01, '%.2f across' % s2n)
+        # the far land at c: beyond the lens's height band every height is version c at k 20 exactly; Abora's summit is d at 7
+        Hr5 = real_h(x5, z5).reshape(S5.shape)
+        lw = 1.0 - HS.smoothstep(L['R'], L['R'] + HS.LENS_HEIGHT_BAND, np.hypot(x5 - ABORA[0], z5 - ABORA[1]))
+        W5 = HS.smoothstep(R_ER, M.band_out_A, np.hypot(x5 - ER[0], z5 - ER[1]))
+        Hl = HS.lens_heights(Hr5, BASE, W5, 20.0, 'c', M.L, [lw], seat_of(ER))
+        Hc = HS.heights(Hr5, BASE, W5, 'c', 20.0, seat_of(ER))
+        far = lw == 0.0
+        dev = float(np.abs(Hl - Hc)[far].max())
+        ok(lname + ': the far land (beyond the lens and its height band, %d cells, real to %.0f m) is at c heights' % (int(far.sum()), float(Hr5[far].max())), dev < 1e-6, 'worst %.2e m' % dev)
+        Hd = HS.lens_heights(Hr5, BASE, W5, 20.0, 'c', M.L, [np.ones_like(lw)], seat_of(ER))
+        ok('negative: the lens\'s d heights spread over the patch lift the far massifs (the check catches it)', float(np.abs(Hd - Hc)[far].max()) > 50.0,
+           '%.0f m' % float(np.abs(Hd - Hc)[far].max()))
+        top = float(real_h(np.array([ABORA[0]]), np.array([ABORA[1]]))[0])
+        want = BASE + float(HS.height_version(np.array(top - BASE), 'd', 7.0))
+        got = float(HS.lens_heights(np.array([top]), BASE, np.array([1.0]), 20.0, 'c', M.L, [np.array([1.0])], seat_of(ER))[0])
+        ok(lname + ': Abora\'s summit is drawn at its d height for 1:7', abs(got - want) < 1e-6, '%.1f m over the lake' % (got - BASE))
     # 4. the road: continuous from town to town on dry ground; negative: a gap cut into it
     doc = json.load(open(os.path.join(OUT, 'strip.json'), encoding='utf-8'))
     for e in doc['entries']:
