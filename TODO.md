@@ -212,11 +212,11 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
-- **River-junction rules in `WATER.audit`** (2026-12-04; branch `claude/water-junction-checks`, commit f1fbba034 and the one before it).
+- **River-junction rules in `WATER.audit`** (2026-12-04; branch `claude/water-junction-checks`, all its commits).
   `core/water/ext/57-core-water-audit.js` is a shared core fragment, so it goes out with an all-builds rebuild, not alone. The rules are
   opt-in (`WATER.audit({ground, junctions:true})` / `WATER.auditJunctions(o)`), so the rebuild changes no page's checks. Calibrated on the
-  50-junction trial: gap 9 of 10 caught, step 6 of 10, overrun 3 of 8 with no false alarms; `junction-shore` stays off unless asked for
-  (`junctions:{shore:true}`). Calibration data: `C:\Users\travi\Documents\krator-water-junctions\` (calib-table.txt).
+  50-junction trial: gap 9 of 10 caught, step 6 of 10, overrun 3 of 8 with no false alarms; shore (`WATER.shoreSteps`) 12 of 14 stepped
+  shores, 3 false of 15. Calibration data: `C:\Users\travi\Documents\krator-water-junctions\` (calib-table.txt, shore_table.py).
 
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in

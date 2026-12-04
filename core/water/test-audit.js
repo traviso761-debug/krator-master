@@ -153,16 +153,16 @@ const good=()=>{reset();return W.flow({name:'river',pts:line([0,20,40,60,80]),wi
  reset();lake();chan(160);const f3=J(),ov=f3.find(f=>f.rule==='junction-overrun');
  reset();lake();const Fk=chan(160);W.drawFlow(Fk,{keep:(x,z)=>x<100?1:x<130?1-(x-100)/30:0});const f3b=J();
  ok('junction-overrun: the ribbon runs on 60 m over the lake (by '+(ov&&ov.by)+'); none once drawFlow({keep}) fades it',ov&&Math.abs(ov.by-60)<1.5&&!has(f3b,'junction-overrun'),has(f0,'junction-overrun'));
- /* the lake's mask on a diagonal: 8 m cells make a staircase at the mouth, 1 m cells a smooth edge */
- const diag=cell=>{const x0=100,z0=-200,nx=Math.round(300/cell),nz=Math.round(400/cell),d=new Uint8Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+(i+.5)*cell,z=z0+(j+.5)*cell;d[j*nx+i]=x+.6*z>110?255:0;}return{x0,z0,cell,cellZ:cell,nx,nz,data:d};};
- const SH={junctions:{shore:true}};reset();lake(diag(8));chan(124);const f4=J(SH),sh=f4.find(f=>f.rule==='junction-shore');reset();lake(diag(1));chan(124);const f4b=J(SH),sh1=W.edgeRoughness(W.surfaces[0],W.surfaces[1],110,0,8,GJ);
- ok('junction-shore: a mask of 8 m cells stair-steps the shore at the mouth (by '+(sh&&sh.by.toFixed(3))+'); 1 m cells pass ('+(sh1==null?'?':(sh1/8).toFixed(3))+')',sh&&!has(f4b,'junction-shore'),false);
- reset();W.still({name:'pool',level:9.6,poly:Array.from({length:64},(_,k)=>[160+60*Math.cos(k/64*TAU),60*Math.sin(k/64*TAU)])});chan(104);const f5=J(SH);
- /* the heptagon's corner 8 m beside the mouth: a corner under the ribbon itself is cut out with the ribbon */
- const h0=Math.PI-Math.asin(8/24),hp=Array.from({length:7},(_,k)=>[124+24*Math.cos(h0+k/7*TAU),24*Math.sin(h0+k/7*TAU)]);
- reset();W.still({name:'pool',level:9.6,poly:hp});chan(Math.min(...hp.map(p=>p[0]))+6);const f5b=J(SH);
- ok('junction-shore: a round pool (64 sides) passes ('+jr(f5)+'); a heptagon with a corner 8 m beside the mouth reads as faceted ('+jr(f5b)+')',!has(f5,'junction-shore')&&has(f5b,'junction-shore'),false);
+ /* a pool whose shore at the mouth is a staircase of 4 m steps; the same shore drawn straight passes */
+ const stairs=s=>{const P=[];for(let z=-40;z<40;z+=s){const x=125+.5*z;P.push([x,z],[x,z+s]);}P.push([200,40],[200,-40]);return P;};
+ reset();W.still({name:'pool',level:9.6,poly:stairs(4)});chan(131);const f4=J(),sh=f4.find(f=>f.rule==='junction-shore');
+ reset();W.still({name:'pool',level:9.6,poly:[[105,-40],[145,40],[200,40],[200,-40]]});chan(131);const f4b=J();
+ ok('junction-shore: a shore of 4 m steps at the mouth (by '+(sh&&sh.by.toFixed(2))+' m); drawn straight it passes ('+jr(f4b)+')',sh&&!has(f4b,'junction-shore'),false);
+ /* a curve is no step: a small round pool (the old one-parabola measure scored it over the stepped shores) and a big one pass */
+ const round=(r,cx)=>Array.from({length:96},(_,k)=>[cx+r*Math.cos(k/96*TAU),r*Math.sin(k/96*TAU)]);
+ reset();W.still({name:'pool',level:9.6,poly:round(8,112)});chan(108);const f5=J();
+ reset();W.still({name:'pool',level:9.6,poly:round(60,164)});chan(108);const f5b=J();
+ ok('junction-shore: round pools of 8 m and 60 m pass ('+jr(f5)+'; '+jr(f5b)+'); o.junctions.shore false leaves the rule out',!has(f5,'junction-shore')&&!has(f5b,'junction-shore')&&(reset(),W.still({name:'pool',level:9.6,poly:stairs(4)}),chan(131),!has(J({junctions:{shore:false}}),'junction-shore')),false);
  /* a tributary into its river: at its level to the river's middle, clean; run 30 m past it, an overrun; inside a confluence, none */
  const GT=(x,z)=>Math.min(9+bank(z),z<0?9+bank(x-100):99),mk=y1=>{reset();const R=W.flow({name:'river',pts:[[0,0,9.6],[200,0,9.6]],width:10}),T=W.flow({name:'trib',pts:[[100,-60,9.6],[100,y1,9.6]],width:8});return[R,T];};
  mk(0);const t0=W.auditJunctions({ground:GT});mk(30);const T1={ground:GT,junctions:{tol:{overrun:1}}},t1=W.auditJunctions(T1),t1d=W.auditJunctions({ground:GT});const[R2,T2]=mk(30);W.confluence({name:'mouth',flows:[R2,T2],at:[100,0],radius:40,ground:GT});const t2=W.auditJunctions(T1);
