@@ -493,6 +493,28 @@ func hazard_heat() -> void:
 	ok("an incendiary's burning ground lights the timber shelter's wall", caught > 0.0, "at %.1f s" % caught)
 	ok("the same 9 m off another shelter lights nothing (negative)", mud.burning_count() == 0 and mud.history.is_empty())
 	w.queue_free()
+	hot_day()
+
+
+## the Sim master's condition on hazard_burn: the ambient `hot` field (a 70 C day, KHazard.AMBIENT) burns people, never
+## a building; only heat, fire and lava records heat a chunk
+func hot_day() -> void:
+	var w := _world()
+	var sh := _make(w, SHELTER, Vector3.ZERO, "shelter", w.hazards)
+	w.hazards.provide("temperature", func(_p: Vector3, _t: float) -> float: return 70.0)
+	var hits: Array = w.hazards.ambient(Vector3(0.0, 1.0, 0.0))
+	var burn := 0.0
+	for h_v: Variant in hits:
+		if String((h_v as Dictionary).get("effect", "")) == "burn":
+			burn = maxf(burn, float((h_v as Dictionary).get("dose", 0.0)))
+	ok("a 70 C day is an ambient burn where the shelter stands (the field is live)", burn > 0.0, "dose %.2f" % burn)
+	var t := 0.0
+	while t < 120.0:
+		w.step(0.25)
+		w.hazards.step(0.25)
+		t += 0.25
+	ok("a 70 C day lights nothing in the thatch-and-timber shelter in 2 min (60 game min)", sh.burning_count() == 0 and sh.history.is_empty())
+	w.queue_free()
 
 
 func _end() -> void:

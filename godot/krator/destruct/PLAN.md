@@ -141,8 +141,8 @@ Then (2026-12-04, the coordinator's four):
   - An incendiary's burning ground lights the shelter; one 25 m off lights nothing.
   - The mud house, pushed over, crushes Kiri against it.
   - A fighter stands on its debris.
-  - For the incendiary: a hazard's burn dose now heats the chunks at its foot (`FIRE.hazard_burn`, proposed: a dose of
-    3/s is full heat, the incendiary's own burning ground).
+  - For the incendiary: a hazard's burn dose now heats the chunks at its foot (`FIRE.hazard_burn`, adopted: a dose of
+    3/s is full heat, the incendiary's own burning ground; never the ambient `hot` day).
 - **A door falls with its wall: `KDestructible.attach_doors(rig, entries)`.**
   - Each kit door is tied to the wall chunk nearest its leaf.
   - When that chunk breaks, the door leaves the rig: it no longer opens and loses its collision. It topples outward
@@ -196,7 +196,11 @@ Fire:
 - A burning ground cell gives 1.0 and a smouldering one 0.25, to a chunk whose foot is within 2 m of the ground.
 - Out of the heat a chunk cools 0.2 a game minute.
 - A hazard's burn dose of 3 a second (an incendiary's burning ground) is full heat on a chunk at its foot
-  (`hazard_burn`, proposed, sent with this milestone).
+  (`hazard_burn` 3.0, adopted as `destruct.fire.hazard_burn`, 2026-12-04; clamped to 1, so a fire or lava record is
+  full heat, and a plain `heat` record of dose 1 gives 0.33: cloth, thatch and furniture, not timber).
+- The condition on it: only heat, fire and lava records count, never the ambient fields. A `hot` day (dose 0.5 at
+  70 C) would give 0.17, over thatch's and cloth's ignition, and light every roof and tent. It lives in
+  `KHazardSet.fields`, which a building never reads. The test: a 70 C day lights nothing in two minutes.
 
 Bodies, crush and blasts:
 - `break_j` is spent by the body's ½ m v² over its cross-section (the face its box meets).

@@ -386,7 +386,8 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 	var gm := KDestructParams.game_min(dt)
 	var xf := _world_xf()
 	var any_heat := fire != null and fire.on
-	# the hazards' burn (an incendiary's burning ground, a fire or lava record): their records that burn, once a step
+	# the hazards' burn (an incendiary's burning ground, a fire or lava record): their records that burn, once a step.
+	# Records only: the ambient fields (KHazardSet.fields, the `hot` day) never heat a building (Sim master, 2026-12-04)
 	var hz_burn: Array = []
 	if hazards != null:
 		for r_v: Variant in hazards.records:
