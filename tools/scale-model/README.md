@@ -1850,6 +1850,43 @@ number is in one table at the head of the script:
   the Erehwon station (`godot/data/erehwon-vale`), and any shared-sky far land that sees the isle (Erehwon's, Phēr's, the
   Beacon's).
 
+## 5.1 edit 50 (2026-12-04, key 5.1e50): the strait between Mount Abora and Phēr widened
+
+The owner saw the Xanadu sphere's 1:30 strip shots and wrote: "the island may need to move closer to the lake center". On the
+model the cone already stands at the lake's water centroid (840.1,1499.2). The strait was narrowest, 6 km, between Phēr's
+headland and Abora's north-east foot (x 841-843), and 8 km north of the cone. Given those numbers, the owner chose "Widen the
+north strait". (The cone's look, "too thin", is the sphere's ground session's, through Abora's lens.)
+
+Phēr's shore is one feature, built by edit_517_pher.py and the Phēr session: the town on the bench at the caldera wall's foot,
+the headland and the cove's east point (`lf_pher_*`), and the Swīṭ Siṭrīm down its ravine. `edit_550_pher_strait.py` moves
+it whole, as a warp in y over the north shore at x 838-846 (half the shift at x 837 and 847):
+- From row 1489 down, every cell takes the ground and water 2 cells south of it, so the bench, its lip, the cove and the
+  strait move 4 km north. They are sampled on whole cells, so every value is one that was there.
+- Above, the wall eases the shift in, from 0 at row 1481 to 2 cells at row 1489. The rim plain does not move; the wall
+  steepens a little.
+- Rows 1493-1494 take the strait's own water. Nothing south of row 1494 moves, so Abora's isle and edit 49's ground are the
+  same.
+- Phēr's pin moves from 843,1491 to 843,1489 (in `defSetts`, `SETT_ADDED`'s copy and `SETT_MOVED['5.1e50']`). Its four cells
+  hold the heights they held (-447, -260, -495, -495 m). The headland, its tip and the east point move 2 cells north, and the
+  stream's ravine and mouth move with them (mouth 842.25,1489.55; 25.1 km, was 29.1).
+- 130 cells change and 20 land cells become lake; no water becomes land. The strait is 10 km at the pinch (was 6) and 12 km
+  north of the cone (was 8). It is 10 km or wider in every column from 836 to 848.
+- The rasters follow through edit 32's `finish`.
+- test_smodel: section 17 (Phēr) and the vale ring's check read Phēr at its spot by the `edit_550` key. Section 40's shoreline
+  hash leaves out this edit's window. Section 41 runs four checks, each with a faulted-copy negative: the strait, Phēr's pin and
+  ground, the headland records and the stream, and Abora's isle unchanged.
+- Owed downstream: Phēr's own plans and pages, laid on the old spot:
+  - `settlements/pher` (its target and `89zp-ph-site.js`);
+  - `openworld/towns/pher/town.json`;
+  - `openworld/xanadu-north-shore`'s plan and verify;
+  - `core/region/data/xan-tune.js`;
+  - `tools/route_tracks/xanadu.json`;
+  - `openworld/SITES.json`'s rows;
+  - `core/world/bake_towns.py`.
+
+  Re-cut the same four regions as edit 49 (`xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift`, the Azure
+  Dream's region), after edit 49 or with it.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

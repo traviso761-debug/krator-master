@@ -762,9 +762,10 @@ check('Torus (774,1007) unchanged: dry at %.0f m' % float(E[1007, 774]),
 #          and stream as records (finer than the cells)
 setts_p = {s_['id']: s_ for s_ in P.settlements()}
 ph = setts_p.get('spher0north1')
-check('Phēr (843,1491) is pinned, dry on the wall\'s foot (%.0f m), the lake two cells south' % float(E[1491, 843]),
-      ph is not None and (ph['px'], ph['py']) == (843, 1491) and not bool(whas[1491, 843]) and bool(whas[1493, 843])
-      and -470.0 <= float(E[1491, 843]) <= -420.0)
+_phy = 1489 if D.get('edit_550') else 1491   # edit 50 (5.1e50) moved Phēr's shore, ground and all, 2 cells north
+check('Phēr (843,%d) is pinned, dry on the wall\'s foot (%.0f m), the lake two cells south' % (_phy, float(E[_phy, 843])),
+      ph is not None and (ph['px'], ph['py']) == (843, _phy) and not bool(whas[_phy, 843]) and bool(whas[_phy + 2, 843])
+      and -470.0 <= float(E[_phy, 843]) <= -420.0)
 lf_p = {l_['id']: l_ for l_ in D['landforms']['landforms'] if l_['id'].startswith('lf_pher_')}
 check('DATA.landforms holds Phēr\'s headland (two island records) and the cove\'s east point, all over the lake (-520 m)',
       set(lf_p) == {'lf_pher_headland', 'lf_pher_headland_tip', 'lf_pher_east_point'}
@@ -773,7 +774,7 @@ sw = next((r_ for r_ in D['rivers'] if r_['id'] == 'r_pher_swit'), None)
 check('the Swīṭ Siṭrīm runs downhill from the scarp\'s foot to the lake at Phēr\'s cove (%s)' % (sw and sw['px'][-1]),
       sw is not None and sw['perennial'] and sw['to'].get('lake_m') == -520
       and all(sw['bed_m'][i_ + 1] < sw['bed_m'][i_] for i_ in range(len(sw['bed_m']) - 1))
-      and abs(sw['px'][-1][0] - 843) < 1.5 and abs(sw['px'][-1][1] - 1491.5) < 1.0
+      and abs(sw['px'][-1][0] - 843) < 1.5 and abs(sw['px'][-1][1] - (_phy + 0.5)) < 1.0
       and not any(bool(whas[int(y_), int(x_)]) for x_, y_ in sw['px'][:-1]))
 
 # ---- 15b. 5.1 edit 9 (edit_519.py; edit 7, edit_517.py, on main until the 2026-11-18 merge, 2026-11-12): the Slabfields (was Mid Basin): the slabs, the paterae, the springs
@@ -813,11 +814,12 @@ for d in domes_t:
         and d['top_m'] - float(np.median(E[(dr > 1.4) & (dr < 1.7)])) >= 300.0)
 # edit_517_pher_rim.py (the owner, 2026-11-16, "do (a)"): the rim plain behind Phēr raised to the page's (its last plain
 # cell over the stream at +10 m, not -30 m), still falling to the wall, and the stream's bed on it over the town's head
+_wt = 1487 if D.get('edit_550') else 1489   # the wall's top: edit 50 moved Phēr's shore 2 cells north, easing the wall in
 check('Phēr\'s rim plain is raised: the stream\'s column falls to the wall\'s top at %.0f m, its bed there %s m'
-      % (float(E[1489, 842]), sw and sw['bed_m'][12]),
-      sw is not None and sw.get('rim_lift_m') == 40.0 and 0.0 <= float(E[1489, 842]) <= 25.0
-      and all(float(E[y_ + 1, 842]) < float(E[y_, 842]) for y_ in range(1480, 1491))
-      and sw['bed_m'][11] > 15.0 and float(E[1490, 842]) < -200.0)
+      % (float(E[_wt, 842]), sw and sw['bed_m'][12]),
+      sw is not None and sw.get('rim_lift_m') == 40.0 and 0.0 <= float(E[_wt, 842]) <= 25.0
+      and all(float(E[y_ + 1, 842]) < float(E[y_, 842]) for y_ in range(1480, _wt + 2))
+      and sw['bed_m'][11] > 15.0 and float(E[_wt + 1, 842]) < -200.0)
 # edit_517_vale_ring.py (the owner, 2026-11-17, "like that kind of effect with the Lake of the Vale"; "Whole lake"): the
 # lake ringed by mountains, the land 8 km from the water about 1,000 m over it, peaks to ~1,600 m; the towns' ground kept
 from scipy import ndimage as _nd
@@ -833,7 +835,7 @@ check('the Lake of the Vale is longer and thinner (%d x %d km, was 142 x 62) and
          float(E[_r28].max()) + 520),
       bool(D['landforms'].get('vale_ring')) and (_xs.max() - _xs.min() + 1) * 2 >= 170 and (_ys.max() - _ys.min() + 1) * 2 <= 50
       and float(E[_r8].mean()) + 520 > 750 and float(E[_r28].mean()) > float(E[_r8].mean())
-      and -470.0 <= float(E[1491, 843]) <= -420.0 and abs(float(E[1508, 841]) + 485.0) < 15)
+      and -470.0 <= float(E[_phy, 843]) <= -420.0 and abs(float(E[1508, 841]) + 485.0) < 15)
 # ---- 20. 5.1 edit 22 (edit_522_reshape.py: Gemini's reshape, its edit_517 of 2026-11-13, re-run 2026-11-17 as this
 #          line's edit 8, carried onto claude/integration-4 2026-11-23 without its Firebliss domes: main's edit 8 has them): Spider Lake crater &
 #          SW 9102 spillway, SE Tharn 108 km crater & cryo-tarn, Crookshore twin bays & Copper Tarn collar, n semiarid salt
@@ -1261,7 +1263,7 @@ if D.get('edit_549'):
         'the west-end village': (834.72, 1498.14, (-559, -422, -642, -604)),
         'the north-shore village': (851.48, 1499.2, (-473, -602, -296, -320)),
         'the east-end village': (856.16, 1501.75, (-582, -624, -411, -563)),
-        'Phēr': (843.0, 1491.0, (-447, -260, -495, -495)),
+        'Phēr': (843.0, 1489.0 if D.get('edit_550') else 1491.0, (-447, -260, -495, -495)),   # edit 50 moved it whole
         'Erehwon': (841.0, 1507.9, (-586, -684, -485, -569)),
         'Ōlḍ-Thalaba': (860.0, 1496.0, (-495, -495, -605, -584))}
 
@@ -1280,7 +1282,11 @@ if D.get('edit_549'):
 
     def _shore49(E_, W_, S_):
         w_ = np.ascontiguousarray(W_[_B49[2]:_B49[3], _B49[0]:_B49[1]])
-        return hashlib.sha1(w_.tobytes()).hexdigest() == '0fc4a97db6f7847617bf8524ba7eff008091abc3' and int(w_.sum()) == 508
+        if not D.get('edit_550'):
+            return hashlib.sha1(w_.tobytes()).hexdigest() == '0fc4a97db6f7847617bf8524ba7eff008091abc3' and int(w_.sum()) == 508
+        w_ = w_.copy()
+        w_[0:1495 - 1486, 837 - 826:848 - 826] = False   # edit 50's window (Phēr's shore, x 837-847, rows to 1494) left out
+        return hashlib.sha1(np.ascontiguousarray(w_).tobytes()).hexdigest() == '8339613ea1ca1e8d76c71021b821a9acdcd8778f'
 
     def _relief49(E_, W_, S_):
         # the spurs and gullies: the east spur's cell over the gullies beside it; the east cone over its saddle; the isle's
@@ -1316,6 +1322,58 @@ if D.get('edit_549'):
         check('5.1e49 ' + _say49, _f49(E, whas, _S49) and _ab49.get('flank_cones') and len(_ab49.get('spurs', [])) == 5)
         _Ef, _Wf, _Sf = _faults49[_n49](E.copy(), whas.copy(), dict(_S49))
         check('5.1e49 negative: the %s check fails on a faulted copy' % _n49, not _f49(_Ef, _Wf, _Sf))
+# ---- 41. 5.1 edit 50: the strait between Mount Abora and Phēr widened, Phēr's shore (pin, ground, headland, cove, stream)
+#          moved whole 2 cells north (the owner, 2026-12-04, "Widen the north strait"). Each check also runs on a faulted copy.
+if D.get('edit_550'):
+    _lf50 = {l_['id']: l_ for l_ in D['landforms']['landforms'] if l_['id'].startswith('lf_pher_')}
+    _sw50 = next(r_ for r_ in D['rivers'] if r_['id'] == 'r_pher_swit')
+
+    def _strait50(E_, W_, R_):
+        ws_ = []
+        for x_ in range(836, 849):
+            a_ = b_ = 1494
+            while W_[a_ - 1, x_] and a_ > 1484:
+                a_ -= 1
+            while W_[b_ + 1, x_] and b_ < 1500:
+                b_ += 1
+            ws_.append((b_ - a_ + 1) * 2 if W_[1494, x_] else 0)
+        return min(ws_) >= 10
+
+    def _pher50(E_, W_, R_):
+        p_ = R_['pin']
+        return ((p_['px'], p_['py']) == (843, 1489) and not bool(W_[1489, 843]) and bool(W_[1491, 843])
+                and [round(float(E_[y_, x_])) for y_, x_ in ((1489, 843), (1489, 844), (1490, 843), (1490, 844))] == [-447, -260, -495, -495])
+
+    def _ensemble50(E_, W_, R_):
+        lf_, sw_ = R_['lf'], R_['sw']
+        return (abs(lf_['lf_pher_headland']['py'] - 1489.2) < 0.01 and abs(lf_['lf_pher_headland_tip']['py'] - 1489.65) < 0.01
+                and abs(lf_['lf_pher_east_point']['py'] - 1490.15) < 0.01 and bool(W_[1490, 842])
+                and sw_['px'][-1] == [842.25, 1489.55] and sw_['to']['at_px'] == [842.25, 1489.55]
+                and all(sw_['bed_m'][i_ + 1] < sw_['bed_m'][i_] for i_ in range(len(sw_['bed_m']) - 1))
+                and all(float(E_[int(round(y_)), int(round(x_))]) >= b_ - 1 for (x_, y_), b_ in zip(sw_['px'], sw_['bed_m'])
+                        if not W_[int(round(y_)), int(round(x_))]))
+
+    def _isle50(E_, W_, R_):
+        return hashlib.sha1(np.ascontiguousarray(np.round(E_[1495:1512, 826:866])).tobytes()).hexdigest() == 'c09a10ac9f55df2b9c7cb36261407f2c310b3986'
+
+    def _moved_point50(E_, W_, R_):
+        lf_ = dict(R_['lf'], lf_pher_east_point=dict(R_['lf']['lf_pher_east_point'], py=1492.15))
+        return E_, W_, dict(R_, lf=lf_)
+
+    _R50 = {'pin': setts_p['spher0north1'], 'lf': _lf50, 'sw': _sw50}
+    _faults50 = {
+        'strait': lambda E_, W_, R_: (W_.__setitem__((1492, 842), False), (E_, W_, R_))[1],
+        'pin': lambda E_, W_, R_: (E_.__setitem__((1489, 843), E_[1489, 843] + 40.0), (E_, W_, R_))[1],
+        'ensemble': _moved_point50,
+        'isle': lambda E_, W_, R_: (E_.__setitem__((1499, 842), E_[1499, 842] - 50.0), (E_, W_, R_))[1]}
+    for _n50, _f50, _say50 in (
+            ('strait', _strait50, 'the strait between Phēr\'s shore and Abora\'s isle 10 km or wider in every column 836-848 (was 6 km at the pinch)'),
+            ('pin', _pher50, 'Phēr at 843,1489, dry, the lake two cells south, its four cells the ground it stood on at 843,1491'),
+            ('ensemble', _ensemble50, 'Phēr\'s headland, tip and east point 2 cells north, the Swīṭ Siṭrīm\'s mouth at 842.25,1489.55, its bed downhill and under the ground'),
+            ('isle', _isle50, 'Abora\'s isle and the lake south of row 1494 unchanged (edit 49\'s ground)')):
+        check('5.1e50 ' + _say50, _f50(E, whas, _R50))
+        _Ef, _Wf, _Rf = _faults50[_n50](E.copy(), whas.copy(), dict(_R50))
+        check('5.1e50 negative: the %s check fails on a faulted copy' % _n50, not _f50(_Ef, _Wf, _Rf))
 print('%d checks passed' % ok)
 
 
