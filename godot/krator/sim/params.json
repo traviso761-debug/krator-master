@@ -140,10 +140,10 @@
       "note": "The owner approved 1:30 on 01's k30c cut, 2026-12-04 (xs01-shots/sheet-k30-fort.jpg; 01's 19366e218: Erehwon to the west watch fort, 62.4 km drawn 2.85 km, 10.8 real min at 4.4 m/s). re-picked 2026-12-04 for one pace (the owner): at a 4.4 m/s run 1:20 gave a 55 km gap 14 real min and 7 game h, the slowest runner's needs at 94; 1:30 gives 10.6 real min and 5.3 game h (8.5 the top runner, 14.1 the slowest, needs at most 77), walking 24.6 min, trudging 42 min. 01's shots were 1:7, 1:13 and 1:20: the ground is cut at 1:30. needs and encounters run on game hours, never on compressed metres; an encounter rule's ground (danger.json's along and reach_km, the party's kmh) is in world km, the scale model's, never compressed ground: a twin on compressed ground multiplies by the local ratio first. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
     },
     "travel.labour": {
-      "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0},
+      "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0, "ride": 0.1},
       "unit": "the labour (0..1) KCombatNeeds.advance takes on the march", "domain": "needs", "owner": "needs", "status": "proposed",
       "source": "Sim master 2026-12-03", "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little; a trudge under a load is full labour (drink +4)"
+      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little; a trudge under a load is full labour (drink +4); a passenger riding (a ferry, a cart, a train: 2026-12-04) sits at 0.1, near rest"
     },
     "travel.default_gait": {"value": {"default": "run", "toggle": "walk", "overloaded": "trudge"}, "unit": "the gait a party moves at everywhere, town and road: run unless the player toggles walk; trudge when laden past the run's floor", "domain": "movement", "owner": "master", "status": "proposed", "source": "the owner, 2026-12-04: \"Yes run by default\" (no separate town clock); 06 builds the toggle", "readers": ["godot/xsphere/xs_party.gd (06)"], "note": "at a 48-minute day a walk is dear in game time (1 km at 1.35 m/s is 6.2 game h; at the 6 m/s run 1.4 game h). What a day of running about a town costs: KPARAMS.day, held by test-params.js"},
     "items.provision_fill": {"value": {"ration": 45.0, "food": 38.0, "skin": 35.0, "drink": 50.0}, "unit": "meter points a provision takes off (a ration or food off hunger, a skin draught or a drink off thirst)", "domain": "items", "owner": "needs", "status": "mirrored", "source": "godot/krator/combat/kcombat_uses.gd PROVISION_FILL", "readers": ["godot/krator/combat/kcombat_uses.gd"], "mirrors": [{"file": "godot/krator/combat/kcombat_uses.gd", "keys": ["ration", "food", "skin", "drink"], "grep": "PROVISION_FILL := \\{\"ration\": ([\\d.]+), \"food\": ([\\d.]+), \"skin\": ([\\d.]+), \"drink\": ([\\d.]+)\\}"}]},
@@ -281,6 +281,12 @@
       "source": "the Sim master's ruling, 2026-12-04 (ledger er-caravan-keep)",
       "readers": ["core/region/data/east-rift.js caravanKeep (20 for the 19-day route: equal)"],
       "note": "the route's length is the input; a town that cannot hold the days spare says so in its stock (Strongbow keeps a month of salt)"
+    },
+    "travel.ride": {
+      "value": {"speed": "the vessel's spec speed_mps", "fallback_ms": 7.0},
+      "unit": "a ride goes at its vessel's own spec speed (m/s, world metres); fallback_ms only for a vessel whose spec has none", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04, on 06's XsRide.hull_speed (6c134fb45; the coordinator's question)", "readers": ["godot/xsphere/xs_ride.gd (06: XsRide.hull_speed on, SPEED_MPS the fallback)"],
+      "note": "no per-vessel constant here: the hull's spec is the input. The owner's sculled stern-sweep long-tail is speed_mps 3.0 (a crewed sweep's top; one sculler makes about 2), so the Lake Erehwon round with its dwells is 43,429 world s, 12.1 game h (24 real min at 1x). A ferry is slower than the run (4.4) and need not beat it: it crosses water a party cannot run, it carries an overloaded party at 3.0 against the trudge's 1.1, and its passengers ride at labour 0.1 (travel.labour.ride), so they thirst 5.4 an hour against the trudge's 9.0 (65 meter points over the 12 h round, not 108). Game hours come from world km at the vessel's speed; a leg drawn on 1:30 water counts its world km (x 30)"
     }
   }
 }

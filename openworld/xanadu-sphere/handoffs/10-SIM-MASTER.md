@@ -148,7 +148,9 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 - **A ride goes at its vessel's own speed** (2026-12-04, for 06's `XsRide.hull_speed`, 6c134fb45). The hull's spec (`speed_mps`, `turn`) is
   the input, so there's no ferry constant in the registry: the sculled long-tail makes 3.0 m/s, and the Lake Erehwon round
   takes 43,429 world seconds (12.1 game hours, 24 real minutes at 1x, 5 at 5x). XsRide's 7.0 is an engine's speed, and stays
-  only as the fallback for a hull with no spec. Game hours come from world km at the hull's speed, as they do on foot.
+  only as the fallback for a hull with no spec. Game hours come from world km at the hull's speed, as they do on foot. In the registry as `travel.ride` (the
+  spec is the speed; 7.0 the fallback), and `travel.labour.ride` 0.1: a passenger thirsts 5.4 an hour against the trudge's 9.0.
+  A ferry slower than the run (4.4) is right: it crosses water, and it carries a laden party at 3.0 against the trudge's 1.1.
 - **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
