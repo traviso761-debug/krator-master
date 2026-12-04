@@ -1559,11 +1559,19 @@ func _run_demo(dt: float) -> void:
 							(o_v as Node3D).position = Vector3(-4.0, 0.0, 2.0 + 2.0 * float((party.get("members") as Array).find(o_v)))
 					cam_dist = 2.6
 					cam_yaw = 1.99                     # (her right side, a little ahead; --cam-yaw=<rad> for another: she faces -Z)
+					cam_pitch = -0.18
+					var fy := 1.35
+					# (--cam-dist=<m>, --cam-pitch=<rad>, --focus-y=<m>: a close view of her hands)
 					for raw_y: String in OS.get_cmdline_user_args():
 						if raw_y.begins_with("--cam-yaw="):
 							cam_yaw = float(raw_y.trim_prefix("--cam-yaw="))
-					cam_pitch = -0.18
-					_focus_fixed = Vector3(0.0, 1.35, 2.0)
+						elif raw_y.begins_with("--cam-dist="):
+							cam_dist = float(raw_y.trim_prefix("--cam-dist="))
+						elif raw_y.begins_with("--cam-pitch="):
+							cam_pitch = float(raw_y.trim_prefix("--cam-pitch="))
+						elif raw_y.begins_with("--focus-y="):
+							fy = float(raw_y.trim_prefix("--focus-y="))
+					_focus_fixed = Vector3(0.0, fy, 2.0)
 					_step = 9
 					_shot_at = _t + 1.5
 				elif st_l != null:

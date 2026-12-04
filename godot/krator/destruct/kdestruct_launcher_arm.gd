@@ -1,37 +1,85 @@
 class_name KDestructLauncherArm
 extends Node3D
-## The rocket launcher as a thing a character carries (krator/destruct/PLAN.md, "the launcher in hand"): an item in the
-## inventory (ITEM, two-handed), equipped in a hand like any weapon, and fired from her own eyes at what the crosshair is
-## on. Its rockets are KDestructRockets', so they hole or level the KDestructWorld's buildings as the tripod's do.
+## The rocket launcher as a thing a character carries (krator/destruct/PLAN.md, "the launcher in hand"): the Ancients'
+## shoulder-fired tube (KAncientLauncher.handheld) as a character prop and an item of the same id (ITEM, two-handed),
+## equipped in a hand like any weapon. The figure draws it (KCharFigure.hold, from its props row in
+## data/characters/godot_native_props.json and its model, PROP_GLB); the arm lays it on her right shoulder each frame
+## (KCharFigure.aim_hold: the right hand on its grip, the left on its forend, the pad on the shoulder) and fires it along
+## its own axis. In her own eyes a view model of the same tube sits under the camera and fires at what the crosshair is on.
 ##
-##   KDestructLauncherArm.register_item()          once (the item record; "host_drawn": the figure's hands stay empty)
+##   KDestructLauncherArm.register_item()          once (the item record; the prop's model made if it is missing)
 ##   var arm := KDestructLauncherArm.new(); add_child(arm); arm.rockets = rk
 ##   arm.fire(inv, eye, look_dir) -> {ok, why, at, from, kind}   a rocket at what the look meets (a building, the ground)
 ##   arm.next_warhead() -> String                   "hole" / "heavy" (KDestructRockets.WARHEADS)
-##   arm.step(dt, cam, first_person, inv, eye, look_dir)   the reload, the view model on the camera, the carried one
-## The figure draws no launcher (the item is host_drawn), so the arm draws the Ancients' tube (KAncientLauncher) twice:
-## a view model under the camera in first person, and on her shoulder otherwise.
+##   arm.step(dt, cam, first_person, inv, eye, look_dir, fig)   the reload, the view model, the tube laid on her shoulder
+## The tripod (KDestructRockets.make_launcher, KAncientLauncher.launcher) stays the crew-served one.
 
 const KItems := preload("res://krator/items/kitems.gd")
-const ITEM := "rocket_launcher"
+const ITEM := "ancient_launcher_hand"      # the item's id is the prop's (KInventory.held_want gives KCharFigure.hold ids)
+const PROP_GLB := "res://data/characters/pieces/props/ancient_launcher_hand.glb"
 const RELOAD := 2.4        # s between rounds (one tube, loaded by hand)
 const AIM_RANGE := 220.0   # m: a look at nothing nearer aims at a point this far out
-const SHOULDER := Vector3(0.3, -0.3, 0.0)   # the tube's axis from the eye: right of it and below
-const VIEW_Z := -0.9       # the tube's cradle ahead of the eye in first person (its back, 0.74 m behind, stays in view)
-const MOUTH := 1.95        # m ahead of the eye the rocket leaves the tube (VIEW_Z and the tube's mouth, 1.05 on)
+# first person: the view model under the camera, the tube's axis right of the eye and below it, its grip VIEW_Z ahead
+# (the venturi behind the eye, out of the view: nothing of it near the camera's near plane is inside the frustum)
+const SHOULDER := Vector3(0.22, -0.3, 0.0)   # the grip (the axis H_AXIS_Y above it)
+const VIEW_Z := -0.5
+const MOUTH := 1.28        # m ahead of the eye the rocket leaves the tube (VIEW_Z and the tube's mouth, 0.78 on)
+# third person: the pad's underside (the prop's Shoulder marker) SEAT_UP over the upper arm's head and SEAT_OUT outward
+# of it, on the deltoid, so the tube clears her head; level, along her facing
+const SEAT_UP := 0.075
+const SEAT_OUT := 0.09
+const TRUNK := 0.8         # rad her trunk turns, the left shoulder forward (bladed), for the left hand to reach the forend
+const PAD :=Vector3(0.0, -0.014, -0.2)   # the prop's Shoulder marker: the pad's underside, in its grip frame
 
 var rockets: KDestructRockets = null
 var kind := "hole"
 var cool := 0.0
 var shots := 0
 var view: Node3D = null     # first person: under the camera
-var carried: Node3D = null  # third person: on her shoulder
+var laid := Transform3D()   # third person: where the arm last laid the tube's grip frame (world); Transform3D() if not
+var short := 0.0            # how far her right wrist fell short of the grip, metres (aim_hold)
 var _kick := 0.0
+var _dressed: Node3D = null # the figure's prop instance this arm reskinned and loaded
 
 
 static func register_item() -> void:
-	KItems.register(ITEM, {"n": "Rocket launcher", "kg": 7.5, "mat": "steel", "cat": "weapon", "kind": "launcher",
-		"hands": 2, "host_drawn": true})
+	KItems.register(ITEM, {"n": "Ancient shoulder launcher", "kg": 7.5, "mat": "steel", "cat": "weapon", "kind": "rifle",
+		"hands": 2})
+	ensure_prop()
+
+
+## the prop's model (git-ignored, as every prop model is): made from KAncientLauncher.handheld() when it is missing, or
+## always with `force` (tools/export_ancient_launcher.gd). Plain palette colours, the materials named ancient_<key>;
+## the arm puts the library's triplanar materials back on the figure's copy (_dress). Returns OK or an error
+static func ensure_prop(force := false) -> int:
+	if not force and FileAccess.file_exists(PROP_GLB):
+		return OK
+	var h := KAncientLauncher.handheld()
+	for mi in h.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (mi as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var src := mesh.surface_get_material(s) as StandardMaterial3D
+			if src == null:
+				continue
+			var m := StandardMaterial3D.new()
+			m.resource_name = src.resource_name
+			var key := src.resource_name.trim_prefix("ancient_")
+			m.albedo_color = Color.html(String(KAncientLauncher.COL[String(KAncientLauncher.MATS[key][4])])).srgb_to_linear() \
+				if KAncientLauncher.MATS.has(key) else src.albedo_color
+			m.metallic = src.metallic
+			m.roughness = src.roughness
+			if src.emission_enabled:
+				m.emission_enabled = true
+				m.emission = src.emission
+			mesh.surface_set_material(s, m)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PROP_GLB.get_base_dir()))
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	var err := doc.append_from_scene(h, st)
+	if err == OK:
+		err = doc.write_to_filesystem(st, ProjectSettings.globalize_path(PROP_GLB))
+	h.free()
+	return err
 
 
 ## is it in either hand
@@ -64,15 +112,16 @@ func aim_point(eye: Vector3, d: Vector3) -> Vector3:
 	return at
 
 
-## where the rocket leaves the tube: on her shoulder, ahead of the eye
+## where the rocket leaves the tube in first person: the view model's mouth, ahead of the eye
 static func mouth(eye: Vector3, d: Vector3) -> Vector3:
 	var f := d.normalized()
 	var right := f.cross(Vector3.UP).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT
 	var up := right.cross(f)
-	return eye + right * SHOULDER.x + up * SHOULDER.y + f * MOUTH
+	return eye + right * SHOULDER.x + up * (SHOULDER.y + KAncientLauncher.H_AXIS_Y) + f * MOUTH
 
 
-## a rocket from the tube at what the look meets; refused without the launcher in hand or while it is reloaded
+## a rocket from the tube: laid on her shoulder (third person), along the tube's own axis from its mouth; in her own eyes
+## at what the look from `eye` along `d` meets. Refused without the launcher in hand or while it is reloaded
 func fire(inv: Object, eye: Vector3, d: Vector3) -> Dictionary:
 	if not held(inv):
 		return {"ok": false, "why": "No launcher in hand."}
@@ -80,9 +129,14 @@ func fire(inv: Object, eye: Vector3, d: Vector3) -> Dictionary:
 		return {"ok": false, "why": "Reloading."}
 	if rockets == null:
 		return {"ok": false, "why": "Nothing to fire."}
-	var at := aim_point(eye, d)
 	var from := mouth(eye, d)
-	# (aimed from the mouth at the point the eye's ray met, so it strikes under the crosshair, not beside it)
+	var at := aim_point(eye, d)
+	if laid != Transform3D():
+		var mz := laid * Vector3(0.0, KAncientLauncher.H_AXIS_Y, KAncientLauncher.H_MUZZLE_Z)
+		var br := laid * Vector3(0.0, KAncientLauncher.H_AXIS_Y, KAncientLauncher.H_BREECH_Z)
+		from = mz
+		at = aim_point(mz, mz - br)
+	# (aimed from the mouth at the point the ray met, so it strikes under the crosshair, not beside it)
 	if not rockets.fire(from, at + (at - from).normalized() * 0.3, kind):
 		return {"ok": false, "why": "It will not fire that way."}
 	cool = RELOAD
@@ -93,20 +147,9 @@ func fire(inv: Object, eye: Vector3, d: Vector3) -> Dictionary:
 	return {"ok": true, "at": at, "from": from, "kind": kind}
 
 
-## the carry on her right shoulder (third person), from her skeleton: the tube rests at REST_Z (on the venturi, just
-## ahead of its breech) on top of the shoulder, its axis SEAT_UP above the upper arm's head and SEAT_OUT outward of it
-## (clear of the head), level and along her facing, so the spade grips hang in front of her chest; her wrists go onto
-## them (KCharFigure.hands_on, the arm's two-bone reach), a little below each grip's middle
-const REST_Z := 0.68
-const SEAT_UP := 0.17
-const SEAT_OUT := 0.06
-const GRIP_WRIST := [Vector3(0.22, -0.33, 0.47), Vector3(-0.22, -0.33, 0.47)]   # R, L in the tube's frame
-var _on_fig: Node3D = null    # the figure whose hands_on this arm set (let go when she stops carrying it)
-var _set_at := {}             # the points it set there, "R" / "L" -> Vector3
-
-
-## the tube's transform on the figure's right shoulder, facing `f` (level); Transform3D() when it has no skeleton
-static func seat(fig: Node3D, f: Vector3) -> Transform3D:
+## where the tube's grip frame goes for the pad to rest on the figure's right shoulder, level along her facing (from her
+## shoulders: the right from the left shoulder to the right one, the facing up x right); Transform3D() without a skeleton
+static func shoulder_lay(fig: Node3D) -> Transform3D:
 	var sk: Skeleton3D = fig.get("skeleton") if fig != null else null
 	if sk == null or not sk.is_inside_tree():
 		return Transform3D()
@@ -116,19 +159,21 @@ static func seat(fig: Node3D, f: Vector3) -> Transform3D:
 		return Transform3D()
 	var rp := sk.global_transform * sk.get_bone_global_pose(ra).origin
 	var lp := sk.global_transform * sk.get_bone_global_pose(la).origin
-	# her facing and her right from her own shoulders, not from a yaw (whose sign is the host's): the right is from the
-	# left shoulder to the right one, the facing up × right. `f` only when the shoulders give nothing
-	var out := (rp - lp)
+	# her right from her hips where she has them (the trunk is turned, bladed: TRUNK), else from her shoulders
+	var out := rp - lp
+	var rl := sk.find_bone("RightUpLeg")
+	var ll := sk.find_bone("LeftUpLeg")
+	if rl >= 0 and ll >= 0:
+		out = sk.global_transform.basis * (sk.get_bone_global_pose(rl).origin - sk.get_bone_global_pose(ll).origin)
 	out.y = 0.0
-	var fw := Vector3(f.x, 0.0, f.z).normalized()
-	if out.length() > 1e-3:
-		out = out.normalized()
-		fw = Vector3.UP.cross(out).normalized()
-	else:
-		out = fw.cross(Vector3.UP).normalized()
-	var right := out
-	var axis_at := rp + Vector3.UP * SEAT_UP + out * SEAT_OUT
-	return Transform3D(Basis(right, Vector3.UP, -fw), axis_at + fw * REST_Z)
+	if out.length() < 1e-3:
+		return Transform3D()
+	out = out.normalized()
+	var fw := Vector3.UP.cross(out).normalized()
+	# the grip frame: +Z along the barrel (forward), +Y up the handle, +X = Y x Z (out of the right palm: her left)
+	var b := Basis(Vector3.UP.cross(fw), Vector3.UP, fw)
+	var pad := rp + Vector3.UP * SEAT_UP + out * SEAT_OUT
+	return Transform3D(b, pad - b * PAD)
 
 
 func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector3, d: Vector3, fig: Node3D = null) -> void:
@@ -136,75 +181,77 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	_kick = maxf(0.0, _kick - dt * 3.0)
 	var has := held(inv)
 	if rockets != null:
-		rockets.clear = 8.0 if first_person and has else 3.0
-		rockets.back = MOUTH + 1.6 if first_person and has else 1.9
+		# (in her own eyes the trail starts far out, or seen down its own axis it whites out the crosshair, and the
+		# backblast behind her; on her shoulder from the tube's mouth and its breech, 1.345 m back; the tripod's as it was)
+		rockets.clear = (8.0 if first_person else 1.2) if has else 3.0
+		rockets.back = (MOUTH + 1.6 if first_person else 1.4) if has else 1.9
 	if cam != null and view == null and rockets != null and rockets.looks:
-		view = _tube(true)
+		view = _tube()
 		cam.add_child(view)
-		carried = _tube(false)
-		add_child(carried)
-	# her hands go onto the grips only while she carries it in third person; the ones this arm set are let go otherwise
-	var xf := seat(fig, d) if has and not first_person else Transform3D()
-	var carrying := xf != Transform3D()
-	if _on_fig != null and (_on_fig != fig or not carrying):
-		if is_instance_valid(_on_fig):
-			var ho0: Dictionary = _on_fig.get("hands_on")
-			for sd: String in _set_at:
-				# (a point someone else has put there since, a haul's, is theirs: left as it is)
-				if ho0.get(sd) == _set_at[sd]:
-					ho0.erase(sd)
-		_on_fig = null
-		_set_at = {}
-	if carrying:
-		var ho: Dictionary = fig.get("hands_on")
-		_set_at = {"R": xf * (GRIP_WRIST[0] as Vector3), "L": xf * (GRIP_WRIST[1] as Vector3)}
-		for sd2: String in _set_at:
-			ho[sd2] = _set_at[sd2]
-		_on_fig = fig
+	# third person: the figure holds it (its hold() from the props row); the arm lays it on her shoulder, after her frame
+	laid = Transform3D()
+	short = 0.0
+	if has and not first_person and fig != null:
+		if fig.has_method("turn_trunk"):
+			fig.call("turn_trunk", TRUNK)
+		var xf := shoulder_lay(fig)
+		if xf != Transform3D() and fig.has_method("aim_hold"):
+			var out := xf.basis.x * -1.0
+			short = float(fig.call("aim_hold", xf, Vector3.DOWN + out * 0.6))
+			laid = xf
+		_dress(fig)
 	if view == null:
 		return
 	view.visible = has and first_person
-	carried.visible = has and not first_person
 	# first person: on the right shoulder, low in the view, thrown back a little by each round
-	view.position = Vector3(SHOULDER.x, SHOULDER.y, VIEW_Z + 0.1 * _kick)
-	view.rotation = Vector3(0.06 * _kick, 0.0, 0.0)
-	if carried.visible:
-		if carrying:
-			carried.global_transform = xf
-		else:
-			# (no skeleton to seat it by: by the eye)
-			var f := d.normalized()
-			var right := f.cross(Vector3.UP).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT
-			var up := right.cross(f)
-			carried.global_transform = Transform3D(Basis(right, up, -f), eye + right * SHOULDER.x + up * (SHOULDER.y + 0.04) + f * 0.05)
+	view.position = Vector3(SHOULDER.x, SHOULDER.y, VIEW_Z + 0.08 * _kick)
+	view.rotation = Vector3(0.05 * _kick, PI, 0.0)
 
 
+## the figure's copy of the prop (its model plain-coloured) given the library's materials and a round in its mouth
+func _dress(fig: Node3D) -> void:
+	var sk: Skeleton3D = fig.get("skeleton")
+	var hr := sk.get_node_or_null("HoldR") if sk != null else null
+	if hr == null or hr.get_child_count() == 0 or (hr.get_child(0) as Node).get_child_count() == 0:
+		return
+	var prop := (hr.get_child(0) as Node).get_child(0) as Node3D
+	if prop == _dressed or prop == null:
+		return
+	_dressed = prop
+	for mi in prop.find_children("*", "MeshInstance3D", true, false):
+		var gm := mi as MeshInstance3D
+		for s in gm.mesh.get_surface_count():
+			var sm := gm.mesh.surface_get_material(s)
+			var key := sm.resource_name.trim_prefix("ancient_") if sm != null else ""
+			if KAncientLauncher.MATS.has(key):
+				gm.set_surface_override_material(s, KAncientLauncher._mat(key))
+	prop.add_child(_round())
 
-## the Ancients' tube (KAncientLauncher: the launcher's Aim, without its column and legs), with a round in its mouth
-## while it is loaded. Its origin is the cradle; the mouth is on its -Z
-func _tube(fp: bool) -> Node3D:
-	var root := Node3D.new()
-	root.name = "LauncherView" if fp else "LauncherCarried"
-	var l := KAncientLauncher.launcher()
-	var tube := l.get_node("Aim/Tube") as Node3D
-	tube.get_parent().remove_child(tube)
-	root.add_child(tube)
-	l.free()
+
+## the Ancients' handheld tube, built here (its library materials as they are), with a round in its mouth; the grip
+## frame turned to look down the camera's -Z
+func _tube() -> Node3D:
+	var root := KAncientLauncher.handheld()
+	root.name = "LauncherView"
+	root.add_child(_round())
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return root
+
+
+## a rocket in the tube's mouth (the grip frame: the barrel along +Z), shown while it is loaded
+func _round() -> Node3D:
 	var round := KAncientLauncher.rocket()
 	round.name = "Round"
-	# (its nose just inside the bell)
-	round.position.z = KAncientLauncher.MUZZLE_Z + KAncientLauncher.ROCKET_LEN * 0.5 + 0.03
-	root.add_child(round)
-	if fp:
-		for mi in root.find_children("*", "MeshInstance3D", true, false):
-			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return root
+	round.rotation.y = PI       # (the rocket's nose is on its -Z)
+	round.position = Vector3(0.0, KAncientLauncher.H_AXIS_Y, KAncientLauncher.H_MUZZLE_Z - KAncientLauncher.ROCKET_LEN * 0.5 - 0.03)
+	return round
 
 
 func _process(_dt: float) -> void:
 	# the round shows in the tube's mouth only while it is loaded
-	for t: Node3D in [view, carried]:
-		if t != null:
+	for t: Node3D in [view, _dressed]:
+		if t != null and is_instance_valid(t):
 			var r := t.get_node_or_null("Round") as Node3D
 			if r != null:
 				r.visible = cool <= 0.0

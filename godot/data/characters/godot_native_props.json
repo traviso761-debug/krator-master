@@ -9888,6 +9888,39 @@
    "slot": "hand",
    "glb": "pieces/props/Bite_SailorSaltedSeaLionHardtack.glb",
    "godot_native": true
+  },
+  {
+   "label": "Ancient Shoulder Launcher",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "people": "ancients_valley",
+   "culture_label": "The Ancients",
+   "subset": "Ancient Ordnance",
+   "support": [
+    0.0,
+    0.045,
+    0.22,
+    0.0,
+    0.045,
+    0.4
+   ],
+   "stock": [
+    0.0,
+    0.02,
+    -0.08,
+    0.0,
+    0.02,
+    -0.32,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "src": "godot/krator/combat/kancient_launcher.gd handheld(); model made by godot/tools/export_ancient_launcher.gd",
+   "id": "ancient_launcher_hand",
+   "name": "Ancient Shoulder Launcher",
+   "glb": "pieces/props/ancient_launcher_hand.glb",
+   "godot_native": true
   }
  ]
 }

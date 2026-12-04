@@ -553,12 +553,6 @@ func held_want() -> Dictionary:
 	var r: Variant = worn.get("hand_r", null)
 	var l: Variant = worn.get("hand_l", null)
 	var both := (r != null and KItems.hands(str(r)) == 2) or (l != null and KItems.hands(str(l)) == 2)
-	# a thing its host draws itself (a record with "host_drawn": the rocket launcher, KDestructLauncherArm) has no prop
-	# model for the figure's hands to load: the hands are left empty and the host draws it
-	if r != null and bool(KItems.get_item(str(r)).get("host_drawn", false)):
-		r = null
-	if l != null and bool(KItems.get_item(str(l)).get("host_drawn", false)):
-		l = null
 	return {"R": r, "L": l, "both": both}
 
 

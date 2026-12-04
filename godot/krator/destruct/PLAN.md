@@ -231,11 +231,11 @@ so it can be aimed in first person view"):
     and its 2.4 MPa over 11 m breaks stone outright within about 7 m. The support pass brings down the rest.
   - One heavy round at the stone house's wall levels it (all but its footing); a house 40 m off is untouched.
 - **`KDestructLauncherArm`** (`kdestruct_launcher_arm.gd`): the launcher as a carried weapon.
-  - An item (`rocket_launcher`, two-handed, 7.5 kg, `host_drawn`). `KInventory.held_want` leaves a `host_drawn` item out
-    of the figure's hands, since there is no prop model for them to load. The arm draws it instead: a view model under the
-    camera in first person, the tube on her shoulder otherwise.
-  - `fire(inv, eye, look)`: a round from her shoulder at the point the look meets (a building's piece, else the ground,
-    else 220 m out), so it strikes under the crosshair. Refused without it in hand and for 2.4 s while it is reloaded.
+  - An item (`ancient_launcher_hand`, two-handed, 7.5 kg), the id of its character prop (below), so the figure holds it
+    like any prop. A view model of the same tube sits under the camera in first person.
+  - `fire(inv, eye, look)`: in first person, a round from the view model's mouth at the point the look meets (a
+    building's piece, else the ground, else 220 m out), so it strikes under the crosshair; on her shoulder, from the held
+    tube's mouth along its own axis. Refused without it in hand and for 2.4 s while it is reloaded.
 - **The party yard:** the launcher is in Kira's kit and the test wizard's. Equip it in the equipment screen (E), go into her
   own eyes (F), and a left click fires; X turns the warhead. A round's blast also hurts whoever is near (the director's
   explosion, 3 m or 9 m). `--demo=launcher` / `--demo=launcher-heavy` builds the yard's kit houses, equips it, and fires
@@ -247,23 +247,46 @@ so it can be aimed in first person view"):
     and one without its Aim breaks it (negative).
   - The props are the Ancients' (`KAncientLauncher`, `krator/combat/kancient_launcher.gd`, made by a props session,
     731032cac): `make_launcher` is their crew-served launcher on its legs (the mouth its `Aim/Muzzle`), the rocket in flight
-    theirs with the flame and light at its `Exhaust`, and the arm's view model and carried tube their tube with a round in
-    its bell. In first person the trail starts 8 m out and the backblast behind her, so neither sits over the view.
+    theirs with the flame and light at its `Exhaust`, and the arm's view model their handheld tube (below) with a round
+    in its mouth. In first person the trail starts 8 m out and the backblast behind her, so neither sits over the view.
   - `rocket_test.gd` (22 checks): adds an unknown warhead refused (negative), the heavy round's burst inside the wall, the
     house down, and the house 40 m off untouched (negative).
 
+Then (2026-12-04, the owner: "Implement launcher with proper grip and 1P view, and add it to props list"): the
+shoulder-fired tube (`KAncientLauncher.handheld()`, the props session's de3e02b99) replaces the crew tube carried on her
+shoulder (83244740c); the tripod stays the crew-served one.
+- **A character prop.** Its row is in `data/characters/godot_native_props.json` (id `ancient_launcher_hand`, kind
+  `rifle`, grip `trigger`, the forend its `support`, the pad its `stock`) and in
+  `tools/godot_native_garments/out/ancient_ordnance_props_manifest.json`, so `merge_native_overlay.py` keeps it. Its model,
+  `pieces/props/ancient_launcher_hand.glb`, is git-ignored like every prop model: `tools/export_ancient_launcher.gd` makes
+  it, and `KDestructLauncherArm.register_item()` makes it when it is missing. The glb carries plain palette colours, its
+  materials named `ancient_<key>`, and its markers (Muzzle, Breech, GripL, Shoulder). The arm puts the library's
+  triplanar materials back on the figure's copy, and a round in its mouth while it is loaded.
+- **The hold.** `KCharFigure.hold()` loads it from the row like any prop. The right hand's fingers close round the grip
+  (the trigger grip), and the left hand takes the forend (`_two_hands`, the row's support). Each frame out of her own
+  eyes, the arm:
+  - turns her trunk 0.8 rad, the left shoulder forward (`KCharFigure.turn_trunk`, the neck turned back);
+  - lays the tube's grip frame so the pad rests on her right shoulder, level along her facing (from her hips);
+  - calls `KCharFigure.aim_hold(xf, pole)`, which reaches her right arm to that frame (the elbow down and out) and gives the
+    left hand the forend again.
+  A square stance left the forend out of the left hand's reach: it pulled the right hand 0.12 m off the grip.
+- `tests/destruct/launcher_hold_test.gd` (21 checks):
+  - the row and the model; equipped, the figure holds it in both hands, loaded through `hold()` from its model, with its
+    markers, its library materials and a round;
+  - the right grip frame within 0.009 m of the grip; her fingers closed round the handle (0.02 m); the left hand on the
+    forend; the hands uncrossed;
+  - the pad on its seat on the right shoulder; the tube level along her facing; 0.063 m between the skull and the shell;
+    her left forearm, crossing under the tube to the forend, 0.024 m clear of her face;
+  - a round from the tube's mouth;
+  - negatives: no skeleton gives no lay, a grip 2 m out is reported short, and put away it is gone.
+  `launcher_carry_test.gd` is renamed and rewritten as this test.
+
 Known, not fixed:
-- Carried in third person (the coordinator's check, 2026-12-04): `KDestructLauncherArm.seat` sets the tube on her right
-  shoulder from her skeleton. Her facing comes from her shoulders: the yard's yaw had it backwards, and the first shot
-  showed the tube pointing behind her, floating over her head, with her arms hanging. It rests on the venturi, 0.058 m
-  over the upper arm's head, and outward of it. Her wrists go onto the spade grips by `KCharFigure.hands_on` (the arm
-  lets go only of the points it set). `tests/destruct/launcher_carry_test.gd` (10 checks): both wrists reach their grips,
-  uncrossed; the tube sits on the right shoulder; the skull's middle is at least 0.1 m from the shell (0.116); an
-  unseated figure gives no seat, and a hand point another set is left (negatives). Shots `22_3p_shoulder_side`,
-  `23_3p_shoulder_front`, `24_3p_shoulder_left` (`--demo=launcher-3p --cam-yaw=<rad>`).
-- Her fingers stay open on the grips: `hands_on` places only the wrists, and the figure curls a hand only for a held
-  prop or a clip's fist.
-- The head's clearance is 0.116 m from the skull's middle, a narrow margin for a large hood.
+- The prop's sight pod is on the tube's outer side (its -X, her right), away from her eye: the props session's model.
+- Her left forearm crosses at chin height to reach the forend, 0.024 m clear of her face: a narrow margin for a thick
+  sleeve.
+- Shots: `25_hold_3p_threequarter`, `28_hold_3p_side`, `29_hold_3p_threequarter_back`, `26_hold_1p`,
+  `30_hold_hands_front`, `31_hold_hands_under` (`--demo=launcher-3p --cam-yaw= --cam-dist= --cam-pitch= --focus-y=`).
 - The yard's kit houses exist only in its house demos (`--demo=houses`, `heap`, `launcher`); in the plain yard a round
   strikes the ground.
 - A heavy round's blast is one `blast` over the whole house: the stone house's 64 pieces break in one frame, so expect a

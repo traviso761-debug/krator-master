@@ -1,0 +1,49 @@
+{
+ "compiler_version": 2,
+ "culture": "ancients_valley",
+ "module": "ancient_ordnance_props",
+ "compile_seconds": 0.0,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 1,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 0.0,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Ancient Shoulder Launcher",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "people": "ancients_valley",
+   "culture_label": "The Ancients",
+   "subset": "Ancient Ordnance",
+   "support": [
+    0.0,
+    0.045,
+    0.22,
+    0.0,
+    0.045,
+    0.4
+   ],
+   "stock": [
+    0.0,
+    0.02,
+    -0.08,
+    0.0,
+    0.02,
+    -0.32,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "src": "godot/krator/combat/kancient_launcher.gd handheld(); model made by godot/tools/export_ancient_launcher.gd",
+   "id": "ancient_launcher_hand",
+   "name": "Ancient Shoulder Launcher",
+   "glb": "pieces/props/ancient_launcher_hand.glb",
+   "godot_native": true
+  }
+ ]
+}

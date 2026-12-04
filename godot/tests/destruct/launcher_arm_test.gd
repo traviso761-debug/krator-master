@@ -1,7 +1,7 @@
 extends SceneTree
 ## The rocket launcher as a carried weapon (krator/destruct/kdestruct_launcher_arm.gd), headless:
 ##   <godot> --headless --path godot --script res://tests/destruct/launcher_arm_test.gd
-## It is an item that goes in the hands (two-handed) and leaves the figure's hands empty for the host to draw; with it in
+## It is an item that goes in the hands (two-handed), the figure given its prop of the same id to hold; with it in
 ## hand a look at the stone house fires a round that strikes where the look met the wall; without it, or reloading, it
 ## refuses (negatives); the heavy warhead fired by hand brings the house down. Needs the kit pack highlands-rustic.
 const KItems := preload("res://krator/items/kitems.gd")
@@ -35,7 +35,7 @@ func _initialize() -> void:
 	var eq: Dictionary = inv.equip_from("body", idx)
 	ok("equipped, it is in hand", bool(eq.get("ok", false)) and KDestructLauncherArm.held(inv), str(eq))
 	var hw := inv.held_want()
-	ok("the figure's hands are left for the host to draw it (no prop to load)", hw["R"] == null and hw["L"] == null and bool(hw["both"]), str(hw))
+	ok("the figure is given its prop to hold, in both hands", hw["R"] == KDestructLauncherArm.ITEM and hw["L"] == null and bool(hw["both"]), str(hw))
 	var city := KratorMultikitCity.new()
 	city.load_textures = false
 	city.only_protos[STONE] = true
