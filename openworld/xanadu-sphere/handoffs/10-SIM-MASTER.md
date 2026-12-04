@@ -136,6 +136,15 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   across at the run. The encounter odds are unchanged (7.7% on the trunk from 08:00). `movement.fight_run` became
   `movement.run_over` (6 m). **Approved by the owner on 01's k30c cut** (2026-12-04, 01's 19366e218): k30d is refused, and k30c's
   sawtooth skyline, edge rectangles, cliff cells and the 230 m strait at Abora-Phēr are 01's to fix. 06 wired one pace (cdf4c4674). `test-params.js` 26/0, and the old 1:20 is now a negative.
+- **The parity test, crime** (step 4, 2026-12-04). `golden-parity.gen.js` lifts `hash`, `inHours`, `seenOdds` and `arrestOdds`
+  out of `77-sim-6-crime.js` by name and runs them in a sandbox on the table's `crime.*`, so the page isn't edited. It writes
+  91 rows: seen odds over witnesses, guards and hours; arrest odds over distance; and 54 rolls with their sentences.
+  `godot/tests/sim_parity_test.gd` holds KCrime to every row. It is 4/0, and its negatives are a drifted seen base and the
+  JS's old 300 m reach. The known differences are printed, not hidden: the JS's sleepers in a burglary, its unrest factor on
+  arrests, and its abstract towns, none of which KCrime has. `test-params.js` (27/0) fails a golden cut from another crime table.
+  **Not twins, so there are no rows:** KUnrest (Godot, the bowl of PLAN-POLITICS section 1) and `SIM.unrest` (JS, stages
+  from a town's shortages) are two models. So are KCombatNeeds (the party on the road) and `77-sim-6-needs` (a town's
+  people). Making either pair one model is a design step: the bowl is the plan's, and the JS predates it.
 - **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 

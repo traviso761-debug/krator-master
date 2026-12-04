@@ -185,6 +185,7 @@ function goldenProblems(doc, g) {
   const out = [], E = g.encounter;
   if (JSON.stringify(E.kinds) !== JSON.stringify(K.get('encounter.kinds')) || JSON.stringify(E.party) !== JSON.stringify(K.get('encounter.party')))
     out.push('golden-parity.json was cut with other encounter parameters: node core/simulation/params/golden-parity.gen.js');
+  ['seen', 'arrest', 'jail'].forEach(k => { if (!g.crime || JSON.stringify(g.crime.cfg[k]) !== JSON.stringify(K.get('crime.' + k))) out.push('golden-parity.json crime rows were cut with another crime.' + k + ': node core/simulation/params/golden-parity.gen.js'); });
   const kinds = new Set(E.rows.map(r => r.kind));
   Object.keys(K.get('encounter.kinds')).forEach(k => { if (!kinds.has(k)) out.push('no golden rows for ' + k); });
   E.rows.forEach((r, i) => {
@@ -195,6 +196,8 @@ function goldenProblems(doc, g) {
 }
 const GP = goldenProblems(P, GOLD);
 T.ok('golden-parity.json matches the live rule (' + GOLD.encounter.rows.length + ' rows, every kind)', GP.length === 0, GP.join('; '));
+T.neg('a crime table the golden was not re-cut for is caught', d => goldenProblems(d, GOLD).length === 0,
+  (() => { const d = clone(P); d.params['crime.arrest'].value.reach = 300; return d; })(), clone(P));
 T.neg('a tuned kind the golden was not re-cut for is caught', d => goldenProblems(d, GOLD).length === 0,
   (() => { const d = clone(P); d.params['encounter.kinds'].value.raids.engage *= 0.9; return d; })(), clone(P));
 /* ---- 9. Building destruction's materials make physical sense (destruct.*) ---- */

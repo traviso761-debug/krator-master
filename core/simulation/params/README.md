@@ -9,7 +9,7 @@ a ledger entry with a reason.
 | `params.json` | the **parameter table**: one entry per quantity (`needs.rate`, `travel.run_ms`, ...) |
 | `ledger.json` | the **tuning ledger**: every place a build differs from the table, with its kind, reason and owner |
 | `danger.json` | **region danger**: per region, the threats that live and travel there (kind, groups out, size, ground), the encounter rule's inputs |
-| `golden-parity.json` | the golden vectors the Godot twins are held to (step 4), written by `golden-parity.gen.js`; so far 28 rows of `encounter.rule` over the four kinds. `test-params.js` fails when the table moves and the golden was not re-cut |
+| `golden-parity.json` | the golden vectors the Godot twins are held to (step 4), written by `golden-parity.gen.js`: 28 rows of `encounter.rule` over the four kinds (06's `xs_danger.gd`), and 91 crime rows (seen odds, arrest odds, the rolls and sentences) from `77-sim-6-crime.js`'s own functions, run in a sandbox on the table (`godot/tests/sim_parity_test.gd` holds KCrime to them). `test-params.js` fails when the table moves and the golden was not re-cut |
 | `kparams.js` | the JS reader, `KPARAMS` (pure; node or a page), and `KPARAMS.gap`, the travel pacing arithmetic |
 | `../../../godot/krator/sim/kparams.gd` | the Godot reader (`preload`, `KParams.value(id)`), over `godot/krator/sim/params.json` |
 | `test-params.js` | the checks (run by `test_all`: every `core/**/test-*.js`) |
