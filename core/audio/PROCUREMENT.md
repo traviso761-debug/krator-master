@@ -1,8 +1,7 @@
 # What audio is owed: the procurement list
 
 The audio design session keeps this list (HANDOFF-SESSION-ARCHITECTURE.md section 2e). Each entry names a gap that
-`data/soundscapes.json`, `data/events.json` or `data/music.json` points at by id (`P-...`). **Nothing here is bought or
-downloaded yet**: clips come in through intake (`intake/BRIEF.md`) under the license policy (`data/licenses.json`: CC0, public
+`data/soundscapes.json`, `data/events.json` or `data/music.json` points at by id (`P-...`). **Nothing here is bought**; clips come in through intake (`intake/BRIEF.md`) under the license policy (`data/licenses.json`: CC0, public
 domain, CC BY credited, royalty-free with commercial use; never NC, ND, SA or unverified), with the owner. A clip goes into the
 repo only once a cue, soundscape or piece the game plays names it (README.md, "The rule"). Delete an entry when its clips are
 in the catalogue and the record that needed them uses them. `test-events.js` fails when a gap id is used but not listed here.
@@ -37,6 +36,43 @@ track names; the entries below say what replaces them.
 | P-SCIFI-1 | **Ancient tech**: an energy shield hit and collapse, gravity and time anomalies, a radio set's static | `fight.shield.*`, `hazard.enter.gravity`, RADIO_WATCH | 4 each | `pixabay-radio-noise-clicks-77721` for the radio |
 | P-MUSIC-1 | **Xanadu music presets** (none in `data/music.json`): ambient pieces for the lake, the bazaar, the citadel, the kora and the Marches, each as stems (a pad, a melody: dranyen lute, bansuri, santur, ney; a texture), dawn, day, dusk and night weights; a combat beat (dhol, nagara or damaru percussion, a bass, a lead) with its tail; arrival stingers for Erehwon and Qiblai; a raid's victory and defeat stingers | KMUSIC for 06 and 07 | 6 pieces, 2 combat beats, 4 stingers | catalogue candidates to audition first: `freesound-arab-ney-flute-solos`, `fma-samuel-corwin-flute-drum-rishikesh` (CC BY), `lotsofsounds-fs-204915` (singing bowl), `lotsofsounds-fs-8067` |
 | P-MUSIC-2 | **Diegetic instruments** played in the world: a txalaparta, a festival band, a lute at an inn | `sfx.music.instrument`, FESTIVAL | 4 takes each | none |
+
+## Kept 2026-12-04 (the owner's audition)
+
+63 CC0 finds from Freesound were auditioned by the owner; 59 kept, 4 rejected (the quay waves, the Bangkok vendors, a zen gong,
+a Tibetan shell horn: mostly too loud against the rest). They came in through intake as 105 catalogue clips (`notes` say
+"2026-12-04"): multi-sound one-shots cut into their sounds (`cutFrom`, `cut` in seconds: grunts, groans, boot steps, ladder rungs,
+sack drops, sheep, axe and shovel strokes, the snailhorn's calls, sip and swallow, a door's open and close), the cow horn's mic
+artifact cut out, the toll bell's last stroke kept alone with its full decay, and **every clip levelled to -20 LUFS (true peak
+under -1 dBTP)** so a cue's or a track's `vol` sets its place in the mix. Wired as candidates in `events.json` (32 cues) and in
+Erehwon's soundscapes (the bazaar crowd, the city's bells). What each gap still owes:
+
+| Id | Now has | Still owed |
+|---|---|---|
+| P-CROWD-1 | four bazaar walks (Fez, Ramallah, two Greek) | an early-morning take; check each for intelligible English |
+| P-CROWD-2 | nothing kept | the whole entry |
+| P-CROWD-3 | one dinner murmur | a second bed; check for English |
+| P-VOICE-1 | vendor shouts (Spanish market take), a crowd cheer, a snore, 15 grunts and groans | vendor one-shots cut from the take; talk; a band routing |
+| P-VOICE-2 | Tibetan chant, kargyraa throat singing | the debate, prayer murmur, mourning, a work song |
+| P-TEMPLE-1 | a temple bell, a 32" gong, the Daitokuji bell | an alarm bell rung fast |
+| P-TEMPLE-4 | the toll bell's single stroke, a bonsho, a 1200 lb temple bell | far takes across water and roofs; a dungchen |
+| P-TEMPLE-2 | five snailhorn (dungkar) calls, two cow-horn notes, a damaru beat | dungchen, rolmo cymbals, a fort's horn |
+| P-TEMPLE-3 | a hand prayer wheel, a pair of wheels | a wall of wheels; a censer's chain |
+| P-FOLEY-1 | boot steps on stone, ladder rungs, a chair, cloth; walking takes on wood, sand, snow | the walking takes cut into steps; bed, bandage |
+| P-FOLEY-2 | a horse and carriage, pavement then cobbles | camel and yak pads |
+| P-FOLEY-3 | rowing, a rowing boat's wake, a splash | a barge under way, a net, swim strokes |
+| P-FOLEY-4 | a medieval door's open and close, a wooden gate | shutters; a town gate on its posts |
+| P-FOLEY-5 | a bite, a sip and swallow, tea poured | a cup set down, a spoon on a bowl |
+| P-FOLEY-6 | axe strokes, a hand saw, spade strokes, a sickle, a loom's shuttle, a broom, a quill | bellows, a salt rake, a hoe, a spindle, a seal |
+| P-FOLEY-7 | a horse and cart, flour sacks dropped | a handcart, crates, a ball |
+| P-CREATURE-1 | camel groans, goats, eight sheep bleats | yak |
+| P-WEATHER-1 | a near strike, a distant roll, a sandstorm bed | hail; more thunder |
+| P-HAZARD-1 | an underwater bed | a trap winding; a gasp on surfacing |
+| P-MUSIC-1 | a bansuri phrase, a santoor roll, a dhol, a singing bowl (to audition for pieces) | the pieces themselves |
+
+Clips boosted more than 18 dB to reach the level carry their recording's hiss up with them: the chair (+31.6), two sheep
+bleats, a boot step, the sip, two bazaar walks (Fez, which the bazaar soundscape now uses, and the Greek "Bazaar 1"), the sand walk, the boat's wake, the gate and the cloth take. Listen to those
+first if a scene sounds noisy.
 
 ## Cultural fit
 

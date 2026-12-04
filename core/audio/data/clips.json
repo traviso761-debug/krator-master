@@ -4869,6 +4869,85 @@
    "origFile": "freesound_community-war-drum-loop-103870.mp3"
   },
   {
+   "id": "fs-10676",
+   "title": "sant-roll-A#3.aif",
+   "creator": "batchku",
+   "source": "https://freesound.org/s/10676/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "inst.roundrobin",
+   "tags": [
+    "acoustic",
+    "percussion",
+    "pitched",
+    "roll",
+    "santoor"
+   ],
+   "notes": "audition for a Xanadu piece [P-MUSIC-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 123d965f90195c1bbe4e070ed1b37ee6e9410f31c88d1ab921899dff607b1aca",
+   "duration": 11.063,
+   "file": "library/fs-10676.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"sant-roll-A#3.aif\" by batchku, https://freesound.org/s/10676/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-118851",
+   "title": "Tollbell - 9 strikes.wav",
+   "creator": "daytripper",
+   "source": "https://freesound.org/s/118851/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "9-bell-strikes",
+    "bell",
+    "big-ben",
+    "large-bell",
+    "nine-bell-strikes",
+    "nine-oclock",
+    "signal",
+    "temple",
+    "tollbell"
+   ],
+   "notes": "great bell strokes for sfx.city.signal (and P-TEMPLE-1) [P-TEMPLE-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -9.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a0d4fe31ae4d78129cc7ad9d2ab03a672b85f39976c98c1c175b37fdcd73e1e1",
+   "duration": 39.885,
+   "file": "library/fs-118851.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Tollbell - 9 strikes.wav\" by daytripper, https://freesound.org/s/118851/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-118851-stroke",
+   "title": "Tollbell - 9 strikes.wav (single stroke, full decay)",
+   "creator": "daytripper",
+   "source": "https://freesound.org/s/118851/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "9-bell-strikes",
+    "bell",
+    "big-ben",
+    "large-bell",
+    "nine-bell-strikes",
+    "nine-oclock",
+    "signal",
+    "temple",
+    "tollbell"
+   ],
+   "notes": "great bell strokes for sfx.city.signal (and P-TEMPLE-1) [P-TEMPLE-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-118851 at 31.98-39.89 s; levelled from -11.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 30884ed6bc2571087c6659645e77d89e9e42a5aa7f3ee865e53840c3e24f385b",
+   "duration": 7.905,
+   "file": "library/fs-118851-stroke.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-118851",
+   "cut": [
+    31.98,
+    39.89
+   ],
+   "attribution": "\"Tollbell - 9 strikes.wav (single stroke, full decay)\" by daytripper, https://freesound.org/s/118851/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-123044",
    "legacy": "123044",
    "title": "howler_monkey_jungle_4.wav",
@@ -4890,6 +4969,75 @@
    "origFile": "123044.mp3"
   },
   {
+   "id": "fs-131348",
+   "title": "Bell at Daitokuji temple,kyoto.wav",
+   "creator": "nahmandub",
+   "source": "https://freesound.org/s/131348/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "bell",
+    "deep",
+    "ethnic",
+    "japan",
+    "meditation",
+    "metal",
+    "signal",
+    "temple"
+   ],
+   "notes": "great bell strokes for sfx.city.signal (and P-TEMPLE-1) [P-TEMPLE-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. trimmed to 0.00-3.10 s; trimmed to the strike; the noise after it dropped; levelled from -31.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 175bccce1c86a519a6abdca85ceb78b70c1e7775a3a72a55ccbe4a250c7b6106",
+   "duration": 3.1,
+   "file": "library/fs-131348.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Bell at Daitokuji temple,kyoto.wav\" by nahmandub, https://freesound.org/s/131348/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-138067",
+   "title": "sweeping_tile_floor_with_broom.wav",
+   "creator": "daboy291",
+   "source": "https://freesound.org/s/138067/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "broom",
+    "floor",
+    "sweeping",
+    "tile"
+   ],
+   "notes": "sweep [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -19.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 90d587afc4ed3b5c45dba4d2f4b1be35c4b7c455476e0b51d75251bf987b2e39",
+   "duration": 23.857,
+   "file": "library/fs-138067.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"sweeping_tile_floor_with_broom.wav\" by daboy291, https://freesound.org/s/138067/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-149093",
+   "title": "Tibetan buddhist chant",
+   "creator": "lepolainyann",
+   "source": "https://freesound.org/s/149093/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "buddhist",
+    "chant",
+    "mantra",
+    "prayer",
+    "tibet",
+    "tibetan"
+   ],
+   "notes": "sfx.voice.chant / pray [P-VOICE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -16.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 6ae9c630f66fba546d5528e90604f78b34a230934129f2a81494d4e44298702d",
+   "duration": 110.037,
+   "file": "library/fs-149093.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Tibetan buddhist chant\" by lepolainyann, https://freesound.org/s/149093/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-171945",
    "legacy": "171945",
    "title": "LowWhalesong.wav",
@@ -4908,6 +5056,53 @@
    "status": "candidate",
    "attribution": "\"LowWhalesong.wav\" by RebekahDay, https://freesound.org/people/RebekahDay/sounds/171945/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "171945.mp3"
+  },
+  {
+   "id": "fs-172446",
+   "title": "Dhol outside.wav",
+   "creator": "makbulchowdhury",
+   "source": "https://freesound.org/s/172446/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "inst.roundrobin",
+   "tags": [
+    "bangladesh",
+    "dhol",
+    "drum",
+    "field-recording",
+    "garden",
+    "makbul",
+    "makbul-chowdhury",
+    "sylhet"
+   ],
+   "notes": "combat beat audition [P-MUSIC-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -12.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: db4db1a4dcaca57454cc8e9d9ef518e1196aa96c529227ef7c30c60652d2652a",
+   "duration": 16.582,
+   "file": "library/fs-172446.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Dhol outside.wav\" by makbulchowdhury, https://freesound.org/s/172446/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292",
+   "title": "footstep on wood foley.wav",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -37.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 8f0cbeff86a04f999e98fc81c7eadc5aa0fc3c43bbb24f768ca041e6653c810c",
+   "duration": 17,
+   "file": "library/fs-19292.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"footstep on wood foley.wav\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-19433",
@@ -4934,6 +5129,31 @@
    "share": true,
    "status": "cleared",
    "origFile": "fs-19433.mp3"
+  },
+  {
+   "id": "fs-200294",
+   "title": "Spanish market with shouting market vendor.aif",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -21.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 46e5248b495db24ab714160cd180c9c81afe7802ffd8a6d0eea2a1fb075cd238",
+   "duration": 91.746,
+   "file": "library/fs-200294.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Spanish market with shouting market vendor.aif\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-201502",
@@ -4976,6 +5196,674 @@
    "origFile": "202876.mp3"
   },
   {
+   "id": "fs-20545",
+   "title": "snore.wav",
+   "creator": "sirplus",
+   "source": "https://freesound.org/s/20545/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "bed",
+    "body",
+    "bodysounds",
+    "funny",
+    "mouth",
+    "sleep",
+    "snore"
+   ],
+   "notes": "sfx.voice.sleep [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -19.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 8b8626cf6d885e04a45c478cd3599a06c3fafc07545f78ffef79682d16a6707c",
+   "duration": 32.208,
+   "file": "library/fs-20545.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"snore.wav\" by sirplus, https://freesound.org/s/20545/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-01",
+   "title": "sheep bleat outdoors (bleat 1)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 1.26-2.47 s (one of 8); levelled from -23.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 030a4bf6092288e4baf252d41d97b9cc6261e0076a4165696ec79636967eaf5f",
+   "duration": 1.21,
+   "file": "library/fs-210511-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    1.26,
+    2.47
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 1)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-02",
+   "title": "sheep bleat outdoors (bleat 2)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 3.70-4.78 s (one of 8); levelled from -47.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 016c9b502a9b081925639a3289f7de4bb8323902e07c6857378dabdf3157d730",
+   "duration": 1.08,
+   "file": "library/fs-210511-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    3.7,
+    4.78
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 2)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-03",
+   "title": "sheep bleat outdoors (bleat 3)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 5.99-7.17 s (one of 8); levelled from -24.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 1c9f0f1f765b7e2c8319a4e29023ffa3a79f2eb2775b1cbde00bf2475d889f6f",
+   "duration": 1.18,
+   "file": "library/fs-210511-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    5.99,
+    7.17
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 3)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-04",
+   "title": "sheep bleat outdoors (bleat 4)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 10.03-11.05 s (one of 8); levelled from -37.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: df7096aa1f2a6aba1384eb7cbdf6207cc63f9414cfeee9d9b11166768f0926ba",
+   "duration": 1.02,
+   "file": "library/fs-210511-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    10.03,
+    11.05
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 4)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-05",
+   "title": "sheep bleat outdoors (bleat 5)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 12.94-13.94 s (one of 8); levelled from -28.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 8748922d54383f3b629ca4f97aae651f707e64ca1e04ff2eb9a0521d8a2506c0",
+   "duration": 1,
+   "file": "library/fs-210511-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    12.94,
+    13.94
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 5)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-06",
+   "title": "sheep bleat outdoors (bleat 6)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 21.59-22.87 s (one of 8); levelled from -24.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cd71152c539e239d60f83ce75498a4d7fa6fcebd90e709c9fa47788213d4d080",
+   "duration": 1.28,
+   "file": "library/fs-210511-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    21.59,
+    22.87
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 6)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-07",
+   "title": "sheep bleat outdoors (bleat 7)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 27.04-28.15 s (one of 8); levelled from -39.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 77432d67decb3c6dab782166b3d2dc819b1f0ae9d07905f5f1ae00634adf12d9",
+   "duration": 1.11,
+   "file": "library/fs-210511-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    27.04,
+    28.15
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 7)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-210511-08",
+   "title": "sheep bleat outdoors (bleat 8)",
+   "creator": "Yuval",
+   "source": "https://freesound.org/s/210511/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "animal",
+    "animals",
+    "baa",
+    "bah",
+    "bleat",
+    "bleating",
+    "sheep"
+   ],
+   "notes": "sheep [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-210511 at 28.80-30.00 s (one of 8); levelled from -28.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 479629ed024e6669ba0f32090000b8c0b90eb1ba3f6e3aa9a2c4a1313f9d9222",
+   "duration": 1.2,
+   "file": "library/fs-210511-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-210511",
+   "cut": [
+    28.8,
+    30
+   ],
+   "attribution": "\"sheep bleat outdoors (bleat 8)\" by Yuval, https://freesound.org/s/210511/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-01",
+   "title": "human grunts 3 (grunt 1)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 0.00-0.60 s (one of 11); levelled from -21.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 87d5d3dafa6ed8974c933f23429ffa48fb982480098678c5053fc223f0decadf",
+   "duration": 0.6,
+   "file": "library/fs-218895-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    0,
+    0.6
+   ],
+   "attribution": "\"human grunts 3 (grunt 1)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-02",
+   "title": "human grunts 3 (grunt 2)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 1.16-1.88 s (one of 11); levelled from -24.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 0bef62fb3494afb087f9c62be0e469b67b2ec094c587f6efeb336d615ce2a891",
+   "duration": 0.72,
+   "file": "library/fs-218895-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    1.16,
+    1.88
+   ],
+   "attribution": "\"human grunts 3 (grunt 2)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-03",
+   "title": "human grunts 3 (grunt 3)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 2.59-3.09 s (one of 11); levelled from -21.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cedc38cb5752af277f0f6cb3d86490c57d455fdcb2237e30b84b20200d9f865d",
+   "duration": 0.5,
+   "file": "library/fs-218895-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    2.59,
+    3.09
+   ],
+   "attribution": "\"human grunts 3 (grunt 3)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-04",
+   "title": "human grunts 3 (grunt 4)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 4.14-4.69 s (one of 11); levelled from -25.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 04ea9c2bc2eb305ee2283b3f331440d26e418f9024e3d8b61b9432aca104d458",
+   "duration": 0.55,
+   "file": "library/fs-218895-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    4.14,
+    4.69
+   ],
+   "attribution": "\"human grunts 3 (grunt 4)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-05",
+   "title": "human grunts 3 (grunt 5)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 5.74-6.27 s (one of 11); levelled from -21.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 52ef9cb79043f0888c8f150757bcb78560bdf7d0bb1e331bbd6c5c2463cb6b78",
+   "duration": 0.53,
+   "file": "library/fs-218895-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    5.74,
+    6.27
+   ],
+   "attribution": "\"human grunts 3 (grunt 5)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-06",
+   "title": "human grunts 3 (grunt 6)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 6.90-7.39 s (one of 11); levelled from -26.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a673cbb5dfde75d8f39f0879d12850fd8bcd730abb3914268ca2dd0ef9eb7bf4",
+   "duration": 0.49,
+   "file": "library/fs-218895-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    6.9,
+    7.39
+   ],
+   "attribution": "\"human grunts 3 (grunt 6)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-07",
+   "title": "human grunts 3 (grunt 7)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 8.29-8.82 s (one of 11); levelled from -24.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 262252b0838d2766dd803676d44cc774f2fd2c004d9191cec35e52db56ca6b36",
+   "duration": 0.53,
+   "file": "library/fs-218895-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    8.29,
+    8.82
+   ],
+   "attribution": "\"human grunts 3 (grunt 7)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-08",
+   "title": "human grunts 3 (grunt 8)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 9.72-10.26 s (one of 11); levelled from -20.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 411cb1a20c09caa8b996a3e6e987d09a347a10a93b5dbbb8599d529a2d204471",
+   "duration": 0.54,
+   "file": "library/fs-218895-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    9.72,
+    10.26
+   ],
+   "attribution": "\"human grunts 3 (grunt 8)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-09",
+   "title": "human grunts 3 (grunt 9)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 11.11-11.54 s (one of 11); levelled from -21.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: e3e5e6575fce12e4c8f1023196647a2c3a339d48b180efd99a9f9d8f35285cf8",
+   "duration": 0.43,
+   "file": "library/fs-218895-09.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    11.11,
+    11.54
+   ],
+   "attribution": "\"human grunts 3 (grunt 9)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-10",
+   "title": "human grunts 3 (grunt 10)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 12.47-12.95 s (one of 11); levelled from -24.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: ee56baca4a968583ea83fd8498fc8204ee01db27822b29c68d9909879462773f",
+   "duration": 0.48,
+   "file": "library/fs-218895-10.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    12.47,
+    12.95
+   ],
+   "attribution": "\"human grunts 3 (grunt 10)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-218895-11",
+   "title": "human grunts 3 (grunt 11)",
+   "creator": "Halgrimm",
+   "source": "https://freesound.org/s/218895/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "combat",
+    "fight",
+    "fighter",
+    "fighting",
+    "groan",
+    "grumble",
+    "hurt"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-218895 at 13.72-14.22 s (one of 11); levelled from -30.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: b11a8345f82e2e38b55052ff0fc8ff733d2a6571f7a8a345ee317629d0742675",
+   "duration": 0.5,
+   "file": "library/fs-218895-11.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-218895",
+   "cut": [
+    13.72,
+    14.22
+   ],
+   "attribution": "\"human grunts 3 (grunt 11)\" by Halgrimm, https://freesound.org/s/218895/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-220058",
+   "title": "kargyraa Throat Singing",
+   "creator": "Hjaarlmarch",
+   "source": "https://freesound.org/s/220058/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "chant",
+    "false-chord",
+    "kargyraa",
+    "meditation",
+    "throat-singing",
+    "tibetan",
+    "tibetan"
+   ],
+   "notes": "sfx.voice.chant / pray [P-VOICE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -29.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: e085d13eb92cf03da29ed5af001c8b55a20b1dad87bcd97c47b430d39b961d83",
+   "duration": 11.741,
+   "file": "library/fs-220058.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"kargyraa Throat Singing\" by Hjaarlmarch, https://freesound.org/s/220058/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-22890",
+   "title": "tea.wav",
+   "creator": "stijn",
+   "source": "https://freesound.org/s/22890/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "mug",
+    "pour",
+    "poured",
+    "tea"
+   ],
+   "notes": "TEA [P-FOLEY-5] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 28d347a548827a548d8d5173665f276f13684daadf63d15aab9179fed7d6ce4d",
+   "duration": 4.381,
+   "file": "library/fs-22890.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"tea.wav\" by stijn, https://freesound.org/s/22890/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-235905",
+   "title": "Eating a Toastie.wav",
+   "creator": "squashy555",
+   "source": "https://freesound.org/s/235905/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "bite",
+    "biting",
+    "bread",
+    "chew",
+    "chewing",
+    "chips",
+    "eat"
+   ],
+   "notes": "EAT [P-FOLEY-5] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -29.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: b392524b8f675a4e9726397754d2f6116a517e09111ef15abd142de87801b9fc",
+   "duration": 4.519,
+   "file": "library/fs-235905.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Eating a Toastie.wav\" by squashy555, https://freesound.org/s/235905/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-240147",
+   "title": "Tao-Chi-Prayer-Wheels_Experimental-I",
+   "creator": "the_very_Real_Horst",
+   "source": "https://freesound.org/s/240147/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "audacity",
+    "experimental",
+    "prayer",
+    "prayer-wheel",
+    "stretched-sound",
+    "tibetan",
+    "wheels"
+   ],
+   "notes": "KORA_WHEEL [P-TEMPLE-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -22.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 647d8b35760db62c67715e1adc783835386e676c749fcb8ddf241ca1cf148220",
+   "duration": 85.012,
+   "file": "library/fs-240147.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Tao-Chi-Prayer-Wheels_Experimental-I\" by the_very_Real_Horst, https://freesound.org/s/240147/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-240549",
    "legacy": "240549",
    "title": "Dragonfly caught in net, wing movement",
@@ -4996,6 +5884,100 @@
    "status": "candidate",
    "attribution": "\"Dragonfly caught in net, wing movement\" by jaegrover, https://freesound.org/people/jaegrover/sounds/240549/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "240549.mp3"
+  },
+  {
+   "id": "fs-244053",
+   "title": "Thunder.ogg",
+   "creator": "lennyboy",
+   "source": "https://freesound.org/s/244053/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "amb",
+    "ambience",
+    "lightning",
+    "rain",
+    "storm",
+    "thunder",
+    "thunder"
+   ],
+   "notes": "weather.strike near / far [P-WEATHER-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -27.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 687cea3542e1edf9cb1347acf1c416191b1f8f2bb7fb8140efe303ab0cdf03c5",
+   "duration": 15.848,
+   "file": "library/fs-244053.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Thunder.ogg\" by lennyboy, https://freesound.org/s/244053/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-244107",
+   "title": "Fez bazaar",
+   "creator": "susipekka",
+   "source": "https://freesound.org/s/244107/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "bazaar",
+    "crowd",
+    "morocco",
+    "oriental",
+    "street"
+   ],
+   "notes": "sfx/bed for xanadu.erehwon.bazaar crowd [P-CROWD-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -41.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 29d0088f21369d8306c7575742c695853f8e3ee44326c25a961c01447bfc1180",
+   "duration": 125.105,
+   "file": "library/fs-244107.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Fez bazaar\" by susipekka, https://freesound.org/s/244107/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249707",
+   "title": "Paddles rowing on a calm water stream",
+   "creator": "brunoboselli",
+   "source": "https://freesound.org/s/249707/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "boat",
+    "boselli",
+    "bruno",
+    "oar",
+    "paddle",
+    "paddling",
+    "rocha"
+   ],
+   "notes": "barge.move, sfx.boat [P-FOLEY-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -23.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 4c030dfac38647e8f6454be10bfa05ad23a24e951afd89fe1a1e9227af3a81f4",
+   "duration": 38.674,
+   "file": "library/fs-249707.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Paddles rowing on a calm water stream\" by brunoboselli, https://freesound.org/s/249707/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933",
+   "title": "walking slow, walking fast and running on sand",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -42.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 08e3dcbafd92b118725f8ff1803e2ca14be6b7ab7fc5de1a94e87b4311f84470",
+   "duration": 145.623,
+   "file": "library/fs-249933.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"walking slow, walking fast and running on sand\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-256128",
@@ -5045,6 +6027,27 @@
    "origFile": "256873.mp3"
   },
   {
+   "id": "fs-257706",
+   "title": "GROANING.wav",
+   "creator": "vmgraw",
+   "source": "https://freesound.org/s/257706/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "groan",
+    "hurt",
+    "male",
+    "pain"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -39.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 4c6e8b567a8a9022ea897f2540efc481175c469ea2599aaa26991d68d573e940",
+   "duration": 3.958,
+   "file": "library/fs-257706.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"GROANING.wav\" by vmgraw, https://freesound.org/s/257706/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-257884",
    "file": "library/fs-257884.mp3",
    "title": "Church Organ Simulator",
@@ -5069,6 +6072,180 @@
    "share": true,
    "status": "cleared",
    "origFile": "fs-257884.mp3"
+  },
+  {
+   "id": "fs-265306-01",
+   "title": "climbing a ladder (rung 1)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 2.84-3.15 s (one of 6); levelled from -23.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 34613e0c739bd17869cd89029bfd3c9add08860e8269532e652e89897a87ed18",
+   "duration": 0.31,
+   "file": "library/fs-265306-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    2.84,
+    3.15
+   ],
+   "attribution": "\"climbing a ladder (rung 1)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-265306-02",
+   "title": "climbing a ladder (rung 2)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 3.22-3.83 s (one of 6); levelled from -24.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: b9962f12d4a780d83bed391529c60c24f1f71623aceffca542126f6cce8aebbd",
+   "duration": 0.61,
+   "file": "library/fs-265306-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    3.22,
+    3.83
+   ],
+   "attribution": "\"climbing a ladder (rung 2)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-265306-03",
+   "title": "climbing a ladder (rung 3)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 4.16-5.20 s (one of 6); levelled from -21.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7dd1127c35cf7ccd3750e7460cfef8d9d5269138b3e779bf6b9bfe7ccffd7864",
+   "duration": 1.04,
+   "file": "library/fs-265306-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    4.16,
+    5.2
+   ],
+   "attribution": "\"climbing a ladder (rung 3)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-265306-04",
+   "title": "climbing a ladder (rung 4)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 5.44-5.84 s (one of 6); levelled from -17.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 0c57a97ab502558e6dee0ac75cd38ef807d3271db103e83575e4204f6696427e",
+   "duration": 0.4,
+   "file": "library/fs-265306-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    5.44,
+    5.84
+   ],
+   "attribution": "\"climbing a ladder (rung 4)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-265306-05",
+   "title": "climbing a ladder (rung 5)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 6.03-6.44 s (one of 6); levelled from -12.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: fd792fc200d8eb03a617eed875774419dcafc6bb87cf3e286ccf83de8c5a5787",
+   "duration": 0.41,
+   "file": "library/fs-265306-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    6.03,
+    6.44
+   ],
+   "attribution": "\"climbing a ladder (rung 5)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-265306-06",
+   "title": "climbing a ladder (rung 6)",
+   "creator": "lextrack",
+   "source": "https://freesound.org/s/265306/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "backpack",
+    "bag",
+    "climbing",
+    "close",
+    "close-up",
+    "crisp",
+    "ladder"
+   ],
+   "notes": "sfx.ladder.rung [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-265306 at 7.20-7.64 s (one of 6); levelled from -22.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 08dbce9598cad1816d6510a88565b78264c3926c95a59487acebc85928573506",
+   "duration": 0.44,
+   "file": "library/fs-265306-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-265306",
+   "cut": [
+    7.2,
+    7.64
+   ],
+   "attribution": "\"climbing a ladder (rung 6)\" by lextrack, https://freesound.org/s/265306/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-270411",
@@ -5110,6 +6287,85 @@
    "status": "candidate",
    "attribution": "\"garden pond hydrophone\" by odilonmarcenaro, https://freesound.org/people/odilonmarcenaro/sounds/271673/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "271673.mp3"
+  },
+  {
+   "id": "fs-320139-sip",
+   "title": "Drink Sip and Swallow (sip)",
+   "creator": "OwlStorm",
+   "source": "https://freesound.org/s/320139/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "coffee",
+    "cup",
+    "drink",
+    "drinking",
+    "gulp",
+    "liquid"
+   ],
+   "notes": "DRINK [P-FOLEY-5] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-320139 at 0.00-0.90 s (one of 2); levelled from -41.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7dd36c9dbae52d8e065a00a6a5359aef2bc1e96bd215e37a99637a8c42204faf",
+   "duration": 0.9,
+   "file": "library/fs-320139-sip.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-320139",
+   "cut": [
+    0,
+    0.9
+   ],
+   "attribution": "\"Drink Sip and Swallow (sip)\" by OwlStorm, https://freesound.org/s/320139/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-320139-swallow",
+   "title": "Drink Sip and Swallow (swallow)",
+   "creator": "OwlStorm",
+   "source": "https://freesound.org/s/320139/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "coffee",
+    "cup",
+    "drink",
+    "drinking",
+    "gulp",
+    "liquid"
+   ],
+   "notes": "DRINK [P-FOLEY-5] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-320139 at 0.92-2.45 s (one of 2); levelled from -25.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5fcd6b31c30161247737d8a8d84a63072bea63039016bb6fbe1dd4c1977545ad",
+   "duration": 1.53,
+   "file": "library/fs-320139-swallow.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-320139",
+   "cut": [
+    0.92,
+    2.45
+   ],
+   "attribution": "\"Drink Sip and Swallow (swallow)\" by OwlStorm, https://freesound.org/s/320139/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-320876",
+   "title": "Clothes Movements Foley",
+   "creator": "leonelmail",
+   "source": "https://freesound.org/s/320876/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "buscando",
+    "cloth",
+    "clothes",
+    "clothing",
+    "dressing",
+    "fabric"
+   ],
+   "notes": "sfx.cloth.move [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -38.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5dc6e3ed87d986b222a8415e22e534d7767474344f749768dafbd791c4a0d545",
+   "duration": 37.958,
+   "file": "library/fs-320876.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Clothes Movements Foley\" by leonelmail, https://freesound.org/s/320876/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-333225",
@@ -5161,6 +6417,93 @@
    "origFile": "fs-342465.mp3"
   },
   {
+   "id": "fs-344682-01",
+   "title": "Pain part 1: groan, torture, suffering, despair, man, male (groan 1)",
+   "creator": "kentspublicdomain",
+   "source": "https://freesound.org/s/344682/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "despair",
+    "groan",
+    "horror",
+    "hurt",
+    "male",
+    "man",
+    "pain"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-344682 at 1.17-1.98 s (one of 3); levelled from -8.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cbe1bca70f73c068d160673ddaec93c3cae470754006d146ee6b084c4e10294a",
+   "duration": 0.811,
+   "file": "library/fs-344682-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-344682",
+   "cut": [
+    1.17,
+    1.98
+   ],
+   "attribution": "\"Pain part 1: groan, torture, suffering, despair, man, male (groan 1)\" by kentspublicdomain, https://freesound.org/s/344682/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-344682-02",
+   "title": "Pain part 1: groan, torture, suffering, despair, man, male (groan 2)",
+   "creator": "kentspublicdomain",
+   "source": "https://freesound.org/s/344682/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "despair",
+    "groan",
+    "horror",
+    "hurt",
+    "male",
+    "man",
+    "pain"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-344682 at 2.64-3.31 s (one of 3); levelled from -20.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: c21949b0b9a5fa6ec6096c6c5816e8ece71c493c898fc2820312ac7bee4036d4",
+   "duration": 0.67,
+   "file": "library/fs-344682-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-344682",
+   "cut": [
+    2.64,
+    3.31
+   ],
+   "attribution": "\"Pain part 1: groan, torture, suffering, despair, man, male (groan 2)\" by kentspublicdomain, https://freesound.org/s/344682/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-344682-03",
+   "title": "Pain part 1: groan, torture, suffering, despair, man, male (groan 3)",
+   "creator": "kentspublicdomain",
+   "source": "https://freesound.org/s/344682/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "despair",
+    "groan",
+    "horror",
+    "hurt",
+    "male",
+    "man",
+    "pain"
+   ],
+   "notes": "sfx.voice.hurt [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-344682 at 4.63-7.15 s (one of 3); levelled from -18.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 89c3da92104bfb2b3c02f7f69836cf946636039691c768a4f139c30fa5fe877e",
+   "duration": 2.52,
+   "file": "library/fs-344682-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-344682",
+   "cut": [
+    4.63,
+    7.15
+   ],
+   "attribution": "\"Pain part 1: groan, torture, suffering, despair, man, male (groan 3)\" by kentspublicdomain, https://freesound.org/s/344682/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-350428",
    "file": "library/fs-350428.mp3",
    "title": "Royal Trumpet Fanfare",
@@ -5188,6 +6531,175 @@
    "origFile": "fs-350428.mp3"
   },
   {
+   "id": "fs-353907-01",
+   "title": "Shovel_dirt.wav (stroke 1)",
+   "creator": "dr19",
+   "source": "https://freesound.org/s/353907/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "dig",
+    "digging",
+    "dirt",
+    "earth",
+    "ground",
+    "roots",
+    "spade"
+   ],
+   "notes": "dig [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-353907 at 0.00-2.18 s (one of 5); levelled from -27.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2f6afa6369322d55e6885aea22abfd26009f387e036007c3a0078cb088bf02b9",
+   "duration": 2.18,
+   "file": "library/fs-353907-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-353907",
+   "cut": [
+    0,
+    2.18
+   ],
+   "attribution": "\"Shovel_dirt.wav (stroke 1)\" by dr19, https://freesound.org/s/353907/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-353907-02",
+   "title": "Shovel_dirt.wav (stroke 2)",
+   "creator": "dr19",
+   "source": "https://freesound.org/s/353907/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "dig",
+    "digging",
+    "dirt",
+    "earth",
+    "ground",
+    "roots",
+    "spade"
+   ],
+   "notes": "dig [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-353907 at 3.01-4.52 s (one of 5); levelled from -29.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: e19762fc7d456e9ae458fed35dd5ffb08a914c833d862ffe45cdb12c29b37392",
+   "duration": 1.51,
+   "file": "library/fs-353907-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-353907",
+   "cut": [
+    3.01,
+    4.52
+   ],
+   "attribution": "\"Shovel_dirt.wav (stroke 2)\" by dr19, https://freesound.org/s/353907/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-353907-03",
+   "title": "Shovel_dirt.wav (stroke 3)",
+   "creator": "dr19",
+   "source": "https://freesound.org/s/353907/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "dig",
+    "digging",
+    "dirt",
+    "earth",
+    "ground",
+    "roots",
+    "spade"
+   ],
+   "notes": "dig [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-353907 at 4.78-5.78 s (one of 5); levelled from -21.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: f76bb38bc3c28c84dbca15dfee689099c68fb2fcd575eb43b3305ca5ac338315",
+   "duration": 1,
+   "file": "library/fs-353907-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-353907",
+   "cut": [
+    4.78,
+    5.78
+   ],
+   "attribution": "\"Shovel_dirt.wav (stroke 3)\" by dr19, https://freesound.org/s/353907/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-353907-04",
+   "title": "Shovel_dirt.wav (stroke 4)",
+   "creator": "dr19",
+   "source": "https://freesound.org/s/353907/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "dig",
+    "digging",
+    "dirt",
+    "earth",
+    "ground",
+    "roots",
+    "spade"
+   ],
+   "notes": "dig [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-353907 at 6.89-7.17 s (one of 5); levelled from -16.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7be772c8ff96a4b2c0d52889d38d92cee53c3bbf0d85d61300e9505e7a26f8ca",
+   "duration": 0.28,
+   "file": "library/fs-353907-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-353907",
+   "cut": [
+    6.89,
+    7.17
+   ],
+   "attribution": "\"Shovel_dirt.wav (stroke 4)\" by dr19, https://freesound.org/s/353907/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-353907-05",
+   "title": "Shovel_dirt.wav (stroke 5)",
+   "creator": "dr19",
+   "source": "https://freesound.org/s/353907/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "dig",
+    "digging",
+    "dirt",
+    "earth",
+    "ground",
+    "roots",
+    "spade"
+   ],
+   "notes": "dig [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-353907 at 7.25-9.05 s (one of 5); levelled from -35.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7e9865f97af88e253475e324626ff20d60b6a1154928b282e90645d17c620a13",
+   "duration": 1.804,
+   "file": "library/fs-353907-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-353907",
+   "cut": [
+    7.25,
+    9.05
+   ],
+   "attribution": "\"Shovel_dirt.wav (stroke 5)\" by dr19, https://freesound.org/s/353907/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-365132",
+   "title": "Crowd Cheering",
+   "creator": "SoundsExciting",
+   "source": "https://freesound.org/s/365132/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "applaud",
+    "applauding",
+    "applause",
+    "audience",
+    "cheer",
+    "cheering",
+    "crowd"
+   ],
+   "notes": "sfx.voice.crowd-cheer [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2d28fee374d1e52cb6f05dce254c67bef3f2d28fe5c243012fb905cd0c41ebde",
+   "duration": 13.249,
+   "file": "library/fs-365132.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Crowd Cheering\" by SoundsExciting, https://freesound.org/s/365132/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-377639",
    "file": "library/fs-377639.mp3",
    "title": "Bell Chime Ring",
@@ -5212,6 +6724,143 @@
    "share": true,
    "status": "cleared",
    "origFile": "fs-377639.mp3"
+  },
+  {
+   "id": "fs-382642-01",
+   "title": "Bag Of Flour Dropped On Counter Top.wav (drop 1)",
+   "creator": "bbrocer",
+   "source": "https://freesound.org/s/382642/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "bag",
+    "drop",
+    "dropped",
+    "dropping",
+    "flour",
+    "load",
+    "sack"
+   ],
+   "notes": "sfx.load.* [P-FOLEY-7] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-382642 at 0.18-0.57 s (one of 4); levelled from -32.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 0c904a2269b751d3d6486a72c067aff81c6fa65b4d06f4fbdedec86e47e2f07d",
+   "duration": 0.39,
+   "file": "library/fs-382642-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-382642",
+   "cut": [
+    0.18,
+    0.57
+   ],
+   "attribution": "\"Bag Of Flour Dropped On Counter Top.wav (drop 1)\" by bbrocer, https://freesound.org/s/382642/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-382642-02",
+   "title": "Bag Of Flour Dropped On Counter Top.wav (drop 2)",
+   "creator": "bbrocer",
+   "source": "https://freesound.org/s/382642/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "bag",
+    "drop",
+    "dropped",
+    "dropping",
+    "flour",
+    "load",
+    "sack"
+   ],
+   "notes": "sfx.load.* [P-FOLEY-7] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-382642 at 1.72-2.09 s (one of 4); levelled from -35.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: bab796d479639d3dcf6e0f3b2ac231409c30e6ff70c77d8e4f0e2c9bc55870a9",
+   "duration": 0.37,
+   "file": "library/fs-382642-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-382642",
+   "cut": [
+    1.72,
+    2.09
+   ],
+   "attribution": "\"Bag Of Flour Dropped On Counter Top.wav (drop 2)\" by bbrocer, https://freesound.org/s/382642/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-382642-03",
+   "title": "Bag Of Flour Dropped On Counter Top.wav (drop 3)",
+   "creator": "bbrocer",
+   "source": "https://freesound.org/s/382642/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "bag",
+    "drop",
+    "dropped",
+    "dropping",
+    "flour",
+    "load",
+    "sack"
+   ],
+   "notes": "sfx.load.* [P-FOLEY-7] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-382642 at 3.45-3.88 s (one of 4); levelled from -34.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 9d2d53baf15d27db63e1bed3f17ebe7010ed3e668966d101c12aeeab79334499",
+   "duration": 0.43,
+   "file": "library/fs-382642-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-382642",
+   "cut": [
+    3.45,
+    3.88
+   ],
+   "attribution": "\"Bag Of Flour Dropped On Counter Top.wav (drop 3)\" by bbrocer, https://freesound.org/s/382642/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-382642-04",
+   "title": "Bag Of Flour Dropped On Counter Top.wav (drop 4)",
+   "creator": "bbrocer",
+   "source": "https://freesound.org/s/382642/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "bag",
+    "drop",
+    "dropped",
+    "dropping",
+    "flour",
+    "load",
+    "sack"
+   ],
+   "notes": "sfx.load.* [P-FOLEY-7] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-382642 at 5.25-5.84 s (one of 4); levelled from -29.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 02967b079725712770aadda2c20be5626bec384136343267bfa4dfac7508c36a",
+   "duration": 0.59,
+   "file": "library/fs-382642-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-382642",
+   "cut": [
+    5.25,
+    5.84
+   ],
+   "attribution": "\"Bag Of Flour Dropped On Counter Top.wav (drop 4)\" by bbrocer, https://freesound.org/s/382642/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-385912",
+   "title": "S035_Camels_Mono.wav",
+   "creator": "P%C3%B3l",
+   "source": "https://freesound.org/s/385912/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "bazaar",
+    "camel",
+    "camel",
+    "camel-talk"
+   ],
+   "notes": "camel grumble [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -23.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 986291e84d3140dc2983058d7c03240ddc79c4ec2e702dc0f45af7ebf8de9791",
+   "duration": 14.75,
+   "file": "library/fs-385912.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"S035_Camels_Mono.wav\" by P%C3%B3l, https://freesound.org/s/385912/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-394966",
@@ -5261,6 +6910,53 @@
    "origFile": "fs-395667.mp3"
   },
   {
+   "id": "fs-397352",
+   "title": "Montbell (Bonshō) von Japan",
+   "creator": "Vurca",
+   "source": "https://freesound.org/s/397352/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "asia",
+    "bell",
+    "bong",
+    "buddah",
+    "clang",
+    "clanging",
+    "signal",
+    "temple"
+   ],
+   "notes": "great bell strokes for sfx.city.signal (and P-TEMPLE-1) [P-TEMPLE-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -23.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: e5d4edfd2e01b76418f84e5e826f2c99147b0a833535128d6a9f80cf4d9a9e61",
+   "duration": 29.49,
+   "file": "library/fs-397352.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Montbell (Bonshō) von Japan\" by Vurca, https://freesound.org/s/397352/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-400819",
+   "title": "Tibetan singing bowl",
+   "creator": "enhuber",
+   "source": "https://freesound.org/s/400819/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "music.ambient",
+   "tags": [
+    "bowl",
+    "singing",
+    "singing-bowl",
+    "tibetan",
+    "tibetan-singing-bowl"
+   ],
+   "notes": "pad audition [P-MUSIC-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -20.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: f781caee1fd19a4f412576276f7450f860c7074d977ef8cda9b71db014e85c86",
+   "duration": 85.615,
+   "file": "library/fs-400819.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Tibetan singing bowl\" by enhuber, https://freesound.org/s/400819/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-408650",
    "legacy": "408650",
    "title": "Tinamu Tao singing in the Amazonian Rainforest",
@@ -5300,6 +6996,126 @@
    "status": "candidate",
    "attribution": "\"Howler Monkeys\" by FlyingMarmot, https://freesound.org/people/FlyingMarmot/sounds/414248/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "414248.mp3"
+  },
+  {
+   "id": "fs-419928-01",
+   "title": "Chopping wood.wav (stroke 1)",
+   "creator": "14FPanskaSilovsky_Petr",
+   "source": "https://freesound.org/s/419928/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "axe",
+    "chop",
+    "cz",
+    "czech",
+    "pansk",
+    "panska",
+    "village",
+    "wood"
+   ],
+   "notes": "axe_chop [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-419928 at 0.40-3.32 s (one of 4); levelled from -22.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 348ec2a54041abc971fef91f475282763754bbd53c1025553bf8c42e54b49390",
+   "duration": 2.92,
+   "file": "library/fs-419928-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-419928",
+   "cut": [
+    0.4,
+    3.32
+   ],
+   "attribution": "\"Chopping wood.wav (stroke 1)\" by 14FPanskaSilovsky_Petr, https://freesound.org/s/419928/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-419928-02",
+   "title": "Chopping wood.wav (stroke 2)",
+   "creator": "14FPanskaSilovsky_Petr",
+   "source": "https://freesound.org/s/419928/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "axe",
+    "chop",
+    "cz",
+    "czech",
+    "pansk",
+    "panska",
+    "village",
+    "wood"
+   ],
+   "notes": "axe_chop [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-419928 at 4.20-4.56 s (one of 4); levelled from -19.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a999ee56c5927a59da65b7924390f91a6ed66e1d05c7d39eb44921ee4577ef8e",
+   "duration": 0.36,
+   "file": "library/fs-419928-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-419928",
+   "cut": [
+    4.2,
+    4.56
+   ],
+   "attribution": "\"Chopping wood.wav (stroke 2)\" by 14FPanskaSilovsky_Petr, https://freesound.org/s/419928/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-419928-03",
+   "title": "Chopping wood.wav (stroke 3)",
+   "creator": "14FPanskaSilovsky_Petr",
+   "source": "https://freesound.org/s/419928/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "axe",
+    "chop",
+    "cz",
+    "czech",
+    "pansk",
+    "panska",
+    "village",
+    "wood"
+   ],
+   "notes": "axe_chop [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-419928 at 5.27-5.76 s (one of 4); levelled from -18.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: d7e1351829dfe168a7e321c8a0b4cd7b8502df2492b9092acb7e73af4a64e991",
+   "duration": 0.49,
+   "file": "library/fs-419928-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-419928",
+   "cut": [
+    5.27,
+    5.76
+   ],
+   "attribution": "\"Chopping wood.wav (stroke 3)\" by 14FPanskaSilovsky_Petr, https://freesound.org/s/419928/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-419928-04",
+   "title": "Chopping wood.wav (stroke 4)",
+   "creator": "14FPanskaSilovsky_Petr",
+   "source": "https://freesound.org/s/419928/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "axe",
+    "chop",
+    "cz",
+    "czech",
+    "pansk",
+    "panska",
+    "village",
+    "wood"
+   ],
+   "notes": "axe_chop [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-419928 at 6.36-7.64 s (one of 4); levelled from -18.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cf5020ba9749bc21d3787350e77eda483b1389226b055669bfecd591095ea972",
+   "duration": 1.28,
+   "file": "library/fs-419928-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-419928",
+   "cut": [
+    6.36,
+    7.64
+   ],
+   "attribution": "\"Chopping wood.wav (stroke 4)\" by 14FPanskaSilovsky_Petr, https://freesound.org/s/419928/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-423711",
@@ -5393,6 +7209,31 @@
    "origFile": "429590.mp3"
   },
   {
+   "id": "fs-434978",
+   "title": "Water Splash",
+   "creator": "felix.blume",
+   "source": "https://freesound.org/s/434978/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "benesti",
+    "blume",
+    "dive",
+    "diving",
+    "effect",
+    "felix",
+    "splash",
+    "water"
+   ],
+   "notes": "sfx.swim / a fall in [P-FOLEY-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -14.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 9d4af2a37be7818fba6d3e4479ebe32c6eead1f1b7d952fd811d987cea851d36",
+   "duration": 13.483,
+   "file": "library/fs-434978.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Water Splash\" by felix.blume, https://freesound.org/s/434978/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-437955",
    "legacy": "437955",
    "title": "G12-23-Gibbons Hooting.wav",
@@ -5411,6 +7252,75 @@
    "status": "candidate",
    "attribution": "\"G12-23-Gibbons Hooting.wav\" by craigsmith, https://freesound.org/people/craigsmith/sounds/437955/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "437955.mp3"
+  },
+  {
+   "id": "fs-438877",
+   "title": "G56-22-Sandstorm.wav",
+   "creator": "craigsmith",
+   "source": "https://freesound.org/s/438877/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "nature",
+    "optical",
+    "sandstorm",
+    "vintage",
+    "wind",
+    "wind"
+   ],
+   "notes": "weather.storm.haboob [P-WEATHER-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -27.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 31e2c0be0f5060c28b21ade320398ec48c5319f498e760a8002f8f291ba49645",
+   "duration": 69.215,
+   "file": "library/fs-438877.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"G56-22-Sandstorm.wav\" by craigsmith, https://freesound.org/s/438877/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-446753",
+   "title": "Heavy Thunder Strike - no Rain - QUADRO.wav",
+   "creator": "BlueDelta",
+   "source": "https://freesound.org/s/446753/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "4-channel",
+    "ambiance",
+    "atmo",
+    "field-recording",
+    "fieldrecording",
+    "hq",
+    "thunder"
+   ],
+   "notes": "weather.strike near / far [P-WEATHER-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -20.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: c0d6fc421c92ac73cc66b3de79b22e95b737fe544c2d6e2d3815f554df6b37e3",
+   "duration": 62.001,
+   "file": "library/fs-446753.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Heavy Thunder Strike - no Rain - QUADRO.wav\" by BlueDelta, https://freesound.org/s/446753/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-448458",
+   "title": "bansuri_flute_rag_jog.wav",
+   "creator": "Ninad_P",
+   "source": "https://freesound.org/s/448458/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "inst.roundrobin",
+   "tags": [
+    "bamboo",
+    "bansuri",
+    "flute",
+    "hindustani",
+    "wind-instrument"
+   ],
+   "notes": "audition for a Xanadu piece [P-MUSIC-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -32.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: c2dfc13a4f494795af85b38b116147a955fb545d8a7c86d4f868186170bd1860",
+   "duration": 4,
+   "file": "library/fs-448458.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"bansuri_flute_rag_jog.wav\" by Ninad_P, https://freesound.org/s/448458/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-454356",
@@ -5432,6 +7342,31 @@
    "status": "candidate",
    "attribution": "\"wind drone howl tunnel stairwell5 eerie.flac\" by kyles, https://freesound.org/people/kyles/sounds/454356/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "454356.mp3"
+  },
+  {
+   "id": "fs-456763",
+   "title": "Gate door drawbridge wooden creaky opens closes hinge.wav",
+   "creator": "WavJunction.com",
+   "source": "https://freesound.org/s/456763/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "close",
+    "closing",
+    "creak",
+    "creaking",
+    "creepy",
+    "door",
+    "gate",
+    "wood"
+   ],
+   "notes": "sfx.gate.move, raid.gate.shut [P-FOLEY-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -40.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: fededacfb99a33186c5c11b25af43809febf9191b99b3cf395db3d6200bd15a5",
+   "duration": 7.339,
+   "file": "library/fs-456763.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Gate door drawbridge wooden creaky opens closes hinge.wav\" by WavJunction.com, https://freesound.org/s/456763/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-462863",
@@ -5499,6 +7434,29 @@
    "origFile": "474421.mp3"
   },
   {
+   "id": "fs-475493",
+   "title": "Chair sitting_1(creak, wood).WAV",
+   "creator": "o_ciz",
+   "source": "https://freesound.org/s/475493/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "chair",
+    "creaking",
+    "furniture",
+    "seat",
+    "sitting",
+    "wood"
+   ],
+   "notes": "sfx.seat.sit [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -51.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 609b9ee951c779027a670ea728e548499434d65232b4a5893ecc48c2debfddb1",
+   "duration": 17.231,
+   "file": "library/fs-475493.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Chair sitting_1(creak, wood).WAV\" by o_ciz, https://freesound.org/s/475493/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-477400",
    "legacy": "477400",
    "title": "Borneo Rain Forest Cicada.mp3",
@@ -5517,6 +7475,83 @@
    "status": "candidate",
    "attribution": "\"Borneo Rain Forest Cicada.mp3\" by Astounded, https://freesound.org/people/Astounded/sounds/477400/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "477400.mp3"
+  },
+  {
+   "id": "fs-479998-note1",
+   "title": "R12-46-Blowing Note on Cow Horn.wav (first note)",
+   "creator": "craigsmith",
+   "source": "https://freesound.org/s/479998/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "horn",
+    "horns",
+    "optical",
+    "temple",
+    "vintage"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-479998 at 0.00-3.85 s (one of 2); the mic artifact between the notes (about 6.4 s) and the tail tick cut out (owner, 2026-12-04); levelled from -26.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 0554011ec5d25a4f6962970eec15b225983db7383ae4a30af329b259e9af19d1",
+   "duration": 3.85,
+   "file": "library/fs-479998-note1.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-479998",
+   "cut": [
+    0,
+    3.85
+   ],
+   "attribution": "\"R12-46-Blowing Note on Cow Horn.wav (first note)\" by craigsmith, https://freesound.org/s/479998/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-479998-note2",
+   "title": "R12-46-Blowing Note on Cow Horn.wav (second note)",
+   "creator": "craigsmith",
+   "source": "https://freesound.org/s/479998/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "horn",
+    "horns",
+    "optical",
+    "temple",
+    "vintage"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-479998 at 7.40-10.55 s (one of 2); the mic artifact between the notes (about 6.4 s) and the tail tick cut out (owner, 2026-12-04); levelled from -28.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 867425969522bec484cdfd6f3ef4d5285a22cd2110fa6e99425ed88635945ce0",
+   "duration": 3.15,
+   "file": "library/fs-479998-note2.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-479998",
+   "cut": [
+    7.4,
+    10.55
+   ],
+   "attribution": "\"R12-46-Blowing Note on Cow Horn.wav (second note)\" by craigsmith, https://freesound.org/s/479998/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-480724",
+   "title": "R08-14-Dinner Party or Restaurant.wav",
+   "creator": "craigsmith",
+   "source": "https://freesound.org/s/480724/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "crowd",
+    "crowds",
+    "interior",
+    "optical",
+    "reactions",
+    "vintage"
+   ],
+   "notes": "hall murmur (check for intelligible English) [P-CROWD-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -27.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 3958142fa93286e58b9b0a921961c1478da9f54495ef941500c1643dcf303beb",
+   "duration": 55.792,
+   "file": "library/fs-480724.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"R08-14-Dinner Party or Restaurant.wav\" by craigsmith, https://freesound.org/s/480724/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-486390",
@@ -5561,6 +7596,28 @@
    "origFile": "486437.mp3"
   },
   {
+   "id": "fs-486629",
+   "title": "Gong Brilliant Paiste 32\"",
+   "creator": "JensZygar",
+   "source": "https://freesound.org/s/486629/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "brilliantgong",
+    "gong",
+    "paistegong",
+    "sound",
+    "temple"
+   ],
+   "notes": "sfx.temple.gong [P-TEMPLE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -16.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7ee8b8a8b470950b3f5e055c3ccb7cda1b0b5ba3a98d4553beb39925e89394c8",
+   "duration": 32.04,
+   "file": "library/fs-486629.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Gong Brilliant Paiste 32\"\" by JensZygar, https://freesound.org/s/486629/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-493058",
    "legacy": "493058",
    "title": "Periodical Cicada Chorus at Keystone State Park Pennsylvania",
@@ -5603,6 +7660,30 @@
    "origFile": "498407.mp3"
   },
   {
+   "id": "fs-504641",
+   "title": "Underwater Ambience",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/504641/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "ambiance",
+    "ambience",
+    "aqua",
+    "aquatic",
+    "atmosphere",
+    "deep",
+    "underwater"
+   ],
+   "notes": "hazard.enter.drown bed [P-HAZARD-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -29.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: eb5ad9e903847c19cd693ae7dc4e07c5074aa50fdf5de1598778c507648d1960",
+   "duration": 46.865,
+   "file": "library/fs-504641.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Underwater Ambience\" by Fission9, https://freesound.org/s/504641/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-506266",
    "file": "library/fs-506266.mp3",
    "title": "Medieval Lute Chords",
@@ -5628,6 +7709,27 @@
    "share": true,
    "status": "cleared",
    "origFile": "fs-506266.mp3"
+  },
+  {
+   "id": "fs-510266",
+   "title": "navette de métier à tisser.wav",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -30.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: edd6e4430071cdb14044a35ac6025a803223e232b05ab921438b09c7b51d518f",
+   "duration": 58.051,
+   "file": "library/fs-510266.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"navette de métier à tisser.wav\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-513290",
@@ -5691,6 +7793,151 @@
    "status": "candidate",
    "attribution": "\"Wasp from different positions\" by pimstoltz, https://freesound.org/people/pimstoltz/sounds/520882/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "520882.mp3"
+  },
+  {
+   "id": "fs-521590-01",
+   "title": "Hiking Boot Footsteps on Stone (step 1)",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/521590/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "concrete",
+    "field-recording",
+    "footstep",
+    "footsteps",
+    "run",
+    "step",
+    "stone"
+   ],
+   "notes": "sfx.foot.step stone [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-521590 at 0.04-0.30 s (one of 5); levelled from -27.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 4b7f8179c1b0c29e5182e65ace717bf2a030e14178a9c4f532b49970348905d3",
+   "duration": 0.26,
+   "file": "library/fs-521590-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-521590",
+   "cut": [
+    0.04,
+    0.3
+   ],
+   "attribution": "\"Hiking Boot Footsteps on Stone (step 1)\" by Fission9, https://freesound.org/s/521590/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-521590-02",
+   "title": "Hiking Boot Footsteps on Stone (step 2)",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/521590/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "concrete",
+    "field-recording",
+    "footstep",
+    "footsteps",
+    "run",
+    "step",
+    "stone"
+   ],
+   "notes": "sfx.foot.step stone [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-521590 at 1.20-1.46 s (one of 5); levelled from -27.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 1bd622b6e9b4aa6bde52d5e68587bcd69d12367d46ba333428ab67199cb1fd4c",
+   "duration": 0.26,
+   "file": "library/fs-521590-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-521590",
+   "cut": [
+    1.2,
+    1.46
+   ],
+   "attribution": "\"Hiking Boot Footsteps on Stone (step 2)\" by Fission9, https://freesound.org/s/521590/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-521590-03",
+   "title": "Hiking Boot Footsteps on Stone (step 3)",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/521590/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "concrete",
+    "field-recording",
+    "footstep",
+    "footsteps",
+    "run",
+    "step",
+    "stone"
+   ],
+   "notes": "sfx.foot.step stone [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-521590 at 1.75-2.07 s (one of 5); levelled from -33.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 59a5718fae34cf31e651c8888a87a72bfab74e70e8841d3543be83ee4340f3b9",
+   "duration": 0.32,
+   "file": "library/fs-521590-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-521590",
+   "cut": [
+    1.75,
+    2.07
+   ],
+   "attribution": "\"Hiking Boot Footsteps on Stone (step 3)\" by Fission9, https://freesound.org/s/521590/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-521590-04",
+   "title": "Hiking Boot Footsteps on Stone (step 4)",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/521590/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "concrete",
+    "field-recording",
+    "footstep",
+    "footsteps",
+    "run",
+    "step",
+    "stone"
+   ],
+   "notes": "sfx.foot.step stone [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-521590 at 2.34-2.68 s (one of 5); levelled from -42.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: fc9f3e6ac85fc7c8479223d6d82daa25c5f2d89f4e8b5eacb8ccb8bcf185ad37",
+   "duration": 0.341,
+   "file": "library/fs-521590-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-521590",
+   "cut": [
+    2.34,
+    2.68
+   ],
+   "attribution": "\"Hiking Boot Footsteps on Stone (step 4)\" by Fission9, https://freesound.org/s/521590/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-521590-05",
+   "title": "Hiking Boot Footsteps on Stone (step 5)",
+   "creator": "Fission9",
+   "source": "https://freesound.org/s/521590/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "concrete",
+    "field-recording",
+    "footstep",
+    "footsteps",
+    "run",
+    "step",
+    "stone"
+   ],
+   "notes": "sfx.foot.step stone [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-521590 at 2.96-3.25 s (one of 5); levelled from -33.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: befa1710251d8e382bac9f0c2d0f644c6644680c72468c6d8d624282e5ac9c7b",
+   "duration": 0.29,
+   "file": "library/fs-521590-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-521590",
+   "cut": [
+    2.96,
+    3.25
+   ],
+   "attribution": "\"Hiking Boot Footsteps on Stone (step 5)\" by Fission9, https://freesound.org/s/521590/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-523906",
@@ -5783,6 +8030,30 @@
    "origFile": "527844.mp3"
   },
   {
+   "id": "fs-538438",
+   "title": "horse with old cart.wav",
+   "creator": "bruno.auzet",
+   "source": "https://freesound.org/s/538438/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "carriage",
+    "cart",
+    "hooves",
+    "horse",
+    "neigh",
+    "path",
+    "wheel"
+   ],
+   "notes": "sfx.cart.roll [P-FOLEY-7] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -27.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 590991f45c824a0f4c6177e454d514c9348c52c8dfac07adc4c8e7a8ad3cc72f",
+   "duration": 33.36,
+   "file": "library/fs-538438.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"horse with old cart.wav\" by bruno.auzet, https://freesound.org/s/538438/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-547898",
    "legacy": "547898",
    "title": "Madagascar hissing cockroach (Gromphadorhina portentosa) hissing",
@@ -5825,6 +8096,98 @@
    "status": "candidate",
    "attribution": "\"European nightjar churring (Caprimulgus europaeus)\" by joakgust, https://freesound.org/people/joakgust/sounds/548490/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "548490.mp3"
+  },
+  {
+   "id": "fs-549882",
+   "title": "Horses Pavement Then Cobblestone.m4a",
+   "creator": "guynoland",
+   "source": "https://freesound.org/s/549882/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "asphalt",
+    "carriage",
+    "clip",
+    "clop",
+    "cobble",
+    "cobblestone",
+    "field-recording",
+    "hoof"
+   ],
+   "notes": "sfx.foot.hoof [P-FOLEY-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: f0f526a84b777d4926a730c9ca745e7f7348dd270dc5f2d0a7d0836d7033535c",
+   "duration": 67.872,
+   "file": "library/fs-549882.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Horses Pavement Then Cobblestone.m4a\" by guynoland, https://freesound.org/s/549882/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-553796",
+   "title": "Tibentan mani_handheld prayer wheel.wav",
+   "creator": "itinerantmonk108",
+   "source": "https://freesound.org/s/553796/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "metal",
+    "noise",
+    "prayer-wheel",
+    "squeak",
+    "tibet"
+   ],
+   "notes": "KORA_WHEEL [P-TEMPLE-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -28.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 84409103098c8300a615f1626af6de591ed4be20c626e5b48626a25057af0705",
+   "duration": 17.111,
+   "file": "library/fs-553796.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Tibentan mani_handheld prayer wheel.wav\" by itinerantmonk108, https://freesound.org/s/553796/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459",
+   "title": "Footsteps or Walking in Hard Crunchy Snow",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -30.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2f8d96bee98b9e28a086f07a8aafea2b624ce741e2666231a80c7c27914f8b07",
+   "duration": 91.812,
+   "file": "library/fs-559459.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-566037",
+   "title": "deeper saw wood.wav",
+   "creator": "Pagey1969",
+   "source": "https://freesound.org/s/566037/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "cutting",
+    "saw",
+    "sawing",
+    "wood"
+   ],
+   "notes": "saw [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: ab96e2cad4cf5c9e9945acefb9dc940ff9147bb949466f96bada3ed34f3b5681",
+   "duration": 12.246,
+   "file": "library/fs-566037.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"deeper saw wood.wav\" by Pagey1969, https://freesound.org/s/566037/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-570203",
@@ -5994,6 +8357,50 @@
    "origFile": "577366.mp3"
   },
   {
+   "id": "fs-580638",
+   "title": "Greek Bazaar 3 Night Crowded.wav",
+   "creator": "The_Runner_01",
+   "source": "https://freesound.org/s/580638/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "ambience",
+    "bazaar",
+    "crowd",
+    "field",
+    "recording"
+   ],
+   "notes": "sfx/bed for xanadu.erehwon.bazaar crowd [P-CROWD-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -31.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5c43ae280d0ee534b4c3c600f8ec49a2e2ece5dc1e8ca8796e72a603fcdda6cc",
+   "duration": 148.608,
+   "file": "library/fs-580638.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Greek Bazaar 3 Night Crowded.wav\" by The_Runner_01, https://freesound.org/s/580638/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-580640",
+   "title": "Bazaar 1.wav",
+   "creator": "The_Runner_01",
+   "source": "https://freesound.org/s/580640/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "ambience",
+    "bazaar",
+    "crowd",
+    "field",
+    "recording"
+   ],
+   "notes": "sfx/bed for xanadu.erehwon.bazaar crowd [P-CROWD-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -40.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 74d865d48d0d5b769cbb7a8743905afe30e7c2b5b64d49d0a844cf21e9760b69",
+   "duration": 191.704,
+   "file": "library/fs-580640.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Bazaar 1.wav\" by The_Runner_01, https://freesound.org/s/580640/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-581638",
    "legacy": "581638",
    "title": "Tree Frogs Symphony with Crickets 44.1 16.1 LUFS.wav",
@@ -6012,6 +8419,28 @@
    "status": "candidate",
    "attribution": "\"Tree Frogs Symphony with Crickets 44.1 16.1 LUFS.wav\" by RedHatCreator, https://freesound.org/people/RedHatCreator/sounds/581638/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "581638.mp3"
+  },
+  {
+   "id": "fs-588308",
+   "title": "rowing boat rear wave.wav",
+   "creator": "Fenodyrie",
+   "source": "https://freesound.org/s/588308/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "boat",
+    "oar",
+    "river",
+    "rowing",
+    "wave"
+   ],
+   "notes": "barge.move, sfx.boat [P-FOLEY-3] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -40.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 4d1a5f5f2f542f571a3aadfa07a1432ff05c088320ecac3b6dcea204f0b89cdf",
+   "duration": 34.232,
+   "file": "library/fs-588308.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"rowing boat rear wave.wav\" by Fenodyrie, https://freesound.org/s/588308/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-615748",
@@ -6121,6 +8550,198 @@
    "origFile": "637065.mp3"
   },
   {
+   "id": "fs-64830-01",
+   "title": "Snailhorn.wav (call 1)",
+   "creator": "Ohrwurm",
+   "source": "https://freesound.org/s/64830/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "conch",
+    "field-recording",
+    "historical-instruments",
+    "horn",
+    "instruments",
+    "snailhorn",
+    "temple"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-64830 at 1.27-7.45 s (one of 5); levelled from -19.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 15d2c7f7e0cc438905451cb16541f867af0af857799726be20dc13b0cebf8a18",
+   "duration": 6.18,
+   "file": "library/fs-64830-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-64830",
+   "cut": [
+    1.27,
+    7.45
+   ],
+   "attribution": "\"Snailhorn.wav (call 1)\" by Ohrwurm, https://freesound.org/s/64830/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-64830-02",
+   "title": "Snailhorn.wav (call 2)",
+   "creator": "Ohrwurm",
+   "source": "https://freesound.org/s/64830/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "conch",
+    "field-recording",
+    "historical-instruments",
+    "horn",
+    "instruments",
+    "snailhorn",
+    "temple"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-64830 at 8.57-20.09 s (one of 5); levelled from -20.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 154992071f703c074d5a20943054269bcf42b78e9b2cf43856461670bac7362e",
+   "duration": 11.52,
+   "file": "library/fs-64830-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-64830",
+   "cut": [
+    8.57,
+    20.09
+   ],
+   "attribution": "\"Snailhorn.wav (call 2)\" by Ohrwurm, https://freesound.org/s/64830/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-64830-03",
+   "title": "Snailhorn.wav (call 3)",
+   "creator": "Ohrwurm",
+   "source": "https://freesound.org/s/64830/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "conch",
+    "field-recording",
+    "historical-instruments",
+    "horn",
+    "instruments",
+    "snailhorn",
+    "temple"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-64830 at 21.04-30.61 s (one of 5); levelled from -18.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2fac69affde2d459edfdb3e8b14fb4902fbc5c00b4aa3d050f713ccb8ef8dfb1",
+   "duration": 9.57,
+   "file": "library/fs-64830-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-64830",
+   "cut": [
+    21.04,
+    30.61
+   ],
+   "attribution": "\"Snailhorn.wav (call 3)\" by Ohrwurm, https://freesound.org/s/64830/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-64830-04",
+   "title": "Snailhorn.wav (call 4)",
+   "creator": "Ohrwurm",
+   "source": "https://freesound.org/s/64830/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "conch",
+    "field-recording",
+    "historical-instruments",
+    "horn",
+    "instruments",
+    "snailhorn",
+    "temple"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-64830 at 31.24-42.09 s (one of 5); levelled from -19.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7f01e14b59d9dfae624444a5b9f2407601a4f3232b0a6c791f821eb4a671836a",
+   "duration": 10.85,
+   "file": "library/fs-64830-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-64830",
+   "cut": [
+    31.24,
+    42.09
+   ],
+   "attribution": "\"Snailhorn.wav (call 4)\" by Ohrwurm, https://freesound.org/s/64830/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-64830-05",
+   "title": "Snailhorn.wav (call 5)",
+   "creator": "Ohrwurm",
+   "source": "https://freesound.org/s/64830/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "conch",
+    "field-recording",
+    "historical-instruments",
+    "horn",
+    "instruments",
+    "snailhorn",
+    "temple"
+   ],
+   "notes": "conch / horn calls (also P-TEMPLE-4 horns) [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-64830 at 43.01-53.13 s (one of 5); levelled from -17.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 000d7de44f3a8da0438ea83a20fceac69b6481ad25421fd99ebf3ccde7b3540b",
+   "duration": 10.12,
+   "file": "library/fs-64830-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-64830",
+   "cut": [
+    43.01,
+    53.13
+   ],
+   "attribution": "\"Snailhorn.wav (call 5)\" by Ohrwurm, https://freesound.org/s/64830/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-66762",
+   "title": "Goat.mp3",
+   "creator": "Bidone",
+   "source": "https://freesound.org/s/66762/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "farm",
+    "farmhouse",
+    "field-recording",
+    "goat",
+    "goats"
+   ],
+   "notes": "goats [P-CREATURE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -26.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 8a7e5d3d8c0bf30fc72d79fe5a8aa335dba3e2cc65429e4b57aacd2705e81c1d",
+   "duration": 49.529,
+   "file": "library/fs-66762.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Goat.mp3\" by Bidone, https://freesound.org/s/66762/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-668647",
+   "title": "temple_bell_002.wav",
+   "creator": "tec_studio",
+   "source": "https://freesound.org/s/668647/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "bell",
+    "buddhist",
+    "church",
+    "japanese",
+    "meditation",
+    "prayer",
+    "signal",
+    "temple"
+   ],
+   "notes": "great bell strokes for sfx.city.signal (and P-TEMPLE-1) [P-TEMPLE-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -14.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 468fee577e687950692dcf5e4849be12742a47b4d793ccda160b143dce64cac7",
+   "duration": 12.998,
+   "file": "library/fs-668647.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"temple_bell_002.wav\" by tec_studio, https://freesound.org/s/668647/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-669717",
    "legacy": "669717",
    "title": "bat-like monster sonar click.wav",
@@ -6163,6 +8784,64 @@
    "origFile": "670270.mp3"
   },
   {
+   "id": "fs-673462-close",
+   "title": "Big Medieval Door - open and close (close)",
+   "creator": "McDrok_the_RhythmDoc",
+   "source": "https://freesound.org/s/673462/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "big",
+    "close",
+    "creak",
+    "creaks",
+    "door",
+    "gate",
+    "wood"
+   ],
+   "notes": "sfx.door.* [P-FOLEY-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-673462 at 10.35-13.50 s (one of 2); levelled from -21.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2c5595f6c36df2b5cc8737a65b7330f248c9a8da6ae4baf03f4bb5d6304825d1",
+   "duration": 3.15,
+   "file": "library/fs-673462-close.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-673462",
+   "cut": [
+    10.35,
+    13.5
+   ],
+   "attribution": "\"Big Medieval Door - open and close (close)\" by McDrok_the_RhythmDoc, https://freesound.org/s/673462/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-673462-open",
+   "title": "Big Medieval Door - open and close (open)",
+   "creator": "McDrok_the_RhythmDoc",
+   "source": "https://freesound.org/s/673462/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "big",
+    "close",
+    "creak",
+    "creaks",
+    "door",
+    "gate",
+    "wood"
+   ],
+   "notes": "sfx.door.* [P-FOLEY-4] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-673462 at 0.03-9.45 s (one of 2); levelled from -25.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5fa9fbcea983eed5e2e185553a0797e0213cba64a10936eb4f8b2e0f32c4872e",
+   "duration": 9.42,
+   "file": "library/fs-673462-open.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-673462",
+   "cut": [
+    0.03,
+    9.45
+   ],
+   "attribution": "\"Big Medieval Door - open and close (open)\" by McDrok_the_RhythmDoc, https://freesound.org/s/673462/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-675432",
    "legacy": "675432",
    "title": "S27-24 Gibbon squeals.wav",
@@ -6203,6 +8882,30 @@
    "status": "candidate",
    "attribution": "\"Eurasian eagle owl\" by bruno.auzet, https://freesound.org/people/bruno.auzet/sounds/701135/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "701135.mp3"
+  },
+  {
+   "id": "fs-705228",
+   "title": "to cut and drag the grass with a knife and sickle.aif",
+   "creator": "hadescolossus",
+   "source": "https://freesound.org/s/705228/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "cut",
+    "cutter",
+    "cutting",
+    "grass",
+    "mower",
+    "mowing",
+    "sickle"
+   ],
+   "notes": "reeds, harvest [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -22.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: bfb4d27b22698415549db2413246df93fb20062607fe7ee242d803fc0b6f95c4",
+   "duration": 6.409,
+   "file": "library/fs-705228.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"to cut and drag the grass with a knife and sickle.aif\" by hadescolossus, https://freesound.org/s/705228/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-724207",
@@ -6625,6 +9328,27 @@
    "origFile": "812933.mp3"
   },
   {
+   "id": "fs-813255",
+   "title": "One-Beat Damaru",
+   "creator": "pbimal",
+   "source": "https://freesound.org/s/813255/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.element",
+   "tags": [
+    "damaru",
+    "hand-held",
+    "membranophone",
+    "temple"
+   ],
+   "notes": "damaru [P-TEMPLE-2] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -12.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a069c1980815750d027b2ebf09724de067035ccf0aa106a8b7303fbd768ce5b5",
+   "duration": 1.882,
+   "file": "library/fs-813255.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"One-Beat Damaru\" by pbimal, https://freesound.org/s/813255/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-814851",
    "legacy": "814851",
    "title": "howler monkeys and birds ambience in Corcovado National Park",
@@ -6707,6 +9431,31 @@
    "status": "candidate",
    "attribution": "\"Inside the bee box, swarm of bees\" by Nordliecht, https://freesound.org/people/Nordliecht/sounds/817925/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "817925.mp3"
+  },
+  {
+   "id": "fs-819223",
+   "title": "Evening Bazaar Ambience at Souq Al Bashorah, Ramallah – Palestine",
+   "creator": "sounds_from_palestine",
+   "source": "https://freesound.org/s/819223/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "ambience",
+    "arabic",
+    "bazaar",
+    "crowd",
+    "east",
+    "middle",
+    "palestine",
+    "ramallah"
+   ],
+   "notes": "sfx/bed for xanadu.erehwon.bazaar crowd [P-CROWD-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -24.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7ad394dcb54a00a32d27295c69d52dc9722916c0a0ad9d46fdb51e7d66316372",
+   "duration": 120,
+   "file": "library/fs-819223.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Evening Bazaar Ambience at Souq Al Bashorah, Ramallah – Palestine\" by sounds_from_palestine, https://freesound.org/s/819223/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-827925",
@@ -6799,6 +9548,31 @@
    "status": "candidate",
    "attribution": "\"Toads in Wisconsin\" by coleyoung_sounds, https://freesound.org/people/coleyoung_sounds/sounds/850650/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "850650.mp3"
+  },
+  {
+   "id": "fs-856167",
+   "title": "Ink Quill Writing on Parchment ASMR",
+   "creator": "brktkrgll",
+   "source": "https://freesound.org/s/856167/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "asmr",
+    "feather",
+    "foley",
+    "genai",
+    "historic",
+    "ink",
+    "pen",
+    "write"
+   ],
+   "notes": "reed pen (a quill stands in) [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. levelled from -35.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 19a33ec7e927c040ad0a9fcb3edac3ca88b0310cfa8a9d66da6bc950751cf5ec",
+   "duration": 6,
+   "file": "library/fs-856167.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Ink Quill Writing on Parchment ASMR\" by brktkrgll, https://freesound.org/s/856167/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-864090",

@@ -34,7 +34,7 @@
       "space": 2.0,
       "listens": ["zone.erehwon.bazaar", "world.hour", "weather.rain", "weather.wind"],
       "tracks": [
-        { "id": "crowd", "name": "The crowd (stand-in: 15 s of plaza chatter; the gap is a Xanadu bazaar walla)", "clip": "dailysounds-crowd-chatter", "mode": "bed", "vol": 0.55, "loopXf": 2,
+        { "id": "crowd", "name": "The crowd in the bazaar rows (a Fez bazaar walk, kept 2026-12-04)", "clip": "fs-244107", "mode": "bed", "vol": 0.55, "loopXf": 2,
           "hourCurve": [[5, 0.0], [7, 0.6], [10, 1.0], [13, 0.8], [17, 1.0], [20, 0.4], [22, 0.0]], "weatherCurve": { "rain": [[0, 1.0], [0.6, 0.35]] } },
         { "id": "coins", "name": "Coins counted at a stall", "clip": "creatorassets-merchant-coins-clink", "mode": "events", "vol": 0.4, "first": 2, "every": 9, "jitter": 5, "chance": 0.7, "rPitch": 2, "rVol": 0.3, "rPan": 1,
           "hourCurve": [[6, 0.0], [8, 1.0], [19, 1.0], [21, 0.0]] },
@@ -71,7 +71,7 @@
         { "id": "night-watch", "hour": 21, "cue": "sfx.city.signal", "strokes": 1, "from": "the Lake Gate's horn" }
       ],
       "tracks": [
-        { "id": "far-bells", "name": "Monastery bells across the water between the hours (stand-in)", "clip": "mixkit-meditation-bell-chime-3109", "mode": "events", "vol": 0.2, "speed": 0.8, "first": 40, "every": 240, "jitter": 90, "chance": 0.5, "rPan": 0.6,
+        { "id": "far-bells", "name": "Monastery bells across the water between the hours", "clip": "fs-668647", "mode": "events", "vol": 0.2, "speed": 0.8, "first": 40, "every": 240, "jitter": 90, "chance": 0.5, "rPan": 0.6,
           "hourCurve": [[5, 0.0], [7, 0.8], [11, 0.3], [16, 0.3], [19, 0.8], [21, 0.0]], "weatherCurve": { "wind": [[0, 1.0], [2.5, 0.5]] } }
       ]
     }

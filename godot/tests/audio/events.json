@@ -1,7 +1,7 @@
 {
  "_doc": "The one event vocabulary (HANDOFF-SESSION-ARCHITECTURE.md rule 10.5) shared by animation, the sim and audio. DRAFT 1 (audio design session, 2026-12-03): the Sim master and the animation side co-own it; nothing here is final until they have answered. Every event has a 'cue' (KCUE ids: sfx.combat.* are wired in godot/data/sfx/combat/combat-cues.json; the others are planned, listed in 'cues' with their catalogue candidates) or a 'none' naming one of 'reasons'. A reason 'gap-event' with a cue means the cue is chosen but the emitter does not send the event yet ('ask' says who). 'actions' gives every activity in activities.json its cue and the event it fires on (its clip's contact mark): a sound hangs on an event, never on a timing guess. core/audio/test-events.js checks it.",
  "status": "draft",
- "version": "draft-1.2 2026-12-04 (the Sim master's answers)",
+ "version": "draft-1.3 2026-12-04 (the owner's kept clips wired as candidates)",
  "co_owners": {
   "audio": "audio design session (cues, reasons)",
   "sim": "the Sim master (fight, morale, raid, needs, hazard events)",
@@ -128,7 +128,12 @@
     "lotsofsounds-fs-676462",
     "lotsofsounds-fs-676463",
     "lotsofsounds-fs-676464",
-    "lotsofsounds-fs-352870"
+    "lotsofsounds-fs-352870",
+    "fs-521590-01",
+    "fs-521590-02",
+    "fs-521590-03",
+    "fs-521590-04",
+    "fs-521590-05"
    ],
    "gap": "P-FOLEY-1",
    "notes": "by surface (dirt now; stone, wood, sand, snow, water owed); the surface comes from core/tags' ground under the foot"
@@ -171,14 +176,22 @@
    ]
   },
   "sfx.ladder.rung": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-265306-01",
+    "fs-265306-02",
+    "fs-265306-03",
+    "fs-265306-04",
+    "fs-265306-05",
+    "fs-265306-06"
+   ],
    "gap": "P-FOLEY-1"
   },
   "sfx.door.open": {
    "status": "candidate",
    "clips": [
-    "mixkit-locking-shop-door-202"
+    "mixkit-locking-shop-door-202",
+    "fs-673462-open"
    ],
    "gap": "P-FOLEY-4",
    "notes": "wooden doors and shutters owed; the gate creak is metal"
@@ -186,7 +199,8 @@
   "sfx.door.close": {
    "status": "candidate",
    "clips": [
-    "mixkit-locking-shop-door-202"
+    "mixkit-locking-shop-door-202",
+    "fs-673462-close"
    ],
    "gap": "P-FOLEY-4"
   },
@@ -194,14 +208,17 @@
    "status": "candidate",
    "clips": [
     "adobe-industry-gate-metal-gate-rattle-creak-and-squeak-01",
-    "adobe-industry-gate-metal-gate-drag-squeak-01"
+    "adobe-industry-gate-metal-gate-drag-squeak-01",
+    "fs-456763"
    ],
    "gap": "P-FOLEY-4",
    "notes": "a town's timber gate on its posts owed"
   },
   "sfx.seat.sit": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-475493"
+   ],
    "gap": "P-FOLEY-1",
    "notes": "a creak of the seat's material (wood, cushion, stone)"
   },
@@ -237,20 +254,27 @@
    ]
   },
   "sfx.food.eat": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-235905"
+   ],
    "gap": "P-FOLEY-5",
    "notes": "bites and chewing; bread tear; a spoon on a bowl"
   },
   "sfx.food.drink": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-320139-sip",
+    "fs-320139-swallow"
+   ],
    "gap": "P-FOLEY-5",
    "notes": "a sip, a swallow; cup set down"
   },
   "sfx.tea.pour": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-22890"
+   ],
    "gap": "P-FOLEY-5",
    "notes": "butter tea poured from a pot, the chai pour from height (pour_high_chai)"
   },
@@ -296,14 +320,21 @@
    "gap": "P-FOLEY-6"
   },
   "sfx.tool.axe": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-419928-01",
+    "fs-419928-02",
+    "fs-419928-03",
+    "fs-419928-04"
+   ],
    "gap": "P-FOLEY-6",
    "notes": "axe into timber; the combat hit_cut is flesh, not wood"
   },
   "sfx.tool.saw": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-566037"
+   ],
    "gap": "P-FOLEY-6",
    "notes": "a hand saw on timber (the catalogue has only a power saw)"
   },
@@ -321,8 +352,14 @@
    ]
   },
   "sfx.tool.dig": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-353907-01",
+    "fs-353907-02",
+    "fs-353907-03",
+    "fs-353907-04",
+    "fs-353907-05"
+   ],
    "gap": "P-FOLEY-6",
    "notes": "a spade or hoe in soil"
   },
@@ -333,8 +370,10 @@
    "notes": "salt rake and shovel on a crust"
   },
   "sfx.tool.sickle": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-705228"
+   ],
    "gap": "P-FOLEY-6",
    "notes": "reeds and grain cut"
   },
@@ -373,8 +412,10 @@
    ]
   },
   "sfx.tool.write": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-856167"
+   ],
    "gap": "P-FOLEY-6",
    "notes": "a reed pen or brush on paper; a seal pressed"
   },
@@ -385,8 +426,10 @@
    ]
   },
   "sfx.tool.broom": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-138067"
+   ],
    "gap": "P-FOLEY-6"
   },
   "sfx.tool.net": {
@@ -411,7 +454,8 @@
   "sfx.cart.roll": {
    "status": "candidate",
    "clips": [
-    "lotsofsounds-fs-166086"
+    "lotsofsounds-fs-166086",
+    "fs-538438"
    ],
    "gap": "P-FOLEY-7",
    "notes": "wooden wheels on stone owed; the train is a stand-in for the rumble only"
@@ -426,13 +470,19 @@
   "sfx.load.set": {
    "status": "candidate",
    "clips": [
-    "adobe-sports-bag-duffle-bag-drop-cement-floor-01"
+    "adobe-sports-bag-duffle-bag-drop-cement-floor-01",
+    "fs-382642-01",
+    "fs-382642-02",
+    "fs-382642-03",
+    "fs-382642-04"
    ],
    "gap": "P-FOLEY-7"
   },
   "sfx.beast.camel": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-385912"
+   ],
    "gap": "P-CREATURE-1",
    "notes": "camel grumble and groan (loading, mounting)"
   },
@@ -444,20 +494,33 @@
    "gap": "P-CREATURE-1"
   },
   "sfx.beast.goat": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-66762"
+   ],
    "gap": "P-CREATURE-1"
   },
   "sfx.beast.sheep": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-210511-01",
+    "fs-210511-02",
+    "fs-210511-03",
+    "fs-210511-04",
+    "fs-210511-05",
+    "fs-210511-06",
+    "fs-210511-07",
+    "fs-210511-08"
+   ],
    "gap": "P-CREATURE-1"
   },
   "sfx.temple.bell": {
    "status": "candidate",
    "clips": [
     "mixkit-meditation-bell-chime-3109",
-    "lotsofsounds-fs-173932"
+    "lotsofsounds-fs-173932",
+    "fs-131348",
+    "fs-668647"
    ],
    "gap": "P-TEMPLE-1",
    "notes": "stand-ins: chimes, not a hung temple bell"
@@ -466,13 +529,22 @@
    "status": "candidate",
    "clips": [
     "vcsl-gong-scrape-mf",
-    "soundopedia-metal-thali-wooden-rod"
+    "soundopedia-metal-thali-wooden-rod",
+    "fs-486629"
    ],
    "gap": "P-TEMPLE-1"
   },
   "sfx.temple.horn": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-64830-01",
+    "fs-64830-02",
+    "fs-64830-03",
+    "fs-64830-04",
+    "fs-64830-05",
+    "fs-479998-note1",
+    "fs-479998-note2"
+   ],
    "gap": "P-TEMPLE-2",
    "notes": "dungchen long horns, conch (the cham, the kora's hours)"
   },
@@ -482,14 +554,19 @@
    "gap": "P-TEMPLE-2"
   },
   "sfx.temple.damaru": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-813255"
+   ],
    "gap": "P-TEMPLE-2",
    "notes": "the cham's hand drum (CHAM's prop hist_cham_damaru)"
   },
   "sfx.temple.wheel": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-553796",
+    "fs-240147"
+   ],
    "gap": "P-TEMPLE-3",
    "notes": "a hand prayer wheel's whirr and its little bell (KORA_WHEEL)"
   },
@@ -502,7 +579,9 @@
   "sfx.voice.chant": {
    "status": "candidate",
    "clips": [
-    "lotsofsounds-fs-8067"
+    "lotsofsounds-fs-8067",
+    "fs-149093",
+    "fs-220058"
    ],
    "gap": "P-VOICE-2",
    "notes": "monks' recitation and the low chant: the drone is a stand-in"
@@ -514,8 +593,10 @@
    "notes": "the monks' debate clap and shout (MONK_DEBATE)"
   },
   "sfx.voice.crowd-cheer": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-365132"
+   ],
    "gap": "P-VOICE-1"
   },
   "sfx.voice.shout": {
@@ -554,14 +635,32 @@
    "gap": "P-VOICE-2"
   },
   "sfx.voice.sleep": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-20545"
+   ],
    "gap": "P-VOICE-1",
    "notes": "breathing and a snore (SLEEP)"
   },
   "sfx.voice.hurt": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-218895-01",
+    "fs-218895-02",
+    "fs-218895-03",
+    "fs-218895-04",
+    "fs-218895-05",
+    "fs-218895-06",
+    "fs-218895-07",
+    "fs-218895-08",
+    "fs-218895-09",
+    "fs-218895-10",
+    "fs-218895-11",
+    "fs-344682-01",
+    "fs-344682-02",
+    "fs-344682-03",
+    "fs-257706"
+   ],
    "gap": "P-VOICE-1",
    "notes": "a groan out of a fight (HURT); the combat pain grunts are for blows"
   },
@@ -595,8 +694,11 @@
    "notes": "a town's alarm bell rung fast (a raid's alarm)"
   },
   "sfx.alarm.horn": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-479998-note1",
+    "fs-479998-note2"
+   ],
    "gap": "P-TEMPLE-2",
    "notes": "a fort's horn"
   },
@@ -681,8 +783,11 @@
    "notes": "a soft tell for a hidden hazard found (UI bus)"
   },
   "sfx.weather.thunder": {
-   "status": "gap",
-   "clips": [],
+   "status": "candidate",
+   "clips": [
+    "fs-446753",
+    "fs-244053"
+   ],
    "gap": "P-WEATHER-1",
    "notes": "distant and near thunder, delayed by the bolt's distance (atmos.strike gives it)"
   },
@@ -738,12 +843,12 @@
   "sfx.city.signal": {
    "status": "candidate",
    "clips": [
-    "soundopedia-metal-thali-wooden-rod",
-    "lotsofsounds-fs-173932",
-    "mixkit-meditation-bell-chime-3109"
+    "fs-118851-stroke",
+    "fs-397352",
+    "fs-668647"
    ],
    "gap": "P-TEMPLE-4",
-   "notes": "the city's public signal at set hours (owner, 2026-12-03: no voiced call to prayer in Xanadu, 'bells or horns instead'): great bell strokes and long horns, one cue fired per stroke from the tower's position, heard across the city (distance max large). The stand-ins are small bells"
+   "notes": "great bells kept by the owner 2026-12-04: the toll bell's single stroke with its full decay, a bonsho, a 1200 lb temple bell; horn calls are sfx.temple.horn / sfx.alarm.horn"
   }
  },
  "events": [
@@ -805,7 +910,9 @@
    ],
    "rule": "by strike kind and dmg_type; a pain cry 60% of blows (always on a knock-down)",
    "wired": "kcombat_audio.gd",
-   "payload": {"armour": "optional: metal | scale | leather | cloth | none (default none): the outer worn item over the struck zone, its family from items/materials.json via the parameter table (core/simulation/params)"},
+   "payload": {
+    "armour": "optional: metal | scale | leather | cloth | none (default none): the outer worn item over the struck zone, its family from items/materials.json via the parameter table (core/simulation/params)"
+   },
    "todo": "pick hits by armour once the hit report carries it (Sim master 2026-12-04: lands with the shared harm model, step 5); by creature still open"
   },
   {
@@ -991,7 +1098,12 @@
    "id": "morale.routed",
    "kind": "fight",
    "source": "a band breaking as one: kparty_combat.gd where _band_broken[s] is set (about line 2937); once per band. A single fighter's rout (KCombatMorale) fires none",
-   "payload": {"band": "band id", "side": "foe | party | <band name>", "pos": "centroid of the fighters still standing", "size": "how many still stand"},
+   "payload": {
+    "band": "band id",
+    "side": "foe | party | <band name>",
+    "pos": "centroid of the fighters still standing",
+    "size": "how many still stand"
+   },
    "cue": [
     "sfx.voice.rout"
    ],
@@ -1239,7 +1351,11 @@
    "id": "door.opened",
    "kind": "action",
    "source": "KDoor.pose() through a signal holder on the node build() makes, on the edge: the open amount rises past 0.05; never per frame",
-   "payload": {"door": "door id", "material": "wood | metal | glass (the leaf's style)", "pos": "position"},
+   "payload": {
+    "door": "door id",
+    "material": "wood | metal | glass (the leaf's style)",
+    "pos": "position"
+   },
    "cue": [
     "sfx.door.open"
    ],
@@ -1250,7 +1366,11 @@
    "id": "door.closed",
    "kind": "action",
    "source": "KDoor.pose() on the edge: the open amount falls below 0.02",
-   "payload": {"door": "door id", "material": "wood | metal | glass", "pos": "position"},
+   "payload": {
+    "door": "door id",
+    "material": "wood | metal | glass",
+    "pos": "position"
+   },
    "none": "gap-event",
    "ask": "Godot worldbuilding line, as door.opened",
    "cue": [
@@ -1568,7 +1688,11 @@
    "id": "world.hours.signal",
    "kind": "world",
    "source": "the sim clock crosses one of a town's set hours (game hours). The sim owns WHEN (clock.signals in core/simulation/params, per polity with a per-town override, e.g. xanadu [6, 12, 18, 21]); the soundscape owns WHAT IT SOUNDS LIKE (the cue per kind). Until the sim moves it in, soundscapes.json 'signals' is the source and the sim mirrors it, checked equal (Sim master 2026-12-04)",
-   "payload": {"settlement": "town id", "hour": "game hour", "kind": "bell | horn"},
+   "payload": {
+    "settlement": "town id",
+    "hour": "game hour",
+    "kind": "bell | horn"
+   },
    "cue": [
     "sfx.city.signal"
    ],
@@ -1600,7 +1724,11 @@
    "id": "raid.alarm",
    "kind": "raid",
    "source": "a drawn town's raid layer on the state change into alarm, once per raid, not per tick (template: es_sim_layer.gd:1531, raid[\"state\"] = \"alarm\"). The JS valley raid layer (core/region/52-region-raid.js) is abstract: no alarm or gates",
-   "payload": {"settlement": "town id", "raid": "raid id", "pos": "where the raiders were first seen"},
+   "payload": {
+    "settlement": "town id",
+    "raid": "raid id",
+    "pos": "where the raiders were first seen"
+   },
    "cue": [
     "sfx.alarm.bell",
     "sfx.alarm.horn"
@@ -1613,7 +1741,11 @@
    "id": "raid.gate.shut",
    "kind": "raid",
    "source": "the gate's own close (only where a gate is a real record), not the alarm: the alarm makes the guards shut it, so the two sounds follow each other",
-   "payload": {"settlement": "town id", "gate": "gate id", "pos": "position"},
+   "payload": {
+    "settlement": "town id",
+    "gate": "gate id",
+    "pos": "position"
+   },
    "cue": [
     "sfx.gate.move"
    ]

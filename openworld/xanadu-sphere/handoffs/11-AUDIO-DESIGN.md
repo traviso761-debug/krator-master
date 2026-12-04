@@ -26,18 +26,22 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
   - **Procurement list** (`core/audio/PROCUREMENT.md`): 24 gaps (P-TEMPLE-4 is the signal's great bell and horns). Free clips
     (CC0 / CC BY) found for most of them and held in the intake folder, **not ingested**: the list for the owner is
     `krator-audio/intake/2026-12-03-claude-audio-design/FINDS.md`.
+  - **The owner's audition (2026-12-04):** 59 of 63 kept, 105 catalogue clips after cutting multi-sound takes into their
+    sounds and levelling every clip to -20 LUFS; wired as candidates in 32 cues and in Erehwon's soundscapes (the bazaar's
+    crowd, the city's bells; `sfx.city.signal` now the great bells). `PROCUREMENT.md`, "Kept 2026-12-04", says what each gap
+    still owes. Intake allows cuts of one take to share its source page (`cutFrom`, `cut` in `catalog.js`).
 - **Known failures, not this branch's:** `node core/audio/test-audio.js` "source page and creator" (five clips without them)
   fails on origin/main too; its "known category" check fails here only until origin/main's 2ba46901d (the owner's category
   mapping) is merged. `morale_test` and `combat_status_test` stop on script errors on this branch's base as well.
   `kparty_combat.gd` plays `punch_heavy`, a key combat-cues.json lacks (silent).
 - **In flight:** nothing.
-- **Next three:** (1) the owner's yes on the finds, then intake and wiring them into the records (clips enter the repo only then);
+- **Next three:** (1) cut the walking takes (wood, sand, snow) and the vendor take into one-shots, as the grunts were;
   (2) the emitters: the Sim master agreed all five (2026-12-04, in `events.json` draft 1.2 with payloads: `morale.routed` once per
   band, `raid.alarm`, `raid.gate.shut` on the gate's own close, `armour` on the hit report with the harm model, `door.opened` /
   `door.closed` from KDoor on the Godot worldbuilding line; the sim owns the hours signal's schedule, the soundscape its sound),
   none emitted yet; the animation side's contact marks are still owed (no animation session exists yet); (3) a Godot audio host (players and buses for KCue,
   the soundscape mixer and signals, the music commands) and wiring Erehwon's soundscape into 02's build.
-- **Open decisions (owner):** which finds go in.
+- **Open decisions (owner):** none open; the hissy boosted clips (PROCUREMENT.md) are worth a listen.
 
 ## First work
 
