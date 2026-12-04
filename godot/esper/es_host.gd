@@ -177,7 +177,7 @@ func _paint_site(_laid: Dictionary, _fill_obb: Callable, _fill_strip: Callable) 
 
 func _update_minimap() -> void:
 	var mm: KratorMinimap = ui.minimap
-	if mm == null or not ui.minimap_open:
+	if mm == null or not ui.minimap_open or scene.get("town") == null:
 		return
 	# a raid that burnt plots redraws the gardens
 	var dead_now: int = int(((scene.get("town") as RefCounted).get("stats") as Dictionary).get("dead_palms", 0))

@@ -90,3 +90,6 @@ godot/data/esper/props/
 
 # The Eastern Highlands open world's ground (biomes/ehighlands/tools/bake_region_ground.py): generated, ~1 GB
 godot/data/ehighlands-ground/
+
+# The Xanadu sphere's ground (openworld/xanadu-sphere/tools/bake_xanadu_ground.py): generated, about 5 MB a 16 km tile
+godot/data/xanadu-ground/

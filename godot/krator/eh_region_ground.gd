@@ -34,6 +34,7 @@ const MAX_TASKS := 10                # chunks building on workers at once
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 
 var idx: Dictionary = {}
+var idx_dir := IDX_DIR               # the bake's folder (krator/xa_region_ground.gd points it at the Xanadu sphere's)
 var off := Vector2.ZERO              # the scene's origin in the region's metres
 var t_size := 16000.0
 var t_cell := 16.0
@@ -188,9 +189,9 @@ static func _key(lv: int, i: int, j: int) -> int:
 
 # ------------------------------------------------------------------------------------------------------------------ data
 func load_data() -> bool:
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(IDX_DIR + "index.json"))
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(idx_dir + "index.json"))
 	if not (doc is Dictionary):
-		push_error("eh_region_ground: %sindex.json will not load (python biomes/ehighlands/tools/bake_region_ground.py)" % IDX_DIR)
+		push_error("eh_region_ground: %sindex.json will not load (its bake has not run)" % idx_dir)
 		return false
 	idx = doc
 	var origin_px: Array = idx["origin_px"]
@@ -228,8 +229,8 @@ func load_data() -> bool:
 	wc_nx = int((W["c"]["n"] as Array)[0])
 	wc_nz = int((W["c"]["n"] as Array)[1])
 	wc_cell = float(W["c"]["cell"])
-	wide_h = FileAccess.get_file_as_bytes(IDX_DIR + "wide_h.u16")
-	wide_c = FileAccess.get_file_as_bytes(IDX_DIR + "wide_clim.bin")
+	wide_h = FileAccess.get_file_as_bytes(idx_dir + "wide_h.u16")
+	wide_c = FileAccess.get_file_as_bytes(idx_dir + "wide_clim.bin")
 	if wide_h.size() != w_nx * w_nz * 2:
 		push_error("eh_region_ground: wide_h.u16 is %d bytes, wants %d" % [wide_h.size(), w_nx * w_nz * 2])
 		return false
@@ -294,7 +295,7 @@ func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
 	_tmutex.lock()
 	var t: Variant = _tiles.get(k)
 	if t == null:
-		var base := IDX_DIR + "tiles/t_%d_%d_" % [i, j]
+		var base := idx_dir + "tiles/t_%d_%d_" % [i, j]
 		if FileAccess.file_exists(base + "h.z"):
 			var h := FileAccess.get_file_as_bytes(base + "h.z").decompress(t_n * t_n * 2, FileAccess.COMPRESSION_DEFLATE)
 			var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
@@ -628,8 +629,9 @@ func _update_sites(cam_x: float, cam_z: float) -> void:
 				var L: Dictionary = (L_v as Dictionary).duplicate()
 				var b: Array = L["box"]
 				L["box"] = [float(b[0]) + sx, float(b[1]) + sz, float(b[2]) + sx, float(b[3]) + sz]
-				L["x"] = float(L["x"]) + sx
-				L["z"] = float(L["z"]) + sz
+				# (a station's lakes may carry only their box: Erehwon's)
+				L["x"] = float(L.get("x", (float(b[0]) + float(b[2])) * 0.5)) + sx
+				L["z"] = float(L.get("z", (float(b[1]) + float(b[3])) * 0.5)) + sz
 				L["own"] = true
 				L["id"] = "%s.%s" % [s["site"], str(L.get("id", "laguna"))]
 				region_lakes.append(L)
