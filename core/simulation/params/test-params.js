@@ -52,6 +52,7 @@ T.neg('a reader keeping its own constant is caught', t => movedProblems(P, t).le
 /* ---- 3. mirrors: the JS tunes that still keep a copy ---- */
 function evalExpr(m) {
   const src = read(m.file);
+  if (m.grep && m.json) { const g = new RegExp(m.grep).exec(src); return g ? JSON.parse(g[1]) : undefined; }   /* a JSON literal in a file that cannot run alone */
   if (m.grep) { const g = new RegExp(m.grep).exec(src); const o = {}; (m.keys || []).forEach((k, i) => { o[k] = g ? +g[i + 1] : undefined; }); return m.single ? o[m.keys[0]] : o; }
   const c = Object.assign({ console: { log() {}, warn() {} } }, clone(m.stub || {}));
   vm.createContext(c); vm.runInContext(src, c, { filename: m.file });

@@ -53,7 +53,29 @@
    between two settlements' first works' stores; a tithe road (`share`) carries a fraction of what the village made and
    nothing for want from it; the other end sends for want as any road does. Deterministic: no draws but SIM.init's. */
 KREGION.part('50-region-valley', function (H) {
+/* a craft's output a person-hour (economy.craft_rate, core/simulation/params: the Sim master's ruling, 2026-12-04, on the peer
+   check's crafts with no common rate). A works of a kind making a good in this table makes it at this rate: the tune's yearly
+   output stands, its crew follows (H.valleyCrafts). Mirrored from params.json (test-params.js checks it) */
+H.CRAFT_RATE = {"charcoal-works|charcoal": 0.19, "cheese-works|cheese": 0.185, "workshop|cheese": 0.185, "distillery|scotch": 0.133, "foundry|bronze": 0.086, "kiln|ceramics": 0.049, "silk-works|silk": 0.051, "smelter|iron": 0.059, "smithy|tools": 0.034, "works|tools": 0.034, "spice-house|spices": 0.059, "stud-corral|mounts": 0.00036, "weaver|cloth": 0.0146, "weaver|silk": 0.0335, "wool-works|wool": 0.0316, "workshop|wool": 0.0316, "spirits-still|tequila": 0.5, "workshop|charcoal": 0.19, "workshop|iron": 0.059, "works|cloth": 0.0146};
+/* restate each craft works on the table, in place (idempotent: Wk.craft keeps what the tune said): the actors' output an hour
+   stays what it was, so the year's output is the tune's; the people at it are output / the table's rate, and the rate (or
+   a batch's hours) is set so the whole actors make exactly that. A works with a site, a herd or several outputs is left */
+H.valleyCrafts = function (V) {
+  var KV = V.scale == null ? 10 : V.scale;
+  V.settlements.forEach(function (Sd) { var K = Sd.scale == null ? KV : Sd.scale;
+    (Sd.works || []).forEach(function (Wk) {
+      if (Wk.craft || Wk.site || Wk.herd || !(Wk.crew > 0)) return;
+      var g = Wk.batch ? Object.keys(Wk.batch.out || {}) : (Wk.out || []); if (g.length !== 1) return;
+      var t = H.CRAFT_RATE[Wk.kind + '|' + g[0]]; if (!(t > 0)) return;
+      var a0 = Math.max(1, Math.round(Wk.crew / K)), ph = Wk.batch ? Wk.batch.out[g[0]] / Wk.batch.hours : (Wk.rate || 0); if (!(ph > 0)) return;
+      var crew = Math.max(1, Math.round(Wk.crew * ph / t)), a1 = Math.max(1, Math.round(crew / K));
+      Wk.craft = { rate: t, crew: Wk.crew, was: ph };
+      Wk.crew = crew;
+      if (Wk.batch) Wk.batch = Object.assign({}, Wk.batch, { hours: Wk.batch.hours * a1 / a0 }); else Wk.rate = ph * a0 / a1; }); });
+  return V;
+};
 H.simValley = function (V) {
+  H.valleyCrafts(V);   /* the crafts on economy.craft_rate */
   /* V.attach (2026-11-12, Pinnacle Rock's full sim): the valley joins a sim the region host has already declared (its towns
      on 40-49, RH.SIM): no SIM.init, the host's clock, its own walking layer; a road may end at one of the host's towns,
      at the place V.extern names for it ({settlement: place}) */

@@ -43,8 +43,8 @@ T.metallurgy={alloy:'calamine_zinc_brass',tin_goodY:0,copper_goodY:5169.5,zinc_g
    meat and hide 90, salt 25, bronze ware 6, bone 12, reed and lacquer 36); the warrens' a countryside's (less salt and
    bronze, more meat); the Tubes' a cavern's (its fungus beds count as produce: kits/crops pale-fungi, grown in the dark) */
 T.diet={town:{grain:233.33,produce:83.33,fish:40,meat_hide:30,salt:8.333,bronze_ware:2},
- cavern:{grain:150,produce:120,fish:40,meat_hide:20,salt:8.333,bronze_ware:2},
- warren:{grain:220,produce:80,meat_hide:40,salt:6,bronze_ware:.5}};
+ cavern:{grain:242,produce:120,fish:40,meat_hide:20,salt:8.333,bronze_ware:2},
+ warren:{grain:220,produce:80,meat_hide:40,salt:6,bronze_ware:.5}};   /* cavern grain 150 to 242 (the Sim master, 2026-12-04): its castes' need (Gila's mix, 0.755 kg grain-eq a head a day) less its produce, fish and meat; every other row within band of its castes' need */
 /* the bronze hall's batch (Basilisk: Tuatara's copper and Komodo and Iguana's tin, nine to one); every town's smiths rework the
    allotted bronze into tools, lamellae and clapperless bells, a kilo for a kilo */
 T.chain={cast:{in:{copper:9,tin:1},out:{bronze:10},hours:30},rework:{in:{bronze:1},out:{bronze_ware:1},hours:10}};
@@ -92,6 +92,14 @@ T.places=[
  {id:'reliquary-east',key:'reliquary-east',name:'The east reliquary, on the eastern sea\'s strand',px:790,py:1578,people:0,store:true,
   why:'"on the sea\'s strand between Basilisk and Tuatara" (PROPOSAL-LIZARDMEN section 1)'}];
 T.byKey=k=>T.places.find(p=>p.key===k);
+/* each place's people by caste (shares, castes 1-6: Tenders, Makers, Drovers, Line warriors, Interpreters, Bulwarks), from
+   its records (settlements/<town>/src/80-<p>-records.js: checkTown holds them equal); a place with no records of its own
+   takes Gila's, the village's. Their bodies set the place's food need (needs.diet_energy.body lz1-lz6: the owner,
+   2026-12-04, "by caste size"; mass by height cubed, need by mass to the 0.75) */
+T.casteShares={village:[.25,.22,.25,.15,.03,.10],basilisk:[.25,.25,.20,.15,.05,.10],iguana:[.22,.15,.40,.10,.03,.10],
+ skink:[.22,.26,.26,.14,.02,.10],tuatara:[.22,.20,.28,.17,.03,.10],komodo:[.25,.22,.25,.15,.03,.10]};
+T.bodiesOf=(key,n,castes)=>{const sh=castes?castes.map(c=>c.share):(T.casteShares[key]||T.casteShares.village),o={};
+ sh.forEach((x,i)=>{if(x>0)o['lz'+(i+1)]=Math.round(n*x);});return o;};
 /* a town's own records (settlements/<town>/src/80-<p>-records.js) held to the tune: its people by caste are the place's people,
    the caste shares sum to one, and every good the tune says it makes has works in the records making exactly that much */
 T.checkTown=function(R){const out={ok:true,problems:[]},bad=m=>{out.ok=false;out.problems.push(m);},P=R&&T.byKey(R.key);
@@ -100,6 +108,7 @@ T.checkTown=function(R){const out={ok:true,problems:[]},bad=m=>{out.ok=false;out
  if(n!==P.people)bad(R.key+': '+n+' by caste, the tune '+P.people);if(Math.abs(sh-1)>1e-9)bad(R.key+': caste shares sum to '+sh);
  Object.keys(P.make||{}).forEach(g=>{const w=R.works.filter(x=>x.good===g).reduce((a,x)=>a+x.yearT*1000,0);if(Math.abs(w-P.make[g])>1)bad(R.key+' '+g+': works make '+w+' kg, the tune '+P.make[g]);});
  R.works.forEach(x=>{if(!(P.make||{})[x.good])bad(R.key+' '+x.good+': works the tune does not know');});
+ const want=T.casteShares[R.key]||T.casteShares.village;R.castes.forEach(c=>{if(Math.abs(c.share-want[c.caste-1])>1e-9)bad(R.key+' caste '+c.caste+': share '+c.share+', the tune '+want[c.caste-1]);});
  return out;};
 /* THE COIL (section 3, endorsed by the owner): two loops meeting at the capital. Every load rides its season's way round
    (outward in wet1 and dry1, inward in wet2 and dry2: GL_REC's seasons) and never goes straight; a load for the other loop
@@ -152,7 +161,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?10:o.scale,KB=o.bulk==null?20
      bronze; the hall's casting is set below from everyone's bronze */
   const plan={make:Object.assign({},make),use:{}};Object.keys(diet).forEach(g=>{plan.use[g]=diet[g]*n;});
   if(P.smiths)plan.use.bronze=(diet.bronze_ware||0)*n;
-  return{id:P.key,name:P.name,pin:P.id,faction:T.faction.id,people:n,x:p.x,z:p.z,scale:k,eats,keepDays:30,start,works,plan,sink:P.sink,cast:!!P.cast};});
+  return{id:P.key,name:P.name,pin:P.id,faction:T.faction.id,people:n,bodies:n>0?T.bodiesOf(P.key,n,P.gila?gilaRec().castes:null):undefined,x:p.x,z:p.z,scale:k,eats,keepDays:30,start,works,plan,sink:P.sink,cast:!!P.cast};});
   const bronze=S.reduce((m,s)=>m+(s.plan.use.bronze||0),0);
   S.filter(s=>s.cast).forEach(s=>{s.plan.make.bronze=bronze;s.plan.use.copper=bronze*.9;s.plan.use.tin=bronze*.1;delete s.cast;});
  const V={seed:20261117,scale:K,start:0,goods:T.goods,factions:[T.faction],relations:[],settlements:S,roads:[],transfers:[]};

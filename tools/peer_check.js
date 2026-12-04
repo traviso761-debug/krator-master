@@ -13,8 +13,9 @@
      work    output a person-hour of each (works kind, good): `rate`, or a batch's out / hours, times its site's `yield`.
              Peers are the same kind making the same good anywhere. A site with a `grade` is an input (kits/resources'
              grades) and is reported, not flagged; a bare `yield` is a factor and is flagged.
-     diet    energy a head a day: each settlement's `eats` x economy.food_energy (grain-equivalent kg), against every
-             settlement's. Cultures differ in their foods, not in what a body burns (ledger diet-grain-by-tune).
+     diet    energy a head a day: each settlement's `eats` x economy.food_energy (grain-equivalent kg), against its need by
+             needs.diet_energy (base, its `heavy` share, its `bodies`). Cultures differ in their foods, not in what a body burns
+             (ledger diet-grain-by-tune).
    The run adds, per settlement: the share of its food need met (eaten against eaten + hungry) and its shortages.
    A flag is a settlement (or a works) outside its peers: more than TOL off the peers' median and beyond 2 MADs.
    Excused when an accepted ledger entry names it (scope ref) or the region; else it must be in the ratchet, or it fails.
@@ -26,7 +27,7 @@ const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const RATCHET = path.join(__dirname, 'peer_ratchet.json');
 const PARAMS = JSON.parse(rd('core/simulation/params/params.json')).params;
 const LEDGER = JSON.parse(rd('core/simulation/params/ledger.json')).entries;
-const TOL = { work: 0.05, diet: 0.15, met: 0.05, spread: 1.5 };
+const TOL = { work: 0.05, met: 0.05, spread: 1.5 };   /* the diet's band is needs.diet_energy.band */
 const quant = (a, q) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(s.length - 1, lo + 1)] - s[lo]) * (i - lo); };
 
 /* ---------------------------------------------------------------- the regions: how each test builds its valley */
@@ -62,13 +63,15 @@ function figures(region, runDays) {
   KREGION.use(H);
   R.post.forEach(run);
   const V = R.valley();
+  if (H.valleyCrafts) H.valleyCrafts(V);   /* as H.simValley sees them: the crafts on economy.craft_rate */
   const out = { region, goods: {}, settlements: {}, works: [] };
   Object.keys(V.goods).forEach(g => { out.goods[g] = V.goods[g].unit || null; });
   V.settlements.forEach(s => {
-    out.settlements[s.id] = { name: s.name || s.id, people: s.people, eats: s.eats || {} };
+    out.settlements[s.id] = { name: s.name || s.id, people: s.people, eats: s.eats || {}, heavy: s.heavy || 0, bodies: s.bodies || null };
     (s.works || []).forEach(w => {
       const site = w.site || null, y = site && site.yield != null ? site.yield : 1, ph = [];
-      if (w.batch) Object.keys(w.batch.out || {}).forEach(g => ph.push([g, w.batch.out[g] / w.batch.hours]));
+      if (w.craft) (w.batch ? Object.keys(w.batch.out) : w.out).forEach(g => ph.push([g, w.craft.rate]));   /* its people at the table's rate (the actors' rate is rounded to whole actors) */
+      else if (w.batch) Object.keys(w.batch.out || {}).forEach(g => ph.push([g, w.batch.out[g] / w.batch.hours]));
       else (w.out || []).forEach(g => ph.push([g, w.rate == null ? 0 : w.rate]));
       if (w.herd) (Array.isArray(w.herd.out) ? w.herd.out : Object.keys(w.herd.out || {})).forEach(g => ph.push([g, w.herd.rate, ' herd']));   /* an animal-hour's, not a person's */
       ph.forEach(([g, r, per]) => { if (r > 0) out.works.push({ s: s.id, id: w.id, kind: w.kind + (per || ''), base: w.kind, good: g, ph: r * y, rate: r, yield: site && site.yield != null ? site.yield : null, grade: site ? site.grade || null : null }); });
@@ -121,7 +124,7 @@ function compare(all) {
   all.forEach(F => Object.keys(F.settlements).forEach(id => { if (seen['s' + id]) return; seen['s' + id] = 1; const s = F.settlements[id];
     let e = 0, any = false; Object.keys(s.eats).forEach(g => { if (E[g] == null) { noE[g] = (noE[g] || 0) + 1; return; } e += s.eats[g] * E[g]; if (E[g] > 0) any = true; });
     if (any) S.push({ id, region: F.region, s, e }); }));
-  outliers(S, r => r.e, TOL.diet).forEach(o => flags.push({ key: 'diet:' + o.r.id, what: 'diet ' + o.r.id + ' (' + o.r.s.name + ', ' + o.r.region + ') eats ' + o.x.toFixed(3) + ' kg grain-eq a head a day, ' + (o.x / o.m).toFixed(2) + 'x the median ' + o.m.toFixed(3), excused: excuse('diet', o.r.id) }));
+  S.forEach(r => { const w = need(r.s); if (Math.abs(r.e / w - 1) > DE.band) flags.push({ key: 'diet:' + r.id, what: 'diet ' + r.id + ' (' + r.s.name + ', ' + r.region + ') eats ' + r.e.toFixed(3) + ' kg grain-eq a head a day, ' + (r.e / w).toFixed(2) + 'x its need ' + w.toFixed(3) + (r.s.heavy ? ' (heavy ' + (+r.s.heavy).toFixed(2) + ')' : '') + (r.s.bodies ? ' (bodies ' + JSON.stringify(r.s.bodies) + ')' : ''), excused: excuse('diet', r.id) }); });
   /* met: the run's share of the food need met */
   const M = S.filter(r => r.s.eaten).map(r => { let got = 0, miss = 0; Object.keys(r.s.eaten).forEach(g => { if (E[g] > 0) got += r.s.eaten[g] * E[g]; });
     Object.keys(r.s.hungry || {}).forEach(g => { if (E[g] > 0) miss += r.s.hungry[g] * E[g]; }); return Object.assign({ met: got + miss > 0 ? got / (got + miss) : 1 }, r); });
@@ -130,6 +133,13 @@ function compare(all) {
   return { flags, notes, counts: { works: Object.values(groups).reduce((n, G) => n + G.length, 0), groups: Object.keys(groups).length, settlements: S.length, run: M.length } };
 }
 
+/* a head's need (needs.diet_energy): base x heavy work's share x its bodies' mean ratio, from the spec's own inputs */
+const DE = PARAMS['needs.diet_energy'].value;
+function need(s) {
+  const n = s.people || 1, B = s.bodies || {};
+  let body = 1; Object.keys(B).forEach(b => { if (DE.body[b] == null) throw new Error('peer_check: no body ratio for ' + b + ' (needs.diet_energy.body)'); body += (DE.body[b] - 1) * B[b] / n; });
+  return DE.base * (1 + (DE.heavy - 1) * Math.min(1, +s.heavy || 0)) * body;
+}
 /* ---------------------------------------------------------------- main */
 function regionFigures(id, runDays) {
   const args = [__filename, '--region', id].concat(runDays ? ['--run', String(runDays)] : []);
@@ -161,4 +171,4 @@ function main(argv) {
   return fresh.length ? 1 : 0;
 }
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { compare, outliers, median, mad, REGIONS };
+module.exports = { need, compare, outliers, median, mad, REGIONS };

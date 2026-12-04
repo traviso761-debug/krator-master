@@ -35,7 +35,7 @@ T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,too
  rural:{grain:165*D,salt:5*D,tea:.3*D,tools:.3*D},
  court:{grain:140*D,fish:25*D,fruit:25*D,salt:7*D,tea:3*D,cacao:2*D,saffron:.05*D,silk:.4*D,tools:.3*D,arms:.002*D},
  dome:{grain:120*D,fish:30*D,fruit:40*D,salt:7*D,tea:4*D,cacao:6*D,saffron:.3*D,silk:3*D,pearls:.2*D,wine:8*D,oil:6*D,honey:4*D},
- camp:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D},
+ camp:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D},   /* heavy (needs.diet_energy 1.15x): every camp spec says heavy:1 */
  shore:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,mats:1*D},   /* the Lower Xanadu Lake's villages: the lake's table without the capital's pots and honey (no Pāṭari or Hāibh on that lake) */
  fort:{grain:180*D,salt:7*D,tea:1*D,tools:.8*D,arms:.05*D,powder:2*D}};   /* powder (the owner, 2026-11-16: "enough gunpowder for a few cannon but musketeers are mostly hired from the north"): drill and the guns' proof, 2 kg a head a year (settlements/strongwall/PLAN.md, W1) */
 /* the year (core/clock's 365 days; windows [from, to] in year days, 77-sim-6-season.js). The Vale is Cfa at about +25 °C:
@@ -437,7 +437,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   town(Tb.id,Tb.name,Tb.px[0],Tb.px[1],Tb.people,'town',[{id:'tb.sulfur',kind:'sulfur-works',name:'the spillway\'s sulfur diggings',crew:c,out:['sulfur'],rate:rate(Tb.make.sulfur,c)},
    {id:'tb.terraces',kind:'terraces',name:'the terraces on the bench',crew:tc,out:['grain'],rate:rate(eatYr('town',Tb.people)*Tb.terraces,tc,win('harvest')),season:'harvest'}],{parent:'xan.pher',feeder:'xan.pher'});}
  /* the work camps on the March */
- const mine=(id,name,px,py,people,parent,out,kgYr)=>{const p=at(px,py);seats[id]=add({id,name,faction:'xanadu',parent,people,x:p.x,z:p.z,eats:eats('camp'),keepDays:10,
+ const mine=(id,name,px,py,people,parent,out,kgYr)=>{const p=at(px,py);seats[id]=add({id,name,faction:'xanadu',parent,people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:10,
   start:{grain:Math.round(eatYr('camp',people)*T.startDays/yr),salt:people*2,tea:people*.3,tools:people*.4},works:[{id:id+'.works',kind:'adit',name,crew:Math.round(people*.8),out:[out],rate:rate(kgYr,Math.round(people*.8)),site:T.field(out==='goldore'?'lode':'opal-diggings',kgYr,T.fieldYears)}]});bump(parent,eatYr('camp',people));};   /* the camps' grain counts on their parent's (L1: the opal mines on Lāiṭwāl's) */
  mine('smgxtultfq','Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)',911,1665,950,'sxan7r1sln','goldore',T.mine.goldore);   /* the name: the owner, 2026-11-22 (settlements/xanadu/WORKS-PLAN.md W5; the pin's rename waits for the scale model's queue) */
  mine('sjuarjbku0','Opal Valley Mines (the Sultan\'s factor)',1038,1662,850,'slaitwal0001','opal',T.mine.opal);   /* Lāiṭwāl's works village across the lake (L1); its opal ferried to Lāiṭwāl (the owner, 2026-11-16: "Ferry to laitwal", over W1's "opal goes to Strongbow first") */
@@ -454,8 +454,8 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
    {id:'tp.meadows',kind:'meadows',name:'the hay meadows on the crest',crew:H.meadowCrew,out:['fodder'],rate:rate(hayYr,H.meadowCrew,win('summer-pasture')),season:'summer-pasture'}],
    {parent:'sxan7r1sln',feeder:'sxan7r1sln',keepDays:30,state:'kept'});
   delete s.eats.powder;s.start.arms=30;bump('sxan7r1sln',-terr);   /* a year of arms in its armoury */
-  s.eats.fodder=hayDay/Tm.people;s.start.fodder=Math.round(hayDay*H.barnDays);   /* the stabled horses' hay, a share a head, the barns full at the start */
-  s.eats.grain+=barleyYr/yr/Tm.people;bump('sxan7r1sln',barleyYr);}   /* their barley, averaged over the year, from Strongwall with the grain */
+  s.feeds={fodder:hayDay,grain:barleyYr/yr};s.start.fodder=Math.round(hayDay*H.barnDays);   /* the stabled horses' hay and barley (averaged over the year) are their feed, not the monks' food (needs.diet_energy; `eats` until 2026-12-04); the barns full at the start */
+ bump('sxan7r1sln',barleyYr);}   /* their barley, averaged over the year, from Strongwall with the grain */
  /* B4: the Order of the Beacon's head house beside the beacon fort (settlements/beacon/PLAN.md section 5): the fort diet
     less arms and powder, its terraces two fifths of its grain, the rest from the capital on the fort's road */
  {const Bc=T.beacon,F=S.find(q=>q.id===Bc.fort),tc=Math.round(Bc.people*.3),terr=eatYr('fort',Bc.people)*Bc.terraces;
@@ -693,7 +693,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     Qiblai's field as Yuni's mission (the owner: "the yuni mission/oilfield near town"): a fifth of the oil to the Sultan by
     the licence and a tenth to the Prismarchy, both burned for power (THE POWER, above), the rest to Qiblai's market, where
     their own caravans stop for it and trade (a gateway entering at Qiblai) */
- {const p=at(T.oil.px[0],T.oil.px[1]);add({id:'geo.oilfield',name:'The Geomancers\' concession (Qiblai\'s oil field, beside Yuni\'s mission)',faction:'geomancer',parent:'skm4jjo2vl',people:T.oil.people,x:p.x,z:p.z,eats:eats('camp'),keepDays:20,
+ {const p=at(T.oil.px[0],T.oil.px[1]);add({id:'geo.oilfield',name:'The Geomancers\' concession (Qiblai\'s oil field, beside Yuni\'s mission)',faction:'geomancer',parent:'skm4jjo2vl',people:T.oil.people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:20,
    start:{grain:Math.round(eatYr('camp',T.oil.people)*T.startDays/yr),salt:T.oil.people*2,tea:60,tools:120},
    works:[{id:'geo.wells',kind:'pumpjacks',name:'the wells and the still-house',crew:Math.round(T.oil.people*.7),out:['oil'],rate:rate(T.oil.kgYr,Math.round(T.oil.people*.7))},
   ]});
@@ -760,7 +760,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   /* a Godshearth camp: its works in the expedition season, its grain bumped onto Thalaba and sent up from there, 95 % of its
      make home to its house, the Sultan's share cut where it lands (a cut a share: `T.haul`'s goods, then the rest) */
   const camp=(Xp,road,supply,kind,why)=>{const p=at(Xp.px[0],Xp.px[1]),gs=Object.keys(Xp.make),crew=Math.round(Xp.people*.4);
-   add({id:Xp.id,name:Xp.name,faction:Xp.faction,parent:Xp.home,people:Xp.people,x:p.x,z:p.z,eats:eats('camp'),keepDays:20,
+   add({id:Xp.id,name:Xp.name,faction:Xp.faction,parent:Xp.home,people:Xp.people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:20,
     start:{grain:Math.round(eatYr('camp',Xp.people)*T.startDays/yr),salt:Xp.people*2,tea:30,tools:60},
     works:gs.map(g=>({id:Xp.id+'.'+g,kind:g+'-'+kind,name:'the vents\' '+g,crew,out:[g],rate:rate(Xp.make[g],crew,win('expedition')),season:'expedition'}))});
    bump(TB,eatYr('camp',Xp.people));
@@ -782,7 +782,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     buying its stores in the town; the camp's home is the court (T.tears.court) */
  {const Tg=T.tears,C=Tg.camp,p=at(C.px[0],C.px[1]),home=Tg.court,crew=Math.round(C.people*.6),ore=C.kgYr*30;
   Tg.houses.forEach(h=>house('tears')(h));
-  add({id:C.id,name:C.name,faction:'tears',parent:home,people:C.people,x:p.x,z:p.z,eats:Object.assign(eats('camp'),{arms:.0005}),keepDays:45,
+  add({id:C.id,name:C.name,faction:'tears',parent:home,people:C.people,x:p.x,z:p.z,heavy:1,eats:Object.assign(eats('camp'),{arms:.0005}),keepDays:45,
    start:{grain:Math.round(eatYr('camp',C.people)*T.startDays/yr),salt:C.people*2,tea:30,tools:60,arms:40},
    works:[{id:C.id+'.diggings',kind:'adit',name:'the prospectors\' diggings',crew,out:['goldore'],rate:rate(ore,crew,win('rift-season')),season:'rift-season',site:T.field('lode',ore,C.years)}]});
   bump('sxan7r1sln',eatYr('camp',C.people));

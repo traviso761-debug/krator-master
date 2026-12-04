@@ -122,8 +122,22 @@ ledger entry, or a fix. `test-peer.js` runs the static check and its negatives (
 a common rate is flagged; a mill off its peers is flagged where a farm is excused by its land). `test_all --nightly`
 runs `--run`.
 
-What it found on 2026-12-04, for the economy owner (held, not fixed): 87 diets off the band (the Tempest 1.76x; several
-places at 0.42-0.46x; many Shumar towns), 17 crafts with no common rate (the smiths' tools 9.7x, smelters' iron 6.3x,
-silk, bronze, cheese, dynamos 2.1-2.7x), and 9 works off a shared rate. Land and extraction (36 spreads, 115 works) are
-reported under their entries, to be derived when each tune names its sites and grades. The 120-day run (9.4 min) adds
-one: the Pleasure Dome (`xan.dome`) meets 90.3% of its food need.
+What it found on 2026-12-04: 87 diets off the band, 17 crafts with no common rate, 9 works off a shared rate, and in the
+120-day run the Pleasure Dome at 90.3% of its food. The owner handed them to the Sim master the same day; the rulings:
+
+- **Diets: a head's need follows its inputs** (`needs.diet_energy`). Base 0.452 kg grain-eq a day (the rural row's 165 kg
+  of grain a year); x1.15 for a settlement's share at heavy work (`heavy` on its spec: Xanadu's camps, the Catch's and the
+  Bowl's works, the Bowl's bands on the move, the Stalker forts and posts, Shumar's cadets and forts); x its bodies' mean
+  (`bodies`: Shumar's giants 2.4; the Lizardmen's six castes by height, mass by height cubed from a 1.70 m, 70 kg man and
+  need by mass to the 0.75, so Tenders 0.47 to Bulwarks 6.1, a town's mix about 1.7x a man). A diet within 15% of its
+  need is culture; outside, its grain is set so it lands on the need (grain is the staple; the rest is the culture). Fixed
+  that way: the Bowl's rows (they ate their meat and dairy on top of a full ration of grain), Longsong's herders and
+  rift rows, the West Rift's fells, pass, Wildcat and Kimr rows, the Tubes. The dark beds' fungus is counted dried (2,900
+  kcal a kg). The Tempest's horses' hay and barley moved from `eats` to `feeds`.
+- **Crafts: one rate a person-hour each** (`economy.craft_rate`, the median of its works that day, a proxy until a real
+  rate is sourced; one rate a good whatever the works kind is called). The tune names the year's output; the crew
+  follows (`H.valleyCrafts`, in `H.simValley`: outputs unchanged, crews restated). Dynamos are machines
+  (`extraction-by-resource`); the Bowl's ring farms are land (`fields-by-land`). One works making two goods at one rate
+  (the West Rift's `sf.metals`, iron and tin) is two works.
+
+After them the static check holds no flag.

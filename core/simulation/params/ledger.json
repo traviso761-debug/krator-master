@@ -473,7 +473,7 @@
    "kind": "proxy",
    "status": "accepted",
    "owner": "economy",
-   "reason": "Accepted 2026-12-04 as a proxy: a farm's rate stands for its land (soil, water, climate, the field's area a worker), which no tune reads yet. Marked to be derived: from CROPS.at and the ground (core/world) when the crops kit reads each place, as xan-province-yield. The peer check reports these works, never flags them; a works that makes goods from goods (a smithy, a kiln, a weaver, a foundry, a still, a dynamo) has no land in its rate and is always compared",
+   "reason": "Accepted 2026-12-04 as a proxy: a farm's rate stands for its land (soil, water, climate, the field's area a worker), which no tune reads yet. Marked to be derived: from CROPS.at and the ground (core/world) when the crops kit reads each place, as xan-province-yield. The peer check reports these works, never flags them; a works that makes goods from goods (a smithy, a kiln, a weaver, a foundry, a still, a dynamo) has no land in its rate and is always compared. The Bowl's rings' `farms` too (2026-12-04): their rate is the land's and the heat's (bowl-tune heat(), an input)",
    "source": "tools/peer_check.js, 2026-12-04 (80 fields, 22 byres and their kin outside their peers)",
    "by": "sim-master",
    "date": "2026-12-04",
@@ -487,6 +487,7 @@
      "cacao-works",
      "driedfruit-works",
      "farm",
+     "farms",
      "farmstead",
      "fields",
      "fodder-yard",
@@ -524,7 +525,7 @@
    "kind": "proxy",
    "status": "accepted",
    "owner": "economy",
-   "reason": "Accepted 2026-12-04 as a proxy: an extraction's rate stands for its resource (the lode, the brine, the water table, the fishery, the stand), which only some tunes name as a site with a grade. Marked to be derived: kits/resources' grades (low .5, medium 1, high 2) on a site record, and the fishery's water (KCOAST), when each tune names its sites. The peer check reports these works, never flags them; a site's bare yield factor is still flagged",
+   "reason": "Accepted 2026-12-04 as a proxy: an extraction's rate stands for its resource (the lode, the brine, the water table, the fishery, the stand), which only some tunes name as a site with a grade. Marked to be derived: kits/resources' grades (low .5, medium 1, high 2) on a site record, and the fishery's water (KCOAST), when each tune names its sites. The peer check reports these works, never flags them; a site's bare yield factor is still flagged. Dynamos too (2026-12-04): a dynamo's kWh are its machine's and its water's or wind's, its crew only tends it",
    "source": "tools/peer_check.js, 2026-12-04 (mines 2.2-89x, pans 2.4-67x, wells 9.6x, fishing 3.1x across their middle halves)",
    "by": "sim-master",
    "date": "2026-12-04",
@@ -533,25 +534,58 @@
      "work"
     ],
     "kinds": [
-     "mine",
-     "pans",
-     "salt-pans",
-     "salt",
-     "well",
-     "fishing",
-     "fishery",
+     "divers",
+     "dynamo",
      "fish",
+     "fishery",
+     "fishing",
      "lake-jetty",
      "lumber",
-     "timber-works",
-     "woodcutters",
+     "mine",
+     "pans",
      "peat-bank",
      "quarry",
      "reed-bed",
-     "divers",
-     "veins"
+     "salt",
+     "salt-pans",
+     "timber-works",
+     "veins",
+     "well",
+     "woodcutters"
     ]
    }
+  },
+  {
+   "id": "lz-caste-bodies",
+   "scope": {
+    "kind": "people",
+    "ref": "the Lizardmen (core/region/data/lz-tune.js: every town, the warrens, the Tubes, Gila)"
+   },
+   "param": "needs.diet_energy.body lz1-lz6",
+   "value": "0.474, 0.789, 1.315, 2.193, 3.671, 6.109 a man's need (Tenders 26 kg to Bulwarks 782 kg)",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "economy",
+   "reason": "Accepted 2026-12-04 (the owner: \"by caste size\"): a caste's body is its height (kits/lizardmen LZ_CASTE, 1.22 to 3.80 m, each 1.25x the one below); mass by height cubed from a 1.70 m, 70 kg man; need by mass to the 0.75. A place's need is its caste mix's mean (LZ_TUNE.casteShares, from each town's records; Gila's for a place without): Gila 1.67x a man (0.755 kg grain-eq a head a day; it eats 0.789, its 233 kg of grain a year plausible), Basilisk 1.70x, a war band of Line warriors and Bulwarks two to one 3.50x (1.58 kg a head a day, 577 kg a year)",
+   "source": "kits/lizardmen/src/26k-kit.js LZ_CASTE; settlements/<town>/src/80-<p>-records.js castes; the coordinator's relay of the owner's ruling, 2026-12-04",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "ls-rift-land",
+   "scope": {
+    "kind": "settlement",
+    "ref": "Longsong's High Rift: the Beck Fields (gj.beck) and the Mirror Grange's growers (mg.growers), settlements/longsong/src/15-ls-tune.js"
+   },
+   "param": "LS_TUNE.beckLand, LS_TUNE.grangeLand",
+   "value": "2.37 and 1.4 (1.9 and 1.3 before): land a household over the ring's 1.5 ha",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "economy",
+   "reason": "the rift's fields sized to its houses' need on needs.diet_energy (2026-12-04: the rift and herders rows' grain 120 and 110 to 153 and 152 kg, about 25 t a year). Without them the Singing Gjar, the Vein camp, the Grange and its herders went 25 t short by the third year (test-ls-economy: 2.94% short against 1.5). Land, not a yield factor: 3.6 and 2.1 ha a household",
+   "source": "settlements/longsong/tests/test-ls-economy.js, three years, 2026-12-04",
+   "by": "sim-master",
+   "date": "2026-12-04"
   }
  ]
 }

@@ -630,8 +630,10 @@ var SHUMAR_TUNE = (function () {
     if (n <= 0) return {};
     var gN = rec.giants == null ? 0 : rec.giants;
     var kind = rec.kind || 'rural';
+    var heavyN = 0;   /* needs.diet_energy: the cadets' and the forts' humans are at heavy work (1.15x); giants are their body (2.4x) */
     var add = function (acc, row, count) {
       if (count <= 0) return;
+      if (row === T.diet.cadet || row === T.diet.fort) heavyN += count;
       Object.keys(row).forEach(function (g) { acc[g] = (acc[g] || 0) + row[g] * count; });
     };
     var tot = {};
@@ -685,6 +687,8 @@ var SHUMAR_TUNE = (function () {
     }
     var out = {};
     Object.keys(tot).forEach(function (g) { out[g] = tot[g] / n; });
+    /* the diet's inputs, for the spec (T.valley copies them on: `heavy`, `bodies`); not enumerable, so never a good */
+    Object.defineProperty(out, 'inputs', { value: { heavy: heavyN / n, giants: gN }, enumerable: false });
     return out;
   };
 
@@ -1418,6 +1422,7 @@ var SHUMAR_TUNE = (function () {
       { a: 'voth', b: 'gate', stance: 'wary' }
     ];
 
+    S.forEach(function (s) { var I = s.eats && s.eats.inputs; if (!I) return; s.heavy = I.heavy; if (I.giants > 0) s.bodies = { giant: I.giants }; });
     return {
       seed: 20261118,
       scale: KSeat,

@@ -24,8 +24,11 @@ T.ok('a works group with a common rate is found to factor (' + (mid ? mid.kind +
 const factored = JSON.parse(JSON.stringify(all));
 factored.forEach(F => F.works.forEach(w => { if (mid && w.id === mid.id && w.good === mid.good) w.ph *= 1.4; }));
 T.neg('a bare x1.4 on that works output is flagged', A => !flagged(A, mid), factored, all);
-const wide = JSON.parse(JSON.stringify(all));
-T.ok('the smiths (tools a person-hour, 0.005 to 0.333) are one spread flag: the kind has no common rate', PC.compare(wide).flags.some(f => f.key === 'spread:smithy|tools' && !f.excused));
+/* a kind with no common rate (the smiths were 0.005 to 0.333 a person-hour before economy.craft_rate) is one spread flag */
+const spreadOf = xs => [{ region: 'x', goods: {}, settlements: {}, works: xs.map((x, i) => ({ s: 'p' + i, id: 'p' + i + '.loom', kind: 'loom', base: 'loom', good: 'felt', ph: x })) }];
+T.neg('a craft with no common rate (0.005 to 0.33, as the smiths were) is one spread flag', A => !PC.compare(A).flags.some(f => f.key === 'spread:loom|felt'),
+  spreadOf([0.005, 0.02, 0.1, 0.333]), spreadOf([0.034, 0.034, 0.034, 0.034]));
+T.ok('every smithy is on the table now: no spread flag for smithy|tools', !PC.compare(all).flags.some(f => f.key === 'spread:smithy|tools'));
 
 /* 3. a ledger entry accepted on the peer check's own condition excuses nothing; one with a peer field excuses its works */
 const rows = [1, 1, 1, 1, 1.4].map((x, i) => ({ s: 't' + i, id: 't' + i + '.fields', kind: 'farmstead', base: 'farmstead', good: 'grain', ph: x }));
@@ -34,4 +37,25 @@ T.ok('a farm off its peers is reported under fields-by-land (land is its input),
 const mill = JSON.parse(JSON.stringify(one)); mill[0].works.forEach(w => { w.kind = w.base = 'mill'; w.id = w.s + '.mill'; });
 T.neg('a mill off its peers is flagged: no land in its rate', A => PC.compare(A).flags.every(f => f.excused), mill,
   (() => { const c = JSON.parse(JSON.stringify(mill)); c[0].works[4].ph = 1; return c; })());
+/* 4. a diet against its need (needs.diet_energy): a heavy row is right for a heavy settlement and flagged on a light one; a
+   giant's share is its body, and a settlement of giants without its `bodies` is flagged */
+const DE = JSON.parse(require('fs').readFileSync(path.join(ROOT, 'core/simulation/params/params.json'), 'utf8')).params['needs.diet_energy'].value;
+const dietOf = (kg, o) => [{ region: 'x', goods: {}, works: [], settlements: { d: Object.assign({ name: 'd', people: 100, eats: { grain: kg } }, o) } }];
+const dflag = A => PC.compare(A).flags.some(f => f.key === 'diet:d');
+const heavyKg = DE.base * DE.heavy;
+T.neg('a heavy row (1.15x) is flagged on a settlement not at heavy work', A => !dflag(A), dietOf(heavyKg * 1.1, { heavy: 0 }), dietOf(heavyKg * 1.1, { heavy: 1 }));
+const g30 = DE.base * (1 + (DE.body.giant - 1) * 0.3);
+T.neg('a third of giants eats its bodies\' share; flagged without `bodies`', A => !dflag(A), dietOf(g30, {}), dietOf(g30, { bodies: { giant: 30 } }));
+T.neg('horse feed in `eats` is flagged (it goes in `feeds`)', A => !dflag(A), dietOf(DE.base + 0.3, {}), dietOf(DE.base, { feeds: { grain: 30 } }));
+
+/* 5. a craft on economy.craft_rate (H.valleyCrafts): its crew follows its output; its actors' output an hour stays the tune's */
+const vm = require('vm'), fs = require('fs');
+global.window = global;
+['core/region/00-region-core.js', 'core/region/50-region-valley.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }));
+const H = KREGION.install({ TUNE: { sim: {} } }), tr = H.CRAFT_RATE['smithy|tools'];
+const smiths = (crew, rate) => ({ scale: 10, settlements: [{ id: 's', scale: 10, people: 500, works: [{ id: 's.smithy', kind: 'smithy', crew, out: ['tools'], rate }] }] });
+const actorsOut = V => { const W = V.settlements[0].works[0]; return Math.max(1, Math.round(W.crew / 10)) * 10 * W.rate; };
+const before = smiths(300, tr * 5), was = actorsOut(before), after = H.valleyCrafts(JSON.parse(JSON.stringify(before))), W5 = after.settlements[0].works[0];
+T.ok('a smithy at 5x the table rate is restated: its crew x5 (' + W5.crew + '), its output an hour the same', W5.crew === 1500 && Math.abs(actorsOut(after) / was - 1) < 1e-9 && W5.craft.crew === 300);
+T.neg('a smithy off the table is not at the table\'s rate until restated', V => Math.abs(V.settlements[0].works[0].rate / tr - 1) < 0.01, smiths(300, tr * 5), H.valleyCrafts(smiths(300, tr * 5)));
 T.done();

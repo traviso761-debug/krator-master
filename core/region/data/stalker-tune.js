@@ -45,6 +45,7 @@ T.goods={grain:{unit:'kg'},salt:{unit:'kg'},tea:{unit:'kg'},tools:{unit:'kg'},wa
 /* FORT and POST. A fort eats like a town and burns charcoal and medicine a town does not; a post is eight keepers in a
    bothy. Neither grows anything: PLAN-SIM.md 4a, "it farms nothing at 1,982 m in a 0 mm province", and that is the fact
    that sets the whole province's shape. */
+T.heavy={fort:1,post:1};   /* needs.diet_energy: rangers and keepers on foot over the pass, heavy (1.15x) */
 T.diet={fort:{grain:210*D,salt:9*D,tea:3*D,tools:2*D,cloth:.5*D,charcoal:40*D,medicine:.3*D,water:20},
  post:{grain:200*D,salt:8*D,tea:2*D,tools:1*D,charcoal:30*D,water:16}};
 
@@ -226,7 +227,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
   if(P.well)start.water=P.well[0]*3;
   if(P.fodder)start.fodder=P.fodder*10;
   if(P.kind==='fort'){start.explosives=(start.explosives||0)+600;start.arms=(start.arms||0)+120;start.medicine=(start.medicine||0)+90;start.tools=(start.tools||0)+90;}
-  return{id:P.id,name:P.name,faction:P.faction,people:n,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};};
+  return{id:P.id,name:P.name,faction:P.faction,people:n,heavy:T.heavy[P.kind]||0,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};};
  const S=T.places.map(mk);
  /* the off-map pool the salary comes out of: it holds the bill many times over, as Xanadu's gateways do */
  const pp=T.px(T.pool.px,T.pool.py),pstart={};

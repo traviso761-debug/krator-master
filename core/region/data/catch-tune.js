@@ -26,6 +26,7 @@ T.goods={grain:{unit:'kg'},salt:{unit:'kg'},tea:{unit:'kg'},tools:{unit:'kg'},su
  alloy:{unit:'kg'},cells:{unit:'cell'}};
 /* a person's day: the oases' and Stair's people buy their grain, tea and tools from the caravans; water is drawn at home
    (litres: drinking and the pot in the dry) */
+T.heavy={works:1};   /* needs.diet_energy: the rakers' row is heavy (1.15x) */
 T.diet={stair:{grain:165*D,salt:7*D,tea:1.5*D,tools:.5*D,water:10},
  oasis:{grain:170*D,salt:7*D,tea:1*D,tools:.3*D,water:8},
  works:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D,water:10},
@@ -118,7 +119,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?10:o.scale,yr=365,days=o.days
   const start={};Object.keys(diet).forEach(g=>{start[g]=Math.ceil(n*diet[g]*days);});
   if(P.well)start.water=P.well[0]*3;   /* a well's own water: three days of its yield drawn, the cistern fills from the aquifer */
   if(P.fodder)start.fodder=P.fodder*10;   /* ten days of reed and tamarisk cut and stacked */
-  return{id:P.id,name:P.name,faction:P.faction,parent:P.parent,people:n,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};});
+  return{id:P.id,name:P.name,faction:P.faction,parent:P.parent,people:n,heavy:T.heavy[P.kind]||0,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};});
  /* a house in a town drinks from the town's well: the town sends it water (and nothing else: the house keeps its own table) */
  const R=[];T.places.filter(P=>P.parent).forEach(P=>{R.push({id:'road.'+P.id,from:P.parent,to:P.id,minutes:30,cap:20000,want:5,goods:{[P.parent]:['water']}});});
  const F=T.factions.map(f=>f.id),wary=(a,b)=>T.rivals.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));

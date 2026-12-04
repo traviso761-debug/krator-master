@@ -56,12 +56,11 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 **In flight:** nothing running.
 
 **Next three steps**
-1. **The peer check** (step 3): **done 2026-12-04.** `tools/peer_check.js` (core/simulation/params/README.md, "The peer
-   check"): work a person-hour by kind and good, diet energy a head-day (`economy.food_energy`), and the 120-day run's
-   met share (nightly). Excused only by a ledger entry's `peer` field (`fields-by-land`, `extraction-by-resource`,
-   `xan-province-yield`); the rest ratcheted in `tools/peer_ratchet.json`. `test-peer.js` 6/0 with its negatives (a bare
-   x1.4 on one works flagged; a mill flagged where a farm is excused). Findings held for the economy owner: 87 diets off
-   the band (the Tempest 1.76x), 17 crafts with no common rate (smiths' tools 9.7x), 9 works off a shared rate.
+1. **The peer check** (step 3): **done 2026-12-04, and its findings worked off the same day** (the owner handed them to
+   the Sim master). `tools/peer_check.js` (core/simulation/params/README.md, "The peer check"). Diets on
+   `needs.diet_energy` (base x heavy work x bodies: Shumar's giants, the Lizardmen's castes by height, the owner's ruling);
+   crafts on `economy.craft_rate` (crews follow the tunes' outputs, `H.valleyCrafts`). The static check holds no flag;
+   `test-peer.js` 12/0. Page re-cuts ride with the all-builds rebuild (nine builds; told to the coordinator).
 2. **The parity test** (step 4). Fixed records (a party of three, a week of needs, a fight's wounds, a crime and its
    arrest, a day of unrest) go through the JS (`77-sim-6-needs.js`, `-crime`, `-unrest`) and the Godot
    (`kcombat_needs.gd`, `crime.gd`, `unrest.gd`) and must give the same numbers. Golden vectors go in
