@@ -77,6 +77,8 @@ var _shot_at := -1.0
 var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
 static var _trade_cache: Dictionary = {}
 var houses_dw: KDestructWorld = null       # the yard's destructible houses (houses(): krator/destruct), stepped each frame
+var rockets: KDestructRockets = null       # the launcher's rockets in flight (_arm_launcher)
+var launcher: KDestructLauncherArm = null  # the rocket launcher as a carried weapon
 var house_doors: Dictionary = {}           # their kit doors (KratorKitDoors), which fall with their walls
 var _focus_fixed := Vector3.INF            # a demo's camera focus, held (INF: the leader's)
 var _heap: Dictionary = {}                 # the heap demo's raider, his trail and its drawing
@@ -192,6 +194,53 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	_place_cam(1.0)
+	_arm_launcher()
+
+
+## the rocket launcher (krator/destruct: KDestructLauncherArm): an item in Kira's and the test wizard's kit, equipped in
+## the equipment screen (E) like any weapon. In her own eyes (F) a left click fires at what the crosshair is on, X turns
+## the warhead between hole and heavy (the heavy brings a house down). Its rockets strike the yard's kit houses (houses():
+## --demo=houses, heap, launcher) and the ground; their blast hurts whoever is near, by the director's explosion
+func _arm_launcher() -> void:
+	KDestructLauncherArm.register_item()
+	rockets = KDestructRockets.new()
+	rockets.name = "Rockets"
+	add_child(rockets)
+	rockets.fx = combat.get("fx") as KCombatFx
+	var g: Variant = party.get("ground_y")
+	rockets.ground_y = 0.0 if not (g is float) else float(g)
+	rockets.struck.connect(_on_rocket)
+	launcher = KDestructLauncherArm.new()
+	launcher.name = "Launcher"
+	add_child(launcher)
+	launcher.rockets = rockets
+	for m_v: Variant in party.get("members"):
+		var m := m_v as Node3D
+		if m.get("inv") != null and (m.has_meta("all_moves") or m == party.get("members")[0]):
+			(m.get("inv") as RefCounted).call("add", KDestructLauncherArm.ITEM, 1)
+
+
+## a rocket's blast on the people near it (the buildings it broke, KDestructRockets did): the director's explosion
+func _on_rocket(at: Vector3, building_id: String, _broke: Array) -> void:
+	var r: Dictionary = (rockets.strikes.back() as Dictionary) if not rockets.strikes.is_empty() else {}
+	var heavy := str(r.get("kind", "hole")) == "heavy"
+	var c: Vector3 = r.get("burst", at)
+	(combat.get("director") as KCombatDirector).explode(c, 9.0 if heavy else 3.0, 90.0 if heavy else 45.0, "fire", 12.0 if heavy else 7.0, {})
+	if building_id != "":
+		hud.call("say", "%s round: %s %s" % ["Heavy" if heavy else "Hole", building_id, "down" if (ids.get("house_" + building_id) as KDestructible) != null and (ids["house_" + building_id] as KDestructible).down else "struck"])
+
+
+## the one walked by hand fires the launcher at what she looks at: true if she holds it (fired or not: the HUD says why)
+func fire_launcher() -> bool:
+	var lead: Node3D = party.call("leader")
+	if lead == null or launcher == null or not KDestructLauncherArm.held(lead.get("inv")):
+		return false
+	var c := get_viewport().get_visible_rect().size * 0.5
+	var r := _ray(c)
+	var res := launcher.fire(lead.get("inv"), r[0], r[1])
+	if not bool(res["ok"]):
+		hud.call("say", str(res["why"]))
+	return true
 
 
 ## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms
@@ -981,7 +1030,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			var at := get_viewport().get_visible_rect().size * 0.5 if fp else mb.position
 			var r2 := _ray(at)
 			var right := mb.button_index == MOUSE_BUTTON_RIGHT
-			if fp and strike_at(r2[0], r2[1], right):
+			if fp and not right and fire_launcher():
+				pass                             # (the launcher in her hands: a rocket at what she looks at)
+			elif fp and strike_at(r2[0], r2[1], right):
 				pass                             # (a blow by hand at what she looks at)
 			elif not bool(combat.call("click", r2[0], r2[1], right, mb.shift_pressed)):
 				var on: Dictionary = party.call("click", r2[0], r2[1], right, mb.shift_pressed, mb.ctrl_pressed)
@@ -1005,6 +1056,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_first_person(not fp)
 		KEY_H:
 			raid()
+		KEY_X:
+			if launcher != null:
+				hud.call("say", "Warhead: %s" % launcher.next_warhead())
 		KEY_Q:
 			if fp:
 				combat.call("defend", party.call("leader"), "parry")
@@ -1086,6 +1140,9 @@ func _process(dt: float) -> void:
 		combat.call("step", dt)
 		law.call("step", dt)
 		captives.call("step", dt)
+		if rockets != null:
+			rockets.dw = houses_dw
+			rockets.step(dt)
 		if houses_dw != null:
 			houses_dw.step(dt)
 			KratorKitDoors.tick(house_doors, dt)
@@ -1094,6 +1151,14 @@ func _process(dt: float) -> void:
 		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
+	if launcher != null:
+		var ld: Node3D = party.call("leader")
+		if ld != null:
+			var look := -cam.global_transform.basis.z
+			if not bool(party.get("first_person")):
+				var yw := float(ld.get("yaw"))
+				look = Vector3(-sin(yw), 0.0, -cos(yw))   # (her facing: _process's first-person forward at fp_yaw + PI = yaw)
+			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look)
 	if _demo != "" or _shot != "":
 		_run_demo(dt)
 
@@ -1466,6 +1531,45 @@ func _run_demo(dt: float) -> void:
 				_step = 3
 				var sn := ids["house_mud"] as KDestructible
 				combat.call("explode_load", "frag", sn.global_position + Vector3(0.0, 0.5, -sn.d * 0.5 - 1.0))
+		"launcher", "launcher-heavy":
+			# the rocket launcher in hand (KDestructLauncherArm): the yard's kit houses, the launcher taken from her kit
+			# and equipped as the equipment screen would, her own eyes on the stone house from 16 m, and at 2 s a round
+			# under the crosshair (launcher-heavy: the heavy warhead, which brings the house down). Then play on by hand;
+			# with --shot, the picture --blast-t after the round leaves the tube
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				var lead_l: Node3D = party.call("leader")
+				var st_l := ids.get("house_stone") as KDestructible
+				var inv_l: RefCounted = lead_l.get("inv")
+				var body_l: Array = inv_l.get("body")
+				for i_l in body_l.size():
+					if body_l[i_l] != null and str((body_l[i_l] as Dictionary)["id"]) == KDestructLauncherArm.ITEM:
+						print("party_yard: launcher: equip %s" % str(inv_l.call("equip_from", "body", i_l)))
+						break
+				lead_l.call("redress")
+				if _demo == "launcher-heavy":
+					launcher.kind = "heavy"
+				if st_l != null:
+					lead_l.position = st_l.global_position + Vector3(-4.0, 0.0, -st_l.d * 0.5 - 16.0)
+					_first_person(true)
+					var eye_l: Vector3 = party.call("eye")
+					var at_l := st_l.global_position + Vector3(0.0, 1.6, 0.0)
+					fp_yaw = atan2(at_l.x - eye_l.x, at_l.z - eye_l.z)
+					fp_pitch = atan2(at_l.y - eye_l.y, Vector2(at_l.x - eye_l.x, at_l.z - eye_l.z).length())
+			if _step == 1 and _t > 2.0:
+				_step = 2
+				var lead_f: Node3D = party.call("leader")
+				var r_f := _ray(get_viewport().get_visible_rect().size * 0.5)
+				var res_f := launcher.fire(lead_f.get("inv"), r_f[0], r_f[1])
+				print("party_yard: launcher: %s" % str(res_f))
+				_shot_at = _t + _blast_t
+			if _step == 2 and rockets.flying.is_empty() and not rockets.strikes.is_empty():
+				_step = 3
+				var s_f: Dictionary = rockets.strikes.back()
+				var st_f := ids.get("house_stone") as KDestructible
+				print("party_yard: launcher: %s round struck %s at %s, broke %d; the stone house %s, %d standing" % [str(s_f["kind"]), str(s_f["building"]),
+					str(s_f["at"]), (s_f["broke"] as Array).size(), "down" if st_f.down else "standing", st_f.standing_count()])
 		"heap":
 			# the stone house brought down into a heap toward the gate (houses(): krator/destruct); Kira north of it and a
 			# raider sent at her from the gate straight across it: he goes round the heap (its pieces taller than a step are

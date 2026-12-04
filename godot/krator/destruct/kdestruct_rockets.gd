@@ -25,10 +25,20 @@ const BACK := 0.25       # the burst sits this far back out of the face along it
 const PUFF_M := 0.22     # a smoke puff every this many metres of flight (by distance, so a long step leaves no gaps)
 const PUFF_LIFE := 2.6
 const PUFFS := 1600
+## the warheads (fire's `kind`): "hole" is the shaped charge above (FORCE over RADIUS, burst BACK out of the face); "heavy"
+## is a demolition round, twice the size, on a delay fuse: it goes FUSE m on into what it strikes before it bursts, so
+## the blast is inside the house, and its 2.4 MPa over 11 m breaks stone within ~7 m of it outright (the falloff is
+## (1 - d/r)^2) and the support pass brings down what is left standing over nothing. `scale` is the rocket's look
+const WARHEADS := {
+	"hole": {"force": FORCE, "radius": RADIUS, "fx": FX_RADIUS, "fuse": -BACK, "scale": 1.0, "smoke": 14},
+	"heavy": {"force": 2400.0, "radius": 11.0, "fx": 6.5, "fuse": 1.6, "scale": 2.0, "smoke": 90},
+}
 
 var dw: KDestructWorld = null
 var fx: KCombatFx = null
 var ground_y := 0.0
+var clear := 3.0         # m off the tube before the trail starts (a shooter in first person: more, so the trail seen down
+                         # its own axis does not sit over the crosshair)
 var looks := DisplayServer.get_name() != "headless"
 var flying: Array = []   # [{p, dir, v, run, node, puff_t}]
 var fired := 0
@@ -82,18 +92,20 @@ func _ready() -> void:
 	add_child(mi)
 
 
-func fire(from: Vector3, mark: Vector3) -> void:
+## a rocket off the rail at `from` toward `mark`, with warhead `kind` (WARHEADS); false for an unknown kind or no direction
+func fire(from: Vector3, mark: Vector3, kind: String = "hole") -> bool:
 	var dir := (mark - from).normalized()
-	if dir.length() < 0.5:
-		return
-	var r := {"p": from, "dir": dir, "v": V0, "run": 0.0, "node": null, "puff_t": 0.0}
+	if dir.length() < 0.5 or not WARHEADS.has(kind):
+		return false
+	var r := {"p": from, "dir": dir, "v": V0, "run": 0.0, "node": null, "puff_t": 0.0, "kind": kind, "from": from}
 	if looks:
-		r["node"] = _body(from, dir)
+		r["node"] = _body(from, dir, float(WARHEADS[kind]["scale"]))
 		# the backblast: a short spurt of smoke out of the tube's back
 		for k in 10:
 			_puff(from - dir * (1.9 + 0.25 * k) + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.25)
 	flying.append(r)
 	fired += 1
+	return true
 
 
 func step(dt: float) -> void:
@@ -124,7 +136,7 @@ func step(dt: float) -> void:
 		_trail(r, p, end)
 		r["run"] = float(r["run"]) + p.distance_to(end)
 		if best_t < INF or float(r["run"]) >= RANGE:
-			_burst(end, dir, best_b)
+			_burst(end, dir, best_b, String(r["kind"]))
 			gone.append(r)
 			continue
 		r["p"] = p1
@@ -137,15 +149,20 @@ func step(dt: float) -> void:
 	_step_puffs(dt)
 
 
-func _burst(at: Vector3, dir: Vector3, b: KDestructible) -> void:
-	var c := at - dir * BACK
-	var broke: Array = dw.blast(c, RADIUS, FORCE) if dw != null else []
+func _burst(at: Vector3, dir: Vector3, b: KDestructible, kind: String = "hole") -> void:
+	var W: Dictionary = WARHEADS[kind]
+	# a delay fuse goes on into a building it strikes; on the ground or in the air it bursts where it is
+	var fuse := float(W["fuse"]) if b != null or float(W["fuse"]) < 0.0 else 0.0
+	var c := at + dir * fuse
+	c.y = maxf(c.y, ground_y + 0.3)
+	var broke: Array = dw.blast(c, float(W["radius"]), float(W["force"])) if dw != null else []
 	if fx != null:
-		fx.blast(c, FX_RADIUS, 3.0, "explosive")
-	for k in 14:
-		_puff(c + Vector3(randf() - 0.5, randf() * 0.6, randf() - 0.5) * 1.6)
+		fx.blast(c, float(W["fx"]), 3.0 if kind == "hole" else 6.0, "explosive")
+	var spread := float(W["fx"]) * 0.9
+	for k in int(W["smoke"]):
+		_puff(c + Vector3(randf() - 0.5, randf() * 0.6, randf() - 0.5) * spread)
 	var bid := b.id if b != null else ""
-	strikes.append({"at": at, "building": bid, "broke": broke})
+	strikes.append({"at": at, "burst": c, "building": bid, "broke": broke, "kind": kind})
 	struck.emit(at, bid, broke)
 
 
@@ -155,8 +172,12 @@ func _trail(r: Dictionary, a: Vector3, b: Vector3) -> void:
 	var L := a.distance_to(b)
 	var s0 := float(r["puff_t"])            # metres since the last puff
 	var s := PUFF_M - s0
+	var from: Vector3 = r.get("from", Vector3.INF)
 	while s <= L:
-		_puff(a.lerp(b, s / L) + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.06)
+		var q := a.lerp(b, s / L)
+		# (none in the first clear m off the tube: the motor lights past it, and a shooter's eye stays clear)
+		if q.distance_to(from) >= clear:
+			_puff(q + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.06)
 		s += PUFF_M
 	r["puff_t"] = L - (s - PUFF_M)
 
@@ -190,12 +211,13 @@ func _step_puffs(dt: float) -> void:
 
 
 ## the rocket: an olive body, a nose, four fins, and its motor's flame and light
-func _body(at: Vector3, dir: Vector3) -> Node3D:
+func _body(at: Vector3, dir: Vector3, scale_k: float = 1.0) -> Node3D:
 	var n := Node3D.new()
 	n.name = "Rocket%d" % fired
 	add_child(n)
 	n.global_position = at
 	n.look_at(at + dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT)
+	n.scale = Vector3.ONE * scale_k
 	var olive := StandardMaterial3D.new()
 	olive.albedo_color = Color(0.2, 0.24, 0.14)
 	olive.roughness = 0.6

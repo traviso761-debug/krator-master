@@ -223,7 +223,38 @@ Then (2026-12-04, the owner: "a demo where a rocket launcher blows holes in a bu
   (the house standing after the volley: a hole through the gable, holes into the ground floor, the wall over each spanning
   it).
 
+Then (2026-12-04, the owner: "a larger rocket that blows up the whole house", and the launcher "as an equippable option
+so it can be aimed in first person view"):
+- **Warheads** (`KDestructRockets.WARHEADS`, `fire(from, mark, kind)`):
+  - `hole` is the shaped charge above.
+  - `heavy` is a demolition round, twice the size, on a delay fuse. It goes 1.6 m on into what it strikes before it bursts,
+    and its 2.4 MPa over 11 m breaks stone outright within about 7 m. The support pass brings down the rest.
+  - One heavy round at the stone house's wall levels it (all but its footing); a house 40 m off is untouched.
+- **`KDestructLauncherArm`** (`kdestruct_launcher_arm.gd`): the launcher as a carried weapon.
+  - An item (`rocket_launcher`, two-handed, 7.5 kg, `host_drawn`). `KInventory.held_want` leaves a `host_drawn` item out
+    of the figure's hands, since there is no prop model for them to load. The arm draws it instead: a view model under the
+    camera in first person, the tube on her shoulder otherwise.
+  - `fire(inv, eye, look)`: a round from her shoulder at the point the look meets (a building's piece, else the ground,
+    else 220 m out), so it strikes under the crosshair. Refused without it in hand and for 2.4 s while it is reloaded.
+- **The party yard:** the launcher is in Kira's kit and the test wizard's. Equip it in the equipment screen (E), go into her
+  own eyes (F), and a left click fires; X turns the warhead. A round's blast also hurts whoever is near (the director's
+  explosion, 3 m or 9 m). `--demo=launcher` / `--demo=launcher-heavy` builds the yard's kit houses, equips it, and fires
+  one round at the stone house from 16 m.
+- Tests:
+  - `tests/destruct/launcher_arm_test.gd` (15 checks): equip; the look meets the wall; a look away meets nothing, a look
+    down the ground; with no launcher, or reloading, nothing fires (negatives); it strikes under the crosshair; the hole
+    warhead leaves the house standing and the heavy one brings it down.
+  - `rocket_test.gd` (22 checks): adds an unknown warhead refused (negative), the heavy round's burst inside the wall, the
+    house down, and the house 40 m off untouched (negative).
+
 Known, not fixed:
+- The launcher is a stand-in tube: an Ancient launcher and rocket are asked of a props session
+  (`BRIEF-ancient-launcher.md` in the coordinator's notes folder). The figure's hands hold nothing while she carries it,
+  and its pose is the two-handed rest, not a shouldered tube.
+- The yard's kit houses exist only in its house demos (`--demo=houses`, `heap`, `launcher`); in the plain yard a round
+  strikes the ground.
+- A heavy round's blast is one `blast` over the whole house: the stone house's 64 pieces break in one frame, so expect a
+  hitch on that frame.
 - A rocket's hole is a whole cell of the cut (1.25 m by 1.5 m at its finest), not the warhead's own round hole.
 - A building cut fine has four times the pieces: its cut costs about 0.6 s at first use, and a full collapse of it will
   cost more than the default's.

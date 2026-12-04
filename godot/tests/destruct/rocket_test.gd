@@ -99,7 +99,38 @@ func _initialize() -> void:
 	w.queue_free()
 	rk.queue_free()
 	fine_cut()
+	heavy()
 	_end()
+
+
+## the heavy warhead (WARHEADS["heavy"]): one round at the stone house's wall brings the whole house down, where the hole
+## warhead above left it standing; a house 40 m off is untouched (negative); an unknown warhead is refused (negative)
+func heavy() -> void:
+	var w := KDestructWorld.new()
+	root.add_child(w)
+	var stone := _make(w, STONE, Vector3.ZERO, "stone")
+	var mud := _make(w, MUD, Vector3(40.0, 0.0, 0.0), "mud")
+	var rk := KDestructRockets.new()
+	root.add_child(rk)
+	rk.dw = w
+	var fz := _front_z(stone)
+	var nm := mud.standing_count()
+	var t0 := Time.get_ticks_msec()
+	ok("an unknown warhead is refused (negative)", not rk.fire(Vector3(0.0, 1.2, fz - 24.0), Vector3(0.0, 1.4, fz), "nuke") and rk.fired == 0)
+	ok("a heavy round is fired", rk.fire(Vector3(5.0, 1.2, fz - 24.0), Vector3(0.0, 1.4, fz), "heavy"))
+	_fly(w, rk, 3.0)
+	var s: Dictionary = rk.strikes[0] if rk.strikes.size() > 0 else {}
+	var burst: Vector3 = s.get("burst", Vector3.INF)
+	ok("it strikes the wall and bursts inside, past the face", s.get("building", "") == "stone" and burst.z > fz + 1.0, "burst at %s, the face at z %.2f" % [str(burst), fz])
+	var up := 0
+	for i in stone.chunks.size():
+		if String(stone.chunks[i]["phase"]) != "foot" and String(stone.st[i]["state"]) == "standing":
+			up += 1
+	ok("one heavy round brings the whole stone house down (all but its footing)", stone.down and up == 0,
+		"%d above the footing standing, down %s, %d broken by the blast, %d ms with its flight" % [up, str(stone.down), (s.get("broke", []) as Array).size(), Time.get_ticks_msec() - t0])
+	ok("a house 40 m off is untouched (negative)", not mud.down and mud.standing_count() == nm, "%d -> %d" % [nm, mud.standing_count()])
+	w.queue_free()
+	rk.queue_free()
 
 
 ## the finer cut (KDestructCut.cut's `fine`) and the span in metres (KDestructParams.SPAN_M): at the default cut every
