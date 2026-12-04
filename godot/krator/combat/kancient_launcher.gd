@@ -169,6 +169,131 @@ static func launcher() -> Node3D:
 	return root
 
 
+# ------------------------------------------------------------------ the handheld launcher
+
+## The shoulder-fired variant, one person's: the same tube, slimmer and shorter, over the shoulder. It is modelled in the
+## character props' grip frame (core/charactermodels/data/props.json "about"; the relic ordnance tube's numbers): origin
+## in the right hand's grip, +Y up the handle, the barrel along +Z (forward), +X out of the palm. HAND_PROP is its
+## props.json row (trigger grip; the left hand on the forend `support`; the shoulder pad as the `stock`).
+##   var h := KAncientLauncher.handheld()
+##        Muzzle, Breech      Marker3Ds on the tube's axis: fire along (Muzzle - Breech), the backblast out of Breech
+##        GripL, Shoulder     where the left hand holds the forend, and where the pad rests on the shoulder
+const H_AXIS_Y := 0.13     # the tube's axis above the grip
+const H_MUZZLE_Z := 0.78
+const H_BREECH_Z := -0.565
+const H_BORE_R := 0.066
+const HAND_PROP := {
+	"id": "ancient_launcher_hand", "label": "Ancient Shoulder Launcher", "hand": "R", "kind": "rifle", "grip": "trigger",
+	"support": [0.0, 0.045, 0.22, 0.0, 0.045, 0.4], "stock": [0.0, 0.02, -0.08, 0.0, 0.02, -0.32, 0.045, 0.02, 0.06],
+}
+
+
+static func handheld() -> Node3D:
+	var root := Node3D.new()
+	root.name = "AncientLauncherHand"
+	var m := Mb.new()
+	var ey := 0.92
+	var sn := 2.6
+	var ax := Transform3D(Basis.IDENTITY, Vector3(0.0, H_AXIS_Y, 0.0))
+	# the tube: swelling where it rides the shoulder, slim forward, belled at the mouth; the bore lined dark
+	var outer := [
+		Vector2(0.082, -0.48), Vector2(0.09, -0.42), Vector2(0.1, -0.3), Vector2(0.104, -0.15), Vector2(0.1, 0.0),
+		Vector2(0.088, 0.12), Vector2(0.082, 0.3), Vector2(0.082, 0.55), Vector2(0.088, 0.66), Vector2(0.1, 0.74),
+		Vector2(0.104, H_MUZZLE_Z - 0.012), Vector2(0.092, H_MUZZLE_Z),
+	]
+	m.lathe("white", outer + [
+		Vector2(0.092, H_MUZZLE_Z), Vector2(0.069, H_MUZZLE_Z), Vector2(0.069, H_MUZZLE_Z), Vector2(0.069, -0.48),
+		Vector2(0.069, -0.48),
+	], SEG, ax, 1.0, ey, sn, true)
+	m.lathe("frame", [Vector2(H_BORE_R + 0.001, H_MUZZLE_Z - 0.004), Vector2(H_BORE_R + 0.001, -0.5)], SEG, ax, 1.0, ey, sn, false)
+	# the venturi behind the shoulder, scorched, a bronze band before it
+	m.lathe("scorch", [
+		Vector2(0.084, H_BREECH_Z), Vector2(0.096, H_BREECH_Z), Vector2(0.096, H_BREECH_Z), Vector2(0.09, -0.53),
+		Vector2(0.082, -0.47), Vector2(0.066, -0.47),
+	], SEG, ax, 1.0, ey, sn, true)
+	m.ring("bronze", 0.078, 0.091, -0.5, -0.478, SEG, ax, 1.0, ey, sn)
+	m.ring("bronze", 0.094, 0.11, H_MUZZLE_Z - 0.06, H_MUZZLE_Z - 0.035, SEG, ax, 1.0, ey, sn)
+	m.ring("bronze", 0.096, 0.112, -0.02, 0.02, SEG, ax, 1.0, ey, sn)
+	m.ring("bronze", 0.096, 0.112, -0.3, -0.26, SEG, ax, 1.0, ey, sn)
+	# the dorsal spine
+	var spine: Array = []
+	var srad: Array = []
+	for i in 13:
+		var z := lerpf(-0.42, 0.66, float(i) / 12.0)
+		spine.append(Vector3(0.0, H_AXIS_Y + _prof_r(outer, z) * ey + 0.003, z))
+		srad.append(0.01 * sin(PI * (0.08 + 0.84 * float(i) / 12.0)))
+	m.sweep("whiteDk", spine, srad, 10)
+	# the cyan strip down the right flank
+	m.box("cyan", Vector3(0.006, 0.014, 0.3), Transform3D(Basis.IDENTITY, Vector3(0.085, H_AXIS_Y, 0.44)))
+	# the sight pod on the left
+	var sp := Vector3(-0.15, H_AXIS_Y + 0.05, 0.04)
+	m.box("bronze", Vector3(0.07, 0.022, 0.06), Transform3D(Basis.IDENTITY, Vector3(-0.105, H_AXIS_Y + 0.035, 0.04)))
+	var ps := Transform3D(Basis.from_scale(Vector3(0.75, 0.75, 0.75)), sp)
+	m.lathe("white", [
+		Vector2(0.0, -0.12), Vector2(0.03, -0.12), Vector2(0.042, -0.1), Vector2(0.046, -0.04), Vector2(0.044, 0.06),
+		Vector2(0.034, 0.1), Vector2(0.0, 0.102),
+	], 20, ps.rotated_local(Vector3.UP, PI), 1.0, 1.0, 2.0, true)
+	m.ring("cyan", 0.02, 0.026, 0.09, 0.095, 20, Transform3D(Basis.IDENTITY, sp))
+	m.sphere("glass", 0.0195, sp + Vector3(0.0, 0.0, 0.089), 16, Vector3(1.0, 1.0, 0.55))
+	m.lathe("rubber", [
+		Vector2(0.0, -0.125), Vector2(0.02, -0.13), Vector2(0.03, -0.13), Vector2(0.03, -0.13), Vector2(0.024, -0.1),
+		Vector2(0.0, -0.1),
+	], 16, ps, 1.0, 1.0, 2.0, true)
+	# the shoulder pad under the swell: rubber on a bronze shoe
+	m.sweep("rubber", [Vector3(0.0, 0.04, -0.33), Vector3(0.0, 0.026, -0.27), Vector3(0.0, 0.02, -0.2), Vector3(0.0, 0.026, -0.13), Vector3(0.0, 0.04, -0.07)],
+		[0.02, 0.032, 0.034, 0.032, 0.02], 14)
+	m.box("bronze", Vector3(0.03, 0.03, 0.16), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.052, -0.2)))
+	# the pistol grip (the right hand: the origin), its trigger guard and trigger
+	m.box("bronze", Vector3(0.03, 0.03, 0.06), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.052, 0.01)))
+	m.sweep("rubber", [Vector3(0.0, -0.075, -0.03), Vector3(0.0, -0.035, -0.014), Vector3(0.0, 0.005, 0.0), Vector3(0.0, 0.05, 0.012)],
+		[0.017, 0.019, 0.019, 0.017], 12)
+	m.sphere("bronze", 0.019, Vector3(0.0, -0.077, -0.031), 12)
+	m.sweep("bronze", [Vector3(0.0, 0.045, 0.02), Vector3(0.0, 0.0, 0.035), Vector3(0.0, -0.016, 0.06), Vector3(0.0, 0.0, 0.085), Vector3(0.0, 0.045, 0.09)],
+		[0.005, 0.005, 0.005, 0.005, 0.005], 8)
+	m.box("cyan", Vector3(0.008, 0.026, 0.008), Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(0.0, 0.025, 0.045)))
+	# the forend under the slim tube (the left hand: HAND_PROP's support)
+	m.sweep("whiteDk", [Vector3(0.0, 0.05, 0.18), Vector3(0.0, 0.044, 0.25), Vector3(0.0, 0.043, 0.33), Vector3(0.0, 0.047, 0.42)],
+		[0.018, 0.024, 0.024, 0.018], 12)
+	m.ring("bronze", 0.0, 0.026, 0.215, 0.225, 14, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.046, 0.0)))
+	m.ring("bronze", 0.0, 0.026, 0.385, 0.395, 14, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.045, 0.0)))
+	root.add_child(m.finish("Body"))
+	for mk: Array in [["Muzzle", Vector3(0.0, H_AXIS_Y, H_MUZZLE_Z)], ["Breech", Vector3(0.0, H_AXIS_Y, H_BREECH_Z)],
+			["GripL", Vector3(0.0, 0.045, 0.31)], ["Shoulder", Vector3(0.0, -0.014, -0.2)]]:
+		var k := Marker3D.new()
+		k.name = String(mk[0])
+		k.position = mk[1]
+		root.add_child(k)
+	return root
+
+
+## problems with a handheld launcher (empty: it meets the grip-frame contract)
+static func check_handheld(h: Node3D) -> Array:
+	var bad: Array = []
+	if h == null:
+		return ["no handheld launcher"]
+	var mz := h.get_node_or_null("Muzzle") as Marker3D
+	var br := h.get_node_or_null("Breech") as Marker3D
+	for nm: String in ["Muzzle", "Breech", "GripL", "Shoulder"]:
+		if h.get_node_or_null(nm) == null:
+			bad.append("no " + nm)
+	if mz != null and br != null:
+		var d := mz.position - br.position
+		if d.z < 0.8 or absf(d.x) > 0.001 or absf(d.y) > 0.001:
+			bad.append("Muzzle not ahead of Breech along +Z: %s -> %s" % [br.position, mz.position])
+		if mz.position.y < 0.08:
+			bad.append("the tube's axis is not above the grip: y %.3f" % mz.position.y)
+		if mz.position.z < 0.3 or br.position.z > -0.3:
+			bad.append("the grip is not between the mouth and the back")
+	var b := bounds(h)
+	if b.size == Vector3.ZERO:
+		bad.append("no geometry")
+	elif not b.has_point(Vector3(0.0, 0.0, 0.0)):
+		bad.append("the grip (origin) is outside the launcher: %s" % b)
+	elif b.size.z < 1.0 or b.size.z > 1.6:
+		bad.append("length %.3f, not 1.0-1.6" % b.size.z)
+	return bad
+
+
 # ------------------------------------------------------------------ the rocket
 
 static func rocket() -> Node3D:

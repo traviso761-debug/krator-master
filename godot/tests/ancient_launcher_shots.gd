@@ -7,6 +7,8 @@ extends SceneTree
 ## launcher_back   from behind the crew's side: the grips, the sight, the venturi
 ## scale           the launcher with a rocket lying beside it and a 1.75 m post for a person's height
 ## rocket          the rocket close, three-quarters
+## handheld_34     the handheld variant on the post's shoulder, three-quarters front
+## handheld_back   the same from behind: the grip, the forend, the pad and the venturi
 var out_dir := "user://ancient_launcher_shots"
 var cam: Camera3D
 var views: Array = []
@@ -14,6 +16,7 @@ var f := 0
 var launcher: Node3D
 var rocket: Node3D
 var post: MeshInstance3D
+var hand: Node3D
 
 
 func _initialize() -> void:
@@ -82,6 +85,12 @@ func _initialize() -> void:
 	post.position = Vector3(-0.55, 0.875, 1.1)
 	post.visible = false
 	w.add_child(post)
+	# the handheld variant on the post's right shoulder, pointing the way the tripod does (-Z): its grip frame turned
+	hand = KAncientLauncher.handheld()
+	hand.rotation.y = PI
+	hand.position = Vector3(-0.38, 1.484, 0.9)
+	hand.visible = false
+	w.add_child(hand)
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	w.add_child(cam)
@@ -91,6 +100,8 @@ func _initialize() -> void:
 		["launcher_back", Vector3(1.6, 1.9, 2.3), Vector3(0.0, 0.95, 0.0), false],
 		["scale", Vector3(2.2, 2.2, -4.6), Vector3(0.2, 0.7, 0.0), true],
 		["rocket", Vector3(1.75, 0.45, -1.1), Vector3(1.05, 0.06, -0.35), false],
+		["handheld_34", Vector3(-1.75, 1.75, -0.35), Vector3(-0.42, 1.55, 0.75), true],
+		["handheld_back", Vector3(0.35, 1.95, 2.6), Vector3(-0.42, 1.5, 0.6), true],
 	]
 
 
@@ -103,6 +114,7 @@ func _process(_dt: float) -> bool:
 	if f == 1:
 		cam.look_at_from_position(v[1], v[2], Vector3.UP)
 		post.visible = bool(v[3])
+		hand.visible = bool(v[3])
 		cam.fov = 30.0 if String(v[0]) == "rocket" else 40.0
 	if f == 8:
 		var img := root.get_texture().get_image()
