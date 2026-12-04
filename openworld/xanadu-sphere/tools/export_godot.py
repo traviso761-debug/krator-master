@@ -3,7 +3,7 @@
 
 Covers all 6 contiguous biome polygons:
   1. xanadu          (Vale/Lake of Erehwon, Theodiga Cascades, Lake Gihon & Isletas)
-  2. opal valley     (Lāiṭwāl, Rēnbō-Phāl, moonglass & turquoise sinter benches)
+  2. opal valley     (Lāitwāl, Rēnbō-Phāl, moonglass & turquoise sinter benches)
   3. Oidong Valley   (Longsong Monastery, Strongbow Great Cataract)
   4. twins           (Twins Pass & high caravan junction)
   5. godshearth      (Prismatic hot springs, travertine terraces, Rare Devisers' camp)
@@ -188,7 +188,7 @@ SCENE_LINKS = {
     "grēṭ-āil": "res://xanadu_lake_town.tscn",
     "qiblai": "res://qiblai.tscn",
     "strongbow": "res://strongbow.tscn",
-    "lāiṭwāl": "res://lightwall.tscn",
+    "lāitwāl": "res://lightwall.tscn",
     "laitwal": "res://lightwall.tscn",
     "gihon": "res://gihon.tscn",
     "the landing": "res://gihon.tscn",
@@ -376,7 +376,7 @@ def main() -> int:
     extras = [
         ("xan_theodiga_cascades", "Theodiga (Cascade Terraces)", "city", "Theodiga Conclave", 895.0, 1546.0, ""),
         ("xan_great_isle", "Grēṭ-Āil (Great Isle)", "monastery", "Xanadu Sultanate", 852.0, 1492.0, "res://xanadu_lake_town.tscn"),
-        ("xan_laitwal", "Lāiṭwāl (The Light Wall)", "town", "Xanadu Sultanate", 1028.0, 1653.0, "res://lightwall.tscn"),
+        ("xan_laitwal", "Lāitwāl (The Light Wall)", "town", "Xanadu Sultanate", 1028.0, 1653.0, "res://lightwall.tscn"),
     ]
     existing_names = {s["name"].lower() for s in sites}
     for sid, nm, typ, pol, px, py, sc in extras:

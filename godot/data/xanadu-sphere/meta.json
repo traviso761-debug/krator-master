@@ -383,7 +383,7 @@
   },
   {
    "id": "sviridian001",
-   "name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+   "name": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
    "type": "village",
    "polity": "Xanadu Sultanate",
    "px": 962.0,
@@ -579,7 +579,7 @@
   },
   {
    "id": "sviridhermt1",
-   "name": "The cloud hermitages (Misṭ-Gārḍan)",
+   "name": "The cloud hermitages (Mist-Gārdan)",
    "type": "outpost",
    "polity": "Xanadu Sultanate",
    "px": 964.0,
@@ -593,7 +593,7 @@
   },
   {
    "id": "sviridgrang1",
-   "name": "The dry garden's grange (Misṭ-Gārḍan)",
+   "name": "The dry garden's grange (Mist-Gārdan)",
    "type": "outpost",
    "polity": "Xanadu Sultanate",
    "px": 959.0,
@@ -635,7 +635,7 @@
   },
   {
    "id": "soldthalaba1",
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "type": "village",
    "polity": "",
    "px": 860.0,
@@ -649,7 +649,7 @@
   },
   {
    "id": "slaitwal0001",
-   "name": "Lāiṭwāl",
+   "name": "Lāitwāl",
    "type": "town",
    "polity": "Xanadu Sultanate",
    "px": 1028.0,
@@ -673,7 +673,7 @@
    "z": 244000.0,
    "m": 1339.9,
    "scene": "",
-   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāiṭwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
+   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāitwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
   },
   {
    "id": "siridesc0001",
