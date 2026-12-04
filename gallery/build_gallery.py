@@ -45,6 +45,8 @@ ENTRIES = [
      'Settler streets in the Iziz Vernacular around reclaimed Ancient towers.'),
     ('world', 'reedlake', 'settlements/reedlake/dist/reedlake-village.html', 'Reed Lake',
      'A floating village of reed islands and moored boats.'),
+    ('world', 'battered-port', 'settlements/battered-port/dist/battered-port.html', 'Bè-tõ-pò (Bare-Stone Port)',
+     "The Unpainted Eternian exiles' and smugglers' stronghold of 5,000 on Battered Isle: an upper town on the worn crater rim's bench and a lower one round the Kettle, the flooded crater, with its chain-boom and the sea-cave vault. No masks above the doors.", 'new'),
     ('world', 'hexahedron', 'settlements/screamers/dist/screamers.html', 'Hexahedron',
      'The Screamers\' tribal village in and under a ruined arcology.'),
     ('world', 'locus', 'settlements/locus/locus.html', 'Locus',
@@ -421,6 +423,10 @@ ENTRIES = [
     ('biome', 'tiers-canyon', 'biomes/tiers/dist/tiers-canyon.html', 'The Tiers · Coyote Canyon', "Station 2: the Kingdom's seat, a box canyon cut back as a stair of nine treads, the king's spring, whorl pines on the north rim and a flash flood on a cycle.", 'new'),
     ('biome', 'tiers-tread', 'biomes/tiers/dist/tiers-tread.html', 'The Tiers · the Great Tread', "Station 4: the cold stair at 4.6 km, a dry gorge and its flash flood, buttes off the risers, a herders' summer camp and its flocks.", 'new'),
     ('biome', 'tiers-lip', 'biomes/tiers/dist/tiers-lip.html', 'The Tiers · the Lip', "Station 3: the upper lake's one outlet, a fall of 900 m over the Black Step into the floor's rainforest.", 'new'),
+    ('biome', 'batteredisle', 'biomes/batteredisle/dist/batteredisle.html', 'Battered Isle', "A very worn extinct cinder cone off the Tsunami Coast: red-black scoria and palagonite slopes gullied by monsoon rain, no rivers, and a megatsunami trimline round the windward flank. Station 1, the cove: the breached crater's drowned embayment under Bare-Stone Port's bluff.", 'new'),
+    ('biome', 'batteredisle-rampart', 'biomes/batteredisle/dist/batteredisle-rampart.html', 'Battered Isle · the Rampart', "The ocean face: tsunami-planed benches, radial-dike sea-stacks and blowholes under a trimline 50-60 m up.", 'new'),
+    ('biome', 'batteredisle-plug', 'biomes/batteredisle/dist/batteredisle-plug.html', 'Battered Isle · the Plug', "The exhumed olivine-basalt neck at the cone's heart, 869 m, and the feeder-dike walls radiating from it.", 'new'),
+    ('biome', 'batteredisle-strait', 'biomes/batteredisle/dist/batteredisle-strait.html', 'Battered Isle · the Strait', "The tidal sound to the Shroudhills: the leeward shore, kelp anchorages and the baked coal seams of the crater's collar.", 'new'),
     ('biome', 'greatchasm-deep', 'biomes/greatchasm/dist/greatchasm-deep.html', 'The Great Chasm · the Deep', "Station 3: the chasm's floor, dark komatiite and obsidian.", 'new'),
     ('biome', 'greatchasm-headwall', 'biomes/greatchasm/dist/greatchasm-headwall.html', 'The Great Chasm · the Headwall', "Station 4: the chasm's head.", 'new'),
     ('biome', 'greatchasm-eastrim', 'biomes/greatchasm/dist/greatchasm-eastrim.html', 'The Great Chasm · the East Rim', 'Station 5: the horn on the east rim at 6,850 m.', 'new'),
@@ -488,6 +494,9 @@ THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 # page above. One page joins its kind's section; several make a section of their own after it. Names come from the
 # pages' <title>s, the description from the build's README.md or INDEX.md. An ENTRIES line replaces all of that.
 KINDS = {'settlements': 'world', 'openworld': 'world', 'biomes': 'biome', 'kits': 'kit'}
+# Build folders whose page is over the artifact upload's 32 MiB a file, left out of the artifact's site (gallery/site/)
+# until the page is split (its rasters beside it, as xanadu-oidong-highrift's RASTER_SIDE does); the LAN site keeps them
+OVER_CAP = {'openworld/ehighlands': '57.4 MB (2026-12-04): the open-world cut of the eastern highlands, from godot-unity'}
 UNLISTED = {'settlements/isle-demo'}   # build folders ('kits/furniture') never to list,
 # though they have pages; the isle demo's site planner is a tool that saves through its own serve.py. Pinnacle Rock
 # was listed once its town and its night were built (the owner, 2026-10-19)
@@ -716,7 +725,7 @@ def main():
             print('made' if r.returncode == 0 else 'MAKE FAILED', path)
             if r.returncode:
                 sys.exit(r.stdout + r.stderr)
-    skip = set(ELSEWHERE) if site == os.path.abspath(SITE) else set()   # their own artifacts; the LAN site keeps them
+    skip = (set(ELSEWHERE) | set(OVER_CAP)) if site == os.path.abspath(SITE) else set()   # their own artifacts, or over the cap; the LAN site keeps them
     found, sections = ([], []) if '--no-discover' in sys.argv else discover(build='--no-build' not in sys.argv, skip=skip)
     entries = sorted([e for e in ENTRIES if build_dir(e[2]) not in skip and e[2] not in skip] + found,
                      key=lambda e: alpha(e[3]))   # each section alphabetical, the bar's menu too

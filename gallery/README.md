@@ -5,6 +5,51 @@ The shareable gallery of every built world, in twenty-two parts (below); it star
 Eight parts are shared as anyone-with-the-link (the first four world parts, Krator Biomes A–C to K–O, Krator Objects); the other
 fourteen are private until the owner shares them from their Share menus.
 
+## Twenty-two artifacts: Stage 8 + the godot-unity merge (2026-12-04)
+
+Republished from `main` 10d0792fd (Stage 8 plus the godot-unity merge; the owner's "yes" in the Integration 2 session,
+2026-12-03). Built from the committed pages (`build_gallery.py --no-build`): 466 pages, 1973.6 MB. Every part was replaced
+whole from disk (the first batch `mode: "replace"`, then patches), each version labelled "Stage 8 + godot-unity merge (main
+10d0792fd), 2026-12-04". Two titles moved (Worlds D–E to D–F, Biomes C–G to C–F); the other URLs and read modes are as below.
+
+- **New entries:** the Battered Isle biome's four pages (`batteredisle`, `-rampart`, `-plug`, `-strait`, after the Tiers' lip)
+  and Bè-tõ-pò (Bare-Stone Port, `settlements/battered-port`) in the world section after Reedlake, tagged new.
+- **Left out, over the cap:** `openworld/ehighlands` (57.4 MB, from godot-unity) is past the 32 MiB file cap; `OVER_CAP` in
+  `build_gallery.py` keeps it off the published site (the LAN site keeps it). It needs a raster sidecar, as the other
+  open-world pages have, to enter.
+- **Set aside again:** the untracked `openworld/east-abyss/dist/east-abyss.html` (48.6 MB) while the site was built.
+- **An unused placeholder:** a 23-part split was tried first and made a private artifact "Krator Worlds Ō"
+  (https://claude.ai/artifact/JrvhUGDoFLCYQwSGn4KyZU). With ehighlands out the site fits 22 parts, so it holds only a stub
+  page. It is not linked from any part; delete it from its menu if it is not wanted.
+
+| Part | URL | Read |
+|---|---|---|
+| Krator Worlds A–B | https://claude.ai/artifact/UhTfQ2kioZEbrzZR1agHv9 | public |
+| Krator Worlds B–D | https://claude.ai/artifact/3Q5T4Pswhnf1Hx51xDRV3z | public |
+| Krator Worlds D–F (was D–E) | https://claude.ai/artifact/SGLsybd5LJJB6DySmToPKM | public |
+| Krator Worlds F–G | https://claude.ai/artifact/7s7dsXbECz92WU21LDhgjF | public |
+| Krator Worlds G–H | https://claude.ai/artifact/WYgbXMTwc2VjzgDxM5U9qX | private |
+| Krator Worlds H–I | https://claude.ai/artifact/RmQtqU6JJ8hZbAPsQptzjE | private |
+| Krator Worlds I–L | https://claude.ai/artifact/MwyPWwxu6rbyPFLiUFiESK | private |
+| Krator Worlds L–M | https://claude.ai/artifact/WKeSiLd5sqR3GJ7MCwabuk | private |
+| Krator Worlds M–N | https://claude.ai/artifact/3DUUty3gXomGYJLqmaQVAm | private |
+| Krator Worlds N–P | https://claude.ai/artifact/P3U2jwzvXieyR3E4PDwQq4 | private |
+| Krator Worlds P–S | https://claude.ai/artifact/VmfpSG1zeyLuinNr5WcH3v | private |
+| Krator Worlds S | https://claude.ai/artifact/Go3as5CQxLe1KamENeBpkD | private |
+| Krator Worlds S–T | https://claude.ai/artifact/9FmV4xwDbmavV6rmj5Mbhm | private |
+| Krator Worlds U–Y | https://claude.ai/artifact/Vpf2eDsjmysNXACHt977N7 | private |
+| Krator Worlds Y–Ō | https://claude.ai/artifact/8s527FvGoihoYEfSir6qmC | private |
+| Krator Biomes A–C | https://claude.ai/artifact/CaKSU16sowMsexa3djES5g | public |
+| Krator Biomes C–F (was C–G) | https://claude.ai/artifact/MJz7qQZBcCPek7NyaioWNL | public |
+| Krator Biomes G–K | https://claude.ai/artifact/XsLyGhXkZH62ac15Lg5fiC | public |
+| Krator Biomes K–O | https://claude.ai/artifact/4qCUwBddE97YsdgBHPpthr | public |
+| Krator Biomes O–S | https://claude.ai/artifact/YKtvAanuqrEH3ZW2AhQie1 | private |
+| Krator Biomes S–X | https://claude.ai/artifact/Cs4gLyiqdKfmL1oFkvSTx4 | private |
+| Krator Objects | https://claude.ai/artifact/JEtGhA4yWuXUhKfs8Sd2P8 | public |
+
+The server gives these versions no link-preview picture (too many or too large files); one can be set from a part's Share
+menu.
+
 ## Twenty-two artifacts: Stage 8 (2026-12-03)
 
 Republished from `claude/stage8` 6f814a7dd after the all-builds rebuild (STAGE-8/PLAN.md D32; the owner: "Yes, republish it",
