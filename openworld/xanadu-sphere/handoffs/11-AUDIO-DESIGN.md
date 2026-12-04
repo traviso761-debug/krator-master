@@ -5,11 +5,28 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
 
 ## State
 
-- Built: `core/audio` and the Audio Lab (about 1,063 clips: amb.bed 81, amb.element 160, music.ambient 153,
-  music.combat 82, sfx.combat 136, sfx.creature 162; KCUE, KSOUNDSCAPE, KMUSIC in `core/audio/2x-*.js`, JS only).
-  Godot plays only `kcombat_audio.gd` (`data/combat-cues.json`) and Longsong's synthesised bells, hum and drum.
-- Next three steps: the Godot twin of the directors; the event vocabulary with animations and sim; Xanadu's first
-  soundscape (Erehwon's lake and bazaar).
+*Updated 2026-12-03 by the audio design session (branch `claude/audio-design-398b7e`).*
+
+- **Done:**
+  - **The directors in Godot** (step A7): `core/audio/kcue.gd`, `ksoundscape.gd`, `kmusic.gd` read the same records as the JS
+    (combat-cues.json, `data/soundscapes.json`, `data/music.json`) and match it bit for bit. `kaudio_test.gd` (headless, silent,
+    about 2 s, in `tools/test_all.py`'s Godot list) checks 78 cue runs, 128 blends, 39 call sequences and 6 seeded music days
+    against `golden-audio.json` (written by `export-godot.js`), each part with a negative. `kcombat_audio.gd` is untouched and its
+    suite passes (112/112).
+  - **The event vocabulary, draft 1** (`core/audio/data/events.json`): 106 events (fight, contact, hazard, weather, raid, zone,
+    world) and all 165 activities, each with a cue or a named reason; 26 wired combat cues and 93 planned ones with catalogue
+    candidates or a gap. `test-events.js` enforces it. **Co-owned: waiting on the Sim master and the animation side.**
+  - **Erehwon's first soundscape** (`xanadu.erehwon.lake`, `xanadu.erehwon.bazaar` in `data/soundscapes.json`), catalogue clips
+    only, by hour, rain and wind; listens to `zone.erehwon.lake` / `zone.erehwon.bazaar`, `world.hour`, `weather.*`.
+  - **Procurement list** (`core/audio/PROCUREMENT.md`): 23 gaps (crowds, voices, chant, temple, foley, beasts, weather, Xanadu
+    music). Nothing bought.
+- **In flight:** nothing.
+- **Next three:** (1) the animation side's answers on contact marks (foot plant, tool strike, grip/release), the Sim master's on
+  fight/raid/morale signals; (2) a Godot audio host (players and buses for KCue, the soundscape mixer, the music commands) and
+  wiring Erehwon's soundscape into 02's build with the clips it names; (3) procurement with the owner (P-CROWD-1, P-VOICE-2,
+  P-TEMPLE-1, P-MUSIC-1 first).
+- **Open decisions (owner):** procurement and licences; whether `kcombat_audio.gd` moves onto `KCue` (its own hash and a
+  `r <= 0` pick give different variants from the JS on the same records); whether Xanadu has a call to prayer.
 
 ## First work
 

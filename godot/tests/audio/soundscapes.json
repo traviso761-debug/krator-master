@@ -1,0 +1,64 @@
+{
+  "_doc": "Soundscapes as KSOUNDSCAPE records (24-core-audio-soundscape.js; its Godot twin ksoundscape.gd). Each is blended by weight: the host sets one weight per soundscape from where the listener is (events.json, 'zone.*'), and the hour and weather (world.hour, weather.rain/wind/fog) shape every track. Clips are catalogue ids only; a clip goes into the repo when a build wires the soundscape (core/audio/README.md, 'The rule'). Gaps are named in core/audio/PROCUREMENT.md.",
+  "soundscapes": [
+    {
+      "id": "xanadu.erehwon.lake",
+      "name": "Erehwon: the lake shore and quays",
+      "biome": "erehwon-lake",
+      "space": 3.5,
+      "listens": ["zone.erehwon.lake", "world.hour", "weather.rain", "weather.wind", "weather.fog"],
+      "tracks": [
+        { "id": "lap", "name": "Water on the stone quays (stand-in: surf on pebbles)", "clip": "lotsofsounds-fs-731699", "mode": "bed", "vol": 0.45, "fadeIn": 3, "fadeOut": 3, "loopXf": 2,
+          "weatherCurve": { "wind": [[0, 0.6], [1, 0.9], [2.5, 1.0]] } },
+        { "id": "air", "name": "Open air over the water", "clip": "mixkit-wind-blowing-ambience-2658", "mode": "bed", "vol": 0.35, "loopXf": 3,
+          "weatherCurve": { "wind": [[0, 0.15], [1, 0.6], [3, 1.0]] } },
+        { "id": "rain", "name": "Rain on the lake", "clip": "adobe-weather-ambience-heavy-rain-downpour-splatty-01", "mode": "bed", "vol": 0.6, "loopXf": 2,
+          "weatherCurve": { "rain": [[0, 0.0], [0.15, 0.2], [0.7, 1.0]] } },
+        { "id": "reeds", "name": "Bittern and reed warblers", "clip": "fs-725451", "mode": "events", "vol": 0.5, "first": 6, "every": 40, "jitter": 15, "chance": 0.8, "maxLen": 14, "rVol": 0.25, "rPan": 0.8,
+          "hourCurve": [[4, 0.0], [5.5, 1.0], [10, 0.6], [16, 0.5], [19.5, 0.9], [21, 0.0]], "weatherCurve": { "rain": [[0, 1.0], [0.5, 0.2]] } },
+        { "id": "waterfowl", "name": "Waterfowl off the shore", "clip": "adobe-marsh-waterfowl-ducks", "mode": "events", "vol": 0.4, "first": 20, "every": 55, "jitter": 20, "chance": 0.6, "maxLen": 9, "rPitch": 1, "rPan": 0.9,
+          "hourCurve": [[5, 0.0], [7, 1.0], [18, 0.8], [20, 0.0]] },
+        { "id": "moorings", "name": "Barges creaking at their moorings", "clip": "lotsofsounds-fs-145786", "mode": "events", "vol": 0.35, "first": 3, "every": 18, "jitter": 8, "chance": 0.7, "maxLen": 5, "rPitch": 1.5, "rVol": 0.3, "rPan": 0.6,
+          "weatherCurve": { "wind": [[0, 0.5], [1.5, 1.0]] } },
+        { "id": "splash", "name": "An oar or a fish", "clip": "lotsofsounds-fs-9508", "mode": "events", "vol": 0.3, "first": 11, "every": 24, "jitter": 12, "chance": 0.55, "rPitch": 2, "rVol": 0.4, "rPan": 1 },
+        { "id": "far-bell", "name": "A monastery bell across the water (stand-in)", "clip": "mixkit-meditation-bell-chime-3109", "mode": "events", "vol": 0.25, "speed": 0.8, "first": 30, "every": 150, "jitter": 40, "chance": 0.7, "rPan": 0.4,
+          "hourCurve": [[4.5, 0.0], [5.5, 1.0], [7, 0.0], [17.5, 0.0], [18.5, 1.0], [19.5, 0.0]] },
+        { "id": "night-shore", "name": "Crickets and frogs on the night shore", "clip": "fs-466955", "mode": "bed", "vol": 0.5, "loopXf": 3,
+          "hourCurve": [[5, 0.0], [19, 0.0], [21, 1.0], [4, 1.0]], "weatherCurve": { "rain": [[0, 1.0], [0.6, 0.3]], "wind": [[0, 1.0], [2, 0.4]] } },
+        { "id": "owl", "name": "An owl in the shore trees", "clip": "fs-486390", "mode": "events", "vol": 0.3, "first": 45, "every": 120, "jitter": 50, "chance": 0.5, "maxLen": 8, "rPan": 1,
+          "hourCurve": [[4, 0.4], [5, 0.0], [20, 0.0], [22, 1.0]] }
+      ]
+    },
+    {
+      "id": "xanadu.erehwon.bazaar",
+      "name": "Erehwon: the bazaar",
+      "biome": "erehwon-bazaar",
+      "space": 2.0,
+      "listens": ["zone.erehwon.bazaar", "world.hour", "weather.rain", "weather.wind"],
+      "tracks": [
+        { "id": "crowd", "name": "The crowd (stand-in: 15 s of plaza chatter; the gap is a Xanadu bazaar walla)", "clip": "dailysounds-crowd-chatter", "mode": "bed", "vol": 0.55, "loopXf": 2,
+          "hourCurve": [[5, 0.0], [7, 0.6], [10, 1.0], [13, 0.8], [17, 1.0], [20, 0.4], [22, 0.0]], "weatherCurve": { "rain": [[0, 1.0], [0.6, 0.35]] } },
+        { "id": "coins", "name": "Coins counted at a stall", "clip": "creatorassets-merchant-coins-clink", "mode": "events", "vol": 0.4, "first": 2, "every": 9, "jitter": 5, "chance": 0.7, "rPitch": 2, "rVol": 0.3, "rPan": 1,
+          "hourCurve": [[6, 0.0], [8, 1.0], [19, 1.0], [21, 0.0]] },
+        { "id": "smith", "name": "A coppersmith's hammer down the row", "clip": "lotsofsounds-fs-703642", "mode": "events", "vol": 0.3, "first": 8, "every": 35, "jitter": 15, "chance": 0.6, "maxLen": 7, "rPan": 0.7,
+          "hourCurve": [[6, 0.0], [8, 1.0], [12, 0.6], [14, 1.0], [18, 0.0]] },
+        { "id": "quern", "name": "Grain and spice ground on a quern", "clip": "lotsofsounds-fs-87980", "mode": "events", "vol": 0.3, "first": 14, "every": 40, "jitter": 20, "chance": 0.5, "maxLen": 6, "rPitch": 1, "rPan": 0.8,
+          "hourCurve": [[6, 0.0], [8, 1.0], [18, 0.4], [20, 0.0]] },
+        { "id": "cloth", "name": "Cloth unrolled on a counter", "clip": "kenney-weaver-cloth-rustle", "mode": "events", "vol": 0.35, "first": 5, "every": 12, "jitter": 6, "chance": 0.6, "rPitch": 2, "rPan": 1,
+          "hourCurve": [[7, 0.0], [9, 1.0], [19, 1.0], [20, 0.0]] },
+        { "id": "pack-beasts", "name": "Pack beasts on the cobbles", "clip": "lotsofsounds-fs-845090", "mode": "events", "vol": 0.3, "first": 20, "every": 45, "jitter": 20, "chance": 0.5, "rPitch": 1.5, "rPan": 1,
+          "hourCurve": [[5, 0.0], [7, 1.0], [18, 1.0], [20, 0.0]] },
+        { "id": "porters", "name": "Porters calling to clear the way", "clip": "lotsofsounds-fs-57204", "mode": "events", "vol": 0.3, "first": 25, "every": 70, "jitter": 30, "chance": 0.4, "rPitch": 1, "rPan": 1,
+          "hourCurve": [[6, 0.0], [8, 1.0], [17, 1.0], [19, 0.0]] },
+        { "id": "chimes", "name": "Chimes on a stall's awning", "clip": "lotsofsounds-fs-378429", "mode": "events", "vol": 0.2, "first": 10, "every": 50, "jitter": 20, "chance": 0.6, "maxLen": 10, "rPan": 0.6,
+          "weatherCurve": { "wind": [[0, 0.1], [0.8, 0.8], [2, 1.0]] } },
+        { "id": "rain", "name": "Rain on awnings", "clip": "adobe-weather-ambience-heavy-rain-downpour-splatty-01", "mode": "bed", "vol": 0.5, "loopXf": 2,
+          "weatherCurve": { "rain": [[0, 0.0], [0.15, 0.25], [0.7, 1.0]] } },
+        { "id": "braziers", "name": "Night braziers", "clip": "lotsofsounds-fs-363092", "mode": "bed", "vol": 0.3, "loopXf": 2,
+          "hourCurve": [[6, 0.0], [18.5, 0.0], [20, 1.0], [24, 0.7], [4, 0.4]], "weatherCurve": { "rain": [[0, 1.0], [0.5, 0.0]] } },
+        { "id": "night", "name": "Crickets in the empty rows", "clip": "nps-crickets", "mode": "bed", "vol": 0.35, "loopXf": 1,
+          "hourCurve": [[5, 0.0], [20.5, 0.0], [22, 1.0], [4, 1.0]] }
+      ]
+    }
+  ]
+}

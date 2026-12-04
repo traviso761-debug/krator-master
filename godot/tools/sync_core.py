@@ -41,6 +41,11 @@ PAIRS += [("kits/kits-manifest.json", "godot/data/kits/kits-manifest.json")]
 PAIRS += [(f"core/water/tide/{f}", f"godot/tests/water/{f}") for f in ("ktide.gd", "ktide_test.gd", "golden-tide.json")]
 # core/water/ext: KratorTsunami (WATER.tsunami) GDScript 4.7.2 twin, headless test and golden vectors
 PAIRS += [(f"core/water/ext/{f}", f"godot/tests/water/{f}") for f in ("ktsunami.gd", "ktsunami_test.gd", "golden-tsunami.json")]
+# core/audio: the directors' twins (KCUE, KSOUNDSCAPE, KMUSIC; PLAN.md step A7), their parity test and golden vectors, the records
+# they read, and krand.gd beside them (they preload it). The game's audio hosts preload them from res://tests/audio/.
+PAIRS += [(f"core/audio/{f}", f"godot/tests/audio/{f}") for f in ("kaudio_js.gd", "kcue.gd", "ksoundscape.gd", "kmusic.gd", "kaudio_test.gd", "golden-audio.json")]
+PAIRS += [(f"core/audio/data/{f}", f"godot/tests/audio/{f}") for f in ("soundscapes.json", "music.json", "events.json")]
+PAIRS += [("core/rand/krand.gd", "godot/tests/audio/krand.gd")]
 # Character data: godot/data/characters/ is now the SINGLE CANONICAL HOME (HTML character viewers are phasing out
 # in favor of res://character_lab.tscn). Sync character JSONs ONE-WAY from godot/data/characters -> core/charactermodels/data
 # so legacy scripts stay in step without ever overwriting Godot-saved peoples/props/posture/comments/kits.
