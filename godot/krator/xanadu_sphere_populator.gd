@@ -62,6 +62,22 @@ var _biome_root: Node3D = null
 var _biome_buckets: Dictionary = {}      # sub_id -> Node3D
 var _biome_templates: Dictionary = {}    # glb_path -> Node3D
 
+# THE LAKESIDE VILLAGES (fixed 2026-12-04; they were single boxes 180-320 m across, one wall a third of the frame from the
+# Erehwon quay): villages of HOUSES_PER_VILLAGE houses, each HOUSE_W m across (house scale, drawn metres: the same at 1:1
+# and under the 1:30 compression, where only the ground between villages is squeezed), seated on the host's drawn height
+# (height_at), kept off the water (coast_c_at >= HOUSE_DRY_M) and out of every real town's footprint (towns.json:
+# mount_r, at least TOWN_CLEAR_MIN_M), so no village stands in a town drawn 1:1 by its own scene
+const HOUSE_W := Vector2(6.0, 15.0)
+const HOUSE_WALL_H := Vector2(3.2, 6.0)
+const HOUSES_PER_VILLAGE := Vector2i(6, 16)
+const HOUSE_DRY_M := 25.0
+const TOWN_CLEAR_MIN_M := 2500.0
+const TOWNS_JSON := "res://data/xanadu-sphere/towns.json"
+var _towns_xz: Array = []                # [Vector2 host xz, clear radius m], read once from towns.json
+var _last_populate: Array = []           # [sub_id, center_xz, radius_m]: repopulate() re-seats on a vertical_exag change
+var last_xforms: Dictionary = {}         # MultiMesh name -> the transforms it was filled with (the headless renderer keeps none)
+var _last_houses: Array = []             # [xz, width, base y, ground lo, ground hi] per house of the last call (the test reads it)
+
 
 func _exit_tree() -> void:
 	for k: String in _biome_templates.keys():
@@ -159,6 +175,7 @@ func _fill_mm(mmi: MultiMeshInstance3D, xforms: Array[Transform3D], cols: Array[
 	if mmi == null or mmi.multimesh == null:
 		return
 	var mm := mmi.multimesh
+	last_xforms[mmi.name] = xforms.duplicate()
 	mm.instance_count = xforms.size()
 	for i: int in range(xforms.size()):
 		mm.set_instance_transform(i, xforms[i])
@@ -215,6 +232,43 @@ func _load_biome_template(glb_path: String) -> Node3D:
 	return n3
 
 
+## the drawn ground (the host's height_at: raw x vertical_exag), where every instance stands: the populator is a child of
+## the host, not of terrain_root, so it seats itself
+func ground_y(host: Node, wx: float, wz: float) -> float:
+	if host.has_method("drawn_height_at"):
+		return float(host.call("drawn_height_at", wx, wz))
+	return float(host.call("height_at", wx, wz))
+
+
+## the real towns' footprints, in the host's frame (towns.json pin_px through host.px_to_world)
+func _ensure_towns(host: Node) -> void:
+	if not _towns_xz.is_empty() or not host.has_method("px_to_world"):
+		return
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TOWNS_JSON))
+	if not (doc is Dictionary):
+		return
+	for t_any: Variant in ((doc as Dictionary).get("towns", []) as Array):
+		var t: Dictionary = t_any as Dictionary
+		var pp: Array = t.get("pin_px", []) as Array
+		if pp.size() < 2:
+			continue
+		var xz: Vector2 = host.call("px_to_world", float(pp[0]), float(pp[1]))
+		_towns_xz.append([xz, maxf(float(t.get("mount_r", 0.0)), TOWN_CLEAR_MIN_M)])
+
+
+func in_town_footprint(wx: float, wz: float) -> bool:
+	for tr: Array in _towns_xz:
+		if (tr[0] as Vector2).distance_to(Vector2(wx, wz)) < float(tr[1]):
+			return true
+	return false
+
+
+## re-seat on the host's current vertical_exag (the Vertical Contrast slider)
+func repopulate(host: Node) -> void:
+	if _last_populate.size() == 3:
+		populate_subregion(host, String(_last_populate[0]), _last_populate[1] as Vector2, float(_last_populate[2]))
+
+
 func _ensure_actual_biome_patches(host: Node, sub_id: String, center_xz: Vector2, radius_m: float, rng: RandomNumberGenerator) -> int:
 	if _biome_root == null:
 		return 0
@@ -223,6 +277,11 @@ func _ensure_actual_biome_patches(host: Node, sub_id: String, center_xz: Vector2
 		if b != null:
 			b.visible = (k == sub_id)
 	if _biome_buckets.has(sub_id):
+		# already placed: re-seat on the drawn ground (vertical_exag may have moved)
+		for ch: Node in (_biome_buckets[sub_id] as Node3D).get_children():
+			var n3 := ch as Node3D
+			if n3 != null:
+				n3.position.y = ground_y(host, n3.position.x, n3.position.z) + float(n3.get_meta("ground_off", 8.0))
 		return (_biome_buckets[sub_id] as Node3D).get_child_count()
 
 	var bucket := Node3D.new()
@@ -255,11 +314,14 @@ func _ensure_actual_biome_patches(host: Node, sub_id: String, center_xz: Vector2
 				continue
 			if want_shore and c_dist > 4500.0:
 				continue
-			var wy: float = float(host.call("raw_height_at", wx, wz))
+			if in_town_footprint(wx, wz):
+				continue
+			var wy := ground_y(host, wx, wz)
 			var inst := tmpl.duplicate() as Node3D
 			if inst == null:
 				continue
 			inst.name = ("Patch_%d_%d" % [spawned, placed]).validate_node_name()
+			inst.set_meta("ground_off", 8.0)
 			inst.position = Vector3(wx, wy + 8.0, wz)
 			inst.scale = Vector3.ONE * sc
 			inst.rotation.y = rng.randf() * TAU
@@ -271,6 +333,7 @@ func _ensure_actual_biome_patches(host: Node, sub_id: String, center_xz: Vector2
 
 func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m: float) -> Dictionary:
 	_ensure_layers()
+	_ensure_towns(host)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(sub_id) ^ 0x51A7AD0
 
@@ -320,11 +383,14 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 		var c_dist: float = float(host.call("coast_c_at", wx, wz))
 		if c_dist < 140.0:
 			continue
-		var wy: float = float(host.call("raw_height_at", wx, wz))
+		var raw_y: float = float(host.call("raw_height_at", wx, wz))
 		if float(host.call("_slope", wx, wz)) > 0.62:
 			continue
-		if wy > (1750.0 if is_erehwon else 4700.0):
+		if raw_y > (1750.0 if is_erehwon else 4700.0):
 			continue
+		if in_town_footprint(wx, wz):
+			continue
+		var wy := ground_y(host, wx, wz)
 		var sc := rng.randf_range(140.0, 290.0)
 		var yaw := rng.randf() * TAU
 
@@ -336,7 +402,7 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 		elif is_gihon and c_dist < 3200.0 and rng.randf() < 0.52:
 			xf_conifer.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.85, sc * 1.15, sc * 0.85)), Vector3(wx, wy + sc * 1.4, wz)))
 			cl_conifer.append(Color(0.76, 0.22, 0.12).lerp(Color(0.88, 0.42, 0.14), rng.randf()))
-		elif is_oidong or is_highrift or (is_erehwon and wy > 500.0 and rng.randf() < 0.45):
+		elif is_oidong or is_highrift or (is_erehwon and raw_y > 500.0 and rng.randf() < 0.45):
 			if is_highrift and rng.randf() < 0.28:
 				xf_blossom.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc * 0.95, sc * 0.75, sc * 0.95)), Vector3(wx, wy + sc * 0.65, wz)))
 				cl_blossom.append(Color(0.88, 0.66, 0.22).lerp(Color(0.86, 0.36, 0.52), rng.randf()))
@@ -352,34 +418,91 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 			cl_trunk.append(Color(0.30, 0.22, 0.15))
 		placed_trees += 1
 
-	var bldg_budget := 240
+	# villages: a centre on dry, gentle ground out of every town's footprint, then HOUSES_PER_VILLAGE houses round it at
+	# house scale; each house's walls run from below its lowest corner on the drawn ground, so none floats on a slope
+	var village_budget := 24
+	var want_shore := is_erehwon or is_gihon
+	var villages := 0
 	var placed_b := 0
-	for _j: int in range(bldg_budget * 8):
-		if placed_b >= bldg_budget:
+	_last_houses.clear()
+	for _j: int in range(village_budget * 12):
+		if villages >= village_budget:
 			break
 		var ang := rng.randf() * TAU
 		var rad := rng.randf_range(0.08, 0.70) * radius_m
-		var wx := center_xz.x + cos(ang) * rad
-		var wz := center_xz.y + sin(ang) * rad
-		var c_dist: float = float(host.call("coast_c_at", wx, wz))
-		var want_shore := is_erehwon or is_gihon
-		if want_shore and (c_dist < 100.0 or c_dist > 3200.0):
+		var vx := center_xz.x + cos(ang) * rad
+		var vz := center_xz.y + sin(ang) * rad
+		var c_dist: float = float(host.call("coast_c_at", vx, vz))
+		if want_shore and (c_dist < HOUSE_DRY_M + 40.0 or c_dist > 3200.0):
 			continue
 		if not want_shore and c_dist < 150.0:
 			continue
-		if float(host.call("_slope", wx, wz)) > 0.46:
+		if float(host.call("_slope", vx, vz)) > 0.46 or in_town_footprint(vx, vz):
 			continue
-		var wy: float = float(host.call("raw_height_at", wx, wz))
-		var hsc := rng.randf_range(180.0, 320.0)
-		var yaw := rng.randf() * TAU
-		xf_wall.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(hsc, hsc, hsc)), Vector3(wx, wy + hsc * 0.34, wz)))
-		cl_wall.append(atitlan_walls[rng.randi() % atitlan_walls.size()])
-		xf_roof.append(Transform3D(Basis(Vector3.UP, yaw + PI * 0.25).scaled(Vector3(hsc * 1.15, hsc, hsc * 1.15)), Vector3(wx, wy + hsc * 0.90, wz)))
-		cl_roof.append(roof_cols[rng.randi() % roof_cols.size()])
-		if want_shore and c_dist < 900.0 and rng.randf() < 0.35:
-			xf_jetty.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(hsc * 1.1, hsc * 0.7, hsc * 1.3)), Vector3(wx, wy + 18.0, wz)))
-			cl_jetty.append(Color(0.46, 0.32, 0.20))
-		placed_b += 1
+		var n_houses := rng.randi_range(HOUSES_PER_VILLAGE.x, HOUSES_PER_VILLAGE.y)
+		var spread := 18.0 + 6.0 * float(n_houses)
+		var mine: Array[Vector3] = []          # x, z, radius of each house placed in this village
+		for _h: int in range(n_houses * 6):
+			if mine.size() >= n_houses:
+				break
+			var ha := rng.randf() * TAU
+			var hr := sqrt(rng.randf()) * spread
+			var hx := vx + cos(ha) * hr
+			var hz := vz + sin(ha) * hr
+			var w := rng.randf_range(HOUSE_W.x, HOUSE_W.y)
+			var d := w * rng.randf_range(0.6, 0.85)
+			var foot := 0.5 * Vector2(w, d).length()
+			var clash := false
+			for o: Vector3 in mine:
+				if Vector2(o.x - hx, o.y - hz).length() < o.z + foot + 3.0:
+					clash = true
+					break
+			if clash or in_town_footprint(hx, hz):
+				continue
+			if float(host.call("coast_c_at", hx, hz)) < HOUSE_DRY_M + foot:
+				continue
+			var yaw := rng.randf() * TAU
+			var bx := Vector3(cos(yaw), 0.0, -sin(yaw)) * (0.5 * w)
+			var bz := Vector3(sin(yaw), 0.0, cos(yaw)) * (0.5 * d)
+			var g_lo := INF
+			var g_hi := -INF
+			for cx: float in [-1.0, 1.0]:
+				for cz: float in [-1.0, 1.0]:
+					var p := Vector3(hx, 0.0, hz) + bx * cx + bz * cz
+					var g := ground_y(host, p.x, p.z)
+					g_lo = minf(g_lo, g)
+					g_hi = maxf(g_hi, g)
+			var base := g_lo - 0.4
+			var wall_h := rng.randf_range(HOUSE_WALL_H.x, HOUSE_WALL_H.y) + (g_hi - base)
+			var roof_h := 0.32 * w
+			xf_wall.append(Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(w, wall_h / 0.72, d / 0.85)), Vector3(hx, base + 0.5 * wall_h, hz)))
+			cl_wall.append(atitlan_walls[rng.randi() % atitlan_walls.size()])
+			# the roof prism: a 4-sided cone turned 45 degrees, its square base 1.16 across, eaves 10% over the walls
+			xf_roof.append(Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(w * 1.1 / 1.16, roof_h / 0.48, d * 1.1 / 1.16)) * Basis(Vector3.UP, PI * 0.25),
+				Vector3(hx, base + wall_h + 0.5 * roof_h, hz)))
+			cl_roof.append(roof_cols[rng.randi() % roof_cols.size()])
+			mine.append(Vector3(hx, hz, foot))
+			_last_houses.append([Vector2(hx, hz), w, base, g_lo, g_hi])
+			placed_b += 1
+		if mine.size() < 3:
+			continue
+		villages += 1
+		# a jetty or two where the village meets the water: from the shore point down the coast field's gradient, 2 m wide
+		if want_shore and c_dist < 600.0:
+			var e := 40.0
+			var gx: float = float(host.call("coast_c_at", vx + e, vz)) - float(host.call("coast_c_at", vx - e, vz))
+			var gz: float = float(host.call("coast_c_at", vx, vz + e)) - float(host.call("coast_c_at", vx, vz - e))
+			var dir := -Vector2(gx, gz).normalized()
+			if dir.length() > 0.5:
+				var sp := Vector2(vx, vz) + dir * maxf(c_dist, 0.0)
+				for _k: int in range(rng.randi_range(1, 2)):
+					var off := Vector2(-dir.y, dir.x) * rng.randf_range(-20.0, 20.0)
+					var ln := rng.randf_range(12.0, 26.0)
+					var mid := sp + off + dir * (0.5 * ln - 2.0)
+					var jy := maxf(ground_y(host, (sp + off).x, (sp + off).y), 0.0) + 0.9
+					xf_jetty.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)).scaled_local(Vector3(2.2 / 0.42, 0.4 / 0.18, ln / 2.2)), Vector3(mid.x, jy, mid.y)))
+					cl_jetty.append(Color(0.46, 0.32, 0.20))
+	_last_populate = [sub_id, center_xz, radius_m]
 
 	_fill_mm(_mm_canopy, xf_canopy, cl_canopy)
 	_fill_mm(_mm_conifer, xf_conifer, cl_conifer)
@@ -393,5 +516,6 @@ func populate_subregion(host: Node, sub_id: String, center_xz: Vector2, radius_m
 		"actual_biome_patches": actual_patches,
 		"trees": placed_trees,
 		"buildings": placed_b,
+		"villages": villages,
 		"jetties": xf_jetty.size(),
 	}

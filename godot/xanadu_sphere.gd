@@ -79,6 +79,7 @@ var fx: KratorAtmosFx = null
 var cam: Camera3D = null
 
 var terrain_root: Node3D = null
+var _mesh_step := 2                      # the terrain mesh's sample step (the --step argument); drawn_height_at reads it
 var terrain: MeshInstance3D = null
 var terrain_mat: ShaderMaterial = null
 var terrain_body: StaticBody3D = null
@@ -363,6 +364,37 @@ func height_at(wx: float, wz: float) -> float:
 	return raw_height_at(wx, wz) * vertical_exag
 
 
+## the height of the terrain mesh as drawn: its triangles (every _mesh_step-th sample, split a-b-c / b-d-c, the b-c
+## diagonal) times vertical_exag. height_at interpolates the 2 km samples bilinearly and differs from the drawn ground by
+## up to hundreds of metres inside a step-2 cell; whatever must stand on the ground seats on this
+func drawn_height_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2:
+		return 0.0
+	var st := maxi(_mesh_step, 1)
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var gxm := int((_nx - 1) / st)
+	var gzm := int((_nz - 1) / st)
+	var cx := mini(int(fx / float(st)), maxi(gxm - 1, 0))
+	var cz := mini(int(fz / float(st)), maxi(gzm - 1, 0))
+	var x0 := mini(cx * st, _nx - 1)
+	var x1 := mini((cx + 1) * st, _nx - 1)
+	var z0 := mini(cz * st, _nz - 1)
+	var z1 := mini((cz + 1) * st, _nz - 1)
+	var tx := clampf((fx - float(x0)) / maxf(float(x1 - x0), 1.0), 0.0, 1.0)
+	var tz := clampf((fz - float(z0)) / maxf(float(z1 - z0), 1.0), 0.0, 1.0)
+	var ha := _heights[z0 * _nx + x0]
+	var hb := _heights[z0 * _nx + x1]
+	var hc := _heights[z1 * _nx + x0]
+	var hd := _heights[z1 * _nx + x1]
+	var h: float
+	if tx + tz <= 1.0:
+		h = ha + (hb - ha) * tx + (hc - ha) * tz
+	else:
+		h = hd + (hc - hd) * (1.0 - tx) + (hb - hd) * (1.0 - tz)
+	return h * vertical_exag
+
+
 func _build_sky_and_atmos() -> void:
 	sky_node = KratorSky.new()
 	sky_node.name = "KratorSky"
@@ -415,6 +447,7 @@ func _build_terrain_and_collider() -> void:
 
 	# Fast direct ArrayMesh terrain build (~50 ms) paired with pre-baked KCOAST signed-distance contour texture
 	var step := maxi(1, int(_arg("step", "2")))
+	_mesh_step = step
 	var gx := int((_nx - 1) / step) + 1
 	var gz := int((_nz - 1) / step) + 1
 	var n_v := gx * gz
@@ -509,10 +542,12 @@ func _build_terrain_and_collider() -> void:
 	terrain.material_override = terrain_mat
 	terrain_root.add_child(terrain)
 
-	# Attach MultiMesh flora & lakeside village populator under terrain_root
+	# The MultiMesh flora & lakeside village populator, on the host (not under terrain_root): it seats every instance on
+	# drawn_height_at (the terrain mesh's triangles x vertical_exag) itself, so its houses and trees keep their own proportions (under terrain_root's
+	# vertical_exag they stood 1.45x too tall); the Vertical Contrast slider re-seats it (repopulate)
 	populator = PopulatorScript.new()
 	populator.name = "XanaduSphereFloraAndVillages"
-	terrain_root.add_child(populator)
+	add_child(populator)
 
 	# Volumetric HeightMapShape3D collider (zero ConcavePolygonShape3D!)
 	var hm_step := 4
@@ -959,6 +994,8 @@ func _build_tuner_hud() -> void:
 		if terrain_root != null:
 			terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
 		_sync_shader_uniforms()
+		if populator != null:
+			populator.call("repopulate", self)
 	)
 	_sl_sat = _add_slider(vb, "Dream Saturation", 0.6, 1.85, dream_saturation, 0.02, func(v: float) -> void:
 		dream_saturation = v
