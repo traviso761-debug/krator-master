@@ -2401,6 +2401,12 @@ For every generated image, write the exact prompt into the batch file's `_source
 - Every cut-out (card, wing, sprite) is asked for on solid flat bright magenta (#ff00ff), and the prompt says so in full:
   "no magenta, pink or purple anywhere in the subject; no grey or white background". (2026-10-06: four sheets came on grey and
   had to be keyed by hand.)
+- **Merges renumber `PROMPTS-NEEDED.md`'s sections** (godot-unity's 74-76 became 88-90 because integration-4 used 74-87): the
+  count line names both histories. A delivered set not marked delivered leaves a stale "owed" entry that survives merges: take
+  Stage 8's record exactly. (2026-12-03 sweep.)
+- **"Every packed texture family is sampled" fails on a port branch** until it takes Stage 8's per-page pack cut
+  (`page-packs.json`, `tools/textures/page_pack.py`). After merging, re-record page packs per page or station; never hand-edit
+  the baseline. (2026-12-03 sweep.)
 
 ## Open decisions
 

@@ -179,6 +179,9 @@ draws only the towns that have one (2026-11-12).
 
 41l is a fragment of its own (opt-in: a build that lists it); 41t was folded into 41 at Stage 8 B7 (2026-11-24, T24).
 
+**A new region in `openworld/SITES.json` makes every region page that lists `SITES.json` stale** (2026-12-03 sweep), though
+only their `build-inputs.json` changes: plan the rebuilds with the row.
+
 **Bridges** (2026-11-11; `42b` plans, `88b` draws; `tools/tests/test_bridges.py`). A region opts in with
 `SITE_SPEC.bridges` (`true` or the planner's options: `{culture, clear, approach, ...}`). Every road and link it lays is
 then bridged where it crosses a named river:

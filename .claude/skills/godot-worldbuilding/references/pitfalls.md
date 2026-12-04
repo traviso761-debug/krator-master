@@ -124,3 +124,55 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 ## 21. Indoor Fixture Visual Layers (`layers = 3`) & Multi-Worktree Git Hygiene
 - **Indoor Fixture Lighting (`layers = 3`)**: Monastery, citadel, and building interior setpieces/stations placed in Godot scenes must set `visual_instance.layers = 3` (lit by both outdoor sun layer `1` and indoor `KInteriorsLight` layer `2`) so recessed vaults never render pitch-black.
 - **Multi-Worktree Cleanup Safety**: Before removing any Git worktree (`git worktree remove`), check merge ancestry (`git branch -a --contains HEAD`) and uncommitted files (`git status --porcelain`). If a worktree shows massive `D `/`??` counts from a wiped `.git/worktrees/<wt>/index` or ` M` on `.glb`s from post-commit `.gitattributes` `filter=lfs` rules, restore the index (`git read-tree HEAD`) and verify `git cat-file blob HEAD:<path> == disk_bytes` before removal, unlink only verified `.uid` sidecars so standard `git worktree remove` enforces cleanliness, and preserve local `refs/heads/*` branch refs.
+
+## 22. Headless Tests, GUI Input & Git-Ignored Test Data (`godot/tests/*.gd`; sweep 2026-12-03)
+- **GUI clicks miss in headless tests**: headless windows are `64x64` and ignore `root.size`. Set `root.content_scale_size = Vector2i(1600, 900)`, `content_scale_mode = CANVAS_ITEMS`, `content_scale_aspect = IGNORE`, then `root.push_input(ev, true)` (`tests/party_spawn_test.gd`, `esper_mouse_test.gd`).
+- **A panel looks dead**: a full-rect `MOUSE_FILTER_PASS` catcher on a higher `CanvasLayer` (`party_hud.gd`, layer 20) takes every click before the spawn panel (layer 6). Put clickable panels above the HUD's layer.
+- **Mouse look dead over panels**: `_unhandled_input` alone is swallowed by any panel under the cursor. Start the drag on press in `_unhandled_input`, follow motion and release in `_input`, capture the mouse while dragging (`esper.gd`).
+- **`_ready` never runs / `position` read on Nil**: a node added to a host not yet in the tree gets no `_ready` (`_marker` made in `_ready`). Adding the host to root inside `_initialize` enters the tree only on the first frame: wait one frame.
+- **Tests that pick "first in the list" or "last standing" break** when a party member or a supply item with a new `kind` is added. Pick by side or name.
+- **Headless shots of a town**: let the clock run a few minutes so citizens reach their seats; follow a proven test path (the Rigo test's 10:00 setup).
+- **Test data is git-ignored**: character pieces and kit packs must be hard-linked in (`godot/tools/link_pieces.py`; the full 79 kit packs are in `krator-stage8\godot\data\kits`, not `krator-integration-2`; the union of `krator-garments` then `krator-stage8` is ~32k files; the Bus Wizard's pieces were only in `bowl-site-plans`). Without the pieces, figure tests **skip**: many "Godot passes" were load/parse only. A test wanting box townsfolk (`esper_test`) failed because rebuilt kit packs no longer hold them: check a pack's contents before blaming the code.
+- **Switching to a baseline commit to compare tests leaves the class cache stale**: run `--headless --path godot --import` again.
+- **`captives_test.gd` hangs headless when a session's shell starts it** (6.5 h and 29 min on 2026-12-03, stopped by PID): run it under a timeout.
+
+## 23. Frame Budget: Double Posing, Citizen Scans & Crowd Knobs (`skywatch.gd`, `sim_crowd.gd`; sweep 2026-12-03)
+- **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready.
+- **Measure scripts first**: Battered Isle's cost was scripts, not GPU (GPU 3-12 ms, p95 31-54 ms; after the fix 8.8-15.0 ms on the RTX lane). The perf test prints a per-frame breakdown; `skywatch.gd --perf-after-load=<s>` with `_pmark(key)` gives a per-part budget (found the crowd pool using 2/3 of every frame). Compare per-part script ms (`perf_us`), not total fps: frame times drift with other sessions' CPU load.
+- **Never scan all citizens (5,000) per frame or per panel refresh**: the host panel read town status 5x a second (now 1x); cache lookups such as hero-to-citizen.
+- **Far heroes' feet slid**: far/off-screen heroes update every 4th frame with cloth held, and the clip step was clamped to 0.05 s. Play long steps in 0.05 s slices (FIXED).
+- **Crowd knobs, per host**: `cloth_hero_dist = 0` and `near_ik_max = 8` took Skywatch's crowd step from 26-29 ms to ~2 ms (17 to 42-44 fps at noon); crowd dressing 3-4x faster in 90469e997.
+- **Benches vanished inside rooms** (FIXED 962a13c76): a town furniture `MultiMesh` drawn as one is culled by its centre. Split it into 40 m cells.
+- **Loading screens**: `krator/load_screen.gd` + `scene_loader.gd` (`loading.tscn`) run one step per frame and await 2 frames before each blocking step; a scene declaring `LOAD_STEPS` + `_load_step(id)` is staged; `ResourceLoader.load_threaded_request` drives the files bar. Pages without `LOAD_STEPS` show one "Building" step.
+
+## 24. Sim Layer Clocks, Carts & Vehicle Spacing (`sw_sim_layer.gd`, `es_sim_layer.gd`; sweep 2026-12-03)
+- **Walkers walk in place under a held sky clock** (`clock_rate 0`, `moving = true` mid-path): gate the drawn "moving" on the sim clock having advanced this frame (`es_sim_layer.gd` `time_moves`).
+- **Skywatch re-snaps the whole sim** (`jump_to_clock`) when the sky moved >12 min since the last frame: a test or shot that sets the clock must also set `sim._last_sky_abs_min`.
+- **Idle carts crept**: one field for "trip ends" and "wait until" (`travel_end_min`). Keep the drawn arrival (`arrive_min`) apart from the state-machine timer.
+- **Carts teleported on arrival**: the route ended at the depot's road node while the cart is drawn in a bay 10-45 m away. Route into the bay (`_route_cart`, `_bay_way`).
+- **100 m vehicle jumps**: a spacing pass moved a vehicle to the nearest free slot. Vehicles in opposite lanes or parked side by side don't conflict: test lateral offset (`_veh_conflict`).
+- **Probes**: `tests/skywatch_bays_probe.gd` rays every approach leg at 0.6 m and 1.5 m; `tests/skywatch_vehicles_probe.gd` counts units moving >6 m between 3 s looks (teleports).
+- **Cargo seats**: `_cargo_seat()` derives a vehicle's bed from its mesh (level-face area per 3 cm bin) instead of a hand-set `cargo_pos`.
+- **Draft beasts wear every pack**: fauna models show every `Slot_Tack_*` mesh at once; hide them on a harnessed beast. Fixed in Skywatch only (`_spawn_draft_beast_instance`); open in other hosts that duplicate the `fauna_rigged` protos.
+- **Twin sims roll the same**: `krator/crime.gd` `hash01` matches `core/simulation/77-sim-6-crime.js` value for value.
+- **Balance tests must bracket the threshold**: the coffer (288 kg) is above one sister's lift (199 kg) and below the pair's (338 kg).
+- **Test pay-outs directly**: the Kamal raid test's town broke the raid, so the pay-into-pack code never ran.
+
+## 25. Combat, Party & Items (`kcombat_*`, KCaptives, party hosts; sweep 2026-12-03)
+- **One owner per phase for `fighter_down`**: the knock-out/waking step and KCaptives' fallen both reacted. The fight owns it while it runs, KCaptives' `keeper` after (eba6bda84). Check every host that listens to combat signals (esper, battered port).
+- **A fallen fighter stood back up** (FIXED 12-02): a blow already landed resolved later. Close pending blows on fallen fighters. A test that "passes on luck" means check the edit applied (an Edit with mismatched indentation silently didn't).
+- **"Previously freed instance"** (FIXED 12-03): a raider freed from memory (one being carried too) stopped end-of-fight handling. Purge freed bodies.
+- **Hotkey clashes**: P was the polity key in all eight settlements; check clashes across settlements before binding.
+
+## 26. Battered Port Sites: Yards, Quays & Moved Lots (`settlements/battered-port`; sweep 2026-12-03)
+- **Rock-cut yards live in the shared site formula**, so the web page and the Godot ground match; `test-bp-town.js` checks each building sits on its yard.
+- **`clearOfWays` slid the docks 100 m along the quay ways** and put berthed ships inside moved quays. Quays are walls cut into the bench: exempt them.
+- **Moved lots carry `movedFrom`**, and bakes must pass it through (the lot copy had dropped it). Sim place lookups follow it; the remap in `60-bp-sim.js` applies only to named places (FIXED).
+- **Run the page verify on a port too**: it found inside-out roads (FIXED).
+
+## 27. Open as of 2026-12-03
+- Skywatch builds in one blocking 88-116 s pass (town 21-27 s, sim 19-21 s, citadel 4-17 s, figures 9-11 s): bake town and citadel to `.scn` at build time, threaded load, distance-sliced pieces. The first seconds spike `sim.vehicles` to 95-124 ms: build caravaneer figures and cargo props in the "sim" load step. Esper is ~20 s to first frame.
+- With `sim_crowd.far_mesh_dist = 22`, `skywatch_test`'s summit E check finds no talkable person after a camera hop (`sim_crowd.gd` `_far_swap`, `npc_talk.gd:356`): force the pool reassign on a big viewer jump.
+- `skywatch_unrest_test` "eases back over some days" fails (grumble 35/100), already at 9a8597cdf (`_tick_unrest`, `unrest.relieve`/`pushback`).
+- Esper's `party_test` fails at line 316 with `godot-unity`'s ground; `seats_test` (4) and `godot_native_kits_test` (2) fail on `godot-unity`'s tip, likely git-ignored data.
+- Party Yard looted clothing stays drawn; Esper's fallen leave no lootable bodies; NPC thieves are not wired to KCrime; Esper's carry-the-fallen shot works ~50% of runs (party members often down).

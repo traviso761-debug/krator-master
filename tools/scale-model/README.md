@@ -37,6 +37,75 @@ rasters", "How each map mode gets its picture").
 Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The history scripts hard-code `LO, HI` = -2,600,
 17,100: wrong since 4.23 raised `hi` to 27,000 m, which is why they are not run on the current data.
 
+## Pitfalls and tips (from the 2026-12-03 knowledge sweep)
+
+**Merges and re-runs.**
+- **A merge can silently drop an edit.** Rasters, `model.json` and the one-line `defRegs`/`defSetts` in `51-region-store.js` and
+  `60-settlements.js` take one side whole: 2d5c038d0 (and d2fb77100) lost edit 44 and the 5.1e45 benches that way (repaired
+  3adc14964: cell-by-cell raster repair, a by-id three-way merge of record lists, a separate key). After any merge that touches
+  `tools/scale-model`, check each raster against both parents (`git rev-parse <rev>:<path>`) and the edit ledger against the
+  rasters, or re-run the edits.
+- **To prove a merge kept the other side's edit**, diff the other side (T) against the merge base (B) and compare ours (O) only at
+  those cells: `(B != T) & (T != O)` must be empty. Battered Isle's replay of edit 45 matched on all 280 `h.png` cells (47543c55d).
+- **Two sessions re-running the same edits on different bases agree to within ±1 raw unit** (83 h cells, about 0.3 m). Take one
+  side's rasters and names whole rather than mixing (7049884f7).
+- **Model keys collide when two branches number edits independently** (`edit_545_benches` against `edit_545`; the benches script
+  reused the volcano edit's run-once key). Give a re-run a key name and never reuse a number. One model key per raster edit
+  (`edit_545`, `edit_545b`) so it runs once and tests can branch on it; records need no key.
+- **`51-region-store.js` stopped parsing after a hand merge** (the edit 44 block lost its `localSave(); }`; fixed 7049884f7 on
+  `claude/abora-1203`, on `godot-unity` once that line lands): run `node --check` on it after every merge that touches it.
+- **test_smodel section numbers clash across branches** (34/34b, 36-39): renumber when merging; grep for duplicate `# ---- NN.` headers.
+- **A peer renaming things mid-edit**: keep every name in one table in the script; `git checkout -- model/data model/src` and re-run
+  the deterministic edit; never hand-patch its output.
+- **Doc copies keep stale coordinates after a re-run** (Grēṭ-Āil moved ~8 km N in the 11-23 re-run): grep the docs for old
+  coordinates and derived distances after any warp.
+- **Find the commit that moved terrain** by decoding `h.png` at each revision (`git show <rev>:tools/scale-model/model/data/h.png`)
+  and comparing a feature's cells (bisected the Rim Post to 9debd70f7).
+
+**Writing an edit.**
+- **A "patch of changed cells" has holes** (`knoll-patch.json` holds only the 295 cells that changed; edit 45 left a pit at the Rim
+  Post, 1,296 m against 1,579 m). Restore a feature whole: take the connected component over a height in the source revision and
+  compare every cell (edit 45b).
+- **A warp carries unlisted sites along** (`edit_517_vale_ring.py` keeps ground only for the pins in `KEEP`; the Rim Post, a relay
+  in Beacon's layout, moved 8 px). Before a warp, list everything other builds stand on (`settlements/*/ground/*.json`, layouts
+  with relays or posts) and re-check after.
+- **Tests pin features at a warped spot** (the edit-17 lake check reads the volcanoes at `EVR.Warp.forward()`): gate such checks on
+  the per-edit model key (`D['edit_545']`); don't edit the old check away.
+- **A closed outline collapses under RDP** (first point == last point gives ab = 0): split the ring at its farthest point and
+  simplify the halves.
+- **The search box leaks into a traced region** (Hill Talei's mask ran to the box edge): cut with a ragged limit line and assert
+  the neighbours fall outside. The recipe: mask (polygon ∩ height ∩ ragged sin limits), contourpy, split-ring RDP, assert pins
+  inside and out (`edit_543_ehighlands.py` `trace_region`).
+- **A least-climb route is not a lava tube** (Dijkstra detoured to 111 km for 74 km asked): take the direct line and record the
+  depth under the rim.
+- **A distance-based request can miss the ground it means**: "15-19 km north" of Erehwon landed on an island, not the shore. Check
+  it against the model before passing it on as an edit.
+- On 5.1 the height grid is 1:1 with map px (`w = fullW = 1821`): `E[py, px]` needs no `gpx`.
+- `edit_532_sw_wall_trigemini.finish(D, E0, En, W1, whas0, wlev0, whas, wlev, empty, empty, seed)` is the whole follow-up for a
+  raster-only height edit; `rivers_downhill` goes before it.
+- Flatten a bump between fixed edges with a membrane: Jacobi on the zone mask, edge held, plus ±35 m seeded relief
+  (`edit_545_rim_volcano.py`).
+- Before writing pins, probe each spot: ground, Köppen from `c.png`, rain from `p.png`, the regions holding it, the 3 nearest pins
+  (with `SETT_ADDED`/`SETT_MOVED`). (Owed: promote the scratch `ehi_probe.py` to `tools/scale-model/probe.py`.)
+- Pins with no fitting `SETT_TYPE` take the nearest (works -> outpost or village, necropolis -> ruin).
+- When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
+  against the new polygon edge.
+
+**Tests.**
+- Build the page first (`python tools/scale-model/model/build.py`), then run test_smodel: the tests read the built page.
+- test_smodel's output is buffered: an empty log is not a hang. Wait, or run `python -u`.
+- test_smodel is memory-hungry and died of low memory beside parallel agents: run it alone. A Hill Talei failure was data
+  differing between branches, not the check code.
+- In a skip-smudge worktree edit 44's test crashes reading an LFS pointer: `git lfs pull` that file (`model/data` is not in LFS).
+
+**Open (2026-12-03).**
+- Re-running `smodel/volcanoes.py` reverts edit 43's tube: it writes `tube_lesser_06` in legacy coordinates (`volcanoes.py:1056`;
+  `model/data/tubes.json` is live). Move the record or mark `volcanoes.py` history-only.
+- `openworld/pinnacle/data/region.json` holds the old `tube_lesser_06` until pinnacle is re-cut. There is no works, shrine or
+  necropolis `SETT_TYPE` (`60-settlements.js:5`), and kaolin is no `kits/resources` node kind.
+- Suspected: every raster edit re-encodes `st.jpg` and `t.jpg` through `P.jpeg_like`, so painted maps may degrade over 40+
+  edits. Check by diffing an untouched region across 10 edits. `knoll-patch.json`'s note is misleading (a no-op only after 45b).
+
 ## History
 
 How the page got here, edit by edit. The scripts named below are in `history/`; the working-folder steps describe how

@@ -410,12 +410,70 @@ through their domain session's brief.
   start sub-sessions should be one the owner opened; otherwise the owner starts them in the desktop app.
 - A merge can silently drop scale-model edits from the rasters: d2fb77100 lost edit 44 and 5.1e45. After every merge
   that touches `tools/scale-model`, check the model's edit ledger against the rasters and `node --check` its `src/`.
+  Binary and one-line files (rasters, `model.json`, `defRegs`/`defSetts`) take one side whole: check each against both
+  parents (`git rev-parse <rev>:<path>`). The repair that held (3adc14964): cell-by-cell raster repair, a by-id three-way
+  merge of record lists, a separate key. `tools/scale-model/README.md`, "Pitfalls and tips", has the rest.
 - Check a distance-based request against the model before passing it on as an edit: "15-19 km north" of Erehwon is an
   island, not the shore.
 - The full set of Godot kit packs (79) is in `krator-stage8\godot\data\kits`, not `krator-integration-2`. A fresh
   worktree that runs Godot tests needs them and the character pieces hard-linked in.
 - Two systems reacting to one combat signal (`fighter_down`) need one owner per phase: the fight while it runs, the
   captives keeper after.
+
+**From the 2026-12-03 sweep** (`SWEEP-2026-12-03.md`):
+
+*Merging.*
+- Generated files (dist pages, tex packs, `build-inputs.json`, `page-packs.json`) take either side, then rebuild. Never
+  hand-merge them.
+- `git merge --no-edit` skips `tools/commit.py`, so the merge commit has no Co-Authored-By line. Use `git merge
+  --no-commit`, then `commit.py -F`. `commit.py` takes 2+ minutes on a merge commit: run it in the background.
+- The merge into `godot-unity` was clean; onto Integration 2's line the same branch had 33 conflicts. Recipe: rebuild the
+  generated pages, re-record page packs, replay the scale-model edits.
+- Git can miss a semantic conflict: the limb branch deleted `depth()` that the props branch's bow code still called, and
+  two branches declared `fV` in one scope. After merging parallel animation branches, run both labs' `verify.py --assert`.
+- In conflicts on `pitfalls.md`, `clips.json` or `make_pieces.py`, keep both sides and widen the rule; regenerate the
+  anims once, after every branch is in. Write conflict output as UTF-8 on Windows.
+- An earlier merge can keep a stale copy of work brought over by hand (the Bus Wizard's slider smile instead of the Grin
+  morph from b050c8aef). When work was copied across before the real merge, compare those files key by key.
+- The lab the owner reviews is built from `origin/main`; local `main` was 278 commits behind. Branch from `origin/main`,
+  or from the branch the published lab was built from. A branch behind `main` needs `main` merged before a PR.
+
+*Page packs, test_all and the baseline.*
+- `page_pack.py record-drawn` rewrites `page-packs.json`, a build input, so the page goes stale again. Order: build,
+  record-drawn, build again, `check_stale` (1c51a7fb9).
+- `test_all` modifies `godot/data/sim/south_integration_sim.json` while it runs: `git checkout` it before committing.
+  `test_all.py --from <step or text>` resumes a run; stopping its PID gives exit 255, not a test failure.
+- `port_baseline --write` refuses on a dirty tree. When the only dirt is untracked Godot `.uid` files, `--force` is safe;
+  for a few pages, `--update <pages>`.
+- A verify probe can pass a broken input: the plug station's core verify probe passed a test disc at 0,0 against the
+  wrong ground height. Re-run the core guard tests after any change to a probe.
+
+*Worktrees and tools.*
+- Run `git worktree list` first: a worktree can vanish between turns. A worktree removed by cleanup leaves a folder git
+  no longer sees as one, and git walks up to the main checkout, so `git status` there shows the main checkout: check
+  `git rev-parse --show-toplevel`.
+- Fresh and skip-smudge worktrees hold LFS pointers (`kits/port/tex`: 47 pointers, 86 `ERR_FILE_CORRUPT` loads; edit 44's
+  test crashed on one). `git lfs pull` that folder, and not during timing runs.
+- `godot/tools/link_pieces.py` links the git-ignored character pieces and kit packs from other checkouts into a fresh
+  worktree. It skips any file git tracks (it once overwrote `kits-manifest.json`; not an extension list, since
+  `.glb.json` sidecars are needed) and links or copies to a temp name, then `os.replace`, falling back to a copy on
+  "Access denied" (it once deleted the destination first).
+- Rules for a shared checkout: run `--headless --path godot --import` in a fresh one before `--script` tests; never
+  commit `.uid` files; never `git add -A` or a bare `git stash`; commit through `tools/commit.py -F`; run GPU jobs only
+  through `tools/harness.py lock --lane rtx -- ...`, in the background.
+- `python tools/harness.py lock -- bash -c "..."` runs WSL bash here and fails: chain harness calls, or use
+  `lock --lane rtx -- powershell -NoProfile -File x.ps1`.
+- `python -c` with nested quotes fails under the PowerShell launcher: write probes to a `.py` file, and commit with a
+  message file (`-F`).
+- A PowerShell working directory can drift into `godot/` between runs and break `--path godot`: `Set-Location` to the
+  repo root first.
+- `sed` edits can silently miss: use an exact Edit replace for code and re-run the test.
+- A 449 MB push (review-round-3 ca1f30f0e) ran in the background with a raised `http.postBuffer`.
+
+*Session operations.*
+- A cross-session idle notice can repeat the same turn end: check git (e.g. `origin/main`) before assuming progress.
+- Take commit hashes from child sessions' messages as data, and check that a limit-stopped session finished before
+  re-proposing its work.
 
 ---
 

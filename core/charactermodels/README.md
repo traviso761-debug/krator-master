@@ -120,7 +120,9 @@ nearest people as figures in their own records).
    `KCHAR.activity(table, act, {seed, furniture, trade, role})` and `KChar.activity` read it (golden cases in
    `tests/golden-mpfb.json`), and Longsong's figures play from it. `tests/check_activities.py` lists the ids the sims
    use with no entry and the entries marked `gap` (a stand-in clip until the real one is made or fetched). Next: the
-   gaps (the plan's sections 3 and 4), props for them, and Voth's citizens on the table.
+   gaps (the plan's sections 3 and 4), props for them, and Voth's citizens on the table. Props still missing (2026-12-03
+   sweep, from 3e713d310): coin and goods, pot and hearth, desk, loom, animals, censer, sickle. The sack hangs beside the
+   body, not over the back.
 3. **A quality pass, before citizens use it at scale:** clothing (skin and under-layers through garments at the
    slider ends, sleeves, hems in motion, the generated garments' tailoring), posture (the retarget's straightened
    spine is offset after the clip, not fixed in the retarget: `KNOWN_ISSUES.md`; the Animation Lab's Posture panel

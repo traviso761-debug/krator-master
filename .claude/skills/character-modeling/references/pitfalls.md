@@ -821,3 +821,65 @@ addendum to `BUGS-2026-12-02.md` (H9, H10).
 - **Crowd checks dry-run in the browser pane first** → rebuild, load the page from the preview server (an entry in
   `.claude/launch.json`), run the checks' JS with `javascript_tool`, then take a GPU lane: all four `people-*` checks passed dry and
   then on the RTX lane. Add verify views for the shots the look question needs.
+
+### Sweep 2026-12-03 additions, by area
+
+From the coordinator's knowledge sweep (`SWEEP-2026-12-03.md`): Integration 2, sim + host (`claude/esper-godot`) and the
+Animation posture session (`claude/posture-clips`, `claude/limb-fixes-2`, `claude/hand-props-2`). Entries already above are not
+repeated. Each block goes at the end of the section with the same number.
+
+#### 3. Clothing fit and clipping
+
+- **The Cosmetic Lab's skirt check fails after merges** → a skirt put on during the blend out of the bow clip sits 2.3 cm inside a
+  thigh for one frame; the check skips that frame. If it fails again, look at the first blend frame before changing cloth code.
+- **People ids are garment tags**: `data/peoples.json` gained True Heirs, Talovolci, Tungangs, Scyvoi, Zeijani and Andaru
+  (origin/main's Eternian and Yeti entries won the merge); `eastern_nomads` and `abyssal` keep their ids because garments are tagged
+  with them, and are shown as Dasri and Tabisti. Rename a people's label, never its id.
+
+#### 5. Cloth chains
+
+- **High kicks showed a flat "sheet" of robe** (FIXED ~42c61b183) → not the chains: the skirt's "tent between the legs" shader
+  pushed all cloth below the hips to the forward leg's reach. A leg at hip height or above no longer counts. Measure before tuning
+  the sim. Garment insides were also lit like outsides (now shaded). The spinning kick from the front is still imperfect.
+
+#### 6. Animation clips and per-frame passes
+
+- **Idle 14 swung the right arm through the head**, worse with a posture that lifts the head (FIXED: the upper arm is kept out of
+  the skull) → judge head clearance with the posture on. Idle 12's elbows locked at the limit; now a relaxed bend (the elbow
+  rule above).
+
+#### 7. Posture
+
+- **Two layers, one copy**: "Every clip" edits the body's values; "This clip" stores only the difference, blended on clip
+  transitions. Copy JSON emits `bodies` and `clips` together. The same posture code runs in the page and the Godot twin; every
+  control starts at 0.
+- **What each control moves**: pelvis tilt turns the pelvis alone; lean (-45 to +30) pivots everything above the hips, legs
+  planted; a spine shift moves one joint, in cm of the body's size. Verify by measuring the joint (4.0 cm asked, 4.0 cm moved,
+  back exactly at 0).
+
+#### 8. Props and hands
+
+- **A full prop rebuild shifts every prop's bytes** → the prop builder's by-name mode keeps existing props byte-identical. Prop
+  textures embed at 192 px because the Animation Lab is near its size limit.
+
+#### 10. Godot twin
+
+- Open: `kchar_skirt.gd:708` `Condition "!is_inside_tree()"` when the player avatar spawns in Skywatch headless.
+
+#### 11. Publishing the pages
+
+- **Published pieces near the cap** (263.6 of ~268 MB) → split into the Animation Lab and the Combat Lab: `clips.json` defines
+  both, a script cuts each lab's anims from the full file (6-7 MB against 11 MB per body), and the full file stays what games and
+  Godot load. Published labs get a lighter verify; the full verify runs on the local full page.
+- **The newest pieces live on no local checkout** (godot-unity's Grin/talk morphs, Gemini's `anims.glb`; pieces are git-ignored):
+  rebuilding a lab elsewhere drops them. Keep godot-unity's built lab pages until a rebuild with the full pieces; main's
+  `50-figure.js` and `92-animlab.js` changes are not in the labs yet.
+- Open: the Cosmetic Lab is at its 11-03 version and needs ~1,150 newer garment pieces not on this machine; its check fails on
+  missing Tzintzun props and a throwing Lizardman tail test, on the committed page too.
+
+#### 12. Tooling and the shell
+
+- **Link the pieces before the Godot tests**: `godot/tools/link_pieces.py --from ../krator-garments --check` (570 replaced; 10
+  "Permission denied" while in use; 4 islanders pieces missing everywhere, e.g. `mpfb_male/bwz_m_trousers.glb`).
+- **Don't regenerate a shared clip file while a sibling session is rebuilding it**: remove a clip through the clip data list
+  instead.
