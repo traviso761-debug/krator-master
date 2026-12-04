@@ -126,6 +126,24 @@ def ground_datum(rel):
     return float(g["datum_m"]), [float(v) for v in g["px"]]
 
 
+XG = os.path.join(REPO, "godot", "data", "xanadu-ground")   # the X1 ground bake (bake_xanadu_ground.py; git-ignored)
+XG_SRC = "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)"
+
+
+def xg_seat(x, z):
+    """the X1 bake's ground at a seat (the median of its 16 m samples within 48 m), or None where no tile is baked"""
+    import zlib
+    i, j = int(math.floor(x / 16000.0)), int(math.floor(z / 16000.0))
+    p = os.path.join(XG, "tiles", "t_%d_%d_h.z" % (i, j))
+    if not os.path.exists(p):
+        return None
+    G = np.frombuffer(zlib.decompress(open(p, "rb").read()), "<u2").reshape(1001, 1001).astype(float) / 65535.0 * 12000.0 - 3000.0
+    ci, cj = (x - i * 16000.0) / 16.0, (z - j * 16000.0) / 16.0
+    vals = [G[b, a] for b in range(max(0, int(cj) - 3), min(1001, int(cj) + 5)) for a in range(max(0, int(ci) - 3), min(1001, int(ci) + 5))
+            if math.hypot(a - ci, b - cj) <= 3.0]
+    return float(np.median(vals)) if vals else None
+
+
 def build():
     D = P.load()
     E, _ = P.heights(D)
@@ -156,8 +174,10 @@ def build():
         if datum is not None:
             seat, src = datum, "own ground bake godot/data/" + gfile + (
                 "" if gpx == [px, py] else " (bake seated at px %g,%g)" % tuple(gpx))
+        elif xg_seat(*frame(px, py)) is not None:
+            seat, src = xg_seat(*frame(px, py)), XG_SRC
         else:
-            seat, src = bilinear(E, px, py), "scale model 2 km/px (provisional until the X1 bake)"
+            seat, src = bilinear(E, px, py), "scale model 2 km/px (provisional until the X1 bake covers it)"
         tune_ids = {"xan.citadel", "xan.gihon", "xan.thalaba", "xan.pher", "xan.tempest", "xan.beacon", "xan.flashingeye"}
         row(pid, s["name"], kind, px, py, seat, src, scene, args, kit, sim, "xan-tune" if sim in tune_ids else "proposed",
             pnode, note)
@@ -256,6 +276,16 @@ def checks(tab, ctx):
         return [k for k, (_, p) in last.items() if k in {r["id"] for r in rows} and k not in KNOWN_MOVES
                 and (float(sv[k]["px"]), float(sv[k]["py"])) != p]
 
+    def c_seated(rs):
+        """a seat taken from the X1 bake is the bake's ground there now (3 m): a re-bake that moved it is caught"""
+        bad = []
+        for r in rs:
+            if r["seat_src"] == XG_SRC:
+                g = xg_seat(r["x"], r["z"])
+                if g is None or abs(g - r["seat_m"]) > 3.0:
+                    bad.append("%s %.1f vs %s" % (r["id"], r["seat_m"], "none" if g is None else "%.1f" % g))
+        return bad
+
     def check(name, ok, neg_ok):
         line = "%s %s (negative %s)" % ("PASS" if ok else "FAIL", name, "fails as it should" if not neg_ok else "PASSED: the check is blind")
         print(line)
@@ -296,6 +326,17 @@ def checks(tab, ctx):
     sneg = dict(sett)
     sneg["sgihon00001"] = dict(sett["sgihon00001"], px=950, py=1600)
     check("the model's moves are folded into its pins", not bad, not c_folded(sneg))
+    seated = [r for r in rows if r["seat_src"] == XG_SRC]
+    if seated:
+        bad = c_seated(rows)
+        if bad:
+            print("  seats off the bake:", bad)
+        neg = copy.deepcopy(rows)
+        for r in neg:
+            if r["seat_src"] == XG_SRC:
+                r["seat_m"] += 20.0
+                break
+        check("%d seats on the X1 bake's ground" % len(seated), not bad, not c_seated(neg))
     return fails
 
 
