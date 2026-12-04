@@ -42,8 +42,10 @@ function adVillage(V){const B=AD.BOX,sh=adShore(0,0);if(!sh)return{error:'no wat
  let L=30;while(L<150&&adBase(sh.x+sh.dx*(L-4),sh.z+sh.dz*(L-4))>-1.2)L+=6;
  const ry=Math.atan2(sh.dx,sh.dz),jx=sh.x+sh.dx*(L/2-4),jz=sh.z+sh.dz*(L/2-4);
  adAt('qb_ad_jetty',jx,jz,ry,{y:0,len:L,v:0},'landing',V.id+':jetty');
- for(let k=0;k<8;k++){const side=k%2?1:-1,o=8+(k>>1)*3.8,x=sh.x-sh.dx*5+px*side*o,z=sh.z-sh.dz*5+pz*side*o;if(adBase(x,z)<.2)continue;
-  adAt('qb_ad_dugout',x,z,ry,{v:k%3},'boat',V.id+':dugout:beach:'+k);}
+ /* (eight spots; where fewer than four of them are dry, further along the beach until four are drawn up: edit 49's spurs left
+    East End's beach two dry spots of the eight) */
+ for(let k=0,up=0;k<16&&(k<8||up<4);k++){const side=k%2?1:-1,o=8+(k>>1)*3.8,x=sh.x-sh.dx*5+px*side*o,z=sh.z-sh.dz*5+pz*side*o;if(adBase(x,z)<.2)continue;
+  up++;adAt('qb_ad_dugout',x,z,ry,{v:k%3},'boat',V.id+':dugout:beach:'+k);}
 for(let k=0;k<3;k++){const t=L-8-k*7,x=jx+sh.dx*(t-L/2)+px*3.4,z=jz+sh.dz*(t-L/2)+pz*3.4;adAt('qb_ad_dugout',x,z,ry,{v:k,y:-.18},'boat',V.id+':dugout:water:'+k);}
  /* the Order's herds (PLAN.md section 8: East End's meadows; V.herds): inland of the village, on a meadow kept open (AD_CLEAR), a
     corral and a pen either side of it, where the ground is dry and gentle 72 x 52 m and clear of the village */

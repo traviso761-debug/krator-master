@@ -437,7 +437,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "a42dd656af975af773af71f284142c7ef4e00c78dccee920fe7fbe49e56c85dc",
+    "tools/scale-model/model/data/h.png": "98e515249e4ba01cca984983e2e8643682451c428e02c7a7ab5ae6423bc2c89f",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -465,18 +465,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pher/build-manifest-town.json": "a756dc2c37566efcefbc2a2906582d3822e8380cb3d681eac8c53eb2ec2efd18",
-    "settlements/pher/dist/pher.html": "f010e4ac1dec62ddeecf2bfa2d398c21660b426f5de84af2ddebfbbcfe0a2956",
+    "settlements/pher/build-manifest-town.json": "59cbd28322566f558eb45dd0922bd6f6dbbec152210980fc771247b0a85c4952",
+    "settlements/pher/dist/pher.html": "2156eef3d64e023d5f76d373ae728af097e2841de1534ae35549e2492fffb443",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb",
-    "settlements/pher/gen/89zf-ph-far.js": "76083d59fe5d6b5b574bba490f2b774ab9b765547973f894edbca7425039541f"
+    "settlements/pher/gen/89zf-ph-far.js": "e510409c5041405ed37393597649a21bd7b4e1d4cfb712dc1fb828b64213c657"
    },
    "outputs_raw": {
-    "settlements/pher/build-manifest-town.json": "a756dc2c37566efcefbc2a2906582d3822e8380cb3d681eac8c53eb2ec2efd18",
-    "settlements/pher/dist/pher.html": "f010e4ac1dec62ddeecf2bfa2d398c21660b426f5de84af2ddebfbbcfe0a2956",
+    "settlements/pher/build-manifest-town.json": "59cbd28322566f558eb45dd0922bd6f6dbbec152210980fc771247b0a85c4952",
+    "settlements/pher/dist/pher.html": "2156eef3d64e023d5f76d373ae728af097e2841de1534ae35549e2492fffb443",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb",
-    "settlements/pher/gen/89zf-ph-far.js": "76083d59fe5d6b5b574bba490f2b774ab9b765547973f894edbca7425039541f"
+    "settlements/pher/gen/89zf-ph-far.js": "e510409c5041405ed37393597649a21bd7b4e1d4cfb712dc1fb828b64213c657"
    }
   }
  }

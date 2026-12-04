@@ -339,7 +339,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "a42dd656af975af773af71f284142c7ef4e00c78dccee920fe7fbe49e56c85dc"
+    "tools/scale-model/model/data/h.png": "98e515249e4ba01cca984983e2e8643682451c428e02c7a7ab5ae6423bc2c89f"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",

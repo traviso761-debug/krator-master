@@ -2437,7 +2437,7 @@
     [
      -5500.0,
      25100.0,
-     -552.9,
+     -552.8,
      2.0
     ]
    ],
@@ -3017,7 +3017,127 @@
    "rz_m": 8500.0,
    "crest_m": 2480.0,
    "water_m": -520.0,
-   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēṭ-Āil's cove, summit station and villages stand outside its foot.",
+   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēṭ-Āil's cove, summit station and villages stand outside its foot. Edit 49 (5.1e49, the owner 2026-12-04, \"more hilly / ridge lines\"): seven radial spurs and the gullies between them on the flanks, a parasitic east cone (380 m) and a lava-flow ridge along the isle's spine; the summit, its first ring, the Dream Road's corridor and every seat held.",
+   "spurs": [
+    {
+     "name": "the north spur",
+     "bearing_deg": 10.0,
+     "from_px": [
+      840.493,
+      1497.021
+     ],
+     "to_px": [
+      840.858,
+      1494.953
+     ],
+     "len_m": 7000.0,
+     "rise_m": 260.0,
+     "w_m": 1200.0
+    },
+    {
+     "name": "the east spur",
+     "bearing_deg": 100.0,
+     "from_px": [
+      841.629,
+      1498.643
+     ],
+     "to_px": [
+      844.189,
+      1499.095
+     ],
+     "len_m": 8000.0,
+     "rise_m": 260.0,
+     "w_m": 1200.0
+    },
+    {
+     "name": "the south spur",
+     "bearing_deg": 170.0,
+     "from_px": [
+      840.493,
+      1499.779
+     ],
+     "to_px": [
+      840.858,
+      1501.847
+     ],
+     "len_m": 7000.0,
+     "rise_m": 260.0,
+     "w_m": 1200.0
+    },
+    {
+     "name": "the south-west spur",
+     "bearing_deg": 240.0,
+     "from_px": [
+      839.038,
+      1499.1
+     ],
+     "to_px": [
+      837.219,
+      1500.15
+     ],
+     "len_m": 7000.0,
+     "rise_m": 260.0,
+     "w_m": 1200.0
+    },
+    {
+     "name": "the west spur",
+     "bearing_deg": 300.0,
+     "from_px": [
+      839.038,
+      1497.7
+     ],
+     "to_px": [
+      835.92,
+      1495.9
+     ],
+     "len_m": 10000.0,
+     "rise_m": 260.0,
+     "w_m": 1200.0
+    }
+   ],
+   "gullies": {
+    "between": "the spurs, more than 25 deg off each",
+    "r_m": [
+     3000.0,
+     7500.0
+    ],
+    "depth_m": 200.0
+   },
+   "flank_cones": [
+    {
+     "name": "the east cone",
+     "px": 848.0,
+     "py": 1501.0,
+     "crest_m": 380.0,
+     "r_m": 4500.0,
+     "exp": 1.4
+    }
+   ],
+   "ridges": [
+    {
+     "name": "the east ridge",
+     "path_px": [
+      [
+       849.5,
+       1501.2
+      ],
+      [
+       852.0,
+       1501.8
+      ],
+      [
+       854.5,
+       1502.3
+      ]
+     ],
+     "crest_m": [
+      120.0,
+      20.0,
+      -140.0
+     ],
+     "w_m": 1600.0
+    }
+   ],
    "x": -9500.0,
    "z": 38800.0
   }

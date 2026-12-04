@@ -3,52 +3,52 @@
  "version": 1,
  "region": "xanadu-oidong-highrift",
  "census": {
-  "area_km2": 297840,
+  "area_km2": 299856,
   "step_m": 4000,
   "provinces": {
    "volcanic": 9792,
-   "water": 11680,
-   "sedimentary": 52848,
-   "granite": 41952,
-   "crystalline": 69712,
-   "rift": 111648,
-   "evaporite": 96,
-   "basalt": 96,
-   "quartzite": 16
+   "water": 11584,
+   "sedimentary": 41984,
+   "granite": 45776,
+   "crystalline": 76720,
+   "rift": 113728,
+   "evaporite": 128,
+   "quartzite": 48,
+   "basalt": 96
   },
   "families": {
    "iron": {
-    "mean": 107.6,
-    "good_km2": 148624,
-    "rich_km2": 36960,
+    "mean": 107.4,
+    "good_km2": 151568,
+    "rich_km2": 29072,
     "peak": {
      "byte": 255,
      "x": -416000,
      "z": -92000
     },
-    "nodes": 13962
+    "nodes": 14036
    },
    "copper": {
-    "mean": 74.1,
-    "good_km2": 123632,
-    "rich_km2": 11808,
+    "mean": 75.8,
+    "good_km2": 125456,
+    "rich_km2": 11792,
     "peak": {
      "byte": 240,
      "x": -680000,
      "z": -260000
     },
-    "nodes": 5410
+    "nodes": 5569
    },
    "tin": {
-    "mean": 61.6,
-    "good_km2": 41952,
-    "rich_km2": 41952,
+    "mean": 65.5,
+    "good_km2": 45776,
+    "rich_km2": 45776,
     "peak": {
      "byte": 200,
      "x": -740000,
      "z": -264000
     },
-    "nodes": 4498
+    "nodes": 4814
    },
    "nickel": {
     "mean": 0,
@@ -62,37 +62,37 @@
     "nodes": 0
    },
    "gold": {
-    "mean": 79.6,
-    "good_km2": 121456,
+    "mean": 83.6,
+    "good_km2": 132288,
     "rich_km2": 0,
     "peak": {
      "byte": 140,
      "x": -708000,
      "z": -348000
     },
-    "nodes": 3718
+    "nodes": 3934
    },
    "silver": {
-    "mean": 76.2,
-    "good_km2": 121456,
+    "mean": 80.2,
+    "good_km2": 132288,
     "rich_km2": 0,
     "peak": {
      "byte": 150,
      "x": -708000,
      "z": -348000
     },
-    "nodes": 3558
+    "nodes": 3771
    },
    "rare-earth": {
-    "mean": 118.2,
-    "good_km2": 223312,
-    "rich_km2": 111648,
+    "mean": 123.1,
+    "good_km2": 236224,
+    "rich_km2": 113728,
     "peak": {
      "byte": 190,
      "x": -680000,
      "z": -260000
     },
-    "nodes": 3833
+    "nodes": 4019
    },
    "coal": {
     "mean": 0,
@@ -106,18 +106,18 @@
     "nodes": 6
    },
    "oil": {
-    "mean": 19.9,
-    "good_km2": 32384,
+    "mean": 20.4,
+    "good_km2": 33632,
     "rich_km2": 0,
     "peak": {
      "byte": 110,
      "x": -756000,
      "z": -188000
     },
-    "nodes": 928
+    "nodes": 957
    },
    "sulfur": {
-    "mean": 4.8,
+    "mean": 4.7,
     "good_km2": 5968,
     "rich_km2": 1168,
     "peak": {
@@ -128,37 +128,37 @@
     "nodes": 1390
    },
    "saltpeter": {
-    "mean": 81.8,
-    "good_km2": 135184,
-    "rich_km2": 54384,
+    "mean": 58,
+    "good_km2": 97696,
+    "rich_km2": 25520,
     "peak": {
      "byte": 200,
      "x": -696000,
      "z": -276000
     },
-    "nodes": 5969
+    "nodes": 4264
    },
    "halite": {
-    "mean": 3.1,
-    "good_km2": 0,
+    "mean": 2.7,
+    "good_km2": 16,
     "rich_km2": 0,
     "peak": {
-     "byte": 33,
-     "x": -696000,
-     "z": -272000
+     "byte": 156,
+     "x": -620000,
+     "z": -28000
     },
-    "nodes": 585
+    "nodes": 500
    },
    "gypsum": {
     "mean": 0,
-    "good_km2": 32,
+    "good_km2": 48,
     "rich_km2": 16,
     "peak": {
      "byte": 185,
      "x": -624000,
      "z": -32000
     },
-    "nodes": 3
+    "nodes": 6
    },
    "potash": {
     "mean": 0,
@@ -191,12 +191,12 @@
      "x": -680000,
      "z": -260000
     },
-    "nodes": 174
+    "nodes": 168
    },
    "stone": {
-    "mean": 218.1,
-    "good_km2": 273360,
-    "rich_km2": 242608,
+    "mean": 220.3,
+    "good_km2": 279216,
+    "rich_km2": 247968,
     "peak": {
      "byte": 255,
      "x": -688000,
@@ -205,20 +205,20 @@
     "nodes": 0
    },
    "clay": {
-    "mean": 4.4,
-    "good_km2": 5264,
-    "rich_km2": 5264,
+    "mean": 4.3,
+    "good_km2": 5040,
+    "rich_km2": 5040,
     "peak": {
      "byte": 255,
-     "x": 88000,
-     "z": 104000
+     "x": -176000,
+     "z": 64000
     },
     "nodes": 0
    },
    "wood": {
-    "mean": 73.3,
-    "good_km2": 102976,
-    "rich_km2": 71440,
+    "mean": 86.1,
+    "good_km2": 115344,
+    "rich_km2": 92720,
     "peak": {
      "byte": 255,
      "x": -756000,
@@ -227,9 +227,9 @@
     "nodes": 0
    },
    "water": {
-    "mean": 120.2,
-    "good_km2": 148240,
-    "rich_km2": 117504,
+    "mean": 152.7,
+    "good_km2": 188112,
+    "rich_km2": 157776,
     "peak": {
      "byte": 255,
      "x": -708000,
@@ -238,13 +238,13 @@
     "nodes": 0
    },
    "limestone": {
-    "mean": 28.6,
-    "good_km2": 208,
+    "mean": 28.7,
+    "good_km2": 320,
     "rich_km2": 0,
     "peak": {
-     "byte": 111,
-     "x": -632000,
-     "z": -40000
+     "byte": 123,
+     "x": -648000,
+     "z": -32000
     },
     "nodes": 0
    },
@@ -282,9 +282,9 @@
     "nodes": 0
    },
    "skarn": {
-    "mean": 2.8,
-    "good_km2": 4112,
-    "rich_km2": 4112,
+    "mean": 2.6,
+    "good_km2": 3840,
+    "rich_km2": 3840,
     "peak": {
      "byte": 200,
      "x": -680000,
@@ -305,9 +305,9 @@
    }
   },
   "farm": {
-   "mean": 0.122,
-   "good_km2": 36960,
-   "best_km2": 24352,
+   "mean": 0.11,
+   "good_km2": 33040,
+   "best_km2": 21792,
    "peak": {
     "score": 0.999,
     "x": -344000,
@@ -315,8 +315,8 @@
    }
   },
   "placers": {
-   "gold": 72,
-   "tin": 71
+   "gold": 77,
+   "tin": 75
   },
   "ruin_km2": 0,
   "vents": 33,
@@ -384,6 +384,16 @@
    "why": "the scale model's geology: potash prospectivity 162 on evaporite ground"
   },
   {
+   "id": "res-mining-gypsum--652--32",
+   "kind": "mining",
+   "family": "gypsum",
+   "x": -652000,
+   "z": -32000,
+   "score": 163,
+   "label": "Mineral: gypsum (good, 163/255)",
+   "why": "the scale model's geology: gypsum prospectivity 163 on evaporite ground"
+  },
+  {
    "id": "res-farm--436-136",
    "kind": "farm",
    "family": "farmland",
@@ -394,26 +404,6 @@
    "why": "warm, watered, flat and deep-soiled (Af)"
   },
   {
-   "id": "res-farm--256-44",
-   "kind": "farm",
-   "family": "farmland",
-   "x": -256000,
-   "z": 44000,
-   "score": 0.86,
-   "label": "Farmland: the best (86%, 910 mm, 12 °C)",
-   "why": "warm, watered, flat and deep-soiled (Cfb)"
-  },
-  {
-   "id": "res-farm--224-60",
-   "kind": "farm",
-   "family": "farmland",
-   "x": -224000,
-   "z": 60000,
-   "score": 0.86,
-   "label": "Farmland: the best (86%, 957 mm, 12 °C)",
-   "why": "warm, watered, flat and deep-soiled (Cfb)"
-  },
-  {
    "id": "res-farm--576--80",
    "kind": "farm",
    "family": "farmland",
@@ -421,6 +411,26 @@
    "z": -80000,
    "score": 0.85,
    "label": "Farmland: the best (85%, 816 mm, 25 °C)",
+   "why": "warm, watered, flat and deep-soiled (Cfa)"
+  },
+  {
+   "id": "res-farm--708--100",
+   "kind": "farm",
+   "family": "farmland",
+   "x": -708000,
+   "z": -100000,
+   "score": 0.85,
+   "label": "Farmland: the best (85%, 957 mm, 20 °C)",
+   "why": "warm, watered, flat and deep-soiled (Cfb)"
+  },
+  {
+   "id": "res-farm--588--112",
+   "kind": "farm",
+   "family": "farmland",
+   "x": -588000,
+   "z": -112000,
+   "score": 0.85,
+   "label": "Farmland: the best (85%, 800 mm, 25 °C)",
    "why": "warm, watered, flat and deep-soiled (Cfa)"
   },
   {

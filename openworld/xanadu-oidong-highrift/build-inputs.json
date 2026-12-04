@@ -332,17 +332,17 @@
     "openworld/xanadu-oidong-highrift/PORT.md": "d590853807b8c557a05104c787155ec38456a303058ecaed266fd92f86339330",
     "openworld/xanadu-oidong-highrift/build.py": "a9eee543c0914565aecb53a6a2cd8eefb32e39a7ae6cba3ec258581b9bac0386",
     "openworld/xanadu-oidong-highrift/data/biome.png": "4093f1adda13ce6ba4402dc75d7b26cb6188bb5fae11c8df212d0d8c72dff8f3",
-    "openworld/xanadu-oidong-highrift/data/clim.png": "d0571fbbe19120b64ea3f1d592f64b02469b1012ee01899a4b803c964bb1fd36",
-    "openworld/xanadu-oidong-highrift/data/elev.png": "0d748b1cf013a9718d6f5bb126f546e0d07bc1735b0e358f2c55fb6d6d6bd413",
+    "openworld/xanadu-oidong-highrift/data/clim.png": "64f48137b7dd6c5929d3bb79b4adec16cad0a655c5937789fea72c56f5ad56cf",
+    "openworld/xanadu-oidong-highrift/data/elev.png": "8c97e241781a5947e889da072c5b21c5b35e418f09e0ecca5a316337f90b0781",
     "openworld/xanadu-oidong-highrift/data/mask.png": "11a12cdb5b92f31c4b8c3f04802cffbe0da3bec189c6dfee41762827e7e2cbc6",
-    "openworld/xanadu-oidong-highrift/data/rain.png": "657772a85f712160e3092bd15fcdb9866871774f033d0347177d8140638d137d",
-    "openworld/xanadu-oidong-highrift/data/region.json": "d4e77f2f17e8e327067259aa9c73a34ba3041ea1f997ff0b07b096a72bb37678",
-    "openworld/xanadu-oidong-highrift/data/scarpl.png": "d465e81cefd5e0a03f9369847340f8d1fee7548b5c2f372694b8b59ad908bf6d",
-    "openworld/xanadu-oidong-highrift/data/scarpu.png": "b9e4b6aacdc3eb6a85e40a98ae7dd4efa1725ca7589dbec5233b45f3d2315657",
+    "openworld/xanadu-oidong-highrift/data/rain.png": "5372f6cbda5c8208e443d08f3bf9ca4d54a31f9343a31452e5395ecf5bc40482",
+    "openworld/xanadu-oidong-highrift/data/region.json": "021c2cf4f174861873ae8f7562a3c8edced90bb6abaef0afa59ddd85f0aa01f0",
+    "openworld/xanadu-oidong-highrift/data/scarpl.png": "78603fb61b20208fee17aba93d20bb22af411ce68fde82f94907544e726ca672",
+    "openworld/xanadu-oidong-highrift/data/scarpu.png": "d9c50c2b12f4cc64357540d932a0cdbd212e225eb7c91430743c95ab50cb9321",
     "openworld/xanadu-oidong-highrift/data/scarpw.png": "53d909fc30a2c486da6ffa1eb59dc4e9973f84ac195e7730b4c3f9fc600db369",
-    "openworld/xanadu-oidong-highrift/data/temp.png": "0bd5ee29629e32891a4f5761e7bb64880c58d04822e28abc57321bfb0fdd1dcb",
+    "openworld/xanadu-oidong-highrift/data/temp.png": "f1329b576b65459b2c35056fdfa0857f8f9547bab8960211dda02cf57390e482",
     "openworld/xanadu-oidong-highrift/data/wlev.png": "03dc407428501f937e275ef6a9862e0e81b2e8a1a393f6140f0de17386f93b55",
-    "openworld/xanadu-oidong-highrift/plan/sites.json": "29fb56d8190eb39ead2bcb27574567010829c6a37da07411dff3f0ba2be9b434",
+    "openworld/xanadu-oidong-highrift/plan/sites.json": "e855bfab4dd6d0c4056a8d21bbe53ef24c0a99231d02a34d9992aa6d9d2527c7",
     "openworld/xanadu-oidong-highrift/src/43-world-xoh.js": "ffe53c5cfdb12bb07a03fdf3e3f6bb8c18e76962605d6e8866b3cdc52875ba24",
     "openworld/xanadu-oidong-highrift/src/44-world-landforms.js": "5c78fff2d3d5cd77f19c993306180676b6c483afdd0905003ec02fb7a3486fc1",
     "openworld/xanadu-oidong-highrift/src/46-world-config.js": "e382c84d372b1539c9be9fd52c301fdc916059a4cce943869df3d25aa3a1523b",
@@ -356,7 +356,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/landforms.json": "120c9232704b53374f0a601d1ac1678ce9cbb32e32c229fd6ac267ff869605b6"
+    "tools/scale-model/model/data/landforms.json": "5d3c1e6900a72a13402a0bbd3b666293b0b52eb0fd29d8b7015f9048a14b7147"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -366,16 +366,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": "67565073e0ab3366e1df7930047998d430afec542a2273afbfe341c9f42cac55",
+    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": "2ad3be26b6d5588f5e0795cece46eeab62144f6190b8b90bee6b9d00f037c752",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.oidong.js": "8daef44594e5098781438c14f1f35a501398f287ce3008d3c71a85317d4c2cc3",
-    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.rasters.js": "379c0fdb99d78ea84e7d4d9542c37546e334caf03d63e5c28a03a96011d14de7",
+    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.rasters.js": "cb48d8dd88b6e3a37d3a4b849bf0e2a4e4d8dd69c1a47879535836a1c70197f6",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.twins.js": "f8ed6249b5789b72e2aadf52307ca14daac613fd17cabf995f9174647b4875de",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.xanadu.js": "d958522e5484cb6f2d24837a5817babe1f80b7c4cd24063cc9c3a2f42c7348a3"
    },
    "outputs_raw": {
-    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": "67565073e0ab3366e1df7930047998d430afec542a2273afbfe341c9f42cac55",
+    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": "2ad3be26b6d5588f5e0795cece46eeab62144f6190b8b90bee6b9d00f037c752",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.oidong.js": "8daef44594e5098781438c14f1f35a501398f287ce3008d3c71a85317d4c2cc3",
-    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.rasters.js": "379c0fdb99d78ea84e7d4d9542c37546e334caf03d63e5c28a03a96011d14de7",
+    "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.rasters.js": "cb48d8dd88b6e3a37d3a4b849bf0e2a4e4d8dd69c1a47879535836a1c70197f6",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.twins.js": "f8ed6249b5789b72e2aadf52307ca14daac613fd17cabf995f9174647b4875de",
     "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.tex.xanadu.js": "d958522e5484cb6f2d24837a5817babe1f80b7c4cd24063cc9c3a2f42c7348a3"
    }

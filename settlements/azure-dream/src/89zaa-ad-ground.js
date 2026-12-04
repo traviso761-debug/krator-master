@@ -74,13 +74,13 @@ function adZigzag(id,uTop,vc,yTop,yFoot,n,S){const r=(yTop-yFoot)/n,L=qnStairPla
 // 484 on its axis) to the summit's crest, 4.7 km and 13 degrees west of north; its first chorten 850 m up on the east side, the
 // relay opposite it on the west. On the current model's isle (2026-12-01) the summit is the crown of the isle's flat top that the
 // relay sees: 844.545, 1499.98, +303.4 m (the top's highest crown, 843.52, 1499.94, is 0.9 m higher but 1.0 km further west,
-// and no relay on the road sees a lamp there over the top); 850 m up, the relay sees the Watch with 5.9 m to spare and the
-// Hall's lantern roof with 3.5 m (1 km up it would not see the Hall)
+// and no relay on the road sees a lamp there over the top); 850 m up, the relay sees the Watch with 4.6 m to spare and the
+// Hall's lantern roof with 4.7 m on edit 49's cut (5.9 and 3.6 before; 1 km up it would not see the Hall)
 const AD_SIGNAL=(function(){const S=[844.545,1499.98],G=[AD_HEAD[0],AD_HEAD[1]-484/2000],dx=S[0]-G[0],dy=S[1]-G[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
   px=-uy,py=ux,on=(s,off)=>[G[0]+(ux*s+px*off)/2000,G[1]+(uy*s+py*off)/2000];
  return{summit:S,gate:G,len:L*2000,dir:[ux,uy],ry:Math.atan2(px,py),on,at:850,chorten:on(850,9),relay:on(850,-9),
-  watch:[S[0]-76.2/2000,S[1]+13.8/2000,317.4],   /* the Station Watch's lamp: its tower's roof (89qc), the summit page's (-76.2, 13.8): its pad +301.5 and the lamp 15.9 m over it */
-  hall:[AD_HEAD[0],AD_HEAD[1]-440.4/2000,136.5]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13: the terrace 123.5 on the current model's cut through core/world's fields, 2026-12-01) */
+  watch:[S[0]-76.2/2000,S[1]+13.8/2000,318.9],   /* the Station Watch's lamp: its tower's roof (89qc), the summit page's (-76.2, 13.8): its pad +303.0 and the lamp 15.9 m over it (+301.5 before the edit-46 re-cut) */
+  hall:[AD_HEAD[0],AD_HEAD[1]-440.4/2000,135.5]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13: the terrace 122.5 on edit 49's cut through core/world's fields, 2026-12-04; 123.5 before) */
 // the relay lamp's height over the lake: its pad's level (adPut's rule: its footprint turned to the road, plus 3 m) and the lamp
 function adRelayY(){const x=adWx(AD_SIGNAL.relay[0])-AD.WX,z=adWz(AD_SIGNAL.relay[1])-AD.WZ,D=VERN.defs.qb_ad_relay_lamp,b=adPadBox(D.fw,D.fd,AD_SIGNAL.ry);
  return adLevel(x-b[0],z-b[1],x+b[0],z+b[1])+AD_RELAY_LAMP_H;}
