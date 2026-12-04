@@ -43,8 +43,10 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   01 with the re-cut; `gemini_trade_model.py:4757`: the map-edit session.
 - **Ready to start:** 01 and 06. The combat merge landed (`godot-unity` cdd953abb, 2026-12-03) and is merged into the
   master's branch (a8c4131e3), so both cut from `claude/xanadu-sphere-master-599cdb` and see the State and the
-  answers. Their briefs are in `handoffs/briefs/01-brief.md` and `06-brief.md`. They wait only on the owner's "go"
-  in this session (a turn started by another session can't start them).
+  answers. Their briefs are in `handoffs/briefs/01-brief.md` and `06-brief.md`. The owner said "Start 06"
+  (2026-12-03), but this session can't start sessions while the owner is on Remote Control (it was itself started by
+  another session). 06 is to be started from a session the owner opened, or in the desktop app: from branch
+  `claude/xanadu-sphere-master-599cdb`, own worktree, with `briefs/06-brief.md` as the brief. 01 is held.
 - **Next three steps:** take the map-edit session's pin check and Abora edit back into 01's brief; start 01
   (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
   exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
