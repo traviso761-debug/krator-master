@@ -296,6 +296,143 @@ class Lensed:
         return x, z, smoothstep(self.rA, self.band_out_A, RA)
 
 
+## THE WORLD MAP (X1-C, the owner's pick of 2026-12-04: the 1:30 world, Abora's 1:4 lens). Lensed's construction with every
+## place of the town table as a centre: F(x) = (x - X0) / k + sum_c term_c(x), each footprint's term h_of (1:1 inside r), each
+## lens's h_lens, every other centre's term frozen across a centre's core. The drawn frame is the real one, unrotated, and
+## Erehwon's centre is drawn where it really is (the anchor), so drawn metres share the sphere's frame and only the
+## distances shrink. Plain numbers and arrays; the town table and the lens set are the caller's (world_map.py).
+class World:
+    """centres: [{'id', 'X': real centre, 'r': footprint (real metres, 1:1), 'kin': 1}] plus lenses
+    [{'id', 'X', 'R': real radius, 'k': its own factor, 'ver', 'bw'}]; k the world's factor; anchor the centre id drawn in place"""
+
+    def __init__(self, towns, lenses, k, anchor, bw=BLEND, lens_bw=LENS_BLEND, freeze=True):
+        self.k, self.bw, self.freeze = float(k), bw, freeze
+        self.cent = []
+        for t in towns:
+            r = float(t['r'])
+            self.cent.append(dict(id=t['id'], X=np.asarray(t['X'], float), r=r, kin=1.0, bw=bw, lens=False,
+                                  tab=_hinv_table(r, 1.0, self.k, bw), core=r, out=float(h_of(r + bw, r, self.k, bw))))
+        for lm in lenses:
+            kin = float(lm['k'])
+            r = float(lm['R']) / kin
+            lb = float(lm.get('bw', lens_bw))
+            self.cent.append(dict(id=lm['id'], X=np.asarray(lm['X'], float), r=r, kin=kin, bw=lb, lens=True, ver=lm['ver'],
+                                  R=float(lm['R']), tab=_hinv_table(r, kin, self.k, lb), core=float(lm['R']),
+                                  out=float(h_lens(r + lb, r, kin, self.k, lb))))
+        # a centre's freeze never reaches into another's core (Lensed: the two freezes fought)
+        for c in self.cent:
+            for o in self.cent:
+                if o is not c:
+                    D = float(np.hypot(*(c['X'] - o['X'])))
+                    c['out'] = max(c['core'] + 1.0, min(c['out'], D - o['core']))
+        # each term's value at each other centre (the frozen values)
+        n = len(self.cent)
+        self.T0 = np.zeros((n, n, 2))
+        for gi, g in enumerate(self.cent):
+            for ci, c in enumerate(self.cent):
+                if gi != ci:
+                    tx, tz = self._term(g, c['X'][0:1], c['X'][1:2])
+                    self.T0[gi, ci] = (tx[0], tz[0])
+        ids = [c['id'] for c in self.cent]
+        self.X0 = self.cent[ids.index(anchor)]['X'].copy()
+        self.F0 = np.zeros(2)
+        self.F0 = self._F(self.X0[0:1], self.X0[1:2])[:, 0] - self.X0
+
+    def _term(self, c, x, z):
+        dx, dz = x - c['X'][0], z - c['X'][1]
+        R = np.hypot(dx, dz)
+        m = _hinv(R, c['tab'], c['r'], c['kin'], self.k, c['bw']) - R / self.k
+        f = np.where(R > 1e-9, m / np.maximum(R, 1e-9), 0.0)
+        return f * dx, f * dz
+
+    def _F(self, x, z):
+        """Lensed._F's rule exactly (each term blended to its frozen value by every other centre's freeze, in order), the
+        freezes evaluated only where they are under way"""
+        x, z = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(z, float))
+        vx, vz = (x - self.X0[0]) / self.k, (z - self.X0[1]) / self.k
+        fr = []
+        if self.freeze:
+            for c in self.cent:
+                Rc = np.hypot(x - c['X'][0], z - c['X'][1])
+                idx = np.nonzero(Rc < c['out'])
+                fr.append((idx, 1.0 - smoothstep(c['core'], c['out'], Rc[idx])))
+        for gi, g in enumerate(self.cent):
+            tx, tz = self._term(g, x, z)
+            if self.freeze:
+                for ci, (idx, w) in enumerate(fr):
+                    if ci == gi or w.size == 0:
+                        continue
+                    tx[idx] = tx[idx] * (1.0 - w) + self.T0[gi, ci, 0] * w
+                    tz[idx] = tz[idx] * (1.0 - w) + self.T0[gi, ci, 1] * w
+            vx, vz = vx + tx, vz + tz
+        return np.stack([vx - self.F0[0], vz - self.F0[1]])
+
+    def forward(self, x, z):
+        """real -> drawn (metres in the sphere's frame)"""
+        return self._F(x, z)
+
+    def jacobian(self, x, z, e=0.5):
+        v = self._F(x, z)
+        vx, vz = self._F(np.asarray(x, float) + e, z), self._F(x, np.asarray(z, float) + e)
+        return (vx[0] - v[0]) / e, (vz[0] - v[0]) / e, (vx[1] - v[1]) / e, (vz[1] - v[1]) / e
+
+    def inverse(self, u, v, x0=None, z0=None, iters=80, tol=1e-4):
+        """drawn -> real by damped Newton from (x0, z0), else from the forward map of a coarse real grid read backwards (the
+        footprints' pushes move the drawn world by kilometres, so the plain k:1 map is no start)"""
+        u, v = np.asarray(u, float), np.asarray(v, float)
+        if x0 is None:
+            x0, z0 = self._start(u, v)
+        x, z = np.array(x0, float), np.array(z0, float)
+        for _ in range(iters):
+            f = self._F(x, z)
+            rx, rz = f[0] - u, f[1] - v
+            if float(np.max(np.hypot(rx, rz))) < tol:
+                break
+            a, b, c, d = self.jacobian(x, z)
+            det = a * d - b * c
+            sx, sz = (d * rx - b * rz) / det, (-c * rx + a * rz) / det
+            n = np.hypot(sx, sz)
+            lim = np.minimum(1.0, 8000.0 / np.maximum(n, 1e-9))
+            x, z = x - sx * lim, z - sz * lim
+        self.residual = float(np.max(np.hypot(*(self._F(x, z) - np.stack([u, v])))))
+        return x, z
+
+    def _start(self, u, v, cell=2000.0, pad=60000.0):
+        from scipy.interpolate import griddata
+        if getattr(self, '_grid', None) is None:
+            xs = [c['X'][0] for c in self.cent]
+            zs = [c['X'][1] for c in self.cent]
+            gx, gz = np.meshgrid(np.arange(min(xs) - pad, max(xs) + pad, cell), np.arange(min(zs) - pad, max(zs) + pad, cell))
+            d = self._F(gx.ravel(), gz.ravel())
+            self._grid = (np.stack([d[0], d[1]], 1), gx.ravel(), gz.ravel())
+        D, gx, gz = self._grid
+        q = np.stack([u.ravel(), v.ravel()], 1)
+        x = griddata(D, gx, q, method='linear')
+        z = griddata(D, gz, q, method='linear')
+        bad = np.isnan(x)
+        if bad.any():
+            x[bad] = griddata(D, gx, q[bad], method='nearest')
+            z[bad] = griddata(D, gz, q[bad], method='nearest')
+        return x.reshape(u.shape), z.reshape(u.shape)
+
+    def weights(self, x, z):
+        """the height weights at real points: the footprint weight (0 inside the nearest footprint, 1 past its band) with that
+        footprint's index (for its seat), and each lens's weight (1 inside R, 0 past R + LENS_HEIGHT_BAND)"""
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        wf = np.ones(x.shape)
+        sel = np.full(x.shape, -1)
+        lw = {}
+        for ci, c in enumerate(self.cent):
+            Rc = np.hypot(x - c['X'][0], z - c['X'][1])
+            if c['lens']:
+                lw[c['id']] = 1.0 - smoothstep(c['R'], c['R'] + LENS_HEIGHT_BAND, Rc)
+            else:
+                wc = smoothstep(c['core'], float(h_of(c['r'] + self.bw, c['r'], self.k, self.bw)), Rc)
+                m = wc < wf
+                wf[m], sel[m] = wc[m], ci
+        return wf, sel, lw
+
+
 def lens_heights(H, base, w, k, ver, lens, lens_w, seat=None):
     """heights on a Lensed map: the world's version at k outside every lens, a lens's own version at its own k inside it,
     blended by its weight"""
