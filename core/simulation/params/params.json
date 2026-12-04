@@ -122,22 +122,22 @@
       "note": "a step multiplies game time only: needs, wounds and encounter rolls run on game hours, so a 5x run costs the same food as a 1x one"
     },
     "travel.walk_ms": {
-      "value": 1.35, "unit": "m/s overland walk, unladen", "domain": "movement", "owner": "master", "status": "proposed",
+      "value": 1.9, "unit": "m/s a body walks, unladen: in a scene and on the road alike", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "06's sphere walk", "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "the Party Yard's KPartyMember.WALK is 1.9 and KFightBody.WALK 1.9: fight and yard pace, not travel (ledger none: a mode, not a place)"
+      "note": "the owner, 2026-12-04, \"One pace\" (ledger godot-gaits-travel): one body, one walk. 1.9 is KPartyMember's and KFightBody's WALK, which the player watches; the road came to the scene (it was 1.35)"
     },
     "travel.run_ms": {
-      "value": {"base": 6.0, "athletics_span": 0.25, "load_k": 0.25, "min": 4.5, "max": 7.5},
-      "unit": "m/s overland run = base x (1 + span x (athletics-50)/50) x (1 - load_k x burden), clamped", "domain": "movement", "owner": "master", "status": "proposed",
+      "value": {"base": 4.4, "athletics_span": 0.25, "load_k": 0.25, "min": 3.3, "max": 5.5},
+      "unit": "m/s a body runs, in a scene and on the road = base x (1 + span x (athletics-50)/50) x (1 - load_k x burden), clamped", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "owner 2026-12-03 (Kenshi top speed ~7.3 m/s); coordinator's 4.5-7.5",
       "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "travel only. The fight's RUN stays KPartyMember 4.4 / KFightBody 4.2 (two values today: one to settle, combat). athletics 0 unladen gives 4.5, 50 gives 6.0, 100 gives 7.5; a full load at 50 gives 4.5 (the floor); athletics 0 fully laden 3.4, under min: it trudges (travel.trudge_ms)"
+      "note": "the owner, 2026-12-04, \"One pace\": the run in a scene and on the road is one body's, 4.4 m/s at athletics 50 unladen (KPartyMember's RUN), 3.3 at 0, 5.5 at 100; a full load at 50 gives 3.3 (the floor); under min it trudges (travel.trudge_ms). It was 6.0 overland (Kenshi's top speed), which made one body run at two speeds"
     },
     "travel.compress": {
-      "value": {"far": 20, "near": 1, "near_km": 0.5},
+      "value": {"far": 30, "near": 1, "near_km": 0.5},
       "unit": "world metres per ground metre between towns (far), inside near_km of a town (near)", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "coordinator's proposal (55 km about 10 real min at 1x); 01 testing 1:7 and 1:13", "readers": ["godot/xsphere (01's ground)"],
-      "note": "needs and encounters run on game hours, never on compressed metres; an encounter rule's ground (danger.json's along and reach_km, the party's kmh) is in world km, the scale model's, never compressed ground: a twin on compressed ground multiplies by the local ratio first. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
+      "note": "re-picked 2026-12-04 for one pace (the owner): at a 4.4 m/s run 1:20 gave a 55 km gap 14 real min and 7 game h, the slowest runner's needs at 94; 1:30 gives 10.6 real min and 5.3 game h (8.5 the top runner, 14.1 the slowest, needs at most 77), walking 24.6 min, trudging 42 min. 01's shots were 1:7, 1:13 and 1:20: the ground is cut at 1:30. needs and encounters run on game hours, never on compressed metres; an encounter rule's ground (danger.json's along and reach_km, the party's kmh) is in world km, the scale model's, never compressed ground: a twin on compressed ground multiplies by the local ratio first. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
     },
     "travel.labour": {
       "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0},
@@ -151,7 +151,7 @@
     "travel.trudge_ms": {
       "value": 1.1, "unit": "m/s overland, a party laden past the run's floor (run_ms below min)", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "the owner, 2026-12-04: overloaded is a trudge, slow but moving, below walking pace, needs drawn faster", "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "below travel.walk_ms (1.35) and at labour 1 (travel.labour.trudge): thirst reaches its first line (60) in 3.9 game hours against 4.7 running, so a laden party drinks from its packs every few hours and a 55 km gap (28 game h) needs a camp. At 48 real minutes a day any walking pace is dear in game time (1 km at 1.35 m/s is 6.2 game h): an 8 km gap trudged is 10 game h (KPARAMS.gap). 0.9 m/s made it 12.5"
+      "note": "below travel.walk_ms (1.9; 1.35 until 2026-12-04) and at labour 1 (travel.labour.trudge): thirst reaches its first line (60) in 3.9 game hours against 4.7 running, so a laden party drinks from its packs every few hours and a 55 km gap (28 game h) needs a camp. At 48 real minutes a day any walking pace is dear in game time (1 km at 1.35 m/s is 6.2 game h): an 8 km gap trudged is 10 game h (KPARAMS.gap). 0.9 m/s made it 12.5"
     },
     "encounter.standin_per_h": {
       "value": 0.12, "unit": "chance per game hour within reach of the stand-in source", "domain": "encounter", "owner": "combat", "status": "proposed",
@@ -261,12 +261,12 @@
       ],
       "note": "a polity's law may set its own sentence, as an input keyed by polity (ledger godot-jail-days), never by scene"
     },
-    "movement.fight_run": {
-      "value": {"walk": 1.9, "run": 4.4, "run_over": 6.0},
-      "unit": "m/s a body walks and runs in a scene (its own pace, gear and gait multiply it); run_over the metres to go past which it runs", "domain": "movement", "owner": "combat", "status": "proposed",
-      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-run-speed)",
+    "movement.run_over": {
+      "value": 6.0,
+      "unit": "metres to go past which a body runs rather than walks (at travel.walk_ms and travel.run_ms)", "domain": "movement", "owner": "combat", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-run-speed); the speeds are travel.walk_ms and travel.run_ms (the owner, 2026-12-04: one pace)",
       "readers": ["godot/krator/party/kparty_member.gd (WALK, RUN, RUN_OVER: its owner moves them)", "godot/krator/combat/kfight_body.gd (WALK, RUN, RUN_OVER: its owner moves them)"],
-      "note": "KPartyMember ran 4.4 past 9 m, KFightBody 4.2 past 6 m: one body. Against the overland travel.walk_ms and travel.run_ms: ledger godot-gaits-travel, the owner's call with compression"
+      "note": "KPartyMember ran 4.4 past 9 m, KFightBody 4.2 past 6 m: one body. Its speeds are the road's: walk travel.walk_ms (1.9), run KPARAMS.runMs at its athletics and burden (4.4 at 50, unladen)"
     },
     "sense.notice_m": {
       "value": 14.0,

@@ -20,7 +20,7 @@ is its charter; read that first). It is here because the Xanadu sphere is its fi
   git-ignored kit packs. Run them at integration.
 - **The ledger's first 16 entries** (21 with the 2026-12-04 findings), from the tunes: 3 accepted (Blakhed's flat cold, the road's REST without water,
   the giant's diet) and 13 under review (none accepted as a bare multiplier).
-- **Travel pacing**, for 06: the entries `clock.*`, `travel.*` and `encounter.road_per_h` are proposed, and
+- **Travel pacing**, for 06 (superseded 2026-12-04 by one pace and 1:30, below): the entries `clock.*`, `travel.*` and `encounter.road_per_h` are proposed, and
   `KPARAMS.gap` checks them. Compression at 1:13 with a 0.5 km 1:1 apron at each end gives 14.3 real minutes for a
   55 km gap, so I propose **1:20** (10.3 real minutes, 5.1 game hours at the median 6 m/s run). The run is
   6.0 m/s × (1 ± 0.25 for athletics) × (1 − 0.25 × burden), clamped to 4.5-7.5. Encounters: **0.06 an hour** (27% a gap) against
@@ -118,7 +118,7 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
     - `bk-season-salt`: a seasoned meal is happier, not fuller, for every kitchen.
     - `um-circuit-boost`: renown.
     - `godot-four-days`: 48 minutes and the step.
-    - `godot-run-speed`: `movement.fight_run`.
+    - `godot-run-speed`: one body's speeds (`travel.walk_ms`, `travel.run_ms`) and `movement.run_over`.
     - `godot-notice-14m`: `sense.notice_m`.
     - `traits-two-meanings`: Voth's meaning; the party gets wakeful and sound_sleeper.
   - Accepted:
@@ -126,15 +126,21 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
     - `xan-terraces-fishk`, `xan-province-yield`, `lz-place-make`: proxies, inputs named.
     - `lt-meal`: culture, moving to the fungus food.
     - `er-caravan-keep`: input, under the rule `trade.caravan_keep`.
-  - New for the owner: `godot-gaits-travel`. A body walks 1.9 in a scene and 1.35 on the road, and runs 4.4 in a fight and 6.0 overland.
+  - `godot-gaits-travel`, the owner's call: **one pace** (below).
   - `test-params.js` fails a ruling with no reason written.
+- **One pace, compression 1:30** (the owner, 2026-12-04: "One pace, re-pick compression"; ledger `godot-gaits-travel`).
+  A body walks 1.9 m/s and runs 4.4 (athletics ±25%, a full load −25%, clamped 3.3-5.5) in a scene and on the road alike.
+  The road came to the scene, because the scene's speeds are the ones the player watches. At 4.4 the old 1:20 gave a 55 km
+  gap 14 real minutes, with the slowest runner's needs at 94. **1:30** gives 10.6 real minutes and 5.3 game hours (8.5 for
+  the top runner, 14.1 for the slowest, needs at most 77), 24.6 walking and 42 trudging. A 1 km town is 1.9 game hours
+  across at the run. The encounter odds are unchanged (7.7% on the trunk from 08:00). `movement.fight_run` became
+  `movement.run_over` (6 m). `test-params.js` 26/0, and the old 1:20 is now a negative.
 - **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
 **Open decisions**
-- Owner: compression, picked from 01's shots (1:7, 1:13, 1:20); `test-params.js` holds its band at 1:20.
+- 01: the ground at 1:30 (no shot of it yet; the owner picked from 1:7, 1:13, 1:20 before the pace changed).
 - The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
-- Owner: `godot-gaits-travel` (one body's walk and run, scene against road), with compression.
 - The rulings land in their builds' files by those files' owners (the ledger names each); the JS ones at each build's rebuild.
 - Sub-sessions: on hold (the owner, 2026-12-04).
 

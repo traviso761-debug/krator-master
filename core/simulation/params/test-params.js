@@ -135,6 +135,8 @@ function pacingProblems(doc) {
 }
 const PAC = pacingProblems(P);
 T.ok('a 55 km gap is inside the owner\'s band (10 real min, 4-6 game h, sane needs, a trudge that moves)', PAC.length === 0, PAC.join('; '));
+T.neg('1:20 at one pace is caught (14 real min, the slowest runner at 94)', d => pacingProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['travel.compress'].value.far = 20; return d; })(), clone(P));
 T.neg('1:13 with 3 km aprons is caught (27 real min)', d => pacingProblems(d).length === 0,
   (() => { const d = clone(P); d.params['travel.compress'].value = { far: 13, near: 1, near_km: 3 }; return d; })(), clone(P));
 T.neg('a run that thirsts a waterskin dry before nightfall is caught', d => pacingProblems(d).length === 0,

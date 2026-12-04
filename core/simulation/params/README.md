@@ -83,7 +83,9 @@ hidden, hour})` gives a trip's ground metres, real seconds, game hours, mode, ne
 encounter. `test-params.js` holds a 55 km gap (the median between major Xanadu towns) to the owner's band: 8-12 real
 minutes and 4-6 game hours at the median run, no need at its second line for the slowest runner, a trudge below the
 walk that draws needs faster, and a 5x step that changes real time only. Compression is the owner's pick from 01's
-shots (1:7, 1:13, 1:20); the test's band holds at 1:20.
+shots (1:7, 1:13, 1:20). On 2026-12-04 the owner made it **one pace**: a body walks 1.9 and runs 4.4 m/s in a scene and on
+the road alike, and compression was re-picked to **1:30** (10.6 real min, 5.3 game h a 55 km gap); the test holds
+its band there and catches the old 1:20.
 
 ## Encounters by region danger (the owner, 2026-12-04)
 
