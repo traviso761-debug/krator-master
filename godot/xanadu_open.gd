@@ -120,6 +120,16 @@ func _setup_world() -> void:
 		mat.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
 		mat.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
 		mat.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
+		# THE VALLEY'S GRASS (X1's look pass, 2026-12-04): the shader's cover is the puna's (gold and straw tussocks) and its
+		# green waited for 1,000-2,400 mm, so a warm valley at 1,150 mm read sand-yellow. Here the cover is a lowland
+		# sward's (green-gold, olive swales, brown soil, linear) and the green is full by 1,300 mm; no desert pavement
+		mat.set_shader_parameter("puna_gold", Vector3(0.147, 0.235, 0.033))
+		mat.set_shader_parameter("puna_straw", Vector3(0.26, 0.26, 0.05))
+		mat.set_shader_parameter("puna_olive", Vector3(0.05, 0.095, 0.013))
+		mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
+		mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
+		mat.set_shader_parameter("green_k", 0.6)
+		mat.set_shader_parameter("desert_variety", 0.2)
 	_load_towns()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()

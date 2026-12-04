@@ -132,7 +132,12 @@ def main():
         alb_im.save(os.path.join(tex_dir, alb_file), 'WEBP', quality=90, method=4)
 
         nr_rgba = np.stack([nx, ny, rgh, np.clip(np.round(lum_det * 255.0), 0, 255).astype(np.uint8)], axis=-1)
-        Image.fromarray(nr_rgba, mode='RGBA').save(os.path.join(tex_dir, nr_file), 'WEBP', lossless=True, method=4)
+        # exact: without it libwebp zeroes the RGB under alpha 0 (a dark pixel's lum_detail), a fifth of a grass map's
+        # normals then read (-1, -1) with roughness 0, and the mips draw the tile's edges as a grid (X1's look pass, 2026-12-04)
+        Image.fromarray(nr_rgba, mode='RGBA').save(os.path.join(tex_dir, nr_file), 'WEBP', lossless=True, method=4, exact=True)
+        back = np.asarray(Image.open(os.path.join(tex_dir, nr_file)))
+        if not np.array_equal(back, nr_rgba):
+            sys.exit('pack_ground_layers: %s did not round-trip (WebP changed its channels)' % nr_file)
 
         meta_layers.append({
             'index': idx,
