@@ -79,7 +79,7 @@ No combat, morale or needs number of KPartyCombat was changed.
 
 ## Learned (for the knowledge sweep)
 
-Written into `godot-worldbuilding/references/pitfalls.md` section 22 (`.claude`, `.agents`, `.codex`):
+Written into `godot-worldbuilding/references/pitfalls.md` section 28 (`.claude`, `.agents`, `.codex`):
 one dev/game switch proven by side-by-side digests; drawn ground vs the height grid (343 m); the floating-origin frame
 with `y = 0` and idle rebase, and nodes writing `global_transform` breaking under it; hour-and-cell hashed encounter
 rolls; halt the march after a fight; band outfits by `preset_kind "pc"` and tier; the fallen are `KCaptives`'; a new

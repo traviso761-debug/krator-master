@@ -49,8 +49,10 @@ static func outline(s: Dictionary) -> PackedVector2Array:
 	return out
 
 
-## a fan over the outline, UV.x the rim fraction (0 the middle .. 1 the edge), with a ring at .8 for the feather
-static func ground_mesh(s: Dictionary, y: float) -> ArrayMesh:
+## a fan over the outline, UV.x the rim fraction (0 the middle .. 1 the edge), with a ring at .8 for the feather.
+## `drape` (optional): Callable(x, z) -> the ground's y under the record's local x, z: each vertex is laid 4 cm above
+## it, so a footprint on sloped ground is not cut by it into hard straight edges. Without it, flat at y
+static func ground_mesh(s: Dictionary, y: float, drape: Callable = Callable()) -> ArrayMesh:
 	var P := outline(s)
 	var c := Vector2.ZERO
 	for p: Vector2 in P:
@@ -70,7 +72,8 @@ static func ground_mesh(s: Dictionary, y: float) -> ArrayMesh:
 			for k in 3:
 				var v: Vector2 = tri[k * 2]
 				st.set_uv(Vector2(float(tri[k * 2 + 1]), 0.0))
-				st.add_vertex(Vector3(v.x, y, v.y))
+				var vy := float(drape.call(v.x, v.y)) + 0.04 if drape.is_valid() else y
+				st.add_vertex(Vector3(v.x, vy, v.y))
 	return st.commit()
 
 
@@ -88,8 +91,8 @@ static func _area(s: Dictionary) -> float:
 			return PI * float(s["r"]) * float(s["r"])
 
 
-## a record's look, or null when its kind has none
-static func build(rec: Dictionary) -> Node3D:
+## a record's look, or null when its kind has none (`drape`: as ground_mesh's)
+static func build(rec: Dictionary, drape: Callable = Callable()) -> Node3D:
 	var h := KHazard.of(rec)
 	var kind := String(h.get("kind", ""))
 	if not KIND_LOOK.has(kind):
@@ -103,7 +106,7 @@ static func build(rec: Dictionary) -> Node3D:
 	if int(L["ground"]) >= 0 and String(s["type"]) != "sphere":
 		var g := MeshInstance3D.new()
 		g.name = "Ground"
-		g.mesh = ground_mesh(s, maxf(y0, 0.0) + 0.03)
+		g.mesh = ground_mesh(s, maxf(y0, 0.0) + 0.03, drape if y0 <= 0.0 else Callable())   # (a raised record, on a roof or a deck, stays flat)
 		var m := ShaderMaterial.new()
 		m.shader = GROUND
 		m.set_shader_parameter("look", int(L["ground"]))

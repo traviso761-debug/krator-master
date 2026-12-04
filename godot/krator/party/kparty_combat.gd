@@ -113,6 +113,16 @@ func use_hazards(hz: KHazardSet) -> void:
 		hz.name = "Hazards"
 		add_child(hz)
 	hz.detonated.connect(_on_detonated)
+	# what the hazards leave lies on the party's ground (a footprint on a slope, not a flat disc the ground cuts)
+	if not hz.ground_fn.is_valid():
+		hz.ground_fn = func(p: Vector3) -> float:
+			if party == null or not is_instance_valid(party) or not party.is_inside_tree():
+				return p.y
+			var g: Variant = party.get("ground_y")
+			if not (g is Callable) or not (g as Callable).is_valid():
+				return p.y
+			var l := party.to_local(p)
+			return party.to_global(Vector3(l.x, float((g as Callable).call(l.x, l.z)), l.z)).y
 	# the party's own orders go round what it knows too (its path_fn first, then round the known hazards on each leg)
 	if party != null and not party.has_meta("hazard_routes"):
 		party.set_meta("hazard_routes", true)
