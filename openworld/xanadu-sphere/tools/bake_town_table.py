@@ -21,7 +21,8 @@ pixel, so the table, the coarse sphere and the streamed ground agree. Godot -Z i
 
 Ids: `id` is the scale model's pin id (the lake towns, which have none, take `xl.<tune key>`). `sim_id` is the shared sim's
 id (XAN_TUNE's `xan.<key>` where the tune has one; else proposed in the same pattern, `sim_id_src: "proposed"`, for the Sim
-master to confirm). `polity_node` is the Godot polity graph's id (krator/sim/ksim_world_polities.gd), where one exists.
+master to confirm). The Sim master's settled ids (claude/sim-master-1203 cd357969c, 2026-12-04) replace them where it named one:
+SIM_IDS below and every lake town's `lk.<key>`, `sim_id_src: "sim"`; the tune's key stays in `tune_id`. `polity_node` is the Godot polity graph's id (krator/sim/ksim_world_polities.gd), where one exists.
 """
 from __future__ import annotations
 
@@ -112,6 +113,22 @@ def bilinear(A, px, py):
     return float((A[y0, x0] * (1 - fx) + A[y0, x0 + 1] * fx) * (1 - fy) + (A[y0 + 1, x0] * (1 - fx) + A[y0 + 1, x0 + 1] * fx) * fy)
 
 
+# the Sim master's settled sim ids (claude/sim-master-1203 cd357969c, relayed by the coordinator 2026-12-04); a lake town's is lk.<key>
+SIM_IDS = {"xan.qiblai": "skm4jjo2vl", "xan.theodiga": "s4zvgepuru", "xan.strongbow": "sfgtxw10kr", "xan.kirstabal": "sl758m2396",
+           "xan.laitwal": "slaitwal0001", "xan.strongwall": "sxan7r1sln", "xan.great-isle": "lk.great-isle",
+           "xan.march.w": "march.w", "xan.march.s": "march.s", "xan.viridian": "qb.viridian", "xan.landing": "ll.landing",
+           "xan.iridescent": "qb.iridescent"}   # qb.iridescent: adopted, not simulated yet
+
+
+def settled_sim(sim, src):
+    """(sim id, its source): the Sim master's where it settled one"""
+    if sim in SIM_IDS:
+        return SIM_IDS[sim], "sim"
+    if sim.startswith("xan.lake."):
+        return "lk." + sim[len("xan.lake."):], "sim"
+    return sim, src
+
+
 def frame(px, py):
     return round((px - ORIGIN_PX[0]) * M_PER_PX, 1), round((py - ORIGIN_PX[1]) * M_PER_PX, 1)
 
@@ -159,9 +176,11 @@ def build():
         x, z = frame(px, py)
         r = MOUNT_R[kind]
         ix, iy = int(round(px)), int(round(py))
+        tune_id = sim
+        sim, sim_src = settled_sim(sim, sim_src)
         rec = {"id": rid, "name": name, "kind": kind, "pin_px": [px, py], "x": x, "z": z,
                "seat_m": round(seat, 2), "seat_src": seat_src, "mount_r": r, "drop_r": round(r * DROP_K),
-               "scene": scene, "scene_args": args, "kit": kit, "sim_id": sim, "sim_id_src": sim_src,
+               "scene": scene, "scene_args": args, "kit": kit, "sim_id": sim, "sim_id_src": sim_src, "tune_id": tune_id,
                "polity_node": pnode, "in_sultanate": bool(sult[iy, ix]), "note": note}
         if extra:
             rec.update(extra)
@@ -286,6 +305,17 @@ def checks(tab, ctx):
                     bad.append("%s %.1f vs %s" % (r["id"], r["seat_m"], "none" if g is None else "%.1f" % g))
         return bad
 
+    def c_sim(rs):
+        """every id the Sim master settled is the sim's (a lake town's lk.<key>), marked "sim"; none left as a proposed xan. id"""
+        bad = []
+        for r in rs:
+            want = SIM_IDS.get(r["tune_id"]) or ("lk." + r["tune_id"][9:] if r["tune_id"].startswith("xan.lake.") else None)
+            if want and (r["sim_id"] != want or r["sim_id_src"] != "sim"):
+                bad.append(r["id"])
+            if r["sim_id_src"] == "sim" and r["sim_id"].startswith("xan."):
+                bad.append(r["id"] + " xan.")
+        return bad
+
     def check(name, ok, neg_ok):
         line = "%s %s (negative %s)" % ("PASS" if ok else "FAIL", name, "fails as it should" if not neg_ok else "PASSED: the check is blind")
         print(line)
@@ -318,6 +348,14 @@ def checks(tab, ctx):
     neg = copy.deepcopy(rows)
     del neg[3]["sim_id"]
     check("06's and 02's fields on every record", not c_fields(rows), not c_fields(neg))
+    neg = copy.deepcopy(rows)
+    for r in neg:
+        if r["tune_id"] == "xan.qiblai":
+            r["sim_id"], r["sim_id_src"] = "xan.qiblai", "proposed"
+    bad = c_sim(rows)
+    if bad:
+        print("  sim ids not the Sim master's:", bad)
+    check("the Sim master's settled sim ids", not bad, not c_sim(neg))
     neg = [r for r in rows if r["name"] != "Kirstabal"]
     check("every place the brief names", not c_brief(rows), not c_brief(neg))
     bad = c_folded(sett)

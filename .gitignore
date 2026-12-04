@@ -93,3 +93,4 @@ godot/data/ehighlands-ground/
 
 # The Xanadu sphere's ground (openworld/xanadu-sphere/tools/bake_xanadu_ground.py): generated, about 5 MB a 16 km tile
 godot/data/xanadu-ground/
+godot/data/xanadu-strip/
