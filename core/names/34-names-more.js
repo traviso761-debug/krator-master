@@ -73,14 +73,26 @@ KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk', peoples: ['voth_arco
     volk: [['of the Vinvolk', 'of Drum'], ['of the Rinkvolk', 'of Torus']]
   },
   patterns: [{ w: 1, p: 'given house volk', note: 'given name, house, and the people (thin rules)' }] });
-/* Tiguantin (the Guari highlanders): proposed Quechua-shaped: b d g > p t k; e, o > i, u; f > p; v > w; th > t; clusters broken */
-KNAMES.def({ id: 'tiguantin', tongue: 'Tiguantin', peoples: ['tiguantin'], givenSlot: 'given',
+/* ---------- Written since (2026-12-03, the names session): tongues with a tab on the tongues page ---------- */
+/* Tiguantin (the Guari highlanders): Qori, the Qori tab of the tongues page (tools/names/tongues/qori.py on tools/names/qori.py's rules;
+   the thin Quechua-shaped rules it replaces were PROPOSAL-NAMES.md section 3.6's): voiced stops unvoiced, three vowels, the uvular q, no
+   cluster but a nasal, liquid or s before a stop, an a after any ending but n r s y w k q. The towns are the kit's (kits/guari/PLAN.md). */
+KNAMES.def({ id: 'tiguantin', tongue: 'Qori', peoples: ['tiguantin'], givenSlot: 'given',
   lists: {
-    given: KNAMES.gen('tiguantin', 'given', [['Pitir', 'Peter (e > i)', 'm'], ['Rupirtu', 'Robert (b > p, o > u)', 'm'], ['Tawit', 'David (d > t, v > w)', 'm'], ['Inri', 'Henry', 'm'], ['Pirank', 'Frank (f > p, fr- broken)', 'm'],
-      ['Mari', 'Mary', 'f'], ['Rusa', 'Rose (o > u)', 'f'], ['Kilara', 'Clara (cl- broken)', 'f'], ['Puli', 'Polly', 'f'], ['Kiti', 'Kate', 'f']]),
-    place: [['of Qoripata', 'a highland place'], ['of Umapampa', 'a highland place'], ['of Kallpamarca', 'a highland place'], ['of Chakipunku', 'a highland place']]
+    given: KNAMES.gen('tiguantin', 'given', []),
+    place: [['of Guari', 'the capital (Qori: the quarry)'], ['of Qoripata', 'the quarry path, the silver town'], ['of Umapampa', 'the sanctuary town on the puna'],
+      ['of Kallpamarca', 'a highland town'], ['of Chakipunku', 'the salt-fair oasis'], ['of Tiguantin Viejo', 'the old seat']]
   },
-  patterns: [{ w: 1, p: 'given place', note: 'given name and the home (thin rules)' }] });
+  patterns: [{ w: 1, p: 'given place', note: 'a worn Ancient name and the home town' }] });
+/* The Hill Talei (the Ausari, the house-folk): the Hill Talei tab (tools/names/tongues/talei.py on tools/names/talei.py's rules): English
+   unvoiced and closed, no o, e before r and an s-cluster, sh x, ch tx, th z, the article -a. A person is a given name and the stone house
+   that outlives the family (kits/hill-talei/PLAN.md, the Basque etxe), its name the house's lintel carries. The towns are the hill clans'. */
+KNAMES.def({ id: 'hilltalei', tongue: 'Hill Talei', peoples: ['hill_talei'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('hilltalei', 'given', []),
+    house: KNAMES.gen('hilltalei', 'house', [])
+  },
+  patterns: [{ w: 1, p: 'given house', note: 'a worn Ancient name and the stone house' }] });
 /* The Timpar-Kuran (the Veiled Mountains): Hayrant's chain with the mountain ejective k', and the crest titles their houses feud over */
 KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran', peoples: ['timpar_kuran'], gendered: false,
   lists: {

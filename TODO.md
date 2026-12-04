@@ -215,6 +215,13 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **`core/names`: the names session's records** (2026-12-03, branch `claude/names-digraph-audit`). Tiguantin redone on Qori (the
+  tongue written since its thin rules), a new Hill Talei record (`hilltalei`), and `KNAMES.forCulture` for the catalog and kit culture ids
+  that had none (guari, hill-talei, nomad and desert-nomads, ash-nomads, korona, pylon, geomancer, sw-arcology, beacon). Pages that
+  load `core/names` take it at the next rebuild; nothing else moved (`golden-names.json`: only the Tiguantin and Hill Talei cases).
+  If the typed-spelling replacements (`node core/names/audit.js`, the report in the coordinator's notes) are applied on that branch,
+  the pages built from the changed sources ride along too.
+
 - **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
   record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached
   builds whose pages matched their sources are rebuilt (`biomes/arcflow`, `compasshills`, `spiderlake`, `springhollows`: 21 pages,

@@ -2790,6 +2790,170 @@
    }
   },
   {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tenis Espaitara",
+    "typed": "Tenis Espaitara",
+    "key": "tenis espaitara",
+    "gloss": "Dennis + spider",
+    "sex": "m",
+    "given": "Tenis"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Imtxen Faiara",
+    "typed": "Imtxen Faiara",
+    "key": "imtxen faiara",
+    "gloss": "Imogen + fire",
+    "sex": "f",
+    "given": "Imtxen"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ampar Uinta",
+    "typed": "Ampar Uinta",
+    "key": "ampar uinta",
+    "gloss": "Amber + wind",
+    "sex": "f",
+    "given": "Ampar"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Perl Faiara",
+    "typed": "Perl Faiara",
+    "key": "perl faiara",
+    "gloss": "Pearl + fire",
+    "sex": "f",
+    "given": "Perl"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Turzi Plaka",
+    "typed": "Turzi Plaka",
+    "key": "turzi plaka",
+    "gloss": "Dorothy + black",
+    "sex": "f",
+    "given": "Turzi"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Txesi Plua",
+    "typed": "Txesi Plua",
+    "key": "txesi plua",
+    "gloss": "Jesse + blue",
+    "sex": "m",
+    "given": "Txesi"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Erreitxal Mista",
+    "typed": "Erreitxal Mista",
+    "key": "erreitxal mista",
+    "gloss": "Rachel + mist",
+    "sex": "f",
+    "given": "Erreitxal"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Turis Silfara",
+    "typed": "Turis Silfara",
+    "key": "turis silfara",
+    "gloss": "Doris + silver",
+    "sex": "f",
+    "given": "Turis"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Trefar Santa",
+    "typed": "Trefar Santa",
+    "key": "trefar santa",
+    "gloss": "Trevor + sand",
+    "sex": "m",
+    "given": "Trefar"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Aknis Kurala",
+    "typed": "Aknis Kurala",
+    "key": "aknis kurala",
+    "gloss": "Agnes + coral",
+    "sex": "f",
+    "given": "Aknis"
+   }
+  },
+  {
    "culture": "historians",
    "world": 1,
    "id": "historians:0",
@@ -7225,12 +7389,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Miranta of Chakipunku",
-    "typed": "Miranta of Chakipunku",
-    "key": "miranta of chakipunku",
-    "gloss": "Miranda + a highland place",
+    "name": "Niumi of Chakipunku",
+    "typed": "Niumi of Chakipunku",
+    "key": "niumi of chakipunku",
+    "gloss": "Naomi + the salt-fair oasis",
     "sex": "f",
-    "given": "Miranta"
+    "given": "Niumi"
    }
   },
   {
@@ -7241,12 +7405,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Liama of Chakipunku",
-    "typed": "Liama of Chakipunku",
-    "key": "liama of chakipunku",
-    "gloss": "Liam + a highland place",
+    "name": "Layanala of Tiguantin Viejo",
+    "typed": "Layanala of Tiguantin Viejo",
+    "key": "layanala of tiguantin viejo",
+    "gloss": "Lionel + the old seat",
     "sex": "m",
-    "given": "Liama"
+    "given": "Layanala"
    }
   },
   {
@@ -7257,12 +7421,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kiti of Umapampa",
-    "typed": "Kiti of Umapampa",
-    "key": "kiti of umapampa",
-    "gloss": "Kate + a highland place",
+    "name": "Alisan of Umapampa",
+    "typed": "Alisan of Umapampa",
+    "key": "alisan of umapampa",
+    "gloss": "Alison + the sanctuary town on the puna",
     "sex": "f",
-    "given": "Kiti"
+    "given": "Alisan"
    }
   },
   {
@@ -7273,12 +7437,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sitiwan of Qoripata",
-    "typed": "Sitiwan of Qoripata",
-    "key": "sitiwan of qoripata",
-    "gloss": "Stephen + a highland place",
+    "name": "Yuarta of Qoripata",
+    "typed": "Yuarta of Qoripata",
+    "key": "yuarta of qoripata",
+    "gloss": "Stuart + the quarry path, the silver town",
     "sex": "m",
-    "given": "Sitiwan"
+    "given": "Yuarta"
    }
   },
   {
@@ -7289,12 +7453,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pilipi of Chakipunku",
-    "typed": "Pilipi of Chakipunku",
-    "key": "pilipi of chakipunku",
-    "gloss": "Philip + a highland place",
+    "name": "Qantin of Tiguantin Viejo",
+    "typed": "Qantin of Tiguantin Viejo",
+    "key": "qantin of tiguantin viejo",
+    "gloss": "Quentin + the old seat",
     "sex": "m",
-    "given": "Pilipi"
+    "given": "Qantin"
    }
   },
   {
@@ -7305,12 +7469,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Marian of Qoripata",
-    "typed": "Marian of Qoripata",
-    "key": "marian of qoripata",
-    "gloss": "Marian + a highland place",
+    "name": "Muta of Guari",
+    "typed": "Muta of Guari",
+    "key": "muta of guari",
+    "gloss": "Maud + the capital (Qori: the quarry)",
     "sex": "f",
-    "given": "Marian"
+    "given": "Muta"
    }
   },
   {
@@ -7321,12 +7485,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Iliata of Umapampa",
-    "typed": "Iliata of Umapampa",
-    "key": "iliata of umapampa",
-    "gloss": "Elliot + a highland place",
+    "name": "Yuchin of Umapampa",
+    "typed": "Yuchin of Umapampa",
+    "key": "yuchin of umapampa",
+    "gloss": "Eugene + the sanctuary town on the puna",
     "sex": "m",
-    "given": "Iliata"
+    "given": "Yuchin"
    }
   },
   {
@@ -7338,12 +7502,12 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Pilura of Umapampa",
-    "typed": "Pilura of Umapampa",
-    "key": "pilura of umapampa",
-    "gloss": "Flora + a highland place",
+    "name": "Chilian of Umapampa",
+    "typed": "Chilian of Umapampa",
+    "key": "chilian of umapampa",
+    "gloss": "Gillian + the sanctuary town on the puna",
     "sex": "f",
-    "given": "Pilura"
+    "given": "Chilian"
    }
   },
   {
@@ -7357,12 +7521,12 @@
     }
    },
    "expect": {
-    "name": "Wuran of Umapampa",
-    "typed": "Wuran of Umapampa",
-    "key": "wuran of umapampa",
-    "gloss": "Warren + a highland place",
+    "name": "Win of Umapampa",
+    "typed": "Win of Umapampa",
+    "key": "win of umapampa",
+    "gloss": "Wayne + the sanctuary town on the puna",
     "sex": "m",
-    "given": "Wuran"
+    "given": "Win"
    }
   },
   {
@@ -7373,12 +7537,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sapastiyan of Kallpamarca",
-    "typed": "Sapastiyan of Kallpamarca",
-    "key": "sapastiyan of kallpamarca",
-    "gloss": "Sebastian + a highland place",
+    "name": "Sayman of Kallpamarca",
+    "typed": "Sayman of Kallpamarca",
+    "key": "sayman of kallpamarca",
+    "gloss": "Simon + a highland town",
     "sex": "m",
-    "given": "Sapastiyan"
+    "given": "Sayman"
    }
   },
   {
@@ -8540,6 +8704,14 @@
    "monsters"
   ],
   [
+   "ash-nomads",
+   "ashnomads"
+  ],
+  [
+   "ash_nomads",
+   "ashnomads"
+  ],
+  [
    "ashnomad",
    "ashnomads"
   ],
@@ -8548,8 +8720,16 @@
    "ashnomads"
   ],
   [
+   "ausari",
+   "hilltalei"
+  ],
+  [
    "bandits",
    "matok"
+  ],
+  [
+   "beacon",
+   "orders"
   ],
   [
    "beast-rider",
@@ -8601,6 +8781,14 @@
   ],
   [
    "dasri",
+   "dasri"
+  ],
+  [
+   "desert-nomads",
+   "dasri"
+  ],
+  [
+   "desert_nomads",
    "dasri"
   ],
   [
@@ -8660,6 +8848,10 @@
    ""
   ],
   [
+   "geomancer",
+   "yuni"
+  ],
+  [
    "geomancers",
    "yuni"
   ],
@@ -8676,6 +8868,10 @@
    "glaziers"
   ],
   [
+   "guari",
+   "tiguantin"
+  ],
+  [
    "hayrant",
    "hayrant"
   ],
@@ -8690,6 +8886,18 @@
   [
    "highria",
    "highria"
+  ],
+  [
+   "hill-talei",
+   "hilltalei"
+  ],
+  [
+   "hill_talei",
+   "hilltalei"
+  ],
+  [
+   "hilltalei",
+   "hilltalei"
   ],
   [
    "historians",
@@ -8768,6 +8976,10 @@
    "kimr"
   ],
   [
+   "korona",
+   "hum"
+  ],
+  [
    "kulaneva",
    "kulaneva"
   ],
@@ -8824,6 +9036,10 @@
    "nazari"
   ],
   [
+   "nomad",
+   "dasri"
+  ],
+  [
    "order",
    "orders"
   ],
@@ -8848,12 +9064,20 @@
    ""
   ],
   [
+   "pylon",
+   "izani"
+  ],
+  [
    "qiblai",
    "xanadu"
   ],
   [
    "qiblai-estate",
    "xanadu"
+  ],
+  [
+   "qori",
+   "tiguantin"
   ],
   [
    "republic",
@@ -8906,6 +9130,10 @@
   [
    "sumitoka",
    "sumitoka"
+  ],
+  [
+   "sw-arcology",
+   "drumtorus"
   ],
   [
    "tabist",

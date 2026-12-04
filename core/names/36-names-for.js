@@ -35,7 +35,13 @@
     kulaneva: 'kulaneva', kulanewa: 'kulaneva', ikki: 'kulaneva', sumitoka: 'sumitoka', 'mo-veche': 'sumitoka', moveche: 'sumitoka',
     molu: 'moluche', moluche: 'moluche', yonni: 'yonni', 'dzagh-vardzi': 'dzagh', dzagh: 'dzagh', frogmen: 'frogmen',
     lizardmen: 'lizardmen', screamer: 'screamers', screamers: 'screamers', hushkin: 'hushkin', hush_kin: 'hushkin',
-    sasquatch: 'sasquatch', tiguantin: 'tiguantin', timpar: 'timpar', timpar_kuran: 'timpar', nazari: 'nazari'
+    sasquatch: 'sasquatch', tiguantin: 'tiguantin', timpar: 'timpar', timpar_kuran: 'timpar', nazari: 'nazari',
+    /* the names session, 2026-12-03: the catalog and kit culture ids that had no record (PROPOSAL-NAMES.md: the desert nomads are the Dasrī,
+       Korona names in the Hum; Pylon is Iziz's vassal as Talia and Marr are; the SW arcologies' packs are the Vinvolk and Rinkvolk;
+       the Beacon is a colour Order) */
+    guari: 'tiguantin', qori: 'tiguantin', 'hill-talei': 'hilltalei', hill_talei: 'hilltalei', hilltalei: 'hilltalei', ausari: 'hilltalei',
+    nomad: 'dasri', 'desert-nomads': 'dasri', desert_nomads: 'dasri', 'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
+    korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders'
   };
   var P = {};
   Object.keys(KNAMES.CULTURES).forEach(function (id) {
