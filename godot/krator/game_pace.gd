@@ -9,9 +9,10 @@ extends RefCounted
 ##   travel.run_ms         the run (base, athletics_span, load_k, min, max): the party's pace everywhere by default (the
 ##                         owner, 2026-12-04: "Yes run by default"); walking is the player's toggle
 ##   travel.walk_ms        the walk: the player's toggle (xs_party R / the HUD's Walk), and under the run's min
-##   travel.trudge_ms      over its limit (burden > 1) a party trudges, slow but moving, below the walk (the owner,
-##                         2026-12-03; the id is 06's guess until the registry names it; needs drawn faster: not here yet)
-##   encounter.road_per_h  a STAND-IN only: the owner wants odds by region danger (the Sim master's rule, a source's roll_fn)
+##   travel.trudge_ms      a party laden so its run falls under the run's floor trudges (the registry, 8cfcc8b79: 1.1 m/s
+##                         at labour 1), and so does one past its load limit (the owner); slow, below the walk, moving
+##   encounter.standin_per_h  the stand-in's flat odds (06's Tin-Skulls); the owner's rule is by region danger:
+##                         encounter.rule / kinds / party, xsphere/xs_danger.gd, a source's roll_fn
 ## The world steps in WORLD seconds (what a figure's metres a second are in). Game time is world time x game_min_per_s().
 ## Needs, encounter odds and news run on game time only, never on distance or real time: a change to the clock, the
 ## pace or the space between towns needs no other code change.
@@ -29,8 +30,8 @@ static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## [min, max]; under min it walks (WALK_MPS). Terrain is a stub (1.0). KPartyCombat's numbers are not touched.
 static var RUN: Dictionary = read("travel.run_ms", {"base": 6.0, "athletics_span": 0.25, "load_k": 0.25, "min": 4.5, "max": 7.5})
 static var WALK_MPS: float = float(read("travel.walk_ms", 1.35))
-static var TRUDGE_MPS: float = float(read("travel.trudge_ms", 0.8))
-static var ROAD_PER_H: float = float(read("encounter.road_per_h", 0.12))
+static var TRUDGE_MPS: float = float(read("travel.trudge_ms", 1.1))
+static var ROAD_PER_H: float = float(read("encounter.standin_per_h", 0.12))
 
 
 ## the registry's value for `id`, or `fallback` while the registry is not in this checkout
@@ -68,13 +69,13 @@ static func world_s(game_s: float) -> float:
 
 
 ## metres a world second on the open road (travel.run_ms): `athletics` 0..100, `burden` the load over what it can carry
-## (KInventory.burden(): 0 unladen, 1 full), `terrain` the ground's cost (a STUB, 1.0). Under the run's min: a walk;
-## past its limit (burden > 1): a trudge
+## (KInventory.burden(): 0 unladen, 1 full), `terrain` the ground's cost (a STUB, 1.0). Under the run's min, or past
+## the load limit (burden > 1): a trudge (KPARAMS.gap's mode)
 static func overland_mps(athletics: float = 50.0, burden: float = 0.0, terrain: float = 1.0) -> float:
 	if burden > 1.0:
 		return TRUDGE_MPS
 	var a := (clampf(athletics, 0.0, 100.0) - 50.0) / 50.0
 	var v := float(RUN["base"]) * (1.0 + float(RUN["athletics_span"]) * a) * (1.0 - float(RUN["load_k"]) * clampf(burden, 0.0, 1.0)) * terrain
 	if v < float(RUN["min"]) - 1e-9:
-		return WALK_MPS
+		return TRUDGE_MPS
 	return minf(v, float(RUN["max"]))

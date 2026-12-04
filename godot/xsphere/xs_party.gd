@@ -543,6 +543,18 @@ func travel_mps(m: Node3D) -> float:
 	return KGamePace.overland_mps(float(m.get("athletics")), burden)
 
 
+## the party for the encounter rule (xs_danger.gd): its size, its stealth (STUB 0: a party's hidden_k when sneaking
+## comes with the stealth pass) and its speed in world km a game hour (the leader's pace on the march; 0 standing)
+func encounter_ctx() -> Dictionary:
+	if party == null:
+		return {}
+	var ms: Array = party.get("members")
+	var kmh := 0.0
+	if not march.is_empty() and not ms.is_empty():
+		var v := travel_mps(party.call("leader") as Node3D)
+		kmh = maxf(v, 0.0) * (3600.0 / (KGamePace.game_min_per_s() * 60.0)) / 1000.0
+	return {"party": ms.size(), "hidden": 0.0, "kmh": kmh}
+
 func is_walking(m: Node3D) -> bool:
 	return walk_all or _walking.has(m)
 

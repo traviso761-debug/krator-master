@@ -16,6 +16,7 @@ const KNews := preload("res://krator/news.gd")
 const KCorpses := preload("res://krator/kcorpses.gd")
 const XsEncounters := preload("res://xsphere/xs_encounters.gd")
 const XsTowns := preload("res://xsphere/xs_towns.gd")
+const XsDanger := preload("res://xsphere/xs_danger.gd")
 
 const START_MIN := 8.0 * 60.0
 const FETCH_AFTER_MIN := 90.0     # the town's bearers come for a body on its ground this long after it fell
@@ -36,6 +37,11 @@ var encounters: RefCounted = XsEncounters.new()
 var towns: Array = []
 var ledger: Array = []
 var standin := true
+## the owner's rule (encounters by region danger, xs_danger.gd, the twin of KPARAMS.encounterRate) as the Tin-Skulls'
+## roll_fn in place of the stand-in's flat odds: OFF until the parity test runs on the merged registry (the coordinator)
+var danger_rule := false
+## the party's size, stealth and speed for the rule: () -> {party, hidden, kmh} (xs_party.encounter_ctx)
+var party_ctx: Callable = Callable()
 var wax_fire := true
 var burial := true
 var steps := 0
@@ -48,8 +54,28 @@ func setup(p_polities: KSimWorldPolities, p_towns: Array, px_to_world: Callable)
 	news.call("load_data")
 	encounters.set("px_to_world", px_to_world)
 	if standin:
-		encounters.call("add_source", XsEncounters.tin_skulls())
+		var tin := XsEncounters.tin_skulls()
+		if danger_rule:
+			var fn := danger_fn(XsDanger.sources("xanadu-sphere"), XsDanger.rule())
+			if fn.is_valid():
+				tin["roll_fn"] = fn
+		encounters.call("add_source", tin)
 
+
+## the rule's chance a game hour at `at`: the meeting rates of every danger.json source whose ground the party is on,
+## summed (encounter.rule), p = 1 - exp(-sum). An invalid Callable while the registry or danger.json is not here
+func danger_fn(dsrcs: Array, R: Dictionary) -> Callable:
+	if dsrcs.is_empty() or R.is_empty():
+		return Callable()
+	return func(at: Vector2, hour: int) -> float:
+		var c: Dictionary = (party_ctx.call() as Dictionary).duplicate() if party_ctx.is_valid() else {}
+		c["hour"] = hour
+		var lam := 0.0
+		for d_v: Variant in dsrcs:
+			var d: Dictionary = d_v
+			if float(encounters.call("distance_to", {"along": d.get("along", [])}, at)) <= float(d.get("reach_km", 0.0)) * 1000.0:
+				lam += XsDanger.rate(d, c, R["kinds"], R["party"])
+		return 1.0 - exp(-lam)
 
 func hour() -> int:
 	return int(floor(clock_min / 60.0))

@@ -961,6 +961,7 @@ func _build_game_mode() -> void:
 	xs_party = XsParty.new()
 	add_child(xs_party)
 	xs_party.call("setup", self, world_sim, towns)
+	world_sim.set("party_ctx", Callable(xs_party, "encounter_ctx"))   # (the danger rule's party: size, stealth, speed)
 	var dev: Array = [hud_layer, polity_hud]
 	if caravans != null:
 		dev.append(caravans)
