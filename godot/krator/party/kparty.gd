@@ -19,6 +19,7 @@ const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
+const KPortrait := preload("res://krator/kportrait.gd")
 
 const REACH := 1.25                         # how near a hand must be
 const GRIP_H := 0.92                        # how high off the ground a carried thing's handholds ride: hip height
@@ -33,6 +34,7 @@ signal message(text: String)
 signal store_opened(thing: Dictionary, member: Node3D)
 signal thing_changed(id: String)
 signal picked(member: Node3D, thing: Dictionary, n: int)     # an item taken up off the ground (the thing as it was)
+signal portrait_made(member: Node3D)                          # a member with no portrait drawn got one (krator/kportrait.gd)
 
 var ground_y: Callable = func(_x: float, _z: float) -> float: return 0.0
 var path_fn: Callable = Callable()          # (from: Vector3, to: Vector3) -> Array[Vector3]; none: a straight line
@@ -83,6 +85,7 @@ func add_member(preset: Dictionary, at: Vector3, yaw: float = 0.0) -> Node3D:
 	m.place(at, yaw)
 	m.arrived.connect(_on_arrived)
 	members.append(m)
+	_ensure_portrait(m)
 	if selected.is_empty():
 		select(m)
 	return m
@@ -98,10 +101,23 @@ func adopt(m: Node3D) -> void:
 		m.arrived.connect(_on_arrived)
 	m.set("manual", false)
 	members.append(m)
+	_ensure_portrait(m)
 	if selected.is_empty():
 		select(m)
 	else:
 		selection_changed.emit()
+
+
+## a member new to the party (a new character, one recruited) whose preset has no portrait drawn gets one made
+## (krator/kportrait.gd; nothing headless): its button shows the silhouette card until then
+func _ensure_portrait(m: Node3D) -> void:
+	var pr: Variant = m.get("preset")
+	if not (pr is Dictionary) or (pr as Dictionary).is_empty():
+		return
+	KPortrait.ensure(self, pr as Dictionary, func(_id: String, tex: Texture2D) -> void:
+		if is_instance_valid(m):
+			m.set("portrait", tex)
+			portrait_made.emit(m))
 
 
 ## one of the party let go: it stays where it is, out of the selection and the party's orders, and puts down what it

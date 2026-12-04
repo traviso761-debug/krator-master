@@ -5,9 +5,24 @@ extends CanvasLayer
 ## A host is an esper.gd scene (oidong.gd): it has party, walker, yaw, sky and _make_party.
 ##   setup(host, rec)   -> true once the player stands in the party with its kit
 ##   save()             -> true when the record is written (the inventory, where the player stands, the hour and day)
+## The origin's people (its `npcs`: Brother Tenzin at Longsong) stand at their spots; E near one talks (the shared talk
+## window, krator/npc_talk.gd). A talk keyed to an open objective that is heard to its last line marks it done and opens
+## the next; otherwise the talk without a key is said.
+##   npc_world(spot_p)  -> a spot's point in the world (through the host's monastery case, else as written)
+##   talk_lines_for(n)  -> [talk, lines] the NPC record `n` says now
+##   finish_talk(n, t)  -> true when talk `t` moved the objectives on
+##   talk_nearest(at)   -> true when E at `at` opened a talk with one of them
+## Traveling Phil (krator/kphil.gd, behind its switch): where the host gives towns and highways (game_towns(),
+## game_highways()), his record runs here each frame and is saved with the game; his figure is drawn while he is in a
+## town or walking out of one, and he talks by his mood (data/game/phil.json).
 
 const KGame := preload("res://krator/kgame.gd")
 const KOrigins := preload("res://krator/korigins.gd")
+const Member := preload("res://krator/party/kparty_member.gd")
+const KratorNpcTalk := preload("res://krator/npc_talk.gd")
+const TALK_REACH := 3.5
+const KPhil := preload("res://krator/kphil.gd")
+const PHIL_FILE := "res://data/game/phil.json"
 const BG := Color(0.088, 0.076, 0.056, 0.95)
 const EDGE := Color(0.86, 0.66, 0.28, 0.95)
 const INK := Color(0.95, 0.91, 0.83)
@@ -18,6 +33,17 @@ var rec: Dictionary = {}
 var member: Node3D = null
 var intro: PanelContainer = null
 var obj_lbl: Label = null
+var talk: CanvasLayer = null           # the host's talk window, or one of the session's own
+var people: Array = []                 # [{rec, member, entry, talk}] the origin's people standing in the place
+var _people_root: Node3D = null
+var _hearing: Dictionary = {}          # the person whose talk is open
+var phil: RefCounted = null            # KPhil, where the host has towns and the switch is on
+var phil_spec: Dictionary = {}
+var phil_member: Node3D = null
+var phil_entry: Dictionary = {}
+var phil_rows: Array = []
+var phil_roads: Array = []
+var day_fn: Callable = Callable()      # the game day (a test's clock); else the host's sky
 
 
 func setup(p_host: Node, p_rec: Dictionary) -> bool:
@@ -46,9 +72,263 @@ func setup(p_host: Node, p_rec: Dictionary) -> bool:
 		member.set_meta(str(k), meta[k])
 	member.set_meta("origin", str(rec.get("origin", "")))
 	_build_objective()
+	_place_people()
+	_start_phil()
 	if not bool(rec.get("intro_seen", false)):
 		_build_intro()
 	return true
+
+
+## the origin's people at their spots, each a figure on the ground with an entry in the talk window
+func _place_people() -> void:
+	var o := KOrigins.get_origin(str(rec.get("origin", "")))
+	var recs: Array = o.get("npcs", []) if o.get("npcs") is Array else []
+	if recs.is_empty():
+		return
+	_ensure_talk()
+	for n_v: Variant in recs:
+		var n: Dictionary = n_v
+		var sp: Dictionary = n.get("spot", {})
+		if not (sp.get("monastery") is Array):
+			continue
+		var at := npc_world(sp["monastery"])
+		var yw := 0.0
+		if sp.get("face") is Array:
+			var f := npc_world(sp["face"])
+			yw = atan2(f.x - at.x, f.z - at.z)
+		var m := _figure(n.get("preset", {}) as Dictionary, at, yw)
+		var e := {"id": "origin_" + str(n.get("id", "")), "actor": m, "fig": m.get("fig"), "talk_name": str(n.get("name", "")),
+			"talk_role": str(n.get("role", "")), "priority": true, "yaw": yw, "talk_lines": []}
+		var pp := {"rec": n, "member": m, "entry": e, "talk": {}}
+		_refresh_lines(pp)
+		people.append(pp)
+		(talk.get("extra_npcs") as Array).append(e)
+
+
+## the talk window the game's people are in: the host's, else one of the session's own
+func _ensure_talk() -> void:
+	if talk != null:
+		return
+	talk = host.get("talk") if host.get("talk") is CanvasLayer else null
+	if _people_root == null:
+		_people_root = Node3D.new()
+		_people_root.name = "GamePeople"
+		host.add_child(_people_root)
+	if talk == null:
+		talk = KratorNpcTalk.new()
+		talk.name = "GameTalk"
+		add_child(talk)
+		talk.call("setup", _people_root, host.get("cam"), null)
+	talk.connect("closed", _on_talk_closed)
+
+
+## a talk with one of the origin's people closed: heard to its last line, it moves the objectives on
+func _on_talk_closed(e: Dictionary, heard_to_end: bool) -> void:
+	if _hearing.is_empty() or e != (_hearing["entry"] as Dictionary):
+		return
+	if heard_to_end:
+		finish_talk(_hearing["rec"], _hearing["talk"])
+	_hearing = {}
+
+
+## a figure of the game's own standing on the host's ground (a KParty member no party steps: the session does)
+func _figure(preset: Dictionary, at: Vector3, yw: float) -> Node3D:
+	var m: Node3D = Member.new()
+	_people_root.add_child(m)
+	m.call("setup", preset, Callable(host, "height_at") if host.has_method("height_at") else Callable())
+	m.call("place", at, yw)
+	return m
+
+
+## the game day: the test's clock, else the host's sky (its day and hour), else 0
+func game_day() -> float:
+	if day_fn.is_valid():
+		return float(day_fn.call())
+	var sky: Variant = host.get("sky")
+	if sky is Object:
+		return float((sky as Object).get("day")) + float((sky as Object).get("hour")) / 24.0
+	return 0.0
+
+
+func _xz(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+## Phil's record (the save's, else a new one in the town nearest the player) and his figure, where the host has towns
+func _start_phil() -> void:
+	if not KPhil.enabled() or not host.has_method("game_towns") or member == null:
+		return
+	phil_rows = host.call("game_towns")
+	phil_roads = host.call("game_highways") if host.has_method("game_highways") else []
+	if phil_rows.is_empty():
+		return
+	if FileAccess.file_exists(PHIL_FILE):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(PHIL_FILE))
+		phil_spec = d if d is Dictionary else {}
+	phil = KPhil.new()
+	if rec.get("phil") is Dictionary and not (rec["phil"] as Dictionary).is_empty():
+		phil.call("from_dict", rec["phil"])
+	elif not bool(phil.call("start", phil_rows, _xz(member.call("feet")), game_day(), "phil:" + str(rec.get("slot", "")))):
+		phil = null
+		return
+	_ensure_talk()
+	phil_member = _figure(phil_spec.get("preset", {"id": "npc_phil", "name": "Phil"}) as Dictionary, Vector3.ZERO, 0.0)
+	phil_entry = {"id": "game_phil", "actor": phil_member, "fig": phil_member.get("fig"), "talk_name": str(phil_spec.get("name", "Phil")),
+		"talk_role": str(phil_spec.get("role", "")), "priority": true, "yaw": 0.0, "talk_lines": []}
+	(talk.get("extra_npcs") as Array).append(phil_entry)
+	_seat_phil()
+
+
+## his figure where his record has him: at his town's spot (phil.json), near its pin where it has none; hidden while away
+func _seat_phil() -> void:
+	if phil == null or phil_member == null:
+		return
+	var on := bool(phil.call("present"))
+	phil_member.visible = on
+	if not on:
+		return
+	if str(phil.get("state")) == "leaving":
+		var at: Vector2 = phil.get("pos")
+		phil_member.call("place", Vector3(at.x, 0.0, at.y))
+		_walk_phil()
+		return
+	var sp: Dictionary = (phil_spec.get("spots", {}) as Dictionary).get(str(phil.get("town")), {})
+	var at3: Vector3
+	var yw := 0.0
+	if sp.get("monastery") is Array and host.get("monastery") is Object:
+		at3 = npc_world(sp["monastery"])
+		if sp.get("face") is Array:
+			var f := npc_world(sp["face"])
+			yw = atan2(f.x - at3.x, f.z - at3.z)
+	else:
+		var pin: Vector2 = phil.get("pos")
+		at3 = Vector3(pin.x + 4.0, 0.0, pin.y + 6.0)
+	phil_member.call("place", at3, yw)
+	phil.set("pos", _xz(at3))
+	phil_entry["yaw"] = yw
+
+
+func _walk_phil() -> void:
+	var pts: Array = []
+	for q_v: Variant in (phil.get("route") as Array):
+		pts.append(Vector3((q_v as Vector2).x, 0.0, (q_v as Vector2).y))
+	if not pts.is_empty():
+		phil_member.call("go_to", pts)
+		phil_member.set("_run", false)        # (he strolls: a member runs any route past movement.run_over)
+		phil_member.set("activity", "Walking")
+
+
+func _step_phil(dt: float) -> void:
+	if phil == null or member == null:
+		return
+	var walked := Vector2.INF
+	if str(phil.get("state")) == "leaving" and phil_member.visible:
+		walked = _xz(phil_member.position)
+	var ev := str(phil.call("tick", phil_rows, phil_roads, _xz(member.call("feet")), game_day(), dt, walked))
+	if ev == "set_off" or ev == "spawned":
+		_seat_phil()
+	elif ev == "despawned":
+		if bool(phil_entry.get("talking", false)) and talk != null:
+			talk.call("close_talk")
+		phil_member.call("stop")
+		phil_member.visible = false
+	if phil_member.visible:
+		var lines: Array = ((phil_spec.get("talks", {}) as Dictionary).get(str(phil.call("mood", game_day())), []) as Array)
+		if not bool(phil_entry.get("talking", false)):
+			phil_entry["talk_lines"] = lines.duplicate()
+		if bool(phil_entry.get("talking", false)) and phil_entry.has("talk_face_yaw") and str(phil.get("state")) != "leaving":
+			phil_member.set("yaw", lerp_angle(float(phil_member.get("yaw")), float(phil_entry["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
+		phil_member.call("step", dt)
+
+
+## a spot's point (the monastery case's page frame where the host has the case; as written where it has none)
+func npc_world(a: Array) -> Vector3:
+	var v := Vector3(float(a[0]), float(a[1]), float(a[2]))
+	var cs: Variant = host.get("monastery")
+	if cs is Object and (cs as Object).has_method("to_world"):
+		return (cs as Object).call("to_world", v)
+	return v
+
+
+func _open_ids() -> Array:
+	var out := []
+	for o_v: Variant in (rec.get("objectives", []) as Array):
+		if not bool((o_v as Dictionary).get("done", false)):
+			out.append(str((o_v as Dictionary).get("id", "")))
+	return out
+
+
+## what NPC record `n` says now: the first talk keyed to an open objective, else the first with no key
+func talk_lines_for(n: Dictionary) -> Array:
+	var open := _open_ids()
+	var plain: Dictionary = {}
+	for t_v: Variant in (n.get("talks", []) as Array):
+		var t: Dictionary = t_v
+		var key := str(t.get("objective", ""))
+		if key != "" and open.has(key):
+			return [t, t.get("lines", [])]
+		if key == "" and plain.is_empty():
+			plain = t
+	return [plain, plain.get("lines", [])]
+
+
+func _refresh_lines(pp: Dictionary) -> void:
+	var tl := talk_lines_for(pp["rec"])
+	pp["talk"] = tl[0]
+	(pp["entry"] as Dictionary)["talk_lines"] = (tl[1] as Array).duplicate()
+
+
+## a talk heard to its last line: its objective done, the next opened, the corner redrawn and the game saved
+func finish_talk(_n: Dictionary, t: Dictionary) -> bool:
+	var done_id := str(t.get("done", ""))
+	if done_id == "" or not _open_ids().has(done_id):
+		return false
+	var objs: Array = rec.get("objectives", [])
+	for o_v: Variant in objs:
+		if str((o_v as Dictionary).get("id", "")) == done_id:
+			(o_v as Dictionary)["done"] = true
+	var nx: Dictionary = t.get("next", {}) if t.get("next") is Dictionary else {}
+	if not nx.is_empty():
+		objs.append({"id": str(nx.get("id", "")), "text": str(nx.get("text", "")), "done": false})
+	rec["objectives"] = objs
+	if obj_lbl != null:
+		obj_lbl.text = objectives_text()
+	for p_v: Variant in people:
+		_refresh_lines(p_v)
+	var ph: Node = host.get("party_hud")
+	if ph != null and nx.has("text"):
+		ph.call("say", "New objective: " + str(nx["text"]))
+	save()
+	return true
+
+
+## E near one of the origin's people talks (before the host's own E: a monastery door, a hero)
+func talk_nearest(at: Vector3) -> bool:
+	if talk == null or (people.is_empty() and phil_entry.is_empty()) or bool(talk.call("is_open")):
+		return false
+	var near: Dictionary = talk.call("find_nearest_talkable", at, TALK_REACH)
+	if near.is_empty():
+		return false
+	if not phil_entry.is_empty() and str(near.get("id", "")) == str(phil_entry.get("id", "")):
+		return bool(talk.call("talk_to_id", str(near.get("id", "")), at))
+	for p_v: Variant in people:
+		if str(((p_v as Dictionary)["entry"] as Dictionary).get("id", "")) == str(near.get("id", "")):
+			_refresh_lines(p_v)
+			if bool(talk.call("talk_to_id", str(near.get("id", "")), at)):
+				_hearing = p_v
+				return true
+	return false
+
+
+func _process(dt: float) -> void:
+	_step_phil(dt)
+	for p_v: Variant in people:
+		var pp: Dictionary = p_v
+		var m: Node3D = pp["member"]
+		var e: Dictionary = pp["entry"]
+		if bool(e.get("talking", false)) and e.has("talk_face_yaw"):
+			m.set("yaw", lerp_angle(float(m.get("yaw")), float(e["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
+		m.call("step", dt)
 
 
 func objectives_text() -> String:
@@ -150,6 +430,8 @@ func save() -> bool:
 	if member.has_meta("skin_draughts"):
 		meta["skin_draughts"] = int(member.get_meta("skin_draughts"))
 	rec["meta"] = meta
+	if phil != null:
+		rec["phil"] = phil.call("to_dict")
 	var feet: Vector3 = member.call("feet")
 	var loc: Dictionary = rec.get("location", {})
 	loc["pos"] = [snappedf(feet.x, 0.01), snappedf(feet.y, 0.01), snappedf(feet.z, 0.01)]
@@ -175,4 +457,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif intro != null and k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 			close_intro()
+			get_viewport().set_input_as_handled()
+		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and talk_nearest(member.call("feet")):
 			get_viewport().set_input_as_handled()

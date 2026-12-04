@@ -215,12 +215,58 @@ The home screen's menu bar has **New Game** and **Load Game**:
   the party's one member (Esper's `_make_party("", preset)`), the kit in the inventory (a load: the saved inventory),
   the opening text once (Begin / Enter), the objective top right of centre, **F5 saves** (inventory, where she stands,
   the hour and day, the waterskin).
-- Esper on the way: `_make_party` and `_step_party` run with no town sim (Oidong has none), and the first-person camera
-  is the party's `eye()` (feet + 1.62 m was inside her own head: the shots showed her lips and lids from inside).
+- Esper on the way: `_make_party` and `_step_party` run with no town sim (Oidong has none). The first-person camera
+  stays at feet + 1.62 m with her own figure not drawn (the session sets `own_body = false` and `set_first_person`:
+  the first shots showed her lips and lids from inside her head).
 - Tests: `tests/new_game_test.gd` 51/0 (negatives: unknown origin, no origin no Begin, not-a-game files and records,
   a gallery page is no game, a load gives the saved inventory not a fresh kit). Shots: `tests/new_game_shot.gd`.
 
-Gaps (proposals, not built): **Brother Tenzin is not in Longsong** (he is only a fighter in `character_lab.gd`): the
-novice's objective has no one to talk to yet; his figure, place and talk (and the training's next steps) are the
-next piece. The white belt, bandages and rations have no inventory thumbnails (placeholder squares). Only the
+Gaps (proposals, not built): Brother Tenzin is in Longsong now (below). The white belt, bandages and rations have no inventory thumbnails (placeholder squares). Only the
 Oidong scene starts a game so far (a new origin elsewhere needs its scene to make a `KGameSession` the same way).
+
+## Brother Tenzin and Traveling Phil (the owner, 2026-12-04)
+
+**Brother Tenzin** (an origin's `npcs`, `data/origins/origins.json`): a senior monk, Master of Novices, standing on the
+ward's avenue about 16 m up from the novice's start (monastery-sim.json `w47_5`, page frame [-3, -7.5, -172]), facing
+the gate. His figure is a KParty member no party steps (the session does); his talk is the shared talk window
+(`krator/npc_talk.gd` `extra_npcs`; the session makes its own where the host has none). E within 3.5 m talks (the
+session takes E before the monastery's own E). An origin NPC's `talks` are keyed by objective: the first whose
+objective is open is said; heard to its LAST line (not closed early) it marks its `done` objective done and opens
+`next` ("At dawn, meet Brother Tenzin at the training ground for your first lesson"), redraws the corner and saves;
+then his after-line ("Dawn, novice ..."). The lines are mine, for the owner to change in the json.
+Not built: the dawn lesson itself (the training ground, Tenzin there at dawn, what the novice does), Tenzin's schedule.
+
+**Traveling Phil** (`krator/kphil.gd`, a plain record; `data/game/phil.json` his look, spots and talk; drawn by
+`krator/kgame_session.gd` where the host gives `game_towns()` and `game_highways()`: `oidong.gd` gives Longsong (the
+monastery case's origin, a monastery's mount radius) and its fifteen hamlets, and the Xanadu sphere's highways (meta
+routes of kind highway, px to this frame: the Xanadu-Oidong trunk ends at Longsong's seat)).
+- A game starts with Phil in the town or settlement nearest the start (Longsong: by the outer gatehouse, where the
+  pilgrims come in), after rest, drink and a good time; his talk by mood (here, restless after 10 days, leaving).
+- He despawns when the player leaves his town (once the player has been in it), and at the end of his walk out. Every
+  despawn rolls (seeded: `KNews.h32(seed:despawn:n)`): under 33% he turns up in the next town the player comes to
+  (never the one he went from); otherwise he is gone for good.
+- A player more than 14 game days in his town sees him set off: to the nearest point of the nearest highway, then
+  along it away from the town (Longsong: west along the trunk toward Strongbow). He strolls (a member runs any route
+  over 6 m: the session keeps him walking). Past the abstract distance from the player he despawns.
+- Saved with the game (`rec.phil`: state, town, route, the ops log of spawns, set-offs and despawns with their rolls).
+- Tests: `tests/phil_test.gd` 38/0 (negatives: no towns, the switch off, a player never in his town, 13 days, not
+  back in the town he left, not between towns, gone for good stays gone, E from afar, not drawn once gone, a load
+  keeps the saved Phil). `tests/new_game_test.gd` 65/0 with Tenzin's (negatives: no talk from afar, walked off before
+  the last line moves nothing, his after-line and a second welcome finish nothing).
+
+**Proposals for the Sim master** (behind the switch `npc.phil.on`; the numbers read from the registry with these
+fallbacks): `npc.phil` = {on: true, respawn_p: 0.33, linger_days: 14, restless_days: 10, abstract_m:
+krator/sim_crowd.gd CULL_DIST (98 m, where the crowd stops drawing people: no "abstract sim distance" number exists in
+Godot yet; the owner's words name one: the Sim master's to set), walk_mps: 0.75 x travel.walk_ms}. Open questions: is
+"abstract sim distance" the crowd's draw distance, a town's mount radius, or a sim level boundary? Should Phil away
+from the player keep travelling on the world tick (core/camp's world level) rather than wait for the next town? A
+place for him in a monastery (Longsong has no tavern: he stands by the gatehouse); his drinking and music as activities.
+
+**Portraits** (the owner, 2026-12-04: a new character, or one recruited, gets a thumbnail portrait): `krator/kportrait.gd`
+draws a head-and-shoulders portrait at run time in a studio of its own (a SubViewport with its own world), framed as
+`tools/portrait_thumbs.gd` frames the built-ins (that tool now calls the shared framing), and saves it as the preset's
+user thumbnail. `KParty.add_member` and `adopt` ask for one when the preset has none drawn (a built-in's is kept); the
+HUD's button and the status panel take it when it is made (`portrait_made`). A new game's character has its own preset
+id (`game_<slot>`), so its portrait is drawn in the origin's clothes. Headless nothing is drawn (the silhouette card).
+The talk window now says when a talk closes and whether its last line was shown (`closed(entry, heard_to_end)`): the
+session moves an objective on from that (a talk pressed through in one frame was missed before; shot d13-7 showed it).

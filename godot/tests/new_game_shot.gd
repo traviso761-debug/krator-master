@@ -7,6 +7,9 @@ extends SceneTree
 ##   <stem>-4-longsong.png   the text closed: the novice's own view at Longsong, before the White Palace's gate
 ##   <stem>-4b-novice.png    the novice seen from before her (a shot's eye: in play she is not drawn from her own eyes)
 ##   <stem>-5-inventory.png  the inventory window (I): the white belt, bandages, rations, bread, the waterskin
+##   <stem>-6-tenzin.png     E beside Brother Tenzin on the ward's avenue: his welcome in the talk window
+##   <stem>-7-objective.png  his talk heard to its end: the objective now the dawn lesson
+##   <stem>-8-phil.png       Traveling Phil by the gatehouse, talking (krator/kphil.gd)
 ## A shot preset store and save folder (the owner's are not touched). Exits 1 if the game does not start in 6 minutes.
 
 const KGame := preload("res://krator/kgame.gd")
@@ -35,6 +38,26 @@ func _shot(name: String) -> void:
 	var p := "%s-%s.png" % [out, name]
 	img.save_png(p)
 	print("new_game_shot: ", p)
+
+
+## the player stood 2.4 m before one of the game's people and E pressed; the shot's eye beside the player (her figure
+## drawn for the shot)
+func _beside(who: String) -> void:
+	var gs: Node = place.get("game_session")
+	var npc: Node3D = ((gs.get("people") as Array)[0] as Dictionary)["member"] if who == "people" else gs.get("phil_member")
+	if npc == null:
+		print("new_game_shot: no ", who)
+		return
+	var nf: Vector3 = npc.call("feet")
+	var yw := float(npc.get("yaw"))
+	var fwd := Vector3(sin(yw), 0.0, cos(yw))
+	var m: Node3D = gs.get("member")
+	m.call("place", nf + fwd * 2.4)
+	m.set("yaw", yw + PI)
+	var said := bool(gs.call("talk_nearest", m.call("feet")))
+	print("new_game_shot: talk with ", who, " ", said, " | ", str(gs.call("objectives_text")), " | phil ", str(gs.get("phil").call("to_dict")) if gs.get("phil") != null else "none")
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	place.call("_look_from", nf + fwd * 4.6 + side * 1.8 + Vector3(0.0, 1.8, 0.0), nf + fwd * 1.2 + Vector3(0.0, 1.2, 0.0))
 
 
 func _process(dt: float) -> bool:
@@ -97,6 +120,30 @@ func _process(dt: float) -> bool:
 		4:
 			if t > 3.0:
 				_shot("5-inventory")
+				var ph2: Node = place.get("party_hud")
+				if ph2 != null:
+					ph2.call("toggle_inventory", false)
+				(place.get("game_session").get("member").get("fig") as Node3D).visible = true
+				_beside("people")
+				phase = 5
+				t = 0.0
+		5:
+			if t > 3.0:
+				_shot("6-tenzin")
+				var tk: Node = (place.get("game_session") as Node).get("talk")
+				for i: int in 4:
+					tk.call("advance_or_close")
+				phase = 6
+				t = 0.0
+		6:
+			if t > 2.0:
+				_shot("7-objective")
+				_beside("phil")
+				phase = 7
+				t = 0.0
+		7:
+			if t > 3.0:
+				_shot("8-phil")
 				quit(0)
 				return true
 	return false

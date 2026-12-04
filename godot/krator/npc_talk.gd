@@ -7,6 +7,9 @@
 #   - Triggered by pressing `E` when near an NPC OR double-clicking the NPC in 3D!
 extends CanvasLayer
 
+## a talk closed: its entry, and whether its last line had been shown (a host that moves a story on reads it)
+signal closed(entry: Dictionary, heard_to_end: bool)
+
 class BubbleIcon extends Control:
 	func _init() -> void:
 		custom_minimum_size = Vector2(16.0, 16.0)
@@ -499,6 +502,8 @@ func _launch_combat_invite() -> void:
 
 
 func close_talk() -> void:
+	var was := _open_npc
+	var heard := not was.is_empty() and _step_idx >= (was.get("talk_lines", []) as Array).size() - 1
 	if not _open_npc.is_empty():
 		_open_npc["talking"] = false
 		_open_npc["talk_step_idx"] = 0
@@ -525,6 +530,8 @@ func close_talk() -> void:
 	if _walker_hidden_for_portrait and walker_hide_node != null and is_instance_valid(walker_hide_node):
 		walker_hide_node.visible = _saved_walker_vis
 	_walker_hidden_for_portrait = false
+	if not was.is_empty():
+		closed.emit(was, heard)
 
 
 static func _resolve_speaker_name_and_role(e: Dictionary) -> Array[String]:

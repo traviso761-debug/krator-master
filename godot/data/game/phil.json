@@ -1,0 +1,25 @@
+{
+	"_note": "Traveling Phil (the owner, 2026-12-04; krator/kphil.gd). A wanderer found in the town or settlement nearest where a game starts, after rest, drink and a good time. When he goes (the player leaves his town, or he walks out along a highway) there is a chance he turns up in the next town the player comes to; a player who stays two weeks in his town sees him set off along the nearest highway. His numbers are the params registry's npc.phil (fallbacks in kphil.gd). spots: per town id, a point in the town's own frame ('monastery': the monastery case's page frame) and a point to face; a town with none has him near its pin.",
+	"preset": {"id": "npc_phil", "name": "Phil", "culture": "jimjam", "gender": "male", "tier": "pass_muleteer", "preset_kind": "pc", "seed": 4242,
+		"morph": {"height": 0.02, "muscle": 0.08, "weight": 0.34, "age": 0.18}, "subtitle": "Traveller, between towns", "idle_clip": "idle_3"},
+	"name": "Phil",
+	"role": "Traveller, between towns",
+	"spots": {
+		"longsong": {"monastery": [11, -7.5, -183], "face": [0, -7.5, -176], "note": "on the ward's avenue by the outer gatehouse, where the pilgrims come in: the nearest thing a monastery has to a tavern door"}
+	},
+	"talks": {
+		"here": [
+			"Phil. Just Phil. I go where the drink is kind and the beds are soft.",
+			"Rest, a cup of something that warms the knees, and good company: that's the whole of my plan, and it has never failed me yet.",
+			"If you hear music tonight, come and find me. If you hear singing, that's probably me."
+		],
+		"restless": [
+			"Lovely place. Lovely people. But a man can only look at the same walls for so long.",
+			"I'll be on the road soon. Something's always happening in the next town over."
+		],
+		"leaving": [
+			"Off I go! The highway never runs out of towns.",
+			"If you ever see me again, the first round is yours."
+		]
+	}
+}

@@ -33,6 +33,7 @@ const KSimWorldPolitiesScript := preload("res://krator/sim/ksim_world_polities.g
 const KGame := preload("res://krator/kgame.gd")
 const KGameSession := preload("res://krator/kgame_session.gd")
 const KOrigins := preload("res://krator/korigins.gd")
+const XsTowns := preload("res://xsphere/xs_towns.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -640,6 +641,43 @@ func _start_game() -> void:
 	add_child(game_session)
 	if not bool(game_session.call("setup", self, game)):
 		push_warning("oidong: the game could not stand the player in a party")
+
+
+## the game's towns and settlements here, for Traveling Phil (krator/kphil.gd): Longsong (the monastery case's own
+## origin, a monastery's mount radius) and the station's hamlets (villages), in this scene's frame
+func game_towns() -> Array:
+	var out: Array = []
+	if monastery != null:
+		var c: Vector3 = monastery.call("to_world", Vector3.ZERO)
+		out.append({"id": station, "name": station.capitalize(), "kind": "monastery", "pin": Vector2(c.x, c.z), "mount_r": XsTowns.MOUNT_R["monastery"]})
+	for h_v: Variant in (_places.get("hamlets", []) as Array):
+		var h: Dictionary = h_v
+		out.append({"id": str(h.get("id", "")), "name": str(h.get("name", "")), "kind": "village",
+			"pin": Vector2(float(h.get("x", 0.0)), float(h.get("z", 0.0))), "mount_r": XsTowns.MOUNT_R["village"]})
+	return out
+
+
+## the Xanadu sphere's highways (its meta's routes of kind highway: the Xanadu-Oidong trunk ends at Longsong's seat) in
+## this scene's frame (metres east and south of the seat: (px - the seat's px) x m_per_px)
+func game_highways() -> Array:
+	var out: Array = []
+	var f := FileAccess.open("res://data/xanadu-sphere/meta.json", FileAccess.READ)
+	if f == null:
+		return out
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return out
+	var seat := _site_px()
+	var mpp := float(_meta.get("m_per_px", 2000.0))
+	for r_v: Variant in ((d as Dictionary).get("routes", []) as Array):
+		var r: Dictionary = r_v
+		if str(r.get("kind", "")) != "highway":
+			continue
+		var pts: Array = []
+		for q_v: Variant in (r.get("pts", []) as Array):
+			pts.append((Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])) - seat) * mpp)
+		out.append({"id": str(r.get("id", "")), "name": str(r.get("name", "")), "pts": pts})
+	return out
 
 
 ## the highest ground within r of a point (a lattice of `step`)

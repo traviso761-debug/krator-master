@@ -30,6 +30,8 @@ static func new_game(preset: Dictionary, origin_id: String) -> Dictionary:
 	var p := PlayerAvatar.sanitize_preset(KOrigins.apply_to_preset(preset, origin_id))
 	var now := int(Time.get_unix_time_from_system())
 	var slot := "%s_%d" % [str(p.get("name", "wayfarer")).to_lower().validate_filename().replace(" ", "_"), now]
+	# the game's character is its own (its portrait, drawn in the origin's clothes, is its own: krator/kportrait.gd)
+	p["id"] = "game_" + slot
 	var obj: Dictionary = o.get("objective", {})
 	return {
 		"kind": "krator_game",

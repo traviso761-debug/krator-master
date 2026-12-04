@@ -11,6 +11,7 @@ extends SceneTree
 const KOrigins := preload("res://krator/korigins.gd")
 const KGame := preload("res://krator/kgame.gd")
 const KGameSession := preload("res://krator/kgame_session.gd")
+const KPortrait := preload("res://krator/kportrait.gd")
 const OriginPicker := preload("res://krator/origin_picker.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KItems := preload("res://krator/items/kitems.gd")
@@ -49,6 +50,9 @@ class Host extends Node3D:
 	var yaw := 0.4
 	var sky: Variant = null
 	var preset: Dictionary = {}
+
+	func height_at(_x: float, _z: float) -> float:
+		return 0.0
 
 	func _make_party(_hero: String, who: Dictionary = {}) -> void:
 		party = load("res://krator/party/kparty.gd").new()
@@ -114,6 +118,9 @@ func _save_checks() -> void:
 	ok("a new game's record: the origin, its place, the objective to talk to Brother Tenzin", rec.get("origin") == NOVICE and str(rec["location"]["station"]) == "longsong" and str((rec["objectives"] as Array)[0]["text"]) == "Talk to Brother Tenzin")
 	ok("... the character in the novice's clothes", str((rec["preset"]["outfit"] as Dictionary)["torso"]) == "order_m_novice_shirt")
 	ok("negative: no game from an unknown origin", KGame.new_game(p, "nope").is_empty())
+	ok("the game's character is its own (preset id game_<slot>: its portrait its own)", str(rec["preset"]["id"]) == "game_" + str(rec["slot"]))
+	ok("negative: headless, no portrait is drawn (the silhouette card stays)", not KPortrait.ensure(root, rec["preset"]) and not KPortrait.has_portrait(rec["preset"]))
+	ok("... a built-in character's drawn portrait is found (none made again)", KPortrait.has_portrait({"id": "pc_kira"}))
 	ok("written", KGame.write(rec))
 	var ls := KGame.list_saves()
 	ok("listed for Load Game", ls.size() == 1 and str(ls[0]["slot"]) == str(rec["slot"]) and str(ls[0]["label"]).contains("History Monk Novice"), str(ls))
@@ -218,6 +225,7 @@ func _session_checks() -> void:
 	ok("Begin closes the text, and saves", s.intro == null)
 	var back := KGame.read(str(rec["slot"]))
 	ok("the save has the inventory as it is (no bread now), where the player stands, the text seen", back.get("intro_seen") == true and (back["location"]["pos"] as Array).size() == 3 and float(back["location"]["pos"][0]) == 3.0)
+	_tenzin_checks(s, rec)
 	host.queue_free()
 	# Load Game: from the save, not the origin's kit
 	var host2 := Host.new()
@@ -230,6 +238,43 @@ func _session_checks() -> void:
 	ok("loaded: the saved inventory (no bread), not a fresh kit", int(inv2.call("count", "bread")) == 0 and int(inv2.call("count", "bandage")) == 4)
 	ok("... no opening text again", s2.intro == null)
 	host2.queue_free()
+
+
+## Brother Tenzin at Longsong (the origin's npcs): his talk heard to its end moves the novice on (this host has no
+## monastery case, so his spot is taken as written, on its flat ground)
+func _tenzin_checks(s: Node, rec: Dictionary) -> void:
+	var people: Array = s.get("people")
+	ok("Brother Tenzin stands in the place, a figure on the ground", people.size() == 1 and str((people[0]["rec"] as Dictionary).get("name", "")) == "Brother Tenzin" and (people[0]["member"] as Node3D).is_inside_tree() and (people[0]["member"] as Node3D).get("fig") != null)
+	var tz: Node3D = people[0]["member"]
+	ok("... at his spot, facing the gate (-z)", tz.position.distance_to(Vector3(-3.0, 0.0, -172.0)) < 0.01 and cos(float(tz.get("yaw"))) < -0.9, str(tz.position))
+	var talk: CanvasLayer = s.get("talk")
+	var e: Dictionary = people[0]["entry"]
+	ok("... in the talk window, his welcome first (4 lines)", (talk.get("extra_npcs") as Array).has(e) and (e["talk_lines"] as Array).size() == 4 and str(e["talk_lines"][0]).begins_with("So you are the one"))
+	ok("negative: no talk from 170 m off", not bool(s.call("talk_nearest", s.member.call("feet"))) and not bool(talk.call("is_open")))
+	s.member.call("place", Vector3(-3.0, 0.0, -174.5))
+	ok("E beside him: the talk opens", bool(s.call("talk_nearest", s.member.call("feet"))) and bool(talk.call("is_open")))
+	s.call("_process", 0.016)
+	talk.call("advance_or_close")
+	s.call("_process", 0.016)
+	talk.call("close_talk")
+	s.call("_process", 0.016)
+	ok("negative: walked off after two lines, the objective still open", s.obj_lbl.text.contains("Talk to Brother Tenzin") and not ((rec["objectives"] as Array)[0] as Dictionary)["done"])
+	ok("again: the talk opens", bool(s.call("talk_nearest", s.member.call("feet"))))
+	for i: int in 3:
+		s.call("_process", 0.016)
+		talk.call("advance_or_close")
+	s.call("_process", 0.016)
+	ok("... the last line shown, still open", bool(talk.call("is_open")) and int(talk.get("_step_idx")) == 3)
+	talk.call("advance_or_close")
+	s.call("_process", 0.016)
+	var objs: Array = rec["objectives"]
+	ok("heard to its end: talking to Tenzin done, the dawn lesson the objective", not bool(talk.call("is_open")) and bool((objs[0] as Dictionary)["done"]) and objs.size() == 2 and str((objs[1] as Dictionary)["id"]) == "novice_first_lesson" and s.obj_lbl.text.contains("training ground") and not s.obj_lbl.text.contains("Talk to Brother Tenzin"), s.obj_lbl.text)
+	var back := KGame.read(str(rec["slot"]))
+	ok("... and saved", (back["objectives"] as Array).size() == 2 and bool((back["objectives"] as Array)[0]["done"]))
+	ok("then he says his after-line", (e["talk_lines"] as Array).size() == 1 and str(e["talk_lines"][0]).begins_with("Dawn, novice"))
+	var after: Array = s.call("talk_lines_for", people[0]["rec"])
+	ok("negative: hearing it moves nothing", not bool(s.call("finish_talk", people[0]["rec"], after[0])) and (rec["objectives"] as Array).size() == 2)
+	ok("negative: the welcome again does not finish what is done", not bool(s.call("finish_talk", people[0]["rec"], ((people[0]["rec"] as Dictionary)["talks"] as Array)[0])))
 
 
 func _finish() -> void:

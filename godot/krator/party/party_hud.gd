@@ -145,6 +145,8 @@ func _ready() -> void:
 		party.connect("selection_changed", _on_selection)
 		party.connect("message", say)
 		party.connect("store_opened", _on_store)
+		if party.has_signal("portrait_made"):
+			party.connect("portrait_made", refresh_portrait)
 		_on_selection()
 
 
@@ -163,6 +165,17 @@ func say(text: String) -> void:
 		return
 	toast.text = text
 	_toast_t = 3.2
+
+
+## a member's portrait made (krator/kportrait.gd): its button's picture
+func refresh_portrait(m: Node3D) -> void:
+	var i := _row_for.find(m)
+	var kids := row.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
+	if i < 0 or i >= kids.size():
+		return
+	var tr := (kids[i] as Node).get_node_or_null("Picture") as TextureRect
+	if tr != null:
+		tr.texture = m.get("portrait") as Texture2D
 
 
 func _portrait_button(m: Node3D) -> Button:
