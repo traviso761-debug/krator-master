@@ -279,22 +279,38 @@ func _ride() -> void:
 	var n_run: Dictionary = KCombatNeeds.advance(st_run, 6.0, {"act": "ROAD", "labour": 0.6})
 	ok("negative: six hours aboard bring less thirst than six at the run's labour 0.6", n_ride != null and n_run != null and KCombatNeeds.meter(st_ride, "drink") < KCombatNeeds.meter(st_run, "drink"),
 		"%.1f vs %.1f" % [KCombatNeeds.meter(st_ride, "drink"), KCombatNeeds.meter(st_run, "drink")])
-	# world distance, as on foot: on 01's compressed ground (1:30) a leg's time is its world km at the hull's speed
-	ok("today's 1:1 sphere: no compress, the drawn metre a world metre", not XsRide.compress.is_valid())
-	var run_s := func(rr: XsRide) -> float:
-		var s := 0.0
-		for sg: Dictionary in rr.S["timeline"]["segments"]:
-			if str(sg["name"]) == "run":
-				s += float(sg["dur"])
-		return s
-	XsRide.compress = func(_at: Vector2) -> float: return 30.0
-	var R_c := XsRide.lake_ferry(A, towns)
-	XsRide.compress = Callable()
-	var ride_run1 := float(run_s.call(R))
-	var ride_run30 := float(run_s.call(R_c)) if R_c != null else 0.0
-	ok("at 1:30 the runs take 30 times as long (%.0f s vs %.0f s, the dwells unchanged)" % [ride_run30, ride_run1], R_c != null and absf(ride_run30 / ride_run1 - 30.0) < 1.5)
-	var R_1 := XsRide.lake_ferry(A, towns)
-	ok("negative: unset again, the round is as it was", R_1 != null and is_equal_approx(R_1.period, R.period))
+	# the foot's rule (the coordinator and the Sim master, 2026-12-04): a ride leg and a foot leg of the same world length
+	# at the same speed take the same real and game time. Both cover the DRAWN ground at their speed in real seconds; on
+	# 01's 1:30 ground the drawn length is the world's over 30
+	var v_r := XsRide.speed_mps()
+	var legs: Array = []
+	var cur := {"d": 0.0, "t": 0.0}
+	for sg: Dictionary in R.S["timeline"]["segments"]:
+		if str(sg["name"]) == "run":
+			cur["d"] = float(cur["d"]) + float(sg["to"]) - float(sg["from"])
+			cur["t"] = float(cur["t"]) + float(sg["dur"])
+		elif float(cur["d"]) > 0.0:
+			legs.append(cur)
+			cur = {"d": 0.0, "t": 0.0}
+	if float(cur["d"]) > 0.0:
+		legs.append(cur)
+	var worst_leg := 0.0
+	for lg: Dictionary in legs:
+		worst_leg = maxf(worst_leg, absf(float(lg["t"]) - XsRide.leg_s(float(lg["d"]), v_r)))
+	ok("each of the ferry's %d legs takes its drawn length at the hull's speed (XsRide.leg_s)" % legs.size(), legs.size() >= 2 and worst_leg < 0.01, "worst %.3f s" % worst_leg)
+	var W := 55000.0
+	for k_c: float in [1.0, 30.0]:
+		var foot_s := (W / k_c) / v_r
+		var ride_s := XsRide.leg_s(W / k_c, v_r) - XsRide.ACCEL_S
+		ok("at 1:%d a 55 km world leg at %.1f m/s: ride %.0f s, foot %.0f s, the same real and game time (%.0f game min)" % [int(k_c), v_r, ride_s, foot_s, foot_s * KGamePace.game_min_per_s()],
+			is_equal_approx(ride_s, foot_s) and is_equal_approx(ride_s * KGamePace.game_min_per_s(), foot_s * KGamePace.game_min_per_s()))
+	var foot30 := (W / 30.0) / v_r
+	ok("negative: the world length at the hull's speed (the inverted rule, 7b8bad095) reads 30 times too slow at 1:30", absf(W / v_r / foot30 - 30.0) < 1e-6 and absf(XsRide.leg_s(W / 30.0, v_r) - XsRide.ACCEL_S - W / v_r) > 1000.0)
+	var round30 := 0.0
+	for lg: Dictionary in legs:
+		round30 += XsRide.leg_s(float(lg["d"]) / 30.0, v_r)
+	round30 += R.period - float(legs.reduce(func(acc: float, lg: Dictionary) -> float: return acc + float(lg["t"]), 0.0))
+	print("      the round on 01's 1:30 ground: %.0f real s = %.1f real min at 1x (%.1f at 5x), %.1f game h; on the 1:1 dev sphere %.1f real h" % [round30, round30 / 60.0, round30 / 300.0, round30 * KGamePace.game_min_per_s() / 60.0, R.period / 3600.0])
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:

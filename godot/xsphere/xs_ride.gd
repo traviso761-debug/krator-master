@@ -26,10 +26,10 @@ static var SPEED_MPS: float = float(KGamePace.RIDE.get("fallback_ms", 7.0))   # 
 ## the Sim master (2026-12-04): a ride goes at its vessel's own speed (RideCars.WATERCRAFT_SPECS speed_mps: the
 ## sculled long-tail 3 m/s), no registry constant; SPEED_MPS only the fallback. Off: SPEED_MPS for every hull
 static var hull_speed := true
-## the ride's time is WORLD distance at that speed, as on foot: (at: Vector2, the sphere's xz) -> world m a drawn m
-## (xs_world_sim.compress's contract: unset on today's 1:1 sphere, travel.compress.far 30 out on 01's compressed
-## ground). Each leg's distance is multiplied by its ratio at the leg's middle before it is divided by the speed
-static var compress: Callable = Callable()
+## the ride's time follows the foot's rule (the coordinator and the Sim master, 2026-12-04): the ship covers the DRAWN
+## track at its speed in real (world) seconds, as the party walks the drawn ground; on 01's 1:30 ground a drawn metre
+## is 30 world metres, so a world km takes a thirtieth as long, ride or foot alike (xs_world_sim.compress scales the
+## speed for the encounter rule, never the time). The game clock runs 30 game s a real s at 1x
 const DWELL_GAME_S := 1800.0     # half a game hour at each stop (60 world seconds at a day in 48 minutes)
 const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, and to take it off coming in
 const CELL_M := 1000.0
@@ -182,12 +182,9 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 		tpts.append([p.x, float(sphere.call("water_y_at", p.x, p.y)), p.y])
 	var segs: Array = []
 	var stops_d := {}
-	var v0 := speed_mps()
+	var v := speed_mps()   # drawn m a real second, as the party walks
 	for k in order.size():
 		var q: Dictionary = order[k]
-		# the leg's speed in DRAWN m per world second: the world speed over the ground's world m a drawn m
-		var mid: Vector2 = ((q["pier"] as Vector2) + ((order[(k + 1) % order.size()] as Dictionary)["pier"] as Vector2)) * 0.5
-		var v := v0 / maxf(float(compress.call(mid)) if compress.is_valid() else 1.0, 1e-6)
 		var s0: float = cum[int(stop_pt[k])]
 		var s1: float = cum[int(stop_pt[k + 1])] if k + 1 < stop_pt.size() else total
 		segs.append({"dur": KGamePace.world_s(DWELL_GAME_S), "from": s0, "to": s0, "ease": "smooth", "name": "stop:" + str(q["id"])})
@@ -290,6 +287,16 @@ static func speed_mps() -> float:
 
 ## a passenger's needs while aboard (KPartyCombat.pass_hours' ctx): near rest, travel.labour.ride. The sphere advances
 ## no needs yet, on foot or aboard: this is the context its caller passes for the hours spent on the ride
+## a leg's real seconds under way over `drawn_m` of track at `v` (m a real second): the run at v, plus ACCEL_S for
+## gathering way and taking it off (half the leg's accel time each lost against a steady run). The foot's rule:
+## drawn_m / v, the same ground at the same speed
+static func leg_s(drawn_m: float, v: float) -> float:
+	var acc := v * ACCEL_S * 0.5
+	if drawn_m > acc * 3.0:
+		return drawn_m / v + ACCEL_S
+	return maxf(drawn_m / v, 1.0)
+
+
 static func needs_ctx() -> Dictionary:
 	return {"act": "ROAD", "labour": KGamePace.RIDE_LABOUR}
 

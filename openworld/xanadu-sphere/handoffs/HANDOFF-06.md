@@ -106,8 +106,9 @@ No combat, morale or needs number of KPartyCombat was changed.
   `RideCars._step_watercraft_hull` from `XsParty._place_ship`. **The drive is the stern sweep** (the owner, 2026-12-04):
   `XsRide.HULL` is `xanadu_longtail_ferry_sweep`, the engine build (`xanadu_longtail_ferry`) kept for others. The Sim master
   (2026-12-04): a ride goes at its vessel's own speed_mps, `XsRide.hull_speed` on (the sweep 3 m/s; SPEED_MPS 7 only the
-  fallback), its time world distance at that speed (`XsRide.compress`, xs_world_sim's contract, for 01's 1:30 ground).
-  The Lake Erehwon round is 43,429 world s: 12.1 real hours at 1x, 2.4 at 5x (362 game hours on the 48-minute day).
+  fallback). Its time is the foot's rule: the DRAWN track at that speed in real seconds (`XsRide.leg_s`), so on 01's
+  1:30 ground a world km takes a thirtieth as long, ride or foot alike. The Lake Erehwon round on 1:30 ground: 28.0 real
+  min at 1x (5.6 at 5x), 14 game h; on the 1:1 dev sphere 12.1 real h (a dev view, not a game case).
   The registry (8574789a3): `KGamePace.RIDE` (travel.ride, its fallback_ms SPEED_MPS) and `RIDE_LABOUR` (travel.labour.ride
   0.1, a passenger near rest): `XsRide.needs_ctx()` is the ctx for `KPartyCombat.pass_hours` over the hours aboard. GAP: the
   sphere advances no needs yet, on foot or aboard; whoever wires them passes it. The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
