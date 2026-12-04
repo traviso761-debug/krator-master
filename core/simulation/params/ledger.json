@@ -586,6 +586,38 @@
    "source": "settlements/longsong/tests/test-ls-economy.js, three years, 2026-12-04",
    "by": "sim-master",
    "date": "2026-12-04"
+  },
+  {
+   "id": "growth-structure",
+   "scope": {
+    "kind": "system",
+    "ref": "skill growth, levels and feats, training stations, the dojo (godot/krator/kprogress.gd, ktraining.gd, kdojo.gd)"
+   },
+   "param": "growth.progress (level_gain, feat_every, max_level, travel_m, carry_from, sneak_m), growth.training (cap, caps), growth.dojo (to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread)",
+   "value": "a level every 5 skill points to 60, a feat point every 3 levels; a road use every 40 m (15 sneaking), carrying past half the load; a dummy teaches to 40 (the gong 35); a bout to 3, an exchange every 1.7 s",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "combat",
+   "reason": "Accepted 2026-12-04: the owner's design (\"stats and skills increase with use similar to Kenshi, with a level system unlocking feats on an occasional basis\"), as 06 built it. These are the system's shape, not its pace: how often a feat comes is the rate's (growth-station-days). The bout's numbers are its rules, played in real time",
+   "source": "openworld/xanadu-sphere/handoffs/HANDOFF-06.md on claude/xs06-game-mode-fdf45f (5ae18eaaa); the Sim master's pacing, scratchpad peer/pace06.txt and peer/growth_pace.txt (2026-12-04)",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "growth-station-days",
+   "scope": {
+    "kind": "system",
+    "ref": "skill growth's pace: growth.training.per_s, and from it every station's base, the dojo's base and the road's bases"
+   },
+   "param": "growth.training.station_days",
+   "value": "6 game days for a dummy to take a skill from 10 to its cap (growth.training.per_s 0.00347 a world second; the dojo 1.4 to 4.7 game days 10 to 40 against the monks; running 6 game days, 76 km, for athletics 10 to 40; a feat point each 3 game days of station work)",
+   "kind": "proxy",
+   "status": "review",
+   "owner": "combat",
+   "reason": "The pace has no source yet: 06's rates took a skill 10 to 40 in 4 to 9 real minutes at a dummy and 1 to 4 in the dojo, every feat in 1.9 game days of station work, which is not occasional. 6 game days is the Sim master's proposal for the owner, one rate a second for all growth so the stronger rule (sparring) and the caps make the difference. Marked to be set by the owner: a single number (station_days) moves all of it",
+   "source": "openworld/xanadu-sphere/handoffs/HANDOFF-06.md on claude/xs06-game-mode-fdf45f (5ae18eaaa); the Sim master's pacing, scratchpad peer/pace06.txt and peer/growth_pace.txt (2026-12-04)",
+   "by": "sim-master",
+   "date": "2026-12-04"
   }
  ],
  "errata": [

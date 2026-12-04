@@ -310,6 +310,30 @@
       "source": "the Sim master, 2026-12-04, for the peer check (tools/peer_check.js): common food energies in kcal a kg, over grain's: grain 3400, potato 770, fish 1200, meat 2200, meat_hide 1500, dairy 640, cheese 3500, eggs 1430, fruit 520, driedfruit 2700, produce 300, honey 3040, sugar 3870, cookingoil 8840, cacao 4500, fungus 2900 (the dark beds' mash, counted dried: kits/crops pale-fungi stores dried; a dried mushroom's 2,900), lakecake 2900, goldroot 800, wine 850, spirits 2300, scotch 2500, tequila 2300, tea 0, salt 0, water 0, ice 0, spices 0, saffron 0, botanicals 0",
       "readers": ["tools/peer_check.js"],
       "note": "one scale for every diet, so a people's foods can differ and its energy cannot (ledger diet-grain-by-tune). fc's T.food (potato .45, dairy .7, meat 1.15) and pinnacle-rock's (meat 1.6, fruit .5) were values, not energies: the economy sub-session may keep a price scale apart. Guessed for goods the world invents: meat_hide (a carcass, bone and hide in: 1,500), lakecake (a dried algae cake: 2,900), goldroot (a root: 800), fungus (the Sim master, 2026-12-04: the dark beds' mash is counted dried, as the Tungang holds and the Kradz count it; it was a fresh mushroom's 300, which left the holds at 0.19-0.21). Drink, salt and spice count 0; a good missing here is not food"
+    },
+    "growth.progress": {
+      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.0105, "run_base": 0.0316, "carry_from": 0.5, "carry_base": 0.0527, "sneak_m": 15.0, "sneak_base": 0.0316},
+      "unit": "skill points (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); level_gain points a level; a use every travel_m (sneak_m sneaking)", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
+      "readers": ["godot/krator/kprogress.gd (06: KGamePace.read('growth.progress'))"],
+      "derived": {"run_base": "growth.training.per_s x travel_m / travel.run_ms.base (4.4): running grows athletics as fast a second as a dummy", "walk_base, carry_base, sneak_base": "06's, scaled by the run's factor (5.70)"},
+      "note": "accepted from 06: on, level_gain 5, feat_every 3, max_level 60, travel_m 40, carry_from 0.5, sneak_m 15. Changed: the road's bases, 5.7x slower (06's ran athletics 10 to 40 in a game day, 13 km; now 6 game days, 76 km of running)"
+    },
+    "growth.training": {
+      "value": {"station_days": 6.0, "ref_skill": 10.0, "per_s": 0.003472, "cap": 40.0, "caps": {"drill_gong": 35}},
+      "unit": "per_s: skill points a world second of steady work before the rule; a station's base a rep = per_s x its rep_s; station_days: game days a dummy takes a ref_skill to its cap", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
+      "readers": ["godot/krator/ktraining.gd (06: reads data/game/training.json; to read base = per_s x rep_s and the caps from here)"],
+      "derived": {"per_s": "((cap - ref_skill) + 0.02 (cap^2 - ref_skill^2)) / (station_days x clock.day_real_min x 60) = 0.003472"},
+      "note": "06's stations took a skill 10 to 40 in 4 to 9 real minutes (0.08 to 0.19 of a game day): the fourteen gave level 60 and every feat point in 1.9 game days, not the owner's 'feats on an occasional basis'. station_days 6 is the Sim master's proposal (no source: Kenshi's dummies teach to a low cap over days); every station now grows at one rate a second (06's bases 0.4-0.6 a rep made the slow reps slower), the gong reaching its 35 in 4.8 days. Accepted from 06: the caps (40, the gong 35) and rep_s (an animation's length)"
+    },
+    "growth.dojo": {
+      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "base": 0.0059, "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
+      "unit": "a bout to to_win touches; an exchange every exchange_s world seconds; base skill points an exchange before the stronger rule; bonuses, margin and spread in skill points", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); reviewed by the Sim master 2026-12-04 against clock.day_real_min (pacing: scratchpad peer/pace06.txt)",
+      "readers": ["godot/krator/kdojo.gd (06: KGamePace.read('growth.dojo'), its fallback data/game/dojo.json bout)"],
+      "derived": {"base": "growth.training.per_s x exchange_s: a dummy's rate a second; the stronger rule (up to 6x) makes sparring the faster teacher"},
+      "note": "accepted from 06: on, to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread (the bout's rules, not the pace). Changed: base 0.35 to 0.0059 (06's took a skill 10 to 40 in 1 to 4 real minutes; now 1.4 to 4.7 game days against the monks, 34 to 62)"
     }
   }
 }

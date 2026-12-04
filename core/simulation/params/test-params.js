@@ -15,7 +15,7 @@ const K = require('./kparams.js');
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const STATUS = ['moved', 'mirrored', 'proposed'];
-const DOMAINS = ['needs', 'harm', 'clock', 'movement', 'encounter', 'economy', 'items', 'hazard', 'morale', 'crime', 'sense'];
+const DOMAINS = ['needs', 'harm', 'clock', 'movement', 'encounter', 'economy', 'items', 'hazard', 'morale', 'crime', 'sense', 'growth'];
 const OWNERS = ['master', 'needs', 'economy', 'combat', 'hazards'];
 
 /* ---- 1. the entries' shape ---- */

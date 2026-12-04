@@ -102,6 +102,17 @@ takes the rule as each source's `roll_fn`; it gives all 28 golden rows within 1e
 (`encounter.standin_per_h`) stays only until the sources exist. Owners of the sources: 05 (raids), 08 (predators,
 Stalkers), 04 (patrols), the bandit scope.
 
+## Growth: skills, levels, feats, training, the dojo (2026-12-04)
+
+06's system (`kprogress.gd`, `ktraining.gd`, `kdojo.gd`, the owner: skills grow with use "similar to Kenshi", levels
+unlocking feats "on an occasional basis") reads `growth.progress`, `growth.training` and `growth.dojo`. Its shape is
+06's (ledger `growth-structure`: a level every 5 points to 60, a feat point every 3 levels, a dummy's cap 40, a bout
+to 3). Its pace is one number, `growth.training.station_days` (ledger `growth-station-days`, for the owner's review):
+a dummy takes a skill from 10 to its cap in 6 game days, so one rate a world second (`per_s`, 0.00347) sets every
+station's base (x its rep), the dojo's (x the exchange; the stronger rule, up to 6x, makes sparring the faster teacher:
+1.4 to 4.7 game days 10 to 40 against the monks) and the road's (running grows athletics as fast as a dummy: 6 game
+days, 76 km). 06's own rates took a skill 10 to 40 in 4 to 9 real minutes at a dummy, and every feat in 1.9 game days.
+
 ## The peer check (step 3, 2026-12-04)
 
 `tools/peer_check.js` runs every region's valley spec headless (south, fc, jj, shumar, ehighlands: `REGIONS`) and
