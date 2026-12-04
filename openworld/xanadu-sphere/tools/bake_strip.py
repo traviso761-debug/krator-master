@@ -40,7 +40,7 @@ ER = np.array([T['s57bkv9741']['x'], T['s57bkv9741']['z']])
 FORT = np.array([T['smarchw0001']['x'], T['smarchw0001']['z']])
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 R_ER, R_FORT = 2400.0, 400.0
-VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k20c', 20.0, 'c')]   # 1:20: the Sim master's proposal (2026-12-04)
+VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd')]   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid (2026-12-04)
 # a lake town's footprint for the spacing table (the built quarter of a 4,000-person shore town)
 R_LAKE_TOWN = 500.0
 
