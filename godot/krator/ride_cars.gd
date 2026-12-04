@@ -1400,6 +1400,8 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 	if hull.has_meta("_wc_pivots"):
 		var pivs: Array = hull.get_meta("_wc_pivots") as Array
 		var amp := 1.0 if is_moving else 0.12
+		if hull.has_meta("row_t"):   # the long-tail ferry's oarsmen: their stroke's clock, which the oars and the figures follow
+			XaLongtailFerry.row_step(hull, maxf(dt, 0.0), is_moving)
 		for pv_v: Variant in pivs:
 			var pv := pv_v as Dictionary
 			var pn := pv.get("node") as Node3D
@@ -1408,6 +1410,9 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 			var brot := pv.get("base_rot", Vector3.ZERO) as Vector3
 			var nm := str(pv.get("name", "")).to_lower()
 			# the long-tail ferry's (xa_longtail_ferry.gd): matched before the generic oar / wheel tokens
+			if pn.has_meta("xa_oar"):   # an oarsman's oar, posed from the row clip's palm at the hull's row_t
+				XaLongtailFerry.pose_oar(pn, float(hull.get_meta("row_t", XaLongtailFerry.ROW_REST_T)))
+				continue
 			if nm.contains("longtaildrive"):
 				if str(hull.get_meta("drive", "engine")) == "sweep":   # sculling: the sweep wagged across the wake
 					pn.rotation = Vector3(brot.x + sin(t * 1.3) * 0.05 * amp, brot.y + sin(t * 1.3) * 0.32 * amp, brot.z)
