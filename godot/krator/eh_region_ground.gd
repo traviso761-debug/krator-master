@@ -29,6 +29,7 @@ const LEVEL_CELLS: Array[float] = [4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512
 const CN := 64                       # cells a chunk side
 const SITE_LOAD_R := 26000.0         # a settlement's own bake is read when the eye comes this near its seat
 const LAKE_R := 14000.0              # lagunas drawn within this of the eye
+const MODEL_LAKE_R := 60000.0        # a model lake's rows (the Xanadu sphere's), from their boxes
 const STREAM_R := 6000.0             # streams drawn within this
 const MAX_TASKS := 10                # chunks building on workers at once
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
@@ -1392,14 +1393,20 @@ func _update_water(cam: Vector3) -> void:
 	var keep := {}
 	for li in range(region_lakes.size()):
 		var L: Dictionary = region_lakes[li]
-		if Vector2(float(L["x"]), float(L["z"])).distance_to(cp) > LAKE_R:
+		if bool(L.get("model_lake", false)):
+			# a model lake's row (2 km deep, up to 100 km long): from its box, out to the far rings
+			var lb: Array = L["box"]
+			if Vector2(maxf(maxf(float(lb[0]) - cp.x, cp.x - float(lb[2])), 0.0), maxf(maxf(float(lb[1]) - cp.y, cp.y - float(lb[3])), 0.0)).length() > MODEL_LAKE_R:
+				continue
+		elif Vector2(float(L["x"]), float(L["z"])).distance_to(cp) > LAKE_R:
 			continue
 		var id := str(L["id"])
 		keep[id] = true
 		if _lake_nodes.has(id):
 			continue
-		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame)
-		if not bool(L.get("own", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
+		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame); a model lake (the
+		# Xanadu sphere's caldera lake, whose towns' stations do not carry it) is always the region's
+		if not bool(L.get("own", false)) and not bool(L.get("model_lake", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
 			continue
 		if budget_l <= 0:
 			more = true

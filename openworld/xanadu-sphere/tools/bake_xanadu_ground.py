@@ -62,6 +62,8 @@ PALETTE = [[0.26, 0.105, 0.098, 0.100, 'dark andesite'], [0.46, 0.300, 0.265, 0.
            [0.66, 0.430, 0.395, 0.340, 'pale pumice tuff'], [0.84, 0.330, 0.150, 0.100, 'red scoria'],
            [1.01, 0.500, 0.455, 0.390, 'lake sand and pumice']]
 LAPSE = 0.0065
+# each box's own model lake, for --check: (name, level)
+BOX_LAKES = {'lake': ('Lake Erehwon (the caldera)', -520.0), 'vale': ('the Lower Lake (the Rift floor)', -1685.0)}
 
 
 def _load(name, rel):
@@ -440,9 +442,10 @@ def lake_rows(H, LV, box, cell, band=2000.0):
             sel = (zs >= zb) & (zs < zb + band)
             if not sel.any():
                 continue
+            # the rows abut in z (the water is translucent: an overlap would draw a darker band)
             rows.append({'id': 'xa.lake.%d.%d' % (k, len(rows)), 'level': round(lv, 2), 'model_lake': True,
-                         'box': [round(float(xs[sel].min()) - cell * 2, 1), round(float(zb) - cell, 1),
-                                 round(float(xs[sel].max()) + cell * 2, 1), round(float(zb + band) + cell, 1)],
+                         'box': [round(float(xs[sel].min()) - cell * 2, 1), round(float(zb), 1),
+                                 round(float(xs[sel].max()) + cell * 2, 1), round(float(zb + band), 1)],
                          'x': round(float(xs[sel].mean()), 1), 'z': round(float(zs[sel].mean()), 1)})
     return rows
 
@@ -549,8 +552,18 @@ def write_index():
         hj = os.path.join(OUT, 'hydro_%s.json' % name)
         if os.path.exists(hj):
             ex = json.load(open(hj, encoding='utf-8'))
-            lakes += ex['lagunas'] + ex['lake_rows']
-            lines += ex['streams_lines']
+            # each box's water clipped to its own tiles (the floods' 8 km margins overlap their neighbours': a lake row or a
+            # beck from both would be drawn twice, and the translucent water darker where they overlap)
+            B = BOXES[name]
+            tx0, tz0, tx1, tz1 = B['i'][0] * TILE, B['j'][0] * TILE, (B['i'][1] + 1) * TILE, (B['j'][1] + 1) * TILE
+            inside = lambda x, z: tx0 <= x < tx1 and tz0 <= z < tz1
+            for r in ex['lake_rows']:
+                b = r['box']
+                cb = [max(b[0], tx0), max(b[1], tz0), min(b[2], tx1), min(b[3], tz1)]
+                if cb[0] < cb[2] and cb[1] < cb[3]:
+                    lakes.append(dict(r, id='xa.%s.%s' % (name, r['id'][3:]), box=cb, x=round((cb[0] + cb[2]) * 0.5, 1), z=round((cb[1] + cb[3]) * 0.5, 1)))
+            lakes += [g for g in ex['lagunas'] if inside(g['x'], g['z'])]
+            lines += [s for s in ex['streams_lines'] if inside(*s['pts'][len(s['pts']) // 2])]
             rivers += ex['rivers']
     seen = set()
     rivers = [r for r in rivers if not (r['id'] in seen or seen.add(r['id']))]
@@ -638,9 +651,11 @@ def check(argv):
         ok('the %s box is baked' % BOX, False, 'no ' + hj)
         return 1
     hy = json.load(open(hj, encoding='utf-8'))
-    # 1. the caldera: its lake rows at -520 m, its bed under the water in the tiles, the flood leaving it its own water
-    er = [r for r in hy['lake_rows'] if abs(r['level'] + 520.0) < 1.5]
-    ok('Lake Erehwon is a model lake at its own level (-520 m)', len(er) > 0, '%d rows' % len(er))
+    # 1. the box's model lake (the lake box: the caldera, Lake Erehwon; the vale: the Lower Lake on the Rift floor): its rows at its
+    # level, its bed under the water in the tiles, the flood leaving it its own water
+    lname, llev = BOX_LAKES.get(BOX, ('', None))
+    er = [r for r in hy['lake_rows'] if llev is not None and abs(r['level'] - llev) < 1.5]
+    ok('%s is a model lake at its own level (%.0f m)' % (lname, llev or 0), len(er) > 0, '%d rows' % len(er))
     if er:
         bx = [min(r['box'][0] for r in er), min(r['box'][1] for r in er), max(r['box'][2] for r in er), max(r['box'][3] for r in er)]
         X, Z, H = baked_crop(bx[0] - 6000, bx[1] - 6000, bx[2] + 6000, bx[3] + 6000)
@@ -651,14 +666,14 @@ def check(argv):
             inrow |= (X >= r['box'][0]) & (X <= r['box'][2]) & (Z >= r['box'][1]) & (Z <= r['box'][3])
         lake = have & inrow & (H < lv - 0.5)
         depth = lv - H[lake]
-        ok('the caldera lake keeps its bed under its water in the tiles (not filled)', lake.sum() > 1000 and np.median(depth) > 5.0,
+        ok('%s keeps its bed under its water in the tiles (not filled)' % lname, lake.sum() > 1000 and np.median(depth) > 5.0,
            '%d cells at 64 m, median depth %.1f m, deepest %.0f m' % (lake.sum(), np.median(depth) if lake.any() else -1, depth.max() if lake.any() else -1))
         # the flood over the crop (the baked box only: unbaked cells walled off at the box's top)
         Hc = np.where(have, H, H_HI)
         f_ok = caldera_fill(Hc, lake, True)
-        ok('the flood seeded at the caldera lake leaves it its own water', f_ok < 0.01, 'raised %.3f m' % f_ok)
+        ok('the flood seeded at %s leaves it its own water' % lname, f_ok < 0.01, 'raised %.3f m' % f_ok)
         f_neg = caldera_fill(Hc, lake, False)
-        ok('negative: a flood seeded only at the edges fills the caldera (the check catches it)', f_neg > 0.5, 'raised up to %.1f m' % f_neg)
+        ok('negative: a flood seeded only at the edges fills %s (the check catches it)' % lname, f_neg > 0.5, 'raised up to %.1f m' % f_neg)
     # 2. the Rift drop: the Ālph from the caldera lake to the Lower Lake
     beds = {b['id']: b for b in json.load(open(os.path.join(OUT, 'hydro_%s_beds.json' % BOX), encoding='utf-8'))}
     al = beds.get('r070')
@@ -716,6 +731,20 @@ def check(argv):
 def main(argv):
     if '--check' in argv:
         return check(argv)
+    if '--index-only' in argv:
+        # the boxes' hydro records brought to the current rules (model-lake rows abutting in z), then the index rewritten
+        for name in BOXES:
+            hj = os.path.join(OUT, 'hydro_%s.json' % name)
+            if not os.path.exists(hj):
+                continue
+            ex = json.load(open(hj, encoding='utf-8'))
+            for r in ex['lake_rows']:
+                b = r['box']
+                if round(b[1] % 2000.0, 1) != 0.0:
+                    r['box'] = [b[0], round(b[1] + HCELL, 1), b[2], round(b[3] - HCELL, 1)]
+            json.dump(ex, open(hj, 'w', encoding='utf-8'), ensure_ascii=False)
+        write_index()
+        return 0
     import multiprocessing as mp
     workers = 5
     tsl = None

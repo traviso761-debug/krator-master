@@ -214,8 +214,9 @@ func _rebase_locals() -> void:
 
 
 ## the eye to a scene point at once (a test, a teleport): the origin goes there, the local frame's nodes move with it, the
-## camera hangs `rise` m over the ground, and its rings and collision are built before this returns. Returns the delta
-func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
+## camera hangs `rise` m over the ground, and its rings and collision are built before this returns (settle = false: the rings
+## build over the next frames, so a windowed run never stalls long enough for the OS to ghost its window). Returns the delta
+func jump_to(scene_x: float, scene_z: float, rise: float = 150.0, settle: bool = true) -> Vector3:
 	var delta: Vector3 = region.call("rebase_to", scene_x, scene_z)
 	walker.global_position += delta
 	for n: Node3D in [flora_root, wall_root, people_root]:
@@ -223,7 +224,8 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
 	var o: Vector2 = region.get("origin")
 	var gy: float = region.call("height_at", scene_x, scene_z)
 	cam.global_position = Vector3(scene_x - o.x, gy + rise, scene_z - o.y)
-	_settle_ground(Vector3(scene_x, gy + rise, scene_z))
+	if settle:
+		_settle_ground(Vector3(scene_x, gy + rise, scene_z))
 	region.call("collide_now", Vector3(scene_x, gy, scene_z))
 	return delta
 
