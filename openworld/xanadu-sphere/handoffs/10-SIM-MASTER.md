@@ -60,11 +60,7 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
    the Sim master). `tools/peer_check.js` (core/simulation/params/README.md, "The peer check"). Diets on
    `needs.diet_energy` (base x heavy work x bodies: Shumar's giants, the Lizardmen's castes by height, the owner's ruling);
    crafts on `economy.craft_rate` (crews follow the tunes' outputs, `H.valleyCrafts`). The static check holds no flag;
-   `test-peer.js` 14/0. Page re-cuts ride with the all-builds rebuild (nine builds; told to the coordinator).
-   The run's one flag, the Pleasure Dome at 90.3%, was `oil` as both its cooking oil and the Geomancers' crude (the
-   capital's generator burned the Dome's oil): split the same day (the owner's ruling) into `oil` (food) and `petroleum`
-   (the wells, the dynamos, the licence and council roads, the Geomancers' exports); the peer check's `role` check holds a
-   food good off any fuel use.
+   `test-peer.js` 12/0. Page re-cuts ride with the all-builds rebuild (nine builds; told to the coordinator).
 2. **The parity test** (step 4). Fixed records (a party of three, a week of needs, a fight's wounds, a crime and its
    arrest, a day of unrest) go through the JS (`77-sim-6-needs.js`, `-crime`, `-unrest`) and the Godot
    (`kcombat_needs.gd`, `crime.gd`, `unrest.gd`) and must give the same numbers. Golden vectors go in

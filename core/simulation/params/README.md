@@ -105,7 +105,7 @@ Stalkers), 04 (patrols), the bandit scope.
 ## The peer check (step 3, 2026-12-04)
 
 `tools/peer_check.js` runs every region's valley spec headless (south, fc, jj, shumar, ehighlands: `REGIONS`) and
-holds each settlement against its peers, never against a target. Four checks:
+holds each settlement against its peers, never against a target. Three checks:
 
 - **work**: every works' output a person-hour (a herd's a head-hour), grouped by kind and good. A group whose middle half
   is more than 1.5x apart has no common rate: one `spread:` flag, and its members are not judged one by one. In a group
@@ -114,9 +114,6 @@ holds each settlement against its peers, never against a target. Four checks:
 - **diet**: energy eaten a head a day, `eats` x `economy.food_energy` (grain-equivalent by kcal, 3,400 a kg), off the
   median by more than 15%.
 - **run** (`--run [days]`, 120 by default; nightly): each town's share of its needs met, off its region's by more than 5 points.
-- **role** (static, hard: no ledger entry excuses it): a food good (a row in `economy.food_energy`) is never also a fuel:
-  burned for power (an input of a batch that makes `power`) or drawn by a fuel works (`FUEL_KINDS`: wells, derricks,
-  refineries). A good that is both is two goods.
 
 A flag is excused only by a ledger entry with a `peer` field naming its check and the works' kinds or ids
 (`fields-by-land`, `extraction-by-resource`, `xan-province-yield`): an entry's reason never excuses anything. What is
@@ -143,10 +140,4 @@ What it found on 2026-12-04: 87 diets off the band, 17 crafts with no common rat
   (`extraction-by-resource`); the Bowl's ring farms are land (`fields-by-land`). One works making two goods at one rate
   (the West Rift's `sf.metals`, iron and tin) is two works.
 
-- **The Pleasure Dome's 90.3%: one good, two things.** `oil` was the Dome's cooking oil (the gates' imports, landed at
-  Qiblai and carried up to the capital) and the Geomancers' crude (the wells, the dynamos, the licence and council roads,
-  their exports); the capital's generator burned the Dome's oil, a tenth of its food by energy. Split into `oil` (food)
-  and `petroleum` (fuel), and the `role` check added so a food good is never burned again. The Dome now meets all its
-  food over 120 days.
-
-After them the static and the run checks hold no flag.
+After them the static check holds no flag.

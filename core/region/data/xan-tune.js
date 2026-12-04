@@ -24,7 +24,7 @@ T.px=(px,py)=>({x:(px-1191)*2000,z:(py-1569)*2000});
 T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{unit:'kg'},fruit:{unit:'kg'},dairy:{unit:'kg'},honey:{unit:'kg'},fodder:{unit:'kg'},
  salt:{unit:'kg'},tea:{unit:'kg'},cacao:{unit:'kg'},cacaocake:{unit:'kg'},saffron:{unit:'kg'},opium:{unit:'kg',crop:'sky-poppy'},silk:{unit:'kg'},brocade:{unit:'kg'},
  timber:{unit:'kg'},charcoal:{unit:'kg'},copper:{unit:'kg'},goldore:{unit:'kg'},gold:{unit:'kg'},goldwork:{unit:'piece'},wheels:{unit:'wheel'},
- coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},oil:{unit:'kg'},petroleum:{unit:'kg'},
+ coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},oil:{unit:'kg'},
  sulfur:{unit:'kg'},pottery:{unit:'kg'},mats:{unit:'kg'},wax:{unit:'kg'},rarities:{unit:'piece'},hearthseed:{unit:'kg'},power:{unit:'kWh'},powder:{unit:'kg'},
  latex:{unit:'kg',crop:'sky-poppy'}};   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
 
@@ -235,7 +235,7 @@ T.gateways=[
   dalab:[['gate.dalab.blakhed','Blakhed (south Dalab: the rim\'s market town)'],['gate.dalab.nulab','Nulab (south Dalab)'],['gate.dalab.shelf','Shelf (south Dalab)']],
   winter:['s57bkv9741','s4zvgepuru','skm4jjo2vl'],
   out:['cacao','cacaocake','saffron','opium','tea','brocade','silk','sulfur','wax','rarities','hearthseed'],in:['salt','iron','wine','pearls']},
- {id:'gate.geomancers',name:'The Geomancers (their oil caravans from Locus, stopping at Qiblai)',entry:'skm4jjo2vl',side:'oil',days:40,carriers:4,cap:30000,out:['petroleum','wheels','cacao'],in:['iron','tools']}];
+ {id:'gate.geomancers',name:'The Geomancers (their oil caravans from Locus, stopping at Qiblai)',entry:'skm4jjo2vl',side:'oil',days:40,carriers:4,cap:30000,out:['oil','wheels','cacao'],in:['iron','tools']}];
 /* X2: the Geomancers' concession on Qiblai's oil field (about 6 km from the city; the region's oil marker within its reach) */
 T.oil={px:[925,1598],people:300,kgYr:400000,licence:.2,council:.1};
 /* THE ORDER'S MONASTERY (the owner, 2026-11-16, a proposal: "one of the monasteries of Qiblai (and therefore of the
@@ -343,7 +343,7 @@ T.horns={tally:.04,margin:.03,houses:[
  ['horns.pher','The Two Horns\' factor house, Phēr','xan.pher',843,1490,20],['horns.thalaba','The Two Horns\' factor house, Thalaba','xan.thalaba',839,1463,20]]};
 T.toll=.05;   /* the Sultan's toll at the Strongbow lift, on what the Catch caravans land there */
 T.gatePool={salt:1e7,iron:1e6,arms:1e5,pearls:1e4,wine:1e6,oil:1e6,tools:1e5,powder:1e5};
-T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
+T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,opal:.9,moonglass:12,wheels:3,oil:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
 /* THE DUES: a fixed yearly bill each province's seat sends the Treasury after the harvest (the Chancellor's assessment,
    bound by tradition, never answering a bad year); Qiblai's grant of fealty and the Sultan's grants of esteem */
 T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800},s4zvgepuru:{grain:90000,saffron:60,tea:1500,silk:600},
@@ -357,7 +357,7 @@ T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's ca
  assay:{in:{goldore:30},out:{gold:1},hours:20},goldsmith:{in:{gold:.1},out:{goldwork:1},hours:600},mint:{in:{gold:1},out:{coin:250},hours:12},
  wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2},out:{brocade:1},hours:110},
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
- dynamo:{in:{petroleum:1},out:{power:3}},
+ dynamo:{in:{oil:1},out:{power:3}},
  latex:{in:{latex:1.25},out:{opium:1},hours:2}};   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
 T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' ore (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
@@ -695,23 +695,21 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     their own caravans stop for it and trade (a gateway entering at Qiblai) */
  {const p=at(T.oil.px[0],T.oil.px[1]);add({id:'geo.oilfield',name:'The Geomancers\' concession (Qiblai\'s oil field, beside Yuni\'s mission)',faction:'geomancer',parent:'skm4jjo2vl',people:T.oil.people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:20,
    start:{grain:Math.round(eatYr('camp',T.oil.people)*T.startDays/yr),salt:T.oil.people*2,tea:60,tools:120},
-   works:[{id:'geo.wells',kind:'pumpjacks',name:'the wells and the still-house',crew:Math.round(T.oil.people*.7),out:['petroleum'],rate:rate(T.oil.kgYr,Math.round(T.oil.people*.7))},
+   works:[{id:'geo.wells',kind:'pumpjacks',name:'the wells and the still-house',crew:Math.round(T.oil.people*.7),out:['oil'],rate:rate(T.oil.kgYr,Math.round(T.oil.people*.7))},
   ]});
   bump('skm4jjo2vl',eatYr('camp',T.oil.people));
   /* the generators: a town's cut of the oil burned all year, its power used by the town (Qiblai's avenues and all but its
      poor quarters; elsewhere the avenues and the richest homes) */
   const dynamo=(town,kgYr)=>{const s=S.find(q=>q.id===town);if(!s)return;const k=s.scale==null?K:s.scale,kWh=T.chain.dynamo.out.power;
-   s.works.push({id:town+'.dynamo',kind:'dynamo',name:'the generator (the Geomancers\' make, on an Ancient engine)',crew:k,batch:{in:{petroleum:1},out:{power:kWh},hours:12*k/(kgYr/yr)}});
-   s.eats=Object.assign({},s.eats,{power:kgYr*kWh/yr/s.people});s.start=Object.assign({},s.start,{power:Math.round(kgYr*kWh/yr*5),petroleum:Math.round((s.start.petroleum||0)+kgYr/yr*10)});};
+   s.works.push({id:town+'.dynamo',kind:'dynamo',name:'the generator (the Geomancers\' make, on an Ancient engine)',crew:k,batch:{in:{oil:1},out:{power:kWh},hours:12*k/(kgYr/yr)}});
+   s.eats=Object.assign({},s.eats,{power:kgYr*kWh/yr/s.people});s.start=Object.assign({},s.start,{power:Math.round(kgYr*kWh/yr*5),oil:Math.round((s.start.oil||0)+kgYr/yr*10)});};
   const oilYr=T.oil.kgYr;dynamo('skm4jjo2vl',oilYr*T.oil.council);
-  R.push({id:'oil.qiblai',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:30000,carriers:2,share:{'geo.oilfield':{petroleum:1-T.oil.licence-T.oil.council}},goods:{skm4jjo2vl:['grain','salt','tea','tools']}});
-  R.push({id:'oil.council',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:10000,carriers:1,share:{'geo.oilfield':{petroleum:T.oil.council}},goods:{skm4jjo2vl:[]}});   /* the Prismarchy's cut */
+  R.push({id:'oil.qiblai',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:30000,carriers:2,share:{'geo.oilfield':{oil:1-T.oil.licence-T.oil.council}},goods:{skm4jjo2vl:['grain','salt','tea','tools']}});
+  R.push({id:'oil.council',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:10000,carriers:1,share:{'geo.oilfield':{oil:T.oil.council}},goods:{skm4jjo2vl:[]}});   /* the Prismarchy's cut */
   /* the Sultan's licence, by the Treasury's tankers straight to the large towns' generators */
   Object.keys(T.lit).forEach(town=>{const a=S.find(q=>q.id==='geo.oilfield'),b=S.find(q=>q.id===town);if(!b)return;const km=Math.hypot(a.x-b.x,a.z-b.z)/1000*1.3;
    dynamo(town,oilYr*T.oil.licence*T.lit[town]);
-   R.push({id:'oil.licence.'+town,from:'geo.oilfield',to:town,minutes:Math.round(km/25*1440)+60,cap:10000,carriers:2,share:{'geo.oilfield':{petroleum:T.oil.licence*T.lit[town]}},goods:{[town]:[]}});});
-  /* cooking oil (`oil`, the gates' imports landed at Qiblai) up the road to the capital for the Dome; the wells' crude is
-     `petroleum` (one good was both until 2026-12-04, and the capital's generator burned the Dome's oil) */
+   R.push({id:'oil.licence.'+town,from:'geo.oilfield',to:town,minutes:Math.round(km/25*1440)+60,cap:10000,carriers:2,share:{'geo.oilfield':{oil:T.oil.licence*T.lit[town]}},goods:{[town]:[]}});});
   addExpect(addGoods('road.er-qb','skm4jjo2vl',['oil']),'s57bkv9741',{oil:6});}
  /* ---- X2: THE MERCHANT HOUSES: a house is a settlement of its faction beside its town, a counting house with no make,
     that sells what it holds back into its town by want (the road's expect names what the town takes from it) */

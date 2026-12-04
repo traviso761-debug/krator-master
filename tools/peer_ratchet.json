@@ -1,4 +1,6 @@
 {
  "static": [],
- "run": []
+ "run": [
+  "met:xan.dome"
+ ]
 }

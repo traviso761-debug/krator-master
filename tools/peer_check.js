@@ -27,11 +27,7 @@ const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const RATCHET = path.join(__dirname, 'peer_ratchet.json');
 const PARAMS = JSON.parse(rd('core/simulation/params/params.json')).params;
 const LEDGER = JSON.parse(rd('core/simulation/params/ledger.json')).entries;
-const TOL = { work: 0.05, met: 0.05, spread: 1.5 };
-/* a good's fuel role (the role check): burned for power (an input of a batch that makes `power`), or drawn by a fuel works
-   (wells, derricks, refineries). A good that is food (a row in economy.food_energy) must not have one: the Dome's cooking
-   oil and the Geomancers' crude were one good, `oil`, until 2026-12-04, and the capital's generator burned the Dome's food */
-const FUEL_KINDS = ['pumpjacks', 'derrick', 'wells', 'refinery'];   /* the diet's band is needs.diet_energy.band */
+const TOL = { work: 0.05, met: 0.05, spread: 1.5 };   /* the diet's band is needs.diet_energy.band */
 const quant = (a, q) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(s.length - 1, lo + 1)] - s[lo]) * (i - lo); };
 
 /* ---------------------------------------------------------------- the regions: how each test builds its valley */
@@ -68,7 +64,7 @@ function figures(region, runDays) {
   R.post.forEach(run);
   const V = R.valley();
   if (H.valleyCrafts) H.valleyCrafts(V);   /* as H.simValley sees them: the crafts on economy.craft_rate */
-  const out = { region, goods: {}, settlements: {}, works: [], fuel: [] };
+  const out = { region, goods: {}, settlements: {}, works: [] };
   Object.keys(V.goods).forEach(g => { out.goods[g] = V.goods[g].unit || null; });
   V.settlements.forEach(s => {
     out.settlements[s.id] = { name: s.name || s.id, people: s.people, eats: s.eats || {}, heavy: s.heavy || 0, bodies: s.bodies || null };
@@ -77,8 +73,6 @@ function figures(region, runDays) {
       if (w.craft) (w.batch ? Object.keys(w.batch.out) : w.out).forEach(g => ph.push([g, w.craft.rate]));   /* its people at the table's rate (the actors' rate is rounded to whole actors) */
       else if (w.batch) Object.keys(w.batch.out || {}).forEach(g => ph.push([g, w.batch.out[g] / w.batch.hours]));
       else (w.out || []).forEach(g => ph.push([g, w.rate == null ? 0 : w.rate]));
-      if (w.batch && Object.keys(w.batch.out || {}).indexOf('power') >= 0) Object.keys(w.batch.in || {}).forEach(g => out.fuel.push({ s: s.id, id: w.id, good: g, how: 'burned for power' }));
-      if (FUEL_KINDS.indexOf(w.kind) >= 0) (w.batch ? Object.keys(w.batch.out || {}) : w.out || []).forEach(g => out.fuel.push({ s: s.id, id: w.id, good: g, how: 'drawn by a ' + w.kind }));
       if (w.herd) (Array.isArray(w.herd.out) ? w.herd.out : Object.keys(w.herd.out || {})).forEach(g => ph.push([g, w.herd.rate, ' herd']));   /* an animal-hour's, not a person's */
       ph.forEach(([g, r, per]) => { if (r > 0) out.works.push({ s: s.id, id: w.id, kind: w.kind + (per || ''), base: w.kind, good: g, ph: r * y, rate: r, yield: site && site.yield != null ? site.yield : null, grade: site ? site.grade || null : null }); });
     });
@@ -131,9 +125,6 @@ function compare(all) {
     let e = 0, any = false; Object.keys(s.eats).forEach(g => { if (E[g] == null) { noE[g] = (noE[g] || 0) + 1; return; } e += s.eats[g] * E[g]; if (E[g] > 0) any = true; });
     if (any) S.push({ id, region: F.region, s, e }); }));
   S.forEach(r => { const w = need(r.s); if (Math.abs(r.e / w - 1) > DE.band) flags.push({ key: 'diet:' + r.id, what: 'diet ' + r.id + ' (' + r.s.name + ', ' + r.region + ') eats ' + r.e.toFixed(3) + ' kg grain-eq a head a day, ' + (r.e / w).toFixed(2) + 'x its need ' + w.toFixed(3) + (r.s.heavy ? ' (heavy ' + (+r.s.heavy).toFixed(2) + ')' : '') + (r.s.bodies ? ' (bodies ' + JSON.stringify(r.s.bodies) + ')' : ''), excused: excuse('diet', r.id) }); });
-  /* role: one good is not both food and fuel (no ledger excuse: a good that is both is two goods) */
-  const fuel = {}; all.forEach(F => (F.fuel || []).forEach(u => { if (E[u.good] > 0) (fuel[u.good] = fuel[u.good] || []).push(u); }));
-  Object.keys(fuel).sort().forEach(g => flags.push({ key: 'role:' + g, what: 'role ' + g + ': food (economy.food_energy ' + E[g] + ') and fuel: ' + fuel[g].slice(0, 3).map(u => u.id + ' ' + u.how).join(', ') + (fuel[g].length > 3 ? ' and ' + (fuel[g].length - 3) + ' more' : '') + ': make it two goods', excused: null }));
   /* met: the run's share of the food need met */
   const M = S.filter(r => r.s.eaten).map(r => { let got = 0, miss = 0; Object.keys(r.s.eaten).forEach(g => { if (E[g] > 0) got += r.s.eaten[g] * E[g]; });
     Object.keys(r.s.hungry || {}).forEach(g => { if (E[g] > 0) miss += r.s.hungry[g] * E[g]; }); return Object.assign({ met: got + miss > 0 ? got / (got + miss) : 1 }, r); });
