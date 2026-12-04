@@ -1965,8 +1965,8 @@
    "sha256": "e45a667cedb36f0cf4e291f5851ba9b67dc7d3ce27042ce2934ab7a62ccb86bd"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
-   "bytes": 6998226,
-   "sha256": "56b1d6717cb8253adf7a55133f022b950153f49ddc8a86b093bc4e5715ab580a"
+   "bytes": 6998233,
+   "sha256": "ae5da7b058827e450bdd6090c4eb1f11c14994c0c3f3312fc8ad15d3b7ae774f"
   },
   "openworld/oidong-highrift/dist/oidong-highrift.html": {
    "bytes": 13931076,
@@ -1985,8 +1985,8 @@
    "sha256": "33ff94d30709d4c654e60d44f3fc72fc2f6c6d3b28f4447b57f81ab1f1d11d2b"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
-   "bytes": 11980377,
-   "sha256": "1327c3e8360306e87776ef48f90c4929759d9977230d3d45edb74547ceba4a54"
+   "bytes": 12678163,
+   "sha256": "67565073e0ab3366e1df7930047998d430afec542a2273afbfe341c9f42cac55"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
    "bytes": 5150073,
@@ -2158,7 +2158,7 @@
   },
   "settlements/lightwall/dist/lightwall.html": {
    "bytes": 7230295,
-   "sha256": "db976ee95c28f2d4586a4fce2d859ec39d6286cccef69ad2584c3cc01fd0cde1"
+   "sha256": "9c46c1fe3de67d8cbb09e707c42d990ad85546b852d214ebfedbd79cb3b78394"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10780162,
