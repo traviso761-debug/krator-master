@@ -95,6 +95,12 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   twin multiplies by the local ratio first. On today's 1:1 sphere it is right as it stands. `sync_core.py` now carries
   `danger.json` (to `godot/krator/sim/`) and the golden (to `godot/tests/sim/`). `test-params.js` fails a golden not
   re-cut after the table moves. This is the first part of the parity test (step 4).
+- **Building destruction's numbers ruled** (2026-12-04, `claude/building-destruction-b558c7` a10808b86,
+  `KDestructParams`): `destruct.material`, `destruct.fire`, `destruct.body_fill`, `destruct.crush_k`, all proposed (owner:
+  hazards; the body's fill: combat). Adopted as sent except for two changes. Fire runs on the game clock: the session's
+  seconds at 1x became game minutes, so it looks the same at 1x. Brick's rupture went from 90 to 70 kPa. `crush_k` and
+  `body_fill` are proxies: crush goes into the harm model (step 5), and a body's mass comes from its kit record.
+  `radiant_m` mirrors KBurnable. `test-params.js` checks the materials make physical sense, with a negative.
 - **Ledger**: 22 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 

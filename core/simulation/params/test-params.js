@@ -192,6 +192,26 @@ const GP = goldenProblems(P, GOLD);
 T.ok('golden-parity.json matches the live rule (' + GOLD.encounter.rows.length + ' rows, every kind)', GP.length === 0, GP.join('; '));
 T.neg('a tuned kind the golden was not re-cut for is caught', d => goldenProblems(d, GOLD).length === 0,
   (() => { const d = clone(P); d.params['encounter.kinds'].value.raids.engage *= 0.9; return d; })(), clone(P));
+/* ---- 9. Building destruction's materials make physical sense (destruct.*) ---- */
+function destructProblems(doc) {
+  const M = doc.params['destruct.material'].value, out = [];
+  ['stone', 'paving', 'brick', 'earth', 'metal', 'glazed', 'plaster', 'painted'].forEach(c => { if (M[c].ign_heat > 0 || M[c].fuel_min > 0) out.push(c + ' burns'); });
+  for (const [c, m] of Object.entries(M)) {
+    if (m.ign_heat > 0 && !(m.fuel_min > 0 && m.burn * m.fuel_min >= 0.5)) out.push(c + ' catches but its fire takes under half of it');
+    if (!(m.density > 0 && m.thick > 0)) out.push(c + ' has no mass');
+  }
+  const asc = (key, order) => order.forEach((c, i) => { if (i && !(M[order[i - 1]][key] < M[c][key])) out.push(key + ': ' + order[i - 1] + ' not under ' + c); });
+  asc('break_j', ['cloth', 'glazed', 'thatch', 'roof', 'wood', 'earth', 'brick', 'stone']);
+  asc('rupture', ['cloth', 'glazed', 'thatch', 'wood', 'earth', 'brick', 'stone']);
+  asc('ign_heat', ['cloth', 'thatch', 'wood', 'roof']);
+  asc('density', ['thatch', 'wood', 'brick', 'stone', 'metal']);
+  if (!(M.thatch.fuel_min < M.wood.fuel_min)) out.push('thatch outlasts timber');
+  return out;
+}
+const DP = destructProblems(P);
+T.ok('building destruction\'s materials make physical sense (stone never burns, thatch catches first, glass breaks first)', DP.length === 0, DP.join('; '));
+T.neg('a brick wall softer to a blast than timber is caught', d => destructProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['destruct.material'].value.brick.rupture = 20; return d; })(), clone(P));
 K.load(P);
 T.ok('an unknown id throws, never a silent default', (() => { try { K.get('needs.rates'); return false; } catch (e) { return true; } })());
 T.done();
