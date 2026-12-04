@@ -603,6 +603,72 @@ func _pace_party() -> void:
 			m.set("pace", 1.0)
 			_paced.erase(m)
 
+# ------------------------------------------------------------------------------------------------------ needs on the way
+## NEEDS THROUGH TRAVEL (the coordinator, 2026-12-04; the registry's travel.labour, the Sim master): time passing
+## raises each member's needs (KCombatNeeds.advance) at its gait's labour: running travel.labour.run, walking (or
+## sneaking) .walk, trudging (past its load limit, or pulling a cart) .trudge, aboard a ride .ride (XsRide.needs_ctx),
+## standing IDLE at labour 0. The hours are GAME hours (the clock: KGamePace.game_min_per_s; the needs' rates are a
+## game hour's, as camp(8) is a night). In a fight the combat's own time runs: none here. Only the needs: wounds,
+## stamina and poise are KPartyCombat.pass_hours' (not called on the way). `travel_needs` off: no needs on the way.
+## The meters: an enlisted member's on its KCombatStats; one not enlisted (none before its first fight: enlisting
+## outside one hands its pace to its stance) keeps them on a stand-in here, handed over when it is enlisted
+var travel_needs := true
+var _needs_st := {}                         # member -> a KCombatStats holding its meters until it is enlisted
+
+
+## the KCombatStats a member's needs are on: its enlisted stats (the stand-in's meters handed over the first time), or
+## the stand-in
+func needs_stats(m: Node3D) -> KCombatStats:
+	var f: Dictionary = (combat.get("by_member") as Dictionary).get(m, {}) if combat != null else {}
+	if not f.is_empty():
+		var st := f["stats"] as KCombatStats
+		if _needs_st.has(m):
+			st.needs = ((_needs_st[m] as KCombatStats).needs as Dictionary).duplicate()
+			_needs_st.erase(m)
+		return st
+	if not _needs_st.has(m):
+		_needs_st[m] = KCombatStats.new("human", 100.0)
+	return _needs_st[m]
+
+
+## the gait a member's needs go by now: "ride", "trudge", "walk", "run", or "idle" (standing)
+func gait_of(m: Node3D) -> String:
+	if str(riding.get("phase", "")) == "aboard":
+		return "ride"
+	if not bool(m.get("moving")):
+		return "idle"
+	if float((m.get("inv") as RefCounted).call("burden")) > 1.0 or bool(m.get("pull_clip")):
+		return "trudge"
+	if is_walking(m) or bool(m.get("sneaking")):
+		return "walk"
+	return "run"
+
+
+## the KCombatNeeds.advance ctx for a gait (its labour from the registry)
+func needs_ctx_of(gait: String, m: Node3D = null) -> Dictionary:
+	var c := XsRide.needs_ctx() if gait == "ride" else {"act": "IDLE" if gait == "idle" else "ROAD", "labour": float(KGamePace.LABOUR.get(gait, 0.0))}
+	if combat != null:
+		c["temp_c"] = float(combat.get("ambient_c"))
+		if m != null:
+			c["insul"] = float(combat.call("insulation", m))
+	return c
+
+
+## `dt` world seconds pass for the party's needs, each member at its gait
+func _step_needs(dt: float) -> void:
+	if not travel_needs or combat == null or not fight.is_empty() or dt <= 0.0:
+		return
+	var hours := dt * KGamePace.game_min_per_s() / 60.0
+	for m_v: Variant in party.get("members") as Array:
+		var f: Dictionary = (combat.get("by_member") as Dictionary).get(m_v, {})
+		if bool(f.get("dead", false)):
+			continue
+		var st := needs_stats(m_v as Node3D)
+		if st.status.is_machine:
+			continue
+		KCombatNeeds.advance(st, hours, needs_ctx_of(gait_of(m_v as Node3D), m_v as Node3D))
+
+
 func step(dt: float) -> void:
 	if not spawned:
 		return
@@ -615,6 +681,7 @@ func step(dt: float) -> void:
 	_step_march()
 	_step_ride()
 	_step_fight(dt)
+	_step_needs(dt)
 	var h := int(sim.call("hour"))
 	if h != _last_hour:
 		_last_hour = h
@@ -721,6 +788,9 @@ func begin_fight(enc: Dictionary) -> Array:
 		return []
 	march_hold()
 	_event("encounter")
+	for m_v: Variant in ms:
+		combat.call("ready_member", m_v)
+		needs_stats(m_v as Node3D)               # (the way's meters onto its fighting stats)
 	fight = enc
 	fight_t = 0.0
 	_settle = 0.0

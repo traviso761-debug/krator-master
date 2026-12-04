@@ -45,6 +45,7 @@ func _run() -> void:
 	_ground()
 	_mode()
 	_travel()
+	_needs()
 	await _encounters()
 	_hooks()
 	print("xanadu_party_test: %d passed, %d failed" % [passes, fails])
@@ -212,6 +213,77 @@ func _travel() -> void:
 	ok("negative: a frame moved without its party is caught", KGameMode.digest(xp.call("state")) != KGameMode.digest(s0))
 	fr.position -= Vector3(10.0, 0.0, 0.0)
 	xp.set("origin", (xp.get("origin") as Vector3) - Vector3(10.0, 0.0, 0.0))
+
+
+## needs through travel (the coordinator, 2026-12-04): each member's needs rise with time at its gait's labour
+## (travel.labour), in game hours; aboard at .ride; none with the switch off or in a fight
+func _needs() -> void:
+	var xp := _xp()
+	var combat: Node = xp.get("combat")
+	var ms: Array = (xp.get("party") as Node3D).get("members")
+	var m0: Node3D = ms[0]
+	xp.call("_step_needs", 0.001)
+	ok("the way's meters held without enlisting (no fight yet: its pace stays the party's)", not (combat.get("by_member") as Dictionary).has(m0))
+	var st: KCombatStats = xp.call("needs_stats", m0)
+	var L: Dictionary = KGamePace.LABOUR
+	# the thirst a game hour by gait: RATE 5 + WORK 4 x the labour
+	var per_h := {}
+	for g: String in ["idle", "walk", "run", "trudge", "ride"]:
+		per_h[g] = KCombatNeeds.slope(st, "drink", xp.call("needs_ctx_of", g, m0))
+	ok("thirst a game hour: aboard %.1f, idle %.1f, walking %.1f, running %.1f, trudging %.1f" % [per_h["ride"], per_h["idle"], per_h["walk"], per_h["run"], per_h["trudge"]],
+		is_equal_approx(float(per_h["ride"]), 5.0 + 4.0 * float(L["ride"])) and is_equal_approx(float(per_h["trudge"]), 5.0 + 4.0 * float(L["trudge"]))
+		and float(per_h["idle"]) < float(per_h["ride"]) and float(per_h["ride"]) < float(per_h["walk"]) and float(per_h["walk"]) < float(per_h["run"]) and float(per_h["run"]) < float(per_h["trudge"]))
+	ok("... the labour the registry's (travel.labour: walk %.1f, run %.1f, trudge %.1f, ride %.1f)" % [float(L["walk"]), float(L["run"]), float(L["trudge"]), float(L["ride"])],
+		is_equal_approx(float(xp.call("needs_ctx_of", "ride", m0)["labour"]), KGamePace.RIDE_LABOUR) and is_equal_approx(float(xp.call("needs_ctx_of", "run", m0)["labour"]), float(L["run"])))
+	# the gait read off the member: standing, then aboard
+	for m_v: Variant in ms:
+		(m_v as Node3D).call("stop")
+	ok("a member standing goes by idle", str(xp.call("gait_of", m0)) == "idle")
+	m0.set("moving", true)
+	var g_mv := str(xp.call("gait_of", m0))
+	m0.set("moving", false)
+	ok("negative: a member on the move does not (%s)" % g_mv, g_mv in ["run", "walk", "trudge"])
+	# an hour on the clock through the frame step's _step_needs: thirst rises by the gait's rate
+	var hour_s := 60.0 / KGamePace.game_min_per_s()
+	var d0 := KCombatNeeds.meter(st, "drink")
+	xp.call("_step_needs", hour_s)
+	var d_idle := KCombatNeeds.meter(st, "drink") - d0
+	ok("a game hour standing: thirst +%.2f (%.0f world s)" % [d_idle, hour_s], is_equal_approx(d_idle, float(per_h["idle"])))
+	var riding: Dictionary = xp.get("riding")
+	var keep := riding.duplicate()
+	riding["phase"] = "aboard"
+	ok("aboard, every member goes by ride", str(xp.call("gait_of", m0)) == "ride")
+	d0 = KCombatNeeds.meter(st, "drink")
+	xp.call("_step_needs", hour_s)
+	var d_ride := KCombatNeeds.meter(st, "drink") - d0
+	riding.clear()
+	riding.merge(keep)
+	ok("a game hour aboard: thirst +%.2f (travel.labour.ride)" % d_ride, is_equal_approx(d_ride, float(per_h["ride"])))
+	xp.set("travel_needs", false)
+	d0 = KCombatNeeds.meter(st, "drink")
+	xp.call("_step_needs", hour_s)
+	xp.set("travel_needs", true)
+	ok("negative: with travel_needs off an hour brings no thirst", KCombatNeeds.meter(st, "drink") == d0)
+	var fight: Dictionary = xp.get("fight")
+	fight["_test"] = true
+	d0 = KCombatNeeds.meter(st, "drink")
+	xp.call("_step_needs", hour_s)
+	fight.erase("_test")
+	ok("negative: in a fight the way's needs hold (the fight's time is its own)", KCombatNeeds.meter(st, "drink") == d0)
+	# the frame step calls it: 30 world s through step() raise it by a quarter game hour's idle thirst
+	d0 = KCombatNeeds.meter(st, "drink")
+	for i in 300:
+		xp.call("step", 0.1)
+	var d_step := KCombatNeeds.meter(st, "drink") - d0
+	ok("step() advances them: 30 world s, thirst +%.3f" % d_step, d_step > 0.0 and d_step < float(per_h["trudge"]) * 30.0 / hour_s + 1e-6)
+	# enlisted (a fight, the ability bar): the meters handed to its fighting stats, not started again
+	var d_before := KCombatNeeds.meter(st, "drink")
+	combat.call("ready_member", m0)
+	var st_f: KCombatStats = xp.call("needs_stats", m0)
+	ok("enlisted, its fighting stats carry the way's thirst (%.2f)" % KCombatNeeds.meter(st_f, "drink"), st_f != st and is_equal_approx(KCombatNeeds.meter(st_f, "drink"), d_before))
+	ok("negative: a fresh KCombatStats starts at the meters' INIT, not the way's", not is_equal_approx(KCombatNeeds.meter(KCombatStats.new("human", 100.0), "drink"), d_before))
+	combat.call("discharge", m0)
+	m0.set("pace", 1.0)
 
 
 func _encounters() -> void:

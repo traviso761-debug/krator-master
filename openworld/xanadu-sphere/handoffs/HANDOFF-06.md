@@ -110,8 +110,12 @@ No combat, morale or needs number of KPartyCombat was changed.
   1:30 ground a world km takes a thirtieth as long, ride or foot alike. The Lake Erehwon round on 1:30 ground: 28.0 real
   min at 1x (5.6 at 5x), 14 game h; on the 1:1 dev sphere 12.1 real h (a dev view, not a game case).
   The registry (8574789a3): `KGamePace.RIDE` (travel.ride, its fallback_ms SPEED_MPS) and `RIDE_LABOUR` (travel.labour.ride
-  0.1, a passenger near rest): `XsRide.needs_ctx()` is the ctx for `KPartyCombat.pass_hours` over the hours aboard. GAP: the
-  sphere advances no needs yet, on foot or aboard; whoever wires them passes it. The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
+  0.1, a passenger near rest). NEEDS THROUGH TRAVEL (the coordinator, 2026-12-04): `XsParty._step_needs` raises each
+  member's needs every frame step by its gait's `travel.labour` (`gait_of`: run, walk or sneak, trudge or cart, ride
+  aboard, idle standing at 0), in game hours; none in a fight; `travel_needs` the switch. A member not yet enlisted keeps
+  its meters on a stand-in (`needs_stats`), handed to its fighting stats when enlisted (begin_fight, the ability bar):
+  enlisting outside a fight would hand its pace to its stance. Thirst a game hour: idle 5.0, ride 5.4, walk 6.2, run
+  7.4, trudge 9.0. Wounds, stamina and poise stay `pass_hours`' (camp). The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
   (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`), the interim hull. **The owner (2026-12-04): the real thing uses
   Xanadui watercraft**, never another culture's. Still wanted: a crew (figures) and the ferry's cue (engine or sweep,
   hull, the call at a quay).

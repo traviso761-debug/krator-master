@@ -285,8 +285,7 @@ static func speed_mps() -> float:
 	return SPEED_MPS
 
 
-## a passenger's needs while aboard (KPartyCombat.pass_hours' ctx): near rest, travel.labour.ride. The sphere advances
-## no needs yet, on foot or aboard: this is the context its caller passes for the hours spent on the ride
+## a passenger's needs while aboard (KCombatNeeds.advance's ctx): near rest, travel.labour.ride (XsParty._step_needs)
 ## a leg's real seconds under way over `drawn_m` of track at `v` (m a real second): the run at v, plus ACCEL_S for
 ## gathering way and taking it off (half the leg's accel time each lost against a steady run). The foot's rule:
 ## drawn_m / v, the same ground at the same speed

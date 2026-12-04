@@ -39,7 +39,10 @@ static var ROAD_PER_H: float = float(read("encounter.standin_per_h", 0.12))
 ## a ride (the Sim master 8574789a3): at the vessel's own spec speed_mps, fallback_ms for a vessel with none; a passenger
 ## near rest, its needs advanced at labour travel.labour.ride (not the run's)
 static var RIDE: Dictionary = read("travel.ride", {"speed": "spec", "fallback_ms": 7.0})
-static var RIDE_LABOUR: float = float(read("travel.labour.ride", 0.1))
+## the labour (0..1) KCombatNeeds.advance takes on the march (travel.labour: the Sim master 2026-12-03): walk, run,
+## trudge, and aboard a ride a passenger near rest
+static var LABOUR: Dictionary = read("travel.labour", {"walk": 0.3, "run": 0.6, "trudge": 1.0, "ride": 0.1})
+static var RIDE_LABOUR: float = float(LABOUR.get("ride", 0.1))
 
 
 ## the registry's value for `id`, or `fallback` while the registry is not in this checkout
