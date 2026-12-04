@@ -101,7 +101,14 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   seconds at 1x became game minutes, so it looks the same at 1x. Brick's rupture went from 90 to 70 kPa. `crush_k` and
   `body_fill` are proxies: crush goes into the harm model (step 5), and a body's mass comes from its kit record.
   `radiant_m` mirrors KBurnable. `test-params.js` checks the materials make physical sense, with a negative.
-- **Ledger**: 22 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
+- **Crime settled** (2026-12-04, ledger `godot-js-crime` refused): `crime.seen`, `crime.arrest` and `crime.jail` hold the isle demo's
+  values (seen .1, arrest .7 at 400 m, a week). Those are the benchmark's, and Godot already used them. `crime.gd` reads the table, and
+  `crime_test` gives the same 13/0 before and after. The JS fallbacks (.05, .6, 300) are used by no caller, because every
+  `SIM.crime` passes its tune's numbers. They take the table at the all-builds rebuild. Four review entries are new:
+  `drum-crime-odds` and `torus-crime-odds` (their own seen and arrest odds), `godot-crime-reach` (hosts set reach to the
+  scene's size: 40, 60 and 120 m) and `godot-jail-days` (1-day sentences in Skywatch and the Battered Port; allowed as a
+  polity's law, never by scene). Each owner changes its own call.
+- **Ledger**: 26 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
 **Open decisions**
@@ -109,7 +116,7 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 - The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
 - For the needs sub-session: one need vocabulary; the traits (ledger `traits-two-meanings`); the isle demo's thirst; the
   four day lengths (`godot-four-days`).
-- For combat: `godot-run-speed`, `godot-notice-14m`. For the master: `godot-js-crime` (the parity test's first rows).
+- For combat: `godot-run-speed`, `godot-notice-14m`. For the master: `drum-crime-odds`, `torus-crime-odds`, `godot-crime-reach`, `godot-jail-days` (proposals written; each needs its build's owner to change its call, and Drum and Torus a rebuild).
 - Sub-sessions: on hold (the owner, 2026-12-04).
 
 **Signed off for audio (2026-12-04, events.json on `claude/audio-design-398b7e`; nothing emits yet)**

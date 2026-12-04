@@ -230,6 +230,36 @@
       "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
       "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
       "note": "a proxy until the harm model (step 5): there a landing chunk's damage to a body comes from its kinetic energy through harm.*, and this goes. Its damage to other chunks stays the session's until then"
+    },
+    "crime.seen": {
+      "value": {"base": 0.1, "perWitness": 0.04, "guard": 0.5, "sleeper": 0.05, "night": 0.4, "max": 0.95, "nightHours": [21, 5]},
+      "unit": "odds 0..1 a crime is seen: base + perWitness a witness + guard a guard among them + sleeper a sleeper in the house (a burglary), x night in nightHours (game hours, from, to), at most max", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["base", "perWitness", "guard", "sleeper", "night", "max"], "grep": "seen: \\{ base: ([\\d.]+), perWitness: ([\\d.]+), guard: ([\\d.]+), sleeper: ([\\d.]+), night: ([\\d.]+), max: ([\\d.]+)"}
+      ],
+      "note": "a host that draws its people asks who has the crime in sight and needs none of this. core/simulation/77-sim-6-crime.js's own fallbacks (base .05, perWitness .03, sleeper .02) are used by no caller; they take this table at the all-builds rebuild"
+    },
+    "crime.arrest": {
+      "value": {"reach": 400.0, "base": 0.7, "ratio": 0.006666666666666667, "respond": 30},
+      "unit": "reach m a guard on duty answers an alarm from; base the odds he arrests at the spot, x (1 - d / reach); ratio guards on duty a head at which an abstract town arrests at base; respond game minutes he is sent there", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["reach", "base"], "grep": "arrest: \\{ reach: ([\\d.]+), base: ([\\d.]+)"}
+      ],
+      "note": "reach is the guard's, not the place's: a small scene has no guard beyond its edge, and distance already says so (ledger godot-crime-reach). 77-sim-6-crime.js's fallbacks (reach 300, base .6) are used by no caller"
+    },
+    "crime.jail": {
+      "value": {"act": "JAIL", "days": 7.0, "resist": 0.15, "resistDays": 30.0, "lieLow": 2},
+      "unit": "act the activity of the held; days game days held; resist the share who resist arrest; resistDays game days for those; lieLow game days a crook who got away lies low", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["days", "resist", "resistDays", "lieLow"], "grep": "jail: \\{ act: 'JAIL', days: ([\\d.]+), resist: ([\\d.]+), resistDays: ([\\d.]+), lieLow: ([\\d.]+)"}
+      ],
+      "note": "a polity's law may set its own sentence, as an input keyed by polity (ledger godot-jail-days), never by scene"
     }
   }
 }

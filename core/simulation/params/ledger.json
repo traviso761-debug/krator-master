@@ -315,9 +315,9 @@
    "param": "crime: seen.base, arrest.base, arrest.reach",
    "value": "Godot .1 / .7 / 400 against JS .05 / .6 / 300",
    "kind": "exception",
-   "status": "review",
+   "status": "refused",
    "owner": "master",
-   "reason": "the same crime in a page and in Godot is seen and arrested at different odds. The parity test's first rows (State, step 4): one value each, both runtimes read it",
+   "reason": "the same crime in a page and in Godot is seen and arrested at different odds. The parity test's first rows (State, step 4): one value each, both runtimes read it. Settled 2026-12-04: one table, crime.seen / crime.arrest / crime.jail at the isle demo's values (the benchmark, and Godot's already); crime.gd reads it. The JS fallbacks (.05 / .6 / 300) are used by no caller (every SIM.crime passes its tune's) and take the table at the all-builds rebuild",
    "source": "crime.gd:24-28, 77-sim-6-crime.js:93-102",
    "by": "sim-master",
    "date": "2026-12-04"
@@ -351,6 +351,70 @@
    "owner": "master",
    "reason": "the owner, 2026-12-04: \"Yes run by default\", no separate town clock. At a 48-minute day a walk costs 6.2 game h a km, a run 1.4. The gait is the player's choice, so a party's needs follow it as an input (travel.labour). A day running about a town costs 4 skin draughts of 6, 3 rations, and a night's sleep undoes it (KPARAMS.day; test-params.js)",
    "source": "coordinator relay of the owner's answer, 2026-12-04; 06 builds the toggle",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "drum-crime-odds",
+   "scope": {
+    "kind": "settlement",
+    "ref": "drum"
+   },
+   "param": "crime.seen.base, crime.arrest (reach, base, ratio, respond)",
+   "value": "seen .28 (table .1), reach 180 (400), base .8 (.7), ratio .02 (1/150), respond 20 (30)",
+   "kind": "exception",
+   "status": "review",
+   "owner": "master",
+   "reason": "none written. A dense arcology is seen more through its witnesses (perWitness x the people there), not a higher base; its guards are nearer, which d already gives. If Drum keeps more guards a head, that is its roster (an input), and ratio stays the rule's. Proposed: the table's values, Drum's own guards counted",
+   "source": "settlements/drum/src/78-drum-sim.js:1178-1179",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "torus-crime-odds",
+   "scope": {
+    "kind": "settlement",
+    "ref": "torus"
+   },
+   "param": "crime.seen.base, crime.arrest",
+   "value": "seen .32, reach 200, base .84, ratio .02, respond 20",
+   "kind": "exception",
+   "status": "review",
+   "owner": "master",
+   "reason": "as drum-crime-odds (the same Vothic tune, a step tighter). Proposed: the table's values, Torus's own guards counted",
+   "source": "settlements/torus/src/78-torus-sim.js:1380-1381",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "godot-crime-reach",
+   "scope": {
+    "kind": "code",
+    "ref": "Godot hosts' KCrime.new(.., {arrest: {reach}})"
+   },
+   "param": "crime.arrest.reach",
+   "value": "party_yard and kparty_law 40, esper 60, battered_port 120 (table 400)",
+   "kind": "exception",
+   "status": "review",
+   "owner": "master",
+   "reason": "reach set by the scene's size: the same guard 20 m off arrests at .35 in the yard and .67 in the isle demo. A small scene has no guard past its edge, and d says so already. Proposed: hosts drop the override (each host's owner changes its own call); a guard's real limit, if wanted, is how far he hears an alarm, one value",
+   "source": "godot/party_yard.gd:146, godot/esper.gd:349, godot/battered_port/bp_sim_layer.gd:3840",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "godot-jail-days",
+   "scope": {
+    "kind": "code",
+    "ref": "skywatch and battered_port KCrime jail"
+   },
+   "param": "crime.jail.days, resistDays",
+   "value": "1 and 3 (table 7 and 30)",
+   "kind": "proxy",
+   "status": "review",
+   "owner": "master",
+   "reason": "a short sentence so a play session sees the release. Allowed as a polity's law (an input: the polity's sentence, keyed by polity in its record), never by scene; with the clock step (5x) a week passes in 67 real minutes. Proposed: the polity's law record or the table",
+   "source": "godot/skywatch/sw_sim_layer.gd:9335, godot/battered_port/bp_sim_layer.gd:3840",
    "by": "sim-master",
    "date": "2026-12-04"
   }
