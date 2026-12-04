@@ -50,6 +50,7 @@ GB = _load('guari_bake', 'settlements/guari/tools/bake_ground.py')          # Gu
 V1 = _load('erewhon_v1', 'settlements/xanadu/tools/bake_erewhon_ground.py')  # the city's own ground and the Edit-7 raster
 EB = GB.EB
 import survey  # noqa: E402
+AL = _load('abora_landform', 'settlements/xanadu/tools/abora_landform.py')
 
 OUT = os.path.join(ROOT, 'godot', 'data', 'erehwon-vale')
 STATION = 'erehwon'
@@ -95,6 +96,9 @@ class ErehwonGround(GB.Ground):
         self.TW = GB.P.raster(D, 'tw', 'L').astype(float) - 90.0
         self.ras = V1.load_edit7_raster()
         self.fb = survey.load()[1]
+        # Mount Abora's island at 1:1: scale-model edit 49's spurs, gullies, east cone and ridge (abora_landform.py), drawn
+        # while the raster under it predates the edit, off by itself once the re-cut carries it
+        self.isle49 = AL.AboraIsle(GB.P.water_levels(D)[0], lambda px, py: V1.sample_edit7(self.ras, px, py, self.fb))
         self._streams = None
         self._lake = None
 
@@ -103,7 +107,8 @@ class ErehwonGround(GB.Ground):
         return ndimage.map_coordinates(A, [PY + Z / M, PX + X / M], order=1, mode='nearest')
 
     def base(self, X, Z):
-        return V1.sample_edit7(self.ras, PX + X / M, PY + Z / M, self.fb)
+        px, py = PX + np.asarray(X, float) / M, PY + np.asarray(Z, float) / M
+        return self.isle49.apply(V1.sample_edit7(self.ras, px, py, self.fb), px, py)
 
     def zone_w(self, X, Z):
         return 1.0 - EB.smoothstep(CITY_R[0], CITY_R[1], np.hypot(X, Z))
