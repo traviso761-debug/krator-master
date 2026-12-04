@@ -221,6 +221,11 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   - Umapampa: pilgrim renown replaces the x3.5.
   - Every page: secPerMinute from the one clock (a day is 48 real minutes at 1x).
   - Crops kit: lt-meal's fungus fill moves onto the fungus foods.
+- **The Sim master's peer-check rulings** (2026-12-04; `claude/sim-master-1203` 08d65b16c): diet energy by body and work,
+  the Lizardmen caste bodies, one craft rate, and the sf.metals split. When that branch merges, re-cut these nine pages:
+  openworld/xanadu-lake-shore, openworld/xanadu-oidong-highrift, settlements/longsong, marches, opal-ford, shumar,
+  urundashi, xanadu-lake and xanadu-works. test-xan-economy and test-ls-economy moved on purpose; the ledger gives the reasons
+  (ls-rift-land, lz-caste-bodies). The isle demo, Voth's stocks proof, test-sim.js and the baseline are unchanged.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
