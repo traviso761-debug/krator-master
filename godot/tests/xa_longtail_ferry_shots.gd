@@ -1,0 +1,149 @@
+# GPU shots of the Xanadu long-tail ferry (godot/krator/xa_longtail_ferry.gd) on core/water's open surface (krator/water.gd's
+# KWater on shaders/water.gdshader, a lake's swell from tests/water/golden.json's pond, brought to level 0 at the origin),
+# under a sun and sky with AgX. The craft is attached as RideCars does it (attach_watercraft_hull on an AnimatableBody3D),
+# its pivots posed by RideCars._step_watercraft_hull. Xanadu strangers (KCharFigure, the "xanadu" people) on the mid-deck
+# and the helmsman at the tiller when the character pieces are present.
+# Never run headless (godot/CLAUDE.md 1): on a GPU lane,
+#   $env:KRATOR_GL="gpu"; python tools/harness.py lock --lane rtx '--' <godot> --path godot --resolution 1600x900 --script res://tests/xa_longtail_ferry_shots.gd
+# Writes shots/longtail-ferry/*.png (git-ignored) at the repo root.
+extends SceneTree
+
+const RideCarsScript := preload("res://krator/ride_cars.gd")
+const DIR := "res://data/characters"
+
+var cam: Camera3D
+var ferry: AnimatableBody3D
+var hull: Node3D
+var sweep_body: AnimatableBody3D
+var water_root: Node3D
+var out_dir := ""
+var t := 0.0
+
+## [file, camera position, look at, gangway down (at a stop), show the sweep variant instead]
+const SHOTS := [
+	["1-side", Vector3(21.0, 2.4, -1.2), Vector3(0.0, 1.1, -1.2), false, false],
+	["2-bow-three-quarter", Vector3(9.5, 3.2, 15.5), Vector3(0.0, 1.3, 2.6), false, false],
+	["3-deck", Vector3(0.75, 1.72, -6.55), Vector3(0.0, 1.25, 4.0), true, false],
+	["4-bow-post", Vector3(2.9, 2.7, 11.2), Vector3(0.0, 2.55, 7.9), false, false],
+	["5-drive", Vector3(3.6, 1.9, -10.6), Vector3(0.0, 0.7, -8.4), false, false],
+	["6-at-the-quay", Vector3(10.5, 4.6, 6.5), Vector3(0.0, 0.8, -0.5), true, false],
+	["7-sweep-variant", Vector3(19.0, 3.0, -6.0), Vector3(0.0, 1.0, -2.5), false, true],
+]
+
+
+func _initialize() -> void:
+	out_dir = ProjectSettings.globalize_path("res://..").trim_suffix("/") + "/shots/longtail-ferry"
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
+	_world()
+	ferry = _craft("xanadu_longtail_ferry", Vector3.ZERO)
+	hull = ferry.get_child(0) as Node3D
+	sweep_body = _craft("xanadu_longtail_ferry_sweep", Vector3(0.0, 0.0, 0.0))
+	sweep_body.visible = false
+	_figures()
+	_run()
+
+
+func _world() -> void:
+	var env := WorldEnvironment.new()
+	var E := Environment.new()
+	var sky := Sky.new()
+	var psm := ProceduralSkyMaterial.new()
+	psm.sky_top_color = Color(0.20, 0.42, 0.78)
+	psm.sky_horizon_color = Color(0.70, 0.80, 0.90)
+	psm.ground_horizon_color = Color(0.62, 0.72, 0.80)
+	psm.ground_bottom_color = Color(0.18, 0.28, 0.34)
+	sky.sky_material = psm
+	E.background_mode = Environment.BG_SKY
+	E.sky = sky
+	E.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	E.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	E.tonemap_mode = Environment.TONE_MAPPER_AGX
+	E.ssao_enabled = true
+	env.environment = E
+	root.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(deg_to_rad(-42.0), deg_to_rad(35.0), 0.0)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	root.add_child(sun)
+	# the lake: the golden's pond (a lake's swell, no shared field) at level 0 round the origin
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/water/golden.json"))
+	var sec: Dictionary = (g["section"] as Dictionary).duplicate(true)
+	var pond: Dictionary = {}
+	for r_v: Variant in sec["surfaces"]:
+		if str((r_v as Dictionary)["name"]) == "pond":
+			pond = r_v
+	pond["level"] = 0.0
+	pond["base"] = 0.0
+	pond["bounds"] = [-160, -160, 160, 160]
+	pond["extent"] = [-160, -160, 160, 160]
+	sec["surfaces"] = [pond]
+	sec["probes"] = []
+	var atm: Object = load("res://krator/atmos.gd").new()
+	atm.call("load_presets", {"presets": {"waves": g["waves"]}})
+	water_root = KratorWater.build(sec, null, atm, 0.5)
+	root.add_child(water_root)
+	cam = Camera3D.new()
+	cam.fov = 55.0
+	cam.near = 0.05
+	root.add_child(cam)
+	cam.current = true
+
+
+func _craft(key: String, at: Vector3) -> AnimatableBody3D:
+	var b := AnimatableBody3D.new()
+	b.name = key
+	root.add_child(b)
+	b.position = at
+	var h := RideCarsScript.attach_watercraft_hull(b, key, true)
+	if h == null:
+		push_error("no hull for " + key)
+	return b
+
+
+func _figures() -> void:
+	if not FileAccess.file_exists(DIR + "/peoples.json") or not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(DIR + "/pieces/mpfb_male")):
+		print("no character pieces: the shots go without figures")
+		return
+	var peoples := {}
+	for p in JSON.parse_string(FileAccess.get_file_as_string(DIR + "/peoples.json"))["peoples"]:
+		peoples[p["id"]] = p
+	var spec: Dictionary = RideCarsScript.WATERCRAFT_SPECS["xanadu_longtail_ferry"]
+	var pax: Array = spec["passenger_offsets"]
+	# five passengers on the mid-deck, two seated forward, the helmsman at the tiller
+	var cast := [[pax[0], "mpfb_female", 3, "idle", PI], [pax[3], "mpfb_male", 11, "idle", 0.4], [pax[5], "mpfb_female", 21, "idle", -2.4],
+		[pax[6], "mpfb_male", 5, "idle", PI * 0.85], [pax[2], "mpfb_male", 17, "idle", -0.3],
+		[spec["helm_offset"] + Vector3(0.0, 0.0, 0.05), "mpfb_male", 9, "idle", 0.0]]
+	for c: Array in cast:
+		var fig := KCharFigure.new()
+		fig.load_body(DIR, str(c[1]))
+		ferry.add_child(fig)
+		fig.position = c[0]
+		fig.rotation.y = float(c[4])
+		fig.apply(KChar.stranger(int(c[2]), fig.kit, peoples["xanadu"]))
+		fig.play(str(c[3]))
+
+
+func _pose(moving: bool, dt: float) -> void:
+	t += dt
+	RideCarsScript._step_watercraft_hull(hull, t, dt, moving)
+	RideCarsScript._step_watercraft_hull(sweep_body.get_child(0) as Node3D, t, dt, moving)
+
+
+func _run() -> void:
+	await process_frame
+	for s: Array in SHOTS:
+		ferry.visible = not bool(s[4])
+		sweep_body.visible = bool(s[4])
+		cam.position = s[1]
+		cam.look_at(s[2], Vector3.UP)
+		for k in 40:   # the gangway swings over the frames; the figures settle into their clip
+			_pose(not bool(s[3]), 0.1)
+			await process_frame
+		var img := root.get_viewport().get_texture().get_image()
+		var path := out_dir + "/" + str(s[0]) + ".png"
+		img.save_png(path)
+		print("wrote " + path)
+	quit(0)
