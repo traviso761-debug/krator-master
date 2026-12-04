@@ -22,7 +22,7 @@ extends RefCounted
 class_name XsRide
 
 ## the ride's times are the WORLD's seconds (what the walkers move in; KGamePace), the dwell given in game time
-const SPEED_MPS := 7.0          # the fallback way through the water (an engine's), for a hull with no speed_mps
+static var SPEED_MPS: float = float(KGamePace.RIDE.get("fallback_ms", 7.0))   # travel.ride.fallback_ms: an engine's, for a hull with no speed_mps
 ## the Sim master (2026-12-04): a ride goes at its vessel's own speed (RideCars.WATERCRAFT_SPECS speed_mps: the
 ## sculled long-tail 3 m/s), no registry constant; SPEED_MPS only the fallback. Off: SPEED_MPS for every hull
 static var hull_speed := true
@@ -286,6 +286,12 @@ static func speed_mps() -> float:
 	if hull_speed and RideCars.WATERCRAFT_SPECS.has(HULL):
 		return float((RideCars.WATERCRAFT_SPECS[HULL] as Dictionary).get("speed_mps", SPEED_MPS))
 	return SPEED_MPS
+
+
+## a passenger's needs while aboard (KPartyCombat.pass_hours' ctx): near rest, travel.labour.ride. The sphere advances
+## no needs yet, on foot or aboard: this is the context its caller passes for the hours spent on the ride
+static func needs_ctx() -> Dictionary:
+	return {"act": "ROAD", "labour": KGamePace.RIDE_LABOUR}
 
 
 func stop_of(row: Dictionary) -> String:

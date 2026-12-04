@@ -269,6 +269,16 @@ func _ride() -> void:
 	XsRide.hull_speed = true
 	ok("negative: switched off, the engine's SPEED_MPS makes the round shorter (%.0f s vs %.0f s)" % [R_hs.period if R_hs != null else 0.0, R.period],
 		R_hs != null and R_hs.period * 1.2 < R.period)
+	# the registry (the Sim master 8574789a3): travel.ride's fallback, and a passenger near rest (travel.labour.ride)
+	ok("the fallback speed is travel.ride.fallback_ms (%.1f m/s)" % XsRide.SPEED_MPS, XsRide.SPEED_MPS == float(KGamePace.RIDE["fallback_ms"]))
+	var nc := XsRide.needs_ctx()
+	ok("aboard, the needs advance at labour travel.labour.ride (%.2f)" % float(nc["labour"]), is_equal_approx(float(nc["labour"]), KGamePace.RIDE_LABOUR) and KGamePace.RIDE_LABOUR <= 0.1 + 1e-9)
+	var st_ride := KCombatStats.new()
+	var st_run := KCombatStats.new()
+	var n_ride: Dictionary = KCombatNeeds.advance(st_ride, 6.0, nc)
+	var n_run: Dictionary = KCombatNeeds.advance(st_run, 6.0, {"act": "ROAD", "labour": 0.6})
+	ok("negative: six hours aboard bring less thirst than six at the run's labour 0.6", n_ride != null and n_run != null and KCombatNeeds.meter(st_ride, "drink") < KCombatNeeds.meter(st_run, "drink"),
+		"%.1f vs %.1f" % [KCombatNeeds.meter(st_ride, "drink"), KCombatNeeds.meter(st_run, "drink")])
 	# world distance, as on foot: on 01's compressed ground (1:30) a leg's time is its world km at the hull's speed
 	ok("today's 1:1 sphere: no compress, the drawn metre a world metre", not XsRide.compress.is_valid())
 	var run_s := func(rr: XsRide) -> float:

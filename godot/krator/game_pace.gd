@@ -36,6 +36,10 @@ static var WALK_MPS: float = float(read("travel.walk_ms", 1.9))
 static var RUN_OVER_M: float = float(read("movement.run_over", 6.0))
 static var TRUDGE_MPS: float = float(read("travel.trudge_ms", 1.1))
 static var ROAD_PER_H: float = float(read("encounter.standin_per_h", 0.12))
+## a ride (the Sim master 8574789a3): at the vessel's own spec speed_mps, fallback_ms for a vessel with none; a passenger
+## near rest, its needs advanced at labour travel.labour.ride (not the run's)
+static var RIDE: Dictionary = read("travel.ride", {"speed": "spec", "fallback_ms": 7.0})
+static var RIDE_LABOUR: float = float(read("travel.labour.ride", 0.1))
 
 
 ## the registry's value for `id`, or `fallback` while the registry is not in this checkout
