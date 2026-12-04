@@ -108,28 +108,7 @@ func _setup_world() -> void:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/bake_xanadu_ground.py)")
 		return
 	region.call("build", terrain_root, water_root)
-	var mat: ShaderMaterial = region.get("mat_ground")
-	mat.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
-	mat.set_shader_parameter("slope_soft", 2.0)
-	mat.set_shader_parameter("rock_triplanar", 1.0)
-	var meta: Dictionary = region.get("meta")
-	var clim: Dictionary = meta.get("climate", {})
-	if not clim.is_empty():
-		mat.set_shader_parameter("climate_on", 1.0)
-		mat.set_shader_parameter("site_rain", float(clim.get("rain_mm", 1150.0)))
-		mat.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
-		mat.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
-		mat.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
-		# THE VALLEY'S GRASS (X1's look pass, 2026-12-04): the shader's cover is the puna's (gold and straw tussocks) and its
-		# green waited for 1,000-2,400 mm, so a warm valley at 1,150 mm read sand-yellow. Here the cover is a lowland
-		# sward's (green-gold, olive swales, brown soil, linear) and the green is full by 1,300 mm; no desert pavement
-		mat.set_shader_parameter("puna_gold", Vector3(0.147, 0.235, 0.033))
-		mat.set_shader_parameter("puna_straw", Vector3(0.26, 0.26, 0.05))
-		mat.set_shader_parameter("puna_olive", Vector3(0.05, 0.095, 0.013))
-		mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
-		mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
-		mat.set_shader_parameter("green_k", 0.6)
-		mat.set_shader_parameter("desert_variety", 0.2)
+	ground_look(region.get("mat_ground"), region.get("meta"))
 	_load_towns()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
@@ -240,12 +219,43 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0, settle: bool =
 	return delta
 
 
+## the sphere's ground material: the X1 bake's climate and the valley's grass. One copy: the strip's shots
+## (tests/xanadu_strip_shots.gd) take it too
+static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
+	mat.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
+	mat.set_shader_parameter("slope_soft", 2.0)
+	mat.set_shader_parameter("rock_triplanar", 1.0)
+	var clim: Dictionary = meta.get("climate", {})
+	if clim.is_empty():
+		return
+	mat.set_shader_parameter("climate_on", 1.0)
+	mat.set_shader_parameter("site_rain", float(clim.get("rain_mm", 1150.0)))
+	mat.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
+	mat.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
+	mat.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
+	# THE VALLEY'S GRASS (X1's look pass, 2026-12-04): the shader's cover is the puna's (gold and straw tussocks) and its
+	# green waited for 1,000-2,400 mm, so a warm valley at 1,150 mm read sand-yellow. Here the cover is a lowland
+	# sward's (green-gold, olive swales, brown soil, linear) and the green is full by 1,300 mm; no desert pavement
+	mat.set_shader_parameter("puna_gold", Vector3(0.147, 0.235, 0.033))
+	mat.set_shader_parameter("puna_straw", Vector3(0.26, 0.26, 0.05))
+	mat.set_shader_parameter("puna_olive", Vector3(0.05, 0.095, 0.013))
+	mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
+	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
+	mat.set_shader_parameter("green_k", 0.6)
+	mat.set_shader_parameter("desert_variety", 0.2)
+
+
 func _process(dt: float) -> void:
 	super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
 		return
+	var u0 := Time.get_ticks_usec()
 	_rebase_locals()
+	var u1 := Time.get_ticks_usec()
 	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	var last: Dictionary = metrics.get_or_add("last_us", {})
+	last["us_rebase"] = u1 - u0
+	last["us_region"] = Time.get_ticks_usec() - u1
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]

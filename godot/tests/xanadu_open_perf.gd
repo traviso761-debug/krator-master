@@ -27,6 +27,31 @@ var drawn0 := 0
 var settling := false
 var settle_frames := 0
 var settle_t0 := 0
+const SPIKE_MS := 30.0
+var spikes: Array = []
+var spike_prev := {}
+var ph_phys := -1
+var ph_proc := 0
+var ph_pre := 0
+var ph_post := 0
+var ph_last := {}
+
+
+func _snap() -> Dictionary:
+	var s := {"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
+		"pipe_mesh": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH),
+		"pipe_surface": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE),
+		"pipe_draw": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW),
+		"pipe_spec": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"vram_tex": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+		"render_cpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu(), 0.1),
+		"render_gpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()), 0.1)}
+	var rs: Dictionary = region.get("stats")
+	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
+		s[k] = int(rs.get(k, 0))
+	return s
 
 
 func _initialize() -> void:
@@ -37,8 +62,18 @@ func _initialize() -> void:
 		out_dir = ProjectSettings.globalize_path("res://../shots/xanadu-open")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	# --vsync: as the game ships (the project's vsync on); the hitch hunt (2026-12-04) found the spikes of an uncapped run
+	# in the present and the swapchain's acquire, not in the scripts or the GPU's work
+	var vs := OS.get_cmdline_user_args().has("--vsync")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vs else DisplayServer.VSYNC_DISABLED)
+	print("vsync: %s" % ("on" if vs else "off"))
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	# the frame's phases by the engine's own signals (the monitors refresh about once a second: no use for one frame)
+	physics_frame.connect(func() -> void: if ph_phys < 0: ph_phys = Time.get_ticks_usec())
+	process_frame.connect(func() -> void: ph_proc = Time.get_ticks_usec())
+	RenderingServer.frame_pre_draw.connect(func() -> void: ph_pre = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: ph_post = Time.get_ticks_usec())
+	scene =(load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(scene)
 
 
@@ -95,10 +130,33 @@ func _process(_dt: float) -> bool:
 	if wait <= WARM:
 		t_prev = Time.get_ticks_usec()
 		drawn0 = Engine.get_frames_drawn()
+		spike_prev = _snap()
 		return false
 	var now := Time.get_ticks_usec()
-	times.append(float(now - t_prev) / 1000.0)
+	var ms := float(now - t_prev) / 1000.0
+	times.append(ms)
+	# the last frame by phase (this script's _process runs first in a frame, before the nodes'): the nodes' _process and
+	# the deferred calls, the render's submit, the present and the OS's events, the physics step
+	var phys_at: int = ph_phys if ph_phys >= 0 else now
+	ph_last = {"nodes_ms": snappedf((ph_pre - ph_proc) / 1000.0, 0.1), "render_ms": snappedf((ph_post - ph_pre) / 1000.0, 0.1),
+		"present_ms": snappedf((phys_at - ph_post) / 1000.0, 0.1), "physics_ms": snappedf((now - phys_at) / 1000.0, 0.1),
+		"script_ms": snappedf((ph_proc - t_prev) / 1000.0, 0.1)}
+	ph_phys = -1
 	t_prev = now
+	# THE HITCHES: what changed over a long frame (pipelines compiled, ground chunks or tiles or water streamed, the main
+	# thread's own time against the GPU's)
+	var snap := _snap()
+	# the monitors read a frame late: the spike before this frame takes this frame's process and physics times
+	if not spikes.is_empty() and int((spikes[-1] as Dictionary)["frame"]) == times.size() - 1:
+		spikes[-1]["process_next_ms"] = snap["process_ms"]
+		spikes[-1]["physics_next_ms"] = snap["physics_ms"]
+	if ms > SPIKE_MS:
+		var d := {}
+		for k: String in snap.keys():
+			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
+				d[k] = snap[k] - spike_prev.get(k, 0)
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d})
+	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
 	_finish_job()
@@ -155,7 +213,11 @@ func _finish_job() -> void:
 		fails += 1
 	var rs: Dictionary = region.get("stats")
 	results.append({"stop": st[0], "hour": hr, "fps_p50": snappedf(fps, 0.1), "ms_p50": snappedf(p50, 0.01), "ms_p99": snappedf(p99, 0.01),
-		"draw_calls": dc, "primitives": prims, "chunks": int(rs.get("ground_chunks", 0)), "shot": name + ".png", "frames_drawn": drawn, "pass": good})
+		"draw_calls": dc, "primitives": prims, "chunks": int(rs.get("ground_chunks", 0)), "shot": name + ".png", "frames_drawn": drawn, "pass": good,
+		"spikes": spikes.duplicate()})
+	for sp: Dictionary in spikes:
+		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
+	spikes = []
 	print("%s  %-16s %5.2f h  %6.1f fps (p50 %.2f ms, 1%% worst %.2f ms)  %d draws, %d prims, %d of %d frames drawn" % ["PASS" if good else "FAIL", str(st[0]), hr, fps, p50, p99, dc, prims, drawn, MEASURE])
 
 

@@ -70,6 +70,14 @@ def h_of(rho, r, k, bw=BLEND):
     return rho + (k - 1.0) * (band + np.maximum(rho - r - bw, 0.0))
 
 
+def h_lens(rho, r, k_in, k_out, bw=BLEND):
+    """h_of with an inner factor: h' = k_in inside r (drawn), k_out beyond r + bw, smooth between (h_of is k_in = 1)"""
+    rho = np.asarray(rho, float)
+    t = np.clip((rho - r) / bw, 0.0, 1.0)
+    band = bw * (t ** 3 - 0.5 * t ** 4)
+    return k_in * rho + (k_out - k_in) * (band + np.maximum(rho - r - bw, 0.0))
+
+
 def scale_weight(rho, r, bw=BLEND):
     """0 inside a footprint, 1 beyond its band: how much of the compression (and of the height version) applies"""
     return smoothstep(r, r + bw, rho)
@@ -150,6 +158,142 @@ class One:
         x = self.XA[0] + f * (us * self.ax[0] + ut * self.perp[0])
         z = self.XA[1] + f * (us * self.ax[1] + ut * self.perp[1])
         return x, z, scale_weight(rho, self.rA, self.bw)
+
+
+## THE LANDMARK LENS (owner, 2026-12-04, "try it": 1:20 between towns, Abora's cone at 1:7 with the d heights). A landmark
+## is {'name', 'X': real centre, 'R': real radius, 'k': its own factor, 'ver': its height version}: R real metres round it
+## are drawn at 1:k_L (R / k_L drawn wide), then a blend band (drawn) to the world's k.
+## THE CONSTRUCTION, fold-free by proof. The map runs real -> drawn as a sum of radial terms, one per footprint or landmark:
+##     F(x) = (x - X_A) / k + sum_f (hinv_f(R_f) - R_f / k) * dir_f,     R_f = |x - X_f|, dir_f its unit vector,
+## hinv_f the inverse of that centre's h (h_lens: k_in inside r, k beyond r + bw). Each term's Jacobian is
+## (1/h'_f - 1/k) dir dir^T + ((hinv_f - R/k) / R) (I - dir dir^T): symmetric, both factors >= 0 (h' <= k, hinv >= R/k).
+## So J = I / k + (positive semidefinite) is symmetric positive definite everywhere: F is the gradient of a strictly convex
+## function, hence one to one. No fold, whatever the spacing of towns and landmarks. With no landmark F is One's map exactly.
+## A magnifier cannot be local in the plane: a lens takes its room by pushing the land round it outward by up to
+## (k - k_L)(r + bw/2) / k drawn metres, a push whose sideways stretch fades as 1/distance. A town's footprint is held 1:1
+## by freezing each lens term across it (the term's value at the town's centre inside the footprint, blended back across
+## its band); the check proves the map stays fold-free with the freeze. The heights: a lens's own version inside R, the
+## world's beyond R + LENS_HEIGHT_BAND real metres, blended between.
+LENS_BLEND = 800.0
+LENS_HEIGHT_BAND = 3000.0
+
+
+def _hinv_table(r, k_in, k, bw):
+    rho = np.linspace(0.0, r + bw, int((r + bw) / 0.25) + 2)
+    return rho, h_lens(rho, r, k_in, k, bw)
+
+
+def _hinv(R, tab, r, k_in, k, bw):
+    rho, h = tab
+    c = r + 0.5 * bw
+    far = (R + (k - k_in) * c) / k
+    return np.where(R <= h[-1], np.interp(R, h, rho), far)
+
+
+def _hprime_inv(R, tab, r, k_in, k, bw):
+    """1 / h'(hinv(R)): drawn metres per real metre, radially"""
+    rho = _hinv(R, tab, r, k_in, k, bw)
+    t = np.clip((rho - r) / bw, 0.0, 1.0)
+    return 1.0 / (k_in + (k - k_in) * t * t * (3.0 - 2.0 * t))
+
+
+class Lensed:
+    """One's map (town A at a factor k) with landmark lenses. u_to_x gives real x, z and the town's footprint weight;
+    lens_w the heights' weight per lens (1 inside R, 0 beyond R + LENS_HEIGHT_BAND)"""
+
+    def __init__(self, XA, rA, toward, k, landmarks, bw=BLEND, lens_bw=LENS_BLEND, freeze=True):
+        self.base = One(XA, rA, toward, k, bw)
+        self.XA, self.rA, self.k, self.bw = self.base.XA, rA, k, bw
+        self.ax, self.perp = self.base.ax, self.base.perp
+        self.lens_bw, self.hand, self.freeze = lens_bw, 0.0, freeze
+        self.cent = [dict(X=self.XA, r=rA, kin=1.0, bw=bw, tab=_hinv_table(rA, 1.0, k, bw), core=rA, out=float(h_of(rA + bw, rA, k, bw)))]
+        self.band_out_A = float(h_of(rA + bw, rA, k, bw))       # Erehwon's band's outer edge, real metres
+        self.L = []
+        for lm in landmarks:
+            r = float(lm['R']) / float(lm['k'])
+            c = dict(X=np.asarray(lm['X'], float), r=r, kin=float(lm['k']), bw=lens_bw, tab=_hinv_table(r, float(lm['k']), k, lens_bw),
+                     core=float(lm['R']), out=float(h_lens(r + lens_bw, r, float(lm['k']), k, lens_bw)))
+            self.cent.append(c)
+            self.L.append(dict(lm, X=c['X'], r=r, kL=float(lm['k'])))
+        self.F0 = np.zeros(2)
+        self.F0 = self._F(self.XA[0:1], self.XA[1:2])[:, 0]
+        for L in self.L:
+            L['U'] = np.array(self.x_to_u(L['X']))
+            L['Dc'] = float(np.hypot(*L['U']))
+
+    def _term(self, c, x, z):
+        dx, dz = x - c['X'][0], z - c['X'][1]
+        R = np.hypot(dx, dz)
+        m = _hinv(R, c['tab'], c['r'], c['kin'], self.k, c['bw']) - R / self.k
+        f = np.where(R > 1e-9, m / np.maximum(R, 1e-9), 0.0)
+        return f * dx, f * dz
+
+    def _F(self, x, z):
+        """real -> drawn as a real-frame vector. Each centre (the town, each lens) holds every other centre's term at its
+        value at its own centre over its core (the town's footprint, the lens's R), blended back across its band: so a
+        footprint is drawn 1:1 and a lens at exactly 1:k_L, whatever pushes the others make"""
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        vx, vz = (x - self.XA[0]) / self.k, (z - self.XA[1]) / self.k
+        ws = []
+        if self.freeze:
+            for c in self.cent:
+                Rc = np.hypot(x - c['X'][0], z - c['X'][1])
+                ws.append(1.0 - smoothstep(c['core'], c['out'], Rc))
+        for gi, g in enumerate(self.cent):
+            tx, tz = self._term(g, x, z)
+            if self.freeze:
+                for fi, c in enumerate(self.cent):
+                    if fi == gi:
+                        continue
+                    t0x, t0z = self._term(g, c['X'][0:1], c['X'][1:2])
+                    tx, tz = tx * (1.0 - ws[fi]) + t0x[0] * ws[fi], tz * (1.0 - ws[fi]) + t0z[0] * ws[fi]
+            vx, vz = vx + tx, vz + tz
+        return np.stack([vx - self.F0[0], vz - self.F0[1]])
+
+    def x_to_u(self, X):
+        v = self._F(np.array([X[0]], float), np.array([X[1]], float))[:, 0]
+        return float(v @ self.ax), float(v @ self.perp)
+
+    def forward(self, x, z):
+        v = self._F(x, z)
+        return v[0] * self.ax[0] + v[1] * self.ax[1], v[0] * self.perp[0] + v[1] * self.perp[1]
+
+    def u_to_x(self, us, ut, iters=60):
+        us, ut = np.asarray(us, float), np.asarray(ut, float)
+        x, z, _ = self.base.u_to_x(us, ut)
+        self.last_shape = self.base.last_shape
+        # the drawn point as a real-frame vector (the drawn frame is the real one rotated)
+        gx, gz = us * self.ax[0] + ut * self.perp[0], us * self.ax[1] + ut * self.perp[1]
+        e = 0.5
+        for _ in range(iters):
+            v = self._F(x, z)
+            rx, rz = v[0] - gx, v[1] - gz
+            vx1 = self._F(x + e, z)
+            vz1 = self._F(x, z + e)
+            a, b = (vx1[0] - v[0]) / e, (vz1[0] - v[0]) / e
+            c, d = (vx1[1] - v[1]) / e, (vz1[1] - v[1]) / e
+            det = a * d - b * c
+            sx = (d * rx - b * rz) / det
+            sz = (-c * rx + a * rz) / det
+            # damped: never more than 4 km real a step
+            n = np.hypot(sx, sz)
+            lim = np.minimum(1.0, 4000.0 / np.maximum(n, 1e-9))
+            x, z = x - sx * lim, z - sz * lim
+            if float(np.max(np.hypot(rx, rz))) < 1e-4:
+                break
+        self.residual = float(np.max(np.hypot(*(self._F(x, z) - np.stack([gx, gz])))))
+        RA = np.hypot(x - self.XA[0], z - self.XA[1])
+        self.lens_w = [1.0 - smoothstep(float(L['R']), float(L['R']) + LENS_HEIGHT_BAND, np.hypot(x - L['X'][0], z - L['X'][1])) for L in self.L]
+        return x, z, smoothstep(self.rA, self.band_out_A, RA)
+
+
+def lens_heights(H, base, w, k, ver, lens, lens_w, seat=None):
+    """heights on a Lensed map: the world's version at k outside every lens, a lens's own version at its own k inside it,
+    blended by its weight"""
+    out = heights(H, base, w, ver, k, seat)
+    for L, wl in zip(lens, lens_w):
+        out = out * (1.0 - wl) + heights(H, base, w, L['ver'], L['kL'], seat) * wl
+    return out
 
 
 def height_version(z, ver, k, z0=1000.0, z1=2500.0, P=0.62):

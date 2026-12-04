@@ -89,17 +89,10 @@ func _setup_material() -> void:
 	if not bool(region.call("load_data")):
 		push_error("xanadu_strip_shots: the X1 ground index will not load (bake_xanadu_ground.py)")
 	mat_ground = region.call("_layers_material")
-	mat_ground.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
-	mat_ground.set_shader_parameter("slope_soft", 2.0)
-	mat_ground.set_shader_parameter("rock_triplanar", 1.0)
 	var meta: Dictionary = region.get("meta")
 	var clim: Dictionary = meta.get("climate", {})
+	(load("res://xanadu_open.gd") as GDScript).call("ground_look", mat_ground, meta)
 	if not clim.is_empty():
-		mat_ground.set_shader_parameter("climate_on", 1.0)
-		mat_ground.set_shader_parameter("site_rain", float(clim.get("rain_mm", 1150.0)))
-		mat_ground.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
-		mat_ground.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
-		mat_ground.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
 		clim_uv = Vector2(float(clim.get("rain_mm", 1150.0)) / 4080.0, (float(clim.get("tm", 20.0)) + 40.0) / 63.75)
 		print("climate: rain %.0f mm, mean %.1f C, snow line %.0f m" % [float(clim.get("rain_mm", 1150.0)), float(clim.get("tm", 20.0)), float(clim.get("snowline_m", 99999.0))])
 	# the road: the same layers' gravel, world-projected (a marker of where the road runs, not a road kit)
