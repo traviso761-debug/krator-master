@@ -125,4 +125,5 @@ runs `--run`.
 What it found on 2026-12-04, for the economy owner (held, not fixed): 87 diets off the band (the Tempest 1.76x; several
 places at 0.42-0.46x; many Shumar towns), 17 crafts with no common rate (the smiths' tools 9.7x, smelters' iron 6.3x,
 silk, bronze, cheese, dynamos 2.1-2.7x), and 9 works off a shared rate. Land and extraction (36 spreads, 115 works) are
-reported under their entries, to be derived when each tune names its sites and grades.
+reported under their entries, to be derived when each tune names its sites and grades. The 120-day run (9.4 min) adds
+one: the Pleasure Dome (`xan.dome`) meets 90.3% of its food need.
