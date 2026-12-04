@@ -253,8 +253,17 @@ so it can be aimed in first person view"):
     house down, and the house 40 m off untouched (negative).
 
 Known, not fixed:
-- The figure's hands hold nothing while she carries the launcher, and her pose is the two-handed rest, not a shouldered
-  tube. The tube on her shoulder in third person has not been looked at in a GPU shot.
+- Carried in third person (the coordinator's check, 2026-12-04): `KDestructLauncherArm.seat` sets the tube on her right
+  shoulder from her skeleton. Her facing comes from her shoulders: the yard's yaw had it backwards, and the first shot
+  showed the tube pointing behind her, floating over her head, with her arms hanging. It rests on the venturi, 0.058 m
+  over the upper arm's head, and outward of it. Her wrists go onto the spade grips by `KCharFigure.hands_on` (the arm
+  lets go only of the points it set). `tests/destruct/launcher_carry_test.gd` (10 checks): both wrists reach their grips,
+  uncrossed; the tube sits on the right shoulder; the skull's middle is at least 0.1 m from the shell (0.116); an
+  unseated figure gives no seat, and a hand point another set is left (negatives). Shots `22_3p_shoulder_side`,
+  `23_3p_shoulder_front`, `24_3p_shoulder_left` (`--demo=launcher-3p --cam-yaw=<rad>`).
+- Her fingers stay open on the grips: `hands_on` places only the wrists, and the figure curls a hand only for a held
+  prop or a clip's fist.
+- The head's clearance is 0.116 m from the skull's middle, a narrow margin for a large hood.
 - The yard's kit houses exist only in its house demos (`--demo=houses`, `heap`, `launcher`); in the plain yard a round
   strikes the ground.
 - A heavy round's blast is one `blast` over the whole house: the stone house's 64 pieces break in one frame, so expect a

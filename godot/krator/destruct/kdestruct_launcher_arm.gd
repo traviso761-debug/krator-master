@@ -93,7 +93,45 @@ func fire(inv: Object, eye: Vector3, d: Vector3) -> Dictionary:
 	return {"ok": true, "at": at, "from": from, "kind": kind}
 
 
-func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector3, d: Vector3) -> void:
+## the carry on her right shoulder (third person), from her skeleton: the tube rests at REST_Z (on the venturi, just
+## ahead of its breech) on top of the shoulder, its axis SEAT_UP above the upper arm's head and SEAT_OUT outward of it
+## (clear of the head), level and along her facing, so the spade grips hang in front of her chest; her wrists go onto
+## them (KCharFigure.hands_on, the arm's two-bone reach), a little below each grip's middle
+const REST_Z := 0.68
+const SEAT_UP := 0.17
+const SEAT_OUT := 0.06
+const GRIP_WRIST := [Vector3(0.22, -0.33, 0.47), Vector3(-0.22, -0.33, 0.47)]   # R, L in the tube's frame
+var _on_fig: Node3D = null    # the figure whose hands_on this arm set (let go when she stops carrying it)
+var _set_at := {}             # the points it set there, "R" / "L" -> Vector3
+
+
+## the tube's transform on the figure's right shoulder, facing `f` (level); Transform3D() when it has no skeleton
+static func seat(fig: Node3D, f: Vector3) -> Transform3D:
+	var sk: Skeleton3D = fig.get("skeleton") if fig != null else null
+	if sk == null or not sk.is_inside_tree():
+		return Transform3D()
+	var ra := sk.find_bone("RightArm")
+	var la := sk.find_bone("LeftArm")
+	if ra < 0 or la < 0:
+		return Transform3D()
+	var rp := sk.global_transform * sk.get_bone_global_pose(ra).origin
+	var lp := sk.global_transform * sk.get_bone_global_pose(la).origin
+	# her facing and her right from her own shoulders, not from a yaw (whose sign is the host's): the right is from the
+	# left shoulder to the right one, the facing up × right. `f` only when the shoulders give nothing
+	var out := (rp - lp)
+	out.y = 0.0
+	var fw := Vector3(f.x, 0.0, f.z).normalized()
+	if out.length() > 1e-3:
+		out = out.normalized()
+		fw = Vector3.UP.cross(out).normalized()
+	else:
+		out = fw.cross(Vector3.UP).normalized()
+	var right := out
+	var axis_at := rp + Vector3.UP * SEAT_UP + out * SEAT_OUT
+	return Transform3D(Basis(right, Vector3.UP, -fw), axis_at + fw * REST_Z)
+
+
+func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector3, d: Vector3, fig: Node3D = null) -> void:
 	cool = maxf(0.0, cool - dt)
 	_kick = maxf(0.0, _kick - dt * 3.0)
 	var has := held(inv)
@@ -105,6 +143,24 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 		cam.add_child(view)
 		carried = _tube(false)
 		add_child(carried)
+	# her hands go onto the grips only while she carries it in third person; the ones this arm set are let go otherwise
+	var xf := seat(fig, d) if has and not first_person else Transform3D()
+	var carrying := xf != Transform3D()
+	if _on_fig != null and (_on_fig != fig or not carrying):
+		if is_instance_valid(_on_fig):
+			var ho0: Dictionary = _on_fig.get("hands_on")
+			for sd: String in _set_at:
+				# (a point someone else has put there since, a haul's, is theirs: left as it is)
+				if ho0.get(sd) == _set_at[sd]:
+					ho0.erase(sd)
+		_on_fig = null
+		_set_at = {}
+	if carrying:
+		var ho: Dictionary = fig.get("hands_on")
+		_set_at = {"R": xf * (GRIP_WRIST[0] as Vector3), "L": xf * (GRIP_WRIST[1] as Vector3)}
+		for sd2: String in _set_at:
+			ho[sd2] = _set_at[sd2]
+		_on_fig = fig
 	if view == null:
 		return
 	view.visible = has and first_person
@@ -113,10 +169,14 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	view.position = Vector3(SHOULDER.x, SHOULDER.y, VIEW_Z + 0.1 * _kick)
 	view.rotation = Vector3(0.06 * _kick, 0.0, 0.0)
 	if carried.visible:
-		var f := d.normalized()
-		var right := f.cross(Vector3.UP).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT
-		var up := right.cross(f)
-		carried.global_transform = Transform3D(Basis(right, up, -f), eye + right * SHOULDER.x + up * (SHOULDER.y + 0.04) + f * 0.05)
+		if carrying:
+			carried.global_transform = xf
+		else:
+			# (no skeleton to seat it by: by the eye)
+			var f := d.normalized()
+			var right := f.cross(Vector3.UP).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT
+			var up := right.cross(f)
+			carried.global_transform = Transform3D(Basis(right, up, -f), eye + right * SHOULDER.x + up * (SHOULDER.y + 0.04) + f * 0.05)
 
 
 

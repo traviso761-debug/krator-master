@@ -1157,8 +1157,8 @@ func _process(dt: float) -> void:
 			var look := -cam.global_transform.basis.z
 			if not bool(party.get("first_person")):
 				var yw := float(ld.get("yaw"))
-				look = Vector3(-sin(yw), 0.0, -cos(yw))   # (her facing: _process's first-person forward at fp_yaw + PI = yaw)
-			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look)
+				look = Vector3(sin(yw), 0.0, cos(yw))     # (a fallback only: the launcher seats by her shoulders)
+			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look, ld.get("fig"))
 	if _demo != "" or _shot != "":
 		_run_demo(dt)
 
@@ -1531,7 +1531,7 @@ func _run_demo(dt: float) -> void:
 				_step = 3
 				var sn := ids["house_mud"] as KDestructible
 				combat.call("explode_load", "frag", sn.global_position + Vector3(0.0, 0.5, -sn.d * 0.5 - 1.0))
-		"launcher", "launcher-heavy":
+		"launcher", "launcher-heavy", "launcher-3p":
 			# the rocket launcher in hand (KDestructLauncherArm): the yard's kit houses, the launcher taken from her kit
 			# and equipped as the equipment screen would, her own eyes on the stone house from 16 m, and at 2 s a round
 			# under the crosshair (launcher-heavy: the heavy warhead, which brings the house down). Then play on by hand;
@@ -1550,7 +1550,23 @@ func _run_demo(dt: float) -> void:
 				lead_l.call("redress")
 				if _demo == "launcher-heavy":
 					launcher.kind = "heavy"
-				if st_l != null:
+				if _demo == "launcher-3p":
+					# (the launcher on her shoulder in third person: the camera close on her right, the shot 1.5 s on)
+					lead_l.position = Vector3(0.0, 0.0, 2.0)
+					lead_l.set("yaw", PI)
+					for o_v: Variant in party.get("members"):
+						if o_v != lead_l:
+							(o_v as Node3D).position = Vector3(-4.0, 0.0, 2.0 + 2.0 * float((party.get("members") as Array).find(o_v)))
+					cam_dist = 2.6
+					cam_yaw = 1.99                     # (her right side, a little ahead; --cam-yaw=<rad> for another: she faces -Z)
+					for raw_y: String in OS.get_cmdline_user_args():
+						if raw_y.begins_with("--cam-yaw="):
+							cam_yaw = float(raw_y.trim_prefix("--cam-yaw="))
+					cam_pitch = -0.18
+					_focus_fixed = Vector3(0.0, 1.35, 2.0)
+					_step = 9
+					_shot_at = _t + 1.5
+				elif st_l != null:
 					lead_l.position = st_l.global_position + Vector3(-4.0, 0.0, -st_l.d * 0.5 - 16.0)
 					_first_person(true)
 					var eye_l: Vector3 = party.call("eye")
