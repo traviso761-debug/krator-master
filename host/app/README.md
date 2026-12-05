@@ -88,4 +88,8 @@ calls the exe with the script's path, and `krator_gallery.run_script` runs it in
 `sitectl.py` runs them. Some antivirus programs distrust new unsigned PyInstaller exes; if one quarantines it,
 run from source instead.
 
+Rebuild the exe only when the app's code changed. **The owner's installed copy** (`C:\Users\travi\Krator Gallery`) was at
+the 2026-11-17 commit with `local_only: true` on 2026-12-03, so it needs an explicit update once `main` moves (2026-12-03
+sweep). It downloads `main` without `godot/`. Neither Battered Isle page had a gallery entry in `gallery/build_gallery.py`.
+
 The repo and branch are `REPO` and `BRANCH` at the top of `krator_gallery.py`.

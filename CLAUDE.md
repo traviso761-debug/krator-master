@@ -40,6 +40,13 @@ everywhere"). In a fresh worktree run `python3 tools/lfs_needs.py <build> --pull
 (`T.ok`, `T.neg` with a fault and a fix, `T.done()`), never a local `ok`. Commit with `python3 tools/commit.py -F msg.txt`
 (a message file, the staged text checked for a BOM, mojibake and CRLF). No apostrophe or colon in a view or check name.
 
+**Merging and committing (the 2026-12-03 sweep; `HANDOFF-SESSION-ARCHITECTURE.md` section 9).** Merge with `git merge
+--no-commit`, then `commit.py -F` (`--no-edit` skips it, and the merge loses its Co-Authored-By line). Generated files
+(dist pages, tex packs, `build-inputs.json`, `page-packs.json`) take either side and are rebuilt, never hand-merged. After a
+merge that touches `tools/scale-model`, check each raster and `model.json` against both parents (binary and one-line files
+take one side whole) and `node --check` its `src/`. Never commit `.uid` files, never `git add -A` or a bare `git stash` in a
+shared checkout. `test_all` rewrites `godot/data/sim/south_integration_sim.json`: `git checkout` it before committing.
+
 **Who works where.** No separate economy session runs any more (owner, 2026-10-18): `core/simulation/` is edited
 on `main` like any other core module, and **the isle demo (`settlements/isle-demo`) is the test case the economy is
 tuned on as it is built** (two towns of one polity trading by sea; `settlements/isle-demo/PLAN.md` sections 5 and 7).

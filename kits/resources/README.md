@@ -119,6 +119,9 @@ quarry on the library's `rock.marble012`, where a pluton or a volcano cooked the
   window's nodes by family (click the map to move it).
 - `node kits/resources/tests/test-res.js` checks all of it (44 checks, each with a negative); `godot/kres_field_test.gd`
   checks the GDScript twin against it.
+- **The re-bake after a region-polygon or pin change** (2026-12-03 sweep): `geology.py` takes positional arguments (the data
+  dir, `51-region-store.js`, `60-settlements.js`, `geology.json`) plus `--cell 4`; a bare `--cell` prints usage. Then
+  `--lodes`, `node kits/resources/tests/test-res.js --ledger`, and `godot/tools/sync_core.py`.
 
 ## Doors and glass (core/door, 2026-11-03)
 
