@@ -10,6 +10,7 @@ their grip frames, the legs solved where the figure braces or bends. Distances a
   inner face GUNWALE_Z ahead of the hips and its cap GUNWALE_Y over the floor (0.56 m: the boat's sheer 0.68 over its
   floor 0.12). The net comes up over the cap, so the hands take it just above the cap and draw it up to the chest.
 - net_stack: the second hand: takes the hauled net from the hauler at his right and lays it down on the heap before him.
+  net_stack_l: the same with the hauler at his left.
 - walk_yoke: walking under a shoulder pole (the strongbow_porter_yoke prop), the right hand steadying it before the
   shoulder, the left arm swinging as the walk has it.
 - carry_body_shoulder: walking with a body over the right shoulder, both arms round its thighs before the chest.
@@ -110,8 +111,8 @@ def net_haul(c, clip, cycle=2.0):
     return _done(p, times, out, hs)
 
 
-def net_stack(c, clip, cycle=2.6):
-    """the second hand at the net: turned to the right he takes the hauled net from the hauler, turns back and stoops to
+def net_stack(c, clip, cycle=2.6, side=1.0):
+    """the second hand at the net: turned to the right (side -1: the left) he takes the hauled net from the hauler, turns back and stoops to
     lay it down in folds on the heap before him, then straightens and turns for the next armful"""
     p = _Pose(c, clip)
     sd = p.sd
@@ -128,7 +129,7 @@ def net_stack(c, clip, cycle=2.6):
             (T(0.62), [-0.04, 0.74, 0.15, 1.0, 0.26], 'io'),         # spread out in a fold
             (T(0.85), [0.40, 0.25, 0.04, 0.2, 0.14], 'io'),
             (cycle, [0.55, 0.12, 0.00, 0.0, 0.12], 'io')]
-    take = np.array([sd * 0.40, hy + 0.04, z0 + 0.22])
+    take = np.array([side * sd * 0.40, hy + 0.04, z0 + 0.22])
     heap = np.array([0.0, 0.40, z0 + 0.50])
     times, out, hs = _loop(cycle), {nm: [] for nm in p.rig.names}, []
     for t in times:
@@ -136,9 +137,9 @@ def net_stack(c, clip, cycle=2.6):
         p.rig.hips = hips0 + np.array([0.0, -drop * k, -0.06 * lean])
         loc = list(p.rig.loc0)
         _legs_to(p, loc, feet)
-        p.turn(loc, 'Spine', mp._Ry(sd * turn * 0.45) @ mp._Rx(lean * 0.55))
-        p.turn(loc, 'Spine1', mp._Ry(sd * turn * 0.35) @ mp._Rx(lean * 0.30))
-        p.turn(loc, 'Spine2', mp._Ry(sd * turn * 0.20) @ mp._Rx(lean * 0.15))
+        p.turn(loc, 'Spine', mp._Ry(side * sd * turn * 0.45) @ mp._Rx(lean * 0.55))
+        p.turn(loc, 'Spine1', mp._Ry(side * sd * turn * 0.35) @ mp._Rx(lean * 0.30))
+        p.turn(loc, 'Spine2', mp._Ry(side * sd * turn * 0.20) @ mp._Rx(lean * 0.15))
         p.turn(loc, 'Head', mp._Rx(0.25 - 0.10 * lean))
         mid = take * (1 - b) + heap * b
         for S in ('Right', 'Left'):
@@ -151,6 +152,11 @@ def net_stack(c, clip, cycle=2.6):
         p.rig.quats(loc, out)
         hs.append(p.rig.hips.copy())
     return _done(p, times, out, hs)
+
+
+def net_stack_l(c, clip, cycle=2.6):
+    """net_stack mirrored: the hauler at his left (a net hauled over the other gunwale from the heap's side)"""
+    return net_stack(c, clip, cycle, side=-1.0)
 
 
 def walk_yoke(c, clip):
@@ -349,6 +355,6 @@ def invoke_arms_raised(c, clip, cycle=6.0):
 
 
 XANADU_KINDS = {'applaud_stand': applaud_stand, 'laugh_stand': laugh_stand, 'invoke_arms_raised': invoke_arms_raised,
-                'net_haul': net_haul, 'net_stack': net_stack, 'walk_yoke': walk_yoke,
+                'net_haul': net_haul, 'net_stack': net_stack, 'net_stack_l': net_stack_l, 'walk_yoke': walk_yoke,
                 'carry_body_shoulder': carry_body_shoulder, 'guard_spear_rest': guard_spear_rest,
                 'count_coins': count_coins, 'mend_net': mend_net}

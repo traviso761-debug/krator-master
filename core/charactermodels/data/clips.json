@@ -5691,6 +5691,20 @@
    ]
   },
   {
+   "key": "net_stack_l",
+   "derive": {
+    "trade": "net_stack_l",
+    "from": "idle_4"
+   },
+   "label": "Take the hauled net from the left and heap it",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
    "key": "walk_yoke",
    "derive": {
     "trade": "walk_yoke",

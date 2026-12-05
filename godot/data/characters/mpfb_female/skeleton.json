@@ -4492,6 +4492,13 @@
    "group": "social",
    "seconds": 6.0,
    "loop": true
+  },
+  {
+   "name": "net_stack_l",
+   "label": "Take the hauled net from the left and heap it",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
   }
  ],
  "hands": {
