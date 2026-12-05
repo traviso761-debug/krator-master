@@ -50,6 +50,7 @@ GB = _load('guari_bake', 'settlements/guari/tools/bake_ground.py')          # Gu
 V1 = _load('erewhon_v1', 'settlements/xanadu/tools/bake_erewhon_ground.py')  # the city's own ground and the Edit-7 raster
 EB = GB.EB
 import survey  # noqa: E402
+AL = _load('abora_landform', 'settlements/xanadu/tools/abora_landform.py')
 
 OUT = os.path.join(ROOT, 'godot', 'data', 'erehwon-vale')
 STATION = 'erehwon'
@@ -73,7 +74,8 @@ CONES = [
     ('The Sultan\'s Twin, low', 12500.0, 9000.0, 2550.0, 8000.0, 300.0),
     ('The Sultan\'s Twin, high', 19500.0, 15500.0, 3150.0, 9600.0, 380.0),
     ('The Abyssinian Maid (south-west)', -19000.0, 13500.0, 2050.0, 7400.0, 280.0),
-    ('Mount Abora (across the lake)', 12000.0, -34500.0, 2250.0, 8200.0, 340.0),
+    # Mount Abora is the scale model's own since edit 46 (D11a', 2026-12-03: the long isle's cone, summit px 840,1498, 19.1 km
+    # north): the Edit-7 raster's re-cut (4a11785c6) carries it, so the north-shore cone written here is dropped
     ('The Dulcimer (north-west shore)', -24000.0, -41000.0, 2600.0, 9000.0, 360.0),
 ]
 
@@ -94,6 +96,9 @@ class ErehwonGround(GB.Ground):
         self.TW = GB.P.raster(D, 'tw', 'L').astype(float) - 90.0
         self.ras = V1.load_edit7_raster()
         self.fb = survey.load()[1]
+        # Mount Abora's island at 1:1: scale-model edit 49's spurs, gullies, east cone and ridge (abora_landform.py), drawn
+        # while the raster under it predates the edit, off by itself once the re-cut carries it
+        self.isle49 = AL.AboraIsle(GB.P.water_levels(D)[0], lambda px, py: V1.sample_edit7(self.ras, px, py, self.fb))
         self._streams = None
         self._lake = None
 
@@ -102,7 +107,8 @@ class ErehwonGround(GB.Ground):
         return ndimage.map_coordinates(A, [PY + Z / M, PX + X / M], order=1, mode='nearest')
 
     def base(self, X, Z):
-        return V1.sample_edit7(self.ras, PX + X / M, PY + Z / M, self.fb)
+        px, py = PX + np.asarray(X, float) / M, PY + np.asarray(Z, float) / M
+        return self.isle49.apply(V1.sample_edit7(self.ras, px, py, self.fb), px, py)
 
     def zone_w(self, X, Z):
         return 1.0 - EB.smoothstep(CITY_R[0], CITY_R[1], np.hypot(X, Z))

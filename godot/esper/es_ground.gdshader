@@ -56,6 +56,10 @@ uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
 uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
 uniform vec3 puna_olive = vec3(0.22, 0.19, 0.06);
 uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
+// the green of a wetter country over the cover: the rain (mm) where it starts and where it is full, and its share; a humid
+// lowland (Xanadu's valley, 1,150 mm and warm) sets a lower range than the puna's default
+uniform vec2 green_rain = vec2(1000.0, 2400.0);
+uniform float green_k = 0.75;
 // the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
 uniform float rock_triplanar = 0.0;
 // the rock of the land past the baked rings (the climate pass; it carries no rock of its own there): the megabreccia's five
@@ -219,8 +223,8 @@ void fragment() {
 		float grass = cover * (1.0 - rocky) * (1.0 - steep * 0.6);
 		alb = mix(alb, puna * grain, grass * 0.88);
 		alb = mix(alb, rockc, clamp(max(rocky, steep * 0.85) + bare * 0.55 * (1.0 - wet), 0.0, 1.0));
-		float green = smoothstep(1000.0, 2400.0, rain) * smoothstep(1.0, 9.0, temp) * (1.0 - rocky);
-		alb = mix(alb, vec3(0.055, 0.12, 0.032) * (0.6 + lum * 2.0), green * 0.75);
+		float green = smoothstep(green_rain.x, green_rain.y, rain) * smoothstep(1.0, 9.0, temp) * (1.0 - rocky);
+		alb = mix(alb, vec3(0.055, 0.12, 0.032) * (0.6 + lum * 2.0), green * green_k);
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;

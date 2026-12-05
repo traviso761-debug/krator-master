@@ -14,6 +14,18 @@ uniform vec2 xs_world_span = vec2(1796000.0, 896000.0);
 uniform sampler2DArray layer_albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray layer_nr_arr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_layers = false;
+// each layer's metres per tile (layers.json tile_m; 2026-12-04: they were all drawn at 200 m, pebbles metres across):
+// layer_tile_a = layers 0-2 (valley floor, lake shore, alpine), layer_tile_b = 3-5 (terrace, caldera rock, court paving)
+uniform vec3 layer_tile_a = vec3(1.65, 1.5, 2.2);
+uniform vec3 layer_tile_b = vec3(4.0, 3.0, 2.0);
+
+// THE FOREST FIELD (krator/xanadu_sphere_populator.gd, 2026-12-04): the density the populator places its tree clumps by,
+// over forest_box (x0, z0, width, depth, metres); the ground under and around the clumps takes the canopy colour, so a
+// forested slope reads as forest from kilometres off, where the trees themselves are a pixel
+uniform sampler2D forest_tex : filter_linear, repeat_disable;
+uniform bool has_forest = false;
+uniform vec4 forest_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec3 forest_col = vec3(0.07, 0.20, 0.09);
 
 // Live-tunable dreamlike & topographic uniforms
 uniform float dream_saturation : hint_range(0.5, 2.0) = 1.28;
@@ -195,25 +207,51 @@ void fragment() {
 	vec3 alpenglow = mix(snow_col, vec3(1.0, 0.72, 0.68), clamp(alpenglow_strength, 0.0, 1.0) * smoothstep(0.10, 0.85, wn.x * 0.5 + 0.5));
 	base_col = mix(base_col, alpenglow, snow_f);
 
-	// World-PBR micro-detail from KGroundLayers Texture2DArray
+	// The forest field: canopy colour under and around the tree clumps
+	float forest_f = 0.0;
+	if (has_forest) {
+		vec2 fuv = (v_wpos.xz - forest_box.xy) / max(forest_box.zw, vec2(1.0));
+		if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) {
+			// a crisp wood edge (the field is soft), mottled at crown scale (n_crown, ~12 m) and stand scale (n_fine)
+			float fr = texture(forest_tex, fuv).r;
+			forest_f = smoothstep(0.12, 0.42, fr) * (1.0 - snow_f) * (1.0 - cliff_f * 0.6);
+			// procedural noise has no mipmaps: each octave fades out as its cells shrink below a pixel or two (no moire)
+			vec2 cpos = v_wpos.xz * 0.085;
+			float crown_amp = 1.0 - smoothstep(0.25, 0.6, length(fwidth(cpos)));
+			float fine_amp = 1.0 - smoothstep(0.25, 0.6, length(fwidth(v_wpos.xz * 0.011)));
+			float n_crown = mix(0.5, vnoise(cpos), crown_amp);
+			float n_stand = mix(0.5, n_fine, fine_amp);
+			vec3 canopy = forest_col * (0.62 + 0.52 * n_crown) * (0.82 + 0.36 * n_stand);
+			base_col = mix(base_col, canopy, clamp(forest_f, 0.0, 1.0) * 0.94);
+		}
+	}
+
+	// World-PBR micro-detail from KGroundLayers Texture2DArray, at each layer's real size: valley floor on open and
+	// forest ground, the lake shore's pebbles only within 300 m of water, caldera rock on cliffs, alpine high and under snow
+	// (court paving never on wild ground). A second sample at 7.3x the tile breaks the repeat; mipmaps take both to the
+	// layer's mean far off
 	float rough_val = 0.82;
 	if (has_layers) {
-		vec2 tuv = v_wpos.xz * 0.005;
-		int lay = 1;
-		if (snow_f > 0.45) {
-			lay = 5;
-		} else if (cliff_f > 0.42) {
-			lay = 2;
-		} else if (poly_id == 6 || wet_f < 0.25) {
-			lay = 0;
-		} else {
-			lay = 1;
+		int lay = 0;
+		float tile_m = layer_tile_a.x;
+		if (cliff_f > 0.42) {
+			lay = 4; tile_m = layer_tile_b.y;
+		} else if (snow_f > 0.25 || h > snow_line - 900.0) {
+			lay = 2; tile_m = layer_tile_a.z;
+		} else if (coast_c < 300.0 && forest_f < 0.3) {
+			lay = 1; tile_m = layer_tile_a.y;
 		}
+		vec2 tuv = v_wpos.xz / max(tile_m, 0.25);
 		vec3 tex_a = texture(layer_albedo_arr, vec3(tuv, float(lay))).rgb;
+		vec3 tex_b = texture(layer_albedo_arr, vec3(tuv * (1.0 / 7.3) + vec2(0.37, 0.61), float(lay))).rgb;
 		vec4 tex_nr = texture(layer_nr_arr, vec3(tuv, float(lay)));
-		base_col = mix(base_col, base_col * (tex_a * 1.55 + 0.22), 0.36);
-		rough_val = mix(0.84, clamp(tex_nr.a, 0.32, 0.96), 0.52);
+		vec3 tex_m = mix(tex_a, tex_b, 0.4);
+		base_col = mix(base_col, base_col * (tex_m * 1.55 + 0.22), 0.36);
+		// the repacked nr maps: rg normal, b roughness, a luminance detail (terrain.gdshader reads them the same way; this
+		// read .a as roughness until 2026-12-04, which made the ground glossy)
+		rough_val = mix(0.86, clamp(tex_nr.b, 0.55, 0.98), 0.85);
 	}
+	rough_val = mix(rough_val, 0.92, forest_f * 0.6);
 
 	// Curvature relief punch + dreamlike saturation + subregion tint
 	base_col *= (0.78 + 0.44 * curv);
@@ -224,7 +262,10 @@ void fragment() {
 	base_col = mix(base_col, adjust_saturation(base_col, 0.42) * 0.68, out_f * outside_dim);
 
 	ALBEDO = clamp(base_col, vec3(0.015), vec3(0.98));
-	ROUGHNESS = clamp(rough_val - snow_f * 0.22 - wet_rim * 0.32, 0.18, 0.95);
+	// matte ground (2026-12-04): only the swash strip, the last 40 m to the water, is wet and a little glossy, and snow
+	// a little smoother; dielectric F0 near 4% (SPECULAR 0.5) at most, lower on vegetation and forest
+	float swash = smoothstep(40.0, 0.0, coast_c);
+	ROUGHNESS = clamp(rough_val - snow_f * 0.15 - swash * 0.25, 0.5, 0.98);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.36, 0.64, snow_f + wet_rim * 0.4 + w_opal * 0.22);
+	SPECULAR = clamp(mix(0.34, 0.5, max(snow_f, swash * 0.6) + w_opal * 0.15) - forest_f * 0.12, 0.2, 0.5);
 }

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bxanaduopen01"]
+
+[ext_resource type="Script" path="res://xanadu_open.gd" id="1_xa"]
+
+[node name="XanaduOpen" type="Node3D"]
+script = ExtResource("1_xa")

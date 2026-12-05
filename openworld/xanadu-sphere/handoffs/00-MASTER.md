@@ -56,6 +56,11 @@ coordinator's shared notes folder. A new master, or the new coordinator, picks u
   (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
   exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
 - **Open decisions:** none (D11a′ settled 2026-12-03: section 3).
+- **Settled (the owner, 2026-12-04, relayed by the coordinator):** "Abora looks good, we can proceed to next step of
+  terrain build". The overland ground is drawn at 1:30 (height version c), with footprints at 1:1. Mount Abora is drawn
+  through the 9.5 km lens at 1:4 (`k30L95k4`), with the far land cast from the scale model's real heights. Judged on
+  `far-abora-k30L95k4-eye-nozigzag.png` (789996fba, `claude/xs01-terrain-d60096`). 01 now puts this compressed world
+  into the open world (X1-C, `01-TERRAIN-WORLD.md` "Settled").
 
 ## 1. The goal
 

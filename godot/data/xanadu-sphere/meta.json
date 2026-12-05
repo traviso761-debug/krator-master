@@ -41,14 +41,14 @@
   "tor"
  ],
  "landform_counts": {
-  "none": 55077,
+  "none": 55078,
   "mesa": 101345,
   "pedestal": 54720,
   "hoodoo": 10851,
-  "karst": 27926,
+  "karst": 27903,
   "evaporite": 90880,
   "breccia": 47353,
-  "tor": 15499
+  "tor": 15521
  },
  "inside_pct": 29.9,
  "origin_offset_m": [
@@ -354,18 +354,18 @@
    "notes": "Sultanate Mint, Forbidden City garrison & Golden Tears Head House at Opal River mouth (settlements/gihon)"
   },
   {
-   "id": "xan_great_isle",
-   "name": "Grēṭ-Āil (Great Isle)",
-   "type": "monastery",
+   "id": "sgretail0001",
+   "name": "Grēṭ-Āil",
+   "type": "village",
    "polity": "Xanadu Sultanate",
-   "px": 852.0,
-   "py": 1492.0,
+   "px": 845.075,
+   "py": 1502.493,
    "poly_idx": 1,
-   "x": -216000.0,
-   "z": -96000.0,
-   "m": 112.9,
+   "x": -229850.0,
+   "z": -75014.0,
+   "m": -318.2,
    "scene": "res://xanadu_lake_town.tscn",
-   "notes": "Canonical Xanadu Sphere landmark."
+   "notes": "The head monastery of the Order of the Azure Dream (Qiblai's blue monastery, about 300 monks) and its three fishing villages (about 600), on Grēṭ-Āil, the long isle in the middle of Erehwon's lake (LORE.md 6.13; settleme"
   },
   {
    "id": "sl758m2396",
@@ -383,7 +383,7 @@
   },
   {
    "id": "sviridian001",
-   "name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+   "name": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
    "type": "village",
    "polity": "Xanadu Sultanate",
    "px": 962.0,
@@ -401,10 +401,10 @@
    "type": "town",
    "polity": "Xanadu Sultanate",
    "px": 843.0,
-   "py": 1491.0,
+   "py": 1489.0,
    "poly_idx": 1,
    "x": -234000.0,
-   "z": -98000.0,
+   "z": -102000.0,
    "m": -446.9,
    "scene": "res://xanadu_lake_town.tscn",
    "notes": "The north shore's fair: a lake town of 6,000 on Erewhon's caldera lake, the lake's northern hub and the seat of Nōrth-Shor (P7), held by the Sultan's heir (the owner, 2026-11-16). The harbour and strand on the shore benc"
@@ -579,7 +579,7 @@
   },
   {
    "id": "sviridhermt1",
-   "name": "The cloud hermitages (Misṭ-Gārḍan)",
+   "name": "The cloud hermitages (Mist-Gārdan)",
    "type": "outpost",
    "polity": "Xanadu Sultanate",
    "px": 964.0,
@@ -593,7 +593,7 @@
   },
   {
    "id": "sviridgrang1",
-   "name": "The dry garden's grange (Misṭ-Gārḍan)",
+   "name": "The dry garden's grange (Mist-Gārdan)",
    "type": "outpost",
    "polity": "Xanadu Sultanate",
    "px": 959.0,
@@ -635,7 +635,7 @@
   },
   {
    "id": "soldthalaba1",
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "type": "village",
    "polity": "",
    "px": 860.0,
@@ -649,7 +649,7 @@
   },
   {
    "id": "slaitwal0001",
-   "name": "Lāiṭwāl",
+   "name": "Lāitwāl",
    "type": "town",
    "polity": "Xanadu Sultanate",
    "px": 1028.0,
@@ -673,7 +673,7 @@
    "z": 244000.0,
    "m": 1339.9,
    "scene": "",
-   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāiṭwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
+   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāitwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
   },
   {
    "id": "siridesc0001",

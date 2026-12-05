@@ -79,6 +79,7 @@ var fx: KratorAtmosFx = null
 var cam: Camera3D = null
 
 var terrain_root: Node3D = null
+var _mesh_step := 2                      # the terrain mesh's sample step (the --step argument); drawn_height_at reads it
 var terrain: MeshInstance3D = null
 var terrain_mat: ShaderMaterial = null
 var terrain_body: StaticBody3D = null
@@ -363,6 +364,233 @@ func height_at(wx: float, wz: float) -> float:
 	return raw_height_at(wx, wz) * vertical_exag
 
 
+## the height of the terrain mesh as drawn: its triangles (every _mesh_step-th sample, split a-b-c / b-d-c, the b-c
+## diagonal) times vertical_exag. height_at interpolates the 2 km samples bilinearly and differs from the drawn ground by
+## up to hundreds of metres inside a step-2 cell; whatever must stand on the ground seats on this
+func drawn_height_at(wx: float, wz: float) -> float:
+	if not _shore_cell.is_empty():
+		var st := maxi(_mesh_step, 1)
+		var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+		var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+		var cx := mini(int(fx / float(st)), _cells_x - 1)
+		var cz := mini(int(fz / float(st)), _cells_z - 1)
+		if _shore_cell[cz * _cells_x + cx] != 0:
+			# the refined cell: the sub-cell's corners (carved) on the same a-b-c / b-d-c split
+			var ux := (fx - float(cx * st)) / float(st) * float(SHORE_SUB)
+			var uz := (fz - float(cz * st)) / float(st) * float(SHORE_SUB)
+			var i := mini(int(ux), SHORE_SUB - 1)
+			var j := mini(int(uz), SHORE_SUB - 1)
+			var tx := clampf(ux - float(i), 0.0, 1.0)
+			var tz := clampf(uz - float(j), 0.0, 1.0)
+			var ha := _shore_sub_h(cx, cz, i, j)
+			var hb := _shore_sub_h(cx, cz, i + 1, j)
+			var hc := _shore_sub_h(cx, cz, i, j + 1)
+			var hd := _shore_sub_h(cx, cz, i + 1, j + 1)
+			var h: float
+			if tx + tz <= 1.0:
+				h = ha + (hb - ha) * tx + (hc - ha) * tz
+			else:
+				h = hd + (hc - hd) * (1.0 - tx) + (hb - hd) * (1.0 - tz)
+			return h * vertical_exag
+	return _drawn_tri(_heights, wx, wz)
+
+
+# THE SHORE CELLS (2026-12-04): a step-2 cell (4 km) where the coast data says land somewhere but a corner lies under the
+# lake level can draw its triangles under the drawn water sheet; the water shader discards the sheet there (land) and
+# its edge hangs over a pit. Those cells, and one ring round them, are drawn as SHORE_SUB x SHORE_SUB sub-cells (500 m)
+# whose vertices are carved to the coast data: at least SHORE_LIFT m over the lake where the coast says land, SHORE_SINK
+# under it where it says water. A sub-vertex touching an unrefined cell keeps the plain height, so no crack opens.
+const SHORE_SUB := 8
+const SHORE_LIFT := 2.0
+const SHORE_EDGE_SINK := 0.2              # m under the lake for a water vertex next to land: a shallow sliver at the edge
+const SHORE_SINK := 0.5
+const SHORE_BAND := 1200.0                  # m inland the lift is full; it fades out by twice that
+var _shore_cell := PackedByteArray()        # per step-2 cell: 0 plain, 1 refined
+var _cells_x := 0
+var _cells_z := 0
+var shore_cells_refined := 0
+var shore_cells_pit := 0
+
+
+func _mark_shore_cells(cxn: int, czn: int, st: int) -> void:
+	_cells_x = cxn
+	_cells_z = czn
+	var pit := PackedByteArray()
+	pit.resize(cxn * czn)
+	shore_cells_pit = 0
+	for cz: int in range(czn):
+		for cx: int in range(cxn):
+			var land := false
+			var lo_h := INF
+			var hi_w := -INF
+			for k: int in range(4):
+				var sx := mini((cx + (k & 1)) * st, _nx - 1)
+				var sz := mini((cz + (k >> 1)) * st, _nz - 1)
+				var idx := sz * _nx + sx
+				land = land or _coast_c[idx] > 0.0
+				lo_h = minf(lo_h, _heights[idx])
+				hi_w = maxf(hi_w, _wlevels[idx])
+			if land and lo_h < hi_w + SHORE_LIFT and _coast_c[mini(cz * st, _nz - 1) * _nx + mini(cx * st, _nx - 1)] < 6000.0:
+				pit[cz * cxn + cx] = 1
+				shore_cells_pit += 1
+	_shore_cell.resize(cxn * czn)
+	_shore_cell.fill(0)
+	shore_cells_refined = 0
+	for cz: int in range(czn):
+		for cx: int in range(cxn):
+			var on := false
+			for dz: int in range(-1, 2):
+				for dx: int in range(-1, 2):
+					var x2 := cx + dx
+					var z2 := cz + dz
+					if x2 >= 0 and z2 >= 0 and x2 < cxn and z2 < czn and pit[z2 * cxn + x2] != 0:
+						on = true
+			if on:
+				_shore_cell[cz * cxn + cx] = 1
+				shore_cells_refined += 1
+
+
+func _is_refined(cx: int, cz: int) -> bool:
+	return cx >= 0 and cz >= 0 and cx < _cells_x and cz < _cells_z and _shore_cell[cz * _cells_x + cx] != 0
+
+
+## a refined cell's sub-vertex (i, j in 0..SHORE_SUB), raw metres: the plain triangles' height, carved to the coast data
+## unless the vertex touches an unrefined cell (its edges and corners are shared with the plain mesh)
+func _shore_sub_h(cx: int, cz: int, i: int, j: int) -> float:
+	var st := maxi(_mesh_step, 1)
+	var fx := (float(cx) + float(i) / float(SHORE_SUB)) * float(st)
+	var fz := (float(cz) + float(j) / float(SHORE_SUB)) * float(st)
+	var wx := fx * _m
+	var wz := fz * _m
+	var h := _drawn_tri(_heights, wx, wz) / vertical_exag
+	# the cells this vertex touches: its own, and across an edge or corner it lies on
+	var x_lo := cx - 1 if i == 0 else cx
+	var x_hi := cx + 1 if i == SHORE_SUB else cx
+	var z_lo := cz - 1 if j == 0 else cz
+	var z_hi := cz + 1 if j == SHORE_SUB else cz
+	var free := true
+	for a: int in range(x_lo, x_hi + 1):
+		for b: int in range(z_lo, z_hi + 1):
+			if not _is_refined(a, b):
+				free = false
+	if not free:
+		return h
+	var w := _drawn_tri(_wlevels, wx, wz, 2) / vertical_exag
+	var c := coast_c_at(wx, wz)
+	var sub := float(maxi(_mesh_step, 1)) * _m / float(SHORE_SUB)
+	if c > 0.0:
+		# lifted over the highest sheet round it: where two lakes' levels meet the sheet's big triangles tilt between
+		# them, and a sub-cell's straight edge must still clear it
+		for dz: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				w = maxf(w, _drawn_tri(_wlevels, wx + float(dx) * sub, wz + float(dz) * sub, 2) / vertical_exag)
+		# lifted only near the shore, where the sheet's edge can hang over the ground: a dry basin further inland that lies
+		# under a nearby lake's level is real ground and the sheet is not drawn over it
+		# full one sub-cell past the band, so every sub-cell holding a point within the band is lifted at all its corners
+		var lift_w := 1.0 - smoothstep(SHORE_BAND + sub, 2.0 * SHORE_BAND + sub, c)
+		return lerpf(h, maxf(h, w + SHORE_LIFT), lift_w)
+	# a water vertex next to a land one (any of 8) sits just under the lake, not on the deep bed, so the drawn ground
+	# meets the water level on the water side of the coast (h runs from +LIFT to -SINK across one sub-cell)
+	for dz: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			if (dx != 0 or dz != 0) and coast_c_at(wx + float(dx) * sub, wz + float(dz) * sub) > 0.0:
+				return w - SHORE_EDGE_SINK
+	return minf(h, w - SHORE_SINK)
+
+
+func _add_shore_cells(verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array,
+		inv_x: float, inv_z: float) -> Array:
+	# packed arrays are passed by value: the grown ones are returned
+	var st := maxi(_mesh_step, 1)
+	var n := SHORE_SUB + 1
+	var sub_m := float(st) * _m / float(SHORE_SUB)
+	var hs := PackedFloat32Array()
+	hs.resize(n * n)
+	for cz: int in range(_cells_z):
+		for cx: int in range(_cells_x):
+			if _shore_cell[cz * _cells_x + cx] == 0:
+				continue
+			for j: int in range(n):
+				for i: int in range(n):
+					hs[j * n + i] = _shore_sub_h(cx, cz, i, j)
+			var base := verts.size()
+			for j: int in range(n):
+				for i: int in range(n):
+					var fx := (float(cx) + float(i) / float(SHORE_SUB)) * float(st)
+					var fz := (float(cz) + float(j) / float(SHORE_SUB)) * float(st)
+					verts.append(Vector3(fx * _m, hs[j * n + i], fz * _m))
+					var hl := hs[j * n + maxi(i - 1, 0)]
+					var hr := hs[j * n + mini(i + 1, n - 1)]
+					var hd := hs[maxi(j - 1, 0) * n + i]
+					var hu := hs[mini(j + 1, n - 1) * n + i]
+					var dx := float(mini(i + 1, n - 1) - maxi(i - 1, 0)) * sub_m
+					var dz := float(mini(j + 1, n - 1) - maxi(j - 1, 0)) * sub_m
+					norms.append(Vector3(-(hr - hl) / dx, 1.0, -(hu - hd) / dz).normalized())
+					uvs.append(Vector2(fx * inv_x, fz * inv_z))
+			for j: int in range(SHORE_SUB):
+				for i: int in range(SHORE_SUB):
+					var a := base + j * n + i
+					var b := a + 1
+					var c := a + n
+					var d := c + 1
+					indices.append(a); indices.append(b); indices.append(c)
+					indices.append(b); indices.append(d); indices.append(c)
+	return [verts, norms, uvs, indices]
+
+
+## the populator's forest field for the ground shader's canopy tint (box: x0, z0, width, depth in metres)
+func set_forest_field(tex: Texture2D, box: Vector4, col: Color) -> void:
+	if terrain_mat == null:
+		return
+	terrain_mat.set_shader_parameter("forest_tex", tex)
+	terrain_mat.set_shader_parameter("forest_box", box)
+	terrain_mat.set_shader_parameter("forest_col", Vector3(col.r, col.g, col.b))
+	terrain_mat.set_shader_parameter("has_forest", tex != null)
+
+
+## the water mesh's surface as drawn (its step-2 triangles over _wlevels, x vertical_exag), or -INF where no water mesh
+## is drawn (all four corners over 2.8 km from water). Where the coarse ground dips under it at a shore the water shader
+## discards the sheet (the coast field says land) and its edge hangs over a pit: nothing is placed there
+func drawn_water_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or _coast_c.is_empty():
+		return -INF
+	var x0 := clampi(int(wx / _m / 2.0) * 2, 0, _nx - 1)
+	var z0 := clampi(int(wz / _m / 2.0) * 2, 0, _nz - 1)
+	var x1 := mini(x0 + 2, _nx - 1)
+	var z1 := mini(z0 + 2, _nz - 1)
+	if _coast_c[z0 * _nx + x0] > 2800.0 and _coast_c[z0 * _nx + x1] > 2800.0 and _coast_c[z1 * _nx + x0] > 2800.0 and _coast_c[z1 * _nx + x1] > 2800.0:
+		return -INF
+	return _drawn_tri(_wlevels, wx, wz, 2)
+
+
+func _drawn_tri(arr: PackedFloat32Array, wx: float, wz: float, step_override: int = 0) -> float:
+	if _nx < 2 or _nz < 2:
+		return 0.0
+	var st := maxi(step_override if step_override > 0 else _mesh_step, 1)
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var gxm := int((_nx - 1) / st)
+	var gzm := int((_nz - 1) / st)
+	var cx := mini(int(fx / float(st)), maxi(gxm - 1, 0))
+	var cz := mini(int(fz / float(st)), maxi(gzm - 1, 0))
+	var x0 := mini(cx * st, _nx - 1)
+	var x1 := mini((cx + 1) * st, _nx - 1)
+	var z0 := mini(cz * st, _nz - 1)
+	var z1 := mini((cz + 1) * st, _nz - 1)
+	var tx := clampf((fx - float(x0)) / maxf(float(x1 - x0), 1.0), 0.0, 1.0)
+	var tz := clampf((fz - float(z0)) / maxf(float(z1 - z0), 1.0), 0.0, 1.0)
+	var ha := arr[z0 * _nx + x0]
+	var hb := arr[z0 * _nx + x1]
+	var hc := arr[z1 * _nx + x0]
+	var hd := arr[z1 * _nx + x1]
+	var h: float
+	if tx + tz <= 1.0:
+		h = ha + (hb - ha) * tx + (hc - ha) * tz
+	else:
+		h = hd + (hc - hd) * (1.0 - tx) + (hb - hd) * (1.0 - tz)
+	return h * vertical_exag
+
+
 func _build_sky_and_atmos() -> void:
 	sky_node = KratorSky.new()
 	sky_node.name = "KratorSky"
@@ -415,6 +643,7 @@ func _build_terrain_and_collider() -> void:
 
 	# Fast direct ArrayMesh terrain build (~50 ms) paired with pre-baked KCOAST signed-distance contour texture
 	var step := maxi(1, int(_arg("step", "2")))
+	_mesh_step = step
 	var gx := int((_nx - 1) / step) + 1
 	var gz := int((_nz - 1) / step) + 1
 	var n_v := gx * gz
@@ -447,10 +676,16 @@ func _build_terrain_and_collider() -> void:
 			var dhz := (_heights[row_p + sx] - _heights[row_m + sx]) / two_m
 			norms[vi] = Vector3(-dhx, 1.0, -dhz).normalized()
 			uvs[vi] = Vector2(float(sx) * inv_x, float(sz) * inv_z)
+	_mark_shore_cells(gx - 1, gz - 1, step)
+	if _arg("shore-sub", "1") == "0":
+		_shore_cell.fill(0)                       # the plain mesh, for the frame-time comparison and the pit test negative
+		shore_cells_refined = 0
 	indices.resize((gx - 1) * (gz - 1) * 6)
 	var ii := 0
 	for z: int in range(gz - 1):
 		for x: int in range(gx - 1):
+			if _shore_cell[z * _cells_x + x] != 0:
+				continue                         # drawn by _add_shore_cells, refined
 			var a := z * gx + x
 			var b := a + 1
 			var c := a + gx
@@ -458,6 +693,12 @@ func _build_terrain_and_collider() -> void:
 			indices[ii] = a; indices[ii + 1] = b; indices[ii + 2] = c
 			indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
 			ii += 6
+	indices.resize(ii)
+	var shore: Array = _add_shore_cells(verts, norms, uvs, indices, inv_x, inv_z)
+	verts = shore[0]
+	norms = shore[1]
+	uvs = shore[2]
+	indices = shore[3]
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -488,6 +729,10 @@ func _build_terrain_and_collider() -> void:
 	if kgl.has("albedo_arr") and kgl.has("nr_arr"):
 		layer_albedo_arr = kgl["albedo_arr"] as Texture2DArray
 		layer_nr_arr = kgl["nr_arr"] as Texture2DArray
+		var tm: PackedFloat32Array = kgl.get("tile_ms", PackedFloat32Array()) as PackedFloat32Array
+		if tm.size() >= 6:
+			terrain_mat.set_shader_parameter("layer_tile_a", Vector3(tm[0], tm[1], tm[2]))
+			terrain_mat.set_shader_parameter("layer_tile_b", Vector3(tm[3], tm[4], tm[5]))
 	elif KGroundLayersScript.ensure_s4():
 		layer_albedo_arr = KGroundLayersScript.albedo_arr
 		layer_nr_arr = KGroundLayersScript.nr_arr
@@ -509,10 +754,13 @@ func _build_terrain_and_collider() -> void:
 	terrain.material_override = terrain_mat
 	terrain_root.add_child(terrain)
 
-	# Attach MultiMesh flora & lakeside village populator under terrain_root
+	# The MultiMesh flora & lakeside village populator, on the host (not under terrain_root): it seats every instance on
+	# drawn_height_at (the terrain mesh's triangles x vertical_exag) itself, so its houses and trees keep their own proportions (under terrain_root's
+	# vertical_exag they stood 1.45x too tall); the Vertical Contrast slider re-seats it (repopulate)
 	populator = PopulatorScript.new()
 	populator.name = "XanaduSphereFloraAndVillages"
-	terrain_root.add_child(populator)
+	populator.set("biome_patches_on", _arg("biome-patches", "") != "")
+	add_child(populator)
 
 	# Volumetric HeightMapShape3D collider (zero ConcavePolygonShape3D!)
 	var hm_step := 4
@@ -959,6 +1207,8 @@ func _build_tuner_hud() -> void:
 		if terrain_root != null:
 			terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
 		_sync_shader_uniforms()
+		if populator != null:
+			populator.call("repopulate", self)
 	)
 	_sl_sat = _add_slider(vb, "Dream Saturation", 0.6, 1.85, dream_saturation, 0.02, func(v: float) -> void:
 		dream_saturation = v

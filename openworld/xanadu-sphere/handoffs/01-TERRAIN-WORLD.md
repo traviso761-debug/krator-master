@@ -62,6 +62,82 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 - A ground or pin change the scale model needs is sent to the map-edit session as a proposal (coordinates, reason),
   never edited here (rasters don't merge).
 
+## Settled
+
+- **The compressed ground and Abora's lens** (the owner, 2026-12-04, relayed by the coordinator: "Abora looks good, we
+  can proceed to next step of terrain build", judged on `far-abora-k30L95k4-eye-nozigzag.png`, commit 789996fba).
+  - The overland ground is drawn at 1:30 under height version c. Each town's footprint stays 1:1 and rides with its seat
+    (`hscale.py`).
+  - Mount Abora is drawn through the lens set `k30L95k4`: a 9.5 km lens at 1:4 under version d, with a 1.6 km
+    hand-over (`bake_strip.py` `ADOPTED_LENS`).
+  - The far land round the patch is cast from the scale model's real heights through the same drawn-to-real map, at
+    250 m (`bake_strip.py` `far_land`; check 7 and its negative). It is real terrain, not a painted backdrop.
+  - The far skirt draws with `slope_soft` 6.
+- **Next step: the compressed world in the open world (X1-C).** The bake, the town table, the rings, the trails, the
+  floating origin and the far land all move to drawn metres:
+  1. **The map.** A 2D drawn-to-real map for every place in the town table: each footprint 1:1, the gaps at 1:30, and
+     Abora's lens. Checks, each with a negative: footprints exact, no fold or overlap, smooth seams.
+  2. **The town table.** Each place gets its drawn x and z; the seats are unchanged.
+  3. **The ground.** The drawn ground is baked through the map from the real bake, with water and rivers kept
+     continuous.
+  4. **The open scene.** `xanadu_open` streams the drawn ground; the floating origin and the far land are in drawn
+     metres.
+  5. **The trails.** The trails (step 4 above) are laid on the drawn ground.
+  - **Done when:** `tests/xanadu_open_test.gd` is green on the drawn world (seams, rivers, collision under every town,
+    rebase, held chunks). The Erehwon-to-Abora eye view in the open scene matches the strip's adopted shot. Shots at
+    the four perf stops pass the ≥ 50 fps gate, taken on the RTX lane and inspected.
+
+- **No town is held 1:1** (the owner, 2026-12-04): towns are continuous with the open world, as in Kenshi. Qiblai,
+  Gihon and Erewhon go on the shrunk ground and are rebuilt on it; "the only city that's truly unshrinkable is Voth".
+  `world_map.py` `HELD` is empty. The adopted world is 1:30 everywhere, with Abora's lens, anchored on Erehwon's point.
+  The all-held world stays as the negative and the test of the machinery. `world_map.py --check` passes, each check with
+  its negative.
+  - Along every bearing from Abora past its lens band (37 km), the map is exactly 1:30. Across the bearings, the lens's
+    2.75 km push stretches the land: 1:9.8 at 40 km, 1:14.3 at 75 km, 1:19.4 at 150 km, 1:23.5 at 300 km.
+  - **At 1:30 the lake towns crowd together.** The nearest pairs, drawn: Phish-Mārkiṭ and Siṭāq 195 m apart, Nēṭ and
+    Qōqō 245 m, Hoṭ-Bāṭh and Pāṭari 399 m, Malbari and Nēṭ 493 m. Towns there must be built small, or merged, or moved
+    (02, the owner).
+- **The first corridor: Erehwon, Theodiga, Qiblai** (X1-C steps 3 and 5 as a slice; `tools/bake_corridor.py`, output
+  in `godot/data/xanadu-corridor/`, which is not committed and is rebuilt with `python bake_corridor.py --k=30`).
+  - Target times (the owner): 20 min Erehwon to Theodiga, then about 15 min to Qiblai, walking at 6 m/s. Trails take
+    grades up to 15%, and should be scenic with good views of the cascades and terraces.
+  - The trail is a Dijkstra search on 20 m cells in 32 directions. Its cost rises with grade, is capped at 15%, adds a
+    ford penalty, and is cut where the view is good. The trail is smoothed, graded as a bench (cuts and fills reported,
+    bridges at river crossings), and carved into the ground.
+  - The view score counts lines of sight within 2.5 km to cascades (weighted 4) and terraces.
+  - `--check` passes everything except the target times.
+  - **The times at k30, the approved world:**
+
+    | Leg | Time | Length | Winding | Max grade | Cascades in view | Terraces in view | Bridges |
+    |---|---|---|---|---|---|---|---|
+    | Erehwon to Theodiga | 27.3 min | 9.8 km | 1.48 | 0.143 | 25% | 68% | 2 |
+    | Theodiga to Qiblai | 17.5 min | 6.3 km | 1.31 | 0.143 | 0% | 94% | 9 |
+
+    On the second leg, cuts reach 4.3 m (p95 2.8 m).
+  - **The k tune (20 m cells, before the bench):** k20 31.8 and 23.5 min, k25 28.4 and 19.9, k30 26.4 and 18.1, k35 23.8
+    and 16.2, k40 21.6 and 16.0. With the bench, k40 comes to 20.0 and 13.8 min. Meeting the owner's times means k of
+    about 40 on this corridor, which would change the approved Abora world. **Settled: k30 stays** (the owner, 2026-12-04: "Keep k30"). The legs
+    take 27.3 and 17.5 min, and the target times are not a check.
+  - **Gaps the shots show** (RTX lane, inspected):
+    - Few cascades: the model's rivers barely drop at the Theodiga Cascades, so the second leg sees none.
+    - Terraces are only a mask (real slope 6 to 40%, near water and towns), not drawn yet.
+    - The lakes are drawn as 2 km boxes, with square edges.
+    - Steep faces draw pale, like mist.
+    - Two viewpoints look up into a hillside.
+    - The 4 m trail ribbon is large from eye height.
+
+## Open follow-ups
+
+- **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide
+  layer at `XG.H_HI = 9000`, but the scale model's north-west massif reaches 17,715 m real. The strip's far land
+  (`bake_strip.py` `far_land`) works around this by taking the model's own heights wherever the wide layer sits at the
+  cap. The sphere's own ground still draws a flat-topped massif there. Lift the cap, or carry the real heights through
+  the wide layer, then re-run `bake_strip.py --check`: check 7's negative must still catch a capped massif.
+- **Coarse triangles and the slope blend.** On any ground drawn at 250 m or coarser, the shared ground's scree and rock
+  threshold (`slope_soft` 2) draws a white sawtooth stripe where its contour crosses the triangles. The strip's far skirt
+  uses its own material copy with `slope_soft` 6 (`xanadu_strip_shots.gd` `FAR_SLOPE_SOFT`). The sphere's coarse far
+  land will need the same when it takes this material.
+
 ## Hands to
 
 02 and 03: the town table. The master: the bake's location, the perf numbers, the knowledge sweep (EH and Oidong
