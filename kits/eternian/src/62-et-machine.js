@@ -42,7 +42,8 @@ defBuilding({key:'et_tube_station',name:'Tube station',seed:7121,cut:true,w:10,d
  note:'a hexagonal kiosk of pale brick, glazed above a dado, a verdigris fish-scale cap; the tube head in its niche, the capsule rack and the clerk inside; the pipe out through the roof',
  build(o){const sd=P('stoneD'),br=P('brick'),brD=new THREE.Color(br).multiplyScalar(.86),R=3.6,G=.4,H=3.4,ap=R*ET_HEX_AP,fw=R;
   prism('stone',etHex(R+.3),0,G,sd);prism('paving',etHex(R-.1),G,G+.03,P('paving'));
-  etHexFaces(ap,(k)=>{if(k===1)etWall(fw,G,H,'brick',br,[{x:0,w:1.3,h:2.5,door:true,maskMetal:'lead',leaf:P('bronze')}],{frame:brD});
+  etHexFaces(ap,(k)=>{if(k===1){etWall(fw,G,H,'brick',br,[{x:0,w:1.3,h:2.5,door:true,maskMetal:'lead',leaf:P('bronze')}],{frame:brD});
+    etPlaque(-1.25,G+1.2,ET_T/2,.45,.45,{items:['office:letter']});}   /* the State's office of the post, beside the door */
    else etWall(fw,G,H,'brick',br,[{x:0,w:fw-.9,h:1.9,y:1.0,steel:true,shut:false}],{frame:brD});
    if(k===4){pushM(TF(0,0,-ET_T/2-.02,PI));pushM(TF(0,G,0));etTubeHead(0,0,2.4,{top:H+.4});popM();popM();}});
   for(const q of etHex(R))box('brick',q[0],G,q[1],.42,H,.42,brD);

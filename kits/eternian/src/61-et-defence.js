@@ -14,6 +14,7 @@ defBuilding({key:'et_gate',name:'City gate',seed:7110,w:26,d:10,h:30,budget:1800
    pushM(TF(0,1.2,-3));const R=etPierBundle({n:5,w:8,d:6,h0:LY+2,step:1.8,mk:'brick',col:br,niches:true});
     R.niches.forEach((q,i)=>etHead(q[0],q[1]+.04,q[2]-.3,R.pw*.62,{metal:i===2?'gold':'bronze'}));popM();
    etMazeBand(0,LY-1,.02,8,.7);
+   etPlaque(0,.2,4.2,1.45,.8,{look:'stone',items:['gate','#1']},{bare:true});   /* the gate's name and number cut in the tower's base (the cut forms) */
    pushM(TF(-s*2.2,0,.02));etWall(2.6,1.2,3.4,'brick',br,[{x:0,w:1.1,h:2.4,door:true,maskMetal:'lead'}],{t:.04,frame:brD,solid:true});popM();
    popM();
    const fx=s*5.6;for(let k=0;k<3;k++)box('stone',fx,k*PL/3,1.2,3.4-k*.5,PL/3,4-k*.5,sd);
@@ -31,7 +32,8 @@ defBuilding({key:'et_wall',name:'City wall',seed:7111,cls:'feature',kind:'wall',
   box('stone',0,0,0,20,1.6,4.4,sd);box('brick',0,1.6,0,20,6.4,3.6,br);box('brick',0,5.6,1.85,20,.3,.2,brD);
   box('paving',0,8,0,20,.1,3.6,P('paving'));
   for(let i=0;i<10;i++){const x=-9+i*2;box('brick',x,8,1.55,1.2,1.0,.5,br);box('brick',x,9,1.55,.7,.4,.5,brD);}
-  box('brick',0,8,-1.6,20,1.0,.4,br);}});
+  box('brick',0,8,-1.6,20,1.0,.4,br);
+  etPlaque(0,2.6,1.8,.7,.7,{look:'warn',items:['no:up']});}});   /* the State's warning on its board: no climbing */
 
 /* a wall tower: the pier bundle in the round, a lancet slit, a walk on top; the frontier's (v 1) taller and blind */
 defBuilding({key:'et_wall_tower',name:'Wall tower',seed:7112,w:11,d:11,h:26,budget:60000,front:{x:0,z:5,yaw:0},
@@ -43,7 +45,8 @@ defBuilding({key:'et_wall_tower',name:'Wall tower',seed:7112,w:11,d:11,h:26,budg
    if(!fr)R.niches.forEach((q,i)=>etHead(q[0],q[1]+.04,q[2]-.3,R.pw*.6,{metal:i===2?'silver':'gunmetal'}));popM();
   if(!fr){etLancet(0,8,4.52,.5,3.2,{light:'glass',tracery:false});
    pushM(TF(0,1.6,4.5));etWall(2.4,0,3,'brick',br,[{x:0,w:1.0,h:2.3,door:true,maskMetal:'lead'}],{t:.04,solid:true});popM();}
-  else box('stone',0,1.6,4.55,1.4,.4,.1,sd);}});
+  else box('stone',0,1.6,4.55,1.4,.4,.1,sd);
+  etPlaque(1.8,2.6,4.75,.6,.6,{look:'warn',items:['no:in']});}});   /* no entry, on the projecting pier right of the door */
 
 /* the barracks of the frontier army: a quadrangle of pattern block round a drill yard, outside the wall; the gate through
    the front range, flat roofs behind parapets, a flagpole with the State's banner (the census's soldiers) */
@@ -56,12 +59,12 @@ defBuilding({key:'et_barracks',name:'Barracks',seed:7113,cut:true,w:25,d:21,h:12
    const inn=[],out=[];for(let i=0;i<Math.floor(L/4);i++){const xx=-L/2+2+i*4;if(front&&Math.abs(xx)<2.5)continue;inn.push({x:xx,w:.9,h:2.1,door:true,mask:false},{x:xx+1.4,w:.6,h:.8,y:1.3,dark:true,head:'flat'});out.push({x:xx,w:.5,h:.6,y:1.8,dark:true,head:'flat',shut:false});}
    if(front){inn.push({x:0,w:3,h:2.9,gap:true});out.push({x:0,w:3,h:2.9,gap:true});}
    etWalls(L,dep,G,H,'block',bl,{front:out,back:inn},{frame:bl});
-   if(front)box('paving',0,G-.02,0,3,.06,dep,P('paving'));
+   if(front){box('paving',0,G-.02,0,3,.06,dep,P('paving'));etPlaque(-3.4,G+1.2,dep/2,.6,.6,{look:'warn',items:['no:in']});}
    box('block',0,G+H,0,L+.2,.2,dep+.2,ls);etParapet(L+.2,dep+.2,G+H+.2,.5,{col:bl,cope:ls});popM();};
   range(0,D/2-dep/2,0,W,true);range(0,-D/2+dep/2,PI,W,false);
   range(W/2-dep/2,0,PI/2,D-2*dep,false);range(-W/2+dep/2,0,-PI/2,D-2*dep,false);
   etStepHead(0,G+3.0,D/2+.05,3.4,{mk:'block',col:ls});
-  cyl('iron',0,0,0,.08,11,P('iron'),6);etBanner(.55,10.6,0,1.0,3.2);
+  cyl('iron',0,0,0,.08,11,P('iron'),6);etBanner(.55,10.6,0,1.0,3.2,{look:'state',items:['office:flag']});   /* the State's office of the army */
   for(const x of [-8,-4,4,8])FURNISH('eternian_poor_reed_mat',x,G,-D/2+dep-1.3,0);
   FURNISH('eternian_poor_block_bench',-6,G,-D/2+.52,0);FURNISH('eternian_poor_block_bench',6,G,-D/2+.52,0);
   FURNISH('eternian_common_table',W/2-dep/2,G,0,PI/2);FURNISH('eternian_poor_hearth',-W/2+.62,G,2,PI/2);FURNISH('generic_barrel',-W/2+dep-.8,G,-2,0);}});
@@ -134,6 +137,6 @@ defBuilding({key:'et_fort',name:'Frontier fort',seed:7114,cut:true,w:98,d:88,h:3
   svStair(0,kap+1.35,0,KG,PI,{style:'solid',w:3.2,run:1.35,col:sd});   /* the keep's steps (core/engine svStair: the old three were 0.33 m risers on 0.3 m treads, one a block) */
   for(const s of [-1,1]){box('stone',s*2.9,0,kap+1.6,1.2,1.0,1.2,sd);etFigure(s*2.9,1.0,kap+1.6,3.4,{pose:'folded',metal:'bronze'});}
   {const z0=kap+1.05,z1=ap-5;box('paving',0,.02,(z0+z1)/2,3.6,.03,z1-z0,new THREE.Color(P('paving')).multiplyScalar(.9));}
-  cyl('iron',-13,0,9,.1,14,P('iron'),6);etBanner(-12.4,13.6,9,1.2,3.6);
+  cyl('iron',-13,0,9,.1,14,P('iron'),6);etBanner(-12.4,13.6,9,1.2,3.6,{look:'state',items:['office:flag']});
   etBasin(13,0,9,3.2,3.2,.7);
   popM();}});

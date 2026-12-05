@@ -78,7 +78,8 @@ defBuilding({key:'et_wood_transit_shed',name:'Wooden transit shed',seed:7721,cut
   etWoodMonitor(6.8,2.3,G+H+1.75,.95,true);
   FURNISH('generic_crate',-6.4,G,-2.2,0);FURNISH('job_bales',-3.8,G,-2.4,0);FURNISH('generic_barrel',3.6,G,-2.4,0);
   FURNISH('generic_sack',6.2,G,-2.2,.3);FURNISH('eternian_common_register_desk',1.8,G,1.6,PI);
-  FURNISH('eternian_common_weighing_scale',-1.9,G,1.8,0);FURNISH('job_plank_stack',-6.2,G,1.9,0);FURNISH('generic_lamp_oil',1.8,G,1.6,0);}});
+  FURNISH('eternian_common_weighing_scale',-1.9,G,1.8,0);FURNISH('job_plank_stack',-6.2,G,1.9,0);FURNISH('generic_lamp_oil',1.8,G,1.6,0);
+  etSignPost(9.4,5.1,{look:'state',items:['office:cart']});   /* the State's office of carriage, on its post */}});
 
 /* 2. Hexagonal heavy-timber godown: the Eternal State's six-fold plan built in knock-down pegged timber & celadon shutters */
 defBuilding({key:'et_wood_hex_warehouse',name:'Wooden hex warehouse',seed:7722,cut:true,w:14,d:14,h:11.4,budget:52000,
@@ -109,7 +110,8 @@ defBuilding({key:'et_wood_hex_warehouse',name:'Wooden hex warehouse',seed:7722,c
    FURNISH(key,r*Math.cos(ph),G+(st||0)*sh,r*Math.sin(ph),Math.atan2(-Math.cos(ph),-Math.sin(ph)));};
   placeHex('generic_crate',0,1.4,0);placeHex('job_bales',2,1.5,0);placeHex('generic_barrel',3,1.4,0);
   placeHex('generic_sack',5,1.4,0);placeHex('eternian_common_weighing_scale',0,2.6,0);
-  placeHex('generic_crate',1,1.5,1);placeHex('generic_storage_jar',2,1.5,1);}});
+  placeHex('generic_crate',1,1.5,1);placeHex('generic_storage_jar',2,1.5,1);
+  etSignPost(6.4,6.4,{items:['house:cart','~hare']});   /* the house of carts, the Hare (Harris) family */}});
 
 /* 3. Elevated wooden coaling & ore pocket bunker: X-braced timber trestle bents, sloped plank hoppers, chute gates & monitor */
 defBuilding({key:'et_wood_coaling_bunker',name:'Wooden coaling bunker',seed:7723,w:18,d:12,h:10.4,budget:46000,front:{x:0,z:5.6,yaw:0},
@@ -137,7 +139,8 @@ defBuilding({key:'et_wood_coaling_bunker',name:'Wooden coaling bunker',seed:7723
   etMask(0,7.55,1.82,.48,'lead');
   beam('timber',[-8.1,.18,-1.8],[-6.8,3.65,-1.8],.85,bd);
   for(let k=0;k<5;k++)box('timber',-8.0+k*.3,0,-1.8,.18,.65+k*.68,.9,tm);
-  FURNISH('generic_barrel',-6.6,.18,4.0,0);FURNISH('generic_crate',6.6,.18,3.9,0);FURNISH('eternian_common_weighing_scale',0,.18,4.6,0);}});
+  FURNISH('generic_barrel',-6.6,.18,4.0,0);FURNISH('generic_crate',6.6,.18,3.9,0);FURNISH('eternian_common_weighing_scale',0,.18,4.6,0);
+  etSignPost(8.4,5.4,{look:'warn',items:['beware:fire']});   /* beware fire, by the coal */}});
 
 /* 4. Disposable wooden boat & lighter repair shed: open slipway portal, greased launch skids, hull ribs in frame, gable oculus */
 defBuilding({key:'et_wood_boat_shed',name:'Wooden boat shed',seed:7724,cut:true,w:14,d:18,h:8.8,budget:48000,
@@ -165,7 +168,8 @@ defBuilding({key:'et_wood_boat_shed',name:'Wooden boat shed',seed:7724,cut:true,
   for(let i=0;i<8;i++){const zz=-4.6+i*1.05,hw=1.55*Math.sin(PI*(i+.6)/8.6)+.35;
    pushM(TF(-1.4,G+.55,zz));ring('timber',0,.85,0,hw,.07,bd,0,PI/2);popM();}
   FURNISH('job_plank_stack',3.6,G,-4.8,0);FURNISH('job_saw_bench',3.2,G,-.8,PI/2);FURNISH('job_pole_rack',4.6,G,2.4,PI/2);
-  FURNISH('generic_barrel',-4.6,G,-5.6,0);FURNISH('generic_crate',-4.5,G,-3.2,0);FURNISH('eternian_common_bench',3.6,G,4.4,PI);}});
+  FURNISH('generic_barrel',-4.6,G,-5.6,0);FURNISH('generic_crate',-4.5,G,-3.2,0);FURNISH('eternian_common_bench',3.6,G,4.4,PI);
+  etSignPost(6.4,8.4,{items:['house:boat','~zase']});   /* the house of boats, the Zase (Jackson) family */}});
 
 /* 5. Two-storey wooden net-curing & salting loft: open braced pile stage below, overhanging celadon-louvred curing loft above */
 defBuilding({key:'et_wood_net_loft',name:'Wooden net & curing loft',seed:7725,cut:true,w:16,d:10,h:9.2,budget:46000,
@@ -194,7 +198,8 @@ defBuilding({key:'et_wood_net_loft',name:'Wooden net & curing loft',seed:7725,cu
   FURNISH('job_net_frame',-4.2,G,-1.8,0);FURNISH('job_net_frame',4.2,G,-1.8,0);
   FURNISH('job_fish_tray',-1.2,G,1.4,0);FURNISH('job_fish_tray',1.6,G,1.4,0);
   FURNISH('generic_fish',1.6,G,1.4,0);FURNISH('generic_barrel',4.8,G,1.8,0);
-  FURNISH('generic_basket',2.4,uy,-1.6,0);FURNISH('job_bales',-1.8,uy,-1.8,0);}});
+  FURNISH('generic_basket',2.4,uy,-1.6,0);FURNISH('job_bales',-1.8,uy,-1.8,0);
+  etSignPost(7.4,4.6,{items:['house:fish','~fò']});   /* the house of fish, the Fò (Fox) family */}});
 
 /* 6. Two-storey wooden harbour chandlery & sail/cooperage loft: shop front below, upper loading doors & projecting cathead hoist */
 defBuilding({key:'et_wood_chandlery',name:'Wooden harbour chandlery',seed:7726,cut:true,w:12,d:10,h:9.6,budget:46000,
@@ -233,7 +238,8 @@ defBuilding({key:'et_wood_chandlery',name:'Wooden harbour chandlery',seed:7726,c
   }else{
    FURNISH('generic_barrel',1.0,G,-2.2,0);FURNISH('generic_barrel',2.4,G,-2.2,0);FURNISH('generic_storage_jar',3.5,G,-1.8,0);
    FURNISH('eternian_common_weighing_scale',-1.2,G,1.6,0);FURNISH('generic_crate',1.8,G+sh,-2.2,0);
-   FURNISH('generic_sack',-.8,G+sh,-2.2,0);FURNISH('eternian_common_table',1.2,G+sh,1.2,0);}}});
+   FURNISH('generic_sack',-.8,G+sh,-2.2,0);FURNISH('eternian_common_table',1.2,G+sh,1.2,0);}
+  etSignPost(5.4,4.6,{items:['house:anchor','~mèse']});   /* the harbour's house, the Mèse (Mason) family */}});
 
 /* 7. Hexagonal wooden harbour-tally & weighbridge kiosk: plank veranda around a 6-sided clerk pavilion, ogee shingle roof & bell */
 defBuilding({key:'et_wood_tally_kiosk',name:'Wooden tally kiosk',seed:7727,cut:true,w:9,d:9,h:8.8,budget:36000,
@@ -259,7 +265,8 @@ defBuilding({key:'et_wood_tally_kiosk',name:'Wooden tally kiosk',seed:7727,cut:t
   etOgee(Rv+.15,G+H,3.05,{mk:'scale',seg:6,a0:0,col:P('verdigris'),band:tm,finial:.95});
   FURNISH('eternian_common_register_desk',0,G,-.35,0);FURNISH('eternian_common_weighing_scale',1.15,G,.55,-.6);
   FURNISH('generic_strongbox',-1.2,G,-.9,.4);FURNISH('eternian_common_bench',-1.25,G,.65,1.0);
-  FURNISH('generic_tea_set',0,G,-.35,0);}});
+  FURNISH('generic_tea_set',0,G,-.35,0);
+  etSignPost(4.0,4.0,{look:'state',items:['office:scale']});   /* the tally: the State's office of weighing */}});
 
 /* 8. Heavy timber wharf crane & capstan stage: braced timber crib, slewing sheerlegs jib crane, wooden capstan & tally hood */
 defBuilding({key:'et_wood_crane_stage',name:'Wooden crane stage',seed:7728,w:12,d:10,h:11.8,budget:36000,front:{x:0,z:4.8,yaw:0},
@@ -292,4 +299,5 @@ defBuilding({key:'et_wood_crane_stage',name:'Wooden crane stage',seed:7728,w:12,
    etWoodCrown(0,2.35,1.05,1.6,2,tm);etMask(0,1.95,-.92,.38,'lead');
   popM();
   FURNISH('generic_crate',3.8,G,-2.4,0);FURNISH('generic_barrel',3.9,G,.2,0);
-  FURNISH('job_bales',3.6,G,2.1,.2);FURNISH('eternian_common_weighing_scale',-3.2,G,-2.2,0);}});
+  FURNISH('job_bales',3.6,G,2.1,.2);FURNISH('eternian_common_weighing_scale',-3.2,G,-2.2,0);
+  etSignPost(5.4,4.6,{look:'warn',items:['beware:down']});   /* beware what falls */}});

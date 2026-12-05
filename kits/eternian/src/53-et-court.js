@@ -31,6 +31,8 @@ defBuilding({key:'et_heir_pavilion',name:"Heir's pavilion",seed:7301,cut:true,w:
    popM();}
   prism('stone',etOct(R+.3),Y+HP,Y+HP+.28,sd);
   etOgee(R+.75,Y+HP+.28,4.8,{mk:T.mk,col:T.col?P(T.col):wh});
+  /* the Heir's board at the causeway's foot (core/script): gold on black lacquer on two gilt posts, the power sign first, an Heir's house */
+  if(etPlaque(2.0,.95,7.92,.56,.9,{look:'heir',items:['power','home']}))for(const s of [-1,1])box('gilt',2.0+s*.34,0,7.95,.06,1.9,.06,P('gold'));
   FURNISH('eternian_court_alabaster_lamp',-1.9,Y,-1.7,0);FURNISH('eternian_court_alabaster_lamp',1.9,Y,-1.7,0);
   FURNISH('eternian_court_gallery_bench',0,Y,-2.85,0);FURNISH('eternian_court_visor_case',ap-.26,Y,0,-PI/2);
   FURNISH('eternian_court_ancestor_niche',-ap+.28,Y,0,PI/2);}});

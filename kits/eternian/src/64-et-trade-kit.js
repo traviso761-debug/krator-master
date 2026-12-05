@@ -68,7 +68,16 @@ function etTrade(o){const plan=o.plan||'rect',n=o.storeys||1,sh=o.sh||ET_SH,G=o.
   else{box(upMk,0,ry,0,W,.2,D,P('limeShade'));etParapet(W,D,ry+.2,.6,{col:col(upMk),cope:P('limeShade'),crown:!!o.crown,crownX:0,crownW:2.4,steps:3,crownMask:o.crownMask});}
   for(const f of (o.furn||[]))FURNISH(f[0],f[1],G+(f[4]||0)*sh,f[2],f[3]||0);}
  if(o.chimney){const [cx,cz]=o.chimney,cy=G+H+(o.roofH||2)+1.2;box('brick',cx,0,cz,.9,cy,.9,P('brick'));box('brick',cx,cy,cz,1.1,.3,1.1,new THREE.Color(P('brick')).multiplyScalar(.8));smokeAt(cx,cy+.4,cz);}
- if(o.sign){box('iron',o.sign[0],G+2.9,o.sign[1]+.4,.05,.05,.8,P('iron'));etBanner(o.sign[0],G+2.85,o.sign[1]+.75,.6,1.1);}
+ /* the signs (41-et-profile.js, the chart's "Signs on the street"): o.board a banner of the trade on its bracket at o.sign [x, z]
+    (by default beside the door, or over the shop's counter); o.plaque a board on a plaque beside the door (o.plaqueX). A board on a
+    page without core/script draws only where the plain banner hung before (an o.sign given) */
+ const sgk=o.board?etSignMat(o.board,.6,1.1,true):null,hx=plan==='hex';
+ const sp=o.sign||(sgk?(hx?[o.shop?-o.R*.25:1.1,F.ap]:[o.shop?-1:Math.min((o.doorX||0)+1.3,o.w/2-.45),o.d/2]):null);
+ if(sp){box('iron',sp[0],G+2.9,sp[1]+.4,.05,.05,.8,P('iron'));etBanner(sp[0],G+2.85,sp[1]+.75,.6,1.1,o.board);}
+ /* a street shop's lintel board (rect, o.board): the banner's signs read across in black on whitewash, hung on the front of the awning over
+    the shop opening (the mask and step head take the space over the door; under the eaves the awning hid it), clear of the banner */
+ if(o.board&&o.shop&&!hx)etPlaque(-o.w*.12+1.3,G+2.55,o.d/2+.65,1.4,.3,{look:'lintel',dir:'h',items:o.board.items});
+ if(o.plaque)etPlaque(o.plaqueX==null?(hx?0:(o.doorX||0))-(o.doorW==null?1.2:o.doorW)/2-.55:o.plaqueX,G+1.2,hx?F.ap+ET_T/2:o.d/2,.5,.5,o.plaque);
  if(o.extra)o.extra(F);
  return F;}
 /* a bottle kiln of pale brick (the Eternian works' sign): r at its foot, h tall, a fire mouth on +z, smoking */

@@ -32,7 +32,7 @@ defBuilding({key:'et_sample_screens',name:'Profile: screens, banners and the maz
  note:'pierced bronze screens (two takes, one per instance), banners of the sign, a circuit-maze band (three takes, one per instance)',
  build(o){box('stone',0,0,0,10,6.6,.6,P('stoneD'));
   for(const s of [-1,1])etScreen(s*1.7,.8,.32,2.6,4.2);
-  for(const s of [-1,1])etBanner(s*4.3,6.4,.32,1.1,4.4);
+  etBanner(-4.3,6.4,.32,1.1,4.4,{items:['house:bread','~bèke']});etBanner(4.3,6.4,.32,1.1,4.4,{look:'state',items:['office:coin','paper']});   /* a shop's cobalt banner, the State's white one */
   etMazeBand(0,5.4,.32,7.8,.7);
   box('stone',0,6.6,0,10.4,.4,.9,P('stoneD'));}});
 
