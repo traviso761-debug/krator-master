@@ -507,38 +507,41 @@ const TOOL_ITEM_SPECS: Dictionary = {
 }
 
 # Physical Storage Containers — usable internal volume (`cap_m3`) & structural load limit (`cap_kg`) derived from 3D geometry!
+# a container's `sections`: how many goods it keeps apart, each on its own strip of the floor; `stack`: how high closed
+# ones are piled in a bay (an open bin or rick is never stacked: its load would be hidden and crushed); `bulk`: it holds
+# its goods loose, drawn as a heap at its fill, not as parcels
 const CONTAINER_SPECS: Dictionary = {
 	"grain_bin": {
 		"label": "Banded Granary Bin", "cat_proto": "generic_trade_bin",
-		"size": Vector3(1.05, 0.86, 1.05), "cap_m3": 0.64, "cap_kg": 480.0, "tare_kg": 38.0,
+		"size": Vector3(1.05, 0.86, 1.05), "cap_m3": 0.64, "cap_kg": 480.0, "tare_kg": 38.0, "sections": 1, "stack": 1, "bulk": true,
 	},
 	"banded_barrel": {
 		"label": "Iron-Hooped Provision Cask", "cat_proto": "generic_trade_barrel",
-		"size": Vector3(0.68, 0.88, 0.68), "cap_m3": 0.22, "cap_kg": 240.0, "tare_kg": 24.0,
+		"size": Vector3(0.68, 0.88, 0.68), "cap_m3": 0.22, "cap_kg": 240.0, "tare_kg": 24.0, "sections": 1, "stack": 2,
 	},
 	"slatted_crate": {
 		"label": "Stamped Royal Pass Cargo Crate", "cat_proto": "",
-		"size": Vector3(0.92, 0.72, 0.76), "cap_m3": 0.36, "cap_kg": 380.0, "tare_kg": 26.0,
+		"size": Vector3(0.92, 0.72, 0.76), "cap_m3": 0.36, "cap_kg": 380.0, "tare_kg": 26.0, "sections": 2, "stack": 3,
 	},
 	"optic_strongbox": {
 		"label": "Brass-Bound Optical & Almanac Chest", "cat_proto": "",
-		"size": Vector3(0.86, 0.56, 0.58), "cap_m3": 0.16, "cap_kg": 260.0, "tare_kg": 32.0,
+		"size": Vector3(0.86, 0.56, 0.58), "cap_m3": 0.16, "cap_kg": 260.0, "tare_kg": 32.0, "sections": 2, "stack": 3,
 	},
 	"corded_bale": {
 		"label": "Corded Caravan Fibre Bale", "cat_proto": "job_bales",
-		"size": Vector3(0.96, 0.68, 0.74), "cap_m3": 0.44, "cap_kg": 220.0, "tare_kg": 10.0,
+		"size": Vector3(0.96, 0.68, 0.74), "cap_m3": 0.44, "cap_kg": 220.0, "tare_kg": 10.0, "sections": 1, "stack": 2,
 	},
 	"larder_chest": {
 		"label": "Carved Household Pantry Larder", "cat_proto": "generic_trade_larder",
-		"size": Vector3(0.88, 0.84, 0.62), "cap_m3": 0.30, "cap_kg": 220.0, "tare_kg": 28.0,
+		"size": Vector3(0.88, 0.84, 0.62), "cap_m3": 0.30, "cap_kg": 220.0, "tare_kg": 28.0, "sections": 2, "stack": 1,
 	},
 	"fuel_rick": {
 		"label": "Stacked Charcoal & Cedar Fuel Rick", "cat_proto": "hl_rus_woodpile",
-		"size": Vector3(1.15, 0.78, 0.82), "cap_m3": 0.68, "cap_kg": 320.0, "tare_kg": 18.0,
+		"size": Vector3(1.15, 0.78, 0.82), "cap_m3": 0.68, "cap_kg": 320.0, "tare_kg": 18.0, "sections": 1, "stack": 1, "bulk": true,
 	},
 	"treasury_coffer": {
 		"label": "Raja's Seal Subsidy Strongbox", "cat_proto": "",
-		"size": Vector3(0.76, 0.52, 0.52), "cap_m3": 0.11, "cap_kg": 420.0, "tare_kg": 44.0,
+		"size": Vector3(0.76, 0.52, 0.52), "cap_m3": 0.11, "cap_kg": 420.0, "tare_kg": 44.0, "sections": 1, "stack": 2,
 	},
 }
 

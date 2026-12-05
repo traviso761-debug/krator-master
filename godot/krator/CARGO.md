@@ -53,9 +53,10 @@ older props). A prop not listed there is **parcels**, and must then have a conta
 | stack | a base and pieces at slots, in fill order | each piece its own mass (`piece_kg`: its volume x the solid's density) | the last unit has only the pieces its mass needs (goods are not cut) | ingots, sheets, planks, spars, bricks, turves, paper, cloth bolts, hides |
 | storage | a bin and the heap in it | `holds_m3` x density, up to `holds_kg` | the last bin's heap stands lower (height scaled from the bin's floor); the bin never changes | coal, sand, ore, salt, grain in bulk: anything loose |
 
-A store's contents shown inside a storage container (`instantiate_storage_container`) are a sample of each good it
-holds, all at `STORE_SAMPLE_SCALE`. That is a label, not a stock: the store's real stock must still be bounded by the
-containers drawn for it (see the audit below).
+A store draws every container it has (`instantiate_storage_container(kind, {}, open, bay_count, culture, stack)`) and
+what lies in them through `sync_container_loads` (each container's sections, each section's good as cargo). The older
+`sync_container_contents` draws one sample of each good at `STORE_SAMPLE_SCALE`: a label for a page that keeps no stock
+(the Character Lab's trade tab), never a store's stock.
 
 ## Writing a stack or a store (the prop builders)
 
@@ -73,12 +74,21 @@ overflow; the Skywatch beds); pictures: `godot/tests/cargo_amount_shots.gd`.
 
 ## Where it is used, and what still breaks the rule (2026-12-04)
 
-- **Skywatch**: cart and caravan loads (`_sync_vehicle_cargo_prop`), bounded by the beds (`CART_BED`, `HANDCART_BED`,
-  `WAGON_BED`: `_load_max_units`); a hand cart has its own box (`HANDCART_CAP_M3`), not a donkey cart's bed; a
-  caravan's outbound load is bounded by its three wagons; the moot slabs' offers (`count: 2`).
-  Still breaking the rule: a store's `bay_count` (up to 24 bays of stock) is drawn as at most 3 containers
-  (`instantiate_storage_container`'s `clampi(bay_count, 1, 3)`); stores show one sample per good; an inbound caravan's
-  wagons show their convoy's other goods at the convoy good's quantity.
+- **Skywatch** (`godot/skywatch/sw_sim_layer.gd`):
+  - Carts' loads are bounded by their beds (`CART_BED`, `HANDCART_BED`: `_load_max_units`); a hand cart has its own box
+    (`HANDCART_CAP_M3`), not a donkey cart's bed.
+  - A store draws every container of every bay (`storage_grid`: closed ones stacked by the spec's `stack`, open bins
+    never). Each container has `sections` (strips of its floor), a good to a section; a place's stock and pantry lie in
+    them (`_place_hold`: a section keeps its good while the good needs it, more of a good takes empty sections), and the
+    room for a good is what those sections have left (`get_place_remaining_units_for_good`). An open or opened bay
+    draws its goods in their sections (`sync_container_loads`). Anyone living at their work keeps a larder there; a
+    shopper whose larder is full carries the rest until there is room.
+  - A caravan is three of the carts drawn for it (`WAGON_BED`, two strips each; `CARAVAN_CAP_M3` 2.55,
+    `CARAVAN_CAP_KG` 1350). It is loaded at home with its manifest (`CARAVAN_IMPORTS`, part by part) as far as its wagons
+    take it, lands only what it carries (`_unload_caravan`), and its exports go only into the room its wagons have
+    (`_load_caravan`); each wagon draws its own strips.
+  - The moot slabs' offers (`count: 2`). Tests: `godot/tests/skywatch_storage_test.gd`; pictures:
+    `godot/tests/skywatch_storage_shots.gd`.
 - **Not drawn by amount yet**: the pages that place a fixed trade prop as set dressing (Gihon, Lightwall, Qiblai,
   Strongbow, the Xanadu march post, Erewhon's interiors, Deep Ward) hold no stock and need none. `party_yard.gd`'s
   `copies` and `sim_crowd.gd`'s deposit piles (capped at 6) count whole props but not kilograms. `caravan_spawner.gd`'s

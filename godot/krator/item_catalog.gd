@@ -1124,7 +1124,7 @@ func sync_cargo(node: Node3D, kg: float) -> void:
 	node.set_meta("cargo_mode", mode)
 	node.set_meta("cargo_units", units)
 	node.set_meta("cargo_overflow_kg", over)
-	if over > 1e-3 and not bool(node.get_meta("cargo_overflow_said", false)):
+	if over > 1e-3 and not bool(opts.get("packed", false)) and not bool(node.get_meta("cargo_overflow_said", false)):
 		node.set_meta("cargo_overflow_said", true)
 		push_warning("instantiate_cargo: %.1f kg of %s on a bed that takes %.1f kg: %.1f kg has nowhere to go" % [kg, id, float(cap_units) * unit_kg, over])
 	var sig := "%s|%s|%d|%d" % [draw_id, mode, units, last_pieces]
@@ -1267,53 +1267,52 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 	return attached
 
 
-func instantiate_storage_container(container_kind: String, stored_items: Dictionary, contents_visible: bool = false, bay_count: int = 1, culture: String = "") -> Node3D:
+func instantiate_storage_container(container_kind: String, stored_items: Dictionary, contents_visible: bool = false, bay_count: int = 1, culture: String = "", stack: int = 0) -> Node3D:
 	if not _container_mesh_cache.has(container_kind):
 		_ensure_container_parts(container_kind)
 	var root := Node3D.new()
 	root.name = ("Storage_" + container_kind).validate_node_name()
-	var csz: Vector3 = (container_specs.get(container_kind, {}) as Dictionary).get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
+	var cspec: Dictionary = container_specs.get(container_kind, {}) as Dictionary
+	var csz: Vector3 = cspec.get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
 	var csockets: Dictionary = _container_socket_cache.get(container_kind, {}) as Dictionary
 
 	var shell := Node3D.new()
 	shell.name = "ContainerShell"
 	root.add_child(shell)
-	var vis_units: int = clampi(bay_count, 1, 3)
-	if vis_units >= 2:
-		var pal_bm := BoxMesh.new()
-		pal_bm.size = Vector3(csz.x * float(vis_units) * 0.94 + 0.16, 0.08, csz.z + 0.16)
-		var pal_mi := MeshInstance3D.new()
-		pal_mi.mesh = pal_bm
-		pal_mi.position = Vector3(0.0, 0.04, 0.0)
-		pal_mi.material_override = _mat("timber_dark", Color(0.32, 0.22, 0.14))
-		pal_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		pal_mi.visibility_range_end = 68.0
-		pal_mi.visibility_range_end_margin = 6.0
-		shell.add_child(pal_mi)
-	var lift_pal: float = 0.08 if vis_units >= 2 else 0.0
-	for ui: int in range(vis_units):
-		var ux: float = (float(ui) - float(vis_units - 1) * 0.5) * (csz.x * 0.96)
-		var u_off := Transform3D(Basis.IDENTITY, Vector3(ux, lift_pal, 0.0))
+	# every container the bay has is drawn (CARGO.md: a store holds only what its drawn containers hold): a grid along the
+	# bay's line, closed ones piled `stack` high, rows going back; each part of the container is one MultiMesh for the bay
+	var n_units: int = maxi(1, bay_count)
+	var st: int = stack if stack > 0 else int(cspec.get("stack", 1))
+	var grid: Array = storage_grid(csz, n_units, st)
+	root.set_meta("storage_grid", grid)
+	root.set_meta("storage_size", csz)
+	for pv: Variant in (_container_mesh_cache.get(container_kind, []) as Array):
+		var pd: Dictionary = pv as Dictionary
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pd["mesh"] as Mesh
+		mm.instance_count = n_units
+		for ui: int in range(n_units):
+			mm.set_instance_transform(ui, Transform3D(Basis.IDENTITY, grid[ui] as Vector3) * (pd["xform"] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		if pd.get("mat") != null:
+			mmi.material_override = pd["mat"] as Material
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 68.0
+		mmi.visibility_range_end_margin = 6.0
+		shell.add_child(mmi)
+	for ui: int in range(n_units):
 		var unit_node := Node3D.new()
 		unit_node.name = "ContainerUnit_%d" % ui
-		unit_node.transform = u_off
+		unit_node.position = grid[ui] as Vector3
 		shell.add_child(unit_node)
-		for pv: Variant in (_container_mesh_cache.get(container_kind, []) as Array):
-			var pd: Dictionary = pv as Dictionary
-			var mi := MeshInstance3D.new()
-			mi.mesh = pd["mesh"] as Mesh
-			mi.transform = pd["xform"] as Transform3D
-			if pd.get("mat") != null:
-				mi.material_override = pd["mat"] as Material
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_end = 68.0
-			mi.visibility_range_end_margin = 6.0
-			unit_node.add_child(mi)
 		for sk_name: String in csockets.keys():
 			var sn := Node3D.new()
 			sn.name = sk_name
 			sn.transform = csockets[sk_name] as Transform3D
 			unit_node.add_child(sn)
+	var lift_pal := 0.0
 
 	var eff_cult := resolve_packaging_culture(culture if culture != "" else default_culture)
 	if eff_cult == "" and not stored_items.is_empty():
@@ -1331,6 +1330,7 @@ func instantiate_storage_container(container_kind: String, stored_items: Diction
 	contents.position = Vector3(0.0, lift_pal + csz.y * 0.62, 0.0)
 	root.add_child(contents)
 	root.set_meta("container_culture", eff_cult)
+	root.set_meta("container_kind", container_kind)
 	sync_container_contents(root, stored_items, contents_visible)
 	return root
 
@@ -1375,6 +1375,111 @@ func sync_container_contents(container_node: Node3D, stored_items: Dictionary, c
 		prop_n.rotation.y = ang * 0.5
 		prop_n.scale = Vector3.ONE * STORE_SAMPLE_SCALE
 		prop_n.set_meta("qty", qty_f)
+
+
+
+## where a bay's `n` containers stand (each one's foot, bay-local): in columns `stack` high, at most `cols` columns along
+## the bay's line (x) centred on its origin, further rows behind (+z). An open container is never stacked
+static func storage_grid(size: Vector3, n: int, stack: int = 1, cols: int = 4) -> Array:
+	var per_col := maxi(1, stack)
+	var ncols := clampi(ceili(float(n) / float(per_col)), 1, maxi(1, cols))
+	var out: Array = []
+	for i in n:
+		var col_i := (i / per_col) % ncols
+		var row := (i / per_col) / ncols
+		out.append(Vector3((float(col_i) - float(ncols - 1) * 0.5) * (size.x + 0.06), float(i % per_col) * size.y,
+			float(row) * (size.z + 0.10)))
+	return out
+
+
+## a container's sections: the strips of its floor that keep goods apart, each {x, bed (W, D), height, share}
+func storage_sections(container_kind: String) -> Array:
+	var cspec: Dictionary = container_specs.get(container_kind, {}) as Dictionary
+	var csz: Vector3 = cspec.get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
+	var n := maxi(1, int(cspec.get("sections", 1)))
+	var inner := Vector2(csz.x * 0.86, csz.z * 0.84)
+	var out: Array = []
+	for k in n:
+		out.append({"x": (float(k) - float(n - 1) * 0.5) * inner.x / float(n), "bed": Vector2(inner.x / float(n) - 0.02, inner.y),
+			"height": csz.y * 0.8, "share": 1.0 / float(n)})
+	return out
+
+
+## draw what each container of a bay holds (`loads[unit]` = Array of [good, kg] by section, "" for an empty one) as the
+## goods themselves (instantiate_cargo) on each section's floor; a unit redrawn only when its goods change. The load is
+## bounded by the container (its room at the good's density, its strength: the sim's own sections); inside it the
+## parcels are drawn `packed`: as many as the floor and depth lay, the container's packing past that not drawn
+## piece by piece and not an overflow
+func sync_container_loads(container_node: Node3D, loads: Array, contents_visible: bool) -> void:
+	if container_node == null:
+		return
+	var contents := container_node.get_node_or_null("StoredContents") as Node3D
+	if contents == null:
+		return
+	contents.position = Vector3.ZERO
+	contents.visible = contents_visible
+	if not contents_visible:
+		return
+	var kind := str(container_node.get_meta("container_kind", ""))
+	var secs := storage_sections(kind)
+	var grid: Array = container_node.get_meta("storage_grid", []) as Array
+	var cult := str(container_node.get_meta("container_culture", ""))
+	var bulk := bool((container_specs.get(kind, {}) as Dictionary).get("bulk", false))
+	var keep: Dictionary = {}
+	for ui in mini(loads.size(), grid.size()):
+		var row: Array = loads[ui] as Array
+		for si in mini(row.size(), secs.size()):
+			var gk: Array = row[si] as Array
+			var good := str(gk[0])
+			if good == "" or float(gk[1]) <= 1e-6:
+				continue
+			var nm := "Load_%d_%d" % [ui, si]
+			keep[nm] = true
+			var sec: Dictionary = secs[si] as Dictionary
+			var ld := contents.get_node_or_null(nm) as Node3D
+			if ld != null and str(ld.get_meta("krator_good", "")) != good:
+				ld.free()
+				ld = null
+			if bulk:
+				# loose in a bin: a heap of the good at its share of what the section takes, from the floor
+				var frac := clampf(float(gk[1]) / maxf(1e-3, float(gk[2]) if gk.size() > 2 else float(gk[1])), 0.04, 1.0)
+				if ld == null:
+					ld = _bulk_heap(good, sec["bed"] as Vector2)
+					ld.name = nm
+					ld.set_meta("krator_good", good)
+					contents.add_child(ld)
+				ld.position = (grid[ui] as Vector3) + Vector3(float(sec["x"]), 0.06, 0.0)
+				ld.scale = Vector3(1.0, float(sec["height"]) * frac, 1.0)
+				ld.set_meta("cargo_kg", float(gk[1]))
+				continue
+			if ld == null:
+				ld = instantiate_cargo(good, float(gk[1]), cult, {"bed": sec["bed"], "height": sec["height"], "packed": true})
+				ld.name = nm
+				ld.position = (grid[ui] as Vector3) + Vector3(float(sec["x"]), 0.06, 0.0)
+				contents.add_child(ld)
+			else:
+				sync_cargo(ld, float(gk[1]))
+	for ch: Node in contents.get_children():
+		if not keep.has(str(ch.name)):
+			ch.free()
+
+
+## a heap of a loose good filling a section's floor, one metre high at scale 1 (scaled to its fill): its tint, linear
+func _bulk_heap(good: String, bed: Vector2) -> Node3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(bed.x, 1.0, bed.y)
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	var tint: Color = (item_specs.get(good, {}) as Dictionary).get("tint", Color(0.6, 0.55, 0.45)) as Color
+	m.albedo_color = tint.srgb_to_linear()
+	m.roughness = 0.95
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var root := Node3D.new()
+	mi.position = Vector3(0.0, 0.5, 0.0)
+	root.add_child(mi)
+	return root
 
 
 func _ensure_char_prop_parts(prop_id: String) -> void:
