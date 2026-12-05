@@ -233,6 +233,20 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 - **Long-tail ferry: long robes' cloth hems splay through the hull when seated** (`claude/props-longtail-ferry-b1e094` 027ac321f,
   the bench seats). Character cloth doesn't collide with the hull; the fix belongs to `kchar_figure.gd` / `kchar_skirt.gd`.
 - **`settlements/azure-dream/dist/azure-dream-west-end.html` is 14.68 MB**, 91% of its 16 MB cap: plan the split.
+- **xanadu-oidong-highrift: one of Erehwon's farm tracks stands 4.26 m under the drawn ground** (its verify's "the highways
+  lie on the land", red since map edit 5.1e50; passed on 2026-12-02 with 0.00 m). `s57bkv9741/road/2` station 150 at
+  (-699486, -117962), about px 841,1510, where it runs 15-40 m beside `road/3` at another height. Edit 50 moved the scarps
+  there (`data/scarpl.png`, `scarpu.png` changed round the station); the roads and the plan did not change (`bake_sites.py
+  --check` fresh: the planner lays the tracks without the scarps, the page draws the scarp over them). For the map-edit line
+  or core/world: keep the scarp off the tracks, or let a road cut its scarp as it cuts the land.
+- **Red on main before this merge (b45aa2156), left to their owners** (test_all --no-build and the verifies, 2026-12-04):
+  `kits/korona` takes no `core/tags` (baseline it as `kits/beast-riders` is, or take the module); 19 files over the ORNUM
+  baseline from 11-30 to 12-02 commits; `settlements/highlands`, `reedlake` and `xanadu` drift from
+  `kits/iziz-vernacular`'s `69c-vern-helpers.js` (re-vendor: the kit's vern folk strip); `openworld/ehighlands` has no
+  verify.py (`tools/verify_all.json` skip or a verify); five clips in `core/audio/data/clips.json` without a URL source;
+  44 `harvest.wood` words `KHAMLET.WOOD_RULES` lacks (core/hamlet, 235 pages); Longsong's interiors bake and its wood and
+  brick wound inside out (same as the 12-02 verify run). Also red, from files this merge did not touch (not run on main to
+  compare): `godot/tests/ehighlands_world_test.gd`, TeethUpper and TeethLower untextured (the character GLBs).
 
 Applied with that merge (the rebuild after it left check_stale at 0): the Sim master's settled JS rulings (the ledger
 9b719d949, the crime table 4459d14c1) and peer-check rulings (08d65b16c, the nine re-cut pages), the river-junction rules in
