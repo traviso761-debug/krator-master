@@ -146,6 +146,13 @@ const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
 const CARAVAN_CAP_M3 := 4.80
 const CARAVAN_CAP_KG := 1650.0
+const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 1.04 x 0.65 m, a load about 0.45 m deep
+const CARAVAN_WAGONS := 3                  # a caravan's wagons; its load is shared out over them
+# the beds the load is drawn on (godot/krator/CARGO.md): a load is never more than the bed physically takes in the
+# good's own full-size parcels or stacks, so the sim and the picture cannot disagree
+const CART_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3 (CART_CAP_M3)
+const HANDCART_BED := {"bed": Vector2(1.04, 0.65), "height": 0.45}   # 0.30 m3 (HANDCART_CAP_M3)
+const WAGON_BED := {"bed": Vector2(1.8, 1.25), "height": 0.70}       # 1.6 m3: three make CARAVAN_CAP_M3
 
 const PHIL_ENTERTAINMENT_PLACES: Array[String] = [
 	"sw_chai_tavern",
@@ -3819,13 +3826,9 @@ func _sync_moot_prop_mounts(force_rebuild: bool = false) -> void:
 					for ch: Node in sq_m.get_children():
 						ch.free()
 					if item_catalog != null:
-						var p1: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.95) as Node3D
-						p1.position = Vector3(0.0, 0.0, -0.14)
+						# the offer: two full units of the good, side by side (godot/krator/CARGO.md)
+						var p1: Node3D = item_catalog.call("instantiate_cargo", off_g, 1.0, "", {"count": 2, "bed": Vector2(0.4, 1.2)}) as Node3D
 						sq_m.add_child(p1)
-						var p2: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.85) as Node3D
-						p2.position = Vector3(0.06, 0.0, 0.16)
-						p2.rotation.y = 0.7
-						sq_m.add_child(p2)
 					sq_m.set_meta("shown_good", off_g)
 		if tn_m != null:
 			tn_m.visible = active_now and is_traded
@@ -3835,13 +3838,8 @@ func _sync_moot_prop_mounts(force_rebuild: bool = false) -> void:
 					for ch2: Node in tn_m.get_children():
 						ch2.free()
 					if item_catalog != null:
-						var q1: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.95) as Node3D
-						q1.position = Vector3(0.0, 0.0, -0.14)
+						var q1: Node3D = item_catalog.call("instantiate_cargo", ask_g2, 1.0, "", {"count": 2, "bed": Vector2(0.4, 1.2)}) as Node3D
 						tn_m.add_child(q1)
-						var q2: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.85) as Node3D
-						q2.position = Vector3(-0.06, 0.0, 0.16)
-						q2.rotation.y = -0.6
-						tn_m.add_child(q2)
 					tn_m.set_meta("shown_good", ask_g2)
 	moot_active = active_now
 
@@ -5658,6 +5656,29 @@ static func _cart_max_units_for_good(good_id: String, cap_m3: float, cap_kg: flo
 	return floorf(minf(cap_m3 / u_m3, cap_kg / u_kg))
 
 
+static func cargo_bed_opts(hand: bool, wagon: bool) -> Dictionary:
+	return (WAGON_BED if wagon else (HANDCART_BED if hand else CART_BED)).duplicate()
+
+
+## the most units of a good a vehicle takes: its volume and mass limits, and no more than its drawn bed holds of the
+## good's real parcels (a load the bed cannot show is a load the vehicle cannot carry)
+func _load_max_units(good_id: String, cap_m3: float, cap_kg: float, bed_opts: Dictionary, beds: int = 1) -> float:
+	var by_cap: float = _cart_max_units_for_good(good_id, cap_m3, cap_kg)
+	if item_catalog == null or good_id == "":
+		return by_cap
+	var u_kg: float = maxf(0.05, SkywatchItemCatalogScript.get_item_unit_kg(good_id))
+	var bed_kg: float = float(item_catalog.call("cargo_bed_kg", good_id, bed_opts["bed"], 1, float(bed_opts["height"]))) * float(beds)
+	return minf(by_cap, floorf(bed_kg / u_kg))
+
+
+func _cart_load_max(ct: Dictionary, good_id: String) -> float:
+	return _load_max_units(good_id, float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)), cargo_bed_opts(bool(ct.get("is_handcart", false)), false))
+
+
+func _caravan_load_max(good_id: String, share: float) -> float:
+	return _load_max_units(good_id, CARAVAN_CAP_M3 * share, CARAVAN_CAP_KG * share, WAGON_BED, CARAVAN_WAGONS)
+
+
 func _tick_carts_and_caravans(now_min: float) -> void:
 	# 1. Economy Hauling Carts (`fields/workshops/mesa-basement-dock <-> warehouses <-> mills/bakeries/shops`, strictly mass & volume budgeted!)
 	for ki: int in range(carts.size()):
@@ -5669,7 +5690,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			var sp: Dictionary = places[str(ct["src_id"])] as Dictionary
 			var sstk: Dictionary = sp["stock"] as Dictionary
 			var g_k: String = str(ct["good"])
-			var max_u: float = _cart_max_units_for_good(g_k, float(ct["cap_m3"]), float(ct["cap_kg"]))
+			var max_u: float = _cart_load_max(ct, g_k)
 			var room_dst: float = get_place_remaining_units_for_good(str(ct["dst_id"]), g_k)
 			var take_q: float = minf(max_u, minf(float(sstk.get(g_k, 0.0)), room_dst))
 			if take_q >= 0.25:
@@ -5733,7 +5754,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				cv["good"] = "tea_leaves"
 			else:
 				cv["good"] = "birch_tar"
-			cv["qty"] = _cart_max_units_for_good(str(cv["good"]), CARAVAN_CAP_M3 * 0.45, CARAVAN_CAP_KG * 0.45)
+			cv["qty"] = _caravan_load_max(str(cv["good"]), 0.45)
 			_route_caravan(cv, vi, true, now_min)
 			cv["state"] = "inbound"
 		elif vst == "inbound" and now_min >= float(cv["travel_end_min"]):
@@ -5761,7 +5782,8 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				cv["good"] = "cloth"
 			else:
 				cv["good"] = "almanacs"
-			cv["qty"] = 18.0
+			# the outbound load: what it was always sent with (18), never more than its wagons carry of that good
+			cv["qty"] = minf(18.0, _caravan_load_max(str(cv["good"]), 1.0))
 			_route_caravan(cv, vi, false, now_min)
 			cv["state"] = "outbound"
 			_news_caravan_out(cv, now_min)
@@ -6145,7 +6167,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 	var cur_pl: String = str(ct["place_id"])
 	if cur_pl == best_src:
 		var src_stk: Dictionary = (places[best_src] as Dictionary)["stock"] as Dictionary
-		var max_u0: float = _cart_max_units_for_good(best_good, float(ct["cap_m3"]), float(ct["cap_kg"]))
+		var max_u0: float = _cart_load_max(ct, best_good)
 		var room_d0: float = get_place_remaining_units_for_good(best_dst, best_good)
 		var take0: float = minf(max_u0, minf(float(src_stk.get(best_good, 0.0)), room_d0))
 		if take0 >= 0.25:
@@ -7527,7 +7549,7 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 	return holder
 
 
-func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, max_u: float = 24.0) -> void:
+func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, wagon: bool = false) -> void:
 	if veh_node == null or item_catalog == null:
 		return
 	var chassis: Node3D = (veh_node.get_meta("chassis_node") as Node3D) if veh_node.has_meta("chassis_node") else null
@@ -7538,27 +7560,19 @@ func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, max
 		mount.visible = false
 		return
 	mount.visible = true
-	var fill_ratio: float = clampf(qty / maxf(1.0, max_u), 0.12, 1.0)
-	var want_parcels: int = clampi(int(ceilf(fill_ratio * 5.0)), 1, 5)
-	if bool(veh_node.get_meta("is_handcart", false)):
-		want_parcels = mini(want_parcels, 3)
-	var cur_sig: String = "%s|%d" % [good_id, want_parcels]
-	if str(mount.get_meta("cargo_sig", "")) != cur_sig:
-		for ch: Node in mount.get_children():
-			ch.free()
-		var offsets: Array[Vector3] = [
-			Vector3(0.0, 0.0, 0.0),
-			Vector3(-0.24, 0.0, 0.22),
-			Vector3(0.24, 0.0, -0.20),
-			Vector3(-0.20, 0.0, -0.24),
-			Vector3(0.04, 0.24, 0.02),
-		]
-		for pi_c: int in range(want_parcels):
-			var pnode: Node3D = item_catalog.call("instantiate_item_prop", good_id, 0.86 if want_parcels > 1 else 0.94) as Node3D
-			pnode.position = offsets[pi_c]
-			pnode.rotation.y = float(pi_c) * 0.65
-			mount.add_child(pnode)
-		mount.set_meta("cargo_sig", cur_sig)
+	# the load as the catalog draws an amount (godot/krator/CARGO.md): its real kilograms as full-size parcels (each holding
+	# what it holds), the pieces of a stack or a bin's heap, on the cart's own bed; never a smaller prop for a smaller load
+	var load_kg: float = qty * SkywatchItemCatalogScript.get_item_unit_kg(good_id)
+	var hand: bool = bool(veh_node.get_meta("is_handcart", false))
+	var cargo: Node3D = mount.get_node_or_null("Cargo") as Node3D
+	if cargo == null or str(cargo.get_meta("krator_good", "")) != good_id:
+		if cargo != null:
+			cargo.free()
+		cargo = item_catalog.call("instantiate_cargo", good_id, load_kg, "", cargo_bed_opts(hand, wagon)) as Node3D
+		cargo.name = "Cargo"
+		mount.add_child(cargo)
+	else:
+		item_catalog.call("sync_cargo", cargo, load_kg)
 
 
 func _build_embodiment_multimeshes() -> void:
@@ -7625,6 +7639,9 @@ func _build_embodiment_multimeshes() -> void:
 			# heavier than a weak one's (the beasts' carts keep the cart's own limit)
 			ct["puller_strength"] = drover_strength(ki)
 			ct["cap_kg"] = maxf(60.0, KInventory.pull_cap_kg(drover_strength(ki), CART_ROLLING) - HANDCART_TARE_KG)
+			# and only what its box holds: a hand cart is not a donkey cart's bed
+			ct["cap_m3"] = HANDCART_CAP_M3
+			ct["is_handcart"] = true
 		var c_rec: Dictionary = {
 			"id": str(ct["id"]),
 			"name": "%s (%s)" % [str(ct["name"]), str(ps[2])],
@@ -8147,8 +8164,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				cyaw_c = float((cn.get_meta("wheeled") as Dictionary).get("yaw", cyaw_c))
 				fwd_c = Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
 				right_c = Vector3(-cos(cyaw_c), 0.0, sin(cyaw_c))
-			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)))) if str(ct["good"]) != "" else 16.0
-			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]), c_max_u)
+			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]))
 		var d_pos: Vector3
 		if is_hand:
 			d_pos = cpos + fwd_c * (1.24 if is_mv else 1.05) + right_c * (0.0 if is_mv else 0.55)
@@ -8221,7 +8237,8 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				var wn := u_nodes[wagon_k] as Node3D
 				_step_vehicle_rig_and_beast(wn, w_p, wyaw, is_cv_mv, dt, viewer_pos)
 				var wg_show: String = str(cv["good"]) if str(cv["state"]) == "outbound" else str(wagon_goods[wagon_k])
-				_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]), 32.0)
+				# each wagon carries its share of the load
+				_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]) / float(CARAVAN_WAGONS), true)
 			var escort_p: Vector3 = w_p + right_w * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_w * 1.55
 			escort_p.y = _snap_vehicle_ground_y(escort_p)
 			if use_rigged_caravaneers:

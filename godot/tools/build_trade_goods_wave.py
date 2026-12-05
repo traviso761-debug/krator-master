@@ -11,6 +11,10 @@ follows the same contract as the 93 before it: 1 unit = 1 m, +Y up, +Z the front
 the span exactly the target [W, D, H], Socket_Emblem/Seal/Flourish (+ the _Front/_Top/_Tie names) ray-snapped onto the
 surface, 1K albedo and 512 normal + ORM sampled from core/materials/library, TEXCOORD_0/1 and tangents.
 
+How an amount shows (godot/krator/CARGO.md): every prop is parcels (counted whole) unless it is written here as a Stack
+(base, pieces at slots in fill order: copper, tin, brick, timber, peat, ship-timber) or a Storage (bin and heap: coal).
+Those are built at their natural size and also write their parts and godot/data/props/trade/cargo_amounts.json.
+
 Batches written so far:
   OIL  cookingoil: food oil (sesame, nut and seed oil) in glazed stoneware jars, crated. Kept apart from petroleum (the
        Geomancers' crude and naphtha, `petroleum_naphtha_drum`, a riveted metal drum): the simulation split `oil` into
@@ -22,6 +26,7 @@ Batches written so far:
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -144,9 +149,140 @@ def _socks(front, top, tie, front_nrm=(0.0, 0.0, 1.0)):
     return B._std_sockets(front_xyz=front, top_xyz=top, tie_xyz=tie, front_nrm=front_nrm, include_short_aliases=True)
 
 
+# ---------------------------------------------------------------- how an amount is drawn (godot/krator/CARGO.md)
+# Every cargo prop shows its amount one of three ways; the game never scales a prop to mean "less":
+#   parcels  (the default) the whole prop is one parcel: an amount is a count of full-size parcels (kegs, sacks, crates)
+#   stack    counted pieces (ingots, planks, bricks, turves): the prop is a base and one piece laid at slots in fill
+#            order, so an amount is how many slots are filled. Writes <prop>__base.glb, <prop>__piece[N].glb
+#   storage  loose bulk in a bin (coal): the bin stays, the heap in it rises with the amount. Writes <prop>__bin.glb and
+#            <prop>__heap.glb; the heap's height is scaled from the bin floor
+# The rules go to godot/data/props/trade/cargo_amounts.json, keyed by prop; a prop not in it is parcels.
+AMOUNTS_JSON = "cargo_amounts.json"
+
+
+def _copy_into(dst: PropMeshBuilder, src: PropMeshBuilder, rot: Optional[np.ndarray] = None, offset=None) -> None:
+    for tile in src._pos:
+        dst.add_raw(tile, np.vstack(src._pos[tile]), np.vstack(src._nrm[tile]), np.vstack(src._uv[tile]),
+                    np.concatenate(src._idx[tile]), rot=rot, offset=offset)
+
+
+def _volume(mb: PropMeshBuilder) -> float:
+    """the enclosed volume (m3) of a builder's closed parts (divergence theorem; add_raw winds them outward)"""
+    v = 0.0
+    for tile in mb._pos:
+        p = np.vstack(mb._pos[tile]).astype(np.float64)
+        t = np.concatenate(mb._idx[tile]).reshape(-1, 3)
+        v += float(np.einsum("ij,ij->i", p[t[:, 0]], np.cross(p[t[:, 1]], p[t[:, 2]])).sum()) / 6.0
+    return abs(v)
+
+
+# what a unit of each prop holds, real: a stack's piece is the good itself (its mass = its volume x the solid's density);
+# a parcel or bin holds `holds_m3` of room (the good's packed density fills it) up to `holds_kg` (what it can bear)
+SOLID_KG_M3 = {"copper": 8960.0, "tin": 7300.0, "brick": 1800.0, "plank": 700.0, "spar": 520.0, "peat": 400.0}
+PARCEL_HOLDS = {
+    # prop: (holds_m3, holds_kg): measured off the prop's own inside (jars, keg bores, sack, crate floor x depth)
+    "cookingoil_jar_crate": (0.026, 40.0),            # four jars of about 6.5 L
+    "refractory_fireclay_crucible_crate": (0.014, 30.0),  # three crucibles and two tuyeres, as fired ware
+    "catch_alkali_natron_keg": (0.033, 60.0),         # the keg's bore: 0.33 m across, 0.38 m deep
+    "zinc_brass_spelter_bar_crate": (0.020, 110.0),   # the crate's floor x the bars' depth
+    "corned_gunpowder_hazard_keg": (0.024, 40.0),     # a small powder keg (a full one is 45 kg)
+    "washed_silica_cullet_sack": (0.024, 50.0),       # the sack, rolled down at the mouth
+    "potters_clay_pug_bale": (0.025, 60.0),           # six pugs under the cloth
+}
+
+
+def _only_tile(mb: PropMeshBuilder, st=None) -> PropMeshBuilder:
+    """a piece without its dunnage (the stickers under a plank are packing, not the good)"""
+    out = PropMeshBuilder(mb.name + "__good")
+    for tile in mb._pos:
+        if tile == "timber_stave":
+            continue
+        out.add_raw(tile, np.vstack(mb._pos[tile]), np.vstack(mb._nrm[tile]), np.vstack(mb._uv[tile]), np.concatenate(mb._idx[tile]))
+    return out
+
+
+def _bounds(*mbs: PropMeshBuilder) -> Tuple[np.ndarray, np.ndarray]:
+    pts = np.vstack([np.vstack(v) for mb in mbs for v in mb._pos.values()])
+    return pts.min(axis=0), pts.max(axis=0)
+
+
+def _edge_sockets(mb: PropMeshBuilder):
+    """the three packaging sockets on a part's own faces (front middle, top middle, front right), unsnapped"""
+    lo, hi = _bounds(mb)
+    ym = 0.5 * (lo[1] + hi[1])
+    out = B._std_sockets(front_xyz=(0.0, ym, float(hi[2])), top_xyz=(0.0, float(hi[1]), 0.0),
+                         tie_xyz=(0.7 * float(hi[0]), ym, float(hi[2])), include_short_aliases=True)
+    for s in out:
+        s.snap_to_mesh = False
+    return out
+
+
+class Stack:
+    """a stack-mode prop: an optional base, piece variants laid at slots (x, y, z, yaw, variant) in fill order, and
+    extras (ties, bands) drawn only on the full prop. Built at its natural size (no envelope scaling), so the pieces the
+    game lays one by one are the full prop's own"""
+
+    def __init__(self, name: str, n_variants: int = 1, solid: str = "") -> None:
+        self.name = name
+        self.solid = solid
+        self.base = PropMeshBuilder(name + "__base")
+        self.pieces = [PropMeshBuilder(f"{name}__piece" + ("" if v == 0 else str(v))) for v in range(n_variants)]
+        self.extras = PropMeshBuilder(name + "__extras")
+        self.slots: List[Tuple[float, float, float, float, int]] = []
+
+    def slot(self, x: float, y: float, z: float, yaw: float = 0.0, variant: int = 0) -> None:
+        self.slots.append((x, y, z, yaw, variant))
+
+    def assemble(self) -> PropMeshBuilder:
+        m = PropMeshBuilder(self.name)
+        _copy_into(m, self.base)
+        for (x, y, z, yaw, v) in self.slots:
+            _copy_into(m, self.pieces[v], rot=B._rot_y(yaw), offset=(x, y, z))
+        _copy_into(m, self.extras)
+        return m
+
+
+class Storage:
+    """a storage-mode prop: a bin and the heap of loose goods in it (the heap scaled in height from `floor`)"""
+
+    def __init__(self, name: str, floor: float, room: Tuple[float, float, float], holds_kg: float) -> None:
+        self.name = name
+        self.bin = PropMeshBuilder(name + "__bin")
+        self.heap = PropMeshBuilder(name + "__heap")
+        self.floor = floor
+        self.room = room          # the bin's inside, level full (W, D, H m): what it holds is that volume of the good
+        self.holds_kg = holds_kg
+
+    def assemble(self) -> PropMeshBuilder:
+        m = PropMeshBuilder(self.name)
+        _copy_into(m, self.bin)
+        _copy_into(m, self.heap)
+        return m
+
+
+def _natural(m: PropMeshBuilder, socks_fn) -> Tuple[Tuple[float, float, float], list, np.ndarray]:
+    """normalise `m` at its own size (centred, min_y 0); returns (W, D, H), the snapped sockets and the shift applied"""
+    lo, hi = _bounds(m)
+    span = hi - lo
+    shift = np.array([0.5 * (lo[0] + hi[0]), lo[1], 0.5 * (lo[2] + hi[2])], np.float32)
+    wdh = (float(span[0]), float(span[2]), float(span[1]))
+    sk = m.normalize_to_envelope(wdh, socks_fn(wdh))
+    return wdh, sk, shift
+
+
+def _shifted(mb: PropMeshBuilder, shift: np.ndarray, name: str) -> PropMeshBuilder:
+    out = PropMeshBuilder(name)
+    _copy_into(out, mb, offset=-shift)
+    return out
+
+
 # ---------------------------------------------------------------- the props
-def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder, list]]:
+def build_props():
+    """the props: (name, (W, D, H), builder, sockets) each; the stack and storage parts as (name, builder, sockets); the
+    amount rules {prop: rule} for cargo_amounts.json"""
     props = []
+    stacks: List[Tuple[Stack, object]] = []
+    storages: List[Tuple[Storage, object]] = []
 
     # cookingoil_jar_crate: four glazed stoneware oil jars, stoppered with a cloth cap tied at the neck, oil run down one
     # shoulder, in a low slatted crate on a straw bed. Ceramic and wood, a food vessel: nothing like the naphtha drum.
@@ -176,28 +312,31 @@ def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder
     props.append(("cookingoil_jar_crate", (0.50, 0.42, 0.36), m, sk))
 
     # naval_spar_ship_timber_cradle: three debarked spar logs on two notched chocks, chained down
-    m = PropMeshBuilder("naval_spar_ship_timber_cradle")
-    L = 0.62
+    # stack: the chocks are the base, a spar the piece (two below, one in the saddle), the iron bands only when full
+    st = Stack("naval_spar_ship_timber_cradle", solid="spar")
+    L, r = 0.612, 0.074
     for sx in (-0.21, 0.21):
-        m.add_box("timber_stave", (0.07, 0.07, 0.44), center=(sx, 0.035, 0.0))
-    logs = ((-0.105, 0.07 + 0.075, 0.075), (0.105, 0.07 + 0.075, 0.075), (0.0, 0.07 + 0.075 + 0.128, 0.072))
-    for k, (z, y, r) in enumerate(logs):
-        m.add_cylinder("spar_wood", r * 0.96, r, L, n_seg=14, axis="x", center=(0.0, y, z), cap_bot=False, cap_top=False)
-        for sx in (-1.0, 1.0):
-            m.add_cylinder("spar_endgrain", r * (0.96 if sx < 0 else 1.0), r * (0.96 if sx < 0 else 1.0), 0.006, n_seg=14,
-                           axis="x", center=(sx * L * 0.5, y, z))
+        st.base.add_box("timber_stave", (0.07, 0.07, 0.44), center=(sx, 0.035, 0.0))
+    st.pieces[0].add_cylinder("spar_wood", r * 0.96, r, L, n_seg=14, axis="x", center=(0.0, r, 0.0))
+    for sx in (-1.0, 1.0):
+        rr = r * (0.96 if sx < 0 else 1.0)
+        st.pieces[0].add_cylinder("spar_endgrain", rr, rr, 0.006, n_seg=14, axis="x", center=(sx * L * 0.5, r, 0.0))
+    st.slot(0.0, 0.07, -0.105, 0.0)
+    st.slot(0.0, 0.07, 0.105, 0.0)
+    st.slot(0.0, 0.07 + 0.128, 0.0, math.pi)
     for sx in (-0.21, 0.21):
-        m.add_torus("oiled_iron", 0.205, 0.009, n_maj=22, n_min=5, axis="x", scale_xz=(1.0, 0.62), offset=(sx, 0.20, 0.0))
-    sk = m.normalize_to_envelope((0.62, 0.44, 0.36), _socks((0.0, 0.145, 0.22), (0.0, 0.36, 0.0), (0.21, 0.30, 0.10)))
-    props.append(("naval_spar_ship_timber_cradle", (0.62, 0.44, 0.36), m, sk))
+        st.extras.add_torus("oiled_iron", 0.18, 0.009, n_maj=22, n_min=5, axis="x", scale_xz=(0.96, 1.07), offset=(sx, 0.177, 0.0))
+    stacks.append((st, lambda w: _socks((0.0, 0.145, w[1] / 2), (0.0, w[2], 0.0), (0.21, 0.30, 0.10))))
 
     # coal_hopper_barge_basket: an iron-banded timber crib heaped with glossy coal (anthracite, not charcoal sticks)
-    m = PropMeshBuilder("coal_hopper_barge_basket")
+    # storage: the crib is the bin, the coal the heap
+    sto = Storage("coal_hopper_barge_basket", floor=0.02, room=(0.51, 0.39, 0.21), holds_kg=90.0)
     W, D, H = 0.56, 0.44, 0.24
-    _crate(m, "oak_keg", W, D, H, slats=3, post=0.04)
+    _crate(sto.bin, "oak_keg", W, D, H, slats=3, post=0.04)
     for y in (0.06, H - 0.03):
-        m.add_box("oiled_iron", (W + 0.004, 0.016, 0.006), center=(0.0, y, D * 0.5 + 0.002))
-        m.add_box("oiled_iron", (W + 0.004, 0.016, 0.006), center=(0.0, y, -D * 0.5 - 0.002))
+        sto.bin.add_box("oiled_iron", (W + 0.004, 0.016, 0.006), center=(0.0, y, D * 0.5 + 0.002))
+        sto.bin.add_box("oiled_iron", (W + 0.004, 0.016, 0.006), center=(0.0, y, -D * 0.5 - 0.002))
+    m = sto.heap
     m.add_box("coal_lump", (W - 0.05, H - 0.06, D - 0.05), center=(0.0, 0.03 + (H - 0.06) * 0.5, 0.0))
     rng = np.random.default_rng(311)
     for k in range(26):
@@ -208,8 +347,7 @@ def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder
         rr = float(rng.uniform(0.026, 0.046))
         m.add_ellipsoid("coal_lump", (rr, rr * 0.75, rr * 0.9), center=(x, y, z), n_seg=6, n_rings=3, wobble_seed=500 + k,
                         wobble_amp=0.28)
-    sk = m.normalize_to_envelope((0.56, 0.44, 0.36), _socks((0.0, 0.12, 0.222), (0.0, 0.33, 0.0), (0.26, 0.20, 0.20)))
-    props.append(("coal_hopper_barge_basket", (0.56, 0.44, 0.36), m, sk))
+    storages.append((sto, lambda w: _socks((0.0, 0.12, w[1] / 2), (0.0, w[2], 0.0), (0.26, 0.20, 0.20))))
 
     # refractory_fireclay_crucible_crate: straw-nested cream crucibles and two tuyere pipes
     m = PropMeshBuilder("refractory_fireclay_crucible_crate")
@@ -245,43 +383,52 @@ def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder
     props.append(("catch_alkali_natron_keg", (0.40, 0.40, 0.46), m, sk))
 
     # joinery_timber_plank_stack: sawn planks in three courses on stickers, two rope ties
-    m = PropMeshBuilder("joinery_timber_plank_stack")
+    # stack: two bearers the base; a plank the piece, four to a course, three courses on stickers; the ropes when full.
+    # The stickers between courses go with the course's first plank (a sticker pair as part of variant 1)
+    st = Stack("joinery_timber_plank_stack", n_variants=3, solid="plank")
     L = 0.62
-    y = 0.0
+    for sx in (-0.22, 0.22):
+        st.base.add_box("timber_stave", (0.04, 0.025, 0.40), center=(sx, 0.0125, 0.0))
+    st.pieces[0].add_box("plank_oak", (L, 0.055, 0.088), center=(0.0, 0.0275, 0.0))
+    st.pieces[1].add_box("hardwood_dark", (L - 0.012, 0.055, 0.088), center=(0.0, 0.0275, 0.0))
+    # variant 2: an oak plank carrying the course's stickers on its underside (laid first in each upper course)
+    st.pieces[2].add_box("plank_oak", (L, 0.055, 0.088), center=(0.0, 0.0275, 0.0))
+    for sx in (-0.22, 0.22):
+        st.pieces[2].add_box("timber_stave", (0.04, 0.025, 0.40), center=(sx, -0.0125, 0.15))
+    y = 0.025
     for course in range(3):
-        m.add_box("timber_stave", (0.04, 0.025, 0.40), center=(-0.22, y + 0.0125, 0.0))
-        m.add_box("timber_stave", (0.04, 0.025, 0.40), center=(0.22, y + 0.0125, 0.0))
-        y += 0.025
         for k in range(4):
-            tile = "plank_oak" if (k + course) % 3 else "hardwood_dark"
-            m.add_box(tile, (L - 0.012 * ((k + course) % 2), 0.055, 0.088), center=(0.0, y + 0.0275, -0.15 + 0.1 * k))
-        y += 0.055
+            v = 2 if (course > 0 and k == 0) else (0 if (k + course) % 3 else 1)
+            st.slot(0.0, y, -0.15 + 0.1 * k, 0.0, v)
+        y += 0.08
     for sx in (-0.14, 0.14):
-        m.add_torus("hemp_rope", 0.225, 0.008, n_maj=20, n_min=4, axis="x", scale_xz=(1.0, 0.72), offset=(sx, y * 0.5, 0.0))
-    sk = m.normalize_to_envelope((0.62, 0.42, 0.28), _socks((0.0, 0.14, 0.21), (0.0, 0.28, 0.0), (0.14, 0.22, 0.20)))
-    props.append(("joinery_timber_plank_stack", (0.62, 0.42, 0.28), m, sk))
+        st.extras.add_torus("hemp_rope", 0.2, 0.008, n_maj=20, n_min=4, axis="x", scale_xz=(0.66, 1.07), offset=(sx, 0.132, 0.0))
+    stacks.append((st, lambda w: _socks((0.0, 0.14, w[1] / 2), (0.0, w[2], 0.0), (0.14, 0.22, 0.20))))
 
     # footfall_malting_peat_bale: a corded brick-stack of cut turves, fibrous and dark
-    m = PropMeshBuilder("footfall_malting_peat_bale")
+    # stack: a turf the piece, cross-laid in courses of four on a hurdle of two laths
+    st = Stack("footfall_malting_peat_bale", solid="peat")
+    for sz in (-0.13, 0.13):
+        st.base.add_box("timber_stave", (0.46, 0.02, 0.05), center=(0.0, 0.01, sz))
+    st.pieces[0].add_box("peat_turf", (0.42, 0.075, 0.10), center=(0.0, 0.0375, 0.0))
     rng = np.random.default_rng(613)
     for course in range(4):
-        along_x = course % 2 == 0
-        for k in range(3):
-            jitter = float(rng.uniform(-0.008, 0.008))
-            if along_x:
-                m.add_box("peat_turf", (0.50, 0.075, 0.115), center=(jitter, 0.0375 + 0.08 * course, -0.125 + 0.125 * k))
+        for k in range(4):
+            j = float(rng.uniform(-0.008, 0.008))
+            b = -0.157 + 0.105 * k
+            if course % 2 == 0:
+                st.slot(j, 0.02 + 0.077 * course, b, 0.0)
             else:
-                m.add_box("peat_turf", (0.155, 0.075, 0.37), center=(-0.17 + 0.17 * k, 0.0375 + 0.08 * course, jitter))
+                st.slot(b, 0.02 + 0.077 * course, j, math.pi * 0.5)
     for sx in (-0.12, 0.12):
-        m.add_torus("hemp_rope", 0.21, 0.007, n_maj=20, n_min=4, axis="x", scale_xz=(0.8, 1.0), offset=(sx, 0.16, 0.0))
-    sk = m.normalize_to_envelope((0.52, 0.40, 0.34), _socks((0.0, 0.16, 0.20), (0.0, 0.34, 0.0), (0.12, 0.24, 0.19)))
-    props.append(("footfall_malting_peat_bale", (0.52, 0.40, 0.34), m, sk))
+        st.extras.add_torus("hemp_rope", 0.21, 0.007, n_maj=20, n_min=4, axis="x", scale_xz=(0.85, 1.05), offset=(sx, 0.17, 0.0))
+    stacks.append((st, lambda w: _socks((0.0, 0.16, w[1] / 2), (0.0, w[2], 0.0), (0.12, 0.24, 0.19))))
 
     # copper_ingot_oxhide_stack: oxhide ingots (the four-handled pillow shape) crossed on a timber pallet
-    m = PropMeshBuilder("copper_ingot_oxhide_stack")
+    st = Stack("copper_ingot_oxhide_stack", solid="copper")
     for sz in (-0.15, 0.0, 0.15):
-        m.add_box("timber_stave", (0.54, 0.03, 0.06), center=(0.0, 0.015, sz))
-    m.add_box("timber_stave", (0.54, 0.018, 0.40), center=(0.0, 0.039, 0.0))
+        st.base.add_box("timber_stave", (0.54, 0.03, 0.06), center=(0.0, 0.015, sz))
+    st.base.add_box("timber_stave", (0.54, 0.018, 0.40), center=(0.0, 0.039, 0.0))
     # the oxhide outline: a slab whose four sides bow inward, its corners drawn out into the four carrying lugs
     hx, hz, sag, lug = 0.21, 0.135, 0.03, 0.022
     hide = []
@@ -297,14 +444,11 @@ def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder
     for t in np.linspace(-1.0, 1.0, 9)[1:-1]:
         hide.append((hx * t, -hz + sag * math.cos(0.5 * math.pi * t)))
     hide.append((hx + lug, -hz - lug * 0.8))
-    y = 0.048
-    for course in range(5):
-        rot = B._rot_y(0.10 * (course % 2) - 0.05)
-        m.add_polygon_extrusion("copper_cast", hide, 0.0, 0.028, bevel=0.004,
-                                rot=rot @ B._rot_x(-math.pi * 0.5), offset=(0.004 * (course % 2), y, 0.0))
-        y += 0.030
-    sk = m.normalize_to_envelope((0.56, 0.42, 0.22), _socks((0.0, 0.10, 0.21), (0.0, 0.22, 0.0), (0.24, 0.05, 0.19)))
-    props.append(("copper_ingot_oxhide_stack", (0.56, 0.42, 0.22), m, sk))
+    # stack: an oxhide ingot the piece, six laid one on another, each turned a little on the one below
+    st.pieces[0].add_polygon_extrusion("copper_cast", hide, 0.0, 0.028, bevel=0.004, rot=B._rot_x(-math.pi * 0.5))
+    for course in range(6):
+        st.slot(0.004 * (course % 2), 0.048 + 0.030 * course, 0.0, 0.10 * (course % 2) - 0.05)
+    stacks.append((st, lambda w: _socks((0.0, 0.10, w[1] / 2), (0.0, w[2], 0.0), (0.24, 0.05, 0.19))))
 
     # zinc_brass_spelter_bar_crate: a low heavy crate of blue-grey spelter bars, a few sphalerite lumps in the corner
     m = PropMeshBuilder("zinc_brass_spelter_bar_crate")
@@ -378,46 +522,87 @@ def build_props() -> List[Tuple[str, Tuple[float, float, float], PropMeshBuilder
     props.append(("potters_clay_pug_bale", (0.48, 0.38, 0.26), m, sk))
 
     # jimjam_silt_brick_pallet: red and yellow flood-silt bricks cross-stacked on skids, one strap
-    m = PropMeshBuilder("jimjam_silt_brick_pallet")
-    # a square cube of bricks (two long by four wide), each course turned a quarter on the one below, so the stack locks
+    # stack: a square cube of bricks (two long by four wide), each course turned a quarter on the one below, so the stack
+    # locks; a brick the piece (red, and the odd yellow one), the straps when full
+    st = Stack("jimjam_silt_brick_pallet", n_variants=2, solid="brick")
     for sz in (-0.17, 0.17):
-        m.add_box("timber_stave", (0.48, 0.035, 0.06), center=(0.0, 0.0175, sz))
-    m.add_box("timber_stave", (0.48, 0.015, 0.46), center=(0.0, 0.0425, 0.0))
-    y = 0.05
+        st.base.add_box("timber_stave", (0.48, 0.035, 0.06), center=(0.0, 0.0175, sz))
+    st.base.add_box("timber_stave", (0.48, 0.015, 0.46), center=(0.0, 0.0425, 0.0))
     bl, bw, bh, gap = 0.22, 0.105, 0.062, 0.004
+    st.pieces[0].add_box("brick_red", (bl, bh, bw), center=(0.0, bh * 0.5, 0.0))
+    st.pieces[1].add_box("brick_yellow", (bl, bh, bw), center=(0.0, bh * 0.5, 0.0))
+    y = 0.05
     pitch_l, pitch_w = bl + gap, bw + gap
     rng = np.random.default_rng(2207)
     for course in range(4):
         for i in range(2):
             for j in range(4):
-                tile = "brick_yellow" if rng.uniform() < 0.22 else "brick_red"
+                v = 1 if rng.uniform() < 0.22 else 0
                 a = (i - 0.5) * pitch_l
                 b = (j - 1.5) * pitch_w
                 if course % 2 == 0:
-                    m.add_box(tile, (bl, bh, bw), center=(a, y + bh * 0.5, b))
+                    st.slot(a, y, b, 0.0, v)
                 else:
-                    m.add_box(tile, (bw, bh, bl), center=(b, y + bh * 0.5, a))
+                    st.slot(b, y, a, math.pi * 0.5, v)
         y += bh + gap
     for sx in (-0.12, 0.12):
-        m.add_torus("rawhide_lash", 0.17, 0.006, n_maj=22, n_min=4, axis="x", scale_xz=(0.81, 1.34),
-                    offset=(sx, 0.05 + 2.0 * (bh + gap), 0.0))
-    sk = m.normalize_to_envelope((0.48, 0.48, 0.34), _socks((0.0, 0.18, 0.24), (0.0, 0.34, 0.0), (0.12, 0.10, 0.24)))
-    props.append(("jimjam_silt_brick_pallet", (0.48, 0.48, 0.34), m, sk))
+        st.extras.add_torus("rawhide_lash", 0.17, 0.006, n_maj=22, n_min=4, axis="x", scale_xz=(0.81, 1.34),
+                            offset=(sx, 0.05 + 2.0 * (bh + gap), 0.0))
+    stacks.append((st, lambda w: _socks((0.0, 0.18, w[1] / 2), (0.0, w[2], 0.0), (0.12, 0.10, w[1] / 2))))
 
     # stamped_tin_pig_bundle: bright cast tin pigs, wire-bound in a stack, a rawhide carry loop
-    m = PropMeshBuilder("stamped_tin_pig_bundle")
+    # stack: a tin pig the piece, four then three then four, on two battens; the wire binding and carry loop when full
+    st = Stack("stamped_tin_pig_bundle", solid="tin")
+    for sx in (-0.13, 0.13):
+        st.base.add_box("timber_stave", (0.05, 0.03, 0.34), center=(sx, 0.015, 0.0))
+    st.pieces[0].add_trapezoid_prism("tin_pig", (0.42, 0.072), (0.38, 0.052), 0.05, center=(0.0, 0.025, 0.0))
     for course in range(3):
         n = 4 - (course % 2)
         for k in range(n):
-            z = (-0.12 + 0.08 * k) + (0.04 if n == 3 else 0.0)
-            m.add_trapezoid_prism("tin_pig", (0.42, 0.072), (0.38, 0.052), 0.05, center=(0.0, 0.025 + 0.052 * course, z))
+            st.slot(0.0, 0.03 + 0.052 * course, (-0.12 + 0.08 * k) + (0.04 if n == 3 else 0.0), 0.0)
     for x in (-0.13, 0.13):
-        m.add_torus("tin_pewter", 0.17, 0.004, n_maj=20, n_min=4, axis="x", scale_xz=(0.55, 1.0), offset=(x, 0.08, 0.0))
-    m.add_torus("rawhide_lash", 0.07, 0.008, n_maj=14, n_min=4, axis="z", arc0=0.0, arc1=math.pi, offset=(0.0, 0.156, 0.0))
-    sk = m.normalize_to_envelope((0.44, 0.34, 0.24), _socks((0.0, 0.08, 0.17), (0.0, 0.17, 0.0), (0.13, 0.12, 0.17)))
-    props.append(("stamped_tin_pig_bundle", (0.44, 0.34, 0.24), m, sk))
+        st.extras.add_torus("tin_pewter", 0.17, 0.004, n_maj=20, n_min=4, axis="x", scale_xz=(0.62, 1.05), offset=(x, 0.11, 0.0))
+    st.extras.add_torus("rawhide_lash", 0.07, 0.008, n_maj=14, n_min=4, axis="z", arc0=0.0, arc1=math.pi, offset=(0.0, 0.186, 0.0))
+    stacks.append((st, lambda w: _socks((0.0, 0.08, w[1] / 2), (0.0, w[2], 0.0), (0.13, 0.12, w[1] / 2))))
 
-    return props
+    # the stacks and stores: the full prop at its natural size, and its parts in the full prop's frame
+    parts: List[Tuple[str, PropMeshBuilder, list]] = []
+    rules: Dict[str, dict] = {}
+    for st, socks_fn in stacks:
+        full = st.assemble()
+        wdh, sk, shift = _natural(full, socks_fn)
+        props.append((st.name, wdh, full, sk))
+        # a piece is the good itself: its mass is its volume of the solid (the stickers a plank carries are not timber sold)
+        rule: dict = {"mode": "stack", "pieces": [p.name for p in st.pieces], "slots": [],
+                      "piece_kg": [round(_volume(_only_tile(p, st)) * SOLID_KG_M3[st.solid], 3) for p in st.pieces]}
+        if st.base._pos:
+            base = _shifted(st.base, shift, st.name + "__base")
+            parts.append((base.name, base, _edge_sockets(base)))
+            rule["base"] = base.name
+        for pc in st.pieces:
+            parts.append((pc.name, pc, []))
+        for (x, y, z, yaw, v) in st.slots:
+            rule["slots"].append([round(x - float(shift[0]), 5), round(y - float(shift[1]), 5), round(z - float(shift[2]), 5),
+                                  round(yaw, 5), v])
+        rules[st.name] = rule
+    for sto, socks_fn in storages:
+        full = sto.assemble()
+        wdh, sk, shift = _natural(full, socks_fn)
+        props.append((sto.name, wdh, full, sk))
+        bin_ = _shifted(sto.bin, shift, sto.name + "__bin")
+        heap = _shifted(sto.heap, shift, sto.name + "__heap")
+        lo, hi = _bounds(bin_)
+        # the bin's sockets: the emblem on its front, the seal on a corner post's head (not over the heap), the tie aside
+        bsk = B._std_sockets(front_xyz=(0.0, 0.5 * float(hi[1]), float(hi[2])), top_xyz=(0.88 * float(hi[0]), float(hi[1]), 0.88 * float(hi[2])),
+                             tie_xyz=(0.7 * float(hi[0]), 0.5 * float(hi[1]), float(hi[2])), include_short_aliases=True)
+        for s in bsk:
+            s.snap_to_mesh = False
+        parts += [(bin_.name, bin_, bsk), (heap.name, heap, [])]
+        rules[sto.name] = {"mode": "storage", "bin": bin_.name, "heap": heap.name, "floor": round(sto.floor - float(shift[1]), 5),
+                           "holds_m3": round(sto.room[0] * sto.room[1] * sto.room[2], 5), "holds_kg": sto.holds_kg}
+    for pname, (m3, kg) in PARCEL_HOLDS.items():
+        rules[pname] = {"mode": "parcels", "holds_m3": m3, "holds_kg": kg}
+    return props, parts, rules
 
 
 def main() -> None:
@@ -428,7 +613,7 @@ def main() -> None:
     B.OUT_TRADE_DIR.mkdir(parents=True, exist_ok=True)
     tile_lib = B.synthesize_tile_library()
     register_wave_tiles(tile_lib)
-    specs = build_props()
+    specs, parts, rules = build_props()
     names = [s[0] for s in specs]
     assert sorted(names) == sorted(GOODS.values()), f"the props and GOODS differ: {sorted(set(names) ^ set(GOODS.values()))}"
     fails = []
@@ -453,9 +638,33 @@ def main() -> None:
             bad = [t for t in mb._pos if any(s in t for s in ("iron", "steel"))]
             if bad:
                 fails.append(f"{pname}: ferrous tiles {bad}")
+    # the stack and storage parts, in their full prop's frame (pieces in their own: slot origin, bottom at y 0)
+    for pname, mb, sockets in parts:
+        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
+        print(f"        {pname + '.glb':<42} {tris:>5} tris  {nbytes / 1024.0:6.1f} KB")
+        if tris < 8:
+            fails.append(f"{pname}: {tris} tris")
+        if pname.endswith(("__base", "__bin")) and bmin[1] < -5e-4:
+            fails.append(f"{pname}: below the ground ({bmin[1]:.4f})")
+    for pname, rule in rules.items():
+        wdh = next(s[1] for s in specs if s[0] == pname)
+        for sl in rule.get("slots", []):
+            if abs(sl[0]) > wdh[0] / 2 + 1e-3 or abs(sl[2]) > wdh[1] / 2 + 1e-3 or not (-1e-3 <= sl[1] <= wdh[2]):
+                fails.append(f"{pname}: slot {sl} outside the prop")
     if fails:
         raise SystemExit("build_trade_goods_wave: FAILED\n  " + "\n  ".join(fails))
-    print(f"build_trade_goods_wave: {len(specs)} props written to {B.OUT_TRADE_DIR}")
+    # the amount rules, merged into the shared file (other builders and older props add theirs; a prop not listed is drawn
+    # as parcels and must have a container spec saying what it holds)
+    jp = B.OUT_TRADE_DIR / AMOUNTS_JSON
+    doc = json.loads(jp.read_text(encoding="utf-8")) if jp.exists() else {}
+    doc.setdefault("about", "What each cargo prop holds and how it shows an amount: godot/krator/CARGO.md")
+    doc.setdefault("props", {}).update(rules)
+    doc["props"] = dict(sorted(doc["props"].items()))
+    with open(jp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, indent=1)
+        fh.write("\n")
+    print(f"build_trade_goods_wave: {len(specs)} props and {len(parts)} parts written to {B.OUT_TRADE_DIR}; "
+          f"{len(rules)} amount rules in {AMOUNTS_JSON}")
 
 
 if __name__ == "__main__":

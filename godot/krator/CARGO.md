@@ -1,0 +1,90 @@
+# Goods: real storage, real logistics, drawn as they are
+
+The standard for every build that holds, moves or shows goods: carts, caravans, ships, stalls, stores, moot tables
+(owner, 2026-12-04). Two rules:
+
+1. **Every good is a mass with a bulk density, and everything that holds it has a real capacity.** A container holds
+   `min(holds_kg, holds_m3 x the good's kg_m3)`; a store holds what its drawn containers and floor hold; a cart, wagon
+   or ship what its bed, hold and draught allow. Nothing is abstracted into a box of infinite holding: no store, chest,
+   bay or hold whose stock is not bounded by the containers drawn for it.
+2. **A prop is never scaled to mean "less".** An amount is drawn as full-size units on a bed: fewer parcels, fewer
+   pieces of a stack, a lower heap in an unchanged bin.
+
+```gdscript
+var cat := KratorItemCatalog.shared()
+var bed := {"bed": Vector2(1.1, 0.9), "height": 0.86}        # the cart's floor (W, D) and load depth, metres
+var most := cat.cargo_bed_kg(good, bed["bed"], 1, bed["height"])   # the most of `good` this bed takes, kg
+var cargo := cat.instantiate_cargo(good, kg, culture, bed)
+mount.add_child(cargo)
+...
+cat.sync_cargo(cargo, new_kg)   # rebuilds units only when their count changes; a heap follows every change
+```
+
+- `good`: a trade good (`openworld/trade-gemini.json`'s ids, `cookingoil`, `petroleum`: `CANONICAL_TRADE_GOOD_MAP`),
+  an item the catalog's specs list (Skywatch's `rice`, `salt`...), or a trade prop's own id.
+- `kg`: the amount. The sim's ledger is in units or kilograms; a page converts with the good's unit mass
+  (`good_unit_kg`, or Skywatch's `get_item_unit_kg`) and passes kilograms.
+- opts: `bed` (W, D in metres), `height` (the load's depth: parcels and stacked pallets go in as many layers as it
+  takes; open bins do not stack), `layers` (a fixed layer count instead), `count` (that many full units, the amount
+  ignored: a fixed deal, as on Skywatch's moot slabs).
+- **The vehicle's limit is the bed.** A load is bounded by the vehicle's mass and volume limits *and* by
+  `cargo_bed_kg`: a load the bed cannot show is a load the vehicle cannot carry. More than the bed takes is drawn as
+  the bed full, and the rest is an **overflow**: `push_warning` once, and `cargo_overflow_kg` on the node. An overflow
+  is an error the sim must not make, not a picture to fudge.
+- A good that is not cargo (`"moves"` in the map: `mounts` walk, `ship-hulls` float) is refused with `push_error`.
+- A prop that says nothing about what it holds (no rule, no container spec) holds 0 kg, and `instantiate_cargo`
+  says so with `push_error`. The fix is to give it its holds, never a guess.
+
+## The goods map
+
+`CANONICAL_TRADE_GOOD_MAP` (`godot/krator/item_catalog.gd`): each good has `kg_m3` (its packed bulk density, as shipped
+in its packaging: oil 850-920, copper as ingots 5000, wool 300) and, for a good counted in units (a book, a bale of
+spice, a brick), `unit_kg`: a parcel holds whole units only. A new good gets both before it gets a prop.
+
+## The three modes
+
+Each cargo prop has one, from `godot/data/props/trade/cargo_amounts.json` (written by the prop builders, and by hand for
+older props). A prop not listed there is **parcels**, and must then have a container spec (`BASE_CONTAINER_SPECS`:
+`cap_m3`, `cap_kg`) saying what it holds.
+
+| Mode | A unit is | It holds | Less of it is | For |
+|---|---|---|---|---|
+| parcels | the whole prop | `holds_m3` x density, up to `holds_kg` | fewer whole props | kegs, jars, sacks, drums, crates, bales |
+| stack | a base and pieces at slots, in fill order | each piece its own mass (`piece_kg`: its volume x the solid's density) | the last unit has only the pieces its mass needs (goods are not cut) | ingots, sheets, planks, spars, bricks, turves, paper, cloth bolts, hides |
+| storage | a bin and the heap in it | `holds_m3` x density, up to `holds_kg` | the last bin's heap stands lower (height scaled from the bin's floor); the bin never changes | coal, sand, ore, salt, grain in bulk: anything loose |
+
+A store's contents shown inside a storage container (`instantiate_storage_container`) are a sample of each good it
+holds, all at `STORE_SAMPLE_SCALE`. That is a label, not a stock: the store's real stock must still be bounded by the
+containers drawn for it (see the audit below).
+
+## Writing a stack or a store (the prop builders)
+
+`godot/tools/build_trade_goods_wave.py` has the pattern: `Stack(name, n_variants, solid)` with a `base`, its `pieces`
+and `slot(x, y, z, yaw, variant)` calls in the order a loader lays them (bottom course first), and `extras` (ties,
+bands) that only the full prop carries; each piece's mass is its mesh volume x `SOLID_KG_M3[solid]`.
+`Storage(name, floor, room, holds_kg)` with a `bin` and a `heap`; a parcel prop's holds go in `PARCEL_HOLDS`, measured
+off its inside. The builder assembles the full prop at its natural size (no envelope scaling, so the pieces the game
+lays are the full prop's own), writes `<prop>__base.glb`, `<prop>__piece[N].glb` or `<prop>__bin.glb`,
+`<prop>__heap.glb`, and merges the rule into `cargo_amounts.json`. Until all of a rule's parts are on disk the good is
+drawn as parcels.
+
+Tests: `godot/tests/cargo_amount_test.gd` (headless: every cargo good has a density and real holds; pieces by mass;
+overflow; the Skywatch beds); pictures: `godot/tests/cargo_amount_shots.gd`.
+
+## Where it is used, and what still breaks the rule (2026-12-04)
+
+- **Skywatch**: cart and caravan loads (`_sync_vehicle_cargo_prop`), bounded by the beds (`CART_BED`, `HANDCART_BED`,
+  `WAGON_BED`: `_load_max_units`); a hand cart has its own box (`HANDCART_CAP_M3`), not a donkey cart's bed; a
+  caravan's outbound load is bounded by its three wagons; the moot slabs' offers (`count: 2`).
+  Still breaking the rule: a store's `bay_count` (up to 24 bays of stock) is drawn as at most 3 containers
+  (`instantiate_storage_container`'s `clampi(bay_count, 1, 3)`); stores show one sample per good; an inbound caravan's
+  wagons show their convoy's other goods at the convoy good's quantity.
+- **Not drawn by amount yet**: the pages that place a fixed trade prop as set dressing (Gihon, Lightwall, Qiblai,
+  Strongbow, the Xanadu march post, Erewhon's interiors, Deep Ward) hold no stock and need none. `party_yard.gd`'s
+  `copies` and `sim_crowd.gd`'s deposit piles (capped at 6) count whole props but not kilograms. `caravan_spawner.gd`'s
+  Empty/Half/Full states and the ride cars' `Slot_Cargo` are baked, driven by no sim. The sims that track cargo without
+  drawing it (the Battered Port's ships, Oidong's monastery economy, the isle sim, Esper, Deep Ward) must bound their
+  holds by real capacities and draw through `instantiate_cargo` when they draw.
+- **Props too small for the good**: `joinery_timber_plank_stack` (0.62 m planks) and `naval_spar_ship_timber_cradle`
+  (0.6 m spars) are miniatures: a cart bed takes 75 kg of planks and 31 kg of ship timber. Real timber is 2-6 m long
+  and goes on a long bed, a wagon or a drag.
