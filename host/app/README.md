@@ -85,8 +85,8 @@ Rerun `build_linux.py` after changing `krator_gallery.py`.
 ## Build the exe
 
 ```
-pip install pyinstaller
-python host/app/build_exe.py          # writes host/app/dist/KratorGallery.exe, about 15 MB
+pip install pyinstaller numpy pillow scipy
+python host/app/build_exe.py          # writes host/app/dist/KratorGallery.exe, about 60 MB (numpy, Pillow, scipy inside)
 ```
 
 `build/` and `dist/` are not committed. The exe bundles the whole standard library because it stands in for

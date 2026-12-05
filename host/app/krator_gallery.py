@@ -84,6 +84,10 @@ def run_script(path, args):
             return e.code or 0
         print(e.code, file=sys.stderr)
         return 1
+    except BaseException:   # as python.exe would: the traceback to stderr and exit 1, not the frozen exe's error dialog,
+        import traceback    # which waits for a click and stops the whole update (a build that imports a missing module)
+        traceback.print_exc()
+        return 1
     return 0
 
 
