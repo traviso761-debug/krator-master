@@ -1,6 +1,6 @@
 extends SceneTree
-## The ability bar and the test wizard (krator/combat/kcombat_abilities.gd, krator/party/ability_bar.gd, kparty_combat
-## fire_arm / use_move / use_guard, party_yard's make_test_wizard and Space), headless:
+## The ability bar and the Bus Wizard, the yard's test wizard (krator/combat/kcombat_abilities.gd, krator/party/ability_bar.gd,
+## kparty_combat fire_arm / use_move / use_guard, party_yard's make_bus_wizard and Space), headless:
 ##   <godot> --headless --path godot --script res://tests/abilities_test.gd
 var yard: Node3D = null
 var party: Node3D = null
@@ -53,7 +53,7 @@ func _process(_dt: float) -> bool:
 		((m_v as Node3D).get("inv") as RefCounted).set("athletics", 50.0)
 	var kira: Node3D = ms[0]
 	var wiz: Node3D = ms[2]
-	ok("the third member is the Test Wizard", str(wiz.get("who")).contains("Wizard") and wiz.has_meta("all_moves"), str(wiz.get("who")))
+	ok("the third member is the Bus Wizard", str(wiz.get("who")) == "The Bus Wizard" and wiz.has_meta("all_moves"), str(wiz.get("who")))
 	# ---- before any fight: the bar shows what each would have, and enlists nobody
 	var pre: Array = KCombatAbilities.of(combat, kira)
 	var pre_ids := ids_of(pre)

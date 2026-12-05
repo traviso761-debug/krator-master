@@ -270,6 +270,9 @@ shoulder (83244740c); the tripod stays the crew-served one.
   - calls `KCharFigure.aim_hold(xf, pole)`, which reaches her right arm to that frame (the elbow down and out) and gives the
     left hand the forend again.
   A square stance left the forend out of the left hand's reach: it pulled the right hand 0.12 m off the grip.
+  The arm lays it for **everyone who holds one** (`step(..., others)`, `lay(fig)`), not only the one under the player's
+  hand: `hold()` alone leaves the trigger grip a rifle at her hip, pointing across her (2026-12-05: Kira with the tube
+  once another was selected, its axis 0.09 along her facing, 15 degrees down, the pad 0.31 m off her shoulder).
 - `tests/destruct/launcher_hold_test.gd` (24 checks, with the fixes below):
   - the row and the model; equipped, the figure holds it in both hands, loaded through `hold()` from its model, with its
     markers, its library materials and a round;

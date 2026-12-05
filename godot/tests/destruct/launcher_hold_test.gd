@@ -173,6 +173,23 @@ func _process(_dt: float) -> bool:
 	# a rocket leaves the tube's mouth along its axis
 	var res := arm.fire(inv, (lead.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), fw)
 	ok("fired from its mouth", bool(res.get("ok")) and (res["from"] as Vector3).distance_to(arm.laid * (mk.get("Muzzle", Vector3.ZERO) as Vector3)) < TOL, str(res))
+	# another of the party leads: she still holds it on her shoulder, level along her facing, both hands on it (hold()
+	# alone left it a rifle at her hip, pointing across her: the arm lays it for everyone who holds one)
+	party.call("select", ms[1])
+	_run(1.0)
+	var rg2: Transform3D = gp.call("R")
+	var lg2: Transform3D = gp.call("L")
+	var out2 := Vector3((bone.call("RightUpLeg") as Vector3).x - (bone.call("LeftUpLeg") as Vector3).x, 0.0,
+		(bone.call("RightUpLeg") as Vector3).z - (bone.call("LeftUpLeg") as Vector3).z).normalized()
+	var seat2: Vector3 = (bone.call("RightArm") as Vector3) + Vector3.UP * KDestructLauncherArm.SEAT_UP + out2 * KDestructLauncherArm.SEAT_OUT
+	var pad2 := rg2 * (mk.get("Shoulder", Vector3.ZERO) as Vector3)
+	var ax2 := ((rg2 * (mk.get("Muzzle", Vector3.ZERO) as Vector3)) - (rg2 * (mk.get("Breech", Vector3.ZERO) as Vector3))).normalized()
+	var on2 := Geometry3D.get_closest_point_to_segment(lg2.origin, rg2 * Vector3(sp[0], sp[1], sp[2]), rg2 * Vector3(sp[3], sp[4], sp[5]))
+	ok("not the leader, the pad still rests on her right shoulder", party.call("leader") != lead and pad2.distance_to(seat2) < TOL, "%.3f m off its seat" % pad2.distance_to(seat2))
+	ok("... the tube level along her facing", ax2.dot(Vector3.UP.cross(out2)) > 0.99, "%.3f" % ax2.dot(Vector3.UP.cross(out2)))
+	ok("... her left hand on the forend", lg2.origin.distance_to(on2) < 0.06, "%.3f m off the forend" % lg2.origin.distance_to(on2))
+	party.call("select", lead)
+	_run(0.5)
 	# a grip out of her reach is reported short (negative)
 	var far := arm.laid.translated(fw * 2.0)
 	var s2 := float(fig.call("aim_hold", far))

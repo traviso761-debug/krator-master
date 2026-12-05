@@ -11,7 +11,10 @@ extends Node3D
 ##   var arm := KDestructLauncherArm.new(); add_child(arm); arm.rockets = rk
 ##   arm.fire(inv, eye, look_dir) -> {ok, why, at, from, kind}   a rocket at what the look meets (a building, the ground)
 ##   arm.next_warhead() -> String                   "hole" / "heavy" (KDestructRockets.WARHEADS)
-##   arm.step(dt, cam, first_person, inv, eye, look_dir, fig)   the reload, the view model, the tube laid on her shoulder
+##   arm.step(dt, cam, first_person, inv, eye, look_dir, fig, others)   the reload, the view model, the tube laid on her
+##       shoulder; `others`: the figures of everyone else holding one, laid on their shoulders too (KCharFigure.hold
+##       alone holds it as a rifle at the hip, across her)
+##   arm.lay(fig) -> [grip frame, short]             one figure's tube laid on her shoulder (step does it for each)
 ## The tripod (KDestructRockets.make_launcher, KAncientLauncher.launcher) stays the crew-served one.
 
 const KItems := preload("res://krator/items/kitems.gd")
@@ -42,7 +45,8 @@ var laid := Transform3D()   # third person: where the arm last laid the tube's g
 var short := 0.0            # how far her right wrist fell short of the grip, metres (aim_hold)
 var drop_elbow := true      # the left elbow dropped under the tube (aim_hold's pole_l); false only to test without it
 var _kick := 0.0
-var _dressed: Node3D = null # the figure's prop instance this arm reskinned and loaded
+var _dressed: Node3D = null # the figure's prop instance this arm last reskinned and loaded
+var _props: Array = []      # every holder's prop instance it reskinned (WeakRef), for the round in its mouth
 
 
 static func register_item() -> void:
@@ -185,7 +189,7 @@ static func shoulder_lay(fig: Node3D) -> Transform3D:
 	return Transform3D(b, pad - b * PAD)
 
 
-func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector3, d: Vector3, fig: Node3D = null) -> void:
+func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector3, d: Vector3, fig: Node3D = null, others: Array = []) -> void:
 	cool = maxf(0.0, cool - dt)
 	_kick = maxf(0.0, _kick - dt * 3.0)
 	var has := held(inv)
@@ -201,15 +205,15 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	laid = Transform3D()
 	short = 0.0
 	if has and not first_person and fig != null:
-		if fig.has_method("turn_trunk"):
-			fig.call("turn_trunk", TRUNK)
-		var xf := shoulder_lay(fig)
-		if xf != Transform3D() and fig.has_method("aim_hold"):
-			var out := xf.basis.x * -1.0
-			# (the right elbow down and out; the left dropped under the tube, so its forearm comes up clear of her chin)
-			short = float(fig.call("aim_hold", xf, Vector3.DOWN + out * 0.6, Vector3.DOWN + xf.basis.z * 0.3 - out * 0.2 if drop_elbow else Vector3.ZERO, SUPPORT_AT if drop_elbow else -1.0))
-			laid = xf
-		_dress(fig)
+		var r := lay(fig)
+		laid = r[0]
+		short = r[1]
+	# everyone else who holds one (not the one walked by hand): laid on the shoulder the same way, or hold() alone would
+	# leave it a rifle at the hip, pointing across her (the trigger grip without the pad, the trunk square)
+	for o_v: Variant in others:
+		var o := o_v as Node3D
+		if o != null and o != fig and is_instance_valid(o):
+			lay(o)
 	if view == null:
 		return
 	view.visible = has and first_person
@@ -218,16 +222,39 @@ func step(dt: float, cam: Camera3D, first_person: bool, inv: Object, eye: Vector
 	view.rotation = Vector3(0.05 * _kick, PI, 0.0)
 
 
+## the tube a figure holds laid on her right shoulder (third person, after her frame): her trunk bladed, the grip frame
+## where shoulder_lay puts it, the right hand on the grip and the left on the forend (aim_hold), the prop dressed.
+## Returns [the grip frame laid (Transform3D() without a skeleton), how far the right wrist fell short]
+func lay(fig: Node3D) -> Array:
+	if fig == null:
+		return [Transform3D(), 0.0]
+	if fig.has_method("turn_trunk"):
+		fig.call("turn_trunk", TRUNK)
+	var xf := shoulder_lay(fig)
+	var s := 0.0
+	if xf != Transform3D() and fig.has_method("aim_hold"):
+		var out := xf.basis.x * -1.0
+		# (the right elbow down and out; the left dropped under the tube, so its forearm comes up clear of her chin)
+		s = float(fig.call("aim_hold", xf, Vector3.DOWN + out * 0.6, Vector3.DOWN + xf.basis.z * 0.3 - out * 0.2 if drop_elbow else Vector3.ZERO, SUPPORT_AT if drop_elbow else -1.0))
+	else:
+		xf = Transform3D()
+	_dress(fig)
+	return [xf, s]
+
+
 ## the figure's copy of the prop (its model plain-coloured) given the library's materials and a round in its mouth
+## (once per copy: each holder's has its own)
 func _dress(fig: Node3D) -> void:
 	var sk: Skeleton3D = fig.get("skeleton")
 	var hr := sk.get_node_or_null("HoldR") if sk != null else null
 	if hr == null or hr.get_child_count() == 0 or (hr.get_child(0) as Node).get_child_count() == 0:
 		return
 	var prop := (hr.get_child(0) as Node).get_child(0) as Node3D
-	if prop == _dressed or prop == null:
+	if prop == null or prop.has_meta("klauncher_dressed"):
 		return
+	prop.set_meta("klauncher_dressed", true)
 	_dressed = prop
+	_props.append(weakref(prop))
 	for mi in prop.find_children("*", "MeshInstance3D", true, false):
 		var gm := mi as MeshInstance3D
 		for s in gm.mesh.get_surface_count():
@@ -259,8 +286,13 @@ func _round() -> Node3D:
 
 
 func _process(_dt: float) -> void:
-	# the round shows in the tube's mouth only while it is loaded
-	for t: Node3D in [view, _dressed]:
+	# the round shows in the tube's mouth only while it is loaded (one arm, one reload: every holder's tube shows it)
+	var ts: Array = [view]
+	for w_v: Variant in _props:
+		ts.append((w_v as WeakRef).get_ref())
+	_props = _props.filter(func(w: Variant) -> bool: return (w as WeakRef).get_ref() != null)
+	for t_v: Variant in ts:
+		var t := t_v as Node3D
 		if t != null and is_instance_valid(t):
 			var r := t.get_node_or_null("Round") as Node3D
 			if r != null:

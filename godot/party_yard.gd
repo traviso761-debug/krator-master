@@ -16,7 +16,7 @@ extends Node3D
 ## icons, shown before any fight too (pressing one joins her to it): hover for the name, click to do it, right click an
 ## arm for its next load; a higher skill, a new arm or a supply carried adds icons (bandages: Tend; a medkit: Splint; a
 ## repair kit: Repair; throwing knives, gene shots, a purgative; a cyber mod: Overclock, Targeting; anyone: a stone).
-## The sisters carry bandages, Kiri a medkit. The Test Wizard (the third portrait) has every power: every style's
+## The sisters carry bandages, Kiri a medkit. The Bus Wizard (the third portrait) has every power: every style's
 ## strikes, every arm, which fire only from the bar, every supply and a cyber eye, and icons to bring raiders, a
 ## Stalker, and to make the party whole. Space stops the clock anywhere.
 ## The eating corner in the north east (krator/kseats.gd, krator/party/kparty_seats.gd): left click a place on a bench
@@ -113,18 +113,18 @@ func _ready() -> void:
 		if presets.has(sid):
 			party.call("add_member", presets[sid], Vector3(-1.2 + 2.4 * float(i), 0.0, 2.0), PI)
 			i += 1
-	# the test wizard: every power there is, by the ability bar's hand (its arms fire only when its icon is pressed).
-	# He wears the Bus Wizard (pc_bus_wizard), or Ogadei in a checkout without the Bus Wizard's pieces (git-ignored)
+	# the Bus Wizard (pc_bus_wizard, Hook's Islanders), the yard's test wizard: he claims every power there is, and here
+	# he has them, by the ability bar's hand (his arms fire only when their icon is pressed). His own preset, face and
+	# portrait; Ogadei stands in for his body in a checkout without his pieces (git-ignored: build them with
+	# tools/godot_native_garments/heroes_bus_wizard_native.py)
 	var wiz_base := "pc_bus_wizard" if presets.has("pc_bus_wizard") and FileAccess.file_exists(BUS_WIZARD_COAT) else "pc_ogadei"
 	if presets.has(wiz_base):
 		var wiz: Dictionary = (presets[wiz_base] as Dictionary).duplicate(true)
-		wiz["id"] = "pc_test_wizard"
-		wiz["name"] = "Test Wizard"
-		wiz["subtitle"] = "Every power, for testing"
-		wiz["portrait_of"] = wiz_base
+		wiz["name"] = "The Bus Wizard"
+		wiz["subtitle"] = "Bus Wizard · Hook · every power, for testing" if wiz_base == "pc_bus_wizard" else "Bus Wizard (Ogadei standing in: no pieces) · every power"
 		var wm: Node3D = party.call("add_member", wiz, Vector3(0.0, 0.0, 4.2), PI)
 		if wm != null:
-			make_test_wizard(wm)
+			make_bus_wizard(wm)
 	_stock()
 	# the sisters' kit: bandages each, and Kiri a medkit (the bar's Tend and Splint)
 	KCombatUses.ensure_items()
@@ -210,9 +210,14 @@ func _ready() -> void:
 	game_mode.clock.cap_fn = func() -> float:
 		return game_mode.clock.fight_cap if not (combat.call("standing", "foe") as Array).is_empty() else INF
 	_arm_launcher()
+	# the three destructible kit houses in the south (houses()), standing from the start when the yard is the scene
+	# opened (Krator.exe --party, the demos): something for the launcher to break (the owner, 2026-12-05). A test that
+	# builds the yard as its fixture gets the open yard its raids were timed in, and calls houses() when it wants them
+	if get_tree().current_scene == self:
+		houses()
 
 
-## the rocket launcher (krator/destruct: KDestructLauncherArm): an item in Kira's and the test wizard's kit, equipped in
+## the rocket launcher (krator/destruct: KDestructLauncherArm): an item in Kira's and the Bus Wizard's kit, equipped in
 ## the equipment screen (E) like any weapon. In her own eyes (F) a left click fires at what the crosshair is on, X turns
 ## the warhead between hole and heavy (the heavy brings a house down). Its rockets strike the yard's kit houses (houses():
 ## --demo=houses, heap, launcher) and the ground; their blast hurts whoever is near, by the director's explosion
@@ -276,9 +281,9 @@ func game_state() -> Dictionary:
 		"foe": (combat.call("standing", "foe") as Array).size()}
 
 
-## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms
-## fired by hand only
-static func make_test_wizard(m: Node3D) -> void:
+## a member made the Bus Wizard, the yard's test wizard: the top of every skill, every style's strikes, every arm (each
+## load of each), his arms fired by hand only
+static func make_bus_wizard(m: Node3D) -> void:
 	var top := {}
 	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics", "athletics", "stealth", "leadership"]:
 		top[k] = 100.0
@@ -303,7 +308,7 @@ static func make_test_wizard(m: Node3D) -> void:
 			inv.call("add", String(it[0]), int(it[1]))
 
 
-## the test wizard's own icons on the bar: raiders to try things on, a Stalker, the party made whole
+## the Bus Wizard's own icons on the bar: raiders to try things on, a Stalker, the party made whole
 func _on_selection_tools() -> void:
 	var bar: Node = hud.get("abilities")
 	if bar == null:
@@ -1219,7 +1224,13 @@ func _process(dt: float) -> void:
 			if not bool(party.get("first_person")):
 				var yw := float(ld.get("yaw"))
 				look = Vector3(sin(yw), 0.0, cos(yw))     # (a fallback only: the launcher seats by her shoulders)
-			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look, ld.get("fig"))
+			# (anyone else who holds one has it laid on her shoulder too, not left a rifle at the hip)
+			var others: Array = []
+			for m_v: Variant in party.get("members"):
+				var m := m_v as Node3D
+				if m != ld and m.get("inv") != null and KDestructLauncherArm.held(m.get("inv")) and m.get("fig") != null:
+					others.append(m.get("fig"))
+			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look, ld.get("fig"), others)
 	if _demo != "" or _shot != "":
 		_run_demo(dt)
 
@@ -1774,7 +1785,7 @@ func _run_demo(dt: float) -> void:
 				cam_pitch = -0.3
 				_shot_at = _t + _blast_t
 		"abilities":
-			# the test wizard selected, raiders come, its bar's arc caster pressed: the bar, scrolled to its arms
+			# the Bus Wizard selected, raiders come, his bar's arc caster pressed: the bar, scrolled to its arms
 			if _step == 0 and _t > 0.5 and ms.size() >= 3:
 				_step = 1
 				party.call("select_index", 2)
@@ -1791,7 +1802,7 @@ func _run_demo(dt: float) -> void:
 				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
 				_shot_at = _t + _blast_t
 		"wizard":
-			# the Test Wizard selected, close: the Bus Wizard he is dressed as
+			# the Bus Wizard selected, close
 			if _step == 0 and _t > 0.5 and ms.size() >= 3:
 				_step = 1
 				party.call("select_index", 2)
@@ -1906,7 +1917,7 @@ func _run_demo(dt: float) -> void:
 				party.call("select", kira)
 				_shot_at = _t + 1.5
 		"uses":
-			# the test wizard before any fight: its bar shown all the same, scrolled to its uses (tend, splint, repair,
+			# the Bus Wizard before any fight: his bar shown all the same, scrolled to its uses (tend, splint, repair,
 			# throws, gene shots, cyber mods), and the status window's Crafts and Can rows once a tend joins it to the yard
 			if _step == 0 and _t > 0.5 and ms.size() >= 3:
 				_step = 1

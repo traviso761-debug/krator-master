@@ -168,7 +168,7 @@ func _process(_dt: float) -> bool:
 		_end()
 		return true
 	var kira: Node3D = ms[0]
-	# (the Test Wizard, a third of the party, stood well clear of the blasts; and the raiders do not break and leave
+	# (the Bus Wizard, a third of the party, stood well clear of the blasts; and the raiders do not break and leave
 	# the field as a band, which would take them out of the fight before the fire and the mine: morale_test has that)
 	for i in range(2, ms.size()):
 		(ms[i] as Node3D).position = (kira.call("feet") as Vector3) + Vector3(-9.0, 0.0, -7.0 - 1.5 * float(i))
@@ -275,8 +275,8 @@ func _process(_dt: float) -> bool:
 	sk.status.clear()
 	var r3: Node3D = null
 	for f_v: Variant in combat.get("fighters") as Array:
-		# (not the Test Wizard, the party's third: his toughness of 100 shrugs a frag off)
-		if not ((f_v as Dictionary)["ai"] as KCombatAI).out and str(((f_v as Dictionary)["member"] as Node3D).get("who")) != "Test Wizard":
+		# (not the Bus Wizard, the party's third: his toughness of 100 shrugs a frag off)
+		if not ((f_v as Dictionary)["ai"] as KCombatAI).out and not ((f_v as Dictionary)["member"] as Node3D).has_meta("all_moves"):
 			r3 = (f_v as Dictionary)["member"]
 	if r3 != null:
 		var hz2 := combat.get("hazards") as KHazardSet

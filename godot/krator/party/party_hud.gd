@@ -201,7 +201,13 @@ func _portrait_button(m: Node3D) -> Button:
 	nl.text = str(m.get("who"))
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nl.clip_text = true
-	nl.add_theme_font_size_override("font_size", 11)
+	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# (a long name, "The Bus Wizard", in a smaller hand rather than cut at both ends)
+	var fs := 11
+	var fnt := nl.get_theme_default_font()
+	while fs > 8 and fnt != null and fnt.get_string_size(nl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.custom_minimum_size.x - 6.0:
+		fs -= 1
+	nl.add_theme_font_size_override("font_size", fs)
 	nl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	nl.offset_top = -20.0
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE

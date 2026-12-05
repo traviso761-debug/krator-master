@@ -833,7 +833,8 @@ func _animated() -> void:
 
 ## a frame: dt seconds; caps: [{a, b: Vector3, r: float}] the thighs and shins in the skeleton's space
 func step(dt: float, caps: Array) -> void:
-	if not ok or not is_instance_valid(mi):
+	# (a figure posed before it is in a scene, PlayerAvatar.spawn_figure_from_preset's first frame: no world to swing in yet)
+	if not ok or not is_instance_valid(mi) or sk == null or not sk.is_inside_tree():
 		return
 	var t0 := Time.get_ticks_usec()
 	if not _on:

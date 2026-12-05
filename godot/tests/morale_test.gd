@@ -70,7 +70,7 @@ func _process(_dt: float) -> bool:
 		ks.morale > 50.0 and ks.leadership > 0.0 and (cs["combat_bars"] as Array).any(func(b): return String(b["label"]) == "Morale")
 		and (cs["details"] as Array).any(func(d): return String(d[0]) == "Morale") and (cs["details"] as Array).any(func(d): return String(d[0]) == "Skills" and String(d[1]).contains("leadership")),
 		"morale %.0f, leadership %.0f" % [ks.morale, ks.leadership])
-	ok("the Test Wizard leads the party: leadership at the top", combat.call("leader_of", "party") == wf and ws.leadership >= 99.0, "%.0f" % ws.leadership)
+	ok("the Bus Wizard leads the party: leadership at the top", combat.call("leader_of", "party") == wf and ws.leadership >= 99.0, "%.0f" % ws.leadership)
 
 	# ---- what moves it
 	var m0 := ks.morale

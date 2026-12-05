@@ -14,7 +14,7 @@ extends RefCounted
 
 const CELL := 0.25
 const CELL_H := 0.1
-const AGENT_R := 0.4
+const AGENT_R := 0.5         # (a whole number of cells: the baker ceils 0.4 to 0.5 anyway, with a warning each bake)
 const AGENT_H := 1.7
 const CLIMB := 0.7
 const SLOPE := 50.0
