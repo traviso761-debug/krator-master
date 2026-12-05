@@ -4,7 +4,7 @@
       "id": "ancients_valley",
       "name": "Ancient's Valley Cyber-Thralls & True-Heir Revenants",
       "godot_native": true,
-      "note": "Exhumed metallic-skinned True-Heir necro-cyber revenants, silver sentinels, and golden archons (LORE.md §6.19, §7: gold, silver, bronze, and gunmetal skin via per-tier skin overrides), alongside spliced biogel harvesters, vat-tenders, defoliant stalkers, and asymmetric hydraulic crusher-thralls of Ancient's Valley (8 symmetric M+F Godot-native v2 tiers = 96 `anv_*` pieces).",
+      "note": "Exhumed metallic-skinned True-Heir necro-cyber revenants, silver sentinels, and golden archons (LORE.md \u00a76.19, \u00a77: gold, silver, bronze, and gunmetal skin via per-tier skin overrides), alongside spliced biogel harvesters, vat-tenders, defoliant stalkers, and asymmetric hydraulic crusher-thralls of Ancient's Valley (8 symmetric M+F Godot-native v2 tiers = 96 `anv_*` pieces).",
       "ancestry": {
         "african": [
           0.05,
@@ -314,19 +314,19 @@
     },
     {
       "id": "andaru",
-      "name": "Andaru · Throne Ash-Nomads",
+      "name": "Andaru \u00b7 Throne Ash-Nomads",
       "aliases": [
         "ash_nomads",
         "ashnomads",
         "throne_ash_nomads"
       ],
-      "region": "The Throne · Rheolith Ash-Plumes & Sulfur Rifts",
+      "region": "The Throne \u00b7 Rheolith Ash-Plumes & Sulfur Rifts",
       "godot_native": true,
       "body_weights": {
         "mpfb_male": 0.5,
         "mpfb_female": 0.5
       },
-      "note": "The Andarū ('the wanderers' — LORE.md §6.17, biomes/throne/NOTES.md, biomes/rheolith/PLAN.md §6.3, openworld/TRADE-GEMINI.md): pastoralist ash-nomads, sulfur/brimstone/silver/gold rift-delvers, pyre-thistle & wild Ranj gatherers, šrūt-skinni fumarole augurs, and bioluminescent chitin cagebulb lantern-guides roaming The Throne's south-east ash-plumes and rheolith grabens (surface kin to the Chichani and subterranean Zeijani; 10 symmetric M+F 1K PBR tiers).",
+      "note": "The Andar\u016b ('the wanderers' \u2014 LORE.md \u00a76.17, biomes/throne/NOTES.md, biomes/rheolith/PLAN.md \u00a76.3, openworld/TRADE-GEMINI.md): pastoralist ash-nomads, sulfur/brimstone/silver/gold rift-delvers, pyre-thistle & wild Ranj gatherers, \u0161r\u016bt-skinni fumarole augurs, and bioluminescent chitin cagebulb lantern-guides roaming The Throne's south-east ash-plumes and rheolith grabens (surface kin to the Chichani and subterranean Zeijani; 10 symmetric M+F 1K PBR tiers).",
       "ancestry": {
         "african": [
           0.15,
@@ -455,8 +455,8 @@
         "cagebulb_lantern_guide": "Andaru Cagebulb CO2-Hollow & Plume Guide",
         "rheolith_panel_vanguard": "Andaru Rheolith Obsidian-and-Chitin Vanguard",
         "throne_cinder_khan": "Andaru Sovereign Cinder-Khan of the Plume",
-        "hero_throne_plume_archon": "Archon Sar-Ilum · Throne Plume-Archon (Hero)",
-        "pc_staghorn_outrider": "Zeyra Ash-Stride · Recruitable Staghorn Outrider (PC)"
+        "hero_throne_plume_archon": "Archon Sar-Ilum \u00b7 Throne Plume-Archon (Hero)",
+        "pc_staghorn_outrider": "Zeyra Ash-Stride \u00b7 Recruitable Staghorn Outrider (PC)"
       },
       "outfits": {
         "male": {
@@ -852,7 +852,7 @@
         "plumelands_nomads",
         "ashlanders"
       ],
-      "region": "The Plumelands · Volcanic Ash-Plains & Crater Drylands",
+      "region": "The Plumelands \u00b7 Volcanic Ash-Plains & Crater Drylands",
       "godot_native": true,
       "body_weights": {
         "mpfb_male": 0.5,
@@ -984,8 +984,8 @@
         "obsidian_skirmisher": "Ash-Nomad Obsidian-Blade & Buckler Skirmisher",
         "staghorn_lancer": "Ash-Nomad Lacquered Beetle-Elytra Staghorn Lancer",
         "ash_chieftain": "Ash-Nomad Court Gilt-Chitin & Silk Warlord Chieftain",
-        "hero_plumelands_beetle_khan": "Khagan Voryn Staghorn · Plumelands High Beetle-Khan (Hero)",
-        "hero_ancestor_triskele_seer": "Mother Naryu Three-Spirals · Ancestor-Pole Triskele Seer (Hero)"
+        "hero_plumelands_beetle_khan": "Khagan Voryn Staghorn \u00b7 Plumelands High Beetle-Khan (Hero)",
+        "hero_ancestor_triskele_seer": "Mother Naryu Three-Spirals \u00b7 Ancestor-Pole Triskele Seer (Hero)"
       },
       "outfits": {
         "male": {
@@ -1377,8 +1377,8 @@
     {
       "id": "beast_riders",
       "godot_native": true,
-      "name": "Beast Riders · Mav's Refuge, Girder, Talon & Land-Crab Tribe",
-      "note": "Hyperjungle Tł'aai Confederacy tribes of Mav's Refuge (300–480 m hypertree canopy), Girder, Pinnacle Rock, and Talon — plus the Iziz-loyalist littoral Land-Crab 13th tribe (LORE.md §6.6): Mongol/Scythian crossover deel & Pazyryk felt + Apache/Lakota hairpipe bone breastplates, quillwork yokes, animal-totem belts, quetzal-saurian lamellar, and crimson land-crab carapace lacquer (12 symmetric M+F 1K PBR tiers).",
+      "name": "Beast Riders \u00b7 Mav's Refuge, Girder, Talon & Land-Crab Tribe",
+      "note": "Hyperjungle T\u0142'aai Confederacy tribes of Mav's Refuge (300\u2013480 m hypertree canopy), Girder, Pinnacle Rock, and Talon \u2014 plus the Iziz-loyalist littoral Land-Crab 13th tribe (LORE.md \u00a76.6): Mongol/Scythian crossover deel & Pazyryk felt + Apache/Lakota hairpipe bone breastplates, quillwork yokes, animal-totem belts, quetzal-saurian lamellar, and crimson land-crab carapace lacquer (12 symmetric M+F 1K PBR tiers).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -1558,9 +1558,9 @@
         "cataphract": "Quetzal-Noyan Saurian-Lamellar Sky-Cataphract",
         "noble": "Mav's Crown Confederacy Council Chief",
         "pc_tiger_tribe_huntress": "Tiger Tribe Snow-Pelt Huntress (PC)",
-        "pc_styv_mammoth_brawler": "Styv · Mammoth Tribe Dual-Cleaver Brawler (PC)",
+        "pc_styv_mammoth_brawler": "Styv \u00b7 Mammoth Tribe Dual-Cleaver Brawler (PC)",
         "pc_landcrab_trapper": "Land-Crab Tribe Barbed-Hoop Marsh Trapper (PC)",
-        "pc_jaqaar_tiger_tribe": "Jaqaar · Tiger Tribe Jaguar-Pelt Stalker (PC)",
+        "pc_jaqaar_tiger_tribe": "Jaqaar \u00b7 Tiger Tribe Jaguar-Pelt Stalker (PC)",
         "spider_silk_weaver": "Arachne-Loft Gossamer & Golden-Cable Spider-Silk Weaver",
         "nightwing_cave_scout": "Deep-Karst Nightwing Bat-Membrane Glide-Scout",
         "hardshell_heavy_breaker": "Hardshell Clan Glyptodont-Osteoderm Carapace Heavy Breaker",
@@ -2332,7 +2332,7 @@
     {
       "id": "captives_and_arena",
       "name": "Captives, Gladiators & Manhunters",
-      "note": "Cross-cutting enslaved castes, arena fighters, manhunters, and rebel maroons across the continent: Voth's 74,000 Shim Blïtrit blood-reed thralls, Nazar salvage chain-gangs, Wing 416 km² steel-cutting thralls, solstice sun-altar captives, Ring Sea bireme oar-thralls and murex-whistle galley overseers; Span megafauna-bone myrmillos, Drum Cauldron scrap-pitfighters, Arena Hill retiarii and laurelled champions; coffle slave-catchers and Vothic-warrant bounty hunters; plus Tallwalls-bound Azoth runaway maroons and BF-03 Nazar Chain-Breakers warlord Iron-Collar.",
+      "note": "Cross-cutting enslaved castes, arena fighters, manhunters, and rebel maroons across the continent: Voth's 74,000 Shim Bl\u00eftrit blood-reed thralls, Nazar salvage chain-gangs, Wing 416 km\u00b2 steel-cutting thralls, solstice sun-altar captives, Ring Sea bireme oar-thralls and murex-whistle galley overseers; Span megafauna-bone myrmillos, Drum Cauldron scrap-pitfighters, Arena Hill retiarii and laurelled champions; coffle slave-catchers and Vothic-warrant bounty hunters; plus Tallwalls-bound Azoth runaway maroons and BF-03 Nazar Chain-Breakers warlord Iron-Collar.",
       "ancestry": {
         "african": [
           0.15,
@@ -2444,7 +2444,7 @@
         ]
       ],
       "tier_labels": {
-        "blitrit_plantation_thrall": "Shim Blïtrit Blood-Reed Plantation Thrall",
+        "blitrit_plantation_thrall": "Shim Bl\u00eftrit Blood-Reed Plantation Thrall",
         "nazar_salvage_chaingang": "Nazar Ruin-Quarry Salvage Chain-Gang",
         "solstice_altar_captive": "Solstice Sun-Altar Ceremonial Sacrifice Captive",
         "galley_oar_thrall": "Ring Sea Bireme Galley Oar-Thrall",
@@ -2457,7 +2457,7 @@
         "wingman_arcology_thrall": "Wing Arcology Steel-Cutting & River-Barge Thrall",
         "voth_chitin_galley_overseer": "Vothic Chitin-Galley Murex & Whistle Deck-Overseer",
         "azoth_runaway_maroon": "Azoth Runaway Maroon Rebel Bound for Tallwalls",
-        "boss_iron_collar_bf03": "Warlord \"Iron-Collar\" · Nazar Chain-Breakers (BF-03)"
+        "boss_iron_collar_bf03": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)"
       },
       "outfits": {
         "male": {
@@ -2616,7 +2616,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf03_nazar_chainbreakers",
-            "label": "Warlord \"Iron-Collar\" · Nazar Chain-Breakers (BF-03)",
+            "label": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)",
             "head": "cap_m_boss_bf03_chain_crown",
             "torso": "cap_m_boss_bf03_inverted_cuirass",
             "gloves": "cap_m_boss_bf03_shackle_gauntlets",
@@ -2800,7 +2800,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf03_nazar_chainbreakers",
-            "label": "Warlord \"Iron-Collar\" · Nazar Chain-Breakers (BF-03)",
+            "label": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)",
             "head": "cap_f_boss_bf03_chain_crown",
             "torso": "cap_f_boss_bf03_inverted_cuirass",
             "gloves": "cap_f_boss_bf03_shackle_gauntlets",
@@ -2838,8 +2838,8 @@
     },
     {
       "id": "cflit_qbon",
-      "name": "cFlīt-qBōn (the Fleet-Born)",
-      "note": "The Fleet-Born pelagic boat-nomads of Deep-Ward Anchorage (qDīp-cWād, px [148, 492]), Arcoforte Caretaker House, Copper Tarn & the Ring Sea trenches: hairless click-speaking engineered 25-minute deep-dive lineage on the 1.00x human frame with cetacean/sirenian skin tones ranging from Beluga pearl-white and Amazon River Dolphin (boto) shell-rose to Dugong taupe-grey and Humpback blue-slate, oxygenated-myoglobin plum-indigo sclerae, lips & nails, horizontal translucent nictitating inner eyelids, muscular valved nostrils, and collapsible barrel ribcages (0 hair/brows/beards, 0 gills, 0 webbed hands, 0% ferrous iron/steel; 21 v2 1K PBR + UV2-beveled M+F tiers sampling all 4 patterns/fleet-born/ PBR sets; godot/tools/godot_native_garments/cflit_qbon_native.py).",
+      "name": "cFl\u012bt-qB\u014dn (the Fleet-Born)",
+      "note": "The Fleet-Born pelagic boat-nomads of Deep-Ward Anchorage (qD\u012bp-cW\u0101d, px [148, 492]), Arcoforte Caretaker House, Copper Tarn & the Ring Sea trenches: hairless click-speaking engineered 25-minute deep-dive lineage on the 1.00x human frame with cetacean/sirenian skin tones ranging from Beluga pearl-white and Amazon River Dolphin (boto) shell-rose to Dugong taupe-grey and Humpback blue-slate, oxygenated-myoglobin plum-indigo sclerae, lips & nails, horizontal translucent nictitating inner eyelids, muscular valved nostrils, and collapsible barrel ribcages (0 hair/brows/beards, 0 gills, 0 webbed hands, 0% ferrous iron/steel; 21 v2 1K PBR + UV2-beveled M+F tiers sampling all 4 patterns/fleet-born/ PBR sets; godot/tools/godot_native_garments/cflit_qbon_native.py).",
       "ancestry": {
         "african": [
           0.2,
@@ -3014,12 +3014,12 @@
         "fb_lithophone_tide_cantor": "Double-Dark & Double-Full Syzygy Lithophone Cantor",
         "fb_caretaker_house_warder": "Arcoforte Caretaker-House Harbour Warder",
         "fb_chain_mate_syndic": "89g Coupled Ark-Ward Syndicate Chain-Mate",
-        "fb_deep_ward_trench_pilot": "qDīp-cWād Master Trench Sounder & Warp-Pilot",
+        "fb_deep_ward_trench_pilot": "qD\u012bp-cW\u0101d Master Trench Sounder & Warp-Pilot",
         "fb_unshackled_drift_reaver": "Unshackled Cut-Loose Exile & Drift Reaver",
-        "npc_qdip_cwad_warden_keel_brine": "ɓKīl-qBrain ɗTaid-ɗRīf · Senior Chain-Mate of Deep-Ward (NPC)",
-        "npc_cflit_smelt_master_tide_swell": "cTaid-cSwel qSmelt-cHōld · Master of the Smelt Fleet (NPC)",
-        "npc_arcoforte_caretaker_speaker": "xSīl-qMūt cFlīt-qBōn · Speaker of the Arcoforte Caretaker House (NPC)",
-        "pc_fleetborn_trench_diver": "Playable cFlīt-qBōn 25-Minute Vent Free-Diver (PC)",
+        "npc_qdip_cwad_warden_keel_brine": "\u0253K\u012bl-qBrain \u0257Taid-\u0257R\u012bf \u00b7 Senior Chain-Mate of Deep-Ward (NPC)",
+        "npc_cflit_smelt_master_tide_swell": "cTaid-cSwel qSmelt-cH\u014dld \u00b7 Master of the Smelt Fleet (NPC)",
+        "npc_arcoforte_caretaker_speaker": "xS\u012bl-qM\u016bt cFl\u012bt-qB\u014dn \u00b7 Speaker of the Arcoforte Caretaker House (NPC)",
+        "pc_fleetborn_trench_diver": "Playable cFl\u012bt-qB\u014dn 25-Minute Vent Free-Diver (PC)",
         "pc_unshackled_chain_cutter": "Playable Cut-Loose Ark-Fleet Unshackled Privateer (PC)"
       },
       "outfits": {
@@ -3794,8 +3794,8 @@
     },
     {
       "id": "chichani",
-      "name": "Chichani · Vothic Kingdom",
-      "note": "Voth's ruling people (Tzintzuntzan — LORE.md §6.12): ashen-brown to ashen-grey skin, dark hair, amber-crimson eyes; equal ⅓ Mesoamerican + ⅓ Classical Ottoman + ⅓ Morrowind Dunmer synthesis (strictly non-chitin architectural ash-resin & calcined bone-paste armor). Spans Old-Style Heartland Shim/Driyan/Azoth (including Azoth's House-Dres Blïtrit slave-estates & Shumar/Dalab marcher-wardens) and New Inner-Crater Voth/Almua/Zey'danin/Temple Canton (Ordinators, Solar Janissaries, High Priests, Grey Penitents, and Sovereign Tzintzun; 16 tiers at 100% M/F parity; tools/garments/cultures/vothic.py).",
+      "name": "Chichani \u00b7 Vothic Kingdom",
+      "note": "Voth's ruling people (Tzintzuntzan \u2014 LORE.md \u00a76.12): ashen-brown to ashen-grey skin, dark hair, amber-crimson eyes; equal \u2153 Mesoamerican + \u2153 Classical Ottoman + \u2153 Morrowind Dunmer synthesis (strictly non-chitin architectural ash-resin & calcined bone-paste armor). Spans Old-Style Heartland Shim/Driyan/Azoth (including Azoth's House-Dres Bl\u00eftrit slave-estates & Shumar/Dalab marcher-wardens) and New Inner-Crater Voth/Almua/Zey'danin/Temple Canton (Ordinators, Solar Janissaries, High Priests, Grey Penitents, and Sovereign Tzintzun; 16 tiers at 100% M/F parity; tools/garments/cultures/vothic.py).",
       "ancestry": {
         "african": [
           0.15,
@@ -3995,12 +3995,24 @@
         [
           "pc_disgraced_ordinator_exile",
           0.0
+        ],
+        [
+          "pc_voth_caravaneer_m_15",
+          0.0
+        ],
+        [
+          "pc_voth_caravaneer_f_06",
+          0.0
+        ],
+        [
+          "hero_chichani_priestess_08",
+          0.0
         ]
       ],
       "tier_labels": {
-        "shim_reedcutter": "Shim Blïtrit Dye-Vat & Chinampa Peasant",
+        "shim_reedcutter": "Shim Bl\u00eftrit Dye-Vat & Chinampa Peasant",
         "driyan_clan_elder": "Driyan Kingsmoot Patrician & Shumari-Script Archivist",
-        "azoth_dres_overseer": "Azoth Blïtrit Estate Master & Slave-Taker",
+        "azoth_dres_overseer": "Azoth Bl\u00eftrit Estate Master & Slave-Taker",
         "azoth_march_warden": "Azoth Shumar/Dalab Borderland Marcher-Warrior",
         "heartland_fire_cantor": "Old Heartland Archaic Solstice Cantor & Sacrificer",
         "heartland_sipahi": "Shim / Driyan Old-Style Ichcahuipilli Retainer",
@@ -4016,20 +4028,23 @@
         "voth_jaguar_claw_cuauhocelotl": "Vothic Cuauhocelotl Jaguar-Claw Shock Knight",
         "voth_mothwing_aegis_guard": "Tzintzun Mothwing Ash-Resin & Bone-Paste Spear-Guard",
         "voth_sunstep_tower_phalanx": "Sunstep Temple Bronze Lamellar Tower-Phalanx",
-        "voth_porte_elegant_sipahi": "Sublime Porte Blïtrit-and-Brass Sipahi Duelist",
+        "voth_porte_elegant_sipahi": "Sublime Porte Bl\u00eftrit-and-Brass Sipahi Duelist",
         "voth_porte_rect_janissary": "Palace-Canton Heavy Axe & Rectangular-Pavise Janissary",
-        "voth_porte_composite_archer": "Imperial Kemankeş Solak Composite-Bow Guard",
+        "voth_porte_composite_archer": "Imperial Kemanke\u015f Solak Composite-Bow Guard",
         "temora_clove_factor": "Temora Spice-Captaincy Clove & Xocolatl Factor",
         "voth_bireme_trierarch": "Vothic Lake-and-Bay Bireme Naval Trierarch",
         "silt_strider_caravan_driver": "Heartland Silt-Strider Caravan Driver & Ash-Guide",
         "driyan_shumari_scribe": "Driyan Kaunakes-Robed Bilingual Shumari Scribe",
-        "tzintzun_sovereign": "Tzintzun · Undying Sun Sovereign of Voth",
-        "tzintzun_nephew_decadent": "Tlacaelel · Tzintzun's Decadent Temple-Prince Nephew",
-        "tzintzun_nephew_brutal": "Xolotl · Tzintzun's Brutal Pit-Prince Nephew",
-        "hero_high_hierophant_of_shim": "High Hierophant of Shim · Supreme Keeper of the Blood-Reed",
-        "hero_grand_ordinator_malakor": "Grand Ordinator Malakor · Supreme Inquisitor of the Temple Canton",
-        "hero_admiral_of_almua": "Kapudan-Admiral of Almua · Master of the Arsenal Fleet",
-        "pc_disgraced_ordinator_exile": "Disgraced Ordinator Exile · Scarred Sun-Eater Glaiveman (PC)"
+        "tzintzun_sovereign": "Tzintzun \u00b7 Undying Sun Sovereign of Voth",
+        "tzintzun_nephew_decadent": "Tlacaelel \u00b7 Tzintzun's Decadent Temple-Prince Nephew",
+        "tzintzun_nephew_brutal": "Xolotl \u00b7 Tzintzun's Brutal Pit-Prince Nephew",
+        "hero_high_hierophant_of_shim": "High Hierophant of Shim \u00b7 Supreme Keeper of the Blood-Reed",
+        "hero_grand_ordinator_malakor": "Grand Ordinator Malakor \u00b7 Supreme Inquisitor of the Temple Canton",
+        "hero_admiral_of_almua": "Kapudan-Admiral of Almua \u00b7 Master of the Arsenal Fleet",
+        "pc_disgraced_ordinator_exile": "Disgraced Ordinator Exile \u00b7 Scarred Sun-Eater Glaiveman (PC)",
+        "pc_voth_caravaneer_m_15": "Vothic Caravaneer Scout (Chichani PC \u00b7 #15)",
+        "pc_voth_caravaneer_f_06": "Vothic Caravaneer Outrider (Chichani PC \u00b7 #06)",
+        "hero_chichani_priestess_08": "Chichani Sun-Feather High Priestess (Named NPC \u00b7 #08)"
       },
       "outfits": {
         "male": {
@@ -4501,6 +4516,93 @@
               "R": "msh_voth_sun_eater_glaive"
             },
             "godot_native": true
+          },
+          "pc_voth_caravaneer_m_15": {
+            "head": "s2v15_m_head",
+            "torso": "s2v15_m_torso",
+            "gloves": "s2v15_m_gloves",
+            "legs": "s2v15_m_legs",
+            "feet": "s2v15_m_feet",
+            "back": "s2v15_m_back",
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a271a"
+            ],
+            "morph": {
+              "weight": 0.54,
+              "muscle": 0.72
+            },
+            "hair": "hair_s5_02_compact_martial_bun"
+          },
+          "pc_voth_caravaneer_f_06": {
+            "head": "s2v06_m_head",
+            "torso": "s2v06_m_torso",
+            "gloves": "s2v06_m_gloves",
+            "legs": "s2v06_m_legs",
+            "feet": "s2v06_m_feet",
+            "back": "s2v06_m_back",
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a271a"
+            ],
+            "morph": {
+              "weight": 0.52,
+              "muscle": 0.68
+            },
+            "hair": "hair_meso_11_tzintzun_ringed_ponytail"
+          },
+          "hero_chichani_priestess_08": {
+            "head": "s3c08_m_head",
+            "torso": "s3c08_m_torso",
+            "gloves": "s3c08_m_gloves",
+            "legs": "s3c08_m_legs",
+            "feet": "s3c08_m_feet",
+            "back": "s3c08_m_back",
+            "hold": {
+              "R": "s3_chichani_sun_feather_staff"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181515"
+            ],
+            "eye_colors": [
+              "#36251a"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.48
+            },
+            "hair": "hair_s1_06_long_flowing_waves"
           }
         },
         "female": {
@@ -4972,6 +5074,93 @@
               "R": "msh_voth_sun_eater_glaive"
             },
             "godot_native": true
+          },
+          "pc_voth_caravaneer_m_15": {
+            "head": "s2v15_f_head",
+            "torso": "s2v15_f_torso",
+            "gloves": "s2v15_f_gloves",
+            "legs": "s2v15_f_legs",
+            "feet": "s2v15_f_feet",
+            "back": "s2v15_f_back",
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a271a"
+            ],
+            "morph": {
+              "weight": 0.5,
+              "muscle": 0.64
+            },
+            "hair": "hair_f3_01_high_coiled_top_bun"
+          },
+          "pc_voth_caravaneer_f_06": {
+            "head": "s2v06_f_head",
+            "torso": "s2v06_f_torso",
+            "gloves": "s2v06_f_gloves",
+            "legs": "s2v06_f_legs",
+            "feet": "s2v06_f_feet",
+            "back": "s2v06_f_back",
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a271a"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.64
+            },
+            "hair": "hair_cf_07_high_cascade_ponytail_bangs"
+          },
+          "hero_chichani_priestess_08": {
+            "head": "s3c08_f_head",
+            "torso": "s3c08_f_torso",
+            "gloves": "s3c08_f_gloves",
+            "legs": "s3c08_f_legs",
+            "feet": "s3c08_f_feet",
+            "back": "s3c08_f_back",
+            "hold": {
+              "R": "s3_chichani_sun_feather_staff"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.52,
+              "caucasian": 0.3,
+              "african": 0.18
+            },
+            "skin": [
+              "#9e6e4f"
+            ],
+            "hair_colors": [
+              "#181515"
+            ],
+            "eye_colors": [
+              "#36251a"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.46
+            },
+            "hair": "hair_cf_01_sleek_long_straight"
           }
         }
       },
@@ -4980,7 +5169,7 @@
     {
       "id": "coyote_men",
       "name": "Coyote Men",
-      "note": "The Five Hum-Speaking Therian Nations of the SW Outer Rim Outlands (Ham-Hau, Tong-Hau, Si-Hau, Kam-Hau, Lok-Hau; LORE.md S6.18, S10; biomes/outlands/PLAN.md S6; kits/coyote/PLAN.md): canid-headed, brush-furred, digitigrade tailed therians (`coat: \"coyote\"`, `mods: [\"mod_head_coyote\", \"mod_tail_coyote\", \"mod_legs_coyote\"]`) wearing ear-clear `fits_beast` crowns, Diné/Mesoamerican tail-cleared split-kilts, paw-open stirrups/greaves, cast Outlands bronze, black crater-impactite glass, turquoise mosaic, warrior ostrich plumes, and priest-only roadrunner feathers (strictly zero gold; 12 tiers at 100% M+F parity; tools/garments/cultures/coyote_men.py).",
+      "note": "The Five Hum-Speaking Therian Nations of the SW Outer Rim Outlands (Ham-Hau, Tong-Hau, Si-Hau, Kam-Hau, Lok-Hau; LORE.md S6.18, S10; biomes/outlands/PLAN.md S6; kits/coyote/PLAN.md): canid-headed, brush-furred, digitigrade tailed therians (`coat: \"coyote\"`, `mods: [\"mod_head_coyote\", \"mod_tail_coyote\", \"mod_legs_coyote\"]`) wearing ear-clear `fits_beast` crowns, Din\u00e9/Mesoamerican tail-cleared split-kilts, paw-open stirrups/greaves, cast Outlands bronze, black crater-impactite glass, turquoise mosaic, warrior ostrich plumes, and priest-only roadrunner feathers (strictly zero gold; 12 tiers at 100% M+F parity; tools/garments/cultures/coyote_men.py).",
       "coat": "coyote",
       "mods": [
         "mod_head_coyote",
@@ -5154,8 +5343,8 @@
         "ostrich_plume_herder": "Outlands Verlet-Plumed Pack-Ostrich Herder",
         "howl_relay_runner": "Outlands Hum-Contour Howl-Relay Courier Runner",
         "lok_gate_bronze_centurion": "Lok-Hau Outland-Gate Tin-Bronze Centurion",
-        "hero_king_of_coyote_canyon": "The King of Coyote Canyon · Sovereign of the Five Fires",
-        "pc_howl_trickster_runner": "Howl Trickster-Runner · Outlands Scout-Duelist (PC)"
+        "hero_king_of_coyote_canyon": "The King of Coyote Canyon \u00b7 Sovereign of the Five Fires",
+        "pc_howl_trickster_runner": "Howl Trickster-Runner \u00b7 Outlands Scout-Duelist (PC)"
       },
       "outfits": {
         "male": {
@@ -6414,9 +6603,9 @@
       "aliases": [
         "dalab"
       ],
-      "name": "Dalabites · Mound-Builders of Dalab",
+      "name": "Dalabites \u00b7 Mound-Builders of Dalab",
       "godot_native": true,
-      "note": "Photosynthetic green-skinned mound-builders of Dalab, Daranch, Span, and Ledge (LORE.md §6.1): Cahokian copper-repousse monumentality + Tiwanaku Solar-Eye monoliths + Moebius clean-line bio-engineering across 12 symmetric M+F 1K PBR tiers (9 open-torso sun-basking tiers + sealed biogel-vat Arch-Biologist & nocturnal Skinchanger corselets and white/gold/holyred Solar-Eye High-Priest vestments).",
+      "note": "Photosynthetic green-skinned mound-builders of Dalab, Daranch, Span, and Ledge (LORE.md \u00a76.1): Cahokian copper-repousse monumentality + Tiwanaku Solar-Eye monoliths + Moebius clean-line bio-engineering across 12 symmetric M+F 1K PBR tiers (9 open-torso sun-basking tiers + sealed biogel-vat Arch-Biologist & nocturnal Skinchanger corselets and white/gold/holyred Solar-Eye High-Priest vestments).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -6837,7 +7026,7 @@
         "nomad"
       ],
       "name": "Dasri",
-      "note": "The Dasri of the Jabal Shiekdom, sunken red-rock Shade, Mantis, and the Free Confederacy (LORE.md §6.8, PROPOSAL-JABAL-EAST-NOMADS.md, settlements/shade): Bedouin and Chiricahua/Mescalero Apache syncretism under the Sign of the Horns — flowing bisht/aba coats, keffiyeh/litham wraps bound with double black goat-hair 'iqal coils, Sana'a/Jabal juss chevron & qamariya brocades, silver hirz talisman cases, and curved jambiya daggers fused with smoke-ochre buckskin fringed war-shirts, crimson concho war-headbands, knee-high folded-top upturned-toe Apache ndee cactus-boots, copper mezcal alembic packs, and horned Gaan spirit-crowns (tools/garments/cultures/dasri.py).",
+      "note": "The Dasri of the Jabal Shiekdom, sunken red-rock Shade, Mantis, and the Free Confederacy (LORE.md \u00a76.8, PROPOSAL-JABAL-EAST-NOMADS.md, settlements/shade): Bedouin and Chiricahua/Mescalero Apache syncretism under the Sign of the Horns \u2014 flowing bisht/aba coats, keffiyeh/litham wraps bound with double black goat-hair 'iqal coils, Sana'a/Jabal juss chevron & qamariya brocades, silver hirz talisman cases, and curved jambiya daggers fused with smoke-ochre buckskin fringed war-shirts, crimson concho war-headbands, knee-high folded-top upturned-toe Apache ndee cactus-boots, copper mezcal alembic packs, and horned Gaan spirit-crowns (tools/garments/cultures/dasri.py).",
       "ancestry": {
         "african": [
           0.1,
@@ -7024,9 +7213,9 @@
         "dasri_jabal_reflex_bowman": "Jabal Wadi Horn-and-Sinew Reflex-Bow Marksman",
         "solta_brine_raker": "SoltaSabkha Evaporite-Pan Brine-Raker",
         "jabal_nahhas_artisan": "Jabal Suq al-Nahhas Tinned-Copper & Jambiya Artisan",
-        "hero_shaykh_of_jabal": "The Paramount Shaykh of Jabal · Master of the Salt Trains",
-        "pc_dasri_arcology_diver": "Dasri Arcology Diver · Light-Keeper Delver (PC)",
-        "pc_kamal_dasri_bandit": "Kamal · Dasri Jezail Highwayman (PC)"
+        "hero_shaykh_of_jabal": "The Paramount Shaykh of Jabal \u00b7 Master of the Salt Trains",
+        "pc_dasri_arcology_diver": "Dasri Arcology Diver \u00b7 Light-Keeper Delver (PC)",
+        "pc_kamal_dasri_bandit": "Kamal \u00b7 Dasri Jezail Highwayman (PC)"
       },
       "outfits": {
         "male": {
@@ -7816,7 +8005,7 @@
     {
       "id": "dzagh_vardzi",
       "name": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
-      "note": "Seven archaic chivalric gorge-kingdoms of Vardzieti / Crookwash (K1-K7 + neutral Flūmi-Brīdzi, LORE.md §6.26): polychrome apricot-tuff & charcoal-basalt ablaq masonry, sawn emerald-nephrite cross-medallions & weregild slabs, 5:1 dark-slate koshki needle-towers, 12-pleat verdigris Akhtamar gumbat spires, 300-year heirloom tin-bronze & magnetite scale hauberks, century-buried Mep'e-Qvevri elixirs, chasm-wind pipe-organs, and the Order of Free-Roaming Hero-Troubadours (Ashugh-Gmiri) — strictly zero gunpowder and zero white-quartz.",
+      "note": "Seven archaic chivalric gorge-kingdoms of Vardzieti / Crookwash (K1-K7 + neutral Fl\u016bmi-Br\u012bdzi, LORE.md \u00a76.26): polychrome apricot-tuff & charcoal-basalt ablaq masonry, sawn emerald-nephrite cross-medallions & weregild slabs, 5:1 dark-slate koshki needle-towers, 12-pleat verdigris Akhtamar gumbat spires, 300-year heirloom tin-bronze & magnetite scale hauberks, century-buried Mep'e-Qvevri elixirs, chasm-wind pipe-organs, and the Order of Free-Roaming Hero-Troubadours (Ashugh-Gmiri) \u2014 strictly zero gunpowder and zero white-quartz.",
       "ancestry": {
         "caucasian": [
           0.6,
@@ -7914,7 +8103,7 @@
         "fleece_sluicer": "Crookwash Golden-Fleece Placer-Gold Sluicer & Jade Wire-Sawyer",
         "qvevri_vintner": "Century-Buried Mep'e-Qvevri Cellar-Master & Saffron Distiller",
         "flume_armourer": "Crookwash Flume-Forge Tin-Bronze & Magnetite Scale Smith",
-        "weregild_factor": "Flūmi-Brīdzi Emerald Nephrite-Slab Weregild Arbiter & Factor",
+        "weregild_factor": "Fl\u016bmi-Br\u012bdzi Emerald Nephrite-Slab Weregild Arbiter & Factor",
         "gumbat_prelate": "Akhtamar 12-Pleat Fluted Gumbat Mitre & Verdigris Prelate",
         "koshki_warden": "5:1 Dark-Slate Koshki Needle-Tower & Chasm-Organ Watchman",
         "ashugh_troubadour": "Order of Free-Roaming Hero-Troubadours (Ashugh-Gmiri)",
@@ -8202,7 +8391,7 @@
         },
         {
           "id": "tamar_ashugh_gmiri",
-          "name": "Grand Knight-Troubadour Tamar (Ashugh-Gmiri · Hall of Seven Strings)",
+          "name": "Grand Knight-Troubadour Tamar (Ashugh-Gmiri \u00b7 Hall of Seven Strings)",
           "char_type": "important_npc",
           "type": "important_npc",
           "role": "hero_troubadour",
@@ -8244,7 +8433,7 @@
         },
         {
           "id": "pc_skybridge_champion",
-          "name": "Sky-Bridge Cousin-Champion of Flūmi-Brīdzi (PC)",
+          "name": "Sky-Bridge Cousin-Champion of Fl\u016bmi-Br\u012bdzi (PC)",
           "char_type": "pc",
           "type": "pc",
           "role": "pc",
@@ -8290,7 +8479,7 @@
     {
       "id": "eternian",
       "name": "The Eternal State",
-      "note": "Deco-Gothic + Qing-Song bureaucratic paper state ruled from the Sanctum by metallic-skinned True Heirs over Withdrawn Porcelain Proxies, Six Ministries & Censorate officials, Porcelain/Alabaster/Hayrant/Farport armies, Canal/Kiln/Tone/Glazier/Matok guilds, Farside Kelpers & Goat-Wrack Herders, and Farport Ma-gè Overseas Visitors (41 v2 1K PBR tiers; strict 0% red, 0% sun-ray, 100% closed-eye mask, and 0% Sengoku placeholder laws; godot/tools/godot_native_garments/eternian_native.py).",
+      "note": "Deco-Gothic + Qing-Song bureaucratic paper state ruled from the Sanctum by metallic-skinned True Heirs over Withdrawn Porcelain Proxies, Six Ministries & Censorate officials, Porcelain/Alabaster/Hayrant/Farport armies, Canal/Kiln/Tone/Glazier/Matok guilds, Farside Kelpers & Goat-Wrack Herders, and Farport Ma-g\u00e8 Overseas Visitors (41 v2 1K PBR tiers; strict 0% red, 0% sun-ray, 100% closed-eye mask, and 0% Sengoku placeholder laws; godot/tools/godot_native_garments/eternian_native.py).",
       "ancestry": {
         "african": [
           0.05,
@@ -8561,6 +8750,10 @@
         [
           "pc_heir_stefania",
           0.0
+        ],
+        [
+          "hero_heir_julian_01",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -8572,39 +8765,40 @@
         "farside_goat_wrack_herder": "Farside Kelp-Goat & Calcined Coral-Lime Wrack Herder",
         "hayrant_highlander": "Hayrant Outer-Wall Alpine Highlander",
         "matok_broker": "Matok Dam-Basin & Portage Toll-Broker",
-        "farport_ma_ge_comprador": "Farport Ma-gè Quarter Bilingual Comprador-Broker",
-        "farport_overseas_mariner": "Farport Ma-gè Overseas Pelagic Navigator-Mariner",
-        "farport_overseas_envoy": "Farport Ma-gè Outer-Ocean Nacre Envoy",
-        "canal_gendarme": "Canal-Town Lock & Highway Gendarme · Levy (0% Gold)",
-        "aux_arquebus_lancer": "Contract Brigandine Arquebusier-Lancer · Rank I (~10% Brass)",
-        "hayrant_soldier": "Outer-Wall Hayrant Repeating-Crossbowman · Auxiliary (0% Gold)",
-        "farport_guard": "Farport Factory-Quarter Seal-Pikeman · Auxiliary (~2% Brass)",
-        "valley_warden": "Valley-Cordon Null-Lance Quarantine Warden · Levy (~4% Bronze)",
-        "etn_rounded_tate_citadel_guard": "Citadel Oculus Guard · Auxiliary (~5% Bronze)",
-        "warden": "Sanctum Porcelain-and-Bronze Cuirassier · Auxiliary (~5% Bronze)",
+        "farport_ma_ge_comprador": "Farport Ma-g\u00e8 Quarter Bilingual Comprador-Broker",
+        "farport_overseas_mariner": "Farport Ma-g\u00e8 Overseas Pelagic Navigator-Mariner",
+        "farport_overseas_envoy": "Farport Ma-g\u00e8 Outer-Ocean Nacre Envoy",
+        "canal_gendarme": "Canal-Town Lock & Highway Gendarme \u00b7 Levy (0% Gold)",
+        "aux_arquebus_lancer": "Contract Brigandine Arquebusier-Lancer \u00b7 Rank I (~10% Brass)",
+        "hayrant_soldier": "Outer-Wall Hayrant Repeating-Crossbowman \u00b7 Auxiliary (0% Gold)",
+        "farport_guard": "Farport Factory-Quarter Seal-Pikeman \u00b7 Auxiliary (~2% Brass)",
+        "valley_warden": "Valley-Cordon Null-Lance Quarantine Warden \u00b7 Levy (~4% Bronze)",
+        "etn_rounded_tate_citadel_guard": "Citadel Oculus Guard \u00b7 Auxiliary (~5% Bronze)",
+        "warden": "Sanctum Porcelain-and-Bronze Cuirassier \u00b7 Auxiliary (~5% Bronze)",
         "tube_runner": "Pneumatic-Tube Dispatch Runner",
-        "clock_auditor": "Anker-Clock Time-Auditor & Escapement Warden · Rank II (~20% Yellow)",
-        "cordon_trigram_enforcer": "Relic-Cordon Trigram Enforcer & Examiner · Rank III (~35% Yellow)",
-        "wandering_censor_blade": "Wandering Censorate Sword-Inspector · Rank IV (~45% Ochre)",
-        "prefect": "Examined Circuit Magistrate & Diviner-Prefect · Rank V (~55% Ochre)",
-        "archivist": "Censorate Grand Scroll-Inquisitor & Archivist · Rank VI (~65% Saffron-Gold)",
+        "clock_auditor": "Anker-Clock Time-Auditor & Escapement Warden \u00b7 Rank II (~20% Yellow)",
+        "cordon_trigram_enforcer": "Relic-Cordon Trigram Enforcer & Examiner \u00b7 Rank III (~35% Yellow)",
+        "wandering_censor_blade": "Wandering Censorate Sword-Inspector \u00b7 Rank IV (~45% Ochre)",
+        "prefect": "Examined Circuit Magistrate & Diviner-Prefect \u00b7 Rank V (~55% Ochre)",
+        "archivist": "Censorate Grand Scroll-Inquisitor & Archivist \u00b7 Rank VI (~65% Saffron-Gold)",
         "censor": "Censorate Inspector-General",
         "minister": "Grand Chancellor / Six-Ministries Arch-Minister",
-        "withdrawn_proxy": "Withdrawn Elder's Closed-Eye Porcelain Proxy · Rank VIII",
+        "withdrawn_proxy": "Withdrawn Elder's Closed-Eye Porcelain Proxy \u00b7 Rank VIII",
         "heir_warden_elder": "Quarantine Warden Elder (True Heir)",
         "heir_restorer_lord": "Restorer Expeditionary Lord (True Heir)",
-        "heir_sentinel": "Sanctum Bronze-Tracery Tech-Sentinel · Rank VII (~75% Gold Plate)",
-        "heir_golden_yoroi_paladin": "True-Heir Deco-Gothic Goff-Scale Paladin · Rank IX-A (~95% 24k Gold)",
-        "heir_juggernaut": "True-Heir Stepped-Pier Sarcophagus War-Archon · Rank IX-B (100% Gold)",
+        "heir_sentinel": "Sanctum Bronze-Tracery Tech-Sentinel \u00b7 Rank VII (~75% Gold Plate)",
+        "heir_golden_yoroi_paladin": "True-Heir Deco-Gothic Goff-Scale Paladin \u00b7 Rank IX-A (~95% 24k Gold)",
+        "heir_juggernaut": "True-Heir Stepped-Pier Sarcophagus War-Archon \u00b7 Rank IX-B (100% Gold)",
         "heir_stalker": "Sanctum Gunmetal Veil-Stalker",
         "heir_withdrawn_scion": "Withdrawn Lineage Scion (True Heir)",
-        "eternian_primarch": "The Primarch · Supreme Human Voice of the Sanctum",
-        "hero_warden_elder_of_sanctum": "Warden-Elder Sõ-tẽ of the Inner Sanctum (True Heir)",
-        "hero_restorer_archon_of_veil": "Restorer-Archon Kè-po of the Valley Veil (True Heir)",
-        "hero_withdrawn_voice_of_sheritu": "First Porcelain Voice of Sheritu · High Proxy of the Withdrawn",
-        "hero_grand_censor_of_fulcrum": "Grand Censor Hò-èkèu of the Fulcrum Black-Ledger",
-        "hero_overseas_factor_of_farport": "High Pelagic Factor Qò-nacre of the Ma-gè Quarter",
-        "pc_heir_stefania": "Heir Stefania · Silver-Skinned Valley Survivor (PC)"
+        "eternian_primarch": "The Primarch \u00b7 Supreme Human Voice of the Sanctum",
+        "hero_warden_elder_of_sanctum": "Warden-Elder S\u00f5-t\u1ebd of the Inner Sanctum (True Heir)",
+        "hero_restorer_archon_of_veil": "Restorer-Archon K\u00e8-po of the Valley Veil (True Heir)",
+        "hero_withdrawn_voice_of_sheritu": "First Porcelain Voice of Sheritu \u00b7 High Proxy of the Withdrawn",
+        "hero_grand_censor_of_fulcrum": "Grand Censor H\u00f2-\u00e8k\u00e8u of the Fulcrum Black-Ledger",
+        "hero_overseas_factor_of_farport": "High Pelagic Factor Q\u00f2-nacre of the Ma-g\u00e8 Quarter",
+        "pc_heir_stefania": "Heir Stefania \u00b7 Silver-Skinned Valley Survivor (PC)",
+        "hero_heir_julian_01": "Heir Julian \u00b7 Masked Eternal State Court Heir (Named NPC \u00b7 #01)"
       },
       "outfits": {
         "male": {
@@ -9202,6 +9396,35 @@
               "weight": 0.42,
               "proportion": 0.54,
               "age": 0.24
+            }
+          },
+          "hero_heir_julian_01": {
+            "head": "s3j01_m_head",
+            "torso": "s3j01_m_torso",
+            "gloves": "s3j01_m_gloves",
+            "legs": "s3j01_m_legs",
+            "feet": "s3j01_m_feet",
+            "back": "s3j01_m_back",
+            "hold": {
+              "R": "s3_heir_julian_shamshir"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.55,
+              "caucasian": 0.45
+            },
+            "skin": [
+              "#c29678"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3d2e20"
+            ],
+            "morph": {
+              "weight": 0.5,
+              "muscle": 0.54
             }
           }
         },
@@ -9801,6 +10024,35 @@
               "proportion": 0.54,
               "age": 0.24
             }
+          },
+          "hero_heir_julian_01": {
+            "head": "s3j01_f_head",
+            "torso": "s3j01_f_torso",
+            "gloves": "s3j01_f_gloves",
+            "legs": "s3j01_f_legs",
+            "feet": "s3j01_f_feet",
+            "back": "s3j01_f_back",
+            "hold": {
+              "R": "s3_heir_julian_shamshir"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.55,
+              "caucasian": 0.45
+            },
+            "skin": [
+              "#c29678"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3d2e20"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.5
+            }
           }
         }
       },
@@ -9808,8 +10060,8 @@
     },
     {
       "id": "battered_isle",
-      "name": "Battered Isle Exiles (Bè-tõ-pò)",
-      "note": "Unpainted Eternian Exiles, Farport click-creole hoist-riggers, cupronickel crucible smiths, and Four-Corridor maritime smugglers of Bare-Stone Port (Bè-tõ-pò, +85..+138 m crater rim & -28 m Kettle). Enforces 'No Mask Above the Door, No Chalk Upon the Cheek': 100% bare unpainted faces, open-eyed driftwood ship-figurehead badges, washed indigo/slate stripped ministry coats with ripped-off bufu ghost-stitch squares, soundseal storm-skins, and rustproof cupronickel/nickel-steel plates (0 closed-eye masks, 0 cheek-chalk, 0 Heirs' gold, 0 cyan Calling strips).",
+      "name": "Battered Isle Exiles (B\u00e8-t\u00f5-p\u00f2)",
+      "note": "Unpainted Eternian Exiles, Farport click-creole hoist-riggers, cupronickel crucible smiths, and Four-Corridor maritime smugglers of Bare-Stone Port (B\u00e8-t\u00f5-p\u00f2, +85..+138 m crater rim & -28 m Kettle). Enforces 'No Mask Above the Door, No Chalk Upon the Cheek': 100% bare unpainted faces, open-eyed driftwood ship-figurehead badges, washed indigo/slate stripped ministry coats with ripped-off bufu ghost-stitch squares, soundseal storm-skins, and rustproof cupronickel/nickel-steel plates (0 closed-eye masks, 0 cheek-chalk, 0 Heirs' gold, 0 cyan Calling strips).",
       "ancestry": {
         "asian": [
           0.48,
@@ -9890,14 +10142,14 @@
         ]
       ],
       "tier_labels": {
-        "bp_unmasked_rim_citizen": "Unmasked Rim-Terrace Exile Citizen (Bè-tõ-pò)",
+        "bp_unmasked_rim_citizen": "Unmasked Rim-Terrace Exile Citizen (B\u00e8-t\u00f5-p\u00f2)",
         "bp_kettle_hoist_rigger": "Kettle 90-Second Cliff-Hoist Rigger & Winchman",
         "bp_crucible_nickel_smith": "Crucible-Terrace Cupronickel & Marine-Steel Smith",
         "bp_blockade_lugger_corsair": "Black-Sail Blockade-Lugger Boarding Corsair",
         "bp_wash_face_forger_clerk": "Wash-Face Identity Forger & Free Block-Press Clerk",
         "bp_nine_hull_syndic": "Nine-Hull Court Factor-Captain & Bare-Lintel Syndic",
         "pc_wash_face_corsair": "Wash-Face Defector-Corsair of Dark-Water Vault (PC)",
-        "npc_jona_battered_isle_leader": "Jona · First Speaker of the Council of Bare Lintels (Ruler NPC)"
+        "npc_jona_battered_isle_leader": "Jona \u00b7 First Speaker of the Council of Bare Lintels (Ruler NPC)"
       },
       "outfits": {
         "male": {
@@ -10249,7 +10501,7 @@
         "roadsign_buckler_reiver": "Highway-Sign Plaid & Spiked-Targe Reiver",
         "blakhed_peat_burner": "Blakhed Turf-Kiln Peat-Burner & Charcoalier",
         "kradz_deep_lamp_warden": "Kradz Deep-Karst Glow-Lamp & Chitin Warden",
-        "pc_rorri_the_braggart": "Rorri the Braggart · Fellgang Raider Champion (PC)"
+        "pc_rorri_the_braggart": "Rorri the Braggart \u00b7 Fellgang Raider Champion (PC)"
       },
       "outfits": {
         "male": {
@@ -10622,9 +10874,9 @@
         "laitwal_glaziers",
         "mara"
       ],
-      "name": "Laitwal Glaziers · The Mara",
+      "name": "Laitwal Glaziers \u00b7 The Mara",
       "godot_native": true,
-      "note": "Orientalized Tungang-Xanadu diaspora of Laitwal (Lightwall), Opal-Ford, & Iridescent (kits/tungang/PLAN.md §1.4-1.5, settlements/lightwall/PLAN.md): 0.94-scale compact nocturnal-eyed opal-miners, potch-delvers, leaded moonglass cutters, molten glassblowers, crystal-opal lens-grinders, and Mara loj stewards with pale colourless skin, cropped brow-clearing hair, zero beards, and bare tactile fingertips (10 symmetric M+F Godot-native v2 1K PBR tiers).",
+      "note": "Orientalized Tungang-Xanadu diaspora of Laitwal (Lightwall), Opal-Ford, & Iridescent (kits/tungang/PLAN.md \u00a71.4-1.5, settlements/lightwall/PLAN.md): 0.94-scale compact nocturnal-eyed opal-miners, potch-delvers, leaded moonglass cutters, molten glassblowers, crystal-opal lens-grinders, and Mara loj stewards with pale colourless skin, cropped brow-clearing hair, zero beards, and bare tactile fingertips (10 symmetric M+F Godot-native v2 1K PBR tiers).",
       "scale": 0.94,
       "ancestry": {
         "african": [
@@ -12569,6 +12821,10 @@
         [
           "pc_ogadei_crimson_monk",
           0.0
+        ],
+        [
+          "pc_historian_monk_08",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -12599,17 +12855,18 @@
         "voth_underground": "HM-19 Voth/Shim/Nazar Persecuted Underground Operative",
         "skywatch_visiting_scholar": "Visiting Skywatch Long-Count Monk Scholar (HM-13 Envoy w/ Five-Wanderer Guest Stole)",
         "hsn_ink_hooksword_chronicler": "Longsong Blued-Steel Hook-Sword Martial Chronicler",
-        "pc_ogadei_crimson_monk": "Ogadei · Crimson Warrior-Monk (PC)",
-        "cham_01_sky_watcher": "Cataclysm Cham Act I · Sky-Watcher (12-Ray Gilt Sun Mask)",
-        "cham_02_shatterer": "Cataclysm Cham Act II · The Shatterer (Split Obsidian-Vermilion 5-Skull Mask)",
-        "cham_03_lesser_throne_herald": "Cataclysm Cham Act II · Lesser Throne Herald (Ash-Crowned Three-Eyed Mask)",
-        "cham_04_rift_beast_horn": "Cataclysm Cham Act III · Horned Rift-Beast (Bronze-Horned Void Effigy)",
-        "cham_05_rift_beast_fang": "Cataclysm Cham Act III · Fanged Rift-Beast (Five-Eyed Tusked Effigy)",
-        "cham_06_chrono_binder_east": "Cataclysm Cham Act IV · East Chrono-Binder (Gilt Eight-Spoke Wheel-Halo)",
-        "cham_07_chrono_binder_west": "Cataclysm Cham Act IV · West Chrono-Binder (Silver-Brass Nested Gear-Halo)",
-        "cham_08_chronicler_of_vows": "Cataclysm Cham Act V · Chronicler of Vows (Serene Ivory Bodhisattva Mask)",
+        "pc_ogadei_crimson_monk": "Ogadei \u00b7 Crimson Warrior-Monk (PC)",
+        "cham_01_sky_watcher": "Cataclysm Cham Act I \u00b7 Sky-Watcher (12-Ray Gilt Sun Mask)",
+        "cham_02_shatterer": "Cataclysm Cham Act II \u00b7 The Shatterer (Split Obsidian-Vermilion 5-Skull Mask)",
+        "cham_03_lesser_throne_herald": "Cataclysm Cham Act II \u00b7 Lesser Throne Herald (Ash-Crowned Three-Eyed Mask)",
+        "cham_04_rift_beast_horn": "Cataclysm Cham Act III \u00b7 Horned Rift-Beast (Bronze-Horned Void Effigy)",
+        "cham_05_rift_beast_fang": "Cataclysm Cham Act III \u00b7 Fanged Rift-Beast (Five-Eyed Tusked Effigy)",
+        "cham_06_chrono_binder_east": "Cataclysm Cham Act IV \u00b7 East Chrono-Binder (Gilt Eight-Spoke Wheel-Halo)",
+        "cham_07_chrono_binder_west": "Cataclysm Cham Act IV \u00b7 West Chrono-Binder (Silver-Brass Nested Gear-Halo)",
+        "cham_08_chronicler_of_vows": "Cataclysm Cham Act V \u00b7 Chronicler of Vows (Serene Ivory Bodhisattva Mask)",
         "order_clockwork_watchmaker": "Longsong Order Artisan & Procrastinator Clockwork Watchmaker",
-        "ops_radio_archivist": "Longsong Radio Room & Operations Cipher-Archivist"
+        "ops_radio_archivist": "Longsong Radio Room & Operations Cipher-Archivist",
+        "pc_historian_monk_08": "History Monk Chronicler (Recruitable PC \u00b7 #08)"
       },
       "outfits": {
         "male": {
@@ -13070,6 +13327,32 @@
               "R": "soundgrid_stylus",
               "L": "azure_wax_tablet_diptych"
             }
+          },
+          "pc_historian_monk_08": {
+            "head": "s2h08_m_head",
+            "torso": "s2h08_m_torso",
+            "gloves": "s2h08_m_gloves",
+            "legs": "s2h08_m_legs",
+            "feet": "s2h08_m_feet",
+            "back": "s2h08_m_back",
+            "role": "pc",
+            "ancestry": {
+              "caucasian": 0.55,
+              "asian": 0.45
+            },
+            "skin": [
+              "#c49478"
+            ],
+            "hair_colors": [
+              "#201a16"
+            ],
+            "eye_colors": [
+              "#4b3b2c"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.62
+            }
           }
         },
         "female": {
@@ -13529,6 +13812,32 @@
             "hold": {
               "R": "soundgrid_stylus",
               "L": "azure_wax_tablet_diptych"
+            }
+          },
+          "pc_historian_monk_08": {
+            "head": "s2h08_f_head",
+            "torso": "s2h08_f_torso",
+            "gloves": "s2h08_f_gloves",
+            "legs": "s2h08_f_legs",
+            "feet": "s2h08_f_feet",
+            "back": "s2h08_f_back",
+            "role": "pc",
+            "ancestry": {
+              "caucasian": 0.55,
+              "asian": 0.45
+            },
+            "skin": [
+              "#c49478"
+            ],
+            "hair_colors": [
+              "#201a16"
+            ],
+            "eye_colors": [
+              "#4b3b2c"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.62
             }
           }
         }
@@ -14369,12 +14678,12 @@
         "hookfleet",
         "ys"
       ],
-      "name": "Hykkousoi · League of Amphitriton & Hookfleet",
+      "name": "Hykkousoi \u00b7 League of Amphitriton & Hookfleet",
       "godot_native": true,
       "mods": [
         "mod_gills"
       ],
-      "note": "Rib-gilled seafarers of the League of Amphitriton (Ys, Tethis, Trigon, Pontus, Nereus, Ybera, Kierson/Nephtos) and Hookfleet's 50-km Port Mira truce isles (LORE.md §6.16, PROPOSAL-HYKKOUSOI.md): Greek + Polynesian + grown mollusc/nacre bio-craft across 14 symmetric M+F 1K PBR tiers (7 open-torso gill-breathing tiers + sculpted 3D nacre-bronze muscled cuirasses, grown barnacle pauldrons, and gill-vented linothorax).",
+      "note": "Rib-gilled seafarers of the League of Amphitriton (Ys, Tethis, Trigon, Pontus, Nereus, Ybera, Kierson/Nephtos) and Hookfleet's 50-km Port Mira truce isles (LORE.md \u00a76.16, PROPOSAL-HYKKOUSOI.md): Greek + Polynesian + grown mollusc/nacre bio-craft across 14 symmetric M+F 1K PBR tiers (7 open-torso gill-breathing tiers + sculpted 3D nacre-bronze muscled cuirasses, grown barnacle pauldrons, and gill-vented linothorax).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -14850,7 +15159,7 @@
     {
       "id": "islanders",
       "name": "Ring Sea Islanders",
-      "note": "Austronesian-Polynesian & Sumba maritime peoples of the southern Ring Sea (1.93-2.0 atm; LORE.md §6.2, §6.12, §6.17, §9): Eastern Sikau / Kautoan royal shell-mint kingdoms (Sumba hinggi ikat, katipa headcloths, mamuli gold, coconut-coir tebutebu cuirassiers, beehive kiln-shamans & Valapo twin-bellows charcoal ironwrights), Western Hikau horned-rumah chiefdoms (Taikoro Great Horned Rumah matriarchs, Tauranga S5 free highland Rumah wardens, beaten tapa, sennit corselets & wave stick-charts), exiled Hetānini King Heri & shore guerrillas, Hook Hukoa salvage boatwrights, and Noah's Regret Hooked-Sun Lanong freebooters (22 full v2 1K PBR M+F tiers = 264 `isl2_*` pieces + standalone hero overlays).",
+      "note": "Austronesian-Polynesian & Sumba maritime peoples of the southern Ring Sea (1.93-2.0 atm; LORE.md \u00a76.2, \u00a76.12, \u00a76.17, \u00a79): Eastern Sikau / Kautoan royal shell-mint kingdoms (Sumba hinggi ikat, katipa headcloths, mamuli gold, coconut-coir tebutebu cuirassiers, beehive kiln-shamans & Valapo twin-bellows charcoal ironwrights), Western Hikau horned-rumah chiefdoms (Taikoro Great Horned Rumah matriarchs, Tauranga S5 free highland Rumah wardens, beaten tapa, sennit corselets & wave stick-charts), exiled Het\u0101nini King Heri & shore guerrillas, Hook Hukoa salvage boatwrights, and Noah's Regret Hooked-Sun Lanong freebooters (22 full v2 1K PBR M+F tiers = 264 `isl2_*` pieces + standalone hero overlays).",
       "ancestry": {
         "african": [
           0.2,
@@ -15028,13 +15337,13 @@
         "lan_hooked_captain": "Hooked-Sun Freebooter Quartermaster (Noah's Regret)",
         "isl_hero_ariki": "Ariki Nui of the Twin Drua (King of Kautoa)",
         "lan_hero_admiral": "Hooked-Sun Catamaran Admiral (Noah's Regret)",
-        "heri_exile_king": "Heri · Exile King of Hetānini",
-        "npc_matu_smuggler_chief": "Matu · Islander Cyborg Smuggler Chief (NPC)",
-        "npc_jona_battered_isle_leader": "Jona · Leader of the Battered Isle Exiles (Ruler NPC)",
+        "heri_exile_king": "Heri \u00b7 Exile King of Het\u0101nini",
+        "npc_matu_smuggler_chief": "Matu \u00b7 Islander Cyborg Smuggler Chief (NPC)",
+        "npc_jona_battered_isle_leader": "Jona \u00b7 Leader of the Battered Isle Exiles (Ruler NPC)",
         "valapo_charcoal_ironwright": "Valapo Twin-Bellows Bloomery Charcoal Ironwright",
         "tauranga_free_rumah_warden": "Tauranga Free South-Throne Highland Rumah Warden (S5)",
         "hero_taikoro_rumah_matriarch": "Sovereign Matriarch of Western Taikoro Great Horned Rumah",
-        "pc_bus_wizard": "The Bus Wizard · Hook (PC)"
+        "pc_bus_wizard": "The Bus Wizard \u00b7 Hook (PC)"
       },
       "outfits": {
         "male": {
@@ -15863,7 +16172,7 @@
     {
       "id": "izani",
       "name": "Izani",
-      "note": "The Empire of Iziz (Main Imperial Core & Core Mercenaries — LORE.md §6.2): Roman / Byzantine / Western science-fantasy civilization — bronze & ghost-white Ancient hex loricae, crimson/verdigris pteruges, Imperial sun-orange (#e07a2a) paludamenta, Curule togae praetextae, Solar Flamen / Heliarch / Pontifex vestments, Forgemaster walker pilots, Copper-Sallet Watch (MC-02), and chitin-carapace Land-Crab Auxilia (MC-07) at 100% mpfb_male & mpfb_female parity (tools/garments/cultures/iziz.py).",
+      "note": "The Empire of Iziz (Main Imperial Core & Core Mercenaries \u2014 LORE.md \u00a76.2): Roman / Byzantine / Western science-fantasy civilization \u2014 bronze & ghost-white Ancient hex loricae, crimson/verdigris pteruges, Imperial sun-orange (#e07a2a) paludamenta, Curule togae praetextae, Solar Flamen / Heliarch / Pontifex vestments, Forgemaster walker pilots, Copper-Sallet Watch (MC-02), and chitin-carapace Land-Crab Auxilia (MC-07) at 100% mpfb_male & mpfb_female parity (tools/garments/cultures/iziz.py).",
       "ancestry": {
         "african": [
           0.15,
@@ -16097,6 +16406,10 @@
         [
           "pc_rigo_iziz_musketeer",
           0.0
+        ],
+        [
+          "hero_izani_noblewoman_18",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -16114,7 +16427,7 @@
         "watch": "Watch Auxilia (MC-02 Copper-Sallet & Hex-Lamellar)",
         "crab_marine": "Land-Crab Auxilia Marine (MC-07 Chitin-Carapace Guard)",
         "pc_legatus": "Imperial Solar Legatus (PC Hero)",
-        "phil": "Phil · Izani Corsair Lord (Full Meshy Hero)",
+        "phil": "Phil \u00b7 Izani Corsair Lord (Full Meshy Hero)",
         "marr_dockhand": "De Xedaz Canal Rigger",
         "marr_gardonz_factor": "Qartar de Gardonz Prize-Broker",
         "marr_navigator": "Navigadarz Chart-Master",
@@ -16144,9 +16457,10 @@
         "izn_pugio_explorator": "Imperial Recon Pugio & Clipeus Explorator",
         "izn_talia_pilum_lanciar": "Talia Highland March Niello Pilum Lanciar",
         "izn_talia_baton_prefect": "Talia Pass Damascene-Baton Provost-Prefect",
-        "npc_eguardo_iziz": "Eguardo · Iziz Veteran Quest-Giver (NPC)",
-        "npc_vizelia_iziz": "Vizelia · Iziz Mirror-Cuirass Quest-Giver (NPC)",
-        "pc_rigo_iziz_musketeer": "Rigo · Iziz Mercenary Musketeer (PC)"
+        "npc_eguardo_iziz": "Eguardo \u00b7 Iziz Veteran Quest-Giver (NPC)",
+        "npc_vizelia_iziz": "Vizelia \u00b7 Iziz Mirror-Cuirass Quest-Giver (NPC)",
+        "pc_rigo_iziz_musketeer": "Rigo \u00b7 Iziz Mercenary Musketeer (PC)",
+        "hero_izani_noblewoman_18": "Izani Solar-Halo Noblewoman (Named NPC \u00b7 #18)"
       },
       "outfits": {
         "male": {
@@ -16317,7 +16631,7 @@
             },
             "hero_glb": "heroes/phil.glb",
             "hero_scale": 1.045,
-            "label": "Phil · Izani Corsair Lord (Full Meshy Hero)"
+            "label": "Phil \u00b7 Izani Corsair Lord (Full Meshy Hero)"
           },
           "marr_dockhand": {
             "head": "marr_m_dockhand_bandana",
@@ -16762,6 +17076,33 @@
               "weight": 0.46,
               "proportion": 0.54
             }
+          },
+          "hero_izani_noblewoman_18": {
+            "head": "s2i18_m_head",
+            "torso": "s2i18_m_torso",
+            "gloves": "s2i18_m_gloves",
+            "legs": "s2i18_m_legs",
+            "feet": "s2i18_m_feet",
+            "back": "s2i18_m_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.68,
+              "asian": 0.32
+            },
+            "skin": [
+              "#c89b7e"
+            ],
+            "hair_colors": [
+              "#201a16"
+            ],
+            "eye_colors": [
+              "#4c3828"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.44
+            },
+            "hair": "hair_s1_04_wavy_low_bun"
           }
         },
         "female": {
@@ -16930,7 +17271,7 @@
             },
             "hero_glb": "heroes/phil.glb",
             "hero_scale": 1.045,
-            "label": "Phil · Izani Corsair Lord (Full Meshy Hero)"
+            "label": "Phil \u00b7 Izani Corsair Lord (Full Meshy Hero)"
           },
           "marr_dockhand": {
             "head": "marr_f_dockhand_bandana",
@@ -17372,6 +17713,33 @@
               "weight": 0.46,
               "proportion": 0.54
             }
+          },
+          "hero_izani_noblewoman_18": {
+            "head": "s2i18_f_head",
+            "torso": "s2i18_f_torso",
+            "gloves": "s2i18_f_gloves",
+            "legs": "s2i18_f_legs",
+            "feet": "s2i18_f_feet",
+            "back": "s2i18_f_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.68,
+              "asian": 0.32
+            },
+            "skin": [
+              "#c89b7e"
+            ],
+            "hair_colors": [
+              "#201a16"
+            ],
+            "eye_colors": [
+              "#4c3828"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.44
+            },
+            "hair": "hair_f2_03_braided_nape_chignon"
           }
         }
       },
@@ -17380,7 +17748,7 @@
     {
       "id": "jimjam",
       "name": "Jimjam",
-      "note": "The Kingdom of Jimjam (Jamṭōkku) on the Great Trough slackwater rhythmite plains: zero-ruin Rust-red & Crown-yellow brick, vitrified Ash clinker, Veḷḷai-kal white alabaster jalis, Sunboll muslin, Skywatch (+3,745 m) skarn-brass, coin-veiled Ruby Zenana Dream-Sibyls, Kaunṭavan Day-Keepers of the Five-Wanderer Astronomical Schools, and the Raja of Concordance under the sign of Three Interlocking Gold Wheels (LORE.md §6.16; PROPOSAL-ARDENT-JIMJAM.md).",
+      "note": "The Kingdom of Jimjam (Jam\u1e6d\u014dkku) on the Great Trough slackwater rhythmite plains: zero-ruin Rust-red & Crown-yellow brick, vitrified Ash clinker, Ve\u1e37\u1e37ai-kal white alabaster jalis, Sunboll muslin, Skywatch (+3,745 m) skarn-brass, coin-veiled Ruby Zenana Dream-Sibyls, Kaun\u1e6davan Day-Keepers of the Five-Wanderer Astronomical Schools, and the Raja of Concordance under the sign of Three Interlocking Gold Wheels (LORE.md \u00a76.16; PROPOSAL-ARDENT-JIMJAM.md).",
       "ancestry": {
         "african": [
           0.15,
@@ -17562,9 +17930,9 @@
         ]
       ],
       "tier_labels": {
-        "peasant_lagoon": "Hanḍu Lagoon Dyke-Tender & Sunboll Dyer",
-        "artisan_mason": "Veḷḷai-Kal Alabaster Jali & Clinker-Brick Master",
-        "almanac_factor": "Kaunṭavan Day-Keeper & Five-Wanderer Almanacker",
+        "peasant_lagoon": "Han\u1e0du Lagoon Dyke-Tender & Sunboll Dyer",
+        "artisan_mason": "Ve\u1e37\u1e37ai-Kal Alabaster Jali & Clinker-Brick Master",
+        "almanac_factor": "Kaun\u1e6davan Day-Keeper & Five-Wanderer Almanacker",
         "school_eye_optician": "Wanderer School of the Eye (Brass & Emerald Lens-Seer)",
         "school_wheel_horologer": "Wanderer School of the Thirteen-Wheel (Gear-Reckoner)",
         "oracle_attendant": "Wanderer School of the Veil & Solstice Censer-Bearer",
@@ -17577,24 +17945,24 @@
         "skywatch_royal_eye": "Royal Skywatch Astrologer of the Raja's Eye (Dual Refractor Loupes & Qiviut Star-Postin)",
         "skywatch_ephemerist": "Royal Skywatch Star-Chart Ephemerist (Fluted Kulah-Taj & Celestial Planisphere)",
         "skywatch_heliographer": "Royal Skywatch Solstice & Beacon Heliographer (Smoked-Mica Glare Visor & Sun Mirror)",
-        "astronomer_priest": "Jamṭōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
+        "astronomer_priest": "Jam\u1e6d\u014dkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
         "visiting_monk_scholar": "Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)",
         "lotus_weaver": "Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper",
-        "spice_merchant": "Tāmarai-āṟu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
-        "lotus_gardener": "Kuḷam Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
+        "spice_merchant": "T\u0101marai-\u0101\u1e5fu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
+        "lotus_gardener": "Ku\u1e37am Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
         "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk",
         "cempu_villager": "Cempu Upland Wool-Pheran Villager",
-        "chai_wallah": "Karavan-Peṭ Chai-Wallah & Inn Hosteler",
+        "chai_wallah": "Karavan-Pe\u1e6d Chai-Wallah & Inn Hosteler",
         "highland_farmer": "Cempu Terrace Frostoat & Apricot Yeoman",
         "tandoor_baker": "Tandoor Bread-Baker & Windmill Miller",
-        "calamine_smith": "Birāsu Giḷāsu Calamine Brass & Lens-Kiln Smith",
-        "goldroot_apothecary": "Goḷḍu-Rūṭṭu Herbalist & Apothecary",
+        "calamine_smith": "Bir\u0101su Gi\u1e37\u0101su Calamine Brass & Lens-Kiln Smith",
+        "goldroot_apothecary": "Go\u1e37\u1e0du-R\u016b\u1e6d\u1e6du Herbalist & Apothecary",
         "pass_muleteer": "Royal Jimjam Pass Convoy Drover & Woodcutter",
         "jjn_concordance_wheellock_marksman": "Concordance Scoped Horological Wheellock Marksman",
         "jjn_concordance_talwar_sabreur": "Concordance Teal-Enamel Talwar & Dhal Sabreur",
-        "pc_baltasar_jimjam_warrior": "Baltasar · Jimjam Sabre-Sworn Warrior (PC)",
-        "pc_rolo_jimjam_thief": "Rolo · Indigo-Cloak Jimjam Master Thief (PC)",
-        "pc_darmodhi_jimjam": "Darmodhi · Jimjam Twin-Spear Mercenary (PC)"
+        "pc_baltasar_jimjam_warrior": "Baltasar \u00b7 Jimjam Sabre-Sworn Warrior (PC)",
+        "pc_rolo_jimjam_thief": "Rolo \u00b7 Indigo-Cloak Jimjam Master Thief (PC)",
+        "pc_darmodhi_jimjam": "Darmodhi \u00b7 Jimjam Twin-Spear Mercenary (PC)"
       },
       "outfits": {
         "male": {
@@ -18511,7 +18879,7 @@
     {
       "id": "khaayken",
       "name": "Khaayken",
-      "note": "The Yeti Kingdom (Khaay Qantir / High-Kin) of Qoold Lheek (Cold Lake, +5,680–6,030 m) and Leng (+4,485 m): broad 1.15x arctic hominids covered in shaggy frost-white/taupe/slate fur (`coat: 'pelt'`), trading spun muskox `qiviut`, carved horn spoons, and soapstone oil-lamps, building pycrete domes, and wearing bog-iron/larch/antler lamellar alongside captured Eternian bronze war-trophies (LORE.md §3.1, §6.19; kits/yeti/PLAN.md).",
+      "note": "The Yeti Kingdom (Khaay Qantir / High-Kin) of Qoold Lheek (Cold Lake, +5,680\u20136,030 m) and Leng (+4,485 m): broad 1.15x arctic hominids covered in shaggy frost-white/taupe/slate fur (`coat: 'pelt'`), trading spun muskox `qiviut`, carved horn spoons, and soapstone oil-lamps, building pycrete domes, and wearing bog-iron/larch/antler lamellar alongside captured Eternian bronze war-trophies (LORE.md \u00a73.1, \u00a76.19; kits/yeti/PLAN.md).",
       "scale": 1.15,
       "coat": "pelt",
       "ancestry": {
@@ -18646,7 +19014,7 @@
         "leng_summer_forager": "Leng Larch-Steppe Summer Forager",
         "caribou_herder": "Khaayken Caribou Herder (Fur-Mosaic Parka)",
         "qoold_ice_harpooneer": "Qoold Lheek Gutskin Ice-Harpooneer",
-        "qiviut_weaver_artisan": "Qiviut Wool & Appliqué Weaver-Artisan",
+        "qiviut_weaver_artisan": "Qiviut Wool & Appliqu\u00e9 Weaver-Artisan",
         "three_gifts_trader": "Three-Gifts Caravan Trader (Qiviut, Horn & Soapstone)",
         "pycrete_mason": "Cold Lake Pycrete Dome-Mason",
         "antler_lamellar_skirmisher": "Antler, Larch & Bog-Iron Lamellar Skirmisher",
@@ -18987,7 +19355,7 @@
     {
       "id": "kimr",
       "name": "Kimr (Labyrinth Canyon)",
-      "note": "Ancestral Pueblo / Hopi-Zuni × Neolithic Welsh megafauna-herders of the Labyrinth. Strict zero-metal material law: glyptodont osteoderms, megafauna bone/scapula, flaked obsidian, coiled reed basketry, yucca cordage, mountain-goat wool, wild-turkey/crow feathers, kaolin/madder/ochre/soot pigments, and turquoise + spiny-oyster shell mosaic.",
+      "note": "Ancestral Pueblo / Hopi-Zuni \u00d7 Neolithic Welsh megafauna-herders of the Labyrinth. Strict zero-metal material law: glyptodont osteoderms, megafauna bone/scapula, flaked obsidian, coiled reed basketry, yucca cordage, mountain-goat wool, wild-turkey/crow feathers, kaolin/madder/ochre/soot pigments, and turquoise + spiny-oyster shell mosaic.",
       "ancestry": {
         "african": [
           0.05,
@@ -19103,7 +19471,7 @@
         "labyrinth_labrys_warden": "Tapu'at Gate Double-Axe Labyrinth Warden",
         "horned_dory_champion": "Aurochs-Horned Labyrinth Dory Champion",
         "melyn_cheese_steward": "Kiva Granary Melyn-Curd & Melon Steward",
-        "pc_dawron_roc_snatcher": "Dawron Roc-Snatcher · Kimr Canyon Raptor-Hunter (PC)"
+        "pc_dawron_roc_snatcher": "Dawron Roc-Snatcher \u00b7 Kimr Canyon Raptor-Hunter (PC)"
       },
       "outfits": {
         "male": {
@@ -19471,14 +19839,14 @@
         "suur_neva",
         "free_towns"
       ],
-      "region": "Arcflow · Suur-Neva, Mere-Upe & Ria Sound Estuary",
+      "region": "Arcflow \u00b7 Suur-Neva, Mere-Upe & Ria Sound Estuary",
       "godot_native": true,
       "scale": 1.0,
       "body_weights": {
         "mpfb_male": 0.5,
         "mpfb_female": 0.5
       },
-      "note": "The Kulanewa Free-Towns ('Kaks Kuluunat, Üks Raamat' / 'Two Crowns, One Ledger', ~125,000 souls across the Suur-Neva, Mere-Upe, Musta-Jõgi, and Helme-Koski basin to Ria Sound — kits/kulanewa/PLAN.md): Finnic-Baltic Kulaneva-keel mercantile & foundry towns spanning all three cultural zones: (1) Kaarum-Linna Suurgild joint-stock merchant-banker syndicates, (2) Ilma-Kuluuna Talku-Küla egalitarian communes of The Uncrowned Bell, and (3) Suudme-Kaarum / Tooka-Hoov Rian-assimilated estuary towns (12 symmetric M+F 1K PBR tiers + 3 Named Heroes/PCs).",
+      "note": "The Kulanewa Free-Towns ('Kaks Kuluunat, \u00dcks Raamat' / 'Two Crowns, One Ledger', ~125,000 souls across the Suur-Neva, Mere-Upe, Musta-J\u00f5gi, and Helme-Koski basin to Ria Sound \u2014 kits/kulanewa/PLAN.md): Finnic-Baltic Kulaneva-keel mercantile & foundry towns spanning all three cultural zones: (1) Kaarum-Linna Suurgild joint-stock merchant-banker syndicates, (2) Ilma-Kuluuna Talku-K\u00fcla egalitarian communes of The Uncrowned Bell, and (3) Suudme-Kaarum / Tooka-Hoov Rian-assimilated estuary towns (12 symmetric M+F 1K PBR tiers + 3 Named Heroes/PCs).",
       "ancestry": {
         "asian": [
           0.35,
@@ -19635,7 +20003,7 @@
         "karum_ampala_scribe": "Suurgild 64-Sign Ampala-Kiri Clay-Envelope Notary & Raha Factor",
         "karum_suurgild_syndic": "Kaarum-Linna Osakott Joint-Stock Merchant-Banker Alderman",
         "karum_pavise_captain": "Suurgild Hired Keep-Guard & Willow-Pavise Captain",
-        "ikki_talku_communard": "Talku-Küla Zero-Usury Granary & Sanctuary Communard",
+        "ikki_talku_communard": "Talku-K\u00fcla Zero-Usury Granary & Sanctuary Communard",
         "ikki_sampo_bellfounder": "Sampo Dual-Wheel Valge-Vask Hydro-Forge & Kellakoda Bell-Founder",
         "ikki_vanem_elder": "Ilma-Kuluuna Elected Vanem Lay-Elder of the Uncrowned Bell",
         "ikki_maleva_pikeman": "MC-12 Uncrowned Bell Maleva Foundry Pikeman & Petardier",
@@ -19643,9 +20011,9 @@
         "suudme_clearing_broker": "Suudme-Kaarum Bimetallic Paktong & Lapis-Silk Treaty Factor",
         "suudme_kellakoda_cantor": "Suudme Bell-Mondop Liturgical Timekeeper & Truce Witness",
         "suudme_treaty_marine": "Suudme-Kaarum Uktena-Crested Estuary Heavy Treaty Marine",
-        "hero_suurgild_high_syndic": "Alderman Lembit Merevaik · Kaarum-Linna Suurgild High Syndic",
-        "hero_uncrowned_bell_marshal": "Vanem-Marshal Ilmar Raudkell (MC-12) · Talku-Küla Uncrowned Bell",
-        "pc_suudme_treaty_envoy": "Aino Tooka-Vanem · Suudme-Kaarum Bilingual Treaty Envoy (PC)"
+        "hero_suurgild_high_syndic": "Alderman Lembit Merevaik \u00b7 Kaarum-Linna Suurgild High Syndic",
+        "hero_uncrowned_bell_marshal": "Vanem-Marshal Ilmar Raudkell (MC-12) \u00b7 Talku-K\u00fcla Uncrowned Bell",
+        "pc_suudme_treaty_envoy": "Aino Tooka-Vanem \u00b7 Suudme-Kaarum Bilingual Treaty Envoy (PC)"
       },
       "outfits": {
         "male": {
@@ -20065,7 +20433,7 @@
         {
           "id": "kulanewa_suurgild_high_syndic",
           "name": "Alderman Lembit Merevaik (Suurgild High Syndic)",
-          "title": "Kaarum-Linna Suurgild · High Syndic of the Osakott Clearing-House",
+          "title": "Kaarum-Linna Suurgild \u00b7 High Syndic of the Osakott Clearing-House",
           "char_type": "important_npc",
           "role": "important_npc",
           "people": "kulanewa",
@@ -20105,8 +20473,8 @@
         },
         {
           "id": "kulanewa_uncrowned_bell_marshal",
-          "name": "Vanem-Marshal Ilmar Raudkell (MC-12 · The Uncrowned Bell)",
-          "title": "Talku-Küla Covenant-Communes · Elected Vanem Marshal of the Maleva",
+          "name": "Vanem-Marshal Ilmar Raudkell (MC-12 \u00b7 The Uncrowned Bell)",
+          "title": "Talku-K\u00fcla Covenant-Communes \u00b7 Elected Vanem Marshal of the Maleva",
           "char_type": "important_npc",
           "role": "important_npc",
           "people": "kulanewa",
@@ -20147,7 +20515,7 @@
         {
           "id": "pc_suudme_treaty_envoy",
           "name": "Aino Tooka-Vanem (Suudme-Kaarum Treaty Envoy)",
-          "title": "Suudme-Kaarum & Tooka-Hoov · Bilingual Finnic-Rian Treaty Factor (PC)",
+          "title": "Suudme-Kaarum & Tooka-Hoov \u00b7 Bilingual Finnic-Rian Treaty Factor (PC)",
           "char_type": "pc",
           "role": "pc",
           "people": "kulanewa",
@@ -20190,8 +20558,8 @@
     {
       "id": "lizardmen",
       "godot_native": true,
-      "name": "Lizardmen · Great Rift Six-Caste Saurian Autarky",
-      "note": "Hypertropic ectothermic saurian autarky of the Great Rift (LORE.md §6.20): six biological size/role castes at 1.25x scale wearing reptile heads and counterbalancing tails (`mod_head_lizard`, `mod_tail`). Zero trade, zero ferrous iron/steel, and zero woven cloth — all regalia and panoply are archaic Shang/Zhou verdigris & burnished cast bronze (`leiwen` thunder-spirals, `spiral-eye` bosses, `taotie` masks), oxblood & ebony beetle-wing urushi lacquer, butchered hexapod chitin, carved bone/nephrite, flaked obsidian, and bundled marsh-reed (10 symmetric M+F 1K PBR tiers showcasing all 23 cultural arms, shields & vessels).",
+      "name": "Lizardmen \u00b7 Great Rift Six-Caste Saurian Autarky",
+      "note": "Hypertropic ectothermic saurian autarky of the Great Rift (LORE.md \u00a76.20): six biological size/role castes at 1.25x scale wearing reptile heads and counterbalancing tails (`mod_head_lizard`, `mod_tail`). Zero trade, zero ferrous iron/steel, and zero woven cloth \u2014 all regalia and panoply are archaic Shang/Zhou verdigris & burnished cast bronze (`leiwen` thunder-spirals, `spiral-eye` bosses, `taotie` masks), oxblood & ebony beetle-wing urushi lacquer, butchered hexapod chitin, carved bone/nephrite, flaked obsidian, and bundled marsh-reed (10 symmetric M+F 1K PBR tiers showcasing all 23 cultural arms, shields & vessels).",
       "scale": 1.25,
       "mods": [
         "mod_head_lizard",
@@ -20298,16 +20666,16 @@
         ]
       ],
       "tier_labels": {
-        "skink_forager": "Tender Caste · Marsh-Reed & Bronze-Tally Forager",
-        "iguana_fisher": "Maker Caste · Lagoon Fisher & Chitin-Bronze Artisan",
-        "calamine_crucible_founder": "Maker Caste · Calamine Crucible Bronze-Founder",
-        "gila_venom_spitter": "Drover Caste · Gila-Lacquer Sledge-Drover & Crossbowman",
-        "atlatl_dart_skirmisher": "Rift-Fen Caste · Nephrite-Atlatl & Obsidian-Dart Skirmisher",
-        "basilisk_stalker": "Basilisk Vanguard · Sail-Crest Spear Skirmisher",
-        "ge_halberd_phalanx": "Line-Warrior Caste · Shang Ge Dagger-Axe Phalanx",
-        "komodo_juggernaut": "Bulwark Caste · Taotie Cast-Bronze Shock Juggernaut",
-        "tuatara_crest_priest": "Interpreter Caste · 7-Turn Leiwen Spiral Crest-Priest",
-        "jade_jian_reborn_champion": "Reborn Coil-Memory · Bronze Jian & Spiral-Eye Champion"
+        "skink_forager": "Tender Caste \u00b7 Marsh-Reed & Bronze-Tally Forager",
+        "iguana_fisher": "Maker Caste \u00b7 Lagoon Fisher & Chitin-Bronze Artisan",
+        "calamine_crucible_founder": "Maker Caste \u00b7 Calamine Crucible Bronze-Founder",
+        "gila_venom_spitter": "Drover Caste \u00b7 Gila-Lacquer Sledge-Drover & Crossbowman",
+        "atlatl_dart_skirmisher": "Rift-Fen Caste \u00b7 Nephrite-Atlatl & Obsidian-Dart Skirmisher",
+        "basilisk_stalker": "Basilisk Vanguard \u00b7 Sail-Crest Spear Skirmisher",
+        "ge_halberd_phalanx": "Line-Warrior Caste \u00b7 Shang Ge Dagger-Axe Phalanx",
+        "komodo_juggernaut": "Bulwark Caste \u00b7 Taotie Cast-Bronze Shock Juggernaut",
+        "tuatara_crest_priest": "Interpreter Caste \u00b7 7-Turn Leiwen Spiral Crest-Priest",
+        "jade_jian_reborn_champion": "Reborn Coil-Memory \u00b7 Bronze Jian & Spiral-Eye Champion"
       },
       "outfits": {
         "male": {
@@ -20562,9 +20930,9 @@
         "riwa_toka",
         "heartland_ria"
       ],
-      "name": "Lower Ria · Western Uktena Dynasty",
+      "name": "Lower Ria \u00b7 Western Uktena Dynasty",
       "godot_native": true,
-      "note": "Western Dynasty of the Ria River (Low-Ria Rīwa-Tōka — CROOK-RIA-SCOPE.md §1.2, §2, §3.3, §4; kits/ria/): dark-skinned Rian lineage with brown-to-red hair and common long Chaldean/Egyptian/Minoan/Thai-sage beards; Heartland capital arcology, +65m Ghost-Tsunami bluff port Ria Sound, Court of the Amber Seal (Kūri-Āmpala) bond/bottomry syndics, Arcflow Veche bell-smiths, and 5-headed Uktena River-Serpent Prasat armies (10 symmetric M+F 1K PBR tiers equipping all 11 msh_lower_ria_* arms).",
+      "note": "Western Dynasty of the Ria River (Low-Ria R\u012bwa-T\u014dka \u2014 CROOK-RIA-SCOPE.md \u00a71.2, \u00a72, \u00a73.3, \u00a74; kits/ria/): dark-skinned Rian lineage with brown-to-red hair and common long Chaldean/Egyptian/Minoan/Thai-sage beards; Heartland capital arcology, +65m Ghost-Tsunami bluff port Ria Sound, Court of the Amber Seal (K\u016bri-\u0100mpala) bond/bottomry syndics, Arcflow Veche bell-smiths, and 5-headed Uktena River-Serpent Prasat armies (10 symmetric M+F 1K PBR tiers equipping all 11 msh_lower_ria_* arms).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -20703,7 +21071,7 @@
         "heartland_malqaf_citizen": "Heartland Malqaf Mansion & Glazed-Souk Citizen",
         "ria_sound_bluff_pilot": "Ria Sound (+65m) Prou-Torre Bluff Pilot & Tsunami Warden",
         "arcflow_veche_bell_smith": "Arcflow Veche Republic Bell-Assembly & Kura-Vault Smith",
-        "amber_seal_bank_syndic": "Court of the Amber Seal (Kūri-Āmpala) Bond & Bottomry Syndic",
+        "amber_seal_bank_syndic": "Court of the Amber Seal (K\u016bri-\u0100mpala) Bond & Bottomry Syndic",
         "uktena_naga_river_archer": "Lower Ria Uktena Naga-Bow Palace-Barge Archer",
         "naga_collar_spear_levy": "Lower Ria Naga-Collar Riverine Spear & Oval-Shield Levy",
         "krabi_buckler_barge_marine": "Lower Ria Lotus-Krabi & Uktena-Buckler Barge Marine",
@@ -20955,9 +21323,9 @@
         "molu_che",
         "moleshelf"
       ],
-      "name": "Mole Tribe · Mōlü-che Yaodong Clans",
+      "name": "Mole Tribe \u00b7 M\u014dl\u00fc-che Yaodong Clans",
       "godot_native": true,
-      "note": "Sunken-loess dikengyuan courtyard clans of Moleshelf (CROOK-RIA-SCOPE.md §1.2 & §4; Mapuche-shifted Mōlu-Dungu speech): Talpathere burrow-herders, Weeping-Valley northern bypass caravaneers, silver-trapelakucha trariwe weavers, coiled-wicker & rawhide clansmen, and Lonko cambered-shield warleaders (10 symmetric M+F tiers).",
+      "note": "Sunken-loess dikengyuan courtyard clans of Moleshelf (CROOK-RIA-SCOPE.md \u00a71.2 & \u00a74; Mapuche-shifted M\u014dlu-Dungu speech): Talpathere burrow-herders, Weeping-Valley northern bypass caravaneers, silver-trapelakucha trariwe weavers, coiled-wicker & rawhide clansmen, and Lonko cambered-shield warleaders (10 symmetric M+F tiers).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -21073,7 +21441,7 @@
       ],
       "tier_labels": {
         "dikengyuan_loess_delver": "Dikengyuan Sunken-Loess Courtyard Delver",
-        "talpathere_burrow_herder": "Mōlü-che Talpathere Burrow-Herd Drover",
+        "talpathere_burrow_herder": "M\u014dl\u00fc-che Talpathere Burrow-Herd Drover",
         "trariwe_loom_weaver": "Trariwe Tapestry & Silver Trapelakucha Weaver",
         "weeping_bypass_caravaneer": "Weeping-Valley Overland Bypass Caravaneer",
         "wicker_oval_spearman": "Greca-Basketry Oval-Shield Clan Spearman",
@@ -21364,7 +21732,7 @@
       "id": "sasquatch",
       "name": "Sasquatch",
       "godot_native": true,
-      "note": "Isolationist giant-stature (scale: 1.35) furred hominids of the high NW Outer Wall tarn-crags above Leng and Skywatch (LORE.md §6.18; Ruling #61): shaggy dark-umber to chestnut 24-layer body pelt (coat: 'pelt'), bare snow-adapted plantigrade feet (feet: null), open-chest hide harnesses and qiviut shoulder drapes displaying their torso coat, and heavy larch-framed qiviut bales and white truce-quartz tallies brought to the NW Silent Moot (8 symmetric M+F Godot-native v2 tiers = 80 pieces).",
+      "note": "Isolationist giant-stature (scale: 1.35) furred hominids of the high NW Outer Wall tarn-crags above Leng and Skywatch (LORE.md \u00a76.18; Ruling #61): shaggy dark-umber to chestnut 24-layer body pelt (coat: 'pelt'), bare snow-adapted plantigrade feet (feet: null), open-chest hide harnesses and qiviut shoulder drapes displaying their torso coat, and heavy larch-framed qiviut bales and white truce-quartz tallies brought to the NW Silent Moot (8 symmetric M+F Godot-native v2 tiers = 80 pieces).",
       "scale": 1.35,
       "coat": "pelt",
       "ancestry": {
@@ -21677,7 +22045,7 @@
     {
       "id": "screamers",
       "name": "Screamers of the Hexahedron",
-      "note": "Feral non-verbal screaming & captive-taking broods dwelling inside and beneath the 1,100-m Hexahedron double-pyramid arcology and Fort Kalor ruin — Talk-Good Elders (salvaged hex-chimes & loudspeaker mitres), Howl-Culm (whistling dorsal bamboo reed-organs & capture-nets), Rust-Skull (scrap-iron megaphone jaw-masks & jagged rebar plate), and Scald-Mist (Steampits steam-whistle helmets & sulfur-vent hide wraps).",
+      "note": "Feral non-verbal screaming & captive-taking broods dwelling inside and beneath the 1,100-m Hexahedron double-pyramid arcology and Fort Kalor ruin \u2014 Talk-Good Elders (salvaged hex-chimes & loudspeaker mitres), Howl-Culm (whistling dorsal bamboo reed-organs & capture-nets), Rust-Skull (scrap-iron megaphone jaw-masks & jagged rebar plate), and Scald-Mist (Steampits steam-whistle helmets & sulfur-vent hide wraps).",
       "ancestry": {
         "african": [
           0.2,
@@ -22088,8 +22456,8 @@
       "aliases": [
         "borunsa"
       ],
-      "name": "Scyvoi · Borunsa Fire-Nomads",
-      "note": "Semi-nomadic Borunsa fire-steppe confederations of the SE Crater-Drylands (-391 m, 1.68 atm; LORE.md §6.12, §6.17; Boruntun Turkish-Jurchen tongue): salamander wranglers, Baelu redoubt wardens, Demir-Borunsa Fort Ebon salvage-steel cataphracts, Göl-Borunsa horse-archers, Sinsun-Uç Drum gladiators, and Chief's Vardo Khagans (12 symmetric M+F tiers).",
+      "name": "Scyvoi \u00b7 Borunsa Fire-Nomads",
+      "note": "Semi-nomadic Borunsa fire-steppe confederations of the SE Crater-Drylands (-391 m, 1.68 atm; LORE.md \u00a76.12, \u00a76.17; Boruntun Turkish-Jurchen tongue): salamander wranglers, Baelu redoubt wardens, Demir-Borunsa Fort Ebon salvage-steel cataphracts, G\u00f6l-Borunsa horse-archers, Sinsun-U\u00e7 Drum gladiators, and Chief's Vardo Khagans (12 symmetric M+F tiers).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -22214,21 +22582,26 @@
         [
           "borunsa_vardo_khan",
           0.04
+        ],
+        [
+          "pc_scyvoi_flame_archer_11",
+          0.0
         ]
       ],
       "tier_labels": {
         "kraal_felt_herder": "Iki-Su Kraal Felt Herder",
         "fire_season_outrider": "Fire-Season Steppe Outrider",
         "salamander_wrangler": "Crater-Salamander Wrangler",
-        "applique_tent_weaver": "Borunsa Appliqué Pavilion Weaver",
+        "applique_tent_weaver": "Borunsa Appliqu\u00e9 Pavilion Weaver",
         "demir_kiln_smelter": "Demir-Borunsa Salvage Kiln Smelter",
-        "gol_trigon_horse_archer": "Göl-Borunsa Trigon Horse-Archer",
+        "gol_trigon_horse_archer": "G\u00f6l-Borunsa Trigon Horse-Archer",
         "baelu_redoubt_warden": "Baelu Fire-Redoubt Warden",
         "chariot_fire_lancer": "Borunsa Chariot Fire-Lancer",
-        "sinsun_drum_gladiator": "Sinsun-Uç Drum Arena Veteran",
+        "sinsun_drum_gladiator": "Sinsun-U\u00e7 Drum Arena Veteran",
         "fort_ebon_iron_cataphract": "Fort Ebon Salvage-Steel Cataphract",
         "ember_oracle_kam": "Borunsa Ember-Oracle Kam Shaman",
-        "borunsa_vardo_khan": "Borunsa Chief's Vardo Khagan"
+        "borunsa_vardo_khan": "Borunsa Chief's Vardo Khagan",
+        "pc_scyvoi_flame_archer_11": "Scyvoi Salamander-Flame Archer (Recruitable PC \u00b7 #11)"
       },
       "outfits": {
         "male": {
@@ -22413,6 +22786,36 @@
               "R": "msh_scyvoi_steppe_sabre",
               "L": "msh_scyvoi_salamander_kalkan"
             }
+          },
+          "pc_scyvoi_flame_archer_11": {
+            "head": "s3s11_m_head",
+            "torso": "s3s11_m_torso",
+            "gloves": "s3s11_m_gloves",
+            "legs": "s3s11_m_legs",
+            "feet": "s3s11_m_feet",
+            "back": "s3s11_m_back",
+            "hold": {
+              "L": "s3_scyvoi_flame_recurve_bow"
+            },
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.75,
+              "caucasian": 0.25
+            },
+            "skin": [
+              "#be9274"
+            ],
+            "hair_colors": [
+              "#1b1816"
+            ],
+            "eye_colors": [
+              "#3b2c20"
+            ],
+            "morph": {
+              "weight": 0.5,
+              "muscle": 0.62
+            },
+            "hair": "hair_s1_10_temple_braid_locks"
           }
         },
         "female": {
@@ -22597,6 +23000,36 @@
               "R": "msh_scyvoi_steppe_sabre",
               "L": "msh_scyvoi_salamander_kalkan"
             }
+          },
+          "pc_scyvoi_flame_archer_11": {
+            "head": "s3s11_f_head",
+            "torso": "s3s11_f_torso",
+            "gloves": "s3s11_f_gloves",
+            "legs": "s3s11_f_legs",
+            "feet": "s3s11_f_feet",
+            "back": "s3s11_f_back",
+            "hold": {
+              "L": "s3_scyvoi_flame_recurve_bow"
+            },
+            "role": "pc",
+            "ancestry": {
+              "asian": 0.75,
+              "caucasian": 0.25
+            },
+            "skin": [
+              "#be9274"
+            ],
+            "hair_colors": [
+              "#1b1816"
+            ],
+            "eye_colors": [
+              "#3b2c20"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.58
+            },
+            "hair": "hair_f1_03_twin_shoulder_braids"
           }
         }
       },
@@ -22718,9 +23151,9 @@
         "sk_pitch_ropewalk_twister": "Seep-Walk Bitumen-Pitch Ropewalk Twister",
         "sk_saltery_sill_panner": "Sill-Pans Solar Brine & Mullet Salter",
         "sk_cradle_careening_wright": "Arcoforte & Deep-Ward Shallow Hull-Careening Wright",
-        "sk_paktong_customs_weigher": "Rība Paktong-Tally · Four-Strand Arch Customs Weigher",
+        "sk_paktong_customs_weigher": "R\u012bba Paktong-Tally \u00b7 Four-Strand Arch Customs Weigher",
         "sk_half_diver_harbour_guard": "20-30 m Half-Diver Harbour Boom Guard",
-        "npc_shorekin_byssus_syndic": "Jīn-Sīla Byssus-Hand · Elder of the Five Shore-Kin Client Villages (NPC)"
+        "npc_shorekin_byssus_syndic": "J\u012bn-S\u012bla Byssus-Hand \u00b7 Elder of the Five Shore-Kin Client Villages (NPC)"
       },
       "outfits": {
         "male": {
@@ -22974,14 +23407,14 @@
     },
     {
       "id": "shumari",
-      "name": "Shumari · Kingdom of Shumar",
+      "name": "Shumari \u00b7 Kingdom of Shumar",
       "label": "Shumari",
       "godot_native": true,
       "scale": [
         0.97,
         1.03
       ],
-      "note": "Kingdom of Shumar (~109,630 pop; +3,162 m Dsb canyon-bench; LORE.md §6.23): Bahri/Burji Mamluk Egypt & Syria + Kars/Ani Armenian basalt-and-travertine ablaq × Sengoku/Edo Japanese castle-town martial meritocracy (zero coal, zero blown silica glass, zero Mesopotamian ziggurats). Strict four-suffix sumptuary dress across -šu Sword-Caste Mamluks, -ko Urudīru winter Ordeal cadets & Nazāru/nitre probationers, -ra Hearth-Commons guilds, -no saffron-sashed Wikala outlanders, and naturalized 2-armed & 4-armed Gēdu-šu Giant Mamluks (22 symmetric M+F tiers; shumari_native.py).",
+      "note": "Kingdom of Shumar (~109,630 pop; +3,162 m Dsb canyon-bench; LORE.md \u00a76.23): Bahri/Burji Mamluk Egypt & Syria + Kars/Ani Armenian basalt-and-travertine ablaq \u00d7 Sengoku/Edo Japanese castle-town martial meritocracy (zero coal, zero blown silica glass, zero Mesopotamian ziggurats). Strict four-suffix sumptuary dress across -\u0161u Sword-Caste Mamluks, -ko Urud\u012bru winter Ordeal cadets & Naz\u0101ru/nitre probationers, -ra Hearth-Commons guilds, -no saffron-sashed Wikala outlanders, and naturalized 2-armed & 4-armed G\u0113du-\u0161u Giant Mamluks (22 symmetric M+F tiers; shumari_native.py).",
       "ancestry": {
         "african": [
           0.06,
@@ -23163,28 +23596,28 @@
         "hero_urudiru_master": 0.0
       },
       "tier_labels": {
-        "amir_diwan": "Amir of the Dīwān (-šu S1 Regimental Commander)",
-        "qubba_warden": "Qubba Hall-of-Blades Shrine Warden (-šu S1)",
-        "doriyan_mirror_guard": "Dōriyan Mirror-Keeper (-šu S3 Suṭōn Scarp Mourner)",
-        "blade_master_s1": "Amaro Crucible-Steel Blade-Master (-šu S1)",
-        "steppe_faris_s4": "Urundashi Steppe Mule-Archer Faris (-šu S4)",
-        "siru_marine_s5": "Šīru-Yāmu Nickel-Lake Boarding Guard (-šu S5)",
-        "gedu_shu_guard_2arm": "Gēdu-šu Naturalized Giant Mamluk Guard (2-Arm, S2)",
-        "gedu_shu_guard_4arm": "Gēdu-šu Heavy Four-Armed Giant Mamluk Guard (4-Arm, S1/S2)",
-        "urudiru_initiate": "Ṭirānu-ko Winter Ordeal Cadet (-ko S6 Urudīru Climb)",
-        "nazaru_sapper": "Nazāru-ko Escaped Vothic Scarp Probationer (-ko S3)",
-        "nitre_miner_s6": "Saltpeter & Pine-Charcoal Corvée Probationer (-ko S6/S2)",
-        "gedu_ko_probationer": "Gēdu-ko Giant Ordeal Probationer (-ko S2/S6)",
+        "amir_diwan": "Amir of the D\u012bw\u0101n (-\u0161u S1 Regimental Commander)",
+        "qubba_warden": "Qubba Hall-of-Blades Shrine Warden (-\u0161u S1)",
+        "doriyan_mirror_guard": "D\u014driyan Mirror-Keeper (-\u0161u S3 Su\u1e6d\u014dn Scarp Mourner)",
+        "blade_master_s1": "Amaro Crucible-Steel Blade-Master (-\u0161u S1)",
+        "steppe_faris_s4": "Urundashi Steppe Mule-Archer Faris (-\u0161u S4)",
+        "siru_marine_s5": "\u0160\u012bru-Y\u0101mu Nickel-Lake Boarding Guard (-\u0161u S5)",
+        "gedu_shu_guard_2arm": "G\u0113du-\u0161u Naturalized Giant Mamluk Guard (2-Arm, S2)",
+        "gedu_shu_guard_4arm": "G\u0113du-\u0161u Heavy Four-Armed Giant Mamluk Guard (4-Arm, S1/S2)",
+        "urudiru_initiate": "\u1e6cir\u0101nu-ko Winter Ordeal Cadet (-ko S6 Urud\u012bru Climb)",
+        "nazaru_sapper": "Naz\u0101ru-ko Escaped Vothic Scarp Probationer (-ko S3)",
+        "nitre_miner_s6": "Saltpeter & Pine-Charcoal Corv\u00e9e Probationer (-ko S6/S2)",
+        "gedu_ko_probationer": "G\u0113du-ko Giant Ordeal Probationer (-ko S2/S6)",
         "amaro_burgher": "Amaro Canyon-Lip Guild Citizen (-ra S1)",
-        "sunu_distiller": "Ṣūnu-šikaru Apricot-Aloe Stoneware Distiller (-ra L0)",
+        "sunu_distiller": "\u1e62\u016bnu-\u0161ikaru Apricot-Aloe Stoneware Distiller (-ra L0)",
         "ablaq_mason": "Basalt Ablaq & Ishigaki Rampart Mason (-ra S1/S3)",
-        "madder_weaver_s3": "Qirmiz-Wādī Cave-Madder Kilim Weaver & Potter (-ra S3)",
-        "siru_boatman_s5": "Šīru-Yāmu Nickel-Ore Bargeman (-ra S5)",
+        "madder_weaver_s3": "Qirmiz-W\u0101d\u012b Cave-Madder Kilim Weaver & Potter (-ra S3)",
+        "siru_boatman_s5": "\u0160\u012bru-Y\u0101mu Nickel-Ore Bargeman (-ra S5)",
         "yayla_shepherd_s4": "Yayla Highland Flock-Drover & Salt-Boiler (-ra S4)",
         "wikala_factor": "Wikala Caravanserai Outlander Factor (-no L3 Gate)",
         "greenstep_drover": "Greenstep Foreign Mule-Train Drover (-no L3/S4)",
-        "hero_amir_al_shubaru": "Supreme Marshal Amir al-Šubaru (Flagship -šu Hero)",
-        "hero_urudiru_master": "Master of the Urudīru Winter Ordeal (Flagship S6 Hero)"
+        "hero_amir_al_shubaru": "Supreme Marshal Amir al-\u0160ubaru (Flagship -\u0161u Hero)",
+        "hero_urudiru_master": "Master of the Urud\u012bru Winter Ordeal (Flagship S6 Hero)"
       },
       "outfits": {
         "male": {
@@ -23811,7 +24244,7 @@
         "reed_lake"
       ],
       "name": "Tabisti (Ibisen & Reed Lake)",
-      "note": "The Ibisen (Tabisti, speaking Amazigh-template Tabist) of the hyperbaric East Abyss salt-deltas (Tabist, Liikofi, Mungo, Lower Verge) and their Reed Lake & sub-rim cataract-terrace kinsfolk (LORE.md §6.9–6.10, tongues-of-krator.html): Maghrebi Atlas burnous/selham/tagelmust cloaks, triangular silver tizerzai fibulae, curved koummya daggers, Tifinagh-like Yaz (ⵣ) salt-marks, and sacred glinting tin-mirror cladding fused seamlessly with Andean warp-faced uncu tunics, ear-flap chullo caps, braided warak'a brow-slings, awayo/q'epi cliff-packs, vulcanized rubber ojota sandals, and the stepped salt-white Temple of the Altar (tools/garments/cultures/tabisti.py).",
+      "note": "The Ibisen (Tabisti, speaking Amazigh-template Tabist) of the hyperbaric East Abyss salt-deltas (Tabist, Liikofi, Mungo, Lower Verge) and their Reed Lake & sub-rim cataract-terrace kinsfolk (LORE.md \u00a76.9\u20136.10, tongues-of-krator.html): Maghrebi Atlas burnous/selham/tagelmust cloaks, triangular silver tizerzai fibulae, curved koummya daggers, Tifinagh-like Yaz (\u2d63) salt-marks, and sacred glinting tin-mirror cladding fused seamlessly with Andean warp-faced uncu tunics, ear-flap chullo caps, braided warak'a brow-slings, awayo/q'epi cliff-packs, vulcanized rubber ojota sandals, and the stepped salt-white Temple of the Altar (tools/garments/cultures/tabisti.py).",
       "ancestry": {
         "african": [
           0.05,
@@ -24014,8 +24447,8 @@
         "abyss_tinmirror_archon": "Vernacular Abyssal Tin-Mirror & Crimson-Lacquer Archon",
         "reedlake_mudhif_elder": "Reed-Lake Chakana & Bronze-Fish Mudhif Council Elder",
         "reedlake_watchtower_guard": "Reed-Lake Totora-Laminar Marsh Watchtower Guard",
-        "hero_ahedman_of_liikofi": "The Ahedman of Liikofi · Zsolnay-and-Silk Shore Sovereign",
-        "hero_headman_of_the_altar": "The Headman of the Altar · Keeper of the Tin-Mirror & Crystal Fire",
+        "hero_ahedman_of_liikofi": "The Ahedman of Liikofi \u00b7 Zsolnay-and-Silk Shore Sovereign",
+        "hero_headman_of_the_altar": "The Headman of the Altar \u00b7 Keeper of the Tin-Mirror & Crystal Fire",
         "tab_merc_mirror_dervish": "Free-Company Tin-Mirror Dual-Sabre Dervish",
         "tab_merc_striped_lancer": "Free-Company Saffron-Striped Partisan Officer",
         "tab_merc_white_glaive": "Free-Company White-Scale Glaive-Halberdier",
@@ -24806,9 +25239,9 @@
         "talovo": "sarina_talovo_chieftess",
         "sarina": "sarina_talovo_chieftess"
       },
-      "name": "Talovolci · Cloud Giants",
+      "name": "Talovolci \u00b7 Cloud Giants",
       "godot_native": true,
-      "note": "Two-armed bluish-white Cloud Giants of the Southern Highlands, Spirladunon, Clivobredos Cliff-Lungs, Godstep Lava-Stair, and Daridel (2.3–2.6 m, scale [1.33, 1.43]; LORE.md §6.21): Gaulish/La Tène clockwise spiral civilization wearing weld-yellow, woad-blue & madder-red checked tartan braccae and sagum cloaks, twisted bronze/silver/gold torcs, Scinropos lung-skin climbing harnesses, Godstep volcanic copper & aura-quartz, returning Izani Legion comandaros gear, and Gaulish Chieftess Sarina (12 crowd tiers + 1 hero = 156 v2 1K PBR garments).",
+      "note": "Two-armed bluish-white Cloud Giants of the Southern Highlands, Spirladunon, Clivobredos Cliff-Lungs, Godstep Lava-Stair, and Daridel (2.3\u20132.6 m, scale [1.33, 1.43]; LORE.md \u00a76.21): Gaulish/La T\u00e8ne clockwise spiral civilization wearing weld-yellow, woad-blue & madder-red checked tartan braccae and sagum cloaks, twisted bronze/silver/gold torcs, Scinropos lung-skin climbing harnesses, Godstep volcanic copper & aura-quartz, returning Izani Legion comandaros gear, and Gaulish Chieftess Sarina (12 crowd tiers + 1 hero = 156 v2 1K PBR garments).",
       "scale": [
         1.33,
         1.43
@@ -24946,11 +25379,11 @@
         "godstep_copper_smith": "Godostepos Lava-Rille Copper-Bronze & Aura-Quartz Smith",
         "nemeton_spiral_druid": "Spirladunon Sacred-Grove Spiral Druid & Ogham Seer",
         "lake_pass_plaid_weaver": "Nemetos Brucos Loom-Steading Plaid Faktor",
-        "gaisatai_torc_champion": "Torc-Sworn La Tène Heavy Sword-Champion",
+        "gaisatai_torc_champion": "Torc-Sworn La T\u00e8ne Heavy Sword-Champion",
         "izani_legion_comandaros": "Returning Izani Legion Giant Comandaros Officer",
         "gedorix_spiral_high_chief": "Spirladunon Gold-Torc High Rix & Warlord",
-        "sarina_talovo_chieftess": "Sarina · Talovolci Gaulish Chieftess",
-        "pc_henrix_talovolci": "Henrix · Gaulish-Talovolci Longbowman (PC)"
+        "sarina_talovo_chieftess": "Sarina \u00b7 Talovolci Gaulish Chieftess",
+        "pc_henrix_talovolci": "Henrix \u00b7 Gaulish-Talovolci Longbowman (PC)"
       },
       "outfits": {
         "male": {
@@ -26217,9 +26650,9 @@
         "rift_line_union",
         "loj"
       ],
-      "name": "Tungangs · Rift Line Union Lodges",
+      "name": "Tungangs \u00b7 Rift Line Union Lodges",
       "godot_native": true,
-      "note": "Rift-line Ancient railway union lodges (LORE.md §6.1, §6.20; TUNGANG-OUTFITS.md): 0.94-scale compact nocturnal tunnel folk — NOT dwarves (zero beards, zero braids, zero fantasy battle-axes) — with pale colourless skin, cropped brow-clearing hair, large nocturnal eyes, high-gloss CLEARCOAT retroreflective glass-bead safety stripes & smoked 3D visor goggles, glowing Lamp-Code signal housings, Ancient tyre-tread boot soles, and welded rail-plate union champion armor (10 symmetric M+F 1K PBR tiers).",
+      "note": "Rift-line Ancient railway union lodges (LORE.md \u00a76.1, \u00a76.20; TUNGANG-OUTFITS.md): 0.94-scale compact nocturnal tunnel folk \u2014 NOT dwarves (zero beards, zero braids, zero fantasy battle-axes) \u2014 with pale colourless skin, cropped brow-clearing hair, large nocturnal eyes, high-gloss CLEARCOAT retroreflective glass-bead safety stripes & smoked 3D visor goggles, glowing Lamp-Code signal housings, Ancient tyre-tread boot soles, and welded rail-plate union champion armor (10 symmetric M+F 1K PBR tiers).",
       "scale": 0.94,
       "ancestry": {
         "african": [
@@ -26606,9 +27039,9 @@
         "liwa_toga",
         "springhollows"
       ],
-      "name": "Upper Ria · Eastern Hongsa Dynasty",
+      "name": "Upper Ria \u00b7 Eastern Hongsa Dynasty",
       "godot_native": true,
-      "note": "Eastern Dynasty of the Ria River (High-Ria Līwa-Tōga — CROOK-RIA-SCOPE.md §1.2, §3.2, §3.3, §4; kits/ria/): dark-skinned Rian lineage with brown-to-black hair and common long Chaldean/Egyptian/Minoan/Thai-sage beards; Ākwala-Līwayi capital arcology, Springhollows (Sikwīngi-Khālōyi) karst boat-lifts, non-ferrous Compass Hills 85 mT Lodestone superconductor delvers, Society of the Needle (Pioneers) flux-technicians, Weeping Fort Sap-Breakers, and silver-white Hongsa Water-Swan Prang armies (10 symmetric M+F 1K PBR tiers equipping all 9 msh_upper_ria_* arms).",
+      "note": "Eastern Dynasty of the Ria River (High-Ria L\u012bwa-T\u014dga \u2014 CROOK-RIA-SCOPE.md \u00a71.2, \u00a73.2, \u00a73.3, \u00a74; kits/ria/): dark-skinned Rian lineage with brown-to-black hair and common long Chaldean/Egyptian/Minoan/Thai-sage beards; \u0100kwala-L\u012bwayi capital arcology, Springhollows (Sikw\u012bngi-Kh\u0101l\u014dyi) karst boat-lifts, non-ferrous Compass Hills 85 mT Lodestone superconductor delvers, Society of the Needle (Pioneers) flux-technicians, Weeping Fort Sap-Breakers, and silver-white Hongsa Water-Swan Prang armies (10 symmetric M+F 1K PBR tiers equipping all 9 msh_upper_ria_* arms).",
       "scale": 1.0,
       "ancestry": {
         "african": [
@@ -26740,10 +27173,26 @@
         [
           "akwala_liwayi_prang_archon",
           0.05
+        ],
+        [
+          "hero_upper_ria_general_05",
+          0.0
+        ],
+        [
+          "hero_upper_ria_general_07",
+          0.0
+        ],
+        [
+          "hero_upper_ria_noblewoman_02",
+          0.0
+        ],
+        [
+          "hero_upper_ria_noblewoman_15",
+          0.0
         ]
       ],
       "tier_labels": {
-        "springhollows_boatlift_tender": "Springhollows (Sikwīngi-Khālōyi) Karst Counterweight Boat-Lift Tender",
+        "springhollows_boatlift_tender": "Springhollows (Sikw\u012bngi-Kh\u0101l\u014dyi) Karst Counterweight Boat-Lift Tender",
         "compass_hills_lodestone_delver": "Compass Hills Non-Ferrous Tin-Bronze & Nephrite Superconductor Delver",
         "weeping_fort_sap_breaker": "Weeping Fort Pioneer Sap-Breaker & Dielectric Varnish Condenser",
         "pioneer_flux_technician": "Society of the Needle (Pioneers) Non-Ferrous 85mT Flux Technician",
@@ -26752,7 +27201,11 @@
         "silver_hongsa_buckler_duelist": "Upper Ria Silver-Hongsa Short-Sword & Lotus-Buckler Duelist",
         "preah_khan_oval_champion": "Upper Ria Preah-Khan Royal Sword & Twin-Hongsa Oval Champion",
         "silver_swan_barge_captain": "Upper Ria Silver-Swan Palace-Barge Captain (Sword & Scabbard)",
-        "akwala_liwayi_prang_archon": "Ākwala-Līwayi Sovereign Prang-Lotus Staff Archon"
+        "akwala_liwayi_prang_archon": "\u0100kwala-L\u012bwayi Sovereign Prang-Lotus Staff Archon",
+        "hero_upper_ria_general_05": "Upper Rian Dragon-Lamellar General (Named NPC \u00b7 #05)",
+        "hero_upper_ria_general_07": "Upper Rian Flame-Horned General (Named NPC \u00b7 #07)",
+        "hero_upper_ria_noblewoman_02": "Upper Rian Phoenix-Crown Martial Noblewoman (#02)",
+        "hero_upper_ria_noblewoman_15": "Upper Rian Crescent-Moon Court Noblewoman (#15)"
       },
       "outfits": {
         "male": {
@@ -26875,6 +27328,128 @@
               "both": true
             },
             "beard": "beard_s1_05_five_beaded"
+          },
+          "hero_upper_ria_general_05": {
+            "head": "s3g05_m_head",
+            "torso": "s3g05_m_torso",
+            "gloves": "s3g05_m_gloves",
+            "legs": "s3g05_m_legs",
+            "feet": "s3g05_m_feet",
+            "back": "s3g05_m_back",
+            "hold": {
+              "R": "s3_upper_ria_dragon_halberd"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.65,
+              "caucasian": 0.35
+            },
+            "skin": [
+              "#b48668"
+            ],
+            "hair_colors": [
+              "#1a1715"
+            ],
+            "eye_colors": [
+              "#3b2a1e"
+            ],
+            "morph": {
+              "weight": 0.66,
+              "muscle": 0.88
+            },
+            "hair": "hair_s1_06_long_flowing_waves",
+            "beard": "beard_s4_02_medium_round"
+          },
+          "hero_upper_ria_general_07": {
+            "head": "s3g07_m_head",
+            "torso": "s3g07_m_torso",
+            "gloves": "s3g07_m_gloves",
+            "legs": "s3g07_m_legs",
+            "feet": "s3g07_m_feet",
+            "back": "s3g07_m_back",
+            "hold": {
+              "R": "s3_upper_ria_jade_arquebus"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.65,
+              "caucasian": 0.35
+            },
+            "skin": [
+              "#b88a6c"
+            ],
+            "hair_colors": [
+              "#1a1715"
+            ],
+            "eye_colors": [
+              "#3b2a1e"
+            ],
+            "morph": {
+              "weight": 0.6,
+              "muscle": 0.8
+            },
+            "hair": "hair_s1_06_long_flowing_waves",
+            "beard": "beard_s4_08_long_patriarch"
+          },
+          "hero_upper_ria_noblewoman_02": {
+            "head": "s3n02_m_head",
+            "torso": "s3n02_m_torso",
+            "gloves": "s3n02_m_gloves",
+            "legs": "s3n02_m_legs",
+            "feet": "s3n02_m_feet",
+            "back": "s3n02_m_back",
+            "hold": {
+              "R": "s3_upper_ria_crimson_jian"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#cca286"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a291e"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.5
+            },
+            "hair": "hair_s5_01_high_scholar_topknot"
+          },
+          "hero_upper_ria_noblewoman_15": {
+            "head": "s3n15_m_head",
+            "torso": "s3n15_m_torso",
+            "gloves": "s3n15_m_gloves",
+            "legs": "s3n15_m_legs",
+            "feet": "s3n15_m_feet",
+            "back": "s3n15_m_back",
+            "hold": {
+              "R": "s3_upper_ria_crescent_staff"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#cca286"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a291e"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.46
+            },
+            "hair": "hair_s5_01_high_scholar_topknot"
           }
         },
         "female": {
@@ -26988,6 +27563,126 @@
               "R": "msh_upper_ria_staff",
               "both": true
             }
+          },
+          "hero_upper_ria_general_05": {
+            "head": "s3g05_f_head",
+            "torso": "s3g05_f_torso",
+            "gloves": "s3g05_f_gloves",
+            "legs": "s3g05_f_legs",
+            "feet": "s3g05_f_feet",
+            "back": "s3g05_f_back",
+            "hold": {
+              "R": "s3_upper_ria_dragon_halberd"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.65,
+              "caucasian": 0.35
+            },
+            "skin": [
+              "#b48668"
+            ],
+            "hair_colors": [
+              "#1a1715"
+            ],
+            "eye_colors": [
+              "#3b2a1e"
+            ],
+            "morph": {
+              "weight": 0.56,
+              "muscle": 0.74
+            },
+            "hair": "hair_f1_01_long_parted_waves"
+          },
+          "hero_upper_ria_general_07": {
+            "head": "s3g07_f_head",
+            "torso": "s3g07_f_torso",
+            "gloves": "s3g07_f_gloves",
+            "legs": "s3g07_f_legs",
+            "feet": "s3g07_f_feet",
+            "back": "s3g07_f_back",
+            "hold": {
+              "R": "s3_upper_ria_jade_arquebus"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.65,
+              "caucasian": 0.35
+            },
+            "skin": [
+              "#b88a6c"
+            ],
+            "hair_colors": [
+              "#1a1715"
+            ],
+            "eye_colors": [
+              "#3b2a1e"
+            ],
+            "morph": {
+              "weight": 0.54,
+              "muscle": 0.7
+            },
+            "hair": "hair_f1_01_long_parted_waves"
+          },
+          "hero_upper_ria_noblewoman_02": {
+            "head": "s3n02_f_head",
+            "torso": "s3n02_f_torso",
+            "gloves": "s3n02_f_gloves",
+            "legs": "s3n02_f_legs",
+            "feet": "s3n02_f_feet",
+            "back": "s3n02_f_back",
+            "hold": {
+              "R": "s3_upper_ria_crimson_jian"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#cca286"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a291e"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.48
+            },
+            "hair": "hair_f3_01_high_coiled_top_bun"
+          },
+          "hero_upper_ria_noblewoman_15": {
+            "head": "s3n15_f_head",
+            "torso": "s3n15_f_torso",
+            "gloves": "s3n15_f_gloves",
+            "legs": "s3n15_f_legs",
+            "feet": "s3n15_f_feet",
+            "back": "s3n15_f_back",
+            "hold": {
+              "R": "s3_upper_ria_crescent_staff"
+            },
+            "role": "important_npc",
+            "ancestry": {
+              "asian": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#cca286"
+            ],
+            "hair_colors": [
+              "#181616"
+            ],
+            "eye_colors": [
+              "#3a291e"
+            ],
+            "morph": {
+              "weight": 0.46,
+              "muscle": 0.44
+            },
+            "hair": "hair_f3_01_high_coiled_top_bun"
           }
         }
       }
@@ -26995,7 +27690,7 @@
     {
       "id": "valley_mutants",
       "name": "Ruin Mutants, Ghouls & Anomaly Cultists",
-      "note": "100% Godot-native v2 (`vmt_*`, 15 symmetric M+F tiers = 180 pieces): Ancient's Valley ruin mutants, biogel vat-brutes, anomaly cultists, four-armed surgical cryo-graft brutes (`mod_arms_surgical`), and the Eternal State's darkest secret — metallic-skinned Tainted Ex-Heir Pariahs and Sealed-House (`si-hò`) Elder Ghouls warped by the Call in shredded celadon/bronze-orange silk, tarnished Goff fish-scale rags, fractured cyan Calling visors, and Censorate `no:home` / `beware:danger` lead quarantine brands.",
+      "note": "100% Godot-native v2 (`vmt_*`, 15 symmetric M+F tiers = 180 pieces): Ancient's Valley ruin mutants, biogel vat-brutes, anomaly cultists, four-armed surgical cryo-graft brutes (`mod_arms_surgical`), and the Eternal State's darkest secret \u2014 metallic-skinned Tainted Ex-Heir Pariahs and Sealed-House (`si-h\u00f2`) Elder Ghouls warped by the Call in shredded celadon/bronze-orange silk, tarnished Goff fish-scale rags, fractured cyan Calling visors, and Censorate `no:home` / `beware:danger` lead quarantine brands.",
       "ancestry": {
         "african": [
           0.15,
@@ -27121,8 +27816,8 @@
         "rad_glass_stalker": "Ancient's Valley Vitrified Rad-Glass & Isotope Stalker",
         "monolith_chorus_thrall": "Singing Monolith Resonance-Chorus Thrall",
         "flesh_spliced_juggernaut": "Flesh-Spliced Tread-Plate & Osteoderm Juggernaut",
-        "tainted_ex_heir_pariah": "Call-Tainted Ex-Heir Pariah (Shredded Celadon Silk & `si-hò` Quarantine Seal)",
-        "sealed_house_elder_ghoul": "Sealed-House (`si-hò`) Elder Ghoul (Shuttered Iron Cage-Helm & Goff Fish-Scale Rags)",
+        "tainted_ex_heir_pariah": "Call-Tainted Ex-Heir Pariah (Shredded Celadon Silk & `si-h\u00f2` Quarantine Seal)",
+        "sealed_house_elder_ghoul": "Sealed-House (`si-h\u00f2`) Elder Ghoul (Shuttered Iron Cage-Helm & Goff Fish-Scale Rags)",
         "valley_fourarm_graft_brute": "Four-Arm Surgical Cryo-Tubing & Reactor-Pauldron Graft Brute"
       },
       "outfits": {
@@ -27457,8 +28152,8 @@
     },
     {
       "id": "voth_arcologies",
-      "name": "Drum & Torus · Twin Arcologies, Agropolitans & Crown Auxiliaries",
-      "note": "100% Godot-native v2 1K PBR umbrella roster uniting Drum (Vinvolk, `drm_*`), Torus (Rinkvolk, `trs_*`), free semi-nomadic Agropolis ruin scrap-factors (`van_*`), and Vothic Crown Auxiliaries (`Hetānini` Islander marines/captains/Exiled King & `Sinsun` Scyvoi frontier outriders, plus `npc_voth_assassin`; zero legacy `arc_*` v1 items).",
+      "name": "Drum & Torus \u00b7 Twin Arcologies, Agropolitans & Crown Auxiliaries",
+      "note": "100% Godot-native v2 1K PBR umbrella roster uniting Drum (Vinvolk, `drm_*`), Torus (Rinkvolk, `trs_*`), free semi-nomadic Agropolis ruin scrap-factors (`van_*`), and Vothic Crown Auxiliaries (`Het\u0101nini` Islander marines/captains/Exiled King & `Sinsun` Scyvoi frontier outriders, plus `npc_voth_assassin`; zero legacy `arc_*` v1 items).",
       "ancestry": {
         "african": [
           0.15,
@@ -27598,24 +28293,24 @@
         ]
       ],
       "tier_labels": {
-        "drum_fin_rigger": "Drïm (Vinvolk) L01–L09 Radial-Fin Cable Rigger",
-        "drum_mushroom_vault_grower": "Drïm L02–03 Dark-Vault Alecap Fungal Tender",
+        "drum_fin_rigger": "Dr\u00efm (Vinvolk) L01\u2013L09 Radial-Fin Cable Rigger",
+        "drum_mushroom_vault_grower": "Dr\u00efm L02\u201303 Dark-Vault Alecap Fungal Tender",
         "under_drum_salvage_broker": "Under-Drum Salvage Bourse Factor & Louver Appraiser",
-        "scrap_vothic_militia": "Drïm Cut-Tyre Ichcahuipilli & Scrap-Börk Rampart Levy",
-        "drum_barrel_shield_brawler": "Drïm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
-        "scrap_vothic_enforcer": "Drïm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
-        "drum_ordinator_bastion_guard": "Drïm Scrap-Ordinator Steel-Visor & Blïtrit Bastion Guard",
-        "arcology_client_chief": "Drïm Court-Hall Collaborating Client Chief",
+        "scrap_vothic_militia": "Dr\u00efm Cut-Tyre Ichcahuipilli & Scrap-B\u00f6rk Rampart Levy",
+        "drum_barrel_shield_brawler": "Dr\u00efm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
+        "scrap_vothic_enforcer": "Dr\u00efm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
+        "drum_ordinator_bastion_guard": "Dr\u00efm Scrap-Ordinator Steel-Visor & Bl\u00eftrit Bastion Guard",
+        "arcology_client_chief": "Dr\u00efm Court-Hall Collaborating Client Chief",
         "torus_ring_terracer": "Tors (Rinkvolk) Torus-0 Crop-Terrace Cultivator",
         "torus_canopy_graft_tender": "Tors Torus-1 Canopy Orchardist & Ruby-Vine Graft-Tender",
         "torus_granary_watchman": "Tors White-Polymer & Seasoned Ash-Slat Granary Watchman",
         "torus_wild_ring_shaman": "Tors Torus-2 Wild-Forest Shrine-Keeper & Lantern-Prism Seer",
         "agropolitan_scrap_factor": "Agropolis Free Ruin-Tribe Caravan Scrap-Factor",
-        "aux_islander_marine": "Hetānini Crown-Auxiliary Bireme Marine",
-        "aux_hetanini_boarding_captain": "Hetānini Crown-Auxiliary Bireme Boarding Captain",
+        "aux_islander_marine": "Het\u0101nini Crown-Auxiliary Bireme Marine",
+        "aux_hetanini_boarding_captain": "Het\u0101nini Crown-Auxiliary Bireme Boarding Captain",
         "aux_scyvoi_outrider": "Sinsun Scyvoi Frontier Crown-Auxiliary Outrider",
-        "hero_exiled_king_of_hetanini": "King Tane-Maru · Exiled Sovereign of Hetānini in Voth's Pay (Hero)",
-        "npc_voth_assassin": "Voth Assassin · Arcology Veil-Blade Stalker (NPC)"
+        "hero_exiled_king_of_hetanini": "King Tane-Maru \u00b7 Exiled Sovereign of Het\u0101nini in Voth's Pay (Hero)",
+        "npc_voth_assassin": "Voth Assassin \u00b7 Arcology Veil-Blade Stalker (NPC)"
       },
       "outfits": {
         "male": {
@@ -28145,13 +28840,13 @@
         "drim",
         "drumani"
       ],
-      "region": "Vothic Kingdom · NW Frontier · Drum Arcology & Drïm Rivrh",
+      "region": "Vothic Kingdom \u00b7 NW Frontier \u00b7 Drum Arcology & Dr\u00efm Rivrh",
       "godot_native": true,
       "body_weights": {
         "mpfb_male": 0.5,
         "mpfb_female": 0.5
       },
-      "note": "Militarist frontier fortress-arcology of the Vinvolk (Drïm, 13.5k souls facing Scyvoi raids; settlements/drum/PLAN.md, kits/sw-arcology/src/81-swa-cultures.js): weathered drum-bronze, soot-iron, muted porphyry crimson, deep Blïtrit Vothic purple sashes/tabards with redrawn 33-letter Vothic tallies, dripping ash-white Vothic diamonds, cut truck-tyre ichcahuipilli, Scrap-Börk & Scrap-Ordinator steel visors, and brushed Ancient louver-alloy plates (0% insect chitin; 8 regular + 2 hero/PC M+F tiers).",
+      "note": "Militarist frontier fortress-arcology of the Vinvolk (Dr\u00efm, 13.5k souls facing Scyvoi raids; settlements/drum/PLAN.md, kits/sw-arcology/src/81-swa-cultures.js): weathered drum-bronze, soot-iron, muted porphyry crimson, deep Bl\u00eftrit Vothic purple sashes/tabards with redrawn 33-letter Vothic tallies, dripping ash-white Vothic diamonds, cut truck-tyre ichcahuipilli, Scrap-B\u00f6rk & Scrap-Ordinator steel visors, and brushed Ancient louver-alloy plates (0% insect chitin; 8 regular + 2 hero/PC M+F tiers).",
       "ancestry": {
         "african": [
           0.15,
@@ -28259,16 +28954,16 @@
         ]
       ],
       "tier_labels": {
-        "drum_fin_rigger": "Drïm (Vinvolk) L01–L09 Radial-Fin Cable Rigger",
-        "drum_mushroom_vault_grower": "Drïm L02–03 Dark-Vault Alecap Fungal Tender",
+        "drum_fin_rigger": "Dr\u00efm (Vinvolk) L01\u2013L09 Radial-Fin Cable Rigger",
+        "drum_mushroom_vault_grower": "Dr\u00efm L02\u201303 Dark-Vault Alecap Fungal Tender",
         "under_drum_salvage_broker": "Under-Drum Salvage Bourse Factor & Louver Appraiser",
-        "scrap_vothic_militia": "Drïm Cut-Tyre Ichcahuipilli & Scrap-Börk Rampart Levy",
-        "drum_barrel_shield_brawler": "Drïm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
-        "scrap_vothic_enforcer": "Drïm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
-        "drum_ordinator_bastion_guard": "Drïm Scrap-Ordinator Steel-Visor & Blïtrit Bastion Guard",
-        "drum_sky_gate_watch_captain": "Drïm Sky-Gate Watch Captain in Drum-Bronze Scale",
-        "hero_drim_client_chief": "Paramount Chief Varkas Fin-Born · Collaborating Drïm Client Chief (Hero)",
-        "pc_drum_cauldron_victor": "Kaelen Barrel-Breaker · Undefeated Victor of The Cauldron (PC)"
+        "scrap_vothic_militia": "Dr\u00efm Cut-Tyre Ichcahuipilli & Scrap-B\u00f6rk Rampart Levy",
+        "drum_barrel_shield_brawler": "Dr\u00efm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
+        "scrap_vothic_enforcer": "Dr\u00efm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
+        "drum_ordinator_bastion_guard": "Dr\u00efm Scrap-Ordinator Steel-Visor & Bl\u00eftrit Bastion Guard",
+        "drum_sky_gate_watch_captain": "Dr\u00efm Sky-Gate Watch Captain in Drum-Bronze Scale",
+        "hero_drim_client_chief": "Paramount Chief Varkas Fin-Born \u00b7 Collaborating Dr\u00efm Client Chief (Hero)",
+        "pc_drum_cauldron_victor": "Kaelen Barrel-Breaker \u00b7 Undefeated Victor of The Cauldron (PC)"
       },
       "outfits": {
         "male": {
@@ -28563,7 +29258,7 @@
         "torani",
         "forest_ring"
       ],
-      "region": "Vothic Kingdom · ENE Breadbasket · Forest-Ring Arcology & Tors Rivrh",
+      "region": "Vothic Kingdom \u00b7 ENE Breadbasket \u00b7 Forest-Ring Arcology & Tors Rivrh",
       "godot_native": true,
       "body_weights": {
         "mpfb_male": 0.5,
@@ -28681,7 +29376,7 @@
         "torus_granary_watchman": "Tors White-Polymer & Seasoned Ash-Slat Granary Watchman",
         "torus_wild_ring_shaman": "Tors Torus-2 Wild-Forest Shrine-Keeper & Lantern-Prism Seer",
         "torus_ring_court_elder": "Tors Court-Hall Rinkvolk Alderman & Ring-Stole Elder",
-        "hero_tors_client_chief": "Lord Haldor Ring-Warden · Rinkvolk Client Chief of the Forest Ring (Hero)"
+        "hero_tors_client_chief": "Lord Haldor Ring-Warden \u00b7 Rinkvolk Client Chief of the Forest Ring (Hero)"
       },
       "outfits": {
         "male": {
@@ -28894,7 +29589,7 @@
     {
       "id": "xanadu",
       "name": "Xanadu",
-      "note": "The southern Sultanate of Erewhon, Pearl of Xanadu (the owner, 2026-10-19; LORE.md §6.13, settlements/xanadu): vaguely Chinese and South Asian; dress a mix of Persian, Indian, Ottoman, Tibetan and Andean Cholet/Palopo (tools/make_garments.py & tools/garments/cultures/xanadu.py): townsfolk in the kurta or chuba and pangden apron; Guildmasters of the Six Guilds (Goldsmiths, Spicers, Alchemists, Miners, Masons, Farmers) in mosaic qaba coats; the rich in silk jama and great turbans; Karavan-Bashi & Master of Mines magnates in sable-fur pelisse coats; Kora Wheel-Priests & Temple Grammarians in Tocharian-syllabary sanctum robes; Pleasure-Dome Courtesans, Musicians & Courtiers in gilded entari caftans; the Grand Vizier & Divan Chancellors in imperial khalat robes and kallavi crowns; Dzong Citadel Askari infantry in gold-damascened Chahar-Aina mirror armor; and Wardens of the Caves of Ice in fur-lined lamellar",
+      "note": "The southern Sultanate of Erewhon, Pearl of Xanadu (the owner, 2026-10-19; LORE.md \u00a76.13, settlements/xanadu): vaguely Chinese and South Asian; dress a mix of Persian, Indian, Ottoman, Tibetan and Andean Cholet/Palopo (tools/make_garments.py & tools/garments/cultures/xanadu.py): townsfolk in the kurta or chuba and pangden apron; Guildmasters of the Six Guilds (Goldsmiths, Spicers, Alchemists, Miners, Masons, Farmers) in mosaic qaba coats; the rich in silk jama and great turbans; Karavan-Bashi & Master of Mines magnates in sable-fur pelisse coats; Kora Wheel-Priests & Temple Grammarians in Tocharian-syllabary sanctum robes; Pleasure-Dome Courtesans, Musicians & Courtiers in gilded entari caftans; the Grand Vizier & Divan Chancellors in imperial khalat robes and kallavi crowns; Dzong Citadel Askari infantry in gold-damascened Chahar-Aina mirror armor; and Wardens of the Caves of Ice in fur-lined lamellar",
       "ancestry": {
         "african": [
           0.05,
@@ -29141,17 +29836,17 @@
         "xnn_shishpar_round_cataphract": "Timurid Flanged-Mace & Round-Shield Cataphract",
         "xnn_citadel_rect_shieldbearer": "Dzong Citadel Rectangular-Shield & Sword Guard",
         "xnn_pavise_tall_warden": "Pleasure-Dome Tall-Shield & Spear Siege Warden",
-        "grand_vizier_of_xanadu": "The Grand Vizier of Xanadu · Lord Keeper of the Qud Ledgers",
-        "sultan_of_xanadu": "The Sultan of Xanadu · Sovereign of the Decree",
-        "pc_samyu_golden_tears": "Samyu · House of the Golden Tears Guildsman (PC)",
-        "rare_deviser_theodiga": "Rare Deviser of Theodiga · Alchemical Artificer",
+        "grand_vizier_of_xanadu": "The Grand Vizier of Xanadu \u00b7 Lord Keeper of the Qud Ledgers",
+        "sultan_of_xanadu": "The Sultan of Xanadu \u00b7 Sovereign of the Decree",
+        "pc_samyu_golden_tears": "Samyu \u00b7 House of the Golden Tears Guildsman (PC)",
+        "rare_deviser_theodiga": "Rare Deviser of Theodiga \u00b7 Alchemical Artificer",
         "pilgrim_festival_longsong": "Longsong Highland Yak-Wool & Rattan-Basket Festival Pilgrim",
         "qiblai_prismatic_delegate": "Qiblai Seven-Sister Eight-Color Prismatic Diplomatic Envoy",
         "qib_prismarch_councillor": "Qiblai Mitred Eight-Spoke Prismarch Councillor",
         "qib_kora_pilgrim": "Sacred-Alph Three-Circuit Wool Chuba Kora Pilgrim",
         "qib_temple_mountain_warden": "Qiblai Temple-Mountain Chahar-Aina Lay Warden",
         "qib_damsel_cantor": "Sunny-Dome Turquoise-Silk & Dulcimer Damsel Cantor",
-        "hero_arch_prismarch_of_qiblai": "The Arch-Prismarch of Qiblai · Speaker of the Eight Spokes"
+        "hero_arch_prismarch_of_qiblai": "The Arch-Prismarch of Qiblai \u00b7 Speaker of the Eight Spokes"
       },
       "outfits": {
         "male": {
@@ -30296,9 +30991,9 @@
     },
     {
       "id": "yonni",
-      "name": "Yonni Spear-Queens (Sfīra-Kandētæ)",
+      "name": "Yonni Spear-Queens (Sf\u012bra-Kand\u0113t\u00e6)",
       "godot_native": true,
-      "note": "Twin-Born Spear-Queens (Sfīra-Kandētæ) of Yonni & Shroudhills (kits/yonni; CROOK-RIA-SCOPE.md §3.1; Kushitic-Sarmatian Yonni-Zāg speech): Central Asian / Sarmatian facial features with a wide spectrum of hair colors (jet black through copper-auburn and golden-flaxen), engineered reverse sexual dimorphism (female [1.08, 1.13], male [0.90, 0.94]), 90% monozygotic twin dyads, Khrōma-Mīra Shroud-Ant chitin, and starry midnight-cobalt & solar-gold celestial panoply (12 symmetric M+F tiers).",
+      "note": "Twin-Born Spear-Queens (Sf\u012bra-Kand\u0113t\u00e6) of Yonni & Shroudhills (kits/yonni; CROOK-RIA-SCOPE.md \u00a73.1; Kushitic-Sarmatian Yonni-Z\u0101g speech): Central Asian / Sarmatian facial features with a wide spectrum of hair colors (jet black through copper-auburn and golden-flaxen), engineered reverse sexual dimorphism (female [1.08, 1.13], male [0.90, 0.94]), 90% monozygotic twin dyads, Khr\u014dma-M\u012bra Shroud-Ant chitin, and starry midnight-cobalt & solar-gold celestial panoply (12 symmetric M+F tiers).",
       "scale": 1.05,
       "ancestry": {
         "asian": [
@@ -30447,22 +31142,22 @@
         ]
       ],
       "tier_labels": {
-        "khardha_hearth_weaver": "Khārdha-Kandē Sea-Lime Rotunda Sister-Kilim Weaver",
-        "shroudhills_ant_warden": "Shrūda-Khīltæ Shroud-Ant Chitin Canopy Warden",
+        "khardha_hearth_weaver": "Kh\u0101rdha-Kand\u0113 Sea-Lime Rotunda Sister-Kilim Weaver",
+        "shroudhills_ant_warden": "Shr\u016bda-Kh\u012blt\u00e6 Shroud-Ant Chitin Canopy Warden",
         "celestial_bow_huntress": "Scoured-Hills Emerald-Riser Recurve Bow Huntress",
         "chakram_wave_skirmisher": "Four-Ruby War Chakram & Sea-Wave Shield Skirmisher",
-        "loni_borna_temple_seer": "Lōni-Bōrna Golden-Dome Seer & Twin-Emerald Staff Lector",
+        "loni_borna_temple_seer": "L\u014dni-B\u014drna Golden-Dome Seer & Twin-Emerald Staff Lector",
         "sun_sabre_scabbard_envoy": "Farport-Coast Sun-Sabre & Starry-Scabbard Galley Envoy",
         "trident_reef_champion": "Coastal Raid-Cove Emerald Trident & Eclipse-Shield Champion",
-        "twin_born_hook_halberdier": "Tvīn-Sisītæ Dyad Star-and-Emerald Hook-Glaive Halberdier",
+        "twin_born_hook_halberdier": "Tv\u012bn-Sis\u012bt\u00e6 Dyad Star-and-Emerald Hook-Glaive Halberdier",
         "crescent_moon_glaive_warden": "Starry-Moon Crescent Glaive Cliff-Viaduct Warden",
         "leaf_spear_sun_captain": "Twin-Born Leaf-Spear & 16-Ray Sun-Boss Captain",
         "solar_sabre_matriarch": "Sun-Guard Sabre & Compass-Star Buckler Matriarch",
-        "sfira_kande_spear_queen": "Dual-Throne Sfīra-Kandē Citadel Spear-Queen",
-        "pc_kira_yonni_twin": "Kira · Twin Yonni Greatblade Mercenary (PC)",
-        "pc_kiri_yonni_twin": "Kiri · Twin Yonni Mirror-Dyad Mercenary (PC)",
-        "pc_yonni_twinless_maiden": "Zeni · Twinless Spear-Sister (PC)",
-        "war_mistress_of_arkerum": "War Mistress of Arkerum · Sovereign Archon of Matron's Coast"
+        "sfira_kande_spear_queen": "Dual-Throne Sf\u012bra-Kand\u0113 Citadel Spear-Queen",
+        "pc_kira_yonni_twin": "Kira \u00b7 Twin Yonni Greatblade Mercenary (PC)",
+        "pc_kiri_yonni_twin": "Kiri \u00b7 Twin Yonni Mirror-Dyad Mercenary (PC)",
+        "pc_yonni_twinless_maiden": "Zeni \u00b7 Twinless Spear-Sister (PC)",
+        "war_mistress_of_arkerum": "War Mistress of Arkerum \u00b7 Sovereign Archon of Matron's Coast"
       },
       "outfits": {
         "male": {
@@ -31336,6 +32031,10 @@
         [
           "pc_yuni_white_blade_captain",
           0.0
+        ],
+        [
+          "pc_yuni_alchemist_13",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -31362,8 +32061,9 @@
         "yun_siphon_roper": "Pit-Head 04 Sulfur-Respirator Siphon Roper",
         "yun_chasm_spinner_rigger": "Spindle-Fan Copper-Riveted Chasm Spinner-Rigger",
         "yun_qanat_aggi_irrigant": "AGRIC. & MECH. Reed-Brim Qanat Channel Irrigant",
-        "hero_high_emmo_of_yuni": "The High Emmo of Yuni · Chancellor of the Grand Vault",
-        "pc_yuni_white_blade_captain": "White-Blade Ranger Captain · Stalker-Hunter (PC)"
+        "hero_high_emmo_of_yuni": "The High Emmo of Yuni \u00b7 Chancellor of the Grand Vault",
+        "pc_yuni_white_blade_captain": "White-Blade Ranger Captain \u00b7 Stalker-Hunter (PC)",
+        "pc_yuni_alchemist_13": "Yuni Alchemist-Factor (Recruitable PC \u00b7 #13)"
       },
       "outfits": {
         "male": {
@@ -31714,6 +32414,33 @@
               "proportion": 0.56,
               "age": 0.34
             }
+          },
+          "pc_yuni_alchemist_13": {
+            "head": "s2y13_m_head",
+            "torso": "s2y13_m_torso",
+            "gloves": "s2y13_m_gloves",
+            "legs": "s2y13_m_legs",
+            "feet": "s2y13_m_feet",
+            "back": "s2y13_m_back",
+            "role": "pc",
+            "ancestry": {
+              "african": 0.78,
+              "caucasian": 0.22
+            },
+            "skin": [
+              "#6a4532"
+            ],
+            "hair_colors": [
+              "#1c1714"
+            ],
+            "eye_colors": [
+              "#3b281c"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.56
+            },
+            "hair": "afro01"
           }
         },
         "female": {
@@ -32064,6 +32791,33 @@
               "proportion": 0.56,
               "age": 0.34
             }
+          },
+          "pc_yuni_alchemist_13": {
+            "head": "s2y13_f_head",
+            "torso": "s2y13_f_torso",
+            "gloves": "s2y13_f_gloves",
+            "legs": "s2y13_f_legs",
+            "feet": "s2y13_f_feet",
+            "back": "s2y13_f_back",
+            "role": "pc",
+            "ancestry": {
+              "african": 0.78,
+              "caucasian": 0.22
+            },
+            "skin": [
+              "#6a4532"
+            ],
+            "hair_colors": [
+              "#1c1714"
+            ],
+            "eye_colors": [
+              "#3b281c"
+            ],
+            "morph": {
+              "weight": 0.48,
+              "muscle": 0.56
+            },
+            "hair": "hair_f3_02_twin_side_buns"
           }
         }
       },
@@ -32072,7 +32826,7 @@
     {
       "id": "yusar",
       "name": "Yusar (Carcosa & Henge)",
-      "note": "Living human techno-heretics (21.5k souls; LORE.md S6.19) inhabiting the rain-swept ruined arcologies of Carcosa and Henge: Dark-Shibuya vulcanized black/slate rain-slicks, woven copper Faraday hoods, glowing amber/teal HV capacitor packs, cyber-surgical prosthetic gauntlets, Spek-Stak acoustic cant, and whispered pre-Cataclysm Latin safety stencils (ISNESLAY STILSTA / HV-BUS) — visually unmistakable from Wheel's 4-arm porcelain Cyber-Liches.",
+      "note": "Living human techno-heretics (21.5k souls; LORE.md S6.19) inhabiting the rain-swept ruined arcologies of Carcosa and Henge: Dark-Shibuya vulcanized black/slate rain-slicks, woven copper Faraday hoods, glowing amber/teal HV capacitor packs, cyber-surgical prosthetic gauntlets, Spek-Stak acoustic cant, and whispered pre-Cataclysm Latin safety stencils (ISNESLAY STILSTA / HV-BUS) \u2014 visually unmistakable from Wheel's 4-arm porcelain Cyber-Liches.",
       "ancestry": {
         "african": [
           0.1,
@@ -32601,7 +33355,7 @@
     {
       "id": "bandits",
       "name": "Bandits & Outlaw Confederacies",
-      "note": "Regionally differentiated frontier outlaws across Krator's four outlaw corridors — Boatmurder dry-sea hulk-cutters & Matok wreckers (`dam_basins`), Catch/Mid-Basin litham & jezail raiders (`arid_corridors`), Broken-Stair highwaymen & mutinous legion deserters (`imperial_highways`), and spiked-salvage mountain reivers (`highland_passes`) — plus four signature named outlaw confederacies: BF-03 Nazar Maroon Chain-Breakers, BF-06 Badland Glass-Eater Retort-Raiders, BF-09 Siphon-Pit Fume-Gangs, and BF-10 The Unsacrificed.",
+      "note": "Regionally differentiated frontier outlaws across Krator's four outlaw corridors \u2014 Boatmurder dry-sea hulk-cutters & Matok wreckers (`dam_basins`), Catch/Mid-Basin litham & jezail raiders (`arid_corridors`), Broken-Stair highwaymen & mutinous legion deserters (`imperial_highways`), and spiked-salvage mountain reivers (`highland_passes`) \u2014 plus four signature named outlaw confederacies: BF-03 Nazar Maroon Chain-Breakers, BF-06 Badland Glass-Eater Retort-Raiders, BF-09 Siphon-Pit Fume-Gangs, and BF-10 The Unsacrificed.",
       "ancestry": {
         "african": [
           0.15,
@@ -32784,9 +33538,9 @@
         "bf05_solta_pan_deserter": "BF-05 Solta Salt-Pan Shackle Deserter (Catch-Bowl)",
         "bf07_tin_skull_mimic": "BF-07 Tin-Skull Stalker-Mimic Scavenger (The Catch)",
         "bf07_godsgate_scrap_sniper": "BF-07 Godsgate Rime-Felt & Ancient-Scrap Sniper",
-        "boss_dry_tongue_bf05": "\"Dry-Tongue\" · Chieftain of the BF-05 Salt-Thirsters",
-        "boss_cracked_retort_bf06": "\"The Cracked Retort\" · Master Alchemist-Outlaw of BF-06 Glass-Eaters",
-        "boss_unit_zero_nine_bf07": "\"Unit Zero-Nine\" · High Mimic-Lord of the BF-07 Tin-Skulls"
+        "boss_dry_tongue_bf05": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
+        "boss_cracked_retort_bf06": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
+        "boss_unit_zero_nine_bf07": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls"
       },
       "outfits": {
         "male": {
@@ -33059,7 +33813,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf05_salt_thirsters",
-            "label": "\"Dry-Tongue\" · Chieftain of the BF-05 Salt-Thirsters",
+            "label": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
             "head": "bdt_m_boss_drytongue_helm",
             "torso": "bdt_m_boss_drytongue_pelisse",
             "gloves": "bdt_m_boss_drytongue_vambraces",
@@ -33098,7 +33852,7 @@
             "role": "important_npc",
             "primary_sex": "female",
             "region": "bf06_glasseaters",
-            "label": "\"The Cracked Retort\" · Master Alchemist-Outlaw of BF-06 Glass-Eaters",
+            "label": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
             "head": "bdt_m_boss_retort_gashood",
             "torso": "bdt_m_boss_retort_coil_apron",
             "gloves": "bdt_m_boss_retort_asbestos_gauntlets",
@@ -33136,7 +33890,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf07_tinskulls",
-            "label": "\"Unit Zero-Nine\" · High Mimic-Lord of the BF-07 Tin-Skulls",
+            "label": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
             "head": "bdt_m_boss_unit09_mask",
             "torso": "bdt_m_boss_unit09_cuirass",
             "gloves": "bdt_m_boss_unit09_gauntlets",
@@ -33431,7 +34185,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf05_salt_thirsters",
-            "label": "\"Dry-Tongue\" · Chieftain of the BF-05 Salt-Thirsters",
+            "label": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
             "head": "bdt_f_boss_drytongue_helm",
             "torso": "bdt_f_boss_drytongue_pelisse",
             "gloves": "bdt_f_boss_drytongue_vambraces",
@@ -33469,7 +34223,7 @@
             "role": "important_npc",
             "primary_sex": "female",
             "region": "bf06_glasseaters",
-            "label": "\"The Cracked Retort\" · Master Alchemist-Outlaw of BF-06 Glass-Eaters",
+            "label": "\"The Cracked Retort\" \u00b7 Master Alchemist-Outlaw of BF-06 Glass-Eaters",
             "head": "bdt_f_boss_retort_gashood",
             "torso": "bdt_f_boss_retort_coil_apron",
             "gloves": "bdt_f_boss_retort_asbestos_gauntlets",
@@ -33506,7 +34260,7 @@
             "role": "important_npc",
             "primary_sex": "male",
             "region": "bf07_tinskulls",
-            "label": "\"Unit Zero-Nine\" · High Mimic-Lord of the BF-07 Tin-Skulls",
+            "label": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
             "head": "bdt_f_boss_unit09_mask",
             "torso": "bdt_f_boss_unit09_cuirass",
             "gloves": "bdt_f_boss_unit09_gauntlets",
@@ -33662,6 +34416,10 @@
         [
           "hero_dalil_two_horns",
           0.0
+        ],
+        [
+          "pc_arcology_diver_11",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -33677,7 +34435,8 @@
         "gills_salt_peddler": "White Gills Lung-Salt Peddler & Lava-Tube Smuggler",
         "xan_silk_karavan_bashi": "Qiblai & Longsong Silk & Brick-Tea Karavan-Bashi",
         "xan_oasis_serai_factor": "Resident Xanadu Serai Factor (Stair, Mantis & Iziz)",
-        "hero_dalil_two_horns": "Grand Dalil al-Qaranayn · Pass-Master of the Two Horns"
+        "hero_dalil_two_horns": "Grand Dalil al-Qaranayn \u00b7 Pass-Master of the Two Horns",
+        "pc_arcology_diver_11": "Arcology Salvage Diver (Recruitable PC \u00b7 #11)"
       },
       "outfits": {
         "male": {
@@ -33857,6 +34616,33 @@
               "weight": 0.24,
               "proportion": 0.54
             }
+          },
+          "pc_arcology_diver_11": {
+            "head": "s2d11_m_head",
+            "torso": "s2d11_m_torso",
+            "gloves": "s2d11_m_gloves",
+            "legs": "s2d11_m_legs",
+            "feet": "s2d11_m_feet",
+            "back": "s2d11_m_back",
+            "role": "pc",
+            "ancestry": {
+              "caucasian": 0.5,
+              "asian": 0.3,
+              "african": 0.2
+            },
+            "skin": [
+              "#a0765c"
+            ],
+            "hair_colors": [
+              "#261d17"
+            ],
+            "eye_colors": [
+              "#483526"
+            ],
+            "morph": {
+              "weight": 0.56,
+              "muscle": 0.66
+            }
           }
         },
         "female": {
@@ -34035,6 +34821,33 @@
               "muscle": 0.56,
               "weight": 0.24,
               "proportion": 0.54
+            }
+          },
+          "pc_arcology_diver_11": {
+            "head": "s2d11_f_head",
+            "torso": "s2d11_f_torso",
+            "gloves": "s2d11_f_gloves",
+            "legs": "s2d11_f_legs",
+            "feet": "s2d11_f_feet",
+            "back": "s2d11_f_back",
+            "role": "pc",
+            "ancestry": {
+              "caucasian": 0.5,
+              "asian": 0.3,
+              "african": 0.2
+            },
+            "skin": [
+              "#a0765c"
+            ],
+            "hair_colors": [
+              "#261d17"
+            ],
+            "eye_colors": [
+              "#483526"
+            ],
+            "morph": {
+              "weight": 0.52,
+              "muscle": 0.6
             }
           }
         }
@@ -34254,15 +35067,15 @@
         "geo_23_aether_scout": "Geomancer 23 Aether Scout",
         "geo_24_jade_resonance_sage": "Geomancer 24 Jade Resonance Sage",
         "geo_25_sphere_atlas": "Geomancer 25 Sphere Atlas",
-        "iziz_chapter_geomancer": "Master Geomancer of the Iziz Chapter · Telluric Rector",
+        "iziz_chapter_geomancer": "Master Geomancer of the Iziz Chapter \u00b7 Telluric Rector",
         "geo_initiate_core_clerk": "Geomancer Initiate Core-Clerk",
         "geo_locus_derrick_roughneck": "Locus Oil-Derrick Roughneck",
         "geo_rare_earth_chemist": "East-Abyss Rare-Earth Chemist",
         "geo_abyss_lizard_outrider": "Locus Abyss-Lizard Outrider",
         "geo_compass_bronze_delver": "Compass Hills Zero-Iron Bronze Delver",
         "geo_armored_battle_warden": "Geomancer Armored Battle-Warden",
-        "hero_locus_arch_rector": "Arch-Rector of the Starfish Dome · Locus Supreme Master (GH-01)",
-        "hero_shell_northern_syndic": "Master of the Northern Seat · Shell Syndic (GH-10)",
+        "hero_locus_arch_rector": "Arch-Rector of the Starfish Dome \u00b7 Locus Supreme Master (GH-01)",
+        "hero_shell_northern_syndic": "Master of the Northern Seat \u00b7 Shell Syndic (GH-10)",
         "pc_compass_lithomancer": "Compass Hills Zero-Iron Battle-Geomancer (Recruitable PC)",
         "shingkha_lodge_geomancer": "Shingkha Lodge Yuni Highland Geomancer (Zero-Iron)"
       },
@@ -34651,7 +35464,7 @@
             "char_type": "important_npc",
             "role": "important_npc",
             "primary_sex": "female",
-            "label": "Master of the Northern Seat · Shell Syndic (GH-10 Shell)",
+            "label": "Master of the Northern Seat \u00b7 Shell Syndic (GH-10 Shell)",
             "head": "ghr_m_syndic_tropical_helm",
             "torso": "ghr_m_syndic_scale_cuirass",
             "gloves": "ghr_m_syndic_bracers",
@@ -35108,7 +35921,7 @@
             "char_type": "important_npc",
             "role": "important_npc",
             "primary_sex": "female",
-            "label": "Master of the Northern Seat · Shell Syndic (GH-10 Shell)",
+            "label": "Master of the Northern Seat \u00b7 Shell Syndic (GH-10 Shell)",
             "head": "ghr_f_syndic_tropical_helm",
             "torso": "ghr_f_syndic_scale_cuirass",
             "gloves": "ghr_f_syndic_bracers",
@@ -35196,7 +36009,7 @@
     {
       "id": "korona_tribes",
       "name": "Korona Tepui Tribes, Toad-Men & Beaked Whistlers",
-      "note": "Quartzite tepui clans, Hoar-Table (+3,825 m) cryo-adapted highlanders, Spider-Lake Toad-Men, and chasm-whistling Beaked Whistlers of the Korona continent (KT7 — strictly zero local iron/copper, 6-tone Hām contour script).",
+      "note": "Quartzite tepui clans, Hoar-Table (+3,825 m) cryo-adapted highlanders, Spider-Lake Toad-Men, and chasm-whistling Beaked Whistlers of the Korona continent (KT7 \u2014 strictly zero local iron/copper, 6-tone H\u0101m contour script).",
       "ancestry": {
         "african": [
           0.15,
@@ -35297,8 +36110,8 @@
         "hoar_table_winter_clan": "Hoar-Table (+3,825 m) Lichen-Fur & Cryo-Vein Highlander",
         "toad_lake_villager": "Spider-Lake Toad-Man Sedge & Shell Villager",
         "toad_silk_trail_guide": "Toad-Man Oiled-Lotus & Glow-Gaff Trail Guide",
-        "beaked_tepui_whistler": "Beaked Tepui Chasm-Whistler & 6-Tone Hām Herald",
-        "tepui_hum_elder": "Ceremonial Rainbowfan & Obsidian-Mirror Hām Elder",
+        "beaked_tepui_whistler": "Beaked Tepui Chasm-Whistler & 6-Tone H\u0101m Herald",
+        "tepui_hum_elder": "Ceremonial Rainbowfan & Obsidian-Mirror H\u0101m Elder",
         "pc_korona_toad_pathfinder": "Korona Toad-Man Silk-Span Pathfinder (PC)",
         "pc_hoar_table_reagent_hunter": "Hoar-Table Cliff-Runner & Reagent Hunter (PC)"
       },
@@ -35670,8 +36483,8 @@
     },
     {
       "id": "silkhead",
-      "name": "Silkhead Guild Entrepôt, Spider-Arbor Tenders & Hām-Tsek Panners",
-      "note": "Spider-Lake silk-reeling guild factors, gossamer-veiled Arachneapolita arbor tenders, zero-iron Hām-Tsek lodestone panners, and arrow-proof spider-silk highway wardens of Silkhead (KH6).",
+      "name": "Silkhead Guild Entrep\u00f4t, Spider-Arbor Tenders & H\u0101m-Tsek Panners",
+      "note": "Spider-Lake silk-reeling guild factors, gossamer-veiled Arachneapolita arbor tenders, zero-iron H\u0101m-Tsek lodestone panners, and arrow-proof spider-silk highway wardens of Silkhead (KH6).",
       "ancestry": {
         "african": [
           0.1,
@@ -35746,10 +36559,10 @@
       ],
       "tier_labels": {
         "spider_arbor_tender": "Gossamer-Veiled Spider-Arbor Silk Tender",
-        "ham_tsek_magnet_panner": "Hām-Tsek Zero-Iron Lodestone & Nephrite Panner",
+        "ham_tsek_magnet_panner": "H\u0101m-Tsek Zero-Iron Lodestone & Nephrite Panner",
         "silkhead_highway_warden": "Spider-Silk Gambeson & Bronze-Scale Highway Warden",
         "silkhead_guild_factor": "Golden-Gossamer & Orchil Bourse Guild Factor",
-        "npc_silkhead_high_syndic": "The High Syndic of Silkhead · Grand Factor of the Bourse"
+        "npc_silkhead_high_syndic": "The High Syndic of Silkhead \u00b7 Grand Factor of the Bourse"
       },
       "outfits": {
         "male": {
@@ -36612,6 +37425,22 @@
         [
           "xan_citadel_envoy",
           0.08
+        ],
+        [
+          "xan_iziz_guild_alchemist_03",
+          0.0
+        ],
+        [
+          "xan_iziz_guild_archivist_09",
+          0.0
+        ],
+        [
+          "xan_iziz_guild_enforcer_18",
+          0.0
+        ],
+        [
+          "xan_iziz_guild_apprentice_12",
+          0.0
         ]
       ],
       "tier_labels": {
@@ -36624,7 +37453,11 @@
         "xan_glazier_cutter": "Laitwal Mara Potch-Delver & Moonglass Cutter (0.94 Scale)",
         "xan_saffron_prismarch": "Qiblai Saffron-Spoke Prismarch & Strongbow Balloon-Scholar",
         "xan_pearl_comprador": "Pleasure-Dome Hykkousoi Ring-Sea Pearl-Comprador (Erehwon)",
-        "xan_citadel_envoy": "Erehwon Citadel Envoys' House Eternian / Yusar Minister"
+        "xan_citadel_envoy": "Erehwon Citadel Envoys' House Eternian / Yusar Minister",
+        "xan_iziz_guild_alchemist_03": "Iziz Guild Alchemical Factor (#03 \u00b7 Xanadu Expat)",
+        "xan_iziz_guild_archivist_09": "Iziz Guild Master Archivist (#09 \u00b7 Xanadu Expat)",
+        "xan_iziz_guild_enforcer_18": "Iziz Guild Heavy Enforcer (#18 \u00b7 Xanadu Expat)",
+        "xan_iziz_guild_apprentice_12": "Iziz Guild Junior Apprentice (#12 \u00b7 Xanadu Expat)"
       },
       "outfits": {
         "male": {
@@ -36748,6 +37581,123 @@
             "back": "qbf_xexp_m_citadel_case",
             "hold": {
               "R": "xexp_eternian_ambassador_paiza"
+            }
+          },
+          "xan_iziz_guild_alchemist_03": {
+            "head": "xig03_m_head",
+            "torso": "xig03_m_torso",
+            "gloves": "xig03_m_gloves",
+            "legs": "xig03_m_legs",
+            "feet": "xig03_m_feet",
+            "back": "xig03_m_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.45,
+              "african": 0.35,
+              "asian": 0.2
+            },
+            "skin": [
+              "#7a523c"
+            ],
+            "hair_colors": [
+              "#1e1a18"
+            ],
+            "eye_colors": [
+              "#443124"
+            ],
+            "morph": {
+              "weight": 0.72,
+              "muscle": 0.66,
+              "age": 0.56
+            },
+            "beard": "beard_s4_02_medium_round"
+          },
+          "xan_iziz_guild_archivist_09": {
+            "head": "xig09_m_head",
+            "torso": "xig09_m_torso",
+            "gloves": "xig09_m_gloves",
+            "legs": "xig09_m_legs",
+            "feet": "xig09_m_feet",
+            "back": "xig09_m_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.72,
+              "asian": 0.28
+            },
+            "skin": [
+              "#c69c82"
+            ],
+            "hair_colors": [
+              "#e8e6e0"
+            ],
+            "eye_colors": [
+              "#5a6068"
+            ],
+            "hair": "hair_s1_06_long_flowing_waves",
+            "morph": {
+              "weight": 0.52,
+              "muscle": 0.45,
+              "age": 0.88
+            },
+            "beard": "beard_s4_08_long_patriarch"
+          },
+          "xan_iziz_guild_enforcer_18": {
+            "head": "xig18_m_head",
+            "torso": "xig18_m_torso",
+            "gloves": "xig18_m_gloves",
+            "legs": "xig18_m_legs",
+            "feet": "xig18_m_feet",
+            "back": "xig18_m_back",
+            "role": "important_npc",
+            "ancestry": {
+              "african": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#68422e"
+            ],
+            "hair_colors": [
+              "#1c1714"
+            ],
+            "eye_colors": [
+              "#3c2a1e"
+            ],
+            "hair": "hair_sp_f08_cornrow_high_dread_tail",
+            "morph": {
+              "muscle": 1.28,
+              "weight": 0.78,
+              "height": 1.08
+            },
+            "beard": "beard_s4_01_short_boxed"
+          },
+          "xan_iziz_guild_apprentice_12": {
+            "head": "xig12_m_head",
+            "torso": "xig12_m_torso",
+            "gloves": "xig12_m_gloves",
+            "legs": "xig12_m_legs",
+            "feet": "xig12_m_feet",
+            "back": "xig12_m_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.55,
+              "african": 0.25,
+              "asian": 0.2
+            },
+            "skin": [
+              "#b07d5c"
+            ],
+            "hair_colors": [
+              "#543622"
+            ],
+            "eye_colors": [
+              "#58402e"
+            ],
+            "hair": "hair_sp_m04_radial_star_spikes",
+            "morph": {
+              "age": 0.22,
+              "weight": 0.38,
+              "muscle": 0.46,
+              "height": 0.96
             }
           }
         },
@@ -36873,6 +37823,120 @@
             "hold": {
               "R": "xexp_eternian_ambassador_paiza"
             }
+          },
+          "xan_iziz_guild_alchemist_03": {
+            "head": "xig03_f_head",
+            "torso": "xig03_f_torso",
+            "gloves": "xig03_f_gloves",
+            "legs": "xig03_f_legs",
+            "feet": "xig03_f_feet",
+            "back": "xig03_f_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.45,
+              "african": 0.35,
+              "asian": 0.2
+            },
+            "skin": [
+              "#7a523c"
+            ],
+            "hair_colors": [
+              "#1e1a18"
+            ],
+            "eye_colors": [
+              "#443124"
+            ],
+            "morph": {
+              "weight": 0.72,
+              "muscle": 0.66,
+              "age": 0.56
+            }
+          },
+          "xan_iziz_guild_archivist_09": {
+            "head": "xig09_f_head",
+            "torso": "xig09_f_torso",
+            "gloves": "xig09_f_gloves",
+            "legs": "xig09_f_legs",
+            "feet": "xig09_f_feet",
+            "back": "xig09_f_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.72,
+              "asian": 0.28
+            },
+            "skin": [
+              "#c69c82"
+            ],
+            "hair_colors": [
+              "#e8e6e0"
+            ],
+            "eye_colors": [
+              "#5a6068"
+            ],
+            "hair": "hair_f1_01_long_parted_waves",
+            "morph": {
+              "weight": 0.52,
+              "muscle": 0.45,
+              "age": 0.88
+            }
+          },
+          "xan_iziz_guild_enforcer_18": {
+            "head": "xig18_f_head",
+            "torso": "xig18_f_torso",
+            "gloves": "xig18_f_gloves",
+            "legs": "xig18_f_legs",
+            "feet": "xig18_f_feet",
+            "back": "xig18_f_back",
+            "role": "important_npc",
+            "ancestry": {
+              "african": 0.72,
+              "caucasian": 0.28
+            },
+            "skin": [
+              "#68422e"
+            ],
+            "hair_colors": [
+              "#1c1714"
+            ],
+            "eye_colors": [
+              "#3c2a1e"
+            ],
+            "hair": "hair_sp_f08_cornrow_high_dread_tail",
+            "morph": {
+              "muscle": 1.28,
+              "weight": 0.78,
+              "height": 1.08
+            }
+          },
+          "xan_iziz_guild_apprentice_12": {
+            "head": "xig12_f_head",
+            "torso": "xig12_f_torso",
+            "gloves": "xig12_f_gloves",
+            "legs": "xig12_f_legs",
+            "feet": "xig12_f_feet",
+            "back": "xig12_f_back",
+            "role": "important_npc",
+            "ancestry": {
+              "caucasian": 0.55,
+              "african": 0.25,
+              "asian": 0.2
+            },
+            "skin": [
+              "#b07d5c"
+            ],
+            "hair_colors": [
+              "#543622"
+            ],
+            "eye_colors": [
+              "#58402e"
+            ],
+            "hair": "hair_sp_m04_radial_star_spikes",
+            "morph": {
+              "age": 0.22,
+              "weight": 0.38,
+              "muscle": 0.46,
+              "height": 0.96
+            }
           }
         }
       },
@@ -36880,12 +37944,12 @@
     },
     {
       "id": "zeijani",
-      "name": "Zeijani · Dhelv & Zey'danin",
+      "name": "Zeijani \u00b7 Dhelv & Zey'danin",
       "aliases": [
         "dhelv",
         "zeydanin"
       ],
-      "note": "The Hidden Ones (Zeijanī — LORE.md §6.12, §6.17, PROPOSAL-THRONE.md): subterranean nocturnal Cappadocian + Pueblo kiva + Lalibela + Babylonian synthesis hewn into Dhelv & Zey'danin under the Throne's strict zero-iron law (cast copper, tin-bronze, Ṣilbaru cupelled silver, obsidian, Raufarhólshellir basalt oxides, alecap fungal purple, mat slime-leather, glow-fungus lamps, and CO2-hollow canaries; 15 symmetric M+F 1K PBR tiers).",
+      "note": "The Hidden Ones (Zeijan\u012b \u2014 LORE.md \u00a76.12, \u00a76.17, PROPOSAL-THRONE.md): subterranean nocturnal Cappadocian + Pueblo kiva + Lalibela + Babylonian synthesis hewn into Dhelv & Zey'danin under the Throne's strict zero-iron law (cast copper, tin-bronze, \u1e62ilbaru cupelled silver, obsidian, Raufarh\u00f3lshellir basalt oxides, alecap fungal purple, mat slime-leather, glow-fungus lamps, and CO2-hollow canaries; 15 symmetric M+F 1K PBR tiers).",
       "ancestry": {
         "african": [
           0.15,
@@ -37025,20 +38089,20 @@
         "zeij_tuff_mason": "Dhelv Gallery-Hewn Tuff Quarryman & Rolling-Stone Door Wright",
         "zeij_alecap_grower": "Dark-Bed Alecap & Bioluminescent Spore Cultivator",
         "zeij_lampwright": "Bioluminescent Glow-Fungus Lampwright & Light-Well Tender",
-        "zeij_alecap_distiller": "Nūru-Šaplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
-        "zeij_silbaru_smith": "Ṣilbaru Silver/Bronze Cupellator & Obsidian Knapper",
+        "zeij_alecap_distiller": "N\u016bru-\u0160aplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
+        "zeij_silbaru_smith": "\u1e62ilbaru Silver/Bronze Cupellator & Obsidian Knapper",
         "zeij_stone_door_guard": "Dhelv Rolling-Stone Gate & Hub-Square Heavy Guard",
         "zeij_tube_scout": "Braided Lava-Tube Pathfinder & CO2-Hollow Canary Sentinel",
         "zeij_kipuka_archer": "Windward Kipuka Angel-Trumpet Poison-Archer",
-        "zeij_zeydanin_broker": "Ze-Ṭānin Old-Stack Factor & Daylight-Veiled Merchant",
+        "zeij_zeydanin_broker": "Ze-\u1e6c\u0101nin Old-Stack Factor & Daylight-Veiled Merchant",
         "zeij_kiva_thurifer": "Sunken Kiva Ranj-Incense Thurifer & Cloud-Liturgist",
         "zeij_tablita_priest": "Tablita Spirit-Priest (Hidden Ones, Lamp Mother & Serpent)",
-        "zeij_vug_oracle": "Ṣṭār-eggim Thunderegg & Bismuth-Vug Cantor (Bīt-Ṣṭār)",
+        "zeij_vug_oracle": "\u1e62\u1e6d\u0101r-eggim Thunderegg & Bismuth-Vug Cantor (B\u012bt-\u1e62\u1e6d\u0101r)",
         "zeij_ossuary_binder": "Deep Catacomb Ossuary & Mummy-Shroud Keeper",
         "zeij_red_room_archon": "Polished Oxidized-Basalt Red-Room Patrician & Elder",
-        "zeij_hero_delve_warden": "Šakkanakku of the Sealed Throat (Flagship Delve-Warden)",
-        "hero_dhelv_lamp_mother_archon": "High Speaker of Dhelv's Kailasa Council · Lamp-Mother Archon (Hero)",
-        "pc_zeijani_tube_warden": "Lava-Tube & Skylight Warden · Recruitable Delve Ranger (PC)"
+        "zeij_hero_delve_warden": "\u0160akkanakku of the Sealed Throat (Flagship Delve-Warden)",
+        "hero_dhelv_lamp_mother_archon": "High Speaker of Dhelv's Kailasa Council \u00b7 Lamp-Mother Archon (Hero)",
+        "pc_zeijani_tube_warden": "Lava-Tube & Skylight Warden \u00b7 Recruitable Delve Ranger (PC)"
       },
       "outfits": {
         "male": {
@@ -37618,7 +38682,7 @@
         "silent_moot_broker": "NW Silent-Moot Truce-Quartz & Salt-Slab Broker",
         "pioneer_line_courier": "Pioneer Beacon-Line & Dynamo Relay Courier",
         "cut_contraband_smuggler": "Cut & Scree-Pass Night Contraband Smuggler",
-        "pc_yuri_silkhead_mercenary": "Yuri · Silkhead Free-Company Captain (PC)"
+        "pc_yuri_silkhead_mercenary": "Yuri \u00b7 Silkhead Free-Company Captain (PC)"
       },
       "outfits": {
         "male": {
@@ -38924,13 +39988,13 @@
         "chained_wormhole": "Chained Wormhole Titan (Starfield Body, Golden Lantern-Chains & Twin Event-Horizon Portals)",
         "alabaster_eidolon": "Alabaster Eidolon (Void-Cleft Marble Seraph, Triple Horizontal Halos & Gossamer Veil)",
         "solar_eclipse": "Solar Eclipse Colossus (Total Eclipse Void-Sphere, Solar-Fissured Body & Coronal Prominences)",
-        "ls_001_chronophage": "LS-001 · The Chronophage (Sealed Orrery-Wormhole Devourer)",
-        "ls_002_hollow_bell": "LS-002 · The Hollow Bell (Sealed Carillon-Revenant Resonance)",
-        "ls_003_ashen_weaver": "LS-003 · The Ashen Weaver (Sealed Cinder-Spindle Oculus)",
-        "ls_004_glass_seraph": "LS-004 · The Glass Seraph (Sealed Prismatic Six-Winged Choir)",
-        "ls_005_folded_witness": "LS-005 · The Folded Witness (Sealed Hypercube Compound-Eye Observer)",
-        "ls_006_salt_sovereign": "LS-006 · The Salt Sovereign (Sealed Calcified Alabaster Pillar)",
-        "ls_007_rift_hound": "LS-007 · The Rift-Hound (Sealed Cherenkov Stalker-Predator)"
+        "ls_001_chronophage": "LS-001 \u00b7 The Chronophage (Sealed Orrery-Wormhole Devourer)",
+        "ls_002_hollow_bell": "LS-002 \u00b7 The Hollow Bell (Sealed Carillon-Revenant Resonance)",
+        "ls_003_ashen_weaver": "LS-003 \u00b7 The Ashen Weaver (Sealed Cinder-Spindle Oculus)",
+        "ls_004_glass_seraph": "LS-004 \u00b7 The Glass Seraph (Sealed Prismatic Six-Winged Choir)",
+        "ls_005_folded_witness": "LS-005 \u00b7 The Folded Witness (Sealed Hypercube Compound-Eye Observer)",
+        "ls_006_salt_sovereign": "LS-006 \u00b7 The Salt Sovereign (Sealed Calcified Alabaster Pillar)",
+        "ls_007_rift_hound": "LS-007 \u00b7 The Rift-Hound (Sealed Cherenkov Stalker-Predator)"
       },
       "outfits": {
         "male": {
@@ -39586,13 +40650,13 @@
         "throne_natives",
         "kipuka_clans"
       ],
-      "region": "The Throne · Windward Kipuka & Vai Pou Geyser Valleys",
+      "region": "The Throne \u00b7 Windward Kipuka & Vai Pou Geyser Valleys",
       "godot_native": true,
       "body_weights": {
         "mpfb_male": 0.5,
         "mpfb_female": 0.5
       },
-      "note": "Indigenous forest, river-gold, and fumarole clans of S6 Windward Kipuka & the Vai Pou valleys of The Throne (~9,500 souls; biomes/throne/NOTES.md, LORE.md §6.17): warm Austronesian-volcanic material culture of oiled pandan rain-capes, fumarole-cured amber/crimson Ranj bark-fiber wraps, Great-Geyser white silica-sinter beadwork, knapped obsidian, and placer river-gold & bronze ornaments — strictly 0% main-cone ferrous iron (6 M+F 1K PBR tiers).",
+      "note": "Indigenous forest, river-gold, and fumarole clans of S6 Windward Kipuka & the Vai Pou valleys of The Throne (~9,500 souls; biomes/throne/NOTES.md, LORE.md \u00a76.17): warm Austronesian-volcanic material culture of oiled pandan rain-capes, fumarole-cured amber/crimson Ranj bark-fiber wraps, Great-Geyser white silica-sinter beadwork, knapped obsidian, and placer river-gold & bronze ornaments \u2014 strictly 0% main-cone ferrous iron (6 M+F 1K PBR tiers).",
       "ancestry": {
         "african": [
           0.18,
@@ -39682,8 +40746,8 @@
         "tk_gold_pan_washer": "Windward Placer-Stream Batea Gold-Pan Washer",
         "tk_fumarole_ranj_tapper": "Warm-Ground Fumarole Wild-Ranj Resin Tapper",
         "tk_geyser_sinter_shaman": "Great-Geyser Silica-Sinter & Maleo-Feather Shaman",
-        "hero_vaipou_kipuka_elder": "High River-Speaker of Vai Pou · Kipuka Clan Elder (Hero)",
-        "pc_throne_ranj_runner": "Kipuka Spice-Runner · Recruitable Ranj Contraband Scout (PC)"
+        "hero_vaipou_kipuka_elder": "High River-Speaker of Vai Pou \u00b7 Kipuka Clan Elder (Hero)",
+        "pc_throne_ranj_runner": "Kipuka Spice-Runner \u00b7 Recruitable Ranj Contraband Scout (PC)"
       },
       "outfits": {
         "male": {
@@ -39863,7 +40927,7 @@
     {
       "id": "ring_sea_mariners",
       "name": "Ring Sea Sailors, Smugglers & Corsairs",
-      "note": "Polyglot 1.93-2.0 atm Ring Sea maritime crews across four strata — Gilda de Navigadarz & Port Mira truce-port merchant sailors, De Xedaz / Boiling-Bay Brimstone cove-smugglers & false-beacon wreckers, Hooked-Sun corsairs of Hookfleet & Noah's Regret (incl. PF-01 Vasko Marxal & Dread Admiral Bloody Ruephus), and Roaming Pirate Captains PF-02..05 (Kapitan Manu'a, gill-safe Hykkousoi Trierarch Nerissa, Brimstone Goro & playable Captain Sava; 24 v2 1K PBR + UV2-beveled M+F tiers = 288 `rsm2_*` pieces wiring all 5 maritime/pirate PBR pattern sets).",
+      "note": "Polyglot 1.93-2.0 atm Ring Sea maritime crews across four strata \u2014 Gilda de Navigadarz & Port Mira truce-port merchant sailors, De Xedaz / Boiling-Bay Brimstone cove-smugglers & false-beacon wreckers, Hooked-Sun corsairs of Hookfleet & Noah's Regret (incl. PF-01 Vasko Marxal & Dread Admiral Bloody Ruephus), and Roaming Pirate Captains PF-02..05 (Kapitan Manu'a, gill-safe Hykkousoi Trierarch Nerissa, Brimstone Goro & playable Captain Sava; 24 v2 1K PBR + UV2-beveled M+F tiers = 288 `rsm2_*` pieces wiring all 5 maritime/pirate PBR pattern sets).",
       "phenotype_pool": [
         [
           "islanders",
