@@ -311,7 +311,8 @@ Known, not fixed:
   cost more than the default's.
 - Settling costs time: the stone house's worst frame at full collapse is about 300 ms (about 160 ms before).
 - The centre of mass is the faces' centroid (a hollow shell's), not a solid's.
-- A piece rests on the ground and the standing footing only, never on other debris, so pieces can overlap in a heap.
+- A piece rests on the ground, the standing footing and the rubble heap (`KDestructHeap`), never on another piece's
+  own faces, so whole pieces can still cross one another in the heap.
 - A nav block is the convex hull of a piece's tall cells, so an L-shaped piece blocks its inside corner too.
 - The heap's path is timing-dependent: the collapse differs run to run, so the raider goes round one side or the other.
 
@@ -374,7 +375,8 @@ What they give (the headless test, `tests/destruct/destruct_test.gd`):
 
 - Open-shell broken edges: **done by (a), the owner's choice (2026-12-04).** Caps are generated at cut time.
   - `KDestructCut._cap` closes every torn edge: an edge a chunk uses once and another chunk also uses.
-  - The cap is a break face back into the wall, in that surface's own material and texture. Its depth is the class's
+  - The cap is a break face back into the wall (first in that surface's own material; since 2026-12-05 in its broken
+    core's, below). Its depth is the class's
     `thick`, or half the chunk's thinnest extent for a wall drawn as two faces.
   - The face is cut every 0.3 m, each step's inner point set back and inset roughly by place, so it is rough and sits
     a little inside the edge. Caps are cached with the cut.
@@ -383,5 +385,69 @@ What they give (the headless test, `tests/destruct/destruct_test.gd`):
   - A GPU shot of the centurion's hole through the mud house was inspected (`11_mech_hole_caps_*`).
   - Cost: the stone house's cut went from 82 ms to about 400 ms, once per prototype.
   - Option (b), authored fracture pieces per culture, stays open as an upgrade.
-- Rubble heaps per culture (brick, stone, mud, timber), to stand in for the fallen chunks once they settle.
+  - **Straight cuts (2026-12-05).** The cut used to give each whole triangle to the cell its centroid lay in, so a
+    hole's rim, and every seam between cells, was a row of triangle teeth. The single-sided teeth stood out of the wall
+    like paper flaps, with their caps along them. Now a triangle across a cell's side is cut along it
+    (`KDestructCut._straddle`, `_split`, `Pool.cross`: one new point per edge and plane, shared by both triangles on
+    it). Every chunk lies inside its cell and band, and rims are straight lines. The default cut of the stone house
+    went from 11735 to 19173 triangles.
+  - A layer drawn over a face (a render over its backing, thatch a hair apart) is cut along the same line. Its
+    triangles on a torn edge lie the same way off it and do not close it, so both layers are capped (`torn_edges`,
+    `LAYER_COS`).
+  - A cap's inset into the face is at most half its depth; past that the break face leans out along the face. Where
+    a strip's stored normals lie along its face, the face's own normal sets the cap.
+  - **Broken cores (2026-12-05).** A structural wall's break faces are a surface of their own, in a rough core
+    material by class: `KDestructCut.CORES`, triplanar over the material library at 1:1, darker than the face.
+    - stone, plaster and plain: `wall.rubble.limewash`;
+    - brick: `brick`;
+    - earth: `earth.adobe`;
+    - wood and furniture: `wood.endgrain`;
+    - roof: `ground.rubble.demolition`.
+
+    A render's core is its building's backing's (`_cores` after `_backing`), so a limewashed stone wall shows rubble
+    where it tore, not plaster. Glass, cloth and non-structural fittings break in their own material. A checkout
+    without the library's images gets the tint alone.
+  - **Break faces only where it broke (2026-12-05).** The stone house's gable is one sheet of stone with nothing behind
+    it, so its caps ran 0.4 m into the room at every seam between standing chunks: 30 m2 of them in one cell, in
+    plaster before and in dark rubble after. Now:
+    - each chunk's core break faces are kept by the chunk across their edge (`cap_parts`, from the cut's edge owners);
+    - a standing chunk draws its faces alone (`faces`), plus a `Caps` child of only the break faces toward chunks
+      that have gone (`KDestructCut.caps_mesh`, `KDestructible._show_caps`, made again as each neighbour falls);
+    - a falling piece draws all of its own (`mesh`).
+
+    A cap also goes back no further than half way to the wall's other face, where a ray finds one in the chunk
+    (`_reach` over a hash of its triangles), and stays inside its own cell and band (`_cell_box`). A face lying in a
+    cell's side goes to the cell behind it (`_owner_point`).
+    - A roof and a wall meet at a joint, not a tear. The ends of the stone house's ceiling and the gable's ledges are
+      set into the gable; once it fell, their break faces (a stone's depth up from each) stood as a 13 m2 sheet in the
+      gable's plane, a dark curtain across the hole. Break faces toward the other phase are kept under a `~` key, which
+      a standing chunk never shows; the falling piece still draws its own. Tested in `heap_test` (negative: drawn as
+      tears, 458 triangles across the hole).
+    - A battered wall's break face lies a few degrees off the face it closes, so the caps check in `destruct_test`
+      counts a face as a layer only when it lies within 0.999 of the same way.
+
+    The stone house's cut costs about 0.5 s, its fine cut about 1.3 s, once a
+    prototype.
+  - Tested in `tests/destruct/heap_test.gd`. The negatives:
+    - the prototype's own triangles cross the cells' sides;
+    - a tent's canvas has no core.
+- Rubble heaps: **started (2026-12-05), one heap for every masonry class.** `KDestructHeap` is a heightfield over the
+  building's plan.
+  - Each fallen chunk of a mineral class puts its loose volume (solid volume x `BULK` 1.0) down as a mound round where
+    it lies. The mound's radius follows the chunk's size. Rubble bulks about 1.5, and about a third stays in the
+    pieces still drawn.
+  - The heap slumps to rubble's angle of repose (35 degrees) and loses no volume.
+  - `support_at` adds it, so later pieces land on the heap and its growth buries their feet. A walker climbs it a step
+    at a time (`floor_at`), and `covers` takes it in.
+  - It is drawn as one mesh, made again when it grows, in `ground.rubble.demolition` (`earth.adobe` for mud).
+  - Tested:
+    - it holds what fell in (the mud house: 88.7 m3, 2.1 m high);
+    - it is no steeper than repose (negative: no slump stands at 5.4);
+    - later pieces lie on it, 22 of 36 (negative: heap off, 2);
+    - it is walked on its slope but not stepped onto from the ground.
+  - A crush now falls where the piece comes to lie, tipped over, not where it first struck.
+  - Still open:
+    - a heap per culture, brick red or timber;
+    - the heap in a save's record (`apply_state` hides the broken chunks and draws no heap);
+    - breaking the larger pieces smaller on landing.
 - Dust and debris particles beyond KCombatFx's puffs; fire, crack, crash and dust cues for the audio session.

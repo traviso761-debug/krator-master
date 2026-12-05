@@ -19,6 +19,8 @@ extends KRuin
 ## A broken chunk falls (gravity, spin, a push from its cause) till its real support points (KDestructCut.rest_points: a
 ## post's foot, a slab's corner) meet the ground or the standing footing (support_at: steps, threshold), then tips over its
 ## edge till its weight is over what it stands on (settle_pose); landing hard it crushes (`crushed`, as a ruin's debris).
+## Masonry that falls breaks up into loose rubble where it lies: the building's heap (KDestructHeap) grows round each
+## piece, at rubble's angle of repose, and what falls later lands on it (support_at).
 ## Where it lies is a heightfield of its own faces: walked on below a step (floor_at), steered round above one (nav_blocks,
 ## which KNav reads); what lies there is a `rubble` record (hard going). With every chunk
 ## but the footing down, the building is `down` (KRuin's flag) and `collapsed` is sent.
@@ -35,7 +37,8 @@ signal door_fell(door_id: String, chunk_id: String)
 const CHAR := preload("res://shaders/fire_char_overlay.gdshader")
 const NAV_MIN_H := 1.0          # a wall chunk this tall standing on the ground floor is an obstacle to paths
 const DOOR_PAD := 0.15
-const DOOR_SAMPLE := 0.2        # a fallen door's leaf is tried against what is under it every this many metres
+const DOOR_SAMPLE := 0.1        # a fallen door's leaf is tried against what is under it every this many metres (a step's
+                                # riser between two tries comes up through it)
 const TIP_STEP := 0.05          # a landed piece tips over its edge in turns this big (rad) till its weight is over its feet
 const TIP_EPS := 0.02           # points this near the lowest are what it stands on (m)
 const STAND_K := 0.35           # at rest, its weight is inside what it stands on by this much of its height over it
@@ -71,6 +74,12 @@ var _rest_pts: Dictionary = {}  # chunk index -> its support points as it settle
 var nav_rev := 0                # one more each time what lies here changes (a fight's nav is baked again on it)
 var _feet: Array = []           # the standing footing's heightfields (local): its steps, thresholds and plinths
 var door_rest: Dictionary = {}  # door id -> {xf: Transform3D (local, its middle), size}: where a fallen door lies
+var heap: KDestructHeap = null  # the rubble mound its fallen masonry makes (local): pieces land on it, it buries their feet
+var heap_on := true             # off: pieces lie on the ground and footing only (the heap's negative test)
+var _heap_mi: MeshInstance3D = null
+var _heap_drawn := -1
+var _by_key: Dictionary = {}     # chunk key -> index
+var _faced_by: Dictionary = {}   # chunk key -> the chunks with break faces toward it (shown once it has gone)
 const SMOKE := [Color(0.16, 0.14, 0.12, 0.0), Color(0.2, 0.18, 0.16, 0.55), Color(0.3, 0.29, 0.28)]
 const DUST := [Color(0.55, 0.5, 0.42, 0.0), Color(0.5, 0.46, 0.4, 0.5), Color(0.45, 0.42, 0.38)]
 
@@ -109,11 +118,21 @@ func take(p_pid: String, proto: Dictionary, o: Dictionary = {}, hz: KHazardSet =
 		var ch: Dictionary = chunks[i]
 		var mi := MeshInstance3D.new()
 		mi.name = ("C_" + String(ch["key"])).validate_node_name()
-		mi.mesh = ch["mesh"]
+		# (standing: its faces, and only the break faces whose chunk across has gone: _show_caps)
+		mi.mesh = ch.get("faces", ch["mesh"])
 		add_child(mi)
+		_by_key[String(ch["key"])] = i
+		for nb: String in (ch.get("cap_parts", {}) as Dictionary):
+			if not _faced_by.has(nb):
+				_faced_by[nb] = []
+			(_faced_by[nb] as Array).append(i)
 		st.append({"hp": 1.0, "warm": 0.0, "burning": false, "fuel": 0.0, "burnt": false, "char": 0.0, "state": "standing",
 			"node": mi, "overlay": null, "proxies": []})
 		_make_proxies(i)
+	var plan := AABB()
+	for k in chunks.size():
+		plan = (chunks[k]["aabb"] as AABB) if k == 0 else plan.merge(chunks[k]["aabb"])
+	heap = KDestructHeap.new(plan)
 	return self
 
 
@@ -423,6 +442,8 @@ func advance(dt: float, fire: KFireFX = null) -> void:
 	if _support_dirty:
 		_settle()
 	_fall_step(dt)
+	if looks and heap != null and heap.rev != _heap_drawn:
+		_draw_heap()
 
 
 func _fire_step(dt: float, fire: KFireFX) -> void:
@@ -527,6 +548,15 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	_fire_off(i)
 	_drop_proxies(i)
 	history.append({"t": _t, "id": chunks[i]["id"], "cause": cause})
+	# (a piece that falls shows every break face it has; the chunks still standing beside it show theirs toward it)
+	var mi0 := s["node"] as MeshInstance3D
+	mi0.mesh = chunks[i]["mesh"]
+	var cn := mi0.get_node_or_null("Caps")
+	if cn != null:
+		cn.queue_free()
+		mi0.remove_child(cn)
+	for j: int in _faced_by.get(String(chunks[i]["key"]), []):
+		_show_caps(j)
 	chunk_broke.emit(chunks[i]["id"], cause)
 	# its mesh hung from a pivot at its centre, so it spins about itself
 	var ab: AABB = chunks[i]["aabb"]
@@ -715,7 +745,7 @@ func _fall_step(dt: float) -> void:
 			var sp_h: Vector3 = f["spin"]
 			sp_h.y = 0.0
 			var push := Vector3(f["vel"]) + sp_h.cross(Vector3.UP) * r_top
-			var pose := settle_pose(pivot.basis, pivot.position, pts, f["com"], push) if bool(f.get("door", false)) else rest_pose(i, pivot.basis, pivot.position, push)
+			var pose := door_pose(pivot.basis, pivot.position, pts, f["size"], push) if bool(f.get("door", false)) else rest_pose(i, pivot.basis, pivot.position, push)
 			_tipping.append({"pivot": pivot, "from": pivot.basis.get_rotation_quaternion(), "to": (pose[0] as Basis).get_rotation_quaternion(),
 				"p0": pivot.position, "p1": pose[1], "k": 0.0})
 			var rest_xf := Transform3D(pose[0], pose[1])
@@ -755,6 +785,9 @@ func support_at(x: float, z: float) -> float:
 	# (the footing never falls)
 	for fg: Dictionary in _feet:
 		g = maxf(g, KDestructCut.grid_at(fg, x, z))
+	# (and on it the heap of what fell before)
+	if heap != null and heap_on:
+		g += heap.at(x, z)
 	return g
 
 
@@ -891,6 +924,33 @@ func settle_pose(b: Basis, p: Vector3, pts: PackedVector3Array, com: Vector3, pu
 	return [b, p]
 
 
+## a fallen door's rest: settle_pose on its leaf's tries, then its leaf tried again four times as finely; where a step's
+## riser comes up between two tries, the points of the leaf in it are more tries, and it settles again (3 rounds at most)
+func door_pose(b: Basis, p: Vector3, pts: PackedVector3Array, size: Vector3, push: Vector3 = Vector3.ZERO) -> Array:
+	var P := pts.duplicate()
+	var pose := settle_pose(b, p, P, Vector3.ZERO, push)
+	var nu := maxi(1, int(ceil(size.x / (DOOR_SAMPLE * 0.25))))
+	var nv := maxi(1, int(ceil(size.y / (DOOR_SAMPLE * 0.25))))
+	for _round in 3:
+		var xf := Transform3D(pose[0], pose[1])
+		var worst: Array = []
+		for su in nu + 1:
+			for sv in nv + 1:
+				for sz: float in [-0.5, 0.5]:
+					var q := Vector3((float(su) / nu - 0.5) * size.x, (float(sv) / nv - 0.5) * size.y, sz * size.z)
+					var wq := xf * q
+					var into := support_at(wq.x, wq.z) - wq.y
+					if into > TIP_EPS * 0.5:
+						worst.append([into, q])
+		if worst.is_empty():
+			break
+		worst.sort_custom(func(a: Array, c: Array) -> bool: return float(a[0]) > float(c[0]))
+		for w_v: Variant in worst.slice(0, 32):
+			P.append((w_v as Array)[1])
+		pose = settle_pose(pose[0], pose[1], P, Vector3.ZERO)
+	return pose
+
+
 ## a chunk's rest (settle_pose), then checked against its whole underside: where what is under it (a plinth's edge, a
 ## step) comes up through the middle of a face its support points do not reach, the point of its underside there is one
 ## more support point, and it settles again (at most 3 rounds). Returns [Basis, Vector3]
@@ -970,6 +1030,14 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 	var g := KDestructCut.grid(KDestructCut.tris(chunks[i]), rest_xf * Transform3D(Basis(), -ab.get_center()))
 	_grids[i] = g
 	_rest[i] = AABB(g["lo"], (g["hi"] as Vector3) - (g["lo"] as Vector3))
+	# most of a fallen masonry piece breaks up into loose rubble where it lies: the heap grows round it (after it has
+	# settled, so it buries its feet; the next piece lands on it)
+	if heap != null and heap_on:
+		var vol := KDestructHeap.volume_of(String(chunks[i]["cls"]), mass)
+		if vol > 0.0:
+			var rc := (_rest[i] as AABB).get_center()
+			var r := clampf(0.5 * maxf(ab.size.x, maxf(ab.size.y, ab.size.z)) + 0.8, 1.2, 3.0)
+			heap.deposit(Vector2(rc.x, rc.z), vol, r, String(chunks[i]["cls"]))
 	var tall := PackedVector2Array()
 	var y0 := INF
 	var cell := float(g["cell"])
@@ -1011,7 +1079,12 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 		pivot.add_child(body)
 		s["rest_body"] = body
 	if speed > 2.0 and mass > 1.0:
-		crushed.emit(at, maxf(ab.size.x, ab.size.z) * 0.6, KDestructParams.CRUSH_K * sqrt(mass * speed))
+		# (what it crushes is under where it comes to lie, tipped over: the middle of its rest and half its reach there, and at
+		# least its own size round where it struck)
+		var rb: AABB = _rest[i]
+		var rc2 := rb.get_center()
+		var reach := maxf(0.5 * Vector2(rb.size.x, rb.size.z).length(), maxf(ab.size.x, ab.size.z) * 0.6)
+		crushed.emit(xf * Vector3(rc2.x, rb.position.y, rc2.z), reach, KDestructParams.CRUSH_K * sqrt(mass * speed))
 	# the rubble record: one box over everything lying on the ground (local), regrown as each piece lands
 	var piece := AABB(pivot.position - Vector3(maxf(ab.size.x, ab.size.z) * 0.5, 0.0, maxf(ab.size.x, ab.size.z) * 0.5), Vector3(maxf(ab.size.x, ab.size.z), 1.0, maxf(ab.size.x, ab.size.z)))
 	_rubble_box = piece if not _has_rubble else _rubble_box.merge(piece)
@@ -1024,6 +1097,54 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 		hazards.add(KHazard.record(rid, Vector3(c.x, xf.origin.y + lo_y, c.z), {"kind": "rubble",
 			"shape": {"type": "box", "w": _rubble_box.size.x, "d": _rubble_box.size.z, "h": 2.0}}, -rotation.y))
 	piece_fell.emit({"id": chunks[i]["id"], "state": "rubble", "c": pivot.position})
+
+
+## a standing chunk's break faces toward the chunks beside it that have gone (KDestructCut.caps_mesh), as a child of its
+## node: made again each time one of them goes
+func _show_caps(j: int) -> void:
+	if String(st[j]["state"]) != "standing":
+		return
+	var mi := st[j]["node"] as MeshInstance3D
+	var m := KDestructCut.caps_mesh(chunks[j], func(k: String) -> bool: return _by_key.has(k) and String(st[_by_key[k]]["state"]) == "standing")
+	var cn := mi.get_node_or_null("Caps") as MeshInstance3D
+	if m == null:
+		if cn != null:
+			cn.mesh = null
+		return
+	if cn == null:
+		cn = MeshInstance3D.new()
+		cn.name = "Caps"
+		mi.add_child(cn)
+	cn.mesh = m
+
+
+## the heap's mesh, made again when it has grown (a frame's landings at once), in the look of what it holds most of
+const HEAP_LOOK := {"earth": ["earth.adobe", 1.5, "a89884"], "brick": ["ground.rubble.demolition", 1.5, "c8b0a0"],
+	"roof": ["ground.rubble.demolition", 1.5, "c0b8ae"]}
+const HEAP_DEFAULT := ["wall.rubble.limewash", 1.5, "c4bcb0"]   # (stone and its render: the wall's own rubble, limewash on it)
+
+
+func _draw_heap() -> void:
+	_heap_drawn = heap.rev
+	var m := heap.mesh(support_base)
+	if m == null:
+		return
+	if _heap_mi == null:
+		_heap_mi = MeshInstance3D.new()
+		_heap_mi.name = "Heap"
+		add_child(_heap_mi)
+	_heap_mi.mesh = m
+	var lk: Array = HEAP_LOOK.get(heap.main_cls(), HEAP_DEFAULT)
+	_heap_mi.material_override = KProcMesh.lib_mat(String(lk[0]), float(lk[1]), String(lk[2]), 0.0, 1.0, 1.0)
+
+
+## what the heap lies on at local (x, z): the ground and the standing footing (support_at without the heap)
+func support_base(x: float, z: float) -> float:
+	var was := heap_on
+	heap_on = false
+	var g := support_at(x, z)
+	heap_on = was
+	return g
 
 
 func is_settled() -> bool:
@@ -1043,6 +1164,11 @@ func floor_at(x: float, z: float, feet_y: float) -> float:
 	var xf := _world_xf()
 	var l := xf.affine_inverse() * Vector3(x, feet_y, z)
 	var best := -INF
+	# the heap's top (walked up its slope a step at a time)
+	if heap != null and heap_on and heap.at(l.x, l.z) > 0.02:
+		var hy0 := support_at(l.x, l.z)
+		if hy0 <= l.y + STEP:
+			best = (xf * Vector3(l.x, hy0, l.z)).y
 	for i: int in _grids:
 		var hy := KDestructCut.grid_at(_grids[i], l.x, l.z)
 		if hy == -INF or hy > l.y + STEP:
@@ -1056,6 +1182,8 @@ func covers(x: float, z: float) -> bool:
 	if super.covers(x, z):
 		return true
 	var l := _world_xf().affine_inverse() * Vector3(x, 0.0, z)
+	if heap != null and heap_on and heap.at(l.x, l.z) > 0.02:
+		return true
 	for i: int in _grids:
 		if KDestructCut.grid_at(_grids[i], l.x, l.z) != -INF:
 			return true
@@ -1139,6 +1267,8 @@ func apply_state(rec: Dictionary) -> void:
 			st[by[cid3]]["char"] = float(rec["char"][cid3])
 			_look(by[cid3], 0.0)
 	down = bool(rec.get("down", false))
+	for j in chunks.size():
+		_show_caps(j)
 
 
 func standing_count(phase: String = "") -> int:
