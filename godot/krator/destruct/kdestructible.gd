@@ -80,6 +80,13 @@ var _heap_mi: MeshInstance3D = null
 var _heap_drawn := -1
 var _by_key: Dictionary = {}     # chunk key -> index
 var _faced_by: Dictionary = {}   # chunk key -> the chunks with break faces toward it (shown once it has gone)
+var _proto: Dictionary = {}      # the prototype it was cut from (a piece that breaks up is cut again from it: KDestructCut.fragments)
+var shatter_on := true           # off: every piece lies whole where it lands (tests of a piece's own rest, and the negative)
+const SHATTER_SIZE := 1.6         # masonry longer than this (m) that lands harder than SHATTER_V (m/s) breaks up (a
+const SHATTER_V := 3.0            # toppled wall: as hard as its middle fell)
+const FRAG_KEEP := 4              # the largest pieces it breaks into are drawn, lying on its rubble; the rest is in the heap
+const FRAG_TIP := 0.5              # a piece lies on its broad side tipped up to half this (rad) off flat
+const FRAG_SINK := 0.5             # and sunk into the rubble by this much of its least size
 const SMOKE := [Color(0.16, 0.14, 0.12, 0.0), Color(0.2, 0.18, 0.16, 0.55), Color(0.3, 0.29, 0.28)]
 const DUST := [Color(0.55, 0.5, 0.42, 0.0), Color(0.5, 0.46, 0.4, 0.5), Color(0.45, 0.42, 0.38)]
 
@@ -93,6 +100,10 @@ func take(p_pid: String, proto: Dictionary, o: Dictionary = {}, hz: KHazardSet =
 	if o.has("xf"):
 		transform = o["xf"]
 	cut = KDestructCut.cut(pid, proto, true, o.get("cut", {}))
+	_proto = proto
+	# (the pieces its masonry breaks into where it lands, cut now with it: once a prototype, not in the frame it lands)
+	if shatter_on and float(cut.get("cell", KDestructCut.CELL)) == KDestructCut.CELL:
+		KDestructCut.frag_cut(pid, proto)
 	chunks = cut["chunks"]
 	var meta: Dictionary = cut["meta"]
 	w = float(meta.get("w", 6.0))
@@ -544,6 +555,7 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	if String(s["state"]) != "standing":
 		return
 	s["state"] = "falling"
+	s["cause"] = cause
 	s["burning"] = false
 	_fire_off(i)
 	_drop_proxies(i)
@@ -1038,6 +1050,20 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 			var rc := (_rest[i] as AABB).get_center()
 			var r := clampf(0.5 * maxf(ab.size.x, maxf(ab.size.y, ab.size.z)) + 0.8, 1.2, 3.0)
 			heap.deposit(Vector2(rc.x, rc.z), vol, r, String(chunks[i]["cls"]))
+	# a large piece of masonry that lands hard breaks up: its largest pieces lie on its rubble, where they are walked on
+	var frag_xf: Array = []
+	# (a wall that topples strikes as hard as its middle fell: the speed of that drop, if more than it came down at)
+	var drop := maxf(0.0, ab.get_center().y - rest_xf.origin.y)
+	if _shatters(i, maxf(speed, sqrt(2.0 * GRAVITY * drop))):
+		frag_xf = _shatter(i, rest_xf)
+		if not frag_xf.is_empty():
+			var tvf := PackedVector3Array()
+			for fx: Array in frag_xf:
+				for p: Vector3 in KDestructCut.tris(fx[0]):
+					tvf.append((fx[1] as Transform3D) * p)
+			g = KDestructCut.grid(tvf, Transform3D())
+			_grids[i] = g
+			_rest[i] = AABB(g["lo"], (g["hi"] as Vector3) - (g["lo"] as Vector3))
 	var tall := PackedVector2Array()
 	var y0 := INF
 	var cell := float(g["cell"])
@@ -1065,9 +1091,19 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 		var body := StaticBody3D.new()
 		body.name = "Rest_%d" % i
 		var cs := CollisionShape3D.new()
+		# (broken up: a hull a piece, where each lies)
+		for fx2: Array in frag_xf:
+			var cf := CollisionShape3D.new()
+			var cpf := ConvexPolygonShape3D.new()
+			cpf.points = KDestructCut.rest_points(fx2[0])["pts"]
+			cf.shape = cpf
+			cf.transform = (fx2[1] as Transform3D) * Transform3D(Basis(), ((fx2[0] as Dictionary)["aabb"] as AABB).get_center())
+			body.add_child(cf)
 		# its hull from its support points (a post's foot is a foot); a skin of a chunk is thin: then its box, at least
 		# 0.12 m every way, so a foot does not pass through
-		if ab.size.x > 0.06 and ab.size.y > 0.06 and ab.size.z > 0.06:
+		if not frag_xf.is_empty():
+			cs = null
+		elif ab.size.x > 0.06 and ab.size.y > 0.06 and ab.size.z > 0.06:
 			var cp := ConvexPolygonShape3D.new()
 			cp.points = _rest_pts.get(i, KDestructCut.rest_points(chunks[i])["pts"])
 			cs.shape = cp
@@ -1075,8 +1111,12 @@ func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 			var bs := BoxShape3D.new()
 			bs.size = Vector3(maxf(ab.size.x, 0.12), maxf(ab.size.y, 0.12), maxf(ab.size.z, 0.12))
 			cs.shape = bs
-		body.add_child(cs)
-		pivot.add_child(body)
+		if cs != null:
+			body.add_child(cs)
+		if frag_xf.is_empty():
+			pivot.add_child(body)
+		else:
+			add_child(body)
 		s["rest_body"] = body
 	if speed > 2.0 and mass > 1.0:
 		# (what it crushes is under where it comes to lie, tipped over: the middle of its rest and half its reach there, and at
@@ -1118,6 +1158,99 @@ func _show_caps(j: int) -> void:
 	cn.mesh = m
 
 
+## whether a landed piece breaks up: masonry (a class that makes rubble), longer than SHATTER_SIZE, landing faster than
+## SHATTER_V, or brought down with the whole building (a ground storey's wall the house came down on does not stand whole
+## in its rubble, however little it fell)
+func _shatters(i: int, speed: float) -> bool:
+	if not shatter_on or (speed <= SHATTER_V and String(st[i].get("cause", "")) != "collapse"):
+		return false
+	return _may_shatter(i)
+
+
+## masonry, longer than SHATTER_SIZE, of a building cut by default (its fragments are that cut's halves)
+func _may_shatter(i: int) -> bool:
+	if _proto.is_empty() or float(cut.get("cell", KDestructCut.CELL)) != KDestructCut.CELL or Vector2(cut.get("org", Vector2.ZERO)) != Vector2.ZERO:
+		return false
+	var ch: Dictionary = chunks[i]
+	if not String(ch["cls"]) in KDestructHeap.MINERAL or String(ch["phase"]) == "foot":
+		return false
+	var sz := (ch["aabb"] as AABB).size
+	return maxf(sz.x, maxf(sz.y, sz.z)) > SHATTER_SIZE
+
+
+## the piece breaks up where it lies (rest_xf: its pose about its box's middle, local): its pieces are its cell's halves in
+## the building's half-cell cut (KDestructCut.fragments, cut with the building). Its FRAG_KEEP largest pieces are drawn
+## near where they were in it, spread a little from its middle, each laid on its broad side, turned and tipped a little
+## (fixed by each piece's id), let down onto what is under it now (the heap holds the piece's rubble) and sunk into it by
+## FRAG_SINK of its least size; the whole piece is no longer drawn. Returns [[fragment, its
+## transform (the building's frame to where it lies)]], [] when it does not break (one piece)
+func _shatter(i: int, rest_xf: Transform3D) -> Array:
+	var ch: Dictionary = chunks[i]
+	var frags := KDestructCut.fragments(pid, _proto, ch)
+	if frags.size() < 2:
+		return []
+	var ab: AABB = ch["aabb"]
+	var base := rest_xf * Transform3D(Basis(), -ab.get_center())
+	var rc := rest_xf.origin
+	var order: Array = []
+	for n in frags.size():
+		var fs := (frags[n]["aabb"] as AABB).size
+		order.append([maxf(fs.x, maxf(fs.y, fs.z)) * float(frags[n]["area"]), n])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
+	var holder := Node3D.new()
+	holder.name = "Frags_%d" % i
+	add_child(holder)
+	var mi0 := st[i]["node"] as MeshInstance3D
+	var out: Array = []
+	for ov: Array in order:
+		if out.size() >= FRAG_KEEP:
+			break
+		var fr: Dictionary = frags[int(ov[1])]
+		var fb: AABB = fr["aabb"]
+		if maxf(fb.size.x, maxf(fb.size.y, fb.size.z)) < 0.2:
+			continue
+		var hs := absi(hash(String(fr["id"])))
+		var r1 := float(hs % 1000) / 1000.0 - 0.5
+		var r2 := float((hs / 1000) % 1000) / 1000.0 - 0.5
+		var r3 := float((hs / 1000000) % 1000) / 1000.0 - 0.5
+		var c0 := base * fb.get_center()
+		var spread := Vector3(c0.x - rc.x, 0.0, c0.z - rc.z) * 0.25 + Vector3(r1, 0.0, r2) * 0.4
+		# (laid on its broad side: its thinnest way up, turned any way about that, tipped a little)
+		# (by its whole mesh's box, break faces and all: what it lies on)
+		var ms := (fr["mesh"] as ArrayMesh).get_aabb().size
+		var lay := Basis()
+		if ms.x <= ms.y and ms.x <= ms.z:
+			lay = Basis(Vector3.FORWARD, PI * 0.5)
+		elif ms.z <= ms.y:
+			lay = Basis(Vector3.RIGHT, PI * 0.5)
+		var ax := Vector3(r2, 0.0, -r1)
+		var tilt := Basis(ax.normalized(), r3 * FRAG_TIP) if ax.length() > 1e-3 else Basis()
+		var about := Transform3D(tilt * Basis(Vector3.UP, r1 * TAU) * lay, c0 + spread)
+		# (let down onto what is under it by its support points, and sunk in)
+		var pts: PackedVector3Array = KDestructCut.rest_points(fr)["pts"]
+		var gap := INF
+		for p: Vector3 in pts:
+			var q := about * p
+			gap = minf(gap, q.y - support_at(q.x, q.z))
+		if gap == INF:
+			gap = 0.0
+		about.origin.y -= gap + FRAG_SINK * minf(fb.size.x, minf(fb.size.y, fb.size.z))
+		var xf := about * Transform3D(Basis(), -fb.get_center())
+		var mi := MeshInstance3D.new()
+		mi.mesh = fr["mesh"]
+		mi.transform = xf
+		mi.material_overlay = mi0.material_overlay
+		mi.set_meta("torn", (fr.get("cap_parts", {}) as Dictionary).size())
+		holder.add_child(mi)
+		out.append([fr, xf])
+	if out.is_empty():
+		holder.queue_free()
+		return []
+	mi0.visible = false
+	st[i]["frags"] = holder
+	return out
+
+
 ## the heap's mesh, made again when it has grown (a frame's landings at once), in the look of what it holds most of
 const HEAP_LOOK := {"earth": ["earth.adobe", 1.5, "a89884"], "brick": ["ground.rubble.demolition", 1.5, "c8b0a0"],
 	"roof": ["ground.rubble.demolition", 1.5, "c0b8ae"]}
@@ -1134,8 +1267,103 @@ func _draw_heap() -> void:
 		_heap_mi.name = "Heap"
 		add_child(_heap_mi)
 	_heap_mi.mesh = m
-	var lk: Array = HEAP_LOOK.get(heap.main_cls(), HEAP_DEFAULT)
-	_heap_mi.material_override = KProcMesh.lib_mat(String(lk[0]), float(lk[1]), String(lk[2]), 0.0, 1.0, 1.0)
+	_heap_mi.material_override = heap_mat()
+
+
+## the heap's material: rubble's library set by what it holds most of (HEAP_LOOK), tinted so its mean colour is its own
+## walls' (heap_tint): a Highlands house's grey stone, a Yuni house's red banco. Without the images, the fixed tint
+func heap_mat() -> StandardMaterial3D:
+	var lk: Array = HEAP_LOOK.get(heap.main_cls() if heap != null else "", HEAP_DEFAULT)
+	return KProcMesh.lib_mat(String(lk[0]), float(lk[1]), heap_tint(String(lk[0]), String(lk[2])), 0.0, 1.0, 1.0)
+
+
+const MASONRY := ["stone", "brick", "earth", "paving"]   # what a heap is the colour of (a render's wall: what it renders)
+static var _wall_mean := {}     # prototype id -> its masonry's mean colour (linear), or null without the images
+static var _lib_mean := {}      # library set -> its albedo's mean colour (linear), or null
+
+
+## the tint (sRGB hex) that brings the rubble set `lib`'s mean colour to this building's masonry's: their ratio in linear
+## light, scaled into 0..1. `fallback` where either has no image
+func heap_tint(lib: String, fallback: String) -> String:
+	var wm: Variant = wall_mean()
+	var hm: Variant = lib_mean(lib)
+	if wm == null or hm == null:
+		return fallback
+	var w := wm as Color
+	var r := hm as Color
+	var t := Color(w.r / maxf(r.r, 0.01), w.g / maxf(r.g, 0.01), w.b / maxf(r.b, 0.01))
+	var top := maxf(t.r, maxf(t.g, t.b))
+	if top > 1.0:
+		t = Color(t.r / top, t.g / top, t.b / top)
+	return t.linear_to_srgb().to_html(false)
+
+
+## the area-weighted mean colour (linear) of the building's bearing masonry (stone, brick, earth, paving; under a render,
+## what it renders), from its library sets' images; null where none has one. Once a prototype
+func wall_mean() -> Variant:
+	if _wall_mean.has(pid):
+		return _wall_mean[pid]
+	var src_s: Array = _proto.get("surfaces", [])
+	var src_m: Array = (_proto.get("meta", {}) as Dictionary).get("surfaces", [])
+	var by_lib := {}
+	for ch: Dictionary in chunks:
+		if String(ch["phase"]) != "wall":
+			continue
+		var faces: ArrayMesh = ch.get("faces", ch["mesh"])
+		var sis: Array = ch.get("src", [])
+		for k in mini(sis.size(), faces.get_surface_count()):
+			var si := int(sis[k])
+			if si >= src_s.size():
+				continue
+			var s: Dictionary = src_s[si]
+			var md: Dictionary = src_m[si] if si < src_m.size() else {}
+			var lib: Variant = md.get("lib", s.get("lib"))
+			if lib == null or not KDestructParams.class_of(lib, md.get("fam", s.get("fam"))) in MASONRY:
+				continue
+			var a := faces.surface_get_arrays(k)
+			var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var I: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var ar := 0.0
+			for q in range(0, I.size(), 3):
+				ar += (V[I[q + 1]] - V[I[q]]).cross(V[I[q + 2]] - V[I[q]]).length() * 0.5
+			by_lib[String(lib)] = float(by_lib.get(String(lib), 0.0)) + ar
+	var sum := Color(0, 0, 0)
+	var tot := 0.0
+	for lb: String in by_lib:
+		var lm: Variant = lib_mean(lb)
+		if lm == null:
+			continue
+		var c := lm as Color
+		var wgt := float(by_lib[lb])
+		sum = Color(sum.r + c.r * wgt, sum.g + c.g * wgt, sum.b + c.b * wgt)
+		tot += wgt
+	var out: Variant = null if tot <= 0.0 else Color(sum.r / tot, sum.g / tot, sum.b / tot)
+	_wall_mean[pid] = out
+	return out
+
+
+## a library set's albedo's mean colour (linear), from its image's smallest mips; null without the image
+static func lib_mean(lib: String) -> Variant:
+	if _lib_mean.has(lib):
+		return _lib_mean[lib]
+	var out: Variant = null
+	var t := KProcMesh.tex(lib, "albedo")
+	if t != null:
+		var img := t.get_image()
+		if img != null and not img.is_empty():
+			img = img.duplicate() as Image
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			img.resize(16, 16, Image.INTERPOLATE_TRILINEAR)
+			var s := Color(0, 0, 0)
+			for y in 16:
+				for x in 16:
+					var c := img.get_pixel(x, y).srgb_to_linear()
+					s = Color(s.r + c.r, s.g + c.g, s.b + c.b)
+			out = Color(s.r / 256.0, s.g / 256.0, s.b / 256.0)
+	_lib_mean[lib] = out
+	return out
 
 
 ## what the heap lies on at local (x, z): the ground and the standing footing (support_at without the heap)
@@ -1159,7 +1387,7 @@ func load_at(_feet: Vector3, _dt: float, _mass: float = 80.0) -> Dictionary:
 ## KRuin's: the highest surface at world (x, z) at or under the feet: here the fallen chunks' own faces where they lie (a
 ## walker steps up onto debris no higher than STEP over its feet; between a piece's posts is the ground); -INF where none
 func floor_at(x: float, z: float, feet_y: float) -> float:
-	if _grids.is_empty():
+	if _grids.is_empty() and (heap == null or not heap_on or heap.rev == 0):
 		return -INF
 	var xf := _world_xf()
 	var l := xf.affine_inverse() * Vector3(x, feet_y, z)
@@ -1237,11 +1465,16 @@ func state_record() -> Dictionary:
 			hp[cid] = snappedf(float(st[i]["hp"]), 0.001)
 		if float(st[i]["char"]) > 0.0:
 			ch[cid] = snappedf(float(st[i]["char"]), 0.001)
-	return {"id": id, "pid": pid, "down": down, "broken": broken, "hp": hp, "char": ch}
+	var rec := {"id": id, "pid": pid, "down": down, "broken": broken, "hp": hp, "char": ch}
+	# (the rubble heap its fallen masonry made, so a loaded ruin lies in its rubble)
+	if heap != null and heap.rev > 0:
+		rec["heap"] = heap.to_record()
+	return rec
 
 
 ## put a building back as a record left it: broken chunks are gone at once (hidden, their nav boxes dropped), no fall;
-## where their rubble lies is the host's record (the rubble hazard record, kept by KHazardSet's own save)
+## their rubble heap is put back as it lay (walked on, drawn); the pieces lying on it are not (the heap holds their
+## volume); the rubble hazard record is the host's (KHazardSet's own save)
 func apply_state(rec: Dictionary) -> void:
 	var by := {}
 	for i in chunks.size():
@@ -1267,6 +1500,10 @@ func apply_state(rec: Dictionary) -> void:
 			st[by[cid3]]["char"] = float(rec["char"][cid3])
 			_look(by[cid3], 0.0)
 	down = bool(rec.get("down", false))
+	if heap != null and rec.get("heap") is Dictionary and heap.load_record(rec["heap"]):
+		nav_rev += 1
+		if looks:
+			_draw_heap()
 	for j in chunks.size():
 		_show_caps(j)
 

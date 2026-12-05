@@ -721,6 +721,8 @@ func nav_debris() -> void:
 	ok("from the ground a walker does not step onto it", tall != Vector3.INF and b.floor_at(tall.x, tall.z, b.support_at(tall.x, tall.z)) < tall.y - 0.01)
 	# a low piece: a strip of wall's crown, thrown out of another house
 	var b2 := _make(w, MUD, Vector3(60.0, 0.0, 0.0), "mud2", w.hazards)
+	# (whole: the strip thrown at 4 m/s would break up on landing, heap_test's shatter checks that)
+	b2.shatter_on = false
 	# (the upper storey's lowest strip of the wall's whole thickness that is no corner: a crown, which falls flat)
 	var il := -1
 	var low := INF

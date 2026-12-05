@@ -439,15 +439,33 @@ What they give (the headless test, `tests/destruct/destruct_test.gd`):
   - The heap slumps to rubble's angle of repose (35 degrees) and loses no volume.
   - `support_at` adds it, so later pieces land on the heap and its growth buries their feet. A walker climbs it a step
     at a time (`floor_at`), and `covers` takes it in.
-  - It is drawn as one mesh, made again when it grows, in `ground.rubble.demolition` (`earth.adobe` for mud).
+  - It is drawn as one mesh, made again when it grows, in `ground.rubble.demolition` (`earth.adobe` for mud), tinted to its walls (below).
   - Tested:
     - it holds what fell in (the mud house: 88.7 m3, 2.1 m high);
     - it is no steeper than repose (negative: no slump stands at 5.4);
     - later pieces lie on it, 22 of 36 (negative: heap off, 2);
     - it is walked on its slope but not stepped onto from the ground.
   - A crush now falls where the piece comes to lie, tipped over, not where it first struck.
-  - Still open:
-    - a heap per culture, brick red or timber;
-    - the heap in a save's record (`apply_state` hides the broken chunks and draws no heap);
-    - breaking the larger pieces smaller on landing.
+  - **Done (2026-12-05, the owner: "work on open issues"):**
+    - Larger pieces break up on landing. A masonry piece longer than `SHATTER_SIZE` (1.6 m) breaks where it lands
+      when it lands faster than `SHATTER_V` (3 m/s), as hard as its middle fell (a toppled wall), or comes down with
+      the whole house: a ground storey's wall the house fell on no longer stands whole in the rubble. Its pieces are
+      its cell's halves in the building's half-cell cut (`KDestructCut.frag_cut`: half the cell, the band and the
+      roof cell, roofs in bands too, on the same grid; long edges kept, coarser break faces). That cut is made with
+      the building (`take`: 1.4 s for the stone house, 0.2 s for the mud house, once a prototype), so a landing costs
+      no cut. The `FRAG_KEEP` (4) largest are drawn (the rest is in the heap), laid on their broadest face, turned and
+      tipped a little (fixed by their ids), let down onto the heap and sunk in by half their least size: a heap with
+      a few slabs on it, not a field of plates on edge. Their heightfield is the piece's (walked on, steered round),
+      their hulls its collision. The stone house down: 60 pieces broke into 230, none longer than half a cell; the
+      fall took 12.8 s headless against 11.9 s whole. A wall cut finely (a rocket's) does not break up.
+    - The heap is in the save record (`state_record()["heap"]`: the nodes that hold rubble, to the millimetre, and
+      what it holds by class; `apply_state` puts it back, drawn and walked on, without the pieces on it).
+    - Each heap is its own walls' colour: the rubble set by class is tinted so its mean is the mean of the building's
+      masonry library sets (`wall_mean`, `lib_mean` from each set's albedo, in linear light): the Highlands stone
+      grey, Yuni's banco red. Without the images, the class's fixed tint.
+    - Tested in `heap_test` (39): breaking up (negatives: off, 60 whole slabs over 1.6 m; in the pivot's pose, 200
+      of 230 on edge), the save (negative: the
+      record without its heap, bare ground), the look (negative: the fixed tint 0.39 off the walls' colour).
+  - Still open: the pieces lying on a loaded heap (it holds their volume, they are not put back); timber heaps
+    (wood is not rubble: a timber house leaves its beams whole).
 - Dust and debris particles beyond KCombatFx's puffs; fire, crack, crash and dust cues for the audio session.

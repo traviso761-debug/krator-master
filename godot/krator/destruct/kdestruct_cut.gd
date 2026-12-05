@@ -29,6 +29,9 @@ static var _cache := {}
 static var _cell := CELL
 static var _band := BAND
 static var _max_edge := MAX_EDGE
+static var _cap_seg := CAP_SEG
+static var _roof_cell := ROOF_CELL
+static var _roof_band := 0.0
 # where the wall cells start (x, z): 0 for the default cut; a finer cut starts at the building's own corner, so a wall
 # on its edge lies whole inside its first cell and is not sliced into a skin and a core
 static var _org := Vector2.ZERO
@@ -125,6 +128,8 @@ static func cut(pid: String, proto: Dictionary, caps: bool = true, fine: Diction
 	var ckey := pid if caps else pid + "#open"
 	if cell != CELL or band != BAND:
 		ckey += "#%.2fx%.2f" % [cell, band]
+	if fine.has("org"):
+		ckey += "#org"
 	if _cache.has(ckey):
 		return _cache[ckey]
 	_cell = cell
@@ -146,12 +151,22 @@ static func cut(pid: String, proto: Dictionary, caps: bool = true, fine: Diction
 		if _org.x == INF:
 			_org = Vector2.ZERO
 		_org -= Vector2(0.01, 0.01)
+	# (a piece broken up after it fell: its triangles split no more than its cells' sides need, its break faces coarser)
+	_max_edge = float(fine.get("max_edge", _max_edge))
+	_cap_seg = float(fine.get("cap_seg", CAP_SEG))
+	_roof_cell = float(fine.get("roof_cell", ROOF_CELL))
+	_roof_band = float(fine.get("roof_band", 0.0))
+	if fine.has("org"):
+		_org = fine["org"]
 	var out := _cut(pid, proto, caps)
 	out["cell"] = cell
 	out["org"] = _org
 	_cell = CELL
 	_band = BAND
 	_max_edge = MAX_EDGE
+	_cap_seg = CAP_SEG
+	_roof_cell = ROOF_CELL
+	_roof_band = 0.0
 	_org = Vector2.ZERO
 	_cache[ckey] = out
 	return out
@@ -320,7 +335,7 @@ static func _owner_point(phase: String, a: Vector3, b: Vector3, c: Vector3) -> V
 	var m := (a + b + c) / 3.0
 	if phase == "foot":
 		return m
-	var lines: Array = [[0, ROOF_CELL, 0.0], [2, ROOF_CELL, 0.0]] if phase == "roof" else [[0, _cell, _org.x], [2, _cell, _org.y], [1, _band, 0.0]]
+	var lines: Array = _roof_lines() if phase == "roof" else [[0, _cell, _org.x], [2, _cell, _org.y], [1, _band, 0.0]]
 	for ln: Array in lines:
 		var ax: int = ln[0]
 		var step: float = ln[1]
@@ -342,7 +357,7 @@ static func _owner_point(phase: String, a: Vector3, b: Vector3, c: Vector3) -> V
 static func _straddle(phase: String, a: Vector3, b: Vector3, c: Vector3) -> Array:
 	if phase == "foot":
 		return []
-	var lines: Array = [[0, ROOF_CELL, 0.0], [2, ROOF_CELL, 0.0]] if phase == "roof" \
+	var lines: Array = _roof_lines() if phase == "roof" \
 		else [[0, _cell, _org.x], [2, _cell, _org.y], [1, _band, 0.0]]
 	for ln: Array in lines:
 		var ax: int = ln[0]
@@ -387,7 +402,9 @@ static func _key(phase: String, c: Vector3) -> String:
 		"foot":
 			return "foot"
 		"roof":
-			return "roof:%d:%d" % [floori(c.x / ROOF_CELL), floori(c.z / ROOF_CELL)]
+			if _roof_band > 0.0:
+				return "roof:%d:%d:%d" % [floori(c.x / _roof_cell), floori(c.z / _roof_cell), floori(c.y / _roof_band)]
+			return "roof:%d:%d" % [floori(c.x / _roof_cell), floori(c.z / _roof_cell)]
 		_:
 			return "wall:%d:%d:%d" % [floori((c.x - _org.x) / _cell), floori((c.z - _org.y) / _cell), floori(c.y / _band)]
 
@@ -589,7 +606,7 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 	var plan := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 	var kp := key.split(":")
 	if kp.size() >= 3:
-		var cs := ROOF_CELL if kp[0] == "roof" else _cell
+		var cs := _roof_cell if kp[0] == "roof" else _cell
 		var o := Vector2.ZERO if kp[0] == "roof" else _org
 		var cell := Rect2(o.x + float(kp[1]) * cs, o.y + float(kp[2]) * cs, cs, cs)
 		var clip := cell.intersection(plan)
@@ -597,7 +614,7 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 			plan = clip
 	return {"id": pid + "/" + key, "key": key, "plan": plan, "phase": String(b["phase"]), "aabb": box, "area": area, "mass": mass,
 		"cls": cls_main, "burn_cls": burn_cls, "mix": mix, "mesh": mesh, "tris": tris, "under": [], "beside": [],
-		"ground": false, "cost0": -1, "torn": torn.size(), "capped": capped, "cap_tris": cap_tris, "cores": core_surf, "faces": faces, "cap_parts": parts}
+		"ground": false, "cost0": -1, "torn": torn.size(), "capped": capped, "cap_tris": cap_tris, "cores": core_surf, "faces": faces, "cap_parts": parts, "src": sis}
 
 
 ## a break face on a torn edge a..b of triangle (a, b, c): the edge cut into CAP_SEG steps, each step's inner point set
@@ -636,7 +653,7 @@ static func _cap(pool: Pool, ia: int, ib: int, ic: int, depth: float, tgt: Dicti
 		var hit := _reach(ctx["hash"], ctx["tv"], (pa + pb) * 0.5 - out * 0.01, -nf, depth * 2.5)
 		if hit < INF:
 			depth = clampf(hit * 0.5 + 0.005, CAP_MIN * 0.5, depth)
-	var segs := maxi(1, ceili(L / CAP_SEG))
+	var segs := maxi(1, ceili(L / _cap_seg))
 	# (a core surface of its own holds places and normals only: its material is triplanar)
 	var core := tgt.has("core")
 	var has_n := pool.has_n or core
@@ -733,6 +750,38 @@ static func _append_part(a: Dictionary, b: Dictionary) -> void:
 	a["i"] = I
 
 
+## A large piece of masonry that lands hard breaks up. Its pieces are the building's own cut again at half the cell, half
+## the storey band and half the roof cell, on the same grid: eight pieces (four of a roof's) lie in each chunk's cell, and a
+## chunk's fragments are the halves of its cell (their whole meshes, every break face). One cut a prototype, longer edges
+## left (its cells' sides alone split them) and coarser break faces, cached: frag_cut, which a building runs as it is cut
+## (KDestructible.take: about twice its own cut, once a prototype). Chunk records in the building's frame, as its own
+const FRAG_CAP_SEG := 0.45
+static var _frag_by := {}       # prototype id -> {chunk key of the default cut -> [its fragments]}
+
+static func frag_cut(pid: String, proto: Dictionary) -> void:
+	if not _frag_by.has(pid):
+		var fc := cut(pid + "#frag", proto, true, {"cell": CELL * 0.5, "band": BAND * 0.5, "roof_cell": ROOF_CELL * 0.5, "roof_band": BAND * 0.5,
+			"org": Vector2.ZERO, "max_edge": MAX_EDGE, "cap_seg": FRAG_CAP_SEG})
+		var by := {}
+		for f: Dictionary in fc["chunks"]:
+			var kp := String(f["key"]).split(":")
+			var ck := String(f["key"])
+			if kp[0] == "wall" and kp.size() >= 4:
+				ck = "wall:%d:%d:%d" % [floori(float(kp[1]) / 2.0), floori(float(kp[2]) / 2.0), floori(float(kp[3]) / 2.0)]
+			elif kp[0] == "roof" and kp.size() >= 3:
+				ck = "roof:%d:%d" % [floori(float(kp[1]) / 2.0), floori(float(kp[2]) / 2.0)]
+			if not by.has(ck):
+				by[ck] = []
+			(by[ck] as Array).append(f)
+		_frag_by[pid] = by
+
+
+## the pieces chunk `ch` of the default cut of `pid` breaks into (frag_cut's; cut now if it has not been)
+static func fragments(pid: String, proto: Dictionary, ch: Dictionary) -> Array:
+	frag_cut(pid, proto)
+	return (_frag_by[pid] as Dictionary).get(String(ch["key"]), [])
+
+
 ## a chunk's break faces that face chunks not standing (alive: by chunk key, true while it stands), as one mesh, a
 ## surface a core class in its core material; null when none shows. Those at a joint with the other phase ("~" keys)
 ## never show on a standing chunk
@@ -764,12 +813,21 @@ static func caps_mesh(ch: Dictionary, standing: Callable) -> ArrayMesh:
 
 ## a chunk's cell (wall: its plan cell by its storey band; roof: its plan cell, any height), from its key; a zero box
 ## for the footing
+## a roof's cells' sides (with storey bands only in a cut that asks for them: a piece's fragments)
+static func _roof_lines() -> Array:
+	if _roof_band > 0.0:
+		return [[0, _roof_cell, 0.0], [2, _roof_cell, 0.0], [1, _roof_band, 0.0]]
+	return [[0, _roof_cell, 0.0], [2, _roof_cell, 0.0]]
+
+
 static func _cell_box(key: String) -> AABB:
 	var kp := key.split(":")
 	if kp.size() < 3:
 		return AABB()
 	if kp[0] == "roof":
-		return AABB(Vector3(float(kp[1]) * ROOF_CELL, -1e6, float(kp[2]) * ROOF_CELL), Vector3(ROOF_CELL, 2e6, ROOF_CELL))
+		if kp.size() > 3 and _roof_band > 0.0:
+			return AABB(Vector3(float(kp[1]) * _roof_cell, float(kp[3]) * _roof_band, float(kp[2]) * _roof_cell), Vector3(_roof_cell, _roof_band, _roof_cell))
+		return AABB(Vector3(float(kp[1]) * _roof_cell, -1e6, float(kp[2]) * _roof_cell), Vector3(_roof_cell, 2e6, _roof_cell))
 	return AABB(Vector3(_org.x + float(kp[1]) * _cell, float(kp[3]) * _band if kp.size() > 3 else -1e6, _org.y + float(kp[2]) * _cell),
 		Vector3(_cell, _band if kp.size() > 3 else 2e6, _cell))
 

@@ -171,6 +171,41 @@ func main_cls() -> String:
 	return best
 
 
+## the heap as a save holds it (plain JSON: numbers and arrays): its field's corner and size, the nodes that hold rubble
+## and their heights to the millimetre, and what it holds by class (its look)
+func to_record() -> Dictionary:
+	var ks: Array = []
+	var mm: Array = []
+	for k in h.size():
+		if h[k] > 0.0005:
+			ks.append(k)
+			mm.append(roundi(h[k] * 1000.0))
+	var bc := {}
+	for c: String in by_cls:
+		bc[c] = snappedf(float(by_cls[c]), 0.001)
+	return {"o": [snappedf(o.x, 0.0001), snappedf(o.y, 0.0001)], "nx": nx, "nz": nz, "k": ks, "mm": mm, "cls": bc}
+
+
+## put the heap back as a record left it (to_record's); a record for another field (another size) is refused (false)
+func load_record(rec: Dictionary) -> bool:
+	if int(rec.get("nx", -1)) != nx or int(rec.get("nz", -1)) != nz:
+		return false
+	var oa: Array = rec.get("o", [o.x, o.y])
+	o = Vector2(float(oa[0]), float(oa[1]))
+	h.fill(0.0)
+	var ks: Array = rec.get("k", [])
+	var mm: Array = rec.get("mm", [])
+	for q in mini(ks.size(), mm.size()):
+		var k := int(ks[q])
+		if k >= 0 and k < h.size():
+			h[k] = float(mm[q]) / 1000.0
+	by_cls = {}
+	for c: String in (rec.get("cls", {}) as Dictionary):
+		by_cls[c] = float(rec["cls"][c])
+	rev += 1
+	return true
+
+
 ## where the heap is (nodes over 2 cm): [lo, hi] corners (local x z), or [] when there is none
 func extent() -> Array:
 	var lo := Vector2(INF, INF)

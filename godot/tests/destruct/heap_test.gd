@@ -38,6 +38,9 @@ func _initialize() -> void:
 	cores()
 	shown()
 	heap_fall()
+	shatter()
+	saved()
+	looks()
 	_end()
 
 
@@ -269,6 +272,190 @@ static func _core_tris(m: Mesh, cores: Dictionary) -> int:
 			continue
 		n += (m.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 	return n
+
+
+## each heap is the colour of its own walls: the stone house's rubble grey as its stone, the mud house's the red of its
+## banco (their library sets' mean colours, in linear light). Negative: the fixed tint of the class, off the walls' colour
+func looks() -> void:
+	var res := {}
+	for pr: Array in [[STONE, "stone"], [MUD, "earth"]]:
+		var b := KDestructible.new()
+		root.add_child(b)
+		b.take(String(pr[0]), city.protos[String(pr[0])], {"id": "look" + String(pr[1])}, null)
+		b.heap.deposit(Vector2.ZERO, 1.0, 1.0, String(pr[1]))
+		var wm: Variant = b.wall_mean()
+		var m := b.heap_mat()
+		var lk: Array = KDestructible.HEAP_LOOK.get(String(pr[1]), KDestructible.HEAP_DEFAULT)
+		var lm: Variant = KDestructible.lib_mean(String(lk[0]))
+		if wm == null or lm == null:
+			ok("the library's images for %s's walls and rubble are here" % pr[0], false, "git lfs pull the sets it names")
+			b.queue_free()
+			return
+		var l := lm as Color
+		var got := Color(l.r * m.albedo_color.r, l.g * m.albedo_color.g, l.b * m.albedo_color.b)
+		var fc := Color.html(String(lk[2])).srgb_to_linear()
+		var fixed := Color(l.r * fc.r, l.g * fc.g, l.b * fc.b)
+		res[pr[1]] = [wm, got, fixed]
+		b.queue_free()
+	var off := 0.0
+	var off_fixed := 0.0
+	for k: String in res:
+		var w: Color = res[k][0]
+		off = maxf(off, _cdist(w, res[k][1]))
+		off_fixed = maxf(off_fixed, _cdist(w, res[k][2]))
+	ok("each heap is its own walls' colour (to the tint's 8 bits)", off < 0.03, "%.3f off at worst (stone walls %s, banco %s)" % [off, (res["stone"][0] as Color).linear_to_srgb().to_html(false), (res["earth"][0] as Color).linear_to_srgb().to_html(false)])
+	ok("the two houses' heaps differ as their walls do", _cdist(res["stone"][1], res["earth"][1]) > 0.03, "%.3f apart" % _cdist(res["stone"][1], res["earth"][1]))
+	ok("the class's fixed tint is off its walls' colour (negative)", off_fixed > 0.03, "%.3f off" % off_fixed)
+
+
+static func _cdist(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
+## the heap is in the building's record: the mud house brought down, its record through JSON (as a save keeps it) and put
+## on a fresh copy of the house, which then lies in the same rubble: the same volume, the same height everywhere to the
+## millimetre, walked on, and in the same look. Negative: the record without its heap, the copy stands on bare ground
+func saved() -> void:
+	var w := KDestructWorld.new()
+	root.add_child(w)
+	var b := KDestructible.new()
+	w.add_child(b)
+	b.take(MUD, city.protos[MUD], {"id": "mud_saved"}, null)
+	w.buildings.append(b)
+	b.collapse(Vector3(0.0, 0.0, 20.0))
+	var t := 0.0
+	while (t < 12.0 and not b.is_settled()) or t < 2.0:
+		w.step(0.05)
+		t += 0.05
+	var rec: Dictionary = JSON.parse_string(JSON.stringify(b.state_record()))
+	var res := {}
+	for keep: bool in [true, false]:
+		var r2 := rec.duplicate(true)
+		if not keep:
+			r2.erase("heap")
+		var b2 := KDestructible.new()
+		w.add_child(b2)
+		b2.take(MUD, city.protos[MUD], {"id": "mud_loaded" + str(keep)}, null)
+		b2.apply_state(r2)
+		var worst := 0.0
+		var walked := 0
+		var n := 0
+		for j in b.heap.nz:
+			for i in b.heap.nx:
+				var x := b.heap.o.x + i * KDestructHeap.CELL
+				var z := b.heap.o.y + j * KDestructHeap.CELL
+				var h1 := b.heap.at(x, z)
+				worst = maxf(worst, absf(h1 - b2.heap.at(x, z)))
+				if h1 > 0.3 and n < 40:
+					n += 1
+					var fy := b2.floor_at(x, z, b2.support_at(x, z) + 0.05)
+					if absf(fy - b2.support_at(x, z)) < 0.01:
+						walked += 1
+		res[keep] = [b2.heap.volume(), worst, walked, n, b2.heap.main_cls()]
+		b2.queue_free()
+	var v0 := b.heap.volume()
+	var r: Array = res[true]
+	ok("a loaded ruin lies in its rubble: the same volume", v0 > 1.0 and absf(float(r[0]) - v0) < v0 * 0.002, "%.2f m3 of %.2f" % [r[0], v0])
+	ok("the same height everywhere to the millimetre", float(r[1]) < 0.001, "%.4f m at worst" % r[1])
+	ok("walked on where it is deep, though no piece lies on it", int(r[2]) == int(r[3]) and int(r[3]) > 0, "%d of %d" % [r[2], r[3]])
+	ok("in the same look", String(r[4]) == b.heap.main_cls(), String(r[4]))
+	ok("its record without the heap, the copy stands on bare ground (negative)", float(res[false][0]) == 0.0 and float(res[false][1]) > 0.3, "%.2f m3, %.2f m off" % [res[false][0], res[false][1]])
+	w.queue_free()
+
+
+## a large piece of masonry that lands hard breaks up: the stone house brought down, its long walls lie as pieces on their
+## rubble, none longer than the fragment grid allows; each piece shows its broken core where it was cut, lies on what is
+## under it (sunk in, not hanging over it), and is walked on. Negative: breaking up off, whole slabs longer than
+## SHATTER_SIZE lie in the heap
+func shatter() -> void:
+	var res := {}
+	for on: bool in [true, false]:
+		var w := KDestructWorld.new()
+		root.add_child(w)
+		var b := KDestructible.new()
+		w.add_child(b)
+		b.shatter_on = on
+		b.take(STONE, city.protos[STONE], {"id": "stone" + str(on)}, null)
+		w.buildings.append(b)
+		var t0 := Time.get_ticks_msec()
+		b.collapse(Vector3(0.0, 0.0, 20.0))
+		var t := 0.0
+		while (t < 12.0 and not b.is_settled()) or t < 2.0:
+			w.step(0.05)
+			t += 0.05
+		var ms := Time.get_ticks_msec() - t0
+		var broke := 0
+		var pieces := 0
+		var long_drawn := 0
+		var open := 0
+		var hang := 0.0
+		var deep := 0.0
+		var walk_ok := 0
+		var walk_n := 0
+		var on_edge := 0
+		var on_edge0 := 0
+		for i in b.chunks.size():
+			if String(b.st[i]["state"]) != "rubble":
+				continue
+			var holder := b.st[i].get("frags") as Node3D
+			if holder == null:
+				var sz := (b.chunks[i]["aabb"] as AABB).size
+				if (b.st[i]["node"] as MeshInstance3D).visible and String(b.chunks[i]["cls"]) in KDestructHeap.MINERAL and maxf(sz.x, maxf(sz.y, sz.z)) > KDestructible.SHATTER_SIZE:
+					long_drawn += 1
+				continue
+			broke += 1
+			for mi_n: Node in holder.get_children():
+				var mi := mi_n as MeshInstance3D
+				pieces += 1
+				var m: ArrayMesh = mi.mesh
+				# (its own box, before it was turned: no side longer than half a cell or band, its break faces past it a little)
+				var ab := m.get_aabb()
+				# (it lies on its broad side: its thinnest way near up; in the fallen piece's own pose, as before, many stood on edge)
+				var thin := Vector3.RIGHT if ab.size.x <= ab.size.y and ab.size.x <= ab.size.z else (Vector3.BACK if ab.size.z <= ab.size.y else Vector3.UP)
+				if absf((mi.transform.basis * thin).normalized().dot(Vector3.UP)) < cos(KDestructible.FRAG_TIP * 0.5 + 0.05):
+					on_edge += 1
+				var pv := (b.st[i]["node"] as Node3D).get_parent() as Node3D
+				if pv != null and absf((pv.basis * thin).normalized().dot(Vector3.UP)) < cos(KDestructible.FRAG_TIP * 0.5 + 0.05):
+					on_edge0 += 1
+				if maxf(ab.size.x, maxf(ab.size.y, ab.size.z)) > maxf(KDestructCut.CELL, maxf(KDestructCut.BAND, KDestructCut.ROOF_CELL)) * 0.5 + 0.1:
+					long_drawn += 1
+				# (broken: a surface of break faces in a core material where its masonry was cut; a fitting's in its own)
+				var cored := false
+				for s in m.get_surface_count():
+					var mat := m.surface_get_material(s)
+					for cc: String in KDestructCut.CORES:
+						if mat == KDestructCut.core_mat(cc):
+							cored = true
+				if not cored and int(mi.get_meta("torn", 0)) > 0:
+					open += 1
+				# (its lowest point against what is under it there)
+				var low := INF
+				var under := 0.0
+				for s2 in m.get_surface_count():
+					for v: Vector3 in (m.surface_get_arrays(s2)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+						var q := mi.transform * v
+						var gap := q.y - b.support_at(q.x, q.z)
+						if gap < low:
+							low = gap
+				hang = maxf(hang, low)
+			var g: Dictionary = b._grids.get(i, {})
+			if not g.is_empty():
+				walk_n += 1
+				var top := g["hi"] as Vector3
+				if top.y > b.lo_y:
+					walk_ok += 1
+		res[on] = [broke, pieces, long_drawn, open, hang, deep, walk_ok, walk_n, ms, on_edge, on_edge0]
+		w.queue_free()
+	var r: Array = res[true]
+	var r0: Array = res[false]
+	ok("the stone house down, its long walls break up where they land", int(r[0]) >= 3 and int(r[1]) > int(r[0]) * 2 - 1, "%d pieces broke into %d; the fall took %d ms, %d ms whole" % [r[0], r[1], r[8], r0[8]])
+	ok("no slab longer than half a cell is drawn in its rubble", int(r[2]) == 0, "%d" % r[2])
+	ok("every piece lies on its broad side, none on edge", int(r[9]) == 0, "%d on edge" % r[9])
+	ok("in the fallen piece's own pose, many would stand on edge (negative)", int(r[10]) > int(r[1]) / 4, "%d of %d" % [r[10], r[1]])
+	ok("every piece shows its broken core where it was cut", int(r[3]) == 0, "%d without" % r[3])
+	ok("no piece hangs over what is under it (each sunk in, or buried by the rubble after it)", float(r[4]) < 0.03, "its lowest point at most %.2f m over it" % r[4])
+	ok("and is walked on (its pieces make its heightfield)", int(r[6]) == int(r[7]) and int(r[7]) > 0, "%d of %d" % [r[6], r[7]])
+	ok("breaking up off, whole slabs longer than %.1f m lie in the heap (negative)" % KDestructible.SHATTER_SIZE, int(r0[0]) == 0 and int(r0[2]) >= 3, "%d" % r0[2])
 
 
 ## a house that comes down leaves a heap: its masonry's rubble round where it fell, the later pieces lying on it and the
