@@ -67,6 +67,14 @@ def files(scrap=False, qiblai=False):
     return [names[f] for f in sorted(names)]
 
 
+def _ix_bundle(sets):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('_xak_ix_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.bundle(sets)
+
+
 def rel(p):
     return os.path.relpath(p, ROOT).replace(os.sep, '/')
 
@@ -151,14 +159,30 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
                    "if (K.packed('qiblai', 'qAshlar')) K.bindMat('qiblai', MAT, { tile: K.ANCIENT_TILES }); return b; }")
 
 
-def bundle(key='XAK', scrap=False, qiblai=False):
+# The hollow mode (2026-12-05, for the Godot kit packs: tools/kit_pack.py's xanadu and qiblai specs): the Vernacular's hollow
+# and auto bodies (xanadu.py HOLLOW_VERN), the interiors core with the kit's sets inside the closure (69e reads an item for
+# each def from KratorInteriors.sets), and extra/89yh (VERN.interiors on, the kit's mass and opening helpers wrapped as
+# settlements/xanadu's ?interiors=1 wraps them)
+HOLLOW_EXTRA = os.path.join(HERE, 'extra', '89yh-xak-hollow.js')
+
+
+def bundle(key='XAK', scrap=False, qiblai=False, hollow=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
-    Without either the bundle is what it always was."""
+    hollow=True builds every def that has an interior set item with hollow walls round its rooms (HOLLOW_EXTRA above).
+    Without any the bundle is what it always was."""
     fs = files(scrap, qiblai)
+    if hollow:
+        import xanadu as kxa
+        vsrc = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src')
+        fs = sorted(fs + [os.path.join(vsrc, f) for f in kxa.HOLLOW_VERN], key=os.path.basename) + [HOLLOW_EXTRA]
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
                    + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
+    if hollow:
+        ix = _ix_bundle(['xanadu', 'qiblai'] if qiblai else ['xanadu'])
+        body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
+        fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL
     if scrap:
         body = 'var KRAND;' + NL + body
@@ -175,7 +199,7 @@ def bundle(key='XAK', scrap=False, qiblai=False):
 
 if __name__ == '__main__':
     import sys as _sys
-    js, fs = bundle(scrap='--scrap' in _sys.argv, qiblai='--qiblai' in _sys.argv)
+    js, fs = bundle(scrap='--scrap' in _sys.argv, qiblai='--qiblai' in _sys.argv, hollow='--hollow' in _sys.argv)
     print('%d files, %d KB' % (len(fs), len(js) // 1024))
     for f in fs:
         print('  ' + f)

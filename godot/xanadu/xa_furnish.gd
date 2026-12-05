@@ -5,14 +5,17 @@ extends RefCounted
 ##
 ## The plan is data: `plan_lot(L)` is pure and cached by the lot's id, so the sim (`er_sim_layer._register_places`)
 ## takes its sleepers' beds from the same records the drawing lays (no sleeper off a drawn bed). Rooms are laid by
-## `EsInteriors.plan_room` (fractions of the kit piece's `lighting.interiorBox`, each piece slid clear of the ones before
-## it, of the doors' swing and of the box's edges, or dropped and counted). Only the ground floor (`interiorBox`'s
-## floor) is furnished; ceiling and table-top pieces are not placed.
+## `EsInteriors.plan_room` (fractions of a box, each piece slid clear of the ones before it, of the doors' swing and of the
+## box's edges, or dropped and counted). A hollow kit building (`XaRooms.walkable`: the Xanadu and Qiblai packs drawn round
+## their interior set items' rooms, 2026-12-05) is furnished room by room on every storey, each room by its kind (KINDS);
+## any other by its ROOMS table on the ground floor of the kit piece's `lighting.interiorBox`. Ceiling and table-top
+## pieces are not placed.
 ##
 ## Pieces load from the Xanadu subset pack (`tools/vehicles_pack.py --export-glb catalog-props --only
 ## <XaFurnish.catalog_keys()> --out godot/data/xanadu/props`), else the full catalog pack.
 
 const EsInteriors := preload("res://esper/es_interiors.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const COL := "catalog-props"
 const CELL_M := 40.0
 const PACK_DIR := "res://data/xanadu/props"
@@ -307,6 +310,70 @@ const STABLE := {
 }
 const EXACT := {"xa_beast_stable": STABLE}
 
+# ------------------------------------------------------------------------------------------------ rooms by kind
+## A hollow kit building (XaRooms.walkable: its pack draws the walls round its interior set item's rooms) is furnished room by
+## room: each open room by its kind's table (KINDS: one table, or by wealth {poor, mid, rich}), in the room's own box, clear
+## of its doors' swing and of the flights in it. A room kind that sleeps (BED_KINDS) takes its share of the lot's people.
+const BEDROOM_POOR := [["xanadu_common_chest", 1.0, 0.5, 3], ["xanadu_common_lamp", 0.0, 0.85, 1], ["xanadu_common_rug", 0.5, 0.6, 0]]
+const BEDROOM_MID := [["xanadu_common_chest", 1.0, 0.5, 3], ["xanadu_common_wall_shelves", 0.0, 0.85, 1],
+	["xanadu_common_lamp", 1.0, 0.9, 3], ["xanadu_common_rug", 0.5, 0.6, 0]]
+const BEDROOM_RICH := [["xanadu_court_dowry_chest", 1.0, 0.5, 3], ["xanadu_court_screen", 0.0, 0.85, 1],
+	["xanadu_court_lamp", 1.0, 0.9, 3], ["xanadu_court_carpet", 0.5, 0.6, 0]]
+const STORE_ROOM := [["xanadu_common_store", 0.2, 0.0, 0], ["xanadu_trade_barrel", 0.8, 0.0, 0], ["xanadu_trade_bin", 0.0, 0.6, 1],
+	["xanadu_common_chest", 1.0, 0.6, 3], ["xanadu_common_relic_crate", 0.5, 0.5, 0]]
+const KITCHEN_ROOM := [["xanadu_common_hearth", 0.5, 0.0, 0], ["xanadu_common_table", 0.5, 0.55, 0], ["xanadu_trade_larder", 1.0, 0.3, 3],
+	["xanadu_trade_barrel", 0.0, 0.3, 1], ["xanadu_works_churn", 0.15, 0.85, 0], ["xanadu_common_store", 0.85, 0.85, 0]]
+const STUDY_MID := [["xanadu_common_wall_shelves", 0.5, 0.0, 0], ["xanadu_common_table", 0.5, 0.45, 0], ["xanadu_common_chair", 0.5, 0.7, 2],
+	["xanadu_common_scroll_rack", 0.0, 0.4, 1], ["xanadu_common_lamp", 1.0, 0.4, 3]]
+const STUDY_RICH := [["xanadu_court_bookcase", 0.5, 0.0, 0], ["xanadu_court_desk", 0.5, 0.35, 2], ["xanadu_common_scroll_rack", 0.0, 0.4, 1],
+	["xanadu_court_lamp", 1.0, 0.45, 3], ["xanadu_court_carpet", 0.5, 0.55, 0], ["xanadu_court_astrolabe", 1.0, 0.85, 3]]
+const HALL_RICH := [["xanadu_court_envoy_tapestry", 0.5, 0.0, 0], ["xanadu_court_divan", 0.5, 0.2, 0], ["xanadu_court_low_table", 0.5, 0.45, 0],
+	["xanadu_court_floor_cushions", 0.2, 0.5, 1], ["xanadu_court_floor_cushions", 0.8, 0.5, 3], ["xanadu_court_lamp_tree", 0.0, 0.85, 1],
+	["xanadu_court_lamp_tree", 1.0, 0.85, 3], ["xanadu_court_carpet", 0.5, 0.45, 0]]
+const LIBRARY_ROOM := [["xanadu_court_bookcase", 0.25, 0.0, 0], ["xanadu_court_bookcase", 0.75, 0.0, 0], ["xanadu_common_scroll_rack", 0.0, 0.4, 1],
+	["xanadu_common_scroll_rack", 1.0, 0.4, 3], ["xanadu_common_tablet_rack", 0.0, 0.8, 1], ["xanadu_court_desk", 0.5, 0.5, 2],
+	["xanadu_common_keeper_lamp", 1.0, 0.8, 3]]
+const WORKSHOP_ROOM := [["xanadu_common_wall_shelves", 0.5, 0.0, 0], ["xanadu_common_table", 0.5, 0.45, 0], ["xanadu_common_stool", 0.5, 0.75, 2],
+	["xanadu_common_tool_rack", 0.0, 0.35, 1], ["xanadu_trade_bin", 1.0, 0.35, 3], ["xanadu_trade_grindstone", 1.0, 0.85, 3]]
+const DORMITORY_ROOM := [["xanadu_common_chest", 0.5, 1.0, 2], ["xanadu_common_keeper_lamp", 0.5, 0.5, 0]]
+const BARRACKS_ROOM := [["xanadu_common_weapon_rack", 0.5, 1.0, 2], ["xanadu_common_armour_stand", 0.3, 1.0, 2],
+	["xanadu_common_chest", 0.7, 1.0, 2], ["xanadu_arms_arrow_bin", 0.5, 0.5, 0]]
+const HOSPITAL_ROOM := [["xanadu_common_apothecary_chest", 0.5, 1.0, 2], ["xanadu_common_bath_basin", 0.3, 1.0, 2],
+	["xanadu_works_herb_bench", 0.7, 1.0, 2], ["xanadu_common_keeper_lamp", 0.5, 0.5, 0]]
+const COUNCIL_ROOM := [["xanadu_court_bookcase", 0.5, 0.0, 0], ["xanadu_court_map_table", 0.5, 0.5, 0],
+	["xanadu_court_floor_cushions", 0.2, 0.5, 1], ["xanadu_court_floor_cushions", 0.8, 0.5, 3], ["xanadu_court_lamp_tree", 0.0, 0.1, 1],
+	["xanadu_court_lamp_tree", 1.0, 0.1, 3], ["xanadu_court_carpet", 0.5, 0.5, 0]]
+const SCHOOL_ROOM := [["xanadu_court_desk", 0.5, 0.05, 2], ["xanadu_common_bench", 0.3, 0.45, 0], ["xanadu_common_bench", 0.7, 0.45, 0],
+	["xanadu_common_bench", 0.3, 0.75, 0], ["xanadu_common_bench", 0.7, 0.75, 0], ["xanadu_common_scroll_rack", 0.0, 0.3, 1],
+	["xanadu_common_tablet_rack", 1.0, 0.3, 3]]
+const ALCHEMY_ROOM := [["xanadu_works_herb_still", 0.5, 0.0, 0], ["xanadu_works_herb_bench", 0.0, 0.45, 1],
+	["xanadu_common_apothecary_chest", 1.0, 0.45, 3], ["xanadu_works_weigh_scale", 0.5, 0.55, 0], ["xanadu_common_drying_rack", 0.5, 0.95, 2]]
+const STALL_ROOM := [["xanadu_trade_hayrack", 0.0, 0.3, 1], ["xanadu_trade_trough", 1.0, 0.3, 3], ["xanadu_arms_saddle_rack", 0.0, 0.8, 1],
+	["xanadu_trade_bin", 1.0, 0.8, 3]]
+const ANTECHAMBER_ROOM := [["xanadu_common_butter_lamp_rack", 0.0, 0.3, 1], ["xanadu_common_prayer_wheels", 1.0, 0.3, 3],
+	["xanadu_common_bench", 0.0, 0.75, 1], ["xanadu_court_censer", 0.5, 0.1, 0]]
+const KINDS := {
+	"bedroom": {"poor": BEDROOM_POOR, "mid": BEDROOM_MID, "rich": BEDROOM_RICH},
+	"cottage": {"poor": POOR_ROOM, "mid": POOR_ROOM, "rich": MID_ROOM},
+	"living": {"poor": POOR_ROOM, "mid": MID_ROOM, "rich": RICH_ROOM},
+	"store": STORE_ROOM, "magazine": WAREHOUSE_ROOM,
+	"kitchen": KITCHEN_ROOM,
+	"study": {"poor": STUDY_MID, "mid": STUDY_MID, "rich": STUDY_RICH},
+	"hall": {"poor": MID_ROOM, "mid": MID_ROOM, "rich": HALL_RICH}, "audience": HALL_RICH,
+	"shop": SHOP_ROOM, "tavern": TEAHOUSE_ROOM, "bath": BATH_ROOM,
+	"library": LIBRARY_ROOM, "school": SCHOOL_ROOM, "workshop": WORKSHOP_ROOM,
+	"shrine": TEMPLE_ROOM, "xa_theodiga": TEMPLE_ROOM, "qb_dukhang": TEMPLE_ROOM, "antechamber": ANTECHAMBER_ROOM,
+	"xa_dream_nave": DREAM_HALL, "xa_waking": DREAM_HALL,
+	"dormitory": DORMITORY_ROOM, "barracks": BARRACKS_ROOM, "qb_hospital": HOSPITAL_ROOM,
+	"committee": COUNCIL_ROOM, "guard": GATE_ROOM, "xa_fort_guard": GATE_ROOM,
+	"xa_prism_work": ALCHEMY_ROOM, "xa_apothecary": ALCHEMY_ROOM, "xa_assay": TREASURER_ROOM,
+	"stable": STALL_ROOM,
+}
+## the kinds people sleep in, and on what: a wealth's bed (BEDS by the house's class), or a fixed one
+const BED_KINDS := {"bedroom": "", "cottage": "", "dormitory": "cot", "barracks": "bunk", "qb_hospital": "cot"}
+## sleepers in a building with no lot head-count (a monastery's monks, a barracks' men): beds per square metre of the room
+const BEDS_PER_M2 := 0.08
+
 ## the largest box a room table is spread over: past it (a palace's whole compound, its courts with it) only the
 ## corner of the box at its back left is furnished, a room of this size
 const MAX_ROOM := Vector2(14.0, 11.0)
@@ -427,6 +494,10 @@ static func catalog_keys() -> Array:
 	for t: Array in HALLS.values():
 		for row: Array in t:
 			ks[row[0]] = true
+	for t_v: Variant in KINDS.values():
+		for t: Variant in ((t_v as Dictionary).values() if t_v is Dictionary else [t_v]):
+			for row: Array in (t as Array):
+				ks[row[0]] = true
 	for b: Array in BEDS.values():
 		ks[b[0]] = true
 	for e: Dictionary in EXACT.values():
@@ -504,6 +575,8 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 	var key := str(L.get("key", ""))
 	if EXACT.has(key):
 		_exact_into(res, L, EXACT[key])
+	elif XaRooms.walkable(key, int(L.get("v", 0))):
+		_rooms_into(res, L, XaRooms.item(key, int(L.get("v", 0))))
 	elif ROOMS.has(key):
 		var lt := kit_lighting(str(L.get("kit", "xanadu")), key)
 		var ib: Array = (lt.get("interiorBox", []) as Array).duplicate()
@@ -538,6 +611,88 @@ static func _exact_into(res: Dictionary, L: Dictionary, spec: Dictionary) -> voi
 		(res["records"] as Array).append({"key": str(row[0]), "x": p.x, "z": p.y, "y_local": float(box[1]),
 			"ry": float(L.get("ry", 0.0)) + float(row[3]) * PI * 0.5, "u": float(row[1]), "v": float(row[2]), "q": int(row[3]),
 			"room": str(L.get("id", "")), "use": str(row[4]) if row.size() > 4 else ""})
+
+
+## the house's class: its ROOMS bed class where it has one, else its key's
+static func wealth_of(key: String) -> String:
+	if ROOMS.has(key) and str(ROOMS[key][1]) in ["poor", "mid", "rich"]:
+		return str(ROOMS[key][1])
+	if "poor" in key:
+		return "poor"
+	if "rich" in key or "governor" in key or "palace" in key or "court_house" in key:
+		return "rich"
+	return "mid"
+
+
+## a hollow building's open rooms, each by its kind (KINDS) in its own box (XaRooms.room_box), clear of its doors and
+## flights (XaRooms.keepouts); the lot's people sleep in its bed kinds' rooms, shared in proportion to their floor
+static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
+	var key := str(L.get("key", ""))
+	var wealth := wealth_of(key)
+	var rooms: Array = []
+	var bed_area := 0.0
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		var R: Dictionary = R_v
+		if not bool(R.get("open", false)) or not KINDS.has(str(R["kind"])):
+			continue
+		rooms.append(R)
+		if BED_KINDS.has(str(R["kind"])):
+			bed_area += _area(R)
+	# a dwelling's head-count, else what its sleeping rooms hold
+	var people := int(L.get("people", -1))
+	if people < 0:
+		people = int(round(bed_area * BEDS_PER_M2 * 2.0))
+	var left := people
+	var bed_left := bed_area
+	# the sleeping rooms first; what they cannot hold (a narrow bedroom takes one bed) sleeps in the living rooms
+	var order: Array = rooms.filter(func(R: Dictionary) -> bool: return BED_KINDS.has(str(R["kind"])))
+	order.append_array(rooms.filter(func(R: Dictionary) -> bool: return not BED_KINDS.has(str(R["kind"]))))
+	for R_v: Variant in order:
+		var R: Dictionary = R_v
+		var kind := str(R["kind"])
+		var tv: Variant = KINDS[kind]
+		var table: Array = ((tv as Dictionary).get(wealth, []) as Array) if tv is Dictionary else (tv as Array)
+		var bed_class := ""
+		var share := 0
+		if BED_KINDS.has(kind) and bed_left > 0.0:
+			bed_class = str(BED_KINDS[kind]) if str(BED_KINDS[kind]) != "" else wealth
+			share = int(ceil(float(left) * _area(R) / bed_left))
+			bed_left -= _area(R)
+			left = maxi(0, left - share)
+		elif kind in ["living", "cottage", "hall"] and people - (res["beds"] as Array).size() > 0:
+			bed_class = wealth
+			share = people - (res["beds"] as Array).size()
+		var sub := {"records": [], "beds": [], "dropped": []}
+		var RL := L.duplicate()
+		RL["id"] = "%s.%s" % [str(L.get("id", "")), str(R["id"])]
+		var ib := XaRooms.room_box(R)
+		if float(ib[3]) - float(ib[0]) < 1.6 or float(ib[5]) - float(ib[2]) < 1.6:
+			continue
+		_plan_into(sub, RL, ib, XaRooms.keepouts(it, R), table, bed_class if share > 0 else "", share)
+		var D := dims()
+		for r_v: Variant in (sub["records"] as Array):
+			var r: Dictionary = r_v
+			# a piece larger than the room (plan_room clamps it to the middle, where it still pokes through): dropped
+			var dm: Vector2 = D.get(str(r["key"]), Vector2.ZERO)
+			var q := int(r["q"])
+			var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
+			var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
+			if float(r["u"]) - hu < float(ib[0]) - 0.01 or float(r["u"]) + hu > float(ib[3]) + 0.01 \
+					or float(r["v"]) - hv < float(ib[2]) - 0.01 or float(r["v"]) + hv > float(ib[5]) + 0.01:
+				(res["dropped"] as Array).append(str(r["key"]))
+				if str(r.get("use", "")) == "bed":
+					sub["beds"] = (sub["beds"] as Array).filter(func(p: Vector2) -> bool: return p.distance_to(Vector2(float(r["x"]), float(r["z"]))) > 1.2)
+				continue
+			r["box"] = ib
+			r["rid"] = str(R["id"])
+			(res["records"] as Array).append(r)
+		(res["beds"] as Array).append_array(sub["beds"])
+		(res["dropped"] as Array).append_array(sub["dropped"])
+
+
+static func _area(R: Dictionary) -> float:
+	var b: Array = R["box"]
+	return (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
 
 
 ## a hall's program: `hall` names a table in HALLS; `cfg` is the build_hall cfg (origin, w, d, back_wall);

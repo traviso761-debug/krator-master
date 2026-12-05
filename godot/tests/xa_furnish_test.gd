@@ -1,11 +1,14 @@
 extends SceneTree
 ## The Xanadu furnishing pass (godot/xanadu/xa_furnish.gd) on Erewhon's laid lots, without building the town (light on
-## memory): every planned piece is in the subset pack, inside its room's interior box, clear of the other pieces of its
-## room and of the doors' swing; every sleeper of a furnished house has a drawn bed place; the halls' programs and the
-## street furniture plan and draw.
+## memory): every planned piece is in the subset pack, inside its room's box, clear of the other pieces of its room and of
+## the doors' swing and the flights; every sleeper of a furnished house has a drawn bed place; the halls' programs and the
+## street furniture plan and draw. The hollow kit buildings (godot/xanadu/xa_rooms.gd: the Xanadu and Qiblai packs drawn
+## round their interior set items' rooms) are furnished room by room, and their colliders leave the rooms and the street
+## doors open while the walls stand.
 ##   & godot_console --headless --path godot --script res://tests/xa_furnish_test.gd
 
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const ErTown := preload("res://erewhon/er_town.gd")
 
 var fails := 0
@@ -27,7 +30,42 @@ class FlatGround:
 		return -482.0
 
 
+var c_outside := 0
+var c_overlaps := 0
+var c_on_doors := 0
+
+
+## one room's pieces: inside [ib0, ib2]..[x1, z1], clear of each other (rugs apart) and of the keep-outs
+func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dictionary) -> void:
+	var boxes: Array = []
+	for r_v: Variant in rr:
+		var r: Dictionary = r_v
+		var dm: Vector2 = D.get(str(r["key"]), Vector2.ZERO)
+		var q := int(r["q"])
+		var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
+		var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
+		var u: float = r["u"]
+		var v: float = r["v"]
+		if u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
+			c_outside += 1
+		if str(r["key"]) in XaFurnish.RUGS:
+			continue
+		for b_v: Variant in boxes:
+			var b: Array = b_v
+			if absf(u - float(b[0])) < hu + float(b[2]) - 0.01 and absf(v - float(b[1])) < hv + float(b[3]) - 0.01:
+				c_overlaps += 1
+		for d_v: Variant in doors:
+			var d: Array = d_v
+			if absf(u - float(d[0])) < hu + float(d[2]) - 0.01 and absf(v - float(d[1])) < hv + float(d[3]) - 0.01:
+				c_on_doors += 1
+		boxes.append([u, v, hu, hv])
+
+
 func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var laid: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/erewhon/erewhon-laid.json"))
 	ok("Erewhon's laid lots read", laid is Dictionary)
 	if not laid is Dictionary:
@@ -49,12 +87,11 @@ func _initialize() -> void:
 	var recs: Array = []
 	var rooms := 0
 	var dropped: Array = []
-	var outside := 0
-	var overlaps := 0
-	var on_doors := 0
 	var short_beds := 0
 	var sleepers := 0
 	var bed_places := 0
+	var hollow_lots := 0
+	var hollow_rooms := 0
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
 		var fp: Dictionary = XaFurnish.plan_lot(L)
@@ -63,62 +100,76 @@ func _initialize() -> void:
 			continue
 		rooms += 1
 		dropped.append_array(fp["dropped"])
-		var lt: Dictionary = XaFurnish.kit_lighting(str(L["kit"]), str(L["key"]))
-		var exact := XaFurnish.EXACT.has(str(L["key"]))
-		var ib: Array = (XaFurnish.EXACT[str(L["key"])]["box"] as Array) if exact else (lt["interiorBox"] as Array)
-		var x1: float = float(ib[3]) if exact else minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
-		var z1: float = float(ib[5]) if exact else minf(float(ib[5]), float(ib[2]) + XaFurnish.MAX_ROOM.y)
-		var doors: Array = [[0.0, 8.1, 1.7, 1.5], [0.0, -8.1, 1.7, 1.5]] if exact else XaFurnish.door_keepouts(lt, float(ib[1]))
-		var boxes: Array = []
-		for r_v: Variant in rr:
-			var r: Dictionary = r_v
-			var dm: Vector2 = D.get(str(r["key"]), Vector2.ZERO)
-			var q := int(r["q"])
-			var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
-			var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
-			var u: float = r["u"]
-			var v: float = r["v"]
-			if u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
-				outside += 1
-			if str(r["key"]) in XaFurnish.RUGS:
-				continue
-			for b_v: Variant in boxes:
-				var b: Array = b_v
-				if absf(u - float(b[0])) < hu + float(b[2]) - 0.01 and absf(v - float(b[1])) < hv + float(b[3]) - 0.01:
-					overlaps += 1
-			for d_v: Variant in doors:
-				var d: Array = d_v
-				if absf(u - float(d[0])) < hu + float(d[2]) - 0.01 and absf(v - float(d[1])) < hv + float(d[3]) - 0.01:
-					on_doors += 1
-			boxes.append([u, v, hu, hv])
+		var key := str(L["key"])
+		var lt: Dictionary = XaFurnish.kit_lighting(str(L["kit"]), key)
+		var exact := XaFurnish.EXACT.has(key)
+		var hollow := not exact and XaRooms.walkable(key, int(L.get("v", 0)))
+		if hollow:
+			hollow_lots += 1
+			var it := XaRooms.item(key, int(L.get("v", 0)))
+			var groups := {}
+			for r_v: Variant in rr:
+				var g := str((r_v as Dictionary).get("rid", ""))
+				if not groups.has(g):
+					groups[g] = []
+				(groups[g] as Array).append(r_v)
+			hollow_rooms += groups.size()
+			for R_v: Variant in (it["rooms"] as Array):
+				var R: Dictionary = R_v
+				if groups.has(str(R["id"])):
+					var ib := XaRooms.room_box(R)
+					check_room(groups[str(R["id"])], ib, float(ib[3]), float(ib[5]), XaRooms.keepouts(it, R), D)
+		else:
+			var ib: Array = (XaFurnish.EXACT[key]["box"] as Array) if exact else (lt["interiorBox"] as Array)
+			var x1: float = float(ib[3]) if exact else minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
+			var z1: float = float(ib[5]) if exact else minf(float(ib[5]), float(ib[2]) + XaFurnish.MAX_ROOM.y)
+			var doors: Array = [[0.0, 8.1, 1.7, 1.5], [0.0, -8.1, 1.7, 1.5]] if exact else XaFurnish.door_keepouts(lt, float(ib[1]))
+			check_room(rr, ib, x1, z1, doors, D)
 		recs.append_array(rr)
 		if exact:
 			continue
 		var people := maxi(2, int(L.get("people", 4)))
+		var bed_cls: String = str(XaFurnish.ROOMS[key][1]) if XaFurnish.ROOMS.has(key) else ""
+		if bed_cls == "":
+			continue
 		sleepers += people
 		bed_places += (fp["beds"] as Array).size()
-		if str(XaFurnish.ROOMS[str(L["key"])][1]) != "" and (fp["beds"] as Array).size() < people:
+		if (fp["beds"] as Array).size() < people:
 			short_beds += 1
 	ok("Rooms furnished across Erewhon's kit buildings", rooms >= 100 and recs.size() >= 700,
-		"rooms=%d pieces=%d dropped=%d" % [rooms, recs.size(), dropped.size()])
-	ok("Every piece inside its room's interior box", outside == 0, "outside=%d" % outside)
-	ok("No two pieces of a room overlap", overlaps == 0, "overlaps=%d" % overlaps)
-	ok("No piece in a door's swing", on_doors == 0, "on_doors=%d" % on_doors)
+		"lots=%d pieces=%d dropped=%d" % [rooms, recs.size(), dropped.size()])
+	ok("Hollow kit buildings furnished room by room", hollow_lots >= 80 and hollow_rooms >= 300,
+		"lots=%d rooms=%d" % [hollow_lots, hollow_rooms])
+	ok("Every piece inside its room's box", c_outside == 0, "outside=%d" % c_outside)
+	ok("No two pieces of a room overlap", c_overlaps == 0, "overlaps=%d" % c_overlaps)
+	ok("No piece in a door's swing or on a flight", c_on_doors == 0, "on_doors=%d" % c_on_doors)
 	ok("Beds drawn for the sleepers", bed_places >= 300,
 		"sleepers=%d bed_places=%d lots_short_of_beds=%d" % [sleepers, bed_places, short_beds])
 	ok("A plan is the same on a second call (the sim and the drawing agree)",
 		XaFurnish.plan_lot(lots[5])["records"].size() == XaFurnish.plan_lot((lots[5] as Dictionary).duplicate())["records"].size())
 
-	var hall_recs := 0
 	for h: String in XaFurnish.HALLS.keys():
 		var hp: Dictionary = XaFurnish.plan_hall(h, {"name": "T_" + h, "origin": Vector3(0, 0, 0), "w": 15.0, "d": 12.0, "h": 5.6,
 			"back_wall": "west" if h == "serai" else "north"}, [[0.0, -2.0, 2.2, 1.7]])
-		hall_recs += (hp["records"] as Array).size()
 		ok("Hall program %s plans" % h, (hp["records"] as Array).size() >= 5, "pieces=%d dropped=%s" % [(hp["records"] as Array).size(), str(hp["dropped"])])
 
 	var st: Dictionary = XaFurnish.plan_streets(lots, FlatGround.new(), Vector2(0, 42), Vector2(-320, 145), [Vector2(0, 52)])
 	ok("Street furniture placed off every lot", (st["records"] as Array).size() >= 14,
 		"placed=%d skipped=%s" % [(st["records"] as Array).size(), str(st["skipped"])])
+
+	# the vassal kit and the monasteries: Qiblai's houses, gate temple and monastery and the Xanadu monastery, as the shared
+	# lot placer (xa_scene_base.place_multidir_kit_lots) lays them (no head-count: their sleeping rooms set it)
+	var vassal := {}
+	var monks := 0
+	for k: String in ["qb_row_poor", "qb_row_mid", "qb_row_rich", "qb_gate_temple", "qb_monastery", "xa_monastery"]:
+		var VL := {"id": "t." + k, "kit": "qiblai" if k.begins_with("qb_") else "xanadu", "key": k, "v": 0, "x": 0.0, "y": 0.0, "z": 0.0, "ry": 0.3}
+		var vp: Dictionary = XaFurnish.plan_lot(VL)
+		vassal[k] = (vp["records"] as Array).size()
+		if k.ends_with("monastery"):
+			monks += (vp["beds"] as Array).size()
+		recs.append_array(vp["records"])
+	ok("Qiblai houses, gate temple and monasteries walkable and furnished", vassal.values().all(func(n: int) -> bool: return n >= 8)
+		and XaRooms.walkable("qb_monastery") and XaRooms.walkable("xa_monastery"), "pieces=%s monks_beds=%d" % [str(vassal), monks])
 
 	var root := Node3D.new()
 	get_root().add_child(root)
@@ -131,6 +182,7 @@ func _initialize() -> void:
 	for k_v: Variant in dropped:
 		dk[k_v] = int(dk.get(k_v, 0)) + 1
 	print("dropped by key: ", dk)
+
 	# the caravan stable: six glyptodont stalls, the aisle clear from gate to gate for a laden beast (2.07 m across)
 	var sp: Dictionary = XaFurnish.plan_lot(st_lot)
 	var stalls := 0
@@ -156,7 +208,7 @@ func _initialize() -> void:
 	var boxes_c: Array = []
 	var grab := func(c: Vector3, size: Vector3, _ry: float) -> void: boxes_c.append([c, size])
 	var tw: RefCounted = ErTown.new()
-	var nb: int = tw.call("_lot_colliders", st_lot, grab)
+	var nb: int = tw.call("_lot_colliders", st_lot, grab, null)
 	var blocked := 0
 	for b_v: Variant in boxes_c:
 		var c: Vector3 = (b_v as Array)[0] - Vector3(float(st_lot["x"]), float(st_lot["y"]), float(st_lot["z"]))
@@ -165,5 +217,61 @@ func _initialize() -> void:
 			blocked += 1
 	ok("Caravan stable collided by its walls and roof, the aisle open from gate to gate", nb >= 8 and blocked == 0,
 		"boxes=%d blocking_aisle=%d" % [nb, blocked])
+
+	# the hollow colliders in the physics space: every open room's middle is free, every wall run is solid, and a street
+	# door's opening is a way in (a ray through it from outside to inside hits nothing)
+	var body := StaticBody3D.new()
+	get_root().add_child(body)
+	var shapes := 0
+	var test_lots: Array = []
+	for k: String in ["xa_mid_b", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery"]:
+		var TL := {"id": "p." + k, "kit": "qiblai" if k.begins_with("qb_") else "xanadu", "key": k, "v": 0,
+			"x": 200.0 * float(test_lots.size()), "y": 10.0, "z": 0.0, "ry": 0.7}
+		test_lots.append(TL)
+		shapes += XaRooms.add_colliders(TL, body)
+	await physics_frame
+	await physics_frame
+	var space := body.get_world_3d().direct_space_state
+	var free_rooms := 0
+	var all_rooms := 0
+	var walls_hit := 0
+	var walls := 0
+	var doors_open := 0
+	var doors_all := 0
+	for TL: Dictionary in test_lots:
+		var it := XaRooms.item(str(TL["key"]))
+		var xf := Transform3D(Basis(Vector3.UP, float(TL["ry"])), Vector3(float(TL["x"]), float(TL["y"]), float(TL["z"])))
+		for R_v: Variant in (it["rooms"] as Array):
+			var R: Dictionary = R_v
+			if not bool(R["open"]):
+				continue
+			all_rooms += 1
+			var b: Array = R["box"]
+			var pq := PhysicsPointQueryParameters3D.new()
+			pq.position = xf * Vector3((float(b[0]) + float(b[2])) * 0.5, float(R["y"]) + 1.0, (float(b[1]) + float(b[3])) * 0.5)
+			if space.intersect_point(pq).is_empty():
+				free_rooms += 1
+			for d_v: Variant in (R["doors"] as Array):
+				var d: Dictionary = d_v
+				if str(d.get("to", "")) != "street":
+					continue
+				doors_all += 1
+				var at: Array = d["at"]
+				var n: Array = d["n"]
+				var a := xf * Vector3(float(at[0]) + float(n[0]) * 0.7, float(R["y"]) + 1.0, float(at[1]) + float(n[1]) * 0.7)
+				var e := xf * Vector3(float(at[0]) - float(n[0]) * 0.7, float(R["y"]) + 1.0, float(at[1]) - float(n[1]) * 0.7)
+				if space.intersect_ray(PhysicsRayQueryParameters3D.create(a, e)).is_empty():
+					doors_open += 1
+		for w_v: Variant in ((it["walk"] as Dictionary)["blocks"] as Array):
+			var w: Array = w_v
+			walls += 1
+			var pq := PhysicsPointQueryParameters3D.new()
+			pq.position = xf * Vector3((float(w[0]) + float(w[1])) * 0.5, (float(w[4]) + float(w[5])) * 0.5, (float(w[2]) + float(w[3])) * 0.5)
+			if not space.intersect_point(pq).is_empty():
+				walls_hit += 1
+	ok("Hollow colliders: every open room free inside, every wall run solid", shapes > 100 and free_rooms == all_rooms and walls_hit == walls,
+		"shapes=%d rooms_free=%d/%d walls_solid=%d/%d" % [shapes, free_rooms, all_rooms, walls_hit, walls])
+	ok("Hollow colliders: the street doors are ways in", doors_all >= 5 and doors_open * 10 >= doors_all * 8,
+		"open=%d/%d" % [doors_open, doors_all])
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(0 if fails == 0 else 1)

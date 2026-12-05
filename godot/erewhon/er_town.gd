@@ -6,6 +6,8 @@ extends "res://esper/es_town.gd"
 ## facing -z) onto the caravan avenue's end at (-345, 145); the site clears every laid lot by 1 m and the ways by 2 m
 ## (found by a search over the laid lots and ways, 2026-12-05). Not in erewhon-laid.json (settlements/xanadu/tools/
 ## lay_erewhon.js writes that): added on load, so the town, the sim and the furnishing all see the same lot.
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
+
 const STABLE_LOT := {"id": "er.lot.stable", "kit": "xanadu", "key": "xa_beast_stable", "v": 0, "cls": "trade", "civic": false,
 	"x": -344.0, "z": 166.0, "ry": PI, "w": 20.0, "d": 23.0, "h": 8.0, "people": 0}
 
@@ -28,9 +30,10 @@ func load_data() -> bool:
 
 ## the stable is hollow (kits/xanadu 88m: 15.2 x 17.4 m, walls 0.6 m, 5.4 m to the roof deck, a 3.4 m gate in each end):
 ## collided by its walls, gate jambs, lintels and roof, so a laden glyptodont and the player walk in
-func _lot_colliders(L: Dictionary, add_box: Callable) -> int:
+func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int:
 	if str(L.get("key", "")) != "xa_beast_stable":
-		return 0
+		# a hollow kit building (its pack drawn round its interior set item's rooms): its walls, floors and stairs
+		return XaRooms.add_colliders(L, body) if str(L.get("kit", "")) in ["xanadu", "qiblai"] else 0
 	var ry: float = float(L.get("ry", 0.0))
 	var o := Vector3(float(L["x"]), float(L["y"]), float(L["z"]))
 	var parts: Array = []   # [local centre, size]

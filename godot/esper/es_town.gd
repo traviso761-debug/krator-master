@@ -882,14 +882,14 @@ func build_tanks(water_root: Node3D) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------------ colliders
-## volumetric colliders (godot/CLAUDE.md rule 3: never a one-sided trimesh for walls): a box per building on its footprint,
-## the gate-houses as two boxes either side of a 4.4 m passage, a box along every wall run (the built 5.4 m, the footing 0.9 m)
-## a town's hook for a hollow lot: add its wall boxes with add_box.call(centre, size, ry) and return how many (0 = the
-## lot takes the one solid footprint box)
-func _lot_colliders(_L: Dictionary, _add_box: Callable) -> int:
+## a town's hook for a hollow lot: add its wall boxes with add_box.call(centre, size, ry) or its own shapes to body, and
+## return how many (0 = the lot takes the one solid footprint box)
+func _lot_colliders(_L: Dictionary, _add_box: Callable, _body: StaticBody3D) -> int:
 	return 0
 
 
+## volumetric colliders (godot/CLAUDE.md rule 3: never a one-sided trimesh for walls): a box per building on its footprint,
+## the gate-houses as two boxes either side of a 4.4 m passage, a box along every wall run (the built 5.4 m, the footing 0.9 m)
 func build_colliders(parent: Node3D) -> void:
 	var body := StaticBody3D.new()
 	body.name = "TownCollision"
@@ -920,7 +920,7 @@ func build_colliders(parent: Node3D) -> void:
 				add_box.call(Vector3(float(L["x"]), y + h * 0.5, float(L["z"])) + off, Vector3(side, h, d), ry)
 				n += 1
 			continue
-		var own := _lot_colliders(L, add_box)
+		var own := _lot_colliders(L, add_box, body)
 		if own > 0:
 			n += own   # a hollow building a town collides by its walls (er_town: the caravan stable)
 			continue
