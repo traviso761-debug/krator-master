@@ -6,7 +6,9 @@
 #   - every face wound clockwise against its normal, the packs' too: 0 inverted (a flipped surface counts)
 #   - the hold inside the hull: its walls inside the planking and its ceiling over the keel the length of it (a hold 0.4 m
 #     wider is not)
-#   - the hold's rules, on plain data: grain loads to the burden and no further (with no burden it goes on); silk bales fill
+#   - every good's unit within what its pack holds of it (the pack's volume x fill x the good's packed density, CARGO.md),
+#     and at least 0.7 of it (a 50 kg sack of grain does not fit)
+#   - the hold's rules, on plain data: salt loads to the burden and no further (with no burden it goes on); silk bales fill
 #     the room before the burden (a bale more is refused, the weight under the burden); nothing stows on a jar (a floor of
 #     jars takes no sack); whole packs only (0.6 of a sack loads nothing); an unknown good is refused; a buried good is got
 #     out by restowing, the hold sound after (a buried pack pulled out leaves packs floating: check() says so); check()
@@ -152,16 +154,26 @@ func _new_hold() -> RefCounted:
 
 
 func _hold_rules() -> void:
-	# the burden: grain until 14 t, and no further
+	# every unit within what its pack holds of its good (volume x density), and not a half-empty pack
+	var dense := 0
+	for g: String in Hold.GOODS.keys():
+		var most: float = Hold.pack_m3(Hold.pack_of(g)) * Hold.kg_m3(g)
+		if Hold.unit_kg(g) <= most + 1e-6 and Hold.unit_kg(g) >= 0.7 * most:
+			dense += 1
+		else:
+			print("      %s: %.1f kg a %s, which holds %.1f kg of it" % [g, Hold.unit_kg(g), Hold.pack_of(g), most])
+	var grain_most: float = Hold.pack_m3("sack") * Hold.kg_m3("grain")
+	ok("every good's unit within its pack's volume x its density (%d/%d)" % [dense, Hold.GOODS.size()], dense == Hold.GOODS.size(), 50.0 <= grain_most)
+	# the burden: salt until 14 t, and no further
 	var h = _new_hold()
-	var quay := {"grain": 1000.0}
-	var n: int = h.load_now(quay, "grain", 1000)
-	var more: int = h.load_now(quay, "grain", 1)
+	var quay := {"salt": 1000.0}
+	var n: int = h.load_now(quay, "salt", 1000)
+	var more: int = h.load_now(quay, "salt", 1)
 	var h2 = _new_hold()
 	h2.cap_kg = 1e9
-	var n2: int = h2.load_now({"grain": 1000.0}, "grain", 1000)
-	print("      grain: %d sacks, %.0f kg of %.0f, a sack more %d; with no burden %d sacks" % [n, h.kg(), h.cap_kg, more, n2])
-	ok("grain loads to the burden and no further (the hold sound)", n == int(floor(h.cap_kg / Hold.unit_kg("grain"))) and more == 0 and h.check().is_empty() and quay["grain"] == 1000.0 - float(n),
+	var n2: int = h2.load_now({"salt": 1000.0}, "salt", 1000)
+	print("      salt: %d sacks, %.0f kg of %.0f, a sack more %d; with no burden %d sacks" % [n, h.kg(), h.cap_kg, more, n2])
+	ok("salt loads to the burden and no further (the hold sound)", n == int(floor(h.cap_kg / Hold.unit_kg("salt"))) and more == 0 and h.check().is_empty() and quay["salt"] == 1000.0 - float(n),
 		n2 <= n)
 	# the room: silk bales fill it before the burden
 	var hs = _new_hold()

@@ -27,36 +27,42 @@ extends RefCounted
 const CELL := 0.2          # the stowage grid, metres
 const EPS := 1e-4
 
-## good -> [pack, kg a unit] (Erehwon's goods: er_sim_layer.GOODS)
+## good -> [pack, kg a unit, packed density kg/m3] (Erehwon's goods: er_sim_layer.GOODS). The owner's rule (2026-12-04,
+## godot/krator/CARGO.md on origin/main): every good is a mass with a packed bulk density and a container holds no more
+## than its volume takes; the densities are CANONICAL_TRADE_GOOD_MAP's where it has the good (tea 350, cacao 550, silk 350,
+## salt 1200, fruit 450, cloth 450, saffron as a highland spice 200), and a unit is what its pack's holding volume
+## (PACK's box x fill) takes of it, rounded down (tests/xa_cargo_ferry_test.gd checks each against its pack)
 const GOODS := {
-	"grain": ["sack", 50.0],
-	"salt": ["sack", 60.0],
-	"cacao": ["sack", 45.0],
-	"fish": ["basket", 30.0],        # salted, in a lidless basket
-	"fruit": ["basket", 22.0],
-	"tea": ["chest", 35.0],          # pressed bricks in a chest
-	"saffron": ["casket", 6.0],
-	"silk": ["bale", 50.0],          # raw silk, pressed and wrapped
-	"brocade": ["bale", 35.0],       # bolts wrapped in cloth
-	"pottery": ["crate", 40.0],      # packed in straw
-	"tools": ["box", 45.0],          # iron, in an iron-bound box
-	"mats": ["roll", 10.0],
-	"honey": ["jar", 28.0],
-	"water": ["jar", 25.0],
+	"grain": ["sack", 35.0, 750.0],
+	"salt": ["sack", 55.0, 1200.0],
+	"cacao": ["sack", 25.0, 550.0],
+	"fish": ["basket", 18.0, 600.0],       # salted, in a lidless basket
+	"fruit": ["basket", 14.0, 450.0],
+	"tea": ["chest", 25.0, 350.0],         # pressed bricks in a chest
+	"saffron": ["casket", 1.5, 200.0],
+	"silk": ["bale", 60.0, 350.0],         # raw silk, pressed and wrapped
+	"brocade": ["bale", 70.0, 450.0],      # bolts wrapped in cloth
+	"pottery": ["crate", 32.0, 250.0],     # packed in straw
+	"tools": ["box", 37.0, 700.0],         # iron, in an iron-bound box
+	"mats": ["roll", 12.0, 150.0],
+	"honey": ["jar", 40.0, 1400.0],
+	"water": ["jar", 30.0, 1000.0],
 }
 
-## pack -> {w: cells across, l: cells along, h: metres high, bears: another pack may rest on it}
+## pack -> {w: cells across, l: cells along, h: metres high, bears: another pack may rest on it, fill: the share of its box
+## that holds the good (a sack's round, a basket's and a jar's walls and shape, a crate's straw)}
 const PACK := {
-	"sack": {"w": 3, "l": 2, "h": 0.26, "bears": true},
-	"basket": {"w": 2, "l": 2, "h": 0.38, "bears": false},
-	"chest": {"w": 3, "l": 2, "h": 0.40, "bears": true},
-	"casket": {"w": 2, "l": 1, "h": 0.20, "bears": false},
-	"bale": {"w": 4, "l": 3, "h": 0.45, "bears": true},
-	"crate": {"w": 3, "l": 3, "h": 0.50, "bears": true},
-	"box": {"w": 3, "l": 2, "h": 0.30, "bears": true},
-	"roll": {"w": 6, "l": 2, "h": 0.28, "bears": true},
-	"jar": {"w": 2, "l": 2, "h": 0.52, "bears": false},
+	"sack": {"w": 3, "l": 2, "h": 0.28, "bears": true, "fill": 0.8},
+	"basket": {"w": 2, "l": 2, "h": 0.38, "bears": false, "fill": 0.6},
+	"chest": {"w": 3, "l": 2, "h": 0.40, "bears": true, "fill": 0.85},
+	"casket": {"w": 2, "l": 1, "h": 0.20, "bears": false, "fill": 0.7},
+	"bale": {"w": 4, "l": 3, "h": 0.45, "bears": true, "fill": 0.95},
+	"crate": {"w": 3, "l": 3, "h": 0.50, "bears": true, "fill": 0.8},
+	"box": {"w": 3, "l": 2, "h": 0.30, "bears": true, "fill": 0.85},
+	"roll": {"w": 6, "l": 2, "h": 0.28, "bears": true, "fill": 0.75},
+	"jar": {"w": 2, "l": 2, "h": 0.52, "bears": false, "fill": 0.45},
 }
+const PACK_GAP := 0.03     # the drawn pack is its footprint less this (no shared faces between neighbours)
 
 var cap_kg := 0.0
 var lo := Vector3.ZERO      # the hold's box in the hull's frame: lo.y the floor, hi.y the highest a pack's top may reach
@@ -101,6 +107,16 @@ static func unit_kg(g: String) -> float:
 
 static func pack_of(g: String) -> String:
 	return str((GOODS[g] as Array)[0]) if GOODS.has(g) else ""
+
+
+static func kg_m3(g: String) -> float:
+	return float((GOODS[g] as Array)[2]) if GOODS.has(g) else 0.0
+
+
+## what a pack of this kind holds, m3: its drawn box (the footprint less PACK_GAP, its height) times its fill
+static func pack_m3(kind: String) -> float:
+	var P: Dictionary = PACK[kind]
+	return (float(P["w"]) * CELL - PACK_GAP) * float(P["h"]) * (float(P["l"]) * CELL - PACK_GAP) * float(P["fill"])
 
 
 func units(g: String) -> float:

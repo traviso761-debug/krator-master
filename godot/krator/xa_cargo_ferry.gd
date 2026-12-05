@@ -70,7 +70,7 @@ const AWN_Z1 := -4.6
 const AWN_CROWN := 2.15      # over the poop
 const HELM := Vector3(0.0, DECK_Y, -6.1)
 const RAIL_H := 0.9
-const PACK_GAP := 0.03       # between neighbouring packs (no shared faces)
+const PACK_GAP := Hold.PACK_GAP   # between neighbouring packs (no shared faces)
 
 ## name -> [library set, metres a repeat, sRGB tint or -1, how much of it, metal, two-sided, grain along z] (F.MATS's shape)
 const MATS := {
