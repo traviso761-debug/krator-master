@@ -234,23 +234,39 @@ def build_sheet3_props() -> List[Dict[str, Any]]:
         "label": "Heir Julian's Gold-Hilt Shamshir", "hand": "R", "kind": "sword", "grip": "fist", "people": "eternian",
     }))
 
-    # 2. Upper Rian General #05 Dragon-Head Crescent Halberd (`s3_upper_ria_dragon_halberd`)
+    # 2. Upper Rian General #05 Dragon-Head Crescent Halberd (`s3_upper_ria_dragon_halberd` — true sweeping curved crescent guandao!)
     m2 = gnat.NativePropMesh()
-    m2.add_lathe([(-0.78, 0.004), (-0.70, 0.016), (0.0, 0.014), (0.82, 0.016), (0.90, 0.024), (0.98, 0.012)], n_seg=14, mat_slot=0)
-    m2.add_lathe([(0.68, 0.015), (0.76, 0.028), (0.82, 0.015)], n_seg=14, mat_slot=2)  # crimson tassel collar
-    m2.add_box((0.0, 1.06, 0.055), (0.006, 0.145, 0.062), mat_slot=0)  # sleek golden dragon crescent blade
-    m2.add_box((0.0, 1.24, 0.015), (0.004, 0.085, 0.022), mat_slot=1)  # spear tip
+    m2.add_lathe([(-0.80, 0.004), (-0.72, 0.016), (0.0, 0.014), (0.78, 0.016), (0.86, 0.026), (0.94, 0.018)], n_seg=16, mat_slot=0)
+    m2.add_lathe([(0.66, 0.014), (0.73, 0.032), (0.78, 0.016)], n_seg=16, mat_slot=2)  # crimson tassel collar
+    # Sculpted golden dragon-mouth socket & curved sweeping crescent halberd blade
+    m2.add_box((0.0, 0.90, 0.015), (0.018, 0.042, 0.028), mat_slot=0)  # dragon head socket
+    for k in range(8):
+        u = k / 7.0
+        ang = math.radians(-58.0 + 128.0 * u)
+        by = 1.06 + math.sin(ang) * 0.165
+        bz = 0.028 + math.cos(ang) * 0.072
+        m2.add_box((0.0, by, bz), (0.004, 0.032, 0.022 * (1.0 - 0.35 * abs(u - 0.5))), mat_slot=0 if k < 3 else 1)
+    # Sharp gold-edged spear finial rising above crescent
+    m2.add_box((0.0, 1.25, 0.010), (0.004, 0.095, 0.016), mat_slot=1)
+    m2.add_box((0.0, 1.35, 0.005), (0.003, 0.035, 0.008), mat_slot=1)
     props.append(gnat.export_native_prop_glb("s3_upper_ria_dragon_halberd", m2, mats, {
         "label": "Upper Rian Dragon-Head Crescent Halberd", "hand": "R", "kind": "polearm", "grip": "fist", "two_hand": True, "people": "upper_ria",
     }))
 
-    # 3. Upper Rian General #07 Jade-and-Gold Filigree Arquebus (`s3_upper_ria_jade_arquebus`, grip="trigger", +Z barrel)
+    # 3. Upper Rian General #07 Jade-and-Gold Filigree Arquebus (`s3_upper_ria_jade_arquebus`, contoured matchlock w/ gold barrel bands!)
     m3 = gnat.NativePropMesh()
-    m3.add_box((0.0, -0.022, -0.20), (0.018, 0.038, 0.18), mat_slot=3)  # jade-lacquer stock
-    m3.add_box((0.0, -0.024, -0.38), (0.020, 0.044, 0.016), mat_slot=0) # gold buttplate
-    m3.add_box((0.0, 0.012, 0.12), (0.016, 0.022, 0.18), mat_slot=4)    # forestock
-    m3.add_box((0.0, 0.032, 0.42), (0.012, 0.012, 0.44), mat_slot=0)    # slender gilded bronze barrel (+Z)
-    m3.add_box((0.0, 0.032, 0.85), (0.016, 0.016, 0.020), mat_slot=0)   # flared muzzle ring
+    # Contoured tapered jade-lacquer buttstock (-Z) + gold buttplate
+    m3.add_box((0.0, -0.020, -0.14), (0.016, 0.028, 0.11), mat_slot=3)
+    m3.add_box((0.0, -0.032, -0.29), (0.017, 0.038, 0.11), mat_slot=3)
+    m3.add_box((0.0, -0.036, -0.40), (0.019, 0.042, 0.014), mat_slot=0)
+    # Gold lockplate + serpentine match-arm
+    m3.add_box((0.019, 0.008, -0.02), (0.004, 0.018, 0.065), mat_slot=0)
+    m3.add_box((0.023, 0.024, 0.01), (0.003, 0.022, 0.006), mat_slot=0)
+    # Slender dark hardwood forestock + gilded bronze octagonal barrel (+Z) + 3 gold barrel bands
+    m3.add_box((0.0, 0.008, 0.16), (0.014, 0.018, 0.22), mat_slot=4)
+    m3.add_box((0.0, 0.026, 0.44), (0.010, 0.010, 0.44), mat_slot=0)
+    for zb in (0.12, 0.36, 0.62, 0.86):
+        m3.add_box((0.0, 0.024, zb), (0.015, 0.016, 0.014), mat_slot=0)
     props.append(gnat.export_native_prop_glb("s3_upper_ria_jade_arquebus", m3, mats, {
         "label": "Upper Rian Jade-and-Gold Filigree Arquebus", "hand": "R", "kind": "firearm", "grip": "trigger", "two_hand": True, "people": "upper_ria",
     }))
@@ -370,57 +386,112 @@ def build_julian01(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
 # 2 & 3. #05 & #07 — UPPER RIAN GENERALS (`hero_upper_ria_general_05`, `hero_upper_ria_general_07`)
 # ===========================================================================================================
 
+def _dragon_head_pauldron(pref: str, side: str, pt: Dict[str, Any]) -> List[Part]:
+    """Sculpted 3D Golden Dragon-Head Shoulder Pauldron (layered cup + projecting dragon snout, horns & mane)."""
+    sgn = 1.0 if side == L else -1.0
+    j_sh = np.asarray(J(side + "Arm"), dtype=np.float64)
+    j_jt = side + "Arm"
+    out = [
+        armor.pauldron(f"{pref}_pld_{side}", side, pt["gold"], reach=0.44, ease=0.032, flare_end=1.20),
+        # Sculpted projecting golden dragon snout curving outward & slightly forward
+        _cyl_part(
+            f"{pref}_drg_snout_{side}",
+            j_sh + np.array([sgn * 0.055, -0.020, 0.045]),
+            j_sh + np.array([sgn * 0.165, -0.055, 0.028]),
+            0.044, 0.022, pt["gold_mask"], n=12, rigid_joint=j_jt,
+        ),
+        # Lower dragon jaw + roaring crimson mouth accent
+        _cyl_part(
+            f"{pref}_drg_jaw_{side}",
+            j_sh + np.array([sgn * 0.065, -0.015, 0.012]),
+            j_sh + np.array([sgn * 0.145, -0.045, -0.008]),
+            0.030, 0.016, pt["brass"], n=10, rigid_joint=j_jt,
+        ),
+        # Sweeping golden dragon brow-horns rising above the shoulder
+        lib.capped_tube(
+            f"{pref}_drg_horn_{side}",
+            [
+                j_sh + np.array([sgn * 0.055, -0.015, 0.065]),
+                j_sh + np.array([sgn * 0.095, 0.010, 0.118]),
+                j_sh + np.array([sgn * 0.135, 0.035, 0.145]),
+            ],
+            0.016, 0.005, pt["gold_mask"], n=8, rigid_joint=j_jt,
+        ),
+        # Turquoise dragon eye jewel on the outer temple
+        rosette(f"{pref}_drg_eye_{side}", j_sh + np.array([sgn * 0.105, -0.048, 0.052]), [sgn * 0.4, -0.9, 0.2], [0.0, 0.0, 1.0], 0.012, pt["turq"], n=8, thick=0.006, rigid_joint=j_jt),
+    ]
+    return out
+
+
 def _build_ria_general(s: str, tag_num: str, pt: Dict[str, Any], flame_horns: bool) -> List[Dict[str, Any]]:
+    """Intensive Quality Pass: Upper Rian Dragon-Lamellar Generals (#05 & #07)."""
     items: List[Dict[str, Any]] = []
     pref = f"s3g{tag_num}_{s}"
 
-    # HEAD: Gold-crested bronze war-helm w/ dragon wings (#05) or dramatic flaming crimson-gold antlers (#07)
+    # HEAD: Gold-crested bronze war-helm w/ sculpted winged dragon brow (#05) or branching 3-tined flaming crimson-gold dragon antlers (#07)
     a, b, up, bk, left = head_frame()
     fwd = -bk
     a_mid = np.array([0.0, float(a[1]), float(a[2])], dtype=np.float64)
     h_sp = float(np.linalg.norm(b - a))
     hd: List[Part] = [
-        sculpted_cranium(f"{pref}_helm_dome", pt["lamellar_teal"] if not flame_horns else pt["gold"], f_top=1.04, f_bot=0.52, ease=0.020),
-        crown_band(f"{pref}_helm_rim", pt["gold"], ease=0.022),
-        _cyl_part(f"{pref}_finial", a_mid + up * (1.02 * h_sp), a_mid + up * (1.48 * h_sp), 0.022, 0.006, pt["flame_red"] if flame_horns else pt["gold"], n=10, rigid_joint="Head"),
-        rosette(f"{pref}_brow_boss", a_mid + up * (0.76 * h_sp) + fwd * 0.116, fwd, left, 0.026, pt["gold"], n=12, thick=0.012, rigid_joint="Head"),
+        sculpted_cranium(f"{pref}_helm_dome", pt["lamellar_teal"] if not flame_horns else pt["gold"], f_top=1.06, f_bot=0.50, ease=0.022),
+        crown_band(f"{pref}_helm_rim", pt["gold"], ease=0.026),
+        _cyl_part(f"{pref}_finial", a_mid + up * (1.02 * h_sp), a_mid + up * (1.55 * h_sp), 0.024, 0.006, pt["flame_red"] if flame_horns else pt["gold_mask"], n=10, rigid_joint="Head"),
+        rosette(f"{pref}_brow_boss", a_mid + up * (0.76 * h_sp) + fwd * 0.122, fwd, left, 0.030, pt["gold_mask"], n=14, thick=0.014, rigid_joint="Head"),
+        rosette(f"{pref}_brow_gem", a_mid + up * (0.76 * h_sp) + fwd * 0.132, fwd, left, 0.014, pt["flame_red"] if flame_horns else pt["turq"], n=10, thick=0.008, rigid_joint="Head"),
     ]
     for sgn, st in ((-1.0, "L"), (1.0, "R")):
         if flame_horns:
-            # Dramatic flaming crimson-gold antler horns
+            # Dramatic branching 3-tined flaming crimson-gold dragon-antler horns
             h_pts = [
-                a_mid + up * (0.80 * h_sp) + left * (sgn * 0.075) + fwd * 0.04,
-                a_mid + up * (1.15 * h_sp) + left * (sgn * 0.145) + fwd * 0.02,
-                a_mid + up * (1.55 * h_sp) + left * (sgn * 0.195) - fwd * 0.01,
+                a_mid + up * (0.80 * h_sp) + left * (sgn * 0.072) + fwd * 0.045,
+                a_mid + up * (1.14 * h_sp) + left * (sgn * 0.145) + fwd * 0.025,
+                a_mid + up * (1.56 * h_sp) + left * (sgn * 0.195) - fwd * 0.005,
+                a_mid + up * (1.76 * h_sp) + left * (sgn * 0.165) - fwd * 0.020,
             ]
-            hd.append(lib.capped_tube(f"{pref}_horn_{st}", h_pts, 0.020, 0.006, pt["flame_red"], n=10, rigid_joint="Head"))
+            hd.append(lib.capped_tube(f"{pref}_horn_main_{st}", h_pts, 0.022, 0.006, pt["flame_red"], n=10, rigid_joint="Head"))
+            # Two flaming side tines branching off each antler
+            hd.append(lib.capped_tube(f"{pref}_horn_tine1_{st}", [h_pts[1], h_pts[1] + left * (sgn * 0.075) + up * (0.20 * h_sp)], 0.014, 0.004, pt["gold_mask"], n=8, rigid_joint="Head"))
+            hd.append(lib.capped_tube(f"{pref}_horn_tine2_{st}", [h_pts[2], h_pts[2] + left * (sgn * 0.055) + up * (0.18 * h_sp)], 0.012, 0.004, pt["flame_red"], n=8, rigid_joint="Head"))
         else:
-            # Winged gold dragon brow-crests
+            # Sweeping golden dragon-wing brow crests + ear-guards
             w_pts = [
-                a_mid + up * (0.78 * h_sp) + left * (sgn * 0.065) + fwd * 0.05,
-                a_mid + up * (1.06 * h_sp) + left * (sgn * 0.140) + fwd * 0.02,
+                a_mid + up * (0.76 * h_sp) + left * (sgn * 0.055) + fwd * 0.065,
+                a_mid + up * (1.02 * h_sp) + left * (sgn * 0.145) + fwd * 0.035,
+                a_mid + up * (1.28 * h_sp) + left * (sgn * 0.168) - fwd * 0.010,
             ]
-            hd.append(lib.capped_tube(f"{pref}_wing_{st}", w_pts, 0.018, 0.007, pt["gold"], n=10, rigid_joint="Head"))
-    items.append(_c(f"{pref}_head", f"Upper Rian General War-Helm (#{tag_num})", "head", hd, "upper_ria", covers_hair=False, covers_face=False))
+            hd.append(lib.capped_tube(f"{pref}_wing_{st}", w_pts, 0.020, 0.006, pt["gold_mask"], n=10, rigid_joint="Head"))
+            hd.append(_cyl_part(f"{pref}_earguard_{st}", a_mid + up * (0.52 * h_sp) + left * (sgn * 0.105), a_mid + up * (0.18 * h_sp) + left * (sgn * 0.102), 0.024, 0.018, pt["gold"], n=8, rigid_joint="Head"))
+    items.append(_c(f"{pref}_head", f"Upper Rian General Dragon War-Helm (#{tag_num})", "head", hd, "upper_ria", covers_hair=False, covers_face=False))
 
-    # TORSO: Teal-steel & gold lamellar cuirass + dragon-head gold pauldrons + split lamellar tassets + crimson sash
+    # TORSO: Multi-tiered teal-steel & gold lamellar cuirass + sculpted 3D dragon-head pauldrons + chest solar boss + split lamellar tassets + crimson sash ribbons
     z_top = core.TOP - 0.012
     z_w = core.WAIST
     z_knee = core.KNEE + 0.04
     tp: List[Part] = [
         torso_tube(f"{pref}_cuirass", z_top, z_w - 0.02, ease=0.026, paint=pt["lamellar_teal"], n=48, rows=14),
-        collar_disc(f"{pref}_gorget", 0.125, pt["gold"], drop=0.055, rows=6, n=38),
+        collar_disc(f"{pref}_gorget", 0.132, pt["gold"], drop=0.060, rows=7, n=40),
     ]
+    # Raised horizontal gold-rimmed lamellar breastplate lames & central pectoral sun-boss
+    for li, zf in enumerate((0.22, 0.46, 0.70)):
+        zl = z_top - (z_top - z_w) * zf
+        tp.append(torso_tube(f"{pref}_lame_{li}", zl + 0.014, zl - 0.014, ease=0.034, paint=pt["gold"], n=44, rows=4))
+    c_ch = spine_at(core.CHEST)
+    tp.append(rosette(f"{pref}_pectoral_gold", [float(c_ch[0]), float(c_ch[1]) - 0.164, core.CHEST + 0.03], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.054, pt["gold_mask"], n=16, thick=0.014, rigid_joint="Spine2"))
+    tp.append(rosette(f"{pref}_pectoral_core", [float(c_ch[0]), float(c_ch[1]) - 0.174, core.CHEST + 0.03], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.026, pt["crimson_broc"], n=12, thick=0.010, rigid_joint="Spine2"))
+    # Sculpted 3D Golden Dragon-Head Pauldrons on both shoulders!
     for side in (L, R):
-        tp.append(armor.pauldron(f"{pref}_pld_{side}", side, pt["gold"], reach=0.42, ease=0.032, flare_end=1.18))
+        tp.extend(_dragon_head_pauldron(pref, side, pt))
     slv_paint = pt["saffron_quilt"] if flame_horns else pt["lamellar_teal"]
     tp.extend(sleeves(f"{pref}_slv", "wrist", 0.024, slv_paint, ease_end=0.020, rows=12, n=20))
-    tp.extend(_waist_belt_parts(f"{pref}_belt", z_w, 0.036, pt))
-    tp.append(open_split_coat(f"{pref}_tassets", z_w + 0.005, z_knee, ease=0.028, p_coat=pt["lamellar_teal"], front_gap_rad=0.52, flare_bot=0.095))
-    tp.append(pointed_tasset_apron(f"{pref}_sash_tabard", z_w + 0.005, z_knee + 0.02, y_offset=0.172, width_top=0.120, width_mid=0.145, paint=pt["crimson_broc"]))
+    tp.extend(_waist_belt_parts(f"{pref}_belt", z_w, 0.038, pt))
+    # Crimson silk waist sash wrap over the belt
+    tp.append(torso_tube(f"{pref}_crimson_sash", z_w + 0.026, z_w - 0.026, ease=0.044, paint=pt["crimson_broc"], n=44, rows=5))
+    tp.append(open_split_coat(f"{pref}_tassets", z_w + 0.005, z_knee, ease=0.028, p_coat=pt["lamellar_teal"], front_gap_rad=0.50, flare_bot=0.095))
+    tp.append(pointed_tasset_apron(f"{pref}_sash_tabard", z_w + 0.005, z_knee + 0.01, y_offset=0.174, width_top=0.125, width_mid=0.150, paint=pt["crimson_broc"]))
     if not flame_horns:
-        # White fur hem-band around knee-level tassets for General #05
-        tp.append(torso_tube(f"{pref}_fur_hem", z_knee + 0.07, z_knee - 0.01, ease=0.048, paint=pt["fur_white"], n=44, rows=5))
+        # Clean plush white-fur hem-trim hugging the lower edge of General #05's lamellar skirt (smooth open-front ring!)
+        tp.append(open_split_coat(f"{pref}_fur_hem", z_knee + 0.065, z_knee - 0.015, ease=0.036, p_coat=pt["fur_white"], front_gap_rad=0.46, flare_bot=0.105, thick=0.018))
     items.append(_c(f"{pref}_torso", f"Upper Rian General Dragon-Lamellar Armor (#{tag_num})", "torso", tp, "upper_ria"))
 
     gl = list(full_gloves(f"{pref}_glv", pt["gold"], pt["leather_dark"], f0=0.52, ease=0.020, knuckle_paint=pt["gold"]))

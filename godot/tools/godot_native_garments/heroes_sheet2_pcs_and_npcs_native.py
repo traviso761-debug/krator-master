@@ -226,7 +226,7 @@ def build_yuni13(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     z_w = core.WAIST
     z_bot = core.ANKLE + 0.16
     tp: List[Part] = [
-        torso_tube(f"{pref}_bodice", z_top, z_w - 0.02, ease=0.018, paint=pt["ivory_sun"], n=44, rows=14),
+        torso_tube(f"{pref}_bodice", z_top, z_w - 0.02, ease=0.028, paint=pt["ivory_sun"], n=44, rows=14),
     ]
     c_ch = spine_at(core.CHEST)
     c_w = spine_at(z_w + 0.02)
@@ -412,43 +412,72 @@ def build_voth06(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
 # ===========================================================================================================
 
 def build_izani18(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Intensive Quality Pass: Izani Solar-Halo Noblewoman (#18)."""
     items: List[Dict[str, Any]] = []
     pref = f"s2i18_{s}"
 
-    # HEAD: Monumental golden sunburst/crescent halo-headdress inlaid w/ turquoise cabochons
+    # Pure bright ivory & rich peacock-teal court paints specifically tuned for #18
+    p_ivory_pure = P("s2_ivory", 0.02, bands=[B("bottom", 0.0, 0.20, "s2_gilt", "s2_gold", "s2_ivory", 0.18)], fabric="cloth.silk")
+    p_teal_rich = P("s2_teal", 0.04, bands=[B("bottom", 0.0, 0.22, "s2_xan_peac", "s2_gold", "s2_teal_deep", 0.22)], fabric="cloth.silk.shot")
+
+    # HEAD: Intricate Openwork Golden Sunburst Halo Headdress w/ 11 radial spokes, recessed dark-teal arc & 9 beaded turquoise cabochons
     a, b, up, bk, left = head_frame()
     fwd = -bk
     a_mid = np.array([0.0, float(a[1]), float(a[2])], dtype=np.float64)
     h_sp = float(np.linalg.norm(b - a))
-    halo_c = a_mid + up * (0.76 * h_sp) + bk * 0.032
+    halo_c = a_mid + up * (0.76 * h_sp) + bk * 0.022
     hd: List[Part] = [
-        # Large golden halo disc framing the crown
-        rosette(f"{pref}_halo_gold", halo_c, fwd, left, 0.165, pt["gold"], n=26, thick=0.016, rigid_joint="Head"),
-        rosette(f"{pref}_halo_ring", halo_c + fwd * 0.008, fwd, left, 0.132, pt["teal_court"], n=22, thick=0.010, rigid_joint="Head"),
-        rosette(f"{pref}_halo_inner", halo_c + fwd * 0.013, fwd, left, 0.102, pt["gold"], n=20, thick=0.008, rigid_joint="Head"),
+        # Recessed inner deep-indigo/teal crescent backing
+        rosette(f"{pref}_halo_back", halo_c, fwd, left, 0.162, pt["indigo"], n=28, thick=0.012, rigid_joint="Head"),
+        rosette(f"{pref}_halo_inner_gold", halo_c + fwd * 0.008, fwd, left, 0.112, pt["gold"], n=22, thick=0.010, rigid_joint="Head"),
+        # Delicate jeweled brow diadem + central forehead drop
+        rosette(f"{pref}_brow_drop", a_mid + up * (0.64 * h_sp) + fwd * 0.114, fwd, left, 0.014, pt["gold"], n=10, thick=0.008, rigid_joint="Head"),
+        rosette(f"{pref}_brow_turq", a_mid + up * (0.64 * h_sp) + fwd * 0.119, fwd, left, 0.008, pt["turq_gem"], n=10, thick=0.006, rigid_joint="Head"),
     ]
-    # 7 turquoise cabochons arcing across the halo rim
-    for k in range(7):
-        ang = math.radians(-68.0 + 136.0 * (k / 6.0))
-        gc = halo_c + fwd * 0.015 + left * (math.sin(ang) * 0.145) + up * (math.cos(ang) * 0.145)
-        hd.append(rosette(f"{pref}_halo_gem_{k}", gc, fwd, left, 0.016, pt["turq_gem"], n=10, thick=0.008, rigid_joint="Head"))
-    items.append(_c(f"{pref}_head", "Izani Noblewoman Golden Sunburst Halo Headdress (#18)", "head", hd, "izani", covers_hair=False, covers_face=False))
+    # Thick sculpted outer golden halo arch rim
+    rim_pts = []
+    for k in range(25):
+        ang = math.radians(-105.0 + 210.0 * (k / 24.0))
+        rim_pts.append(halo_c + fwd * 0.010 + left * (math.sin(ang) * 0.172) + up * (math.cos(ang) * 0.172))
+    hd.append(lib.capped_tube(f"{pref}_halo_outer_rim", rim_pts, 0.013, 0.013, pt["gold"], n=10, rigid_joint="Head"))
+    # 11 radial golden sunburst spokes fanning from inner ring to outer arch
+    for k in range(11):
+        ang = math.radians(-90.0 + 180.0 * (k / 10.0))
+        d_v = left * math.sin(ang) + up * math.cos(ang)
+        hd.append(_cyl_part(f"{pref}_spoke_{k}", halo_c + fwd * 0.012 + d_v * 0.104, halo_c + fwd * 0.012 + d_v * 0.172, 0.006, 0.005, pt["gold"], n=8, rigid_joint="Head"))
+    # 9 gleaming turquoise cabochons framed in gold bezels arcing across the halo rim
+    for k in range(9):
+        ang = math.radians(-82.0 + 164.0 * (k / 8.0))
+        gc = halo_c + fwd * 0.018 + left * (math.sin(ang) * 0.152) + up * (math.cos(ang) * 0.152)
+        hd.append(rosette(f"{pref}_gem_bezel_{k}", gc, fwd, left, 0.017, pt["gold"], n=10, thick=0.009, rigid_joint="Head"))
+        hd.append(rosette(f"{pref}_gem_turq_{k}", gc + fwd * 0.005, fwd, left, 0.011, pt["turq_gem"], n=10, thick=0.007, rigid_joint="Head"))
+    items.append(_c(f"{pref}_head", "Izani Noblewoman Openwork Golden Sunburst Halo (#18)", "head", hd, "izani", covers_hair=False, covers_face=False))
 
-    # TORSO: Crimson-gold shoulder mantle + sweeping peacock-teal wide-sleeved court robe parted over ivory-gold solar gown
+    # TORSO: Crimson-gold scalloped shoulder mantle + jeweled indigo V-plastron + sweeping peacock-teal wide bell-sleeve court robe over pure ivory solar gown
     z_top = core.TOP - 0.010
     z_w = core.WAIST
     z_hem = core.ANKLE + 0.03
     tp: List[Part] = [
-        torso_tube(f"{pref}_bodice", z_top, z_w - 0.01, ease=0.022, paint=pt["teal_court"], n=48, rows=14),
-        collar_disc(f"{pref}_mantle", 0.185, pt["crimson_broc"], drop=0.145, rows=9, n=48),
+        torso_tube(f"{pref}_bodice", z_top, z_w - 0.01, ease=0.020, paint=pt["indigo"], n=48, rows=14),
+        collar_disc(f"{pref}_mantle", 0.175, pt["crimson_broc"], drop=0.135, rows=9, n=48),
+        collar_disc(f"{pref}_mantle_gold_rim", 0.184, pt["gold"], drop=0.140, rows=4, n=48, z_off=-0.010),
     ]
-    tp.extend(sleeves(f"{pref}_slv", "wrist", 0.032, pt["teal_court"], ease_end=0.068, rows=12, n=22, wide=True))
-    tp.extend(_waist_belt_parts(f"{pref}_belt", z_w, 0.032, pt))
-    tp.extend(sweeping_bell_gown(f"{pref}_gown", z_w + 0.005, z_hem, ease=0.024, p_outer=pt["teal_court"], p_inner_panel=pt["ivory_sun"], flare_bot=0.195))
+    # Sculpted golden solar chest medallion & V-shaped gold plastron trim
+    c_ch = spine_at(core.CHEST)
+    tp.append(rosette(f"{pref}_chest_sun", [float(c_ch[0]), float(c_ch[1]) - 0.148, core.CHEST + 0.035], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.036, pt["gold"], n=16, thick=0.012, rigid_joint="Spine2"))
+    tp.append(rosette(f"{pref}_chest_turq", [float(c_ch[0]), float(c_ch[1]) - 0.156, core.CHEST + 0.035], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.018, pt["turq_gem"], n=12, thick=0.008, rigid_joint="Spine2"))
+    # Dramatic wide sweeping peacock-teal bell-sleeves
+    tp.extend(sleeves(f"{pref}_slv", "wrist", 0.030, p_teal_rich, ease_end=0.082, rows=14, n=24, wide=True))
+    tp.extend(_waist_belt_parts(f"{pref}_belt", z_w, 0.030, pt))
+    tp.extend(sweeping_bell_gown(f"{pref}_gown", z_w + 0.005, z_hem, ease=0.022, p_outer=p_teal_rich, p_inner_panel=p_ivory_pure, flare_bot=0.210))
+    # Raised golden solar-orb emblem stitched cleanly onto the front ivory gown panel
+    c_hip = spine_at(z_w - 0.24)
+    tp.append(rosette(f"{pref}_gown_sun_ring", [float(c_hip[0]), float(c_hip[1]) - 0.195, z_w - 0.24], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.058, pt["gold"], n=18, thick=0.007, rigid_joint="Hips"))
+    tp.append(rosette(f"{pref}_gown_sun_core", [float(c_hip[0]), float(c_hip[1]) - 0.200, z_w - 0.24], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], 0.024, pt["turq_gem"], n=14, thick=0.006, rigid_joint="Hips"))
     items.append(_c(f"{pref}_torso", "Izani Noblewoman Peacock-Teal & Solar Ivory Court Gown (#18)", "torso", tp, "izani"))
 
-    # GLOVES: Delicate gold wrist-cuffs
-    gl = list(full_gloves(f"{pref}_glv", pt["gold"], pt["ivory_sun"], f0=0.80, ease=0.012, ring_paint=pt["turq_gem"]))
+    # GLOVES: Delicate gold wrist-cuffs & ivory court sleeves
+    gl = list(full_gloves(f"{pref}_glv", pt["gold"], p_ivory_pure, f0=0.80, ease=0.012, ring_paint=pt["turq_gem"]))
     items.append(_c(f"{pref}_gloves", "Izani Noblewoman Gold Court Cuffs (#18)", "gloves", gl, "izani"))
 
     # LEGS: Ivory silk under-skirt lining
@@ -456,7 +485,7 @@ def build_izani18(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     items.append(_c(f"{pref}_legs", "Izani Noblewoman Silk Under-Skirt (#18)", "legs", lg, "izani", legged=True))
 
     # FEET: Gold-piped court slippers
-    ft = list(boots(f"{pref}_boots", pt["leather_dark"], paint_upper=pt["gold"], top=0.18, wraps=1, wrap_paint=pt["teal_court"]))
+    ft = list(boots(f"{pref}_boots", pt["leather_dark"], paint_upper=pt["gold"], top=0.18, wraps=1, wrap_paint=p_teal_rich))
     items.append(_c(f"{pref}_feet", "Izani Noblewoman Gilded Court Slippers (#18)", "feet", ft, "izani", legged=True))
 
     # BACK: Sweeping peacock-teal & gold court train
@@ -467,9 +496,9 @@ def build_izani18(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
             [float(c_bk[0]), float(c_bk[1]) + 0.125, z_top - 0.015],
             [float(c_bk[0]), float(c_bk[1]) + 0.165, core.CHEST - 0.10],
             [float(c_bk[0]), float(c_bk[1]) + 0.215, z_w - 0.12],
-            [float(c_bk[0]), float(c_bk[1]) + 0.280, z_hem + 0.02],
+            [float(c_bk[0]), float(c_bk[1]) + 0.285, z_hem + 0.02],
         ],
-        [0.32, 0.44, 0.56, 0.70], [0.0, 1.0, 0.0], pt["teal_court"], thick=0.007,
+        [0.32, 0.46, 0.60, 0.76], [0.0, 1.0, 0.0], p_teal_rich, thick=0.007,
     )]
     items.append(_c(f"{pref}_back", "Izani Noblewoman Peacock-Teal Court Train (#18)", "back", bp, "izani"))
     return items
@@ -594,7 +623,7 @@ def build_monk08(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     z_w = core.WAIST
     z_bot = core.ANKLE + 0.15
     tp: List[Part] = [
-        torso_tube(f"{pref}_bodice", z_top, z_w - 0.02, ease=0.018, paint=pt["ivory_sun"], n=44, rows=14),
+        torso_tube(f"{pref}_bodice", z_top, z_w - 0.02, ease=0.028, paint=pt["ivory_sun"], n=44, rows=14),
     ]
     # Oversized 12-bead prayer mala draping around neck & chest
     c_nk = spine_at(z_top)
