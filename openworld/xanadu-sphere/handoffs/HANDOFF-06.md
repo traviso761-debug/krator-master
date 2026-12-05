@@ -322,9 +322,10 @@ thrown away after: nothing was kept. Strength, athletics and stealth never grew;
 carry 0.00897, sneak 0.00538), `growth.training` (per_s 0.0001776 = k 0.3 of use, cap 50, the gong 35; a rep's base =
 per_s x rep_s, x the taper 1 - (skill/cap)^2 in `KProgress.train`, none at or past cap) and `growth.dojo` (base 0.000402
 an exchange, cap 50 and the same taper: sparring is training). A dummy takes 10 to 30 in 88 game days and never reaches
-50. **Not 06's, for the combat owner:** `growth.use.per_s` 0.000592 a world second of real use; `kcombat_director` grants
-0.85-1.2 an exchange (`grant_combat_xp`), about 1,100x the ruling, and `kparty_combat.enlist` now keeps those gains in the
-character's record: the director is to grant per_s x the exchange's seconds x its weight. My first proposals, for the record
+50. **A fight is real use** (the coordinator, 2026-12-04, no combat owner active: 06 made it): `kcombat_director`'s
+grants, 0.85-1.2 an exchange (about 1,100x the ruling), are now weights: an exchange grants `growth.use.per_s` (0.0005919,
+`KCombatStats.use_per_s()`) x its seconds (contact_t + 0.12) x its weight, the stronger rule unchanged. `party_combat_test`
+bounds every gain of a real fight by the registry's pace and catches the old rate. My first proposals, for the record
 (the shape kept, the rates as first written):
 - `progress.on` (true); `progress.level_gain` 5 skill points a level, `feat_every` 3, `max_level` 60; the road:
   `travel_m` 40, `walk_base` 0.06, `run_base` 0.18, `carry_from` 0.5 of the carry, `carry_base` 0.3, `sneak_m` 15,
