@@ -59,17 +59,19 @@ var WR_TUNE = (function () {
   };
 
   /* Diets per person per day (~235 kg grain-eq/yr on the high rim, 7.5 kg/yr salt: WEST-RIFT-SCOPE 4.4) */
+  /* fellsBulk, pass, wildcat, kimr: grain on needs.diet_energy (the Sim master, 2026-12-04), 165 kg less what their potato, fish
+     and meat give (95, 100, 85, 80 before) */
   T.diet = {
     fell: { grain: 115 * D, potato: 45 * D, dairy: 40 * D, meat: 22 * D, eggs: 5 * D, honey: 1.5 * D, salt: 7.5 * D, tools: 0.4 * D },
-    fellsBulk: { grain: 95 * D, potato: 55 * D, dairy: 48 * D, meat: 28 * D, salt: 7.5 * D, peat: 18 * D, tools: 0.35 * D },
+    fellsBulk: { grain: 125 * D, potato: 55 * D, dairy: 48 * D, meat: 28 * D, salt: 7.5 * D, peat: 18 * D, tools: 0.35 * D },
     town: { grain: 115 * D, potato: 45 * D, dairy: 40 * D, meat: 22 * D, eggs: 5 * D, honey: 1.5 * D, salt: 7.5 * D, timber: 8 * D, cloth: 1.2 * D, tools: 0.4 * D },
     stair: { grain: 120 * D, potato: 45 * D, dairy: 35 * D, meat: 24 * D, salt: 7.5 * D, rope: 8 * D, tools: 0.5 * D },
-    pass: { grain: 100 * D, potato: 40 * D, fish: 48 * D, meat: 20 * D, salt: 7.5 * D, tools: 0.4 * D },
+    pass: { grain: 126 * D, potato: 40 * D, fish: 48 * D, meat: 20 * D, salt: 7.5 * D, tools: 0.4 * D },
     camp: { grain: 125 * D, potato: 45 * D, meat: 30 * D, salt: 7.5 * D, peat: 15 * D, tools: 0.8 * D },
     traveller: { grain: 115 * D, potato: 40 * D, dairy: 32 * D, meat: 26 * D, salt: 7.5 * D, rope: 2 * D, tools: 0.5 * D },
     kradz: { grain: 95 * D, fungus: 35 * D, meat: 24 * D, wax: 8 * D, salt: 7.5 * D, rope: 6 * D, tools: 0.6 * D },
-    wildcat: { grain: 85 * D, meat: 65 * D, potato: 30 * D, salt: 7 * D, tools: 0.5 * D },
-    kimr: { grain: 80 * D, meat: 75 * D, salt: 6.5 * D, tools: 0.4 * D },
+    wildcat: { grain: 116 * D, meat: 65 * D, potato: 30 * D, salt: 7 * D, tools: 0.5 * D },
+    kimr: { grain: 116 * D, meat: 75 * D, salt: 6.5 * D, tools: 0.4 * D },
     tungang: { fungus: 105 * D, grain: 65 * D, wax: 18 * D, eggs: 4 * D, salt: 7.5 * D, ice: 32 * D, timber: 10 * D, tools: 0.6 * D },
     hearth: { fungus: 110 * D, grain: 55 * D, wax: 22 * D, eggs: 8 * D, honey: 2 * D, salt: 7.5 * D, ice: 48 * D, tools: 0.5 * D },
     dalab: { grain: 175 * D, meat: 20 * D, salt: 7.5 * D, cloth: 0.6 * D, tools: 0.4 * D },
@@ -791,7 +793,8 @@ var WR_TUNE = (function () {
         works: [
           { id: 'sf.gate', kind: 'market', name: 'Shelf\'s Linehead and road-tunnel depot', crew: 200, out: [], rate: 0 },
           { id: 'sf.grain', kind: 'farmstead', name: 'heartland grain pool', crew: 900, out: ['grain'], rate: rate(950000, 900, Kc) },
-          { id: 'sf.metals', kind: 'smelter', name: 'northern valley iron and granite tin', crew: 400, out: ['iron', 'tin'], rate: rate(65000, 400, Kc) },
+          { id: 'sf.metals', kind: 'smelter', name: 'northern valley iron', crew: 200, out: ['iron'], rate: rate(65000, 200, Kc) },   /* split from one works of 400 making both at one rate (the Sim master, 2026-12-04: a works makes one good at its craft's rate, economy.craft_rate) */
+          { id: 'sf.tin', kind: 'smelter', name: 'granite tin', crew: 200, out: ['tin'], rate: rate(65000, 200, Kc) },
           { id: 'sf.meat', kind: 'folds', name: 'heartland stock', crew: 300, out: ['meat'], rate: rate(70000, 300, Kc) },
           { id: 'sf.salt', kind: 'salt-pans', name: 'northern salt pool', crew: 200, out: ['salt'], rate: rate(45000, 200, Kc) }
         ]
@@ -938,6 +941,12 @@ var WR_TUNE = (function () {
     var hasShelf = W.settlements.some(function (s) { return s.id === 'dalab.shelf'; });
     var gone = hasShelf ? ['gate.dalab.blakhed', 'gate.dalab.nulab', 'gate.dalab.shelf'] : ['gate.dalab.blakhed', 'gate.dalab.nulab'];
     V.settlements = XV.settlements.filter(function (s) { return gone.indexOf(s.id) < 0; }).concat(W.settlements);
+    /* Shelf stands where the Great Caravan's Dalab gateway stood: the heartland behind it still sends what Shelf does not
+       make itself (wine and pearls: the gateway's pool), held at Shelf's depot (the Sim master, 2026-12-04: the join
+       dropped the pool, and the capital's wine and pearls stopped) */
+    var gw = hasShelf && XV.settlements.find(function (s) { return s.id === 'gate.dalab.shelf'; }), sh = hasShelf && V.settlements.find(function (s) { return s.id === 'dalab.shelf'; });
+    if (gw && sh) { var makes = {}; sh.works.forEach(function (w) { (w.out || []).forEach(function (g) { makes[g] = 1; }); });
+      sh.start = Object.assign({}, sh.start); Object.keys(gw.start || {}).forEach(function (g) { if (!makes[g] && !(sh.start[g] > 0)) sh.start[g] = gw.start[g]; }); }
     V.goods = Object.assign({}, W.goods, XV.goods);
     V.factions = XV.factions.concat(W.factions.filter(function (f) { return !XV.factions.some(function (g) { return g.id === f.id; }); }));
     var rel = XV.relations.slice(), has = function (a, b) { return rel.some(function (r) { return r.a === a && r.b === b; }); };

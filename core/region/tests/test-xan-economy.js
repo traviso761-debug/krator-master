@@ -139,11 +139,11 @@ const hornsCheck=C=>take(C,'horns.strongbow')>0&&take(C,'horns.stair')>0&&take(C
   'tally at Strongbow '+t(take(Y.cuts,'horns.strongbow'))+', at Stair '+t(take(Y.cuts,'horns.stair'))+'; factors: Erehwon '+t(take(Y.cuts,'horns.erehwon'))+', Qiblai '+t(take(Y.cuts,'horns.qiblai'))+', Thalaba '+t(take(Y.cuts,'horns.thalaba'))+'; the toll '+t(take(Y.cuts,'xan.citadel')));
  T.neg('a house that took nothing is caught',hornsCheck,Object.fromEntries(Object.entries(Y.cuts).map(([r,c])=>[r,{taken:Object.fromEntries(Object.entries(c.taken).filter(([k])=>!k.startsWith('horns.stair:')))}])),Y.cuts);}
 // 17. the Geomancers' oil: the concession's wells, a fifth to the Treasury by the licence, the rest out by their caravans from Qiblai
-const oilCheck=(Bk,Tr)=>{const made=Bk['geo.oilfield'].made.oil||0,lic=Object.keys(Tr).filter(r=>/^oil\.licence/.test(r)).reduce((n,r)=>n+Object.values(Tr[r].tithed||{}).reduce((m,o)=>m+(o.oil||0),0),0),out=((Tr['trade.gate.geomancers']||{}).landed||{})['skm4jjo2vl>gate.geomancers']||{};
- const ms=Bk['yuni.mission'];return{ok:made>XAN_TUNE.oil.kgYr*.8&&Math.abs(lic/made-XAN_TUNE.oil.licence)<.03&&(out.oil||0)>0&&!!ms&&!(ms.hungry.grain>0),made,lic,out:out.oil||0};};
+const oilCheck=(Bk,Tr)=>{const made=Bk['geo.oilfield'].made.petroleum||0,lic=Object.keys(Tr).filter(r=>/^oil\.licence/.test(r)).reduce((n,r)=>n+Object.values(Tr[r].tithed||{}).reduce((m,o)=>m+(o.petroleum||0),0),0),out=((Tr['trade.gate.geomancers']||{}).landed||{})['skm4jjo2vl>gate.geomancers']||{};
+ const ms=Bk['yuni.mission'];return{ok:made>XAN_TUNE.oil.kgYr*.8&&Math.abs(lic/made-XAN_TUNE.oil.licence)<.03&&(out.petroleum||0)>0&&!!ms&&!(ms.hungry.grain>0),made,lic,out:out.petroleum||0};};
 {const O=oilCheck(B,Y.trade);T.ok('the oil field, Yuni\'s mission and the Geomancers\' concession side by side: the wells, a fifth to the Treasury by the licence, the rest out by the Geomancers\' caravans from Qiblai; the mission fed',O.ok,
   'made '+t(O.made)+', the licence '+t(O.lic)+', out by the Geomancers\' caravans '+t(O.out));
- T.neg('a licence of two fifths is caught',x=>oilCheck(x.B,x.T).ok,{B,T:Object.assign({},Y.trade,{'oil.licence':{tithed:{'x':{oil:O.made*.4}}}})},{B,T:Y.trade});}
+ T.neg('a licence of two fifths is caught',x=>oilCheck(x.B,x.T).ok,{B,T:Object.assign({},Y.trade,{'oil.licence':{tithed:{'x':{petroleum:O.made*.4}}}})},{B,T:Y.trade});}
 // 18. the Rare Devisers' Godshearth expedition: the camp's sulfur, wax and rarities made only in the expedition season,
 //     landed at their house at Thalaba; the vents' sulfur out to Dalab with the Great Caravan (2026-11-16: no longer Yuni's from
 //     Thalaba). The camp's rarities come home in the summer, after the caravan has left Qiblai, so they go out the next spring
@@ -197,13 +197,13 @@ const T_ORE=XAN_TUNE.tears.camp.kgYr*30;
 // 20. the power (the owner, 2026-11-16): just enough to use the Sultanate's cuts of Yuni's oil: the Prismarchy's tenth burned
 //     in Qiblai's generator, the Sultan's licence in the large towns' (their avenues, for defence, and the richest homes);
 //     every lit town uses its power all year, and the cuts are what they should be
-const tithed=(Tr,re)=>Object.keys(Tr).filter(r=>re.test(r)).reduce((n,r)=>n+Object.values(Tr[r].tithed||{}).reduce((m,o)=>m+(o.oil||0),0),0);
+const tithed=(Tr,re)=>Object.keys(Tr).filter(r=>re.test(r)).reduce((n,r)=>n+Object.values(Tr[r].tithed||{}).reduce((m,o)=>m+(o.petroleum||0),0),0);
 const elecCheck=(Bk,Tr,made)=>{const towns=['skm4jjo2vl'].concat(Object.keys(XAN_TUNE.lit)),bad=[];let used=0;
  towns.forEach(s=>{const u=Bk[s].eaten.power||0,h=Bk[s].hungry.power||0;used+=u;if(!(u>0&&h<(u+h)*.1))bad.push(s+' '+(100*h/Math.max(1,u+h)).toFixed(0)+'% short');});
  const council=tithed(Tr,/^oil\.council$/),lic=tithed(Tr,/^oil\.licence\./);
  if(Math.abs(council/made-XAN_TUNE.oil.council)>.03)bad.push('the council\'s cut '+(council/made).toFixed(3));if(Math.abs(lic/made-XAN_TUNE.oil.licence)>.03)bad.push('the licence '+(lic/made).toFixed(3));
  return{ok:!bad.length,bad,used,council,lic,towns:towns.length};};
-{const made=B['geo.oilfield'].made.oil||0,E=elecCheck(B,Y.trade,made);
+{const made=B['geo.oilfield'].made.petroleum||0,E=elecCheck(B,Y.trade,made);
  T.ok('the power: Qiblai lit by the Prismarchy\'s cut of the oil, the large towns\' avenues and richest homes by the Sultan\'s licence, each town\'s power used all year',E.ok,
   E.bad.join(', ')||(E.towns+' towns lit, '+Math.round(E.used/1000)+' MWh used; the council\'s oil '+t(E.council)+', the licence '+t(E.lic)+' of '+t(made)));
  T.neg('a town whose generator went dry is caught',x=>elecCheck(x,Y.trade,made).ok,Object.assign({},B,{sl758m2396:{eaten:{},hungry:{power:1e5}}}),B);}
@@ -222,13 +222,13 @@ const greatCheck=(Rd,Tr)=>{const y0=XAN_TUNE.yearDay0,d=Rd.minutes/1440,arr=Rd.s
 // 22. the Order's monastery at Qiblai (the owner, 2026-11-16, a proposal): one of the council's eight great monasteries is
 //     the History Monks', and the Order takes an eighth of the council's income: of the Prismarchy's oil where it lands,
 //     and of the Sultan's grants of esteem
-const orderCheck=(C,X,Tr)=>{const oil=(C['xan.citadel:oil']||0)*0+Object.keys(C).filter(k=>k==='qb.order:oil').reduce((n,k)=>n+C[k],0),
+const orderCheck=(C,X,Tr)=>{const oil=(C['xan.citadel:oil']||0)*0+Object.keys(C).filter(k=>k==='qb.order:petroleum').reduce((n,k)=>n+C[k],0),
   landed=((Tr['oil.council']||{}).landed||{})['geo.oilfield>skm4jjo2vl']||{},est=X['esteem.qiblai.order']||{};
- const k=XAN_TUNE.orderHouse.share;return{ok:oil>0&&Math.abs(oil/Math.max(1,landed.oil||0)-k)<.03&&est.times===1,oil,landed:landed.oil||0,est};};
+ const k=XAN_TUNE.orderHouse.share;return{ok:oil>0&&Math.abs(oil/Math.max(1,landed.petroleum||0)-k)<.03&&est.times===1,oil,landed:landed.petroleum||0,est};};
 {const C=(Y.cuts['oil.council']||{taken:{}}).taken,O=orderCheck(C,Y.xfer,Y.trade);
  T.ok('the Order\'s monastery at Qiblai: an eighth of the Prismarchy\'s oil and of the Sultan\'s grants of esteem',O.ok,
   'oil to the Order '+t(O.oil)+' of '+t(O.landed)+' landed for the council; esteem '+(O.est.times||0)+'x: '+Object.entries(O.est.sent||{}).map(([g,n])=>g+' '+Math.round(n)).join(', '));
- T.neg('an Order that took a quarter is caught',x=>orderCheck(x,Y.xfer,Y.trade).ok,{'qb.order:oil':O.landed/4},C);}
+ T.neg('an Order that took a quarter is caught',x=>orderCheck(x,Y.xfer,Y.trade).ok,{'qb.order:petroleum':O.landed/4},C);}
 // 23. the Theodiga bore (the owner, 2026-11-16): the Rare Devisers salvage the Ancients' dead tunnel to Stair under their
 //     licence: scrap and rarities from a finite site, sold into Theodiga
 const boreCheck=(d,sold)=>(d.made.scrap||0)>XAN_TUNE.bore.scrap*.5&&(d.made.rarities||0)>XAN_TUNE.bore.rarities*.5&&(sold.rarities||0)>0;
@@ -293,7 +293,7 @@ const swCheck=(Bk,Tr,X)=>{const bad=[],op=(((Tr['mine.opal']||{}).landed||{})['s
  if(!((Bk['march.e'].eaten.power||0)>0))bad.push('the beacon fort dark');
  const tpIn=Object.values(((Tr['road.sw-tempest']||{}).landed||{})['sxan7r1sln>xan.tempest']||{}).reduce((n,v)=>n+v,0);   /* its first year's grain is in its stores: the road lands its salt, tea and tools */
  if(!((tp.made.grain||0)>0&&tpIn>0))bad.push('the Tempest\'s terraces or its road from Strongwall');
- if(!((tp.made.fodder||0)>0&&(tp.eaten.fodder||0)>0)||((tp.hungry||{}).fodder||0)>1)bad.push('the Tempest\'s horses unfed (its meadows\' hay)');   /* the owner, 2026-11-16: "add fodder" */
+ if(!((tp.made.fodder||0)>0&&((tp.fed||{}).fodder||0)>0)||((tp.starved||{}).fodder||0)>1)bad.push('the Tempest\'s horses unfed (its meadows\' hay)');   /* the owner, 2026-11-16: "add fodder"; its horses' hay and barley are `feeds` (fed, starved) since 2026-12-04 */
  const ct=XAN_TUNE.tears.houses.find(h=>h[0]===XAN_TUNE.tears.court);   /* G1 ("Move HQ, keep a court"): the court stays in the fort, the head house is Gihon's */
  if(!ct||ct[2]!=='sxan7r1sln'||ct[3]!==912||ct[4]!==1640)bad.push('the Tears\' court outside the fort');
  if(th[2]!=='xan.gihon')bad.push('the Tears\' head house not at Gihon');
@@ -302,8 +302,8 @@ const swCheck=(Bk,Tr,X)=>{const bad=[],op=(((Tr['mine.opal']||{}).landed||{})['s
  T.ok('Strongwall\'s W1: the mines\' opal by Lāiṭwāl\'s ferry and inward, never by Strongwall; powder at the fort, the musketeers paid, the beacon fort lit, the House of the Tempest fed, the Tears\' court inside the fort and their head house at Gihon',C.ok,
   C.bad.join(', ')||('the mines\' opal ferried to Lāiṭwāl '+Math.round(C.op*1000)/1000+' kg, at Qiblai and the capital '+Math.round(C.inward*1000)/1000+' kg; Strongbow imported opal '+Math.round((B.sfgtxw10kr.imported.opal||0)*1000)/1000+
   ', Kirstabal '+Math.round((B.sl758m2396.imported.opal||0)*1000)/1000+'; powder eaten at Strongwall '+Math.round(B.sxan7r1sln.eaten.powder||0)+' kg; pay sent '+((C.pay.sent||{}).coin||0)+', owed '+((C.pay.owed||{}).coin||0)+
-  '; the Tempest made grain '+t(C.tp.made.grain||0)+' of the '+t(C.tp.eaten.grain||0)+' it ate, hay '+t(C.tp.made.fodder||0)+' and its horses ate '+t(C.tp.eaten.fodder||0)));
- T.neg('a House of the Tempest whose horses went hungry is caught',x=>swCheck(x,Y.trade,Y.xfer).ok,Object.assign({},B,{'xan.tempest':Object.assign({},B['xan.tempest'],{hungry:Object.assign({},B['xan.tempest'].hungry||{},{fodder:1e5})})}),B);
+  '; the Tempest made grain '+t(C.tp.made.grain||0)+' of the '+t(C.tp.eaten.grain||0)+' it ate, hay '+t(C.tp.made.fodder||0)+' and its horses ate '+t((C.tp.fed||{}).fodder||0)));
+ T.neg('a House of the Tempest whose horses went hungry is caught',x=>swCheck(x,Y.trade,Y.xfer).ok,Object.assign({},B,{'xan.tempest':Object.assign({},B['xan.tempest'],{starved:Object.assign({},B['xan.tempest'].starved||{},{fodder:1e5})})}),B);
  T.neg('opal that never reached Qiblai or the capital is caught',x=>swCheck(x,Y.trade,Y.xfer).ok,Object.assign({},B,{skm4jjo2vl:Object.assign({},B.skm4jjo2vl,{imported:Object.assign({},B.skm4jjo2vl.imported,{opal:0})}),[E]:Object.assign({},B[E],{imported:Object.assign({},B[E].imported,{opal:0})})}),B);}
 // 30. L1 (settlements/lightwall/PLAN.md 4; the owner, 2026-11-16): Lāiṭwāl, the seat of Ōpal-Bhālī, fed all year; the Great
 //     Potch Line's opal and the glass shops' moonglass made; the Sultan's mines across the lake fed by its ferry; the Line a

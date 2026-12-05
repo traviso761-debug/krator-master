@@ -24,7 +24,7 @@ T.px=(px,py)=>({x:(px-1191)*2000,z:(py-1569)*2000});
 T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{unit:'kg'},fruit:{unit:'kg'},dairy:{unit:'kg'},honey:{unit:'kg'},fodder:{unit:'kg'},
  salt:{unit:'kg'},tea:{unit:'kg'},cacao:{unit:'kg'},cacaocake:{unit:'kg'},saffron:{unit:'kg'},opium:{unit:'kg',crop:'sky-poppy'},silk:{unit:'kg'},brocade:{unit:'kg'},
  timber:{unit:'kg'},charcoal:{unit:'kg'},copper:{unit:'kg'},goldore:{unit:'kg'},gold:{unit:'kg'},goldwork:{unit:'piece'},wheels:{unit:'wheel'},
- coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},oil:{unit:'kg'},
+ coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},cookingoil:{unit:'kg'},petroleum:{unit:'kg'},
  sulfur:{unit:'kg'},pottery:{unit:'kg'},mats:{unit:'kg'},wax:{unit:'kg'},rarities:{unit:'piece'},hearthseed:{unit:'kg'},power:{unit:'kWh'},powder:{unit:'kg'},
  latex:{unit:'kg',crop:'sky-poppy'}};   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
 
@@ -34,8 +34,8 @@ T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,too
  lake:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,pottery:2*D,mats:1*D,honey:.3*D},
  rural:{grain:165*D,salt:5*D,tea:.3*D,tools:.3*D},
  court:{grain:140*D,fish:25*D,fruit:25*D,salt:7*D,tea:3*D,cacao:2*D,saffron:.05*D,silk:.4*D,tools:.3*D,arms:.002*D},
- dome:{grain:120*D,fish:30*D,fruit:40*D,salt:7*D,tea:4*D,cacao:6*D,saffron:.3*D,silk:3*D,pearls:.2*D,wine:8*D,oil:6*D,honey:4*D},
- camp:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D},
+ dome:{grain:120*D,fish:30*D,fruit:40*D,salt:7*D,tea:4*D,cacao:6*D,saffron:.3*D,silk:3*D,pearls:.2*D,wine:8*D,cookingoil:6*D,honey:4*D},
+ camp:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D},   /* heavy (needs.diet_energy 1.15x): every camp spec says heavy:1 */
  shore:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,mats:1*D},   /* the Lower Xanadu Lake's villages: the lake's table without the capital's pots and honey (no Pāṭari or Hāibh on that lake) */
  fort:{grain:180*D,salt:7*D,tea:1*D,tools:.8*D,arms:.05*D,powder:2*D}};   /* powder (the owner, 2026-11-16: "enough gunpowder for a few cannon but musketeers are mostly hired from the north"): drill and the guns' proof, 2 kg a head a year (settlements/strongwall/PLAN.md, W1) */
 /* the year (core/clock's 365 days; windows [from, to] in year days, 77-sim-6-season.js). The Vale is Cfa at about +25 °C:
@@ -98,7 +98,7 @@ T.lake=[
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',846.075,1508.493,304],   /* at the cove's head; the Station Watch on the summit (845.05,1504.35) */
+T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
  ['great-isle-west','Wesṭ-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
  ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īsṭ-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
@@ -232,14 +232,14 @@ T.startDays=T.clockDay(T.calendar.windows.harvest[1])+30;
    exports, Shelf holds the goods Dalab sends. (A round buys at each stop only what the next one wants, and a town that
    eats a good keeps it, so the exports load at the capital, where the roads gather them, as the old gateway did) */
 T.gateways=[
- {id:'gate.iziz',name:'Iziz (by the Catch, the Twins and Strongbow)',entry:'sfgtxw10kr',side:'south',days:64,carriers:8,cap:40000,out:['goldwork','cacao','opium','tea','silk','wheels'],in:['salt','iron','arms','pearls','oil','powder']},
+ {id:'gate.iziz',name:'Iziz (by the Catch, the Twins and Strongbow)',entry:'sfgtxw10kr',side:'south',days:64,carriers:8,cap:40000,out:['goldwork','cacao','opium','tea','silk','wheels'],in:['salt','iron','arms','pearls','cookingoil','powder']},
  {id:'gate.dasri',name:'The Dasri (by the Catch oases and Stair)',entry:'sfgtxw10kr',side:'south',days:22,carriers:6,cap:30000,out:['cacao','tea','silk','opium'],in:['salt']},
- {id:'gate.yuni',name:'Yuni (from the north-east by the Geomancers\' road, to Qiblai)',entry:'skm4jjo2vl',side:'south',days:48,carriers:10,cap:20000,out:['goldwork','saffron','brocade','opal','moonglass','silk'],in:['salt','iron','arms','wine','oil','powder']},
+ {id:'gate.yuni',name:'Yuni (from the north-east by the Geomancers\' road, to Qiblai)',entry:'skm4jjo2vl',side:'south',days:48,carriers:10,cap:20000,out:['goldwork','saffron','brocade','opal','moonglass','silk'],in:['salt','iron','arms','wine','cookingoil','powder']},
  {id:'gate.dalab',name:'Dalab (the Annual Great Caravan: south Dalab in summer, Xanadu in winter)',entry:'s57bkv9741',side:'north',round:true,days:52,carriers:1,cap:900000,
   dalab:[['gate.dalab.blakhed','Blakhed (south Dalab: the rim\'s market town)'],['gate.dalab.nulab','Nulab (south Dalab)'],['gate.dalab.shelf','Shelf (south Dalab)']],
   winter:['s57bkv9741','s4zvgepuru','skm4jjo2vl'],
   out:['cacao','cacaocake','saffron','opium','tea','brocade','silk','sulfur','wax','rarities','hearthseed'],in:['salt','iron','wine','pearls']},
- {id:'gate.geomancers',name:'The Geomancers (their oil caravans from Locus, stopping at Qiblai)',entry:'skm4jjo2vl',side:'oil',days:40,carriers:4,cap:30000,out:['oil','wheels','cacao'],in:['iron','tools']}];
+ {id:'gate.geomancers',name:'The Geomancers (their oil caravans from Locus, stopping at Qiblai)',entry:'skm4jjo2vl',side:'oil',days:40,carriers:4,cap:30000,out:['petroleum','wheels','cacao'],in:['iron','tools']}];
 /* X2: the Geomancers' concession on Qiblai's oil field (about 6 km from the city; the region's oil marker within its reach) */
 T.oil={px:[925,1598],people:300,kgYr:400000,licence:.2,council:.1};
 /* THE ORDER'S MONASTERY (the owner, 2026-11-16, a proposal: "one of the monasteries of Qiblai (and therefore of the
@@ -346,8 +346,8 @@ T.horns={tally:.04,margin:.03,houses:[
  ['horns.theodiga','The Two Horns\' factor house, Theodiga','s4zvgepuru',908,1534,20],['horns.kirstabal','The Two Horns\' factor house, Kirstabal','sl758m2396',989,1599,20],
  ['horns.pher','The Two Horns\' factor house, Phēr','xan.pher',843,1490,20],['horns.thalaba','The Two Horns\' factor house, Thalaba','xan.thalaba',839,1463,20]]};
 T.toll=.05;   /* the Sultan's toll at the Strongbow lift, on what the Catch caravans land there */
-T.gatePool={salt:1e7,iron:1e6,arms:1e5,pearls:1e4,wine:1e6,oil:1e6,tools:1e5,powder:1e5};
-T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,opal:.9,moonglass:12,wheels:3,oil:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
+T.gatePool={salt:1e7,iron:1e6,arms:1e5,pearls:1e4,wine:1e6,cookingoil:1e6,tools:1e5,powder:1e5};
+T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
 /* THE DUES: a fixed yearly bill each province's seat sends the Treasury after the harvest (the Chancellor's assessment,
    bound by tradition, never answering a bad year); Qiblai's grant of fealty and the Sultan's grants of esteem */
 T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800},s4zvgepuru:{grain:90000,saffron:60,tea:1500,silk:600},
@@ -361,7 +361,7 @@ T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's ca
  assay:{in:{goldore:30},out:{gold:1},hours:20},goldsmith:{in:{gold:.1},out:{goldwork:1},hours:600},mint:{in:{gold:1},out:{coin:250},hours:12},
  wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2},out:{brocade:1},hours:110},
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
- dynamo:{in:{oil:1},out:{power:3}},
+ dynamo:{in:{petroleum:1},out:{power:3}},
  latex:{in:{latex:1.25},out:{opium:1},hours:2}};   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
 T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' ore (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
@@ -379,8 +379,13 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  const crewOf=(n,cap)=>Math.min(cap,Math.round(n*.45));
  const bump=(seat,kg)=>{need[seat]=(need[seat]||0)+kg;};
  /* ---- THE TOWNS: their markets first (a road lands in a settlement's first work) */
+ /* a town's stores at the year's opening (the fall): T.startDays of every good it eats, as of its grain, since its
+    seasonal goods (the cacao and silk windows) and the long caravans' imports first come in after the harvest, as the
+    grain does (the Sim master, 2026-12-04: until then only grain was stored, and a town eating cacao, silk, wine or cooking oil
+    went without for the year's first months); salt, tea, tools and fish as before */
+ const stores=(diet,people)=>Object.fromEntries(Object.keys(T.diet[diet]).map(g=>[g,Math.round(T.diet[diet][g]*people*T.startDays)]));
  const town=(id,name,px,py,people,diet,works,o2)=>{const p=at(px,py);const s=add(Object.assign({id,name,faction:'xanadu',people,x:p.x,z:p.z,eats:eats(diet),keepDays:20,
-  start:{grain:Math.round(eatYr(diet,people)*T.startDays/yr),salt:Math.round(people*6*.4),tea:people,tools:people*.3,fish:Math.round(people*(T.diet[diet].fish||0)*yr*.1)},
+  start:Object.assign(stores(diet,people),{grain:Math.round(eatYr(diet,people)*T.startDays/yr),salt:Math.round(people*6*.4),tea:people,tools:people*.3,fish:Math.round(people*(T.diet[diet].fish||0)*yr*.1)}),
   works:[{id:id+'.market',kind:'market',name:'the market and its warehouses',crew:20,out:[],rate:0}].concat(works||[])},o2||{}));seats[id]=s;
   bump(o2&&o2.feeder||id,eatYr(diet,people));return s;};   /* a town fed by another (the court and the Dome by the capital, Strongbow by Kirstabal) counts on its feeder's grain */
  const E=town('s57bkv9741','Erehwon',841,1517,25000,'city',[   /* on the new lake's south shore (5f659c054; was 806,1516) */
@@ -441,7 +446,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   town(Tb.id,Tb.name,Tb.px[0],Tb.px[1],Tb.people,'town',[{id:'tb.sulfur',kind:'sulfur-works',name:'the spillway\'s sulfur diggings',crew:c,out:['sulfur'],rate:rate(Tb.make.sulfur,c)},
    {id:'tb.terraces',kind:'terraces',name:'the terraces on the bench',crew:tc,out:['grain'],rate:rate(eatYr('town',Tb.people)*Tb.terraces,tc,win('harvest')),season:'harvest'}],{parent:'xan.pher',feeder:'xan.pher'});}
  /* the work camps on the March */
- const mine=(id,name,px,py,people,parent,out,kgYr)=>{const p=at(px,py);seats[id]=add({id,name,faction:'xanadu',parent,people,x:p.x,z:p.z,eats:eats('camp'),keepDays:10,
+ const mine=(id,name,px,py,people,parent,out,kgYr)=>{const p=at(px,py);seats[id]=add({id,name,faction:'xanadu',parent,people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:10,
   start:{grain:Math.round(eatYr('camp',people)*T.startDays/yr),salt:people*2,tea:people*.3,tools:people*.4},works:[{id:id+'.works',kind:'adit',name,crew:Math.round(people*.8),out:[out],rate:rate(kgYr,Math.round(people*.8)),site:T.field(out==='goldore'?'lode':'opal-diggings',kgYr,T.fieldYears)}]});bump(parent,eatYr('camp',people));};   /* the camps' grain counts on their parent's (L1: the opal mines on Lāiṭwāl's) */
  mine('smgxtultfq','Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)',911,1665,950,'sxan7r1sln','goldore',T.mine.goldore);   /* the name: the owner, 2026-11-22 (settlements/xanadu/WORKS-PLAN.md W5; the pin's rename waits for the scale model's queue) */
  mine('sjuarjbku0','Opal Valley Mines (the Sultan\'s factor)',1038,1662,850,'slaitwal0001','opal',T.mine.opal);   /* Lāiṭwāl's works village across the lake (L1); its opal ferried to Lāiṭwāl (the owner, 2026-11-16: "Ferry to laitwal", over W1's "opal goes to Strongbow first") */
@@ -458,8 +463,8 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
    {id:'tp.meadows',kind:'meadows',name:'the hay meadows on the crest',crew:H.meadowCrew,out:['fodder'],rate:rate(hayYr,H.meadowCrew,win('summer-pasture')),season:'summer-pasture'}],
    {parent:'sxan7r1sln',feeder:'sxan7r1sln',keepDays:30,state:'kept'});
   delete s.eats.powder;s.start.arms=30;bump('sxan7r1sln',-terr);   /* a year of arms in its armoury */
-  s.eats.fodder=hayDay/Tm.people;s.start.fodder=Math.round(hayDay*H.barnDays);   /* the stabled horses' hay, a share a head, the barns full at the start */
-  s.eats.grain+=barleyYr/yr/Tm.people;bump('sxan7r1sln',barleyYr);}   /* their barley, averaged over the year, from Strongwall with the grain */
+  s.feeds={fodder:hayDay,grain:barleyYr/yr};s.start.fodder=Math.round(hayDay*H.barnDays);   /* the stabled horses' hay and barley (averaged over the year) are their feed, not the monks' food (needs.diet_energy; `eats` until 2026-12-04); the barns full at the start */
+ bump('sxan7r1sln',barleyYr);}   /* their barley, averaged over the year, from Strongwall with the grain */
  /* B4: the Order of the Beacon's head house beside the beacon fort (settlements/beacon/PLAN.md section 5): the fort diet
     less arms and powder, its terraces two fifths of its grain, the rest from the capital on the fort's road */
  {const Bc=T.beacon,F=S.find(q=>q.id===Bc.fort),tc=Math.round(Bc.people*.3),terr=eatYr('fort',Bc.people)*Bc.terraces;
@@ -601,7 +606,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  road('road.sw-er','sxan7r1sln','s57bkv9741',404,'road',{sxan7r1sln:['copper'],s57bkv9741:['salt','tools','arms']},{carriers:3,expect:{s57bkv9741:{copper:10}}});
  /* the capital feeds its court and its Dome; the court sends its court mint's coin back to the market */
  road('road.er-cit','s57bkv9741','xan.citadel',1,'road',{s57bkv9741:['grain','fish','fruit','salt','tea','cacao','saffron','silk','tools','arms','gold'],'xan.citadel':['coin']},{carriers:4,want:20,expect:{'xan.citadel':{gold:.1}}});
- road('road.er-dome','s57bkv9741','xan.dome',1,'road',{s57bkv9741:['grain','fish','fruit','salt','tea','cacao','saffron','silk','pearls','wine','oil','honey']},{carriers:2,want:20});
+ road('road.er-dome','s57bkv9741','xan.dome',1,'road',{s57bkv9741:['grain','fish','fruit','salt','tea','cacao','saffron','silk','pearls','wine','cookingoil','honey'],'xan.dome':[]},{carriers:2,want:20});   /* the Dome sends nothing back (with no list of its own it loaded every good the capital wanted: its stored honey and cacao went back up the road, the Sim master 2026-12-04) */
  /* ---- THE PROVINCES' COUNTRYSIDES: the bulk district of each, tithing grain and its land's goods to its seat */
  const named={};T.lake.forEach(L=>{named[L.prov]=(named[L.prov]||0)+L.people;});T.islands.forEach(I=>{named.p1=(named.p1||0)+I.people;});
  T.lowerLake.forEach(L=>{named.p5=(named.p5||0)+L.people;});T.ksRing.concat(T.ghRing).forEach(r=>{named.p5=(named.p5||0)+r[5];});   /* K1, G1 */
@@ -652,7 +657,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
    R.push({id:'caravan.great',stops,minutes:G.days*1440,carriers:G.carriers,cap:G.cap,keep:20,want:365,goods,expect});G._stops=stops;return;}
   offMap(G.id,G.name,pool(G));
   R.push({id:'trade.'+G.id,from:G.id,to:G.entry,minutes:G.days*1440,carriers:G.carriers,stagger:Math.round(G.days*1440/G.carriers),cap:G.cap,keep:20,want:Math.max(60,G.days*2),
-   goods:{[G.entry]:G.out,[G.id]:G.in},expect:{[G.id]:exp,[G.entry]:{iron:30,arms:.5,pearls:.06,wine:3,oil:2,powder:.5}}});});
+   goods:{[G.entry]:G.out,[G.id]:G.in},expect:{[G.id]:exp,[G.entry]:{iron:30,arms:.5,pearls:.06,wine:3,cookingoil:2,powder:.5}}});});
  /* the staging towns gather their gateways' goods from behind them: Strongbow from Kirstabal from Qiblai, Thalaba from Phēr
     from the capital (a road for goods beside Thalaba's tithe road, which carries nothing for want out of Thalaba) */
  const takeAt=entry=>{const e={};T.gateways.filter(G=>G.entry===entry).forEach(G=>{for(const g in G._exp)e[g]=(e[g]||0)+G._exp[g];});return e;};
@@ -697,24 +702,27 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     Qiblai's field as Yuni's mission (the owner: "the yuni mission/oilfield near town"): a fifth of the oil to the Sultan by
     the licence and a tenth to the Prismarchy, both burned for power (THE POWER, above), the rest to Qiblai's market, where
     their own caravans stop for it and trade (a gateway entering at Qiblai) */
- {const p=at(T.oil.px[0],T.oil.px[1]);add({id:'geo.oilfield',name:'The Geomancers\' concession (Qiblai\'s oil field, beside Yuni\'s mission)',faction:'geomancer',parent:'skm4jjo2vl',people:T.oil.people,x:p.x,z:p.z,eats:eats('camp'),keepDays:20,
+ {const p=at(T.oil.px[0],T.oil.px[1]);add({id:'geo.oilfield',name:'The Geomancers\' concession (Qiblai\'s oil field, beside Yuni\'s mission)',faction:'geomancer',parent:'skm4jjo2vl',people:T.oil.people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:20,
    start:{grain:Math.round(eatYr('camp',T.oil.people)*T.startDays/yr),salt:T.oil.people*2,tea:60,tools:120},
-   works:[{id:'geo.wells',kind:'pumpjacks',name:'the wells and the still-house',crew:Math.round(T.oil.people*.7),out:['oil'],rate:rate(T.oil.kgYr,Math.round(T.oil.people*.7))},
+   works:[{id:'geo.wells',kind:'pumpjacks',name:'the wells and the still-house',crew:Math.round(T.oil.people*.7),out:['petroleum'],rate:rate(T.oil.kgYr,Math.round(T.oil.people*.7))},
   ]});
   bump('skm4jjo2vl',eatYr('camp',T.oil.people));
   /* the generators: a town's cut of the oil burned all year, its power used by the town (Qiblai's avenues and all but its
      poor quarters; elsewhere the avenues and the richest homes) */
   const dynamo=(town,kgYr)=>{const s=S.find(q=>q.id===town);if(!s)return;const k=s.scale==null?K:s.scale,kWh=T.chain.dynamo.out.power;
-   s.works.push({id:town+'.dynamo',kind:'dynamo',name:'the generator (the Geomancers\' make, on an Ancient engine)',crew:k,batch:{in:{oil:1},out:{power:kWh},hours:12*k/(kgYr/yr)}});
-   s.eats=Object.assign({},s.eats,{power:kgYr*kWh/yr/s.people});s.start=Object.assign({},s.start,{power:Math.round(kgYr*kWh/yr*5),oil:Math.round((s.start.oil||0)+kgYr/yr*10)});};
+   s.works.push({id:town+'.dynamo',kind:'dynamo',name:'the generator (the Geomancers\' make, on an Ancient engine)',crew:k,batch:{in:{petroleum:1},out:{power:kWh},hours:12*k/(kgYr/yr)}});
+   s.eats=Object.assign({},s.eats,{power:kgYr*kWh/yr/s.people});s.start=Object.assign({},s.start,{power:Math.round(kgYr*kWh/yr*5),petroleum:Math.round((s.start.petroleum||0)+kgYr/yr*10)});};
   const oilYr=T.oil.kgYr;dynamo('skm4jjo2vl',oilYr*T.oil.council);
-  R.push({id:'oil.qiblai',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:30000,carriers:2,share:{'geo.oilfield':{oil:1-T.oil.licence-T.oil.council}},goods:{skm4jjo2vl:['grain','salt','tea','tools']}});
-  R.push({id:'oil.council',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:10000,carriers:1,share:{'geo.oilfield':{oil:T.oil.council}},goods:{skm4jjo2vl:[]}});   /* the Prismarchy's cut */
+  R.push({id:'oil.qiblai',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:30000,carriers:2,share:{'geo.oilfield':{petroleum:1-T.oil.licence-T.oil.council}},goods:{skm4jjo2vl:['grain','salt','tea','tools']}});
+  R.push({id:'oil.council',from:'geo.oilfield',to:'skm4jjo2vl',minutes:Math.round(12/25*1440),cap:10000,carriers:1,share:{'geo.oilfield':{petroleum:T.oil.council}},goods:{skm4jjo2vl:[]}});   /* the Prismarchy's cut */
   /* the Sultan's licence, by the Treasury's tankers straight to the large towns' generators */
   Object.keys(T.lit).forEach(town=>{const a=S.find(q=>q.id==='geo.oilfield'),b=S.find(q=>q.id===town);if(!b)return;const km=Math.hypot(a.x-b.x,a.z-b.z)/1000*1.3;
    dynamo(town,oilYr*T.oil.licence*T.lit[town]);
-   R.push({id:'oil.licence.'+town,from:'geo.oilfield',to:town,minutes:Math.round(km/25*1440)+60,cap:10000,carriers:2,share:{'geo.oilfield':{oil:T.oil.licence*T.lit[town]}},goods:{[town]:[]}});});
-  addExpect(addGoods('road.er-qb','skm4jjo2vl',['oil']),'s57bkv9741',{oil:6});}
+   R.push({id:'oil.licence.'+town,from:'geo.oilfield',to:town,minutes:Math.round(km/25*1440)+60,cap:10000,carriers:2,share:{'geo.oilfield':{petroleum:T.oil.licence*T.lit[town]}},goods:{[town]:[]}});});
+  /* cooking oil (`cookingoil`, the gates' imports landed at Qiblai) up the road to the capital for the Dome; the wells'
+     crude is `petroleum` (one good, `oil`, was both until 2026-12-04, and the capital's generator burned the Dome's oil;
+     the owner: split into petroleum and cooking oil, for disambiguation) */
+  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});}
  /* ---- X2: THE MERCHANT HOUSES: a house is a settlement of its faction beside its town, a counting house with no make,
     that sells what it holds back into its town by want (the road's expect names what the town takes from it) */
  const house=faction=>([id,name,parent,px,py,people],expect)=>{const p=at(px,py);add({id,name,faction,parent,people,x:p.x,z:p.z,eats:eats('town'),keepDays:10,
@@ -764,7 +772,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   /* a Godshearth camp: its works in the expedition season, its grain bumped onto Thalaba and sent up from there, 95 % of its
      make home to its house, the Sultan's share cut where it lands (a cut a share: `T.haul`'s goods, then the rest) */
   const camp=(Xp,road,supply,kind,why)=>{const p=at(Xp.px[0],Xp.px[1]),gs=Object.keys(Xp.make),crew=Math.round(Xp.people*.4);
-   add({id:Xp.id,name:Xp.name,faction:Xp.faction,parent:Xp.home,people:Xp.people,x:p.x,z:p.z,eats:eats('camp'),keepDays:20,
+   add({id:Xp.id,name:Xp.name,faction:Xp.faction,parent:Xp.home,people:Xp.people,x:p.x,z:p.z,heavy:1,eats:eats('camp'),keepDays:20,
     start:{grain:Math.round(eatYr('camp',Xp.people)*T.startDays/yr),salt:Xp.people*2,tea:30,tools:60},
     works:gs.map(g=>({id:Xp.id+'.'+g,kind:g+'-'+kind,name:'the vents\' '+g,crew,out:[g],rate:rate(Xp.make[g],crew,win('expedition')),season:'expedition'}))});
    bump(TB,eatYr('camp',Xp.people));
@@ -786,7 +794,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     buying its stores in the town; the camp's home is the court (T.tears.court) */
  {const Tg=T.tears,C=Tg.camp,p=at(C.px[0],C.px[1]),home=Tg.court,crew=Math.round(C.people*.6),ore=C.kgYr*30;
   Tg.houses.forEach(h=>house('tears')(h));
-  add({id:C.id,name:C.name,faction:'tears',parent:home,people:C.people,x:p.x,z:p.z,eats:Object.assign(eats('camp'),{arms:.0005}),keepDays:45,
+  add({id:C.id,name:C.name,faction:'tears',parent:home,people:C.people,x:p.x,z:p.z,heavy:1,eats:Object.assign(eats('camp'),{arms:.0005}),keepDays:45,
    start:{grain:Math.round(eatYr('camp',C.people)*T.startDays/yr),salt:C.people*2,tea:30,tools:60,arms:40},
    works:[{id:C.id+'.diggings',kind:'adit',name:'the prospectors\' diggings',crew,out:['goldore'],rate:rate(ore,crew,win('rift-season')),season:'rift-season',site:T.field('lode',ore,C.years)}]});
   bump('sxan7r1sln',eatYr('camp',C.people));
@@ -851,6 +859,14 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  T._salt={all,south,north};
  /* W1: the powder the gateways bring travels with the arms, on every road that carries them (settlements/strongwall/PLAN.md) */
  R.forEach(r=>{if(!r.goods)return;for(const k in r.goods){const L=r.goods[k];if(L&&L.indexOf('arms')>=0&&L.indexOf('powder')<0)L.push('powder');}});
+ /* a feeder's want carries the towns it feeds (the Sim master, 2026-12-04): a road loads only what its receiver wants, and a
+    town wants what it eats, so the court's and the Dome's wine, pearls, cooking oil, silk and cacao were asked of the capital's
+    roads only by hand-set floors (the Great Caravan's wine 3 a day against the Dome's 5.7). On every road that brings a
+    good to a feeder, its expect there is at least the feeder's own eating of it and its fed towns' (grain is `bump`'s) */
+ {const fed={};S.forEach(t=>{if(!t.feeder||t.feeder===t.id)return;Object.keys(t.eats||{}).forEach(g=>{if(g==='grain')return;const f=fed[t.feeder]||(fed[t.feeder]={});f[g]=(f[g]||0)+t.eats[g]*t.people;});});
+  Object.keys(fed).forEach(F=>{const own=S.find(t=>t.id===F)||{eats:{},people:0},want={};Object.keys(fed[F]).forEach(g=>{want[g]=fed[F][g]+((own.eats||{})[g]||0)*own.people;});
+   R.forEach(r=>{const st=r.stops||[r.from,r.to];if(st.indexOf(F)<0||!r.goods)return;
+    Object.keys(want).forEach(g=>{if(!st.some(k=>k!==F&&(r.goods[k]||[]).indexOf(g)>=0))return;r.expect=r.expect||{};const e=r.expect[F]=r.expect[F]||{};e[g]=Math.max(e[g]||0,want[g]);});});});}
  /* ---- THE DUES AND THE GRANTS */
  const tr=[];Object.keys(T.dues.bills).forEach(s=>tr.push({id:'dues.'+s,from:s,to:'xan.citadel',goods:T.dues.bills[s],first:T.dues.day,every:365}));
  tr.push({id:'fealty.qiblai',from:T.dues.fealty.from,to:'xan.citadel',goods:T.dues.fealty.goods,first:T.dues.fealty.day,every:365});

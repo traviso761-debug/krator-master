@@ -57,16 +57,17 @@ T.goods={grain:{unit:'kg'},salt:{unit:'kg'},tea:{unit:'kg'},tools:{unit:'kg'},wa
  meat:{unit:'kg'},dairy:{unit:'kg'},beasts:{unit:'ea'},wool:{unit:'kg'}};
 /* a person's day. The floor is hot and salt: everyone drinks hard (the Bowl's extreme is +47 degC at 1.83 atm,
    biomes/sedesert/PLAN-BOWL.md section 1), and salt is the one thing nobody here lacks */
-T.diet={city:{grain:200*D,salt:8*D,tea:2*D,tools:1.5*D,cloth:.4*D,meat:44*D,dairy:55*D,water:18},
- town:{grain:190*D,salt:8*D,tea:1.5*D,tools:.8*D,cloth:.3*D,meat:36*D,dairy:44*D,water:16},
- works:{grain:200*D,salt:8*D,tea:1*D,tools:1.5*D,meat:36*D,water:20},        /* the rakers: the hardest work on the floor */
- village:{grain:175*D,salt:7*D,tea:1*D,tools:.5*D,meat:30*D,dairy:40*D,water:14},
- ruin:{grain:180*D,salt:7*D,tea:1*D,tools:.8*D,water:14},
+T.diet={city:{grain:126*D,salt:8*D,tea:2*D,tools:1.5*D,cloth:.4*D,meat:44*D,dairy:55*D,water:18},
+ town:{grain:133*D,salt:8*D,tea:1.5*D,tools:.8*D,cloth:.3*D,meat:36*D,dairy:44*D,water:16},
+ works:{grain:166*D,salt:8*D,tea:1*D,tools:1.5*D,meat:36*D,water:20},        /* the rakers: the hardest work on the floor */
+ village:{grain:138*D,salt:7*D,tea:1*D,tools:.5*D,meat:30*D,dairy:40*D,water:14},
+ ruin:{grain:165*D,salt:7*D,tea:1*D,tools:.8*D,water:14},
  /* a band's day on the move: it eats its own herd's meat and milk and buys its bread, which is the trade with Jabal */
  band:{grain:150*D,salt:9*D,tea:1*D,meat:80*D,dairy:70*D,water:16}};
 /* the year (year day 0 is Xanadu's clock's 259, as CATCH_TUNE's): the pans are raked in the cool months, as the Catch's
    are; Mantis's pocket takes the monsoon (1,553 mm, the one wet place on a hot-desert shore); and the floor's high
    summer is too hot to work at all, which no other tune in the repo has had to say */
+T.heavy={works:1,band:1}; /* needs.diet_energy (the Sim master, 2026-12-04): grain sets the row on the rule, base 165 kg less what its meat and dairy give; heavy rows 1.15x */
 T.calendar={windows:{pans:[300,90],monsoon:[150,240],deadheat:[20,70]}};
 T.yearDay0=259;
 /* THE OUTDOOR HEAT TURN (the owner, 2026-11-29: "add the outdoor heat turn"; openworld/catch-bowl/PLAN-BLUEPRINTS.md
@@ -245,7 +246,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
   if(P.well)start.water=P.well[0]*3;
   if(P.fodder)start.fodder=P.fodder*10;
   if(P.serai){start.water=(start.water||0)+P.serai[0]*3;start.fodder=(start.fodder||0)+P.serai[1]*10;}
-  return{id:P.id,name:P.name,faction:P.faction,people:n,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};});
+  return{id:P.id,name:P.name,faction:P.faction,people:n,heavy:T.heavy[P.kind]||0,x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:20,start,works};});
  /* THE HINTERLANDS (the owner, 2026-11-24: Mantis and Arcbeam are "+ hinterlands"). A town's countryside is a
     settlement of its own at a coarser scale, as XAN_TUNE's countrysides are: it farms, sends its make down the lanes to
     the town, and is fed back what it does not grow. Placed 12 km out so it is clearly the town's ring and not the town */
@@ -282,7 +283,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
   works.push({id:b.id+'.breed',kind:'breaking-pen',name:'the young beasts broken for the Train',crew:2,out:['beasts'],
    rate:rate(Math.round(stock/N.breedPer),2)});
   const start={};Object.keys(diet).forEach(g=>{start[g]=Math.ceil(c.pop*diet[g]*days);});
-  BANDS.push({id:b.id,name:b.name+' (a Dasri band of the Bowl)',faction:'jabal',parent:'sa5o6dvjdv',people:c.pop,
+  BANDS.push({id:b.id,name:b.name+' (a Dasri band of the Bowl)',faction:'jabal',parent:'sa5o6dvjdv',people:c.pop,heavy:T.heavy.band,
    x:p.x,z:p.z,scale:K,eats:Object.assign({},diet),keepDays:N.keep,start,works,band:b,
    reserve:{grain:Math.round(c.pop*diet.grain*(N.keep+5)),salt:Math.round(c.pop*diet.salt*(N.keep+5))}});
   BR.push({id:'home.'+b.id,from:b.id,to:'sa5o6dvjdv',minutes:Math.max(240,Math.round(Math.hypot(p.x-T.px(1225,1149).x,p.z-T.px(1225,1149).z)/1000*T.winding/T.speed*1440)),

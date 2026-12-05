@@ -41,7 +41,7 @@ var EHIGHLANDS_TUNE = (function () {
     guari_capital: { grain: 175 * D, cheese: 8 * D, salt: 6 * D, charcoal: 28 * D, tea: 2.2 * D, tools: 0.7 * D, cloth: 1.5 * D, honey: 1.0 * D, almanacs: 0.4 * D, water: 10 },
     guari_town:    { grain: 170 * D, cheese: 6 * D, salt: 6 * D, charcoal: 22 * D, tea: 1.8 * D, tools: 0.6 * D, cloth: 1.2 * D, honey: 0.6 * D, water: 9 },
     umapampa_holy: { grain: 165 * D, cheese: 10 * D, salt: 5.5 * D, charcoal: 26 * D, tea: 2.8 * D, tools: 0.5 * D, cloth: 1.4 * D, honey: 1.2 * D, water: 10 },
-    viejo_forest:  { grain: 160 * D, cheese: 5 * D, salt: 5.5 * D, charcoal: 10 * D, tools: 0.6 * D, cloth: 1.1 * D, oil: 0, water: 10 },
+    viejo_forest:  { grain: 160 * D, cheese: 5 * D, salt: 5.5 * D, charcoal: 10 * D, tools: 0.6 * D, cloth: 1.1 * D, cookingoil: 0, water: 10 },
     talei_seat:    { grain: 162 * D, cheese: 16 * D, salt: 6 * D, charcoal: 16 * D, tea: 1.2 * D, tools: 0.8 * D, cloth: 1.1 * D, spirits: 2.5 * D, water: 10 },
     talei_village: { grain: 160 * D, cheese: 18 * D, salt: 6 * D, charcoal: 14 * D, tea: 1.0 * D, tools: 0.7 * D, cloth: 1.0 * D, spirits: 2.0 * D, water: 9 },
   };
@@ -284,7 +284,7 @@ var EHIGHLANDS_TUNE = (function () {
       });
 
       // Avoid consuming goods with 0 diet entry
-      delete diet.oil;
+      delete diet.cookingoil;
       const spec = {
         id: P.id, name: P.name, faction: P.faction, people: P.people,
         x: p.x, z: p.z, scale: sc, eats: diet, keepDays: 20, start: start, works: works,

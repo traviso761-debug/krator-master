@@ -29,10 +29,13 @@ T.goods={grain:{unit:'kg',crops:['frostoat','emmer','basin-amaranth','helix-bean
 const D=1/365;   /* a year's kilos a day */
 T.diet={house:{grain:180*.8*D,dairy:180*.2*D,salt:5*D,tea:2*D,tools:.4*D},
  village:{grain:165*D,salt:5*D,tea:1*D,tools:.4*D},
- herders:{grain:110*D,dairy:70*D,salt:6*D,tea:2*D,tools:.3*D},
- rift:{grain:120*D,dairy:62*D,salt:5*D,tea:2*D,tools:.4*D},
- hospice:{grain:180*D,salt:5*D,tea:2*D,tools:.4*D}};
+ herders:{grain:152*D,dairy:70*D,salt:6*D,tea:2*D,tools:.3*D},
+ rift:{grain:153*D,dairy:62*D,salt:5*D,tea:2*D,tools:.4*D},
+ hospice:{grain:180*D,salt:5*D,tea:2*D,tools:.4*D}};   /* herders and rift: grain on needs.diet_energy (the Sim master, 2026-12-04), 165 kg less their dairy's 13 and 12 */
 T.farm={inCropHa:1.5,yieldTHa:1.3,seed:1/6,tithe:2/3,startDays:140};
+/* the High Rift's fields, land a household over the ring's (1.9 and 1.3 until 2026-12-04): sized to feed the rift's houses at
+   their need (needs.diet_energy: the rift and herders rows' grain went 120 and 110 to 153 and 152 kg, about 25 t a year more) */
+T.beckLand=2.37;T.grangeLand=1.4;
 T.herd={dairyKgDay:.32,summer:1.4,winter:.6,ringAnimals:380,beckAnimals:400};   /* the herds sized to the diets' dairy (2026-11-12: a
    three-year run left Longsong a fifth short of its dairy with 300 head a village, the gjar short with 280 yaks) */
 T.crafts={
@@ -90,11 +93,11 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?10:o.scale,yr=365,win=w=>{c
   works:[{id:'gj.listening',kind:'listening-hall',name:'the listening hall and its scribes',crew:120,out:['paper'],rate:0},
    {id:'gj.bindery',kind:'bindery',name:'the bindery (upkeep)',crew:6,batch:{in:{paper:1},out:{books:.2},hours:30}}]});
  farmV(bf,1,'gj.beck','ssinggjar01','rift-harvest');
- const BF=S[S.length-1];BF.eats=eats('rift');BF.works[0].crew=Math.round(bf.census.pop*.6);BF.works[0].rate=rate(bf.census.households*T.netKgHH(.75)*1.9,BF.works[0].crew,win('rift-harvest'));
+ const BF=S[S.length-1];BF.eats=eats('rift');BF.works[0].crew=Math.round(bf.census.pop*.6);BF.works[0].rate=rate(bf.census.households*T.netKgHH(.75)*T.beckLand,BF.works[0].crew,win('rift-harvest'));
  BF.works.push({id:'gj.beck.yaks',kind:'byre',name:'the yak herd on the plateau\'s tussock',crew:10,herd:{out:['dairy'],rate:T.herd.dairyKgDay/24,animals:T.herd.beckAnimals,seasonRate:{summer:T.herd.summer,winter:T.herd.winter}},
   pasture:{id:'gj.beck.pasture',window:'summer-pasture'}});
  /* the beck's tithe: its surplus over its own table, as the ring's (2026-11-12: a fixed .78 starved the fields once they grew to 180) */
- const bfMade=bf.census.households*T.netKgHH(.75)*1.9,bfOwn=bf.census.pop*T.diet.rift.grain*365,bfShare=Math.max(0,Math.min(.85,(bfMade-bfOwn)*.95/bfMade));
+ const bfMade=bf.census.households*T.netKgHH(.75)*T.beckLand,bfOwn=bf.census.pop*T.diet.rift.grain*365,bfShare=Math.max(0,Math.min(.85,(bfMade-bfOwn)*.95/bfMade));
  R.push({id:'tithe.gj.beck',from:'gj.beck',to:'ssinggjar01',minutes:240,cap:30000,share:{'gj.beck':{grain:bfShare,dairy:.6}},goods:{ssinggjar01:['salt','tea','tools']}});
  S.push({id:'gj.vein',name:vc.name,faction:'order',parent:'ssinggjar01',people:vc.census.pop,x:vc.site.x,z:vc.site.z,eats:eats('rift'),
   start:{grain:Math.round(vc.census.pop*T.diet.rift.grain*90),dairy:500,salt:100,tea:30,tools:30},
@@ -105,7 +108,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?10:o.scale,yr=365,win=w=>{c
  S.push({id:'smirrorgrange01',name:'The Mirror Grange',faction:'order',parent:'ssinggjar01',people:mh.census.pop,x:M.x,z:M.z,eats:eats('house'),keepDays:20,
   start:{grain:Math.round(mh.census.pop*T.diet.house.grain*150),dairy:600,salt:150,tea:40,tools:20},
   works:[{id:'mg.store',kind:'granary',name:'the grange\'s granary and seed store',crew:10,out:[],rate:0}]});
- const fg=farmV(mg,1.3,'mg.growers','smirrorgrange01','harvest');S[S.length-1].works[0].rate=rate(mg.census.households*T.netKgHH(1.3),S[S.length-1].works[0].crew,win('harvest'));
+ const fg=farmV(mg,T.grangeLand,'mg.growers','smirrorgrange01','harvest');S[S.length-1].works[0].rate=rate(mg.census.households*T.netKgHH(T.grangeLand),S[S.length-1].works[0].crew,win('harvest'));
  R.push({id:'tithe.mg.growers',from:'mg.growers',to:'smirrorgrange01',minutes:120,cap:30000,share:{'mg.growers':{grain:Math.min(.6,fg.share*1.6)}},goods:{smirrorgrange01:['salt','tea','tools']}});
  herdV(mr,'mg.herders','smirrorgrange01',260);
  R.push({id:'tithe.mg.herders',from:'mg.herders',to:'smirrorgrange01',minutes:150,cap:20000,share:{'mg.herders':{dairy:.35}},goods:{smirrorgrange01:['grain','salt','tea','tools']}});

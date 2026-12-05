@@ -20,11 +20,13 @@ extends RefCounted
 ## stream, so a day replays the same.
 
 const DAY := 1440.0
-## the isle demo's numbers (15-isle-tune.js); `reach` is the JS's 400 m (a host in a small place gives its own)
-const DEFAULTS := {
-	"seen": {"base": 0.1, "perWitness": 0.04, "guard": 0.5, "night": 0.4, "max": 0.95, "nightHours": [21, 5]},
-	"arrest": {"reach": 400.0, "base": 0.7},
-	"jail": {"days": 7.0, "resist": 0.15, "resistDays": 30.0},
+const KParams := preload("res://krator/sim/kparams.gd")
+## the Sim master's table (crime.seen, crime.arrest, crime.jail: core/simulation/params), the isle demo's numbers.
+## A host's override of reach or the sentence is a ledger entry (godot-crime-reach, godot-jail-days), not a default.
+static var DEFAULTS: Dictionary = {
+	"seen": KParams.value("crime.seen"),
+	"arrest": KParams.value("crime.arrest"),
+	"jail": KParams.value("crime.jail"),
 }
 ## standing lost when one of the faction sees it
 const COST := {"loot_body": 6.0, "theft": 10.0, "assault": 20.0, "resist": 15.0, "escape": 5.0}

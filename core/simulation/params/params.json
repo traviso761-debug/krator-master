@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "about": "[G data] The Sim master's parameter table (HANDOFF-SESSION-ARCHITECTURE.md 2c; core/simulation/params/README.md). One entry per quantity, the field names SIM.needs and the Godot game systems share. status: moved (the reader takes it from here), mirrored (the code keeps an equal copy, test-params.js checks it), proposed (a build's default, not yet in code on this line). A per-place difference is never here: it is a ledger.json entry with its reason.",
+  "params": {
+    "needs.list": {
+      "value": ["eat", "drink", "sleep", "warmth"],
+      "unit": "need names", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "godot/krator/combat/kcombat_needs.gd LIST (2026-12-03)",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "note": "the party's needs; a settlement's list is its world's SIM.needs({list}) (Voth: seven, Blakhed: five)"
+    },
+    "needs.rate": {
+      "value": {"eat": 4.0, "drink": 5.0, "sleep": 4.2, "warmth": 3.4},
+      "unit": "meter points per world hour", "domain": "needs", "owner": "needs", "status": "moved", "range": [0, 20],
+      "source": "Voth TUNE.sim.needs.rate (eat, drink, sleep); Blakhed B.NEEDS.rate.warmth",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.rate", "keys": ["eat", "drink", "sleep"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.rate", "keys": ["warmth"]}
+      ],
+      "note": "warmth here is the rate at 4 degrees C under COMFORT_C (needs.warmth.*): the party's cold follows the air; Blakhed's flat 3.4 is its rim's cold as a constant (ledger bk-warmth-flat)"
+    },
+    "needs.work": {
+      "value": {"eat": 1.5, "drink": 4.0, "sleep": 0.7, "warmth": 0.0},
+      "unit": "meter points per world hour at labour 1", "domain": "needs", "owner": "needs", "status": "moved", "range": [0, 10],
+      "source": "Voth TUNE.sim.needs.work (eat, drink); Blakhed B.NEEDS.work.sleep",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.work", "keys": ["eat", "drink"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.work", "keys": ["sleep"]}
+      ]
+    },
+    "needs.fill": {
+      "value": {"SLEEP": {"sleep": 14.0, "eat": 2.0, "drink": 3.0}, "REST": {"sleep": 6.0, "drink": 0.0}, "ROAD": {}, "IDLE": {}},
+      "unit": "meter points off per world hour of the activity", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.fill.SLEEP and REST.sleep",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.fill.SLEEP", "at": "SLEEP", "keys": ["sleep", "eat", "drink"], "stub": {"SL": {}}},
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.fill.REST", "at": "REST", "keys": ["sleep"], "stub": {"SL": {}}}
+      ],
+      "note": "REST drink 0 on the road against Voth's 8 at home: an input (no water at hand; a waterskin is a fill), not a rate difference"
+    },
+    "needs.warmth.fire": {
+      "value": 65.0, "unit": "cold meter points off per world hour by a fire", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Blakhed B.NEEDS.fill.WARM.warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.fill.WARM.warmth"}]
+    },
+    "needs.warmth.comfort_c": {
+      "value": 16.0, "unit": "degrees C: warmer, the cold meter falls", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd COMFORT_C", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.warmth.back": {
+      "value": 20.0, "unit": "cold meter points off per world hour above comfort", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd WARM_BACK", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.weight": {
+      "value": {"eat": 1.5, "drink": 1.5, "sleep": 1.3, "warmth": 1.35},
+      "unit": "happiness weight", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.weight; Blakhed's warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.weight", "keys": ["eat", "drink", "sleep"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.weight", "keys": ["warmth"]}
+      ]
+    },
+    "needs.vital": {
+      "value": {"eat": 60.0, "drink": 60.0, "warmth": 72.0},
+      "unit": "meter line past which a need caps happiness", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "the isle demo's eat and drink; Blakhed's warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "expr": "ISLE_TUNE_NEEDS_VITAL", "keys": ["eat", "drink"], "grep": "vital:\\s*\\{\\s*eat:\\s*([\\d.]+),\\s*drink:\\s*([\\d.]+)"},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.vital", "keys": ["warmth"]}
+      ],
+      "note": "Blakhed's vital eat is 68 against the isle demo's 60: ledger bk-vital-eat (review)"
+    },
+    "needs.pain": {
+      "value": 1.5, "unit": "exponent: pain = 100 (m/100)^pain", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "77-sim-6-needs.js default; Voth TUNE.sim.needs.pain", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.pain", "stub": {"SL": {}}}]
+    },
+    "needs.bands": {
+      "value": [{"label": "content", "min": 70, "eff": 1}, {"label": "uneasy", "min": 50, "eff": 0.92}, {"label": "unhappy", "min": 30, "eff": 0.8}, {"label": "restless", "min": 0, "eff": 0.65}],
+      "unit": "happiness bands, SIM.needs shape", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.bands", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.bands", "stub": {"SL": {}}}]
+    },
+    "needs.traits": {
+      "value": {"glutton": {"eat": 1.33}, "ascetic": {"eat": 0.67}, "restless": {"sleep": 0.8}, "steady": {"sleep": 1.1}},
+      "unit": "need weight multiplier by trait", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd TRAITS; glutton and ascetic Voth's", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.traits.glutton", "at": "glutton", "keys": ["eat"], "stub": {"SL": {}}}],
+      "note": "OPEN (needs): restless and steady weigh sleep in the party (0.8, 1.1) but relax in Voth (1.33, 0.67): one trait, two meanings. Settle when the party takes Voth's relax need"
+    },
+    "needs.init": {
+      "value": {"eat": 25.0, "drink": 25.0, "sleep": 10.0, "warmth": 0.0},
+      "unit": "meter at the start", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd INIT (77-sim-6-needs.js default 25)", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.lines": {
+      "value": {"eat": [{"label": "hungry", "at": 60}, {"label": "starving", "at": 90}], "drink": [{"label": "thirsty", "at": 60}, {"label": "parched", "at": 90}],
+                "sleep": [{"label": "weary", "at": 60}, {"label": "exhausted", "at": 90}], "warmth": [{"label": "cold", "at": 60}, {"label": "hypothermic", "at": 90}]},
+      "unit": "status at a meter line, worst last", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd LINES", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "harm.want": {
+      "value": {"eat": {"limbs": ["stomach", "chest"], "hp_per_h": 1.5, "type": "starve"}, "drink": {"limbs": ["chest", "head"], "hp_per_h": 4.0, "type": "thirst"},
+                "warmth": {"limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "hp_per_h": 3.0, "type": "cold"}},
+      "unit": "limb hp per world hour at a full meter, shared over the limbs", "domain": "harm", "owner": "master", "status": "moved",
+      "source": "kcombat_needs.gd HARM", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "note": "the first rows of the shared harm model (State, step 5): want, on the same limb hp as a cut or a burn"
+    },
+
+    "clock.day_real_min": {
+      "value": 48, "unit": "real minutes a game day at 1x", "domain": "clock", "owner": "needs", "status": "proposed",
+      "source": "owner 2026-12-03 (Kenshi's pacing); coordinator's proposal", "readers": ["godot/xsphere/xs_world_sim.gd (06: rate)"],
+      "derived": {"clock.game_min_per_real_s": "1440 / (day_real_min * 60) = 0.5", "sim.secPerMinute": "day_real_min * 60 / 1440 = 2 real s a game minute"},
+      "note": "today: xs_world_sim rate 1 (24-min day), Catch Bowl 60x of game seconds (24-min day), sky.gd and breath.gd 4320 s (72-min day), KPartyLaw a held day 6 s. One day length, read from here, is the parity-test row (State, step 4)"
+    },
+    "clock.steps": {
+      "value": [0, 1, 2, 5], "unit": "clock speed steps (pause, 1x, 2x, 5x)", "domain": "clock", "owner": "needs", "status": "proposed",
+      "source": "owner 2026-12-03; coordinator", "readers": ["godot/xsphere (06)", "godot/krator/host_ui.gd ([0,1,60,300] today)"],
+      "note": "a step multiplies game time only: needs, wounds and encounter rolls run on game hours, so a 5x run costs the same food as a 1x one"
+    },
+    "travel.walk_ms": {
+      "value": 1.9, "unit": "m/s a body walks, unladen: in a scene and on the road alike", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "06's sphere walk", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "the owner, 2026-12-04, \"One pace\" (ledger godot-gaits-travel): one body, one walk. 1.9 is KPartyMember's and KFightBody's WALK, which the player watches; the road came to the scene (it was 1.35)"
+    },
+    "travel.run_ms": {
+      "value": {"base": 4.4, "athletics_span": 0.25, "load_k": 0.25, "min": 3.3, "max": 5.5},
+      "unit": "m/s a body runs, in a scene and on the road = base x (1 + span x (athletics-50)/50) x (1 - load_k x burden), clamped", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "owner 2026-12-03 (Kenshi top speed ~7.3 m/s); coordinator's 4.5-7.5",
+      "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "the owner, 2026-12-04, \"One pace\": the run in a scene and on the road is one body's, 4.4 m/s at athletics 50 unladen (KPartyMember's RUN), 3.3 at 0, 5.5 at 100; a full load at 50 gives 3.3 (the floor); under min it trudges (travel.trudge_ms). It was 6.0 overland (Kenshi's top speed), which made one body run at two speeds"
+    },
+    "travel.compress": {
+      "value": {"far": 30, "near": 1, "near_km": 0.5},
+      "unit": "world metres per ground metre between towns (far), inside near_km of a town (near)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "coordinator's proposal (55 km about 10 real min at 1x); 01 testing 1:7 and 1:13", "readers": ["godot/xsphere (01's ground)"],
+      "note": "The owner approved 1:30 on 01's k30c cut, 2026-12-04 (xs01-shots/sheet-k30-fort.jpg; 01's 19366e218: Erehwon to the west watch fort, 62.4 km drawn 2.85 km, 10.8 real min at 4.4 m/s). re-picked 2026-12-04 for one pace (the owner): at a 4.4 m/s run 1:20 gave a 55 km gap 14 real min and 7 game h, the slowest runner's needs at 94; 1:30 gives 10.6 real min and 5.3 game h (8.5 the top runner, 14.1 the slowest, needs at most 77), walking 24.6 min, trudging 42 min. 01's shots were 1:7, 1:13 and 1:20: the ground is cut at 1:30. needs and encounters run on game hours, never on compressed metres; an encounter rule's ground (danger.json's along and reach_km, the party's kmh) is in world km, the scale model's, never compressed ground: a twin on compressed ground multiplies by the local ratio first. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
+    },
+    "travel.labour": {
+      "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0, "ride": 0.1},
+      "unit": "the labour (0..1) KCombatNeeds.advance takes on the march", "domain": "needs", "owner": "needs", "status": "proposed",
+      "source": "Sim master 2026-12-03", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little; a trudge under a load is full labour (drink +4); a passenger riding (a ferry, a cart, a train: 2026-12-04) sits at 0.1, near rest"
+    },
+    "travel.default_gait": {"value": {"default": "run", "toggle": "walk", "overloaded": "trudge"}, "unit": "the gait a party moves at everywhere, town and road: run unless the player toggles walk; trudge when laden past the run's floor", "domain": "movement", "owner": "master", "status": "proposed", "source": "the owner, 2026-12-04: \"Yes run by default\" (no separate town clock); 06 builds the toggle", "readers": ["godot/xsphere/xs_party.gd (06)"], "note": "at a 48-minute day a walk is dear in game time (1 km at 1.35 m/s is 6.2 game h; at the 6 m/s run 1.4 game h). What a day of running about a town costs: KPARAMS.day, held by test-params.js"},
+    "items.provision_fill": {"value": {"ration": 45.0, "food": 38.0, "skin": 35.0, "drink": 50.0}, "unit": "meter points a provision takes off (a ration or food off hunger, a skin draught or a drink off thirst)", "domain": "items", "owner": "needs", "status": "mirrored", "source": "godot/krator/combat/kcombat_uses.gd PROVISION_FILL", "readers": ["godot/krator/combat/kcombat_uses.gd"], "mirrors": [{"file": "godot/krator/combat/kcombat_uses.gd", "keys": ["ration", "food", "skin", "drink"], "grep": "PROVISION_FILL := \\{\"ration\": ([\\d.]+), \"food\": ([\\d.]+), \"skin\": ([\\d.]+), \"drink\": ([\\d.]+)\\}"}]},
+    "items.skin_draughts": {"value": 6, "unit": "draughts in a full waterskin", "domain": "items", "owner": "needs", "status": "mirrored", "source": "godot/krator/combat/kcombat_uses.gd SKIN_DRAUGHTS", "readers": ["godot/krator/combat/kcombat_uses.gd"], "mirrors": [{"file": "godot/krator/combat/kcombat_uses.gd", "keys": ["n"], "grep": "SKIN_DRAUGHTS := (\\d+)", "single": true}]},
+    "items.mods": {
+      "value": {"stat_bonus": 0.1, "stack": "add", "install_base": 100.0, "install_growth": 2.0, "remove_k": 0.5, "fitters": {"cyber": {"at": "cyber_clinic", "skill": "mechanics", "min": 40.0}, "bio": {"at": "flesh_shaper", "skill": "medicine", "min": 40.0}}},
+      "unit": "stat_bonus: a share of the stat's effective value a mod adds (after feats; mods on one stat add; never past 100); install fee of the n-th mod a character carries = install_base x install_growth^(n-1) trade units; taking one out remove_k of the fee of the mod's place; fitters: where and by whose skill (at least min) a mod goes in or comes out",
+      "domain": "items",
+      "owner": "master",
+      "status": "proposed",
+      "source": "the owner, 2026-12-04 (core/simulation/params/mods.json about); install_base, install_growth and remove_k the Sim master's (ledger mods-cost)",
+      "readers": ["godot/krator/kprogress.gd effective() (06: x (1 + stat_bonus x mods on the stat), clamp 100)", "godot/krator/combat/kcombat_stats.gd installed_mods (06: a mod is installed only through a fitter)", "core/simulation/params/mods.json (the catalogue)"],
+      "derived": {"fees": "the 1st 100, 2nd 200, 3rd 400, 5th 1,600, 8th 12,800, 10th 51,200: each mod costs as much as every one before it together, plus the base"},
+      "note": "every installed mod counts toward n, the prosthetic arms (KCombatStats.install_prosthetic) included; a people's own body (peoples.json: a Lizardman's head and tail) does not. Taking a mod out frees its place, so n is what the body carries now. A mod is equipment in its own store, never on the worn slots, never dropped, traded or looted off a living body; only a fitter moves it. trade units have no currency yet: peg install_base when the economy names one"
+    },
+    "travel.trudge_ms": {
+      "value": 1.1, "unit": "m/s overland, a party laden past the run's floor (run_ms below min)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "the owner, 2026-12-04: overloaded is a trudge, slow but moving, below walking pace, needs drawn faster", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "below travel.walk_ms (1.9; 1.35 until 2026-12-04) and at labour 1 (travel.labour.trudge): thirst reaches its first line (60) in 3.9 game hours against 4.7 running, so a laden party drinks from its packs every few hours and a 55 km gap (28 game h) needs a camp. At 48 real minutes a day any walking pace is dear in game time (1 km at 1.35 m/s is 6.2 game h): an 8 km gap trudged is 10 game h (KPARAMS.gap). 0.9 m/s made it 12.5"
+    },
+    "encounter.standin_per_h": {
+      "value": 0.12, "unit": "chance per game hour within reach of the stand-in source", "domain": "encounter", "owner": "combat", "status": "proposed",
+      "source": "06's stand-in (xs_encounters.gd tin_skulls per_hour)", "readers": ["godot/xsphere/xs_encounters.gd (06)"],
+      "note": "06 keeps it only until danger.json's sources feed its roll_fn. The owner, 2026-12-04: encounters come from region danger, not a flat rate. 0.12 gives 48% a 55 km gap; the rule below gives what the region's own threats give"
+    },
+    "encounter.kinds": {
+      "value": {
+        "bandits":   {"sight_km": 1.0, "roam_kmh": 1.5, "engage": 0.8, "nerve": 1.0,
+                      "activity": [0.6,0.5,0.4,0.4,0.5,0.7,0.8,0.7,0.5,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.6,0.8,1.0,1.0,0.9,0.8,0.7,0.7]},
+        "predators": {"sight_km": 0.4, "roam_kmh": 2.5, "engage": 0.5, "nerve": 0.5,
+                      "activity": [0.6,0.5,0.4,0.5,0.8,1.0,1.0,0.7,0.4,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.5,0.8,1.0,1.0,0.9,0.8,0.7,0.6]},
+        "patrols":   {"sight_km": 0.8, "roam_kmh": 4.0, "engage": 0.1, "nerve": 0.5,
+                      "activity": [0.2,0.2,0.2,0.2,0.3,0.6,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.7,0.5,0.3,0.2,0.2]},
+        "raids":     {"sight_km": 1.5, "roam_kmh": 5.0, "engage": 0.9, "nerve": 0.7,
+                      "activity": [0.8,0.8,0.8,0.9,1.0,1.0,0.8,0.6,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.7,0.8,0.9,1.0,1.0,0.9]}
+      },
+      "unit": "per kind of threat: sight_km (how far it sees a party of size_ref), roam_kmh (world km a game hour it moves), engage (chance a meeting turns to a fight when it has the numbers), nerve (the party size, per its own head, it will take on), activity (0..1 by game hour, 0-23)",
+      "domain": "encounter", "owner": "combat", "status": "proposed",
+      "source": "Sim master 2026-12-04 (the owner's rule: region danger)", "readers": ["godot/xsphere/xs_encounters.gd roll_fn (06)"],
+      "note": "kinds are rules, not places: a region differs only in which sources live there and how many (danger.json). Patrols mostly meet without a fight (engage 0.1): the rest is a stop, a toll or a question, for 04's law"
+    },
+    "encounter.party": {
+      "value": {"size_ref": 4, "size_exp": 0.5, "sneak_k": 0.6},
+      "unit": "a party's sighting width = kind sight_km x (party size / size_ref)^size_exp x (1 - sneak_k x hidden); hidden 0..0.95 is its stealth while sneaking (KCombatStats.hidden_k)",
+      "domain": "encounter", "owner": "combat", "status": "proposed", "source": "Sim master 2026-12-04", "readers": ["godot/xsphere/xs_encounters.gd roll_fn (06)"]
+    },
+    "encounter.rule": {
+      "value": {"model": "meet", "rate": "groups / area x 2 x width x sqrt(v_party^2 + v_group^2) x activity[hour] x engage x min(1, size / (party x nerve))", "area": "2 x reach_km x length of along (km), or area_km2", "p": "1 - exp(-rate x hours)"},
+      "unit": "encounters per game hour for a party in a source's range (the ideal-gas meeting rate), summed over the sources whose range it is in",
+      "domain": "encounter", "owner": "combat", "status": "proposed", "source": "Sim master 2026-12-04", "readers": ["core/simulation/params/kparams.js KPARAMS.encounterRate", "godot/xsphere/xs_encounters.gd roll_fn (06: its twin)"],
+      "note": "every term is an input: how many groups are out (danger.json), the ground they work, how far each side sees, how fast both move (the party's world speed: a faster party meets more an hour but spends fewer hours), the hour, the numbers. Never a region's multiplier"
+    },
+    "destruct.material": {
+      "value": {
+        "stone": {"thick": 0.4, "density": 2300, "rupture": 120, "break_j": 30000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "paving": {"thick": 0.3, "density": 2200, "rupture": 120, "break_j": 30000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "brick": {"thick": 0.3, "density": 1900, "rupture": 70, "break_j": 15000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "earth": {"thick": 0.4, "density": 1700, "rupture": 60, "break_j": 10000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "plaster": {"thick": 0.15, "density": 1400, "rupture": 40, "break_j": 5000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "painted": {"thick": 0.15, "density": 1400, "rupture": 40, "break_j": 5000, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "wood": {"thick": 0.1, "density": 600, "rupture": 25, "break_j": 4000, "slack": 1, "ign_heat": 0.35, "ign_min": 6, "fuel_min": 45, "burn": 0.04},
+        "furniture": {"thick": 0.05, "density": 600, "rupture": 15, "break_j": 1500, "slack": 1, "ign_heat": 0.3, "ign_min": 4, "fuel_min": 30, "burn": 0.06},
+        "plain": {"thick": 0.1, "density": 900, "rupture": 30, "break_j": 5000, "slack": 1, "ign_heat": 0.4, "ign_min": 10, "fuel_min": 30, "burn": 0.03},
+        "roof": {"thick": 0.08, "density": 1200, "rupture": 15, "break_j": 2500, "slack": 1, "ign_heat": 0.7, "ign_min": 10, "fuel_min": 35, "burn": 0.024},
+        "thatch": {"thick": 0.25, "density": 150, "rupture": 8, "break_j": 500, "slack": 1, "ign_heat": 0.15, "ign_min": 1, "fuel_min": 17.5, "burn": 0.1},
+        "cloth": {"thick": 0.005, "density": 600, "rupture": 3, "break_j": 100, "slack": 0, "ign_heat": 0.1, "ign_min": 0.5, "fuel_min": 7.5, "burn": 0.24},
+        "metal": {"thick": 0.01, "density": 7800, "rupture": 200, "break_j": 40000, "slack": 2, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0},
+        "glazed": {"thick": 0.01, "density": 2500, "rupture": 4, "break_j": 300, "slack": 0, "ign_heat": 0.0, "ign_min": 0.0, "fuel_min": 0.0, "burn": 0.0}
+      },
+      "unit": "per material class (KratorWeather's class_of): thick m (the shell a chunk stands for), density kg/m3, rupture kPa of blast overpressure that breaks it outright, break_j J per m2 of a body's cross-section its kinetic energy must spend to burst through, slack hops of support it spans, ign_heat 0..1 the least heat that lights it (0 never burns), ign_min game minutes of that heat before it catches, fuel_min game minutes it burns, burn the share of its structure a game minute of burning takes", "domain": "hazard", "owner": "hazards", "status": "proposed",
+      "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
+      "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
+      "note": "Fire runs on the game clock like needs and wounds: the session's seconds at the 1x step became game minutes (1 real s at 1x = 0.5 game min; burn per s x 2), so the look at 1x is unchanged and a 5x step burns a town 5x faster in real time. Brick rupture 90 -> 70 kPa (unreinforced brick panels fail at about 50-70 kPa, Glasstone's 7-10 psi); the rest adopted as sent. plaster and painted are a skin: a chunk takes its backing class's numbers. break_j is spent by the body's kinetic energy (1/2 m v^2) over its cross-section."
+    },
+    "destruct.fire": {
+      "value": {"touch": 0.6, "radiant_m": 14.0, "radiant": 0.6, "ground_burning": 1.0, "ground_smoulder": 0.25, "ground_h": 2.0, "cool": 0.2, "hazard_burn": 3.0},
+      "unit": "heat 0..1 on a chunk: touch (from a burning chunk touching it), radiant x (1 - d/radiant_m)^2 within radiant_m metres of another building's burning chunk, ground_burning and ground_smoulder from ground fire under a chunk whose foot is within ground_h m, cool the heat a chunk loses a game minute out of the heat", "domain": "hazard", "owner": "hazards", "status": "proposed",
+      "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
+      "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
+      "mirrors": [
+        {"file": "godot/krator/fire/kburnable.gd", "keys": ["radiant_m"], "grep": "const RADIANT_M := ([0-9.]+)"}
+      ],
+      "note": "hazard_burn (2026-12-04): a KHazard heat, fire or lava record heats a chunk at its foot (+0.5 m) by its burn dose / hazard_burn, at most 1. An incendiary's burning ground (dose 3) gives 1.0, the same as ground_burning. Weather is not a fire: the ambient `hot` field (dose 0.5) never counts, or a hot day would light thatch and canvas. cool 0.1 a real s at 1x = 0.2 a game minute. radiant_m and the ground's 1.0 / 0.25 are KBurnable's (godot/krator/fire/kburnable.gd), checked equal"
+    },
+    "destruct.body_fill": {
+      "value": 450.0,
+      "unit": "kg per m3 of a body's bounding box, used only when the body gives no mass", "domain": "hazard", "owner": "combat", "status": "proposed",
+      "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
+      "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
+      "note": "a proxy: a walker or vehicle record should carry its own mass (kits/mechs, kits/motor-vehicles); this fills the gap. The centurion comes out at 52.7 t"
+    },
+    "destruct.crush_k": {
+      "value": 0.5,
+      "unit": "damage = crush_k x sqrt(mass kg x speed m/s) dealt by a landing chunk", "domain": "hazard", "owner": "hazards", "status": "proposed",
+      "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
+      "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
+      "note": "a proxy until the harm model (step 5): there a landing chunk's damage to a body comes from its kinetic energy through harm.*, and this goes. Its damage to other chunks stays the session's until then"
+    },
+    "crime.seen": {
+      "value": {"base": 0.1, "perWitness": 0.04, "guard": 0.5, "sleeper": 0.05, "night": 0.4, "max": 0.95, "nightHours": [21, 5]},
+      "unit": "odds 0..1 a crime is seen: base + perWitness a witness + guard a guard among them + sleeper a sleeper in the house (a burglary), x night in nightHours (game hours, from, to), at most max", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["base", "perWitness", "guard", "sleeper", "night", "max"], "grep": "seen: \\{ base: ([\\d.]+), perWitness: ([\\d.]+), guard: ([\\d.]+), sleeper: ([\\d.]+), night: ([\\d.]+), max: ([\\d.]+)"}
+      ],
+      "note": "a host that draws its people asks who has the crime in sight and needs none of this. core/simulation/77-sim-6-crime.js's own fallbacks (base .05, perWitness .03, sleeper .02) are used by no caller; they take this table at the all-builds rebuild"
+    },
+    "crime.arrest": {
+      "value": {"reach": 400.0, "base": 0.7, "ratio": 0.006666666666666667, "respond": 30},
+      "unit": "reach m a guard on duty answers an alarm from; base the odds he arrests at the spot, x (1 - d / reach); ratio guards on duty a head at which an abstract town arrests at base; respond game minutes he is sent there", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["reach", "base"], "grep": "arrest: \\{ reach: ([\\d.]+), base: ([\\d.]+)"}
+      ],
+      "note": "reach is the guard's, not the place's: a small scene has no guard beyond its edge, and distance already says so (ledger godot-crime-reach). 77-sim-6-crime.js's fallbacks (reach 300, base .6) are used by no caller"
+    },
+    "crime.jail": {
+      "value": {"act": "JAIL", "days": 7.0, "resist": 0.15, "resistDays": 30.0, "lieLow": 2},
+      "unit": "act the activity of the held; days game days held; resist the share who resist arrest; resistDays game days for those; lieLow game days a crook who got away lies low", "domain": "crime", "owner": "master", "status": "moved",
+      "source": "the isle demo's tune (settlements/isle-demo/src/15-isle-tune.js crime), the economy's benchmark; KCrime took the same (2026-11-02). Ruled one value for both runtimes 2026-12-04 (ledger godot-js-crime)",
+      "readers": ["godot/krator/crime.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "keys": ["days", "resist", "resistDays", "lieLow"], "grep": "jail: \\{ act: 'JAIL', days: ([\\d.]+), resist: ([\\d.]+), resistDays: ([\\d.]+), lieLow: ([\\d.]+)"}
+      ],
+      "note": "a polity's law may set its own sentence, as an input keyed by polity (ledger godot-jail-days), never by scene"
+    },
+    "movement.run_over": {
+      "value": 6.0,
+      "unit": "metres to go past which a body runs rather than walks (at travel.walk_ms and travel.run_ms)", "domain": "movement", "owner": "combat", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-run-speed); the speeds are travel.walk_ms and travel.run_ms (the owner, 2026-12-04: one pace)",
+      "readers": ["godot/krator/party/kparty_member.gd (WALK, RUN, RUN_OVER: its owner moves them)", "godot/krator/combat/kfight_body.gd (WALK, RUN, RUN_OVER: its owner moves them)"],
+      "note": "KPartyMember ran 4.4 past 9 m, KFightBody 4.2 past 6 m: one body. Its speeds are the road's: walk travel.walk_ms (1.9), run KPARAMS.runMs at its athletics and burden (4.4 at 50, unladen)"
+    },
+    "sense.notice_m": {
+      "value": 14.0,
+      "unit": "metres a person notices another in daylight (an enemy to fight, a witness to a crime), before light and stealth", "domain": "sense", "owner": "combat", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger godot-notice-14m)",
+      "readers": ["godot/krator/combat/kcombat_ai.gd (AGGRO_M: its owner moves it)", "godot/krator/party/kparty_law.gd (SEE_M: its owner moves it)"],
+      "note": "one quantity, so a change to sight moves fights and crime together"
+    },
+    "trade.caravan_keep": {
+      "value": {"per_route_day": 1.0, "plus": 1},
+      "unit": "game days of its own use a caravan town keeps before it sells to the caravan: ceil(route days x per_route_day) + plus", "domain": "economy", "owner": "economy", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (ledger er-caravan-keep)",
+      "readers": ["core/region/data/east-rift.js caravanKeep (20 for the 19-day route: equal)"],
+      "note": "the route's length is the input; a town that cannot hold the days spare says so in its stock (Strongbow keeps a month of salt)"
+    },
+    "travel.ride": {
+      "value": {"speed": "the vessel's spec speed_mps", "fallback_ms": 7.0},
+      "unit": "a ride goes at its vessel's own spec speed (m/s, world metres); fallback_ms only for a vessel whose spec has none", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04, on 06's XsRide.hull_speed (6c134fb45; the coordinator's question)", "readers": ["godot/xsphere/xs_ride.gd (06: XsRide.hull_speed on, SPEED_MPS the fallback)"],
+      "note": "no per-vessel constant here: the hull's spec is the input. The owner's sculled stern-sweep long-tail is speed_mps 3.0 (a crewed sweep's top; one sculler makes about 2), so the Lake Erehwon round with its dwells is 43,429 world s, 12.1 game h (24 real min at 1x). A ferry is slower than the run (4.4) and need not beat it: it crosses water a party cannot run, it carries an overloaded party at 3.0 against the trudge's 1.1, and its passengers ride at labour 0.1 (travel.labour.ride), so they thirst 5.4 an hour against the trudge's 9.0 (65 meter points over the 12 h round, not 108). On 1:30 ground the ride covers the drawn track at the hull's speed in real seconds, like a run (0.5 game min a real second): 06's 99062a7db gives the round 28.0 real min at 1x, 14.0 game h, with way-making and 3 min of dwells. 12.1 real h is the 1:1 dev sphere only"
+    },
+    "needs.diet_energy": {
+      "value": {"base": 0.452, "band": 0.15, "heavy": 1.15, "body": {"human": 1.0, "giant": 2.4, "lz1": 0.474, "lz2": 0.789, "lz3": 1.315, "lz4": 2.193, "lz5": 3.671, "lz6": 6.109}, "body_rule": {"ref_h_m": 1.70, "ref_kg": 70, "mass": "ref_kg x (h / ref_h)^3", "need": "(mass / ref_kg)^0.75", "lizardmen_h_m": {"lz1": 1.22, "lz2": 1.53, "lz3": 1.92, "lz4": 2.41, "lz5": 3.03, "lz6": 3.80}, "lizardmen_kg": {"lz1": 25.9, "lz2": 51.0, "lz3": 100.8, "lz4": 199.4, "lz5": 396.4, "lz6": 781.8}}},
+      "unit": "kg grain-equivalent a head a day (economy.food_energy), of the staples the tunes count; band a fraction either side",
+      "domain": "needs", "owner": "master", "status": "proposed",
+      "source": "the Sim master's ruling, 2026-12-04 (the owner handed the peer check's findings to the Sim master): base is the rural row every tune starts from, 165 kg grain a year (1,537 kcal a day of counted staples; garden food, drink and the rest are not counted); heavy is the tunes' own heavy rows (Xanadu's camp, the Catch's works: 190 kg, 1.15x); giant is shumar-giant-diet's ratio (360 kg against 150; by the body rule a body 3.2x a man's mass, 2.5 m). The Lizardmen's castes (the owner, 2026-12-04: by caste size): kits/lizardmen LZ_CASTE's heights, each 1.25x the one below; mass by height cubed from a 1.70 m, 70 kg man (a caste 1.95x the one below), need by mass to the 0.75 (Kleiber: 1.65x the one below), lz1 Tenders to lz6 Bulwarks",
+      "readers": ["tools/peer_check.js"],
+      "note": "what a head needs follows its inputs: base x (1 + (heavy - 1) x the settlement's share at heavy work, `heavy` on its spec) x its bodies' mean ratio (`bodies` on its spec, {kind: n}). A diet within band of that is culture (diet-grain-by-tune); outside it, its grain is set so that it lands on the rule (grain is the staple every tune buys or grows; its other foods are its culture). Animals' feed is `feeds`, never `eats`"
+    },
+    "economy.craft_rate": {
+      "value": {"charcoal-works|charcoal": 0.19, "cheese-works|cheese": 0.185, "workshop|cheese": 0.185, "distillery|scotch": 0.133, "foundry|bronze": 0.086, "kiln|ceramics": 0.049, "silk-works|silk": 0.051, "smelter|iron": 0.059, "smithy|tools": 0.034, "works|tools": 0.034, "spice-house|spices": 0.059, "stud-corral|mounts": 0.00036, "weaver|cloth": 0.0146, "weaver|silk": 0.0335, "wool-works|wool": 0.0316, "workshop|wool": 0.0316, "spirits-still|tequila": 0.5, "workshop|charcoal": 0.19, "workshop|iron": 0.059, "works|cloth": 0.0146},
+      "unit": "units of the good a person-hour, by works kind|good", "domain": "economy", "owner": "economy", "status": "moved",
+      "source": "the Sim master's ruling, 2026-12-04 (the owner handed the peer check's findings to the Sim master): each craft's rate is the median of its works across every tune that day (tools 29 works, from 0.005 to 0.33 a person-hour; cheese 10; wool 15; the rest 3 to 4), a proxy until a craft's real rate is sourced. one rate a good whatever the kind's name: a works making tools is a smithy, a works making cloth a weaver, a workshop making iron a smelter and charcoal a charcoal works (cheese, wool likewise); tequila's stills their own median (5 works)",
+      "readers": ["core/region/50-region-valley.js (H.valleyCrafts, in H.simValley)", "tools/peer_check.js"],
+      "mirrors": [{"file": "core/region/50-region-valley.js", "grep": "H[.]CRAFT_RATE = ([{][^}]*[}])", "json": true}],
+      "note": "a tune names a craft's yearly output; the crew follows from this rate (H.valleyCrafts restates it in place, keeping the tune's crew in Wk.craft). A works with a site, a herd or several outputs is not a craft here. Dynamos are not crafts: their output is the machine's (ledger extraction-by-resource)"
+    },
+    "economy.food_energy": {
+      "value": {"grain": 1.0, "potato": 0.226, "fish": 0.353, "meat": 0.647, "meat_hide": 0.441, "dairy": 0.188, "cheese": 1.029, "eggs": 0.421, "fruit": 0.153, "driedfruit": 0.794, "produce": 0.088, "honey": 0.894, "sugar": 1.138, "cookingoil": 2.6, "cacao": 1.324, "fungus": 0.853, "lakecake": 0.853, "goldroot": 0.235, "wine": 0.25, "spirits": 0.676, "scotch": 0.735, "tequila": 0.676, "tea": 0.0, "salt": 0.0, "water": 0.0, "ice": 0.0, "spices": 0.0, "saffron": 0.0, "botanicals": 0.0},
+      "unit": "grain-equivalent kg a unit (kg or l) of food: its energy over grain's (3,400 kcal a kg)", "domain": "economy", "owner": "economy", "status": "proposed",
+      "source": "the Sim master, 2026-12-04, for the peer check (tools/peer_check.js): common food energies in kcal a kg, over grain's: grain 3400, potato 770, fish 1200, meat 2200, meat_hide 1500, dairy 640, cheese 3500, eggs 1430, fruit 520, driedfruit 2700, produce 300, honey 3040, sugar 3870, cookingoil 8840, cacao 4500, fungus 2900 (the dark beds' mash, counted dried: kits/crops pale-fungi stores dried; a dried mushroom's 2,900), lakecake 2900, goldroot 800, wine 850, spirits 2300, scotch 2500, tequila 2300, tea 0, salt 0, water 0, ice 0, spices 0, saffron 0, botanicals 0",
+      "readers": ["tools/peer_check.js"],
+      "note": "one scale for every diet, so a people's foods can differ and its energy cannot (ledger diet-grain-by-tune). fc's T.food (potato .45, dairy .7, meat 1.15) and pinnacle-rock's (meat 1.6, fruit .5) were values, not energies: the economy sub-session may keep a price scale apart. Guessed for goods the world invents: meat_hide (a carcass, bone and hide in: 1,500), lakecake (a dried algae cake: 2,900), goldroot (a root: 800), fungus (the Sim master, 2026-12-04: the dark beds' mash is counted dried, as the Tungang holds and the Kradz count it; it was a fresh mushroom's 300, which left the holds at 0.19-0.21). Drink, salt and spice count 0; a good missing here is not food"
+    },
+    "growth.use": {
+      "value": {"peak_days": 90.0, "ref_skill": 10.0, "max_skill": 100.0, "anchor_ahead": 10.0, "per_s": 0.0005919},
+      "unit": "per_s: skill points a world second of real use before the rule (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); a use of e seconds grants base = per_s x e x its weight", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
+      "readers": ["godot/krator/kprogress.gd, kcombat_director (06 and the combat owner: a fight exchange's base = per_s x its seconds x its weight)"],
+      "derived": {"per_s": "a skill from ref_skill to max_skill in peak_days game days of steady use, always against one anchor_ahead stronger (the stronger rule 2x at the start): 90.0 days; against equals 168.9; always 20 stronger 68.4"},
+      "note": "the owner's 'at least 3 game months' to the peak, anchored on a fighter always meeting one 10 points stronger, so steady use against equals takes 169 days. A fighter always meeting one 20 stronger still reaches the peak in 68 days: the stronger rule (up to 6x) is the one way under 90. The fight's grant today (06's kcombat_director, 0.85-1.2 base an exchange) is about 1126x this: it is to read per_s x the exchange's seconds x its weight. Days are of steady use, every world second; a character who also eats, sleeps and walks takes longer"
+    },
+    "growth.progress": {
+      "value": {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60, "travel_m": 40.0, "walk_base": 0.00179, "run_base": 0.00538, "carry_from": 0.5, "carry_base": 0.00897, "sneak_m": 15.0, "sneak_base": 0.00538},
+      "unit": "skill points (KCombatStats.skill_gain: base x the stronger rule / (1 + 0.04 skill)); level_gain points a level; a use every travel_m (sneak_m sneaking)", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "06's proposal (5ae18eaaa, claude/xs06-game-mode-fdf45f, HANDOFF-06); paced by the owner's ruling (2026-12-04, growth.use)",
+      "readers": ["godot/krator/kprogress.gd (06: KGamePace.read('growth.progress'))"],
+      "derived": {"run_base": "growth.use.per_s x travel_m / travel.run_ms.base (4.4): the road is real use, not training", "walk_base, carry_base, sneak_base": "06's, scaled by the run's factor (33.5)"},
+      "note": "accepted from 06: on, level_gain 5, feat_every 3, max_level 60, travel_m 40, carry_from 0.5, sneak_m 15. The road's bases 33x slower than 06's: running takes athletics 10 to 50 in 52 game days (654 km), at the real-use pace. Training alone can still reach level 60 (fourteen skills 10 to 45 = 490 points) but takes about 3955 game days at the dummies"
+    },
+    "growth.training": {
+      "value": {"k": 0.3, "k_band": [0.2, 0.4], "ref_skill": 10.0, "per_s": 0.0001776, "cap": 50.0, "taper": "1 - (skill/cap)^2", "caps": {"drill_gong": 35}},
+      "unit": "per_s: skill points a world second of steady work at a station before the rule, x the taper; a station's base a rep = per_s x its rep_s; no gain at or past cap", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
+      "readers": ["godot/krator/ktraining.gd (06: base = per_s x rep_s, x the taper, stop at the cap or its station's caps)"],
+      "derived": {"per_s": "growth.use.per_s x k", "cap": "half growth.use.max_skill (the owner)"},
+      "note": "a dummy takes a weak character (10) to 25 in 58 game days of steady work, 30 in 88, 35 in 127, 40 in 184, 45 in 282, never to 50: semi-competent at best, never elite (the owner). k 0.3 is the band's middle, the owner's to move within 0.2-0.4. The taper (1 - (s/50)^2) is the Sim master's: gentle low down, steep near the cap. Was 06's cap 40 and station_days 6 (a dummy 10 to 40 in 6 game days); the gong keeps its own 35"
+    },
+    "growth.dojo": {
+      "value": {"on": true, "to_win": 3, "exchange_s": 1.7, "choose_s": 3.0, "rest_s": 4.0, "k": 0.4, "base": 0.000402, "cap": 50.0, "taper": "1 - (skill/cap)^2", "guard_bonus": 10.0, "evade_bonus": 5.0, "counter_margin": 12.0, "spread": 22.0},
+      "unit": "a bout to to_win touches; an exchange every exchange_s world seconds; base skill points an exchange before the stronger rule, x the taper, none at or past cap; bonuses, margin and spread in skill points", "domain": "growth", "owner": "combat", "status": "proposed",
+      "source": "the owner, 2026-12-04: \"Dummies and training should be 0.2-0.4 x modifier compared to actually using skill in the real world and maybe cap out at half of max skill with diminishing returns before that ... time to peak skill should be something more like at least 3 game months\"; the Sim master's figures, scratchpad peer/growth4.py and growth4.txt",
+      "readers": ["godot/krator/kdojo.gd (06: KGamePace.read('growth.dojo'), its fallback data/game/dojo.json bout)"],
+      "derived": {"base": "growth.use.per_s x k x exchange_s: sparring is training (the band's top), capped and tapered like a dummy; the stronger rule (up to 6x) makes the better partner the faster teacher"},
+      "note": "accepted from 06: on, to_win, exchange_s, choose_s, rest_s, guard_bonus, evade_bonus, counter_margin, spread (the bout's rules). Sparring 10 to 40 against the monks takes 128 (34), 56 (46) and 33 (62) game days of steady bouts; it never passes 50. Was base 0.0059 uncapped (10 to 40 in 1.4 to 4.7 days)"
+    }
+  }
+}
