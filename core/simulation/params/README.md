@@ -123,6 +123,24 @@ character to semi-competent, never elite, and stat items are to be coveted.
 The three readings the ruling left (the 90 days' anchor, k 0.3 for a dummy, the taper's shape) are the Sim master's,
 for the owner's review (ledger `growth-pace-choices`). Days are of steady work every world second.
 
+## Stat mods (2026-12-04)
+
+The owner: basic cyber and bio mods, each 10% to one stat; equipment that only "special means" fit or take out;
+visible where it makes sense (cyber eyes); no limit on how many, the install fee rising steeply with each (ledger
+`mods-rules`). The catalogue is `mods.json` (synced to `godot/krator/sim/mods.json`): 28 mods, a cyber and a bio for
+each of the 14 stats (`KProgress.SKILLS`' names), 16 visible, each naming its look. The rules are `items.mods`:
+
+- a mod adds `stat_bonus` (0.10) of the stat's effective value (after feats); mods on one stat add; never past 100.
+  Training stops at 50, so a trained 50 goes to 55, a veteran's 90 to 99;
+- the n-th mod a body carries costs `install_base` x `install_growth`^(n-1): 100, 200, 400 ... the 10th 51,200 trade
+  units (no currency yet). Taking one out costs `remove_k` (half) of its place's fee and frees the place. The
+  prosthetic arms count; a people's own body does not;
+- a mod lives in its own store, never on the worn slots, and only a fitter moves it: a cyber clinic (mechanics 40) or
+  a flesh-shaper (medicine 40). It is never dropped, traded or looted off a living body.
+
+The doubling, the removal fee, stacking, the fitters' skill and the catalogue's choices are the Sim master's, for the
+owner's review (ledger `mods-cost`). The visible mods' looks are descriptions until core/charactermodels authors them.
+
 ## The peer check (step 3, 2026-12-04)
 
 `tools/peer_check.js` runs every region's valley spec headless (south, fc, jj, shumar, ehighlands: `REGIONS`) and

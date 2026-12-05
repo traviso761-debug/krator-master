@@ -20,6 +20,7 @@ PAIRS += [("core/simulation/ksim.gd", "godot/tests/sim/ksim.gd")]   # SIM.pose's
 PAIRS += [("core/simulation/params/params.json", "godot/krator/sim/params.json")]   # the Sim master's parameter table (KParams, godot/krator/sim/kparams.gd)
 PAIRS += [("core/simulation/params/danger.json", "godot/krator/sim/danger.json")]   # region danger: the encounter rule's inputs (xsphere/xs_danger.gd reads it)
 PAIRS += [("core/simulation/params/golden-parity.json", "godot/tests/sim/golden-parity.json")]   # KPARAMS.encounterRate's rows, for the GDScript twin's test
+PAIRS += [("core/simulation/params/mods.json", "godot/krator/sim/mods.json")]   # stat mods: the catalogue (items.mods in params.json holds the bonus and the fees)
 PAIRS += [(f"core/simulation/ride/{f}", f"godot/tests/ride/{f}") for f in ("kride.gd", "kride_test.gd", "golden-ride.json", "golden-ride-ferry.json")]   # riding's twin (PLAN-RIDING.md)
 # KField (class_name: the importer godot/krator/field_import.gd uses it from here)
 PAIRS += [(f"core/terrain/{f}", f"godot/tests/terrain/{f}") for f in ("kfield.gd", "kfield_test.gd", "golden-field.json",

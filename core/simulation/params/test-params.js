@@ -79,7 +79,7 @@ const GD = 'godot/krator/sim/params.json';
 const synced = f => fs.existsSync(path.join(ROOT, f)) && read(f) === read('core/simulation/params/params.json');
 T.ok('Godot reads the same table (sync_core.py)', synced(GD), GD + ' differs: python godot/tools/sync_core.py');
 T.neg('a stale Godot copy is caught', f => synced(f), 'core/simulation/params/ledger.json', GD);
-const SYNCED = [['core/simulation/params/danger.json', 'godot/krator/sim/danger.json'], ['core/simulation/params/golden-parity.json', 'godot/tests/sim/golden-parity.json']];
+const SYNCED = [['core/simulation/params/danger.json', 'godot/krator/sim/danger.json'], ['core/simulation/params/mods.json', 'godot/krator/sim/mods.json'], ['core/simulation/params/golden-parity.json', 'godot/tests/sim/golden-parity.json']];
 const twin = (a, b) => fs.existsSync(path.join(ROOT, b)) && read(a) === read(b);
 T.ok('Godot reads the same danger.json and golden-parity.json', SYNCED.every(([a, b]) => twin(a, b)), 'python godot/tools/sync_core.py');
 
@@ -252,5 +252,27 @@ const GRO = growthProblems(P);
 T.ok('growth keeps the owner pace (90 days to the peak; training 0.2-0.4x, never past 50)', GRO.length === 0, GRO.join('; '));
 T.neg('a dummy at the old pace of 06 (0.00347 a second, cap 40 to 60) is caught', d => growthProblems(d).length === 0,
   (() => { const d = clone(P); d.params['growth.training'].value.per_s = 0.003472; d.params['growth.training'].value.cap = 60; return d; })(), P);
+
+/* stat mods against the owner's ruling (2026-12-04, ledger mods-rules): each mod 10% to one stat it names; visible ones
+   say how they look; no cap on how many; each mod's fee steeply above the last (at least 1.5x). */
+const MODS = JSON.parse(read('core/simulation/params/mods.json'));
+function modProblems(cat, doc) {
+  const R = doc.params['items.mods'].value, out = [], ids = new Set();
+  if (Math.abs(R.stat_bonus - 0.10) > 1e-9) out.push('stat_bonus ' + R.stat_bonus + ', not 10%');
+  if (!(R.install_growth >= 1.5)) out.push('install_growth ' + R.install_growth + ': not steep');
+  if ('max_mods' in R) out.push('a cap on mods (the owner: unlimited)');
+  ['cyber', 'bio'].forEach(k => { if (!R.fitters[k]) out.push('no fitter for ' + k); });
+  cat.mods.forEach(m => {
+    if (ids.has(m.id)) out.push('two mods ' + m.id); ids.add(m.id);
+    if (!cat.stats.includes(m.stat)) out.push(m.id + ' serves no stat (' + m.stat + ')');
+    if (!R.fitters[m.kind]) out.push(m.id + ' of kind ' + m.kind + ' no one fits');
+    if (typeof m.visible !== 'boolean' || (m.visible && !m.look)) out.push(m.id + ': visible without a look');
+  });
+  return out;
+}
+const MP = modProblems(MODS, P);
+T.ok('the mods keep the owner rules (10% a stat, fitted only, no cap, fees rising steeply)', MP.length === 0, MP.join('; '));
+T.neg('a mod on a stat that does not exist, and a flat fee, are caught', c => modProblems(c.cat, c.doc).length === 0,
+  (() => { const c = clone(MODS), d = clone(P); c.mods[0].stat = 'charm'; d.params['items.mods'].value.install_growth = 1.0; return {cat: c, doc: d}; })(), {cat: MODS, doc: P});
 
 T.done();

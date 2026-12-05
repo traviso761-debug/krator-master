@@ -634,6 +634,38 @@
    "source": "the owner, 2026-12-04, in the Sim master's session; the figures from finished runs, scratchpad peer/growth4.py and growth4.txt, peer/growth_write2.py",
    "by": "sim-master",
    "date": "2026-12-04"
+  },
+  {
+   "id": "mods-rules",
+   "scope": {
+    "kind": "system",
+    "ref": "stat mods: core/simulation/params/mods.json and items.mods"
+   },
+   "param": "items.mods (stat_bonus, stack, fitters), mods.json",
+   "value": "basic cyber and bio mods, each 10% to one stat; equipment fitted and taken out only by a fitter; visible where it makes sense; no limit on how many; the install fee rising steeply with each mod carried",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "master",
+   "reason": "The owner's ruling (2026-12-04): \"we can build some basic cyber and biomods that give 10% to individual stats. Mods should be implemented as equipment that can only be added or removed by special means. A mod can be invisible but should be visible when it makes sense (cyber eyes). A character can have unlimited mods, but install cost increases dramatically with each individual mod\". It follows the growth ruling (growth-pace: training stops at 50, \"stat items should be coveted\")",
+   "source": "the owner, 2026-12-04, in the Sim master's session; core/simulation/params/mods.json",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "mods-cost",
+   "scope": {
+    "kind": "system",
+    "ref": "how the owner's mod ruling is read into numbers"
+   },
+   "param": "items.mods (install_base 100, install_growth 2.0, remove_k 0.5, stack add, fitters' min 40), mods.json (which stat each mod serves, visible or not)",
+   "value": "the n-th mod's fee 100 x 2^(n-1) trade units (the 10th 51,200); taking one out half its place's fee and frees the place; two mods on one stat add (+20%); a fitter needs mechanics (cyber) or medicine (bio) 40; 28 mods, a cyber and a bio for each of the 14 stats, 16 visible",
+   "kind": "proxy",
+   "status": "review",
+   "owner": "master",
+   "reason": "\"Dramatically\" read as doubling: each mod costs as much as all before it plus the base. The base waits on a currency. The Sim master's picks for the owner's review: the doubling, the removal fee, stacking on one stat, the fitters' skill, the catalogue's names and which mods show",
+   "source": "the owner, 2026-12-04, in the Sim master's session; core/simulation/params/mods.json",
+   "by": "sim-master",
+   "date": "2026-12-04"
   }
  ],
  "errata": [
