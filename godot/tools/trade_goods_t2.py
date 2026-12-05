@@ -98,10 +98,10 @@ def tiles(surf, noise) -> None:
     # coffee, wool, tobacco
     surf("t2_coffee_burlap", "#B29A70", 0.88, "cloth.weave.burlap", h=weave, tint=0.70, nrm=2.8)
     surf("t2_coffee_bean", "#3A2416", 0.46, "fruit.seeds", tint=0.82, nrm=2.6)
-    # wool: the soft procedural mottle, not the library's wool.fleece, whose dark veins keep their contrast at any tint
-    # (surf scales the colour by the set's own luminance) and read as marble on a bale (rendered 2026-12-05)
-    surf("t2_wool_cream", "#E6DDC6", 0.92, None, nrm=3.0)
-    surf("t2_wool_brown", "#6A5040", 0.92, None, nrm=3.0)
+    # wool: wool.fleece.soft (Meshy, 2026-12-05), the low-contrast fleece; not wool.fleece, whose dark veins keep their
+    # contrast at any tint (surf scales the colour by the set's own luminance) and read as marble on a bale
+    surf("t2_wool_cream", "#E6DDC6", 0.92, "wool.fleece.soft", tint=0.60, nrm=2.6)
+    surf("t2_wool_brown", "#6A5040", 0.92, "wool.fleece.soft", tint=0.60, nrm=2.6)
     surf("t2_tobacco_leaf", "#8E5C2A", 0.74, "leaf.scatteredleaves008", tint=0.80, nrm=2.4)
     # scotch, hashish, cigars, medicine
     surf("t2_pine", "#C7A26A", 0.70, "wood.softwood", h=grain)

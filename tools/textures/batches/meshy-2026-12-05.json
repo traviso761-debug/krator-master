@@ -1,0 +1,208 @@
+[
+ {
+  "src": "cloth.goathair.saha.png",
+  "out": "core/materials/library/cloth.goathair.saha",
+  "record": {
+   "id": "cloth.goathair.saha",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-75ce-76d0-bb84-269931840e45), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Coarse hand-woven desert nomad black-tent cloth (bayt sha'ar saha strips) seen close up: broad lengthwise warp-faced bands of rough, matte charcoal-black (#1c1a18) and dark roasted-brown (#3b291d) hand-spun goat-and-camel hair yarn sewn edge to edge with visible whip-stitched seams, punctuated by narrow natural undyed ecru-cream (#e2d6be) and sandy-drab (#9c8b70) warp selvedge stripes; bristly irregular hair fibres, slight sun-bleached dust weathering, thick tactile plain-weave ridges throughout. Full colour: not tinted.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: coarse hand-woven nomad black-tent goat-hair cloth: broad lengthwise warp-faced bands of rough matte charcoal-black (#1c1a18) and dark roasted-brown (#3b291d) hand-spun yarn, sewn edge to edge with whip-stitched seams, narrow undyed cream (#e2d6be) and sandy-drab (#9c8b70) selvedge stripes; bristly irregular hair fibres, thick plain-weave ridges, light dust. Full colour.",
+    "reuse": "black goat-hair bayt tents and rolled tent loads: the Catch-Bowl nomads (kits/desert-nomads), any desert herders' striped tent cloth"
+   }
+  },
+  "options": {
+   "rough": 0.95,
+   "lift": 0.05,
+   "delight": 0.4,
+   "normal_strength": 0.7,
+   "rough_var": 0.1
+  }
+ },
+ {
+  "src": "weave.matting.palm.png",
+  "out": "core/materials/library/weave.matting.palm",
+  "record": {
+   "id": "weave.matting.palm",
+   "family": "weave",
+   "colour": "#ffffff",
+   "roughness": 0.9,
+   "metal": 0,
+   "scale": [
+    0.9,
+    0.9
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-774f-75a4-8880-6a0ef63aebaa), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour: not tinted.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour.",
+    "reuse": "split date-palm khus matting: Solta's salt baskets, bale wraps and rick covers; any palm-leaf mat, screen or basket"
+   }
+  },
+  "options": {
+   "rough": 0.9,
+   "lift": 0.08,
+   "delight": 0.4,
+   "rough_var": 0.15
+  }
+ },
+ {
+  "src": "ground.loam.savanna.png",
+  "out": "core/materials/library/ground.loam.savanna",
+  "record": {
+   "id": "ground.loam.savanna",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7914-77d2-83aa-50947f6331bf), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: warm red-brown tropical loam soil, slightly crumbly and fine-grained, about half covered by short dry-green savanna grass in low tufts no taller than a hand, with scattered small fallen leaves, twigs and a few pale pebbles; the grass tufts evenly but irregularly distributed with bare loam between them, no bare patch or clump larger than a tenth of the frame; no flowers, no large stones, no footprints or tracks. Colour: soil a muted reddish brown, grass an olive green fading to straw at the tips, low contrast overall so it tiles without visible repeats.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: warm red-brown tropical loam, crumbly and fine, about half covered by short dry-green savanna grass in low tufts, scattered small fallen leaves, twigs and a few pale pebbles; tufts evenly but irregularly spread, no bare patch or clump over a tenth of the frame; no flowers, large stones or tracks. Soil muted reddish brown, grass olive fading to straw at the tips, low contrast. Full colour.",
+    "reuse": "monsoon-savanna floor: Mantis's pocket (savanna_loam), the Bowl's deltas, the abyssal savannah"
+   }
+  },
+  "options": {
+   "rough": 0.95,
+   "lift": 0.08,
+   "delight": 0.5,
+   "rough_var": 0.15
+  }
+ },
+ {
+  "src": "ground.geothermal.sinter_warm.png",
+  "out": "core/materials/library/ground.geothermal.sinter_warm",
+  "record": {
+   "id": "ground.geothermal.sinter_warm",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.9,
+   "metal": 0,
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7a47-749c-9ff0-79010b342e09), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: damp geothermal valley turf on dark basaltic soil, short lush clover-and-moss greens (#3a5c34, #4e6e3e) interrupted by branching pale cream and ochre-stained hot-spring travertine sinter crusts (#cfc4ae, #b89862) along shallow seepage seams, fine dark volcanic grit in the hollows, even low contrast so large valley meadows tile without repeats. Full colour: not tinted.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic top-down view, perfectly flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: damp geothermal valley turf on dark basaltic soil, short lush clover-and-moss greens (#3a5c34, #4e6e3e) interrupted by branching pale cream and ochre-stained hot-spring travertine sinter crusts (#cfc4ae, #b89862) along shallow seepage seams, fine dark volcanic grit in the hollows, even low contrast so large valley meadows tile without repeats. Full colour.",
+    "reuse": "warm geothermal valley turf with sinter seams: the Eastern Firebliss valleys (openworld/labyrinth); any hot-spring meadow"
+   }
+  },
+  "options": {
+   "rough": 0.9,
+   "lift": 0.08,
+   "delight": 0.5,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "wall.barricade.earth_timber.png",
+  "out": "core/materials/library/wall.barricade.earth_timber",
+  "record": {
+   "id": "wall.barricade.earth_timber",
+   "family": "wall",
+   "colour": "#ffffff",
+   "roughness": 0.92,
+   "metal": 0,
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7bb2-74ad-ad4f-aca8d5a531e1), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical wall surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour: not tinted.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic front-on elevation of a flat vertical wall surface filling the frame. Flat shadowless scan light. No perspective, no sky, no text, no border, no watermark. Edges wrap. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour.",
+    "reuse": "log-and-earth breastwork: Barricade toll-gates, Dalab frontier redoubts; any improvised timber-and-rubble rampart"
+   }
+  },
+  "options": {
+   "rough": 0.92,
+   "lift": 0.08,
+   "delight": 0.4,
+   "rough_var": 0.15
+  }
+ },
+ {
+  "src": "organic.flower.marigold_cluster.png",
+  "out": "core/materials/library/organic.flower.marigold_cluster",
+  "record": {
+   "id": "organic.flower.marigold_cluster",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7d16-72ac-a0e6-97f841596712), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Close-up, flat, filling the frame. Flat shadowless scan light. No perspective, background, text or border. Edges wrap. Material: a dense mat of fresh marigold flower heads packed tightly as on a strung temple garland, ruffled frilly petals in layered rosettes, each head about 4 cm across, some petals curled and creased, tiny dark centres in a few heads. Warm marigold orange, even across the image, petal tips varying deep orange to golden yellow; no leaves, stems or string. Full colour.",
+    "reuse": "flower garlands and offerings (tint to saffron, gold or jasmine white): the Xanadu long-tail ferry's bow garlands, shrines, temple doors, festival boats"
+   }
+  },
+  "options": {
+   "rough": 0.8,
+   "lift": 0.05,
+   "delight": 0.4,
+   "normal_strength": 0.6,
+   "rough_var": 0.1
+  }
+ },
+ {
+  "src": "wool.fleece.soft.png",
+  "out": "core/materials/library/wool.fleece.soft",
+  "record": {
+   "id": "wool.fleece.soft",
+   "family": "hair",
+   "colour": "#ffffff",
+   "roughness": 0.95,
+   "metal": 0,
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7e51-74a0-8db0-df86bd8fdd72), 2026-12-05, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic close-up view of raw unwashed sheep's fleece pressed flat into a bale, filling the whole frame edge to edge: soft crimped staples of wool lying in loose overlapping locks, each lock about 4 to 6 cm long, fine wavy crimp visible along the fibres, fluffy tips catching the light softly. Colour: one even soft cream, hex #E6DDC6, with only gentle variation between locks from warm cream to pale oatmeal; the gaps between locks only slightly darker than the wool, never grey or brown, no dark creases, no veins, no marbled pattern, no dirt patches, no straw. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.",
+    "licence": "generated for this project by its owner",
+    "prompt_sent": "Seamless tileable texture, square. Close-up, flat, filling the frame. Flat shadowless scan light. No perspective, background, text or border. Edges wrap. Material: raw sheep's fleece pressed flat into a bale: soft crimped staples in loose overlapping locks 4 to 6 cm long, fine wavy crimp along the fibres, fluffy tips. One even soft cream (#E6DDC6), gentle variation warm cream to pale oatmeal; gaps between locks only slightly darker, never grey or brown; no dark creases, veins, marbling, dirt or straw. Low contrast.",
+    "reuse": "pressed fleece without dark veins (tint to brown, grey, black wool): trade wool bales, wool sacks, felting heaps, shearing sheds"
+   }
+  },
+  "options": {
+   "rough": 0.95,
+   "lift": 0.1,
+   "delight": 0.5,
+   "normal_strength": 0.8,
+   "rough_var": 0.15
+  }
+ }
+]
