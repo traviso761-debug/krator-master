@@ -221,7 +221,6 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
-    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -517,8 +516,7 @@
     "settlements/pinnacle-rock/tools/world_data.py": "0268229b25c99140d7681c5e3c49e95b7e346a40ddb51e53acd41068b72a819e",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",

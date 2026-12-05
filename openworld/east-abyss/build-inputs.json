@@ -150,11 +150,10 @@
     "openworld/east-abyss/src/49-world-eastabyss.js": "58c781fc0962e028f2d01b86f2ede4b124ffad187610edd574b7b11b78c708b0",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "openworld/east-abyss": "b5510c9f0adfe40e85c92331207d593b539819b93ead94b68941dab500b1ae2a",
+    "openworld/east-abyss": "f02f3282c2a7afc9eefd78cfdea10aa0c3321d517b43182f11702fdced702865",
     "openworld/east-abyss/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "openworld/east-abyss/src": "db098c2dffdb7b26c1282d738bd650ea13cafbd75edf2022affc8c7c2a4a78e6"
    },

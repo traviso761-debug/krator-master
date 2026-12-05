@@ -327,6 +327,8 @@
     "settlements/azure-dream/KNOWN_ISSUES.md": "13649a56661092479585247481a50ffe5bdf0e125bfc9c3164014bfc6d47e4fb",
     "settlements/azure-dream/PORT.md": "699d20264fc19ffab6b65031eba48b3b0b70e67f29afb2d31fc4a9e5ced10254",
     "settlements/azure-dream/build.py": "30c59e79de206823b53ae661961994da68ef2dac521a64825ae7dc81b24c5da1",
+    "settlements/azure-dream/gen/39ad-world-data.js": "757669842801f1bc7c3fa71c99c8836823688468ca50521cbdbac74af338d2c2",
+    "settlements/azure-dream/gen/69ad-kcity-bundle.js": "0724212f40498f4d3d78a7f7ab97e639100b94c3aacda706f216f80eb0b09c6b",
     "settlements/azure-dream/kit.json": "268844e69e9a01caec19e74b7d114045ca454aca3044f80857015d920d5da8ef",
     "settlements/azure-dream/region/data/biome.png": "0c8dcfea8cdbe7f0ec9005131575309f3a277757f8038bec2b55ae1ad01b857e",
     "settlements/azure-dream/region/data/clim.png": "76f2c601a6013afc91947eac3fde6d71d65f1d45c42498d8e54a55b6a0f51dc2",
@@ -507,7 +509,6 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -522,7 +523,7 @@
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/qiblai/src": "e9a21c87d0f70a16033625b2068a9176eb34b270f87ccebdd82206ff565dd06d",
-    "settlements/azure-dream": "de2a4b7da8562083b817fc82deae50ce2e30b81607d9c300a7cb49b30e9e9075",
+    "settlements/azure-dream": "cc45e3e1eda1163ea3b50c8995c087f1c32864bb8bb5f31447ddb2aefadefe1a",
     "settlements/azure-dream/region/data": "aec2f02682f160f9cefc56e99e826b3bf9a17077fad748771cb2860467c01b35",
     "settlements/azure-dream/src": "b637e7e7302e317fd1a332017092c581eca075fccc3183a89323b5b32e14139d",
     "settlements/azure-dream/targets": "7aec8dcc58146301ac5cf08911dfc4792d2ba047a280a14b4c187a5f0ad30d26",
@@ -558,9 +559,7 @@
     "settlements/azure-dream/dist/azure-dream-west-end.tex.xanadu.js": "4158d0be911eec47c47aec83d4a5671313dccdbf06dea8ee5de43f4c574813b9",
     "settlements/azure-dream/dist/azure-dream.html": "33b4c5c9cb74f93ca0f8aec4d623c9919ac4b261b91c770469000a29215ae1a6",
     "settlements/azure-dream/dist/azure-dream.tex.qiblai.js": "a5b8b8702af78be3c8a918b86e3b66c5b6e45aa514ac98be80569ab2cb64bc6c",
-    "settlements/azure-dream/dist/azure-dream.tex.xanadu.js": "3f1f0894f2b3ea472b6726273cea888a7cf9d2c24e6ca1f17207d578b05d6bba",
-    "settlements/azure-dream/gen/39ad-world-data.js": "757669842801f1bc7c3fa71c99c8836823688468ca50521cbdbac74af338d2c2",
-    "settlements/azure-dream/gen/69ad-kcity-bundle.js": "0724212f40498f4d3d78a7f7ab97e639100b94c3aacda706f216f80eb0b09c6b"
+    "settlements/azure-dream/dist/azure-dream.tex.xanadu.js": "3f1f0894f2b3ea472b6726273cea888a7cf9d2c24e6ca1f17207d578b05d6bba"
    },
    "outputs_raw": {
     "settlements/azure-dream/build-manifest-east-end.json": "82edea10eefac8f70041c8c8ccc05c7684547331d9ead6154a8737e9bce5ac6d",
@@ -582,9 +581,7 @@
     "settlements/azure-dream/dist/azure-dream-west-end.tex.xanadu.js": "4158d0be911eec47c47aec83d4a5671313dccdbf06dea8ee5de43f4c574813b9",
     "settlements/azure-dream/dist/azure-dream.html": "33b4c5c9cb74f93ca0f8aec4d623c9919ac4b261b91c770469000a29215ae1a6",
     "settlements/azure-dream/dist/azure-dream.tex.qiblai.js": "a5b8b8702af78be3c8a918b86e3b66c5b6e45aa514ac98be80569ab2cb64bc6c",
-    "settlements/azure-dream/dist/azure-dream.tex.xanadu.js": "3f1f0894f2b3ea472b6726273cea888a7cf9d2c24e6ca1f17207d578b05d6bba",
-    "settlements/azure-dream/gen/39ad-world-data.js": "757669842801f1bc7c3fa71c99c8836823688468ca50521cbdbac74af338d2c2",
-    "settlements/azure-dream/gen/69ad-kcity-bundle.js": "0724212f40498f4d3d78a7f7ab97e639100b94c3aacda706f216f80eb0b09c6b"
+    "settlements/azure-dream/dist/azure-dream.tex.xanadu.js": "3f1f0894f2b3ea472b6726273cea888a7cf9d2c24e6ca1f17207d578b05d6bba"
    }
   }
  }

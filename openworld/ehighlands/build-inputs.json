@@ -136,8 +136,7 @@
     "openworld/ehighlands/src/49-world-ehighlands.js": "c193beb6d2c9257da535f2e397c00a07219b910b79fdb4eb9296db7a4389d2da",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "openworld/ehighlands": "08c00a1533adc67faf50ac76b0c2e9b1b53eb69ef6382034176f695e559c194d",
