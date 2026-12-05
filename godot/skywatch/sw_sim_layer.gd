@@ -150,11 +150,14 @@ const CARAVAN_WAGONS := 6                  # a caravan's wagons; its load is sha
 const CARAVAN_ESCORTS := 3                 # its people: one walking by each of the first three wagons
 const CARAVAN_CAP_M3 := 0.85 * CARAVAN_WAGONS
 const CARAVAN_CAP_KG := 450.0 * CARAVAN_WAGONS
-const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 1.04 x 0.65 m, a load about 0.45 m deep
+const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 0.92 x 0.65 m inside, 0.50 m deep (drawn: _add_handcart_box)
 # the beds the load is drawn on (godot/krator/CARGO.md): a load is never more than the bed physically takes in the
 # good's own full-size parcels or stacks, so the sim and the picture cannot disagree
 const CART_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3 (CART_CAP_M3)
-const HANDCART_BED := {"bed": Vector2(1.04, 0.65), "height": 0.45}   # 0.30 m3 (HANDCART_CAP_M3)
+const HANDCART_BED := {"bed": Vector2(0.92, 0.65), "height": 0.50}   # 0.30 m3 (HANDCART_CAP_M3): the box drawn on its deck
+const HANDCART_BOX_WALL := 0.035          # the box's side boards
+const HANDCART_PULL_TIP_Y := 0.80          # pulled, the handles' ends are lifted to the puller's hands (the cart tips on its axle)
+const HANDCART_TIP_RATE := 4.0             # how fast it tips up or settles back onto its handles (1/s)
 const WAGON_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3, the cart drawn: six make CARAVAN_CAP_M3
 const WAGON_SECTIONS := 2                  # a wagon's bed in two strips across, a good to a strip
 # what each convoy brings, by part of its stay (units, before the news moves it): its manifest is loaded at home, as
@@ -7652,6 +7655,53 @@ func _get_split_vehicle_proto_meshes(piece_key: String, variant_i: int, rig_spec
 static var _cargo_seat_cache: Dictionary = {}
 
 
+## a hand cart's box: four side boards standing on the deck round the cargo seat, the room inside HANDCART_BED's (what
+## HANDCART_CAP_M3 says it holds), in the deck's own wood. The model is a bare deck, so a load had nothing round it
+static func _add_handcart_box(chassis: Node3D, seat: Vector3, rec_meta: Dictionary) -> void:
+	var room: Vector2 = HANDCART_BED["bed"] as Vector2
+	var h: float = float(HANDCART_BED["height"])
+	var t: float = HANDCART_BOX_WALL
+	# the boards: the library's timber, mapped by the box's own metres (object triplanar, so the grain rides with the cart;
+	# the deck's material is an atlas, which a triplanar or BoxMesh mapping washes out to its pale cells)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.62, 0.48, 0.36)
+	sm.roughness = 0.82
+	var w_alb: Texture2D = KProcMesh.tex("wood.reclaimed", "albedo")
+	if w_alb != null:
+		sm.albedo_texture = w_alb
+		var w_nrm: Texture2D = KProcMesh.tex("wood.reclaimed", "normal")
+		if w_nrm != null:
+			sm.normal_enabled = true
+			sm.normal_texture = w_nrm
+		sm.uv1_triplanar = true
+		sm.uv1_world_triplanar = false
+		sm.uv1_scale = Vector3.ONE / 1.2
+	else:
+		sm.albedo_color = Color(0.36, 0.25, 0.16)
+	var mat: Material = sm
+	var box := Node3D.new()
+	box.name = "HandcartBox"
+	box.position = seat
+	chassis.add_child(box)
+	# [size, centre]: the two long sides outside the room's width, the two ends between them
+	for b: Array in [[Vector3(t, h, room.y + 2.0 * t), Vector3(-(room.x + t) * 0.5, h * 0.5, 0.0)],
+			[Vector3(t, h, room.y + 2.0 * t), Vector3((room.x + t) * 0.5, h * 0.5, 0.0)],
+			[Vector3(room.x, h, t), Vector3(0.0, h * 0.5, -(room.y + t) * 0.5)],
+			[Vector3(room.x, h, t), Vector3(0.0, h * 0.5, (room.y + t) * 0.5)]]:
+		var bm := BoxMesh.new()
+		bm.size = b[0] as Vector3
+		var mi := MeshInstance3D.new()
+		mi.mesh = bm
+		mi.position = b[1] as Vector3
+		if mat != null:
+			mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 185.0
+		mi.visibility_range_end_margin = 15.0
+		mi.set_meta("krator_piece_record", rec_meta)
+		box.add_child(mi)
+
+
 static func _cargo_seat(body_list: Array) -> Variant:
 	if body_list.is_empty():
 		return null
@@ -7771,6 +7821,15 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 	holder.set_meta("cargo_seat", cargo_mount.position)
 	cargo_mount.visible = false
 	chassis.add_child(cargo_mount)
+	if piece_key == "hl_rep_hand_cart" and not body_list.is_empty():
+		_add_handcart_box(chassis, cargo_mount.position, rec_meta)
+		# the axle and the handles' ends, for tipping the cart up onto its puller's hands (_step_vehicle_rig_and_beast).
+		# The ends are the model's (carts-sleds.glb hl_rep_hand_cart__v0_s0: the two shafts run from the deck at z -0.24,
+		# y 0.62 down to z -1.35, y 0.126, where a parked cart rests on them)
+		if not axle_specs.is_empty():
+			var asp0: Array = axle_specs[0] as Array
+			holder.set_meta("handcart_axle", Vector3(0.0, float(asp0[0]), float(asp0[1])))
+			holder.set_meta("handcart_tip", Vector3(0.0, 0.126, -1.35))
 
 	var want_beast: String = override_beast if override_beast != "" else str(rig_spec.get("beast", ""))
 	var beast_entry: Dictionary = _spawn_draft_beast_instance(holder, want_beast, rec_meta)
@@ -8373,7 +8432,9 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 	var b_node := beast_e.get("node", null) as Node3D
 
 	var pose_v4 := Vector4(world_pos.x, world_pos.y, world_pos.z, world_yaw)
-	if was_vis and not is_mv and veh_node.has_meta("last_pose_v4") and (veh_node.get_meta("last_pose_v4") as Vector4).is_equal_approx(pose_v4):
+	# (a hand cart still settling back onto its handles is not at rest yet)
+	var settling: bool = absf(float(veh_node.get_meta("handcart_tilt", 0.0))) > 0.002
+	if was_vis and not is_mv and not settling and veh_node.has_meta("last_pose_v4") and (veh_node.get_meta("last_pose_v4") as Vector4).is_equal_approx(pose_v4):
 		if b_node != null:
 			b_node.visible = (cam_d <= 115.0)
 			if cam_d <= 56.0:
@@ -8417,6 +8478,21 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 	if chassis != null:
 		var pitch_local: float = -road_pitch if absf(yaw_off) > 1.5 else road_pitch
 		chassis.transform = Transform3D(Basis(Vector3.UP, world_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_local), Vector3(0.0, lift_y, 0.0))
+		if veh_node.has_meta("handcart_axle"):
+			# a hand cart parked rests on its handles; pulled, it tips on its axle until the handles' ends are in the
+			# puller's hands, and settles back when it stops. The wheels stay where they are (they turn about the axle)
+			var axle_p: Vector3 = veh_node.get_meta("handcart_axle")
+			var tip_p: Vector3 = veh_node.get_meta("handcart_tip")
+			var arm := Vector2(tip_p.z - axle_p.z, tip_p.y - axle_p.y)
+			var a_rest: float = atan2(arm.y, -arm.x)
+			var a_pull: float = asin(clampf((HANDCART_PULL_TIP_Y - axle_p.y) / arm.length(), -1.0, 1.0))
+			var want_t: float = (a_pull - a_rest) if is_mv else 0.0
+			var tilt: float = float(veh_node.get_meta("handcart_tilt", want_t))
+			tilt = lerpf(tilt, want_t, 1.0 - exp(-HANDCART_TIP_RATE * clampf(dt, 0.0, 0.1)))
+			veh_node.set_meta("handcart_tilt", tilt)
+			# rotate about the axle line (the model's x through axle_p): positive lifts the model's -z end
+			var rb := Basis(Vector3.RIGHT, tilt)
+			chassis.transform = chassis.transform * Transform3D(rb, axle_p - rb * axle_p)
 
 	# Advance split `WheelAxle` rotation strictly proportional to forward travel distance `d_dist / radius`!
 	var prev_p_v: Variant = veh_node.get_meta("last_world_pos") if veh_node.has_meta("last_world_pos") else null

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Skywatch's carts and caravans, for the eye. Windowed, on the GPU lane (from the repo root):
-##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/skywatch_vehicles_shots.gd -- --out=<folder> [--hour=19] [--only=yards|wagons|carts]
+##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/skywatch_vehicles_shots.gd -- --out=<folder> [--hour=19] [--only=yards|wagons|carts] [--empty]
 ## The clock is set and held; then: each depot's yard from above (where the carts stand and the caravans park), each
 ## wagon of each caravan in town from beside it (its cargo on its bed), and the carts that are loaded.
 var sw: Node3D = null
@@ -8,6 +8,8 @@ var sim: Node3D = null
 var out_dir := ""
 var hour := 19.0
 var only := ""
+var empty_too := false     # --empty: frame each kind of cart, loaded or not
+var handcart := false      # --handcart: run on until a hand cart is pulled; frame it pulled (beside and from its side), then parked
 var pf := 0
 var wait := 0
 var views: Array = []        # [name, eye, at]
@@ -20,6 +22,11 @@ func _initialize() -> void:
 			out_dir = raw.trim_prefix("--out=").trim_prefix("\"").trim_suffix("\"")
 		elif raw.begins_with("--hour="):
 			hour = float(raw.trim_prefix("--hour="))
+		elif raw == "--handcart":
+			handcart = true
+			only = "handcart"
+		elif raw == "--empty":
+			empty_too = true
 		elif raw.begins_with("--only="):
 			only = raw.trim_prefix("--only=")
 	sw = (load("res://skywatch.tscn") as PackedScene).instantiate() as Node3D
@@ -33,6 +40,38 @@ func _hold_clock() -> void:
 	sky.set("hour", fposmod(sm, 1440.0) / 60.0)
 	sw.set("clock_rate", 0.0)
 	sim.set("_last_sky_abs_min", sm)
+
+
+## the day run on a minute at a time until a hand cart is on the move; it is framed held mid-pull (the clock held, so it
+## stays "moving"), from beside and square from its side, and again once it has stood still (or, failing that, any parked one)
+func _frame_handcart() -> void:
+	var carts: Array = sim.get("carts")
+	var pulled := -1
+	for _m in range(900):
+		for ki in range(carts.size()):
+			var ct: Dictionary = carts[ki]
+			if str(ct.get("proto_key", "")) == "hl_rep_hand_cart" and bool(ct.get("moving", false)):
+				pulled = ki
+				break
+		if pulled >= 0:
+			break
+		sim.call("step_minutes", 1.0)
+	_hold_clock()
+	if pulled >= 0:
+		var ct2: Dictionary = carts[pulled]
+		var cp: Vector3 = ct2["pos"]
+		var yw := float(ct2["yaw"])
+		views.append(["handcart-pulled", _beside(cp, yw, 3.6, -1.2, 1.6), cp + Vector3(0.0, 0.6, 0.0)])
+		views.append(["handcart-pulled-side", _beside(cp, yw, 4.2, 0.4, 0.7), cp + Vector3(0.0, 0.6, 0.0)])
+		print("hand cart %d pulled at %s" % [pulled, str(cp)])
+	else:
+		print("no hand cart moved in 15 hours")
+	for ki in range(carts.size()):
+		var ct3: Dictionary = carts[ki]
+		if str(ct3.get("proto_key", "")) == "hl_rep_hand_cart" and not bool(ct3.get("moving", false)):
+			var pp: Vector3 = ct3["pos"]
+			views.append(["handcart-parked", _beside(pp, float(ct3["yaw"]), 3.6, -1.2, 1.6), pp + Vector3(0.0, 0.6, 0.0)])
+			break
 
 
 func _beside(p: Vector3, yaw: float, side: float, back: float, up: float) -> Vector3:
@@ -76,11 +115,13 @@ func _physics_process(_dt: float) -> bool:
 			for ki in range(carts.size()):
 				var ct: Dictionary = carts[ki]
 				var key := str(ct.get("proto_key", "")) + "#" + str(ct.get("proto_var", 0))
-				if float(ct["qty"]) < 0.5 or seen.has(key):
+				if (float(ct["qty"]) < 0.5 and not empty_too) or seen.has(key):
 					continue
 				seen[key] = true
 				var cp: Vector3 = ct["pos"]
 				views.append(["cart%02d-%s" % [ki, str(ct.get("proto_key", ""))], _beside(cp, float(ct["yaw"]), 4.6, -1.4, 2.4), cp + Vector3(0.0, 1.0, 0.0)])
+		if handcart:
+			_frame_handcart()
 		print("views: ", views.size())
 	if wait > 0:
 		wait -= 1
