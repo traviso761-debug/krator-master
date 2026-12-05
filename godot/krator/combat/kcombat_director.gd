@@ -277,6 +277,8 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 	var base_dist := float(link.get("dist_m", 1.08))
 	if bool(link.get("lunge", false)) and attacker.stats != null:
 		base_dist *= attacker.stats.lunge_multiplier()
+	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
+	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
 
 	_exchange_seq += 1
 	var ex := {

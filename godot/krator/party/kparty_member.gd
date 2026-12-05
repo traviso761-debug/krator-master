@@ -45,6 +45,8 @@ var pace := 1.0                             # what a load in the hands costs (a 
 var activity := "Idle"
 var pose_by: Callable = Callable()          # (member, velocity, dt) -> bool: who poses the figure instead, when it says so (a fight)
 var ground_y: Callable = Callable()
+var mount: RefCounted = null                # the beast she rides (krator/party/kmount.gd), or null: on foot
+var girth := 0.0                            # ridden, how far past a strike's distance a foe on foot stands off (the beast's)
 var _run := false
 var _dress_dirty := false
 var _ring: MeshInstance3D
@@ -179,6 +181,9 @@ func stop() -> void:
 
 ## metres a second now: the pace it could make, less what its load costs it
 func speed_now() -> float:
+	if mount != null:
+		# (ridden: the beast's gait, not her legs nor her pack; KMount.speed, the registry's travel.mount)
+		return float(mount.call("speed", _run and not sneaking)) * pace
 	return (WALK if pull_clip else (RUN if _run and not sneaking else WALK)) * float(inv.call("speed")) * pace * gait()
 
 
@@ -242,7 +247,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	var want := _idle
 	var scale_t := 1.0
 	var spd := vel.length() if not slaved else (1.2 if moving else 0.0)
-	if _once_t > 0.0:
+	if mount != null and fig.player.has_animation("sit"):
+		want = "sit"                          # (in the saddle, going or standing: the beast's legs do the walking)
+	elif _once_t > 0.0:
 		_once_t -= dt
 		want = fig._clip
 	elif moving:
