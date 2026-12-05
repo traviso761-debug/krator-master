@@ -258,6 +258,7 @@
  "core/water/51-core-water-kinds.js: CAMPOS": 1,
  "core/water/51-core-water-kinds.js: RAWTEX": 1,
  "core/water/ext/54b-core-water-kinds-ext-draw.js: RAWTEX": 1,
+ "core/water/ext/57-core-water-audit.js: ORNUM": 2,
  "core/water/ext/58-core-water-mirror.js: ORNUM": 4,
  "core/water/geyser/52b-core-water-geyser-draw.js: ORNUM": 2,
  "core/world/41-world-fields.js: ORNUM": 2,

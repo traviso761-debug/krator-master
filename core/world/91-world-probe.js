@@ -44,7 +44,9 @@ function rivers(waterF){waterF=waterF||WORLD.water;const R=WORLD_DATA.meta.river
    const p=C[Math.max(0,k-1)],n=C[Math.min(C.length-1,k+1)],tl=Math.hypot(n[0]-p[0],n[1]-p[1])||1;x=C[k][0];z=C[k][1];nx=-(n[1]-p[1])/tl;nz=(n[0]-p[0])/tl;}
   /* a station outside the region's polygon (a river through the cut's margin) is not judged: the world draws no water there */
   if(!WORLD.inside(x,z))continue;
-  n++;let ok=false;for(let s=-500;s<=500&&!ok;s+=8){const px=x+nx*s,pz=z+nz*s;if(waterF(px,pz)>WORLD.H(px,pz)+.5)ok=true;}
+  /* every 4 m across: a narrow stream's band over 0.5 m deep can be ~5 m wide (the Swīṭ Siṭrīm, 8 m wide and 0.6 m deep, after
+     edit 50: 0.69 m of water 64 m off its line, which an 8 m step read at -60 and -68 and missed) */
+  n++;let ok=false;for(let s=-500;s<=500&&!ok;s+=4){const px=x+nx*s,pz=z+nz*s;if(waterF(px,pz)>WORLD.H(px,pz)+.5)ok=true;}
   if(ok)wet++;else first=first||[Math.round(x),Math.round(z)];}}
  return{ok:R.length>0&&wet===n,detail:R.length+' rivers, '+n+' stations, '+wet+' with water in the channel'+(first?' (first dry at '+first+')':'')};}
 // the small streams (a relief region's, region.json `streams`; core/world/PLAN-RELIEF.md P3): every bed falls from head

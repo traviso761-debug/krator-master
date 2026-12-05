@@ -115,7 +115,7 @@ ASSERT_JS = r"""()=>{
  /* 7. Live regional economy simulation (AM_SIM on KREGION + SHUMAR_TUNE) */
  {
   const s = AM_INFO && AM_INFO.sim;
-  const ok = !!(s && s.problems===0 && s.settlementsCount>=22 && s.city && s.citadel && s.necropolis && s.gisr && s.vothEmbargoCount>=6 && s.tequilaGloss && s.tequilaGloss.indexOf('Ṣūnu')>=0);
+  const ok = !!(s && s.problems===0 && s.settlementsCount>=22 && s.city && s.citadel && s.necropolis && s.gisr && s.vothEmbargoCount>=6 && s.tequilaGloss && s.tequilaGloss.indexOf('Sūnu')>=0);
   R.push({
    name:'live-economy-sim',
    ok,

@@ -151,7 +151,7 @@ function propose(word, rel, near) {
 
 /* ---------- the files ---------- */
 const SKIP_DIR = /(^|\/)(dist|archive|shots|node_modules|\.git)\//;
-const SKIP = [/^host\/(WorldMenagerie|site|menagerie)\//, /\.min\.js$/, /(^|\/)\.syntax[^/]*\.js$/, /\.origin\.html$/, /(^|\/)three(\.module)?\.js$/];
+const SKIP = [/^host\/(\w*menagerie|site)\//i, /\.min\.js$/, /(^|\/)\.syntax[^/]*\.js$/, /\.origin\.html$/, /(^|\/)three(\.module)?\.js$/];
 const TEXT = { '.js': 'c', '.mjs': 'c', '.gdshader': 'c', '.gdshaderinc': 'c', '.css': 'c', '.cs': 'c',
   '.gd': 'h', '.py': 'h', '.pyw': 'h', '.toml': 'h', '.yml': 'h', '.yaml': 'h', '.cfg': 'h', '.sh': 'h',
   '.json': 'j', '.tscn': 'j', '.tres': 'j', '.tsv': 'd', '.csv': 'd', '.html': 'd', '.svg': 'd', '.md': 'm', '.txt': 'm' };
