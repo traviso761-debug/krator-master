@@ -47,7 +47,7 @@
   },
   {
    "id": "ev.lake.2",
-   "name": "Pāṭari",
+   "name": "Pātari",
    "kind": "lake",
    "x": 5856.0,
    "z": -5952.0,
@@ -104,7 +104,7 @@
   },
   {
    "id": "ev.lake.5",
-   "name": "Nēṭ",
+   "name": "Nēt",
    "kind": "lake",
    "x": -5440.0,
    "z": -2752.0,
@@ -165,7 +165,7 @@
   },
   {
    "id": "ev.terrace.3",
-   "name": "Ṭī-Ṭeras",
+   "name": "Tī-Teras",
    "kind": "terrace",
    "x": -896.0,
    "z": 2592.0,

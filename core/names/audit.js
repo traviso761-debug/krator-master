@@ -232,6 +232,9 @@ function keyOf(line, col, end, M, at, ls) {
 }
 const IDENT_KEYS = /^(id|ids|key|keys|seed|slug|ref|refs|uid|tid|cid|sid|culture|tongue_id|file|path|src|url|res)$/i;
 const DOC_KEYS = /^(note|notes|about|why|comment|_comment|todo|doc|docs|source|sources|desc_dev)$/i;
+/* files whose notes a player sees: the lake towns' specs (export_godot_lake_towns.js makes a town's subtitle from the first
+   sentence of its notes) */
+const SHOWN_NOTES = [/^settlements\/xanadu-lake\/targets\/town\/89zl-xl-specs\.js$/];
 
 function scanText(rel, text) {
   const ext = path.extname(rel).toLowerCase(), kind = TEXT[ext] || 'm', M = mask(text, kind);
@@ -274,7 +277,7 @@ function scanText(rel, text) {
     if (own) h.owner = own;
     if (group === 'a') {
       const k = keyOf(line, col, col + w.length, M, at, ls);
-      if (k.key && DOC_KEYS.test(k.key)) h.group = 'b';
+      if (k.key && DOC_KEYS.test(k.key) && !SHOWN_NOTES.some(re => re.test(rel))) h.group = 'b';
       h.key = k.key || (k.isKey ? '(object key)' : null);
       if (k.quote && /['"]/.test(k.quote)) h.quote = k.quote;
       if (h.group === 'a' && !h.hold) {

@@ -146,7 +146,7 @@ XL.SPECS={
    benches:[[580,700],[780,900]],benchHalf:640,stream:null,   /* 640 (was 760): the re-run's shore bends 57 degrees at x -700, past where a bench's works and plots can stand (2026-11-24) */
    core:{x:900,d:960,lake:180,fade:300},
    fields:{rows:9,orchard:true,crop:'mulberry',colour:'green',plot:1}},
-  notes:'The north-west\'s largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Siṭrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches.'},
+  notes:'The north-west\'s largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Sitrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches.'},
  /* the honey town at the lake's north-west end (hive/PLAN.md): the apiaries in rows on the benches, the honey houses by the landing */
  hive:{key:'hive',bearing:180,shore:'shingle',wall:{rise:495,benches:2},
   world:{region:'xanadu-north-shore',site:'sxanlkhive01',R:1400,band:600,brg:180,at:[-500,0],islet:150},
@@ -297,7 +297,7 @@ XL.SPECS={
    benches:[[780,890],[970,1080]],benchHalf:1000,stream:null,
    core:{x:1020,d:1200,lake:180,fade:300},
    fields:{rows:9}},
-  notes:'The largest of the twenty with Phish-Mārkiṭ, built wide: a long grain quay with the barges\' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers\' houses and the threshing floors on the benches, the windmills on the rim.'},
+  notes:'The largest of the twenty with Phish-Mārkit, built wide: a long grain quay with the barges\' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers\' houses and the threshing floors on the benches, the windmills on the rim.'},
  /* step L4, Erehwon's west round (BUILD-PLAN A5), on openworld/xanadu-lake-shore: west from Erehwon under the south-west
     wall, round to the lake's north-west corner. Siṭāq's stack and the quarry's cut face are left for later (their plans:
     a landform record from the scale-model queue, a core/terrain carve) */
@@ -355,7 +355,7 @@ XL.SPECS={
    benches:[[440,580],[650,790]],benchHalf:440,stream:null,
    core:{x:540,d:820,lake:180,fade:200},
    fields:{rows:9,orchard:true,crop:'pomegranate',colour:'green',plot:2}},
-  notes:'Gārḍan\'s working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing.'},
+  notes:'Gārdan\'s working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing.'},
  /* the reed and lotus town (lotus/PLAN.md): the town on its knoll, the mat sheds and reed racks along the shallows' edge; the
     reed beds and the walled lotus ponds in the shallows wait for core/mask's beds and the fishponds' water seat */
  lotus:{key:'lotus',bearing:45,shore:'marsh',wall:{rise:336,benches:2},
