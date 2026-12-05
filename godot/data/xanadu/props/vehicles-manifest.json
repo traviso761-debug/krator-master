@@ -1,0 +1,3573 @@
+{
+  "format": "krator-vehicles-manifest",
+  "version": 1,
+  "collectionCount": 1,
+  "totalPieces": 122,
+  "totalPrototypes": 122,
+  "totalTris": 244166,
+  "order": [
+    "catalog-props"
+  ],
+  "collections": {
+    "catalog-props": {
+      "id": "catalog-props",
+      "name": "Master Catalog — Furniture, Goods, Arms & Trade Props",
+      "category": "prop",
+      "waterline": false,
+      "source": "kits/catalog",
+      "texDirs": [
+        "kits/catalog/tex"
+      ],
+      "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
+      "pieceCount": 122,
+      "protoCount": 122,
+      "totalTris": 244166,
+      "bytes": 11491844,
+      "cultures": [
+        "xanadu"
+      ],
+      "order": [
+        "xanadu_common_weapon_rack",
+        "xanadu_common_armour_stand",
+        "xanadu_common_bed",
+        "xanadu_common_bench",
+        "xanadu_common_chair",
+        "xanadu_common_stool",
+        "xanadu_common_table",
+        "xanadu_common_low_table",
+        "xanadu_common_chest",
+        "xanadu_common_wall_shelves",
+        "xanadu_common_store",
+        "xanadu_common_hearth",
+        "xanadu_common_fire",
+        "xanadu_common_lamp",
+        "xanadu_common_rug",
+        "xanadu_common_counter",
+        "xanadu_common_loom",
+        "xanadu_court_bed",
+        "xanadu_court_divan",
+        "xanadu_court_low_table",
+        "xanadu_court_desk",
+        "xanadu_court_cabinet",
+        "xanadu_court_bookcase",
+        "xanadu_court_hearth",
+        "xanadu_court_lamp",
+        "xanadu_court_carpet",
+        "xanadu_court_screen",
+        "xanadu_court_statue",
+        "xanadu_common_prayer_wheels",
+        "xanadu_trade_forge",
+        "xanadu_trade_anvil",
+        "xanadu_trade_trough",
+        "xanadu_trade_hayrack",
+        "xanadu_trade_display",
+        "xanadu_trade_weapon_rack",
+        "xanadu_trade_vat",
+        "xanadu_trade_still",
+        "xanadu_trade_bin",
+        "xanadu_trade_larder",
+        "xanadu_trade_bunk",
+        "xanadu_trade_grindstone",
+        "xanadu_trade_barrel",
+        "xanadu_works_bread_oven",
+        "xanadu_works_butcher_block",
+        "xanadu_works_meat_rack",
+        "xanadu_works_herb_bench",
+        "xanadu_works_weigh_scale",
+        "xanadu_works_tally_board",
+        "xanadu_works_churn",
+        "xanadu_common_meditation_cushion",
+        "xanadu_common_scroll_rack",
+        "xanadu_court_card_cabinet",
+        "xanadu_court_altar",
+        "xanadu_court_map_table",
+        "xanadu_common_tea_copper",
+        "xanadu_common_planter",
+        "xanadu_court_strongbox",
+        "xanadu_common_butter_lamp_rack",
+        "xanadu_common_drying_rack",
+        "xanadu_common_well",
+        "xanadu_common_bath_basin",
+        "xanadu_common_relic_crate",
+        "xanadu_court_kubla_hanging",
+        "xanadu_court_envoy_tapestry",
+        "xanadu_court_suzani",
+        "xanadu_court_masnad",
+        "xanadu_court_floor_cushions",
+        "xanadu_court_dining_couch",
+        "xanadu_court_sorbet_table",
+        "xanadu_court_nard_table",
+        "xanadu_court_censer",
+        "xanadu_court_lamp_tree",
+        "xanadu_court_pallet",
+        "xanadu_court_dulcimer",
+        "xanadu_court_musicians_dais",
+        "xanadu_court_fountain_basin",
+        "xanadu_court_hammam_slab",
+        "xanadu_court_kurna",
+        "xanadu_court_towel_rack",
+        "xanadu_court_astrolabe",
+        "xanadu_court_ledger_chest",
+        "xanadu_court_gift_display",
+        "xanadu_court_dowry_chest",
+        "xanadu_court_birdcage",
+        "xanadu_cable_drum",
+        "xanadu_trade_market_stall",
+        "xanadu_common_tool_rack",
+        "xanadu_common_mani_wall",
+        "xanadu_common_darchor",
+        "xanadu_common_grave_stele",
+        "xanadu_common_dream_cot",
+        "xanadu_common_azure_lamp",
+        "xanadu_common_keeper_lamp",
+        "xanadu_common_censer_stand",
+        "xanadu_common_turning_screen",
+        "xanadu_common_tablet_rack",
+        "xanadu_common_waking_booth",
+        "xanadu_common_cup_table",
+        "xanadu_court_lulling_dais",
+        "xanadu_common_creel",
+        "xanadu_common_net_rack",
+        "xanadu_common_paddle_rack",
+        "xanadu_common_rope_walk_post",
+        "xanadu_arms_arrow_bin",
+        "xanadu_arms_bow_rack",
+        "xanadu_arms_fletching_bench",
+        "xanadu_arms_saddle_rack",
+        "xanadu_common_alarm_gong",
+        "xanadu_common_mounting_block",
+        "xanadu_court_protector_pillar",
+        "xanadu_works_tea_rolling_table",
+        "xanadu_works_withering_rack",
+        "xanadu_works_herb_still",
+        "xanadu_common_apothecary_chest",
+        "xanadu_trade_tea_tasting_table",
+        "xanadu_caravan_folding_tea_table",
+        "xanadu_caravan_brazier_chuba_chest",
+        "xanadu_caravan_silk_bale_rack",
+        "xanadu_caravan_bell_tug_standard",
+        "xanadu_expat_samsarah_counting_desk",
+        "xanadu_expat_sample_vitrine_cabinet",
+        "xanadu_expat_treaty_strongbox_plinth"
+      ],
+      "pieces": {
+        "xanadu_common_weapon_rack": {
+          "key": "xanadu_common_weapon_rack",
+          "name": "Lacquered arms rack",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Lacquered arms rack (xanadu).",
+          "w": 1.76,
+          "d": 0.37,
+          "h": 2.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.38,
+          "tris": 944,
+          "bounds": [
+            -0.88,
+            0,
+            -0.185,
+            0.88,
+            2.38,
+            0.185
+          ]
+        },
+        "xanadu_common_armour_stand": {
+          "key": "xanadu_common_armour_stand",
+          "name": "Lacquered armour on a stand",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Lacquered armour on a stand (xanadu).",
+          "w": 0.62,
+          "d": 0.46,
+          "h": 1.91,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.91,
+          "tris": 1200,
+          "bounds": [
+            -0.31,
+            0,
+            -0.23,
+            0.31,
+            1.91,
+            0.23
+          ]
+        },
+        "xanadu_common_bed": {
+          "key": "xanadu_common_bed",
+          "name": "Rosewood bed",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Rosewood bed (xanadu).",
+          "w": 1.13,
+          "d": 1.97,
+          "h": 0.963,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.963,
+          "tris": 1796,
+          "bounds": [
+            -0.565,
+            0,
+            -0.985,
+            0.565,
+            0.963,
+            0.985
+          ]
+        },
+        "xanadu_common_bench": {
+          "key": "xanadu_common_bench",
+          "name": "Rosewood bench",
+          "culture": "xanadu",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Rosewood bench (xanadu).",
+          "w": 1.6,
+          "d": 0.4,
+          "h": 0.47,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.47,
+          "tris": 1008,
+          "bounds": [
+            -0.8,
+            0,
+            -0.2,
+            0.8,
+            0.47,
+            0.2
+          ]
+        },
+        "xanadu_common_chair": {
+          "key": "xanadu_common_chair",
+          "name": "Cabriole chair",
+          "culture": "xanadu",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Cabriole chair (xanadu).",
+          "w": 0.48,
+          "d": 0.48,
+          "h": 0.955,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.955,
+          "tris": 1016,
+          "bounds": [
+            -0.24,
+            0,
+            -0.24,
+            0.24,
+            0.955,
+            0.24
+          ]
+        },
+        "xanadu_common_stool": {
+          "key": "xanadu_common_stool",
+          "name": "Rosewood stool",
+          "culture": "xanadu",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Rosewood stool (xanadu).",
+          "w": 0.42,
+          "d": 0.42,
+          "h": 0.455,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.455,
+          "tris": 680,
+          "bounds": [
+            -0.21,
+            0,
+            -0.21,
+            0.21,
+            0.455,
+            0.21
+          ]
+        },
+        "xanadu_common_table": {
+          "key": "xanadu_common_table",
+          "name": "Rosewood table",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Rosewood table (xanadu).",
+          "w": 1.8,
+          "d": 0.93,
+          "h": 0.798,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.798,
+          "tris": 1452,
+          "bounds": [
+            -0.9,
+            0,
+            -0.465,
+            0.9,
+            0.798,
+            0.465
+          ]
+        },
+        "xanadu_common_low_table": {
+          "key": "xanadu_common_low_table",
+          "name": "Low rosewood table",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Low rosewood table (xanadu).",
+          "w": 1,
+          "d": 0.73,
+          "h": 0.435,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.435,
+          "tris": 1040,
+          "bounds": [
+            -0.5,
+            0,
+            -0.365,
+            0.5,
+            0.435,
+            0.365
+          ]
+        },
+        "xanadu_common_chest": {
+          "key": "xanadu_common_chest",
+          "name": "Gold-cornered chest",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Gold-cornered chest (xanadu).",
+          "w": 1.122,
+          "d": 0.615,
+          "h": 0.655,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.655,
+          "tris": 416,
+          "bounds": [
+            -0.561,
+            0,
+            -0.307,
+            0.561,
+            0.655,
+            0.308
+          ]
+        },
+        "xanadu_common_wall_shelves": {
+          "key": "xanadu_common_wall_shelves",
+          "name": "Celadon shelves",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Celadon shelves (xanadu).",
+          "w": 1.2,
+          "d": 0.31,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 1132,
+          "bounds": [
+            -0.6,
+            0,
+            -0.155,
+            0.6,
+            1.54,
+            0.155
+          ]
+        },
+        "xanadu_common_store": {
+          "key": "xanadu_common_store",
+          "name": "Celadon jars",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Celadon jars (xanadu).",
+          "w": 0.855,
+          "d": 0.375,
+          "h": 0.765,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.765,
+          "tris": 424,
+          "bounds": [
+            -0.428,
+            0,
+            -0.188,
+            0.427,
+            0.765,
+            0.188
+          ]
+        },
+        "xanadu_common_hearth": {
+          "key": "xanadu_common_hearth",
+          "name": "Turquoise-tiled stove",
+          "culture": "xanadu",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Turquoise-tiled stove (xanadu).",
+          "w": 1.5,
+          "d": 0.806,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 984,
+          "bounds": [
+            -0.75,
+            0,
+            -0.403,
+            0.75,
+            1.9,
+            0.403
+          ]
+        },
+        "xanadu_common_fire": {
+          "key": "xanadu_common_fire",
+          "name": "Brass fire-bowl",
+          "culture": "xanadu",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Brass fire-bowl (xanadu).",
+          "w": 0.682,
+          "d": 0.7,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 514,
+          "bounds": [
+            -0.341,
+            0,
+            -0.35,
+            0.341,
+            0.96,
+            0.35
+          ]
+        },
+        "xanadu_common_lamp": {
+          "key": "xanadu_common_lamp",
+          "name": "Saffron lantern on a stand",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Saffron lantern on a stand (xanadu).",
+          "w": 0.306,
+          "d": 0.306,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 460,
+          "bounds": [
+            -0.153,
+            0,
+            -0.153,
+            0.153,
+            1.6,
+            0.153
+          ]
+        },
+        "xanadu_common_rug": {
+          "key": "xanadu_common_rug",
+          "name": "Knotted rug",
+          "culture": "xanadu",
+          "family": "rug",
+          "role": "rug",
+          "blurb": "Knotted rug (xanadu).",
+          "w": 2.2,
+          "d": 1.5,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.1,
+          "tris": 452,
+          "bounds": [
+            -1.1,
+            0,
+            -0.75,
+            1.1,
+            0.045,
+            0.75
+          ]
+        },
+        "xanadu_common_counter": {
+          "key": "xanadu_common_counter",
+          "name": "Shop counter",
+          "culture": "xanadu",
+          "family": "counter",
+          "role": "counter",
+          "blurb": "Shop counter (xanadu).",
+          "w": 2.3,
+          "d": 0.75,
+          "h": 1.05,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.05,
+          "tris": 392,
+          "bounds": [
+            -1.15,
+            0,
+            -0.375,
+            1.15,
+            1.05,
+            0.375
+          ]
+        },
+        "xanadu_common_loom": {
+          "key": "xanadu_common_loom",
+          "name": "Loom",
+          "culture": "xanadu",
+          "family": "loom",
+          "role": "loom",
+          "blurb": "Loom (xanadu).",
+          "w": 1.31,
+          "d": 0.88,
+          "h": 1.715,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.715,
+          "tris": 1120,
+          "bounds": [
+            -0.655,
+            0,
+            -0.44,
+            0.655,
+            1.715,
+            0.44
+          ]
+        },
+        "xanadu_court_bed": {
+          "key": "xanadu_court_bed",
+          "name": "Canopied lacquer bed",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Canopied lacquer bed (xanadu).",
+          "w": 1.8,
+          "d": 2.315,
+          "h": 2.299,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.299,
+          "tris": 4532,
+          "bounds": [
+            -0.9,
+            0,
+            -1.158,
+            0.9,
+            2.299,
+            1.157
+          ]
+        },
+        "xanadu_court_divan": {
+          "key": "xanadu_court_divan",
+          "name": "Audience divan",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Audience divan (xanadu).",
+          "w": 2.2,
+          "d": 0.98,
+          "h": 0.754,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.754,
+          "tris": 2364,
+          "bounds": [
+            -1.1,
+            0,
+            -0.49,
+            1.1,
+            0.754,
+            0.49
+          ]
+        },
+        "xanadu_court_low_table": {
+          "key": "xanadu_court_low_table",
+          "name": "Gold tray table",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Gold tray table (xanadu).",
+          "w": 1.1,
+          "d": 0.78,
+          "h": 0.466,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.466,
+          "tris": 1100,
+          "bounds": [
+            -0.55,
+            0,
+            -0.39,
+            0.55,
+            0.466,
+            0.39
+          ]
+        },
+        "xanadu_court_desk": {
+          "key": "xanadu_court_desk",
+          "name": "Vizier's lacquer desk",
+          "culture": "xanadu",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Vizier's lacquer desk (xanadu).",
+          "w": 1.5,
+          "d": 0.7,
+          "h": 1.21,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.21,
+          "tris": 1776,
+          "bounds": [
+            -0.75,
+            0,
+            -0.35,
+            0.75,
+            1.21,
+            0.35
+          ]
+        },
+        "xanadu_court_cabinet": {
+          "key": "xanadu_court_cabinet",
+          "name": "Gold-inlaid lacquer cabinet",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Gold-inlaid lacquer cabinet (xanadu).",
+          "w": 1.3,
+          "d": 0.58,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 724,
+          "bounds": [
+            -0.65,
+            0,
+            -0.29,
+            0.65,
+            2,
+            0.29
+          ]
+        },
+        "xanadu_court_bookcase": {
+          "key": "xanadu_court_bookcase",
+          "name": "Great bookcase",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Great bookcase (xanadu).",
+          "w": 1.6,
+          "d": 0.45,
+          "h": 2.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.3,
+          "tris": 7284,
+          "bounds": [
+            -0.8,
+            0,
+            -0.225,
+            0.8,
+            2.3,
+            0.225
+          ]
+        },
+        "xanadu_court_hearth": {
+          "key": "xanadu_court_hearth",
+          "name": "Marble hearth",
+          "culture": "xanadu",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Marble hearth (xanadu).",
+          "w": 1.805,
+          "d": 0.856,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1560,
+          "bounds": [
+            -0.902,
+            0,
+            -0.428,
+            0.902,
+            2.2,
+            0.428
+          ]
+        },
+        "xanadu_court_lamp": {
+          "key": "xanadu_court_lamp",
+          "name": "Gold lantern on a stand",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Gold lantern on a stand (xanadu).",
+          "w": 0.36,
+          "d": 0.36,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 460,
+          "bounds": [
+            -0.18,
+            0,
+            -0.18,
+            0.18,
+            1.8,
+            0.18
+          ]
+        },
+        "xanadu_court_carpet": {
+          "key": "xanadu_court_carpet",
+          "name": "Great knotted carpet",
+          "culture": "xanadu",
+          "family": "rug",
+          "role": "rug",
+          "blurb": "Great knotted carpet (xanadu).",
+          "w": 3,
+          "d": 2.1,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.1,
+          "tris": 572,
+          "bounds": [
+            -1.5,
+            0,
+            -1.05,
+            1.5,
+            0.045,
+            1.05
+          ]
+        },
+        "xanadu_court_screen": {
+          "key": "xanadu_court_screen",
+          "name": "Carved lacquer screen",
+          "culture": "xanadu",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Carved lacquer screen (xanadu).",
+          "w": 1.717,
+          "d": 0.421,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 1410,
+          "bounds": [
+            -0.859,
+            0,
+            -0.211,
+            0.859,
+            2,
+            0.211
+          ]
+        },
+        "xanadu_court_statue": {
+          "key": "xanadu_court_statue",
+          "name": "Guardian lion",
+          "culture": "xanadu",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Guardian lion (xanadu).",
+          "w": 0.7,
+          "d": 0.73,
+          "h": 1.672,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.672,
+          "tris": 604,
+          "bounds": [
+            -0.35,
+            0,
+            -0.365,
+            0.35,
+            1.672,
+            0.365
+          ]
+        },
+        "xanadu_common_prayer_wheels": {
+          "key": "xanadu_common_prayer_wheels",
+          "name": "Row of prayer wheels",
+          "culture": "xanadu",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Row of prayer wheels (xanadu).",
+          "w": 1.8,
+          "d": 0.38,
+          "h": 1.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.3,
+          "tris": 6718,
+          "bounds": [
+            -0.9,
+            0,
+            -0.19,
+            0.9,
+            1.3,
+            0.19
+          ]
+        },
+        "xanadu_trade_forge": {
+          "key": "xanadu_trade_forge",
+          "name": "Gilded-hood forge",
+          "culture": "xanadu",
+          "family": "stove",
+          "role": "trade: smithing",
+          "blurb": "Gilded-hood forge (xanadu, smithing).",
+          "w": 1.5,
+          "d": 1,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1108,
+          "bounds": [
+            -0.75,
+            0,
+            -0.5,
+            0.75,
+            2.2,
+            0.5
+          ]
+        },
+        "xanadu_trade_anvil": {
+          "key": "xanadu_trade_anvil",
+          "name": "Anvil on a stone block",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Anvil on a stone block (xanadu, smithing).",
+          "w": 0.74,
+          "d": 0.45,
+          "h": 0.79,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.79,
+          "tris": 448,
+          "bounds": [
+            -0.37,
+            0,
+            -0.225,
+            0.37,
+            0.79,
+            0.225
+          ]
+        },
+        "xanadu_trade_trough": {
+          "key": "xanadu_trade_trough",
+          "name": "Carved watering trough",
+          "culture": "xanadu",
+          "family": "vessel",
+          "role": "trade: herding",
+          "blurb": "Carved watering trough (xanadu, herding).",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 0.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.6,
+          "tris": 440,
+          "bounds": [
+            -0.6,
+            0,
+            -0.25,
+            0.6,
+            0.6,
+            0.25
+          ]
+        },
+        "xanadu_trade_hayrack": {
+          "key": "xanadu_trade_hayrack",
+          "name": "Fodder rack",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: herding",
+          "blurb": "Fodder rack (xanadu, herding).",
+          "w": 1.4,
+          "d": 0.49,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 532,
+          "bounds": [
+            -0.7,
+            0,
+            -0.245,
+            0.7,
+            1.6,
+            0.245
+          ]
+        },
+        "xanadu_trade_display": {
+          "key": "xanadu_trade_display",
+          "name": "Silk-draped display steps",
+          "culture": "xanadu",
+          "family": "stack",
+          "role": "trade: trading",
+          "blurb": "Silk-draped display steps (xanadu, trading).",
+          "w": 1.3,
+          "d": 0.835,
+          "h": 1.088,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.088,
+          "tris": 1192,
+          "bounds": [
+            -0.65,
+            0,
+            -0.418,
+            0.65,
+            1.088,
+            0.417
+          ]
+        },
+        "xanadu_trade_weapon_rack": {
+          "key": "xanadu_trade_weapon_rack",
+          "name": "Halberd and bow rack",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "trade: smithing",
+          "blurb": "Halberd and bow rack (xanadu, smithing).",
+          "w": 1.2,
+          "d": 0.235,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 308,
+          "bounds": [
+            -0.6,
+            0,
+            -0.117,
+            0.6,
+            1.7,
+            0.117
+          ]
+        },
+        "xanadu_trade_vat": {
+          "key": "xanadu_trade_vat",
+          "name": "Dye vat",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: weaving",
+          "blurb": "Dye vat (xanadu, weaving).",
+          "w": 1.16,
+          "d": 1.16,
+          "h": 1.294,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.294,
+          "tris": 344,
+          "bounds": [
+            -0.58,
+            0,
+            -0.58,
+            0.58,
+            1.294,
+            0.58
+          ]
+        },
+        "xanadu_trade_still": {
+          "key": "xanadu_trade_still",
+          "name": "Rice-wine still",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: brewing",
+          "blurb": "Rice-wine still (xanadu, brewing).",
+          "w": 1.3,
+          "d": 0.6,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 930,
+          "bounds": [
+            -0.65,
+            0,
+            -0.3,
+            0.65,
+            1.7,
+            0.3
+          ]
+        },
+        "xanadu_trade_bin": {
+          "key": "xanadu_trade_bin",
+          "name": "Grain bins",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: warehousing",
+          "blurb": "Grain bins (xanadu, warehousing).",
+          "w": 1.575,
+          "d": 0.618,
+          "h": 0.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.94,
+          "tris": 396,
+          "bounds": [
+            -0.788,
+            0,
+            -0.309,
+            0.788,
+            0.94,
+            0.309
+          ]
+        },
+        "xanadu_trade_larder": {
+          "key": "xanadu_trade_larder",
+          "name": "Lacquered larder",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: warehousing",
+          "blurb": "Lacquered larder (xanadu, warehousing).",
+          "w": 1,
+          "d": 0.509,
+          "h": 1.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.88,
+          "tris": 668,
+          "bounds": [
+            -0.5,
+            0,
+            -0.255,
+            0.5,
+            1.88,
+            0.255
+          ]
+        },
+        "xanadu_trade_bunk": {
+          "key": "xanadu_trade_bunk",
+          "name": "Soldier's bunk",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Soldier's bunk (xanadu).",
+          "w": 1,
+          "d": 2,
+          "h": 1.75,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.75,
+          "tris": 1124,
+          "bounds": [
+            -0.5,
+            0,
+            -1,
+            0.5,
+            1.75,
+            1
+          ]
+        },
+        "xanadu_trade_grindstone": {
+          "key": "xanadu_trade_grindstone",
+          "name": "Grindstone",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Grindstone (xanadu, smithing).",
+          "w": 0.64,
+          "d": 0.56,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 324,
+          "bounds": [
+            -0.32,
+            0,
+            -0.28,
+            0.32,
+            0.96,
+            0.28
+          ]
+        },
+        "xanadu_trade_barrel": {
+          "key": "xanadu_trade_barrel",
+          "name": "Wine cask cradle",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: brewing",
+          "blurb": "Wine cask cradle (xanadu, brewing).",
+          "w": 1.8,
+          "d": 0.65,
+          "h": 1.208,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.208,
+          "tris": 648,
+          "bounds": [
+            -0.9,
+            0,
+            -0.325,
+            0.9,
+            1.208,
+            0.325
+          ]
+        },
+        "xanadu_works_bread_oven": {
+          "key": "xanadu_works_bread_oven",
+          "name": "Brick bread oven",
+          "culture": "xanadu",
+          "family": "stove",
+          "role": "trade: baking",
+          "blurb": "Brick bread oven (xanadu, baking).",
+          "w": 1.433,
+          "d": 1.424,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 1064,
+          "bounds": [
+            -0.716,
+            0,
+            -0.712,
+            0.716,
+            2,
+            0.712
+          ]
+        },
+        "xanadu_works_butcher_block": {
+          "key": "xanadu_works_butcher_block",
+          "name": "Butcher's block",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: butchery",
+          "blurb": "Butcher's block (xanadu, butchery).",
+          "w": 1.05,
+          "d": 0.75,
+          "h": 1.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.2,
+          "tris": 376,
+          "bounds": [
+            -0.525,
+            0,
+            -0.375,
+            0.525,
+            1.2,
+            0.375
+          ]
+        },
+        "xanadu_works_meat_rack": {
+          "key": "xanadu_works_meat_rack",
+          "name": "Hanging duck and ham rack",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: butchery",
+          "blurb": "Hanging duck and ham rack (xanadu, butchery).",
+          "w": 1.8,
+          "d": 0.6,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 996,
+          "bounds": [
+            -0.9,
+            0,
+            -0.3,
+            0.9,
+            2,
+            0.3
+          ]
+        },
+        "xanadu_works_herb_bench": {
+          "key": "xanadu_works_herb_bench",
+          "name": "Physician's herb bench",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: healing",
+          "blurb": "Physician's herb bench (xanadu, healing).",
+          "w": 1.5,
+          "d": 0.7,
+          "h": 1.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.86,
+          "tris": 1736,
+          "bounds": [
+            -0.75,
+            0,
+            -0.35,
+            0.75,
+            1.86,
+            0.35
+          ]
+        },
+        "xanadu_works_weigh_scale": {
+          "key": "xanadu_works_weigh_scale",
+          "name": "Customs weigh-beam",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: customs",
+          "blurb": "Customs weigh-beam (xanadu, customs).",
+          "w": 1.129,
+          "d": 0.5,
+          "h": 1.33,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.33,
+          "tris": 512,
+          "bounds": [
+            -0.565,
+            0,
+            -0.25,
+            0.565,
+            1.33,
+            0.25
+          ]
+        },
+        "xanadu_works_tally_board": {
+          "key": "xanadu_works_tally_board",
+          "name": "Abacus and tally board",
+          "culture": "xanadu",
+          "family": "board",
+          "role": "trade: customs",
+          "blurb": "Abacus and tally board (xanadu, customs).",
+          "w": 1.3,
+          "d": 0.2,
+          "h": 1.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.2,
+          "tris": 1040,
+          "bounds": [
+            -0.65,
+            0,
+            -0.07,
+            0.65,
+            1.2,
+            0.07
+          ]
+        },
+        "xanadu_works_churn": {
+          "key": "xanadu_works_churn",
+          "name": "Butter churn",
+          "culture": "xanadu",
+          "family": "vessel",
+          "role": "trade: dairy",
+          "blurb": "Butter churn (xanadu, dairy).",
+          "w": 0.814,
+          "d": 0.548,
+          "h": 1.11,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.11,
+          "tris": 428,
+          "bounds": [
+            -0.407,
+            0,
+            -0.274,
+            0.407,
+            1.11,
+            0.274
+          ]
+        },
+        "xanadu_common_meditation_cushion": {
+          "key": "xanadu_common_meditation_cushion",
+          "name": "Row of meditation cushions",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Row of meditation cushions (xanadu).",
+          "w": 3.2,
+          "d": 0.9,
+          "h": 0.31,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.31,
+          "tris": 2776,
+          "bounds": [
+            -1.6,
+            0,
+            -0.45,
+            1.6,
+            0.31,
+            0.45
+          ]
+        },
+        "xanadu_common_scroll_rack": {
+          "key": "xanadu_common_scroll_rack",
+          "name": "Scroll rack",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Scroll rack (xanadu).",
+          "w": 1.6,
+          "d": 0.45,
+          "h": 2.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.1,
+          "tris": 3832,
+          "bounds": [
+            -0.8,
+            0,
+            -0.225,
+            0.8,
+            2.1,
+            0.225
+          ]
+        },
+        "xanadu_court_card_cabinet": {
+          "key": "xanadu_court_card_cabinet",
+          "name": "Catalogue cabinet of small drawers",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Catalogue cabinet of small drawers (xanadu).",
+          "w": 1.4,
+          "d": 0.55,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 3572,
+          "bounds": [
+            -0.7,
+            0,
+            -0.275,
+            0.7,
+            1.7,
+            0.275
+          ]
+        },
+        "xanadu_court_altar": {
+          "key": "xanadu_court_altar",
+          "name": "Altar of the Order",
+          "culture": "xanadu",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Altar of the Order (xanadu).",
+          "w": 2.4,
+          "d": 0.915,
+          "h": 1.983,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.983,
+          "tris": 2628,
+          "bounds": [
+            -1.2,
+            0,
+            -0.458,
+            1.2,
+            1.983,
+            0.458
+          ]
+        },
+        "xanadu_court_map_table": {
+          "key": "xanadu_court_map_table",
+          "name": "Map table with the crater inlaid",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Map table with the crater inlaid (xanadu).",
+          "w": 3.2,
+          "d": 2.2,
+          "h": 0.958,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.958,
+          "tris": 564,
+          "bounds": [
+            -1.6,
+            0,
+            -1.1,
+            1.6,
+            0.958,
+            1.1
+          ]
+        },
+        "xanadu_common_tea_copper": {
+          "key": "xanadu_common_tea_copper",
+          "name": "Great tea copper on its hearth",
+          "culture": "xanadu",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Great tea copper on its hearth (xanadu).",
+          "w": 1.6,
+          "d": 1.3,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 840,
+          "bounds": [
+            -0.8,
+            0,
+            -0.65,
+            0.8,
+            1.9,
+            0.65
+          ]
+        },
+        "xanadu_common_planter": {
+          "key": "xanadu_common_planter",
+          "name": "Celadon planter",
+          "culture": "xanadu",
+          "family": "planter",
+          "role": "planter",
+          "blurb": "Celadon planter (xanadu).",
+          "w": 0.774,
+          "d": 0.74,
+          "h": 1.305,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.305,
+          "tris": 1656,
+          "bounds": [
+            -0.387,
+            0,
+            -0.37,
+            0.387,
+            1.305,
+            0.37
+          ]
+        },
+        "xanadu_court_strongbox": {
+          "key": "xanadu_court_strongbox",
+          "name": "Gold-cornered strongbox",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Gold-cornered strongbox (xanadu).",
+          "w": 0.9,
+          "d": 0.559,
+          "h": 0.622,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.622,
+          "tris": 794,
+          "bounds": [
+            -0.45,
+            0,
+            -0.28,
+            0.45,
+            0.622,
+            0.279
+          ]
+        },
+        "xanadu_common_butter_lamp_rack": {
+          "key": "xanadu_common_butter_lamp_rack",
+          "name": "Rack of butter lamps",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Rack of butter lamps (xanadu).",
+          "w": 1.8,
+          "d": 0.425,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 5924,
+          "bounds": [
+            -0.9,
+            0,
+            -0.213,
+            0.9,
+            1.8,
+            0.212
+          ]
+        },
+        "xanadu_common_drying_rack": {
+          "key": "xanadu_common_drying_rack",
+          "name": "Drying rack",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Drying rack (xanadu).",
+          "w": 1.96,
+          "d": 0.618,
+          "h": 1.858,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.858,
+          "tris": 464,
+          "bounds": [
+            -0.98,
+            0,
+            -0.309,
+            0.98,
+            1.858,
+            0.309
+          ]
+        },
+        "xanadu_common_well": {
+          "key": "xanadu_common_well",
+          "name": "Courtyard well",
+          "culture": "xanadu",
+          "family": "well",
+          "role": "well",
+          "blurb": "Courtyard well (xanadu).",
+          "w": 2.1,
+          "d": 1.72,
+          "h": 2.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.6,
+          "tris": 436,
+          "bounds": [
+            -1.05,
+            0,
+            -0.86,
+            1.05,
+            2.6,
+            0.86
+          ]
+        },
+        "xanadu_common_bath_basin": {
+          "key": "xanadu_common_bath_basin",
+          "name": "Stone basin",
+          "culture": "xanadu",
+          "family": "fountain",
+          "role": "fountain",
+          "blurb": "Stone basin (xanadu).",
+          "w": 0.78,
+          "d": 0.8,
+          "h": 0.892,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.892,
+          "tris": 264,
+          "bounds": [
+            -0.39,
+            0,
+            -0.4,
+            0.39,
+            0.892,
+            0.4
+          ]
+        },
+        "xanadu_common_relic_crate": {
+          "key": "xanadu_common_relic_crate",
+          "name": "Sealed relic crate",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Sealed relic crate (xanadu).",
+          "w": 1.22,
+          "d": 0.85,
+          "h": 0.818,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.817,
+          "tris": 240,
+          "bounds": [
+            -0.61,
+            0,
+            -0.425,
+            0.61,
+            0.817,
+            0.425
+          ]
+        },
+        "xanadu_court_kubla_hanging": {
+          "key": "xanadu_court_kubla_hanging",
+          "name": "Hanging of the pleasure-dome (four designs)",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Hanging of the pleasure-dome (four designs) (xanadu).",
+          "w": 1.6,
+          "d": 0.2,
+          "h": 2.57,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.57,
+          "tris": 526,
+          "bounds": [
+            -0.8,
+            0,
+            -0.052,
+            0.8,
+            2.57,
+            0.053
+          ]
+        },
+        "xanadu_court_envoy_tapestry": {
+          "key": "xanadu_court_envoy_tapestry",
+          "name": "An envoy's gift: travellers crossing the desert of ruins",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "An envoy's gift: travellers crossing the desert of ruins (xanadu).",
+          "w": 4,
+          "d": 0.2,
+          "h": 2.51,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.51,
+          "tris": 886,
+          "bounds": [
+            -2,
+            0,
+            -0.053,
+            2,
+            2.51,
+            0.052
+          ]
+        },
+        "xanadu_court_suzani": {
+          "key": "xanadu_court_suzani",
+          "name": "Suzani of blossoms (embroidered hanging)",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Suzani of blossoms (embroidered hanging) (xanadu).",
+          "w": 2,
+          "d": 0.2,
+          "h": 2.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.12,
+          "tris": 286,
+          "bounds": [
+            -1,
+            0,
+            -0.053,
+            1,
+            2.12,
+            0.053
+          ]
+        },
+        "xanadu_court_masnad": {
+          "key": "xanadu_court_masnad",
+          "name": "Masnad: a carpeted platform with bolsters",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Masnad: a carpeted platform with bolsters (xanadu).",
+          "w": 2.82,
+          "d": 1.11,
+          "h": 0.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.7,
+          "tris": 2628,
+          "bounds": [
+            -1.41,
+            0,
+            -0.555,
+            1.41,
+            0.7,
+            0.555
+          ]
+        },
+        "xanadu_court_floor_cushions": {
+          "key": "xanadu_court_floor_cushions",
+          "name": "Floor cushions and a bolster",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Floor cushions and a bolster (xanadu).",
+          "w": 1.264,
+          "d": 0.814,
+          "h": 0.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.45,
+          "tris": 2016,
+          "bounds": [
+            -0.632,
+            0,
+            -0.407,
+            0.632,
+            0.45,
+            0.407
+          ]
+        },
+        "xanadu_court_dining_couch": {
+          "key": "xanadu_court_dining_couch",
+          "name": "Gilt dining couch and its tray tables",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Gilt dining couch and its tray tables (xanadu).",
+          "w": 2.31,
+          "d": 1.425,
+          "h": 0.946,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.946,
+          "tris": 2040,
+          "bounds": [
+            -1.155,
+            0,
+            -0.713,
+            1.155,
+            0.946,
+            0.712
+          ]
+        },
+        "xanadu_court_sorbet_table": {
+          "key": "xanadu_court_sorbet_table",
+          "name": "Sorbet table with the caves of ice",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Sorbet table with the caves of ice (xanadu).",
+          "w": 2.62,
+          "d": 1.22,
+          "h": 1.36,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.36,
+          "tris": 2384,
+          "bounds": [
+            -1.31,
+            0,
+            -0.61,
+            1.31,
+            1.36,
+            0.61
+          ]
+        },
+        "xanadu_court_nard_table": {
+          "key": "xanadu_court_nard_table",
+          "name": "Nard board on a low table, with its cushions",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Nard board on a low table, with its cushions (xanadu).",
+          "w": 0.8,
+          "d": 1.824,
+          "h": 0.366,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.366,
+          "tris": 1864,
+          "bounds": [
+            -0.4,
+            0,
+            -0.912,
+            0.4,
+            0.366,
+            0.912
+          ]
+        },
+        "xanadu_court_censer": {
+          "key": "xanadu_court_censer",
+          "name": "Standing censer of pierced gold",
+          "culture": "xanadu",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Standing censer of pierced gold (xanadu).",
+          "w": 0.55,
+          "d": 0.55,
+          "h": 1.65,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.65,
+          "tris": 1740,
+          "bounds": [
+            -0.275,
+            0,
+            -0.275,
+            0.275,
+            1.65,
+            0.275
+          ]
+        },
+        "xanadu_court_lamp_tree": {
+          "key": "xanadu_court_lamp_tree",
+          "name": "Lamp tree of oil cups",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Lamp tree of oil cups (xanadu).",
+          "w": 0.889,
+          "d": 0.889,
+          "h": 2.28,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.28,
+          "tris": 2206,
+          "bounds": [
+            -0.445,
+            0,
+            -0.445,
+            0.445,
+            2.28,
+            0.445
+          ]
+        },
+        "xanadu_court_pallet": {
+          "key": "xanadu_court_pallet",
+          "name": "Quilted pallet on a lacquer platform",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Quilted pallet on a lacquer platform (xanadu).",
+          "w": 1,
+          "d": 2.15,
+          "h": 0.46,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.46,
+          "tris": 1360,
+          "bounds": [
+            -0.5,
+            0,
+            -1.075,
+            0.5,
+            0.46,
+            1.075
+          ]
+        },
+        "xanadu_court_dulcimer": {
+          "key": "xanadu_court_dulcimer",
+          "name": "The damsel's dulcimer (a santur on its stand)",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "The damsel's dulcimer (a santur on its stand) (xanadu).",
+          "w": 0.95,
+          "d": 0.986,
+          "h": 0.77,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.77,
+          "tris": 1288,
+          "bounds": [
+            -0.475,
+            0,
+            -0.493,
+            0.475,
+            0.77,
+            0.493
+          ]
+        },
+        "xanadu_court_musicians_dais": {
+          "key": "xanadu_court_musicians_dais",
+          "name": "Musicians' dais with its instruments",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Musicians' dais with its instruments (xanadu).",
+          "w": 3.4,
+          "d": 2.2,
+          "h": 1.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.45,
+          "tris": 3808,
+          "bounds": [
+            -1.7,
+            0,
+            -1.1,
+            1.7,
+            1.45,
+            1.1
+          ]
+        },
+        "xanadu_court_fountain_basin": {
+          "key": "xanadu_court_fountain_basin",
+          "name": "Octagonal fountain basin with a jet",
+          "culture": "xanadu",
+          "family": "fountain",
+          "role": "fountain",
+          "blurb": "Octagonal fountain basin with a jet (xanadu).",
+          "w": 2.12,
+          "d": 2.12,
+          "h": 1.4,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.4,
+          "tris": 1480,
+          "bounds": [
+            -1.06,
+            0,
+            -1.06,
+            1.06,
+            1.4,
+            1.06
+          ]
+        },
+        "xanadu_court_hammam_slab": {
+          "key": "xanadu_court_hammam_slab",
+          "name": "The hot stone (göbektashı) of the hammam",
+          "culture": "xanadu",
+          "family": "fountain",
+          "role": "fountain",
+          "blurb": "The hot stone (göbektashı) of the hammam (xanadu).",
+          "w": 3.4,
+          "d": 3.4,
+          "h": 0.592,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.592,
+          "tris": 316,
+          "bounds": [
+            -1.7,
+            0,
+            -1.7,
+            1.7,
+            0.592,
+            1.7
+          ]
+        },
+        "xanadu_court_kurna": {
+          "key": "xanadu_court_kurna",
+          "name": "Kurna: a marble wall basin with gilt taps",
+          "culture": "xanadu",
+          "family": "fountain",
+          "role": "fountain",
+          "blurb": "Kurna: a marble wall basin with gilt taps (xanadu).",
+          "w": 1,
+          "d": 0.564,
+          "h": 1.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.5,
+          "tris": 572,
+          "bounds": [
+            -0.5,
+            0,
+            -0.282,
+            0.5,
+            1.5,
+            0.282
+          ]
+        },
+        "xanadu_court_towel_rack": {
+          "key": "xanadu_court_towel_rack",
+          "name": "Rack of peshtemals and pattens",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Rack of peshtemals and pattens (xanadu).",
+          "w": 1.36,
+          "d": 0.35,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 768,
+          "bounds": [
+            -0.68,
+            0,
+            -0.175,
+            0.68,
+            1.8,
+            0.175
+          ]
+        },
+        "xanadu_court_astrolabe": {
+          "key": "xanadu_court_astrolabe",
+          "name": "Astrolabe and celestial globe on a stand",
+          "culture": "xanadu",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Astrolabe and celestial globe on a stand (xanadu).",
+          "w": 0.696,
+          "d": 0.64,
+          "h": 1.532,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.532,
+          "tris": 876,
+          "bounds": [
+            -0.348,
+            0,
+            -0.32,
+            0.348,
+            1.532,
+            0.32
+          ]
+        },
+        "xanadu_court_ledger_chest": {
+          "key": "xanadu_court_ledger_chest",
+          "name": "Ledger chest of brass-faced drawers",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Ledger chest of brass-faced drawers (xanadu).",
+          "w": 1.5,
+          "d": 0.637,
+          "h": 1.296,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.296,
+          "tris": 752,
+          "bounds": [
+            -0.75,
+            0,
+            -0.319,
+            0.75,
+            1.296,
+            0.319
+          ]
+        },
+        "xanadu_court_gift_display": {
+          "key": "xanadu_court_gift_display",
+          "name": "Stepped stand of gifts",
+          "culture": "xanadu",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Stepped stand of gifts (xanadu).",
+          "w": 1.9,
+          "d": 0.74,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 2584,
+          "bounds": [
+            -0.95,
+            0,
+            -0.37,
+            0.95,
+            1.74,
+            0.37
+          ]
+        },
+        "xanadu_court_dowry_chest": {
+          "key": "xanadu_court_dowry_chest",
+          "name": "Gilt-banded chest of turquoise lacquer",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Gilt-banded chest of turquoise lacquer (xanadu).",
+          "w": 1.23,
+          "d": 0.645,
+          "h": 0.66,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.66,
+          "tris": 1164,
+          "bounds": [
+            -0.615,
+            0,
+            -0.322,
+            0.615,
+            0.66,
+            0.323
+          ]
+        },
+        "xanadu_court_birdcage": {
+          "key": "xanadu_court_birdcage",
+          "name": "Gilt birdcage with a songbird",
+          "culture": "xanadu",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Gilt birdcage with a songbird (xanadu).",
+          "w": 0.5,
+          "d": 0.5,
+          "h": 1.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.94,
+          "tris": 898,
+          "bounds": [
+            -0.25,
+            0,
+            -0.25,
+            0.25,
+            1.94,
+            0.25
+          ]
+        },
+        "xanadu_cable_drum": {
+          "key": "xanadu_cable_drum",
+          "name": "Drum of spare cable",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Drum of spare cable (xanadu).",
+          "w": 1.173,
+          "d": 1.1,
+          "h": 1.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.15,
+          "tris": 316,
+          "bounds": [
+            -0.586,
+            0,
+            -0.55,
+            0.587,
+            1.15,
+            0.55
+          ]
+        },
+        "xanadu_trade_market_stall": {
+          "key": "xanadu_trade_market_stall",
+          "name": "Awninged market stall",
+          "culture": "xanadu",
+          "family": "counter",
+          "role": "trade: trading",
+          "blurb": "Awninged market stall (xanadu, trading).",
+          "w": 2.4,
+          "d": 1.579,
+          "h": 2.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.5,
+          "tris": 4098,
+          "bounds": [
+            -1.2,
+            0,
+            -0.789,
+            1.2,
+            2.5,
+            0.79
+          ]
+        },
+        "xanadu_common_tool_rack": {
+          "key": "xanadu_common_tool_rack",
+          "name": "Rack of field and craft tools",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Rack of field and craft tools (xanadu).",
+          "w": 1.572,
+          "d": 0.356,
+          "h": 1.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.96,
+          "tris": 2024,
+          "bounds": [
+            -0.786,
+            0,
+            -0.178,
+            0.786,
+            1.96,
+            0.178
+          ]
+        },
+        "xanadu_common_mani_wall": {
+          "key": "xanadu_common_mani_wall",
+          "name": "Mani wall of carved prayer stones",
+          "culture": "xanadu",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Mani wall of carved prayer stones (xanadu).",
+          "w": 3.13,
+          "d": 0.734,
+          "h": 1.42,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.42,
+          "tris": 2318,
+          "bounds": [
+            -1.565,
+            0,
+            -0.367,
+            1.565,
+            1.42,
+            0.367
+          ]
+        },
+        "xanadu_common_darchor": {
+          "key": "xanadu_common_darchor",
+          "name": "Prayer-flag pole with its lines",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Prayer-flag pole with its lines (xanadu).",
+          "w": 2.068,
+          "d": 2.068,
+          "h": 5.22,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 5.22,
+          "tris": 1482,
+          "bounds": [
+            -1.034,
+            0,
+            -1.034,
+            1.034,
+            5.22,
+            1.034
+          ]
+        },
+        "xanadu_common_grave_stele": {
+          "key": "xanadu_common_grave_stele",
+          "name": "Grave cairn with its stele",
+          "culture": "xanadu",
+          "family": "tomb",
+          "role": "tomb",
+          "blurb": "Grave cairn with its stele (xanadu).",
+          "w": 0.916,
+          "d": 0.933,
+          "h": 1.46,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.46,
+          "tris": 1774,
+          "bounds": [
+            -0.458,
+            0,
+            -0.467,
+            0.458,
+            1.46,
+            0.466
+          ]
+        },
+        "xanadu_common_dream_cot": {
+          "key": "xanadu_common_dream_cot",
+          "name": "Dream cot with tul mat and bolster",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Dream cot with tul mat and bolster (xanadu).",
+          "w": 0.886,
+          "d": 1.951,
+          "h": 0.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.54,
+          "tris": 2898,
+          "bounds": [
+            -0.443,
+            0,
+            -0.976,
+            0.443,
+            0.54,
+            0.975
+          ]
+        },
+        "xanadu_common_azure_lamp": {
+          "key": "xanadu_common_azure_lamp",
+          "name": "Azure floor lamp in a pierced brass niche",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Azure floor lamp in a pierced brass niche (xanadu).",
+          "w": 0.5,
+          "d": 0.5,
+          "h": 0.357,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.357,
+          "tris": 1500,
+          "bounds": [
+            -0.25,
+            0,
+            -0.25,
+            0.25,
+            0.357,
+            0.25
+          ]
+        },
+        "xanadu_common_keeper_lamp": {
+          "key": "xanadu_common_keeper_lamp",
+          "name": "Keeper's hooded downward lamp",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Keeper's hooded downward lamp (xanadu).",
+          "w": 0.385,
+          "d": 0.372,
+          "h": 0.603,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.603,
+          "tris": 1364,
+          "bounds": [
+            -0.192,
+            0,
+            -0.186,
+            0.192,
+            0.603,
+            0.186
+          ]
+        },
+        "xanadu_common_censer_stand": {
+          "key": "xanadu_common_censer_stand",
+          "name": "Tripod standing censer for lotus resin",
+          "culture": "xanadu",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Tripod standing censer for lotus resin (xanadu).",
+          "w": 0.54,
+          "d": 0.544,
+          "h": 1.248,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.248,
+          "tris": 2412,
+          "bounds": [
+            -0.27,
+            0,
+            -0.272,
+            0.27,
+            1.248,
+            0.272
+          ]
+        },
+        "xanadu_common_turning_screen": {
+          "key": "xanadu_common_turning_screen",
+          "name": "Painted turning screen with sound-grid plaque",
+          "culture": "xanadu",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Painted turning screen with sound-grid plaque (xanadu).",
+          "w": 1.76,
+          "d": 0.36,
+          "h": 1.22,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.22,
+          "tris": 1416,
+          "bounds": [
+            -0.88,
+            0,
+            -0.18,
+            0.88,
+            1.22,
+            0.18
+          ]
+        },
+        "xanadu_common_tablet_rack": {
+          "key": "xanadu_common_tablet_rack",
+          "name": "Rack of wax sleep-tablets and styluses",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Rack of wax sleep-tablets and styluses (xanadu).",
+          "w": 1.2,
+          "d": 0.42,
+          "h": 1.55,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.55,
+          "tris": 2824,
+          "bounds": [
+            -0.6,
+            0,
+            -0.21,
+            0.6,
+            1.55,
+            0.21
+          ]
+        },
+        "xanadu_common_waking_booth": {
+          "key": "xanadu_common_waking_booth",
+          "name": "Waking booth with lattice screen and scribe desk",
+          "culture": "xanadu",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Waking booth with lattice screen and scribe desk (xanadu).",
+          "w": 1.9,
+          "d": 1.559,
+          "h": 1.65,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.65,
+          "tris": 5312,
+          "bounds": [
+            -0.95,
+            0,
+            -0.78,
+            0.95,
+            1.65,
+            0.78
+          ]
+        },
+        "xanadu_common_cup_table": {
+          "key": "xanadu_common_cup_table",
+          "name": "Dream-cup table with silver jug, honey, milk and lotus bowl",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Dream-cup table with silver jug, honey, milk and lotus bowl (xanadu).",
+          "w": 1.98,
+          "d": 0.92,
+          "h": 1.175,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.175,
+          "tris": 5132,
+          "bounds": [
+            -0.99,
+            0,
+            -0.46,
+            0.99,
+            1.175,
+            0.46
+          ]
+        },
+        "xanadu_court_lulling_dais": {
+          "key": "xanadu_court_lulling_dais",
+          "name": "The Lulling dais and dulcimer on its stand",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "The Lulling dais and dulcimer on its stand (xanadu).",
+          "w": 2.8,
+          "d": 1.9,
+          "h": 1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1,
+          "tris": 8180,
+          "bounds": [
+            -1.4,
+            0,
+            -0.95,
+            1.4,
+            1,
+            0.95
+          ]
+        },
+        "xanadu_common_creel": {
+          "key": "xanadu_common_creel",
+          "name": "Fish creel and stack of catch baskets",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Fish creel and stack of catch baskets (xanadu).",
+          "w": 1.011,
+          "d": 0.591,
+          "h": 0.812,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.812,
+          "tris": 4740,
+          "bounds": [
+            -0.506,
+            0,
+            -0.296,
+            0.505,
+            0.812,
+            0.296
+          ]
+        },
+        "xanadu_common_net_rack": {
+          "key": "xanadu_common_net_rack",
+          "name": "Outdoor pole-frame gill-net rack",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Outdoor pole-frame gill-net rack (xanadu).",
+          "w": 3.16,
+          "d": 0.86,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 4424,
+          "bounds": [
+            -1.58,
+            0,
+            -0.43,
+            1.58,
+            2.2,
+            0.43
+          ]
+        },
+        "xanadu_common_paddle_rack": {
+          "key": "xanadu_common_paddle_rack",
+          "name": "Paddle rack and jetty lamp post",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Paddle rack and jetty lamp post (xanadu).",
+          "w": 1.493,
+          "d": 0.68,
+          "h": 2.398,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.398,
+          "tris": 4110,
+          "bounds": [
+            -0.747,
+            0,
+            -0.34,
+            0.746,
+            2.398,
+            0.34
+          ]
+        },
+        "xanadu_common_rope_walk_post": {
+          "key": "xanadu_common_rope_walk_post",
+          "name": "Ropewalk T-post carrying twisted strands",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Ropewalk T-post carrying twisted strands (xanadu).",
+          "w": 1.08,
+          "d": 1.15,
+          "h": 1.44,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.44,
+          "tris": 2008,
+          "bounds": [
+            -0.54,
+            0,
+            -0.575,
+            0.54,
+            1.44,
+            0.575
+          ]
+        },
+        "xanadu_arms_arrow_bin": {
+          "key": "xanadu_arms_arrow_bin",
+          "name": "Slatted bin of violet-fletched arrow sheaves",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Slatted bin of violet-fletched arrow sheaves (xanadu).",
+          "w": 1.085,
+          "d": 0.645,
+          "h": 1.024,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.024,
+          "tris": 4666,
+          "bounds": [
+            -0.543,
+            0,
+            -0.322,
+            0.543,
+            1.024,
+            0.322
+          ]
+        },
+        "xanadu_arms_bow_rack": {
+          "key": "xanadu_arms_bow_rack",
+          "name": "Wall rack of strung recurve bows and quivers",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Wall rack of strung recurve bows and quivers (xanadu).",
+          "w": 1.7,
+          "d": 0.328,
+          "h": 1.85,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.85,
+          "tris": 4000,
+          "bounds": [
+            -0.85,
+            0,
+            -0.164,
+            0.85,
+            1.85,
+            0.164
+          ]
+        },
+        "xanadu_arms_fletching_bench": {
+          "key": "xanadu_arms_fletching_bench",
+          "name": "Fletcher's bench with feather box and glue brazier",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Fletcher's bench with feather box and glue brazier (xanadu).",
+          "w": 1.78,
+          "d": 0.8,
+          "h": 1.18,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.18,
+          "tris": 4044,
+          "bounds": [
+            -0.89,
+            0,
+            -0.4,
+            0.89,
+            1.18,
+            0.4
+          ]
+        },
+        "xanadu_arms_saddle_rack": {
+          "key": "xanadu_arms_saddle_rack",
+          "name": "Cavalry saddle rack with violet shabracks",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Cavalry saddle rack with violet shabracks (xanadu).",
+          "w": 1.78,
+          "d": 0.668,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 4700,
+          "bounds": [
+            -0.89,
+            0,
+            -0.333,
+            0.89,
+            1.74,
+            0.334
+          ]
+        },
+        "xanadu_common_alarm_gong": {
+          "key": "xanadu_common_alarm_gong",
+          "name": "Great bronze alarm gong in its timber frame",
+          "culture": "xanadu",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Great bronze alarm gong in its timber frame (xanadu).",
+          "w": 1.517,
+          "d": 0.707,
+          "h": 2.03,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.03,
+          "tris": 3888,
+          "bounds": [
+            -0.758,
+            0,
+            -0.354,
+            0.758,
+            2.03,
+            0.354
+          ]
+        },
+        "xanadu_common_mounting_block": {
+          "key": "xanadu_common_mounting_block",
+          "name": "Stepped granite cavalry mounting block",
+          "culture": "xanadu",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Stepped granite cavalry mounting block (xanadu).",
+          "w": 1.195,
+          "d": 0.82,
+          "h": 0.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.78,
+          "tris": 492,
+          "bounds": [
+            -0.597,
+            0,
+            -0.41,
+            0.598,
+            0.78,
+            0.41
+          ]
+        },
+        "xanadu_court_protector_pillar": {
+          "key": "xanadu_court_protector_pillar",
+          "name": "Gonkhang pillar hung with old arms and silk scarves",
+          "culture": "xanadu",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Gonkhang pillar hung with old arms and silk scarves (xanadu).",
+          "w": 1.22,
+          "d": 1.22,
+          "h": 3.4,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 3.4,
+          "tris": 3576,
+          "bounds": [
+            -0.61,
+            0,
+            -0.61,
+            0.61,
+            3.4,
+            0.61
+          ]
+        },
+        "xanadu_works_tea_rolling_table": {
+          "key": "xanadu_works_tea_rolling_table",
+          "name": "Ribbed tea rolling table and leaf basket",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Ribbed tea rolling table and leaf basket (xanadu).",
+          "w": 2.18,
+          "d": 1.08,
+          "h": 1.075,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.075,
+          "tris": 3548,
+          "bounds": [
+            -1.09,
+            0,
+            -0.54,
+            1.09,
+            1.075,
+            0.54
+          ]
+        },
+        "xanadu_works_withering_rack": {
+          "key": "xanadu_works_withering_rack",
+          "name": "Five-tier bamboo tea withering rack",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Five-tier bamboo tea withering rack (xanadu).",
+          "w": 2.38,
+          "d": 1.12,
+          "h": 2.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.15,
+          "tris": 11328,
+          "bounds": [
+            -1.19,
+            0,
+            -0.56,
+            1.19,
+            2.15,
+            0.56
+          ]
+        },
+        "xanadu_works_herb_still": {
+          "key": "xanadu_works_herb_still",
+          "name": "Copper herb and camphor alembic still",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Copper herb and camphor alembic still (xanadu).",
+          "w": 2.015,
+          "d": 1.04,
+          "h": 2.155,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.155,
+          "tris": 4100,
+          "bounds": [
+            -1.007,
+            0,
+            -0.52,
+            1.008,
+            2.155,
+            0.52
+          ]
+        },
+        "xanadu_common_apothecary_chest": {
+          "key": "xanadu_common_apothecary_chest",
+          "name": "Apothecary chest of drawers of simples",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Apothecary chest of drawers of simples (xanadu).",
+          "w": 1.75,
+          "d": 0.56,
+          "h": 1.945,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.945,
+          "tris": 6006,
+          "bounds": [
+            -0.875,
+            0,
+            -0.28,
+            0.875,
+            1.945,
+            0.28
+          ]
+        },
+        "xanadu_trade_tea_tasting_table": {
+          "key": "xanadu_trade_tea_tasting_table",
+          "name": "Tea tasting cupping table with bowls and spittoons",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Tea tasting cupping table with bowls and spittoons (xanadu).",
+          "w": 2.58,
+          "d": 1.04,
+          "h": 1.045,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.045,
+          "tris": 7594,
+          "bounds": [
+            -1.29,
+            0,
+            -0.52,
+            1.29,
+            1.045,
+            0.52
+          ]
+        },
+        "xanadu_caravan_folding_tea_table": {
+          "key": "xanadu_caravan_folding_tea_table",
+          "name": "Folding rosewood caravan brick-tea table and copper kettle",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Folding rosewood caravan brick-tea table and copper kettle (xanadu).",
+          "w": 1.06,
+          "d": 0.66,
+          "h": 0.52,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.52,
+          "tris": 1372,
+          "bounds": [
+            -0.53,
+            0,
+            -0.33,
+            0.53,
+            0.52,
+            0.33
+          ]
+        },
+        "xanadu_caravan_brazier_chuba_chest": {
+          "key": "xanadu_caravan_brazier_chuba_chest",
+          "name": "Rattan-bound caravan strong-chest with chuba cloak and hand-brazier",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Rattan-bound caravan strong-chest with chuba cloak and hand-brazier (xanadu).",
+          "w": 1.22,
+          "d": 0.625,
+          "h": 0.77,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.77,
+          "tris": 1720,
+          "bounds": [
+            -0.61,
+            0,
+            -0.312,
+            0.61,
+            0.77,
+            0.313
+          ]
+        },
+        "xanadu_caravan_silk_bale_rack": {
+          "key": "xanadu_caravan_silk_bale_rack",
+          "name": "Caravan dunnage rack of corded silk cylinders and rattan tea-chests",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: trading",
+          "blurb": "Caravan dunnage rack of corded silk cylinders and rattan tea-chests (xanadu, trading).",
+          "w": 1.5,
+          "d": 0.7,
+          "h": 1.192,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.192,
+          "tris": 2124,
+          "bounds": [
+            -0.75,
+            0,
+            -0.35,
+            0.75,
+            1.192,
+            0.35
+          ]
+        },
+        "xanadu_caravan_bell_tug_standard": {
+          "key": "xanadu_caravan_bell_tug_standard",
+          "name": "Caravan pass standard with brass wind-bell cage and yak-tail tug",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Caravan pass standard with brass wind-bell cage and yak-tail tug (xanadu).",
+          "w": 0.68,
+          "d": 0.64,
+          "h": 2.28,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.28,
+          "tris": 1762,
+          "bounds": [
+            -0.34,
+            0,
+            -0.32,
+            0.34,
+            2.28,
+            0.32
+          ]
+        },
+        "xanadu_expat_samsarah_counting_desk": {
+          "key": "xanadu_expat_samsarah_counting_desk",
+          "name": "Resident Serai Factor samsarah counting desk with suanpan and assay scale",
+          "culture": "xanadu",
+          "family": "desk",
+          "role": "trade: trading",
+          "blurb": "Resident Serai Factor samsarah counting desk with suanpan and assay scale (xanadu, trading).",
+          "w": 1.66,
+          "d": 0.848,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 1936,
+          "bounds": [
+            -0.83,
+            0,
+            -0.424,
+            0.83,
+            0.96,
+            0.424
+          ]
+        },
+        "xanadu_expat_sample_vitrine_cabinet": {
+          "key": "xanadu_expat_sample_vitrine_cabinet",
+          "name": "Pagoda-crowned expat trade-sample vitrine (pearls, jade & crude assay)",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: trading",
+          "blurb": "Pagoda-crowned expat trade-sample vitrine (pearls, jade & crude assay) (xanadu, trading).",
+          "w": 1.318,
+          "d": 0.576,
+          "h": 1.883,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.883,
+          "tris": 2324,
+          "bounds": [
+            -0.659,
+            0,
+            -0.288,
+            0.659,
+            1.883,
+            0.288
+          ]
+        },
+        "xanadu_expat_treaty_strongbox_plinth": {
+          "key": "xanadu_expat_treaty_strongbox_plinth",
+          "name": "Lotus marble plinth with diplomatic treaty strongbox and tiger paiza",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Lotus marble plinth with diplomatic treaty strongbox and tiger paiza (xanadu).",
+          "w": 1.02,
+          "d": 0.746,
+          "h": 1.11,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.11,
+          "tris": 1474,
+          "bounds": [
+            -0.51,
+            0,
+            -0.373,
+            0.51,
+            1.11,
+            0.373
+          ]
+        }
+      }
+    }
+  }
+}

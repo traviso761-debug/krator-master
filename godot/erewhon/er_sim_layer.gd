@@ -9,6 +9,7 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 
 const WALK_M_MIN := 72.0
 const GLYP_M_MIN := 48.0
@@ -304,8 +305,14 @@ func _register_places() -> void:
 		var cen := Vector2(float(L["x"]), float(L["z"]))
 		var ppl_cap := maxi(2, int(L.get("people", 4)))
 		var beds: Array = []
-		for bi in range(ppl_cap):
-			beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
+		# the drawn beds of the furnishing plan (XaFurnish, the records er_interiors lays), a place a sleeper; the grid
+		# only for a lot with none drawn
+		var fbeds: Array = XaFurnish.plan_lot(L)["beds"]
+		if not fbeds.is_empty():
+			beds = fbeds.duplicate()
+		else:
+			for bi in range(ppl_cap):
+				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
 		var spots: Array = []
 		for si in range(6):
 			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4))

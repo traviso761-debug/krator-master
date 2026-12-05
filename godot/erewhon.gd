@@ -110,7 +110,8 @@ func _setup_sim() -> void:
 
 	var t3 := Time.get_ticks_msec()
 	interiors = ErewhonInteriors.new()
-	interiors.build(town_root, ground)
+	# the laid lots: the sim took its beds from the same furnishing plan (XaFurnish.plan_lot)
+	interiors.build(town_root, ground, ((town.get("laid") as Dictionary).get("lots", []) as Array) if town.get("laid") is Dictionary else [])
 	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
 
 

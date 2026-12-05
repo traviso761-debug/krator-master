@@ -2180,6 +2180,213 @@ function xwFramePaint(g, w, h, borderCol, trimCol, fieldCol) {
 }
 
 /* ======================================================================
+   The Xanadu sphere's street and yard gaps (openworld/xanadu-sphere/handoffs/09-CONTENT-ASKS.md, 2026-12-05): a market
+   stall, a tool rack, a mani wall and a prayer-flag pole for the pilgrim circuit, a grave stele. Script on them is the
+   sound-grid aksara (xwAksara), never Latin.
+   ====================================================================== */
+FURN({
+  key: 'xanadu_trade_market_stall', name: 'Awninged market stall', culture: 'xanadu', tier: 'common', type: 'counter', setting: 'outdoor',
+  rooms: ['market', 'street', 'yard', 'court', 'square'], anchor: 'floor', clearance: { front: 1.2 }, job: 'trading',
+  materials: ['timber', 'cloth', 'reed', 'ceramic', 'metal', 'food'],
+  w: 2.4, d: 1.6, h: 2.6, variants: 1,
+  build: function (F) {
+    /* four turned posts carry a striped saffron and maroon awning sloping to the front; under it a trestle counter with its
+       script-painted valance, spice cones and grain in reed baskets, cloth bolts, a brass hand scale; a low back bench of
+       celadon jars */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), br = F.col('brass');
+    const posts = [[-1.12, -0.72, 2.42], [1.12, -0.72, 2.42], [-1.12, 0.74, 2.12], [1.12, 0.74, 2.12]];
+    for (const p of posts) {
+      F.lathe(p[0], 0, p[1], [[0.06, 0], [0.05, 0.08], [0.042, 0.3], [0.04, p[2] - 0.12], [0.05, p[2]]], 0, wd, 'wood', { nu: 10 });
+    }
+    F.beam(-1.12, 2.42, -0.72, 1.12, 2.42, -0.72, 0.07, 0.07, dk, 'wood');
+    F.beam(-1.12, 2.12, 0.74, 1.12, 2.12, 0.74, 0.07, 0.07, dk, 'wood');
+    /* the awning: six strips edge to edge, a hand above the beams */
+    const cols = [F.col('clothSaffron'), F.col('clothMaroon')];
+    for (let i = 0; i < 6; i++) {
+      const x = -1.0 + i * 0.4;
+      F.beam(x, 2.49, -0.78, x, 2.19, 0.78, 0.4, 0.012, cols[i % 2], 'cloth');
+    }
+    /* the trestle counter: two X trestles, a plank top, the valance */
+    for (const sx of [-0.85, 0.85]) {
+      F.tube([[sx, 0.025, 0.12], [sx, 0.86, 0.58]], 0.025, dk, 'wood');
+      F.tube([[sx, 0.025, 0.58], [sx, 0.86, 0.12]], 0.025, dk, 'wood');
+    }
+    F.box(0, 0.86, 0.35, 2.2, 0.06, 0.62, 0, wd, 'wood');
+    F.box(0, 0.5, 0.67, 2.16, 0.34, 0.012, 0, F.col('clothSaffron'), 'cloth');
+    F.decal(0, 0.53, 0.68, 1.6, 0.28, 0, 'xanadu_stall_valance', function (g, W, H) {
+      g.fillStyle = F.css(F.col('clothSaffron')); g.fillRect(0, 0, W, H);
+      g.fillStyle = F.css(F.col('clothMaroon')); g.fillRect(0, 0, W, H * 0.12); g.fillRect(0, H * 0.88, W, H * 0.12);
+      const s = H * 0.62;
+      for (let k = 0; k < 7; k++) xwAksara(g, W * 0.06 + k * (W * 0.13), H * 0.18, s, k + 2, F.css(F.col('clothMaroon')));
+    }, 'cloth');
+    /* goods: three reed baskets with spice cones, two cloth bolts, the scale */
+    const spice = [F.col('clothSaffron'), F.col('ember'), F.col('umber')];
+    for (let i = 0; i < 3; i++) {
+      const x = -0.7 + i * 0.42;
+      F.lathe(x, 0.92, 0.3, [[0.1, 0], [0.15, 0.04], [0.17, 0.12], [0.165, 0.14]], 0, F.col('tulReed'), 'reed', { nu: 14 });
+      F.frustum(x, 1.03, 0.3, 0.15, 0.02, 0.13, 0, spice[i], 'food', 12);
+    }
+    F.rod(0.45, 0.99, 0.18, 0.95, 0.99, 0.18, 0.07, F.col('clothTurquoise'), 'cloth');
+    F.rod(0.45, 0.99, 0.42, 0.95, 0.99, 0.42, 0.07, F.col('clothJade'), 'cloth');
+    F.lathe(0.28, 0.92, 0.5, [[0.05, 0], [0.012, 0.02], [0.012, 0.34], [0.03, 0.36]], 0, br, 'metal', { nu: 8 });
+    F.rod(0.14, 1.27, 0.5, 0.42, 1.27, 0.5, 0.008, br, 'metal');
+    for (const px of [0.14, 0.42]) {
+      F.rod(px, 1.27, 0.5, px, 1.1, 0.5, 0.003, br, 'metal');
+      F.lathe(px, 1.08, 0.5, [[0.005, 0], [0.06, 0.012], [0.065, 0.02]], 0, br, 'metal', { nu: 12 });
+    }
+    /* the back bench and its jars */
+    F.box(0, 0, -0.52, 2.1, 0.46, 0.42, 0, dk, 'wood');
+    for (let i = 0; i < 4; i++) {
+      F.lathe(-0.78 + i * 0.52, 0.46, -0.52, [[0.08, 0], [0.15, 0.1], [0.14, 0.26], [0.07, 0.34], [0.08, 0.38]], 0, F.col('clayCeladon'), 'ceramic', { nu: 14 });
+    }
+  }
+});
+FURN({
+  key: 'xanadu_common_tool_rack', name: 'Rack of field and craft tools', culture: 'xanadu', tier: 'common', type: 'rack', setting: 'both',
+  rooms: ['workshop', 'yard', 'store', 'smithy', 'barn', 'farm'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['timber', 'metal', 'rope', 'reed'],
+  w: 1.6, d: 0.4, h: 2.0, variants: 1,
+  build: function (F) {
+    /* two turned uprights against the wall with three pegged rails; hung on them a hoe, a rake, a scythe, a pitchfork, a
+       mallet, an adze and a frame saw; a coil of rope; a reed basket of hand tools on the foot shelf */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), ir = F.col('iron'), lt = F.col('timberRoseLight');
+    for (const sx of [-0.74, 0.74]) {
+      F.lathe(sx, 0, -0.14, [[0.045, 0], [0.038, 0.1], [0.036, 1.86], [0.046, 1.96]], 0, dk, 'wood', { nu: 10 });
+    }
+    for (const ry of [0.62, 1.32, 1.82]) F.box(0, ry, -0.17, 1.5, 0.08, 0.04, 0, wd, 'wood');
+    F.box(0, 0.16, -0.04, 1.5, 0.04, 0.3, 0, wd, 'wood');
+    for (let i = 0; i < 7; i++) {
+      const x = -0.6 + i * 0.2;
+      F.rod(x, 1.86, -0.16, x, 1.86, -0.04, 0.012, lt, 'wood');
+    }
+    /* long tools leaning from the top pegs: hoe, rake, pitchfork */
+    const shaft = (x, top) => F.rod(x, 0.2, -0.02, x, top, -0.1, 0.018, lt, 'wood');
+    shaft(-0.6, 1.86);
+    F.box(-0.6, 0.2, 0.0, 0.2, 0.12, 0.012, 0, ir, 'metal');
+    shaft(-0.4, 1.86);
+    F.box(-0.4, 0.2, 0.0, 0.34, 0.04, 0.03, 0, ir, 'metal');
+    for (let t = 0; t < 7; t++) F.rod(-0.55 + t * 0.05, 0.2, 0.0, -0.55 + t * 0.05, 0.12, 0.03, 0.004, ir, 'metal');
+    shaft(-0.2, 1.86);
+    for (const tx of [-0.25, -0.2, -0.15]) F.tube([[tx, 0.42, 0.0], [tx, 0.24, 0.0], [tx * 1.02, 0.1, 0.03]], 0.006, ir, 'metal');
+    /* the scythe on the middle rail: a curved snath, the blade sweeping below */
+    F.tube([[0.05, 1.32, -0.12], [0.15, 1.05, -0.08], [0.18, 0.7, -0.06], [0.14, 0.4, -0.06]], 0.016, lt, 'wood');
+    F.tube([[0.14, 0.42, -0.05], [0.3, 0.38, -0.04], [0.46, 0.42, -0.04], [0.56, 0.5, -0.05]], 0.012, F.col('fishSilver'), 'metal');
+    /* mallet, adze, frame saw on the lower rail */
+    F.rod(0.36, 1.3, -0.12, 0.36, 0.98, -0.06, 0.014, lt, 'wood');
+    F.cyl(0.36, 0.9, -0.06, 0.05, 0.12, 0, dk, 'wood');
+    F.rod(0.52, 1.3, -0.12, 0.52, 1.0, -0.06, 0.012, lt, 'wood');
+    F.box(0.52, 0.96, -0.02, 0.04, 0.06, 0.12, 0, ir, 'metal');
+    F.box(0.66, 0.66, -0.1, 0.03, 0.56, 0.02, 0, wd, 'wood');
+    F.box(0.66, 0.7, -0.06, 0.012, 0.48, 0.05, 0, F.col('fishSilver'), 'metal');
+    /* rope coil on the top-right peg, a reed basket below */
+    xwRing(F, 0.6, 1.66, -0.08, 0.11, 0.018, XW_X, XW_Y, F.col('clothGoldBand'), 'rope', 18, 6);
+    xwRing(F, 0.6, 1.66, -0.06, 0.09, 0.018, XW_X, XW_Y, F.col('clothGoldBand'), 'rope', 18, 6);
+    F.lathe(0.3, 0.2, 0.0, [[0.1, 0], [0.16, 0.03], [0.17, 0.16], [0.165, 0.18]], 0, F.col('tulReed'), 'reed', { nu: 14 });
+  }
+});
+FURN({
+  key: 'xanadu_common_mani_wall', name: 'Mani wall of carved prayer stones', culture: 'xanadu', tier: 'common', type: 'shrine', setting: 'outdoor',
+  rooms: ['street', 'shrine', 'yard', 'court', 'pass', 'square'], anchor: 'floor', clearance: { front: 0.9, back: 0.9 },
+  materials: ['stone', 'plaster', 'gold', 'emissive'],
+  w: 3.2, d: 0.9, h: 1.4, variants: 1,
+  build: function (F) {
+    /* a dry-stone wall walked round on the pilgrim circuit: courses of rough slate, a lime coping, carved and painted
+       mani stones leaning on both faces, a whitewashed stupa finial at each end, a butter-lamp niche at the middle */
+    const sl = F.col('stoneSlate'), gr = F.col('granite'), lw = F.col('limeWhite');
+    for (let c = 0; c < 3; c++) {
+      const off = (c % 2) * 0.22;
+      for (let i = 0; i < 6; i++) {
+        const x = -1.32 + off + i * 0.52;
+        if (x > 1.4) continue;
+        F.box(x, c * 0.26, 0, 0.5, 0.25, 0.62 - c * 0.04, 0, c % 2 ? gr : sl, 'stone');
+      }
+    }
+    F.box(0, 0.78, 0, 3.0, 0.08, 0.6, 0, lw, 'plaster');
+    for (const sx of [-1.36, 1.36]) {
+      F.lathe(sx, 0.86, 0, [[0.2, 0], [0.2, 0.08], [0.14, 0.12], [0.16, 0.26], [0.06, 0.3], [0.04, 0.46], [0.01, 0.52]], 0, lw, 'plaster', { nu: 14 });
+      F.lathe(sx, 1.36, 0, [[0.02, 0], [0.03, 0.02], [0.0, 0.06]], 0, F.col('gold'), 'gold', { nu: 10 });
+    }
+    F.box(0, 0.32, 0.27, 0.36, 0.3, 0.06, 0, F.col('soot'), 'stone');
+    F.lathe(0, 0.32, 0.29, [[0.03, 0], [0.05, 0.03], [0.045, 0.05]], 0, F.col('brass'), 'metal', { nu: 10 });
+    F.ball(0, 0.4, 0.29, 0.012, F.col('flame'), 'glow');
+    /* the mani stones: flat carved slabs leaning against both faces, each its line of script */
+    for (const side of [1, -1]) {
+      for (let i = 0; i < 5; i++) {
+        const x = -1.04 + i * 0.52, z = side * 0.34, rot = side > 0 ? 0 : Math.PI;
+        if (side > 0 && i === 2) continue;
+        F.box(x, 0.0, z, 0.38, 0.52, 0.05, 0, sl, 'stone');
+        F.decal(x, 0.08, z + side * 0.027, 0.32, 0.38, rot, 'xanadu_mani_stone_' + (i % 4), function (g, W, H) {
+          g.fillStyle = F.css(F.shade(sl, -0.05)); g.fillRect(0, 0, W, H);
+          const s = W * 0.4;
+          for (let r = 0; r < 2; r++) {
+            for (let k = 0; k < 2; k++) xwAksara(g, W * 0.08 + k * W * 0.44, H * 0.08 + r * H * 0.46, s, i * 3 + r * 2 + k, F.css(r ? F.col('clothSaffron') : lw));
+          }
+        }, 'stone');
+      }
+    }
+  }
+});
+FURN({
+  key: 'xanadu_common_darchor', name: 'Prayer-flag pole with its lines', culture: 'xanadu', tier: 'common', type: 'banner', setting: 'outdoor',
+  rooms: ['street', 'pass', 'shrine', 'yard', 'court', 'square', 'roof'], anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.6, right: 0.6 },
+  materials: ['timber', 'stone', 'cloth', 'gold', 'rope'],
+  w: 3.0, d: 3.0, h: 5.25, variants: 1,
+  build: function (F) {
+    /* a turned pole on a stepped whitewashed plinth, a gilt finial, a long saffron banner bound up its top; four lines of
+       flags in the five colours run down to stakes in the ground */
+    const lw = F.col('limeWhite'), wd = F.col('timberRose');
+    F.box(0, 0, 0, 0.9, 0.22, 0.9, 0, lw, 'plaster');
+    F.box(0, 0.22, 0, 0.6, 0.2, 0.6, 0, lw, 'plaster');
+    F.lathe(0, 0.42, 0, [[0.08, 0], [0.065, 0.2], [0.05, 4.2], [0.04, 4.5]], 0, wd, 'wood', { nu: 10 });
+    F.lathe(0, 4.92, 0, [[0.07, 0], [0.09, 0.06], [0.05, 0.16], [0.07, 0.22], [0.0, 0.3]], 0, F.col('gold'), 'gold', { nu: 12 });
+    F.box(0, 3.1, 0.06, 0.3, 1.7, 0.01, 0, F.col('clothSaffron'), 'cloth');
+    F.decal(0, 3.25, 0.068, 0.24, 1.4, 0, 'xanadu_darchor_banner', function (g, W, H) {
+      g.fillStyle = F.css(F.col('clothSaffron')); g.fillRect(0, 0, W, H);
+      for (let k = 0; k < 6; k++) xwAksara(g, W * 0.1, H * 0.02 + k * H * 0.16, W * 0.8, k, F.css(F.col('clothMaroon')));
+    }, 'cloth');
+    const five = [F.col('lapis'), F.col('pearl'), F.col('ruby'), F.col('emerald'), F.col('sulfurYellow')];
+    const top = [0, 4.8, 0], R = 1.42;
+    for (let l = 0; l < 4; l++) {
+      const a = Math.PI / 4 + l * Math.PI / 2, sx = Math.cos(a) * R, sz = Math.sin(a) * R;
+      F.rod(top[0], top[1], top[2], sx, 0.3, sz, 0.004, F.col('clothGoldBand'), 'rope');
+      F.lathe(sx, 0, sz, [[0.03, 0], [0.025, 0.3], [0.01, 0.34]], 0, F.col('timberRoseDark'), 'wood', { nu: 8 });
+      for (let k = 1; k < 10; k++) {
+        const t = k / 10, x = sx * t, z = sz * t, y = 4.8 + (0.3 - 4.8) * t;
+        F.box(x, y - 0.2, z, 0.16, 0.18, 0.004, -a, five[(k + l) % 5], 'cloth');
+      }
+    }
+  }
+});
+FURN({
+  key: 'xanadu_common_grave_stele', name: 'Grave cairn with its stele', culture: 'xanadu', tier: 'common', type: 'tomb', setting: 'outdoor',
+  rooms: ['yard', 'founders', 'street', 'graveyard', 'pass'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['stone', 'cloth', 'metal', 'emissive', 'ceramic'],
+  w: 1.2, d: 1.0, h: 1.5, variants: 2,
+  build: function (F) {
+    /* a low cairn of field stones over the grave, a slate stele set at its head carved with the wheel and a line of
+       script, a white scarf laid over its shoulders, a butter lamp and an offering bowl at its foot */
+    const sl = F.col('stoneSlate'), gr = F.col('granite');
+    const st = [[-0.3, 0.1, 0.14], [0.05, 0.05, 0.16], [0.32, 0.12, 0.13], [-0.15, -0.2, 0.15], [0.2, -0.18, 0.14], [0, 0.25, 0.12], [-0.05, -0.02, 0.13]];
+    for (let i = 0; i < st.length; i++) {
+      const s = st[i];
+      F.ell(s[0], s[2] * 0.6, s[1] + 0.1, s[2] * 1.2, s[2] * 0.6, s[2], i * 0.7, i % 2 ? gr : sl, 'stone');
+    }
+    F.box(0, 0, -0.38, 0.6, 1.3, 0.12, 0, sl, 'stone');
+    F.box(0, 1.3, -0.38, 0.66, 0.06, 0.16, 0, F.shade(sl, 0.06), 'stone');
+    F.lathe(0, 1.36, -0.38, [[0.06, 0], [0.04, 0.05], [0.0, 0.1]], 0, sl, 'stone', { nu: 12 });
+    F.decal(0, 0.3, -0.318, 0.5, 0.92, 0, 'xanadu_grave_stele', function (g, W, H) {
+      g.fillStyle = F.css(F.shade(sl, -0.04)); g.fillRect(0, 0, W, H);
+      xwWheel8(g, W * 0.5, H * 0.2, W * 0.26, F.css(F.col('gold')), 2.4);
+      for (let k = 0; k < 4; k++) xwAksara(g, W * 0.2, H * 0.4 + k * H * 0.145, W * 0.6, k + 1, F.css(F.col('limeWhite')));
+    }, 'stone');
+    F.tube([[-0.36, 0.7, -0.3], [-0.3, 1.32, -0.38], [0, 1.42, -0.38], [0.3, 1.32, -0.38], [0.36, 0.9, -0.3]], 0.03, F.col('pearl'), 'cloth');
+    F.lathe(-0.2, 0, 0.36, [[0.04, 0], [0.06, 0.04], [0.055, 0.07]], 0, F.col('brass'), 'metal', { nu: 10 });
+    F.ball(-0.2, 0.09, 0.36, 0.012, F.col('flame'), 'glow');
+    F.lathe(0.2, 0, 0.36, [[0.05, 0], [0.09, 0.05], [0.1, 0.08]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
+  }
+});
+
+/* ======================================================================
    Grēṭ-Āil, the Order of the Azure Dream (settlements/azure-dream FURNITURE.md, 21 pieces; Wave 4).
    ====================================================================== */
 FURN({

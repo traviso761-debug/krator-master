@@ -1,0 +1,754 @@
+extends RefCounted
+## The Xanadu sphere's furnishing pass: the ground floor of every Xanadu kit house, shop, works and citadel building,
+## the open halls `XaInteriorBuilder` builds, and the street furniture of a town's square, as plain records
+## ({key, x, y, z, ry, room, use}) drawn from the catalog (`kits/catalog/krator-master-furniture-xanadu.js`).
+##
+## The plan is data: `plan_lot(L)` is pure and cached by the lot's id, so the sim (`er_sim_layer._register_places`)
+## takes its sleepers' beds from the same records the drawing lays (no sleeper off a drawn bed). Rooms are laid by
+## `EsInteriors.plan_room` (fractions of the kit piece's `lighting.interiorBox`, each piece slid clear of the ones before
+## it, of the doors' swing and of the box's edges, or dropped and counted). Only the ground floor (`interiorBox`'s
+## floor) is furnished; ceiling and table-top pieces are not placed.
+##
+## Pieces load from the Xanadu subset pack (`tools/vehicles_pack.py --export-glb catalog-props --only
+## <XaFurnish.catalog_keys()> --out godot/data/xanadu/props`), else the full catalog pack.
+
+const EsInteriors := preload("res://esper/es_interiors.gd")
+const COL := "catalog-props"
+const CELL_M := 40.0
+const PACK_DIR := "res://data/xanadu/props"
+const KIT_DIRS := ["res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
+
+# ------------------------------------------------------------------------------------------------ beds
+## the bed a room class sleeps in, and how many sleepers it holds (the trade bunk is a double bunk)
+const BEDS := {
+	"poor": ["xanadu_court_pallet", 2],   # a family shares its bedding (a parent and a child a pallet)
+	"mid": ["xanadu_common_bed", 2],
+	"rich": ["xanadu_court_bed", 2],
+	"bunk": ["xanadu_trade_bunk", 2],
+	"cot": ["xanadu_common_dream_cot", 1],
+}
+## where the beds go, in order: [frac_u, frac_v, quarter_turns] (heads to the back wall, then along the side walls)
+## floor coverings: laid under the room's tables and seats (planned apart, never blocking them), walked on, no collider
+const RUGS := ["xanadu_common_rug", "xanadu_court_carpet"]
+const BED_SLOTS := [[0.0, 0.0, 0], [1.0, 0.0, 0], [0.0, 0.55, 1], [1.0, 0.55, 3], [0.33, 0.0, 0], [0.67, 0.0, 0],
+	[0.0, 1.0, 1], [1.0, 1.0, 3]]
+
+# ------------------------------------------------------------------------------------------------ room tables
+# rows [key, frac_u, frac_v, quarter_turns]: u along the piece's x, v from its back wall (0) to its front (1);
+# q 0 faces the front, 1 faces +x (on the left wall), 3 faces -x (on the right wall)
+const POOR_ROOM := [
+	["xanadu_common_hearth", 0.5, 0.0, 0],
+	["xanadu_common_rug", 0.5, 0.55, 0],
+	["xanadu_common_low_table", 0.5, 0.55, 0],
+	["xanadu_common_stool", 0.3, 0.6, 1],
+	["xanadu_common_chest", 1.0, 0.35, 3],
+	["xanadu_common_tool_rack", 0.0, 0.35, 1],
+	["xanadu_common_store", 1.0, 0.8, 3],
+]
+const MID_ROOM := [
+	["xanadu_common_hearth", 0.5, 0.0, 0],
+	["xanadu_common_rug", 0.5, 0.5, 0],
+	["xanadu_common_table", 0.5, 0.55, 0],
+	["xanadu_common_chair", 0.3, 0.55, 1],
+	["xanadu_common_chair", 0.7, 0.55, 3],
+	["xanadu_common_wall_shelves", 0.0, 0.3, 1],
+	["xanadu_common_chest", 1.0, 0.3, 3],
+	["xanadu_common_prayer_wheels", 0.0, 0.75, 1],
+	["xanadu_common_lamp", 1.0, 0.7, 3],
+	["xanadu_common_store", 1.0, 0.95, 3],
+]
+const RICH_ROOM := [
+	["xanadu_court_hearth", 0.5, 0.0, 0],
+	["xanadu_court_carpet", 0.5, 0.5, 0],
+	["xanadu_court_divan", 0.5, 0.25, 0],
+	["xanadu_court_low_table", 0.5, 0.5, 0],
+	["xanadu_court_floor_cushions", 0.3, 0.6, 1],
+	["xanadu_court_floor_cushions", 0.7, 0.6, 3],
+	["xanadu_court_cabinet", 0.0, 0.3, 1],
+	["xanadu_court_bookcase", 1.0, 0.3, 3],
+	["xanadu_court_lamp", 0.15, 0.85, 0],
+	["xanadu_court_lamp", 0.85, 0.85, 0],
+	["xanadu_court_dowry_chest", 0.0, 0.7, 1],
+	["xanadu_court_screen", 1.0, 0.7, 3],
+	["xanadu_court_birdcage", 0.85, 0.15, 0],
+]
+const SHOP_ROOM := [
+	["xanadu_common_counter", 0.5, 0.7, 2],
+	["xanadu_trade_display", 0.2, 0.3, 0],
+	["xanadu_common_wall_shelves", 0.5, 0.0, 0],
+	["xanadu_trade_barrel", 0.85, 0.0, 0],
+	["xanadu_works_weigh_scale", 0.85, 0.45, 3],
+	["xanadu_common_stool", 0.5, 0.45, 0],
+	["xanadu_common_chest", 0.0, 0.6, 1],
+]
+const SMITHY_ROOM := [
+	["xanadu_trade_forge", 0.5, 0.0, 0],
+	["xanadu_trade_anvil", 0.5, 0.45, 0],
+	["xanadu_trade_trough", 0.15, 0.4, 1],
+	["xanadu_trade_grindstone", 0.85, 0.5, 3],
+	["xanadu_trade_weapon_rack", 1.0, 0.15, 3],
+	["xanadu_common_tool_rack", 0.0, 0.8, 1],
+]
+const TEAHOUSE_ROOM := [
+	["xanadu_common_tea_copper", 0.5, 0.0, 0],
+	["xanadu_common_cup_table", 0.5, 0.35, 0],
+	["xanadu_court_floor_cushions", 0.2, 0.6, 1],
+	["xanadu_court_floor_cushions", 0.8, 0.6, 3],
+	["xanadu_caravan_folding_tea_table", 0.5, 0.7, 0],
+	["xanadu_court_floor_cushions", 0.5, 0.9, 2],
+	["xanadu_common_wall_shelves", 0.0, 0.2, 1],
+	["xanadu_common_lamp", 1.0, 0.2, 3],
+]
+const TEMPLE_ROOM := [
+	["xanadu_court_altar", 0.5, 0.0, 0],
+	["xanadu_common_butter_lamp_rack", 0.15, 0.0, 0],
+	["xanadu_common_butter_lamp_rack", 0.85, 0.0, 0],
+	["xanadu_common_meditation_cushion", 0.5, 0.45, 0],
+	["xanadu_common_meditation_cushion", 0.5, 0.7, 0],
+	["xanadu_common_prayer_wheels", 0.0, 0.5, 1],
+	["xanadu_common_prayer_wheels", 1.0, 0.5, 3],
+	["xanadu_court_censer", 0.3, 0.2, 0],
+	["xanadu_court_censer", 0.7, 0.2, 0],
+	["xanadu_court_statue", 0.0, 0.15, 1],
+]
+const BATH_ROOM := [
+	["xanadu_court_hammam_slab", 0.5, 0.45, 0],
+	["xanadu_court_kurna", 0.0, 0.3, 1],
+	["xanadu_court_kurna", 1.0, 0.3, 3],
+	["xanadu_court_towel_rack", 0.5, 0.0, 0],
+	["xanadu_common_bath_basin", 0.15, 0.85, 0],
+	["xanadu_common_bench", 0.85, 0.85, 3],
+]
+const SERAI_GEAR := [
+	["xanadu_caravan_silk_bale_rack", 0.0, 0.45, 1],
+	["xanadu_caravan_brazier_chuba_chest", 1.0, 0.45, 3],
+	["xanadu_trade_hayrack", 0.0, 0.75, 1],
+	["xanadu_trade_trough", 1.0, 0.75, 3],
+	["xanadu_caravan_folding_tea_table", 0.5, 0.6, 0],
+	["xanadu_trade_barrel", 0.5, 0.0, 0],
+]
+const WAREHOUSE_ROOM := [
+	["xanadu_trade_barrel", 0.2, 0.0, 0],
+	["xanadu_trade_barrel", 0.8, 0.0, 0],
+	["xanadu_caravan_silk_bale_rack", 0.0, 0.4, 1],
+	["xanadu_caravan_silk_bale_rack", 1.0, 0.4, 3],
+	["xanadu_common_relic_crate", 0.4, 0.45, 0],
+	["xanadu_common_relic_crate", 0.6, 0.45, 0],
+	["xanadu_works_weigh_scale", 0.5, 0.8, 2],
+	["xanadu_works_tally_board", 0.5, 0.0, 0],
+	["xanadu_cable_drum", 0.15, 0.85, 0],
+]
+const GRANARY_ROOM := [
+	["xanadu_trade_bin", 0.25, 0.0, 0],
+	["xanadu_trade_bin", 0.75, 0.0, 0],
+	["xanadu_trade_bin", 0.0, 0.5, 1],
+	["xanadu_works_weigh_scale", 0.5, 0.6, 0],
+	["xanadu_works_tally_board", 1.0, 0.5, 3],
+	["xanadu_common_store", 0.5, 0.95, 2],
+]
+const TEA_WORKS := [
+	["xanadu_works_withering_rack", 0.25, 0.1, 0],
+	["xanadu_works_withering_rack", 0.75, 0.1, 0],
+	["xanadu_works_tea_rolling_table", 0.3, 0.55, 0],
+	["xanadu_works_tea_rolling_table", 0.7, 0.55, 0],
+	["xanadu_works_herb_still", 0.0, 0.5, 1],
+	["xanadu_trade_tea_tasting_table", 0.5, 0.9, 2],
+	["xanadu_trade_barrel", 1.0, 0.5, 3],
+]
+const FERMENTARY_ROOM := [
+	["xanadu_trade_vat", 0.2, 0.2, 0],
+	["xanadu_trade_vat", 0.5, 0.2, 0],
+	["xanadu_trade_vat", 0.8, 0.2, 0],
+	["xanadu_trade_still", 0.0, 0.7, 1],
+	["xanadu_trade_barrel", 1.0, 0.7, 3],
+]
+const SAFFRON_ROOM := [
+	["xanadu_common_drying_rack", 0.5, 0.1, 0],
+	["xanadu_works_herb_bench", 0.0, 0.5, 1],
+	["xanadu_works_weigh_scale", 0.6, 0.6, 0],
+	["xanadu_common_apothecary_chest", 1.0, 0.5, 3],
+]
+const LOOM_ROOM := [
+	["xanadu_common_loom", 0.15, 0.0, 0],
+	["xanadu_common_loom", 0.5, 0.0, 0],
+	["xanadu_common_loom", 0.85, 0.0, 0],
+	["xanadu_common_stool", 0.15, 0.4, 2],
+	["xanadu_common_stool", 0.5, 0.4, 2],
+	["xanadu_trade_bin", 0.0, 0.8, 1],
+	["xanadu_common_wall_shelves", 1.0, 0.8, 3],
+]
+const DYE_ROOM := [
+	["xanadu_trade_vat", 0.3, 0.3, 0],
+	["xanadu_trade_vat", 0.7, 0.3, 0],
+	["xanadu_common_drying_rack", 0.5, 0.85, 0],
+]
+const BOATSHED_ROOM := [
+	["xanadu_common_paddle_rack", 0.0, 0.2, 1],
+	["xanadu_common_net_rack", 1.0, 0.3, 3],
+	["xanadu_common_creel", 0.2, 0.8, 0],
+	["xanadu_common_creel", 0.35, 0.85, 0],
+	["xanadu_common_rope_walk_post", 0.5, 0.05, 0],
+	["xanadu_common_tool_rack", 0.0, 0.7, 1],
+]
+const NET_LOFT := [
+	["xanadu_common_net_rack", 0.5, 0.05, 0],
+	["xanadu_common_rope_walk_post", 0.2, 0.6, 0],
+	["xanadu_common_creel", 0.8, 0.6, 0],
+	["xanadu_common_tool_rack", 0.0, 0.5, 1],
+]
+const CUSTOMS_ROOM := [
+	["xanadu_expat_samsarah_counting_desk", 0.5, 0.35, 0],
+	["xanadu_expat_sample_vitrine_cabinet", 0.0, 0.3, 1],
+	["xanadu_expat_treaty_strongbox_plinth", 0.85, 0.05, 0],
+	["xanadu_works_weigh_scale", 1.0, 0.6, 3],
+	["xanadu_works_tally_board", 0.3, 0.0, 0],
+	["xanadu_common_bench", 0.5, 0.9, 2],
+]
+const GATE_ROOM := [
+	["xanadu_common_weapon_rack", 0.5, 0.0, 0],
+	["xanadu_common_armour_stand", 0.0, 0.4, 1],
+	["xanadu_common_armour_stand", 1.0, 0.4, 3],
+	["xanadu_common_bench", 0.2, 0.75, 1],
+	["xanadu_common_alarm_gong", 0.8, 0.75, 3],
+	["xanadu_common_fire", 0.5, 0.5, 0],
+]
+const SHRINE_ROOM := [
+	["xanadu_common_butter_lamp_rack", 0.5, 0.0, 0],
+	["xanadu_common_censer_stand", 0.5, 0.6, 0],
+]
+const TREASURER_ROOM := [
+	["xanadu_court_ledger_chest", 0.3, 0.0, 0],
+	["xanadu_court_card_cabinet", 0.7, 0.0, 0],
+	["xanadu_expat_samsarah_counting_desk", 0.5, 0.3, 0],
+	["xanadu_court_strongbox", 0.0, 0.3, 1],
+	["xanadu_court_strongbox", 1.0, 0.3, 3],
+	["xanadu_court_lamp", 0.2, 0.5, 0],
+	["xanadu_court_carpet", 0.5, 0.55, 0],
+]
+const CHANCELLOR_ROOM := [
+	["xanadu_court_bookcase", 0.3, 0.0, 0],
+	["xanadu_court_bookcase", 0.7, 0.0, 0],
+	["xanadu_court_desk", 0.5, 0.2, 2],
+	["xanadu_court_map_table", 0.5, 0.55, 0],
+	["xanadu_common_scroll_rack", 0.0, 0.3, 1],
+	["xanadu_court_astrolabe", 1.0, 0.3, 3],
+	["xanadu_court_lamp", 0.2, 0.55, 0],
+]
+const ENVOYS_ROOM := [
+	["xanadu_court_envoy_tapestry", 0.5, 0.0, 0],
+	["xanadu_court_divan", 0.3, 0.2, 0],
+	["xanadu_court_divan", 0.7, 0.2, 0],
+	["xanadu_court_low_table", 0.5, 0.4, 0],
+	["xanadu_court_gift_display", 0.0, 0.35, 1],
+	["xanadu_court_floor_cushions", 0.5, 0.6, 2],
+	["xanadu_court_lamp_tree", 1.0, 0.35, 3],
+]
+const KITCHENS_ROOM := [
+	["xanadu_works_bread_oven", 0.2, 0.0, 0],
+	["xanadu_common_hearth", 0.6, 0.0, 0],
+	["xanadu_works_butcher_block", 0.4, 0.45, 0],
+	["xanadu_common_table", 0.65, 0.5, 0],
+	["xanadu_works_meat_rack", 0.0, 0.45, 1],
+	["xanadu_trade_larder", 1.0, 0.3, 3],
+	["xanadu_trade_barrel", 1.0, 0.7, 3],
+	["xanadu_works_churn", 0.2, 0.8, 0],
+]
+
+## kit key -> [room table, bed class (or "")]
+const ROOMS := {
+	"xa_poor_a": [POOR_ROOM, "poor"], "xa_poor_b": [POOR_ROOM, "poor"], "xa_poor_c": [POOR_ROOM, "poor"],
+	"xa_andean_poor": [POOR_ROOM, "poor"],
+	"xa_mid_a": [MID_ROOM, "mid"], "xa_mid_b": [MID_ROOM, "mid"], "xa_mid_c": [MID_ROOM, "mid"],
+	"xa_house_turk_a": [MID_ROOM, "mid"], "xa_house_turk_b": [MID_ROOM, "mid"], "xa_andean_mid": [MID_ROOM, "mid"],
+	"xa_rich_a": [RICH_ROOM, "rich"], "xa_rich_a_badgir": [RICH_ROOM, "rich"], "xa_rich_b": [RICH_ROOM, "rich"],
+	"xa_rich_c": [RICH_ROOM, "rich"], "xa_andean_rich": [RICH_ROOM, "rich"], "xa_governor": [RICH_ROOM, "rich"],
+	"xa_shops": [SHOP_ROOM, ""], "xa_shop_turk_b": [SHOP_ROOM, ""],
+	"xa_smithy": [SMITHY_ROOM, ""],
+	"xa_teahouse": [TEAHOUSE_ROOM, ""],
+	"xa_temple": [TEMPLE_ROOM, "cot"], "xa_grand_temple": [TEMPLE_ROOM, "cot"], "xa_monastery": [TEMPLE_ROOM, "cot"],
+	"xa_bath": [BATH_ROOM, ""], "xa_grand_bath": [BATH_ROOM, ""],
+	"xa_serai": [SERAI_GEAR, "bunk"], "xa_caravanserai": [SERAI_GEAR, "bunk"],
+	"xa_warehouse": [WAREHOUSE_ROOM, ""], "xa_harbour_warehouse": [WAREHOUSE_ROOM, ""],
+	"xa_granary": [GRANARY_ROOM, ""],
+	"xa_tea_factory": [TEA_WORKS, ""],
+	"xa_fermentary": [FERMENTARY_ROOM, ""],
+	"xa_saffron_house": [SAFFRON_ROOM, ""],
+	"xa_loom_house": [LOOM_ROOM, ""], "xa_reeling_house": [LOOM_ROOM, ""],
+	"xa_dye_works": [DYE_ROOM, ""],
+	"xa_boatshed": [BOATSHED_ROOM, ""],
+	"xa_net_loft": [NET_LOFT, ""],
+	"xa_customs_house": [CUSTOMS_ROOM, ""],
+	"xa_palace_gate": [GATE_ROOM, ""],
+	"xa_wayside_shrine": [SHRINE_ROOM, ""],
+	"xa_cit_treasurer": [TREASURER_ROOM, ""],
+	"xa_cit_chancellor": [CHANCELLOR_ROOM, ""],
+	"xa_cit_envoys": [ENVOYS_ROOM, ""],
+	"xa_cit_kitchens": [KITCHENS_ROOM, ""],
+}
+## the largest box a room table is spread over: past it (a palace's whole compound, its courts with it) only the
+## corner of the box at its back left is furnished, a room of this size
+const MAX_ROOM := Vector2(14.0, 11.0)
+
+# ------------------------------------------------------------------------------------------------ the halls
+## programs for `XaInteriorBuilder.build_hall` halls (back wall at the table's v 0)
+const THRONE_HALL := [
+	["xanadu_court_kubla_hanging", 0.2, 0.0, 0],
+	["xanadu_court_kubla_hanging", 0.8, 0.0, 0],
+	["xanadu_court_carpet", 0.5, 0.62, 0],
+	["xanadu_court_lamp_tree", 0.08, 0.15, 0],
+	["xanadu_court_lamp_tree", 0.92, 0.15, 0],
+	["xanadu_court_protector_pillar", 0.08, 0.5, 1],
+	["xanadu_court_protector_pillar", 0.92, 0.5, 3],
+	["xanadu_court_masnad", 0.0, 0.8, 1],
+	["xanadu_court_masnad", 1.0, 0.8, 3],
+	["xanadu_court_censer", 0.3, 0.92, 0],
+	["xanadu_court_censer", 0.7, 0.92, 0],
+]
+const PLEASURE_COURT := [
+	["xanadu_court_suzani", 0.25, 0.0, 0],
+	["xanadu_court_musicians_dais", 0.75, 0.0, 0],
+	["xanadu_court_dulcimer", 0.75, 0.2, 2],
+	["xanadu_court_dining_couch", 0.0, 0.85, 1],
+	["xanadu_court_sorbet_table", 0.3, 0.9, 0],
+	["xanadu_court_lamp_tree", 0.1, 0.1, 0],
+	["xanadu_court_fountain_basin", 0.9, 0.9, 0],
+	["xanadu_court_birdcage", 0.95, 0.5, 3],
+]
+const BAY_PAVILION := [
+	["xanadu_court_suzani", 0.5, 0.0, 0],
+	["xanadu_court_lulling_dais", 0.15, 0.85, 1],
+	["xanadu_court_floor_cushions", 0.85, 0.85, 3],
+	["xanadu_court_nard_table", 0.7, 0.8, 0],
+	["xanadu_court_lamp_tree", 0.1, 0.1, 0],
+	["xanadu_court_lamp_tree", 0.9, 0.9, 0],
+	["xanadu_common_azure_lamp", 0.5, 0.95, 0],
+]
+const SERAI_HALL := [
+	["xanadu_trade_bunk", 0.15, 0.0, 0],
+	["xanadu_trade_bunk", 0.3, 0.0, 0],
+	["xanadu_caravan_silk_bale_rack", 0.6, 0.0, 0],
+	["xanadu_trade_hayrack", 0.85, 0.0, 0],
+	["xanadu_caravan_bell_tug_standard", 1.0, 0.95, 0],
+	["xanadu_caravan_folding_tea_table", 0.3, 0.75, 0],
+	["xanadu_caravan_brazier_chuba_chest", 0.7, 0.85, 2],
+	["xanadu_common_tool_rack", 0.0, 0.85, 1],
+]
+const GARRISON_HALL := [
+	["xanadu_arms_bow_rack", 0.25, 0.0, 0],
+	["xanadu_arms_saddle_rack", 0.75, 0.0, 0],
+	["xanadu_arms_arrow_bin", 0.0, 0.35, 1],
+	["xanadu_arms_fletching_bench", 1.0, 0.4, 3],
+	["xanadu_common_mounting_block", 0.85, 0.9, 0],
+	["xanadu_common_tool_rack", 0.0, 0.8, 1],
+]
+## (the lake town's hall has its sixteen shutter cots already: this is the dreamers' gear round them)
+const DREAM_HALL := [
+	["xanadu_common_censer_stand", 0.5, 0.0, 0],
+	["xanadu_common_turning_screen", 0.5, 0.45, 0],
+	["xanadu_common_keeper_lamp", 0.0, 0.6, 1],
+	["xanadu_common_tablet_rack", 1.0, 0.6, 3],
+	["xanadu_common_waking_booth", 0.5, 0.9, 2],
+]
+const HALLS := {"throne": THRONE_HALL, "pleasure": PLEASURE_COURT, "bay": BAY_PAVILION, "serai": SERAI_HALL,
+	"garrison": GARRISON_HALL, "dream": DREAM_HALL}
+
+# ------------------------------------------------------------------------------------------------ the streets
+## a town square's furniture, outward from its middle: [key, ring radius (m), angle (deg), faces the middle]
+const SQUARE_PROPS := [
+	["xanadu_common_well", 0.0, 0.0, false],
+	["xanadu_trade_market_stall", 17.0, 0.0, true],
+	["xanadu_trade_market_stall", 17.0, 40.0, true],
+	["xanadu_trade_market_stall", 17.0, 140.0, true],
+	["xanadu_trade_market_stall", 17.0, 180.0, true],
+	["xanadu_trade_market_stall", 17.0, 220.0, true],
+	["xanadu_trade_market_stall", 17.0, 320.0, true],
+	["xanadu_common_darchor", 6.5, 90.0, false],
+	["xanadu_common_mani_wall", 20.0, 270.0, true],
+	["xanadu_common_bench", 15.0, 70.0, true],
+	["xanadu_common_bench", 15.0, 110.0, true],
+	["xanadu_common_bench", 15.0, 250.0, true],
+	["xanadu_common_bench", 15.0, 290.0, true],
+	["xanadu_common_planter", 9.0, 45.0, false],
+	["xanadu_common_planter", 9.0, 135.0, false],
+	["xanadu_common_planter", 9.0, 225.0, false],
+	["xanadu_common_planter", 9.0, 315.0, false],
+	["xanadu_trade_trough", 22.0, 180.0, true],
+]
+## a caravan halt's furniture: [key, dx, dz, ry]
+const HALT_PROPS := [
+	["xanadu_trade_hayrack", -6.0, -4.0, 0.0],
+	["xanadu_trade_trough", -2.5, -4.5, 0.0],
+	["xanadu_common_mounting_block", 2.0, -4.0, 0.0],
+	["xanadu_caravan_bell_tug_standard", 6.0, -5.0, 0.0],
+	["xanadu_common_well", 8.0, 5.0, 0.0],
+	["xanadu_common_darchor", -9.0, 6.0, 0.0],
+]
+## by a wayside shrine, outside the lot: [key, along its front (m), out from its front (m)]
+const SHRINE_YARD := [
+	["xanadu_common_mani_wall", 0.0, 3.5],
+	["xanadu_common_grave_stele", -3.2, 2.2],
+	["xanadu_common_grave_stele", 3.2, 2.4],
+]
+
+static var _ib_cache := {}
+static var _proto_cache := {}
+static var _plan_cache := {}
+static var _dims: Dictionary = {}
+
+
+## every catalog key a plan can name (the `--only` list of the subset pack)
+static func catalog_keys() -> Array:
+	var ks := {}
+	for t_v: Variant in ROOMS.values():
+		for row: Array in ((t_v as Array)[0] as Array):
+			ks[row[0]] = true
+	for t: Array in HALLS.values():
+		for row: Array in t:
+			ks[row[0]] = true
+	for b: Array in BEDS.values():
+		ks[b[0]] = true
+	for t: Array in [SQUARE_PROPS, HALT_PROPS, SHRINE_YARD]:
+		for row: Array in t:
+			ks[row[0]] = true
+	var out: Array = ks.keys()
+	out.sort()
+	return out
+
+
+## a kit prototype's `lighting` record (interiorBox, portals, fixtures) from the first kit pack that has it
+static func kit_lighting(kit: String, key: String) -> Dictionary:
+	var ck := kit + ":" + key
+	if _proto_cache.has(ck):
+		return _proto_cache[ck]
+	var out := {}
+	for d: String in KIT_DIRS:
+		var path := "%s/%s.glb.json" % [d, kit]
+		if not FileAccess.file_exists(path):
+			continue
+		if not _ib_cache.has(path):
+			_ib_cache[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var j: Variant = _ib_cache[path]
+		if j is Dictionary:
+			var p: Dictionary = ((j as Dictionary).get("prototypes", {}) as Dictionary).get(key + "#0", {})
+			if not p.is_empty():
+				out = p.get("lighting", {})
+				break
+	_proto_cache[ck] = out
+	return out
+
+
+## the catalog's footprints by key, from the Xanadu pack's json, else the full pack's
+static func dims() -> Dictionary:
+	if not _dims.is_empty():
+		return _dims
+	for path: String in [PACK_DIR + "/catalog-props.glb.json", "res://data/vehicles/catalog-props.glb.json"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not doc is Dictionary:
+			continue
+		var protos: Dictionary = (doc as Dictionary).get("prototypes", {})
+		for k: String in protos.keys():
+			if k.ends_with("#0") and not _dims.has(k.trim_suffix("#0")):
+				var m: Dictionary = protos[k]
+				_dims[k.trim_suffix("#0")] = Vector2(float(m.get("w", 0.0)), float(m.get("d", 0.0)))
+	return _dims
+
+
+## the doors' swing as keep-outs [u, v, half_u, half_v] in the piece's frame (ground-floor doors only)
+static func door_keepouts(lighting: Dictionary, floor_y: float) -> Array:
+	var out: Array = []
+	for p_v: Variant in (lighting.get("portals", []) as Array):
+		var p: Dictionary = p_v
+		var pos: Array = p.get("pos", [0, 0, 0])
+		if float(pos[1]) > floor_y + 1.2:
+			continue
+		var hw: float = float(p.get("w", 1.2)) * 0.5 + 0.45
+		var across := absf(sin(float(p.get("yaw", 0.0)))) > 0.7
+		out.append([float(pos[0]), float(pos[2]), 1.4 if across else hw, hw if across else 1.4])
+	return out
+
+
+## a lot's furnished ground floor: {records: [{key, x, y, z, ry, room, use}], beds: [Vector2 a sleeper],
+## dropped: [keys]}; empty records when the piece has no table or no usable interior box
+static func plan_lot(L: Dictionary) -> Dictionary:
+	var id := str(L.get("id", ""))
+	if id != "" and _plan_cache.has(id):
+		return _plan_cache[id]
+	var res := {"records": [], "beds": [], "dropped": []}
+	var key := str(L.get("key", ""))
+	if ROOMS.has(key):
+		var lt := kit_lighting(str(L.get("kit", "xanadu")), key)
+		var ib: Array = (lt.get("interiorBox", []) as Array).duplicate()
+		if ib.size() >= 6 and float(ib[3]) - float(ib[0]) >= 2.6 and float(ib[5]) - float(ib[2]) >= 2.4:
+			# a compound's box: furnish a room of MAX_ROOM in its back left corner
+			ib[3] = minf(float(ib[3]), float(ib[0]) + MAX_ROOM.x)
+			ib[5] = minf(float(ib[5]), float(ib[2]) + MAX_ROOM.y)
+			_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[key][0], str(ROOMS[key][1]),
+				maxi(2, int(L.get("people", 4))))
+	if id != "":
+		_plan_cache[id] = res
+	return res
+
+
+## a hall's program: `hall` names a table in HALLS; `cfg` is the build_hall cfg (origin, w, d, back_wall);
+## `taken` world [x, z, half_x, half_z] already placed (the hand-laid pieces and pools)
+static func plan_hall(hall: String, cfg: Dictionary, taken: Array = []) -> Dictionary:
+	var res := {"records": [], "beds": [], "dropped": []}
+	var o: Vector3 = cfg["origin"]
+	var w: float = float(cfg["w"])
+	var d: float = float(cfg["d"])
+	var back := str(cfg.get("back_wall", "north"))
+	var ry := 0.0
+	var hx := w * 0.5 - 0.72
+	var hz := d * 0.5 - 0.72
+	match back:
+		"south":
+			ry = PI
+		"west":
+			ry = PI * 0.5
+		"east":
+			ry = -PI * 0.5
+	if back == "west" or back == "east":
+		var t := hx
+		hx = hz
+		hz = t
+	var L := {"id": str(cfg.get("name", hall)), "x": o.x, "z": o.z, "y": o.y, "ry": ry}
+	# inside the pillar line and off the back wall's mural (0.42 wall, 0.3 mural)
+	var ib := [-hx + 0.55, 0.03, -hz + 0.55, hx - 0.55, float(cfg.get("h", 5.0)), hz - 0.5]
+	var occ: Array = []
+	for t_v: Variant in taken:
+		var t: Array = t_v
+		var dx: float = float(t[0]) - o.x
+		var dz: float = float(t[1]) - o.z
+		# world -> the hall's frame (the inverse of EsInteriors._to_world)
+		var u := dx * cos(ry) - dz * sin(ry)
+		var v := dx * sin(ry) + dz * cos(ry)
+		var swap := absf(sin(ry)) > 0.7
+		occ.append([u, v, float(t[3]) if swap else float(t[2]), float(t[2]) if swap else float(t[3])])
+	# the front steps' doorway (a 5.6 m gap in the pillars, `build_hall`)
+	occ.append([0.0, hz, 2.8, 1.6])
+	_plan_into(res, L, ib, occ, HALLS.get(hall, []), "", 0)
+	return res
+
+
+static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Array, table: Array, bed_class: String,
+		people: int) -> void:
+	var D := dims()
+	var occ: Array = occupied.duplicate()
+	var rows: Array = []
+	var bed_key := ""
+	var per_bed := 1
+	if bed_class != "" and BEDS.has(bed_class):
+		bed_key = str(BEDS[bed_class][0])
+		per_bed = int(BEDS[bed_class][1])
+		var n_beds: int = int(ceil(float(people) / float(per_bed)))
+		for i in range(mini(n_beds, BED_SLOTS.size())):
+			var s: Array = BED_SLOTS[i]
+			rows.append([bed_key, s[0], s[1], s[2]])
+	# beds first (the sim's sleepers lie on them), then the room's table
+	var bed_recs := EsInteriors.plan_room(L, ib, _to_walls(rows), D, occ, res["dropped"])
+	for r_v: Variant in bed_recs:
+		var r: Dictionary = r_v
+		var hu: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).x * 0.5 + 0.05
+		var hv: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).y * 0.5 + 0.05
+		var q := int(r["q"])
+		occ.append([float(r["u"]), float(r["v"]), hv if q % 2 == 1 else hu, hu if q % 2 == 1 else hv])
+	var rugs: Array = []
+	var rest: Array = []
+	for row_v: Variant in table:
+		if str((row_v as Array)[0]) in RUGS:
+			rugs.append(row_v)
+		else:
+			rest.append(row_v)
+	for r_v: Variant in EsInteriors.plan_room(L, ib, _to_walls(rest), D, occ, res["dropped"]):
+		bed_recs.append(r_v)
+	# the rugs: clear only of the doors' swing (`occupied`) and of each other
+	for r_v: Variant in EsInteriors.plan_room(L, ib, _to_walls(rugs), D, occupied, res["dropped"]):
+		bed_recs.append(r_v)
+	for r_v: Variant in bed_recs:
+		var r: Dictionary = r_v
+		r["y"] = float(L.get("y", 0.0)) + float(r["y_local"])
+		r["room"] = str(L.get("id", ""))
+		r["use"] = "bed" if str(r["key"]) == bed_key else ""
+		(res["records"] as Array).append(r)
+		if str(r["key"]) == bed_key:
+			# a sleeper a place on the bed: side by side across a double's width, one over the other on a bunk
+			var ry: float = float(r["ry"])
+			var across := Vector2(cos(ry), -sin(ry))
+			var c := Vector2(float(r["x"]), float(r["z"]))
+			for k in range(per_bed):
+				var off: float = 0.0 if (per_bed == 1 or bed_class == "bunk") else (float(k) - 0.5) * 0.5
+				(res["beds"] as Array).append(c + across * off)
+
+
+## a fraction of 0 or 1 means against that wall: `plan_room` lerps between the box's edges less 0.6 m and then clamps by
+## the piece's half size, so -1 and 2 land a piece flush on the wall instead of 0.6 m off it
+static func _to_walls(table: Array) -> Array:
+	var out: Array = []
+	for row_v: Variant in table:
+		var row: Array = (row_v as Array).duplicate()
+		for i in [1, 2]:
+			if float(row[i]) <= 0.0:
+				row[i] = -1.0
+			elif float(row[i]) >= 1.0:
+				row[i] = 2.0
+		out.append(row)
+	return out
+
+
+## a lot's footprint as a world rectangle test: is (x, z) within `pad` of the lot's w x d?
+static func _in_lot(L: Dictionary, x: float, z: float, pad: float) -> bool:
+	var ry: float = float(L.get("ry", 0.0))
+	var dx: float = x - float(L["x"])
+	var dz: float = z - float(L["z"])
+	var u := dx * cos(ry) - dz * sin(ry)
+	var v := dx * sin(ry) + dz * cos(ry)
+	return absf(u) < float(L.get("w", 8.0)) * 0.5 + pad and absf(v) < float(L.get("d", 8.0)) * 0.5 + pad
+
+
+## street furniture for a town: the square's ring round `square`, the caravan halt's yard round `halt`, and the yards
+## of its wayside shrines; a piece is kept only off every lot (1 m clear), off the ways' given points, and on ground
+## that varies under 0.45 m across its footprint
+static func plan_streets(lots: Array, ground: RefCounted, square: Vector2, halt: Vector2 = Vector2.INF,
+		keep_clear: Array = []) -> Dictionary:
+	var D := dims()
+	var recs: Array = []
+	var skipped: Array = []
+	var cands: Array = []
+	for row: Array in SQUARE_PROPS:
+		var a := deg_to_rad(float(row[2]))
+		var p := square + Vector2(cos(a), sin(a)) * float(row[1])
+		var ry := 0.0
+		if bool(row[3]):
+			# its front (+z) toward the middle
+			var to := square - p
+			ry = atan2(to.x, to.y)
+		cands.append([str(row[0]), p, ry, "square"])
+	if halt != Vector2.INF:
+		for row: Array in HALT_PROPS:
+			cands.append([str(row[0]), halt + Vector2(float(row[1]), float(row[2])), float(row[3]), "halt"])
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) != "xa_wayside_shrine":
+			continue
+		var ry: float = float(L.get("ry", 0.0))
+		for row: Array in SHRINE_YARD:
+			var u: float = float(row[1])
+			var v: float = float(L.get("d", 5.0)) * 0.5 + float(row[2])
+			var p := Vector2(float(L["x"]) + u * cos(ry) + v * sin(ry), float(L["z"]) - u * sin(ry) + v * cos(ry))
+			cands.append([str(row[0]), p, ry + PI, str(L["id"])])
+	var placed: Array = []
+	for c_v: Variant in cands:
+		var c: Array = c_v
+		var key: String = c[0]
+		var p: Vector2 = c[1]
+		var ry: float = c[2]
+		var dm: Vector2 = D.get(key, Vector2(1.5, 1.5))
+		var rad := maxf(dm.x, dm.y) * 0.5
+		var ok := true
+		for L_v: Variant in lots:
+			if _in_lot(L_v, p.x, p.y, rad + 1.0):
+				ok = false
+				break
+		if ok:
+			for o_v: Variant in placed:
+				var o: Array = o_v
+				if p.distance_to(o[0]) < rad + float(o[1]) + 0.6:
+					ok = false
+					break
+		if ok:
+			for k_v: Variant in keep_clear:
+				if p.distance_to(k_v) < rad + 1.0:
+					ok = false
+					break
+		var y := 0.0
+		if ok and ground != null:
+			var hs: Array = []
+			for s in [Vector2.ZERO, Vector2(dm.x * 0.5, dm.y * 0.5), Vector2(-dm.x * 0.5, dm.y * 0.5),
+					Vector2(dm.x * 0.5, -dm.y * 0.5), Vector2(-dm.x * 0.5, -dm.y * 0.5)]:
+				var w := p + (s as Vector2).rotated(-ry)
+				hs.append(float(ground.call("height_at", w.x, w.y)))
+			if (hs.max() as float) - (hs.min() as float) > 0.45:
+				ok = false
+			# seated on its lowest corner, so no foot floats
+			y = hs.min()
+		if not ok:
+			skipped.append(key)
+			continue
+		placed.append([p, rad])
+		recs.append({"key": key, "x": p.x, "y": y, "z": p.y, "ry": ry, "room": str(c[3]), "use": ""})
+	return {"records": recs, "skipped": skipped}
+
+
+# ------------------------------------------------------------------------------------------------ drawing
+var loader: KratorVehiclesLoader = null
+var stats := {"pieces": 0, "colliders": 0, "missing": []}
+
+
+## draws records as MultiMeshes (one a piece a CELL_M cell) with a box collider a piece; `shadows` for outdoor pieces
+func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", shadows: bool = false, vis_end: float = 60.0) -> Node3D:
+	if loader == null:
+		loader = KratorVehiclesLoader.new(PACK_DIR if FileAccess.file_exists(PACK_DIR + "/catalog-props.glb") else "res://data/vehicles")
+		stats["pack"] = loader.data_dir
+	for r_v: Variant in records:
+		loader.only_protos["%s:%s#0" % [COL, str((r_v as Dictionary)["key"])]] = true
+	if not loader.ensure_collection(COL):
+		stats["error"] = "catalog-props not loaded"
+		return null
+	var root := Node3D.new()
+	root.name = node_name
+	parent.add_child(root)
+	var body := StaticBody3D.new()
+	body.name = node_name + "Colliders"
+	root.add_child(body)
+	var by_piece := {}
+	for r_v: Variant in records:
+		var r: Dictionary = r_v
+		var gk := "%s@%d,%d" % [str(r["key"]), int(floor(float(r["x"]) / CELL_M)), int(floor(float(r["z"]) / CELL_M))]
+		if not by_piece.has(gk):
+			by_piece[gk] = []
+		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), float(r["y"]), float(r["z"]))))
+	var keys: Array = by_piece.keys()
+	keys.sort()
+	for gkey: String in keys:
+		var key := gkey.get_slice("@", 0)
+		var P: Dictionary = loader.get_proto(COL, key, 0)
+		if P.is_empty():
+			if not (stats["missing"] as Array).has(key):
+				(stats["missing"] as Array).append(key)
+			continue
+		var xfs: Array = by_piece[gkey]
+		var si := 0
+		for s_v: Variant in (P["surfaces"] as Array):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = (s_v as Dictionary)["array_mesh"]
+			mm.instance_count = xfs.size()
+			for i in range(xfs.size()):
+				mm.set_instance_transform(i, xfs[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "%s_s%d" % [gkey.replace("@", "_").replace(",", "_"), si]
+			mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = vis_end
+			root.add_child(mmi)
+			si += 1
+		var m: Dictionary = P["meta"]
+		var h := float(m.get("h", 1.0))
+		if key in RUGS or h < 0.12:
+			# rugs and carpets: walked on, no collider
+			stats["pieces"] += xfs.size()
+			continue
+		var size := Vector3(maxf(0.2, float(m.get("w", 1.0))), maxf(0.2, h), maxf(0.2, float(m.get("d", 1.0))))
+		for xf_v: Variant in xfs:
+			var xf: Transform3D = xf_v
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = size
+			cs.shape = bs
+			cs.transform = Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0))
+			body.add_child(cs)
+			stats["colliders"] += 1
+		stats["pieces"] += xfs.size()
+	return root
