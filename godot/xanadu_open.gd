@@ -12,8 +12,10 @@ extends "res://esper.gd"
 ##   - the town table (godot/data/xanadu-sphere/towns.json, openworld/xanadu-sphere/tools/bake_town_table.py), read here so a
 ##     start, a shot and the tests can name a town. 02 mounts the towns from it (02-SETTLEMENTS.md step 1); 06 takes the
 ##     game-mode toggle through the hook its hand-off documents.
+## --drawn: the drawn world instead (X1-C: 1:30 with Abora's lens, no place held; godot/data/xanadu-drawn/, openworld/
+## xanadu-sphere/tools/bake_drawn_ground.py): the same frame (Erehwon drawn where it is), each place at its drawn point.
 ## res://xanadu_sphere.tscn stays the coarse map of the whole sphere (the dev map).
-##   godot --path godot res://xanadu_open.tscn [-- --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
+##   godot --path godot res://xanadu_open.tscn [-- --drawn --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -25,6 +27,7 @@ var anchor: Node3D = null              # the scene frame's content, at -origin
 var towns_table: Array = []            # towns.json's records, each with "sx", "sz": its seat in the scene frame
 var _cli_start := ""
 var _settle_ms := 0
+var drawn := false                     # --drawn: the drawn world's bake
 
 
 func _settlement_polity_id() -> String:
@@ -76,6 +79,8 @@ func _parse_cli_args() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--start="):
 			_cli_start = a.get_slice("=", 1)
+		elif a == "--drawn":
+			drawn = true
 
 
 func _setup_world() -> void:
@@ -102,13 +107,24 @@ func _setup_world() -> void:
 	region = XaRegion.new()
 	region.set("anchor", anchor)
 	ground = region
+	if drawn:
+		region.call("use_drawn")
+	metrics["drawn"] = drawn
 	var t0 := Time.get_ticks_msec()
 	metrics["ground_loaded"] = region.call("load_data")
 	if not metrics["ground_loaded"]:
-		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/bake_xanadu_ground.py)")
+		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
 	ground_look(region.get("mat_ground"), region.get("meta"))
+	if drawn:
+		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
+		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
+		var mg: ShaderMaterial = region.get("mat_ground")
+		mg.set_shader_parameter("slope_soft", 3.0)
+		mg.set_shader_parameter("slope_shift", 0.15)
+		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
+		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
 	_load_towns()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
@@ -129,7 +145,13 @@ func _load_towns() -> void:
 		return
 	for r_v: Variant in ((doc as Dictionary).get("towns", []) as Array):
 		var r: Dictionary = (r_v as Dictionary).duplicate()
-		var s: Vector2 = region.call("sphere_to_scene", float(r["x"]), float(r["z"]))
+		var p := Vector2(float(r["x"]), float(r["z"]))
+		if drawn:
+			# the drawn world: the place at its drawn point (the seat's height is the drawn ground's, not the table's)
+			p = region.call("drawn_point", str(r["id"]))
+			if p.x == INF:
+				continue
+		var s: Vector2 = region.call("sphere_to_scene", p.x, p.y)
 		r["sx"] = s.x
 		r["sz"] = s.y
 		towns_table.append(r)

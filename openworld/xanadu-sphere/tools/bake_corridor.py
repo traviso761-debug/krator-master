@@ -115,11 +115,11 @@ class Drawn:
         self.Hr = BS.drawn_real_h(self, self.S, self.T)
         self.level = self._levels()
         self.wet = self.Hr < self.level - LAKE_MIN_DEPTH
-        H = self.v(self.Hr)
+        H = self.v(self.Hr, self.X, self.Z)
         # the crests rounded on the land (bake_strip.round_crests' rule, with this bake's water)
         G = ndimage.gaussian_filter(H.astype(np.float64), BS.CREST_SIGMA, mode='nearest')
         L = np.full(H.shape, np.nan)
-        L[self.wet] = self.v(self.level[self.wet])
+        L[self.wet] = self._water_v()
         if self.wet.any():
             # the shore: land within SHORE_CELLS of a lake stands just above that lake's water (the nearest wet cell's level);
             # the water drawn reaches two cells under the shore, so its edge is where the ground meets it, not a cell's side
@@ -136,9 +136,26 @@ class Drawn:
         self.rivers = self._rivers()
         return self
 
-    def v(self, h):
-        """the height version (c about Lake Erehwon's level)"""
-        return BASE + HS.height_version(np.asarray(h, float) - BASE, 'c', self.k)
+    def _water_v(self):
+        """the wet cells' drawn water level"""
+        return self.v(self.level[self.wet], self.X[self.wet], self.Z[self.wet])
+
+    stamp_rivers = True                 # the rivers carved as a 3-cell stamp (the corridor's)
+    lens = False                        # the lenses' own heights (bake_drawn_ground's world: Abora at 1:4 under version d)
+
+    def v(self, h, x=None, z=None):
+        """the height version (c about Lake Erehwon's level); with LENS and the real points (x, z), each lens's own version at
+        its own k blended in by its weight (hscale.lens_heights' rule). The corridor keeps it off: its bake is unchanged"""
+        h = np.asarray(h, float)
+        out = BASE + HS.height_version(h - BASE, 'c', self.k)
+        if not self.lens or x is None:
+            return out
+        _wf, _sel, lw = self.W.weights(np.asarray(x, float), np.asarray(z, float))
+        for c in self.W.cent:
+            if c['lens'] and c['id'] in lw:
+                wl = lw[c['id']]
+                out = out * (1.0 - wl) + (BASE + HS.height_version(h - BASE, c['ver'], c['kin'])) * wl
+        return out
 
     def _levels(self, boxes=False):
         """the water level over each cell's real point (-inf where no lake). Each of the X1 bake's lakes and lagunas fills the
@@ -192,7 +209,10 @@ class Drawn:
             if p[:, 0].max() < self.X.min() or p[:, 0].min() > self.X.max() or p[:, 1].max() < self.Z.min() or p[:, 1].min() > self.Z.max():
                 continue
             d = self.W.forward(p[:, 0], p[:, 1])
-            bd = self.v(bed)
+            bd = self.v(bed, p[:, 0], p[:, 1])
+            if self.lens:
+                # a lens's steeper version, its weight rising downstream, could lift a falling bed: water never climbs
+                bd = np.minimum.accumulate(bd)
             inside = (d[0] >= self.s0) & (d[0] <= self.S[0, -1]) & (d[1] >= self.t0) & (d[1] <= self.T[-1, 0])
             if inside.sum() < 2:
                 continue
@@ -205,9 +225,10 @@ class Drawn:
                     g[i] = (bed[i] - bed[j]) / max(s[j] - s[i], 1.0)
             for i in np.nonzero(inside & (g > CASCADE_GRADE))[0]:
                 casc.append((float(d[0, i]), float(d[1, i]), r['name'], float(g[i])))
-            # carve: every drawn cell within a cell of the line down to the bed (densified at half a cell)
+            # carve: every drawn cell within a cell of the line down to the bed (densified at half a cell); a bake with its own
+            # bank (bake_drawn_ground's graded one) skips the stamp
             seg = np.hypot(np.diff(d[0]), np.diff(d[1]))
-            for a in range(len(p) - 1):
+            for a in (range(len(p) - 1) if self.stamp_rivers else ()):
                 if not (inside[a] or inside[a + 1]):
                     continue
                 n = max(2, int(seg[a] / (self.cell * 0.5)) + 1)

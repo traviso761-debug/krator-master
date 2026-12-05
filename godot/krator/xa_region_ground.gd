@@ -19,6 +19,11 @@
 extends "res://krator/eh_region_ground.gd"
 
 const XA_IDX_DIR := "res://data/xanadu-ground/"
+## THE DRAWN WORLD (X1-C: world_map's adopted 1:30 world with Abora's lens, no place held; openworld/xanadu-sphere/tools/
+## bake_drawn_ground.py, git-ignored). The same format in drawn metres, Erehwon drawn where it is, so `off` and the scene's
+## frame are the same; it carries no town's own bake (no town is held 1:1: each is rebuilt on the drawn ground) and gives each
+## place's drawn point (idx "towns": id -> [x, z, ground]). use_drawn() before load_data()
+const DRAWN_DIR := "res://data/xanadu-drawn/"
 const STATION_DIR := "res://data/erehwon-vale/erehwon/"
 const REBASE := 4000.0                # world_stream.gd's
 const SNAP := 64.0
@@ -28,11 +33,26 @@ signal rebased(delta: Vector3)
 var origin := Vector2.ZERO            # the local frame's zero in the scene frame (metres; a multiple of SNAP)
 var anchor: Node3D = null             # the node holding the scene-frame content (the scene's), placed at -origin
 var rebases := 0
+var drawn := false                    # the drawn world's bake (use_drawn)
 
 
 func _init() -> void:
 	idx_dir = XA_IDX_DIR
 	data_dir = STATION_DIR
+
+
+func use_drawn() -> void:
+	idx_dir = DRAWN_DIR
+	drawn = true
+
+
+## a place's drawn point in the sphere's frame (the drawn bake's table), or (INF, INF) when the bake has none
+func drawn_point(id: String) -> Vector2:
+	var tw: Variant = idx.get("towns")
+	if not (tw is Dictionary) or not (tw as Dictionary).has(id):
+		return Vector2(INF, INF)
+	var v: Array = (tw as Dictionary)[id]
+	return Vector2(float(v[0]), float(v[1]))
 
 
 ## the sphere's frame (the bake's, towns.json's) to the scene's: metres from px 960,1540 to metres from Erehwon's seat

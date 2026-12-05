@@ -94,3 +94,6 @@ godot/data/ehighlands-ground/
 # The Xanadu sphere's ground (openworld/xanadu-sphere/tools/bake_xanadu_ground.py): generated, about 5 MB a 16 km tile
 godot/data/xanadu-ground/
 godot/data/xanadu-strip/
+# the corridor (bake_corridor.py) and the drawn world (bake_drawn_ground.py): generated, rebuilt from the X1 bake
+godot/data/xanadu-corridor/
+godot/data/xanadu-drawn/

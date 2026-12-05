@@ -147,6 +147,38 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
       - The river carve leaves a serrated bank: its 3-cell channel shows as teeth.
       - The second leg still sees no cascades.
 
+- **The drawn world in the open scene (X1-C steps 3 and 4, 2026-12-05).** `tools/bake_drawn_ground.py` bakes the adopted
+  world whole into the region format `eh_region_ground.gd` streams, in `godot/data/xanadu-drawn/` (git-ignored, with the
+  corridor's folder; rebuilt with `python bake_drawn_ground.py`, about 40 min on the CPU).
+  - At 1:30 the sphere's X1 box (800 x 680 km real) draws as 32 x 28 km: six 16 km tiles at 16 m, and a 128 m wide layer
+    60 km round them (the far land, the scale model's real heights through the same map).
+  - The ground is the corridor's `Drawn` over the whole box, with the lenses' own heights (`Drawn.lens`, off in the
+    corridor, so its bake is unchanged): Abora stands at 1,134 m, the strip's adopted 1,139 m. One level a lake (water is a
+    plane; inside the lens a cell's own version varies it).
+  - The real ground is the X1 tiles read once at 64 m (`xanadu-ground/real64.npz`), the wide layer where no tile is, the
+    scale model past it or over the 9,000 m cap.
+  - The water: 487 lake rows (64 m deep, a box a run of wet cells, at the lake's one level) and the 23 rivers at their drawn
+    beds, 6 m wide. The X1 lagunas and becks are left out (a metre across at 1:30).
+  - The rivers lie in graded banks (`World._banks`: a flat bed a cell either side of the line, then a 0.45 bank by the
+    Euclidean distance; it only lowers). The corridor's 3-cell stamp, at 16 m cells, drew a toothed trench beside the river
+    ribbon (Qiblai) and, where the averaged ground stands far over a river's real bed, a slot with walls (Theodiga). The
+    check: the steepest 8 m step off a river, p95, under 1.5x the bank grade (0.53); the stamp's negative stands at 1.08.
+    The flat bed is a cell wide: at 4 m the ground interpolated between cells stood over the bed, and `xanadu_open_test
+    -- --drawn` failed its rivers (28 of 8,325 samples over bed + 1 m).
+  - **Not yet re-run on the last bake** (the machine out of memory, the coordinator's stop, 2026-12-05): `xanadu_open_test
+    -- --drawn` (20/0 on the bake before the banks; 19/1 with the 4 m bed) and the shots. Re-run both first.
+  - The open scene's drawn mode takes the corridor's material (`slope_shift` 0.15, `slope_soft` 3, moss-dark rock), set in
+    `_setup_world`: the first shots drew Abora's upper slopes and the valley sides pale.
+  - Shots (RTX lane, inspected; `xs01-shots/drawn/` in the notes folder) were taken before the banks and the material: Abora
+    from Erehwon reads as the adopted cone, the lakes' shores are a lake's. **Still to see:** a ring of small sharp peaks
+    round the caldera rim (the lens's hand-over drawing the rim at 1:4 heights), and the rivers after the banks.
+  - The places: each one's drawn point and ground in `index.json` "towns"; no town's own bake is blended (none is held).
+  - `xanadu_open.tscn -- --drawn` streams it; `tests/xanadu_open_test.gd -- --drawn` runs every check on it, Erehwon's
+    station check replaced by every place's (its drawn point on its recorded ground). The X1 run is unchanged.
+  - **Not yet:** the terraces' weight (the region's chunks carry no `CUSTOM2`), the trails laid on it (X1-C step 5), the perf
+    gate at the four stops, the grass and flora (step 8), and the towns (02 mounts them at the drawn points).
+  - A 16 m cell is coarser than the corridor's 10 m: the river carve is a 48 m channel.
+
 ## Open follow-ups
 
 - **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide

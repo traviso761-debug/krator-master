@@ -1,0 +1,615 @@
+"""THE DRAWN WORLD'S GROUND (X1-C steps 3 and 4: openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md, "Next step").
+
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py [--k=30]     bake -> godot/data/xanadu-drawn/ (git-ignored)
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py --check      the checks on the bake, each with its negative
+
+The adopted world (world_map: 1:30 everywhere, Abora's lens k30L95k4, no held place, Erehwon's point drawn where it really is)
+baked whole, in the region format krator/eh_region_ground.gd streams (bake_xanadu_ground.py's: index.json, wide_h.u16,
+wide_clim.bin, tiles/t_I_J_{h,c,w}.z), so xanadu_open walks it (--drawn). At 1:30 the sphere's X1 box (800 x 680 km real)
+draws as 32 x 28 km: six 16 km tiles at 16 m.
+
+THE GROUND is the corridor's (bake_corridor.Drawn), over the whole box: each drawn cell's real ground averaged under it, drawn
+by height version c about Lake Erehwon's level, its crests rounded; the lakes from the scale model's pixels, rounded and
+wavered, their shores held just above the water; the rivers carved to their drawn beds. The real ground it averages is the X1
+bake read once at 64 m (a 16 m drawn cell stands on 480 m of real ground: the 16 m tiles would alias, and reading them per
+sample took the corridor minutes), the 128 m wide layer where no tile is baked, the scale model where the wide layer stops or
+stands at its 9,000 m cap (bake_strip.far_land's rule).
+THE CLIMATE AND THE WET FIELD are the real point's (the X1 wide layer's climate, the tiles' wet field).
+THE WATER: the drawn lakes as rows of boxes (64 m deep, a box a run of wet cells) at their drawn levels, so the region's
+lake_at and its water planes follow the drawn shore; the rivers as streams at their drawn beds. The X1 lagunas and becks are
+left out: at 1:30 a laguna draws a metre across.
+THE TOWNS: each place's drawn point and the drawn ground there (index.json "towns"), so the open scene seats them on it.
+Not yet: the terraces' weight (the region's chunks carry no CUSTOM2), the trails (step 5).
+"""
+import json
+import math
+import os
+import sys
+import time
+import zlib
+
+import numpy as np
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, HERE)
+_argv = sys.argv
+sys.argv = [_argv[0]]
+import bake_corridor as BC              # noqa: E402  (bake_xanadu_ground reads --box= at import)
+sys.argv = _argv
+BS, XG, HS, WM = BC.BS, BC.XG, BC.HS, BC.WM
+
+OUT = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn')
+REAL64 = os.path.join(XG.OUT, 'real64.npz')        # the X1 tiles read once at 64 m (a cache beside the X1 bake)
+TILE, TCELL, CCELL = 16000.0, 16.0, 32.0
+WCELL, WCCELL = 128.0, 256.0
+WIDE_MARGIN = 60000.0                   # drawn metres of far land round the drawn X1 box (the rings reach out to 262 km)
+LAKE_BAND = 64.0                        # drawn metres: a lake row's depth
+LAKE_GAP = 2                            # cells: wet runs this close are one box
+RIVER_W = 6.0                           # drawn metres (the strip's and the corridor's river ribbons)
+RIVER_HALF = 16.0                       # drawn metres: the river's flat bed either side of its line, a cell (at 4 m the cells
+                                        # beside the line stood 5 m up, and the ground interpolated between cells over the bed:
+                                        # xanadu_open_test's rivers, 2026-12-05)
+BANK_GRADE = 0.45                       # a river's bank rises this steeply off its bed (24 degrees)
+BANK_REACH = 600.0                      # drawn metres: no bank reaches further (267 m over the bed at that grade)
+
+
+# ------------------------------------------------------------------------------------------------------- the real ground
+_R = {}
+
+
+def _real64():
+    """the X1 tiles at 64 m (each tile's 16 m heights averaged 4 x 4, its 32 m wet field 2 x 2): one array over the tiles' box"""
+    if 'h' in _R:
+        return _R
+    idx = json.load(open(os.path.join(XG.OUT, 'index.json'), encoding='utf-8'))
+    T = idx['tile']
+    i0, i1 = T['i']
+    j0, j1 = T['j']
+    per = int(round(T['size'] / 64.0))
+    src = os.path.join(XG.OUT, 'tiles')
+    stamp = [os.path.getmtime(os.path.join(XG.OUT, 'index.json'))]
+    if os.path.exists(REAL64):
+        z = np.load(REAL64)
+        if float(z['stamp'][0]) == stamp[0]:
+            _R.update(h=z['h'], w=z['w'], x0=float(z['x0']), z0=float(z['z0']))
+            return _R
+    nx, nz = (i1 - i0 + 1) * per, (j1 - j0 + 1) * per
+    H = np.full((nz, nx), np.nan, np.float32)
+    Wt = np.zeros((nz, nx), np.float32)
+    n, nc = int(T['n']), int(T['clim_n'])
+    t0 = time.time()
+    for k, (i, j) in enumerate(T['list']):
+        base = os.path.join(src, 't_%d_%d_' % (i, j))
+        q = np.frombuffer(zlib.decompress(open(base + 'h.z', 'rb').read()), '<u2').reshape(n, n)[:n - 1, :n - 1]
+        h = q.astype(np.float32) / 65535.0 * (XG.H_HI - XG.H_LO) + XG.H_LO
+        w = np.frombuffer(zlib.decompress(open(base + 'w.z', 'rb').read()), np.uint8).reshape(nc, nc)[:nc - 1, :nc - 1]
+        a, b = (i - i0) * per, (j - j0) * per
+        H[b:b + per, a:a + per] = h.reshape(per, 4, per, 4).mean(axis=(1, 3))
+        Wt[b:b + per, a:a + per] = w.astype(np.float32).reshape(per, 2, per, 2).mean(axis=(1, 3))
+        if k % 400 == 0:
+            print('    real64 %d/%d (%.0f s)' % (k, len(T['list']), time.time() - t0), flush=True)
+    # a block's centre: 1.5 samples of 16 m in from its corner
+    x0, z0 = i0 * T['size'] + 24.0, j0 * T['size'] + 24.0
+    np.savez(REAL64, h=H, w=Wt, x0=x0, z0=z0, stamp=np.array(stamp))
+    _R.update(h=H, w=Wt, x0=x0, z0=z0)
+    return _R
+
+
+def _in_wide(xs, zs):
+    b = json.load(open(os.path.join(XG.OUT, 'wide.json'), encoding='utf-8'))['box'] if 'wb' not in _R else _R['wb']
+    _R['wb'] = b
+    return (xs >= b[0]) & (xs <= b[2]) & (zs >= b[1]) & (zs <= b[3])
+
+
+def real_h(xs, zs):
+    """the real ground: the tiles at 64 m; the wide layer where no tile is; the scale model past the wide layer and over its cap"""
+    xs, zs = np.asarray(xs, float).ravel(), np.asarray(zs, float).ravel()
+    R = _real64()
+    fi, fj = (xs - R['x0']) / 64.0, (zs - R['z0']) / 64.0
+    ny, nx = R['h'].shape
+    h = np.full(xs.shape, np.nan)
+    m = (fi >= 0) & (fj >= 0) & (fi <= nx - 1) & (fj <= ny - 1)
+    if m.any():
+        h[m] = ndimage.map_coordinates(R['h'], [fj[m], fi[m]], order=1, mode='nearest', cval=np.nan)
+    m = np.isnan(h)
+    if m.any():
+        h[m] = BS.wide_h(xs[m], zs[m])
+    out = ~_in_wide(xs, zs)
+    top = out | (h >= XG.H_HI - 1.0)
+    if top.any():
+        mb = BS.model_base(xs[top], zs[top])
+        h[top] = np.where(out[top], mb, np.maximum(h[top], mb))
+    return h
+
+
+def real_w(xs, zs):
+    R = _real64()
+    return ndimage.map_coordinates(R['w'], [(np.asarray(zs) - R['z0']) / 64.0, (np.asarray(xs) - R['x0']) / 64.0], order=1,
+                                   mode='constant', cval=0.0)
+
+
+def real_clim(xs, zs):
+    """the X1 wide layer's climate bytes at real points (rain, temperature, rock and its colour; the rock's class nearest)"""
+    if 'c' not in _R:
+        W = json.load(open(os.path.join(XG.OUT, 'wide.json'), encoding='utf-8'))
+        nx, nz = W['c']['n']
+        _R['c'] = np.fromfile(os.path.join(XG.OUT, 'wide_clim.bin'), np.uint8).reshape(nz, nx, 10)
+        _R['cb'], _R['cc'] = W['box'], W['c']['cell']
+    b, c = _R['cb'], _R['cc']
+    fj, fi = (np.asarray(zs) - b[1]) / c, (np.asarray(xs) - b[0]) / c
+    out = np.zeros(np.shape(xs) + (10,), np.uint8)
+    for q in range(10):
+        o = 0 if q == 2 else 1
+        out[..., q] = np.clip(np.round(ndimage.map_coordinates(_R['c'][..., q].astype(np.float32), [fj, fi], order=o,
+                                                                 mode='nearest')), 0, 255)
+    return out
+
+
+BS.real_h = real_h                      # drawn_real_h averages this ground
+ROWS = 200                              # rows a block: the inverse map's Newton temporaries on 6 M cells took gigabytes, and the
+                                        # bake ran out of memory beside other sessions' jobs (a 15 GB machine, 2026-12-05)
+_drawn_real_h = BS.drawn_real_h
+
+
+def drawn_real_h_blocks(M, S, Tt, n=None, wcells=None):
+    out = np.empty(S.shape)
+    for r in range(0, S.shape[0], ROWS):
+        out[r:r + ROWS] = _drawn_real_h(M, S[r:r + ROWS], Tt[r:r + ROWS], n, wcells)
+    return out
+
+
+BS.drawn_real_h = drawn_real_h_blocks
+
+
+def inverse_blocks(W, S, Tt):
+    S, Tt = np.asarray(S, float), np.asarray(Tt, float)
+    x, z = np.empty(S.size), np.empty(S.size)
+    s, t = S.ravel(), Tt.ravel()
+    step = ROWS * 3000
+    for a in range(0, s.size, step):
+        x[a:a + step], z[a:a + step] = W.inverse(s[a:a + step], t[a:a + step])
+    return x, z
+
+
+# ------------------------------------------------------------------------------------------------------- the drawn world
+class World(BC.Drawn):
+    """bake_corridor.Drawn over a given drawn box, with the lenses' own heights (Abora at 1:4 under version d) and graded
+    river banks in place of the corridor's stamp"""
+    lens = True
+    stamp_rivers = False
+
+    def __init__(self, k, cell, box):
+        self.k, self.cell = k, cell
+        self.W = BC.world(k)
+        self.s0, self.t0 = box[0], box[1]
+        s = np.arange(box[0], box[2] + cell * 0.5, cell)
+        t = np.arange(box[1], box[3] + cell * 0.5, cell)
+        self.S, self.T = np.meshgrid(s, t)
+
+    def u_to_x(self, S, Tt):
+        x, z = inverse_blocks(self.W, S, Tt)
+        return x, z, np.ones(x.shape)
+
+    def _water_v(self):
+        """one level a lake (its water is a plane): the median of its cells' drawn levels, which a lens's weight varies"""
+        lab, n = ndimage.label(self.wet)
+        full = np.full(self.wet.shape, np.nan)
+        full[self.wet] = self.v(self.level[self.wet], self.X[self.wet], self.Z[self.wet])
+        med = np.asarray(ndimage.median(np.nan_to_num(full), lab, index=np.arange(1, n + 1)))
+        return med[lab[self.wet] - 1]
+
+    def bake(self):
+        super().bake()
+        # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
+        w = self.wet
+        self.H[w] = np.minimum(self.H[w], self.L[w] - 0.5)
+        self._banks()
+        return self
+
+    def _banks(self):
+        """the rivers' valleys: a bed RIVER_HALF either side of the line at its drawn bed less 0.6 m, then a bank rising at
+        BANK_GRADE, by the Euclidean distance to the line (only ever lowering the ground). The corridor's 3-cell stamp drew a
+        toothed trench at 16 m cells, and where the drawn ground (480 m of real ground averaged) stands far over a river's real
+        bed, a slot with walls (the first drawn-world shots, 2026-12-05)"""
+        ny, nx = self.H.shape
+        bed = np.full(self.H.shape, np.inf)
+        for r in self.rivers:
+            p = np.array(r['pts'], float)
+            for a in range(len(p) - 1):
+                n = max(2, int(math.hypot(p[a + 1, 0] - p[a, 0], p[a + 1, 1] - p[a, 1]) / (self.cell * 0.25)) + 1)
+                f = np.linspace(0.0, 1.0, n)
+                s = p[a, 0] + (p[a + 1, 0] - p[a, 0]) * f
+                t = p[a, 1] + (p[a + 1, 1] - p[a, 1]) * f
+                b = p[a, 2] + (p[a + 1, 2] - p[a, 2]) * f
+                i = np.round((s - self.s0) / self.cell).astype(int)
+                j = np.round((t - self.t0) / self.cell).astype(int)
+                m = (i >= 0) & (i < nx) & (j >= 0) & (j < ny)
+                np.minimum.at(bed, (j[m], i[m]), b[m])
+        line = np.isfinite(bed)
+        if not line.any():
+            return
+        d, ij = ndimage.distance_transform_edt(~line, return_indices=True)
+        B = bed[ij[0], ij[1]]
+        d = d * self.cell
+        prof = B - 0.6 + BANK_GRADE * np.maximum(d - RIVER_HALF, 0.0)
+        near = d < BANK_REACH
+        self.H[near] = np.minimum(self.H[near], prof[near])
+
+    def _levels(self, boxes=False):
+        """the corridor's lakes (its docstring), the raster cut to the lakes near the box: the whole world's real extent at
+        125 m is 90 M cells"""
+        idx = json.load(open(os.path.join(XG.OUT, 'index.json'), encoding='utf-8'))
+        X, Z = self.X, self.Z
+        self.lakes_n = len(idx['lakes'])
+        self.river_recs = idx['rivers']
+        G, pad = BC.LAKE_G, BC.LAKE_REACH * 4
+        lk_in = [lk for lk in idx['lakes'] if lk['box'][2] >= X.min() and lk['box'][0] <= X.max()
+                 and lk['box'][3] >= Z.min() and lk['box'][1] <= Z.max()]
+        if not lk_in:
+            self.lake_raster = (np.zeros((1, 1), bool), 0.0, 0.0, G)
+            return np.full(X.shape, -np.inf)
+        bx = np.array([lk['box'] for lk in lk_in])
+        x0, z0 = max(X.min(), bx[:, 0].min()) - pad, max(Z.min(), bx[:, 1].min()) - pad
+        x1, z1 = min(X.max(), bx[:, 2].max()) + pad, min(Z.max(), bx[:, 3].max()) + pad
+        nx, nz = int((x1 - x0) / G) + 1, int((z1 - z0) / G) + 1
+        LV = np.full((nz, nx), -np.inf)
+        for lk in lk_in:
+            b = lk['box']
+            a0, a1 = max(0, int(round((b[0] - x0) / G))), min(nx, int(round((b[2] - x0) / G)))
+            c0, c1 = max(0, int(round((b[1] - z0) / G))), min(nz, int(round((b[3] - z0) / G)))
+            if a0 < a1 and c0 < c1:
+                LV[c0:c1, a0:a1] = np.maximum(LV[c0:c1, a0:a1], lk['level'])
+        inside = np.isfinite(LV)
+        self.lake_raster = (inside, x0, z0, G)
+        _d, ij = ndimage.distance_transform_edt(~inside, return_indices=True)
+        lev = LV[ij[0], ij[1]]
+        del _d, ij
+        if boxes:
+            occ = inside.astype(np.float32)
+        else:
+            occ = ndimage.gaussian_filter(inside.astype(np.float32), BC.LAKE_ROUND / G)
+            rng = np.random.default_rng(23)
+            wob = ndimage.gaussian_filter(rng.standard_normal(occ.shape).astype(np.float32), 2000.0 / G * 0.5)
+            occ = occ + BC.LAKE_WOBBLE * wob / max(float(np.abs(wob).max()), 1e-9)
+        fi, fj = (X - x0) / G, (Z - z0) / G
+        o = ndimage.map_coordinates(occ, [fj, fi], order=1, mode='constant', cval=0.0)
+        L = ndimage.map_coordinates(lev, [fj, fi], order=0, mode='nearest')
+        return np.where(o > 0.5, L, -np.inf)
+
+
+def drawn_box(W):
+    """the drawn image of the X1 wide layer's box (its edges forward-mapped)"""
+    b = json.load(open(os.path.join(XG.OUT, 'wide.json'), encoding='utf-8'))['box']
+    u = np.linspace(0.0, 1.0, 600)
+    xs = np.concatenate([b[0] + (b[2] - b[0]) * u, b[0] + (b[2] - b[0]) * u, np.full(600, b[0]), np.full(600, b[2])])
+    zs = np.concatenate([np.full(600, b[1]), np.full(600, b[3]), b[1] + (b[3] - b[1]) * u, b[1] + (b[3] - b[1]) * u])
+    D = W.forward(xs, zs)
+    return float(D[0].min()), float(D[1].min()), float(D[0].max()), float(D[1].max())
+
+
+def lake_rows(D):
+    """the drawn lakes as rows LAKE_BAND deep, a box a run of wet cells (runs LAKE_GAP apart joined), grown two cells (the
+    water drawn reaches under the held shore), each at its lake's drawn level"""
+    wet = D.wet
+    lab, nl = ndimage.label(wet)
+    band = int(round(LAKE_BAND / D.cell))
+    rows = []
+    for k, sl in enumerate(ndimage.find_objects(lab), start=1):
+        if sl is None:
+            continue
+        m = lab[sl] == k
+        if m.sum() < 4:
+            continue
+        lv = float(np.median(D.L[sl][m]))        # the lake's one drawn level (World._water_v)
+        for r0 in range(0, m.shape[0], band):
+            cols = m[r0:r0 + band].any(axis=0)
+            if not cols.any():
+                continue
+            c = np.nonzero(cols)[0]
+            breaks = np.nonzero(np.diff(c) > LAKE_GAP + 1)[0]
+            starts = np.concatenate([[c[0]], c[breaks + 1]])
+            ends = np.concatenate([c[breaks], [c[-1]]])
+            j0 = sl[0].start + r0
+            j1 = min(sl[0].start + r0 + band, sl[0].stop)
+            for a, e in zip(starts, ends):
+                i0, i1 = sl[1].start + a, sl[1].start + e
+                box = [D.s0 + (i0 - 2) * D.cell, D.t0 + j0 * D.cell, D.s0 + (i1 + 2) * D.cell, D.t0 + j1 * D.cell]
+                # the first and last rows grown two cells too
+                if r0 == 0:
+                    box[1] -= 2 * D.cell
+                if j1 == sl[0].stop:
+                    box[3] += 2 * D.cell
+                rows.append({'id': 'xd.lake.%d.%d' % (k, len(rows)), 'level': round(lv, 2), 'model_lake': True,
+                             'box': [round(v, 1) for v in box], 'x': round((box[0] + box[2]) * 0.5, 1),
+                             'z': round((box[1] + box[3]) * 0.5, 1)})
+    return rows
+
+
+def sample_grid(G, s0, t0, cell, S, Tt):
+    return ndimage.map_coordinates(G, [(Tt - t0) / cell, (S - s0) / cell], order=1, mode='nearest')
+
+
+def bake(k):
+    t_start = time.time()
+    W = BC.world(k)
+    db = drawn_box(W)
+    i0, i1 = int(math.floor(db[0] / TILE)), int(math.floor(db[2] / TILE))
+    j0, j1 = int(math.floor(db[1] / TILE)), int(math.floor(db[3] / TILE))
+    box = (i0 * TILE, j0 * TILE, (i1 + 1) * TILE, (j1 + 1) * TILE)
+    print('the drawn X1 box %.0f %.0f %.0f %.0f: tiles i %d..%d, j %d..%d' % (db + (i0, i1, j0, j1)), flush=True)
+    _real64()
+    print('  the real ground at 64 m (%.0f s)' % (time.time() - t_start), flush=True)
+    D = World(k, TCELL, box).bake()
+    print('  the drawn ground: %d x %d cells, %d wet (%.0f s)' % (D.S.shape[1], D.S.shape[0], int(D.wet.sum()), time.time() - t_start), flush=True)
+    H = D.H
+    os.makedirs(os.path.join(OUT, 'tiles'), exist_ok=True)
+    for fn in os.listdir(os.path.join(OUT, 'tiles')):
+        os.remove(os.path.join(OUT, 'tiles', fn))
+    n, nc = int(round(TILE / TCELL)) + 1, int(round(TILE / CCELL)) + 1
+    done = []
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            a, b = int(round((i * TILE - box[0]) / TCELL)), int(round((j * TILE - box[1]) / TCELL))
+            Ht = H[b:b + n, a:a + n]
+            ac = np.arange(nc) * CCELL
+            SC, TC = np.meshgrid(i * TILE + ac, j * TILE + ac)
+            x, z = W.inverse(SC.ravel(), TC.ravel())
+            C = real_clim(x, z).reshape(nc, nc, 10)
+            Wt = np.clip(real_w(x, z) * 1.0, 0, 255).astype(np.uint8).reshape(nc, nc)
+            # the drawn lakes' cells wet through
+            wetc = sample_grid(D.wet.astype(np.float32), box[0], box[1], TCELL, SC, TC) > 0.5
+            Wt[wetc] = 255
+            for suf, arr in (('h', XG.q16(Ht)), ('c', C), ('w', Wt)):
+                with open(os.path.join(OUT, 'tiles', 't_%d_%d_%s.z' % (i, j, suf)), 'wb') as f:
+                    f.write(zlib.compress(np.ascontiguousarray(arr).tobytes(), 6))
+            done.append([i, j])
+            print('  tile %d,%d: %.0f to %.0f m' % (i, j, Ht.min(), Ht.max()), flush=True)
+    # the wide layer: the far land round it, drawn the same way; the tiles' own heights where they are
+    wb = (math.floor((db[0] - WIDE_MARGIN) / WCCELL) * WCCELL, math.floor((db[1] - WIDE_MARGIN) / WCCELL) * WCCELL,
+          math.ceil((db[2] + WIDE_MARGIN) / WCCELL) * WCCELL, math.ceil((db[3] + WIDE_MARGIN) / WCCELL) * WCCELL)
+    sw = np.arange(wb[0], wb[2] + WCELL * 0.5, WCELL)
+    tw = np.arange(wb[1], wb[3] + WCELL * 0.5, WCELL)
+    SW, TW = np.meshgrid(sw, tw)
+    Wd = World(k, WCELL, wb)
+    BS.CELL = WCELL
+    HWr = BS.drawn_real_h(Wd, SW, TW)
+    xw, zw = inverse_blocks(W, SW, TW)
+    HW = Wd.v(HWr, xw.reshape(SW.shape), zw.reshape(SW.shape))
+    inb = (SW >= box[0]) & (SW <= box[2]) & (TW >= box[1]) & (TW <= box[3])
+    HW[inb] = sample_grid(H, box[0], box[1], TCELL, SW[inb], TW[inb])
+    sc = np.arange(wb[0], wb[2] + WCCELL * 0.5, WCCELL)
+    tc = np.arange(wb[1], wb[3] + WCCELL * 0.5, WCCELL)
+    SCW, TCW = np.meshgrid(sc, tc)
+    x, z = W.inverse(SCW.ravel(), TCW.ravel())
+    CW = real_clim(x, z).reshape(SCW.shape + (10,))
+    XG.q16(HW).tofile(os.path.join(OUT, 'wide_h.u16'))
+    CW.tofile(os.path.join(OUT, 'wide_clim.bin'))
+    wide = {'h': {'n': [len(sw), len(tw)], 'cell': WCELL}, 'c': {'n': [len(sc), len(tc)], 'cell': WCCELL},
+            'box': [float(v) for v in wb], 'min': float(HW.min()), 'max': float(HW.max())}
+    print('  the wide layer %d x %d (%.0f s)' % (len(sw), len(tw), time.time() - t_start), flush=True)
+    # the water and the towns
+    lakes = lake_rows(D)
+    lines = [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'km2': 1000.0, 'river': True,
+              'pts': [[p[0], p[1]] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2]
+    T = BC.towns()
+    towns = {}
+    for tid, t in T.items():
+        d = W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
+        if box[0] <= d[0] <= box[2] and box[1] <= d[1] <= box[3]:
+            hg = float(sample_grid(H, box[0], box[1], TCELL, np.array([d[0]]), np.array([d[1]]))[0])
+        else:
+            hg = float(Wd.v(real_h(np.array([t['x']]), np.array([t['z']])), np.array([t['x']]), np.array([t['z']]))[0])
+        towns[tid] = [round(float(d[0]), 1), round(float(d[1]), 1), round(hg, 2)]
+    index = {'format': 'krator-ehighlands-ground', 'version': 1, 'region': 'xanadu-sphere-drawn',
+             'from': 'openworld/xanadu-sphere/tools/bake_drawn_ground.py',
+             'frame': 'drawn metres east (x) and south (z) of scale-model px %g,%g (world_map: Erehwon drawn where it is); '
+                      'y metres above sea level, drawn by height version c about Lake Erehwon' % XG.ORIGIN_PX,
+             'world': {'k': k, 'lens': BS.ADOPTED_LENS, 'held': [], 'anchor': 'Erehwon'},
+             'origin_px': list(XG.ORIGIN_PX), 'm_per_px': XG.M, 'h_range': [XG.H_LO, XG.H_HI],
+             'tile': {'size': TILE, 'cell': TCELL, 'n': n, 'clim_cell': CCELL, 'clim_n': nc,
+                      'i': [i0, i1], 'j': [j0, j1], 'list': done},
+             'wide': wide, 'litho_palette': XG.PALETTE, 'layers': XG.ST.LAYERS, 'seed': XG.SEED,
+             'lakes': lakes, 'streams_lines': lines,
+             'rivers': [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'pts': [[p[0], p[1]] for p in r['pts']],
+                         'bed': [p[2] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2], 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
+             'towns': towns, 'cascades': [[round(c[0], 1), round(c[1], 1), c[2]] for c in D.cascades],
+             'climate': {'rain_mm': 1150.0, 'tm': 20.0}}
+    json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    print('wrote godot/data/xanadu-drawn: %d tiles, wide %d x %d, %d lake rows, %d rivers, %d places (%.0f s)' % (
+        len(done), len(sw), len(tw), len(lakes), len(lines), len(towns), time.time() - t_start))
+
+
+# ---------------------------------------------------------------------------------------------------------------- the checks
+def tile_h(i, j):
+    p = os.path.join(OUT, 'tiles', 't_%d_%d_h.z' % (i, j))
+    if not os.path.exists(p):
+        return None
+    q = np.frombuffer(zlib.decompress(open(p, 'rb').read()), '<u2').reshape(1001, 1001)
+    return q.astype(np.float64) / 65535.0 * (XG.H_HI - XG.H_LO) + XG.H_LO
+
+
+def check():
+    fails = []
+
+    def ok(name, good, detail=''):
+        print('%s  %s  %s' % ('PASS' if good else 'FAIL', name, detail))
+        if not good:
+            fails.append(name)
+
+    idx = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))
+    W = BC.world(int(idx['world']['k']))
+    T = BC.towns()
+    tl = [tuple(t) for t in idx['tile']['list']]
+    Hs = {t: tile_h(*t) for t in tl}
+    # 1. the tiles meet: a shared edge's samples are the same ground (one grid cut into tiles); the negative, a tile shifted a cell
+    worst = 0.0
+    worst_neg = 0.0
+    for (i, j), G in Hs.items():
+        if (i + 1, j) in Hs:
+            worst = max(worst, float(np.abs(G[:, -1] - Hs[(i + 1, j)][:, 0]).max()))
+            worst_neg = max(worst_neg, float(np.abs(G[:, -2] - Hs[(i + 1, j)][:, 0]).max()))
+        if (i, j + 1) in Hs:
+            worst = max(worst, float(np.abs(G[-1, :] - Hs[(i, j + 1)][0, :]).max()))
+    q = (XG.H_HI - XG.H_LO) / 65535.0
+    ok('the tiles meet at their edges (one grid cut into tiles)', worst <= q * 1.01, '(worst %.3f m, a 16-bit step %.3f m)' % (worst, q))
+    ok('negative: a tile shifted a cell steps at the seam (the check catches it)', worst_neg > q * 4, '(%.2f m)' % worst_neg)
+    # 2. the drawn ground is the adopted world's: Erehwon's point drawn where it is, and the tiles' heights at the places match
+    # the version of their real ground within the rounding the crests, the shore and the rivers make; the negative, the real
+    # (undrawn) heights, which the version moves by tens of metres
+    er = W.forward(np.array([T['s57bkv9741']['x']]), np.array([T['s57bkv9741']['z']]))[:, 0]
+    ok('Erehwon\'s point is drawn where it is (the anchor)', abs(er[0] - T['s57bkv9741']['x']) < 0.5 and abs(er[1] - T['s57bkv9741']['z']) < 0.5,
+       '(%.2f, %.2f)' % (er[0] - T['s57bkv9741']['x'], er[1] - T['s57bkv9741']['z']))
+
+    def tiles_at(s, t):
+        out = np.full(np.shape(s), np.nan)
+        for (i, j), G in Hs.items():
+            m = (s >= i * TILE) & (s < (i + 1) * TILE) & (t >= j * TILE) & (t < (j + 1) * TILE)
+            if m.any():
+                out[m] = ndimage.map_coordinates(G, [(t[m] - j * TILE) / TCELL, (s[m] - i * TILE) / TCELL], order=1)
+        return out
+    rng = np.random.default_rng(5)
+    b0 = idx['tile']
+    s = rng.uniform(b0['i'][0] * TILE + 800, (b0['i'][1] + 1) * TILE - 800, 3000)
+    t = rng.uniform(b0['j'][0] * TILE + 800, (b0['j'][1] + 1) * TILE - 800, 3000)
+    hb = tiles_at(s, t)
+    Dp = World(int(idx['world']['k']), TCELL, (0, 0, 0, 0))
+    x, z = W.inverse(s, t)
+    hr = real_h(x, z)
+    hv = Dp.v(hr, x, z)
+    land = np.isfinite(hb) & (hr > BC.BASE + 50.0)
+    e_v = np.abs(hb - hv)[land]
+    e_r = np.abs(hb - hr)[land]
+    ok('the drawn heights are the real ground\'s height version (median, 3000 points on the land)', float(np.median(e_v)) < 25.0,
+       '(median %.1f m, p90 %.1f m)' % (np.median(e_v), np.percentile(e_v, 90)))
+    ok('negative: the real heights undrawn are not (the check catches it)', float(np.median(e_r)) > 4 * float(np.median(e_v)),
+       '(median %.1f m)' % np.median(e_r))
+    # 3. the water: every lake row's box holds water (some ground in it under its level) and its border cells stand above it
+    # (the held shore); the negative, the rows 20 m lower, which hold none
+    def dry_rows(drop):
+        n_dry, n_rows, n_bank = 0, 0, 0
+        for L in idx['lakes']:
+            b = L['box']
+            # 4 m apart (a row a run of one or two wet cells holds its water between the 16 m samples), at most 400 a side
+            ss, tt = np.meshgrid(np.arange(b[0], b[2], max(4.0, (b[2] - b[0]) / 400.0)),
+                                 np.arange(b[1], b[3], max(4.0, (b[3] - b[1]) / 400.0)))
+            h = tiles_at(ss.ravel(), tt.ravel())
+            if not np.isfinite(h).all():
+                continue
+            n_rows += 1
+            if not (h < L['level'] - drop).any():
+                n_dry += 1
+        return n_rows, n_dry
+    n_rows, n_dry = dry_rows(0.0)
+    ok('every drawn lake row holds water', n_rows > 0 and n_dry == 0, '(%d rows, %d dry)' % (n_rows, n_dry))
+    _n, neg_dry = dry_rows(20.0)
+    ok('negative: the rows 20 m lower hold none (the check catches it)', neg_dry > 0, '(%d of %d dry)' % (neg_dry, _n))
+    # 4. every place is on the drawn ground: its drawn point inside the bake (tiles or wide layer) and its ground recorded
+    tw = idx['towns']
+    inside = 0
+    for tid, v in tw.items():
+        h = tiles_at(np.array([v[0]]), np.array([v[1]]))[0]
+        if np.isfinite(h):
+            inside += 1
+            if abs(h - v[2]) > 0.5:
+                ok('the place %s\'s recorded ground is the tiles\'' % tid, False, '(%.2f vs %.2f)' % (v[2], h))
+    ok('every place in the table has its drawn point and ground', len(tw) == len(T), '(%d of %d; %d on the tiles)' % (len(tw), len(T), inside))
+    # 5. the rivers fall: each drawn river's bed never rises downstream by more than the rounding
+    worst_r, worst_neg = 0.0, 0.0
+    for r in idx['rivers']:
+        bed = np.array(r['bed'] if 'bed' in r else [p[2] for p in r['pts']])
+        if len(bed) > 1:
+            worst_r = max(worst_r, float(np.diff(bed).max()))
+            worst_neg = max(worst_neg, float(np.diff(bed[::-1]).max()))
+    ok('the drawn rivers\' beds never rise downstream', len(idx['rivers']) > 0 and worst_r <= 0.05,
+       '(%d rivers, worst rise %.3f m)' % (len(idx['rivers']), worst_r))
+    ok('negative: a river walked upstream rises (the check catches it)', worst_neg > 1.0, '(%.1f m)' % worst_neg)
+    # 7. Abora's lens: the drawn summit stands as the strip's adopted one (k30L95k4: 1:4 under version d; the owner's, judged
+    # on its eye shot) within 12%; the negative, the same ground under version c alone (the world's heights through the lens)
+    sp = os.path.join(ROOT, 'godot', 'data', 'xanadu-strip', 'strip.json')
+    if os.path.exists(sp):
+        st = json.load(open(sp, encoding='utf-8'))
+        ad = next(e for e in st['entries'] if e['patch'] == 'abora' and e['version'] == BS.ADOPTED_LENS)
+        ab = W.forward(np.array([BS.ABORA[0]]), np.array([BS.ABORA[1]]))[:, 0]
+        ss, tt = np.meshgrid(np.arange(-900.0, 901.0, 8.0) + ab[0], np.arange(-900.0, 901.0, 8.0) + ab[1])
+        hs = tiles_at(ss.ravel(), tt.ravel())
+        top = float(np.nanmax(hs))
+        want = float(ad['abora']['summit_m'])
+        xa, za = W.inverse(ss.ravel(), tt.ravel())
+        top_c = float(np.nanmax(Dp.v(real_h(xa, za))))
+        ok('Abora\'s summit stands as the strip\'s adopted lens drew it', abs(top - want) < 0.12 * (want - BC.BASE),
+           '(%.0f m; the strip %.0f m)' % (top, want))
+        ok('negative: version c through the lens leaves it a hill (the check catches it)', abs(top_c - want) > 0.12 * (want - BC.BASE),
+           '(%.0f m)' % top_c)
+    else:
+        ok('the strip\'s bake is present for Abora\'s check (python bake_strip.py)', False, sp)
+    # 8. the river banks are smooth: the ground 12 m either side of each river, every 4 m along it, has no teeth (its second
+    # difference along the river, p99); the negative, the corridor's 3-cell stamp put on the same ground, which draws them
+    tb = idx['tile']
+    s0, t0 = tb['i'][0] * TILE, tb['j'][0] * TILE
+    ni, nj = tb['i'][1] - tb['i'][0] + 1, tb['j'][1] - tb['j'][0] + 1
+    M = np.zeros((nj * 1000 + 1, ni * 1000 + 1))
+    for (i, j), G in Hs.items():
+        M[(j - tb['j'][0]) * 1000:(j - tb['j'][0]) * 1000 + 1001, (i - tb['i'][0]) * 1000:(i - tb['i'][0]) * 1000 + 1001] = G
+
+    def walls(G):
+        """each river's cross-sections every 8 m along it, 0 to 48 m out on both sides: the steepest 8 m step up off the
+        river (a wall is a cell dropped to the bed beside one left standing), p95 over the sections"""
+        st = []
+        out = np.arange(0.0, 48.1, 8.0)
+        for r in idx['rivers']:
+            p = np.array(r['pts'], float)
+            L = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+            if L[-1] < 200.0:
+                continue
+            u = np.arange(0.0, L[-1], 8.0)
+            s, t = np.interp(u, L, p[:, 0]), np.interp(u, L, p[:, 1])
+            ds, dt = np.gradient(s), np.gradient(t)
+            n = np.hypot(ds, dt) + 1e-9
+            for sg in (-1.0, 1.0):
+                ss = s[:, None] - (dt / n)[:, None] * out[None, :] * sg
+                tt = t[:, None] + (ds / n)[:, None] * out[None, :] * sg
+                h = ndimage.map_coordinates(G, [((tt - t0) / TCELL).ravel(), ((ss - s0) / TCELL).ravel()], order=1,
+                                            mode='nearest').reshape(ss.shape)
+                st.append(np.max(np.diff(h, axis=1), axis=1) / 8.0)
+        return float(np.percentile(np.concatenate(st), 95)) if st else float('nan')
+    teeth = walls(M)
+    Ms = M.copy()
+    for r in idx['rivers']:
+        p = np.array(r['pts'], float)
+        b = np.array(r['bed'], float)
+        L = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+        u = np.arange(0.0, L[-1], TCELL * 0.5)
+        i = np.round((np.interp(u, L, p[:, 0]) - s0) / TCELL).astype(int)
+        j = np.round((np.interp(u, L, p[:, 1]) - t0) / TCELL).astype(int)
+        hb = np.interp(u, L, b) - 0.6
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                ii, jj = np.clip(i + di, 0, M.shape[1] - 1), np.clip(j + dj, 0, M.shape[0] - 1)
+                Ms[jj, ii] = np.minimum(Ms[jj, ii], hb - 6.0)
+    teeth_neg = walls(Ms)
+    lim = BANK_GRADE * 1.5
+    ok('the rivers lie in graded banks, not slots: the steepest step off a river (p95) under 1.5x the bank grade', teeth < lim,
+       '(grade %.2f; the bank %.2f)' % (teeth, BANK_GRADE))
+    ok('negative: a 3-cell stamp on the same ground stands as walls (the check catches it)', teeth_neg > lim, '(grade %.2f)' % teeth_neg)
+    # 6. the town table's real points are not the drawn ones (the negative of check 4): most fall off the drawn tiles
+    off = sum(1 for t in T.values() if not np.isfinite(tiles_at(np.array([t['x']]), np.array([t['z']]))[0]))
+    ok('negative: the real points taken as drawn fall off the bake (the check catches it)', off > len(T) // 2, '(%d of %d off)' % (off, len(T)))
+    print('bake_drawn_ground --check: %s' % ('all pass' if not fails else '%d FAIL' % len(fails)))
+    return 0 if not fails else 1
+
+
+def main():
+    k = 30
+    for a in sys.argv[1:]:
+        if a.startswith('--k='):
+            k = int(a.split('=')[1])
+    if '--check' in sys.argv:
+        return check()
+    bake(k)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

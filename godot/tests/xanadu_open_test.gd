@@ -13,7 +13,12 @@ extends SceneTree
 ##   - no text in the world and no trimesh colliders.
 ## Ground looks are not judged here: GPU shots on the RTX lane are (godot/CLAUDE.md).
 
+## On the drawn world (X1-C, 1:30 with Abora's lens: bake_drawn_ground.py) with `-- --drawn`: the same checks, but no town's
+## own bake is blended in, so Erehwon's check becomes every place's: its drawn point stands on the drawn ground the bake recorded
+## (negative: each place's ground read at the next place's point).
 const REQUIRED := ["res://data/xanadu-ground/index.json", "res://data/xanadu-ground/wide_h.u16", "res://data/xanadu-sphere/towns.json",
+	"res://xanadu_open.tscn", "res://data/erehwon-vale/erehwon/ground.json"]
+const REQUIRED_DRAWN := ["res://data/xanadu-drawn/index.json", "res://data/xanadu-drawn/wide_h.u16", "res://data/xanadu-sphere/towns.json",
 	"res://xanadu_open.tscn", "res://data/erehwon-vale/erehwon/ground.json"]
 const MAX_CHUNKS := 640               # the nine rings hold 448 when settled; the margin is for a ring mid-move
 const EsperGround := preload("res://esper/es_ground.gd")
@@ -32,6 +37,7 @@ var col_ok := 0
 var tour_i := 0
 var tour_max := 0
 var tour_keys := {}
+var drawn := false
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -43,11 +49,13 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	drawn = OS.get_cmdline_user_args().has("--drawn")
 	var missing: Array = []
-	for f: String in REQUIRED:
+	for f: String in (REQUIRED_DRAWN if drawn else REQUIRED):
 		if not FileAccess.file_exists(f):
 			missing.append(f)
-	ok("the sphere's bake, the town table and the scene are present (python openworld/xanadu-sphere/tools/bake_xanadu_ground.py)", missing.is_empty(), ", ".join(missing))
+	ok("the %s bake, the town table and the scene are present (python openworld/xanadu-sphere/tools/%s.py)" % ["drawn world's" if drawn else "sphere's", "bake_drawn_ground" if drawn else "bake_xanadu_ground"],
+		missing.is_empty(), ", ".join(missing))
 	if not missing.is_empty():
 		quit(1)
 		return
@@ -136,6 +144,47 @@ func _phase_start() -> void:
 	ok("the rings round the start are built before the first frame (%d ms load)" % t_load, bool(region.call("is_settled")) and int(st.get("ground_chunks", 0)) >= 300,
 		"%d chunks, %d tris, settled in %s ms" % [int(st.get("ground_chunks", 0)), int(st.get("ground_tris", 0)), str((scene.get("metrics") as Dictionary).get("ground_settle_ms", -1))])
 	ok("the load is under 34 s", t_load < 34000, "%d ms" % t_load)
+	if drawn:
+		_drawn_places()
+	else:
+		_erehwon_own()
+	var cnt := {}
+	_count(scene, cnt)
+	ok("no text in the world and no trimesh colliders", int(cnt.get("labels", 0)) == 0 and int(cnt.get("concave", 0)) == 0, str(cnt))
+	var w: CharacterBody3D = scene.get("walker")
+	var lh: float = scene.call("height_at", w.global_position.x, w.global_position.z)
+	ok("the walker stands on the ground at the start", absf(w.global_position.y - lh) < 3.0, "walker y %.2f, ground %.2f" % [w.global_position.y, lh])
+
+
+## the drawn world: every place's drawn point stands on the ground the bake recorded for it (the rubble's 1.2 m and the
+## bicubic allowed); negative: each place's recorded ground read at the next place's point
+func _drawn_places() -> void:
+	var tw: Dictionary = (region.get("idx") as Dictionary).get("towns", {})
+	var off: Vector2 = region.get("off")
+	var ids: Array = tw.keys()
+	var bad: Array = []
+	var neg := 0
+	var n := 0
+	for q in range(ids.size()):
+		var v: Array = tw[ids[q]]
+		var sx := float(v[0]) - off.x
+		var sz := float(v[1]) - off.y
+		if not _baked(sx, sz):
+			continue
+		n += 1
+		var h: float = region.call("height_at", sx, sz)
+		if absf(h - float(v[2])) > 2.0:
+			bad.append("%s %.1f vs %.1f" % [str(ids[q]), h, float(v[2])])
+		var v2: Array = tw[ids[(q + 1) % ids.size()]]
+		if absf(float(region.call("height_at", float(v2[0]) - off.x, float(v2[1]) - off.y)) - float(v[2])) > 2.0:
+			neg += 1
+	ok("every place's drawn point stands on its recorded drawn ground", n >= 20 and bad.is_empty(),
+		"%d places on the tiles; %s" % [n, "; ".join(bad.slice(0, 5)) if not bad.is_empty() else "all within 2 m"])
+	ok("negative: each place's ground read at the next place's point is off (the check catches it)", neg > n / 2, "%d of %d" % [neg, n])
+	ok("the scene's town table is at the drawn points", (scene.get("towns_table") as Array).size() == ids.size(), "%d places" % (scene.get("towns_table") as Array).size())
+
+
+func _erehwon_own() -> void:
 	var g: RefCounted = EsperGround.new()
 	g.set("data_dir", "res://data/erehwon-vale/erehwon/")
 	var er_own := -9999.0
@@ -145,12 +194,6 @@ func _phase_start() -> void:
 	ok("Erehwon's seat stands on Erehwon's own bake", absf(er_h - er_own) < 0.05, "%.2f m, the station's %.2f m" % [er_h, er_own])
 	var er_far: float = region.call("height_at", 0.0, 0.0) - float(region.call("far_at", 0.0, 0.0))
 	print("  (the region's own ground under the seat differs from the station's by %.1f m: the blend carries it)" % er_far)
-	var cnt := {}
-	_count(scene, cnt)
-	ok("no text in the world and no trimesh colliders", int(cnt.get("labels", 0)) == 0 and int(cnt.get("concave", 0)) == 0, str(cnt))
-	var w: CharacterBody3D = scene.get("walker")
-	var lh: float = scene.call("height_at", w.global_position.x, w.global_position.z)
-	ok("the walker stands on the ground at the start", absf(w.global_position.y - lh) < 3.0, "walker y %.2f, ground %.2f" % [w.global_position.y, lh])
 
 
 func _phase_seams_rivers() -> void:
