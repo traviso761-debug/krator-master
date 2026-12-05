@@ -56,7 +56,9 @@ kit.json `"interiorSets"`). Still in `extra/`: `88i-xa-timber-yard.js`, `88j-xa-
 them (`build.py` `OPTIN`, with views over them in `targets/sheet/91v-xasheet-views.js`); `XAK` and every other page that takes the
 kit do not until the ride-along rebuild moves them into `src/` and `xanadu.py` FILES (a world wanting them first lists them in its
 kit.json `"external"`). `tests/test-footprints.js` seals and measures them with the kit's other `extra/88*` pieces. Each file's
-header says what every variant is. Seeds 35001-35199.
+header says what every variant is. Seeds 35001-35199. **Canon (owner, 2026-12-05):** the Buddhist-style sacred pieces are
+Xanadu's own: the great chorten (`xa_stupa`), the prayer-wheel house (`xa_wheel_house`) and the village temple (`xa_lhakhang`)
+stand in its villages beside the wayside shrine and the temple.
 
 | File | Defs |
 |---|---|
