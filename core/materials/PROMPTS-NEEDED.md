@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 7 prompts** (+1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 8 prompts** (+1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -711,4 +711,19 @@ Oidong or the Islanders' towns. **1 prompt.**
 to saffron, gold or jasmine-white; full colour, 0.25 m a tile):
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.
+```
+
+## 92. A soft fleece without dark veins (`godot/tools/trade_goods_t2.py`, the wool bale, 2026-12-05)
+
+The trade wool bale (`highland_wool_fleece_bale`, batch T2) was drawn in the library's `wool.fleece`; on the rtx lane it read as
+veined marble. The set's grey-brown creases are dark and high in contrast, and the cargo builder's `surf()` keeps a set's own light
+and dark at any tint, so no tint calms it. The bale is a stand-in for now: the builder's procedural cream mottle (`surf(...,
+None)`, said so in the file). When this set is delivered, point `t2_wool_cream` and `t2_wool_brown` at it (tint about 0.6) and
+render T2 again. Reusable for every fleece, wool sack, felting heap and shearing shed: the Highlands, the Talovolci, the
+Tiguantin cushion wool, the nomads' wool loads. **1 prompt.**
+
+`wool.fleece.soft` (raw sheep's fleece as pressed into a bale, low contrast, cream `#E6DDC6` so a tint can push it to
+brown, grey or black wool; full colour, 0.30 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic close-up view of raw unwashed sheep's fleece pressed flat into a bale, filling the whole frame edge to edge: soft crimped staples of wool lying in loose overlapping locks, each lock about 4 to 6 cm long, fine wavy crimp visible along the fibres, fluffy tips catching the light softly. Colour: one even soft cream, hex #E6DDC6, with only gentle variation between locks from warm cream to pale oatmeal; the gaps between locks only slightly darker than the wool, never grey or brown, no dark creases, no veins, no marbled pattern, no dirt patches, no straw. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.
 ```
