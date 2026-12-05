@@ -144,8 +144,28 @@ const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
 const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
-const CARAVAN_CAP_M3 := 4.80
-const CARAVAN_CAP_KG := 1650.0
+# a caravan is six of the two-wheeled carts drawn for it (the donkey cart's 1.1 x 0.9 m bed, a load 0.86 m deep), each
+# drawing what a yak or camel pulls (450 kg): what the six carry, no more (CARGO.md)
+const CARAVAN_WAGONS := 6                  # a caravan's wagons; its load is shared out over them
+const CARAVAN_ESCORTS := 3                 # its people: one walking by each of the first three wagons
+const CARAVAN_CAP_M3 := 0.85 * CARAVAN_WAGONS
+const CARAVAN_CAP_KG := 450.0 * CARAVAN_WAGONS
+const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 1.04 x 0.65 m, a load about 0.45 m deep
+# the beds the load is drawn on (godot/krator/CARGO.md): a load is never more than the bed physically takes in the
+# good's own full-size parcels or stacks, so the sim and the picture cannot disagree
+const CART_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3 (CART_CAP_M3)
+const HANDCART_BED := {"bed": Vector2(1.04, 0.65), "height": 0.45}   # 0.30 m3 (HANDCART_CAP_M3)
+const WAGON_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3, the cart drawn: six make CARAVAN_CAP_M3
+const WAGON_SECTIONS := 2                  # a wagon's bed in two strips across, a good to a strip
+# what each convoy brings, by part of its stay (units, before the news moves it): its manifest is loaded at home, as
+# much of it as its wagons take, and only that is landed (CARGO.md: no load the wagons cannot carry)
+const CARAVAN_IMPORTS: Dictionary = {
+	"royal_subsidy": {"rice": 68.0, "salt": 16.0, "tea_leaves": 16.0, "charcoal_fuel": 22.0, "cotton_bale": 12.0, "palm_paper": 8.0},
+	"precision_guild": {"lens_blanks": 8.0, "precision_parts": 7.5, "fine_tools": 12.0, "bronze_ingots": 14.0, "charcoal_fuel": 12.0},
+	"north_frontier": {"qiviut_wool": 12.0, "ancient_salvage": 10.0, "ivanchai": 10.0, "salt": 8.0},
+	"izani_caravan": {"tea_leaves": 12.0, "cotton_bale": 10.0, "spirits": 8.0, "rice": 32.0},
+	"historian_courier": {"birch_tar": 10.0, "amber": 6.0, "placer_gold": 4.0, "palm_paper": 5.0},
+}
 
 const PHIL_ENTERTAINMENT_PLACES: Array[String] = [
 	"sw_chai_tavern",
@@ -375,6 +395,8 @@ var _team_crate_half := Vector3(0.45, 0.35, 0.3)
 var storage_root: Node3D = null
 var _cart_nodes: Array[Node3D] = []
 var _caravan_wagon_nodes: Array = [] # Array[Array[Node3D]]
+var _sec_cap_cache: Dictionary = {}  # "kind|section|good" -> units a container section takes
+var _no_section: Dictionary = {}  # "place|source|good" -> times the sim wanted room for a good no container of the place takes
 var _mmi_to_citizen_idx: PackedInt32Array = PackedInt32Array()
 var _mmi_to_cart_idx: PackedInt32Array = PackedInt32Array()
 var _slot_to_citizen: Dictionary = {}   # sim_crowd npc index -> citizen idx
@@ -2533,14 +2555,35 @@ func _deliver_bag(c: Dictionary, to_place: String) -> void:
 		return
 	var dst: String = to_place if places.has(to_place) else str(c["home_id"])
 	var pan: Dictionary = (places[dst] as Dictionary)["pantry"] as Dictionary
+	# into the larder as far as it has room: what does not fit stays in the shopper's bag, never heaped past the larder
+	var kept: Dictionary = {}
 	for g_v: Variant in bag:
-		pan[g_v] = float(pan.get(g_v, 0.0)) + float(bag[g_v])
-		_carry_out(c, str(g_v), float(bag[g_v]))
+		var put: float = float(bag[g_v])
+		if _has_hold(dst, "pantry"):
+			put = minf(put, _hold_room(dst, str(g_v), "pantry"))
+		if put > 1e-6:
+			pan[g_v] = float(pan.get(g_v, 0.0)) + put
+			_carry_out(c, str(g_v), put)
+		if float(bag[g_v]) - put > 1e-6:
+			kept[g_v] = float(bag[g_v]) - put
 	bag.clear()
+	for k_v: Variant in kept:
+		bag[k_v] = kept[k_v]
 	c["carrying_good"] = ""
 	c["carrying_qty"] = 0.0
 	metrics["bags_brought_home"] = int(metrics.get("bags_brought_home", 0)) + 1
 
+
+
+## whether any of a shopper's bag would go into the larder at home now (what a full larder cannot take is carried on
+## until there is room, not taken home again and again)
+func _bag_fits_home(c: Dictionary, hid: String) -> bool:
+	if not places.has(hid) or not _has_hold(hid, "pantry"):
+		return true
+	for g_v: Variant in (c.get("bag", {}) as Dictionary):
+		if _hold_room(hid, str(g_v), "pantry") >= 0.25:
+			return true
+	return false
 
 ## the figure a citizen is drawn by now (null when it is not embodied, or not in sight)
 func get_citizen_figure(cit_idx: int, any_state: bool = false) -> Node3D:
@@ -2791,7 +2834,9 @@ func _add_storage_bay(
 		use_p.y = float(terrain.height_at(use_p.x, use_p.z))
 	var st_idx: int = storage_containers.size()
 	var cap_d: Dictionary = SkywatchItemCatalogScript.get_container_capacity(c_kind, bay_count)
-	var node_c: Node3D = item_catalog.call("instantiate_storage_container", c_kind, {}, always_open, bay_count) as Node3D
+	var c_spec: Dictionary = SkywatchItemCatalogScript.CONTAINER_SPECS.get(c_kind, {}) as Dictionary
+	var c_stack: int = 1 if always_open else int(c_spec.get("stack", 1))
+	var node_c: Node3D = item_catalog.call("instantiate_storage_container", c_kind, {}, always_open, bay_count, "", c_stack) as Node3D
 	node_c.position = use_p
 	node_c.rotation.y = yaw_r
 	var rec_meta: Dictionary = {
@@ -2813,12 +2858,17 @@ func _add_storage_bay(
 	area.monitorable = false
 	area.set_meta("krator_piece_record", rec_meta)
 	var csz: Vector3 = (SkywatchItemCatalogScript.CONTAINER_SPECS.get(c_kind, {}) as Dictionary).get("size", Vector3(0.86, 0.72, 0.72)) as Vector3
-	var vis_u: float = float(clampi(bay_count, 1, 3))
+	var g_box := AABB()
+	var g_first := true
+	for gp_v: Variant in (node_c.get_meta("storage_grid", []) as Array):
+		var gb := AABB((gp_v as Vector3) - Vector3(csz.x * 0.5, 0.0, csz.z * 0.5), csz)
+		g_box = gb if g_first else g_box.merge(gb)
+		g_first = false
 	var bshape := BoxShape3D.new()
-	bshape.size = Vector3(csz.x * vis_u + 0.16, csz.y + 0.16, csz.z + 0.16)
+	bshape.size = g_box.size + Vector3(0.16, 0.16, 0.16)
 	var col_s := CollisionShape3D.new()
 	col_s.shape = bshape
-	col_s.position = Vector3(0.0, csz.y * 0.5 + 0.06, 0.0)
+	col_s.position = g_box.get_center() + Vector3(0.0, 0.06, 0.0)
 	area.add_child(col_s)
 	node_c.add_child(area)
 	storage_root.add_child(node_c)
@@ -2840,9 +2890,137 @@ func _add_storage_bay(
 		"currency_mode": currency_mode,
 		"spare_tools": spare_tools,
 		"node": node_c,
+		"sec_base": -1,
+		"sec_count": 0,
 	}
+	# the bay's sections join its place's hold for its source (its stock or its pantry): each a strip of one container's
+	# floor that holds one good, up to its share of the container's room and strength and what its floor shows
+	if currency_mode == "":
+		var pl_d: Dictionary = places[pid] as Dictionary
+		if not pl_d.has("sections"):
+			pl_d["sections"] = {}
+		var by_src: Dictionary = pl_d["sections"] as Dictionary
+		if not by_src.has(source_dict_key):
+			by_src[source_dict_key] = []
+		var secs: Array = by_src[source_dict_key] as Array
+		entry["sec_base"] = secs.size()
+		var c_secs: Array = item_catalog.call("storage_sections", c_kind) as Array
+		var unit_m3: float = float(cap_d["cap_m3"]) / float(maxi(1, bay_count))
+		var unit_kg: float = float(cap_d["cap_kg"]) / float(maxi(1, bay_count))
+		for u_i: int in range(maxi(1, bay_count)):
+			for s_i: int in range(c_secs.size()):
+				var cs: Dictionary = c_secs[s_i] as Dictionary
+				secs.append({"bay": st_idx, "unit": u_i, "sec": s_i, "kind": c_kind, "accepts": goods_filter,
+					"cap_m3": unit_m3 * float(cs["share"]), "cap_kg": unit_kg * float(cs["share"]),
+					"bed": cs["bed"], "height": float(cs["height"])})
+		entry["sec_count"] = secs.size() - int(entry["sec_base"])
 	storage_containers.append(entry)
 	((places[pid] as Dictionary)["container_indices"] as Array).append(st_idx)
+
+
+## how many units of a good one section takes: its share of the container's room filled at the good's density, and its
+## strength (CARGO.md: min(cap_kg, cap_m3 x density)); whole units. (Opened, it shows the good's parcels as far as its
+## floor and depth lay them: a container is packed tighter than parcels set down on a cart bed.)
+func _sec_cap_units(sec: Dictionary, good_id: String) -> float:
+	var key: String = "%s|%d|%s" % [str(sec["kind"]), int(sec["sec"]), good_id]
+	if _sec_cap_cache.has(key):
+		return float(_sec_cap_cache[key])
+	var u_kg: float = maxf(0.01, SkywatchItemCatalogScript.get_item_unit_kg(good_id))
+	var u_m3: float = maxf(1e-5, SkywatchItemCatalogScript.get_item_unit_m3(good_id))
+	var cap: float = floorf(minf(float(sec["cap_kg"]) / u_kg, float(sec["cap_m3"]) / u_m3) + 1e-6)
+	_sec_cap_cache[key] = cap
+	return cap
+
+
+## where a place's goods lie: its stock (or pantry) laid into its sections, a good to a section. A section keeps its good
+## while that good still needs it (the first ones filled, the last part full), and is given up when the good runs short;
+## more of a good goes into empty sections that take it, the goods in name order. {"fill": [[good, units]...] by section,
+## "over": {good: units that do not fit}}. The ledger stays the place's own: only which good is in which section is kept
+func _place_hold(pid: String, source: String = "stock") -> Dictionary:
+	var pl: Dictionary = places[pid] as Dictionary
+	var secs: Array = ((pl.get("sections", {}) as Dictionary).get(source, []) as Array)
+	if not pl.has("sec_goods"):
+		pl["sec_goods"] = {}
+	var by_src: Dictionary = pl["sec_goods"] as Dictionary
+	var assign: Array = by_src.get(source, []) as Array
+	if assign.size() != secs.size():
+		assign = []
+		assign.resize(secs.size())
+		assign.fill("")
+		by_src[source] = assign
+	var src: Dictionary = pl.get(source, {}) as Dictionary
+	var left: Dictionary = {}
+	for g_v: Variant in src:
+		if float(src[g_v]) > 1e-6:
+			left[str(g_v)] = float(src[g_v])
+	var fill: Array = []
+	fill.resize(secs.size())
+	# 1. the sections already given to a good, in order, as far as the good goes; the rest given up
+	for i: int in range(secs.size()):
+		fill[i] = ["", 0.0]
+		var g: String = str(assign[i])
+		if g == "":
+			continue
+		var q: float = float(left.get(g, 0.0))
+		if q <= 1e-6:
+			assign[i] = ""
+			continue
+		var t: float = minf(q, _sec_cap_units(secs[i] as Dictionary, g))
+		fill[i] = [g, t]
+		left[g] = q - t
+	# 2. what is left of each good into the empty sections that take it
+	var goods: Array = left.keys()
+	goods.sort()
+	var over: Dictionary = {}
+	for g_v2: Variant in goods:
+		var g2: String = str(g_v2)
+		var q2: float = float(left[g2])
+		for i2: int in range(secs.size()):
+			if q2 <= 1e-6:
+				break
+			var sec: Dictionary = secs[i2] as Dictionary
+			if str(assign[i2]) != "" or not (sec["accepts"] as Array).has(g2):
+				continue
+			var cap: float = _sec_cap_units(sec, g2)
+			if cap <= 0.0:
+				continue
+			var t2: float = minf(q2, cap)
+			assign[i2] = g2
+			fill[i2] = [g2, t2]
+			q2 -= t2
+		if q2 > 1e-3:
+			over[g2] = q2
+	return {"fill": fill, "over": over}
+
+
+## the room a place's hold has for a good, in units: what is left in the sections holding it and the empty ones that
+## take it; none while any of it is already over
+func _hold_room(pid: String, good_id: String, source: String = "stock") -> float:
+	var h: Dictionary = _place_hold(pid, source)
+	if (h["over"] as Dictionary).has(good_id):
+		return 0.0
+	var secs: Array = (((places[pid] as Dictionary)["sections"] as Dictionary)[source] as Array)
+	var room: float = 0.0
+	for i: int in range(secs.size()):
+		var f: Array = (h["fill"] as Array)[i] as Array
+		var sec: Dictionary = secs[i] as Dictionary
+		if str(f[0]) == good_id:
+			room += _sec_cap_units(sec, good_id) - float(f[1])
+		elif str(f[0]) == "" and (sec["accepts"] as Array).has(good_id):
+			room += _sec_cap_units(sec, good_id)
+	return maxf(0.0, room)
+
+
+## whether any section of a place's hold takes a good at all
+func _hold_takes(pid: String, good_id: String, source: String) -> bool:
+	for sec: Variant in (((places[pid] as Dictionary)["sections"] as Dictionary).get(source, []) as Array):
+		if ((sec as Dictionary)["accepts"] as Array).has(good_id):
+			return true
+	return false
+
+
+func _has_hold(pid: String, source: String) -> bool:
+	return not ((((places[pid] as Dictionary).get("sections", {}) as Dictionary).get(source, []) as Array).is_empty())
 
 
 func _build_storage_containers() -> void:
@@ -2973,7 +3151,11 @@ func _build_storage_containers() -> void:
 			var hpos: Vector3 = ph["door"] as Vector3
 			var p_cnt: int = 3 if int(ph["beds"]) >= 14 else 2
 			_add_storage_bay(pid_h, "%s Pantry Larder" % str(ph["name"]), "larder_chest", hpos + Vector3(2.2, 0.0, -1.8), 0.0, p_cnt, FOOD_GOODS, false, "pantry", "", [], true)
-		elif hk_s in ["field", "orchard"]:
+		elif int(ph.get("beds", 0)) > 0 and not bool(ph.get("mess", false)) and hk_s not in ["field", "orchard"]:
+			# anyone who lives at their work (a shopkeeper over the shop, a keeper in the hall) keeps their food in a larder
+			# there too: a pantry is never a heap with no cupboard
+			_add_storage_bay(pid_h, "%s Household Larder" % str(ph["name"]), "larder_chest", (ph["door"] as Vector3) + Vector3(-2.0, 0.0, -1.6), 0.0, 2, FOOD_GOODS, false, "pantry", "", [], true)
+		if hk_s in ["field", "orchard"]:
 			var fdoor: Vector3 = ph["door"] as Vector3
 			var rec_out: Dictionary = (ph["recipe"] as Dictionary).get("out", {}) as Dictionary
 			var f_goods: Array = rec_out.keys()
@@ -3014,6 +3196,24 @@ func get_place_storage_usage(pid: String) -> Dictionary:
 	var used_kg: float = float(mv["mass_kg"])
 	var pct_vol: float = (used_m3 / cap_m3) * 100.0
 	var pct_mass: float = (used_kg / cap_kg) * 100.0
+	var over_u: float = 0.0
+	var over_g: Dictionary = {}
+	var unbounded: bool = false
+	for src_k: String in ["stock", "pantry"]:
+		var has_goods: bool = false
+		for q_v: Variant in (p[src_k] as Dictionary).values():
+			if float(q_v) > 1e-3:
+				has_goods = true
+				break
+		if not has_goods:
+			continue
+		if _has_hold(pid, src_k):
+			var ov: Dictionary = _place_hold(pid, src_k)["over"] as Dictionary
+			for og: String in ov:
+				over_u += float(ov[og])
+				over_g[og] = float(over_g.get(og, 0.0)) + float(ov[og])
+		else:
+			unbounded = true
 	return {
 		"used_m3": used_m3,
 		"cap_m3": cap_m3,
@@ -3025,13 +3225,22 @@ func get_place_storage_usage(pid: String) -> Dictionary:
 		"fill_pct_vol": pct_vol,
 		"fill_pct_mass": pct_mass,
 		"limiting": "VOLUME" if pct_vol >= pct_mass else "MASS",
-		"over_budget": used_m3 > cap_m3 + 0.02 or used_kg > cap_kg + 0.5,
+		"over_budget": used_m3 > cap_m3 + 0.02 or used_kg > cap_kg + 0.5 or over_u > 0.01,
+		"overflow_units": over_u,
+		"over_goods": over_g,
+		"unbounded": unbounded,
 	}
 
 
-func get_place_remaining_units_for_good(pid: String, good_id: String) -> float:
+func get_place_remaining_units_for_good(pid: String, good_id: String, source: String = "stock") -> float:
 	if not places.has(pid):
 		return 0.0
+	if _has_hold(pid, source):
+		var r: float = _hold_room(pid, good_id, source)
+		if r <= 0.0 and not _hold_takes(pid, good_id, source):
+			var nk: String = "%s|%s|%s" % [pid, source, good_id]
+			_no_section[nk] = int(_no_section.get(nk, 0)) + 1
+		return r
 	var u: Dictionary = get_place_storage_usage(pid)
 	var rem_m3: float = maxf(0.0, float(u["cap_m3"]) - float(u["used_m3"]))
 	var rem_kg: float = maxf(0.0, float(u["cap_kg"]) - float(u["used_kg"]))
@@ -3047,6 +3256,8 @@ func get_city_storage_budget_report() -> Dictionary:
 	var tot_used_kg: float = 0.0
 	var tot_cap_kg: float = 0.0
 	var over_cnt: int = 0
+	var unb_cnt: int = 0
+	var over_u_tot: float = 0.0
 	var mesa_basement_used_m3: float = 0.0
 	var mesa_basement_cap_m3: float = 0.0
 	for pid: String in place_ids:
@@ -3061,6 +3272,9 @@ func get_city_storage_budget_report() -> Dictionary:
 		tot_cap_kg += float(u["cap_kg"])
 		if bool(u["over_budget"]):
 			over_cnt += 1
+		if bool(u["unbounded"]):
+			unb_cnt += 1
+		over_u_tot += float(u["overflow_units"])
 		if bool(p.get("subterranean", false)):
 			mesa_basement_used_m3 += float(u["used_m3"])
 			mesa_basement_cap_m3 += float(u["cap_m3"])
@@ -3071,6 +3285,8 @@ func get_city_storage_budget_report() -> Dictionary:
 		"used_kg": tot_used_kg,
 		"cap_kg": tot_cap_kg,
 		"overflow_places": over_cnt,
+		"unbounded_places": unb_cnt,
+		"overflow_units": over_u_tot,
 		"mesa_basement_used_m3": mesa_basement_used_m3,
 		"mesa_basement_cap_m3": mesa_basement_cap_m3,
 		"containers_count": storage_containers.size(),
@@ -3080,7 +3296,7 @@ func get_city_storage_budget_report() -> Dictionary:
 func _add_clamped_stock(pid: String, dict_name: String, good_id: String, want_qty: float) -> float:
 	if want_qty <= 0.0 or not places.has(pid):
 		return 0.0
-	var room: float = get_place_remaining_units_for_good(pid, good_id)
+	var room: float = get_place_remaining_units_for_good(pid, good_id, dict_name)
 	var add_q: float = minf(want_qty, room)
 	if add_q > 1e-5:
 		var d: Dictionary = (places[pid] as Dictionary)[dict_name] as Dictionary
@@ -3819,13 +4035,9 @@ func _sync_moot_prop_mounts(force_rebuild: bool = false) -> void:
 					for ch: Node in sq_m.get_children():
 						ch.free()
 					if item_catalog != null:
-						var p1: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.95) as Node3D
-						p1.position = Vector3(0.0, 0.0, -0.14)
+						# the offer: two full units of the good, side by side (godot/krator/CARGO.md)
+						var p1: Node3D = item_catalog.call("instantiate_cargo", off_g, 1.0, "", {"count": 2, "bed": Vector2(0.4, 1.2)}) as Node3D
 						sq_m.add_child(p1)
-						var p2: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.85) as Node3D
-						p2.position = Vector3(0.06, 0.0, 0.16)
-						p2.rotation.y = 0.7
-						sq_m.add_child(p2)
 					sq_m.set_meta("shown_good", off_g)
 		if tn_m != null:
 			tn_m.visible = active_now and is_traded
@@ -3835,13 +4047,8 @@ func _sync_moot_prop_mounts(force_rebuild: bool = false) -> void:
 					for ch2: Node in tn_m.get_children():
 						ch2.free()
 					if item_catalog != null:
-						var q1: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.95) as Node3D
-						q1.position = Vector3(0.0, 0.0, -0.14)
+						var q1: Node3D = item_catalog.call("instantiate_cargo", ask_g2, 1.0, "", {"count": 2, "bed": Vector2(0.4, 1.2)}) as Node3D
 						tn_m.add_child(q1)
-						var q2: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.85) as Node3D
-						q2.position = Vector3(-0.06, 0.0, 0.16)
-						q2.rotation.y = -0.6
-						tn_m.add_child(q2)
 					tn_m.set_meta("shown_good", ask_g2)
 	moot_active = active_now
 
@@ -4557,13 +4764,20 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 		if ekind == "food":
 			# Strictly conservative transfer from shop/granary stock -> household pantry within household `larder_chest` `m³` & `kg` capacity! (`0` conjured food!)
 			var hid_b: String = str(c["home_id"])
+			# what the household's shoppers already carry home counts against the larder's room
+			var pending_b: Dictionary = {}
+			for oc: Dictionary in citizens:
+				if str(oc["home_id"]) == hid_b:
+					var ob: Dictionary = oc.get("bag", {}) as Dictionary
+					for og: Variant in ob:
+						pending_b[og] = float(pending_b.get(og, 0.0)) + float(ob[og])
 			var total_b: float = 0.0
 			var cost_b: float = 0.0
 			var last_fg: String = ""
 			for fg: String in FOOD_GOODS:
 				if total_b >= 5.0:
 					break
-				var room_h: float = get_place_remaining_units_for_good(hid_b, fg)
+				var room_h: float = get_place_remaining_units_for_good(hid_b, fg, "pantry") - float(pending_b.get(fg, 0.0))
 				var want_f: float = minf(2.0, minf(5.0 - total_b, room_h))
 				if want_f >= 0.5:
 					var pulled: float = _draw_good_from_place_or_warehouses(pid, fg, want_f, false)
@@ -5153,7 +5367,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 		return {"act": "EAT", "place_id": hid, "dur": 24.0, "errand_kind": "", "errand_good": ""}
 
 	# shopping in hand is carried home first
-	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid:
+	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid and _bag_fits_home(c, hid):
 		return {"act": "RELAX", "place_id": hid, "dur": 8.0, "errand_kind": "", "errand_good": ""}
 
 	# unrest: at demand and over, some of the town stand before the Priory in the hour before supper to be heard; at
@@ -5658,6 +5872,25 @@ static func _cart_max_units_for_good(good_id: String, cap_m3: float, cap_kg: flo
 	return floorf(minf(cap_m3 / u_m3, cap_kg / u_kg))
 
 
+static func cargo_bed_opts(hand: bool, wagon: bool) -> Dictionary:
+	return (WAGON_BED if wagon else (HANDCART_BED if hand else CART_BED)).duplicate()
+
+
+## the most units of a good a vehicle takes: its volume and mass limits, and no more than its drawn bed holds of the
+## good's real parcels (a load the bed cannot show is a load the vehicle cannot carry)
+func _load_max_units(good_id: String, cap_m3: float, cap_kg: float, bed_opts: Dictionary, beds: int = 1) -> float:
+	var by_cap: float = _cart_max_units_for_good(good_id, cap_m3, cap_kg)
+	if item_catalog == null or good_id == "":
+		return by_cap
+	var u_kg: float = maxf(0.05, SkywatchItemCatalogScript.get_item_unit_kg(good_id))
+	var bed_kg: float = float(item_catalog.call("cargo_bed_kg", good_id, bed_opts["bed"], 1, float(bed_opts["height"]))) * float(beds)
+	return minf(by_cap, floorf(bed_kg / u_kg))
+
+
+func _cart_load_max(ct: Dictionary, good_id: String) -> float:
+	return _load_max_units(good_id, float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)), cargo_bed_opts(bool(ct.get("is_handcart", false)), false))
+
+
 func _tick_carts_and_caravans(now_min: float) -> void:
 	# 1. Economy Hauling Carts (`fields/workshops/mesa-basement-dock <-> warehouses <-> mills/bakeries/shops`, strictly mass & volume budgeted!)
 	for ki: int in range(carts.size()):
@@ -5669,7 +5902,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			var sp: Dictionary = places[str(ct["src_id"])] as Dictionary
 			var sstk: Dictionary = sp["stock"] as Dictionary
 			var g_k: String = str(ct["good"])
-			var max_u: float = _cart_max_units_for_good(g_k, float(ct["cap_m3"]), float(ct["cap_kg"]))
+			var max_u: float = _cart_load_max(ct, g_k)
 			var room_dst: float = get_place_remaining_units_for_good(str(ct["dst_id"]), g_k)
 			var take_q: float = minf(max_u, minf(float(sstk.get(g_k, 0.0)), room_dst))
 			if take_q >= 0.25:
@@ -5733,7 +5966,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				cv["good"] = "tea_leaves"
 			else:
 				cv["good"] = "birch_tar"
-			cv["qty"] = _cart_max_units_for_good(str(cv["good"]), CARAVAN_CAP_M3 * 0.45, CARAVAN_CAP_KG * 0.45)
+			_load_caravan_manifest(cv, vi)
 			_route_caravan(cv, vi, true, now_min)
 			cv["state"] = "inbound"
 		elif vst == "inbound" and now_min >= float(cv["travel_end_min"]):
@@ -5761,7 +5994,8 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				cv["good"] = "cloth"
 			else:
 				cv["good"] = "almanacs"
-			cv["qty"] = 18.0
+			# the outbound load is what its trade put in its wagons (and any of its manifest the town had no room for)
+			cv["qty"] = _cv_held(cv, str(cv["good"]))
 			_route_caravan(cv, vi, false, now_min)
 			cv["state"] = "outbound"
 			_news_caravan_out(cv, now_min)
@@ -5777,6 +6011,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			cv["visible"] = false
 			cv["moving"] = false
 			cv["state"] = "away"
+			cv["load"] = []
 			cv["next_event_min"] = now_min
 
 	_tick_visitors(now_min)
@@ -6007,66 +6242,66 @@ func _execute_caravan_exchange(cv: Dictionary) -> void:
 	var ckind: String = str(cv["convoy_kind"])
 	if ckind == "royal_subsidy":
 		var sub_stores: Array = ["sw_mesa_cliff_vault", "sw_town_granary", "sw_caravanserai", "sw_mesa_provisions_cellar"]
-		_land_import_across_stores(sub_stores, "rice", 68.0 * _tq(cv, "rice", "in"))
-		_land_import_across_stores(sub_stores, "salt", 16.0 * _tq(cv, "salt", "in"))
-		_land_import_across_stores(sub_stores, "tea_leaves", 16.0 * _tq(cv, "tea_leaves", "in"))
-		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0 * _tq(cv, "charcoal_fuel", "in"))
-		_land_import_across_stores(sub_stores, "cotton_bale", 12.0 * _tq(cv, "cotton_bale", "in"))
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0 * _tq(cv, "palm_paper", "in"), 14.0)
+		_unload_caravan(cv, sub_stores, "rice", _cv_base(cv, "rice") * _tq(cv, "rice", "in"))
+		_unload_caravan(cv, sub_stores, "salt", _cv_base(cv, "salt") * _tq(cv, "salt", "in"))
+		_unload_caravan(cv, sub_stores, "tea_leaves", _cv_base(cv, "tea_leaves") * _tq(cv, "tea_leaves", "in"))
+		_unload_caravan(cv, sub_stores, "charcoal_fuel", _cv_base(cv, "charcoal_fuel") * _tq(cv, "charcoal_fuel", "in"))
+		_unload_caravan(cv, sub_stores, "cotton_bale", _cv_base(cv, "cotton_bale") * _tq(cv, "cotton_bale", "in"))
+		_unload_caravan(cv, ["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", _cv_base(cv, "palm_paper") * _tq(cv, "palm_paper", "in"), 14.0)
 		_book_money_in("treasury_talents", 240.0, "subsidy_received")
-		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0 * _tq(cv, "almanacs", "out"), 6.0)
+		_load_caravan(cv, ["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0 * _tq(cv, "almanacs", "out"), 6.0)
 		metrics["royal_subsidy_convoys"] = int(metrics["royal_subsidy_convoys"]) + 1
 	elif ckind == "precision_guild":
 		var prec_stores: Array = ["sw_customs_warehouse", "sw_mesa_cliff_vault", "sw_mesa_optics_cellar"]
-		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0 * _tq(cv, "lens_blanks", "in"), 12.0)
-		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5 * _tq(cv, "precision_parts", "in"), 11.0)
-		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0 * _tq(cv, "fine_tools", "in"))
-		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0 * _tq(cv, "bronze_ingots", "in"))
-		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0 * _tq(cv, "charcoal_fuel", "in"))
+		var l_lens: float = _unload_caravan(cv, prec_stores, "lens_blanks", _cv_base(cv, "lens_blanks") * _tq(cv, "lens_blanks", "in"), 12.0)
+		var l_gear: float = _unload_caravan(cv, prec_stores, "precision_parts", _cv_base(cv, "precision_parts") * _tq(cv, "precision_parts", "in"), 11.0)
+		var l_tool: float = _unload_caravan(cv, prec_stores, "fine_tools", _cv_base(cv, "fine_tools") * _tq(cv, "fine_tools", "in"))
+		var l_brnz: float = _unload_caravan(cv, prec_stores, "bronze_ingots", _cv_base(cv, "bronze_ingots") * _tq(cv, "bronze_ingots", "in"))
+		_unload_caravan(cv, prec_stores, "charcoal_fuel", _cv_base(cv, "charcoal_fuel") * _tq(cv, "charcoal_fuel", "in"))
 		var bill: float = l_lens * 4.5 * _tp(cv, "lens_blanks", "in") + l_gear * 5.2 * _tp(cv, "precision_parts", "in") + l_tool * 3.0 * _tp(cv, "fine_tools", "in") + l_brnz * 2.2 * _tp(cv, "bronze_ingots", "in")
 		_book_money_out("treasury_talents", bill, "import_bills_paid")
 		_book_money_in("treasury_talents", 36.0, "customs_received")
-		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0 * _tq(cv, "brass_optics", "out"), 5.0)
-		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0 * _tq(cv, "qiviut_wool", "out"), 4.0)
-		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0 * _tq(cv, "ancient_salvage", "out"), 4.0)
-		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0 * _tq(cv, "poultice", "out"), 4.0)
+		var ex_opt: float = _load_caravan(cv, ["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_qiv: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0 * _tq(cv, "qiviut_wool", "out"), 4.0)
+		var ex_sal: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0 * _tq(cv, "ancient_salvage", "out"), 4.0)
+		var ex_plt: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0 * _tq(cv, "poultice", "out"), 4.0)
 		_book_money_in("market_talents", ex_opt * 12.0 * _tp(cv, "brass_optics", "out") + ex_qiv * 7.0 * _tp(cv, "qiviut_wool", "out") + ex_sal * 8.0 * _tp(cv, "ancient_salvage", "out") + ex_plt * 4.5 * _tp(cv, "poultice", "out"), "export_revenue")
 		metrics["precision_guild_convoys"] = int(metrics["precision_guild_convoys"]) + 1
 	elif ckind == "north_frontier":
 		var fr_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0 * _tq(cv, "qiviut_wool", "in"))
-		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0 * _tq(cv, "ancient_salvage", "in"))
-		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0 * _tq(cv, "ivanchai", "in"))
-		_land_import_across_stores(fr_stores, "salt", 8.0 * _tq(cv, "salt", "in"))
+		var l_qiv: float = _unload_caravan(cv, fr_stores, "qiviut_wool", _cv_base(cv, "qiviut_wool") * _tq(cv, "qiviut_wool", "in"))
+		var l_sal: float = _unload_caravan(cv, fr_stores, "ancient_salvage", _cv_base(cv, "ancient_salvage") * _tq(cv, "ancient_salvage", "in"))
+		var l_ivc: float = _unload_caravan(cv, fr_stores, "ivanchai", _cv_base(cv, "ivanchai") * _tq(cv, "ivanchai", "in"))
+		_unload_caravan(cv, fr_stores, "salt", _cv_base(cv, "salt") * _tq(cv, "salt", "in"))
 		_book_money_out("market_talents", l_qiv * 2.2 * _tp(cv, "qiviut_wool", "in") + l_sal * 2.5 * _tp(cv, "ancient_salvage", "in") + l_ivc * 1.4 * _tp(cv, "ivanchai", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 26.0, "customs_received")
-		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0 * _tq(cv, "flatbread", "out"), 8.0)
-		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0 * _tq(cv, "spiced_chai", "out"), 6.0)
-		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0 * _tq(cv, "cloth", "out"), 6.0)
+		var ex_fb: float = _load_caravan(cv, ["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0 * _tq(cv, "flatbread", "out"), 8.0)
+		var ex_ch: float = _load_caravan(cv, ["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0 * _tq(cv, "spiced_chai", "out"), 6.0)
+		var ex_cl: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0 * _tq(cv, "cloth", "out"), 6.0)
 		_book_money_in("market_talents", ex_fb * 2.1 * _tp(cv, "flatbread", "out") + ex_ch * 2.6 * _tp(cv, "spiced_chai", "out") + ex_cl * 5.2 * _tp(cv, "cloth", "out"), "export_revenue")
 		metrics["frontier_convoys"] = int(metrics["frontier_convoys"]) + 1
 	elif ckind == "izani_caravan":
 		var iz_stores: Array = ["sw_customs_warehouse", "sw_caravanserai", "sw_town_granary"]
-		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0 * _tq(cv, "tea_leaves", "in"))
-		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0 * _tq(cv, "cotton_bale", "in"))
-		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0 * _tq(cv, "spirits", "in"))
-		_land_import_across_stores(iz_stores, "rice", 32.0 * _tq(cv, "rice", "in"))
+		var l_tea: float = _unload_caravan(cv, iz_stores, "tea_leaves", _cv_base(cv, "tea_leaves") * _tq(cv, "tea_leaves", "in"))
+		var l_cot: float = _unload_caravan(cv, iz_stores, "cotton_bale", _cv_base(cv, "cotton_bale") * _tq(cv, "cotton_bale", "in"))
+		var l_spr: float = _unload_caravan(cv, iz_stores, "spirits", _cv_base(cv, "spirits") * _tq(cv, "spirits", "in"))
+		_unload_caravan(cv, iz_stores, "rice", _cv_base(cv, "rice") * _tq(cv, "rice", "in"))
 		_book_money_out("market_talents", l_tea * 1.8 * _tp(cv, "tea_leaves", "in") + l_cot * 2.0 * _tp(cv, "cotton_bale", "in") + l_spr * 2.4 * _tp(cv, "spirits", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 28.0, "customs_received")
-		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0 * _tq(cv, "almanacs", "out"), 6.0)
-		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0 * _tq(cv, "amber", "out"), 3.0)
+		var ex_alm: float = _load_caravan(cv, ["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0 * _tq(cv, "almanacs", "out"), 6.0)
+		var ex_amb: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0 * _tq(cv, "amber", "out"), 3.0)
 		_book_money_in("market_talents", ex_alm * 11.0 * _tp(cv, "almanacs", "out") + ex_amb * 9.5 * _tp(cv, "amber", "out"), "export_revenue")
 		metrics["izani_convoys"] = int(metrics["izani_convoys"]) + 1
 	else:
 		var hi_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0 * _tq(cv, "birch_tar", "in"))
-		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0 * _tq(cv, "amber", "in"))
-		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0 * _tq(cv, "placer_gold", "in"))
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0 * _tq(cv, "palm_paper", "in"), 14.0)
+		var l_tar: float = _unload_caravan(cv, hi_stores, "birch_tar", _cv_base(cv, "birch_tar") * _tq(cv, "birch_tar", "in"))
+		var l_amb: float = _unload_caravan(cv, hi_stores, "amber", _cv_base(cv, "amber") * _tq(cv, "amber", "in"))
+		var l_gld: float = _unload_caravan(cv, hi_stores, "placer_gold", _cv_base(cv, "placer_gold") * _tq(cv, "placer_gold", "in"))
+		_unload_caravan(cv, ["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", _cv_base(cv, "palm_paper") * _tq(cv, "palm_paper", "in"), 14.0)
 		_book_money_out("treasury_talents", l_tar * 1.6 * _tp(cv, "birch_tar", "in") + l_amb * 3.5 * _tp(cv, "amber", "in") + l_gld * 6.0 * _tp(cv, "placer_gold", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 22.0, "customs_received")
-		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0 * _tq(cv, "brass_optics", "out"), 5.0)
-		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0 * _tq(cv, "almanacs", "out"), 5.0)
+		var ex_op2: float = _load_caravan(cv, ["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_al2: float = _load_caravan(cv, ["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0 * _tq(cv, "almanacs", "out"), 5.0)
 		_book_money_in("market_talents", ex_op2 * 12.0 * _tp(cv, "brass_optics", "out") + ex_al2 * 11.0 * _tp(cv, "almanacs", "out"), "export_revenue")
 		metrics["historian_convoys"] = int(metrics["historian_convoys"]) + 1
 
@@ -6145,7 +6380,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 	var cur_pl: String = str(ct["place_id"])
 	if cur_pl == best_src:
 		var src_stk: Dictionary = (places[best_src] as Dictionary)["stock"] as Dictionary
-		var max_u0: float = _cart_max_units_for_good(best_good, float(ct["cap_m3"]), float(ct["cap_kg"]))
+		var max_u0: float = _cart_load_max(ct, best_good)
 		var room_d0: float = get_place_remaining_units_for_good(best_dst, best_good)
 		var take0: float = minf(max_u0, minf(float(src_stk.get(best_good, 0.0)), room_d0))
 		if take0 >= 0.25:
@@ -6446,7 +6681,7 @@ func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> v
 	_caravan_set_out(cv, now_min)
 	if inbound:
 		var parked: Array = []
-		for wk: int in range(3):
+		for wk: int in range(CARAVAN_WAGONS):
 			parked.append(_caravan_wagon_pose(cv, tot - float(wk) * WAGON_GAP_M))
 		cv["park_poses"] = parked
 
@@ -6457,7 +6692,7 @@ func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
 	cv["arrive_min"] = float(cv["travel_end_min"])
 	var tot: float = maxf(0.1, float(cv["path_total_m"]))
 	# (its lead wagon starts its train's length along the way, so it is at the way's end that much before the time)
-	cv["park_t"] = start_min + maxf(0.0, tot - minf(2.0 * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
+	cv["park_t"] = start_min + maxf(0.0, tot - minf(float(CARAVAN_WAGONS - 1) * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
 
 
 ## a wagon of a caravan `d` metres along the caravan's way: in its lane on the road, on the way itself at the depot
@@ -6834,13 +7069,13 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		var w_poses: Array = []
 		if motion_min < vt1 and vpts.size() >= 2 and vt1 > vt0 + 1e-4:
 			var vtot: float = maxf(0.1, float(cv["path_total_m"]))
-			var min_lead: float = minf(2.0 * WAGON_GAP_M, vtot * 0.45)
+			var min_lead: float = minf(float(CARAVAN_WAGONS - 1) * WAGON_GAP_M, vtot * 0.45)
 			# the lead wagon starts its train's length along the way (the wagons behind it are on the road from the
 			# first) and keeps the caravan's own pace from there
 			var lead_d: float = minf(vtot, min_lead + (vtot / (vt1 - vt0)) * (motion_min - vt0))
 			var tail_first: bool = bool(cv.get("tail_first", false))
-			for wk: int in range(3):
-				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((2 - wk) if tail_first else wk) * WAGON_GAP_M))
+			for wk: int in range(CARAVAN_WAGONS):
+				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((CARAVAN_WAGONS - 1 - wk) if tail_first else wk) * WAGON_GAP_M))
 			cv["moving"] = lead_d < vtot - 0.05          # (come to its way's end, it stands until it is parked)
 		elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
 			var pt: float = float(cv.get("park_t", vt1))
@@ -7076,10 +7311,33 @@ func _sync_single_storage_container(st_idx: int, viewer_pos: Vector3) -> void:
 	var node_c: Node3D = entry.get("node", null) as Node3D
 	if node_c == null:
 		return
-	var items_map: Dictionary = _get_container_live_items(entry)
 	var is_sel: bool = (_selected_storage_idx == st_idx)
 	var near_open: bool = bool(entry["always_open"]) and (entry["pos"] as Vector3).distance_to(viewer_pos) <= 105.0
+	if int(entry.get("sec_count", 0)) > 0:
+		item_catalog.call("sync_container_loads", node_c, _bay_loads(entry), is_sel or near_open)
+		return
+	var items_map: Dictionary = _get_container_live_items(entry)
 	item_catalog.call("sync_container_contents", node_c, items_map, is_sel or near_open)
+
+
+## a bay's loads for drawing: by container, by section, [good, kg, the most kg the section takes of it]
+func _bay_loads(entry: Dictionary) -> Array:
+	var h: Dictionary = _place_hold(str(entry["place_id"]), str(entry["source_key"]))
+	var fill: Array = h["fill"] as Array
+	var secs: Array = ((((places[str(entry["place_id"])] as Dictionary)["sections"] as Dictionary)[str(entry["source_key"])]) as Array)
+	var out: Array = []
+	for u_i: int in range(maxi(1, int(entry["bay_count"]))):
+		out.append([])
+	for i: int in range(int(entry["sec_base"]), int(entry["sec_base"]) + int(entry["sec_count"])):
+		var sec: Dictionary = secs[i] as Dictionary
+		var f: Array = fill[i] as Array
+		var row: Array = out[int(sec["unit"])] as Array
+		while row.size() <= int(sec["sec"]):
+			row.append(["", 0.0])
+		var fg: String = str(f[0])
+		var u_kg: float = SkywatchItemCatalogScript.get_item_unit_kg(fg) if fg != "" else 0.0
+		row[int(sec["sec"])] = [fg, float(f[1]) * u_kg, _sec_cap_units(sec, fg) * u_kg if fg != "" else 0.0]
+	return out
 
 
 func _sync_all_storage_containers(viewer_pos: Vector3, force_all: bool) -> void:
@@ -7527,7 +7785,173 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 	return holder
 
 
-func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, max_u: float = 24.0) -> void:
+## a caravan's hold: CARAVAN_WAGONS x WAGON_SECTIONS sections, each {good, qty} (units)
+func _cv_load(cv: Dictionary) -> Array:
+	var ld: Array = cv.get("load", []) as Array
+	if ld.size() != CARAVAN_WAGONS * WAGON_SECTIONS:
+		ld = []
+		for i: int in range(CARAVAN_WAGONS * WAGON_SECTIONS):
+			ld.append({"good": "", "qty": 0.0})
+		cv["load"] = ld
+	return ld
+
+
+static func _wagon_sec_opts() -> Dictionary:
+	return {"bed": Vector2((WAGON_BED["bed"] as Vector2).x / float(WAGON_SECTIONS) - 0.04, (WAGON_BED["bed"] as Vector2).y), "height": float(WAGON_BED["height"])}
+
+
+## how many units of a good one wagon section takes: its share of the caravan's room and mass, and what its strip shows
+func _wagon_sec_cap(good_id: String) -> float:
+	var key: String = "wagon|%s" % good_id
+	if _sec_cap_cache.has(key):
+		return float(_sec_cap_cache[key])
+	var n: float = float(CARAVAN_WAGONS * WAGON_SECTIONS)
+	var u_kg: float = maxf(0.01, SkywatchItemCatalogScript.get_item_unit_kg(good_id))
+	var u_m3: float = maxf(1e-5, SkywatchItemCatalogScript.get_item_unit_m3(good_id))
+	var cap: float = minf(CARAVAN_CAP_KG / n / u_kg, CARAVAN_CAP_M3 / n / u_m3)
+	if item_catalog != null:
+		var o: Dictionary = _wagon_sec_opts()
+		cap = minf(cap, float(item_catalog.call("cargo_bed_kg", good_id, o["bed"], 1, float(o["height"]))) / u_kg)
+	cap = floorf(cap + 1e-6)
+	_sec_cap_cache[key] = cap
+	return cap
+
+
+func _cv_held(cv: Dictionary, good_id: String) -> float:
+	var t: float = 0.0
+	for sec: Dictionary in _cv_load(cv):
+		if str(sec["good"]) == good_id:
+			t += float(sec["qty"])
+	return t
+
+
+func _cv_room(cv: Dictionary, good_id: String) -> float:
+	var cap: float = _wagon_sec_cap(good_id)
+	var r: float = 0.0
+	for sec: Dictionary in _cv_load(cv):
+		if str(sec["good"]) == good_id:
+			r += cap - float(sec["qty"])
+		elif str(sec["good"]) == "":
+			r += cap
+	return maxf(0.0, r)
+
+
+## stow up to `want` units: topping up the sections that hold the good, then the empty ones; what it stowed
+func _cv_stow(cv: Dictionary, good_id: String, want: float) -> float:
+	var cap: float = _wagon_sec_cap(good_id)
+	var left: float = want
+	for pass_i: int in range(2):
+		for sec: Dictionary in _cv_load(cv):
+			if left <= 1e-6:
+				break
+			var mine: bool = str(sec["good"]) == good_id
+			if (pass_i == 0 and not mine) or (pass_i == 1 and str(sec["good"]) != ""):
+				continue
+			var t: float = minf(left, cap - float(sec["qty"]))
+			if t <= 1e-6:
+				continue
+			sec["good"] = good_id
+			sec["qty"] = float(sec["qty"]) + t
+			left -= t
+	return want - left
+
+
+## take up to `want` units out, the last sections first; what it took
+func _cv_take(cv: Dictionary, good_id: String, want: float) -> float:
+	var left: float = want
+	var ld: Array = _cv_load(cv)
+	for i: int in range(ld.size() - 1, -1, -1):
+		var sec: Dictionary = ld[i] as Dictionary
+		if left <= 1e-6:
+			break
+		if str(sec["good"]) != good_id:
+			continue
+		var t: float = minf(left, float(sec["qty"]))
+		sec["qty"] = float(sec["qty"]) - t
+		left -= t
+		if float(sec["qty"]) <= 1e-6:
+			sec["good"] = ""
+			sec["qty"] = 0.0
+	return want - left
+
+
+func _cv_base(cv: Dictionary, good_id: String) -> float:
+	return float((CARAVAN_IMPORTS.get(str(cv["convoy_kind"]), {}) as Dictionary).get(good_id, 0.0))
+
+
+## at home the caravan is loaded with its manifest, part by part of its stay, a part of each good in turn, as far as its
+## wagons take it (the news's quantity bias read quietly: it is counted when the goods are dealt)
+func _load_caravan_manifest(cv: Dictionary, vi: int) -> void:
+	cv["load"] = []
+	var parts: int = CARAVAN_EXCHANGES[vi % CARAVAN_EXCHANGES.size()]
+	var imp: Dictionary = CARAVAN_IMPORTS.get(str(cv["convoy_kind"]), {}) as Dictionary
+	for _p: int in range(parts):
+		for g: String in imp:
+			_cv_stow(cv, g, float(imp[g]) * float(_trade_bias(cv, g, "in")["qty"]))
+	cv["qty"] = _cv_held(cv, str(cv["good"]))
+
+
+## land a good from the caravan's hold: no more than it carries; what landed leaves the hold
+func _unload_caravan(cv: Dictionary, stores: Array, good_id: String, want_qty: float, max_city_stock: float = -1.0) -> float:
+	var w: float = minf(want_qty, _cv_held(cv, good_id))
+	if w <= 1e-6:
+		return 0.0
+	var landed: float = _land_import_across_stores(stores, good_id, w, max_city_stock)
+	var taken: float = _cv_take(cv, good_id, landed)
+	metrics["caravan_unmanifested"] = float(metrics.get("caravan_unmanifested", 0.0)) + maxf(0.0, landed - taken)
+	return landed
+
+
+## an export goes only into room the wagons have
+func _load_caravan(cv: Dictionary, stores: Array, good_id: String, want_qty: float, min_keep: float = 4.0) -> float:
+	var w: float = minf(want_qty, _cv_room(cv, good_id))
+	if w <= 1e-6:
+		return 0.0
+	var took: float = _book_export_from_stores(stores, good_id, w, min_keep)
+	_cv_stow(cv, good_id, took)
+	return took
+
+
+## draw a wagon's three sections, each its good's own parcels or pieces on its strip of the bed
+func _sync_wagon_load(veh_node: Node3D, cv: Dictionary, wagon_k: int) -> void:
+	if veh_node == null or item_catalog == null:
+		return
+	var chassis: Node3D = (veh_node.get_meta("chassis_node") as Node3D) if veh_node.has_meta("chassis_node") else null
+	var mount: Node3D = (chassis.get_node_or_null("CargoPropMount") if chassis != null else veh_node.get_node_or_null("CargoPropMount")) as Node3D
+	if mount == null:
+		return
+	var old: Node = mount.get_node_or_null("Cargo")
+	if old != null:
+		old.free()
+	var ld: Array = _cv_load(cv)
+	var o: Dictionary = _wagon_sec_opts()
+	var sec_w: float = (WAGON_BED["bed"] as Vector2).x / float(WAGON_SECTIONS)
+	var any: bool = false
+	for s_i: int in range(WAGON_SECTIONS):
+		var sec: Dictionary = ld[wagon_k * WAGON_SECTIONS + s_i] as Dictionary
+		var g: String = str(sec["good"])
+		var nm: String = "Cargo_s%d" % s_i
+		var cn: Node3D = mount.get_node_or_null(nm) as Node3D
+		if g == "" or float(sec["qty"]) <= 0.1:
+			if cn != null:
+				cn.free()
+			continue
+		any = true
+		var kg: float = float(sec["qty"]) * SkywatchItemCatalogScript.get_item_unit_kg(g)
+		if cn != null and str(cn.get_meta("krator_good", "")) != g:
+			cn.free()
+			cn = null
+		if cn == null:
+			cn = item_catalog.call("instantiate_cargo", g, kg, "", o) as Node3D
+			cn.name = nm
+			cn.position = Vector3((float(s_i) - float(WAGON_SECTIONS - 1) * 0.5) * sec_w, 0.0, 0.0)
+			mount.add_child(cn)
+		else:
+			item_catalog.call("sync_cargo", cn, kg)
+	mount.visible = any
+
+
+func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, wagon: bool = false) -> void:
 	if veh_node == null or item_catalog == null:
 		return
 	var chassis: Node3D = (veh_node.get_meta("chassis_node") as Node3D) if veh_node.has_meta("chassis_node") else null
@@ -7538,27 +7962,19 @@ func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, max
 		mount.visible = false
 		return
 	mount.visible = true
-	var fill_ratio: float = clampf(qty / maxf(1.0, max_u), 0.12, 1.0)
-	var want_parcels: int = clampi(int(ceilf(fill_ratio * 5.0)), 1, 5)
-	if bool(veh_node.get_meta("is_handcart", false)):
-		want_parcels = mini(want_parcels, 3)
-	var cur_sig: String = "%s|%d" % [good_id, want_parcels]
-	if str(mount.get_meta("cargo_sig", "")) != cur_sig:
-		for ch: Node in mount.get_children():
-			ch.free()
-		var offsets: Array[Vector3] = [
-			Vector3(0.0, 0.0, 0.0),
-			Vector3(-0.24, 0.0, 0.22),
-			Vector3(0.24, 0.0, -0.20),
-			Vector3(-0.20, 0.0, -0.24),
-			Vector3(0.04, 0.24, 0.02),
-		]
-		for pi_c: int in range(want_parcels):
-			var pnode: Node3D = item_catalog.call("instantiate_item_prop", good_id, 0.86 if want_parcels > 1 else 0.94) as Node3D
-			pnode.position = offsets[pi_c]
-			pnode.rotation.y = float(pi_c) * 0.65
-			mount.add_child(pnode)
-		mount.set_meta("cargo_sig", cur_sig)
+	# the load as the catalog draws an amount (godot/krator/CARGO.md): its real kilograms as full-size parcels (each holding
+	# what it holds), the pieces of a stack or a bin's heap, on the cart's own bed; never a smaller prop for a smaller load
+	var load_kg: float = qty * SkywatchItemCatalogScript.get_item_unit_kg(good_id)
+	var hand: bool = bool(veh_node.get_meta("is_handcart", false))
+	var cargo: Node3D = mount.get_node_or_null("Cargo") as Node3D
+	if cargo == null or str(cargo.get_meta("krator_good", "")) != good_id:
+		if cargo != null:
+			cargo.free()
+		cargo = item_catalog.call("instantiate_cargo", good_id, load_kg, "", cargo_bed_opts(hand, wagon)) as Node3D
+		cargo.name = "Cargo"
+		mount.add_child(cargo)
+	else:
+		item_catalog.call("sync_cargo", cargo, load_kg)
 
 
 func _build_embodiment_multimeshes() -> void:
@@ -7625,6 +8041,9 @@ func _build_embodiment_multimeshes() -> void:
 			# heavier than a weak one's (the beasts' carts keep the cart's own limit)
 			ct["puller_strength"] = drover_strength(ki)
 			ct["cap_kg"] = maxf(60.0, KInventory.pull_cap_kg(drover_strength(ki), CART_ROLLING) - HANDCART_TARE_KG)
+			# and only what its box holds: a hand cart is not a donkey cart's bed
+			ct["cap_m3"] = HANDCART_CAP_M3
+			ct["is_handcart"] = true
 		var c_rec: Dictionary = {
 			"id": str(ct["id"]),
 			"name": "%s (%s)" % [str(ct["name"]), str(ps[2])],
@@ -7641,26 +8060,41 @@ func _build_embodiment_multimeshes() -> void:
 			["nomad_camel_cart", 0, "Royal Subsidy Camel Cart", "bactrian-camel"],
 			["scyvoi_cart_supply", 0, "Crown Stipend & Folio Wagon", "yak"],
 			["scyvoi_cart_supply", 1, "Raja's Factor Camel Wagon", "bactrian-camel"],
+			["nomad_camel_cart", 1, "Subsidy Rice Camel Cart", "bactrian-camel"],
+			["scyvoi_cart_supply", 0, "Crown Salt & Tea Wagon", "yak"],
+			["hl_rus_cart", 0, "Subsidy Charcoal Cart", "donkey"],
 		],
 		[
 			["hl_rep_wagon", 0, "Roketstad Precision Optics Wagon", "yak"],
 			["fellgang_vardo_wagon", 0, "Ardent Instrument & Gear Vardo", "mule"],
 			["scyvoi_cart_supply", 1, "Cempu Bronze & Tool Supply Wagon", "yak"],
+			["hl_rep_wagon", 1, "Roketstad Parts Wagon", "mule"],
+			["scyvoi_cart_supply", 0, "Cempu Ingot Wagon", "yak"],
+			["hl_rus_cart", 0, "Guild Charcoal Cart", "donkey"],
 		],
 		[
 			["nomad_camel_cart", 1, "Outer-Wall Qiviut Pack Cart", "bactrian-camel"],
 			["hl_rus_cart", 0, "Boatmurder Alloy Salvage Cart", "donkey"],
 			["scyvoi_cart_supply", 0, "Sasquatch Border-Fair Wagon", "yak"],
+			["nomad_camel_cart", 0, "Outer-Wall Fireweed Pack Cart", "bactrian-camel"],
+			["hl_rus_cart", 0, "Frontier Salt Cart", "donkey"],
+			["scyvoi_cart_supply", 1, "Border Salvage Wagon", "yak"],
 		],
 		[
 			["nomad_camel_cart", 0, "Izani Spice & Tea Camel Cart", "bactrian-camel"],
 			["hl_rep_wagon", 1, "Two-Horns Cotton & Silk Wagon", "mule"],
 			["fellgang_vardo_wagon", 0, "Erewhon Factor Vardo", "mule"],
+			["nomad_camel_cart", 1, "Izani Rice Camel Cart", "bactrian-camel"],
+			["hl_rep_wagon", 0, "Two-Horns Spirits Wagon", "mule"],
+			["nomad_camel_cart", 0, "Izani Tea Camel Cart", "bactrian-camel"],
 		],
 		[
 			["scyvoi_cart_supply", 1, "Oidong Historian Folio Wagon", "yak"],
 			["hl_rus_cart", 0, "Taiga Birch-Tar & Amber Cart", "donkey"],
 			["nomad_camel_cart", 1, "High-Pass Placer-Gold Pack Cart", "bactrian-camel"],
+			["scyvoi_cart_supply", 0, "Oidong Paper Wagon", "yak"],
+			["hl_rus_cart", 0, "Taiga Tar Cart", "donkey"],
+			["nomad_camel_cart", 0, "High-Pass Amber Pack Cart", "bactrian-camel"],
 		],
 	]
 	for vi: int in range(caravans.size()):
@@ -8147,8 +8581,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				cyaw_c = float((cn.get_meta("wheeled") as Dictionary).get("yaw", cyaw_c))
 				fwd_c = Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
 				right_c = Vector3(-cos(cyaw_c), 0.0, sin(cyaw_c))
-			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)))) if str(ct["good"]) != "" else 16.0
-			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]), c_max_u)
+			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]))
 		var d_pos: Vector3
 		if is_hand:
 			d_pos = cpos + fwd_c * (1.24 if is_mv else 1.05) + right_c * (0.0 if is_mv else 0.55)
@@ -8194,16 +8627,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			continue
 		var is_cv_mv: bool = bool(cv["moving"])
 		var w_poses_v: Array = cv.get("wagon_poses", []) as Array
-		var wagon_goods: Array = ["rice", "palm_paper", "tea_leaves"]
-		if vi == 1:
-			wagon_goods = ["lens_blanks", "precision_parts", "bronze_ingots"]
-		elif vi == 2:
-			wagon_goods = ["qiviut_wool", "ancient_salvage", "ivanchai"]
-		elif vi == 3:
-			wagon_goods = ["tea_leaves", "cotton_bale", "spirits"]
-		elif vi == 4:
-			wagon_goods = ["birch_tar", "amber", "placer_gold"]
-		for wagon_k: int in range(3):
+		for wagon_k: int in range(CARAVAN_WAGONS):
 			var w_p: Vector3
 			var wyaw: float
 			if wagon_k < w_poses_v.size():
@@ -8220,8 +8644,9 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			if wagon_k < u_nodes.size() and u_nodes[wagon_k] is Node3D:
 				var wn := u_nodes[wagon_k] as Node3D
 				_step_vehicle_rig_and_beast(wn, w_p, wyaw, is_cv_mv, dt, viewer_pos)
-				var wg_show: String = str(cv["good"]) if str(cv["state"]) == "outbound" else str(wagon_goods[wagon_k])
-				_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]), 32.0)
+				_sync_wagon_load(wn, cv, wagon_k)
+			if wagon_k >= CARAVAN_ESCORTS:
+				continue
 			var escort_p: Vector3 = w_p + right_w * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_w * 1.55
 			escort_p.y = _snap_vehicle_ground_y(escort_p)
 			if use_rigged_caravaneers:
@@ -9841,7 +10266,14 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 	var cv: Dictionary = caravans[cv_idx]
 	var cg: String = str(cv["good"])
 	var cq: float = float(cv["qty"])
-	var mv: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume({cg: cq})
+	# the whole of what its wagons carry (its hold), for the bars; the lead cargo line is its main good
+	var held_all: Dictionary = {}
+	for sec_v: Variant in _cv_load(cv):
+		var sd: Dictionary = sec_v as Dictionary
+		if str(sd["good"]) != "":
+			held_all[str(sd["good"])] = float(held_all.get(str(sd["good"]), 0.0)) + float(sd["qty"])
+	var mv: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume(held_all)
+	var mv_lead: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume({cg: cq})
 	var depot_nm: String = str((places[str(cv["depot_id"])] as Dictionary)["name"]) if places.has(str(cv["depot_id"])) else str(cv["depot_id"])
 	var data: Dictionary = {
 		"kind": "object",
@@ -9854,7 +10286,7 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 			["Convoy State", str(cv["state"]).capitalize()],
 			["Depot", depot_nm],
 			["Escorts", str(cv.get("escort_roster", "Regional Pass Escorts"))],
-			["Lead Cargo", "%s (%.0f u · %.0f kg · %.2f m³)" % [str(GOOD_LABELS.get(cg, cg)), cq, float(mv["mass_kg"]), float(mv["vol_m3"])]],
+			["Lead Cargo", "%s (%.0f u · %.0f kg · %.2f m³)" % [str(GOOD_LABELS.get(cg, cg)), cq, float(mv_lead["mass_kg"]), float(mv_lead["vol_m3"])]],
 			["Vehicles", str(cv.get("unit_labels", "Camel Cart, Supply Wagon, Hawdaj"))],
 		],
 		"bars": [

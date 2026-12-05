@@ -4,10 +4,12 @@ extends Node
 ##   var thumbs := KItemThumbs.new(); add_child(thumbs)
 ##   rect.texture = thumbs.texture(id)      (at once: a plain tile of the item's kind; the picture replaces it in place
 ##                                           a few frames later, so nothing has to be bound again)
-## Each picture is the item's own model (KItems' `glb`) drawn once in a small viewport of its own and kept, in memory
-## and under user://item_thumbs. With no renderer (a headless test) the tiles stay.
+## Each picture is the item's own model (KItems' `glb`, or for an item with no model file one KItemModels draws in
+## GDScript) drawn once in a small viewport of its own and kept, in memory and under user://item_thumbs. With no renderer
+## (a headless test) the tiles stay.
 
 const KItems := preload("res://krator/items/kitems.gd")
+const KItemModels := preload("res://krator/items/kitem_models.gd")
 const SIZE := 112
 const CACHE_DIR := "user://item_thumbs"
 const MODEL_ROOT := "res://data/characters/"
@@ -32,7 +34,13 @@ static func model_path(id: String) -> String:
 	return glb if glb.begins_with("res://") else MODEL_ROOT + glb
 
 
-## the item's model, a fresh copy in metres as its file has it (null when it has none here)
+## the item has a model to draw: a glb, or one KItemModels builds
+static func has_model(id: String) -> bool:
+	return model_path(id) != "" or KItemModels.has(id)
+
+
+## the item's model, a fresh copy in metres as its file has it (null when it has none here). An item with no glb that
+## KItemModels draws takes that one
 static func model(id: String) -> Node3D:
 	if not _templates.has(id):
 		var path := model_path(id)
@@ -42,6 +50,8 @@ static func model(id: String) -> Node3D:
 			var st := GLTFState.new()
 			if doc.append_from_file(path, st) == OK:
 				node = doc.generate_scene(st) as Node3D
+		elif path == "" and KItemModels.has(id):
+			node = KItemModels.build(id)
 		_templates[id] = node
 	var tpl: Node3D = _templates[id]
 	return (tpl.duplicate() as Node3D) if tpl != null else null
@@ -121,7 +131,7 @@ func texture(id: String) -> Texture2D:
 		img = tile(id)
 	var t := ImageTexture.create_from_image(img)
 	_tex[id] = t
-	if can_render and not have and model_path(id) != "":
+	if can_render and not have and has_model(id):
 		_queue.append(id)
 	return t
 

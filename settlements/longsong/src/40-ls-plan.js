@@ -130,6 +130,9 @@ P.TRACK=[[-1500,-240],[-900,-250],[-560,-240],[-420,-200],[-330,-172],[-262,-170
 /* the bridge over the Bīruk al-Ghaym (2026-11-11: the river is ~112 m wide; 45's BRIDGE takes its true line and length
    from the river where it crosses x 0, nearest this z) */
 P.BRIDGE={x:0,z:-356,w:8,L:150,y:3,name:'The bridge of the Bīruk al-Ghaym (the Longsong river)'};
+// the Great Gate's approach, held clear of wild trees (P.plantable) from the gate's pylons out to the bridge's own clearing:
+// |x| < hx, z0 < z < z1; hx takes a cherry's crown (about 5 m) beyond the 19 m apron
+P.GATE_CLEAR={hx:25,z0:-290,z1:-195};
 P.TRACK_N=[[0,-440],[0,-520],[-200,-800],[-600,-1500]];   // north of the bridge, toward the valley's floor
 P.POND={x:-290,z:-235,r:52,y:-9.4,depth:3.2,name:'The Mirror of Longsong (the lotus pond)'};
 
@@ -493,7 +496,9 @@ P.plantable=function(x,z){
    if(z<26&&Math.abs(x)<80)return 0;for(const H of P.HERMITS){const hx=H.drawn?H.drawn.x:H.x;if(Math.abs(x-hx)<12&&Math.abs(z-H.z)<6)return 0;}return Z.zone==='top'?.35:1;}
   return 0;}
  if(P.trackD(x,z)<9)return 0;
- if(Math.abs(x)<19&&z>-224&&z<-195)return 0;   // keep the Great Gate's carved glyph pylons & forecourt apron clear of wild trees
+ // keep the Great Gate's carved glyph pylons, its forecourt apron and the approach out to the bridge clear of wild trees: the
+ // view out through the gate (a cherry rooted at (8, -229) hung its crown over the apron; P.GATE_CLEAR, the Godot test reads it)
+ if(Math.abs(x)<P.GATE_CLEAR.hx&&z>P.GATE_CLEAR.z0&&z<P.GATE_CLEAR.z1)return 0;
  if(Math.hypot(x-P.POND.x,z-P.POND.z)<P.POND.r+4)return 0;
  if(Math.abs(x-P.BRIDGE.x)<P.BRIDGE.w&&Math.abs(z-P.BRIDGE.z)<P.BRIDGE.L/2+6)return 0;
  // the kora outside the wall: a band clear round the rock (the pilgrims' path)

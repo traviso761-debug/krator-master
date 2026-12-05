@@ -210,6 +210,18 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 - **Glazed Tile, Masonry & Lacquer Surfaces (`M1`–`M4`):** Apply `hemi-oct8` + `mipVariance` specular AA (`v4_arrays_two_maps` / `v2_two_maps_oct8` in Godot; `8-bit` `xy8` smooth-surface promotion + `v3` arrays on Web) to Xanadu's glazed domes, Persian/Turkish tilework, carved timber, and lacquerware so curved specular highlights show zero 6-bit banding; enable `M3` planar POM on hero ashlar/brick walls and `M4` concave cavity + base grounding.
 - **Sultanate & Erewhon Interiors (`I1`–`I4`, Gate 5):** Export `interiors.json` v2 (`KROOMLIGHT.buildTable` + doorway `portals` + `vertexCornerAO`) for Erewhon and `kits/xanadu` interiors (`89y-xa-interiors.js`, `kits/interiors/sets/xanadu.js`), wire native Godot `KInteriorsLight` (`INDOOR_LAYER = 2` sun/sky mask, discrete room-table daylight/lamp bounce, room-gated `OmniLight3D` pool with 2 shadowed hero lamps, baked corner AO), and add a `xanadu` deterministic route + Gate 5 Sun-Leak Probe.
 
+## Ride along with the next Longsong / monastery export *(the coordinator, 2026-12-04)*
+
+- **The Great Gate's approach, clear of trees in Godot.** `settlements/longsong/src/40-ls-plan.js` now holds wild trees off
+  the gate's approach out to the bridge (`P.GATE_CLEAR`, tested by `node settlements/longsong/tests/test-gate-clear.js`), but
+  neither the page nor the monastery's Godot case (`godot/data/world-oidong-highrift/places/sq80bzd7ep-monastery`) is rebuilt:
+  a cherry at page (8, -229), a blossom at (0, -248) and a fir at (-15, -266) still stand in the view out of the gatehouse.
+  With the next export: run `python3 bake_interiors.py` in `settlements/longsong` first (`interiors-bake.json` is stale,
+  kit ab5eec620ee0 against 4df77fdeb9df: a rebuild without it drops the inlined interiors), rebuild the page,
+  `python3 tools/harness.py lock -- python3 openworld/oidong-highrift/tools/godot_case.py --only monastery`, then shoot
+  `oidong.tscn` from the gatehouse (eye about world (89.2, 2100.1, -161.6), looking along (0.479, 0, -0.878)) and check the
+  approach is clear.
+
 ## Ride along with the next all-builds rebuild
 
 - **The Sim master's settled JS rulings** (2026-12-04; the registry on `claude/sim-master-1203`: the ledger 9b719d949, the

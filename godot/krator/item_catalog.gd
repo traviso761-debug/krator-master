@@ -470,6 +470,142 @@ static var _char_prop_specs: Dictionary = {}   # prop_id -> Dictionary from prop
 static var _packaging_loaded: bool = false
 static var _packaging_parts: Dictionary = {}   # node_name ("Emblem_jimjam", etc.) -> Array[Dictionary {mesh, xform, mat}]
 static var _shared_default: KratorItemCatalog = null
+## how each cargo prop shows an amount (godot/krator/CARGO.md); written by the prop builders
+const CARGO_AMOUNTS_JSON := "res://data/props/trade/cargo_amounts.json"
+const CARGO_GAP := 0.02
+## the size a storage container's sample of each good is drawn at, whatever the amount
+const STORE_SAMPLE_SCALE := 0.72
+static var _cargo_rules: Dictionary = {}
+static var _cargo_rules_read: bool = false
+
+# The trade goods, by their canonical ids (openworld/trade-gemini.json `per_good`, 118; and the sim's own `cookingoil` and
+# `petroleum`), each to the cargo prop that carries it (res://data/props/trade/<prop>.glb). `fallback` is the generic
+# container drawn while a good's own prop is not built yet (the scope: MASTER-SCOPE-INDEX.md, "Unimplemented Trade Goods").
+# The oils are two goods: petroleum (the table's `oil`, "crude oil & petrol", a fuel) is the riveted naphtha drum,
+# cooking oil (a food: the sim split `oil` into `cookingoil` and `petroleum`, claude/sim-master-1203 7ac2954e4) the glazed
+# jar crate. godot/tools/build_trade_goods_wave.py builds the goods it lists; godot/tests/trade_goods_map_test.gd checks this.
+const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
+	"cordage": {"prop": "spinner_cord_cable_reel", "kg_m3": 500},
+	"paper": {"prop": "palm_paper_ream", "kg_m3": 700},
+	"cloth": {"prop": "kalamkari_cloth_bolt", "kg_m3": 450},
+	"cotton": {"prop": "cotton_bale", "kg_m3": 400},
+	"dried-fruit": {"prop": "date_dragonblood_fardel", "kg_m3": 700},
+	"reagent": {"prop": "korona_reagent_herb_bale", "kg_m3": 700},
+	"tea": {"prop": "tea_chest", "kg_m3": 350},
+	"cacao": {"prop": "throne_clove_cacao_fardel", "kg_m3": 550},
+	"incense": {"prop": "frankincense_resin_sack", "kg_m3": 500},
+	"spice-tropical": {"prop": "throne_clove_cacao_fardel", "kg_m3": 450},
+	"dye-tropical": {"prop": "bay_murex_royal_dye_amphora", "kg_m3": 600},
+	"spice-highland": {"prop": "saffron_lichen_dye_bale", "kg_m3": 200},
+	"dye-temperate": {"prop": "blitrit_purple_dye_vat_cask", "kg_m3": 600},
+	"pearls": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1500},
+	"wine": {"prop": "mepe_qvevri_wax_amphora", "kg_m3": 990},
+	"silk": {"prop": "spider_silk_hawser_reel", "kg_m3": 350},
+	"ria-amber": {"prop": "north_rim_amber_strongbox", "kg_m3": 700, "unit_kg": 1.0},
+	"frost-coral": {"prop": "frost_coral_brine_carboy", "kg_m3": 600, "unit_kg": 5.0},
+	"ranjrum": {"prop": "port_mira_ranjrum_cask_pallet", "kg_m3": 950},
+	"champagne": {"prop": "tone_champagne_urushi_case", "kg_m3": 990},
+	"qiviut": {"prop": "qiviut_fleece_bale", "kg_m3": 250},
+	"archaeotech": {"prop": "theodiga_deviser_artifact_crate", "kg_m3": 800, "unit_kg": 10.0},
+	"iron": {"prop": "iron_bloom_tally_bundle", "kg_m3": 4000},
+	"bronze": {"prop": "bronze_ingot_stack", "kg_m3": 4800},
+	"paktong": {"prop": "paktong_ingot_nephrite_cradle", "kg_m3": 5000},
+	"magnets": {"prop": "lodestone_cushioned_basket", "kg_m3": 3000},
+	"nickel": {"prop": "pycnandra_nickel_bioash_cask", "kg_m3": 4500},
+	"rare-earth": {"prop": "rare_earth_carboy_crate", "kg_m3": 2500},
+	"sulfur": {"prop": "sulfur_block_stack", "kg_m3": 1100},
+	"salt": {"prop": "salt_block", "kg_m3": 1200},
+	"saltpeter": {"prop": "mirabilis_hv_insulator_saltpeter_crate", "kg_m3": 1100},
+	"pitch-tar": {"prop": "bitumen_pitch_keg", "kg_m3": 1100},
+	"potash": {"prop": "farside_kelp_potash_coral_lime_barrel", "kg_m3": 1000},
+	"machine-wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 900},
+	"silver": {"prop": "zeijani_silbaru_silver_tuff_coffer", "kg_m3": 5000},
+	"gold": {"prop": "placer_gold_pouch", "kg_m3": 9000},
+	"gems": {"prop": "emerald_turquoise_ore_box", "kg_m3": 1800},
+	"scrap": {"prop": "ancient_salvage_crate", "kg_m3": 900},
+	"isle-spice": {"prop": "throne_wild_ranj_resin_fardel", "kg_m3": 450, "unit_kg": 20.0},
+	"electrics": {"prop": "electrics_dynamo_crate", "kg_m3": 800, "unit_kg": 30.0},
+	"fungal": {"prop": "zeijani_alecap_fungal_crock_rack", "kg_m3": 500, "unit_kg": 2.0},
+	"porcelain": {"prop": "lux_celadon_porcelain_jar_crate", "kg_m3": 250, "unit_kg": 1.2},
+	"superconductors": {"prop": "superconductor_cryo_case", "kg_m3": 1500, "unit_kg": 10.0},
+	"energy-cells": {"prop": "yusar_cybernetics_energy_cell_rack", "kg_m3": 1800, "unit_kg": 8.0},
+	"cybernetics": {"prop": "yusar_cybernetics_energy_cell_rack", "kg_m3": 500, "unit_kg": 2.0},
+	"books": {"prop": "chapterhouse_sutra_crate", "kg_m3": 550, "unit_kg": 1.5},
+	"lenses": {"prop": "crown_flint_lens_case", "kg_m3": 350, "unit_kg": 3.0},
+	"lung-salt": {"prop": "goldroot_bundle", "kg_m3": 1100},
+	"food": {"prop": "rice_sack", "kg_m3": 750},
+	"marble": {"prop": "voth_obsidian_marble_slab_cradle", "kg_m3": 2000},
+	"alabaster": {"prop": "jimjam_alabaster_onyx_tracery_crate", "kg_m3": 1600},
+	"nephrite-jade": {"prop": "nephrite_weregild_crate", "kg_m3": 2000},
+	"mounts": {"prop": "ironwood_arena_beast_cage", "kg_m3": 100, "unit_kg": 450.0, "moves": "walks"},
+	"oil": {"prop": "petroleum_naphtha_drum", "kg_m3": 850},
+	"petroleum": {"prop": "petroleum_naphtha_drum", "kg_m3": 850},
+	"cookingoil": {"prop": "cookingoil_jar_crate", "kg_m3": 920},
+	"ship-timber": {"prop": "naval_spar_ship_timber_cradle", "kg_m3": 600},
+	"coal": {"prop": "coal_hopper_barge_basket", "kg_m3": 830},
+	"fireclay": {"prop": "refractory_fireclay_crucible_crate", "kg_m3": 1200},
+	"alkali": {"prop": "catch_alkali_natron_keg", "kg_m3": 1100},
+	"timber": {"prop": "joinery_timber_plank_stack", "kg_m3": 550},
+	"peat": {"prop": "footfall_malting_peat_bale", "kg_m3": 400},
+	"copper": {"prop": "copper_ingot_oxhide_stack", "kg_m3": 5000},
+	"zinc": {"prop": "zinc_brass_spelter_bar_crate", "kg_m3": 4000},
+	"gunpowder": {"prop": "corned_gunpowder_hazard_keg", "kg_m3": 950},
+	"silica-sand": {"prop": "washed_silica_cullet_sack", "kg_m3": 1550},
+	"clay": {"prop": "potters_clay_pug_bale", "kg_m3": 1800},
+	"brick": {"prop": "jimjam_silt_brick_pallet", "kg_m3": 1600, "unit_kg": 3.2},
+	"tin": {"prop": "stamped_tin_pig_bundle", "kg_m3": 4500},
+	"sugar": {"prop": "cane_sugarloaf_manna_crate", "fallback": "container_slatted_crate", "kg_m3": 800},
+	"whiskey": {"prop": "charred_oak_whiskey_cask", "fallback": "container_banded_barrel", "kg_m3": 950},
+	"coffee": {"prop": "roasted_coffee_burlap_sack", "fallback": "container_corded_bale", "kg_m3": 550},
+	"rum": {"prop": "naval_molasses_rum_puncheon", "fallback": "container_banded_barrel", "kg_m3": 950},
+	"wool": {"prop": "highland_wool_fleece_bale", "fallback": "container_corded_bale", "kg_m3": 300},
+	"tobacco": {"prop": "cured_tobacco_leaf_hogshead", "fallback": "container_banded_barrel", "kg_m3": 300},
+	"scotch": {"prop": "footfall_peat_scotch_case", "fallback": "container_slatted_crate", "kg_m3": 950},
+	"hashish": {"prop": "dalab_pressed_hashish_box", "fallback": "container_treasury_coffer", "kg_m3": 900},
+	"beer": {"prop": "hopped_ale_pitched_tun", "fallback": "container_banded_barrel", "kg_m3": 1010},
+	"tequila": {"prop": "blue_agave_tequila_garrafon", "fallback": "container_slatted_crate", "kg_m3": 950},
+	"fruit": {"prop": "orchard_citrus_fruit_crate", "fallback": "container_larder_chest", "kg_m3": 450},
+	"sake": {"prop": "abyssal_saltrice_sake_cask", "fallback": "container_banded_barrel", "kg_m3": 1000},
+	"cigars": {"prop": "lacquered_cigar_humidor_chest", "fallback": "container_treasury_coffer", "kg_m3": 300},
+	"rubber": {"prop": "east_abyss_rubber_crepe_bale", "fallback": "container_corded_bale", "kg_m3": 950},
+	"mezcal": {"prop": "dasri_desert_mezcal_rack", "fallback": "container_slatted_crate", "kg_m3": 950},
+	"eggs": {"prop": "marsh_bird_egg_straw_crate", "fallback": "container_larder_chest", "kg_m3": 350},
+	"milk": {"prop": "sealed_dairy_milk_churns", "fallback": "container_banded_barrel", "kg_m3": 1030},
+	"medicine": {"prop": "apothecary_antiscurvy_chest", "fallback": "container_optic_strongbox", "kg_m3": 600},
+	"almanacs": {"prop": "jimjam_long_count_almanac_chest", "fallback": "container_optic_strongbox", "kg_m3": 550, "unit_kg": 1.0},
+	"fine-ceramics": {"prop": "jimjam_painted_kilnware_crate", "fallback": "container_slatted_crate", "kg_m3": 300, "unit_kg": 1.5},
+	"cheese": {"prop": "waxed_highland_cheese_rack", "fallback": "container_larder_chest", "kg_m3": 800},
+	"wormwick": {"prop": "wormwick_fungus_lacquer_caddy", "fallback": "container_optic_strongbox", "kg_m3": 300},
+	"goldwork": {"prop": "xanadu_goldwork_prayer_chest", "fallback": "container_treasury_coffer", "kg_m3": 900, "unit_kg": 5.0},
+	"furniture": {"prop": "knockdown_lacquered_joinery_crate", "fallback": "container_slatted_crate", "kg_m3": 120, "unit_kg": 40.0},
+	"glass": {"prop": "crown_glass_pane_and_bottle_crate", "fallback": "container_slatted_crate", "kg_m3": 600},
+	"plaid": {"prop": "talovolci_checked_plaid_bale", "fallback": "container_corded_bale", "kg_m3": 450, "unit_kg": 3.0},
+	"weapons": {"prop": "forged_arms_rack_crate", "fallback": "container_slatted_crate", "kg_m3": 450, "unit_kg": 2.5},
+	"clothes": {"prop": "tailored_garment_wardrobe_trunk", "fallback": "container_larder_chest", "kg_m3": 300},
+	"opium": {"prop": "xanadu_skypoppy_opium_chest", "fallback": "container_treasury_coffer", "kg_m3": 1100},
+	"armor": {"prop": "cuirass_and_helm_armory_crate", "fallback": "container_slatted_crate", "kg_m3": 600, "unit_kg": 25.0},
+	"cushion-wool": {"prop": "tiguantin_cushion_wool_bale", "fallback": "container_corded_bale", "kg_m3": 250},
+	"ivory": {"prop": "kimr_mammoth_ivory_horn_cradle", "fallback": "container_slatted_crate", "kg_m3": 900},
+	"abyss-lac": {"prop": "east_abyss_lac_amber_crate", "fallback": "container_optic_strongbox", "kg_m3": 700},
+	"ship-hulls": {"prop": "shipyard_hull_rib_keel_bundle", "fallback": "container_slatted_crate", "kg_m3": 150, "unit_kg": 25000.0, "moves": "afloat"},
+	"oversea-luxuries": {"prop": "farport_pelagic_monopoly_strongbox", "fallback": "container_treasury_coffer", "kg_m3": 500, "unit_kg": 3.0},
+	"firearms": {"prop": "roketstad_rifled_musket_chest", "fallback": "container_slatted_crate", "kg_m3": 400, "unit_kg": 4.5},
+	"scrapgoods": {"prop": "arcology_recycled_hardware_bin", "fallback": "container_slatted_crate", "kg_m3": 400, "unit_kg": 5.0},
+	"relics": {"prop": "ancient_relic_numbered_crate", "fallback": "container_optic_strongbox", "kg_m3": 600, "unit_kg": 8.0},
+	"ancient-alloys": {"prop": "ancient_memory_alloy_bar_case", "fallback": "container_optic_strongbox", "kg_m3": 3000},
+	"servomotors": {"prop": "rebuilt_high_torque_servo_crate", "fallback": "container_optic_strongbox", "kg_m3": 1500, "unit_kg": 12.0},
+	"power-relays": {"prop": "hv_power_relay_switch_rack", "fallback": "container_optic_strongbox", "kg_m3": 900, "unit_kg": 10.0},
+	"circuits": {"prop": "etched_logic_circuit_board_case", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 0.5},
+	"ancient-biogel": {"prop": "cryo_vault_ancient_biogel_crate", "fallback": "container_optic_strongbox", "kg_m3": 1000, "unit_kg": 2.0},
+	"photonic-opals": {"prop": "photonic_bandgap_opal_case", "fallback": "container_treasury_coffer", "kg_m3": 1800},
+	"mech-parts": {"prop": "forgemaster_mech_joint_pallet", "fallback": "container_slatted_crate", "kg_m3": 900, "unit_kg": 25.0},
+	"ancient-sensors": {"prop": "ancient_lidar_sensor_head_case", "fallback": "container_optic_strongbox", "kg_m3": 500, "unit_kg": 4.0},
+	"microchips": {"prop": "ancient_ic_wafer_cassette_box", "fallback": "container_optic_strongbox", "kg_m3": 300, "unit_kg": 0.05},
+	"rockets": {"prop": "roketstad_spin_rocket_crate", "fallback": "container_slatted_crate", "kg_m3": 500, "unit_kg": 15.0},
+	"inferior-biogel": {"prop": "dalab_vat_biogel_carboy_crate", "fallback": "container_banded_barrel", "kg_m3": 1000},
+	"processor-cores": {"prop": "assembled_processor_core_case", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 0.5},
+	"genecraft": {"prop": "dalab_genecraft_coldchain_chest", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 1.0},
+}
 
 var vehicles_loader: RefCounted = null
 var mat_lib: RefCounted = null
@@ -498,6 +634,8 @@ static func clear_static_caches() -> void:
 	_packaging_loaded = false
 	_packaging_parts.clear()
 	_shared_default = null
+	_cargo_rules.clear()
+	_cargo_rules_read = false
 
 
 static func resolve_packaging_culture(raw_culture: String) -> String:
@@ -749,6 +887,334 @@ func instantiate_item_prop(id: String, scale_f: float = 1.0, culture: String = "
 	return root
 
 
+## the cargo prop a trade good is drawn as: its own when it is built, else its fallback container ("" for an id that is
+## not a trade good). A good's own prop that is not on disk yet falls back, so a caller never draws the grey placeholder
+static func good_prop_id(good: String) -> String:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	if e.is_empty():
+		return ""
+	var own := str(e["prop"])
+	if has_trade_glb(own):
+		return own
+	return str(e.get("fallback", own))
+
+
+## a trade prop's .glb is on disk and not a Git LFS pointer (the catalog reads it with GLTFDocument, not the importer)
+static func has_trade_glb(prop: String) -> bool:
+	var p := "%s/%s.glb" % [TRADE_PROPS_DIR, prop]
+	return FileAccess.file_exists(p) and not KratorGalleryNav.is_lfs_pointer(p)
+
+
+## true when the good's own prop is built (not drawn by its fallback container)
+static func good_has_own_prop(good: String) -> bool:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	return not e.is_empty() and good_prop_id(good) == str(e["prop"])
+
+
+## a trade good's cargo prop, by its canonical id ("coal", "cookingoil", "petroleum", "ship-timber"), branded for
+## `culture` as instantiate_item_prop brands any parcel; null for an id that is not a trade good
+func instantiate_good(good: String, culture: String = "", scale_f: float = 1.0) -> Node3D:
+	var pid := good_prop_id(good)
+	if pid == "":
+		return null
+	var n := instantiate_item_prop(pid, scale_f, culture)
+	n.set_meta("krator_good", good)
+	return n
+
+
+# ---------------------------------------------------------------- an amount of a good (godot/krator/CARGO.md)
+# Goods are real: a good is a mass with a packed density, and what holds it has a real capacity. An amount (kg) is drawn
+# as units laid on a bed (a cart's floor, a pallet spot, a stall), each unit full size and holding what it really holds;
+# how a unit shows part of itself is its prop's mode in cargo_amounts.json:
+#   parcels  (a prop not listed, or listed so) one whole prop: holds min(holds_kg, holds_m3 x the good's density)
+#   stack    a base and pieces at slots (ingots, planks, bricks): each piece is the good itself, piece_kg each
+#   storage  a bin and the heap in it (coal): holds its level-full room of the good; the last bin's heap stands lower
+# Nothing holds more than that: an amount the bed cannot take is drawn to the bed's limit and reported as an overflow,
+# which a sim must never make (cargo_bed_kg says what a bed takes). opts: "bed" Vector2 (W, D m; default room for 2 x 2
+# units), "layers" int (parcels stacked, default 1), "count" int (that many full units: a fixed deal; kg ignored).
+
+static func cargo_rule(prop: String) -> Dictionary:
+	if not _cargo_rules_read:
+		_cargo_rules_read = true
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(CARGO_AMOUNTS_JSON)) if FileAccess.file_exists(CARGO_AMOUNTS_JSON) else null
+		if raw is Dictionary:
+			_cargo_rules = ((raw as Dictionary).get("props", {}) as Dictionary).duplicate(true)
+	var r: Dictionary = _cargo_rules.get(prop, {}) as Dictionary
+	var mode := str(r.get("mode", "parcels"))
+	if mode in ["stack", "storage"] and _cargo_parts_built(r):
+		return r
+	# a parcel (or a stack or store whose parts are not built yet, drawn whole): keep what it holds, if it says
+	var out := {"mode": "parcels"}
+	for k: String in ["holds_m3", "holds_kg"]:
+		if r.has(k):
+			out[k] = r[k]
+	return out
+
+
+## the stack's or store's part props are all on disk (else the good is drawn as whole parcels)
+static func _cargo_parts_built(r: Dictionary) -> bool:
+	var names: Array = []
+	if str(r["mode"]) == "stack":
+		names = (r.get("pieces", []) as Array).duplicate()
+		if r.has("base"):
+			names.append(r["base"])
+	else:
+		names = [r.get("bin", ""), r.get("heap", "")]
+	for nm: Variant in names:
+		if not has_trade_glb(str(nm)):
+			return false
+	return not names.is_empty()
+
+
+## the prop that draws `id`, and the name its amount rule is kept under: an item this catalog's specs list draws as
+## itself (its spec's trade_glb), a trade good as good_prop_id, anything else as the id
+func cargo_prop_ids(id: String) -> Array:
+	if item_specs.has(id):
+		return [id, str((item_specs[id] as Dictionary).get("trade_glb", id))]
+	var pid := good_prop_id(id)
+	if pid != "":
+		return [pid, pid]
+	return [id, id]
+
+
+func cargo_mode(id: String) -> String:
+	return str(cargo_rule(str(cargo_prop_ids(id)[1]))["mode"])
+
+
+## the good's packed density (kg/m3): the goods map's, else its item spec's; 0 when nothing says (an error to fix)
+func good_density(id: String) -> float:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
+	if e.has("kg_m3"):
+		return float(e["kg_m3"])
+	var s: Dictionary = item_specs.get(id, {}) as Dictionary
+	return float(s.get("density_kg_m3", 0.0))
+
+
+## the mass of one of the good's units, for a good counted in units (a book, a bale of spice); 0 for a good sold by weight
+func good_unit_kg(id: String) -> float:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
+	if e.has("unit_kg"):
+		return float(e["unit_kg"])
+	return float((item_specs.get(id, {}) as Dictionary).get("unit_kg", 0.0)) if not e.is_empty() else 0.0
+
+
+## a good that is not cargo: it walks (mounts) or floats (hulls); it is led or launched, never packed
+static func good_moves(id: String) -> String:
+	return str((CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary).get("moves", ""))
+
+
+## what one unit of the good's prop holds, kg: {unit_kg (a whole unit), piece_kg (Array, a stack's slots in fill order)};
+## unit_kg 0 when nothing says what the prop holds (an error to fix: give the prop its holds)
+func cargo_holds(id: String) -> Dictionary:
+	var ids := cargo_prop_ids(id)
+	var rule := cargo_rule(str(ids[1]))
+	var mode := str(rule["mode"])
+	if mode == "stack":
+		var pk: Array = rule.get("piece_kg", []) as Array
+		var per: Array = []
+		var tot := 0.0
+		for sl: Variant in (rule["slots"] as Array):
+			var v := int((sl as Array)[4])
+			var kg := float(pk[v]) if v < pk.size() else 0.0
+			per.append(kg)
+			tot += kg
+		return {"unit_kg": tot, "piece_kg": per}
+	var dens := good_density(id)
+	var m3 := float(rule.get("holds_m3", 0.0))
+	var bear := float(rule.get("holds_kg", 0.0))
+	if m3 <= 0.0:
+		# a parcel the rules do not list: its container spec's room and strength (BASE_CONTAINER_SPECS), else the item
+		# spec's own unit (Skywatch: a stock unit is one parcel of the good)
+		for ck: String in container_specs:
+			var cs: Dictionary = container_specs[ck] as Dictionary
+			if str(cs.get("trade_glb", "")) == str(ids[1]) or ck == str(ids[1]):
+				m3 = float(cs.get("cap_m3", 0.0))
+				bear = float(cs.get("cap_kg", 0.0))
+				break
+	var held := 0.0
+	if m3 > 0.0 and dens > 0.0:
+		held = minf(bear if bear > 0.0 else INF, m3 * dens)
+	elif item_specs.has(id):
+		held = float((item_specs[id] as Dictionary).get("unit_kg", 0.0))
+	var uk := good_unit_kg(id)
+	if uk > 0.0 and held > 0.0:
+		held = floorf(held / uk + 1e-6) * uk
+	return {"unit_kg": held, "piece_kg": []}
+
+
+## the most of the good a bed takes (kg): its units laid as instantiate_cargo lays them, each holding what it holds
+## (`height`, the bed's load depth in metres, sets the layers of parcels when given)
+func cargo_bed_kg(id: String, bed: Vector2, layers: int = 1, height: float = 0.0) -> float:
+	var ids := cargo_prop_ids(id)
+	var mode := cargo_mode(id)
+	var o := {"bed": bed, "layers": layers}
+	if height > 0.0:
+		o["height"] = height
+	var lay := _cargo_layout(ids[0] if mode == "parcels" else str(ids[1]), mode, o)
+	return float(lay["cols"] * lay["rows"] * lay["layers"]) * float(cargo_holds(id)["unit_kg"])
+
+
+func instantiate_cargo(id: String, kg: float, culture: String = "", opts: Dictionary = {}) -> Node3D:
+	var root := Node3D.new()
+	root.name = ("Cargo_" + id).validate_node_name()
+	root.set_meta("krator_good", id)
+	root.set_meta("cargo_culture", culture)
+	root.set_meta("cargo_opts", opts.duplicate())
+	if good_moves(id) != "":
+		push_error("instantiate_cargo: %s %s, it is not cargo" % [id, good_moves(id)])
+		root.set_meta("cargo_error", "moves")
+		return root
+	sync_cargo(root, kg)
+	return root
+
+
+## redraw `node` (from instantiate_cargo) for a new amount (kg): units are rebuilt only when their count changes; a
+## store's heap follows every change
+func sync_cargo(node: Node3D, kg: float) -> void:
+	if node == null or str(node.get_meta("cargo_error", "")) == "moves":
+		return
+	var id := str(node.get_meta("krator_good", ""))
+	var opts: Dictionary = node.get_meta("cargo_opts", {}) as Dictionary
+	var ids := cargo_prop_ids(id)
+	var draw_id: String = ids[0]
+	var rule := cargo_rule(str(ids[1]))
+	var mode := str(rule["mode"])
+	var unit_id: String = draw_id if mode == "parcels" else str(rule.get("base", rule.get("bin", draw_id)))
+	var lay := _cargo_layout(draw_id if mode == "parcels" else str(ids[1]), mode, opts)
+	var cap_units: int = lay["cols"] * lay["rows"] * lay["layers"]
+	var holds := cargo_holds(id)
+	var unit_kg := float(holds["unit_kg"])
+	var piece_kg: Array = holds["piece_kg"] as Array
+	var per_unit: int = piece_kg.size() if mode == "stack" else 1
+	node.set_meta("cargo_kg", kg)
+	node.set_meta("cargo_unit_kg", unit_kg)
+	if node.has_meta("cargo_error"):
+		node.remove_meta("cargo_error")
+	if unit_kg <= 0.0 and not opts.has("count"):
+		push_error("instantiate_cargo: nothing says what %s's prop %s holds (cargo_amounts.json or its container spec)" % [id, ids[1]])
+		node.set_meta("cargo_error", "no holds")
+		return
+	# how much is drawn: whole units, and the last one's share (pieces of a stack, the heap of a store), never more than
+	# the bed takes: the rest is an overflow, reported
+	var units := 0
+	var last := 1.0
+	var last_pieces := per_unit
+	var drawn_kg := kg
+	if opts.has("count"):
+		units = maxi(0, int(opts["count"]))
+		drawn_kg = float(units) * unit_kg
+	elif kg > 1e-6:
+		drawn_kg = minf(kg, float(cap_units) * unit_kg)
+		if mode == "stack":
+			# pieces laid until their mass reaches the amount (a part piece is a whole piece: goods are not cut)
+			var left := drawn_kg
+			units = 0
+			while left > 1e-6 and units < cap_units:
+				units += 1
+				last_pieces = 0
+				for k in per_unit:
+					if left <= 1e-6:
+						break
+					left -= float(piece_kg[k])
+					last_pieces += 1
+		else:
+			units = clampi(ceili(drawn_kg / unit_kg - 1e-6), 1, cap_units)
+			last = clampf(drawn_kg / unit_kg - float(units - 1), 0.0, 1.0)
+	var over := maxf(0.0, kg - float(cap_units) * unit_kg) if not opts.has("count") else 0.0
+	node.set_meta("cargo_mode", mode)
+	node.set_meta("cargo_units", units)
+	node.set_meta("cargo_overflow_kg", over)
+	if over > 1e-3 and not bool(opts.get("packed", false)) and not bool(node.get_meta("cargo_overflow_said", false)):
+		node.set_meta("cargo_overflow_said", true)
+		push_warning("instantiate_cargo: %.1f kg of %s on a bed that takes %.1f kg: %.1f kg has nowhere to go" % [kg, id, float(cap_units) * unit_kg, over])
+	var sig := "%s|%s|%d|%d" % [draw_id, mode, units, last_pieces]
+	if str(node.get_meta("cargo_sig", "")) != sig:
+		for ch: Node in node.get_children():
+			ch.free()
+		var culture := str(node.get_meta("cargo_culture", ""))
+		for u in units:
+			var at: Vector3 = _cargo_unit_pos(lay, u)
+			var unit: Node3D
+			if mode == "parcels":
+				unit = instantiate_item_prop(draw_id, 1.0, culture)
+			else:
+				unit = Node3D.new()
+				var shell := instantiate_item_prop(unit_id, 1.0, culture) if (mode == "storage" or rule.has("base")) else null
+				if shell != null:
+					unit.add_child(shell)
+				if mode == "stack":
+					var n_p: int = per_unit if u < units - 1 else last_pieces
+					var slots: Array = rule["slots"] as Array
+					var pieces: Array = rule["pieces"] as Array
+					for k in n_p:
+						var sl: Array = slots[k] as Array
+						var pc := instantiate_item_prop(str(pieces[int(sl[4])]), 1.0, "none")
+						pc.position = Vector3(float(sl[0]), float(sl[1]), float(sl[2]))
+						pc.rotation.y = float(sl[3])
+						unit.add_child(pc)
+				else:
+					var heap := instantiate_item_prop(str(rule["heap"]), 1.0, "none")
+					heap.name = "Heap"
+					unit.add_child(heap)
+			unit.name = "Unit_%d" % u
+			unit.position = at
+			node.add_child(unit)
+		node.set_meta("cargo_sig", sig)
+	if mode == "storage":
+		# the heap stands at its share of the bin, scaled in height from the bin's floor (the bin itself never changes)
+		var floor_y := float(rule.get("floor", 0.0))
+		for u in units:
+			var heap_n := node.get_node_or_null("Unit_%d/Heap" % u) as Node3D
+			if heap_n != null:
+				var h := 1.0 if u < units - 1 else clampf(last, 0.12, 1.0)
+				heap_n.scale = Vector3(1.0, h, 1.0)
+				heap_n.position.y = floor_y * (1.0 - h)
+
+
+## a unit's footprint and the grid on the bed: {size: Vector3, cols, rows, layers}
+func _cargo_layout(prop: String, mode: String, opts: Dictionary) -> Dictionary:
+	var size := _cargo_unit_size(prop)
+	var bed: Vector2 = opts.get("bed", Vector2(2.0 * size.x + CARGO_GAP, 2.0 * size.z + CARGO_GAP)) as Vector2
+	var cols := maxi(1, floori((bed.x + CARGO_GAP) / (size.x + CARGO_GAP)))
+	var rows := maxi(1, floori((bed.y + CARGO_GAP) / (size.z + CARGO_GAP)))
+	# parcels and stacks (a pallet on a pallet) go in layers: as many as the bed's load depth (`height`, metres) takes,
+	# else `layers`; a store's open bins do not
+	var layers := 1
+	if mode == "parcels" or mode == "stack":
+		layers = maxi(1, floori((float(opts["height"]) + 1e-4) / maxf(0.01, size.y))) if opts.has("height") else maxi(1, int(opts.get("layers", 1)))
+	if opts.has("count"):
+		var c := int(opts["count"])
+		if c > cols * rows * layers:
+			cols = ceili(float(c) / float(rows * layers))
+	return {"size": size, "cols": cols, "rows": rows, "layers": layers}
+
+
+## where unit `u` stands: the bottom layer first, row by row from the back, centred on the bed
+static func _cargo_unit_pos(lay: Dictionary, u: int) -> Vector3:
+	var size: Vector3 = lay["size"]
+	var cols: int = lay["cols"]
+	var rows: int = lay["rows"]
+	var per_layer := cols * rows
+	var layer := u / per_layer
+	var r := (u % per_layer) / cols
+	var c := u % cols
+	return Vector3((float(c) - float(cols - 1) * 0.5) * (size.x + CARGO_GAP), float(layer) * size.y,
+		(float(r) - float(rows - 1) * 0.5) * (size.z + CARGO_GAP))
+
+
+## the full prop's size (W, H, D): the bounds of its parts (the whole stack or store, not the base)
+func _cargo_unit_size(prop: String) -> Vector3:
+	_ensure_any_parts(prop)
+	var box := AABB()
+	var first := true
+	for pv: Variant in (_item_mesh_cache.get(prop, []) as Array):
+		var pd: Dictionary = pv as Dictionary
+		var b: AABB = (pd["xform"] as Transform3D) * (pd["mesh"] as Mesh).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box.size if not first else Vector3(0.5, 0.4, 0.4)
+
+
 # Dynamically attaches or swaps modular cultural emblems, seals, and cordage flourishes onto any socketed parcel or container!
 static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -> int:
 	if target_node == null:
@@ -801,53 +1267,52 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 	return attached
 
 
-func instantiate_storage_container(container_kind: String, stored_items: Dictionary, contents_visible: bool = false, bay_count: int = 1, culture: String = "") -> Node3D:
+func instantiate_storage_container(container_kind: String, stored_items: Dictionary, contents_visible: bool = false, bay_count: int = 1, culture: String = "", stack: int = 0) -> Node3D:
 	if not _container_mesh_cache.has(container_kind):
 		_ensure_container_parts(container_kind)
 	var root := Node3D.new()
 	root.name = ("Storage_" + container_kind).validate_node_name()
-	var csz: Vector3 = (container_specs.get(container_kind, {}) as Dictionary).get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
+	var cspec: Dictionary = container_specs.get(container_kind, {}) as Dictionary
+	var csz: Vector3 = cspec.get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
 	var csockets: Dictionary = _container_socket_cache.get(container_kind, {}) as Dictionary
 
 	var shell := Node3D.new()
 	shell.name = "ContainerShell"
 	root.add_child(shell)
-	var vis_units: int = clampi(bay_count, 1, 3)
-	if vis_units >= 2:
-		var pal_bm := BoxMesh.new()
-		pal_bm.size = Vector3(csz.x * float(vis_units) * 0.94 + 0.16, 0.08, csz.z + 0.16)
-		var pal_mi := MeshInstance3D.new()
-		pal_mi.mesh = pal_bm
-		pal_mi.position = Vector3(0.0, 0.04, 0.0)
-		pal_mi.material_override = _mat("timber_dark", Color(0.32, 0.22, 0.14))
-		pal_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		pal_mi.visibility_range_end = 68.0
-		pal_mi.visibility_range_end_margin = 6.0
-		shell.add_child(pal_mi)
-	var lift_pal: float = 0.08 if vis_units >= 2 else 0.0
-	for ui: int in range(vis_units):
-		var ux: float = (float(ui) - float(vis_units - 1) * 0.5) * (csz.x * 0.96)
-		var u_off := Transform3D(Basis.IDENTITY, Vector3(ux, lift_pal, 0.0))
+	# every container the bay has is drawn (CARGO.md: a store holds only what its drawn containers hold): a grid along the
+	# bay's line, closed ones piled `stack` high, rows going back; each part of the container is one MultiMesh for the bay
+	var n_units: int = maxi(1, bay_count)
+	var st: int = stack if stack > 0 else int(cspec.get("stack", 1))
+	var grid: Array = storage_grid(csz, n_units, st)
+	root.set_meta("storage_grid", grid)
+	root.set_meta("storage_size", csz)
+	for pv: Variant in (_container_mesh_cache.get(container_kind, []) as Array):
+		var pd: Dictionary = pv as Dictionary
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pd["mesh"] as Mesh
+		mm.instance_count = n_units
+		for ui: int in range(n_units):
+			mm.set_instance_transform(ui, Transform3D(Basis.IDENTITY, grid[ui] as Vector3) * (pd["xform"] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		if pd.get("mat") != null:
+			mmi.material_override = pd["mat"] as Material
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 68.0
+		mmi.visibility_range_end_margin = 6.0
+		shell.add_child(mmi)
+	for ui: int in range(n_units):
 		var unit_node := Node3D.new()
 		unit_node.name = "ContainerUnit_%d" % ui
-		unit_node.transform = u_off
+		unit_node.position = grid[ui] as Vector3
 		shell.add_child(unit_node)
-		for pv: Variant in (_container_mesh_cache.get(container_kind, []) as Array):
-			var pd: Dictionary = pv as Dictionary
-			var mi := MeshInstance3D.new()
-			mi.mesh = pd["mesh"] as Mesh
-			mi.transform = pd["xform"] as Transform3D
-			if pd.get("mat") != null:
-				mi.material_override = pd["mat"] as Material
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_end = 68.0
-			mi.visibility_range_end_margin = 6.0
-			unit_node.add_child(mi)
 		for sk_name: String in csockets.keys():
 			var sn := Node3D.new()
 			sn.name = sk_name
 			sn.transform = csockets[sk_name] as Transform3D
 			unit_node.add_child(sn)
+	var lift_pal := 0.0
 
 	var eff_cult := resolve_packaging_culture(culture if culture != "" else default_culture)
 	if eff_cult == "" and not stored_items.is_empty():
@@ -865,6 +1330,7 @@ func instantiate_storage_container(container_kind: String, stored_items: Diction
 	contents.position = Vector3(0.0, lift_pal + csz.y * 0.62, 0.0)
 	root.add_child(contents)
 	root.set_meta("container_culture", eff_cult)
+	root.set_meta("container_kind", container_kind)
 	sync_container_contents(root, stored_items, contents_visible)
 	return root
 
@@ -898,16 +1364,122 @@ func sync_container_contents(container_node: Node3D, stored_items: Dictionary, c
 		var qty_f: float = float(stored_items.get(gid2, 0.0))
 		var prop_n: Node3D = existing.get(gid2, null) as Node3D
 		if prop_n == null:
-			prop_n = instantiate_item_prop(gid2, 0.72, cont_cult)
+			prop_n = instantiate_item_prop(gid2, STORE_SAMPLE_SCALE, cont_cult)
 			prop_n.set_meta("item_id", gid2)
 			contents.add_child(prop_n)
+		# a store's contents are a sample of each good it holds, all one size: how much is the store's to say (its panel),
+		# not the sample's (CARGO.md: a prop is never scaled to mean "less")
 		var ring_r: float = 0.0 if n_items == 1 else 0.18
 		var ang: float = TAU * float(idx) / float(maxi(1, n_items))
-		var stack_sc: float = clampf(0.62 + log(qty_f + 1.0) * 0.09, 0.62, 0.96)
 		prop_n.position = Vector3(cos(ang) * ring_r, 0.02 * float(idx % 2), sin(ang) * ring_r)
 		prop_n.rotation.y = ang * 0.5
-		prop_n.scale = Vector3.ONE * stack_sc
+		prop_n.scale = Vector3.ONE * STORE_SAMPLE_SCALE
 		prop_n.set_meta("qty", qty_f)
+
+
+
+## where a bay's `n` containers stand (each one's foot, bay-local): in columns `stack` high, at most `cols` columns along
+## the bay's line (x) centred on its origin, further rows behind (+z). An open container is never stacked
+static func storage_grid(size: Vector3, n: int, stack: int = 1, cols: int = 4) -> Array:
+	var per_col := maxi(1, stack)
+	var ncols := clampi(ceili(float(n) / float(per_col)), 1, maxi(1, cols))
+	var out: Array = []
+	for i in n:
+		var col_i := (i / per_col) % ncols
+		var row := (i / per_col) / ncols
+		out.append(Vector3((float(col_i) - float(ncols - 1) * 0.5) * (size.x + 0.06), float(i % per_col) * size.y,
+			float(row) * (size.z + 0.10)))
+	return out
+
+
+## a container's sections: the strips of its floor that keep goods apart, each {x, bed (W, D), height, share}
+func storage_sections(container_kind: String) -> Array:
+	var cspec: Dictionary = container_specs.get(container_kind, {}) as Dictionary
+	var csz: Vector3 = cspec.get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
+	var n := maxi(1, int(cspec.get("sections", 1)))
+	var inner := Vector2(csz.x * 0.86, csz.z * 0.84)
+	var out: Array = []
+	for k in n:
+		out.append({"x": (float(k) - float(n - 1) * 0.5) * inner.x / float(n), "bed": Vector2(inner.x / float(n) - 0.02, inner.y),
+			"height": csz.y * 0.8, "share": 1.0 / float(n)})
+	return out
+
+
+## draw what each container of a bay holds (`loads[unit]` = Array of [good, kg] by section, "" for an empty one) as the
+## goods themselves (instantiate_cargo) on each section's floor; a unit redrawn only when its goods change. The load is
+## bounded by the container (its room at the good's density, its strength: the sim's own sections); inside it the
+## parcels are drawn `packed`: as many as the floor and depth lay, the container's packing past that not drawn
+## piece by piece and not an overflow
+func sync_container_loads(container_node: Node3D, loads: Array, contents_visible: bool) -> void:
+	if container_node == null:
+		return
+	var contents := container_node.get_node_or_null("StoredContents") as Node3D
+	if contents == null:
+		return
+	contents.position = Vector3.ZERO
+	contents.visible = contents_visible
+	if not contents_visible:
+		return
+	var kind := str(container_node.get_meta("container_kind", ""))
+	var secs := storage_sections(kind)
+	var grid: Array = container_node.get_meta("storage_grid", []) as Array
+	var cult := str(container_node.get_meta("container_culture", ""))
+	var bulk := bool((container_specs.get(kind, {}) as Dictionary).get("bulk", false))
+	var keep: Dictionary = {}
+	for ui in mini(loads.size(), grid.size()):
+		var row: Array = loads[ui] as Array
+		for si in mini(row.size(), secs.size()):
+			var gk: Array = row[si] as Array
+			var good := str(gk[0])
+			if good == "" or float(gk[1]) <= 1e-6:
+				continue
+			var nm := "Load_%d_%d" % [ui, si]
+			keep[nm] = true
+			var sec: Dictionary = secs[si] as Dictionary
+			var ld := contents.get_node_or_null(nm) as Node3D
+			if ld != null and str(ld.get_meta("krator_good", "")) != good:
+				ld.free()
+				ld = null
+			if bulk:
+				# loose in a bin: a heap of the good at its share of what the section takes, from the floor
+				var frac := clampf(float(gk[1]) / maxf(1e-3, float(gk[2]) if gk.size() > 2 else float(gk[1])), 0.04, 1.0)
+				if ld == null:
+					ld = _bulk_heap(good, sec["bed"] as Vector2)
+					ld.name = nm
+					ld.set_meta("krator_good", good)
+					contents.add_child(ld)
+				ld.position = (grid[ui] as Vector3) + Vector3(float(sec["x"]), 0.06, 0.0)
+				ld.scale = Vector3(1.0, float(sec["height"]) * frac, 1.0)
+				ld.set_meta("cargo_kg", float(gk[1]))
+				continue
+			if ld == null:
+				ld = instantiate_cargo(good, float(gk[1]), cult, {"bed": sec["bed"], "height": sec["height"], "packed": true})
+				ld.name = nm
+				ld.position = (grid[ui] as Vector3) + Vector3(float(sec["x"]), 0.06, 0.0)
+				contents.add_child(ld)
+			else:
+				sync_cargo(ld, float(gk[1]))
+	for ch: Node in contents.get_children():
+		if not keep.has(str(ch.name)):
+			ch.free()
+
+
+## a heap of a loose good filling a section's floor, one metre high at scale 1 (scaled to its fill): its tint, linear
+func _bulk_heap(good: String, bed: Vector2) -> Node3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(bed.x, 1.0, bed.y)
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	var tint: Color = (item_specs.get(good, {}) as Dictionary).get("tint", Color(0.6, 0.55, 0.45)) as Color
+	m.albedo_color = tint.srgb_to_linear()
+	m.roughness = 0.95
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var root := Node3D.new()
+	mi.position = Vector3(0.0, 0.5, 0.0)
+	root.add_child(mi)
+	return root
 
 
 func _ensure_char_prop_parts(prop_id: String) -> void:

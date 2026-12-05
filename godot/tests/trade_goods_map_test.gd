@@ -1,0 +1,118 @@
+extends SceneTree
+## Every trade good resolves to a cargo prop (KratorItemCatalog.CANONICAL_TRADE_GOOD_MAP), headless:
+##   <godot> --headless --path godot --script res://tests/trade_goods_map_test.gd
+## The goods are openworld/trade-gemini.json's `per_good` (118) and the sim's `cookingoil` and `petroleum`. Each must draw
+## a trade .glb (its own, or its generic container while its own is not built), never the grey compound placeholder; the
+## goods godot/tools/build_trade_goods_wave.py builds must have their own, on the ground with their sockets; and the oils
+## stay two goods: petroleum (and the table's `oil`) the naphtha drum, cooking oil the jar crate. Negatives must fail.
+const WAVE_PY := "tools/build_trade_goods_wave.py"
+const SOCKETS := ["Socket_Emblem_Front", "Socket_Seal_Top", "Socket_Flourish_Tie"]
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	var M: Dictionary = KratorItemCatalog.CANONICAL_TRADE_GOOD_MAP
+	var cat := KratorItemCatalog.shared()
+	# 1. the canonical goods, all mapped
+	var tg_path := ProjectSettings.globalize_path("res://").path_join("../openworld/trade-gemini.json").simplify_path()
+	var tg: Variant = JSON.parse_string(FileAccess.get_file_as_string(tg_path))
+	var per: Dictionary = (tg as Dictionary).get("per_good", {}) if tg is Dictionary else {}
+	ok("openworld/trade-gemini.json read: 118 goods", per.size() == 118, "%d" % per.size())
+	var unmapped: Array = []
+	for g: String in per:
+		if not M.has(g):
+			unmapped.append(g)
+	for g: String in ["cookingoil", "petroleum"]:
+		if not M.has(g):
+			unmapped.append(g)
+	ok("every canonical good and the two oils is in the map", unmapped.is_empty(), ", ".join(unmapped))
+	var stray: Array = []
+	for g: String in M:
+		if not per.has(g) and not (g in ["cookingoil", "petroleum"]):
+			stray.append(g)
+	ok("the map names no good the table does not", stray.is_empty(), ", ".join(stray))
+	# 2. each draws a trade .glb, own or fallback; none the placeholder
+	var placeholder: Array = []
+	var own := 0
+	var falling: Array = []
+	for g: String in M:
+		var pid := KratorItemCatalog.good_prop_id(g)
+		if not KratorItemCatalog.has_trade_glb(pid):
+			placeholder.append("%s -> %s (no glb)" % [g, pid])
+			continue
+		var n := cat.instantiate_good(g)
+		if n == null or cat.get_item_source_kind(pid) != "trade_glb" or n.get_child_count() == 0:
+			placeholder.append("%s -> %s (%s)" % [g, pid, cat.get_item_source_kind(pid)])
+		if n != null:
+			n.free()
+		if KratorItemCatalog.good_has_own_prop(g):
+			own += 1
+		else:
+			falling.append(g)
+	ok("every good draws a trade .glb (none the compound placeholder)", placeholder.is_empty(), "; ".join(placeholder.slice(0, 6)))
+	print("  %d goods have their own prop; %d still drawn by a container: %s" % [own, falling.size(), ", ".join(falling)])
+	# 3. the wave's goods have their own prop, on the ground, centred, socketed
+	var wave := _wave_goods()
+	ok("the wave builder's goods read (%s)" % WAVE_PY, wave.size() >= 14, "%d" % wave.size())
+	for g: String in wave:
+		var want: String = wave[g]
+		var e: Dictionary = M.get(g, {})
+		ok("%s: mapped to the wave's prop %s" % [g, want], str(e.get("prop", "")) == want, str(e.get("prop", "")))
+		ok("%s: has its own prop" % g, KratorItemCatalog.good_has_own_prop(g))
+		var n := cat.instantiate_good(g, "none")
+		if n == null:
+			continue
+		var b := KAncientLauncher.bounds(n)
+		ok("%s: min y = 0 within 1 mm, centred within 2 mm" % g, absf(b.position.y) <= 0.001 and absf(b.get_center().x) <= 0.002 and absf(b.get_center().z) <= 0.002, "%s %s" % [b.position, b.get_center()])
+		ok("%s: within the cart-bed grid (0.32-0.62 x 0.22-0.52 m)" % g, maxf(b.size.x, b.size.z) <= 0.625 and maxf(b.size.x, b.size.z) >= 0.315 and b.size.y >= 0.215 and b.size.y <= 0.525, str(b.size))
+		var miss: Array = []
+		for s: String in SOCKETS:
+			if n.get_node_or_null(s) == null:
+				miss.append(s)
+		ok("%s: its three packaging sockets" % g, miss.is_empty(), ", ".join(miss))
+		n.free()
+	# 4. the oils: two goods, two props
+	ok("petroleum and the table's oil are the naphtha drum", KratorItemCatalog.good_prop_id("petroleum") == "petroleum_naphtha_drum" and KratorItemCatalog.good_prop_id("oil") == "petroleum_naphtha_drum")
+	ok("cooking oil is its own prop, not the petroleum's", _oils_apart(KratorItemCatalog.good_prop_id("cookingoil"), KratorItemCatalog.good_prop_id("petroleum")), KratorItemCatalog.good_prop_id("cookingoil"))
+	ok("NEG cooking oil drawn as the naphtha drum fails the oil check", not _oils_apart("petroleum_naphtha_drum", "petroleum_naphtha_drum"))
+	ok("NEG cooking oil left on a fallback container fails the oil check", not _oils_apart("container_banded_barrel", "petroleum_naphtha_drum"))
+	# negatives
+	ok("NEG an id that is not a trade good resolves to nothing", KratorItemCatalog.good_prop_id("no_such_good") == "" and cat.instantiate_good("no_such_good") == null)
+	var fb := ""
+	for g: String in M:
+		if (M[g] as Dictionary).has("fallback") and not KratorItemCatalog.good_has_own_prop(g):
+			fb = g
+			break
+	ok("NEG a good whose own prop is not built yet is drawn by its container, and says so", fb == "" or (KratorItemCatalog.good_prop_id(fb) == str(M[fb]["fallback"]) and not KratorItemCatalog.good_has_own_prop(fb)), fb)
+	KratorItemCatalog.clear_static_caches()
+	print("trade_goods_map_test: %d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+
+
+## cooking oil's prop is its own (built, not a container) and not the petroleum's
+func _oils_apart(cooking: String, petrol: String) -> bool:
+	return cooking != "" and cooking != petrol and not cooking.begins_with("container_") and KratorItemCatalog.has_trade_glb(cooking)
+
+
+## the wave builder's GOODS table: {good: prop}
+func _wave_goods() -> Dictionary:
+	var src := FileAccess.get_file_as_string("res://" + WAVE_PY)
+	var out := {}
+	var at := src.find("GOODS: Dict[str, str] = {")
+	if at < 0:
+		return out
+	var body := src.substr(at, src.find("}", at) - at)
+	var re := RegEx.new()
+	re.compile("\"([a-z0-9-]+)\": \"([a-z0-9_]+)\"")
+	for mt: RegExMatch in re.search_all(body):
+		out[mt.get_string(1)] = mt.get_string(2)
+	return out

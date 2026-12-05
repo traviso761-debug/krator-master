@@ -1,0 +1,746 @@
+{
+ "about": "What each cargo prop holds and how it shows an amount (godot/krator/CARGO.md). parcels: whole props, each holding min(holds_kg, holds_m3 x the good's kg_m3); stack: pieces at slots in fill order, each piece_kg of the good; storage: a bin holding holds_m3 up to holds_kg, its heap scaled in height from `floor`. A prop nothing here or in a container spec describes holds nothing, and instantiate_cargo says so.",
+ "props": {
+  "ancient_salvage_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.033,
+   "holds_kg": 60.0
+  },
+  "bronze_ingot_stack": {
+   "mode": "parcels",
+   "holds_m3": 0.012,
+   "holds_kg": 60.0
+  },
+  "catch_alkali_natron_keg": {
+   "mode": "parcels",
+   "holds_m3": 0.033,
+   "holds_kg": 60.0
+  },
+  "coal_hopper_barge_basket": {
+   "mode": "storage",
+   "bin": "coal_hopper_barge_basket__bin",
+   "heap": "coal_hopper_barge_basket__heap",
+   "floor": 0.02,
+   "holds_m3": 0.04177,
+   "holds_kg": 90.0
+  },
+  "cookingoil_jar_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.026,
+   "holds_kg": 40.0
+  },
+  "copper_ingot_oxhide_stack": {
+   "mode": "stack",
+   "pieces": [
+    "copper_ingot_oxhide_stack__piece"
+   ],
+   "slots": [
+    [
+     0.0,
+     0.048,
+     0.0,
+     -0.05,
+     0
+    ],
+    [
+     0.004,
+     0.078,
+     0.0,
+     0.05,
+     0
+    ],
+    [
+     0.0,
+     0.108,
+     0.0,
+     -0.05,
+     0
+    ],
+    [
+     0.004,
+     0.138,
+     0.0,
+     0.05,
+     0
+    ],
+    [
+     0.0,
+     0.168,
+     0.0,
+     -0.05,
+     0
+    ],
+    [
+     0.004,
+     0.198,
+     0.0,
+     0.05,
+     0
+    ]
+   ],
+   "piece_kg": [
+    22.475
+   ],
+   "base": "copper_ingot_oxhide_stack__base"
+  },
+  "corned_gunpowder_hazard_keg": {
+   "mode": "parcels",
+   "holds_m3": 0.024,
+   "holds_kg": 40.0
+  },
+  "cotton_bale": {
+   "mode": "parcels",
+   "holds_m3": 0.065,
+   "holds_kg": 60.0
+  },
+  "crown_flint_lens_case": {
+   "mode": "parcels",
+   "holds_m3": 0.02,
+   "holds_kg": 15.0
+  },
+  "footfall_malting_peat_bale": {
+   "mode": "stack",
+   "pieces": [
+    "footfall_malting_peat_bale__piece"
+   ],
+   "slots": [
+    [
+     0.00532,
+     0.03445,
+     -0.157,
+     0.0,
+     0
+    ],
+    [
+     0.00473,
+     0.03445,
+     -0.052,
+     0.0,
+     0
+    ],
+    [
+     0.0041,
+     0.03445,
+     0.053,
+     0.0,
+     0
+    ],
+    [
+     -0.00049,
+     0.03445,
+     0.158,
+     0.0,
+     0
+    ],
+    [
+     -0.157,
+     0.11145,
+     0.00271,
+     1.5708,
+     0
+    ],
+    [
+     -0.052,
+     0.11145,
+     0.00736,
+     1.5708,
+     0
+    ],
+    [
+     0.053,
+     0.11145,
+     0.0068,
+     1.5708,
+     0
+    ],
+    [
+     0.158,
+     0.11145,
+     0.00218,
+     1.5708,
+     0
+    ],
+    [
+     0.00613,
+     0.18845,
+     -0.157,
+     0.0,
+     0
+    ],
+    [
+     -0.0074,
+     0.18845,
+     -0.052,
+     0.0,
+     0
+    ],
+    [
+     -0.00785,
+     0.18845,
+     0.053,
+     0.0,
+     0
+    ],
+    [
+     -0.00121,
+     0.18845,
+     0.158,
+     0.0,
+     0
+    ],
+    [
+     -0.157,
+     0.26545,
+     -0.00583,
+     1.5708,
+     0
+    ],
+    [
+     -0.052,
+     0.26545,
+     -0.00468,
+     1.5708,
+     0
+    ],
+    [
+     0.053,
+     0.26545,
+     0.00185,
+     1.5708,
+     0
+    ],
+    [
+     0.158,
+     0.26545,
+     0.00414,
+     1.5708,
+     0
+    ]
+   ],
+   "piece_kg": [
+    1.26
+   ],
+   "base": "footfall_malting_peat_bale__base"
+  },
+  "goldroot_bundle": {
+   "mode": "parcels",
+   "holds_m3": 0.018,
+   "holds_kg": 30.0
+  },
+  "jimjam_silt_brick_pallet": {
+   "mode": "stack",
+   "pieces": [
+    "jimjam_silt_brick_pallet__piece",
+    "jimjam_silt_brick_pallet__piece1"
+   ],
+   "slots": [
+    [
+     -0.112,
+     0.05,
+     -0.1635,
+     0.0,
+     0
+    ],
+    [
+     -0.112,
+     0.05,
+     -0.0545,
+     0.0,
+     0
+    ],
+    [
+     -0.112,
+     0.05,
+     0.0545,
+     0.0,
+     0
+    ],
+    [
+     -0.112,
+     0.05,
+     0.1635,
+     0.0,
+     1
+    ],
+    [
+     0.112,
+     0.05,
+     -0.1635,
+     0.0,
+     0
+    ],
+    [
+     0.112,
+     0.05,
+     -0.0545,
+     0.0,
+     0
+    ],
+    [
+     0.112,
+     0.05,
+     0.0545,
+     0.0,
+     1
+    ],
+    [
+     0.112,
+     0.05,
+     0.1635,
+     0.0,
+     0
+    ],
+    [
+     -0.1635,
+     0.116,
+     -0.112,
+     1.5708,
+     0
+    ],
+    [
+     -0.0545,
+     0.116,
+     -0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.0545,
+     0.116,
+     -0.112,
+     1.5708,
+     1
+    ],
+    [
+     0.1635,
+     0.116,
+     -0.112,
+     1.5708,
+     1
+    ],
+    [
+     -0.1635,
+     0.116,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     -0.0545,
+     0.116,
+     0.112,
+     1.5708,
+     1
+    ],
+    [
+     0.0545,
+     0.116,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.1635,
+     0.116,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     -0.112,
+     0.182,
+     -0.1635,
+     0.0,
+     0
+    ],
+    [
+     -0.112,
+     0.182,
+     -0.0545,
+     0.0,
+     0
+    ],
+    [
+     -0.112,
+     0.182,
+     0.0545,
+     0.0,
+     1
+    ],
+    [
+     -0.112,
+     0.182,
+     0.1635,
+     0.0,
+     1
+    ],
+    [
+     0.112,
+     0.182,
+     -0.1635,
+     0.0,
+     0
+    ],
+    [
+     0.112,
+     0.182,
+     -0.0545,
+     0.0,
+     0
+    ],
+    [
+     0.112,
+     0.182,
+     0.0545,
+     0.0,
+     0
+    ],
+    [
+     0.112,
+     0.182,
+     0.1635,
+     0.0,
+     0
+    ],
+    [
+     -0.1635,
+     0.248,
+     -0.112,
+     1.5708,
+     1
+    ],
+    [
+     -0.0545,
+     0.248,
+     -0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.0545,
+     0.248,
+     -0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.1635,
+     0.248,
+     -0.112,
+     1.5708,
+     0
+    ],
+    [
+     -0.1635,
+     0.248,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     -0.0545,
+     0.248,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.0545,
+     0.248,
+     0.112,
+     1.5708,
+     0
+    ],
+    [
+     0.1635,
+     0.248,
+     0.112,
+     1.5708,
+     0
+    ]
+   ],
+   "piece_kg": [
+    2.578,
+    2.578
+   ],
+   "base": "jimjam_silt_brick_pallet__base"
+  },
+  "joinery_timber_plank_stack": {
+   "mode": "stack",
+   "pieces": [
+    "joinery_timber_plank_stack__piece",
+    "joinery_timber_plank_stack__piece1",
+    "joinery_timber_plank_stack__piece2"
+   ],
+   "slots": [
+    [
+     0.0,
+     0.03028,
+     -0.15,
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0.03028,
+     -0.05,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.03028,
+     0.05,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.03028,
+     0.15,
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0.11028,
+     -0.15,
+     0.0,
+     2
+    ],
+    [
+     0.0,
+     0.11028,
+     -0.05,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.11028,
+     0.05,
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0.11028,
+     0.15,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.19028,
+     -0.15,
+     0.0,
+     2
+    ],
+    [
+     0.0,
+     0.19028,
+     -0.05,
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0.19028,
+     0.05,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.19028,
+     0.15,
+     0.0,
+     0
+    ]
+   ],
+   "piece_kg": [
+    2.101,
+    2.06,
+    2.101
+   ],
+   "base": "joinery_timber_plank_stack__base"
+  },
+  "kalamkari_cloth_bolt": {
+   "mode": "parcels",
+   "holds_m3": 0.036,
+   "holds_kg": 40.0
+  },
+  "naval_spar_ship_timber_cradle": {
+   "mode": "stack",
+   "pieces": [
+    "naval_spar_ship_timber_cradle__piece"
+   ],
+   "slots": [
+    [
+     0.0,
+     0.07444,
+     -0.105,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.07444,
+     0.105,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.20244,
+     0.0,
+     3.14159,
+     0
+    ]
+   ],
+   "piece_kg": [
+    5.184
+   ],
+   "base": "naval_spar_ship_timber_cradle__base"
+  },
+  "north_rim_amber_strongbox": {
+   "mode": "parcels",
+   "holds_m3": 0.01,
+   "holds_kg": 20.0
+  },
+  "palm_paper_ream": {
+   "mode": "parcels",
+   "holds_m3": 0.022,
+   "holds_kg": 30.0
+  },
+  "placer_gold_pouch": {
+   "mode": "parcels",
+   "holds_m3": 0.0005,
+   "holds_kg": 5.0
+  },
+  "potters_clay_pug_bale": {
+   "mode": "parcels",
+   "holds_m3": 0.025,
+   "holds_kg": 60.0
+  },
+  "qiviut_fleece_bale": {
+   "mode": "parcels",
+   "holds_m3": 0.075,
+   "holds_kg": 40.0
+  },
+  "refractory_fireclay_crucible_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.014,
+   "holds_kg": 30.0
+  },
+  "rice_sack": {
+   "mode": "parcels",
+   "holds_m3": 0.055,
+   "holds_kg": 60.0
+  },
+  "stamped_tin_pig_bundle": {
+   "mode": "stack",
+   "pieces": [
+    "stamped_tin_pig_bundle__piece"
+   ],
+   "slots": [
+    [
+     0.0,
+     0.03,
+     -0.12,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.03,
+     -0.04,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.03,
+     0.04,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.03,
+     0.12,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.082,
+     -0.08,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.082,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.082,
+     0.08,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.134,
+     -0.12,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.134,
+     -0.04,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.134,
+     0.04,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.134,
+     0.12,
+     0.0,
+     0
+    ]
+   ],
+   "piece_kg": [
+    9.076
+   ],
+   "base": "stamped_tin_pig_bundle__base"
+  },
+  "throne_wild_ranj_resin_fardel": {
+   "mode": "parcels",
+   "holds_m3": 0.05,
+   "holds_kg": 40.0
+  },
+  "washed_silica_cullet_sack": {
+   "mode": "parcels",
+   "holds_m3": 0.024,
+   "holds_kg": 50.0
+  },
+  "zinc_brass_spelter_bar_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.02,
+   "holds_kg": 110.0
+  }
+ }
+}

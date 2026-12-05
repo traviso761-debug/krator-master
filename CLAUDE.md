@@ -67,6 +67,15 @@ Throne's stations (`python3 build.py --station <name>` in `biomes/throne`) and e
 on purpose and checked. A change that rebuilds every build (or most of them) takes the items parked in `TODO.md`, "Ride along with the
 next all-builds rebuild", with it.
 
+**Goods have real storage and logistics (owner, 2026-12-04; `godot/krator/CARGO.md`).** In every build, a good is a
+mass with a bulk density, and whatever holds it has a real capacity: a container holds what its volume and strength allow
+(`min(cap_kg, cap_m3 x density)`), a store holds what its containers and floor hold, a cart or ship what its bed, hold and
+draught allow. Nothing is abstracted into a box of infinite holding: no store, chest, bay or hold whose stock is not
+bounded by the containers drawn for it, and no prop scaled to mean "less". Draw an amount with
+`KratorItemCatalog.instantiate_cargo(good, kg, ...)`: it lays as many full-size units as the kilograms fill and reports an
+overflow (more than the bed holds) as an error the sim must not make. A new good gets its density; a new cargo prop
+declares what it holds (`cargo_amounts.json`).
+
 **Write code that is the same on every machine and in Godot.**
 - Every text-mode `open()` in a build.py names `encoding='utf-8'` (and `newline='\n'` when writing).
 - A path written into a page or a manifest uses `/`, never `os.sep` (`os.path.relpath(...).replace(os.sep, '/')`):

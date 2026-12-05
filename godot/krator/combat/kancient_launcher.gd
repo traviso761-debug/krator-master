@@ -51,7 +51,6 @@ const MATS := {
 }
 
 static var _mat_cache := {}
-static var _tex_cache := {}
 
 
 # ------------------------------------------------------------------ the launcher
@@ -59,7 +58,7 @@ static var _tex_cache := {}
 static func launcher() -> Node3D:
 	var root := Node3D.new()
 	root.name = "AncientLauncher"
-	var base := Mb.new()
+	var base := KProcMesh.new()
 	# the column: a bulb at its foot, a waist, a collar where the legs meet it, and a cup that holds the ball
 	base.lathe("white", [
 		Vector2(0.0, 0.47), Vector2(0.018, 0.48), Vector2(0.045, 0.52), Vector2(0.07, 0.58), Vector2(0.074, 0.6), Vector2(0.074, 0.72), Vector2(0.058, 0.8), Vector2(0.054, 0.86), Vector2(0.066, 0.93),
@@ -92,13 +91,13 @@ static func launcher() -> Node3D:
 			Vector2(0.0, 0.0), Vector2(0.088, 0.0), Vector2(0.088, 0.0), Vector2(0.094, 0.016), Vector2(0.07, 0.04),
 			Vector2(0.04, 0.062), Vector2(0.0, 0.064),
 		], 24, _y_up(p2 + Vector3(0.0, -0.05, 0.0) + d * 0.015), 1.0, 1.0, 2.0, true)
-	root.add_child(base.finish("Base"))
+	root.add_child(base.finish("Base", _mat))
 
 	var aim := Node3D.new()
 	aim.name = "Aim"
 	aim.position = Vector3(0.0, AIM_Y, 0.0)
 	root.add_child(aim)
-	var tb := Mb.new()
+	var tb := KProcMesh.new()
 	var ey := 0.92
 	var sn := 2.6
 	# the tube: belled at the mouth, slim, swelling at the cradle, tapering to the venturi; the bore lined dark
@@ -157,7 +156,7 @@ static func launcher() -> Node3D:
 		tb.sphere("bronze", 0.022, top + Vector3(0.0, -0.172, 0.061), 12)
 		tb.sphere("bronze", 0.021, top + Vector3(0.012 * s, 0.0, 0.0), 12)
 	tb.sphere("cyan", 0.009, Vector3(0.22, -0.2, 0.395), 10)
-	aim.add_child(tb.finish("Tube"))
+	aim.add_child(tb.finish("Tube", _mat))
 	var mz := Marker3D.new()
 	mz.name = "Muzzle"
 	mz.position = Vector3(0.0, 0.0, MUZZLE_Z)
@@ -191,7 +190,7 @@ const HAND_PROP := {
 static func handheld() -> Node3D:
 	var root := Node3D.new()
 	root.name = "AncientLauncherHand"
-	var m := Mb.new()
+	var m := KProcMesh.new()
 	var ey := 0.92
 	var sn := 2.6
 	var ax := Transform3D(Basis.IDENTITY, Vector3(0.0, H_AXIS_Y, 0.0))
@@ -256,7 +255,7 @@ static func handheld() -> Node3D:
 		[0.018, 0.024, 0.024, 0.018], 12)
 	m.ring("bronze", 0.0, 0.026, 0.215, 0.225, 14, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.046, 0.0)))
 	m.ring("bronze", 0.0, 0.026, 0.385, 0.395, 14, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.045, 0.0)))
-	root.add_child(m.finish("Body"))
+	root.add_child(m.finish("Body", _mat))
 	for mk: Array in [["Muzzle", Vector3(0.0, H_AXIS_Y, H_MUZZLE_Z)], ["Breech", Vector3(0.0, H_AXIS_Y, H_BREECH_Z)],
 			["GripL", Vector3(0.0, 0.045, 0.31)], ["Shoulder", Vector3(0.0, -0.014, -0.2)]]:
 		var k := Marker3D.new()
@@ -299,7 +298,7 @@ static func check_handheld(h: Node3D) -> Array:
 static func rocket() -> Node3D:
 	var root := Node3D.new()
 	root.name = "AncientRocket"
-	var m := Mb.new()
+	var m := KProcMesh.new()
 	var h := ROCKET_LEN * 0.5
 	var r := ROCKET_R
 	# the body: an ogive nose behind the seeker, a long body, a boat tail into the nozzle
@@ -324,7 +323,7 @@ static func rocket() -> Node3D:
 		var b := Basis(Vector3(0.0, 0.0, 1.0), a)
 		var lean := Basis(Vector3(1.0, 0.0, 0.0), -0.12)
 		m.box("whiteDk", Vector3(0.022, 0.005, 0.17), Transform3D(b * lean, b * Vector3(r + 0.008, 0.0, 0.0) + Vector3(0.0, 0.0, h - 0.13)))
-	root.add_child(m.finish("Body"))
+	root.add_child(m.finish("Body", _mat))
 	var ex := Marker3D.new()
 	ex.name = "Exhaust"
 	ex.position = Vector3(0.0, 0.0, h)
@@ -460,7 +459,7 @@ static func _mat(key: String) -> Material:
 	sm.metallic = float(spec[2])
 	sm.roughness = float(spec[3])
 	var lib := String(spec[0])
-	var alb := _tex(lib, "albedo") if lib != "" else null
+	var alb := KProcMesh.tex(lib, "albedo") if lib != "" else null
 	if alb != null:
 		# the library's albedo carries the surface's own colour; the palette colour tints it a little
 		sm.albedo_texture = alb
@@ -470,13 +469,13 @@ static func _mat(key: String) -> Material:
 		sm.albedo_color = Color(col.r / lum, col.g / lum, col.b / lum) * clampf(lum / lw, 0.0, 1.0) if key == "whiteDk" \
 			else (col * (3.5 if key == "scorch" else 2.2) if key in ["frame", "scorch", "rubber"] else Color(1.0, 0.985, 0.96))
 		sm.albedo_color.a = 1.0
-		var nt := _tex(lib, "normal")
+		var nt := KProcMesh.tex(lib, "normal")
 		if nt != null:
 			sm.normal_enabled = true
 			sm.normal_texture = nt
 			# the white panel map's seams are a vehicle's: on a part this small, softer
 			sm.normal_scale = 0.45 if key.begins_with("white") else 0.8
-		var rt := _tex(lib, "roughness")
+		var rt := KProcMesh.tex(lib, "roughness")
 		if rt != null:
 			sm.roughness_texture = rt
 			sm.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
@@ -501,35 +500,6 @@ static func _mat(key: String) -> Material:
 	return sm
 
 
-## a map of a library set (albedo | normal | roughness), or null where the image is missing or an LFS pointer
-static func _tex(lib: String, kind: String) -> Texture2D:
-	var k := lib + "/" + kind
-	if _tex_cache.has(k):
-		return _tex_cache[k]
-	var t: Texture2D = null
-	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + lib)
-	for ext: String in [".jpg", ".png"]:
-		var p := dir.path_join(kind + ext)
-		if not FileAccess.file_exists(p):
-			continue
-		var f := FileAccess.open(p, FileAccess.READ)
-		var big := f != null and f.get_length() > 2048
-		if f != null:
-			f.close()
-		if not big:
-			continue
-		var img := Image.load_from_file(p)
-		if img == null or img.is_empty():
-			continue
-		if kind == "normal":
-			img.convert(Image.FORMAT_RGB8)
-		img.generate_mipmaps()
-		t = ImageTexture.create_from_image(img)
-		break
-	_tex_cache[k] = t
-	return t
-
-
 # ------------------------------------------------------------------ geometry
 
 ## a profile's radius at z (its points in increasing z)
@@ -552,181 +522,3 @@ static func _basis_z(z: Vector3) -> Basis:
 	var up := Vector3.UP if absf(z.y) < 0.95 else Vector3.RIGHT
 	var x := up.cross(z).normalized()
 	return Basis(x, z.cross(x), z)
-
-
-## a mesh builder: triangles by material key, each wound clockwise round its normal
-class Mb:
-	var sts := {}
-
-	func _st(key: String) -> SurfaceTool:
-		if not sts.has(key):
-			var s := SurfaceTool.new()
-			s.begin(Mesh.PRIMITIVE_TRIANGLES)
-			sts[key] = s
-		return sts[key]
-
-	func tri(key: String, a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc: Vector3) -> void:
-		var cr := (b - a).cross(c - a)
-		if cr.length_squared() < 1e-14:
-			return
-		var s := _st(key)
-		if cr.dot(na + nb + nc) > 0.0:
-			s.set_normal(na)
-			s.add_vertex(a)
-			s.set_normal(nc)
-			s.add_vertex(c)
-			s.set_normal(nb)
-			s.add_vertex(b)
-		else:
-			s.set_normal(na)
-			s.add_vertex(a)
-			s.set_normal(nb)
-			s.add_vertex(b)
-			s.set_normal(nc)
-			s.add_vertex(c)
-
-	## a surface from rows of points (each row a loop round the axis); normals from the grid, flipped by `sgn`.
-	## A row repeated marks a hard edge: each copy takes its normal from its own side.
-	func grid(key: String, rows: Array, wrap_rows: bool, sgn: float) -> void:
-		var nr := rows.size()
-		var m: int = (rows[0] as PackedVector3Array).size()
-		var nrm: Array = []
-		for i in nr:
-			var row: PackedVector3Array = rows[i]
-			var out := PackedVector3Array()
-			out.resize(m)
-			var ip := (i - 1 + nr) % nr if wrap_rows else maxi(i - 1, 0)
-			var inx := (i + 1) % nr if wrap_rows else mini(i + 1, nr - 1)
-			if _same(rows[i], rows[inx]):
-				inx = i
-			if _same(rows[i], rows[ip]):
-				ip = i
-			for j in m:
-				var dt := row[(j + 1) % m] - row[(j - 1 + m) % m]
-				var ds := (rows[inx] as PackedVector3Array)[j] - (rows[ip] as PackedVector3Array)[j]
-				out[j] = (dt.cross(ds) * sgn).normalized()
-			nrm.append(out)
-		# a pole (a row shrunk to a point) takes the mean of its neighbour row's normals
-		for i in nr:
-			var row: PackedVector3Array = rows[i]
-			if row[0].distance_to(row[m / 2]) > 1e-6:
-				continue
-			var nb := i + 1 if i + 1 < nr and (rows[i + 1] as PackedVector3Array)[0].distance_to((rows[i + 1] as PackedVector3Array)[m / 2]) > 1e-6 else i - 1
-			if nb < 0 or nb >= nr:
-				continue
-			var acc := Vector3.ZERO
-			for v: Vector3 in nrm[nb]:
-				acc += v
-			var o := PackedVector3Array()
-			o.resize(m)
-			o.fill(acc.normalized())
-			nrm[i] = o
-		var last := nr if wrap_rows else nr - 1
-		for i in last:
-			var i2 := (i + 1) % nr
-			var r0: PackedVector3Array = rows[i]
-			var r1: PackedVector3Array = rows[i2]
-			var n0: PackedVector3Array = nrm[i]
-			var n1: PackedVector3Array = nrm[i2]
-			if _same(r0, r1):
-				continue
-			for j in m:
-				var j2 := (j + 1) % m
-				tri(key, r0[j], r1[j], r1[j2], n0[j], n1[j], n1[j2])
-				tri(key, r0[j], r1[j2], r0[j2], n0[j], n1[j2], n0[j2])
-
-	func _same(a: PackedVector3Array, b: PackedVector3Array) -> bool:
-		return a[0].distance_to(b[0]) < 1e-7 and a[a.size() / 2].distance_to(b[b.size() / 2]) < 1e-7
-
-	## a profile of (r, z) turned about Z on a superellipse section (half-widths r * ex, r * ey, exponent n), then
-	## placed by xf. Trace a solid's outside toward +z (its inside, if hollow, back toward -z); `closed` joins the last
-	## point to the first
-	func lathe(key: String, prof: Array, seg: int, xf: Transform3D, ex: float = 1.0, ey: float = 1.0, n: float = 2.0, closed: bool = false) -> void:
-		var rows: Array = []
-		for p: Vector2 in prof:
-			var row := PackedVector3Array()
-			for j in seg:
-				var th := TAU * float(j) / float(seg)
-				var c := cos(th)
-				var s := sin(th)
-				var x := signf(c) * pow(absf(c), 2.0 / n) * p.x * ex
-				var y := signf(s) * pow(absf(s), 2.0 / n) * p.x * ey
-				row.append(xf * Vector3(x, y, p.y))
-			rows.append(row)
-		if closed and not _same(rows[0], rows[rows.size() - 1]):
-			grid(key, rows, true, 1.0)
-		else:
-			grid(key, rows, false, 1.0)
-
-	## a band round Z from z0 to z1, r0 inside, r1 out (r0 = 0: a solid disc)
-	func ring(key: String, r0: float, r1: float, z0: float, z1: float, seg: int, xf: Transform3D, ex: float = 1.0, ey: float = 1.0, n: float = 2.0) -> void:
-		if r0 <= 0.0:
-			lathe(key, [Vector2(0.0, z0), Vector2(r1, z0), Vector2(r1, z0), Vector2(r1, z1), Vector2(r1, z1), Vector2(0.0, z1)], seg, xf, ex, ey, n, false)
-		else:
-			lathe(key, [Vector2(r0, z0), Vector2(r1, z0), Vector2(r1, z0), Vector2(r1, z1), Vector2(r1, z1), Vector2(r0, z1), Vector2(r0, z1), Vector2(r0, z0)], seg, xf, ex, ey, n, true)
-
-	func sphere(key: String, r: float, at: Vector3, seg: int, sc: Vector3 = Vector3.ONE) -> void:
-		var prof: Array = []
-		var k := seg / 2
-		for i in k + 1:
-			var a := PI * float(i) / float(k)
-			prof.append(Vector2(r * sin(a), -r * cos(a) * sc.z))
-		lathe(key, prof, seg, Transform3D(Basis.from_scale(Vector3(sc.x, sc.y, 1.0)), at), 1.0, 1.0, 2.0, false)
-
-	## a tube along a path of points, radius per point (its ends left open: bury them)
-	func sweep(key: String, pts: Array, rad: Array, seg: int) -> void:
-		var rows: Array = []
-		var nv := Vector3.ZERO
-		var tan0 := ((pts[1] as Vector3) - (pts[0] as Vector3)).normalized()
-		nv = (Vector3.UP if absf(tan0.y) < 0.9 else Vector3.RIGHT).cross(tan0).normalized()
-		for i in pts.size():
-			var a: Vector3 = pts[maxi(i - 1, 0)]
-			var b: Vector3 = pts[mini(i + 1, pts.size() - 1)]
-			var t := (b - a).normalized()
-			nv = (nv - t * nv.dot(t)).normalized()
-			var bv := t.cross(nv)
-			var row := PackedVector3Array()
-			for j in seg:
-				var th := TAU * float(j) / float(seg)
-				row.append((pts[i] as Vector3) + (nv * cos(th) + bv * sin(th)) * float(rad[i]))
-			rows.append(row)
-		# outward: test one vertex against its ring's centre
-		var r0: PackedVector3Array = rows[0]
-		var r1: PackedVector3Array = rows[1]
-		var test := (r0[1] - r0[r0.size() - 1]).cross(r1[0] - r0[0])
-		grid(key, rows, false, 1.0 if test.dot(r0[0] - (pts[0] as Vector3)) > 0.0 else -1.0)
-
-	## a box of `size` placed by xf
-	func box(key: String, size: Vector3, xf: Transform3D) -> void:
-		var h := size * 0.5
-		var faces := [
-			[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)], [Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)],
-			[Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)],
-			[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 1, 0)],
-		]
-		for f: Array in faces:
-			var nn: Vector3 = f[0]
-			var u: Vector3 = f[1]
-			var v: Vector3 = f[2]
-			var c := nn * h
-			var hu := u * h
-			var hv := v * h
-			var p := [c - hu - hv, c + hu - hv, c + hu + hv, c - hu + hv]
-			var wn := (xf.basis * nn).normalized()
-			var q: Array = []
-			for pp: Vector3 in p:
-				q.append(xf * pp)
-			tri(key, q[0], q[1], q[2], wn, wn, wn)
-			tri(key, q[0], q[2], q[3], wn, wn, wn)
-
-	func finish(nm: String) -> MeshInstance3D:
-		var mesh := ArrayMesh.new()
-		var keys := sts.keys()
-		keys.sort()
-		for k: String in keys:
-			(sts[k] as SurfaceTool).commit(mesh)
-			mesh.surface_set_material(mesh.get_surface_count() - 1, KAncientLauncher._mat(k))
-		var mi := MeshInstance3D.new()
-		mi.name = nm
-		mi.mesh = mesh
-		return mi
