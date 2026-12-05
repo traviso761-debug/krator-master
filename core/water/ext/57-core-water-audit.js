@@ -118,7 +118,7 @@
   const overlapAt=(A,x,z,g)=>{if(!wet(A,x,z,g))return;for(const B of ALL){if(B===A||!wet(B,x,z,g)||allowed(A,B,x,z))continue;const k=pair(A,B)+':'+Math.round(x/step)+','+Math.round(z/step);
     if(seen.has(k))continue;seen.add(k);add('overlap',A,x,z,Math.min(A.kind==='flow'?A.heightAt(x,z):lvl(A),B.kind==='flow'?B.heightAt(x,z):lvl(B))-g,B);}};
 
-  for(const S of RUN){
+  for(const S of(o.only==='junctions'?[]:RUN)){
    if(S.kind==='flow'){const P=S.pts,mg=S.ribbonOpt&&S.ribbonOpt.margin!=null?S.ribbonOpt.margin:W.PRESETS.flow?W.PRESETS.flow.margin:1.5;
     for(let i=1;i<P.length;i++)if(P[i].y>P[i-1].y+tol.rise)add('flow-rise',S,P[i].x,P[i].z,P[i].y-P[i-1].y);
     for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(L/step)),nx=L>0?-(b.z-a.z)/L:0,nz=L>0?(b.x-a.x)/L:0;
@@ -166,7 +166,134 @@
     if(worst>tol.curtain)add('fall-curtain',S,wx,wz,worst);
     if(S.plunge!==false&&W.plunge){const Pp=W.plunge(S),D=(W.drawn||[]).find(D=>D.S===S),r=o.plungeR&&o.plungeR[S.name]!=null?o.plungeR[S.name]:D&&D.plungeR!=null?D.plungeR:D&&!D.plunge?null:Pp.r*2.4;
      if(r!=null)for(let k=-1;k<8;k++){const a=k*Math.PI/4,x=Pp.x+(k<0?0:Math.cos(a)*.75*r),z=Pp.z+(k<0?0:Math.sin(a)*.75*r);if(!owner(S,x,z,null,false))add('fall-plunge',S,x,z,k<0?0:.75*r);}}}}
+  if(o.junctions)W.junctionRules(o,{ground,allowed,run:o.only==='junctions'?RUN:RUN.filter(S=>S.kind==='flow'),add});
   return out;};
+ W.auditJunctions=o=>W.audit(Object.assign({},o,{junctions:o&&o.junctions||true,only:'junctions'}));
+
+ // ---- river-water junctions (2026-12-04; opt-in: WATER.audit({junctions: true or {tol...}}), or WATER.auditJunctions(o) for these rules alone).
+ // From the owner's ranked trial of 50 raw junctions (20 biomes never water-tuned; 46 of 50 scored 5/10 or under): the faults that made a
+ // junction read wrong, measured from the records alone. A JUNCTION is where a flow's water meets another surface's (wet: it holds the point
+ // and its level is over the ground): its MOUTH (the flow's end inside it), its SOURCE (its start inside it) or a CROSSING (a run of its
+ // middle inside it); and a flow end with no water but another surface's within `reach` m (a near miss).
+ //   junction-gap      a flow's end stops short of water that lies within tol.reach (30 m), no fall drawn there (by: the gap, m; other)
+ //   junction-step     at the meeting line the flow's level is off the other water's by more than tol.step (1 m), no fall within
+ //                     tol.fallNear (10 m) + the flow's width (by: |the step|, m); and at a near miss, an end that stops over the water
+ //                     (a mouth above its level, a source below it) by more than tol.step: a drop with no fall
+ //   junction-overrun  the flow's ribbon runs on inside the other water, outside a keep fade, confluence or join, for more than
+ //                     max(tol.overrunMin 4 m, tol.overrun (4) x the wider ribbon) (by: m of it)
+ //   (tolerances from the trial's 50 pages, 2026-12-04: steps under 1 m and overruns under 4 widths were not seen as faults)
+ //   junction-shore    the other water's edge (a still or open surface) round the mouth is stepped: WATER.shoreSteps out to
+ //                     max(2 widths, tol.shoreR 30 m), window tol.shoreWindow (8 m); its largest step over tol.shore (.3 m; by: that, m).
+ //                     On the trial's pages: 12 of 14 stepped shores caught, 3 false of 15 (every lake drawn from a mask of 4-10 m cells
+ //                     read stepped). o.junctions.shore: false leaves it out. (WATER.edgeRoughness, one parabola over the edge, is kept
+ //                     as a measure, not a rule: it scored small round pools over stepped shores.)
+ //   junction-mask     the cause behind most stepped shores, read from the record alone: a flow meets an open surface drawn from a
+ //                     mask whose cells are tol.maskCell (4 m) or coarser (by: the cell, m). Remake the mask finer (2 m or under)
+ //                     round the mouth. On the trial: 11 of 14 stepped shores were at such masks, 2 of 15 smooth ones
+ // o.junctions.filter(S): which surfaces take part (a page passes the ones it draws: a hidden flood is no junction). o.junctions.step: the
+ // sampling along a flow (2 m). WATER.junctions(o) -> the junction records themselves [{flow, other, kind, at, s, x, z, y, w, dir, level,
+ // inside, gap?}] (flow and other are the surfaces), for a tool that frames or lists them.
+ const JTOL={reach:30,step:1,overrun:4,overrunMin:4,shore:.3,shoreWindow:8,shoreR:30,maskCell:4,fallNear:10};
+ const jLevel=(S,x,z)=>S.kind==='flow'?S.heightAt(x,z):S.kind==='open'?S.levelAt(0):S.level;
+ const jBox=S=>{if(S._jbox)return S._jbox;let b=null;
+  if(S.kind==='flow'){const mw=Math.max(...S.pts.map(p=>p.w||0));b=[1e18,1e18,-1e18,-1e18];for(const p of S.pts){b[0]=Math.min(b[0],p.x-mw);b[1]=Math.min(b[1],p.z-mw);b[2]=Math.max(b[2],p.x+mw);b[3]=Math.max(b[3],p.z+mw);}}
+  else if(S.kind==='still'){const P=polyOf(S);if(P)b=[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))];}
+  else if(S.kind==='open')b=S.bounds||(S.mask?[S.mask.x0,S.mask.z0,S.mask.x0+S.mask.cell*S.mask.nx,S.mask.z0+S.mask.cellZ*S.mask.nz]:null);
+  Object.defineProperty(S,'_jbox',{value:b,enumerable:false,writable:true,configurable:true});return b;};
+ const jWet=(S,x,z,ground)=>{const b=jBox(S);if(b&&(x<b[0]||z<b[1]||x>b[2]||z>b[3]))return false;if(!S.contains(x,z))return false;return!ground||jLevel(S,x,z)>ground(x,z);};
+ W.junctions=o=>{o=o||{};const J=o.junctions&&typeof o.junctions==='object'?o.junctions:{},ground=o.ground||null,tol=Object.assign({},JTOL,J.tol||{}),ds=J.step||2,
+   keep=J.filter||(()=>true),ALL=W.surfaces.filter(S=>(S.kind==='flow'||S.kind==='still'||S.kind==='open')&&keep(S)),flows=ALL.filter(S=>S.kind==='flow'&&S.pts.length>1),out=[];
+  const wet=(S,x,z)=>jWet(S,x,z,ground);
+  for(const F of flows){const Q=lineOf(F),n=Math.max(1,Math.ceil(Q.len/ds)),sam=[];
+   for(let k=0;k<=n;k++){const s=Q.len*k/n,p=Q.at(s);sam.push({s,x:p.x,z:p.z,y:p.y,w:p.w==null?4:p.w,dir:p.dir});}
+   const ends={start:false,end:false};
+   for(const B of ALL){if(B===F)continue;let i=0;
+    while(i<sam.length){if(!wet(B,sam[i].x,sam[i].z)){i++;continue;}let j=i;while(j+1<sam.length&&wet(B,sam[j+1].x,sam[j+1].z))j++;
+     /* the meeting line: bisect between the last dry sample and the first wet one (or the reverse at a source) */
+     const edgeS=(sa,sb)=>{let lo=sa,hi=sb;const inA=wet(B,Q.at(sa).x,Q.at(sa).z);for(let k=0;k<12;k++){const m=(lo+hi)/2,p=Q.at(m);if(wet(B,p.x,p.z)===inA)lo=m;else hi=m;}return(lo+hi)/2;};
+     const at=i===0&&j===sam.length-1?'inside':j===sam.length-1?'mouth':i===0?'source':'crossing';
+     const s=at==='mouth'||at==='crossing'?edgeS(sam[i-1].s,sam[i].s):at==='source'?edgeS(sam[j+1].s,sam[j].s):0;
+     const p=Q.at(s),w=p.w==null?4:p.w,inS=at==='source'?Math.max(0,s-ds*.5):Math.min(Q.len,s+Math.min(ds*.5,Math.max(.5,w/4)));const pi=Q.at(at==='inside'?0:inS);
+     out.push({flow:F,other:B,kind:B.kind,at,s,x:p.x,z:p.z,y:p.y,w,dir:p.dir,level:jLevel(B,pi.x,pi.z),i0:i,i1:j,
+      inside:at==='mouth'?Q.len-s:at==='source'?s:at==='crossing'?edgeS(sam[j].s,sam[j+1].s)-s:Q.len});
+     if(i===0)ends.start=true;if(j===sam.length-1)ends.end=true;i=j+1;}}
+   const mine=out.filter(j=>j.flow===F);
+   for(const e of['start','end']){if(ends[e])continue;const q=e==='start'?sam[0]:sam[sam.length-1];let hit=null;
+    /* an end past water the flow already crosses is an overrun, not a near miss */
+    if(mine.some(j=>Math.hypot(j.x-q.x,j.z-q.z)<=tol.reach+j.w))continue;
+    for(let r=1;r<=tol.reach&&!hit;r+=1)for(let a=0;a<24&&!hit;a++){const x=q.x+Math.cos(a/24*TAU0)*r,z=q.z+Math.sin(a/24*TAU0)*r;for(const B of ALL)if(B!==F&&wet(B,x,z)){hit={B,r,x,z};break;}}
+    if(hit)out.push({flow:F,other:hit.B,kind:hit.B.kind,at:e==='start'?'source':'mouth',near:true,gap:hit.r,s:e==='start'?0:Q.len,x:q.x,z:q.z,y:q.y,w:q.w,dir:q.dir,level:jLevel(hit.B,hit.x,hit.z),inside:0});}}
+  /* a tributary's mouth in its river is also a short crossing of the river through the tributary's end: keep the mouth */
+  return out.filter(j=>!(j.at==='crossing'&&j.kind==='flow'&&out.some(k=>k!==j&&k.flow===j.other&&k.other===j.flow&&k.at!=='crossing'&&Math.hypot(k.x-j.x,k.z-j.z)<Math.max(25,k.w*2))));};
+ const TAU0=Math.PI*2;
+ /* the stepped or faceted edge of B round (cx, cz): its exact crossings of a grid's edges (bisection) within R (2 widths, 12 m at least).
+    F's ribbon (and 1 m past it) is left out: the notch it makes is the mouth */
+ W.edgeRoughness=(B,F,cx,cz,w,ground,o)=>{o=o||{};const R=o.R||Math.max(2*w,12),h=Math.min(1.5,Math.max(.25,w/6)),n=Math.ceil(2*R/h),x0=cx-R,z0=cz-R,wet=(x,z)=>jWet(B,x,z,ground);
+  const inF=(x,z)=>{if(!F)return false;const q=F.nearest(x,z);return!!q&&q.d<=(q.a.w+(q.b.w-q.a.w)*q.u)/2+1;};
+  const G=new Uint8Array((n+1)*(n+1)),X=new Uint8Array((n+1)*(n+1));
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=x0+i*h,z=z0+j*h;G[j*(n+1)+i]=wet(x,z)?1:0;X[j*(n+1)+i]=inF(x,z)?1:0;}
+  const P=[],bis=(ax,az,bx,bz,va)=>{let lo=0,hi=1;for(let k=0;k<10;k++){const m=(lo+hi)/2;if((wet(ax+(bx-ax)*m,az+(bz-az)*m)?1:0)===va)lo=m;else hi=m;}const m=(lo+hi)/2;return[ax+(bx-ax)*m,az+(bz-az)*m];};
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=j*(n+1)+i,x=x0+i*h,z=z0+j*h;if(Math.hypot(x-cx,z-cz)>R)continue;
+   if(i<n&&G[k]!==G[k+1]&&!X[k]&&!X[k+1])P.push(bis(x,z,x+h,z,G[k]));
+   if(j<n&&G[k]!==G[k+n+1]&&!X[k]&&!X[k+n+1])P.push(bis(x,z,x,z+h,G[k]));}
+  if(P.length<8)return null;
+  /* one parabola through the whole edge near the mouth, in the edge's own frame: a shore smooth at the ribbon's scale fits it to a few cm,
+     a staircase of cells or a polygon's corner does not. -> the RMS residual (m) */
+  let mx=0,mz=0;for(const q of P){mx+=q[0];mz+=q[1];}mx/=P.length;mz/=P.length;let sxx=0,sxz=0,szz=0;for(const q of P){const a=q[0]-mx,b=q[1]-mz;sxx+=a*a;sxz+=a*b;szz+=b*b;}
+  const th=.5*Math.atan2(2*sxz,sxx-szz),tx=Math.cos(th),tz=Math.sin(th);
+  const S=[0,0,0,0,0],T=[0,0,0];for(const q of P){const a=q[0]-mx,b=q[1]-mz,u=a*tx+b*tz,v=-a*tz+b*tx;let up=1;for(let e=0;e<5;e++){S[e]+=up;if(e<3)T[e]+=v*up;up*=u;}}
+  const M=[[S[0],S[1],S[2]],[S[1],S[2],S[3]],[S[2],S[3],S[4]]],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),D=det(M);
+  if(Math.abs(D)<1e-9)return null;const c=[0,1,2].map(e=>det(M.map((row,ri)=>row.map((v,ci)=>ci===e?T[ri]:v)))/D);
+  let ss=0;for(const q of P){const a=q[0]-mx,b=q[1]-mz,u=a*tx+b*tz,v=-a*tz+b*tx,d=v-(c[0]+c[1]*u+c[2]*u*u);ss+=d*d;}return Math.sqrt(ss/P.length);};
+ /* the steps in B's edge round (cx, cz), in metres: the edge traced as ordered lines (marching squares on a grid of h, its crossings found by
+    bisection, F's ribbon and 1 m past it left out), resampled every h, and each point set against a local quadratic along the line over
+    o.window m (Savitzky-Golay: a curve's bend fits it, so a small round pool reads smooth; a staircase of cells, or a polygon's corner,
+    does not). -> {rms, p90, max (m), n (points measured), len (m of edge)}, or null with under 8 points. o.R (2 widths, 16 m at least),
+    o.h (w/8, .2 to 1 m), o.window (8 m) */
+ W.shoreSteps=(B,F,cx,cz,w,ground,o)=>{o=o||{};const R=o.R||Math.max(2*w,16),h=o.h||Math.min(1,Math.max(.2,w/8)),win=o.window||8,n=Math.ceil(2*R/h),N=n+1,x0=cx-R,z0=cz-R,
+   wet=(x,z)=>jWet(B,x,z,ground),inF=(x,z)=>{if(!F)return false;const q=F.nearest(x,z);return!!q&&q.d<=(q.a.w+(q.b.w-q.a.w)*q.u)/2+1;};
+  const G=new Uint8Array(N*N),X=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*h,z=z0+j*h;G[j*N+i]=wet(x,z)?1:0;X[j*N+i]=inF(x,z)?1:0;}
+  /* an edge's crossing: edge id 2k (k to k+1, along x) or 2k+1 (k to k+N, along z) */
+  const PT=new Map(),pt=id=>{let p=PT.get(id);if(p)return p;const k=id>>1,i=k%N,j=(k-i)/N,ax=x0+i*h,az=z0+j*h,bx=id&1?ax:ax+h,bz=id&1?az+h:az,va=G[k];
+   let lo=0,hi=1;for(let e=0;e<12;e++){const m=(lo+hi)/2;if((wet(ax+(bx-ax)*m,az+(bz-az)*m)?1:0)===va)lo=m;else hi=m;}const m=(lo+hi)/2;p=[ax+(bx-ax)*m,az+(bz-az)*m];PT.set(id,p);return p;};
+  const ADJ=new Map(),link=(a,b)=>{(ADJ.get(a)||ADJ.set(a,[]).get(a)).push(b);(ADJ.get(b)||ADJ.set(b,[]).get(b)).push(a);};
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*N+i,c=[k,k+1,k+N+1,k+N];if(c.some(q=>X[q])||Math.hypot(x0+(i+.5)*h-cx,z0+(j+.5)*h-cz)>R)continue;
+   const E=[2*k,2*(k+1)+1,2*(k+N),2*k+1],cut=[G[c[0]]!==G[c[1]],G[c[1]]!==G[c[2]],G[c[3]]!==G[c[2]],G[c[0]]!==G[c[3]]],on=[0,1,2,3].filter(e=>cut[e]);
+   if(on.length===2)link(E[on[0]],E[on[1]]);else if(on.length===4){link(E[0],E[1]);link(E[2],E[3]);}}
+  /* chains: open ones from their ends first, then loops */
+  const seen=new Set(),chains=[],walk=s=>{const C=[s];seen.add(s);let cur=s;for(;;){const nx=(ADJ.get(cur)||[]).find(q=>!seen.has(q));if(nx==null)break;seen.add(nx);C.push(nx);cur=nx;}return C.map(pt);};
+  for(const [id,a] of ADJ)if(a.length===1&&!seen.has(id))chains.push(walk(id));
+  for(const id of ADJ.keys())if(!seen.has(id))chains.push(walk(id));
+  const res=[];let len=0;const m=Math.max(2,Math.round(win/2/h));
+  for(const C of chains){
+   /* resample every h along the chain */
+   const P=[C[0]];let carry=0;for(let i=1;i<C.length;i++){const a=C[i-1],b=C[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);len+=L;let t=h-carry;
+    while(t<=L){P.push([a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L]);t+=h;}carry=L-(t-h);}
+   if(P.length<2*m+1)continue;
+   /* symmetric window: the quadratic's value at the centre is (S4 T0 - S2 T2) / (S0 S4 - S2^2) */
+   let S0=2*m+1,S2=0,S4=0;for(let k=-m;k<=m;k++){S2+=k*k;S4+=k*k*k*k;}const D=S0*S4-S2*S2;
+   for(let i=m;i<P.length-m;i++){let tx0=0,tx2=0,tz0=0,tz2=0;for(let k=-m;k<=m;k++){const p=P[i+k];tx0+=p[0];tx2+=k*k*p[0];tz0+=p[1];tz2+=k*k*p[1];}
+    const fx=(S4*tx0-S2*tx2)/D,fz=(S4*tz0-S2*tz2)/D;res.push(Math.hypot(P[i][0]-fx,P[i][1]-fz));}}
+  if(res.length<8)return null;const srt=res.slice().sort((a,b)=>a-b);
+  return{rms:Math.sqrt(res.reduce((s,v)=>s+v*v,0)/res.length),p90:srt[Math.floor(.9*(srt.length-1))],max:srt[srt.length-1],n:res.length,len};};
+ W.junctionRules=(o,C)=>{const J=o.junctions&&typeof o.junctions==='object'?o.junctions:{},tol=Object.assign({},JTOL,J.tol||{}),ground=C.ground,run=new Set(C.run);
+  const L=W.junctions(Object.assign({},o,{ground,junctions:J})).filter(j=>run.has(j.flow)||run.has(j.other));
+  const falls=W.surfaces.filter(S=>S.kind==='fall').map(S=>{const a=S.lip[0],b=S.lip[S.lip.length-1],pts=[[(a[0]+b[0])/2,(a[1]+b[1])/2]];if(W.plunge){const P=W.plunge(S);pts.push([P.x,P.z]);}if(S.foot)pts.push([S.foot[0],S.foot[1]]);return pts;});
+  const fallNear=(x,z,w)=>falls.some(P=>P.some(p=>Math.hypot(p[0]-x,p[1]-z)<=tol.fallNear+w));
+  for(const j of L){const F=j.flow,B=j.other,add=(rule,by)=>C.add(rule,F,j.x,j.z,by,B);
+   if(j.near){if(fallNear(j.x,j.z,j.w))continue;add('junction-gap',j.gap);
+    /* an end over the water it stops short of (a mouth above its level, a source below it): a drop with no fall either */
+    const d=j.at==='mouth'?j.y-j.level:j.level-j.y;if(d>tol.step)add('junction-step',d);continue;}
+   if(j.at!=='inside'&&Math.abs(j.y-j.level)>tol.step&&!fallNear(j.x,j.z,j.w))add('junction-step',Math.abs(j.y-j.level));
+   /* the ribbon's run inside B, its allowed part left out (a keep fade, a confluence, a join) */
+   const Q=lineOf(F),s0=j.at==='source'||j.at==='inside'?0:j.s,s1=j.at==='source'?j.s:j.at==='crossing'?j.s+j.inside:Q.len;let len=0;
+   for(let s=s0;s<s1;s+=1){const p=Q.at(Math.min(s1,s+.5));if(!C.allowed(F,B,p.x,p.z))len+=Math.min(1,s1-s);}
+   const bw=B.kind==='flow'?Math.max(...B.pts.map(p=>p.w||0)):0,lim=Math.max(tol.overrunMin,tol.overrun*Math.max(j.w,bw/2+j.w/2));
+   if(len>lim)add('junction-overrun',len);
+   if(B.kind==='open'&&B.mask){const c=Math.max(B.mask.cell,B.mask.cellZ==null?B.mask.cell:B.mask.cellZ);if(c>=tol.maskCell)add('junction-mask',c);}
+   if(J.shore!==false&&(B.kind==='still'||B.kind==='open')){const r=W.shoreSteps(B,F,j.x,j.z,j.w,ground,{window:tol.shoreWindow,R:Math.max(2*j.w,tol.shoreR)});
+    if(r&&r.max>tol.shore)add('junction-shore',r.max);}}};
  W.auditSummary=F=>{const M=new Map();for(const f of F){const k=f.rule+'|'+f.surface;let m=M.get(k);if(!m){m={rule:f.rule,surface:f.surface,n:0,by:-1e18,x:0,z:0};M.set(k,m);}m.n++;if(f.by>m.by){m.by=f.by;m.x=f.x;m.z=f.z;}}
   return[...M.values()].sort((a,b)=>b.by-a.by);};
 })();

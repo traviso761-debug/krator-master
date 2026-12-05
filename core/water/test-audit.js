@@ -133,6 +133,50 @@ const good=()=>{reset();return W.flow({name:'river',pts:line([0,20,40,60,80]),wi
  const f=W.audit({ground:G1}),f0=W.audit({ground:G1,drawn:false});delete global.KDRAWN;const f1=W.audit({ground:G1});
  ok('drawn ground: with KDRAWN registered the audit measures the ground drawn ('+rules(f)+' between x 30 and 50); drawn:false reads the ground as given; negative: without KDRAWN the clean channel stays clean',
   f.length>0&&f.every(r=>r.x>28&&r.x<52)&&f0.length===0,f1.length>0);}
+// river-water junctions (opt-in, 2026-12-04; the owner's trial of 50 raw junctions). A channel 8 m wide (bed 9 m, banks rising past
+// |z| 4) runs east into a lake at 9.6 m whose floor is 5 m from x 100; the ground round the lake's box stands at 30 m
+{const TAU=Math.PI*2,GJ=(x,z)=>x>=100?(Math.abs(z)<=200&&x<=400?5:30):9+bank(z),J=o=>W.auditJunctions(Object.assign({ground:GJ},o||{}));
+ const lake=mask=>W.open({name:'lake',level:9.6,swell:[],field:0,bounds:[100,-200,400,200],mask});
+ const chan=(x1,y,name)=>W.flow({name:name||'channel',pts:[[0,0,y==null?9.6:y],[x1,0,y==null?9.6:y]],width:8,speed:1});
+ const jr=F=>rules(F.filter(f=>f.rule.startsWith('junction')));
+ reset();lake();chan(104);const f0=J();
+ ok('junctions: a channel at the lake\'s level ending 4 m into it, the shore straight: no finding ('+jr(f0)+')',f0.length===0,false);
+ const jl=W.junctions({ground:GJ});
+ ok('WATER.junctions: one mouth, at the shore (x '+(jl[0]&&jl[0].x.toFixed(2))+'), the lake\'s level beside it',jl.length===1&&jl[0].at==='mouth'&&Math.abs(jl[0].x-100)<.05&&jl[0].level===9.6,false);
+ reset();lake();chan(85);const f1=J(),g=f1.find(f=>f.rule==='junction-gap');
+ ok('junction-gap: the channel stops 15 m short (by '+(g&&g.by)+', other '+(g&&g.other)+')',only(f1,'junction-gap')&&g.by>=14&&g.by<=16&&g.other==='lake',has(f0,'junction-gap'));
+ reset();lake();chan(60);W.flow({name:'far',pts:[[0,-300,30.6],[50,-300,30.6]],width:8});const f1b=J();
+ ok('junction-gap: an end with no water within 30 m is no junction',f1b.length===0,false);
+ reset();lake();chan(104,11.6);const f2=J(),st=f2.find(f=>f.rule==='junction-step');
+ reset();lake();chan(104,11.6);W.fall({name:'the step',lip:[[99,-4,11.6],[99,4,11.6]],dir:[1,0],speed:1,drop:2});const f2b=J();
+ ok('junction-step: the channel 2 m over the lake at the shore (by '+(st&&st.by.toFixed(2))+'); none where a fall is drawn there',st&&Math.abs(st.by-2)<.01&&!has(f2b,'junction-step'),has(f0,'junction-step'));
+ reset();lake();chan(160);const f3=J(),ov=f3.find(f=>f.rule==='junction-overrun');
+ reset();lake();const Fk=chan(160);W.drawFlow(Fk,{keep:(x,z)=>x<100?1:x<130?1-(x-100)/30:0});const f3b=J();
+ ok('junction-overrun: the ribbon runs on 60 m over the lake (by '+(ov&&ov.by)+'); none once drawFlow({keep}) fades it',ov&&Math.abs(ov.by-60)<1.5&&!has(f3b,'junction-overrun'),has(f0,'junction-overrun'));
+ /* a pool whose shore at the mouth is a staircase of 4 m steps; the same shore drawn straight passes */
+ const stairs=s=>{const P=[];for(let z=-40;z<40;z+=s){const x=125+.5*z;P.push([x,z],[x,z+s]);}P.push([200,40],[200,-40]);return P;};
+ reset();W.still({name:'pool',level:9.6,poly:stairs(4)});chan(131);const f4=J(),sh=f4.find(f=>f.rule==='junction-shore');
+ reset();W.still({name:'pool',level:9.6,poly:[[105,-40],[145,40],[200,40],[200,-40]]});chan(131);const f4b=J();
+ ok('junction-shore: a shore of 4 m steps at the mouth (by '+(sh&&sh.by.toFixed(2))+' m); drawn straight it passes ('+jr(f4b)+')',sh&&!has(f4b,'junction-shore'),false);
+ /* the mask behind the steps: a lake drawn from 8 m cells is flagged at the mouth, from 2 m cells it is not */
+ const mk8=c=>{const nx=Math.round(300/c),nz=Math.round(400/c);return{x0:100,z0:-200,cell:c,nx,nz,data:new Uint8Array(nx*nz).fill(255)};};
+ reset();lake(mk8(8));chan(104);const f6m=J();reset();lake(mk8(2));chan(104);const f6n=J();
+ ok('junction-mask: a lake masked in 8 m cells at the mouth ('+jr(f6m)+'); 2 m cells pass ('+jr(f6n)+')',has(f6m,'junction-mask')&&!has(f6n,'junction-mask'),false);
+ /* a curve is no step: a small round pool (the old one-parabola measure scored it over the stepped shores) and a big one pass */
+ const round=(r,cx)=>Array.from({length:96},(_,k)=>[cx+r*Math.cos(k/96*TAU),r*Math.sin(k/96*TAU)]);
+ reset();W.still({name:'pool',level:9.6,poly:round(8,112)});chan(108);const f5=J();
+ reset();W.still({name:'pool',level:9.6,poly:round(60,164)});chan(108);const f5b=J();
+ ok('junction-shore: round pools of 8 m and 60 m pass ('+jr(f5)+'; '+jr(f5b)+'); o.junctions.shore false leaves the rule out',!has(f5,'junction-shore')&&!has(f5b,'junction-shore')&&(reset(),W.still({name:'pool',level:9.6,poly:stairs(4)}),chan(131),!has(J({junctions:{shore:false}}),'junction-shore')),false);
+ /* a tributary into its river: at its level to the river's middle, clean; run 30 m past it, an overrun; inside a confluence, none */
+ const GT=(x,z)=>Math.min(9+bank(z),z<0?9+bank(x-100):99),mk=y1=>{reset();const R=W.flow({name:'river',pts:[[0,0,9.6],[200,0,9.6]],width:10}),T=W.flow({name:'trib',pts:[[100,-60,9.6],[100,y1,9.6]],width:8});return[R,T];};
+ mk(0);const t0=W.auditJunctions({ground:GT});mk(30);const T1={ground:GT,junctions:{tol:{overrun:1}}},t1=W.auditJunctions(T1),t1d=W.auditJunctions({ground:GT});const[R2,T2]=mk(30);W.confluence({name:'mouth',flows:[R2,T2],at:[100,0],radius:40,ground:GT});const t2=W.auditJunctions(T1);
+ ok('junctions: a tributary to its river\'s middle is clean ('+jr(t0)+'); 30 m on past it overruns at tol.overrun 1 ('+jr(t1)+'), not at the default 4 widths ('+jr(t1d)+'); not inside a confluence ('+jr(t2)+')',t0.length===0&&has(t1,'junction-overrun')&&!has(t1d,'junction-overrun')&&!has(t2,'junction-overrun'),false);
+ /* a near miss over the water: the channel stops 15 m short and 3 m up, a drop with no fall */
+ reset();lake();chan(85,12.6);const f7=J();reset();lake();chan(85);const f7b=J();
+ ok('junction-step at a near miss: an end stopping 3 m over the lake ('+jr(f7)+'); at the lake\'s level only the gap ('+jr(f7b)+')',has(f7,'junction-step')&&has(f7,'junction-gap')&&!has(f7b,'junction-step'),false);
+ /* opt-in: the plain audit adds none of these */
+ reset();lake();chan(85);const f6=W.audit({ground:GJ});ok('junction rules are opt-in: WATER.audit without o.junctions has none',!f6.some(f=>f.rule.startsWith('junction')),!has(W.audit({ground:GJ,junctions:true}),'junction-gap'));}
+
 // the summary and the record shape
 {reset();const P=line([0,20,40,60,80]);P[2][2]+=.5;P[3][2]+=.5;W.flow({name:'river',pts:P,width:10});const f=W.audit({ground:G1}),S=W.auditSummary(f);
  ok('findings are plain records {rule, surface, id, x, z, by}; auditSummary groups them, worst first',f.every(r=>typeof r.rule==='string'&&r.surface==='river'&&typeof r.x==='number'&&typeof r.by==='number')&&
