@@ -846,7 +846,8 @@
     "nod",
     "ual_arms_folded",
     "idle_6",
-    "lean_rail"
+    "lean_rail",
+    "laugh_stand"
    ],
    "by_furniture": {
     "bench": {
@@ -864,7 +865,7 @@
      "exit": "stand_up"
     }
    },
-   "gap": "laughing, a handshake, an embrace",
+   "gap": "a handshake, an embrace",
    "enter": "wave"
   },
   "VISIT": {
@@ -1994,10 +1995,10 @@
     "kneel_pray",
     "sit_floor",
     "idle_5",
-    "pilgrim_prostrate"
+    "pilgrim_prostrate",
+    "invoke_arms_raised"
    ],
    "enter": "bow_formal",
-   "gap": "raised arms",
    "by_people": {
     "xanadu": {
      "prop": {
@@ -2113,7 +2114,8 @@
     "orate",
     "orate",
     "talk_open",
-    "idle_5"
+    "idle_5",
+    "invoke_arms_raised"
    ],
    "enter": "bow_formal",
    "gap": "leading a rite",
@@ -2309,7 +2311,9 @@
     "cheer",
     "cheer_hands_up",
     "fist_pump",
-    "ual_talk"
+    "ual_talk",
+    "applaud_stand",
+    "applaud_stand"
    ],
    "by_furniture": {
     "bench": {
@@ -2327,7 +2331,7 @@
      "exit": "stand_up"
     }
    },
-   "gap": "standing applause; each culture's own folk dances"
+   "gap": "each culture's own folk dances"
   },
   "GUARD": {
    "clips": [

@@ -259,7 +259,7 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 			want = "run"
 			scale_t = clampf(spd / 4.4, 0.7, 1.4)
 		else:
-			want = "walk"
+			want = "crouch_walk" if sneaking and fig.player.has_animation("crouch_walk") else "walk"
 			scale_t = clampf(spd / 1.7, 0.45, 1.6)
 	if not fig.player.has_animation(want):
 		want = "idle"

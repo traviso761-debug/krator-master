@@ -18,6 +18,8 @@ their grip frames, the legs solved where the figure braces or bends. Distances a
   coin across and tapping each stack.
 - mend_net: seated on a stool with a net over the knees, the left hand holding a mesh up, the right passing the netting
   needle through it and drawing the twine tight.
+- applaud_stand, laugh_stand, invoke_arms_raised: standing applause (FESTIVAL), a laugh (SOCIALIZE) and an invocation with
+  the arms raised (WORSHIP, PRIEST). Hand-keyed: Meshy's animation library has none of the three.
 """
 import math
 
@@ -267,6 +269,86 @@ def mend_net(c, clip, cycle=2.4):
     return _done(p, times, out)
 
 
-XANADU_KINDS = {'net_haul': net_haul, 'net_stack': net_stack, 'walk_yoke': walk_yoke,
+def _palms(p, loc, S, T, X, Z, pole, frac=0.95):
+    """hand S at T with its palm facing X and its fingers along Z (the grip frame: X = Y x Z out of the palm)"""
+    X = np.asarray(X, float) / np.linalg.norm(X)
+    Z = np.asarray(Z, float) - X * X.dot(Z)
+    Z = Z / np.linalg.norm(Z)
+    p.grip_clamped(loc, S, T, np.cross(Z, X), Z, pole, frac)
+
+
+def applaud_stand(c, clip, cycle=2.0):
+    """standing applause: the hands meeting before the chest five times a cycle, the palms to each other and the fingers
+    up and forward, the head up and turning a little to watch, a small lift of the chest on each clap"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    k = p.arm_len('Right') / 0.537
+    mid = p.chest + np.array([0.0, -0.05 * k, 0.30 * k])
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    for t in times:
+        u = (5.0 * t / cycle) % 1.0
+        open_ = 0.5 - 0.5 * math.cos(2 * math.pi * u)            # 0 the clap, 1 the hands apart
+        loc = list(p.rig.loc0)
+        p.turn(loc, 'Spine1', mp._Rx(-0.03 - 0.015 * (1 - open_)))
+        p.turn(loc, 'Head', mp._Ry(0.12 * math.sin(2 * math.pi * t / cycle)) @ mp._Rx(-0.10))
+        w = 0.035 + 0.10 * open_
+        for S, s in (('Right', sd), ('Left', -sd)):
+            T = mid + np.array([s * w, 0.0, -0.02 * open_])
+            _palms(p, loc, S, T, [-s, 0.0, 0.0], [s * 0.15, 0.55, 0.85],
+                   p.poleR(0.9, -1.0, -0.4) if S == 'Right' else p.poleL(0.9, -1.0, -0.4))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def laugh_stand(c, clip, cycle=3.2):
+    """a standing laugh: the head thrown back and the shoulders shaking, then folding forward over a hand on the belly,
+    the shakes going on; the other arm as the idle has it"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    hips = p.P0[p.J['Hips']]
+    keys = [(0.0, [0.0], ''), (0.25 * cycle, [-1.0], 'io'), (0.45 * cycle, [-1.0], 'io'), (0.70 * cycle, [1.0], 'io'),
+            (0.88 * cycle, [1.0], 'io'), (cycle, [0.0], 'io')]
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    for t in times:
+        b = float(_k(keys, t)[0])                                  # -1 thrown back, +1 folded forward
+        shake = 0.035 * math.sin(2 * math.pi * 8.0 * t / cycle)        # the shoulders' shake, eight to the cycle
+        loc = list(p.rig.loc0)
+        p.turn(loc, 'Spine', mp._Rx(0.10 * b if b > 0 else 0.04 * b))
+        p.turn(loc, 'Spine1', mp._Rx((0.14 * b if b > 0 else 0.12 * b) + shake))
+        p.turn(loc, 'Spine2', mp._Rx(0.5 * shake))
+        p.turn(loc, 'Head', mp._Rx(0.48 * min(b, 0.0) + 0.12 * max(b, 0.0) - shake))
+        _, P = p.rig.fk(loc)
+        sp = P[p.J['Spine']]
+        T = np.array([sp[0] + sd * 0.04, sp[1] + 0.02, sp[2] + 0.17])
+        _palms(p, loc, 'Right', T, [0.0, 0.0, -1.0], [-sd * 0.8, -0.35, 0.0], p.poleR(0.9, -1.0, -0.3))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def invoke_arms_raised(c, clip, cycle=6.0):
+    """an invocation: both arms raised up and a little forward and out, the palms to the sky before the face, the head
+    lifted, rising a little higher on each breath and swaying from side to side"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    k = p.arm_len('Right') / 0.537
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    for t in times:
+        a = 2 * math.pi * t / cycle
+        lift = 0.5 - 0.5 * math.cos(a)
+        loc = list(p.rig.loc0)
+        p.turn(loc, 'Spine', mp._Rx(-0.04 - 0.03 * lift) @ _Rz(0.03 * math.sin(a)))
+        p.turn(loc, 'Spine1', mp._Rx(-0.04 - 0.02 * lift))
+        p.turn(loc, 'Head', mp._Rx(-0.32 - 0.08 * lift))
+        for S, s in (('Right', sd), ('Left', -sd)):
+            sh = p.shR if S == 'Right' else p.shL
+            T = sh + np.array([s * 0.20 * k, (0.36 + 0.08 * lift) * k, 0.24 * k])
+            _palms(p, loc, S, T, [-s * 0.25, 0.55, 0.80], [s * 0.20, 0.80, -0.30],
+                   p.poleR(1.0, -0.6, -0.3) if S == 'Right' else p.poleL(1.0, -0.6, -0.3))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+XANADU_KINDS = {'applaud_stand': applaud_stand, 'laugh_stand': laugh_stand, 'invoke_arms_raised': invoke_arms_raised,
+                'net_haul': net_haul, 'net_stack': net_stack, 'walk_yoke': walk_yoke,
                 'carry_body_shoulder': carry_body_shoulder, 'guard_spear_rest': guard_spear_rest,
                 'count_coins': count_coins, 'mend_net': mend_net}

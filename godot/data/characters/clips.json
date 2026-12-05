@@ -5786,6 +5786,36 @@
      ]
     }
    ]
+  },
+  {
+   "key": "applaud_stand",
+   "derive": {
+    "trade": "applaud_stand",
+    "from": "idle_4"
+   },
+   "label": "Standing applause",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "laugh_stand",
+   "derive": {
+    "trade": "laugh_stand",
+    "from": "idle_4"
+   },
+   "label": "Laugh, head back then doubled over",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "invoke_arms_raised",
+   "derive": {
+    "trade": "invoke_arms_raised",
+    "from": "idle_4"
+   },
+   "label": "Invocation, arms raised",
+   "group": "social",
+   "loop": true
   }
  ],
  "faces": {

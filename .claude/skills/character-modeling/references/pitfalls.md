@@ -912,3 +912,8 @@ repeated. Each block goes at the end of the section with the same number.
   windowed Godot sheet of the cast (`godot/tests/character/clip_cast_shots.gd`: `CAST_PICK=0,2,3,5` gives the short
   and tall ends of both bodies) under `harness.py lock`. Bearings 35 and 80 degrees. At 80 the figures stand behind
   one another and only the nearest reads.
+- **Meshy: search the animation library before spending on it.** `GET /v1/animations/library` (free, about 800 actions)
+  has no laugh, no standing applause and no raised-arms invocation. The nearest are 298 "Cheer with Both Hands Up"
+  (already held as `cheer_hands_up`) and 299 "Stand Clap and Sit Down". Hand-keyed `applaud_stand`, `laugh_stand` and
+  `invoke_arms_raised` (`tools/xanadu_clips.py`, `_palms`: a hand placed by its palm's facing and its fingers' way) did
+  the job at no cost. List the already downloaded actions too (`donors/anims/*.json` `names`) before asking for credits.

@@ -867,6 +867,7 @@ func _step_fight(dt: float) -> void:
 				var d := tgt.position - t.position
 				if d.length() < 18.0:
 					_threw = true
+					if t.has_method("play_once"): t.call("play_once", "ual_throw", 1.33)
 					var at := tgt.position - d.normalized() * 2.5
 					at.y = ground_local(at.x, at.z)
 					combat.call("incendiary", at)

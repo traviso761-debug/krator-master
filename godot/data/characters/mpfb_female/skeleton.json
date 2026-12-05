@@ -4471,6 +4471,27 @@
    "group": "work",
    "seconds": 2.4,
    "loop": true
+  },
+  {
+   "name": "applaud_stand",
+   "label": "Standing applause",
+   "group": "social",
+   "seconds": 2.0,
+   "loop": true
+  },
+  {
+   "name": "laugh_stand",
+   "label": "Laugh, head back then doubled over",
+   "group": "social",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "invoke_arms_raised",
+   "label": "Invocation, arms raised",
+   "group": "social",
+   "seconds": 6.0,
+   "loop": true
   }
  ],
  "hands": {
