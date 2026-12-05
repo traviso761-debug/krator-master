@@ -15,7 +15,8 @@ const VehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 ## Godot-native hulls: a spec with "native" is built by its script, not read from a .glb pack (godot/krator/xa_longtail_ferry.gd)
 const XaLongtailFerry := preload("res://krator/xa_longtail_ferry.gd")
 const XaFishingBoat := preload("res://krator/xa_fishing_boat.gd")
-const NATIVE_BUILDERS: Dictionary = {"xa_longtail_ferry": XaLongtailFerry, "xa_fishing_boat": XaFishingBoat}
+const XaCargoFerry := preload("res://krator/xa_cargo_ferry.gd")
+const NATIVE_BUILDERS: Dictionary = {"xa_longtail_ferry": XaLongtailFerry, "xa_fishing_boat": XaFishingBoat, "xa_cargo_ferry": XaCargoFerry}
 
 const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
@@ -32,6 +33,8 @@ const WATERCRAFT_SPECS: Dictionary = {
 	"xanadu_longtail_ferry_sweep": XaLongtailFerry.SPEC_SWEEP,
 	# --- Xanadu, Godot-native: a Lake Erehwon fishing boat (xa_fishing_boat.gd; a lateen sail, a steering oar, its net and lamp) ---
 	"xanadu_fishing_boat": XaFishingBoat.SPEC,
+	# --- Xanadu, Godot-native: a Lake Erehwon cargo ferry (xa_cargo_ferry.gd; an open hold of goods: XaCargoHold, XaCargoRun) ---
+	"xanadu_cargo_ferry": XaCargoFerry.SPEC,
 
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
 	"jj_trough_lateen_barge_25t": {
