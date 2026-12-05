@@ -15,6 +15,12 @@
 #     (the negative: up the centreline the first thwart stops it)
 #   - RideCars.set_time moves the oars under way, and at a stop they come to the rest and hold (the negative: under way
 #     the clock does not sit at the rest)
+#   - the bench seats (both variants): the specs' bench_seats are bench_seats(variant), each on the top of a bench's
+#     collider (the negative: a point in the aisle is on none); figures of both bodies seated by sit_on() on every seat
+#     have their hips over the plank, their knees on it (not sunk, not floating) and their toes on or over the floor (the
+#     negative: a figure stood at the seat as its clip's origin, as a seat point with no sit_on leaves it), and their
+#     feet, toes and knees inside the hull's planking (the negative: the forward row's seat in the bench half's middle,
+#     facing straight ahead, where the narrowing bow puts the feet through the side)
 #   godot --headless --path godot --script res://tests/xa_longtail_oars_test.gd
 extends SceneTree
 
@@ -113,6 +119,9 @@ func _run() -> void:
 	print("      nearest post %.2f m, nearest neighbour oar %.2f m (the old post at z -3.95: %.2f m)" % [post_min, nb_min, old_post])
 	ok("the oars clear the canopy's posts (>= 0.12 m) and each other (>= 0.16 m) through the stroke", post_min >= 0.12 and nb_min >= 0.16,
 		old_post >= 0.12)
+	# --- the bench seats
+	_seat_specs()
+	await _seated(proto)
 	proto.free()
 	# --- the deck: the stations' colliders and a walk past the rowers
 	body = AnimatableBody3D.new()
@@ -201,6 +210,99 @@ func _physics_process(delta: float) -> bool:
 			phase = 4
 		return false
 	return phase == 4
+
+
+func _seat_specs() -> void:
+	var all := true
+	var n := []
+	for v: String in ["engine", "sweep"]:
+		var sp: Dictionary = RideCars.WATERCRAFT_SPECS["xanadu_longtail_ferry" + ("_sweep" if v == "sweep" else "")]
+		var want := B.bench_seats(v)
+		var got: Array = sp.get("bench_seats", [])
+		n.append(got.size())
+		all = all and got.size() == want.size()
+		var boxes := B.deck_shapes(v)
+		for i in mini(got.size(), want.size()):
+			var a: Dictionary = got[i]
+			all = all and (a["seat"] as Vector3).distance_to(want[i]["seat"]) < 0.001 and str(a["clip"]) == str(want[i]["clip"])
+			all = all and _on_box_top(boxes, a["seat"])
+	var aisle := _on_box_top(B.deck_shapes("engine"), Vector3(0.0, B.DECK_Y + B.SEAT_Y, -3.5))
+	ok("the bench seats (engine %d, sweep %d) are bench_seats(), each on a bench collider's top" % [n[0], n[1]], all and n[0] == 12 and n[1] == 4, aisle)
+
+
+func _on_box_top(boxes: Array, p: Vector3) -> bool:
+	for e: Dictionary in boxes:
+		var c: Vector3 = (e["transform"] as Transform3D).origin
+		var h: Vector3 = (e["shape"] as BoxShape3D).size * 0.5
+		if absf(p.y - (c.y + h.y)) < 0.01 and absf(p.x - c.x) < h.x - 0.05 and absf(p.z - c.z) < h.z:
+			return true
+	return false
+
+
+## figures sat by sit_on on every bench seat of both variants (the hull's frame is the same): hips over the plank, knees on
+## it, toes on or over the floor, and the feet, toes and knees inside the hull's planking (its inner half-breadth there)
+func _seated(proto: Node3D) -> void:
+	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(DIR + "/pieces/mpfb_male")):
+		print("SKIP  the seated figures: no godot/data/characters/pieces in this checkout")
+		return
+	var all := true
+	var inside := true
+	var n := 0
+	for body_id: String in ["mpfb_male", "mpfb_female"]:
+		var fig := KCharFigure.new()
+		fig.load_body(DIR, body_id)
+		proto.add_child(fig)
+		await process_frame
+		for v: String in ["engine", "sweep"]:
+			for st: Dictionary in RideCars.WATERCRAFT_SPECS["xanadu_longtail_ferry" + ("_sweep" if v == "sweep" else "")]["bench_seats"]:
+				B.sit_on(fig, st)
+				var r := _sit_report(fig, st["seat"])
+				n += 1
+				if not _sat(r) or float(r["out"]) > 0.0:
+					print("      %s %s at %s: hips %.3f over the plank, %.3f off its middle; knees %.3f; toes %.3f over the floor; %.3f outside the hull"
+						% [body_id, v, st["seat"], r["hip_y"], r["hip_xz"], r["knee"], r["toe"], r["out"]])
+				all = all and _sat(r)
+				inside = inside and float(r["out"]) <= 0.0
+		# the negatives: the figure stood at a seat as its clip's origin (no sit_on), and a seat in the bench half's middle
+		# on the forward row (where the hull narrows under it)
+		var fs: Dictionary = (RideCars.WATERCRAFT_SPECS[KEY]["bench_seats"] as Array)[3]
+		B.sit_on(fig, fs)
+		fig.position = Vector3((fs["seat"] as Vector3).x, B.DECK_Y, (fs["seat"] as Vector3).z)
+		var neg1 := _sat(_sit_report(fig, fs["seat"]))
+		var mid := fs.duplicate()
+		mid["yaw"] = 0.0
+		var z: float = (fs["seat"] as Vector3).z
+		mid["seat"] = Vector3((B.AISLE + B.deck_half_width(z, B.DECK_Y + B.SEAT_Y) - 0.01) * 0.5, B.DECK_Y + B.SEAT_Y, z)
+		B.sit_on(fig, mid)
+		var neg2 := float(_sit_report(fig, mid["seat"])["out"]) <= 0.0
+		print("      %s: the bench half's middle on the forward row, %.3f outside the hull" % [body_id, _sit_report(fig, mid["seat"])["out"]])
+		ok("%s on every bench seat (%d): hips over the plank, knees on it, toes on or over the floor" % [body_id, n], all, neg1)
+		ok("%s on every bench seat: feet, toes and knees inside the hull" % body_id, inside, neg2)
+		fig.free()
+		all = true
+		inside = true
+		n = 0
+
+
+func _sat(r: Dictionary) -> bool:
+	return float(r["hip_xz"]) < 0.06 and float(r["hip_y"]) > 0.09 and float(r["hip_y"]) < 0.16 		and float(r["knee"]) > -0.03 and float(r["knee"]) < 0.15 and float(r["toe"]) > -0.015
+
+
+func _sit_report(fig: KCharFigure, seat: Vector3) -> Dictionary:
+	var sk := fig.skeleton
+	sk.force_update_all_bone_transforms()
+	var in_parent := fig.transform * B.skeleton_in(fig, sk)
+	var at := func(nm: String) -> Vector3:
+		return in_parent * sk.get_bone_global_pose(sk.find_bone(nm)).origin
+	var hips: Vector3 = at.call("Hips")
+	var knee := minf((at.call("LeftLeg") as Vector3).y, (at.call("RightLeg") as Vector3).y)
+	var toe := minf((at.call("LeftToeBase") as Vector3).y, (at.call("RightToeBase") as Vector3).y)
+	var out := -INF
+	for nm: String in ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftLeg", "RightLeg"]:
+		var p: Vector3 = at.call(nm)
+		out = maxf(out, absf(p.x) + 0.07 - B.deck_half_width(p.z, maxf(p.y, B.DECK_Y)))   # 7 cm: the shoe's or the knee's half
+	return {"hip_y": hips.y - seat.y, "hip_xz": Vector2(hips.x - seat.x, hips.z - seat.z).length(), "knee": knee - seat.y,
+		"toe": toe - B.DECK_Y, "out": out}
 
 
 ## the palms of figures at the seats against their oars' grips, over the stroke (and half a stroke out of step)
