@@ -134,7 +134,6 @@ var world_sim: Node = null          # xsphere/xs_world_sim.gd: the clock, the po
 var xs_party: Node3D = null         # xsphere/xs_party.gd: the party, stood at a town the first time game mode is entered
 var towns: Array = []               # xsphere/xs_towns.gd rows (a stand-in for 01's town table: the swap is this line's)
 var start_town := "s57bkv9741"      # Erehwon (--town=<id or name>)
-var _mesh_step := 2
 var cam_yaw := -0.45
 var cam_pitch := -0.34
 var fly_speed := 18000.0
