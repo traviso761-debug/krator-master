@@ -184,7 +184,9 @@ The town is about **1.5 km by 1 km** on the spring line at the riser's foot, at 
 - **The threshing floors and the granary** are at the east end, toward the fields.
 - **The Dalab mission** is a compound past the granary on the east edge, **built in Dalab's style** (the owner): the
   genepriests' house, a seed and specimen house, its own yard and store for its expedition, and lodgings for the hired
-  men. It stands apart from the Devisers' house.
+  men. It stands apart from the Devisers' house. **A flesh-shaper works there** (the owner, 2026-12-05): the game's
+  fitter for bio mods (`godot/krator/kmods.gd`, `at: flesh_shaper`). Dalab's representatives here pay for favours and
+  quests in **Dagod's Tokens**, a pseudo-currency that buys mods.
 - **No walls** (the owner). The town is open on every side. The "gates" above are where the roads come in, marked by a
   wheel house or a shrine, not a gatehouse. The only watch is the road warden's at the bridge.
 

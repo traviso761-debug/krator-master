@@ -92,6 +92,15 @@ var _ship_t := Transform3D.IDENTITY
 var _ship_called := ""            # the stop the ship last stood at, for its arrival's notice
 ## THE ONLY TELEPORT (D12: "there is no instant teleport travel except maybe a high level relic"): off, and not built
 var relic_teleport_on := false
+# riding beasts (the owner, 2026-12-05): yaks and horses, hired at a town's stable or bought; ridden on the road and in a
+# fight (krator/party/kmount.gd). See "riding" below
+var mounts: Array = []            # KMount: the beasts with the party (ridden or led)
+var stabled: Array = []           # [{species, town, since_day}]: the party's own beasts left at a town's stable
+var hire_book: Array = []         # [{species, town, from_day, to_day, back_at, state: "out" | "back" | "lost"}]: owed, unpriced
+## the party's purse (no currency yet: trade units; and Dagod's Tokens, which Dalab's representatives give for favours and
+## quests, the owner 2026-12-05). Nothing fills it yet; a beast bought takes from it
+var purse := {"units": 0.0, "dagod_tokens": 0}
+var _own_spawner: Node = null
 
 signal said(text: String)
 signal fight_begun(enc: Dictionary)
@@ -537,6 +546,10 @@ func travel_mps(m: Node3D) -> float:
 	if not overland or not fight.is_empty() or str(riding.get("phase", "")) == "aboard" \
 			or bool(m.get("pull_clip")) or bool(m.get("sneaking")):
 		return -1.0
+	var mk: Variant = m.get("mount")
+	if mk != null:
+		# (ridden: the beast's walk or run, travel.mount; her pack is on the beast's back, not her legs)
+		return float((mk as RefCounted).call("speed", not (walk_all or _walking.has(m))))
 	var burden := float((m.get("inv") as RefCounted).call("burden"))
 	if burden > 1.0:
 		return KGamePace.TRUDGE_MPS
@@ -597,6 +610,8 @@ func _pace_party() -> void:
 		if v > 0.0:
 			var base: float = KMember.RUN if bool(m.get("_run")) else KMember.WALK
 			var own: float = base * float((m.get("inv") as RefCounted).call("speed")) * float(m.call("gait"))
+			if m.get("mount") != null:
+				own = float((m.get("mount") as RefCounted).call("speed", bool(m.get("_run")) and not bool(m.get("sneaking"))))
 			m.set("pace", v / maxf(own, 0.01))
 			_paced[m] = true
 		elif _paced.has(m):                   # (only a pace this set is given back: a cart's and a fight's are theirs)
@@ -637,6 +652,8 @@ func gait_of(m: Node3D) -> String:
 		return "ride"
 	if not bool(m.get("moving")):
 		return "idle"
+	if m.get("mount") != null:
+		return "mount"
 	if float((m.get("inv") as RefCounted).call("burden")) > 1.0 or bool(m.get("pull_clip")):
 		return "trudge"
 	if is_walking(m) or bool(m.get("sneaking")):
@@ -646,7 +663,7 @@ func gait_of(m: Node3D) -> String:
 
 ## the KCombatNeeds.advance ctx for a gait (its labour from the registry)
 func needs_ctx_of(gait: String, m: Node3D = null) -> Dictionary:
-	var c := XsRide.needs_ctx() if gait == "ride" else {"act": "IDLE" if gait == "idle" else "ROAD", "labour": float(KGamePace.LABOUR.get(gait, 0.0))}
+	var c := XsRide.needs_ctx() if gait == "ride" else {"act": "IDLE" if gait == "idle" else "ROAD", "labour": float(KGamePace.LABOUR.get(gait, MOUNT_LABOUR if gait == "mount" else 0.0))}
 	if combat != null:
 		c["temp_c"] = float(combat.get("ambient_c"))
 		if m != null:
@@ -675,6 +692,7 @@ func step(dt: float) -> void:
 	var vel := Vector3.ZERO
 	_pace_party()
 	party.call("step", dt, vel)
+	_step_mounts(dt)
 	combat.call("step", dt)
 	law.call("step", dt)
 	captives.call("step", dt)
@@ -747,6 +765,11 @@ func _world_line() -> void:
 		lines.append("N: set out for the nearest town  ·  F9: dev mode")
 	if not fight.is_empty():
 		lines.append("Fighting %s (%d of them)" % [str(fight["label"]), int(fight["n"])])
+	if not mounts.is_empty():
+		var rid := mounts.filter(func(k: KMount) -> bool: return k.is_ridden()).size()
+		lines.append("%d beast%s, %d ridden  (M: mount or dismount)" % [mounts.size(), "" if mounts.size() == 1 else "s", rid])
+	if fight.is_empty() and not stable_here().is_empty():
+		lines.append("H: the stable here (hire or buy a horse or a yak)")
 	var ledger: Array = sim.get("ledger")
 	if not ledger.is_empty():
 		lines.append("News: " + str((ledger[-1] as Dictionary)["text"]))
@@ -791,6 +814,8 @@ func begin_fight(enc: Dictionary) -> Array:
 	for m_v: Variant in ms:
 		combat.call("ready_member", m_v)
 		needs_stats(m_v as Node3D)               # (the way's meters onto its fighting stats)
+	for k_v: Variant in mounts:
+		combat.call("enlist_mount", k_v)         # (the beasts are struck and fall; their riders fight from the saddle)
 	fight = enc
 	fight_t = 0.0
 	_settle = 0.0
@@ -927,6 +952,7 @@ func _finish(ours: Array, theirs: Array) -> void:
 		outcome = "overrun"
 	elif not theirs.is_empty():
 		outcome = "broke_off" if _fled_t > 4.0 or theirs.size() < ours.size() else "overrun"
+	_mounts_after_fight()
 	var row: Dictionary = sim.call("result", enc, outcome, foes_down, party_down, foes_dead)
 	_say(str(row["text"]))
 	fight = {}
@@ -1062,6 +1088,10 @@ func handle_input(ev: InputEvent) -> bool:
 		KEY_R:
 			toggle_walk(false)
 			return true
+		KEY_M:
+			toggle_mount()
+		KEY_H:
+			toggle_stable()
 		KEY_ESCAPE:
 			hud.call("close_all")
 		_:
@@ -1189,6 +1219,10 @@ func ride_board(to: Dictionary = {}) -> Dictionary:
 	if q.is_empty():
 		_say("No ship calls here")
 		return {"ok": false, "why": "no quay here"}
+	if not mounts.is_empty():
+		# (a STAND-IN rule: the lake ferry takes people, not beasts; the party's own may be stabled here and fetched later)
+		_say("The ferry takes no beasts: give back the hired and stable your own first (H)")
+		return {"ok": false, "why": "beasts with the party"}
 	var to_id := ""
 	if not to.is_empty():
 		to_id = ride.stop_of(to)
@@ -1366,6 +1400,325 @@ func _not_yet(hook: String) -> Dictionary:
 	return {"ok": false, "why": "04"}
 
 
+# ------------------------------------------------------------------------------------------------------- riding
+## RIDING (the owner, 2026-12-05): a yak or a horse (there are no riding spiders or flyers in Xanadu), HIRED at a town's
+## stable (no money changes hands yet: the days are kept in hire_book, for the Sim master to price) or BOUGHT with the
+## purse (trade units, or Dagod's Tokens: items.mounts, STAND-INS). M: the selected (or the leader) up into the saddle of a
+## beast with the party that is near, or down from it. H at a town with a stable: the stable (hire, buy, give back the
+## hired, stable the party's own or fetch them again). A rider goes at the beast's pace (travel.mount, KMount) with her
+## needs at travel.labour.mount, and FIGHTS FROM THE SADDLE (KPartyCombat, "riding beasts"). A beast that is not ridden is
+## led behind the one it belongs to. The lake ferry takes no beasts (a STAND-IN rule)
+const MOUNT_LABOUR := 0.15                 # STAND-IN for travel.labour.mount: the rider's labour (half a walk's)
+const STABLE_KINDS := ["city", "town", "fort", "arcology"]
+const MOUNT_SPECIES := ["horse", "yak"]
+const MOUNT_REACH_M := 8.0                 # a beast this near is mounted (M); farther, she is told to come to it
+## items.mounts: a beast's price (STAND-INS, the Sim master's: a horse a dear thing, a yak less)
+static var MOUNT_PRICE: Dictionary = KGamePace.read("items.mounts", {
+	"horse": {"units": 6000.0, "dagod_tokens": 3}, "yak": {"units": 4000.0, "dagod_tokens": 2}})
+var stable_panel: PanelContainer = null
+var _mount_n := 0
+
+
+func mount_price(species: String) -> Dictionary:
+	return MOUNT_PRICE.get(species, {}) as Dictionary
+
+
+func _spawner() -> Object:
+	var s: Variant = sphere.get("caravans") if sphere != null else null
+	if s != null and is_instance_valid(s):
+		return s
+	if _own_spawner == null:
+		_own_spawner = KratorCaravanSpawner.new()
+		_own_spawner.name = "MountSpawner"
+		add_child(_own_spawner)
+	return _own_spawner
+
+
+func _today() -> int:
+	var d: Variant = sim.get("day") if sim != null else null
+	return int(d) if d != null else 0
+
+
+## the town whose stable the party is at (within its mount radius; a city, town, fort or arcology), or {}
+func stable_here() -> Dictionary:
+	if party == null:
+		return {}
+	var lw := leader_world()
+	var row := XsTowns.at(towns, Vector2(lw.x, lw.z))
+	return row if not row.is_empty() and str(row.get("kind", "")) in STABLE_KINDS else {}
+
+
+func _beast_of(m: Node3D) -> KMount:
+	for k_v: Variant in mounts:
+		if (k_v as KMount).keeper == m:
+			return k_v
+	return null
+
+
+## who a new beast goes to: `who`, else the first of the selected (then of the party) with no beast of her own
+func _taker(who: Node3D) -> Node3D:
+	if who != null:
+		return who
+	var cands: Array = (party.get("selected") as Array).duplicate() if party.get("selected") is Array else []
+	cands.append_array(party.get("members") as Array)
+	for m_v: Variant in cands:
+		if _beast_of(m_v as Node3D) == null:
+			return m_v
+	return party.call("leader")
+
+
+func _new_mount(species: String, who: Node3D, town: String, hired: bool) -> KMount:
+	var k := KMount.make(_spawner(), species, Callable(self, "ground_local"), party)
+	if k == null:
+		_say("The stable has no %s to give" % species)
+		return null
+	_mount_n += 1
+	k.id = "mount.%d" % _mount_n
+	k.hired = hired
+	k.from_town = town
+	k.since_day = _today()
+	k.keeper = who
+	var yaw := float(who.get("yaw"))
+	var at := who.position + Vector3(cos(yaw), 0.0, -sin(yaw)) * 1.6
+	k.creature.position = Vector3(at.x, ground_local(at.x, at.z), at.z)
+	k.creature.yaw = yaw
+	mounts.append(k)
+	if combat != null and not fight.is_empty():
+		combat.call("enlist_mount", k)
+	return k
+
+
+## hire a beast at this town's stable for `who` (else the first without one), who rides it at once. -> {ok, why, id}
+func hire_mount(species: String, who: Node3D = null) -> Dictionary:
+	var row := stable_here()
+	if row.is_empty():
+		_say("There is no stable here")
+		return {"ok": false, "why": "no stable here"}
+	if not species in MOUNT_SPECIES:
+		return {"ok": false, "why": "no such beast"}
+	if not fight.is_empty():
+		return {"ok": false, "why": "busy"}
+	var m := _taker(who)
+	var k := _new_mount(species, m, str(row["id"]), true)
+	if k == null:
+		return {"ok": false, "why": "no beast"}
+	hire_book.append({"id": k.id, "species": species, "town": str(row["id"]), "from_day": _today(), "to_day": -1, "back_at": "", "state": "out"})
+	k.ride(m)
+	_say("%s hires a %s at %s's stable and mounts it (owed by the day, unpriced yet)" % [str(m.get("who")), species, str(row["name"])])
+	return {"ok": true, "why": "", "id": k.id}
+
+
+## buy a beast at this town's stable with the purse: `pay` "units" or "dagod_tokens". -> {ok, why, id}
+func buy_mount(species: String, pay: String = "units", who: Node3D = null) -> Dictionary:
+	var row := stable_here()
+	if row.is_empty():
+		_say("There is no stable here")
+		return {"ok": false, "why": "no stable here"}
+	if not species in MOUNT_SPECIES or not pay in ["units", "dagod_tokens"]:
+		return {"ok": false, "why": "no such beast or coin"}
+	if not fight.is_empty():
+		return {"ok": false, "why": "busy"}
+	var price := float((MOUNT_PRICE.get(species, {}) as Dictionary).get(pay, INF))
+	var coin := "Dagod's Tokens" if pay == "dagod_tokens" else "units"
+	if float(purse.get(pay, 0.0)) + 1e-6 < price:
+		_say("A %s costs %.0f %s; the party has %.0f" % [species, price, coin, float(purse.get(pay, 0.0))])
+		return {"ok": false, "why": "not enough", "price": price}
+	var m := _taker(who)
+	var k := _new_mount(species, m, str(row["id"]), false)
+	if k == null:
+		return {"ok": false, "why": "no beast"}
+	purse[pay] = float(purse[pay]) - price if pay == "units" else int(purse[pay]) - int(price)
+	k.ride(m)
+	_say("%s buys a %s at %s for %.0f %s" % [str(m.get("who")), species, str(row["name"]), price, coin])
+	return {"ok": true, "why": "", "id": k.id, "price": price}
+
+
+## the beast taken off: down from it if ridden, gone from the party and the scene
+func _drop(k: KMount) -> void:
+	if k.is_ridden():
+		k.dismount()
+	mounts.erase(k)
+	if combat != null and (combat.get("by_member") as Dictionary).has(k.creature):
+		combat.call("discharge", k.creature)
+	k.creature.queue_free()
+
+
+## give the hired beasts back at this stable (any town's): their days closed in the hire book. -> how many
+func give_back() -> int:
+	var row := stable_here()
+	if row.is_empty() or not fight.is_empty():
+		_say("There is no stable here")
+		return 0
+	var n := 0
+	for k_v: Variant in mounts.duplicate():
+		var k := k_v as KMount
+		if not k.hired:
+			continue
+		for b_v: Variant in hire_book:
+			var b: Dictionary = b_v
+			if str(b["id"]) == k.id and str(b["state"]) == "out":
+				b["to_day"] = _today()
+				b["back_at"] = str(row["id"])
+				b["state"] = "back"
+		_drop(k)
+		n += 1
+	if n > 0:
+		_say("%d hired beast%s given back at %s" % [n, "" if n == 1 else "s", str(row["name"])])
+	return n
+
+
+## the party's own beasts left at this stable (to be fetched here again). -> how many
+func stable_own() -> int:
+	var row := stable_here()
+	if row.is_empty() or not fight.is_empty():
+		_say("There is no stable here")
+		return 0
+	var n := 0
+	for k_v: Variant in mounts.duplicate():
+		var k := k_v as KMount
+		if k.hired:
+			continue
+		stabled.append({"species": k.species, "town": str(row["id"]), "since_day": _today()})
+		_drop(k)
+		n += 1
+	if n > 0:
+		_say("%d of the party's beasts stabled at %s" % [n, str(row["name"])])
+	return n
+
+
+## the party's own beasts stabled at this town, brought out (led, not ridden). -> how many
+func fetch_stabled() -> int:
+	var row := stable_here()
+	if row.is_empty() or not fight.is_empty():
+		return 0
+	var n := 0
+	for s_v: Variant in stabled.duplicate():
+		var s: Dictionary = s_v
+		if str(s["town"]) != str(row["id"]):
+			continue
+		if _new_mount(str(s["species"]), _taker(null), str(row["id"]), false) != null:
+			stabled.erase(s_v)
+			n += 1
+	if n > 0:
+		_say("%d of the party's beasts fetched from %s's stable" % [n, str(row["name"])])
+	return n
+
+
+## M: each of `who` (the selected, else the leader) up into the saddle of a near beast (her own first, else one no one
+## rides), or down from the one she rides. -> how many changed
+func toggle_mount(who: Array = []) -> int:
+	if party == null:
+		return 0
+	var sel := who
+	if sel.is_empty():
+		sel = (party.get("selected") as Array).duplicate() if party.get("selected") is Array else []
+	if sel.is_empty():
+		sel = [party.call("leader")]
+	var n := 0
+	for m_v: Variant in sel:
+		var m := m_v as Node3D
+		if m == null:
+			continue
+		var on: Variant = m.get("mount")
+		if on != null:
+			(on as KMount).dismount()
+			n += 1
+			continue
+		var best: KMount = null
+		for k_v: Variant in mounts:
+			var k := k_v as KMount
+			if k.is_ridden() or bool(k.state()["down"]):
+				continue
+			if k.keeper == m:
+				best = k
+				break
+			if best == null:
+				best = k
+		if best == null:
+			_say("%s has no beast to ride (H at a town's stable)" % str(m.get("who")))
+			continue
+		var d := Vector2(best.creature.position.x - m.position.x, best.creature.position.z - m.position.z).length()
+		if d > MOUNT_REACH_M:
+			_say("The %s is %.0f m off: %s must go to it first" % [best.species, d, str(m.get("who"))])
+			continue
+		best.keeper = m
+		best.ride(m)
+		n += 1
+	return n
+
+
+func _step_mounts(dt: float) -> void:
+	for k_v: Variant in mounts:
+		(k_v as KMount).follow(dt)
+
+
+## after a fight: a beast that fell dead is lost (a hired one so marked in the book: owed); the living let go by the
+## fight, led or ridden on as before
+func _mounts_after_fight() -> void:
+	for k_v: Variant in mounts.duplicate():
+		var k := k_v as KMount
+		var f: Dictionary = (combat.get("by_member") as Dictionary).get(k.creature, {})
+		if f.is_empty():
+			continue
+		if (f["ai"] as KCombatAI).out:
+			if k.is_ridden():
+				k.dismount()
+			mounts.erase(k)
+			for b_v: Variant in hire_book:
+				var b: Dictionary = b_v
+				if str(b["id"]) == k.id and str(b["state"]) == "out":
+					b["to_day"] = _today()
+					b["state"] = "lost"
+			_say("The %s was killed%s" % [k.species, " (a hired beast: owed to its stable)" if k.hired else ""])
+		else:
+			combat.call("discharge", k.creature)
+			k.creature.brain = null              # (out of the fight: KMount steps it again)
+
+
+## H: the stable's choices (a town with a stable), or closed
+func toggle_stable() -> void:
+	if stable_panel != null:
+		stable_panel.queue_free()
+		stable_panel = null
+		return
+	var row := stable_here()
+	if row.is_empty():
+		_say("There is no stable here (a city, town, fort or arcology has one)")
+		return
+	stable_panel = PanelContainer.new()
+	stable_panel.name = "Stable"
+	stable_panel.position = Vector2(24.0, 140.0)
+	var box := VBoxContainer.new()
+	stable_panel.add_child(box)
+	var head := Label.new()
+	head.text = "%s's stable  (purse: %.0f units, %d Dagod's Tokens)" % [str(row["name"]), float(purse["units"]), int(purse["dagod_tokens"])]
+	box.add_child(head)
+	var add := func(text: String, fn: Callable) -> void:
+		var b := Button.new()
+		b.text = text
+		b.pressed.connect(func() -> void:
+			fn.call()
+			toggle_stable()
+			toggle_stable())
+		box.add_child(b)
+	for sp: String in MOUNT_SPECIES:
+		add.call("Hire a %s (owed by the day)" % sp, func() -> void: hire_mount(sp))
+		var pr: Dictionary = MOUNT_PRICE.get(sp, {})
+		add.call("Buy a %s for %.0f units" % [sp, float(pr.get("units", 0.0))], func() -> void: buy_mount(sp, "units"))
+		add.call("Buy a %s for %d Dagod's Tokens" % [sp, int(pr.get("dagod_tokens", 0))], func() -> void: buy_mount(sp, "dagod_tokens"))
+	if mounts.any(func(k: KMount) -> bool: return k.hired):
+		add.call("Give back the hired beasts", func() -> void: give_back())
+	if mounts.any(func(k: KMount) -> bool: return not k.hired):
+		add.call("Stable the party's own beasts here", func() -> void: stable_own())
+	if stabled.any(func(s: Dictionary) -> bool: return str(s["town"]) == str(row["id"])):
+		add.call("Fetch the party's beasts stabled here", func() -> void: fetch_stabled())
+	var close := Button.new()
+	close.text = "Close (H)"
+	close.pressed.connect(toggle_stable)
+	box.add_child(close)
+	hud.add_child(stable_panel)
+
+
 # ------------------------------------------------------------------------------------------------------- state
 ## the party in the world now (world positions, not frame-local: a rebase changes nothing here)
 func state() -> Dictionary:
@@ -1382,4 +1735,6 @@ func state() -> Dictionary:
 		mw.append(w_v)
 	return {"spawned": true, "members": ms, "march": mw, "held": march_held, "fight": str(fight.get("id", "")),
 		"riding": {"phase": str(riding.get("phase", "")), "from": str(riding.get("from", "")), "to": str(riding.get("to", ""))},
-		"party": (combat.call("standing", "party") as Array).size(), "foe": (combat.call("standing", "foe") as Array).size()}
+		"party": (combat.call("standing", "party") as Array).size(), "foe": (combat.call("standing", "foe") as Array).size(),
+		"mounts": mounts.map(func(k: KMount) -> Dictionary: return k.state()), "stabled": stabled.duplicate(true),
+		"hire_book": hire_book.duplicate(true), "purse": purse.duplicate()}
