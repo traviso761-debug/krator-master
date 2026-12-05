@@ -1,4 +1,4 @@
-"""python3 tools/append_clips.py [--pieces <dir>] <key> [<key> ...]: made clips (data/clips.json entries with derive
+"""python3 tools/append_clips.py [--pieces <dir>] [--kinds <module>] [<key> ...]: made clips (data/clips.json entries with derive
 {'trade': kind, 'from': base}) built and written into each body's existing anims.glb, every other clip kept byte for byte,
 and the bodies' skeleton.json clip lists updated (the giant takes the man's). For adding a few made clips where a full
 `make_mpfb.py anims` rebuild cannot run: the sources it retargets (donors, the Meshy and UAL packs) are not on this
@@ -7,7 +7,13 @@ rebuild from clips.json alone would drop. The base clip is read from the anims.g
 
 --pieces: the folder holding mpfb_male/ and mpfb_female/ (base.glb, anims.glb); default godot/data/characters/pieces,
 the copy the Godot twin loads (core/charactermodels/pieces where the browser labs' pieces are). Then bring the Godot side's
-data in step: python3 godot/tools/sync_core.py --take core skeleton clips."""
+data in step: python3 godot/tools/sync_core.py --take core skeleton clips.
+
+--kinds <m>: every clips.json entry whose derive 'trade' kind is in tools/<m>_clips.py's <M>_KINDS, so one command brings a
+fresh checkout's pieces up to the committed clips. The Xanadu build's ten (2026-12-05), after the pieces are linked
+(godot/tools/link_pieces.py):
+    python3 core/charactermodels/tools/append_clips.py --kinds xanadu
+It rebuilds clips already there in place, so it can be run again; the skeleton.json it writes comes out the same."""
 import json
 import os
 import struct
@@ -129,6 +135,12 @@ def main(argv):
         pieces = argv[k + 1]
         argv = argv[:k] + argv[k + 2:]
     clips = {d['key']: d for d in json.load(open(os.path.join(HERE, 'data', 'clips.json'), encoding='utf-8'))['clips']}
+    if '--kinds' in argv:                                      # every made clip of a kinds module, e.g. --kinds xanadu
+        k = argv.index('--kinds')
+        mod = __import__(argv[k + 1] + '_clips')
+        table = getattr(mod, argv[k + 1].upper() + '_KINDS')
+        argv = argv[:k] + argv[k + 2:] + [d['key'] for d in clips.values()
+                                          if d.get('derive', {}).get('trade') in table and d['key'] not in argv]
     missing = [k for k in argv if k not in clips]
     if missing or not argv:
         sys.exit(f'append_clips: no clips.json entry for {missing}' if missing else __doc__)
