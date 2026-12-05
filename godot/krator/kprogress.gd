@@ -30,10 +30,10 @@ const SKILLS := ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness",
 const FROM_FIGHT := {"melee_attack": "melee_atk", "melee_defense": "melee_def"}
 const DEFAULTS := {"perception": 55.0, "ranged": 55.0, "medicine": 25.0, "mechanics": 25.0, "leadership": 35.0, "athletics": 50.0, "stealth": 50.0}
 
-## the registry's growth.progress (the Sim master bb05a2cd1: the road's rates slowed to one pace, a dummy's 10 to its cap
-## in 6 game days; the fallbacks its values until kparams.gd is on this line)
+## the registry's growth.progress (the Sim master cd64f8077, the owner's ruling 2026-12-04: the road is real use, growth.use's
+## pace, 10 to 100 in at least 3 game months; the fallbacks its values until kparams.gd is on this line)
 static var P: Dictionary = KGamePace.read("growth.progress", {"on": true, "level_gain": 5.0, "feat_every": 3, "max_level": 60,
-	"travel_m": 40.0, "walk_base": 0.0105, "run_base": 0.0316, "carry_from": 0.5, "carry_base": 0.0527, "sneak_m": 15.0, "sneak_base": 0.0316})
+	"travel_m": 40.0, "walk_base": 0.00179, "run_base": 0.00538, "carry_from": 0.5, "carry_base": 0.00897, "sneak_m": 15.0, "sneak_base": 0.00538})
 static var _feats: Array = []
 
 signal gained(skill: String, points: float, value: float)
@@ -117,6 +117,19 @@ func use(k: String, base: float, opp: float = -1.0, cap: float = 100.0, scale: f
 		return 0.0
 	var g := KCombatStats.skill_gain(cur, base, cur if opp < 0.0 else opp, scale)
 	return add(key, minf(g, cap - cur))
+
+
+## training (a station, the sparring floor: growth.training, growth.dojo): a use tapered by 1 - (skill/cap)^2, none at or
+## past cap (the owner: training gets a weak character to semi-competent, never elite)
+static func taper(cur: float, cap: float) -> float:
+	return clampf(1.0 - (cur / cap) * (cur / cap), 0.0, 1.0) if cap > 0.0 else 0.0
+
+
+func train(k: String, base: float, opp: float, cap: float) -> float:
+	var key := str(FROM_FIGHT.get(k, k))
+	if not skills.has(key):
+		return 0.0
+	return use(k, base, opp, cap, taper(float(skills[key]), cap))
 
 
 ## points already worked out (a fight's: KCombatStats.xp_gained's delta)

@@ -316,11 +316,15 @@ thrown away after: nothing was kept. Strength, athletics and stealth never grew;
   3 evade. E at a station works it (a lane walks her along it; a move key stops it). The panel on the right while she is
   in the hall: the line with wins and losses, the bout's score, the last calls.
 
-**Registered by the Sim master** (bb05a2cd1 on claude/sim-master-1203): read as `growth.progress`, `growth.dojo`
-(`dojo.json`'s `bout` keys) and `growth.training` (`station_days` 6, `ref_skill` 10, `per_s` 0.00347, `cap` 40, `caps`
-{drill_gong 35}; a station's points a rep = per_s x its rep_s, `training.json`'s `base` gone). Its rates are slowed to one
-pace (a dummy takes a skill from 10 to its cap in 6 game days): run_base 0.0316, walk_base 0.0105, carry_base 0.0527,
-sneak_base 0.0316, the dojo's base 0.0059; the fallbacks in the code are its values. My first proposals, for the record
+**Registered by the Sim master, paced by the owner's ruling** (cd64f8077 on claude/sim-master-1203; the owner,
+2026-12-04: training 0.2-0.4 of real use, capped at half the max skill with diminishing returns before it; real use takes
+10 to 100 in at least 3 game months). Read as `growth.progress` (the road is real use: run_base 0.00538, walk 0.00179,
+carry 0.00897, sneak 0.00538), `growth.training` (per_s 0.0001776 = k 0.3 of use, cap 50, the gong 35; a rep's base =
+per_s x rep_s, x the taper 1 - (skill/cap)^2 in `KProgress.train`, none at or past cap) and `growth.dojo` (base 0.000402
+an exchange, cap 50 and the same taper: sparring is training). A dummy takes 10 to 30 in 88 game days and never reaches
+50. **Not 06's, for the combat owner:** `growth.use.per_s` 0.000592 a world second of real use; `kcombat_director` grants
+0.85-1.2 an exchange (`grant_combat_xp`), about 1,100x the ruling, and `kparty_combat.enlist` now keeps those gains in the
+character's record: the director is to grant per_s x the exchange's seconds x its weight. My first proposals, for the record
 (the shape kept, the rates as first written):
 - `progress.on` (true); `progress.level_gain` 5 skill points a level, `feat_every` 3, `max_level` 60; the road:
   `travel_m` 40, `walk_base` 0.06, `run_base` 0.18, `carry_from` 0.5 of the carry, `carry_base` 0.3, `sneak_m` 15,

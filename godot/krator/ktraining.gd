@@ -57,18 +57,19 @@ var time := 0.0
 var hand_moving: Callable = Callable()  # one walked by hand pressing to move (stops a lane she was walked along)
 
 
-## the registry's growth.training (the Sim master bb05a2cd1): a station's points a rep are per_s x its rep_s (one pace:
-## a dummy takes a skill from ref_skill to its cap in station_days game days), its cap the registry's (caps by station)
-static var TR: Dictionary = KGamePace.read("growth.training", {"station_days": 6.0, "ref_skill": 10.0, "per_s": 0.00347, "cap": 40.0, "caps": {"drill_gong": 35.0}})
+## the registry's growth.training (the Sim master cd64f8077, the owner's ruling 2026-12-04: training is 0.2-0.4 of real use,
+## k 0.3; capped at half the max skill, 50, tapered 1 - (skill/cap)^2 before it): a station's points a rep are per_s x its
+## rep_s, x the taper (KProgress.train); its cap the registry's (caps by station: the gong 35)
+static var TR: Dictionary = KGamePace.read("growth.training", {"k": 0.3, "ref_skill": 10.0, "per_s": 0.0001776, "cap": 50.0, "taper": "1 - (skill/cap)^2", "caps": {"drill_gong": 35.0}})
 
 
 static func base_of(s: Dictionary) -> float:
-	return float(TR.get("per_s", 0.00347)) * float(s.get("rep_s", 3.0))
+	return float(TR.get("per_s", 0.0001776)) * float(s.get("rep_s", 3.0))
 
 
 static func cap_of(s: Dictionary) -> float:
 	var caps: Dictionary = TR.get("caps", {})
-	return float(caps.get(str(s.get("id", "")), s.get("cap", TR.get("cap", 40.0))))
+	return float(caps.get(str(s.get("id", "")), TR.get("cap", 50.0)))
 
 
 static func stations() -> Dictionary:
@@ -151,7 +152,7 @@ func order(id: String, who: Array, _haul: bool) -> Dictionary:
 	var m: Node3D = who[0]
 	var s := station(str(things[id]["station"]))
 	if float(KProgress.of(m).call("skill", str(s["skill"]))) >= cap_of(s) - 0.001:
-		return {"ok": false, "why": "%s has nothing more to learn at %s (%s %.0f): the sparring floor and the road teach the rest." % [str(m.get("who")), str((party.get("things") as Dictionary)[id]["label"]), str(s["skill"]).replace("_", " "), float(KProgress.of(m).call("skill", str(s["skill"])))]}
+		return {"ok": false, "why": "%s has nothing more to learn at %s (%s %.0f): only real use teaches the rest." % [str(m.get("who")), str((party.get("things") as Dictionary)[id]["label"]), str(s["skill"]).replace("_", " "), float(KProgress.of(m).call("skill", str(s["skill"])))]}
 	for o_v: Variant in trainees:
 		if str((trainees[o_v] as Dictionary)["id"]) == id and o_v != m:
 			return {"ok": false, "why": "%s is at it already." % str((o_v as Node3D).get("who"))}
@@ -259,11 +260,11 @@ func step(dt: float) -> void:
 		var prog: RefCounted = KProgress.of(m)
 		var sk := str(s["skill"])
 		var cap := cap_of(s)
-		var got := float(prog.call("use", sk, base_of(s), -1.0, cap))
+		var got := float(prog.call("train", sk, base_of(s), -1.0, cap))
 		prog.call("apply", m)
 		trained.emit(m, sk, got, float(prog.call("skill", sk)))
 		if float(prog.call("skill", sk)) >= cap - 0.001:
-			stop(m, "%s has learned all %s can teach (%s %.0f): the sparring floor and the road teach the rest." % [str(m.get("who")), str((party.get("things") as Dictionary)[str(r["id"])]["label"]), sk.replace("_", " "), cap])
+			stop(m, "%s has learned all %s can teach (%s %.0f): only real use teaches the rest." % [str(m.get("who")), str((party.get("things") as Dictionary)[str(r["id"])]["label"]), sk.replace("_", " "), cap])
 			continue
 		if str(s.get("mode", "place")) == "place":
 			_play(m, s)

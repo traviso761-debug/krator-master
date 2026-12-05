@@ -215,6 +215,11 @@ func _checks() -> void:
 	var ma0 := 0.0
 	for fv: Variant in fighters:
 		ma0 += float(((fv as Dictionary)["prog"] as RefCounted).call("skill", "martial_arts"))
+	var karma: RefCounted = null
+	for fv: Variant in fighters:
+		if str((fv as Dictionary)["id"]) == "karma":
+			karma = (fv as Dictionary)["prog"]
+	var k_ma0 := float(karma.call("skill", "martial_arts"))
 	steps(80.0)
 	var nb := int(dj.get("n_bouts"))
 	ok("the contest runs on its own", nb >= 2, "%d bouts" % nb)
@@ -228,6 +233,7 @@ func _checks() -> void:
 	for fv: Variant in fighters:
 		ma1 += float(((fv as Dictionary)["prog"] as RefCounted).call("skill", "martial_arts"))
 	ok("the floor teaches (the fighters' martial arts grows)", ma1 > ma0, "%.2f -> %.2f" % [ma0, ma1])
+	ok("NEG: sparring is training: past its cap (50) Brother Karma learns nothing", k_ma0 > 50.0 and float(karma.call("skill", "martial_arts")) == k_ma0, "%.2f" % k_ma0)
 	var q: Array = dj.get("queue")
 	var champ: Dictionary = fighters[int(q[0])]
 	ok("the winner stays on (head of the line, undefeated in her last)", int(champ["wins"]) >= 1)

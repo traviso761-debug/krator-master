@@ -11,7 +11,7 @@ extends CanvasLayer
 ##                 other's strike, guard (+guard_bonus) or evasion (+evade_bonus), each side's skill (KProgress) and a
 ##                 seeded roll of +-spread; one beaten by more than counter_margin is countered. Nobody is hurt: a touch
 ##                 is a point. Every exchange is a use of the skills it used (KProgress.use against the other's: the
-##                 Kenshi rule, more from the stronger), no cap: the floor teaches past the dummies
+##                 Kenshi rule, more from the stronger), tapered and capped like a dummy (growth.dojo, the owner's ruling)
 ##   the player    E by the floor joins the line (E again leaves it, or yields a bout); her turn comes, she is stood on
 ##                 the floor facing her opponent, and each exchange waits for 1 strike, 2 guard or 3 evade (strike when
 ##                 the time runs out)
@@ -435,7 +435,8 @@ func exchange() -> Dictionary:
 	pts[0] = int(pts[0]) + int(r["pa"])
 	pts[1] = int(pts[1]) + int(r["pb"])
 	# the skills used, each against the other's
-	var base := float(B.get("base", 0.0059))
+	var base := float(B.get("base", 0.000402))
+	var cap := float(B.get("cap", 50.0))   # sparring is training (growth.dojo): tapered, none at or past cap
 	for side: int in 2:
 		var me: Dictionary = fa if side == 0 else fb
 		var th: Dictionary = sb if side == 0 else sa
@@ -444,17 +445,17 @@ func exchange() -> Dictionary:
 		match str(acts[side]):
 			"strike":
 				var opp := _atk(th) if th_act == "strike" else (_guard(th) if th_act == "guard" else _evade(th))
-				prog.call("use", "martial_arts", base, opp)
-				prog.call("use", "dexterity", base * 0.3, opp)
+				prog.call("train", "martial_arts", base, opp, cap)
+				prog.call("train", "dexterity", base * 0.3, opp, cap)
 			"guard":
 				if th_act == "strike":
-					prog.call("use", "melee_def", base, _atk(th))
+					prog.call("train", "melee_def", base, _atk(th), cap)
 			"evade":
 				if th_act == "strike":
-					prog.call("use", "dodge", base, _atk(th))
-					prog.call("use", "dexterity", base * 0.3, _atk(th))
+					prog.call("train", "dodge", base, _atk(th), cap)
+					prog.call("train", "dexterity", base * 0.3, _atk(th), cap)
 		if int(r["struck"]) == side:
-			prog.call("use", "toughness", base * 0.6, _atk(th))
+			prog.call("train", "toughness", base * 0.6, _atk(th), cap)
 		prog.call("apply", me["member"])
 	# the bodies
 	for side: int in 2:
@@ -589,7 +590,7 @@ func interact(at: Vector3) -> bool:
 	var st := KTraining.station(str((training.get("things") as Dictionary)[id]["station"]))
 	var prog: RefCounted = KProgress.of(member)
 	if float(prog.call("skill", str(st["skill"]))) >= KTraining.cap_of(st) - 0.001:
-		_say("Nothing more to learn at the %s (%s %.0f): the floor and the road teach the rest." % [str(st["name"]).to_lower(), str(st["skill"]).replace("_", " "), float(prog.call("skill", str(st["skill"])))])
+		_say("Nothing more to learn at the %s (%s %.0f): only real use teaches the rest." % [str(st["name"]).to_lower(), str(st["skill"]).replace("_", " "), float(prog.call("skill", str(st["skill"])))])
 		return true
 	var sw: Array = training.call("stand_of", id)
 	member.call("stop")
