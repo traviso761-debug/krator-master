@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.925,
+    0.901
+   ],
+   "seam_before": [
+    1.149,
+    1.089
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.5,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.08,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.9,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.geothermal.sinter_warm",
+  "metal": 0,
+  "roughness": 0.9,
+  "scale": [
+   2.4,
+   2.4
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.geothermal.sinter_warm.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7a47-749c-9ff0-79010b342e09), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: damp geothermal valley turf on dark basaltic soil, short lush clover-and-moss greens (#3a5c34, #4e6e3e) interrupted by branching pale cream and ochre-stained hot-spring travertine sinter crusts (#cfc4ae, #b89862) along shallow seepage seams, fine dark volcanic grit in the hollows, even low contrast so large valley meadows tile without repeats. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic top-down view, perfectly flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: damp geothermal valley turf on dark basaltic soil, short lush clover-and-moss greens (#3a5c34, #4e6e3e) interrupted by branching pale cream and ochre-stained hot-spring travertine sinter crusts (#cfc4ae, #b89862) along shallow seepage seams, fine dark volcanic grit in the hollows, even low contrast so large valley meadows tile without repeats. Full colour.",
+  "reuse": "warm geothermal valley turf with sinter seams: the Eastern Firebliss valleys (openworld/labyrinth); any hot-spring meadow",
+  "sha1": "13878a85291371e498f56db967abe428d5097ad1"
+ }
+}
