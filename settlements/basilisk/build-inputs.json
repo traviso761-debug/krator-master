@@ -82,7 +82,7 @@
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/lz-tune.js": "68ea2e0c39e0cc1cf11d6cc541229c4ad3f3ba2f635d60964159a6082f74e4d8",
+    "core/region/data/lz-tune.js": "b0064d8147707993829cdc832721cb203691855b84d86d2e464f28916b23cd95",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shader/07-core-kwarp.js": "b73f3511762ae1f45b4ad88f054baf11f76cf2c8f27726605758d9657f253e17",
@@ -335,7 +335,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "98e515249e4ba01cca984983e2e8643682451c428e02c7a7ab5ae6423bc2c89f"
+    "tools/scale-model/model/data/h.png": "f4767b324e1f615a798badb734b5231c5e50c3d82e24ff25bd9113457d2e408c"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -353,20 +353,20 @@
     "kits/lizardmen/src": "1f2afb7e2c9b0fb34b61cc419045cdf2e113e77f7a7303cd5c326b78e246da3c",
     "settlements/basilisk": "0fa3d210f4b8e4f915fd812dc3e9c884a0078ce2849c8bf47a2d961afd11d53b",
     "settlements/basilisk/src": "a761471f44dc5e4f2f4a937930fedda17a042378a008d216a18c291252e3e888",
-    "tools": "caccef927bef6824e8ad9e72f9b09169d2867f53b427c03e4e43deb33e50b302",
+    "tools": "20a8aedb937f302ef4ef39008dd4a5f134b21965f7039a53957253ae4a9770ec",
     "tools/_inputs": "1dc3332b767b1b60ea953e5dfdd81df90bf3449d9c313c945bbdb29e78f45ff8"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/basilisk/build-manifest.json": "edc14fe29c1f565af19739d78bc7846439e36d73e4e070a430294cdac329bb65",
-    "settlements/basilisk/dist/basilisk.html": "6319e97d907e85849b773d682b31e7b158fdd2537a6cebe4b4616dc7ced32080",
+    "settlements/basilisk/build-manifest.json": "2d0980233effe53d8c80bd7e5e6092cd6ae27e6ae6529d5bd08d3c83f31518db",
+    "settlements/basilisk/dist/basilisk.html": "b69bdf3c0ccb8ac626363a490dcbd7d74e591a4ed0b49e561f71b9365cb969bf",
     "settlements/basilisk/dist/basilisk.tex.basilisk.js": "ac8d40bf5ebd9f0ccdf6557904a34a314d9737cc9da2790b565e8d6442e0fe3a",
     "settlements/basilisk/dist/basilisk.tex.lizardmen-2.js": "e88de0c996569fd8ddbe21fd6b76f1f589d61841cc53d8878edfcc4194c86d86",
     "settlements/basilisk/dist/basilisk.tex.lizardmen.js": "3e6b8f76cf7bbdaf2a34d4097ea7f9f782d18b3ecbde1c055f4ab1dc42e512ff"
    },
    "outputs_raw": {
-    "settlements/basilisk/build-manifest.json": "edc14fe29c1f565af19739d78bc7846439e36d73e4e070a430294cdac329bb65",
-    "settlements/basilisk/dist/basilisk.html": "6319e97d907e85849b773d682b31e7b158fdd2537a6cebe4b4616dc7ced32080",
+    "settlements/basilisk/build-manifest.json": "2d0980233effe53d8c80bd7e5e6092cd6ae27e6ae6529d5bd08d3c83f31518db",
+    "settlements/basilisk/dist/basilisk.html": "b69bdf3c0ccb8ac626363a490dcbd7d74e591a4ed0b49e561f71b9365cb969bf",
     "settlements/basilisk/dist/basilisk.tex.basilisk.js": "ac8d40bf5ebd9f0ccdf6557904a34a314d9737cc9da2790b565e8d6442e0fe3a",
     "settlements/basilisk/dist/basilisk.tex.lizardmen-2.js": "e88de0c996569fd8ddbe21fd6b76f1f589d61841cc53d8878edfcc4194c86d86",
     "settlements/basilisk/dist/basilisk.tex.lizardmen.js": "3e6b8f76cf7bbdaf2a34d4097ea7f9f782d18b3ecbde1c055f4ab1dc42e512ff"

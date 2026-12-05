@@ -53,7 +53,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -119,10 +119,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
+    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
+    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
    }
   },
   "build.py --station brazier": {
@@ -180,7 +180,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -259,10 +259,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-brazier.html": "1be39c1c625270501545f36c1cdc4b60ec9a2c61a8922c7f7175d6b07dc77d0b"
+    "biomes/twins/dist/twins-brazier.html": "9dadd3c9ebbd83e9d0a09ec006593d4e3b246610dfba3c70152a86dd458c1072"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-brazier.html": "1be39c1c625270501545f36c1cdc4b60ec9a2c61a8922c7f7175d6b07dc77d0b"
+    "biomes/twins/dist/twins-brazier.html": "9dadd3c9ebbd83e9d0a09ec006593d4e3b246610dfba3c70152a86dd458c1072"
    }
   },
   "build.py --station catchlookout": {
@@ -318,7 +318,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -397,10 +397,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-catchlookout.html": "6425b779b6a14e9ee5e1ee464cea425ca3b2c1adcfa8d2da9b23a4137a0bd034"
+    "biomes/twins/dist/twins-catchlookout.html": "b9e13ef435bc4b7c39e464f28e6c7c1f877fc62d0a5288fbc1fd47a20dc2e150"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-catchlookout.html": "6425b779b6a14e9ee5e1ee464cea425ca3b2c1adcfa8d2da9b23a4137a0bd034"
+    "biomes/twins/dist/twins-catchlookout.html": "b9e13ef435bc4b7c39e464f28e6c7c1f877fc62d0a5288fbc1fd47a20dc2e150"
    }
   },
   "build.py --station erebustwin": {
@@ -454,7 +454,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -533,10 +533,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-erebustwin.html": "6b6c9297ef2485e5618c5b871341df0a869520daaee3cdc07d40fab44325edf3"
+    "biomes/twins/dist/twins-erebustwin.html": "e0f8532f859b75da4663d7993f0814e40720bd9d8de740ca020583b16548548a"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-erebustwin.html": "6b6c9297ef2485e5618c5b871341df0a869520daaee3cdc07d40fab44325edf3"
+    "biomes/twins/dist/twins-erebustwin.html": "e0f8532f859b75da4663d7993f0814e40720bd9d8de740ca020583b16548548a"
    }
   },
   "build.py --station lavasump": {
@@ -593,7 +593,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -661,10 +661,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-lavasump.html": "ff2111bd8ebc58429d872e85b6dc95e4d07bbc8ed1afafc8ff7a42a3e179d14b"
+    "biomes/twins/dist/twins-lavasump.html": "0581d52314622310c0038779ce391a0d62ea83639c48997314066a85fa37aefa"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-lavasump.html": "ff2111bd8ebc58429d872e85b6dc95e4d07bbc8ed1afafc8ff7a42a3e179d14b"
+    "biomes/twins/dist/twins-lavasump.html": "0581d52314622310c0038779ce391a0d62ea83639c48997314066a85fa37aefa"
    }
   },
   "build.py --station pyroduct": {
@@ -719,7 +719,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -785,10 +785,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
+    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
+    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
    }
   },
   "build.py --station shroudvale": {
@@ -843,7 +843,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -922,10 +922,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-shroudvale.html": "b15bc13cac52bb3d74aaca89c3bd3d8a0d43437a152566cec0ee2459e6ecb862"
+    "biomes/twins/dist/twins-shroudvale.html": "d8b66b2042281f09256ae22cf04b998e3bd25e8d8f5904e49a0a6d3d79fc65c5"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-shroudvale.html": "b15bc13cac52bb3d74aaca89c3bd3d8a0d43437a152566cec0ee2459e6ecb862"
+    "biomes/twins/dist/twins-shroudvale.html": "d8b66b2042281f09256ae22cf04b998e3bd25e8d8f5904e49a0a6d3d79fc65c5"
    }
   }
  }

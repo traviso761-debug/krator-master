@@ -3,15 +3,15 @@
  "version": 1,
  "region": "xanadu-north-shore",
  "census": {
-  "area_km2": 4336,
+  "area_km2": 4448,
   "step_m": 4000,
   "provinces": {
-   "rift": 3216,
-   "water": 1120
+   "rift": 3360,
+   "water": 1088
   },
   "families": {
    "iron": {
-    "mean": 51.9,
+    "mean": 52.9,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -19,21 +19,21 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 98
+    "nodes": 102
    },
    "copper": {
-    "mean": 89,
-    "good_km2": 3216,
+    "mean": 90.6,
+    "good_km2": 3360,
     "rich_km2": 0,
     "peak": {
      "byte": 120,
      "x": -24000,
      "z": -44000
     },
-    "nodes": 95
+    "nodes": 99
    },
    "tin": {
-    "mean": 37.1,
+    "mean": 37.8,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -41,7 +41,7 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 39
+    "nodes": 41
    },
    "nickel": {
     "mean": 0,
@@ -55,7 +55,7 @@
     "nodes": 0
    },
    "gold": {
-    "mean": 66.8,
+    "mean": 68,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -63,10 +63,10 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 45
+    "nodes": 47
    },
    "silver": {
-    "mean": 59.3,
+    "mean": 60.4,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -74,18 +74,18 @@
      "x": -24000,
      "z": -44000
     },
-    "nodes": 40
+    "nodes": 42
    },
    "rare-earth": {
-    "mean": 140.9,
-    "good_km2": 3216,
-    "rich_km2": 3216,
+    "mean": 143.5,
+    "good_km2": 3360,
+    "rich_km2": 3360,
     "peak": {
      "byte": 190,
      "x": -24000,
      "z": -44000
     },
-    "nodes": 67
+    "nodes": 70
    },
    "coal": {
     "mean": 0,
@@ -99,15 +99,15 @@
     "nodes": 0
    },
    "oil": {
-    "mean": 45.2,
-    "good_km2": 1040,
+    "mean": 47,
+    "good_km2": 1056,
     "rich_km2": 0,
     "peak": {
      "byte": 110,
      "x": -48000,
      "z": 4000
     },
-    "nodes": 31
+    "nodes": 33
    },
    "sulfur": {
     "mean": 0,
@@ -187,9 +187,9 @@
     "nodes": 0
    },
    "stone": {
-    "mean": 173.9,
-    "good_km2": 3216,
-    "rich_km2": 3056,
+    "mean": 176.4,
+    "good_km2": 3360,
+    "rich_km2": 3200,
     "peak": {
      "byte": 255,
      "x": -8000,
@@ -199,8 +199,8 @@
    },
    "clay": {
     "mean": 33.1,
-    "good_km2": 624,
-    "rich_km2": 624,
+    "good_km2": 640,
+    "rich_km2": 640,
     "peak": {
      "byte": 230,
      "x": -12000,
@@ -209,9 +209,9 @@
     "nodes": 0
    },
    "wood": {
-    "mean": 156.6,
-    "good_km2": 3216,
-    "rich_km2": 2480,
+    "mean": 159.5,
+    "good_km2": 3360,
+    "rich_km2": 2624,
     "peak": {
      "byte": 255,
      "x": -48000,
@@ -221,8 +221,8 @@
    },
    "water": {
     "mean": 254.2,
-    "good_km2": 4336,
-    "rich_km2": 4336,
+    "good_km2": 4448,
+    "rich_km2": 4448,
     "peak": {
      "byte": 255,
      "x": -24000,
@@ -231,7 +231,7 @@
     "nodes": 0
    },
    "limestone": {
-    "mean": 51.9,
+    "mean": 52.9,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -298,9 +298,9 @@
    }
   },
   "farm": {
-   "mean": 0.271,
-   "good_km2": 1296,
-   "best_km2": 896,
+   "mean": 0.277,
+   "good_km2": 1424,
+   "best_km2": 960,
    "peak": {
     "score": 0.985,
     "x": -40000,
@@ -347,13 +347,13 @@
    "why": "warm, watered, flat and deep-soiled (Csa)"
   },
   {
-   "id": "res-farm--4-12",
+   "id": "res-farm--4-4",
    "kind": "farm",
    "family": "farmland",
    "x": -4000,
-   "z": 12000,
-   "score": 0.42,
-   "label": "Farmland: fair (42%, 941 mm, 21 °C)",
+   "z": 4000,
+   "score": 0.44,
+   "label": "Farmland: fair (44%, 957 mm, 21 °C)",
    "why": "warm, watered, flat and deep-soiled (Csa)"
   },
   {
@@ -365,6 +365,16 @@
    "score": 0.36,
    "label": "Farmland: fair (36%, 847 mm, 22 °C)",
    "why": "warm, watered, flat and deep-soiled (Csa)"
+  },
+  {
+   "id": "res-unique-tin--6-25",
+   "kind": "unique",
+   "family": "tin",
+   "x": -5518.899999999907,
+   "z": 25101.700000000186,
+   "score": 720,
+   "label": "Placer tin (high grade, river r_pher_swit)",
+   "why": "a tin placer the rivers carried down (mouth)"
   },
   {
    "id": "res-unique-gold--1--42",

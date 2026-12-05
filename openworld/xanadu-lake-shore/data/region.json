@@ -45,7 +45,7 @@
   "union_km2": 7564,
   "added": [
    {
-    "name": "site Ālph-Hēḍ (sxanlkalph01)",
+    "name": "site Ālph-Hēd (sxanlkalph01)",
     "points_px": [
      [
       873.0,
@@ -67,7 +67,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Hoṭ-Bāṭh (sxanlkhotbath01)",
+    "name": "site Hot-Bāth (sxanlkhotbath01)",
     "points_px": [
      [
       873.0,
@@ -89,7 +89,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Ṭī-Ṭeras (sxanlktea01)",
+    "name": "site Tī-Teras (sxanlktea01)",
     "points_px": [
      [
       869.0,
@@ -111,7 +111,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Pāṭari (sxanlkpottery01)",
+    "name": "site Pātari (sxanlkpottery01)",
     "points_px": [
      [
       877.98,
@@ -177,7 +177,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Boṭ-Yārḍ (sxanlkboatyard01)",
+    "name": "site Bot-Yārd (sxanlkboatyard01)",
     "points_px": [
      [
       843.0,
@@ -199,7 +199,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Gārḍan (sxanlkgarden01)",
+    "name": "site Gārdan (sxanlkgarden01)",
     "points_px": [
      [
       833.0,
@@ -243,7 +243,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Ōrcharḍ (sxanlkorchard01)",
+    "name": "site Ōrchard (sxanlkorchard01)",
     "points_px": [
      [
       824.0,
@@ -265,7 +265,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Lōṭas (sxanlklotus01)",
+    "name": "site Lōtas (sxanlklotus01)",
     "points_px": [
      [
       819.46,
@@ -287,7 +287,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Phish-Mārkiṭ (sxanlkfish01)",
+    "name": "site Phish-Mārkit (sxanlkfish01)",
     "points_px": [
      [
       813.3,
@@ -309,7 +309,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Siṭāq (sxanlkstack01)",
+    "name": "site Sitāq (sxanlkstack01)",
     "points_px": [
      [
       810.5,
@@ -331,7 +331,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Wesṭ-Āil (sxanlkwestisle01)",
+    "name": "site West-Āil (sxanlkwestisle01)",
     "points_px": [
      [
       829.5,
@@ -353,7 +353,7 @@
     "area_km2": 36
    },
    {
-    "name": "site Lāiṭ-Hāus (sxanlkeastisle01)",
+    "name": "site Lāit-Hāus (sxanlkeastisle01)",
     "points_px": [
      [
       862.5,
@@ -419,7 +419,7 @@
     "area_km2": 64
    },
    {
-    "name": "site Wesṭ-Rōḍ (sxanwestroad01)",
+    "name": "site West-Rōd (sxanwestroad01)",
     "points_px": [
      [
       776.0,
@@ -507,7 +507,7 @@
     "area_km2": 36
    },
    {
-    "name": "corridor Ālph-Hēḍ - Hoṭ-Bāṭh",
+    "name": "corridor Ālph-Hēd - Hot-Bāth",
     "points_px": [
      [
       873.5,
@@ -529,7 +529,7 @@
     "area_km2": 100
    },
    {
-    "name": "corridor Hoṭ-Bāṭh - Ṭī-Ṭeras",
+    "name": "corridor Hot-Bāth - Tī-Teras",
     "points_px": [
      [
       874.2366690787062,
@@ -551,7 +551,7 @@
     "area_km2": 113
    },
    {
-    "name": "corridor Ṭī-Ṭeras - Pāṭari",
+    "name": "corridor Tī-Teras - Pātari",
     "points_px": [
      [
       873.1417468577083,
@@ -573,7 +573,7 @@
     "area_km2": 202
    },
    {
-    "name": "corridor Pāṭari - Saphran",
+    "name": "corridor Pātari - Saphran",
     "points_px": [
      [
       880.6260131615577,
@@ -617,7 +617,7 @@
     "area_km2": 106
    },
    {
-    "name": "corridor Wībhar - Boṭ-Yārḍ",
+    "name": "corridor Wībhar - Bot-Yārd",
     "points_px": [
      [
       851.7482869290806,
@@ -639,7 +639,7 @@
     "area_km2": 116
    },
    {
-    "name": "corridor Boṭ-Yārḍ - Gārḍan",
+    "name": "corridor Bot-Yārd - Gārdan",
     "points_px": [
      [
       846.7117710195204,
@@ -661,7 +661,7 @@
     "area_km2": 209
    },
    {
-    "name": "corridor Gārḍan - Qorī",
+    "name": "corridor Gārdan - Qorī",
     "points_px": [
      [
       836.5891739052233,
@@ -683,7 +683,7 @@
     "area_km2": 82
    },
    {
-    "name": "corridor Qorī - Ōrcharḍ",
+    "name": "corridor Qorī - Ōrchard",
     "points_px": [
      [
       832.9875693766486,
@@ -705,7 +705,7 @@
     "area_km2": 109
    },
    {
-    "name": "corridor Ōrcharḍ - Lōṭas",
+    "name": "corridor Ōrchard - Lōtas",
     "points_px": [
      [
       828.3424892945501,
@@ -727,7 +727,7 @@
     "area_km2": 108
    },
    {
-    "name": "corridor Lōṭas - Phish-Mārkiṭ",
+    "name": "corridor Lōtas - Phish-Mārkit",
     "points_px": [
      [
       823.5605082595962,
@@ -749,7 +749,7 @@
     "area_km2": 137
    },
    {
-    "name": "corridor Phish-Mārkiṭ - Siṭāq",
+    "name": "corridor Phish-Mārkit - Sitāq",
     "points_px": [
      [
       816.0161335220981,
@@ -771,7 +771,7 @@
     "area_km2": 56
    },
    {
-    "name": "corridor Erehwon - Gārḍan",
+    "name": "corridor Erehwon - Gārdan",
     "points_px": [
      [
       841.4855732952025,
@@ -793,7 +793,7 @@
     "area_km2": 102
    },
    {
-    "name": "corridor Erehwon - Boṭ-Yārḍ",
+    "name": "corridor Erehwon - Bot-Yārd",
     "points_px": [
      [
       840.0795439614201,
@@ -815,7 +815,7 @@
     "area_km2": 108
    },
    {
-    "name": "corridor Phish-Mārkiṭ - Rim-Phārm",
+    "name": "corridor Phish-Mārkit - Rim-Phārm",
     "points_px": [
      [
       817.7942727179163,
@@ -837,7 +837,7 @@
     "area_km2": 531
    },
    {
-    "name": "corridor Rim-Phārm - Wesṭ-Rōḍ",
+    "name": "corridor Rim-Phārm - West-Rōd",
     "points_px": [
      [
       795.4344633347727,
@@ -2815,49 +2815,37 @@
     [
      8000.0,
      -52000.0,
-     87592.0,
+     87604.0,
      65.8
     ],
     [
      6000.0,
      -50000.0,
-     90396.0,
-     52.9
+     90525.0,
+     47.1
     ],
     [
-     6000.0,
+     4000.0,
      -48000.0,
-     91024.0,
-     47.6
+     92016.0,
+     21.5
     ],
     [
      4000.0,
      -46000.0,
-     92796.0,
-     37.1
-    ],
-    [
-     4000.0,
-     -44000.0,
-     93047.0,
-     18.7
-    ],
-    [
-     4000.0,
-     -42000.0,
-     94078.0,
-     -189.6
+     93404.0,
+     -186.1
     ],
     [
      2000.0,
-     -40000.0,
-     95263.0,
+     -44000.0,
+     94631.0,
      -494.8
     ],
     [
      2000.0,
-     -38000.0,
-     95263.0,
+     -42000.0,
+     94631.0,
      -594.6
     ]
    ],
@@ -3224,60 +3212,48 @@
      -4000.0,
      -60000.0,
      39102.0,
-     63.9
+     63.3
     ],
     [
      -4000.0,
      -58000.0,
-     50855.0,
-     52.8
+     42859.0,
+     51.3
     ],
     [
      -4000.0,
      -56000.0,
-     52294.0,
-     47.6
+     50490.0,
+     44.9
     ],
     [
      -4000.0,
      -54000.0,
-     55341.0,
-     41.6
+     54463.0,
+     33.7
     ],
     [
      -4000.0,
      -52000.0,
-     56533.0,
-     37.4
+     54745.0,
+     23.4
     ],
     [
-     -4000.0,
+     -6000.0,
      -50000.0,
-     57757.0,
-     28.0
+     55357.0,
+     -100.2
     ],
     [
-     -4000.0,
+     -6000.0,
      -48000.0,
-     58016.0,
-     19.9
-    ],
-    [
-     -6000.0,
-     -46000.0,
-     58592.0,
-     -163.1
-    ],
-    [
-     -6000.0,
-     -44000.0,
-     59714.0,
-     -437.2
+     56549.0,
+     -413.2
     ],
     [
      -8000.0,
-     -42000.0,
-     59714.0,
+     -46000.0,
+     56549.0,
      -596.9
     ]
    ],
@@ -4158,7 +4134,7 @@
     "lake_m": -520.0,
     "at_px": [
      842.25,
-     1491.55
+     1489.55
     ]
    },
    "line": [
@@ -4194,68 +4170,68 @@
     ],
     [
      -4000.0,
-     -60000.0,
-     63.9,
+     -60148.0,
+     64.7,
      0.93
     ],
     [
      -4000.0,
-     -58000.0,
-     52.8,
+     -58492.0,
+     54.4,
      1.04
     ],
     [
      -4000.0,
-     -56000.0,
-     47.6,
+     -56946.0,
+     48.7,
      1.15
     ],
     [
      -4000.0,
-     -54000.0,
-     41.6,
+     -55458.0,
+     44.4,
      1.25
     ],
     [
      -4000.0,
-     -52000.0,
-     37.4,
+     -54000.0,
+     33.7,
      1.36
     ],
     [
      -4000.0,
-     -50000.0,
-     28.0,
+     -52542.0,
+     23.7,
      1.47
     ],
     [
      -4000.0,
-     -48000.0,
-     19.9,
+     -51054.0,
+     23.4,
      1.57
     ],
     [
      -4000.0,
-     -46000.0,
-     -12.2,
+     -49508.0,
+     -53.9,
      1.68
     ],
     [
      -3800.0,
-     -44000.0,
-     -276.9,
+     -47852.0,
+     -277.4,
      1.79
     ],
     [
      -3600.0,
-     -42000.0,
-     -505.8,
+     -46000.0,
+     -506.2,
      1.89
     ],
     [
      -3500.0,
-     -40900.0,
-     -552.8,
+     -44900.0,
+     -553.0,
      2.0
     ]
    ],
@@ -4860,37 +4836,37 @@
    "id": "lf_pher_headland",
    "kind": "island",
    "px": 840.65,
-   "py": 1491.2,
+   "py": 1489.2,
    "r_m": 520.0,
    "crest_m": -440.0,
    "water_m": -520.0,
-   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -6700.0,
-   "z": -41600.0
+   "z": -45600.0
   },
   {
    "id": "lf_pher_headland_tip",
    "kind": "island",
    "px": 841.05,
-   "py": 1491.65,
+   "py": 1489.65,
    "r_m": 320.0,
    "crest_m": -470.0,
    "water_m": -520.0,
-   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -5900.0,
-   "z": -40700.0
+   "z": -44700.0
   },
   {
    "id": "lf_pher_east_point",
    "kind": "islet",
    "px": 842.75,
-   "py": 1492.15,
+   "py": 1490.15,
    "r_m": 240.0,
    "crest_m": -495.0,
    "water_m": -520.0,
-   "note": "The low point east of Phēr's cove, closing it to about 1 km across. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "The low point east of Phēr's cove, closing it to about 1 km across. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -2500.0,
-   "z": -39700.0
+   "z": -43700.0
   },
   {
    "id": "lf_abora",
@@ -5042,7 +5018,7 @@
   },
   {
    "id": "sxanlkalph01",
-   "name": "Ālph-Hēḍ",
+   "name": "Ālph-Hēd",
    "type": "town",
    "culture": "xanadu",
    "px": 876,
@@ -5054,7 +5030,7 @@
   },
   {
    "id": "sxanlkhotbath01",
-   "name": "Hoṭ-Bāṭh",
+   "name": "Hot-Bāth",
    "type": "town",
    "culture": "xanadu",
    "px": 876,
@@ -5066,7 +5042,7 @@
   },
   {
    "id": "sxanlktea01",
-   "name": "Ṭī-Ṭeras",
+   "name": "Tī-Teras",
    "type": "town",
    "culture": "xanadu",
    "px": 872,
@@ -5078,7 +5054,7 @@
   },
   {
    "id": "sxanlkpottery01",
-   "name": "Pāṭari",
+   "name": "Pātari",
    "type": "town",
    "culture": "xanadu",
    "px": 880.98,
@@ -5114,7 +5090,7 @@
   },
   {
    "id": "sxanlkboatyard01",
-   "name": "Boṭ-Yārḍ",
+   "name": "Bot-Yārd",
    "type": "town",
    "culture": "xanadu",
    "px": 846,
@@ -5126,7 +5102,7 @@
   },
   {
    "id": "sxanlkgarden01",
-   "name": "Gārḍan",
+   "name": "Gārdan",
    "type": "town",
    "culture": "xanadu",
    "px": 836,
@@ -5150,7 +5126,7 @@
   },
   {
    "id": "sxanlkorchard01",
-   "name": "Ōrcharḍ",
+   "name": "Ōrchard",
    "type": "town",
    "culture": "xanadu",
    "px": 827,
@@ -5162,7 +5138,7 @@
   },
   {
    "id": "sxanlklotus01",
-   "name": "Lōṭas",
+   "name": "Lōtas",
    "type": "town",
    "culture": "xanadu",
    "px": 822.46,
@@ -5174,7 +5150,7 @@
   },
   {
    "id": "sxanlkfish01",
-   "name": "Phish-Mārkiṭ",
+   "name": "Phish-Mārkit",
    "type": "town",
    "culture": "xanadu",
    "px": 816.3,
@@ -5186,7 +5162,7 @@
   },
   {
    "id": "sxanlkstack01",
-   "name": "Siṭāq",
+   "name": "Sitāq",
    "type": "town",
    "culture": "xanadu",
    "px": 813.5,
@@ -5198,7 +5174,7 @@
   },
   {
    "id": "sxanlkwestisle01",
-   "name": "Wesṭ-Āil",
+   "name": "West-Āil",
    "type": "village",
    "culture": "xanadu",
    "px": 831,
@@ -5210,7 +5186,7 @@
   },
   {
    "id": "sxanlkeastisle01",
-   "name": "Lāiṭ-Hāus",
+   "name": "Lāit-Hāus",
    "type": "village",
    "culture": "xanadu",
    "px": 864,
@@ -5246,7 +5222,7 @@
   },
   {
    "id": "sxanwestroad01",
-   "name": "Wesṭ-Rōḍ",
+   "name": "West-Rōd",
    "type": "village",
    "culture": "xanadu",
    "px": 778,
@@ -5305,22 +5281,22 @@
     "ref": "s57bkv9741"
    },
    {
-    "name": "site Ālph-Hēḍ (sxanlkalph01)",
+    "name": "site Ālph-Hēd (sxanlkalph01)",
     "kind": "site",
     "ref": "sxanlkalph01"
    },
    {
-    "name": "site Hoṭ-Bāṭh (sxanlkhotbath01)",
+    "name": "site Hot-Bāth (sxanlkhotbath01)",
     "kind": "site",
     "ref": "sxanlkhotbath01"
    },
    {
-    "name": "site Ṭī-Ṭeras (sxanlktea01)",
+    "name": "site Tī-Teras (sxanlktea01)",
     "kind": "site",
     "ref": "sxanlktea01"
    },
    {
-    "name": "site Pāṭari (sxanlkpottery01)",
+    "name": "site Pātari (sxanlkpottery01)",
     "kind": "site",
     "ref": "sxanlkpottery01"
    },
@@ -5335,12 +5311,12 @@
     "ref": "sxanlkweaver01"
    },
    {
-    "name": "site Boṭ-Yārḍ (sxanlkboatyard01)",
+    "name": "site Bot-Yārd (sxanlkboatyard01)",
     "kind": "site",
     "ref": "sxanlkboatyard01"
    },
    {
-    "name": "site Gārḍan (sxanlkgarden01)",
+    "name": "site Gārdan (sxanlkgarden01)",
     "kind": "site",
     "ref": "sxanlkgarden01"
    },
@@ -5350,32 +5326,32 @@
     "ref": "sxanlkquarry01"
    },
    {
-    "name": "site Ōrcharḍ (sxanlkorchard01)",
+    "name": "site Ōrchard (sxanlkorchard01)",
     "kind": "site",
     "ref": "sxanlkorchard01"
    },
    {
-    "name": "site Lōṭas (sxanlklotus01)",
+    "name": "site Lōtas (sxanlklotus01)",
     "kind": "site",
     "ref": "sxanlklotus01"
    },
    {
-    "name": "site Phish-Mārkiṭ (sxanlkfish01)",
+    "name": "site Phish-Mārkit (sxanlkfish01)",
     "kind": "site",
     "ref": "sxanlkfish01"
    },
    {
-    "name": "site Siṭāq (sxanlkstack01)",
+    "name": "site Sitāq (sxanlkstack01)",
     "kind": "site",
     "ref": "sxanlkstack01"
    },
    {
-    "name": "site Wesṭ-Āil (sxanlkwestisle01)",
+    "name": "site West-Āil (sxanlkwestisle01)",
     "kind": "site",
     "ref": "sxanlkwestisle01"
    },
    {
-    "name": "site Lāiṭ-Hāus (sxanlkeastisle01)",
+    "name": "site Lāit-Hāus (sxanlkeastisle01)",
     "kind": "site",
     "ref": "sxanlkeastisle01"
    },
@@ -5390,7 +5366,7 @@
     "ref": "sxanrimfarm01"
    },
    {
-    "name": "site Wesṭ-Rōḍ (sxanwestroad01)",
+    "name": "site West-Rōd (sxanwestroad01)",
     "kind": "site",
     "ref": "sxanwestroad01"
    },
@@ -5410,22 +5386,22 @@
     "ref": "sbeacon00001"
    },
    {
-    "name": "corridor Ālph-Hēḍ - Hoṭ-Bāṭh",
+    "name": "corridor Ālph-Hēd - Hot-Bāth",
     "kind": "corridor",
     "ref": "sxanlkalph01-sxanlkhotbath01"
    },
    {
-    "name": "corridor Hoṭ-Bāṭh - Ṭī-Ṭeras",
+    "name": "corridor Hot-Bāth - Tī-Teras",
     "kind": "corridor",
     "ref": "sxanlkhotbath01-sxanlktea01"
    },
    {
-    "name": "corridor Ṭī-Ṭeras - Pāṭari",
+    "name": "corridor Tī-Teras - Pātari",
     "kind": "corridor",
     "ref": "sxanlktea01-sxanlkpottery01"
    },
    {
-    "name": "corridor Pāṭari - Saphran",
+    "name": "corridor Pātari - Saphran",
     "kind": "corridor",
     "ref": "sxanlkpottery01-sxanlksaffron01"
    },
@@ -5435,57 +5411,57 @@
     "ref": "sxanlksaffron01-sxanlkweaver01"
    },
    {
-    "name": "corridor Wībhar - Boṭ-Yārḍ",
+    "name": "corridor Wībhar - Bot-Yārd",
     "kind": "corridor",
     "ref": "sxanlkweaver01-sxanlkboatyard01"
    },
    {
-    "name": "corridor Boṭ-Yārḍ - Gārḍan",
+    "name": "corridor Bot-Yārd - Gārdan",
     "kind": "corridor",
     "ref": "sxanlkboatyard01-sxanlkgarden01"
    },
    {
-    "name": "corridor Gārḍan - Qorī",
+    "name": "corridor Gārdan - Qorī",
     "kind": "corridor",
     "ref": "sxanlkgarden01-sxanlkquarry01"
    },
    {
-    "name": "corridor Qorī - Ōrcharḍ",
+    "name": "corridor Qorī - Ōrchard",
     "kind": "corridor",
     "ref": "sxanlkquarry01-sxanlkorchard01"
    },
    {
-    "name": "corridor Ōrcharḍ - Lōṭas",
+    "name": "corridor Ōrchard - Lōtas",
     "kind": "corridor",
     "ref": "sxanlkorchard01-sxanlklotus01"
    },
    {
-    "name": "corridor Lōṭas - Phish-Mārkiṭ",
+    "name": "corridor Lōtas - Phish-Mārkit",
     "kind": "corridor",
     "ref": "sxanlklotus01-sxanlkfish01"
    },
    {
-    "name": "corridor Phish-Mārkiṭ - Siṭāq",
+    "name": "corridor Phish-Mārkit - Sitāq",
     "kind": "corridor",
     "ref": "sxanlkfish01-sxanlkstack01"
    },
    {
-    "name": "corridor Erehwon - Gārḍan",
+    "name": "corridor Erehwon - Gārdan",
     "kind": "corridor",
     "ref": "s57bkv9741-sxanlkgarden01"
    },
    {
-    "name": "corridor Erehwon - Boṭ-Yārḍ",
+    "name": "corridor Erehwon - Bot-Yārd",
     "kind": "corridor",
     "ref": "s57bkv9741-sxanlkboatyard01"
    },
    {
-    "name": "corridor Phish-Mārkiṭ - Rim-Phārm",
+    "name": "corridor Phish-Mārkit - Rim-Phārm",
     "kind": "corridor",
     "ref": "sxanlkfish01-sxanrimfarm01"
    },
    {
-    "name": "corridor Rim-Phārm - Wesṭ-Rōḍ",
+    "name": "corridor Rim-Phārm - West-Rōd",
     "kind": "corridor",
     "ref": "sxanrimfarm01-sxanwestroad01"
    },

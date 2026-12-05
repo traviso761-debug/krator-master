@@ -70,7 +70,7 @@
     "kits/catalog/krator-master-furniture-timpar-kuran.js": "7aa1b80cd743a8ef6c8a57be9c6b7cedf27388a6b23591ff4e1b88c53ebaea94",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
-    "kits/catalog/krator-master-furniture-xanadu.js": "886e48ac3a05bf501c50f6be01583fa72181bd59fe8012e7e049fdf826f27209",
+    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -177,17 +177,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "0576abbb7afa52ed7db64b7f45dd54cdd722320c0caf0b978a9efaca8c0977d5",
+    "kits/interiors/build-manifest.json": "97168f783427824d465a68a2258ce2bdc0987111e7e7c139e5e9949f8f17dcff",
     "kits/interiors/dist/interiors-core.js": "119cdead858e359d75e53f89146bd4d9587a07b00f3a6dc31a6831916d98410c",
     "kits/interiors/dist/interiors-sets.html": "8f3f64c8cba9a6a8eac769d9be2a3cb19655be77155812976fd4ee1d8bea4076",
-    "kits/interiors/dist/interiors-walk.html": "743eca031c5c2b5a4cee1f1c2d6fdf3bdbeef9bc7653111d87e07cf03597c6e3",
+    "kits/interiors/dist/interiors-walk.html": "8f7d93d129ccdd38fe091c4b4083d772a3776850d1dc0fae3cb35d2f0e101375",
     "kits/interiors/dist/interiors.html": "cf03f205594c2315409f4418bc2b2ab0fe465063c7d59b7a6869f5c8ad089403"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "9f2d3ad892088c846003794999babac179a12c8312525c9f7be4b3eec1ccba04",
+    "kits/interiors/build-manifest.json": "494df7f6c468158310153ea5080e8b49e3dbad4e91c8326b6d7bd4b13dc0be3e",
     "kits/interiors/dist/interiors-core.js": "119cdead858e359d75e53f89146bd4d9587a07b00f3a6dc31a6831916d98410c",
     "kits/interiors/dist/interiors-sets.html": "8f3f64c8cba9a6a8eac769d9be2a3cb19655be77155812976fd4ee1d8bea4076",
-    "kits/interiors/dist/interiors-walk.html": "743eca031c5c2b5a4cee1f1c2d6fdf3bdbeef9bc7653111d87e07cf03597c6e3",
+    "kits/interiors/dist/interiors-walk.html": "8f7d93d129ccdd38fe091c4b4083d772a3776850d1dc0fae3cb35d2f0e101375",
     "kits/interiors/dist/interiors.html": "cf03f205594c2315409f4418bc2b2ab0fe465063c7d59b7a6869f5c8ad089403"
    }
   }

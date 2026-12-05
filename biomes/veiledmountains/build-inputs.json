@@ -86,7 +86,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -164,7 +164,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -182,11 +182,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "4a3de7f66ae3a96b8029f9818f7461268fa64b0b6dd561fdb5e3b696fbcb1320",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ad6a9a509581a27365e9465922f24f65b5a1120b9712afddcf31a27c59987543",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "4a3de7f66ae3a96b8029f9818f7461268fa64b0b6dd561fdb5e3b696fbcb1320",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ad6a9a509581a27365e9465922f24f65b5a1120b9712afddcf31a27c59987543",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -275,7 +275,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -353,7 +353,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -371,11 +371,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "3d4735a1d7f6a50d3b8f9205963b0cfeeda7ded2cc0de9f3841c363ea0c3cfa9",
+    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "7d2f27466b5f2d1225650f56b7aef419d88513f205a76aab0120b4321dcedf85",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "3d4735a1d7f6a50d3b8f9205963b0cfeeda7ded2cc0de9f3841c363ea0c3cfa9",
+    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "7d2f27466b5f2d1225650f56b7aef419d88513f205a76aab0120b4321dcedf85",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -464,7 +464,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -542,7 +542,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -560,11 +560,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "4a3de7f66ae3a96b8029f9818f7461268fa64b0b6dd561fdb5e3b696fbcb1320",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ad6a9a509581a27365e9465922f24f65b5a1120b9712afddcf31a27c59987543",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "4a3de7f66ae3a96b8029f9818f7461268fa64b0b6dd561fdb5e3b696fbcb1320",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ad6a9a509581a27365e9465922f24f65b5a1120b9712afddcf31a27c59987543",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -653,7 +653,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -731,7 +731,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -749,11 +749,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "5749491c0074df8691b60807deb4325845fa96112f56ee02c889de9db5f3f1fe",
+    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "b92728ad767b8b4d29a5dcf0d0636e65fa98f23d960f932763adbef35db2bfaf",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "5749491c0074df8691b60807deb4325845fa96112f56ee02c889de9db5f3f1fe",
+    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "b92728ad767b8b4d29a5dcf0d0636e65fa98f23d960f932763adbef35db2bfaf",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -842,7 +842,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -920,7 +920,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -938,11 +938,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "2f319efa802e73170913d884363cced2a95ecd38a8f6fbb9b0dc76dbabf9b651",
+    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "92ac0713df00e359cd0d609acd9875d7d161e33d448f99218799efbce6e5d531",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "2f319efa802e73170913d884363cced2a95ecd38a8f6fbb9b0dc76dbabf9b651",
+    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "92ac0713df00e359cd0d609acd9875d7d161e33d448f99218799efbce6e5d531",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -1031,7 +1031,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -1109,7 +1109,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -1127,11 +1127,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "a8ef0105155c17da03547f2e7c860f3fb570e0d94c86a958ba3fd65edf8fd8e1",
+    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "a6eeccb04525244fe301cae8f234739a86f90e563ef51f34436abcfcad2de75a",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "a8ef0105155c17da03547f2e7c860f3fb570e0d94c86a958ba3fd65edf8fd8e1",
+    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "a6eeccb04525244fe301cae8f234739a86f90e563ef51f34436abcfcad2de75a",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   }

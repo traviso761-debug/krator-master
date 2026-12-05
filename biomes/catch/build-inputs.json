@@ -13,7 +13,7 @@
     "biomes/catch/src/45c-host-ground.js": "0d66eea66d9db1bb0599ef88252868a929fa4418403edd554730de217546ad6f",
     "biomes/catch/src/46-host-rock.js": "02620607c041928dbb0ac96de815e57a001e5e7a4531faed44b2e59427aa15ef",
     "biomes/catch/src/49z-host-sed-end.js": "0bc25716e90fdaffbe141f9e08c294e42344eede20a939e8cb4f249fb6e43aa3",
-    "biomes/catch/src/50-biome-catch-species.js": "886f14348e93376c91c0f018f317a00009a386d774e834facad23cbf78774845",
+    "biomes/catch/src/50-biome-catch-species.js": "84c9cedc5cf8028d4d1196cf8dd65a1520dedcd7e488cd7919e295430b292138",
     "biomes/catch/src/55-biome-catch-trees.js": "445646923811af56377aa81aa2fa99486cb68e40e98c9ac9f66264cfb3df1521",
     "biomes/catch/src/60-biome-catch-floor.js": "1d606bb2f63a12910a227db8ed7ef8d3ee094d23b6e67d2d8dc0fee6fc4c9dfe",
     "biomes/catch/src/70-biome-catch.js": "d2597010806f32659432416fbfc87c5b64164e1cde0e6499a3a483e77b08c95a",
@@ -57,7 +57,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -121,7 +121,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
@@ -142,10 +142,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch.html": "d999ef824e831017302222b5b22cfbccd470f5cb66a0d0d1b49880611e5c1b60"
+    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch.html": "d999ef824e831017302222b5b22cfbccd470f5cb66a0d0d1b49880611e5c1b60"
+    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
    }
   },
   "build.py --station fan": {
@@ -158,7 +158,7 @@
     "biomes/catch/src/45c-host-ground.js": "0d66eea66d9db1bb0599ef88252868a929fa4418403edd554730de217546ad6f",
     "biomes/catch/src/46-host-rock.js": "02620607c041928dbb0ac96de815e57a001e5e7a4531faed44b2e59427aa15ef",
     "biomes/catch/src/49z-host-sed-end.js": "0bc25716e90fdaffbe141f9e08c294e42344eede20a939e8cb4f249fb6e43aa3",
-    "biomes/catch/src/50-biome-catch-species.js": "886f14348e93376c91c0f018f317a00009a386d774e834facad23cbf78774845",
+    "biomes/catch/src/50-biome-catch-species.js": "84c9cedc5cf8028d4d1196cf8dd65a1520dedcd7e488cd7919e295430b292138",
     "biomes/catch/src/55-biome-catch-trees.js": "445646923811af56377aa81aa2fa99486cb68e40e98c9ac9f66264cfb3df1521",
     "biomes/catch/src/60-biome-catch-floor.js": "1d606bb2f63a12910a227db8ed7ef8d3ee094d23b6e67d2d8dc0fee6fc4c9dfe",
     "biomes/catch/src/70-biome-catch.js": "d2597010806f32659432416fbfc87c5b64164e1cde0e6499a3a483e77b08c95a",
@@ -208,7 +208,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -272,7 +272,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
@@ -294,10 +294,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-fan.html": "222bbf0d642e6c1b1466225f7c318b56a55f8e9a2acc6f24fc7fdbc502d75d79"
+    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-fan.html": "222bbf0d642e6c1b1466225f7c318b56a55f8e9a2acc6f24fc7fdbc502d75d79"
+    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
    }
   },
   "build.py --station gills-candles": {
@@ -310,7 +310,7 @@
     "biomes/catch/src/45c-host-ground.js": "0d66eea66d9db1bb0599ef88252868a929fa4418403edd554730de217546ad6f",
     "biomes/catch/src/46-host-rock.js": "02620607c041928dbb0ac96de815e57a001e5e7a4531faed44b2e59427aa15ef",
     "biomes/catch/src/49z-host-sed-end.js": "0bc25716e90fdaffbe141f9e08c294e42344eede20a939e8cb4f249fb6e43aa3",
-    "biomes/catch/src/50-biome-catch-species.js": "886f14348e93376c91c0f018f317a00009a386d774e834facad23cbf78774845",
+    "biomes/catch/src/50-biome-catch-species.js": "84c9cedc5cf8028d4d1196cf8dd65a1520dedcd7e488cd7919e295430b292138",
     "biomes/catch/src/55-biome-catch-trees.js": "445646923811af56377aa81aa2fa99486cb68e40e98c9ac9f66264cfb3df1521",
     "biomes/catch/src/60-biome-catch-floor.js": "1d606bb2f63a12910a227db8ed7ef8d3ee094d23b6e67d2d8dc0fee6fc4c9dfe",
     "biomes/catch/src/70-biome-catch.js": "d2597010806f32659432416fbfc87c5b64164e1cde0e6499a3a483e77b08c95a",
@@ -326,10 +326,10 @@
     "biomes/catch/src/99-host-take.js": "34bec77239596e4bb59890446015777c3582e0adced2bba97d645894650e87ae",
     "biomes/catch/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
     "biomes/catch/stations/gills-candles/00-head.html": "5106b0c200af8b6cfb31d4532345c4947766f283ceabb27de8be1fde12ada724",
-    "biomes/catch/stations/gills-candles/45b-host-stage.js": "7dab0b75213847fddca61c81d6acc736791e304e5e2dd9e8c1d7311575290bff",
-    "biomes/catch/stations/gills-candles/87-host-gills.js": "297251464583d0813ace47360a0f5ae20c619c1f70e1a3a373beace5d4914e2a",
+    "biomes/catch/stations/gills-candles/45b-host-stage.js": "e8553fd0a4f21fd3d597ea08df373dc4c8bced7832b269a96ca47cb53e7b97c5",
+    "biomes/catch/stations/gills-candles/87-host-gills.js": "2e8f6ea1a151bdd14adeb687b02147d0bb5dfd43f4907b37ea71aefb03aee2a3",
     "biomes/catch/stations/gills-candles/89y2-host-gills-late.js": "ea1d2e70f9e4dd0c114d50ee22bd154566e24bfe9ea33120803ca424d3f874df",
-    "biomes/catch/stations/gills-candles/station.json": "c5cf26adcf7033162118b9a0e89865c112024cfe75590213ddc9799c9177ef62",
+    "biomes/catch/stations/gills-candles/station.json": "dddcf2774fd023dabcc04e126b55d4eca17394b1a82fc7bfc26d27037c1cbe7b",
     "biomes/catch/tex/brinelamp.albedo.webp": "eee09ba2f07472b414b947423d601ab0fba4683e311558febbbe3b334a6664e5",
     "biomes/catch/tex/ground.crust.albedo.webp": "e11b5cdc12cd83b30b567a42670652c83b026a4103a503fc152ca962595b8e0a",
     "biomes/catch/tex/ground.gravel.albedo.webp": "9e0cbf629023cc2a9b40b818fff6b5f73e218cd1ae43c6ccd49a3a583100cee2",
@@ -337,7 +337,7 @@
     "biomes/catch/tex/ground.rock.albedo.webp": "3d2d16b8171fa70cfb17845f5ca2eab0f5e45c0963d53acfddda589867efd97d",
     "biomes/catch/tex/ground.soda.albedo.webp": "98dcb909e18dfcf38a07688e4b1f1ef6d4f2a650188749602ce25c5d79bf0d70",
     "biomes/catch/tex/pack.json": "96eadb10faa06a2b1578b3d6c1e8285ccca746b57319346f2e2214d8b2015518",
-    "biomes/gills/src/44-gills-life.js": "9f63146609fb463f92ac667c1979622ec6c511871c9092e51c7d38826ad0ff42",
+    "biomes/gills/src/44-gills-life.js": "707a151c8bceadcba131db6653301f4ead456fa0697fb7b5635a69b84cb4992b",
     "biomes/gills/src/45-gills-candles.js": "c1fe6bcfa162a72c548f85db752e690a7cc35eed24b3113072c67e8555f95f4e",
     "biomes/gills/tex/collar.albedo.webp": "9a199670c5b1cc29749691f0678c8ff082befca780b88c8e293eac476693272d",
     "biomes/gills/tex/fringe.albedo.webp": "1b7426eb36e6da443e3a773805f974d60f784cadf372b423cfaadbcb22918b6a",
@@ -365,7 +365,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -433,7 +433,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-gills-candles.html": "9f78644295d2b565d708bbbe608a22942407f58e3807d1204a2885cb11438a40"
+    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-gills-candles.html": "9f78644295d2b565d708bbbe608a22942407f58e3807d1204a2885cb11438a40"
+    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
    }
   },
   "build.py --station lake": {
@@ -471,7 +471,7 @@
     "biomes/catch/src/45c-host-ground.js": "0d66eea66d9db1bb0599ef88252868a929fa4418403edd554730de217546ad6f",
     "biomes/catch/src/46-host-rock.js": "02620607c041928dbb0ac96de815e57a001e5e7a4531faed44b2e59427aa15ef",
     "biomes/catch/src/49z-host-sed-end.js": "0bc25716e90fdaffbe141f9e08c294e42344eede20a939e8cb4f249fb6e43aa3",
-    "biomes/catch/src/50-biome-catch-species.js": "886f14348e93376c91c0f018f317a00009a386d774e834facad23cbf78774845",
+    "biomes/catch/src/50-biome-catch-species.js": "84c9cedc5cf8028d4d1196cf8dd65a1520dedcd7e488cd7919e295430b292138",
     "biomes/catch/src/55-biome-catch-trees.js": "445646923811af56377aa81aa2fa99486cb68e40e98c9ac9f66264cfb3df1521",
     "biomes/catch/src/60-biome-catch-floor.js": "1d606bb2f63a12910a227db8ed7ef8d3ee094d23b6e67d2d8dc0fee6fc4c9dfe",
     "biomes/catch/src/70-biome-catch.js": "d2597010806f32659432416fbfc87c5b64164e1cde0e6499a3a483e77b08c95a",
@@ -528,7 +528,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -592,7 +592,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
@@ -614,10 +614,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-lake.html": "9e514b4b42cbceb50ceedda1e011fc6900ad68c0f83454afbed62f6241a246c9"
+    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-lake.html": "9e514b4b42cbceb50ceedda1e011fc6900ad68c0f83454afbed62f6241a246c9"
+    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
    }
   },
   "build.py --station oasis": {
@@ -630,7 +630,7 @@
     "biomes/catch/src/45c-host-ground.js": "0d66eea66d9db1bb0599ef88252868a929fa4418403edd554730de217546ad6f",
     "biomes/catch/src/46-host-rock.js": "02620607c041928dbb0ac96de815e57a001e5e7a4531faed44b2e59427aa15ef",
     "biomes/catch/src/49z-host-sed-end.js": "0bc25716e90fdaffbe141f9e08c294e42344eede20a939e8cb4f249fb6e43aa3",
-    "biomes/catch/src/50-biome-catch-species.js": "886f14348e93376c91c0f018f317a00009a386d774e834facad23cbf78774845",
+    "biomes/catch/src/50-biome-catch-species.js": "84c9cedc5cf8028d4d1196cf8dd65a1520dedcd7e488cd7919e295430b292138",
     "biomes/catch/src/55-biome-catch-trees.js": "445646923811af56377aa81aa2fa99486cb68e40e98c9ac9f66264cfb3df1521",
     "biomes/catch/src/60-biome-catch-floor.js": "1d606bb2f63a12910a227db8ed7ef8d3ee094d23b6e67d2d8dc0fee6fc4c9dfe",
     "biomes/catch/src/70-biome-catch.js": "d2597010806f32659432416fbfc87c5b64164e1cde0e6499a3a483e77b08c95a",
@@ -692,7 +692,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -756,7 +756,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/mechs/krator-mechs-stalker-blade.js": "eaf092f47f7fb3d311699c010e86bd1cdf04444a43d7cdf05c0186a101761fb4",
@@ -778,10 +778,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "1b4812b4a837d3142a3672c110aaa610a64cc59da75e7e4a1647260ae8ab07d8"
+    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "1b4812b4a837d3142a3672c110aaa610a64cc59da75e7e4a1647260ae8ab07d8"
+    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
    }
   }
  }

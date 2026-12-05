@@ -97,7 +97,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -161,7 +161,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -176,10 +176,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/coulee.html": "39c8fcb2c8b14236783e47ab1357837e2589d937e1abde32f10ddb0b270cc04a"
+    "biomes/scablands/dist/coulee.html": "53adc48c7c8066da2c12ef0cc2d0afa2bac6c5fc58e807a1a388357f7db5b9c1"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/coulee.html": "39c8fcb2c8b14236783e47ab1357837e2589d937e1abde32f10ddb0b270cc04a"
+    "biomes/scablands/dist/coulee.html": "53adc48c7c8066da2c12ef0cc2d0afa2bac6c5fc58e807a1a388357f7db5b9c1"
    }
   },
   "build.py --station highline": {
@@ -280,7 +280,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -341,7 +341,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
@@ -357,10 +357,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline.html": "6386f02d15309c4c1368029cd7e18d47761e89e0cba80821bf34d9bd765fe708"
+    "biomes/scablands/dist/highline.html": "1d85705983fc4de0c5748babcd0e7acc9e94a9bc8ee6912b44c21f46ea913ee5"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline.html": "6386f02d15309c4c1368029cd7e18d47761e89e0cba80821bf34d9bd765fe708"
+    "biomes/scablands/dist/highline.html": "1d85705983fc4de0c5748babcd0e7acc9e94a9bc8ee6912b44c21f46ea913ee5"
    }
   },
   "build.py --station highline-nw": {
@@ -471,7 +471,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -539,7 +539,7 @@
     "core/water/ext/55-core-water-confluence.js": "2128f82bc419c3a2efbe16c4eb4b0a1a50557aa2b8f018778bf4e7d645b6cbcb",
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/59-core-water-network.js": "c29d35b449dcc9b1b8e2863f8aacbdb41465e4038b014b300ed9df7a4b8794b1",
     "core/water/ext/59b-core-water-network-draw.js": "fe2e6f3b7d49c2522671d534a6badea0d3f3819287b141e67efa40cbc81cf593",
@@ -557,10 +557,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline-nw.html": "6550c7c07bce0c7545d682e54aae24b3c66f2f6c832db741400b8cf93ffa5859"
+    "biomes/scablands/dist/highline-nw.html": "930a0de45d3c7e07185153b1c375b4772fc8c74bead90e2a32dd73013f07624c"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline-nw.html": "6550c7c07bce0c7545d682e54aae24b3c66f2f6c832db741400b8cf93ffa5859"
+    "biomes/scablands/dist/highline-nw.html": "930a0de45d3c7e07185153b1c375b4772fc8c74bead90e2a32dd73013f07624c"
    }
   }
  }

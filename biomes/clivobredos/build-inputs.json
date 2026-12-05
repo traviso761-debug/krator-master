@@ -8,21 +8,21 @@
     "biomes/clivobredos/build.py": "606e72a43b9225471f63c3b160f499f666dd3e650340ff24fd81284dd82c72b0",
     "biomes/clivobredos/page-packs.json": "1c01a4672a471985ea5d7a6a281ae318e96f5e3bad8816d75976280b8bb0f175",
     "biomes/clivobredos/src/00-head.html": "131dfd7d749cefe4ab774abca98d3aa8ab2aacf3382b246cf1009479f71722b0",
-    "biomes/clivobredos/src/41-biome-lung-data.js": "e06b32a92f8c5e554290d94286dddb7c63f32f9d7475e2483425803047fee8c0",
+    "biomes/clivobredos/src/41-biome-lung-data.js": "e46b7c6b14a043ebc05287d23532d3902c66993b5072d559ebbfb81042f1efef",
     "biomes/clivobredos/src/42-host-fn.js": "f3f6ea260ea1469c6efcf0a35f0cb28754c12a0b615307cb78c5c5adeb4ddfce",
     "biomes/clivobredos/src/44-host-station.js": "a84660f06b98a08cd27573676f817dd9de8d22925136d5b1d40bbc5050da40eb",
     "biomes/clivobredos/src/45-host-stage.js": "55285f97123a68b9e42c17b88f41862df7226118eb45a2303cb1d3facf3cffdf",
-    "biomes/clivobredos/src/50-biome-lung-species.js": "bd961e84478ef028086ab9dc0863551521a35a5b0841c08fa17da0c35e9bd749",
-    "biomes/clivobredos/src/72-biome-lung.js": "82869402819dd37b39cfead03fe3b1c74109d655e61b44b93a3ac1fc089d7532",
+    "biomes/clivobredos/src/50-biome-lung-species.js": "66d7fb466f197c1e4376ccd9e06470f42da43b83219783407489c151f608a0d4",
+    "biomes/clivobredos/src/72-biome-lung.js": "64b94a88b6f98b82ff1ed0e47b751a6072af55d1bd5047c5f5a053a6486d1cb2",
     "biomes/clivobredos/src/84-host-ground.js": "a9007a285e184610a579ef66cbbcef8bdf6c8d17efb63539f9774d8d34751369",
     "biomes/clivobredos/src/85-host-far.js": "52fe2b1e53a16bfef51060fa433cd5251ce8ceaca384a6745b18ac93b41ddd78",
     "biomes/clivobredos/src/89-host-sky.js": "92e469c32531e82ac7805a2774597d6a85598a17d370c1b8637832c6b6a132c4",
     "biomes/clivobredos/src/89z-host-atmos.js": "ac2fa2db7e88bc73852aa30f60d7dae6a7aa1c93e932b2b4171d842474e3d440",
     "biomes/clivobredos/src/89zw-host-water.js": "610f163452448815363bab75ca67a420b3d9286b6436b59ce4eb1f83a331452a",
-    "biomes/clivobredos/src/89zwr-host-lungrec.js": "93ee891f864c9b7586a3e9b343c25eba753c8878d6990b3ac915ffc170ee4d8d",
+    "biomes/clivobredos/src/89zwr-host-lungrec.js": "2a3cda494fa634d58e756311c074b10cccc575eb9613471e46ed21b479b73571",
     "biomes/clivobredos/src/89zx-host-build.js": "fda56b18b8bb32c868403e50494c475fe30c9a8892d8e3c17e3385e42f485a5e",
     "biomes/clivobredos/src/89zy-host-breath.js": "a9674cd27319cf3abf3e7040a773f312d170a5fd1437c273132ff051961453a2",
-    "biomes/clivobredos/src/99-host-take.js": "441c9d564137f3d9b550eb08ce5c52b24ba24a5a9750c5311cf13d6ebceecaec",
+    "biomes/clivobredos/src/99-host-take.js": "be300ca27c0eee9331e74d4d5618f2d70630617a43f1d1c940479ba86fcbcb19",
     "biomes/clivobredos/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/clivobredos/tex/ground.breccia.albedo.webp": "39d3a3bd73116bebff4da2d79a8793533db8349918fdd8d912cf25a99945aacc",
     "biomes/clivobredos/tex/ground.fan.albedo.webp": "d5bf56a8f3f3b638b2c190c1c9b69da03b1a5ba03c74b75dd47e227a34fc129b",
@@ -82,7 +82,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -145,7 +145,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -156,10 +156,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos.html": "dde43f0ccbf1f828fb1ca231974985831ec6bff1b3a0d5e84629d8ced4e58753"
+    "biomes/clivobredos/dist/clivobredos.html": "e83e0f9d96e222e95ef2cce87474db10669bd776ce709090ab7a5ef59d45c801"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos.html": "dde43f0ccbf1f828fb1ca231974985831ec6bff1b3a0d5e84629d8ced4e58753"
+    "biomes/clivobredos/dist/clivobredos.html": "e83e0f9d96e222e95ef2cce87474db10669bd776ce709090ab7a5ef59d45c801"
    }
   },
   "build.py --station bells": {
@@ -169,21 +169,21 @@
     "biomes/clivobredos/build.py": "606e72a43b9225471f63c3b160f499f666dd3e650340ff24fd81284dd82c72b0",
     "biomes/clivobredos/page-packs.json": "1c01a4672a471985ea5d7a6a281ae318e96f5e3bad8816d75976280b8bb0f175",
     "biomes/clivobredos/src/00-head.html": "131dfd7d749cefe4ab774abca98d3aa8ab2aacf3382b246cf1009479f71722b0",
-    "biomes/clivobredos/src/41-biome-lung-data.js": "e06b32a92f8c5e554290d94286dddb7c63f32f9d7475e2483425803047fee8c0",
+    "biomes/clivobredos/src/41-biome-lung-data.js": "e46b7c6b14a043ebc05287d23532d3902c66993b5072d559ebbfb81042f1efef",
     "biomes/clivobredos/src/42-host-fn.js": "f3f6ea260ea1469c6efcf0a35f0cb28754c12a0b615307cb78c5c5adeb4ddfce",
     "biomes/clivobredos/src/44-host-station.js": "a84660f06b98a08cd27573676f817dd9de8d22925136d5b1d40bbc5050da40eb",
     "biomes/clivobredos/src/45-host-stage.js": "55285f97123a68b9e42c17b88f41862df7226118eb45a2303cb1d3facf3cffdf",
-    "biomes/clivobredos/src/50-biome-lung-species.js": "bd961e84478ef028086ab9dc0863551521a35a5b0841c08fa17da0c35e9bd749",
-    "biomes/clivobredos/src/72-biome-lung.js": "82869402819dd37b39cfead03fe3b1c74109d655e61b44b93a3ac1fc089d7532",
+    "biomes/clivobredos/src/50-biome-lung-species.js": "66d7fb466f197c1e4376ccd9e06470f42da43b83219783407489c151f608a0d4",
+    "biomes/clivobredos/src/72-biome-lung.js": "64b94a88b6f98b82ff1ed0e47b751a6072af55d1bd5047c5f5a053a6486d1cb2",
     "biomes/clivobredos/src/84-host-ground.js": "a9007a285e184610a579ef66cbbcef8bdf6c8d17efb63539f9774d8d34751369",
     "biomes/clivobredos/src/85-host-far.js": "52fe2b1e53a16bfef51060fa433cd5251ce8ceaca384a6745b18ac93b41ddd78",
     "biomes/clivobredos/src/89-host-sky.js": "92e469c32531e82ac7805a2774597d6a85598a17d370c1b8637832c6b6a132c4",
     "biomes/clivobredos/src/89z-host-atmos.js": "ac2fa2db7e88bc73852aa30f60d7dae6a7aa1c93e932b2b4171d842474e3d440",
     "biomes/clivobredos/src/89zw-host-water.js": "610f163452448815363bab75ca67a420b3d9286b6436b59ce4eb1f83a331452a",
-    "biomes/clivobredos/src/89zwr-host-lungrec.js": "93ee891f864c9b7586a3e9b343c25eba753c8878d6990b3ac915ffc170ee4d8d",
+    "biomes/clivobredos/src/89zwr-host-lungrec.js": "2a3cda494fa634d58e756311c074b10cccc575eb9613471e46ed21b479b73571",
     "biomes/clivobredos/src/89zx-host-build.js": "fda56b18b8bb32c868403e50494c475fe30c9a8892d8e3c17e3385e42f485a5e",
     "biomes/clivobredos/src/89zy-host-breath.js": "a9674cd27319cf3abf3e7040a773f312d170a5fd1437c273132ff051961453a2",
-    "biomes/clivobredos/src/99-host-take.js": "441c9d564137f3d9b550eb08ce5c52b24ba24a5a9750c5311cf13d6ebceecaec",
+    "biomes/clivobredos/src/99-host-take.js": "be300ca27c0eee9331e74d4d5618f2d70630617a43f1d1c940479ba86fcbcb19",
     "biomes/clivobredos/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/clivobredos/stations/bells/44-host-station.js": "c87e749c1002490eece15fa7159f7d90fb5f3c3a648c294e1bae5713c90e1259",
     "biomes/clivobredos/stations/bells/98-host-views.js": "d1d490f6cc2d8d825f9aa7d34c540492a1a9c93486b3a9ce1846e499caaea32a",
@@ -245,7 +245,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -313,7 +313,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -325,10 +325,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos-bells.html": "2e0d6910dc66799d64c9d2f546639932e08550977edcca7261cb8d89ee7ddf14"
+    "biomes/clivobredos/dist/clivobredos-bells.html": "1994aaf5498243051924d0dbab9f35015edbc863cfb1d40b0df3a053a8be0824"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos-bells.html": "2e0d6910dc66799d64c9d2f546639932e08550977edcca7261cb8d89ee7ddf14"
+    "biomes/clivobredos/dist/clivobredos-bells.html": "1994aaf5498243051924d0dbab9f35015edbc863cfb1d40b0df3a053a8be0824"
    }
   },
   "build.py --station stair": {
@@ -338,25 +338,25 @@
     "biomes/clivobredos/build.py": "606e72a43b9225471f63c3b160f499f666dd3e650340ff24fd81284dd82c72b0",
     "biomes/clivobredos/page-packs.json": "1c01a4672a471985ea5d7a6a281ae318e96f5e3bad8816d75976280b8bb0f175",
     "biomes/clivobredos/src/00-head.html": "131dfd7d749cefe4ab774abca98d3aa8ab2aacf3382b246cf1009479f71722b0",
-    "biomes/clivobredos/src/41-biome-lung-data.js": "e06b32a92f8c5e554290d94286dddb7c63f32f9d7475e2483425803047fee8c0",
+    "biomes/clivobredos/src/41-biome-lung-data.js": "e46b7c6b14a043ebc05287d23532d3902c66993b5072d559ebbfb81042f1efef",
     "biomes/clivobredos/src/42-host-fn.js": "f3f6ea260ea1469c6efcf0a35f0cb28754c12a0b615307cb78c5c5adeb4ddfce",
     "biomes/clivobredos/src/44-host-station.js": "a84660f06b98a08cd27573676f817dd9de8d22925136d5b1d40bbc5050da40eb",
     "biomes/clivobredos/src/45-host-stage.js": "55285f97123a68b9e42c17b88f41862df7226118eb45a2303cb1d3facf3cffdf",
-    "biomes/clivobredos/src/50-biome-lung-species.js": "bd961e84478ef028086ab9dc0863551521a35a5b0841c08fa17da0c35e9bd749",
-    "biomes/clivobredos/src/72-biome-lung.js": "82869402819dd37b39cfead03fe3b1c74109d655e61b44b93a3ac1fc089d7532",
+    "biomes/clivobredos/src/50-biome-lung-species.js": "66d7fb466f197c1e4376ccd9e06470f42da43b83219783407489c151f608a0d4",
+    "biomes/clivobredos/src/72-biome-lung.js": "64b94a88b6f98b82ff1ed0e47b751a6072af55d1bd5047c5f5a053a6486d1cb2",
     "biomes/clivobredos/src/84-host-ground.js": "a9007a285e184610a579ef66cbbcef8bdf6c8d17efb63539f9774d8d34751369",
     "biomes/clivobredos/src/85-host-far.js": "52fe2b1e53a16bfef51060fa433cd5251ce8ceaca384a6745b18ac93b41ddd78",
     "biomes/clivobredos/src/89-host-sky.js": "92e469c32531e82ac7805a2774597d6a85598a17d370c1b8637832c6b6a132c4",
     "biomes/clivobredos/src/89z-host-atmos.js": "ac2fa2db7e88bc73852aa30f60d7dae6a7aa1c93e932b2b4171d842474e3d440",
     "biomes/clivobredos/src/89zw-host-water.js": "610f163452448815363bab75ca67a420b3d9286b6436b59ce4eb1f83a331452a",
-    "biomes/clivobredos/src/89zwr-host-lungrec.js": "93ee891f864c9b7586a3e9b343c25eba753c8878d6990b3ac915ffc170ee4d8d",
+    "biomes/clivobredos/src/89zwr-host-lungrec.js": "2a3cda494fa634d58e756311c074b10cccc575eb9613471e46ed21b479b73571",
     "biomes/clivobredos/src/89zx-host-build.js": "fda56b18b8bb32c868403e50494c475fe30c9a8892d8e3c17e3385e42f485a5e",
     "biomes/clivobredos/src/89zy-host-breath.js": "a9674cd27319cf3abf3e7040a773f312d170a5fd1437c273132ff051961453a2",
-    "biomes/clivobredos/src/99-host-take.js": "441c9d564137f3d9b550eb08ce5c52b24ba24a5a9750c5311cf13d6ebceecaec",
+    "biomes/clivobredos/src/99-host-take.js": "be300ca27c0eee9331e74d4d5618f2d70630617a43f1d1c940479ba86fcbcb19",
     "biomes/clivobredos/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/clivobredos/stations/stair/44-host-station.js": "e0d99d3c406adce7201e489926a523577e84da2b65bab1f52f820036bbc92105",
-    "biomes/clivobredos/stations/stair/73-biome-lung-stair.js": "b54c1f1ea5d4c1cf602a233fdde2c694072cfef2f72c0184b386d00c5203dea0",
-    "biomes/clivobredos/stations/stair/98-host-views.js": "4c98bc04aeff117065baaa3eab26636a82e69999820475abd755bbaa564db0ab",
+    "biomes/clivobredos/stations/stair/73-biome-lung-stair.js": "8c9a7a232324f012525f118d7738b00b0c00509ab3adcffbcedb96b93edb7127",
+    "biomes/clivobredos/stations/stair/98-host-views.js": "a89572fcd249d674daead527196f633a135996c5304dcc264b3322344150bd66",
     "biomes/clivobredos/stations/stair/station.json": "ef9fe9beed373e02505ae9a48df23284e99eeedc2acd134227d0463af2f7e392",
     "biomes/clivobredos/tex/ground.breccia.albedo.webp": "39d3a3bd73116bebff4da2d79a8793533db8349918fdd8d912cf25a99945aacc",
     "biomes/clivobredos/tex/ground.fan.albedo.webp": "d5bf56a8f3f3b638b2c190c1c9b69da03b1a5ba03c74b75dd47e227a34fc129b",
@@ -416,7 +416,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -479,7 +479,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
@@ -491,10 +491,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/clivobredos/dist/clivobredos-stair.html": "c377a05e5b3586f8f021360d7376012524abf48bf68a9138ee36c2ca7b413fd3"
+    "biomes/clivobredos/dist/clivobredos-stair.html": "fad9883bbd3a5564d9eff87b01bf9d62803460b1affc42350425956b60575b41"
    },
    "outputs_raw": {
-    "biomes/clivobredos/dist/clivobredos-stair.html": "c377a05e5b3586f8f021360d7376012524abf48bf68a9138ee36c2ca7b413fd3"
+    "biomes/clivobredos/dist/clivobredos-stair.html": "fad9883bbd3a5564d9eff87b01bf9d62803460b1affc42350425956b60575b41"
    }
   }
  }

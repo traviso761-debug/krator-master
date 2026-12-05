@@ -87,7 +87,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -170,7 +170,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -188,12 +188,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome.html": "e922f6767c1eca93fd232a862f52eea28b222e12af2f63d8a352a5434f8d7e0d",
+    "biomes/thedome/dist/thedome.html": "c91ac2901338d92ace987ebd2384629afc45d219ea43e31dce215c175f7cd562",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome.html": "e922f6767c1eca93fd232a862f52eea28b222e12af2f63d8a352a5434f8d7e0d",
+    "biomes/thedome/dist/thedome.html": "c91ac2901338d92ace987ebd2384629afc45d219ea43e31dce215c175f7cd562",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    }
@@ -284,7 +284,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -367,7 +367,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -385,12 +385,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome.html": "e922f6767c1eca93fd232a862f52eea28b222e12af2f63d8a352a5434f8d7e0d",
+    "biomes/thedome/dist/thedome.html": "c91ac2901338d92ace987ebd2384629afc45d219ea43e31dce215c175f7cd562",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome.html": "e922f6767c1eca93fd232a862f52eea28b222e12af2f63d8a352a5434f8d7e0d",
+    "biomes/thedome/dist/thedome.html": "c91ac2901338d92ace987ebd2384629afc45d219ea43e31dce215c175f7cd562",
     "biomes/thedome/dist/thedome.tex.swlowlands.js": "5c8502a8e2e70fb556d585b5de87f29c843412acd3d626ec6146084bdb5fe9b4",
     "biomes/thedome/dist/thedome.tex.thedome.js": "b28723ea0c0eb2650f51bdda502e6a8e9804ff23c9060263c1886b825dad3bfc"
    }
@@ -487,7 +487,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -570,7 +570,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -588,11 +588,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-cleft.html": "07307470609545ccfc16797a9227784066f76745374f1aa9b243cab210175864",
+    "biomes/thedome/dist/thedome-cleft.html": "aedeb192660311a9367b2a0eb8dbd6d83767e52d2a0cd413a2a29aa8b537800d",
     "biomes/thedome/dist/thedome-cleft.tex.thedome.js": "e2b9c799e9a4aa5d7fcaefd8ce52d6b4252923b16e95eb1d3c73f49ab148ff84"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-cleft.html": "07307470609545ccfc16797a9227784066f76745374f1aa9b243cab210175864",
+    "biomes/thedome/dist/thedome-cleft.html": "aedeb192660311a9367b2a0eb8dbd6d83767e52d2a0cd413a2a29aa8b537800d",
     "biomes/thedome/dist/thedome-cleft.tex.thedome.js": "e2b9c799e9a4aa5d7fcaefd8ce52d6b4252923b16e95eb1d3c73f49ab148ff84"
    }
   },
@@ -682,7 +682,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -765,7 +765,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -783,11 +783,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-crown.html": "303574842b4723ff8d535f3925e9c5a4147385dc9c4c7c949d557e69966e951a",
+    "biomes/thedome/dist/thedome-crown.html": "ec857412d54d7dd86003179400b86201bfc37327d743347cf68c612d02fdf7c5",
     "biomes/thedome/dist/thedome-crown.tex.thedome.js": "1418a81ac51aed40938e14e530f021a83fc4de369037f7d936b85fc97dd77589"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-crown.html": "303574842b4723ff8d535f3925e9c5a4147385dc9c4c7c949d557e69966e951a",
+    "biomes/thedome/dist/thedome-crown.html": "ec857412d54d7dd86003179400b86201bfc37327d743347cf68c612d02fdf7c5",
     "biomes/thedome/dist/thedome-crown.tex.thedome.js": "1418a81ac51aed40938e14e530f021a83fc4de369037f7d936b85fc97dd77589"
    }
   },
@@ -877,7 +877,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -960,7 +960,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -978,11 +978,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-eastflank.html": "3ac673b39a2df03ba77163edd94f59b2d7477777b3bda0a4c75bd569ffacef78",
+    "biomes/thedome/dist/thedome-eastflank.html": "c1cabb490ba9dd8bd18eb628f692901719c534c0b1a610359e5fa19a039698d2",
     "biomes/thedome/dist/thedome-eastflank.tex.thedome.js": "3eb6c10d99a011e73b1d8cef4a5f0fad15da3675c02ff00406f19e18b5b4c77c"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-eastflank.html": "3ac673b39a2df03ba77163edd94f59b2d7477777b3bda0a4c75bd569ffacef78",
+    "biomes/thedome/dist/thedome-eastflank.html": "c1cabb490ba9dd8bd18eb628f692901719c534c0b1a610359e5fa19a039698d2",
     "biomes/thedome/dist/thedome-eastflank.tex.thedome.js": "3eb6c10d99a011e73b1d8cef4a5f0fad15da3675c02ff00406f19e18b5b4c77c"
    }
   },
@@ -1077,7 +1077,7 @@
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
@@ -1160,7 +1160,7 @@
     "core/water/ext/53-core-water-terraces.js": "d38e5ed04c4a239c8b16d687ba48cfbd81b8e65945d5104b63f0e79fc98d0b0d",
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
+    "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
@@ -1178,12 +1178,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/thedome/dist/thedome-moat.html": "e38b1bf09a7cc49abc8b0ed950410cf885a79a29cefdfe0b1464e3bcd9c48f02",
+    "biomes/thedome/dist/thedome-moat.html": "f575430d4a55375270e122ba766563fcea60a8c5683a064f9cb10923faf0a2bb",
     "biomes/thedome/dist/thedome-moat.tex.swlowlands.js": "c71cb61ee8039737f4d0d5343286fb03b6c95d027c17231fdaf9539980735a25",
     "biomes/thedome/dist/thedome-moat.tex.thedome.js": "162672a0405a1b74fc7f5cad4e3ca5e8c8a690347b7c884ba701e1ac132cb667"
    },
    "outputs_raw": {
-    "biomes/thedome/dist/thedome-moat.html": "e38b1bf09a7cc49abc8b0ed950410cf885a79a29cefdfe0b1464e3bcd9c48f02",
+    "biomes/thedome/dist/thedome-moat.html": "f575430d4a55375270e122ba766563fcea60a8c5683a064f9cb10923faf0a2bb",
     "biomes/thedome/dist/thedome-moat.tex.swlowlands.js": "c71cb61ee8039737f4d0d5343286fb03b6c95d027c17231fdaf9539980735a25",
     "biomes/thedome/dist/thedome-moat.tex.thedome.js": "162672a0405a1b74fc7f5cad4e3ca5e8c8a690347b7c884ba701e1ac132cb667"
    }

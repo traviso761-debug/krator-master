@@ -8,41 +8,41 @@
   "points_px": [
    [
     835.0,
-    1483.0
+    1481.0
    ],
    [
     851.0,
-    1483.0
+    1481.0
    ],
    [
     851.0,
-    1499.0
+    1497.0
    ],
    [
     835.0,
-    1499.0
+    1497.0
    ]
   ],
   "points_m": [
    [
     -20000.0,
-    8000.0
+    4000.0
    ],
    [
     12000.0,
-    8000.0
+    4000.0
    ],
    [
     12000.0,
-    40000.0
+    36000.0
    ],
    [
     -20000.0,
-    40000.0
+    36000.0
    ]
   ],
   "area_km2": 1024,
-  "union_km2": 4168,
+  "union_km2": 4276,
   "added": [
    {
     "name": "site Thalaba (shvo49k0y2)",
@@ -89,7 +89,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Māuṭh (sxanmouth01)",
+    "name": "site Māuth (sxanmouth01)",
     "points_px": [
      [
       849.0,
@@ -111,7 +111,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Ḍāiyar (sxandyer01)",
+    "name": "site Dāiyar (sxandyer01)",
     "points_px": [
      [
       867.0,
@@ -199,7 +199,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Nēṭ (sxanlknet01)",
+    "name": "site Nēt (sxanlknet01)",
     "points_px": [
      [
       825.2,
@@ -290,23 +290,23 @@
     "name": "corridor Phēr - The Qol ford",
     "points_px": [
      [
-      844.4292680052068,
-      1488.3623508631183
+      844.21590786216,
+      1486.2574522664613
      ],
      [
-      824.1292680052069,
-      1477.3623508631183
+      823.91590786216,
+      1477.2574522664613
      ],
      [
-      821.2707319947932,
-      1482.6376491368817
+      821.4840921378401,
+      1482.7425477335387
      ],
      [
-      841.5707319947932,
-      1493.6376491368817
+      841.78409213784,
+      1491.7425477335387
      ]
     ],
-    "area_km2": 554
+    "area_km2": 533
    },
    {
     "name": "corridor The Qol ford - The Qol head",
@@ -353,29 +353,29 @@
     "area_km2": 267
    },
    {
-    "name": "corridor Phēr - Māuṭh",
+    "name": "corridor Phēr - Māuth",
     "points_px": [
      [
-      842.2094305849579,
-      1493.3717082451262
+      841.7858926720534,
+      1491.1853931903038
      ],
      [
-      851.2094305849579,
-      1496.3717082451262
+      850.7858926720534,
+      1496.1853931903038
      ],
      [
-      852.7905694150421,
-      1491.6282917548738
+      853.2141073279466,
+      1491.8146068096962
      ],
      [
-      843.7905694150421,
-      1488.6282917548738
+      844.2141073279466,
+      1486.8146068096962
      ]
     ],
-    "area_km2": 190
+    "area_km2": 206
    },
    {
-    "name": "corridor Māuṭh - Ōld-Thalaba",
+    "name": "corridor Māuth - Ōld-Thalaba",
     "points_px": [
      [
       851.3936609374092,
@@ -397,7 +397,7 @@
     "area_km2": 165
    },
    {
-    "name": "corridor Ōld-Thalaba - Ḍāiyar",
+    "name": "corridor Ōld-Thalaba - Dāiyar",
     "points_px": [
      [
       859.0715233091147,
@@ -422,26 +422,26 @@
     "name": "corridor Phēr - Qōqō",
     "points_px": [
      [
-      843.5118249359383,
-      1488.5529537734337
+      843.1409965962329,
+      1486.5039791747963
      ],
      [
-      830.4118249359383,
-      1485.8129537734337
+      830.0409965962328,
+      1485.7639791747963
      ],
      [
-      829.3881750640617,
-      1490.7070462265663
+      829.7590034037671,
+      1490.7560208252037
      ],
      [
-      842.4881750640617,
-      1493.4470462265663
+      842.8590034037671,
+      1491.4960208252037
      ]
     ],
-    "area_km2": 268
+    "area_km2": 262
    },
    {
-    "name": "corridor Qōqō - Nēṭ",
+    "name": "corridor Qōqō - Nēt",
     "points_px": [
      [
       830.4179261047614,
@@ -463,7 +463,7 @@
     "area_km2": 35
    },
    {
-    "name": "corridor Nēṭ - Malbari",
+    "name": "corridor Nēt - Malbari",
     "points_px": [
      [
       828.1219131190558,
@@ -510,23 +510,23 @@
     "name": "corridor Phēr - The Qol bridge (Malbari)",
     "points_px": [
      [
-      843.4761936708883,
-      1488.5457710808064
+      843.2268014926176,
+      1486.5103090386663
      ],
      [
-      824.0461936708883,
-      1484.7757710808064
+      823.7968014926176,
+      1484.7403090386663
      ],
      [
-      823.0938063291118,
-      1489.6842289191936
+      823.3431985073825,
+      1489.7196909613338
      ],
      [
-      842.5238063291117,
-      1493.4542289191936
+      842.7731985073824,
+      1491.4896909613337
      ]
     ],
-    "area_km2": 396
+    "area_km2": 390
    },
    {
     "name": "corridor The Qol bridge (Malbari) - The Qol ford",
@@ -560,7 +560,7 @@
     ],
     "points_px": null,
     "cells": 111,
-    "cells_were_inside": 49
+    "cells_were_inside": 23
    }
   ]
  },
@@ -869,7 +869,7 @@
    "drawn_px": 5930,
    "notes": "",
    "px": 5948,
-   "px_in_region": 1042,
+   "px_in_region": 1069,
    "dist_band": 1
   },
   {
@@ -1263,49 +1263,37 @@
     [
      6000.0,
      14000.0,
-     144388.0,
+     144400.0,
      65.8
     ],
     [
      4000.0,
      16000.0,
-     147192.0,
-     52.9
+     147322.0,
+     47.1
     ],
     [
-     4000.0,
+     2000.0,
      18000.0,
-     147820.0,
-     47.6
+     148812.0,
+     21.5
     ],
     [
      2000.0,
      20000.0,
-     149592.0,
-     37.1
-    ],
-    [
-     2000.0,
-     22000.0,
-     149843.0,
-     18.7
-    ],
-    [
-     2000.0,
-     24000.0,
-     150875.0,
-     -189.6
+     150200.0,
+     -186.1
     ],
     [
      0.0,
-     26000.0,
-     152059.0,
+     22000.0,
+     151427.0,
      -494.8
     ],
     [
      0.0,
-     28000.0,
-     152059.0,
+     24000.0,
+     151427.0,
      -594.6
     ]
    ],
@@ -1448,60 +1436,48 @@
      -6000.0,
      6000.0,
      60353.0,
-     63.9
+     63.3
     ],
     [
      -6000.0,
      8000.0,
-     72106.0,
-     52.8
+     64110.0,
+     51.3
     ],
     [
      -6000.0,
      10000.0,
-     73545.0,
-     47.6
+     71741.0,
+     44.9
     ],
     [
      -6000.0,
      12000.0,
-     76592.0,
-     41.6
+     75714.0,
+     33.7
     ],
     [
      -6000.0,
      14000.0,
-     77784.0,
-     37.4
+     75996.0,
+     23.4
     ],
     [
-     -6000.0,
+     -8000.0,
      16000.0,
-     79008.0,
-     28.0
+     76608.0,
+     -100.2
     ],
     [
-     -6000.0,
+     -8000.0,
      18000.0,
-     79267.0,
-     19.9
-    ],
-    [
-     -8000.0,
-     20000.0,
-     79843.0,
-     -163.1
-    ],
-    [
-     -8000.0,
-     22000.0,
-     80965.0,
-     -437.2
+     77800.0,
+     -413.2
     ],
     [
      -10000.0,
-     24000.0,
-     80965.0,
+     20000.0,
+     77800.0,
      -596.9
     ]
    ],
@@ -2340,7 +2316,7 @@
     "lake_m": -520.0,
     "at_px": [
      842.25,
-     1491.55
+     1489.55
     ]
    },
    "line": [
@@ -2376,68 +2352,68 @@
     ],
     [
      -6000.0,
-     6000.0,
-     63.9,
+     5852.0,
+     64.7,
      0.93
     ],
     [
      -6000.0,
-     8000.0,
-     52.8,
+     7508.0,
+     54.4,
      1.04
     ],
     [
      -6000.0,
-     10000.0,
-     47.6,
+     9054.0,
+     48.7,
      1.15
     ],
     [
      -6000.0,
-     12000.0,
-     41.6,
+     10542.0,
+     44.4,
      1.25
     ],
     [
      -6000.0,
-     14000.0,
-     37.4,
+     12000.0,
+     33.7,
      1.36
     ],
     [
      -6000.0,
-     16000.0,
-     28.0,
+     13458.0,
+     23.7,
      1.47
     ],
     [
      -6000.0,
-     18000.0,
-     19.9,
+     14946.0,
+     23.4,
      1.57
     ],
     [
      -6000.0,
-     20000.0,
-     -12.2,
+     16492.0,
+     -53.9,
      1.68
     ],
     [
      -5800.0,
-     22000.0,
-     -276.9,
+     18148.0,
+     -277.4,
      1.79
     ],
     [
      -5600.0,
-     24000.0,
-     -505.8,
+     20000.0,
+     -506.2,
      1.89
     ],
     [
      -5500.0,
-     25100.0,
-     -552.8,
+     21100.0,
+     -553.0,
      2.0
     ]
    ],
@@ -2905,11 +2881,11 @@
    "type": "town",
    "doc": "spher0north1",
    "px": 843,
-   "py": 1491,
+   "py": 1489,
    "x": -4000.0,
-   "z": 24000.0,
+   "z": 20000.0,
    "biome": "xanadu",
-   "notes": "The north shore's fair: a lake town of 6,000 on Erewhon's caldera lake, the lake's northern hub and the seat of Nōrth-Shor (P7), held by the Sultan's heir (the owner, 2026-11-16). The harbour and strand on the shore bench round a cove behind a headland, the town up the caldera wall, the fair ground and caravanserai on the rim; the Swīṭ Siṭrīm comes down to the cove. settlements/pher/PLAN.md (step P0), tools/scale-model/edit_517_pher.py; core/region/data/xan-tune.js places it here."
+   "notes": "The north shore's fair: a lake town of 6,000 on Erewhon's caldera lake, the lake's northern hub and the seat of Nōrth-Shor (P7), held by the Sultan's heir (the owner, 2026-11-16). The harbour and strand on the shore bench round a cove behind a headland, the town up the caldera wall, the fair ground and caravanserai on the rim; the Swīṭ Siṭrīm comes down to the cove. settlements/pher/PLAN.md (step P0), tools/scale-model/edit_517_pher.py; core/region/data/xan-tune.js places it here. Moved 4 km north (843,1491 -> 843,1489) with its shore, headland, cove and stream by scale model edit 50 (5.1e50, the owner 2026-12-04: \"widen the north strait\" between Phēr and Mount Abora, from 6 to 10 km), the ground under it the same."
   },
   {
    "name": "Thalaba",
@@ -2975,37 +2951,37 @@
    "id": "lf_pher_headland",
    "kind": "island",
    "px": 840.65,
-   "py": 1491.2,
+   "py": 1489.2,
    "r_m": 520.0,
    "crest_m": -440.0,
    "water_m": -520.0,
-   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -8700.0,
-   "z": 24400.0
+   "z": 20400.0
   },
   {
    "id": "lf_pher_headland_tip",
    "kind": "island",
    "px": 841.05,
-   "py": 1491.65,
+   "py": 1489.65,
    "r_m": 320.0,
    "crest_m": -470.0,
    "water_m": -520.0,
-   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "Phēr's headland (the owner, 2026-11-16: \"give it a headland and cove\"): the arm from the shore's bend west of the town, its rise joining the bench; the cove lies east of it. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -7900.0,
-   "z": 25300.0
+   "z": 21300.0
   },
   {
    "id": "lf_pher_east_point",
    "kind": "islet",
    "px": 842.75,
-   "py": 1492.15,
+   "py": 1490.15,
    "r_m": 240.0,
    "crest_m": -495.0,
    "water_m": -520.0,
-   "note": "The low point east of Phēr's cove, closing it to about 1 km across. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
+   "note": "The low point east of Phēr's cove, closing it to about 1 km across. settlements/pher/PLAN.md section 1.2, edit_517_pher.py. Moved 4.00 km north with Phēr's shore by edit 50 (5.1e50, 2026-12-04: the strait widened).",
    "x": -4500.0,
-   "z": 26300.0
+   "z": 22300.0
   },
   {
    "id": "lf_abora",
@@ -3149,9 +3125,9 @@
    "type": "town",
    "culture": "xanadu",
    "px": 843,
-   "py": 1491,
+   "py": 1489,
    "x": -4000.0,
-   "z": 24000.0,
+   "z": 20000.0,
    "reach_km": 16,
    "page": "settlements/pher"
   },
@@ -3181,7 +3157,7 @@
   },
   {
    "id": "sxanmouth01",
-   "name": "Māuṭh",
+   "name": "Māuth",
    "type": "village",
    "culture": "xanadu",
    "px": 852,
@@ -3193,7 +3169,7 @@
   },
   {
    "id": "sxandyer01",
-   "name": "Ḍāiyar",
+   "name": "Dāiyar",
    "type": "village",
    "culture": "xanadu",
    "px": 870,
@@ -3241,7 +3217,7 @@
   },
   {
    "id": "sxanlknet01",
-   "name": "Nēṭ",
+   "name": "Nēt",
    "type": "village",
    "culture": "xanadu",
    "px": 828.2,
@@ -3310,12 +3286,12 @@
     "ref": "soldthalaba1"
    },
    {
-    "name": "site Māuṭh (sxanmouth01)",
+    "name": "site Māuth (sxanmouth01)",
     "kind": "site",
     "ref": "sxanmouth01"
    },
    {
-    "name": "site Ḍāiyar (sxandyer01)",
+    "name": "site Dāiyar (sxandyer01)",
     "kind": "site",
     "ref": "sxandyer01"
    },
@@ -3335,7 +3311,7 @@
     "ref": "sxanlkcocoa01"
    },
    {
-    "name": "site Nēṭ (sxanlknet01)",
+    "name": "site Nēt (sxanlknet01)",
     "kind": "site",
     "ref": "sxanlknet01"
    },
@@ -3370,17 +3346,17 @@
     "ref": "sxanqolhead01-shvo49k0y2"
    },
    {
-    "name": "corridor Phēr - Māuṭh",
+    "name": "corridor Phēr - Māuth",
     "kind": "corridor",
     "ref": "spher0north1-sxanmouth01"
    },
    {
-    "name": "corridor Māuṭh - Ōld-Thalaba",
+    "name": "corridor Māuth - Ōld-Thalaba",
     "kind": "corridor",
     "ref": "sxanmouth01-soldthalaba1"
    },
    {
-    "name": "corridor Ōld-Thalaba - Ḍāiyar",
+    "name": "corridor Ōld-Thalaba - Dāiyar",
     "kind": "corridor",
     "ref": "soldthalaba1-sxandyer01"
    },
@@ -3390,12 +3366,12 @@
     "ref": "spher0north1-sxanlkcocoa01"
    },
    {
-    "name": "corridor Qōqō - Nēṭ",
+    "name": "corridor Qōqō - Nēt",
     "kind": "corridor",
     "ref": "sxanlkcocoa01-sxanlknet01"
    },
    {
-    "name": "corridor Nēṭ - Malbari",
+    "name": "corridor Nēt - Malbari",
     "kind": "corridor",
     "ref": "sxanlknet01-sxanlkmulberry01"
    },

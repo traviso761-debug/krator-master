@@ -10,7 +10,7 @@
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-k-cloudmood.js": "95ade1790b9515a96f3281502c1ae397dfe1a2904f7fafec55a8ed947e81f185",
@@ -70,13 +70,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/extraplanar/build-manifest.json": "383fb256be934aa5416c3fbd552465922aef68c5ab3e6086d9047336c5295a8c",
-    "kits/extraplanar/dist/extraplanar.html": "d9f26c9b6a9e98330233e49f0cdf884ef6e94fca536f4adb33955a0ff0d55d59",
+    "kits/extraplanar/build-manifest.json": "bdcda52c0e4bd1db7ddaeda84c4036ce0ae87ec9e213ab8d7ce1af627a2e4ce2",
+    "kits/extraplanar/dist/extraplanar.html": "71bac5b6251fed6f88bb5cf8b86bc9507d479673c8586bc443b0edee22991ced",
     "kits/extraplanar/dist/krator-extraplanar.js": "91ebe89bb900372ae74b499d51efef7b050e632a57a7130c4b7767fc37a7e67d"
    },
    "outputs_raw": {
-    "kits/extraplanar/build-manifest.json": "383fb256be934aa5416c3fbd552465922aef68c5ab3e6086d9047336c5295a8c",
-    "kits/extraplanar/dist/extraplanar.html": "d9f26c9b6a9e98330233e49f0cdf884ef6e94fca536f4adb33955a0ff0d55d59",
+    "kits/extraplanar/build-manifest.json": "bdcda52c0e4bd1db7ddaeda84c4036ce0ae87ec9e213ab8d7ce1af627a2e4ce2",
+    "kits/extraplanar/dist/extraplanar.html": "71bac5b6251fed6f88bb5cf8b86bc9507d479673c8586bc443b0edee22991ced",
     "kits/extraplanar/dist/krator-extraplanar.js": "91ebe89bb900372ae74b499d51efef7b050e632a57a7130c4b7767fc37a7e67d"
    }
   }

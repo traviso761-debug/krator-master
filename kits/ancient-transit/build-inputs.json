@@ -7,7 +7,7 @@
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
-    "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
+    "core/atmos/sky/89-atmos-e-skymodel.js": "4ffd841de315e6c004fd03d52edbc7e58cbdabf26231570082472f121576ffde",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
@@ -160,13 +160,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancient-transit/build-manifest.json": "db2a3744828aa8944a1a91940ff05fbdc939211aa6a6dfc19d8bed1f65404444",
-    "kits/ancient-transit/dist/ancient-transit.html": "2f73aeb91013979e9d0e408c3cf3bcdedb27044c33d7eeaee60ef76f3fac29e5",
+    "kits/ancient-transit/build-manifest.json": "ff5311597b7fe3a8e9a9fc23a27f5c690bf258a565ab8334fb1e3ab44b307bd0",
+    "kits/ancient-transit/dist/ancient-transit.html": "423ffc700fcba0378be940c9d9fcf0d1b62d281ea0b096542457874e84f8137d",
     "kits/ancient-transit/dist/ancient-transit.tex.ancient-transit.js": "006858241b75ab6107bbac839d32b32b193f166df8aa30816d70ab975c61a306"
    },
    "outputs_raw": {
-    "kits/ancient-transit/build-manifest.json": "db2a3744828aa8944a1a91940ff05fbdc939211aa6a6dfc19d8bed1f65404444",
-    "kits/ancient-transit/dist/ancient-transit.html": "2f73aeb91013979e9d0e408c3cf3bcdedb27044c33d7eeaee60ef76f3fac29e5",
+    "kits/ancient-transit/build-manifest.json": "ff5311597b7fe3a8e9a9fc23a27f5c690bf258a565ab8334fb1e3ab44b307bd0",
+    "kits/ancient-transit/dist/ancient-transit.html": "423ffc700fcba0378be940c9d9fcf0d1b62d281ea0b096542457874e84f8137d",
     "kits/ancient-transit/dist/ancient-transit.tex.ancient-transit.js": "006858241b75ab6107bbac839d32b32b193f166df8aa30816d70ab975c61a306"
    }
   }
