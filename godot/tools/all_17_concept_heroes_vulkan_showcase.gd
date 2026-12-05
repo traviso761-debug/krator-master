@@ -6,6 +6,7 @@ const KCharFigure := preload("res://krator/character/kchar_figure.gd")
 const KChar := preload("res://krator/character/kchar.gd")
 
 var out_dir: String = ""
+var rgb_mode: bool = false
 var stage_root: Node3D
 var floor_mi: MeshInstance3D
 var cam: Camera3D
@@ -45,6 +46,8 @@ func _initialize() -> void:
 		var a: String = raw.strip_edges()
 		if a.begins_with("--out-dir="):
 			out_dir = a.trim_prefix("--out-dir=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+		elif a == "--rgb":
+			rgb_mode = true
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("user://all_17_heroes_shots")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -174,12 +177,48 @@ func _spawn_char_shot(s: Dictionary) -> void:
 	fig.play("idle")
 	for _step_i in 18:
 		fig._process(1.0 / 30.0)
+	if rgb_mode:
+		_apply_rgb_audit_materials(fig)
 
 	var ctr := Vector3(0.0, 0.96, 0.0)
 	var yr := deg_to_rad(float(s.get("yaw", 12.0)))
 	var pr := deg_to_rad(6.0)
 	var dir := Vector3(sin(yr) * cos(pr), sin(pr), cos(yr) * cos(pr))
 	cam.look_at_from_position(ctr + dir * 3.85, ctr, Vector3.UP)
+
+
+func _rgb_mat(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+func _apply_rgb_audit_materials(fig: Node3D) -> void:
+	# Flat unlit RGB Layer-Segmentation palette:
+	# skin/body=RED, torso=GREEN, legs=BLUE, gloves=CYAN, feet=YELLOW, head=MAGENTA, back=WHITE, hair/beard=ORANGE
+	for n_v: Node in fig.find_children("*", "MeshInstance3D", true, false):
+		var mi := n_v as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var nm := String(mi.name).to_lower()
+		var col := Color(1.0, 0.12, 0.12)  # default skin/body = RED
+		if nm.contains("hair") or nm.contains("beard") or nm.contains("afro"):
+			col = Color(1.0, 0.55, 0.05)   # ORANGE
+		elif nm.contains("_head") or nm.contains("helm") or nm.contains("turban"):
+			col = Color(0.95, 0.15, 0.95)  # MAGENTA
+		elif nm.contains("_torso"):
+			col = Color(0.10, 0.90, 0.20)  # GREEN
+		elif nm.contains("_legs"):
+			col = Color(0.15, 0.35, 1.0)   # BLUE
+		elif nm.contains("_gloves"):
+			col = Color(0.10, 0.92, 0.95)  # CYAN
+		elif nm.contains("_feet"):
+			col = Color(0.98, 0.92, 0.12)  # YELLOW
+		elif nm.contains("_back"):
+			col = Color(0.95, 0.95, 0.95)  # WHITE
+		mi.material_override = _rgb_mat(col)
 
 
 func _process(_delta: float) -> bool:

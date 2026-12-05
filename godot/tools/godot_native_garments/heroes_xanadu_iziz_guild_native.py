@@ -407,8 +407,8 @@ def build_npc03_for_sex(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     pref = f"xig03_{s}"
 
-    # --- HEAD: New sculpted low, wide, multi-fold draped brocade turban + brass-rimmed cyan goggles ---
-    hd = draped_turban(f"{pref}_turban", pt["plum_turban"], pt["plum_robe"], pt["gold"], pt["turq_gem"], width_scale=1.10, height_scale=0.88)
+    # --- HEAD: Plush rounded Mughal/Persian draped brocade turban + brass-rimmed cyan goggles ---
+    hd = draped_turban(f"{pref}_turban", pt["plum_turban"], pt["plum_robe"], pt["gold"], pt["turq_gem"], width_scale=1.08, height_scale=1.14)
     hd.extend(_brass_cyan_goggles(f"{pref}_gog", pt["brass"], pt["cyan_glow"], pt["leather_dark"]))
     items.append(_c(f"{pref}_head", "Iziz Guild Alchemist Draped Turban & Cyan Goggles (#03)", "head", hd, covers_hair=True, covers_face=False))
 
@@ -523,8 +523,8 @@ def build_npc09_for_sex(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     pref = f"xig09_{s}"
 
-    # --- HEAD: New sculpted low, wide draped brocade turban (`covers_hair=False` so white hair flows!) ---
-    hd = draped_turban(f"{pref}_turban", pt["plum_turban"], pt["crimson_cowl"], pt["gold"], pt["turq_gem"], width_scale=1.12, height_scale=0.86)
+    # --- HEAD: Plush rounded Mughal/Persian draped brocade turban (`covers_hair=False` so white hair flows!) ---
+    hd = draped_turban(f"{pref}_turban", pt["plum_turban"], pt["crimson_cowl"], pt["gold"], pt["turq_gem"], width_scale=1.10, height_scale=1.14)
     items.append(_c(f"{pref}_head", "Iziz Guild Archivist Draped Brocade Turban (#09)", "head", hd, covers_hair=False, covers_face=False))
 
     # --- TORSO: Crimson cowl + indigo-gold long robe + saffron crossed chest harness + pauldrons + ledger + vials ---
@@ -629,8 +629,8 @@ def build_npc18_for_sex(s: str, pt: Dict[str, Any]) -> List[Dict[str, Any]]:
     z_knee = core.KNEE + 0.04
     tp: List[Part] = []
 
-    # Sleeveless puffy diamond-quilted saffron gambeson vest
-    tp.append(torso_tube(f"{pref}_gambeson", z_top, z_w - 0.03, ease=0.028, paint=pt["saffron_quilt"], n=48, rows=16))
+    # Sleeveless puffy diamond-quilted saffron gambeson vest (generous ease for zero RED skin poke-through)
+    tp.append(torso_tube(f"{pref}_gambeson", z_top, z_w - 0.03, ease=0.036, paint=pt["saffron_quilt"], n=48, rows=16))
 
     # Crimson-plum diagonal chest sash (left shoulder to right hip)
     c_ch = spine_at(core.CHEST)

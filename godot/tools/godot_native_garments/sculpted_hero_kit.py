@@ -34,16 +34,16 @@ def draped_turban(
     p_accent: Any,
     p_gold: Any,
     p_gem: Any | None = None,
-    width_scale: float = 1.08,
-    height_scale: float = 0.92,
+    width_scale: float = 1.06,
+    height_scale: float = 1.12,
 ) -> List[Part]:
-    """Build a lush, low, wide, multi-fold diagonally wrapped turban (replaces legacy onion turban).
+    """Build a plush, voluminous, rounded Mughal/Persian draped turban (NOT flat & NOT pointy!).
 
     Constructs:
-      1. Low rounded pleated crown dome hugging the cranium (zero pointy cone!).
-      2. 6 overlapping thick rounded cloth-fold coils wrapping diagonally left-over-right
-         and right-over-left across the forehead and temples.
-      3. Recessed antique-gold & gem central brow brooch nested into the front V-fold.
+      1. Tall, lush rounded-bulbous pleated crown dome (`z_h = 0.62..1.38 * h_sp`).
+      2. 8 thick overlapping diagonal-crossing cloth-fold coils climbing gracefully
+         from the brow and temples up to the rounded crown, meeting in a front V-tuck.
+      3. Gold brocade accent band & central jeweled brow brooch nested into the front V.
     """
     a, b, up, bk, left = head_frame()
     fwd = -bk
@@ -51,18 +51,20 @@ def draped_turban(
     h_sp = float(np.linalg.norm(b - a))
     parts: List[Part] = []
 
-    # 1. Soft rounded low pleated crown dome (wide & plush, NOT tall/pointy)
-    n_rows, n_cols = 10, 36
+    # 1. Lush, tall, softly rounded bulbous crown dome
+    n_rows, n_cols = 14, 38
     Q_dome = np.zeros((n_rows, n_cols, 3), dtype=np.float64)
     for ri in range(n_rows):
-        t = ri / float(n_rows - 1)  # 0 = brow band, 1 = soft flat-rounded crown top
-        ang_el = t * (0.48 * math.pi)
-        r_lat = (0.128 * math.cos(ang_el) + 0.018 * math.sin(math.pi * t)) * width_scale
-        r_fb = (0.138 * math.cos(ang_el) + 0.014 * math.sin(math.pi * t)) * width_scale
-        z_h = (0.64 + 0.44 * math.sin(ang_el) * height_scale) * h_sp
+        t = ri / float(n_rows - 1)  # 0 = brow, 1 = rounded crown apex
+        ang_el = t * (0.50 * math.pi)
+        # Bulbous outward swell in lower/mid half, smooth rounded dome over top
+        swell = 0.036 * math.sin(math.pi * (t ** 0.72))
+        r_lat = (0.118 * math.cos(ang_el * 0.96) + swell) * width_scale
+        r_fb = (0.126 * math.cos(ang_el * 0.96) + swell * 0.92) * width_scale
+        z_h = (0.62 + 0.72 * math.sin(ang_el) * height_scale) * h_sp
         for ci in range(n_cols):
             phi = 2.0 * math.pi * (ci / float(n_cols))
-            pleat = 1.0 + 0.025 * math.sin(6.0 * phi + 1.4 * t)
+            pleat = 1.0 + 0.028 * math.sin(7.0 * phi + 1.8 * t)
             Q_dome[ri, ci] = (
                 a_mid
                 + up * z_h
@@ -73,25 +75,26 @@ def draped_turban(
     pt_dome.no_conform = True
     parts.append(pt_dome)
 
-    # 2. Six overlapping thick rounded diagonal cloth-fold coils wrapping low over brow & temples
+    # 2. Eight thick overlapping diagonal cloth-fold coils climbing from brow to rounded crown
     coil_specs = [
         # (z_base_frac, tilt_sign, tilt_amp, rad_coil, r_lat_m, r_fb_m, paint)
-        (0.68,  1.0, 0.14, 0.028, 0.124, 0.132, p_main),
-        (0.70, -1.0, 0.14, 0.028, 0.126, 0.134, p_accent),
-        (0.80,  1.0, 0.12, 0.030, 0.132, 0.138, p_accent),
-        (0.82, -1.0, 0.12, 0.030, 0.130, 0.136, p_main),
-        (0.92,  1.0, 0.08, 0.026, 0.118, 0.124, p_main),
-        (0.94, -1.0, 0.08, 0.025, 0.114, 0.120, p_accent),
+        (0.68,  1.0, 0.17, 0.030, 0.122, 0.130, p_main),
+        (0.70, -1.0, 0.17, 0.030, 0.124, 0.132, p_accent),
+        (0.84,  1.0, 0.18, 0.034, 0.134, 0.140, p_accent),
+        (0.86, -1.0, 0.18, 0.034, 0.132, 0.138, p_main),
+        (1.02,  1.0, 0.15, 0.033, 0.126, 0.132, p_main),
+        (1.04, -1.0, 0.15, 0.033, 0.124, 0.130, p_accent),
+        (1.18,  1.0, 0.10, 0.028, 0.104, 0.110, p_accent),
+        (1.20, -1.0, 0.10, 0.028, 0.100, 0.106, p_main),
     ]
     for idx, (zf, tsgn, tamp, r_tube, r_lat_m, r_fb_m, p_c) in enumerate(coil_specs):
         pts = []
         n_seg = 28
         for k in range(n_seg + 1):
             phi = -math.pi + 2.0 * math.pi * (k / float(n_seg))
-            # Diagonal wrap rises on one temple and dips into the front V-cross
-            z_off = (zf + tsgn * tamp * math.cos(phi - 0.35 * tsgn)) * h_sp
-            # Slight front tuck at phi = pi/2 (fwd)
-            tuck = 1.0 - 0.05 * max(0.0, math.sin(phi))
+            z_off = (zf * height_scale + tsgn * tamp * math.cos(phi - 0.35 * tsgn)) * h_sp
+            # Gentle front V-tuck at phi = pi/2 (fwd)
+            tuck = 1.0 - 0.06 * max(0.0, math.sin(phi))
             pt = (
                 a_mid
                 + up * z_off
@@ -103,23 +106,25 @@ def draped_turban(
         coil.no_conform = True
         parts.append(coil)
 
-    # 3. Gold braid accent wrap hugging the lower brow fold
-    braid_pts = []
-    for k in range(25):
-        phi = -0.15 * math.pi + 1.30 * math.pi * (k / 24.0)
-        z_off = (0.66 + 0.05 * math.sin(phi)) * h_sp
-        braid_pts.append(
-            a_mid + up * z_off + left * (math.cos(phi) * 0.134 * width_scale) + fwd * (math.sin(phi) * 0.142 * width_scale - 0.006)
-        )
-    braid = lib.capped_tube(f"{prefix}_gold_braid", braid_pts, 0.008, 0.008, p_gold, n=8, rigid_joint="Head")
-    braid.no_conform = True
-    parts.append(braid)
+    # 3. Diagonal gold brocade ribbon wrapping up the front-left & front-right V-folds
+    for sgn, tag in ((-1.0, "L"), (1.0, "R")):
+        b_pts = []
+        for k in range(13):
+            u = k / 12.0
+            phi = 0.5 * math.pi + sgn * (0.04 + 0.58 * u) * math.pi
+            z_off = (0.76 + 0.42 * u) * height_scale * h_sp
+            r_lat_b = (0.142 - 0.026 * u) * width_scale
+            r_fb_b = (0.148 - 0.026 * u) * width_scale
+            b_pts.append(a_mid + up * z_off + left * (math.cos(phi) * r_lat_b) + fwd * (math.sin(phi) * r_fb_b - 0.006))
+        braid = lib.capped_tube(f"{prefix}_gold_braid_{tag}", b_pts, 0.009, 0.008, p_gold, n=8, rigid_joint="Head")
+        braid.no_conform = True
+        parts.append(braid)
 
     # 4. Central jeweled brow brooch nested into the front V-fold
-    brooch_c = a_mid + up * (0.76 * h_sp) + fwd * (0.144 * width_scale)
-    parts.append(rosette(f"{prefix}_brooch_gold", brooch_c, fwd, left, 0.025, p_gold, n=14, thick=0.012, rigid_joint="Head"))
+    brooch_c = a_mid + up * (0.86 * height_scale * h_sp) + fwd * (0.146 * width_scale)
+    parts.append(rosette(f"{prefix}_brooch_gold", brooch_c, fwd, left, 0.027, p_gold, n=14, thick=0.014, rigid_joint="Head"))
     if p_gem is not None:
-        parts.append(rosette(f"{prefix}_brooch_gem", brooch_c + fwd * 0.007, fwd, left, 0.015, p_gem, n=12, thick=0.009, rigid_joint="Head"))
+        parts.append(rosette(f"{prefix}_brooch_gem", brooch_c + fwd * 0.008, fwd, left, 0.016, p_gem, n=12, thick=0.010, rigid_joint="Head"))
     return parts
 
 
@@ -152,11 +157,11 @@ def open_split_coat(
     for ri in range(rows):
         u = ri / float(rows - 1)
         z = z_top + (z_bot - z_top) * u
-        # Smooth anatomical waist -> hip -> hem curve (zero hoop-skirt shelf at waist!)
-        hip_t = min(1.0, u / 0.28)
+        # Smooth anatomical waist -> hip -> hem curve with generous front-thigh stride clearance (0 BLUE poke-through!)
+        hip_t = min(1.0, u / 0.24)
         hip_swell = hip_t * hip_t * (3.0 - 2.0 * hip_t)
-        r_base_x = 0.128 + ease + 0.056 * hip_swell
-        r_base_y = 0.104 + ease + 0.044 * hip_swell
+        r_base_x = 0.136 + ease + 0.062 * hip_swell
+        r_base_y = 0.128 + ease + 0.056 * hip_swell
         # V-shaped front opening widens gracefully toward the hem
         gap_u = front_gap_rad * (0.38 + 0.88 * (u ** 0.9))
         a_start = -0.5 * math.pi + gap_u
@@ -242,10 +247,10 @@ def sweeping_bell_gown(
     for ri in range(rows):
         u = ri / float(rows - 1)
         z = z_top + (z_bot - z_top) * u
-        hip_t = min(1.0, u / 0.28)
+        hip_t = min(1.0, u / 0.24)
         hip_swell = hip_t * hip_t * (3.0 - 2.0 * hip_t)
-        rx = 0.124 + ease + 0.052 * hip_swell + (flare_bot * 0.78) * (u ** 1.25)
-        ry = 0.100 + ease + 0.042 * hip_swell + (flare_bot * 0.70) * (u ** 1.25)
+        rx = 0.132 + ease + 0.058 * hip_swell + (flare_bot * 0.80) * (u ** 1.20)
+        ry = 0.126 + ease + 0.054 * hip_swell + (flare_bot * 0.78) * (u ** 1.20)
         for ci in range(cols):
             ang = 2.0 * math.pi * (ci / float(cols))
             pl = 0.010 * (u ** 1.1) * math.sin(10.0 * ang)
