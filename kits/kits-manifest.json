@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 79,
-  "totalPieces": 3181,
+  "totalPieces": 3182,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -33400,7 +33400,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 163,
+      "pieceCount": 164,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -33565,7 +33565,8 @@
         "xa_net_loft",
         "xa_orchard_plot",
         "xa_stamp_mill",
-        "xa_sorting_shed"
+        "xa_sorting_shed",
+        "xa_beast_stable"
       ],
       "pieces": {
         "xa_poor_a": {
@@ -35927,6 +35928,21 @@
           ],
           "fw": 28.0,
           "fd": 9.0
+        },
+        "xa_beast_stable": {
+          "name": "Caravan stable",
+          "w": 20.0,
+          "d": 23.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Trade",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 15.2,
+          "fd": 17.4
         }
       },
       "trades": {

@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 1,
-  "totalPieces": 122,
-  "totalPrototypes": 122,
-  "totalTris": 244166,
+  "totalPieces": 123,
+  "totalPrototypes": 123,
+  "totalTris": 247416,
   "order": [
     "catalog-props"
   ],
@@ -19,10 +19,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 122,
-      "protoCount": 122,
-      "totalTris": 244166,
-      "bytes": 11491844,
+      "pieceCount": 123,
+      "protoCount": 123,
+      "totalTris": 247416,
+      "bytes": 11640828,
       "cultures": [
         "xanadu"
       ],
@@ -117,6 +117,7 @@
         "xanadu_common_mani_wall",
         "xanadu_common_darchor",
         "xanadu_common_grave_stele",
+        "xanadu_trade_glyptodont_stall",
         "xanadu_common_dream_cot",
         "xanadu_common_azure_lamp",
         "xanadu_common_keeper_lamp",
@@ -2669,6 +2670,34 @@
             0.458,
             1.46,
             0.466
+          ]
+        },
+        "xanadu_trade_glyptodont_stall": {
+          "key": "xanadu_trade_glyptodont_stall",
+          "name": "Pack-glyptodont stall: partition, manger and hay rack",
+          "culture": "xanadu",
+          "family": "pen",
+          "role": "trade: herding",
+          "blurb": "Pack-glyptodont stall: partition, manger and hay rack (xanadu, herding).",
+          "w": 3.3,
+          "d": 3.981,
+          "h": 2.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.1,
+          "tris": 3250,
+          "bounds": [
+            -1.65,
+            0,
+            -1.991,
+            1.65,
+            2.1,
+            1.99
           ]
         },
         "xanadu_common_dream_cot": {

@@ -69,7 +69,7 @@
     "kits/catalog/krator-master-furniture-timpar-kuran.js": "7aa1b80cd743a8ef6c8a57be9c6b7cedf27388a6b23591ff4e1b88c53ebaea94",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
-    "kits/catalog/krator-master-furniture-xanadu.js": "8261c5bae0e83ec4deb163fe4944e1c17a6535f6a83db8047c7ed8d432a58d25",
+    "kits/catalog/krator-master-furniture-xanadu.js": "08967695f4789f14c9ce3fdd0c78a5174d258caaed53091472cbf7009ee46746",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -101,12 +101,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "d5082bf15596c5731377bcbe243647665f05a628327b979613a493617f807545",
-    "kits/catalog/dist/catalog.html": "9ee5aa1b64ff6bc285439b3a9fa06249271b96151947abe86a00db3dd0df0834"
+    "kits/catalog/build-manifest.json": "69ef2fcddf623a3d1793607ac7311b4847ad85fa78ef58ab899e85dc3a51453a",
+    "kits/catalog/dist/catalog.html": "961f5de0a8968f4dacee4c4d3fd770af151db264e5184328f4c6db95a71c7a63"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "920fb17ca7e15e706ece6ff0bea6364a90842f32be710182033d9c7879ce8007",
-    "kits/catalog/dist/catalog.html": "9ee5aa1b64ff6bc285439b3a9fa06249271b96151947abe86a00db3dd0df0834"
+    "kits/catalog/build-manifest.json": "1b0545162ca1e05654be4735b5c61fafb37eed51e28998f0538a936006450a11",
+    "kits/catalog/dist/catalog.html": "961f5de0a8968f4dacee4c4d3fd770af151db264e5184328f4c6db95a71c7a63"
    }
   }
  }

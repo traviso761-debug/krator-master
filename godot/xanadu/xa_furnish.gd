@@ -285,6 +285,28 @@ const ROOMS := {
 	"xa_cit_envoys": [ENVOYS_ROOM, ""],
 	"xa_cit_kitchens": [KITCHENS_ROOM, ""],
 }
+## buildings whose room is known exactly: the inner faces of their walls ([x0, floor, z0, x1, ceiling, z1]) and their pieces
+## at [key, u, v, quarter_turns, use] in metres. The caravan stable (kits/xanadu 88m, XA_STABLE: 15.2 x 17.4 m outside, 0.6 m
+## walls, the aisle 4 m down the middle from gate to gate): three glyptodont stalls of 3.4 x 5 m against each side wall (their
+## partition on one side; the builder's screens close the rows' open ends at z -5.1 on the left, +5.1 on the right), and the
+## four corner bays: tack (saddle rack, tool rack, chest), the howdah gear (bale racks, the caravan's bell standard), fodder
+## (bins, hay rack) and water (two troughs, a barrel); the aisle left clear for a laden beast
+const STABLE := {
+	"box": [-7.0, 0.07, -8.1, 7.0, 4.9, 8.1],
+	"rows": [
+		["xanadu_trade_glyptodont_stall", -4.5, -3.4, 1, "stall"], ["xanadu_trade_glyptodont_stall", -4.5, 0.0, 1, "stall"],
+		["xanadu_trade_glyptodont_stall", -4.5, 3.4, 1, "stall"], ["xanadu_trade_glyptodont_stall", 4.5, -3.4, 3, "stall"],
+		["xanadu_trade_glyptodont_stall", 4.5, 0.0, 3, "stall"], ["xanadu_trade_glyptodont_stall", 4.5, 3.4, 3, "stall"],
+		["xanadu_arms_saddle_rack", -6.675, -6.6, 1], ["xanadu_common_tool_rack", -4.2, -7.9, 0],
+		["xanadu_caravan_brazier_chuba_chest", -4.0, -6.2, 0],
+		["xanadu_caravan_silk_bale_rack", -6.61, 6.6, 1], ["xanadu_caravan_silk_bale_rack", -4.2, 7.71, 2],
+		["xanadu_caravan_bell_tug_standard", -4.0, 6.2, 0],
+		["xanadu_trade_bin", 3.5, -7.8, 0], ["xanadu_trade_bin", 5.5, -7.8, 0], ["xanadu_trade_hayrack", 6.75, -6.2, 3],
+		["xanadu_trade_trough", 6.7, 6.0, 3], ["xanadu_trade_trough", 6.7, 7.4, 3], ["xanadu_trade_barrel", 4.2, 7.75, 2],
+	],
+}
+const EXACT := {"xa_beast_stable": STABLE}
+
 ## the largest box a room table is spread over: past it (a palace's whole compound, its courts with it) only the
 ## corner of the box at its back left is furnished, a room of this size
 const MAX_ROOM := Vector2(14.0, 11.0)
@@ -407,6 +429,9 @@ static func catalog_keys() -> Array:
 			ks[row[0]] = true
 	for b: Array in BEDS.values():
 		ks[b[0]] = true
+	for e: Dictionary in EXACT.values():
+		for row: Array in (e["rows"] as Array):
+			ks[row[0]] = true
 	for t: Array in [SQUARE_PROPS, HALT_PROPS, SHRINE_YARD]:
 		for row: Array in t:
 			ks[row[0]] = true
@@ -474,10 +499,12 @@ static func door_keepouts(lighting: Dictionary, floor_y: float) -> Array:
 static func plan_lot(L: Dictionary) -> Dictionary:
 	var id := str(L.get("id", ""))
 	if id != "" and _plan_cache.has(id):
-		return _plan_cache[id]
+		return _seated(_plan_cache[id], L)
 	var res := {"records": [], "beds": [], "dropped": []}
 	var key := str(L.get("key", ""))
-	if ROOMS.has(key):
+	if EXACT.has(key):
+		_exact_into(res, L, EXACT[key])
+	elif ROOMS.has(key):
 		var lt := kit_lighting(str(L.get("kit", "xanadu")), key)
 		var ib: Array = (lt.get("interiorBox", []) as Array).duplicate()
 		if ib.size() >= 6 and float(ib[3]) - float(ib[0]) >= 2.6 and float(ib[5]) - float(ib[2]) >= 2.4:
@@ -488,7 +515,29 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 				maxi(2, int(L.get("people", 4))))
 	if id != "":
 		_plan_cache[id] = res
-	return res
+	return _seated(res, L)
+
+
+## a cached plan seated at this lot's height: the plan is kept without one (the sim reads the laid lots, the drawing the
+## town's, whose heights are the drawn footings), every record's y its floor above the lot's y
+static func _seated(res: Dictionary, L: Dictionary) -> Dictionary:
+	var out := {"records": [], "beds": res["beds"], "dropped": res["dropped"]}
+	for r_v: Variant in (res["records"] as Array):
+		var r: Dictionary = (r_v as Dictionary).duplicate()
+		r["y"] = float(L.get("y", 0.0)) + float(r["y_local"])
+		(out["records"] as Array).append(r)
+	return out
+
+
+## a building whose room is known exactly (its builder's own measures): the rows' u, v are metres in its frame
+static func _exact_into(res: Dictionary, L: Dictionary, spec: Dictionary) -> void:
+	var box: Array = spec["box"]
+	for row_v: Variant in (spec["rows"] as Array):
+		var row: Array = row_v
+		var p := EsInteriors._to_world(L, float(row[1]), float(row[2]))
+		(res["records"] as Array).append({"key": str(row[0]), "x": p.x, "z": p.y, "y_local": float(box[1]),
+			"ry": float(L.get("ry", 0.0)) + float(row[3]) * PI * 0.5, "u": float(row[1]), "v": float(row[2]), "q": int(row[3]),
+			"room": str(L.get("id", "")), "use": str(row[4]) if row.size() > 4 else ""})
 
 
 ## a hall's program: `hall` names a table in HALLS; `cfg` is the build_hall cfg (origin, w, d, back_wall);

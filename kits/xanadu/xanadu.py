@@ -24,7 +24,7 @@ BUILDINGS = ['74-xa-dwell.js', '75-xa-trade.js', '76-xa-farm.js', '77-xa-sacred.
              # landing and the governor's house, 88l the mines' works) join every page of the kit and XAK. 87k1's rooms are
              # kits/interiors/sets/xanadu-lake.js now; 87k2 (the slate wall) stays opt-in. extra/ keeps 88i, 88j and 69dy
              '87k-xa-lake-trades.js', '88c-xa-caravanserai.js', '88d-xa-lakecraft.js', '88e-xa-stall.js', '88f-xa-harbour.js',
-             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js']
+             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js', '88m-xa-beast-stable.js']
 FILES = sorted(FOUNDATION + BUILDINGS)
 # Erewhon's citadel (2026-11-09; settlements/xanadu/citadel/BLUEPRINT.md and refs/citadel/STYLE.md): the Moorish and Mughal
 # parameters (78l, [G data]: XMOOR), the vocabulary (78m: the materials owed in PROMPTS-NEEDED.md section 41, the arch heads, muqarnas, star

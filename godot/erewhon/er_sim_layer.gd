@@ -43,6 +43,7 @@ const ROLE := {
 	"xa_boatshed": {"kind": "works", "acts": ["WORK"], "hours": [6, 19], "posts": 3},
 	"xa_fish_racks": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [5, 19], "posts": 3, "outdoor": true, "shop": ["fish"], "recipe": {"in": {"salt": 0.1}, "out": {"fish": 1.8}, "per_hour": 14.0}},
 	"xa_net_loft": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 2},
+	"xa_beast_stable": {"kind": "works", "acts": ["WORK"], "hours": [5, 20], "posts": 3},   # the caravan stable: grooms, no sleepers
 	"xa_shops": {"kind": "shop", "acts": ["BUY", "WORK", "SOCIALIZE"], "hours": [7, 21], "posts": 3, "shop": ["grain", "fruit", "fish", "tea", "pottery", "mats"]},
 	"xa_shop_turk_a": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 3, "shop": ["silk", "brocade", "saffron", "cacao"]},
 	"xa_shop_turk_b": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 3, "shop": ["grain", "salt", "honey", "tools"]},

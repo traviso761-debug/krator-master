@@ -34,7 +34,9 @@ FURN_CULTURE('xanadu', { name: 'Xanadu', pack: 'xanadu', influences: 'Mughal; Yu
     fishSilver: 0xb6bcc2, netCord: 0x424a3e, honeyGold: 0xe29b24, milkCream: 0xf6f2e6,
     violetStorm: 0x64387a, hornDark: 0x2e2824, sinewTan: 0xc4a476, crucibleClay: 0x7e6e60,
     yakFelt: 0x342c28, sinterCream: 0xede6d6, sulfurYellow: 0xdfb828, basaltSlate: 0x444246,
-    juniperTally: 0x9e744a, crudeAmber: 0x7c461c
+    juniperTally: 0x9e744a, crudeAmber: 0x7c461c,
+    /* the caravan stable (2026-12-05): the glyptodonts' hay and bedding */
+    hay: 0xcbae5c, hayDark: 0x9c8446
   } });
 /* END PALETTE */
 const XAN_COMMON = {
@@ -2383,6 +2385,52 @@ FURN({
     F.lathe(-0.2, 0, 0.36, [[0.04, 0], [0.06, 0.04], [0.055, 0.07]], 0, F.col('brass'), 'metal', { nu: 10 });
     F.ball(-0.2, 0.09, 0.36, 0.012, F.col('flame'), 'glow');
     F.lathe(0.2, 0, 0.36, [[0.05, 0], [0.09, 0.05], [0.1, 0.08]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
+  }
+});
+FURN({
+  key: 'xanadu_trade_glyptodont_stall', name: 'Pack-glyptodont stall: partition, manger and hay rack', culture: 'xanadu', tier: 'common',
+  type: 'pen', role: 'stall', job: 'herding', setting: 'indoor',
+  rooms: ['stable'], anchor: 'wall', clearance: { front: 1.5 },
+  materials: ['timber', 'stone', 'thatch', 'water', 'metal', 'rope'],
+  w: 3.4, d: 5.0, h: 2.3, variants: 1,
+  build: function (F) {
+    /* sized for the Great Caravan's pack glyptodont (3.2 m long, 1.52 m across the shell, 1.65 m to its crown): one boarded
+       partition on the stall's left (the next stall's, or the stable's screen, closes its right), stone-shod, on three turned
+       posts with an open-barred top over the shell's height; a stone manger and a carved water basin against the wall, a
+       slanted hay rack above them, an iron tie ring, the straw bedding, and the beast's name board in aksara on the front post */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), lt = F.col('timberRoseLight'), st = F.col('granite'),
+      sd = F.col('stoneSlate'), hay = F.col('hay'), hd = F.col('hayDark'), ir = F.col('iron');
+    const px = -1.6, z0 = -2.46, z1 = 1.08, zc = (z0 + z1) / 2, L = z1 - z0;
+    F.box(px, 0, zc, 0.14, 0.1, L, 0, sd, 'stone');
+    F.box(px, 0.08, zc, 0.08, 1.34, L - 0.1, 0, wd, 'wood');
+    for (const z of [z0 + 0.04, zc, z1]) F.lathe(px, 0, z, [[0.075, 0], [0.065, 0.12], [0.058, 1.82], [0.07, 1.9], [0.05, 1.96]], 0, dk, 'wood', { nu: 10 });
+    F.box(px, 1.4, zc, 0.12, 0.1, L, 0, dk, 'wood');
+    F.box(px, 1.84, zc, 0.1, 0.08, L, 0, dk, 'wood');
+    for (let i = 1; i < 12; i++) { const z = z0 + i * L / 12; F.rod(px, 1.5, z, px, 1.84, z, 0.018, lt, 'wood'); }
+    /* the manger: a stone trough with its fodder, and the water basin beside it */
+    F.box(-0.45, 0, -2.12, 2.2, 0.75, 0.68, 0, st, 'stone');
+    F.box(-0.45, 0.66, -2.12, 2.0, 0.1, 0.5, 0, hay, 'thatch');
+    F.lathe(1.12, 0, -1.92, [[0.3, 0], [0.34, 0.08], [0.34, 0.6], [0.3, 0.62], [0.26, 0.6]], 0, st, 'stone', { nu: 16 });
+    F.cyl(1.12, 0.5, -1.92, 0.27, 0.04, 0, F.col('water'), 'water');
+    /* the hay rack: a slanted frame of bars over the manger, hay in it */
+    for (let i = 0; i < 10; i++) { const x = -1.35 + i * 0.2; F.rod(x, 1.2, -2.0, x, 2.06, -2.42, 0.014, dk, 'wood'); }
+    F.rod(-1.37, 1.2, -2.0, 0.47, 1.2, -2.0, 0.03, wd, 'wood');
+    F.box(-0.45, 2.02, -2.44, 1.9, 0.08, 0.08, 0, wd, 'wood');
+    F.ell(-0.45, 1.62, -2.3, 0.88, 0.32, 0.13, 0, hay, 'thatch');
+    /* the iron tie ring on its wall plate */
+    F.box(0.86, 1.12, -2.47, 0.22, 0.26, 0.04, 0, ir, 'metal');
+    xwRing(F, 0.86, 1.18, -2.42, 0.07, 0.014, XW_X, XW_Y, ir, 'metal', 16, 6);
+    /* straw bedding, a little heaped at its edges */
+    F.box(0, 0, -0.1, 3.16, 0.05, 3.18, 0, hay, 'thatch');
+    for (const [x, z] of [[-1.3, 1.1], [1.25, -1.1], [1.3, 0.9]]) F.ell(x, 0.08, z, 0.32, 0.08, 0.36, 0.4, hd, 'thatch');
+    /* a brass bell hung from the top rail, and the name board on the front post */
+    F.rod(px, 1.84, 0.82, px, 1.66, 0.82, 0.006, ir, 'metal');
+    F.lathe(px, 1.52, 0.82, [[0.02, 0.14], [0.045, 0.1], [0.06, 0.02], [0.064, 0]], 0, F.col('brass'), 'metal', { nu: 12 });
+    F.box(px + 0.16, 1.48, 1.15, 0.42, 0.3, 0.03, 0, wd, 'wood');
+    F.decal(px + 0.16, 1.51, 1.167, 0.36, 0.24, 0, 'xanadu_glyptodont_stall_board', function (g, W, H) {
+      g.fillStyle = F.css(F.shade(wd, 0.12)); g.fillRect(0, 0, W, H);
+      for (let k = 0; k < 3; k++) xwAksara(g, W * 0.12 + k * W * 0.27, H * 0.22, W * 0.22, k + 5, F.css(F.col('limeWhite')));
+    }, 'wood');
   }
 });
 

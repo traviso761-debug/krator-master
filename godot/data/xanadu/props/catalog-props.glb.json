@@ -8,9 +8,9 @@
     "kits/catalog/tex"
   ],
   "glbFile": "catalog-props.glb",
-  "bytes": 11491844,
-  "protoCount": 122,
-  "totalTris": 244166,
+  "bytes": 11640828,
+  "protoCount": 123,
+  "totalTris": 247416,
   "prototypes": {
     "xanadu_common_weapon_rack#0": {
       "node": "xanadu_common_weapon_rack__v0",
@@ -6455,6 +6455,115 @@
           "lib": "rock.rock_face",
           "texDir": null,
           "genTex": "cat_xanadu_common_grave_stele_5.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "xanadu_trade_glyptodont_stall#0": {
+      "node": "xanadu_trade_glyptodont_stall__v0",
+      "key": "xanadu_trade_glyptodont_stall",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 3.3,
+      "d": 3.981,
+      "h": 2.1,
+      "airH": 2.1,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.65,
+        0,
+        -1.991,
+        1.65,
+        2.1,
+        1.99
+      ],
+      "tris": 3250,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 472,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1476,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 760,
+          "fam": "thatch",
+          "lib": "roof.thatch",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 64,
+          "fam": "water",
+          "lib": "ice.glacier.verdigris",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 260,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 216,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_xanadu_trade_glyptodont_stall_6.png",
           "glass": false,
           "emissive": false,
           "foam": false,
