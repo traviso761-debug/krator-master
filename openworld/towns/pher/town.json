@@ -6,7 +6,7 @@
  "site": "spher0north1",
  "pin_px": [
   843,
-  1491
+  1489
  ],
  "page": "settlements/pher",
  "note": "Phēr's ground (settlements/pher/PLAN.md steps P7, P8): the page's phH (the strand and the delta, the town's spurs and the shelf, the gorge and the gully, the slope rising to meet the range behind; the cove, the headland and the point) turned by the shore's bearing, the lake at its level, the stream over the lake at its own height, joined to the model's r_pher_swit",
@@ -26,7 +26,7 @@
   "step": 10,
   "x0": -3988.438653482438,
   "z0": -7054.981216648807,
-  "h0": 326.99,
+  "h0": 327.91,
   "s": 0.025,
   "file": "ground.png",
   "encoding": "16-bit grey v: h = h0 + (v - 32768) * s; row j at z0 + j*step, column i at x0 + i*step"
@@ -727,19 +727,19 @@
   "pts": [
    [
     -2164.4,
-    -58.5
+    -59.0
    ],
    [
     -2140.4,
-    -53.5
+    -54.0
    ],
    [
     -2116.4,
-    -48.5
+    -49.0
    ],
    [
     -2092.4,
-    -44.0
+    -44.5
    ],
    [
     -2068.4,
@@ -747,7 +747,7 @@
    ],
    [
     -2044.4,
-    -31.5
+    -32.0
    ],
    [
     -2020.4,
@@ -755,7 +755,7 @@
    ],
    [
     -1996.4,
-    -23.0
+    -23.5
    ],
    [
     -1972.4,
@@ -763,11 +763,11 @@
    ],
    [
     -1948.4,
-    -16.5
+    -17.0
    ],
    [
     -1924.4,
-    -13.5
+    -14.0
    ],
    [
     -1900.4,
@@ -775,7 +775,7 @@
    ],
    [
     -1876.4,
-    -7.5
+    -8.0
    ],
    [
     -1852.4,
@@ -1423,35 +1423,35 @@
    ],
    [
     2707.6,
-    1.0
+    0.5
    ],
    [
     2731.6,
-    -2.5
+    -3.0
    ],
    [
     2755.6,
-    -6.0
+    -6.5
    ],
    [
     2779.6,
-    -8.5
+    -9.0
    ],
    [
     2803.6,
-    -11.0
+    -11.5
    ],
    [
     2827.6,
-    -13.5
+    -14.0
    ],
    [
     2851.6,
-    -16.0
+    -16.5
    ],
    [
     2875.6,
-    -19.0
+    -19.5
    ],
    [
     2899.6,
@@ -1459,31 +1459,31 @@
    ],
    [
     2923.6,
-    -25.0
+    -25.5
    ],
    [
     2947.6,
-    -29.0
+    -29.5
    ],
    [
     2971.6,
-    -34.5
+    -35.0
    ],
    [
     2995.6,
-    -41.5
+    -42.0
    ],
    [
     3019.6,
-    -46.0
+    -46.5
    ],
    [
     3043.6,
-    -51.0
+    -51.5
    ],
    [
     3067.6,
-    -56.0
+    -56.5
    ]
   ],
   "skip": [
@@ -1499,11 +1499,11 @@
  },
  "isles": [],
  "stats": {
-  "h_min": -382.39,
+  "h_min": -380.57,
   "h_max": 1036.38,
   "quant_m": 0.025,
-  "h0": 326.99,
-  "lake_km2": 17.075,
+  "h0": 327.91,
+  "lake_km2": 17.083,
   "river_km2": 0.0,
   "joined_hollow_cells": 0,
   "hollow_cells": 0,
@@ -1513,33 +1513,33 @@
   "shore_points_river": 7,
   "shore_worst": [
    [
-    4.67,
-    2296,
-    2656.0
-   ],
-   [
-    4.63,
+    4.65,
     -2240,
     2656.0
    ],
    [
-    4.42,
+    4.5,
     2272,
     2656.5
    ],
    [
-    4.15,
+    4.25,
+    2296,
+    2655.5
+   ],
+   [
+    4.17,
     -2216,
     2656.5
    ],
    [
-    3.95,
+    3.92,
     -2192,
     2657.0
    ]
   ],
-  "shore_err_max_m": 4.67,
-  "shore_err_mean_m": 2.59,
+  "shore_err_max_m": 4.65,
+  "shore_err_mean_m": 2.58,
   "shore_unmatched": 0,
   "river_bed_max_m": null,
   "river_bed_max_at": null,
@@ -1553,7 +1553,7 @@
    "settlements/pher/gen/89zf-ph-far.js",
    "settlements/pher/targets/town/89zp-ph-site.js"
   ],
-  "hash": "3349daf8eda9f2d4",
+  "hash": "d0e4b4b6f0cf66b7",
   "by": "core/world/bake_towns.py"
  }
 }

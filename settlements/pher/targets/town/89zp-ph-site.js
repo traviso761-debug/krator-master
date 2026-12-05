@@ -80,10 +80,10 @@ function phNear(x,z){const d=phShoreZ(x)-z;let y=phProfile(d);
 
 // THE WORLD'S FRAME (PLAN.md step P7; core/world/bake_towns.py 'pher' samples phH through it): the page stands on the open
 // world turned by the shore's bearing, world = Ry(rot)(page - centre) + the pin (three.js's rotation.y, rot = -PH.TURN), its
-// heights lifted by y0 (the lake's level, -520 m). The centre is the page point that stands on the pin (843,1491): the page's
-// cove head (COVE.x, -COVE.depth) on the scale model's (842.5,1492: edit_517_pher), so centre = cove head + Ry(-rot)(the pin
+// heights lifted by y0 (the lake's level, -520 m). The centre is the page point that stands on the pin (843,1489; 843,1491 before edit 50, which moved the shore whole 4 km north): the page's
+// cove head (COVE.x, -COVE.depth) on the scale model's (842.5,1490: edit_517_pher, moved by edit 50), so centre = cove head + Ry(-rot)(the pin
 // less the cove head, in world metres).
-PH.WORLD={pin:[843,1491],coveHeadPx:[842.5,1492],y0:-520};
+PH.WORLD={pin:[843,1489],coveHeadPx:[842.5,1490],y0:-520};
 function phWorldFrame(){const rot=-PH.TURN,W=PH.WORLD,wx=(W.pin[0]-W.coveHeadPx[0])*2000,wz=(W.pin[1]-W.coveHeadPx[1])*2000,c=Math.cos(-rot),s=Math.sin(-rot);
  return{rot,centre:[PH.COVE.x+wx*c+wz*s,-PH.COVE.depth-wx*s+wz*c],y0:W.y0};}
 const PH_WF=phWorldFrame();
@@ -217,7 +217,7 @@ function phPageXZ(wx,wz){const F=PH_WF,c=Math.cos(F.rot),s=Math.sin(F.rot);retur
 const phPx=(x,z)=>{const w=phWorldXZ(x,z);return[PH.WORLD.pin[0]+w[0]/2000,PH.WORLD.pin[1]+w[1]/2000];};
 // the region's link spher0north1 -> shvo49k0y2: its first two guide points (5.1 px). The first is the road's top here
 // (phAt(560, 6200), to 0.01 px: the region's spec copies it, and the test holds the road's end to it)
-PH.THALABA_GUIDE=[[843.60,1489.29],[838,1487.2]];
+PH.THALABA_GUIDE=[[843.60,1487.29],[838,1485.88]];   /* edit 50: the first moved whole with the page, the second by edit_550's warp (new_y) */
 function phRoad(){const P=[phAt(PH_PLAZA.x-PH_PLAZA.hw-6,PH_PLAZA.d),phAt(320,612),phAt(340,760)];let d=760,k=0;
  while(d<6000){d=Math.min(6000,d+(d<900?100:215));k++;const w=Math.max(360,phStreamX(phShoreZ(500)-d)+330),e=Math.max(790,w+380);P.push(phAt(k%2?e:w,d));}   /* the west turns kept 330 m east of the gorge's stream */
  const G=PH.THALABA_GUIDE.map(q=>phPageXZ((q[0]-PH.WORLD.pin[0])*2000,(q[1]-PH.WORLD.pin[1])*2000)),top=P[P.length-1];P.push(G[0]);

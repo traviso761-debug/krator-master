@@ -7,7 +7,7 @@
 On the GPU (KRATOR_GL=gpu, under tools/harness.py lock --lane auto) the harness's universal asserts name the renderer.
 The checks, each with a negative:
   - the world's own (core/world/91-world-probe.js, round Phēr's first village);
-  - the region: each site where the cut put it (Phēr px 843,1491, Thalaba 840,1463), on dry land, the Xanadu kit growing
+  - the region: each site where the cut put it (Phēr px 843,1489 since edit 50, Thalaba 840,1463), on dry land, the Xanadu kit growing
     at Phēr; the long isle (Mount Abora since edit 46: Grēṭ-Āil's pin 845.075,1502.493 and the summit 840,1498, edit 47) outside the cut (the owner: "don't take the long isle"). The negative reads Phēr at
     a spot out on the lake, in the water;
   - the landforms (core/world/41l-world-landforms.js WLAND.check): Phēr's headland and the cove's east point stand over
@@ -35,7 +35,7 @@ APPLIES = {'flora placement is seeded by cell (order-free)': 'kits', 'nothing ro
            'the highways lie on the land and keep their grade': 'roads', 'nothing grows on a highway or in a town': 'kits'}
 HAS = "({kits:WORLD_KITS.length>0,rivers:(WORLD_DATA.meta.rivers||[]).length>0,roads:!!WORLD_DATA.roads,towns:!!WORLD_DATA.towns})"
 REGION = r"""(neg)=>{const R=[],M=WORLD_DATA.meta,bad=[],lines=[],O=M.frame.origin_px,fx=(px,py)=>[(px-O[0])*2000,(py-O[1])*2000];
- const want={spher0north1:{px:[843,1491],kit:'xanadu'},shvo49k0y2:{px:[840,1463]}};
+ const want={spher0north1:{px:[843,1489],kit:'xanadu'},shvo49k0y2:{px:[840,1463]}};
  for(const id in want){const S=(M.sites||[]).find(s=>s.id===id),W=want[id];if(!S){bad.push('no site '+id);continue;}
   let x=S.x,z=S.z;if(neg==='site'&&id==='spher0north1'){x=S.x;z=S.z+8000;}   /* the negative: Phēr read 8 km out on the lake */
   if(S.px!==W.px[0]||S.py!==W.px[1])bad.push(S.name+' at px '+S.px+','+S.py);

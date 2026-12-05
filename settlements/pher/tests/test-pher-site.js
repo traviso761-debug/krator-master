@@ -71,7 +71,7 @@ function roadBad(R, places) { const bad = [], P = R.pts;
     for (let i = 3; i < P.length; i++) if (segD([p.x, p.z], P[i - 1], P[i]) < 14) { bad.push(p.id + ' on the road'); break; } }
   return bad; }
 { const bad = roadBad(PH_ROAD, PH_PLACE), legs = PH_ROAD.pts.length - 8, J = PH_ROAD.join, G = PH.THALABA_GUIDE[0], wj = phWorldXZ(J[0], J[1]);
-  if (Math.hypot(wj[0] - (G[0] - 843) * 2000, wj[1] - (G[1] - 1491) * 2000) > 1) bad.push('the road does not reach the first guide point of the Thalaba road');
+  if (Math.hypot(wj[0] - (G[0] - 843) * 2000, wj[1] - (G[1] - 1489) * 2000) > 1) bad.push('the road does not reach the first guide point of the Thalaba road');
   T.ok('the road climbs the spur in ' + legs + ' hairpin legs, clear of the gorge and the gully, none steeper than 8 %, no house on it past the shelf, and joins the Thalaba road at its first guide point', !bad.length && legs >= 14, bad.slice(0, 4).join('; ') || legs + ' legs');
   const across = Object.assign({}, PH_ROAD, { pts: PH_ROAD.pts.slice(0, 6).concat([[phStreamX(-1500) - 300, -1500], [phStreamX(-1500) + 300, -1520]]).concat(PH_ROAD.pts.slice(6)) });
   T.neg('...its negative: a leg run across the gorge is caught', R => roadBad(R, []).length === 0, across, PH_ROAD); }

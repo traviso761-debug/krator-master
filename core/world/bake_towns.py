@@ -58,7 +58,7 @@ TOWNS = {
     # SAMPLE_CLOSED reads `ground` (the page's height, the water at 0), `frame` (rot, centre: the page point on the pin,
     # y0: the lift) and `river` (the page's stream line) from the page's own fragment, run read-only in node
     'pher': {
-        'name': 'Phēr', 'site': 'spher0north1', 'pin_px': [843, 1491], 'page': 'settlements/pher', 'kind': 'closed',
+        'name': 'Phēr', 'site': 'spher0north1', 'pin_px': [843, 1489], 'page': 'settlements/pher', 'kind': 'closed',
         # the page's ground (89zp phH) takes core/rand (its far relief) and the far grid its build.py bakes from the scale model
         # (gen/89zf-ph-far.js: build settlements/pher first in a fresh checkout)
         'js': ['core/rand/08-core-rand.js', 'settlements/pher/gen/89zf-ph-far.js', 'settlements/pher/targets/town/89zp-ph-site.js'],

@@ -58,11 +58,11 @@ BIO_MIN = {'86-bio-31b-core-leafset.js': 'core/biome/31b-core-leafset.js'}
 
 # the far ground (the owner, 2026-11-17: the Lake of the Vale ringed by mountains, "they should be visible"): the scale
 # model's heights round the lake (tools/scale-model/model/data/h.png, after edit_517_vale_ring.py), sampled bicubically
-# every FAR_STEP m on a grid in the world's metres from the pin (843,1491: x east, z south), heights in the world's (the
+# every FAR_STEP m on a grid in the world's metres from the pin (843,1489 since edit 50: x east, z south), heights in the world's (the
 # lake at -520 m), packed 16 bits a sample. 89zp's phH takes it past the town's own ground (phFar), 90q draws it to the
 # lake's far shore. Plain data for the page and for core/world/bake_towns.py, which samples phH through the same frame.
 FAR_H = 'tools/scale-model/model/data/h.png'
-FAR_PIN, FAR_STEP, FAR_BOX = (843, 1491), 500, (-46000, -34000, 46000, 66000)   # x0, z0, x1, z1 (m from the pin)
+FAR_PIN, FAR_STEP, FAR_BOX = (843, 1489), 500, (-46000, -34000, 46000, 66000)   # x0, z0, x1, z1 (m from the pin)
 FAR_LO, FAR_HI = -2600.0, 27000.0   # tools/scale-model/model/data/model.json lo, hi (smodel/page.py)
 
 

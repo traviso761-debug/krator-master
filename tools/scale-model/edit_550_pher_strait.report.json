@@ -1,0 +1,124 @@
+{
+ "edit": "5.1 edit 50: the strait between Mount Abora and Phēr widened, Phēr's shore 4 km north (the owner, 2026-12-04)",
+ "date": "2026-12-04",
+ "key": "5.1e50",
+ "cells_changed": 130,
+ "land_to_water": 20,
+ "water_to_land": 0,
+ "strait_km": {
+  "836": [
+   14.0,
+   14.0
+  ],
+  "837": [
+   12.0,
+   14.0
+  ],
+  "838": [
+   10.0,
+   14.0
+  ],
+  "839": [
+   8.0,
+   12.0
+  ],
+  "840": [
+   8.0,
+   12.0
+  ],
+  "841": [
+   6.0,
+   10.0
+  ],
+  "842": [
+   6.0,
+   10.0
+  ],
+  "843": [
+   6.0,
+   10.0
+  ],
+  "844": [
+   10.0,
+   14.0
+  ],
+  "845": [
+   10.0,
+   14.0
+  ],
+  "846": [
+   10.0,
+   14.0
+  ],
+  "847": [
+   10.0,
+   12.0
+  ],
+  "848": [
+   10.0,
+   10.0
+  ]
+ },
+ "pher_cells_m": [
+  -447,
+  -260,
+  -495,
+  -495
+ ],
+ "lf_pher_headland": [
+  840.65,
+  1491.2,
+  1489.2
+ ],
+ "lf_pher_headland_tip": [
+  841.05,
+  1491.65,
+  1489.65
+ ],
+ "lf_pher_east_point": [
+  842.75,
+  1492.15,
+  1490.15
+ ],
+ "r_pher_swit": {
+  "mouth_old": [
+   842.25,
+   1491.55
+  ],
+  "mouth_new": [
+   842.25,
+   1489.55
+  ],
+  "length_km": 25.1
+ },
+ "pin": {
+  "copies": 2,
+  "from": [
+   843,
+   1491
+  ],
+  "to": [
+   843,
+   1489
+  ]
+ },
+ "rivers_kept_downhill": [
+  "r_pher_swit"
+ ],
+ "reclimate": {
+  "cells": 111,
+  "class_changed": 46,
+  "rain_mean_before_mm": 1053.0,
+  "rain_mean_after_mm": 1228.0,
+  "classes_now": {
+   "Af": 2,
+   "Am": 1,
+   "Csa": 37,
+   "Cfa": 50,
+   "Cfb": 16,
+   "XA": 5
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}
