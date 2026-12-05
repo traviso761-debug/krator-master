@@ -98,8 +98,10 @@ def tiles(surf, noise) -> None:
     # coffee, wool, tobacco
     surf("t2_coffee_burlap", "#B29A70", 0.88, "cloth.weave.burlap", h=weave, tint=0.70, nrm=2.8)
     surf("t2_coffee_bean", "#3A2416", 0.46, "fruit.seeds", tint=0.82, nrm=2.6)
-    surf("t2_wool_cream", "#E6DDC6", 0.92, "wool.fleece", tint=0.62, nrm=3.0)
-    surf("t2_wool_brown", "#6A5040", 0.92, "wool.fleece", tint=0.70, nrm=3.0)
+    # wool: the soft procedural mottle, not the library's wool.fleece, whose dark veins keep their contrast at any tint
+    # (surf scales the colour by the set's own luminance) and read as marble on a bale (rendered 2026-12-05)
+    surf("t2_wool_cream", "#E6DDC6", 0.92, None, nrm=3.0)
+    surf("t2_wool_brown", "#6A5040", 0.92, None, nrm=3.0)
     surf("t2_tobacco_leaf", "#8E5C2A", 0.74, "leaf.scatteredleaves008", tint=0.80, nrm=2.4)
     # scotch, hashish, cigars, medicine
     surf("t2_pine", "#C7A26A", 0.70, "wood.softwood", h=grain)
@@ -278,7 +280,17 @@ def _wool(props) -> None:
     # highland_wool_fleece_bale: raw fleeces, cream and brown, pressed into a bale and corded three ways
     m = PMB("highland_wool_fleece_bale")
     Wb, Hb, Db = 0.54, 0.38, 0.36
-    m.add_box("t2_wool_cream", (Wb, Hb, Db), center=(0.0, Hb * 0.5, 0.0))
+    # the pressed core: soft, its long edges rounded off and its faces bellied a little (a box read as a carved block)
+    prof = []
+    rc = 0.075
+    for cx, cy, a0 in ((Wb * 0.5 - rc, rc, -math.pi * 0.5), (Wb * 0.5 - rc, Hb - rc, 0.0), (-Wb * 0.5 + rc, Hb - rc, math.pi * 0.5),
+                       (-Wb * 0.5 + rc, rc, math.pi)):
+        for s in range(5):
+            a = a0 + s * math.pi * 0.5 / 4.0
+            prof.append((cx + rc * math.cos(a), cy + rc * math.sin(a)))
+    # the extrusion bevels only its +z face: the body to the front face bevelled, and a thin slab turned round for the back
+    m.add_polygon_extrusion("t2_wool_cream", prof, -Db * 0.5 + 0.015, Db * 0.5, bevel=0.015)
+    m.add_polygon_extrusion("t2_wool_cream", prof, Db * 0.5 - 0.015, Db * 0.5, bevel=0.015, rot=B._rot_y(math.pi))
     rng = np.random.default_rng(2105)
     k = 0
     for face in range(5):
@@ -299,11 +311,20 @@ def _wool(props) -> None:
     # the bale's sagging top: a brown fleece flap
     m.add_ellipsoid("t2_wool_brown", (0.16, 0.03, 0.13), center=(0.10, Hb - 0.005, 0.04), n_seg=10, n_rings=4,
                     wobble_seed=2290, wobble_amp=0.3)
+    # the cords, drawn tight round the core's outside (three ways round over the top and under, one round the middle);
+    # each pulls into the fleece a little, so it rides just proud of the faces
+    rr, o = 0.008, 0.006
     for sx in (-0.17, 0.0, 0.17):
-        m.add_torus("hemp_rope", 0.2, 0.008, n_maj=20, n_min=4, axis="x", scale_xz=(Hb * 0.5 / 0.2 * 1.03, Db * 0.5 / 0.2 * 1.04),
-                    offset=(sx, Hb * 0.5, 0.0))
-    m.add_torus("hemp_rope", 0.2, 0.008, n_maj=24, n_min=4, axis="y", scale_xz=(Wb * 0.5 / 0.2 * 1.03, Db * 0.5 / 0.2 * 1.04),
-                offset=(0.0, Hb * 0.5, 0.0))
+        # over the top in the y-z plane (all three lie inside the core's rounded ends, where its top is flat)
+        yt = Hb + o
+        z0 = Db * 0.5 + o
+        m.add_polyline_tube("hemp_rope", [(sx, -o, -z0), (sx, -o, z0), (sx, yt - 0.02, z0), (sx, yt, z0 - 0.02), (sx, yt, -z0 + 0.02),
+                                          (sx, yt - 0.02, -z0), (sx, -o, -z0)], rr, n_seg=5)
+    ym = Hb * 0.5
+    xw, zd = Wb * 0.5 + o, Db * 0.5 + o
+    m.add_polyline_tube("hemp_rope", [(-xw, ym, -zd + 0.02), (-xw, ym, zd - 0.02), (-xw + 0.02, ym, zd), (xw - 0.02, ym, zd),
+                                      (xw, ym, zd - 0.02), (xw, ym, -zd + 0.02), (xw - 0.02, ym, -zd), (-xw + 0.02, ym, -zd),
+                                      (-xw, ym, -zd + 0.02)], rr, n_seg=5)
     _fin(props, m, 0.5, (0.32, 0.5))
 
 

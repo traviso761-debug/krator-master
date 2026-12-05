@@ -74,7 +74,7 @@ def tiles(surf, noise):
     surf("t4_gunmetal", "#3A3D42", 0.42, "metal.iron", metal=True, met=0.85, tint=0.60)
     surf("t4_brass", "#B8913F", 0.36, "metal.brass.burnished", metal=True, met=0.92, tint=0.55)
     surf("t4_chest_oak", "#6E4F33", 0.70, "wood.timber", h=grain)
-    surf("t4_bin_steel", "#6B6F68", 0.55, "metal.tin.patchwork", metal=True, met=0.75, tint=0.50)
+    surf("t4_bin_steel", "#6B6F68", 0.55, "metal.steel.hammered", metal=True, met=0.75, tint=0.60)  # (metal.tin.patchwork read as dry-stone walling)
     surf("t4_scrap_rust", "#7A4A2E", 0.78, "metal.rust.fine", metal=True, met=0.45, tint=0.50)
     surf("t4_scrap_steel", "#8A8E92", 0.50, "metal.scrap", metal=True, met=0.80, tint=0.45)
     surf("t4_foam", "#9EA2A3", 0.92, "plastic.moulded", tint=0.80, nrm=1.2)
@@ -103,7 +103,7 @@ def tiles(surf, noise):
     surf("t4_case_black", "#24262A", 0.55, "plastic.moulded", tint=0.85, nrm=1.0)
     surf("t4_dome_glass", "#1A2230", 0.08, "glass.clear", tint=0.85, nrm=0.4)
     surf("t4_wafer", "#7F86B0", 0.14, "shell.nacre.b", metal=True, met=0.85, tint=0.45, nrm=0.6)
-    surf("t4_lead", "#5E6266", 0.55, "metal.lead.sheet", metal=True, met=0.70, tint=0.55)
+    surf("t4_lead", "#5E6266", 0.55, "metal.pewter", metal=True, met=0.70, tint=0.65)  # (metal.lead.sheet read as stone blocks)
     surf("t4_rocket_iron", "#4C4A46", 0.55, "metal.iron.pitted", metal=True, met=0.80, tint=0.55)
     surf("t4_rocket_red", "#7A2A22", 0.62, "metal.painted.chipped", tint=0.75)
     surf("t4_amber_glass", "#C48A2C", 0.12, "glass.bottle", tint=0.80, nrm=0.8)
@@ -567,9 +567,9 @@ def _rocket_crate(props):
     m = W.PropMeshBuilder("roketstad_spin_rocket_crate")
     w, d, h, t = 0.70, 0.46, 0.20, 0.02
     _open_box(m, "t4_chest_oak", w, d, h, t)
-    # two dividers making three bays, saddle blocks the rockets lie in
+    # two low dividers making three bays (lower than the rockets: from above the rockets show), saddle blocks under them
     for z in (-0.072, 0.072):
-        m.add_box("t4_chest_oak", (w - 2 * t, h - t - 0.03, 0.014), center=(0.0, t + (h - t - 0.03) * 0.5, z))
+        m.add_box("t4_chest_oak", (w - 2 * t, 0.08, 0.014), center=(0.0, t + 0.04, z))
     rk = _rocket()
     for k, z in enumerate((-0.145, 0.0, 0.145)):
         for x in (-0.15, 0.15):
