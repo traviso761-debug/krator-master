@@ -101,7 +101,7 @@
     "core/water/farbed/53-core-water-farbed.js": "8755bb0d34fe5af125c89fd66a7517d88171c5aaa2364918dd21f7dfd5320b66",
     "core/world/00-head.html": "f13d6e95835b879b2558b833c915dec3020683afff8a62962d2c7aaa68659c6e",
     "core/world/40-world-smooth.js": "e8c66b277bbf6c21e2c677b4506b5ef5a14448281fec08f2e7e4f487f137b116",
-    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
+    "core/world/41-world-fields.js": "aea8d225f80551dd47f0621d10093be93a0f1191d9b90e606e895a301f3a5a99",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/43-world-relief.js": "cfee26708b5726657518bf9b78155b6bbf7f401ca0673dfed3f18cc6d7e60d97",
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
@@ -150,20 +150,21 @@
     "openworld/east-abyss/src/49-world-eastabyss.js": "58c781fc0962e028f2d01b86f2ede4b124ffad187610edd574b7b11b78c708b0",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
-    "openworld/east-abyss": "f02f3282c2a7afc9eefd78cfdea10aa0c3321d517b43182f11702fdced702865",
+    "openworld/east-abyss": "b5510c9f0adfe40e85c92331207d593b539819b93ead94b68941dab500b1ae2a",
     "openworld/east-abyss/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "openworld/east-abyss/src": "db098c2dffdb7b26c1282d738bd650ea13cafbd75edf2022affc8c7c2a4a78e6"
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/east-abyss/dist/east-abyss.html": "6bd4f8105598d3ef86f50fd3ade0acf8d82bd7f03cc20f1f8ff4d36b27b791e8",
+    "openworld/east-abyss/dist/east-abyss.html": "b0624f84e5cbca48e0140e84c6a6dcd16c91c8f3450bfb1d7b424ed911077772",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    },
    "outputs_raw": {
-    "openworld/east-abyss/dist/east-abyss.html": "6bd4f8105598d3ef86f50fd3ade0acf8d82bd7f03cc20f1f8ff4d36b27b791e8",
+    "openworld/east-abyss/dist/east-abyss.html": "b0624f84e5cbca48e0140e84c6a6dcd16c91c8f3450bfb1d7b424ed911077772",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    }
   }

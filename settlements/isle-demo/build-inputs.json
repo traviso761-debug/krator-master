@@ -124,7 +124,7 @@
     "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
+    "core/world/41-world-fields.js": "aea8d225f80551dd47f0621d10093be93a0f1191d9b90e606e895a301f3a5a99",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ancients/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -169,6 +169,7 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
+    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -1039,7 +1040,8 @@
     "settlements/ys/src/79z-ys-matlib.js": "4c49a4c02c89eda07d05b6dd45a4d3869af182fcc53c27fc9dc34c137dd5630e",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/simulation": "91d575d1d9faa288b5c5644925ad41b89b073f0befcfa0ab871de5662d4349bf",
@@ -1057,8 +1059,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "288ce2e969703bb9a56763db144eac2ba44efab76fc54f4f22b66c819178acf5",
-    "settlements/isle-demo/dist/isle-city.plan.js": "2dbe646b4715b9d998487ee9fcb9cc32c88efbfa6509c9160bd015338cba3c57",
+    "settlements/isle-demo/dist/isle-city.html": "7dba39e7477e7bd32a46f0ca5cc8ab9782b26735891db9ab45b6b1969a35ba11",
+    "settlements/isle-demo/dist/isle-city.plan.js": "3ab79a68186b918adfffb824373734a70f2cbda68ac817ad4ca4c32f14a0299f",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -1067,11 +1069,11 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "231790eb6977d93d690beb916ed37d0c7efffecb085f82cd5c9afb9c25db1d1b",
-    "settlements/isle-demo/dist/isle-site.html": "24650018813e857d9dd22f3a0fdc99e9e2e93651792938c3c4aa8d80a22ca512"
+    "settlements/isle-demo/dist/isle-site.html": "0cf6d339561240d6eb000cd265487570c626ece500bdbd3f0ca68184c040fca1"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "288ce2e969703bb9a56763db144eac2ba44efab76fc54f4f22b66c819178acf5",
-    "settlements/isle-demo/dist/isle-city.plan.js": "2dbe646b4715b9d998487ee9fcb9cc32c88efbfa6509c9160bd015338cba3c57",
+    "settlements/isle-demo/dist/isle-city.html": "7dba39e7477e7bd32a46f0ca5cc8ab9782b26735891db9ab45b6b1969a35ba11",
+    "settlements/isle-demo/dist/isle-city.plan.js": "3ab79a68186b918adfffb824373734a70f2cbda68ac817ad4ca4c32f14a0299f",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -1080,7 +1082,7 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "231790eb6977d93d690beb916ed37d0c7efffecb085f82cd5c9afb9c25db1d1b",
-    "settlements/isle-demo/dist/isle-site.html": "24650018813e857d9dd22f3a0fdc99e9e2e93651792938c3c4aa8d80a22ca512"
+    "settlements/isle-demo/dist/isle-site.html": "0cf6d339561240d6eb000cd265487570c626ece500bdbd3f0ca68184c040fca1"
    }
   },
   "build.py --accept": {

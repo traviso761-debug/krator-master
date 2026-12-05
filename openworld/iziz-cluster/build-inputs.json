@@ -217,7 +217,7 @@
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/farbed/53-core-water-farbed.js": "8755bb0d34fe5af125c89fd66a7517d88171c5aaa2364918dd21f7dfd5320b66",
     "core/world/00-head.html": "f13d6e95835b879b2558b833c915dec3020683afff8a62962d2c7aaa68659c6e",
-    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
+    "core/world/41-world-fields.js": "aea8d225f80551dd47f0621d10093be93a0f1191d9b90e606e895a301f3a5a99",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/44c-world-coast.js": "045042e39d618fb8ac8396441742ad08438c986f2d482fe34886d65dacc130ba",
     "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
@@ -289,6 +289,7 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
+    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -786,7 +787,8 @@
     "settlements/mavs-refuge/tex/wall.rough.webp": "7b7d15580f9a3172b41867c437c4414b07578e2c381a2a1b19c0c60f65d9d201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/beast-riders/src": "412f8a15ae820ba9e10cfed89956d42d93a8ebe49f6460674b51399764284bc8",
@@ -800,7 +802,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/iziz-cluster/dist/iziz-cluster.html": "dc76f07287c3d16225c201df511615d3ed2cb3e1bcb6a2597c7401f3dab213ac",
+    "openworld/iziz-cluster/dist/iziz-cluster.html": "e093c55724ebf963a7a98171c9ad0d4561574e87ab9f29fd6bf64402f7f5e34b",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.abyssal-savannah.js": "c78c73d8dfc4baf9cc4cf1b871a76b5eb299c5b3cd0b9bfc3ecea1704bed87c1",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.brtowns.js": "b12ca256d909e39fcbbb58164e9437b081de65a23b5651d3079814610dddc1c0",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.eastabyss.js": "4c6367ef886bf9020d69b0f40482049c38a4dfb4f80d062b6a8d66f1da4a400d",
@@ -810,7 +812,7 @@
     "openworld/iziz-cluster/dist/iziz-cluster.tex.kftex.js": "1c3a675dc95b236d81de55b2ca750b677aa01c58a7e8514da604dc3e27e5bcbe"
    },
    "outputs_raw": {
-    "openworld/iziz-cluster/dist/iziz-cluster.html": "dc76f07287c3d16225c201df511615d3ed2cb3e1bcb6a2597c7401f3dab213ac",
+    "openworld/iziz-cluster/dist/iziz-cluster.html": "e093c55724ebf963a7a98171c9ad0d4561574e87ab9f29fd6bf64402f7f5e34b",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.abyssal-savannah.js": "c78c73d8dfc4baf9cc4cf1b871a76b5eb299c5b3cd0b9bfc3ecea1704bed87c1",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.brtowns.js": "b12ca256d909e39fcbbb58164e9437b081de65a23b5651d3079814610dddc1c0",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.eastabyss.js": "4c6367ef886bf9020d69b0f40482049c38a4dfb4f80d062b6a8d66f1da4a400d",

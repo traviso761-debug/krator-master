@@ -444,7 +444,7 @@
     "core/water/geyser/52-core-water-geyser.js": "804a8b84e108965002396666c0647991ef073416f0206b02aeba81be3be19ac1",
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "core/world/00-head.html": "f13d6e95835b879b2558b833c915dec3020683afff8a62962d2c7aaa68659c6e",
-    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
+    "core/world/41-world-fields.js": "aea8d225f80551dd47f0621d10093be93a0f1191d9b90e606e895a301f3a5a99",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/44c-world-coast.js": "045042e39d618fb8ac8396441742ad08438c986f2d482fe34886d65dacc130ba",
     "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
@@ -516,6 +516,7 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
+    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -1483,7 +1484,8 @@
     "settlements/ys/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/simulation": "91d575d1d9faa288b5c5644925ad41b89b073f0befcfa0ab871de5662d4349bf",
@@ -1501,8 +1503,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/isle-demo/dist/isle-demo.artifact.html": "e88da5317361b8708a094c9d4e4b3838ad60e12db3908d05a0181a4e12f9644e",
-    "openworld/isle-demo/dist/isle-demo.html": "600aca56a251638c78251cc098cd41021f22b9106f9e150f0a8014c36ca3dfae",
+    "openworld/isle-demo/dist/isle-demo.artifact.html": "a6d60237969098377e95cbc2ec1bd5fd5419a0a2ecd99fea8166437ef657e75c",
+    "openworld/isle-demo/dist/isle-demo.html": "6a2968d4f97c72583945d854939d99c30ce8b0ae6109c56653462a6802f8af77",
     "openworld/isle-demo/dist/isle-demo.tex.abyssal-savannah.js": "79af182ad2a0b31d9b242dce3a4ba40249324799ffb25b42301e6c43ae932205",
     "openworld/isle-demo/dist/isle-demo.tex.brtowns.js": "2eb5c136bd57139376043468141dddd302ea18ddc16a8219ae972c9dbedf4a71",
     "openworld/isle-demo/dist/isle-demo.tex.eastabyss.js": "8bb83b19723ea31f487511e0aae6c93d541d7f87c9f94a9471a9a8695eca7aaa",
@@ -1521,8 +1523,8 @@
     "openworld/isle-demo/dist/isle-demo.tex.ys.js": "e6efa558623b2fcf0bf9703025bc8547cc4d732ef30f81d54f4e3422aaef157c"
    },
    "outputs_raw": {
-    "openworld/isle-demo/dist/isle-demo.artifact.html": "e88da5317361b8708a094c9d4e4b3838ad60e12db3908d05a0181a4e12f9644e",
-    "openworld/isle-demo/dist/isle-demo.html": "600aca56a251638c78251cc098cd41021f22b9106f9e150f0a8014c36ca3dfae",
+    "openworld/isle-demo/dist/isle-demo.artifact.html": "a6d60237969098377e95cbc2ec1bd5fd5419a0a2ecd99fea8166437ef657e75c",
+    "openworld/isle-demo/dist/isle-demo.html": "6a2968d4f97c72583945d854939d99c30ce8b0ae6109c56653462a6802f8af77",
     "openworld/isle-demo/dist/isle-demo.tex.abyssal-savannah.js": "79af182ad2a0b31d9b242dce3a4ba40249324799ffb25b42301e6c43ae932205",
     "openworld/isle-demo/dist/isle-demo.tex.brtowns.js": "2eb5c136bd57139376043468141dddd302ea18ddc16a8219ae972c9dbedf4a71",
     "openworld/isle-demo/dist/isle-demo.tex.eastabyss.js": "8bb83b19723ea31f487511e0aae6c93d541d7f87c9f94a9471a9a8695eca7aaa",

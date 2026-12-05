@@ -682,7 +682,13 @@ function roadAt(x,z,h,o){o.w=0;o.d=1e9;o.hw=0;o.e=h;o.lo=-1e9;o.hi=1e9;o.span=fa
   if(e+b<o.hi)o.hi=e+b;if(e-b>o.lo)o.lo=e-b;}
  if(o.d<1e9)o.w=1-smooth(RREACH-20,RREACH,o.d);
  return o;}
-function bound(h,o){const c=o.lo>o.hi?(o.lo+o.hi)/2:h<o.lo?o.lo:h>o.hi?o.hi:h;return lerp(h,c,o.w);}
+/* two roads' envelopes that cross (lo > hi) leave the land their mean, but a carriageway stays level at its own road's height,
+   the mean easing in past its edge: Erehwon's farm track s57bkv9741/road/2 ran 13.4 m from road/3, 15.6 m below it, on edit
+   5.1e50's scarp, and road/3's bank held the track's ground 4.26 m over its carriageway (2026-12-05). Where two carriageways share
+   the ground (a junction) the nearer one's height holds; a bridge's deck (span) is not ground and the land under it takes the mean */
+function bound(h,o){let c=h<o.lo?o.lo:h>o.hi?o.hi:h;
+ if(o.lo>o.hi){c=(o.lo+o.hi)/2;if(!o.span)c=lerp(o.e,c,smooth(o.hw+1.5,o.hw+6,o.d));}
+ return lerp(h,c,o.w);}
 // the distance (m) from (x,z) to the nearest road's edge (1e9 with none near): what the flora and the floor keep off
 W.roadD=(x,z)=>{roadAt(x,z,0,RD);return RD.d<1e9?RD.d-RD.hw:1e9;};
 W.road=(x,z)=>{const h=H(x,z,0,null,true);roadAt(x,z,h,RD);return RD.d<1e9?{d:RD.d,hw:RD.hw,w:RD.w,e:RD.e}:null;};
