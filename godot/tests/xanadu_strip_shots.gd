@@ -20,6 +20,15 @@ const SETTLE := 40
 const VIEW_FRAMES := 24
 ## the far skirt's slope blend (the patch's ground keeps xanadu_open.gd's 2.0): see _far
 const FAR_SLOPE_SOFT := 6.0
+# THE CORRIDOR'S LOOK (its first shots, 2026-12-04): its steep faces drew as pale mist, the model's white limestone and blue
+# basalt under the haze, scree from about 21 degrees. A wet green valley's slopes are grassed to about 30 degrees and its rock is
+# dark and mossy: the slope blend wider (3) and the rock two moss-dark greys. A trail is a footpath, 2 m (a 4 m ribbon filled
+# the eye shots' foreground)
+const CORR_SLOPE_SOFT := 3.0
+const CORR_SLOPE_SHIFT := 0.15    # es_ground's thresholds on steeper ground: the drawn slopes are about 3x the real ones
+const CORR_ROCK_A := Vector3(0.075, 0.072, 0.058)
+const CORR_ROCK_B := Vector3(0.13, 0.125, 0.095)
+const TRAIL_W := 2.0
 
 var out_dir := ""
 var only: Array = []
@@ -33,6 +42,8 @@ var holder: Node3D = null
 
 var ei := -1                     # the entry being drawn
 var H := PackedFloat32Array()
+var TW := PackedFloat32Array()       # the corridor's terrace weight per cell (CUSTOM2.x; es_ground.gdshader THE TERRACES)
+var mat_corr: ShaderMaterial = null    # the corridor's own ground material (CORR_* below)
 var nx := 0
 var nz := 0
 var s0 := 0.0
@@ -192,10 +203,20 @@ func _next_entry() -> void:
 		for i in range(0, nx - 1, CHUNK):
 			todo.append([i, j])
 	if corridor:
+		TW = PackedFloat32Array()
+		if e.has("terrace_file"):
+			TW = FileAccess.get_file_as_bytes(STRIP + str(e["terrace_file"])).to_float32_array()
+		mat_corr = mat_ground.duplicate() as ShaderMaterial
+		mat_corr.set_shader_parameter("slope_soft", CORR_SLOPE_SOFT)
+		mat_corr.set_shader_parameter("slope_shift", CORR_SLOPE_SHIFT)
+		mat_corr.set_shader_parameter("far_rock_a", CORR_ROCK_A)
+		mat_corr.set_shader_parameter("far_rock_b", CORR_ROCK_B)
+		mat_corr.set_shader_parameter("terrace_rise", float(e.get("terrace_rise", 2.5)))
+		mat_corr.set_shader_parameter("terrace_riser", float(e.get("terrace_riser", 0.3)))
 		_corridor_water(e)
 		for tr_v: Variant in (e.get("trails", []) as Array):
 			if tr_v is Array:
-				_road(tr_v as Array, 4.0).name = "Trail"
+				_road(tr_v as Array, TRAIL_W).name = "Trail"
 	else:
 		_water(e)
 	if e.get("far") is Dictionary:
@@ -360,6 +381,8 @@ func _chunk(i0: int, j0: int) -> void:
 	var col := PackedColorArray()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
+	var cu := PackedFloat32Array()
+	var terr := corridor and TW.size() == nx * nz
 	for j in range(j0, j1 + 1):
 		for i in range(i0, i1 + 1):
 			var h := H[j * nx + i]
@@ -369,6 +392,8 @@ func _chunk(i0: int, j0: int) -> void:
 			n.append(Vector3(-hx, 1.0, -ht if corridor else ht).normalized())     # z = -t, so dh/dz = -dh/dt (the corridor: z = t)
 			col.append(Color(0.0, 0.0, 0.0, 1.0))
 			uv.append(clim_uv)
+			if terr:
+				cu.append_array([TW[j * nx + i], 0.0, 0.0, 0.0])
 	for j in range(j1 - j0):
 		for i in range(i1 - i0):
 			var a := j * w + i
@@ -387,11 +412,15 @@ func _chunk(i0: int, j0: int) -> void:
 	arr[Mesh.ARRAY_COLOR] = col
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = idx
+	var fmt := 0
+	if terr:
+		arr[Mesh.ARRAY_CUSTOM2] = cu
+		fmt = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
 	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
 	var mi := MeshInstance3D.new()
 	mi.mesh = am
-	mi.material_override = mat_ground
+	mi.material_override = mat_corr if corridor and mat_corr != null else mat_ground
 	holder.add_child(mi)
 
 

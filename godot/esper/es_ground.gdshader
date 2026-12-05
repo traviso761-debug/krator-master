@@ -45,6 +45,9 @@ uniform float lapse = 0.0065;
 // how widely the ground turns to scree and rock with the slope (1: Esper's); a heightfield's cliff is long thin triangles, and a
 // sharp threshold on their blended normals draws a sawtooth, so a site of cliffs widens it (the contour then has no edge to kink)
 uniform float slope_soft = 1.0;
+// the scree and rock thresholds moved to steeper ground (in the normal's up): a compressed world's drawn slopes are steeper than
+// the real ones they stand for (the Xanadu corridor: about three times), and its grassed hills would draw as rock
+uniform float slope_shift = 0.0;
 // the strata (the climate pass): beds of strata_m, in packets, drawn per pixel from the world position on each block's own
 // bedding (CUSTOM1: its gradient), so they run straight and unbroken across the triangles
 uniform float strata_m = 7.0;
@@ -87,6 +90,14 @@ varying vec3 v_n;
 varying vec4 v_clim;
 varying vec4 v_lith;
 varying vec4 v_bed;
+// THE TERRACES (the Xanadu corridor, bake_corridor.py): CUSTOM2.x is a vertex's terrace weight; a mesh with no CUSTOM2 reads 0
+// and draws none. Their ground is steeper than a cell can step, so the steps are drawn by height: a green tread, then a
+// dry-stone riser for the top terrace_riser of every terrace_rise metres, a shadow line at its foot
+varying vec4 v_terr;
+uniform float terrace_rise = 2.5;
+uniform float terrace_riser = 0.3;
+uniform vec3 terrace_tread = vec3(0.085, 0.185, 0.026);   // linear: the paddy's young green, brighter than the sward
+uniform vec3 terrace_wall = vec3(0.060, 0.052, 0.040);    // linear: the dry-stone riser, mostly in its own shade
 
 void vertex() {
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -95,6 +106,7 @@ void vertex() {
 	v_clim = vec4(UV, UV2);
 	v_lith = CUSTOM0;
 	v_bed = CUSTOM1;
+	v_terr = CUSTOM2;
 }
 
 // the megabreccia's rocks (linear albedo at a mid luminance; the texture's own luminance scales them)
@@ -134,8 +146,8 @@ void fragment() {
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
 	vec2 p = v_w.xz - cam_tile;
 	float up = clamp(v_n.y, 0.0, 1.0);
-	float steep = clamp((0.93 - up) / (0.12 * slope_soft), 0.0, 1.0);
-	float rocky = clamp((0.80 - up) / (0.15 * slope_soft), 0.0, 1.0);
+	float steep = clamp((0.93 - slope_shift - up) / (0.12 * slope_soft), 0.0, 1.0);
+	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * slope_soft), 0.0, 1.0);
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 	vec3 a_base = texture(tex_base_albedo, p / tex_base_tile).rgb;
@@ -235,6 +247,19 @@ void fragment() {
 		snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
 	}
 	alb *= mix(ground_tint, vec3(1.0), climate_on > 0.5 ? max(rocky, steep * 0.85) : 0.0);
+	float tw = clamp(v_terr.x, 0.0, 1.0);
+	if (tw > 0.004) {
+		float tph = v_w.y / terrace_rise + 0.12 * vn(v_w.xz * 0.02 + vec2(7.0, 3.0));
+		float tf = fract(tph);
+		float riser = smoothstep(1.0 - terrace_riser, 1.0 - terrace_riser + 0.06, tf);
+		float foot = 1.0 - smoothstep(0.0, 0.07, tf);
+		float tl = dot(alb, vec3(0.3, 0.5, 0.2));
+		vec3 tread = terrace_tread * (0.75 + 0.5 * vn(v_w.xz * 0.09 + vec2(floor(tph), 2.0))) * clamp(tl / 0.12, 0.7, 1.3);
+		vec3 wall = terrace_wall * (0.8 + 0.4 * vn(v_w.xz * 0.6 + vec2(3.0, floor(tph))));
+		vec3 tc = mix(tread, wall, riser) * (1.0 - 0.45 * foot);
+		alb = mix(alb, tc, tw);
+		snow *= 1.0 - tw;
+	}
 	alb = mix(alb, alb * wet_tint, wet * 0.85);
 	if (wet_mix > 0.001) {
 		// the bog in patches (a 20 m field), the cushions' own mottle (a 5 m one) and the darker water-filled hollows, not a lawn
