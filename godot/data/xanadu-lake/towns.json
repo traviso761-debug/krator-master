@@ -66,7 +66,7 @@
   "towns": [
     {
       "key": "mouth",
-      "name": "Māuṭh",
+      "name": "Māuth",
       "subtitle": "The first lake town: the plain pattern the shared target is proved on (mouth/PLAN",
       "px": [
         852,
@@ -467,7 +467,7 @@
     },
     {
       "key": "dyer",
-      "name": "Ḍāiyar",
+      "name": "Dāiyar",
       "subtitle": "Colour on the shore: five dye works along the water with their vats and cloth on lines down to the beach, the fishers' racks and sheds beyond them, the market and the temple a row up the slope, the dye plants on the two benches",
       "px": [
         870,
@@ -867,7 +867,7 @@
     },
     {
       "key": "net",
-      "name": "Nēṭ",
+      "name": "Nēt",
       "subtitle": "Net frames everywhere: the net lofts with their nets hung to dry along the beach, the racks and sheds beyond them, the town up behind the point",
       "px": [
         828.2,
@@ -1064,7 +1064,7 @@
     {
       "key": "mulberry",
       "name": "Malbari",
-      "subtitle": "The north-west's largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Siṭrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches",
+      "subtitle": "The north-west's largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Sitrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches",
       "px": [
         825,
         1488
@@ -1487,7 +1487,7 @@
     },
     {
       "key": "boatyard",
-      "name": "Boṭ-Yārḍ",
+      "name": "Bot-Yārd",
       "subtitle": "The shipwrights' town: slipways with hulls on the stocks, the dry dock and the boat sheds along the beach, the timber yards and the workshops up the slope, the town above them under the steep south wall",
       "px": [
         846,
@@ -2099,7 +2099,7 @@
     },
     {
       "key": "pottery",
-      "name": "Pāṭari",
+      "name": "Pātari",
       "subtitle": "Smoke and red ground: eight kiln yards in a row up the ravine on the town's east edge, the throwing sheds beside them, the town built of its own seconds and its lanes paved with sherds, the landing at the foot of a long stair",
       "px": [
         880.98,
@@ -2308,7 +2308,7 @@
     },
     {
       "key": "tea-terraces",
-      "name": "Ṭī-Ṭeras",
+      "name": "Tī-Teras",
       "subtitle": "A town of stairs: the tea factories by the landing where the leaf comes down, the houses in rows on the contours, the gardens in narrow rows on the benches above, the pilgrims' inn by the upper stair to the Red Monastery's road",
       "px": [
         872,
@@ -2518,7 +2518,7 @@
     },
     {
       "key": "hot-bath",
-      "name": "Hoṭ-Bāṭh",
+      "name": "Hot-Bāth",
       "subtitle": "A spa town for Erewhon's court and its merchants: the bath house over the spring by the water, the inns and teahouses along the shore road, the sulfur works up on the bench where the crust forms, apart and downwind",
       "px": [
         876,
@@ -2729,8 +2729,8 @@
     },
     {
       "key": "alph-head",
-      "name": "Ālph-Hēḍ",
-      "subtitle": "The largest of the twenty with Phish-Mārkiṭ, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
+      "name": "Ālph-Hēd",
+      "subtitle": "The largest of the twenty with Phish-Mārkit, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
       "px": [
         876,
         1503
@@ -2952,7 +2952,7 @@
     },
     {
       "key": "garden",
-      "name": "Gārḍan",
+      "name": "Gārdan",
       "subtitle": "A green town of garden walls: the fruit market and the stores by the landing, the merchants' summer houses and their rill gardens on the slope, the walled orchards up the benches",
       "px": [
         836,
@@ -3359,8 +3359,8 @@
     },
     {
       "key": "orchard",
-      "name": "Ōrcharḍ",
-      "subtitle": "Gārḍan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
+      "name": "Ōrchard",
+      "subtitle": "Gārdan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
       "px": [
         827,
         1503.79
@@ -3567,7 +3567,7 @@
     },
     {
       "key": "lotus",
-      "name": "Lōṭas",
+      "name": "Lōtas",
       "subtitle": "Two towns, one on the knoll and one on the water: the houses up the knoll, the mat sheds and reed racks at the shallows' edge, the dugouts threading the channels",
       "px": [
         822.46,
@@ -3766,7 +3766,7 @@
     },
     {
       "key": "fish-market",
-      "name": "Phish-Mārkiṭ",
+      "name": "Phish-Mārkit",
       "subtitle": "Panajachel and Santiago Atitlán's market crowded together: the largest fleet's racks and smokehouses along the beach, the market streets and stalls, the merchants' houses and the caravanserai up the slope where the west road comes in",
       "px": [
         815,
@@ -3984,7 +3984,7 @@
     },
     {
       "key": "stack",
-      "name": "Siṭāq",
+      "name": "Sitāq",
       "subtitle": "A tight fishing village up the slope in the lake's north-west corner, the landing in the lee, the racks on the rocks, the terraces on the fans above",
       "px": [
         813.5,

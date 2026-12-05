@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export all 20 Erehwon Lake Towns + Grēṭ-Āil (great-isle / Order of the Azure Dream)
+ * Export all 20 Erehwon Lake Towns + Grēt-Āil (great-isle / Order of the Azure Dream)
  * into godot/data/xanadu-lake/towns.json for godot/xanadu_lake_town.tscn (R1).
  *
  *   node settlements/xanadu-lake/tools/export_godot_lake_towns.js
@@ -91,7 +91,7 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
   });
 }
 
-// Add #21: Grēṭ-Āil (great-isle — Head Monastery of the Order of the Azure Dream)
+// Add #21: Grēt-Āil (great-isle — Head Monastery of the Order of the Azure Dream)
 const giTune = islandByKey['great-isle'] || { px: 846.075, py: 1508.493, people: 304 };
 const giLandmarks = [
   { id: 'wharf', key: 'xa_harbour_quay', at: 'shore' },
@@ -111,7 +111,7 @@ for (const w of giWorks) recordKey(w.key);
 
 towns.push({
   key: 'great-isle',
-  name: 'Grēṭ-Āil',
+  name: 'Grēt-Āil',
   subtitle: 'Head Monastery of the Order of the Azure Dream · South-Shore Cove facing Erehwon',
   px: [846.075, 1508.493],
   pop: 900,
