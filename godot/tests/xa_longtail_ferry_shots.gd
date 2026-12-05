@@ -35,6 +35,8 @@ const SHOTS := [
 	["9-oars-at-the-finish", Vector3(7.5, 0.9, -1.2), Vector3(1.8, 0.5, -4.0), false, true, 0.95],
 	["10-oarsmen-from-the-bow", Vector3(-0.6, 2.25, 1.6), Vector3(0.0, 1.0, -4.5), false, true, 1.6],
 	["11-at-the-quay-resting", Vector3(10.5, 4.6, 6.5), Vector3(0.0, 0.8, -1.5), true, true, -1.0],
+	["12-seated-forward", Vector3(2.6, 2.0, 6.6), Vector3(0.0, 0.8, 2.6), true, true, -1.0],
+	["13-seated-aft-engine", Vector3(-1.9, 2.1, -0.4), Vector3(0.0, 0.7, -4.0), true, false],
 ]
 
 
@@ -180,8 +182,28 @@ func _pose(moving: bool, dt: float) -> void:
 	_hold_rowers()
 
 
+## passengers on the benches (bench_seats, seated by XaLongtailFerry.sit_on: needs the tree live)
+func _seat_passengers() -> void:
+	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(DIR + "/pieces/mpfb_male")):
+		return
+	var peoples := {}
+	for p in JSON.parse_string(FileAccess.get_file_as_string(DIR + "/peoples.json"))["peoples"]:
+		peoples[p["id"]] = p
+	var n := 0
+	for pair: Array in [[ferry, "xanadu_longtail_ferry", [0, 3, 5, 6, 9, 10]], [sweep_body, "xanadu_longtail_ferry_sweep", [0, 1, 3]]]:
+		var seats: Array = RideCarsScript.WATERCRAFT_SPECS[pair[1]]["bench_seats"]
+		for i: int in pair[2]:
+			var fig := KCharFigure.new()
+			fig.load_body(DIR, "mpfb_female" if (n % 2) == 0 else "mpfb_male")
+			(pair[0] as Node3D).add_child(fig)
+			fig.apply(KChar.stranger(80 + n, fig.kit, peoples["xanadu"]))
+			B.sit_on(fig, seats[i])
+			n += 1
+
+
 func _run() -> void:
 	await process_frame
+	_seat_passengers()
 	for s: Array in SHOTS:
 		ferry.visible = not bool(s[4])
 		sweep_body.visible = bool(s[4])

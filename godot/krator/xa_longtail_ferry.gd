@@ -44,7 +44,7 @@ const FLOOR_Z1 := 5.0        # the forward bulkhead; the foredeck covers the bow
 const MID_Z := 2.25          # the open mid-deck: |z| < MID_Z, no benches
 const AISLE := 0.40          # half the aisle between the bench halves
 const BENCH_Z := [-2.7, -3.5, -4.3, -5.1, 2.7, 3.5]
-const SEAT_Y := 0.44         # the bench's top over the floor
+const SEAT_Y := 0.47         # the bench's top over the floor (the rowers' thwarts too: between the bodies' seated hips)
 const POSTS_Z := [-5.9, -4.32, -2.0, 2.0, 3.95]   # the aft middle post between the second and third rowers' tholes
 const CANOPY_Z0 := -6.15
 const CANOPY_Z1 := 4.65
@@ -144,6 +144,21 @@ const SPEC_ENGINE := {
 	"slots": [], "default_slots": [],
 	"pivots": ["Pivot_LongtailDrive", "Pivot_Propeller", "Pivot_Garland_0", "Pivot_Garland_1", "Pivot_Garland_2",
 		"Pivot_Ribbons", "Pivot_Gangway"],
+	## seats on the benches (bench_seats("engine"), checked by tests/xa_longtail_oars_test.gd): XaLongtailFerry.sit_on(fig, seat)
+	"bench_seats": [
+		{"seat": Vector3(-0.6830, 0.57, -2.70), "yaw": 0.0000, "clip": "ual_sit"},
+		{"seat": Vector3(0.6830, 0.57, -2.70), "yaw": 0.0000, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.6368, 0.57, -3.50), "yaw": 0.0000, "clip": "ual_sit"},
+		{"seat": Vector3(0.6368, 0.57, -3.50), "yaw": 0.0000, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.5660, 0.57, -4.30), "yaw": 0.0000, "clip": "ual_sit"},
+		{"seat": Vector3(0.5660, 0.57, -4.30), "yaw": 0.0000, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.5600, 0.57, -5.10), "yaw": 0.2618, "clip": "ual_sit"},
+		{"seat": Vector3(0.5600, 0.57, -5.10), "yaw": -0.2618, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.5600, 0.57, 2.70), "yaw": 0.3491, "clip": "ual_sit"},
+		{"seat": Vector3(0.5600, 0.57, 2.70), "yaw": -0.3491, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.5600, 0.57, 3.50), "yaw": 0.6981, "clip": "ual_sit"},
+		{"seat": Vector3(0.5600, 0.57, 3.50), "yaw": -0.6981, "clip": "ual_sit_talk"},
+	],
 }
 const SPEC_SWEEP := {
 	"native": "xa_longtail_ferry", "variant": "sweep", "culture": "xanadu",
@@ -164,6 +179,13 @@ const SPEC_SWEEP := {
 		{"seat": Vector3(0.0, 0.5152, -3.75), "yaw": PI, "clip": "row"},
 		{"seat": Vector3(0.0, 0.5837, -4.75), "yaw": PI, "clip": "row"}],
 	"row_cycle_s": ROW_CYCLE,
+	## seats on the benches (bench_seats("sweep"), checked by tests/xa_longtail_oars_test.gd): XaLongtailFerry.sit_on(fig, seat)
+	"bench_seats": [
+		{"seat": Vector3(-0.5600, 0.57, 2.70), "yaw": 0.3491, "clip": "ual_sit"},
+		{"seat": Vector3(0.5600, 0.57, 2.70), "yaw": -0.3491, "clip": "ual_sit_talk"},
+		{"seat": Vector3(-0.5600, 0.57, 3.50), "yaw": 0.6981, "clip": "ual_sit"},
+		{"seat": Vector3(0.5600, 0.57, 3.50), "yaw": -0.6981, "clip": "ual_sit_talk"},
+	],
 }
 
 static var _mats := {}
@@ -523,6 +545,69 @@ static func _decks(g: Dictionary) -> void:
 ## the benches' rows: the sweep variant's oarsmen take the aft ones' place
 static func bench_rows(variant: String) -> Array:
 	return BENCH_Z.filter(func(z: float) -> bool: return z > 0.0) if variant == "sweep" else BENCH_Z
+
+
+## SEATED PASSENGERS (2026-12-04; 06: a seated party needs seat points). One seat a bench half, facing the bow, the
+## point on the bench's top under the hips. sit_on() puts a figure there by its own hip bone, so every body sits down
+## on the plank (a short one's feet hang a little; a tall one's rest on the floor, its hips a few cm high) instead of
+## floating as the clip's
+## origin on the floor would leave it.
+const HIP_OVER := 0.11       # the hip joint over the plank, seated
+const SIT_CLIPS := ["ual_sit", "ual_sit_talk"]
+
+
+const FEET_AHEAD := 0.43    # the seated clips' feet ahead of the hips (ual_sit: 0.36-0.43 to the toes' joint)
+const FEET_OUT := 0.36      # the outer foot's outer edge off the hips' line (0.19 to its joint, the shoe beyond it)
+const HIP_IN := 0.16        # the hips at least this far onto the plank from the aisle
+
+
+## Known limit (2026-12-04): the body's feet, toes and knees are kept inside the planking, but a long robe's hem (the
+## sultan robes, the deviser's coats: cloth chains) splays up to 0.45 m beside the seated hips and the character's cloth
+## does not collide with the hull, so it shows through the side; that is the character module's cloth to fix.
+static func bench_seats(variant: String) -> Array:
+	var out: Array = []
+	var i := 0
+	for z: float in bench_rows(variant):
+		for s: float in [-1.0, 1.0]:
+			var yt := DECK_Y + SEAT_Y
+			var w := deck_half_width(z, yt) - 0.01
+			# the bench half's middle, or inboard of it (never off the plank) where the hull is narrow at the floor; and
+			# where it is narrower still (the bow) the knees turned toward the aisle, by the least that keeps the feet in
+			var x := maxf(minf((AISLE + w) * 0.5, deck_half_width(z + FEET_AHEAD, DECK_Y + 0.05) - FEET_OUT), AISLE + HIP_IN)
+			var a := 0.0
+			while a < deg_to_rad(40.0) and x - FEET_AHEAD * sin(a) + FEET_OUT > deck_half_width(z + FEET_AHEAD * cos(a), DECK_Y + 0.05):
+				a += deg_to_rad(2.5)
+			out.append({"seat": Vector3(snappedf(s * x, 0.0001), yt, z), "yaw": snappedf(-s * a, 0.0001), "clip": SIT_CLIPS[i % 2]})
+			i += 1
+	return out
+
+
+## seat a figure (in the tree, under the craft's body or hull, which hold the deck's frame) on a bench seat from
+## bench_seats(): it plays the seat's clip and is moved so its hip joint lies HIP_OVER over the seat point
+static func sit_on(fig: Node3D, s: Dictionary) -> void:
+	var yaw := float(s.get("yaw", 0.0))
+	fig.rotation = Vector3(0.0, yaw, 0.0)
+	fig.call("play", str(s.get("clip", "ual_sit")))
+	var player: AnimationPlayer = fig.get("player")
+	var sk: Skeleton3D = fig.get("skeleton")
+	player.seek(0.0, true)
+	sk.force_update_all_bone_transforms()
+	var h := skeleton_in(fig, sk) * sk.get_bone_global_pose(sk.find_bone("Hips")).origin
+	var p := (s["seat"] as Vector3) - Basis(Vector3.UP, yaw) * Vector3(h.x, h.y - HIP_OVER, h.z)
+	p.y = maxf(p.y, (s["seat"] as Vector3).y - SEAT_Y)   # never the feet under the floor: a tall body sits a little high
+	fig.position = p
+
+
+## the skeleton's frame in the figure's, by the local transforms between them (global_transform can be stale before
+## the first frame, when a party is seated as it is built)
+static func skeleton_in(fig: Node3D, sk: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n: Node = sk
+	while n != fig and n != null:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
 
 
 static func _benches(g: Dictionary, variant: String) -> void:
