@@ -66,7 +66,7 @@
   "towns": [
     {
       "key": "mouth",
-      "name": "Māuṭh",
+      "name": "Māuth",
       "subtitle": "The first lake town: the plain pattern the shared target is proved on (mouth/PLAN",
       "px": [
         852,
@@ -467,7 +467,7 @@
     },
     {
       "key": "dyer",
-      "name": "Ḍāiyar",
+      "name": "Dāiyar",
       "subtitle": "Colour on the shore: five dye works along the water with their vats and cloth on lines down to the beach, the fishers' racks and sheds beyond them, the market and the temple a row up the slope, the dye plants on the two benches",
       "px": [
         870,
@@ -867,7 +867,7 @@
     },
     {
       "key": "net",
-      "name": "Nēṭ",
+      "name": "Nēt",
       "subtitle": "Net frames everywhere: the net lofts with their nets hung to dry along the beach, the racks and sheds beyond them, the town up behind the point",
       "px": [
         828.2,
@@ -1487,7 +1487,7 @@
     },
     {
       "key": "boatyard",
-      "name": "Boṭ-Yārḍ",
+      "name": "Bot-Yārd",
       "subtitle": "The shipwrights' town: slipways with hulls on the stocks, the dry dock and the boat sheds along the beach, the timber yards and the workshops up the slope, the town above them under the steep south wall",
       "px": [
         846,
@@ -2099,7 +2099,7 @@
     },
     {
       "key": "pottery",
-      "name": "Pāṭari",
+      "name": "Pātari",
       "subtitle": "Smoke and red ground: eight kiln yards in a row up the ravine on the town's east edge, the throwing sheds beside them, the town built of its own seconds and its lanes paved with sherds, the landing at the foot of a long stair",
       "px": [
         880.98,
@@ -2308,7 +2308,7 @@
     },
     {
       "key": "tea-terraces",
-      "name": "Ṭī-Ṭeras",
+      "name": "Tī-Teras",
       "subtitle": "A town of stairs: the tea factories by the landing where the leaf comes down, the houses in rows on the contours, the gardens in narrow rows on the benches above, the pilgrims' inn by the upper stair to the Red Monastery's road",
       "px": [
         872,
@@ -2518,7 +2518,7 @@
     },
     {
       "key": "hot-bath",
-      "name": "Hoṭ-Bāṭh",
+      "name": "Hot-Bāth",
       "subtitle": "A spa town for Erewhon's court and its merchants: the bath house over the spring by the water, the inns and teahouses along the shore road, the sulfur works up on the bench where the crust forms, apart and downwind",
       "px": [
         876,
@@ -2729,7 +2729,7 @@
     },
     {
       "key": "alph-head",
-      "name": "Ālph-Hēḍ",
+      "name": "Ālph-Hēd",
       "subtitle": "The largest of the twenty with Phish-Mārkiṭ, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
       "px": [
         876,
@@ -2952,7 +2952,7 @@
     },
     {
       "key": "garden",
-      "name": "Gārḍan",
+      "name": "Gārdan",
       "subtitle": "A green town of garden walls: the fruit market and the stores by the landing, the merchants' summer houses and their rill gardens on the slope, the walled orchards up the benches",
       "px": [
         836,
@@ -3359,7 +3359,7 @@
     },
     {
       "key": "orchard",
-      "name": "Ōrcharḍ",
+      "name": "Ōrchard",
       "subtitle": "Gārḍan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
       "px": [
         827,
@@ -3567,7 +3567,7 @@
     },
     {
       "key": "lotus",
-      "name": "Lōṭas",
+      "name": "Lōtas",
       "subtitle": "Two towns, one on the knoll and one on the water: the houses up the knoll, the mat sheds and reed racks at the shallows' edge, the dugouts threading the channels",
       "px": [
         822.46,
@@ -3766,10 +3766,10 @@
     },
     {
       "key": "fish-market",
-      "name": "Phish-Mārkiṭ",
+      "name": "Phish-Mārkit",
       "subtitle": "Panajachel and Santiago Atitlán's market crowded together: the largest fleet's racks and smokehouses along the beach, the market streets and stalls, the merchants' houses and the caravanserai up the slope where the west road comes in",
       "px": [
-        815,
+        816.3,
         1497.88
       ],
       "pop": 4000,
@@ -3808,31 +3808,31 @@
           3000
         ],
         "y": [
-          -64.32,
-          -44.86,
-          -27.71,
-          -15.64,
-          -9.23,
-          -5.53,
-          -2.76,
-          -1.09,
+          -81.18,
+          -54.53,
+          -32.39,
+          -19.86,
+          -11.73,
+          -6.27,
+          -3.17,
+          -1.24,
           0,
-          0.99,
-          2.67,
-          5.74,
-          9.35,
-          13.22,
-          15.79,
-          17.65,
-          21.04,
-          22.28,
-          22.36,
-          22.59,
-          22.71,
-          22.86,
-          33.96,
-          83.53,
-          196.66
+          1.25,
+          3.17,
+          5.79,
+          9.04,
+          12.95,
+          17.43,
+          20.83,
+          24.07,
+          26.54,
+          27.11,
+          27.2,
+          27.33,
+          27.48,
+          45.64,
+          110.06,
+          256.98
         ]
       },
       "craft": {
@@ -3957,16 +3957,16 @@
         "road": 40,
         "rows": [
           40,
-          110,
-          176,
-          242,
-          308,
-          374,
-          440,
-          506,
-          572,
-          638,
-          704
+          116,
+          182,
+          248,
+          314,
+          380,
+          446,
+          512,
+          578,
+          644,
+          710
         ],
         "benches": [
           [
@@ -3984,7 +3984,7 @@
     },
     {
       "key": "stack",
-      "name": "Siṭāq",
+      "name": "Sitāq",
       "subtitle": "A tight fishing village up the slope in the lake's north-west corner, the landing in the lee, the racks on the rocks, the terraces on the fans above",
       "px": [
         813.5,
@@ -4026,19 +4026,19 @@
           3000
         ],
         "y": [
-          -55.37,
-          -40.39,
-          -26.68,
-          -18.59,
-          -10.99,
-          -5.82,
-          -2.98,
-          -1.31,
+          -54.6,
+          -43.45,
+          -27.2,
+          -16.9,
+          -10.56,
+          -5.59,
+          -2.96,
+          -1.24,
           0,
-          1.28,
-          3.13,
-          6.87,
-          11.04,
+          1.21,
+          3.07,
+          6.74,
+          11.03,
           16.67,
           22.16,
           27.42,
@@ -4050,7 +4050,7 @@
           45.41,
           53.49,
           94.47,
-          186.07
+          186.25
         ]
       },
       "craft": {
