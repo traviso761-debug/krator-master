@@ -894,8 +894,12 @@ repeated. Each block goes at the end of the section with the same number.
   straight into it, and a rebuild from `clips.json` alone drops them. `core/charactermodels/tools/append_clips.py <keys>`
   builds only the derive-`trade` clips named, copies every other clip byte for byte, writes through a `.tmp` and
   `os.replace` (never through a hard link), and updates the bodies' `skeleton.json`. Then run
-  `godot/tools/sync_core.py --take core skeleton` and `--check`. The pieces are git-ignored, so tell whoever needs the
-  clips where the appended `anims.glb` is.
+  `godot/tools/sync_core.py --take core skeleton` and `--check`. The pieces are git-ignored, so the clips do not travel
+  with a merge: give every made clip one rebuild command from committed sources. For the Xanadu clips that is
+  `python3 godot/tools/link_pieces.py --from ../krator-stage8` (pieces for a fresh checkout), then
+  `python3 core/charactermodels/tools/append_clips.py --kinds xanadu` (every clips.json entry whose derive kind is in
+  `xanadu_clips.XANADU_KINDS`). Proven in a fresh sparse worktree (2026-12-05): 349 to 359 clips, byte-identical to
+  the author's, `git status` clean, and the linked source's `anims.glb` left as it was (the write goes through `.tmp`).
 - **Animation clips: a lean-back clip (net hauling) fell 20 cm short of the gunwale.** `idle_4` already leans back.
   Measure the catch point against the hands of the shortest body (scale the reach by `arm_len / 0.537`), drop the hips
   and solve the legs to the planted ankles, rather than adding more spine lean.
