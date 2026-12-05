@@ -413,8 +413,13 @@ their data into the same record shape when the module is built (their samples ar
   holder of the Repen-K'urest* (the Raven Crest).
 - **The Nazari** (Nazar is a ruin; its people are slaves, escapees and freedmen): Old Nazari as the Shumari tab's cognate table has it,
   emphatics, *th > š*, a final *-u*: *Ṭūmasu Nazāru*. A Nazari in Voth or Shumar takes that culture's slave or cadet name on top.
-- **Not yet possible:** Korona's home tongues, the Hill People and the Arch Tribes have no people or tongue on record yet (the owner: the Hill
-  People's "people and aesthetic are still to be decided"). They stay unnamed, or in the Hum for Korona, until they are.
+- **Not yet possible:** Korona's home tongues have no people or tongue on record yet. They stay in the Hum until they are.
+- **The Arch Tribes and the Hill People** (**settled**, the owner 2026-12-04; `core/names/PROPOSAL-HILL-ARCH.md`). The Arch Tribes (*Ol Asi*)
+  go towards Papua New Guinea: river clans (*Ol Rimba*, Sepik) and crest clans (*Ol Ontop*, the Highlands), big-men, and **Tok Asi**, English
+  worn as Tok Pisin wore it with a Highland mouth: *Tomas Pita of the Siton-lain*, *Bikman Paransis Mak of the Inggal-lain*
+  (`tools/names/tongues/tokasi.py`, record `archtribes`). The Hill People (*the Hilmanë*) are the highlanders of northern Albania: tower
+  houses, the Kanën, the qin and the banner, and **Hilmanisht**, English worn as Albanian wore Latin: *Xhon Marku Tomësaj, of the Shtoni
+  banner* (`tools/names/tongues/hilmanisht.py`, record `hillmen`).
 
 **Monsters and revenants** (**settled**, the owner 2026-11-30) carry a **title** from what they are (*a Spliced Harvester*, *a Crusher-Thrall*, *an Accretion-Ring Djinn*,
 *the Seven-Mask Chorus*); **the liches and the revenant Heirs keep their old Ancient name under it**: *the Voltaic Arc-Lich, once Marcus Ilyin*.

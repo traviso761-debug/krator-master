@@ -92,9 +92,9 @@ JIMJAM_TIER_SHARES = [
 ]
 
 JIMJAM_TIER_LABELS = {
-    'peasant_lagoon': 'Hanḍu Lagoon Dyke-Tender & Sunboll Dyer',
-    'artisan_mason': 'Veḷḷai-Kal Alabaster Jali & Clinker-Brick Master',
-    'almanac_factor': 'Kaunṭavan Day-Keeper & Five-Wanderer Almanacker',
+    'peasant_lagoon': 'Handu Lagoon Dyke-Tender & Sunboll Dyer',
+    'artisan_mason': 'Vellhai-Kal Alabaster Jali & Clinker-Brick Master',
+    'almanac_factor': 'Kauntavan Day-Keeper & Five-Wanderer Almanacker',
     'school_eye_optician': 'Wanderer School of the Eye (Brass & Emerald Lens-Seer)',
     'school_wheel_horologer': 'Wanderer School of the Thirteen-Wheel (Gear-Reckoner)',
     'oracle_attendant': 'Wanderer School of the Veil & Solstice Censer-Bearer',
@@ -502,7 +502,7 @@ def _build_shared_pieces(sex):
         B('top', 0.0, 0.03, 'solid', 'jjm_rust'),
     ], [PN(0.0, 1.0, 'jjm_lungi_check', 'jjm_veil', 'indigo', 0.16)], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
-        f'jjm_{sex}_lagoon_lungi', 'Hanḍu Checked Sunboll-Cotton Work Lungi', 'legs', 'jimjam',
+        f'jjm_{sex}_lagoon_lungi', 'Handu Checked Sunboll-Cotton Work Lungi', 'legs', 'jimjam',
         [torso_tube(f'jjm_{sex}_lungi', core.WAIST + 0.015, core.KNEE - 0.05, 0.025, p_lungi,
                     n=42, rows=16, hang_from=core.WAIST - 0.035, flare=0.070)],
         legged=False,
@@ -534,7 +534,7 @@ def _build_shared_pieces(sex):
         B('bottom', 0.0, 0.04, 'solid', 'jjm_skarn_brass'),
     ], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
-        f'jjm_{sex}_veil_churidar', 'Veḷḷai-White Sunboll-Muslin Tailored Churidar', 'legs', 'jimjam',
+        f'jjm_{sex}_veil_churidar', 'Vellhai-White Sunboll-Muslin Tailored Churidar', 'legs', 'jimjam',
         trousers(f'jjm_{sex}_veil_churidar', p_veil_chur, cuff=core.ANKLE + 0.08, ease=0.015, bag=0.008, rows=14, n=22),
         legged=True,
     ))
@@ -580,7 +580,7 @@ def _build_shared_pieces(sex):
     # Gloves / Bangles / Vambraces (expanded +6.5mm radially outside tapered coat sleeves!)
     p_wraps = P('jjm_veil', 0.04, [B('top', 0.0, 0.03, 'solid', 'indigo')], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
-        f'jjm_{sex}_scribe_cuffs', 'Kaunṭavan Ink-Banded Cotton Wrist-Wraps', 'gloves', 'jimjam',
+        f'jjm_{sex}_scribe_cuffs', 'Kauntavan Ink-Banded Cotton Wrist-Wraps', 'gloves', 'jimjam',
         _expand_cuffs([
             sleeve(f'jjm_{sex}_scuf_L', L, p_wraps, f0=0.62, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
             sleeve(f'jjm_{sex}_scuf_R', R, p_wraps, f0=0.62, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
@@ -634,7 +634,7 @@ def _build_jimjam_tiers(sex):
     gid_h = f'jjm_{sex}_lagoon_wrap'
     lw = _low_nape_turban(f'{gid_h}_pagri', P('jjm_crown', 0.04, [B('bottom', 0.0, 0.04, 'solid', 'indigo')], fabric='cloth.cotton.muslin'),
                           bulge=0.034, high=1.13, ease=0.018)
-    entries.append(assemble_garment(gid_h, 'Hanḍu Saffron Twisted Cotton Head-Wrap', 'head', 'jimjam', [lw], covers_hair=True))
+    entries.append(assemble_garment(gid_h, 'Handu Saffron Twisted Cotton Head-Wrap', 'head', 'jimjam', [lw], covers_hair=True))
 
     gid_t = f'jjm_{sex}_lagoon_tunic'
     lt_p = P('jjm_veil', 0.04, [B('bottom', 0.0, 0.04, 'solid', 'indigo')], fabric='cloth.cotton.muslin') if sex == 'm' else \
@@ -678,14 +678,14 @@ def _build_jimjam_tiers(sex):
                   [PN(0.0, 1.0, 'jjm_jali_tracery', 'jjm_veil', 'jjm_ash', 0.18)], fabric='shell.nacre'),
                 n=14, rows=7, out=BACK_DIR, rigid_joint='Spine2')
     slab.no_conform = True
-    entries.append(assemble_garment(gid_b, 'Dorsal Frame Carrying Pierced Veḷḷai-Kal Alabaster Jali', 'back', 'jimjam', [pad, slab]))
+    entries.append(assemble_garment(gid_b, 'Dorsal Frame Carrying Pierced Vellhai-Kal Alabaster Jali', 'back', 'jimjam', [pad, slab]))
 
     # --- 3. almanac_factor (`Kaunṭavan` Day-Keeper & Five-Wanderer Sash) ---
     gid_h = f'jjm_{sex}_kauntavan_cap'
     kc_cap = _open_brow_kulah(f'{gid_h}_topi',
                               P('indigo', 0.03, [B('bottom', 0.0, 0.04, 'jjm_five_wanderers', 'jjm_crown', 'indigo', 0.10)], fabric='cloth.silk.slub'),
                               f_brow=0.60, f_low=0.14, high=1.15, ease=0.019)
-    entries.append(assemble_garment(gid_h, 'Kaunṭavan Day-Keeper Five-Wanderer Boat-Cap', 'head', 'jimjam', [kc_cap], covers_hair=True))
+    entries.append(assemble_garment(gid_h, 'Kauntavan Day-Keeper Five-Wanderer Boat-Cap', 'head', 'jimjam', [kc_cap], covers_hair=True))
 
     gid_t = f'jjm_{sex}_kauntavan_angarkha'
     ang_p = P('jjm_veil', 0.03, [
@@ -697,7 +697,7 @@ def _build_jimjam_tiers(sex):
                                   P('jjm_rust', 0.03, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_crown', 'jjm_rust', 0.20)], fabric='cloth.silk'),
                                   [ang_robe] + ang_slv, width=0.078)
     btns = button_row(gid_t, core.CHEST + 0.04, core.WAIST + 0.04, n_buttons=4, paint=P('jjm_veil', 0.02, fabric='shell.nacre'), ease=0.030)
-    entries.append(assemble_garment(gid_t, 'Kaunṭavan Sunboll-Muslin Angarkha & Five-Wanderer Sash', 'torso', 'jimjam',
+    entries.append(assemble_garment(gid_t, 'Kauntavan Sunboll-Muslin Angarkha & Five-Wanderer Sash', 'torso', 'jimjam',
                                     [ang_robe, ang_slv, fw_sash] + btns))
 
     gid_b = f'jjm_{sex}_kauntavan_pothi_pack'
@@ -773,7 +773,7 @@ def _build_jimjam_tiers(sex):
     gid_h = f'jjm_{sex}_watcher_fillet'
     vf = head_rings(f'{gid_h}_headband', 0.60, 0.72, 0.005,
                     P('jjm_veil', 0.02, [B('bottom', 0.0, 0.03, 'solid', 'silver')], fabric='shell.nacre'), n=36, rows=5)
-    entries.append(assemble_garment(gid_h, 'Carved Veḷḷai-Kal Alabaster & Silver Crescent Fillet', 'head', 'jimjam', [vf], covers_hair=False))
+    entries.append(assemble_garment(gid_h, 'Carved Vellhai-Kal Alabaster & Silver Crescent Fillet', 'head', 'jimjam', [vf], covers_hair=False))
 
     gid_t = f'jjm_{sex}_watcher_robe'
     vr_p = P('jjm_twilight', 0.03, [
@@ -1088,9 +1088,9 @@ def build_jimjam_peoples_entry():
         'id': 'jimjam',
         'name': 'Jimjam',
         'note': (
-            "The Kingdom of Jimjam (Jamṭōkku) on the Great Trough slackwater rhythmite plains: zero-ruin Rust-red & Crown-yellow "
-            "brick, vitrified Ash clinker, Veḷḷai-kal white alabaster jalis, Sunboll muslin, Skywatch (+3,745 m) skarn-brass, "
-            "coin-veiled Ruby Zenana Dream-Sibyls, Kaunṭavan Day-Keepers of the Five-Wanderer Astronomical Schools, and "
+            "The Kingdom of Jimjam (Jamtōkku) on the Great Trough slackwater rhythmite plains: zero-ruin Rust-red & Crown-yellow "
+            "brick, vitrified Ash clinker, Vellhai-kal white alabaster jalis, Sunboll muslin, Skywatch (+3,745 m) skarn-brass, "
+            "coin-veiled Ruby Zenana Dream-Sibyls, Kauntavan Day-Keepers of the Five-Wanderer Astronomical Schools, and "
             "the Raja of Concordance under the sign of Three Interlocking Gold Wheels (LORE.md §6.16; PROPOSAL-ARDENT-JIMJAM.md)."
         ),
         'ancestry': {'african': [0.15, 0.35], 'asian': [0.10, 0.30], 'caucasian': [0.40, 0.60]},

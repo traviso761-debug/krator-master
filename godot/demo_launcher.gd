@@ -21,11 +21,11 @@ const CARDS := [
 	{
 		"key": "1",
 		"tag": "GODOT-NATIVE SETTLEMENT · SIX-MOON NIGHT",
-		"title": "Skywatch Priory & Karavan-Peṭ",
+		"title": "Skywatch Priory & Karavan-Pet",
 		"subtitle": "Grand Observatory Spire & Jimjam Caravan Town (+3,817 m ASL)",
 		"accent": Color(0.96, 0.78, 0.36),
 		"bg_tint": Color(0.11, 0.095, 0.14, 0.92),
-		"desc": "Stand beside the blazing Sacred Hearth at the foot of the Grand Stairs under all six Full Moons and the Ringed Sovereign. Talk to Phil & Jamṭōkku Astronomer-Priests [E / Double-Click], climb to live optical telescopes [E], or explore furnished Bazaar shops, multi-storey havelis, the Chai Tavern, and the Caravanserai.",
+		"desc": "Stand beside the blazing Sacred Hearth at the foot of the Grand Stairs under all six Full Moons and the Ringed Sovereign. Talk to Phil & Jamtōkku Astronomer-Priests [E / Double-Click], climb to live optical telescopes [E], or explore furnished Bazaar shops, multi-storey havelis, the Chai Tavern, and the Caravanserai.",
 		"entry": {
 			"scene": "res://skywatch.tscn",
 			"name": "Skywatch — Grand Observatory Priory & Caravan Town",

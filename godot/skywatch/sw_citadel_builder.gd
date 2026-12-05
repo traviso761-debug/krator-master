@@ -142,7 +142,7 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 	_add_box(gate, Vector3(0.0, 8.3, 0.0), Vector3(10.0, 0.55, 5.0), "teal_frieze", false)
 	_add_dome(gate, Vector3(-7.4, 11.6, 0.0), 2.1, 2.7, "domeGold")
 	_add_dome(gate, Vector3(7.4, 11.6, 0.0), 2.1, 2.7, "domeGold")
-	_spawn_sign_board(gate, "Sikai-Vachchu Gerēṭṭu Ṭempal.", Vector3(0.0, 9.2, 2.75), 0.0)
+	_spawn_sign_board(gate, "Sikai-Vachchu Gerēttu Tempal.", Vector3(0.0, 9.2, 2.75), 0.0)
 	_spawn_lantern(gate, Vector3(-4.8, 4.2, 2.6), true)
 	_spawn_lantern(gate, Vector3(4.8, 4.2, 2.6), false)
 
@@ -176,7 +176,7 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placards_root: Node3D) -> void:
 	var bgrp := _make_record_group(
 		root, "sw_mesa_basement_undercroft",
-		"Mēsa Aṇḍar-Hōḷ — Sub-Observatory Rock-Cut Vaults & Freight Dock",
+		"Mēsa Andar-Hōlh — Sub-Observatory Rock-Cut Vaults & Freight Dock",
 		"sw_mesa_undercroft", Vector3.ZERO, 62.0, 102.0, 24.0, 0, true
 	)
 
@@ -256,7 +256,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	_add_box(bgrp, Vector3(-20.9, 10.87, 80.35), Vector3(21.0, 0.38, 5.75), "marble_warm", true)
 	_add_box(bgrp, Vector3(-20.9, 10.94, 83.14), Vector3(21.1, 0.34, 0.32), "teal_frieze", false)
 	_add_box(bgrp, Vector3(-20.9, 11.30, 83.06), Vector3(21.2, 0.44, 0.50), "marble_warm", true)
-	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Vōḷṭu.", Vector3(-20.0, 10.58, 83.24), 0.0)
+	_spawn_sign_board(bgrp, "Mēsa Andar-Vōlhtu.", Vector3(-20.0, 10.58, 83.24), 0.0)
 	_register_portal_door(bgrp, "mesa_basement_cart_door", "Mesa Basement Freight Portal", Vector3(-20.0, 4.54, 78.0), 0.0, 4.80, 4.35)
 
 	# --- 2. Lower Cliff-Foot Bonded Freight Vault (`sw_mesa_cliff_vault`, `x = -30..-10, z = 44..78, y = 4.52..10.80`) ---
@@ -278,7 +278,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_scholar_reading_table(bgrp, Vector3(-12.8, 4.54, 72.0), PI * 0.5, 2.6, 1.15, 0)
 	interiors.build_five_wick_brass_lamp(bgrp, Vector3(-12.8, 4.54, 69.2))
 	# Bonded Salt-Bond & Relic Assay Alcove (`sw_mesa_salt_relic_vault`) along West Lower Vault Wall
-	_spawn_sign_board(bgrp, "Uppu-Rēlikku Vōḷṭu.", Vector3(-29.82, 8.35, 61.0), PI * 0.5)
+	_spawn_sign_board(bgrp, "Uppu-Rēlikku Vōlhtu.", Vector3(-29.82, 8.35, 61.0), PI * 0.5)
 	interiors.build_scholar_reading_table(bgrp, Vector3(-27.4, 4.54, 61.0), PI * 0.5, 2.6, 1.15, 1)
 	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 56.2), PI * 0.5)
 	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 65.8), PI * 0.5)
@@ -314,7 +314,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 			_add_cyl(bgrp, Vector3(px_u, 20.06, pz_u), 0.52, 0.62, 7.08, 8, "band_brick", true)
 
 	# West Wing Furnishings (`sw_mesa_optics_cellar` — Undercroft Lens-Annealing & Clockwork Workshop)
-	_spawn_sign_board(bgrp, "Aṇḍar-Hōḷ Giḷāsu-Vōrk.", Vector3(-29.82, 20.8, 0.0), PI * 0.5)
+	_spawn_sign_board(bgrp, "Andar-Hōlh Gilhāsu-Vōrk.", Vector3(-29.82, 20.8, 0.0), PI * 0.5)
 	interiors.add_bordered_rug(bgrp, Vector3(-18.5, 16.54, -4.5), 4.2, 5.4, 0.0, "rug_indigo")
 	interiors.add_bordered_rug(bgrp, Vector3(-18.5, 16.54, 4.5), 4.2, 5.4, 0.0, "rug_saffron")
 	interiors.build_sunray_table(bgrp, Vector3(-17.2, 16.54, -4.5))
@@ -328,7 +328,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_brass_chandelier(bgrp, Vector3(-18.0, 23.45, 5.0), 3.6, 0.80, interior_lights, 1.75, false)
 
 	# North Wing Furnishings (`sw_mesa_almanac_depository` — Subterranean Almanac Scriptorium & Bullion Vault)
-	_spawn_sign_board(bgrp, "Lōṅ-Kaunṭu Vōḷṭu.", Vector3(0.0, 20.8, -19.82), 0.0)
+	_spawn_sign_board(bgrp, "Lōng-Kauntu Vōlhtu.", Vector3(0.0, 20.8, -19.82), 0.0)
 	interiors.add_bordered_rug(bgrp, Vector3(0.0, 16.54, -13.2), 7.6, 4.4, 0.0, "rug_crimson")
 	for bi_u: int in range(2):
 		var bx_u: float = -2.4 + float(bi_u) * 4.8
@@ -341,7 +341,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_brass_chandelier(bgrp, Vector3(0.0, 23.45, 13.0), 3.6, 0.78, interior_lights, 1.65, false)
 
 	# East Wing Furnishings (`sw_mesa_provisions_cellar` — Priory Deep Reserve Granary & Cold Cellar)
-	_spawn_sign_board(bgrp, "Mēsa Dippu Sṭōr.", Vector3(29.82, 20.8, 0.0), -PI * 0.5)
+	_spawn_sign_board(bgrp, "Mēsa Dippu Stōr.", Vector3(29.82, 20.8, 0.0), -PI * 0.5)
 	interiors.build_refectory_trestle_table(bgrp, Vector3(16.8, 16.54, -4.5), PI * 0.5, 3.4, 1.2)
 	interiors.build_refectory_trestle_table(bgrp, Vector3(16.8, 16.54, 4.5), PI * 0.5, 3.4, 1.2)
 	interiors.build_water_jars_stand(bgrp, Vector3(28.8, 16.54, -15.5), -PI * 0.5)
@@ -363,7 +363,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	_add_box(bgrp, Vector3(28.05, 30.2, 40.0), Vector3(0.75, 4.4, 0.85), "marble", true)
 	_add_box(bgrp, Vector3(26.0, 32.55, 40.0), Vector3(5.2, 0.72, 1.05), "marble", true)
 	_add_box(bgrp, Vector3(26.0, 33.05, 40.0), Vector3(5.5, 0.34, 1.15), "teal_frieze", false)
-	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Hōḷ.", Vector3(26.0, 32.55, 40.62), 0.0)
+	_spawn_sign_board(bgrp, "Mēsa Andar-Hōlh.", Vector3(26.0, 32.55, 40.62), 0.0)
 	_spawn_lantern(bgrp, Vector3(23.95, 30.1, 40.55), true)
 	_spawn_lantern(bgrp, Vector3(28.05, 30.1, 40.55), false)
 
@@ -372,7 +372,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	walk_audit_waypoints["mesa_basement_upper_vault"] = Vector3(-14.0, 16.56, 0.0)
 	walk_audit_waypoints["mesa_basement_top_stair"] = Vector3(22.5, 28.06, 40.6)
 	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
-	_spawn_placard(placards_root, "Mēsa Aṇḍar-Hōḷ · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 84.0))
+	_spawn_placard(placards_root, "Mēsa Andar-Hōlh · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 84.0))
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +384,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var y1: float = 11.52
 	var t1_grp := _make_record_group(
 		root, "sw_hillside_porter_lodge",
-		"Aṇḍar-Kāval Hōḷ — Hillside Vault-Factors' & Porters' Live/Work Lodge",
+		"Andar-Kāval Hōlh — Hillside Vault-Factors' & Porters' Live/Work Lodge",
 		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
 	)
 	# Continuous Terrace I stone deck (`x = -32.8..-9.8, z = 62.2..82.8`, top = `11.52 m`) + East Stair Landing + East Bridge (non-overlapping X seams!)
@@ -437,7 +437,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	_add_box(lodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
 	_add_box(lodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
 	_add_box(lodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
-	_spawn_sign_board(lodge, "Aṇḍar-Kāval Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_spawn_sign_board(lodge, "Andar-Kāval Hōlh.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
 	_register_portal_door(t1_grp, "hillside_porter_lodge_door", "Hillside Factors' & Porters' Lodge Door", p1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
 	interiors.add_room_shell_trim(lodge, w1, d1, h1 - 0.06, wt1, 3.8, 0.0, 5, false)
 	# Projecting Carved Rosewood Jharokha Windows on South Facade + Patterned Jimjam Brick Chimney!
@@ -466,7 +466,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var y2: float = 19.12
 	var t2_grp := _make_record_group(
 		root, "sw_hillside_artisan_ateliers",
-		"Giḷāsu-Śilpi Hōḷ — Hillside Opticians' & Ephemeris Artisans' Live/Work Terrace",
+		"Gilhāsu-Shilpi Hōlh — Hillside Opticians' & Ephemeris Artisans' Live/Work Terrace",
 		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
 	)
 	# Continuous Terrace II stone deck (`x = -29.6..-7.4, z = 50.4..74.2`, top = `19.12 m`) + West Stair Landing (non-overlapping X seam!)
@@ -510,7 +510,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	_add_box(atel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
 	_add_dome(atel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeSlate")
 	_add_dome(atel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
-	_spawn_sign_board(atel, "Giḷāsu-Śilpi Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_spawn_sign_board(atel, "Gilhāsu-Shilpi Hōlh.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
 	_register_portal_door(t2_grp, "hillside_artisan_door", "Hillside Opticians' Atelier Door", p2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
 	interiors.add_room_shell_trim(atel, w2, d2, h2 - 0.06, wt2, 3.8, 0.0, 5, true)
 	for sx_a: float in [-5.25, 5.25]:
@@ -547,12 +547,12 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	walk_audit_waypoints["hillside_terrace_1"] = Vector3(-20.5, y1 + 0.16, 69.5)
 	walk_audit_waypoints["hillside_terrace_2"] = Vector3(-20.0, y2 + 0.16, 57.5)
 	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
-	_spawn_placard(placards_root, "Aṇḍar-Kāval & Giḷāsu-Śilpi Terraces", "Stepped Hillside Live/Work Lodges Above the Vault (+11.5 m & +19.1 m)", Vector3(-20.0, 29.8, 66.0))
+	_spawn_placard(placards_root, "Andar-Kāval & Gilhāsu-Shilpi Terraces", "Stepped Hillside Live/Work Lodges Above the Vault (+11.5 m & +19.1 m)", Vector3(-20.0, 29.8, 66.0))
 
 	# --- MIRROR EAST STEPWELL-SCARP LIVE/WORK TERRACES (`x = +8.3..+32.8`, `+11.52 m` & `+19.12 m`, `HM-13` Historian Cell & `PN-08` Telegraph!) ---
 	var et1_grp := _make_record_group(
 		root, "sw_east_scribe_terrace",
-		"Paṭṭi-Eḻuttu Hōḷ — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
+		"Paṭṭi-Eḻuttu Hōlh — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
 		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
 	)
 	_add_box(et1_grp, Vector3(21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
@@ -589,7 +589,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	_add_box(elodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
 	_add_box(elodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
 	_add_box(elodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
-	_spawn_sign_board(elodge, "Paṭṭi-Eḻuttu Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_spawn_sign_board(elodge, "Paṭṭi-Eḻuttu Hōlh.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
 	_register_portal_door(et1_grp, "east_scribe_lodge_door", "East Scarp Folio-Scribes' Lodge Door", ep1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
 	for esx_j: float in [-5.35, 5.35]:
 		_add_box(elodge, Vector3(esx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
@@ -612,7 +612,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	# East Tier II (`y = +19.12 m`): `sw_historian_telegraph_atelier` (`HM-13` Historian Long-Count Cell & `PN-08` Pioneers Telegraph Repeater!)
 	var et2_grp := _make_record_group(
 		root, "sw_historian_telegraph_atelier",
-		"Kāla-Tanti Hōḷ — Order of Historians Archive Cell & Pioneers Pass Telegraph Repeater",
+		"Kāla-Tanti Hōlh — Order of Historians Archive Cell & Pioneers Pass Telegraph Repeater",
 		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
 	)
 	_add_box(et2_grp, Vector3(18.5, y2 - 0.22, 62.3), Vector3(22.2, 0.44, 23.8), "marble", true)
@@ -648,7 +648,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	_add_box(eatel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
 	_add_dome(eatel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "verdigris")
 	_add_dome(eatel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
-	_spawn_sign_board(eatel, "Kāla-Tanti Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_spawn_sign_board(eatel, "Kāla-Tanti Hōlh.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
 	_register_portal_door(et2_grp, "east_historian_door", "Historian & Telegraph Atelier Door", ep2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
 	for esx_a: float in [-5.25, 5.25]:
 		_add_box(eatel, Vector3(esx_a, 2.75, d2 * 0.5 + 0.07), Vector3(3.1, 1.90, 0.09), "lit_window", false)
@@ -701,27 +701,27 @@ func _build_tier1_residences_and_piazza(root: Node3D, people_root: Node3D, placa
 	_build_walkable_residence_wing(
 		root, people_root,
 		"sw_scholars_residence",
-		"Cloister of the Synodical Scholars (Kaunṭavan Hōḷ)",
-		"Kaunṭavan Hōḷ.",
+		"Cloister of the Synodical Scholars (Kauntavan Hōlh)",
+		"Kauntavan Hōlh.",
 		Vector3(-40.5, mesa_y, 8.0),
 		PI * 0.5, # Portal faces +X across a 14 m open Mesa courtyard toward the Tower!
 		"domeTerracotta",
 		true
 	)
-	_spawn_placard(placards_root, "Kaunṭavan Hōḷ — Scholars' Residence", "Walkable Dormitory & Study Cells", Vector3(-40.5, mesa_y + 13.5, 8.0))
+	_spawn_placard(placards_root, "Kauntavan Hōlh — Scholars' Residence", "Walkable Dormitory & Study Cells", Vector3(-40.5, mesa_y + 13.5, 8.0))
 
 	# EAST MESA WING (`x = +40.5, y = +28.0, z = +8.0`): WALKABLE *VISITOR & ENVOY GUESTHOUSE*!
 	_build_walkable_residence_wing(
 		root, people_root,
 		"sw_visitor_residence",
-		"Pilgrim & Envoy Residence Hall (Gesṭu-Van Hōḷ)",
-		"Gesṭu-Van Hōḷ.",
+		"Pilgrim & Envoy Residence Hall (Gestu-Van Hōlh)",
+		"Gestu-Van Hōlh.",
 		Vector3(40.5, mesa_y, 8.0),
 		-PI * 0.5, # Portal faces -X across a 14 m open Mesa courtyard toward the Tower!
 		"verdigris",
 		false
 	)
-	_spawn_placard(placards_root, "Gesṭu-Van Hōḷ — Visitor Residence", "Walkable Guesthouse & Refectory", Vector3(40.5, mesa_y + 13.5, 8.0))
+	_spawn_placard(placards_root, "Gestu-Van Hōlh — Visitor Residence", "Walkable Guesthouse & Refectory", Vector3(40.5, mesa_y + 13.5, 8.0))
 
 	walk_audit_waypoints["tier1_south"] = Vector3(0.0, mesa_y + 0.1, 46.5)
 	walk_audit_waypoints["tier1_scholar_hall"] = Vector3(-40.5, mesa_y + 0.2, 8.0)
@@ -859,7 +859,7 @@ func _build_tier2_library_and_sanctuary(root: Node3D, people_root: Node3D, placa
 
 	# 3. NORTHERN MESA CROWN (`(0.0, 28.0, -44.0)`, facing South onto `tier2_north`): CHIEF ASTRONOMER'S OFFICE & CHAMBERS!
 	_build_chief_astronomer_office(root, people_root, Vector3(0.0, mesa_y, -44.0))
-	_spawn_placard(placards_root, "Mahā-Jyōtiṣa Kāryālaya", "Chief Astronomer's Office & Private Chambers", Vector3(0.0, mesa_y + 13.8, -44.0))
+	_spawn_placard(placards_root, "Mahā-Jyōtisa Kāryālaya", "Chief Astronomer's Office & Private Chambers", Vector3(0.0, mesa_y + 13.8, -44.0))
 
 	walk_audit_waypoints["tier2_north"] = Vector3(0.0, mesa_y + 0.15, -32.0)
 	walk_audit_waypoints["chief_astronomer_office"] = Vector3(0.4, mesa_y + 0.20, -43.2)
@@ -883,7 +883,7 @@ func _build_tier2_library_and_sanctuary(root: Node3D, people_root: Node3D, placa
 
 
 func _build_grand_library_wing(root: Node3D, people_root: Node3D, pos: Vector3, yaw_r: float) -> void:
-	var grp := _make_record_group(root, "sw_ephemeris_library", "Gerēṭṭu Lōṅ-Kaunṭu Bukku-Hōḷ (Grand Ephemeris Library)", "sw_library", pos, 20.0, 12.6, 10.5, 2, true)
+	var grp := _make_record_group(root, "sw_ephemeris_library", "Gerēttu Lōng-Kauntu Bukku-Hōlh (Grand Ephemeris Library)", "sw_library", pos, 20.0, 12.6, 10.5, 2, true)
 	grp.rotation.y = yaw_r
 
 	var w: float = 19.6
@@ -903,7 +903,7 @@ func _build_grand_library_wing(root: Node3D, people_root: Node3D, pos: Vector3, 
 	_add_box(grp, Vector3(6.8, h * 0.5, d * 0.5 - wt * 0.5), Vector3(6.0, h, wt), "band_brick", true)
 	_add_box(grp, Vector3(0.0, 6.2, d * 0.5 - wt * 0.5), Vector3(7.6, 3.6, wt - 0.02), "marble", true)
 	_add_box(grp, Vector3(0.0, 7.2, d * 0.5 + 0.06), Vector3(w + 0.2, 0.65, 0.18), "teal_frieze", false)
-	_spawn_sign_board(grp, "Gerēṭṭu Lōṅ-Kaunṭu Bukku-Hōḷ.", Vector3(0.0, 5.15, d * 0.5 + 0.16), 0.0)
+	_spawn_sign_board(grp, "Gerēttu Lōng-Kauntu Bukku-Hōlh.", Vector3(0.0, 5.15, d * 0.5 + 0.16), 0.0)
 	interiors.add_room_shell_trim(grp, w, d, h - 0.08, wt, 4.6, 0.0, 6, true)
 
 	# Seamless World-Metre Articulated Marble Columns flanking the wide `4.6 m` open Library Entrance + Interior Nave!
@@ -967,7 +967,7 @@ func _build_grand_library_wing(root: Node3D, people_root: Node3D, pos: Vector3, 
 
 func _build_ceremonial_sanctuary_wing(root: Node3D, people_root: Node3D, pos: Vector3, yaw_r: float = 0.0) -> void:
 	# Grand Gilded-Dome Ceremonial Sanctuary (`Siksu-Mūn Nyū-Faiyar Ṭempal`) sited on the NE Mesa Brow facing the Ringed Sovereign!
-	var grp := _make_record_group(root, "sw_ceremonial_sanctuary", "Siksu-Mūn Nyū-Faiyar Ṭempal (Sanctuary of the Six Moons)", "sw_sanctuary", pos, 18.0, 14.0, 14.5, 2, true)
+	var grp := _make_record_group(root, "sw_ceremonial_sanctuary", "Siksu-Mūn Nyū-Faiyar Tempal (Sanctuary of the Six Moons)", "sw_sanctuary", pos, 18.0, 14.0, 14.5, 2, true)
 	grp.rotation.y = yaw_r
 
 	var w: float = 17.6
@@ -987,14 +987,14 @@ func _build_ceremonial_sanctuary_wing(root: Node3D, people_root: Node3D, pos: Ve
 	_add_box(grp, Vector3(-5.9, h * 0.5, -d * 0.5 + wt * 0.5), Vector3(5.8, h, wt), "band_brick", true)
 	_add_box(grp, Vector3(5.9, h * 0.5, -d * 0.5 + wt * 0.5), Vector3(5.8, h, wt), "band_brick", true)
 	_add_box(grp, Vector3(0.0, 6.1, -d * 0.5 + wt * 0.5), Vector3(6.0, 3.4, wt - 0.02), "marble", true)
-	_spawn_sign_board(grp, "Siksu-Mūn Nyū-Faiyar Ṭempal.", Vector3(0.0, 4.95, -d * 0.5 - 0.16), PI)
+	_spawn_sign_board(grp, "Siksu-Mūn Nyū-Faiyar Tempal.", Vector3(0.0, 4.95, -d * 0.5 - 0.16), PI)
 
 	# South (`+Z`, overlooking the Forecourt!) Monumental Open Colonnaded Iwan Loggia + Three-Wheels Banners!
 	_add_box(grp, Vector3(-6.2, h * 0.5, d * 0.5 - wt * 0.5), Vector3(5.2, h, wt), "marble", true)
 	_add_box(grp, Vector3(6.2, h * 0.5, d * 0.5 - wt * 0.5), Vector3(5.2, h, wt), "marble", true)
 	_add_box(grp, Vector3(0.0, 6.5, d * 0.5 - wt * 0.5), Vector3(7.2, 2.6, wt - 0.02), "marble", true)
 	_add_box(grp, Vector3(0.0, 1.0, d * 0.5 - 0.3), Vector3(7.4, 1.05, 0.45), "marble", true) # Safe overlook balustrade!
-	_spawn_sign_board(grp, "Siksu-Mūn Nyū-Faiyar Ṭempal.", Vector3(0.0, 6.2, d * 0.5 + 0.16), 0.0)
+	_spawn_sign_board(grp, "Siksu-Mūn Nyū-Faiyar Tempal.", Vector3(0.0, 6.2, d * 0.5 + 0.16), 0.0)
 	for cx: float in [-2.4, 2.4]:
 		interiors.add_articulated_column(grp, Vector3(cx, 0.18, d * 0.5 - 0.3), 0.30, 5.0, "marble", true)
 	interiors.build_three_wheels_banner(grp, Vector3(-6.2, 2.8, d * 0.5 + 0.16), 0.0, 1.35)
@@ -1154,7 +1154,7 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 			_add_box(bay_node, Vector3(0.0, 4.18, pz_f + 0.02), Vector3(3.66, 0.08, 0.62), "brass", false)
 			_add_box(bay_node, Vector3(0.0, 0.055, pz_f), Vector3(3.98, 0.05, 0.64), "marble_warm", false)
 			if bi == 0:
-				_spawn_sign_board(bay_node, "Gerēṭṭu Raunḍu Vanḍiraru Hōḷ.", Vector3(0.0, 5.2, wall_thick * 0.5 + 0.14), 0.0)
+				_spawn_sign_board(bay_node, "Gerēttu Raundu Vandiraru Hōlh.", Vector3(0.0, 5.2, wall_thick * 0.5 + 0.14), 0.0)
 			_spawn_lantern(bay_node, Vector3(-2.45, 4.35, wall_thick * 0.5 + 0.32), true)
 			_spawn_lantern(bay_node, Vector3(2.45, 4.35, wall_thick * 0.5 + 0.32), false)
 			_spawn_spire_wash_light(bay_node, Vector3(0.0, 9.8, wall_thick * 0.5 + 2.4), 2.05, 22.0)
@@ -1591,7 +1591,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 			_add_box(tbay, Vector3(0.0, 2.74, 0.16), Vector3(1.94, 0.06, 0.42), "brass", false)
 			_add_box(tbay, Vector3(0.0, 0.025, 0.14), Vector3(2.10, 0.05, 0.44), "marble_warm", false)
 			if ti_r == 0:
-				_spawn_sign_board(tbay, "Raja-Ai Greṭṭu Observaru.", Vector3(0.0, 3.32, tamb_wt * 0.5 + 0.14), 0.0)
+				_spawn_sign_board(tbay, "Raja-Ai Grettu Observaru.", Vector3(0.0, 3.32, tamb_wt * 0.5 + 0.14), 0.0)
 				_spawn_lantern(tbay, Vector3(-1.35, 2.15, tamb_wt * 0.5 + 0.18), true)
 				_spawn_lantern(tbay, Vector3(1.35, 2.15, tamb_wt * 0.5 + 0.18), false)
 			_register_portal_door(grp, "summit_dome_door_%d" % ti_r, "Raja's Eye Summit Observatory Portal", tdir * (tamb_rmid + 0.14) + Vector3(0.0, 24.35, 0.0), ta, 1.84, 2.74, "glazed")
@@ -2059,7 +2059,7 @@ func _build_clean_waterfall_spillways(root: Node3D) -> void:
 	_add_box(kund, Vector3(2.6, 0.35, 4.4), Vector3(3.4, 0.85, 0.85), "marble", true)
 	# Carved spillway lip (`z = +4.6 -> world z = 103.1`) where the contact spring spills `2.45 m` into the valley brook!
 	_add_box(kund, Vector3(0.0, 0.02, 4.5), Vector3(2.8, 0.24, 1.1), "brass_dark", false)
-	_spawn_sign_board(kund, "Sikai-Vachchu Spriṅ Kunḍu.", Vector3(0.0, 2.35, -3.32), 0.0)
+	_spawn_sign_board(kund, "Sikai-Vachchu Spring Kundu.", Vector3(0.0, 2.35, -3.32), 0.0)
 
 
 # ---------------------------------------------------------------------------
@@ -3708,7 +3708,7 @@ func _build_chief_astronomer_office(root: Node3D, people_root: Node3D, pos: Vect
 	var grp := _make_record_group(
 		root,
 		"sw_chief_astronomer_office",
-		"Mahā-Jyōtiṣa Kāryālaya — Chief Astronomer's Office & Chambers",
+		"Mahā-Jyōtisa Kāryālaya — Chief Astronomer's Office & Chambers",
 		"sw_chief_office",
 		pos,
 		w,
@@ -3776,7 +3776,7 @@ func _build_chief_astronomer_office(root: Node3D, people_root: Node3D, pos: Vect
 	interiors._torus(grp, Vector3(1.75, fy2 + 1.24, 6.85), 0.16, 0.20, "brass", Vector3(0.35, 0.0, 0.0))
 
 	# Canonical Jamtokku Architrave Plaque mounted on sunlit Balcony Fascia (`z = 7.56`)
-	_spawn_sign_board(grp, "Mahā-Jyōtiṣa Kāryālaya.", Vector3(0.0, 5.32, 7.56), 0.0)
+	_spawn_sign_board(grp, "Mahā-Jyōtisa Kāryālaya.", Vector3(0.0, 5.32, 7.56), 0.0)
 
 	# Exterior Corner Quoins, Mid-Story Belt Course, Teal Ceramic Friezes & 2-Story Windows
 	for qx: float in [-1.0, 1.0]:
@@ -3876,7 +3876,7 @@ func _build_terrace_ground_print_shop(root: Node3D, pos: Vector3) -> void:
 	var grp := _make_record_group(
 		root,
 		"sw_almanac_print_shop",
-		"Raja-Pañcāṅga Mudraṇa-Śālā — Royal Almanac Print Shop",
+		"Raja-Panycāngga Mudhrana-Shālā — Royal Almanac Print Shop",
 		"sw_print_shop",
 		pos,
 		w,
@@ -3912,7 +3912,7 @@ func _build_terrace_ground_print_shop(root: Node3D, pos: Vector3) -> void:
 		_add_box(grp, Vector3(wx_p, 2.85, d * 0.5 + 0.05), Vector3(3.0, 1.95, 0.08), "lit_window", false)
 		_add_box(grp, Vector3(wx_p, 1.82, d * 0.5 + 0.16), Vector3(3.4, 0.14, 0.30), "marble_warm", false)
 	_add_box(grp, Vector3(0.0, h - 0.56, d * 0.5 + 0.05), Vector3(w + 0.16, 0.36, 0.14), "teal_frieze", false)
-	_spawn_sign_board(grp, "Raja-Pañcāṅga Mudraṇa-Śālā.", Vector3(0.0, 4.78, d * 0.5 + 0.16), 0.0)
+	_spawn_sign_board(grp, "Raja-Panycāngga Mudhrana-Shālā.", Vector3(0.0, 4.78, d * 0.5 + 0.16), 0.0)
 	_register_portal_door(grp, "almanac_print_shop_door", "Royal Almanac Print Shop", Vector3(0.0, fy, d * 0.5 - wt * 0.5), 0.0, 3.40, 3.80)
 	interiors.add_room_shell_trim(grp, w, d, h - 0.40, wt, 3.4, 0.0, 5, true)
 

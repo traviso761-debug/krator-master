@@ -1225,7 +1225,7 @@ def main() -> None:
         "note": (
             "The Andarū ('the wanderers' — LORE.md §6.17, biomes/throne/NOTES.md, biomes/rheolith/PLAN.md §6.3, "
             "openworld/TRADE-GEMINI.md): pastoralist ash-nomads, sulfur/brimstone/silver/gold rift-delvers, "
-            "pyre-thistle & wild Ranj gatherers, šrūt-skinni fumarole augurs, and bioluminescent chitin cagebulb "
+            "pyre-thistle & wild Ranj gatherers, shrūt-skinni fumarole augurs, and bioluminescent chitin cagebulb "
             "lantern-guides roaming The Throne's south-east ash-plumes and rheolith grabens (surface kin to the "
             "Chichani and subterranean Zeijani; 10 symmetric M+F 1K PBR tiers)."
         ),

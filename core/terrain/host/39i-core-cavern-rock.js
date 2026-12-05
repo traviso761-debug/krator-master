@@ -1,5 +1,5 @@
 // ================================================================= CORE HOST — cavern: a rock material for carved pages (KCAVERN.rockMaterial)  [web]
-// Lifted 2026-11-17 from Lāiṭwāl's page (settlements/lightwall 90l lwRockLayer) for every page that draws a KCAVERN's rock
+// Lifted 2026-11-17 from Lāitwāl's page (settlements/lightwall 90l lwRockLayer) for every page that draws a KCAVERN's rock
 // (kits/tungang's Glazier sheet asked for it: KNOWN_ISSUES.md "the Glaziers' rock has no texture"). The rock drawRock makes
 // (39e) carries its occlusion, or the page's own tint, as vertex colours; this dresses it in a library rock set through core/
 // terrain's ground shader (43-core-ground.js KGROUND.hook: hex tiling, the distance scale, triplanar on the steep, the far

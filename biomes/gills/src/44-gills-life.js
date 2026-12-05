@@ -43,12 +43,12 @@ var GILLS=(function(){
  const K=(o)=>Object.assign({temperature:'polar',aridity:'arid',koppen:['ET','EF','Dsc'],alien:true,breath:true},o);
  G.HARVEST={
   pipe:HV('none',[],false,'A dead pipe (Bhon Phlū) is a ferromanganese crust: manganese and rare earths on the White, iron and cobalt on the Red (kits/resources, owed).'),
-  collar:HV('none',[],true,'Lung salt (Lãg Solṭ), scraped from a charged collar at the end of the in-breath; cut at the out-breath it is the sulphide, Bhlo-Solṭ.'),
+  collar:HV('none',[],true,'Lung salt (Lãg Solt), scraped from a charged collar at the end of the in-breath; cut at the out-breath it is the sulphide, Bhlo-Solt.'),
   bellows:HV('none',[],false,'The membrane traps spores and dust on its underside.'),
   fringe:HV('none',[],false,'Dye: the White fringe gives a pale orange, the Red a dark red.'),
   lamp:HV('none',[],false,'Glows faint and blue on the in-breath only (the owner, 2026-11-02).'),
   dewmat:HV('none',[],false,'Crusts with the mist\'s lime every morning.'),
-  saltcup:HV('none',['the breath-water (Bhlo-wāṭar), drinkable on the White'],false,'Fills with condensate on the out-breath and holds it through the day.'),
+  saltcup:HV('none',['the breath-water (Bhlo-wātar), drinkable on the White'],false,'Fills with condensate on the out-breath and holds it through the day.'),
   whitewood:HV('fuel (poor)',[],false,'Caps crusted with the mist\'s minerals.'),
   rollbead:HV('none',['tide beads, roasted'],false,'A seed body the breath rolls out and back.')};
  G.SPECIES=[
@@ -63,7 +63,7 @@ var GILLS=(function(){
   {key:'rollbead',name:'Tide bead',kind:'seed',where:'the meadows and the lips; drifted in every gill\'s floor',tags:K({harvest:G.HARVEST.rollbead})}];
  G.PLANTS={dewmat:G.SPECIES[5],saltcup:G.SPECIES[6],rollbead:G.SPECIES[8]};
  G.byKey=k=>G.SPECIES.find(S=>S.key===k)||null;
- G.NAMES={gill:'Gīl',white:'Wāiṭ Gīl',red:'Reḍ Gīl',out:'Bhlo',in:'Suq',nod:'Noḍ',pipe:'Phlū',dead:'Bhon Phlū',field:'Phlū-phīlḍ',salt:'Lãg Solṭ',collar:'Qolar',water:'Bhlo-wāṭar',alph:'Ālph-bi Bhlo',candle:'Qãḍal',thin:'Thin Yīr'};
+ G.NAMES={gill:'Gīl',white:'Wāit Gīl',red:'Red Gīl',out:'Bhlo',in:'Suq',nod:'Nod',pipe:'Phlū',dead:'Bhon Phlū',field:'Phlū-phīld',salt:'Lãg Solt',collar:'Qolar',water:'Bhlo-wātar',alph:'Ālph-bi Bhlo',candle:'Qãdal',thin:'Thin Yīr'};
  // ---- the swarm (section 6): a gill's place, bearing, length and age are hashes
  const H=(...a)=>KRAND.stream(KRAND.hash(...a));
  G.layout=function(o){const c=o.centre,n=o.n==null?8:o.n,dead=o.dead==null?2:o.dead,seed=o.seed==null?0x6111:o.seed,b=o.band,a=o.arc||[0,TAU],

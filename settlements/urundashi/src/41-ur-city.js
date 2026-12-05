@@ -148,8 +148,8 @@ var UR_CITY = (function () {
   };
 
   var GATE_NAMES = {
-    'u-': 'Bābu ʾAmāru (West Highway Gate)',
-    'u+': 'Bābu al-Šarq (East Historian & Iziz Gate)',
+    'u-': 'Bābu \'Amāru (West Highway Gate)',
+    'u+': 'Bābu al-Sharq (East Historian & Iziz Gate)',
     'v-': 'Bābu Yāmu (North Silver-Water Gate)',
     'v+': 'Bābu Dubnu (South Stud & Ordeal Gate)'
   };
@@ -409,13 +409,13 @@ var UR_CITY = (function () {
       /* A. NW 4th-Regiment Keep (Qappu al-Fursan — "Horsemen of the Steppe", cells [0,0], [1,0], [0,1], [1,1]) */
       addC(0, 0, -14, -12, 'sm_citadel_keep',      0, crossYaw, true, 45, null, 'Qappu al-Fursān (4th Regiment Keep)');
       addC(0, 0,  16,  14, 'sm_armoury',           0, crossYaw, true, 16, null, '4th-Regiment Cavalry Arsenal');
-      addC(1, 0, -14, -10, 'sm_diwan_hall',        0, crossYaw, true, 24, null, 'Dīwān of Ṣōrun-Dubnu');
-      addC(1, 0,  16,  12, 'sm_kattu_chancery',    0, faceYaw,  true, 18, null, 'Šumaru-Kattu Chancery & Longsong Book Archive');
+      addC(1, 0, -14, -10, 'sm_diwan_hall',        0, crossYaw, true, 24, null, 'Dīwān of Sōrun-Dubnu');
+      addC(1, 0,  16,  12, 'sm_kattu_chancery',    0, faceYaw,  true, 18, null, 'Shumaru-Kattu Chancery & Longsong Book Archive');
       addC(0, 1, -14, -10, 'sm_regiment_barracks', 0, faceYaw,  true, 55, null, 'Horsemen of the Steppe Barracks W');
       addC(0, 1,  15,  12, 'sm_ordeal_yard',       0, faceYaw,  true, 20, null, '4th-Regiment Cavalry & Cadet Muster Yard');
       addC(1, 1, -14, -10, 'sm_state_granary',     0, crossYaw, true, 10, null, 'Iqtaʿ Wool, Cheese & Grain Tithe Granary');
       addC(1, 1,  15,  12, 'sm_captain_bayt',      0, crossYaw, true, 22, null, 'Bayt of the 4th-Regiment Amir');
-      addC(2, 0,   0,  -8, 'sm_giant_sword_hall',  0, crossYaw, true, 22, null, 'Gēdu-šu Free Giant Cavalry Hall');
+      addC(2, 0,   0,  -8, 'sm_giant_sword_hall',  0, crossYaw, true, 22, null, 'Gēdu-shu Free Giant Cavalry Hall');
 
       /* B. Central Crossroads Bazaar, Mother Qubbas & Doriyan Mirror Memorial (cells [2,2], [2,1], [3,1], [3,2], [2,3]) */
       addC(2, 2, -20, -18, 'sm_sabil_shrine',      0, crossYaw, true,  6, null, 'Sabil al-Rikāb Crossroads Fountain Shrine');
@@ -425,7 +425,7 @@ var UR_CITY = (function () {
       addC(2, 1,  16,   8, 'sm_regiment_qubba',    1, crossYaw, true, 10, null, 'Qubbat al-Dubnu (Star-Carved Waqf Mausoleum)');
       addC(3, 1, -14,  -8, 'sm_doriyan_stele',     0, crossYaw, true,  6, null, 'Eastern Nazāru Mirror-Spiral Stele (-1)');
       addC(3, 1,  15,  12, 'sm_bimaristan',        0, faceYaw,  true, 18, null, 'Steppe Regiment Bimaristan (Iziz Medicine Ward)');
-      addC(3, 2, -15, -10, 'sm_hammam',            0, faceYaw,  true, 10, null, 'Ḥammām al-Šarq');
+      addC(3, 2, -15, -10, 'sm_hammam',            0, faceYaw,  true, 10, null, 'Hammām al-Sharq');
       addC(3, 2,  16,  12, 'sm_cistern_hall',      0, faceYaw,  true,  6, null, 'Vaulted Snowmelt Cistern Hall');
       addC(2, 3, -15,  -8, 'sm_regiment_qubba',    0, crossYaw, true,  8, null, 'South Avenue Spiral Qubba');
       addC(2, 3,  16,  10, 'sm_brewery_teahouse',  0, crossYaw, true, 10, null, 'Caravan Samovar & Boza House');
@@ -441,9 +441,9 @@ var UR_CITY = (function () {
       addC(1, 4,  15,  12, 'sm_saltpeter_works',   0, crossYaw, true,  8, 'urundashi.powder',      'Eastern Ordnance & Black-Powder Mill');
 
       /* D. NE & SE Hearth, Wool-Kilim & Cheese Guild Anchors (cells [3,0], [4,0], [4,2], [3,3], [4,4]) */
-      addC(3, 0,   0,   6, 'sm_sword_villa',       0, crossYaw, true, 14, null, 'Silver-Water Gate Muqṭaʿ Villa');
+      addC(3, 0,   0,   6, 'sm_sword_villa',       0, crossYaw, true, 14, null, 'Silver-Water Gate Muqtaʿ Villa');
       addC(4, 0,   0,   8, 'sm_regiment_qubba',    1, crossYaw, true,  8, null, 'NE Bastion Star-Carved Qubba');
-      addC(4, 2, -12,  -8, 'sm_weaver_dyer',       0, faceYaw,  true, 10, null, 'Ṣōrun-Dubnu Highland Wool & Kilim Looms');
+      addC(4, 2, -12,  -8, 'sm_weaver_dyer',       0, faceYaw,  true, 10, null, 'Sōrun-Dubnu Highland Wool & Kilim Looms');
       addC(3, 3,  12,   8, 'sm_bakery',            0, crossYaw, false, 8, null, 'Steppe Emmer & Flatbread Ovens');
       addC(4, 4, -10,  -8, 'sm_butcher',           0, faceYaw,  false, 8, null, 'Aged Sheep-Cheese & Mutton Cellars');
 
@@ -652,7 +652,7 @@ var UR_CITY = (function () {
       'stud', 0.42,
       [
         { cls: 'highway', pts: [[sGate.x, sGate.z + 28], [20, 395], [-10, 545], [-60, 700]], tag: 'Dubnosriba & Ordeal Supply Road' },
-        { cls: 'main', pts: [[-225, 415], [20, 410], [225, 405]], tag: 'Rabaḍ al-Dubnu Stud & Distillery Terrace' },
+        { cls: 'main', pts: [[-225, 415], [20, 410], [225, 405]], tag: 'Rabad al-Dubnu Stud & Distillery Terrace' },
         { cls: 'side', pts: [[-205, 478], [185, 468]], tag: 'Mill-Race Lane' }
       ],
       [

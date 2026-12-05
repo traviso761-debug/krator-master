@@ -2,6 +2,170 @@
  "about": "KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)",
  "cases": [
   {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Netan Jesi of the Pel-lain",
+    "typed": "Netan Jesi of the Pel-lain",
+    "key": "netan jesi of the pellain",
+    "gloss": "Nathan + father: Jesse + pearl",
+    "sex": "m",
+    "given": "Netan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:1",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Galandis Sitorong-pela of the Kele-lain",
+    "typed": "Galandis Sitorong-pela of the Kele-lain",
+    "key": "galandis sitorongpela of the kelelain",
+    "gloss": "Gladys + strong + clay",
+    "sex": "f",
+    "given": "Galandis"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dona Jasitin of the Sipainda-lain",
+    "typed": "Dona Jasitin of the Sipainda-lain",
+    "key": "dona jasitin of the sipaindalain",
+    "gloss": "Donna + father: Justin + spider",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:3",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Dona Gerenggari of the Sita-lain",
+    "typed": "Dona Gerenggari of the Sita-lain",
+    "key": "dona gerenggari of the sitalain",
+    "gloss": "Donna + father: Gregory + star",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Alisan Kalbin of the Aul-lain",
+    "typed": "Alisan Kalbin of the Aul-lain",
+    "key": "alisan kalbin of the aullain",
+    "gloss": "Alison + father: Calvin + owl",
+    "sex": "f",
+    "given": "Alisan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:5",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Olip Benat of the Ton-lain",
+    "typed": "Olip Benat of the Ton-lain",
+    "key": "olip benat of the tonlain",
+    "gloss": "Olive + father: Bernard + thorn",
+    "sex": "f",
+    "given": "Olip"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Alisan Son of the Hok-lain",
+    "typed": "Alisan Son of the Hok-lain",
+    "key": "alisan son of the hoklain",
+    "gloss": "Alison + father: Sean + hawk",
+    "sex": "f",
+    "given": "Alisan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:7",
+   "opt": {
+    "rank": "bigman",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Jun Garat of the Koral-lain",
+    "typed": "Jun Garat of the Koral-lain",
+    "key": "jun garat of the korallain",
+    "gloss": "June + father: Gareth + coral",
+    "sex": "f",
+    "given": "Jun"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Josua Peter of the Sando-lain",
+    "typed": "Josua Peter of the Sando-lain",
+    "key": "josua peter of the sandolain",
+    "gloss": "Joshua + father's name + shadow",
+    "sex": "m",
+    "given": "Josua"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:9",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Bikman Jasapa Pita of the Kele-lain",
+    "typed": "Bikman Jasapa Pita of the Kele-lain",
+    "key": "bikman jasapa pita of the kelelain",
+    "gloss": "Jasper + father: Peter + clay",
+    "sex": "m",
+    "given": "Jasapa"
+   }
+  },
+  {
    "culture": "ashnomads",
    "world": 1,
    "id": "ashnomads:0",
@@ -2790,6 +2954,334 @@
    }
   },
   {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ljenërd Frangku Olivraj, of the Grasi banner",
+    "typed": "Ljenërd Frangku Olivraj, of the Grasi banner",
+    "key": "ljenerd frangku olivraj of the grasi banner",
+    "gloss": "Leonard + father: Frank + Oliver + grass",
+    "sex": "m",
+    "given": "Ljenërd"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:1",
+   "opt": {
+    "rank": "sworn"
+   },
+   "expect": {
+    "name": "Shvorna Holija Allfrëdi Rrajënaj",
+    "typed": "Shvorna Holija Allfrëdi Rrajënaj",
+    "key": "shvorna holija allfredi rrajenaj",
+    "gloss": "Holly + father: Alfred + Ryan",
+    "sex": "f",
+    "given": "Holija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:2",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Mjegëna Vjezli Martinaj, of the Ashu banner",
+    "typed": "Mjegëna Vjezli Martinaj, of the Ashu banner",
+    "key": "mjegena vjezli martinaj of the ashu banner",
+    "gloss": "Megan + father: Wesley + Martin + ash",
+    "sex": "f",
+    "given": "Mjegëna"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Neomija Trevri Lykaj",
+    "typed": "Neomija Trevri Lykaj",
+    "key": "neomija trevri lykaj",
+    "gloss": "Naomi + father: Trevor + Luke",
+    "sex": "f",
+    "given": "Neomija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:4",
+   "opt": {
+    "rank": "sworn"
+   },
+   "expect": {
+    "name": "Nethën Thiëdri Xherëldaj",
+    "typed": "Nethën Thiëdri Xherëldaj",
+    "key": "nethen thiedri xhereldaj",
+    "gloss": "Nathan + father: Theodore + Gerald",
+    "sex": "m",
+    "given": "Nethën"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:5",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Polija Edriëni Përsaj",
+    "typed": "Polija Edriëni Përsaj",
+    "key": "polija edrieni persaj",
+    "gloss": "Polly + father: Adrian + Percy",
+    "sex": "f",
+    "given": "Polija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Filip Edriëni Xhonëthënaj",
+    "typed": "Filip Edriëni Xhonëthënaj",
+    "key": "filip edrieni xhonethenaj",
+    "gloss": "Philip + father: Adrian + Jonathan",
+    "sex": "m",
+    "given": "Filip"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:7",
+   "opt": {
+    "rank": "sworn",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Shvorna Dona Kolini Rrajënaj",
+    "typed": "Shvorna Dona Kolini Rrajënaj",
+    "key": "shvorna dona kolini rrajenaj",
+    "gloss": "Donna + father: Colin + Ryan",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:8",
+   "opt": {
+    "rank": "chief",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Vira Peteri Volltraj",
+    "typed": "Vira Peteri Volltraj",
+    "key": "vira peteri volltraj",
+    "gloss": "Vera + father's name + Walter",
+    "sex": "f",
+    "given": "Vira"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kolin Garëthu Rrallfaj",
+    "typed": "Kolin Garëthu Rrallfaj",
+    "key": "kolin garethu rrallfaj",
+    "gloss": "Colin + father: Gareth + Ralph",
+    "sex": "m",
+    "given": "Kolin"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tenis Espaitara",
+    "typed": "Tenis Espaitara",
+    "key": "tenis espaitara",
+    "gloss": "Dennis + spider",
+    "sex": "m",
+    "given": "Tenis"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Imtxen Faiara",
+    "typed": "Imtxen Faiara",
+    "key": "imtxen faiara",
+    "gloss": "Imogen + fire",
+    "sex": "f",
+    "given": "Imtxen"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ampar Uinta",
+    "typed": "Ampar Uinta",
+    "key": "ampar uinta",
+    "gloss": "Amber + wind",
+    "sex": "f",
+    "given": "Ampar"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Perl Faiara",
+    "typed": "Perl Faiara",
+    "key": "perl faiara",
+    "gloss": "Pearl + fire",
+    "sex": "f",
+    "given": "Perl"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Turzi Plaka",
+    "typed": "Turzi Plaka",
+    "key": "turzi plaka",
+    "gloss": "Dorothy + black",
+    "sex": "f",
+    "given": "Turzi"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Txesi Plua",
+    "typed": "Txesi Plua",
+    "key": "txesi plua",
+    "gloss": "Jesse + blue",
+    "sex": "m",
+    "given": "Txesi"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Erreitxal Mista",
+    "typed": "Erreitxal Mista",
+    "key": "erreitxal mista",
+    "gloss": "Rachel + mist",
+    "sex": "f",
+    "given": "Erreitxal"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 2,
+   "id": "hilltalei:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Turis Silfara",
+    "typed": "Turis Silfara",
+    "key": "turis silfara",
+    "gloss": "Doris + silver",
+    "sex": "f",
+    "given": "Turis"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 3,
+   "id": "hilltalei:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Trefar Santa",
+    "typed": "Trefar Santa",
+    "key": "trefar santa",
+    "gloss": "Trevor + sand",
+    "sex": "m",
+    "given": "Trefar"
+   }
+  },
+  {
+   "culture": "hilltalei",
+   "world": 1,
+   "id": "hilltalei:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Aknis Kurala",
+    "typed": "Aknis Kurala",
+    "key": "aknis kurala",
+    "gloss": "Agnes + coral",
+    "sex": "f",
+    "given": "Aknis"
+   }
+  },
+  {
    "culture": "historians",
    "world": 1,
    "id": "historians:0",
@@ -3115,6 +3607,498 @@
     "gloss": "moon",
     "sex": null,
     "given": "Mun"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tū",
+    "typed": "Tū",
+    "key": "tu",
+    "gloss": "pearl",
+    "sex": null,
+    "given": "Tū"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sān-té",
+    "typed": "Sān-té",
+    "key": "sante",
+    "gloss": "sun + faith",
+    "sex": null,
+    "given": "Sān"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rǎ-o",
+    "typed": "Rǎ-o",
+    "key": "rao",
+    "gloss": "luck + wall",
+    "sex": null,
+    "given": "Rǎ"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trái",
+    "typed": "Trái",
+    "key": "trai",
+    "gloss": "tide",
+    "sex": null,
+    "given": "Trái"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nu",
+    "typed": "Nu",
+    "key": "nu",
+    "gloss": "mercy",
+    "sex": null,
+    "given": "Nu"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sá-à",
+    "typed": "Sá-à",
+    "key": "saa",
+    "gloss": "shadow + ash",
+    "sex": null,
+    "given": "Sá"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trái-trǎ",
+    "typed": "Trái-trǎ",
+    "key": "traitra",
+    "gloss": "tide + dusk",
+    "sex": null,
+    "given": "Trái"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 2,
+   "id": "hum_bird:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "En-rǎi",
+    "typed": "En-rǎi",
+    "key": "enrai",
+    "gloss": "ember + light",
+    "sex": "f",
+    "given": "En"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 3,
+   "id": "hum_bird:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Trōn-sē",
+    "typed": "Trōn-sē",
+    "key": "tronse",
+    "gloss": "storm + shell",
+    "sex": null,
+    "given": "Trōn"
+   }
+  },
+  {
+   "culture": "hum_bird",
+   "world": 1,
+   "id": "hum_bird:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tūn-ě",
+    "typed": "Tūn-ě",
+    "key": "tune",
+    "gloss": "fern + wave",
+    "sex": null,
+    "given": "Tūn"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Win-sī",
+    "typed": "Win-sī",
+    "key": "winsi",
+    "gloss": "wind + silver",
+    "sex": null,
+    "given": "Win"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pái-pu",
+    "typed": "Pái-pu",
+    "key": "paipu",
+    "gloss": "spider + bull",
+    "sex": null,
+    "given": "Pái"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mu-kè",
+    "typed": "Mu-kè",
+    "key": "muke",
+    "gloss": "mercy + grace",
+    "sex": null,
+    "given": "Mu"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tim-tī",
+    "typed": "Tim-tī",
+    "key": "timti",
+    "gloss": "dream + tree",
+    "sex": null,
+    "given": "Tim"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ai-tā",
+    "typed": "Ai-tā",
+    "key": "aita",
+    "gloss": "iron + star",
+    "sex": null,
+    "given": "Ai"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wo-mun",
+    "typed": "Wo-mun",
+    "key": "womun",
+    "gloss": "wall + moon",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tim-tāu",
+    "typed": "Tim-tāu",
+    "key": "timtau",
+    "gloss": "dream + tower",
+    "sex": null,
+    "given": "Tim"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 2,
+   "id": "hum_human:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ně-ko",
+    "typed": "Ně-ko",
+    "key": "neko",
+    "gloss": "snake + glory",
+    "sex": "f",
+    "given": "Ně"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 3,
+   "id": "hum_human:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Wǒ",
+    "typed": "Wǒ",
+    "key": "wo",
+    "gloss": "water",
+    "sex": null,
+    "given": "Wǒ"
+   }
+  },
+  {
+   "culture": "hum_human",
+   "world": 1,
+   "id": "hum_human:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pīn",
+    "typed": "Pīn",
+    "key": "pin",
+    "gloss": "flint",
+    "sex": null,
+    "given": "Pīn"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tong-lǎik",
+    "typed": "Tong-lǎik",
+    "key": "tonglaik",
+    "gloss": "dawn + light",
+    "sex": null,
+    "given": "Tong"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kík-we",
+    "typed": "Kík-we",
+    "key": "kikwe",
+    "gloss": "cliff + whale",
+    "sex": null,
+    "given": "Kík"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wo-pìh",
+    "typed": "Wo-pìh",
+    "key": "wopih",
+    "gloss": "wall + bridge",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lǒk-pîh",
+    "typed": "Lǒk-pîh",
+    "key": "lokpih",
+    "gloss": "road + peace",
+    "sex": null,
+    "given": "Lǒk"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Àh-tī",
+    "typed": "Àh-tī",
+    "key": "ahti",
+    "gloss": "ash + tree",
+    "sex": null,
+    "given": "Àh"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mi-khī",
+    "typed": "Mi-khī",
+    "key": "mikhi",
+    "gloss": "mill + hill",
+    "sex": null,
+    "given": "Mi"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mǒk-mung",
+    "typed": "Mǒk-mung",
+    "key": "mokmung",
+    "gloss": "smoke + moon",
+    "sex": null,
+    "given": "Mǒk"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 2,
+   "id": "hum_toad:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Pāi-tǎk",
+    "typed": "Pāi-tǎk",
+    "key": "paitak",
+    "gloss": "fire; fly + dusk",
+    "sex": "f",
+    "given": "Pāi"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 3,
+   "id": "hum_toad:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ték-ták",
+    "typed": "Ték-ták",
+    "key": "tektak",
+    "gloss": "tepui; table + stag",
+    "sex": null,
+    "given": "Ték"
+   }
+  },
+  {
+   "culture": "hum_toad",
+   "world": 1,
+   "id": "hum_toad:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tī-hók",
+    "typed": "Tī-hók",
+    "key": "tihok",
+    "gloss": "tree + salt",
+    "sex": null,
+    "given": "Tī"
    }
   },
   {
@@ -7225,12 +8209,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Miranta of Chakipunku",
-    "typed": "Miranta of Chakipunku",
-    "key": "miranta of chakipunku",
-    "gloss": "Miranda + a highland place",
+    "name": "Niumi of Chakipunku",
+    "typed": "Niumi of Chakipunku",
+    "key": "niumi of chakipunku",
+    "gloss": "Naomi + the salt-fair oasis",
     "sex": "f",
-    "given": "Miranta"
+    "given": "Niumi"
    }
   },
   {
@@ -7241,12 +8225,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Liama of Chakipunku",
-    "typed": "Liama of Chakipunku",
-    "key": "liama of chakipunku",
-    "gloss": "Liam + a highland place",
+    "name": "Layanala of Tiguantin Viejo",
+    "typed": "Layanala of Tiguantin Viejo",
+    "key": "layanala of tiguantin viejo",
+    "gloss": "Lionel + the old seat",
     "sex": "m",
-    "given": "Liama"
+    "given": "Layanala"
    }
   },
   {
@@ -7257,12 +8241,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kiti of Umapampa",
-    "typed": "Kiti of Umapampa",
-    "key": "kiti of umapampa",
-    "gloss": "Kate + a highland place",
+    "name": "Alisan of Umapampa",
+    "typed": "Alisan of Umapampa",
+    "key": "alisan of umapampa",
+    "gloss": "Alison + the sanctuary town on the puna",
     "sex": "f",
-    "given": "Kiti"
+    "given": "Alisan"
    }
   },
   {
@@ -7273,12 +8257,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sitiwan of Qoripata",
-    "typed": "Sitiwan of Qoripata",
-    "key": "sitiwan of qoripata",
-    "gloss": "Stephen + a highland place",
+    "name": "Yuarta of Qoripata",
+    "typed": "Yuarta of Qoripata",
+    "key": "yuarta of qoripata",
+    "gloss": "Stuart + the quarry path, the silver town",
     "sex": "m",
-    "given": "Sitiwan"
+    "given": "Yuarta"
    }
   },
   {
@@ -7289,12 +8273,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pilipi of Chakipunku",
-    "typed": "Pilipi of Chakipunku",
-    "key": "pilipi of chakipunku",
-    "gloss": "Philip + a highland place",
+    "name": "Qantin of Tiguantin Viejo",
+    "typed": "Qantin of Tiguantin Viejo",
+    "key": "qantin of tiguantin viejo",
+    "gloss": "Quentin + the old seat",
     "sex": "m",
-    "given": "Pilipi"
+    "given": "Qantin"
    }
   },
   {
@@ -7305,12 +8289,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Marian of Qoripata",
-    "typed": "Marian of Qoripata",
-    "key": "marian of qoripata",
-    "gloss": "Marian + a highland place",
+    "name": "Muta of Guari",
+    "typed": "Muta of Guari",
+    "key": "muta of guari",
+    "gloss": "Maud + the capital (Qori: the quarry)",
     "sex": "f",
-    "given": "Marian"
+    "given": "Muta"
    }
   },
   {
@@ -7321,12 +8305,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Iliata of Umapampa",
-    "typed": "Iliata of Umapampa",
-    "key": "iliata of umapampa",
-    "gloss": "Elliot + a highland place",
+    "name": "Yuchin of Umapampa",
+    "typed": "Yuchin of Umapampa",
+    "key": "yuchin of umapampa",
+    "gloss": "Eugene + the sanctuary town on the puna",
     "sex": "m",
-    "given": "Iliata"
+    "given": "Yuchin"
    }
   },
   {
@@ -7338,12 +8322,12 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Pilura of Umapampa",
-    "typed": "Pilura of Umapampa",
-    "key": "pilura of umapampa",
-    "gloss": "Flora + a highland place",
+    "name": "Chilian of Umapampa",
+    "typed": "Chilian of Umapampa",
+    "key": "chilian of umapampa",
+    "gloss": "Gillian + the sanctuary town on the puna",
     "sex": "f",
-    "given": "Pilura"
+    "given": "Chilian"
    }
   },
   {
@@ -7357,12 +8341,12 @@
     }
    },
    "expect": {
-    "name": "Wuran of Umapampa",
-    "typed": "Wuran of Umapampa",
-    "key": "wuran of umapampa",
-    "gloss": "Warren + a highland place",
+    "name": "Win of Umapampa",
+    "typed": "Win of Umapampa",
+    "key": "win of umapampa",
+    "gloss": "Wayne + the sanctuary town on the puna",
     "sex": "m",
-    "given": "Wuran"
+    "given": "Win"
    }
   },
   {
@@ -7373,12 +8357,12 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sapastiyan of Kallpamarca",
-    "typed": "Sapastiyan of Kallpamarca",
-    "key": "sapastiyan of kallpamarca",
-    "gloss": "Sebastian + a highland place",
+    "name": "Sayman of Kallpamarca",
+    "typed": "Sayman of Kallpamarca",
+    "key": "sayman of kallpamarca",
+    "gloss": "Simon + a highland town",
     "sex": "m",
-    "given": "Sapastiyan"
+    "given": "Sayman"
    }
   },
   {
@@ -7707,6 +8691,170 @@
     "gloss": "Beatrice + Fisher + of + Lodge Eleven",
     "sex": "f",
     "given": "Beetris"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ema Ford",
+    "typed": "Ema Ford",
+    "key": "ema ford",
+    "gloss": "Emma + Ford",
+    "sex": "f",
+    "given": "Ema"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:1",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Gladda hlev",
+    "typed": "Gladda hlev",
+    "key": "gladda hlev",
+    "gloss": "Gladys + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Gladda"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kar Grin",
+    "typed": "Kar Grin",
+    "key": "kar grin",
+    "gloss": "Caroline + Green",
+    "sex": "f",
+    "given": "Kar"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:3",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Ester hlev",
+    "typed": "Ester hlev",
+    "key": "ester hlev",
+    "gloss": "Esther + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Ester"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ralf Hunt",
+    "typed": "Ralf Hunt",
+    "key": "ralf hunt",
+    "gloss": "Ralph + Hunt",
+    "sex": "m",
+    "given": "Ralf"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:5",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Ruba hlev",
+    "typed": "Ruba hlev",
+    "key": "ruba hlev",
+    "gloss": "Ruby + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Ruba"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dyna Smit",
+    "typed": "Dyna Smit",
+    "key": "dyna smit",
+    "gloss": "Dinah + Smith",
+    "sex": "f",
+    "given": "Dyna"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:7",
+   "opt": {
+    "rank": "slave",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mol hlev",
+    "typed": "Mol hlev",
+    "key": "mol hlev",
+    "gloss": "Molly + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Mol"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Gurta Brijwter",
+    "typed": "Gurta Brijwter",
+    "key": "gurta brijwter",
+    "gloss": "Gertrude + Bridgewater",
+    "sex": "f",
+    "given": "Gurta"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:9",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Burn hlev",
+    "typed": "Burn hlev",
+    "key": "burn hlev",
+    "gloss": "Bernard + slave (the Chichani word)",
+    "sex": "m",
+    "given": "Burn"
    }
   },
   {
@@ -8540,6 +9688,30 @@
    "monsters"
   ],
   [
+   "arch",
+   "archtribes"
+  ],
+  [
+   "arch-tribes",
+   "archtribes"
+  ],
+  [
+   "arch_tribes",
+   "archtribes"
+  ],
+  [
+   "archtribes",
+   "archtribes"
+  ],
+  [
+   "ash-nomads",
+   "ashnomads"
+  ],
+  [
+   "ash_nomads",
+   "ashnomads"
+  ],
+  [
    "ashnomad",
    "ashnomads"
   ],
@@ -8548,8 +9720,16 @@
    "ashnomads"
   ],
   [
+   "ausari",
+   "hilltalei"
+  ],
+  [
    "bandits",
    "matok"
+  ],
+  [
+   "beacon",
+   "orders"
   ],
   [
    "beast-rider",
@@ -8558,6 +9738,18 @@
   [
    "beast_riders",
    "riders"
+  ],
+  [
+   "bird-people",
+   "hum_bird"
+  ],
+  [
+   "birdpeople",
+   "hum_bird"
+  ],
+  [
+   "birdperson",
+   "hum_bird"
   ],
   [
    "borunsa",
@@ -8604,6 +9796,14 @@
    "dasri"
   ],
   [
+   "desert-nomads",
+   "dasri"
+  ],
+  [
+   "desert_nomads",
+   "dasri"
+  ],
+  [
    "dilihan",
    "dilihan"
   ],
@@ -8622,6 +9822,18 @@
   [
    "dzagh-vardzi",
    "dzagh"
+  ],
+  [
+   "eastabyss",
+   "tabist"
+  ],
+  [
+   "eastern-abyssal",
+   "tabist"
+  ],
+  [
+   "eastern_abyssal",
+   "tabist"
   ],
   [
    "eternian",
@@ -8660,6 +9872,10 @@
    ""
   ],
   [
+   "geomancer",
+   "yuni"
+  ],
+  [
    "geomancers",
    "yuni"
   ],
@@ -8674,6 +9890,10 @@
   [
    "glaziers",
    "glaziers"
+  ],
+  [
+   "guari",
+   "tiguantin"
   ],
   [
    "hayrant",
@@ -8692,12 +9912,64 @@
    "highria"
   ],
   [
+   "hill-people",
+   "hillmen"
+  ],
+  [
+   "hill-talei",
+   "hilltalei"
+  ],
+  [
+   "hill_people",
+   "hillmen"
+  ],
+  [
+   "hill_talei",
+   "hilltalei"
+  ],
+  [
+   "hillmen",
+   "hillmen"
+  ],
+  [
+   "hilltalei",
+   "hilltalei"
+  ],
+  [
+   "hilmane",
+   "hillmen"
+  ],
+  [
+   "hilmanisht",
+   "hillmen"
+  ],
+  [
+   "hilmanë",
+   "hillmen"
+  ],
+  [
    "historians",
    "historians"
   ],
   [
+   "hookfleet",
+   "izani"
+  ],
+  [
    "hum",
    "hum"
+  ],
+  [
+   "hum_bird",
+   "hum_bird"
+  ],
+  [
+   "hum_human",
+   "hum_human"
+  ],
+  [
+   "hum_toad",
+   "hum_toad"
   ],
   [
    "hush_kin",
@@ -8768,6 +10040,34 @@
    "kimr"
   ],
   [
+   "korona",
+   "hum"
+  ],
+  [
+   "korona-bird",
+   "hum_bird"
+  ],
+  [
+   "korona-human",
+   "hum_human"
+  ],
+  [
+   "korona-toad",
+   "hum_toad"
+  ],
+  [
+   "korona_bird",
+   "hum_bird"
+  ],
+  [
+   "korona_human",
+   "hum_human"
+  ],
+  [
+   "korona_toad",
+   "hum_toad"
+  ],
+  [
    "kulaneva",
    "kulaneva"
   ],
@@ -8792,12 +10092,24 @@
    "lowria"
   ],
   [
+   "mantis",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "izani"
+  ],
+  [
    "marr",
    "izani"
   ],
   [
    "matok",
    "matok"
+  ],
+  [
+   "mira",
+   "izani"
   ],
   [
    "mo-veche",
@@ -8824,6 +10136,18 @@
    "nazari"
   ],
   [
+   "nomad",
+   "dasri"
+  ],
+  [
+   "ol-asi",
+   "archtribes"
+  ],
+  [
+   "olasi",
+   "archtribes"
+  ],
+  [
    "order",
    "orders"
   ],
@@ -8844,8 +10168,28 @@
    "paintedmen"
   ],
   [
+   "pirate",
+   "izani"
+  ],
+  [
+   "pirates",
+   "izani"
+  ],
+  [
+   "port-mira",
+   "izani"
+  ],
+  [
+   "port_mira",
+   "izani"
+  ],
+  [
    "post-apoc",
    ""
+  ],
+  [
+   "pylon",
+   "izani"
   ],
   [
    "qiblai",
@@ -8854,6 +10198,22 @@
   [
    "qiblai-estate",
    "xanadu"
+  ],
+  [
+   "qori",
+   "tiguantin"
+  ],
+  [
+   "reed-lake",
+   "tabist"
+  ],
+  [
+   "reed_lake",
+   "tabist"
+  ],
+  [
+   "reedlake",
+   "tabist"
   ],
   [
    "republic",
@@ -8908,6 +10268,10 @@
    "sumitoka"
   ],
   [
+   "sw-arcology",
+   "drumtorus"
+  ],
+  [
    "tabist",
    "tabist"
   ],
@@ -8944,6 +10308,22 @@
    "timpar"
   ],
   [
+   "toad-men",
+   "hum_toad"
+  ],
+  [
+   "toadman",
+   "hum_toad"
+  ],
+  [
+   "toadmen",
+   "hum_toad"
+  ],
+  [
+   "tokasi",
+   "archtribes"
+  ],
+  [
    "tungang",
    "tungang"
   ],
@@ -8960,12 +10340,32 @@
    "chichani"
   ],
   [
+   "voth-vassal",
+   "vothvassal"
+  ],
+  [
+   "voth-vassals",
+   "vothvassal"
+  ],
+  [
    "voth_arcologies",
    "drumtorus"
   ],
   [
+   "voth_vassal",
+   "vothvassal"
+  ],
+  [
+   "voth_vassals",
+   "vothvassal"
+  ],
+  [
    "vothic",
    "chichani"
+  ],
+  [
+   "vothvassal",
+   "vothvassal"
   ],
   [
    "wildcat",
@@ -9002,6 +10402,248 @@
   [
    "zeijani",
    "zeijani"
+  ]
+ ],
+ "mix": [
+  [
+   "mantis",
+   "p0",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p1",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p2",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p3",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p4",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p5",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p6",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p7",
+   "izani"
+  ],
+  [
+   "mantis",
+   "p8",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p9",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p10",
+   "dasri"
+  ],
+  [
+   "mantis",
+   "p11",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p0",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p1",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p2",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p3",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p4",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p5",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p6",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p7",
+   "dasri"
+  ],
+  [
+   "mantis-bowl",
+   "p8",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p9",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p10",
+   "izani"
+  ],
+  [
+   "mantis-bowl",
+   "p11",
+   "dasri"
+  ],
+  [
+   "pirate",
+   "p0",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p1",
+   "hykkousoi"
+  ],
+  [
+   "pirate",
+   "p2",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p3",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p4",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p5",
+   "hykkousoi"
+  ],
+  [
+   "pirate",
+   "p6",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p7",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p8",
+   "izani"
+  ],
+  [
+   "pirate",
+   "p9",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p10",
+   "islanders"
+  ],
+  [
+   "pirate",
+   "p11",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p0",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p1",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p2",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p3",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p4",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p5",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p6",
+   "hykkousoi"
+  ],
+  [
+   "pirates",
+   "p7",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p8",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p9",
+   "izani"
+  ],
+  [
+   "pirates",
+   "p10",
+   "islanders"
+  ],
+  [
+   "pirates",
+   "p11",
+   "islanders"
   ]
  ]
 }

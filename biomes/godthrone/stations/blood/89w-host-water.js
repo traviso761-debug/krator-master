@@ -27,9 +27,9 @@ const BLOOD=(function(){const mx=FALL.x,mz=marginZ(mx),rock=preH(mx,mz-1.5)+.4,f
 const QOL_DRAW=(function(){const pts=[],ws=[];for(let i=0;i<QOL.pts.length;i++){const p=QOL.pts[i];if(i>0&&Math.max(Math.abs(p[0]-TERR.cx),Math.abs(p[1]-TERR.cz))>TERR.R*1.05)break;
   const s=_qd[i];if(s<60)continue;pts.push([p[0],p[1],QOLBED(s)+.45]);ws.push(Math.max(3,2*QW(s)*.32));}
  if(pts.length<3)return null;
- const F=WATER.withLook(WATER.flow({name:'Qol Ḍrāi, the blood river',pts,width:ws,speed:1.3}),'bloodriver');
+ const F=WATER.withLook(WATER.flow({name:'Qol Drāi, the blood river',pts,width:ws,speed:1.3}),'bloodriver');
  const d=WATER.drawFlow(F,WATER.lookDraw('bloodriver','flow',{rapids:[.1,.28],metalness:.05,envMapIntensity:.35,step:6,across:2,margin:2,renderOrder:1}));
- d.mesh.userData.probeSkip=true;d.mesh.userData.inspectLabel='Qol Ḍrāi, the blood river (red with its riverweed, not its water)';
+ d.mesh.userData.probeSkip=true;d.mesh.userData.inspectLabel='Qol Drāi, the blood river (red with its riverweed, not its water)';
  const W=WATER.weed(F,{look:'bloodriver',seed:KRAND.hash(WORLD,67,0,0x3EED)}),DW=W.length?WATER.drawWeed(W,{width:.1,segs:5,sway:.14}):null;
  if(DW&&DW.mesh){DW.mesh.userData.inspectLabel='Red riverweed: a native water plant that thrives on the iron, crimson and purple in the rapids';DW.mesh.userData.probeSkip=true;}
  return{F,d,weed:W.length};})();

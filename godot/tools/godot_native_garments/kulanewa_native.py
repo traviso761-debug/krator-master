@@ -968,7 +968,7 @@ def build_kln_tier(tid: str, s: str) -> List[Dict[str, Any]]:
         out.append(compile_kln_piece(f"kln_{s}_suurgild_syndic_kalpak", "Suurgild Alderman Marten-Brimmed Velvet Kalpak & Amber Jewel", "head", [h_b, h_f, h_j], covers_hair=True))
 
         t_ent = _build_single_wall_coat(
-            f"kln_{s}_suurgild_syndic_suba", "Suurgild Marten-Trimmed Alderman Šuba, Amber Sõlg & Osakott Chain",
+            f"kln_{s}_suurgild_syndic_suba", "Suurgild Marten-Trimmed Alderman Shuba, Amber Sõlg & Osakott Chain",
             trunk_paint=p_suba, sleeve_paint=p_ind_broc, collar_paint=p_marten, belt_paint=p_paktong,
             yoke_paint=p_marten, sash_paint=p_paktong, brooch_paints=(p_paktong, p_amber), pouch_paint=p_suba,
             z_bot=core.WAIST - 0.056, flare=0.082, fur_collar=True,

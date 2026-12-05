@@ -266,7 +266,7 @@ var simSnap = AM_SIM.snapshot();
 function checkSimSnap(sn) {
   return !!(sn && sn.problems === 0 && sn.census.totalPop === 109630 &&
     sn.city && sn.citadel && sn.necropolis && sn.gisr &&
-    sn.gisr.people === 850 && sn.tequilaGloss === 'Ṣūnu-šikaru');
+    sn.gisr.people === 850 && sn.tequilaGloss === 'Sūnu-shikaru');
 }
 T.ok('AM_SIM binds KREGION.simValley + SHUMAR_TUNE live (109,630 people, 0 problems, amaro.gisr active, Sunu-sikaru gloss)',
   checkSimSnap(simSnap),

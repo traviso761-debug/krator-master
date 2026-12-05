@@ -5332,9 +5332,9 @@
     ]
    ],
    "tier_labels": {
-    "peasant_lagoon": "Hanḍu Lagoon Dyke-Tender & Sunboll Dyer",
-    "artisan_mason": "Veḷḷai-Kal Alabaster Jali & Clinker-Brick Master",
-    "almanac_factor": "Kaunṭavan Day-Keeper & Five-Wanderer Almanacker",
+    "peasant_lagoon": "Handu Lagoon Dyke-Tender & Sunboll Dyer",
+    "artisan_mason": "Vellhai-Kal Alabaster Jali & Clinker-Brick Master",
+    "almanac_factor": "Kauntavan Day-Keeper & Five-Wanderer Almanacker",
     "school_eye_optician": "Wanderer School of the Eye (Brass & Emerald Lens-Seer)",
     "school_wheel_horologer": "Wanderer School of the Thirteen-Wheel (Gear-Reckoner)",
     "oracle_attendant": "Wanderer School of the Veil & Solstice Censer-Bearer",
@@ -5347,18 +5347,18 @@
     "skywatch_royal_eye": "Royal Skywatch Astrologer of the Raja's Eye (Dual Refractor Loupes & Qiviut Star-Postin)",
     "skywatch_ephemerist": "Royal Skywatch Star-Chart Ephemerist (Fluted Kulah-Taj & Celestial Planisphere)",
     "skywatch_heliographer": "Royal Skywatch Solstice & Beacon Heliographer (Smoked-Mica Glare Visor & Sun Mirror)",
-    "astronomer_priest": "Jamṭōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
+    "astronomer_priest": "Jamtōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
     "visiting_monk_scholar": "Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)",
     "lotus_weaver": "Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper",
     "spice_merchant": "Tāmarai-āṟu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
-    "lotus_gardener": "Kuḷam Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
+    "lotus_gardener": "Kulham Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
     "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk",
     "cempu_villager": "Cempu Upland Wool-Pheran Villager",
-    "chai_wallah": "Karavan-Peṭ Chai-Wallah & Inn Hosteler",
+    "chai_wallah": "Karavan-Pet Chai-Wallah & Inn Hosteler",
     "highland_farmer": "Cempu Terrace Frostoat & Apricot Yeoman",
     "tandoor_baker": "Tandoor Bread-Baker & Windmill Miller",
-    "calamine_smith": "Birāsu Giḷāsu Calamine Brass & Lens-Kiln Smith",
-    "goldroot_apothecary": "Goḷḍu-Rūṭṭu Herbalist & Apothecary",
+    "calamine_smith": "Birāsu Gilhāsu Calamine Brass & Lens-Kiln Smith",
+    "goldroot_apothecary": "Golhdu-Rūttu Herbalist & Apothecary",
     "pass_muleteer": "Royal Jimjam Pass Convoy Drover & Woodcutter"
    },
    "outfits": {
@@ -17332,7 +17332,7 @@
   },
   {
    "id": "yonni",
-   "name": "Yonni Spear-Queens (Sfīra-Kandētæ)",
+   "name": "Yonni Spear-Queens (Sfīra-Kandētae)",
    "note": "The Twin-Born Spear-Queens of Yonni and the Scoured Hills (kits/yonni; culture 'yonni'; core/region/CROOK-RIA-SCOPE.md 3.1; Stage 8 B9, T4, 2026-11-24): an engineered reverse dimorphism (the women about 1.10 of a human, a heavier-boned martial caste; the men about 0.92) and nine births in ten identical twins. A proposal: a broad coastal range, the martial build drawn a little strong. Owed, not faked: the dimorphism itself (a people's morph is one range for both bodies: KCHAR.stranger), the twins (a crowd draws each stranger alone), and their own clothes",
    "ancestry": {
     "african": [

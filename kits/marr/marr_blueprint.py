@@ -999,7 +999,7 @@ def draw_city_masterplan():
         (36, 12, 62, "Islipa de Feri"),
         (80, 14, 70, "Guarfa de Kren"),
         (124, 12, 64, "Piar de Marchondaz"),
-        (206, 12, 56, "Landiñ de Fix"),
+        (206, 12, 56, "Landiny de Fix"),
         (272, 12, 54, "Piar de Rropa"),
     ]:
         cz = coast_z(px_m)
@@ -1826,12 +1826,12 @@ def build_navigators_guild_blueprint():
         dict(
             id='U', tier=1, R=30, rect=(-27, 27, -22, 22),
             title="Gilda de Navigadarz — Upper Storey: Ol de Chartaz & Korta de Admirol (y 6.2 to 10.8)",
-            sub="The brain of Izani navigation: the bright north-lit Master Chart Studio (Ol de Chartaz) where the Greta Charta de Rriñ (the master sea-chart of the Ring Sea) is kept and updated, the Pilot-Major's Lecture & Examination Hall, the Admiralty Prize Court, and the Guildmaster's Cabinet, wrapped in lacy New Orleans wrought-iron exterior galleries and corner bay windows.",
+            sub="The brain of Izani navigation: the bright north-lit Master Chart Studio (Ol de Chartaz) where the Greta Charta de Rriny (the master sea-chart of the Ring Sea) is kept and updated, the Pilot-Major's Lecture & Examination Hall, the Admiralty Prize Court, and the Guildmaster's Cabinet, wrapped in lacy New Orleans wrought-iron exterior galleries and corner bay windows.",
             rooms=[
                 R(1, 'Seaward Wrought-Iron Gallery & Corner Bays', 'hall', -26, -20, -18, 18, 3, 'cantilevered black cast-iron lacework gallery overlooking the harbour mouth'),
                 R(2, 'Upper Cloister Gallery', 'dome_gallery', -12, 12, -12, -9, 3, 'balustraded stone and iron gallery looking down into Korta de Kompas'),
                 R(3, 'Korta de Kompas (open below)', 'void', -9, 9, -9, 9, 0),
-                R(4, 'Master Chart Studio (Ol de Chartaz)', 'library', -12, 12, 9, 20, 4, 'continuous bay windows; long draughting tables where cartographers update the Greta Charta de Rriñ'),
+                R(4, 'Master Chart Studio (Ol de Chartaz)', 'library', -12, 12, 9, 20, 4, 'continuous bay windows; long draughting tables where cartographers update the Greta Charta de Rriny'),
                 R(5, 'Engravers\' & Copperplate Press Room', 'office', 12, 24, 14, 20, 2, 'printing harbor charts and tide tables for licensed captains'),
                 R(6, 'School of Navigation & Examination Hall', 'school', -20, -9, 6, 18, 3, 'tiered benches, celestial globes and armillary spheres where pilots are examined'),
                 R(7, 'Admiralty & Prize Court (Korta de Admirol)', 'council', -9, 12, -20, -15, 4, 'hears salvage disputes, mutinies, and prize cases; hung with red velvet and gilt anchors'),
@@ -1908,7 +1908,7 @@ def build_navigators_guild_blueprint():
         'marr_council_table': 'the Gilda de Navigadarz and merchant syndics\' table: a long mahogany boat-hull table with inlaid brass compass roses and wrought-iron scroll stretchers',
         'marr_city_banner': 'a banner of Marr: a gilt astrolabe and twin canal-bridges over wavy blue-and-white bars, bordered in Iziz orange',
         'marr_manifest_desk': 'the Harbour Excise clerk\'s sloped mahogany ledger desk with pigeonholes for ship manifests, brass bullion scales and sealing-wax braziers',
-        'marr_chart_table': 'a broad inclined mahogany draughting table for the Greta Charta de Rriñ, with brass straightedges, dividers and lead map-weights',
+        'marr_chart_table': 'a broad inclined mahogany draughting table for the Greta Charta de Rriny, with brass straightedges, dividers and lead map-weights',
         'marr_rutter_case': 'a glazed cedar-and-brass cabinet of rolled parchment sea-charts, lead-bound rutters and portolan atlases',
         'marr_globe_stand': 'a pair of floor-standing celestial and Ring Sea globes in brass meridian rings on turned mahogany tripods',
         'marr_astrolabe_bench': 'an instrument-maker\'s bench with brass astrolabes, sextants, lodestone needles and sand-glasses under test',

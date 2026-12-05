@@ -15,9 +15,9 @@ var KS_RING=(function(){
  /* THE LAKE'S VILLAGES FISH (the owner, 2026-11-16: "work on fishing villages"): seven fishing villages and the Landing (the
     barges' stop, its own quay: no dugouts, as in the tune). core/hamlet lays at most 500 (KHAMLET.POP_MAX): a bigger village is
     laid as its first 500, its census by the row */
- const lake=[['ll.sekrid','Sekriḍ',986,1588,'fishing',800],['ll.phishari','Phisharī',975,1587,'fishing',1400],['ll.kako-bagh','Kāko-Bāgh',963,1586,'fishing',1200],
-  ['ll.rid','Rīḍ',948,1589,'fishing',700],['ll.landing','The Landing',932,1600,'farming',2500],['ll.timbar','Ṭimbar',938,1606,'fishing',700],
-  ['ll.rais-teras','Rāis-Ṭeras',967,1606,'fishing',1000],['ll.kattal','Kaṭal',979,1605,'fishing',700]];
+ const lake=[['ll.sekrid','Sekrid',986,1588,'fishing',800],['ll.phishari','Phisharī',975,1587,'fishing',1400],['ll.kako-bagh','Kāko-Bāgh',963,1586,'fishing',1200],
+  ['ll.rid','Rīd',948,1589,'fishing',700],['ll.landing','The Landing',932,1600,'farming',2500],['ll.timbar','Timbar',938,1606,'fishing',700],
+  ['ll.rais-teras','Rāis-Teras',967,1606,'fishing',1000],['ll.kattal','Katal',979,1605,'fishing',700]];
  /* settlements/gihon (G1, 2026-11-22): Ōpal-Māuṭh is the town Gihon (its own page), so seven fishing villages and the Landing,
     which grows to 2,500 (laid here as its first 500, as every big village is; Gihon's G3 lays it in full on its piers) */
  /* a lake hamlet on the town's own shore, 3 km down the south shore (one of the lake's ~25 hamlets of 150-240, which the tune holds

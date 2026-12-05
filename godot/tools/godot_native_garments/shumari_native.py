@@ -138,27 +138,27 @@ SHM_TIERS: List[List[Any]] = [
 ]
 
 SHM_TIER_LABELS: Dict[str, str] = {
-    "amir_diwan":           "Amir of the Dīwān (-šu S1 Regimental Commander)",
-    "qubba_warden":         "Qubba Hall-of-Blades Shrine Warden (-šu S1)",
-    "doriyan_mirror_guard": "Dōriyan Mirror-Keeper (-šu S3 Suṭōn Scarp Mourner)",
-    "blade_master_s1":      "Amaro Crucible-Steel Blade-Master (-šu S1)",
-    "steppe_faris_s4":      "Urundashi Steppe Mule-Archer Faris (-šu S4)",
-    "siru_marine_s5":       "Šīru-Yāmu Nickel-Lake Boarding Guard (-šu S5)",
-    "gedu_shu_guard_2arm":  "Gēdu-šu Naturalized Giant Mamluk Guard (2-Arm, S2)",
-    "gedu_shu_guard_4arm":  "Gēdu-šu Heavy Four-Armed Giant Mamluk Guard (4-Arm, S1/S2)",
-    "urudiru_initiate":     "Ṭirānu-ko Winter Ordeal Cadet (-ko S6 Urudīru Climb)",
+    "amir_diwan":           "Amir of the Dīwān (-shu S1 Regimental Commander)",
+    "qubba_warden":         "Qubba Hall-of-Blades Shrine Warden (-shu S1)",
+    "doriyan_mirror_guard": "Dōriyan Mirror-Keeper (-shu S3 Sutōn Scarp Mourner)",
+    "blade_master_s1":      "Amaro Crucible-Steel Blade-Master (-shu S1)",
+    "steppe_faris_s4":      "Urundashi Steppe Mule-Archer Faris (-shu S4)",
+    "siru_marine_s5":       "Shīru-Yāmu Nickel-Lake Boarding Guard (-shu S5)",
+    "gedu_shu_guard_2arm":  "Gēdu-shu Naturalized Giant Mamluk Guard (2-Arm, S2)",
+    "gedu_shu_guard_4arm":  "Gēdu-shu Heavy Four-Armed Giant Mamluk Guard (4-Arm, S1/S2)",
+    "urudiru_initiate":     "Tirānu-ko Winter Ordeal Cadet (-ko S6 Urudīru Climb)",
     "nazaru_sapper":        "Nazāru-ko Escaped Vothic Scarp Probationer (-ko S3)",
     "nitre_miner_s6":       "Saltpeter & Pine-Charcoal Corvée Probationer (-ko S6/S2)",
     "gedu_ko_probationer":  "Gēdu-ko Giant Ordeal Probationer (-ko S2/S6)",
     "amaro_burgher":        "Amaro Canyon-Lip Guild Citizen (-ra S1)",
-    "sunu_distiller":       "Ṣūnu-šikaru Apricot-Aloe Stoneware Distiller (-ra L0)",
+    "sunu_distiller":       "Sūnu-shikaru Apricot-Aloe Stoneware Distiller (-ra L0)",
     "ablaq_mason":          "Basalt Ablaq & Ishigaki Rampart Mason (-ra S1/S3)",
     "madder_weaver_s3":     "Qirmiz-Wādī Cave-Madder Kilim Weaver & Potter (-ra S3)",
-    "siru_boatman_s5":      "Šīru-Yāmu Nickel-Ore Bargeman (-ra S5)",
+    "siru_boatman_s5":      "Shīru-Yāmu Nickel-Ore Bargeman (-ra S5)",
     "yayla_shepherd_s4":    "Yayla Highland Flock-Drover & Salt-Boiler (-ra S4)",
     "wikala_factor":        "Wikala Caravanserai Outlander Factor (-no L3 Gate)",
     "greenstep_drover":     "Greenstep Foreign Mule-Train Drover (-no L3/S4)",
-    "hero_amir_al_shubaru": "Supreme Marshal Amir al-Šubaru (Flagship -šu Hero)",
+    "hero_amir_al_shubaru": "Supreme Marshal Amir al-Shubaru (Flagship -shu Hero)",
     "hero_urudiru_master":  "Master of the Urudīru Winter Ordeal (Flagship S6 Hero)",
 }
 
@@ -1169,7 +1169,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_shamshir_tachi", m1,
         [mat_watered_steel, mat_kattu_brass, mat_urushi_crimson],
-        _meta("Watered-Steel Shamshir-Tachi", "R", "sword", "-šu Crucible Arms",
+        _meta("Watered-Steel Shamshir-Tachi", "R", "sword", "-shu Crucible Arms",
               blade=[0.10, 0.87], support=[0, -0.10, 0, 0, -0.10, 0]),
     ))
 
@@ -1190,7 +1190,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_kattu_naginata", m2,
         [mat_watered_steel, mat_kattu_brass, mat_urushi_crimson, mat_ashwood],
-        _meta("Šumaru-Kattu Watered-Steel Naginata", "R", "spear", "-šu Crucible Arms",
+        _meta("Shumaru-Kattu Watered-Steel Naginata", "R", "spear", "-shu Crucible Arms",
               blade=[0.78, 1.34], support=[0, -0.35, 0, 0, 0.55, 0]),
     ))
 
@@ -1212,7 +1212,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_composite_hankyu", m3,
         [mat_urushi_crimson, mat_kattu_brass, mat_hemp_cord],
-        _meta("Urundashi Asymmetrical Composite Hankyu Bow", "L", "bow", "-šu Crucible Arms",
+        _meta("Urundashi Asymmetrical Composite Hankyu Bow", "L", "bow", "-shu Crucible Arms",
               both=True, arrow_arm=1.65, arrow="arrow", string=[0.0, 0.78, -0.10, 0.0, -0.62, -0.10]),
     ))
 
@@ -1226,7 +1226,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_boarding_hook_spear", m4,
         [mat_watered_steel, mat_pig_iron, mat_ashwood],
-        _meta("Šīru-Yāmu Nickel-Steel Lake Hook-Spear", "R", "spear", "Šīru-Yāmu Lake Arms",
+        _meta("Shīru-Yāmu Nickel-Steel Lake Hook-Spear", "R", "spear", "Shīru-Yāmu Lake Arms",
               blade=[0.85, 1.22], support=[0, -0.35, 0, 0, 0.60, 0]),
     ))
 
@@ -1247,7 +1247,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_gedu_nodachi", m5,
         [mat_watered_steel, mat_kattu_brass, mat_urushi_crimson],
-        _meta("Gēdu-šu Giant Watered-Steel Nodachi", "R", "sword", "Gēdu-šu Giant Arms",
+        _meta("Gēdu-shu Giant Watered-Steel Nodachi", "R", "sword", "Gēdu-shu Giant Arms",
               blade=[0.16, 1.25], support=[0, -0.28, 0, 0, 0.08, 0]),
     ))
 
@@ -1289,7 +1289,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_stoneware_spirit_flask", m8,
         [mat_stoneware, mat_hemp_cord],
-        _meta("Ṣūnu-šikaru Iron-Glazed Stoneware Spirit Flask", "L", "tool", "L0 Hearth-Commons Gear",
+        _meta("Sūnu-shikaru Iron-Glazed Stoneware Spirit Flask", "L", "tool", "L0 Hearth-Commons Gear",
               grip="wide", upright=[0, 1, 0]),
     ))
 
@@ -1306,7 +1306,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_urushi_sipar", m9,
         [mat_urushi_crimson, mat_kattu_brass],
-        _meta("Crimson Urushi & Brass-Boss Mamluk Sipar Shield", "L", "shield", "-šu Crucible Arms",
+        _meta("Crimson Urushi & Brass-Boss Mamluk Sipar Shield", "L", "shield", "-shu Crucible Arms",
               slot="shield", low_turn=90),
     ))
 
@@ -1317,7 +1317,7 @@ def build_shumari_props() -> List[Dict[str, Any]]:
     props.append(gnat.export_native_prop_glb(
         "msh_shumari_ablaq_buckler", m10,
         [mat_ablaq_basalt, mat_kattu_brass, mat_watered_steel],
-        _meta("Ablaq Basalt-and-Brass Steel Buckler", "L", "shield", "-šu Crucible Arms",
+        _meta("Ablaq Basalt-and-Brass Steel Buckler", "L", "shield", "-shu Crucible Arms",
               slot="shield", low_turn=90),
     ))
 
@@ -1526,7 +1526,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
 
     # Tiers 7 & 8: Giant-gauge Gēdu-šu watered-steel kabuto
     entries.append(_compile(
-        f"shm_{sex}_gedu_kabuto_kula", "Giant-Gauge Watered-Steel Gēdu-šu Kabuto w/ Notched-Blade Crest", "head",
+        f"shm_{sex}_gedu_kabuto_kula", "Giant-Gauge Watered-Steel Gēdu-shu Kabuto w/ Notched-Blade Crest", "head",
         _build_kula_kabuto_helm(f"shm_{sex}_gedu_kabuto_kula", p_steel, p_urushi, p_gold, pbr_watered, pbr_urushi, has_nasal=True, maedate_height=0.058),
         covers_hair=True,
     ))
@@ -1608,7 +1608,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
         buckle_paint=p_gold, sode_paint=p_urushi, chest_boss_paint=p_steel,
         trunk_pbr=pbr_ablaq_silk, sleeve_pbr=pbr_tiraz, shawl_pbr=pbr_urushi, sash_pbr=pbr_tiraz, sode_pbr=pbr_urushi,
     )
-    entries.append(_compile(f"shm_{sex}_amir_jinbaori_khalat", "Ablaq Brocade Jinbaori over Crimson -šu Tiraz Khalat & Chahar-Aina", "torso", t1_pts))
+    entries.append(_compile(f"shm_{sex}_amir_jinbaori_khalat", "Ablaq Brocade Jinbaori over Crimson -shu Tiraz Khalat & Chahar-Aina", "torso", t1_pts))
 
     # T2: `qubba_kozane_coat`
     p_shrine_ivory = P("shm_ablaq_ivory", 0.04, [B("bottom", 0.0, 0.16, "shm_spiral_pos", "shm_kattu_gold", "shm_ablaq_ivory", 0.20)], fabric="cloth.silk")
@@ -1623,7 +1623,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
         f"shm_{sex}_doriyan_mourning_lamellar", p_impactite, P("shm_ablaq_basalt", 0.05, [B("bottom", 0.0, 0.14, "shm_spiral_neg", "shm_mourning_silver", "shm_ablaq_basalt", 0.18)], fabric=WOOL),
         p_mourning_silver, pbr_doriyan, sode_paint=p_impactite, sash_paint=p_tiraz_crimson, sash_pbr=pbr_tiraz, chahar_aina=False,
     )
-    entries.append(_compile(f"shm_{sex}_doriyan_mourning_lamellar", "Soot-Blackened Impactite Mourning Lamellar w/ -1 Silver Spirals & -šu Bar", "torso", t3_pts))
+    entries.append(_compile(f"shm_{sex}_doriyan_mourning_lamellar", "Soot-Blackened Impactite Mourning Lamellar w/ -1 Silver Spirals & -shu Bar", "torso", t3_pts))
 
     # T4: `shumari_mail_kozane_vest`
     p_mail_steel = P("shm_watered_steel", 0.04, fabric="armor.mail.hamata")
@@ -1653,21 +1653,21 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
         trunk_pbr={"metallic": 0.86, "roughness": 0.34, "pattern": "shumari/shamshir-watered-steel", "pat_albedo_mix": 0.45},
         sleeve_pbr=pbr_tiraz, shawl_pbr=pbr_urushi, sash_pbr=pbr_tiraz,
     )
-    entries.append(_compile(f"shm_{sex}_siru_scale_brigandine", "Nickel-Steel & Oiled-Leather Šīru-Yāmu Scale Brigandine", "torso", t6_pts))
+    entries.append(_compile(f"shm_{sex}_siru_scale_brigandine", "Nickel-Steel & Oiled-Leather Shīru-Yāmu Scale Brigandine", "torso", t6_pts))
 
     # T7: `gedu_kozane_cuirass_2a` (`arms: 2`)
     t7_pts, torso_hosts["t7"] = _kozane_cuirass_kit(
         f"shm_{sex}_gedu_kozane_cuirass_2a", p_urushi, p_ablaq_silk, p_gold, pbr_urushi,
         sleeve_pbr=pbr_ablaq_silk, sode_paint=p_urushi, sash_paint=p_tiraz_crimson, sash_pbr=pbr_tiraz, arms=2,
     )
-    entries.append(_compile(f"shm_{sex}_gedu_kozane_cuirass_2a", "Gēdu-šu Giant Crimson-Urushi & Basalt Kozane Cuirass (2-Arm)", "torso", t7_pts, arms=2))
+    entries.append(_compile(f"shm_{sex}_gedu_kozane_cuirass_2a", "Gēdu-shu Giant Crimson-Urushi & Basalt Kozane Cuirass (2-Arm)", "torso", t7_pts, arms=2))
 
     # T8: `gedu_kozane_cuirass_4a` (`arms: 4` -> emits `.sleeves2.glb` + `.sleeves2.gshapes.bin`!)
     t8_pts, torso_hosts["t8"] = _kozane_cuirass_kit(
         f"shm_{sex}_gedu_kozane_cuirass_4a", p_urushi, p_tiraz_crimson, p_gold, pbr_urushi,
         sleeve_pbr=pbr_tiraz, sode_paint=p_urushi, sash_paint=p_ablaq_silk, sash_pbr=pbr_ablaq_silk, arms=4,
     )
-    entries.append(_compile(f"shm_{sex}_gedu_kozane_cuirass_4a", "Gēdu-šu Four-Armed Giant Urushi-and-Brass Mirror Cuirass (4-Arm)", "torso", t8_pts, arms=4))
+    entries.append(_compile(f"shm_{sex}_gedu_kozane_cuirass_4a", "Gēdu-shu Four-Armed Giant Urushi-and-Brass Mirror Cuirass (4-Arm)", "torso", t8_pts, arms=4))
 
     # T9: `ko_ordeal_mino_coat` (`-ko` STRICT ZERO CRIMSON!)
     t9_pts, torso_hosts["t9"] = _torso_surcoat_kit(
@@ -1732,7 +1732,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
         f"shm_{sex}_siru_oiled_smock", p_ra_oiled_slate, p_ra_sedge, p_ra_oiled_slate, p_rawhide,
         z_bot=core.CROTCH - 0.08, flare=0.048, shawl_paint=p_ra_sedge, buckle_paint=p_pig_iron,
     )
-    entries.append(_compile(f"shm_{sex}_siru_oiled_smock", "Greased-Wool Slate-Blue Šīru-Yāmu Bargeman Smock", "torso", t17_pts))
+    entries.append(_compile(f"shm_{sex}_siru_oiled_smock", "Greased-Wool Slate-Blue Shīru-Yāmu Bargeman Smock", "torso", t17_pts))
 
     # T18: `yayla_kepenek_mantle`
     t18_pts, torso_hosts["t18"] = _torso_surcoat_kit(
@@ -1774,7 +1774,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
     _set_pbr(pelt_yoke, fur="pelt", roughness=0.86)
     t22_pts.append(pelt_yoke)
     torso_hosts["t22"].append(pelt_yoke)
-    entries.append(_compile(f"shm_{sex}_hero_ordeal_panoply", "White Highland Pelt & Ablaq Lamellar Coat w/ Crimson -šu Trial-Master Sash", "torso", t22_pts))
+    entries.append(_compile(f"shm_{sex}_hero_ordeal_panoply", "White Highland Pelt & Ablaq Lamellar Coat w/ Crimson -shu Trial-Master Sash", "torso", t22_pts))
 
     # -------------------------------------------------------------------------------------------------------
     # GLOVES / BRACERS / CUFFS (17 unique `shm_{s}_*` gloves pieces across all 22 tiers)
@@ -1789,7 +1789,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
                             _shm_armored_gauntlets(f"shm_{sex}_faris_yugake_gloves", p_urushi, p_rawhide, knuckle_paint=p_gold, pbr=pbr_urushi)))
     entries.append(_compile(f"shm_{sex}_siru_oiled_bracers", "Oiled-Leather & Nickel-Stud Boarding Wrist-Guards", "gloves",
                             _shm_cuff_bracers(f"shm_{sex}_siru_oiled_bracers", p_oxhide, pbr={"roughness": 0.48})))
-    entries.append(_compile(f"shm_{sex}_gedu_shu_vambraces", "Giant-Gauge Crimson Urushi & Brass -šu Vambraces", "gloves",
+    entries.append(_compile(f"shm_{sex}_gedu_shu_vambraces", "Giant-Gauge Crimson Urushi & Brass -shu Vambraces", "gloves",
                             _shm_armored_gauntlets(f"shm_{sex}_gedu_shu_vambraces", p_urushi, p_oxhide, knuckle_paint=p_gold, pbr=pbr_urushi)))
     # `-ko` strict zero-crimson wraps/mitts
     entries.append(_compile(f"shm_{sex}_ko_hemp_wrist_wraps", "Raw Hemp & Sheep-Felt Ordeal Climb Wrist-Wraps", "gloves",
@@ -1837,7 +1837,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
     entries.append(_compile(f"shm_{sex}_siru_shu_deck_hakama", "Oiled-Wool Lake-Guard Cropped Hakama Breeches", "legs",
                             _shm_hakama_or_shalwar(f"shm_{sex}_siru_shu_deck_hakama", P("shm_ra_indigo", 0.04, [B("bottom", 0.0, 0.12, "shumari_sumaru_tiraz", "shm_kattu_gold", "shm_urushi_crimson", 0.18)], fabric="cloth.canvas.oiled"), pleated=True, bag=0.016), legged=True))
 
-    entries.append(_compile(f"shm_{sex}_gedu_hakama_braccae", "Heavy Pleated Basalt-Wool Gēdu-šu Giant Hakama", "legs",
+    entries.append(_compile(f"shm_{sex}_gedu_hakama_braccae", "Heavy Pleated Basalt-Wool Gēdu-shu Giant Hakama", "legs",
                             _shm_hakama_or_shalwar(f"shm_{sex}_gedu_hakama_braccae", p_amir_hakama, pleated=True, bag=0.022), legged=True))
 
     # `-ko` & work trousers (STRICT ZERO CRIMSON!)
@@ -1880,10 +1880,10 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
     entries.append(_compile(f"shm_{sex}_shumari_crampon_boots", "Iron-Cleated Rawhide Gorge & Urudīru Ice-Step Crampon Boots", "feet",
                             _shm_boots(f"shm_{sex}_shumari_crampon_boots", p_pig_iron, p_oxhide, cuff_paint=p_rawhide, top=0.36)))
 
-    entries.append(_compile(f"shm_{sex}_siru_reed_deck_boots", "Pitch-Sealed Calf-High Šīru-Yāmu Lake Deck Boots", "feet",
+    entries.append(_compile(f"shm_{sex}_siru_reed_deck_boots", "Pitch-Sealed Calf-High Shīru-Yāmu Lake Deck Boots", "feet",
                             _shm_boots(f"shm_{sex}_siru_reed_deck_boots", p_oxhide, p_ra_oiled_slate, cuff_paint=p_rawhide, top=0.38)))
 
-    entries.append(_compile(f"shm_{sex}_gedu_iron_shod_boots", "Hobnailed Gēdu-šu Giant Mamluk March-Boots w/ Steel Shin-Splints", "feet",
+    entries.append(_compile(f"shm_{sex}_gedu_iron_shod_boots", "Hobnailed Gēdu-shu Giant Mamluk March-Boots w/ Steel Shin-Splints", "feet",
                             _shm_boots(f"shm_{sex}_gedu_iron_shod_boots", p_pig_iron, p_steel, cuff_paint=p_urushi, top=0.44, pbr=pbr_watered)))
 
     entries.append(_compile(f"shm_{sex}_gedu_ko_climb_boots", "Heavy Rawhide-and-Iron Gēdu-ko Giant Climbing Boots", "feet",
@@ -1932,14 +1932,14 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
         entries.append(_compile(gid, label, "back", [*pads, *_lock_dorsal(sub_pts)]))
 
     # T1–T8 `-šu` Dorsal Standards, Shrine Reliquaries & Quivers
-    _compile_back_sashimono(f"shm_{sex}_amir_diwan_sashimono", "Dīwān Crimson-and-Gold Šumaru-Kattu Sashimono Standard", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t1")
+    _compile_back_sashimono(f"shm_{sex}_amir_diwan_sashimono", "Dīwān Crimson-and-Gold Shumaru-Kattu Sashimono Standard", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t1")
     _compile_back_pack(f"shm_{sex}_qubba_blade_reliquary", "Lacquer Shrine Blade-Register Case & +1 Spiral Seal", p_urushi, p_ablaq_silk, p_tiraz_crimson, "t2", extra_seal_p=p_gold)
     _compile_back_sashimono(f"shm_{sex}_doriyan_mourning_banner", "Dōriyan Soot-Black & Silver -1 Mourning-Spiral Sashimono", p_impactite, p_mourning_silver, p_impactite, pbr_doriyan, "t3")
     _compile_back_pack(f"shm_{sex}_s1_whetstone_scabbard_rig", "Crucible Sword-Master Scabbard & Nickel-Oil Whetstone Case", p_oxhide, p_urushi, p_ablaq_silk, "t4", box_sz=(0.18, 0.28, 0.09), extra_seal_p=p_gold)
     _compile_back_sashimono(f"shm_{sex}_faris_sashimono_quiver", "Urundashi Lacquered Hankyu Quiver & Regimental Sashimono", p_rawhide, p_gold, p_tiraz_crimson, pbr_tiraz, "t5", extra_quiver=True)
     _compile_back_pack(f"shm_{sex}_siru_marine_grapnel_pack", "Oiled-Hide Lake Boarding Rope-Coil & Urushi Signal Tube", p_oxhide, p_ra_oiled_slate, p_urushi, "t6")
-    _compile_back_sashimono(f"shm_{sex}_gedu_shu_sashimono_2a", "Gēdu-šu Giant Regimental Kattu Sashimono & Nodachi Case", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t7")
-    _compile_back_sashimono(f"shm_{sex}_gedu_shu_twin_sashimono_4a", "Gēdu-šu Four-Armed Heavy Twin-Mast Kattu Sashimono Standards", p_urushi, p_gold, p_ablaq_silk, pbr_ablaq_silk, "t8", twin=True)
+    _compile_back_sashimono(f"shm_{sex}_gedu_shu_sashimono_2a", "Gēdu-shu Giant Regimental Kattu Sashimono & Nodachi Case", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t7")
+    _compile_back_sashimono(f"shm_{sex}_gedu_shu_twin_sashimono_4a", "Gēdu-shu Four-Armed Heavy Twin-Mast Kattu Sashimono Standards", p_urushi, p_gold, p_ablaq_silk, pbr_ablaq_silk, "t8", twin=True)
 
     # T9–T12 `-ko` Probationer Packs (STRICT ZERO CRIMSON!)
     _compile_back_pack(f"shm_{sex}_ko_urudiru_snow_pack", "Undyed Reed-and-Felt Urudīru Winter Ordeal Climb Pack", p_ko_oat, p_ko_ecru, p_ko_basalt, "t9")
@@ -1949,7 +1949,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
 
     # T13–T18 `-ra` Hearth-Commons Dorsal Gear
     _compile_back_pack(f"shm_{sex}_ra_amaro_ledger_satchel", "Ablaq-Trimmed Leather Canyon-Guild Ledger Satchel", p_oxhide, p_ra_ablaq_haori, p_ra_apricot, "t13", box_sz=(0.19, 0.23, 0.09), extra_seal_p=p_copper)
-    _compile_back_pack(f"shm_{sex}_ra_sunu_stoneware_rack", "Cushioned Stoneware Ṣūnu-šikaru Spirit-Jar Carrier", p_rawhide, p_stoneware_p, p_ra_apricot, "t14", extra_seal_p=p_copper)
+    _compile_back_pack(f"shm_{sex}_ra_sunu_stoneware_rack", "Cushioned Stoneware Sūnu-shikaru Spirit-Jar Carrier", p_rawhide, p_stoneware_p, p_ra_apricot, "t14", extra_seal_p=p_copper)
     _compile_back_pack(f"shm_{sex}_ra_mason_ishigaki_hod", "Travertine & Basalt Mason Plumb-Square & Chisel Hod", p_rawhide, p_ra_ecru_canvas, p_ko_basalt, "t15")
     _compile_back_pack(f"shm_{sex}_ra_qirmiz_loom_skeins", "Qirmiz-Wādī Cave-Madder Wool Skein & Kilim Loom-Roll", p_ra_indigo, p_ra_kilim, p_ra_apricot, "t16")
     _compile_back_pack(f"shm_{sex}_siru_barge_net_creel", "Pitch-Sealed Lake-Sedge Ore-Sample & Net Creel", p_ra_sedge, p_ra_sedge, p_ra_oiled_slate, "t17")
@@ -1960,7 +1960,7 @@ def _build_shumari_for_sex(sex: str) -> List[Dict[str, Any]]:
     _compile_back_pack(f"shm_{sex}_no_drover_pannier_rig", "Greenstep Mule-Train Pannier w/ Saffron Gate-Tally & Lead Bābu Tag", p_rawhide, p_ko_oat, p_no_saffron_tally, "t20", extra_seal_p=p_babu_lead)
 
     # T21–T22 Flagship Hero Dorsal Standards
-    _compile_back_sashimono(f"shm_{sex}_hero_kattu_sashimono", "Grand Twin-Mast Supreme Marshal Šumaru-Kattu War-Standard", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t21", twin=True)
+    _compile_back_sashimono(f"shm_{sex}_hero_kattu_sashimono", "Grand Twin-Mast Supreme Marshal Shumaru-Kattu War-Standard", p_urushi, p_gold, p_tiraz_crimson, pbr_tiraz, "t21", twin=True)
     _compile_back_pack(f"shm_{sex}_hero_urudiru_wolf_mantle", "Highland White-Pelt Trial-Master Dorsal Mantle & Ordeal Standard", p_ra_fleece, p_ablaq_silk, p_ra_fleece, "t22", fur_roll=True, extra_seal_p=p_gold)
 
     return entries
@@ -2217,9 +2217,9 @@ def build_shumari_peoples_entry() -> Dict[str, Any]:
             "Kingdom of Shumar (~109,630 pop; +3,162 m Dsb canyon-bench; LORE.md §6.23): Bahri/Burji Mamluk "
             "Egypt & Syria + Kars/Ani Armenian basalt-and-travertine ablaq × Sengoku/Edo Japanese castle-town "
             "martial meritocracy (zero coal, zero blown silica glass, zero Mesopotamian ziggurats). Strict four-suffix "
-            "sumptuary dress across -šu Sword-Caste Mamluks, -ko Urudīru winter Ordeal cadets & Nazāru/nitre "
+            "sumptuary dress across -shu Sword-Caste Mamluks, -ko Urudīru winter Ordeal cadets & Nazāru/nitre "
             "probationers, -ra Hearth-Commons guilds, -no saffron-sashed Wikala outlanders, and naturalized "
-            "2-armed & 4-armed Gēdu-šu Giant Mamluks (22 symmetric M+F tiers; shumari_native.py)."
+            "2-armed & 4-armed Gēdu-shu Giant Mamluks (22 symmetric M+F tiers; shumari_native.py)."
         ),
         "ancestry": {
             "african": [0.06, 0.22],

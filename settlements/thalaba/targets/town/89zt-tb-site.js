@@ -176,7 +176,7 @@ const TB_DALAB=[tbCivic('dalab_healers','dalab',5,1,.5,.3,TB_FW,{name:'The Dalab
 // the road warden's watch house at Briḍj (PLAN.md section 3; Thalaba's own piece, src/89t1-tb-pieces.js; no toll: the owner), on
 // the expedition road at the gorge's mouth 10 km north, west of the road (the leat runs 16 m east of it), its door on the road
 {const z=-10150,D=VERN.defs.tb_watchhouse,x=tbLineX(TB_EXPED,z)-20;
- if(D)TB_PLACE.push({key:'tb_watchhouse',x,z,ry:TB_FE,o:{v:0,y:tbFoot(x,z,D.w,D.d,TB_FE)},kind:'warden',id:'warden:bridj',w:D.w,h:tbD(D.h,10),name:'The road warden\'s watch house at Briḍj'});}
+ if(D)TB_PLACE.push({key:'tb_watchhouse',x,z,ry:TB_FE,o:{v:0,y:tbFoot(x,z,D.w,D.d,TB_FE)},kind:'warden',id:'warden:bridj',w:D.w,h:tbD(D.h,10),name:'The road warden\'s watch house at Bridj'});}
 
 // ---------------------------------------------------------------- the fields (PLAN.md section 3): the Siṭēps' terraces north of the
 // spring line, on the treads, each a crop or fallow; the Bēnch's fields east and south of the town, tilled, in crop, fallow or

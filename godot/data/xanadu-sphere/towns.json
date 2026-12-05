@@ -184,7 +184,7 @@
   },
   {
    "id": "slaitwal0001",
-   "name": "Lāiṭwāl",
+   "name": "Lāitwāl",
    "kind": "town",
    "pin_px": [
     1028.0,
@@ -409,7 +409,7 @@
   },
   {
    "id": "sviridian001",
-   "name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+   "name": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
    "kind": "monastery",
    "pin_px": [
     962.0,
@@ -1013,7 +1013,7 @@
   },
   {
    "id": "soldthalaba1",
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "kind": "lake-town",
    "pin_px": [
     860.0,

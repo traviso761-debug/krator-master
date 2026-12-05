@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "old-thalaba",
- "name": "Ōlḍ-Thalaba (the fishing village left on Thalaba's shore)",
+ "name": "Ōld-Thalaba (the fishing village left on Thalaba's shore)",
  "site": "soldthalaba1",
  "pin_px": [
   860,
   1496
  ],
  "page": "settlements/xanadu-lake",
- "note": "Ōlḍ-Thalaba (the fishing village left on Thalaba's shore)'s ground (settlements/xanadu-lake, its spec and fit): the page's xlH('old-thalaba', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Ōld-Thalaba (the fishing village left on Thalaba's shore)'s ground (settlements/xanadu-lake, its spec and fit): the page's xlH('old-thalaba', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

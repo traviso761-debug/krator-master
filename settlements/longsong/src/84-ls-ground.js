@@ -87,5 +87,5 @@ _mark('ground');
 
 // ---------------------------------------------------------------- the water's records (core/water draws it: 89w-ls-water.js)
 REGISTER({name:LS.POND.name,cls:'feature',kind:'pond',key:'longsong_pond',x:LS.POND.x,z:LS.POND.z,y:LS.POND.y-4,r:LS.POND.r+2,h:10});
-REGISTER({name:'The Longsong stream (Lõsõ-bi Siṭrīm, the scale model\'s r105)',cls:'feature',kind:'river',key:'longsong_stream',x:0,z:BRIDGE.z,y:BRIDGE.water-4,r:60,h:12});
+REGISTER({name:'The Longsong stream (Lõsõ-bi Sitrīm, the scale model\'s r105)',cls:'feature',kind:'river',key:'longsong_stream',x:0,z:BRIDGE.z,y:BRIDGE.water-4,r:60,h:12});
 FANS.forEach((F,i)=>REGISTER({name:'A gravel fan the stream left (raked by the wind)',cls:'feature',kind:'flats',key:'longsong_fan_'+i,x:F.x,z:F.z,y:terrainH(F.x,F.z)-4,r:F.rx,h:14}));

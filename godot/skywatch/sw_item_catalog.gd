@@ -31,7 +31,7 @@ const ITEM_SPECS: Dictionary = {
 		"tint": Color(0.88, 0.82, 0.66),
 	},
 	"salt": {
-		"label": "Uppu-Mēṭu Evaporite Salt",
+		"label": "Uppu-Mētu Evaporite Salt",
 		"cat": "reagent_food",
 		"origin": "Royal Subsidy (Dam-Bench)",
 		"unit_kg": 10.0,
@@ -46,7 +46,7 @@ const ITEM_SPECS: Dictionary = {
 		"tint": Color(0.95, 0.94, 0.92),
 	},
 	"tea_leaves": {
-		"label": "Kuḷir-Kuppam Dried Tea & Cardamom",
+		"label": "Kulhir-Kuppam Dried Tea & Cardamom",
 		"cat": "reagent_food",
 		"origin": "Royal Subsidy (Foothills)",
 		"unit_kg": 6.0,
@@ -332,7 +332,7 @@ const ITEM_SPECS: Dictionary = {
 		"tint": Color(0.92, 0.54, 0.20),
 	},
 	"goldroot": {
-		"label": "Alpine Goḷḍu-Rūṭṭu Herb",
+		"label": "Alpine Golhdu-Rūttu Herb",
 		"cat": "raw_herb",
 		"origin": "Local (West Herb Terraces)",
 		"unit_kg": 4.0,
@@ -381,7 +381,7 @@ const ITEM_SPECS: Dictionary = {
 		"tint": Color(0.86, 0.64, 0.34),
 	},
 	"spiced_chai": {
-		"label": "Jamṭōkku Spiced Masala Chai",
+		"label": "Jamtōkku Spiced Masala Chai",
 		"cat": "specialty_food",
 		"origin": "Local (Chai Karavan Hausu)",
 		"unit_kg": 5.0,
@@ -414,7 +414,7 @@ const ITEM_SPECS: Dictionary = {
 	"poultice": {
 		"label": "Goldroot Mountain Poultice",
 		"cat": "upkeep_good",
-		"origin": "Local (Goḷḍu-Rūṭṭu Apothecary)",
+		"origin": "Local (Golhdu-Rūttu Apothecary)",
 		"unit_kg": 3.5,
 		"density_kg_m3": 1080.0, # 3.24 L / stoneware salve jar
 		"price_t": 4.6,
@@ -474,7 +474,7 @@ const ITEM_SPECS: Dictionary = {
 		"tint": Color(0.86, 0.88, 0.92),
 	},
 	"rupees": {
-		"label": "Jamṭōkku Crown Rupees (12 Rp = 1 Talent)",
+		"label": "Jamtōkku Crown Rupees (12 Rp = 1 Talent)",
 		"cat": "currency",
 		"origin": "Raja's Royal Subsidy Payroll",
 		"unit_kg": 0.012,

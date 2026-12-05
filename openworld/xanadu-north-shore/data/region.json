@@ -67,7 +67,7 @@
     "area_km2": 784
    },
    {
-    "name": "site Ōlḍ-Thalaba (soldthalaba1)",
+    "name": "site Ōld-Thalaba (soldthalaba1)",
     "points_px": [
      [
       857.0,
@@ -375,7 +375,7 @@
     "area_km2": 190
    },
    {
-    "name": "corridor Māuṭh - Ōlḍ-Thalaba",
+    "name": "corridor Māuṭh - Ōld-Thalaba",
     "points_px": [
      [
       851.3936609374092,
@@ -397,7 +397,7 @@
     "area_km2": 165
    },
    {
-    "name": "corridor Ōlḍ-Thalaba - Ḍāiyar",
+    "name": "corridor Ōld-Thalaba - Ḍāiyar",
     "points_px": [
      [
       859.0715233091147,
@@ -2923,7 +2923,7 @@
    "notes": "Moved 2026-11-16 (the owner: \"we can move thalaba to the mouth of godshearth and put a new village on the lake in its place\") from 825,1481 to the bench at 1,450-1,700 m where Godshearth's spillway gorge opens (biomes/godshearth/PLAN.md); a town of ~2,400. Its old shore is Old Thalaba's."
   },
   {
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "type": "village",
    "doc": "soldthalaba1",
    "px": 860,
@@ -3169,7 +3169,7 @@
   },
   {
    "id": "soldthalaba1",
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "type": "village",
    "culture": "xanadu",
    "px": 860,
@@ -3305,7 +3305,7 @@
     "ref": "shvo49k0y2"
    },
    {
-    "name": "site Ōlḍ-Thalaba (soldthalaba1)",
+    "name": "site Ōld-Thalaba (soldthalaba1)",
     "kind": "site",
     "ref": "soldthalaba1"
    },
@@ -3375,12 +3375,12 @@
     "ref": "spher0north1-sxanmouth01"
    },
    {
-    "name": "corridor Māuṭh - Ōlḍ-Thalaba",
+    "name": "corridor Māuṭh - Ōld-Thalaba",
     "kind": "corridor",
     "ref": "sxanmouth01-soldthalaba1"
    },
    {
-    "name": "corridor Ōlḍ-Thalaba - Ḍāiyar",
+    "name": "corridor Ōld-Thalaba - Ḍāiyar",
     "kind": "corridor",
     "ref": "soldthalaba1-sxandyer01"
    },

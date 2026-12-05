@@ -84,7 +84,7 @@ static func build_canonical_world() -> KSimWorldPolities:
 	strongbow.suzerain_id = "xanadu_sultanate"
 	w.attach_governance("strongbow", "TRIBAL_CONFEDERACY")
 
-	var lightwall := w._add("lightwall", "Lāiṭwāl (Opal Valley Sinter Guilds)", "settlement", "xanadu", 14200.0)
+	var lightwall := w._add("lightwall", "Lāitwāl (Opal Valley Sinter Guilds)", "settlement", "xanadu", 14200.0)
 	lightwall.suzerain_id = "xanadu_sultanate"
 	w.attach_governance("lightwall", "FREE_TOWN_COUNCIL")
 

@@ -1,5 +1,5 @@
 extends "res://xanadu/xa_scene_base.gd"
-## Lāiṭwāl, the Light Wall — Opal Valley Two-Halves Town (`res://lightwall.tscn`, R2).
+## Lāitwāl, the Light Wall — Opal Valley Two-Halves Town (`res://lightwall.tscn`, R2).
 ## Canonical `settlements/lightwall/PLAN.md` (`px 1028, 1653`, pop 5,000, Sinter Lake +1,290 m):
 ## Upper Fault Scarp Glazier moonglass wall (`tungang.glb`), Lower Bench Xanadui & Assay Hall
 ## (`xanadu.glb` + world-PBR Glazier Glassworks), Great Potch opal adit, and dusk glow.

@@ -219,7 +219,7 @@ const LOAD_STEPS := [
 	["materials", "Materials and textures", 0.7],
 	["terrain", "The mesa, the lake and the pass: land, water, trees", 7.0],
 	["citadel", "The Priory: the citadel, its minarets and instruments", 17.2],
-	["town", "Karavan-Peṭ: houses, stalls, walls and gates", 26.7],
+	["town", "Karavan-Pet: houses, stalls, walls and gates", 26.7],
 	["batch", "Doors hung, and the masonry gathered into batches", 2.7],
 	["crowd", "The figures the townsfolk are drawn with", 11.0],
 	["sim", "The town's people, stores, carts and caravans", 21.1],
@@ -712,7 +712,7 @@ func _register_pois_and_eyepieces() -> void:
 			"hour": 15.4,
 		},
 		{
-			"label": "[View] Karavan-Peṭ Jimjam Kit Bazaar & Tavern Avenue",
+			"label": "[View] Karavan-Pet Jimjam Kit Bazaar & Tavern Avenue",
 			"raw_name": "Caravan Town",
 			"eye": Vector3(4.5, 13.5, 274.0),
 			"target": Vector3(-8.0, 11.0, 185.0),
@@ -728,7 +728,7 @@ func _register_pois_and_eyepieces() -> void:
 			"hour": 15.6,
 		},
 		{
-			"label": "[View] Walled Karavan-Peṭ, Four Gates & Outlying Farms",
+			"label": "[View] Walled Karavan-Pet, Four Gates & Outlying Farms",
 			"raw_name": "Walled Town Overview",
 			"eye": Vector3(-168.0, 112.0, 418.0),
 			"target": Vector3(8.0, 6.0, 258.0),
@@ -760,7 +760,7 @@ func _register_pois_and_eyepieces() -> void:
 			"hour": 15.2,
 		},
 		{
-			"label": "[View] Kaunṭavan Hōḷ — Scholars' Residence (Interior)",
+			"label": "[View] Kauntavan Hōlh — Scholars' Residence (Interior)",
 			"raw_name": "Scholars Interior",
 			"eye": Vector3(-35.6, 30.45, 8.8),
 			"target": Vector3(-45.0, 30.1, 7.4),
@@ -768,7 +768,7 @@ func _register_pois_and_eyepieces() -> void:
 			"hour": 15.2,
 		},
 		{
-			"label": "[View] Grand Ephemeris Library (Jamṭōkku Frieze)",
+			"label": "[View] Grand Ephemeris Library (Jamtōkku Frieze)",
 			"raw_name": "Library Exterior",
 			"eye": Vector3(-19.2, 31.8, -15.2),
 			"target": Vector3(-27.8, 32.8, -25.4),
@@ -864,7 +864,7 @@ func _register_pois_and_eyepieces() -> void:
 			"hour": 14.8,
 		},
 		{
-			"label": "[View] South Highway Pēṭṭai Caravan Kraal",
+			"label": "[View] South Highway Pēttai Caravan Kraal",
 			"raw_name": "South Highway Kraal",
 			"eye": Vector3(24.0, 12.5, 378.0),
 			"target": Vector3(-8.0, 4.0, 355.0),
@@ -1083,7 +1083,7 @@ func _setup_ui() -> void:
 	b_prev_d.pressed.connect(func() -> void: step_calendar_days(-1.0))
 	r_alm.add_child(b_prev_d)
 
-	var b_next_d := KratorHostUI._make_btn("Day >", "Step 1 day forward in the 91-day Count (watch Vīkku & Tarṭīn orbit!)")
+	var b_next_d := KratorHostUI._make_btn("Day >", "Step 1 day forward in the 91-day Count (watch Vīkku & Thartīn orbit!)")
 	b_next_d.pressed.connect(func() -> void: step_calendar_days(1.0))
 	r_alm.add_child(b_next_d)
 
@@ -1204,11 +1204,11 @@ func _setup_reticle_overlay() -> void:
 	var target_specs: Array = [
 		["visible_moons", "Moons in View"],
 		["giant", "Giant"],
-		["day", "Ḍē (Day)"],
-		["two-day", "Ṭū-Ḍē"],
-		["four-day", "Fōr-Ḍē"],
+		["day", "Dē (Day)"],
+		["two-day", "Tū-Dē"],
+		["four-day", "Fōr-Dē"],
 		["week", "Vīkku (7d)"],
-		["thirteen", "Tarṭīn (13d)"],
+		["thirteen", "Thartīn (13d)"],
 		["companion", "Companion"],
 		["eclipse", "Sun/Eclipse"],
 	]
@@ -1231,11 +1231,11 @@ func _setup_reticle_overlay() -> void:
 
 	var planet_specs_ui: Array = [
 		["veil", "Vēlu · Veil"],
-		["rust", "Rastu & Sinḍar (Double)"],
+		["rust", "Rastu & Sindar (Double)"],
 		["crown", "Kraun · Crown"],
 		["frost", "Furostu · Frost (Ringed)"],
 		["ash", "Āshu · Ash"],
-		["wanderer", "Vanḍiraru · Wanderer"],
+		["wanderer", "Vandiraru · Wanderer"],
 	]
 	for ps_pair: Array in planet_specs_ui:
 		var pk: String = str(ps_pair[0])
@@ -1544,8 +1544,8 @@ func _populate_minimap() -> void:
 
 	# Central Spire Megastructure Tiers & Distinct Program Wings (widened generous paths!)
 	mm.add_disc(0.0, 0.0, 52.0, {"tag": "building", "name": "Tier I Residence Cloisters", "y": 4.0})
-	mm.add_disc(-33.0, 8.0, 9.5, {"tag": "arcology", "name": "Kaunṭavan Hōḷ — Scholars' Residence", "y": 4.5})
-	mm.add_disc(33.0, 10.0, 9.5, {"tag": "arcology", "name": "Gesṭu-Van Hōḷ — Visitors' Residence", "y": 4.5})
+	mm.add_disc(-33.0, 8.0, 9.5, {"tag": "arcology", "name": "Kauntavan Hōlh — Scholars' Residence", "y": 4.5})
+	mm.add_disc(33.0, 10.0, 9.5, {"tag": "arcology", "name": "Gestu-Van Hōlh — Visitors' Residence", "y": 4.5})
 	mm.add_disc(0.0, 0.0, 40.0, {"tag": "building", "name": "Tier II Library & Sanctuary Terrace", "y": 5.0})
 	mm.add_disc(-15.5, -20.0, 8.5, {"tag": "arcology", "name": "Grand Ephemeris Library", "y": 5.5})
 	mm.add_disc(0.0, 25.5, 8.5, {"tag": "arcology", "name": "Sanctuary of the Six Moons", "y": 5.5})
@@ -3089,7 +3089,7 @@ func _process(dt: float) -> void:
 				sky.sun.shadow_enabled = sun_alt > -0.02 and sky.sun.light_energy > 0.005
 				sky.sun.visible = sky.sun.light_energy > 0.001
 		if almanac_readout_lbl != null and sky != null:
-			almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
+			almanac_readout_lbl.text = "Jamtōkku Almanac: %s  |  %s" % [
 				celestial.format_jamtokku_date(sky.day, sky.hour),
 				str(moon_rep["summary"]),
 			]

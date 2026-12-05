@@ -107,7 +107,7 @@ def say(r, neg=None):
     return r['ok']
 
 
-NEG_OF = {'site': 'the region', 'landforms': 'the landforms', 'stream': 'Swīṭ', 'road': 'Thalaba road'}
+NEG_OF = {'site': 'the region', 'landforms': 'the landforms', 'stream': 'Swīt', 'road': 'Thalaba road'}
 
 
 async def run(a):

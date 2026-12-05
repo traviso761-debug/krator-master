@@ -17,11 +17,11 @@ var astrological_dates: Array = []
 
 # Canonical Jamṭōkku & English Moon Names (`LORE.md` §2 & §6.14)
 const MOON_LORE: Dictionary = {
-	"day": {"jamtokku": "Ḍē", "english": "Day", "rank": "Io-like 12h volcanic inner moon"},
-	"two-day": {"jamtokku": "Ṭū-Ḍē", "english": "Two-Day", "rank": "Mimas-like 2d grooved ice moon"},
-	"four-day": {"jamtokku": "Fōr-Ḍē", "english": "Four-Day", "rank": "4d vitriolic crimson-cloud world"},
+	"day": {"jamtokku": "Dē", "english": "Day", "rank": "Io-like 12h volcanic inner moon"},
+	"two-day": {"jamtokku": "Tū-Dē", "english": "Two-Day", "rank": "Mimas-like 2d grooved ice moon"},
+	"four-day": {"jamtokku": "Fōr-Dē", "english": "Four-Day", "rank": "4d vitriolic crimson-cloud world"},
 	"week": {"jamtokku": "Vīkku", "english": "The Week", "rank": "7d two-faced Counting Moon"},
-	"thirteen": {"jamtokku": "Tarṭīn", "english": "The Thirteen", "rank": "13d tar-sea Counting Moon"},
+	"thirteen": {"jamtokku": "Thartīn", "english": "The Thirteen", "rank": "13d tar-sea Counting Moon"},
 	"companion": {"jamtokku": "Kampaniyan", "english": "Companion", "rank": "60° Trojan birth-hour dial"},
 }
 
@@ -29,11 +29,11 @@ const MOON_LORE: Dictionary = {
 const PLANET_SPECS: Array = [
 	{"idx": 0, "key": "ash", "jamtokku": "Āshu", "english": "Ash", "a": 0.32, "e": 0.08, "i": 3.0, "R": 3400.0, "M0": 1.1, "w": 0.6, "O": 0.3, "mag_w": 0.42, "tel_r": 0.0038, "fov": 1.8, "rank": "0.32 AU scorched cratered twilight world"},
 	{"idx": 1, "key": "rust", "jamtokku": "Rastu", "english": "Rust", "a": 0.55, "e": 0.05, "i": 1.5, "R": 9500.0, "M0": 3.9, "w": 2.1, "O": 1.2, "mag_w": 0.85, "tel_r": 0.0020, "fov": 1.4, "rank": "0.55 AU super-Earth desert (14d double planet with Cinder)"},
-	{"idx": 2, "key": "cinder", "jamtokku": "Sinḍar", "english": "Cinder", "of": "rust", "a": 0.55, "e": 0.05, "i": 1.5, "R": 6100.0, "M0": 3.9, "w": 2.1, "O": 1.2, "mag_w": 0.25, "tel_r": 0.0013, "fov": 1.4, "rank": "Rust's 14d face-locked barren partner (400,000 km)"},
+	{"idx": 2, "key": "cinder", "jamtokku": "Sindar", "english": "Cinder", "of": "rust", "a": 0.55, "e": 0.05, "i": 1.5, "R": 6100.0, "M0": 3.9, "w": 2.1, "O": 1.2, "mag_w": 0.25, "tel_r": 0.0013, "fov": 1.4, "rank": "Rust's 14d face-locked barren partner (400,000 km)"},
 	{"idx": 3, "key": "veil", "jamtokku": "Vēlu", "english": "Veil", "a": 0.763, "e": 0.02, "i": 2.0, "R": 6300.0, "M0": 5.2, "w": 4.0, "O": 2.4, "mag_w": 1.45, "tel_r": 0.0052, "fov": 2.1, "rank": "0.763 AU pale-cloud Tohul garden world (brightest star)"},
 	{"idx": 4, "key": "crown", "jamtokku": "Kraun", "english": "Crown", "a": 3.40, "e": 0.05, "i": 1.2, "R": 71000.0, "M0": 2.4, "w": 5.1, "O": 3.3, "mag_w": 1.15, "tel_r": 0.0066, "fov": 2.4, "rank": "3.4 AU 2.6-Jupiter banded giant & Great Red Storm"},
 	{"idx": 5, "key": "frost", "jamtokku": "Furostu", "english": "Frost", "a": 9.00, "e": 0.03, "i": 0.8, "R": 22000.0, "M0": 4.4, "w": 1.0, "O": 5.0, "mag_w": 0.36, "tel_r": 0.0046, "fov": 2.4, "rank": "9.0 AU cyan methane-haze ice giant with faint ring"},
-	{"idx": 6, "key": "wanderer", "jamtokku": "Vanḍiraru", "english": "Wanderer", "a": 11.80, "e": 0.50, "i": 17.0, "R": 2400.0, "M0": 0.2, "w": 3.0, "O": 1.7, "mag_w": 0.08, "tel_r": 0.0034, "fov": 1.7, "rank": "5.9–17.7 AU tilted eccentric telescope world"},
+	{"idx": 6, "key": "wanderer", "jamtokku": "Vandiraru", "english": "Wanderer", "a": 11.80, "e": 0.50, "i": 17.0, "R": 2400.0, "M0": 0.2, "w": 3.0, "O": 1.7, "mag_w": 0.08, "tel_r": 0.0034, "fov": 1.7, "rank": "5.9–17.7 AU tilted eccentric telescope world"},
 ]
 const PLANET_BY_KEY: Dictionary = {
 	"ash": 0, "rust": 1, "cinder": 2, "veil": 3, "crown": 4, "frost": 5, "wanderer": 6,
@@ -419,27 +419,27 @@ func _solve_astrological_dates() -> void:
 	astrological_dates = [
 		{
 			"id": "full_concordance",
-			"label": "🌕 Gerēṭṭu Kankōrḍansu — Full Vīkku & Tarṭīn Moon-Chain",
+			"label": "🌕 Gerēttu Kankōrdansu — Full Vīkku & Thartīn Moon-Chain",
 			"short": "Full-Moons Concordance",
-			"lore": "Both Counting Moons (Vīkku & Tarṭīn) blaze Full along the Giant's rings — a Raja's Day of Concordance.",
+			"lore": "Both Counting Moons (Vīkku & Thartīn) blaze Full along the Giant's rings — a Raja's Day of Concordance.",
 			"day": fc_day,
 			"hour": fc_hour,
 			"focus": "visible_moons",
 		},
 		{
 			"id": "double_dark",
-			"label": "🌑 Ḍabal Ḍārkku · Van Sanḍē — The Double Dark (Count 1/91)",
-			"short": "Double Dark (Van Sanḍē)",
-			"lore": "Once every 91 days, Vīkku & Tarṭīn are New together while Day, Two-Day & Four-Day shine on the rings.",
+			"label": "🌑 Dabal Dārkku · Van Sandē — The Double Dark (Count 1/91)",
+			"short": "Double Dark (Van Sandē)",
+			"lore": "Once every 91 days, Vīkku & Thartīn are New together while Day, Two-Day & Four-Day shine on the rings.",
 			"day": dd_day,
 			"hour": dd_hour,
 			"focus": "visible_moons",
 		},
 		{
 			"id": "day_transit",
-			"label": "🔥 Ḍē-Kuros — Kiln-Blessed Transit (Day Across Giant)",
+			"label": "🔥 Dē-Kuros — Kiln-Blessed Transit (Day Across Giant)",
 			"short": "Day Crossing Giant",
-			"lore": "Volcanic 12h inner moon Ḍē transits directly across the sunlit face of the Ringed Sovereign.",
+			"lore": "Volcanic 12h inner moon Dē transits directly across the sunlit face of the Ringed Sovereign.",
 			"day": tr_day,
 			"hour": tr_hour,
 			"focus": "day",
@@ -455,7 +455,7 @@ func _solve_astrological_dates() -> void:
 		},
 		{
 			"id": "hidden_child",
-			"label": "🌒 Hiḍḍan Chaiḷḍu — Two-Day Grazing Giant's Limb",
+			"label": "🌒 Hiddan Chailhdu — Two-Day Grazing Giant's Limb",
 			"short": "Hidden-Child Occultation",
 			"lore": "Grooved icy Two-Day slips behind the Giant's limb — the day-keepers' omen of a keeper of secrets.",
 			"day": hc_day,
@@ -464,7 +464,7 @@ func _solve_astrological_dates() -> void:
 		},
 		{
 			"id": "total_eclipse",
-			"label": "🌘 Gerēṭṭu Saisijī — Total Solar-Giant Syzygy Eclipse",
+			"label": "🌘 Gerēttu Saisijī — Total Solar-Giant Syzygy Eclipse",
 			"short": "Total Solar Eclipse",
 			"lore": "The Sun passes directly behind the Ringed Gas Giant, igniting a golden ring-plane corona in midday sky.",
 			"day": float(ec_al["day"]),
@@ -482,7 +482,7 @@ func _solve_astrological_dates() -> void:
 		},
 		{
 			"id": "planetary_parade",
-			"label": "🪐 Sēvan-Sṭār Parēḍu — Dawn Parade of All 7 Sister Planets",
+			"label": "🪐 Sēvan-Stār Parēdu — Dawn Parade of All 7 Sister Planets",
 			"short": "7-Planet Dawn Parade",
 			"lore": "Ash, double Rust & Cinder, Veil, Crown, ringed Frost & Wanderer all shine above Skywatch's pre-dawn horizon.",
 			"day": 240.0,
@@ -491,8 +491,8 @@ func _solve_astrological_dates() -> void:
 		},
 		{
 			"id": "spring_equinox",
-			"label": "⚖️ 17 Ceppaṭampar — Equinox Watch (Day After Double Dark)",
-			"short": "17 Ceppaṭampar Equinox",
+			"label": "⚖️ 17 Ceppatampar — Equinox Watch (Day After Double Dark)",
+			"short": "17 Ceppatampar Equinox",
 			"lore": "Southern spring equinox night watch (Day 0): slender waxing crescents of the new Count.",
 			"day": 0.0,
 			"hour": 21.6,
@@ -561,8 +561,8 @@ func format_jamtokku_date(day_val: float, hour_val: float) -> String:
 	var hh: int = int(floorf(fposmod(hour_val, 24.0)))
 	var mm: int = int(floorf(fposmod(hour_val, 1.0) * 60.0))
 	return "%s · %s (Count %d/91 · %02d:%02d)" % [
-		str(d_rec.get("name", "Van Sanḍē")),
-		str(d_rec.get("text", "17 Ceppaṭampar")),
+		str(d_rec.get("name", "Van Sandē")),
+		str(d_rec.get("text", "17 Ceppatampar")),
 		int(d_rec.get("count", 1)),
 		hh,
 		mm,

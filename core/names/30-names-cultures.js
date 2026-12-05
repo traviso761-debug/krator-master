@@ -343,7 +343,7 @@ KNAMES.def({ id: 'borunsa', typed: { 'ç': 'ch', 'ş': 'sh' },  /* ı stays: the
 /* ---------- 17. Jimjam: Jamṭōkku, the birth-day, and the Maya layer  ---------- */
 KNAMES.def({ id: 'jimjam', tongue: 'Jamṭōkku', peoples: ['jimjam'], givenSlot: 'given', sexed: ['ixah'],
   /* typed: the curled letters plain, the dental ones th / dh (page t d are dental, ṭ ḍ retroflex) */
-  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng' },
+  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', 'ḷḷ': 'llh', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng' },   /* ḷḷ llh: the owner, 2026-12-04 (Veḷḷai > Vellhai) */
   lists: {
     ixah: [['Ix', "she, said ish (written x, as the Maya wrote it): the woman's mark before her name ", 'f'],
       ['Ah', "he: the man's mark before his name ", 'm']],
@@ -384,6 +384,29 @@ KNAMES.def({ id: 'hum', tongue: 'Hām', peoples: [], gendered: false,
       ['Sí', 'ship'], ['Mun', 'moon'], ['Len', 'rain'], ['Win', 'wind'], ['Káu', 'cloud'], ['Kāi', 'sky'], ['Sōn', 'song'], ['Sai', 'the giant']])
   },
   patterns: [{ w: 5, p: 'syl -syl:lower', note: 'two syllables joined, as pāi-tá is: the name a stranger is called in the Hum' },
+    { w: 1, p: 'syl', note: 'one syllable' }] });
+
+/* Korona's three speeches of the Hum (the owner, 2026-12-04; tools/names/tongues/ham.py, VARIANTS): every tone, register and vowel
+   kept, as the tune carries the meaning (LORE.md 6.18); only the consonants a throat makes change. The human speech is the base Hum;
+   the toadmen croak it from the throat (s > h, h > kh, a final nasal ng, a rising syllable ends -k, a falling one -h); the beaked
+   people pipe and trill it (no lips: p > t, m > n; h and w whistled away; l > r, t > tr). */
+KNAMES.def({ id: 'hum_human', tongue: 'Hām (human speech)', peoples: ['korona_human'], gendered: false,
+  lists: { syl: KNAMES.gen('hum_human', 'syl', KNAMES.CULTURES.hum.lists.syl) },
+  patterns: [{ w: 5, p: 'syl -syl:lower', note: 'two syllables joined: a Hum name as a human of the tepuis says it' },
+    { w: 1, p: 'syl', note: 'one syllable' }] });
+KNAMES.def({ id: 'hum_toad', tongue: 'Hām (toadman speech)', peoples: ['korona_toad'], gendered: false,
+  lists: {
+    syl: KNAMES.gen('hum_toad', 'syl', [['Hāng', 'sun'], ['Tā', 'star'], ['Wǒk', 'water'], ['Kǒk', 'gold'], ['Pāi', 'fire; fly'], ['Ték', 'tepui; table'],
+      ['Lǒk', 'road'], ['Hík', 'ship'], ['Mung', 'moon'], ['Leng', 'rain'], ['Wing', 'wind'], ['Káuk', 'cloud'], ['Kāi', 'sky'], ['Hōng', 'song'], ['Hai', 'the giant']])
+  },
+  patterns: [{ w: 5, p: 'syl -syl:lower', note: 'two syllables joined, croaked from the throat-sac (sān-lǒ > hāng-lǒk)' },
+    { w: 1, p: 'syl', note: 'one syllable' }] });
+KNAMES.def({ id: 'hum_bird', tongue: 'Hām (birdperson speech)', peoples: ['korona_bird'], gendered: false,
+  lists: {
+    syl: KNAMES.gen('hum_bird', 'syl', [['Sān', 'sun'], ['Trā', 'star'], ['Ǒ', 'water'], ['Kǒ', 'gold'], ['Tāi', 'fire; fly'], ['Tré', 'tepui; table'],
+      ['Rǒ', 'road'], ['Sí', 'ship'], ['Nun', 'moon'], ['Ren', 'rain'], ['In', 'wind'], ['Káu', 'cloud'], ['Kāi', 'sky'], ['Sōn', 'song'], ['Sai', 'the giant']])
+  },
+  patterns: [{ w: 5, p: 'syl -syl:lower', note: 'two syllables joined, piped through a bill (pāi-tá > tāi-trá)' },
     { w: 1, p: 'syl', note: 'one syllable' }] });
 
 /* ---------- 19. The Tungangs of the Rift line ---------- */

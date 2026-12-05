@@ -47,4 +47,5 @@ TABLE = [
     ('keit', 'kiti', 'Kate, the demo'), ('ro.bRt', 'rupirti', 'Robert (the demo has Rupirtu)'),
 ]
 
-OUTPUTS = [{'culture': 'tiguantin', 'slot': 'given', 'source': 'given'}]
+# superseded 2026-12-03 by Qori (tools/names/tongues/qori.py), the tongue written since: kept for its TABLE, it makes no list now
+OUTPUTS = []

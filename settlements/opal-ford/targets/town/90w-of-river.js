@@ -20,9 +20,9 @@ if(OF_WATER_ON){
   const speedAt=z=>z<R.slack[0]?2.6:z>R.slack[1]?2.4:.7+.5*Math.exp(-(z*z)/(OF.RIVER.ford.len*OF.RIVER.ford.len));   /* slack at the town, quick over the ford's shoal and in the rapids */
   const flow=(name,P)=>WATER.flow({name,pts:P,width:P.map(p=>2*ofHW(p[1])+2),speed:P.map(p=>speedAt(p[1]))});
   const Up=R.upper,lipU=Up.z+Up.len/2,footU=Up.z-Up.len/2;
-  const below=flow('the Sitār Ḍrāi (the slack reach and the rapids below the fall)',reach(footZ,OF_RIVER_NEAR[0]));
-  const above=flow('the Sitār Ḍrāi (the rapids between the falls)',reach(footU,lipZ));
-  const top=flow('the Sitār Ḍrāi (the rapids above the upper fall)',reach(OF_RIVER_NEAR[1],lipU));
+  const below=flow('the Sitār Drāi (the slack reach and the rapids below the fall)',reach(footZ,OF_RIVER_NEAR[0]));
+  const above=flow('the Sitār Drāi (the rapids between the falls)',reach(footU,lipZ));
+  const top=flow('the Sitār Drāi (the rapids above the upper fall)',reach(OF_RIVER_NEAR[1],lipU));
   const mkFall=(name,z,h,speed)=>{const c=ofRiverX(z),hw=ofHW(z);return WATER.fall({name,lip:[[c-hw,z,ofW(z)],[c+hw,z,ofW(z)]],dir:[0,-1],speed,drop:h,spread:2*hw});};
   const fall=mkFall('the bow\'s fall',lipZ,Fl.h,3.2),fallU=mkFall('the cataract\'s upper fall',lipU,Up.h,2.6);
   const lin=c=>c.clone().convertSRGBToLinear();
@@ -30,10 +30,10 @@ if(OF_WATER_ON){
   const D1=WATER.drawFlow(below,opt),D2=WATER.drawFlow(above,opt),D3=WATER.drawFlow(top,opt);
   const fo=footY=>({color:lin(new THREE.Color(0xd8ece8)),opacity:.9,rows:36,cols:8,plungeY:footY-1.5,spray:'drop',envMapIntensity:.3});
   const DF=WATER.drawFall(fall,fo(ofW(footZ))),DU=WATER.drawFall(fallU,fo(ofW(footU)));
-  for(const [m,l] of[[D1.mesh,'The Sitār Ḍrāi'],[D2.mesh,'The Sitār Ḍrāi between the falls'],[D3.mesh,'The Sitār Ḍrāi above the cataract'],[DF.mesh,'The bow\'s fall'],[DU.mesh,'The cataract\'s upper fall']])if(m){m.userData.probeSkip=true;m.userData.inspectLabel=l;}
+  for(const [m,l] of[[D1.mesh,'The Sitār Drāi'],[D2.mesh,'The Sitār Drāi between the falls'],[D3.mesh,'The Sitār Drāi above the cataract'],[DF.mesh,'The bow\'s fall'],[DU.mesh,'The cataract\'s upper fall']])if(m){m.userData.probeSkip=true;m.userData.inspectLabel=l;}
   for(const d of[DF,DU])if(d.plunge){d.plunge.userData.probeSkip=true;d.plunge.userData.inspectLabel='The plunge';}
   OF_RIVER={below,above,top,fall,fallU,drawn:!!(D1.mesh&&D2.mesh&&D3.mesh&&DF.mesh&&DU.mesh)};
- }catch(e){reportErr('Ōpal-Phōrḍ: the river on core/water: '+(e&&e.stack||e));}
+ }catch(e){reportErr('Ōpal-Phōrd: the river on core/water: '+(e&&e.stack||e));}
 }
 // ---------------------------------------------------------------- the paddies' still water (one mesh)
 (function ofPaddyWater(){if(!OF_WORKS||!OF_WORKS.paddies.length)return;const pos=[],idx=[];

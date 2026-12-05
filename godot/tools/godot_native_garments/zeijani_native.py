@@ -1199,7 +1199,7 @@ def build_zeijani_props() -> List[Dict[str, Any]]:
         ],
         {
             **cult_meta,
-            "label": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff",
+            "label": "Zeijani Raufarhólshellir Basalt & Silbaru Kiva Staff",
             "slot": "hand",
             "hand": "R",
             "grip": "fist",
@@ -1418,18 +1418,18 @@ ZEIJANI_TIER_LABELS: Dict[str, str] = {
     "zeij_tuff_mason":        "Dhelv Gallery-Hewn Tuff Quarryman & Rolling-Stone Door Wright",
     "zeij_alecap_grower":     "Dark-Bed Alecap & Bioluminescent Spore Cultivator",
     "zeij_lampwright":        "Bioluminescent Glow-Fungus Lampwright & Light-Well Tender",
-    "zeij_alecap_distiller":  "Nūru-Šaplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
-    "zeij_silbaru_smith":     "Ṣilbaru Silver/Bronze Cupellator & Obsidian Knapper",
+    "zeij_alecap_distiller":  "Nūru-Shaplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
+    "zeij_silbaru_smith":     "Silbaru Silver/Bronze Cupellator & Obsidian Knapper",
     "zeij_stone_door_guard":  "Dhelv Rolling-Stone Gate & Hub-Square Heavy Guard",
     "zeij_tube_scout":        "Braided Lava-Tube Pathfinder & CO2-Hollow Canary Sentinel",
     "zeij_kipuka_archer":     "Windward Kipuka Angel-Trumpet Poison-Archer",
-    "zeij_zeydanin_broker":   "Ze-Ṭānin Old-Stack Factor & Daylight-Veiled Merchant",
+    "zeij_zeydanin_broker":   "Ze-Tānin Old-Stack Factor & Daylight-Veiled Merchant",
     "zeij_kiva_thurifer":     "Sunken Kiva Ranj-Incense Thurifer & Cloud-Liturgist",
     "zeij_tablita_priest":    "Tablita Spirit-Priest (Hidden Ones, Lamp Mother & Serpent)",
-    "zeij_vug_oracle":        "Ṣṭār-eggim Thunderegg & Bismuth-Vug Cantor (Bīt-Ṣṭār)",
+    "zeij_vug_oracle":        "Stār-eggim Thunderegg & Bismuth-Vug Cantor (Bīt-Stār)",
     "zeij_ossuary_binder":    "Deep Catacomb Ossuary & Mummy-Shroud Keeper",
     "zeij_red_room_archon":   "Polished Oxidized-Basalt Red-Room Patrician & Elder",
-    "zeij_hero_delve_warden": "Šakkanakku of the Sealed Throat (Flagship Delve-Warden)",
+    "zeij_hero_delve_warden": "Shakkanakku of the Sealed Throat (Flagship Delve-Warden)",
 }
 
 
@@ -1688,7 +1688,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
         disc_s = _tag_pbr(_centerline_disc(f"zeij_{sex}_silbaru_disc_{idx_d}", zv_d, 0.024, p_silbaru, z5_hosts, x_off=xv_d),
                           metallic=0.95, roughness=0.20, silver_trim=True)
         z5_t_parts.append(disc_s)
-    e_z5_t = _zeij_compile(f"zeij_{sex}_smith_coat", "Crimson-Oxide Cupellation Coat w/ Stamped Ṣilbaru Bullion Discs", "torso", z5_t_parts)
+    e_z5_t = _zeij_compile(f"zeij_{sex}_smith_coat", "Crimson-Oxide Cupellation Coat w/ Stamped Silbaru Bullion Discs", "torso", z5_t_parts)
 
     e_z5_g = _zeij_compile(f"zeij_{sex}_smith_gauntlets", "Bronze-Splinted Obsidian-Knapping Foundry Gauntlets", "gloves",
                            plate_forge.forged_plate_gauntlets(f"zeij_{sex}_smith_gauntlets", p_bronze, p_copper, finger_paint=p_mat_lth, couter=False))
@@ -1704,7 +1704,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     z5_ing1, _ = _dorsal_box(f"zeij_{sex}_silbaru_ingot", z5_pm, 0.05, -0.04, 0.06, 0.14, 0.125, p_silbaru)
     z5_ing2, _ = _dorsal_box(f"zeij_{sex}_copper_ingot", z5_pm, 0.05, 0.04, 0.06, 0.14, 0.125, p_copper)
     _tag_pbr(z5_ing1, metallic=0.95, roughness=0.22)
-    e_z5_b = _zeij_compile(f"zeij_{sex}_smith_ingots", "Dorsal Ṣilbaru Silver & Copper Ingot Crucible Frame", "back",
+    e_z5_b = _zeij_compile(f"zeij_{sex}_smith_ingots", "Dorsal Silbaru Silver & Copper Ingot Crucible Frame", "back",
                            _lock_dorsal([*z5_pad, z5_cruc, z5_ing1, z5_ing2]))
 
     _add_tier("zeij_silbaru_smith", "dhelv_galleries", e_z5_h, e_z5_t, e_z5_g, e_z5_l, e_z5_f, e_z5_b,
@@ -1881,10 +1881,10 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
         z_bot=core.KNEE - 0.042, flare=0.068, shawl_paint=p_z9_turb, sash_paint=p_silbaru, buckle_paint=p_silbaru,
     )
     _tag_pbr(z9_t_parts[0], pattern="zeijani/textile-b", pat_albedo_mix=0.62, silver_trim=True)
-    e_z9_t = _zeij_compile(f"zeij_{sex}_broker_caftan", "Zey'danin Cuneiform-Bordered Crimson Caftan & Ṣilbaru Chain", "torso", z9_t_parts)
+    e_z9_t = _zeij_compile(f"zeij_{sex}_broker_caftan", "Zey'danin Cuneiform-Bordered Crimson Caftan & Silbaru Chain", "torso", z9_t_parts)
 
     p_z9_cuff = P("zeij_tuff_rose", 0.03, [B("top", 0.0, 0.25, "solid", "zeij_silbaru")], fabric="cloth.silk.slub")
-    e_z9_g = _zeij_compile(f"zeij_{sex}_broker_cuffs", "Ṣilbaru Silver Seal-Ring Broker Cuffs", "gloves",
+    e_z9_g = _zeij_compile(f"zeij_{sex}_broker_cuffs", "Silbaru Silver Seal-Ring Broker Cuffs", "gloves",
                            _tag_pbr(_zeij_cuff_wraps(f"zeij_{sex}_broker_cuffs", p_z9_cuff), silver_trim=True))
 
     p_z9_shlw = P("zeij_tuff_rose", 0.04, fabric="cloth.silk.slub")
@@ -1898,7 +1898,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     z9_cof, _ = _dorsal_box(f"zeij_{sex}_bullion_coffer", z9_pm, 0.01, 0.0, 0.22, 0.25, 0.11, P("zeij_tuff_cream", 0.03, fabric="stone.tuff.polished"))
     _tag_pbr(z9_cof, pattern="zeijani/labyrinth-relief", pat_albedo_mix=0.55)
     z9_hasp, _ = _dorsal_box(f"zeij_{sex}_coffer_lock", z9_pm, 0.01, 0.0, 0.06, 0.26, 0.122, p_bronze)
-    e_z9_b = _zeij_compile(f"zeij_{sex}_broker_strongbox", "Locked Bronze-and-Tuff Ṣilbaru Bullion Coffer", "back",
+    e_z9_b = _zeij_compile(f"zeij_{sex}_broker_strongbox", "Locked Bronze-and-Tuff Silbaru Bullion Coffer", "back",
                            _lock_dorsal([*z9_pad, z9_cof, z9_hasp]))
 
     _add_tier("zeij_zeydanin_broker", "zeydanin_quarter", e_z9_h, e_z9_t, e_z9_g, e_z9_l, e_z9_f, e_z9_b,
@@ -1977,7 +1977,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     )
     _tag_pbr(z11_t_parts[0], pattern="zeijani/frieze-spirits", pat_albedo_mix=0.68)
     _tag_pbr(z11_t_parts[4], pattern="zeijani/frieze-spirits-b", pat_albedo_mix=0.64)
-    e_z11_t = _zeij_compile(f"zeij_{sex}_tablita_mantle", "Ceremonial Frieze-Spirits Poncho & Ṣilbaru Collar", "torso", z11_t_parts)
+    e_z11_t = _zeij_compile(f"zeij_{sex}_tablita_mantle", "Ceremonial Frieze-Spirits Poncho & Silbaru Collar", "torso", z11_t_parts)
 
     p_z11_arm = P("zeij_copper", 0.03, fabric="metal.copper.mantra")
     z11_g_pts = _tag_pbr(_zeij_cuff_wraps(f"zeij_{sex}_tablita_armlets", p_z11_arm), pattern="zeijani/frieze-spirits-c", pat_albedo_mix=0.52)
@@ -2019,7 +2019,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
                      radius=0.022 if k_c == 2 else 0.017, paint=p_use, n=6, thick=0.014, rigid_joint="Head")
         _tag_pbr(cr, emissive=em_hex, emissive_energy=2.2, roughness=0.16, metallic=0.20)
         z12_crystals.append(cr)
-    e_z12_h = _zeij_compile(f"zeij_{sex}_vug_crown", "Ṣṭār-eggim Thunderegg Geode & Glowing Bismuth-Vug Crown", "head",
+    e_z12_h = _zeij_compile(f"zeij_{sex}_vug_crown", "Stār-eggim Thunderegg Geode & Glowing Bismuth-Vug Crown", "head",
                             [z12_dome, z12_brow, *z12_crystals], covers_hair=True)
 
     p_z12_robe = P("zeij_oxide_slate", 0.03, [
@@ -2035,15 +2035,15 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     z12_gem = _tag_pbr(_centerline_disc(f"zeij_{sex}_vug_chest_gem", 0.66 * core.TOP + 0.34 * core.WAIST, 0.022, p_glow_em, [*z12_hosts, *z12_gor]),
                        emissive="#72F0C0", emissive_energy=2.2, roughness=0.16)
     z12_t_parts.extend([*z12_gor, z12_gem])
-    e_z12_t = _zeij_compile(f"zeij_{sex}_vug_vestment", "Ṣilbaru Cuneiform Scripture-Gorget & Glazed-Frieze Cantor Robe", "torso", z12_t_parts)
+    e_z12_t = _zeij_compile(f"zeij_{sex}_vug_vestment", "Silbaru Cuneiform Scripture-Gorget & Glazed-Frieze Cantor Robe", "torso", z12_t_parts)
 
-    e_z12_g = _zeij_compile(f"zeij_{sex}_vug_gauntlets", "Ṣilbaru Silver Cuneiform-Stylus Cantor Gauntlets", "gloves",
+    e_z12_g = _zeij_compile(f"zeij_{sex}_vug_gauntlets", "Silbaru Silver Cuneiform-Stylus Cantor Gauntlets", "gloves",
                             _zeij_sealed_gloves(f"zeij_{sex}_vug_gauntlets", p_silbaru, p_z12_robe))
 
     z12_l_pts = _tag_pbr(_zeij_trousers(f"zeij_{sex}_vug_skirt", p_z12_robe, bag=0.018), pattern="zeijani/sky-dome", pat_albedo_mix=0.52)
     e_z12_l = _zeij_compile(f"zeij_{sex}_vug_skirt", "Twilight Sky-Dome & Cuneiform Cantor Undertunic", "legs", z12_l_pts, legged=True)
 
-    e_z12_f = _zeij_compile(f"zeij_{sex}_vug_boots", "Ṣilbaru-Trimmed Obsidian-Slate Cantor Boots", "feet",
+    e_z12_f = _zeij_compile(f"zeij_{sex}_vug_boots", "Silbaru-Trimmed Obsidian-Slate Cantor Boots", "feet",
                             _zeij_boots(f"zeij_{sex}_vug_boots", p_silbaru, p_obsidian, cuff_paint=p_silbaru))
 
     z12_pad, z12_pm = _dorsal_pad(f"zeij_{sex}_vug_shrine", p_mat_lth, host_torso=z12_hosts)
@@ -2052,7 +2052,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     z12_egg = rosette(f"zeij_{sex}_shrine_vug_core", z12_sc + np.array([0.0, 0.052, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]),
                       radius=0.056, paint=p_vug_em, n=12, thick=0.022, rigid_joint="Spine2")
     _tag_pbr(z12_egg, emissive="#72F0C0", emissive_energy=2.2, roughness=0.16)
-    e_z12_b = _zeij_compile(f"zeij_{sex}_vug_shrine", "Dorsal Miniature Ṣṭār-eggim Glowing Bismuth-Vug Shrine", "back",
+    e_z12_b = _zeij_compile(f"zeij_{sex}_vug_shrine", "Dorsal Miniature Stār-eggim Glowing Bismuth-Vug Shrine", "back",
                             _lock_dorsal([*z12_pad, z12_shr, z12_egg]))
 
     _add_tier("zeij_vug_oracle", "dhelv_kiva", e_z12_h, e_z12_t, e_z12_g, e_z12_l, e_z12_f, e_z12_b,
@@ -2114,7 +2114,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
                     radius=0.018 if k_t == 1 else 0.014, paint=P("zeij_oxide_red", 0.02, fabric="stone.obsidian"), n=8, thick=0.010, rigid_joint="Head"),
             roughness=0.16, metallic=0.18,
         ))
-    e_z14_h = _zeij_compile(f"zeij_{sex}_archon_tiara", "Lalibela Stepped Ṣilbaru Silver & Garnet Archon Crown", "head",
+    e_z14_h = _zeij_compile(f"zeij_{sex}_archon_tiara", "Lalibela Stepped Silbaru Silver & Garnet Archon Crown", "head",
                             z14_turrets, covers_hair=False)
 
     p_z14_dalm = P("zeij_oxide_red", 0.03, [
@@ -2132,7 +2132,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     z14_t_parts.append(z14_med)
     e_z14_t = _zeij_compile(f"zeij_{sex}_archon_dalmatic", "Raufarhólshellir Crimson-Violet Glazed-Beetle Archon Dalmatic", "torso", z14_t_parts)
 
-    e_z14_g = _zeij_compile(f"zeij_{sex}_archon_rings", "Ṣilbaru Silver & Amethyst Patrician Ring-Cuffs", "gloves",
+    e_z14_g = _zeij_compile(f"zeij_{sex}_archon_rings", "Silbaru Silver & Amethyst Patrician Ring-Cuffs", "gloves",
                             _tag_pbr(_zeij_cuff_wraps(f"zeij_{sex}_archon_rings", p_silbaru), metallic=0.93, roughness=0.22))
 
     p_z14_und = P("zeij_tuff_cream", 0.03, fabric="cloth.silk.slub")
@@ -2165,7 +2165,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
         brow_peak=True, brow_f=0.63, goggles_lens_paint=p_obsidian,
     )
     _tag_pbr(z15_helm_pts, relief="cuneiform_scale", metallic=0.92, roughness=0.24)
-    e_z15_h = _zeij_compile(f"zeij_{sex}_warden_helm", "Šakkanakku Mirror Tin-Bronze, Ṣilbaru & Obsidian War-Helm", "head",
+    e_z15_h = _zeij_compile(f"zeij_{sex}_warden_helm", "Shakkanakku Mirror Tin-Bronze, Silbaru & Obsidian War-Helm", "head",
                             z15_helm_pts, covers_hair=True)
 
     p_z15_slv = P("zeij_alecap_purple", 0.04, fabric="cloth.silk.slub")
@@ -2182,10 +2182,10 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
                         metallic=0.93, roughness=0.22)
     z15_pect = _tag_pbr(_centerline_disc(f"zeij_{sex}_warden_spiral_pectoral", 0.60 * core.TOP + 0.40 * core.WAIST, 0.036, p_silbaru, [z15_cuir, *z15_gor]),
                         metallic=0.96, roughness=0.16)
-    e_z15_t = _zeij_compile(f"zeij_{sex}_warden_cuirass", "Šakkanakku Mirror Tin-Bronze & Ṣilbaru Spiral-Arch Breastplate", "torso",
+    e_z15_t = _zeij_compile(f"zeij_{sex}_warden_cuirass", "Shakkanakku Mirror Tin-Bronze & Silbaru Spiral-Arch Breastplate", "torso",
                             [z15_cuir, *z15_slvs, *z15_ov, *z15_gor, *z15_paul, z15_pect])
 
-    e_z15_g = _zeij_compile(f"zeij_{sex}_warden_vambraces", "Šakkanakku Articulated Tin-Bronze & Ṣilbaru Gauntlets", "gloves",
+    e_z15_g = _zeij_compile(f"zeij_{sex}_warden_vambraces", "Shakkanakku Articulated Tin-Bronze & Silbaru Gauntlets", "gloves",
                             plate_forge.forged_plate_gauntlets(f"zeij_{sex}_warden_vambraces", p_z15_brz, p_silbaru, finger_paint=p_copper, couter=True))
 
     p_z15_kilt = P("zeij_oxide_red", 0.03, [
@@ -2195,9 +2195,9 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
         f"zeij_{sex}_warden_kilt", p_z15_kilt, p_z15_slv, metal_trim_paint=p_silbaru, with_tassets=True, tasset_paint=p_z15_brz,
     )
     _tag_pbr(z15_l_pts[len(z15_l_pts) - 7], pattern="zeijani/labyrinth-relief", pat_albedo_mix=0.62, silver_trim=True)
-    e_z15_l = _zeij_compile(f"zeij_{sex}_warden_kilt", "Šakkanakku Stepped-Labyrinth War-Kilt & Bronze Tassets", "legs", z15_l_pts, legged=True)
+    e_z15_l = _zeij_compile(f"zeij_{sex}_warden_kilt", "Shakkanakku Stepped-Labyrinth War-Kilt & Bronze Tassets", "legs", z15_l_pts, legged=True)
 
-    e_z15_f = _zeij_compile(f"zeij_{sex}_warden_boots", "Šakkanakku Mirror Tin-Bronze Greaves & Sabatons", "feet",
+    e_z15_f = _zeij_compile(f"zeij_{sex}_warden_boots", "Shakkanakku Mirror Tin-Bronze Greaves & Sabatons", "feet",
                             plate_forge.forged_greaves_and_sabatons(f"zeij_{sex}_warden_boots", p_z15_brz, trim_paint=p_silbaru, boot_leather_paint=p_mat_lth))
 
     p_z15_cape = P("zeij_oxide_red", 0.03, [
@@ -2205,7 +2205,7 @@ def _build_zeijani_sex_wardrobe(sex: str) -> Tuple[List[Dict[str, Any]], Dict[st
     ], fabric="cloth.silk.slub")
     z15_cp = _tag_pbr(cape(f"zeij_{sex}_warden_mantle_c", core.KNEE - 0.08, p_z15_cape, span=0.54, ease=0.034, flare=0.095, back_push=0.026),
                       pattern="zeijani/glazed-frieze-beetle", pat_albedo_mix=0.58, silver_trim=True)
-    e_z15_b = _zeij_compile(f"zeij_{sex}_warden_mantle", "Šakkanakku Raufarhólshellir Crimson-Violet & Ṣilbaru State Cape", "back", [z15_cp])
+    e_z15_b = _zeij_compile(f"zeij_{sex}_warden_mantle", "Shakkanakku Raufarhólshellir Crimson-Violet & Silbaru State Cape", "back", [z15_cp])
 
     _add_tier("zeij_hero_delve_warden", "dhelv_galleries", e_z15_h, e_z15_t, e_z15_g, e_z15_l, e_z15_f, e_z15_b,
               {"R": "msh_zeijani_obsidian_kopesh", "L": "msh_zeijani_labyrinth_shield"})
@@ -2239,7 +2239,7 @@ def main() -> None:
         "note": (
             "The Hidden Ones (Zeijanī — LORE.md §6.12, §6.17, PROPOSAL-THRONE.md): subterranean nocturnal "
             "Cappadocian + Pueblo kiva + Lalibela + Babylonian synthesis hewn into Dhelv & Zey'danin under "
-            "the Throne's strict zero-iron law (cast copper, tin-bronze, Ṣilbaru cupelled silver, obsidian, "
+            "the Throne's strict zero-iron law (cast copper, tin-bronze, Silbaru cupelled silver, obsidian, "
             "Raufarhólshellir basalt oxides, alecap fungal purple, mat slime-leather, glow-fungus lamps, and "
             "CO2-hollow canaries; 15 symmetric M+F 1K PBR tiers)."
         ),

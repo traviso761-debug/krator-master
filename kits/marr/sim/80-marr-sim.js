@@ -30,7 +30,7 @@ MARR_SIM.IZANI_PROVINCES = [
     realmId: 'rmukx6bccnznf',
     capital: {id: 'sxxrgmrk8c', name: 'Iziz', px: 963, py: 985, elev: -1488, climate: 'Am'},
     settlements: ['Iziz', 'Port Tobin', 'Atton', 'Gioli', 'Stump'],
-    rivers: ['r013 (Bruk Falz, 267.9 m3/s)', 'r028 (Rrivar Falz, 134.9 m3/s)', 'r031 (Rrivar Isguifta, 128.0 m3/s)', 'r264 (Bruk Loña, 48.0 m3/s)'],
+    rivers: ['r013 (Bruk Falz, 267.9 m3/s)', 'r028 (Rrivar Falz, 134.9 m3/s)', 'r031 (Rrivar Isguifta, 128.0 m3/s)', 'r264 (Bruk Lonya, 48.0 m3/s)'],
     points: [[942, 944], [956, 944], [1000, 944], [1048, 948], [1055, 985], [1048, 1028], [983, 1036], [952, 1042], [955, 1015], [948, 985], [944, 965]],
     style: 'iziz-vernacular',
     kitMix: {'iziz-vernacular': 0.85, marr: 0.10, talia: 0.05},
@@ -710,7 +710,7 @@ MARR_SIM.HARBOUR_FLEET = [
   },
   {
     id: 'ship.koralina', name: 'Dhoni Koralina', vesselKey: 'izizDhoni', origin: 'marr_sombra',
-    berthName: 'Landiñ de Fix', placeId: 'marr.stara_bodega',
+    berthName: 'Landiny de Fix', placeId: 'marr.stara_bodega',
     dock: [194, -172, Math.PI * 0.55], approach: [204, -228, -0.35], sea: [248, -322, -0.45],
     inbound: {fish: 24, banana: 16, cacao: 12},
     outbound: {salt: 14, cordage: 10, tools: 8},

@@ -1030,7 +1030,7 @@ def build_xan_hand_mani_wheel():
 
 
 def build_glazier_opal_click_wheel():
-    """#2 glazier_opal_click_wheel (R, fist, upright:[0,1,0]): 0.32 m H Lāiṭwāl Mara Glazier click-wheel
+    """#2 glazier_opal_click_wheel (R, fist, upright:[0,1,0]): 0.32 m H Lāitwāl Mara Glazier click-wheel
        with milky/fire-opal inlay & dynamic Tassel_0 -> Tassel_0_tip potch-opal & silica spicule chimes."""
     atlas = PbrAtlas1024()
     atlas.set_hero_base('xanadu/moonglass-opal', tint=(1.05, 1.08, 1.12), contrast=1.22, metallic=0.12,

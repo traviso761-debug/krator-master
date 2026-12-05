@@ -1,13 +1,13 @@
 // ================================================================= XANADU'S WORKS — the sheet's world: the Krator sky, the ground, the lake
 // Runs after 90-scene (renderer, scene, camera and lights exist; the showcase was skipped: window.CITY). The sheet is flat
-// (terrainH is 0: the camps go on their regions' ground with W4): Kōlḍ-Lōḍ's half (west) in the tundra's grey-brown with the
+// (terrainH is 0: the camps go on their regions' ground with W4): Kōld-Lōd's half (west) in the tundra's grey-brown with the
 // mill camp's stream, Opal Valley's half (east) on the pale opaline flats with the middle terrace's lake north of the landing.
 // Each ground piece is registered with core/drawn (KDRAWN), so the audits measure the drawn ground. The camps' lanes and the
 // roads between the camps are strips laid on it from the plan's records (89zw); nothing here places a building. [web]: three.js.
 const XW_T0=performance.now();
 camera.near=.5;camera.far=20000;camera.updateProjectionMatrix();
 // ---------------------------------------------------------------- the sky and its light (KratorSky, as Kirstabal's and Phēr's)
-const XW_SKY={hour:10.5,day:200,dens:.62};   /* Kōlḍ-Lōḍ's air at 4,800 m: thin and clear */
+const XW_SKY={hour:10.5,day:200,dens:.62};   /* Kōld-Lōd's air at 4,800 m: thin and clear */
 const xwSkyGroup=KratorSky.attach(scene,12000);xwSkyGroup.traverse(o=>{o.userData.probeSkip=true;});
 scene.fog.density=.00011;
 const xwHemi=scene.children.find(o=>o.isHemisphereLight);
@@ -25,7 +25,7 @@ function xwGround(name,x0,z0,x1,z1,col,label){const n=Math.max(1,Math.round((x1-
  M.name=name;M.userData.isGround=true;M.userData.probeSkip=true;M.userData.inspectLabel=label;M.receiveShadow=true;scene.add(M);XW_GROUND.push(M);
  if(typeof KDRAWN!=='undefined'){const hs=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)hs.push(0);KDRAWN.add(KDRAWN.grid({x0,z0,dx:(x1-x0)/n,dz:(z1-z0)/m,nx:n,nz:m,h:hs}));}
  return M;}
-xwGround('terrain:kold-lod',-2600,-2400,0,2400,0x8a8272,'Kōlḍ-Lōḍ\'s ground: the tundra\'s fell-field (the sheet: flat, W4 puts it on the lode\'s ridge)');
+xwGround('terrain:kold-lod',-2600,-2400,0,2400,0x8a8272,'Kōld-Lōd\'s ground: the tundra\'s fell-field (the sheet: flat, W4 puts it on the lode\'s ridge)');
 xwGround('terrain:opal',0,-2400,2600,880,0xc8c0ae,'Opal Valley\'s ground: the pale sinter flats of the potch line');
 xwGround('terrain:far',-6000,-6000,6000,6000,0x9a9282,'beyond the sheet').position.y=-.35;
 // ---------------------------------------------------------------- the middle terrace's lake north of the landing, its bank
@@ -45,10 +45,10 @@ function xwStrip(pts,w,mat,y,name){const pos=[],idx=[];for(let i=0;i<pts.length;
 if(XW_PLAN){const lane=xwStripMat(0x7a6e5c),road=xwStripMat(0x6e6452),yard=xwStripMat(0x938672),water=new THREE.MeshStandardMaterial({color:0x4a7f8a,roughness:.1,metalness:.2});
  for(const C of XW_PLAN.camps){for(const l of C.lanes)xwStrip(l.pts,l.w==null?6:l.w,lane,.04,'lane '+l.id);
   if(C.green){const G=C.green,M=new THREE.Mesh(new THREE.PlaneGeometry(G.w,G.d),yard);M.rotation.set(-Math.PI/2,0,G.ry);M.position.set(G.x,.03,G.z);M.userData.probeSkip=true;M.name='the camp\'s yard '+C.id;scene.add(M);}}
- /* the ore road from the adit camp down to the mill camp (Kōlḍ-Lōḍ's road.sw-gold leaves the mill camp for Strongwall, 50 km
+ /* the ore road from the adit camp down to the mill camp (Kōld-Lōd's road.sw-gold leaves the mill camp for Strongwall, 50 km
     south), the diggings' cart road to the landing; and the stream the mill's wheels take */
  const S=id=>XW_PLAN.camps.find(c=>c.id===id).site||{x:0,z:0};
- xwStrip([[S('kold-lod.adit').x,S('kold-lod.adit').z],[S('kold-lod.mill').x,S('kold-lod.mill').z],[S('kold-lod.mill').x,2400]],7,road,.035,'the ore road (Kōlḍ-Lōḍ, to Strongwall)');
+ xwStrip([[S('kold-lod.adit').x,S('kold-lod.adit').z],[S('kold-lod.mill').x,S('kold-lod.mill').z],[S('kold-lod.mill').x,2400]],7,road,.035,'the ore road (Kōld-Lōd, to Strongwall)');
  xwStrip([[S('opal.diggings').x,S('opal.diggings').z],[S('opal.landing').x,S('opal.landing').z]],6,road,.035,'the diggings\' cart road to the landing');
  const sx=XW.CAMPS[1].stream,sp=[];for(let z=-2400;z<=2400;z+=40)sp.push([sx+18*Math.sin(z*.004),z]);xwStrip(sp,9,water,.06,'the mill camp\'s stream (from the tarn under the lode)');}
 window._xwWorldMs=Math.round(performance.now()-XW_T0);

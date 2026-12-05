@@ -51,7 +51,7 @@ SEED = 20261204
 # Thalaba's shore, the march forts, Theodiga's terraces (px 792-896 x 1460-1564: the `xanadu` route's four stops)
 BOXES = {'lake': {'i': (-21, -9), 'j': (-10, 1)},
          'vale': {'i': (-8, 2), 'j': (-10, 6)},            # Bhēl, the Cataracts, Qiblai, the Lower Lake, Gihon, Kirstabal
-         'opal': {'i': (2, 13), 'j': (4, 11)},             # Strongbow's scarp, Lāiṭwāl, Rēnbō-Phāl, the Opal valley
+         'opal': {'i': (2, 13), 'j': (4, 11)},             # Strongbow's scarp, Lāitwāl, Rēnbō-Phāl, the Opal valley
          'north': {'i': (-20, -5), 'j': (-22, -11)},       # Godshearth, Thalaba's valley, the Twins' road
          'twins': {'i': (-4, 9), 'j': (-16, -3)}}          # the Twins and the rim toward the Catch
 for _a in sys.argv:

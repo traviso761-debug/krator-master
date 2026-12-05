@@ -155,11 +155,11 @@ NEW_TIERS = [
 
 NEW_TIER_LABELS = {
     'cempu_villager':      'Cempu Upland Wool-Pheran Villager',
-    'chai_wallah':         'Karavan-Peṭ Chai-Wallah & Inn Hosteler',
+    'chai_wallah':         'Karavan-Pet Chai-Wallah & Inn Hosteler',
     'highland_farmer':     'Cempu Terrace Frostoat & Apricot Yeoman',
     'tandoor_baker':       'Tandoor Bread-Baker & Windmill Miller',
-    'calamine_smith':      'Birāsu Giḷāsu Calamine Brass & Lens-Kiln Smith',
-    'goldroot_apothecary': 'Goḷḍu-Rūṭṭu Herbalist & Apothecary',
+    'calamine_smith':      'Birāsu Gilhāsu Calamine Brass & Lens-Kiln Smith',
+    'goldroot_apothecary': 'Golhdu-Rūttu Herbalist & Apothecary',
     'pass_muleteer':       'Royal Jimjam Pass Convoy Drover & Woodcutter',
 }
 

@@ -22,6 +22,21 @@ vowel > u; in a final cluster with a nasal, the nasal is kept (the demo's wind >
 
 Not reproduced:
 - huh > há: the question word's rising tone is the question's, not a lost stop.
+
+The three speeches (the owner, 2026-12-04: Korona speaks the Hum, a human, a toadman and a birdperson speech). LORE.md 6.18: the peoples
+share no throat, but every throat makes pitch, so the meaning rides on the tune. A variant therefore keeps every tone, register and vowel
+the rules above give, and changes only the consonants its throat makes; a carving (which records no consonant) reads the same in all three.
+- human (VARIANTS['human']): the base Hum, as above. Humans made the Hum from English; it is theirs as spoken.
+- toad (the toadmen of the warm inner-ring lakes, throat-sac singers): the Hum croaked from the throat.
+  1. s > h (a sac has no hiss: sun > hāng); h > kh (the breath made a croak: hum > khāng).
+  2. a final m, n > ng (the nasal closed in the throat, where the sac rings: moon > mung).
+  3. the lost stop comes back as a throat stop: a rising syllable ends in -k (gold > kǒk, cat > kák); a falling one in a throat
+     breath, -h (much > màh, please > pîh). The tune is unchanged; the croak only marks it.
+- bird (the beaked people): the Hum piped and trilled through a bill, which cannot shape lips.
+  1. no lips: p > t (fire > tāi), m > n (moon > nun, hum > ān).
+  2. the breath sounds h and w are whistled away: the syllable starts on its vowel (water > ǒ, hum > ān).
+  3. the trills: l > r (road > rǒ, rain > ren), and t is flicked against the bill, tr (star > trā, table > tré); a p become t
+     does not trill (fire > tāi), so the two stay apart.
 """
 import os, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -39,7 +54,11 @@ MARK = {(True, 'level'): '̄', (True, 'rise'): '́', (True, 'fall'): '̂',
         (False, 'level'): '', (False, 'rise'): '̌', (False, 'fall'): '̀'}
 
 
-def wear(r):
+BIRD_ON = {'p': 't', 't': 'tr', 'm': 'n', 'h': '', 'w': '', 'l': 'r'}
+VARIANTS = {'human': {}, 'toad': {'speech': 'toad'}, 'bird': {'speech': 'bird'}}
+
+
+def wear(r, speech=None):
     sy = syl(r)
     si = next(i for i, (t, st) in enumerate(sy) if st)
     toks = tokens(r)
@@ -67,7 +86,14 @@ def wear(r):
         contour = 'rise' if last in STOPS else 'fall' if last in FALL else 'level'
     vowel = V[mine[vi][1]]
     vowel = unicodedata.normalize('NFC', vowel[0] + MARK[(high, contour)]) + vowel[1:]
-    return ONSET.get(first, first) + vowel + end
+    first = ONSET.get(first, first)
+    if speech == 'toad':
+        first = {'s': 'h', 'h': 'kh'}.get(first, first)
+        end = 'ng' if end else 'k' if contour == 'rise' else 'h' if contour == 'fall' else ''
+    elif speech == 'bird':
+        first = BIRD_ON.get(first, first)
+        end = 'n' if end else ''
+    return first + vowel + end
 
 
 TABLE = [
@@ -85,4 +111,7 @@ TABLE = [
 
 KINDS = ['sky', 'earth', 'water', 'plant', 'beast', 'place', 'virtue']
 OUTPUTS = [{'culture': 'hum', 'slot': 'syl', 'source': 'words', 'kinds': KINDS},
-           {'culture': 'coyote', 'slot': 'syl', 'source': 'words', 'kinds': KINDS}]
+           {'culture': 'coyote', 'slot': 'syl', 'source': 'words', 'kinds': KINDS},
+           {'culture': 'hum_human', 'slot': 'syl', 'source': 'words', 'kinds': KINDS, 'variant': 'human'},
+           {'culture': 'hum_toad', 'slot': 'syl', 'source': 'words', 'kinds': KINDS, 'variant': 'toad'},
+           {'culture': 'hum_bird', 'slot': 'syl', 'source': 'words', 'kinds': KINDS, 'variant': 'bird'}]

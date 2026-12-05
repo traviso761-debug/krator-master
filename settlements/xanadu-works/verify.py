@@ -5,7 +5,7 @@ with the sheet's own:
 
   works-laid        the four camps laid on core/hamlet (the Xanadu row in its camp form) with no error, every placement drawn
                     (no builder failed), the only stand-ins the adits (core/hamlet's pending xa_adit: the kit has none)
-  census            each tune record's camps add up to its people (Kōlḍ-Lōḍ 950 = the adit camp 500 + the mill camp 450; Opal
+  census            each tune record's camps add up to its people (Kōld-Lōd 950 = the adit camp 500 + the mill camp 450; Opal
                     Valley Mines 850 = the diggings 500 + the landing 350), each a camp census (workers 88 % or more, households
                     of four, the miners' shrine its religious building), the records read from XAN_TUNE
   works-present     the adit camp's adits and mine heads, the mill camp's stamp mills, corrals, smithy and the Golden Tears'

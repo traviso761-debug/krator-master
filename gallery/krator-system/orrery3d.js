@@ -32,8 +32,8 @@
   function pairOffset(c,t){const u=TAU*t/c.P;return new THREE.Vector3(Math.cos(u),0,-Math.sin(u)).multiplyScalar(c.sep);}
   function kepler(p,t){let M=p.M0+TAU*t/PYR(p.a),E=M;for(let j=0;j<8;j++)E-=(E-p.e*Math.sin(E)-M)/(1-p.e*Math.cos(E));
     const x=Math.cos(E)-p.e,y=Math.sqrt(1-p.e*p.e)*Math.sin(E);return orbitPoint(p,Math.atan2(y,x),p.a*Math.hypot(x,y));}
-  const MONTHS=["Janavari","Pepravari","Mārccu","Ēpral","Mē","Jūn","Julai","Ākasṭu","Ceppaṭampar","Akṭōpar","Navampar","Ṭicampar"],MD=[31,28,31,30,31,30,31,31,30,31,30,31];
-  const WD=["Sanḍē","Manḍē","Ṭyūsḍē","Vensḍē","Tarsḍē","Firaiḍē","Sa'arḍē"],NUM=["Van","Ṭū","Tirī","Fōr","Faiv","Siks","Cevan","Eyiṭ","Nain","Ṭen","Ilevan","Ṭvelv","Tarṭīn"];
+  const MONTHS=["Janavari","Pepravari","Mārccu","Ēpral","Mē","Jūn","Julai","Ākastu","Ceppatampar","Aktōpar","Navampar","Ticampar"],MD=[31,28,31,30,31,30,31,31,30,31,30,31];
+  const WD=["Sandē","Mandē","Tyūsdē","Vensdē","Tharsdē","Firaidē","Sa'ardē"],NUM=["Van","Tū","Thirī","Fōr","Faiv","Siks","Cevan","Eyit","Nain","Ten","Ilevan","Tvelv","Thartīn"];
   /* the sky model's frame (core/atmos/sky): the sun's ecliptic place through the year, Krator's longitude from the
      sidereal time at the sub-giant meridian, each moon from its epoch. Krator's equator is the plane of the orbits */
   const sunLonDec=t=>{const l=(270+360*(259+t-350)/365)*D,e=23*D;return[Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),Math.asin(Math.sin(e)*Math.sin(l))];};

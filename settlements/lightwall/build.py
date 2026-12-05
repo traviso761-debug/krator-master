@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lāiṭwāl, the Light Wall: a town of 5,000 in Opal Valley, half Glaziers in their carved wall, half Xanadui on the bench
+"""Lāitwāl, the Light Wall: a town of 5,000 in Opal Valley, half Glaziers in their carved wall, half Xanadui on the bench
 below it (PLAN.md; kits/tungang/PLAN.md 1.4). Steps L2 and L3 of PLAN.md section 6: the town's own page.
 
 The town is built on Xanadu's page, as Qiblai and Erewhon are: settlements/xanadu/build.py --kit takes this folder's kit.json

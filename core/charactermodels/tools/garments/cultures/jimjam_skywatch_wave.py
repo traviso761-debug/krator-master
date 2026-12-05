@@ -265,7 +265,7 @@ def _build_wave_shared(sex):
         B('top', 0.0, 0.04, 'solid', 'jjm_rust'),
     ], [PN(0.0, 1.0, 'jjm_lungi_check', 'jjm_veil', 'jjm_frost', 0.16)], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
-        f'jjm_{sex}_lotus_lungi', 'Kuḷam Step-Tank Turquoise & Citron Checked Cotton Lungi', 'legs', 'jimjam',
+        f'jjm_{sex}_lotus_lungi', 'Kulham Step-Tank Turquoise & Citron Checked Cotton Lungi', 'legs', 'jimjam',
         [torso_tube(f'jjm_{sex}_lotus_lungi', core.WAIST + 0.015, core.KNEE - 0.04, 0.025, p_gar_lu,
                     n=42, rows=16, hang_from=core.WAIST - 0.035, flare=0.072)],
         legged=False,
@@ -301,7 +301,7 @@ def _build_wave_shared(sex):
         B('bottom', 0.0, 0.12, 'solid', 'jjm_frost'),
     ], fabric='ceramic.mask.porcelain')
     entries.append(assemble_garment(
-        f'jjm_{sex}_bazaar_lac_bangles', 'Jamṭōkku Polychrome Lacquer & Turquoise Glass Bazaar Bangles', 'gloves', 'jimjam',
+        f'jjm_{sex}_bazaar_lac_bangles', 'Jamtōkku Polychrome Lacquer & Turquoise Glass Bazaar Bangles', 'gloves', 'jimjam',
         _expand_cuffs([
             sleeve(f'jjm_{sex}_lac_L', L, p_lac, f0=0.66, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
             sleeve(f'jjm_{sex}_lac_R', R, p_lac, f0=0.66, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
@@ -520,7 +520,7 @@ def _build_wave_tiers(sex):
                             P('jjm_veil', 0.02, [B('bottom', 0.0, 0.08, 'jjm_sun_wheel_liturgy', 'jjm_skarn_brass', 'jjm_rust', 0.12)],
                               [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_veil', 0.18)], fabric='cloth.silk'),
                             flare=0.12)
-    entries.append(assemble_garment(gid_b, 'Solstice Sanctuary Veḷḷai-White & Three-Wheel Gold Liturgical Mantle', 'back', 'jimjam', [pr_cape]))
+    entries.append(assemble_garment(gid_b, 'Solstice Sanctuary Vellhai-White & Three-Wheel Gold Liturgical Mantle', 'back', 'jimjam', [pr_cape]))
 
     # ===========================================================================================================
     # 5. `visiting_monk_scholar` — Visiting Order of Historians Long-Count Scholar (`HM-13` Envoy)
@@ -693,7 +693,7 @@ def _build_wave_tiers(sex):
     gv_vs = torso_tube(f'{gid_t}_vest', core.TOP, core.WAIST - 0.068, 0.022, gv_vest_p, n=42, rows=14)
     gv_blt = _proud_belt(f'{gid_t}_cord', core.WAIST - 0.054, core.WAIST + 0.024,
                          P('totorareed', 0.05, fabric='straw.reed.plaited'), [gv_vs])
-    entries.append(assemble_garment(gid_t, 'Kuḷam Lotus-Tender Terracotta Work-Vest over Rolled Sunboll Shirt', 'torso', 'jimjam',
+    entries.append(assemble_garment(gid_t, 'Kulham Lotus-Tender Terracotta Work-Vest over Rolled Sunboll Shirt', 'torso', 'jimjam',
                                     [gv_vs, sleeves(gid_t, 'elbow', 0.017, gv_shirt_p), gv_blt]))
 
     gid_b = f'jjm_{sex}_gardener_basket'
@@ -760,11 +760,11 @@ NEW_TIER_LABELS = {
     'skywatch_royal_eye':    "Royal Skywatch Astrologer of the Raja's Eye (Dual Refractor Loupes & Qiviut Star-Postin)",
     'skywatch_ephemerist':   'Royal Skywatch Star-Chart Ephemerist (Fluted Kulah-Taj & Celestial Planisphere)',
     'skywatch_heliographer': 'Royal Skywatch Solstice & Beacon Heliographer (Smoked-Mica Glare Visor & Sun Mirror)',
-    'astronomer_priest':     'Jamṭōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)',
+    'astronomer_priest':     'Jamtōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)',
     'visiting_monk_scholar': 'Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)',
     'lotus_weaver':          'Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper',
     'spice_merchant':        'Tāmarai-āṟu Emerald-Sadri Spice, Tea & Arrack Guild Factor',
-    'lotus_gardener':        'Kuḷam Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist',
+    'lotus_gardener':        'Kulham Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist',
     'cempu_townsfolk':       'Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk',
 }
 

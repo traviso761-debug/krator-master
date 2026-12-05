@@ -126,7 +126,7 @@ const GH_LAKE=(function(){try{const W=WATER.open({name:'The Lower Xanadu Lake',l
 const GH_RIVER=(function(){const pts=GH_GROUND.river.pts.filter(p=>GH_GROUND.v(p[0],p[1])>-40).map(p=>[p[0],p[1],p[2]]),width=pts.map(()=>GH_GROUND.river.width);   /* to the shore: the lake takes it from there */
  try{const F=WATER.flow({name:'the Opal River',pts,width,speed:1.8,rapids:[.01,.06],densify:30});
   const D=WATER.drawFlow(F,{shallow:ghLinC(0x7a8a6c),deep:ghLinC(0x3a5a50),color:0xffffff,roughness:.14,metalness:.05,envMapIntensity:.45,step:16,across:6,margin:6,renderOrder:2});
-  if(D&&D.mesh){D.mesh.userData.inspectLabel='The Opal River (Sitār Ḍrāi, r682: 115 m3/s)';D.mesh.userData.probeSkip=true;}return {F,D,pts};}
+  if(D&&D.mesh){D.mesh.userData.inspectLabel='The Opal River (Sitār Drāi, r682: 115 m3/s)';D.mesh.userData.probeSkip=true;}return {F,D,pts};}
  catch(e){reportErr('the Opal River: '+(e&&e.stack||e));return null;}})();
 /* THE MOATS: the town's (Chiang Mai's, 16 m) and the forbidden city's (12 m), each as four flows, one a side, corner to corner */
 const GH_MOAT=(function(){const out=[];for(const M of GH_GROUND.moats()){const L=M.line,n=L.length-1,k=n/4;

@@ -87,10 +87,10 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
      farthest, at the forest's edge (the sacraments are milk and honey). Each owes its Order; farm-1 keeps its old spot
      (north, 7 km), where the world's checks stand */
   skm4jjo2vl:{culture:'qiblai-estate',road:{r:1500,hw:3,join:true},hamlets:QIBLAI_ESTATES},
-  /* Lāiṭwāl, the Light Wall (settlements/lightwall/PLAN.md, step L5; its own page is the town, the wall and the bench): the
+  /* Lāitwāl, the Light Wall (settlements/lightwall/PLAN.md, step L5; its own page is the town, the wall and the bench): the
      north boundary fault's wall straight behind it, the great lake at its feet, so its villages stand east and west along
      the shore's bench terraces, the herders on the bench's western end. Its roads join a ring of 1300 m, not 900 (the owner,
-     2026-12-01: "Widen the ring where Lāiṭwāl's roads join it"): at 900 m every road from the east met the ring on the bench's
+     2026-12-01: "Widen the ring where Lāitwāl's roads join it"): at 900 m every road from the east met the ring on the bench's
      edge at 1611 m and climbed the last 85 m in a hairpin whose legs, 10 m apart and 40 m apart in height, clashed (the
      highways check, 17.6 m off the ground at -324888,168142) */
   slaitwal0001:{culture:'xanadu',road:{r:1300,hw:3,join:true},hamlets:[
@@ -106,7 +106,7 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
      crosses the Solṭ Siṭrīm; Salphar, the diggers' hamlet on the town's small sulfur deposit at the cataract's foot
      (Gāḍz-Phōl), 20 km north; two farm villages on the Bēnch east of the town */
   shvo49k0y2:{culture:'xanadu',road:{r:900,hw:2.5,join:true},hamlets:[
-   {id:'bridj',name:'Briḍj, the bridge ward',focus:'ranch',bearing:0,km:10,look:2500,pop:120},
+   {id:'bridj',name:'Bridj, the bridge ward',focus:'ranch',bearing:0,km:10,look:2500,pop:120},
    {id:'salphar',name:'Salphar, the diggers\' hamlet',culture:'xanadu-sulfur',focus:'sulfur',bearing:4,km:20,look:2500,pop:160},
    {id:'bench-1',name:'the near Bēnch farms',focus:'farming',bearing:95,km:11,pop:220},
    {id:'bench-2',name:'the far Bēnch farms',focus:'farming',bearing:100,km:22,pop:220}]},
@@ -136,22 +136,22 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
    {id:'kanal',name:'Kanāl (the canal)',focus:'farming',near:[-5000,6000],look:2000,pop:240},
    {id:'grenz',name:'Grēnz (the grain)',focus:'farming',near:[-400,5200],look:2000,pop:240},
    {id:'baiyar',name:'Bāiyar (the byre)',focus:'ranch',near:[-7000,9000],look:2500,pop:145},
-   {id:'sekrid',name:'Sekriḍ',culture:'xanadu-fishing',focus:'fishing',near:[-8000,-22000],look:4000,pop:500},
+   {id:'sekrid',name:'Sekrid',culture:'xanadu-fishing',focus:'fishing',near:[-8000,-22000],look:4000,pop:500},
    {id:'phishari',name:'Phisharī',culture:'xanadu-fishing',focus:'fishing',near:[-30000,-24000],look:4000,pop:500},
    {id:'kako-bagh',name:'Kāko-Bāgh',culture:'xanadu-fishing',focus:'fishing',near:[-54000,-26000],look:4000,pop:500},
-   {id:'rid',name:'Rīḍ',culture:'xanadu-fishing',focus:'fishing',near:[-80000,-20000],look:4000,pop:500},
+   {id:'rid',name:'Rīd',culture:'xanadu-fishing',focus:'fishing',near:[-80000,-20000],look:4000,pop:500},
    {id:'landing',name:'The Landing',focus:'landing',laid:GH_LANDING_LAID,px:GH_LANDING_LAID.px,shift:[-206,-180],turn:-25},
-   {id:'timbar',name:'Ṭimbar',culture:'xanadu-fishing',focus:'fishing',near:[-100000,10000],look:4000,pop:500},
-   {id:'rais-teras',name:'Rāis-Ṭeras',culture:'xanadu-fishing',focus:'fishing',near:[-44000,10000],look:4000,pop:500},
-   {id:'kattal',name:'Kaṭal',culture:'xanadu-fishing',focus:'fishing',near:[-20000,8000],look:4000,pop:500},
+   {id:'timbar',name:'Timbar',culture:'xanadu-fishing',focus:'fishing',near:[-100000,10000],look:4000,pop:500},
+   {id:'rais-teras',name:'Rāis-Teras',culture:'xanadu-fishing',focus:'fishing',near:[-44000,10000],look:4000,pop:500},
+   {id:'kattal',name:'Katal',culture:'xanadu-fishing',focus:'fishing',near:[-20000,8000],look:4000,pop:500},
    {id:'alph.weyar',name:'Wēyar (the weir)',culture:'xanadu-row',focus:'farming',px:[936.5,1585.5],look:3000,pop:240},
-   {id:'alph.medo',name:'Mēḍō (the meadow)',culture:'xanadu-row',focus:'ranch',px:[929.5,1573.5],look:3000,pop:145},
+   {id:'alph.medo',name:'Mēdō (the meadow)',culture:'xanadu-row',focus:'ranch',px:[929.5,1573.5],look:3000,pop:145},
    /* the upper three lay no road yet: the Alph's last 45 km on the world are a trench (its bed flat at -2,051 m from px
       916.5,1544.5 to the lake, 366 m under the lake's surface: the carve floors settlements/gihon PLAN.md section 1 queued
       for the scale model), and their roads out of it hairpin, the legs 30-60 m apart, so one leg's cut and fill lifts the
       ground under the next (up to 17 m off: the highways check). Their roads come with the trench's fix (KNOWN_ISSUES.md) */
-   {id:'alph.gorj',name:'Gōrj-Phuṭ (the gorge\'s foot)',culture:'xanadu-row',focus:'orchard',px:[919,1565],look:3000,pop:240,road:false},
-   {id:'alph.hil-ti',name:'Hil-Ṭī (the hill tea)',culture:'xanadu-row',focus:'tea',px:[916,1552],look:3000,pop:240,road:false},
+   {id:'alph.gorj',name:'Gōrj-Phut (the gorge\'s foot)',culture:'xanadu-row',focus:'orchard',px:[919,1565],look:3000,pop:240,road:false},
+   {id:'alph.hil-ti',name:'Hil-Tī (the hill tea)',culture:'xanadu-row',focus:'tea',px:[916,1552],look:3000,pop:240,road:false},
    {id:'alph.pheri',name:'Phērī (the ferry)',culture:'xanadu-row',focus:'farming',px:[911.5,1541],look:3000,pop:240,road:false}]},
   /* Gihon (settlements/gihon, G0-G3; the owner, 2026-11-17 and 2026-11-22): the Lower Lake's garrison town at the Opal River's
      mouth, its own page's (a target on Xanadu's page). The pin is the tune's place (T.gihon, 955.7,1607.9: a lake cell; the
@@ -159,10 +159,10 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
      "A ring of its own"; T.ghRing) at the tune's places on the Xanadu row by name, as the page lays it: Paḍī, Bārlī, Bīnz and
      Ōṭs, farming villages on the apron west and south of the town, and Bulak, the ranch east of the river */
   sgihon000001:{culture:'xanadu',road:{r:2200,hw:3,join:true},hamlets:[
-   {id:'gh.ring.padi',name:'Paḍī (the paddies)',culture:'xanadu-row',focus:'farming',px:[952.6,1608.2],look:2000,pop:240},
+   {id:'gh.ring.padi',name:'Padī (the paddies)',culture:'xanadu-row',focus:'farming',px:[952.6,1608.2],look:2000,pop:240},
    {id:'gh.ring.barli',name:'Bārlī (the barley)',culture:'xanadu-row',focus:'farming',px:[953.6,1609.3],look:2000,pop:240},
    {id:'gh.ring.binz',name:'Bīnz (the beans)',culture:'xanadu-row',focus:'farming',px:[955.4,1610.3],look:2000,pop:240},
-   {id:'gh.ring.ots',name:'Ōṭs (the oats)',culture:'xanadu-row',focus:'farming',px:[950.4,1609.1],look:2000,pop:240},
+   {id:'gh.ring.ots',name:'Ōts (the oats)',culture:'xanadu-row',focus:'farming',px:[950.4,1609.1],look:2000,pop:240},
    {id:'gh.ring.bulak',name:'Bulak (the bullocks)',culture:'xanadu-row',focus:'ranch',px:[958.2,1609.7],look:2500,pop:145}]},
   /* Strongbow's foot (PROPOSED by settlements/kirstabal K6, openworld/SITES.json sstrongbowft): the bottom of the lift on the Xanadu
      floor, where Kirstabal's page ends its Strongbow road. Strongbow's own session places its foot town; nothing is planned here

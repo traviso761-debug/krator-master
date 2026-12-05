@@ -174,7 +174,7 @@ func _check_uv_scale_longsong_books_and_jamtokku_signs() -> void:
 	var cit_root: Node3D = _sw.get("citadel_root") as Node3D
 	var twn_root: Node3D = _sw.get("town_root") as Node3D
 	var inworld_labels: int = _count_label3d_recursive(cit_root) + _count_label3d_recursive(twn_root)
-	var lib_blocks: Array = mlib.call("parse_jamtokku_blocks", "Gerēṭṭu Lōṅ-Kaunṭu Bukku-Hōḷ.") as Array
+	var lib_blocks: Array = mlib.call("parse_jamtokku_blocks", "Gerēttu Lōng-Kauntu Bukku-Hōlh.") as Array
 	ok("all architectural signs use canonical Jamtokku block-seal plaques (zero English Label3D text in-world)",
 		plaques.size() >= 11 and inworld_labels == 0 and lib_blocks.size() == 3,
 		"jamtokku_plaques=%d inworld_label3d=%d lib_words=%d" % [plaques.size(), inworld_labels, lib_blocks.size()])
@@ -234,7 +234,7 @@ func _check_town_and_program_wings() -> void:
 	var farmsteads_cnt: int = int(st.get("farmsteads", 0))
 	var fields_cnt: int = int(st.get("farm_fields", 0))
 	var crops_cnt: int = int(st.get("crop_clumps", 0))
-	ok("Unified defensive perimeter enclosing Karavan-Peṭ AND Mesa Entrance (4 corners, 4 gates, 2 stream water-gates, 2 cliff bastions, 80+ wall pcs) + farms",
+	ok("Unified defensive perimeter enclosing Karavan-Pet AND Mesa Entrance (4 corners, 4 gates, 2 stream water-gates, 2 cliff bastions, 80+ wall pcs) + farms",
 		wall_corners == 4 and wall_gates == 4 and water_gates == 2 and cliff_bastions == 2 and wall_pcs >= 80 and has_hwy_watchtower and farmsteads_cnt >= 6 and fields_cnt >= 15 and crops_cnt >= 3500,
 		"corners=%d gates=%d watergates=%d cliff_bastions=%d wall_pcs=%d farmsteads=%d fields=%d crops=%d" % [
 			wall_corners, wall_gates, water_gates, cliff_bastions, wall_pcs, farmsteads_cnt, fields_cnt, crops_cnt
@@ -908,7 +908,7 @@ func _check_village_sim_layer_and_embodiment() -> void:
 
 	_sw.call("apply_astrological_date_by_id", "double_dark")
 	var ambro_dd_lines: Array = sim_n.call("build_citizen_dialogue", cits_arr[1] as Dictionary) as Array
-	var dd_explains: bool = ambro_dd_lines.size() >= 3 and str(ambro_dd_lines[0]).contains("Ḍabal Ḍārkku")
+	var dd_explains: bool = ambro_dd_lines.size() >= 3 and str(ambro_dd_lines[0]).contains("Dabal Dārkku")
 
 	ok("Hero Sim Citizens (`Phil`, `Ambro`, `Ustad Chotu`): meet basic needs, Phil roams bars/taverns, Ambro serves Priory by day & explains special astrological nights",
 		phil_venues.size() >= 3 and (phil_venues.has("sw_chai_tavern") or phil_venues.has("sw_pilgrim_inn") or phil_venues.has("sw_caravanserai"))

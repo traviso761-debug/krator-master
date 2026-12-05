@@ -1,5 +1,5 @@
 extends SceneTree
-## Lāiṭwāl ("The Light Wall") Exit Gate Test (R2).
+## Lāitwāl ("The Light Wall") Exit Gate Test (R2).
 
 var passes := 0
 var fails := 0
@@ -49,7 +49,7 @@ func _count_trimesh(n: Node) -> int:
 
 
 func _initialize() -> void:
-	ok("Lāiṭwāl scene & tungang Glazier GLB exist", FileAccess.file_exists("res://lightwall.tscn") and FileAccess.file_exists("res://data/lightwall/kits/tungang.glb"))
+	ok("Lāitwāl scene & tungang Glazier GLB exist", FileAccess.file_exists("res://lightwall.tscn") and FileAccess.file_exists("res://data/lightwall/kits/tungang.glb"))
 	scene = (load("res://lightwall.tscn") as PackedScene).instantiate() as Node3D
 	scene.set("enable_crowd", false)
 	root.add_child(scene)
@@ -61,16 +61,16 @@ func _physics_process(_dt: float) -> bool:
 		var st: Dictionary = scene.get("stats")
 		var lw: RefCounted = scene.get("lw_town")
 		var lm: Dictionary = lw.get("metrics")
-		ok("Lāiṭwāl scarp climbs above bench above lake", float(scene.call("height_at", 0.0, -220.0)) > 1500.0 and float(scene.call("height_at", 0.0, 28.0)) > 1325.0 and float(scene.call("height_at", 0.0, 260.0)) < 1290.0)
-		ok("Lāiṭwāl uses both Glazier & Xanadu kits (0 massing)", int(lm.get("glazier_lots", 0)) >= 20 and int(lm.get("xanadu_lots", 0)) >= 15 and int(st.get("massing_lots", 1)) == 0, "gz=%d xa=%d" % [int(lm.get("glazier_lots", 0)), int(lm.get("xanadu_lots", 0))])
-		ok("Lāiṭwāl glowing Moonglass bays & ferries active", int(lm.get("moonglass_bays", 0)) >= 30 and int(lm.get("watercraft_count", 0)) >= 3)
-		ok("Lāiṭwāl 0 trimesh colliders & 0 English Label3D", _count_trimesh(scene) == 0 and scene.find_children("*", "Label3D", true, false).is_empty())
+		ok("Lāitwāl scarp climbs above bench above lake", float(scene.call("height_at", 0.0, -220.0)) > 1500.0 and float(scene.call("height_at", 0.0, 28.0)) > 1325.0 and float(scene.call("height_at", 0.0, 260.0)) < 1290.0)
+		ok("Lāitwāl uses both Glazier & Xanadu kits (0 massing)", int(lm.get("glazier_lots", 0)) >= 20 and int(lm.get("xanadu_lots", 0)) >= 15 and int(st.get("massing_lots", 1)) == 0, "gz=%d xa=%d" % [int(lm.get("glazier_lots", 0)), int(lm.get("xanadu_lots", 0))])
+		ok("Lāitwāl glowing Moonglass bays & ferries active", int(lm.get("moonglass_bays", 0)) >= 30 and int(lm.get("watercraft_count", 0)) >= 3)
+		ok("Lāitwāl 0 trimesh colliders & 0 English Label3D", _count_trimesh(scene) == 0 and scene.find_children("*", "Label3D", true, false).is_empty())
 		var ir: Node = scene.get("interiors_root")
-		ok("Lāiṭwāl Glassworks & Opal Assay Hall 100%% PBR textured", _count_untex(ir) == 0, "untex=%d" % _count_untex(ir))
+		ok("Lāitwāl Glassworks & Opal Assay Hall 100%% PBR textured", _count_untex(ir) == 0, "untex=%d" % _count_untex(ir))
 		var sim: Node = scene.get("sim")
 		sim.call("step_sim", 12.0, lw.get("vessels"))
 		var rep: Dictionary = sim.call("get_ledger_report")
-		ok("Lāiṭwāl Opal Fifth ledger closes cleanly", bool(rep.get("ok", false)), "err=%.5f" % float(rep.get("max_err", 99.0)))
+		ok("Lāitwāl Opal Fifth ledger closes cleanly", bool(rep.get("ok", false)), "err=%.5f" % float(rep.get("max_err", 99.0)))
 
 		scene.set("walk_mode", true)
 		scene.call("_place_walker", 28.0, 28.0, float(scene.call("height_at", 28.0, 28.0)) + 0.8)

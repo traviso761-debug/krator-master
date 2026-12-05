@@ -7,7 +7,7 @@ function STATION_VIEWS(VIEWS){const G=(x,z)=>terrainH(x,z),add=(k,v,mode)=>{if(v
  add('Along the ice cliff',[mx-700,G(mx-700,marginZ(mx-700)+80)+10,marginZ(mx-700)+80,mx+300,G(mx+300,marginZ(mx+300))+20,marginZ(mx+300)]);
  {const P=QOL.pts,i=Math.min(P.length-2,12),p=P[i],q=P[i+1];add('The blood river',[p[0]+60,G(p[0]+60,p[1])+14,p[1],q[0],QOLBED(_qd[i+1]),q[1]]);
   const j=Math.min(P.length-2,30),a=P[j],b=P[j+1];add('The riverweed',[a[0]+8,QOLBED(_qd[j])+4,a[1],b[0],QOLBED(_qd[j+1]),b[1]]);}
- add('Down Qol Ḍrāi to the Vale',[mx+200,G(mx+200,mz-200)+40,mz-200,mx+1600,G(mx+1600,mz+9000)-400,mz+9000]);
+ add('Down Qol Drāi to the Vale',[mx+200,G(mx+200,mz-200)+40,mz-200,mx+1600,G(mx+1600,mz+9000)-400,mz+9000]);
  add('The Red Gill from the ice',[mx-300,G(mx-300,mz-600)+20,mz-600,0,SO.y0,0]);
  add('Overview',[mx-3400,G(mx-3400,mz-3000)+1400,mz-3000,mx+300,FALL.foot,mz+1200]);
  add('Dawn, the falls',[mx+60,G(mx+60,mz+140)+10,mz+140,mx,G(mx,mz)+10,mz],'dawn');
@@ -31,7 +31,7 @@ function STATION_CHECKS(){const R=[],add=(n,r)=>R.push(Object.assign({name:n},r)
  add('the falls rust as they fall',BCHK.rust(B));
  add('the stain on the cliff and the fan',BCHK.stain(B,FIELD.rust));
  add('the ice cliff stands over the falls',BCHK.cliff(c[0],c[1]));
- add('Qol Ḍrāi: its bed falls, drawn, weed in it',BCHK.river(bedSamples(),offFloor(),QOL_DRAW?QOL_DRAW.weed:0));
+ add('Qol Drāi: its bed falls, drawn, weed in it',BCHK.river(bedSamples(),offFloor(),QOL_DRAW?QOL_DRAW.weed:0));
  add('the air at the falls',BCHK.air(presAt(FALL.foot)));
  return R;}
 function STATION_NEGATIVES(){const R=[],add=(n,r)=>R.push({name:n,failed:!r.ok,detail:r.detail}),B=BLOOD.B,c=cliffNow();

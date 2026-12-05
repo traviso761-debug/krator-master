@@ -8,7 +8,7 @@ const box=(w,h,d)=>{const g=new T3.BoxGeometry(w,h,d);const n=g.attributes.posit
 const bkL=(typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed)?KMAT.packed('lung','lung.bracket'):null;
 const bkM=bkL?KMAT.textures(bkL,{aniso:4}).map:null;if(bkM){bkM.wrapS=bkM.wrapT=T3.RepeatWrapping;}
 const wood=new T3.MeshLambertMaterial({vertexColors:true,map:bkM});
-BIO.def('lrung',box(1,1,1),wood,{label:'A lung-stair (bređoladra): timber rungs lashed with lung-skin rope (Scinropos)',cap:20000,capWhy:'a rung every 45 cm of a kilometre of stair'});
+BIO.def('lrung',box(1,1,1),wood,{label:'A lung-stair (bretholadra): timber rungs lashed with lung-skin rope (Scinropos)',cap:20000,capWhy:'a rung every 45 cm of a kilometre of stair'});
 BIO.def('lrail',box(1,1,1),wood,{label:'A lung-stair\'s rail of red-fibre rope'});
 BIO.def('lrest',box(1,1,1),wood,{label:'A stair\'s rest on a sphincter shelf (every tenth ring): water at every rest'});
 BIO.kitEnd(LUNG);
@@ -30,7 +30,7 @@ LUNG.buildStair=function(L,o){const ground=o.ground,normal=o.normal,y0=o.y0==nul
  l.rings.forEach((R,i)=>{if(!i||i%10||R.a[1]<y0||R.a[1]>y1)return;const n=normal(R.a[0],R.a[2]),p=[R.a[0]+n[0]*(R.r+.5),R.a[1]+n[1]*(R.r+.5),R.a[2]+n[2]*(R.r+.5)];
   BIO.owner=[p[0],p[2]];BIO.range=1200;BIO.put('lrest',p,null,[2.2,.18,1.6],TIMB);out.rests++;});
  out.lung=l.id;LUNG.STAIR={lung:l.id,band:[y0,y1],rungs:out.rungs,rests:out.rests};
- BIO.record({name:'The lung-stair (bređoladra) on '+l.id+': a champion\'s portion to whoever climbs it fastest at the summer feast',kind:'stair',lung:l.id,x:l.pts[0][0],z:l.pts[0][2],y:y0,r:l.r+2,h:y1-y0});
+ BIO.record({name:'The lung-stair (bretholadra) on '+l.id+': a champion\'s portion to whoever climbs it fastest at the summer feast',kind:'stair',lung:l.id,x:l.pts[0][0],z:l.pts[0][2],y:y0,r:l.r+2,h:y1-y0});
  /* THE HUSK BRIDGE: across the ravine nearest the stair's middle, at the camera's band */
  const mid=l.pts.find(p=>p[1]<(y0+y1)/2)||l.pts[0],R=o.scarp.ravines.filter(V=>Math.abs(V.x-mid[0])>40).sort((a,b)=>Math.abs(a.x-mid[0])-Math.abs(b.x-mid[0]))[0];
  if(R){const tx=-R.nz,tz=R.nx;let best=null;

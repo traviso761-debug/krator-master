@@ -20,7 +20,7 @@ const SHOW = {
   eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
   fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
   lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['skeleton', 3], ['noble', 1]], moluche: [['keeper', 2], ['chief', 1]],
-  yonni: [['rian', 1, 'f'], ['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], monsters: [['revenant', 3]]
+  yonni: [['rian', 1, 'f'], ['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], archtribes: [['bigman', 2, 'm']], hillmen: [['sworn', 1, 'f'], ['chief', 1, 'm']], monsters: [['revenant', 3]]
 };
 const N = 8, WORLD = 1;
 
@@ -55,6 +55,10 @@ const CMD = ['go', 'stop', 'open', 'up', 'down', 'yes', 'no', 'on', 'off', 'star
 const said = [];
 for (let i = 0; i < 200; i++) said.push(KNAMES.person('yusar', WORLD, 'yusar-taboo:' + i).name);
 T.ok('no Yusar name holds a command word whole', said.every(n => n.toLowerCase().split(/[^a-z]+/).every(w => CMD.indexOf(w) < 0)), said.filter(n => n.toLowerCase().split(/[^a-z]+/).some(w => CMD.indexOf(w) >= 0)).join(', '));
+/* a mixed people (the owner, 2026-12-04): every one of its tongues is drawn, the same person always the same, and an unmixed id is forCulture's */
+const pir = [...Array(60).keys()].map(i => KNAMES.cultureFor('pirates', 'crew:' + i));
+T.ok('the pirates draw Izani, Hykkousoi and Islander names, a person always the same', ['izani', 'hykkousoi', 'islanders'].every(c => pir.indexOf(c) >= 0) &&
+  pir.every((c, i) => c === KNAMES.cultureFor('pirates', 'crew:' + i)) && KNAMES.cultureFor('tabisti', 'x') === 'tabist' && KNAMES.cultureFor('reedlake', 'x') === 'tabist', pir.join(' '));
 const EX = require('./export.js').build(), cur = f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch (e) { return ''; } };
 T.ok('names.json and golden-names.json are current (node core/names/export.js)', cur('names.json') === EX.names + '\n' && cur('golden-names.json') === EX.golden + '\n');
 T.neg('a harmony part follows the vowels before it', w => KNAMES.vclass(w, KNAMES.CULTURES.borunsa) === 'f', 'Vulf', 'Lizirt');
@@ -79,7 +83,7 @@ const LABEL = {
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
   lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
   dilihan: 'Dilihan (Izani and the Count)', orders: "Xanadu's colour Orders", lizardmen: 'The Lizardmen', screamers: 'The Screamers', hushkin: 'The Hush-Kin', sasquatch: 'The Sasquatch',
-  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin (thin)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin, the Guari (Qori)', hilltalei: 'The Hill Talei (Hill Talei)', archtribes: 'The Arch Tribes (Ol Asi)', hillmen: 'The Hill People (the Hilmanë)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {

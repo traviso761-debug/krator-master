@@ -16,7 +16,7 @@ const VIEWS={};
  {const C=(GILLS_DRAW.life&&GILLS_DRAW.life.collars)||[],c=C.find(q=>q.col>0)||C[0];if(c)VIEWS['A lime collar']=[c.x+c.r*2.6,c.y-c.r*.5,c.z+c.r*2.2,c.x,c.y+c.r*.1,c.z];}
  // a pipe field: the closed gill's pipes, standing, broken and fallen
  const dead=SG.L.gills.find(g=>!g.alive);if(dead){const a=(dead.a0+dead.a1)/2,x=dead.c[0]+Math.cos(a)*dead.r,z=dead.c[1]+Math.sin(a)*dead.r;
-  VIEWS['A pipe field (Phlū-phīlḍ), a closed gill']=[...at(x+Math.cos(a)*90,z+Math.sin(a)*90,35),x,G(x,z)+5,z];}
+  VIEWS['A pipe field (Phlū-phīld), a closed gill']=[...at(x+Math.cos(a)*90,z+Math.sin(a)*90,35),x,G(x,z)+5,z];}
  // Alph's pool in the amphitheatre, the fountain forced up at the Bhlo
  {const h=SG.HEAD,cx=h[0]-D[0]*360+P[0]*60,cz=h[1]-D[1]*360+P[1]*60;VIEWS['Alph\'s breath, the fountain forced at the Bhlo']=[cx,SG.POOLY+70,cz,h[0],SG.POOLY+45,h[1]];}
  // down the chasm to the wildwood at the foot
@@ -24,7 +24,7 @@ const VIEWS={};
  // the breath meadow, white with lime, downwind of the gills
  if(live){const a=(live.a0+live.a1)/2,x=live.c[0]+Math.cos(a)*(live.r+60),z=live.c[1]+Math.sin(a)*(live.r+60);VIEWS['The breath meadow (dew mats, salt cups, limewood)']=[...at(x+60,z+80,6),x-40,G(x-40,z-60)+2,z-60];}
  // the swarm from the flank above, the Vale in the haze beyond
- VIEWS['The Wāiṭ Gīl from above, the Vale in the haze']=[...at(1900,-2400,260),-1500,2600,3200];
+ VIEWS['The Wāit Gīl from above, the Vale in the haze']=[...at(1900,-2400,260),-1500,2600,3200];
  VIEWS['The wildwood at the foot']=[...at(-2300,2000,40),-1500,G(-1500,1300)+20,1300];
  VIEWS['Krator rising over the twins']=[...at(-600,1200,30),3500,7000,-6500];
 })();

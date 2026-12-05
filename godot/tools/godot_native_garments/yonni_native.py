@@ -1001,13 +1001,13 @@ YONNI_TIERS: List[List[Any]] = [
 
 YONNI_TIER_LABELS: Dict[str, str] = {
     "khardha_hearth_weaver":       "Khārdha-Kandē Sea-Lime Rotunda Sister-Kilim Weaver",
-    "shroudhills_ant_warden":      "Shrūda-Khīltæ Shroud-Ant Chitin Canopy Warden",
+    "shroudhills_ant_warden":      "Shrūda-Khīltae Shroud-Ant Chitin Canopy Warden",
     "celestial_bow_huntress":      "Scoured-Hills Emerald-Riser Recurve Bow Huntress",
     "chakram_wave_skirmisher":     "Four-Ruby War Chakram & Sea-Wave Shield Skirmisher",
     "loni_borna_temple_seer":      "Lōni-Bōrna Golden-Dome Seer & Twin-Emerald Staff Lector",
     "sun_sabre_scabbard_envoy":    "Farport-Coast Sun-Sabre & Starry-Scabbard Galley Envoy",
     "trident_reef_champion":       "Coastal Raid-Cove Emerald Trident & Eclipse-Shield Champion",
-    "twin_born_hook_halberdier":   "Tvīn-Sisītæ Dyad Star-and-Emerald Hook-Glaive Halberdier",
+    "twin_born_hook_halberdier":   "Tvīn-Sisītae Dyad Star-and-Emerald Hook-Glaive Halberdier",
     "crescent_moon_glaive_warden": "Starry-Moon Crescent Glaive Cliff-Viaduct Warden",
     "leaf_spear_sun_captain":      "Twin-Born Leaf-Spear & 16-Ray Sun-Boss Captain",
     "solar_sabre_matriarch":       "Sun-Guard Sabre & Compass-Star Buckler Matriarch",
@@ -1388,7 +1388,7 @@ def build_yonni_for_sex(sex: str) -> List[Dict[str, Any]]:
                               cheek_guards=True, squared_cheeks=True, neck_guard=True, brow_peak=True, brow_f=0.63)
     _tag_pbr(y8_helm[0], metallic=0.95, roughness=0.22, relief="watered_fluted")
     y8_gem = _head_star_cabochon(f"yon_{sex}_hook_glaive", y8_helm[1], p_gold, p_emerald)
-    entries.append(_yon_compile(f"yon_{sex}_dyad_glaive_helm", "Tvīn-Sisītæ Solar-Gold & Emerald Hook-Glaive Helm", "head",
+    entries.append(_yon_compile(f"yon_{sex}_dyad_glaive_helm", "Tvīn-Sisītae Solar-Gold & Emerald Hook-Glaive Helm", "head",
                                 [*y8_helm, *y8_gem], covers_hair=True))
 
     y8_cuir, y8_ov_fn = pf.forged_cuirass(f"yon_{sex}_dyad_hook_cuirass", p_cobalt_lac, trim_paint=p_gold, style="segmentata", plackart=True, ease=0.024)
@@ -1428,7 +1428,7 @@ def build_yonni_for_sex(sex: str) -> List[Dict[str, Any]]:
         fn = rosette(f"yon_{sex}_dyad_star_{tag}", y8_anc + np.array([px_p * 1.10, 0.022, 0.338]), BACK_DIR, np.array([1.0, 0.0, 0.0]),
                      radius=0.024, paint=p_emerald, n=12, thick=0.012, rigid_joint="Spine2")
         y8_poles.extend([pl, fn])
-    entries.append(_yon_compile(f"yon_{sex}_dyad_twin_banner", "Tvīn-Sisītæ Twin Gold-and-Emerald Dorsal Standards", "back",
+    entries.append(_yon_compile(f"yon_{sex}_dyad_twin_banner", "Tvīn-Sisītae Twin Gold-and-Emerald Dorsal Standards", "back",
                                 _lock_dorsal([*y8_pad, *y8_poles])))
 
     # ===================================================================================================
@@ -1756,10 +1756,10 @@ def _build_people_entry() -> Dict[str, Any]:
 
     return {
         "id": "yonni",
-        "name": "Yonni Spear-Queens (Sfīra-Kandētæ)",
+        "name": "Yonni Spear-Queens (Sfīra-Kandētae)",
         "godot_native": True,
         "note": (
-            "Twin-Born Spear-Queens (Sfīra-Kandētæ) of Yonni & Shroudhills (kits/yonni; CROOK-RIA-SCOPE.md §3.1; "
+            "Twin-Born Spear-Queens (Sfīra-Kandētae) of Yonni & Shroudhills (kits/yonni; CROOK-RIA-SCOPE.md §3.1; "
             "Kushitic-Sarmatian Yonni-Zāg speech): Central Asian / Sarmatian facial features with a wide spectrum of "
             "hair colors (jet black through copper-auburn and golden-flaxen), engineered reverse sexual dimorphism "
             "(female [1.08, 1.13], male [0.90, 0.94]), 90% monozygotic twin dyads, Khrōma-Mīra Shroud-Ant chitin, "

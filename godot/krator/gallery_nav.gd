@@ -129,13 +129,13 @@ const CURATED := {
 		"blurb": "South-shore caldera capital on Lake Erehwon (-520 m, Edit-7 px 841.0,1507.9): Harbour Quays, walled Citadel Peacock Throne Hall, Pleasure Dome Bay Islet, Caves of Ice, pack-glyptodont caravans, and lake vessels.",
 	},
 	"native:xanadu-lake-town": {
-		"name": "Xanadu Lake Towns & Grēṭ-Āil",
+		"name": "Xanadu Lake Towns & Grēt-Āil",
 		"section": "world",
 		"source": "settlements/xanadu-lake",
 		"tag": "Godot Native · 21 Towns",
 		"scene": "res://xanadu_lake_town.tscn",
 		"data_dir": "res://data/xanadu-lake",
-		"blurb": "All 20 Erehwon Lake Towns plus Grēṭ-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
+		"blurb": "All 20 Erehwon Lake Towns plus Grēt-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
 	},
 	"native:xanadu-rift": {
 		"name": "East Rift & Xanadu Province Overworld",
@@ -144,7 +144,7 @@ const CURATED := {
 		"tag": "Godot Native · Overworld",
 		"scene": "res://xanadu_rift.tscn",
 		"data_dir": "res://data/sim",
-		"blurb": "Province overworld connecting Lake Erehwon, Qiblai, Strongbow Scarp, Lāiṭwāl, Gihon, the Marches watch forts, and the Catch-Bowl Gateway, with live pack-glyptodont Great Caravans and Fifth accounting.",
+		"blurb": "Province overworld connecting Lake Erehwon, Qiblai, Strongbow Scarp, Lāitwāl, Gihon, the Marches watch forts, and the Catch-Bowl Gateway, with live pack-glyptodont Great Caravans and Fifth accounting.",
 	},
 	"native:strongbow": {
 		"name": "Strongbow — Cliff Arcology & Scarp Lift",
@@ -165,7 +165,7 @@ const CURATED := {
 		"blurb": "Mandala of nested walled squares round the Rainbow Temple (-1,900 m Vale), 8 colored monastery spokes, clockwise Prismarchy Kora prayer wheels, Hall of Decree sanctum, and the Qiblai Oilfield.",
 	},
 	"native:lightwall": {
-		"name": "Lāiṭwāl — The Light Wall",
+		"name": "Lāitwāl — The Light Wall",
 		"section": "world",
 		"source": "settlements/lightwall",
 		"tag": "Godot Native",

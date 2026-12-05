@@ -3075,8 +3075,8 @@
     },
     {
       "id": "szjsurpu01",
-      "name": "\u0160urpu-Dhelv",
-      "pin_name": "\u0160urpu-Dhelv",
+      "name": "Shurpu-Dhelv",
+      "pin_name": "Shurpu-Dhelv",
       "in_scale_model": true,
       "polity": "Zeijani",
       "stage": "cavern",
@@ -3443,8 +3443,8 @@
     },
     {
       "id": "szjnuru03",
-      "name": "N\u016bru-\u0160aplu",
-      "pin_name": "N\u016bru-\u0160aplu",
+      "name": "N\u016bru-Shaplu",
+      "pin_name": "N\u016bru-Shaplu",
       "in_scale_model": true,
       "polity": "Zeijani",
       "stage": "cavern",
@@ -3603,8 +3603,8 @@
     },
     {
       "id": "smjbumc1tr",
-      "name": "\u1e62unu-A\u0161ru",
-      "pin_name": "\u1e62unu-A\u0161ru",
+      "name": "Sunu-Ashru",
+      "pin_name": "Sunu-Ashru",
       "in_scale_model": true,
       "polity": "Andaru",
       "stage": "town",
@@ -3763,8 +3763,8 @@
     },
     {
       "id": "syhyn9me05",
-      "name": "\u0160ad\u016b-Qarnu",
-      "pin_name": "\u0160ad\u016b-Qarnu",
+      "name": "Shad\u016b-Qarnu",
+      "pin_name": "Shad\u016b-Qarnu",
       "in_scale_model": true,
       "polity": "Andaru",
       "stage": "village",

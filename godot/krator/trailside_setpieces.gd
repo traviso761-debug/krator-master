@@ -424,7 +424,7 @@ const SETPIECE_SPECS: Dictionary = {
 	"Catch_SaltAlBanEvaporitePans": {
 		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
 		"align": "plumb", "prompt": "Inspect Pink Halite Evaporite Pans",
-		"title": "Ṣalṭ al-Bān Bunded Pink-Halite Evaporite Pans",
+		"title": "Salt al-Bān Bunded Pink-Halite Evaporite Pans",
 		"lore": "Checkerboard clay-bunded brine pans harvesting roseate halite slabs and raked white salt cones.",
 	},
 	"Catch_BabAlHawaVentSanctuary": {

@@ -1,5 +1,5 @@
 extends Node
-## Embodied Lāiṭwāl Great Potch Opal Line, Glassworks & Sultan's Fifth Sim (`godot/lightwall/lw_sim.gd`).
+## Embodied Lāitwāl Great Potch Opal Line, Glassworks & Sultan's Fifth Sim (`godot/lightwall/lw_sim.gd`).
 
 var money := {"glazier_loj": 3800.0, "fifth_treasury": 2100.0, "xanadui_bench": 2900.0, "miners": 1400.0}
 var initial_sum := 0.0

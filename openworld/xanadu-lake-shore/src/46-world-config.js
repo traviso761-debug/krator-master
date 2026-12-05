@@ -15,6 +15,6 @@ const O=M.frame.origin_px;(M.landforms||[]).forEach(L=>{if(L.px==null||/^lf_pher
  views.push({label:'Landform '+L.id.replace(/^lf_/,'').replace(/_/g,' ')+' from the lake',view:[x+200,z-900,90,.2,-.12]});});
 const E=by('Erehwon');
 return{built:{'Erehwon':'openworld/xanadu-lake-shore (its farming ring); the city is settlements/xanadu (the Erewhon page)'},
- goOrder:['Erehwon','Ālph-Hēḍ','Hoṭ-Bāṭh','Ṭī-Ṭeras','Pāṭari','Saphran','Wībhar','Boṭ-Yārḍ','Gārḍan','Qorī','Ōrcharḍ','Lōṭas',
-  'Phish-Mārkiṭ','Siṭāq','Wesṭ-Āil','Lāiṭ-Hāus','Bē-Āil'],goViews:views,
+ goOrder:['Erehwon','Ālph-Hēd','Hot-Bāth','Tī-Teras','Pātari','Saphran','Wībhar','Bot-Yārd','Gārdan','Qorī','Ōrchard','Lōtas',
+  'Phish-Mārkit','Sitāq','West-Āil','Lāit-Hāus','Bē-Āil'],goViews:views,
  start:{view:[E.x+600,E.z-3200,260,.15,-.08],look:[E.x,E.z,80]}};})();

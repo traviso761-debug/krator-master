@@ -204,11 +204,11 @@ BIO.def('lbore',boreG,M.bore,{attrs:A2,label:'The bore: the lung\'s ribbed insid
 BIO.def('ljoint',jointG,M.joint,{attrs:A2,label:'A ring\'s joint: the sphincter that meters the bore'});
 BIO.def('lhusk',huskG,M.husk,{label:'Husk (huscos): a dead lung, dry and pale, split along its ribs, banded even dead'});
 BIO.def('lhuskbore',boreG,M.huskbore,{label:'A husk\'s bore: a dry hollow road'});
-BIO.def('lmouth',mouthG,M.mouth,{label:'Mouth (Uxomouđos): the lung\'s growing end on the lip'});
+BIO.def('lmouth',mouthG,M.mouth,{label:'Mouth (Uxomouthos): the lung\'s growing end on the lip'});
 BIO.def('lcollar',collarG,M.collar,{label:'The weeping collar: wet black flesh dripping the day\'s condensate (Clivodeuos) into the well'});
 BIO.def('lcomb',combG,M.comb,{label:'Throat comb (combos): wet black combs holding the film and the catch'});
 BIO.def('ldrip',dripG,M.drip,{attrs:A2,label:'The collar\'s drip'});
-BIO.def('lbell',bellG,M.mouth,{label:'Intake bell (Andemouđos): the lung\'s root end in the canopy, gaping north'});
+BIO.def('lbell',bellG,M.mouth,{label:'Intake bell (Andemouthos): the lung\'s root end in the canopy, gaping north'});
 BIO.def('lfringe',fringeG,M.fringe,{attrs:A2,label:'Strainer fringe (Siltovilos): streams inward on the draw'});
 BIO.def('lfringeout',fringeG,M.fringeOut,{attrs:A2,label:'Strainer fringe (Siltovilos): streams outward on the cold breath'});
 BIO.def('lhold',holdG,M.hold,{label:'A bell\'s holdfast: it grips and eats the rock'});
@@ -274,7 +274,7 @@ LUNG.build=function(opt){opt=opt||{};const L=opt.layout,ground=opt.ground||BIO.t
      BIO.put(k%2?'lfringeout':'lfringe',[p.x,p.y,p.z],fq,[s,len,s],lin(k%2?[.48,.36,.6]:[.42,.3,.54]),{aP0:k%2?[outw.x,outw.y,outw.z,1]:[inw.x,inw.y,inw.z,1],aP1:[0,0,0,0]});}}
    D.bells++;}
   if(l.dead)D.husks++;
-  BIO.record({name:(l.dead?'Husk (huscos) ':l.mirror?'Mirror lung (Levtobređos) ':'Cliff lung (Clivobređos) ')+l.id+': '+l.rings.length+' rings, '+l.len+' m, '+l.atm0.toFixed(2)+' to '+l.atm1.toFixed(2)+' atm',kind:'lung',lung:l.id,
+  BIO.record({name:(l.dead?'Husk (huscos) ':l.mirror?'Mirror lung (Levtobrethos) ':'Cliff lung (Clivobrethos) ')+l.id+': '+l.rings.length+' rings, '+l.len+' m, '+l.atm0.toFixed(2)+' to '+l.atm1.toFixed(2)+' atm',kind:'lung',lung:l.id,
    x:l.pts[0][0],z:l.pts[0][2],y:l.pts[l.pts.length-1][1],r:l.r,h:l.pts[0][1]-l.pts[l.pts.length-1][1]});}
  D.segs+=out.segs;
 

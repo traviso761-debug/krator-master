@@ -46,7 +46,7 @@ Zeijani cave settlements:
 
 4. Subterranean Lava Tube & Cavern Layer (`build_tubes_and_zeijani_data`):
    - Generates `tubes.json` (`DATA.tubes`) and the 3 canonical Mungo-sized
-     Zeijani cave/tuff villages (`Šurpu-Dhelv`, `Qarnu-Tūbu`, `Nūru-Šaplu`).
+     Zeijani cave/tuff villages (`Shurpu-Dhelv`, `Qarnu-Tūbu`, `Nūru-Shaplu`).
 """
 import copy
 import math
@@ -791,8 +791,8 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
     tubes_list : list[dict]
         List of 8 volcanic lava-tube and cavern system records for `tubes.json`.
     new_zeijani_settlements : list[dict]
-        List of the 3 canonical Mungo-sized Zeijani cave/tuff villages (`Šurpu-Dhelv`,
-        `Qarnu-Tūbu`, `Nūru-Šaplu`) to add to `settlements.json`.
+        List of the 3 canonical Mungo-sized Zeijani cave/tuff villages (`Shurpu-Dhelv`,
+        `Qarnu-Tūbu`, `Nūru-Shaplu`) to add to `settlements.json`.
     """
     dx = float(dx)
     dy = float(dy)
@@ -828,7 +828,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
                     "px": [[570.2, 458.5], [572.4, 452.0], [571.0, 445.5], [568.0, 446.0]],
                 },
                 {
-                    "name": "West Circumferential Scout Highway (Dhelv to Šurpu-Dhelv)",
+                    "name": "West Circumferential Scout Highway (Dhelv to Shurpu-Dhelv)",
                     "state": "habitable",
                     "width_m": 11.0,
                     "px": [
@@ -837,7 +837,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
                     ],
                 },
                 {
-                    "name": "East Cross-Shoulder Link (Dhelv to Nūru-Šaplu)",
+                    "name": "East Cross-Shoulder Link (Dhelv to Nūru-Shaplu)",
                     "state": "habitable",
                     "width_m": 11.0,
                     "px": [
@@ -884,7 +884,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
         # 2. ŠURPU-DHELV (ZEIJANI VILLAGE 1: WNW Tuff Fairy-Chimney & Raid Network)
         {
             "id": "tube_surpu_02",
-            "name": "Šurpu-Dhelv (Ash-Spire) Tuff & Scout Network",
+            "name": "Shurpu-Dhelv (Ash-Spire) Tuff & Scout Network",
             "region": "rmuqlbqhl6ozk",
             "culture": "zeijani",
             "state": "habitable",
@@ -908,7 +908,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
                     ],
                 },
                 {
-                    "name": "South-West Sub-Cloud Link (Šurpu-Dhelv to Qarnu-Tūbu)",
+                    "name": "South-West Sub-Cloud Link (Shurpu-Dhelv to Qarnu-Tūbu)",
                     "state": "habitable",
                     "width_m": 10.5,
                     "px": [
@@ -920,7 +920,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
             "caverns": [
                 {
                     "id": "cav_surpu_vil",
-                    "name": "Šurpu-Dhelv (Ash-Spire Village)",
+                    "name": "Shurpu-Dhelv (Ash-Spire Village)",
                     "kind": "tuff_spire_gallery",
                     "settlement_id": "szjsurpu01",
                     "px": [534.0, 488.0],
@@ -984,7 +984,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
         # 4. NŪRU-ŠAPLU (ZEIJANI VILLAGE 3: ENE Plume-Edge Drained Magma Chamber)
         {
             "id": "tube_nuru_04",
-            "name": "Nūru-Šaplu (Deep-Lantern) Plume-Edge Tube",
+            "name": "Nūru-Shaplu (Deep-Lantern) Plume-Edge Tube",
             "region": "rmuqlbqhl6ozk",
             "culture": "zeijani",
             "state": "habitable",
@@ -1008,7 +1008,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
             "caverns": [
                 {
                     "id": "cav_nuru_vil",
-                    "name": "Nūru-Šaplu (Deep-Lantern Village)",
+                    "name": "Nūru-Shaplu (Deep-Lantern Village)",
                     "kind": "magma_chamber",
                     "settlement_id": "szjnuru03",
                     "px": [604.0, 472.0],
@@ -1517,7 +1517,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
     new_zeijani_settlements = [
         {
             "id": "szjsurpu01",
-            "name": "Šurpu-Dhelv",
+            "name": "Shurpu-Dhelv",
             "type": "cavern",
             "px": int(round(534.0 + dx)),
             "py": int(round(488.0 + dy)),
@@ -1535,7 +1535,7 @@ def build_tubes_and_zeijani_data(dx=0.0, dy=0.0):
         },
         {
             "id": "szjnuru03",
-            "name": "Nūru-Šaplu",
+            "name": "Nūru-Shaplu",
             "type": "cavern",
             "px": int(round(604.0 + dx)),
             "py": int(round(472.0 + dy)),

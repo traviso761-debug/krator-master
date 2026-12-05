@@ -35,7 +35,27 @@
     kulaneva: 'kulaneva', kulanewa: 'kulaneva', ikki: 'kulaneva', sumitoka: 'sumitoka', 'mo-veche': 'sumitoka', moveche: 'sumitoka',
     molu: 'moluche', moluche: 'moluche', yonni: 'yonni', 'dzagh-vardzi': 'dzagh', dzagh: 'dzagh', frogmen: 'frogmen',
     lizardmen: 'lizardmen', screamer: 'screamers', screamers: 'screamers', hushkin: 'hushkin', hush_kin: 'hushkin',
-    sasquatch: 'sasquatch', tiguantin: 'tiguantin', timpar: 'timpar', timpar_kuran: 'timpar', nazari: 'nazari'
+    sasquatch: 'sasquatch', tiguantin: 'tiguantin', timpar: 'timpar', timpar_kuran: 'timpar', nazari: 'nazari',
+    /* the names session, 2026-12-03: the catalog and kit culture ids that had no record (PROPOSAL-NAMES.md: the desert nomads are the Dasrī,
+       Korona names in the Hum; Pylon is Iziz's vassal as Talia and Marr are; the SW arcologies' packs are the Vinvolk and Rinkvolk;
+       the Beacon is a colour Order) */
+    guari: 'tiguantin', qori: 'tiguantin', 'hill-talei': 'hilltalei', hill_talei: 'hilltalei', hilltalei: 'hilltalei', ausari: 'hilltalei',
+    nomad: 'dasri', 'desert-nomads': 'dasri', desert_nomads: 'dasri', 'ash-nomads': 'ashnomads', ash_nomads: 'ashnomads',
+    korona: 'hum', pylon: 'izani', geomancer: 'yuni', 'sw-arcology': 'drumtorus', beacon: 'orders',
+    /* the owner, 2026-12-04: the Arch Tribes (Tok Asi) and the Hill People (Hilmanisht) */
+    archtribes: 'archtribes', arch_tribes: 'archtribes', 'arch-tribes': 'archtribes', arch: 'archtribes', olasi: 'archtribes', 'ol-asi': 'archtribes', tokasi: 'archtribes',
+    hillmen: 'hillmen', hill_people: 'hillmen', 'hill-people': 'hillmen', hilmane: 'hillmen', 'hilmanë': 'hillmen', hilmanisht: 'hillmen',
+    /* the owner, 2026-12-04: the Eastern Abyssal people and the Reed Lake people are Tabisti; Port Mira and the Hookfleet use Izani
+       primarily; the pirates and Mantis are mixes (KNAMES.MIX below), Izani their first tongue where one id must stand for all */
+    eastabyss: 'tabist', 'eastern-abyssal': 'tabist', eastern_abyssal: 'tabist', reedlake: 'tabist', 'reed-lake': 'tabist', reed_lake: 'tabist',
+    'port-mira': 'izani', port_mira: 'izani', mira: 'izani', hookfleet: 'izani', pirates: 'izani', pirate: 'izani',
+    mantis: 'izani', 'mantis-bowl': 'izani',
+    /* the owner, 2026-12-04: Voth's vassals speak Komm (kits/sw-arcology's pack; Drum's vothic_sector builds in it) */
+    'voth-vassal': 'vothvassal', voth_vassal: 'vothvassal', 'voth-vassals': 'vothvassal', voth_vassals: 'vothvassal',
+    /* the owner, 2026-12-04: Korona speaks the Hum in three speeches. `korona` alone (the kit's buildings, a stranger) stays the base Hum */
+    'korona-human': 'hum_human', korona_human: 'hum_human',
+    'korona-toad': 'hum_toad', korona_toad: 'hum_toad', toadmen: 'hum_toad', 'toad-men': 'hum_toad', toadman: 'hum_toad',
+    'korona-bird': 'hum_bird', korona_bird: 'hum_bird', birdpeople: 'hum_bird', 'bird-people': 'hum_bird', birdperson: 'hum_bird'
   };
   var P = {};
   Object.keys(KNAMES.CULTURES).forEach(function (id) {
@@ -43,6 +63,21 @@
   });
   KNAMES.FOR_CULTURE = F;
   KNAMES.FOR_PEOPLE = P;
+  /* mixed peoples (the owner, 2026-12-04): [record, weight]; KNAMES.cultureFor(id, personId) draws one per person, the same person
+     always the same (a hash of the id and the person's stable id, so nothing else's draw moves). Port Mira's other peoples wait for
+     the owner to name them. */
+  KNAMES.MIX = {
+    pirates: [['izani', 1], ['hykkousoi', 1], ['islanders', 1]], pirate: [['izani', 1], ['hykkousoi', 1], ['islanders', 1]],
+    mantis: [['izani', 1], ['dasri', 1]], 'mantis-bowl': [['izani', 1], ['dasri', 1]]
+  };
+  KNAMES.cultureFor = function (id, personId) {
+    var M = id != null && KNAMES.MIX[String(id).toLowerCase()];
+    if (!M || personId == null) return KNAMES.forCulture(id);
+    var tot = 0; M.forEach(function (m) { tot += m[1]; });
+    var r = ((KNAMES.idHash('mix:' + String(id).toLowerCase() + ':' + personId) >>> 0) % 1000000) / 1000000 * tot;
+    for (var i = 0; i < M.length; i++) { r -= M[i][1]; if (r < 0) return M[i][0]; }
+    return M[M.length - 1][0];
+  };
   KNAMES.forCulture = function (id) {
     if (id == null || id === '') return null;
     id = String(id).toLowerCase();

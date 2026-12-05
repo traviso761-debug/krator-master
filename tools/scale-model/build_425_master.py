@@ -5344,7 +5344,7 @@ def main():
 
     # Settlements intentionally built on shallow lake shelves or cliffs
     SHALLOW_WATER_ALLOWED = {'Mungo', 'Reed', 'Flooded Tower'}
-    CLIFF_ARCOLOGIES = {'Ledge', 'Verge', "Trickster's House", 'Span', 'Hook', 'Dhelv', 'Šurpu-Dhelv', 'Qarnu-Tūbu', 'Nūru-Šaplu'}
+    CLIFF_ARCOLOGIES = {'Ledge', 'Verge', "Trickster's House", 'Span', 'Hook', 'Dhelv', 'Shurpu-Dhelv', 'Qarnu-Tūbu', 'Nūru-Shaplu'}
 
     audit_report = []
     auto_moved = []
@@ -5390,7 +5390,7 @@ def main():
         # 2. Extreme elevation displacement (> 450 m change from old_elev, unless it's Pluton, Farport, Tallwalls, Theodiga, Erehwon, or a remodeled volcano/abyss settlement)
         elev_delta = abs(new_elev - old_elev)
         elev_bad = (elev_delta > 450.0) and (
-            nm not in {'Pluton', 'Farport', 'Tallwalls', 'Theodiga', 'Erehwon', 'Qiblai', 'Strongwall', 'Hub 01', "Noa's Regret", "Zey'danin", 'Dhelv', 'Mantis', 'Locus', 'Verge', 'Mungo', 'Reed', 'Šurpu-Dhelv', 'Qarnu-Tūbu', 'Nūru-Šaplu'}
+            nm not in {'Pluton', 'Farport', 'Tallwalls', 'Theodiga', 'Erehwon', 'Qiblai', 'Strongwall', 'Hub 01', "Noa's Regret", "Zey'danin", 'Dhelv', 'Mantis', 'Locus', 'Verge', 'Mungo', 'Reed', 'Shurpu-Dhelv', 'Qarnu-Tūbu', 'Nūru-Shaplu'}
             and s['id'] not in {'szeij_surpu01', 'szeij_qarnu02', 'szeij_nuru03', 's998483c9b', 'stallwalls01'}
         )
 

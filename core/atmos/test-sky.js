@@ -75,9 +75,9 @@ ok('midsummer midnight (Ticampar): the cluster is below the horizon',cAlt(350,0)
 ok('game start: high at dusk, set by dawn',cAlt(259,18.5)>50&&cAlt(259,5)<0,cAlt(259,18.5)<0);
 
 // ---- the calendar
-{const d=A.skyDate(0,6);ok('game start is 17 Ceppatampar, the Count\'s second day',d.text==='17 Ceppaṭampar'&&d.count===2&&d.name==='Ṭū Manḍē',d.count===1);}
-{const d=A.skyDate(-1,12);ok('the Double Dark is Van Sanda',d.name==='Van Sanḍē'&&d.count===1,false);}
-{const d=A.skyDate(350-259,12);ok('the solstice is 17 Ticampar',d.text==='17 Ṭicampar',d.text==='17 Navampar');}
+{const d=A.skyDate(0,6);ok('game start is 17 Ceppatampar, the Count\'s second day',d.text==='17 Ceppatampar'&&d.count===2&&d.name==='Tū Mandē',d.count===1);}
+{const d=A.skyDate(-1,12);ok('the Double Dark is Van Sanda',d.name==='Van Sandē'&&d.count===1,false);}
+{const d=A.skyDate(350-259,12);ok('the solstice is 17 Ticampar',d.text==='17 Ticampar',d.text==='17 Navampar');}
 
 // ---- the ridges: periodic, windowed, deterministic
 {const p=A.ridgeProfile({base:2,amp:4,cycles:9,seed:3}),n=p.length,jump=Math.abs(p[0]-p[n-1]),step=Math.abs(p[1]-p[0]);

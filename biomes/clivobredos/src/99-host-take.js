@@ -23,7 +23,7 @@ else if(M0){const lx=M0.lean[0],lz=M0.lean[1];
  {const cx=M0.x+90,cz=rimZ(M0.x+90)-260;addView('Down the face: the lungs into the cloud',[cx,STN.rim.y+60,cz,M0.x-60,CLOUD_Y+300,cz-1300]);}
  {const cz=rimZ(0)-SCARP.run*.78,cx=M0.x+180;addView('Up the face from the cloud',[cx,Math.max(gh(cx,cz,40),CLOUD_Y+90),cz,M0.x,gh(M0.x,M0.z,20),M0.z]);}
  if(HUSKM)addView('A husk\'s top on the lip',look(HUSKM.x+18,HUSKM.z+22,2.5,HUSKM.x,HUSKM.z,HUSKM.r));
- if(MIRL&&MIRL.mouth){const Mm=LUNG_L.mouths.find(m=>m.id===MIRL.mouth);addView('The mirror lung (Levtobređos)',look(Mm.x+25,Mm.z+18,3,Mm.x,Mm.z,Mm.r));}
+ if(MIRL&&MIRL.mouth){const Mm=LUNG_L.mouths.find(m=>m.id===MIRL.mouth);addView('The mirror lung (Levtobrethos)',look(Mm.x+25,Mm.z+18,3,Mm.x,Mm.z,Mm.r));}
  addView('From afar',look(-2300,2300,160,300,-400,40));}
 // ---------------------------------------------------------------- the inspector's words
 function describe(hit){const p=hit.point,o=hit.object;

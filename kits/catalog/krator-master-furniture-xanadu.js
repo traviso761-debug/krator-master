@@ -1524,7 +1524,7 @@ FURN({
   }
 });
 FURN({
-  key: 'xanadu_court_hammam_slab', name: 'The hot stone (göbektaşı) of the hammam', culture: 'xanadu', tier: 'court', type: 'fountain', role: 'hammam_slab', setting: 'indoor',
+  key: 'xanadu_court_hammam_slab', name: 'The hot stone (göbektashı) of the hammam', culture: 'xanadu', tier: 'court', type: 'fountain', role: 'hammam_slab', setting: 'indoor',
   rooms: ['xc_bath'], anchor: 'floor', clearance: { front: 0.7, back: 0.7, left: 0.7, right: 0.7 }, materials: ['stone', 'gold', 'cloth'],
   w: 3.4, d: 3.4, h: 0.6, variants: 1, task: ['resting'],
   build: function (F) {
@@ -4381,7 +4381,7 @@ FURN({
 });
 
 /* ======================================================================
-   Misṭ-Gārḍan, the Order of Viridian Thought (settlements/viridian PLAN.md section 8, 6 pieces; Wave 4).
+   Mist-Gārdan, the Order of Viridian Thought (settlements/viridian PLAN.md section 8, 6 pieces; Wave 4).
    ====================================================================== */
 FURN({
   key: 'xanadu_works_tea_rolling_table', name: 'Ribbed tea rolling table and leaf basket', culture: 'xanadu', tier: 'common', type: 'workstation', setting: 'indoor',

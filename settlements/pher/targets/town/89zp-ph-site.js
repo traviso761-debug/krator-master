@@ -162,7 +162,7 @@ const PH_CIVIC=[
  ['xa_caravanserai',-232,'d266',Math.PI/2,'the caravanserai: the Thalaba road\'s and the fair\'s inn'],
  ['xa_corral',-302,'d272',0,'the mule yard'],['xa_pens',-302,'d244',0,'the mule pens'],
  /* the pilgrims' house: at 540 its 60 x 44 m stood on 25 m of the east spur's foot, past any footing; at 640 on 7 m */
- ['xa_temple_ortakoy',640,'d62',0,'the pilgrims\' house of the Azure Dream, facing Grēṭ-Āil'],
+ ['xa_temple_ortakoy',640,'d62',0,'the pilgrims\' house of the Azure Dream, facing Grēt-Āil'],
  ['xa_teahouse',268,'d62',0,'the strand\'s teahouse'],['xa_bath',650,'d132',0,'the bath'],
  ['xa_rich_b',-430,'d150',0,'the Two Horns\' factor house'],
  /* the shelf on the town's spur (the owner, 2026-11-17): the plaza (PH_PLAZA), the temple of the Decree on its north
@@ -195,7 +195,7 @@ function phPlaceCivic(C,L,spec){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),out=[]
 function phBridge(L){const K=KCITY.lib,PLAN_=K.plan(),D=phDims('xa_bridge',1);if(!D)return null;
  let z=phShoreZ(PH.COVE.x)-PH.STREET_D;for(let i=0;i<4;i++)z=phShoreZ(phStreamX(z))-PH.STREET_D;const x=phStreamX(z),q=L.P(x,z),u=[0,1],o=K.obb(q,u,D.w/2,D.d/2);
  const y=Math.max(phH(x-12,z),phH(x+12,z))+.2;
- const lot={id:PLAN_.lots.length,cls:'landmark',role:'the strand street\'s bridge over the Swīṭ Siṭrīm',key:'xa_bridge',v:1,slot:0,wealth:1,x:q[0],z:q[1],y,ry:Math.PI/2,w:D.w,d:D.d,h:D.h,lot:o,bo:o,way:-1,side:0,s:0,born:2,died:null,civic:true,bridge:true,
+ const lot={id:PLAN_.lots.length,cls:'landmark',role:'the strand street\'s bridge over the Swīt Sitrīm',key:'xa_bridge',v:1,slot:0,wealth:1,x:q[0],z:q[1],y,ry:Math.PI/2,w:D.w,d:D.d,h:D.h,lot:o,bo:o,way:-1,side:0,s:0,born:2,died:null,civic:true,bridge:true,
   why:'the strand street\'s bridge over the Swīṭ Siṭrīm'};PLAN_.lots.push(lot);return lot;}
 
 // ---------------------------------------------------------------- what stays open: the stream's corridor and the gully
@@ -327,12 +327,12 @@ function phBoats(){const B={moored:[],out:[],runs:[]},S=KRAND.stream(KRAND.child
    o.push(b);}return o;};
  const run=(id,kind,why,pts,key,count)=>{const boats=[];for(let i=0;i<count;i++)boats.push({key,v:0,phase:(i+.5)/count});B.runs.push({id,kind,why,pts:wet(pts),boats,speed:PH.FLEET.speed});};
  run('lake.cross','cross','the cross-lake run to Erehwon: lake.cross, six carriers',[[190,at(190,30)],[130,420],[90,1300],[-2400,5200],[-9000,7600]],'xa_launch',PH.FLEET.cross);   /* round the island's west end */
- run('round.north-west','round','the north-west market round (Qōqō, Nēṭ, Malbari, Hāibh)',[[-150,at(-150,30)],[-110,520],[-120,1600],[-9000,1800]],'xa_lake_barge',PH.FLEET.rounds);
- run('round.north-east','round','the north-east market round (Māuṭh, Ōlḍ-Thalaba, Ḍāiyar)',[[-150,at(-150,30)],[-40,620],[700,1000],[9000,1100]],'xa_lake_barge',PH.FLEET.rounds);
+ run('round.north-west','round','the north-west market round (Qōqō, Nēt, Malbari, Hāibh)',[[-150,at(-150,30)],[-110,520],[-120,1600],[-9000,1800]],'xa_lake_barge',PH.FLEET.rounds);
+ run('round.north-east','round','the north-east market round (Māuth, Ōld-Thalaba, Dāiyar)',[[-150,at(-150,30)],[-40,620],[700,1000],[9000,1100]],'xa_lake_barge',PH.FLEET.rounds);
  /* the fair's launches (T.loops fair-west, fair-east): on the fair's days the north shore's towns come in by launch, two each way */
- run('loop.pher.fair-west','fair','the fair\'s launches from the west (Qōqō, Nēṭ, Malbari, Hāibh)',[[10,at(10,30)],[-30,700],[-160,1650],[-9000,1800]],'xa_launch',2);
- run('loop.pher.fair-east','fair','the fair\'s launches from the east (Māuṭh, Ōlḍ-Thalaba, Ḍāiyar)',[[28,at(28,30)],[200,700],[900,1150],[9000,1250]],'xa_launch',2);
- run('loop.pher.pilgrims','pilgrims','the pilgrims\' launch to Grēṭ-Āil (the Azure Dream)',[[10,at(10,30)],[60,600],[220,1500],[1600,9000]],'xa_launch',PH.FLEET.pilgrims);
+ run('loop.pher.fair-west','fair','the fair\'s launches from the west (Qōqō, Nēt, Malbari, Hāibh)',[[10,at(10,30)],[-30,700],[-160,1650],[-9000,1800]],'xa_launch',2);
+ run('loop.pher.fair-east','fair','the fair\'s launches from the east (Māuth, Ōld-Thalaba, Dāiyar)',[[28,at(28,30)],[200,700],[900,1150],[9000,1250]],'xa_launch',2);
+ run('loop.pher.pilgrims','pilgrims','the pilgrims\' launch to Grēt-Āil (the Azure Dream)',[[10,at(10,30)],[60,600],[220,1500],[1600,9000]],'xa_launch',PH.FLEET.pilgrims);
  return B;}
 // a run's loop: out along its points and back on a lane 30 m to the right; returns its stations and their lengths
 function phRunLoop(R){const P=R.pts,out=[];for(let i=0;i<P.length;i++)out.push(P[i]);

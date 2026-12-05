@@ -279,7 +279,7 @@ def checks(tab, ctx):
 
     def c_brief(rs):
         names = " | ".join(r["name"] for r in rs)
-        want = ["Erehwon", "Qiblai", "Theodiga", "Gihon", "Strongbow", "Kirstabal", "Lāiṭwāl", "Thalaba", "Phēr",
+        want = ["Erehwon", "Qiblai", "Theodiga", "Gihon", "Strongbow", "Kirstabal", "Lāitwāl", "Thalaba", "Phēr",
                 "Strongwall", "Grēṭ-Āil", "west watch fort", "south watch fort", "Beacon"]
         miss = [w for w in want if w not in names]
         if sum(1 for r in rs if r["kind"] == "lake-town") != 20:

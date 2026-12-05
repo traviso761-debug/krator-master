@@ -2,7 +2,7 @@
 // [G data] settlements/pher/PLAN.md (the owner's answers, 2026-11-16). The fifth region: the north shore of Erewhon's
 // caldera lake and Thalaba (openworld/SITES.json, xanadu-north-shore). Seven sites: Phēr, the north shore's fair (its town
 // is settlements/pher's page), Thalaba at the mouth of Godshearth (settlements/thalaba/PLAN.md; no page), three lake towns
-// along the shore east of Phēr (Māuṭh, Ōlḍ-Thalaba, Ḍāiyar), and the Thalaba road's two halts up the Qol Siṭrīm's valley
+// along the shore east of Phēr (Māuṭh, Ōld-Thalaba, Ḍāiyar), and the Thalaba road's two halts up the Qol Siṭrīm's valley
 // (the Qol ford and the Qol head, which carry the road's corridor up the valley). KSITES (core/world/48s-world-sites.js)
 // plans it; core/world/bake_sites.py bakes it to plan/sites.json.
 //   hamlets   {id, focus, near: [dx, dz] from the site | bearing (degrees from north, clockwise) and km, look (m, the

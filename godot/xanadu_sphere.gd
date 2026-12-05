@@ -5,7 +5,7 @@
 #
 # Combines 6 contiguous Scale Model 5.1 biome polygons (1,160 x 886 km at 2 km/px):
 #   1. Xanadu (Vale & Lake of Erehwon -> Theodiga Cascades -> Lake Gihon Basin -> West Lizardmen outlet)
-#   2. Opal Valley (Lāiṭwāl, Rēnbō-Phāl, moonglass sinter)
+#   2. Opal Valley (Lāitwāl, Rēnbō-Phāl, moonglass sinter)
 #   3. Oidong Valley (Longsong Monastery, Strongbow Great Cataract)
 #   4. Twins Pass (Weighbridge & Red Cisterns)
 #   5. God's Hearth (Prismatic geothermal basin & mineral terraces)
@@ -46,7 +46,7 @@ const PLAYABLE_SCENES := [
 	{"label": "Qiblai (1:1 Eight-Orders City)", "scene": "res://qiblai.tscn"},
 	{"label": "Gihon (1:1 Lower Basin & Mint)", "scene": "res://gihon.tscn"},
 	{"label": "Strongbow (1:1 Oidong Cataract)", "scene": "res://strongbow.tscn"},
-	{"label": "Lāiṭwāl (1:1 Opal Valley)", "scene": "res://lightwall.tscn"},
+	{"label": "Lāitwāl (1:1 Opal Valley)", "scene": "res://lightwall.tscn"},
 	{"label": "Longsong / Oidong (1:1 Valley)", "scene": "res://oidong.tscn"},
 	{"label": "Xanadu Lake Town (1:1)", "scene": "res://xanadu_lake_town.tscn"},
 	{"label": "Xanadu March Post (1:1)", "scene": "res://xanadu_march_post.tscn"},

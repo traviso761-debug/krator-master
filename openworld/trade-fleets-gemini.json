@@ -3507,7 +3507,7 @@
       ]
     },
     {
-      "corridor": "Nūru-Šaplu <-> Ybera",
+      "corridor": "Nūru-Shaplu <-> Ybera",
       "avg_leg_km": 62.2,
       "gross_tons_moved": 159.1,
       "highway_wagon_convoys": 0.0,
@@ -3854,7 +3854,7 @@
       ]
     },
     {
-      "corridor": "Ybera <-> Šadū-Qarnu",
+      "corridor": "Ybera <-> Shadū-Qarnu",
       "avg_leg_km": 73.7,
       "gross_tons_moved": 75.9,
       "highway_wagon_convoys": 0.0,
@@ -4034,7 +4034,7 @@
       ]
     },
     {
-      "corridor": "Noa's Regret <-> Šadū-Qarnu",
+      "corridor": "Noa's Regret <-> Shadū-Qarnu",
       "avg_leg_km": 93.9,
       "gross_tons_moved": 70.0,
       "highway_wagon_convoys": 0.0,

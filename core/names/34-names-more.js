@@ -73,14 +73,79 @@ KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk', peoples: ['voth_arco
     volk: [['of the Vinvolk', 'of Drum'], ['of the Rinkvolk', 'of Torus']]
   },
   patterns: [{ w: 1, p: 'given house volk', note: 'given name, house, and the people (thin rules)' }] });
-/* Tiguantin (the Guari highlanders): proposed Quechua-shaped: b d g > p t k; e, o > i, u; f > p; v > w; th > t; clusters broken */
-KNAMES.def({ id: 'tiguantin', tongue: 'Tiguantin', peoples: ['tiguantin'], givenSlot: 'given',
+/* Voth's vassals (the SW arcologies' levy, kits/sw-arcology's `voth-vassal` pack): Komm, the vassals' Common (tools/names/tongues/komm.py).
+   The owner, 2026-12-04: "English but sort of worn down in a Star Wars flavour". Unstressed vowels fall out (Benjmin, Kristfer, Mshel),
+   long vowels go short, c is k; every name has a barracks clip (Robbs, Duggs, Redge, Jyn), and a family is a worn English surname
+   (Tompsan, Kuper, Woker) or a two-word deed-name the levy gives (Darklyter, Stormryder), as Wedge Antilles and Biggs Darklighter are
+   English made strange. A Chichani master calls his slave by the clip and hlev. */
+KNAMES.def({ id: 'vothvassal', tongue: 'Komm', peoples: ['voth_vassal'], givenSlot: 'given', sexed: ['short'],
   lists: {
-    given: KNAMES.gen('tiguantin', 'given', [['Pitir', 'Peter (e > i)', 'm'], ['Rupirtu', 'Robert (b > p, o > u)', 'm'], ['Tawit', 'David (d > t, v > w)', 'm'], ['Inri', 'Henry', 'm'], ['Pirank', 'Frank (f > p, fr- broken)', 'm'],
-      ['Mari', 'Mary', 'f'], ['Rusa', 'Rose (o > u)', 'f'], ['Kilara', 'Clara (cl- broken)', 'f'], ['Puli', 'Polly', 'f'], ['Kiti', 'Kate', 'f']]),
-    place: [['of Qoripata', 'a highland place'], ['of Umapampa', 'a highland place'], ['of Kallpamarca', 'a highland place'], ['of Chakipunku', 'a highland place']]
+    given: KNAMES.gen('vothvassal', 'given', []),
+    short: KNAMES.gen('vothvassal', 'short', []),
+    sur: KNAMES.gen('vothvassal', 'sur', []),
+    root: KNAMES.gen('vothvassal', 'root', []),
+    agent: [['Lyter', 'lighter'], ['Ryder', 'rider'], ['Runer', 'runner'], ['Breker', 'breaker'], ['Siker', 'seeker'], ['Kaster', 'caster'],
+      ['Meker', 'maker'], ['Holer', 'hauler'], ['Kiper', 'keeper'], ['Bynder', 'binder'], ['Kuter', 'cutter'], ['Word', 'ward']],
+    hlev: [['hlev', 'slave (the Chichani word)']]
   },
-  patterns: [{ w: 1, p: 'given place', note: 'given name and the home (thin rules)' }] });
+  patterns: [
+    { w: 4, p: 'short sur', note: 'the barracks clip and the family' },
+    { w: 2, p: 'given sur', note: 'the full worn name and the family' },
+    { w: 2, p: 'short root +agent:lower', note: 'the clip and a deed-name the levy gave (Darklyter)' },
+    { w: 1, rank: 'slave', p: 'short hlev', note: "a slave: the clip, and the Chichani's hlev" }
+  ] });
+/* ---------- Written since (2026-12-03, the names session): tongues with a tab on the tongues page ---------- */
+/* Tiguantin (the Guari highlanders): Qori, the Qori tab of the tongues page (tools/names/tongues/qori.py on tools/names/qori.py's rules;
+   the thin Quechua-shaped rules it replaces were PROPOSAL-NAMES.md section 3.6's): voiced stops unvoiced, three vowels, the uvular q, no
+   cluster but a nasal, liquid or s before a stop, an a after any ending but n r s y w k q. The towns are the kit's (kits/guari/PLAN.md). */
+KNAMES.def({ id: 'tiguantin', tongue: 'Qori', peoples: ['tiguantin'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('tiguantin', 'given', []),
+    place: [['of Guari', 'the capital (Qori: the quarry)'], ['of Qoripata', 'the quarry path, the silver town'], ['of Umapampa', 'the sanctuary town on the puna'],
+      ['of Kallpamarca', 'a highland town'], ['of Chakipunku', 'the salt-fair oasis'], ['of Tiguantin Viejo', 'the old seat']]
+  },
+  patterns: [{ w: 1, p: 'given place', note: 'a worn Ancient name and the home town' }] });
+/* The Hill Talei (the Ausari, the house-folk): the Hill Talei tab (tools/names/tongues/talei.py on tools/names/talei.py's rules): English
+   unvoiced and closed, no o, e before r and an s-cluster, sh x, ch tx, th z, the article -a. A person is a given name and the stone house
+   that outlives the family (kits/hill-talei/PLAN.md, the Basque etxe), its name the house's lintel carries. The towns are the hill clans'. */
+KNAMES.def({ id: 'hilltalei', tongue: 'Hill Talei', peoples: ['hill_talei'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('hilltalei', 'given', []),
+    house: KNAMES.gen('hilltalei', 'house', [])
+  },
+  patterns: [{ w: 1, p: 'given house', note: 'a worn Ancient name and the stone house' }] });
+/* ---------- The Arch Tribes and the Hill People (the owner approved, 2026-12-04: core/names/PROPOSAL-HILL-ARCH.md) ---------- */
+/* The Arch Tribes (Ol Asi): Tok Asi (tools/names/tongues/tokasi.py): English worn as Tok Pisin wore it, with a Highland mouth (Enga, Huli):
+   f > p, v > b, sh ch z > s, an r before a consonant lost, final stops unvoiced, mb nd ngg between vowels, clusters broken by an echo vowel.
+   A person is a given name, the father's (as Huli names), and the clan in -lain; a big-man adds Bikman, earned at the exchange festival;
+   others give an epithet in -pela. The river clans (Ol Rimba) and the crest clans (Ol Ontop) speak it alike. */
+KNAMES.def({ id: 'archtribes', tongue: 'Tok Asi', peoples: ['arch_tribes'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('archtribes', 'given', []),
+    clan: KNAMES.gen('archtribes', 'clan', [['Rimba-lain', 'river (the river clans, Ol Rimba)'], ['Siton-lain', 'stone'], ['Inggal-lain', 'eagle']]),
+    epithet: KNAMES.gen('archtribes', 'epithet', [])
+  },
+  patterns: [
+    { w: 4, p: "given =father 'of the' clan", note: "a worn Ancient name, the father's, and the clan" },
+    { w: 1, p: "given epithet 'of the' clan", note: 'a given name, the epithet others gave, and the clan' },
+    { w: 1, rank: 'bigman', sex: 'm', p: "'Bikman' given =father 'of the' clan", note: 'a big-man, made at the exchange festival' }
+  ] });
+/* The Hill People (the Hilmanë): Hilmanisht (tools/names/tongues/hilmanisht.py): English worn as Albanian wore Latin, Gheg: k g > q gj
+   before i e, s > sh before a consonant, unstressed vowels ë, stressed e > je, rr and ll, a woman's -a. A person is a given name, the
+   father's in the definite (=father:def, as Marku, Pitri), and the house in -aj from its founder; the banner a word in the definite.
+   The sworn maidens (Shvorna) take a man's place; the Banër-qipër keeps the banner (the Albanian bajraktar). */
+KNAMES.def({ id: 'hillmen', typed: { 'ç': 'ch' }, tongue: 'Hilmanisht', peoples: ['hill_people'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('hillmen', 'given', []),
+    house: KNAMES.gen('hillmen', 'house', []),
+    banner: KNAMES.gen('hillmen', 'banner', [])
+  },
+  patterns: [
+    { w: 3, p: 'given =father:def house', note: "a worn Ancient name, the father's in the definite, and the house" },
+    { w: 1, p: "given =father:def house +', of the' banner 'banner'", note: 'the name and the banner the house turns out under' },
+    { w: 1, rank: 'sworn', sex: 'f', p: "'Shvorna' given =father:def house", note: "a sworn maiden, in a man's place at the head of the house" },
+    { w: 1, rank: 'chief', sex: 'm', p: "given =father:def house +', Banër-qipër of the' banner", note: 'the banner-keeper' }
+  ] });
 /* The Timpar-Kuran (the Veiled Mountains): Hayrant's chain with the mountain ejective k', and the crest titles their houses feud over */
 KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran', peoples: ['timpar_kuran'], gendered: false,
   lists: {

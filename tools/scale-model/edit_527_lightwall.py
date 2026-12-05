@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Scale model 5.1, edit 27 (2026-11-23 re-run): Lāiṭwāl's bay and wall (settlements/lightwall/PLAN.md section 10, on
+"""Scale model 5.1, edit 27 (2026-11-23 re-run): Lāitwāl's bay and wall (settlements/lightwall/PLAN.md section 10, on
 claude/lightwall-ground 75121e0ed; the owner, 2026-11-23: "change the world").
 
     python tools/scale-model/edit_527_lightwall.py [--dry]
 
-The pin 1028,1653 (the town's bench: "the bench" here is Lāiṭwāl's own, not a landform). At the model's 2 km cells:
+The pin 1028,1653 (the town's bench: "the bench" here is Lāitwāl's own, not a landform). At the model's 2 km cells:
 - **The bay**: the lake (1,315 m) brought up to the bench: row 1654 at px 1027-1029 and row 1655 at px 1026-1028 (which
   joins it to the lake) flooded, the bed 16 m under the level on 1654 and 25 m on 1655; px 1026 and 1030 on row 1654 eased
   down to the shingle (1,318 m). The pin's own cell is untouched.
@@ -50,7 +50,7 @@ def main():
     new_w = whas & ~whas0
     lake = whas & (np.abs(np.nan_to_num(wlev, nan=-9e9) - LAKE) < 1.0) & ~new_w
     lake_near = lake & (nd.distance_transform_edt(~new_w) <= 6)
-    rep = {'edit': '5.1 edit 27: Lāiṭwāl\'s bay and wall', 'date': '2026-11-23', 'pin_m': round(float(En[PIN[1], PIN[0]])),
+    rep = {'edit': '5.1 edit 27: Lāitwāl\'s bay and wall', 'date': '2026-11-23', 'pin_m': round(float(En[PIN[1], PIN[0]])),
            'pin_unchanged': bool(En[PIN[1], PIN[0]] == E0[PIN[1], PIN[0]]), 'bay_cells': int(new_w.sum()),
            'scarp_row_1652': {str(x): round(float(En[1652, x])) for x in range(1024, 1033)},
            'lake_within_1_cell_south': bool(whas[PIN[1] + 1, PIN[0]]),

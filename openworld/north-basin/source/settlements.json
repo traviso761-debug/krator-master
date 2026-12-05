@@ -1118,7 +1118,7 @@
 },
 {
 "id": "szjsurpu01",
-"name": "Šurpu-Dhelv",
+"name": "Shurpu-Dhelv",
 "type": "cavern",
 "px": 806,
 "py": 818,
@@ -1138,7 +1138,7 @@
 },
 {
 "id": "szjnuru03",
-"name": "Nūru-Šaplu",
+"name": "Nūru-Shaplu",
 "type": "cavern",
 "px": 876,
 "py": 802,
@@ -1921,7 +1921,7 @@
 },
 {
 "id": "smjbumc1tr",
-"name": "Ṣunu-Ašru",
+"name": "Sunu-Ashru",
 "type": "town",
 "px": 892,
 "py": 852,
@@ -1931,7 +1931,7 @@
 },
 {
 "id": "syhyn9me05",
-"name": "Šadū-Qarnu",
+"name": "Shadū-Qarnu",
 "type": "village",
 "px": 895,
 "py": 825,
@@ -2085,7 +2085,7 @@
 "type": "village",
 "px": 1038,
 "py": 1662,
-"notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāiṭwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md).",
+"notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāitwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md).",
 "createdAt": "2026-11-15T00:00:00.000Z",
 "polity": "Xanadu Sultanate"
 },
@@ -2180,7 +2180,7 @@
 },
 {
 "id": "soldthalaba1",
-"name": "Ōlḍ-Thalaba",
+"name": "Ōld-Thalaba",
 "type": "village",
 "px": 860,
 "py": 1496,
@@ -2189,7 +2189,7 @@
 },
 {
 "id": "slaitwal0001",
-"name": "Lāiṭwāl",
+"name": "Lāitwāl",
 "type": "town",
 "px": 1028,
 "py": 1653,
@@ -2239,17 +2239,17 @@
 },
 {
 "id": "sviridian001",
-"name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+"name": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
 "type": "village",
 "px": 962,
 "py": 1562,
-"notes": "The head monastery of the Order of Viridian Thought (about 150) and the Sultanate's tea estate, on a bench cut into the Xanadu scarp's hillside (~792 m; the cell reads 813 m). A monastery: the map has no such type, so a village. Misṭ-Gārḍan (the Mist Garden) is a working name. The owner, 2026-11-16 (\"keep going and ask for reshape\"). settlements/viridian/PLAN.md (V1).",
+"notes": "The head monastery of the Order of Viridian Thought (about 150) and the Sultanate's tea estate, on a bench cut into the Xanadu scarp's hillside (~792 m; the cell reads 813 m). A monastery: the map has no such type, so a village. Mist-Gārdan (the Mist Garden) is a working name. The owner, 2026-11-16 (\"keep going and ask for reshape\"). settlements/viridian/PLAN.md (V1).",
 "createdAt": "2026-11-16T00:00:00.000Z",
 "polity": "Xanadu Sultanate"
 },
 {
 "id": "sviridhermt1",
-"name": "The cloud hermitages (Misṭ-Gārḍan)",
+"name": "The cloud hermitages (Mist-Gārdan)",
 "type": "outpost",
 "px": 964,
 "py": 1562,
@@ -2259,7 +2259,7 @@
 },
 {
 "id": "sviridgrang1",
-"name": "The dry garden's grange (Misṭ-Gārḍan)",
+"name": "The dry garden's grange (Mist-Gārdan)",
 "type": "outpost",
 "px": 959,
 "py": 1565,
@@ -2299,11 +2299,11 @@
 },
 {
 "id": "sxangold01",
-"name": "Kōlḍ-Lōḍ",
+"name": "Kōld-Lōd",
 "type": "village",
 "px": 911,
 "py": 1665,
-"notes": "Added 2026-11-12 (the owner): the Sultanate's gold mines on the gold lode stamped from kits/resources/data/lodes.json (peak 221), near Qiblai and Strongwall; 'the valley's mines pay for it' (LORE.md 6.13). Id sxangold01 since 5.1e14 (was smgxtultfq), as openworld/populations-gemini.json keys it. Gemini's pin stages name it \"Xanadu Goldfields\" (gemini/pins-and-settlement-stages-5.1); the name is the owner's to give. Named Kōlḍ-Lōḍ (the owner, 2026-11-23: \"Yes, rename it\"), as the Xanadu works' tune names it (claude/xanadu-works-a7). Reconcile 5.1e18.",
+"notes": "Added 2026-11-12 (the owner): the Sultanate's gold mines on the gold lode stamped from kits/resources/data/lodes.json (peak 221), near Qiblai and Strongwall; 'the valley's mines pay for it' (LORE.md 6.13). Id sxangold01 since 5.1e14 (was smgxtultfq), as openworld/populations-gemini.json keys it. Gemini's pin stages name it \"Xanadu Goldfields\" (gemini/pins-and-settlement-stages-5.1); the name is the owner's to give. Named Kōld-Lōd (the owner, 2026-11-23: \"Yes, rename it\"), as the Xanadu works' tune names it (claude/xanadu-works-a7). Reconcile 5.1e18.",
 "createdAt": "2026-11-12T00:00:00.000Z",
 "polity": "Xanadu Sultanate"
 },
@@ -2529,7 +2529,7 @@
 },
 {
 "id": "swahatsham",
-"name": "Wāḥat al-Shamal",
+"name": "Wāhat al-Shamal",
 "type": "village",
 "px": 1165,
 "py": 652,

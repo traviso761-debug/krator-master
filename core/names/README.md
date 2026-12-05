@@ -24,6 +24,7 @@ KNAMES.person(culture, world, id, {sex, rank, kin})
 | `36-names-for.js` | `KNAMES.forCulture(id)`: a kit's, faction's or actor's culture id (or a `peoples.json` id) to its naming record | hand |
 | `names.json`, `golden-names.json` | the records for Godot, and the vectors both engines are tested against | `node core/names/export.js` |
 | `knames.gd`, `knames_test.gd` | the GDScript twin on `core/rand/krand.gd`, and its test | hand |
+| `audit.js`, `test-audit.js` | the audit: every raw special letter in the repo's text files, sorted into player-facing (a), docs (b), canon (c) and generated (g), each word's typed form proposed by its record's own `typed` table (`node core/names/audit.js --out <dir>`; `--apply <hits.json>` rewrites the group (a) hits marked apply) | hand |
 | `test-names.js` | the node test (draws stable, the Kimr mutation, typing, the Yusar taboo, the export current); `write` redraws the samples | hand |
 
 ## Changing names

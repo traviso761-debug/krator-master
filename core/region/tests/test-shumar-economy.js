@@ -148,7 +148,7 @@ const censusCheck = Tn => {
   const popDefault = Y.V.settlements.reduce((n, s) => n + s.people, 0);
   const popRings = Vrings.settlements.reduce((n, s) => n + s.people, 0);
   T.ok(
-    'exact Shumar census parity: 36 named places (38,700), 22 ring hamlets (4,630), 6 countrysides (66,300) = 109,630 people & 2,400 Gēdu-šu Giants across S1-S6; Greater Amaro at 731,1192 (10,600 + 1,100 + 300 + 850 = 12,850 across 3 sub-districts), Ṭāru-Bētun at 689,1185; bundled (50) and unbundled-ring (72) valleys both check clean',
+    'exact Shumar census parity: 36 named places (38,700), 22 ring hamlets (4,630), 6 countrysides (66,300) = 109,630 people & 2,400 Gēdu-shu Giants across S1-S6; Greater Amaro at 731,1192 (10,600 + 1,100 + 300 + 850 = 12,850 across 3 sub-districts), Tāru-Bētun at 689,1185; bundled (50) and unbundled-ring (72) valleys both check clean',
     censusCheck(SHUMAR_TUNE) && popDefault === 109630 && popRings === 109630 &&
       Y.S.order.length === 50 && Srings.order.length === 72 && !Y.S.problems.length && !Srings.problems.length,
     'pop=' + popDefault + '/' + popRings + ', problems=' + (Y.S.problems.concat(Srings.problems).join('; ') || 'none')
@@ -206,10 +206,10 @@ const censusCheck = Tn => {
     Object.keys(Dl).forEach(s => {
       Dl[s].forEach(yd => { if (yd < W.harvest[0] || yd > W.harvest[1]) out.push(s + '@' + yd); });
     });
-    return wOk && SHUMAR_TUNE.goods.tequila.gloss === 'Ṣūnu-šikaru' && !out.length && Object.keys(Dl).length === 6;
+    return wOk && SHUMAR_TUNE.goods.tequila.gloss === 'Sūnu-shikaru' && !out.length && Object.keys(Dl).length === 6;
   };
   T.ok(
-    'highland calendar & tequila gloss: tequila glossed as Ṣūnu-šikaru, all 8 windows exact, and all 6 countrysides harvest grain strictly inside [185, 235]',
+    'highland calendar & tequila gloss: tequila glossed as Sūnu-shikaru, all 8 windows exact, and all 6 countrysides harvest grain strictly inside [185, 235]',
     calCheck(Y.dailyGrain),
     'gloss=' + SHUMAR_TUNE.goods.tequila.gloss + ', harvested=' + Object.keys(Y.dailyGrain).length
   );
@@ -278,7 +278,7 @@ const fedCheck = Bk => {
     taruEatenGrain: B['sm.taru-betun'].eaten.grain || 0
   };
   T.ok(
-    'Gēdu-šu Giant 2.6x caloric intake: 360 kg/yr grain & 45 kg/yr cheese, visibly lifting Giant-march fort per-capita rations & 365-day eaten grain',
+    'Gēdu-shu Giant 2.6x caloric intake: 360 kg/yr grain & 45 kg/yr cheese, visibly lifting Giant-march fort per-capita rations & 365-day eaten grain',
     giantDietCheck(giantState),
     'giant grain=' + Math.round(SHUMAR_TUNE.diet.giant.grain * 365) + ' kg/yr, cheese=' + Math.round(SHUMAR_TUNE.diet.giant.cheese * 365) + ' kg/yr, taru-betun eaten=' + fmtT(giantState.taruEatenGrain)
   );
@@ -349,7 +349,7 @@ const industryCheck = (Bk, Tr) => {
   const am = B[AMARO];
   const ur = B[URUNDASHI];
   T.ok(
-    'zero-domestic-coal metallurgy, Ṣūnu-šikaru distilling & Šīru-Yāmu barges: 0 domestic coal/scrap/glass; Amaro & Urundashi forge watered steel, blades, armour, brass, tools & powder and distil >300 t tequila; lake barges land S5 nickel, copper, iron & fish at Yāmu-Qappu',
+    'zero-domestic-coal metallurgy, Sūnu-shikaru distilling & Shīru-Yāmu barges: 0 domestic coal/scrap/glass; Amaro & Urundashi forge watered steel, blades, armour, brass, tools & powder and distil >300 t tequila; lake barges land S5 nickel, copper, iron & fish at Yāmu-Qappu',
     industryCheck(B, Y.trade),
     'Amaro steel=' + fmtT(am.made.steel || 0) + ', blades=' + Math.round(am.made.blades || 0) +
     ', armour=' + Math.round(am.made.armour || 0) + ', tequila=' + fmtT(am.made.tequila || 0) +
@@ -472,7 +472,7 @@ const gateCheck = (Bk, Tr) => {
 {
   const G = gateCheck(B, Y.trade);
   T.ok(
-    'all 5 external gateways trade expected imports (salt, coal, scrap, glass, Longsong books -> Urundashi -> Amaro) & exports (blades, armour, Ṣūnu-šikaru tequila, wool, cheese, mounts, saltpeter), high passes pause in ordeal_winter, and gate.voth-march cold-truce exchanges ~260 t grain for ~104 mounts with 0 embargoed military/metal/book goods',
+    'all 5 external gateways trade expected imports (salt, coal, scrap, glass, Longsong books -> Urundashi -> Amaro) & exports (blades, armour, Sūnu-shikaru tequila, wool, cheese, mounts, saltpeter), high passes pause in ordeal_winter, and gate.voth-march cold-truce exchanges ~260 t grain for ~104 mounts with 0 embargoed military/metal/book goods',
     G.pass,
     'voth grain in=' + fmtT(G.vothGrain) + ', mounts out=' + Math.round(G.vothMounts) +
     ', tequila exported=' + fmtT(G.out.tequila || 0) + ', blades exported=' + Math.round(G.out.blades || 0) +

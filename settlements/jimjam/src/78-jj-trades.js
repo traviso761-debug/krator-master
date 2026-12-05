@@ -35,7 +35,7 @@ const JJ_TRADES = [
   { trade: 'fishers', keys: ['jj_fish_quay'], note: 'the stepped red-brick lake fish-landing, net racks, and Serai-salt curing shed' },
   { trade: 'market traders', keys: ['jj_market_hall', 'jj_furn_market_stall'], note: 'the domed chār-sūq bazaar chowk and the Great Pilgrim\'s Market stalls' },
   { trade: 'farmhands and ploughmen', keys: ['jj_farm_field', 'jj_farmhouse_a', 'jj_farmhouse_b'] },
-  { trade: 'chinampa growers', na: 'no floating chinampa beds in Jimjam: its hanḍu farms use diked monsoon paddy and brick-walled fields' },
+  { trade: 'chinampa growers', na: 'no floating chinampa beds in Jimjam: its handu farms use diked monsoon paddy and brick-walled fields' },
   { trade: 'orchardmen', keys: ['jj_orchard', 'jj_oil_press'], note: 'walled citron, ironplum, and whorl-olive groves and the rotary lamp-oil press' },
   { trade: 'miners', na: 'alluvial clay bench: clay and gypsum/alabaster are surface-quarried; copper/iron skarn comes 127 km south from Cempu-malai' },
   { trade: 'quarrymen and masons', keys: ['jj_masons_yard', 'jj_gypsum_works', 'jj_clay_pit', 'jj_brick_kiln'], note: 'Cut-marble/alabaster carvers, gypsum-plaster calcining kilns, slackwater rhythmite clay pits, and brick kilns' },

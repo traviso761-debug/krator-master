@@ -651,7 +651,7 @@ def band_bilingual_vothic_shumari_clay() -> Callable[[int, int], Dict[str, Any]]
             ink_rgb=_hex_u8("#5e361c"), mark_rgb=_hex_u8("#4d1968"), h_val=75,
         )
         draw_shumari_line_pil(
-            dc, dh, "šumari . qappu . karum",
+            dc, dh, "shumari . qappu . karum",
             (W * 0.08, sh_h * 0.54, W * 0.92, sh_h * 0.90),
             blade_rgb=_hex_u8("#5e361c"), thorn_rgb=_hex_u8("#8c2c20"), h_val=75,
         )

@@ -215,7 +215,7 @@ var snap = UR_SIM.snapshot();
 function checkSim(s) {
   return !!(s && s.problems === 0 && s.settlementsCount >= 60 && s.urundashi &&
     (s.urundashi.made.steel || 0) > 0 && (s.urundashi.made.blades || 0) > 0 &&
-    (s.urundashi.made.mounts || 0) > 0 && s.tequilaGloss.indexOf('Ṣūnu') >= 0);
+    (s.urundashi.made.mounts || 0) > 0 && s.tequilaGloss.indexOf('Sūnu') >= 0);
 }
 T.ok(
   'UR_SIM live economy: 0 problems, active steel, blades, mounts & Sunu-sikaru production',

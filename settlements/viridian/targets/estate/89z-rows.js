@@ -2,7 +2,7 @@
 // /PLAN.md; step V6, a first pass). The page is Xanadu's, as the Azure Dream's and Kirstabal's are: window.CITY skips the kit
 // sheet's showcase in 90-scene; no sheet rows; the site places itself (89zva, 89zvb, 90va, 90vb). TITLE names the page.
 window.CITY=true;window.CITY_BUILD='viridian';   /* the page's name in core/host and core/tags (Xanadu's 99-start.js, 91t) */
-const TITLE='Misṭ-Gārḍan — the Order of Viridian Thought';   /* the head house's name (the owner, 2026-11-16: question 12, "sure") */
+const TITLE='Mist-Gārdan — the Order of Viridian Thought';   /* the head house's name (the owner, 2026-11-16: question 12, "sure") */
 XA.families=()=>[];
 const XA_EXTRA=[];
 const SITES=[];

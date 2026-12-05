@@ -884,7 +884,7 @@ func _build_d1_great_ward_ring() -> void:
 	moot_raft.add_child(capstan)
 
 	citizen_posts.append({"pos": Vector3(-0.2, WARD_DECK_Y, -1.6), "yaw": 3.14, "people": "cflit_qbon", "clip": "ual_talk", "floating": true, "d1_local": true, "role": "Syzygy Lithophone Cantor"})
-	citizen_posts.append({"pos": Vector3(-3.4, WARD_DECK_Y, 2.2), "yaw": 0.85, "people": "cflit_qbon", "clip": "ual_arms_folded", "floating": true, "d1_local": true, "role": "Senior Chain-Mate ɓKīl-qBrain"})
+	citizen_posts.append({"pos": Vector3(-3.4, WARD_DECK_Y, 2.2), "yaw": 0.85, "people": "cflit_qbon", "clip": "ual_arms_folded", "floating": true, "d1_local": true, "role": "Senior Chain-Mate bKīl-qBrain"})
 	citizen_posts.append({"pos": Vector3(2.2, WARD_DECK_Y, 1.4), "yaw": -1.1, "people": "shore_kin", "clip": "agree", "floating": true, "d1_local": true, "role": "Shore-Kin Byssus Syndic"})
 
 	# Horseshoe Ring of `6×` `arkChainedWard` (`89g`) around `(0, 0)` (open mouth to the East toward the `-85 m` Trench!):

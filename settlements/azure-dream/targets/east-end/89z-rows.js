@@ -2,7 +2,7 @@
 // is Xanadu's, as the isle's is: window.CITY skips the kit sheet's showcase; no sheet rows; the village places itself through
 // core/hamlet (src/89zac-ad-village.js). TITLE is read by build.py for the page <title>.
 window.CITY=true;window.CITY_BUILD='azure-dream-village-east-end';   /* the page's name in core/host and core/tags */
-const TITLE='Grēṭ-Āil — Īsṭ-Ēn (East End)';
+const TITLE='Grēt-Āil — Īst-Ēn (East End)';
 XA.families=()=>[];
 const XA_EXTRA=[];
 const SITES=[];

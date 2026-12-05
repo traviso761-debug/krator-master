@@ -501,7 +501,7 @@ func _populate() -> void:
 		if n <= 0 or (p["beds"] as Array).is_empty():
 			continue
 		var hh: Dictionary = {"id": "hh.%d" % households.size(), "home": id, "members": [], "pantry": {"bread": 6.0, "dates": 6.0, "water": 20.0},
-			"purse": 30.0 + 50.0 * _h(ci, 7), "surname": ["al-Qaṣṣ", "Bin Ruḥ", "Getmas", "al-Bīr", "Wardi", "Saqqa", "Holdan", "al-Nakhl"][households.size() % 8]}
+			"purse": 30.0 + 50.0 * _h(ci, 7), "surname": ["al-Qass", "Bin Ruh", "Getmas", "al-Bīr", "Wardi", "Saqqa", "Holdan", "al-Nakhl"][households.size() % 8]}
 		households.append(hh)
 		for k in range(n):
 			var age := "child" if k >= 2 and _h(ci, 1) < 0.42 else ("elder" if k >= 2 and _h(ci, 2) < 0.18 else "adult")
