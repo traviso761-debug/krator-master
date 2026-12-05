@@ -144,17 +144,18 @@ const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
 const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
-# a caravan is three of the two-wheeled carts drawn for it (the donkey cart's 1.1 x 0.9 m bed, a load 0.86 m deep), each
-# drawing what a yak or camel pulls: what the three carry, no more (CARGO.md)
-const CARAVAN_CAP_M3 := 2.55
-const CARAVAN_CAP_KG := 1350.0
+# a caravan is six of the two-wheeled carts drawn for it (the donkey cart's 1.1 x 0.9 m bed, a load 0.86 m deep), each
+# drawing what a yak or camel pulls (450 kg): what the six carry, no more (CARGO.md)
+const CARAVAN_WAGONS := 6                  # a caravan's wagons; its load is shared out over them
+const CARAVAN_ESCORTS := 3                 # its people: one walking by each of the first three wagons
+const CARAVAN_CAP_M3 := 0.85 * CARAVAN_WAGONS
+const CARAVAN_CAP_KG := 450.0 * CARAVAN_WAGONS
 const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 1.04 x 0.65 m, a load about 0.45 m deep
-const CARAVAN_WAGONS := 3                  # a caravan's wagons; its load is shared out over them
 # the beds the load is drawn on (godot/krator/CARGO.md): a load is never more than the bed physically takes in the
 # good's own full-size parcels or stacks, so the sim and the picture cannot disagree
 const CART_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3 (CART_CAP_M3)
 const HANDCART_BED := {"bed": Vector2(1.04, 0.65), "height": 0.45}   # 0.30 m3 (HANDCART_CAP_M3)
-const WAGON_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3, the cart drawn: three make CARAVAN_CAP_M3
+const WAGON_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3, the cart drawn: six make CARAVAN_CAP_M3
 const WAGON_SECTIONS := 2                  # a wagon's bed in two strips across, a good to a strip
 # what each convoy brings, by part of its stay (units, before the news moves it): its manifest is loaded at home, as
 # much of it as its wagons take, and only that is landed (CARGO.md: no load the wagons cannot carry)
@@ -6680,7 +6681,7 @@ func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> v
 	_caravan_set_out(cv, now_min)
 	if inbound:
 		var parked: Array = []
-		for wk: int in range(3):
+		for wk: int in range(CARAVAN_WAGONS):
 			parked.append(_caravan_wagon_pose(cv, tot - float(wk) * WAGON_GAP_M))
 		cv["park_poses"] = parked
 
@@ -6691,7 +6692,7 @@ func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
 	cv["arrive_min"] = float(cv["travel_end_min"])
 	var tot: float = maxf(0.1, float(cv["path_total_m"]))
 	# (its lead wagon starts its train's length along the way, so it is at the way's end that much before the time)
-	cv["park_t"] = start_min + maxf(0.0, tot - minf(2.0 * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
+	cv["park_t"] = start_min + maxf(0.0, tot - minf(float(CARAVAN_WAGONS - 1) * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
 
 
 ## a wagon of a caravan `d` metres along the caravan's way: in its lane on the road, on the way itself at the depot
@@ -7068,13 +7069,13 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		var w_poses: Array = []
 		if motion_min < vt1 and vpts.size() >= 2 and vt1 > vt0 + 1e-4:
 			var vtot: float = maxf(0.1, float(cv["path_total_m"]))
-			var min_lead: float = minf(2.0 * WAGON_GAP_M, vtot * 0.45)
+			var min_lead: float = minf(float(CARAVAN_WAGONS - 1) * WAGON_GAP_M, vtot * 0.45)
 			# the lead wagon starts its train's length along the way (the wagons behind it are on the road from the
 			# first) and keeps the caravan's own pace from there
 			var lead_d: float = minf(vtot, min_lead + (vtot / (vt1 - vt0)) * (motion_min - vt0))
 			var tail_first: bool = bool(cv.get("tail_first", false))
-			for wk: int in range(3):
-				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((2 - wk) if tail_first else wk) * WAGON_GAP_M))
+			for wk: int in range(CARAVAN_WAGONS):
+				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((CARAVAN_WAGONS - 1 - wk) if tail_first else wk) * WAGON_GAP_M))
 			cv["moving"] = lead_d < vtot - 0.05          # (come to its way's end, it stands until it is parked)
 		elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
 			var pt: float = float(cv.get("park_t", vt1))
@@ -8059,26 +8060,41 @@ func _build_embodiment_multimeshes() -> void:
 			["nomad_camel_cart", 0, "Royal Subsidy Camel Cart", "bactrian-camel"],
 			["scyvoi_cart_supply", 0, "Crown Stipend & Folio Wagon", "yak"],
 			["scyvoi_cart_supply", 1, "Raja's Factor Camel Wagon", "bactrian-camel"],
+			["nomad_camel_cart", 1, "Subsidy Rice Camel Cart", "bactrian-camel"],
+			["scyvoi_cart_supply", 0, "Crown Salt & Tea Wagon", "yak"],
+			["hl_rus_cart", 0, "Subsidy Charcoal Cart", "donkey"],
 		],
 		[
 			["hl_rep_wagon", 0, "Roketstad Precision Optics Wagon", "yak"],
 			["fellgang_vardo_wagon", 0, "Ardent Instrument & Gear Vardo", "mule"],
 			["scyvoi_cart_supply", 1, "Cempu Bronze & Tool Supply Wagon", "yak"],
+			["hl_rep_wagon", 1, "Roketstad Parts Wagon", "mule"],
+			["scyvoi_cart_supply", 0, "Cempu Ingot Wagon", "yak"],
+			["hl_rus_cart", 0, "Guild Charcoal Cart", "donkey"],
 		],
 		[
 			["nomad_camel_cart", 1, "Outer-Wall Qiviut Pack Cart", "bactrian-camel"],
 			["hl_rus_cart", 0, "Boatmurder Alloy Salvage Cart", "donkey"],
 			["scyvoi_cart_supply", 0, "Sasquatch Border-Fair Wagon", "yak"],
+			["nomad_camel_cart", 0, "Outer-Wall Fireweed Pack Cart", "bactrian-camel"],
+			["hl_rus_cart", 0, "Frontier Salt Cart", "donkey"],
+			["scyvoi_cart_supply", 1, "Border Salvage Wagon", "yak"],
 		],
 		[
 			["nomad_camel_cart", 0, "Izani Spice & Tea Camel Cart", "bactrian-camel"],
 			["hl_rep_wagon", 1, "Two-Horns Cotton & Silk Wagon", "mule"],
 			["fellgang_vardo_wagon", 0, "Erewhon Factor Vardo", "mule"],
+			["nomad_camel_cart", 1, "Izani Rice Camel Cart", "bactrian-camel"],
+			["hl_rep_wagon", 0, "Two-Horns Spirits Wagon", "mule"],
+			["nomad_camel_cart", 0, "Izani Tea Camel Cart", "bactrian-camel"],
 		],
 		[
 			["scyvoi_cart_supply", 1, "Oidong Historian Folio Wagon", "yak"],
 			["hl_rus_cart", 0, "Taiga Birch-Tar & Amber Cart", "donkey"],
 			["nomad_camel_cart", 1, "High-Pass Placer-Gold Pack Cart", "bactrian-camel"],
+			["scyvoi_cart_supply", 0, "Oidong Paper Wagon", "yak"],
+			["hl_rus_cart", 0, "Taiga Tar Cart", "donkey"],
+			["nomad_camel_cart", 0, "High-Pass Amber Pack Cart", "bactrian-camel"],
 		],
 	]
 	for vi: int in range(caravans.size()):
@@ -8611,7 +8627,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			continue
 		var is_cv_mv: bool = bool(cv["moving"])
 		var w_poses_v: Array = cv.get("wagon_poses", []) as Array
-		for wagon_k: int in range(3):
+		for wagon_k: int in range(CARAVAN_WAGONS):
 			var w_p: Vector3
 			var wyaw: float
 			if wagon_k < w_poses_v.size():
@@ -8629,6 +8645,8 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				var wn := u_nodes[wagon_k] as Node3D
 				_step_vehicle_rig_and_beast(wn, w_p, wyaw, is_cv_mv, dt, viewer_pos)
 				_sync_wagon_load(wn, cv, wagon_k)
+			if wagon_k >= CARAVAN_ESCORTS:
+				continue
 			var escort_p: Vector3 = w_p + right_w * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_w * 1.55
 			escort_p.y = _snap_vehicle_ground_y(escort_p)
 			if use_rigged_caravaneers:

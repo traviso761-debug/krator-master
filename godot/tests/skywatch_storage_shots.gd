@@ -122,6 +122,10 @@ func _physics_process(_dt: float) -> bool:
 				print("wagons: ", cv["id"], " load ", cv.get("load", []))
 				views = [["", p0 + fw.cross(Vector3.UP).normalized() * 4.5 + Vector3(0.0, 3.4, 0.0), p0 + Vector3(0.0, 1.0, 0.0)],
 					["-b", p0 - fw * 5.0 + Vector3(0.0, 3.6, 0.0), p0 + Vector3(0.0, 1.0, 0.0)]]
+				# the whole train: from the side and above its middle
+				var wl: Node3D = (wag[vi] as Array)[(wag[vi] as Array).size() - 1] as Node3D
+				var mid: Vector3 = (p0 + wl.global_position) * 0.5
+				views.append(["-train", mid + fw.cross(Vector3.UP).normalized() * 24.0 + Vector3(0.0, 12.0, 0.0), mid])
 				break
 			if views.is_empty():
 				print("wagons: no caravan standing")

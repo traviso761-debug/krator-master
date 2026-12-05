@@ -83,8 +83,8 @@ overflow; the Skywatch beds); pictures: `godot/tests/cargo_amount_shots.gd`.
     room for a good is what those sections have left (`get_place_remaining_units_for_good`). An open or opened bay
     draws its goods in their sections (`sync_container_loads`). Anyone living at their work keeps a larder there; a
     shopper whose larder is full carries the rest until there is room.
-  - A caravan is three of the carts drawn for it (`WAGON_BED`, two strips each; `CARAVAN_CAP_M3` 2.55,
-    `CARAVAN_CAP_KG` 1350). It is loaded at home with its manifest (`CARAVAN_IMPORTS`, part by part) as far as its wagons
+  - A caravan is six of the carts drawn for it (`CARAVAN_WAGONS`; `WAGON_BED`, two strips each; `CARAVAN_CAP_M3` 5.1,
+    `CARAVAN_CAP_KG` 2700), three escorts walking by the first three. It is loaded at home with its manifest (`CARAVAN_IMPORTS`, part by part) as far as its wagons
     take it, lands only what it carries (`_unload_caravan`), and its exports go only into the room its wagons have
     (`_load_caravan`); each wagon draws its own strips.
   - The moot slabs' offers (`count: 2`). Tests: `godot/tests/skywatch_storage_test.gd`; pictures:
