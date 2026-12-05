@@ -87,6 +87,44 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
     rebase, held chunks). The Erehwon-to-Abora eye view in the open scene matches the strip's adopted shot. Shots at
     the four perf stops pass the ≥ 50 fps gate, taken on the RTX lane and inspected.
 
+- **No town is held 1:1** (the owner, 2026-12-04): towns are continuous with the open world, as in Kenshi. Qiblai,
+  Gihon and Erewhon go on the shrunk ground and are rebuilt on it; "the only city that's truly unshrinkable is Voth".
+  `world_map.py` `HELD` is empty. The adopted world is 1:30 everywhere, with Abora's lens, anchored on Erehwon's point.
+  The all-held world stays as the negative and the test of the machinery. `world_map.py --check` passes, each check with
+  its negative.
+  - Along every bearing from Abora past its lens band (37 km), the map is exactly 1:30. Across the bearings, the lens's
+    2.75 km push stretches the land: 1:9.8 at 40 km, 1:14.3 at 75 km, 1:19.4 at 150 km, 1:23.5 at 300 km.
+  - **At 1:30 the lake towns crowd together.** The nearest pairs, drawn: Phish-Mārkiṭ and Siṭāq 195 m apart, Nēṭ and
+    Qōqō 245 m, Hoṭ-Bāṭh and Pāṭari 399 m, Malbari and Nēṭ 493 m. Towns there must be built small, or merged, or moved
+    (02, the owner).
+- **The first corridor: Erehwon, Theodiga, Qiblai** (X1-C steps 3 and 5 as a slice; `tools/bake_corridor.py`, output
+  in `godot/data/xanadu-corridor/`, which is not committed and is rebuilt with `python bake_corridor.py --k=30`).
+  - Target times (the owner): 20 min Erehwon to Theodiga, then about 15 min to Qiblai, walking at 6 m/s. Trails take
+    grades up to 15%, and should be scenic with good views of the cascades and terraces.
+  - The trail is a Dijkstra search on 20 m cells in 32 directions. Its cost rises with grade, is capped at 15%, adds a
+    ford penalty, and is cut where the view is good. The trail is smoothed, graded as a bench (cuts and fills reported,
+    bridges at river crossings), and carved into the ground.
+  - The view score counts lines of sight within 2.5 km to cascades (weighted 4) and terraces.
+  - `--check` passes everything except the target times.
+  - **The times at k30, the approved world:**
+
+    | Leg | Time | Length | Winding | Max grade | Cascades in view | Terraces in view | Bridges |
+    |---|---|---|---|---|---|---|---|
+    | Erehwon to Theodiga | 27.3 min | 9.8 km | 1.48 | 0.143 | 25% | 68% | 2 |
+    | Theodiga to Qiblai | 17.5 min | 6.3 km | 1.31 | 0.143 | 0% | 94% | 9 |
+
+    On the second leg, cuts reach 4.3 m (p95 2.8 m).
+  - **The k tune (20 m cells, before the bench):** k20 31.8 and 23.5 min, k25 28.4 and 19.9, k30 26.4 and 18.1, k35 23.8
+    and 16.2, k40 21.6 and 16.0. With the bench, k40 comes to 20.0 and 13.8 min. Meeting the owner's times means k of
+    about 40 on this corridor, which would change the approved Abora world. The owner decides.
+  - **Gaps the shots show** (RTX lane, inspected):
+    - Few cascades: the model's rivers barely drop at the Theodiga Cascades, so the second leg sees none.
+    - Terraces are only a mask (real slope 6 to 40%, near water and towns), not drawn yet.
+    - The lakes are drawn as 2 km boxes, with square edges.
+    - Steep faces draw pale, like mist.
+    - Two viewpoints look up into a hillside.
+    - The 4 m trail ribbon is large from eye height.
+
 ## Open follow-ups
 
 - **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide

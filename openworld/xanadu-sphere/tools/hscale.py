@@ -334,7 +334,8 @@ class World:
                     tx, tz = self._term(g, c['X'][0:1], c['X'][1:2])
                     self.T0[gi, ci] = (tx[0], tz[0])
         ids = [c['id'] for c in self.cent]
-        self.X0 = self.cent[ids.index(anchor)]['X'].copy()
+        # the anchor: a centre's id, or a real point (x, z) drawn in place (the world with no held footprint: owner, 2026-12-04)
+        self.X0 = self.cent[ids.index(anchor)]['X'].copy() if isinstance(anchor, str) else np.asarray(anchor, float).copy()
         self.F0 = np.zeros(2)
         self.F0 = self._F(self.X0[0:1], self.X0[1:2])[:, 0] - self.X0
 
@@ -399,6 +400,9 @@ class World:
 
     def _start(self, u, v, cell=2000.0, pad=60000.0):
         from scipy.interpolate import griddata
+        if not any(not c['lens'] for c in self.cent):
+            # no held footprint: the plain k:1 map about the anchor is within a lens's push of the answer
+            return self.X0[0] + (u - self.X0[0]) * self.k, self.X0[1] + (v - self.X0[1]) * self.k
         if getattr(self, '_grid', None) is None:
             xs = [c['X'][0] for c in self.cent]
             zs = [c['X'][1] for c in self.cent]

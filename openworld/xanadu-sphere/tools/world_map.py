@@ -1,13 +1,19 @@
 """THE COMPRESSED WORLD'S MAP (X1-C step 1; the owner's pick of 2026-12-04: the 1:30 world, Abora's 1:4 lens, k30L95k4).
-hscale.World built from the town table: every place a footprint held 1:1, the overland between at 1:30, Mount Abora's lens.
+hscale.World over the town table: the land at 1:K, Mount Abora's lens, and any place HELD at 1:1 as a footprint.
 Erehwon's centre is drawn where it really is; drawn metres are in the sphere's frame (x east, z south of px 960,1540).
 
     python openworld/xanadu-sphere/tools/world_map.py            the table: each place's drawn x, z and its nearest drawn gaps
     python openworld/xanadu-sphere/tools/world_map.py --check    the checks, each with its negative
 
-THE FOOTPRINTS (real metres, held 1:1). Erehwon's 2,400 m is its near bake and the fort's 400 m and a lake town's 500 m the
-strip's (bake_strip.py R_ER, R_FORT, R_LAKE_TOWN). The other kinds are PROVISIONAL, sized to the built ground of a place of
-that kind until 02 gives each town's own: FOOT_R_BY_KIND, and FOOT_R for a named place.
+NO HELD TOWNS (the owner, 2026-12-04, after the 39-footprint world drew the overland at 1:1.7-1:7: "Qiblai and Gihon can
+probably go on the shrunk terrain. Erewhon hasn't been rebuilt properly yet and might be able to go on shrunk terrain too.
+I think the only city that's truly unshrinkable is Voth"). Every Xanadu place is built on the shrunk ground, continuous with
+it (towns continuous with the open world, as in Kenshi), so HELD is empty and the land is a pure 1:K with Abora's lens. The
+held-footprint machinery stays for a place like Voth (HELD, FOOT_R); the checks prove it on the 39-place world too.
+K is tuned on the walk (bake_corridor.py: Erehwon to Theodiga about 20 min, Theodiga to Qiblai about 15, at 6 m/s).
+
+THE FOOTPRINTS, for a held place (real metres, 1:1). Erehwon's 2,400 m is its near bake and the fort's 400 m and a lake
+town's 500 m the strip's (bake_strip.py R_ER, R_FORT, R_LAKE_TOWN); the other kinds are provisional (FOOT_R_BY_KIND).
 """
 import json
 import math
@@ -30,10 +36,16 @@ LENSES = [{'id': 'lens.abora', 'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.
 FOOT_R_BY_KIND = {'city': 1500.0, 'arcology': 1500.0, 'town': 800.0, 'lake-town': 500.0, 'village': 300.0,
                   'monastery': 400.0, 'fort': 400.0, 'outpost': 200.0}
 FOOT_R = {'s57bkv9741': 2400.0}          # Erehwon: its near bake (the strip's R_ER)
+HELD = set()                             # the places held 1:1 (none in Xanadu: see the docstring)
 
 
 def load_towns():
     return json.load(open(TOWNS_JSON, encoding='utf-8'))['towns']
+
+
+def anchor_point(towns):
+    t = next(t for t in towns if t['id'] == ANCHOR)
+    return (t['x'], t['z'])
 
 
 def centres(towns, scale=1.0, only=None):
@@ -46,9 +58,17 @@ def centres(towns, scale=1.0, only=None):
     return out
 
 
-def build(towns=None, k=K, lenses=LENSES, freeze=True, scale=1.0, only=None):
+def build(towns=None, k=K, lenses=LENSES, freeze=True, scale=1.0, only=HELD):
+    """the world; ONLY the held places (default HELD; None holds every place: the machinery's test world)"""
     towns = load_towns() if towns is None else towns
-    return HS.World(centres(towns, scale, only), lenses, k, ANCHOR, freeze=freeze)
+    return HS.World(centres(towns, scale, only), lenses, k, anchor_point(towns), freeze=freeze)
+
+
+def place_table(W, towns):
+    """every place's drawn position (held or not)"""
+    P = np.array([[t['x'], t['z']] for t in towns])
+    D = W.forward(P[:, 0], P[:, 1])
+    return [{'id': t['id'], 'x': float(D[0, i]), 'z': float(D[1, i])} for i, t in enumerate(towns)]
 
 
 def drawn_table(W):
@@ -102,8 +122,8 @@ def min_det(W, xs, zs, chunk=200000):
 
 def fold_grids(W, towns):
     """a 1 km grid over the table's extent and 30 km past it, and a 50 m grid over each centre's core and band"""
-    xs = [c['X'][0] for c in W.cent]
-    zs = [c['X'][1] for c in W.cent]
+    xs = [t['x'] for t in towns]
+    zs = [t['z'] for t in towns]
     gx, gz = np.meshgrid(np.arange(min(xs) - 30000, max(xs) + 30000, 1000.0), np.arange(min(zs) - 30000, max(zs) + 30000, 1000.0))
     grids = [(gx, gz)]
     for c in W.cent:
@@ -117,8 +137,10 @@ def fold_grids(W, towns):
 
 def check():
     towns = load_towns()
-    W = build(towns)
-    print('the world: %d places and %d lens at 1:%g, anchored on Erehwon' % (len(W.cent) - len(LENSES), len(LENSES), K))
+    A = build(towns)                     # the adopted world: no held place
+    W = build(towns, only=None)          # the machinery's test world: all 39 places held
+    print('the adopted world: %d held places, %d lens, 1:%g, anchored on Erehwon; the machinery tested on all %d held' % (
+        len(A.cent) - len(LENSES), len(LENSES), K, len(W.cent) - len(LENSES)))
 
     # 1. the strip's map: Erehwon and Abora's lens alone are drawn as bake_strip's k30L95k4 (Lensed), to round-off
     S = build(towns, only={ANCHOR})
@@ -145,7 +167,7 @@ def check():
         if e > worst:
             worst, wname = e, c['id']
     report(worst < 0.05, 'every footprint drawn 1:1 and Abora\'s lens 1:4, across its core', '(worst %.4f m, %s)' % (worst, wname))
-    N = build(towns, freeze=False)
+    N = build(towns, freeze=False, only=None)
     worst_n = max(core_error(N, c, 1.0 / c['kin']) for c in N.cent)
     report(worst_n > 5.0, 'negative: without the freeze the others\' pushes bend the cores (the check catches it)', '(worst %.0f m)' % worst_n)
 
@@ -156,7 +178,10 @@ def check():
         if d < det:
             det, at = d, p
     report(det > 0.0, 'no fold: the Jacobian\'s determinant stays positive over the extent and every band', '(min %.3e at %s; 1/k^2 = %.3e)' % (det, at, 1.0 / K ** 2))
-    B = build(towns)
+    da_, _ = min(min_det(A, gx, gz) for gx, gz in fold_grids(A, towns))
+    ea = core_error(A, A.cent[0], 1.0 / A.cent[0]['kin'])
+    report(da_ > 0.0 and ea < 0.05, 'the adopted world: no fold, and Abora\'s lens 1:4 across its core', '(min det %.3e, lens error %.4f m)' % (da_, ea))
+    B = build(towns, only=None)
     c = B.cent[0]
     real_term = B._term
 
@@ -194,16 +219,46 @@ def check():
     back1 = float(np.max(np.hypot(x1 - P[:, 0], z1 - P[:, 1])))
     report(back1 > 1.0, 'negative: one Newton step does not (the check catches it)', '(%.0f m)' % back1)
 
-    # 6. the far gaps are compressed about k: Erehwon to each place over 40 km
-    ratios = []
-    byid = {t['id']: t for t in T}
-    for t in towns:
-        D = math.hypot(t['x'] - byid[ANCHOR]['x'] if False else t['x'] - W.cent[0]['X'][0], t['z'] - W.cent[0]['X'][1])
-        if D > 40000.0:
-            d = byid[t['id']]
-            ratios.append(D / math.hypot(d['x'] - W.cent[0]['X'][0], d['z'] - W.cent[0]['X'][1]))
-    lo, hi = min(ratios), max(ratios)
-    report(lo > 0.6 * K and hi < 1.05 * K, 'the overland is drawn near 1:%g (Erehwon to every place over 40 km)' % K, '(real / drawn %.1f to %.1f over %d places)' % (lo, hi, len(ratios)))
+    xa, za = A.inverse(*A.forward(P[:, 0], P[:, 1]))
+    ba = float(np.max(np.hypot(xa - P[:, 0], za - P[:, 1])))
+    report(ba < 0.01, 'the adopted world\'s inverse lands on the real point', '(worst %.5f m)' % ba)
+
+    # 6. the adopted world's scale. A magnifier takes its room by pushing the land round it outward (the docstring of
+    # hscale's lens): past Abora's band the push is a constant 2.75 km drawn, so the land is 1:K exactly ALONG the bearing from
+    # the summit, and stretched ACROSS it by the push over the distance (1/K + c/R), fading as 1/R. Checked: the radial scale
+    # past the band; reported: the stretch across, which the walk's times carry (bake_corridor.py)
+    xs = [t['x'] for t in towns]
+    zs = [t['z'] for t in towns]
+    gx, gz = np.meshgrid(np.arange(min(xs) - 30000, max(xs) + 30000, 2000.0), np.arange(min(zs) - 30000, max(zs) + 30000, 2000.0))
+    gx, gz = gx.ravel(), gz.ravel()
+    lens = A.cent[0]
+    Rl = np.hypot(gx - lens['X'][0], gz - lens['X'][1])
+    band_out = float(HS.h_lens(lens['r'] + lens['bw'], lens['r'], lens['kin'], K, lens['bw']))
+
+    def radial(Wm, far):
+        a, b, c, d = Wm.jacobian(gx[far], gz[far])
+        ux, uz = (gx[far] - lens['X'][0]) / Rl[far], (gz[far] - lens['X'][1]) / Rl[far]
+        # the drawn length of a real metre along the bearing
+        return np.hypot(a * ux + b * uz, c * ux + d * uz) * K
+    far = Rl > band_out + 1000.0
+    rr = radial(A, far)
+    report(float(np.max(np.abs(rr - 1.0))) < 0.01, 'the adopted world: 1:%g along every bearing from Abora past its band (%.0f km)' % (K, band_out / 1000.0),
+           '(drawn/real x %g: %.4f to %.4f over %d points)' % (K, rr.min(), rr.max(), rr.size))
+    rn = radial(W, far)
+    report(float(np.max(np.abs(rn - 1.0))) >= 0.01, 'negative: with all 39 places held it is not (the check catches it)', '(%.2f to %.2f)' % (rn.min(), rn.max()))
+    c_push = float(np.hypot(*(A.forward(lens['X'][0:1] + 400000.0, lens['X'][1:2])[:, 0] - A.forward(lens['X'][0:1], lens['X'][1:2])[:, 0]))) - 400000.0 / K
+    print('      the stretch across the bearing (the lens\'s push %.2f km drawn): ' % (c_push / 1000.0) +
+          ', '.join('1:%.1f at %d km' % (1.0 / (1.0 / K + c_push / (R * 1000.0)), R) for R in (40, 75, 150, 300)))
+
+    # 7. the places on the shrunk ground (every Xanadu place, none held): the drawn distance to the nearest other place,
+    # reported for 02 (a town is built at 1:1 on it: two places nearer than their built size meet)
+    PT = place_table(A, towns)
+    near = []
+    for i, (p, t) in enumerate(zip(PT, towns)):
+        d, o = min((math.hypot(p['x'] - q['x'], p['z'] - q['z']), towns[j]['name']) for j, q in enumerate(PT) if j != i)
+        near.append((d, t['name'], o))
+    near.sort()
+    print('      the nearest places, drawn: ' + '; '.join('%s-%s %.0f m' % (a[:10], b[:10], d) for d, a, b in near[:8]))
     print('world_map --check: %s' % ('all pass' if all(RESULTS) else '%d failed' % RESULTS.count(False)))
     return all(RESULTS)
 
@@ -213,15 +268,11 @@ def main():
         sys.exit(0 if check() else 1)
     towns = load_towns()
     W = build(towns)
-    T = drawn_table(W)
-    names = {t['id']: t['name'] for t in towns}
-    names['lens.abora'] = 'Abora (lens)'
-    real = {c['id']: c['X'] for c in W.cent}
-    for r in T:
-        X = real[r['id']]
-        near = sorted((math.hypot(r['x'] - o['x'], r['z'] - o['z']) - r['r'] - o['r'], names[o['id']]) for o in T if o is not r)[0]
-        print('%-14s %-16s real %9.0f %9.0f  drawn %9.0f %9.0f  r %5.0f  nearest drawn gap %6.0f m (%s)' % (
-            r['id'], names[r['id']], X[0], X[1], r['x'], r['z'], r['r'], near[0], near[1]))
+    T = place_table(W, towns)
+    for r, t in zip(T, towns):
+        near = sorted((math.hypot(r['x'] - o['x'], r['z'] - o['z']), oo['name']) for o, oo in zip(T, towns) if o is not r)[0]
+        print('%-14s %-16s real %9.0f %9.0f  drawn %9.0f %9.0f  nearest drawn %6.0f m (%s)' % (
+            r['id'], t['name'][:16], t['x'], t['z'], r['x'], r['z'], near[0], near[1]))
 
 
 if __name__ == '__main__':

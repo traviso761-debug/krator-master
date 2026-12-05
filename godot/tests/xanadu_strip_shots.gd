@@ -12,7 +12,8 @@ extends SceneTree
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const SkyScript := preload("res://krator/sky.gd")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
-const STRIP := "res://data/xanadu-strip/"
+var STRIP := "res://data/xanadu-strip/"   # --data=corridor: the walk's corridor (bake_corridor.py), godot/data/xanadu-corridor/
+var corridor := false                     # the corridor's frame: t south (Godot z = t); its water per cell, its rivers and views
 const ER_PX := Vector2(841.0, 1507.9)
 const CHUNK := 128
 const SETTLE := 40
@@ -57,12 +58,15 @@ func _initialize() -> void:
 			out_dir = a.get_slice("=", 1)
 		elif a.begins_with("--only="):
 			only = Array(a.get_slice("=", 1).split(","))
+		elif a == "--data=corridor":
+			corridor = true
+			STRIP = "res://data/xanadu-corridor/"
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("res://../shots/xanadu-strip")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
 	DisplayServer.window_set_size(Vector2i(1600, 900))
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(STRIP + "strip.json"))
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(STRIP + ("corridor.json" if corridor else "strip.json")))
 	if not (d is Dictionary):
 		push_error("xanadu_strip_shots: no strip (python openworld/xanadu-sphere/tools/bake_strip.py)")
 		quit(2)
@@ -155,9 +159,9 @@ func _hs(s: float, t: float) -> float:
 	return lerpf(lerpf(h00, h10, a), lerpf(h01, h11, a), b)
 
 
-## drawn (s, t) and a height to the Godot frame: x = s, z = -t (the map is not mirrored)
+## drawn (s, t) and a height to the Godot frame: x = s, z = -t (the map is not mirrored); the corridor's t runs south: z = t
 func _p(s: float, t: float, y: float) -> Vector3:
-	return Vector3(s, y, -t)
+	return Vector3(s, y, t if corridor else -t)
 
 
 func _next_entry() -> void:
@@ -187,7 +191,13 @@ func _next_entry() -> void:
 	for j in range(0, nz - 1, CHUNK):
 		for i in range(0, nx - 1, CHUNK):
 			todo.append([i, j])
-	_water(e)
+	if corridor:
+		_corridor_water(e)
+		for tr_v: Variant in (e.get("trails", []) as Array):
+			if tr_v is Array:
+				_road(tr_v as Array, 4.0).name = "Trail"
+	else:
+		_water(e)
 	if e.get("far") is Dictionary:
 		_far(e["far"] as Dictionary)
 	if e.get("road") is Array:
@@ -320,8 +330,11 @@ func _road(rd: Array, width := 7.0) -> MeshInstance3D:
 			n.append(Vector3.UP)
 		if k > 0:
 			var i0 := (k - 1) * 2
-			# clockwise seen from above (Vulkan front faces)
-			idx.append_array([i0, i0 + 2, i0 + 1, i0 + 1, i0 + 2, i0 + 3])
+			# clockwise seen from above (Vulkan front faces; the corridor's z = t mirrors it)
+			if corridor:
+				idx.append_array([i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2])
+			else:
+				idx.append_array([i0, i0 + 2, i0 + 1, i0 + 1, i0 + 2, i0 + 3])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -353,7 +366,7 @@ func _chunk(i0: int, j0: int) -> void:
 			var hx := (H[j * nx + mini(i + 1, nx - 1)] - H[j * nx + maxi(i - 1, 0)]) / ((mini(i + 1, nx - 1) - maxi(i - 1, 0)) * cell)
 			var ht := (H[mini(j + 1, nz - 1) * nx + i] - H[maxi(j - 1, 0) * nx + i]) / ((mini(j + 1, nz - 1) - maxi(j - 1, 0)) * cell)
 			v.append(_p(s0 + i * cell, t0 + j * cell, h))
-			n.append(Vector3(-hx, 1.0, ht).normalized())     # z = -t, so dh/dz = -dh/dt
+			n.append(Vector3(-hx, 1.0, -ht if corridor else ht).normalized())     # z = -t, so dh/dz = -dh/dt (the corridor: z = t)
 			col.append(Color(0.0, 0.0, 0.0, 1.0))
 			uv.append(clim_uv)
 	for j in range(j1 - j0):
@@ -362,7 +375,11 @@ func _chunk(i0: int, j0: int) -> void:
 			var b := a + 1
 			var c := a + w
 			var d := c + 1
-			idx.append_array([a, c, b, b, c, d])
+			# clockwise from above: the strip's z = -t; the corridor's z = t mirrors the rows, so its triangles turn the other way
+			if corridor:
+				idx.append_array([a, b, c, b, d, c])
+			else:
+				idx.append_array([a, c, b, b, c, d])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -378,8 +395,87 @@ func _chunk(i0: int, j0: int) -> void:
 	holder.add_child(mi)
 
 
+## the corridor's water: each lake cell a quad at its own level (Lake Erehwon, the lagunas, the Rift's lakes), and each river a
+## ribbon on its drawn bed, carved into the ground by the bake (its steep reaches fall as cascades)
+func _corridor_water(e: Dictionary) -> void:
+	var L := FileAccess.get_file_as_bytes(STRIP + str(e["water_file"])).to_float32_array()
+	var m := ShaderMaterial.new()
+	m.shader = STILL_SHADER
+	m.set_shader_parameter("colour", Vector3(0.035, 0.085, 0.11))
+	m.set_shader_parameter("roughness", 0.05)
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for j in range(nz - 1):
+		for i in range(nx - 1):
+			var lv := L[j * nx + i]
+			if lv < -1e5:
+				continue
+			var q := v.size()
+			var hs := cell * 0.5
+			var c := Vector2(s0 + i * cell, t0 + j * cell)
+			for o: Vector2 in [Vector2(-hs, -hs), Vector2(hs, -hs), Vector2(-hs, hs), Vector2(hs, hs)]:
+				v.append(_p(c.x + o.x, c.y + o.y, lv))
+				n.append(Vector3.UP)
+			idx.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
+	if v.size() > 0:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = n
+		arr[Mesh.ARRAY_INDEX] = idx
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mi := MeshInstance3D.new()
+		mi.name = "Lakes"
+		mi.mesh = am
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mi)
+	for r_v: Variant in (e.get("rivers", []) as Array):
+		var pts: Array = (r_v as Dictionary)["pts"]
+		var rv := PackedVector3Array()
+		var rn := PackedVector3Array()
+		var ri := PackedInt32Array()
+		for k in range(pts.size()):
+			var a: Array = pts[maxi(k - 1, 0)]
+			var b: Array = pts[mini(k + 1, pts.size() - 1)]
+			var dir := Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])).normalized()
+			var side := Vector2(-dir.y, dir.x) * 3.0
+			var p: Array = pts[k]
+			var c := Vector2(float(p[0]), float(p[1]))
+			for q: Vector2 in [c + side, c - side]:
+				rv.append(_p(q.x, q.y, float(p[2]) - 0.2))
+				rn.append(Vector3.UP)
+			if k > 0:
+				var i0 := (k - 1) * 2
+				ri.append_array([i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2])
+		if rv.size() < 4:
+			continue
+		var arr2 := []
+		arr2.resize(Mesh.ARRAY_MAX)
+		arr2[Mesh.ARRAY_VERTEX] = rv
+		arr2[Mesh.ARRAY_NORMAL] = rn
+		arr2[Mesh.ARRAY_INDEX] = ri
+		var am2 := ArrayMesh.new()
+		am2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
+		var mr := MeshInstance3D.new()
+		mr.name = "River"
+		mr.mesh = am2
+		mr.material_override = m
+		mr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mr)
+
+
 func _make_views(e: Dictionary) -> void:
 	views = []
+	if corridor:
+		for w_v: Variant in (e.get("views", []) as Array):
+			var w: Dictionary = w_v
+			var ey: Array = w["eye"]
+			var at: Array = w["at"]
+			views.append([str(w["name"]), _p(float(ey[0]), float(ey[1]), float(ey[2])), _p(float(at[0]), float(at[1]), float(at[2]))])
+		return
 	var fps: Array = e["footprints"]
 	var A: Dictionary = fps[0]
 	var B: Dictionary = fps[1]
@@ -470,7 +566,7 @@ func _aim() -> void:
 		(r_v as Node3D).visible = str(v[0]) == "seam"
 	var env: Variant = sky.get("env")
 	if env is Environment and fog_world > 0.0:
-		(env as Environment).fog_density = fog_world * (0.1 if str(v[0]) == "oblique" else 1.0)
+		(env as Environment).fog_density = fog_world * (0.1 if str(v[0]).ends_with("oblique") else 1.0)
 	cam.global_position = v[1]
 	cam.look_at(v[2], Vector3.UP)
 	cam.fov = 75.0 if str(v[0]) == "oblique" and str((entries[ei] as Dictionary)["patch"]) == "fort" else 60.0
