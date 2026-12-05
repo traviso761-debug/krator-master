@@ -249,6 +249,10 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
 
 ## Ride along with the next all-builds rebuild
 
+- **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
+  style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
+  `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
+  `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems

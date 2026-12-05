@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.893,
+    0.939
+   ],
+   "seam_before": [
+    1.175,
+    1.149
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.15,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.88,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wall",
+  "id": "wall.warden.carved_chaitya_sandstone",
+  "metal": 0,
+  "roughness": 0.88,
+  "scale": [
+   2,
+   2
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "wall.warden.carved_chaitya_sandstone.png",
+  "sha1": "7c943195a0206e5050c5b497c800822fa59615b0",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247e0-99b3-7200-91ef-ddb1fdf1e627), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical rock-cut wall filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no openings, no carved figures, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a facade cut directly into a living cliff of fine warm sandstone, dressed smooth with a toothed chisel so fine parallel tool marks run diagonally across the surface, the natural horizontal bedding faintly visible as soft bands of pale buff and honey (#dcbc94, #cfa97f) with a few thin rust-ochre laminae (#b07a4e), a few hairline joints of the bedrock, light weathering and a dusty patina in the low places; matte. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Front-on flat rock-cut wall filling the frame. Flat shadowless scan light. No perspective, openings, carvings, text or border. Edges wrap. A facade cut into a cliff of fine warm sandstone, dressed smooth with a toothed chisel: fine parallel diagonal tool marks; soft horizontal bedding bands of pale buff and honey (#dcbc94, #cfa97f) with a few thin rust-ochre laminae (#b07a4e), a few hairline joints, light dusty weathering; matte. Full colour."
+ }
+}
