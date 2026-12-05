@@ -82,11 +82,11 @@ T.lake=[
  ['alph-head','Ālph-Hēd',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Hot-Bāth',16,876,1507.98,1800,{sulfur:40000},'p1'],
  ['tea-terraces','Tī-Teras',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Pātari',35,880.98,1507.35,1500,{pottery:120000},'p1'],
  ['saffron','Saphran',51,857,1510.78,1800,{saffron:900},'p1'],['weaver','Wībhar',65,851.8,1509.76,2500,{brocade:0},'p1'],
- ['boatyard','Boṭ-Yārḍ',86,846,1509.88,2000,{},'p1'],['garden','Gārḍan',125,836,1506.91,1800,{fruit:300000},'p1'],
- ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrcharḍ',156,827,1503.79,1600,{fruit:420000},'p1'],
- ['lotus','Lōṭas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkiṭ',186,816.3,1497.88,4000,{},'p1'],
- ['stack','Siṭāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
- ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēṭ',233,828.2,1487.9,1400,{},'p7'],
+ ['boatyard','Bot-Yārd',86,846,1509.88,2000,{},'p1'],['garden','Gārdan',125,836,1506.91,1800,{fruit:300000},'p1'],
+ ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrchard',156,827,1503.79,1600,{fruit:420000},'p1'],
+ ['lotus','Lōtas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkit',186,816.3,1497.88,4000,{},'p1'],
+ ['stack','Sitāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
+ ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēt',233,828.2,1487.9,1400,{},'p7'],
  ['cocoa','Qōqō',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1491,6000,{},'p7'],
  ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
  ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
@@ -99,7 +99,7 @@ T.lake=[
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
 T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
- ['great-isle-west','Wesṭ-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
+ ['great-isle-west','West-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
  ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īst-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
  ['bay-isle','Bē-Āil (the Sultan\'s fishponds)',844.1,1511.5,300],

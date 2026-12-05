@@ -10,4 +10,4 @@ const SITES=[];
 // shore of the current model's isle, 2026-12-01: dry and gentle 120 m round, +39 m, the water 270 m south-west; 834.5, 1503.5 on
 // the 11-16 cut); the near ground 1.6 km square; the village's people (PLAN.md section 3)
 const AD_SITE={id:'west-end',PX:[834.72,1498.14],BOX:[-800,-800,800,800],bio:{origin:[[0,0],[200,0],[-200,0],[0,200],[0,-200]],center:[0,0],R:1135},
- village:{id:'lk.great-isle-west',name:'Wesṭ-Ēn',pop:250}};
+ village:{id:'lk.great-isle-west',name:'West-Ēn',pop:250}};

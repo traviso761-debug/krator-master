@@ -10,4 +10,4 @@ const SITES=[];
 // shore of the current model's isle, 2026-12-01: dry and gentle 120 m round, +45 m, the water 300 m north-east; 851.5, 1508.8 on
 // the 11-16 cut); the near ground 1.6 km square; the village's people (PLAN.md section 3)
 const AD_SITE={id:'east-end',PX:[856.16,1501.75],BOX:[-800,-800,800,800],bio:{origin:[[0,0],[200,0],[-200,0],[0,200],[0,-200]],center:[0,0],R:1135},
- village:{id:'lk.great-isle-east',name:'Īsṭ-Ēn',pop:150,herds:true}};   /* herds: the Order's meadows (PLAN.md section 8) */
+ village:{id:'lk.great-isle-east',name:'Īst-Ēn',pop:150,herds:true}};   /* herds: the Order's meadows (PLAN.md section 8) */

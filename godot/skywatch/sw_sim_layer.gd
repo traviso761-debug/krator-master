@@ -253,7 +253,7 @@ const FIRST_NAMES_F: Array[String] = [
 	"Saranya", "Nandini", "Gayathri", "Kalyani", "Radha", "Vasuki", "Janaki", "Amala", "Mythili", "Sudha",
 ]
 const SURNAMES: Array[String] = [
-	"Vān-Kāval", "Cempu", "Kōttai", "Mirkettu", "Sērai", "Gilhāsu", "Rūttu", "Kauntu",
+	"Vān-Kāval", "Cempu", "Kōttai", "Mirkettu", "Sērai", "Gilhāsu", "Rūtthu", "Kauntu",
 	"Pāsu", "Kilhnu", "Nādu", "Sundar", "Vēlu", "Tārā", "Qiblai", "Kalam",
 	"Pettukār", "Jyōtisi", "Tanti", "Uppukār", "Mēsa", "Sūryavan", "Chakkara", "Vānavan",
 ]
