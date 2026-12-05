@@ -707,14 +707,34 @@ func set_skill(skill_name: String, val: float) -> void:
 		"leadership": leadership = v
 
 
+## the skill points one use earns at skill `cur` against `opp` (the Stronger-Opponent multiplier, damped as the skill
+## rises): the fight's gain, and krator/kprogress.gd's for training and work
+static func skill_gain(cur: float, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:
+	if base_xp <= 0.0 or outcome_scale <= 0.0:
+		return 0.0
+	var mult := xp_multiplier(cur, opp_skill)
+	# Higher levels require progressively more raw XP while respecting Stronger-Opponent multiplier
+	var level_damp := 1.0 / (1.0 + cur * 0.04)
+	return base_xp * mult * outcome_scale * level_damp
+
+
+## the registry's growth.use (the Sim master cd64f8077, the owner's ruling 2026-12-04): skill points a world second of real
+## use before the stronger rule; a fight exchange of e seconds grants base = per_s x e x its weight (KCombatDirector)
+static var _use_per_s := -1.0
+
+
+static func use_per_s() -> float:
+	if _use_per_s < 0.0:
+		_use_per_s = float((KGamePace.read("growth.use", {"per_s": 0.0005919}) as Dictionary).get("per_s", 0.0005919))
+	return _use_per_s
+
+
 func grant_combat_xp(skill_name: String, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:
 	if base_xp <= 0.0 or outcome_scale <= 0.0:
 		return 0.0
 	var cur := get_skill(skill_name)
 	var mult := xp_multiplier(cur, opp_skill)
-	# Higher levels require progressively more raw XP while respecting Stronger-Opponent multiplier
-	var level_damp := 1.0 / (1.0 + cur * 0.04)
-	var delta_skill := base_xp * mult * outcome_scale * level_damp
+	var delta_skill := skill_gain(cur, base_xp, opp_skill, outcome_scale)
 	var next_val := clampf(cur + delta_skill, 0.0, 100.0)
 	set_skill(skill_name, next_val)
 	skill_xp[skill_name] = float(skill_xp.get(skill_name, 0.0)) + base_xp * mult * outcome_scale

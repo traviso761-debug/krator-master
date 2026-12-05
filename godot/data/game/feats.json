@@ -1,0 +1,20 @@
+{
+	"_note": "Feats (krator/kprogress.gd; the owner, 2026-12-04: skills grow with use, as Kenshi's, and a level system unlocks feats now and then). A character's level comes from the skill points it has gained; every few levels it earns a feat point, spent on a feat whose needs it meets (skills at least so much, and a level). A feat's `bonus` adds to skills (what the fight reads); `effect` names a rule a later piece is to carry (nothing reads it yet: a PROPOSAL, HANDOFF-06.md). Names and numbers are mine, for the owner and the Sim master to change.",
+	"feats": [
+		{"id": "iron_body", "name": "Iron Body", "desc": "Hours at the conditioning post have hardened the flesh: blows land softer.", "level": 3, "needs": {"toughness": 30}, "bonus": {"toughness": 5}, "effect": "limb damage taken x0.95"},
+		{"id": "strong_back", "name": "Strong Back", "desc": "Stones lifted until the back forgot to complain: more carried, longer.", "level": 3, "needs": {"strength": 35}, "bonus": {"strength": 5}, "effect": "carry +10 kg"},
+		{"id": "long_wind", "name": "Long Wind", "desc": "The mountain paths taught the lungs: the run lasts longer before the wind goes.", "level": 3, "needs": {"athletics": 40}, "bonus": {"athletics": 4}, "effect": "stamina regen x1.15"},
+		{"id": "quick_hands", "name": "Quick Hands", "desc": "The speed bag and the rings: hands that are where they are needed.", "level": 3, "needs": {"dexterity": 35}, "bonus": {"dexterity": 5}, "effect": "attack recovery x0.95"},
+		{"id": "open_hand", "name": "The Open Hand", "desc": "The wooden man answered every strike; now the body answers before the mind.", "level": 6, "needs": {"martial_arts": 40}, "bonus": {"martial_arts": 6}, "effect": "unarmed damage x1.1"},
+		{"id": "sure_edge", "name": "Sure Edge", "desc": "The pell is in splinters: a weapon swung true.", "level": 6, "needs": {"melee_atk": 40}, "bonus": {"melee_atk": 6}, "effect": "weapon hit chance +5%"},
+		{"id": "turning_guard", "name": "Turning Guard", "desc": "The quintain's arm came round a thousand times: the guard is up before the blow.", "level": 6, "needs": {"melee_def": 40}, "bonus": {"melee_def": 6}, "effect": "block poise cost x0.9"},
+		{"id": "reed_in_wind", "name": "Reed in the Wind", "desc": "The swinging bags missed more often each day.", "level": 6, "needs": {"dodge": 40}, "bonus": {"dodge": 6}, "effect": "dodge recovery x0.9"},
+		{"id": "steady_eye", "name": "Steady Eye", "desc": "The butt's gold is hit more than missed.", "level": 6, "needs": {"ranged": 35}, "bonus": {"ranged": 6}, "effect": "aim settles x1.15 faster"},
+		{"id": "silent_step", "name": "Silent Step", "desc": "The gravel walk no longer rings its bells.", "level": 6, "needs": {"stealth": 40}, "bonus": {"stealth": 6}, "effect": "sneak pace x1.1"},
+		{"id": "keen_eye", "name": "Keen Eye", "desc": "Taught to say exactly what was seen.", "level": 6, "needs": {"perception": 35}, "bonus": {"perception": 6}, "effect": "hazard notice range x1.15"},
+		{"id": "field_surgeon", "name": "Field Surgeon", "desc": "Bandages that stay where they are put.", "level": 9, "needs": {"medicine": 35}, "bonus": {"medicine": 6}, "effect": "tend heals x1.15"},
+		{"id": "tinkers_touch", "name": "Tinker's Touch", "desc": "The mechanism bench gave up its secrets.", "level": 9, "needs": {"mechanics": 35}, "bonus": {"mechanics": 6}, "effect": "repair x1.15"},
+		{"id": "drill_voice", "name": "Drill Voice", "desc": "A voice others fall in behind.", "level": 9, "needs": {"leadership": 30}, "bonus": {"leadership": 6}, "effect": "rally morale +5"},
+		{"id": "monks_discipline", "name": "Monk's Discipline", "desc": "Body and mind in one: a little of everything, kept.", "level": 12, "needs": {"martial_arts": 50, "toughness": 45, "dodge": 45}, "bonus": {"martial_arts": 3, "toughness": 3, "dodge": 3, "melee_def": 3}, "effect": "focus regen x1.1"}
+	]
+}

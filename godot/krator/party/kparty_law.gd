@@ -24,7 +24,9 @@ const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
-const SEE_M := 14.0              # how far off a taking is seen
+## sense.notice_m (the Sim master's ruling 2026-12-04, ledger godot-notice-14m: one sight for fights and crime), from the
+## registry through KGamePace; the ruled value stands until kparams.gd is on this line
+static var SEE_M: float = float(KGamePace.read("sense.notice_m", 14.0))     # how far off a taking is seen
 const NEAR_M := 3.0              # ... and this near it is seen whichever way they face
 const SEE_COS := -0.17           # they see what is within about 100 degrees of the way they face
 const ANGRY_AT := -15.0          # standing at which one who sees it may take it into their own hands
@@ -32,7 +34,9 @@ const HOSTILE_AT := -30.0        # standing at which that people's own turn on t
 const STRONG := 0.9              # one who attacks for it is this strong beside the taker, or more
 const ARREST_M := 1.9            # the guard has come up with her
 const CHASE_S := 25.0            # how long he keeps after her
-const DAY_S := 6.0               # a day of being held, in seconds here
+## a day of being held, in the seconds this law is stepped in: a game day on the clock (the Sim master's ruling,
+## 2026-12-04: one day for every scene, clock.day_real_min at 1x; KGameClock's step speeds it). It was 6 s
+static var DAY_S: float = KGamePace.DAY_REAL_MIN * 60.0
 
 signal said(text: String)
 signal offence_seen(kind: String, by: Node3D, faction: String, witnesses: Array)

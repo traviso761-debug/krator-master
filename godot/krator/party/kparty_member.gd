@@ -7,9 +7,12 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 
-const WALK := 1.9                           # m/s, unladen
-const RUN := 4.4                            # a long way to go is run
-const RUN_OVER := 9.0                       # metres
+## one pace (the owner, 2026-12-04; the Sim master 3d7908894): a body walks travel.walk_ms and runs travel.run_ms's base
+## (its own pace, gear and gait multiply it) past movement.run_over metres to go, in a scene as overland; KGamePace
+## reads them from the registry, its fallbacks the registry's values until kparams.gd is on this line
+static var WALK: float = KGamePace.WALK_MPS                 # m/s, unladen
+static var RUN: float = float(KGamePace.RUN["base"])        # a long way to go is run
+static var RUN_OVER: float = KGamePace.RUN_OVER_M          # metres (9 until the ruling)
 const TURN := 9.0
 const TURN_PULL := 2.2                      # between a cart's shafts she comes round slowly, and the cart with her
 const HAND_REACH := 3.2                    # walked by hand: an order on a thing this near is done where she stands

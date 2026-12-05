@@ -30,6 +30,10 @@ const ValleyMonasteryHud := preload("res://oidong/ov_monastery_hud.gd")
 const ValleyMonasteryInteract := preload("res://oidong/ov_monastery_interact.gd")
 const ValleyMonasteryAudio := preload("res://oidong/ov_monastery_audio.gd")
 const KSimWorldPolitiesScript := preload("res://krator/sim/ksim_world_polities.gd")
+const KGame := preload("res://krator/kgame.gd")
+const KGameSession := preload("res://krator/kgame_session.gd")
+const KOrigins := preload("res://krator/korigins.gd")
+const XsTowns := preload("res://xsphere/xs_towns.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -71,6 +75,10 @@ var _pois_held := false
 var _places: Dictionary = {}      # <station>/hamlets.json, {} where the station has none
 var fields: MeshInstance3D = null
 var _meta: Dictionary = {}
+## a game opened here (krator/kgame.gd: New Game's History Monk Novice starts at Longsong, or Load Game; --game=<slot>):
+## its record, and the session that stands the player in the party with its kit ({} and null for a gallery page)
+var game: Dictionary = {}
+var game_session: CanvasLayer = null
 
 
 func _settlement_polity_id() -> String:
@@ -94,6 +102,17 @@ func _parse_cli_args() -> void:
 			monastery_views = true
 		elif a.begins_with("--shot-hour="):
 			shot_hour = float(a.get_slice("=", 1))
+	game = KGame.for_scene()
+	if not game.is_empty():
+		station = KGame.station_or(station)
+		var gl: Dictionary = game.get("location", {})
+		if gl.get("pos") is Array and (gl["pos"] as Array).size() == 3:
+			_cli_walk = Vector2(float(gl["pos"][0]), float(gl["pos"][2]))
+			_cli_yaw = float(gl.get("yaw", 0.0))
+		if game.get("hour") != null:
+			_cli_hour = float(game["hour"])
+		if game.get("day") != null:
+			_cli_day = float(game["day"])
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(_site_data_dir() + "ground.json"))
 	if doc is Dictionary:
 		_meta = doc
@@ -590,11 +609,75 @@ func _apply_initial_view() -> void:
 			super._apply_initial_view()
 			_batch_jobs = jobs
 			return
+	_game_spot()
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2(0.0, 0.0)
 	if _cli_yaw == INF:
 		_cli_yaw = deg_to_rad(180.0)
 	super._apply_initial_view()
+	if not game.is_empty():
+		_start_game()
+
+
+## a new game's start spot (its origin's location `spot`: a point in the monastery case's page frame and a point to face),
+## where no save has put the player already
+func _game_spot() -> void:
+	if game.is_empty() or monastery == null or (game.get("location", {}) as Dictionary).get("pos") is Array:
+		return
+	var sp: Dictionary = (KOrigins.get_origin(str(game.get("origin", ""))).get("location", {}) as Dictionary).get("spot", {})
+	if not (sp.get("monastery") is Array) or not (sp.get("face") is Array):
+		return
+	var a: Array = sp["monastery"]
+	var b: Array = sp["face"]
+	var wa: Vector3 = monastery.call("to_world", Vector3(float(a[0]), float(a[1]), float(a[2])))
+	var wb: Vector3 = monastery.call("to_world", Vector3(float(b[0]), float(b[1]), float(b[2])))
+	_cli_walk = Vector2(wa.x, wa.z)
+	_cli_yaw = atan2(-(wb.x - wa.x), -(wb.z - wa.z))
+
+
+## the game's start: the player in the party (first person, its own body) with the origin's kit, the opening text
+func _start_game() -> void:
+	game_session = KGameSession.new()
+	add_child(game_session)
+	if not bool(game_session.call("setup", self, game)):
+		push_warning("oidong: the game could not stand the player in a party")
+
+
+## the game's towns and settlements here, for Traveling Phil (krator/kphil.gd): Longsong (the monastery case's own
+## origin, a monastery's mount radius) and the station's hamlets (villages), in this scene's frame
+func game_towns() -> Array:
+	var out: Array = []
+	if monastery != null:
+		var c: Vector3 = monastery.call("to_world", Vector3.ZERO)
+		out.append({"id": station, "name": station.capitalize(), "kind": "monastery", "pin": Vector2(c.x, c.z), "mount_r": XsTowns.MOUNT_R["monastery"]})
+	for h_v: Variant in (_places.get("hamlets", []) as Array):
+		var h: Dictionary = h_v
+		out.append({"id": str(h.get("id", "")), "name": str(h.get("name", "")), "kind": "village",
+			"pin": Vector2(float(h.get("x", 0.0)), float(h.get("z", 0.0))), "mount_r": XsTowns.MOUNT_R["village"]})
+	return out
+
+
+## the Xanadu sphere's highways (its meta's routes of kind highway: the Xanadu-Oidong trunk ends at Longsong's seat) in
+## this scene's frame (metres east and south of the seat: (px - the seat's px) x m_per_px)
+func game_highways() -> Array:
+	var out: Array = []
+	var f := FileAccess.open("res://data/xanadu-sphere/meta.json", FileAccess.READ)
+	if f == null:
+		return out
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return out
+	var seat := _site_px()
+	var mpp := float(_meta.get("m_per_px", 2000.0))
+	for r_v: Variant in ((d as Dictionary).get("routes", []) as Array):
+		var r: Dictionary = r_v
+		if str(r.get("kind", "")) != "highway":
+			continue
+		var pts: Array = []
+		for q_v: Variant in (r.get("pts", []) as Array):
+			pts.append((Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])) - seat) * mpp)
+		out.append({"id": str(r.get("id", "")), "name": str(r.get("name", "")), "pts": pts})
+	return out
 
 
 ## the highest ground within r of a point (a lattice of `step`)

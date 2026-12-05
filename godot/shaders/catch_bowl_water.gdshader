@@ -21,6 +21,12 @@ uniform vec2 cb_grid_dims = vec2(642.0, 529.0);
 uniform vec2 cb_coast_dims = vec2(1283.0, 1057.0);
 uniform vec3 sun_dir = vec3(0.51, 0.56, 0.65);
 uniform vec2 wind_dir = vec2(0.80, -0.60);
+// water below this world y takes the Catch Bowl's salt-lake palette (its Great Salt Lake lies under -350 m); a host whose
+// low lakes are fresh moves it out of reach (the Xanadu sphere: Lake Erehwon lies near -500 m and read as green brine)
+uniform float salt_below_y = -350.0;
+// the maps are in the mesh's own frame: a host that draws it shifted (a floating origin: the Xanadu sphere in game mode,
+// drawn at -origin) turns this on, and the camera is taken back into that frame by the model's origin; off, the world is it
+uniform bool cb_frame_from_model = false;
 
 varying vec3 v_wpos;
 varying vec3 v_cam_rel;
@@ -111,8 +117,9 @@ float scene_linear_depth(vec2 suv, mat4 inv_proj) {
 
 void fragment() {
 	float dist = length(v_cam_rel);
-	vec2 near_org = floor(CAMERA_POSITION_WORLD.xz / 8192.0) * 8192.0;
-	vec2 np = (CAMERA_POSITION_WORLD.xz - near_org) + v_cam_rel.xz;
+	vec2 cam_xz = cb_frame_from_model ? CAMERA_POSITION_WORLD.xz - MODEL_MATRIX[3].xz : CAMERA_POSITION_WORLD.xz;
+	vec2 near_org = floor(cam_xz / 8192.0) * 8192.0;
+	vec2 np = (cam_xz - near_org) + v_cam_rel.xz;
 	vec2 wp_exact = near_org + np;
 
 	float rain_mm = 60.0;
@@ -163,7 +170,7 @@ void fragment() {
 		discard;
 	}
 
-	bool is_hypersaline = v_wpos.y < -350.0;
+	bool is_hypersaline = v_wpos.y < salt_below_y;
 	float wet_monsoon = smoothstep(760.0, 1180.0, rain_mm);
 	float deep_t = clamp(eff_depth / (is_hypersaline ? 135.0 : 48.0), 0.0, 1.0);
 	float shoal_t = clamp(eff_depth / (is_hypersaline ? 18.0 : 9.5), 0.0, 1.0);

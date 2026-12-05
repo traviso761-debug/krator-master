@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 6 prompts** (+5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 7 prompts** (+1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -696,4 +696,19 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 `wall.barricade.earth_timber` (rammed-earth, volcanic cobble, and charred-tip log breastwork revetment for Barricade toll-gates and Dalab frontier redoubts; 2.0 m a tile):
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical wall surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour: not tinted.
+```
+
+---
+
+## 91. Garland flowers: marigold and jasmine (`godot/krator/xa_longtail_ferry.gd`, 2026-12-04)
+
+The Xanadu long-tail ferry's bow post is hung with garlands of marigold and jasmine. The library has no flower-head set, so
+each flower is a small ball on `cloth.velvet` tinted marigold orange or jasmine white (`MATS` "marigold", "marigold2", "jasmine";
+a stand-in, said so in the file). Reusable for any garland, shrine offering, festival boat or temple door in Xanadu, Qiblai,
+Oidong or the Islanders' towns. **1 prompt.**
+
+`organic.flower.marigold_cluster` (packed marigold florets as seen on a strung garland, neutral warm-orange so a tint can push it
+to saffron, gold or jasmine-white; full colour, 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.
 ```

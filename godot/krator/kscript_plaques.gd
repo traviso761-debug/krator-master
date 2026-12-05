@@ -635,3 +635,104 @@ static func _finish(img: Image, hgt: PackedFloat32Array, strength: float, metal:
 	sm.metallic = metal
 	sm.roughness = rough
 	return sm
+
+
+# ---------------------------------------------------------------- the Order of History's door tablets (Longsong)
+## settlements/longsong/src/63-ls-signs.js `sign()`, ported: a carved lacquered tablet (a ward, a hall) on a dark
+## indigo-crimson ground in a gilt border and a red one, the Order's sigil (a wheel of eight spokes round an hourglass) at
+## its left, a line of six large seal-script glyphs and one of seven small under it, each glyph drawn from a seeded stroke
+## list (a ring, three to five strokes or arcs, sometimes a dot), so a glyph is the same wherever it is cut. The glyphs
+## stand for the hall's name and its line (the seed is their text); no English is drawn. The strokes are raised gilt.
+const ORDER_GOLD := Color(0.847, 0.690, 0.282)
+const ORDER_BLUE := Color(0.180, 0.353, 0.612)
+const ORDER_RED := Color(0.557, 0.184, 0.141)
+const ORDER_PALE := Color(0.875, 0.831, 0.706)
+
+
+static func order_sign_mat(title: String, line: String = "", bg := Color(0.149, 0.110, 0.114)) -> StandardMaterial3D:
+	var key := "order::%s::%s::%s" % [title, line, bg.to_html()]
+	if _cache.has(key):
+		return _cache[key]
+	var img := order_sign_image(title, line, bg)
+	var sm := _finish(img, _last_hgt, 2.2, 0.35, 0.42)
+	_cache[key] = sm
+	return sm
+
+
+static func _order_seed(s: String) -> int:
+	var h := 2166136261
+	for i in s.length():
+		h = ((h ^ s.unicode_at(i)) * 16777619) & 0xffffffff
+	return h
+
+
+static func _order_glyph(img: Image, hgt: PackedFloat32Array, c: Vector2, s: float, seed: int, col: Color, lw: float) -> void:
+	var R := RandomNumberGenerator.new()
+	R.seed = seed
+	_ring(img, hgt, c, s * 0.46, lw * 0.5, col, 1.0)
+	var n := 3 + R.randi_range(0, 2)
+	for i in n:
+		var a := R.randf_range(0.0, TAU)
+		var r := R.randf_range(0.05, 0.38) * s
+		var b := a + R.randf_range(1.2, 3.2)
+		if R.randf() < 0.5:
+			_seg(img, hgt, c + Vector2(cos(a), sin(a)) * r, c + Vector2(cos(b), sin(b)) * s * 0.36, lw * 0.5, col, 1.0)
+		else:
+			var steps := 10
+			var prev := c + Vector2(cos(a), sin(a)) * r
+			for k in range(1, steps + 1):
+				var t := a + (b - a) * float(k) / float(steps)
+				var nxt := c + Vector2(cos(t), sin(t)) * r
+				_seg(img, hgt, prev, nxt, lw * 0.5, col, 1.0)
+				prev = nxt
+	if R.randf() < 0.6:
+		_dot(img, hgt, c, s * 0.06, col, 1.0)
+
+
+static func _order_sigil(img: Image, hgt: PackedFloat32Array, c: Vector2, R: float, fg: Color, bg: Color) -> void:
+	var iw := img.get_width()
+	for py in range(int(c.y - R), int(c.y + R) + 1):
+		for px in range(int(c.x - R), int(c.x + R) + 1):
+			var al := clampf(R + 0.5 - Vector2(px + 0.5, py + 0.5).distance_to(c), 0.0, 1.0)
+			if al > 0.0 and px >= 0 and py >= 0 and px < iw and py < img.get_height():
+				img.set_pixel(px, py, img.get_pixel(px, py).lerp(bg, al))
+	_ring(img, hgt, c, R * 0.86, R * 0.04, fg, 1.0)
+	_ring(img, hgt, c, R * 0.62, R * 0.02, fg, 0.8)
+	for i in 8:
+		var a := float(i) / 8.0 * TAU
+		var d := Vector2(cos(a), sin(a))
+		_seg(img, hgt, c + d * R * 0.62, c + d * R * 0.86, R * 0.02, fg, 0.8)
+		_dot(img, hgt, c + d * R * 0.74, R * 0.05, fg, 1.0)
+	var hg := [Vector2(-0.3, -0.42), Vector2(0.3, -0.42), Vector2(0.04, 0.0), Vector2(0.3, 0.42), Vector2(-0.3, 0.42), Vector2(-0.04, 0.0)]
+	for i in hg.size():
+		_seg(img, hgt, c + (hg[i] as Vector2) * R, c + (hg[(i + 1) % hg.size()] as Vector2) * R, R * 0.025, fg, 1.0)
+	for k in 6:
+		var y := 0.14 + 0.22 * float(k) / 5.0
+		_seg(img, hgt, c + Vector2(-0.18 * (y - 0.12) / 0.24, y) * R, c + Vector2(0.18 * (y - 0.12) / 0.24, y) * R, R * 0.02, fg, 0.9)
+
+
+static func order_sign_image(title: String, line: String = "", bg := Color(0.149, 0.110, 0.114)) -> Image:
+	var w := 512
+	var h := 256
+	var img := Image.create(w, h, true, Image.FORMAT_RGBA8)
+	var hgt := PackedFloat32Array()
+	hgt.resize(w * h)
+	for py in range(h):
+		for px in range(w):
+			var g := 0.93 + 0.07 * fposmod(sin(float(px) * 1.37 + float(py) * 17.9) * 4375.5, 1.0)
+			img.set_pixel(px, py, Color(bg.r * g, bg.g * g, bg.b * g, 1.0))
+	for e: Array in [[9.0, 4.5, ORDER_GOLD, 0.9], [20.0, 2.0, ORDER_RED, 0.5]]:
+		var m := float(e[0])
+		var corners := [Vector2(m, m), Vector2(w - m, m), Vector2(w - m, h - m), Vector2(m, h - m)]
+		for i in 4:
+			_seg(img, hgt, corners[i], corners[(i + 1) % 4], float(e[1]), e[2], float(e[3]))
+	var sd := _order_seed(title + line)
+	_order_sigil(img, hgt, Vector2(78, h * 0.5), 46.0, ORDER_GOLD, ORDER_BLUE)
+	for i in 6:
+		_order_glyph(img, hgt, Vector2(166 + i * 54, h * 0.5 - 34), 38.0, hash([sd, 2, i]), ORDER_GOLD, 3.4)
+	for i in 7:
+		_order_glyph(img, hgt, Vector2(162 + i * 46, h * 0.5 + 38), 30.0, hash([sd, 3, i]), ORDER_PALE, 2.4)
+	for p: Vector2 in [Vector2(26, 26), Vector2(w - 26, 26), Vector2(26, h - 26), Vector2(w - 26, h - 26)]:
+		_dot(img, hgt, p, 5.0, ORDER_GOLD, 1.0)
+	_last_hgt = hgt
+	return img

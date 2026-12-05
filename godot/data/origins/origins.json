@@ -1,0 +1,47 @@
+{
+	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station.",
+	"origins": [
+		{
+			"id": "history_monk_novice",
+			"name": "History Monk Novice",
+			"tag": "Order of Historians · Novice",
+			"text": "After a long journey, you have arrived at Longsong, grand monastery of the Monks of History, where they have accepted you among their number. You must prove yourself before you are allowed more responsibility; talk to Brother Tenzin to progress in your training.",
+			"location": {"scene": "res://oidong.tscn", "station": "longsong", "label": "Longsong, the grand monastery of the Monks of History (the Oidong Valley)",
+				"spot": {"monastery": [0, -7.5, -188], "face": [0, -7.5, -150], "note": "just inside the ward's outer gatehouse, on the avenue, facing up it to the rock and the White Palace (monastery-sim.json ward node w48_0), in the case's page frame"}},
+			"gear": {
+				"male": {"head": "-", "torso": "order_m_novice_shirt", "gloves": "-", "legs": "order_m_novice_skirt", "feet": "order_m_sandals", "back": "-"},
+				"female": {"head": "-", "torso": "order_f_novice_shirt", "gloves": "-", "legs": "order_f_novice_skirt", "feet": "order_f_sandals", "back": "-"}
+			},
+			"stats": {"martial_arts": 32, "melee_atk": 26, "melee_def": 30, "dodge": 38, "toughness": 34, "strength": 40, "dexterity": 40, "athletics": 42, "stealth": 36, "leadership": 18},
+			"items": [["white_belt", 1], ["bandage", 4], ["ration", 3], ["bread", 2], ["waterskin", 1]],
+			"meta": {"skin_draughts": 6},
+			"objective": {"id": "novice_tenzin", "text": "Talk to Brother Tenzin"},
+			"npcs": [
+				{
+					"id": "tenzin",
+					"name": "Brother Tenzin",
+					"role": "Senior Monk · Master of Novices",
+					"preset": {"id": "npc_tenzin", "name": "Brother Tenzin", "culture": "historians", "gender": "male", "tier": "skywatch_visiting_scholar", "preset_kind": "pc", "seed": 108,
+						"morph": {"height": 0.10, "muscle": 0.38, "weight": -0.08, "age": 0.32}, "subtitle": "Senior Monk · Master of Novices"},
+					"spot": {"monastery": [-3, -7.5, -172], "face": [0, -7.5, -188], "note": "up the ward's avenue from the outer gatehouse (monastery-sim.json ward node w47_5), facing the gate the novice comes in by"},
+					"talks": [
+						{"objective": "novice_tenzin",
+						 "lines": [
+							"So you are the one who walked the Nine Stages to our gate. Welcome to Longsong, novice.",
+							"That belt is white because nothing is written on it yet. Every rank above it is earned, and every one is recorded.",
+							"A novice sweeps, carries, listens and remembers. You will be asked what you saw, and you will be expected to say it exactly.",
+							"Rest tonight. Eat, drink, find a cot. At dawn, come to the training ground and we will see what your body remembers."
+						 ],
+						 "done": "novice_tenzin",
+						 "next": {"id": "novice_first_lesson", "text": "At dawn, meet Brother Tenzin at the training ground for your first lesson"}},
+						{"lines": ["Dawn, novice. The training ground. Do not be late: the Order writes that down too."]}
+					]
+				}
+			]
+		}
+	],
+	"items": {
+		"white_belt": {"n": "White belt", "kg": 0.12, "cat": "gear", "mat": "cloth", "stack": 1, "rank": "novice",
+			"desc": "A plain white cotton belt, given to a novice of the Order of Historians on acceptance at Longsong: the lowest rank, worn until the brothers judge you have proved yourself."}
+	}
+}

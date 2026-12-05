@@ -105,6 +105,14 @@ func _process(_dt: float) -> bool:
 		"style %s, guard %s" % [ai_of(kira).style if ai_of(kira) != null else "-", brain_of(kira).idle_clip if brain_of(kira) != null else "-"])
 	ok("each knows strikes it can make", ai_of(kira).moves().size() >= 3 and ai_of(raiders[0]).moves().size() >= 3,
 		"sister %d, raider %d" % [ai_of(kira).moves().size(), ai_of(raiders[0]).moves().size()])
+	# a fight is real use (growth.use, the owner's ruling): every gain in it heard, and the longest exchange
+	var fight_gains: Array = []
+	var e_max := [0.0]
+	for fv0: Variant in combat.get("fighters") as Array:
+		var b0 := brain_of((fv0 as Dictionary)["member"])
+		if b0 != null and b0.stats != null:
+			b0.stats.xp_gained.connect(func(sk: String, d: float, v: float) -> void: fight_gains.append([sk, d, v]))
+	(combat.get("director") as KCombatDirector).exchange_started.connect(func(ex: Dictionary) -> void: e_max[0] = maxf(e_max[0], float(ex.get("contact_t", 0.0)) + 0.12))
 	var start_gap := flat(raiders[0].call("feet"), kira.call("feet"))
 	run(1.0)
 	ok("the raiders come on", flat(raiders[0].call("feet"), kira.call("feet")) < start_gap - 1.0 and bool(raiders[0].get("moving")),
@@ -121,6 +129,21 @@ func _process(_dt: float) -> bool:
 				if fa != fb and str(fa["side"]) == str(fb["side"]) and not (fa["ai"] as KCombatAI).out and not (fb["ai"] as KCombatAI).out:
 					crowd_worst = minf(crowd_worst, flat((fa["member"] as Node3D).call("feet"), (fb["member"] as Node3D).call("feet")))
 		return not overs.is_empty())
+	# the bound: per_s x the longest exchange x the heaviest weight (1.2) x the best outcome (1.25) x the stronger rule's
+	# top (6), the level damp at most 1: within it every gain of the fight
+	var per_s := KCombatStats.use_per_s()
+	var bound := per_s * maxf(e_max[0], 0.3) * 1.2 * 1.25 * 6.0
+	var worst := 0.0
+	var any_g := false
+	for g_v: Variant in fight_gains:
+		var gd: float = (g_v as Array)[1]
+		worst = maxf(worst, gd)
+		any_g = any_g or gd > 0.0
+	ok("a fight's gains are the registry's pace (growth.use per_s x the exchange's seconds x its weight)", any_g and worst <= bound and absf(per_s - 0.0005919) < 1e-7,
+		"%d gains, the largest %.6f, the bound %.6f (per_s %.7f, exchange %.2f s)" % [fight_gains.size(), worst, bound, per_s, e_max[0]])
+	# the old grant (0.85-1.2 an exchange, before the rate) at even skill 50, the weakest weight: far past the bound
+	var old_g := KCombatStats.skill_gain(50.0, 0.85, 50.0, 1.0)
+	ok("NEG: the old rate (0.85 an exchange) is caught", old_g > bound * 50.0, "%.4f vs the bound %.6f" % [old_g, bound])
 	var struck_p := 0
 	var struck_f := 0
 	for fv: Variant in combat.get("fighters") as Array:

@@ -12,6 +12,9 @@ class_name RideCars
 extends Node3D
 
 const VehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
+## Godot-native hulls: a spec with "native" is built by its script, not read from a .glb pack (godot/krator/xa_longtail_ferry.gd)
+const XaLongtailFerry := preload("res://krator/xa_longtail_ferry.gd")
+const NATIVE_BUILDERS: Dictionary = {"xa_longtail_ferry": XaLongtailFerry}
 
 const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
@@ -23,6 +26,10 @@ const WATERCRAFT_PACK_FLEETBORN := "res://data/vehicles/fleetborn_deep_ward_vess
 const WATERCRAFT_PACK_RINGSEA_CORSAIR_SHOAL := "res://data/vehicles/ringsea_corsair_and_shoal_vessels.glb"
 
 const WATERCRAFT_SPECS: Dictionary = {
+	# --- Xanadu, Godot-native: the Lake Erehwon long-tail ferry (xa_longtail_ferry.gd; drive a salvaged engine, or a sweep) ---
+	"xanadu_longtail_ferry": XaLongtailFerry.SPEC_ENGINE,
+	"xanadu_longtail_ferry_sweep": XaLongtailFerry.SPEC_SWEEP,
+
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
 	"jj_trough_lateen_barge_25t": {
 		"glb_path": WATERCRAFT_PACK_FRONTIER,
@@ -593,6 +600,32 @@ const WATERCRAFT_SPECS: Dictionary = {
 		"pivots": [],
 	},
 
+	# --- Xanadu Hulls (`ringsea.glb`, 1 bound of 3: xanaduSwan and xanaduDragon not yet) ---
+	# The Bullion Carrack: the Lake Erehwon ferry's interim hull (the owner, 2026-12-04; a Godot-native long-tail
+	# ferry is to replace it). Its waist deck between the castles is what passengers stand on.
+	"xanaduCarrack": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "xanaduCarrack",
+		"node_name": "xanaduCarrack__v0",
+		"culture": "xanadu",
+		"factions": ["xanadu"],
+		"bounds_whd": [13.80, 37.87, 42.60],
+		"draft_m": 3.42,
+		"deck_y": 2.80,
+		"helm_offset": Vector3(0.0, 2.85, -9.0),
+		"passenger_offsets": [
+			Vector3(-2.40, 2.85, -4.00), Vector3(2.40, 2.85, -4.00),
+			Vector3(-2.40, 2.85, 0.00), Vector3(2.40, 2.85, 0.00),
+			Vector3(-2.40, 2.85, 4.00), Vector3(2.40, 2.85, 4.00),
+		],
+		"speed_mps": 5.0,
+		"turn_rate_rad_s": 0.22,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
 	# --- Iziz / Hook / Porta Marr Hulls (`ringsea.glb`, 4) ---
 	"izizTurtle": {
 		"glb_path": WATERCRAFT_PACK_RINGSEA,
@@ -1049,6 +1082,14 @@ static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 			return existing
 
 	var wspec := WATERCRAFT_SPECS[vessel_key] as Dictionary
+	if wspec.has("native"):
+		var bld: Variant = NATIVE_BUILDERS.get(str(wspec["native"]))
+		if bld == null:
+			return {}
+		var nat: Dictionary = bld.build(str(wspec.get("variant", "")))
+		(nat["proto"] as Node3D).name = ("WatercraftProto_" + vessel_key).validate_node_name()
+		_hull_cache[vessel_key] = nat
+		return nat
 	var glb_path := str(wspec["glb_path"])
 	if glb_path == "" or not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
 		return {}
@@ -1385,6 +1426,8 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 	if hull.has_meta("_wc_pivots"):
 		var pivs: Array = hull.get_meta("_wc_pivots") as Array
 		var amp := 1.0 if is_moving else 0.12
+		if hull.has_meta("row_t"):   # the long-tail ferry's oarsmen: their stroke's clock, which the oars and the figures follow
+			XaLongtailFerry.row_step(hull, maxf(dt, 0.0), is_moving)
 		for pv_v: Variant in pivs:
 			var pv := pv_v as Dictionary
 			var pn := pv.get("node") as Node3D
@@ -1392,6 +1435,30 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				continue
 			var brot := pv.get("base_rot", Vector3.ZERO) as Vector3
 			var nm := str(pv.get("name", "")).to_lower()
+			# the long-tail ferry's (xa_longtail_ferry.gd): matched before the generic oar / wheel tokens
+			if pn.has_meta("xa_oar"):   # an oarsman's oar, posed from the row clip's palm at the hull's row_t
+				XaLongtailFerry.pose_oar(pn, float(hull.get_meta("row_t", XaLongtailFerry.ROW_REST_T)))
+				continue
+			if nm.contains("longtaildrive"):
+				if str(hull.get_meta("drive", "engine")) == "sweep":   # sculling: the sweep wagged across the wake
+					pn.rotation = Vector3(brot.x + sin(t * 1.3) * 0.05 * amp, brot.y + sin(t * 1.3) * 0.32 * amp, brot.z)
+				else:   # steering: the helmsman's slow corrections, the shaft dipped a little under way
+					pn.rotation = Vector3(brot.x + (0.04 if is_moving else 0.0), brot.y + sin(t * 0.35) * 0.10 * maxf(amp, 0.2), brot.z)
+				continue
+			if nm.contains("propeller"):   # spins about the shaft: fast under way, idling at a stop
+				pn.rotation = Vector3(brot.x, brot.y, wrapf(t * (38.0 if is_moving else 7.0), -PI, PI))
+				continue
+			if nm.contains("garland") or nm.contains("ribbons"):   # swaying from the bow post, streaming aft under way
+				var g_ph := t * 1.6 + float(nm.hash() % 7)
+				pn.rotation = Vector3(brot.x + sin(g_ph) * 0.07 + (0.10 if (is_moving and nm.contains("ribbons")) else 0.0), brot.y, brot.z + sin(g_ph * 0.83 + 1.1) * 0.09)
+				continue
+			if nm.contains("gangway"):   # stowed along the rail under way, swung out and down to the quay at a stop, over a few seconds
+				var want := 0.0 if is_moving else 1.0
+				var u := float(pn.get_meta("_gw_u")) if pn.has_meta("_gw_u") else want
+				u = move_toward(u, want, maxf(dt, 0.0) * 0.4)
+				pn.set_meta("_gw_u", u)
+				pn.rotation = Vector3(brot.x, brot.y * (1.0 - u), brot.z - 0.12 * smoothstep(0.6, 1.0, u))
+				continue
 			if nm.contains("lateenyard") or nm.contains("yardsail"):
 				pn.rotation = Vector3(brot.x, brot.y + sin(t * 0.55) * 0.16 * maxf(amp, 0.35), brot.z)
 			elif nm.contains("rudder") or nm.contains("steeringsweep"):

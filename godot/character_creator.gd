@@ -6,6 +6,9 @@
 extends Node3D
 
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KGame := preload("res://krator/kgame.gd")
+const KOrigins := preload("res://krator/korigins.gd")
+const OriginPicker := preload("res://krator/origin_picker.gd")
 const PANEL_BG := Color(0.088, 0.076, 0.056, 0.95)
 const CARD_BG := Color(0.118, 0.102, 0.076, 0.96)
 const BORDER := Color(0.46, 0.33, 0.21, 0.90)
@@ -67,6 +70,13 @@ var _cli_no_headgear: bool = false
 var _cli_open_presets: bool = false
 var _cli_tab: int = -1
 var _cli_outfit: Dictionary = {}
+## New Game (krator/kgame.gd): opened by the home screen's New Game (KGame.creating) or --new-game; the Pick Origin
+## panel (krator/origin_picker.gd) over the creator, and Begin. --origin=<id> chooses one at the start (a shot)
+var new_game_mode := false
+var origin_id := ""
+var origin_picker: Control = null
+var _cli_origin := ""
+var begin_opens := true       # Begin opens the game's place (a test turns it off)
 var _shot_path: String = ""
 var _shot_frames: int = 0
 
@@ -178,6 +188,50 @@ func _ready() -> void:
 	else:
 		_set_camera_framing(false, true)
 	_set_status("Ready in A-Pose — pick a Recruitable PC or custom preset, sculpt appearance, & Save Preset.")
+	if KGame.creating:
+		new_game_mode = true
+		KGame.creating = false
+	if new_game_mode:
+		_start_new_game()
+
+
+## New Game: a fresh character drafted (the saved ones kept), the origin picker opened over it
+func _start_new_game() -> void:
+	_on_new_preset()
+	origin_picker = OriginPicker.new()
+	origin_picker.name = "OriginPickerLayer"
+	ui_layer.add_child(origin_picker)
+	origin_picker.call("setup", str(current_preset.get("gender", "male")))
+	origin_picker.connect("origin_chosen", _on_origin_chosen)
+	origin_picker.connect("begin_pressed", begin_game)
+	if _cli_origin != "":
+		origin_picker.call("show_origin", _cli_origin)
+		origin_picker.call("choose", _cli_origin)
+	_set_status("New Game: pick an origin, make your look, then Begin.")
+
+
+func _on_origin_chosen(id: String) -> void:
+	origin_id = id
+	_mark_modified()
+	_rebuild_figure_and_controls(false)
+	_refresh_active_identity_card()
+	_set_status("Origin: %s. Make your look, then Begin." % str(KOrigins.get_origin(id).get("name", id)))
+
+
+## Begin: the character in the origin's clothes and stats, saved as a game (user://saves), and its place opened
+func begin_game() -> Dictionary:
+	if origin_id == "":
+		_set_status("Pick an origin first.")
+		return {}
+	if _name_edit != null and _name_edit.text.strip_edges() != "":
+		current_preset["name"] = _name_edit.text.strip_edges()
+	var rec := KGame.new_game(current_preset, origin_id)
+	if rec.is_empty() or not KGame.write(rec):
+		_set_status("The game could not be saved.")
+		return {}
+	if begin_opens and get_tree() != null:
+		KGame.begin(get_tree(), rec)
+	return rec
 
 
 func _parse_cli_args() -> void:
@@ -200,6 +254,10 @@ func _parse_cli_args() -> void:
 			_cli_face_cam = true
 		elif a == "--no-headgear":
 			_cli_no_headgear = true
+		elif a == "--new-game":
+			new_game_mode = true
+		elif a.begins_with("--origin="):
+			_cli_origin = a.trim_prefix("--origin=").strip_edges()
 		elif a == "--open-presets":
 			_cli_open_presets = true
 		elif a.begins_with("--tab="):
@@ -1375,6 +1433,10 @@ static func _pretty_item_label(raw_id: String, is_cultural: bool = false) -> Str
 
 
 func _rebuild_figure_and_controls(force_new_body: bool = false) -> void:
+	if origin_id != "":     # (a New Game's origin: its clothes and stats, whatever the body or people picked)
+		current_preset = KOrigins.apply_to_preset(current_preset, origin_id)
+		if origin_picker != null:
+			origin_picker.call("set_gender", str(current_preset.get("gender", "male")))
 	current_preset = PlayerAvatar.sanitize_preset(current_preset)
 	var want_body := "mpfb_female" if String(current_preset["gender"]) == "female" else "mpfb_male"
 
@@ -2221,6 +2283,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			return
 		var fo_k := get_viewport().gui_get_focus_owner()
 		if fo_k is LineEdit:
+			return
+		if ke.keycode == KEY_O and origin_picker != null:
+			origin_picker.call("open_picker", not bool(origin_picker.call("is_open")))
 			return
 		match ke.keycode:
 			KEY_G:

@@ -1269,6 +1269,18 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 			outfit_clean[sl_o] = v_o
 	if not outfit_clean.is_empty():
 		out_dict["outfit"] = outfit_clean
+	# a game's character (krator/korigins.gd): the origin it started from, and the origin's stats, which replace the
+	# build's own in build_combat_spec_from_preset (0-100 each). A preset without them is as it was
+	if str(raw.get("origin", "")).strip_edges() != "":
+		out_dict["origin"] = str(raw["origin"]).strip_edges()
+	if raw.get("stats") is Dictionary:
+		var st_clean := {}
+		for k_s: Variant in (raw["stats"] as Dictionary):
+			var v_s: Variant = (raw["stats"] as Dictionary)[k_s]
+			if v_s is float or v_s is int:
+				st_clean[str(k_s)] = clampf(float(v_s), 0.0, 100.0)
+		if not st_clean.is_empty():
+			out_dict["stats"] = st_clean
 	return out_dict
 
 
@@ -1774,6 +1786,10 @@ static func build_combat_spec_from_preset(preset: Dictionary) -> Dictionary:
 		"stealth": clampf(52.0 - m_hgt * 6.0 - m_wgt * 6.0, 30.0, 88.0),
 		"leadership": clampf(50.0 + clampf(float(mv.get("age", 0.0)), -1.0, 1.0) * 30.0 + m_hgt * 4.0, 30.0, 85.0),
 	}
+	# a game's character: its origin's stats (a novice starts low), in place of the build's
+	if p.get("stats") is Dictionary:
+		for k_o: Variant in (p["stats"] as Dictionary):
+			stats[str(k_o)] = float((p["stats"] as Dictionary)[k_o])
 
 	return {
 		"id": "user_preset_" + String(p["id"]),

@@ -113,6 +113,16 @@ func use_hazards(hz: KHazardSet) -> void:
 		hz.name = "Hazards"
 		add_child(hz)
 	hz.detonated.connect(_on_detonated)
+	# what the hazards leave lies on the party's ground (a footprint on a slope, not a flat disc the ground cuts)
+	if not hz.ground_fn.is_valid():
+		hz.ground_fn = func(p: Vector3) -> float:
+			if party == null or not is_instance_valid(party) or not party.is_inside_tree():
+				return p.y
+			var g: Variant = party.get("ground_y")
+			if not (g is Callable) or not (g as Callable).is_valid():
+				return p.y
+			var l := party.to_local(p)
+			return party.to_global(Vector3(l.x, float((g as Callable).call(l.x, l.z)), l.z)).y
 	# the party's own orders go round what it knows too (its path_fn first, then round the known hazards on each leg)
 	if party != null and not party.has_meta("hazard_routes"):
 		party.set_meta("hazard_routes", true)
@@ -327,6 +337,12 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	br.drive_figure = false
 	if m.has_meta("status"):
 		apply_status(st, m.get_meta("status") as Array)
+	# one that grows (meta "progress": krator/kprogress.gd, a game's character) keeps what the fight teaches it
+	if m.has_meta("progress"):
+		var prog: RefCounted = m.get_meta("progress")
+		st.xp_gained.connect(func(sk: String, pts: float, _v: float) -> void:
+			prog.call("add", sk, pts)
+			prog.call("apply", m))
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)

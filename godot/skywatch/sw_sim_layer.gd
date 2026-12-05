@@ -9757,7 +9757,7 @@ func _law_ready() -> bool:
 	if not law_enabled:
 		return false
 	if law == null:
-		law = KCrime.new(20261201, {"jail": {"days": 1.0, "resistDays": 3.0}})
+		law = KCrime.new(20261201, {})  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
 		player_inv = KInventory.new(LAW_PLAYER_STRENGTH)
 	return true
 
@@ -9947,7 +9947,7 @@ func _law_try_arrest(gc: Dictionary, odds: float) -> bool:
 	player_held_until = sim_minute + float(res["days"]) * 1440.0
 	_news_count("law_arrests", 1)
 	_news_event("player_arrest", {"name": str(gc["name"]), "topic": "player:theft"}, "l:arrest:%d" % int(sim_minute * 10.0), [int(gc["idx"])])
-	law_said.emit("Arrested", "%s takes you to the watch-house: %s. %s" % [str(gc["name"]), "a night" if float(res["days"]) <= 1.0 else "%d days, for running" % int(float(res["days"])),
+	law_said.emit("Arrested", "%s takes you to the watch-house: %s. %s" % [str(gc["name"]), "a night" if float(res["days"]) <= 1.0 else "%d days%s" % [int(float(res["days"])), ", for running" if bool(res.get("resisted", false)) else ""],
 		("What you took goes back (%d measures)." % int(roundf(back))) if back > 0.0 else ""])
 	return true
 

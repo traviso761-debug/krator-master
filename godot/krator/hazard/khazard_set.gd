@@ -213,7 +213,7 @@ func step(dt: float) -> void:
 			var id := String(rec["id"])
 			if not _looks.has(id):
 				# (a record whose host draws it itself says look: false: a fire front's cells, KFireFX)
-				var lk := KHazardLook.build(rec) if rec.get("look", true) != false else null
+				var lk := KHazardLook.build(rec, _drape(a)) if rec.get("look", true) != false else null
 				if lk != null:
 					a.add_child(lk)
 				_looks[id] = lk
@@ -225,6 +225,15 @@ func step(dt: float) -> void:
 			var mine_hidden := h.has("mine") and bool(st.get("hidden", false))
 			c.a = 0.0 if mine_hidden else (0.1 + 0.25 * float(h["danger"])) * maxf(0.25, float(st["k"]))
 			((_mark(rec).material_override) as StandardMaterial3D).albedo_color = c
+
+
+## the ground under an area's local x, z, in its local y (ground_fn's, through the area's transform), or none
+func _drape(a: Area3D) -> Callable:
+	if not ground_fn.is_valid():
+		return Callable()
+	return func(x: float, z: float) -> float:
+		var w := a.global_transform * Vector3(x, 0.0, z)
+		return a.to_local(Vector3(w.x, float(ground_fn.call(w)), w.z)).y
 
 
 ## the records whose reach holds p (a cheap cull before the doses)
@@ -386,6 +395,7 @@ const PROBE_M := 1.4
 const ELITE_S := 0.9                  # a record hidden at least this well (tell.subtle) ...
 const ELITE_Q := 0.75                 # ... only a perception of 75 or more can spot at all
 const SUBTLE := {"trap": 0.7, "mine": 0.85, "pit": 0.6, "grab": 0.55, "hunter": 0.65, "collapse": 0.45, "sink": 0.4, "slip": 0.3, "thorn": 0.2}
+var ground_fn: Callable = Callable()    # (p: Vector3 global) -> the ground's global y there: a look's footprint is laid on it (none: flat)
 var light_fn: Callable = Callable()     # (p: Vector3, t) -> 0..1, how lit a point is (the Atmos night by default)
 
 

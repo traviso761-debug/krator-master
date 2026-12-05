@@ -83,7 +83,8 @@ void fragment() {
 		float spots = smoothstep(0.6, 0.82, fbm(ww + vec2(0.0, TIME * 0.05)));
 		col = mix(vec3(0.04, 0.035, 0.03), vec3(0.11, 0.09, 0.07), fbm(w * 4.0));
 		emit = tint.rgb * spots * (0.6 + 0.4 * sin(TIME * 3.0 + w.x * 2.0)) * 2.4 * heat;
-		alpha *= 0.85;
+		// (a burn's edge is wide and ragged, never the footprint's ring)
+		alpha = smoothstep(1.0, 0.45, v_rim + (fbm(w * 0.9 + 7.3) - 0.5) * 0.3) * 0.85;
 	} else if (look == 2) {
 		// rime: blue-white, glittering, plain on pale ground too
 		float x = fbm(w * 6.0);

@@ -11,6 +11,7 @@ extends Control
 ##   godot --path godot res://home.tscn -- [--open=characters|world|kits|lore|character] [--shot=<png>]
 const KratorLore := preload("res://krator/lore.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KGame := preload("res://krator/kgame.gd")
 const CFG_PATH := "res://data/home/home.json"
 const THUMB_DIR := "res://data/home/thumbs"
 const BG := Color(0.071, 0.063, 0.051)
@@ -61,6 +62,8 @@ var strip_to := 0.0
 var menu: HBoxContainer
 var hint_lbl: Label
 var options_popup: PopupMenu
+var load_popup: PopupMenu          # Load Game: the saved games, the newest first (krator/kgame.gd)
+var _load_slots: Array = []
 var _shot_path := ""
 var _shot_frames := 0
 var _lore_ui: Dictionary = {}
@@ -1051,6 +1054,19 @@ func _build_menu() -> void:
 	under.tooltip_text = KratorLore.tip("Krator")
 	under.mouse_filter = Control.MOUSE_FILTER_STOP
 	menu.add_child(under)
+	menu.add_child(_menu_button("New Game", "Make a character and pick an origin: where you start and what you start with", new_game))
+	var lb := _menu_button("Load Game", "Carry on a saved game", func(): pass)
+	lb.name = "LoadGame"
+	menu.add_child(lb)
+	load_popup = PopupMenu.new()
+	load_popup.id_pressed.connect(func(id: int):
+		if id >= 0 and id < _load_slots.size():
+			load_game(str(_load_slots[id])))
+	add_child(load_popup)
+	lb.pressed.connect(func():
+		fill_load_menu()
+		load_popup.position = Vector2i(lb.global_position + Vector2(0.0, lb.size.y))
+		load_popup.popup())
 	menu.add_child(_menu_button("Characters", "The full character screen: every saved character, the Creator, sparring (C)", func(): maximize("character")))
 	# the middle of the bar: a line of the lore, a new one every few seconds; a click opens its entry. (Opened on an
 	# area, it says how to get back instead.)
@@ -1092,6 +1108,34 @@ func _build_menu() -> void:
 		options_popup.position = Vector2i(ob.global_position + Vector2(0.0, ob.size.y))
 		options_popup.popup())
 	menu.add_child(_menu_button("Exit", "Quit to the desktop", func(): get_tree().quit(0)))
+
+
+## New Game: the character creator with its Pick Origin panel (character_creator.gd, krator/origin_picker.gd)
+func new_game() -> void:
+	KGame.creating = true
+	open_entry({"id": "lab:character_creator", "name": "New Game", "scene": "res://character_creator.tscn"})
+
+
+## the saved games into the Load Game menu (-> how many)
+func fill_load_menu() -> int:
+	load_popup.clear()
+	_load_slots.clear()
+	for s: Dictionary in KGame.list_saves():
+		load_popup.add_item(str(s["label"]), _load_slots.size())
+		_load_slots.append(str(s["slot"]))
+	if _load_slots.is_empty():
+		load_popup.add_item("No saved games yet: start a New Game", -1)
+		load_popup.set_item_disabled(0, true)
+	return _load_slots.size()
+
+
+func load_game(slot: String) -> bool:
+	var rec := KGame.read(slot)
+	if rec.is_empty():
+		return false
+	KGame.begin(get_tree(), rec)
+	KratorGalleryNav.home_hub = maxed
+	return true
 
 
 func _menu_button(txt: String, tip: String, on_press: Callable) -> Button:

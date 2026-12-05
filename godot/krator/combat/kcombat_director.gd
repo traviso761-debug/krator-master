@@ -600,6 +600,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 	var is_ma := String(link.get("style", "")) == "martial_arts"
 	var opp_def_skill := maxf(def.stats.melee_defense, def.stats.dodge)
 	var atk_off_skill := atk.stats.martial_arts if is_ma else atk.stats.melee_attack
+	# a fight is real use (growth.use, the owner's ruling 2026-12-04: 10 to 100 in at least 3 game months): an exchange of e
+	# seconds grants per_s x e x its weight (the numbers below; they were the grant itself, about 1,100x the ruling)
+	var xp_k := KCombatStats.use_per_s() * (float(ex["contact_t"]) + 0.12)
 
 	var report := {"outcome": out, "aoe": bool(link.get("aoe", false)), "vfx": String(link.get("vfx", ""))}
 	var hitstop_hit := float(links.rules.get("hitstop_hit_s", 0.06))
@@ -618,9 +621,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 			def.grant_riposte_window(1.25, c_clip)
 			atk.apply_local_hitstop(hitstop_block)
 			def.apply_local_hitstop(hitstop_block)
-			def.stats.grant_combat_xp("melee_defense", 1.2, atk_off_skill, 1.25)
+			def.stats.grant_combat_xp("melee_defense", 1.2 * xp_k, atk_off_skill, 1.25)
 			if is_ma:
-				atk.stats.record_ma_strike_xp(opp_def_skill, false)
+				atk.stats.record_ma_strike_xp(opp_def_skill, false, xp_k)
 			report["defender_poise_lost"] = 0.0
 			report["attacker_staggered"] = true
 			report["riposte_unlocked"] = true
@@ -636,9 +639,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 				def.mid_swing_parried.emit(int(ex["id"]))
 			atk.apply_local_hitstop(hitstop_block)
 			def.apply_local_hitstop(hitstop_block)
-			def.stats.grant_combat_xp("melee_defense", 1.0, atk_off_skill, 1.0)
+			def.stats.grant_combat_xp("melee_defense", 1.0 * xp_k, atk_off_skill, 1.0)
 			if is_ma:
-				atk.stats.record_ma_strike_xp(opp_def_skill, false)
+				atk.stats.record_ma_strike_xp(opp_def_skill, false, xp_k)
 			report["defender_poise_lost"] = chip
 			report["mid_swing_parry"] = bool(ex["mid_swing_parry"])
 
@@ -668,9 +671,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 				def.apply_local_hitstop(hitstop_block)
 				report["guard_broken"] = false
 			report["defender_poise_lost"] = p_dmg
-			def.stats.grant_combat_xp("melee_defense", 0.85, atk_off_skill, 1.0)
+			def.stats.grant_combat_xp("melee_defense", 0.85 * xp_k, atk_off_skill, 1.0)
 			if is_ma:
-				atk.stats.record_ma_strike_xp(opp_def_skill, false)
+				atk.stats.record_ma_strike_xp(opp_def_skill, false, xp_k)
 
 		"phase":
 			# the blow passes through: the swing runs on, nobody reacts
@@ -685,9 +688,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 			if ex.get("counter_clip") != null or def.stance == KCombatBrain.Stance.EVASIVE:
 				var cc := String(ex["counter_clip"]) if ex.get("counter_clip") != null else "counterstrike"
 				def.grant_riposte_window(1.10, cc)
-			def.stats.grant_combat_xp("dodge", 1.0, atk_off_skill, 1.0)
+			def.stats.grant_combat_xp("dodge", 1.0 * xp_k, atk_off_skill, 1.0)
 			if is_ma:
-				atk.stats.record_ma_strike_xp(opp_def_skill, false)
+				atk.stats.record_ma_strike_xp(opp_def_skill, false, xp_k)
 			report["defender_poise_lost"] = 0.0
 
 		_:
@@ -714,7 +717,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 				if bool(ex.get("unseen", false)):
 					raw_dmg *= 1.6                         # (it never saw the blow coming)
 					report["unseen"] = true
-					atk.stats.grant_combat_xp("stealth", 1.0, def.stats.perception, 1.0)
+					atk.stats.grant_combat_xp("stealth", 1.0 * xp_k, def.stats.perception, 1.0)
 				var zone := String(link.get("target_zone", "chest"))
 				var limb_rep := def.stats.apply_limb_damage(zone, raw_dmg, dmg_type, true, float(link.get("armor_pen", 0.0)))
 				var poise_hit := float(link.get("poise_dmg", 16.0)) * 0.60 * atk.stance_poise_dmg_mult()
@@ -753,12 +756,12 @@ func _resolve_contact(ex: Dictionary) -> void:
 
 			# Grant 100% attacker XP on landed strike + defender Toughness XP
 			if is_ma:
-				atk.stats.record_ma_strike_xp(opp_def_skill, true)
+				atk.stats.record_ma_strike_xp(opp_def_skill, true, xp_k)
 			elif bool(link.get("ranged", false)):
-				atk.stats.grant_combat_xp("ranged", 1.0, opp_def_skill, 1.0)
+				atk.stats.grant_combat_xp("ranged", 1.0 * xp_k, opp_def_skill, 1.0)
 			else:
-				atk.stats.grant_combat_xp("melee_attack", 1.0, opp_def_skill, 1.0)
-			def.stats.grant_combat_xp("toughness", 0.9, atk_off_skill, 1.0)
+				atk.stats.grant_combat_xp("melee_attack", 1.0 * xp_k, opp_def_skill, 1.0)
+			def.stats.grant_combat_xp("toughness", 0.9 * xp_k, atk_off_skill, 1.0)
 
 	ex["hit_report"] = report
 	exchange_contact.emit(ex, report)

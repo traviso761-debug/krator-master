@@ -3837,7 +3837,7 @@ signal law_said(title: String, text: String)
 
 func _law_ready() -> bool:
 	if law == null:
-		law = KCrime.new(20261202, {"jail": {"days": 1.0, "resistDays": 3.0}, "arrest": {"reach": 120.0}})
+		law = KCrime.new(20261202, {})  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
 		player_inv = KInventory.new(15.0)
 	return true
 

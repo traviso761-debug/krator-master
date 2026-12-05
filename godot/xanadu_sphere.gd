@@ -26,6 +26,9 @@ const PopulatorScript := preload("res://krator/xanadu_sphere_populator.gd")
 const GROUND_SHADER := preload("res://shaders/xanadu_sphere_ground.gdshader")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
 const KGroundLayersScript := preload("res://krator/kground_layers.gd")
+const XsWorldSim := preload("res://xsphere/xs_world_sim.gd")
+const XsParty := preload("res://xsphere/xs_party.gd")
+const XsTowns := preload("res://xsphere/xs_towns.gd")
 
 const POLITY_IDS := [
 	"erewhon",
@@ -123,6 +126,15 @@ var active_subregion_id := "erehwon_vale"
 
 # Navigation State
 var walk_mode := false
+
+# Dev mode / game mode (krator/game_mode.gd, F9; sub-session 06): the sim steps in both, the party lives in both
+var game_clock: KGameClock = null
+var game_mode: KGameMode = null
+var world_sim: Node = null          # xsphere/xs_world_sim.gd: the clock, the polities' days, encounters, the dead, news
+var xs_party: Node3D = null         # xsphere/xs_party.gd: the party, stood at a town the first time game mode is entered
+var towns: Array = []               # xsphere/xs_towns.gd rows (a stand-in for 01's town table: the swap is this line's)
+var start_town := "s57bkv9741"      # Erehwon (--town=<id or name>)
+var _mesh_step := 2
 var cam_yaw := -0.45
 var cam_pitch := -0.34
 var fly_speed := 18000.0
@@ -154,6 +166,7 @@ func _ready() -> void:
 	_build_polities_and_diplomacy()
 	_build_camera()
 	_build_tuner_hud()
+	_build_game_mode()
 
 	var start_sub := _arg("at", "erehwon_vale")
 	var start_weather := _arg("weather", "alpenglow")
@@ -591,6 +604,58 @@ func _drawn_tri(arr: PackedFloat32Array, wx: float, wz: float, step_override: in
 	return h * vertical_exag
 
 
+## the drawn water's surface at world (x, z): the water mesh's own triangles (step 2 of the grid, _build_water), as the
+## ground's are drawn (a ship floats on what is drawn: xsphere/xs_ride.gd), times the vertical exaggeration as
+## drawn_height_at is: the mesh hangs under terrain_root, scaled by it (unscaled, the ferry flew 218 m over Lake Erehwon)
+func water_y_at(wx: float, wz: float) -> float:
+	return _water_level_at(wx, wz) * vertical_exag
+
+
+func _water_level_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or _wlevels.is_empty():
+		return 0.0
+	var st := 2
+	var cell := _m * float(st)
+	var fx := clampf(wx / cell, 0.0, float(int((_nx - 1) / st)) - 0.0001)
+	var fz := clampf(wz / cell, 0.0, float(int((_nz - 1) / st)) - 0.0001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var u := fx - float(ix)
+	var v := fz - float(iz)
+	var wa := _wlevels[mini(iz * st, _nz - 1) * _nx + mini(ix * st, _nx - 1)]
+	var wb := _wlevels[mini(iz * st, _nz - 1) * _nx + mini((ix + 1) * st, _nx - 1)]
+	var wc := _wlevels[mini((iz + 1) * st, _nz - 1) * _nx + mini(ix * st, _nx - 1)]
+	if u + v <= 1.0:
+		return wa + u * (wb - wa) + v * (wc - wa)
+	var wd := _wlevels[mini((iz + 1) * st, _nz - 1) * _nx + mini((ix + 1) * st, _nx - 1)]
+	return wd + (1.0 - u) * (wc - wd) + (1.0 - v) * (wb - wd)
+
+
+func _grid_h(i: int, j: int, st: int) -> float:
+	return _heights[mini(j * st, _nz - 1) * _nx + mini(i * st, _nx - 1)]
+
+
+func _bilerp(arr: PackedFloat32Array, wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2 or arr.is_empty():
+		return 0.0
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var ix := mini(int(fx), _nx - 2)
+	var iz := mini(int(fz), _nz - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	return lerpf(lerpf(arr[iz * _nx + ix], arr[iz * _nx + ix + 1], tx), lerpf(arr[(iz + 1) * _nx + ix], arr[(iz + 1) * _nx + ix + 1], tx), tz)
+
+
+## the export's climate at a world point: mean temperature (deg C) and rain (mm a year)
+func temp_c_at(wx: float, wz: float) -> float:
+	return _bilerp(_temp_c, wx, wz)
+
+
+func rain_mm_at(wx: float, wz: float) -> float:
+	return _bilerp(_rain_mm, wx, wz)
+
+
 func _build_sky_and_atmos() -> void:
 	sky_node = KratorSky.new()
 	sky_node.name = "KratorSky"
@@ -856,6 +921,8 @@ func _build_water() -> void:
 	water_mat.set_shader_parameter("cb_world_span", Vector2(float(_nx - 1) * _m, float(_nz - 1) * _m))
 	water_mat.set_shader_parameter("cb_grid_dims", Vector2(float(_nx), float(_nz)))
 	water_mat.set_shader_parameter("cb_coast_dims", Vector2(float(_nx), float(_nz)))
+	water_mat.set_shader_parameter("cb_frame_from_model", true)   # (game mode draws the sphere at -origin: the coast and climate maps stay in its frame; off, the water read the coast 194 km away and discarded the lake)
+	water_mat.set_shader_parameter("salt_below_y", -1.0e9)   # (the sphere's lakes are fresh: not the Catch Bowl's salt palette)
 	if cb_coast_tex != null:
 		water_mat.set_shader_parameter("cb_coast_tex", cb_coast_tex)
 		water_mat.set_shader_parameter("has_coast_tex", true)
@@ -1074,8 +1141,8 @@ func _build_caravans_and_watercraft() -> void:
 			Vector3(ere_c.x - 14000.0, ere_y, ere_c.y + 16000.0),
 		]),
 		"vessels": [
-			{"id": "erehwon_barge_1", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 320.0, "start_t": 0.1},
-			{"id": "erehwon_barge_2", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 280.0, "start_t": 0.6},
+			{"id": "erehwon_barge_1", "hull_id": "xanaduCarrack", "speed_mps": 320.0, "start_t": 0.1},
+			{"id": "erehwon_barge_2", "hull_id": "xanaduCarrack", "speed_mps": 280.0, "start_t": 0.6},
 		],
 	})
 
@@ -1094,7 +1161,7 @@ func _build_caravans_and_watercraft() -> void:
 			Vector3(gih_c.x - 16000.0, gih_y, gih_c.y + 12000.0),
 		]),
 		"vessels": [
-			{"id": "gihon_mint_barge", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 300.0, "start_t": 0.25},
+			{"id": "gihon_mint_barge", "hull_id": "xanaduCarrack", "speed_mps": 300.0, "start_t": 0.25},
 		],
 	})
 
@@ -1105,6 +1172,77 @@ func _build_polities_and_diplomacy() -> void:
 	polity_hud.name = "XanaduSpherePolityHud"
 	add_child(polity_hud)
 	polity_hud.setup(world_polities, active_polity_id, true)
+
+
+## dev mode / game mode (krator/game_mode.gd): the tuner, the polity HUD and the coarse-scale markers (the 110x
+## caravans, the watercraft) are dev; the party's HUD and camera are game. The sim (xs_world_sim.gd) and the party step
+## in both. The party is stood at `start_town` the first time game mode is entered (or at once with --mode=game)
+func _build_game_mode() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--town="):
+			start_town = a.trim_prefix("--town=")
+	towns = XsTowns.table(self)         # 01's towns.json when the checkout has it, else the stand-in
+	world_sim = XsWorldSim.new()
+	add_child(world_sim)
+	world_sim.call("setup", world_polities, towns, Callable(self, "px_to_world"))
+	xs_party = XsParty.new()
+	add_child(xs_party)
+	xs_party.call("setup", self, world_sim, towns)
+	world_sim.set("party_ctx", Callable(xs_party, "encounter_ctx"))   # (the danger rule's party: size, stealth, speed)
+	var dev: Array = [hud_layer, polity_hud]
+	if caravans != null:
+		dev.append(caravans)
+	for w: Node in [watercraft_erehwon, watercraft_gihon]:
+		if w != null:
+			dev.append(w)
+	# the shared clock control (krator/game_clock.gd, D12): pause, normal and faster, a fight capped; the world below steps
+	# through it in both modes, and the party's events (an encounter, an arrival, a stop) drop it back
+	var xp := xs_party
+	game_mode = KGameMode.attach(self, {"dev": dev, "game": [xs_party.get("hud")], "dev_camera": cam,
+		"game_camera": xs_party.get("cam"), "on_change": _on_mode,
+		"clock": {}})
+	game_clock = game_mode.clock
+	game_clock.cap_fn = func() -> float: return game_clock.fight_cap if not (xp.get("fight") as Dictionary).is_empty() else INF
+	xs_party.set("clock", game_clock)
+	# hitching a ride: the lake ferry (xsphere/xs_ride.gd), from the towns with a quay on Lake Erehwon
+	xs_party.call("use_ride", XsRide.lake_ferry(self, towns))
+
+
+## one step of the world's time: the sim and the party (krator/game_clock.gd calls it in sub-steps)
+func step_world(d: float) -> void:
+	if world_sim != null:
+		world_sim.call("step", d)
+	if xs_party != null:
+		xs_party.call("step", d)
+
+
+## the populator's far-field lakeside villages (krator/xanadu_sphere_populator.gd: boxes 180-320 m across, on the
+## unscaled height) are a view from afar: at the party's eye one wall fills the frame (the ferry's bow shot at the
+## Erehwon quay). Hidden in game mode until 01 brings them to house scale on the drawn ground (the coordinator,
+## 2026-12-04); `game_villages` on draws them in game mode again (turn it on when that lands). Dev mode always draws them
+var game_villages := false
+const VILLAGE_NODES := ["Villages_Walls", "Villages_Roofs", "Villages_Jetties"]
+
+
+func _show_villages() -> void:
+	if populator == null:
+		return
+	var game := game_mode != null and game_mode.is_game()
+	for n: String in VILLAGE_NODES:
+		var mm := populator.find_child(n, false, false) as Node3D
+		if mm != null:
+			mm.visible = not game or game_villages
+
+
+func _on_mode(game: bool) -> void:
+	if game and not bool(xs_party.get("spawned")):
+		var row := XsTowns.find(towns, start_town)
+		if row.is_empty():
+			row = XsTowns.find(towns, "s57bkv9741")
+		xs_party.call("spawn_at", row)
+	xs_party.call("draw_near", game)
+	_drag_look = false
+	_show_villages.call_deferred()
 
 
 func _build_camera() -> void:
@@ -1417,6 +1555,7 @@ func fly_to_subregion(sub_id: String) -> bool:
 			if populator != null:
 				var rad_m := float(sr.get("radius_px", 56.0)) * _m * 0.72
 				populator.populate_subregion(self, sub_id, wp, rad_m)
+				_show_villages()
 			return true
 	return false
 
@@ -1444,6 +1583,13 @@ func save_tuning_preset() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game_mode != null and game_mode.is_game():
+		if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F2:
+			if ResourceLoader.exists("res://home.tscn"):
+				get_tree().change_scene_to_file("res://home.tscn")
+		elif xs_party != null and bool(xs_party.call("handle_input", event)):
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if kc == KEY_T and tuner_panel != null:
@@ -1516,7 +1662,15 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_step_caravans(delta)
-	if cam == null:
+	# the world goes on in both modes: the sim's clock and the party (game_mode.gd never holds it), at the speed the
+	# shared clock is set to (krator/game_clock.gd), in its sub-steps
+	if game_clock != null:
+		game_clock.advance(delta, step_world)
+	else:
+		step_world(delta)
+	if xs_party != null:
+		xs_party.call("view", delta)
+	if cam == null or (game_mode != null and game_mode.is_game()):
 		return
 	var dir := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W): dir -= cam.global_basis.z
