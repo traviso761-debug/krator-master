@@ -116,7 +116,8 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
     On the second leg, cuts reach 4.3 m (p95 2.8 m).
   - **The k tune (20 m cells, before the bench):** k20 31.8 and 23.5 min, k25 28.4 and 19.9, k30 26.4 and 18.1, k35 23.8
     and 16.2, k40 21.6 and 16.0. With the bench, k40 comes to 20.0 and 13.8 min. Meeting the owner's times means k of
-    about 40 on this corridor, which would change the approved Abora world. The owner decides.
+    about 40 on this corridor, which would change the approved Abora world. **Settled: k30 stays** (the owner, 2026-12-04: "Keep k30"). The legs
+    take 27.3 and 17.5 min, and the target times are not a check.
   - **Gaps the shots show** (RTX lane, inspected):
     - Few cascades: the model's rivers barely drop at the Theodiga Cascades, so the second leg sees none.
     - Terraces are only a mask (real slope 6 to 40%, near water and towns), not drawn yet.

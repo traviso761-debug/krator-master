@@ -47,7 +47,8 @@ XG = BS.XG
 OUT = os.path.join(ROOT, 'godot', 'data', 'xanadu-corridor')
 BASE = BS.BASE                          # Lake Erehwon's level: the heights' base
 STOPS = [('Erehwon', 's57bkv9741'), ('Theodiga', 's4zvgepuru'), ('Qiblai', 'skm4jjo2vl')]
-TARGET_MIN = (20.0, 15.0)               # the owner's legs, minutes at 6 m/s
+TARGET_MIN = (20.0, 15.0)               # the owner's first targets, minutes at 6 m/s (--tune)
+SETTLED_MIN = (27.3, 17.5)              # k30 settled (the owner, 2026-12-04: "Keep k30"): the legs as baked
 WALK = 6.0                              # esper.gd: the walker, m/s
 MARGIN = 18000.0                        # real metres round the stops' box
 GRADE_CAP, K_G, PEN = 0.15, 14.0, 60.0
@@ -550,13 +551,13 @@ def check():
     nn = [walk_numbers(D, smooth(p))[0] for p in nc if p is not None]
     ok('negative: a walk searched with no cap needs deep cuts and fills to keep 15% (the check catches it)', max(n['cut_fill_max_m'] for n in nn) > 8.0,
        'max %.1f m' % max(n['cut_fill_max_m'] for n in nn))
-    # 2. the times: within a fifth of the owner's
+    # 2. the times: the settled k30 legs, within 5%
     t = [L['min_6ms'] for L in legs]
-    ok('the legs walk near the owner\'s %g and %g min at %g m/s' % (TARGET_MIN[0], TARGET_MIN[1], WALK),
-       all(abs(a - b) / b < 0.2 for a, b in zip(t, TARGET_MIN)), '%.1f and %.1f min' % tuple(t))
+    ok('the legs walk the settled %g and %g min at %g m/s' % (SETTLED_MIN[0], SETTLED_MIN[1], WALK),
+       all(abs(a - b) / b < 0.05 for a, b in zip(t, SETTLED_MIN)), '%.1f and %.1f min' % tuple(t))
     D2, legs2, _p2, _v2, _s2, _t2 = run(k * 2.0, 20.0, verbose=False)
     t2 = [L['min_6ms'] for L in legs2]
-    ok('negative: at k %g the same check fails (it catches it)' % (k * 2), not all(abs(a - b) / b < 0.2 for a, b in zip(t2, TARGET_MIN)), '%.1f and %.1f min' % tuple(t2))
+    ok('negative: at k %g the same check fails (it catches it)' % (k * 2), not all(abs(a - b) / b < 0.05 for a, b in zip(t2, SETTLED_MIN)), '%.1f and %.1f min' % tuple(t2))
     # 3. scenic: the trail sees the cascades and terraces more than the plain least-cost walk
     plain = [trail(D, D.stops[i][1], D.stops[i + 1][1], None, 0.0) for i in range(2)]
     pn = [walk_numbers(D, smooth(p), seen, view)[0] for p in plain if p is not None]
