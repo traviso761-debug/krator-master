@@ -222,27 +222,24 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   `oidong.tscn` from the gatehouse (eye about world (89.2, 2100.1, -161.6), looking along (0.479, 0, -0.878)) and check the
   approach is clear.
 
-## Ride along with the next all-builds rebuild
+## Open after the 2026-12-04 collected merge *(Integration 2, `claude/merge-godot-unity`; the coordinator's notes)*
 
-- **The Sim master's settled JS rulings** (2026-12-04; the registry on `claude/sim-master-1203`: the ledger 9b719d949, the
-  crime table 4459d14c1). Merge that branch with the rebuild that applies them; each changes pages' sims, so it rides along:
-  - Blakhed: vital eat 60; salt makes a meal happier, not fuller.
-  - Isle demo: thirst 5 (a deliberate re-cut of the benchmark).
-  - Drum and Torus: site yields become a resource grade or the dome's climate; crime odds go to the table (crime.seen,
-    crime.arrest, crime.jail).
-  - Umapampa: pilgrim renown replaces the x3.5.
-  - Every page: secPerMinute from the one clock (a day is 48 real minutes at 1x).
-  - Crops kit: lt-meal's fungus fill moves onto the fungus foods.
-- **The Sim master's peer-check rulings** (2026-12-04; `claude/sim-master-1203` 08d65b16c): diet energy by body and work,
-  the Lizardmen caste bodies, one craft rate, and the sf.metals split. When that branch merges, re-cut these nine pages:
-  openworld/xanadu-lake-shore, openworld/xanadu-oidong-highrift, settlements/longsong, marches, opal-ford, shumar,
-  urundashi, xanadu-lake and xanadu-works. test-xan-economy and test-ls-economy moved on purpose; the ledger gives the reasons
-  (ls-rift-land, lz-caste-bodies). The isle demo, Voth's stocks proof, test-sim.js and the baseline are unchanged.
-- **River-junction rules in `WATER.audit`** (2026-12-04; branch `claude/water-junction-checks`, all its commits).
-  `core/water/ext/57-core-water-audit.js` is a shared core fragment, so it goes out with an all-builds rebuild, not alone. The rules are
-  opt-in (`WATER.audit({ground, junctions:true})` / `WATER.auditJunctions(o)`), so the rebuild changes no page's checks. Calibrated on the
-  50-junction trial: gap 9 of 10 caught, step 6 of 10, overrun 3 of 8 with no false alarms; shore (`WATER.shoreSteps`) 12 of 14 stepped
-  shores, 3 false of 15. Calibration data: `C:\Users\travi\Documents\krator-water-junctions\` (calib-table.txt, shore_table.py).
+- **Xanadu sphere 01: the corridor's compression is open with the owner.** xs01 runs 1:30 everywhere with Abora's 1:4 lens; whether
+  the corridor stays at 1:30 or goes to about 1:40 is still the owner's call. Its baked corridor data is not committed: rebuild it
+  with `bake_corridor.py --k=30`.
+- **Ancient launcher: Skywatch's output under the container caps is not reviewed.** It falls from about 738 to about 490-530 goods a
+  day once the caps bind. The Sim master has not reviewed that yet.
+- **The Sim master's `growth.*` and mods entries are "proposed"** in the registry, not settled rulings.
+- **Long-tail ferry: long robes' cloth hems splay through the hull when seated** (`claude/props-longtail-ferry-b1e094` 027ac321f,
+  the bench seats). Character cloth doesn't collide with the hull; the fix belongs to `kchar_figure.gd` / `kchar_skirt.gd`.
+- **`settlements/azure-dream/dist/azure-dream-west-end.html` is 14.68 MB**, 91% of its 16 MB cap: plan the split.
+
+Applied with that merge (the rebuild after it left check_stale at 0): the Sim master's settled JS rulings (the ledger
+9b719d949, the crime table 4459d14c1) and peer-check rulings (08d65b16c, the nine re-cut pages), the river-junction rules in
+`WATER.audit` (opt-in; calibration data in `C:\Users\travi\Documents\krator-water-junctions\`), the nine linked names' renames
+with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with Phēr re-laid at 843,1489, and the Eternian signage.
+
+## Ride along with the next all-builds rebuild
 
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
@@ -286,16 +283,10 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   bare (Roketstad: 14 tiles drawn of 219). The fix is `if(k<=0){if(n>=L.cap)break;continue;}` (pixel-identical where no
   tile is empty). Until it rides along, `core/groundcover/50-gcover-host.js` (`wrapTiles`) gives an empty tile one
   zero-size placeholder far off the map; delete `wrapTiles` and its call when the core line is fixed.
-- **`core/names`: the names session's records** (2026-12-03, branch `claude/names-digraph-audit`). Tiguantin redone on Qori (the
-  tongue written since its thin rules), a new Hill Talei record (`hilltalei`), and `KNAMES.forCulture` for the catalog and kit culture ids
-  that had none (guari, hill-talei, nomad and desert-nomads, ash-nomads, korona, pylon, geomancer, sw-arcology, beacon). Pages that
-  load `core/names` take it at the next rebuild; nothing else moved (`golden-names.json`: only the Tiguantin and Hill Talei cases).
-  The typed-spelling replacements are applied on that branch (the owner, 2026-12-04: 961 player-facing names in 142 source files,
-  and the nine names that were also keys renamed everywhere), so every page built from those sources rides along too: Skywatch's,
-  Umapampa's, the Xanadu lake towns', Lightwall's, Gihon's, Kirstabal's, Opal Ford's, Phēr's, Urundashi's, Thalaba's, the Xanadu works',
-  Viridian's, the gills and lung biome stations', the regions' (`openworld/xanadu-*`), `kits/resources`, `kits/catalog` (Xanadu) and
-  `kits/xanadu`. Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no record
-  maps (a proposal is with the owner); `node core/names/audit.js --out <dir>` lists what is left.
+- **`core/names`: what the typed spellings left** (the names session's records and replacements are merged and rebuilt,
+  2026-12-04). Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no
+  record maps (a proposal is with the owner). Held out of the apply on purpose: xs01's data and audio. `node core/names/audit.js
+  --out <dir>` lists what is left.
 
 - **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
   record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached
