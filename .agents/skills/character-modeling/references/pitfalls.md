@@ -698,3 +698,32 @@ repeated. Each block goes at the end of the section with the same number.
   "Permission denied" while in use; 4 islanders pieces missing everywhere, e.g. `mpfb_male/bwz_m_trousers.glb`).
 - **Don't regenerate a shared clip file while a sibling session is rebuilding it**: remove a clip through the clip data list
   instead.
+
+## Made clips for the Xanadu build (2026-12-05), by area
+
+- **Animation clips: start a standing made clip from `idle_4`, not `idle`.** `idle` stands mid-stride with the feet 0.3 m
+  apart fore and aft, so a leg solve to "both feet where they stand" twists the hips and one knee folds. `idle_4` is the
+  square stance (feet level, toes forward). Seated clips start from `sit` or `ual_sit`, walking ones from `walk`.
+- **Animation clips: a few made clips without the full rebuild.** `make_mpfb.py anims` needs every source library (donors,
+  the Meshy and UAL packs). Godot's `anims.glb` also holds clips that `godot/tools/build_*_character_clips.py` wrote
+  straight into it, and a rebuild from `clips.json` alone drops them. `core/charactermodels/tools/append_clips.py <keys>`
+  builds only the derive-`trade` clips named, copies every other clip byte for byte, writes through a `.tmp` and
+  `os.replace` (never through a hard link), and updates the bodies' `skeleton.json`. Then run
+  `godot/tools/sync_core.py --take core skeleton` and `--check`. The pieces are git-ignored, so tell whoever needs the
+  clips where the appended `anims.glb` is.
+- **Animation clips: a lean-back clip (net hauling) fell 20 cm short of the gunwale.** `idle_4` already leans back.
+  Measure the catch point against the hands of the shortest body (scale the reach by `arm_len / 0.537`), drop the hips
+  and solve the legs to the planted ankles, rather than adding more spine lean.
+- **Animation clips: there is no `mp._Rz`.** Define a local `_Rz`. On the canonical rig `_Rz(sd * a)` (with
+  `sd = mp._side(c) = -1`) tilts the top toward the figure's left; check the sign on a stick sheet before a GPU shot.
+- **Props: an activity's prop is the whole activity's, not one clip's.** Giving GUARD a spear put a spear in every guard's
+  folded arms. Give a people its own clip and prop under `by_people` (GUARD xanadu: `guard_spear_rest` with
+  `msh_xanadu_spear`), or make a new activity (SENTRY).
+- **Props: a standing hand cannot ground a long spear's butt.** `msh_xanadu_spear` runs from y -0.68 to 1.27 from its
+  grip, and the hand hangs about 0.75 m above the floor. A resting spear is held at the waist with its butt in the air,
+  or it takes a second grip place.
+- **Tooling: check a made clip with CPU skinning before the GPU shot.** A numpy skin of `base.glb` with the clip's
+  quaternions, drawn from the side and at 3/4, finds a hand by the chin or a wrong-side lean in seconds. Then run one
+  windowed Godot sheet of the cast (`godot/tests/character/clip_cast_shots.gd`: `CAST_PICK=0,2,3,5` gives the short
+  and tall ends of both bodies) under `harness.py lock`. Bearings 35 and 80 degrees. At 80 the figures stand behind
+  one another and only the nearest reads.

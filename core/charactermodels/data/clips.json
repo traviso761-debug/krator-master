@@ -5661,6 +5661,131 @@
    "label": "Noah's Regret stoneware ranjrum/grog jug raucous toast",
    "group": "social",
    "loop": true
+  },
+  {
+   "key": "net_haul",
+   "derive": {
+    "trade": "net_haul",
+    "from": "idle_4"
+   },
+   "label": "Haul a net in over the gunwale",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "net_stack",
+   "derive": {
+    "trade": "net_stack",
+    "from": "idle_4"
+   },
+   "label": "Take the hauled net and heap it",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "walk_yoke",
+   "derive": {
+    "trade": "walk_yoke",
+    "from": "walk"
+   },
+   "label": "Walk under a shoulder pole",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "strongbow_porter_yoke"
+    ]
+   }
+  },
+  {
+   "key": "carry_body_shoulder",
+   "derive": {
+    "trade": "carry_body_shoulder",
+    "from": "walk"
+   },
+   "label": "Carry a body over the shoulder",
+   "group": "move",
+   "loop": true,
+   "fist": [
+    "R"
+   ]
+  },
+  {
+   "key": "guard_spear_rest",
+   "derive": {
+    "trade": "guard_spear_rest",
+    "from": "idle_4"
+   },
+   "label": "Sentry at ease with a spear",
+   "group": "life",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_xanadu_spear",
+     "spear"
+    ]
+   }
+  },
+  {
+   "key": "count_coins",
+   "derive": {
+    "trade": "count_coins",
+    "from": "sit"
+   },
+   "label": "Count coin at a table",
+   "group": "work",
+   "loop": true,
+   "scene": [
+    {
+     "key": "rustic_common_chair",
+     "at": [
+      0,
+      0,
+      -0.12
+     ]
+    },
+    {
+     "key": "rustic_common_table",
+     "at": [
+      0,
+      0,
+      1.12
+     ],
+     "ry": 90
+    }
+   ]
+  },
+  {
+   "key": "mend_net",
+   "derive": {
+    "trade": "mend_net",
+    "from": "ual_sit"
+   },
+   "label": "Mend a net on a stool",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "scene": [
+    {
+     "key": "rustic_common_stool",
+     "at": [
+      0,
+      0,
+      -0.08
+     ]
+    }
+   ]
   }
  ],
  "faces": {

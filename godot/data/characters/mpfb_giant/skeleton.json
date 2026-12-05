@@ -4422,6 +4422,55 @@
    "group": "social",
    "seconds": 3.4,
    "loop": true
+  },
+  {
+   "name": "net_haul",
+   "label": "Haul a net in over the gunwale",
+   "group": "work",
+   "seconds": 2.0,
+   "loop": true
+  },
+  {
+   "name": "net_stack",
+   "label": "Take the hauled net and heap it",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "walk_yoke",
+   "label": "Walk under a shoulder pole",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true
+  },
+  {
+   "name": "carry_body_shoulder",
+   "label": "Carry a body over the shoulder",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true
+  },
+  {
+   "name": "guard_spear_rest",
+   "label": "Sentry at ease with a spear",
+   "group": "life",
+   "seconds": 6.0,
+   "loop": true
+  },
+  {
+   "name": "count_coins",
+   "label": "Count coin at a table",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "mend_net",
+   "label": "Mend a net on a stool",
+   "group": "work",
+   "seconds": 2.4,
+   "loop": true
   }
  ],
  "hands": {
