@@ -1064,7 +1064,7 @@
     {
       "key": "mulberry",
       "name": "Malbari",
-      "subtitle": "The north-west's largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Siṭrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches",
+      "subtitle": "The north-west's largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Sitrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches",
       "px": [
         825,
         1488
@@ -2730,7 +2730,7 @@
     {
       "key": "alph-head",
       "name": "Ālph-Hēd",
-      "subtitle": "The largest of the twenty with Phish-Mārkiṭ, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
+      "subtitle": "The largest of the twenty with Phish-Mārkit, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
       "px": [
         876,
         1503
@@ -3360,7 +3360,7 @@
     {
       "key": "orchard",
       "name": "Ōrchard",
-      "subtitle": "Gārḍan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
+      "subtitle": "Gārdan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
       "px": [
         827,
         1503.79
@@ -3769,7 +3769,7 @@
       "name": "Phish-Mārkit",
       "subtitle": "Panajachel and Santiago Atitlán's market crowded together: the largest fleet's racks and smokehouses along the beach, the market streets and stalls, the merchants' houses and the caravanserai up the slope where the west road comes in",
       "px": [
-        816.3,
+        815,
         1497.88
       ],
       "pop": 4000,
@@ -3808,31 +3808,31 @@
           3000
         ],
         "y": [
-          -81.18,
-          -54.53,
-          -32.39,
-          -19.86,
-          -11.73,
-          -6.27,
-          -3.17,
-          -1.24,
+          -64.32,
+          -44.86,
+          -27.71,
+          -15.64,
+          -9.23,
+          -5.53,
+          -2.76,
+          -1.09,
           0,
-          1.25,
-          3.17,
-          5.79,
-          9.04,
-          12.95,
-          17.43,
-          20.83,
-          24.07,
-          26.54,
-          27.11,
-          27.2,
-          27.33,
-          27.48,
-          45.64,
-          110.06,
-          256.98
+          0.99,
+          2.67,
+          5.74,
+          9.35,
+          13.22,
+          15.79,
+          17.65,
+          21.04,
+          22.28,
+          22.36,
+          22.59,
+          22.71,
+          22.86,
+          33.96,
+          83.53,
+          196.66
         ]
       },
       "craft": {
@@ -3957,16 +3957,16 @@
         "road": 40,
         "rows": [
           40,
-          116,
-          182,
-          248,
-          314,
-          380,
-          446,
-          512,
-          578,
-          644,
-          710
+          110,
+          176,
+          242,
+          308,
+          374,
+          440,
+          506,
+          572,
+          638,
+          704
         ],
         "benches": [
           [
@@ -4026,19 +4026,19 @@
           3000
         ],
         "y": [
-          -54.6,
-          -43.45,
-          -27.2,
-          -16.9,
-          -10.56,
-          -5.59,
-          -2.96,
-          -1.24,
+          -55.37,
+          -40.39,
+          -26.68,
+          -18.59,
+          -10.99,
+          -5.82,
+          -2.98,
+          -1.31,
           0,
-          1.21,
-          3.07,
-          6.74,
-          11.03,
+          1.28,
+          3.13,
+          6.87,
+          11.04,
           16.67,
           22.16,
           27.42,
@@ -4050,7 +4050,7 @@
           45.41,
           53.49,
           94.47,
-          186.25
+          186.07
         ]
       },
       "craft": {
