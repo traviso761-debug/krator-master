@@ -75,8 +75,8 @@ PROTECT = {'Phēr': (1.0, 2.0)}
 BOX = (770, 1440, 915, 1560)
 # the settlements and sites in the basin (scale model pins and openworld/SITES.json's north-shore sites); Erehwon's is
 # taken at its warped place
-KEEP = [('Erehwon', 841, 1517), ('Ōld-Thalaba', 860, 1496), ('Phēr', 843, 1491), ('Māuṭh', 852, 1494),
-        ('Ḍāiyar', 870, 1500), ('the Qol ford', 822.7, 1480), ('the Qol head', 826.7, 1464), ('Thalaba', 840, 1463)]
+KEEP = [('Erehwon', 841, 1517), ('Ōld-Thalaba', 860, 1496), ('Phēr', 843, 1491), ('Māuth', 852, 1494),
+        ('Dāiyar', 870, 1500), ('the Qol ford', 822.7, 1480), ('the Qol head', 826.7, 1464), ('Thalaba', 840, 1463)]
 L_KEYS = ('p', 'c', 'z', 'tm', 'th', 'tl', 'tw', 'tc')     # one channel
 CAT_KEYS = ('c', 'z')                                      # categories: nearest, never blended
 RGB_KEYS = ('t', 'rt', 'st', 'ct', 'wd')                   # three channels

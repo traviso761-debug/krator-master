@@ -552,7 +552,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	# --- MIRROR EAST STEPWELL-SCARP LIVE/WORK TERRACES (`x = +8.3..+32.8`, `+11.52 m` & `+19.12 m`, `HM-13` Historian Cell & `PN-08` Telegraph!) ---
 	var et1_grp := _make_record_group(
 		root, "sw_east_scribe_terrace",
-		"Paṭṭi-Eḻuttu Hōlh — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
+		"Patti-Ezhutthu Hōlh — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
 		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
 	)
 	_add_box(et1_grp, Vector3(21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
@@ -589,7 +589,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	_add_box(elodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
 	_add_box(elodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
 	_add_box(elodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
-	_spawn_sign_board(elodge, "Paṭṭi-Eḻuttu Hōlh.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_spawn_sign_board(elodge, "Patti-Ezhutthu Hōlh.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
 	_register_portal_door(et1_grp, "east_scribe_lodge_door", "East Scarp Folio-Scribes' Lodge Door", ep1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
 	for esx_j: float in [-5.35, 5.35]:
 		_add_box(elodge, Vector3(esx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
@@ -674,7 +674,7 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	walk_audit_waypoints["east_terrace_1"] = Vector3(20.5, y1 + 0.16, 69.5)
 	walk_audit_waypoints["east_terrace_2"] = Vector3(20.0, y2 + 0.16, 57.5)
 	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
-	_spawn_placard(placards_root, "Paṭṭi-Eḻuttu & Kāla-Tanti Terraces", "East Scarp Scribe Hall, HM-13 Historian Cell & PN-08 Telegraph (+11.5 m & +19.1 m)", Vector3(20.0, 29.8, 66.0))
+	_spawn_placard(placards_root, "Patti-Ezhutthu & Kāla-Tanti Terraces", "East Scarp Scribe Hall, HM-13 Historian Cell & PN-08 Telegraph (+11.5 m & +19.1 m)", Vector3(20.0, 29.8, 66.0))
 
 
 # ---------------------------------------------------------------------------

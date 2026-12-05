@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scale model 5.1, edit 7 polish for Grēṭ-Āil (2026-11-16): the Azure Dream's cove on the long isle's south shore.
+"""Scale model 5.1, edit 7 polish for Grēt-Āil (2026-11-16): the Azure Dream's cove on the long isle's south shore.
 
     python tools/scale-model/edit_517_azure.py          # after edit_517_pher.py (dc15601bc); edits landforms; once
     python tools/scale-model/edit_517_azure.py --dry    # print the report, write nothing
@@ -57,7 +57,7 @@ def main():
     cx, cy = CELL
     assert not W[cy, cx] and W[cy + 1, cx], 'the shore cell must be dry with the lake in the cell south of it'
     assert E[cy, cx] - LAKE > 150, 'the shore cell must stand well over the lake (the monastery climbs it)'
-    recs, rep = [], {'edit': '5.1 edit 7 polish: the Azure Dream\'s cove (Grēṭ-Āil)', 'date': '2026-11-16',
+    recs, rep = [], {'edit': '5.1 edit 7 polish: the Azure Dream\'s cove (Grēt-Āil)', 'date': '2026-11-16',
                      'shore_cell': {'px': list(CELL), 'over_lake_m': round(float(E[cy, cx]) - LAKE, 1),
                                     'south_cell_under_lake_m': round(LAKE - float(E[cy + 1, cx]), 1)},
                      'cove_head_px': list(HEAD), 'page_origin_world_m': [round((HEAD[0] - 846) * 2000), round((HEAD[1] - 1507) * 2000)],
@@ -65,7 +65,7 @@ def main():
     for i_, side, x_, y_, r_, c_ in ARMS:
         assert CELL[1] < y_ < CELL[1] + 1 and c_ > LAKE, 'each headland stands in the shore cell\'s band, over the lake: ' + i_
         recs.append({'id': i_, 'kind': 'island', 'px': x_, 'py': y_, 'r_m': r_, 'crest_m': c_, 'water_m': LAKE,
-                     'note': ('The %s headland of the Azure Dream\'s cove on Grēṭ-Āil (the owner, 2026-11-16: "can you make the '
+                     'note': ('The %s headland of the Azure Dream\'s cove on Grēt-Āil (the owner, 2026-11-16: "can you make the '
                               'cove landform here"): one record per arm, on the drowned flat at the scarp\'s toe under the '
                               'monastery\'s cell 846,1508, joined to the scarp behind; the cove is the water between the arms, '
                               'open toward Erehwon. settlements/azure-dream/PLAN.md section 1, edit_517_azure.py.') % side})

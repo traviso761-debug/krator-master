@@ -297,7 +297,7 @@ function phRun(){
 // ---------------------------------------------------------------- the boats (PLAN.md step P4): moored, beached, out fishing, on the runs
 // From the tune's records (core/region/data/xan-tune.js, which this page does not load; the numbers are copied here and
 // named): lake.cross's six carriers between Phēr and Erehwon (PH.FLEET.cross), the two market rounds (round.north-west,
-// round.north-east), the pilgrims' launch to Grēṭ-Āil (T.loops loop.pher.pilgrims), and the dugouts of ph.fishing (600 crew,
+// round.north-east), the pilgrims' launch to Grēt-Āil (T.loops loop.pher.pilgrims), and the dugouts of ph.fishing (600 crew,
 // two to a dugout: 300; the page draws the ~80 within its ground: beached or out on the near fishing grounds).
 //   PH_BOATS.moored  {id, key, v, x, z, ry}: at the quays (launches furled, cargo barges) and drawn up on the cove's beach
 //   PH_BOATS.out     {id, key, v, x, z, ry, r (the drift's radius), w (its angular speed)}: the fishing dugouts on the water
@@ -320,7 +320,7 @@ function phBoats(){const B={moored:[],out:[],runs:[]},S=KRAND.stream(KRAND.child
   B.out.push({id:'dugout:out:'+n,key:'xa_dugout',v:1,x,z,ry:S.next()*Math.PI*2,r:4+S.next()*14,w:(S.next()<.5?-1:1)*(.004+S.next()*.01)});n++;}
  // the runs: from a quay's front out of the cove and on to the page's edge; the boats spaced round the loop
  /* each leg after the quay's is cut where the water grows shallower than 20 m (a landing 120 m short of it), so a run that
-    meets land (the island, Grēṭ-Āil, since the sixth round pressed the lake) ends at its shore, never on it */
+    meets land (the island, Grēt-Āil, since the sixth round pressed the lake) ends at its shore, never on it */
  const wet=(pts)=>{const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=o[o.length-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/40);
    for(let k=1;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
     if(i>1&&phH(x,z)>-20){const u=Math.max(0,t-120/L);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);return o;}}

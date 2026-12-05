@@ -49,7 +49,7 @@ ROW_STRAIT = 1494                            # the last row that moves; rows pas
 PHER_ID, PHER_OLD, PHER_NEW = 'spher0north1', (843, 1491), (843, 1489)
 LANDFORMS = ('lf_pher_headland', 'lf_pher_headland_tip', 'lf_pher_east_point')
 RIVER = 'r_pher_swit'
-UNTOUCHED = [('Ōlḍ-Thalaba', 860, 1496), ('Erehwon', 841, 1507), ('Thalaba', 840, 1463), ('Grēṭ-Āil', 845, 1502)]
+UNTOUCHED = [('Ōld-Thalaba', 860, 1496), ('Erehwon', 841, 1507), ('Thalaba', 840, 1463), ('Grēt-Āil', 845, 1502)]
 
 
 def sstep(a, b, x):

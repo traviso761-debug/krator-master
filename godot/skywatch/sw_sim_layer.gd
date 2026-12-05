@@ -1296,7 +1296,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_east_scribe_terrace",
-		"name": "Paṭṭi-Eḻuttu Hōlh — East Scarp Folio-Scribes' & Engravers' Lodge",
+		"name": "Patti-Ezhutthu Hōlh — East Scarp Folio-Scribes' & Engravers' Lodge",
 		"kind": "dormitory",
 		"pos": Vector3(20.5, 11.66, 68.4), "door": Vector3(20.5, 11.56, 73.8), "nav_id": "eter1_in",
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
@@ -1726,7 +1726,7 @@ func _register_all_places() -> void:
 
 	# --- E. City Gates, Water-Gates, Watchtower, NW Timber Bunkhouse & *Silent Cairn Meadow* ---
 	var fort_posts: Array = [
-		["sw_wall_gate_north", "Vāṉ-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 174.0), "tw_r175_x-72", 0, 7],
+		["sw_wall_gate_north", "Vān-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 174.0), "tw_r175_x-72", 0, 7],
 		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 0, 9],
 		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-108.0, y0, 276.0), Vector3(-101.5, y0, 273.0), "tw_r276_x-96", 0, 7],
 		["sw_wall_gate_east", "East Orchard Gate", Vector3(108.0, y0, 276.0), Vector3(101.5, y0, 273.0), "tw_r276_x96", 0, 7],

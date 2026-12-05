@@ -4,8 +4,8 @@
 The owner, 2026-12-03 (D11a of openworld/xanadu-sphere/handoffs/00-MASTER.md, relayed by the Xanadu sphere master): move
 Mount Abora in from about 34.5 km to about 15-19 km north of Erehwon, on the Sultan's Boulevard axis, so it stands behind the
 Pleasure Dome's isle as seen from the Lake Gate quays: an Atitlan-style cone about 3,000 m over the lake (-520 m), its
-concave flank running into the water. The spot falls on Grēṭ-Āil, the long isle; the owner chose (a), "Do A": the long isle
-becomes Abora's island cone, keeping the Azure Dream's cove on its south flank and Grēṭ-Āil's seats where they are.
+concave flank running into the water. The spot falls on Grēt-Āil, the long isle; the owner chose (a), "Do A": the long isle
+becomes Abora's island cone, keeping the Azure Dream's cove on its south flank and Grēt-Āil's seats where they are.
 
 Abora was never on the model: it stood only in settlements/xanadu/tools/bake_erehwon_station.py's CONES (12,000, -34,500 in
 the station frame, the north shore). This edit puts it on the model at Antigravity's point (-1,500, -19,000) in that frame
@@ -106,7 +106,7 @@ def main():
                'note': ('Mount Abora, the long isle\'s island cone (scale model 5.1 edit 46, the owner 2026-12-03: "Do A"): an '
                         'Atitlan-style stratovolcano 3,000 m over Erehwon\'s lake, profile -520 + 3000 (1 - r/R)^2.15 inside '
                         'R 8.5 km, 19.1 km north of Erehwon on the Sultan\'s Boulevard axis, behind the Pleasure Dome\'s isle. '
-                        'Grēṭ-Āil\'s cove, summit station and villages stand outside its foot.')})
+                        'Grēt-Āil\'s cove, summit station and villages stand outside its foot.')})
     D['edit_546'] = KEY
     P.save(D)
     json.dump(rep, open(os.path.join(HERE, 'edit_546_abora.report.json'), 'w', encoding='utf-8', newline='\n'),
