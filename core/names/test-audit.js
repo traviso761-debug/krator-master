@@ -19,6 +19,9 @@ T.neg('a word already typed is left alone', w => !changes(w), 'Grēṭ-Āil', 'G
 T.ok('vowel marks only: no change', !changes('Külaneva') && !changes('Āil'));
 
 /* letters no record maps are listed for the owner, never guessed; real-world words and notation are not names */
+T.neg('a lake town\'s notes are its subtitle, so a player sees them (group a); notes elsewhere are docs (b)',
+  rel => (A.scanText(rel, "var S = { notes:'Gārḍan\\'s working cousin.' };").filter(h => h.word === 'Gārḍan')[0] || {}).group === 'a',
+  'settlements/xanadu-lake/targets/town/89zl-xl-other.js', 'settlements/xanadu-lake/targets/town/89zl-xl-specs.js');
 T.ok('an unmapped letter is listed, not guessed', (A.propose('Aȟota-rin').uncovered || []).indexOf('ȟ') >= 0);
 T.ok('an approved letter takes its culture\'s digraph (the owner, 2026-12-05: ṟ > rr)',
   A.propose('Tāmarai-āṟu', null, { file: ['jimjam'] }).form === 'Thāmarai-ārru');
