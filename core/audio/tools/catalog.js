@@ -82,13 +82,14 @@ function intake(batch) {
     const p = K.check(r, byId), src = path.join(dir, 'audio', path.basename(r.file || (r.id + '.mp3')));
     if (!AUDIO_EXT.test(src) || !realAudio(src)) p.push('file: missing or not real audio (' + rel(src) + ')');
     const twin = cat.clips.find(c => c.source && c.source === r.source);
-    if (twin) p.push('duplicate: same source page as ' + twin.id);
+    if (twin && !(r.cutFrom && (twin.cutFrom === r.cutFrom || twin.id === r.cutFrom))) p.push('duplicate: same source page as ' + twin.id);
     if (p.length) { bad.push([r.id, p]); continue; }
     const share = K.shareable(r.license), dest = path.join(LIB, 'library', path.basename(src));
     fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(src, dest);
     const rec = { id: r.id, title: r.title, creator: r.creator, source: r.source, license: r.license, licenseText: r.licenseText || '',
       category: r.category, tags: (r.tags || []).map(slug).filter(Boolean).sort(), notes: r.notes || '', duration: +r.duration,
       file: rel(dest), share, status: 'candidate' };
+    if (r.cutFrom) { rec.cutFrom = r.cutFrom; rec.cut = r.cut; }
     rec.attribution = r.attribution || K.attribution(rec);
     cat.clips.push(rec); byId[rec.id] = rec; ok.push(rec.id);
   }

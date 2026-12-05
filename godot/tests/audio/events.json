@@ -1,0 +1,2930 @@
+{
+ "_doc": "The one event vocabulary (HANDOFF-SESSION-ARCHITECTURE.md rule 10.5) shared by animation, the sim and audio. DRAFT 1 (audio design session, 2026-12-03): the Sim master and the animation side co-own it; nothing here is final until they have answered. Every event has a 'cue' (KCUE ids: sfx.combat.* are wired in godot/data/sfx/combat/combat-cues.json; the others are planned, listed in 'cues' with their catalogue candidates) or a 'none' naming one of 'reasons'. A reason 'gap-event' with a cue means the cue is chosen but the emitter does not send the event yet ('ask' says who). 'actions' gives every activity in activities.json its cue and the event it fires on (its clip's contact mark): a sound hangs on an event, never on a timing guess. core/audio/test-events.js checks it.",
+ "status": "draft",
+ "version": "draft-1.4 2026-12-04 (walking, shuttle and vendor takes cut into one-shots)",
+ "co_owners": {
+  "audio": "audio design session (cues, reasons)",
+  "sim": "the Sim master (fight, morale, raid, needs, hazard events)",
+  "animation": "the animation session (clip contact marks: strike, grip, release, foot plant, tool strike)"
+ },
+ "reasons": {
+  "music-director": "the music director (KMUSIC) takes it as an input: a change of state, not a sound of its own",
+  "soundscape": "a soundscape input (a zone weight, the hour, the weather): it shapes the beds, it plays nothing by itself",
+  "carried-by-other": "another event at the same moment carries the sound (named in 'by'); a second cue would double it",
+  "silent-by-design": "nothing audible happens (a state flag, a UI-only change, a pause)",
+  "gap-event": "the sound is wanted but the emitter does not yet send this event at the moment it happens (the clip has no contact mark, the sim no signal): the owner named in 'ask' adds it",
+  "gap-clip": "the cue is wanted but no catalogue clip fits: core/audio/PROCUREMENT.md names what to get",
+  "loop-on-state": "a loop held while the state lasts (started on the state's enter event, stopped on its leave event), not a one-shot"
+ },
+ "cues": {
+  "sfx.combat.windup-whoosh": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.hit-blunt": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.hit-cut": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.block-shield": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.parry-ring": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.dodge-step": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.guard-break": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.sever-limb": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.lightning-blast": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.energy-burst-charge": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.energy-burst-boom": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.gun-shot": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.bow-shot": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.gun-reload": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.hit-kick": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.whoosh-kick": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.whoosh-punch": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.hit-punch-light": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.hit-punch-heavy": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.block-forearm": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.body-fall": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.effort-grunt": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.effort-grunt-f": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.pain-grunt": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.pain-grunt-f": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.combat.bone-crack": {
+   "status": "wired",
+   "source": "godot/data/sfx/combat/combat-cues.json"
+  },
+  "sfx.foot.step": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-353799",
+    "lotsofsounds-fs-676462",
+    "lotsofsounds-fs-676463",
+    "lotsofsounds-fs-676464",
+    "lotsofsounds-fs-352870",
+    "fs-521590-01",
+    "fs-521590-02",
+    "fs-521590-03",
+    "fs-521590-04",
+    "fs-521590-05",
+    "fs-19292-01",
+    "fs-19292-02",
+    "fs-19292-03",
+    "fs-19292-04",
+    "fs-19292-05",
+    "fs-19292-06",
+    "fs-19292-07",
+    "fs-19292-08",
+    "fs-19292-09",
+    "fs-19292-10",
+    "fs-249933-02",
+    "fs-249933-04",
+    "fs-249933-05",
+    "fs-249933-06",
+    "fs-249933-07",
+    "fs-249933-09",
+    "fs-249933-11",
+    "fs-249933-12",
+    "fs-559459-01",
+    "fs-559459-02",
+    "fs-559459-03",
+    "fs-559459-04",
+    "fs-559459-05",
+    "fs-559459-06",
+    "fs-559459-07",
+    "fs-559459-08",
+    "fs-559459-10",
+    "fs-559459-11",
+    "fs-559459-12"
+   ],
+   "gap": "P-FOLEY-1",
+   "notes": "by surface: stone fs-521590-*, wood fs-19292-*, sand fs-249933-*, snow fs-559459-*; dirt the older lotsofsounds clips. A host picks by the ground under the foot"
+  },
+  "sfx.foot.land": {
+   "status": "candidate",
+   "clips": [
+    "adobe-foley-footstep-cowboy-boots-dirt-debris-jump-single-01"
+   ]
+  },
+  "sfx.foot.hoof": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-845090"
+   ],
+   "gap": "P-FOLEY-2",
+   "notes": "camels, yaks, horses, llamas: one clip, a clatter; soft pads (camel) owed"
+  },
+  "sfx.cloth.move": {
+   "status": "candidate",
+   "clips": [
+    "kenney-weaver-cloth-rustle"
+   ],
+   "gap": "P-FOLEY-1",
+   "notes": "robes and capes on a turn or a sit; one short clip, needs more variants"
+  },
+  "sfx.swim.stroke": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-rowing-oar-stroke-01",
+    "lotsofsounds-fs-9508"
+   ],
+   "gap": "P-FOLEY-3"
+  },
+  "sfx.water.splash": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-9508",
+    "adobe-liquid-water-bathtub-splash-01"
+   ]
+  },
+  "sfx.ladder.rung": {
+   "status": "candidate",
+   "clips": [
+    "fs-265306-01",
+    "fs-265306-02",
+    "fs-265306-03",
+    "fs-265306-04",
+    "fs-265306-05",
+    "fs-265306-06"
+   ],
+   "gap": "P-FOLEY-1"
+  },
+  "sfx.door.open": {
+   "status": "candidate",
+   "clips": [
+    "mixkit-locking-shop-door-202",
+    "fs-673462-open"
+   ],
+   "gap": "P-FOLEY-4",
+   "notes": "wooden doors and shutters owed; the gate creak is metal"
+  },
+  "sfx.door.close": {
+   "status": "candidate",
+   "clips": [
+    "mixkit-locking-shop-door-202",
+    "fs-673462-close"
+   ],
+   "gap": "P-FOLEY-4"
+  },
+  "sfx.gate.move": {
+   "status": "candidate",
+   "clips": [
+    "adobe-industry-gate-metal-gate-rattle-creak-and-squeak-01",
+    "adobe-industry-gate-metal-gate-drag-squeak-01",
+    "fs-456763"
+   ],
+   "gap": "P-FOLEY-4",
+   "notes": "a town's timber gate on its posts owed"
+  },
+  "sfx.seat.sit": {
+   "status": "candidate",
+   "clips": [
+    "fs-475493"
+   ],
+   "gap": "P-FOLEY-1",
+   "notes": "a creak of the seat's material (wood, cushion, stone)"
+  },
+  "sfx.bed.lie": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-FOLEY-1"
+  },
+  "sfx.item.pickup": {
+   "status": "candidate",
+   "clips": [
+    "adobe-sports-bag-duffle-bag-lift-ground-03"
+   ]
+  },
+  "sfx.item.drop": {
+   "status": "candidate",
+   "clips": [
+    "adobe-sports-bag-duffle-bag-drop-cement-floor-01",
+    "kenney-tanner-leather-drop"
+   ]
+  },
+  "sfx.item.give": {
+   "status": "candidate",
+   "clips": [
+    "kenney-weaver-cloth-rustle"
+   ]
+  },
+  "sfx.coin.pay": {
+   "status": "candidate",
+   "clips": [
+    "creatorassets-merchant-coins-clink",
+    "sfxmint-coin-table-roll-03"
+   ]
+  },
+  "sfx.food.eat": {
+   "status": "candidate",
+   "clips": [
+    "fs-235905"
+   ],
+   "gap": "P-FOLEY-5",
+   "notes": "bites and chewing; bread tear; a spoon on a bowl"
+  },
+  "sfx.food.drink": {
+   "status": "candidate",
+   "clips": [
+    "fs-320139-sip",
+    "fs-320139-swallow"
+   ],
+   "gap": "P-FOLEY-5",
+   "notes": "a sip, a swallow; cup set down"
+  },
+  "sfx.tea.pour": {
+   "status": "candidate",
+   "clips": [
+    "fs-22890"
+   ],
+   "gap": "P-FOLEY-5",
+   "notes": "butter tea poured from a pot, the chai pour from height (pour_high_chai)"
+  },
+  "sfx.cook.stir": {
+   "status": "candidate",
+   "clips": [
+    "kenney-tavern-metal-pot"
+   ],
+   "gap": "P-FOLEY-5"
+  },
+  "sfx.cook.knife": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-knife-slice-01"
+   ]
+  },
+  "sfx.tool.hammer": {
+   "status": "candidate",
+   "clips": [
+    "oga-hammer-on-anvil",
+    "sfxmint-anvil-hammer-01",
+    "soundopedia-hammer-nail-timber"
+   ]
+  },
+  "sfx.tool.anvil": {
+   "status": "candidate",
+   "clips": [
+    "oga-hammer-on-anvil",
+    "sfxmint-anvil-hammer-01",
+    "oga-smithing-workshop"
+   ]
+  },
+  "sfx.tool.quench": {
+   "status": "candidate",
+   "clips": [
+    "oga-smithing-workshop",
+    "lotsofsounds-fs-174628"
+   ]
+  },
+  "sfx.tool.bellows": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-FOLEY-6"
+  },
+  "sfx.tool.axe": {
+   "status": "candidate",
+   "clips": [
+    "fs-419928-01",
+    "fs-419928-02",
+    "fs-419928-03",
+    "fs-419928-04"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "axe into timber; the combat hit_cut is flesh, not wood"
+  },
+  "sfx.tool.saw": {
+   "status": "candidate",
+   "clips": [
+    "fs-566037"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "a hand saw on timber (the catalogue has only a power saw)"
+  },
+  "sfx.tool.pick": {
+   "status": "candidate",
+   "clips": [
+    "kenney-mining-pick-impact"
+   ]
+  },
+  "sfx.tool.chisel": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-stone-chisel-06",
+    "sfxmint-wood-chisel-03"
+   ]
+  },
+  "sfx.tool.dig": {
+   "status": "candidate",
+   "clips": [
+    "fs-353907-01",
+    "fs-353907-02",
+    "fs-353907-03",
+    "fs-353907-04",
+    "fs-353907-05"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "a spade or hoe in soil"
+  },
+  "sfx.tool.rake": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-FOLEY-6",
+   "notes": "salt rake and shovel on a crust"
+  },
+  "sfx.tool.sickle": {
+   "status": "candidate",
+   "clips": [
+    "fs-705228"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "reeds and grain cut"
+  },
+  "sfx.tool.quern": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-87980",
+    "sfxmint-stone-mill-grind-01"
+   ]
+  },
+  "sfx.tool.loom": {
+   "status": "candidate",
+   "clips": [
+    "kenney-weaver-cloth-rustle",
+    "lotsofsounds-fs-103998",
+    "fs-510266-01",
+    "fs-510266-02",
+    "fs-510266-03",
+    "fs-510266-04",
+    "fs-510266-06",
+    "fs-510266-07",
+    "fs-510266-08",
+    "fs-510266-09",
+    "fs-510266-10"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "the beater against the weft owed; wood knocks stand in"
+  },
+  "sfx.tool.spindle": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-FOLEY-6"
+  },
+  "sfx.tool.windlass": {
+   "status": "candidate",
+   "clips": [
+    "adobe-industry-ratchet-clicking-01",
+    "adobe-industry-metal-clink-gear-slow-12"
+   ]
+  },
+  "sfx.tool.rope": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-145786"
+   ]
+  },
+  "sfx.tool.write": {
+   "status": "candidate",
+   "clips": [
+    "fs-856167"
+   ],
+   "gap": "P-FOLEY-6",
+   "notes": "a reed pen or brush on paper; a seal pressed"
+  },
+  "sfx.tool.page": {
+   "status": "candidate",
+   "clips": [
+    "kenney-scholar-book-flip"
+   ]
+  },
+  "sfx.tool.broom": {
+   "status": "candidate",
+   "clips": [
+    "fs-138067"
+   ],
+   "gap": "P-FOLEY-6"
+  },
+  "sfx.tool.net": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-FOLEY-3"
+  },
+  "sfx.boat.oar": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-rowing-oar-stroke-01"
+   ]
+  },
+  "sfx.boat.board": {
+   "status": "candidate",
+   "clips": [
+    "adobe-ambience-loading-boat-01"
+   ],
+   "gap": "P-FOLEY-3",
+   "notes": "a plank underfoot, a hull's knock"
+  },
+  "sfx.cart.roll": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-166086",
+    "fs-538438"
+   ],
+   "gap": "P-FOLEY-7",
+   "notes": "wooden wheels on stone owed; the train is a stand-in for the rumble only"
+  },
+  "sfx.load.lift": {
+   "status": "candidate",
+   "clips": [
+    "adobe-sports-bag-duffle-bag-lift-ground-03"
+   ],
+   "gap": "P-FOLEY-7"
+  },
+  "sfx.load.set": {
+   "status": "candidate",
+   "clips": [
+    "adobe-sports-bag-duffle-bag-drop-cement-floor-01",
+    "fs-382642-01",
+    "fs-382642-02",
+    "fs-382642-03",
+    "fs-382642-04"
+   ],
+   "gap": "P-FOLEY-7"
+  },
+  "sfx.beast.camel": {
+   "status": "candidate",
+   "clips": [
+    "fs-385912"
+   ],
+   "gap": "P-CREATURE-1",
+   "notes": "camel grumble and groan (loading, mounting)"
+  },
+  "sfx.beast.yak": {
+   "status": "candidate",
+   "clips": [
+    "nps-bison-bellow"
+   ],
+   "gap": "P-CREATURE-1"
+  },
+  "sfx.beast.goat": {
+   "status": "candidate",
+   "clips": [
+    "fs-66762"
+   ],
+   "gap": "P-CREATURE-1"
+  },
+  "sfx.beast.sheep": {
+   "status": "candidate",
+   "clips": [
+    "fs-210511-01",
+    "fs-210511-02",
+    "fs-210511-03",
+    "fs-210511-04",
+    "fs-210511-05",
+    "fs-210511-06",
+    "fs-210511-07",
+    "fs-210511-08"
+   ],
+   "gap": "P-CREATURE-1"
+  },
+  "sfx.temple.bell": {
+   "status": "candidate",
+   "clips": [
+    "mixkit-meditation-bell-chime-3109",
+    "lotsofsounds-fs-173932",
+    "fs-131348",
+    "fs-668647"
+   ],
+   "gap": "P-TEMPLE-1",
+   "notes": "stand-ins: chimes, not a hung temple bell"
+  },
+  "sfx.temple.gong": {
+   "status": "candidate",
+   "clips": [
+    "vcsl-gong-scrape-mf",
+    "soundopedia-metal-thali-wooden-rod",
+    "fs-486629"
+   ],
+   "gap": "P-TEMPLE-1"
+  },
+  "sfx.temple.horn": {
+   "status": "candidate",
+   "clips": [
+    "fs-64830-01",
+    "fs-64830-02",
+    "fs-64830-03",
+    "fs-64830-04",
+    "fs-64830-05",
+    "fs-479998-note1",
+    "fs-479998-note2"
+   ],
+   "gap": "P-TEMPLE-2",
+   "notes": "dungchen long horns, conch (the cham, the kora's hours)"
+  },
+  "sfx.temple.cymbal": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-TEMPLE-2"
+  },
+  "sfx.temple.damaru": {
+   "status": "candidate",
+   "clips": [
+    "fs-813255"
+   ],
+   "gap": "P-TEMPLE-2",
+   "notes": "the cham's hand drum (CHAM's prop hist_cham_damaru)"
+  },
+  "sfx.temple.wheel": {
+   "status": "candidate",
+   "clips": [
+    "fs-553796",
+    "fs-240147"
+   ],
+   "gap": "P-TEMPLE-3",
+   "notes": "a hand prayer wheel's whirr and its little bell (KORA_WHEEL)"
+  },
+  "sfx.temple.censer": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-TEMPLE-3",
+   "notes": "a censer's chain"
+  },
+  "sfx.voice.chant": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-8067",
+    "fs-149093",
+    "fs-220058"
+   ],
+   "gap": "P-VOICE-2",
+   "notes": "monks' recitation and the low chant: the drone is a stand-in"
+  },
+  "sfx.voice.debate": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-2",
+   "notes": "the monks' debate clap and shout (MONK_DEBATE)"
+  },
+  "sfx.voice.crowd-cheer": {
+   "status": "candidate",
+   "clips": [
+    "fs-365132"
+   ],
+   "gap": "P-VOICE-1"
+  },
+  "sfx.voice.shout": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-57204",
+    "freesound-medieval-warrior-battle-cry"
+   ],
+   "gap": "P-VOICE-1"
+  },
+  "sfx.voice.talk": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-1",
+   "notes": "murmured speech under conversation (no words: a walla per culture)"
+  },
+  "sfx.voice.vendor": {
+   "status": "candidate",
+   "clips": [
+    "fs-200294-01",
+    "fs-200294-02",
+    "fs-200294-03",
+    "fs-200294-04",
+    "fs-200294-05",
+    "fs-200294-06",
+    "fs-200294-07",
+    "fs-200294-08",
+    "fs-200294-09",
+    "fs-200294-10"
+   ],
+   "gap": "P-VOICE-1",
+   "notes": "a seller's call in the bazaar"
+  },
+  "sfx.voice.pray": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-2"
+  },
+  "sfx.voice.mourn": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-2"
+  },
+  "sfx.voice.sing": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-2"
+  },
+  "sfx.voice.sleep": {
+   "status": "candidate",
+   "clips": [
+    "fs-20545"
+   ],
+   "gap": "P-VOICE-1",
+   "notes": "breathing and a snore (SLEEP)"
+  },
+  "sfx.voice.hurt": {
+   "status": "candidate",
+   "clips": [
+    "fs-218895-01",
+    "fs-218895-02",
+    "fs-218895-03",
+    "fs-218895-04",
+    "fs-218895-05",
+    "fs-218895-06",
+    "fs-218895-07",
+    "fs-218895-08",
+    "fs-218895-09",
+    "fs-218895-10",
+    "fs-218895-11",
+    "fs-344682-01",
+    "fs-344682-02",
+    "fs-344682-03",
+    "fs-257706"
+   ],
+   "gap": "P-VOICE-1",
+   "notes": "a groan out of a fight (HURT); the combat pain grunts are for blows"
+  },
+  "sfx.voice.rally": {
+   "status": "candidate",
+   "clips": [
+    "freesound-medieval-warrior-battle-cry",
+    "lotsofsounds-fs-57204"
+   ],
+   "gap": "P-VOICE-1"
+  },
+  "sfx.voice.rout": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-VOICE-1",
+   "notes": "the cries of a band breaking"
+  },
+  "sfx.music.instrument": {
+   "status": "gap",
+   "clips": [],
+   "gap": "P-MUSIC-2",
+   "notes": "a played instrument in the world (PLAY_TXALAPARTA, FESTIVAL): diegetic, not KMUSIC"
+  },
+  "sfx.alarm.bell": {
+   "status": "candidate",
+   "clips": [
+    "soundopedia-metal-thali-wooden-rod",
+    "lotsofsounds-fs-173932"
+   ],
+   "gap": "P-TEMPLE-1",
+   "notes": "a town's alarm bell rung fast (a raid's alarm)"
+  },
+  "sfx.alarm.horn": {
+   "status": "candidate",
+   "clips": [
+    "fs-479998-note1",
+    "fs-479998-note2"
+   ],
+   "gap": "P-TEMPLE-2",
+   "notes": "a fort's horn"
+  },
+  "sfx.hazard.mine-trip": {
+   "status": "candidate",
+   "clips": [
+    "adobe-industry-ratchet-clicking-01",
+    "lotsofsounds-fs-448393"
+   ]
+  },
+  "sfx.hazard.blast": {
+   "status": "candidate",
+   "clips": [
+    "adobe-explosion-blast-large-01"
+   ]
+  },
+  "sfx.hazard.trap": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-trap-steel-spike-scrape-01"
+   ]
+  },
+  "sfx.hazard.grab": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-cloth-whip-snap-38",
+    "sfxmint-wet-slime-splat-01"
+   ]
+  },
+  "sfx.hazard.slip": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-ice-like-glass-cracking-75"
+   ]
+  },
+  "sfx.hazard.sink": {
+   "status": "candidate",
+   "clips": [
+    "sfxmint-mud-squelch-walk-02",
+    "lotsofsounds-fs-445109"
+   ]
+  },
+  "sfx.hazard.fall": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-567249"
+   ]
+  },
+  "sfx.hazard.crush": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-336023",
+    "adobe-explosion-building-demolition-debris-01"
+   ]
+  },
+  "sfx.hazard.fire": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-363092",
+    "adobe-explosion-blast-fire-heavy-crackle-01"
+   ]
+  },
+  "sfx.hazard.gas": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-174628",
+    "dailysounds-decompression-hiss-long"
+   ]
+  },
+  "sfx.hazard.lava": {
+   "status": "candidate",
+   "clips": [
+    "nps-yell-berylspring",
+    "lotsofsounds-fs-683100"
+   ]
+  },
+  "sfx.hazard.spotted": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-215415"
+   ],
+   "notes": "a soft tell for a hidden hazard found (UI bus)"
+  },
+  "sfx.weather.thunder": {
+   "status": "candidate",
+   "clips": [
+    "fs-446753",
+    "fs-244053"
+   ],
+   "gap": "P-WEATHER-1",
+   "notes": "distant and near thunder, delayed by the bolt's distance (atmos.strike gives it)"
+  },
+  "sfx.stalker.rise": {
+   "status": "candidate",
+   "clips": [
+    "noaa-pmel-iceberg-grounding-julia",
+    "lotsofsounds-fs-336023"
+   ],
+   "gap": "P-CREATURE-2",
+   "notes": "sand bursting off a buried machine; the rumble stands in"
+  },
+  "sfx.stalker.harpoon": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-131304",
+    "lotsofsounds-fs-118792"
+   ]
+  },
+  "sfx.mech.step": {
+   "status": "candidate",
+   "clips": [
+    "user-hexapod-gait-heavy"
+   ]
+  },
+  "sfx.mech.fire": {
+   "status": "candidate",
+   "clips": [
+    "adobe-explosion-c4-close-01",
+    "dailysounds-worp-worp-alien-gun"
+   ],
+   "notes": "by weapon kind on the mech's fire event (kits/mechs)"
+  },
+  "sfx.mech.impact": {
+   "status": "candidate",
+   "clips": [
+    "adobe-explosion-blast-large-01"
+   ]
+  },
+  "sfx.status.change": {
+   "status": "candidate",
+   "clips": [
+    "lotsofsounds-fs-215415"
+   ],
+   "notes": "a status crossing a line (UI bus, the player's party only)"
+  },
+  "sfx.ui.ability": {
+   "status": "candidate",
+   "clips": [
+    "adobe-technology-controller-button-clicking-02"
+   ]
+  },
+  "sfx.city.signal": {
+   "status": "candidate",
+   "clips": [
+    "fs-118851-stroke",
+    "fs-397352",
+    "fs-668647"
+   ],
+   "gap": "P-TEMPLE-4",
+   "notes": "great bells kept by the owner 2026-12-04: the toll bell's single stroke with its full decay, a bonsho, a 1200 lb temple bell; horn calls are sfx.temple.horn / sfx.alarm.horn"
+  }
+ },
+ "events": [
+  {
+   "id": "fight.exchange.start",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_started",
+   "cue": [
+    "sfx.combat.windup-whoosh",
+    "sfx.combat.whoosh-punch",
+    "sfx.combat.whoosh-kick",
+    "sfx.combat.effort-grunt",
+    "sfx.combat.effort-grunt-f"
+   ],
+   "rule": "by link: strike_kind (kick, punch, weapon) picks the whoosh; a heavy link adds an effort grunt by body sex (70%); bow, gun and spells their own",
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.exchange.shot",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_started (link.attack bow_shot, gun_shot)",
+   "cue": [
+    "sfx.combat.bow-shot",
+    "sfx.combat.gun-shot"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.exchange.spell",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_started (link.attack energy_burst, lightning_blast)",
+   "cue": [
+    "sfx.combat.energy-burst-charge",
+    "sfx.combat.lightning-blast"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.exchange.dodge",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_reaction (outcome dodge)",
+   "cue": [
+    "sfx.combat.dodge-step"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.contact.hit",
+   "kind": "contact",
+   "source": "KCombatDirector.exchange_contact (outcome hit)",
+   "cue": [
+    "sfx.combat.hit-blunt",
+    "sfx.combat.hit-cut",
+    "sfx.combat.hit-kick",
+    "sfx.combat.hit-punch-light",
+    "sfx.combat.hit-punch-heavy",
+    "sfx.combat.pain-grunt",
+    "sfx.combat.pain-grunt-f"
+   ],
+   "rule": "by strike kind and dmg_type; a pain cry 60% of blows (always on a knock-down)",
+   "wired": "kcombat_audio.gd",
+   "payload": {
+    "armour": "optional: metal | scale | leather | cloth | none (default none): the outer worn item over the struck zone, its family from items/materials.json via the parameter table (core/simulation/params)"
+   },
+   "todo": "pick hits by armour once the hit report carries it (Sim master 2026-12-04: lands with the shared harm model, step 5); by creature still open"
+  },
+  {
+   "id": "fight.contact.block",
+   "kind": "contact",
+   "source": "KCombatDirector.exchange_contact (outcome block)",
+   "cue": [
+    "sfx.combat.block-shield",
+    "sfx.combat.block-forearm"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.contact.parry",
+   "kind": "contact",
+   "source": "KCombatDirector.exchange_contact (outcome parry, perfect_parry)",
+   "cue": [
+    "sfx.combat.parry-ring"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.contact.guard-break",
+   "kind": "contact",
+   "source": "KCombatDirector.exchange_contact (outcome guard_break; report.guard_broken)",
+   "cue": [
+    "sfx.combat.guard-break"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.contact.spell",
+   "kind": "contact",
+   "source": "KCombatDirector.exchange_contact (energy_burst, lightning_blast)",
+   "cue": [
+    "sfx.combat.energy-burst-boom",
+    "sfx.combat.lightning-blast"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.body.down",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_contact (report.knocked_down) / knocked_down",
+   "cue": [
+    "sfx.combat.body-fall"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.limb.crippled",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_contact (limb_report.crippled, once a limb)",
+   "cue": [
+    "sfx.combat.bone-crack"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.limb.severed",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_contact (limb_report.severed)",
+   "cue": [
+    "sfx.combat.sever-limb"
+   ],
+   "wired": "kcombat_audio.gd"
+  },
+  {
+   "id": "fight.reload",
+   "kind": "fight",
+   "source": "KCombatBrain.clip_triggered (reload, reload_kneel); link.attacker_followup",
+   "cue": [
+    "sfx.combat.gun-reload"
+   ],
+   "wired": "kcombat_audio.gd",
+   "todo": "on the reload clip's own contact mark (the magazine seated), not at the clip's start: gap-event for the animation side"
+  },
+  {
+   "id": "fight.exchange.finish",
+   "kind": "fight",
+   "source": "KCombatDirector.exchange_finished",
+   "none": "carried-by-other",
+   "by": "fight.contact.*"
+  },
+  {
+   "id": "fight.slot",
+   "kind": "fight",
+   "source": "KCombatDirector.slot_granted / slot_released / slot_queued",
+   "none": "silent-by-design"
+  },
+  {
+   "id": "fight.pause",
+   "kind": "fight",
+   "source": "KCombatDirector.tactical_pause_changed",
+   "none": "music-director",
+   "notes": "the host may duck the SFX bus while paused"
+  },
+  {
+   "id": "fight.explode",
+   "kind": "fight",
+   "source": "KCombatDirector.exploded",
+   "cue": [
+    "sfx.hazard.blast"
+   ]
+  },
+  {
+   "id": "fight.intensity",
+   "kind": "fight",
+   "source": "the host: foes engaged near the player (0 none, 1 skirmish, 2 battle)",
+   "none": "music-director",
+   "input": "KMUSIC.step inputs.combatIntensity"
+  },
+  {
+   "id": "fight.shield.hit",
+   "kind": "fight",
+   "source": "KCombatStats shield_hit",
+   "cue": [
+    "sfx.combat.block-shield"
+   ],
+   "notes": "an artifact's energy shield wants its own cue: gap-clip P-SCIFI-1"
+  },
+  {
+   "id": "fight.shield.down",
+   "kind": "fight",
+   "source": "KCombatStats shield_down",
+   "none": "gap-clip",
+   "gap": "P-SCIFI-1"
+  },
+  {
+   "id": "fight.riposte",
+   "kind": "fight",
+   "source": "riposte_ready / perfect_parry_triggered / mid_swing_parried",
+   "none": "carried-by-other",
+   "by": "fight.contact.parry"
+  },
+  {
+   "id": "fight.stance",
+   "kind": "fight",
+   "source": "KCombatBrain stance_changed",
+   "cue": [
+    "sfx.cloth.move"
+   ]
+  },
+  {
+   "id": "fight.ability.use",
+   "kind": "fight",
+   "source": "KCombatAbilities action_executed (the ability bar)",
+   "cue": [
+    "sfx.ui.ability"
+   ],
+   "notes": "each ability's own sound rides on its effect's event (heal, overclock); the bar click is UI"
+  },
+  {
+   "id": "fight.unseen-strike",
+   "kind": "fight",
+   "source": "KCombatDirector.unaware: a blow on a foe that had not noticed",
+   "none": "carried-by-other",
+   "by": "fight.contact.hit"
+  },
+  {
+   "id": "fight.noticed",
+   "kind": "fight",
+   "source": "KCombatAI.notices (a foe hears or sees the walker)",
+   "none": "music-director",
+   "notes": "a stinger on being spotted is KMUSIC's job (combat entry)"
+  },
+  {
+   "id": "morale.shaken",
+   "kind": "fight",
+   "source": "KCombatMorale level crosses 40 down",
+   "none": "silent-by-design",
+   "notes": "shown in the HUD; its behaviour (hesitation) has its own sounds"
+  },
+  {
+   "id": "morale.breaking",
+   "kind": "fight",
+   "source": "KCombatMorale level crosses 20 down",
+   "cue": [
+    "sfx.voice.rout"
+   ]
+  },
+  {
+   "id": "morale.routed",
+   "kind": "fight",
+   "source": "a band breaking as one: kparty_combat.gd where _band_broken[s] is set (about line 2937); once per band. A single fighter's rout (KCombatMorale) fires none",
+   "payload": {
+    "band": "band id",
+    "side": "foe | party | <band name>",
+    "pos": "centroid of the fighters still standing",
+    "size": "how many still stand"
+   },
+   "cue": [
+    "sfx.voice.rout"
+   ],
+   "none": "gap-event",
+   "ask": "sim/combat: agreed by the Sim master 2026-12-04, not emitted yet (lands with the harm-model pass)"
+  },
+  {
+   "id": "morale.rally",
+   "kind": "fight",
+   "source": "the Rally use (KCombatUses)",
+   "cue": [
+    "sfx.voice.rally"
+   ]
+  },
+  {
+   "id": "status.cross",
+   "kind": "fight",
+   "source": "KCombatStatus.crossed (radiation, taint past a line)",
+   "cue": [
+    "sfx.status.change"
+   ]
+  },
+  {
+   "id": "status.burst",
+   "kind": "fight",
+   "source": "KCombatStatus.burst (a full meter: paralysis, a fall)",
+   "cue": [
+    "sfx.combat.body-fall"
+   ]
+  },
+  {
+   "id": "status.burning",
+   "kind": "fight",
+   "source": "KCombatStatus.changed (burn above 0 / back to 0)",
+   "cue": [
+    "sfx.hazard.fire"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "status.ko",
+   "kind": "fight",
+   "source": "kparty_combat knocked_out (pain or blood)",
+   "cue": [
+    "sfx.combat.body-fall"
+   ]
+  },
+  {
+   "id": "status.dying",
+   "kind": "fight",
+   "source": "KCombatStats.dying (the bleed-out count)",
+   "none": "music-director",
+   "notes": "a heartbeat layer is a music-director state (KMUSIC), not a cue"
+  },
+  {
+   "id": "status.wake",
+   "kind": "fight",
+   "source": "kparty_combat _wake",
+   "cue": [
+    "sfx.voice.hurt"
+   ]
+  },
+  {
+   "id": "wound.dress",
+   "kind": "action",
+   "source": "KCombatUses Tend / Splint / Revive",
+   "none": "gap-clip",
+   "gap": "P-FOLEY-1",
+   "notes": "a bandage torn and wound, a splint lashed"
+  },
+  {
+   "id": "needs.ate",
+   "kind": "action",
+   "source": "the sim's ate(m, item_id) signal",
+   "cue": [
+    "sfx.food.eat"
+   ]
+  },
+  {
+   "id": "stalker.rise",
+   "kind": "fight",
+   "source": "KCombatStalker.ambush_triggered",
+   "cue": [
+    "sfx.stalker.rise"
+   ],
+   "notes": "also lowers morale (morale event carries no sound)"
+  },
+  {
+   "id": "stalker.active",
+   "kind": "fight",
+   "source": "KCombatStalker.ambush_active",
+   "none": "music-director"
+  },
+  {
+   "id": "stalker.harpoon",
+   "kind": "fight",
+   "source": "KCombatStalker.harpoon_reeled",
+   "cue": [
+    "sfx.stalker.harpoon"
+   ]
+  },
+  {
+   "id": "mech.step",
+   "kind": "contact",
+   "source": "kits/mechs walk clip: planted-foot event (leg IK plants)",
+   "cue": [
+    "sfx.mech.step"
+   ],
+   "ask": "animation/mechs: the plant is computed; emit it as an event per foot"
+  },
+  {
+   "id": "mech.fire",
+   "kind": "contact",
+   "source": "kits/mechs attack clip fire event",
+   "cue": [
+    "sfx.mech.fire"
+   ]
+  },
+  {
+   "id": "mech.impact",
+   "kind": "contact",
+   "source": "kits/mechs attack clip impact event",
+   "cue": [
+    "sfx.mech.impact"
+   ]
+  },
+  {
+   "id": "creature.attack",
+   "kind": "contact",
+   "source": "KCombatCreature / bestiary strike contact",
+   "cue": [
+    "sfx.combat.hit-blunt",
+    "sfx.combat.hit-cut"
+   ],
+   "notes": "by creature: bite, claw, sting want their own cues (the catalogue's sfx.creature has calls, few attacks): gap-clip P-CREATURE-3"
+  },
+  {
+   "id": "creature.call",
+   "kind": "action",
+   "source": "fauna idle/alarm behaviour (kits/fauna)",
+   "none": "gap-event",
+   "ask": "fauna: an event when a beast calls (alarm, idle, pain); 162 sfx.creature clips wait for it"
+  },
+  {
+   "id": "fauna.step",
+   "kind": "contact",
+   "source": "fauna gait clips",
+   "none": "gap-event",
+   "ask": "animation: foot-plant marks on fauna gaits (hexapod has a clip: user-hexapod-gait-heavy)"
+  },
+  {
+   "id": "clip.contact.strike",
+   "kind": "contact",
+   "source": "clips.json contact [t, limb, target] (24 unarmed clips)",
+   "none": "carried-by-other",
+   "by": "fight.contact.*",
+   "notes": "the director resolves the exchange at the contact time and sends exchange_contact; a mark on a clip played outside a fight (spar, PLAY) needs its own cue: sfx.combat.hit-punch-light"
+  },
+  {
+   "id": "clip.foot.plant",
+   "kind": "contact",
+   "source": "a foot-plant mark on move clips (walk, run, carry, sneak)",
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "none": "gap-event",
+   "ask": "animation: foot-plant marks (LeftFoot, RightFoot) on every move clip; today steps would be timed, which the rule forbids"
+  },
+  {
+   "id": "clip.foot.land",
+   "kind": "contact",
+   "source": "a landing mark on jump and fall clips",
+   "cue": [
+    "sfx.foot.land"
+   ],
+   "none": "gap-event",
+   "ask": "animation"
+  },
+  {
+   "id": "clip.tool.strike",
+   "kind": "contact",
+   "source": "a tool-contact mark on work clips (hammer_anvil, axe_chop, dig, quarry_pick_face, saw, tent_peg_hammer ...)",
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.axe",
+    "sfx.tool.pick",
+    "sfx.tool.dig",
+    "sfx.tool.saw"
+   ],
+   "none": "gap-event",
+   "ask": "animation: a contact mark (the tool meets its work) on every work clip with a stroke; the action table below names the cue each takes"
+  },
+  {
+   "id": "clip.grip",
+   "kind": "contact",
+   "source": "grip / release marks (section 5: contact events strike, grip, release)",
+   "cue": [
+    "sfx.item.pickup",
+    "sfx.item.drop"
+   ],
+   "none": "gap-event",
+   "ask": "animation: grip and release marks on pick_up, give, take, load clips"
+  },
+  {
+   "id": "clip.cloth",
+   "kind": "contact",
+   "source": "a turn, sit or kneel that moves a long garment",
+   "cue": [
+    "sfx.cloth.move"
+   ],
+   "none": "gap-event",
+   "ask": "animation: or the cloth pass may report a large garment swing"
+  },
+  {
+   "id": "clip.ladder.rung",
+   "kind": "contact",
+   "source": "a hand or foot on a rung (ladder clips)",
+   "cue": [
+    "sfx.ladder.rung"
+   ],
+   "none": "gap-event",
+   "ask": "animation"
+  },
+  {
+   "id": "clip.swim.stroke",
+   "kind": "contact",
+   "source": "a stroke mark on swim clips",
+   "cue": [
+    "sfx.swim.stroke"
+   ],
+   "none": "gap-event",
+   "ask": "animation"
+  },
+  {
+   "id": "clip.oar.catch",
+   "kind": "contact",
+   "source": "the oar's catch on row / paddle / bireme clips",
+   "cue": [
+    "sfx.boat.oar"
+   ],
+   "none": "gap-event",
+   "ask": "animation"
+  },
+  {
+   "id": "door.opened",
+   "kind": "action",
+   "source": "KDoor.pose() through a signal holder on the node build() makes, on the edge: the open amount rises past 0.05; never per frame",
+   "payload": {
+    "door": "door id",
+    "material": "wood | metal | glass (the leaf's style)",
+    "pos": "position"
+   },
+   "cue": [
+    "sfx.door.open"
+   ],
+   "none": "gap-event",
+   "ask": "Godot worldbuilding line (owns krator/kdoor.gd, static today): names and payload signed off by the Sim master 2026-12-04"
+  },
+  {
+   "id": "door.closed",
+   "kind": "action",
+   "source": "KDoor.pose() on the edge: the open amount falls below 0.02",
+   "payload": {
+    "door": "door id",
+    "material": "wood | metal | glass",
+    "pos": "position"
+   },
+   "none": "gap-event",
+   "ask": "Godot worldbuilding line, as door.opened",
+   "cue": [
+    "sfx.door.close"
+   ]
+  },
+  {
+   "id": "gate.move",
+   "kind": "action",
+   "source": "a town or fort gate moving (raids shut them: raid.gate.shut)",
+   "cue": [
+    "sfx.gate.move"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "seat.sit",
+   "kind": "action",
+   "source": "the sim's sat(m, seat_id, purpose)",
+   "cue": [
+    "sfx.seat.sit"
+   ]
+  },
+  {
+   "id": "seat.leave",
+   "kind": "action",
+   "source": "the sim's left(person, seat_id)",
+   "cue": [
+    "sfx.cloth.move"
+   ]
+  },
+  {
+   "id": "ride.board",
+   "kind": "action",
+   "source": "boarded(person, seat_id) (a ferry, a cart, a strider)",
+   "cue": [
+    "sfx.boat.board"
+   ]
+  },
+  {
+   "id": "item.pickup",
+   "kind": "action",
+   "source": "inventory: an item taken into a pack",
+   "cue": [
+    "sfx.item.pickup"
+   ]
+  },
+  {
+   "id": "item.drop",
+   "kind": "action",
+   "source": "inventory: an item dropped",
+   "cue": [
+    "sfx.item.drop"
+   ]
+  },
+  {
+   "id": "item.trade",
+   "kind": "action",
+   "source": "a sale or purchase closes (BUY, SELL, PAY_TOLL)",
+   "cue": [
+    "sfx.coin.pay"
+   ]
+  },
+  {
+   "id": "cart.roll",
+   "kind": "action",
+   "source": "a cart or handcart moving (pull_handcart, a caravan's carts)",
+   "cue": [
+    "sfx.cart.roll"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "cart.load",
+   "kind": "action",
+   "source": "a load lifted onto or off a cart, a beast or a barge",
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ]
+  },
+  {
+   "id": "barge.move",
+   "kind": "action",
+   "source": "a barge under way on the lake (Erehwon-Thalaba)",
+   "none": "gap-clip",
+   "gap": "P-FOLEY-3",
+   "notes": "water along a hull, a pole's push"
+  },
+  {
+   "id": "ui.status",
+   "kind": "ui",
+   "source": "a party member's status window opened",
+   "none": "silent-by-design"
+  },
+  {
+   "id": "hazard.spotted",
+   "kind": "hazard",
+   "source": "KHazardWorld.spotted(id, kind)",
+   "cue": [
+    "sfx.hazard.spotted"
+   ]
+  },
+  {
+   "id": "hazard.downed",
+   "kind": "hazard",
+   "source": "KHazardWorld.downed",
+   "cue": [
+    "sfx.combat.body-fall"
+   ]
+  },
+  {
+   "id": "hazard.mine.trip",
+   "kind": "hazard",
+   "source": "KHazard.trip (a mine set off)",
+   "cue": [
+    "sfx.hazard.mine-trip"
+   ]
+  },
+  {
+   "id": "hazard.mine.blast",
+   "kind": "hazard",
+   "source": "KHazard.blast",
+   "cue": [
+    "sfx.hazard.blast"
+   ]
+  },
+  {
+   "id": "hazard.mine.dud",
+   "kind": "hazard",
+   "source": "KHazard.trip (a dud by its own hash)",
+   "cue": [
+    "sfx.hazard.mine-trip"
+   ],
+   "notes": "the click with nothing after it"
+  },
+  {
+   "id": "hazard.trap.spring",
+   "kind": "hazard",
+   "source": "KHazard.state on (a trap's trigger)",
+   "cue": [
+    "sfx.hazard.trap"
+   ]
+  },
+  {
+   "id": "hazard.trap.warn",
+   "kind": "hazard",
+   "source": "KHazard.state warn",
+   "none": "gap-clip",
+   "gap": "P-HAZARD-1",
+   "notes": "a mechanism winding: the tell before it springs"
+  },
+  {
+   "id": "hazard.fire.on",
+   "kind": "hazard",
+   "source": "KHazard.state on (fire, lava, heat with a radiant)",
+   "cue": [
+    "sfx.hazard.fire",
+    "sfx.hazard.lava"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "hazard.gas.on",
+   "kind": "hazard",
+   "source": "KHazard.state on (gas, poison clouds)",
+   "cue": [
+    "sfx.hazard.gas"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "hazard.enter.sink",
+   "kind": "hazard",
+   "source": "the walker enters a sink or mire",
+   "cue": [
+    "sfx.hazard.sink"
+   ]
+  },
+  {
+   "id": "hazard.enter.slip",
+   "kind": "hazard",
+   "source": "the walker enters slip (ice, wet stone)",
+   "cue": [
+    "sfx.hazard.slip"
+   ]
+  },
+  {
+   "id": "hazard.enter.fall",
+   "kind": "hazard",
+   "source": "a fall or pit taken",
+   "cue": [
+    "sfx.hazard.fall"
+   ]
+  },
+  {
+   "id": "hazard.enter.grab",
+   "kind": "hazard",
+   "source": "grab or thorn holds the walker",
+   "cue": [
+    "sfx.hazard.grab"
+   ]
+  },
+  {
+   "id": "hazard.enter.crush",
+   "kind": "hazard",
+   "source": "crush or collapse",
+   "cue": [
+    "sfx.hazard.crush"
+   ]
+  },
+  {
+   "id": "hazard.enter.drown",
+   "kind": "hazard",
+   "source": "the walker's head under water",
+   "none": "gap-clip",
+   "gap": "P-HAZARD-1",
+   "notes": "muffled underwater bed (a bus snapshot) and a gasp on surfacing"
+  },
+  {
+   "id": "hazard.enter.cold",
+   "kind": "hazard",
+   "source": "an ambient kind (cold, heat) past its start",
+   "none": "soundscape",
+   "notes": "wind beds already swell with weather.wind; the body's shiver is a voice gap (P-VOICE-1)"
+  },
+  {
+   "id": "hazard.enter.acid",
+   "kind": "hazard",
+   "source": "acid",
+   "cue": [
+    "sfx.hazard.lava"
+   ],
+   "notes": "a hiss: stand-in"
+  },
+  {
+   "id": "hazard.enter.gravity",
+   "kind": "hazard",
+   "source": "gravity, time and luck fields (the Valley's anomalies)",
+   "none": "gap-clip",
+   "gap": "P-SCIFI-1"
+  },
+  {
+   "id": "hazard.enter.hunter",
+   "kind": "hazard",
+   "source": "a hunter kind (a beast's ground)",
+   "none": "carried-by-other",
+   "by": "creature.call"
+  },
+  {
+   "id": "weather.rain",
+   "kind": "weather",
+   "source": "atmos.gd W.rain 0..1",
+   "none": "soundscape",
+   "input": "KSOUNDSCAPE atmos.rain; KMUSIC inputs.weather.rain"
+  },
+  {
+   "id": "weather.wind",
+   "kind": "weather",
+   "source": "atmos.gd W.wind 1 calm .. 2.4 storm",
+   "none": "soundscape",
+   "input": "KSOUNDSCAPE atmos.wind"
+  },
+  {
+   "id": "weather.fog",
+   "kind": "weather",
+   "source": "atmos.gd W.fog 0..1",
+   "none": "soundscape",
+   "input": "KSOUNDSCAPE atmos.fog"
+  },
+  {
+   "id": "weather.mode",
+   "kind": "weather",
+   "source": "atmos.gd W.mode (clear, rain, storm, fog)",
+   "none": "soundscape"
+  },
+  {
+   "id": "weather.strike",
+   "kind": "weather",
+   "source": "atmos.gd strike(bearing, distance)",
+   "cue": [
+    "sfx.weather.thunder"
+   ],
+   "rule": "the thunder plays distance / 343 s after the bolt, panned by bearing: a delay computed from the event, not a guess"
+  },
+  {
+   "id": "weather.storm.haboob",
+   "kind": "weather",
+   "source": "the desert's dust storm (desert graphics: haboob)",
+   "none": "soundscape",
+   "notes": "a haboob bed is a gap: P-WEATHER-1"
+  },
+  {
+   "id": "world.hour",
+   "kind": "world",
+   "source": "the world clock (hours 0..24)",
+   "none": "soundscape",
+   "input": "KSOUNDSCAPE hour; KMUSIC inputs.hour"
+  },
+  {
+   "id": "world.indoors",
+   "kind": "world",
+   "source": "the listener under a roof (KratorKitLighting's interior layer, a building's volume)",
+   "none": "music-director",
+   "input": "KMUSIC inputs.indoors (set_snapshot)"
+  },
+  {
+   "id": "world.region",
+   "kind": "world",
+   "source": "the listener crosses into a named region",
+   "none": "music-director",
+   "input": "KMUSIC inputs.region (arrival stinger)"
+  },
+  {
+   "id": "world.hours.signal",
+   "kind": "world",
+   "source": "the sim clock crosses one of a town's set hours (game hours). The sim owns WHEN (clock.signals in core/simulation/params, per polity with a per-town override, e.g. xanadu [6, 12, 18, 21]); the soundscape owns WHAT IT SOUNDS LIKE (the cue per kind). Until the sim moves it in, soundscapes.json 'signals' is the source and the sim mirrors it, checked equal (Sim master 2026-12-04)",
+   "payload": {
+    "settlement": "town id",
+    "hour": "game hour",
+    "kind": "bell | horn"
+   },
+   "cue": [
+    "sfx.city.signal"
+   ],
+   "rule": "one cue per stroke, the strokes paced by the bell's own decay (the cue's clip length), from the signal's tower; heard across the city's zone",
+   "notes": "replaces a voiced call to prayer (owner, 2026-12-03)"
+  },
+  {
+   "id": "zone.erehwon.lake",
+   "kind": "zone",
+   "source": "the listener near Erehwon's shore and quays: weight 0..1 by distance to the waterline",
+   "none": "soundscape",
+   "soundscape": "xanadu.erehwon.lake"
+  },
+  {
+   "id": "zone.erehwon.bazaar",
+   "kind": "zone",
+   "source": "the listener in Erehwon's bazaar rows: weight 0..1 by distance into the market",
+   "none": "soundscape",
+   "soundscape": "xanadu.erehwon.bazaar"
+  },
+  {
+   "id": "zone.erehwon.city",
+   "kind": "zone",
+   "source": "the listener anywhere in Erehwon: weight 1 inside the walls and on the quays, falling outside",
+   "none": "soundscape",
+   "soundscape": "xanadu.erehwon.city"
+  },
+  {
+   "id": "raid.alarm",
+   "kind": "raid",
+   "source": "a drawn town's raid layer on the state change into alarm, once per raid, not per tick (template: es_sim_layer.gd:1531, raid[\"state\"] = \"alarm\"). The JS valley raid layer (core/region/52-region-raid.js) is abstract: no alarm or gates",
+   "payload": {
+    "settlement": "town id",
+    "raid": "raid id",
+    "pos": "where the raiders were first seen"
+   },
+   "cue": [
+    "sfx.alarm.bell",
+    "sfx.alarm.horn"
+   ],
+   "rule": "the bell rings from the watch post's position, a cue fired per stroke on the ringer's clip (ring_bell: gap-event)",
+   "none": "gap-event",
+   "ask": "sim: agreed by the Sim master 2026-12-04, not emitted yet; animation: a bell-ringer clip with stroke marks"
+  },
+  {
+   "id": "raid.gate.shut",
+   "kind": "raid",
+   "source": "the gate's own close (only where a gate is a real record), not the alarm: the alarm makes the guards shut it, so the two sounds follow each other",
+   "payload": {
+    "settlement": "town id",
+    "gate": "gate id",
+    "pos": "position"
+   },
+   "cue": [
+    "sfx.gate.move"
+   ]
+  },
+  {
+   "id": "raid.contact",
+   "kind": "raid",
+   "source": "raid.state contact",
+   "none": "music-director",
+   "input": "KMUSIC combatIntensity 1"
+  },
+  {
+   "id": "raid.fight",
+   "kind": "raid",
+   "source": "raid.state fight (handed to KPartyCombat near the player)",
+   "none": "music-director",
+   "input": "KMUSIC combatIntensity 2"
+  },
+  {
+   "id": "raid.over",
+   "kind": "raid",
+   "source": "raid.state over; raid_struck(raid)",
+   "none": "music-director",
+   "notes": "the hold tail of the combat beat ends it; a victory/defeat stinger is a KMUSIC piece (P-MUSIC-1)"
+  },
+  {
+   "id": "raid.sally",
+   "kind": "raid",
+   "source": "militia ordered out (es.raid.target SALLY)",
+   "cue": [
+    "sfx.voice.shout"
+   ]
+  },
+  {
+   "id": "raid.burn",
+   "kind": "raid",
+   "source": "raid fields burnt (raid.burnt)",
+   "cue": [
+    "sfx.hazard.fire"
+   ],
+   "none": "loop-on-state"
+  },
+  {
+   "id": "raid.captive",
+   "kind": "raid",
+   "source": "captive_opened(rec, by)",
+   "cue": [
+    "sfx.door.open"
+   ]
+  }
+ ],
+ "actions": {
+  "ALCHEMY": {
+   "cue": [
+    "sfx.cook.stir"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact"
+  },
+  "ARGUE": {
+   "cue": [
+    "sfx.voice.talk",
+    "sfx.voice.shout"
+   ],
+   "none": "loop-on-state"
+  },
+  "BANQUET_RECLINE": {
+   "cue": [
+    "sfx.food.drink"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (cup to mouth)"
+  },
+  "BOARD": {
+   "cue": [
+    "sfx.boat.board"
+   ],
+   "on": "ride.board"
+  },
+  "BOARD_FERRY": {
+   "cue": [
+    "sfx.boat.board"
+   ],
+   "on": "ride.board"
+  },
+  "BOARD_STRIDER": {
+   "cue": [
+    "sfx.boat.board"
+   ],
+   "on": "ride.board"
+  },
+  "BRAWL": {
+   "none": "carried-by-other",
+   "by": "fight.*"
+  },
+  "BREW": {
+   "cue": [
+    "sfx.cook.stir",
+    "sfx.cook.knife"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (stir, chop)"
+  },
+  "BURN_GOURD": {
+   "cue": [
+    "sfx.hazard.fire"
+   ],
+   "none": "loop-on-state",
+   "notes": "the kiln's fire is the place's, not the person's: a soundscape track where kilns stand"
+  },
+  "BUY": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "CAMP": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.rope",
+    "sfx.cloth.move"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (tent_peg_hammer, tent_pole_raise, tent_cloth_fold)"
+  },
+  "CARRY_BASKET": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "CARRY_TUMPLINE": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "CHAM": {
+   "cue": [
+    "sfx.temple.damaru",
+    "sfx.temple.cymbal",
+    "sfx.temple.horn"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (drum strokes, stamps)"
+  },
+  "CHAM_DANCE": {
+   "cue": [
+    "sfx.temple.damaru",
+    "sfx.temple.cymbal",
+    "sfx.temple.horn"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (drum strokes, stamps)"
+  },
+  "CHEER": {
+   "cue": [
+    "sfx.voice.crowd-cheer"
+   ],
+   "none": "loop-on-state"
+  },
+  "CHRONO_TINKER": {
+   "cue": [
+    "sfx.tool.windlass"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact"
+  },
+  "CIPHER_TRIAGE": {
+   "cue": [
+    "sfx.tool.write",
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (stylus, seal)"
+  },
+  "COLLECT_TOLL": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "CONTEMPLATE": {
+   "none": "silent-by-design"
+  },
+  "COOK": {
+   "cue": [
+    "sfx.cook.stir",
+    "sfx.cook.knife"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (stir, chop)"
+  },
+  "CRAFT": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.anvil"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (hammer_anvil)"
+  },
+  "CUT_REED": {
+   "cue": [
+    "sfx.tool.sickle"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "CUT_STONE": {
+   "cue": [
+    "sfx.tool.pick",
+    "sfx.tool.chisel"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "DEBATE": {
+   "cue": [
+    "sfx.voice.talk",
+    "sfx.voice.shout"
+   ],
+   "none": "loop-on-state"
+  },
+  "DELIVER": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "DEPART": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "DISEMBARK": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "DOUBLE_DARK_RITE": {
+   "cue": [
+    "sfx.voice.chant"
+   ],
+   "none": "loop-on-state"
+  },
+  "DRAW_TOOLS": {
+   "cue": [
+    "sfx.item.pickup"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "DRAW_WATER": {
+   "cue": [
+    "sfx.water.splash",
+    "sfx.tool.windlass"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (bucket in, well rope)"
+  },
+  "DRILL": {
+   "none": "carried-by-other",
+   "by": "fight.exchange.* (a spar runs on the combat director) or clip.contact.strike"
+  },
+  "DRINK": {
+   "cue": [
+    "sfx.food.drink"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (cup to mouth)"
+  },
+  "DRIVE": {
+   "cue": [
+    "sfx.cart.roll",
+    "sfx.foot.hoof"
+   ],
+   "on": "cart.roll"
+  },
+  "DRIVE_BACK": {
+   "cue": [
+    "sfx.cart.roll",
+    "sfx.foot.hoof"
+   ],
+   "on": "cart.roll"
+  },
+  "EAT": {
+   "cue": [
+    "sfx.food.eat"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (hand to mouth)"
+  },
+  "ESCORT": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "EXPLORE": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "FARM": {
+   "cue": [
+    "sfx.tool.dig"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "FEED": {
+   "cue": [
+    "sfx.beast.camel",
+    "sfx.beast.yak",
+    "sfx.beast.goat"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "FENCE": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state"
+  },
+  "FESTIVAL": {
+   "cue": [
+    "sfx.voice.crowd-cheer"
+   ],
+   "none": "loop-on-state"
+  },
+  "FETCH_WATER": {
+   "cue": [
+    "sfx.water.splash",
+    "sfx.tool.windlass"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (bucket in, well rope)"
+  },
+  "FIGHT": {
+   "none": "carried-by-other",
+   "by": "fight.*"
+  },
+  "FISH": {
+   "cue": [
+    "sfx.water.splash"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (line or net hits the water)"
+  },
+  "FISH_SHORE": {
+   "cue": [
+    "sfx.water.splash"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (line or net hits the water)"
+  },
+  "FLEE": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "FOLLOW": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "FOOT_PLOUGH": {
+   "cue": [
+    "sfx.tool.dig"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "FORAGE": {
+   "cue": [
+    "sfx.tool.sickle",
+    "sfx.item.pickup"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "FREE": {
+   "none": "silent-by-design"
+  },
+  "GATHER": {
+   "cue": [
+    "sfx.tool.sickle",
+    "sfx.item.pickup"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "GATHER_FUEL": {
+   "cue": [
+    "sfx.hazard.fire"
+   ],
+   "none": "loop-on-state",
+   "notes": "the kiln's fire is the place's, not the person's: a soundscape track where kilns stand"
+  },
+  "GOVERN": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state"
+  },
+  "GREET": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state",
+   "notes": "talk clips (9 have a 'talk' flag)"
+  },
+  "GUARD": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "GUARI_DUEL": {
+   "none": "carried-by-other",
+   "by": "fight.*"
+  },
+  "HARVEST_DATES": {
+   "cue": [
+    "sfx.tool.sickle",
+    "sfx.item.pickup"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "HAUL": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "HEAL": {
+   "none": "gap-clip",
+   "gap": "P-FOLEY-1"
+  },
+  "HERD": {
+   "cue": [
+    "sfx.foot.hoof",
+    "sfx.beast.goat",
+    "sfx.beast.sheep"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "HIDE": {
+   "none": "silent-by-design"
+  },
+  "HONOUR": {
+   "cue": [
+    "sfx.voice.mourn"
+   ],
+   "none": "loop-on-state"
+  },
+  "HOUSEWORK": {
+   "cue": [
+    "sfx.tool.broom"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (sweep, beat_rug strokes)"
+  },
+  "HURT": {
+   "cue": [
+    "sfx.voice.hurt"
+   ],
+   "none": "loop-on-state"
+  },
+  "IDLE": {
+   "none": "silent-by-design"
+  },
+  "INVESTIGATE": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "JAIL": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state"
+  },
+  "KEEP": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "KEEP_DEAD": {
+   "cue": [
+    "sfx.voice.mourn"
+   ],
+   "none": "loop-on-state"
+  },
+  "KEEP_INN": {
+   "cue": [
+    "sfx.voice.vendor"
+   ],
+   "none": "loop-on-state"
+  },
+  "KEEP_SHOP": {
+   "cue": [
+    "sfx.voice.vendor"
+   ],
+   "none": "loop-on-state"
+  },
+  "KHIPU_RELAY": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "KORA": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "the kora's walkers also carry a wheel: KORA_WHEEL"
+  },
+  "KORA_WHEEL": {
+   "cue": [
+    "sfx.temple.wheel",
+    "sfx.voice.chant"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (the wheel's turn)"
+  },
+  "LEAD_CAMEL": {
+   "cue": [
+    "sfx.foot.hoof",
+    "sfx.beast.camel"
+   ],
+   "none": "gap-event",
+   "on": "fauna.step"
+  },
+  "LEAD_LLAMA": {
+   "cue": [
+    "sfx.foot.hoof",
+    "sfx.beast.camel"
+   ],
+   "none": "gap-event",
+   "on": "fauna.step"
+  },
+  "LIFT_STONE": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "LOAD": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "LOAD_CAMEL": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "LOAF": {
+   "none": "silent-by-design"
+  },
+  "LODGE": {
+   "cue": [
+    "sfx.voice.vendor"
+   ],
+   "none": "loop-on-state"
+  },
+  "LOG": {
+   "cue": [
+    "sfx.tool.axe"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (axe_chop)"
+  },
+  "MAINTAIN": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.saw"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "MAJLIS": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state",
+   "notes": "talk clips (9 have a 'talk' flag)"
+  },
+  "MAP_BRIEFING": {
+   "cue": [
+    "sfx.tool.write",
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (stylus, seal)"
+  },
+  "MEND_NETS": {
+   "cue": [
+    "sfx.tool.net"
+   ],
+   "none": "loop-on-state"
+  },
+  "MILK": {
+   "cue": [
+    "sfx.beast.goat",
+    "sfx.beast.sheep"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "MINE": {
+   "cue": [
+    "sfx.tool.pick",
+    "sfx.tool.chisel"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "MONK_CHANT": {
+   "cue": [
+    "sfx.voice.chant",
+    "sfx.voice.sing"
+   ],
+   "none": "loop-on-state"
+  },
+  "MONK_DEBATE": {
+   "cue": [
+    "sfx.voice.debate"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (the debater's clap)"
+  },
+  "MOURN": {
+   "cue": [
+    "sfx.voice.mourn"
+   ],
+   "none": "loop-on-state"
+  },
+  "MOVE": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "PAINT_FRIEZE": {
+   "none": "silent-by-design"
+  },
+  "PATROL": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "PAY_TOLL": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "PILGRIM": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "the kora's walkers also carry a wheel: KORA_WHEEL"
+  },
+  "PITCH_TENT": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.rope",
+    "sfx.cloth.move"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (tent_peg_hammer, tent_pole_raise, tent_cloth_fold)"
+  },
+  "PLAY": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "a ball's bounce owed (P-FOLEY-7)"
+  },
+  "PLAY_PELOTA": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "a ball's bounce owed (P-FOLEY-7)"
+  },
+  "PLAY_TXALAPARTA": {
+   "cue": [
+    "sfx.music.instrument"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (baton strikes)"
+  },
+  "PRAY": {
+   "cue": [
+    "sfx.voice.pray"
+   ],
+   "none": "loop-on-state"
+  },
+  "PRESENT_CHARTER": {
+   "cue": [
+    "sfx.tool.write",
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (stylus, seal)"
+  },
+  "PRIEST": {
+   "cue": [
+    "sfx.temple.censer",
+    "sfx.temple.bell"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (censer swing)"
+  },
+  "PROSTRATE": {
+   "cue": [
+    "sfx.cloth.move"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (hands and body to the ground)"
+  },
+  "PUMP_BELLOWS": {
+   "cue": [
+    "sfx.tool.bellows"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (each pump)"
+  },
+  "QUARRY": {
+   "cue": [
+    "sfx.tool.pick",
+    "sfx.tool.chisel"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "QUENCH_FORGE": {
+   "cue": [
+    "sfx.tool.quench"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (the blade into the water)"
+  },
+  "RADIO_WATCH": {
+   "none": "gap-clip",
+   "gap": "P-SCIFI-1",
+   "notes": "a set's static: pixabay-radio-noise-clicks-77721 is a candidate"
+  },
+  "RAKE_SALT": {
+   "cue": [
+    "sfx.tool.rake"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "READ_KHIPU": {
+   "cue": [
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (page turn on read)"
+  },
+  "READ_LIGHTNING": {
+   "none": "silent-by-design"
+  },
+  "RELAX": {
+   "none": "silent-by-design"
+  },
+  "REPAIR": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.saw"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "RESEARCH": {
+   "cue": [
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (page turn on read)"
+  },
+  "REST": {
+   "none": "silent-by-design"
+  },
+  "REST_C": {
+   "none": "silent-by-design"
+  },
+  "REST_W": {
+   "none": "silent-by-design"
+  },
+  "RIDE_CAMEL": {
+   "cue": [
+    "sfx.foot.hoof",
+    "sfx.beast.camel"
+   ],
+   "none": "gap-event",
+   "on": "fauna.step"
+  },
+  "RITUAL": {
+   "cue": [
+    "sfx.temple.censer",
+    "sfx.temple.bell"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (censer swing)"
+  },
+  "ROW": {
+   "cue": [
+    "sfx.boat.oar"
+   ],
+   "none": "gap-event",
+   "on": "clip.oar.catch"
+  },
+  "RULE": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state"
+  },
+  "SCOUT": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "SEARCH": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "SELL": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "SHEAR_SHEEP": {
+   "cue": [
+    "sfx.beast.goat",
+    "sfx.beast.sheep"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "SHOVEL_SALT": {
+   "cue": [
+    "sfx.tool.rake"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "SING": {
+   "cue": [
+    "sfx.voice.chant",
+    "sfx.voice.sing"
+   ],
+   "none": "loop-on-state"
+  },
+  "SLEEP": {
+   "cue": [
+    "sfx.voice.sleep"
+   ],
+   "none": "loop-on-state"
+  },
+  "SMELT_BLOWPIPE": {
+   "cue": [
+    "sfx.tool.bellows"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (each pump)"
+  },
+  "SMITH": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.anvil"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (hammer_anvil)"
+  },
+  "SOCIALIZE": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state",
+   "notes": "talk clips (9 have a 'talk' flag)"
+  },
+  "SPIN_WOOL": {
+   "cue": [
+    "sfx.tool.spindle"
+   ],
+   "none": "loop-on-state"
+  },
+  "STABLE": {
+   "cue": [
+    "sfx.beast.camel",
+    "sfx.beast.yak",
+    "sfx.beast.goat"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "STOMP_CHUNO": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "STORE": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "STORE_FOOD": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "STRIKE_TENT": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.rope",
+    "sfx.cloth.move"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (tent_peg_hammer, tent_pole_raise, tent_cloth_fold)"
+  },
+  "STUDY": {
+   "cue": [
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (page turn on read)"
+  },
+  "STUDY_IN": {
+   "cue": [
+    "sfx.tool.page"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (page turn on read)"
+  },
+  "TALK": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state",
+   "notes": "talk clips (9 have a 'talk' flag)"
+  },
+  "TAP_FRANKINCENSE": {
+   "cue": [
+    "sfx.tool.chisel"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "TEA": {
+   "cue": [
+    "sfx.food.drink"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (cup to mouth)"
+  },
+  "TEACH": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state"
+  },
+  "TEND_BEASTS": {
+   "cue": [
+    "sfx.beast.camel",
+    "sfx.beast.yak",
+    "sfx.beast.goat"
+   ],
+   "none": "gap-event",
+   "on": "creature.call"
+  },
+  "TEND_KILN": {
+   "cue": [
+    "sfx.hazard.fire"
+   ],
+   "none": "loop-on-state",
+   "notes": "the kiln's fire is the place's, not the person's: a soundscape track where kilns stand"
+  },
+  "TRADE": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "TRAIN": {
+   "none": "carried-by-other",
+   "by": "fight.exchange.* (a spar runs on the combat director) or clip.contact.strike"
+  },
+  "TRAVEL": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "TURN_WHEEL": {
+   "cue": [
+    "sfx.tool.quern"
+   ],
+   "none": "loop-on-state"
+  },
+  "UNLOAD": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "UNLOAD_CARAVAN": {
+   "cue": [
+    "sfx.load.lift",
+    "sfx.load.set"
+   ],
+   "none": "gap-event",
+   "on": "clip.grip"
+  },
+  "VISIT": {
+   "cue": [
+    "sfx.voice.talk"
+   ],
+   "none": "loop-on-state",
+   "notes": "talk clips (9 have a 'talk' flag)"
+  },
+  "WAIT": {
+   "none": "silent-by-design"
+  },
+  "WALK": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "WARDEN_DRILL": {
+   "none": "carried-by-other",
+   "by": "fight.exchange.* (a spar runs on the combat director) or clip.contact.strike"
+  },
+  "WATCH": {
+   "cue": [
+    "sfx.foot.step"
+   ],
+   "on": "clip.foot.plant"
+  },
+  "WATCH_CHAM": {
+   "none": "silent-by-design"
+  },
+  "WATER_CAMELS": {
+   "cue": [
+    "sfx.water.splash",
+    "sfx.tool.windlass"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (bucket in, well rope)"
+  },
+  "WEAVE": {
+   "cue": [
+    "sfx.tool.loom"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (the beater)"
+  },
+  "WEAVE_BACKSTRAP": {
+   "cue": [
+    "sfx.tool.loom"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (the beater)"
+  },
+  "WORK": {
+   "cue": [
+    "sfx.tool.hammer",
+    "sfx.tool.saw"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike"
+  },
+  "WORSHIP": {
+   "cue": [
+    "sfx.voice.pray"
+   ],
+   "none": "loop-on-state"
+  },
+  "XP_COMBAT": {
+   "none": "carried-by-other",
+   "by": "fight.*"
+  },
+  "XP_STASIS": {
+   "none": "silent-by-design"
+  }
+ }
+}

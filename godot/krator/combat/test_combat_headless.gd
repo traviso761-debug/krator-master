@@ -574,6 +574,29 @@ func _test_7_combat_audio_cues_and_streams() -> void:
 	check(KCombatAudioScript.is_heavy(dir.links.get_link("uppercut_r")) and not KCombatAudioScript.is_heavy(dir.links.get_link("jab_l")),
 		"is_heavy: an uppercut is, a jab is not")
 
+	# 7f. The game picks what the Audio Lab picks (owner, 2026-12-03): every cue fired 24 times on the default seed gives the
+	# JS KCUE's variants, pitches and gains from core/audio/golden-audio.json (its "steady" runs: a voice ends before the next)
+	var gold: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/audio/golden-audio.json"))
+	var lab := KCombatAudioScript.new()
+	lab.streams.clear()
+	var runs := 0
+	var off := 0
+	if gold is Dictionary:
+		for c: Dictionary in gold["cues"]:
+			if int(c["seed"]) != lab.seed_value or not lab.cues.has(c["key"]):
+				continue
+			runs += 1
+			for i in 24:
+				lab._clock = i * 0.5
+				var got: Dictionary = lab.play_cue(String(c["key"]))
+				var want: Variant = c["runs"]["steady"][i]
+				if want == null:
+					off += 0 if got.is_empty() else 1
+				elif got.is_empty() or int(got["variant"]) != int(want[0]) or absf(float(got["semitones"]) - float(want[1])) > 1e-9 or absf(float(got["gain"]) - float(want[2])) > 1e-9:
+					off += 1
+	check(runs == lab.cues.size() and off == 0, "KCombatAudio picks as the lab's KCUE: %d cues x 24 plays, %d off" % [runs, off])
+	lab.free()
+
 	dir.free()
 
 
