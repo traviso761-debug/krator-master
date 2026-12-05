@@ -49,7 +49,7 @@ T.netKgHH=y=>T.farm.inCropHa*y*1000*(1-T.farm.seed);
 T.provinces=[
  {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000}},
  {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000}},
- {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
+ {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000,cookingoil:1800}},   /* cookingoil: the whorl olive's presses (kits/crops), for the Dome (the Sim master, 2026-12-05) */
  {id:'p4',name:'Gōld-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
  {id:'p5',name:'Siqārp (the Scarp)',seat:'sl758m2396',rural:25000,y:1.3,px:[992,1606],extra:{tea:200000,cacao:90000,latex:150000,saffron:600}},   /* K1: the poppy's latex (150 t, 120 t of opium dried), to the White Monastery's latex house at Kirstabal (the owner, 2026-11-16) */
  {id:'p6',name:'Ōpal-Bhālī (Opal Valley)',seat:'slaitwal0001',rural:7500,y:.9,px:[1036,1668],extra:{}},
@@ -616,7 +616,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   const id='prov.'+Pv.id,p=at(Pv.px[0],Pv.px[1]),crew=Math.min(2000,Math.round(people*.45));
   const works=[{id:id+'.fields',kind:'farmstead',name:'the province\'s fields (its villages, in bulk)',crew,out:['grain'],rate:rate(made,crew,win('harvest'),T.scaleBulk),season:'harvest'}],sh={};
   Object.keys(Pv.extra).forEach(g=>{const c=Math.min(600,Math.round(crew*.3)),w=g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':g==='opium'||g==='latex'?'lancing':null;
-   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
+   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:g==='cookingoil'?'the province\'s whorl-olive presses':'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
   add({id,name:Pv.name+': its countryside',faction:'xanadu',parent:Pv.seat,scale:T.scaleBulk,people,x:p.x,z:p.z,eats:eats('rural'),keepDays:30,start:{grain:Math.round(own*T.startDays/yr),salt:people*2,tea:people*.2,tools:people*.15},works});
   const surplus=made-own;Pv._made=made;Pv._own=own;Pv._people=people;Pv._id=id;Pv._sh=sh;Pv._surplus=surplus;});
  /* the grain tithe: each seat's need (its own table, the lake towns and camps it feeds, the dues it owes) covered with a
@@ -722,7 +722,22 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   /* cooking oil (`cookingoil`, the gates' imports landed at Qiblai) up the road to the capital for the Dome; the wells'
      crude is `petroleum` (one good, `oil`, was both until 2026-12-04, and the capital's generator burned the Dome's oil;
      the owner: split into petroleum and cooking oil, for disambiguation) */
-  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});}
+  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});
+  /* the Sim master, 2026-12-05: the Dome was 46% short of cooking oil (the gates' caravans land about 150 kg a year
+     each). The Cataracts' whorl-olive presses now make most of it (T.provinces p3, tithed to Qiblai); the oil Iziz's
+     caravans land at Strongbow, which went no further, comes in by Kirstabal to Qiblai as the salt does (relay floors:
+     nothing on the way eats it) */
+  addExpect(addGoods('road.ks-sb','sfgtxw10kr',['cookingoil']),'sl758m2396',{cookingoil:1});
+  addExpect(addGoods('road.qb-ks','sl758m2396',['cookingoil']),'skm4jjo2vl',{cookingoil:1});
+  /* honey (the same day): the region makes twice what it eats, but the capital, the hub of the Dome and both of its lake
+     rounds, asked Phēr's crossing only for its own table, and Qiblai's honey is long on the road; the isles were on no
+     round, and no road brought Lāitwāl any. The crossing now carries the capital's whole draw; the isles' boats bring
+     the market's wares from the capital; Gihon passes Qiblai's honey on to Lāitwāl */
+  {const use=id=>{const s=S.find(q=>q.id===id);return s?((s.eats||{}).honey||0)*s.people:0;};
+   const drawn=['s57bkv9741','xan.dome'].concat(T.islands.map(I=>'lk.'+I.key),...T.rounds.filter(r=>r[1]==='s57bkv9741').map(r=>r[2].map(k=>'lk.'+k)));
+   addExpect(R.find(r=>r.id==='lake.cross'),'s57bkv9741',{honey:drawn.reduce((n,id)=>n+use(id),0)});
+   T.islands.forEach(I=>addGoods('lake.'+I.key,'s57bkv9741',['pottery','mats','honey']));
+   const lw=use('slaitwal0001');addExpect(addGoods('road.gh-qb','skm4jjo2vl',['honey']),'xan.gihon',{honey:lw});addGoods('road.lw-gh','xan.gihon',['honey']);}}
  /* ---- X2: THE MERCHANT HOUSES: a house is a settlement of its faction beside its town, a counting house with no make,
     that sells what it holds back into its town by want (the road's expect names what the town takes from it) */
  const house=faction=>([id,name,parent,px,py,people],expect)=>{const p=at(px,py);add({id,name,faction,parent,people,x:p.x,z:p.z,eats:eats('town'),keepDays:10,

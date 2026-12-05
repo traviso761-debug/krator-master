@@ -1977,16 +1977,16 @@
    "sha256": "affb215e53df43570f6b6f449d8731083061365be90521f666f77566f33a71e1"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14598626,
-   "sha256": "43b9571c9be23fc35330bcea425f23c414ca9d37619b5e05d97e8dbe1d49ca42"
+   "bytes": 14600425,
+   "sha256": "9774b50aa97ea4adc9b501fa1e479f4c871dd95221cdafd00b6ec208c424acfb"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
    "bytes": 9373052,
    "sha256": "c31f9c053d6d4bb435d8445623e9eb20088c5b687e790d79514e0d68c5d8d766"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
-   "bytes": 12686555,
-   "sha256": "959da98fa16ad42a167f4d04171f75e0e3186fd68342a2e604ced5fe7ed71752"
+   "bytes": 12688354,
+   "sha256": "44090b514f29efaa8f41562d63f495f720ee215f66788ce19c17c456fd222407"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
    "bytes": 5177515,
@@ -2185,8 +2185,8 @@
    "sha256": "5ba80c3d9716e5c090fc7e8fb9afa0555a8c5ffdc71eee4a67de1e05ac26df2d"
   },
   "settlements/marches/dist/marches.html": {
-   "bytes": 10834165,
-   "sha256": "a223978609f9d34fba5050441312a3e4966180003030e6a96a0d34b909343dd9"
+   "bytes": 10835964,
+   "sha256": "c5e95558bdec1ea4197720603149b312b14197a616bd1cb1a9b5f11c2a51116e"
   },
   "settlements/marr/dist/marr-kit.html": {
    "bytes": 2822164,
@@ -2217,8 +2217,8 @@
    "sha256": "2fa4705f1d153d9186ad3ca4dbec967ee46d97f044a73c7c285a79489af218c6"
   },
   "settlements/opal-ford/dist/opal-ford.html": {
-   "bytes": 3344219,
-   "sha256": "da9967e72374399baf9716cd7f719ca5988a2107fe2819ec94f865723b797a46"
+   "bytes": 3346018,
+   "sha256": "d547a3c2ea63bb236bcc98405357cb6097df40876c4dfb75ba73423e3e44f3e4"
   },
   "settlements/pher/dist/pher.html": {
    "bytes": 5524245,
@@ -2325,12 +2325,12 @@
    "sha256": "5b02fa6cfefba72d71ceb676162add7253631f675ef9c8ffa49dde0d5e9ca9b4"
   },
   "settlements/xanadu-lake/dist/xanadu-lake.html": {
-   "bytes": 8133671,
-   "sha256": "2c746980db006f02e98fadf814ef5328e9fe8905b6b8a31f6aa81402b1af1d78"
+   "bytes": 8135470,
+   "sha256": "2933e286930b8a179cd2982a4d7b296aa117bc21eb6d09cbc875eb8f272fdf25"
   },
   "settlements/xanadu-works/dist/xanadu-works.html": {
-   "bytes": 11492716,
-   "sha256": "85afe6e50ab017e9e3b2b8049cfd3160e414788baccea790b92cc0e6176b7b41"
+   "bytes": 11494515,
+   "sha256": "d0e25095bde278c35e4e5d43a59d1d72d901775591b8eea1224c0d48e9d63f5f"
   },
   "settlements/xanadu/dist/erewhon.html": {
    "bytes": 11264225,
