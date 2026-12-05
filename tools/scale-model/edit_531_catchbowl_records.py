@@ -92,7 +92,7 @@ PARABOLA_NOTE = (
     "(openworld/world-pins-gemini.json, 2026-11-14)."
 )
 SALT_RECORDS = [
-    {'id': 'svhmyhf33w', 'name': 'Ṣalṭ al-Bān', 'type': 'outpost', 'px': 1080, 'py': 1428,
+    {'id': 'svhmyhf33w', 'name': 'Salt al-Bān', 'type': 'outpost', 'px': 1080, 'py': 1428,
      'notes': "The Catch's salt works at 458 m on the floor's flattest ground (9 m/km), a pan 11 km off: the Train of "
               "Jabal's, worked in the cool months by 100-150 seasonal hands. The map's richest unclaimed evaporites "
               'lie within 20 km (halite 239, gypsum 194, potash, soda, saltpeter). Held as a pin in batch 5.1e10 '

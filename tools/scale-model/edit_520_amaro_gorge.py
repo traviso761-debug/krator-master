@@ -28,7 +28,7 @@ from edit_517 import cells_along   # noqa: E402
 OLD_PIN = (731, 1184)
 NEW_PIN = (731, 1192)
 AMARO_NOTE = (
-    "Capital of the Shumari Kingdom (~12,850 across Greater Amaro, including Qappu al-Šubaru, Madīnat al-Qubab and "
+    "Capital of the Shumari Kingdom (~12,850 across Greater Amaro, including Qappu al-Shubaru, Madīnat al-Qubab and "
     "Pāyaru-Gisr; LORE.md 6.18, settlements/shumar/PLAN.md). Moved 2026-11-18 (the owner: '1: A') 14 km south from "
     "731,1184 to the triple-confluence promontory at 731,1192 (3,089 m, flanked by 3,104 m at 730,1193 and 3,086 m at "
     "732,1192) overhanging the 2,848 m Bētun-Nārun / Pāyaru-Buruqu / Qappu-Nārun gorge (241-262 m cliff drop; "

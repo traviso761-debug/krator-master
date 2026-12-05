@@ -20915,7 +20915,7 @@
    "relax": 1
   },
   {
-   "name": "Rrivar Loña",
+   "name": "Rrivar Lonya",
    "id": "r056",
    "to": {
     "lake_m": -1499,
@@ -26003,7 +26003,7 @@
    "id": "r373",
    "to": {
     "river": "r056",
-    "name": "Rrivar Loña",
+    "name": "Rrivar Lonya",
     "at_px": [
      968.9,
      1011.0
@@ -26607,7 +26607,7 @@
    "relax": 1
   },
   {
-   "name": "Bruk Loña",
+   "name": "Bruk Lonya",
    "id": "r264",
    "to": {
     "lake_m": -2339,
@@ -27501,7 +27501,7 @@
    "relax": 1
   },
   {
-   "name": "Guli Loña",
+   "name": "Guli Lonya",
    "id": "r436",
    "to": {
     "at_px": [
@@ -28022,7 +28022,7 @@
    "id": "r829",
    "to": {
     "river": "r436",
-    "name": "Guli Loña",
+    "name": "Guli Lonya",
     "at_px": [
      1177.2,
      942.9

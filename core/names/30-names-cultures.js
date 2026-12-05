@@ -75,7 +75,7 @@ KNAMES.def({ id: 'freeclans', typed: { 'č': 'ch', 'š': 'sh', 'ž': 'zh', 'ø':
   ] });
 
 /* ---------- 4. The Chichani: Voth (Vothic) ---------- */
-KNAMES.def({ id: 'chichani', tongue: 'Vothic', peoples: ['chichani'], givenSlot: 'given', sexed: ['tzin'],
+KNAMES.def({ id: 'chichani', typed: { 'ğ': 'gh' }, /* the janissaries' Tuğ > Tugh: the owner, 2026-12-05 */ tongue: 'Vothic', peoples: ['chichani'], givenSlot: 'given', sexed: ['tzin'],
   /* both stocks : commoners mostly worn Ancient names, nobles and warriors two-root compounds as Tzintzun is */
   lists: {
     given: KNAMES.gen('chichani', 'given', [['Tzhivan', 'Stephen (st- > tzh)', 'm'], ['Edvart', 'Edward (w > v, final d > t)', 'm'], ['Voltarh', 'Walter (w > v, final r > rh)', 'm'], ['Chevorh', 'Trevor (tr > ch)', 'm'],
@@ -180,7 +180,7 @@ KNAMES.def({ id: 'islanders_w', tongue: 'Hikau (west)', peoples: ['islanders'], 
   ], kin: { father: 'word', grandparent: 'word' } });
 
 /* ---------- 8. Xanadu: Xanadui ---------- */
-KNAMES.def({ id: 'xanadu', typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ṇ': 'n', 'ś': 'sh', 'ñ': 'ny', 'ṅ': 'ng' }, tongue: 'Xanadui', peoples: ['xanadu'], givenSlot: 'given',
+KNAMES.def({ id: 'xanadu', typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ṇ': 'n', 'ś': 'sh', 'ñ': 'ny', 'ṅ': 'ng', 'ṛ': 'r', 'ṃ': 'm' },  /* ṛ ṃ: the owner, 2026-12-05 */ tongue: 'Xanadui', peoples: ['xanadu'], givenSlot: 'given',
   /* two names, no surname , Tibetan-fashion: an Ancient name and a word-name; a family name only for the
      Sultan's line and the merchant houses */
   lists: {
@@ -291,7 +291,7 @@ KNAMES.def({ id: 'ashnomads', typed: { 'š': 'sh', 'ḫ': 'kh' }, tongue: 'ash n
   kin: { father: 'subj' } });
 
 /* ---------- 14. The desert nomads: Dasrī ---------- */
-KNAMES.def({ id: 'dasri', typed: { 'ṣ': 's', 'ṭ': 't', 'ḍ': 'd', 'ḥ': 'h', 'š': 'sh' }, tongue: 'Dasrī', peoples: ['dasri', 'catch_twins_caravaneers'], givenSlot: 'given',
+KNAMES.def({ id: 'dasri', typed: { 'ṣ': 's', 'ṭ': 't', 'ḍ': 'd', 'ḥ': 'h', 'š': 'sh', 'ǧ': 'j', 'ḏ': 'dh', 'ẓ': 'z', 'ġ': 'gh' },  /* ǧ ḏ ẓ ġ: the owner, 2026-12-05 */ tongue: 'Dasrī', peoples: ['dasri', 'catch_twins_caravaneers'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('dasri', 'given', [['Dāfid', 'David (v > f)', 'm'], ['Bīṭar', 'Peter (p > b, t emphatic by a)', 'm'], ['Jarī', 'Gary (g > j)', 'm'], ['Ṣaymūn', 'Simon', 'm'],
       ['Thūmās', 'Thomas (th kept)', 'm'], ['Ḥarī', 'Harry (h > ḥ)', 'm'], ['Awin', 'Owen', 'm'], ['Bawl', 'Paul', 'm'], ['Kifin', 'Kevin', 'm'], ['Ijrānṭ', 'Grant (a vowel before the cluster)', 'm'],
@@ -308,7 +308,7 @@ KNAMES.def({ id: 'dasri', typed: { 'ṣ': 's', 'ṭ': 't', 'ḍ': 'd', 'ḥ': 'h
   ] });
 
 /* ---------- 15. The abyssal people: Tabist ---------- */
-KNAMES.def({ id: 'tabist', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh' }, tongue: 'Tabist', peoples: ['tabisti'], givenSlot: 'given',
+KNAMES.def({ id: 'tabist', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ǧ': 'j', 'ḏ': 'dh', 'ẓ': 'z', 'ġ': 'gh' },  /* ǧ ḏ ẓ ġ: the owner, 2026-12-05 */ tongue: 'Tabist', peoples: ['tabisti'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('tabist', 'given', [['Afiṭar', 'Peter (masculine a-, p > f)', 'm'], ['Adabid', 'David (v > b)', 'm'], ['Agari', 'Gary (g kept)', 'm'], ['Aṭum', 'Tom', 'm'],
       ['Asaymun', 'Simon', 'm'], ['Awin', 'Owen', 'm'], ['Ahari', 'Harry (h kept)', 'm'], ['Afawl', 'Paul', 'm'],
@@ -343,7 +343,10 @@ KNAMES.def({ id: 'borunsa', typed: { 'ç': 'ch', 'ş': 'sh' },  /* ı stays: the
 /* ---------- 17. Jimjam: Jamṭōkku, the birth-day, and the Maya layer  ---------- */
 KNAMES.def({ id: 'jimjam', tongue: 'Jamṭōkku', peoples: ['jimjam'], givenSlot: 'given', sexed: ['ixah'],
   /* typed: the curled letters plain, the dental ones th / dh (page t d are dental, ṭ ḍ retroflex) */
-  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', 'ḷḷ': 'llh', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng' },   /* ḷḷ llh: the owner, 2026-12-04 (Veḷḷai > Vellhai) */
+  typed: { tz: 'tz', tt: 'tth', dd: 'ddh', 'ṭṭ': 'tt', 'ḍḍ': 'dd', 'ḷḷ': 'llh', t: 'th', d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'lh', 'ṅ': 'ng',
+    'ṟ': 'rr', 'ṉ': 'n', 'ḻ': 'zh', 'ñ': 'ny', 'ĵ': 'j' },
+  /* ḷḷ llh: the owner, 2026-12-04 (Veḷḷai > Vellhai). ṟ rr, ṉ n, ḻ zh, ñ ny, ĵ j: the owner, 2026-12-05 (the letters proposal:
+     āṟu > ārru, Ciṉṉa > Cinna, Āḻa > Āzha, Viĵil > Vijil) */
   lists: {
     ixah: [['Ix', "she, said ish (written x, as the Maya wrote it): the woman's mark before her name ", 'f'],
       ['Ah', "he: the man's mark before his name ", 'm']],
@@ -574,7 +577,7 @@ KNAMES.def({ id: 'matok', tongue: 'Matok', peoples: [], givenSlot: 'given',
   patterns: [{ w: 1, p: 'given by', note: 'a home name worn to Matok and a road name' }] });
 
 /* ---------- 26. The Shumari: caste in every name ---------- */
-KNAMES.def({ id: 'shumari', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ḫ': 'kh', 'ʾ': "'" }, tongue: 'Shumari', peoples: [], givenSlot: 'given',
+KNAMES.def({ id: 'shumari', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ḫ': 'kh', 'ʾ': "'", 'ẓ': 'z' }, tongue: 'Shumari', peoples: [], givenSlot: 'given',
   lists: {
     house: KNAMES.gen('shumari', 'house', [['Gurudun', 'gold (house)'], ['Širubun', 'silver (house)'], ['Suṭōnun', 'stone (house)'], ['Qōrudu', 'cold (house)'], ['Wārun', 'war (house)'],
       ['Ṣunun', 'sun (house)'], ['Pāyaru', 'fire (house)'], ['Nārun', 'river (house)'], ['Ṭāru', 'tall (house)']]),
@@ -593,7 +596,7 @@ KNAMES.def({ id: 'shumari', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ḫ': 
   ] });
 
 /* ---------- 27. The Painted Men: Payntja-Tuka ---------- */
-KNAMES.def({ id: 'paintedmen', tongue: 'Payntja-Tuka', peoples: ['painted_men'], gendered: false,
+KNAMES.def({ id: 'paintedmen', typed: { 'x̱': 'xh' }, /* the uvular x: the owner, 2026-12-05 */ tongue: 'Payntja-Tuka', peoples: ['painted_men'], gendered: false,
   lists: {
     word: KNAMES.gen('paintedmen', 'word', [['Tjarra', 'star'], ['Payarra', 'fire'], ['Kurlta', 'gold'], ['Tjũna', 'stone'], ['Warra', 'war'], ['Rrita', 'red'], ['Yanta', 'hand'],
       ['Kulipa', 'cliff'], ['Liyka', 'lake'], ['Winta', 'wind'], ['Rrĩna', 'rain'], ['Tjun', 'sun'], ['Watjarra', 'water'], ['Pulata', 'blood'], ['Tuka', 'talk']]),

@@ -1,6 +1,6 @@
 extends Node3D
 ## Parameterized Xanadu Lake Town Host (`res://xanadu_lake_town.tscn`, R1).
-## Supports all 20 Erehwon Lake Towns + Grēṭ-Āil (`great-isle` / Order of the Azure Dream)
+## Supports all 20 Erehwon Lake Towns + Grēt-Āil (`great-isle` / Order of the Azure Dream)
 ## from `res://data/xanadu-lake/towns.json`, selectable via CLI `--town=<key>` or live in-HUD switcher.
 
 const SkyScript := preload("res://krator/sky.gd")
@@ -586,7 +586,7 @@ func _build_town_architecture() -> void:
 
 
 func _build_azure_dream_monastery() -> void:
-	# Grēṭ-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
+	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0
 	var hz := 148.0
 	var hy := height_at(hx, hz) + 0.42

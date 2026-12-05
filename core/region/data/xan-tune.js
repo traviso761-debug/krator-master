@@ -91,16 +91,16 @@ T.lake=[
  ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
  ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
-/* the isles: Grēṭ-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
+/* the isles: Grēt-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
    oblong island in the middle of the lake"), the small isles moved with the lake */
 /* the long isle's 900 (the owner, 2026-11-16; settlements/azure-dream/PLAN.md, 5e5d46b88): the monastery with its Station Watch
    (304, at the isle's middle), and its three villages as records of their own (the owner, 2026-11-16: "give economy Sim
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
+T.islands=[['great-isle','Grēt-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
  ['great-isle-west','West-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
- ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
+ ['great-isle-north','Nōr-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īst-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
  ['bay-isle','Bē-Āil (the Sultan\'s fishponds)',844.1,1511.5,300],
  ['west-isle','West-Āil (the fishermen\'s isle)',831,1495,400],['east-isle','Lāit-Hāus (the light and the customs)',864,1501,200]]   /* west and east isles: the vale ring's warp moved them north 4 and 2 cells (2026-11-23 re-run) */
@@ -117,7 +117,7 @@ T.pherRing=[['farm-1',839.37,1489.31],['farm-2',839.85,1486.49],['farm-3',844.29
    here for the page that draws Phēr at 1:1 (its step P6). The valley runs its towns at the abstract level with no water
    layer, so it does not run them: they move people, and the lake's goods already move by its rounds and the cross-lake run.
    The fair: two days a week the north shore's launches loop from their towns to Phēr's landing and back. The pilgrims' launch:
-   Phēr's landing to Grēṭ-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
+   Phēr's landing to Grēt-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
 T.loops=[{id:'loop.pher.fair-west',layer:'water',vehicle:'launch',stops:['xan.pher','lk.cocoa','lk.net','lk.mulberry','lk.hive','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.fair-east',layer:'water',vehicle:'launch',stops:['xan.pher','lk.mouth','lk.old-thalaba','lk.dyer','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.pilgrims',layer:'water',vehicle:'launch',stops:['xan.pher','lk.great-isle','xan.pher'],km:26,faction:'xanadu',org:'qb.azure'}];

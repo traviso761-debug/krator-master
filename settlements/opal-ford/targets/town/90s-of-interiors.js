@@ -1,5 +1,5 @@
 // ================================================================= ŌPAL-PHŌRḌ — walking into the Iridescent Order's house, on demand
-// The house's buildings (89zp OF_HOUSE, kind 'order') are walked into as Grēṭ-Āil's are (settlements/azure-dream targets/isle
+// The house's buildings (89zp OF_HOUSE, kind 'order') are walked into as Grēt-Āil's are (settlements/azure-dream targets/isle
 // 90ai, which is Qiblai's city's 90u over its own place list): each listed its storey stacks while 90r drew it (QB_SHELLREC,
 // kits/qiblai 89q5s); its shell is the biggest that stands on the ground (qnShellOf), its programme its tags' (qnIxProgram) but
 // for the house's own pieces (src/89q8): a range of cells is a row of cells (OF_IX_CELLS), a college range the school's lecture
@@ -56,7 +56,7 @@ const OF_IX=(function(){const S={lots:[],types:{},nTypes:0,built:0,clones:0,noSh
  const hash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h;};
  const byId=new Map();for(const D of KDOOR.list){const m=/^(.*)\.\d+(#\d+)?$/.exec(D.id);if(m)(byId.get(m[1])||byId.set(m[1],[]).get(m[1])).push(D);}   /* a builder's doors by their placement: key@x,z */
  S.walk=typeof KWALK!=='undefined'?KWALK:null;
- /* every drawn door's leaf a walk block (core/door: shut, it closes its doorway; open, it clears it), as Grēṭ-Āil's 90ag binds them */
+ /* every drawn door's leaf a walk block (core/door: shut, it closes its doorway; open, it clears it), as Grēt-Āil's 90ag binds them */
  if(S.walk&&KDOOR.walk)KDOOR.walk(S.walk);
  const addLot=(p,id,sh,prog)=>{const pose={x:p.x,z:p.z,y:ofD(p.o.y,0),ry:p.ry},dr=qnIxDoorOf(sh,pose,byId.get(p.key+'@'+Math.round(p.x)+','+Math.round(p.z)))||(QB_IX_ARCH[p.key]?Object.assign({D:null},QB_IX_ARCH[p.key]):null);if(dr)S.doors++;
   const tk=p.key+'|'+sh.sig+'|'+(prog?prog.name:'')+'|'+(dr?dr.n.join(',')+','+dr.t+','+dr.w+','+dr.h:'-'),c=loc(p.x,p.z,sh.x,sh.z,p.ry);

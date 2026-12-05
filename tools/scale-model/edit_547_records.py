@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Scale model 5.1, edit 47 (2026-12-03, records only, key 5.1e47): Grēṭ-Āil's pin, and the west watch fort inside the
+"""Scale model 5.1, edit 47 (2026-12-03, records only, key 5.1e47): Grēt-Āil's pin, and the west watch fort inside the
 Sultanate and in the lake-shore region. Asked by the Xanadu sphere master on the owner's D8 ("the scale model's current
 pins win, after a sanity check"), after the check found:
 
-1. Grēṭ-Āil had no settlement pin. It takes one at its seat, the Azure Dream's cove head on the long isle's south shore,
+1. Grēt-Āil had no settlement pin. It takes one at its seat, the Azure Dream's cove head on the long isle's south shore,
    845.075,1502.493 (settlements/azure-dream's `isle` site; Mount Abora, edit 46, rises behind it).
 2. The west watch fort (smarchw0001, 818,1531) stood 2.2 km outside the Xanadu Sultanate's polygon and in no open-world
    region, so no road was cut to it. The polygon takes one vertex, 818,1535, on its edge 760,1508 -> 837,1537 (the
@@ -21,9 +21,9 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SRC = os.path.join(HERE, 'model', 'src')
 KEY = '5.1e47'
 DATE = '2026-12-03'
-PIN = {'id': 'sgretail0001', 'name': 'Grēṭ-Āil', 'type': 'village', 'px': 845.075, 'py': 1502.493,
+PIN = {'id': 'sgretail0001', 'name': 'Grēt-Āil', 'type': 'village', 'px': 845.075, 'py': 1502.493,
        'notes': ('The head monastery of the Order of the Azure Dream (Qiblai\'s blue monastery, about 300 monks) and its '
-                 'three fishing villages (about 600), on Grēṭ-Āil, the long isle in the middle of Erehwon\'s lake '
+                 'three fishing villages (about 600), on Grēt-Āil, the long isle in the middle of Erehwon\'s lake '
                  '(LORE.md 6.13; settlements/azure-dream). The pin is the seat: the cove\'s head on the isle\'s south shore, '
                  'facing Erehwon 10 km across the water, where the isle page\'s origin stands; Mount Abora, the isle\'s '
                  'island cone (scale model 5.1 edit 46), rises behind it. Pinned by edit 47 (the owner, 2026-12-03, D8: '

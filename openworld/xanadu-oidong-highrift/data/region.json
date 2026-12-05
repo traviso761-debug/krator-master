@@ -48039,7 +48039,7 @@
    "notes": "Sultanate Mint, Forbidden City garrison & Golden Tears Head House at Opal River mouth (settlements/gihon)"
   },
   {
-   "name": "Grēṭ-Āil",
+   "name": "Grēt-Āil",
    "type": "village",
    "doc": "sgretail0001",
    "px": 845.075,
@@ -48047,7 +48047,7 @@
    "x": -691849.9999999999,
    "z": -133014.00000000012,
    "biome": "xanadu",
-   "notes": "The head monastery of the Order of the Azure Dream (Qiblai's blue monastery, about 300 monks) and its three fishing villages (about 600), on Grēṭ-Āil, the long isle in the middle of Erehwon's lake (LORE.md 6.13; settlements/azure-dream). The pin is the seat: the cove's head on the isle's south shore, facing Erehwon 10 km across the water, where the isle page's origin stands; Mount Abora, the isle's island cone (scale model 5.1 edit 46), rises behind it. Pinned by edit 47 (the owner, 2026-12-03, D8: the model's pins win; the Xanadu sphere master asked for the seat as the pin)."
+   "notes": "The head monastery of the Order of the Azure Dream (Qiblai's blue monastery, about 300 monks) and its three fishing villages (about 600), on Grēt-Āil, the long isle in the middle of Erehwon's lake (LORE.md 6.13; settlements/azure-dream). The pin is the seat: the cove's head on the isle's south shore, facing Erehwon 10 km across the water, where the isle page's origin stands; Mount Abora, the isle's island cone (scale model 5.1 edit 46), rises behind it. Pinned by edit 47 (the owner, 2026-12-03, D8: the model's pins win; the Xanadu sphere master asked for the seat as the pin)."
   },
   {
    "name": "Kirstabal",
@@ -49362,7 +49362,7 @@
    "rz_m": 8500.0,
    "crest_m": 2480.0,
    "water_m": -520.0,
-   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēṭ-Āil's cove, summit station and villages stand outside its foot. Edit 49 (5.1e49, the owner 2026-12-04, \"more hilly / ridge lines\"): seven radial spurs and the gullies between them on the flanks, a parasitic east cone (380 m) and a lava-flow ridge along the isle's spine; the summit, its first ring, the Dream Road's corridor and every seat held.",
+   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēt-Āil's cove, summit station and villages stand outside its foot. Edit 49 (5.1e49, the owner 2026-12-04, \"more hilly / ridge lines\"): seven radial spurs and the gullies between them on the flanks, a parasitic east cone (380 m) and a lava-flow ridge along the isle's spine; the summit, its first ring, the Dream Road's corridor and every seat held.",
    "spurs": [
     {
      "name": "the north spur",

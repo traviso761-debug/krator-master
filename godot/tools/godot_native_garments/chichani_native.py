@@ -3894,7 +3894,7 @@ def _tier_21_chosen_janissary(s: str) -> List[Dict[str, Any]]:
             tassel(f"{gid_b}_tug_{tg}", mast_t + np.array([sgn * 0.036, 0.0, -0.02]), 0.13, 0.016, p_crim, rigid_joint="Spine2")
             for sgn, tg in ((-1.0, "R"), (1.0, "L"))
         ]
-        items.append(_chn_compile(gid_b, "Janissary Brass Tuğ Horsetail Back-Standard", "back", _lock_dorsal([pad_pts, pbox, mast, finial, tugs])))
+        items.append(_chn_compile(gid_b, "Janissary Brass Tugh Horsetail Back-Standard", "back", _lock_dorsal([pad_pts, pbox, mast, finial, tugs])))
         return items
 
 

@@ -19,7 +19,9 @@ T.neg('a word already typed is left alone', w => !changes(w), 'Grēṭ-Āil', 'G
 T.ok('vowel marks only: no change', !changes('Külaneva') && !changes('Āil'));
 
 /* letters no record maps are listed for the owner, never guessed; real-world words and notation are not names */
-T.ok('an unmapped letter is listed, not guessed', (A.propose('Tāmarai-āṟu').uncovered || []).indexOf('ṟ') >= 0);
+T.ok('an unmapped letter is listed, not guessed', (A.propose('Aȟota-rin').uncovered || []).indexOf('ȟ') >= 0);
+T.ok('an approved letter takes its culture\'s digraph (the owner, 2026-12-05: ṟ > rr)',
+  A.propose('Tāmarai-āṟu', null, { file: ['jimjam'] }).form === 'Thāmarai-ārru');
 T.ok('a real-world word is not a name', A.propose('façade').notname === true && A.propose('tʃ').notname === true);
 
 /* the groups: a string is player-facing, a comment is docs, the canon files keep their marks, a running session's file is held */

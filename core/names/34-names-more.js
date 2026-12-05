@@ -5,7 +5,7 @@
 /* ---------- Xanadu's colour Orders: names in religion from the Order's colour and teaching, in Xanadui ----------
    A part may carry a fourth field (its Order), which the @word token says. The History Monks are in 20-names-cultures.js (historians). */
 KNAMES.def({ id: 'orders', tongue: 'Xanadui (the colour Orders)', peoples: ['xanadu'], givenSlot: 'bro',
-  typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ś': 'sh' },
+  typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ś': 'sh', 'ṛ': 'r', 'ṃ': 'm' },
   lists: {
     bro: [['Barādar', 'brother (br- broken, th > d)', 'm'], ['Sisaṭar', 'sister (st broken)', 'f']],
     word: KNAMES.gen('orders', 'word', [
@@ -98,7 +98,7 @@ KNAMES.def({ id: 'vothvassal', tongue: 'Komm', peoples: ['voth_vassal'], givenSl
 /* Tiguantin (the Guari highlanders): Qori, the Qori tab of the tongues page (tools/names/tongues/qori.py on tools/names/qori.py's rules;
    the thin Quechua-shaped rules it replaces were PROPOSAL-NAMES.md section 3.6's): voiced stops unvoiced, three vowels, the uvular q, no
    cluster but a nasal, liquid or s before a stop, an a after any ending but n r s y w k q. The towns are the kit's (kits/guari/PLAN.md). */
-KNAMES.def({ id: 'tiguantin', tongue: 'Qori', peoples: ['tiguantin'], givenSlot: 'given',
+KNAMES.def({ id: 'tiguantin', typed: { 'ñ': 'ny', 'ĵ': 'j' }, /* the owner, 2026-12-05 (Viĵil > Vijil) */ tongue: 'Qori', peoples: ['tiguantin'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('tiguantin', 'given', []),
     place: [['of Guari', 'the capital (Qori: the quarry)'], ['of Qoripata', 'the quarry path, the silver town'], ['of Umapampa', 'the sanctuary town on the puna'],
