@@ -20,7 +20,9 @@ are exactly as built.
 
 --build-missing rebuilds only the worlds whose built page is absent (a fresh clone lacks the port's, which are
 not committed) and reuses every other built page as it is: what host/sitectl.bat does on Windows, where the
-biome builds' node syntax check is usually unavailable.
+biome builds' node syntax check is usually unavailable. Such a page is built plainly (KRATOR_ALLOW_PLAIN_BUILD=1: it is
+never committed, so it writes no build-inputs.json), after one `git lfs pull` of the LFS files it reads that are still
+pointers (the Krator Gallery app clones without LFS).
 
 --out DIR writes the site somewhere else (host/sitectl writes host/site/), and --local-three URL points every page
 at that copy of three.js instead of cdnjs and puts the copy in DIR/worlds/, so the LAN server needs no internet.
@@ -599,6 +601,37 @@ def cap(s):
     return s[:1].upper() + s[1:]
 
 
+# A page built only for the gallery (a fresh copy lacks it: --build-missing, discover) is never committed, so it needs no
+# build-inputs.json, and an opted-in "recorded" build would otherwise refuse a plain build.py (tools/buildlib.py item 25).
+PLAIN = dict(os.environ, KRATOR_ALLOW_PLAIN_BUILD='1')
+
+
+def lfs_fetch(d):
+    """Pull the Git LFS files build d reads that are still pointers here, in one `git lfs pull` of just those: the
+    Krator Gallery app clones without LFS, and the port's build reads its textures. Without git (a ZIP copy) it says
+    what is missing, and the build then refuses the pointers itself."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import lfs_needs
+    ptr = lfs_needs.pointers(lfs_needs.build_reads(d))
+    if not ptr:
+        return
+    if not (os.path.exists(os.path.join(ROOT, '.git')) and shutil.which('git')):
+        print('lfs: %s reads %d Git LFS file(s) this copy holds as pointers, and there is no git to pull them' % (d, len(ptr)))
+        return
+    r = subprocess.run(['git', 'lfs', 'pull', '--include=' + ','.join(lfs_needs.include(ptr))], cwd=ROOT,
+                       capture_output=True, text=True)
+    left = lfs_needs.pointers(ptr)
+    print('lfs: pulled %d file(s) for %s%s' % (len(ptr) - len(left), d,
+          '; %d still pointers: %s' % (len(left), (r.stderr or r.stdout).strip()[-300:]) if left else ''))
+
+
+def build_missing(d):
+    """Build a page this copy lacks: its LFS inputs first, then a plain build.py that writes no build-inputs.json."""
+    lfs_fetch(d)
+    return subprocess.run([sys.executable, 'build.py'], cwd=os.path.join(ROOT, d), env=PLAIN,
+                          capture_output=True, text=True)
+
+
 def discover(build=False, skip=()):
     """Entries and sections for the builds no ENTRIES line names. build: make the pages of one that has none.
     skip: build folders to leave out (ELSEWHERE, for the artifact's site)."""
@@ -612,7 +645,7 @@ def discover(build=False, skip=()):
                 continue
             pages = built_pages(d)
             if not pages and build:
-                r = subprocess.run([sys.executable, 'build.py'], cwd=os.path.join(ROOT, d), capture_output=True, text=True)
+                r = build_missing(d)
                 print('built' if r.returncode == 0 else 'BUILD FAILED (left out of the gallery)', d)
                 pages = built_pages(d)
             if not pages:
@@ -713,8 +746,8 @@ def main():
             if d not in dirs:
                 dirs.append(d)
         for d in dirs:
-            r = subprocess.run([sys.executable, 'build.py'], cwd=os.path.join(ROOT, d),
-                               capture_output=True, text=True)
+            r = build_missing(d) if missing else subprocess.run([sys.executable, 'build.py'], cwd=os.path.join(ROOT, d),
+                                                                 capture_output=True, text=True)
             print('built' if r.returncode == 0 else 'BUILD FAILED', d)
             if r.returncode:
                 sys.exit(r.stdout + r.stderr)

@@ -57,8 +57,15 @@ python host/app/krator_gallery.py --update --serve        (from source: Python 3
 
 `--serve` keeps serving until Ctrl+C and, unless `--no-auto`, updates automatically as the window does.
 
-The windowed exe prints nothing to a console; redirect it (`KratorGallery.exe --update > log.txt`) or run the
-`.py`.
+The windowed exe prints nothing to a console, and a shell does not wait for it: started as `& .\KratorGallery.exe
+--update` (PowerShell) or `KratorGallery.exe --update > log.txt` (cmd) it returns at once, leaves an empty log and goes
+on in the background, which looks like a hang. Wait for it and keep what it prints with
+
+```
+Start-Process KratorGallery.exe -ArgumentList '--update','--build' -Wait -RedirectStandardOutput log.txt -RedirectStandardError err.txt
+```
+
+or run the `.py`.
 
 ## Linux (and macOS)
 
