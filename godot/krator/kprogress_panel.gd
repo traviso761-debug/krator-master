@@ -4,6 +4,7 @@ extends PanelContainer
 ##   var pp := KProgressPanel.new(); hud.add_child(pp); pp.show_for(member)      pp.take(feat_id) (a button's press)
 
 const KProgress := preload("res://krator/kprogress.gd")
+const KMods := preload("res://krator/kmods.gd")
 const BG := Color(0.088, 0.076, 0.056, 0.95)
 const EDGE := Color(0.86, 0.66, 0.28, 0.95)
 const INK := Color(0.95, 0.91, 0.83)
@@ -92,6 +93,15 @@ func redraw() -> void:
 		_box.add_child(b)
 	if avail.is_empty() and (p.get("feats") as Array).is_empty():
 		_box.add_child(_l("No feat is open yet: they open with the level and the skills they ask for.", 13, DIM))
+	# the mods: their own store, shown, not moved here (only a fitter does)
+	var mods: Array = p.get("mods")
+	_box.add_child(_l("Mods" + (("  ·  %d fitted" % mods.size()) if not mods.is_empty() else ""), 17, BRASS))
+	for id_v: Variant in mods:
+		var md := KMods.mod(str(id_v))
+		_box.add_child(_l("◇ %s (%s, %s): +%.0f%% %s%s" % [str(md.get("n", id_v)), str(md.get("kind", "")), str(md.get("where", "")),
+			100.0 * float(KProgress.MODS_R.get("stat_bonus", 0.1)), str(md.get("stat", "")).replace("_", " "),
+			("  ·  " + str(md.get("look", ""))) if bool(md.get("visible", false)) else "  ·  unseen"], 13, INK))
+	_box.add_child(_l("A cyber clinic or a flesh-shaper fits one; the next would cost %.0f trade units." % KMods.fee_next(member), 13, DIM))
 
 
 func take(id: String) -> bool:

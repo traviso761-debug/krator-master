@@ -341,3 +341,18 @@ bounds every gain of a real fight by the registry's pace and catches the old rat
   the outside tablet reads solid in the GPU shot (d20-9d-sign): the case's door to the Debate Court's gallery
   (`wp.k0.drill`, x -61, w 2) may not be cut through the drawn wall, or a closed leaf stands in it. The dojo works from
   inside either way; the door is the monastery's to open.
+
+## Stat mods (the owner, 2026-12-04, through the Sim master 38ed38d97)
+
+- **`krator/kmods.gd`**, the catalogue `krator/sim/mods.json` (the Sim master's file, copied unchanged from 38ed38d97:
+  the merge takes it as one), the rules `items.mods` (read through `KGamePace`, its values the fallback). 28 mods, a
+  cyber and a bio for each skill, 16 visible with a look. A mod is in its own store, the progress record's `mods` (in
+  install order, saved with it), never in the inventory or on the worn slots: nothing drags, drops, trades or loots it.
+  `KMods.install` / `remove` take a fitter (`{at: cyber_clinic | flesh_shaper, skill}`, the kind's place and at least
+  40) and a purse (`{units}`: trade units, no currency yet). The n-th mod costs 100 x 2^(n-1); one out costs half its
+  place's fee and frees the place; n counts the prosthetic arms (`KCombatStats.PROSTHETIC_HP` ids in the record's
+  `mods`), not a people's own parts. `KProgress.effective` = (skill + feats) x (1 + 0.10 x mods on it), never past 100;
+  the fight reads it. The progress window (K) lists them and the next fee. `tests/mods_test.gd` 25/0.
+- Open: no fitter stands in the world yet (a cyber clinic, a flesh-shaper: the settlements' to place), and no purse is
+  the party's (no currency). `KMods.visible_looks(m)` gives the figure the visible mods' looks; the meshes are the
+  character-modelling side's (body mods in `core/charactermodels`), so nothing is drawn yet.

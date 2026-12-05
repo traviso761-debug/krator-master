@@ -43,6 +43,7 @@ var skills: Dictionary = {}
 var gains: Dictionary = {}                  # skill -> points gained in all
 var total := 0.0                            # every point gained
 var feats: Array = []                       # feat ids taken
+var mods: Array = []                        # stat mods fitted, in install order (krator/kmods.gd: their own store, moved only by a fitter)
 var spent := 0                              # feat points spent
 var ops: Array = []                         # {op: level|feat, ...} (the save's account of it)
 var road := {"m": 0.0, "run_m": 0.0, "carry_m": 0.0, "carry_k": 0.0, "sneak_m": 0.0}   # metres toward the next use
@@ -90,13 +91,32 @@ func skill(k: String) -> float:
 	return float(skills.get(FROM_FIGHT.get(k, k), 0.0))
 
 
-## the skill as the fight reads it: its value and its feats' bonuses
+## the skill as the fight reads it: its value and its feats' bonuses, x (1 + items.mods.stat_bonus x the mods on it)
+## (the registry, 38ed38d97: mods on one stat add; never past 100)
 func effective(k: String) -> float:
 	var key := str(FROM_FIGHT.get(k, k))
 	var v := float(skills.get(key, 0.0))
 	for id_v: Variant in feats:
 		v += float(((feat(str(id_v)).get("bonus", {})) as Dictionary).get(key, 0.0))
-	return clampf(v, 0.0, 100.0)
+	var on := 0
+	for id_v: Variant in mods:
+		if str(mod_stats().get(str(id_v), "")) == key:
+			on += 1
+	return clampf(v * (1.0 + float(MODS_R.get("stat_bonus", 0.1)) * float(on)), 0.0, 100.0)
+
+
+static var MODS_R: Dictionary = KGamePace.read("items.mods", {"stat_bonus": 0.1})
+static var _mod_stats: Dictionary = {}
+
+
+## mod id -> the stat it raises (the catalogue, krator/sim/mods.json)
+static func mod_stats() -> Dictionary:
+	if _mod_stats.is_empty() and FileAccess.file_exists("res://krator/sim/mods.json"):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://krator/sim/mods.json"))
+		if d is Dictionary:
+			for m_v: Variant in ((d as Dictionary).get("mods", []) as Array):
+				_mod_stats[str((m_v as Dictionary)["id"])] = str((m_v as Dictionary)["stat"])
+	return _mod_stats
 
 
 func level() -> int:
@@ -234,7 +254,7 @@ func apply(m: Object) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"skills": skills.duplicate(), "gains": gains.duplicate(), "total": total, "feats": feats.duplicate(), "spent": spent, "ops": ops.duplicate(true), "road": road.duplicate()}
+	return {"skills": skills.duplicate(), "gains": gains.duplicate(), "total": total, "feats": feats.duplicate(), "mods": mods.duplicate(), "spent": spent, "ops": ops.duplicate(true), "road": road.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -244,6 +264,7 @@ func from_dict(d: Dictionary) -> void:
 	gains = (d.get("gains", {}) as Dictionary).duplicate()
 	total = float(d.get("total", 0.0))
 	feats = (d.get("feats", []) as Array).duplicate()
+	mods = (d.get("mods", []) as Array).duplicate()
 	spent = int(d.get("spent", 0))
 	ops = (d.get("ops", []) as Array).duplicate(true)
 	for k_v: Variant in (d.get("road", {}) as Dictionary):
