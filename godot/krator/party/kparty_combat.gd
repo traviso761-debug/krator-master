@@ -130,7 +130,9 @@ func add_ruin(r: KRuin) -> void:
 	r.crushed.connect(_on_crushed)
 	r.piece_fell.connect(func(pc: Dictionary) -> void:
 		if fx != null:
-			fx.dust(r.to_global(Vector3((float(pc["x0"]) + float(pc["x1"])) * 0.5, 0.3, (float(pc["z0"]) + float(pc["z1"])) * 0.5)), 2.5))
+			# a KRuin's piece is its box (x0..z1); a KDestructible's chunk is where it came to rest (c)
+			var at: Vector3 = pc["c"] if pc.has("c") else Vector3((float(pc["x0"]) + float(pc["x1"])) * 0.5, 0.3, (float(pc["z0"]) + float(pc["z1"])) * 0.5)
+			fx.dust(r.to_global(at), 2.5))
 	r.collapsed.connect(func() -> void:
 		said.emit("The ruin comes down")
 		if audio != null:
@@ -193,13 +195,19 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 		lo = lo.min(Vector2(p.x, p.z))
 		hi = hi.max(Vector2(p.x, p.z))
 	var standing := 0
+	var lying := 0
 	for r_v: Variant in ruins:
 		var r := r_v as KRuin
 		var rp := r.global_position if r.is_inside_tree() else r.position
 		var ext := maxf(r.w, r.d) * 0.5 + 6.0
 		lo = lo.min(Vector2(rp.x - ext, rp.z - ext))
 		hi = hi.max(Vector2(rp.x + ext, rp.z + ext))
-		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000)
+		# (its walls too: a kit building's broken wall is a new doorway, krator/destruct; a KRuin's walls never change)
+		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000) + r.walls.size() * 7
+		# (and what has fallen and lies in the way: a KDestructible's nav_rev, one more at each landing)
+		var rev_v: Variant = r.get("nav_rev")
+		if rev_v != null:
+			lying += int(rev_v)
 	lo -= Vector2(NAV_PAD, NAV_PAD)
 	hi += Vector2(NAV_PAD, NAV_PAD)
 	lo = (lo / 10.0).floor() * 10.0
@@ -214,7 +222,7 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 			var n := KHazard.nav(rec)
 			if bool(n["avoid"]) or float(n["travel"]) > 1.0 or float(n["enter"]) > 0.0:
 				nav_known += 1
-	var key := "%d|%d|%d|%s" % [nav_known, hazards.taboos.size(), standing, str(rect)]
+	var key := "%d|%d|%d|%d|%s" % [nav_known, hazards.taboos.size(), standing, lying, str(rect)]
 	var nav: KNav = navs.get(side)
 	if nav == null:
 		nav = KNav.new()

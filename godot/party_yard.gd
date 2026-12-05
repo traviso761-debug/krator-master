@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|heap|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -76,6 +76,12 @@ var _step := 0
 var _shot_at := -1.0
 var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
 static var _trade_cache: Dictionary = {}
+var houses_dw: KDestructWorld = null       # the yard's destructible houses (houses(): krator/destruct), stepped each frame
+var rockets: KDestructRockets = null       # the launcher's rockets in flight (_arm_launcher)
+var launcher: KDestructLauncherArm = null  # the rocket launcher as a carried weapon
+var house_doors: Dictionary = {}           # their kit doors (KratorKitDoors), which fall with their walls
+var _focus_fixed := Vector3.INF            # a demo's camera focus, held (INF: the leader's)
+var _heap: Dictionary = {}                 # the heap demo's raider, his trail and its drawing
 
 
 func _ready() -> void:
@@ -188,6 +194,53 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	_place_cam(1.0)
+	_arm_launcher()
+
+
+## the rocket launcher (krator/destruct: KDestructLauncherArm): an item in Kira's and the test wizard's kit, equipped in
+## the equipment screen (E) like any weapon. In her own eyes (F) a left click fires at what the crosshair is on, X turns
+## the warhead between hole and heavy (the heavy brings a house down). Its rockets strike the yard's kit houses (houses():
+## --demo=houses, heap, launcher) and the ground; their blast hurts whoever is near, by the director's explosion
+func _arm_launcher() -> void:
+	KDestructLauncherArm.register_item()
+	rockets = KDestructRockets.new()
+	rockets.name = "Rockets"
+	add_child(rockets)
+	rockets.fx = combat.get("fx") as KCombatFx
+	var g: Variant = party.get("ground_y")
+	rockets.ground_y = 0.0 if not (g is float) else float(g)
+	rockets.struck.connect(_on_rocket)
+	launcher = KDestructLauncherArm.new()
+	launcher.name = "Launcher"
+	add_child(launcher)
+	launcher.rockets = rockets
+	for m_v: Variant in party.get("members"):
+		var m := m_v as Node3D
+		if m.get("inv") != null and (m.has_meta("all_moves") or m == party.get("members")[0]):
+			(m.get("inv") as RefCounted).call("add", KDestructLauncherArm.ITEM, 1)
+
+
+## a rocket's blast on the people near it (the buildings it broke, KDestructRockets did): the director's explosion
+func _on_rocket(at: Vector3, building_id: String, _broke: Array) -> void:
+	var r: Dictionary = (rockets.strikes.back() as Dictionary) if not rockets.strikes.is_empty() else {}
+	var heavy := str(r.get("kind", "hole")) == "heavy"
+	var c: Vector3 = r.get("burst", at)
+	(combat.get("director") as KCombatDirector).explode(c, 9.0 if heavy else 3.0, 90.0 if heavy else 45.0, "fire", 12.0 if heavy else 7.0, {})
+	if building_id != "":
+		hud.call("say", "%s round: %s %s" % ["Heavy" if heavy else "Hole", building_id, "down" if (ids.get("house_" + building_id) as KDestructible) != null and (ids["house_" + building_id] as KDestructible).down else "struck"])
+
+
+## the one walked by hand fires the launcher at what she looks at: true if she holds it (fired or not: the HUD says why)
+func fire_launcher() -> bool:
+	var lead: Node3D = party.call("leader")
+	if lead == null or launcher == null or not KDestructLauncherArm.held(lead.get("inv")):
+		return false
+	var c := get_viewport().get_visible_rect().size * 0.5
+	var r := _ray(c)
+	var res := launcher.fire(lead.get("inv"), r[0], r[1])
+	if not bool(res["ok"]):
+		hud.call("say", str(res["why"]))
+	return true
 
 
 ## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms
@@ -545,6 +598,97 @@ func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	return out
 
 
+## three kit houses in the south of the yard between the gate and the sisters, set out as a settlement sets out its lots
+## (KratorMultikitCity.build_plan, MultiMesh batches), each then swapped for a KDestructible (KDestructWorld.swap_lot)
+## and given to the fight as a ruin: its walls are in the fight's paths, a blast or burning ground hurts it, its debris
+## crushes and is walked on; its doors fall with their walls. Returns the KDestructWorld (null when the packs are missing)
+const HOUSES := [["islanders", "ie-shelter-long", Vector3(-11.0, 0.0, 11.0), 0.0, "shelter"], ["yuni", "poor_mud_house", Vector3(2.0, 0.0, 12.0), 0.0, "mud"],
+	["highlands-rustic", "hl_rus_wynd_house_a", Vector3(13.5, 0.0, 11.0), 0.0, "stone"]]
+
+
+func houses() -> KDestructWorld:
+	if houses_dw != null:
+		return houses_dw
+	KDestructParams.on = true            # (the yard opts in to destruction)
+	var city := KratorMultikitCity.new()
+	city.enable_lighting = false
+	var lots: Array = []
+	for h: Array in HOUSES:
+		city.only_protos["%s:%s#0" % [h[0], h[1]]] = true
+		var at: Vector3 = h[2]
+		lots.append({"id": h[4], "kit": h[0], "key": h[1], "v": 0, "x": at.x, "y": at.y, "z": at.z, "ry": h[3]})
+	var town := city.build_plan({"lots": lots})
+	town.name = "Houses"
+	add_child(town)
+	houses_dw = KDestructWorld.new()
+	houses_dw.name = "Destruct"
+	add_child(houses_dw)
+	houses_dw.hazards = combat.get("hazards") as KHazardSet
+	house_doors = KratorKitDoors.create_rig(self, "HouseDoors")
+	var g: Variant = party.get("ground_y")
+	for L: Dictionary in lots:
+		var pid := "%s:%s#0" % [L["kit"], L["key"]]
+		var xf := KratorMultikitCity._lot_transform(L)
+		var b := houses_dw.swap_lot(city, town.get_node("Buildings"), pid, xf, String(L["id"]),
+			{"collide": true, "ground_fn": g if g is Callable else Callable()})
+		if b == null:
+			push_warning("party_yard: %s not in the packs (link godot/data/kits)" % pid)
+			continue
+		combat.call("add_ruin", b)
+		var meta: Dictionary = b.cut["meta"]
+		var doors := KratorKitDoors.add_building_doors(house_doors, {"id": b.id, "transform": xf, "lighting": meta.get("lighting", {}),
+			"kit_id": String(L["kit"])}, true)
+		b.attach_doors(house_doors, doors)
+		ids["house_" + b.id] = b
+	return houses_dw
+
+
+## the heap demo's drawing on the ground: the raider's trail (yellow) and every house's nav blocks (red), flat ribbons
+func _draw_heap() -> void:
+	var mi := _heap.get("draw") as MeshInstance3D
+	if mi == null:
+		return
+	var im := mi.mesh as ImmediateMesh
+	im.clear_surfaces()
+	var lines: Array = []
+	var tr: PackedVector3Array = _heap["trail"]
+	for k in range(1, tr.size()):
+		lines.append([tr[k - 1] + Vector3(0.0, 0.06, 0.0), tr[k] + Vector3(0.0, 0.06, 0.0), Color(1.0, 0.82, 0.1), 0.16])
+	for b_v: Variant in houses_dw.buildings:
+		for nb: Array in (b_v as KDestructible).nav_blocks():
+			var pts: PackedVector3Array = nb[0]
+			for k2 in pts.size():
+				var a := pts[k2] + Vector3(0.0, 0.08, 0.0)
+				var c := pts[(k2 + 1) % pts.size()] + Vector3(0.0, 0.08, 0.0)
+				lines.append([a, c, Color(0.95, 0.18, 0.12), 0.1])
+	if lines.is_empty():
+		return
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, mat)
+	for l: Array in lines:
+		var a2: Vector3 = l[0]
+		var b2: Vector3 = l[1]
+		var d := b2 - a2
+		d.y = 0.0
+		if d.length() < 1e-3:
+			continue
+		var s := Vector3(-d.z, 0.0, d.x).normalized() * float(l[3]) * 0.5
+		im.surface_set_color(l[2])
+		for v: Vector3 in [a2 - s, b2 - s, b2 + s, a2 - s, b2 + s, a2 + s]:
+			im.surface_add_vertex(v)
+	im.surface_end()
+
+
+static func _trail_len(tr: PackedVector3Array) -> float:
+	var n := 0.0
+	for k in range(1, tr.size()):
+		n += tr[k - 1].distance_to(tr[k])
+	return n
+
+
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
 	# a ruin the leader stands in is cut away above its storey, so the camera sees the floor it is on
@@ -560,7 +704,9 @@ func _place_cam(k: float) -> void:
 		cam.global_position = party.call("eye")
 		cam.rotation = Vector3(fp_pitch, fp_yaw + PI, 0.0)
 		return
-	if lead != null:
+	if _focus_fixed != Vector3.INF:
+		focus = _focus_fixed                  # (a demo's own view: the heap)
+	elif lead != null:
 		focus = focus.lerp((lead.call("feet") as Vector3) + Vector3(0.0, 1.0, 0.0), k)
 	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), -sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
 	cam.global_position = focus + dir * cam_dist
@@ -887,7 +1033,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			var at := get_viewport().get_visible_rect().size * 0.5 if fp else mb.position
 			var r2 := _ray(at)
 			var right := mb.button_index == MOUSE_BUTTON_RIGHT
-			if fp and strike_at(r2[0], r2[1], right):
+			if fp and not right and fire_launcher():
+				pass                             # (the launcher in her hands: a rocket at what she looks at)
+			elif fp and strike_at(r2[0], r2[1], right):
 				pass                             # (a blow by hand at what she looks at)
 			elif not bool(combat.call("click", r2[0], r2[1], right, mb.shift_pressed)):
 				var on: Dictionary = party.call("click", r2[0], r2[1], right, mb.shift_pressed, mb.ctrl_pressed)
@@ -911,6 +1059,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_first_person(not fp)
 		KEY_H:
 			raid()
+		KEY_X:
+			if launcher != null:
+				hud.call("say", "Warhead: %s" % launcher.next_warhead())
 		KEY_Q:
 			if fp:
 				combat.call("defend", party.call("leader"), "parry")
@@ -992,11 +1143,25 @@ func _process(dt: float) -> void:
 		combat.call("step", dt)
 		law.call("step", dt)
 		captives.call("step", dt)
+		if rockets != null:
+			rockets.dw = houses_dw
+			rockets.step(dt)
+		if houses_dw != null:
+			houses_dw.step(dt)
+			KratorKitDoors.tick(house_doors, dt)
 		if party_seats != null:
 			party_seats.call("step", dt, vel)
 		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
+	if launcher != null:
+		var ld: Node3D = party.call("leader")
+		if ld != null:
+			var look := -cam.global_transform.basis.z
+			if not bool(party.get("first_person")):
+				var yw := float(ld.get("yaw"))
+				look = Vector3(sin(yw), 0.0, cos(yw))     # (a fallback only: the launcher seats by her shoulders)
+			launcher.step(dt, cam, bool(party.get("first_person")), ld.get("inv"), party.call("eye") if bool(party.get("first_person")) else (ld.call("feet") as Vector3) + Vector3(0.0, 1.55, 0.0), look, ld.get("fig"))
 	if _demo != "" or _shot != "":
 		_run_demo(dt)
 
@@ -1349,6 +1514,133 @@ func _run_demo(dt: float) -> void:
 			if _step == 2 and _t > 7.4:
 				_step = 3
 				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-2.0, 0.0, 0.0))
+		"houses":
+			# three kit houses between the gate and the sisters (houses(): krator/destruct), raiders coming in round them; at
+			# 3 s an incendiary at the timber shelter's north wall, at 4 s a frag at the mud house's. --blast-t: the
+			# picture's second (the shelter's thatch catches in a few seconds, its timber burns through at about a minute)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				raid(3, YARD - 2.0)
+				cam_dist = 21.0
+				cam_yaw = PI - 0.3
+				cam_pitch = -0.36
+				_shot_at = _t + _blast_t
+			if _step == 1 and _t > 3.0 and ids.has("house_shelter"):
+				_step = 2
+				var sh := ids["house_shelter"] as KDestructible
+				combat.call("incendiary", sh.global_position + Vector3(0.0, 0.0, -sh.d * 0.5 - 1.2))
+			if _step == 2 and _t > 4.0 and ids.has("house_mud"):
+				_step = 3
+				var sn := ids["house_mud"] as KDestructible
+				combat.call("explode_load", "frag", sn.global_position + Vector3(0.0, 0.5, -sn.d * 0.5 - 1.0))
+		"launcher", "launcher-heavy", "launcher-3p":
+			# the rocket launcher in hand (KDestructLauncherArm): the yard's kit houses, the launcher taken from her kit
+			# and equipped as the equipment screen would, her own eyes on the stone house from 16 m, and at 2 s a round
+			# under the crosshair (launcher-heavy: the heavy warhead, which brings the house down). Then play on by hand;
+			# with --shot, the picture --blast-t after the round leaves the tube
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				var lead_l: Node3D = party.call("leader")
+				var st_l := ids.get("house_stone") as KDestructible
+				var inv_l: RefCounted = lead_l.get("inv")
+				var body_l: Array = inv_l.get("body")
+				for i_l in body_l.size():
+					if body_l[i_l] != null and str((body_l[i_l] as Dictionary)["id"]) == KDestructLauncherArm.ITEM:
+						print("party_yard: launcher: equip %s" % str(inv_l.call("equip_from", "body", i_l)))
+						break
+				lead_l.call("redress")
+				if _demo == "launcher-heavy":
+					launcher.kind = "heavy"
+				if _demo == "launcher-3p":
+					# (the launcher on her shoulder in third person: the camera close on her right, the shot 1.5 s on)
+					lead_l.position = Vector3(0.0, 0.0, 2.0)
+					lead_l.set("yaw", PI)
+					for o_v: Variant in party.get("members"):
+						if o_v != lead_l:
+							(o_v as Node3D).position = Vector3(-4.0, 0.0, 2.0 + 2.0 * float((party.get("members") as Array).find(o_v)))
+					cam_dist = 2.6
+					cam_yaw = 1.99                     # (her right side, a little ahead; --cam-yaw=<rad> for another: she faces -Z)
+					cam_pitch = -0.18
+					var fy := 1.35
+					# (--cam-dist=<m>, --cam-pitch=<rad>, --focus-y=<m>: a close view of her hands)
+					for raw_y: String in OS.get_cmdline_user_args():
+						if raw_y.begins_with("--cam-yaw="):
+							cam_yaw = float(raw_y.trim_prefix("--cam-yaw="))
+						elif raw_y.begins_with("--cam-dist="):
+							cam_dist = float(raw_y.trim_prefix("--cam-dist="))
+						elif raw_y.begins_with("--cam-pitch="):
+							cam_pitch = float(raw_y.trim_prefix("--cam-pitch="))
+						elif raw_y.begins_with("--focus-y="):
+							fy = float(raw_y.trim_prefix("--focus-y="))
+					_focus_fixed = Vector3(0.0, fy, 2.0)
+					_step = 9
+					_shot_at = _t + 1.5
+				elif st_l != null:
+					lead_l.position = st_l.global_position + Vector3(-4.0, 0.0, -st_l.d * 0.5 - 16.0)
+					_first_person(true)
+					var eye_l: Vector3 = party.call("eye")
+					var at_l := st_l.global_position + Vector3(0.0, 1.6, 0.0)
+					fp_yaw = atan2(at_l.x - eye_l.x, at_l.z - eye_l.z)
+					fp_pitch = atan2(at_l.y - eye_l.y, Vector2(at_l.x - eye_l.x, at_l.z - eye_l.z).length())
+			if _step == 1 and _t > 2.0:
+				_step = 2
+				var lead_f: Node3D = party.call("leader")
+				var r_f := _ray(get_viewport().get_visible_rect().size * 0.5)
+				var res_f := launcher.fire(lead_f.get("inv"), r_f[0], r_f[1])
+				print("party_yard: launcher: %s" % str(res_f))
+				_shot_at = _t + _blast_t
+			if _step == 2 and rockets.flying.is_empty() and not rockets.strikes.is_empty():
+				_step = 3
+				var s_f: Dictionary = rockets.strikes.back()
+				var st_f := ids.get("house_stone") as KDestructible
+				print("party_yard: launcher: %s round struck %s at %s, broke %d; the stone house %s, %d standing" % [str(s_f["kind"]), str(s_f["building"]),
+					str(s_f["at"]), (s_f["broke"] as Array).size(), "down" if st_f.down else "standing", st_f.standing_count()])
+		"heap":
+			# the stone house brought down into a heap toward the gate (houses(): krator/destruct); Kira north of it and a
+			# raider sent at her from the gate straight across it: he goes round the heap (its pieces taller than a step are
+			# the fight's nav blocks; lower ones he would walk over). His trail is drawn yellow, the blocks' outlines red
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				houses()
+				var st := ids.get("house_stone") as KDestructible
+				if st != null:
+					st.collapse(st.global_position + Vector3(0.0, 0.0, -st.d))
+				cam_dist = 25.0
+				cam_yaw = PI - 0.55
+				cam_pitch = -0.95
+			if _step == 1 and _t > 5.0 and ids.has("house_stone"):
+				_step = 2
+				var st2 := ids["house_stone"] as KDestructible
+				_focus_fixed = st2.global_position + Vector3(0.0, 0.0, 3.0)
+				kira.position = Vector3(st2.global_position.x, 0.0, st2.global_position.z - st2.d * 0.5 - 6.0)
+				kiri.position = kira.position + Vector3(-1.6, 0.0, -0.6)
+				var preset := PlayerAvatar.roll_random_preset(4977, "fellgangs", "male", "raider_heap")
+				var foe: Node3D = combat.call("add_foe", preset, Vector3(st2.global_position.x, 0.0, YARD - 1.0), PI, 0.6, "heap")
+				if foe != null:
+					combat.call("order_attack", [foe], kira)
+					_heap = {"foe": foe, "trail": PackedVector3Array(), "z_end": st2.global_position.z - st2.d * 0.5 - 1.5, "t0": _t}
+					var mi := MeshInstance3D.new()
+					mi.name = "HeapTrail"
+					mi.mesh = ImmediateMesh.new()
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					add_child(mi)
+					_heap["draw"] = mi
+			if _step == 2 and _heap.has("foe"):
+				var fp: Vector3 = (_heap["foe"] as Node3D).call("feet")
+				var tr: PackedVector3Array = _heap["trail"]
+				if tr.is_empty() or tr[tr.size() - 1].distance_to(fp) > 0.25:
+					tr.append(fp)
+				_heap["trail"] = tr
+				_draw_heap()
+				if fp.z < float(_heap["z_end"]) or _t - float(_heap["t0"]) > 14.0:
+					_step = 3
+					var blocks := 0
+					for b_v: Variant in houses_dw.buildings:
+						blocks += ((b_v as KDestructible).nav_blocks()).size()
+					print("party_yard: heap: the raider went %d m round %d blocks in %.1f s" % [int(_trail_len(tr)), blocks, _t - float(_heap["t0"])])
+					_shot_at = _t + 0.1
 		"valley":
 			# one of the Ancient's Valley's open towers as the page made it (godot/data/valley/climbs.json: the reed skeleton,
 			# weak floors on its second and third storeys), set down south of the yard: the sisters on its second storey (Kiri

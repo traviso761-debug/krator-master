@@ -128,6 +128,13 @@ func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: 
 				for k: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
 					corners.append(wx * Vector3(sz.x * 0.5 * k[0], -sz.y * 0.5, sz.z * 0.5 * k[1]))
 				src.add_projected_obstruction(corners, (wx * Vector3(0.0, -sz.y * 0.5, 0.0)).y - 0.2, sz.y + 0.4, false)
+	# (a ruin's fallen pieces taller than a step, standing or down: krator/destruct's KDestructible.nav_blocks; a KRuin
+	# has none)
+	for r_v2: Variant in ruins:
+		if r_v2 is Object and is_instance_valid(r_v2) and (r_v2 as Object).has_method("nav_blocks"):
+			for nb_v: Variant in (r_v2 as Object).call("nav_blocks"):
+				var nb: Array = nb_v
+				src.add_projected_obstruction(nb[0], float(nb[1]), float(nb[2]), false)
 	src.add_faces(faces, Transform3D.IDENTITY)
 	# what the side knows to avoid, and where its people will not go (kept off by the agent's radius); what it knows to be
 	# hard going cut out and laid back as polygons of their own, costed (the travel_cost of a region of its own)

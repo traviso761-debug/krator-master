@@ -2404,6 +2404,67 @@ var _hands_w := {"R": 0.0, "L": 0.0}
 var _hands_at := {}
 
 
+## the trunk turned about the vertical by `rad` (positive: the left shoulder forward), over the clip's pose, spread over
+## the spine's joints, and the neck turned back as far so the head keeps its way: a host's, before it lays a prop on her
+## (aim_hold: the shoulder launcher's bladed stance, so the left hand reaches the forend)
+func turn_trunk(rad: float) -> void:
+	if not skeleton.is_inside_tree():
+		return
+	var up := (skeleton.global_transform.affine_inverse().basis * Vector3.UP).normalized()
+	var bs: Array[int] = []
+	for nm: String in ["Spine", "Spine1", "Spine2"]:
+		var b := skeleton.find_bone(nm)
+		if b >= 0:
+			bs.append(b)
+	if bs.is_empty():
+		return
+	for b in bs:
+		_turn(b, Quaternion(up, -rad / float(bs.size())))
+	var nk := skeleton.find_bone("Neck")
+	if nk >= 0:
+		_turn(nk, Quaternion(up, rad))
+
+
+## the right hand's held prop laid at `xf` (world: where its grip frame is to be, the frame props are modelled in), over
+## the clip's pose: the right arm reaches it, its elbow toward `pole` (a world direction) if one is given, the hand turned
+## so the prop lies so; then the left hand takes the prop's support again (_two_hands, at once). A host calls it after
+## the figure's frame, each frame it wants the prop so (krator/destruct: the shoulder launcher, its pad on the shoulder).
+## `pole_l` (a world direction, optional): the left elbow swung that way about its shoulder-to-wrist line after, the hand
+## kept where and as it holds (an elbow dropped so the forearm comes up under a prop held high, clear of the chin).
+## `support_at` (0..1, optional): where along the prop's support the left hand holds (0 its first point, 1 its second),
+## slid there after _two_hands, its turn kept; below 0, where _two_hands put it.
+## Returns how far the right wrist fell short, metres (INF with nothing to pose)
+func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, support_at := -1.0) -> float:
+	if not skel.has("hands") or not skel["hands"].has("R") or not skel["hands"]["R"].has("arm") or not skeleton.is_inside_tree():
+		return INF
+	var arm: Array = skel["hands"]["R"]["arm"]
+	var hand := int(arm[2])
+	var to_skel := skeleton.global_transform.affine_inverse()
+	var gt := _grip_t("R")
+	# the holder is skeleton * hand * grip: the hand turned so, its origin back from the grip's by the grip's offset
+	var q := ((to_skel.basis * xf.basis).orthonormalized() * gt.basis.inverse()).get_rotation_quaternion()
+	var w := to_skel * xf.origin - Basis(q) * gt.origin
+	var pl := (to_skel.basis * pole).normalized() if pole != Vector3.ZERO else Vector3.ZERO
+	_reach_arm(int(arm[0]), int(arm[1]), hand, w, q, pl, 1.0 if pl != Vector3.ZERO else 0.0)
+	_untwist(int(arm[1]), hand, q)
+	var short := _gp(hand).origin.distance_to(w) * size
+	_two_hands(-1.0)
+	if (pole_l != Vector3.ZERO or support_at >= 0.0) and skel["hands"].has("L") and skel["hands"]["L"].has("arm"):
+		var al: Array = skel["hands"]["L"]["arm"]
+		var hl := int(al[2])
+		var ql := _gp(hl).basis.get_rotation_quaternion()
+		var wl := _gp(hl).origin
+		var sp := _support()
+		if support_at >= 0.0 and sp.size() == 6:
+			var rt := _gp(hand) * gt
+			var p_at := (rt * Vector3(sp[0], sp[1], sp[2])).lerp(rt * Vector3(sp[3], sp[4], sp[5]), clampf(support_at, 0.0, 1.0))
+			wl += p_at - (_gp(hl) * _grip_t("L")).origin
+		var pl_l := (to_skel.basis * pole_l).normalized() if pole_l != Vector3.ZERO else Vector3.ZERO
+		_reach_arm(int(al[0]), int(al[1]), hl, wl, ql, pl_l, 1.0 if pl_l != Vector3.ZERO else 0.0)
+		_untwist(int(al[1]), hl, ql)
+	return short
+
+
 func _hands_on(dt: float) -> void:
 	if hands_on.is_empty() and float(_hands_w["R"]) <= 0.0 and float(_hands_w["L"]) <= 0.0:
 		return
