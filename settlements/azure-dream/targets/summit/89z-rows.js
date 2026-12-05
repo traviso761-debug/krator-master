@@ -1,4 +1,4 @@
-// TARGET: summit — the summit of Grēṭ-Āil and the High Kora (settlements/azure-dream/PLAN.md section 4e): the isle's crest 4.7 km up
+// TARGET: summit — the summit of Grēt-Āil and the High Kora (settlements/azure-dream/PLAN.md section 4e): the isle's crest 4.7 km up
 // the Dream Road from the monastery. The page is Xanadu's, as the isle's is: window.CITY skips the kit sheet's showcase; no sheet
 // rows; the site places itself (src/89zaa, targets/summit/89zad, src/90ad, src/90ae). TITLE is read by build.py for the page <title>.
 window.CITY=true;window.CITY_BUILD='azure-dream-summit';   /* the page's name in core/host and core/tags */

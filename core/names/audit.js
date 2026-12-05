@@ -3,6 +3,7 @@
      node core/names/audit.js                       scan every tracked text file and print the counts
      node core/names/audit.js --out <dir>           write <dir>/names-audit.md (the report) and <dir>/names-audit.json (every hit)
      node core/names/audit.js --apply <hits.json>   rewrite the group (a) hits marked "apply" in that JSON, in place
+                                                    (--allow <owner,...>: also in those owners' files, when the repo's owner says so)
      node core/names/audit.js <path>...             scan only these files or folders
 
    The rule (core/simulation/PROPOSAL-NAMES.md section 4.5, the owner 2026-11-30): what players see is the TYPED spelling. Every
@@ -68,7 +69,7 @@ const L = "\\p{Script=Latin}\\u0300-\\u036fʻʼʾ";
 const WORD = new RegExp('[' + L + ']+(?:[\'’\\-][' + L + ']+)*', 'gu');
 
 /* real-world words with a special letter that no record should touch */
-const NOTNAME = new Set(['façade', 'facade', 'façades', 'jalapeño', 'piñata', 'cañon', 'cañons', 'señor', 'señora', 'mañana', 'niño', 'niña',
+const NOTNAME = new Set(['rauxšna' /* a reconstructed Sarmatian form in a river's gloss */, 'façade', 'facade','façades', 'jalapeño', 'piñata', 'cañon', 'cañons', 'señor', 'señora', 'mañana', 'niño', 'niña',
   'curaçao', 'garçon', 'français', 'française', 'provençal', 'œuvre', 'ﬁ', 'ﬂ', 'straße', 'ß', 'æsir', 'encyclopædia', 'smørrebrød', 'søren',
   'kierkegaard', 'nørrebro', 'łódź', 'chuño', 'vicuña', 'vicuñas', 'queñua', 'piñas', 'þingvellir', 'þríhnúkagígur', 'beksiński', 'ŋ', 'ł', 'ç', 'ş', 'š', 'ž', 'č', 'ñ', 'ø', 'æ', 'đ', 'ɓ', 'ɗ', 'ṭ', 'ḍ', 'ṣ', 'ḫ', 'ḥ', 'ṇ', 'ś', 'ṅ', 'ḷ']);
 
@@ -357,10 +358,12 @@ function report(R) {
 }
 
 /* ---------- applying ---------- */
-function apply(hitsFile, root) {
-  root = root || ROOT;
+/* allow: owners whose files the owner of the repo has cleared for this run (--allow scale-model); every other owner's file is skipped */
+function apply(hitsFile, root, allow) {
+  root = root || ROOT; allow = allow || [];
   const R = JSON.parse(fs.readFileSync(hitsFile, 'utf8')), by = {};
-  R.hits.filter(h => h.apply && h.group === 'a' && h.proposed && h.proposed !== h.word && !CANON.some(re => re.test(h.file)) && !owner(h.file))
+  R.hits.filter(h => h.apply && h.group === 'a' && h.proposed && h.proposed !== h.word && !CANON.some(re => re.test(h.file)) &&
+      (!owner(h.file) || allow.indexOf(owner(h.file)) >= 0))
     .forEach(h => (by[h.file] = by[h.file] || []).push(h));
   let n = 0;
   Object.keys(by).forEach(rel => {
@@ -380,7 +383,10 @@ function apply(hitsFile, root) {
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
-  if (argv[0] === '--apply') { apply(argv[1]); process.exit(0); }
+  if (argv[0] === '--apply') {
+    const ai = argv.indexOf('--allow');
+    apply(argv[1], null, ai >= 0 ? argv[ai + 1].split(',') : []); process.exit(0);
+  }
   let outDir = null; const oi = argv.indexOf('--out'); if (oi >= 0) { outDir = argv[oi + 1]; argv.splice(oi, 2); }
   const R = scan(argv), md = report(R);
   if (outDir) {

@@ -2109,7 +2109,7 @@ def _build_chosen_janissary(s):
     tug_l = tassel(f'vth_{s}_jan_tugL', mast_t + np.array([-0.040, 0.0, -0.02]), 0.14, 0.018, p_crim, rigid_joint='Spine2')
     tug_r = tassel(f'vth_{s}_jan_tugR', mast_t + np.array([0.040, 0.0, -0.02]), 0.14, 0.018, p_crim, rigid_joint='Spine2')
     back = _vth_assemble(
-        f'vth_{s}_janissary_tug_pennon', 'Solar Tuğ Horsetail & Sun-Disc Back-Standard', 'back', 'chichani',
+        f'vth_{s}_janissary_tug_pennon', 'Solar Tugh Horsetail & Sun-Disc Back-Standard', 'back', 'chichani',
         _mark_rigid_dorsal([dpad, mast, finial, tug_l, tug_r]),
     )
     return [head, torso, gloves, legs, feet, back]

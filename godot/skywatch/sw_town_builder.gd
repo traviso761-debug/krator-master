@@ -302,7 +302,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 func _build_serai_cart_yard_dressing(parent: Node3D, y0: float) -> void:
 	var grp := citadel._make_record_group(parent, "sw_serai_cart_yard", "Raja-Pāsu Serai Teamster Cart Yard", "sw_cart_yard", Vector3(104.2, y0, 214.0), 6.0, 40.0, 2.8, 0, false) as Node3D
 	# Teamster sign board & masonry trough/hitching rail well clear of all East Ring (x=100.3) and courtyard (x=65.5) cart bays
-	citadel._spawn_sign_board(grp, "Karavan Vākaṉa-Yārḍu.", Vector3(0.0, 2.35, -14.0), -PI * 0.5)
+	citadel._spawn_sign_board(grp, "Karavan Vākana-Yārdu.", Vector3(0.0, 2.35, -14.0), -PI * 0.5)
 	for tz: float in [-14.0, -4.0, 8.0]:
 		citadel._add_box(grp, Vector3(0.15, 0.28, tz), Vector3(0.65, 0.52, 2.10), "interior_ashlar", false)
 		citadel._add_box(grp, Vector3(0.15, 0.50, tz), Vector3(0.46, 0.14, 1.88), "lens_glass", false)
@@ -350,7 +350,7 @@ func _build_full_perimeter_walls(wall_grp: Node3D, placards_root: Node3D, y0: fl
 		[Vector3(0.0, 0.0, 4.6), 6.4, 2.52],
 	]
 	var gates: Array = [
-		["sw_wall_gate_north", "Vāṉ-Kāval Gēttu (NW Cedar & Priory Gate)", Vector3(-72.0, y0 - 0.08, WALL_Z_N), PI, "Vāṉ-Kāval Gēttu."],
+		["sw_wall_gate_north", "Vān-Kāval Gēttu (NW Cedar & Priory Gate)", Vector3(-72.0, y0 - 0.08, WALL_Z_N), PI, "Vān-Kāval Gēttu."],
 		["sw_town_caravan_gate", "Karavan Mirkettu Gēttu (South Royal Highway Gate)", Vector3(0.0, y0 - 0.08, WALL_Z_S), 0.0, "Karavan Mirkettu Gēttu."],
 		["sw_wall_gate_west", "Golhdu-Rūttu Gēttu (West Farmstead Gate)", Vector3(WALL_X_W, y0 - 0.08, 276.0), -PI * 0.5, "Golhdu-Rūttu Gēttu."],
 		["sw_wall_gate_east", "Sērai Pāsu Gēttu (East Orchard Gate)", Vector3(WALL_X_E, y0 - 0.08, 276.0), PI * 0.5, "Sērai Pāsu Gēttu."],
@@ -396,7 +396,7 @@ func _build_full_perimeter_walls(wall_grp: Node3D, placards_root: Node3D, y0: fl
 	# Sacred Hearth, and Rock-Cut Mesa Stairway inside one unbroken defensive perimeter!
 	_spawn_jimjam_kit_piece(wall_grp, "sw_watergate_west", "West Emerald-Stream Fortified Water-Gate", "jj_wall_watergate", Vector3(-48.0, 1.65, 120.0), -PI * 0.5, true)
 	_spawn_jimjam_kit_piece(wall_grp, "sw_watergate_east", "East Emerald-Stream Fortified Water-Gate", "jj_wall_watergate", Vector3(48.0, 1.65, 144.0), PI * 0.5, true)
-	citadel._spawn_placard(placards_root, "Kāval-Āṟu Water-Gates & Mesa Curtain", "Extended Defensive Walls Enclosing the Stream & Mesa Entrance", Vector3(-48.0, 26.0, 120.0))
+	citadel._spawn_placard(placards_root, "Kāval-Ārru Water-Gates & Mesa Curtain", "Extended Defensive Walls Enclosing the Stream & Mesa Entrance", Vector3(-48.0, 26.0, 120.0))
 
 	for k_m: int in range(10):
 		var mz: float = WALL_Z_N - (float(k_m) + 0.5) * WALL_SEG

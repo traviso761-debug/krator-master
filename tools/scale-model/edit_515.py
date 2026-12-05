@@ -49,10 +49,10 @@ VENTS = [  # px, name: the plan's three vent lines (section 8, amendment 1); flo
     ([845.0, 1397.0], 'Spillway head vents'),
 ]
 OASES = [  # the plan's order north to south, Yuni first (the records carry every form in the note); Stair is #3
-    ('Kolli', "Kold'a", 'al-Kōl', 'Kholṭu', 'the cold one: the first water down from the notch, snowmelt seeping at the north fan\'s toe'),
-    ('Arfwai', 'Afguai', 'al-Ḥafwē', 'Hāphwe', 'halfway (to Stair)'),
-    ('Bitta', "Bit'ar", 'al-Bitar', 'Biṭṭar', 'bitter water: brackish, drinkable by beasts, not by people unless boiled with ash'),
-    ('Lasso', "Last'a Guat'ar", 'al-Lāst', 'Lāsṭu', 'the last water before the southern passes, toward Strongbow'),
+    ('Kolli', "Kold'a", 'al-Kōl', 'Kholtu', 'the cold one: the first water down from the notch, snowmelt seeping at the north fan\'s toe'),
+    ('Arfwai', 'Afguai', 'al-Hafwē', 'Hāphwe', 'halfway (to Stair)'),
+    ('Bitta', "Bit'ar", 'al-Bitar', 'Bittar', 'bitter water: brackish, drinkable by beasts, not by people unless boiled with ash'),
+    ('Lasso', "Last'a Guat'ar", 'al-Lāst', 'Lāstu', 'the last water before the southern passes, toward Strongbow'),
 ]
 STAIR = (1106, 1442)
 EIW_ID = 'rmvkaq9fftvpp'                 # 'e inner wall' -> 'e highlands' (the README's record list, item 1)

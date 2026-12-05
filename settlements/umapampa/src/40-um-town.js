@@ -354,7 +354,7 @@ var UM_TOWN = (function () {
         hx: 11,
         hz: 8,
         people: 36,
-        plaque: 'Iru-Velhi Viĵil Hōlh.',
+        plaque: 'Iru-Velhi Vijil Hōlh.',
       },
       {
         id: 'um.mirror_basin',

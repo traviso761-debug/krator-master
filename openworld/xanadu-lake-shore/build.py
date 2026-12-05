@@ -5,7 +5,7 @@ The sixth region (the owner, 2026-11-16: "One region per province. Can go ahead 
 province (p1, Lēk-Shor, seat Erehwon; core/region/data/xan-tune.js T.provinces, T.lake): Erehwon and its ring, the
 thirteen shore towns from Ālph-Hēḍ round the south and west shore to Siṭāq, and the three small isles (Wesṭ-Āil,
 Lāiṭ-Hāus, Bē-Āil), on map 5.1 at 1:1 (cut by tools/scale-model/cut_site.py, openworld/SITES.json) on core/world. The
-long isle (Grēṭ-Āil) is not a site here (settlements/azure-dream). The Xanadu kit grows on the 'xanadu' overlay (its pass
+long isle (Grēt-Āil) is not a site here (settlements/azure-dream). The Xanadu kit grows on the 'xanadu' overlay (its pass
 table as data, read in place from openworld/xanadu-oidong-highrift/src/49-world-xanadu.js, as is that region's 43: the
 overlay's greening). The sites are planned on that ground (core/world/48s-world-sites.js, baked by
 core/world/bake_sites.py to plan/sites.json): Erehwon's ring of farming villages and its ranch on core/hamlet's `xanadu`

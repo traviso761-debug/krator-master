@@ -6,7 +6,7 @@
      - `s highlands`: Steep northern cloud-deck escarpment (+1,120 m, y ~ 612..680) cut by 12 deep north-draining
        ravines, rolling Afroalpine/Andean paramo bog-and-tor tableland (+1,500..+2,700 m) with spiral *Whorl Stone*
        tors, and glaciated spiral-peak massifs (>4,000 m)
-     - `e inner wall`: West-shifted divide escarpment incised by deep V-gorges along Rrivar Falz/Isguifta/Grin/Loña,
+     - `e inner wall`: West-shifted divide escarpment incised by deep V-gorges along Rrivar Falz/Isguifta/Grin/Lonya,
        dry east Puna/Altiplano cushion tableland (+3,600..+4,600 m), and a flat geothermal geyser basin at (858, 524).
   2. Southern Rift, Sky Islands, Rift Rim, Xanadu, Oidong Valley & The Catch:
      - `rift`: Flatten Cube's Plateau (px 427..464, py 1197..1271 around Arccube) toward -250 m with sheer
@@ -137,7 +137,7 @@ def _sculpt_inner_wall_highlands(Eo, whas, wlev, regs_list, px, py, rivers_list,
         lesser_guard = G.sstep(34.0, 52.0, r_lesser_km)
         w_eh = G.sstep(0.0, 5.5, d_in_eh) * G.sstep(1.5, 4.0, d_water_eh) * (~whas) * sett_guard * lesser_guard
 
-        # Deep radial fracture V-gorges along the wet western crater-facing scarp (`px < 828`) for Rrivar Falz, Isguifta, Grin, Loña
+        # Deep radial fracture V-gorges along the wet western crater-facing scarp (`px < 828`) for Rrivar Falz, Isguifta, Grin, Lonya
         eh_rivs = [
             rv['px'] for rv in (rivers_list or ())
             if any(740 <= p[0] <= 845 and 380 <= p[1] <= 660 for p in rv.get('px', []))

@@ -9981,7 +9981,7 @@
    "settlements": [
     "Erehwon",
     "Gihon",
-    "Grēṭ-Āil",
+    "Grēt-Āil",
     "Kirstabal",
     "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
     "Phēr",
@@ -10179,7 +10179,7 @@
       ]
      },
      {
-      "settlement": "Grēṭ-Āil",
+      "settlement": "Grēt-Āil",
       "lack": [
        "salt"
       ]
@@ -14224,7 +14224,7 @@
    },
    "ok": true
   },
-  "Grēṭ-Āil": {
+  "Grēt-Āil": {
    "polity": "Xanadu Sultanate",
    "px": 845.075,
    "py": 1502.493,
@@ -20423,7 +20423,7 @@
    },
    "ok": true
   },
-  "Ṣalṭ al-Bān": {
+  "Salt al-Bān": {
    "polity": null,
    "px": 1080,
    "py": 1428,
@@ -20552,7 +20552,7 @@
    "Weeping Valley Outposts: Weeping Fort lacks stone within 30 km",
    "Xanadu Sultanate: Erehwon lacks salt within 30 km",
    "Xanadu Sultanate: Gihon lacks salt within 30 km",
-   "Xanadu Sultanate: Grēṭ-Āil lacks salt within 30 km",
+   "Xanadu Sultanate: Grēt-Āil lacks salt within 30 km",
    "Xanadu Sultanate: Kirstabal lacks salt within 30 km",
    "Xanadu Sultanate: Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate) lacks clay, salt within 30 km",
    "Xanadu Sultanate: Phēr lacks salt within 30 km",
