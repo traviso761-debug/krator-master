@@ -9179,7 +9179,20 @@
       "hold": {
        "R": "etn_stepped_pier_halberd"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_restorer_lord": {
       "head": "etn_m_heir_restorer_lord_head",
@@ -9193,7 +9206,20 @@
       "hold": {
        "R": "etn_calling_tuning_stave"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_sentinel": {
       "head": "etn_m_heir_sentinel_head",
@@ -9209,7 +9235,20 @@
        "L": "etno_tech_sentinel_buckler"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_golden_yoroi_paladin": {
       "head": "etn_m_goff_paladin_head",
@@ -9225,7 +9264,20 @@
        "L": "etno_paladin_gold_scabbard"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_juggernaut": {
       "head": "etn_m_heir_juggernaut_head",
@@ -9240,7 +9292,20 @@
        "R": "etno_archon_sarcophagus_cleaver"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_stalker": {
       "head": "etn_m_heir_stalker_head",
@@ -9256,7 +9321,20 @@
        "L": "etn_sanctum_jian_sheath"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_withdrawn_scion": {
       "head": "etn_m_heir_withdrawn_scion_head",
@@ -9270,7 +9348,20 @@
       "hold": {
        "R": "etn_withdrawn_screen_stave"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "eternian_primarch": {
       "head": "etn_m_primarch_head",
@@ -9298,7 +9389,14 @@
        "L": "etn_alabaster_tracery_pavise"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#d4af52"
+      ],
+      "skin_metallic": 0.8,
+      "hair_colors": [
+       "#dce4ee"
+      ]
      },
      "hero_restorer_archon_of_veil": {
       "head": "etn_m_hero_restorer_archon_head",
@@ -9314,7 +9412,14 @@
        "L": "etn_porcelain_oculus_buckler"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#c48f5a"
+      ],
+      "skin_metallic": 0.8,
+      "hair_colors": [
+       "#9ea6b4"
+      ]
      },
      "hero_withdrawn_voice_of_sheritu": {
       "head": "etn_m_hero_voice_sheritu_head",
@@ -9382,11 +9487,11 @@
        "african": 0.06
       },
       "skin": [
-       "#cfd5de"
+       "#d0d8e4"
       ],
-      "hair": null,
+      "hair": "hair_meso_02_parted_jaw_bob",
       "hair_colors": [
-       "#b8c0cc"
+       "#dce4ee"
       ],
       "eye_colors": [
        "#9aa6b8"
@@ -9396,7 +9501,8 @@
        "weight": 0.42,
        "proportion": 0.54,
        "age": 0.24
-      }
+      },
+      "skin_metallic": 0.8
      },
      "hero_heir_julian_01": {
       "head": "s3j01_m_head",
@@ -9414,10 +9520,10 @@
        "caucasian": 0.45
       },
       "skin": [
-       "#c29678"
+       "#dbb65c"
       ],
       "hair_colors": [
-       "#181616"
+       "#e4c878"
       ],
       "eye_colors": [
        "#3d2e20"
@@ -9425,7 +9531,8 @@
       "morph": {
        "weight": 0.5,
        "muscle": 0.54
-      }
+      },
+      "skin_metallic": 0.82
      }
     },
     "female": {
@@ -9806,7 +9913,20 @@
       "hold": {
        "R": "etn_stepped_pier_halberd"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_restorer_lord": {
       "head": "etn_f_heir_restorer_lord_head",
@@ -9820,7 +9940,20 @@
       "hold": {
        "R": "etn_calling_tuning_stave"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_sentinel": {
       "head": "etn_f_heir_sentinel_head",
@@ -9836,7 +9969,20 @@
        "L": "etno_tech_sentinel_buckler"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_golden_yoroi_paladin": {
       "head": "etn_f_goff_paladin_head",
@@ -9852,7 +9998,20 @@
        "L": "etno_paladin_gold_scabbard"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_juggernaut": {
       "head": "etn_f_heir_juggernaut_head",
@@ -9867,7 +10026,20 @@
        "R": "etno_archon_sarcophagus_cleaver"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_stalker": {
       "head": "etn_f_heir_stalker_head",
@@ -9883,7 +10055,20 @@
        "L": "etn_sanctum_jian_sheath"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "heir_withdrawn_scion": {
       "head": "etn_f_heir_withdrawn_scion_head",
@@ -9897,7 +10082,20 @@
       "hold": {
        "R": "etn_withdrawn_screen_stave"
       },
-      "caste": "true_heir"
+      "caste": "true_heir",
+      "skin": [
+       "#dbb65c",
+       "#d0d8e4",
+       "#c48f5a",
+       "#8a929e"
+      ],
+      "skin_metallic": 0.78,
+      "hair_colors": [
+       "#dce4ee",
+       "#e4c878",
+       "#c8a068",
+       "#8e96a4"
+      ]
      },
      "eternian_primarch": {
       "head": "etn_f_primarch_head",
@@ -9925,7 +10123,14 @@
        "L": "etn_alabaster_tracery_pavise"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#d4af52"
+      ],
+      "skin_metallic": 0.8,
+      "hair_colors": [
+       "#dce4ee"
+      ]
      },
      "hero_restorer_archon_of_veil": {
       "head": "etn_f_hero_restorer_archon_head",
@@ -9941,7 +10146,14 @@
        "L": "etn_porcelain_oculus_buckler"
       },
       "caste": "true_heir",
-      "type": "important_npc"
+      "type": "important_npc",
+      "skin": [
+       "#c48f5a"
+      ],
+      "skin_metallic": 0.8,
+      "hair_colors": [
+       "#9ea6b4"
+      ]
      },
      "hero_withdrawn_voice_of_sheritu": {
       "head": "etn_f_hero_voice_sheritu_head",
@@ -10009,11 +10221,11 @@
        "african": 0.06
       },
       "skin": [
-       "#cfd5de"
+       "#d0d8e4"
       ],
-      "hair": null,
+      "hair": "hair_cm_01_sleek_straight_shoulder",
       "hair_colors": [
-       "#b8c0cc"
+       "#dce4ee"
       ],
       "eye_colors": [
        "#9aa6b8"
@@ -10023,7 +10235,8 @@
        "weight": 0.42,
        "proportion": 0.54,
        "age": 0.24
-      }
+      },
+      "skin_metallic": 0.8
      },
      "hero_heir_julian_01": {
       "head": "s3j01_f_head",
@@ -10041,10 +10254,10 @@
        "caucasian": 0.45
       },
       "skin": [
-       "#c29678"
+       "#dbb65c"
       ],
       "hair_colors": [
-       "#181616"
+       "#e4c878"
       ],
       "eye_colors": [
        "#3d2e20"
@@ -10052,7 +10265,8 @@
       "morph": {
        "weight": 0.48,
        "muscle": 0.5
-      }
+      },
+      "skin_metallic": 0.82
      }
     }
    },

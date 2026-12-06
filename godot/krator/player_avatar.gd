@@ -306,10 +306,11 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_5",
-		"skin": "#cfd5de",
-		"hair": "",
+		"skin": "#d0d8e4",
+		"skin_metallic": 0.80,
+		"hair": "hair_cm_01_sleek_straight_shoulder",
 		"beard": "",
-		"hair_color": "#8b9099",
+		"hair_color": "#dce4ee",
 		"eye_color": "#647282",
 		"ancestry": {"african": 0.04, "asian": 0.72, "caucasian": 0.24},
 		"morph": {"height": 0.14, "muscle": 0.42, "weight": -0.10, "age": -0.16},
@@ -1549,6 +1550,10 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 
 	# 3. Colors, Ancestry & Morphs (strictly human — pointed ears stripped)
 	rec["skin"] = String(p.get("skin", "#c0926b"))
+	if p.has("skin_metallic"):
+		rec["skin_metallic"] = float(p.get("skin_metallic", 0.0))
+	if p.has("tier"):
+		rec["tier"] = String(p.get("tier", ""))
 	rec["hair_color"] = String(p.get("hair_color", "#1f1813"))
 	rec["eye_color"] = String(p.get("eye_color", "#3b2414"))
 	rec["ancestry"] = (p.get("ancestry", {"african": 0.2, "asian": 0.3, "caucasian": 0.5}) as Dictionary).duplicate(true)
