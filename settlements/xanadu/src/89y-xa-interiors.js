@@ -12,7 +12,8 @@
 //                       blocks into KWALK (shut = blocked) and any other block in an unlocked doorway switched off
 //   window._interiors   {on, buildings, rooms, pieces, hollow, matched, planDoors}
 KratorFurniture.setDetail(.5);
-const XAF=KFURN.create(Object.assign(KFURN.flags(false),{
+const XAF=KFURN.create(Object.assign(KFURN.flags(typeof XA_IX_DEFAULT!=='undefined'&&XA_IX_DEFAULT),{   // a target may have them on by default (targets/modular)
+
  catalog:KFURN.catalogOf(KratorFurniture),interiors:KratorInteriors,walk:KWALK,
  tags:(KTAGS.page=KTAGS.page||KTAGS.create({build:window.CITY?'erewhon':'xanadu'})),
  seed:(o,ctx,R)=>R.placed.length+1,

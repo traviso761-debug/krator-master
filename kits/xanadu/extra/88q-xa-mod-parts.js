@@ -14,6 +14,16 @@
    xyRabsel from extra/88m (opt-in beside this file). Seeds: the house's reseed (88r) for the helpers' own picks. */
 const XMOD_DRAW={};
 function xmodReg(c,r,h){const p=XMOD.PARTS[c.H.slots[c.slot]];vnReg((p?p.name:'part')+' ('+c.slot+')',c.x,c.z,r,h);}
+/* HOLLOW (M1b, the owner 2026-12-05: "eliminate all dark void doorways and windows and give them real interiors"): with the house
+   drawn hollow (88r, the interiors on) no opening is a dark plate. vnDoor and vnWin on a hollow face already cut it (69e); what
+   drew a dark room behind an opening (xnRoom: the jali's, the shop front's, the jharokha's) cuts the house's wall instead, and
+   the projecting bays (cumba, rabsel) are hollow bodies of their own, open to the room behind, floored, their windows glazed
+   through. A door's leaf is timber (painted on the middle and rich), never the dark of a void. */
+const xmodHollow=c=>{const C=VERN.cur;return !!(C&&C.hollow&&c.H.interior);};
+const xmodLeaf=c=>c.H.wealth==='poor'?c.col.tim:c.col.trim2;
+/* cut the house's wall where a bay or a screen opens into it: w wide about the face point x, from y0 to y1 */
+function xmodCut(c,x,w,y0,y1){const F=vnFaceOf(x,c.y+.5,c.zb,c.ry);if(!F)return false;
+ F.B.ops.push({face:F.face,u:F.u,w,y0:y0-F.B.y,y1:y1-F.B.y,door:true});return true;}
 /* a point out from the face (o metres), u along it */
 const xmodAt=(c,u,o,z0)=>loc(c.x,z0==null?c.z:z0,u,o,c.ry);
 /* a flight of steps up the plinth in front of a ground door, from the plinth's edge (0.2 m proud of the wall) */
@@ -30,7 +40,7 @@ XMOD_DRAW.tibShut=c=>{const w=Math.min(.75,c.bw-1.1),h=.85;xmodReg(c,w/2+.4,c.y+
  xnTibWin(p[0],c.y+c.sill+.1,p[1],c.ry,w,h,'shut',c.col.trim,{noVal:true});};
 XMOD_DRAW.slit=c=>{xmodReg(c,.3,c.y+c.sill+1);vnWin(c.x,c.y+c.sill+.3,c.z,c.ry,.4,.55,'open','xPaint',c.col.trim);};
 XMOD_DRAW.jali=c=>{const w=Math.min(1.2,c.bw-1.0),h=1.5,y=c.y+c.sill-.1;xmodReg(c,w/2+.2,y+h+.3);
- const f=xmodAt(c,0,.02);xnRoom(f[0],y,f[1],w,h,.06,c.ry);
+ const f=xmodAt(c,0,.02);if(!(xmodHollow(c)&&xmodCut(c,c.x,w,y,y+h)))xnRoom(f[0],y,f[1],w,h,.06,c.ry);
  const j=xmodAt(c,0,.12);kput('xJali',[j[0],y+h/2,j[1]],qEuler(0,c.ry,0),[w,h,1],c.col.jali);
  for(const s of[-1,1]){const q=xmodAt(c,s*(w/2+.09),.1);vB('vStone',q[0],y-.1,q[1],.18,h+.2,.2,c.ry,c.col.stone);}
  const t=xmodAt(c,0,.12);vB('vStone',t[0],y+h,t[1],w+.5,.18,.26,c.ry,c.col.stone);vB('vStone',t[0],y-.2,t[1],w+.5,.12,.3,c.ry,c.col.stone);};
@@ -42,15 +52,40 @@ XMOD_DRAW.covered=()=>{};
 /* ---------------------------------------------------------------- bays: the jharokha, the cumba, the rabsel, the balcony door */
 XMOD_DRAW.jharokha=c=>{const w=Math.min(2.4,c.bw-.6),h=Math.min(2.0,c.h-.75);xmodReg(c,w/2+.5,c.y+c.h+.5);
  /* the dome only on the top storey: under another storey it would rise into the window above */
- xnJharokha(c.x,c.y+.6,c.zb,c.ry,w,h,c.col.stone,{dome:c.top?(c.H.wealth==='rich'?'G':'W'):false,jaliC:c.col.jali});};
+ const o={dome:c.top?(c.H.wealth==='rich'?'G':'W'):false,jaliC:c.col.jali};
+ if(!(xmodHollow(c)&&xmodCut(c,c.x,w-.3,c.y+.6,c.y+.6+h))){xnJharokha(c.x,c.y+.6,c.zb,c.ry,w,h,c.col.stone,o);return;}
+ /* hollow: the oriel's inside is the room's (a window seat 0.6 m up), its three jali faces the light: no dark room drawn */
+ const r0=xnRoom;xnRoom=()=>{};try{xnJharokha(c.x,c.y+.6,c.zb,c.ry,w,h,c.col.stone,o);}finally{xnRoom=r0;}};
 XMOD_DRAW.cumba=c=>{const w=c.spanW;vnReg('cumba ('+c.slot+')',c.spanX,c.zb+.5,w/2,c.y+c.h);
+ if(xmodHollow(c)&&xmodCut(c,c.spanX,w-.4,c.y+.05,c.y+c.h-.45)){xmodCumbaHollow(c,c.spanX,c.y,c.zb,c.ry,w,c.h,1.0);return;}
  xnCumba(c.spanX,c.y,c.zb,c.ry,w,c.h,1.0,{c:c.col.wall,beamC:c.col.tim,winC:c.col.trim,kind:c.H.style.lit?'lit':'glass'});};
 XMOD_DRAW.rabsel=c=>{const w=c.spanW;vnReg('rabsel bay ('+c.slot+')',c.spanX,c.zb+.3,w/2,c.y+c.h);
+ if(xmodHollow(c)&&xmodCut(c,c.spanX,w-.3,c.y+.55,c.y+Math.min(2.5,c.h-.3))){xmodRabselHollow(c,c.spanX,c.y+.25,c.zb,c.ry,w,Math.min(2.5,c.h-.3),.55);return;}
  xyRabsel(c.spanX,c.y+.25,c.zb,c.ry,w,Math.min(2.5,c.h-.3),.55,c.col.tim,c.col.trim);};
+/* the hollow cumba (xnCumba's members): its box a hollow body open at the back onto the room, floored at the storey's floor */
+function xmodCumbaHollow(c,x,y,z,ry,w,h,d){const wallC=c.col.wall,beamC=c.col.tim,winC=c.col.trim,T=xRot(ry,[1,0,0]),C=VERN.cur,prev=C.inBay;C.inBay=true;
+ try{const bc=loc(x,z,0,d/2-.04,ry);vB('vWood',bc[0],y-.24,bc[1],w+.3,.24,d+.1,ry,beamC);
+  vB('vWood',bc[0],y-.02,bc[1],w-.16,.04,d-.12,ry,xC(xPick(VPAL.woodMid)));
+  const B=vnBody('vPlaster',bc[0],y,bc[1],w,h-.1,d,ry,wallC,{t:.1,floor:false});if(B)B.ops.push({face:1,u:0,w:w-.4,y0:.05,y1:h-.45,door:true});
+  const n=Math.max(2,Math.round(w/1.5));for(let i=0;i<=n;i++){const u=-w/2+w*i/n;xnMember('vWood',xnOn(x,y-1.5,z,ry,u,.02),xnOn(x,y-.3,z,ry,u,d-.2),.16,.14,T,beamC);}
+  vB('vWood',bc[0],y+h-.28,bc[1],w+.3,.18,d+.2,ry,beamC);
+  const wn=Math.max(2,Math.round(w/1.25)),ww=Math.min(1.0,w/wn-.36),wy=y+h*.32,wh=h*.46,k=c.H.style.lit?'lit':'glass';
+  for(let i=0;i<wn;i++){const f=loc(x,z,-w/2+w*(i+.5)/wn,d-.04,ry);vnWin(f[0],wy,f[1],ry,ww,wh,k,'xPaint',winC,false);}
+  for(const s of[-1,1]){const f=loc(x,z,s*w/2,d/2-.04,ry);vnWin(f[0],wy,f[1],ry+s*Math.PI/2,Math.min(.9,d*.55),wh,k,'xPaint',winC,false);}
+  const v=loc(x,z,0,d+.06,ry);kput('xValance',[v[0],y+h-.42,v[1]],qEuler(0,ry,0),[w-.2,.4,1],c.col.cloth);}
+ finally{C.inBay=prev;}}
+/* the hollow rabsel (xyRabsel's members): a timber box open at the back, its floor the base beam's top */
+function xmodRabselHollow(c,x,y,z,ry,w,h,d){const tim=c.col.tim,P=(u,v)=>loc(x,z,u,v,ry),cc=P(0,d/2-.02);
+ vB('vWood',cc[0],y,cc[1],w+.2,.3,d+.06,ry,tim);
+ const B=vnBody('vWood',cc[0],y+.3,cc[1],w,h-.5,d,ry,tim.clone().multiplyScalar(.85),{t:.08,floor:false});if(B)B.ops.push({face:1,u:0,w:w-.3,y0:0,y1:h-.7,door:true});
+ vB('vWood',cc[0],y+h-.2,cc[1],w+.3,.2,d+.16,ry,tim);
+ const n=Math.max(2,Math.round(w/1.1)),ww=w/n-.3;for(let i=0;i<n;i++){const f=P(-w/2+w*(i+.5)/n,d-.02);vnWin(f[0],y+.75,f[1],ry,ww,1.2,'glass','xPaint',c.col.trim,false);}
+ for(const s of[-1,1]){const f=P(s*w/2,d/2-.02);vnWin(f[0],y+.75,f[1],ry+s*Math.PI/2,Math.min(.4,d*.6),1.2,'glass','xPaint',c.col.trim,false);}
+ const v=P(0,d+.1);kput('xValance',[v[0],y+h-.45,v[1]],qEuler(0,ry,0),[w-.1,.4,1],c.col.cloth);}
 /* the balcony door: the storey's door out onto a timber balcony on two brackets, its rail 1.0 m (jali panels on the middle and
    rich, two plain rails on the poor), a valance over the door */
 XMOD_DRAW.balcony=c=>{const W=Math.min(2.0,c.bw-.5),D=1.0,y=c.y;xmodReg(c,W/2,y+2.4);
- const z0=c.zb;vnDoor(c.x,y,z0,c.ry,.95,2.05,'vWood',c.col.tim,c.col.dark,false);
+ const z0=c.zb;vnDoor(c.x,y,z0,c.ry,.95,2.05,'vWood',c.col.tim,xmodLeaf(c),false);
  const s=xmodAt(c,0,D/2,z0);vB('vWood',s[0],y-.14,s[1],W,.14,D,c.ry,c.col.tim);
  for(const u of[-W/2+.2,W/2-.2]){const b=xmodAt(c,u,0,z0);xnBracket(b[0],y-.14,b[1],c.ry,D-.05,.6,.14,c.col.tim,'xArm');}
  const fr=xmodAt(c,0,D-.04,z0),rh=1.0,posts=[[-W/2+.04,D-.04],[W/2-.04,D-.04],[-W/2+.04,.08],[W/2-.04,.08]];
@@ -63,9 +98,9 @@ XMOD_DRAW.balcony=c=>{const W=Math.min(2.0,c.bw-.5),D=1.0,y=c.y;xmodReg(c,W/2,y+
  const v=xmodAt(c,0,.28,z0);kput('xValance',[v[0],y+2.1,v[1]],qEuler(0,c.ry,0),[1.5,.4,1],c.col.cloth);};
 
 /* ---------------------------------------------------------------- doors (the ground bay of a front) */
-XMOD_DRAW.door=c=>{xmodReg(c,.8,c.y+2.6);vnDoor(c.x,c.y,c.zb,c.ry,1.1,2.15,'vWood',c.col.tim,c.col.dark,false);
+XMOD_DRAW.door=c=>{xmodReg(c,.8,c.y+2.6);vnDoor(c.x,c.y,c.zb,c.ry,1.1,2.15,'vWood',c.col.tim,xmodLeaf(c),false);
  const v=xmodAt(c,0,.28,c.zb);kput('xValance',[v[0],c.y+2.22,v[1]],qEuler(0,c.ry,0),[1.8,.42,1],c.col.cloth);xmodFlight(c,1.6);};
-XMOD_DRAW.double=c=>{xmodReg(c,1.2,c.y+2.9);vnDoor(c.x,c.y,c.zb,c.ry,1.7,2.3,'vWood',c.col.tim,c.col.dark,false);
+XMOD_DRAW.double=c=>{xmodReg(c,1.2,c.y+2.9);vnDoor(c.x,c.y,c.zb,c.ry,1.7,2.3,'vWood',c.col.tim,xmodLeaf(c),false);
  const l=xmodAt(c,0,.05,c.zb);xnCorbels(l[0],c.y+2.72,l[1],c.ry,2.3,5,c.col.tim,.6);
  for(const s of[-1,1]){const q=xmodAt(c,s*1.1,.1,c.zb);vB('xPaint',q[0],c.y,q[1],.26,2.5,.2,c.ry,c.col.trim2);}xmodFlight(c,2.2);};
 XMOD_DRAW.iwan=c=>{const w=Math.min(c.bw-.2,3.4);xmodReg(c,w/2,c.y+4.5);
@@ -74,15 +109,15 @@ XMOD_DRAW.iwan=c=>{const w=Math.min(c.bw-.2,3.4);xmodReg(c,w/2,c.y+4.5);
 XMOD_DRAW.portico=c=>{const w=Math.min(c.bw+.6,4.4),d=1.9,h=Math.min(c.h-.1,3.2);xmodReg(c,w/2+.4,c.y+h+.5);
  if(c.P>.05){const b=xmodAt(c,0,(d+.2)/2,c.zb);vB('vStone',b[0],0,b[1],w+.6,c.P,d+.2,c.ry,c.col.stone);}
  xnPortico(c.x,c.y,c.zb,c.ry,w,d,h,c.col.wall,{band:c.H.style.band!=='none'});
- vnDoor(c.x,c.y,c.zb,c.ry,1.2,2.2,'vWood',c.col.tim,c.col.dark,false);xmodFlight(c,2.0,d);};
+ vnDoor(c.x,c.y,c.zb,c.ry,1.2,2.2,'vWood',c.col.tim,xmodLeaf(c),false);xmodFlight(c,2.0,d);};
 /* the shop front: a wide opening on posts, the counter across most of it, the shutter board propped up as a hood, the door at
    one end; the shop room behind it (the interiors, M1b) */
 XMOD_DRAW.shop=c=>{const w=Math.min(c.bw-.5,2.8),h=2.4;xmodReg(c,w/2+.3,c.y+h+.6);const z0=c.zb;
- const f=xmodAt(c,0,.04,z0);xnRoom(f[0],c.y,f[1],w,h,.06,c.ry);
+ const f=xmodAt(c,0,.04,z0);if(!(xmodHollow(c)&&xmodCut(c,c.x,w,c.y,c.y+h)))xnRoom(f[0],c.y,f[1],w,h,.06,c.ry);
  for(const s of[-1,1]){const q=xmodAt(c,s*(w/2+.08),.12,z0);vB('vWood',q[0],c.y,q[1],.16,h+.1,.2,c.ry,c.col.tim);}
  const t=xmodAt(c,0,.12,z0);vB('vWood',t[0],c.y+h,t[1],w+.5,.2,.26,c.ry,c.col.tim);
  const dw=.9,du=w/2-dw/2-.05;
- const dp=xmodAt(c,du,0,z0);vnDoor(dp[0],c.y,dp[1],c.ry,dw,2.1,'vWood',c.col.tim,c.col.dark,false);
+ const dp=xmodAt(c,du,0,z0);vnDoor(dp[0],c.y,dp[1],c.ry,dw,2.1,'vWood',c.col.tim,xmodLeaf(c),false);
  const cw=w-dw-.2,cu=-w/2+cw/2,k=xmodAt(c,cu,.35,z0);vB('vWood',k[0],c.y,k[1],cw,.9,.5,c.ry,c.col.tim);
  const sh=xmodAt(c,0,.5,z0);kput('vWood',[sh[0],c.y+h+.2,sh[1]],vQ(c.ry,-1.05,0),[w,.05,1.0],c.col.trim2);xmodFlight(c,1.4,.0);};
 
