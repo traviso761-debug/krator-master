@@ -329,7 +329,7 @@ def build_style(style_id: str) -> List[Part]:
                 parts.append(_hair_ribbon(f"hime_{tag}_{k}", _bezier3(p0, p1, p2, p3, 6), 0.018, 0.0020, 0.0045, sk.nrm(0.46 * math.pi, phi)))
 
     elif style_id == "hair_f_gp_spiked_mohawk":
-        parts.append(_scalp_cap("buzz", sk, paint=P_STUBBLE, pad=0.0045, el_front=0.34 * math.pi, el_side=0.49 * math.pi, el_back=0.63 * math.pi))
+        parts.append(_scalp_cap("buzz", sk, paint=P_STUBBLE, pad=0.0085, el_front=0.34 * math.pi, el_side=0.49 * math.pi, el_back=0.64 * math.pi))
         parts.extend(_mohawk_crest("hawk", sk, n_spikes=16, height_m=0.095, fan_lat=0.014))
 
     elif style_id == "hair_f_gp_halfup_temple_braids":
@@ -444,15 +444,18 @@ def build_style(style_id: str) -> List[Part]:
     elif style_id == "hair_m_gp_swept_spiked_mane":
         parts.append(_scalp_cap("cap", sk, pad=0.011, el_front=0.33 * math.pi, el_side=0.50 * math.pi, el_back=0.66 * math.pi))
         parts.append(_hair_curtain("swp_base", sk, -175.0, -5.0, drop_m=0.115, flare_m=0.042, jag_amp=0.032, jag_freq=10.0))
-        # Dense overlapping swept-back spiked warrior crest locks arching from forehead & temples over occiput
-        for row_idx, (el_r, back_m, lift_m, n_k) in enumerate((
-            (0.18 * math.pi, 0.145, 0.058, 9),
-            (0.32 * math.pi, 0.155, 0.034, 11),
-            (0.45 * math.pi, 0.140, 0.010, 9),
+        # Dense overlapping swept-back spiked warrior crest locks starting strictly ABOVE the forehead hairline
+        # (never in the brow/eye zone!) plus side temple sweeps behind the brow
+        for row_idx, (el_r, back_m, lift_m, n_k, sides_only) in enumerate((
+            (0.15 * math.pi, 0.145, 0.062, 9, False),
+            (0.26 * math.pi, 0.155, 0.038, 11, False),
+            (0.36 * math.pi, 0.140, 0.014, 11, True),
         )):
             for k in range(n_k):
                 u = (k / float(n_k - 1)) * 2.0 - 1.0
-                phi = math.pi * 0.5 - u * 0.44 * math.pi
+                if sides_only and abs(u) < 0.48:
+                    continue
+                phi = math.pi * 0.5 - u * 0.48 * math.pi
                 p0 = sk.pt(el_r, phi, pad=0.010)
                 nh = sk.nrm(el_r, phi)
                 p1 = p0 - sk.fwd * (back_m * 0.45) + sk.up * lift_m + sk.left * (u * 0.020)
