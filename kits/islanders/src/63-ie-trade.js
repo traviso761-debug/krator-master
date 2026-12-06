@@ -49,7 +49,7 @@ defBuilding({key:'ie-farm',name:'Farmstead (Kautoa)',seed:6201,cut:true,w:33,d:3
    for(const [x,z,ry,L] of [[px,pz-pd/2,0,pw],[px-pw/2,pz,PI/2,pd],[px+pw/2,pz,PI/2,pd],[px-pw/4-1,pz+pd/2,0,pw/2-2],[px+pw/4+1,pz+pd/2,0,pw/2-2]])W(x,0,z,ry,()=>isFenceRun(L,1.3));
    box('earth',px+1.5,0,pz-1.2,3.4,.03,2.2,0x5a4630);box('water',px+1.5,.02,pz-1.2,2.6,.03,1.5,0x4a5a44);});
   FURNISH('generic_trade_trough',7.4,0,-6,PI/2,{setting:'outdoor'});FURNISH('generic_trade_hayrack',13.4,0,-9.9,0,{setting:'outdoor'});
-  place('buffalo',10,-6.6,.5,{mode:'idle',sub:'east',activity:'REST'});
+  svFaunaSocket('water-buffalo',10,0,-6.6,.5,{mode:'idle',sub:'east',activity:'REST'});
   /* the paddies before the house, the gardens and the palms */
   place('fl-paddy',-7.5,8.6,0,{});place('fl-paddy',3.6,8.6,0,{});place('fl-taro',12.6,7.4,0,{});
   place('fl-banana',-14,-1,0,{});place('fl-banana',-13.6,3.2,1,{});place('fl-coconut',-11.5,-11.5,0,{});place('fl-coconut',12.6,1.5,0,{});
@@ -73,9 +73,9 @@ defBuilding({key:'ie-farm-poor',name:'Smallholding (Kautoa)',seed:6202,cut:true,
    isTarp([px+.6,1.5,pz-2],[px+2.2,1.5,pz-2],[px+2.2,1.0,pz-.4],[px+.6,1.0,pz-.4],.12,P('tarpB'));
    isDrum(-1.2,0,-1.6,{col:'galv'});isDrum(-.6,0,-2.1,{col:'drumR'});isScrapHeap(9.5,2,-PI/2);
    W(0,0,8.2,0,()=>isFenceRun(16,1.0));});
-  place('pig',5.2,-5.5,.4,{sub:'east'});place('pig',6.2,-4.2,2,{sub:'east'});
+  svFaunaSocket('pig',5.2,0,-5.5,.4,{sub:'east'});svFaunaSocket('pig',6.2,0,-4.2,2,{sub:'east'});
   place('fl-taro',2.2,4,0,{});place('fl-taro',7,4,.1,{});place('fl-banana',-10.5,-4.5,0,{});place('fl-banana',9.6,-9.4,2,{});place('fl-coconut',-9.8,-9.8,0,{});
-  place('hen',.6,.8,1,{sub:'east'});place('hen',1.4,1.6,2.6,{sub:'east'});
+  svFaunaSocket('hen',.6,0,.8,1,{sub:'east'});svFaunaSocket('hen',1.4,0,1.6,2.6,{sub:'east'});
   ieFurn([['job_winnowing_mat',-1.4,0,1.6,.2,{setting:'outdoor'}],['job_sheaf_rack',-4,0,4.4,0,{setting:'outdoor'}],['generic_poor_bench',-6.6,0,-1.8,0,{setting:'outdoor'}]]);}});
 /* ---------------------------------------------------------------- the windmill: its sails turn */
 /* IE_MILLS: each mill's sails, drawn into their own buckets in the hub's frame (ieMillSails), flushed after the world is built

@@ -41,10 +41,11 @@ function maArch(x,y,z,ry,w,h,o){o=o||{};const r=w/2,hb=Math.max(.1,h-r),yc=y+hb/
  const bandC=o.band||MA_CANT(),bi=o.bandItem||'maCantera',wood=o.leafC||MA_WOOD();
  if(fill==='DOOR'&&o.sill==null&&!o.attic&&!o.gate&&y<1.5)vnStoopLater(x,y,z,ry,w,'maCantera',bandC);
  let cut=false;
+ const hasHole=typeof vnHole==='function';
  if(fill==='O'){
-  cut=o.card===false||((!!o.cut||!!F)&&vnHole(x,y,z,ry,w,h,false));
+  cut=o.card===false||((!!o.cut||!!F)&&hasHole&&vnHole(x,y,z,ry,w,h,false));
  }else if(fill==='DOOR'){
-  cut=o.card===false||(!o.attic&&!o.gate&&vnHole(x,y,z,ry,w,h,true));
+  cut=o.card===false||(!o.attic&&!o.gate&&hasHole&&vnHole(x,y,z,ry,w,h,true));
   const open=cut||o.gate||(o.open&&!o.attic),dz=cut?.04-wt/2:.05;
   if(open){const s=loc(x,z,0,cut?-wt/2:0,ry);vB('maCantera',s[0],y-.02,s[1],w+.1,.06,wt+.12,ry,bandC);}
   else{const b=loc(x,z,0,.02,ry);vB(o.attic?'vWood':'vPlaster',b[0],y,b[1],w,hb,.04,ry,o.attic?wood:IZ_ROOMC);}
@@ -64,7 +65,7 @@ function maArch(x,y,z,ry,w,h,o){o=o||{};const r=w/2,hb=Math.max(.1,h-r),yc=y+hb/
   if(open&&leaf&&o.front)leaf._front=true;
  }else{
   const lit=fill==='L';
-  cut=o.card===false||(!o.blind&&vnHole(x,y,z,ry,w,h,false));
+  cut=o.card===false||(!o.blind&&hasHole&&vnHole(x,y,z,ry,w,h,false));
   const gz=cut?.04-wt/2:.05,g=loc(x,z,0,gz,ry);
   if(!cut){
    const b=loc(x,z,0,.015,ry);
@@ -132,7 +133,7 @@ function maShutterWin(x,y,z,ry,w,h,lit,frameC,shutterC,rejaC){
 
 // circular rose window or oculus on a face: cuts hollow wall, fills upper & lower spandrels, places clear/lit glass + wheel spokes + stone ring
 function maOculus(x,yc,z,ry,r,lit,bandC,spokeC){
- const F=typeof vnOnHollow==='function'?vnOnHollow(x,yc,z,ry):null,cut=!!F&&vnHole(x,yc-r,z,ry,2*r,2*r,false),wt=F?F.B.t:.24,gz=cut?.04-wt/2:.05;
+ const F=typeof vnOnHollow==='function'?vnOnHollow(x,yc,z,ry):null,cut=!!F&&typeof vnHole==='function'&&vnHole(x,yc-r,z,ry,2*r,2*r,false),wt=F?F.B.t:.24,gz=cut?.04-wt/2:.05;
  const sc=spokeC||MA_WOOD(),bc=bandC||MA_CANT();
  if(cut){
   const spItem=(F.B.item==='maCantera'||F.B.item==='vStone')?'maSpandrelC':'maSpandrelP';
@@ -269,7 +270,7 @@ function maBalcony(x,y,z,ry,w,depth,stoneC,ironC){const d=depth==null?.78:depth,
 // Barcelona-style projecting glazed bay window (mirador / tribuna) on carved stone corbels
 function maMirador(x,y,z,ry,w,h,out,frameC,stoneC,tileC,lit){
  const d=out==null?.85:out,f=loc(x,z,0,d/2,ry),F=typeof vnOnHollow==='function'?vnOnHollow(x,y+.85,z,ry):null;
- const cut=!!F&&vnHole(x,y+.85,z,ry,w-.16,h-.95,false),wt=F?F.B.t:.24,gh=h-.98;
+ const cut=!!F&&typeof vnHole==='function'&&vnHole(x,y+.85,z,ry,w-.16,h-.95,false),wt=F?F.B.t:.24,gh=h-.98;
  // stone corbelled base & moulded apron (embedded into wall)
  const fb=loc(x,z,0,d*.4,ry);
  vB('maCantera',fb[0],y-.2,fb[1],w+.16,.2,d+.24,ry,stoneC);
@@ -386,27 +387,13 @@ function maBaroqueDome(x,y,z,r,drumH,drumC,domeItem,domeC,ribC,lantern){
 // 3. maPatioWorking   — Yarda de Guorka (lean-to summer kitchen with chimney, beehive bread oven, laundry pila, clotheslines)
 
 function vnTree(x,y,z,h){
- const cols=[0,1,2,3,4].map(()=>vC(vPick(MPAL.foliage)));
- const th=h*.64,r=h*.34,r0=Math.max(.11,h*.048),bark=vC(0x684a32);
- // If in city mode with real biome plants enabled, register this spot for real HYPERJUNGLE palm/fern/aroid planting
+ for(let k=0;k<5;k++)rng();
+ // Register biome-flora socket (and legacy city hook when in city mode)
  if(typeof window!=='undefined'&&window.CITY&&VERN.cur){
   const C=VERN.cur,sc=C.o.scale==null?1:C.o.scale,wp=loc(C.x,C.z,x*sc,z*sc,C.ry);
   (window.MARR_COURTYARD_FLORA=window.MARR_COURTYARD_FLORA||[]).push({x:wp[0],y:(C.o.y||0)+y*sc,z:wp[1],h:h*sc,kind:'palm'});
  }
- // Tapered ringed palm/citrus trunk (3 segments with slight natural lean)
- const aLean=((Math.round(x*13+z*17)&7)/8)*TAU,dx=Math.cos(aLean)*h*.06,dz=Math.sin(aLean)*h*.06;
- for(let s=0;s<3;s++){
-  const f0=s/3,f1=(s+1)/3,sx=x+dx*f0*f0,sz=z+dz*f0*f0,sy=y+th*f0;
-  vPst('vPostB',sx,sy,sz,r0*(1-.22*f0),th/3+.05,bark);}
- const tx=x+dx,ty=y+th,tz=z+dz;
- // Date/coconut cluster under the crown + 8 radiating arched palm fronds
- vBall('vGourd',tx,ty-.08,tz,r0*1.45,vC(0x8e6228),.9);
- for(let k=0;k<8;k++){
-  const a=aLean+k*TAU/8,fl=r*1.18,c=cols[k%5];
-  const fx=tx+Math.sin(a)*fl*.52,fz=tz+Math.cos(a)*fl*.52;
-  vBq('vLeaf',fx,ty+.18,fz,r*.28,.08,fl,vQ(a,.28,0),c);
-  const fx2=tx+Math.sin(a)*fl*.92,fz2=tz+Math.cos(a)*fl*.92;
-  vBq('vLeaf',fx2,ty-.06,fz2,r*.22,.06,fl*.65,vQ(a,.62,0),c);}}
+ if(typeof kFloraSocket==='function')kFloraSocket('palm',x,y,z,0,{h:+(h||5).toFixed(2)});}
 
 function maPatioPleasure(x,y,z,w,d,ry,o){o=o||{};
  const st=MA_CANT(),az=MA_AZ(),wat=vC(vPick(MPAL.water)),or=MA_OR(),iron=MA_IRON();
@@ -662,6 +649,9 @@ function maFinishReg(C,D,d0,j0){if(!REG||C.r0>=REG.length)return;
   return best;};
  vnHollowFlush=function(C){
   if(!C||!C.hollow||!C.hollow.length||!C.D||typeof C.D.key!=='string'||C.D.key.indexOf('mar_')!==0)return _flush0.apply(this,arguments);
+  const _prevBusy=(typeof VAUTO!=='undefined'&&VAUTO)?VAUTO.busy:false;
+  if(typeof VAUTO!=='undefined'&&VAUTO)VAUTO.busy=true;
+  try{
   if(C.ixItem&&typeof vaPlanDoors==='function'){try{vaPlanDoors(C);}catch(e){reportErr('vaPlanDoors '+(C.D&&C.D.key)+': '+e);}}
   // Propagate openings across overlapping/coplanar hollow bodies (e.g. corner pavilions overlapping main hall walls)
   for(const B1 of C.hollow){for(const o of B1.ops.slice()){
@@ -695,7 +685,8 @@ function maFinishReg(C,D,d0,j0){if(!REG||C.r0>=REG.length)return;
      let vy=0;
      for(const o of col){if(o.y0>vy+.02)at(xm,B.y+vy,xw,o.y0-vy);vy=Math.max(vy,o.y1);}
      if(vy<B.h-.02)at(xm,B.y+vy,xw,B.h-vy);}}
-   if(B.floor)vB(B.floor,B.x,B.y-.02,B.z,B.w-2*t+.02,.04,B.d-2*t+.02,B.ry,B.floorC||vC(VPAL.woodMid[0]).multiplyScalar(.82));}};
+   if(B.floor)vB(B.floor,B.x,B.y-.02,B.z,B.w-2*t+.02,.04,B.d-2*t+.02,B.ry,B.floorC||vC(VPAL.woodMid[0]).multiplyScalar(.82));}
+  }finally{if(typeof VAUTO!=='undefined'&&VAUTO)VAUTO.busy=_prevBusy;}};
  const prev=VERN.def;
  VERN.def=function(D){if(D&&typeof D.key==='string'&&D.key.indexOf('mar_')===0&&typeof D.build==='function'){const b=D.build;
    D.build=function(G,o){const C=VERN.cur,snap=KIT.order.filter(n=>KIT.defs[n].geo===VBOX||n==='maDrum'||n==='maDrumC').map(n=>[n,KIT.items[n].length]);

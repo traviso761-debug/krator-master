@@ -44,7 +44,7 @@ function iwHouse(o){const L=o.L,D=o.D,fy=o.floorY,wh=o.wallH||2.2,R=Object.assig
   /* the way up */
   const dx=isDoorX(o.doorX,o.front);isNoCut(()=>{if(fy>.35){if(o.stair==='ladder')isLadder(dx,D/2+.05,0,fy,{});else if(o.stair==='log')isLogLadder(dx,D/2+.05,0,fy);
    else if(o.stair!=='none')isStair(dx,D/2+.02+(o.porch?(o.porch.d||2.4):0),0,0,fy,o.stairW||1.0);}});
-  if(o.underPig&&fy>1.2)place('pig',L*.25,-D*.15,PI*.7,{mode:'idle',sub:'west'});
+  if(o.underPig&&fy>1.2)svFaunaSocket('pig',L*.25,0,-D*.15,PI*.7,{mode:'idle',sub:'west'});
   if(o.tier)isFurnRoom(L-.4,D-.4,fy,o.tier,{ceil:wh+R.ridgeH*.5,beds:o.beds,extra:o.furn});
   if(o.extra)o.extra(rf,top);};
  if(o.gableFront)W(0,0,0,-PI/2,body);else body();}
@@ -74,7 +74,7 @@ defBuilding({key:'iw-house-shared',name:'Shared longhut (West)',seed:5003,cut:tr
   wallMkf:s=>s==='front'||s==='back'?'reclaimed':'corrW',wallColf:s=>s==='front'||s==='back'?P('planks'):P('rust'),gableMk:'reclaimed',gableCol:P('planks'),
   front:[{x:-2.4,w:.9,h:1.75,door:true},{x:2.4,w:.9,h:1.75,door:true},{x:0,w:.6,y:.8,h:.6}],back:[{x:-2.4,w:.6,y:.8,h:.6},{x:2.4,w:.6,y:.8,h:.6}],
   doorX:-2.4,stair:'stair',stairW:.8,finial:'none',underPig:true,tier:'poor',beds:2});
-  isNoCut(()=>{isLogLadder(2.4,2.25,0,1.3);isScrapHeap(5.4,1,PI/2);isDrum(-5.3,0,1.2,{});place('hen',-3.6,3.0,1.2,{sub:'west'});});}});
+  isNoCut(()=>{isLogLadder(2.4,2.25,0,1.3);isScrapHeap(5.4,1,PI/2);isDrum(-5.3,0,1.2,{});svFaunaSocket('hen',-3.6,0,3.0,1.2,{sub:'west'});});}});
 /* ---------------------------------------------------------------- the middle: the three classic houses */
 defBuilding({key:'iw-house-rumah',name:'Rumah (West)',seed:5011,cut:true,w:16.6,d:12.6,h:11.6,budget:120000,
  tags:{types:['dwelling-single'],wealth:'middle',style:'west'},
@@ -125,4 +125,4 @@ defBuilding({key:'iw-house-tongkonan-great',name:'Great tongkonan (West)',seed:5
    isStair(6.05,0,PI/2,0,2.4,1.2);
    /* the effigy gallery (tau-tau) on a ledge beside the door */
    box('carved',7.2,2.4,-2.2,1.2,.1,2.4,P('woodD'));for(let k=0;k<3;k++)isFigure(7.3,2.5,-3+k*.8,PI/2,.9,{mk:'carved'});});}});
-  place('buffalo',5.5,10.5,PI*.4,{mode:'idle',sub:'west',activity:'REST'});}});
+  svFaunaSocket('water-buffalo',5.5,0,10.5,PI*.4,{mode:'idle',sub:'west',activity:'REST'});}});

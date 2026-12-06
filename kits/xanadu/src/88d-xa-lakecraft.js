@@ -19,7 +19,7 @@ function buildXaDugout(G,o){reseed(32961+(o.v|0));const V=xV(o),L=7,W=.9,c=xC(xP
  for(const z of[-1.6,1.4])vB('vWood',0,.05,z,W*.7,.06,.3,0,wood);   // the thwarts
  const pad=beach?[0,.18,0]:[.55,.12,-.6];xnMember('vWood',[pad[0]-.2,pad[1],pad[2]-1.1],[pad[0]+.2,pad[1]+.1,pad[2]+1.1],.06,.04,[0,1,0],xC(0x8a6a48));   // the paddle
  if(V!==0)kput('xLeaf',[0,.18,2.2],null,[.5,.25,.8],xC(0x8a7a48));   // the net in the bow
- if(V===1){vB('xPaint',0,.12,-.4,.4,.2,.6,0,xC(0x7a8a90));xnFolk(0,.05,-2.2,1,.2);}}   // the catch; the fisher
+ if(V===1){vB('xPaint',0,.12,-.4,.4,.2,.6,0,xC(0x7a8a90));xnSkipRng((1)*4);}}   // the catch; the fisher
 XA.def({key:'xa_dugout',name:'Dugout (cayuco)',family:'Lake craft',cls:'vessel',tags:{type:['fishing'],propulsion:['paddles'],hull:'monohull',wealth:'poor',crew:1,role:'fishes the lake at dawn',lit:false},w:2,d:8,h:1.6,fw:1,fd:7,nv:3,build:buildXaDugout});
 function buildXaLaunch(G,o){reseed(32971+(o.v|0));const V=xV(o),L=13,W=3.2,c=xC(xPick(XLAKE_PAINT)),c2=xC(xPick(XLAKE_PAINT)),wood=xC(0xa87848),dark=xC(0x5a4632),cloth=xC(xPick(XPAL.cloth));
  vnReg('Launch',0,0,7,6);
@@ -32,7 +32,7 @@ function buildXaLaunch(G,o){reseed(32971+(o.v|0));const V=xV(o),L=13,W=3.2,c=xC(
  if(V===0){xnMember('vWood',[0,2.0,5.6],[0,6.8,.4],.07,.05,[1,0,0],dark);kput('xLeaf',[.05,4.2,2.6],qEuler(0,Math.PI/2,0),[.05,3.8,4.2],xC(0xf0e6d0));}   // the yard and the sail
  else{vB('xPaint',0,1.6,1.8,.4,.4,3.6,0,xC(0xf0e6d0));}   // furled along the yard
  vB('vWood',0,.4,-L*.42,.18,.9,.4,0,dark);   // the rudder
- xnFolk(0,.45,-1.5,V===0?6:2,1.2);}
+ xnSkipRng((V===0?6:2)*4);}
 XA.def({key:'xa_launch',name:'Launch (lancha)',family:'Lake craft',cls:'vessel',tags:{type:['passenger','ferry'],propulsion:['sail'],hull:'monohull',wealth:'middle',crew:2,role:'the scheduled runs and the market rounds between the lake towns',lit:false},w:5,d:15,h:7.5,fw:3.2,fd:13,nv:2,build:buildXaLaunch});
 function buildXaLakeBarge(G,o){reseed(32981+(o.v|0));const V=xV(o),L=18,W=5,c=xC(xPick(XLAKE_PAINT)),wood=xC(0x8a6a48),dark=xC(0x4a3a28);
  vnReg('Cargo barge',0,0,10,8);
@@ -46,5 +46,5 @@ function buildXaLakeBarge(G,o){reseed(32981+(o.v|0));const V=xV(o),L=18,W=5,c=xC
  for(let i=0;i<6;i++)kput('vThatchB',[-1.2+(i%3)*1.2,.95,-1+Math.floor(i/3)*1.2],null,[1.1,.8,1],xC(xPick(VPAL.thatch)));
  vnSacks(1.2,.6,-4.5,5);for(let i=0;i<4;i++)vnBarrel(-1.4+i*.9,.6,5.5,.3,.8,xC(0xb8783a));
  for(let i=0;i<4;i++)vB('vWood',0,.7+i*.22,-7,3.6,.2,.3+(i%2)*.05,0,xC(0xa87848));
- xnFolk(0,.55,-6.5,3,1.5);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_lake_barge',name:'Cargo barge',family:'Lake craft',cls:'vessel',tags:{type:['cargo','barge'],propulsion:['sail','sweep'],hull:'monohull',wealth:'poor',crew:4,role:'carries the lake towns\u2019 cargo',lit:false},w:15,d:20,h:8,fw:5,fd:18,nv:2,build:buildXaLakeBarge});

@@ -104,9 +104,8 @@ CORE_HOST = khost.SHELL + kengine.HOST + (kengine.INTERIORS_HOST if MODULAR else
 VENDORED = {}
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['lizardmen', 'generic', 'generic-goods', 'jobs']   # the Lizardmen's pieces, the shared goods, the trades
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'} | ({kengine.INTERIORS_FRAGMENT} if MODULAR else set())
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna') + (kengine.INTERIORS_GLOBALS if MODULAR else ())
-FAUNA_GROUPS = ['abyss', 'hyperjungle', 'wild']   # kits/fauna: the frilled lizard (abyss); the burden beast and the Rift's hexapods (wild, which needs the hyperjungle file's helpers)
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'} | ({kengine.INTERIORS_FRAGMENT} if MODULAR else set())
+BUNDLE_GLOBALS = ('KratorFurniture',) + (kengine.INTERIORS_GLOBALS if MODULAR else ())
 
 
 # the library pack beside the page (<build>.tex.<key>.js); --inline-packs puts it back in the page (2026-10-14: the
@@ -144,10 +143,8 @@ def matlib_pack():
 
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import furniture_bundle, fauna_bundle
-    out = {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES),
-           '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS)}
+    import furniture_bundle
+    out = {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
     if MODULAR:
         out.update(kengine.interiors(['lizardmen']))
     if SETTLE:   # the settlement's own pack (its materials.json, tools/textures/pack.py), beside the kit's in the sidecar

@@ -8,7 +8,7 @@
 // pairs are left to the biome's own alleys; willow — frost willow; redwood — dawn redwood.
 const XAPLANT={tree:[1,5,10,18,32,13],cypress:[31,31,3],palm:[16,20,25],cactus:[15,14,17,26,15],shrub:[27,27,17,14,15],willow:[19],redwood:[0],lotus:[2],wisteria:[9],olive:[5],ginkgo:[1]};
 const XA_PLANT_STATS={n:0,by:{},crowded:0},XA_PLANT_GRID=new Map();
-function xaPlant(kind,x,y,z,h,opt){if(typeof XANADU==='undefined'||!XANADU.treeAt||!BIO.host)return false;opt=opt||{};
+function xaPlant(kind,x,y,z,h,opt){if(typeof XANADU==='undefined'||!XANADU.treeAt||!BIO.host){if(typeof kFloraSocket==='function')kFloraSocket(kind||'tree',x,y||0,z,0,h?{h:+h.toFixed(2)}:{});return true;}opt=opt||{};
  const list=XAPLANT[kind]||XAPLANT.tree;const sp=opt.sp!=null?opt.sp:list[Math.floor(rng()*list.length)];const S=XANADU.SPECIES[sp];if(!S)return false;
  const v=new THREE.Vector3(x,y,z);if(KXF)v.applyMatrix4(KXF.m);const sc=(KXF&&KXF.s)||1;
  const H=h?Math.max(S.H[0]*.55,Math.min(S.H[1]*1.15,h*sc*(opt.hk||1.15))):undefined;

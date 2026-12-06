@@ -269,8 +269,8 @@ defBuilding({
   mcCaravanSled(-2.0,yC,2.2,0,{load:'silk'});
   mcVentHood(-5.4,yB,-6.7,0,{smoke:false});
   mcVentHood(5.4,yB,-6.7,0,{smoke:false});
-  mcBanner(-3.2,yB,6.6,0,3.3,'tapestry');
-  mcBanner(3.2,yB,6.6,0,3.3,'flag');
+  mcBanner(-8.4,yB,6.4,0,3.3,'tapestry');
+  mcBanner(8.4,yB,6.4,0,3.3,'flag');
 
   mcTarget(.8,yC,3.8,'sunken-market-trench',false);
   mcTarget(0,yC,-6.7,'north-silk-and-assay-arcade',true);

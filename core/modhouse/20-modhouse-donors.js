@@ -258,6 +258,62 @@
   ]
  });
 
+ /* 12. Eternal State ('eternian'), Unpainted Eternian Exiles ('eternian-exiles'), & Cyberpunk Yusar ('yusar') */
+ KMH.registerDonor('eternian',{
+  awning:[
+   {id:'celadon_flare_hood',wealth:MR,tris:130,tags:['ceramic','celadon','eternian','imperial'],name:'swept celadon flared eave-hood on bronze brackets'}
+  ],
+  door_trim:[
+   {id:'closed_eye_mask_lintel',wealth:ALL,tris:115,tags:['stone','bronze','eternian','imperial'],name:'stepped Deco lintel with closed-eye ancestor mask'}
+  ],
+  window_grill:[
+   {id:'wright_pierced_screen',wealth:ALL,tris:120,tags:['stone','eternian','jali'],name:'cast Wright geometric textile-block screen'},
+   {id:'bronze_alabaster_tracery',wealth:MR,tris:135,tags:['bronze','alabaster','eternian'],name:'bronze Gothic lancet tracery over glowing alabaster'}
+  ],
+  fixture_light:[
+   {id:'alabaster_hex_lantern',wealth:MR,tris:95,tags:['bronze','alabaster','eternian','lantern'],name:'hexagonal bronze & warm alabaster bracket lantern'}
+  ],
+  yard_dress:[
+   {id:'pneumatic_dispatch_drop',wealth:MR,tris:140,tags:['bronze','eternian','cyber'],name:'municipal brass pneumatic dispatch tube & porcelain insulator riser'}
+  ]
+ });
+ KMH.registerDonor('eternian-exiles',{
+  awning:[
+   {id:'driftwood_storm_gallery',wealth:ALL,tris:135,tags:['wood','slate','exiles','maritime'],name:'cantilevered driftwood & storm-slate sea-hood'}
+  ],
+  door_trim:[
+   {id:'chiselled_blank_scar',wealth:ALL,tris:95,tags:['stone','exiles'],name:'stepped basalt lintel with chiselled-blank Heir mask scar'},
+   {id:'open_eyed_figurehead',wealth:MR,tris:140,tags:['wood','bronze','exiles','maritime'],name:'defiant open-eyed carved sea-prow figurehead over lintel'}
+  ],
+  parapet_accent:[
+   {id:'smuggler_hoist_davit',wealth:ALL,tris:125,tags:['iron','wood','exiles','maritime'],name:'forged iron & tarred timber cliff-hoist davit'}
+  ],
+  yard_dress:[
+   {id:'scoria_cistern_capstan',wealth:ALL,tris:135,tags:['stone','wood','exiles','yard'],name:'palagonite-mortared scoria rain-cistern & tarred rope capstan'}
+  ]
+ });
+ KMH.registerDonor('yusar',{
+  awning:[
+   {id:'chopped_celadon_hood',wealth:ALL,tris:125,tags:['salvage','celadon','yusar','cyberpunk'],name:'sawed-off asymmetrical celadon eave slice bolted on steel angles'}
+  ],
+  door_trim:[
+   {id:'latin_hv_stencil',wealth:ALL,tris:90,tags:['metal','lumen','yusar','cyberpunk'],name:'anodized gunmetal fascia with amber HV-BUS / ISNESLAY STILSTA stencil'},
+   {id:'sensor_drilled_mask',wealth:MR,tris:130,tags:['salvage','copper','yusar','cyberpunk'],name:'Faraday-veiled ancestor mask with amber/teal optical camera lenses'}
+  ],
+  window_grill:[
+   {id:'faraday_copper_cage',wealth:ALL,tris:135,tags:['copper','metal','yusar','cyberpunk'],name:'woven copper Faraday lightning-mesh window cage'}
+  ],
+  parapet_accent:[
+   {id:'steatite_hv_rack',wealth:ALL,tris:145,tags:['ceramic','copper','yusar','cyberpunk'],name:'ribbed steatite high-voltage insulator rack & corona arrestor'}
+  ],
+  fixture_light:[
+   {id:'shibuya_lumen_totem',wealth:ALL,tris:110,tags:['lumen','metal','yusar','cyberpunk'],name:'vertical amber-and-ley-teal cyberpunk light-box & catenary conduit'}
+  ],
+  yard_dress:[
+   {id:'alkali_hydro_vat',wealth:ALL,tris:150,tags:['glass','metal','yusar','cyberpunk','yard'],name:'glowing alkali-green hydroponic spore/carp tank & pH-scrubber sump'}
+  ]
+ });
+
  /* Canonical opt-in settlement/ward two-axis mixing presets (default anywhere unconfigured is 100% native, 0% detailMix) */
  KMH.PRESET_POLICIES={
   pure:fk=>KMH.mixPolicy({foundingKit:fk}),
@@ -278,7 +334,15 @@
   catch_caravan_crossing:KMH.mixPolicy({foundingKit:'dasri',buildingMix:{dasri:.82,zeijani:.10,shumari:.08},detailMix:{rate:.18,donors:{zeijani:.5,shumari:.5}}}),
   noahs_regret_beach:KMH.mixPolicy({foundingKit:'ringsea-pirates',buildingMix:{'ringsea-pirates':.68,marr:.12,hykkousoi:.10,islanders:.10},detailMix:{rate:.28,donors:{marr:.36,hykkousoi:.32,islanders:.32}}}),
   corsair_cove_enclave:KMH.mixPolicy({foundingKit:'ringsea-pirates',buildingMix:{'ringsea-pirates':.75,islanders:.15,marr:.10},detailMix:{rate:.24,donors:{islanders:.45,marr:.30,hykkousoi:.25}}}),
-  boiling_bay_wreckers:KMH.mixPolicy({foundingKit:'ringsea-pirates',buildingMix:{'ringsea-pirates':.80,hykkousoi:.12,shell:.08},detailMix:{rate:.22,donors:{hykkousoi:.45,'ringsea-pirates':.35,marr:.20}}})
+  boiling_bay_wreckers:KMH.mixPolicy({foundingKit:'ringsea-pirates',buildingMix:{'ringsea-pirates':.80,hykkousoi:.12,shell:.08},detailMix:{rate:.22,donors:{hykkousoi:.45,'ringsea-pirates':.35,marr:.20}}}),
+  eternian_core:KMH.mixPolicy({foundingKit:'eternian',buildingMix:{eternian:1.0}}),
+  farport_upper:KMH.mixPolicy({foundingKit:'eternian',buildingMix:{eternian:1.0},detailMix:{rate:.22,donors:{'iziz-vernacular':.6,marr:.4}}}),
+  farport_low:KMH.mixPolicy({foundingKit:'eternian',buildingMix:{eternian:1.0}}),
+  eternian_exiles:KMH.mixPolicy({foundingKit:'eternian-exiles',buildingMix:{'eternian-exiles':.88,'ringsea-pirates':.12},detailMix:{rate:.20,donors:{'eternian-exiles':.65,marr:.20,islanders:.15}}}),
+  veil_quarantine_frontier:KMH.mixPolicy({foundingKit:'eternian',buildingMix:{eternian:.90,yusar:.10},detailMix:{rate:.35,donors:{yusar:1.0}}}),
+  stil_wok_cordon:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:.55,eternian:.45},detailMix:{rate:.50,donors:{eternian:.55,yusar:.45}}}),
+  carcosa_core:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:1.0},detailMix:{rate:.28,donors:{eternian:1.0}}}),
+  henge_core:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:1.0},detailMix:{rate:.24,donors:{eternian:.7,pylon:.3}}})
  };
 })();
 if(typeof module!=='undefined')module.exports=typeof KMODHOUSE!=='undefined'?KMODHOUSE:require('./10-core-modhouse.js');

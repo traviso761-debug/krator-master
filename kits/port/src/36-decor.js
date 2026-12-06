@@ -150,20 +150,23 @@ const biomeN=n=>Math.round(n*BIOME.lush);
 // bag of marbles. `species` picks the habit: odd is a narrow spire, even a
 // broad dome, so a scatter of `i%3` gives a mixed stand rather than one tree
 // repeated.
+if(typeof FLORA_SOCKETS==='undefined')var FLORA_SOCKETS=[];
+function kFloraSocket(kind,x,y,z,ry,opts){
+ let px=x||0,py=y||0,pz=z||0,wry=ry||0;
+ if(typeof KXF!=='undefined'&&KXF&&KXF.m){
+  const v=new THREE.Vector3(px,py,pz).applyMatrix4(KXF.m);
+  px=v.x;py=v.y;pz=v.z;
+  if(KXF.q){const e=new THREE.Euler().setFromQuaternion(KXF.q,'YXZ');wry+=e.y;}
+ }else if(typeof KOFF!=='undefined'&&KOFF){
+  px+=KOFF[0];py+=KOFF[1];pz+=KOFF[2];
+ }
+ const s=Object.assign({kind:kind||'tree',pos:[+px.toFixed(3),+py.toFixed(3),+pz.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
+ FLORA_SOCKETS.push(s);return s;}
 const VEG={
  tree(x,y,z,species,h){
-  const spire=!!(species%2);
-  kput('trunk',[x,y,z],null,[h*.20,h*(spire?.74:.62),h*.20],null);
-  const n=spire?2:3;
-  for(let k=0;k<n;k++){
-   const s=h*(spire?rr(.22,.32):rr(.30,.44))*(1-k*.13);
-   kput('leafCard',[x+rr(-.13,.13)*h,y+h*((spire?.66:.58)+k*.15),z+rr(-.13,.13)*h],
-    qEuler(rr(-.07,.07),rng()*TAU,rr(-.07,.07)),
-    [s,s*(spire?rr(1.0,1.35):rr(.70,.95)),s],
-    // The instance colour MULTIPLIES an already mid-green sRGB map, so the two
-   // compound: .15-.30 lightness — the value the old icosahedra used against
-   // no texture at all — came back as near-black shrubs.
-   new THREE.Color().setHSL(rr(.22,.34),rr(.30,.52),rr(.40,.68)));}},
+  const spire=!!(species%2),n=spire?2:3;
+  for(let k=0;k<n*10;k++)rng();
+  kFloraSocket('tree',x,y,z,0,{h:+(h||8).toFixed(2),habit:spire?'spire':'broad'});},
 };
 function trees(gx,gz,rMin,rMax,n){n=biomeN(n);for(let i=0;i<n;i++){const a=rng()*TAU,r=rr(rMin,rMax),h=rr(6,14);
  const x=gx+r*Math.cos(a),z=gz+r*Math.sin(a);VEG.tree(x,terrainH(x,z),z,i%3,h);}}
@@ -176,7 +179,6 @@ function apron(parent,cx,cz,rIn,rOut,d,hIn){
   const x=r*Math.cos(th),z=r*Math.sin(th);
   return[x,lerp(hIn,0,Math.pow(v,.6))+terrainH(wx+x,wz+z),z];},64,6,{uS:rIn/6,vS:3}),
   d>0?MAT.mud:MAT.rock,parent,cx,0,cz);}
-function figures(gx,gz,n,spread){for(let i=0;i<n;i++){const x=gx+rr(-spread,spread),z=gz+rr(-spread,spread);const c=new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5));
- kput('figB',[x,0,z],qEuler(0,rng()*TAU,0),1,c);kput('figH',[x,0,z],null,1,new THREE.Color(0xc9a17e));}}
+function figures(gx,gz,n,spread){for(let i=0;i<n*6;i++)rng();}
 function stats(){}
 

@@ -12,11 +12,11 @@ function hnRLBareIsland(G,x,z,rf,o){o=o||{};const gaps=o.gaps||[[Math.PI/2-.5,Ma
 
 // A — a small round island for one household: a reed stack, a hearth ring, a landing
 function buildRLIslandA(G,o){reseed(25401+(o.v|0));const rf=hnRLOutline(8.5,8,3.1,.12);vnReg('Reed island (small, round)',0,0,9,2.4);
- hnRLBareIsland(G,0,0,rf,{seed:1});hnRLSheaves(-3,-2,.4,3,{stook:true});hnRLHearth(2.6,1.2,.45);hnRLReedLay(1.5,-3.6,.2,4,1.4);vnFolk(0,3,1,1);}
+ hnRLBareIsland(G,0,0,rf,{seed:1});hnRLSheaves(-3,-2,.4,3,{stook:true});hnRLHearth(2.6,1.2,.45);hnRLReedLay(1.5,-3.6,.2,4,1.4);}
 // B — an oval island for a compound: two landings, a drying ground, a fodder stack
 function buildRLIslandB(G,o){reseed(25411+(o.v|0));const rf=hnRLOutline(14,10,5.2,.13);vnReg('Reed island (oval)',0,0,14,2.4);
  hnRLBareIsland(G,0,0,rf,{seed:2,gaps:[[Math.PI/2-.4,Math.PI/2+.4],[Math.PI*1.5-.35,Math.PI*1.5+.35]],anchors:5});
- hnRLReedLay(-5,-2,0,6,3);hnRLSheaves(6,-3,Math.PI/2,4,{});hnRLHearth(4,3,.5);hnRLRolls(-6,4,.3,3);vnFolk(2,-5,2,1.2);}
+ hnRLReedLay(-5,-2,0,6,3);hnRLSheaves(6,-3,Math.PI/2,4,{});hnRLHearth(4,3,.5);hnRLRolls(-6,4,.3,3);}
 // C — a large irregular island with a cove bitten out of one side (a sheltered harbour), the biggest bare platform
 function buildRLIslandC(G,o){reseed(25421+(o.v|0));const base=hnRLOutline(24,16,7.7,.14);const ac=-Math.PI*.15;const rf=a=>{let d=((a-ac)%TAU+TAU)%TAU;if(d>Math.PI)d-=TAU;return base(a)*(1-.42*Math.exp(-(d*d)/.16));};
  vnReg('Reed island (large, with cove)',0,0,24,2.4);
@@ -25,13 +25,13 @@ function buildRLIslandC(G,o){reseed(25421+(o.v|0));const base=hnRLOutline(24,16,
  {const r=rf(ac)+2.2;const cx=Math.cos(ac)*r,cz=Math.sin(ac)*r;hnRLBoat(G,cx,cz,-ac+Math.PI/2+.4,5.4,1.3,{heads:1,folk:1});hnRLBoat(G,cx+1.5,cz+3.4,-ac+Math.PI/2-.3,4.4,1.1,{heads:1});
   for(let k=0;k<3;k++){const a=ac+(k-1)*.28;const rr0=rf(a);vPst('vPost',Math.cos(a)*(rr0+.4),RL.WATER-.5,Math.sin(a)*(rr0+.4),.08,1.7,hC(vPick(RPAL.pole)));}}
  hnRLReedLay(-8,2,.1,7,3.4);hnRLReedLay(6,-6,-.3,6,3);hnRLSheaves(-2,-8,0,5,{stook:true});hnRLSheaves(12,3,Math.PI/2,4,{});
- hnRLHearth(-10,-6,.55);hnRLHearth(3,6,.45);hnRLRolls(9,8,.2,6);vnFolk(0,0,3,3);hnRLBeast(-14,0,3,1,'goat');hnRLBeast(4,0,-10,.5,'duck');hnRLBeast(5,0,-10.6,2,'duck');}
+ hnRLHearth(-10,-6,.55);hnRLHearth(3,6,.45);hnRLRolls(9,8,.2,6);rng();rng();rng();}
 // D — a long narrow island: a spine of bundle walkway down its length, landings at both ends
 function buildRLIslandD(G,o){reseed(25431+(o.v|0));const rf=hnRLOutline(15,5.2,2.3,.1);vnReg('Reed island (long)',0,0,15,2.4);
  hnRLBareIsland(G,0,0,rf,{seed:4,gaps:[[-.3,.3],[Math.PI-.3,Math.PI+.3]],anchors:6,spread:2});
  const c=hC(vPick(RPAL.strawOld));for(let k=0;k<3;k++)kput('hRLBundleX',[0,.1,-.5+k*.5],null,[26,.16,.16],c.clone().multiplyScalar(rr(.9,1.05)));vB('hRLMatB',0,.24,0,25,.05,1.6,0,hC(vPick(RPAL.straw)));
  for(let k=0;k<5;k++){const x=-10+k*5;kput('hRLBundleX',[x,.3,0],qEuler(0,Math.PI/2,0),[1.8,.08,.08],c);}
- hnRLSheaves(-6,-2.6,0,3,{});hnRLSheaves(7,2.6,0,3,{});hnRLHearth(0,2.8,.4);hnRLReedLay(3,-3,0,4,1.2);vnFolk(-3,2,2,1.5);hnRLBeast(10,0,-2,3,'duck');}
+ hnRLSheaves(-6,-2.6,0,3,{});hnRLSheaves(7,2.6,0,3,{});hnRLHearth(0,2.8,.4);hnRLReedLay(3,-3,0,4,1.2);rng();}
 // E — a ring island round a lagoon: a sheltered pool for the boats and the fish pens, a bundle jetty into it
 function buildRLIslandE(G,o){reseed(25441+(o.v|0));const rf=hnRLOutline(16.5,15,9.1,.11);const rin=a=>6.2*(1+.12*Math.sin(3*a+1.2)+.06*Math.sin(5*a));vnReg('Reed island (ring, with lagoon)',0,0,17,2.4);
  hnRLBareIsland(G,0,0,rf,{seed:5,inner:rin,anchors:6,gaps:[[Math.PI/2-.4,Math.PI/2+.4]]});
@@ -40,7 +40,7 @@ function buildRLIslandE(G,o){reseed(25441+(o.v|0));const rf=hnRLOutline(16.5,15,
   if(k<6){const a2=Math.PI*1.1+(k+1)/6*Math.PI*.6;const r2=rin(a2)-1.6;const x=Math.cos(a)*r,z=Math.sin(a)*r,x2=Math.cos(a2)*r2,z2=Math.sin(a2)*r2;kput('hRLLattice',[(x+x2)/2,RL.WATER+.2,(z+z2)/2],qEuler(0,Math.atan2(x2-x,z2-z)+Math.PI/2,0),[Math.hypot(x2-x,z2-z),.8,1],null);}}
  hnRLBoat(G,2.4,1.2,.8,4.2,1.05,{heads:1,folk:1});hnRLBoat(G,-2,3,-.4,3.8,1,{heads:1});hnRLReedClump(-3.4,-2.4,4,1);
  hnRLPontoon([Math.cos(Math.PI/2)*(rin(Math.PI/2)+.4),Math.sin(Math.PI/2)*(rin(Math.PI/2)+.4)],[0,2.4],1.4);
- hnRLSheaves(-12,2,Math.PI/2,3,{});hnRLHearth(11,-4,.45);hnRLReedLay(-9,-8,.4,5,2);hnRLFishRail([8,6],[11,3.5],1.9,6);vnFolk(0,10,2,1.4);hnRLBeast(-11,0,7,2,'goat');}
+ hnRLSheaves(-12,2,Math.PI/2,3,{});hnRLHearth(11,-4,.45);hnRLReedLay(-9,-8,.4,5,2);hnRLFishRail([8,6],[11,3.5],1.9,6);rng();}
 
 // ---------------------------------------------------------------- the floating village
 // Six islands with the kit on them, joined by pontoon bridges; the gardens, the weir and the spirit circle out on
@@ -72,11 +72,11 @@ function buildRLVillage(G,o){reseed(25501+(o.v|0));
  hnSub('rl_spirit_circle',-64,0,-40,.3,{v:0});hnSub('rl_farm',-58,0,30,0,{v:0});hnSub('rl_fishfarm',14,0,-52,0,{v:0});hnSub('rl_warrior_hall',60,0,-46,-.2,{v:0});
  // boats in the channels, reed clumps between the islands
  hnRLBoat(G,-8,10,.9,4.6,1.1,{heads:1,folk:2});hnRLBoat(G,24,2,-.6,4.2,1.05,{heads:1,folk:1});hnRLBoat(G,-40,14,1.4,4.2,1.05,{heads:1,folk:1});hnRLBoat(G,20,-38,.3,8,2,{heads:2,cabin:true,folk:2});
- hnRLBoat(G,66,4,-1,4.4,1.1,{heads:1,folk:1});hnRLRaft(-4,38,.4,5,2.6);hnRLFolk(-4,RL.WATER+.5,38,1,.4);
+ hnRLBoat(G,66,4,-1,4.4,1.1,{heads:1,folk:1});hnRLRaft(-4,38,.4,5,2.6);rlSkipRng((1)*4);
  for(const [x,z] of[[-12,-40],[26,-30],[-52,-38],[62,-14],[22,42],[-38,44],[-4,50],[30,50],[-70,10],[70,32],[-8,-2]])hnRLReedClump(x,z,7,3);
  /* the lily patches on the still channels (ground.lilypond), in the gaps between the islands, boats and pads */
  for(const [x,z,r,a] of[[-24,-44,4.6,.3],[31,-31,3.8,1.4],[-56,-8,4.2,2.2],[66,-24,3.6,.9],[28,44,4.4,2.9],[-40,52,3.9,.2],[8,46,3.4,1.9],[-70,16,3.2,2.6]])kput('hRLLily',[x,RL.WATER+.3,z],qEuler(0,a,0),[r/4,1,r/4],new THREE.Color(.8,.85,.8));
- for(let k=0;k<6;k++)hnRLBeast(rr(-20,20),RL.WATER+.05,rr(38,48),rr(0,6),'duck');}
+ for(let k=0;k<6;k++)rng();}
 
 RL.def({key:'rl_island_a',name:'Reed island — small',family:'Island platforms',tags:{type:['infrastructure'],wealth:'poor',lit:false},w:22,d:22,h:3,build:buildRLIslandA});
 RL.def({key:'rl_island_b',name:'Reed island — oval',family:'Island platforms',tags:{type:['infrastructure'],wealth:'poor',lit:false},w:34,d:26,h:3,build:buildRLIslandB});

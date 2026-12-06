@@ -121,7 +121,7 @@ function buildAdDreamHall(G,o){reseed(34001);const A=AD_HALL,P=A.P,HX=A.HX,HZ=A.
  kput('xDrumS',[0,P,-31],null,[1.6,.35,1.6],stone);A.great=[0,P+.35,-31,1.3,2.6];   /* the great wheel: kept apart to turn, as the gallery's */
  for(const t of[.35,1.65,2.95])kput('xDrumS',[0,P+t,-31],null,[1.36,.14,1.36],g);kput('xDomeT',[0,P+2.95,-31],null,[1.3,.45,1.3],red);
  for(const s of[-1,1])qnFlags([s*KX,KY+.3,KZ],[s*(CX+CW),P+H2+.8,CL/2]);
- xnFolk(0,0,HZ+7,4,4);}
+ xnSkipRng((4)*4);}
 QB.def({key:'qb_ad_dream_hall',name:'Hall of Dreaming',family:'The Azure Dream',tags:QTAG('civic',['religious','tavern/inn'],{job:'worship',note:'256 cots in eight turnings, the women\'s side east, the men\'s west (settlements/azure-dream PLAN.md section 5)'}),w:42,d:72,h:24,fw:42,fd:66,nv:1,build:buildAdDreamHall});
 
 // ---------------------------------------------------------------- the waking range: the Waking Gallery, the scribes, the Register
@@ -134,7 +134,7 @@ function buildAdWaking(G,o){reseed(34011);const W=30,D=58,P=.8,stone=xC(xPick(QS
  qnWins(0,P,0,W,D,0,[3.6,3.2],S2.k,{pitch:3,ww:.75,wh:1.0,kind:'glass',trim:blue,skip:[[-2.4,2.4]]});
  qnDoor(0,P,D/2,0,1.8,2.6,{c:xC(XPAL.red),valC:blue});
  qnRoof(0,S2.y,0,S2.w,S2.d,0,blue,{band,parapet:.7});
- xnFolk(0,0,D/2+3,2,3);}
+ xnSkipRng((2)*4);}
 QB.def({key:'qb_ad_waking',name:'The Waking Gallery and the Register',family:'The Azure Dream',tags:QTAG('civic',['religious','civic'],{job:'scribing',note:'the dream told to a scribe before any other word; the archive of dreams'}),w:30,d:60,h:10,fw:30,fd:58,nv:1,build:buildAdWaking});
 
 // ---------------------------------------------------------------- a lotus pond (the Lotus Garden's four)

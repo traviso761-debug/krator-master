@@ -190,7 +190,8 @@ function buildDilBarracksArcade(G, o) { reseed(9977 + (o.v | 0));
     copper: true, over: 0.88, monW: 15.2, monD: 2.2, monH: 0.86, monRise: 0.76
   });
 
-  /* Corner brick watch-turret (+x/-z) with louvered belfry stage & copper pyramid cap (total 15.4 m) */
+  /* Corner brick watch-turret (+x/+z flank) with splash-proof plinth, louvered belfry stage & copper pyramid cap (total 15.4 m) */
+  dlnPlinth(9.8, 0, 3.6, 5.2, 5.2, Y0, 0);
   dlnBrickWing(9.8, Y0, 3.6, 5.2, 11.4, 5.2, 0, { item: 'dlBrickBandB', c: bandC, beltY: 7.4, orangeBelt: true });
   for (const ryT of [0, Math.PI * 0.5, Math.PI, -Math.PI * 0.5]) {
     const pt = loc(9.8, 3.6, 0, 2.60, ryT);
@@ -200,11 +201,24 @@ function buildDilBarracksArcade(G, o) { reseed(9977 + (o.v | 0));
   kput('vPyrCu', [9.8, Y0 + 11.96, 3.6], null, [6.4, 2.45, 6.4], null);
   vnBannerPole(9.8, Y0 + 14.1, 3.6, 0, 2.2, dlnOrangeTint());
 
-  /* Front muster-court perimeter wall + arched legionary gate + shaded armoury rack pergola */
-  vB('dlBrickOchreB', -1.8, 0, 4.8, 21.0, 0.12, 9.4, 0, vC(dlnPick(DL_PAL.brickOchre)));
-  vB('dlBrickB', -6.8, 0.12, 9.5, 11.2, 2.13, 0.42, 0, brkC);
-  dlnJali(-6.8, 0.65, 9.72, 0, 8.8, 1.25, { openBack: true, c: brkC });
-  vB('dlMortarB', -6.8, 2.26, 9.5, 11.4, 0.16, 0.54, 0, morC);
+  /* Complete 4-sided enclosed front muster-court perimeter wall + arched legionary gate + shaded armoury rack pergola */
+  vB('dlBrickOchreB', 0, 0, 4.8, 24.8, 0.12, 9.6, 0, vC(dlnPick(DL_PAL.brickOchre)));
+  /* Front-west jali curtain (-12.4 .. -0.8) */
+  vB('dlBrickB', -6.6, 0.12, 9.5, 11.6, 2.13, 0.42, 0, brkC);
+  dlnJali(-6.6, 0.65, 9.72, 0, 8.8, 1.25, { openBack: true, c: brkC });
+  vB('dlMortarB', -6.6, 2.26, 9.5, 11.8, 0.16, 0.54, 0, morC);
+  /* Front-east jali curtain (+3.6 .. +12.4) closing the perimeter right of the gate pier */
+  vB('dlBrickB', 8.0, 0.12, 9.5, 8.8, 2.13, 0.42, 0, brkC);
+  dlnJali(8.0, 0.65, 9.72, 0, 6.4, 1.25, { openBack: true, c: brkC });
+  vB('dlMortarB', 8.0, 2.26, 9.5, 9.0, 0.16, 0.54, 0, morC);
+  /* West courtyard flank curtain (x = -12.2, z = 0.0 .. 9.6) connecting dormitory wing to front wall */
+  vB('dlBrickB', -12.2, 0.12, 4.8, 0.42, 2.13, 9.6, 0, brkC);
+  dlnJali(-12.42, 0.65, 4.8, -Math.PI * 0.5, 6.8, 1.25, { openBack: true, c: brkC });
+  vB('dlMortarB', -12.2, 2.26, 4.8, 0.54, 0.16, 9.72, 0, morC);
+  /* East courtyard flank curtain (x = +12.2, z = 6.2 .. 9.6) connecting watch-turret to SE front corner */
+  vB('dlBrickB', 12.2, 0.12, 7.85, 0.42, 2.13, 3.5, 0, brkC);
+  dlnJali(12.42, 0.65, 7.85, Math.PI * 0.5, 2.2, 1.25, { openBack: true, c: brkC });
+  vB('dlMortarB', 12.2, 2.26, 7.85, 0.54, 0.16, 3.62, 0, morC);
 
   vB('dlBrickBandB', 1.4, 0.12, 9.5, 4.4, 3.73, 0.68, 0, bandC);
   dlnSunOrb(1.4, 3.25, 9.86, 0, 0.42);
@@ -215,6 +229,7 @@ function buildDilBarracksArcade(G, o) { reseed(9977 + (o.v | 0));
   vnDoor(-4.2, Y0, -2.0, 0, 1.50, 2.55, 'vStone', morC, dlnTrimTint(), false);
   vnDoor(4.2, Y0, -2.0, 0, 1.50, 2.55, 'vStone', morC, dlnTrimTint(), false);
   vnDoor(9.8, Y0, 1.0, Math.PI, 1.25, 2.35, 'vStone', morC, dlnTrimTint(), false);
+  vnStairs(9.8, 0.12, 0.35, Math.PI, 1.8, Y0 - 0.12, 3, 'vStone', morC);
   vnStairs(0, Y0 - 0.68, 0.85, 0, 3.8, 0.68, 4, 'vStone', morC);
 
   for (const lx of [-9.2, -4.2, 0, 4.2, 9.2]) {

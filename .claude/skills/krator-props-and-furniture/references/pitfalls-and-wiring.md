@@ -45,3 +45,13 @@ Whenever a new regional or cultural asset batch lands, verify all four runtime l
   - Register cargo keys + socket mappings in `godot/krator/item_catalog.gd` + `godot/data/props/trade/cargo_amounts.json`, convoy loadouts in `godot/krator/caravan_spawner.gd`, rigged mount `Slot_Tack_*` variants, and exact root `Node3D` names in `godot/krator/trailside_setpieces.gd`.
 - **Wave D — Interior Room-Program Pick-Pools & Prototype Libraries**:
   - Audit `FURN` indoor/both keys -> `100%` wired in `30-programs.js` + `kits/interiors/sets/<culture>.js`, rebuild `kits/{catalog,tents,interiors}/build.py`, update `tools/vehicles_pack.py` prefix allowlists and re-export `godot/data/vehicles/catalog-props.glb` + `vehicles-manifest.json`, and visually inspect every rendered contact sheet.
+
+## 4. Modular & Ideological Interior Chains (`H.interior`, Seed-Keyed Rooms & `auditOrthodoxy`)
+- **Seed-Qualified `H.interior.key` (`<key>@<seed>`)**:
+  - Always qualify procedural modular interior keys by seed (`H.key + '@' + H.seed`, e.g. `'mar_mod_' + H.wealth + '@' + H.seed`) so interior layout caches never stamp `v=0` room partitions and furniture onto `v=1..5` footprints of different dimensions or wing shapes.
+- **Ideological & Caste Furniture Orthodoxy (`auditOrthodoxy`)**:
+  - When a schismatic or caste-restricted variant shares a cultural interior family (e.g. `eternian` Unpainted Exiles stripping state ancestor altars and Heir portraits, or `poor` non-electrified tiers on `talia`/`iziz-vernacular` excluding electric lumen fixtures), filter the pick-pool and enforce `0` forbidden `FURNISH` keys across `1,000+` seeds in `test-modular-interiors.js`.
+- **Non-Rectilinear & Subterranean Modular Rooms (`eternian` Hexagons, `zeijani` `KCAVERN` Catacombs)**:
+  - Inset room floor polygons `>= 0.25 m` inside hollow chamfered/hexagonal exterior walls (and `>= 1.4 m` rock margin on `KCAVERN` voids) and align interior partition splits (`czF`/`czB` vs `cxL`/`cxR`) with the primary approach-stair and portal axis so doorways never open onto partition edges or blind walls.
+- **Runtime Fauna Spawn Sockets Instead of Baked Animals (`userData.faunaSockets`)**:
+  - Never bake static animal meshes (`kits/fauna` `cls: 'life'` or primitive box/ball livestock) into settlement pens, byres, corrals, or carts; emit `userData.faunaSockets` (`{ species, x, y, z, ry }`) so settlements spawn live `KratorFauna` actors at runtime.

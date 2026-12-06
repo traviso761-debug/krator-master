@@ -175,25 +175,8 @@ function dnRingWall(x,y,z,r,h,gapRy,gapW,item,c,t){t=t||1.0;const n=Math.round(T
   if(k%Math.round(n/8)===0)dnDrum(item==='vStone'?'dStoneDrumB':'dEarthDrumB',p[0],y,p[1],t*1.3,h+.4,c);}
  for(const s of[-1,1]){const p=dnOnRing(x,z,r,gapRy+s*ga);vB(item,p[0],y,p[1],1.6,h+1.2,t+.9,gapRy+s*ga,c);}}
 
-// ---------------------------------------------------------------- people
-// Green-skinned townsfolk (the photosynthesis mod is near-universal).
-function dnFolk(x,z,n,spread,y){y=y||0;for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread);kput('figB',[px,y,pz],qEuler(0,rng()*TAU,0),1,dCol(DPAL.robe));kput('figH',[px,y,pz],null,1,dCol(DPAL.skin));}}
-// A priest: white robe, gold head-dress, a staff.
-function dnPriest(x,y,z,ry){kput('figB',[x,y,z],qEuler(0,ry,0),[1.05,1.1,1.05],dCol(DPAL.priest));kput('figH',[x,y,z],null,[1,1.1,1],dCol(DPAL.skin));vB('dGilt',x,y+1.72,z,.42,.14,.42,ry);
- const p=loc(x,z,.4,0,ry);vPst('vPost',p[0],y,p[1],.03,2.3,vC(0x5a4632));vBall('dGiltBall',p[0],y+2.35,p[1],.1);}
-// A Giant of Dalab: 3.8 m, green, two or four arms, spear. Caste guards for the priests (arms=4) or the city watch (2).
-function dnGiant(x,y,z,ry,arms,o){o=o||{};const skin=o.skin||dCol(DPAL.skin,.8);const S=o.s||2.3;
- kput('figB',[x,y,z],qEuler(0,ry,0),[S,S*1.08,S],skin);kput('figH',[x,y,z],null,[S*1.05,S*1.08,S*1.05],skin.clone().multiplyScalar(1.1));
- vB('vTarpB',x,y+S*.66,z,S*.55,S*.42,S*.5,ry,dCol(DPAL.red));                                            // loincloth
- vB('dGilt',x,y+1.62*S*1.08+.02,z,S*.32,.1,S*.32,ry);                                                     // gold circlet
- // arms: the figure cylinder rolled past the vertical so it hangs from the shoulder, splayed a little; the lower
- // pair of a four-armed guard reaches forward
- const arm=(lx,ly,tilt,roll)=>{const p=loc(x,z,lx,0,ry);kput('figB',[p[0],y+ly,p[1]],vQ(ry,tilt,roll),[S*.26,S*.62,S*.26],skin);};
- const hand=(lx,ly,lz)=>{const p=loc(x,z,lx,lz,ry);kput('figH',[p[0],y+ly-1.62*S*.16,p[1]],null,[S*.16,S*.16,S*.16],skin);};
- arm(-S*.30,S*1.42,0,Math.PI-.28);arm(S*.30,S*1.42,0,-(Math.PI-.28));hand(-S*.47,S*.82,0);hand(S*.47,S*.82,0);
- if(arms>=4){arm(-S*.30,S*1.18,-1.2,Math.PI-.5);arm(S*.30,S*1.18,-1.2,-(Math.PI-.5));hand(-S*.58,S*.98,S*.55);hand(S*.58,S*.98,S*.55);}
- if(o.spear!==false){const p=loc(x,z,S*.5,S*.18,ry);vPst('vPost',p[0],y,p[1],.045,S*2.3,vC(0x4a3a2a));kput('vConeI',[p[0],y+S*2.3,p[1]],null,[.14,.6,.14],vC(0x3a3a3a));}
- if(o.shield){const p=loc(x,z,-S*.5,S*.1,ry);kput('vStone',[p[0],y+S*1.0,p[1]],vQ(ry,0,0),[S*.6,S*.8,.08],dCol(DPAL.red));}}
+// ---------------------------------------------------------------- RNG skip helper (replaces removed baked folk/fauna)
+function dnSkipRng(n){for(let i=0;i<n;i++)rng();}
 
 // ---------------------------------------------------------------- furniture
 // Market stall: counter, four posts, a thatch or cloth shed roof, goods.
@@ -207,7 +190,7 @@ function dnStall(x,z,ry,o){o=o||{};const wood=dCol(DPAL.woodGrey);const W=3.2,D=
  else if(kind===1)for(let k=0;k<4;k++)vPst('vClayPot',g[0]-1.1+k*.72,.92,g[1],.2,.45,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));
  else if(kind===2)vnSacks(g[0],.92,g[1],3);
  else for(let k=0;k<3;k++)kput('vClothB',[g[0]-.8+k*.8,1.0,g[1]],null,[.6,.25,.5],dCol(DPAL.robe));
- if(o.folk!==false)dnFolk(x,z,1,.4);}
+ if(o.folk!==false)dnSkipRng(5);}
 // Raised granary basket on stilts: a stave drum under a thatch cone, a ladder.
 function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=o.fl||1.6;
  for(let k=0;k<6;k++){const a=k/6*TAU;vPst('vPostB',x+Math.cos(a)*r*.8,y-.2,z+Math.sin(a)*r*.8,.14,FL+.2,wood);vB('vStone',x+Math.cos(a)*r*.8,y+FL-.1,z+Math.sin(a)*r*.8,.6,.1,.6,0,vC(0x9a8a78));}   // rat guards
@@ -220,21 +203,3 @@ function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=
 function dnJar(x,y,z,r){vPst('vClayPot',x,y,z,r,r*2.2,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));vBall('vGourd',x,y+r*2.2,z,r*.7,vC(0x6a4a30),r*.3);}
 function dnWoodpile(x,y,z,ry,L){for(let k=0;k<3;k++)for(let j=0;j<4-k;j++){const p=loc(x,z,0,-.45+j*.3+k*.15,ry);kput('vPost',[p[0],y+.15+k*.28,p[1]],vQ(ry,0,Math.PI/2),[.14,L,.14],dCol(DPAL.wood));}}
 // Live-oak vault trees are the biome's job; the kit has none.
-
-// ---------------------------------------------------------------- fauna (round 6)
-// A registry of animal builders so a ranch, a farm or the life layer can ask for a kind by name and get whatever
-// model the kit has for it today: DFAUNA.def('lizard',fn). fn(x,y,z,ry,s,opt) builds in the local frame, standing
-// on y, facing ry, at scale s (1 = the species' normal size). Monsters register the same way when they exist.
-const DFAUNA={defs:{},def(k,fn,meta){DFAUNA.defs[k]={fn,meta:meta||{}};},kinds:()=>Object.keys(DFAUNA.defs)};
-function dnAnimal(kind,x,y,z,ry,s,opt){const D=DFAUNA.defs[kind];if(!D){reportErr('dnAnimal: no such kind '+kind);return;}D.fn(x,y,z,ry||0,s==null?1:s,opt||{});}
-// the Dalab lizard: a fat-bodied, striped ground lizard the farms keep for meat and hide — 2.4 m nose to tail at s=1
-DFAUNA.def('lizard',function(x,y,z,ry,s,opt){const hide=opt.c||dCol([0x6a8a3a,0x7a9a44,0x8a8a3a,0x5f7f36,0x9a8a4a]),st=dCol([0xd8a838,0xa8382a,0x3f9a88]);const L=(lx,lz)=>loc(x,z,lx,lz,ry);
- const B=.62*s;const b=L(0,0);kput('dHideBall',[b[0],y+B*.55,b[1]],vQ(ry,0,0),[B*.75,B*.55,B*1.2],hide);                                  // body
- for(let k=0;k<4;k++){const p=L(0,-B*.6+k*B*.4);kput('dHideBox',[p[0],y+B*1.05,p[1]],vQ(ry,0,0),[B*.7,B*.08,B*.14],st);}          // stripes
- const t1=L(0,-B*1.4),t2=L(0,-B*2.6);kput('dHideCone',[t1[0],y+B*.5,t1[1]],vQ(ry+Math.PI,Math.PI/2,0),[B*.4,B*1.3,B*.4],hide);   // tail
- kput('dHideCone',[t2[0],y+B*.4,t2[1]],vQ(ry+Math.PI,Math.PI/2,0),[B*.2,B*1.2,B*.2],hide.clone().multiplyScalar(.9));
- const hd=L(0,B*1.35);kput('dHideBall',[hd[0],y+B*.62,hd[1]],vQ(ry,0,0),[B*.42,B*.34,B*.6],hide);                                 // head
- for(const sd of[-1,1]){const e=L(sd*B*.3,B*1.5);vBall('vBall',e[0],y+B*.78,e[1],B*.07,vC(0x1a1a10));}                          // eyes
- for(const sd of[-1,1])for(const lz of[-B*.7,B*.7]){const p=L(sd*B*.85,lz);kput('dHideBox',[p[0],y+B*.28,p[1]],vQ(ry,0,sd*.9),[B*.16,B*.7,B*.16],hide);const f=L(sd*B*1.1,lz+B*.1);kput('dHideBox',[f[0],y+B*.05,f[1]],vQ(ry,0,0),[B*.34,B*.1,B*.3],hide.clone().multiplyScalar(.85));}   // legs, feet
- if(opt.frill){for(let k=0;k<5;k++){const p=L(0,B*.9-k*B*.12);kput('dHideCone',[p[0],y+B*.9,p[1]],null,[B*.06,B*.35,B*.06],st);}}},
- {name:'Dalab lizard',size:2.4,tags:{type:['livestock']}});

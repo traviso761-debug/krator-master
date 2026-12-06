@@ -20,7 +20,7 @@ function buildXaBarge(G,o){reseed(32851+(o.v|0));const V=xV(o),L=22,W=6.5,gold=x
  // oars, lanterns, the folk of the barge
  for(const s of[-1,1])for(let k=0;k<6;k++){const z=-8+k*3;xnMember('vWood',[s*(W/2),1.0,z],[s*(W/2+4),-.2,z+.4],.12,.08,[0,0,1],xC(0xa87848));}
  for(const s of[-1,1])for(const z of[-5.5,5.5]){vPst('vPost',s*(W/2-.4),.8,z,.05,2.4,xC(0x5a4632));kput('vBarrel',[s*(W/2-.4),3.1,z],qEuler(Math.PI,0,0),[.3,.5,.3],xC(0xd8b070));if(lit)vBall('vBulb',s*(W/2-.4),2.75,z,.07);}
- vnFolk(0,-6,3,1.5);vnFolk(0,7,2,1);}
+ }
 XA.def({key:'xa_barge',name:"Sultan's pleasure barge",family:'The Sultan',tags:{type:['civic'],wealth:'civic',lit:true},w:36,d:14,h:8,fw:8,fd:24,build:buildXaBarge});
 
 // ---------------------------------------------------------------- the quay, the boat shed, the warehouse
@@ -34,7 +34,7 @@ function buildXaQuay(G,o){reseed(32861+(o.v|0));const V=xV(o),L=V===2?32:24,ston
  for(let k=0;k<4;k++)vnBarrel(-L/2+8+k*1.1,1.1,-1.8,.34,.9,xC(0x8a6a48));vnSacks(2,1.1,-1.5,5);vnCrate(6,1.1,-1.2,1.1,.3);vnCrate(6,2.0,-1.2,.9,.5);
  for(let k=0;k<3;k++)xnXQBoat(-L/2+5+k*7,5.5,rr(-.15,.15),rr(4.5,6.5));
  if(V===1){vnAwning(4,3.2,-1,0,6,2.4,xC(xPick([0xa8382a,0x2f7a4a,0xe8a030])));}
- vnFolk(0,-1,4,4);}
+ }
 XA.def({key:'xa_quay',name:'Quay',family:'Dockyard',tags:{type:['infrastructure','industry'],wealth:'poor',lit:false},w:34,d:16,h:8,fw:24,fd:7,build:buildXaQuay});
 function buildXaBoatshed(G,o){reseed(32871+(o.v|0));const V=xV(o),W=12,D=14,tim=xC(xPick(XPAL.timber)),timD=xC(0x5a4632),stone=xC(xPick(XPAL.stone));
  vnReg('Boat shed',0,0,7.5,7);
@@ -44,7 +44,7 @@ function buildXaBoatshed(G,o){reseed(32871+(o.v|0));const V=xV(o),W=12,D=14,tim=
  vB('xWaterB',0,-.02,1,W-2.6,.16,D-2,0,xC(XPAL.water));for(const x of[-2.8,2.8])xnXQBoat(x,0,0,rr(5,6.5));
  vB('vWood',0,.8,-D/2+2,W-2.4,.12,2,0,tim);vnBarrel(-3,.9,-D/2+2,.3,.8,xC(0x8a6a48));vnCrate(3,.9,-D/2+2,.9,.4);
  for(let k=0;k<3;k++)vB('vWood',W/2+.3,1.0+k*1.1,-D/2+3,.1,.08,4,0,timD);kput('xLeaf',[W/2+.3,2.2,-D/2+3],null,[.3,1.2,3.6],xC(0x8a7a48));   // nets drying
- vnFolk(0,D/2+2,2,1.5);}
+ }
 XA.def({key:'xa_boatshed',name:'Boat shed',family:'Dockyard',tags:{type:['industry'],wealth:'poor',lit:false},w:18,d:20,h:9,fw:13,fd:15,build:buildXaBoatshed});
 function buildXaWarehouse(G,o){reseed(32881+(o.v|0));const V=xV(o),W=V===2?26:20,D=12,H=6,stone=xC(xPick(XPAL.stone)),tim=xC(xPick(XPAL.timber)),timD=xC(0x5a4632),lit=xLit();
  vnReg('Warehouse',0,0,W/2+2,H+5);
@@ -54,7 +54,7 @@ function buildXaWarehouse(G,o){reseed(32881+(o.v|0));const V=xV(o),W=V===2?26:20
  vnGableRoof(0,.4+H,0,W+1.2,D+1.2,3.2,0,'xGableT',xC(0xb8563a),.7);vB('vWood',0,.4,D/2+1.2,W,.9,2.4,0,tim);for(let k=0;k<Math.round(W/3);k++)vPst('vPost',-W/2+1.5+k*3,0,D/2+2.4,.12,1.3,timD);   // the loading platform
  vnSacks(-W/2+4,1.3,D/2+1.2,5);vnCrate(W/2-4,1.3,D/2+1.2,1.1,.2);vnBarrel(0,1.3,D/2+1.2,.36,.9,xC(0x8a6a48));vnBarrel(1,1.3,D/2+1.2,.36,.9,xC(0x8a6a48));
  for(let k=0;k<4;k++)xnXNSpiceCone(-W/2+6+k*1.1,1.3,D/2+1.6,.32,xC(XSPICES[k*2+1]));   // spice sacks out for the tally
- vnFolk(0,D/2+5,3,3);}
+ }
 XA.def({key:'xa_warehouse',name:'Warehouse',family:'Dockyard',tags:{type:['industry','market/shop'],wealth:'poor',lit:false},w:30,d:20,h:11,fw:21,fd:13,build:buildXaWarehouse});
 
 // ---------------------------------------------------------------- the lighthouse: an octagonal stone tower on a rock, a gallery, a lantern, a turning beam
@@ -74,7 +74,7 @@ function buildXaLighthouse(G,o){reseed(32891+(o.v|0));const V=xV(o),H=V===2?20:2
   const beam=new THREE.Group();beam.position.set(0,YG+2.3,0);for(const s of[0,Math.PI]){const g=new THREE.ConeGeometry(9,140,14,1,true);g.rotateX(-Math.PI/2);g.translate(0,0,70);
    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff4d0,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,fog:false}));m.rotation.y=s;m.userData.probeSkip=true;beam.add(m);}
   beam.userData.probeSkip=true;G.add(beam);const rate=.5;FRAME_HOOKS.push(dt=>{beam.rotation.y+=dt*rate;});}
- vnFolk(0,6,1,1);}
+ }
 XA.def({key:'xa_lighthouse',name:'Lighthouse',family:'Dockyard',tags:{type:['infrastructure','civic'],wealth:'civic',lit:true,landmark:true},w:16,d:16,h:36,fw:9,fd:9,build:buildXaLighthouse});
 
 // ---------------------------------------------------------------- the garden teahouse: on a double rill plot (16 m), the water runs through under it
@@ -90,7 +90,7 @@ function buildXaTeahouse(G,o){reseed(32901+(o.v|0));const V=xV(o),stone=xC(xPick
   vPst('xDrumS',s*3.6,.85,z,.12,.4,xC(0xd8b070));vPst('xGold',s*3.6,1.25,z,.05,.2,gold);}
  for(const s of[-1,1])for(const z of[-3.5,3.5]){vBeam([s*3.6,3.7,z],[s*3.6,3.1,z],.012,xC(0x2e2a26),'vRope');kput('vBarrel',[s*3.6,2.8,z],qEuler(Math.PI,0,0),[.28,.5,.28],xC(0xd8b070));if(lit)vBall('vBulb',s*3.6,2.55,z,.07);}
  for(const s of[[-1,-1],[-1,1],[1,-1],[1,1]])xnXPPot(s[0]*7,0,s[1]*7,.34,XGP.turq);for(const s of[-1,1])xnTree(s*6.2,-6.2,3.6);   // the shade trees inside the 16 m tile (their crowns fitted to it)
- vnFolk(-3.6,0,3,2);vnFolk(3.6,0,2,2);}
+ {}}
 XA.def({key:'xa_teahouse',name:'Teahouse',family:'Garden tiles',tags:{type:['tavern/inn'],wealth:'middle',lit:true},w:16,d:16,h:8,fw:16,fd:16,snap:8,build:buildXaTeahouse});
 
 // ---------------------------------------------------------------- the prison, cut into the cliff
@@ -104,7 +104,7 @@ function buildXaPrison(G,o){reseed(32911+(o.v|0));const V=xV(o),W=26,H=16,rock=x
  vB('vStone',0,0,-1.1,4.6,5.2,.4,0,stone);kput('xArcDark',[0,.6,-.85],null,[3,3.8,.2]);for(let b=0;b<7;b++)vPst('vPipe',-1.3+b*.43,.6,-.8,.04,3.4,iron);for(let b=0;b<4;b++)vB('vIron',0,1.2+b*.8,-.8,3,.06,.06,0,iron);
  vB('vStone',0,H-.6,-1.5,W-2,.6,4,0,stone);xnCrenel(0,H,-1.5,W-2,4,0,1.0,stone,{item:'vStone'});for(const s of[-1,1]){vPst('xDrumS',s*(W/2-1.8),H-.6,-1.5,.6,.9,iron);if(lit)vBall('vBulb',s*(W/2-1.8),H+.5,-1.5,.2);}
  for(const s of[-1,1]){vB('vStone',s*(W/2+1),0,-2,2.4,H+2,4,0,stone.clone().multiplyScalar(.85));kput('xConeW',[s*(W/2+1),H+2,-2],null,[1.6,2.4,1.6],stone);}   // the two flanking turrets
- for(const s of[-1,1])xnXGSpears(s*3,3.5,0,3);vnFolk(0,4,3,2);}
+ for(const s of[-1,1])xnXGSpears(s*3,3.5,0,3);}
 XA.def({key:'xa_prison',name:'The prison',family:'Military',tags:{type:['military','civic'],wealth:'civic',lit:true,landmark:true},w:40,d:30,h:26,fw:36,fd:14,build:buildXaPrison});
 
 // ---------------------------------------------------------------- the Caves of Ice (round 9c): a small ice cavern
@@ -141,7 +141,7 @@ function buildXaIceCave(G,o){reseed(32921+(o.v|0));const V=xV(o),rock=xC(xPick([
  for(const sg of[-1,1])for(const th of[.2,.4,.6,.8,1,1.2]){const ph=Math.PI/2+sg*GAP;kput('xConeW',[-Math.cos(ph)*Math.sin(th)*RX,RY*Math.cos(th),Math.sin(ph)*Math.sin(th)*RZ],qEuler(Math.PI,0,0),[rr(.18,.3),rr(.5,1.4),rr(.18,.3)],ice);}
  for(let k=0;k<10;k++){const a=rr(-1.2,1.2)+Math.PI/2,r=rr(RZ+1,RZ+5);kput('xBoulder',[Math.cos(a)*r*.9,rr(-.5,.5),Math.sin(a)*r],qEuler(rng(),rng(),0),[rr(1.5,3.5),rr(1,2.5),rr(1.5,3)],rock.clone().multiplyScalar(rr(.85,1.05)));}
  if(V!==2)for(const s of[-1,1]){vPst('xColS',s*6.4,0,zm+3,.5,4,xC(xPick(XPAL.stone)));kput('xBulbT',[s*6.4,4,zm+3],null,[.8,1,.8],xC(xPick(XPAL.tile)));}
- vnFolk(0,3,2,2);}
+ }
 XA.def({key:'xa_ice_cave',name:'The Caves of Ice',family:'Sacred',tags:{type:['religious','infrastructure'],wealth:'civic',lit:false,landmark:true},w:30,d:32,h:12,fw:24,fd:26,build:buildXaIceCave});
 
 // ---------------------------------------------------------------- the palace gate: a mosaic iwan between two gilt-roofed drums, the Sultan's crest over the arch
@@ -172,7 +172,7 @@ function buildXaPalaceGate(G,o){reseed(32931+(o.v|0));const V=xV(o),W=22,D=10,H=
   for(let k=0;k<nSt;k++)vB('vStone',4.4-k*tr,.6,-D/2-1.1,tr+.02,rise*(k+1)/nSt,1.8,0,stone);
   vB('vStone',4.4-run/2,.6,-D/2-2.1,run,.75,.24,0,stone);
   vnDoor(-4.6,.6+rise,-D/2+.02,Math.PI,1.1,2.0,'vStone',stone,timD,false);}
- for(const s of[-1,1])xnXGSpears(s*7,D/2+2,0,3);vnFolk(0,D/2+5,3,3);}
+ for(const s of[-1,1])xnXGSpears(s*7,D/2+2,0,3);}
 XA.def({key:'xa_palace_gate',name:'Palace gate',family:'Military',tags:{type:['military','civic'],wealth:'civic',lit:true,landmark:true},w:30,d:22,h:26,fw:24,fd:12,build:buildXaPalaceGate});
 
 // ---------------------------------------------------------------- the Pleasure Dome of the Bay: the biome's ruin on the island made whole and clad in the Xanadu manner
@@ -194,7 +194,7 @@ function buildXaPleasureDomeBay(G,o){reseed(32941+(o.v|0));const V=xV(o),R=22,li
  xnFlight(0,0,R+7+.9,0,8,2.0,'vStone',stone);
  for(let k=0;k<10;k++){const a=k/10*TAU+.3;xnXPPot(Math.cos(a)*(R-4),y0,Math.sin(a)*(R-4),.4,XGP.turq);}for(let k=0;k<6;k++){const a=k/6*TAU;xnTree(Math.cos(a)*(R+9),Math.sin(a)*(R+9),rr(3.5,5));}
  if(lit)for(let k=0;k<8;k++){const a=k/8*TAU+.2;vnLampPost(Math.cos(a)*(R+4.5),0,Math.sin(a)*(R+4.5),3.4);}
- xnXTQuay(0,R+12,24,8);xnSub('xa_barge',0,0,R+22,Math.PI/2,{v:V});vnFolk(0,R+9,4,4);}
+ xnXTQuay(0,R+12,24,8);xnSub('xa_barge',0,0,R+22,Math.PI/2,{v:V});}
 XA.def({key:'xa_pleasure_dome_bay',name:'Pleasure Dome of the Bay',family:'The Sultan',tags:{type:['civic'],wealth:'civic',lit:true,landmark:true},w:76,d:90,h:44,fw:56,fd:56,eye:[6,44,0,10],build:buildXaPleasureDomeBay});
 
 // ---------------------------------------------------------------- a street bridge over the stream (round 9c): the deck's top at

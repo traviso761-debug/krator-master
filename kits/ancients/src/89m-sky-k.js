@@ -95,8 +95,7 @@ function buildSkyK(scene,gx,gz,d){reseed(9780+d);KOFF=[gx,0,gz];const SM=skyShar
  const sub=(parent,pos,rot,fn)=>{const Q=new THREE.Group();Q.position.set(pos[0],pos[1],pos[2]);if(rot)Q.rotation.copy(rot);parent.add(Q);Q.updateMatrix();
   const prev=KXF;KXF=prev?{m:prev.m.clone().multiply(Q.matrix),q:prev.q.clone().multiply(Q.quaternion)}:{m:Q.matrix.clone(),q:Q.quaternion.clone()};
   try{fn(Q);}finally{KXF=prev;}return Q;};
- const people=(cx,cz,n,sp,y)=>{for(let i=0;i<n;i++){const x=cx+rr(-sp,sp),z=cz+rr(-sp,sp);const c=new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5));
-  kput('figB',[x,y,z],qEuler(0,rng()*TAU,0),1,c);kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));}};
+ const people=(cx,cz,n)=>{for(let i=0;i<n*6;i++)rng();};
 
  // ============================================================ PODIUM
  {const disc=new THREE.CircleGeometry(PR,96);disc.rotateX(-Math.PI/2);const uv=disc.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*PR/4,uv.getY(i)*PR/4);

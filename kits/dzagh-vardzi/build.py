@@ -73,9 +73,8 @@ import engine as kengine                          # noqa: E402
 CORE_HOST = khost.SHELL + kengine.HOST
 VENDORED = {}
 FURN_CULTURES = ['generic', 'generic-goods', 'jobs', 'arms', 'scrap']
-FAUNA_GROUPS = ['farm', 'livestock']
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna')
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
+BUNDLE_GLOBALS = ('KratorFurniture',)
 SIDE = None if '--inline-packs' in sys.argv else {}
 
 
@@ -142,12 +141,9 @@ def furn_bundle():
 
 
 def virtual_bodies():
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import fauna_bundle
     return {
         '26-matlib-pack.js': matlib_pack(),
         '38-furniture-bundle.js': furn_bundle(),
-        '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS),
     }
 
 

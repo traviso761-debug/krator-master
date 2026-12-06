@@ -68,7 +68,7 @@ function buildXaStampMill(G,o){reseed(34851+(o.v|0));const V=xV(o),earth=xC(xPic
  /* the amalgam shed: a small rubble room by the tables, the clean-up done under lock; the retort's chimney */
  const hk=xnWall(5.2,0,8.6,4.2,2.6,3.4,0,rub,'stone');xnFlatRoof(5.2,2.6,8.6,4.2*hk,3.4*hk,0,rub,{parapet:.3});
  vnDoor(5.2,0,10.3,0,.9,1.9,'vWood',tim,timD,false);vPst('vPipe',6.6,2.6,7.8,.14,2.2,iron);
- xnFolk(-1,0,2.0,4,4);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_stamp_mill',name:'Stamp mill',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:24,d:22,h:13,fw:22,fd:20,nv:2,build:buildXaStampMill});
 
 /* ---------------------------------------------------------------- the sorting shed: 30 x 11, long along x, open on every side */
@@ -97,5 +97,5 @@ function buildXaSortingShed(G,o){reseed(34861+(o.v|0));const V=xV(o),earth=xC(xP
  xwHeap(-3,-D/2-1.1,6.0,.8,.8,potch.clone().multiplyScalar(.94),12);xwHeap(7,-D/2-1.1,3.2,.8,.6,potch,8);
  vB('vWood',-L/2-.8,.3,2.0,.7,.35,1.4,0,timD);kput('vHoop',[-L/2-.8,.25,2.9],qEuler(0,Math.PI/2,0),[.25,.25,1],iron);
  xwFlags([-L/2,H+1.7,0],[L/2,H+1.7,0],14);
- xnFolk(0,0,0,6,L/2-2);}
+ xnSkipRng((6)*4);}
 XA.def({key:'xa_sorting_shed',name:'Sorting shed',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:30,d:11,h:5.5,fw:28,fd:9,nv:2,build:buildXaSortingShed});

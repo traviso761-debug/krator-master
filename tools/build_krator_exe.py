@@ -81,6 +81,7 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--jobs": ("res://character_lab.tscn", ["--tab=trade"], "Jobs, Hero Stations & Caravan Trade Lab (Tab 5)"),
     "--look": ("res://look_lab.tscn", [], "Material, Bevel & Weathering Look Lab"),
     "--kits": ("res://kits_inspector.tscn", [], "Building Kits & Interior Lighting Inspector"),
+    "--modular": ("res://gallery.tscn", ["--section=modular"], "Modular Building & Catacomb Showcases"),
     "--objects": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--vehicles": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--biomes": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),

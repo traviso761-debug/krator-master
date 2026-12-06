@@ -30,7 +30,7 @@ defBuilding({key:'ie-butcher',name:"Butcher's and smokehouse (Kautoa)",seed:6311
  note:'the butcher\'s: pork, buffalo and turtle cut on the block in an open shed under a skirt and short tower of thatch, the meat sold from its rail, fish and meat smoked over a trench behind',
  build(o){ieShed({w:7,d:5,plat:.2,platMk:'earth',postH:2.4,carved:true,walls:{back:'bamboo'},roof:{skirtH:1.3,towerH:4.2,towerS:.36,topSx:.2,patch:.2,finial:'none'}});
   isFurn([['islander_common_counter',0,.2,2.0,PI],['generic_cured_meat',-1.6,.2,1.8,0],['generic_roast',1.6,.2,1.8,0],['generic_hanging_larder',-2.6,.2,-2,0],['islander_common_workbench',2.4,.2,-1.8,0],['generic_fish',0,.2,-1.7,0]]);
-  isNoCut(()=>{isSmokeRack(0,-5.6,0,6);isPen(5.6,3,3.6,3.2,{});});place('pig',5.4,2.8,.6,{sub:'east'});door(0,.2,2.6,0,3);}});
+  isNoCut(()=>{isSmokeRack(0,-5.6,0,6);isPen(5.6,3,3.6,3.2,{});});svFaunaSocket('pig',5.4,0,2.8,.6,{sub:'east'});door(0,.2,2.6,0,3);}});
 /* ---------------------------------------------------------------- the tannery and tapa house */
 defBuilding({key:'ie-tannery',name:'Tannery and tapa house (Kautoa)',seed:6312,cut:true,w:17,d:15,h:10.5,budget:110000,
  tags:{types:['industry'],wealth:'poor',style:'east',role:'tanner',job:'tanning'},
@@ -96,10 +96,10 @@ defBuilding({key:'ie-saltworks',name:'Salt works (Kautoa)',seed:6319,cut:true,w:
 defBuilding({key:'ie-pens',name:'Stock pens (Kautoa)',seed:6320,cut:true,w:16,d:13,h:7,budget:80000,
  tags:{types:['farm'],wealth:'poor',style:'east',role:'swineherd',job:'herding'},
  note:'the swineherds\' and fowlers\' pens: a pig sty in a coral-walled yard, a hen house on stilts under a little peak, a duck pond, the keepers\' shelter',
- build(o){isPen(-4,-1.4,6,6,{});place('pig',-4.4,-2,.4,{sub:'east'});place('pig',-3,-.4,2.2,{sub:'east'});
+ build(o){isPen(-4,-1.4,6,6,{});svFaunaSocket('pig',-4.4,0,-2,.4,{sub:'east'});svFaunaSocket('pig',-3,0,-.4,2.2,{sub:'east'});
   W(3.4,0,-2.4,0,()=>{isPiles(isSpan(-1,1,2),isSpan(-.8,.8,2),1.2,{r:.08,mk:'bamboo',col:P('bamboo'),beams:false});isDeck(2.4,2,1.2,{col:P('planks'),beam:false});
    box('mat',0,1.2,0,2.2,1.2,1.8,P('bamboo'));isHip({hw:1.5,hd:1.3,eaveY:2.4,topY:4.6,topS:.16,topS2:.05,mk:'thatchR',col:P('thatchE'),th:.14});isLogLadder(0,1.0,0,1.2);});
-  W(4,0,3.2,0,()=>{ellip('water',0,0,0,2.2,.05,1.5,0x4a6a5a,0,14);isPen(0,0,6,4.4,{});});place('duck',3.6,2.8,.4,{sub:'east'});place('hen',2.4,-.6,1,{sub:'east'});
+  W(4,0,3.2,0,()=>{ellip('water',0,0,0,2.2,.05,1.5,0x4a6a5a,0,14);isPen(0,0,6,4.4,{});});svFaunaSocket('duck',3.6,0,2.8,.4,{sub:'east'});svFaunaSocket('hen',2.4,0,-.6,1,{sub:'east'});
   W(-4,0,4.6,0,()=>{ieShed({w:2.6,d:2,postH:1.9,walls:{back:'mat'},roof:{skirtH:.7,towerH:1.6,towerS:.44,topSx:.3,patch:.4,finial:'none'}});
    isFurn([['generic_poor_bed',0,0,-.5,0],['generic_poor_stool',.8,0,.3,0],['generic_eggs',-.9,0,.4,0],['generic_basket',-.4,0,.6,0]]);});door(-4,0,5.6,0,2);}});
 defBuilding({key:'ie-byre',name:'Buffalo byre (Kautoa)',seed:6321,cut:true,w:16,d:12,h:10,budget:90000,
@@ -107,7 +107,7 @@ defBuilding({key:'ie-byre',name:'Buffalo byre (Kautoa)',seed:6321,cut:true,w:16,
  note:'the water buffalo\'s byre: a long open shed under a skirt with two short towers, hay racks and troughs, the milking stools and jars, a wallow beside it',
  build(o){ieShed({w:9,d:5,plat:.15,platMk:'earth',postH:2.4,roof:{skirtH:1.2,towerH:3.2,towerS:.24,topSx:.18,towers:[[-2.4,0,1],[2.4,0,1]],finial:'horns'}});
   isFurn([['generic_trade_hayrack',-3,.15,-2,0],['generic_trade_trough',0,.15,-2,0],['generic_trade_hayrack',3,.15,-2,0],['generic_dairy',3.6,.15,1.6,0],['generic_churn',2.6,.15,1.8,0],['generic_poor_stool',1.6,.15,1.4,0]]);
-  place('buffalo',-2,.4,PI/2,{sub:'east'});isNoCut(()=>{ellip('earth',-5.6,0,4.2,2.0,.06,1.4,0x4a3a2a,0,12);ellip('water',-5.6,.03,4.2,1.5,.04,1,0x5a5a48,0,12);});door(0,.15,2.6,0,3);}});
+  svFaunaSocket('water-buffalo',-2,0,.4,PI/2,{sub:'east'});isNoCut(()=>{ellip('earth',-5.6,0,4.2,2.0,.06,1.4,0x4a3a2a,0,12);ellip('water',-5.6,.03,4.2,1.5,.04,1,0x5a5a48,0,12);});door(0,.15,2.6,0,3);}});
 /* ---------------------------------------------------------------- the envoys' compound (Kautoa only: the kingdom receives embassies) */
 defBuilding({key:'ie-envoy',name:"Envoys' compound (Kautoa)",seed:6025,cut:true,w:32,d:28,h:16,budget:260000,
  tags:{types:['civic','dwelling-multi'],wealth:'rich',style:'east',role:'embassy'},

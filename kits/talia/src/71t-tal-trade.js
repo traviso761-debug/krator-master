@@ -132,7 +132,7 @@ function buildTalCaravanserai(G,o){reseed(9521+(o.v|0));const W=36,D=30,R=5,H1=3
  for(const x of[-9,-5,-1,3,7]){vB('vWood',x,Y0,-ID/2+.5,1.8,.5,.6,0,wood);for(let k=0;k<3;k++)kput('vSack',[x+rr(-.7,.7),Y0+.22,-ID/2+1.2+rr(-.2,.3)],null,[.4,.26,.36],straw);}
  for(const z of[-5,0,5])for(const s of[-1,1])vB('vWood',s*(IW/2-.5),Y0,z,.6,.5,1.8,0,wood);
  vPst('vPostS',0,Y0,0,1.2,1.0,st);kput('taRing',[0,Y0+1.0,0],null,[1.2,1.2,1.3],or);for(const s of[-1,1])vPst('vPost',s*1.0,Y0+.8,0,.08,2.0,wood);vB('vWood',0,Y0+2.7,0,2.3,.12,.12,0,wood);
- vPst('vPostB',5,Y0,-3,.16,4.6,vC(0x8a7a5a));for(let k=0;k<6;k++){const a=k*TAU/6;kput('vLeaf',[5+Math.sin(a)*.9,Y0+4.4,-3+Math.cos(a)*.9],vQ(a,0,0),[1.6,.3,.7],vC(vPick([0x4e7a3a,0x5a8a44])));}
+ for(let k=0;k<6;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('palm',5,Y0,-3,0,{h:4.6});
  vnPaving(0,Y0+.04,0,IW-2*WK-1,ID-2*WK-1,0,st,36);vnPaving(0,.04,D/2+1.3,10,1.8,0,st,8);}
 
 // Agora stoa: the market's stoa: a long two-storey colonnade (Doric below, Ionic above) on three steps before a row of
@@ -249,7 +249,7 @@ function buildTalBath(G,o){reseed(9561+(o.v|0));const HW=14,HD=14,H=7,Y0=.8,Z0=-
  for(const s of[-1,1]){for(let k=0;k<4;k++)tanColumn(s*CX,DY,PZ-6.0+k*2.6,4.2,.24,'corinthian',mb,gi);vB('taMarble',s*CX,DY+4.2,PZ-1.15,.7,.5,10.3,0,wh);
   tanKiosk(s*CX,DY,KZ,1.3,3.2,6,mb,{order:'corinthian',capC:gi,domeC:tile,ribC:gi,ribItem:'taRibGi',finial:gi,fr:.07});
   vnLampPost(s*6,DY,KZ+.6,3);vnLampPost(s*(HW/2+2.6),0,zf+1.6,3);
-  const px=s*9.4,pz=PZ-4.4;vPst('vPostB',px,DY,pz,.16,4.4,vC(0x8a7a5a));for(let k=0;k<6;k++){const a=k*TAU/6;kput('vLeaf',[px+Math.sin(a)*.9,DY+4.2,pz+Math.cos(a)*.9],vQ(a,0,0),[1.6,.3,.7],vC(vPick([0x4e7a3a,0x5a8a44])));}}
+  const px=s*9.4,pz=PZ-4.4;for(let k=0;k<6;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('palm',px,DY,pz,0,{h:4.4});}
  for(let k=0;k<7;k++)if(k!==3)tanColumn(-8.4+k*2.8,DY,KZ,4.2,.24,'corinthian',mb,gi);vB('taMarble',0,DY+4.2,KZ,2*CX-3.4,.5,.7,0,wh);
  vnStairs(0,0,KZ+.9,0,4,DY,2,'taMarble',mb);}
 
@@ -281,7 +281,7 @@ function buildTalInn(G,o){reseed(9571+(o.v|0));const W=22,D=20,R=5.5,H1=3.6,H2=3
  tanCourtGallery(0,Y0+H1+.3,0,IW,ID,H2-.3,WK,wh,or,{order:'plain',cc:cr,bay:3.0,rail:true,plain:true});
  tanWallStair(-IW/2+.3,Y0,-ID/2,0,1,H1+.3,12,1.0,wh,or);
  vPst('vPostS',1.5,Y0,-.5,.9,1.0,st);kput('taRing',[1.5,Y0+1.0,-.5],null,[.9,.9,1.3],or);
- vPst('vPostB',-2.4,Y0,1.2,.14,4.0,vC(0x8a7a5a));for(let k=0;k<6;k++){const a=k*TAU/6;kput('vLeaf',[-2.4+Math.sin(a)*.8,Y0+3.8,1.2+Math.cos(a)*.8],vQ(a,0,0),[1.4,.3,.6],vC(vPick([0x4e7a3a,0x5a8a44])));}
+ for(let k=0;k<6;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('palm',-2.4,Y0,1.2,0,{h:4.0});
  vnCrate(3.2,Y0,2.6,.8,.3,wood);vnSacks(-.5,Y0,2.8,3);vnBarrel(3.6,Y0,-2.6,.36,.9,null);
  vnPaving(0,Y0+.04,0,IW-2*WK-.8,ID-2*WK-.8,0,st,14);vnPaving(0,.04,zf+1.4,12,1.6,0,st,8);}
 

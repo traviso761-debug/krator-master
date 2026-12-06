@@ -121,7 +121,7 @@ function buildRLTavern(G,o){reseed(25601+(o.v|0));const T=RLTAV,{XH,ZH,L,S,H}=T;
   hnRLMoor(G,XH-LW/2-.25,zl0+4.4,Math.PI,{L:4.4,W:1.15,folk:1});hnRLMoor(G,XH+LW/2+.25,zl0+5,0,{L:5,W:1.25,folk:1});
   hnRLBoat(G,XH+LW/2+4.2,zl1+.4,.12,8,2,{heads:2,cabin:true,folk:2});beam('vRope',[XH+LW/2-.2,RL.WATER+.9,zl1-.3],[XH+LW/2+3.4,RL.WATER+.4,zl1-1.8],.02,.02,rope);}
  // folk: on the terrace, at the door, on the landing
- vnFolk(XH,fz+3,4,2.6);hnRLFolk(XH,0,zlm,3,2.2);vnFolk(T.XA,afz+1.6,1,.8);}
+ rlSkipRng((3)*4);}
 
 RL.def({key:'rl_tavern',name:"Reed's Local",family:'Hospitality',tags:{type:['tavern/inn'],wealth:'middle',lit:false,landmark:true},
  w:RLTAV.W,d:RLTAV.D,h:12,landing:RLTAV.LAND,build:buildRLTavern});

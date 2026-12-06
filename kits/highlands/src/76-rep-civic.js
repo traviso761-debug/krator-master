@@ -73,11 +73,8 @@ function hnRBPennant(x,y,z,ry,h,c){vPst('vPost',x,y,z,.05,h,hC(0x4a3a2a));kput('
 // weapon rack: two trestles, a rail, spears leaning on it and a few round shields. Furniture, placed from the catalog
 // (2.4 or 3.4 m); its shields drew a colour each.
 function hnRBRack(x,z,ry,L){hlRngSkip(Math.floor(L/1.2));return hnFurn('hl_rep_weapon_rack',x,0,z,ry,{v:L>2.9?1:0},0,.155);}
-// ranks of soldiers (the kit figure, in the Republic's dark red), n x m, facing +z of ry
-function hnRBRanks(x,z,ry,n,m,dx,dz,c){c=c||hC(0x7a2a22);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const p=loc(x,z,(i-(n-1)/2)*dx,(j-(m-1)/2)*dz,ry);
- kput('figB',[p[0],0,p[1]],qEuler(0,ry,0),1,c);kput('figH',[p[0],0,p[1]],null,1,hC(0xc9a17e));const g=loc(p[0],p[1],.24,.05,ry);kput('vWood',[g[0],1.2,g[1]],null,[.04,1.3,.04],hC(0x3a2a20));}}
-// a tree: trunk and a few leaf masses
-function hnRBTree(x,z,h){vPst('vPostB',x,0,z,.16,h*.55,hC(0x5a4632));for(let k=0;k<5;k++)kput('vLeaf',[x+rr(-.8,.8),h*rr(.55,.85),z+rr(-.8,.8)],null,[rr(1,1.5),rr(.9,1.3),rr(1,1.5)],hC(vPick([0x3f7a34,0x4f8a3a,0x2f6a2a])));}
+// a tree: biome-flora socket
+function hnRBTree(x,z,h){hlRngSkip(35);if(typeof kFloraSocket==='function')kFloraSocket('tree',x,0,z,0,{h:+h.toFixed(2)});}
 // lamp posts at a list of local points (electric: only under vLit): the Republic's lamp standard from the catalog
 function hnRBLamps(pts,h){if(!vLit())return;for(const [x,z] of pts)FURNISH('hl_rep_lamp_standard',x,0,z,0,{v:(h||3.4)>=3.8?1:0});}
 
@@ -154,7 +151,7 @@ function buildHlRepTemple(G,o){reseed(20701+(o.v|0));const S=1.4;
  [35,65,100,135,225,260,295,325].forEach((deg,k)=>{const a=deg*Math.PI/180,p=loc(0,0,0,23.2,a);vB('vStone',p[0],0,p[1],1.3,.25,1.3,a,ash);
   hnTotem(p[0],.25,p[1],.42,k%2?9:7.5,a,{wings:k%2?1.7:0,painted:k%2===0,hat:k%3===0});});
  vnPaving(0,0,23.4,7,3,0,ash,6);hnRBLamps([[-4.6,22.6],[4.6,22.6],[-14,19],[14,19]],3.6);
- vnFolk(3,23,3,2);vnFolk(-11,19,2,1.5);}
+ }
 
 // The timber bell-and-clock tower (after Travis's clocktower reference): an arched rubble base with a great bell,
 // three levels of braced oak framing hung with bells, clock faces on all four sides, exposed gearing, a skirt, an
@@ -232,7 +229,7 @@ function buildHlRepTownHall(G,o){reseed(20711+(o.v|0));const HX=-4,W=22,D=13,S=.
  FURNISH('hl_rep_fountain',HX+2,0,14.2,0);
  for(const s of[-1,1])hnRBFlag(HX+s*5.2,0,11.2,0,8,hC(vPick([HPAL.red,HPAL.teal])));
  hnRBLamps([[HX-3.4,11],[HX+3.4,11],[TX,TZ+5.2]],3.4);
- vnFolk(HX+2,15,4,4);}
+ }
 
 // Hospital: long two-storey ward wings round a garden court — stucco ground floor, half-timber wards above, many
 // windows — entered through a small chapel pavilion with keel gables and a green onion dome.
@@ -267,7 +264,7 @@ function buildHlRepHospital(G,o){reseed(20721+(o.v|0));const S=.6,H1=3.6,H2=3.2,
  vB('vStone',0,0,14.6,3.6,S,1.8,0,ash);vnStairs(0,0,15.5+.48,0,3,S,3,'vStone',ash);
  for(const s of[-1,1])hnTotemPost(s*1.5,S,15.2,.16,2.8,0,true);hnBracketRow(0,S+2.85,15.2,0,3.4,2,.5);vnHipRoof('hHipSc',0,S+3.45,14.5,3.4,1.8,1,0,grn,.35);
  hnForm('hFormA',0,S+3.15,13.7,0,2.2,1);
- hnRBLamps([[-3,16.5],[3,16.5]],3.2);vnFolk(0,3,3,5);vnFolk(3,17,2,1.5);}
+ hnRBLamps([[-3,16.5],[3,16.5]],3.2);}
 
 // City watch: a stone ground floor with barred cell windows and an iron-bound door, a tarred-log watch room above
 // under a steep slate gable, and a tall log lookout tower with a bell under a shingle tent.
@@ -294,10 +291,9 @@ function buildHlRepWatch(G,o){reseed(20731+(o.v|0));const BX=2.5,W=13,D=9,H1=3.8
  for(let k=0;k<4;k++){const a=k*Math.PI/2,p=loc(TX,TZ,0,2.85,a);kput('hLaceB',[p[0],FY+.5,p[1]],qEuler(0,a,0),[5.6,.95,1],red);vB('vWood',p[0],FY+2.5,p[1],6,.2,.2,a,tar);}
  vB('vWood',TX,FY+2.3,TZ,5.8,.2,.25,0,tar);hnRBBell(TX,FY+2.3,TZ,.55);
  const tip=hnTent(TX,FY+2.6,TZ,3.7,6.4,'hTentSh',sh);vPst('vIron',TX,tip-.3,TZ,.04,1.2,hC(hRBIRON));vBall('hGold',TX,tip+.3,TZ,.15,hC(HPAL.gold[0]));
- kput('figB',[TX+1.6,FY,TZ+1.8],qEuler(0,.4,0),1,hC(0x7a2a22));kput('figH',[TX+1.6,FY,TZ+1.8],null,1,hC(0xc9a17e));
  // the yard: stocks, a notice board, a rack of halberds, a lamp
  FURNISH('hl_rep_stocks',BX+8,0,6.5,0);FURNISH('hl_rep_notice_board',BX+5.3,0,D/2+1.3,0);
- hnRBRack(TX+2.8,TZ+4.2,0,2.4);hnRBLamps([[BX-3,D/2+2.5],[BX+10,3]],3.2);vnFolk(BX,D/2+3,2,2);}
+ hnRBRack(TX+2.8,TZ+4.2,0,2.4);hnRBLamps([[BX-3,D/2+2.5],[BX+10,3]],3.2);}
 
 // Theatre: a round timber playhouse — a galleried sixteen-sided drum with formline friezes and dougong under a
 // shingled ring roof, open to the sky over the yard; the stage house rises behind under a tall tent, and the
@@ -334,7 +330,7 @@ function buildHlRepTheater(G,o){reseed(20741+(o.v|0));const R=14,DH=10.5,DZ=-1.5
  const PZ=DZ+A;vB('vStone',0,0,PZ+1.7,7.6,.2,3.6,0,ash);vnDoor(0,.2,PZ,0,2,2.8,'hPaint',hC(HPAL.red),tar,false);
  for(const u of[-3.2,-1.2,1.2,3.2])hnTotemPost(u,.2,PZ+3.1,.2,3.6,0,Math.abs(u)<2);
  hnBracketRow(0,3.8,PZ+3.1,0,7.2,4,.55);hnBochka(0,4.45,PZ+1.3,4.8,7.8,2.9,Math.PI/2,'hKeelSc',roofC);hnForm('hFormT',0,4.7,PZ+3.72,0,3.4,1.5);
- hnRBLamps([[-4.6,PZ+4.3],[4.6,PZ+4.3],[-10,PZ-1],[10,PZ-1]],3.4);vnFolk(0,PZ+5.5,4,3.5);vnFolk(0,DZ+2,6,4);}
+ hnRBLamps([[-4.6,PZ+4.3],[4.6,PZ+4.3],[-10,PZ-1],[10,PZ-1]],3.4);}
 
 // Schoolhouse: a pine log school on a stone socle, a row of nalichnik windows, a kryltso porch, an open bell turret
 // on the ridge; a fenced yard with a swing, a seesaw, a slate board, benches and children.
@@ -358,8 +354,8 @@ function buildHlRepSchool(G,o){reseed(20751+(o.v|0));const W=16,D=8,S=.7,H=3.4,Z
  vnFence(0,0,2.5,25,19,0,log,2.4,1.2);vnPaving(0,0,8.5,2,6,0,hC(vPick(HPAL.ashlar)),5);
  FURNISH('hl_rep_swing',-6,0,7,0,{v:1});FURNISH('hl_rep_swing',6,0,7,0,{v:0});FURNISH('hl_rep_slate_board',3.2,0,9.6,0);   // seesaw, swing, slate board
  for(const x of[-9,9])FURNISH('hl_rep_door_bench',x,0,4.5,0,{v:2});hnRBTree(-9.5,-8,5.5);hnWoodpile(9.6,0,Z-1,Math.PI/2,4,1.4);
- for(let i=0;i<7;i++){const x=rr(-8,8),z=rr(4,10);kput('figB',[x,0,z],qEuler(0,rng()*TAU,0),.66,hC(vPick([0xc9442a,0x2f8f8a,0x3b4a8a,0xe0a030,0xe8d9b8])));kput('figH',[x,0,z],null,.66,hC(0xc9a17e));}
- vnFolk(2.4,8.6,1,.3);hnRBLamps([[-1.8,12.5],[1.8,12.5]],3);}
+ hlRngSkip(28);
+ hnRBLamps([[-1.8,12.5],[1.8,12.5]],3);}
 
 // ================================================================= MILITARY
 // Barracks: three long two-storey blocks round a drill yard — rubble ground storey, tarred-log upper storey, slate
@@ -391,7 +387,7 @@ function buildHlRepBarracks(G,o){reseed(20761+(o.v|0));const H1=3.4,H2=3,P=1.1;
  hnRBIronDoor(3,0,-4,-Math.PI/2,1.6,2.4,'vStone',ash);for(const z of[-5.6,-2.4]){vnWin(3,1.8,z,-Math.PI/2,.35,.8,'open','vStone',ash);}hnForm('hFormA',3,2.75,-4,-Math.PI/2,1.8,.6);
  // the yard: well, racks, a company at drill, lamps
  FURNISH('hl_rep_civic_well',-6,0,-4,0,{v:0});
- hnRBRack(-10.4,-7,Math.PI/2,3);hnRBRack(10.4,5,-Math.PI/2,3);hnRBRanks(-1,4,0,6,3,1.1,1.1);kput('figB',[-1,0,7.2],qEuler(0,Math.PI,0),1,hC(0x3a2a3a));kput('figH',[-1,0,7.2],null,1,hC(0xc9a17e));
+ hnRBRack(-10.4,-7,Math.PI/2,3);hnRBRack(10.4,5,-Math.PI/2,3);
  hnRBLamps([[-4.2,17],[4.2,17],[-9,-9],[9,9]],3.4);}
 
 // Mustering ground: a beaten-earth drill field inside a low rubble wall, a covered tribune on carved posts with
@@ -420,12 +416,10 @@ function buildHlRepMuster(G,o){reseed(20771+(o.v|0));const FX=25.5,FZ0=-15.6,FZ1
  for(const z of[-7,-1,5,11])hnRBRack(-23.6,z,Math.PI/2,3.4);
  kput('hRBBerm',[23.2,0,1],qEuler(0,Math.PI/2,0),[22,3,3.2],hC(vPick(HPAL.turf)));
  for(const z of[-7,-2.5,2,6.5,11])hnFurn('hl_rep_training_butt',21.2,0,z,-Math.PI/2,{v:0},0,.05);   // straw butts with their targets
- for(const z of[-7,-2.5,2,6.5,11]){vB('vWood',8,.22,z,.3,.03,1.2,0,white);kput('figB',[7.4,0,z],qEuler(0,Math.PI/2,0),1,hC(0x7a2a22));kput('figH',[7.4,0,z],null,1,hC(0xc9a17e));
-  kput('vWood',[7.7,1.35,z],qEuler(0,0,-Math.PI/2+.1),[.04,1.1,.04],hC(0x2e2a26));}
- // two field guns (the Republic's trade), a company in ranks with an officer
+ for(const z of[-7,-2.5,2,6.5,11])vB('vWood',8,.22,z,.3,.03,1.2,0,white);
+ // two field guns (the Republic's trade)
  for(const x of[12,17]){const z=13;kput('vPipe',[x,1,z-.3],qEuler(-Math.PI/2+.12,0,0),[.2,2.4,.2],hC(0x3a3834));vB('vWood',x,.5,z+.6,.5,.35,1.8,0,tar);
   for(const s of[-1,1])kput('hRBDiscW',[x+s*.55,.65,z],qEuler(0,Math.PI/2,0),[.65,.65,.08],tar);}
- hnRBRanks(-4,1,0,8,4,1.1,1.2);kput('figB',[-4,0,-2.6],qEuler(0,0,0),1,hC(0x3a2a3a));kput('figH',[-4,0,-2.6],null,1,hC(0xc9a17e));
  hnRBLamps([[-FX+1,FZ0+1],[FX-1,FZ0+1],[-FX+1,FZ1-1],[FX-1,FZ1-1],[-5.5,FZ1-.8],[5.5,FZ1-.8]],3.6);}
 
 const HRB_CIVIC={wealth:'civic',lit:true};

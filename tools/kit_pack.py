@@ -354,6 +354,7 @@ def _seal_core_engine(spec):
     if os.path.isdir(extra_dir):
         mod_js = [f for f in sorted(os.listdir(extra_dir)) if f.startswith('88') and f.endswith('.js')]
         if mod_js:
+            fs['20-core-space.js'] = os.path.join(ROOT, 'core', 'space', '20-core-space.js')
             for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
                 fs[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
             for mf in mod_js:
@@ -424,6 +425,9 @@ def _seal_core_engine(spec):
     )
     tail = (
         'reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };' + NL +
+        'if (typeof vnHole === "undefined") { _KP_WIN.vnHole = function (x, y, z, ry, w, h, door) { var C = VERN.cur; if (!C || !C.hollow) return false; var F = vnFaceOf(x, y, z, ry); if (!F) return false; F.B.ops.push({ face: F.face, u: F.u, w: w, y0: y - F.B.y, y1: y - F.B.y + h, door: !!door }); if (door) { [0.3, 0.6, 0.9, 1.2].some(function (d) { var q = loc(x, z, 0, -d, ry), F2 = vnFaceOf(q[0], y, q[1], ry + Math.PI); if (F2 && F2.B !== F.B) { F2.B.ops.push({ face: F2.face, u: F2.u, w: w, y0: y - F2.B.y, y1: y - F2.B.y + h, door: true }); return true; } return false; }); } return true; }; var vnHole = _KP_WIN.vnHole; }' + NL +
+        'if (typeof vnPatchClear === "undefined") { _KP_WIN.vnPatchClear = function (x, y, z, ry, w, h, n, holes) { var C = VERN.cur; if (!C || !C.hollow) return vnPatch(x, y, z, ry, w, h, n); var ITEMS = ["vSheet", "vSheet", "vPlate", "vPlateW", "vBoard"]; for (var i = 0; i < n; i++) { var lx = rr(-w / 2 + 0.8, w / 2 - 0.8), ly = y + rr(0.6, h - 0.6), pw = rr(1.2, 2.8), ph = rr(0.9, 2.2), p = loc(x, z, lx, 0.09 + i * 0.012, ry), it = vPick(ITEMS), q = vQ(ry, 0, rr(-0.09, 0.09)); if (holes.some(function (o) { return Math.abs(lx - o[0]) < (pw + o[1]) / 2 && ly - ph / 2 < o[3] && ly + ph / 2 > o[2]; })) continue; kput(it, [p[0], ly, p[1]], q, [pw, ph, 1], null); } }; var vnPatchClear = _KP_WIN.vnPatchClear; }' + NL +
+        'if (typeof vnCorniceBand === "undefined") { _KP_WIN.vnCorniceBand = function (item, x, y, z, w, d, ry, c, steps, cap, t) { var C = VERN.cur; if (!C || !C.hollow) return vnCornice(item, x, y, z, w, d, ry, c, steps, cap); steps = steps || 2; var yy = y; for (var k = 0; k < steps; k++) { var o2 = 0.18 + 0.22 * k; vnBand(item, x, yy, z, w + 2 * o2, 0.32, d + 2 * o2, ry, c, o2 + t); yy += 0.32; } if (cap !== false) vnBand(item, x, yy, z, w + 0.1, 0.26, d + 0.1, ry, c && c.clone().multiplyScalar(1.08), 0.05 + t); return yy + 0.26; }; var vnCorniceBand = _KP_WIN.vnCorniceBand; }' + NL +
         tents_dress_js +
         'if (typeof svLeaf === "function") {' + NL +
         '  var _svLeafOrig = svLeaf;' + NL +
@@ -444,6 +448,9 @@ def _seal_core_engine(spec):
         '      var dp = +(d.d == null ? (d.size && d.size[2]) || w : d.d);' + NL +
         '      var h = +(d.h == null ? (d.size && d.size[1]) || 6 : d.h);' + NL +
         '      out[k] = { w: w, d: dp, h: h, name: d.name || d.label || k, family: d.family || d.cat || d.row || "misc",' + NL +
+        '        cls: d.cls || undefined, frag: d.frag || undefined,' + NL +
+        '        aerial: !!(d.aerial || (d.tags && (d.tags.aerial || d.tags.hanging))),' + NL +
+        '        rockCut: !!(d.rockCut || (d.tags && d.tags.rockCut)),' + NL +
         '        types: [].concat(d.types || (d.tags && d.tags.types) || (d.tags && d.tags.type) || []), wealth: d.wealth != null ? d.wealth : (d.tags && d.tags.wealth != null ? d.tags.wealth : 0.5),' + NL +
         '        variants: _VMAP[k] || d.variants || d.alts || 2 };' + NL +
         '    });' + NL +
@@ -505,7 +512,7 @@ def _seal_core_engine(spec):
         '  if (typeof SV_OPEN !== "undefined" && SV_OPEN && SV_OPEN.leaves) SV_OPEN.leaves.length = 0;' + NL +
         '  var allDoors = kdoors.length ? kdoors : (rec && rec.doors ? rec.doors : []);' + NL +
         '  var halos = (typeof HALOS !== "undefined" && Array.isArray(HALOS)) ? HALOS.slice() : [];' + NL +
-        '  G.userData = { key: key, v: v | 0, w: +(d.w || 6), d: +(d.d || 6), h: +(d.h || 6), doors: allDoors, windows: rec && rec.windows ? rec.windows : [], lamps: halos, fountains: (rec && rec.fountains) || [] };' + NL +
+        '  G.userData = { key: key, v: v | 0, w: +(d.w || 6), d: +(d.d || 6), h: +(d.h || 6), doors: allDoors, windows: rec && rec.windows ? rec.windows : [], lamps: halos, fountains: (rec && rec.fountains) || [], faunaSockets: (rec && rec.faunaSockets) || [], floraSockets: (rec && rec.floraSockets) || [] };' + NL +
         '  return G;' + NL +
         '}' + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "core_engine", pack: %s, dims: _ceDims, proto: _ceProto, bind: function () { return null; }, trades: %s, errors: _KP_ERRS }' % (
@@ -563,6 +570,9 @@ def _seal_kit_bundle(spec):
             '  if (!g || !g.isObject3D) return null;' + NL +
             '  var dm = _dDims()[key] || { w: 6, d: 6, h: 6 };' + NL +
             '  var kd = (typeof KDOOR !== "undefined" && KDOOR && Array.isArray(KDOOR.list)) ? KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null }; }) : [];' + NL +
+            '  if (!kd.length && r && Array.isArray(r.recs) && r.recs[0] && Array.isArray(r.recs[0].doors)) {' + NL +
+            '    kd = r.recs[0].doors.map(function (D, di) { return { id: key + ".ad" + di, x: D.x, y: D.y, z: D.z, yaw: D.yaw || 0, w: D.w || 1.2, h: D.h || 2.2, archway: true }; });' + NL +
+            '  }' + NL +
             '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
             '  g.userData = Object.assign({}, g.userData || {}, { key: key, v: v | 0, w: dm.w, d: dm.d, h: dm.h, doors: kd.length ? kd : ((g.userData && g.userData.doors) || []), lamps: (r && r.lights) || [] });' + NL +
             '  return g;' + NL +
@@ -614,7 +624,7 @@ def _seal_tungang(spec):
     if tdir not in sys.path:
         sys.path.insert(0, tdir)
     import tungang_bundle
-    raw_js, sources = tungang_bundle.bundle(tex=False, with_files=True)
+    raw_js, sources = tungang_bundle.bundle(tex=False, with_files=True, modular=True)
     trades = load_trades_map(spec)
     door_pre = _concat_bound([os.path.join(ROOT, 'core', 'door', f) for f in ('10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js', '90-core-door-host.js')])
     wrap = (
@@ -722,7 +732,7 @@ def _seal_vernacular(spec):
             IIFE_OPEN + WINDOW_PROXY_HEAD +
             _concat_bound(kmat_files) +
             raw_js + NL +
-            _register_tail(kit_id, '{ id: "hykkousoi", name: %s, culture: "hykkousoi", lineage: "vernacular", pack: "ys", dims: HYKB.dims, proto: HYKB.proto, bind: HYKB.bind || function () { return null; }, trades: %s, errors: HYKB.errors || [] }' % (
+            _register_tail(kit_id, '{ id: "hykkousoi", name: %s, culture: "hykkousoi", lineage: "vernacular", pack: "ys", dims: HYKB.dims, proto: function (k, v) { return HYKB.proto(k, v, { keepInterior: true }); }, bind: HYKB.bind || function () { return null; }, trades: %s, errors: HYKB.errors || [] }' % (
                 json.dumps(spec['name']), json.dumps(trades, sort_keys=True))) +
             IIFE_CLOSE
         )
@@ -829,12 +839,57 @@ def _seal_vernacular(spec):
 
     tail = (
         'reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };' + NL +
+        'if (typeof vnHole === "undefined") { _KP_WIN.vnHole = function (x, y, z, ry, w, h, door) { var C = VERN.cur; if (!C || !C.hollow) return false; var F = vnFaceOf(x, y, z, ry); if (!F) return false; F.B.ops.push({ face: F.face, u: F.u, w: w, y0: y - F.B.y, y1: y - F.B.y + h, door: !!door }); if (door) { [0.3, 0.6, 0.9, 1.2].some(function (d) { var q = loc(x, z, 0, -d, ry), F2 = vnFaceOf(q[0], y, q[1], ry + Math.PI); if (F2 && F2.B !== F.B) { F2.B.ops.push({ face: F2.face, u: F2.u, w: w, y0: y - F2.B.y, y1: y - F2.B.y + h, door: true }); return true; } return false; }); } return true; }; var vnHole = _KP_WIN.vnHole; }' + NL +
+        'if (typeof vnPatchClear === "undefined") { _KP_WIN.vnPatchClear = function (x, y, z, ry, w, h, n, holes) { var C = VERN.cur; if (!C || !C.hollow) return vnPatch(x, y, z, ry, w, h, n); var ITEMS = ["vSheet", "vSheet", "vPlate", "vPlateW", "vBoard"]; for (var i = 0; i < n; i++) { var lx = rr(-w / 2 + 0.8, w / 2 - 0.8), ly = y + rr(0.6, h - 0.6), pw = rr(1.2, 2.8), ph = rr(0.9, 2.2), p = loc(x, z, lx, 0.09 + i * 0.012, ry), it = vPick(ITEMS), q = vQ(ry, 0, rr(-0.09, 0.09)); if (holes.some(function (o) { return Math.abs(lx - o[0]) < (pw + o[1]) / 2 && ly - ph / 2 < o[3] && ly + ph / 2 > o[2]; })) continue; kput(it, [p[0], ly, p[1]], q, [pw, ph, 1], null); } }; var vnPatchClear = _KP_WIN.vnPatchClear; }' + NL +
+        'if (typeof vnCorniceBand === "undefined") { _KP_WIN.vnCorniceBand = function (item, x, y, z, w, d, ry, c, steps, cap, t) { var C = VERN.cur; if (!C || !C.hollow) return vnCornice(item, x, y, z, w, d, ry, c, steps, cap); steps = steps || 2; var yy = y; for (var k = 0; k < steps; k++) { var o2 = 0.18 + 0.22 * k; vnBand(item, x, yy, z, w + 2 * o2, 0.32, d + 2 * o2, ry, c, o2 + t); yy += 0.32; } if (cap !== false) vnBand(item, x, yy, z, w + 0.1, 0.26, d + 0.1, ry, c && c.clone().multiplyScalar(1.08), 0.05 + t); return yy + 0.26; }; var vnCorniceBand = _KP_WIN.vnCorniceBand; }' + NL +
         'if (typeof vnSign === "undefined") { _KP_WIN.vnSign = function (x, y, z, ry, c) { ry = +ry || 0; var a = loc(x, z, 0, 0.05, ry), b = loc(x, z, 0, 1.1, ry); vBeam([a[0], y, a[1]], [b[0], y, b[1]], 0.05, vC(0x2e2a26), "vIron"); var s = loc(x, z, 0, 0.7, ry); kput("vWood", [s[0], y - 0.5, s[1]], vQ(ry + Math.PI / 2, 0, 0), [0.9, 0.7, 0.05], c || vC(vPick(VPAL.awning))); vB("vIron", s[0], y - 0.15, s[1], 0.04, 0.15, 0.04, 0, vC(0x2e2a26)); }; var vnSign = _KP_WIN.vnSign; }' + NL +
         'if (typeof vnStall === "undefined") { _KP_WIN.vnStall = function (x, z, ry, c) { ry = +ry || 0; var W2 = 1.3, D2 = 0.9, wood = vC(vPick(VPAL.woodMid)); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (p) { var q = loc(x, z, p[0] * W2, p[1] * D2, ry); vPst("vPost", q[0], 0, q[1], 0.06, 2.4, wood); }); kput("vClothB", [x, 2.45, z], vQ(ry, 0.1, 0), [W2 * 2 + 0.7, 0.06, D2 * 2 + 0.7], c || vC(vPick(VPAL.awning))); var cq = loc(x, z, 0, D2 * 0.55, ry); vB("vWood", cq[0], 0, cq[1], W2 * 1.9, 0.95, 0.7, ry, wood); for (var k = 0; k < 4; k++) { var g = loc(x, z, -W2 * 0.7 + k * W2 * 0.47, D2 * 0.55, ry), r = rng(); if (r < 0.4) vnCrate(g[0], 0.95, g[1], 0.42, ry + rr(-0.3, 0.3)); else if (r < 0.7) vPst("vClayPot", g[0], 0.95, g[1], 0.17, 0.4, vC(vPick([0x9a5a38, 0xb87a4a, 0x7a4a30]))); else kput("vSack", [g[0], 1.12, g[1]], null, [0.22, 0.18, 0.22], vC(vPick(VPAL.awning))); } var bq = loc(x, z, 0, -D2 * 0.5, ry); vnCrate(bq[0], 0, bq[1], 0.8, ry, wood); vnSacks(bq[0] - 0.9, 0, bq[1], 2); }; var vnStall = _KP_WIN.vnStall; }' + NL +
         'if (typeof VERN !== "undefined" && VERN) VERN.interiors = true;' + NL +
+        'if (typeof KIT !== "undefined" && KIT && KIT.defs && (KIT.defs.hLaceB || KIT.defs.hLaceV)) {' + NL +
+        '  (function () {' + NL +
+        '    function _catGeos(gs) {' + NL +
+        '      var pN = 0, iN = 0;' + NL +
+        '      gs.forEach(function (g) { pN += g.attributes.position.count; iN += g.index ? g.index.count : g.attributes.position.count; });' + NL +
+        '      var pos = new Float32Array(pN * 3), nrm = new Float32Array(pN * 3), uv = new Float32Array(pN * 2), idx = new Uint32Array(iN), vO = 0, iO = 0;' + NL +
+        '      gs.forEach(function (g) {' + NL +
+        '        var pa = g.attributes.position.array, na = g.attributes.normal.array, ua = g.attributes.uv.array, vc = g.attributes.position.count;' + NL +
+        '        pos.set(pa, vO * 3); nrm.set(na, vO * 3); uv.set(ua, vO * 2);' + NL +
+        '        if (g.index) { var ia = g.index.array; for (var k = 0; k < ia.length; k++) idx[iO++] = ia[k] + vO; }' + NL +
+        '        else { for (var k2 = 0; k2 < vc; k2++) idx[iO++] = vO + k2; }' + NL +
+        '        vO += vc;' + NL +
+        '      });' + NL +
+        '      var out = new THREE.BufferGeometry();' + NL +
+        '      out.setAttribute("position", new THREE.BufferAttribute(pos, 3));' + NL +
+        '      out.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));' + NL +
+        '      out.setAttribute("uv", new THREE.BufferAttribute(uv, 2));' + NL +
+        '      out.setIndex(new THREE.BufferAttribute(idx, 1));' + NL +
+        '      return out;' + NL +
+        '    }' + NL +
+        '    if (KIT.defs.hLaceB) {' + NL +
+        '      var bg = [new THREE.BoxGeometry(1.0, 0.08, 0.045).translate(0, -0.46, 0), new THREE.BoxGeometry(1.0, 0.07, 0.045).translate(0, 0.44, 0), new THREE.BoxGeometry(1.0, 0.05, 0.04).translate(0, 0.24, 0)];' + NL +
+        '      for (var bi = 0; bi < 7; bi++) {' + NL +
+        '        var bx = -0.45 + bi * 0.15;' + NL +
+        '        bg.push(new THREE.BoxGeometry(0.042, 0.84, 0.036).translate(bx, -0.01, 0));' + NL +
+        '        if (bi < 6) bg.push(new THREE.BoxGeometry(0.09, 0.09, 0.032).rotateZ(Math.PI / 4).translate(bx + 0.075, -0.10, 0));' + NL +
+        '      }' + NL +
+        '      KIT.defs.hLaceB.geo = _catGeos(bg);' + NL +
+        '      KIT.defs.hLaceB.mat = MAT.wood || KIT.defs.hLaceB.mat;' + NL +
+        '    }' + NL +
+        '    if (KIT.defs.hLaceV) {' + NL +
+        '      var vg = [new THREE.BoxGeometry(1.0, 0.14, 0.04).translate(0, 0.43, 0), new THREE.BoxGeometry(1.0, 0.06, 0.036).translate(0, 0.22, 0)];' + NL +
+        '      for (var vi = 0; vi < 6; vi++) {' + NL +
+        '        var vx = -0.416 + vi * 0.1664;' + NL +
+        '        vg.push(new THREE.BoxGeometry(0.055, 0.62, 0.034).translate(vx, 0.05, 0));' + NL +
+        '        vg.push(new THREE.BoxGeometry(0.08, 0.16, 0.032).rotateZ(Math.PI / 4).translate(vx, -0.30, 0));' + NL +
+        '      }' + NL +
+        '      KIT.defs.hLaceV.geo = _catGeos(vg);' + NL +
+        '      KIT.defs.hLaceV.mat = MAT.wood || KIT.defs.hLaceV.mat;' + NL +
+        '    }' + NL +
+        '  })();' + NL +
+        '}' + NL +
         filt_js + NL +
         'var _SHARED = {};' + NL +
-        'function _vClear() { if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); }' + NL +
+        'function _vClear() { if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); if (typeof FLORA_SOCKETS !== "undefined") FLORA_SOCKETS.length = 0; }' + NL +
         'function _vDims() {' + NL +
         '  var out = {};' + NL +
         '  VERN.order.forEach(function (k) {' + NL +
@@ -849,19 +904,22 @@ def _seal_vernacular(spec):
         'function _vProto(key, v, o) {' + NL +
         '  if (_KF && !_KF.test(key)) return null;' + NL +
         '  var D = VERN.defs[key]; if (!D) return null;' + NL +
-        '  var G = new THREE.Group(); G.name = key + "#" + (v | 0); var r0 = REG.length;' + NL +
+        '  var G = new THREE.Group(); G.name = key + "#" + (v | 0); var r0 = REG.length, e0 = _KP_ERRS.length;' + NL +
         '  _vClear(); if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
+        '  var _vFlora = [];' + NL +
         '  try {' + NL +
         '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }); });' + NL +
+        '    if (_HOST_ROOT && _HOST_ROOT._KP_STRICT && _KP_ERRS.length > e0) throw new Error(_KP_ERRS.slice(e0).join(" | "));' + NL +
+        '    if (typeof FLORA_SOCKETS !== "undefined") _vFlora = FLORA_SOCKETS.slice();' + NL +
         '    kbake(G);' + NL +
         '    KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.name = n; im.userData.kdef = n; if (/^vDoor(Leaf|Glass|Hw)/.test(n)) im.userData.doorLeaves = true; im.material = _SHARED[n] || (_SHARED[n] = im.material); });' + NL +
-        '  } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
+        '  } catch (e) { if (_KP_ERRS.length === e0) _KP_ERRS.push(key + ": " + String(e && e.message || e)); if (_HOST_ROOT && _HOST_ROOT._KP_STRICT) throw e; return null; }' + NL +
         '  finally { REG.length = r0; _vClear(); }' + NL +
         '  var doors = (typeof KDOOR !== "undefined" && KDOOR && KDOOR.list) ? KDOOR.list.map(function (R) {' + NL +
         '    return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null, locked: false };' + NL +
         '  }) : [];' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
-        '  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h || 8, doors: doors });' + NL +
+        '  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h || 8, doors: doors, floraSockets: _vFlora });' + NL +
         '  return G;' + NL +
         '}' + NL +
         'function _vBind(K) { return (K && K.bindMat && %s) ? K.bindMat(%s, MAT, { tile: K.ANCIENT_TILES }) : null; }' % (
@@ -983,11 +1041,12 @@ def _seal_ancients_or_metropolis(spec):
             '}' + NL +
             'function _ancProto(key, v) {' + NL +
             '  var A = MP.ANCIENTS && MP.ANCIENTS[key]; if (!A) return null;' + NL +
-            '  var g = null;' + NL +
-            '  try { g = MP.heroAncient(A, "intact"); } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
+            '  var g = null, _ancFlora = [];' + NL +
+            '  if (typeof FLORA_SOCKETS !== "undefined") FLORA_SOCKETS.length = 0;' + NL +
+            '  try { g = MP.heroAncient(A, "intact"); if (typeof FLORA_SOCKETS !== "undefined") { _ancFlora = FLORA_SOCKETS.slice(); FLORA_SOCKETS.length = 0; } } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
             '  if (!g) return null;' + NL +
             '  var dm = _ancDims()[key];' + NL +
-            '  g.userData = Object.assign({}, g.userData || {}, { key: key, v: v | 0, w: dm.w, d: dm.d, h: dm.h, doors: (g.userData && g.userData.entrances) || [] });' + NL +
+            '  g.userData = Object.assign({}, g.userData || {}, { key: key, v: v | 0, w: dm.w, d: dm.d, h: dm.h, doors: (g.userData && g.userData.entrances) || [], floraSockets: _ancFlora });' + NL +
             '  return g;' + NL +
             '}' + NL +
             _register_tail('ancients', '{ id: "ancients", name: %s, culture: "ancient", lineage: "vernacular", pack: "ancients", dims: _ancDims, proto: _ancProto, bind: function () { return null; }, trades: {}, errors: _KP_ERRS }' % json.dumps(spec['name']))
@@ -1015,20 +1074,25 @@ def _seal_port(spec):
     head = WINDOW_PROXY_HEAD + 'var scene = new THREE.Group(), renderer = { capabilities: { getMaxAnisotropy: function () { return 4; } } };' + NL + 'var WATER = { open: function () { return {}; }, draw: function () { return new THREE.Group(); } };' + NL
     tail = (
         'reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };' + NL +
+        'if (typeof vnHole === "undefined") { _KP_WIN.vnHole = function (x, y, z, ry, w, h, door) { var C = VERN.cur; if (!C || !C.hollow) return false; var F = vnFaceOf(x, y, z, ry); if (!F) return false; F.B.ops.push({ face: F.face, u: F.u, w: w, y0: y - F.B.y, y1: y - F.B.y + h, door: !!door }); if (door) { [0.3, 0.6, 0.9, 1.2].some(function (d) { var q = loc(x, z, 0, -d, ry), F2 = vnFaceOf(q[0], y, q[1], ry + Math.PI); if (F2 && F2.B !== F.B) { F2.B.ops.push({ face: F2.face, u: F2.u, w: w, y0: y - F2.B.y, y1: y - F2.B.y + h, door: true }); return true; } return false; }); } return true; }; var vnHole = _KP_WIN.vnHole; }' + NL +
+        'if (typeof vnPatchClear === "undefined") { _KP_WIN.vnPatchClear = function (x, y, z, ry, w, h, n, holes) { var C = VERN.cur; if (!C || !C.hollow) return vnPatch(x, y, z, ry, w, h, n); var ITEMS = ["vSheet", "vSheet", "vPlate", "vPlateW", "vBoard"]; for (var i = 0; i < n; i++) { var lx = rr(-w / 2 + 0.8, w / 2 - 0.8), ly = y + rr(0.6, h - 0.6), pw = rr(1.2, 2.8), ph = rr(0.9, 2.2), p = loc(x, z, lx, 0.09 + i * 0.012, ry), it = vPick(ITEMS), q = vQ(ry, 0, rr(-0.09, 0.09)); if (holes.some(function (o) { return Math.abs(lx - o[0]) < (pw + o[1]) / 2 && ly - ph / 2 < o[3] && ly + ph / 2 > o[2]; })) continue; kput(it, [p[0], ly, p[1]], q, [pw, ph, 1], null); } }; var vnPatchClear = _KP_WIN.vnPatchClear; }' + NL +
+        'if (typeof vnCorniceBand === "undefined") { _KP_WIN.vnCorniceBand = function (item, x, y, z, w, d, ry, c, steps, cap, t) { var C = VERN.cur; if (!C || !C.hollow) return vnCornice(item, x, y, z, w, d, ry, c, steps, cap); steps = steps || 2; var yy = y; for (var k = 0; k < steps; k++) { var o2 = 0.18 + 0.22 * k; vnBand(item, x, yy, z, w + 2 * o2, 0.32, d + 2 * o2, ry, c, o2 + t); yy += 0.32; } if (cap !== false) vnBand(item, x, yy, z, w + 0.1, 0.26, d + 0.1, ry, c && c.clone().multiplyScalar(1.08), 0.05 + t); return yy + 0.26; }; var vnCorniceBand = _KP_WIN.vnCorniceBand; }' + NL +
         'var _PSHARED = {};' + NL +
-        'function _pClear() { if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); if (typeof PB !== "undefined") { for (var k in PB) delete PB[k]; } }' + NL +
+        'function _pClear() { if (typeof KIT !== "undefined" && KIT.order) KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); if (typeof PB !== "undefined") { for (var k in PB) delete PB[k]; } if (typeof FLORA_SOCKETS !== "undefined") FLORA_SOCKETS.length = 0; }' + NL +
         'function _pDims() { var out = {}; portSegKeys().forEach(function (k) { var R = PORT_REG.seg[k]; if (!R) return; var d = Math.max(20, (R.LAND || 0) + (R.SEA || 0)); out[k] = { w: +(R.W || 110), d: +d, h: 28, name: R.name || k, family: R.place || "coast", types: ["port", "infrastructure"], wealth: 0.75, variants: 1 }; }); return out; }' + NL +
         'function _pProto(key, v) {' + NL +
         '  var R = PORT_REG.seg[key]; if (!R) return null;' + NL +
         '  var G = new THREE.Group(); G.name = key + "#" + (v | 0);' + NL +
         '  var prevScene = scene; scene = G; _pClear(); REG.length = 0; if (typeof PORT_STAMPS !== "undefined") PORT_STAMPS.length = 0;' + NL +
         '  var opt = { key: key, d: 0, gx: 0, gz: 0, nb: { W: { kind: "land", dz: 0 }, E: { kind: "land", dz: 0 }, N: { kind: "land", dz: 0 }, S: { kind: "sea", dz: 0 } }, slot: 0, run: 0, ctx: false, W: R.W, LAND: R.LAND, SEA: R.SEA, place: R.place || "coast", vessels: [] };' + NL +
-        '  try { var st = R.stamps(opt) || []; st.forEach(function (s) { portStampAdd(s, 0, 0, key); }); PORT_CUR = opt; R.build(G, 0, 0, 0, opt); PORT_CUR = null; pbFlush(); kbake(G); KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.material = _PSHARED[n] || (_PSHARED[n] = im.material); }); }' + NL +
+        '  var _pFlora = [];' + NL +
+        '  try { var st = R.stamps(opt) || []; st.forEach(function (s) { portStampAdd(s, 0, 0, key); }); PORT_CUR = opt; R.build(G, 0, 0, 0, opt); PORT_CUR = null; if (typeof FLORA_SOCKETS !== "undefined") _pFlora = FLORA_SOCKETS.slice(); pbFlush(); kbake(G); KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.material = _PSHARED[n] || (_PSHARED[n] = im.material); }); }' + NL +
         '  catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); scene = prevScene; return null; }' + NL +
         '  finally { scene = prevScene; _pClear(); REG.length = 0; }' + NL +
         '  var shiftZ = ((R.LAND || 0) - (R.SEA || 0)) * 0.5;' + NL +
         '  G.children.forEach(function (ch) { ch.position.y -= PORT.DECK; ch.position.z += shiftZ; });' + NL +
-        '  var dm = _pDims()[key]; G.userData = { key: key, v: v | 0, w: dm.w, d: dm.d, h: dm.h }; return G;' + NL +
+        '  _pFlora = _pFlora.map(function (s) { return Object.assign({}, s, { pos: [s.pos[0], +(s.pos[1] - PORT.DECK).toFixed(3), +(s.pos[2] + shiftZ).toFixed(3)] }); });' + NL +
+        '  var dm = _pDims()[key]; G.userData = { key: key, v: v | 0, w: dm.w, d: dm.d, h: dm.h, floraSockets: _pFlora }; return G;' + NL +
         '}' + NL +
         _register_tail('port', '{ id: "port", name: %s, culture: "ancient", lineage: "vernacular", pack: "port", dims: _pDims, proto: _pProto, bind: function () { return null; }, trades: {}, errors: _KP_ERRS }' % json.dumps(spec['name']))
     )
@@ -1171,7 +1235,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')))
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), modular=True)
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1475,31 +1539,33 @@ NON_BUILDING_KITS = {
 KITS = [
     # Lineage 1: core/engine
     {'id': 'islanders', 'name': 'Ring Sea Islanders (West Rumah & Kautoa)', 'culture': 'islander', 'lineage': 'core_engine',
-     'dir': 'kits/islanders', 'pack': 'islanders', 'trades_dir': 'kits/islanders', 'fauna': ['farm'],
+     'dir': 'kits/islanders', 'pack': 'islanders', 'trades_dir': 'kits/islanders',
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'defaultDoorH': 2.2, 'access': 'pile'},
     {'id': 'eternian', 'name': 'Eternal State (Grand Canal & Scholar-Official)', 'culture': 'eternian', 'lineage': 'core_engine',
      'dir': 'kits/eternian', 'pack': 'eternian', 'trades_dir': 'kits/eternian', 'defaultDoorH': 2.5, 'access': 'ground'},
+    {'id': 'yusar', 'name': 'Cyberpunk Yusar (Scrap Eternian & Quarantine Enclaves)', 'culture': 'yusar', 'lineage': 'core_engine',
+     'dir': 'kits/yusar', 'pack': 'yusar', 'trades_dir': 'kits/yusar', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'scyvoi', 'name': 'Scyvoi Steppe & Baelu', 'culture': 'scyvoi', 'lineage': 'core_engine',
-     'dir': 'kits/scyvoi', 'pack': 'scyvoi', 'trades_dir': 'kits/scyvoi', 'fauna': ['livestock', 'mounts', 'farm'], 'defaultDoorH': 2.1, 'access': 'ground'},
+     'dir': 'kits/scyvoi', 'pack': 'scyvoi', 'trades_dir': 'kits/scyvoi', 'archway_only_doors': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'ash-nomads', 'name': 'Ash-Waste Nomads', 'culture': 'ash-nomad', 'lineage': 'core_engine',
-     'dir': 'kits/ash-nomads', 'pack': 'ash-nomads', 'trades_dir': 'kits/ash-nomads', 'fauna': ['crawlers', 'voth', 'ash'], 'defaultDoorH': 2.1, 'access': 'ground'},
+     'dir': 'kits/ash-nomads', 'pack': 'ash-nomads', 'trades_dir': 'kits/ash-nomads', 'archway_only_doors': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'desert-nomads', 'name': 'Deep-Desert Nomads', 'culture': 'desert-nomad', 'lineage': 'core_engine',
-     'dir': 'kits/desert-nomads', 'pack': 'desert-nomads', 'trades_dir': 'kits/desert-nomads', 'fauna': ['livestock', 'farm', 'abyss'], 'defaultDoorH': 2.1, 'access': 'ground'},
+     'dir': 'kits/desert-nomads', 'pack': 'desert-nomads', 'trades_dir': 'kits/desert-nomads', 'archway_only_doors': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'lizardmen', 'name': 'Guari / Lizardmen Fen & Mound', 'culture': 'lizardmen', 'lineage': 'core_engine',
-     'dir': 'kits/lizardmen', 'pack': 'lizardmen', 'trades_dir': 'kits/lizardmen', 'fauna': ['abyss', 'hyperjungle', 'wild'],
+     'dir': 'kits/lizardmen', 'pack': 'lizardmen', 'trades_dir': 'kits/lizardmen',
      'extra_src': ('settlements/gila/src/66-gl-works.js',), 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'yeti', 'name': 'Yeti / Highland Thermal & Stone', 'culture': 'yeti', 'lineage': 'core_engine',
      'dir': 'kits/yeti', 'pack': 'yeti', 'trades_dir': 'kits/yeti', 'needs_covered': True, 'defaultDoorH': 3.2, 'access': 'ground'},
     {'id': 'tents', 'name': 'Universal Expedition, Mercenary & Outlaw Tents', 'culture': 'camp', 'lineage': 'core_engine',
-     'dir': 'kits/tents', 'pack': 'tents', 'needs_camp': True, 'defaultDoorH': 2.0, 'access': 'ground'},
+     'dir': 'kits/tents', 'pack': 'tents', 'needs_camp': True, 'archway_only_doors': True, 'defaultDoorH': 2.0, 'access': 'ground'},
     {'id': 'coyote', 'name': 'Coyote Canyon & Contour Stone', 'culture': 'coyote', 'lineage': 'core_engine',
      'dir': 'kits/coyote', 'pack': 'coyote', 'needs_ruins': True, 'needs_camp': True, 'needs_hamlet': True, 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'tungang', 'name': 'Tungang (Fellgang & Glazier)', 'culture': 'tungang', 'lineage': 'core_engine',
      'dir': 'kits/tungang', 'pack': 'tungang', 'tungang': True, 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'zeijani', 'name': 'Zeijani Rock-Cut & Gallery Estates', 'culture': 'zeijani', 'lineage': 'core_engine',
-     'dir': 'kits/zeijani', 'pack': 'zeijani', 'fork': True, 'interiors': ['zeijani'], 'trades_dir': 'kits/zeijani', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'dir': 'kits/zeijani', 'pack': 'zeijani', 'fork': True, 'rock_cut': True, 'interiors': ['zeijani'], 'trades_dir': 'kits/zeijani', 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'dasri', 'name': 'Dasri Painted-Courtyard & Adobe', 'culture': 'dasri', 'lineage': 'core_engine',
-     'dir': 'kits/dasri', 'pack': 'dasri', 'trades_dir': 'kits/dasri', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'ground'},
+     'dir': 'kits/dasri', 'pack': 'dasri', 'trades_dir': 'kits/dasri', 'kit_bundle': True, 'archway_only_doors': True, 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'hayrant', 'name': 'Hayrant Tufa-Masonry & Gavit', 'culture': 'hayrant', 'lineage': 'core_engine',
      'dir': 'kits/hayrant', 'pack': 'hayrant', 'trades_dir': 'kits/hayrant', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'kimr', 'name': 'Kimr Labyrinth Cliff-Pueblo', 'culture': 'kimr', 'lineage': 'core_engine',
@@ -1526,10 +1592,10 @@ KITS = [
     {'id': 'hush-kin', 'name': 'Hush-Kin Silent Vales Milky-Quartz Spire & Handspeak', 'culture': 'hush-kin', 'lineage': 'core_engine',
      'dir': 'kits/hush-kin', 'pack': 'hush-kin', 'trades_dir': 'kits/hush-kin', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'dzagh-vardzi', 'name': 'Dzagh-Vardzi Gorge Watchtower & Cliff-Cut', 'culture': 'dzagh-vardzi', 'lineage': 'core_engine',
-     'dir': 'kits/dzagh-vardzi', 'pack': 'dzagh-vardzi', 'trades_dir': 'kits/dzagh-vardzi', 'fauna': ['farm', 'livestock'],
+     'dir': 'kits/dzagh-vardzi', 'pack': 'dzagh-vardzi', 'trades_dir': 'kits/dzagh-vardzi',
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'needs_door_tags': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'yonni', 'name': 'Yonni Alpine Timber & Dzong', 'culture': 'yonni', 'lineage': 'core_engine',
-     'dir': 'kits/yonni', 'pack': 'yonni', 'trades_dir': 'kits/yonni', 'fauna': ['farm', 'livestock'],
+     'dir': 'kits/yonni', 'pack': 'yonni', 'trades_dir': 'kits/yonni',
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'needs_door_tags': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'hueru-kuran', 'name': 'Hueru-Kuran Chinampa & Canal Stone', 'culture': 'hueru-kuran', 'lineage': 'core_engine',
      'dir': 'kits/hueru-kuran', 'pack': 'hueru-kuran', 'trades_dir': 'kits/hueru-kuran',
@@ -1564,7 +1630,7 @@ KITS = [
     {'id': 'highlands-rustic', 'name': 'Highland Cantons (Rustic Log & Fachwerk)', 'culture': 'rustic', 'lineage': 'vernacular',
      'vern_mode': 'highlands-rustic', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rus_', 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'hykkousoi', 'name': 'Hykkousoi Maritime Free-Standing (Ys / Nephtos)', 'culture': 'hykkousoi', 'lineage': 'vernacular',
-     'hyk': True, 'pack': 'ys', 'trades_dir': 'settlements/ys', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'hyk': True, 'pack': 'ys', 'trades_dir': 'settlements/ys', 'no_void_synth': True, 'archway_only_doors': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'ancients', 'name': 'Ancients Megastructures & Civic Ruins', 'culture': 'ancient', 'lineage': 'vernacular',
      'ancients_mp': 'ancients', 'pack': 'ancients', 'defaultDoorH': 2.8, 'access': 'ground'},
     {'id': 'metropolis', 'name': 'Ancient Metropolis Towers & Skyscrapers', 'culture': 'ancient', 'lineage': 'vernacular',
@@ -1594,7 +1660,7 @@ KITS = [
     {'id': 'eastern-abyssal', 'name': 'Eastern Abyssal Basin & Salt-Flat', 'culture': 'eastabyss', 'lineage': 'yuni',
      'yuni_mode': 'abyss', 'pack': 'locus', 'trades_dir': 'settlements/locus', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'abyss-salvage', 'name': 'Abyssal Salvage & Swamp Pile-Docks', 'culture': 'eastabyss', 'lineage': 'yuni',
-     'yuni_mode': 'abyss-salvage', 'pack': 'locus', 'defaultDoorH': 2.3, 'access': 'pile'},
+     'yuni_mode': 'abyss-salvage', 'pack': 'locus', 'no_void_synth': True, 'archway_only_doors': True, 'defaultDoorH': 2.3, 'access': 'pile'},
     {'id': 'post-apoc', 'name': 'Post-Apoc Salvage & Frontier Shanties', 'culture': 'post-apoc', 'lineage': 'yuni',
      'post_apoc': True, 'pack': 'post-apoc', 'defaultDoorH': 2.2, 'access': 'ground'},
     {'id': 'sw-arcology', 'name': 'SW Arcology Vassal Compounds (Drum & Torus)', 'culture': 'voth-vassal', 'lineage': 'yuni',
@@ -1602,9 +1668,9 @@ KITS = [
 
     # Lineage 5: Master Catalog
     {'id': 'voth', 'name': 'Voth Free City Catalog', 'culture': 'voth', 'lineage': 'catalog',
-     'pack': 'voth', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'voth-scrap', 'name': 'Scrap Voth Salvage Compounds', 'culture': 'voth', 'lineage': 'catalog',
-     'pack': 'voth', 'defaultDoorH': 2.4, 'access': 'ground'},
+     'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'beast-riders', 'name': 'Beast Riders (Mounts, Rock-Cut & Camps)', 'culture': 'beast-rider', 'lineage': 'catalog',
      'pack': 'beast-riders', 'trades_dir': 'kits/beast-riders', 'defaultDoorH': 3.4, 'access': 'mount'},
     {'id': 'korona', 'name': 'Korona Tepui, Hoar-Table, Toad-Men & Silkhead', 'culture': 'korona', 'lineage': 'catalog',
@@ -1827,6 +1893,14 @@ def build_manifest_dict():
                 rec['fw'] = round(float(d['fw']), 2)
             if d.get('fd') is not None:
                 rec['fd'] = round(float(d['fd']), 2)
+            if d.get('cls') and d.get('cls') != 'building':
+                rec['cls'] = str(d['cls'])
+            if d.get('frag') and 'kits/fauna' in str(d['frag']):
+                rec['frag'] = str(d['frag'])
+            if d.get('aerial'):
+                rec['aerial'] = True
+            if d.get('rockCut'):
+                rec['rockCut'] = True
             pieces[k] = rec
         raw_trades = load_trades_map(spec)
         trades = {}
@@ -2636,8 +2710,9 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
 
   // Detect & convert all void / room-card / dark-aperture clusters
   const isTentsKit = !!(kitMeta && kitMeta.id === 'tents');
-  const skipVoidSynth = isTentsKit || !!(kitMeta && kitMeta.no_void_synth);
-  if (isTentsKit) {
+  const isHykKit = !!(kitMeta && kitMeta.id === 'hykkousoi');
+  const skipVoidSynth = isTentsKit || isHykKit || !!(kitMeta && kitMeta.no_void_synth);
+  if (isTentsKit || isHykKit) {
     for (const pi of partInfos) {
       if (!pi.mud.glass && !pi.mud.emissive) pi.forceDoubleSide = true;
     }
@@ -2803,23 +2878,40 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
   }
 
   if (!isNonBuilding) {
-    // Add carveRects for existing glass window panes (so solid walls behind glass are cut open!)
-    for (const gc of glassClusters) {
-      if (carveRects.length >= 180) break;
-      addCarveRect(gc.cx, gc.cz, gc.nx, gc.nz, gc.ux, gc.uz, gc.w, gc.y0, gc.y1, Math.max(0.55, gc.th + 0.48), false, gc.hull);
+    // Add carveRects for existing glass window panes (so solid walls behind glass are cut open; skip on organic pre-cut kits like hykkousoi)
+    if (!skipVoidSynth) {
+      for (const gc of glassClusters) {
+        if (carveRects.length >= 180) break;
+        addCarveRect(gc.cx, gc.cz, gc.nx, gc.nz, gc.ux, gc.uz, gc.w, gc.y0, gc.y1, Math.max(0.55, gc.th + 0.48), false, gc.hull);
+      }
     }
 
-    // Fallback front door on enclosed buildings with zero doors
-    if (enclosed && collectedDoors.length === 0) {
-      const fz = Number.isFinite(wzMax) ? wzMax : maxZ;
-      const fx = bcx;
+    // Fallback front door on enclosed buildings with zero doors (ONLY place a solid door leaf where real vertical wall area exists!)
+    if (enclosed && collectedDoors.length === 0 && !(kitMeta && kitMeta.archway_only_doors)) {
+      const fz0 = Number.isFinite(wzMax) ? wzMax : maxZ;
+      const fx = Math.abs(bcx) <= 0.45 ? 0 : bcx;
       const dw = Math.min(1.25, Math.max(0.85, fw * 0.28));
       const dh = Math.min(defaultDoorH, Math.max(1.8, fh * 0.65));
+      let bestFz = fz0;
+      let bestArea = wallAreaAtDoor(fx, habY0, fz0, 0, dw, dh);
+      if (bestArea < 0.85) {
+        for (const stepBack of [0.6, 1.2, 1.8, 2.4, 3.2]) {
+          const candZ = fz0 - stepBack;
+          if (candZ <= bcz) break;
+          const ca = wallAreaAtDoor(fx, habY0, candZ, 0, dw, dh);
+          if (ca > bestArea) {
+            bestArea = ca;
+            bestFz = candZ;
+            if (bestArea >= 0.90) break;
+          }
+        }
+      }
+      const isSolidWallDoor = bestArea >= 0.85;
       collectedDoors.push({
-        id: key + '.fd0',
-        at: [fx, habY0, fz],
-        hinge: [fx - dw * 0.5, habY0, fz],
-        p0: [fx, habY0 + dh * 0.5, fz],
+        id: key + (isSolidWallDoor ? '.fd0' : '.fa0'),
+        at: [fx, habY0, isSolidWallDoor ? bestFz : fz0],
+        hinge: [fx - dw * 0.5, habY0, isSolidWallDoor ? bestFz : fz0],
+        p0: [fx, habY0 + dh * 0.5, isSolidWallDoor ? bestFz : fz0],
         yaw: 0,
         sign: 1,
         w: dw,
@@ -2828,6 +2920,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
         doorKind: 'swing',
         pair: false,
         style: null,
+        archway: !isSolidWallDoor,
         explicit: true
       });
     }
@@ -3324,7 +3417,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       doorKind: String(rd.doorKind || rd.kind || 'swing'),
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
-      archway: !!rd.archway,
+      archway: !!(rd.archway || (kitMeta && kitMeta.archway_only_doors)),
       explicit: !!rd.explicit,
       ...(rd.locked ? { locked: true } : {}),
       kind: 'door'
@@ -3353,6 +3446,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       yaw: 0,
       w: 1.3,
       h: r3((kitMeta && kitMeta.defaultDoorH) || 2.2),
+      archway: true,
       kind: 'door'
     });
   }
@@ -3900,7 +3994,8 @@ async function run() {
 
     for (const key of keys) {
       const pInfo = kitMeta && kitMeta.pieces ? kitMeta.pieces[key] : null;
-      const nv = Math.min(variants, (pInfo && pInfo.variants) || 1);
+      const isModPiece = /(?:^|[_-])mod(?:[_-]|$)|catacomb/i.test(key) || /modular/i.test(String((pInfo && pInfo.family) || ''));
+      const nv = isModPiece ? Math.max(variants, 6) : Math.min(variants, (pInfo && pInfo.variants) || 1);
       for (let v = 0; v < nv; v++) {
         const g = api.proto(key, v);
         if (!g) continue;
@@ -3992,6 +4087,8 @@ async function run() {
 
         const lighting = computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta);
 
+        const floraSockets = (g && g.userData && Array.isArray(g.userData.floraSockets)) ? g.userData.floraSockets : [];
+        const faunaSockets = (g && g.userData && Array.isArray(g.userData.faunaSockets)) ? g.userData.faunaSockets : [];
         pGroup.userData = {
           krator_kit: item.id,
           krator_piece: key,
@@ -4004,7 +4101,9 @@ async function run() {
           access: (pInfo && pInfo.access) || (kitMeta && kitMeta.access) || 'ground',
           tris: flat.tris,
           fixtures: lighting.fixtures,
-          doors: lighting.portals
+          doors: lighting.portals,
+          floraSockets,
+          faunaSockets
         };
         root.add(pGroup);
         pieceMeta[key + '#' + v] = {
@@ -4016,6 +4115,8 @@ async function run() {
           h: flat.h,
           tris: flat.tris,
           lighting,
+          floraSockets,
+          faunaSockets,
           surfaces: partSummaries
         };
         builtProtos++;
@@ -4148,6 +4249,7 @@ def main(argv=None):
     ap.add_argument('--manifest', action='store_true', help='Rebuild kits/kits-manifest.json')
     ap.add_argument('--check-manifest', action='store_true', help='Verify kits/kits-manifest.json matches live kits')
     ap.add_argument('--smoke', nargs='*', metavar='KIT', help='Run Node seal + proto() smoke test on named kits (or all)')
+    ap.add_argument('--audit-floating', nargs='*', metavar='KIT', help='Run 3D connected-component floating geometry audit on named kits (or all)')
     ap.add_argument('--bundle', metavar='KIT', help='Emit sealed <KIT>.bundle.js')
     ap.add_argument('--sidecars', nargs='*', metavar='KIT', help='Phase 3: emit lazy .bundle.js + packs/*.tex.js sidecars (<15 MB/file)')
     ap.add_argument('--no-textures', action='store_true', help='With --sidecars: emit .bundle.js files without .tex.js packs')
@@ -4187,8 +4289,21 @@ def main(argv=None):
         if live != cur:
             print('FAIL: %s is out of date with kit sources (rerun python3 tools/kit_pack.py --manifest)' % rel(MANIFEST_OUT))
             return 1
+        life_bad = []
+        for kid, kinfo in sorted((live.get('kits') or {}).items()):
+            for pkey, pinfo in sorted((kinfo.get('pieces') or {}).items()):
+                if pinfo.get('cls') == 'life' or 'kits/fauna' in str(pinfo.get('frag') or ''):
+                    life_bad.append('%s:%s (cls=%r frag=%r)' % (kid, pkey, pinfo.get('cls'), pinfo.get('frag')))
+        if life_bad:
+            print('FAIL: %s contains %d fauna/life piece(s) in settlement building kits:\n  %s' % (
+                rel(MANIFEST_OUT), len(life_bad), '\n  '.join(life_bad[:20])))
+            return 1
         print('PASS: %s in sync (%d kits, %d pieces)' % (rel(MANIFEST_OUT), live['kitCount'], live['totalPieces']))
         return 0
+
+    if args.audit_floating is not None:
+        import check_kit_floating
+        return check_kit_floating.main(args.audit_floating)
 
     if args.smoke is not None:
         ids = args.smoke if args.smoke else [k['id'] for k in KITS]
@@ -4196,9 +4311,9 @@ def main(argv=None):
         bad = 0
         for kid in ids:
             r = ev.get(kid, {})
-            if not r.get('ok') or r.get('leaked') or not (r.get('proto') and r['proto'].get('built')):
+            if not r.get('ok') or r.get('leaked') or r.get('errors') or not (r.get('proto') and r['proto'].get('built')):
                 bad += 1
-                print('FAIL %-22s %s leaked=%s proto=%s' % (kid, r.get('error', ''), r.get('leaked'), r.get('proto')))
+                print('FAIL %-22s %s leaked=%s errs=%s proto=%s' % (kid, r.get('error', ''), r.get('leaked'), r.get('errors'), r.get('proto')))
             else:
                 p = r['proto']
                 print('PASS %-22s %4d pieces, 0 leaked globals, proto(%s) -> %d mesh(es)' % (

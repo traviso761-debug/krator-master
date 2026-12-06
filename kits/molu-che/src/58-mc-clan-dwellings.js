@@ -59,7 +59,7 @@ defBuilding({
   mcVentHood(5.4,yB,-7.5,0,{smoke:true});
   mcSeismicStone(0,yB,-7.5,2.9,{big:false});
   mcDryingMats(-8.4,yB,1.8,1,2);
-  mcBanner(-2.6,yB,7.2,0,3.2,'tapestry');
+  mcBanner(-8.4,yB,7.2,0,3.2,'tapestry');
 
   mcTarget(0,yC,5.2,'ulmen-outer-forecourt',false);
   mcTarget(0,yC,-1.4,'ulmen-inner-cistern-court',false);

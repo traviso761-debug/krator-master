@@ -61,7 +61,7 @@ function buildVernBakery(G,o){reseed(8101+(o.v|0));const W=10,D=8,H1=3.3,H2=2.9,
  {const x=-W/2-.75,z=1.2;for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',x+sx*.45,0,z+sz*.7,.04,2.2,wood);
   for(let k=0;k<4;k++){vB('vWood',x,.5+k*.42,z,1.0,.04,1.5,0,wood);vfdLoaves(x,.54+k*.42,z,.8,1.2,6);}kput('vClothB',[x,2.25,z],vQ(-Math.PI/2,.25,0),[1.8,.05,1.4],vC(0xf2a24a));}
  vnSacks(1.6,0,-zf-.8,5);vnWaterButt(4.2,0,-zf-.7,.42,1.1);vnBarrel(-4.2,0,-zf-.6,.38,.9,wood);vnCrate(-3.2,0,-zf-.7,.7,.3,wood);
- vnPlanter(-W/2-.2,0,zf+.9,1.2,.6,0,wood);vnPaving(-.5,.02,zf+2.6,W+1,2.4,0,vC(vPick(VPAL.stoneDark)),11);vnFolk(-1,zf+3.6,3,2);}
+ vnPlanter(-W/2-.2,0,zf+.9,1.2,.6,0,wood);vnPaving(-.5,.02,zf+2.6,W+1,2.4,0,vC(vPick(VPAL.stoneDark)),11);}
 
 // ---------------------------------------------------------------- the butcher: the open meat shop under its deep eave, the smokehouse, the cottage behind
 function buildVernButcher(G,o){reseed(8111+(o.v|0));const SX=-2.4,SZ=1.0,W=7.6,D=6.4,H=3.2,Y0=.35,zf=SZ+D/2,zb=SZ-D/2;
@@ -114,7 +114,7 @@ function buildVernButcher(G,o){reseed(8111+(o.v|0));const SX=-2.4,SZ=1.0,W=7.6,D
  vfdWoodpile(KX+KW/2+.6,0,KZ-.6,0,2.2,4,3);
  // the yard between: brine barrels, a crate of salt, the scales
  vnBarrel(1.9,0,zf-1.0,.38,.95,wood);vnBarrel(2.2,0,zf-1.9,.36,.9,wood);vnCrate(2.2,0,zf+.2,.7,.2,wood);vnSacks(2.3,0,-3.8,3);
- vnPaving(-1.2,.02,zf+3.2,W+4,2.2,0,vC(vPick(VPAL.stoneDark)),11);vnFolk(-2.6,zf+4.2,3,2);}
+ vnPaving(-1.2,.02,zf+3.2,W+4,2.2,0,vC(vPick(VPAL.stoneDark)),11);}
 
 // ---------------------------------------------------------------- the brewery: the long brewhouse, its tun loft, copper kettle stack, taproom and barrel yard
 function buildVernBrewery(G,o){reseed(8121+(o.v|0));const HX=-.8,W=15,D=8,H=4.2,Y0=.4,zf=D/2,xl=HX-W/2,xr=HX+W/2;
@@ -156,7 +156,7 @@ function buildVernBrewery(G,o){reseed(8121+(o.v|0));const HX=-.8,W=15,D=8,H=4.2,
   kput('vClothB',[x,2.05,z],vQ(0,.12,0),[L+.6,.05,2.2],vC(0xf2e6c8));
   vBeam([x+L/2+.4,0,z+.9],[x+L/2+.1,1.8,z+.5],.03,vC(0x9a7a56));}
  vnSacks(2.2,0,-zf-1.0,6);vnWaterButt(-.4,0,-zf-.7,.45,1.2);vnCrate(3.8,0,-zf-.8,.8,.2,wood);
- vnPaving(-2,.02,zf+3.3,12,2.0,0,vC(vPick(VPAL.stoneDark)),12);vnFolk(-3,zf+4.2,4,2.4);}
+ vnPaving(-2,.02,zf+3.3,12,2.0,0,vC(vPick(VPAL.stoneDark)),12);}
 
 // ---------------------------------------------------------------- the provisioner: the caravan outfitter's two storeys, its veranda of goods and the hoist
 function buildVernProvisioner(G,o){reseed(8131+(o.v|0));const W=10,D=8.4,H1=3.4,H2=3.0,Y0=.5,Y2=Y0+H1+.3,zf=D/2;
@@ -198,7 +198,7 @@ function buildVernProvisioner(G,o){reseed(8131+(o.v|0));const W=10,D=8.4,H1=3.4,
  vnDoor(2.6,Y0,-zf,Math.PI,1.0,2.2,'vWood',tr,vC(0x5a3a24));vnWin(-2.6,Y0+1.2,-zf,Math.PI,1.1,1.1,'shut','vWood',tr);
  for(const x of[-2.6,2.6])vnWin(x,Y2+.9,-zf,Math.PI,1.0,1.1,x<0?'open':'shut','vWood',tr,x<0);
  vnCrate(-.4,0,-zf-.7,.8,.3,wood);vnCrate(.5,0,-zf-.8,.7,-.2,wood);vnWaterButt(-4.2,0,-zf-.7,.45,1.2);vnSacks(4.4,0,-zf-.9,3);
- vnPaving(0,.02,zf+3.5,W+1,1.8,0,vC(vPick(VPAL.stoneDark)),10);vnFolk(0,zf+4.4,4,2.5);}
+ vnPaving(0,.02,zf+3.5,W+1,1.8,0,vC(vPick(VPAL.stoneDark)),10);}
 
 VERN.def({key:'vern_bakery',name:'Bakery',family:'trade',tags:{type:['market/shop','single-family dwelling'],wealth:'middle',lit:false,role:'baker'},w:19,d:16,h:11,build:buildVernBakery});
 VERN.def({key:'vern_butcher',name:'Butcher\'s shop and smokehouse',family:'trade',tags:{type:['market/shop','single-family dwelling'],wealth:'middle',lit:false,role:'butcher'},w:16,d:18,h:8,build:buildVernButcher});
