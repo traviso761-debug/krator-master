@@ -140,7 +140,15 @@
     hf_salvage_barracks: ['barracks', 'dormitory', 'bedroom'],
     pir_captain_cabin: ['audience', 'hall', 'study', 'war_room', 'bedroom'],
     pir_corsair_mess: ['tavern', 'hall', 'kitchen', 'barracks'],
-    pir_prize_vault: ['study', 'shop', 'store', 'magazine', 'armoury']
+    pir_prize_vault: ['study', 'shop', 'store', 'magazine', 'armoury'],
+    tv_fanum: ['shrine', 'temple', 'hall', 'court'],
+    tv_veteran_hall: ['hall', 'court', 'audience', 'living', 'shrine'],
+    tv_thermae: ['bath', 'court', 'hall', 'antechamber'],
+    tv_comb_press: ['workshop', 'kitchen', 'store', 'tavern'],
+    vr_unchained_hall: ['hall', 'shrine', 'temple', 'workshop', 'court'],
+    vr_council_hall: ['hall', 'court', 'audience', 'shrine', 'tavern'],
+    vr_rille_forge: ['smithy', 'workshop', 'store', 'armoury'],
+    vr_millipede_barn: ['stable', 'store', 'yard', 'workshop']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -545,7 +553,42 @@
                                    { need: 'smuggler false-panel cabinet', types: ['storage'], roles: ITEM, n: 1 },
                                    { need: 'lantaka armory rack', types: ['weapon', 'rack'], n: 1 }],
                          optional: [{ types: ['storage', 'stack', 'vessel'], max: 3 }, { types: ['table', 'lamp'], max: 2 }, SURFACE],
-                         extra: 5.0 }
+                         extra: 5.0 },
+    tv_fanum:          { require: [{ need: 'Gallo-Izani fanum spiral altar', types: ['table', 'altar'], roles: ['fanum_altar'], n: 1 },
+                                   { need: 'torc-bearing oak figure or Ogham stele', types: ['statue', 'monument'], n: 1 }],
+                         optional: [{ types: ['lamp', 'brazier', 'banner'], max: 4 }, { types: ['board', 'vessel'], max: 2 }],
+                         extra: 6.0 },
+    tv_veteran_hall:   { require: [{ need: 'Legion veteran lararium shrine', types: ['shrine'], roles: ['lararium'], n: 1 },
+                                   { need: 'rix or veteran high seat', types: ['chair'], n: 1 },
+                                   { need: 'feasting board', types: ['table'], n: 1 }],
+                         optional: [{ types: SEATS, max: 4 }, { types: ['banner', 'art', 'lamp', 'brazier'], max: 4 }, { types: ['storage', 'vessel'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    tv_thermae:        { require: [{ need: 'thermae hypocaust brazier', types: ['brazier'], roles: ['hypocaust_brazier'], n: 1 },
+                                   { need: 'bath benches', types: SEATS, n: 2 }],
+                         optional: [{ types: SEATS, max: 3 }, { types: ['vessel', 'shelf', 'lamp'], max: 3 }],
+                         extra: 5.5 },
+    tv_comb_press:     { require: [{ need: 'cliff-lung combocacos screw press', types: ['workstation'], roles: ['comb_press'], n: 1 },
+                                   { need: 'vat or crocks', types: ['vessel', 'storage'], n: 1 }],
+                         optional: [{ types: ['table', 'shelf', 'storage', 'vessel'], max: 4 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+                         extra: 5.2 },
+    vr_unchained_hall: { require: [{ need: 'Freedmans Torc collar-melting hearth', types: ['stove'], roles: ['torc_hearth'], n: 1 },
+                                   { need: 'subdermal-marker excision table', types: ['table'], roles: ['excision_table'], n: 1 },
+                                   { need: 'defaced-Eye broken-shackle shrine', types: ['shrine'], roles: ['defaced_lintel'], n: 1 }],
+                         optional: [{ types: SEATS, max: 4 }, { types: ['bed'], max: 2 }, { types: ['lamp', 'brazier', 'banner', 'storage'], max: 4 }, SURFACE],
+                         extra: 6.0 },
+    vr_council_hall:   { require: [{ need: 'Council of Torcs dual-scale seat', types: ['chair'], roles: ['council_throne'], n: 1 },
+                                   { need: 'defaced-Eye oath stone', types: ['shrine'], roles: ['defaced_lintel'], n: 1 },
+                                   { need: 'Giant feasting board', types: ['table'], n: 1 }],
+                         optional: [{ types: SEATS, max: 6 }, { types: ['stove', 'brazier', 'lamp', 'banner'], max: 5 }, { types: ['vessel', 'weapon', 'art'], max: 3 }, SURFACE],
+                         extra: 6.0 },
+    vr_rille_forge:    { require: [{ need: 'four-arm twin-anvil forge rig', types: ['workstation'], roles: ['four_arm_forge'], n: 1 },
+                                   { need: 'forge hearth', types: ['stove'], n: 1 }],
+                         optional: [{ types: ['weapon', 'rack', 'storage', 'vessel'], max: 4 }, { types: SEATS, max: 2 }, { types: ['lamp', 'brazier'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    vr_millipede_barn: { require: [{ need: 'giant-millipede chitin tack rack', types: ['rack'], roles: ['millipede_tack'], n: 1 },
+                                   { need: 'fodder or water trough', types: ['storage', 'vessel', 'workstation'], n: 1 }],
+                         optional: [{ types: ['storage', 'stack', 'rack', 'vessel'], max: 4 }, { types: ['lamp'], max: 2 }],
+                         extra: 6.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -570,7 +613,9 @@
     sk_stilt_home: 1.5, sk_client_moot: 2.0, sk_harbour_works: 1.6,
     isl_uma_house: 1.5, isl_rumah_longhouse: 1.9, isl_chief_hall: 2.2, isl_kava_hall: 1.8, isl_weaver_loft: 1.6, isl_valapo_smithy: 1.6,
     hf_factor_home: 1.5, hf_prize_court: 2.1, hf_chart_house: 1.6, hf_ranjrum_taproom: 1.9, hf_caulker_loft: 1.6, hf_salvage_barracks: 1.7,
-    pir_captain_cabin: 2.2, pir_corsair_mess: 2.2, pir_prize_vault: 1.7 };
+    pir_captain_cabin: 2.2, pir_corsair_mess: 2.2, pir_prize_vault: 1.7,
+    tv_fanum: 2.2, tv_veteran_hall: 2.1, tv_thermae: 1.8, tv_comb_press: 1.7,
+    vr_unchained_hall: 2.4, vr_council_hall: 2.4, vr_rille_forge: 1.9, vr_millipede_barn: 1.9 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -657,6 +702,10 @@
     'fleet-born': ['shore-kin', 'islander', 'generic'],
     'shore-kin': ['fleet-born', 'islander', 'eternian', 'generic'],
     'hookfleet': ['islander', 'iziz', 'post-apoc', 'generic', 'scrap'],
-    'pirates': ['post-apoc', 'scrap', 'islander', 'generic']
+    'pirates': ['post-apoc', 'scrap', 'islander', 'generic'],
+    'talovolci': ['iziz', 'rustic', 'generic', 'scrap'],
+    'vrivolci': ['talovolci', 'dalab', 'shumari', 'generic', 'scrap'],
+    'shumari': ['xanadu', 'eastabyss', 'generic', 'scrap'],
+    'dalab': ['guari', 'iziz', 'generic', 'scrap']
   };
 })(KratorInteriors);

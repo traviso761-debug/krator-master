@@ -14,10 +14,11 @@
 //   - _api.interiors() (99-host-take.js) reports the sets, the items found, the units and what was placed
 // The cut opens a unit with the host's clipping planes over its box, and the engine's own cut-away (the near half of every
 // building with a `cut`, 27-mat.js) with it, so the storey is seen from any side.
-const SVIX=(typeof KratorInteriors!=='undefined'&&typeof KIT_INTERIORS!=='undefined')?{sets:KIT_INTERIORS.sets.slice(),on:/[?&]interiors=1\b/.test(location.search),
+const SVIX=(typeof KratorInteriors!=='undefined'&&typeof KIT_INTERIORS!=='undefined')?{sets:KIT_INTERIORS.sets.slice(),
+ on:/[?&]interiors=0\b/.test(location.search)?false:(/[?&]interiors=1\b/.test(location.search)||!!(typeof KIT!=='undefined'&&KIT.interiorsDefaultOn)),
  units:[],buildings:0,rooms:0,pieces:0,replaced:0,missing:0,errors:[],group:null,ms:0}:null;
-/* the item a placed record takes: its variant's, else the key's; none for a skip */
-function svixItem(rec){if(!SVIX||!rec)return null;const IXS=KratorInteriors.sets;
+/* the item a placed record takes: its modular H.interior (`rec.ix`), else its variant's or key's in the named sets; none for a skip */
+function svixItem(rec){if(!SVIX||!rec)return null;if(rec.ix)return rec.ix.skip?null:rec.ix;const IXS=KratorInteriors.sets;
  for(const n of SVIX.sets){const S=IXS.byName[n];if(!S)continue;const it=(rec.v?S.byKey[rec.key+'#'+rec.v]:null)||S.byKey[rec.key];if(it)return it.skip?null:it;}return null;}
 /* the item's footprints in the building's frame: each body's outer face, each explicit room's outline */
 function svixPolys(it){return (it.bodies||[]).map(b=>({poly:b.poly,y:b.y||0})).concat((it.rooms||[]).map(r=>({poly:r.poly,y:r.y||0})));}
@@ -96,7 +97,8 @@ if(SVIX&&SVIX.on){
   return W0;};
 }
 /* U: the interiors on or off, by the query (the world is built once, at load) */
-function svixToggle(){if(!SVIX)return false;const q=new URLSearchParams(location.search);if(SVIX.on)q.delete('interiors');else q.set('interiors','1');
+function svixToggle(){if(!SVIX)return false;const q=new URLSearchParams(location.search),defOn=!!(typeof KIT!=='undefined'&&KIT.interiorsDefaultOn);
+ if(SVIX.on){if(defOn)q.set('interiors','0');else q.delete('interiors');}else{if(defOn)q.delete('interiors');else q.set('interiors','1');}
  location.search=q.toString();return !SVIX.on;}
 function svixReport(){if(!SVIX)return null;const LT=SVIX.lightTable,rows=LT?LT.order.map(id=>LT.byId[id]):[];
  return {sets:SVIX.sets,on:SVIX.on,items:REG.filter(r=>!r.parent&&svixItem(r)).length,units:SVIX.units.length,
