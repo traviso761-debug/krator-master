@@ -25,11 +25,24 @@ const SPECIES := {
 		"clip_mps": {"walk": 1.8, "trot": 3.6, "run": 7.0}},
 	"yak": {"name": "yak", "saddle_y": 1.22, "saddle_z": -0.10, "girth": 1.0,
 		"clip_mps": {"walk": 1.35, "trot": 2.6, "run": 4.8}},
+	"br_ridge_raptor": {"name": "ridge raptor", "saddle_y": 1.44, "saddle_z": 0.36, "girth": 1.05,
+		"clip_mps": {"walk": 2.6, "trot": 4.8, "run": 8.4}},
+	"br_staghorn_beetle": {"name": "staghorn beetle", "saddle_y": 1.32, "saddle_z": 0.14, "girth": 1.15,
+		"clip_mps": {"walk": 1.5, "trot": 2.8, "run": 4.6}},
+	"br_threehorn_tricorn": {"name": "threehorn tricorn", "saddle_y": 1.60, "saddle_z": 0.18, "girth": 1.35,
+		"clip_mps": {"walk": 1.55, "trot": 3.0, "run": 5.4}},
+	"br_loyalist_land_crab": {"name": "loyalist land crab", "saddle_y": 1.18, "saddle_z": 0.0, "girth": 1.10,
+		"clip_mps": {"walk": 1.3, "trot": 2.4, "run": 4.0}},
 }
 ## travel.mount: a beast's walk and run (m/s) overland; `fight_ms` its pace in a fight (a canter, not a flat gallop)
 static var GAIT: Dictionary = KGamePace.read("travel.mount", {
 	"horse": {"walk_ms": 1.8, "run_ms": 4.0, "fight_ms": 6.0},
-	"yak": {"walk_ms": 1.3, "run_ms": 2.6, "fight_ms": 4.0}})
+	"yak": {"walk_ms": 1.3, "run_ms": 2.6, "fight_ms": 4.0},
+	"br_ridge_raptor": {"walk_ms": 2.6, "run_ms": 5.6, "fight_ms": 7.2},
+	"br_staghorn_beetle": {"walk_ms": 1.5, "run_ms": 3.2, "fight_ms": 4.4},
+	"br_threehorn_tricorn": {"walk_ms": 1.55, "run_ms": 3.6, "fight_ms": 5.0},
+	"br_loyalist_land_crab": {"walk_ms": 1.3, "run_ms": 2.7, "fight_ms": 3.8},
+})
 
 var species := ""
 var spec: Dictionary = {}

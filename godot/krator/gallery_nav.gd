@@ -360,6 +360,14 @@ const CURATED := {
 		"scene": "res://deep_ward.tscn",
 		"blurb": "Home storm roadstead of the Fleet-Born (cFlīt-qBōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
 	},
+	"native:mavs-refuge": {
+		"name": "Mav's Refuge (Maabin Erepyuj) — Hyperjungle Canopy Capital",
+		"section": "world",
+		"source": "godot/mavs_refuge",
+		"tag": "Godot Native · 4,000-Citizen Sim",
+		"scene": "res://mavs_refuge.tscn",
+		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 3 working Baobab trunk lifts, leaf-thatch Crown Market (109 stalls), Silk Loft webs, 9 hero stations, 4,000-citizen vertical logistics & F9 Game Mode."
+	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
 		"section": "world",
@@ -718,6 +726,11 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 			return false
 		var binfo := inspect_data_dir("res://data/biome-testbed")
 		return bool(binfo["ready"]) if bool(binfo["exists"]) else true
+	if id.begins_with("biome:"):
+		var bid_chk := str(e.get("biome_id", id.trim_prefix("biome:")))
+		var bdir_chk := "res://data/biome-testbed/" + bid_chk
+		var binfo2 := inspect_data_dir(bdir_chk)
+		return bool(binfo2["ready"]) if bool(binfo2["exists"]) else res_exists("res://data/biome-testbed/manifest.json")
 	if id == "native:skywatch" or id == "lab:skywatch":
 		return res_exists("res://skywatch.tscn")
 	if id == "native:deep-ward":
@@ -730,6 +743,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists(scene_p) and res_exists("res://data/kits/warden-cliff.glb") and not is_lfs_pointer("res://data/kits/warden-cliff.glb")
 	if id == "native:the-pile":
 		return res_exists("res://the_pile.tscn") and res_exists("res://data/west-rift-arcologies/arcpile.glb") and not is_lfs_pointer("res://data/west-rift-arcologies/arcpile.glb") and res_exists("res://data/kits/tungang.glb") and not is_lfs_pointer("res://data/kits/tungang.glb")
+	if id == "native:mavs-refuge":
+		return res_exists("res://mavs_refuge.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
@@ -908,6 +923,35 @@ static func discover_entries() -> Array:
 					"site_name": sname,
 					"data_dir": "res://data/catch-bowl",
 					"blurb": "Jump directly to %s's deployed %s location bookmark in The Catch, the Bowl & Stalker Range open world." % [sname, stype.to_lower()],
+				}))
+
+	# 3b. Auto-discover every individual walkable Biome in `res://data/biome-testbed/manifest.json` (`biome:<id>`)
+	if res_exists("res://biome_testbed.tscn") and FileAccess.file_exists("res://data/biome-testbed/manifest.json") and not is_lfs_pointer("res://data/biome-testbed/manifest.json"):
+		var bm_doc = KData.read_json("res://data/biome-testbed/manifest.json")
+		if bm_doc is Dictionary and (bm_doc as Dictionary).get("biomes") is Array:
+			for b_v in (bm_doc as Dictionary)["biomes"]:
+				if not (b_v is Dictionary):
+					continue
+				var b_rec: Dictionary = b_v
+				var bid := str(b_rec.get("id", ""))
+				if bid == "" or CURATED.has("biome:" + bid):
+					continue
+				var bname := str(b_rec.get("name", bid))
+				var b_sts: Array = b_rec.get("stations", []) if b_rec.get("stations") is Array else []
+				var def_st := str(b_rec.get("default_station", ""))
+				if def_st == "" and not b_sts.is_empty() and b_sts[0] is Dictionary:
+					def_st = str((b_sts[0] as Dictionary).get("id", ""))
+				entries.append(_finalize_entry("biome:" + bid, {
+					"name": "%s — %d Stations" % [bname, b_sts.size()],
+					"section": "biome",
+					"source": str(b_rec.get("source", "biomes/" + bid)),
+					"tag": "%d Stations · Walkable Biome" % b_sts.size(),
+					"scene": "res://biome_testbed.tscn",
+					"biome_id": bid,
+					"station_id": def_st,
+					"data_dir": "res://data/biome-testbed/" + bid,
+					"records": b_sts.size(),
+					"blurb": str(b_rec.get("region_note", "Walkable Krator biome ecosystem with 5-stage tree cohorts, 3D grass, understory, landforms, and micro-fauna.")),
 				}))
 
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`

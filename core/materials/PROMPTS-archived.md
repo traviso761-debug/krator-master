@@ -2256,6 +2256,7 @@ Every prompt then owed: PROMPTS-NEEDED sections 88-92 and section 78's chasm-web
 
 | `wool.fleece.soft` | Seamless tileable texture, square, 2048x2048. Orthographic close-up view of raw unwashed sheep's fleece pressed flat into a bale, filling the whole frame edge to edge: soft crimped staples of wool lying in loose overlapping locks, each lock about 4 to 6 cm long, fine wavy crimp visible along the fibres, fluffy tips catching the light softly. Colour: one even soft cream, hex #E6DDC6, with only gentle variation between locks from warm cream to pale oatmeal; the gaps between locks only slightly darker than the wool, never grey or brown, no dark creases, no veins, no marbled pattern, no dirt patches, no straw. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. |
 - Delivered 2026-12-05. For `godot/tools/trade_goods_t2.py` the wool bale: wired 2026-12-05.
+
 ---
 
 ## 93. Delivered 2026-12-05 by Meshy (gpt-image-2, the owner's credits): the Warden Tribe's cliff towns (`kits/warden-cliff`)

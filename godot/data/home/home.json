@@ -114,6 +114,27 @@
           ]
         },
         {
+          "title": "West Rift & Depths",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:high-eave",
+              "near": [
+                "native:warden-cliff-town"
+              ]
+            },
+            {
+              "id": "native:lizardman-town",
+              "near": [
+                "native:the-tubes"
+              ]
+            },
+            {
+              "id": "native:the-pile"
+            }
+          ]
+        },
+        {
           "title": "Major settlements",
           "kind": "major",
           "entries": [
@@ -158,6 +179,9 @@
             },
             {
               "id": "native:deep-ward"
+            },
+            {
+              "id": "native:mavs-refuge"
             },
             {
               "id": "place:sq80bzd7ep-monastery",

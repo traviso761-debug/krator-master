@@ -23,7 +23,6 @@ const INDUSTRIAL_METAL_KITS := {
 	"eastern-abyssal": true,
 	"abyss-salvage": true,
 	"post-apoc": true,
-	"beast-riders": true,
 	"voth-scrap": true,
 }
 
