@@ -1605,8 +1605,8 @@
    "sha256": "db9f69fe569f8e0f2ad483f816ea80603397f047b1f39f42110581128ac56ea4"
   },
   "kits/crops/dist/crops.html": {
-   "bytes": 2595899,
-   "sha256": "bf7f6f45907685f310bbaeca406bf437766422b83bb706a697ef7d7b8654869e"
+   "bytes": 2596011,
+   "sha256": "61700d0ed4e8c8ee7d00f36c55e58670b4e544d8f77d33e640c2fe4a349ef49f"
   },
   "kits/dasri/dist/dasri.html": {
    "bytes": 1248054,
@@ -1633,8 +1633,8 @@
    "sha256": "5214f34f6cbec6ef4e06e74947c1cc6d8433b8beeeded2fe25684552d769958b"
   },
   "kits/eternian/dist/eternian.html": {
-   "bytes": 1768712,
-   "sha256": "1e529c424cc4dd692c291a76f7a823a69dbc9783a699be01a8e87af30d06e12d"
+   "bytes": 1773481,
+   "sha256": "eb87c57114dfbe87c02fc58bdb58d2f8a915d151e02e3f65b52fe025ca71acd2"
   },
   "kits/extraplanar/dist/extraplanar.html": {
    "bytes": 958247,
@@ -1933,8 +1933,8 @@
    "sha256": "d6b7bfeea246479d87859f3528b360c50fb266327917994164f9d6245be5bab1"
   },
   "kits/xanadu/dist/xanadu.html": {
-   "bytes": 1586907,
-   "sha256": "ddbad4b28a3c1b6f8424d884b0c6935712562a37a08d41cde7053711d56b1e6d"
+   "bytes": 1593028,
+   "sha256": "a496bfba1da3622724ed59ce9af77c945e73f733845187fc927d6b449d65541a"
   },
   "kits/yeti/dist/yeti.html": {
    "bytes": 1675055,

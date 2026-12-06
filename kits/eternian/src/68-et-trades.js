@@ -22,7 +22,7 @@ const ET_TRADES=[
  {trade:'smiths and craftsmen',voth:'voth_shop_smithy',keys:['et_smithy']},
  {trade:'innkeepers and servers',voth:'voth_tavern_b',keys:['et_tea_house']},
  {trade:'porters and warehousemen',voth:'voth_warehouse_b',keys:['et_warehouse']},
- {trade:'industrial workers',voth:'industrial lot',keys:['et_kiln','et_tile_works','et_porcelain','et_paper_mill','et_kelp_kiln'],note:"the kilns, the tile works, the paper mill, the porcelain works; the coast's kelp kilns (potash and soda)"},
+ {trade:'industrial workers',voth:'industrial lot',keys:['et_kiln','et_tile_works','et_porcelain','et_paper_mill','et_lacquer_works','et_kelp_kiln'],note:"the kilns, the tile works, the paper mill, the porcelain and lacquer works; the coast's kelp kilns (potash and soda)"},
  {trade:'power-house stokers and engineers',voth:'voth_generator',keys:['et_tube_station'],note:'no generators: the engineers keep the revived Ancient pneumatic tubes'},
  {trade:'household service',voth:'rich house, manor, clan compound',keys:['et_official_villa']},
  {trade:'soldiers',voth:'voth_barracks',keys:['et_barracks','et_fort']},
