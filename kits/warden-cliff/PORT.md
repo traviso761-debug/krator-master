@@ -24,6 +24,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/52-wd-bridge.js` | 3.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/53-wd-hoist.js` | 5.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/89-rows.js` | 1.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `extra/88p-wd-mod-record.js` | 16.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | WDMOD modular cliff-pueblo spec (`--modular`) |
+| `extra/88q-wd-mod-parts.js` | 11.8 | [draw] | 1 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | hollow cliff cell & platform builder (`--modular`) |
+| `extra/88r-wd-mod-houses.js` | 4.8 | [draw] | 1 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | modular cliff-pueblo defs (`--modular`) |
+| `extra/89m-wd-mod-rows.js` | 0.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | modular showcase rows (`--modular`) |
 
 ## Notes
 

@@ -43,20 +43,24 @@ global.defBuilding = d => { defs[d.key] = d; };
 (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'opt', '51p-fg-mod-houses.js'), 'utf8'));
 
 const N = +process.argv[2] || 60;
-for (const [st, key] of [['small', 'fg-mod-small'], ['common', 'fg-mod-common'], ['welloff', 'fg-mod-welloff'], ['hero', 'fg-mod-hero']]) {
+for (const [st, key] of [
+  ['small', 'fg-mod-small'], ['common', 'fg-mod-common'], ['welloff', 'fg-mod-welloff'],
+  ['hero', 'fg-mod-hero'], ['welloff', 'fg-mod-pueblo-ell'], ['hero', 'fg-mod-pueblo-court']
+]) {
   const D = defs[key];
   T.ok(key + ' is registered', !!D);
   const errs = [];
   let drawnDoors = 0, drawnWalls = 0, nonPueblo = 0;
+  const isPuebloDef = key === 'fg-mod-hero' || key.indexOf('pueblo') >= 0;
   for (let v = 0; v < N; v++) {
     doors = 0; walls = 0; boxes = 0;
-    const place = st === 'hero' ? 'wildcat' : FGMOD.PLACES[v % FGMOD.PLACES.length];
-    if (place !== 'wildcat') nonPueblo++;
-    try { D.build({ v, place }); }
+    const place = isPuebloDef ? FGMOD.PUEBLO_TOWNS[v % FGMOD.PUEBLO_TOWNS.length] : FGMOD.PLACES[v % FGMOD.PLACES.length];
+    if (place !== 'wildcat' && !isPuebloDef) nonPueblo++;
+    try { D.build({ v, place, town: isPuebloDef ? place : undefined }); }
     catch (e) { errs.push(v + ': ' + e.message); }
     drawnDoors += doors; drawnWalls += walls;
   }
   T.ok(key + ': draws ' + N + ' seeds without error', errs.length === 0, errs.slice(0, 3).join(' | '));
-  if (st !== 'hero') T.ok(key + ': draws doors and hollow walls', drawnDoors >= nonPueblo && drawnWalls >= nonPueblo * 4, 'doors ' + drawnDoors + ', walls ' + drawnWalls);
+  if (!isPuebloDef) T.ok(key + ': draws doors and hollow walls', drawnDoors >= nonPueblo && drawnWalls >= nonPueblo * 4, 'doors ' + drawnDoors + ', walls ' + drawnWalls);
 }
 T.done();

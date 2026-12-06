@@ -49,8 +49,10 @@ absent. It draws nothing, so a build lists it as deterministic.
 | Scrap Xanadu | `kits/xanadu/extra/88s-xs-mod-record.js` (`XSMOD`) | Live on `xanadu-scrap.html` & `XAK` (`kits/xanadu/PLAN-SCRAP.md` §6) |
 | Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 live on `kits/qiblai` sheet & `settlements/qiblai` (`kits/qiblai/PLAN-MODULAR-HOUSES.md`) |
 | Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
-| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 live on `kits/tungang` sheet (`kits/tungang/PLAN-MODULAR-HOUSES.md`); `91i` ride-along parked |
+| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet |
 | The Lizardmen | `kits/lizardmen/extra/88p-lz-mod-record.js` (`LMOD`) | L-M0 to L-M3 live on `lizardmen-modular.html` (`kits/lizardmen/PLAN-MODULAR-HOUSES.md`); `rec.ix` in `core/engine/91i-interiors.js` |
+| The Kimr | `kits/kimr/extra/88p-km-mod-record.js` (`KMMOD`) | Hollow furnished `KPUEBLO` pueblos (`lesser`, `haws`, `greidhaws` & plinth-free mesa-bench blocks) live on `kimr-modular.html` (`kits/kimr/PLAN-MODULAR-HOUSES.md`) |
+| Warden Cliff | `kits/warden-cliff/extra/88p-wd-mod-record.js` (`WDMOD`) | Hollow furnished South Rim cliff-pueblos (`ledge`, `alcove`, `civic` & world-riser blocks) live on `warden-cliff-modular.html` (`kits/warden-cliff/PLAN-MODULAR-HOUSES.md`) |
 | Dalab | planned: `settlements/dalab/PLAN-REVAMP.md` | not started |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay

@@ -48,6 +48,23 @@ T.ok('welloff Blakhed houses can have a full upper storey', hasUpper);
 T.ok('Blakhed houses can have a trade end with hearth behind', hasTrade);
 T.ok('Wildcat hero pueblo carries skull parapet crest and mammoth ivory T-door', hasHero);
 
+/* Raider pueblo arc: Wildcat, Skalphorn & Kraghoul across line, L, U & rect shapes + Kraghoul basalt/bone/giantGate */
+let pShapes = new Set(), hasBasalt = false, hasBoneViga = false, hasGiant = false;
+for (let i = 0; i < 300; i++) {
+  const town = FG.PUEBLO_TOWNS[i % FG.PUEBLO_TOWNS.length];
+  const st = STANDINGS[i % STANDINGS.length];
+  const hp = FG.house({ wealth: st, seed: 8117 * i + 5, place: town, town });
+  if (FG.validate(hp).length) throw new Error('raider pueblo invalid: ' + FG.validate(hp).join(','));
+  pShapes.add(hp.frame.pShape);
+  if (hp.slots['P.facing'] === 'faceBasalt') hasBasalt = true;
+  if (hp.slots['P.viga'] === 'vigaBone') hasBoneViga = true;
+  if (hp.frame.giantGate) hasGiant = true;
+}
+T.ok('Raider pueblos span line, L, U, and rect shapes across Wildcat, Skalphorn & Kraghoul',
+  ['line', 'L', 'U', 'rect'].every(s => pShapes.has(s)), [...pShapes].join(','));
+T.ok('Kraghoul & Skalphorn roll basalt facing, mammoth-bone vigas, and Dalab Giant portals',
+  hasBasalt && hasBoneViga && hasGiant, `basalt=${hasBasalt}, bone=${hasBoneViga}, giant=${hasGiant}`);
+
 const H0 = FG.house({ wealth: 'common', seed: 412, place: 'blakhed', fall: -1, id: 'bk:h:0412' });
 T.ok('deterministic in (wealth, seed, place, fall)', JSON.stringify(H0) === JSON.stringify(FG.house({ wealth: 'common', seed: 412, place: 'blakhed', fall: -1, id: 'bk:h:0412' })));
 T.ok('record is plain data (JSON round-trip)', JSON.stringify(JSON.parse(JSON.stringify(H0))) === JSON.stringify(H0));

@@ -72,11 +72,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'src
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); import build_sources as BSRC   # --list-sources (tools/dep_graph.py)
 KIT_ID = 'kimr'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+MODULAR = '--modular' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '.html'))
 TEX_DIR = os.path.join(HERE, 'tex')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'space', 'materials/record', 'tags', 'furnish', 'atmos', 'door',
                                                                   'pueblo')]
-CORE_FILES = []
+CORE_FILES = (['core/modhouse/10-core-modhouse.js', 'core/modhouse/host/11-modhouse-seed.js', 'core/modhouse/host/96m-modhouse-host.js'] if MODULAR else [])
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
 # and the authoring tools (inspect, polygon, path). core/engine's 99-host-take.js (with 92-world.js) hands it the page.
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
@@ -88,7 +89,7 @@ import engine as kengine   # the building-kit engine, read in place: MODULARITY-
 CORE_HOST = khost.SHELL + ['94-host-polytool.js']
 VENDORED = {}
 # GENERATED fragments, never written to src/
-FURN_CULTURES = ['generic']   # the engine's furniture pass needs a bundle; the house places none yet
+FURN_CULTURES = ['kimr', 'generic'] if MODULAR else ['generic']   # modular pueblos furnish hollow rooms from krator-master-furniture-kimr.js
 VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
 BUNDLE_GLOBALS = ('KratorFurniture',)
 
@@ -135,7 +136,7 @@ def matlib_pack():
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
-    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
+    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES, tex=MODULAR)}
 
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -154,6 +155,10 @@ def sources():
     paths.update(psky.paths(psky.SKY))
     paths.update(kengine.paths())
     core = dict(paths)
+    if MODULAR:
+        extra = os.path.join(HERE, 'extra')
+        if os.path.isdir(extra):
+            paths.update({f: os.path.join(extra, f) for f in os.listdir(extra) if f[0].isdigit() and f.endswith('.js')})
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})   # a src/ copy overrides the core one
     return paths, core
 
@@ -200,7 +205,8 @@ def main():
         import matlib_pack as _mp
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), KIT_ID + '.tex.js', prune=False)
     open(OUT, 'w', encoding='utf-8', newline='').write(html)
-    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+    if not MODULAR:
+        json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:
@@ -211,7 +217,7 @@ def main():
         syn = '  syntax OK'
     else:
         syn = '  syntax NOT CHECKED (no node: verify.py is the check)'
-    print('built dist/' + KIT_ID + '.html (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
+    print('built ' + os.path.relpath(OUT, HERE).replace(os.sep, '/') + ' (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
     ki = os.path.join(HERE, 'KNOWN_ISSUES.md')
     if os.path.exists(ki):
         op = [l.rstrip() for l in open(ki, encoding='utf-8') if l.startswith('- [ ]')]

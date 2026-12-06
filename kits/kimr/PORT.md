@@ -18,6 +18,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/45-km-kiva.js` | 4.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/46-km-draw.js` | 16.9 | [draw] | 1 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/89-rows.js` | 0.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `extra/88p-km-mod-record.js` | 18.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KMMOD modular pueblo spec (`--modular`) |
+| `extra/88q-km-mod-parts.js` | 12.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | hollow cell & deed-taking builder (`--modular`) |
+| `extra/88r-km-mod-houses.js` | 5.2 | [draw] | 1 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | modular pueblo defs (`--modular`) |
+| `extra/89m-km-mod-rows.js` | 0.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | modular showcase rows (`--modular`) |
 
 ## Notes
 
