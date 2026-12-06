@@ -564,6 +564,7 @@ def anchor_proto_lighting(pkey, pmeta, prims):
                     'yaw': p.get('yaw', 0),
                     'w': p.get('w', 1.3),
                     'h': p.get('h', 2.2),
+                    'archway': bool(p.get('archway', True)),
                     'kind': 'door',
                 })
             else:
@@ -577,6 +578,7 @@ def anchor_proto_lighting(pkey, pmeta, prims):
             'yaw': 0,
             'w': 1.3,
             'h': 2.2,
+            'archway': True,
             'kind': 'door',
         })
 

@@ -46,7 +46,7 @@ QIBLAI = ['89q0-qb-helpers.js', '89q0x-qb-xanadui.js', '89q0y-qb-script.js', '89
           '89q2-qb-trades.js', '89q3-qb-sacred.js', '89q3m-qb-meditation.js', '89q4-qb-temple.js', '89q5-qb-interiors.js']
 
 
-def files(scrap=False, qiblai=False):
+def files(scrap=False, qiblai=False, modular=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
@@ -59,6 +59,20 @@ def files(scrap=False, qiblai=False):
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     if qiblai:   # the Qiblai kit's buildings (QIBLAI above), read in place
         names.update({f: os.path.join(QIBLAI_DIR, f) for f in QIBLAI})
+    if modular:
+        names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        names['20-modhouse-donors.js'] = os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js')
+        if qiblai:
+            for qmf in ('89q6a-qb-mod-record.js', '89q6b-qb-mod-parts.js', '89q6c-qb-mod-houses.js'):
+                qmp = os.path.join(QIBLAI_DIR, qmf)
+                if os.path.isfile(qmp):
+                    names[qmf] = qmp
+        elif not scrap:
+            for xmf in ('88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'):
+                xmp = os.path.join(HERE, 'extra', xmf)
+                if os.path.isfile(xmp):
+                    names[xmf] = xmp
     names.update({f: os.path.join(ROOT, 'kits', 'ancients', 'src', f) for f in kxa.ANCIENTS_CORE})
     names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN})
     names.update({f: os.path.join(ROOT, 'core', 'door', f) for f in kxa.DOOR})   # core/door's records and glass, as the Vernacular bundle carries them
@@ -156,17 +170,18 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
                    "if (K.packed('qiblai', 'qAshlar')) K.bindMat('qiblai', MAT, { tile: K.ANCIENT_TILES }); return b; }")
 
 
-def bundle(key='XAK', scrap=False, qiblai=False):
+def bundle(key='XAK', scrap=False, qiblai=False, modular=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     Without either the bundle is what it always was."""
-    fs = files(scrap, qiblai)
+    fs = files(scrap, qiblai, modular=modular)
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
                    + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
     tail = TAIL
-    if scrap:
+    if scrap or modular:
         body = 'var KRAND;' + NL + body
+    if scrap:
         assert SCRAP_LOCK_OLD in tail, 'kit_bundle: the proto door line moved; update SCRAP_LOCK_OLD'
         tail = SCRAP_TAIL_HEAD + tail.replace(SCRAP_LOCK_OLD, SCRAP_LOCK_NEW)
     if qiblai:

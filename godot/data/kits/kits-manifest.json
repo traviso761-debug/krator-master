@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 84,
-  "totalPieces": 3285,
+  "kitCount": 85,
+  "totalPieces": 3318,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -213,9 +213,9 @@
       "pieces": {
         "node-iron-low": {
           "name": "Iron ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.18,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -223,9 +223,9 @@
         },
         "node-iron-medium": {
           "name": "Iron ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.54,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -233,9 +233,9 @@
         },
         "node-iron-high": {
           "name": "Iron ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.44,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -243,9 +243,9 @@
         },
         "node-copper-low": {
           "name": "Copper ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.18,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -253,9 +253,9 @@
         },
         "node-copper-medium": {
           "name": "Copper ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.54,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -263,9 +263,9 @@
         },
         "node-copper-high": {
           "name": "Copper ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.44,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -273,9 +273,9 @@
         },
         "node-gold-low": {
           "name": "Gold ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.05,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -283,9 +283,9 @@
         },
         "node-gold-medium": {
           "name": "Gold ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.33,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -293,9 +293,9 @@
         },
         "node-gold-high": {
           "name": "Gold ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.12,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -303,9 +303,9 @@
         },
         "node-tin-low": {
           "name": "Tin ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.11,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -313,9 +313,9 @@
         },
         "node-tin-medium": {
           "name": "Tin ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.43,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -323,9 +323,9 @@
         },
         "node-tin-high": {
           "name": "Tin ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.28,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -333,9 +333,9 @@
         },
         "node-silver-low": {
           "name": "Silver ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.11,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -343,9 +343,9 @@
         },
         "node-silver-medium": {
           "name": "Silver ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.43,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -353,9 +353,9 @@
         },
         "node-silver-high": {
           "name": "Silver ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.28,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -363,9 +363,9 @@
         },
         "node-rare-earth-low": {
           "name": "Rare earth, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.3,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.11,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -373,9 +373,9 @@
         },
         "node-rare-earth-medium": {
           "name": "Rare earth, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.74,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.43,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -383,9 +383,9 @@
         },
         "node-rare-earth-high": {
           "name": "Rare earth, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.76,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.28,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -393,9 +393,9 @@
         },
         "node-coal-low": {
           "name": "Coal seam, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.62,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.98,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -403,9 +403,9 @@
         },
         "node-coal-medium": {
           "name": "Coal seam, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 4.26,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.22,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -413,9 +413,9 @@
         },
         "node-coal-high": {
           "name": "Coal seam, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 6.56,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 4.96,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -423,9 +423,9 @@
         },
         "node-sulfur-low": {
           "name": "Sulfur, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.96,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.15,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -433,9 +433,9 @@
         },
         "node-sulfur-medium": {
           "name": "Sulfur, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 1.56,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.87,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -443,9 +443,9 @@
         },
         "node-sulfur-high": {
           "name": "Sulfur, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 2.4,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 2.88,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -453,9 +453,9 @@
         },
         "node-saltpeter-low": {
           "name": "Saltpeter, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.11,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.66,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -463,9 +463,9 @@
         },
         "node-saltpeter-medium": {
           "name": "Saltpeter, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.43,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 2.7,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -473,9 +473,9 @@
         },
         "node-saltpeter-high": {
           "name": "Saltpeter, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.28,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 4.16,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -483,9 +483,9 @@
         },
         "node-potash-low": {
           "name": "Potash, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.32,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 0.7,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -493,9 +493,9 @@
         },
         "node-potash-medium": {
           "name": "Potash, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 0.52,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.14,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -503,9 +503,9 @@
         },
         "node-potash-high": {
           "name": "Potash, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 0.8,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 1.76,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -513,9 +513,9 @@
         },
         "node-alkali-low": {
           "name": "Alkali salts, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.26,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.09,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -523,9 +523,9 @@
         },
         "node-alkali-medium": {
           "name": "Alkali salts, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 0.42,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.77,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -533,9 +533,9 @@
         },
         "node-alkali-high": {
           "name": "Alkali salts, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 0.64,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 2.72,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -543,9 +543,9 @@
         },
         "node-oil-low": {
           "name": "Oil seep, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.38,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.09,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -553,9 +553,9 @@
         },
         "node-oil-medium": {
           "name": "Oil seep, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 0.62,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.77,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -563,9 +563,9 @@
         },
         "node-oil-high": {
           "name": "Oil seep, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 0.96,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 2.72,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -573,9 +573,9 @@
         },
         "node-gypsum-low": {
           "name": "Gypsum, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.45,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 0.9,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -583,9 +583,9 @@
         },
         "node-gypsum-medium": {
           "name": "Gypsum, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 0.73,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.46,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -593,9 +593,9 @@
         },
         "node-gypsum-high": {
           "name": "Gypsum, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 1.12,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 2.24,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -603,9 +603,9 @@
         },
         "node-halite-low": {
           "name": "Rock salt, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 0.38,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.02,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -613,9 +613,9 @@
         },
         "node-halite-medium": {
           "name": "Rock salt, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 0.62,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 1.66,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -623,9 +623,9 @@
         },
         "node-halite-high": {
           "name": "Rock salt, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 0.96,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 2.56,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -633,8 +633,8 @@
         },
         "node-nickel-low": {
           "name": "Nickel ore, low grade",
-          "w": 5.44,
-          "d": 5.44,
+          "w": 5.6,
+          "d": 5.6,
           "h": 1.98,
           "variants": 2,
           "family": "misc",
@@ -643,8 +643,8 @@
         },
         "node-nickel-medium": {
           "name": "Nickel ore, medium grade",
-          "w": 8.84,
-          "d": 8.84,
+          "w": 9.1,
+          "d": 9.1,
           "h": 3.22,
           "variants": 2,
           "family": "misc",
@@ -653,8 +653,8 @@
         },
         "node-nickel-high": {
           "name": "Nickel ore, high grade",
-          "w": 13.6,
-          "d": 13.6,
+          "w": 14.0,
+          "d": 14.0,
           "h": 4.96,
           "variants": 2,
           "family": "misc",
@@ -663,9 +663,9 @@
         },
         "node-marble-low": {
           "name": "Marble, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 2.24,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 2.11,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -673,9 +673,9 @@
         },
         "node-marble-medium": {
           "name": "Marble, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 3.64,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.43,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -683,9 +683,9 @@
         },
         "node-marble-high": {
           "name": "Marble, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 5.6,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 5.28,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -693,8 +693,8 @@
         },
         "node-zinc-low": {
           "name": "Zinc ore (sphalerite), low grade",
-          "w": 5.44,
-          "d": 5.44,
+          "w": 5.6,
+          "d": 5.6,
           "h": 1.98,
           "variants": 2,
           "family": "misc",
@@ -703,8 +703,8 @@
         },
         "node-zinc-medium": {
           "name": "Zinc ore (sphalerite), medium grade",
-          "w": 8.84,
-          "d": 8.84,
+          "w": 9.1,
+          "d": 9.1,
           "h": 3.22,
           "variants": 2,
           "family": "misc",
@@ -713,8 +713,8 @@
         },
         "node-zinc-high": {
           "name": "Zinc ore (sphalerite), high grade",
-          "w": 13.6,
-          "d": 13.6,
+          "w": 14.0,
+          "d": 14.0,
           "h": 4.96,
           "variants": 2,
           "family": "misc",
@@ -723,9 +723,9 @@
         },
         "node-emerald-low": {
           "name": "Emerald, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 1.76,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.86,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -733,9 +733,9 @@
         },
         "node-emerald-medium": {
           "name": "Emerald, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 2.86,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.02,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -743,9 +743,9 @@
         },
         "node-emerald-high": {
           "name": "Emerald, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 4.4,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 4.64,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -753,9 +753,9 @@
         },
         "node-turquoise-low": {
           "name": "Turquoise, low grade",
-          "w": 5.44,
-          "d": 5.44,
-          "h": 1.76,
+          "w": 5.6,
+          "d": 5.6,
+          "h": 1.86,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -763,9 +763,9 @@
         },
         "node-turquoise-medium": {
           "name": "Turquoise, medium grade",
-          "w": 8.84,
-          "d": 8.84,
-          "h": 2.86,
+          "w": 9.1,
+          "d": 9.1,
+          "h": 3.02,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -773,9 +773,9 @@
         },
         "node-turquoise-high": {
           "name": "Turquoise, high grade",
-          "w": 13.6,
-          "d": 13.6,
-          "h": 4.4,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 4.64,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
@@ -2652,7 +2652,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 93,
+      "pieceCount": 102,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2747,7 +2747,16 @@
         "et_wood_net_loft",
         "et_wood_chandlery",
         "et_wood_tally_kiosk",
-        "et_wood_crane_stage"
+        "et_wood_crane_stage",
+        "et_mod_poor",
+        "et_mod_common",
+        "et_mod_ministry",
+        "et_mod_farport_upper",
+        "et_mod_farport_low",
+        "et_mod_frontier",
+        "et_mod_exile_poor",
+        "et_mod_exile_common",
+        "et_mod_exile_rich"
       ],
       "pieces": {
         "et_sample_piers": {
@@ -3853,6 +3862,114 @@
           "types": [
             "infrastructure"
           ]
+        },
+        "et_mod_poor": {
+          "name": "Modular Eternal State poor dwelling",
+          "w": 10.4,
+          "d": 10.8,
+          "h": 8.2,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "et_mod_common": {
+          "name": "Modular Eternal State common house",
+          "w": 14.2,
+          "d": 15.6,
+          "h": 13.4,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_ministry": {
+          "name": "Modular Eternal State ministry and court villa",
+          "w": 22.4,
+          "d": 19.6,
+          "h": 19.2,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_farport_upper": {
+          "name": "Modular Upper Farport storm-plateau house",
+          "w": 14.2,
+          "d": 15.6,
+          "h": 13.4,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_farport_low": {
+          "name": "Modular Lower Farport knockdown pile-crib house",
+          "w": 11.6,
+          "d": 12.2,
+          "h": 10.6,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_frontier": {
+          "name": "Modular Yusar quarantine frontier bastion",
+          "w": 14.2,
+          "d": 15.6,
+          "h": 13.4,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_exile_poor": {
+          "name": "Modular Unpainted Exile poor cottage",
+          "w": 10.4,
+          "d": 10.8,
+          "h": 8.2,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "et_mod_exile_common": {
+          "name": "Modular Unpainted Exile common house",
+          "w": 14.2,
+          "d": 15.6,
+          "h": 13.4,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_exile_rich": {
+          "name": "Modular Unpainted Exile syndicate villa",
+          "w": 22.4,
+          "d": 19.6,
+          "h": 19.2,
+          "variants": 6,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
         }
       },
       "trades": {
@@ -3991,6 +4108,266 @@
         ],
         "weavers and dyers": [
           "et_weaver"
+        ]
+      }
+    },
+    "yusar": {
+      "id": "yusar",
+      "name": "Cyberpunk Yusar (Scrap Eternian & Quarantine Enclaves)",
+      "culture": "yusar",
+      "lineage": "core_engine",
+      "pack": "yusar",
+      "defaultDoorH": 2.3,
+      "access": "ground",
+      "pieceCount": 7,
+      "tradeCount": 34,
+      "order": [
+        "ysu-henge-pylon-shrine",
+        "ysu-carcosa-vat-hall",
+        "ysu-stil-wok-decon-gate",
+        "ysu-mod-poor",
+        "ysu-mod-middle",
+        "ysu-mod-rich",
+        "ysu-mod-cordon"
+      ],
+      "pieces": {
+        "ysu-henge-pylon-shrine": {
+          "name": "Henge Field-Tapping Substation and Faraday Pylon Shrine",
+          "w": 19.6,
+          "d": 18.4,
+          "h": 15.6,
+          "variants": 2,
+          "family": "yusar-henge",
+          "wealth": "rich",
+          "types": [
+            "religious",
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 19.6,
+          "fd": 18.4
+        },
+        "ysu-carcosa-vat-hall": {
+          "name": "Carcosa Subterranean-Edge Hydroponic and Cyber-Graft Hall",
+          "w": 21.6,
+          "d": 17.6,
+          "h": 11.4,
+          "variants": 2,
+          "family": "yusar-carcosa",
+          "wealth": "rich",
+          "types": [
+            "market",
+            "shop",
+            "industry"
+          ],
+          "fw": 21.6,
+          "fd": 17.6
+        },
+        "ysu-stil-wok-decon-gate": {
+          "name": "Stil-Wok Quarantine Airlock and Customs Exchange Post",
+          "w": 19.2,
+          "d": 16.8,
+          "h": 11.8,
+          "variants": 2,
+          "family": "yusar-stil-wok",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "military",
+            "infrastructure"
+          ],
+          "fw": 19.2,
+          "fd": 16.8
+        },
+        "ysu-mod-poor": {
+          "name": "Yusar Scrap-Container Stack and Hydro-Vat Shanty (poor)",
+          "w": 11.4,
+          "d": 12.6,
+          "h": 7.4,
+          "variants": 6,
+          "family": "yusar-carcosa",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 11.4,
+          "fd": 12.6
+        },
+        "ysu-mod-middle": {
+          "name": "Yusar Dark-Shibuya Cantilever Tenement and Decon Row (middle)",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 10.8,
+          "variants": 6,
+          "family": "yusar-carcosa",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        },
+        "ysu-mod-rich": {
+          "name": "Yusar Faraday Broker Tower and Carcosa Skybridge Compound (rich)",
+          "w": 20.6,
+          "d": 21.4,
+          "h": 14.4,
+          "variants": 6,
+          "family": "yusar-henge",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 20.6,
+          "fd": 21.4
+        },
+        "ysu-mod-cordon": {
+          "name": "Stil-Wok Quarantine Cordon Mix (Yusar + Scavenged Eternian)",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 10.8,
+          "variants": 6,
+          "family": "yusar-stil-wok",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "market",
+            "shop"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        }
+      },
+      "trades": {
+        "bakers": [
+          "ysu-mod-poor",
+          "ysu-carcosa-vat-hall"
+        ],
+        "brewers": [
+          "ysu-carcosa-vat-hall",
+          "ysu-mod-poor"
+        ],
+        "butchers": [
+          "ysu-carcosa-vat-hall"
+        ],
+        "customs officers and clerks": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-cordon"
+        ],
+        "envoys and embassy staff": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-cordon"
+        ],
+        "farmhands and ploughmen": [
+          "ysu-mod-poor"
+        ],
+        "fishers": [
+          "ysu-mod-poor",
+          "ysu-carcosa-vat-hall"
+        ],
+        "granary keepers and millers": [
+          "ysu-carcosa-vat-hall"
+        ],
+        "guild officers and clerks": [
+          "ysu-mod-rich",
+          "ysu-stil-wok-decon-gate"
+        ],
+        "healers and nurses": [
+          "ysu-carcosa-vat-hall",
+          "ysu-mod-middle"
+        ],
+        "household service": [
+          "ysu-mod-rich"
+        ],
+        "industrial workers": [
+          "ysu-carcosa-vat-hall",
+          "ysu-henge-pylon-shrine"
+        ],
+        "innkeepers and grooms": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-cordon"
+        ],
+        "innkeepers and servers": [
+          "ysu-mod-poor",
+          "ysu-carcosa-vat-hall"
+        ],
+        "market traders": [
+          "ysu-carcosa-vat-hall",
+          "ysu-mod-cordon"
+        ],
+        "miners": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-poor"
+        ],
+        "monks and lay brothers": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-middle"
+        ],
+        "mushroom growers": [
+          "ysu-carcosa-vat-hall",
+          "ysu-mod-poor"
+        ],
+        "orchardmen": [
+          "ysu-mod-poor"
+        ],
+        "palace and canton staffs": [
+          "ysu-mod-rich"
+        ],
+        "porters and warehousemen": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-cordon"
+        ],
+        "power-house stokers and engineers": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-rich"
+        ],
+        "priests and undertakers": [
+          "ysu-henge-pylon-shrine"
+        ],
+        "quarrymen and masons": [
+          "ysu-mod-middle"
+        ],
+        "river bargemen and quay hands": [
+          "ysu-mod-poor",
+          "ysu-mod-cordon"
+        ],
+        "shipwrights and boatbuilders": [
+          "ysu-mod-middle"
+        ],
+        "shopkeepers and assistants": [
+          "ysu-mod-poor",
+          "ysu-mod-middle",
+          "ysu-mod-cordon"
+        ],
+        "shrine keepers": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-middle"
+        ],
+        "smiths and craftsmen": [
+          "ysu-mod-middle",
+          "ysu-carcosa-vat-hall"
+        ],
+        "soldiers": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-rich"
+        ],
+        "teachers and scholars": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-rich"
+        ],
+        "temple priests and servants": [
+          "ysu-henge-pylon-shrine",
+          "ysu-mod-rich"
+        ],
+        "town guard": [
+          "ysu-stil-wok-decon-gate",
+          "ysu-mod-rich"
+        ],
+        "weavers and dyers": [
+          "ysu-mod-middle"
         ]
       }
     },
@@ -9166,7 +9543,7 @@
       "pack": "tungang",
       "defaultDoorH": 2.2,
       "access": "ground",
-      "pieceCount": 73,
+      "pieceCount": 79,
       "tradeCount": 0,
       "order": [
         "fg-wc-greathouse",
@@ -9188,6 +9565,12 @@
         "fg-house",
         "fg-longhouse",
         "fg-headhouse",
+        "fg-mod-small",
+        "fg-mod-common",
+        "fg-mod-welloff",
+        "fg-mod-hero",
+        "fg-mod-pueblo-ell",
+        "fg-mod-pueblo-court",
         "fg-meethall",
         "fg-cairnhall",
         "fg-store",
@@ -9429,6 +9812,66 @@
           "w": 13.0,
           "d": 8.0,
           "h": 5.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-small": {
+          "name": "Modular Fellgang house (small)",
+          "w": 6.0,
+          "d": 5.0,
+          "h": 4.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-common": {
+          "name": "Modular Fellgang house (common)",
+          "w": 15.0,
+          "d": 6.5,
+          "h": 5.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-welloff": {
+          "name": "Modular Fellgang house (welloff)",
+          "w": 13.0,
+          "d": 8.0,
+          "h": 5.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-hero": {
+          "name": "Modular Raider pueblo line block (Wildcat / Skalphorn / Kraghoul)",
+          "w": 26.4,
+          "d": 20.2,
+          "h": 9.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-pueblo-ell": {
+          "name": "Modular Raider L-pueblo (Wildcat / Skalphorn / Kraghoul)",
+          "w": 22.8,
+          "d": 24.8,
+          "h": 8.9,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-mod-pueblo-court": {
+          "name": "Modular Raider court pueblo (Wildcat / Skalphorn / Kraghoul)",
+          "w": 33.2,
+          "d": 29.8,
+          "h": 11.2,
           "variants": 2,
           "family": "tungang",
           "wealth": 0.5,
@@ -34913,7 +35356,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 164,
+      "pieceCount": 167,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -35079,7 +35522,10 @@
         "xa_net_loft",
         "xa_orchard_plot",
         "xa_stamp_mill",
-        "xa_sorting_shed"
+        "xa_sorting_shed",
+        "xa_mod_poor",
+        "xa_mod_middle",
+        "xa_mod_rich"
       ],
       "pieces": {
         "xa_poor_a": {
@@ -37455,6 +37901,48 @@
           ],
           "fw": 28.0,
           "fd": 9.0
+        },
+        "xa_mod_poor": {
+          "name": "Modular house",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 9.0,
+          "variants": 8,
+          "family": "Modular houses — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 11.0,
+          "fd": 11.0
+        },
+        "xa_mod_middle": {
+          "name": "Modular house",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 13.0,
+          "variants": 8,
+          "family": "Modular houses — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 15.0,
+          "fd": 15.0
+        },
+        "xa_mod_rich": {
+          "name": "Modular house",
+          "w": 22.0,
+          "d": 22.0,
+          "h": 17.0,
+          "variants": 8,
+          "family": "Modular houses — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 21.0,
+          "fd": 21.0
         }
       },
       "trades": {
@@ -37952,7 +38440,7 @@
       "pack": "qiblai",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 50,
+      "pieceCount": 53,
       "tradeCount": 0,
       "order": [
         "qb_row_poor",
@@ -38004,7 +38492,10 @@
         "qb_ix_passage",
         "qb_ix_guardroom",
         "qb_ix_vault",
-        "qb_ix_hostel"
+        "qb_ix_hostel",
+        "qb_mod_poor",
+        "qb_mod_middle",
+        "qb_mod_rich"
       ],
       "pieces": {
         "qb_row_poor": {
@@ -38727,6 +39218,48 @@
           ],
           "fw": 16.56,
           "fd": 11.04
+        },
+        "qb_mod_poor": {
+          "name": "Modular house (poor)",
+          "w": 7.2,
+          "d": 10.0,
+          "h": 11.0,
+          "variants": 8,
+          "family": "Modular houses — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 7.2,
+          "fd": 10.0
+        },
+        "qb_mod_middle": {
+          "name": "Modular house (middle)",
+          "w": 9.0,
+          "d": 12.0,
+          "h": 15.0,
+          "variants": 8,
+          "family": "Modular houses — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 9.0,
+          "fd": 12.0
+        },
+        "qb_mod_rich": {
+          "name": "Modular house (rich)",
+          "w": 13.0,
+          "d": 16.0,
+          "h": 19.0,
+          "variants": 8,
+          "family": "Modular houses — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 13.0,
+          "fd": 16.0
         }
       },
       "trades": {}
@@ -40168,7 +40701,7 @@
       "pack": "locus",
       "defaultDoorH": 2.3,
       "access": "pile",
-      "pieceCount": 9,
+      "pieceCount": 14,
       "tradeCount": 0,
       "order": [
         "swamp_dome_hall",
@@ -40179,7 +40712,12 @@
         "swamp_workshop",
         "swamp_storehouse",
         "swamp_gatehouse",
-        "swamp_paddy_ring"
+        "swamp_paddy_ring",
+        "swamp_ribbed_rotunda",
+        "swamp_canopy_platform",
+        "swamp_vault_pod",
+        "swamp_patchwork_outpost",
+        "swamp_corduroy_dock"
       ],
       "pieces": {
         "swamp_dome_hall": {
@@ -40258,7 +40796,7 @@
           "name": "Swamp iron stronghouse",
           "w": 11.0,
           "d": 11.0,
-          "h": 7.5,
+          "h": 7.8,
           "variants": 2,
           "family": "abyss",
           "wealth": 0.5,
@@ -40279,15 +40817,80 @@
           ]
         },
         "swamp_paddy_ring": {
-          "name": "Swamp marsh sump ring",
-          "w": 16.0,
-          "d": 16.0,
-          "h": 3.2,
+          "name": "Swamp salvage sump pit",
+          "w": 18.0,
+          "d": 18.0,
+          "h": 6.8,
           "variants": 2,
           "family": "abyss",
           "wealth": 0.5,
           "types": [
-            "farm"
+            "farm",
+            "industry"
+          ]
+        },
+        "swamp_ribbed_rotunda": {
+          "name": "Swamp armored ribbed rotunda",
+          "w": 20.0,
+          "d": 20.0,
+          "h": 8.6,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "industry"
+          ]
+        },
+        "swamp_canopy_platform": {
+          "name": "Swamp canopy platform & gangway",
+          "w": 19.0,
+          "d": 22.0,
+          "h": 8.6,
+          "variants": 2,
+          "family": "pavilion",
+          "wealth": 0.5,
+          "types": [
+            "market/shop",
+            "tavern/inn"
+          ]
+        },
+        "swamp_vault_pod": {
+          "name": "Swamp barrel-vault stilt pod",
+          "w": 10.0,
+          "d": 14.0,
+          "h": 7.4,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "swamp_patchwork_outpost": {
+          "name": "Swamp patchwork stilt outpost",
+          "w": 14.0,
+          "d": 13.0,
+          "h": 8.8,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "single-family dwelling",
+            "market/shop"
+          ]
+        },
+        "swamp_corduroy_dock": {
+          "name": "Swamp corduroy log dock & landing",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 5.4,
+          "variants": 2,
+          "family": "pier",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "market/shop"
           ]
         }
       },

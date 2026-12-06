@@ -29,6 +29,11 @@ const SECTIONS := [
 		"note": "Flora, geology, water, and wind-animated ecosystems of Krator's climate zones, independent of any settlement."
 	},
 	{
+		"key": "modular",
+		"title": "Modular Showcases",
+		"note": "Procedural KMODHOUSE multi-variant building & catacomb showcases laying out 6 distinct seeds per wealth, regional, and ideological archetype side by side."
+	},
+	{
 		"key": "kit",
 		"title": "Building Kits",
 		"note": "Architectural kit sheets laying out a culture's buildings, materials, and form studies side by side."
@@ -719,8 +724,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists(lk_case) and not is_lfs_pointer(lk_case)
 	if id == "kit:inspector" or id == "lab:kits":
 		return res_exists("res://data/kits/kits-manifest.json") and res_exists("res://data/kits/islanders.glb") and res_exists("res://data/kits/xanadu.glb") and not is_lfs_pointer("res://data/kits/islanders.glb")
-	if id.begins_with("kit:"):
-		var kid := str(e.get("kit_id", id.trim_prefix("kit:")))
+	if id.begins_with("kit:") or id.begins_with("modular:"):
+		var kid := str(e.get("kit_id", id.trim_prefix("kit:").trim_prefix("modular:")))
 		var kglb := "res://data/kits/%s.glb" % kid
 		return res_exists(kglb) and not is_lfs_pointer(kglb)
 	if id == "vehicle:inspector" or id == "lab:objects":
@@ -990,13 +995,22 @@ static func discover_entries() -> Array:
 				if kit_lighting_script != null:
 					var lprof: Dictionary = kit_lighting_script.kit_profile(kid, cult)
 					lmode_lbl = "Electrified" if str(lprof.get("default_mode", "")) == "electrified" else "Flame/Lantern"
+				var kp_dict: Dictionary = kinfo.get("pieces", {}) if kinfo.get("pieces") is Dictionary else {}
+				var mod_keys := PackedStringArray()
+				for pk0 in kp_dict:
+					var pks := str(pk0)
+					var pmeta0: Dictionary = kp_dict[pk0] if kp_dict[pk0] is Dictionary else {}
+					if pks.contains("_mod_") or pks.contains("-mod-") or pks.ends_with("_mod") or pks.ends_with("-mod") or pks.begins_with("zj_catacomb") or str(pmeta0.get("family", "")).to_lower() == "modular":
+						mod_keys.append(pks)
+				var mod_cnt := mod_keys.size()
+				var kit_tag := ("%d pcs · ★ %d mod · %s" % [pcnt, mod_cnt, lmode_lbl]) if mod_cnt > 0 else ("%d pcs · %s" % [pcnt, lmode_lbl])
 				entries.append({
 					"id": "kit:" + kid,
 					"kit_id": kid,
 					"name": "%s" % str(kinfo.get("name", kid)),
 					"section": "kit",
 					"source": "kits/" + kid,
-					"tag": "%d pcs · %s" % [pcnt, lmode_lbl],
+					"tag": kit_tag,
 					"scene": "res://kits_inspector.tscn",
 					"data_dir": "",
 					"records": pcnt,
@@ -1005,10 +1019,33 @@ static func discover_entries() -> Array:
 					"mb": mb_sz,
 					"pointers": PackedStringArray(),
 					"lfs_hint": "python3 tools/kit_pack.py --export-glb %s --out godot/data/kits" % kid,
-					"blurb": "Ported %s building kit (%s culture, %s pack): %d walkable prototypes, %d census trade mappings, %s interior lighting." % [
-						lin, cult, str(kinfo.get("pack", "-")), pcnt, tcnt, lmode_lbl.to_lower()
+					"blurb": "Ported %s building kit (%s culture, %s pack): %d walkable prototypes%s, %d census trade mappings, %s interior lighting." % [
+						lin, cult, str(kinfo.get("pack", "-")), pcnt,
+						(" (including %d procedural modular archetypes)" % mod_cnt) if mod_cnt > 0 else "",
+						tcnt, lmode_lbl.to_lower()
 					],
 				})
+				if mod_cnt > 0:
+					entries.append({
+						"id": "modular:" + kid,
+						"kit_id": kid,
+						"modular_only": true,
+						"name": "%s — Modular Showcase" % str(kinfo.get("name", kid)),
+						"section": "modular",
+						"source": "kits/" + kid,
+						"tag": "★ %d archetypes · %d variants" % [mod_cnt, mod_cnt * 6],
+						"scene": "res://kits_inspector.tscn",
+						"data_dir": "",
+						"records": mod_cnt * 6,
+						"exists": true,
+						"ready": glb_ok,
+						"mb": mb_sz,
+						"pointers": PackedStringArray(),
+						"lfs_hint": "python3 tools/kit_pack.py --export-glb %s --variants 2 --out godot/data/kits" % kid,
+						"blurb": "Walkable 3D Modular Showcase for %s (%s): %d procedural archetypes × 6 distinct seed variants (%d buildings side by side)." % [
+							str(kinfo.get("name", kid)), cult, mod_cnt, mod_cnt * 6
+						],
+					})
 
 	# 5. Auto-discover all ported vessel, mech & vehicle collections in `res://data/vehicles/vehicles-manifest.json`
 	if res_exists("res://vehicles_inspector.tscn") and FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json"):

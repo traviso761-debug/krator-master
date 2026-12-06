@@ -46,9 +46,9 @@ defBuilding({key:'dn_pen_dairy_cheese',name:'Milking pen and cheese awning',seed
  build(o){
   /* right side (+x): shaded goat-hair dairy & cheese-pressing awning */
   W(3.0,0,-.4,0,()=>{const w=5.6,d=4.6;
-   const H=tkPeaked({w,d,eaveH:2.05,peaks:[[0,-.2,3.25]],cover:'hair',col:P('hair'),seam:.7,walls:false,guys:2});
-   for(const [x,z] of [[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2]])pole('wood',[x,0,z],[x,H(x,z)-.03,z],.06,P('woodD'),7);
-   W(0,0,-.2,0,()=>dkFinial(3.45));
+   const H=tkPeaked({w,d,eaveH:2.05,peaks:[[0,-.2,3.25]],cover:'hair',col:P('hair'),seam:.7,walls:false,guys:0});
+   for(const [x,z] of [[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2]]){pole('wood',[x,0,z],[x,H(x,z)+.04,z],.06,P('woodD'),7);tkGuy([x,H(x,z)+.01,z],x*1.38,z*1.38);}
+   W(0,0,-.2,0,()=>dkFinial(3.32));
    tkFloor('earth',P('earth'),0,w-.2,d-.2);
    FURNISH('nomad_butter_churn',-1.3,0,-.5,0);
    FURNISH('nomad_works_cheese_press',1.2,0,-.7,-PI/2);

@@ -33,8 +33,8 @@ function dkBand(L,y,h,motif,col,o){o=o||{};const z=o.z===undefined?.012:o.z,e=Ma
 function dkWall(a,b,fn,out){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;let ry=Math.atan2(b[0]-a[0],b[1]-a[1])-PI/2;
  const nx=Math.sin(ry),nz=Math.cos(ry);if(nx*mx+nz*mz<0)ry+=PI;   // the face turned away from the centre
  W(mx+Math.sin(ry)*(out||0),0,mz+Math.cos(ry)*(out||0),ry,()=>fn(L));}
-/* the brass horns on a mast top (the Eastern Nomads' sign) */
-function dkFinial(y,col){const c=col||0xb8924a;sph('brass',0,y,0,.1,c);cone('brass',0,y+.08,0,.045,.22,c,8);
+/* the brass horns on a mast top (the Eastern Nomads' sign), socketed cleanly onto a mast neck from y-.38 */
+function dkFinial(y,col){const c=col||0xb8924a;pole('wood',[0,y-.38,0],[0,y+.02,0],.042,P('woodD'),7);cyl('brass',0,y-.11,0,.052,.12,c,8);sph('brass',0,y,0,.1,c);cone('brass',0,y+.08,0,.045,.22,c,8);
  for(const s of [-1,1]){const P0=[0,y+.12,0],pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push([s*(.06+t*.26),y+.14+Math.sin(t*PI*.85)*.3,-t*.04]);}cord('brass',[P0].concat(pts),.022,c);}}
 /* ---------------------------------------------------------------- the caidal tent (Moroccan): a white square pavilion
    o: s, wallH, peakH, motif, trim (the band colour), lining, floor, val (valance colour), doorW. Returns H(x,z). */
@@ -57,7 +57,7 @@ function dkSquare(o){const H=tkPeaked(Object.assign({cover:'hair',col:P('hair'),
  const ring=[[-w2,-d2],[w2,-d2],[w2,d2],[-w2,d2],[-w2,-d2]];
  for(const f of [.92,.62]){const pts=[];for(let i=0;i<4;i++)for(let k=0;k<=8;k++){const t=k/8,x=lerp(ring[i][0],ring[i+1][0],t)*f,z=lerp(ring[i][1],ring[i+1][1],t)*f;pts.push([x,H(x,z)+.035,z]);}cord('plain',pts,f>.8?.06:.04,band);}
  for(const [a,b,i] of [[[-w2,-d2],[w2,-d2],0],[[w2,-d2],[w2,d2],1],[[-w2,d2],[-w2,-d2],3]]){const y=Math.min(H(a[0],a[1]),H(b[0],b[1]));dkWall(a,b,L=>dkBand(L,y*.38,Math.min(.4,y*.3),o.motif||'tri',band,{z:.14}));}
- for(const pk of o.peaks)dkFinial(pk[2]+.3);
+ for(const pk of o.peaks)W(pk[0],0,pk[1],0,()=>dkFinial(pk[2]+.22));
  return H;}
 /* ---------------------------------------------------------------- the black goat-hair tent with a sadu valance and the qata
    o: tkBlack's options, plus qata: x of the woven divider (null: none), qataD (how deep it reaches, a share of d) */

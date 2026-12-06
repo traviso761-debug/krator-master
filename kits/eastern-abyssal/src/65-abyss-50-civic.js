@@ -184,13 +184,13 @@ reseed(655001);
       var a0=PI/2+open, a1=PI/2-open+TAU, aisles=[PI, 1.5*PI, TAU], gap=0.05, blocks=[], s=a0;
       aisles.forEach(function(ax){ blocks.push([s, ax-gap]); s=ax+gap; }); blocks.push([s, a1]);
       for(var t=0;t<nT;t++){ var ra=r0+t*tread, rb=ra+tread, y=(t+1)*rise;
-        blocks.forEach(function(b){ F.sector('rubble', 0,cz, ra, rb, b[0], b[1], 0, y, t%2?shade(PAL.abRubble,0.06):PAL.abRubble, { faces:'tos', step:2.5 });
-          F.sector('plank', 0,cz, ra+0.15, ra+0.75, b[0]+0.004, b[1]-0.004, y, y+0.42, F.pick(PLANKC), { faces:'tos', step:2.5 }); }); }
+        blocks.forEach(function(b){ F.sector('rubble', 0,cz, ra, rb, b[0], b[1], 0, y, t%2?shade(PAL.abRubble,0.06):PAL.abRubble, { faces:'tios', step:2.5 });
+          F.sector('plank', 0,cz, ra+0.15, ra+0.75, b[0]+0.004, b[1]-0.004, y, y+0.42, F.pick(PLANKC), { faces:'tios', step:2.5 }); }); }
       /* aisle stairs up each gap */
       aisles.forEach(function(ax){ for(var t2=0;t2<nT;t2++){ var rr=r0+t2*tread+tread/2; F.box(Math.cos(ax)*rr, 0, cz+Math.sin(ax)*rr, 1.6, (t2+0.5)*rise, 1.6, -ax, PAL.abSalt, 'plaster'); } });
       /* the outer ring: a rubble wall with entrances at the aisle heads, and a walk round the top */
       var Rw=r0+nT*tread, H=nT*rise;
-      blocks.forEach(function(b){ F.sector('rubble', 0,cz, Rw, Rw+1.4, b[0], b[1], 0, H+1.2, PAL.abRubble, { faces:'tos', step:2.5 }); F.sector('relief', 0,cz, Rw-0.02, Rw+1.42, b[0], b[1], H+1.2, H+1.5, PAL.abLacquer, { faces:'tos', step:2.5 }); });
+      blocks.forEach(function(b){ F.sector('rubble', 0,cz, Rw, Rw+1.4, b[0], b[1], 0, H+1.2, PAL.abRubble, { faces:'tios', step:2.5 }); F.sector('relief', 0,cz, Rw-0.02, Rw+1.42, b[0], b[1], H+1.2, H+1.5, PAL.abLacquer, { faces:'tios', step:2.5 }); });
       aisles.forEach(function(ax){ [-1,1].forEach(function(sd){ var aa=ax+sd*(gap+0.012); F.cyl(Math.cos(aa)*(Rw+0.7), 0, cz+Math.sin(aa)*(Rw+0.7), 0.7, H+3.2, 0, PAL.abLacquer, 'plaster'); F.ball(Math.cos(aa)*(Rw+0.7), H+3.4, cz+Math.sin(aa)*(Rw+0.7), 0.5, PAL.abGild, 'metal'); }); });
       /* the stage: a deck on piles in the open front, facing the bowl (-z), under a swooping sail */
       var sz=cz+r0-1.0; ABYSS.platform(F, -9,9, sz-2, sz+8, 1.5, { span:2.6 });

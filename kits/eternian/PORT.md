@@ -45,6 +45,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/91c-et-clock.js` | 2.9 | [draw] | 9 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/91d-et-water.js` | 2.2 | [draw] | 6 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/93e-et-export.js` | 4.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `extra/88p-et-mod-record.js` | 42.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ETMOD: Eternian modular record on core/modhouse; 85/15 hex + canal infill, 5 regions, Exile orthodoxy |
+| `extra/88q-et-mod-parts.js` | 30.0 | [draw] | 8 | 0 | 0 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | ETMOD_DRAW parts, double-sided flared/ogee soffits, Exile lintels & etDrawGrafts |
+| `extra/88r-et-mod-houses.js` | 26.0 | [draw] | 6 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 | etModDraw & 9 et_mod_* defs (7021..7029) |
+| `extra/89m-et-mod-rows.js` | 4.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase rows |
+| `extra/92m-et-mod-views.js` | 1.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase views |
 
 ## Notes
 

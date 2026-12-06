@@ -82,14 +82,34 @@ function hnABBartizan(x,y,z,r,h,ry,harlC,quoinC,slateC){
 }
 
 /* Old Tbilisi overhanging fret-carved wooden aivani balcony / veranda jutting over narrow cobbled streets */
-function hnABAivani(x,y,z,ry,w,d,h,woodC,laceC,roofC,rug){
+function hnABAivani(x,y,z,ry,w,d,h,woodC,laceC,roofC,rug,hasOpenings,avoidSpans){
  const rot=ry==null?0:ry,wc=woodC||hC(vPick(HPAL_AB.aivani)),lc=laceC||hC(HPAL.white),rc=roofC||hC(vPick(HPAL_AB.verdigris));
  const bz=hC(vPick(HPAL_AB.bronze)),dc=loc(x,z,0,d/2,rot);
- /* plank deck + carved curved timber brackets back to the stone wall */
+ if(!hasOpenings){
+  const wp=loc(x,z,0,.02,rot),dh=Math.min(1.96,Math.max(1.68,h-.20));
+  vnDoor(wp[0],y,wp[1],rot,.92,dh,'hPaint',lc,wc,false);
+  if(w>=4.2){
+   const uOff=Math.min(2.15,w*.31);
+   for(const s of[-1,1]){
+    const wq=loc(x,z,s*uOff,.01,rot);
+    vnWin(wq[0],y+.68,wq[1],rot,.76,Math.min(1.02,h-.88),'glass','hPaint',lc);}}}
+ /* plank deck + carved timber brackets back to solid masonry piers (never landing inside a pend archway or doorway!) */
  vB('vWood',dc[0],y-.15,dc[1],w,.15,d,rot,wc);
  const nb=Math.max(2,Math.round(w/1.45));
+ const spans=Array.isArray(avoidSpans)?avoidSpans:[];
+ const inAvoid=u=>spans.some(s=>u>s[0]&&u<s[1]);
+ const rawU=[];
  for(let i=0;i<=nb;i++){
   const u=-w/2+.14+(w-.28)*i/nb;
+  if(!inAvoid(u))rawU.push(u);}
+ for(const s of spans){
+  for(const cand of[s[0]-.12,s[1]+.12]){
+   if(cand>=-w/2+.08&&cand<=w/2-.08&&!inAvoid(cand))rawU.push(cand);}}
+ rawU.sort((a,b)=>a-b);
+ const bU=[];
+ for(const u of rawU){
+  if(!bU.length||u-bU[bU.length-1]>=.42)bU.push(u);}
+ for(const u of bU){
   hnMember('vWood',hnOn(x,y-.98,z,rot,u,.04),hnOn(x,y-.16,z,rot,u,d*.88),.13,.11,hRot(rot,[1,0,0]),wc);}
  /* pierced Tbilisi hLaceB balustrade on front and both ends */
  const fr=loc(x,z,0,d-.04,rot);
@@ -226,7 +246,7 @@ function buildHlRusWyndHouseA(G,o){reseed(27001+(o.v|0));
  vnWin(1.75,F+.92,D/2,0,.85,1.1,'glass','vStone',quoin,true);
  for(const z of[-2.0,1.8])vnWin(W/2,F+1.0,z,Math.PI/2,.75,1.05,'glass','vStone',quoin);
  /* cantilevered Tbilisi fret-carved wooden balcony jutting over the cobbles + upper windows */
- hnABAivani(.35,F+H1,D/2,0,W-1.1,1.45,2.55,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true);
+ hnABAivani(.35,F+H1,D/2,0,W-1.1,1.45,2.55,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true,true,[[-2.75,-1.35],[.80,2.00]]);
  vnDoor(.35,F+H1,D/2,0,.95,1.98,'hPaint',aiv,aiv,false);
  for(const u of[-2.1,2.55])hnNal(u,F+H1+.78,D/2,0,.76,1.02,'glass',hC(HPAL.white),{accent:bz});
  /* attic window + cast-bronze clan boss in the street-facing crow-stepped gable */
@@ -251,7 +271,7 @@ function buildHlRusWyndHouseB(G,o){reseed(27011+(o.v|0));
  vnStairs(1.5,0,D/2+.48,0,1.5,F,2,'vStone',quoin);
  vnWin(-1.85,F+.9,D/2,0,.88,1.12,'glass','vStone',quoin,true);
  /* middle-floor Tbilisi side-and-front wooden gallery + top-floor carved nalichniki */
- hnABAivani(-1.1,F+H1,D/2,0,4.6,1.3,2.42,aiv,hC(HPAL.white),slate,true);
+ hnABAivani(-1.1,F+H1,D/2,0,4.6,1.3,2.42,aiv,hC(HPAL.white),slate,true,true,[[-1.35,-.15]]);
  vnDoor(-1.1,F+H1,D/2,0,.92,1.95,'hPaint',aiv,aiv,false);
  for(const u of[-2.1,.2])hnNal(u,F+H1+H2+.68,D/2,0,.78,.98,'glass',hC(HPAL.white),{accent:bz});
  for(const z of[-2.1,1.9]){
@@ -276,8 +296,8 @@ function buildHlRusPendTenement(G,o){reseed(27021+(o.v|0));
  vnDoor(3.1,0.12,D/2,0,1.05,2.08,'vStone',quoin,hC(vPick(HPAL.tar)),true);
  vnWin(-4.1,1.05,D/2,0,.85,1.1,'glass','vStone',quoin,true);
  vnWin(3.1,1.05,-D/2,Math.PI,.85,1.1,'glass','vStone',quoin);
- /* long Old Tbilisi fretwork gallery spanning the 2nd floor above the pend arch */
- hnABAivani(0,H1,D/2,0,W-1.4,1.38,2.52,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true);
+ /* long Old Tbilisi fretwork gallery spanning the 2nd floor above the pend arch (brackets bear strictly on solid piers!) */
+ hnABAivani(0,H1,D/2,0,W-1.4,1.38,2.52,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true,true,[[-2.82,.42],[2.42,3.78]]);
  for(const u of[-3.4,0,3.4])vnWin(u,H1+.75,D/2,0,.82,1.08,'glass','hPaint',hC(HPAL.white));
  /* 3rd-floor windows + twin crow-stepped wall-head dormers */
  for(const u of[-3.6,0,3.6])hnNal(u,H1+H2+.68,D/2,0,.78,.98,'glass',hC(HPAL.white),{accent:bz});
@@ -285,8 +305,8 @@ function buildHlRusPendTenement(G,o){reseed(27021+(o.v|0));
   vB('vPlaster',u,H1+H2+H3-.2,D/2-.55,1.85,1.45,1.25,0,harl);
   vnGableRoof(u,H1+H2+H3+1.25,D/2-.55,1.25,1.85,.78,Math.PI/2,'hScaleB',slate,.18,'vGablePl',harl,.14);
   vnWin(u,H1+H2+H3+.18,D/2+.08,0,.62,.78,'glass','vStone',quoin);}
- /* rear Tbilisi gallery overlooking the inner close */
- hnABAivani(1.6,H1,-D/2,Math.PI,6.4,1.2,2.45,aiv,hC(HPAL.white),slate,false);
+ /* rear Tbilisi gallery overlooking the inner close (seated cleanly on the solid right masonry wing clear of the pend arch!) */
+ hnABAivani(2.95,H1,-D/2,Math.PI,4.9,1.2,2.45,aiv,hC(HPAL.white),slate,false,false,[[-.80,.50]]);
 }
 
 /* 4. hl_rus_tower_house — Rich L-plan Scottish Baronial × Svaneti koshki laird/captain peel-house */
@@ -307,7 +327,7 @@ function buildHlRusTowerHouse(G,o){reseed(27031+(o.v|0));
  vnDoor(.45,wf,wz+wd/2,0,1.15,2.18,'vStone',quoin,hC(vPick(HPAL.tar)),false);
  vnStairs(.45,0,wz+wd/2+.52,0,1.65,wf,3,'vStone',quoin);
  vnWin(3.25,wf+.95,wz+wd/2,0,.92,1.18,'glass','vStone',quoin,true);
- hnABAivani(wx+.3,wf+2.95,wz+wd/2,0,ww-1.2,1.42,2.52,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true);
+ hnABAivani(wx+.3,wf+2.95,wz+wd/2,0,ww-1.2,1.42,2.52,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true,true);
  vnDoor(wx+.3,wf+2.95,wz+wd/2,0,.95,1.98,'hPaint',aiv,aiv,false);
  /* martial trophies: shields hung beside the re-entrant portal */
  FURNISH('hl_rus_shield',-.95,wf+2.25,wz+wd/2+.08,0,{v:0});
@@ -335,8 +355,8 @@ function buildHlRusMaraniTavern(G,o){reseed(27041+(o.v|0));
  hnBarrel(-4.4,0,D/2+.62,.36,.88);hnBarrel(4.4,0,D/2+.62,.36,.88);
  hnSign(2.05,H1-.35,D/2+.16,0,'barrel',.98);
  /* dramatic two-tier wrap-around Old Tbilisi carved wooden drinking balconies! */
- hnABAivani(0,H1,D/2,0,W-.8,1.55,H2-.1,aiv,hC(HPAL.white),slate,true);
- hnABAivani(0,H1+H2,D/2,0,W-1.6,1.42,H3-.05,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true);
+ hnABAivani(0,H1,D/2,0,W-.8,1.55,H2-.1,aiv,hC(HPAL.white),slate,true,true,[[-4.05,-2.55],[-.90,.90],[2.55,4.05]]);
+ hnABAivani(0,H1+H2,D/2,0,W-1.6,1.42,H3-.05,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true,true);
  for(const u of[-3.2,0,3.2]){
   vnWin(u,H1+.72,D/2,0,.85,1.1,'glass','hPaint',hC(HPAL.white));
   vnWin(u,H1+H2+.68,D/2,0,.8,1.02,'glass','hPaint',hC(HPAL.white));}
@@ -364,7 +384,7 @@ function buildHlRusWyndArmourer(G,o){reseed(27051+(o.v|0));
  hnSign(3.6,2.45,fz,0,'hammer',.95);
  for(const u of[-3.4,-1.4,.6,2.8]){
   kput('hDiscG',[u,H1-.22,fz+.08],qEuler(Math.PI/2,0,0),[.28,.05,.28],bz);}
- hnABAivani(1.2,H1,fz,0,6.2,1.35,2.48,aiv,hC(HPAL.white),slate,false);
+ hnABAivani(1.2,H1,fz,0,6.2,1.35,2.48,aiv,hC(HPAL.white),slate,false,true,[[.20,1.60]]);
  for(const u of[-.8,2.6])hnNal(u,H1+.75,fz,0,.8,1.02,'glass',hC(HPAL.white),{accent:bz});
  FURNISH('iziz_vern_barrel',-4.1,0,fz+.55,0,{v:1});
 }
@@ -386,7 +406,7 @@ function buildHlRusSilkFactor(G,o){reseed(27061+(o.v|0));
  hnSign(.6,F+2.45,D/2,0,'scales',.95);
  hnRUVeshala(3.2,0,D/2+1.25,0,3.1,2.25,aiv,[0xc8962e,0x9e2432,0x244e86,0x2d7868]);
  /* rich upper Tbilisi broker's loggia */
- hnABAivani(.8,F+H1,D/2,0,7.2,1.48,2.58,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true);
+ hnABAivani(.8,F+H1,D/2,0,7.2,1.48,2.58,aiv,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),true,true,[[-3.20,-1.20],[1.05,2.25]]);
  for(const u of[-1.6,1.0,3.3])hnNal(u,F+H1+.78,D/2,0,.82,1.08,'glass',hC(HPAL.white),{accent:bz});
  FURNISH('iziz_vern_crate',-3.8,0,D/2+.75,.15,{v:0});
 }
@@ -450,7 +470,7 @@ function buildHlRusMercenaryBourse(G,o){reseed(27081+(o.v|0));
    vPst('vIron',lx,F+3.35,D/2+.35,.045,.32,bz);}}
  /* Tbilisi carved council balconies flanking the central tower */
  for(const sx of[-1,1]){
-  hnABAivani(sx*5.0,F+H1,D/2,0,4.8,1.42,2.65,aiv,hC(HPAL.white),vg,true);}
+  hnABAivani(sx*5.0,F+H1,D/2,0,4.8,1.42,2.65,aiv,hC(HPAL.white),vg,true,true);}
  /* open stone-and-timber belfry stage with big cast-bronze Muster Bell & tall slate-and-verdigris spire */
  const by=F+th;
  vB('vStone',0,by-.18,tz,tw+.42,.24,tw+.42,0,quoin);
@@ -579,7 +599,7 @@ function buildHlRusBurghGate(G,o){reseed(27121+(o.v|0));
   hnABKoshki(tx,0,0,4.8,th,0,stc,quoin,slate,bz);
   hnABBartizan(tx+sx*2.15,H-.6,2.65,1.15,3.25,sx>0?Math.PI/4:-Math.PI/4,harl,quoin,slate);}
  /* overhanging Old Tbilisi watch-gallery above the outer arch + cast-bronze clan discs */
- hnABAivani(0,4.75,D/2,0,6.2,1.25,2.45,aiv,hC(HPAL.white),slate,false);
+ hnABAivani(0,4.75,D/2,0,6.2,1.25,2.45,aiv,hC(HPAL.white),slate,false,false,[[-2.68,2.68]]);
  for(const sx of[-1.9,1.9]){
   vnWin(sx,5.15,-D/2,Math.PI,.82,1.08,'glass','vStone',quoin);
   kput('hDiscG',[sx,4.05,D/2+.14],qEuler(Math.PI/2,0,0),[.42,.06,.42],bz);}
@@ -807,7 +827,7 @@ function buildHlRusCapitalDistillery(G,o){reseed(27181+(o.v|0));
   vnWin(ux,5.65,cz+cd/2,0,1.04,1.82,'glass','vStone',quoin);
   vnWin(ux,5.35,cz-cd/2,Math.PI,.96,1.55,'glass','vStone',quoin);}
  /* Overhanging Tbilisi Aivani Spirit-Gauge & Excise Gallery over the central portal + Great Bronze Clanthing Seal */
- hnABAivani(0,4.15,cz+cd/2,0,5.6,1.38,2.48,aiv,hC(HPAL.white),hC(HPAL_AB.verdigris[0]),true);
+ hnABAivani(0,4.15,cz+cd/2,0,5.6,1.38,2.48,aiv,hC(HPAL.white),hC(HPAL_AB.verdigris[0]),true,true);
  kput('hDiscG',[0,7.65,cz+cd/2+.10],qEuler(Math.PI/2,0,0),[.72,.07,.72],bz);
  vBall('hGold',0,7.65,cz+cd/2+.16,.18,bz);
  /* 4. Open 4-Bay Copper Pot-Still & Worm-Tub Arcade across the front terrace */
@@ -903,7 +923,7 @@ function buildHlRusCaravanStables(G,o){reseed(27211+(o.v|0));
  vB('hRubB',0,0,-2.6,W+.24,.65,D+.24,0,stc);
  hnABHarlBox(0,.65,-2.6,W,H-.65,D,0,harl,quoin,true);
  hnABCrowGable(0,H,-2.6,W,D,.72,0,harl,quoin,slate,2);
- hnABAivani(0,3.35,-2.6+D/2,0,10.2,1.25,2.25,aiv,hC(HPAL.white),slate,false);
+ hnABAivani(0,3.35,-2.6+D/2,0,10.2,1.25,2.25,aiv,hC(HPAL.white),slate,false,false,[[-4.75,-3.25],[-2.10,-.60],[.60,2.10],[3.25,4.75]]);
  for(const ux of[-4.0,-1.35,1.35,4.0]){
   vnDoor(ux,.65,-2.6+D/2+.04,0,1.22,2.08,'vStone',quoin,tar,true);}
  hnSign(-W/2+.5,3.0,-2.6+D/2+.10,0,'horse',1.0);
@@ -988,7 +1008,7 @@ function buildHlRusWyndHouseC(G,o){reseed(27241+(o.v|0));
  vnStairs(-.25,0,D/2+.68,Math.PI/2,1.18,2.35,7,'vStone',quoin);
  vnDoor(-1.8,2.35,D/2+.04,0,1.02,2.05,'vStone',quoin,tar,true);
  /* Double-stacked overhanging Old Tbilisi wooden aivani balconies on 2nd and 3rd storeys! */
- hnABAivani(.3,4.85,D/2,0,5.6,1.22,2.22,aiv1,hC(HPAL.white),slate,true);
+ hnABAivani(.3,4.85,D/2,0,5.6,1.22,2.22,aiv1,hC(HPAL.white),slate,true,false,[[-2.75,-1.45]]);
  hnABAivani(.3,7.15,D/2,0,5.2,1.12,2.08,aiv2,hC(HPAL.white),hC(vPick(HPAL_AB.verdigris)),false);
  for(const ux of[-1.6,1.6]){
   vnWin(ux,3.35,-D/2,Math.PI,.78,1.08,'glass','vStone',quoin);

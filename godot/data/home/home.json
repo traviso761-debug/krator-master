@@ -254,6 +254,12 @@
           ]
         },
         {
+          "title": "Modular building showcases",
+          "kind": "link",
+          "section": "modular",
+          "fold": true
+        },
+        {
           "title": "Settlement & building kits",
           "kind": "link",
           "section": "kit",
