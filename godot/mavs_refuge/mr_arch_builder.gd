@@ -1235,11 +1235,15 @@ func _build_hero_landmarks(
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(q0.x, cc_y + drum_h * 0.5, q0.y), Vector3.UP, tan_d, drum_h, 0.44, 0.44)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, Vector3(0.5 * (q0.x + q1.x), cc_y + 7.2, 0.5 * (q0.y + q1.y)), tan_d, out_d, q0.distance_to(q1) + 0.05, 2.4, 0.30)
 
-	# 3-Tier Emerald-Shingled & Gilt-Bronze Annular Pagoda Roofs + 8 Perimeter Spirelets!
+	# 3-Tier Emerald-Shingled & Gilt-Bronze Annular Pagoda Roofs (matched ~24° pagoda pitch collaring cleanly into the Ironbark trunk!)
+	var cc_tree: Dictionary = layout.trees[int(cc["tree_id"])]
+	var tr_r0: float = MavsRefugeLayout.trunk_r(cc_tree, cc_y + 16.8)
+	var tr_r1: float = MavsRefugeLayout.trunk_r(cc_tree, cc_y + 22.4)
+	var tr_r2: float = MavsRefugeLayout.trunk_r(cc_tree, cc_y + 27.6)
 	var tiers: Array = [
-		[cc_y + 8.2,  hr0 - 2.2, hr1 + 4.2, 6.2],
-		[cc_y + 13.8, hr0 - 1.5, hr1 - 1.8, 6.8],
-		[cc_y + 19.8, hr0 - 0.8, hr1 - 6.8, 8.5],
+		[cc_y + 8.0,  tr_r0 + 7.4, hr1 + 4.8, 8.8],
+		[cc_y + 14.2, tr_r1 + 3.4, hr1 - 1.2, 8.2],
+		[cc_y + 20.0, tr_r2 - 0.35, hr1 - 7.0, 7.6],
 	]
 	for ti: int in range(tiers.size()):
 		var tr_cfg: Array = tiers[ti]
@@ -1254,7 +1258,9 @@ func _build_hero_landmarks(
 			var out1 := Vector3(cos(a1_r) * tri_out + cc_x, ty, sin(a1_r) * tri_out + cc_z)
 			var in0 := Vector3(cos(a0_r) * tri_in + cc_x, ty + tr_rise, sin(a0_r) * tri_in + cc_z)
 			var in1 := Vector3(cos(a1_r) * tri_in + cc_x, ty + tr_rise, sin(a1_r) * tri_in + cc_z)
-			var nm_r: Vector3 = (Vector3(cos(0.5 * (a0_r + a1_r)), 1.15, sin(0.5 * (a0_r + a1_r)))).normalized()
+			var nm_r: Vector3 = ((out1 - out0).cross(in0 - out0)).normalized()
+			if nm_r.y < 0.0:
+				nm_r = -nm_r
 			MavsRefugeTerrainTrees._emit_quad_outward(
 				cc_roof_st, out0, nm_r, Vector2(0, 1), out1, nm_r, Vector2(1, 1), in1, nm_r, Vector2(1, 0), in0, nm_r, Vector2(0, 0),
 				Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)
@@ -1266,6 +1272,8 @@ func _build_hero_landmarks(
 				Vector2(-1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, -1.0)
 			)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, (out0 + out1) * 0.5, (out1 - out0).normalized(), Vector3.UP, out0.distance_to(out1), 0.24, 0.28)
+			if ti == tiers.size() - 1:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, (in0 + in1) * 0.5, (in1 - in0).normalized(), Vector3.UP, in0.distance_to(in1) + 0.08, 0.30, 0.36)
 
 	# 8 Gilt Perimeter Spirelets crowning the Council Promenade
 	for spi: int in range(8):

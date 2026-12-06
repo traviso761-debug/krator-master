@@ -407,10 +407,41 @@ float river_drop_ring(vec2 p, float t, float seed) {
 	vec2 f = fract(p) - 0.5;
 	float h1 = fract(sin(dot(cell + seed, vec2(127.1, 311.7))) * 43758.5453);
 	float h2 = fract(sin(dot(cell + seed, vec2(269.5, 183.3))) * 43758.5453);
-	vec2 jitter = (vec2(h1, h2) - 0.5) * 0.52;
-	float life = fract(t * (0.95 + 0.45 * h1) + h2 * 7.13);
-	float rad = life * 0.45;
-	return exp(-abs(length(f - jitter) - rad) * 32.0) * (1.0 - life) * (1.0 - life);
+	float t_cyc = t * (0.62 + 0.48 * h1) + h2 * 13.71;
+	float cyc_id = floor(t_cyc);
+	// Sparse stochastic duty cycle (~24% of cells active per cycle) so rings never form a regular grid!
+	float h_act = fract(sin(dot(cell + vec2(cyc_id * 3.17, seed), vec2(419.2, 371.9))) * 43758.5453);
+	if (h_act < 0.76) {
+		return 0.0;
+	}
+	float phase = fract(t_cyc) * 2.15;
+	if (phase >= 1.0) {
+		return 0.0;
+	}
+	float h3 = fract(sin(dot(cell + vec2(seed, cyc_id), vec2(173.7, 517.3))) * 43758.5453);
+	vec2 jitter = (vec2(fract(h1 + cyc_id * 0.37), fract(h2 + cyc_id * 0.61)) - 0.5) * 0.56;
+	float max_r = mix(0.20, 0.44, h3);
+	float rad = phase * max_r;
+	float d = length(f - jitter);
+	float env = (1.0 - phase) * (1.0 - phase);
+	float ring1 = exp(-abs(d - rad) * 34.0);
+	float ring2 = exp(-abs(d - max(0.0, rad - 0.11)) * 42.0) * 0.45 * step(0.12, phase);
+	return (ring1 + ring2) * env;
+}
+
+float river_rain_field(vec2 wp_xz, float t) {
+	// Curl-warped + 3 incommensurate rotated scales -> 100% organic, zero Cartesian X/Z alignment!
+	vec2 warp = vec2(
+		sin(wp_xz.y * 0.37 + wp_xz.x * 0.19),
+		cos(wp_xz.x * 0.41 - wp_xz.y * 0.23)
+	) * 0.42;
+	vec2 q = wp_xz + warp;
+	mat2 r24 = mat2(vec2(0.9157, -0.4019), vec2(0.4019, 0.9157));
+	mat2 r61 = mat2(vec2(0.4787, -0.8780), vec2(0.8780, 0.4787));
+	mat2 r109 = mat2(vec2(-0.3289, -0.9444), vec2(0.9444, -0.3289));
+	return river_drop_ring((r24 * q) * 1.18, t, 0.0)
+	     + river_drop_ring((r61 * q) * 1.71 + vec2(7.3, -4.1), t * 1.13, 19.7)
+	     + river_drop_ring((r109 * q) * 0.79 + vec2(-11.9, 5.7), t * 0.89, 43.3);
 }
 
 void vertex() {
@@ -428,18 +459,18 @@ void fragment() {
 	vec3 nb = texture(nrm_tex, uv_b).rgb * 2.0 - 1.0;
 	float rain_rings = 0.0;
 	vec2 rain_grad = vec2(0.0);
-	if (rain_intensity > 0.02) {
-		vec2 rp = v_wp.xz * 1.45;
-		float rr0 = river_drop_ring(rp, TIME * 1.55, 0.0);
-		float rr1 = river_drop_ring(rp * 1.33 + vec2(4.1, 2.3), TIME * 1.72, 19.7);
-		rain_rings = (rr0 + rr1) * rain_intensity;
-		float r_eps = 0.04;
+	float cam_d = length(CAMERA_POSITION_WORLD - v_wp);
+	float rain_dist_k = 1.0 - smoothstep(28.0, 92.0, cam_d);
+	if (rain_intensity > 0.02 && rain_dist_k > 0.005) {
+		float rf0 = river_rain_field(v_wp.xz, TIME * 1.35);
+		rain_rings = rf0 * rain_intensity * rain_dist_k;
+		float r_eps = 0.035;
 		rain_grad = vec2(
-			river_drop_ring(rp + vec2(r_eps, 0.0), TIME * 1.55, 0.0) - rr0,
-			river_drop_ring(rp + vec2(0.0, r_eps), TIME * 1.55, 0.0) - rr0
-		) * 4.5 * rain_intensity;
+			river_rain_field(v_wp.xz + vec2(r_eps, 0.0), TIME * 1.35) - rf0,
+			river_rain_field(v_wp.xz + vec2(0.0, r_eps), TIME * 1.35) - rf0
+		) * (7.2 * rain_intensity * rain_dist_k);
 	}
-	vec3 n_rip = normalize(vec3((na.xy + nb.xy * 0.75) * 0.42 - rain_grad, 1.0));
+	vec3 n_rip = normalize(vec3((na.xy + nb.xy * 0.75) * (0.42 + 0.14 * rain_intensity) - rain_grad, 1.0));
 
 	float raw_d = texture(depth_tex, SCREEN_UV).r;
 	vec4 upos = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
@@ -463,7 +494,7 @@ void fragment() {
 	float fres = pow(clamp(1.0 - dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
 	vec3 sky_tint = vec3(0.14, 0.22, 0.20) * fres;
 
-	ALBEDO = mix(body_col + sky_tint * 0.45, vec3(0.78, 0.84, 0.80), clamp(shore_foam + rain_rings * 0.38, 0.0, 1.0));
+	ALBEDO = mix(body_col + sky_tint * 0.45, vec3(0.72, 0.80, 0.76), clamp(shore_foam + rain_rings * 0.24, 0.0, 1.0));
 	ROUGHNESS = mix(0.055, 0.65, shore_foam);
 	SPECULAR = 0.68;
 	METALLIC = 0.08 * (1.0 - shore_foam);

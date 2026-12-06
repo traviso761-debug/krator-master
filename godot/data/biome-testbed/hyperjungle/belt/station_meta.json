@@ -57,7 +57,7 @@
   ],
   "stats": {
     "items": 52,
-    "instances": 4832,
+    "instances": 4840,
     "buckets": 7,
     "triangles": 18261,
     "materials": 44,
@@ -66,5 +66,5 @@
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-05"
+  "exported": "2026-12-06"
 }

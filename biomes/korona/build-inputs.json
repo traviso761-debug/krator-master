@@ -7,7 +7,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -210,13 +210,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona.html": "a524cec6fcb5d52294cd1abe22ad063ad8d3bd1d34f079c04fca9f028af869b8",
+    "biomes/korona/dist/korona.html": "510c3e21cf1fd913aa9db384577d5bb046af8a359ec96ec16a7decdebb3bf17f",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona.html": "a524cec6fcb5d52294cd1abe22ad063ad8d3bd1d34f079c04fca9f028af869b8",
+    "biomes/korona/dist/korona.html": "510c3e21cf1fd913aa9db384577d5bb046af8a359ec96ec16a7decdebb3bf17f",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
@@ -228,7 +228,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -462,14 +462,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-basin.html": "244a1938604db02c9dada199fba6872ea3fd69a7f733df59de34665d9e410d2d",
+    "biomes/korona/dist/korona-basin.html": "6fdb9430bf8afd7ba16ed309c3921c721ff8e8b30d6eced5d99b110bf20475b3",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
     "biomes/korona/dist/korona-basin.tex.nwlowlands.js": "5f8460ef56a6f0e4d795e9261eaa40f450af6c84b41cb51ab2f995b5a07400a2"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-basin.html": "244a1938604db02c9dada199fba6872ea3fd69a7f733df59de34665d9e410d2d",
+    "biomes/korona/dist/korona-basin.html": "6fdb9430bf8afd7ba16ed309c3921c721ff8e8b30d6eced5d99b110bf20475b3",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
@@ -482,7 +482,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/pack.json": "cd6309f25afe9048553ac4b97596d89c1b63809db569d2d5885c6987c6ade222",
@@ -686,14 +686,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-gorge.html": "f1a6c9d96bc3d1b7716916a18c2d8b2f2d714a6b876bf571b61ce451d18ac71e",
+    "biomes/korona/dist/korona-gorge.html": "c22ebc291d30889d6d4180aed042921121f9e081cdb402a7b775fec2a729efbc",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
     "biomes/korona/dist/korona-gorge.tex.sedesert.js": "1b8e9d522745c21d158a98242c2dfe135ee7db88b27c142712f00646c3ef99ef"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-gorge.html": "f1a6c9d96bc3d1b7716916a18c2d8b2f2d714a6b876bf571b61ce451d18ac71e",
+    "biomes/korona/dist/korona-gorge.html": "c22ebc291d30889d6d4180aed042921121f9e081cdb402a7b775fec2a729efbc",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
@@ -717,7 +717,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/pack.json": "cd6309f25afe9048553ac4b97596d89c1b63809db569d2d5885c6987c6ade222",
@@ -861,14 +861,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hoar.html": "441e5e14e33fe1334aba457ab88e75d264dcaa33cf79199101a1869052e0fcc0",
+    "biomes/korona/dist/korona-hoar.html": "5ad81d64f040d266a49a6466ad0a1e150019d048c456c62f872bf6c0f5f5251f",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
     "biomes/korona/dist/korona-hoar.tex.necanyons.js": "65c54b3a31280845b91e56cba5a31bae927bf26fc56ff294466735a8cefdb324"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hoar.html": "441e5e14e33fe1334aba457ab88e75d264dcaa33cf79199101a1869052e0fcc0",
+    "biomes/korona/dist/korona-hoar.html": "5ad81d64f040d266a49a6466ad0a1e150019d048c456c62f872bf6c0f5f5251f",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
@@ -881,7 +881,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -1088,13 +1088,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hollow.html": "15d964a70d29a47558b04b1b700858347296adc0fae39af8c09cea2617d8c67d",
+    "biomes/korona/dist/korona-hollow.html": "262283b288c6e90b1e77aac7655f14807ded10972c45c4be8036ddc643e647c0",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hollow.html": "15d964a70d29a47558b04b1b700858347296adc0fae39af8c09cea2617d8c67d",
+    "biomes/korona/dist/korona-hollow.html": "262283b288c6e90b1e77aac7655f14807ded10972c45c4be8036ddc643e647c0",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
@@ -1117,7 +1117,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -1328,14 +1328,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-silkhead.html": "6c1895d063dcc32b2732d5df0150bff4655dc9dbd45389513693f0994c18d9bb",
+    "biomes/korona/dist/korona-silkhead.html": "73f9bddf31adf36f58414492f43a166e0c68d69d1c36e84b57f265e448742b77",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
     "biomes/korona/dist/korona-silkhead.tex.necanyons.js": "78449af7601085ea86044c63d3fa35ae3165b77769b635a939e6b4512cc3f6d5"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-silkhead.html": "6c1895d063dcc32b2732d5df0150bff4655dc9dbd45389513693f0994c18d9bb",
+    "biomes/korona/dist/korona-silkhead.html": "73f9bddf31adf36f58414492f43a166e0c68d69d1c36e84b57f265e448742b77",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
@@ -1348,7 +1348,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "02159c63882735b496ca0c3b7cd4c9329f0e09167daa37437db1f2bb66460bcc",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -1603,7 +1603,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-trench.html": "6fa924930e82a9389320128e61dbf29211f55e6dfa7674a5eb78748a6861d9cb",
+    "biomes/korona/dist/korona-trench.html": "b0fc63c37851ebc0e17a392940e85efec5d1fdb666a67b1ba71e292b8c671416",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",
@@ -1611,7 +1611,7 @@
     "biomes/korona/dist/korona-trench.tex.sedesert.js": "d917aca7b4881a205e638b17f9a7bd84f63ae3975674876e8e5d47c25b8f88ff"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-trench.html": "6fa924930e82a9389320128e61dbf29211f55e6dfa7674a5eb78748a6861d9cb",
+    "biomes/korona/dist/korona-trench.html": "b0fc63c37851ebc0e17a392940e85efec5d1fdb666a67b1ba71e292b8c671416",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",

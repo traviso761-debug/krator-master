@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-05T23:35:57",
+  "generated": "2026-12-06T01:19:09",
   "biome_count": 20,
   "station_count": 92,
   "biomes": [
@@ -4510,7 +4510,7 @@
           "landform": "karst",
           "stats": {
             "items": 87,
-            "instances": 17672,
+            "instances": 17676,
             "buckets": 14,
             "triangles": 72036,
             "materials": 49,
@@ -4587,7 +4587,7 @@
           "landform": "karst",
           "stats": {
             "items": 52,
-            "instances": 4832,
+            "instances": 4840,
             "buckets": 7,
             "triangles": 18261,
             "materials": 44,
@@ -4726,7 +4726,7 @@
           "landform": "karst",
           "stats": {
             "items": 44,
-            "instances": 49108,
+            "instances": 49104,
             "buckets": 2,
             "triangles": 8964,
             "materials": 54,

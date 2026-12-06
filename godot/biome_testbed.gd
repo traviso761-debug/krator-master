@@ -775,6 +775,7 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 	if items_node == null:
 		return
 	var filter_candidates: Array[MultiMeshInstance3D] = []
+	var struct_stem_mmis: Array[MultiMeshInstance3D] = []
 	var dup_mats: Dictionary = {}
 
 	for ch_i: Node in items_node.get_children():
@@ -802,6 +803,7 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 		var stride := 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
 		var buf := mm.buffer
 		var aabb := mm.mesh.get_aabb()
+		var is_struct_stem := iid_str.contains("trunk") or iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("limb") or iid_str.contains("branch") or iid_str.contains("culm")
 
 		# Sample mean AGL & register grounded tall stems (palms, calamites, tree-ferns, pillars) into support_cells
 		var agl_sum := 0.0
@@ -811,22 +813,24 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				var o_s := i_s * stride
 				if o_s + 11 >= buf.size():
 					break
-				var wx_s := mmi.position.x + buf[o_s + 3]
-				var wy_s := mmi.position.y + buf[o_s + 7]
-				var wz_s := mmi.position.z + buf[o_s + 11]
-				var sc_y := sqrt(buf[o_s + 1] * buf[o_s + 1] + buf[o_s + 5] * buf[o_s + 5] + buf[o_s + 9] * buf[o_s + 9])
-				var bot_y := wy_s + aabb.position.y * sc_y
-				var top_y := wy_s + (aabb.position.y + aabb.size.y) * sc_y
-				var gh_s: float = float(sampler.call("terrain_h", wx_s, wz_s))
+				var w_pos := Vector3(mmi.position.x + buf[o_s + 3], mmi.position.y + buf[o_s + 7], mmi.position.z + buf[o_s + 11])
+				var col_y := Vector3(buf[o_s + 1], buf[o_s + 5], buf[o_s + 9])
+				var p_a := w_pos + col_y * aabb.position.y
+				var p_b := w_pos + col_y * (aabb.position.y + aabb.size.y)
+				var bot_y := minf(p_a.y, p_b.y)
+				var top_y := maxf(p_a.y, p_b.y)
+				var gh_s: float = float(sampler.call("terrain_h", w_pos.x, w_pos.z))
 				if i_s < 32:
-					agl_sum += (wy_s - gh_s)
+					agl_sum += (w_pos.y - gh_s)
 					agl_cnt += 1
-				if bot_y <= gh_s + 3.0 and top_y >= gh_s + 2.6:
-					var h_span := maxf(top_y - bot_y, 1.0)
-					var n_seg := clampi(int(ceil(h_span / 3.0)), 1, 16)
+				if bot_y <= gh_s + 3.2 and top_y >= gh_s + 2.4:
+					var seg_len := maxf(p_a.distance_to(p_b), 1.0)
+					var n_seg := clampi(int(ceil(seg_len / 2.8)), 1, 20)
 					for ks: int in range(n_seg + 1):
-						var py_s := lerpf(bot_y, top_y, float(ks) / float(n_seg))
-						support_cells[_support_cell(wx_s, py_s, wz_s)] = true
+						var ps := p_a.lerp(p_b, float(ks) / float(n_seg))
+						support_cells[_support_cell(ps.x, ps.y, ps.z)] = true
+			if is_struct_stem:
+				struct_stem_mmis.append(mmi)
 			filter_candidates.append(mmi)
 
 		if mmi.material_override is ShaderMaterial:
@@ -845,6 +849,42 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 							dm.set_shader_parameter("root_anchor", 1.0)
 						dup_mats[mkey] = dm
 					mmi.material_override = dup_mats[mkey]
+			elif sm_i.shader != null and sm_i.shader.resource_path.ends_with("bark.gdshader"):
+				# BIO.beam('rod'/'twig') packs [2*r0, L, 2*r1] into scale on a centered [-0.5..+0.5] cylinder;
+				# enable circular base-to-tip taper so angled branches never render as wide flat elliptical planks!
+				var is_beam_cyl := (not is_dyn) and absf(aabb.position.y + 0.5) < 0.08 and absf(aabb.size.y - 1.0) < 0.08 and (iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("twig") or iid_str.contains("culm"))
+				if is_beam_cyl:
+					var bkey := "beam|%d" % sm_i.get_instance_id()
+					if not dup_mats.has(bkey):
+						var bdm := sm_i.duplicate() as ShaderMaterial
+						bdm.set_shader_parameter("beam_taper", true)
+						dup_mats[bkey] = bdm
+					mmi.material_override = dup_mats[bkey]
+
+	# Propagate support along elevated structural branches/rods/culms (e.g. Candelabra Cecropia forks, upper bamboo, boughs)
+	# connected to grounded trunks so their terminal frond/leaf crowns are never misclassified as floating border orphans!
+	if not support_cells.is_empty() and not struct_stem_mmis.is_empty():
+		for _pass_i: int in range(2):
+			for smmi: MultiMeshInstance3D in struct_stem_mmis:
+				var smm := smmi.multimesh
+				var sn := smm.instance_count
+				var sstride := 12 + (4 if smm.use_colors else 0) + (4 if smm.use_custom_data else 0)
+				var sbuf := smm.buffer
+				var saabb := smm.mesh.get_aabb()
+				for si: int in sn:
+					var so := si * sstride
+					if so + 11 >= sbuf.size():
+						break
+					var sw := Vector3(smmi.position.x + sbuf[so + 3], smmi.position.y + sbuf[so + 7], smmi.position.z + sbuf[so + 11])
+					var scy := Vector3(sbuf[so + 1], sbuf[so + 5], sbuf[so + 9])
+					var spa := sw + scy * saabb.position.y
+					var spb := sw + scy * (saabb.position.y + saabb.size.y)
+					if _has_support_near(support_cells, spa.x, spa.y, spa.z) or _has_support_near(support_cells, spb.x, spb.y, spb.z) or _has_support_near(support_cells, sw.x, sw.y, sw.z):
+						var slen := maxf(spa.distance_to(spb), 1.0)
+						var sseg := clampi(int(ceil(slen / 2.8)), 1, 20)
+						for sk: int in range(sseg + 1):
+							var spt := spa.lerp(spb, float(sk) / float(sseg))
+							support_cells[_support_cell(spt.x, spt.y, spt.z)] = true
 
 	# Prune elevated orphan static instances (floating border-sliced foliage/vines with no trunk/stem/cliff support nearby)
 	if not support_cells.is_empty():
@@ -861,15 +901,14 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				var o_f := i_f * stride_f
 				if o_f + 11 >= buf_f.size():
 					break
-				var wx_f := mmi_f.position.x + buf_f[o_f + 3]
-				var wy_f := mmi_f.position.y + buf_f[o_f + 7]
-				var wz_f := mmi_f.position.z + buf_f[o_f + 11]
-				var sc_yf := sqrt(buf_f[o_f + 1] * buf_f[o_f + 1] + buf_f[o_f + 5] * buf_f[o_f + 5] + buf_f[o_f + 9] * buf_f[o_f + 9])
-				var bot_yf := wy_f + aabb_f.position.y * sc_yf
-				var top_yf := wy_f + (aabb_f.position.y + aabb_f.size.y) * sc_yf
-				var gh_f: float = float(sampler.call("terrain_h", wx_f, wz_f))
+				var wf := Vector3(mmi_f.position.x + buf_f[o_f + 3], mmi_f.position.y + buf_f[o_f + 7], mmi_f.position.z + buf_f[o_f + 11])
+				var cy_f := Vector3(buf_f[o_f + 1], buf_f[o_f + 5], buf_f[o_f + 9])
+				var pa_f := wf + cy_f * aabb_f.position.y
+				var pb_f := wf + cy_f * (aabb_f.position.y + aabb_f.size.y)
+				var bot_yf := minf(pa_f.y, pb_f.y)
+				var gh_f: float = float(sampler.call("terrain_h", wf.x, wf.z))
 				if bot_yf > gh_f + 3.6:
-					if not _has_support_near(support_cells, wx_f, wy_f, wz_f) and not _has_support_near(support_cells, wx_f, bot_yf, wz_f) and not _has_support_near(support_cells, wx_f, top_yf, wz_f):
+					if not _has_support_near(support_cells, wf.x, wf.y, wf.z) and not _has_support_near(support_cells, pa_f.x, pa_f.y, pa_f.z) and not _has_support_near(support_cells, pb_f.x, pb_f.y, pb_f.z):
 						drop_list[i_f] = 1
 						dropped_n += 1
 			if dropped_n > 0:
@@ -897,7 +936,7 @@ func _soil_layer_for_biome(bid: String, stand: String) -> int:
 		if bid == "throne" and stand == "climax":
 			return 1 # kipuka forest humus pocket surrounded by basalt/lapilli
 		return 3 # gravel / scree / mineral crust / welded tuff regolith
-	if bid in ["xanadu", "oidong", "catch", "ehighlands", "ringisles"] and stand == "climax":
+	if bid in ["xanadu", "oidong", "catch", "ehighlands", "ringisles", "hyperjungle"] and stand == "climax":
 		return 1 # forest moss & rich tropical/montane humus
 	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands"]:
 		return 2 # alpine / montane turf

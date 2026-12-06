@@ -298,27 +298,30 @@ func _setup_sky() -> void:
 		env.glow_intensity = 0.30
 		env.glow_bloom = 0.04
 		# Crepuscular Volumetric Sun-Shafts (`God-Rays`) slicing through emergent hypertree boughs & Crown clerestory slots!
+		# Keep `volumetric_fog_length <= directional_shadow_max_distance` so 100% of froxels are occluded by tree shadows (zero unshadowed glare wall!).
 		env.volumetric_fog_enabled = godrays_on
-		env.volumetric_fog_density = 0.0044
-		env.volumetric_fog_albedo = Color(0.86, 0.90, 0.80)
-		env.volumetric_fog_anisotropy = 0.72
-		env.volumetric_fog_length = 380.0
-		env.volumetric_fog_detail_spread = 1.85
-		env.volumetric_fog_ambient_inject = 0.16
-		env.volumetric_fog_sky_affect = 0.18
+		env.volumetric_fog_density = 0.00065
+		env.volumetric_fog_albedo = Color(0.84, 0.88, 0.78)
+		env.volumetric_fog_anisotropy = 0.38
+		env.volumetric_fog_length = 240.0
+		env.volumetric_fog_detail_spread = 1.45
+		env.volumetric_fog_ambient_inject = 0.0
+		env.volumetric_fog_sky_affect = 0.0
 		env.volumetric_fog_temporal_reprojection_enabled = true
 		env.volumetric_fog_temporal_reprojection_amount = 0.88
 	if sky.sun != null:
 		sky.sun.light_cull_mask = 1 # Isolate `layers = 2` indoor props from sunlight roof-leak!
 		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		sky.sun.directional_shadow_split_1 = 0.08
-		sky.sun.directional_shadow_split_2 = 0.22
-		sky.sun.directional_shadow_split_3 = 0.48
+		sky.sun.directional_shadow_split_1 = 0.06
+		sky.sun.directional_shadow_split_2 = 0.18
+		sky.sun.directional_shadow_split_3 = 0.44
 		sky.sun.directional_shadow_blend_splits = true
-		sky.sun.directional_shadow_max_distance = 225.0
+		sky.sun.directional_shadow_max_distance = 320.0
 		sky.sun.shadow_bias = 0.032
+		sky.sun.light_volumetric_fog_energy = 0.32
 	if sky.shine != null:
-		sky.shine.light_cull_mask = 1
+		sky.shine.light_cull_mask = 3
+		sky.shine.light_volumetric_fog_energy = 0.0 # Never scatter unshadowed gas-giant shine into froxels!
 
 	_sync_sky_and_eclipse()
 
@@ -365,27 +368,53 @@ func _sync_sky_and_eclipse() -> void:
 			sky.env.fog_light_color = sky.env.fog_light_color.lerp(Color(0.06, 0.11, 0.16), _eclipse_factor * 0.78)
 
 	var sa: float = _current_sun_alt_rad()
+	var night_k: float = clampf((0.10 - sa) / 0.22, 0.0, 1.0)
+	var day_shaft_k: float = smoothstep(0.01, 0.14, sa) * lerpf(1.0, 0.15, _eclipse_factor)
+	var crep_k: float = clampf(1.0 - smoothstep(0.10, 0.56, maxf(0.0, sa)), 0.0, 1.0)
 	var sdir_w := Vector3(0.45, 0.78, 0.43)
 	if sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
 		sdir_w = (sky.state as Dictionary)["sunDir"] as Vector3
 	if sky.sun != null:
 		sky.sun.shadow_enabled = sa > -0.02 and sky.sun.light_energy > 0.008
 		sky.sun.visible = sky.sun.light_energy > 0.001
-	if sky.env != null and _eclipse_factor <= 0.01:
-		# Prevent milky mid-ground washout while keeping warm golden-emerald hyperjungle horizon mist
-		sky.env.fog_density = minf(sky.env.fog_density, 0.00024)
+		sky.sun.light_volumetric_fog_energy = lerpf(0.24, 0.56, crep_k) * day_shaft_k
+	if sky.shine != null:
+		sky.shine.light_volumetric_fog_energy = 0.0
+		if night_k > 0.01:
+			# Steady planetary ring-shine & bioluminescent canopy bounce floor so crescent gas-giant nights stay readable!
+			var min_night_shine: float = 0.52 * night_k
+			if sky.shine.light_energy < min_night_shine:
+				var lift_t: float = clampf((min_night_shine - sky.shine.light_energy) / maxf(min_night_shine, 0.01), 0.0, 1.0)
+				sky.shine.light_color = sky.shine.light_color.lerp(Color(0.56, 0.70, 0.92), lift_t * 0.80)
+				sky.shine.light_energy = min_night_shine
 	if sky.env != null:
-		sky.env.volumetric_fog_enabled = godrays_on
-		var v_dens: float = 0.0044
+		if _eclipse_factor <= 0.01:
+			sky.env.fog_density = minf(sky.env.fog_density, 0.00020) * lerpf(1.0, 0.32, night_k)
+		# Keep forward sun-scatter halo subtle and darken night depth-fog so distant trees never glow grey against the dark night sky!
+		sky.env.fog_sun_scatter = minf(sky.env.fog_sun_scatter, 0.07) * (1.0 - night_k)
+		sky.env.fog_light_energy = lerpf(1.0, 0.06, night_k)
+		if night_k > 0.01:
+			sky.env.fog_light_color = sky.env.fog_light_color.lerp(Color(0.006, 0.011, 0.020), night_k * 0.92)
+		# Gentle cool-indigo hemisphere fill at night + softened SSAO so sheltered canopy decks aren't crushed to pitch black
+		sky.env.ambient_light_source = Environment.AMBIENT_SOURCE_BG
+		sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.18, night_k)
+		sky.env.ambient_light_color = Color(0.20, 0.27, 0.40)
+		sky.env.ambient_light_energy = lerpf(0.22, 0.82, night_k)
+		sky.env.ssao_intensity = lerpf(1.50, 0.65, night_k)
+		# Disable volumetric fog froxels completely below sunrise/sunset (`day_shaft_k == 0`) so night trees NEVER render as glowing froxel cutouts!
+		var v_dens: float = 0.00065
 		match weather_mode:
-			"clear": v_dens = 0.0030
-			"rain":  v_dens = 0.0068
-			"storm": v_dens = 0.0092
-			"mist", "fog": v_dens = 0.0085
-			_: v_dens = 0.0044
-		sky.env.volumetric_fog_density = v_dens * lerpf(1.0, 0.55, _eclipse_factor)
-		var gold_k: float = clampf(1.0 - smoothstep(0.08, 0.52, maxf(0.0, sa)), 0.0, 1.0)
-		var base_va := Color(0.86, 0.90, 0.80).lerp(Color(1.0, 0.80, 0.52), gold_k * 0.65)
+			"clear": v_dens = 0.00045
+			"rain":  v_dens = 0.00095
+			"storm": v_dens = 0.00120
+			"mist", "fog": v_dens = 0.00135
+			_: v_dens = 0.00065
+		var eff_vdens: float = v_dens * day_shaft_k
+		sky.env.volumetric_fog_enabled = godrays_on and (eff_vdens > 0.00004)
+		sky.env.volumetric_fog_density = eff_vdens
+		sky.env.volumetric_fog_ambient_inject = 0.0
+		sky.env.volumetric_fog_sky_affect = 0.0
+		var base_va := Color(0.82, 0.87, 0.76).lerp(Color(1.0, 0.80, 0.52), crep_k * 0.62)
 		sky.env.volumetric_fog_albedo = base_va.lerp(Color(0.16, 0.36, 0.42), _eclipse_factor * 0.80)
 	if mat_lib != null:
 		mat_lib.update_time_of_day(sa, _eclipse_factor, lighting_mode == "off", sdir_w)

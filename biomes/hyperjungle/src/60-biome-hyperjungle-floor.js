@@ -189,16 +189,23 @@ function subTree(x,y,z,lv){const H=rr(15,40),r=.3+H*.03,la=rr(0,TAU),lk=rr(0,.07
   return;}
 
  if(guild===2){
-  // Guild 2: Candelabra Cecropia (slender pale bole forking into 3-4 upswept candelabra arms + palmate frond umbrellas)
-  const forkH=H*.56,fx=x+Math.cos(la)*lk*forkH,fz=z+Math.sin(la)*lk*forkH,fy=y+forkH;
-  BIO.put('trunk',[x,y-1,z],qUp([Math.cos(la)*lk,1,Math.sin(la)*lk]),[r*.78/.4,forkH+1,r*.78/.4],trunkTint(0x8e8678,.82));
-  const na=near?4:3,a0=srr(0,TAU),armC=shade(C(0x867e70),-.24);
-  for(let i=0;i<na;i++){const a=a0+i/na*TAU+srr(-.28,.28),span=cr*srr(.58,.92),ay=fy+H*srr(.24,.36);
+  // Guild 2: Candelabra Cecropia (slender bole forking into 3-4 tapered candelabra arms tucked inside 3D palmate foliage umbrellas)
+  const forkH=H*.54,fx=x+Math.cos(la)*lk*forkH,fz=z+Math.sin(la)*lk*forkH,fy=y+forkH;
+  BIO.put('trunk',[x,y-1,z],qUp([Math.cos(la)*lk,1,Math.sin(la)*lk]),[r*.76/.4,forkH+1,r*.76/.4],tTint);
+  const na=near?4:3,a0=srr(0,TAU),armC=rc||shade(C(col),-.26);
+  for(let i=0;i<na;i++){const a=a0+i/na*TAU+srr(-.24,.24),span=cr*srr(.44,.70),ay=fy+H*srr(.16,.26);
    const ax=fx+Math.cos(a)*span,az=fz+Math.sin(a)*span;
-   BIO.beam('rod',[fx,fy-.3,fz],[ax,ay,az],r*.42,r*.18,armC);
-   const nf=near?7:5,lc=cards[i%cards.length].c;
-   for(let f=0;f<nf;f++){const fa=f/nf*TAU+srr(-.2,.2),L=cr*srr(.34,.52);
-    BIO.put('frond',[ax,ay,az],qEuler(0,-fa,srr(.05,.38)),[L,L*.9,L*1.25],lc);}}
+   const tipX=mix(fx,ax,.88),tipY=mix(fy,ay,.88)-.25,tipZ=mix(fz,az,.88);
+   BIO.beam('rod',[fx,fy-.35,fz],[tipX,tipY,tipZ],r*.24,r*.08,armC);
+   const cd2=cards[i%cards.length],us=Math.max(cr*.42,cd2.s*.68);
+   // Envelop branch tip in a 3D ucard cushion + arching palmate frond rosette so bare stick ends never poke out!
+   BIO.put('ucard',[ax,ay-.15,az],qEuler(srr(-.14,.14),a,srr(-.14,.14)),[us*1.08,us*.56,us*1.08],cd2.c);
+   if(near)BIO.put('ucard',[mix(fx,ax,.62),mix(fy,ay,.62)+us*.08,mix(fz,az,.62)],cd2.q,[us*.74,us*.44,us*.74],cd2.c);
+   const nf=near?7:5,lc=cd2.c;
+   for(let f=0;f<nf;f++){const fa=f/nf*TAU+srr(-.2,.2),L=cr*srr(.34,.50),pt=(f%2===0)?srr(.18,.46):srr(-.18,.12);
+    BIO.put('frond',[ax,ay-.10,az],qEuler(srr(-.12,.12),-fa,pt),[L,L*.95,L*1.25],lc);}}
+  const topC2=cards[cards.length-1],ts2=Math.max(cr*.44,topC2.s*.66);
+  BIO.put('ucard',[fx,fy+H*.14,fz],topC2.q,[ts2,ts2*.52,ts2],topC2.c);
   return;}
 
  // Guild 0 (Tiered Multi-Bough Rainforest Mahogany/Kapok) & Guild 1 (Strangler Banyan with descending aerial prop-roots)
@@ -206,16 +213,16 @@ function subTree(x,y,z,lv){const H=rr(15,40),r=.3+H*.03,la=rr(0,TAU),lk=rr(0,.07
  BIO.put('trunk',[x,y-1,z],qUp([Math.cos(la)*lk,1,Math.sin(la)*lk]),[r/.4,stemH+1,r/.4],tTint);
  const nb=near?(guild===1?5:5):4,b0=srr(0,TAU);
  for(let b=0;b<nb;b++){
-  const tier=b<2?.78:.96,a=b0+b*2.39996+srr(-.24,.24),span=cr*srr(.64,1.06)*(tier<.85?1.08:.88);
+  const tier=b<2?.78:.96,a=b0+b*2.39996+srr(-.24,.24),span=cr*srr(.60,.98)*(tier<.85?1.06:.86);
   const by0=y+stemH*tier,bx0=x+Math.cos(la)*lk*(stemH*tier),bz0=z+Math.sin(la)*lk*(stemH*tier);
-  const bx1=bx0+Math.cos(a)*span,bz1=bz0+Math.sin(a)*span,by1=by0+H*srr(.08,.20);
-  BIO.beam('rod',[bx0,by0,bz0],[bx1,by1,bz1],r*.48,r*.16,limbC);
-  const cd=cards[b%cards.length],s=cd.s*(guild===1?.86:.82);
-  // Wide flattened horizontal tier pads at bough tips + mid-bough feathering (never a single central ball!)
-  BIO.put('ucard',BIO.holdTo([bx0,by0,bz0],[bx1,by1,bz1],s*.16+.25),cd.q,[s*1.18,s*.52,s*1.18],cd.c);
-  if(near){const mx=(bx0+bx1)*.5,my=(by0+by1)*.5+s*.12,mz=(bz0+bz1)*.5;
-   BIO.put('frond',[bx1,by1+.2,bz1],qEuler(0,-a,.14),[s*.55,s*.5,s*.75],cd.c);
-   BIO.put('ucard',[mx,my,mz],qEuler(srr(-.2,.2),a,srr(-.2,.2)),[s*.78,s*.44,s*.78],cd.c);}
+  const bx1=bx0+Math.cos(a)*span,bz1=bz0+Math.sin(a)*span,by1=by0+H*srr(.08,.18);
+  const cd=cards[b%cards.length],s=cd.s*(guild===1?.88:.84);
+  BIO.beam('rod',[bx0,by0-.2,bz0],[mix(bx0,bx1,.88),mix(by0,by1,.88)-.15,mix(bz0,bz1,.88)],r*.28,r*.09,limbC);
+  // Wide flattened horizontal tier pads enveloping bough tips + mid-bough feathering (never bare branch sticks!)
+  BIO.put('ucard',[bx1,by1+.12,bz1],cd.q,[s*1.22,s*.56,s*1.22],cd.c);
+  if(near){const mx=(bx0+bx1)*.52,my=(by0+by1)*.52+s*.14,mz=(bz0+bz1)*.52;
+   BIO.put('frond',[bx1,by1+.15,bz1],qEuler(0,-a,.22),[s*.58,s*.54,s*.78],cd.c);
+   BIO.put('ucard',[mx,my,mz],qEuler(srr(-.2,.2),a,srr(-.2,.2)),[s*.82,s*.48,s*.82],cd.c);}
   if(guild===1&&(near||b<2)){
    // Strangler Banyan descending aerial prop-roots from horizontal boughs down into the forest floor!
    const rt=srr(.42,.78),rx=mix(bx0,bx1,rt),ry=mix(by0,by1,rt),rz=mix(bz0,bz1,rt),gx=rx+srr(-1.4,1.4),gz=rz+srr(-1.4,1.4);

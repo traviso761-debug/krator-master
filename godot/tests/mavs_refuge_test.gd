@@ -178,10 +178,24 @@ func _run() -> void:
 		w.global_position.y > start_wy + 6.0 and cage_b.global_position.y > stop0_y + 6.0,
 		"start_y=%.2f end_y=%.2f" % [start_wy, w.global_position.y])
 
-	# 7. God-Rays, Raindrop Ripples, 3D Decal Stains, Micro-Fauna, Nomad Campground & Camera Controls
+	# 7. God-Rays (anti-glare & night-cutout guards), Raindrop Ripples, 3D Decal Stains, Micro-Fauna, Nomad Campground & Camera Controls
+	sky.set("hour", 16.4)
+	mr.call("_sync_sky_and_eclipse")
 	var env_mr: Environment = sky.get("env") if sky != null else null
-	ok("Volumetric fog crepuscular God-Rays enabled on sky Environment",
-		env_mr != null and env_mr.volumetric_fog_enabled and env_mr.volumetric_fog_anisotropy >= 0.65)
+	var sun_mr: DirectionalLight3D = sky.get("sun") if sky != null else null
+	var shine_mr: DirectionalLight3D = sky.get("shine") if sky != null else null
+	ok("Volumetric fog crepuscular God-Rays calibrated inside shadow range without glare washout",
+		env_mr != null and sun_mr != null and env_mr.volumetric_fog_enabled
+		and env_mr.volumetric_fog_anisotropy >= 0.30 and env_mr.volumetric_fog_anisotropy <= 0.52
+		and env_mr.volumetric_fog_density <= 0.0016
+		and env_mr.volumetric_fog_length <= sun_mr.directional_shadow_max_distance)
+	sky.set("hour", 22.5)
+	mr.call("_sync_sky_and_eclipse")
+	ok("Night (22:30) disables froxel silhouette fog & maintains readable ring-shine illumination",
+		env_mr != null and shine_mr != null and (not env_mr.volumetric_fog_enabled)
+		and shine_mr.light_energy >= 0.45 and env_mr.fog_light_energy <= 0.12)
+	sky.set("hour", 16.4)
+	mr.call("_sync_sky_and_eclipse")
 	ok("Decal3D stains & uncovered RainRippleSheet pads placed across precincts",
 		int(arch.stats.get("decals_placed", 0)) >= 35 and int(arch.stats.get("rain_ripple_sheets", 0)) >= 8,
 		"decals=%d ripples=%d" % [int(arch.stats.get("decals_placed", 0)), int(arch.stats.get("rain_ripple_sheets", 0))])

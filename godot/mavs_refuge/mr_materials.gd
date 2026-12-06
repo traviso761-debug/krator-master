@@ -1612,12 +1612,32 @@ float drop_ring(vec2 p, float t, float seed) {
 	vec2 f = fract(p) - 0.5;
 	float h1 = fract(sin(dot(cell + seed, vec2(127.1, 311.7))) * 43758.5453);
 	float h2 = fract(sin(dot(cell + seed, vec2(269.5, 183.3))) * 43758.5453);
-	vec2 jitter = (vec2(h1, h2) - 0.5) * 0.52;
-	float life = fract(t * (0.85 + 0.45 * h1) + h2 * 7.13);
-	float rad = life * 0.44;
+	float t_cyc = t * (0.65 + 0.45 * h1) + h2 * 11.37;
+	float cyc_id = floor(t_cyc);
+	float h_act = fract(sin(dot(cell + vec2(cyc_id * 2.93, seed), vec2(419.2, 371.9))) * 43758.5453);
+	if (h_act < 0.74) {
+		return 0.0;
+	}
+	float phase = fract(t_cyc) * 2.10;
+	if (phase >= 1.0) {
+		return 0.0;
+	}
+	float h3 = fract(sin(dot(cell + vec2(seed, cyc_id), vec2(173.7, 517.3))) * 43758.5453);
+	vec2 jitter = (vec2(fract(h1 + cyc_id * 0.41), fract(h2 + cyc_id * 0.59)) - 0.5) * 0.56;
+	float rad = phase * mix(0.18, 0.44, h3);
 	float d = length(f - jitter);
-	float ring = exp(-abs(d - rad) * 34.0) * (1.0 - life) * (1.0 - life);
-	return ring;
+	return exp(-abs(d - rad) * 36.0) * (1.0 - phase) * (1.0 - phase);
+}
+
+float puddle_rain_field(vec2 wp_xz, float t) {
+	vec2 warp = vec2(sin(wp_xz.y * 0.43 + wp_xz.x * 0.21), cos(wp_xz.x * 0.39 - wp_xz.y * 0.27)) * 0.38;
+	vec2 q = wp_xz + warp;
+	mat2 r27 = mat2(vec2(0.8910, -0.4540), vec2(0.4540, 0.8910));
+	mat2 r68 = mat2(vec2(0.3746, -0.9272), vec2(0.9272, 0.3746));
+	mat2 r115 = mat2(vec2(-0.4226, -0.9063), vec2(0.9063, -0.4226));
+	return drop_ring((r27 * q) * 1.42, t, 0.0)
+	     + drop_ring((r68 * q) * 1.97 + vec2(5.7, -3.1), t * 1.14, 17.3)
+	     + drop_ring((r115 * q) * 1.03 - vec2(8.3, 4.9), t * 0.91, 41.9);
 }
 
 void vertex() {
@@ -1628,21 +1648,19 @@ void fragment() {
 	if (rain_intensity <= 0.015) {
 		discard;
 	}
+	float dist_k = 1.0 - smoothstep(16.0, 58.0, length(CAMERA_POSITION_WORLD - v_wp));
 	float e_fade = smoothstep(0.50, 0.34, length(UV - vec2(0.5)));
-	vec2 p = v_wp.xz * 1.65;
-	float r0 = drop_ring(p, TIME * 1.45, 0.0);
-	float r1 = drop_ring(p * 1.37 + vec2(3.7, 1.9), TIME * 1.62, 17.3);
-	float r2 = drop_ring(p * 0.83 - vec2(2.1, 5.4), TIME * 1.28, 41.9);
-	float rings = clamp((r0 + r1 + r2) * rain_intensity, 0.0, 1.5);
+	float rf0 = puddle_rain_field(v_wp.xz, TIME * 1.38);
+	float rings = clamp(rf0 * rain_intensity * dist_k, 0.0, 1.4);
 
-	float eps = 0.035;
-	float rx = drop_ring(p + vec2(eps, 0.0), TIME * 1.45, 0.0) - r0;
-	float rz = drop_ring(p + vec2(0.0, eps), TIME * 1.45, 0.0) - r0;
-	vec3 nrm = normalize(vec3(-rx * 6.0 * rain_intensity, -rz * 6.0 * rain_intensity, 1.0));
+	float eps = 0.032;
+	float rx = puddle_rain_field(v_wp.xz + vec2(eps, 0.0), TIME * 1.38) - rf0;
+	float rz = puddle_rain_field(v_wp.xz + vec2(0.0, eps), TIME * 1.38) - rf0;
+	vec3 nrm = normalize(vec3(-rx * 6.5 * rain_intensity * dist_k, -rz * 6.5 * rain_intensity * dist_k, 1.0));
 
 	float puddle_mask = smoothstep(0.28, 0.72, 0.5 + 0.5 * sin(v_wp.x * 0.42 + cos(v_wp.z * 0.37) * 2.1));
-	ALBEDO = mix(vec3(0.06, 0.08, 0.09), vec3(0.76, 0.84, 0.90), clamp(rings * 0.85, 0.0, 1.0));
-	ALPHA = clamp((puddle_mask * 0.24 * rain_intensity + rings * 0.62) * e_fade, 0.0, 0.82);
+	ALBEDO = mix(vec3(0.05, 0.07, 0.08), vec3(0.68, 0.76, 0.82), clamp(rings * 0.42, 0.0, 1.0));
+	ALPHA = clamp((puddle_mask * 0.22 * rain_intensity + rings * 0.48) * e_fade, 0.0, 0.78);
 	ROUGHNESS = mix(0.05, 0.28, clamp(rings, 0.0, 1.0));
 	SPECULAR = 0.88;
 	METALLIC = 0.12;
