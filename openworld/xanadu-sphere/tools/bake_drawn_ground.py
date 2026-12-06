@@ -211,6 +211,7 @@ class World(BC.Drawn):
     river banks in place of the corridor's stamp"""
     lens = True
     stamp_rivers = False
+    defer_shores = False    # the bake grades the shores after the trails (bake(): a shore's cones are held under each trail)
 
     def __init__(self, k, cell, box):
         self.k, self.cell = k, cell
@@ -237,7 +238,8 @@ class World(BC.Drawn):
         # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
         w = self.wet
         self.H[w] = np.minimum(self.H[w], self.L[w] - 0.5)
-        self._shores()
+        if not self.defer_shores:
+            self._shores()
         self._seat_beds()
         self._banks()
         return self
@@ -293,7 +295,7 @@ class World(BC.Drawn):
         P = ndimage.minimum_filter(P, size=2 * r + 1, mode='nearest')
         return self.cone_envelope(P, self.river_d, BANK_NEAR)
 
-    def _shores(self):
+    def _shores(self, floor=None):
         """the lakes' shores graded as the rivers' banks: the land held under the lower envelope of cones from every wet
         cell, 0.31 m over its lake's level, at BANK_GRADE for the first SHORE_NEAR (a beach) and BANK_FAR past it. Where the
         averaged ground stands far over a lake (a real steep shore, its heights at the world's x5.5) the lake sat in a pit
@@ -304,6 +306,8 @@ class World(BC.Drawn):
         P = np.where(self.wet, self.L + 0.31, np.inf).astype(np.float32)
         d = ndimage.distance_transform_edt(~self.wet) * self.cell
         E = self.cone_envelope(P, d, SHORE_NEAR)
+        if floor is not None:
+            E = np.maximum(E, floor)          # never under a trail's bench and its spur (FLOOR)
         land = ~self.wet
         self.H[land] = np.minimum(self.H[land], E[land])
 
@@ -317,7 +321,7 @@ class World(BC.Drawn):
         gr = (BANK_GRADE + (BANK_FAR - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(self.cell)
         ny, nx = P.shape
         G = self.H.astype(np.float32)
-        src = np.isfinite(P)      # the cones' own cells are never dropped (a deep lake's water stands far over its bed: its
+        seed = np.isfinite(P)     # the cones' own cells are never dropped (a deep lake's water stands far over its bed: its
                                   # cones were, and the shores drew as walls, 14.35 on check 12, 2026-12-06)
         for _ in range(400):
             before = P.copy()
@@ -326,7 +330,7 @@ class World(BC.Drawn):
                 src = P[max(-dj, 0):ny + min(-dj, 0), max(-di, 0):nx + min(-di, 0)]
                 gd = gr[max(dj, 0):ny + min(dj, 0), max(di, 0):nx + min(di, 0)]
                 np.minimum(dst, src + gd * np.float32(math.hypot(dj, di)), out=dst)
-            P[(P > G + BANK_FAR * self.cell * 2.3) & ~src] = np.inf
+            P[(P > G + BANK_FAR * self.cell * 2.3) & ~seed] = np.inf
             if np.array_equal(before, P):
                 break
         return P.astype(np.float64)
@@ -554,6 +558,25 @@ def lay_trails(D, k):
     return recs, paths
 
 
+def trail_floor(D, paths):
+    """the ground a shore's grading may not cut under: each trail's bench (its profile, BENCH_W either side) and its spur, falling
+    at BANK_FAR from the bench's edge. Graded before the trails, a lake's shore dug a hollow 100 m deep across the head of
+    a bay where the Erehwon-Theodiga trail crossed a spur 80 m from the water, and the bench filled it (a 50 m embankment;
+    the trail's cut and fill p95 34 m, 2026-12-06)"""
+    if not paths:
+        return None
+    mask = np.zeros(D.H.shape, bool)
+    hv = np.full(D.H.shape, -np.inf)
+    for P, h in paths:
+        ii = np.clip(np.round((P[:, 0] - D.s0) / D.cell).astype(int), 0, D.H.shape[1] - 1)
+        jj = np.clip(np.round((P[:, 1] - D.t0) / D.cell).astype(int), 0, D.H.shape[0] - 1)
+        mask[jj, ii] = True
+        np.maximum.at(hv, (jj, ii), h)
+    d, near = ndimage.distance_transform_edt(~mask, return_indices=True)
+    d *= D.cell
+    return hv[near[0], near[1]] - BANK_FAR * np.maximum(d - BC.BENCH_W, 0.0)
+
+
 def sample_grid(G, s0, t0, cell, S, Tt):
     return ndimage.map_coordinates(G, [(Tt - t0) / cell, (S - s0) / cell], order=1, mode='nearest')
 
@@ -568,7 +591,9 @@ def bake(k):
     print('the drawn X1 box %.0f %.0f %.0f %.0f: tiles i %d..%d, j %d..%d' % (db + (i0, i1, j0, j1)), flush=True)
     _real64()
     print('  the real ground at 64 m (%.0f s)' % (time.time() - t_start), flush=True)
-    D = World(k, TCELL, box).bake()
+    D = World(k, TCELL, box)
+    D.defer_shores = True
+    D.bake()
     print('  the drawn ground: %d x %d cells, %d wet (%.0f s)' % (D.S.shape[1], D.S.shape[0], int(D.wet.sum()), time.time() - t_start), flush=True)
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)     # the bench a cell and a half wide: at 16 m cells a 6 m one falls between samples
     trails, paths = lay_trails(D, k)
@@ -584,6 +609,10 @@ def bake(k):
         D._banks()
         D.H = np.where((H1 > H0 + 0.01) & (D.river_d < RIVER_HALF + TCELL), D.H, H1)
         del H0, H1
+    D._shores(floor=trail_floor(D, paths))
+    if paths:
+        _hb = [BC.bench(D, P)[1] for P, _h in paths]
+        print('  the shores graded under the trails: the benches\' cut and fill after them p95 %.1f m' % np.percentile(np.abs(np.concatenate(_hb)), 95), flush=True)
     print('  %d trails benched; terraces: %d cells weighted over 0.5 (%.0f s)' % (
         len(paths), int((TW > 0.5).sum()), time.time() - t_start), flush=True)
     H = D.H
