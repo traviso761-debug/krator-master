@@ -14,7 +14,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -58,7 +58,7 @@
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
-    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
+    "core/hamlet/10-hamlet-wood.js": "ed9816b8618e47106c3d1bbcbb1854d91d5f6ccf00e2a847b6f334a44cced35f",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -176,7 +176,7 @@
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
+    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -506,8 +506,6 @@
     "settlements/nulab/KNOWN_ISSUES.md": "94d6087746726dc99097a2a3cfcdc1b5dcff35909ff156b95f540f8fea0a09f4",
     "settlements/nulab/PORT.md": "f4c5d1fb5ddc780f3f071275a3746422f18478d51e1ece84a9f7a24a132b0af5",
     "settlements/nulab/build.py": "a4c5e979e5b8fbd5008a1c7e3ebd5ee5405f5dc6e4ca8ada0696d82dc35176f6",
-    "settlements/nulab/gen/69n-kcity-bundle.js": "e33a7bb147825be2e408cf4577482334d88de0a18baacd56dec04e5955285524",
-    "settlements/nulab/gen/69n2-nl-flora-bundle.js": "bff329718a1cc938f9f6939bf843112fb7246d11e99199a2e491bd72f22c72bb",
     "settlements/nulab/gen/69n3-dalab-pack.js": "ef7493c00f250df483f0723ab979c3ec1ae539795b177c161873aa3ce244583d",
     "settlements/nulab/gen/69n4-nl-ringsea-bundle.js": "d8428c72eac3e367c18800695a6686a115164fdc15ceddedd0163d727931e0d9",
     "settlements/nulab/gen/69n5-nl-transit-bundle.js": "9392b25a2ac8fd898e674ace2e90d135bfbb87841940cb72baf21bf659df95c2",
@@ -709,26 +707,30 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/nulab/build-manifest-town.json": "86c5681ca21d46ef67fde178f2fa2cc7809ae0c1762a831972b6d6038c23b07e",
-    "settlements/nulab/dist/nulab.html": "2fa4705f1d153d9186ad3ca4dbec967ee46d97f044a73c7c285a79489af218c6",
+    "settlements/nulab/build-manifest-town.json": "800a7210482257dce4664ebe74dc3d7239e74f0b8eb78d898f6fbdcbedc241e8",
+    "settlements/nulab/dist/nulab.html": "59925d665ebea0fc3d6d9c1634cd92f144a56de06b81a1c13ac91015405a6b47",
     "settlements/nulab/dist/nulab.tex.ancient-transit.js": "cd1a4f1a315fadf94b9ea3307527f14a6699286b029750007e4d6c902d585909",
     "settlements/nulab/dist/nulab.tex.dalab.js": "7a674ed1143e2f63132749d7025864d86a6d13efa057f1c2752674a3712f4168",
     "settlements/nulab/dist/nulab.tex.nulab.js": "99f837572c3d46e103e448e3e4f590414b02b8a9a14fb20b59f9dae64d5d68cb",
     "settlements/nulab/dist/nulab.tex.tungang.js": "a725fe8e2e987e9a547ad3aeaa407f7bd54e01e67ab9167a297dbf3b31bee2ca",
     "settlements/nulab/dist/nulab.tex.xanadu-bio.js": "4df7e9343271e719d14aff19434d57aa0e57733f82bdc6dc2533b0dfa7e4159d",
     "settlements/nulab/dist/nulab.tex.xanadu.js": "bd03e482dbcca5a75dd0206cb1b42c760492fe9f85f04bf169f7d233ea274a27",
-    "settlements/nulab/gen/69n6-nl-tungang-bundle.js": "2894ff24ffa8f2c954044227a992f924820c504b0ae0a8d72bfb411490b8edc5"
+    "settlements/nulab/gen/69n-kcity-bundle.js": "7bb123841c9eca3223dc439087043a4a3cba293305962789fd6eb970f7f4a2f1",
+    "settlements/nulab/gen/69n2-nl-flora-bundle.js": "e264b7624106be1f3e9976a2e7000c0f064a86728ffd8839cba64ae30b4d98ba",
+    "settlements/nulab/gen/69n6-nl-tungang-bundle.js": "fa89729d83122ec87cf87d39fdcfd1bb5a54cb378eadeb108baf3ec8f69bb437"
    },
    "outputs_raw": {
-    "settlements/nulab/build-manifest-town.json": "86c5681ca21d46ef67fde178f2fa2cc7809ae0c1762a831972b6d6038c23b07e",
-    "settlements/nulab/dist/nulab.html": "2fa4705f1d153d9186ad3ca4dbec967ee46d97f044a73c7c285a79489af218c6",
+    "settlements/nulab/build-manifest-town.json": "800a7210482257dce4664ebe74dc3d7239e74f0b8eb78d898f6fbdcbedc241e8",
+    "settlements/nulab/dist/nulab.html": "59925d665ebea0fc3d6d9c1634cd92f144a56de06b81a1c13ac91015405a6b47",
     "settlements/nulab/dist/nulab.tex.ancient-transit.js": "cd1a4f1a315fadf94b9ea3307527f14a6699286b029750007e4d6c902d585909",
     "settlements/nulab/dist/nulab.tex.dalab.js": "7a674ed1143e2f63132749d7025864d86a6d13efa057f1c2752674a3712f4168",
     "settlements/nulab/dist/nulab.tex.nulab.js": "99f837572c3d46e103e448e3e4f590414b02b8a9a14fb20b59f9dae64d5d68cb",
     "settlements/nulab/dist/nulab.tex.tungang.js": "a725fe8e2e987e9a547ad3aeaa407f7bd54e01e67ab9167a297dbf3b31bee2ca",
     "settlements/nulab/dist/nulab.tex.xanadu-bio.js": "4df7e9343271e719d14aff19434d57aa0e57733f82bdc6dc2533b0dfa7e4159d",
     "settlements/nulab/dist/nulab.tex.xanadu.js": "bd03e482dbcca5a75dd0206cb1b42c760492fe9f85f04bf169f7d233ea274a27",
-    "settlements/nulab/gen/69n6-nl-tungang-bundle.js": "2894ff24ffa8f2c954044227a992f924820c504b0ae0a8d72bfb411490b8edc5"
+    "settlements/nulab/gen/69n-kcity-bundle.js": "7bb123841c9eca3223dc439087043a4a3cba293305962789fd6eb970f7f4a2f1",
+    "settlements/nulab/gen/69n2-nl-flora-bundle.js": "e264b7624106be1f3e9976a2e7000c0f064a86728ffd8839cba64ae30b4d98ba",
+    "settlements/nulab/gen/69n6-nl-tungang-bundle.js": "fa89729d83122ec87cf87d39fdcfd1bb5a54cb378eadeb108baf3ec8f69bb437"
    }
   }
  }

@@ -93,7 +93,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -175,10 +175,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta.html": "e57c0cc6da40b19b9fa833b86f1cb3808a6c4fbc9ee55b6cfb7391bff659e83b"
+    "biomes/doubledelta/dist/doubledelta.html": "fa71c8598b7ee4346e603a4f07483735ad315d33ab9bdc869a3b3abef6204a22"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta.html": "e57c0cc6da40b19b9fa833b86f1cb3808a6c4fbc9ee55b6cfb7391bff659e83b"
+    "biomes/doubledelta/dist/doubledelta.html": "fa71c8598b7ee4346e603a4f07483735ad315d33ab9bdc869a3b3abef6204a22"
    }
   },
   "build.py --station bitumen": {
@@ -270,7 +270,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -353,10 +353,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta-bitumen.html": "d73754b3c10e812a9ededbb1792d1a7da4bd218fc9200d2151aa8d0284c23f89"
+    "biomes/doubledelta/dist/doubledelta-bitumen.html": "412bc734386c0c475f7b3467b43d9f60d07f8bfa138dbaa932e047cb87130c3a"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta-bitumen.html": "d73754b3c10e812a9ededbb1792d1a7da4bd218fc9200d2151aa8d0284c23f89"
+    "biomes/doubledelta/dist/doubledelta-bitumen.html": "412bc734386c0c475f7b3467b43d9f60d07f8bfa138dbaa932e047cb87130c3a"
    }
   },
   "build.py --station throat": {
@@ -457,7 +457,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -540,10 +540,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta-throat.html": "e8a3042bccd0e3909eafd4ed0b7a1d9bcb5a58e9abfaafdaf62ca1be0845b342"
+    "biomes/doubledelta/dist/doubledelta-throat.html": "cad8cc14a0568995f8676dcb7aaa4575fa2408778a7bdeba5e3fc963f4154af6"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta-throat.html": "e8a3042bccd0e3909eafd4ed0b7a1d9bcb5a58e9abfaafdaf62ca1be0845b342"
+    "biomes/doubledelta/dist/doubledelta-throat.html": "cad8cc14a0568995f8676dcb7aaa4575fa2408778a7bdeba5e3fc963f4154af6"
    }
   }
  }

@@ -127,10 +127,10 @@ camera and asks the host for a density and a skip. `KGCOVER.sward` starts it wit
   outside. **Call it after the bake**: the placement passes read the mask too, and the town's trees are not the
   grass's business.
 
-`o.camera`, `o.ground`, `o.maxTris` pass through to `BIO.sward`. One workaround lives here until the all-builds
-rebuild: core/biome's update stops a ring at its first tile with no grass (TODO.md, the ride-along entry), and a town
-is full of such tiles, so `KGCOVER.sward` gives an empty tile one zero-size placeholder far off the map. Nothing in the host decides where grass goes: it
-reads `KGCOVER.density` and `KGCOVER.at`.
+`o.camera`, `o.ground`, `o.maxTris` pass through to `BIO.sward`. core/biome's update skips a tile with no grass and
+fills the ring from the tiles past it (a town is full of empty tiles; the placeholder workaround that stood in for this
+went with the 2026-12-05 all-builds rebuild). Nothing in the host decides where grass goes: it reads
+`KGCOVER.density` and `KGCOVER.at`.
 
 `KGCOVER.auditSward(C, o)` reads every grass instance the sward has made (its tile cache) plus a spread of fresh
 tiles across the cover, and counts the ones standing on each class, and on `o.exact(x, z)` (the independent check).

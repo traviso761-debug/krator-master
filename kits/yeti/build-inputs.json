@@ -27,7 +27,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -274,14 +274,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yeti/build-manifest.json": "89425bd016e6134692ab3674469e16cf3a55aea76b3cfb043dc94f16593835eb",
-    "kits/yeti/dist/yeti.html": "83c957ad14e33f6137eff4e84eb5da68c98cc3026b651a734786dd1313b4e6e1",
+    "kits/yeti/build-manifest.json": "ff7f8cf8e319d4c89d89d729a08a832ee6d9f23dbcd7fab10115b341da6151d6",
+    "kits/yeti/dist/yeti.html": "553ae01aa4dfe16818015756aebfd4e8bd79d487c82baa75896b727cf7cc189d",
     "kits/yeti/dist/yeti.tex.yeti-2.js": "88d3095b5cdb1f53c362e1e582917e41dc335fadfd6ae5156af0248d80c095aa",
     "kits/yeti/dist/yeti.tex.yeti.js": "089fdc3e8374c97c942afde4795526ffa00ac00fe2fb833b67a2248c47ee9cfc"
    },
    "outputs_raw": {
-    "kits/yeti/build-manifest.json": "89425bd016e6134692ab3674469e16cf3a55aea76b3cfb043dc94f16593835eb",
-    "kits/yeti/dist/yeti.html": "83c957ad14e33f6137eff4e84eb5da68c98cc3026b651a734786dd1313b4e6e1",
+    "kits/yeti/build-manifest.json": "ff7f8cf8e319d4c89d89d729a08a832ee6d9f23dbcd7fab10115b341da6151d6",
+    "kits/yeti/dist/yeti.html": "553ae01aa4dfe16818015756aebfd4e8bd79d487c82baa75896b727cf7cc189d",
     "kits/yeti/dist/yeti.tex.yeti-2.js": "88d3095b5cdb1f53c362e1e582917e41dc335fadfd6ae5156af0248d80c095aa",
     "kits/yeti/dist/yeti.tex.yeti.js": "089fdc3e8374c97c942afde4795526ffa00ac00fe2fb833b67a2248c47ee9cfc"
    }

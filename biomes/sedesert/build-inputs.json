@@ -80,7 +80,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -154,10 +154,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert.html": "33ee60a3b5b8883c57795ebeb8ac3aee31a9eaaa421778608378ce95474c55a0"
+    "biomes/sedesert/dist/sedesert.html": "6b138cb1b148068490ebd8f2adef816b050e33ddb86fc1f9e1dd4cbd0aa96714"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert.html": "33ee60a3b5b8883c57795ebeb8ac3aee31a9eaaa421778608378ce95474c55a0"
+    "biomes/sedesert/dist/sedesert.html": "6b138cb1b148068490ebd8f2adef816b050e33ddb86fc1f9e1dd4cbd0aa96714"
    }
   },
   "build.py --station bowl": {
@@ -248,7 +248,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -324,10 +324,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "bdf090d5d99454a183b1e7c2d1aa1635629f7a3b94779e958a19071081c3889c"
+    "biomes/sedesert/dist/sedesert-bowl.html": "9cab3e3cebf41e298e7bb68a049fa4d189225e2d2d8942af964b21b2fe8757da"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "bdf090d5d99454a183b1e7c2d1aa1635629f7a3b94779e958a19071081c3889c"
+    "biomes/sedesert/dist/sedesert-bowl.html": "9cab3e3cebf41e298e7bb68a049fa4d189225e2d2d8942af964b21b2fe8757da"
    }
   },
   "build.py --station mantis": {
@@ -422,7 +422,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -499,10 +499,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "d9c7ce03656fe1cf04a567489291a1f39bca601e3c11f7644c9d180debc59d53"
+    "biomes/sedesert/dist/sedesert-mantis.html": "492749085c20a583b9678f86272ee6f5bcdda80de3e343e02ff0f5c451049d6d"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "d9c7ce03656fe1cf04a567489291a1f39bca601e3c11f7644c9d180debc59d53"
+    "biomes/sedesert/dist/sedesert-mantis.html": "492749085c20a583b9678f86272ee6f5bcdda80de3e343e02ff0f5c451049d6d"
    }
   },
   "build.py --station steppe": {
@@ -592,7 +592,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -670,10 +670,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "68acdf62322ccf122b2a90ed6a4d156d57da9d46c87edba8ebeb016ffbedaa0e"
+    "biomes/sedesert/dist/sedesert-steppe.html": "361da8ed62e03e72547c8fb964da1df6b0639e30de5d8073c04f76c4ace322a1"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "68acdf62322ccf122b2a90ed6a4d156d57da9d46c87edba8ebeb016ffbedaa0e"
+    "biomes/sedesert/dist/sedesert-steppe.html": "361da8ed62e03e72547c8fb964da1df6b0639e30de5d8073c04f76c4ace322a1"
    }
   }
  }

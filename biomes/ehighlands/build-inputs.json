@@ -60,7 +60,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -125,10 +125,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands.html": "0f941e80a5411e4b80b8a9f0a78b87a1b6c6b92e7cc8550bf862150848ab94bd"
+    "biomes/ehighlands/dist/ehighlands.html": "c39fc0643906d0cbac1fc94e38bebd2b957da924ca5b37830ed27a4282fde175"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands.html": "0f941e80a5411e4b80b8a9f0a78b87a1b6c6b92e7cc8550bf862150848ab94bd"
+    "biomes/ehighlands/dist/ehighlands.html": "c39fc0643906d0cbac1fc94e38bebd2b957da924ca5b37830ed27a4282fde175"
    }
   },
   "build.py --station face": {
@@ -195,7 +195,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -261,10 +261,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-face.html": "f996270b6b83b4426c36875f412711d812a68951809860c41b943f1e3dd25002"
+    "biomes/ehighlands/dist/ehighlands-face.html": "5b42694d6384bb206968c7e44a622fd70bcdc17a059b80a5c73cf6927450db6a"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-face.html": "f996270b6b83b4426c36875f412711d812a68951809860c41b943f1e3dd25002"
+    "biomes/ehighlands/dist/ehighlands-face.html": "5b42694d6384bb206968c7e44a622fd70bcdc17a059b80a5c73cf6927450db6a"
    }
   },
   "build.py --station floralib": {
@@ -346,7 +346,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -413,10 +413,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-floralib.html": "bde9dd1694f33c72f3bd3fa0d8ce499eca713c5f5dc965870cfab76c373451af"
+    "biomes/ehighlands/dist/ehighlands-floralib.html": "7fed65e6c31f35760388d36f1351f22137165300661e7914fd849f0fb62fe32e"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-floralib.html": "bde9dd1694f33c72f3bd3fa0d8ce499eca713c5f5dc965870cfab76c373451af"
+    "biomes/ehighlands/dist/ehighlands-floralib.html": "7fed65e6c31f35760388d36f1351f22137165300661e7914fd849f0fb62fe32e"
    }
   },
   "build.py --station lesser": {
@@ -478,7 +478,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -544,10 +544,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-lesser.html": "770f2dab75a9c67dbb949c3b9cb5f027c843015856ac71ca3e44cf1f12960856"
+    "biomes/ehighlands/dist/ehighlands-lesser.html": "0d6ef6a55afa9327f4a05def91d629cd4503976bdc84f416d53d787dc1f32e8a"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-lesser.html": "770f2dab75a9c67dbb949c3b9cb5f027c843015856ac71ca3e44cf1f12960856"
+    "biomes/ehighlands/dist/ehighlands-lesser.html": "0d6ef6a55afa9327f4a05def91d629cd4503976bdc84f416d53d787dc1f32e8a"
    }
   },
   "build.py --station mixed": {
@@ -618,7 +618,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -684,10 +684,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-mixed.html": "dbf4df07bc90a2fa80be0d4ba1d99e34d85baecb1fabbe4c80ff1ff12e42023f"
+    "biomes/ehighlands/dist/ehighlands-mixed.html": "09d032e35604c813ee65bed43690545ba0023b8ba52a103a4548f6368fc810ce"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-mixed.html": "dbf4df07bc90a2fa80be0d4ba1d99e34d85baecb1fabbe4c80ff1ff12e42023f"
+    "biomes/ehighlands/dist/ehighlands-mixed.html": "09d032e35604c813ee65bed43690545ba0023b8ba52a103a4548f6368fc810ce"
    }
   },
   "build.py --station montane": {
@@ -754,7 +754,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -820,10 +820,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-montane.html": "1e8ae04ba7e364bce40dc7a919cf42b58719010672acab2e312a25769b378190"
+    "biomes/ehighlands/dist/ehighlands-montane.html": "a1b1149c9a508284894f0efc856adb319dbd3cc42c177148cacd5649f5774f23"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-montane.html": "1e8ae04ba7e364bce40dc7a919cf42b58719010672acab2e312a25769b378190"
+    "biomes/ehighlands/dist/ehighlands-montane.html": "a1b1149c9a508284894f0efc856adb319dbd3cc42c177148cacd5649f5774f23"
    }
   },
   "build.py --station tiguantin": {
@@ -908,7 +908,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -981,10 +981,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "670b44e5002980f23762ac6ea800bad8e5d5f8a8f845cfaeb393336877d74bbf"
+    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "1c00b40930b091cfeab99593f31d09d853969663e714878b633594f48a080fbd"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "670b44e5002980f23762ac6ea800bad8e5d5f8a8f845cfaeb393336877d74bbf"
+    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "1c00b40930b091cfeab99593f31d09d853969663e714878b633594f48a080fbd"
    }
   },
   "build.py --station treeline": {
@@ -1054,7 +1054,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1120,10 +1120,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-treeline.html": "bb905ca97dadcb5839ee7391ce55d23ace024d916a72c62cadc2344affa24fb8"
+    "biomes/ehighlands/dist/ehighlands-treeline.html": "4eb753c21a8f35408f3266354342784408e38fb1277d527811a544c4d9712569"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-treeline.html": "bb905ca97dadcb5839ee7391ce55d23ace024d916a72c62cadc2344affa24fb8"
+    "biomes/ehighlands/dist/ehighlands-treeline.html": "4eb753c21a8f35408f3266354342784408e38fb1277d527811a544c4d9712569"
    }
   }
  }

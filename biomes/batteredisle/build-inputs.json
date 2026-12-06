@@ -92,7 +92,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -186,13 +186,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle.html": "7dd6fb89243673ec12bbf0bd690f5e5abc3a70dfe70f9eb36bcaa4b45e39cc11",
+    "biomes/batteredisle/dist/batteredisle.html": "4397d8ced9674999a30ca3d5d8dba7d469d46dd566b3de6443d0dcac8cd7d873",
     "biomes/batteredisle/dist/batteredisle.tex.arch.js": "36b0b9a25184a48371ba1360ebc6e4d8bc6620581b06eb4cb0e0a430f39798b7",
     "biomes/batteredisle/dist/batteredisle.tex.batteredisle.js": "3b9ae7d9594cf7e121358c059c515852a008d1761fbabd4a3de1d574cb35f946",
     "biomes/batteredisle/dist/batteredisle.tex.farside.js": "2fed6455f9cc04c2f56c626d7fc5fe9953df86decd939fedbd7ad0904273a9a2"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle.html": "7dd6fb89243673ec12bbf0bd690f5e5abc3a70dfe70f9eb36bcaa4b45e39cc11",
+    "biomes/batteredisle/dist/batteredisle.html": "4397d8ced9674999a30ca3d5d8dba7d469d46dd566b3de6443d0dcac8cd7d873",
     "biomes/batteredisle/dist/batteredisle.tex.arch.js": "36b0b9a25184a48371ba1360ebc6e4d8bc6620581b06eb4cb0e0a430f39798b7",
     "biomes/batteredisle/dist/batteredisle.tex.batteredisle.js": "3b9ae7d9594cf7e121358c059c515852a008d1761fbabd4a3de1d574cb35f946",
     "biomes/batteredisle/dist/batteredisle.tex.farside.js": "2fed6455f9cc04c2f56c626d7fc5fe9953df86decd939fedbd7ad0904273a9a2"
@@ -276,7 +276,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -372,13 +372,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-plug.html": "61b26f7b5cc756ab94655266dab17d524504cc8a324f47a19d0e3493606dd8ca",
+    "biomes/batteredisle/dist/batteredisle-plug.html": "0fb6c51ea92161e58043d787c5cefc407b2735a9272e2499e99bd8afa30f0782",
     "biomes/batteredisle/dist/batteredisle-plug.tex.arch.js": "2693098d90aed5f6563294b71978ea133aa517a326c10535c22e501ff3f247a8",
     "biomes/batteredisle/dist/batteredisle-plug.tex.batteredisle.js": "b12981e55b06074fd649a4952dc5da16e84b9726905242858f1c488cd988a84d",
     "biomes/batteredisle/dist/batteredisle-plug.tex.farside.js": "c5e088cc88aa287351d29a7fb125d6dac327ce8e81c9e157cac345573d63ee93"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-plug.html": "61b26f7b5cc756ab94655266dab17d524504cc8a324f47a19d0e3493606dd8ca",
+    "biomes/batteredisle/dist/batteredisle-plug.html": "0fb6c51ea92161e58043d787c5cefc407b2735a9272e2499e99bd8afa30f0782",
     "biomes/batteredisle/dist/batteredisle-plug.tex.arch.js": "2693098d90aed5f6563294b71978ea133aa517a326c10535c22e501ff3f247a8",
     "biomes/batteredisle/dist/batteredisle-plug.tex.batteredisle.js": "b12981e55b06074fd649a4952dc5da16e84b9726905242858f1c488cd988a84d",
     "biomes/batteredisle/dist/batteredisle-plug.tex.farside.js": "c5e088cc88aa287351d29a7fb125d6dac327ce8e81c9e157cac345573d63ee93"
@@ -465,7 +465,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -561,13 +561,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-rampart.html": "9cead01d089bd245d8d17df3b886c94d413fc693582802e86baba85900edab31",
+    "biomes/batteredisle/dist/batteredisle-rampart.html": "764fa40076929b09ede4e195dc6b1520bfb74ff54efbf656875ba677205fe42a",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.arch.js": "82f13fb6b9c5538c9ce115c416426c6e892f7b33e00383bae03d18224cafcdbb",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.batteredisle.js": "ad6c7eede018857076d4ed11548ef50d27a3e7aaaf95135e33d6d314998e8f3c",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.farside.js": "169c4b1a66759a974a873445174e73bacda7d9aa46a5e6e8f520996ec2813a03"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-rampart.html": "9cead01d089bd245d8d17df3b886c94d413fc693582802e86baba85900edab31",
+    "biomes/batteredisle/dist/batteredisle-rampart.html": "764fa40076929b09ede4e195dc6b1520bfb74ff54efbf656875ba677205fe42a",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.arch.js": "82f13fb6b9c5538c9ce115c416426c6e892f7b33e00383bae03d18224cafcdbb",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.batteredisle.js": "ad6c7eede018857076d4ed11548ef50d27a3e7aaaf95135e33d6d314998e8f3c",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.farside.js": "169c4b1a66759a974a873445174e73bacda7d9aa46a5e6e8f520996ec2813a03"
@@ -661,7 +661,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -757,13 +757,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-strait.html": "1003c5c69d78effeedd13f8cddb7257fe0a9318220bfce1b35e0a078ef75d3fa",
+    "biomes/batteredisle/dist/batteredisle-strait.html": "9be4a173f82e00960b08a230eba0872bbb0bdb3ad7915b745ed0d049ffcadf74",
     "biomes/batteredisle/dist/batteredisle-strait.tex.arch.js": "5ece3e22a711d09e8003a7f7dfad8215f79363f2e2a857e3f101c50466e2b9a7",
     "biomes/batteredisle/dist/batteredisle-strait.tex.batteredisle.js": "a2649e60ec03cde0be2da07669cf656b58f1b1d11991d0acf73299a457b51687",
     "biomes/batteredisle/dist/batteredisle-strait.tex.farside.js": "5842582f917e53f722eaa1b4f6b0cf01a96f9654d28ce416966c721783bbcd82"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-strait.html": "1003c5c69d78effeedd13f8cddb7257fe0a9318220bfce1b35e0a078ef75d3fa",
+    "biomes/batteredisle/dist/batteredisle-strait.html": "9be4a173f82e00960b08a230eba0872bbb0bdb3ad7915b745ed0d049ffcadf74",
     "biomes/batteredisle/dist/batteredisle-strait.tex.arch.js": "5ece3e22a711d09e8003a7f7dfad8215f79363f2e2a857e3f101c50466e2b9a7",
     "biomes/batteredisle/dist/batteredisle-strait.tex.batteredisle.js": "a2649e60ec03cde0be2da07669cf656b58f1b1d11991d0acf73299a457b51687",
     "biomes/batteredisle/dist/batteredisle-strait.tex.farside.js": "5842582f917e53f722eaa1b4f6b0cf01a96f9654d28ce416966c721783bbcd82"

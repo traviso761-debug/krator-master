@@ -75,7 +75,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -150,12 +150,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-n.html": "22f0d2f8986a323569a40429782278e4f0cfb8c7e395af95445182c38b299cf4",
-    "biomes/crater-drylands/dist/crater-drylands.html": "22f0d2f8986a323569a40429782278e4f0cfb8c7e395af95445182c38b299cf4"
+    "biomes/crater-drylands/dist/crater-drylands-n.html": "7b2abcfb3d6a5b31b529be4d58f9fbf288e868def46c19a07e85ee771640ebd5",
+    "biomes/crater-drylands/dist/crater-drylands.html": "7b2abcfb3d6a5b31b529be4d58f9fbf288e868def46c19a07e85ee771640ebd5"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-n.html": "22f0d2f8986a323569a40429782278e4f0cfb8c7e395af95445182c38b299cf4",
-    "biomes/crater-drylands/dist/crater-drylands.html": "22f0d2f8986a323569a40429782278e4f0cfb8c7e395af95445182c38b299cf4"
+    "biomes/crater-drylands/dist/crater-drylands-n.html": "7b2abcfb3d6a5b31b529be4d58f9fbf288e868def46c19a07e85ee771640ebd5",
+    "biomes/crater-drylands/dist/crater-drylands.html": "7b2abcfb3d6a5b31b529be4d58f9fbf288e868def46c19a07e85ee771640ebd5"
    }
   },
   "build.py --station edge": {
@@ -255,7 +255,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -335,10 +335,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "04981b5d95007962b66c13faa4424ca80c7daa5d335f2a8fb32539b4e5f43d23"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "f3fafa05417a05c87818bb7ff1b5dcf7e01e7139a3659ffc6dc4740c48cd6c7e"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "04981b5d95007962b66c13faa4424ca80c7daa5d335f2a8fb32539b4e5f43d23"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "f3fafa05417a05c87818bb7ff1b5dcf7e01e7139a3659ffc6dc4740c48cd6c7e"
    }
   },
   "build.py --station salt": {
@@ -437,7 +437,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -518,10 +518,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-salt.html": "121529be7a10e0807b61cdc3d06be281039014e7564d53d2b5b865a7451fe6ce"
+    "biomes/crater-drylands/dist/crater-drylands-salt.html": "770620cb7c914235eec7940f83870163f972adce983e39d75f8ad38a5ed4dc5c"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-salt.html": "121529be7a10e0807b61cdc3d06be281039014e7564d53d2b5b865a7451fe6ce"
+    "biomes/crater-drylands/dist/crater-drylands-salt.html": "770620cb7c914235eec7940f83870163f972adce983e39d75f8ad38a5ed4dc5c"
    }
   },
   "build.py --station south": {
@@ -644,7 +644,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -725,10 +725,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "a84bf43b601507375237f3616461dc35e1375fba01e4bf8a4d746e44125e8cf0"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "bb5b4b391080e986905d75d79555aaad8f10bbbd79a45f1545e29be015e43dc0"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "a84bf43b601507375237f3616461dc35e1375fba01e4bf8a4d746e44125e8cf0"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "bb5b4b391080e986905d75d79555aaad8f10bbbd79a45f1545e29be015e43dc0"
    }
   }
  }

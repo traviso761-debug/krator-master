@@ -103,7 +103,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -176,10 +176,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/coulee.html": "53adc48c7c8066da2c12ef0cc2d0afa2bac6c5fc58e807a1a388357f7db5b9c1"
+    "biomes/scablands/dist/coulee.html": "ddb81d52c0265ddc6cfa3484465ef857d3cb7efb808a7851ba169032ac208ca2"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/coulee.html": "53adc48c7c8066da2c12ef0cc2d0afa2bac6c5fc58e807a1a388357f7db5b9c1"
+    "biomes/scablands/dist/coulee.html": "ddb81d52c0265ddc6cfa3484465ef857d3cb7efb808a7851ba169032ac208ca2"
    }
   },
   "build.py --station highline": {
@@ -286,7 +286,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -357,10 +357,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline.html": "1d85705983fc4de0c5748babcd0e7acc9e94a9bc8ee6912b44c21f46ea913ee5"
+    "biomes/scablands/dist/highline.html": "fee8e89d8083db8aaa6f61b8705a658dca355453c2ceff96f7c08259302e71d6"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline.html": "1d85705983fc4de0c5748babcd0e7acc9e94a9bc8ee6912b44c21f46ea913ee5"
+    "biomes/scablands/dist/highline.html": "fee8e89d8083db8aaa6f61b8705a658dca355453c2ceff96f7c08259302e71d6"
    }
   },
   "build.py --station highline-nw": {
@@ -477,7 +477,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -557,10 +557,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline-nw.html": "930a0de45d3c7e07185153b1c375b4772fc8c74bead90e2a32dd73013f07624c"
+    "biomes/scablands/dist/highline-nw.html": "09e40e25f4605c174e612ca55e3e1fe5996575cb212af186b624ab7c07e1590c"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline-nw.html": "930a0de45d3c7e07185153b1c375b4772fc8c74bead90e2a32dd73013f07624c"
+    "biomes/scablands/dist/highline-nw.html": "09e40e25f4605c174e612ca55e3e1fe5996575cb212af186b624ab7c07e1590c"
    }
   }
  }
