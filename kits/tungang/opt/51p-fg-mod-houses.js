@@ -14,30 +14,39 @@
     if(C&&C.rec)C.rec.pueblo=plan;}
    return;}
   const hw=F.w/2,hd=F.d/2,th=F.th,wh=F.wh,col=fgCol('stone',C);
-  /* four hollow drystone outer walls */
-  fgWall(-hw,-hd,hw,-hd,th,0,wh,C,col);
-  fgWall(-hw,hd,hw,hd,th,0,wh,C,col);
-  fgWall(-hw,-hd,-hw,hd,th,0,wh,C,col);
-  fgWall(hw,-hd,hw,hd,th,0,wh,C,col);
+  const roofForm=H.slots['R0.roof']==='copper'?'gable':(H.slots['R0.roof']||'gable');
+  const plan=roofForm==='black'?'round':roofForm==='bow'?'bow':'rect';
+  let S0={hw,hd,w:F.w,d:F.d,wh,th,x0:-hw+th,x1:hw-th,z0:-hd+th,z1:hd-th};
+  if(typeof fgRange==='function'){
+   const doors=[[0,1.0,Math.min(1.85,wh-.2)]];
+   if(F.byre)doors.push([F.byre==='W'?-hw*.55:hw*.55,1.35,Math.min(1.85,wh-.2)]);
+   const wins=F.kind==='hut'?[[hw*.45,.5,.55,.9]]:[[-hw*.45,.6,.65,.9],[hw*.45,.6,.65,.9]];
+   const rise=Math.max(1.2,F.H-wh);
+   S0=fgRange({w:F.w,d:F.d,wh,rise,th,plan,roof:roofForm,doors,wins,look:S.turf==='mossy'?'green':S.turf==='lush'?'flower':'patchy'},C);
+  }else{
+   fgWall(-hw,-hd,hw,-hd,th,0,wh,C,col);fgWall(-hw,hd,hw,hd,th,0,wh,C,col);
+   fgWall(-hw,-hd,-hw,hd,th,0,wh,C,col);fgWall(hw,-hd,hw,hd,th,0,wh,C,col);
+   const roofMat=H.slots['R0.roof']==='copper'?'copper':'turf';
+   box(roofMat,0,wh,0,F.w+.3,Math.max(.4,F.H-wh),F.d+.3,fgCol(roofMat,C));
+  }
   /* cross walls from frame.xwalls (one source with H.interior) */
   for(const xw of F.xwalls){
-   fgWall(xw,-hd+th,xw,hd-th-1.1,.5,0,wh,C,col);
-   fgWall(xw,hd-th-.2,xw,hd-th,.5,0,wh,C,col);}
-  /* roof (turf or copper) */
-  const roofMat=H.slots['R0.roof']==='copper'?'copper':'turf';
-  box(roofMat,0,wh,0,F.w+.3,Math.max(.4,F.H-wh),F.d+.3,fgCol(roofMat,C));
-  /* loft floor & ladder */
+   fgWall(xw,S0.z0,xw,S0.z1-1.1,.5,0,wh,C,col);
+   fgWall(xw,S0.z1-.2,xw,S0.z1,.5,0,wh,C,col);}
+  /* loft floor */
   if(F.loft){const lx=F.loft.end==='W'?-hw/2:hw/2,ly=Math.min(2.1,wh-.2);
    box('wood',lx,ly,-hd*.3,F.w*.35,.06,F.d*.45,fgCol('wood',C));}
+  /* furnish rooms when kits/interiors is not active */
+  if(typeof fgFurnishHome==='function')fgFurnishHome(S0,C,{tier:H.wealth==='small'?'poor':H.wealth==='welloff'?'rich':'common'});
   /* slots through FGMOD_DRAW */
-  const ctx={S:{hw,hd,w:F.w,d:F.d,wh,th,x0:-hw+th,x1:hw-th,z0:-hd+th,z1:hd-th},C,H};
+  const ctx={S:S0,C,H};
   for(const k in H.slots){const id=H.slots[k],fn=FGMOD_DRAW[id];if(!fn)continue;
+   if(typeof fgRange==='function'&&(k==='F.door'||k==='F.byreDoor'||k.startsWith('F.win.')))continue;
    if(k==='F.door')fn(Object.assign({x:0,y:0,z:hd,ry:0},ctx));
    else if(k==='B.door')fn(Object.assign({x:0,y:0,z:-hd,ry:Math.PI},ctx));
    else if(k==='F.byreDoor')fn(Object.assign({x:F.byre==='W'?-hw*.6:hw*.6,y:0,z:hd,ry:0},ctx));
    else if(k.startsWith('F.win.')){const i=+k.split('.')[2];fn(Object.assign({x:-hw*.45+i*2.1,y:1.15,z:hd+.02,ry:0},ctx));}
    else if(k==='R0.top')fn(Object.assign({x:0,y:F.H,z:0,ry:0},ctx));
-   else if(k.startsWith('A.')){const end=k.split('.')[1]==='W'?-1:1;fn(Object.assign({x:end*(hw+.6),y:0,z:0,end},ctx));}
    else if(k==='F.front')fn(Object.assign({x:0,y:2.0,z:hd+.5,ry:0},ctx));
    else if(k.startsWith('D.'))fn(Object.assign({x:hw*.35,y:1.1,z:hd+.04,ry:0},ctx));}}
 
