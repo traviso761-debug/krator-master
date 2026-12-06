@@ -672,6 +672,9 @@ func _setup_ui_and_game_mode() -> void:
 		if sky != null and sky.env != null:
 			sky.env.sdfgi_enabled = on
 	)
+	host_ui.gallery_requested.connect(func() -> void:
+		KratorGalleryNav.return_to_gallery(get_tree())
+	)
 	if _cli_hide_ui:
 		host_ui.set_chrome_visible(false)
 
@@ -1076,6 +1079,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_B:
 				var next_w: String = "rain" if weather_mode == "clear" else ("mist" if weather_mode == "rain" else "clear")
 				set_weather_mode(next_w)
+			KEY_F2:
+				KratorGalleryNav.return_to_gallery(get_tree())
 
 
 # ---------------------------------------------------------------------------
