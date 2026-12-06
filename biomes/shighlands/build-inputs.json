@@ -69,7 +69,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -131,10 +131,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands.html": "9d2d901d489c97dbb9bc28f55838e31200653dc8229416b76cd4a13fe022c21a"
+    "biomes/shighlands/dist/shighlands.html": "88fcc95a7b5e7c79f94cdc5fd1d835c58d3e101b21f03f3e668b19855bc8acd6"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands.html": "9d2d901d489c97dbb9bc28f55838e31200653dc8229416b76cd4a13fe022c21a"
+    "biomes/shighlands/dist/shighlands.html": "88fcc95a7b5e7c79f94cdc5fd1d835c58d3e101b21f03f3e668b19855bc8acd6"
    }
   },
   "build.py --station conifers": {
@@ -202,7 +202,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -265,10 +265,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-conifers.html": "f145ed3440710fc16f81aceff77df138cdc3f23adf6615b8848d8b2e7738202c"
+    "biomes/shighlands/dist/shighlands-conifers.html": "20c5aa59c0eafcf2278a7c6ddcc5e9443eaac5d9c03e79e09685218490b41b79"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-conifers.html": "f145ed3440710fc16f81aceff77df138cdc3f23adf6615b8848d8b2e7738202c"
+    "biomes/shighlands/dist/shighlands-conifers.html": "20c5aa59c0eafcf2278a7c6ddcc5e9443eaac5d9c03e79e09685218490b41b79"
    }
   },
   "build.py --station fellfield": {
@@ -331,7 +331,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -394,10 +394,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-fellfield.html": "e1c5696b014f737f919ba314fe9d437e1b1a66bc759992ea261e71eb965b5938"
+    "biomes/shighlands/dist/shighlands-fellfield.html": "92222e0c0b961f5fa7703e3135f62964a6145953e21b3d63a22ae051f1b769d6"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-fellfield.html": "e1c5696b014f737f919ba314fe9d437e1b1a66bc759992ea261e71eb965b5938"
+    "biomes/shighlands/dist/shighlands-fellfield.html": "92222e0c0b961f5fa7703e3135f62964a6145953e21b3d63a22ae051f1b769d6"
    }
   },
   "build.py --station ordeal": {
@@ -463,7 +463,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -526,10 +526,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-ordeal.html": "6bbd97f9fa012d03ef01e716af14abece342c0e224aa8cb3ea6cee7385835b7d"
+    "biomes/shighlands/dist/shighlands-ordeal.html": "3b28154438acfafc6cbfbb9ab9af7ed9691c4033c54ca85dd5ab98abf19ad1a8"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-ordeal.html": "6bbd97f9fa012d03ef01e716af14abece342c0e224aa8cb3ea6cee7385835b7d"
+    "biomes/shighlands/dist/shighlands-ordeal.html": "3b28154438acfafc6cbfbb9ab9af7ed9691c4033c54ca85dd5ab98abf19ad1a8"
    }
   },
   "build.py --station shumar": {
@@ -601,7 +601,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -664,10 +664,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shighlands/dist/shighlands-shumar.html": "8d299a7e6073a19b655d578fad3f476f92f135237c3f02963ebfd94a1e2e820b"
+    "biomes/shighlands/dist/shighlands-shumar.html": "731c1dae29601c841074048f82dd80046d2f41558297a7f51da443ca8625f187"
    },
    "outputs_raw": {
-    "biomes/shighlands/dist/shighlands-shumar.html": "8d299a7e6073a19b655d578fad3f476f92f135237c3f02963ebfd94a1e2e820b"
+    "biomes/shighlands/dist/shighlands-shumar.html": "731c1dae29601c841074048f82dd80046d2f41558297a7f51da443ca8625f187"
    }
   }
  }

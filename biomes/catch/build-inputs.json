@@ -63,7 +63,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -142,10 +142,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
+    "biomes/catch/dist/catch.html": "ae3a78dd27582272b4c46cedb2e380e095063c0b1595a89b77ebee0d22a0c541"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
+    "biomes/catch/dist/catch.html": "ae3a78dd27582272b4c46cedb2e380e095063c0b1595a89b77ebee0d22a0c541"
    }
   },
   "build.py --station fan": {
@@ -214,7 +214,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -294,10 +294,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
+    "biomes/catch/dist/catch-fan.html": "05435beb3dc77144d9fe819ad476b85b2dab3f598b89ff117c5744037f52a5ab"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
+    "biomes/catch/dist/catch-fan.html": "05435beb3dc77144d9fe819ad476b85b2dab3f598b89ff117c5744037f52a5ab"
    }
   },
   "build.py --station gills-candles": {
@@ -371,7 +371,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
+    "biomes/catch/dist/catch-gills-candles.html": "5eb064792b4feaf5765ce56cbedab3a0f2724a320f31e44a9e3bf453d0daf240"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
+    "biomes/catch/dist/catch-gills-candles.html": "5eb064792b4feaf5765ce56cbedab3a0f2724a320f31e44a9e3bf453d0daf240"
    }
   },
   "build.py --station lake": {
@@ -534,7 +534,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -614,10 +614,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
+    "biomes/catch/dist/catch-lake.html": "c2238b8ac89f5e349257975913fad1460c61e82253216b7b7a0fe149b8e26842"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
+    "biomes/catch/dist/catch-lake.html": "c2238b8ac89f5e349257975913fad1460c61e82253216b7b7a0fe149b8e26842"
    }
   },
   "build.py --station oasis": {
@@ -698,7 +698,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -778,10 +778,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
+    "biomes/catch/dist/catch-oasis.html": "7abafedf5c498407c7a62c148e193e385b4e96a71e1009f2c773e974b172fe66"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
+    "biomes/catch/dist/catch-oasis.html": "7abafedf5c498407c7a62c148e193e385b4e96a71e1009f2c773e974b172fe66"
    }
   }
  }

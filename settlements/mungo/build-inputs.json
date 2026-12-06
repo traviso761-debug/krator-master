@@ -79,7 +79,7 @@
     "core/atmos/wx/89-atmos-wx-host.js": "91a68a440753ec7a518f8ed303e7ef32f800fb1eef37ad3def030a333c125c25",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
@@ -781,8 +781,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mungo/build-manifest.json": "49c04e1ab75cb7f5fa1358a5d897f9e1c51f63c7ffc48bc29dcb0f4c9767ec60",
-    "settlements/mungo/dist/mungo.html": "23d9285cd105cf30e469f7f45a4a9991b1f38795fe47a61330b563bbf2c7f473",
+    "settlements/mungo/build-manifest.json": "6d3f9537587b24c8731c131a497b6b875ea9933cc2574bd7bb9ac62c45908363",
+    "settlements/mungo/dist/mungo.html": "93f174e1a4d2ea3b3cf0339eb62b7e422eeb8518ae85498e15dd7a4c903192bb",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
@@ -791,8 +791,8 @@
     "settlements/mungo/dist/mungo.tex.tabisti.js": "c575624fe837197bfdfff9edbdf285009f0daca366468d10de85fc11cd087fd1"
    },
    "outputs_raw": {
-    "settlements/mungo/build-manifest.json": "49c04e1ab75cb7f5fa1358a5d897f9e1c51f63c7ffc48bc29dcb0f4c9767ec60",
-    "settlements/mungo/dist/mungo.html": "23d9285cd105cf30e469f7f45a4a9991b1f38795fe47a61330b563bbf2c7f473",
+    "settlements/mungo/build-manifest.json": "6d3f9537587b24c8731c131a497b6b875ea9933cc2574bd7bb9ac62c45908363",
+    "settlements/mungo/dist/mungo.html": "93f174e1a4d2ea3b3cf0339eb62b7e422eeb8518ae85498e15dd7a4c903192bb",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",

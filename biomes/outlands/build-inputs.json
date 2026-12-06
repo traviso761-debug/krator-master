@@ -47,7 +47,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -108,10 +108,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/outlands/dist/outlands.html": "cc5affaee592453bb4682b6bc9bbc8c1cec9ff3038c20fae265b0b9867b38642"
+    "biomes/outlands/dist/outlands.html": "78cb2bc1bd53010f156686e95f00a87b4140f14add079c1f08130064df4f4598"
    },
    "outputs_raw": {
-    "biomes/outlands/dist/outlands.html": "cc5affaee592453bb4682b6bc9bbc8c1cec9ff3038c20fae265b0b9867b38642"
+    "biomes/outlands/dist/outlands.html": "78cb2bc1bd53010f156686e95f00a87b4140f14add079c1f08130064df4f4598"
    }
   }
  }

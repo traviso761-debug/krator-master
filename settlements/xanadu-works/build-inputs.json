@@ -26,7 +26,7 @@
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
-    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
+    "core/hamlet/10-hamlet-wood.js": "ed9816b8618e47106c3d1bbcbb1854d91d5f6ccf00e2a847b6f334a44cced35f",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -63,7 +63,7 @@
     "core/pueblo/30-pueblo-court.js": "4002b4869fb0d8dac93a78761f916c0b967bf613ed338fc303b618dbf6f67fb0",
     "core/pueblo/40-pueblo-rooms.js": "41b0509f69de2cb564ec9856f41eb2eb6aad75836d11ecba7c7a5820236616a0",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "7ee40235ba9ad901ac8b1252f7b24e286ee894b62d95ab4393eabcc294b97b01",
+    "core/region/data/xan-tune.js": "55cc5f8ecf31d0413f377a0f1079838453b04706efd67f58aa7ed17835fea48b",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
@@ -77,7 +77,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
+    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -341,7 +341,7 @@
     "settlements/xanadu-works/KNOWN_ISSUES.md": "50b63a4a0f0830b2b4e921559add21316eae0e131cc62d8fd512dc4a1bbc6f67",
     "settlements/xanadu-works/PORT.md": "d5b6c8a09f00e719bdeb82962fd5d58bf9ac1ef0adc633f106f3afc231959e2d",
     "settlements/xanadu-works/build.py": "3621acc0872db998e119f8c6334a701dd218ce95dbb52a6d0c644774954893f9",
-    "settlements/xanadu-works/gen/69w-works-core.js": "71ee874f83078c1c0edafbb5af2965dda024b69c0e7b2b12da5cd3866cb961ef",
+    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74",
     "settlements/xanadu-works/kit.json": "897e0689069a188a8ba4ea8de9b94184ba3ac9e81350c7fbe6af8ee22760730d",
     "settlements/xanadu-works/targets/works/89z-rows.js": "05b03579cf1a489b0cb2adcd2db68dec0b34684808d53726c619b391b1d3827d",
     "settlements/xanadu-works/targets/works/89zw-works-site.js": "7ced527b091c67df97e9c01876531144d22825bcffd5369d2c0c1156d52ff87d",
@@ -487,7 +487,6 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -513,18 +512,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/xanadu-works/build-manifest-works.json": "bca5c58e64aca4b439dda75e99979d372f8d429635072259def8057b731d831b",
-    "settlements/xanadu-works/dist/xanadu-works.html": "d0e25095bde278c35e4e5d43a59d1d72d901775591b8eea1224c0d48e9d63f5f",
+    "settlements/xanadu-works/build-manifest-works.json": "9361eee48584ed89f8f85a349d08242d603866917bd6d33c92bf15ac0c721a05",
+    "settlements/xanadu-works/dist/xanadu-works.html": "17fef03616616f389611c1a9400c215689ff84ea95e5e4ddc51057b6ee3cc333",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
     "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f",
-    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74"
+    "settlements/xanadu-works/gen/69w-works-core.js": "29fa64fa64e98e15d06a0185e9e1afd7f1274abaaf239b0ed8b0a74e2bd5a7cf"
    },
    "outputs_raw": {
-    "settlements/xanadu-works/build-manifest-works.json": "bca5c58e64aca4b439dda75e99979d372f8d429635072259def8057b731d831b",
-    "settlements/xanadu-works/dist/xanadu-works.html": "d0e25095bde278c35e4e5d43a59d1d72d901775591b8eea1224c0d48e9d63f5f",
+    "settlements/xanadu-works/build-manifest-works.json": "9361eee48584ed89f8f85a349d08242d603866917bd6d33c92bf15ac0c721a05",
+    "settlements/xanadu-works/dist/xanadu-works.html": "17fef03616616f389611c1a9400c215689ff84ea95e5e4ddc51057b6ee3cc333",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
     "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f",
-    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74"
+    "settlements/xanadu-works/gen/69w-works-core.js": "29fa64fa64e98e15d06a0185e9e1afd7f1274abaaf239b0ed8b0a74e2bd5a7cf"
    }
   }
  }

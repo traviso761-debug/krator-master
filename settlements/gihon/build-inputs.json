@@ -16,7 +16,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -55,7 +55,7 @@
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
-    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
+    "core/hamlet/10-hamlet-wood.js": "ed9816b8618e47106c3d1bbcbb1854d91d5f6ccf00e2a847b6f334a44cced35f",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -106,7 +106,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
+    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -296,8 +296,6 @@
     "settlements/gihon/KNOWN_ISSUES.md": "d89c042f3c0863021446d7b87a722a58c647c176ef44284ab98b0bfa913f15c2",
     "settlements/gihon/PORT.md": "a0a8b5771a3654ec37540fea41a82975fc926b4a678b75f8c97143cf388af0ab",
     "settlements/gihon/build.py": "f5b95ec0c1a40acdfe412f27e9a9363180ca0e41c41ffd5f4e1e0c4e7d074770",
-    "settlements/gihon/gen/69g-kcity-bundle.js": "6b2cb31dcebe19385a3930150e3f3f5217ed70cb7a5fe3ca3ac3fd50e5a099a7",
-    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "27fd967901352e889984ba349ec40461feadabbac4917f5d490f1aa8332b823f",
     "settlements/gihon/kit.json": "65877f322026cc0afd3240f851dccab83ad8add4dc14f39c5b4bda1007973a4e",
     "settlements/gihon/src/39g-gh-model.js": "b17a9f8ec4aaa4c79b611f165fad48ce8e3d84a8a809c3392be27d68558bc266",
     "settlements/gihon/src/40-gh-ground.js": "9d126872850dafefe34666e629c5b075e43b0d82d636ba8ef011bec05a641a5f",
@@ -488,7 +486,7 @@
     "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/gihon": "10f74670821aa84a90eaf84b39b2726dca0610f518deb1ae16d3aa5daa2ec1af",
+    "settlements/gihon": "9ecbf4081297d4f348276c460a44bfe0ec0909ae82ed34f166f6ca1d48d2d879",
     "settlements/gihon/src": "f1301543ede14b321285b3e185438408d31f3eb4351ee29da963fe6c59cd39d3",
     "settlements/gihon/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/gihon/targets/town": "b7487ed250677875fcfcadfd29fb746dbd5ddcecf29922978ff7ed631635c801",
@@ -500,14 +498,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gihon/build-manifest-town.json": "2c3f91692b6c1b7e6e371371fee1e1f67c7d6eebca584419b8287c4603ee9b06",
-    "settlements/gihon/dist/gihon.html": "ac58bcab9b8f94e56080795e58f3a250c369fd8d7c6fdfe76aa2b4af54180de9",
-    "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
+    "settlements/gihon/build-manifest-town.json": "bc79d0f2df373752a6f475a0fe0c906d0e088e5f16205c98dbc238f3ec5f209d",
+    "settlements/gihon/dist/gihon.html": "53606455d5fcc9b2d82b4fed377ffecc9cd47414ad65a7d47478fa31e37ae072",
+    "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b",
+    "settlements/gihon/gen/69g-kcity-bundle.js": "5ace967b04e107d1085e83d4ee6e5455286b3bf6515d2fadedbfdc27e61f83c5",
+    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "e1bbbd4fe1d69ef9d0a1667cc47b19493bfdaee14af22dc8fffe8f93974c448c"
    },
    "outputs_raw": {
-    "settlements/gihon/build-manifest-town.json": "2c3f91692b6c1b7e6e371371fee1e1f67c7d6eebca584419b8287c4603ee9b06",
-    "settlements/gihon/dist/gihon.html": "ac58bcab9b8f94e56080795e58f3a250c369fd8d7c6fdfe76aa2b4af54180de9",
-    "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
+    "settlements/gihon/build-manifest-town.json": "bc79d0f2df373752a6f475a0fe0c906d0e088e5f16205c98dbc238f3ec5f209d",
+    "settlements/gihon/dist/gihon.html": "53606455d5fcc9b2d82b4fed377ffecc9cd47414ad65a7d47478fa31e37ae072",
+    "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b",
+    "settlements/gihon/gen/69g-kcity-bundle.js": "5ace967b04e107d1085e83d4ee6e5455286b3bf6515d2fadedbfdc27e61f83c5",
+    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "e1bbbd4fe1d69ef9d0a1667cc47b19493bfdaee14af22dc8fffe8f93974c448c"
    }
   }
  }

@@ -19,7 +19,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -361,14 +361,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/metropolis/build-manifest.json": "50a5337dc8964bb8afd324ea4e5f59f28e6826688ea88ec260d4398edd2f5ca6",
-    "kits/metropolis/dist/metropolis.html": "9d0286011a4182444f2ddc37fb21bdd55734159d442a8a194814b5684a776ed9",
+    "kits/metropolis/build-manifest.json": "25543be4fbcffdddb2f019706c1125c2d704d95409e35df6461b3c5d8eb7a32a",
+    "kits/metropolis/dist/metropolis.html": "51e6efc4c064ad507568ef0586176ecee27bc99366263f9d90a0fab967c4edee",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    },
    "outputs_raw": {
-    "kits/metropolis/build-manifest.json": "50a5337dc8964bb8afd324ea4e5f59f28e6826688ea88ec260d4398edd2f5ca6",
-    "kits/metropolis/dist/metropolis.html": "9d0286011a4182444f2ddc37fb21bdd55734159d442a8a194814b5684a776ed9",
+    "kits/metropolis/build-manifest.json": "25543be4fbcffdddb2f019706c1125c2d704d95409e35df6461b3c5d8eb7a32a",
+    "kits/metropolis/dist/metropolis.html": "51e6efc4c064ad507568ef0586176ecee27bc99366263f9d90a0fab967c4edee",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    }

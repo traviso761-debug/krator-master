@@ -100,7 +100,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -152,10 +152,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss.html": "369b7f56f35931cc1b8e0f637cc0f913890c3c35ccf3710853635e139aa0ce30"
+    "biomes/eastabyss/dist/eastabyss.html": "89c9d3994ce124b6a09202f98f1e7af1e3df749fe9da0fb63377a5a0bea908f9"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss.html": "369b7f56f35931cc1b8e0f637cc0f913890c3c35ccf3710853635e139aa0ce30"
+    "biomes/eastabyss/dist/eastabyss.html": "89c9d3994ce124b6a09202f98f1e7af1e3df749fe9da0fb63377a5a0bea908f9"
    }
   },
   "build.py --station lakes": {
@@ -246,7 +246,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -299,10 +299,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "29816aa87e35eda0102afee4e420521f3462f680386c71dd272828a22da5c7e1"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "5503c3e7dc2c73c3a136eb100c7d57736408ec1006911c122ca42301793c0ba7"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "29816aa87e35eda0102afee4e420521f3462f680386c71dd272828a22da5c7e1"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "5503c3e7dc2c73c3a136eb100c7d57736408ec1006911c122ca42301793c0ba7"
    }
   }
  }
