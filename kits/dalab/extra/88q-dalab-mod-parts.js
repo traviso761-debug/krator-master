@@ -21,13 +21,20 @@ const DMOD_DRAW={};
    vnDoor(p[0],c.y,p[1],c.ry,w,h,frameItem||'vWood',fc,leafC,true);
    return;
   }
-  /* hollow drum doorway: frame jambs, lintel, threshold step, and swung-open leaf inside the drum (zero dark recess) */
+  /* hollow drum doorway: frame jambs, lintel, operable IZDOOR leaf + walk threshold/stoop (or static swung leaf on standalone sheets) */
   const fi=frameItem||'vWood';
   for(const s of[-1,1]){const q=at(c,s*(w/2+.09),.08);vB(fi,q[0],c.y,q[1],.18,h+.16,.22,c.ry,fc);}
   const lp=at(c,0,.08);vB(fi,lp[0],c.y+h+.04,lp[1],w+.44,.2,.26,c.ry,fc);
-  const st=at(c,0,.42);vB(fi==='vStone'?'vStone':'vWood',st[0],c.y-.16,st[1],w+.5,.16,.72,c.ry,fc);
-  const lf=at(c,-w/2+.05,-c.wallT-w*.44);
-  kput('vWood',[lf[0],c.y+h/2,lf[1]],vQ(c.ry+Math.PI/2,0,0),[w*.9,h-.06,.06],leafC||fc);
+  if(typeof IZDOOR!=='undefined'){
+   const m=at(c,0,-c.wallT/2);
+   IZDOOR.leaf(m[0],c.y,m[1],c.ry,w*.96,h-.04,.07,leafC||fc);
+   if(typeof vaThreshold==='function')vaThreshold(c.x,c.y,c.z,c.ry,w,c.wallT+.25);
+   if(typeof vnStoop==='function')vnStoop(c.x,c.y,c.z,c.ry,w,fi==='vStone'?'vStone':'vWood',fc);
+  }else{
+   const st=at(c,0,.42);vB(fi==='vStone'?'vStone':'vWood',st[0],c.y-.16,st[1],w+.5,.16,.72,c.ry,fc);
+   const lf=at(c,-w/2+.05,-c.wallT-w*.44);
+   kput('vWood',[lf[0],c.y+h/2,lf[1]],vQ(c.ry+Math.PI/2,0,0),[w*.9,h-.06,.06],leafC||fc);
+  }
  }
 
  function drumOrBoxWin(c,w,h,kind,frameItem,fc,shutters){

@@ -116,10 +116,12 @@ if(typeof VERN!=='undefined'&&typeof vnHollowFlush==='function'&&typeof dnDrum==
    }
    return false;
   }
-  function hitDrum(x,y,z){
+  function hitDrum(x,y,z,maxOut){
    const C=VERN.cur;if(!C||!C.drums)return null;
+   const hi=maxOut==null?.75:maxOut;
    for(const D of C.drums){
-    if(y>=D.y-.38&&y<D.y+D.h&&Math.abs(Math.hypot(x-D.x,z-D.z)-D.r)<.75)return D;
+    const dr=Math.hypot(x-D.x,z-D.z)-D.r;
+    if(y>=D.y-.38&&y<D.y+D.h&&dr>=-.75&&dr<hi)return D;
    }
    return null;
   }
@@ -137,7 +139,7 @@ if(typeof VERN!=='undefined'&&typeof vnHollowFlush==='function'&&typeof dnDrum==
   }
   const _door0=vnDoor,_win0=vnWin,_godWin0=typeof dnGodWin==='function'?dnGodWin:null;
   vnDoor=function(x,y,z,ry,w,h,frameItem,c,leafC,step){
-   const D=hitDrum(x,y,z);if(!D)return _door0.apply(this,arguments);
+   const D=hitDrum(x,y,z,1.65);if(!D)return _door0.apply(this,arguments);
    const a=Math.atan2(x-D.x,z-D.z);
    D.cuts.push({ry:a,w,y0:y-D.y,y1:y-D.y+h,door:true});
    frameItem=frameItem||'vWood';
@@ -145,7 +147,8 @@ if(typeof VERN!=='undefined'&&typeof vnHollowFlush==='function'&&typeof dnDrum==
     const m=loc(x,z,0,-D.t/2,ry);
     IZDOOR.leaf(m[0],y,m[1],ry,w*.96,h-.04,.07,leafC||c);
    }
-   if(typeof vaThreshold==='function')vaThreshold(x,y,z,ry,w,D.t);
+   const outD=Math.max(0,Math.hypot(x-D.x,z-D.z)-D.r);
+   if(typeof vaThreshold==='function')vaThreshold(x,y,z,ry,w,outD+D.t+.25);
    for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.09),.12,ry);vB(frameItem,q[0],y,q[1],.18,h+.18,.2,ry,c);}
    const p=loc(x,z,0,.12,ry);vB(frameItem,p[0],y+h+.06,p[1],w+.5,.2,.26,ry,c);
    if(typeof vnStoopLater==='function')vnStoopLater(x,y,z,ry,w,frameItem==='vStone'?'vStone':'vWood',c);

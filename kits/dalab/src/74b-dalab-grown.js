@@ -139,7 +139,12 @@ function buildDalabSeedBank(G,o){reseed(46331+((o&&o.v)|0));const R=5.6,H=4.8,Y0
  kput('dConeCu',[0,Y0+H+R*.56+.9,0],null,[1.45,1.1,1.45],null);
  dnEyeStandard(0,Y0+H+R*.56+1.95,0,0,.54,.8);
  /* recessed Thracian dromos airlock vestibule at +z with Doric pediment, Relic letter lintel & sealed bronze door */
- vB('vStone',0,Y0,R+.55,3.4,3.05,1.8,0,st);
+ if(typeof VERN!=='undefined'&&VERN.cur&&VERN.cur.hollow){
+  for(const sx of[-1,1])vB('vStone',sx*1.1625,Y0,R+.55,1.075,3.05,1.8,0,st);
+  vB('vStone',0,Y0+2.2,R+.55,1.25,.85,1.8,0,st);
+ }else{
+  vB('vStone',0,Y0,R+.55,3.4,3.05,1.8,0,st);
+ }
  dnThracianPediment(0,Y0+3.02,R+1.15,3.5,.82,.65,0,st,crm,{device:'eye',copper:true});
  dnRelicLetters(0,Y0+2.42,R+1.46,0,2.7,.42,46331);
  vnDoor(0,Y0,R+1.42,0,1.25,2.2,'vStone',st,vC(0x283230),false);

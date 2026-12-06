@@ -143,7 +143,7 @@ function buildDalabOrchard(G,o){reseed(8871+(o.v|0));const wood=dCol(DPAL.woodGr
 // ---------------------------------------------------------------- WATCH TOWER: a tall battered earth tower with a timber lookout under a thatch cap; a giant at its foot
 function buildDalabWatchtower(G,o){reseed(8881+(o.v|0));const R=2.6,H=11;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),st=dCol(DPAL.stone);
  vnReg('Watch tower',0,0,5,H+5);
- dnDrum('dRenderRDrum',0,-.05,0,R+1.0,.6,st);kput('dEarthDrum',[0,.5,0],null,[R,H,R],earth);kput('dEarthDrum',[0,.5,0],null,[R+.12,1.2,R+.12],dCol(DPAL.earthDark));
+ dnDrum('dRenderRDrum',0,-.05,0,R+1.0,.6,st);dnDrum('dEarthDrum',0,.5,0,R,H,earth);dnDrum('dEarthDrum',0,.5,0,R+.12,1.2,dCol(DPAL.earthDark));
  dnPaintRing(0,.5+H-1.6,0,R+.04,.5,dCol(DPAL.red));dnMuralRing(0,.5+H*.55,0,R+.04,.8,st,3);
  // the lookout: a timber deck wider than the drum on brackets, a rail, the thatch cap on posts, a bell of Ancient plate
  const DY=.5+H;vB('vWood',0,DY,0,R*2+2.6,.25,R*2+2.6,0,wood);vB('vWood',0,DY,0,R*2+2.6,.25,R*2+2.6,Math.PI/4,wood);
