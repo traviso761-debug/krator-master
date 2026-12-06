@@ -535,17 +535,17 @@ const CHICMOD=(function(){
      doors:[{at:[r3(ucx+F.chir*uw*.5),r3(M.cz)],w:1.20,to:'street'}]
     });
    }else if(F.kind==='nymphaeum_oculus_manor'){
-    const halfW=r3(mw*.5-.18),cxL=r3(M.cx-mw*.25),cxR=r3(M.cx+mw*.25);
+    const halfD=r3(md*.5-.18),czF=r3(M.cz+md*.25),czB=r3(M.cz-md*.25);
     rooms.push({
-     id:'nymphaeum_hall',kind:'voth_throne_hall',poly:rect(halfW,md,cxL,M.cz),y:F.plinth,h:4.40,level:0,
+     id:'nymphaeum_hall',kind:'voth_throne_hall',poly:rect(mw,halfD,M.cx,czF),y:F.plinth,h:4.40,level:0,
      doors:[
-      {at:[r3(cxL),r3(M.cz+md*.5)],w:1.50,to:'street'},
-      {at:[r3(cxL+halfW*.5),r3(M.cz)],w:1.40,to:'nymphaeum_suite'}
+      {at:[r3(M.cx),r3(czF+halfD*.5)],w:1.65,to:'street'},
+      {at:[r3(M.cx),r3(czF-halfD*.5)],w:1.45,to:'nymphaeum_suite'}
      ]
     });
     rooms.push({
-     id:'nymphaeum_suite',kind:'bedroom',poly:rect(halfW,md,cxR,M.cz),y:F.plinth,h:4.40,level:0,
-     doors:[{at:[r3(cxR-halfW*.5),r3(M.cz)],w:1.40,to:'nymphaeum_hall'}]
+     id:'nymphaeum_suite',kind:'bedroom',poly:rect(mw,halfD,M.cx,czB),y:F.plinth,h:4.40,level:0,
+     doors:[{at:[r3(M.cx),r3(czB+halfD*.5)],w:1.45,to:'nymphaeum_hall'}]
     });
    }else{
     /* lotus_terrace_villa */

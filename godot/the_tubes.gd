@@ -15,6 +15,8 @@ const KBuild := preload("res://krator/kbuild.gd")
 const KmMaterials := preload("res://kimr/km_materials.gd")
 const KitLighting := preload("res://krator/kit_lighting.gd")
 const LzSimLayer := preload("res://lizardmen/lz_sim_layer.gd")
+const LzCargoFerry := preload("res://krator/lz_cargo_ferry.gd")
+const LzCargoRun := preload("res://krator/lz_cargo_run.gd")
 
 const CAVERN_JSON := "res://data/lizardmen/tubes_cavern.json"
 const SURF_Y := -77.4
@@ -23,6 +25,7 @@ const SEA_SW_Y := -124.0
 
 var cavern: KCavern = null
 var watercraft_spline: KratorWatercraftSpline = null
+var cargo_run: Node = null
 var light_rig: Dictionary = {}
 var sim_layer: Node = null
 var _elapsed := 0.0
@@ -239,7 +242,7 @@ func _build_cavern_and_city() -> void:
 		ol.position = lamp_coords[li]
 		town_root.add_child(ol)
 
-	# 6. Narrows SW `liz_eleven_rib_reed_barge` Ferry (`class == "vessel"`, `propulsion == "paddles"`)
+	# 6. Narrows SW Lizardman Lake/Sea Fleet (`lizardman_cargo_ferry` + `LzCargoRun`, `lizardman_fishing_boat`, `lizardman_canoe`)
 	watercraft_spline = KratorWatercraftSpline.new()
 	watercraft_spline.name = "NarrowsSWFerrySpline"
 	water_root.add_child(watercraft_spline)
@@ -253,18 +256,55 @@ func _build_cavern_and_city() -> void:
 		]),
 		"closed": true,
 		"water_y": SEA_SW_Y,
-		"vessels": [{
-			"id": "narrows_sw_barge",
-			"hull_id": "liz_eleven_rib_reed_barge",
-			"speed_mps": 4.0,
-			"start_t": 0.0,
-			"deck_size": Vector3(3.2, 0.28, 8.4),
-			"deck_y": 0.45,
-			"quay_stops": [{"t": 0.0, "dwell_s": 5.0, "name": "Narrows SW Slip"}],
-		}],
+		"vessels": [
+			{
+				"id": "narrows_sw_barge",
+				"hull_id": "lizardman_cargo_ferry",
+				"speed_mps": 2.6,
+				"start_t": 0.0,
+				"quay_stops": [
+					{"t": 0.0, "dwell_s": 5.5, "name": "Narrows SW Slip"},
+					{"t": 0.52, "dwell_s": 5.5, "name": "Sea-Weir Reach"},
+				],
+			},
+			{
+				"id": "narrows_sw_fisher",
+				"hull_id": "lizardman_fishing_boat",
+				"speed_mps": 3.1,
+				"start_t": 0.35,
+			},
+			{
+				"id": "narrows_sw_canoe",
+				"hull_id": "lizardman_canoe",
+				"speed_mps": 3.6,
+				"start_t": 0.70,
+			},
+		],
 	})
 	for vr: Dictionary in watercraft_spline.vessels:
-		LzSimLayer.apply_vessel_tags(vr.get("body") as Node, str(vr.get("id", "narrows_sw_barge")))
+		var vhid := str(vr.get("hull_id", ""))
+		var vhkind := "barge" if vhid == "lizardman_cargo_ferry" else ("skiff" if vhid == "lizardman_fishing_boat" else "canoe")
+		var vncrew := 7 if vhid == "lizardman_cargo_ferry" else (5 if vhid == "lizardman_fishing_boat" else 3)
+		LzSimLayer.apply_vessel_tags(vr.get("body") as Node, str(vr.get("id", "narrows_sw_barge")), vhkind, vncrew)
+
+	var sw_fv: Dictionary = watercraft_spline.vessel("narrows_sw_barge")
+	var sw_hull := sw_fv.get("hull") as Node3D
+	if sw_hull != null:
+		var sw_h := LzCargoFerry.hold_of(sw_hull)
+		var sw_init := {"grain": 24.0, "copper": 12.0, "tin": 10.0, "bronze": 10.0, "relics": 4.0, "water": 8.0}
+		for g: String in sw_init.keys():
+			sw_h.load_now(sw_init, g, int(sw_init[g]))
+		LzCargoFerry.sync_cargo(sw_hull)
+
+		cargo_run = LzCargoRun.new()
+		cargo_run.name = "NarrowsCargoRun"
+		watercraft_spline.add_child(cargo_run)
+		var q_sw := {"grain": 140.0, "copper": 50.0, "tin": 40.0, "bronze": 45.0, "salt": 40.0, "lakecake": 35.0}
+		var q_weir := {"salt": 90.0, "lakecake": 70.0, "fish": 55.0, "grain": 60.0, "copper": 20.0}
+		cargo_run.call("serve", "narrows_sw_barge", {
+			"Narrows SW Slip": {"stock": q_sw, "unload": {"salt": 6, "lakecake": 4}, "load": {"grain": 6, "copper": 3}},
+			"Sea-Weir Reach": {"stock": q_weir, "unload": {"grain": 6, "copper": 3}, "load": {"salt": 6, "lakecake": 4}},
+		})
 	stats["watercraft_count"] = watercraft_spline.vessels.size()
 
 	# 7. Embodied subterranean Lizardman caste crowd (`6,500` pop represented by rigged active wardens/makers/tenders)
@@ -421,7 +461,7 @@ func _board_sw_barge() -> void:
 		var body: AnimatableBody3D = (watercraft_spline.vessels[0] as Dictionary).get("body")
 		if body != null:
 			walk_mode = true
-			walker.global_position = body.global_position + Vector3(0.0, 0.95, 0.0)
+			walker.global_position = body.global_transform * Vector3(0.0, 1.45, -5.8)
 			walker.velocity = Vector3.ZERO
 
 

@@ -481,19 +481,25 @@ function chModDraw(H){
    chBatteredBlock(M.w,M.d,y0,M.wallH,{
     t:.48,mk:wMk,
     front:[
-     {x:-M.w*.25,y:y0,w:1.58,h:F.doorH+.16,kind:'door'},
-     chModWindowSpec(M.w*.25,y0+1.45,H,{w:1.35,h:1.85})
+     {x:0,y:y0,w:1.82,h:F.doorH+.24,kind:'door'},
+     chModWindowSpec(-M.w*.31,y0+1.55,H,{w:1.30,h:1.75}),
+     chModWindowSpec(M.w*.31,y0+1.55,H,{w:1.30,h:1.75})
     ],
     back:[chModWindowSpec(-M.w*.25,y0+1.45,H,{w:1.35,h:1.85}),chModWindowSpec(M.w*.25,y0+1.45,H,{w:1.35,h:1.85})],
     left:[chModWindowSpec(-2.6,y0+1.45,H,{}),chModWindowSpec(2.6,y0+1.45,H,{})],
     right:[chModWindowSpec(-2.6,y0+1.45,H,{}),chModWindowSpec(2.6,y0+1.45,H,{})]
    });
-   /* Internal cross-wall with doorway between nymphaeum_hall and nymphaeum_suite */
-   W(0,0,0,PI*.5,()=>chWallPanel(M.d-.95,y0,M.wallH,[{x:0,y:y0,w:1.45,h:2.55,kind:'door'}],{t:.36,mk:wMk}));
-   /* Polychrome jade & carved bronze side colonnade engaged pilasters */
+   /* Internal transverse cross-wall with doorway between front nymphaeum_hall and rear nymphaeum_suite */
+   chWallPanel(M.w-.95,y0,M.wallH,[{x:0,y:y0,w:1.45,h:2.55,kind:'door'}],{t:.36,mk:wMk});
+   /* Polychrome jade dado (split cleanly around central portal) & carved bronze side colonnade engaged pilasters */
    svNoWalk(()=>{
-    box('jade',0,y0+.55,0,M.w+.08,.48,M.d+.08,0xffffff);
+    const frontBandW=(M.w*.5-1.30);
     for(const sx of[-1,1]){
+     box('jade',sx*(1.30+frontBandW*.5),y0+.55,M.d*.5+.02,frontBandW,.48,.06,0xffffff);
+    }
+    box('jade',0,y0+.55,-M.d*.5-.02,M.w+.08,.48,.06,0xffffff);
+    for(const sx of[-1,1]){
+     box('jade',sx*(M.w*.5+.02),y0+.55,0,.06,.48,M.d+.08,0xffffff);
      for(let k=0;k<5;k++){
       const pz=lerp(-M.d*.38,M.d*.38,k/4);
       cyl('bronze',sx*(M.w*.5+.06),y0+.15,pz,.18,M.wallH-.35,P('bronze'),10);
@@ -505,28 +511,35 @@ function chModDraw(H){
    const ocR=Math.min(vaultRise-.65,M.w*.40),ocCy=roofY+.08;
    chScallopVault(M.w+.2,M.d+.2,roofY,vaultRise,{petals:17,oculusR:ocR,oculusCy:ocCy,backMk:wMk});
    chRadialOculus(0,ocCy,(M.d+.2)*.5-.05,0,ocR,{semicircle:true,spokes:12});
-   /* Central gilt fountain niche on ground facade beside Bronze Keyhole Portal */
+   /* Symmetrical low octagonal basalt & verdigris wall-fountain basins under side windows with solar-mask spouts */
    svNoWalk(()=>{
-    W(M.w*.02,y0,M.d*.5+.14,0,()=>{
-     chCuspedArch(0,0,0,0,1.65,2.95,{mk:'verdigris',col:P('verdigrisLight'),depth:.28});
-     cyl('bronze',0,.25,.05,.24,1.75,P('verdigris'),10,.18);
-     sph('gilt',0,2.12,.05,.20,P('gilt'),1,10);
-    });
+    for(const sx of[-1,1]){
+     W(sx*M.w*.31,y0,M.d*.5+.42,0,()=>{
+      cyl('basalt',0,0,0,.74,.52,P('basaltWet'),8);
+      ring('verdigris',0,.52,0,.72,.06,P('verdigrisLight'),PI*.5,0,0,8);
+      cyl('water',0,.44,0,.62,.05,P('waterJet'),8);
+      /* Wall-mounted bronze solar spout plaque + pouring water stream */
+      box('bronze',0,.88,-.34,.44,.44,.10,P('bronze'));
+      WX(0,1.10,-.28,0,PI*.5,0,()=>medallion('sun_medallion',0,0,0,.36,{round:true,seg:16}));
+      cyl('bronze',0,.96,-.20,.055,.16,P('gilt'),8);
+      beam('water',[0,.96,-.14],[0,.46,.04],.038,P('waterJet'),false,6,.055);
+     });
+    }
    });
    chPeakStandard(0,roofY+vaultRise+.52,M.d*.5+.12,F.peakH,{ringMk:'gilt'});
    chMossDress(0,roofY,0,M.w+.6,M.d+.6,moss,H.seed);
   });
   CHICMOD_DRAW.keyhole_bronze_collar({
-   x:M.cx-M.w*.25,y:y0,z:M.cz+M.d*.5,ry:0,dw:1.50,dh:F.doorH,H,name:'nymphaeum-door'
+   x:M.cx,y:y0,z:M.cz+M.d*.5,ry:0,dw:1.68,dh:F.doorH+.16,H,name:'nymphaeum-door'
   });
   chDrawGrafts(H,{
-   door:{x:M.cx-M.w*.25,y:y0,z:M.cz+M.d*.5,ry:0,w:1.50,h:F.doorH},
+   door:{x:M.cx,y:y0,z:M.cz+M.d*.5,ry:0,w:1.68,h:F.doorH+.16},
    parapet:{x:M.cx,y:roofY,z:M.cz,w:M.w,d:M.d},
    yard:{x:F.chir*(lotW*.36),y:.05,z:lotD*.34,ry:0}
   });
   if(!svixOn)chModFurnishFallback(H);
   chWalkTarget('approach',M.cx,0,stFootZ+.45,{outside:true});
-  chWalkTarget('nymphaeum_hall',M.cx-M.w*.25,y0,M.cz,{});
+  chWalkTarget('nymphaeum_hall',M.cx,y0,M.cz+M.d*.22,{});
   return;
  }
 

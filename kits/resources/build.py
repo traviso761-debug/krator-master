@@ -195,7 +195,7 @@ def main():
     if SIDE:   # the pack beside the page, under the gallery's 16 MB a file
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
         import matlib_pack as _mp
-        html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'resources.tex.js', prune=False)
+        html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'resources.tex.js', prune=True)
     open(OUT, 'w', encoding='utf-8', newline='').write(html)
     json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]

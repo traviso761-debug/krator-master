@@ -213,9 +213,9 @@
     "kits/chichani/src/40-ch-kit.js": "3354fcd77e1b7522fee8ab28b2b7febf1b0f9b90c8ed9600a4a6d721c3542f28",
     "kits/chichani/src/50-ch-plantation.js": "0d2996978bfb1eb84975ccb25ee75834f25d1f2ad604cb50269c25b5724a197b",
     "kits/chichani/src/68-ch-trades.js": "97e6e31909abcdc52e80a155f1604bdc1ec0f20841b908d48301fbf6ce3824ba",
-    "kits/chichani/src/88p-ch-mod-record.js": "3664e24d234fb2052db8e2bf21998311964eb99d2a2740f10c51c64c876d63c6",
+    "kits/chichani/src/88p-ch-mod-record.js": "a9a1a9261d5d656052e37583bae247d81ebde44a327cc53aba393eedd4e3eacc",
     "kits/chichani/src/88q-ch-mod-parts.js": "976c5db23cd0ddace039fa8c02b00e1bf86931bbf6cf1c0cbbaeee8c453303e5",
-    "kits/chichani/src/88r-ch-mod-houses.js": "4bde7d87d0e7e5482e8202cf0764ea237fac3d32d75670f92d28970cca48a3a3",
+    "kits/chichani/src/88r-ch-mod-houses.js": "f552d53a7fe5c5035c94e8237f42ff668ab49978ba881992493abfa5e6d96cf9",
     "kits/chichani/src/89-rows.js": "fdc15d38467cf05f2afa42dba99194d387aa822cccbfb6bb174eddae1a47b3e5",
     "kits/chichani/src/90s-ch-ground.js": "a8b4785a07aac7a9f75d8944ae0a2fac60f13e767af20fb9efe6fa2935a48449",
     "kits/chichani/src/92s-ch-views.js": "103f160a9a374555e727022aaf06eb8b66c1d190d3a00d6807ffd5ae5d0dd1f5",
@@ -352,14 +352,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/chichani/build-manifest.json": "367773990487ecc2b5057afcaf3758c1dd6f20c3e5eca9cd2a59b8ac9eb80f3b",
-    "kits/chichani/dist/chichani.html": "c8a0bfb1f64703f093fc6771bec37ed612b51e021709bf883e319668f0f7b394",
+    "kits/chichani/build-manifest.json": "0739c5f1584dd1ca590a8c1538edb024958d518d8cd5a71922efb12cc2d6e452",
+    "kits/chichani/dist/chichani.html": "750d81c670b1e66abaaec30533fc3baeeb40e55a723401327ff51e8887aee448",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    },
    "outputs_raw": {
-    "kits/chichani/build-manifest.json": "367773990487ecc2b5057afcaf3758c1dd6f20c3e5eca9cd2a59b8ac9eb80f3b",
-    "kits/chichani/dist/chichani.html": "c8a0bfb1f64703f093fc6771bec37ed612b51e021709bf883e319668f0f7b394",
+    "kits/chichani/build-manifest.json": "0739c5f1584dd1ca590a8c1538edb024958d518d8cd5a71922efb12cc2d6e452",
+    "kits/chichani/dist/chichani.html": "750d81c670b1e66abaaec30533fc3baeeb40e55a723401327ff51e8887aee448",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    }

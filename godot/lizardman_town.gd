@@ -14,6 +14,8 @@ const KmMaterials := preload("res://kimr/km_materials.gd")
 const KMegalith := preload("res://krator/kmegalith.gd")
 const KitLighting := preload("res://krator/kit_lighting.gd")
 const LzSimLayer := preload("res://lizardmen/lz_sim_layer.gd")
+const LzCargoFerry := preload("res://krator/lz_cargo_ferry.gd")
+const LzCargoRun := preload("res://krator/lz_cargo_run.gd")
 
 const TOWNS_JSON := "res://data/lizardmen/wr_g1_towns.json"
 const PRESET_ORDER := ["gila", "skink", "iguana", "caiman", "draco"]
@@ -27,6 +29,7 @@ var _elapsed := 0.0
 
 var sim: Node = null
 var watercraft_spline: KratorWatercraftSpline = null
+var cargo_run: Node = null
 var light_rig: Dictionary = {}
 var mega_mats: Dictionary = {}
 
@@ -127,6 +130,7 @@ func _load_preset(key: String, update_hud: bool) -> void:
 	current_doc = towns_by_key[key] as Dictionary
 	_clear_world_children()
 	watercraft_spline = null
+	cargo_run = null
 	light_rig = {}
 	stats = {
 		"kit_lots": 0, "massing_lots": 0, "box_colliders": 0, "trimesh_colliders": 0,
@@ -328,32 +332,70 @@ func _mount_ferry_spline(f_cfg: Dictionary, water_y: float) -> void:
 		var pa: Array = pt_v
 		wps.append(Vector3(float(pa[0]), water_y, float(pa[1])))
 
+	var base_id := str(f_cfg.get("id", "lz_barge_0"))
+	var ferry_hull := str(f_cfg.get("hull_id", "lizardman_cargo_ferry"))
+	var fisher_hull := str(f_cfg.get("fisher_id", f_cfg.get("skiff_id", "lizardman_fishing_boat")))
+	var canoe_hull := str(f_cfg.get("canoe_id", "lizardman_canoe"))
+
 	watercraft_spline.setup({
 		"waypoints": wps,
 		"closed": true,
 		"water_y": water_y,
 		"vessels": [
 			{
-				"id": str(f_cfg.get("id", "lz_barge_0")),
-				"hull_id": str(f_cfg.get("hull_id", "liz_eleven_rib_reed_barge")),
-				"speed_mps": 4.2,
+				"id": base_id,
+				"hull_id": ferry_hull,
+				"speed_mps": 2.6,
 				"start_t": 0.0,
-				"deck_size": Vector3(3.2, 0.28, 8.4),
-				"deck_y": 0.45,
-				"quay_stops": [{"t": 0.0, "dwell_s": 4.5, "name": "Slip"}],
+				"quay_stops": [
+					{"t": 0.0, "dwell_s": 5.5, "name": "Town Slip"},
+					{"t": 0.52, "dwell_s": 5.5, "name": "Lake Reach"},
+				],
 			},
 			{
-				"id": str(f_cfg.get("id", "lz_barge")) + "_skiff",
-				"hull_id": str(f_cfg.get("skiff_id", "liz_fen_harpoon_skiff")),
-				"speed_mps": 5.0,
-				"start_t": 0.48,
-				"deck_size": Vector3(2.0, 0.24, 5.4),
-				"deck_y": 0.38,
+				"id": base_id + "_fisher",
+				"hull_id": fisher_hull,
+				"speed_mps": 3.1,
+				"start_t": 0.34,
+			},
+			{
+				"id": base_id + "_canoe",
+				"hull_id": canoe_hull,
+				"speed_mps": 3.6,
+				"start_t": 0.68,
 			},
 		],
 	})
+
 	for v_rec: Dictionary in watercraft_spline.vessels:
-		LzSimLayer.apply_vessel_tags(v_rec.get("body") as Node, str(v_rec.get("id", "lz_barge")))
+		var hid := str(v_rec.get("hull_id", ""))
+		var hkind := "barge" if hid == "lizardman_cargo_ferry" else ("skiff" if hid == "lizardman_fishing_boat" else "canoe")
+		var ncrew := 7 if hid == "lizardman_cargo_ferry" else (5 if hid == "lizardman_fishing_boat" else 3)
+		LzSimLayer.apply_vessel_tags(v_rec.get("body") as Node, str(v_rec.get("id", "lz_barge")), hkind, ncrew)
+
+	if ferry_hull == "lizardman_cargo_ferry":
+		var fv: Dictionary = watercraft_spline.vessel(base_id)
+		var fhull := fv.get("hull") as Node3D
+		if fhull != null:
+			var h := LzCargoFerry.hold_of(fhull)
+			var init_c: Dictionary = f_cfg.get("initial_cargo", {"lakecake": 16, "salt": 18, "grain": 14, "relics": 4, "water": 8}) as Dictionary
+			var init_pool := {}
+			for g: String in init_c.keys():
+				init_pool[g] = float(init_c[g])
+			for g: String in init_c.keys():
+				h.load_now(init_pool, g, int(init_c[g]))
+			LzCargoFerry.sync_cargo(fhull)
+
+			cargo_run = LzCargoRun.new()
+			cargo_run.name = "LizardmanCargoRun"
+			watercraft_spline.add_child(cargo_run)
+			var slip_a := {"grain": 120.0, "bronze_ware": 30.0, "water": 40.0, "salt": 60.0, "lakecake": 50.0, "relics": 12.0}
+			var slip_b := {"salt": 80.0, "lakecake": 60.0, "fish": 40.0, "grain": 60.0, "water": 30.0, "relics": 8.0}
+			cargo_run.call("serve", base_id, {
+				"Town Slip": {"stock": slip_a, "unload": {"salt": 6, "lakecake": 4}, "load": {"grain": 6, "water": 2}},
+				"Lake Reach": {"stock": slip_b, "unload": {"grain": 6, "water": 2}, "load": {"salt": 6, "lakecake": 4}},
+			})
+
 	stats["watercraft_count"] = watercraft_spline.vessels.size()
 
 
@@ -362,7 +404,7 @@ func _board_first_barge() -> void:
 		var body: AnimatableBody3D = (watercraft_spline.vessels[0] as Dictionary).get("body")
 		if body != null:
 			walk_mode = true
-			walker.global_position = body.global_position + Vector3(0.0, 0.95, 0.0)
+			walker.global_position = body.global_transform * Vector3(0.0, 1.45, -5.8)
 			walker.velocity = Vector3.ZERO
 
 
