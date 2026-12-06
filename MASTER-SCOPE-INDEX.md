@@ -1,12 +1,12 @@
-# Krator Master Scope & Plan Index (`370` Documents)
+# Krator Master Scope & Plan Index (`371` Documents)
 
 > **Living Index Rule:** Update this file whenever a new scope, proposal, or plan is drafted, approved, queued, superseded, or shipped.
-> **Last Census:** `2026-12-03` (`gemini-garments` @ `63321c2ed` / `godot-unity` @ `c51d0d3bd`)
-> **Totals:** `11` active build scopes (`3` approved/queued, `8` awaiting review) · `10` shipped build-wave scopes · `20` repo canonical scopes (`core/region/`, `openworld/`) · `26` regional/settlement proposals · `282` repo `PLAN` files · `21` brain garment/runtime plans.
+> **Last Census:** `2026-12-05` (`gemini-garments` @ `6d6ef2508` / `godot-unity` @ `230cb54e5` / `main` @ `12b4e8f09`)
+> **Totals:** `10` active build scopes (`2` approved/queued, `8` awaiting review) · `12` shipped build-wave scopes · `20` repo canonical scopes (`core/region/`, `openworld/`) · `26` regional/settlement proposals · `282` repo `PLAN` files · `21` brain garment/runtime plans.
 
 ---
 
-## 1. Active Build-Wave Scopes (`11` — Queued & Awaiting Review)
+## 1. Active Build-Wave Scopes (`10` — Queued & Awaiting Review)
 
 ### A. Approved & Queued (Not Started)
 
@@ -14,7 +14,6 @@
 |---|---|---|---|
 | **Bandits, Screamers & Mercenaries** | [bandits_screamers_mercs_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/bandits_screamers_mercs_scope.md) | **APPROVED · QUEUED** | Mercs spread into home cultures (no standalone `mercenaries` people); Screamer captive-pen hoist station stays; `bf_nazar_chainbreaker` -> BF-10 & `bf_fume_gang` -> BF-09 fixed. `39` tiers (`468` fits), `14` stations, `52` props. |
 | **Port Mira & Hookfleet Polity** | [port_mira_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/port_mira_scope.md) | **APPROVED · QUEUED** | Godot-native scene(s) only (no Three.js twin); whole Hookfleet polity (`9,000` locked pop: Port Mira, Karena, Pharos Mira, Brinehook, cane/`Ranj` slopes) in one build; tri-script `Hykkousik`/`Izani`/`Hikau` plaques. |
-| **Visionary Order of the Needle (*Seers / Flux-Seers / Compass-Seers*)** | [order_of_the_needle_refinement.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/order_of_the_needle_refinement.md) | **APPROVED · QUEUED** | Strictly `0%` ferrous tech portfolio + reworked Ancient alloys; Compass Hills superconductor salvage & secret hoard feeding single-datacenter prediction engine (`80–99.9%` `p(doom)`), future-flux-receivers & anti-extraplanar relics; tacit Vothic delegation & Historian rivalry. `7` tiers (`84` fits), `11` props/edibles, `5` stations, `3` trailside, `5` clips, `1` combat profile. |
 
 ### B. Awaiting Owner Review
 
@@ -27,14 +26,16 @@
 | **Pilgrimages & Diplomacy** | [pilgrimage_diplomacy_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/pilgrimage_diplomacy_scope.md) | Gameplay Systems + Content (Godot) | 9 phases starting w/ `365`-day `kcalendar.gd`: observances, walking cohorts, shrine stamps, `6` locked treaties, missing Tier-A polities, `21` tiers, `30` props, `8` stations, `14` clips. *Needs:* Undefined religions; hostages/gifts/truce rules. |
 | **War & War Camps** | [war_camps_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/war_camps_scope.md) | Gameplay Systems + Content (Godot + Sim) | 7 phases (`W0–W6`): `KCAMP.army`, `rows` castra, MVP Hook legion camp, `KCombatFormation`, 3-tier battle LOD (`<=40` live/side), sieges, `SIM.contract`, `5` camp stations, `12` clips. *Needs:* Can wars wake without player; Izani shields status. |
 | **Unimplemented Trade Goods (`64 / 118`)** | [unimplemented_trade_goods_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/unimplemented_trade_goods_scope.md) | Trade Cargo `.glb`s & Packaging | All `64` missing goods from `trade-gemini.json` across 4 batches (`T1–T4`) + `118/118` `CANONICAL_TRADE_GOOD_MAP` in `item_catalog.gd` + `10` missing packaging triads (`48 -> 58`). |
-| **Remaining Unscoped Peoples & Lore Factions (Excl. Ria Valley)** | [remaining_peoples_and_lore_gaps_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/remaining_peoples_and_lore_gaps_scope.md) | Fits, Props, Stations, Trailside, Anims | All `10` remaining unscoped groups (Shumar, Talovolci & Vrivolci Giants, Frogmen, Yeti/Khaayken & Sasquatch, Tungang & Glaziers, Yonni & Moleshelf, Hush-Kin, South Rim Cliff People & Kraghoul, Crater-wide Amber Seal branches, Extraplanars): `88` tiers, `131` props, `34` stations, `33` trailside, `49` clips. *Excludes Ria Valley & Seers (dedicated scope above).* |
+| **Remaining Unscoped Peoples & Lore Factions (Excl. Ria Valley)** | [remaining_peoples_and_lore_gaps_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/remaining_peoples_and_lore_gaps_scope.md) | Fits, Props, Stations, Trailside, Anims | `9` remaining unscoped groups (Shumar, Talovolci & Vrivolci Giants, Frogmen, Yeti/Khaayken & Sasquatch, Tungang & Glaziers, Yonni & Moleshelf, Hush-Kin, South Rim Cliff People & Kraghoul, Extraplanars). *Group 9 (Court of the Amber Seal) SHIPPED.* |
 
 ---
 
-## 2. Shipped Build-Wave Scopes (`10` Completed Artifacts)
+## 2. Shipped Build-Wave Scopes (`12` Completed Artifacts)
 
 | Scope | Artifact | Status |
 |---|---|---|
+| **Lower Ria & Upper Ria Dynasties v3 (SE Asian × African, Rank 1–4 Pinnacled/Nāga/Swan Helms)** | [ria_dynasties_garment_and_arms_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/ria_dynasties_garment_and_arms_scope.md) | **SHIPPED** (`24` M+F tiers, `4` procedural props, `8` PBR swatches) |
+| **Visionary Order of the Needle (*Seers*) & Court of the Amber Seal** | [order_of_the_needle_refinement.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/order_of_the_needle_refinement.md) | **SHIPPED** (`10` M+F tiers = `120` fits, `14` props/edibles, `6` stations, `4` trailside, `6` clips, `1` combat profile; `0%` ferrous iron verified) |
 | **Zeijani, Andarū, Islanders, Hookfleet, Throne & Mariners/Pirates** | [zeijani_andaru_ring_sea_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/zeijani_andaru_ring_sea_scope.md) | **SHIPPED** (`385681d6a` / `923006315`) |
 | **Fleet-Born (`cFlīt-qBōn`), Shore-Kin & Deep-Ward (`godot/deep_ward.tscn`)** | [fleet_born_and_deep_ward_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/fleet_born_and_deep_ward_scope.md) | **SHIPPED** (`f1f1b64d2` / `923006315`) |
 | **Voth, Twin Arcologies (`Drum` & `Torus`) & Eternal State / Farport / Hayrant** | [voth_arcologies_and_eternal_state_scope.md](file:///C:/Users/travi/.gemini/antigravity/brain/90fc1231-0f9f-4770-9ae3-2ed1dc1add67/voth_arcologies_and_eternal_state_scope.md) | **SHIPPED** (`4a8838140` / `05f2feeab`) |
