@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.891,
+    0.979
+   ],
+   "seam_before": [
+    3.062,
+    2.601
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.4,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 0.6,
+   "pattern": false,
+   "rough": 0.8,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.flower.marigold_cluster",
+  "metal": 0,
+  "roughness": 0.8,
+  "scale": [
+   0.25,
+   0.25
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "organic.flower.marigold_cluster.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7d16-72ac-a0e6-97f841596712), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.",
+  "prompt_sent": "Seamless tileable texture, square. Close-up, flat, filling the frame. Flat shadowless scan light. No perspective, background, text or border. Edges wrap. Material: a dense mat of fresh marigold flower heads packed tightly as on a strung temple garland, ruffled frilly petals in layered rosettes, each head about 4 cm across, some petals curled and creased, tiny dark centres in a few heads. Warm marigold orange, even across the image, petal tips varying deep orange to golden yellow; no leaves, stems or string. Full colour.",
+  "reuse": "flower garlands and offerings (tint to saffron, gold or jasmine white): the Xanadu long-tail ferry's bow garlands, shrines, temple doors, festival boats",
+  "sha1": "5849d0cec51235b8fb310c9c8a97ea3e9383e0fe"
+ }
+}

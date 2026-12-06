@@ -48,7 +48,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -299,15 +299,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shumari/build-manifest.json": "136b2870a3a4d580c67cb52c66158a5b81b8f79312f28176b7cd8196d42f3c51",
-    "kits/shumari/dist/shumari.html": "c205846ac874f55e49a4b2de95a943c21af0ff4f52b23c7a9cb79a16c66d22bf",
+    "kits/shumari/build-manifest.json": "416fcf7a24b437d889b0e8f80857875915092a4002e12895fff712a493b589f1",
+    "kits/shumari/dist/shumari.html": "b37e063167578308cd37312f66aa2986355c9dd040bdaf132e3574932f060034",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"
    },
    "outputs_raw": {
-    "kits/shumari/build-manifest.json": "136b2870a3a4d580c67cb52c66158a5b81b8f79312f28176b7cd8196d42f3c51",
-    "kits/shumari/dist/shumari.html": "c205846ac874f55e49a4b2de95a943c21af0ff4f52b23c7a9cb79a16c66d22bf",
+    "kits/shumari/build-manifest.json": "416fcf7a24b437d889b0e8f80857875915092a4002e12895fff712a493b589f1",
+    "kits/shumari/dist/shumari.html": "b37e063167578308cd37312f66aa2986355c9dd040bdaf132e3574932f060034",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"

@@ -21,7 +21,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -312,11 +312,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/cascade/dist/cascade.html": "ac83878f1a08c5ac5b2971b8bec085a717240a7113d8b2e281465a9cfb24a4d4",
+    "kits/cascade/dist/cascade.html": "14928b31f41d03332950bdb04e010b9cddf7daf385d4f10851733bd325b1dba6",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    },
    "outputs_raw": {
-    "kits/cascade/dist/cascade.html": "ac83878f1a08c5ac5b2971b8bec085a717240a7113d8b2e281465a9cfb24a4d4",
+    "kits/cascade/dist/cascade.html": "14928b31f41d03332950bdb04e010b9cddf7daf385d4f10851733bd325b1dba6",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    }
   }

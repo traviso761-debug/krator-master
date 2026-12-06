@@ -763,7 +763,7 @@ NEW_TIER_LABELS = {
     'astronomer_priest':     'Jamtōkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)',
     'visiting_monk_scholar': 'Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)',
     'lotus_weaver':          'Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper',
-    'spice_merchant':        'Tāmarai-āṟu Emerald-Sadri Spice, Tea & Arrack Guild Factor',
+    'spice_merchant':        'Thāmarai-ārru Emerald-Sadri Spice, Tea & Arrack Guild Factor',
     'lotus_gardener':        'Kulham Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist',
     'cempu_townsfolk':       'Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk',
 }

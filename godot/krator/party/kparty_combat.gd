@@ -1659,6 +1659,55 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 
 
 # ---------------------------------------------------------------------------
+# riding beasts (krator/party/kmount.gd; the owner, 2026-12-05: a fight is fought from the saddle)
+# ---------------------------------------------------------------------------
+# The rider is the fighter who moves: her head walks her (at the beast's canter, travel.mount's fight_ms) and strikes from
+# the saddle; the beast is placed under her (KMount.follow), a fighter of her side that its own head neither walks nor
+# strikes with, there to be struck. A foe on foot stands its girth further off either of them (KCombatAI, the director).
+# A blow that lands on the beast may reach its rider (as a walker's open seat: CREW_HIT_OPEN, CREW_HIT_SHARE); a rider
+# struck down falls from the saddle; a beast struck down throws its rider, who fights on on foot (_down)
+
+## the party's beast made one of the fight's bodies (it is struck, it falls); its rider fights as before
+func enlist_mount(k: RefCounted, side: String = "party") -> Dictionary:
+	var c := k.get("creature") as KCombatCreature
+	if c == null or not is_instance_valid(c):
+		return {}
+	var f: Dictionary = by_member.get(c, {})
+	if f.is_empty():
+		f = add_creature(c, side)
+	f["mount_of"] = k
+	(f["ai"] as KCombatAI).manual = true
+	return f
+
+
+## `rider` sits on the beast `beast` (a creature enlisted by enlist_mount)
+func _rides(rider: Node3D, beast: Node3D) -> bool:
+	var k: Variant = rider.get("mount") if rider != null and "mount" in rider else null
+	return k != null and (k as RefCounted).get("creature") == beast
+
+
+## a blow that landed on a ridden beast may reach its rider: a share of it on her leg or flank
+func _mount_hit(f: Dictionary, ex: Dictionary, report: Dictionary) -> void:
+	var k := f["mount_of"] as RefCounted
+	if not bool(k.call("is_ridden")) or not (report.get("limb_report") is Dictionary):
+		return
+	var dmg := float((report["limb_report"] as Dictionary).get("damage", 0.0))
+	var r := k.get("rider") as Node3D
+	var rf: Dictionary = by_member.get(r, {})
+	if dmg <= 0.0 or rf.is_empty() or (rf["ai"] as KCombatAI).out:
+		return
+	var h := absi(hash([exchanges, (f["member"] as Node3D).name, "mount"]))
+	if float(h % 1000) / 1000.0 >= CREW_HIT_OPEN:
+		return
+	var zone := "left_leg" if (h / 13) % 2 == 0 else "right_leg"
+	var st := rf["stats"] as KCombatStats
+	st.apply_limb_damage(zone, dmg * CREW_HIT_SHARE, "blunt", true)
+	said.emit("The blow reaches %s in the saddle" % str(r.get("who")))
+	if st.is_incapacitated():
+		_down(rf, by_brain.get(ex.get("attacker"), {}), zone)
+
+
+# ---------------------------------------------------------------------------
 # a walker's crew (krator/combat/kmech_crew.gd): who climbs on, who drives it, what reaches them
 # ---------------------------------------------------------------------------
 
@@ -2013,6 +2062,8 @@ func standing(side: String) -> Array:
 			# (one aboard is counted in its walker; a walker no pilot drives is not standing for its side)
 			if f.has("aboard") or (f.has("crew") and not (f["member"] as KCombatCreature).powered):
 				continue
+			if f.has("mount_of"):
+				continue                         # (a beast does not hold the field for its side: its riders do)
 			out.append(f["member"])
 	return out
 
@@ -2303,6 +2354,12 @@ func step(dt: float) -> void:
 			if not (m as KCombatCreature).powered:
 				(f["brain"] as KCombatBrain).drive_figure = false
 				continue
+		if f.has("mount_of"):
+			continue                             # (a ridden or led beast: placed by KMount, struck where it stands)
+		# ridden, she goes at the beast's canter in a fight (travel.mount fight_ms over its run)
+		var mk: Variant = m.get("mount") if "mount" in m else null
+		if mk != null:
+			m.set("pace", float((mk as RefCounted).call("fight_speed")) / maxf(float((mk as RefCounted).call("speed", true)), 0.1))
 		# one walked by hand is the player's; one with a load in her hands is busy with it
 		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
 		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
@@ -2356,6 +2413,8 @@ func _ease_apart(dt: float) -> void:
 				continue
 			var ma := a["member"] as Node3D
 			var mb := b["member"] as Node3D
+			if _rides(ma, mb) or _rides(mb, ma):
+				continue                              # (a rider and the beast under her stand in one place)
 			var off := Vector3(mb.position.x - ma.position.x, 0.0, mb.position.z - ma.position.z)
 			var d := off.length()
 			if d >= SHOULDER_M:
@@ -2812,7 +2871,9 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 	var fig := m.get("fig") as KCharFigure
 	if br.state == KCombatBrain.State.IDLE or br.state == KCombatBrain.State.APPROACH:
 		var want := br.resolve_clip(br.idle_clip)
-		if bool(m.get("moving")):
+		if m.get("mount") != null and fig.player.has_animation("sit"):
+			want = "sit"                              # (in the saddle: the beast goes; her strikes play from the waist up)
+		elif bool(m.get("moving")):
 			want = "run" if vel.length() > 3.2 and fig.player.has_animation("run") else "walk"
 		if fig.player.has_animation(want) and fig._clip != want:
 			fig.play(want)
@@ -2839,6 +2900,8 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 		(f["ai"] as KCombatAI).attack(by_f["ai"] as KCombatAI)
 	if f.has("crew"):
 		_crew_hit(f, ex, report)
+	if f.has("mount_of"):
+		_mount_hit(f, ex, report)
 	if (f["stats"] as KCombatStats).is_incapacitated():
 		var limb := ""
 		if report.get("limb_report") is Dictionary:
@@ -3048,6 +3111,19 @@ func _down(f: Dictionary, by: Dictionary, zone: String, how: String = "dead") ->
 			var pf: Dictionary = by_member.get(p_v, {})
 			if not pf.is_empty() and not (pf["ai"] as KCombatAI).out:
 				unboard(p_v)
+	# a rider struck down falls from the saddle (she lies where she fell, under where she sat); a ridden beast that falls
+	# throws its rider, who fights on on foot beside it
+	if m.get("mount") != null:
+		(m.get("mount") as RefCounted).call("dismount", true)
+		said.emit("%s falls from the saddle" % str(m.get("who")))
+	if f.has("mount_of"):
+		var k := f["mount_of"] as RefCounted
+		if bool(k.call("is_ridden")):
+			var thrown: Node3D = k.call("dismount", false)
+			said.emit("The %s goes down; %s is thrown" % [str(m.get("who")).to_lower(), str(thrown.get("who"))])
+			var tf: Dictionary = by_member.get(thrown, {})
+			if not tf.is_empty() and not (tf["ai"] as KCombatAI).out:
+				(tf["brain"] as KCombatBrain).enter_stagger("ual_hit_chest", 0.6)
 	m.call("stop")
 	m.set("slaved", true)                         # (no order walks it: it is placed where it lies)
 	m.set("moving", false)

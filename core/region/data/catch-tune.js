@@ -79,7 +79,7 @@ T.places=[
  /* the Twins (biomes/twins/PLAN.md section 3): the Brotherhood's waystations, hot springs and heated stone corrals */
  {id:'twins.sinter',name:'Sinter-Gate (Bāb al-Bukhār): Route B\'s south gate, the Brotherhood\'s south-west toll house',faction:'horns',px:996,py:1504,people:20,kind:'oasis',well:[80000,10],fodder:1500},
  {id:'twins.kettle',name:'Mud-Kettle Hollow (a maar crater of mud pots)',faction:'horns',px:1005,py:1489,people:10,kind:'oasis',well:[20000,10],fodder:600},
- {id:'twins.brazier',name:'The Brazier (Al-Miǧmarah): the mid-pass crossroads and the Shrine of the Split Horn',faction:'horns',px:1016,py:1479,people:30,kind:'oasis',well:[50000,10],fodder:1500},
+ {id:'twins.brazier',name:'The Brazier (Al-Mijmarah): the mid-pass crossroads and the Shrine of the Split Horn',faction:'horns',px:1016,py:1479,people:30,kind:'oasis',well:[50000,10],fodder:1500},
  {id:'twins.tarn',name:'Brimstone-Tarn (a sulfur tarn)',faction:'horns',px:1031,py:1473,people:10,kind:'oasis',well:[20000,10],fodder:600,make:{sulfur:20000},salvageYears:200},
  {id:'twins.lookout',name:'Catch-Lookout Spring (where caravans wash the alkali from their eyes)',faction:'horns',px:1056,py:1462,people:20,kind:'oasis',well:[60000,10],fodder:2000},
  {id:'twins.hall',name:'The Hall of the Tally-Marks (Route A\'s overnight cistern in tube A3)',faction:'horns',px:1014,py:1464,people:15,kind:'oasis',well:[30000,30],fodder:800},

@@ -117,7 +117,8 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
   - **The k tune (20 m cells, before the bench):** k20 31.8 and 23.5 min, k25 28.4 and 19.9, k30 26.4 and 18.1, k35 23.8
     and 16.2, k40 21.6 and 16.0. With the bench, k40 comes to 20.0 and 13.8 min. Meeting the owner's times means k of
     about 40 on this corridor, which would change the approved Abora world. **Settled: k30 stays** (the owner, 2026-12-04: "Keep k30"). The legs
-    take 27.3 and 17.5 min, and the target times are not a check.
+    take 27.3 and 17.5 min, and the target times are not a check. Since the look pass below they take 25.2 and 17.9 min
+    (the lakes' shapes moved the trails); `--check` pins those.
   - **Gaps the shots show** (RTX lane, inspected):
     - Few cascades: the model's rivers barely drop at the Theodiga Cascades, so the second leg sees none.
     - Terraces are only a mask (real slope 6 to 40%, near water and towns), not drawn yet.
@@ -125,6 +126,26 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
     - Steep faces draw pale, like mist.
     - Two viewpoints look up into a hillside.
     - The 4 m trail ribbon is large from eye height.
+  - **The look pass (2026-12-05, the coordinator's list; shots on the RTX lane, inspected):**
+    - **Lakes.** The index's lake records are the scale model's 2 km pixels as row runs. They are rasterized at 125 m real,
+      rounded (a 700 m Gaussian), wavered, and kept where the ground is at least 0.5 m under the level. The land within 3
+      cells stands just above the water, and the water is drawn 2 cells under it, so the shore is where the ground meets
+      it. Check: under 35% of the shore lies on a pixel's edge; the box lakes' negative lies on them.
+    - **Terraces.** Their ground's drawn slope is steep (median 0.67), so a tread is under a cell. The bake writes a terrace
+      weight per cell (`corridor-k30-terraces.f32`). `es_ground.gdshader` draws the steps by height on `CUSTOM2.x`: green
+      treads and dark dry-stone risers, 2.5 m a step. The weight is off by default, so no other world changes. The steps are
+      colour, not geometry: up close a terrace has no relief.
+    - **Pale steep faces.** The drawn slopes are about three times the real ones, so grassed hills crossed the scree and rock
+      thresholds. A new `slope_shift` uniform (default 0) moves those thresholds; the corridor uses 0.15, with moss-dark
+      rock. A real cliff (over about 45 degrees drawn) still draws as rock.
+    - **Viewpoints.** Each trail view must see its target from 300 m to 2.5 km away, pitched -30 to +4 degrees. The first
+      rule (the nearest target) is the negative.
+    - **The trail** draws 2 m wide. The search keeps to 13% so the smoothed line stays under 15%: at a 15% search, the bench
+      cut 7 m into Qiblai's last descent.
+    - **Still open.**
+      - A few small water patches in the middle distance keep straight edges (flat ground at the level).
+      - The river carve leaves a serrated bank: its 3-cell channel shows as teeth.
+      - The second leg still sees no cascades.
 
 ## Open follow-ups
 

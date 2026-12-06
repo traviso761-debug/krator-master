@@ -63,7 +63,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields.html": "6dbcbe104d6e0a49f87f8dffa85d97a2537a945c2f11fd3ddf5bfae8e0f20cf7"
+    "biomes/slabfields/dist/slabfields.html": "3975dc961d33b9a4e0c2bb884e977b88f582e8d048fc28a84e928aa5417e9d4f"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields.html": "6dbcbe104d6e0a49f87f8dffa85d97a2537a945c2f11fd3ddf5bfae8e0f20cf7"
+    "biomes/slabfields/dist/slabfields.html": "3975dc961d33b9a4e0c2bb884e977b88f582e8d048fc28a84e928aa5417e9d4f"
    }
   },
   "build.py --station halves": {
@@ -218,7 +218,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -298,10 +298,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-halves.html": "4f095ed7e17d22c2caa17562e4f58ba4f83df54dd9c082d58a1dc918dfe623ea"
+    "biomes/slabfields/dist/slabfields-halves.html": "b2945cd92d78ee71da38f8f33fcdb2062e0b83e83be3915708d3c6f6a30a9d21"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-halves.html": "4f095ed7e17d22c2caa17562e4f58ba4f83df54dd9c082d58a1dc918dfe623ea"
+    "biomes/slabfields/dist/slabfields-halves.html": "b2945cd92d78ee71da38f8f33fcdb2062e0b83e83be3915708d3c6f6a30a9d21"
    }
   },
   "build.py --station leaner": {
@@ -375,7 +375,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "f3ce49038470d0c267429527fdd47f436969c5b0220a48ff46f9db788ed357f1"
+    "biomes/slabfields/dist/slabfields-leaner.html": "3fb75111c9732ad769eb7edd339770f58be70addd82fdb0110254e7fd9fb6aa8"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "f3ce49038470d0c267429527fdd47f436969c5b0220a48ff46f9db788ed357f1"
+    "biomes/slabfields/dist/slabfields-leaner.html": "3fb75111c9732ad769eb7edd339770f58be70addd82fdb0110254e7fd9fb6aa8"
    }
   }
  }

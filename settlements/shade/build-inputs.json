@@ -40,7 +40,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
@@ -148,10 +148,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/shade/dist/shade.html": "dfe2191298a0acc93cf1372139881d2d5fd856258b54f50d4477c1a9c114e509"
+    "settlements/shade/dist/shade.html": "32bcf1c778a1be923d87f41a5d01bc11c0791a81b3fee1e24a75b5f8208037bb"
    },
    "outputs_raw": {
-    "settlements/shade/dist/shade.html": "dfe2191298a0acc93cf1372139881d2d5fd856258b54f50d4477c1a9c114e509"
+    "settlements/shade/dist/shade.html": "32bcf1c778a1be923d87f41a5d01bc11c0791a81b3fee1e24a75b5f8208037bb"
    }
   }
  }

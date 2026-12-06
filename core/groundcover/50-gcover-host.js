@@ -30,23 +30,9 @@
     return 1 - Math.exp(-1.5 * c);
   }
 
-  /* core/biome's update (BIO._swardUpdate) stops filling a ring at the first tile with no grass (`if(k<=0)break;`, meant
-     for a full buffer): in open country no tile is empty, in a town the footprints make many, and the rings past the
-     nearest one went bare. Until that line is fixed in core (TODO.md, the all-builds ride-along), an empty tile holds one
-     placeholder: zero size, far off the map (KGCOVER.at reads it as none; the audit skips it). */
-  K.FAR = 1e7;
-  var HOLD = { m: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1e7, -1e7, 1e7, 1]), a: new Float32Array(4) };
-  function wrapTiles(B) {
-    if (B._gcoverTiles) return;
-    var raw = B.swardTile;
-    B.swardTile = function (L, tx, tz) { var t = raw(L, tx, tz); if (t && t.n === 0) { t.n = 1; t.m = HOLD.m; t.a = HOLD.a; t.hold = true; } return t; };
-    B._gcoverTiles = raw;
-  }
-
   K.sward = function (C, o) {
     o = o || {};
     var B = bio(o), NONE = K.CLS.NONE, G = K.GRASS, gain = o.gain == null ? 1 : +o.gain;
-    wrapTiles(B);
     if (!B.host._gcoverMask) B.host._gcoverMask = B.host.mask;
     var orig = B.host._gcoverMask;
     B.host.mask = function (x, z) { var c = K.at(C, x, z); return c === NONE ? orig(x, z) : (G[c] ? 1 : 0); };
@@ -106,7 +92,6 @@
     var look = function (t) {
       for (var i = 0; i < t.n; i++) {
         var x = t.m[i * 16 + 12], z = t.m[i * 16 + 14];
-        if (Math.abs(x) >= K.FAR) { res.held = (res.held || 0) + 1; continue; }
         var c = K.at(C, x, z), nm = K.NAMES[c];
         res.n++; res.byClass[nm] = (res.byClass[nm] || 0) + 1;
         if (K.GRASS[c]) res.inCover++;

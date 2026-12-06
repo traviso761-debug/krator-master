@@ -340,7 +340,7 @@ const bcCheck=(Bk,Tr,Ss)=>{const bad=[],Bc=XAN_TUNE.beacon,h=Bk[Bc.id],f=Ss.find
  T.neg('a head house drawn off to another place is caught',Ss=>bcCheck(B,Y.trade,Ss).ok,Y.V.settlements.map(s=>s.id===XAN_TUNE.beacon.id?Object.assign({},s,{x:s.x+5000}):s),Y.V.settlements);}
 // 32. the records the tune lacked (the owner, 2026-11-16: "give economy Sim records"): the Order of the Flashing Eye's head
 //     house on the east volcano's south flank, fed by its terraces and the capital's road, its tea from Ṭī-Ṭeras, no arms or
-//     powder; Thalaba's and Lāitwāl's ring hamlets tithing to their towns; Grēṭ-Āil's three villages declared and fed
+//     powder; Thalaba's and Lāitwāl's ring hamlets tithing to their towns; Grēt-Āil's three villages declared and fed
 const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k)=>Object.values(((Tr[r]||{}).landed||{})[k]||{}).reduce((n,v)=>n+v,0);
  if(!h)return{ok:false,bad:['no Flashing Eye'],rings:{}};
  if(!(Math.hypot(Fe.px[0]-881,Fe.px[1]-1526)<=1.5&&Fe.px[1]>1526))bad.push('the house is not on the cone\'s south flank');

@@ -96,7 +96,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -178,10 +178,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands.html": "f09f4f153d42d12383eea1398c50786d2930d9a9494210c5dc06526fee8d4314"
+    "biomes/drownlands/dist/drownlands.html": "a0c86b2feb54944533cdb32193781cfc6342daa566f91396516d4dc8fb99886c"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands.html": "f09f4f153d42d12383eea1398c50786d2930d9a9494210c5dc06526fee8d4314"
+    "biomes/drownlands/dist/drownlands.html": "a0c86b2feb54944533cdb32193781cfc6342daa566f91396516d4dc8fb99886c"
    }
   },
   "build.py --station bar": {
@@ -281,7 +281,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -364,10 +364,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-bar.html": "c8d5a3dc886871ba10811efb19cc3448d740c864c6668281714050c94580a801"
+    "biomes/drownlands/dist/drownlands-bar.html": "3186ae253ff26cba2d024851339d5c570fdd74fc194286418da577a17392e82e"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-bar.html": "c8d5a3dc886871ba10811efb19cc3448d740c864c6668281714050c94580a801"
+    "biomes/drownlands/dist/drownlands-bar.html": "3186ae253ff26cba2d024851339d5c570fdd74fc194286418da577a17392e82e"
    }
   },
   "build.py --station drowned": {
@@ -463,7 +463,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -546,10 +546,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-drowned.html": "be6afdf2233f6db7419efe8fc66bc6b3d0b3100a8a785892134bfd961ae342f5"
+    "biomes/drownlands/dist/drownlands-drowned.html": "8c035369c56e5f5951ed7a96aa2f44814c2f64a9ba0172c7f075bf49073b8500"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-drowned.html": "be6afdf2233f6db7419efe8fc66bc6b3d0b3100a8a785892134bfd961ae342f5"
+    "biomes/drownlands/dist/drownlands-drowned.html": "8c035369c56e5f5951ed7a96aa2f44814c2f64a9ba0172c7f075bf49073b8500"
    }
   },
   "build.py --station skerry": {
@@ -652,7 +652,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -735,10 +735,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/drownlands/dist/drownlands-skerry.html": "8d66a2ec9824d79702989960091149a9a0ede8ccd67fdf41279f2636c78369e7"
+    "biomes/drownlands/dist/drownlands-skerry.html": "8240544175d5c10c68ebd93e02f106c664dceb40622ccd246ccb3fbe0c1b1201"
    },
    "outputs_raw": {
-    "biomes/drownlands/dist/drownlands-skerry.html": "8d66a2ec9824d79702989960091149a9a0ede8ccd67fdf41279f2636c78369e7"
+    "biomes/drownlands/dist/drownlands-skerry.html": "8240544175d5c10c68ebd93e02f106c664dceb40622ccd246ccb3fbe0c1b1201"
    }
   }
  }

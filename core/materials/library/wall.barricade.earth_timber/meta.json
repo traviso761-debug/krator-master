@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.946,
+    1.13
+   ],
+   "seam_before": [
+    1.535,
+    1.684
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.4,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.08,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.92,
+   "rough_var": 0.15,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wall",
+  "id": "wall.barricade.earth_timber",
+  "metal": 0,
+  "roughness": 0.92,
+  "scale": [
+   2.0,
+   2.0
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "wall.barricade.earth_timber.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7bb2-74ad-ad4f-aca8d5a531e1), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical wall surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic front-on elevation of a flat vertical wall surface filling the frame. Flat shadowless scan light. No perspective, no sky, no text, no border, no watermark. Edges wrap. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour.",
+  "reuse": "log-and-earth breastwork: Barricade toll-gates, Dalab frontier redoubts; any improvised timber-and-rubble rampart",
+  "sha1": "f586d0cf14b99cfbe339638833646ca26b7662a7"
+ }
+}

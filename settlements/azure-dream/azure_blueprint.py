@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grēṭ-Āil, the head monastery of the Order of the Azure Dream: the blueprint. Sheets and the manifest come from
+"""Grēt-Āil, the head monastery of the Order of the Azure Dream: the blueprint. Sheets and the manifest come from
 settlements/voth/palace/blueprint.py, with Longsong's Xanadu key map and room programmes (settlements/longsong).
 
 Frame: the page's (src/89zaa-ad-ground.js). The origin is the cove's head on the 1:1 waterline at the scarp's toe, scale-model

@@ -132,7 +132,7 @@ func _process(_dt: float) -> bool:
 	# its debris is walked on: the fight's stand_y over a fallen chunk is its top, not the ground; off the debris, the ground
 	var top := -INF
 	var over := Vector3.ZERO
-	# (a cell of a lying piece's own faces between 0.15 m and a step over what is under it)
+	# (a cell of a lying piece's own faces between 0.15 m and a step over the ground under it: the heap may lie round it)
 	for i: int in mud._grids:
 		var g: Dictionary = mud._grids[i]
 		var H: PackedFloat32Array = g["h"]
@@ -142,7 +142,7 @@ func _process(_dt: float) -> bool:
 				var hy := H[j * int(g["nx"]) + k]
 				var lx := (g["o"] as Vector2).x + (k + 0.5) * cell
 				var lz := (g["o"] as Vector2).y + (j + 0.5) * cell
-				if hy != -INF and hy - mud.support_at(lx, lz) > 0.15 and hy - mud.support_at(lx, lz) < KRuin.STEP - 0.05 and top == -INF:
+				if hy != -INF and hy - mud.support_base(lx, lz) > 0.15 and hy - mud.support_base(lx, lz) < KRuin.STEP - 0.05 and top == -INF:
 					over = mud.to_global(Vector3(lx, hy, lz))
 					top = over.y
 		if top > -INF:

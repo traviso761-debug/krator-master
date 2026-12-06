@@ -1498,12 +1498,65 @@ func _posture(force := false) -> void:
 	_shift_joint("Head", float(p["uHead"]), true, true)
 
 
+# ---- a rider's seat (krator/party/kmount.gd; Godot only, off unless a game asks): the hips and the legs held as a seated
+# clip has them, whatever clip plays, so a rider strikes, flinches and turns from the waist up in the saddle. The thighs
+# keep their way in the world as the clip turns the hips (they are turned back by the hips' turn from the seat's)
+const SEAT_BONES := ["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]
+var _seat: Dictionary = {}               # {hips_q, hips_p (or null), bones: {bone index: Quaternion}}
+
+
+## hold the legs as `clip` has them at its middle ("" lets them go). -> false if the clip is not the figure's
+func seat_legs(clip: String) -> bool:
+	_seat = {}
+	if clip == "" or skeleton == null or player == null or not player.has_animation(clip) or _hips < 0:
+		return clip == ""
+	var a := player.get_animation(clip)
+	var t := a.length * 0.5
+	var bones := {}
+	var hips_q: Variant = null
+	var hips_p: Variant = null
+	for k in a.get_track_count():
+		var bi := skeleton.find_bone(String(a.track_get_path(k).get_concatenated_subnames()))
+		if bi < 0:
+			continue
+		match a.track_get_type(k):
+			Animation.TYPE_ROTATION_3D:
+				if bi == _hips:
+					hips_q = a.rotation_track_interpolate(k, t)
+				elif skeleton.get_bone_name(bi) in SEAT_BONES:
+					bones[bi] = a.rotation_track_interpolate(k, t)
+			Animation.TYPE_POSITION_3D:
+				if bi == _hips:
+					hips_p = a.position_track_interpolate(k, t)
+	if bones.is_empty():
+		return false
+	_seat = {"hips_q": hips_q if hips_q != null else skeleton.get_bone_pose_rotation(_hips), "hips_p": hips_p, "bones": bones}
+	return true
+
+
+func seated_legs() -> bool:
+	return not _seat.is_empty()
+
+
+func _hold_seat() -> void:
+	if _seat.is_empty():
+		return
+	var back := skeleton.get_bone_pose_rotation(_hips).inverse() * (_seat["hips_q"] as Quaternion)
+	var bones: Dictionary = _seat["bones"]
+	for bi: int in bones:
+		var q := bones[bi] as Quaternion
+		skeleton.set_bone_pose_rotation(bi, (back * q).normalized() if skeleton.get_bone_parent(bi) == _hips else q)
+	if _seat["hips_p"] != null:
+		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
+
+
 func _after_clip(dt: float) -> void:
 	_posture()
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
+	_hold_seat()
 	_toes_flat()
 	_grip()
 	_blade_clear(dt)

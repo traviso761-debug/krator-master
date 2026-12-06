@@ -45,7 +45,7 @@
     "biomes/nhighlands/tex/under.albedo.webp": "3ffc7b0f6352279424121628a1f3f35dc0b0b600ff91a272272e63894c7c6988",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -67,7 +67,7 @@
     "core/groundcover/10-gcover-core.js": "c9c1a3c30208185c97f63230d7b9a61ed7334f9f427f0a981318c5a2afe8cfc4",
     "core/groundcover/20-gcover-city.js": "4b3579ce701b74932e35ffe9c2bdc44addea50fc8016b45f00e973d60beb2f62",
     "core/groundcover/22-gcover-tags.js": "3130a0d635a20992fa2065c8446a2f3907941250335bfd282677c1e6482fcfce",
-    "core/groundcover/50-gcover-host.js": "f997f251813862f0b548348c98cd5453a1f717c15d43d997e9719ec2986ed7b7",
+    "core/groundcover/50-gcover-host.js": "99742cb4e140daaeac5b11e034085e7401380065e1d955b9cdf94c1753f60a58",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
@@ -457,19 +457,19 @@
    "outputs": {
     "settlements/highlands/VENDOR.json": "78d6382ec5b1ea6e9a2cfd8b265a60b85af7fcd3c43f5cd631ea132d0e498e91",
     "settlements/highlands/build-manifest-highlands.json": "84165309d0eaa9dbe0c76e567b386a26a4b1d6b0ce779c51f026b26570d528d7",
-    "settlements/highlands/build-manifest-roketstad.json": "b96d61d7b45b92b4ffe22eeb1a26a41701c3dbb00d695a6afc466230168222b8",
+    "settlements/highlands/build-manifest-roketstad.json": "2ff312558f619dd12f7b512432d164da9ac54590ad90945756f2ff6eb4bd4d86",
     "settlements/highlands/dist/highlands.html": "7cb9599570b888c2f4d2c51f789b9a8c0bc5ad5f35d12e46b710f713ead9a4b8",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "48d06701c3bbfa756e9da5707a17a59c4899e079549a723457ce400302e0181c",
+    "settlements/highlands/dist/roketstad.html": "22d7cbdd37776313e92daf5c42f109115ca1598ca332c17be43793ea12c52d71",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "78d6382ec5b1ea6e9a2cfd8b265a60b85af7fcd3c43f5cd631ea132d0e498e91",
     "settlements/highlands/build-manifest-highlands.json": "6adc8bf44e42dded9e1a6c2e23bb7b335f02db06375d5f6b64604decb50d1130",
-    "settlements/highlands/build-manifest-roketstad.json": "b24f8b7a2975ad89e798b3cc1ad60531d31660acda527b0801c882cfb4686eaf",
+    "settlements/highlands/build-manifest-roketstad.json": "c3838b6773caaa3fa5af04cb866438aa3896cd04c316f94f3a2878aa5467e412",
     "settlements/highlands/dist/highlands.html": "7cb9599570b888c2f4d2c51f789b9a8c0bc5ad5f35d12e46b710f713ead9a4b8",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "48d06701c3bbfa756e9da5707a17a59c4899e079549a723457ce400302e0181c",
+    "settlements/highlands/dist/roketstad.html": "22d7cbdd37776313e92daf5c42f109115ca1598ca332c17be43793ea12c52d71",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   },
@@ -517,7 +517,7 @@
     "biomes/nhighlands/tex/under.albedo.webp": "3ffc7b0f6352279424121628a1f3f35dc0b0b600ff91a272272e63894c7c6988",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -539,7 +539,7 @@
     "core/groundcover/10-gcover-core.js": "c9c1a3c30208185c97f63230d7b9a61ed7334f9f427f0a981318c5a2afe8cfc4",
     "core/groundcover/20-gcover-city.js": "4b3579ce701b74932e35ffe9c2bdc44addea50fc8016b45f00e973d60beb2f62",
     "core/groundcover/22-gcover-tags.js": "3130a0d635a20992fa2065c8446a2f3907941250335bfd282677c1e6482fcfce",
-    "core/groundcover/50-gcover-host.js": "f997f251813862f0b548348c98cd5453a1f717c15d43d997e9719ec2986ed7b7",
+    "core/groundcover/50-gcover-host.js": "99742cb4e140daaeac5b11e034085e7401380065e1d955b9cdf94c1753f60a58",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
@@ -928,14 +928,14 @@
    "listed_by": "code",
    "outputs": {
     "settlements/highlands/VENDOR.json": "78d6382ec5b1ea6e9a2cfd8b265a60b85af7fcd3c43f5cd631ea132d0e498e91",
-    "settlements/highlands/build-manifest-roketstad.json": "b96d61d7b45b92b4ffe22eeb1a26a41701c3dbb00d695a6afc466230168222b8",
-    "settlements/highlands/dist/roketstad.html": "48d06701c3bbfa756e9da5707a17a59c4899e079549a723457ce400302e0181c",
+    "settlements/highlands/build-manifest-roketstad.json": "2ff312558f619dd12f7b512432d164da9ac54590ad90945756f2ff6eb4bd4d86",
+    "settlements/highlands/dist/roketstad.html": "22d7cbdd37776313e92daf5c42f109115ca1598ca332c17be43793ea12c52d71",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "78d6382ec5b1ea6e9a2cfd8b265a60b85af7fcd3c43f5cd631ea132d0e498e91",
-    "settlements/highlands/build-manifest-roketstad.json": "b24f8b7a2975ad89e798b3cc1ad60531d31660acda527b0801c882cfb4686eaf",
-    "settlements/highlands/dist/roketstad.html": "48d06701c3bbfa756e9da5707a17a59c4899e079549a723457ce400302e0181c",
+    "settlements/highlands/build-manifest-roketstad.json": "c3838b6773caaa3fa5af04cb866438aa3896cd04c316f94f3a2878aa5467e412",
+    "settlements/highlands/dist/roketstad.html": "22d7cbdd37776313e92daf5c42f109115ca1598ca332c17be43793ea12c52d71",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   }

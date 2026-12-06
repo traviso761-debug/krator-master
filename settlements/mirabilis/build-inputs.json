@@ -28,10 +28,9 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/atmos/89-atmos-d-clouddeck.js": "70751e6c85e4dd65ffbb6648873be56fdb604130df4507e8e6afb020384b4dc8",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -83,13 +82,12 @@
     "core/engine/93-anim.js": "a55c92af37244e4be8a691d465ae7bae010d2ff21be66a9bc91fa3dce78d73bb",
     "core/engine/99-host-take.js": "545a2bf1d19dea2343b961e7f60bd60e5a30674507a464edf4180237386bd37e",
     "core/engine/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "core/engine/engine.py": "1284053fec5900d39c7f33e4f01c5a56043cca0e9970b00538a19065d4c74aed",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
-    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
+    "core/hamlet/10-hamlet-wood.js": "ed9816b8618e47106c3d1bbcbb1854d91d5f6ccf00e2a847b6f334a44cced35f",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -109,7 +107,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/kits/10-core-kits.js": "586303941a774ec7b14d7bb60b143ea0942e49ad6b642d21a6ff6b5fc59debdc",
@@ -512,11 +509,7 @@
     "settlements/mirabilis/src/89-rows.js": "9f1e066ee0a3f285413762a0bbed9c413651dd1f8edac69e88b8832c07df7de7",
     "settlements/mirabilis/src/90z-mb-world.js": "2070409881f30f031713ce7ccb3bd5fa43593482441ffc685587f6a8032d3113",
     "settlements/mirabilis/src/99-host-z-mb-api.js": "d9e23c070e4b821a9749a721b2207fe5893783c9688e19d3a92d498fd264a609",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/kit_pack.py": "131d14f0412d59b6aba4d8521d0d0dd05aa199a0921139fa2ed3fbf82f5dd4e1",
-    "tools/skipped_kits_sealers.py": "18421ed6fee0c4ae37c52d87f333bfc0c236af1aaeead555a09195cc909c3305"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -540,14 +533,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mirabilis/build-manifest.json": "b7857378648e693cdbebb82cca76a5b36070a65695841afdfe90adb4f1a785c2",
-    "settlements/mirabilis/dist/mirabilis.html": "92803346611932f13d33f048d2e15ad25ad4c15b18c30a95455175c1bbbdae99",
+    "settlements/mirabilis/build-manifest.json": "6cb1704a62ed26bd76a5615a0269900273240238857e916b19d38b460fbd1343",
+    "settlements/mirabilis/dist/mirabilis.html": "bcffe9834c4bbf5bb1362f8ef211cf0ac8dff5725b17a5042020d9dcfc48851a",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    },
    "outputs_raw": {
-    "settlements/mirabilis/build-manifest.json": "b7857378648e693cdbebb82cca76a5b36070a65695841afdfe90adb4f1a785c2",
-    "settlements/mirabilis/dist/mirabilis.html": "92803346611932f13d33f048d2e15ad25ad4c15b18c30a95455175c1bbbdae99",
+    "settlements/mirabilis/build-manifest.json": "6cb1704a62ed26bd76a5615a0269900273240238857e916b19d38b460fbd1343",
+    "settlements/mirabilis/dist/mirabilis.html": "bcffe9834c4bbf5bb1362f8ef211cf0ac8dff5725b17a5042020d9dcfc48851a",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    }

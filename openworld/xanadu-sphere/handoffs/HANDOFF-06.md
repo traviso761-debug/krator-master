@@ -55,7 +55,9 @@ travellers, 1 of theirs dead and 1 struck senseless").
 
 ## Not verified / not done
 
-- **Riding is not done.** Walking is; mounts (KPartyCombat board / unboard, the KSeats beasts) are not wired in the sphere.
+- **Riding is wired** (2026-12-05; section "Riding" below). Not done: a beast's own needs (fodder, water, rest), mounts in
+  a save, a rider walked by hand (first person) at the beast's pace, an astride clip (a seated rider plays `sit`), a mounted
+  charge or a height bonus (none: a strike from the saddle is rolled as on foot).
 - **Esper is not on KGameMode** (Party Yard and the sphere are); one `attach` call in `es_host.gd` when wanted.
 - **Esper is not on the shared clock** either (same `attach` call, with `"clock": {}`).
 - Save/load was out of pass. The ferry's route is drawn on the coarse sphere's water (1 km cells); on 01's town table it
@@ -90,8 +92,14 @@ travellers, 1 of theirs dead and 1 struck senseless").
 | `QUAY_M` | where it calls | a town within 4 km of the lake's water has a quay |
 | `medium` (`xs_encounters.gd`) | whose risk | a source is `"road"` or `"water"`; a party aboard rolls the water's only. No water source ships yet: the test adds one |
 | (in `xs_party.gd`) | after a fight on the march | the party halts until the player says go on (N) |
+| `travel.mount` (new, STAND-INS) | a beast's pace | horse walk 1.8, run 4.0, in a fight 6.0 m/s; yak 1.3, 2.6, 4.0 (`KMount.GAIT`, read through KGamePace). A rider goes at it whatever her athletics or pack |
+| `travel.labour.mount` (new, STAND-IN) | a rider's needs | 0.15 (half a walk's), `xs_party.MOUNT_LABOUR` until the registry has it |
+| `items.mounts` (new, STAND-INS) | a beast's price | horse 6000 units or 3 Dagod's Tokens; yak 4000 or 2 (`xs_party.MOUNT_PRICE`). Hiring takes nothing yet: the days are kept in `hire_book` (from, to, where given back, or lost) for the price to be set |
+| (in `KPartyCombat`) | a blow on a ridden beast | reaches its rider at the open-seat walker's odds (CREW_HIT_OPEN 0.3, CREW_HIT_SHARE 0.6), on a leg |
+| (in `KMount`) | a beast's girth | horse 0.9 m, yak 1.0 m: added to a strike's distance for and against a rider or her beast (KCombatAI.girth_of; the director) |
+| (in `xs_party.gd`) | the ferry and beasts | the lake ferry takes no beasts (a STAND-IN rule): give back the hired, stable the party's own (H), fetch them at that town later |
 
-No combat, morale or needs number of KPartyCombat was changed.
+No combat, morale or needs number of KPartyCombat was changed; a fight with no beast in it is fought as before (girth 0).
 
 ## Content gaps (for 09)
 
@@ -353,6 +361,45 @@ bounds every gain of a real fight by the registry's pace and catches the old rat
   place's fee and frees the place; n counts the prosthetic arms (`KCombatStats.PROSTHETIC_HP` ids in the record's
   `mods`), not a people's own parts. `KProgress.effective` = (skill + feats) x (1 + 0.10 x mods on it), never past 100;
   the fight reads it. The progress window (K) lists them and the next fee. `tests/mods_test.gd` 25/0.
-- Open: no fitter stands in the world yet (a cyber clinic, a flesh-shaper: the settlements' to place), and no purse is
-  the party's (no currency). `KMods.visible_looks(m)` gives the figure the visible mods' looks; the meshes are the
+- **The owner's ruling (2026-12-05):** a flesh-shaper is planned at **the Dalab mission in Thalaba**
+  (`settlements/thalaba/PLAN.md` section 3). Until then, a mod is bought **either with an exorbitant sum of money or with
+  Dagod's Tokens**, a pseudo-currency Dalab's representatives give for favours and quests. The prices and the token's
+  worth are the Sim master's numbers to set (`items.mods`); the purse is to carry `{units, dagod_tokens}`.
+- Open: no fitter stands in the world yet (the Thalaba flesh-shaper is planned; a cyber clinic has no place yet), and no
+  purse is the party's (no currency, no tokens yet). `KMods.visible_looks(m)` gives the figure the visible mods' looks; the meshes are the
   character-modelling side's (body mods in `core/charactermodels`), so nothing is drawn yet.
+
+## Riding (the owner, 2026-12-05)
+
+The owner's rulings: **a yak or a horse** (there are no riding spiders or flyers in Xanadu); **hired at a town's stable
+or bought with money or Dagod's Tokens**; **fought from the saddle**.
+
+- **`krator/party/kmount.gd`** (`KMount`): a beast is a fauna rig of `caravan_spawner.gd` (`fauna_rigged.glb`'s horse
+  and yak) made a fighter (`KCombatCreature.fauna`). **The rider stays the mover**: the party member walks the roads, the
+  march and the fight as before (KPartyMember, KCombatAI), at the beast's pace (`speed_now` reads it); the beast is placed
+  under her each frame (`follow`), its walk, trot or run by its speed over the ground. Her figure is raised to the saddle
+  (horse 1.36 m, yak 1.22 m) and plays `sit`; **`KCharFigure.seat_legs("sit")`** holds her hips and legs as the sit clip
+  has them whatever clip plays (a Godot-only hook, off unless asked: the thighs keep their way in the world as the clip
+  turns the hips), so she strikes, flinches and turns from the waist up. Unridden, a beast is led 2.4 m behind and 0.9 m
+  beside the one it belongs to.
+- **The sphere** (`xs_party.gd`, "riding"): **H** at a city, town, fort or arcology opens the stable: hire a horse or a
+  yak (no money yet: `hire_book` keeps species, town, from and to day, where it was given back, or that it was lost),
+  buy one from the purse (`{units, dagod_tokens}`, `items.mounts`; nothing fills the purse yet), give the hired back
+  (any town's stable), stable the party's own and fetch them at that town again. **M**: the selected (or the leader) up
+  into a near beast's saddle (her own first; within 8 m) or down. The world line says how many beasts and how many are
+  ridden. `travel_mps` gives a rider the beast's walk or run (R still toggles), her needs go at `travel.labour.mount`.
+  The ferry refuses a party with beasts (a stand-in rule).
+- **In a fight** (`KPartyCombat`, "riding beasts"): the beasts are enlisted on the party's side (`enlist_mount`), not
+  walked or struck with by their own heads, not counted as standing for the side (a fight ends when the riders are
+  down). A rider strikes from the saddle; foes on foot stand the beast's girth further off (horse 0.9, yak 1.0 m: KCombatAI
+  `girth_of`, added to the stand distance and to the exchange's distance), so no one stands inside the horse. A blow on a
+  ridden beast may reach its rider (the walker's open-seat odds); a rider struck down falls from the saddle; a beast
+  struck down throws its rider, who staggers and fights on on foot. After the fight a dead beast is gone (a hired one
+  marked `lost` in the book), the living let go and led or ridden on. A rider and her own beast are never eased apart.
+- `tests/mount_test.gd`: the beasts, the stable (hire, buy with tokens; negatives: an empty purse, no stable away from a
+  town), the saddle (raised, sat, legs held), the pace (run and walk, the beast under her, its gait, her labour), led and
+  remounted (negative: a beast 30 m off), a fight from the saddle (strikes with the legs held, the girth kept, a beast
+  struck down throwing its rider, a rider falling), the hired given back, the ferry's refusal.
+- Open: the beasts' own needs; mounts in a save; an astride clip and a shot of a rider on the GPU lane (the saddle
+  heights are from the rigs' sizes, not yet seen); a charge or a height bonus for a mounted strike (the Sim master's, if
+  wanted); the purse filled (trade, quests: Dagod's Tokens).

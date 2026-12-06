@@ -1,0 +1,1977 @@
+class_name MavsRefugeArchBuilder
+extends RefCounted
+## Builds all 79 Canopy Platforms, 82 Catenary Rope Bridges, 4 Helical Trunk Spirals,
+## 3 Working Multi-Stop Longcrawler Baobab Trunk Lifts (`AnimatableBody3D`), Hero Landmarks
+## (`Council Chamber`, `Mav's Crown` Rain Canopy, `The Silk Loft` Dye Works, `The Rookery`),
+## Tribal-Trademarked Walkable Deck Buildings, 8 Ground Precincts, 4 Seasonal `KCAMP` Clan Grounds,
+## and the Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`).
+
+var canopy_door_rig: Dictionary = {}
+var ground_br_city: Node3D = null
+var geomancer_oil_city: Node3D = null
+
+var lifts_runtime: Array[Dictionary] = []
+var _indoor_lights: Array[OmniLight3D] = []
+var _lantern_lights: Array[OmniLight3D] = []
+var _light_tick_acc: float = 99.0
+
+var stats: Dictionary = {
+	"platforms_built": 0,
+	"bridges_built": 0,
+	"spirals_built": 0,
+	"working_lifts": 0,
+	"deck_buildings": 0,
+	"lower_rooms": 0,
+	"ground_br_lots": 0,
+	"geomancer_lots": 0,
+	"doors_total": 0,
+}
+
+
+func build_all(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	canopy_root: Node3D,
+	outskirts_root: Node3D,
+	interiors_root: Node3D
+) -> void:
+	canopy_door_rig = KratorKitDoors.create_rig(canopy_root, "CanopyDoors")
+
+	_build_platforms_stairs_and_rooms(layout, mat_lib, interiors, canopy_root, interiors_root)
+	_build_rope_bridges(layout, mat_lib, canopy_root)
+	_build_spirals_and_working_lifts(layout, mat_lib, canopy_root)
+	_build_hero_landmarks(layout, mat_lib, interiors, canopy_root)
+	_build_ground_precincts_camps_and_oil_enclave(layout, mat_lib, interiors, outskirts_root, interiors_root)
+
+	interiors.furnish_roost_bays_and_courtyards(layout)
+	interiors.commit_batches(interiors_root)
+	KratorKitDoors.set_all_open(canopy_door_rig, 0.88, true)
+
+	var c_doors: int = (canopy_door_rig.get("doors", []) as Array).size()
+	var br_doors: int = 0
+	if ground_br_city != null and ground_br_city.has_meta("door_rig"):
+		br_doors = ((ground_br_city.get_meta("door_rig") as Dictionary).get("doors", []) as Array).size()
+	var oil_doors: int = 0
+	if geomancer_oil_city != null and geomancer_oil_city.has_meta("door_rig"):
+		oil_doors = ((geomancer_oil_city.get_meta("door_rig") as Dictionary).get("doors", []) as Array).size()
+	stats["doors_total"] = c_doors + br_doors + oil_doors
+
+
+func step_architecture(dt: float, cam_pos: Vector3, sun_alt_rad: float, time_sec: float, lighting_off: bool = false) -> void:
+	_step_working_lifts(dt)
+	KratorKitDoors.tick(canopy_door_rig, dt)
+	if ground_br_city != null and cam_pos.y < 110.0:
+		KratorMultikitCity.update_doors(ground_br_city, dt)
+	if geomancer_oil_city != null and Vector2(cam_pos.x + 1060.0, cam_pos.z + 110.0).length() < 260.0:
+		KratorMultikitCity.update_doors(geomancer_oil_city, dt)
+
+	_light_tick_acc += dt
+	if _light_tick_acc < 0.12:
+		return
+	_light_tick_acc = 0.0
+
+	if ground_br_city != null and cam_pos.y < 160.0:
+		var br_mode: String = KratorKitLighting.MODE_OFF if lighting_off else KratorKitLighting.MODE_TRADITIONAL
+		KratorMultikitCity.update_lighting(ground_br_city, cam_pos, sun_alt_rad, br_mode, time_sec)
+	if geomancer_oil_city != null and Vector2(cam_pos.x + 1060.0, cam_pos.z + 110.0).length() < 480.0:
+		var oil_mode: String = KratorKitLighting.MODE_OFF if lighting_off else KratorKitLighting.MODE_ELECTRIFIED
+		KratorMultikitCity.update_lighting(geomancer_oil_city, cam_pos, sun_alt_rad, oil_mode, time_sec)
+
+	# Distance-culled canopy interior & dusk lantern lights (`< 16` active OmniLights at any pose for 60+ FPS!)
+	var night_k: float = 0.0 if lighting_off else clampf((0.25 - sun_alt_rad) / 0.35, 0.0, 1.0)
+	for ol: OmniLight3D in _indoor_lights:
+		if not is_instance_valid(ol):
+			continue
+		var d: float = ol.global_position.distance_to(cam_pos)
+		var vis: bool = (not lighting_off) and d < 92.0
+		ol.visible = vis
+		if vis:
+			var fade: float = 1.0 - clampf((d - 64.0) / 28.0, 0.0, 1.0)
+			ol.light_energy = float(ol.get_meta("base_energy", 1.15)) * fade
+
+	for ll: OmniLight3D in _lantern_lights:
+		if not is_instance_valid(ll):
+			continue
+		var d2: float = ll.global_position.distance_to(cam_pos)
+		var vis2: bool = (night_k > 0.04) and d2 < 125.0
+		ll.visible = vis2
+		if vis2:
+			var fade2: float = (1.0 - clampf((d2 - 85.0) / 40.0, 0.0, 1.0)) * night_k
+			ll.light_energy = float(ll.get_meta("base_energy", 1.25)) * fade2
+
+
+func try_interact_lift_or_door(world_pos: Vector3) -> String:
+	# 1. Check nearby working Baobab Trunk Lift stops (`[E]` summons lift or advances to next stop!)
+	for lf_r: Dictionary in lifts_runtime:
+		var lx: float = float(lf_r["x"])
+		var lz: float = float(lf_r["z"])
+		if Vector2(world_pos.x - lx, world_pos.z - lz).length() < 11.5:
+			var stops: Array = lf_r["stops"]
+			var best_si: int = 0
+			var best_dy: float = 1e9
+			for si: int in range(stops.size()):
+				var sy: float = float((stops[si] as Dictionary)["y"])
+				var dy: float = absf(world_pos.y - sy)
+				if dy < best_dy:
+					best_dy = dy
+					best_si = si
+			var cur_y: float = float(lf_r["cur_y"])
+			var target_si: int = best_si
+			if absf(cur_y - float((stops[best_si] as Dictionary)["y"])) < 1.2:
+				target_si = (best_si + 1) % stops.size()
+			lf_r["target_idx"] = target_si
+			lf_r["state"] = "moving"
+			var st_lbl: String = str((stops[target_si] as Dictionary)["label"])
+			return "%s -> %s" % [str(lf_r["name"]), st_lbl]
+
+	# 2. Check nearby swinging doors (`canopy_door_rig`, `ground_br_city`, `geomancer_oil_city`)
+	var rigs: Array[Dictionary] = [canopy_door_rig]
+	if ground_br_city != null and ground_br_city.has_meta("door_rig"):
+		rigs.append(ground_br_city.get_meta("door_rig") as Dictionary)
+	if geomancer_oil_city != null and geomancer_oil_city.has_meta("door_rig"):
+		rigs.append(geomancer_oil_city.get_meta("door_rig") as Dictionary)
+	for rg: Dictionary in rigs:
+		var toggled: Dictionary = KratorKitDoors.toggle_nearest(rg, world_pos, 4.2)
+		if not toggled.is_empty():
+			return "Toggled door"
+	return ""
+
+
+# ---------------------------------------------------------------------------
+# 1. All 79 Canopy Platforms, Radial Stairs, Lower Galleries/Rooms & Deck Lots
+# ---------------------------------------------------------------------------
+static func _sector_in_stairwell(p: Dictionary, k: int, a_mid: float, r_in: float, r_out: float) -> bool:
+	var levels: Array = p["levels"]
+	if k >= levels.size() - 1:
+		return false
+	for bv: Variant in p["bays"]:
+		var st: Dictionary = MavsRefugeLayout.stair_of(p, float((bv as Dictionary)["ang"]), k)
+		var sc: float = 0.5 * (float(st["angA"]) + float(st["angB"]))
+		var half_a: float = 0.5 * absf(float(st["angB"]) - float(st["angA"])) + 0.012
+		if MavsRefugeLayout.ang_dist(a_mid, sc) < half_a:
+			if r_out > float(st["rBot"]) + 0.15 and r_in < float(st["rTop"]) - 0.15:
+				return true
+	return false
+
+
+func _build_platforms_stairs_and_rooms(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	canopy_root: Node3D,
+	interiors_root: Node3D
+) -> void:
+	var deck_st := SurfaceTool.new()
+	deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var trim_st := SurfaceTool.new()
+	trim_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rope_st := SurfaceTool.new()
+	rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wall_st := SurfaceTool.new()
+	wall_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var web_st := SurfaceTool.new()
+	web_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var warm_lan_st := SurfaceTool.new()
+	warm_lan_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cool_lan_st := SurfaceTool.new()
+	cool_lan_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var roof_sts: Dictionary = {}   # mat_key -> SurfaceTool
+	var accent_sts: Dictionary = {} # mat_key -> SurfaceTool
+	var banner_sts: Dictionary = {} # mat_key -> SurfaceTool
+
+	var col_sb := StaticBody3D.new()
+	col_sb.name = "CanopyPlatformsBody"
+	canopy_root.add_child(col_sb)
+
+	var col_deck_tris := SurfaceTool.new()
+	col_deck_tris.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var lights_grp := Node3D.new()
+	lights_grp.name = "CanopyLights"
+	canopy_root.add_child(lights_grp)
+
+	var plaques_grp := Node3D.new()
+	plaques_grp.name = "CanopyTlaaiPlaques"
+	canopy_root.add_child(plaques_grp)
+
+	for p: Dictionary in layout.plats:
+		var is_main: bool = bool(p.get("main", false))
+		var is_council: bool = str(p["kind"]) == "council"
+		var n_seg: int = 72 if is_main else (36 if is_council else 24)
+		var levels: Array = p["levels"]
+		var tribe_k: String = str(p.get("tribe", "quetzal"))
+		var tm: Dictionary = MavsRefugeLayout.TRIBAL_TRADEMARKS.get(tribe_k, MavsRefugeLayout.TRIBAL_TRADEMARKS["quetzal"])
+		var cool_lantern: bool = bool(tm.get("lantern_cool", false))
+		var lan_st: SurfaceTool = cool_lan_st if cool_lantern else warm_lan_st
+
+		for k: int in range(levels.size()):
+			var lv: Dictionary = levels[k]
+			var y_top: float = float(lv["y"])
+			var y_bot: float = y_top - MavsRefugeLayout.SLAB
+			var r_out: float = float(lv["Rout"])
+			var r_in: float = float(p.get("holeR", lv["Rin"])) if (is_council and k == 0) else float(lv["Rin"])
+			r_in = maxf(0.8, r_in)
+
+			# Split radius into 3 concentric bands `[r_in .. r_b0 .. r_t0 .. r_out]` so stairwells punch cleanly!
+			var r_bands: Array[float] = [r_in, r_out]
+			if k < levels.size() - 1 and not (p["bays"] as Array).is_empty():
+				var st_ref: Dictionary = MavsRefugeLayout.stair_of(p, float(((p["bays"] as Array)[0] as Dictionary)["ang"]), k)
+				var sb_r: float = clampf(float(st_ref["rBot"]), r_in + 0.5, r_out - 1.0)
+				var st_r: float = clampf(float(st_ref["rTop"]), sb_r + 0.5, r_out - 0.5)
+				r_bands = [r_in, sb_r, st_r, r_out]
+
+			for s_i: int in range(n_seg):
+				var a0: float = float(s_i) / float(n_seg) * TAU
+				var a1: float = float(s_i + 1) / float(n_seg) * TAU
+				var a_mid: float = 0.5 * (a0 + a1)
+
+				for bi_r: int in range(r_bands.size() - 1):
+					var rb0: float = r_bands[bi_r]
+					var rb1: float = r_bands[bi_r + 1]
+					if rb1 - rb0 < 0.15:
+						continue
+					if _sector_in_stairwell(p, k, a_mid, rb0, rb1):
+						continue
+
+					var p00_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb0, a0)
+					var p10_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb1, a0)
+					var p11_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb1, a1)
+					var p01_2: Vector2 = MavsRefugeLayout.plat_xz(p, rb0, a1)
+
+					var t00 := Vector3(p00_2.x, y_top, p00_2.y)
+					var t10 := Vector3(p10_2.x, y_top, p10_2.y)
+					var t11 := Vector3(p11_2.x, y_top, p11_2.y)
+					var t01 := Vector3(p01_2.x, y_top, p01_2.y)
+					MavsRefugeTerrainTrees._emit_quad_outward(deck_st, t00, Vector3.UP, p00_2 * 0.25, t10, Vector3.UP, p10_2 * 0.25, t11, Vector3.UP, p11_2 * 0.25, t01, Vector3.UP, p01_2 * 0.25)
+					MavsRefugeTerrainTrees._emit_quad_outward(col_deck_tris, t00, Vector3.UP, Vector2.ZERO, t10, Vector3.UP, Vector2.ZERO, t11, Vector3.UP, Vector2.ZERO, t01, Vector3.UP, Vector2.ZERO)
+
+					var b00 := Vector3(p00_2.x, y_bot, p00_2.y)
+					var b10 := Vector3(p10_2.x, y_bot, p10_2.y)
+					var b11 := Vector3(p11_2.x, y_bot, p11_2.y)
+					var b01 := Vector3(p01_2.x, y_bot, p01_2.y)
+					MavsRefugeTerrainTrees._emit_quad_outward(trim_st, b00, Vector3.DOWN, p00_2 * 0.25, b01, Vector3.DOWN, p01_2 * 0.25, b11, Vector3.DOWN, p11_2 * 0.25, b10, Vector3.DOWN, p10_2 * 0.25)
+
+				# Outer rim fascia & perimeter safety posts/ropes (skipping bridgeheads & roost bays!)
+				var rim0_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a0)
+				var rim1_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a1)
+				var out_n2: Vector2 = MavsRefugeLayout.plat_out_dir(p, a_mid)
+				var out_n3 := Vector3(out_n2.x, 0.0, out_n2.y)
+				MavsRefugeTerrainTrees._emit_quad_outward(
+					trim_st,
+					Vector3(rim0_2.x, y_bot, rim0_2.y), out_n3, Vector2(0.0, 0.0),
+					Vector3(rim1_2.x, y_bot, rim1_2.y), out_n3, Vector2(1.0, 0.0),
+					Vector3(rim1_2.x, y_top, rim1_2.y), out_n3, Vector2(1.0, 0.4),
+					Vector3(rim0_2.x, y_top, rim0_2.y), out_n3, Vector2(0.0, 0.4)
+				)
+
+				var is_roost_lvl: bool = str(lv["kind"]) in ["roost", "hangar"]
+				var open_rim: bool = is_roost_lvl
+				if k == 0:
+					for hv: Variant in p["heads"]:
+						var hd: Dictionary = hv
+						if MavsRefugeLayout.ang_dist(a_mid, float(hd["ang"])) < (float(hd["w"]) * 0.5 + 1.2) / r_out:
+							open_rim = true
+							break
+					if is_main and p.has("spiral_id") and str(p["kind"]) == "gate":
+						for lf: Dictionary in layout.lifts:
+							if int(lf["plat_id"]) == int(p["id"]) and MavsRefugeLayout.ang_dist(a_mid, float(lf["a"])) < 4.2 / r_out:
+								open_rim = true
+								break
+				if not open_rim:
+					var r_rail0: Vector2 = MavsRefugeLayout.plat_xz(p, r_out - 0.18, a0)
+					var r_rail1: Vector2 = MavsRefugeLayout.plat_xz(p, r_out - 0.18, a1)
+					var seg_v := Vector3(r_rail1.x - r_rail0.x, 0.0, r_rail1.y - r_rail0.y)
+					var seg_l: float = seg_v.length()
+					if seg_l > 0.1:
+						var seg_d: Vector3 = seg_v / seg_l
+						var mid_r := Vector3(0.5 * (r_rail0.x + r_rail1.x), y_top, 0.5 * (r_rail0.y + r_rail1.y))
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(r_rail0.x, y_top + 0.55, r_rail0.y), Vector3.UP, out_n3, 1.15, 0.14, 0.14)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, mid_r + Vector3(0.0, 1.02, 0.0), seg_d, out_n3, seg_l, 0.07, 0.07)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, mid_r + Vector3(0.0, 0.56, 0.0), seg_d, out_n3, seg_l, 0.05, 0.05)
+
+						# Dusk perimeter lanterns every ~8th post on deck & lower galleries
+						if s_i % (6 if is_main else 8) == 0:
+							var lpos := Vector3(r_rail0.x, y_top + 1.32, r_rail0.y)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, lpos + Vector3(0.0, 0.25, 0.0), Vector3.UP, out_n3, 0.55, 0.10, 0.10)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, lpos + Vector3(0.0, 0.42, 0.0), Vector3.UP, out_n3, 0.32, 0.24, 0.24)
+							if is_main and k == 0 and (s_i % 18 == 0):
+								_spawn_lantern_omni(lights_grp, lpos + Vector3(0.0, 0.45, 0.0), cool_lantern, 1.35, 22.0)
+
+				# Gallery vertical timber support columns between levels (`k >= 1`)
+				if k >= 1 and (s_i % (2 if is_main else 3) == 0):
+					var post_xz: Vector2 = MavsRefugeLayout.plat_xz(p, r_out - 0.35, a0)
+					var h_lv: float = float(lv["H"])
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(post_xz.x, y_top + h_lv * 0.5, post_xz.y), Vector3.UP, out_n3, h_lv, 0.28, 0.28)
+
+		# Diagonal under-platform timber struts bracing bottom slab into the hypertree trunk!
+		if is_main or is_council:
+			var tr: Dictionary = layout.trees[int(p["tree_id"])]
+			var y_bot_all: float = float(p["yBottom"])
+			var r_bot_out: float = float((levels[levels.size() - 1] as Dictionary)["Rout"]) * 0.88
+			var n_struts: int = 16 if is_main else 10
+			for st_i: int in range(n_struts):
+				var sa: float = float(st_i) / float(n_struts) * TAU
+				var y_foot: float = y_bot_all - (22.0 if is_main else 14.0)
+				var r_tr: float = MavsRefugeLayout.trunk_r(tr, y_foot) - 0.3
+				var pa_s := Vector3(float(tr["x"]) + cos(sa) * r_tr, y_foot, float(tr["z"]) + sin(sa) * r_tr)
+				var pb_xz: Vector2 = MavsRefugeLayout.plat_xz(p, r_bot_out, sa)
+				var pb_s := Vector3(pb_xz.x, y_bot_all + 0.1, pb_xz.y)
+				var sv: Vector3 = pb_s - pa_s
+				var slen: float = sv.length()
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (pa_s + pb_s) * 0.5, sv / maxf(0.1, slen), Vector3(-sin(sa), 0.0, cos(sa)), slen, 0.55, 0.55)
+		elif p.has("sup_pts"):
+			# Overhead bough suspension hawsers for hanging satellites
+			var spts: Array = p["sup_pts"]
+			for sp_i: int in range(spts.size()):
+				var top_p: Vector3 = spts[sp_i]
+				for side_k: float in [-0.75, 0.75]:
+					var rim_a: float = float(sp_i) * PI + side_k
+					var rxz: Vector2 = MavsRefugeLayout.plat_xz(p, float(p["R"]) - 0.5, rim_a)
+					var bot_p := Vector3(rxz.x, float(p["y"]), rxz.y)
+					var hv: Vector3 = top_p - bot_p
+					var hlen: float = hv.length()
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (bot_p + top_p) * 0.5, hv / maxf(0.1, hlen), Vector3.RIGHT, hlen, 0.12, 0.12)
+
+		# Radial Stair Flights connecting every level `k -> k+1` (`BoxShape3D` smooth ramp collider + stepped visual!)
+		for bv: Variant in p["bays"]:
+			var b_ang: float = float((bv as Dictionary)["ang"])
+			for k_s: int in range(levels.size() - 1):
+				var st_d: Dictionary = MavsRefugeLayout.stair_of(p, b_ang, k_s)
+				var a_st: float = 0.5 * (float(st_d["angA"]) + float(st_d["angB"]))
+				var w_st: float = MavsRefugeLayout.lane_w_of(p)
+				var top_xz: Vector2 = MavsRefugeLayout.plat_xz(p, float(st_d["rTop"]), a_st)
+				var bot_xz: Vector2 = MavsRefugeLayout.plat_xz(p, float(st_d["rBot"]), a_st)
+				var p_top := Vector3(top_xz.x, float(st_d["yTop"]), top_xz.y)
+				var p_bot := Vector3(bot_xz.x, float(st_d["yBot"]), bot_xz.y)
+				var sv_st: Vector3 = p_top - p_bot
+				var slen_st: float = sv_st.length()
+				var tan_v := Vector3(-sin(a_st), 0.0, cos(a_st))
+
+				# Smooth kinematic ramp collider + stringers + 14 treads
+				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, (p_bot + p_top) * 0.5 - Vector3(0.0, 0.14, 0.0), sv_st / maxf(0.1, slen_st), tan_v, slen_st + 0.4, 0.28, w_st)
+				var n_treads: int = maxi(8, int(roundf(float(st_d["rise"]) / 0.28)))
+				for ti: int in range(n_treads):
+					var ut: float = (float(ti) + 0.5) / float(n_treads)
+					var tp: Vector3 = p_bot.lerp(p_top, ut) - Vector3(0.0, 0.08, 0.0)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, tp, Vector3(cos(a_st), 0.0, sin(a_st)), tan_v, float(st_d["run"]) / float(n_treads) + 0.08, 0.14, w_st)
+				for sg_s: float in [-1.0, 1.0]:
+					var str_off: Vector3 = tan_v * (sg_s * (w_st * 0.5 + 0.08))
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (p_bot + p_top) * 0.5 + str_off, sv_st / maxf(0.1, slen_st), tan_v, slen_st, 0.26, 0.12)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (p_bot + p_top) * 0.5 + str_off + Vector3(0.0, 0.92, 0.0), sv_st / maxf(0.1, slen_st), tan_v, slen_st, 0.06, 0.06)
+
+		# Deck Slot Walkable Tribal Buildings (`mp["slots"]`)
+		for slot_v: Variant in p["slots"]:
+			_build_deck_slot_building(p, slot_v as Dictionary, mat_lib, interiors, wall_st, trim_st, roof_sts, accent_sts, banner_sts, lan_st, col_sb, lights_grp, plaques_grp, interiors_root)
+			stats["deck_buildings"] = int(stats["deck_buildings"]) + 1
+
+		# Lower-Level Rooms (`mp["rooms"]`: Apartments, Communal Kitchens, Storehouses, Workshops, Spider Webs, Roosts)
+		for rm_v: Variant in p["rooms"]:
+			_build_lower_room_enclosure(p, rm_v as Dictionary, mat_lib, interiors, wall_st, trim_st, web_st, col_sb, lights_grp, interiors_root)
+			stats["lower_rooms"] = int(stats["lower_rooms"]) + 1
+
+		# Satellite Huts & Raised Bough-Farms
+		if not is_main and not is_council:
+			_build_satellite_features(p, mat_lib, interiors, wall_st, trim_st, roof_sts, col_sb, interiors_root)
+
+		stats["platforms_built"] = int(stats["platforms_built"]) + 1
+
+	# Roost Landing Lips, Under-Lip Cantilever Struts, Perch T-Bars, A-Frame Hoists & Hangar Curtains (`56-levels.js:414-468`!)
+	for rst_i: int in range(layout.roosts.size()):
+		var rst: Dictionary = layout.roosts[rst_i]
+		var lpos := Vector3(float(rst["x"]), float(rst["y"]) - 0.12, float(rst["z"]))
+		var out_v := Vector3(float(rst["ox"]), 0.0, float(rst["oz"])).normalized()
+		var side_r := Vector3(-out_v.z, 0.0, out_v.x)
+		var lip_l: float = float(rst["lip_l"])
+		var is_big_lip: bool = bool(rst["big"])
+		var lip_w: float = 4.6 if is_big_lip else 3.0
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, lpos + out_v * (lip_l * 0.5), out_v, side_r, lip_l, 0.26, lip_w)
+		# Twin under-lip cantilever stringers & diagonal knee-brace strut back into the gallery floor below (`56-levels.js:418-419`)
+		for sg_b: float in [-1.0, 1.0]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, lpos + out_v * (lip_l * 0.35) + side_r * (sg_b * lip_w * 0.36) - Vector3(0.0, 0.26, 0.0), out_v, side_r, lip_l + 1.4, 0.28, 0.28)
+		var k_bot: Vector3 = lpos - out_v * 0.35 - Vector3(0.0, 2.55, 0.0)
+		var k_top: Vector3 = lpos + out_v * (lip_l - 0.35) - Vector3(0.0, 0.28, 0.0)
+		var kv: Vector3 = k_top - k_bot
+		var kl: float = kv.length()
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (k_bot + k_top) * 0.5, kv / maxf(0.1, kl), side_r, kl, 0.28, 0.28)
+		# Elevated Perch Bar on twin posts at the outer lip (`br_h_perch_bar`, `56-levels.js:420`)
+		var perch_c: Vector3 = lpos + out_v * (lip_l - 0.22)
+		for sg_p: float in [-1.0, 1.0]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, perch_c + side_r * (sg_p * lip_w * 0.42) + Vector3(0.0, 0.58, 0.0), Vector3.UP, side_r, 1.05, 0.18, 0.18)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, perch_c + Vector3(0.0, 1.08, 0.0), side_r, out_v, lip_w + 0.55, 0.24, 0.24)
+		# Overhead hoist jib & tackle on big hangar bays + water/fodder trough inside bay (`56-levels.js:435, 453-455`)
+		var in_bay: Vector3 = lpos - out_v * 4.2 + side_r * (2.6 if rst_i % 2 == 0 else -2.6)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, in_bay + Vector3(0.0, 0.45, 0.0), side_r, out_v, 2.2, 0.68, 0.85)
+		if is_big_lip:
+			var h_beam_y: float = float(rst["y"]) + float(rst.get("H", 6.5)) - 0.65
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lpos.x, h_beam_y, lpos.z) + out_v * (lip_l * 0.25), out_v, side_r, lip_l * 0.9 + 1.4, 0.36, 0.36)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lpos.x, h_beam_y - 1.5, lpos.z) + out_v * (lip_l * 0.55), Vector3.UP, side_r, 2.8, 0.05, 0.05)
+
+	# Great Half-Furled Colorful Bay Curtains & Perch Rails along Roost / Hangar Galleries (`56-levels.js:459-468, 552-558`)
+	var curtain_mats: Array[String] = ["banner_wingclaw", "banner_quetzal", "banner_dragonfly", "banner_raptor", "banner_staghorn"]
+	for p_hc: Dictionary in layout.plats:
+		var is_main_hc: bool = bool(p_hc.get("main", false))
+		var lv_arr: Array = p_hc["levels"]
+		for k_hc: int in range(1, lv_arr.size()):
+			var lv_hc: Dictionary = lv_arr[k_hc]
+			var lkind_hc: String = str(lv_hc["kind"])
+			if lkind_hc not in ["roost", "hangar"]:
+				continue
+			var r_hc: float = float(lv_hc["Rout"]) - 0.10
+			var y_hc: float = float(lv_hc["y"])
+			var h_hc: float = float(lv_hc["H"])
+			var n_posts_hc: int = 36 if is_main_hc else 16
+			for pi_hc: int in range(n_posts_hc):
+				var a0_h: float = (float(pi_hc) + 0.5) / float(n_posts_hc) * TAU
+				var a1_h: float = (float(pi_hc) + 1.5) / float(n_posts_hc) * TAU
+				var amid_h: float = 0.5 * (a0_h + a1_h)
+				var near_lip: bool = false
+				for ro_chk: Dictionary in layout.roosts:
+					if int(ro_chk["plat_id"]) == int(p_hc["id"]) and int(ro_chk.get("lvl", -1)) == k_hc:
+						if MavsRefugeLayout.ang_dist(float(ro_chk["ang"]), amid_h) * r_hc < 3.4:
+							near_lip = true
+							break
+				var q0_h: Vector2 = MavsRefugeLayout.plat_xz(p_hc, r_hc, a0_h)
+				var q1_h: Vector2 = MavsRefugeLayout.plat_xz(p_hc, r_hc, a1_h)
+				var span_h := Vector3(q1_h.x - q0_h.x, 0.0, q1_h.y - q0_h.y)
+				var w_h: float = span_h.length()
+				if w_h < 0.8:
+					continue
+				var dir_h: Vector3 = span_h / w_h
+				var out_h := Vector3(dir_h.z, 0.0, -dir_h.x)
+				if not near_lip:
+					# Timber perch rail between posts (`56-levels.js:558`)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(0.5 * (q0_h.x + q1_h.x), y_hc + 1.18, 0.5 * (q0_h.y + q1_h.y)), dir_h, out_h, w_h - 0.25, 0.14, 0.14)
+				if is_main_hc and (pi_hc % 3 != 1):
+					var drop_h: float = 1.65 if near_lip else lerpf(2.35, minf(4.25, h_hc - 1.15), MavsRefugeLayout.hash2_i(int(p_hc["id"]) * 43 + pi_hc, 511))
+					var cm_key: String = curtain_mats[(int(p_hc["id"]) + pi_hc) % curtain_mats.size()]
+					if not banner_sts.has(cm_key):
+						var bst_new := SurfaceTool.new(); bst_new.begin(Mesh.PRIMITIVE_TRIANGLES); banner_sts[cm_key] = bst_new
+					var bst_c: SurfaceTool = banner_sts[cm_key]
+					var mid_c := Vector3(0.5 * (q0_h.x + q1_h.x), y_hc + h_hc - 0.18 - drop_h * 0.5, 0.5 * (q0_h.y + q1_h.y))
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(bst_c, mid_c, dir_h, out_h, w_h - 0.35, drop_h, 0.06)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, mid_c - Vector3(0.0, drop_h * 0.5, 0.0), dir_h, out_h, w_h - 0.28, 0.15, 0.15)
+
+	# Commit batched canopy structural meshes
+	_commit_st(canopy_root, "CanopyPlankDecks", deck_st, mat_lib.get_mat("plank"), 1)
+	_commit_st(canopy_root, "CanopyTimberFraming", trim_st, mat_lib.get_mat("timber_dark"), 3)
+	_commit_st(canopy_root, "CanopyRopeRailings", rope_st, mat_lib.get_mat("rope"), 1)
+	_commit_st(canopy_root, "CanopyCaneWalls", wall_st, mat_lib.get_mat("wall_cane"), 3)
+	_commit_st(canopy_root, "SilkLoftWebCurtains", web_st, mat_lib.get_mat("spider_web"), 3, false)
+	_commit_st(canopy_root, "CanopyWarmLanterns", warm_lan_st, mat_lib.get_mat("lantern_warm"), 3, false)
+	_commit_st(canopy_root, "CanopyCoolGlowLanterns", cool_lan_st, mat_lib.get_mat("lantern_cool"), 3, false)
+
+	for rk_v: Variant in roof_sts.keys():
+		var rk: String = str(rk_v)
+		_commit_st(canopy_root, "CanopyRoofs_" + rk, roof_sts[rk] as SurfaceTool, mat_lib.get_mat(rk), 1, true, true)
+	for ak_v: Variant in accent_sts.keys():
+		var ak: String = str(ak_v)
+		_commit_st(canopy_root, "CanopyTribalTrim_" + ak, accent_sts[ak] as SurfaceTool, mat_lib.get_mat(ak), 3)
+	for bk_v: Variant in banner_sts.keys():
+		var bk: String = str(bk_v)
+		_commit_st(canopy_root, "CanopyTribalBanners_" + bk, banner_sts[bk] as SurfaceTool, mat_lib.get_mat(bk), 1, false)
+
+	# Commit unified platform deck trimesh collider (`backface_collision = true`)
+	var deck_col_mesh: ArrayMesh = col_deck_tris.commit()
+	if deck_col_mesh.get_surface_count() > 0:
+		var d_cs := CollisionShape3D.new()
+		var d_tri := deck_col_mesh.create_trimesh_shape()
+		d_tri.backface_collision = true
+		d_cs.shape = d_tri
+		col_sb.add_child(d_cs)
+
+
+func _build_deck_slot_building(
+	p: Dictionary,
+	slot: Dictionary,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	wall_st: SurfaceTool,
+	trim_st: SurfaceTool,
+	roof_sts: Dictionary,
+	accent_sts: Dictionary,
+	banner_sts: Dictionary,
+	lan_st: SurfaceTool,
+	col_sb: StaticBody3D,
+	lights_grp: Node3D,
+	plaques_grp: Node3D,
+	interiors_root: Node3D
+) -> void:
+	var a0: float = float(slot["a0"])
+	var a1: float = float(slot["a1"])
+	var am: float = 0.5 * (a0 + a1)
+	var r0: float = float(slot["r0"])
+	var r1: float = float(slot["r1"])
+	var rm: float = 0.5 * (r0 + r1)
+	var xz: Vector2 = MavsRefugeLayout.plat_xz(p, rm, am)
+	var out_d: Vector2 = MavsRefugeLayout.plat_out_dir(p, am)
+	var fwd := Vector3(out_d.x, 0.0, out_d.y)
+	var right_v := Vector3(out_d.y, 0.0, -out_d.x)
+	var yaw: float = atan2(fwd.x, fwd.z)
+
+	var w: float = clampf((a1 - a0) * rm * 0.88, 6.8, 15.5)
+	var d: float = clampf((r1 - r0) * 0.88, 6.4, 14.5)
+	var floors: int = int(slot.get("floors", 1))
+	var h: float = 3.85 * float(floors)
+	var y0: float = float(slot["y"])
+	var cpos := Vector3(xz.x, y0, xz.y)
+
+	var tribe_k: String = str(slot.get("tribe", "quetzal"))
+	var tm: Dictionary = MavsRefugeLayout.TRIBAL_TRADEMARKS.get(tribe_k, MavsRefugeLayout.TRIBAL_TRADEMARKS["quetzal"])
+	var rmat_k: String = str(tm["roof_mat"])
+	var amat_k: String = str(tm["accent_mat"])
+	var bmat_k: String = str(tm["banner_mat"])
+	var cool_l: bool = bool(tm["lantern_cool"])
+
+	if not roof_sts.has(rmat_k):
+		var rst := SurfaceTool.new(); rst.begin(Mesh.PRIMITIVE_TRIANGLES); roof_sts[rmat_k] = rst
+	if not accent_sts.has(amat_k):
+		var ast := SurfaceTool.new(); ast.begin(Mesh.PRIMITIVE_TRIANGLES); accent_sts[amat_k] = ast
+	if not banner_sts.has(bmat_k):
+		var bst := SurfaceTool.new(); bst.begin(Mesh.PRIMITIVE_TRIANGLES); banner_sts[bmat_k] = bst
+
+	var rst_c: SurfaceTool = roof_sts[rmat_k]
+	var ast_c: SurfaceTool = accent_sts[amat_k]
+	var bst_c: SurfaceTool = banner_sts[bmat_k]
+
+	var wt: float = 0.24
+	var door_w: float = 1.65
+	var door_h: float = 2.55
+
+	# Back wall (`-fwd`), Left & Right walls (`±right_v`), and Front wall (`+fwd`) split around doorway!
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos - fwd * (d * 0.5) + Vector3(0.0, h * 0.5, 0.0), right_v, fwd, w, h, wt)
+	MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos - fwd * (d * 0.5) + Vector3(0.0, h * 0.5, 0.0), right_v, fwd, w, h, wt)
+	for sx: float in [-1.0, 1.0]:
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos + right_v * (sx * w * 0.5) + Vector3(0.0, h * 0.5, 0.0), fwd, right_v, d, h, wt)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos + right_v * (sx * w * 0.5) + Vector3(0.0, h * 0.5, 0.0), fwd, right_v, d, h, wt)
+
+	var leaf_side_w: float = (w - door_w) * 0.5
+	for sx2: float in [-1.0, 1.0]:
+		var f_off: Vector3 = cpos + fwd * (d * 0.5) + right_v * (sx2 * (door_w * 0.5 + leaf_side_w * 0.5))
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, f_off + Vector3(0.0, h * 0.5, 0.0), right_v, fwd, leaf_side_w, h, wt)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, f_off + Vector3(0.0, h * 0.5, 0.0), right_v, fwd, leaf_side_w, h, wt)
+	var lintel_h: float = h - door_h
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos + fwd * (d * 0.5) + Vector3(0.0, door_h + lintel_h * 0.5, 0.0), right_v, fwd, door_w, lintel_h, wt)
+
+	# Corner ironwood posts + Tribal Trademark carved fascia band + 2nd-storey balcony floor if `floors >= 2`
+	for cx_s: float in [-1.0, 1.0]:
+		for cz_s: float in [-1.0, 1.0]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, cpos + right_v * (cx_s * w * 0.5) + fwd * (cz_s * d * 0.5) + Vector3(0.0, h * 0.5, 0.0), Vector3.UP, right_v, h + 0.2, 0.32, 0.32)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(ast_c, cpos + fwd * (d * 0.5 + 0.06) + Vector3(0.0, h - 0.28, 0.0), right_v, fwd, w + 0.35, 0.34, 0.14)
+
+	if floors >= 2:
+		# Mezzanine floor slab (`y0 + 3.85 m`) + interior timber stair along side wall!
+		var mez_d: float = d * 0.58
+		var mez_c: Vector3 = cpos - fwd * (d * 0.5 - mez_d * 0.5) + Vector3(0.0, 3.80, 0.0)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, mez_c, right_v, fwd, w - 0.3, 0.20, mez_d)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, mez_c, right_v, fwd, w - 0.3, 0.22, mez_d)
+		var st_a: Vector3 = cpos + right_v * (w * 0.5 - 0.85) + fwd * (d * 0.35)
+		var st_b: Vector3 = cpos + right_v * (w * 0.5 - 0.85) - fwd * (d * 0.08) + Vector3(0.0, 3.85, 0.0)
+		var st_v: Vector3 = st_b - st_a
+		var st_l: float = st_v.length()
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (st_a + st_b) * 0.5, st_v / maxf(0.1, st_l), right_v, st_l, 0.22, 1.15)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, (st_a + st_b) * 0.5, st_v / maxf(0.1, st_l), right_v, st_l, 0.24, 1.15)
+
+	# Pitched overhanging Beast Rider gable roof (`SHADOW_CASTING_SETTING_DOUBLE_SIDED` blocks sun indoors!)
+	var roof_rise: float = 2.35
+	var half_span: float = w * 0.5 + 0.95
+	var slope_l: float = Vector2(half_span, roof_rise).length()
+	for sg_r: float in [-1.0, 1.0]:
+		var slope_dir: Vector3 = (right_v * (sg_r * half_span) - Vector3(0.0, roof_rise, 0.0)).normalized()
+		var r_mid: Vector3 = cpos + Vector3(0.0, h + roof_rise * 0.5, 0.0) + right_v * (sg_r * half_span * 0.5)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rst_c, r_mid, slope_dir, fwd, slope_l, 0.18, d + 1.65)
+	# Ridge crest beam + hanging tribal banner + front doorway lantern
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(ast_c, cpos + Vector3(0.0, h + roof_rise + 0.12, 0.0), fwd, right_v, d + 2.1, 0.26, 0.26)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(bst_c, cpos + fwd * (d * 0.5 + 0.35) + right_v * (door_w * 0.85) + Vector3(0.0, h * 0.58, 0.0), Vector3.UP, right_v, 2.25, 0.72, 0.04)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, cpos + fwd * (d * 0.5 + 0.38) - right_v * (door_w * 0.75) + Vector3(0.0, door_h - 0.15, 0.0), Vector3.UP, right_v, 0.34, 0.24, 0.24)
+
+	# Swinging `KDoor` front door (`open = 0.82` by default so interiors & sim residents walk smoothly!)
+	var lot_xf := Transform3D(Basis(Vector3.UP, yaw), cpos)
+	KratorKitDoors.add_building_doors(canopy_door_rig, {
+		"id": str(slot["id"]),
+		"kit_id": "longsong",
+		"piece_key": str(slot["kind"]),
+		"building_name": str(slot["kind"]),
+		"transform": lot_xf,
+		"lighting": {
+			"portals": [{
+				"id": str(slot["id"]) + ".fd0",
+				"pos": [0.0, 0.0, d * 0.5],
+				"yaw": 0.0,
+				"w": door_w,
+				"h": door_h,
+				"t": 0.07,
+				"doorKind": "swing",
+				"pair": door_w >= 1.6,
+				"kind": "door",
+			}],
+		},
+	}, true)
+	var doors_arr: Array = canopy_door_rig.get("doors", [])
+	if not doors_arr.is_empty():
+		var last_d: Dictionary = doors_arr[doors_arr.size() - 1]
+		for lf_mi_v: Variant in last_d.get("leaves", []):
+			if lf_mi_v is MeshInstance3D:
+				(lf_mi_v as MeshInstance3D).material_override = mat_lib.get_mat("door_carved_uv")
+
+	# Canonical `Tł'aai` carved lintel plaque on civic/trade buildings
+	var skind: String = str(slot["kind"])
+	if skind in ["tavern", "inn", "shrine", "shop", "silkhouse", "dyeworks", "armoury", "toll_house", "mess"]:
+		var plq_m := BoxMesh.new()
+		plq_m.size = Vector3(1.85, 0.44, 0.08)
+		var plq_mi := MeshInstance3D.new()
+		plq_mi.mesh = plq_m
+		plq_mi.global_transform = Transform3D(Basis(right_v, Vector3.UP, fwd), cpos + fwd * (d * 0.5 + 0.16) + Vector3(0.0, door_h + 0.34, 0.0))
+		plq_mi.material_override = mat_lib.get_tlaai_plaque_mat(str(tm["motto"]), tribe_k)
+		plaques_grp.add_child(plq_mi)
+
+	# Warm or cool indoor OmniLight (`layers = 3`, distance-culled)
+	_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.75, 0.0), cool_l, 1.15, maxf(w, d) * 1.15)
+	interiors.furnish_deck_slot(p, slot, interiors_root)
+
+
+func _build_lower_room_enclosure(
+	p: Dictionary,
+	rm_d: Dictionary,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	wall_st: SurfaceTool,
+	trim_st: SurfaceTool,
+	web_st: SurfaceTool,
+	col_sb: StaticBody3D,
+	lights_grp: Node3D,
+	interiors_root: Node3D
+) -> void:
+	var a0: float = float(rm_d["a0"])
+	var a1: float = float(rm_d["a1"])
+	var am: float = 0.5 * (a0 + a1)
+	var r0: float = float(rm_d["r0"])
+	var r1: float = float(rm_d["r1"])
+	var y0: float = float(rm_d["y"])
+	var h: float = float(rm_d["H"]) - 0.05
+	var kind_s: String = str(rm_d["kind"])
+	var use_s: String = str(rm_d["use"])
+
+	# Radial partition walls at `a0` and `a1`
+	var p_in0: Vector2 = MavsRefugeLayout.plat_xz(p, r0, a0)
+	var p_out0: Vector2 = MavsRefugeLayout.plat_xz(p, r1, a0)
+	var v_rad0 := Vector3(p_out0.x - p_in0.x, 0.0, p_out0.y - p_in0.y)
+	var l_rad0: float = v_rad0.length()
+	if l_rad0 > 0.5:
+		var mid_r0 := Vector3(0.5 * (p_in0.x + p_out0.x), y0 + h * 0.5, 0.5 * (p_in0.y + p_out0.y))
+		var tan0 := Vector3(-v_rad0.z, 0.0, v_rad0.x).normalized()
+		if kind_s == "web":
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(web_st, mid_r0, v_rad0 / l_rad0, tan0, l_rad0, h * 0.92, 0.06)
+		elif kind_s not in ["roost", "hangar"]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, mid_r0, v_rad0 / l_rad0, tan0, l_rad0, h, 0.20)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, mid_r0, v_rad0 / l_rad0, tan0, l_rad0, h, 0.22)
+
+	# Outer gallery wall at `r1` with centered open portal (`w = 1.9 m`) for apartments/kitchens/stores/works!
+	if kind_s in ["apt", "store", "work"]:
+		var f0_2: Vector2 = MavsRefugeLayout.plat_xz(p, r1, a0)
+		var f1_2: Vector2 = MavsRefugeLayout.plat_xz(p, r1, a1)
+		var fv := Vector3(f1_2.x - f0_2.x, 0.0, f1_2.y - f0_2.y)
+		var flen: float = fv.length()
+		if flen > 3.2:
+			var fdir: Vector3 = fv / flen
+			var fout := Vector3(fdir.z, 0.0, -fdir.x)
+			var fmid := Vector3(0.5 * (f0_2.x + f1_2.x), y0, 0.5 * (f0_2.y + f1_2.y))
+			var open_w: float = 2.10
+			var side_w: float = (flen - open_w) * 0.5
+			for sg_f: float in [-1.0, 1.0]:
+				var sc_p: Vector3 = fmid + fdir * (sg_f * (open_w * 0.5 + side_w * 0.5)) + Vector3(0.0, h * 0.5, 0.0)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, sc_p, fdir, fout, side_w, h, 0.22)
+				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, sc_p, fdir, fout, side_w, h, 0.24)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, fmid + Vector3(0.0, h - 0.55, 0.0), fdir, fout, open_w + 0.2, 1.10, 0.22)
+	elif kind_s == "web":
+		# Translucent spider-silk web archways & diagonal web sheets across Silk Loft vaults!
+		var w0_2: Vector2 = MavsRefugeLayout.plat_xz(p, r1, a0)
+		var w1_2: Vector2 = MavsRefugeLayout.plat_xz(p, r1, a1)
+		var wv := Vector3(w1_2.x - w0_2.x, 0.0, w1_2.y - w0_2.y)
+		var wlen: float = wv.length()
+		if wlen > 2.0:
+			var wmid := Vector3(0.5 * (w0_2.x + w1_2.x), y0 + h * 0.72, 0.5 * (w0_2.y + w1_2.y))
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(web_st, wmid, wv / wlen, Vector3.RIGHT, wlen * 0.85, h * 0.48, 0.05)
+
+	if use_s in ["communal_kitchen", "work", "web_reel", "web_nursery"]:
+		var cm_xz: Vector2 = MavsRefugeLayout.plat_xz(p, 0.5 * (r0 + r1), am)
+		var is_cool: bool = kind_s == "web"
+		_spawn_indoor_omni(lights_grp, Vector3(cm_xz.x, y0 + h * 0.72, cm_xz.y), is_cool, 1.10, 14.0)
+
+	interiors.furnish_lower_room(p, rm_d, interiors_root)
+	var _unused := mat_lib
+
+
+func _build_satellite_features(
+	p: Dictionary,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	wall_st: SurfaceTool,
+	trim_st: SurfaceTool,
+	roof_sts: Dictionary,
+	col_sb: StaticBody3D,
+	interiors_root: Node3D
+) -> void:
+	var pid: int = int(p["id"])
+	var tribe_k: String = str(p.get("tribe", "quetzal"))
+	var tm: Dictionary = MavsRefugeLayout.TRIBAL_TRADEMARKS.get(tribe_k, MavsRefugeLayout.TRIBAL_TRADEMARKS["quetzal"])
+	var rmat_k: String = str(tm["roof_mat"])
+	if not roof_sts.has(rmat_k):
+		var rst := SurfaceTool.new(); rst.begin(Mesh.PRIMITIVE_TRIANGLES); roof_sts[rmat_k] = rst
+	var rst_c: SurfaceTool = roof_sts[rmat_k]
+
+	# Satellite bough-huts (`p["subs"]`)
+	for sub_v: Variant in p["subs"]:
+		var sub: Dictionary = sub_v
+		var sa: float = float(sub["ang"])
+		var sr: float = float(sub["r"])
+		var sz: float = float(sub["size"])
+		var hxz: Vector2 = MavsRefugeLayout.plat_xz(p, sr, sa)
+		var cpos := Vector3(hxz.x, float(p["y"]), hxz.y)
+		var out_d := Vector3(-cos(sa), 0.0, -sin(sa)) # faces inward toward satellite center
+		var right_v := Vector3(-out_d.z, 0.0, out_d.x)
+		var hh: float = 3.2
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos - out_d * (sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), right_v, out_d, sz, hh, 0.20)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos - out_d * (sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), right_v, out_d, sz, hh, 0.22)
+		for sx: float in [-1.0, 1.0]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos + right_v * (sx * sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), out_d, right_v, sz * 0.9, hh, 0.20)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos + right_v * (sx * sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), out_d, right_v, sz * 0.9, hh, 0.22)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rst_c, cpos + Vector3(0.0, hh + 0.75, 0.0), right_v, out_d, sz + 1.4, 0.24, sz + 1.4)
+		interiors.register_bed(cpos - out_d * (sz * 0.22), atan2(out_d.x, out_d.z), pid, tribe_k, "hammock", true)
+
+	# Concentric raised bough-farm planter rings with lush green crops on agricultural satellites (`55-arch.js:885-895`!)
+	var suse: String = str(p.get("use", ""))
+	if suse in ["farm", "mixed"]:
+		var cx: float = float(p["x"])
+		var cz: float = float(p["z"])
+		var fy: float = float(p["y"])
+		if not roof_sts.has("crop_leaf"):
+			var crp_st := SurfaceTool.new(); crp_st.begin(Mesh.PRIMITIVE_TRIANGLES); roof_sts["crop_leaf"] = crp_st
+		var crp_c: SurfaceTool = roof_sts["crop_leaf"]
+		var r_ring: float = 4.8
+		var ring_idx: int = 0
+		while r_ring < float(p["R"]) - 2.6:
+			var n_beds: int = maxi(4, int(floorf(TAU * r_ring / 5.2)))
+			for bi_c: int in range(n_beds):
+				var a_bed: float = (float(bi_c) + 0.5 + float(ring_idx) * 0.37) / float(n_beds) * TAU
+				var near_sub: bool = false
+				for sub_chk: Variant in p["subs"]:
+					var sd_c: Dictionary = sub_chk
+					if MavsRefugeLayout.ang_dist(a_bed, float(sd_c["ang"])) * r_ring < float(sd_c["size"]) * 0.65 + 2.2:
+						near_sub = true
+				for hd_chk: Variant in p["heads"]:
+					if MavsRefugeLayout.ang_dist(a_bed, float((hd_chk as Dictionary)["ang"])) * r_ring < 3.2:
+						near_sub = true
+				if near_sub:
+					continue
+				var bxz: Vector2 = MavsRefugeLayout.plat_xz(p, r_ring, a_bed)
+				var tan_b := Vector3(-sin(a_bed), 0.0, cos(a_bed))
+				var rad_b := Vector3(cos(a_bed), 0.0, sin(a_bed))
+				var bed_l: float = clampf((TAU * r_ring / float(n_beds)) - 1.1, 2.2, 4.4)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(bxz.x, fy + 0.22, bxz.y), tan_b, rad_b, bed_l, 0.44, 1.45)
+				var crop_h: float = 0.85 if ((bi_c + ring_idx) % 3 == 0) else 0.48
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(crp_c, Vector3(bxz.x, fy + 0.38 + crop_h * 0.5, bxz.y), tan_b, rad_b, bed_l - 0.28, crop_h, 1.18)
+			r_ring += 2.65
+			ring_idx += 1
+		interiors.register_workstation("sat_farm_%d" % pid, "bough_farmer", Vector3(cx, fy, cz), 0.0, pid)
+		interiors.register_hold_anchor(interiors_root, "sat_farm_hold_%d" % pid, "farm", Vector3(cx, fy + 0.05, cz + 3.6), 0.0, pid, ["grain", "glow_fungus"])
+	var _unused_m := mat_lib
+
+
+# ---------------------------------------------------------------------------
+# 2. All 82 Catenary Rope Bridges (`layout.bridges`)
+# ---------------------------------------------------------------------------
+func _build_rope_bridges(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	canopy_root: Node3D
+) -> void:
+	var deck_st := SurfaceTool.new()
+	deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rope_st := SurfaceTool.new()
+	rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tower_st := SurfaceTool.new()
+	tower_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var br_sb := StaticBody3D.new()
+	br_sb.name = "CanopyRopeBridgesBody"
+	canopy_root.add_child(br_sb)
+
+	for br: Dictionary in layout.bridges:
+		var ha: Dictionary = br["a"]
+		var hb: Dictionary = br["b"]
+		var pa := Vector3(float(ha["x"]), float(ha["y"]), float(ha["z"]))
+		var pb := Vector3(float(hb["x"]), float(hb["y"]), float(hb["z"]))
+		var span_l: float = float(br["L"])
+		var bw: float = float(br["w"])
+		var horiz := Vector3(pb.x - pa.x, 0.0, pb.z - pa.z)
+		var h_len: float = maxf(0.1, horiz.length())
+		var fwd: Vector3 = horiz / h_len
+		var side: Vector3 = Vector3.UP.cross(fwd).normalized()
+
+		# Bridgehead timber A-frame cable portals at both ends
+		for end_p: Vector3 in [pa, pb]:
+			for sg: float in [-1.0, 1.0]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(tower_st, end_p + side * (sg * (bw * 0.5 + 0.22)) + Vector3(0.0, 1.85, 0.0), Vector3.UP, side, 3.7, 0.28, 0.28)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(tower_st, end_p + Vector3(0.0, 3.65, 0.0), side, fwd, bw + 1.1, 0.28, 0.28)
+
+		var segs: int = maxi(8, int(roundf(span_l / 4.2)))
+		for si: int in range(segs):
+			var t0: float = float(si) / float(segs)
+			var t1: float = float(si + 1) / float(segs)
+			var y0: float = MavsRefugeLayout.bridge_y(br, t0)
+			var y1: float = MavsRefugeLayout.bridge_y(br, t1)
+			var q0 := Vector3(lerpf(pa.x, pb.x, t0), y0, lerpf(pa.z, pb.z, t0))
+			var q1 := Vector3(lerpf(pa.x, pb.x, t1), y1, lerpf(pa.z, pb.z, t1))
+			var sv: Vector3 = q1 - q0
+			var sl: float = sv.length()
+			var sdir: Vector3 = sv / maxf(0.05, sl)
+			var smid: Vector3 = (q0 + q1) * 0.5
+
+			# Catenary plank deck + kinematic BoxShape3D deck & low curb colliders
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, smid - Vector3(0.0, 0.10, 0.0), sdir, side, sl + 0.12, 0.20, bw)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(br_sb, smid - Vector3(0.0, 0.12, 0.0), sdir, side, sl + 0.16, 0.24, bw + 0.2)
+
+			# Main overhead catenary suspension cables + handrails + vertical hangers
+			var cy0: float = lerpf(pa.y + 3.4, pb.y + 3.4, t0) - (float(br["sag"]) + 1.8) * 4.0 * t0 * (1.0 - t0)
+			var cy1: float = lerpf(pa.y + 3.4, pb.y + 3.4, t1) - (float(br["sag"]) + 1.8) * 4.0 * t1 * (1.0 - t1)
+			for sg2: float in [-1.0, 1.0]:
+				var lat_v: Vector3 = side * (sg2 * (bw * 0.5 + 0.10))
+				var c0: Vector3 = Vector3(q0.x, cy0, q0.z) + lat_v
+				var c1: Vector3 = Vector3(q1.x, cy1, q1.z) + lat_v
+				var cv: Vector3 = c1 - c0
+				var cl: float = cv.length()
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (c0 + c1) * 0.5, cv / maxf(0.05, cl), side, cl, 0.09, 0.09)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, smid + lat_v + Vector3(0.0, 1.05, 0.0), sdir, side, sl, 0.06, 0.06)
+				var h_drop: float = maxf(0.3, cy0 - y0)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(q0.x, y0 + h_drop * 0.5, q0.z) + lat_v, Vector3.UP, side, h_drop, 0.04, 0.04)
+
+		stats["bridges_built"] = int(stats["bridges_built"]) + 1
+
+	_commit_st(canopy_root, "CanopyBridgeDecks", deck_st, mat_lib.get_mat("plank"), 1)
+	_commit_st(canopy_root, "CanopyBridgeCables", rope_st, mat_lib.get_mat("rope"), 1, false)
+	_commit_st(canopy_root, "CanopyBridgePortals", tower_st, mat_lib.get_mat("timber_dark"), 1)
+
+
+# ---------------------------------------------------------------------------
+# 3. Helical Trunk Spirals (`4`) & Working Multi-Stop Baobab Lifts (`3`)
+# ---------------------------------------------------------------------------
+func _build_spirals_and_working_lifts(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	canopy_root: Node3D
+) -> void:
+	var deck_st := SurfaceTool.new()
+	deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var trim_st := SurfaceTool.new()
+	trim_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rope_st := SurfaceTool.new()
+	rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var sp_sb := StaticBody3D.new()
+	sp_sb.name = "CanopySpiralsAndLiftsBody"
+	canopy_root.add_child(sp_sb)
+
+	# 1. Four Helical Trunk Spirals (3 Gate Baobab Freight Ramps + 1 Central Ironbark Council Stair)
+	for sp: Dictionary in layout.spirals:
+		var tr: Dictionary = layout.trees[int(sp["tree_id"])]
+		var sw: float = float(sp["w"])
+		var n_seg: int = maxi(28, int(roundf(float(sp["turns"]) * 44.0)))
+		for i: int in range(n_seg):
+			var t0: float = float(i) / float(n_seg)
+			var t1: float = float(i + 1) / float(n_seg)
+			var h0: Dictionary = layout.helix_point(sp, t0)
+			var h1: Dictionary = layout.helix_point(sp, t1)
+			var p0 := Vector3(float(h0["x"]), float(h0["y"]), float(h0["z"]))
+			var p1 := Vector3(float(h1["x"]), float(h1["y"]), float(h1["z"]))
+			var sv: Vector3 = p1 - p0
+			var sl: float = sv.length()
+			var sdir: Vector3 = sv / maxf(0.05, sl)
+			var out0 := Vector3(cos(float(h0["a"])), 0.0, sin(float(h0["a"])))
+			var smid: Vector3 = (p0 + p1) * 0.5
+
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, smid - Vector3(0.0, 0.14, 0.0), sdir, out0, sl + 0.18, 0.28, sw)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, smid - Vector3(0.0, 0.15, 0.0), sdir, out0, sl + 0.22, 0.30, sw + 0.2)
+
+			# Outer handrail & periodic angled timber knee-brace into the trunk bark
+			var rail_off: Vector3 = out0 * (sw * 0.5 - 0.12)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, smid + rail_off + Vector3(0.0, 1.02, 0.0), sdir, out0, sl, 0.07, 0.07)
+			if i % 3 == 0:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, p0 + rail_off + Vector3(0.0, 0.55, 0.0), Vector3.UP, out0, 1.15, 0.14, 0.14)
+				var bark_r: float = MavsRefugeLayout.trunk_r(tr, p0.y - 3.2) - 0.4
+				var brace_a := Vector3(float(tr["x"]) + out0.x * bark_r, p0.y - 3.2, float(tr["z"]) + out0.z * bark_r)
+				var brace_b: Vector3 = p0 + out0 * (sw * 0.35) - Vector3(0.0, 0.2, 0.0)
+				var bv: Vector3 = brace_b - brace_a
+				var bl: float = bv.length()
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, (brace_a + brace_b) * 0.5, bv / maxf(0.1, bl), Vector3(-out0.z, 0.0, out0.x), bl, 0.32, 0.32)
+
+		# Spiral-bottom Jetty Landing Deck (`sp["landing"]`) bridging out toward the Baobab Trunk Lift!
+		if sp.has("landing"):
+			var ld: Dictionary = sp["landing"]
+			var lp := Vector3(float(ld["x"]), float(ld["y"]), float(ld["z"]))
+			var lr: float = float(ld["r"])
+			var la: float = float(ld["a"])
+			var out_l := Vector3(cos(la), 0.0, sin(la))
+			var tan_l := Vector3(-sin(la), 0.0, cos(la))
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, lp - Vector3(0.0, 0.18, 0.0), out_l, tan_l, lr * 2.1, 0.36, 6.4)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, lp - Vector3(0.0, 0.18, 0.0), out_l, tan_l, lr * 2.1, 0.38, 6.4)
+
+		stats["spirals_built"] = int(stats["spirals_built"]) + 1
+
+	# Emergency rope-and-rung ladders beside the Baobab lifts (`layout.ladders`)
+	for lad: Dictionary in layout.ladders:
+		var lx: float = float(lad["x"])
+		var lz: float = float(lad["z"])
+		var ly0: float = float(lad["y0"])
+		var ly1: float = float(lad["y1"])
+		var lh: float = ly1 - ly0
+		for sg_l: float in [-0.38, 0.38]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lx + sg_l, (ly0 + ly1) * 0.5, lz), Vector3.UP, Vector3.RIGHT, lh, 0.07, 0.07)
+
+	# 2. Three Working Multi-Stop Longcrawler Baobab Trunk Lifts (`AnimatableBody3D`, `sync_to_physics = true`)
+	lifts_runtime.clear()
+	var lifts_grp := Node3D.new()
+	lifts_grp.name = "WorkingBaobabTrunkLifts"
+	canopy_root.add_child(lifts_grp)
+	var lift_stone_st := SurfaceTool.new()
+	lift_stone_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	for lf: Dictionary in layout.lifts:
+		var lx: float = float(lf["x"])
+		var lz: float = float(lf["z"])
+		var la: float = float(lf["a"])
+		var y0: float = float(lf["y0"])
+		var y_mid: float = float(lf["y_mid"])
+		var y_top: float = float(lf["y_top"])
+		var out_d := Vector3(cos(la), 0.0, sin(la))
+		var tan_d := Vector3(-sin(la), 0.0, cos(la))
+		var gp: Dictionary = layout.plats[int(lf["plat_id"])]
+
+		# Full-height 4-column timber guide-mast lattice (`y0 .. y_top + 8.5 m`) + Top Sheave Headhouse
+		var tower_h: float = (y_top + 8.5) - (y0 - 0.5)
+		var tower_mid_y: float = (y0 - 0.5) + tower_h * 0.5
+		var half_cage: float = 2.65
+		for cx_s: float in [-1.0, 1.0]:
+			for cz_s: float in [-1.0, 1.0]:
+				var post_p: Vector3 = Vector3(lx, tower_mid_y, lz) + out_d * (cx_s * half_cage) + tan_d * (cz_s * half_cage)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, post_p, Vector3.UP, tan_d, tower_h, 0.34, 0.34)
+		var n_braces: int = maxi(8, int(roundf(tower_h / 12.0)))
+		for bi: int in range(n_braces + 1):
+			var by: float = y0 + float(bi) / float(n_braces) * (y_top + 8.0 - y0)
+			for cz_b: float in [-1.0, 1.0]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, by, lz) + tan_d * (cz_b * half_cage), out_d, tan_d, half_cage * 2.0, 0.22, 0.22)
+		# Top headframe cap & twin hoist cables
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, y_top + 8.4, lz), out_d, tan_d, 6.4, 0.45, 6.4)
+		for sg_c: float in [-0.85, 0.85]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lx, (y0 + y_top + 8.2) * 0.5, lz) + tan_d * sg_c, Vector3.UP, tan_d, y_top + 8.2 - y0, 0.08, 0.08)
+
+		# Boarding bridges connecting Top Stop (`y_top`) -> Gate Platform Rim, and Ground Dock (`y0`)
+		var rim_xz: Vector2 = MavsRefugeLayout.plat_xz(gp, float(gp["R"]) - 0.3, la)
+		var rim_p := Vector3(rim_xz.x, y_top, rim_xz.y)
+		var top_stop_p := Vector3(lx, y_top, lz) - out_d * (half_cage - 0.1)
+		var jb_v: Vector3 = top_stop_p - rim_p
+		var jb_l: float = jb_v.length()
+		if jb_l > 0.4:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, (rim_p + top_stop_p) * 0.5 - Vector3(0.0, 0.16, 0.0), jb_v / jb_l, tan_d, jb_l + 0.5, 0.32, 4.4)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, (rim_p + top_stop_p) * 0.5 - Vector3(0.0, 0.16, 0.0), jb_v / jb_l, tan_d, jb_l + 0.5, 0.34, 4.4)
+
+		# Grounded Longcrawler Timber-Sleeper & Stone-Plinth Lift Dock Foundation (`y0`)
+		var dock_c: Vector3 = Vector3(lx, y0 - 0.18, lz) + out_d * 5.2
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, dock_c, out_d, tan_d, 5.6, 0.36, 6.2)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, dock_c, out_d, tan_d, 5.6, 0.38, 6.2)
+		# Stone corner plinth footings & pit curb embedded `-0.65 m` into the soil so nothing floats on raw dirt!
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(lift_stone_st, Vector3(lx, y0 - 0.52, lz), out_d, tan_d, 6.1, 0.68, 6.1)
+		for px_s: float in [-2.6, 0.0, 2.6]:
+			for pz_s: float in [-2.9, 2.9]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(lift_stone_st, dock_c + out_d * px_s + tan_d * pz_s - Vector3(0.0, 0.36, 0.0), out_d, tan_d, 1.05, 0.72, 1.05)
+		# Heavy ironwood sleeper sills & side wheel-curb beams + cleated earth-to-dock approach ramp
+		for sl_i: int in range(5):
+			var sl_off: float = -2.4 + float(sl_i) * 1.2
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, dock_c + out_d * sl_off - Vector3(0.0, 0.26, 0.0), tan_d, out_d, 6.6, 0.28, 0.34)
+		for cb_s: float in [-3.02, 3.02]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, dock_c + tan_d * cb_s + Vector3(0.0, 0.28, 0.0), out_d, tan_d, 5.6, 0.24, 0.24)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, dock_c + out_d * 2.55 + tan_d * cb_s + Vector3(0.0, 0.85, 0.0), Vector3.UP, tan_d, 1.85, 0.28, 0.28)
+		var rmp_top: Vector3 = Vector3(lx, y0 - 0.08, lz) + out_d * 7.9
+		var rmp_gx: float = lx + out_d.x * 11.4
+		var rmp_gz: float = lz + out_d.z * 11.4
+		var rmp_bot := Vector3(rmp_gx, layout.terrain_h(rmp_gx, rmp_gz) - 0.16, rmp_gz)
+		var rmp_v: Vector3 = rmp_top - rmp_bot
+		var rmp_l: float = rmp_v.length()
+		if rmp_l > 0.3:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, (rmp_bot + rmp_top) * 0.5 - Vector3(0.0, 0.12, 0.0), rmp_v / rmp_l, tan_d, rmp_l + 0.4, 0.28, 5.2)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, (rmp_bot + rmp_top) * 0.5 - Vector3(0.0, 0.12, 0.0), rmp_v / rmp_l, tan_d, rmp_l + 0.4, 0.30, 5.2)
+
+		# Moving `AnimatableBody3D` Freight & Passenger Lift Cage (`sync_to_physics = true`)
+		var cage := AnimatableBody3D.new()
+		cage.name = "BaobabLiftCage_%d" % int(lf["id"])
+		cage.sync_to_physics = true
+		cage.position = Vector3(lx, y0, lz)
+		cage.rotation.y = atan2(out_d.x, out_d.z)
+		lifts_grp.add_child(cage)
+
+		var c_st := SurfaceTool.new()
+		c_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(0.0, -0.14, 0.0), Vector3.BACK, Vector3.RIGHT, 4.8, 0.28, 4.8)
+		for cx2: float in [-2.25, 2.25]:
+			for cz2: float in [-2.25, 2.25]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(cx2, 1.65, cz2), Vector3.UP, Vector3.RIGHT, 3.3, 0.18, 0.18)
+		# Side safety rails on Left/Right (`±X`), keeping Front/Back (`±Z`) open for Ground Yard & Canopy Jetty boarding!
+		for sx_r: float in [-2.25, 2.25]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(sx_r, 1.05, 0.0), Vector3.BACK, Vector3.RIGHT, 4.6, 0.12, 0.12)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(sx_r, 0.55, 0.0), Vector3.BACK, Vector3.RIGHT, 4.6, 0.10, 0.10)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(0.0, 3.35, 0.0), Vector3.RIGHT, Vector3.BACK, 4.9, 0.22, 0.36)
+
+		var cage_mi := MeshInstance3D.new()
+		cage_mi.mesh = c_st.commit()
+		cage_mi.material_override = mat_lib.get_mat("plank_warm")
+		cage.add_child(cage_mi)
+
+		var cage_cs := CollisionShape3D.new()
+		var cage_box := BoxShape3D.new()
+		cage_box.size = Vector3(4.8, 0.34, 4.8)
+		cage_cs.shape = cage_box
+		cage_cs.position = Vector3(0.0, -0.15, 0.0)
+		cage.add_child(cage_cs)
+
+		var cargo_slot := Node3D.new()
+		cargo_slot.name = "CargoSlot"
+		cargo_slot.position = Vector3(-1.1, 0.02, 0.0)
+		cage.add_child(cargo_slot)
+
+		# Moving Counterweight Block along side guide rail
+		var cw_m := BoxMesh.new()
+		cw_m.size = Vector3(0.9, 2.2, 1.4)
+		var cw_mi := MeshInstance3D.new()
+		cw_mi.name = "BaobabLiftCounterweight_%d" % int(lf["id"])
+		cw_mi.mesh = cw_m
+		cw_mi.material_override = mat_lib.get_mat("rock_gorge")
+		cw_mi.position = Vector3(lx, y_top, lz) + tan_d * (half_cage + 0.65)
+		lifts_grp.add_child(cw_mi)
+
+		# Stagger starting stop across the 3 Gate Baobabs (`0 = Ground`, `1 = Mid`, `2 = Top`) so lifts are visibly in motion!
+		var lid: int = int(lf["id"])
+		var start_stops: Array[float] = [y0, y_mid, y_top]
+		var init_idx: int = lid % 3
+		var init_y: float = start_stops[init_idx]
+		cage.position.y = init_y
+
+		lifts_runtime.append({
+			"id": lid,
+			"name": str(lf["name"]),
+			"plat_id": int(lf["plat_id"]),
+			"x": lx, "z": lz, "a": la,
+			"tan_d": tan_d, "half_cage": half_cage,
+			"y0": y0, "y_mid": y_mid, "y_top": y_top,
+			"stops": lf["stops"],
+			"cage": cage,
+			"counterweight": cw_mi,
+			"cargo_slot": cargo_slot,
+			"cur_y": init_y,
+			"stop_idx": init_idx,
+			"target_idx": (init_idx + 1) % 3,
+			"state": "dwell",
+			"dwell_t": 2.5 + float(lid) * 1.4,
+			"dir_step": 1,
+		})
+		stats["working_lifts"] = lifts_runtime.size()
+
+	_commit_st(canopy_root, "SpiralAndLiftDecks", deck_st, mat_lib.get_mat("plank"), 1)
+	_commit_st(canopy_root, "SpiralAndLiftTowers", trim_st, mat_lib.get_mat("timber_dark"), 1)
+	_commit_st(canopy_root, "SpiralAndLiftStonePlinths", lift_stone_st, mat_lib.get_mat("rock_gorge"), 1)
+	_commit_st(canopy_root, "SpiralAndLiftCables", rope_st, mat_lib.get_mat("rope"), 1, false)
+
+
+func _step_working_lifts(dt: float) -> void:
+	var max_speed: float = 12.5 # m/s (~12 s Ground -> Canopy Gate Promenade)
+	for lf_r: Dictionary in lifts_runtime:
+		var cage: AnimatableBody3D = lf_r["cage"]
+		if cage == null or not is_instance_valid(cage):
+			continue
+		var stops: Array = lf_r["stops"]
+		var state_s: String = str(lf_r["state"])
+		var cur_y: float = float(lf_r["cur_y"])
+
+		if state_s == "dwell":
+			var rem: float = float(lf_r["dwell_t"]) - dt
+			if rem <= 0.0:
+				var cur_i: int = int(lf_r["stop_idx"])
+				var step_d: int = int(lf_r["dir_step"])
+				if cur_i + step_d >= stops.size():
+					step_d = -1
+				elif cur_i + step_d < 0:
+					step_d = 1
+				lf_r["dir_step"] = step_d
+				lf_r["target_idx"] = cur_i + step_d
+				lf_r["state"] = "moving"
+			else:
+				lf_r["dwell_t"] = rem
+		else:
+			var t_idx: int = int(lf_r["target_idx"])
+			var target_y: float = float((stops[t_idx] as Dictionary)["y"])
+			var dy: float = target_y - cur_y
+			var dist: float = absf(dy)
+			if dist <= 0.08:
+				cur_y = target_y
+				lf_r["cur_y"] = cur_y
+				lf_r["stop_idx"] = t_idx
+				lf_r["state"] = "dwell"
+				lf_r["dwell_t"] = 4.5 if (t_idx == 0 or t_idx == stops.size() - 1) else 2.5
+			else:
+				# Smooth ease-out near stop so passenger physics rides without jolt
+				var spd: float = minf(max_speed, maxf(1.8, dist * 1.6))
+				cur_y += signf(dy) * minf(dist, spd * dt)
+				lf_r["cur_y"] = cur_y
+
+		cage.position.y = cur_y
+		var cw: MeshInstance3D = lf_r["counterweight"]
+		if cw != null and is_instance_valid(cw):
+			var y0: float = float(lf_r["y0"])
+			var y_top: float = float(lf_r["y_top"])
+			var u_c: float = clampf((cur_y - y0) / maxf(1.0, y_top - y0), 0.0, 1.0)
+			cw.position.y = lerpf(y_top + 4.0, y0 + 2.0, u_c)
+
+
+# ---------------------------------------------------------------------------
+# 4. Hero Canopy Landmarks (`Council Chamber`, `Mav's Crown`, `Silk Loft`, `Rookery`)
+# ---------------------------------------------------------------------------
+func _build_hero_landmarks(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	canopy_root: Node3D
+) -> void:
+	var hero_grp := Node3D.new()
+	hero_grp.name = "HeroCanopyLandmarks"
+	canopy_root.add_child(hero_grp)
+
+	var col_sb := StaticBody3D.new()
+	col_sb.name = "HeroLandmarksBody"
+	hero_grp.add_child(col_sb)
+
+	# -----------------------------------------------------------------------
+	# A. Quetzal High Council Chamber (`y = 269 m`, 3-Tier Emerald & Gilt Spire)
+	# -----------------------------------------------------------------------
+	var cc: Dictionary = layout.council_plat
+	var cc_x: float = float(cc["x"])
+	var cc_z: float = float(cc["z"])
+	var cc_y: float = float(cc["y"])
+	var hall: Dictionary = cc["hall"]
+	var hr0: float = float(hall["r0"])
+	var hr1: float = float(hall["r1"])
+	var doors: Array = hall["doors"]
+
+	var cc_wall_st := SurfaceTool.new(); cc_wall_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cc_roof_st := SurfaceTool.new(); cc_roof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cc_gilt_st := SurfaceTool.new(); cc_gilt_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cc_win_st := SurfaceTool.new();  cc_win_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var n_drum: int = 32
+	var drum_h: float = 8.4
+	for di: int in range(n_drum):
+		var a0: float = float(di) / float(n_drum) * TAU
+		var a1: float = float(di + 1) / float(n_drum) * TAU
+		var amid: float = 0.5 * (a0 + a1)
+		var out_d := Vector3(cos(amid), 0.0, sin(amid))
+		var tan_d := Vector3(-sin(amid), 0.0, cos(amid))
+
+		# Outer colonnade & drum wall (`hr1`) with 4 grand cardinal portals (`doors`)
+		var p0 := Vector2(cc_x + cos(a0) * hr1, cc_z + sin(a0) * hr1)
+		var p1 := Vector2(cc_x + cos(a1) * hr1, cc_z + sin(a1) * hr1)
+		var seg_w: float = p0.distance_to(p1)
+		var mid_w := Vector3(0.5 * (p0.x + p1.x), cc_y, 0.5 * (p0.y + p1.y))
+
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(p0.x, cc_y + drum_h * 0.5, p0.y), Vector3.UP, tan_d, drum_h, 0.52, 0.52)
+
+		var is_portal: bool = false
+		for da_v: Variant in doors:
+			if MavsRefugeLayout.ang_dist(amid, float(da_v)) < 0.11:
+				is_portal = true
+				break
+		if is_portal:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, mid_w + Vector3(0.0, 6.2, 0.0), tan_d, out_d, seg_w, drum_h - 4.0, 0.34)
+			var plq := MeshInstance3D.new()
+			var pm := BoxMesh.new()
+			pm.size = Vector3(3.4, 0.72, 0.12)
+			plq.mesh = pm
+			plq.global_transform = Transform3D(Basis(tan_d, Vector3.UP, out_d), mid_w + out_d * 0.26 + Vector3(0.0, 4.65, 0.0))
+			plq.material_override = mat_lib.get_tlaai_plaque_mat("K'etsaal Kįį-Chamba", "quetzal")
+			hero_grp.add_child(plq)
+
+			KratorKitDoors.add_building_doors(canopy_door_rig, {
+				"id": "council_portal_%d" % di,
+				"kit_id": "longsong",
+				"piece_key": "council_chamber",
+				"building_name": "Council Chamber",
+				"transform": Transform3D(Basis(tan_d, Vector3.UP, out_d), mid_w),
+				"lighting": {"portals": [{"id": "cp_%d" % di, "pos": [0.0, 0.0, 0.0], "yaw": 0.0, "w": 3.4, "h": 4.1, "t": 0.09, "doorKind": "swing", "pair": true, "kind": "door"}]},
+			}, true)
+		else:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, mid_w + Vector3(0.0, 2.1, 0.0), tan_d, out_d, seg_w + 0.06, 4.2, 0.32)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, mid_w + Vector3(0.0, 2.1, 0.0), tan_d, out_d, seg_w + 0.06, 4.2, 0.34)
+			# Stained/warm clerestory window band (`y = 4.2 .. 6.8 m`) + upper frieze
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_win_st, mid_w + Vector3(0.0, 5.5, 0.0), tan_d, out_d, seg_w * 0.86, 2.4, 0.10)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, mid_w + Vector3(0.0, 7.6, 0.0), tan_d, out_d, seg_w + 0.06, 1.6, 0.34)
+
+		# Inner trunk ambulatory colonnade (`hr0`) — open arches every other bay so central Ironbark bark frames the Council!
+		var q0 := Vector2(cc_x + cos(a0) * hr0, cc_z + sin(a0) * hr0)
+		var q1 := Vector2(cc_x + cos(a1) * hr0, cc_z + sin(a1) * hr0)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(q0.x, cc_y + drum_h * 0.5, q0.y), Vector3.UP, tan_d, drum_h, 0.44, 0.44)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, Vector3(0.5 * (q0.x + q1.x), cc_y + 7.2, 0.5 * (q0.y + q1.y)), tan_d, out_d, q0.distance_to(q1) + 0.05, 2.4, 0.30)
+
+	# 3-Tier Emerald-Shingled & Gilt-Bronze Annular Pagoda Roofs + 8 Perimeter Spirelets!
+	var tiers: Array = [
+		[cc_y + 8.2,  hr0 - 2.2, hr1 + 4.2, 6.2],
+		[cc_y + 13.8, hr0 - 1.5, hr1 - 1.8, 6.8],
+		[cc_y + 19.8, hr0 - 0.8, hr1 - 6.8, 8.5],
+	]
+	for ti: int in range(tiers.size()):
+		var tr_cfg: Array = tiers[ti]
+		var ty: float = float(tr_cfg[0])
+		var tri_in: float = float(tr_cfg[1])
+		var tri_out: float = float(tr_cfg[2])
+		var tr_rise: float = float(tr_cfg[3])
+		for di2: int in range(n_drum):
+			var a0_r: float = float(di2) / float(n_drum) * TAU
+			var a1_r: float = float(di2 + 1) / float(n_drum) * TAU
+			var out0 := Vector3(cos(a0_r) * tri_out + cc_x, ty, sin(a0_r) * tri_out + cc_z)
+			var out1 := Vector3(cos(a1_r) * tri_out + cc_x, ty, sin(a1_r) * tri_out + cc_z)
+			var in0 := Vector3(cos(a0_r) * tri_in + cc_x, ty + tr_rise, sin(a0_r) * tri_in + cc_z)
+			var in1 := Vector3(cos(a1_r) * tri_in + cc_x, ty + tr_rise, sin(a1_r) * tri_in + cc_z)
+			var nm_r: Vector3 = (Vector3(cos(0.5 * (a0_r + a1_r)), 1.15, sin(0.5 * (a0_r + a1_r)))).normalized()
+			MavsRefugeTerrainTrees._emit_quad_outward(cc_roof_st, out0, nm_r, Vector2(0, 1), out1, nm_r, Vector2(1, 1), in1, nm_r, Vector2(1, 0), in0, nm_r, Vector2(0, 0))
+			# Vaulted dark-timber interior ceiling soffit (offset 0.12 m inward so zero Z-fighting and zero open sky!)
+			var u_off := -nm_r * 0.12
+			MavsRefugeTerrainTrees._emit_quad_outward(cc_wall_st, out0 + u_off, -nm_r, Vector2(0, 1), in0 + u_off, -nm_r, Vector2(0, 0), in1 + u_off, -nm_r, Vector2(1, 0), out1 + u_off, -nm_r, Vector2(1, 1))
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, (out0 + out1) * 0.5, (out1 - out0).normalized(), Vector3.UP, out0.distance_to(out1), 0.24, 0.28)
+
+	# 8 Gilt Perimeter Spirelets crowning the Council Promenade
+	for spi: int in range(8):
+		var sa_p: float = float(spi) / 8.0 * TAU + PI / 8.0
+		var sp_x: float = cc_x + cos(sa_p) * (float(cc["R"]) - 2.4)
+		var sp_z: float = cc_z + sin(sa_p) * (float(cc["R"]) - 2.4)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(sp_x, cc_y + 3.2, sp_z), Vector3.UP, Vector3.RIGHT, 6.4, 0.36, 0.36)
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.06
+		cone.bottom_radius = 1.65
+		cone.height = 4.8
+		cone.radial_segments = 8
+		var c_mi := MeshInstance3D.new()
+		c_mi.mesh = cone
+		c_mi.position = Vector3(sp_x, cc_y + 8.2, sp_z)
+		c_mi.material_override = mat_lib.get_mat("shingle_emerald")
+		hero_grp.add_child(c_mi)
+
+	for li_c: int in range(4):
+		var la_c: float = float(li_c) / 4.0 * TAU + 0.4
+		var lr_c: float = 0.5 * (hr0 + hr1)
+		_spawn_indoor_omni(hero_grp, Vector3(cc_x + cos(la_c) * lr_c, cc_y + 5.6, cc_z + sin(la_c) * lr_c), false, 1.55, 24.0)
+
+	_commit_st(hero_grp, "CouncilChamberWalls", cc_wall_st, mat_lib.get_mat("timber_dark"), 3)
+	_commit_st(hero_grp, "CouncilChamberSpireRoofs", cc_roof_st, mat_lib.get_mat("shingle_emerald"), 1, true, true)
+	_commit_st(hero_grp, "CouncilChamberGiltTrim", cc_gilt_st, mat_lib.get_mat("trim_quetzal_emerald"), 3)
+	_commit_st(hero_grp, "CouncilChamberWindows", cc_win_st, mat_lib.get_mat("window_warm"), 1, false)
+	interiors.furnish_council_chamber(layout, mat_lib, hero_grp)
+
+	# -----------------------------------------------------------------------
+	# B. Mav's Crown (`y = 205 m`) 3-Tier Leaf-Thatch Rain Canopy, Radial Spars, Skylight Clerestories & 109 Market Stalls (`55-arch.js:634-674`!)
+	# -----------------------------------------------------------------------
+	var cr: Dictionary = layout.crown_plat
+	var cr_x: float = float(cr["x"])
+	var cr_z: float = float(cr["z"])
+	var cr_y: float = float(cr["y"])
+	var cr_tree: Dictionary = layout.trees[0]
+	var rc_thatch_w := SurfaceTool.new(); rc_thatch_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_thatch_p := SurfaceTool.new(); rc_thatch_p.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_soffit_st := SurfaceTool.new(); rc_soffit_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_rib_st := SurfaceTool.new();    rc_rib_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_rope_st := SurfaceTool.new();   rc_rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_lan_st := SurfaceTool.new();    rc_lan_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var rc_y_in: float = cr_y + 26.5
+	var rc_y_out: float = cr_y + 13.5
+	var rc_in: float = MavsRefugeLayout.trunk_r(cr_tree, rc_y_in) + 4.2
+	var rc_out: float = 104.0
+	var rc_bands: Array = [
+		[rc_in, lerpf(rc_in, rc_out, 0.36)],
+		[lerpf(rc_in, rc_out, 0.36), lerpf(rc_in, rc_out, 0.70)],
+		[lerpf(rc_in, rc_out, 0.70), rc_out],
+	]
+	var c_sp: Dictionary = layout.spirals[int(cc["spiral_id"])]
+	var n_rc: int = 30
+	var off_rc: float = 0.11 - TAU / 20.0
+	for ri: int in range(n_rc):
+		var a0_c: float = off_rc + float(ri) / float(n_rc) * TAU
+		var a1_c: float = off_rc + float(ri + 1) / float(n_rc) * TAU
+		var amid_c: float = 0.5 * (a0_c + a1_c)
+		# Leave framed sky/stairwell collar above the Council Spiral (`council_plat["spiral_id"]`)!
+		if MavsRefugeLayout.ang_dist(amid_c, float(c_sp["a0"]) + 0.35) < 0.24:
+			continue
+		var sky_gap: bool = (ri % 5 == 2) # Sunlit clerestory slots casting warm sunbeams onto market aisles (`55-arch.js:647`)!
+
+		for bi_r: int in range(rc_bands.size()):
+			if sky_gap and bi_r > 0:
+				continue
+			var b_pair: Array = rc_bands[bi_r]
+			var r0_b: float = float(b_pair[0]) - (0.95 if bi_r > 0 else 0.0)
+			var r1_b: float = float(b_pair[1])
+			var y0_b: float = lerpf(rc_y_in, rc_y_out, (r0_b - rc_in) / (rc_out - rc_in)) + (0.52 if bi_r > 0 else 0.0)
+			var y1_b: float = lerpf(rc_y_in, rc_y_out, (r1_b - rc_in) / (rc_out - rc_in))
+			# Check if a major tree limb pierces this canopy panel (`55-arch.js:638-643`)
+			var limb_hit: bool = false
+			for br_chk: Dictionary in layout.branches:
+				if int(br_chk["tree_id"]) != 0:
+					continue
+				for pt_v: Vector4 in br_chk["pts"]:
+					var lr_p: float = Vector2(pt_v.x - cr_x, pt_v.z - cr_z).length()
+					if lr_p < r0_b - 2.5 or lr_p > r1_b + 2.5:
+						continue
+					var la_p: float = atan2(pt_v.z - cr_z, pt_v.x - cr_x)
+					if MavsRefugeLayout.ang_dist(la_p, amid_c) < (a1_c - a0_c) * 0.5 + (pt_v.w + 1.4) / maxf(lr_p, 1.0):
+						var cy_p: float = lerpf(y0_b, y1_b, clampf((lr_p - r0_b) / maxf(1.0, r1_b - r0_b), 0.0, 1.0))
+						if absf(pt_v.y - cy_p) < pt_v.w + 2.0:
+							limb_hit = true
+							break
+				if limb_hit:
+					break
+			if limb_hit:
+				continue
+
+			var gap_a: float = 0.010
+			var b_a0: float = a0_c + gap_a
+			var b_a1: float = a1_c - gap_a
+			var p_in0 := Vector3(cr_x + cos(b_a0) * r0_b, y0_b + 0.24, cr_z + sin(b_a0) * r0_b)
+			var p_in1 := Vector3(cr_x + cos(b_a1) * r0_b, y0_b + 0.24, cr_z + sin(b_a1) * r0_b)
+			var p_out0 := Vector3(cr_x + cos(b_a0) * r1_b, y1_b + 0.24, cr_z + sin(b_a0) * r1_b)
+			var p_out1 := Vector3(cr_x + cos(b_a1) * r1_b, y1_b + 0.24, cr_z + sin(b_a1) * r1_b)
+			var n_up: Vector3 = ((p_out1 - p_out0).cross(p_in0 - p_out0)).normalized()
+			if n_up.y < 0.0:
+				n_up = -n_up
+			var top_st: SurfaceTool = rc_thatch_w if ((ri + bi_r) % 2 == 0) else rc_thatch_p
+			MavsRefugeTerrainTrees._emit_quad_outward(top_st, p_out0, n_up, Vector2(0, 1), p_out1, n_up, Vector2(1, 1), p_in1, n_up, Vector2(1, 0), p_in0, n_up, Vector2(0, 0))
+			MavsRefugeTerrainTrees._emit_quad_outward(rc_soffit_st, p_out0, -n_up, Vector2(0, 1), p_in0, -n_up, Vector2(0, 0), p_in1, -n_up, Vector2(1, 0), p_out1, -n_up, Vector2(1, 1))
+
+		# Radial dark-ironwood spar under every seam + purlin ring segments + guy-stays & Perimeter posts!
+		var sp_in := Vector3(cr_x + cos(a0_c) * (rc_in - 1.4), rc_y_in - 0.1, cr_z + sin(a0_c) * (rc_in - 1.4))
+		var sp_out := Vector3(cr_x + cos(a0_c) * (rc_out + 1.0), rc_y_out - 0.1, cr_z + sin(a0_c) * (rc_out + 1.0))
+		var rv_c: Vector3 = sp_out - sp_in
+		var rl_c: float = rv_c.length()
+		var tan_rc := Vector3(-sin(a0_c), 0.0, cos(a0_c))
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (sp_in + sp_out) * 0.5, rv_c / rl_c, tan_rc, rl_c, 0.46, 0.32)
+
+		for ring_r: float in [float((rc_bands[0] as Array)[1]), float((rc_bands[1] as Array)[1]), rc_out + 0.4]:
+			var ry_p: float = lerpf(rc_y_in, rc_y_out, (ring_r - rc_in) / (rc_out - rc_in)) - 0.22
+			var rq0 := Vector3(cr_x + cos(a0_c) * ring_r, ry_p, cr_z + sin(a0_c) * ring_r)
+			var rq1 := Vector3(cr_x + cos(a1_c) * ring_r, ry_p, cr_z + sin(a1_c) * ring_r)
+			var rseg: Vector3 = rq1 - rq0
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (rq0 + rq1) * 0.5, rseg.normalized(), Vector3.UP, rseg.length(), 0.28, 0.28)
+
+		if ri % 3 == 0:
+			var col_r: float = 92.0
+			var col_h: float = lerpf(rc_y_in, rc_y_out, (col_r - rc_in) / (rc_out - rc_in)) - cr_y
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, Vector3(cr_x + cos(a0_c) * col_r, cr_y + col_h * 0.5, cr_z + sin(a0_c) * col_r), Vector3.UP, tan_rc, col_h, 0.44, 0.44)
+			# High trunk guy-stay + angled knee bracket from trunk (`55-arch.js:660, 667-668`)
+			var y_stay: float = cr_y + 48.0
+			var r_stay: float = MavsRefugeLayout.trunk_r(cr_tree, y_stay) - 0.3
+			var st_a := Vector3(cr_x + cos(a0_c) * r_stay, y_stay, cr_z + sin(a0_c) * r_stay)
+			var st_b := Vector3(cr_x + cos(a0_c) * 68.0, lerpf(rc_y_in, rc_y_out, (68.0 - rc_in) / (rc_out - rc_in)) + 0.35, cr_z + sin(a0_c) * 68.0)
+			var st_v: Vector3 = st_b - st_a
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rope_st, (st_a + st_b) * 0.5, st_v.normalized(), tan_rc, st_v.length(), 0.08, 0.08)
+			var kb_a := Vector3(cr_x + cos(a0_c) * (MavsRefugeLayout.trunk_r(cr_tree, rc_y_in - 5.5) - 0.3), rc_y_in - 5.5, cr_z + sin(a0_c) * (MavsRefugeLayout.trunk_r(cr_tree, rc_y_in - 5.5) - 0.3))
+			var kb_v: Vector3 = sp_in - kb_a
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (kb_a + sp_in) * 0.5, kb_v.normalized(), tan_rc, kb_v.length(), 0.48, 0.48)
+		elif ri % 3 == 1:
+			# Great hanging woven market lantern suspended from the Rain Canopy (`55-arch.js:670-672`)!
+			var lr_m: float = 58.0 if ((ri / 3) % 2 == 0) else 84.0
+			var ly_top: float = lerpf(rc_y_in, rc_y_out, (lr_m - rc_in) / (rc_out - rc_in)) - 0.3
+			var drop_l: float = 6.2
+			var lp_top := Vector3(cr_x + cos(amid_c) * lr_m, ly_top, cr_z + sin(amid_c) * lr_m)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rope_st, lp_top - Vector3(0.0, drop_l * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, drop_l, 0.04, 0.04)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, lp_top - Vector3(0.0, drop_l - 0.1, 0.0), Vector3.UP, Vector3.RIGHT, 0.18, 0.92, 0.92)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_lan_st, lp_top - Vector3(0.0, drop_l + 0.48, 0.0), Vector3.UP, Vector3.RIGHT, 0.96, 0.68, 0.68)
+
+	_commit_st(hero_grp, "CrownRainCanopyWarmThatch", rc_thatch_w, mat_lib.get_mat("thatch_warm"), 1, true, true)
+	_commit_st(hero_grp, "CrownRainCanopyPalmThatch", rc_thatch_p, mat_lib.get_mat("thatch_palm"), 1, true, true)
+	_commit_st(hero_grp, "CrownRainCanopySoffit", rc_soffit_st, mat_lib.get_mat("thatch_soffit"), 1, false)
+	_commit_st(hero_grp, "CrownRainCanopyRibs", rc_rib_st, mat_lib.get_mat("timber_dark"), 1)
+	_commit_st(hero_grp, "CrownRainCanopyStays", rc_rope_st, mat_lib.get_mat("rope"), 1, false)
+	_commit_st(hero_grp, "CrownRainCanopyLanterns", rc_lan_st, mat_lib.get_mat("lantern_warm"), 1, false)
+	interiors.build_crown_market_and_plaza(layout, mat_lib, hero_grp)
+
+	# -----------------------------------------------------------------------
+	# C. The Silk Loft (`y = 178 m`) Giant Spider Orb-Webs, Gallery Rim Drapes, Cocoons & Dye Works (`56-levels.js:480-533`)!
+	# -----------------------------------------------------------------------
+	var sl: Dictionary = layout.plat_by_name["The Silk Loft"]
+	var sl_x: float = float(sl["x"])
+	var sl_z: float = float(sl["z"])
+	var sl_y: float = float(sl["y"])
+	var sl_rt: float = float(sl["rt"])
+	var sl_tree: Dictionary = layout.trees[int(sl["tree_id"])]
+
+	var vat_st := SurfaceTool.new(); vat_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl_web_st := SurfaceTool.new(); sl_web_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl_cocoon_st := SurfaceTool.new(); sl_cocoon_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl_guy_st := SurfaceTool.new(); sl_guy_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl_spar_st := SurfaceTool.new(); sl_spar_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var dye_mats: Array[String] = ["dye_indigo", "dye_annatto", "dye_bloodwood"]
+	for di_v: int in range(6):
+		var va: float = float(di_v) * 0.24 + 0.4
+		var vr: float = sl_rt + 9.5
+		var vp := Vector3(sl_x + cos(va) * vr, sl_y, sl_z + sin(va) * vr)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(vat_st, vp + Vector3(0.0, 0.48, 0.0), Vector3.RIGHT, Vector3.BACK, 2.6, 0.96, 2.6)
+		var liq := CylinderMesh.new()
+		liq.top_radius = 1.05
+		liq.bottom_radius = 1.05
+		liq.height = 0.08
+		var l_mi := MeshInstance3D.new()
+		l_mi.mesh = liq
+		l_mi.position = vp + Vector3(0.0, 0.92, 0.0)
+		l_mi.material_override = mat_lib.get_mat(dye_mats[di_v % dye_mats.size()])
+		hero_grp.add_child(l_mi)
+		var banner_m := PlaneMesh.new()
+		banner_m.size = Vector2(2.4, 3.2)
+		var b_mi := MeshInstance3D.new()
+		b_mi.mesh = banner_m
+		b_mi.position = vp + Vector3(0.0, 3.1, 0.0)
+		b_mi.rotation = Vector3(PI * 0.5, va, 0.0)
+		b_mi.material_override = mat_lib.get_mat(dye_mats[di_v % dye_mats.size()])
+		hero_grp.add_child(b_mi)
+
+	# 1. Giant Glistening Top-Deck Spider Orb-Webs & Silk-Weaver Spars around the Prism Gum Trunk!
+	# Stretched from the trunk (`y = sl_y + 1.2 .. sl_y + 18.5 m`) out to 10 tall ironwood web-spars (`r = sl_rt + 15.5 m`)
+	var n_orb: int = 10
+	for oi: int in range(n_orb):
+		var oa0: float = float(oi) / float(n_orb) * TAU + 0.12
+		var oa1: float = float(oi + 1) / float(n_orb) * TAU + 0.12
+		var oamid: float = 0.5 * (oa0 + oa1)
+		# Leave stair bay clear
+		var near_bay_s: bool = false
+		for bv_s: Variant in sl["bays"]:
+			if MavsRefugeLayout.ang_dist(oamid, float((bv_s as Dictionary)["ang"])) < 0.24:
+				near_bay_s = true
+		if near_bay_s:
+			continue
+		var r_spar: float = sl_rt + 15.2
+		var spar_xz := Vector2(sl_x + cos(oa0) * r_spar, sl_z + sin(oa0) * r_spar)
+		var spar_h: float = 8.8 + float(oi % 2) * 2.2
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_spar_st, Vector3(spar_xz.x, sl_y + spar_h * 0.5, spar_xz.y), Vector3.UP, Vector3.RIGHT, spar_h, 0.26, 0.26)
+
+		var tr_top_y: float = sl_y + 15.5 + float(oi % 3) * 2.8
+		var tr_bot_y: float = sl_y + 1.8
+		var rt_hi: float = MavsRefugeLayout.trunk_r(sl_tree, tr_top_y) - 0.15
+		var rt_lo: float = MavsRefugeLayout.trunk_r(sl_tree, tr_bot_y) - 0.15
+		var p_tr_hi := Vector3(sl_x + cos(oa0) * rt_hi, tr_top_y, sl_z + sin(oa0) * rt_hi)
+		var p_tr_lo := Vector3(sl_x + cos(oa0) * rt_lo, tr_bot_y, sl_z + sin(oa0) * rt_lo)
+		var p_sp_hi := Vector3(spar_xz.x, sl_y + spar_h - 0.3, spar_xz.y)
+		var p_sp_lo := Vector3(spar_xz.x, sl_y + 2.4, spar_xz.y)
+
+		# Radial Vertical Orb-Web Sheet (`UV 0..1` renders radial spokes + spiral capture threads!)
+		var n_web := Vector3(-sin(oa0), 0.15, cos(oa0)).normalized()
+		MavsRefugeTerrainTrees._emit_quad_outward(sl_web_st, p_tr_lo, n_web, Vector2(0, 1), p_sp_lo, n_web, Vector2(1, 1), p_sp_hi, n_web, Vector2(1, 0), p_tr_hi, n_web, Vector2(0, 0))
+		# Overhead Canopy Web Sail spanning between adjacent spars & trunk!
+		var next_xz := Vector2(sl_x + cos(oa1) * r_spar, sl_z + sin(oa1) * r_spar)
+		var p_nx_hi := Vector3(next_xz.x, sl_y + 8.8 + float((oi + 1) % 2) * 2.2 - 0.3, next_xz.y)
+		var p_tr_nx := Vector3(sl_x + cos(oa1) * rt_hi, tr_top_y, sl_z + sin(oa1) * rt_hi)
+		MavsRefugeTerrainTrees._emit_quad_outward(sl_web_st, p_tr_hi, Vector3.UP, Vector2(0, 0), p_sp_hi, Vector3.UP, Vector2(1, 0), p_nx_hi, Vector3.UP, Vector2(1, 1), p_tr_nx, Vector3.UP, Vector2(0, 1))
+
+		# Anchor silk guy-cables, 3D radial orb-web spokes/spirals & hanging white silk cocoons / egg-sacs!
+		var gv: Vector3 = p_sp_hi - p_tr_hi
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, (p_tr_hi + p_sp_hi) * 0.5, gv.normalized(), Vector3.UP, gv.length(), 0.06, 0.06)
+		var gv_lo: Vector3 = p_sp_lo - p_tr_lo
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, (p_tr_lo + p_sp_lo) * 0.5, gv_lo.normalized(), Vector3.UP, gv_lo.length(), 0.045, 0.045)
+		var hub_p: Vector3 = (p_tr_hi + p_tr_lo + p_sp_hi + p_sp_lo) * 0.25
+		var rim_anchors: Array[Vector3] = [
+			p_tr_hi, p_tr_hi.lerp(p_sp_hi, 0.5), p_sp_hi, p_sp_hi.lerp(p_sp_lo, 0.5),
+			p_sp_lo, p_sp_lo.lerp(p_tr_lo, 0.5), p_tr_lo, p_tr_lo.lerp(p_tr_hi, 0.5),
+		]
+		for ra_i: int in range(rim_anchors.size()):
+			var spk_v: Vector3 = rim_anchors[ra_i] - hub_p
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, (hub_p + rim_anchors[ra_i]) * 0.5, spk_v.normalized(), Vector3.UP, spk_v.length(), 0.032, 0.032)
+			for ring_f: float in [0.28, 0.55, 0.82]:
+				var rp_a: Vector3 = hub_p.lerp(rim_anchors[ra_i], ring_f)
+				var rp_b: Vector3 = hub_p.lerp(rim_anchors[(ra_i + 1) % rim_anchors.size()], ring_f)
+				var rv_s: Vector3 = rp_b - rp_a
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, (rp_a + rp_b) * 0.5, rv_s.normalized(), Vector3.UP, rv_s.length(), 0.024, 0.024)
+		for ci_s: int in range(3):
+			var u_coc: float = 0.28 + float(ci_s) * 0.24
+			var c_top: Vector3 = p_tr_hi.lerp(p_sp_hi, u_coc)
+			var drop_c: float = 1.4 + float((oi + ci_s) % 3) * 0.9
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, c_top - Vector3(0.0, drop_c * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, drop_c, 0.03, 0.03)
+			var c_sz: float = 0.34 + float(ci_s % 2) * 0.14
+			var c_y0: float = c_top.y - drop_c
+			var c_len: float = c_sz * 2.8
+			MavsRefugeTerrainTrees._emit_tapered_tube(sl_cocoon_st, [
+				Vector4(c_top.x, c_y0, c_top.z, 0.04),
+				Vector4(c_top.x, c_y0 - c_len * 0.28, c_top.z, c_sz * 0.82),
+				Vector4(c_top.x, c_y0 - c_len * 0.62, c_top.z, c_sz),
+				Vector4(c_top.x, c_y0 - c_len * 0.88, c_top.z, c_sz * 0.62),
+				Vector4(c_top.x, c_y0 - c_len, c_top.z, 0.05),
+			], 7)
+
+	# 2. Lower Silk Loft Gallery Web Sheets, Rim Web Drapes & `34 m` Under-Platform Guy-Webs (`56-levels.js:509-533`)!
+	var sl_levels: Array = sl["levels"]
+	for lk_s: int in range(1, sl_levels.size()):
+		var lv_s: Dictionary = sl_levels[lk_s]
+		var r_out_s: float = float(lv_s["Rout"])
+		var y_lv_s: float = float(lv_s["y"])
+		var h_lv_s: float = float(lv_s["H"])
+		var is_last_s: bool = lk_s == sl_levels.size() - 1
+		var np_s: int = 36
+		for pi_s2: int in range(np_s):
+			var a0_w: float = (float(pi_s2) + 0.5) / float(np_s) * TAU
+			var a1_w: float = (float(pi_s2) + 1.5) / float(np_s) * TAU
+			var q0_w: Vector2 = MavsRefugeLayout.plat_xz(sl, r_out_s - 0.3, a0_w)
+			var q1_w: Vector2 = MavsRefugeLayout.plat_xz(sl, r_out_s - 0.3, a1_w)
+			var nw_out := Vector3(cos(0.5 * (a0_w + a1_w)), 0.0, sin(0.5 * (a0_w + a1_w)))
+			if pi_s2 % 2 == 0:
+				var drop_w: float = 2.4 if (pi_s2 % 4 == 0) else h_lv_s - 1.1
+				MavsRefugeTerrainTrees._emit_quad_outward(
+					sl_web_st,
+					Vector3(q0_w.x, y_lv_s + h_lv_s, q0_w.y), nw_out, Vector2(0, 0),
+					Vector3(q1_w.x, y_lv_s + h_lv_s, q1_w.y), nw_out, Vector2(1, 0),
+					Vector3(q1_w.x, y_lv_s + h_lv_s - drop_w, q1_w.y), nw_out, Vector2(1, 1),
+					Vector3(q0_w.x, y_lv_s + h_lv_s - drop_w, q0_w.y), nw_out, Vector2(0, 1)
+				)
+			if pi_s2 % 3 == 0:
+				# Jagged triangular web drape spilling down off the outer rim (`56-levels.js:519-520`)
+				var am_w: float = 0.5 * (a0_w + a1_w)
+				var qm_w: Vector2 = MavsRefugeLayout.plat_xz(sl, r_out_s + 0.35, am_w)
+				var spill_d: float = 8.5 if is_last_s else 4.8
+				MavsRefugeTerrainTrees._emit_tri_outward(
+					sl_web_st,
+					Vector3(q0_w.x, y_lv_s - 0.3, q0_w.y), nw_out, Vector2(0, 0),
+					Vector3(q1_w.x, y_lv_s - 0.3, q1_w.y), nw_out, Vector2(1, 0),
+					Vector3(qm_w.x, y_lv_s - 0.3 - spill_d, qm_w.y), nw_out, Vector2(0.5, 1),
+					nw_out
+				)
+		if is_last_s:
+			# Under-platform radial spider-webs & guy-lines down to the Prism Gum trunk (`56-levels.js:522-532`)
+			var yb_s: float = y_lv_s - MavsRefugeLayout.SLAB
+			var drop_u: float = 34.0
+			var ns_u: int = 16
+			for su_i: int in range(ns_u):
+				var sa_u0: float = float(su_i) / float(ns_u) * TAU
+				var sa_u1: float = float(su_i + 1) / float(ns_u) * TAU
+				var rt_u: float = MavsRefugeLayout.trunk_r(sl_tree, yb_s - drop_u) - 0.3
+				var rim_u0: Vector2 = MavsRefugeLayout.plat_xz(sl, r_out_s - 2.0, sa_u0)
+				var rim_u1: Vector2 = MavsRefugeLayout.plat_xz(sl, r_out_s - 2.0, sa_u1)
+				var tr_u0 := Vector3(sl_x + cos(sa_u0) * rt_u, yb_s - drop_u, sl_z + sin(sa_u0) * rt_u)
+				var tr_u1 := Vector3(sl_x + cos(sa_u1) * rt_u, yb_s - drop_u, sl_z + sin(sa_u1) * rt_u)
+				var r_p0 := Vector3(rim_u0.x, yb_s - 0.3, rim_u0.y)
+				var r_p1 := Vector3(rim_u1.x, yb_s - 0.3, rim_u1.y)
+				var guy_v: Vector3 = r_p0 - tr_u0
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(sl_guy_st, (tr_u0 + r_p0) * 0.5, guy_v.normalized(), Vector3.UP, guy_v.length(), 0.05, 0.05)
+				if su_i % 2 == 0:
+					MavsRefugeTerrainTrees._emit_quad_outward(
+						sl_web_st,
+						tr_u0.lerp(r_p0, 0.35), Vector3.UP, Vector2(0, 1),
+						r_p0, Vector3.UP, Vector2(0, 0),
+						r_p1, Vector3.UP, Vector2(1, 0),
+						tr_u1.lerp(r_p1, 0.45), Vector3.UP, Vector2(1, 1)
+					)
+
+	_commit_st(hero_grp, "SilkLoftDyeStoneVats", vat_st, mat_lib.get_mat("sandstone_hearth"), 1)
+	_commit_st(hero_grp, "SilkLoftWebSpars", sl_spar_st, mat_lib.get_mat("timber_dark"), 1)
+	_commit_st(hero_grp, "SilkLoftGiantOrbWebs", sl_web_st, mat_lib.get_mat("spider_web"), 1, false)
+	_commit_st(hero_grp, "SilkLoftCocoonsAndSacs", sl_cocoon_st, mat_lib.get_mat("silk_cocoon"), 1, false)
+	_commit_st(hero_grp, "SilkLoftGuyThreads", sl_guy_st, mat_lib.get_mat("silk_cocoon"), 1, false)
+
+	# -----------------------------------------------------------------------
+	# D. The Rookery (`y = 212 m`) Proving Ground Ring & 12.5 m Flyer Launch Scaffold (`55-arch.js:440-474`)!
+	# -----------------------------------------------------------------------
+	if layout.plat_by_name.has("The Rookery"):
+		var rk: Dictionary = layout.plat_by_name["The Rookery"]
+		var rk_x: float = float(rk["x"])
+		var rk_z: float = float(rk["z"])
+		var rk_y: float = float(rk["y"])
+		var rk_rt: float = float(rk["rt"])
+		var rk_trim := SurfaceTool.new(); rk_trim.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rk_plank := SurfaceTool.new(); rk_plank.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rk_rope := SurfaceTool.new(); rk_rope.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rk_sand := SurfaceTool.new(); rk_sand.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rk_flag := SurfaceTool.new(); rk_flag.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+		# 1. Sand-Filled Proving Ground Ring (`Rg = 9.2 m`) with timber curb, rope fence & 6 padded training pells!
+		var pg_ang: float = -0.75
+		var pg_r_c: float = rk_rt + 15.5
+		var pg_xz: Vector2 = MavsRefugeLayout.plat_xz(rk, pg_r_c, pg_ang)
+		var pg_rg: float = 8.4
+		var n_pg: int = 24
+		for pi_pg: int in range(n_pg):
+			var a0_p: float = float(pi_pg) / float(n_pg) * TAU
+			var a1_p: float = float(pi_pg + 1) / float(n_pg) * TAU
+			var p_c := Vector3(pg_xz.x, rk_y + 0.08, pg_xz.y)
+			var p_0 := Vector3(pg_xz.x + cos(a0_p) * pg_rg, rk_y + 0.08, pg_xz.y + sin(a0_p) * pg_rg)
+			var p_1 := Vector3(pg_xz.x + cos(a1_p) * pg_rg, rk_y + 0.08, pg_xz.y + sin(a1_p) * pg_rg)
+			MavsRefugeTerrainTrees._emit_tri_outward(rk_sand, p_c, Vector3.UP, Vector2(0.5, 0.5), p_0, Vector3.UP, Vector2(0, 1), p_1, Vector3.UP, Vector2(1, 1), Vector3.UP)
+			var seg_p: Vector3 = p_1 - p_0
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, (p_0 + p_1) * 0.5, seg_p.normalized(), Vector3.UP, seg_p.length(), 0.22, 0.26)
+			if pi_pg % 6 != 0:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, p_0 + Vector3(0.0, 0.58, 0.0), Vector3.UP, Vector3.RIGHT, 1.15, 0.16, 0.16)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_rope, (p_0 + p_1) * 0.5 + Vector3(0.0, 0.98, 0.0), seg_p.normalized(), Vector3.UP, seg_p.length(), 0.05, 0.05)
+		for ti_pg: int in range(6):
+			var ta_pg: float = float(ti_pg) / 6.0 * TAU + 0.35
+			var tr_pg: float = pg_rg * (0.42 if ti_pg % 2 == 0 else 0.68)
+			var pell_p := Vector3(pg_xz.x + cos(ta_pg) * tr_pg, rk_y, pg_xz.y + sin(ta_pg) * tr_pg)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, pell_p + Vector3(0.0, 1.05, 0.0), Vector3.UP, Vector3.RIGHT, 2.1, 0.24, 0.24)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_sand, pell_p + Vector3(0.0, 1.28, 0.0), Vector3.UP, Vector3.RIGHT, 0.88, 0.42, 0.42)
+			if ti_pg % 2 == 1:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, pell_p + Vector3(0.0, 1.65, 0.0), Vector3(cos(ta_pg), 0.0, sin(ta_pg)), Vector3.UP, 1.75, 0.14, 0.14)
+			var fl_p := Vector3(pg_xz.x + cos(ta_pg) * (pg_rg + 1.4), rk_y, pg_xz.y + sin(ta_pg) * (pg_rg + 1.4))
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, fl_p + Vector3(0.0, 2.8, 0.0), Vector3.UP, Vector3.RIGHT, 5.6, 0.14, 0.14)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_flag, fl_p + Vector3(0.0, 4.1, 0.0), Vector3.UP, Vector3(cos(ta_pg), 0.0, sin(ta_pg)), 2.4, 0.06, 0.92)
+
+		# 2. 12.5 m Flyer Mounting & Launch Scaffold Tower (`55-arch.js:462-473`)!
+		var sc_ang: float = 0.72
+		var sc_xz: Vector2 = MavsRefugeLayout.plat_xz(rk, rk_rt + 16.0, sc_ang)
+		var sc_out := Vector3(cos(sc_ang), 0.0, sin(sc_ang))
+		var sc_tan := Vector3(-sc_out.z, 0.0, sc_out.x)
+		var sc_h: float = 12.5
+		var sc_c := Vector3(sc_xz.x, rk_y, sc_xz.y)
+		for sx_sc: float in [-2.2, 2.2]:
+			for sz_sc: float in [-2.2, 2.2]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, sc_c + sc_tan * sx_sc + sc_out * sz_sc + Vector3(0.0, sc_h * 0.5, 0.0), Vector3.UP, sc_tan, sc_h, 0.28, 0.28)
+		for br_h_y: float in [4.2, 8.4, sc_h]:
+			for sg_sc: float in [-2.2, 2.2]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, sc_c + sc_tan * sg_sc + Vector3(0.0, br_h_y, 0.0), sc_out, sc_tan, 4.6, 0.20, 0.20)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, sc_c + sc_out * sg_sc + Vector3(0.0, br_h_y, 0.0), sc_tan, sc_out, 4.6, 0.20, 0.20)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_plank, sc_c + Vector3(0.0, sc_h + 0.12, 0.0), sc_out, sc_tan, 4.8, 0.24, 4.8)
+		# Outward-jutting flyer takeoff ramp!
+		var rmp_v_sc: Vector3 = (sc_out * 3.8 + Vector3(0.0, 0.95, 0.0)).normalized()
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_plank, sc_c + sc_out * 3.6 + Vector3(0.0, sc_h + 0.58, 0.0), rmp_v_sc, sc_tan, 4.0, 0.18, 1.85)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_trim, sc_c + sc_tan * 2.2 + sc_out * 2.2 + Vector3(0.0, sc_h + 2.2, 0.0), Vector3.UP, sc_tan, 4.4, 0.14, 0.14)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rk_flag, sc_c + sc_tan * 2.2 + sc_out * 2.2 + Vector3(0.0, sc_h + 3.1, 0.0), Vector3.UP, sc_out, 2.2, 0.06, 0.95)
+
+		_commit_st(hero_grp, "RookeryProvingTimber", rk_trim, mat_lib.get_mat("timber_dark"), 1)
+		_commit_st(hero_grp, "RookeryLaunchDeck", rk_plank, mat_lib.get_mat("plank"), 1)
+		_commit_st(hero_grp, "RookeryProvingSand", rk_sand, mat_lib.get_mat("thatch_warm"), 1)
+		_commit_st(hero_grp, "RookeryProvingRopes", rk_rope, mat_lib.get_mat("rope"), 1, false)
+		_commit_st(hero_grp, "RookeryWingclawFlags", rk_flag, mat_lib.get_mat("banner_wingclaw"), 1, false)
+
+
+# ---------------------------------------------------------------------------
+# 5. Forest-Floor Precincts (`8`), Clan Camps (`4`) & Yuni Oil Enclave (`yuni.oil.mavs`)
+# ---------------------------------------------------------------------------
+func _build_ground_precincts_camps_and_oil_enclave(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	outskirts_root: Node3D,
+	interiors_root: Node3D
+) -> void:
+	# 1. Beast-Riders Ground Precincts & Seasonal `KCAMP` Clan Grounds (`"traditional"` flame lighting — ZERO electricity!)
+	var br_lots: Array = []
+	var br_city := KratorMultikitCity.new("res://data/kits", "beast-riders")
+
+	for pr: Dictionary in layout.ground_precincts:
+		var base_p: Vector3 = pr["pos"]
+		var pid_s: String = str(pr["id"])
+		var b_list: Array = pr["buildings"]
+		for bi: int in range(b_list.size()):
+			var bd: Dictionary = b_list[bi]
+			var off: Vector3 = bd["offset"]
+			var wx: float = base_p.x + off.x
+			var wz: float = base_p.z + off.z
+			var wy: float = layout.terrain_h(wx, wz)
+			var p_raw: String = str(bd["proto"]).split("#")[0]
+			var yaw: float = float(bd["yaw"])
+			br_lots.append({
+				"id": "%s_%d" % [pid_s, bi],
+				"key": "beast-riders:" + p_raw,
+				"v": 0,
+				"x": wx, "y": wy, "z": wz,
+				"ry": yaw,
+			})
+			# Register physical cargo hold & workstation outside/inside each forest-floor work building!
+			var front_p := Vector3(wx + sin(yaw) * 7.5, wy + 0.05, wz + cos(yaw) * 7.5)
+			interiors.register_workstation("%s_ws_%d" % [pid_s, bi], p_raw, front_p, yaw, -1)
+			interiors.register_hold_anchor(interiors_root, "%s_hold_%d" % [pid_s, bi], "ground_work", front_p + Vector3(cos(yaw) * 3.2, 0.0, -sin(yaw) * 3.2), yaw, -1, _goods_for_ground_proto(p_raw))
+
+		# Carved `Tł'aai` territory post at each ground precinct
+		_spawn_tlaai_totem_post(outskirts_root, mat_lib, base_p + Vector3(0.0, 0.0, 10.0), str(pr["tlaai"]), "longcrawler")
+
+	# 4 Seasonal `KCAMP` Clan Grounds (`Lǫtł'oolar`, `Łiikhon`, `Araptar/Taagar`, `Mamuł`)
+	for camp: Dictionary in layout.clan_camps:
+		var cp: Vector3 = camp["pos"]
+		var cid: String = str(camp["id"])
+		var ctribe: String = str(camp["tribe"])
+		var tents: Array = camp["tents"]
+		# Central moot campfire & clan standard
+		interiors.place_prop("br_common_fire#0", Vector3(cp.x, layout.terrain_h(cp.x, cp.z), cp.z), 0.0, 1.35, false)
+		_spawn_tlaai_totem_post(outskirts_root, mat_lib, Vector3(cp.x + 4.5, layout.terrain_h(cp.x + 4.5, cp.z), cp.z), str(camp["tlaai"]), ctribe)
+
+		for ti: int in range(tents.size()):
+			var ta: float = float(ti) / float(tents.size()) * TAU + 0.3
+			var trad: float = 21.0 + float(ti % 2) * 6.5
+			var tx: float = cp.x + cos(ta) * trad
+			var tz: float = cp.z + sin(ta) * trad
+			var ty: float = layout.terrain_h(tx, tz)
+			var tyaw: float = atan2(cp.x - tx, cp.z - tz)
+			var t_raw: String = str(tents[ti]).split("#")[0]
+			br_lots.append({
+				"id": "%s_t%d" % [cid, ti],
+				"key": "beast-riders:" + t_raw,
+				"v": 0,
+				"x": tx, "y": ty, "z": tz,
+				"ry": tyaw,
+			})
+			# Register tent sleeping berths (`tent_internal` so bed mesh doesn't poke outside tent walls)
+			interiors.register_bed(Vector3(tx, ty + 0.1, tz), tyaw, -1, ctribe, "tent_internal", true)
+			interiors.register_bed(Vector3(tx + cos(tyaw) * 1.4, ty + 0.1, tz - sin(tyaw) * 1.4), tyaw, -1, ctribe, "tent_internal", true)
+
+		interiors.register_hold_anchor(interiors_root, cid + "_camp_supply", "camp", Vector3(cp.x - 5.5, layout.terrain_h(cp.x - 5.5, cp.z), cp.z), 0.0, -1, ["grain", "leather_tack", "dried_fish"])
+
+	ground_br_city = br_city.build_plan({"lots": br_lots})
+	ground_br_city.name = "GroundBeastRidersPrecincts"
+	outskirts_root.add_child(ground_br_city)
+	# Clear unattached doors from open-sided Beast Rider timber pavilions, hauling yards, sheds & tents!
+	if ground_br_city.has_meta("door_rig"):
+		var br_dr: Dictionary = ground_br_city.get_meta("door_rig") as Dictionary
+		var dr_root: Node3D = br_dr.get("root") as Node3D
+		if dr_root != null:
+			dr_root.visible = false
+		KratorKitDoors.clear_rig(br_dr)
+	_build_kit_lot_colliders(br_city, br_lots, ground_br_city)
+	KratorMultikitCity.update_lighting(ground_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
+	stats["ground_br_lots"] = br_lots.size()
+
+	# 2. Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`, `"electrified"` Locus industrial lighting!)
+	var ge: Dictionary = layout.geomancer_enclave
+	var gp_e: Vector3 = ge["pos"]
+	var he: Vector2 = ge["half_extents"]
+	var oil_city := KratorMultikitCity.new("res://data/kits", "locus")
+	var oil_lots: Array = [
+		{"id": "oil_refinery",  "key": "locus:ind_refinery",      "v": 0, "x": gp_e.x - 16.0, "y": layout.terrain_h(gp_e.x - 16.0, gp_e.z - 8.0), "z": gp_e.z - 8.0,  "ry": 0.0},
+		{"id": "oil_tank_1",    "key": "locus:ind_oil_tank",      "v": 0, "x": gp_e.x + 32.0, "y": layout.terrain_h(gp_e.x + 32.0, gp_e.z - 16.0),"z": gp_e.z - 16.0, "ry": -PI * 0.5},
+		{"id": "oil_warehouse", "key": "locus:locus_warehouse",   "v": 0, "x": gp_e.x + 24.0, "y": layout.terrain_h(gp_e.x + 24.0, gp_e.z + 20.0),"z": gp_e.z + 20.0, "ry": PI},
+		{"id": "oil_pump_1",    "key": "locus:ind_pumpjack",      "v": 0, "x": gp_e.x - 42.0, "y": layout.terrain_h(gp_e.x - 42.0, gp_e.z + 22.0),"z": gp_e.z + 22.0, "ry": 0.4},
+		{"id": "oil_pipe_1",    "key": "locus:prop_pipe_rack",    "v": 0, "x": gp_e.x + 8.0,  "y": layout.terrain_h(gp_e.x + 8.0, gp_e.z - 14.0), "z": gp_e.z - 14.0, "ry": 0.0},
+		{"id": "oil_pipe_2",    "key": "locus:prop_pipe_rack",    "v": 0, "x": gp_e.x - 20.0, "y": layout.terrain_h(gp_e.x - 20.0, gp_e.z + 22.0),"z": gp_e.z + 22.0, "ry": 0.0},
+		{"id": "oil_drums_1",   "key": "locus:prop_drum_stack",   "v": 0, "x": gp_e.x + 42.0, "y": layout.terrain_h(gp_e.x + 42.0, gp_e.z + 6.0), "z": gp_e.z + 6.0,  "ry": 0.2},
+		{"id": "oil_drums_2",   "key": "locus:prop_drum_stack",   "v": 0, "x": gp_e.x + 42.0, "y": layout.terrain_h(gp_e.x + 42.0, gp_e.z + 12.0),"z": gp_e.z + 12.0, "ry": -0.3},
+	]
+	geomancer_oil_city = oil_city.build_plan({"lots": oil_lots})
+	geomancer_oil_city.name = "YuniGeomancerOilEnclave"
+	outskirts_root.add_child(geomancer_oil_city)
+	_build_kit_lot_colliders(oil_city, oil_lots, geomancer_oil_city)
+	KratorMultikitCity.update_lighting(geomancer_oil_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_ELECTRIFIED, 0.0)
+	stats["geomancer_lots"] = oil_lots.size()
+
+	# Perimeter Corrugated-Steel & Post Security Fence around `yuni.oil.mavs` (`PROPOSAL-BEAST-RIDERS.md §4`)
+	_build_geomancer_perimeter_fence(layout, mat_lib, outskirts_root, gp_e, he, str(ge["yuni_sign"]))
+
+	# Enclave bunk beds & refined lamp-oil loading dock anchor (`10%` royalty + `20%` discount to Mav's Refuge!)
+	for bi_o: int in range(6):
+		interiors.register_bed(Vector3(gp_e.x + 18.0 + float(bi_o) * 2.0, gp_e.y + 0.1, gp_e.z + 20.0), 0.0, -1, "geomancers", "tent_internal", true)
+	interiors.register_hold_anchor(interiors_root, "yuni_oil_export_dock", "enclave", Vector3(gp_e.x + he.x - 6.0, gp_e.y + 0.05, gp_e.z + 2.0), PI * 0.5, -1, ["lamp_oil", "crude_oil", "iron_scrap"])
+
+
+static func _goods_for_ground_proto(p_raw: String) -> Array[String]:
+	if p_raw.contains("river") or p_raw.contains("canoe") or p_raw.contains("butcher"):
+		return ["dried_fish", "roasted_meat", "cured_hides"]
+	if p_raw.contains("fungus"):
+		return ["glow_fungus", "fungus_ale"]
+	if p_raw.contains("tannery"):
+		return ["cured_hides", "leather_tack"]
+	if p_raw.contains("bake") or p_raw.contains("mill") or p_raw.contains("granary"):
+		return ["grain", "roasted_meat"]
+	if p_raw.contains("toll") or p_raw.contains("hauling"):
+		return ["grain", "lamp_oil", "iron_scrap", "leather_tack"]
+	return ["grain", "glow_fungus", "cordage"]
+
+
+func _build_geomancer_perimeter_fence(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	parent: Node3D,
+	center: Vector3,
+	he: Vector2,
+	yuni_sign_text: String
+) -> void:
+	var grp := Node3D.new()
+	grp.name = "GeomancerEnclavePerimeter"
+	parent.add_child(grp)
+
+	var fence_st := SurfaceTool.new(); fence_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var post_st := SurfaceTool.new();  post_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var f_sb := StaticBody3D.new()
+	f_sb.name = "EnclaveFenceBody"
+	grp.add_child(f_sb)
+
+	var corners: Array[Vector2] = [
+		Vector2(center.x - he.x, center.z - he.y),
+		Vector2(center.x + he.x, center.z - he.y),
+		Vector2(center.x + he.x, center.z + he.y),
+		Vector2(center.x - he.x, center.z + he.y),
+	]
+	for ci: int in range(4):
+		var a2: Vector2 = corners[ci]
+		var b2: Vector2 = corners[(ci + 1) % 4]
+		var seg_l: float = a2.distance_to(b2)
+		var n_p: int = maxi(4, int(roundf(seg_l / 6.0)))
+		for pi: int in range(n_p):
+			# East side (`ci == 1`, facing North Forest Road) leaves an `8.5 m` wide checkpoint vehicle gate!
+			var u0: float = float(pi) / float(n_p)
+			var u1: float = float(pi + 1) / float(n_p)
+			if ci == 1 and absf(0.5 * (u0 + u1) - 0.5) < 0.11:
+				continue
+			var q0_2: Vector2 = a2.lerp(b2, u0)
+			var q1_2: Vector2 = a2.lerp(b2, u1)
+			var p0 := Vector3(q0_2.x, layout.terrain_h(q0_2.x, q0_2.y), q0_2.y)
+			var p1 := Vector3(q1_2.x, layout.terrain_h(q1_2.x, q1_2.y), q1_2.y)
+			var fv: Vector3 = p1 - p0
+			var fl: float = fv.length()
+			var fdir: Vector3 = fv / maxf(0.1, fl)
+			var fside := Vector3(-fdir.z, 0.0, fdir.x)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, p0 + Vector3(0.0, 1.65, 0.0), Vector3.UP, fside, 3.3, 0.22, 0.22)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(fence_st, (p0 + p1) * 0.5 + Vector3(0.0, 1.45, 0.0), fdir, fside, fl, 2.6, 0.10)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(f_sb, (p0 + p1) * 0.5 + Vector3(0.0, 1.45, 0.0), fdir, fside, fl, 2.8, 0.24)
+
+	# East Checkpoint Arch & Yuni Gate-Capital Concession Plaque (`LEASE IV - BEESH BAATAR`)
+	var gx: float = center.x + he.x
+	var gz: float = center.z
+	var gy: float = layout.terrain_h(gx, gz)
+	for sg_g: float in [-4.8, 4.8]:
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, Vector3(gx, gy + 2.8, gz + sg_g), Vector3.UP, Vector3.RIGHT, 5.6, 0.38, 0.38)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, Vector3(gx, gy + 5.4, gz), Vector3.BACK, Vector3.RIGHT, 10.4, 0.48, 0.48)
+
+	var sign_m := BoxMesh.new()
+	sign_m.size = Vector3(4.8, 0.78, 0.12)
+	var sign_mi := MeshInstance3D.new()
+	sign_mi.mesh = sign_m
+	sign_mi.position = Vector3(gx + 0.28, gy + 5.4, gz)
+	sign_mi.rotation.y = PI * 0.5
+	sign_mi.material_override = mat_lib.get_tlaai_plaque_mat(yuni_sign_text, "yuni_gate")
+	grp.add_child(sign_mi)
+
+	_commit_st(grp, "EnclaveCorrugatePanels", fence_st, mat_lib.get_mat("locus_corrugate"), 1)
+	_commit_st(grp, "EnclaveSteelPosts", post_st, mat_lib.get_mat("locus_steel"), 1)
+
+
+static func _spawn_tlaai_totem_post(
+	parent: Node3D,
+	mat_lib: MavsRefugeMaterials,
+	pos: Vector3,
+	tlaai_s: String,
+	tribe_s: String
+) -> void:
+	var post_m := CylinderMesh.new()
+	post_m.top_radius = 0.16
+	post_m.bottom_radius = 0.22
+	post_m.height = 3.2
+	var post_mi := MeshInstance3D.new()
+	post_mi.mesh = post_m
+	post_mi.position = pos + Vector3(0.0, 1.6, 0.0)
+	post_mi.material_override = mat_lib.get_mat("timber_dark")
+	parent.add_child(post_mi)
+
+	var plq_m := BoxMesh.new()
+	plq_m.size = Vector3(1.9, 0.52, 0.10)
+	var plq_mi := MeshInstance3D.new()
+	plq_mi.mesh = plq_m
+	plq_mi.position = pos + Vector3(0.0, 2.55, 0.18)
+	plq_mi.material_override = mat_lib.get_tlaai_plaque_mat(tlaai_s, tribe_s)
+	parent.add_child(plq_mi)
+
+
+static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Array, parent: Node3D) -> void:
+	var sb := StaticBody3D.new()
+	sb.name = "KitBuildingsStaticBody"
+	parent.add_child(sb)
+
+	var shape_cache: Dictionary = {} # pid -> ConcavePolygonShape3D
+	for lot_v: Variant in lots:
+		var lot: Dictionary = lot_v
+		var parsed: Dictionary = KratorKits.parse_key(str(lot.get("key", "")), city_builder.default_kit)
+		var pid: String = str(parsed["qkey"]) + "#" + str(int(lot.get("v", 0)))
+		if not city_builder.protos.has(pid):
+			continue
+		if not shape_cache.has(pid):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var p_entry: Dictionary = city_builder.protos[pid]
+			var has_v: bool = false
+			for sf_v: Variant in p_entry["surfaces"]:
+				var sf: Dictionary = sf_v
+				if bool(sf.get("non_structural", false)) or bool(sf.get("glass", false)):
+					continue
+				var arr: Array = sf["arrays"]
+				var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				if idx.size() >= 3:
+					for ii: int in range(idx.size()):
+						st.add_vertex(verts[idx[ii]])
+					has_v = true
+				elif verts.size() >= 3:
+					for vi: int in range(verts.size()):
+						st.add_vertex(verts[vi])
+					has_v = true
+			if has_v:
+				var cm: ArrayMesh = st.commit()
+				var tri := cm.create_trimesh_shape()
+				tri.backface_collision = true
+				shape_cache[pid] = tri
+			else:
+				shape_cache[pid] = null
+
+		var sh: ConcavePolygonShape3D = shape_cache[pid]
+		if sh != null:
+			var cs := CollisionShape3D.new()
+			cs.shape = sh
+			cs.transform = KratorMultikitCity._lot_transform(lot)
+			sb.add_child(cs)
+
+
+func _spawn_indoor_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float) -> void:
+	var ol := OmniLight3D.new()
+	ol.position = pos
+	ol.light_color = Color(0.28, 0.94, 0.82) if is_cool else Color(1.0, 0.72, 0.34)
+	ol.light_energy = energy
+	ol.set_meta("base_energy", energy)
+	ol.omni_range = rng
+	ol.omni_attenuation = 1.35
+	ol.light_cull_mask = 3
+	ol.shadow_enabled = false
+	parent.add_child(ol)
+	_indoor_lights.append(ol)
+
+
+func _spawn_lantern_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float) -> void:
+	var ll := OmniLight3D.new()
+	ll.position = pos
+	ll.light_color = Color(0.26, 0.92, 0.80) if is_cool else Color(1.0, 0.68, 0.28)
+	ll.light_energy = energy
+	ll.set_meta("base_energy", energy)
+	ll.omni_range = rng
+	ll.omni_attenuation = 1.4
+	ll.light_cull_mask = 3
+	ll.shadow_enabled = false
+	ll.visible = false
+	parent.add_child(ll)
+	_lantern_lights.append(ll)
+
+
+static func _commit_st(
+	parent: Node3D,
+	node_name: String,
+	st: SurfaceTool,
+	mat: Material,
+	layer_mask: int = 1,
+	cast_shad: bool = true,
+	double_sided_shad: bool = false
+) -> MeshInstance3D:
+	var am: ArrayMesh = st.commit()
+	if am.get_surface_count() == 0:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = am
+	mi.layers = layer_mask
+	mi.material_override = mat
+	if not cast_shad:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif double_sided_shad:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	parent.add_child(mi)
+	return mi

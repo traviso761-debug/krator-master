@@ -284,7 +284,7 @@
   },
   {
    "id": "sgretail0001",
-   "name": "Grēṭ-Āil",
+   "name": "Grēt-Āil",
    "kind": "monastery",
    "pin_px": [
     845.075,
@@ -509,7 +509,7 @@
   },
   {
    "id": "xl.alph-head",
-   "name": "Ālph-Hēḍ",
+   "name": "Ālph-Hēd",
    "kind": "lake-town",
    "pin_px": [
     876.0,
@@ -537,7 +537,7 @@
   },
   {
    "id": "xl.hot-bath",
-   "name": "Hoṭ-Bāṭh",
+   "name": "Hot-Bāth",
    "kind": "lake-town",
    "pin_px": [
     876.0,
@@ -565,7 +565,7 @@
   },
   {
    "id": "xl.tea-terraces",
-   "name": "Ṭī-Ṭeras",
+   "name": "Tī-Teras",
    "kind": "lake-town",
    "pin_px": [
     872.0,
@@ -593,7 +593,7 @@
   },
   {
    "id": "xl.pottery",
-   "name": "Pāṭari",
+   "name": "Pātari",
    "kind": "lake-town",
    "pin_px": [
     880.98,
@@ -677,7 +677,7 @@
   },
   {
    "id": "xl.boatyard",
-   "name": "Boṭ-Yārḍ",
+   "name": "Bot-Yārd",
    "kind": "lake-town",
    "pin_px": [
     846.0,
@@ -705,7 +705,7 @@
   },
   {
    "id": "xl.garden",
-   "name": "Gārḍan",
+   "name": "Gārdan",
    "kind": "lake-town",
    "pin_px": [
     836.0,
@@ -761,7 +761,7 @@
   },
   {
    "id": "xl.orchard",
-   "name": "Ōrcharḍ",
+   "name": "Ōrchard",
    "kind": "lake-town",
    "pin_px": [
     827.0,
@@ -789,7 +789,7 @@
   },
   {
    "id": "xl.lotus",
-   "name": "Lōṭas",
+   "name": "Lōtas",
    "kind": "lake-town",
    "pin_px": [
     822.46,
@@ -817,7 +817,7 @@
   },
   {
    "id": "xl.fish-market",
-   "name": "Phish-Mārkiṭ",
+   "name": "Phish-Mārkit",
    "kind": "lake-town",
    "pin_px": [
     816.3,
@@ -845,7 +845,7 @@
   },
   {
    "id": "xl.stack",
-   "name": "Siṭāq",
+   "name": "Sitāq",
    "kind": "lake-town",
    "pin_px": [
     813.5,
@@ -929,7 +929,7 @@
   },
   {
    "id": "xl.net",
-   "name": "Nēṭ",
+   "name": "Nēt",
    "kind": "lake-town",
    "pin_px": [
     828.2,
@@ -985,7 +985,7 @@
   },
   {
    "id": "xl.mouth",
-   "name": "Māuṭh",
+   "name": "Māuth",
    "kind": "lake-town",
    "pin_px": [
     852.0,
@@ -1041,7 +1041,7 @@
   },
   {
    "id": "xl.dyer",
-   "name": "Ḍāiyar",
+   "name": "Dāiyar",
    "kind": "lake-town",
    "pin_px": [
     870.0,

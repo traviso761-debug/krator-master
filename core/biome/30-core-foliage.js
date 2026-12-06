@@ -742,7 +742,7 @@ BIO._swardUpdate=function(cam,ms){if(!SW.on||!SW.layers)return SW.stats;const t0
   need.sort((a,b)=>a.d-b.d);let n=0;const IM=L.mesh.instanceMatrix.array,AS=L.mesh.geometry.attributes.aSw.array;
   for(const t of need){const key=L.name+'|'+t.tx+'|'+t.tz;let c=SW.cache.get(key);
    if(!c){if(Date.now()-t0>ms){pending=true;continue;}c=BIO.swardTile(L,t.tx,t.tz);SW.cache.set(key,c);}
-   c.used=SW.frame||0;const k=Math.min(c.n,L.cap-n);if(k<=0)break;IM.set(c.m.subarray(0,k*16),n*16);AS.set(c.a.subarray(0,k*4),n*4);n+=k;tiles++;}
+   c.used=SW.frame||0;const k=Math.min(c.n,L.cap-n);if(k<=0){if(n>=L.cap)break;continue;}IM.set(c.m.subarray(0,k*16),n*16);AS.set(c.a.subarray(0,k*4),n*4);n+=k;tiles++;}
   L.mesh.count=n;L.mesh.instanceMatrix.needsUpdate=true;L.mesh.geometry.attributes.aSw.needsUpdate=true;SW.stats[L.name]=n;tris+=n*L.tris;}
  SW.frame=(SW.frame||0)+1;if(SW.cache.size>6000){for(const [k,c] of SW.cache)if((c.used||0)<SW.frame-1)SW.cache.delete(k);}
  SW.at=pending?null:[P.x,P.z];SW.dirty=pending;SW.stats.tris=tris;SW.stats.tiles=tiles;SW.stats.ms=Date.now()-t0;return SW.stats;};

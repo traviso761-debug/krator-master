@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.0,
+    0.946
+   ],
+   "seam_before": [
+    1.061,
+    0.919
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.5,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.08,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.95,
+   "rough_var": 0.15,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.loam.savanna",
+  "metal": 0,
+  "roughness": 0.95,
+  "scale": [
+   2.6,
+   2.6
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.loam.savanna.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7914-77d2-83aa-50947f6331bf), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: warm red-brown tropical loam soil, slightly crumbly and fine-grained, about half covered by short dry-green savanna grass in low tufts no taller than a hand, with scattered small fallen leaves, twigs and a few pale pebbles; the grass tufts evenly but irregularly distributed with bare loam between them, no bare patch or clump larger than a tenth of the frame; no flowers, no large stones, no footprints or tracks. Colour: soil a muted reddish brown, grass an olive green fading to straw at the tips, low contrast overall so it tiles without visible repeats.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: warm red-brown tropical loam, crumbly and fine, about half covered by short dry-green savanna grass in low tufts, scattered small fallen leaves, twigs and a few pale pebbles; tufts evenly but irregularly spread, no bare patch or clump over a tenth of the frame; no flowers, large stones or tracks. Soil muted reddish brown, grass olive fading to straw at the tips, low contrast. Full colour.",
+  "reuse": "monsoon-savanna floor: Mantis's pocket (savanna_loam), the Bowl's deltas, the abyssal savannah",
+  "sha1": "fde3e99f3a73a5d40d3048f9deb857a9a87389ac"
+ }
+}

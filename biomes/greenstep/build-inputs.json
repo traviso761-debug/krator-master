@@ -85,7 +85,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -159,10 +159,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep.html": "d2c26d103d553f33d803421627d11fbddf4a01f1616bcdcb660c452263c76671"
+    "biomes/greenstep/dist/greenstep.html": "bdd212b41157532a86846fbfe3c711d93c9f37fae1f37d01f0f19646aa4042f9"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep.html": "d2c26d103d553f33d803421627d11fbddf4a01f1616bcdcb660c452263c76671"
+    "biomes/greenstep/dist/greenstep.html": "bdd212b41157532a86846fbfe3c711d93c9f37fae1f37d01f0f19646aa4042f9"
    }
   },
   "build.py --station cloudstep": {
@@ -239,7 +239,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -315,10 +315,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-cloudstep.html": "02936093956f304eb70da36e7438e53ffd9e73be7ee6d22cb3374132462d2ad3"
+    "biomes/greenstep/dist/greenstep-cloudstep.html": "412a3dbb9aebfc4de399aa144a34b2001e5c84f439cccc784dc4ab711d8376d9"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-cloudstep.html": "02936093956f304eb70da36e7438e53ffd9e73be7ee6d22cb3374132462d2ad3"
+    "biomes/greenstep/dist/greenstep-cloudstep.html": "412a3dbb9aebfc4de399aa144a34b2001e5c84f439cccc784dc4ab711d8376d9"
    }
   },
   "build.py --station gatestep": {
@@ -398,7 +398,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -472,10 +472,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-gatestep.html": "1610a2e08fb64a09423e6446f2b5ea9d8f8dd4e53c7adcef06e1afc9a1f33d24"
+    "biomes/greenstep/dist/greenstep-gatestep.html": "82085b4dcf9aa6f8213b713bc6a7d66dc60589fa0c2fda2897eb633476dcbf0b"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-gatestep.html": "1610a2e08fb64a09423e6446f2b5ea9d8f8dd4e53c7adcef06e1afc9a1f33d24"
+    "biomes/greenstep/dist/greenstep-gatestep.html": "82085b4dcf9aa6f8213b713bc6a7d66dc60589fa0c2fda2897eb633476dcbf0b"
    }
   },
   "build.py --station headvent": {
@@ -547,7 +547,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -624,10 +624,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-headvent.html": "05fdff37f368b31052e53377dbc89c33e1fc2e762d9b978c3af7b49c8683c174"
+    "biomes/greenstep/dist/greenstep-headvent.html": "19fc39a9c686045a8c010b10e3d79cb3cc30591a7a204d9fe36dc671e354ab23"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-headvent.html": "05fdff37f368b31052e53377dbc89c33e1fc2e762d9b978c3af7b49c8683c174"
+    "biomes/greenstep/dist/greenstep-headvent.html": "19fc39a9c686045a8c010b10e3d79cb3cc30591a7a204d9fe36dc671e354ab23"
    }
   },
   "build.py --station loamstep": {
@@ -710,7 +710,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -784,10 +784,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-loamstep.html": "7c3493a1b59615b519fb9d20e384a63c8f740cfcee86376aa936dfa451099372"
+    "biomes/greenstep/dist/greenstep-loamstep.html": "12ad6f5669782d7d465941cd352e42561d5cd42d3ca5e52a1ac1667c72bb8800"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-loamstep.html": "7c3493a1b59615b519fb9d20e384a63c8f740cfcee86376aa936dfa451099372"
+    "biomes/greenstep/dist/greenstep-loamstep.html": "12ad6f5669782d7d465941cd352e42561d5cd42d3ca5e52a1ac1667c72bb8800"
    }
   },
   "build.py --station rilleforge": {
@@ -869,7 +869,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -945,10 +945,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep-rilleforge.html": "4b3b2986a8b5113238b8cd951a594ac3708116630156141910d4abcf7b87ff80"
+    "biomes/greenstep/dist/greenstep-rilleforge.html": "cd2f5bcd422cb750c52bc719ba21f0f0d72f39c20b90fa43a7bae0ef92b713a1"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep-rilleforge.html": "4b3b2986a8b5113238b8cd951a594ac3708116630156141910d4abcf7b87ff80"
+    "biomes/greenstep/dist/greenstep-rilleforge.html": "cd2f5bcd422cb750c52bc719ba21f0f0d72f39c20b90fa43a7bae0ef92b713a1"
    }
   },
   "build.py --station tallwalls": {
@@ -1035,7 +1035,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -1109,10 +1109,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greenstep/dist/greenstep.html": "d2c26d103d553f33d803421627d11fbddf4a01f1616bcdcb660c452263c76671"
+    "biomes/greenstep/dist/greenstep.html": "bdd212b41157532a86846fbfe3c711d93c9f37fae1f37d01f0f19646aa4042f9"
    },
    "outputs_raw": {
-    "biomes/greenstep/dist/greenstep.html": "d2c26d103d553f33d803421627d11fbddf4a01f1616bcdcb660c452263c76671"
+    "biomes/greenstep/dist/greenstep.html": "bdd212b41157532a86846fbfe3c711d93c9f37fae1f37d01f0f19646aa4042f9"
    }
   }
  }

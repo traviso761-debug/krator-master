@@ -360,6 +360,14 @@ const CURATED := {
 		"scene": "res://deep_ward.tscn",
 		"blurb": "Home storm roadstead of the Fleet-Born (cFlīt-qBōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
 	},
+	"native:mavs-refuge": {
+		"name": "Mav's Refuge (Maabin Erepyuj) — Hyperjungle Canopy Capital",
+		"section": "world",
+		"source": "godot/mavs_refuge",
+		"tag": "Godot Native · 4,000-Citizen Sim",
+		"scene": "res://mavs_refuge.tscn",
+		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 3 working Baobab trunk lifts, leaf-thatch Crown Market (109 stalls), Silk Loft webs, 9 hero stations, 4,000-citizen vertical logistics & F9 Game Mode."
+	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
 		"section": "world",
@@ -730,6 +738,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists(scene_p) and res_exists("res://data/kits/warden-cliff.glb") and not is_lfs_pointer("res://data/kits/warden-cliff.glb")
 	if id == "native:the-pile":
 		return res_exists("res://the_pile.tscn") and res_exists("res://data/west-rift-arcologies/arcpile.glb") and not is_lfs_pointer("res://data/west-rift-arcologies/arcpile.glb") and res_exists("res://data/kits/tungang.glb") and not is_lfs_pointer("res://data/kits/tungang.glb")
+	if id == "native:mavs-refuge":
+		return res_exists("res://mavs_refuge.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true

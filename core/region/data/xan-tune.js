@@ -49,7 +49,7 @@ T.netKgHH=y=>T.farm.inCropHa*y*1000*(1-T.farm.seed);
 T.provinces=[
  {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000}},
  {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000}},
- {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
+ {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000,cookingoil:1800}},   /* cookingoil: the whorl olive's presses (kits/crops), for the Dome (the Sim master, 2026-12-05) */
  {id:'p4',name:'Gōld-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
  {id:'p5',name:'Siqārp (the Scarp)',seat:'sl758m2396',rural:25000,y:1.3,px:[992,1606],extra:{tea:200000,cacao:90000,latex:150000,saffron:600}},   /* K1: the poppy's latex (150 t, 120 t of opium dried), to the White Monastery's latex house at Kirstabal (the owner, 2026-11-16) */
  {id:'p6',name:'Ōpal-Bhālī (Opal Valley)',seat:'slaitwal0001',rural:7500,y:.9,px:[1036,1668],extra:{}},
@@ -91,16 +91,16 @@ T.lake=[
  ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
  ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
-/* the isles: Grēṭ-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
+/* the isles: Grēt-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
    oblong island in the middle of the lake"), the small isles moved with the lake */
 /* the long isle's 900 (the owner, 2026-11-16; settlements/azure-dream/PLAN.md, 5e5d46b88): the monastery with its Station Watch
    (304, at the isle's middle), and its three villages as records of their own (the owner, 2026-11-16: "give economy Sim
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
+T.islands=[['great-isle','Grēt-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
  ['great-isle-west','West-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
- ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
+ ['great-isle-north','Nōr-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īst-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
  ['bay-isle','Bē-Āil (the Sultan\'s fishponds)',844.1,1511.5,300],
  ['west-isle','West-Āil (the fishermen\'s isle)',831,1495,400],['east-isle','Lāit-Hāus (the light and the customs)',864,1501,200]]   /* west and east isles: the vale ring's warp moved them north 4 and 2 cells (2026-11-23 re-run) */
@@ -117,7 +117,7 @@ T.pherRing=[['farm-1',839.37,1489.31],['farm-2',839.85,1486.49],['farm-3',844.29
    here for the page that draws Phēr at 1:1 (its step P6). The valley runs its towns at the abstract level with no water
    layer, so it does not run them: they move people, and the lake's goods already move by its rounds and the cross-lake run.
    The fair: two days a week the north shore's launches loop from their towns to Phēr's landing and back. The pilgrims' launch:
-   Phēr's landing to Grēṭ-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
+   Phēr's landing to Grēt-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
 T.loops=[{id:'loop.pher.fair-west',layer:'water',vehicle:'launch',stops:['xan.pher','lk.cocoa','lk.net','lk.mulberry','lk.hive','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.fair-east',layer:'water',vehicle:'launch',stops:['xan.pher','lk.mouth','lk.old-thalaba','lk.dyer','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.pilgrims',layer:'water',vehicle:'launch',stops:['xan.pher','lk.great-isle','xan.pher'],km:26,faction:'xanadu',org:'qb.azure'}];
@@ -616,7 +616,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   const id='prov.'+Pv.id,p=at(Pv.px[0],Pv.px[1]),crew=Math.min(2000,Math.round(people*.45));
   const works=[{id:id+'.fields',kind:'farmstead',name:'the province\'s fields (its villages, in bulk)',crew,out:['grain'],rate:rate(made,crew,win('harvest'),T.scaleBulk),season:'harvest'}],sh={};
   Object.keys(Pv.extra).forEach(g=>{const c=Math.min(600,Math.round(crew*.3)),w=g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':g==='opium'||g==='latex'?'lancing':null;
-   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
+   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:g==='cookingoil'?'the province\'s whorl-olive presses':'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
   add({id,name:Pv.name+': its countryside',faction:'xanadu',parent:Pv.seat,scale:T.scaleBulk,people,x:p.x,z:p.z,eats:eats('rural'),keepDays:30,start:{grain:Math.round(own*T.startDays/yr),salt:people*2,tea:people*.2,tools:people*.15},works});
   const surplus=made-own;Pv._made=made;Pv._own=own;Pv._people=people;Pv._id=id;Pv._sh=sh;Pv._surplus=surplus;});
  /* the grain tithe: each seat's need (its own table, the lake towns and camps it feeds, the dues it owes) covered with a
@@ -722,7 +722,22 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   /* cooking oil (`cookingoil`, the gates' imports landed at Qiblai) up the road to the capital for the Dome; the wells'
      crude is `petroleum` (one good, `oil`, was both until 2026-12-04, and the capital's generator burned the Dome's oil;
      the owner: split into petroleum and cooking oil, for disambiguation) */
-  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});}
+  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});
+  /* the Sim master, 2026-12-05: the Dome was 46% short of cooking oil (the gates' caravans land about 150 kg a year
+     each). The Cataracts' whorl-olive presses now make most of it (T.provinces p3, tithed to Qiblai); the oil Iziz's
+     caravans land at Strongbow, which went no further, comes in by Kirstabal to Qiblai as the salt does (relay floors:
+     nothing on the way eats it) */
+  addExpect(addGoods('road.ks-sb','sfgtxw10kr',['cookingoil']),'sl758m2396',{cookingoil:1});
+  addExpect(addGoods('road.qb-ks','sl758m2396',['cookingoil']),'skm4jjo2vl',{cookingoil:1});
+  /* honey (the same day): the region makes twice what it eats, but the capital, the hub of the Dome and both of its lake
+     rounds, asked Phēr's crossing only for its own table, and Qiblai's honey is long on the road; the isles were on no
+     round, and no road brought Lāitwāl any. The crossing now carries the capital's whole draw; the isles' boats bring
+     the market's wares from the capital; Gihon passes Qiblai's honey on to Lāitwāl */
+  {const use=id=>{const s=S.find(q=>q.id===id);return s?((s.eats||{}).honey||0)*s.people:0;};
+   const drawn=['s57bkv9741','xan.dome'].concat(T.islands.map(I=>'lk.'+I.key),...T.rounds.filter(r=>r[1]==='s57bkv9741').map(r=>r[2].map(k=>'lk.'+k)));
+   addExpect(R.find(r=>r.id==='lake.cross'),'s57bkv9741',{honey:drawn.reduce((n,id)=>n+use(id),0)});
+   T.islands.forEach(I=>addGoods('lake.'+I.key,'s57bkv9741',['pottery','mats','honey']));
+   const lw=use('slaitwal0001');addExpect(addGoods('road.gh-qb','skm4jjo2vl',['honey']),'xan.gihon',{honey:lw});addGoods('road.lw-gh','xan.gihon',['honey']);}}
  /* ---- X2: THE MERCHANT HOUSES: a house is a settlement of its faction beside its town, a counting house with no make,
     that sells what it holds back into its town by want (the road's expect names what the town takes from it) */
  const house=faction=>([id,name,parent,px,py,people],expect)=>{const p=at(px,py);add({id,name,faction,parent,people,x:p.x,z:p.z,eats:eats('town'),keepDays:10,
