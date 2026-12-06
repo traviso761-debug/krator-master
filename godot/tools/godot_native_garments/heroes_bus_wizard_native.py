@@ -790,30 +790,25 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
     """What of the under-robe goes in the coat's piece (BWZ_UNDER: all, apron, none)."""
     sk, ap = build_under_robe(px)
     if coat is not None:
-        keep_inside(sk, coat)
-    # only what shows: the band below the coat's hem, and the front panel in the coat's gap (hidden under the coat,
-    # the rest of it was pushed out by the robe's shader as far as the coat and showed through it in patches)
+        keep_inside(sk, coat, gap=0.024)
+    # Overlap the under-robe hem band ~5 cm UP INSIDE the coat's hem (z <= COAT_HEM + 0.070)
+    # using role="drape" (not "sash_tail", which forces an outward push over the coat) so there
+    # is ZERO transparent gap between the navy coat hem (0.351) and the periwinkle under-robe band!
     zr = sk.P[:, :, 2].mean(axis=1)
-    # (below the coat's hem only: the assembly lays a sash_tail part 14 mm outside any trunk at its height, so a row
-    # up inside the coat came out through it; the hem row lies at 0.351-0.354)
-    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM - 0.010]
-    # (an open ring, its seam column repeated, in the role the assembly gives the coat's own weights to: each vertex
-    # takes the nearest coat triangle's, so the band swings with the coat's hem chains. Rigid to the hips it stood
-    # still as a drum round the striding legs)
+    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM + 0.070]
     ringP = sk.P[lo].copy()
-    ringP[0][:, 2] = COAT_HEM - 0.010
-    # (its top rows drawn in under the coat's hem, so the hem, swinging, never has them through it)
+    # Tuck the upper overlap rows cleanly inside the coat hem so they never poke through during stride
     for i in range(len(ringP)):
         zi = float(ringP[i][:, 2].mean())
-        k_in = 0.014 * float(_ss(COAT_HEM - 0.07, COAT_HEM - 0.01, np.array(zi)))
+        k_in = 0.024 * float(_ss(COAT_HEM - 0.08, COAT_HEM - 0.005, np.array(zi)))
         if k_in > 0.0:
             c2 = spine_at(zi)
             v = ringP[i][:, :2] - np.array([c2[0], c2[1]])
             rr = np.linalg.norm(v, axis=1, keepdims=True)
             ringP[i][:, :2] = np.array([c2[0], c2[1]]) + v * (np.maximum(rr - k_in, 0.05) / np.maximum(rr, 1e-6))
     ringP = np.concatenate([ringP, ringP[:, :1]], axis=1)
-    band = Part(f"{px}_under_robe_hem", ringP, False, ["helper-skirt"] * len(lo), sk.paint, role="sash_tail")
-    band.no_conform = False    # (the weight transfer skips no_conform parts)
+    band = Part(f"{px}_under_robe_hem", ringP, False, ["helper-skirt"] * len(lo), sk.paint, role="drape")
+    band.no_conform = False
     bm = GridMetric(band.P, False)
     yl = float(bm.row_y[-1])
 
@@ -827,11 +822,11 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
         return [("#c9a24f", g, "gold")]
 
     band.custom_pbr_fn = lambda sh_h, W: paint_fabric(sh_h, W, bm, "#6370a6", "cloth.linen.sea", 0.80, band_motifs, tex_m=0.10)
-    hi = [i for i in range(len(zr)) if zr[i] >= COAT_HEM - 0.01]
+    hi = [i for i in range(len(zr)) if zr[i] >= COAT_HEM - 0.06]
     ring = sk.P[hi[0]]
     c2 = spine_at(float(zr[hi[0]]))
     ang = np.arctan2(ring[:, 0] - c2[0], ring[:, 1] - c2[1])
-    front = np.abs(np.abs(ang) - math.pi) <= 0.50
+    front = np.abs(np.abs(ang) - math.pi) <= 0.58
     cols = np.nonzero(front)[0]
     # (the front sector's columns in order across, the seam between them closed)
     cols = cols[np.argsort(ang[cols] % (2 * math.pi))]
