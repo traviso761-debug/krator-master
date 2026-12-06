@@ -136,13 +136,18 @@ var corpses: RefCounted = null
 var clock_min: float = 9.0 * 60.0 # Starts Day 0, 09:00
 var _embody_acc: float = 0.0
 var _cargo_vis_acc: float = 0.0
+var _room_light_acc: float = 99.0
 var _hourly_acc_min: float = 0.0
 var _daily_acc_min: float = 0.0
+var _room_residents: Dictionary = {} # room_id -> Array[int] citizen indices
+var _room_workers: Dictionary = {}   # room_id -> Array[int] citizen indices
 
 # Sim state tables
 var named_npcs: Array[Dictionary] = []
 var citizens: Array[Dictionary] = []
 var households: Array[Dictionary] = []
+var nomad_households: Array[Dictionary] = []
+var nomad_members: Array[Dictionary] = []
 var holds: Dictionary = {}             # hold_id -> {id, kind, pos, plat_id, node, container, stocks, max_good_kg, reserved_out, dirty}
 var workshops: Array[Dictionary] = []
 var convoys: Array[Dictionary] = []
@@ -194,6 +199,8 @@ var metrics: Dictionary = {
 	"cargo_overflow": 0,
 	"min_veh_sep": 999.0,
 	"ledger_max_res": 0.0,
+	"lit_rooms": 0,
+	"sleeping_dark_rooms": 0,
 }
 
 
@@ -231,7 +238,9 @@ func setup_simulation(
 	_init_ground_convoys_and_porters()
 	_init_price_baselines()
 	_reset_conservation_ledger()
+	_init_room_occupancy_bindings()
 	_setup_external_crowd(immediate_spawns)
+	sync_room_occupancy_lights(false, true, 1.0)
 
 	if p_coterie_village != null:
 		bind_coterie_village(p_coterie_village)
@@ -675,7 +684,7 @@ func _populate_named_citizens_and_households() -> void:
 		var is_izani_quetzal: bool = ci < IZANI_ASSIMILATED_TARGET
 		var is_geo: bool = (not is_izani_quetzal) and (ci >= IZANI_ASSIMILATED_TARGET and ci < IZANI_ASSIMILATED_TARGET + 55)
 
-		var shift: int = ci % 3
+		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
 		var bed_d: Dictionary = coterie_beds[ci % coterie_beds.size()] if in_coterie else canopy_beds[ci % canopy_beds.size()]
 		var people_s: String = "izani" if is_izani_quetzal else ("geomancers" if is_geo else "beast_riders")
 		var heritage_s: String = "izani_assimilated" if is_izani_quetzal else ("yuni_geomancer" if is_geo else "beast_rider_clan")
@@ -921,7 +930,7 @@ func _setup_external_crowd(immediate: bool) -> void:
 			"tier": str(nd["tier"]),
 			"body": str(nd["body"]),
 			"seed": 4100 + ni * 53,
-			"priority": true,
+			"priority": (ni < 6) if (DisplayServer.get_name() == "headless" and not immediate) else true,
 			"talk_lines": nd["lines"],
 			"schedules": {"day": [dummy_wp]},
 		})
@@ -957,6 +966,92 @@ func _setup_external_crowd(immediate: bool) -> void:
 	_refresh_lift_pallets()
 
 
+func _init_room_occupancy_bindings() -> void:
+	_room_residents.clear()
+	_room_workers.clear()
+	if arch == null or arch.room_lights.is_empty():
+		return
+	var res_rids: Array[String] = []
+	var work_rids: Array[String] = []
+	for rid_v: Variant in arch.room_lights.keys():
+		var rid: String = str(rid_v)
+		var rkind: String = str((arch.room_lights[rid] as Dictionary).get("kind", "apt"))
+		if rkind in ["home", "fancy", "apt", "hut", "barracks", "web_bunks"]:
+			res_rids.append(rid)
+			_room_residents[rid] = []
+		elif rkind in ["shop", "work", "workshop", "silkhouse", "dyeworks", "store", "armoury", "web_reel", "web_nursery", "web_larder"]:
+			work_rids.append(rid)
+			_room_workers[rid] = []
+	if not res_rids.is_empty():
+		var canopy_hhs: Array[Dictionary] = []
+		for hhi: int in range(households.size()):
+			var hh: Dictionary = households[hhi]
+			if not bool(hh.get("in_coterie", false)):
+				canopy_hhs.append(hh)
+		if not canopy_hhs.is_empty():
+			for ri: int in range(res_rids.size()):
+				# Leave ~12% of guest/seasonal rooms unoccupied (`[]` -> dark!), bind the rest to real canopy households!
+				if ri % 9 == 8:
+					continue
+				var rid_h: String = res_rids[ri]
+				var hh_b: Dictionary = canopy_hhs[ri % canopy_hhs.size()]
+				hh_b["room_id"] = rid_h
+				for m_v: Variant in (hh_b["members"] as Array):
+					(_room_residents[rid_h] as Array).append(int(m_v))
+	if not work_rids.is_empty():
+		var wi_assign: int = 0
+		for ci: int in range(citizens.size()):
+			if ci < COTERIE_VILLAGE_POP:
+				continue
+			if ci % 2 == 0:
+				var rid_w: String = work_rids[wi_assign % work_rids.size()]
+				wi_assign += 1
+				(_room_workers[rid_w] as Array).append(ci)
+
+
+func sync_room_occupancy_lights(lighting_off: bool = false, snap: bool = false, dt: float = 0.25) -> void:
+	if arch == null or arch.room_lights.is_empty():
+		return
+	var hr: float = fposmod(clock_min / 60.0, 24.0)
+	var states: Dictionary = {}
+	for rid_v: Variant in arch.room_lights.keys():
+		var rid: String = str(rid_v)
+		var rkind: String = str((arch.room_lights[rid] as Dictionary).get("kind", "apt"))
+		var lit_val: float = 0.0
+		if rkind in ["home", "fancy", "apt", "hut", "barracks", "web_bunks"]:
+			var res_list: Array = _room_residents.get(rid, []) as Array
+			var awake_home: int = 0
+			for ci_v: Variant in res_list:
+				var c: Dictionary = citizens[int(ci_v)]
+				var act_s: String = str(c["act"])
+				if act_s == "SLEEP":
+					continue # Sleeping occupant keeps lamps OFF!
+				var sh: int = int(c["shift"])
+				var at_home_hr: bool = (hr >= 17.3 and hr < 24.0) or (hr >= 4.8 and hr < 7.6) or (sh == 2 and (hr >= 7.8 and hr < 9.2 or hr >= 16.0 and hr < 19.8))
+				if at_home_hr:
+					awake_home += 1
+			lit_val = 1.0 if awake_home > 0 else 0.0
+		elif rkind in ["shop", "work", "workshop", "silkhouse", "dyeworks", "store", "armoury", "web_reel", "web_nursery", "web_larder"]:
+			var wk_list: Array = _room_workers.get(rid, []) as Array
+			var active_wk: int = 0
+			for wci_v: Variant in wk_list:
+				var cw: Dictionary = citizens[int(wci_v)]
+				if str(cw["act"]) == "WORK" and ((hr >= 6.2 and hr < 20.6) or int(cw["shift"]) == 2):
+					active_wk += 1
+					break
+			lit_val = 0.92 if active_wk > 0 else 0.0
+		elif rkind in ["tavern", "inn", "communal_kitchen", "mess"]:
+			lit_val = 1.0 if (hr >= 5.5 and hr < 23.85) else 0.0
+		elif rkind == "conc_hall":
+			lit_val = 0.72
+		elif rkind in ["shrine", "toll_house"]:
+			lit_val = 0.62
+		states[rid] = lit_val
+	var res_counts: Dictionary = arch.apply_room_occupancy_lights(states, lighting_off, snap, dt)
+	metrics["lit_rooms"] = int(res_counts.get("lit_rooms", 0))
+	metrics["sleeping_dark_rooms"] = int(res_counts.get("dark_rooms", 0))
+
+
 # ---------------------------------------------------------------------------
 # 5. Double-Entry Conservation Ledger & 72h EMA Dynamic Scarcity Pricing
 # ---------------------------------------------------------------------------
@@ -970,6 +1065,8 @@ func _total_world_stock(good: String) -> float:
 			sum_kg += float(st.get("stock_kg", 0.0))
 	for hh: Dictionary in households:
 		sum_kg += float((hh["pantry"] as Dictionary).get(good, 0.0))
+	for nhh: Dictionary in nomad_households:
+		sum_kg += float((nhh["pantry"] as Dictionary).get(good, 0.0))
 	return sum_kg
 
 
@@ -1068,8 +1165,189 @@ func off_bed_sleepers() -> int:
 		if str(nd["act"]) == "SLEEP":
 			if (nd["pos"] as Vector3).distance_to(nd["bed_pos"] as Vector3) > 0.45:
 				bad += 1
+	for nm: Dictionary in nomad_members:
+		if bool(nm.get("present", false)) and str(nm["act"]) == "SLEEP":
+			if (nm["pos"] as Vector3).distance_to(nm["bed_pos"] as Vector3) > 0.45:
+				bad += 1
 	metrics["off_bed_sleepers"] = bad
 	return bad
+
+
+# ---------------------------------------------------------------------------
+# Embodied Nomad & Flyer-Band Unit Registration (`0.00000` Conserved Rations + `0` Off-Bed Sleepers!)
+# ---------------------------------------------------------------------------
+func register_nomad_band_unit(
+	slot_idx: int,
+	band_info: Dictionary,
+	camp_pos: Vector3,
+	camp_yaw: float,
+	mount_pos: Vector3,
+	market_pos: Vector3,
+	is_pitched: bool
+) -> Dictionary:
+	var hh_idx: int = nomad_households.size()
+	var nhh := {
+		"id": "nomad_hh_%02d" % slot_idx,
+		"slot_idx": slot_idx,
+		"band_name": str(band_info.get("name", "Nomad Band")),
+		"archetype": str(band_info.get("archetype", "rooted")),
+		"berth_kind": str(band_info.get("berth_kind", "moot_ground")),
+		"home_hub": str(band_info.get("home_hub", "mavs_refuge")),
+		"pitched": false,
+		"members": [],
+		"pantry": {"grain": 0.0, "dried_fish": 0.0, "roasted_meat": 0.0, "glow_fungus": 0.0, "lamp_oil": 0.0},
+		"clothes_cond": 0.90,
+		"tools_cond": 0.92,
+	}
+	nomad_households.append(nhh)
+
+	var cult_p: String = str(band_info.get("culture_pack", "beast_riders"))
+	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p == "geomancers" else "beast_riders")
+	var role_titles: Array[String] = [
+		str(band_info.get("envoy_title", "Band Chieftain")),
+		"Flyer-Bay Wing-Handler" if str(band_info.get("berth_kind", "")) == "canopy_flyer" else "Beast-Handler",
+		"Caravan Factor & Trader",
+		"Wing-Scout" if str(band_info.get("berth_kind", "")) == "canopy_flyer" else "Camp Outrider",
+	]
+	var right_v := Vector3(cos(camp_yaw), 0.0, -sin(camp_yaw))
+	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
+
+	for mi: int in range(4):
+		var m_idx: int = nomad_members.size()
+		(nhh["members"] as Array).append(m_idx)
+		var bed_off: Vector3 = right_v * (float(mi - 1.5) * 0.85) - fwd_v * 0.45 + Vector3(0.0, 0.08, 0.0)
+		var duty_p: Vector3 = camp_pos + fwd_v * 2.8
+		if mi == 1:
+			duty_p = mount_pos
+		elif mi == 2:
+			duty_p = market_pos
+		elif mi == 3:
+			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
+		var soc_p: Vector3 = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
+		nomad_members.append({
+			"id": "nomad_mem_%02d_%d" % [slot_idx, mi],
+			"is_nomad": true,
+			"nomad_idx": m_idx,
+			"nhh_idx": hh_idx,
+			"slot_idx": slot_idx,
+			"member_role_idx": mi,
+			"name": "%s · %s" % [role_titles[mi], str(band_info.get("name", "Nomad Band"))],
+			"role": role_titles[mi],
+			"band_name": str(band_info.get("name", "Nomad Band")),
+			"archetype": str(band_info.get("archetype", "rooted")),
+			"berth_kind": str(band_info.get("berth_kind", "moot_ground")),
+			"home_hub": str(band_info.get("home_hub", "mavs_refuge")),
+			"people": people_s,
+			"present": false,
+			"shift": 0,
+			"bed_pos": camp_pos + bed_off,
+			"bed_yaw": camp_yaw,
+			"work_pos": duty_p,
+			"social_pos": soc_p,
+			"pos": duty_p,
+			"yaw": camp_yaw,
+			"act": "TRANSIT",
+			"moving": false,
+			"outdoor": false,
+			"disposition": 42.0,
+			"happiness": 85.0,
+			"needs": {
+				"eat": 84.0, "drink": 86.0, "sleep": 84.0,
+				"socialize": 82.0, "relax": 80.0, "contemplate": 78.0, "material": 88.0,
+			},
+		})
+	metrics["nomad_members_total"] = nomad_members.size()
+	set_nomad_band_pitched(slot_idx, is_pitched, camp_pos, camp_yaw, mount_pos, market_pos, band_info)
+	return nhh
+
+
+func set_nomad_band_pitched(
+	slot_idx: int,
+	is_pitched: bool,
+	camp_pos: Vector3,
+	camp_yaw: float,
+	mount_pos: Vector3,
+	market_pos: Vector3,
+	band_info: Dictionary = {}
+) -> void:
+	var nhh_idx: int = -1
+	for hi: int in range(nomad_households.size()):
+		if int(nomad_households[hi]["slot_idx"]) == slot_idx:
+			nhh_idx = hi
+			break
+	if nhh_idx < 0:
+		return
+	var nhh: Dictionary = nomad_households[nhh_idx]
+	var was_pitched: bool = bool(nhh["pitched"])
+	if not band_info.is_empty():
+		nhh["band_name"] = str(band_info.get("name", nhh["band_name"]))
+		nhh["archetype"] = str(band_info.get("archetype", nhh["archetype"]))
+		nhh["home_hub"] = str(band_info.get("home_hub", nhh["home_hub"]))
+
+	var pantry: Dictionary = nhh["pantry"]
+	if is_pitched and not was_pitched:
+		# Unpack conserved trail rations on arrival (`imported` -> `pantry`, `0.00000` residual!)
+		var pack_rations := {"grain": 1.1, "roasted_meat": 0.85, "dried_fish": 0.75, "lamp_oil": 0.25}
+		for pg_k: String in pack_rations.keys():
+			if ledger.has(pg_k):
+				var kg_in: float = float(pack_rations[pg_k])
+				pantry[pg_k] = float(pantry.get(pg_k, 0.0)) + kg_in
+				(ledger[pg_k] as Dictionary)["imported"] = float((ledger[pg_k] as Dictionary)["imported"]) + kg_in
+	elif (not is_pitched) and was_pitched:
+		# Pack remaining camp rations into saddlebags on departure (`pantry` -> `exported`, `0.00000` residual!)
+		for pg_k2: Variant in pantry.keys():
+			var gs: String = str(pg_k2)
+			var rem_kg: float = float(pantry[gs])
+			if rem_kg > 0.0 and ledger.has(gs):
+				(ledger[gs] as Dictionary)["exported"] = float((ledger[gs] as Dictionary)["exported"]) + rem_kg
+			pantry[gs] = 0.0
+
+	nhh["pitched"] = is_pitched
+	var right_v := Vector3(cos(camp_yaw), 0.0, -sin(camp_yaw))
+	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
+	var cult_p: String = str(band_info.get("culture_pack", "beast_riders")) if not band_info.is_empty() else "beast_riders"
+	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p == "geomancers" else "beast_riders")
+	var role_titles: Array[String] = [
+		str(band_info.get("envoy_title", "Band Chieftain")) if not band_info.is_empty() else "Band Chieftain",
+		"Flyer-Bay Wing-Handler" if str(nhh.get("berth_kind", "")) == "canopy_flyer" else "Beast-Handler",
+		"Caravan Factor & Trader",
+		"Wing-Scout" if str(nhh.get("berth_kind", "")) == "canopy_flyer" else "Camp Outrider",
+	]
+
+	for m_v: Variant in (nhh["members"] as Array):
+		var nm: Dictionary = nomad_members[int(m_v)]
+		var mi: int = int(nm["member_role_idx"])
+		nm["present"] = is_pitched
+		if not band_info.is_empty():
+			nm["band_name"] = str(nhh["band_name"])
+			nm["archetype"] = str(nhh["archetype"])
+			nm["home_hub"] = str(nhh["home_hub"])
+			nm["people"] = people_s
+			nm["role"] = role_titles[mi]
+			nm["name"] = "%s · %s" % [role_titles[mi], str(nhh["band_name"])]
+		var bed_off: Vector3 = right_v * (float(mi - 1.5) * 0.85) - fwd_v * 0.45 + Vector3(0.0, 0.08, 0.0)
+		nm["bed_pos"] = camp_pos + bed_off
+		nm["bed_yaw"] = camp_yaw
+		var duty_p: Vector3 = camp_pos + fwd_v * 2.8
+		if mi == 1:
+			duty_p = mount_pos
+		elif mi == 2:
+			duty_p = market_pos
+		elif mi == 3:
+			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
+		nm["work_pos"] = duty_p
+		nm["social_pos"] = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
+		if not is_pitched:
+			nm["outdoor"] = false
+			nm["act"] = "TRANSIT"
+			nm["moving"] = false
+
+	var pres_n: int = 0
+	for nm_c: Dictionary in nomad_members:
+		if bool(nm_c.get("present", false)):
+			pres_n += 1
+	metrics["nomad_members_present"] = pres_n
+	_update_nomad_poses_for_hour(fposmod(clock_min / 60.0, 24.0), 0.0)
 
 
 # ---------------------------------------------------------------------------
@@ -1105,6 +1383,12 @@ func step_frame(dt: float, target_day_hour_min: float, viewer_pos: Vector3) -> v
 	if reassign:
 		_embody_acc = 0.0
 	_update_crowd_embodiment(dt, viewer_pos, reassign)
+
+	_room_light_acc += dt
+	if _room_light_acc >= 0.45:
+		var dt_rl: float = _room_light_acc
+		_room_light_acc = 0.0
+		sync_room_occupancy_lights(false, false, dt_rl)
 
 
 func _tick_slice(dt_m: float) -> void:
@@ -1177,6 +1461,11 @@ func _tick_slice(dt_m: float) -> void:
 		for hi_b: int in range(hh_batch):
 			var hh: Dictionary = households[(hh_off + hi_b * 13) % households.size()]
 			_serve_household_meal(hh)
+	if eat_window and not nomad_households.is_empty():
+		var nh_idx: int = int(floorf(clock_min * 2.0)) % nomad_households.size()
+		var nhh_m: Dictionary = nomad_households[nh_idx]
+		if bool(nhh_m.get("pitched", false)):
+			_serve_household_meal(nhh_m, true)
 
 	# 5. Hourly Spoilage, Beast Low-G Feed (`0.667`), Tool Wear, 72h EMA Prices & Citizen Needs/Happiness Rollup!
 	_hourly_acc_min += dt_m
@@ -1197,7 +1486,7 @@ func _tick_slice(dt_m: float) -> void:
 	off_bed_sleepers()
 
 
-func _serve_household_meal(hh: Dictionary) -> void:
+func _serve_household_meal(hh: Dictionary, is_nomad_hh: bool = false) -> void:
 	var pantry: Dictionary = hh["pantry"]
 	# Restock depleted household pantry from Crown Market stalls or Coterie/Canopy kitchens (internal transfer -> 0.00000 drift!)
 	for fg: String in FOOD_GOODS:
@@ -1246,7 +1535,12 @@ func _serve_household_meal(hh: Dictionary) -> void:
 	var fill_gain: float = 36.0 if two_food else 14.0
 	for m_idx_v: Variant in members:
 		var ci_m: int = int(m_idx_v)
-		if ci_m >= 0 and ci_m < citizens.size():
+		if is_nomad_hh:
+			if ci_m >= 0 and ci_m < nomad_members.size():
+				var n_nds: Dictionary = nomad_members[ci_m]["needs"]
+				n_nds["eat"] = clampf(float(n_nds["eat"]) + fill_gain, 0.0, 100.0)
+				n_nds["drink"] = clampf(float(n_nds["drink"]) + 24.0, 0.0, 100.0)
+		elif ci_m >= 0 and ci_m < citizens.size():
 			var nds: Dictionary = citizens[ci_m]["needs"]
 			nds["eat"] = clampf(float(nds["eat"]) + fill_gain, 0.0, 100.0)
 			nds["drink"] = clampf(float(nds["drink"]) + 24.0, 0.0, 100.0)
@@ -1504,13 +1798,14 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
 	for c: Dictionary in citizens:
 		var sh: int = int(c["shift"])
+		var hh_jit: float = float((int(c["hh_id"]) % 7) - 3) * 0.22 # Staggered household bedtimes (±40 min)!
 		var asleep: bool = false
 		if sh == 0:
-			asleep = (hr >= 22.0 or hr < 5.5)
+			asleep = (hr >= (21.85 + hh_jit) or hr < (5.55 + hh_jit * 0.5))
 		elif sh == 1:
-			asleep = (hr >= 23.5 or hr < 7.0)
+			asleep = (hr >= (23.35 + hh_jit * 0.45) or hr < (6.85 + hh_jit * 0.5))
 		else:
-			asleep = (hr >= 9.0 and hr < 16.0)
+			asleep = (hr >= (9.0 + hh_jit * 0.5) and hr < (16.0 + hh_jit * 0.5))
 
 		var cid_s: String = str(c["id"])
 		if asleep:
@@ -1559,6 +1854,44 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 						else:
 							_seat_claims[cid_s] = ""
 			c["outdoor"] = true
+	_update_nomad_poses_for_hour(hr, dt_m)
+
+
+func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
+	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
+	var asleep_nomad: bool = (hr >= 22.25 or hr < 5.45)
+	var want_soc_nomad: bool = (hr >= 17.8 and hr < 22.25) or (hr >= 12.2 and hr < 13.4)
+	for nm: Dictionary in nomad_members:
+		if not bool(nm.get("present", false)):
+			nm["outdoor"] = false
+			nm["moving"] = false
+			nm["act"] = "TRANSIT"
+			continue
+		if asleep_nomad:
+			nm["act"] = "SLEEP"
+			nm["pos"] = nm["bed_pos"]
+			nm["yaw"] = float(nm["bed_yaw"])
+			nm["moving"] = false
+			nm["outdoor"] = false
+		else:
+			nm["act"] = "SOCIALIZE" if want_soc_nomad else "WORK"
+			var tgt: Vector3 = (nm["social_pos"] if want_soc_nomad else nm["work_pos"]) as Vector3
+			if not bool(nm["outdoor"]) or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+				nm["pos"] = tgt
+				nm["moving"] = false
+			else:
+				var cp_n: Vector3 = nm["pos"]
+				if cp_n.distance_to(tgt) > 0.18:
+					var np_n: Vector3 = cp_n.move_toward(tgt, max_step)
+					var dv_n: Vector3 = np_n - cp_n
+					if Vector2(dv_n.x, dv_n.z).length_squared() > 1e-5:
+						nm["yaw"] = atan2(dv_n.x, dv_n.z)
+					nm["pos"] = np_n
+					nm["moving"] = np_n.distance_to(tgt) > 0.12
+				else:
+					nm["pos"] = tgt
+					nm["moving"] = false
+			nm["outdoor"] = true
 
 
 # ---------------------------------------------------------------------------
@@ -1694,6 +2027,15 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 				var d_p: float = (pt["pos"] as Vector3).distance_to(viewer_pos)
 				if d_p < EMBODY_RADIUS:
 					cands.append([d_p, pt, true])
+			for nm_c: Dictionary in nomad_members:
+				if not bool(nm_c.get("present", false)) or not bool(nm_c.get("outdoor", false)):
+					continue
+				var nid_s: String = str(nm_c["id"])
+				if bound_ids.has(nid_s):
+					continue
+				var d_nm: float = (nm_c["pos"] as Vector3).distance_to(viewer_pos)
+				if d_nm < EMBODY_RADIUS:
+					cands.append([maxf(0.0, d_nm - 4.0), nm_c, false])
 			for ci: int in range(0, citizens.size(), 3):
 				var c: Dictionary = citizens[ci]
 				if not bool(c["outdoor"]):
@@ -1940,6 +2282,31 @@ func build_citizen_selection_data(ci: int) -> Dictionary:
 	}
 
 
+func build_nomad_selection_data(ni: int) -> Dictionary:
+	if ni < 0 or ni >= nomad_members.size():
+		return {}
+	var nm: Dictionary = nomad_members[ni]
+	var n_nds: Dictionary = nm["needs"]
+	var arch_lbl: String = "Rooted Confederacy Band" if str(nm.get("archetype", "rooted")) == "rooted" else "Inter-Hub Migratory Band"
+	return {
+		"kind": "npc",
+		"badge": "CANOPY FLYER BAND" if str(nm.get("berth_kind", "")) == "canopy_flyer" else "NOMAD CLAN BAND",
+		"name": str(nm["name"]),
+		"subtitle": "%s  ·  Home: %s" % [arch_lbl, str(nm.get("home_hub", "mavs_refuge")).replace("_", " ").capitalize()],
+		"activity_text": "%s (%s)" % [str(nm["act"]).capitalize(), str(nm.get("role", "Rider"))],
+		"disposition": float(nm.get("disposition", 45.0)),
+		"need_bars": [
+			{"label": "Eat", "pct": float(n_nds["eat"])},
+			{"label": "Drink", "pct": float(n_nds["drink"])},
+			{"label": "Sleep", "pct": float(n_nds["sleep"])},
+			{"label": "Socialize", "pct": float(n_nds["socialize"])},
+			{"label": "Relax", "pct": float(n_nds["relax"])},
+			{"label": "Contemplate", "pct": float(n_nds["contemplate"])},
+			{"label": "Material", "pct": float(n_nds["material"])},
+		],
+	}
+
+
 func build_selection_status_at(world_pos: Vector3) -> Dictionary:
 	# 1. Nearest embodied Named NPC or Citizen within 3.2 m
 	for ni: int in range(named_npcs.size()):
@@ -1975,6 +2342,26 @@ func build_selection_status_at(world_pos: Vector3) -> Dictionary:
 							["Unit Price", "%.2f Talents / kg" % get_unit_price(pg)],
 						],
 						"bars": [{"label": pg.capitalize(), "cur": float(src.get("carry_kg", 0.0)), "max": 6.0}],
+					}
+				if bool(src.get("is_nomad", false)):
+					var n_nds: Dictionary = src["needs"]
+					var arch_lbl: String = "Rooted Confederacy Band" if str(src.get("archetype", "rooted")) == "rooted" else "Inter-Hub Migratory Band"
+					return {
+						"kind": "npc",
+						"badge": "CANOPY FLYER BAND" if str(src.get("berth_kind", "")) == "canopy_flyer" else "NOMAD CLAN BAND",
+						"name": str(src["name"]),
+						"subtitle": "%s  ·  Home: %s" % [arch_lbl, str(src.get("home_hub", "mavs_refuge")).replace("_", " ").capitalize()],
+						"activity_text": "%s (%s)" % [str(src["act"]).capitalize(), str(src.get("role", "Rider"))],
+						"disposition": float(src.get("disposition", 45.0)),
+						"need_bars": [
+							{"label": "Eat", "pct": float(n_nds["eat"])},
+							{"label": "Drink", "pct": float(n_nds["drink"])},
+							{"label": "Sleep", "pct": float(n_nds["sleep"])},
+							{"label": "Socialize", "pct": float(n_nds["socialize"])},
+							{"label": "Relax", "pct": float(n_nds["relax"])},
+							{"label": "Contemplate", "pct": float(n_nds["contemplate"])},
+							{"label": "Material", "pct": float(n_nds["material"])},
+						],
 					}
 				return build_citizen_selection_data(int(src.get("idx", 0)))
 

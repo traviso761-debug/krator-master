@@ -212,3 +212,26 @@ static func register_mavs_refuge(w: KSimWorldPolities) -> KSimGovernance:
 
 	w.initial_world_talents = w.total_world_talents()
 	return gov
+
+
+## Additive registration for Godot-Native Girder (`Gördar`, `girder_freeport`), central market & refuge
+## town for the 2,600-resident scrap-iron, hamlet, and ranch vale and hub for local migratory bands.
+static func register_girder_freeport(w: KSimWorldPolities) -> KSimGovernance:
+	register_mavs_refuge(w)
+	if w.governances.has("girder_freeport"):
+		return w.governances["girder_freeport"] as KSimGovernance
+	var girder: KSimFaction = w.factions["girder_freeport"]
+	girder.suzerain_id = "beast_rider_confederacy"
+	var gov := w.attach_governance("girder_freeport", "TRIBAL_CONFEDERACY")
+	if w.factions.has("iziz_republic"):
+		KSimFaction.establish_treaty(girder, w.factions["iziz_republic"] as KSimFaction, "trade_charter", 20.0)
+	if w.factions.has("beast_rider_confederacy"):
+		KSimFaction.establish_treaty(girder, w.factions["beast_rider_confederacy"] as KSimFaction, "pasture_rights", 30.0)
+	if w.factions.has("yuni_geomancers"):
+		KSimFaction.establish_treaty(girder, w.factions["yuni_geomancers"] as KSimFaction, "trade_charter", 14.0)
+	if w.factions.has("shell_goto_tribes"):
+		var sg: KSimFaction = w.factions["shell_goto_tribes"]
+		girder.shift_relation(sg.id, -45.0)
+		sg.shift_relation(girder.id, -45.0)
+	w.initial_world_talents = w.total_world_talents()
+	return gov

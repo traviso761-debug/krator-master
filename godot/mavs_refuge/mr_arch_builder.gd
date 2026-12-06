@@ -8,12 +8,16 @@ extends RefCounted
 
 var canopy_door_rig: Dictionary = {}
 var ground_br_city: Node3D = null
+var clan_camp_tent_nodes: Array[Node3D] = []
 var geomancer_oil_city: Node3D = null
 
 var lifts_runtime: Array[Dictionary] = []
 var _indoor_lights: Array[OmniLight3D] = []
 var _lantern_lights: Array[OmniLight3D] = []
 var _light_tick_acc: float = 99.0
+var occ_window_mm: MultiMesh = null
+var _occ_win_records: Array[Dictionary] = []
+var room_lights: Dictionary = {}
 
 var stats: Dictionary = {
 	"platforms_built": 0,
@@ -22,6 +26,8 @@ var stats: Dictionary = {
 	"working_lifts": 0,
 	"deck_buildings": 0,
 	"lower_rooms": 0,
+	"interior_halls": 0,
+	"occupancy_windows": 0,
 	"ground_br_lots": 0,
 	"geomancer_lots": 0,
 	"doors_total": 0,
@@ -86,12 +92,14 @@ func step_architecture(dt: float, cam_pos: Vector3, sun_alt_rad: float, time_sec
 	for ol: OmniLight3D in _indoor_lights:
 		if not is_instance_valid(ol):
 			continue
+		var occ_k: float = float(ol.get_meta("occ_lit", 1.0))
+		var day_indoor_k: float = maxf(0.28, night_k) if occ_k > 0.05 else 0.0
 		var d: float = ol.global_position.distance_to(cam_pos)
-		var vis: bool = (not lighting_off) and d < 92.0
+		var vis: bool = (not lighting_off) and occ_k > 0.04 and d < 92.0
 		ol.visible = vis
 		if vis:
 			var fade: float = 1.0 - clampf((d - 64.0) / 28.0, 0.0, 1.0)
-			ol.light_energy = float(ol.get_meta("base_energy", 1.15)) * fade
+			ol.light_energy = float(ol.get_meta("base_energy", 1.15)) * fade * occ_k * day_indoor_k
 
 	for ll: OmniLight3D in _lantern_lights:
 		if not is_instance_valid(ll):
@@ -102,6 +110,86 @@ func step_architecture(dt: float, cam_pos: Vector3, sun_alt_rad: float, time_sec
 		if vis2:
 			var fade2: float = (1.0 - clampf((d2 - 85.0) / 40.0, 0.0, 1.0)) * night_k
 			ll.light_energy = float(ll.get_meta("base_energy", 1.25)) * fade2
+
+
+func _ensure_room_light_entry(room_id: String, kind_s: String) -> Dictionary:
+	if not room_lights.has(room_id):
+		var h_i: int = int(room_id.hash()) & 0x7fffffff
+		room_lights[room_id] = {
+			"id": room_id,
+			"kind": kind_s,
+			"win_indices": [],
+			"omnis": [],
+			"lit": -1.0,
+			"warm": float(h_i % 997) / 997.0,
+			"phase": float((h_i / 13) % 991) / 991.0,
+		}
+	return room_lights[room_id] as Dictionary
+
+
+func _record_occupancy_window(room_id: String, kind_s: String, wpos: Vector3, right_v: Vector3, out_n: Vector3, ww: float, wh: float) -> void:
+	var rec_d: Dictionary = _ensure_room_light_entry(room_id, kind_s)
+	var idx: int = _occ_win_records.size()
+	(rec_d["win_indices"] as Array).append(idx)
+	var rx: Vector3 = right_v.normalized() * ww
+	var ry: Vector3 = Vector3.UP * wh
+	var rz: Vector3 = out_n.normalized() * 0.08
+	_occ_win_records.append({
+		"xf": Transform3D(Basis(rx, ry, rz), wpos),
+		"room_id": room_id,
+	})
+
+
+func _commit_occupancy_windows(parent: Node3D, node_name: String, mat: Material) -> void:
+	stats["occupancy_windows"] = _occ_win_records.size()
+	if _occ_win_records.is_empty():
+		return
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE
+	occ_window_mm = MultiMesh.new()
+	occ_window_mm.transform_format = MultiMesh.TRANSFORM_3D
+	occ_window_mm.use_custom_data = true
+	occ_window_mm.mesh = bm
+	occ_window_mm.instance_count = _occ_win_records.size()
+	for i: int in range(_occ_win_records.size()):
+		var wr: Dictionary = _occ_win_records[i]
+		var rd: Dictionary = room_lights[str(wr["room_id"])]
+		occ_window_mm.set_instance_transform(i, wr["xf"] as Transform3D)
+		occ_window_mm.set_instance_custom_data(i, Color(0.0, float(rd["warm"]), float(rd["phase"]), 1.0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = occ_window_mm
+	mmi.material_override = mat
+	mmi.layers = 3
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
+
+
+func apply_room_occupancy_lights(room_states: Dictionary, lighting_off: bool = false, snap: bool = false, dt: float = 0.25) -> Dictionary:
+	var lit_rooms: int = 0
+	var dark_rooms: int = 0
+	var alpha: float = 1.0 if snap else clampf(dt * 4.2, 0.12, 1.0)
+	for rid_v: Variant in room_lights.keys():
+		var rid: String = str(rid_v)
+		var rd: Dictionary = room_lights[rid]
+		var target_lit: float = 0.0 if lighting_off else clampf(float(room_states.get(rid, 0.0)), 0.0, 1.0)
+		var prev_lit: float = float(rd["lit"])
+		var next_lit: float = target_lit if prev_lit < 0.0 else lerpf(prev_lit, target_lit, alpha)
+		if next_lit >= 0.25:
+			lit_rooms += 1
+		else:
+			dark_rooms += 1
+		if absf(next_lit - prev_lit) > 0.008:
+			rd["lit"] = next_lit
+			if occ_window_mm != null:
+				var warm_f: float = float(rd["warm"])
+				var phase_f: float = float(rd["phase"])
+				for wi_v: Variant in (rd["win_indices"] as Array):
+					occ_window_mm.set_instance_custom_data(int(wi_v), Color(next_lit, warm_f, phase_f, 1.0))
+			for ol_v: Variant in (rd["omnis"] as Array):
+				if ol_v is OmniLight3D and is_instance_valid(ol_v):
+					(ol_v as OmniLight3D).set_meta("occ_lit", next_lit)
+	return {"lit_rooms": lit_rooms, "dark_rooms": dark_rooms}
 
 
 func try_interact_lift_or_door(world_pos: Vector3) -> String:
@@ -231,13 +319,14 @@ func _build_platforms_stairs_and_rooms(
 			var y_bot: float = y_top - MavsRefugeLayout.SLAB
 			var r_out: float = float(lv["Rout"])
 			var r_in: float = float(p.get("holeR", lv["Rin"])) if (is_council and k == 0) else float(lv["Rin"])
-			if is_main and k == 0 and p.has("tree_id"):
+			if is_main and p.has("tree_id"):
 				var tr_collar: Dictionary = layout.trees[int(p["tree_id"])]
-				r_in = minf(r_in, maxf(0.8, MavsRefugeLayout.trunk_r(tr_collar, y_top) - 0.85))
-			elif str(p["kind"]) == "gate" and k == levels.size() - 1 and p.has("gatePassage"):
-				r_in = minf(r_in, maxf(0.8, float((p["gatePassage"] as Dictionary)["r0"]) - 0.5))
-			r_in = maxf(0.8, r_in)
-			var prev_rin: float = float((levels[k - 1] as Dictionary)["Rin"]) if k >= 2 else r_in
+				r_in = minf(r_in, maxf(0.8, MavsRefugeLayout.trunk_r(tr_collar, y_top) - 0.70))
+			elif not is_main and not is_council and levels.size() > 1 and k >= 1:
+				# Multi-tier satellite platforms get full-span interior hall slabs (`r_in = 0.25`) instead of hollow donut voids!
+				r_in = 0.25
+			r_in = maxf(0.25, r_in)
+			var prev_rin: float = r_in
 
 			# Split radius into concentric bands `[r_in .. r_b0 .. r_t0 .. r_out]` so stairwells punch cleanly without ceiling gaps!
 			var r_bands: Array[float] = [r_in, r_out]
@@ -471,12 +560,16 @@ func _build_platforms_stairs_and_rooms(
 
 		# Lower-Level Rooms (`mp["rooms"]`: Apartments, Communal Kitchens, Storehouses, Workshops, Spider Webs, Roosts)
 		for rm_v: Variant in p["rooms"]:
-			_build_lower_room_enclosure(p, rm_v as Dictionary, mat_lib, interiors, wall_st, trim_st, web_st, win_st_plat, col_sb, lights_grp, interiors_root)
+			_build_lower_room_enclosure(p, rm_v as Dictionary, mat_lib, interiors, wall_st, trim_st, web_st, win_st_plat, mahogany_st, crimson_st, door_wood_st, col_sb, lights_grp, interiors_root)
 			stats["lower_rooms"] = int(stats["lower_rooms"]) + 1
+
+		# Walkable Interior Concourse Ring-Halls, Radial Spoke Corridors & Vaulted Core Chambers (`k >= 1` — eliminates hollow platform drums!)
+		if levels.size() > 1:
+			_build_interior_concourse_halls(p, layout, mat_lib, interiors, wall_st, trim_st, mahogany_st, crimson_st, door_wood_st, warm_lan_st, col_sb, lights_grp, plaques_grp, interiors_root)
 
 		# Satellite Huts & Raised Bough-Farms
 		if not is_main and not is_council:
-			_build_satellite_features(p, mat_lib, interiors, wall_st, trim_st, roof_sts, win_st_plat, door_wood_st, soffit_st, col_sb, interiors_root)
+			_build_satellite_features(p, mat_lib, interiors, wall_st, trim_st, roof_sts, win_st_plat, door_wood_st, soffit_st, col_sb, lights_grp, interiors_root)
 
 		stats["platforms_built"] = int(stats["platforms_built"]) + 1
 
@@ -566,6 +659,7 @@ func _build_platforms_stairs_and_rooms(
 	_commit_st(canopy_root, "CanopyCoolGlowLanterns", cool_lan_st, mat_lib.get_mat("lantern_cool"), 3, false)
 	_commit_st(canopy_root, "CanopyWarmWindows", win_warm_st, mat_lib.get_mat("window_warm"), 3, false)
 	_commit_st(canopy_root, "CanopyCoolWindows", win_cool_st, mat_lib.get_mat("window_cool"), 3, false)
+	_commit_occupancy_windows(canopy_root, "CanopyOccupancyWindows", mat_lib.get_mat("window_occupancy"))
 	_commit_st(canopy_root, "CanopyEaveSoffits", soffit_st, mat_lib.get_mat("thatch_soffit"), 3, false)
 	_commit_st(canopy_root, "CanopyFormlineGables", formline_gable_st, mat_lib.get_mat("formline_gable"), 3)
 	_commit_st(canopy_root, "CanopyCarvedDoors", door_wood_st, mat_lib.get_mat("door_carved_uv"), 3)
@@ -618,7 +712,7 @@ static func _emit_gable_tympanum(
 	MavsRefugeTerrainTrees._emit_quad_outward(st, f_br, n_r, Vector2(0.0, 0.0), b_br, n_r, Vector2(1.0, 0.0), b_tp, n_r, Vector2(1.0, 1.0), f_tp, n_r, Vector2(0.0, 1.0))
 
 
-static func _emit_mullioned_window(
+func _emit_mullioned_window(
 	win_st: SurfaceTool,
 	trim_st: SurfaceTool,
 	accent_st: SurfaceTool,
@@ -626,9 +720,14 @@ static func _emit_mullioned_window(
 	right_v: Vector3,
 	out_n: Vector3,
 	ww: float,
-	wh: float
+	wh: float,
+	room_id: String = "",
+	room_kind: String = "apt"
 ) -> void:
-	MavsRefugeTerrainTrees._add_oriented_box_mesh(win_st, wpos, right_v, out_n, ww, wh, 0.08)
+	if room_id != "":
+		_record_occupancy_window(room_id, room_kind, wpos, right_v, out_n, ww, wh)
+	else:
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(win_st, wpos, right_v, out_n, ww, wh, 0.08)
 	# Sill, lintel hood, side jambs/shutters & central vertical mullion
 	MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, wpos - Vector3(0.0, wh * 0.5 + 0.06, 0.0) + out_n * 0.06, right_v, out_n, ww + 0.28, 0.11, 0.22)
 	MavsRefugeTerrainTrees._add_oriented_box_mesh(accent_st, wpos + Vector3(0.0, wh * 0.5 + 0.08, 0.0) + out_n * 0.07, right_v, out_n, ww + 0.34, 0.14, 0.24)
@@ -704,6 +803,7 @@ func _build_deck_slot_building(
 	var door_w: float = 1.68
 	var door_h: float = 2.55
 	var dado_h: float = 0.86
+	var slot_rid: String = str(slot["id"])
 
 	# 1. Double-Fronted Walls (`+fwd` outer promenade AND `-fwd` inner courtyard both get framed portals, dado wainscot, studs & casements!)
 	var leaf_side_w: float = (w - door_w) * 0.5
@@ -715,9 +815,9 @@ func _build_deck_slot_building(
 		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, f_off + Vector3(0.0, h * 0.5, 0.0), right_v, fwd, leaf_side_w, h, wt)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, f_off + fwd * 0.03 + Vector3(0.0, dado_h * 0.5, 0.0), right_v, fwd, leaf_side_w + 0.04, dado_h, wt + 0.06)
 		if leaf_side_w >= 2.15:
-			_emit_mullioned_window(win_st, trim_st, ast_c, f_off + fwd * (wt * 0.5 + 0.02) + Vector3(0.0, 1.82, 0.0), right_v, fwd, minf(1.45, leaf_side_w - 0.72), 1.22)
+			_emit_mullioned_window(win_st, trim_st, ast_c, f_off + fwd * (wt * 0.5 + 0.02) + Vector3(0.0, 1.82, 0.0), right_v, fwd, minf(1.45, leaf_side_w - 0.72), 1.22, slot_rid, skind)
 			if floors >= 2:
-				_emit_mullioned_window(win_st, trim_st, ast_c, f_off + fwd * (wt * 0.5 + 0.02) + Vector3(0.0, 5.45, 0.0), right_v, fwd, minf(1.45, leaf_side_w - 0.72), 1.18)
+				_emit_mullioned_window(win_st, trim_st, ast_c, f_off + fwd * (wt * 0.5 + 0.02) + Vector3(0.0, 5.45, 0.0), right_v, fwd, minf(1.45, leaf_side_w - 0.72), 1.18, slot_rid, skind)
 	MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos + fwd * (d * 0.5) + Vector3(0.0, door_h + lintel_h * 0.5, 0.0), right_v, fwd, door_w, lintel_h, wt)
 	for dj: float in [-1.0, 1.0]:
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, cpos + fwd * (d * 0.5 + 0.04) + right_v * (dj * (door_w * 0.5 + 0.09)) + Vector3(0.0, door_h * 0.5, 0.0), Vector3.UP, right_v, door_h + 0.14, 0.18, wt + 0.10)
@@ -735,12 +835,12 @@ func _build_deck_slot_building(
 		if leaf_side_w >= 2.05:
 			var bw_w: float = minf(1.52, leaf_side_w - 0.65)
 			var bw_p: Vector3 = b_off - fwd * (wt * 0.5 + 0.03) + Vector3(0.0, 1.82, 0.0)
-			_emit_mullioned_window(win_st, trim_st, ast_c, bw_p, -right_v, -fwd, bw_w, 1.24)
+			_emit_mullioned_window(win_st, trim_st, ast_c, bw_p, -right_v, -fwd, bw_w, 1.24, slot_rid, skind)
 			# Courtyard herb/flower planter box beneath window
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, bw_p - Vector3(0.0, 0.80, 0.0) - fwd * 0.16, right_v, -fwd, bw_w + 0.16, 0.24, 0.30)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(emerald_st, bw_p - Vector3(0.0, 0.64, 0.0) - fwd * 0.16, right_v, -fwd, bw_w, 0.16, 0.22)
 			if floors >= 2:
-				_emit_mullioned_window(win_st, trim_st, ast_c, b_off - fwd * (wt * 0.5 + 0.03) + Vector3(0.0, 5.45, 0.0), -right_v, -fwd, bw_w, 1.20)
+				_emit_mullioned_window(win_st, trim_st, ast_c, b_off - fwd * (wt * 0.5 + 0.03) + Vector3(0.0, 5.45, 0.0), -right_v, -fwd, bw_w, 1.20, slot_rid, skind)
 	# Courtyard framed carved timber door (`door_wood_st` recessed slightly in crimson/mahogany portal frame, keeping indoor back wall furniture intact!)
 	MavsRefugeTerrainTrees._add_oriented_box_mesh(door_wood_st, back_c - fwd * (wt * 0.5 + 0.03) + Vector3(0.0, door_h * 0.5, 0.0), -right_v, -fwd, door_w - 0.10, door_h - 0.06, 0.08)
 	for bdj: float in [-1.0, 1.0]:
@@ -756,7 +856,7 @@ func _build_deck_slot_building(
 		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, side_c + Vector3(0.0, h * 0.5, 0.0), fwd, right_v * sx, d, h, wt)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, side_c + right_v * (sx * 0.03) + Vector3(0.0, dado_h * 0.5, 0.0), fwd, right_v * sx, d + 0.04, dado_h, wt + 0.06)
 		for sz_w: float in [-0.26, 0.26]:
-			_emit_mullioned_window(win_st, trim_st, ast_c, side_c + right_v * (sx * (wt * 0.5 + 0.03)) + fwd * (d * sz_w) + Vector3(0.0, 1.85, 0.0), fwd * sx, right_v * sx, 1.28, 1.16)
+			_emit_mullioned_window(win_st, trim_st, ast_c, side_c + right_v * (sx * (wt * 0.5 + 0.03)) + fwd * (d * sz_w) + Vector3(0.0, 1.85, 0.0), fwd * sx, right_v * sx, 1.28, 1.16, slot_rid, skind)
 
 	# Corner mahogany posts + upper wall-plate & carved tribal fascia beams on all 4 sides
 	for cx_s: float in [-1.0, 1.0]:
@@ -989,8 +1089,8 @@ func _build_deck_slot_building(
 			plq_mi.material_override = mat_lib.get_tlaai_plaque_mat(str(tm["motto"]), tribe_k)
 			plaques_grp.add_child(plq_mi)
 
-	# Warm or cool indoor OmniLight (`layers = 3`, distance-culled)
-	_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.75, 0.0), cool_l, 1.15, maxf(w, d) * 1.15)
+	# Warm occupancy-linked indoor OmniLight (`layers = 3`, distance-culled, turns OFF when room sleeps!)
+	_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.75, 0.0), cool_l, 1.15, maxf(w, d) * 1.15, slot_rid, skind)
 	interiors.furnish_deck_slot(p, slot, interiors_root)
 
 
@@ -1003,6 +1103,9 @@ func _build_lower_room_enclosure(
 	trim_st: SurfaceTool,
 	web_st: SurfaceTool,
 	win_st: SurfaceTool,
+	mahogany_st: SurfaceTool,
+	crimson_st: SurfaceTool,
+	door_wood_st: SurfaceTool,
 	col_sb: StaticBody3D,
 	lights_grp: Node3D,
 	interiors_root: Node3D
@@ -1016,6 +1119,8 @@ func _build_lower_room_enclosure(
 	var h: float = float(rm_d["H"]) + 0.04 # Overlap slightly into slab soffit so zero hairline gap at ceiling!
 	var kind_s: String = str(rm_d["kind"])
 	var use_s: String = str(rm_d["use"])
+	var rm_id: String = str(rm_d["id"])
+	_ensure_room_light_entry(rm_id, use_s)
 
 	# 1. Both Radial Partition Walls (`a0` AND `a1`) — seals stairwell flanks so you NEVER see inside rooms through stairwell side gaps!
 	for part_a: float in [a0, a1]:
@@ -1035,7 +1140,7 @@ func _build_lower_room_enclosure(
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, mid_r, v_rad / l_rad, tan_r, l_rad, h, 0.24)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(mid_r.x, y0 + 0.42, mid_r.z), v_rad / l_rad, tan_r, l_rad + 0.04, 0.84, 0.28)
 
-	# 2. Solid Double-Sided Inner Core Wall at `r0` (eliminates interior transparency across the central core / trunk void!)
+	# 2. Inner Concourse Wall at `r0` with Walkable Framed Doorways into Interior Concourse Hall & Wide Hangar-Bay Portals!
 	var skip_core_gate: bool = false
 	if str(p.get("kind", "")) == "gate" and p.has("gatePassage"):
 		var gp_d: Dictionary = p["gatePassage"]
@@ -1048,20 +1153,49 @@ func _build_lower_room_enclosure(
 		var clen: float = cv.length()
 		if clen > 0.6:
 			var cdir: Vector3 = cv / clen
-			var cin := Vector3(-cdir.z, 0.0, cdir.x) # faces inward toward trunk
-			var cmid := Vector3(0.5 * (c0_2.x + c1_2.x), y0 + h * 0.5, 0.5 * (c0_2.y + c1_2.y))
+			var cin := Vector3(-cdir.z, 0.0, cdir.x) # faces inward onto the Interior Concourse Ring-Hall!
+			var cmid_flr := Vector3(0.5 * (c0_2.x + c1_2.x), y0, 0.5 * (c0_2.y + c1_2.y))
 			if kind_s in ["roost", "hangar"]:
-				# Open-atrium inner balustrade rail on flyer roosts so the Ghostwood/Ironbark trunk & struts remain framed while enclosed tiers above stay 100% solid!
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(cmid.x, y0 + 1.02, cmid.z) - cin * 0.12, cdir, cin, clen, 0.12, 0.12)
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(c0_2.x, y0 + 0.56, c0_2.y) - cin * 0.12, Vector3.UP, cdir, 1.12, 0.16, 0.16)
+				# Wide arched Timber Hangar-Bay Portal connecting the Interior Concourse Ring-Hall directly to each Flyer Hangar Bay!
+				var portal_w: float = minf(clen - 1.10, 4.20 if kind_s == "hangar" else 3.20)
+				if clen > portal_w + 1.10:
+					var h_side_w: float = (clen - portal_w) * 0.5
+					for sg_hb: float in [-1.0, 1.0]:
+						var hc_p: Vector3 = cmid_flr + cdir * (sg_hb * (portal_w * 0.5 + h_side_w * 0.5))
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, hc_p + Vector3(0.0, h * 0.5, 0.0), cdir, cin, h_side_w + 0.06, h, 0.28)
+						MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, hc_p + Vector3(0.0, h * 0.5, 0.0), cdir, cin, h_side_w + 0.06, h, 0.28)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, hc_p + Vector3(0.0, 0.45, 0.0), cdir, cin, h_side_w + 0.12, 0.90, 0.36)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, cmid_flr + cdir * (sg_hb * (portal_w * 0.5 + 0.14)) + Vector3(0.0, h * 0.5, 0.0), Vector3.UP, cdir, h, 0.32, 0.42)
+					var lint_hb: float = maxf(0.55, h - 3.65)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, cmid_flr + Vector3(0.0, h - lint_hb * 0.5, 0.0), cdir, cin, portal_w + 0.36, lint_hb, 0.34)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(crimson_st, cmid_flr + Vector3(0.0, h - lint_hb - 0.10, 0.0), cdir, cin, portal_w + 0.52, 0.20, 0.40)
+				else:
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, Vector3(c0_2.x, y0 + h * 0.5, c0_2.y), Vector3.UP, cdir, h, 0.30, 0.30)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, cmid_flr + Vector3(0.0, h - 0.24, 0.0), cdir, cin, clen, 0.44, 0.30)
+			elif clen > 3.10:
+				# Framed Walk-Through Concourse Doorway (`w = 1.62 m`) + Ajar Carved Timber Door + Flanking Occupancy-Lit Windows!
+				var c_door_w: float = 1.62
+				var c_door_h: float = minf(2.42, h - 0.65)
+				var c_side_w: float = (clen - c_door_w) * 0.5
+				for sg_c: float in [-1.0, 1.0]:
+					var sc_c: Vector3 = cmid_flr + cdir * (sg_c * (c_door_w * 0.5 + c_side_w * 0.5))
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st if kind_s != "web" else trim_st, sc_c + Vector3(0.0, h * 0.5, 0.0), cdir, cin, c_side_w + 0.08, h, 0.28)
+					MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, sc_c + Vector3(0.0, h * 0.5, 0.0), cdir, cin, c_side_w + 0.08, h, 0.28)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, sc_c + Vector3(0.0, 0.42, 0.0), cdir, cin, c_side_w + 0.12, 0.84, 0.36)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, cmid_flr + cdir * (sg_c * (c_door_w * 0.5 + 0.09)) + Vector3(0.0, c_door_h * 0.5, 0.0), Vector3.UP, cdir, c_door_h + 0.10, 0.18, 0.36)
+					if c_side_w >= 1.75:
+						_emit_mullioned_window(win_st, trim_st, mahogany_st, sc_c + cin * 0.15 + Vector3(0.0, 1.82, 0.0), cdir, cin, minf(1.26, c_side_w - 0.52), 1.08, rm_id, use_s)
+				var c_lint_h: float = h - c_door_h
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st if kind_s != "web" else trim_st, cmid_flr + Vector3(0.0, c_door_h + c_lint_h * 0.5, 0.0), cdir, cin, c_door_w + 0.16, c_lint_h, 0.28)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(crimson_st, cmid_flr + Vector3(0.0, c_door_h + 0.10, 0.0), cdir, cin, c_door_w + 0.40, 0.20, 0.36)
+				# Ajar carved door leaf swung inward into room corner so walker & NPCs pass freely!
+				var open_dir: Vector3 = (-cin * 0.88 + cdir * 0.47).normalized()
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(door_wood_st, cmid_flr - cdir * (c_door_w * 0.42) - cin * 0.48 + Vector3(0.0, c_door_h * 0.49, 0.0), open_dir, Vector3(-open_dir.z, 0.0, open_dir.x), 1.05, c_door_h - 0.06, 0.07)
 			else:
+				var cmid := Vector3(cmid_flr.x, y0 + h * 0.5, cmid_flr.z)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st if kind_s != "web" else trim_st, cmid, cdir, cin, clen + 0.16, h, 0.28)
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cmid, cdir, cin, clen + 0.16, h, 0.28)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(cmid.x, y0 + 0.42, cmid.z), cdir, cin, clen + 0.20, 0.84, 0.36)
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(cmid.x, y0 + h - 0.16, cmid.z), cdir, cin, clen + 0.20, 0.28, 0.36)
-				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(c0_2.x, y0 + h * 0.5, c0_2.y) + cin * 0.08, Vector3.UP, cdir, h, 0.22, 0.22)
-				if clen > 2.6:
-					_emit_mullioned_window(win_st, trim_st, trim_st, Vector3(cmid.x, y0 + 1.92, cmid.z) + cin * 0.15, cdir, cin, minf(1.42, clen * 0.44), 1.12)
 
 	# 3. Outer Gallery Wall at `r1` with Framed Portal (`w = 2.10 m`), Dado Trim & Flanking Mullioned Casement Windows!
 	if kind_s in ["apt", "store", "work"]:
@@ -1081,7 +1215,7 @@ func _build_lower_room_enclosure(
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, sc_p + Vector3(0.0, h * 0.5, 0.0), fdir, fout, side_w + 0.06, h, 0.28)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, sc_p + Vector3(0.0, 0.42, 0.0), fdir, fout, side_w + 0.10, 0.84, 0.34)
 				if side_w >= 1.85:
-					_emit_mullioned_window(win_st, trim_st, trim_st, sc_p + fout * 0.15 + Vector3(0.0, 1.82, 0.0), fdir, fout, minf(1.32, side_w - 0.55), 1.12)
+					_emit_mullioned_window(win_st, trim_st, trim_st, sc_p + fout * 0.15 + Vector3(0.0, 1.82, 0.0), fdir, fout, minf(1.32, side_w - 0.55), 1.12, rm_id, use_s)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, fmid + fdir * (sg_f * (open_w * 0.5 + 0.08)) + Vector3(0.0, (h - 0.95) * 0.5, 0.0), Vector3.UP, fdir, h - 0.95, 0.18, 0.34)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, fmid + Vector3(0.0, h - 0.52, 0.0), fdir, fout, open_w + 0.2, 1.04, 0.28)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, fmid + Vector3(0.0, h - 1.02, 0.0), fdir, fout, open_w + 0.44, 0.20, 0.34)
@@ -1104,13 +1238,251 @@ func _build_lower_room_enclosure(
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(wmid.x, y0 + h - 0.18, wmid.z), wdir, wout, wlen + 0.1, 0.32, 0.28)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(web_st, wmid, wdir, wout, wlen * 0.88, h * 0.52, 0.05)
 
-	if use_s in ["communal_kitchen", "work", "web_reel", "web_nursery"]:
+	if use_s in ["communal_kitchen", "work", "web_reel", "web_nursery"] or (kind_s == "apt" and int(rm_id.hash() & 3) == 0):
 		var cm_xz: Vector2 = MavsRefugeLayout.plat_xz(p, 0.5 * (r0 + r1), am)
-		var is_cool: bool = kind_s == "web"
-		_spawn_indoor_omni(lights_grp, Vector3(cm_xz.x, y0 + h * 0.72, cm_xz.y), is_cool, 1.10, 14.0)
+		_spawn_indoor_omni(lights_grp, Vector3(cm_xz.x, y0 + h * 0.72, cm_xz.y), false, 1.05, 13.5, rm_id, use_s)
 
 	interiors.furnish_lower_room(p, rm_d, interiors_root)
 	var _unused := mat_lib
+
+
+func _build_interior_concourse_halls(
+	p: Dictionary,
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	wall_st: SurfaceTool,
+	trim_st: SurfaceTool,
+	mahogany_st: SurfaceTool,
+	crimson_st: SurfaceTool,
+	door_wood_st: SurfaceTool,
+	lan_st: SurfaceTool,
+	col_sb: StaticBody3D,
+	lights_grp: Node3D,
+	plaques_grp: Node3D,
+	interiors_root: Node3D
+) -> void:
+	## Fills the interior drum `[r_trunk .. lv["Rin"]]` of every multi-tier platform with walkable
+	## 360° Interior Concourse Ring-Halls, Trunk-Collar Galleries, Radial Spoke Corridors aligned with
+	## stair bays, and structural Vaulted Core Chambers — connecting all interior rooms and hangar bays!
+	var is_main: bool = bool(p.get("main", false))
+	var levels: Array = p["levels"]
+	var pid: int = int(p["id"])
+	var tribe_k: String = str(p.get("tribe", "quetzal"))
+	var tm: Dictionary = MavsRefugeLayout.TRIBAL_TRADEMARKS.get(tribe_k, MavsRefugeLayout.TRIBAL_TRADEMARKS["quetzal"])
+
+	if not is_main:
+		# Multi-level satellite platform: central octagonal timber King-Post, cross-tie beams & warm hall lantern!
+		for sk: int in range(1, levels.size()):
+			var slv: Dictionary = levels[sk]
+			var sy: float = float(slv["y"])
+			var sh: float = float(slv["H"]) + 0.04
+			var s_rin: float = float(slv["Rin"])
+			var c_sat := Vector3(float(p["x"]), sy, float(p["z"]))
+			var hall_id_s: String = "%s_sat_hall_L%d" % [str(p["name"]).to_snake_case(), sk]
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, c_sat + Vector3(0.0, sh * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, sh, 0.52, 0.52)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, c_sat + Vector3(0.0, sh * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, sh, 0.52, 0.52)
+			for bm_a: int in range(4):
+				var ba: float = float(bm_a) * PI * 0.5 + float(p.get("ry", 0.0))
+				var bdir := Vector3(cos(ba), 0.0, sin(ba))
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, c_sat + bdir * (s_rin * 0.5) + Vector3(0.0, sh - 0.18, 0.0), bdir, Vector3(-bdir.z, 0.0, bdir.x), maxf(1.5, s_rin), 0.28, 0.24)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, c_sat + Vector3(0.85, sh - 0.52, 0.0), Vector3.UP, Vector3.RIGHT, 0.34, 0.24, 0.24)
+			_spawn_indoor_omni(lights_grp, c_sat + Vector3(0.0, sh * 0.68, 0.0), false, 0.95, maxf(10.0, s_rin * 1.4), hall_id_s, "conc_hall")
+			stats["interior_halls"] = int(stats["interior_halls"]) + 1
+		return
+
+	if not p.has("tree_id"):
+		return
+	var tr: Dictionary = layout.trees[int(p["tree_id"])]
+
+	# Gather radial spoke angles aligned with all stair bays (`p["bays"]`) + supplemental cross-spokes so >= 4 spokes!
+	var spoke_angs: Array[float] = []
+	for bv: Variant in p["bays"]:
+		spoke_angs.append(MavsRefugeLayout.wrap_pi(float((bv as Dictionary)["ang"])))
+	if p.has("gatePassage"):
+		spoke_angs.append(MavsRefugeLayout.wrap_pi(float((p["gatePassage"] as Dictionary)["ang"])))
+	for extra_i: int in range(6):
+		if spoke_angs.size() >= 6:
+			break
+		var cand_a: float = MavsRefugeLayout.wrap_pi(float(extra_i) / 6.0 * TAU + 0.38)
+		var ok_sp: bool = true
+		for ex_a: float in spoke_angs:
+			if MavsRefugeLayout.ang_dist(cand_a, ex_a) < 0.68:
+				ok_sp = false
+				break
+		if ok_sp:
+			spoke_angs.append(cand_a)
+	spoke_angs.sort()
+
+	for k: int in range(1, levels.size()):
+		var lv: Dictionary = levels[k]
+		var y0: float = float(lv["y"])
+		var h: float = float(lv["H"]) + 0.04
+		var r_room_in: float = float(lv["Rin"])
+		var r_trunk: float = MavsRefugeLayout.trunk_r(tr, y0 + h * 0.5)
+		var avail_span: float = r_room_in - r_trunk
+		if avail_span < 8.5:
+			continue
+
+		var conc_hall_id: String = "%s_concourse_L%d" % [str(p["name"]).to_snake_case(), k]
+		_ensure_room_light_entry(conc_hall_id, "conc_hall")
+
+		var outer_hall_w: float = clampf(avail_span * 0.22, 4.8, 6.8)
+		var trunk_hall_w: float = clampf(avail_span * 0.18, 4.2, 5.8)
+		var r_conc_in: float = r_room_in - outer_hall_w
+		var r_trunk_out: float = r_trunk + trunk_hall_w
+		var spoke_w: float = 5.0
+
+		# A. Trunk-Collar Ring Gallery (`r_trunk` -> `r_trunk_out`): mahogany dado ring around trunk bark + colonnade at `r_trunk_out`!
+		var n_tr_seg: int = 24
+		for ts_i: int in range(n_tr_seg):
+			var ta0: float = float(ts_i) / float(n_tr_seg) * TAU
+			var ta1: float = float(ts_i + 1) / float(n_tr_seg) * TAU
+			var tam: float = 0.5 * (ta0 + ta1)
+			var tk0: Vector2 = MavsRefugeLayout.plat_xz(p, r_trunk + 0.35, ta0)
+			var tk1: Vector2 = MavsRefugeLayout.plat_xz(p, r_trunk + 0.35, ta1)
+			var tk_v := Vector3(tk1.x - tk0.x, 0.0, tk1.y - tk0.y)
+			var tk_l: float = tk_v.length()
+			if tk_l > 0.3:
+				var tk_dir: Vector3 = tk_v / tk_l
+				var tk_out := Vector3(tk_dir.z, 0.0, -tk_dir.x)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, Vector3(0.5 * (tk0.x + tk1.x), y0 + 0.52, 0.5 * (tk0.y + tk1.y)), tk_dir, tk_out, tk_l + 0.08, 1.04, 0.32)
+			if ts_i % 2 == 0:
+				var col_tr: Vector2 = MavsRefugeLayout.plat_xz(p, r_trunk_out, ta0)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, Vector3(col_tr.x, y0 + h * 0.5, col_tr.y), Vector3.UP, Vector3(-sin(ta0), 0.0, cos(ta0)), h, 0.36, 0.36)
+				if ts_i % 6 == 0:
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, Vector3(col_tr.x, y0 + 2.65, col_tr.y) + Vector3(cos(ta0), 0.0, sin(ta0)) * 0.28, Vector3.UP, Vector3.RIGHT, 0.34, 0.24, 0.24)
+					if ts_i == 0:
+						_spawn_indoor_omni(lights_grp, Vector3(col_tr.x, y0 + h * 0.70, col_tr.y), false, 1.20, 22.0, conc_hall_id, "conc_hall")
+			var _unused_tam: float = tam
+
+		# B. If `r_conc_in > r_trunk_out + 4.0`, build Radial Spoke Corridors + Enclosed Vaulted Core Chambers between spokes!
+		if r_conc_in > r_trunk_out + 4.5 and spoke_angs.size() >= 3:
+			for si_sp: int in range(spoke_angs.size()):
+				var sa_0: float = spoke_angs[si_sp]
+				var sa_1: float = spoke_angs[(si_sp + 1) % spoke_angs.size()]
+				if si_sp == spoke_angs.size() - 1:
+					sa_1 += TAU
+
+				# Radial Spoke Hall side walls, overhead coffered tie-beams, warm lanterns & `Tł'aai` wayfinding plaque!
+				var sp_dir2 := Vector2(cos(sa_0), sin(sa_0))
+				var sp_dir3 := Vector3(sp_dir2.x, 0.0, sp_dir2.y)
+				var sp_tan3 := Vector3(-sp_dir2.y, 0.0, sp_dir2.x)
+				var sp_len: float = r_conc_in - r_trunk_out
+				var sp_mid_r: float = 0.5 * (r_trunk_out + r_conc_in)
+				var sp_mid_xz: Vector2 = MavsRefugeLayout.plat_xz(p, sp_mid_r, sa_0)
+				var sp_mid3 := Vector3(sp_mid_xz.x, y0, sp_mid_xz.y)
+
+				var n_bays_sp: int = maxi(2, int(roundf(sp_len / 7.5)))
+				for bi_sp: int in range(n_bays_sp + 1):
+					var rb_p: float = lerpf(r_trunk_out, r_conc_in, float(bi_sp) / float(n_bays_sp))
+					var b_xz: Vector2 = MavsRefugeLayout.plat_xz(p, rb_p, sa_0)
+					var b_c := Vector3(b_xz.x, y0, b_xz.y)
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, b_c + Vector3(0.0, h - 0.20, 0.0), sp_tan3, sp_dir3, spoke_w + 0.65, 0.34, 0.30)
+					for sg_w2: float in [-1.0, 1.0]:
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, b_c + sp_tan3 * (sg_w2 * (spoke_w * 0.5 + 0.16)) + Vector3(0.0, h * 0.5, 0.0), Vector3.UP, sp_dir3, h, 0.32, 0.32)
+					if bi_sp == n_bays_sp / 2:
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, b_c + sp_tan3 * (spoke_w * 0.5 - 0.18) + Vector3(0.0, 2.68, 0.0), Vector3.UP, sp_dir3, 0.34, 0.24, 0.24)
+						_spawn_indoor_omni(lights_grp, b_c + Vector3(0.0, h * 0.72, 0.0), false, 1.15, 19.0, conc_hall_id, "conc_hall")
+
+				for sg_sw: float in [-1.0, 1.0]:
+					var wall_c: Vector3 = sp_mid3 + sp_tan3 * (sg_sw * (spoke_w * 0.5 + 0.14))
+					# Leave a framed `1.8 m` doorway in the middle of the +1 side wall into the adjacent Vaulted Core Chamber!
+					if sg_sw > 0.0 and sp_len > 9.0:
+						var vw_door: float = 1.85
+						var vw_side: float = (sp_len - vw_door) * 0.5
+						for v_half: float in [-1.0, 1.0]:
+							var vp_h: Vector3 = wall_c + sp_dir3 * (v_half * (vw_door * 0.5 + vw_side * 0.5))
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, vp_h + Vector3(0.0, h * 0.5, 0.0), sp_dir3, sp_tan3 * sg_sw, vw_side, h, 0.26)
+							MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, vp_h + Vector3(0.0, h * 0.5, 0.0), sp_dir3, sp_tan3 * sg_sw, vw_side, h, 0.26)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, vp_h + Vector3(0.0, 0.44, 0.0), sp_dir3, sp_tan3 * sg_sw, vw_side + 0.06, 0.88, 0.32)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, wall_c + Vector3(0.0, h - 0.52, 0.0), sp_dir3, sp_tan3 * sg_sw, vw_door + 0.16, 1.04, 0.26)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(crimson_st, wall_c + Vector3(0.0, h - 1.04, 0.0), sp_dir3, sp_tan3 * sg_sw, vw_door + 0.42, 0.20, 0.34)
+					else:
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, wall_c + Vector3(0.0, h * 0.5, 0.0), sp_dir3, sp_tan3 * sg_sw, sp_len, h, 0.26)
+						MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, wall_c + Vector3(0.0, h * 0.5, 0.0), sp_dir3, sp_tan3 * sg_sw, sp_len, h, 0.26)
+						MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, wall_c + Vector3(0.0, 0.44, 0.0), sp_dir3, sp_tan3 * sg_sw, sp_len + 0.06, 0.88, 0.32)
+
+				# Enclose the arc of the Vaulted Core Chamber along `r_conc_in` and `r_trunk_out` between `sa_0` and `sa_1`!
+				var da_sp0: float = (spoke_w * 0.5 + 0.28) / maxf(4.0, r_conc_in)
+				var da_tr0: float = (spoke_w * 0.5 + 0.28) / maxf(4.0, r_trunk_out)
+				var arc_a0: float = sa_0 + da_sp0
+				var arc_a1: float = sa_1 - da_sp0
+				if arc_a1 > arc_a0 + 0.08:
+					var n_arc: int = maxi(2, int(ceilf((arc_a1 - arc_a0) * r_conc_in / 6.5)))
+					for ai_c: int in range(n_arc):
+						var ca0: float = lerpf(arc_a0, arc_a1, float(ai_c) / float(n_arc))
+						var ca1: float = lerpf(arc_a0, arc_a1, float(ai_c + 1) / float(n_arc))
+						var q0_c: Vector2 = MavsRefugeLayout.plat_xz(p, r_conc_in, ca0)
+						var q1_c: Vector2 = MavsRefugeLayout.plat_xz(p, r_conc_in, ca1)
+						var qv := Vector3(q1_c.x - q0_c.x, 0.0, q1_c.y - q0_c.y)
+						var ql: float = qv.length()
+						if ql > 0.4:
+							var qdir: Vector3 = qv / ql
+							var qout := Vector3(qdir.z, 0.0, -qdir.x)
+							var qmid := Vector3(0.5 * (q0_c.x + q1_c.x), y0, 0.5 * (q0_c.y + q1_c.y))
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, qmid + Vector3(0.0, h * 0.5, 0.0), qdir, qout, ql + 0.12, h, 0.28)
+							MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, qmid + Vector3(0.0, h * 0.5, 0.0), qdir, qout, ql + 0.12, h, 0.28)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, qmid + Vector3(0.0, 0.44, 0.0), qdir, qout, ql + 0.16, 0.88, 0.36)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, Vector3(q0_c.x, y0 + h * 0.5, q0_c.y), Vector3.UP, qdir, h, 0.30, 0.36)
+							if ai_c % 2 == 1 and ql > 2.4:
+								var v_room_id: String = "%s_vault_L%d_S%d" % [str(p["name"]).to_snake_case(), k, si_sp]
+								_emit_mullioned_window(wall_st, trim_st, mahogany_st, qmid + qout * 0.16 + Vector3(0.0, 1.88, 0.0), qdir, qout, minf(1.38, ql * 0.45), 1.08, v_room_id, "work")
+							if ai_c % 3 == 0:
+								MavsRefugeTerrainTrees._add_oriented_box_mesh(lan_st, qmid + qout * 0.28 + Vector3(0.0, 2.68, 0.0), Vector3.UP, qdir, 0.34, 0.24, 0.24)
+
+				var t_arc0: float = sa_0 + da_tr0
+				var t_arc1: float = sa_1 - da_tr0
+				if t_arc1 > t_arc0 + 0.08:
+					var nt_arc: int = maxi(1, int(ceilf((t_arc1 - t_arc0) * r_trunk_out / 6.0)))
+					for ti_c: int in range(nt_arc):
+						var tca0: float = lerpf(t_arc0, t_arc1, float(ti_c) / float(nt_arc))
+						var tca1: float = lerpf(t_arc0, t_arc1, float(ti_c + 1) / float(nt_arc))
+						var tq0: Vector2 = MavsRefugeLayout.plat_xz(p, r_trunk_out, tca0)
+						var tq1: Vector2 = MavsRefugeLayout.plat_xz(p, r_trunk_out, tca1)
+						var tqv := Vector3(tq1.x - tq0.x, 0.0, tq1.y - tq0.y)
+						var tql: float = tqv.length()
+						if tql > 0.4:
+							var tqdir: Vector3 = tqv / tql
+							var tqin := Vector3(-tqdir.z, 0.0, tqdir.x)
+							var tqmid := Vector3(0.5 * (tq0.x + tq1.x), y0, 0.5 * (tq0.y + tq1.y))
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, tqmid + Vector3(0.0, h * 0.5, 0.0), tqdir, tqin, tql + 0.12, h, 0.26)
+							MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, tqmid + Vector3(0.0, h * 0.5, 0.0), tqdir, tqin, tql + 0.12, h, 0.26)
+							MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, tqmid + Vector3(0.0, 0.44, 0.0), tqdir, tqin, tql + 0.16, 0.88, 0.34)
+
+				# Furnish each Vaulted Core Chamber with structural timber columns, supply crates/racks & wayfinding plaque at spoke mouth!
+				var ch_am: float = 0.5 * (sa_0 + sa_1)
+				var ch_xz: Vector2 = MavsRefugeLayout.plat_xz(p, sp_mid_r, ch_am)
+				var ch_pos := Vector3(ch_xz.x, y0, ch_xz.y)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, ch_pos + Vector3(0.0, h * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, h, 0.44, 0.44)
+				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, ch_pos + Vector3(0.0, h * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, h, 0.44, 0.44)
+				interiors.place_prop("br_common_rack#0", ch_pos + Vector3(2.1, 0.02, 0.0), ch_am, 1.0, true, conc_hall_id)
+				interiors.place_prop("br_common_bench#0", Vector3(sp_mid_xz.x, y0 + 0.02, sp_mid_xz.y) - sp_tan3 * (spoke_w * 0.5 - 0.55), sa_0, 1.0, true, conc_hall_id)
+
+				if si_sp == 0:
+					var mouth_xz: Vector2 = MavsRefugeLayout.plat_xz(p, r_conc_in + 0.25, sa_0)
+					var plq_h := MeshInstance3D.new()
+					plq_h.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(2.1, 0.44, 0.08), 0.022)
+					plq_h.global_transform = Transform3D(Basis(sp_tan3, Vector3.UP, sp_dir3), Vector3(mouth_xz.x, y0 + h - 0.62, mouth_xz.y))
+					plq_h.material_override = mat_lib.get_tlaai_plaque_mat(str(tm["motto"]), tribe_k)
+					plaques_grp.add_child(plq_h)
+
+		# C. Overhead Coffered Concourse Ceiling Tie-Beams across `[r_conc_in .. r_room_in]` every ~15°!
+		for cb_i: int in range(24):
+			var cba: float = float(cb_i) / 24.0 * TAU
+			var cb_in: Vector2 = MavsRefugeLayout.plat_xz(p, r_conc_in, cba)
+			var cb_out: Vector2 = MavsRefugeLayout.plat_xz(p, r_room_in, cba)
+			var cb_v := Vector3(cb_out.x - cb_in.x, 0.0, cb_out.y - cb_in.y)
+			var cb_l: float = cb_v.length()
+			if cb_l > 0.5:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(0.5 * (cb_in.x + cb_out.x), y0 + h - 0.18, 0.5 * (cb_in.y + cb_out.y)), cb_v / cb_l, Vector3(-cb_v.z, 0.0, cb_v.x).normalized(), cb_l + 0.2, 0.28, 0.24)
+			if cb_i % 6 == 2:
+				var cl_xz: Vector2 = MavsRefugeLayout.plat_xz(p, 0.5 * (r_conc_in + r_room_in), cba)
+				_spawn_indoor_omni(lights_grp, Vector3(cl_xz.x, y0 + h * 0.72, cl_xz.y), false, 1.15, 20.0, conc_hall_id, "conc_hall")
+
+		stats["interior_halls"] = int(stats["interior_halls"]) + 1
+	var _unused_pid: int = pid
+	var _unused_iroots := interiors_root
 
 
 func _build_satellite_features(
@@ -1124,6 +1496,7 @@ func _build_satellite_features(
 	door_wood_st: SurfaceTool,
 	soffit_st: SurfaceTool,
 	col_sb: StaticBody3D,
+	lights_grp: Node3D,
 	interiors_root: Node3D
 ) -> void:
 	var pid: int = int(p["id"])
@@ -1135,8 +1508,11 @@ func _build_satellite_features(
 	var rst_c: SurfaceTool = roof_sts[rmat_k]
 
 	# Satellite bough-huts (`p["subs"]`) — enclosed 4-wall cottages with framed door, casement windows & pitched 4-hipped roof!
+	var sub_idx: int = 0
 	for sub_v: Variant in p["subs"]:
 		var sub: Dictionary = sub_v
+		var sub_rid: String = "sat_hut_%d_%d" % [pid, sub_idx]
+		sub_idx += 1
 		var sa: float = float(sub["ang"])
 		var sr: float = float(sub["r"])
 		var sz: float = float(sub["size"])
@@ -1149,7 +1525,7 @@ func _build_satellite_features(
 		var side_f: float = maxf(0.6, (sz - dw_s) * 0.5)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos - out_d * (sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), right_v, -out_d, sz, hh, 0.22)
 		MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos - out_d * (sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), right_v, -out_d, sz, hh, 0.22)
-		_emit_mullioned_window(win_st, trim_st, trim_st, cpos - out_d * (sz * 0.45 + 0.13) + Vector3(0.0, 1.75, 0.0), -right_v, -out_d, 1.15, 0.96)
+		_emit_mullioned_window(win_st, trim_st, trim_st, cpos - out_d * (sz * 0.45 + 0.13) + Vector3(0.0, 1.75, 0.0), -right_v, -out_d, 1.15, 0.96, sub_rid, "hut")
 		for sf_h: float in [-1.0, 1.0]:
 			var fp_h: Vector3 = cpos + out_d * (sz * 0.45) + right_v * (sf_h * (dw_s * 0.5 + side_f * 0.5))
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, fp_h + Vector3(0.0, hh * 0.5, 0.0), right_v, out_d, side_f, hh, 0.22)
@@ -1159,7 +1535,8 @@ func _build_satellite_features(
 		for sx: float in [-1.0, 1.0]:
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, cpos + right_v * (sx * sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), out_d, right_v * sx, sz * 0.9, hh, 0.22)
 			MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, cpos + right_v * (sx * sz * 0.45) + Vector3(0.0, hh * 0.5, 0.0), out_d, right_v * sx, sz * 0.9, hh, 0.22)
-			_emit_mullioned_window(win_st, trim_st, trim_st, cpos + right_v * (sx * (sz * 0.45 + 0.13)) + Vector3(0.0, 1.75, 0.0), out_d * sx, right_v * sx, 1.08, 0.94)
+			_emit_mullioned_window(win_st, trim_st, trim_st, cpos + right_v * (sx * (sz * 0.45 + 0.13)) + Vector3(0.0, 1.75, 0.0), out_d * sx, right_v * sx, 1.08, 0.94, sub_rid, "hut")
+		_spawn_indoor_omni(lights_grp, cpos + Vector3(0.0, 2.2, 0.0), false, 0.85, sz * 1.4, sub_rid, "hut")
 		# Pitched 4-facet conical/pyramidal thatched cottage roof + eave soffit + finial!
 		var hr_s: float = sz * 0.5 + 0.72
 		var rise_s: float = 1.85
@@ -2241,16 +2618,21 @@ func _build_ground_precincts_camps_and_oil_enclave(
 		# Carved `Tł'aai` territory post at each ground precinct
 		_spawn_tlaai_totem_post(outskirts_root, mat_lib, base_p + Vector3(0.0, 0.0, 10.0), str(pr["tlaai"]), "longcrawler")
 
-	# 4 Seasonal `KCAMP` Clan Grounds (`Lǫtł'oolar`, `Łiikhon`, `Araptar/Taagar`, `Mamuł`)
-	for camp: Dictionary in layout.clan_camps:
+	# 4 Seasonal `KCAMP` Clan Grounds (`Lǫtł'oolar`, `Łiikhon`, `Araptar/Taagar`, `Mamuł`) — each built into its own strikeable `ClanCampTents_<i>` node!
+	clan_camp_tent_nodes.clear()
+	var clan_lot_count: int = 0
+	for c_idx: int in range(layout.clan_camps.size()):
+		var camp: Dictionary = layout.clan_camps[c_idx]
 		var cp: Vector3 = camp["pos"]
 		var cid: String = str(camp["id"])
 		var ctribe: String = str(camp["tribe"])
 		var tents: Array = camp["tents"]
-		# Central moot campfire & clan standard
+		# Permanent clan moot campfire, standard & supply hold
 		interiors.place_prop("br_common_fire#0", Vector3(cp.x, layout.terrain_h(cp.x, cp.z), cp.z), 0.0, 1.35, false)
 		_spawn_tlaai_totem_post(outskirts_root, mat_lib, Vector3(cp.x + 4.5, layout.terrain_h(cp.x + 4.5, cp.z), cp.z), str(camp["tlaai"]), ctribe)
+		interiors.register_hold_anchor(interiors_root, cid + "_camp_supply", "camp", Vector3(cp.x - 5.5, layout.terrain_h(cp.x - 5.5, cp.z), cp.z), 0.0, -1, ["grain", "leather_tack", "dried_fish"])
 
+		var camp_lots: Array = []
 		for ti: int in range(tents.size()):
 			var ta: float = float(ti) / float(tents.size()) * TAU + 0.3
 			var trad: float = 21.0 + float(ti % 2) * 6.5
@@ -2259,18 +2641,29 @@ func _build_ground_precincts_camps_and_oil_enclave(
 			var ty: float = layout.terrain_h(tx, tz)
 			var tyaw: float = atan2(cp.x - tx, cp.z - tz)
 			var t_raw: String = str(tents[ti]).split("#")[0]
-			br_lots.append({
+			camp_lots.append({
 				"id": "%s_t%d" % [cid, ti],
 				"key": "beast-riders:" + t_raw,
 				"v": 0,
 				"x": tx, "y": ty, "z": tz,
 				"ry": tyaw,
 			})
-			# Register tent sleeping berths (`tent_internal` so bed mesh doesn't poke outside tent walls)
 			interiors.register_bed(Vector3(tx, ty + 0.1, tz), tyaw, -1, ctribe, "tent_internal", true)
 			interiors.register_bed(Vector3(tx + cos(tyaw) * 1.4, ty + 0.1, tz - sin(tyaw) * 1.4), tyaw, -1, ctribe, "tent_internal", true)
 
-		interiors.register_hold_anchor(interiors_root, cid + "_camp_supply", "camp", Vector3(cp.x - 5.5, layout.terrain_h(cp.x - 5.5, cp.z), cp.z), 0.0, -1, ["grain", "leather_tack", "dried_fish"])
+		var c_city := KratorMultikitCity.new("res://data/kits", "beast-riders")
+		var c_node: Node3D = c_city.build_plan({"lots": camp_lots})
+		c_node.name = "ClanCampTents_%d" % c_idx
+		outskirts_root.add_child(c_node)
+		if c_node.has_meta("door_rig"):
+			var cdr: Dictionary = c_node.get_meta("door_rig") as Dictionary
+			if cdr.get("root") != null:
+				(cdr["root"] as Node3D).visible = false
+			KratorKitDoors.clear_rig(cdr)
+		_build_kit_lot_colliders(c_city, camp_lots, c_node)
+		KratorMultikitCity.update_lighting(c_node, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
+		clan_camp_tent_nodes.append(c_node)
+		clan_lot_count += camp_lots.size()
 
 	ground_br_city = br_city.build_plan({"lots": br_lots})
 	ground_br_city.name = "GroundBeastRidersPrecincts"
@@ -2284,7 +2677,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 		KratorKitDoors.clear_rig(br_dr)
 	_build_kit_lot_colliders(br_city, br_lots, ground_br_city)
 	KratorMultikitCity.update_lighting(ground_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
-	stats["ground_br_lots"] = br_lots.size()
+	stats["ground_br_lots"] = br_lots.size() + clan_lot_count
 
 	# 2. Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`, `"electrified"` Locus industrial lighting!)
 	var ge: Dictionary = layout.geomancer_enclave
@@ -2469,18 +2862,23 @@ static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Arr
 			sb.add_child(cs)
 
 
-func _spawn_indoor_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float) -> void:
+func _spawn_indoor_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float, room_id: String = "", room_kind: String = "apt") -> void:
 	var ol := OmniLight3D.new()
 	ol.position = pos
-	ol.light_color = Color(0.28, 0.94, 0.82) if is_cool else Color(1.0, 0.72, 0.34)
+	# Warm tallow/hearth oil-lamp light inside rooms (zero cold cyan residential window/interior light!)
+	ol.light_color = Color(1.0, 0.75, 0.38) if is_cool else Color(1.0, 0.68, 0.28)
 	ol.light_energy = energy
 	ol.set_meta("base_energy", energy)
+	ol.set_meta("occ_lit", 0.85 if room_id == "" else 0.0)
 	ol.omni_range = rng
 	ol.omni_attenuation = 1.35
 	ol.light_cull_mask = 3
 	ol.shadow_enabled = false
 	parent.add_child(ol)
 	_indoor_lights.append(ol)
+	if room_id != "":
+		var rd: Dictionary = _ensure_room_light_entry(room_id, room_kind)
+		(rd["omnis"] as Array).append(ol)
 
 
 func _spawn_lantern_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float) -> void:

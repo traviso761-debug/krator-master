@@ -181,7 +181,10 @@
               "id": "native:deep-ward"
             },
             {
-              "id": "native:mavs-refuge"
+              "id": "native:mavs-refuge",
+              "near": [
+                "native:girder"
+              ]
             },
             {
               "id": "place:sq80bzd7ep-monastery",

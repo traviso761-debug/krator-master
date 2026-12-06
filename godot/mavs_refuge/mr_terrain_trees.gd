@@ -848,7 +848,7 @@ func _spawn_waterfall_curtain(
 		water_root.add_child(mist)
 
 
-func _spawn_boulder_multimesh(parent: Node3D, mat: Material, xfs: Array[Transform3D]) -> void:
+func _spawn_boulder_multimesh(parent: Node3D, mat: Material, xfs: Array[Transform3D], node_name: String = "CataractGorgeBoulders") -> void:
 	if xfs.is_empty():
 		return
 	# Faceted geological river-boulder polyhedron with smooth curvature + UV2-beveled cleavage arrises!
@@ -903,7 +903,7 @@ func _spawn_boulder_multimesh(parent: Node3D, mat: Material, xfs: Array[Transfor
 	for i: int in range(xfs.size()):
 		mm.set_instance_transform(i, xfs[i])
 	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "CataractGorgeBoulders"
+	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	parent.add_child(mmi)
@@ -2286,12 +2286,27 @@ static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_
 		return true
 	if road_and_yard_mask(layout, x, z) > (0.24 if pad_extra > 2.0 else 0.46):
 		return true
+	if "PAL_R" in layout and Vector2(x, z).length() < float(layout.get("PAL_R")) + 8.0 + pad_extra:
+		return true
+	if "hamlets" in layout:
+		for hm_v: Variant in layout.get("hamlets"):
+			var hmp: Vector3 = (hm_v as Dictionary)["pos"]
+			if Vector2(x - hmp.x, z - hmp.z).length() < 46.0 + pad_extra:
+				return true
+	if not layout.izani_village.is_empty():
+		var ivp: Vector3 = layout.izani_village["pos"]
+		if Vector2(x - ivp.x, z - ivp.z).length() < 64.0 + pad_extra:
+			return true
+		if layout.izani_village.has("orchard_pos"):
+			var orp: Vector3 = layout.izani_village["orchard_pos"]
+			if absf(x - orp.x) < 56.0 + pad_extra and absf(z - orp.z) < 30.0 + pad_extra:
+				return true
 	for t: Dictionary in layout.trees:
 		var tr_clear: float = float(t["rb"]) * 1.38 + (16.0 if str(t["role"]) == "gate" and pad_extra > 4.0 else 2.5) + pad_extra * 0.5
 		if Vector2(x - float(t["x"]), z - float(t["z"])).length() < tr_clear:
 			return true
 	for lf: Dictionary in layout.lifts:
-		var la: float = float(lf["a"])
+		var la: float = float(lf.get("a", 0.0))
 		var ap_c := Vector2(float(lf["x"]) + cos(la) * 6.5, float(lf["z"]) + sin(la) * 6.5)
 		if Vector2(x - ap_c.x, z - ap_c.y).length() < 8.8 + pad_extra:
 			return true
@@ -2322,6 +2337,8 @@ func _build_understory_fungi_and_grass(
 	cecropia_bark_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bamboo_culm_st := SurfaceTool.new()
 	bamboo_culm_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var decay_log_st := SurfaceTool.new()
+	decay_log_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var mahogany_crown_xfs: Array[Transform3D] = []
 	var banyan_crown_xfs: Array[Transform3D] = []
@@ -2330,10 +2347,12 @@ func _build_understory_fungi_and_grass(
 	var bromeliad_xfs: Array[Transform3D] = []
 	var banana_xfs: Array[Transform3D] = []
 	var moss_cush_xfs: Array[Transform3D] = []
+	var forest_rock_xfs: Array[Transform3D] = []
 	var bracket_xfs: Array[Transform3D] = []
 	var palm_xfs: Array[Transform3D] = []
 	var fern_xfs: Array[Transform3D] = []
 	var aroid_xfs: Array[Transform3D] = []
+	var low_plant_xfs: Array[Transform3D] = []
 	var fungus_xfs: Array[Transform3D] = []
 	var grass_xfs: Array[Transform3D] = []
 	var grass_cols: Array[Color] = []
@@ -2807,6 +2826,126 @@ func _build_understory_fungi_and_grass(
 		grass_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, h1 * 13.0, 0.0)).scaled(Vector3(gsc, lerpf(0.85, 1.55, h2), gsc)), Vector3(gx, gy - 0.03, gz)))
 		grass_cols.append(Color(h1, h2, h3, 1.0))
 
+	# C. Forest-Wide Understory Pass: Decaying Fallen Logs (`220+`), Scattered Mossy Rocks (`440+`), Low-Lying Groundcover Plants (`5,200+`) & Dappled Forest-Floor Grass (`22,000+`)!
+	var decay_logs_built: int = 0
+	for dli: int in range(380):
+		var hd1: float = MavsRefugeLayout.hash2_i(dli, 1103)
+		var hd2: float = MavsRefugeLayout.hash2_i(dli, 1217)
+		var hd3: float = MavsRefugeLayout.hash2_i(dli, 1327)
+		var lx_d: float = lerpf(-960.0, 960.0, hd1)
+		var lz_d: float = lerpf(-960.0, 960.0, hd2)
+		if _is_flora_keepout(layout, lx_d, lz_d, 4.5):
+			continue
+		var l_yaw: float = hd3 * TAU
+		var l_hx: float = cos(l_yaw)
+		var l_hz: float = sin(l_yaw)
+		var l_len: float = lerpf(5.2, 16.5, MavsRefugeLayout.hash2_i(dli, 1439))
+		var l_r0: float = lerpf(0.32, 0.88, hd3)
+		if _is_flora_keepout(layout, lx_d + l_hx * l_len * 0.5, lz_d + l_hz * l_len * 0.5, 2.5) or _is_flora_keepout(layout, lx_d - l_hx * l_len * 0.5, lz_d - l_hz * l_len * 0.5, 2.5):
+			continue
+		var log_pts: Array[Vector4] = []
+		var l_px: float = -l_hz
+		var l_pz: float = l_hx
+		for sk_d: int in range(5):
+			var ud: float = float(sk_d) / 4.0 - 0.5
+			var px_d: float = lx_d + l_hx * l_len * ud
+			var pz_d: float = lz_d + l_hz * l_len * ud
+			var py_d: float = height_at(layout, px_d, pz_d)
+			var pr_d: float = lerpf(l_r0, l_r0 * 0.56, ud + 0.5)
+			log_pts.append(Vector4(px_d, py_d + pr_d * 0.56, pz_d, pr_d))
+			if sk_d >= 1 and sk_d <= 3:
+				moss_cush_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, l_yaw + float(sk_d), 0.0)).scaled(Vector3(pr_d * 0.88, pr_d * 0.34, pr_d * 0.82)), Vector3(px_d, py_d + pr_d * 1.36, pz_d)))
+				bracket_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, l_yaw, 0.0)).scaled(Vector3(pr_d * 1.15, 0.18, pr_d * 1.15)), Vector3(px_d + l_px * pr_d * 0.92, py_d + pr_d * 0.72, pz_d + l_pz * pr_d * 0.92)))
+				if sk_d == 2:
+					var fs_l: float = lerpf(1.15, 2.15, hd2)
+					low_plant_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hd1 * TAU, 0.0)).scaled(Vector3(fs_l, fs_l * 0.65, fs_l)), Vector3(px_d - l_px * (pr_d + 0.45), py_d + 0.22, pz_d - l_pz * (pr_d + 0.45))))
+		_emit_tapered_tube(decay_log_st, log_pts, 6)
+		decay_logs_built += 1
+	stats["decaying_logs"] = decay_logs_built
+	var dl_mesh: ArrayMesh = decay_log_st.commit()
+	if dl_mesh.get_surface_count() > 0:
+		var dl_mi := MeshInstance3D.new()
+		dl_mi.name = "UnderstoryDecayingLogs"
+		dl_mi.mesh = dl_mesh
+		dl_mi.material_override = mat_lib.get_mat("bark_deadwood")
+		dl_mi.visibility_range_end = 680.0
+		dl_mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		flora_root.add_child(dl_mi)
+
+	# Scattered Mossy Forest-Floor Rocks & Outcrop Boulders (`460+` across humus floor, root shoulders & trail edges)!
+	for rki: int in range(680):
+		var hr1: float = MavsRefugeLayout.hash2_i(rki, 1511)
+		var hr2: float = MavsRefugeLayout.hash2_i(rki, 1609)
+		var hr3: float = MavsRefugeLayout.hash2_i(rki, 1721)
+		var rx_f: float
+		var rz_f: float
+		if rki < 180 and not layout.trees.is_empty():
+			# Cluster boulders organically around hypertree buttress-root shoulders!
+			var tr_r: Dictionary = layout.trees[rki % layout.trees.size()]
+			var ang_rk: float = hr1 * TAU
+			var rad_rk: float = float(tr_r["rb"]) * lerpf(1.45, 2.95, hr2)
+			rx_f = float(tr_r["x"]) + cos(ang_rk) * rad_rk
+			rz_f = float(tr_r["z"]) + sin(ang_rk) * rad_rk
+		else:
+			rx_f = lerpf(-980.0, 980.0, hr1)
+			rz_f = lerpf(-980.0, 980.0, hr2)
+		if _is_flora_keepout(layout, rx_f, rz_f, 1.8):
+			continue
+		var ry_f: float = height_at(layout, rx_f, rz_f)
+		var rk_sc: float = lerpf(0.65, 2.85, hr3 * hr3 * 0.65 + hr3 * 0.35)
+		var rk_basis := Basis.from_euler(Vector3((hr1 - 0.5) * 0.32, hr2 * TAU, (hr3 - 0.5) * 0.32)).scaled(Vector3(rk_sc, rk_sc * lerpf(0.48, 0.78, hr2), rk_sc * lerpf(0.75, 1.22, hr1)))
+		forest_rock_xfs.append(Transform3D(rk_basis, Vector3(rx_f, ry_f + rk_sc * 0.16, rz_f)))
+		if rki % 3 == 0:
+			var lp_sc: float = lerpf(0.95, 1.85, hr2)
+			low_plant_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hr3 * TAU, 0.0)).scaled(Vector3(lp_sc, lp_sc * 0.58, lp_sc)), Vector3(rx_f + rk_sc * 0.72, ry_f + 0.18, rz_f)))
+	stats["forest_rocks"] = forest_rock_xfs.size()
+
+	# Dense Low-Lying Understory Plants (`0.55 – 1.85 m` creeping philodendrons, heart-leaf taro, wild ginger & low fern rosettes)!
+	var lp_cell: float = 11.5
+	var n_lp: int = int(ceilf(1920.0 / lp_cell))
+	for iz_lp: int in range(n_lp):
+		for ix_lp: int in range(n_lp):
+			var lp_seed: int = iz_lp * 313 + ix_lp * 43 + 29
+			var hl1: float = MavsRefugeLayout.hash2_i(lp_seed, 1811)
+			var hl2: float = MavsRefugeLayout.hash2_i(lp_seed, 1907)
+			var hl3: float = MavsRefugeLayout.hash2_i(lp_seed, 1999)
+			if hl3 > 0.58:
+				continue
+			var lpx: float = -960.0 + (float(ix_lp) + hl1) * lp_cell
+			var lpz: float = -960.0 + (float(iz_lp) + hl2) * lp_cell
+			if _is_flora_keepout(layout, lpx, lpz, 0.5):
+				continue
+			var lpy: float = height_at(layout, lpx, lpz)
+			var lps: float = lerpf(0.85, 2.15, hl3 / 0.58)
+			if (ix_lp + iz_lp) % 3 == 0:
+				bromeliad_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hl1 * TAU, 0.0)).scaled(Vector3(lps * 0.78, lps * 0.72, lps * 0.78)), Vector3(lpx, lpy + 0.03, lpz)))
+			else:
+				low_plant_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hl2 * TAU, 0.0)).scaled(Vector3(lps, lps * 0.52, lps)), Vector3(lpx, lpy + lps * 0.14, lpz)))
+	stats["low_plants"] = low_plant_xfs.size()
+
+	# Broad Forest-Floor Dappled Grass & Sedge Sward (`22,000+` clumps across the entire `±920 m` jungle floor)!
+	var gr_cell: float = 8.4
+	var n_gr_f: int = int(ceilf(1840.0 / gr_cell))
+	for iz_gr: int in range(n_gr_f):
+		for ix_gr: int in range(n_gr_f):
+			var gr_seed: int = iz_gr * 389 + ix_gr * 59 + 41
+			var hg_a: float = MavsRefugeLayout.hash2_i(gr_seed, 2081)
+			var hg_b: float = MavsRefugeLayout.hash2_i(gr_seed, 2153)
+			var hg_c: float = MavsRefugeLayout.hash2_i(gr_seed, 2237)
+			var gx_f: float = -920.0 + (float(ix_gr) + hg_a) * gr_cell
+			var gz_f: float = -920.0 + (float(iz_gr) + hg_b) * gr_cell
+			# Organic sunfleck patchiness so grass forms lush glades & root-edge carpets rather than uniform grid!
+			var patch_v: float = 0.5 + 0.5 * sin(gx_f * 0.032 + cos(gz_f * 0.027) * 1.8) * cos(gz_f * 0.035 - sin(gx_f * 0.024) * 1.6)
+			if hg_c > 0.32 + patch_v * 0.48:
+				continue
+			if layout.river_dist(gx_f, gz_f) < 2.2 or _is_flora_keepout(layout, gx_f, gz_f, 0.2):
+				continue
+			var gy_f: float = height_at(layout, gx_f, gz_f)
+			var gsc_f: float = lerpf(0.86, 1.68, hg_c)
+			grass_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hg_a * 17.0, 0.0)).scaled(Vector3(gsc_f, lerpf(0.78, 1.45, hg_b), gsc_f)), Vector3(gx_f, gy_f - 0.03, gz_f)))
+			grass_cols.append(Color(hg_a, hg_b, hg_c, 1.0))
+	stats["grass_clumps"] = grass_xfs.size()
+
 	# Commit Understory MultiMeshes in `520 m` Spatial Sectors so Outer Precincts (`BaobabLiftYard` at `r = 720 m`!) are NEVER AABB-culled!
 	var rosette_mesh: ArrayMesh = _build_palm_rosette_mesh()
 	var card_mesh: ArrayMesh = _build_crossed_card_mesh()
@@ -2817,8 +2956,11 @@ func _build_understory_fungi_and_grass(
 	_emit_sector_flora_mm(flora_root, "GiantJadeBambooSprays", rosette_mesh, mat_lib.get_mat("foliage_palm"), bamboo_spray_xfs, 560.0, 880.0)
 	_emit_sector_flora_mm(flora_root, "UnderstoryFernsAndReeds", card_mesh, mat_lib.get_mat("foliage_understory"), fern_xfs, 520.0, 780.0)
 	_emit_sector_flora_mm(flora_root, "UnderstoryAroidsAndShrubs", card_mesh, mat_lib.get_mat("foliage_aroid"), aroid_xfs, 520.0, 780.0)
+	_emit_sector_flora_mm(flora_root, "UnderstoryLowGroundcoverPlants", rosette_mesh, mat_lib.get_mat("foliage_understory"), low_plant_xfs, 480.0, 520.0)
 	_emit_sector_flora_mm(flora_root, "TravelersFanBananas", banana_mesh, mat_lib.get_mat("foliage_banana"), banana_xfs, 520.0, 780.0)
 	_emit_sector_flora_mm(flora_root, "ScarletJungleBromeliads", bromeliad_mesh, mat_lib.get_mat("foliage_bromeliad"), bromeliad_xfs, 520.0, 680.0)
+	if not forest_rock_xfs.is_empty():
+		_spawn_boulder_multimesh(flora_root, mat_lib.get_mat("rock_wet"), forest_rock_xfs, "UnderstoryForestRocks")
 
 	if not moss_cush_xfs.is_empty():
 		var mc_sph := SphereMesh.new()
@@ -2850,8 +2992,8 @@ func _build_understory_fungi_and_grass(
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
-uniform float fade_start = 135.0;
-uniform float fade_end = 185.0;
+uniform float fade_start = 175.0;
+uniform float fade_end = 245.0;
 
 varying float v_h;
 varying vec3 v_seed;

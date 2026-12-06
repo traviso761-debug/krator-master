@@ -1,18 +1,23 @@
 class_name MavsRefugeNomadCamp
 extends Node3D
-## Great Nomadic Clan-Moot, Caravan Trade & Diplomatic Campground (`Maab-Nda Khaan-Kamp`).
-## Sited on the leveled meadow bench along the South Cataract Trail:
-##   - Permanent Confederacy Moot Fire-Ring, 9 Clan Seat-Logs, `Tł'aai` Truce-Totem, and Envoy Weigh-Pavilion
-##   - 5 Horseshoe Camp Pads where 6 rotating Nomadic Bands (`Beast Riders`, `Girder`, `Iziz`, `Kautoa`, `Lizardmen`,
-##     and truce-seeking `Shell & Goto` outriders) arrive along the trail, pitch cultural `kits/tents` pavilions,
-##     tether rigged pack-beasts, stack physical 3D `KratorItemCatalog` cargo, trade at `0.00000` ledger residual,
-##     manage treaties/relations in `KSimWorldPolities` + `KNews`, and strike camp to depart.
-##   - Walk-up `[E]` interaction at the Campground OR `[N]` hotkey opens the live Caravan Trade & Diplomacy Panel.
+## Reconciled Full-Embodied Nomad & Aerial Flyer-Band Simulation (`Maab-Nda Khaan-Kamp` + `4` Clan Grounds + `10` Canopy Accessory Platforms):
+##   - `20` Physical Band Berths (`>= 18` Pinnacle Rock War-Muster Benchmark!):
+##       1. `6` Ground Clan-Moot Pads (`moot_ground`) along the South Cataract Trail (`3` Rooted + `3` Inter-Hub Caravans)
+##       2. `4` Reconciled Forest-Floor Clan Grounds (`clan_ground`: Longcrawler, Threehorn, Raptor/Tiger, Mammoth — Rooted heavy-mount clans)
+##       3. `10` Canopy Accessory-Platform Flyer-Band Camps (`canopy_flyer` on `layout.sat_plats`) paired with Main-Platform Cantilevered
+##          Hangar/Roost Bays (`layout.roosts`), where `Quetzalcoatlus`, `Archaeopteryx`, `Nightwing Bat`, and `Giant Dragonfly` wings
+##          glide in from the valley sky, perch on Hangar Bay lips, and pitch silk/hide camps on smaller accessory platforms (`6` Rooted + `4` Inter-Hub).
+##   - Full Embodied Band Households (`20 × 4 = 80` nomads in `mr_sim_layer.gd`): conserved `0.00000` rations, 2-food camp meals,
+##     `KratorSimCrowd` 3D character embodiment, market-stall barter walks, and `0` off-bed sleepers at night.
+##   - `[U]` / `Shift+W` / HUD button toggles Confederacy War-Muster (`20/20` berths pitched simultaneously, exceeding Pinnacle Rock's `18`!).
 
-const BAND_ROSTER: Array[Dictionary] = [
+const MOOT_BAND_ROSTER: Array[Dictionary] = [
 	{
-		"id": "band_sky_outriders",
-		"name": "K'etsaal Sky-Clan Outriders",
+		"id": "moot_sky_outriders",
+		"name": "K'etsaal Valley Outriders",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Béesh Baatar Lowland Pastures",
 		"faction_id": "beast_rider_confederacy",
 		"culture_pack": "beast_riders",
 		"tent_main": "tents:tn-yurt-l",
@@ -24,8 +29,11 @@ const BAND_ROSTER: Array[Dictionary] = [
 		"envoy_title": "Outrider-Chieftain K'etsaal-Vaan",
 	},
 	{
-		"id": "band_girder_scavengers",
+		"id": "moot_girder_caravan",
 		"name": "Girder Scrap-Iron Caravan",
+		"archetype": "inter_hub",
+		"home_hub": "girder_freeport",
+		"range_target": "Gördar <-> Maabin Erepyuj Road",
 		"faction_id": "girder_freeport",
 		"culture_pack": "beast_riders",
 		"tent_main": "tents:tn-ridge-l",
@@ -34,11 +42,46 @@ const BAND_ROSTER: Array[Dictionary] = [
 		"tack": ["Slot_Tack_TimberHaul"],
 		"offer_good": "iron_scrap",
 		"want_good": "raw_silk",
-		"envoy_title": "Iron-Factor Brask of Girder",
+		"envoy_title": "Iron-Factor Brask of Gördar",
 	},
 	{
-		"id": "band_lizardman_reed",
-		"name": "Gila Marsh Salt & Fish Train",
+		"id": "moot_staghorn_foragers",
+		"name": "Cataract Staghorn Forager Band",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "East Cataract Spore Groves",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-cone-l",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_staghorn_beetle",
+		"tack": ["Slot_Tack_ChitinSaddle"],
+		"offer_good": "glow_fungus",
+		"want_good": "cordage",
+		"envoy_title": "Forage-Speaker Istag-Tarr",
+	},
+	{
+		"id": "moot_pinnacle_caravan",
+		"name": "Pinnacle Rock Dry-Season Caravan",
+		"archetype": "inter_hub",
+		"home_hub": "pinnacle_rock",
+		"range_target": "Tsé-Íí'áh <-> Maabin Erepyuj Circuit",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-yurt-l",
+		"tent_side": "tents:tn-bell-s",
+		"beast": "br_threehorn_tricorn",
+		"tack": ["Slot_Tack_BatteringProw"],
+		"offer_good": "roasted_meat",
+		"want_good": "silk_cloth",
+		"envoy_title": "Caravan-Master Tsé-Khaan",
+	},
+	{
+		"id": "moot_gila_reed",
+		"name": "Gila Marsh Salt & Fish Band",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Lower Béesh Reed Backwaters",
 		"faction_id": "lizardmen_depths",
 		"culture_pack": "beast_riders",
 		"tent_main": "tents:tn-marquee-m",
@@ -50,8 +93,11 @@ const BAND_ROSTER: Array[Dictionary] = [
 		"envoy_title": "Scale-Speaker Sszir of Gila",
 	},
 	{
-		"id": "band_iziz_factors",
+		"id": "moot_iziz_factors",
 		"name": "Iziz Canal-Republic Silk Factors",
+		"archetype": "inter_hub",
+		"home_hub": "iziz_republic",
+		"range_target": "Talia-Ford <-> Mav's Coterie Route",
 		"faction_id": "iziz_republic",
 		"culture_pack": "izani",
 		"tent_main": "tents:tn-bell-l",
@@ -63,8 +109,11 @@ const BAND_ROSTER: Array[Dictionary] = [
 		"envoy_title": "Syndic-Envoy Tarek Valen",
 	},
 	{
-		"id": "band_yuni_survey",
+		"id": "moot_yuni_survey",
 		"name": "Shingkha Geomancer Field Train",
+		"archetype": "inter_hub",
+		"home_hub": "yuni_geomancers",
+		"range_target": "Shingkha <-> Lease IV Conduit",
 		"faction_id": "yuni_geomancers",
 		"culture_pack": "geomancers",
 		"tent_main": "tents:tn-black-l",
@@ -76,21 +125,247 @@ const BAND_ROSTER: Array[Dictionary] = [
 		"envoy_title": "Survey-Adept Zuniga Korr",
 	},
 	{
-		"id": "band_shell_truce",
+		"id": "moot_shell_truce",
 		"name": "Shell & Goto Truce-Parley Band",
+		"archetype": "inter_hub",
+		"home_hub": "shell_goto_tribes",
+		"range_target": "Nusidi Borderland <-> Moot Parley",
 		"faction_id": "shell_goto_tribes",
 		"culture_pack": "beast_riders",
 		"tent_main": "tents:tn-cone-l",
 		"tent_side": "tents:tn-cone-s",
-		"beast": "br_draught_millipede",
-		"tack": ["Slot_Tack_LongcrawlerPanniers"],
+		"beast": "br_hardshell_glyptodont",
+		"tack": ["Slot_Tack_BreakerBarding"],
 		"offer_good": "roasted_meat",
 		"want_good": "cordage",
 		"envoy_title": "Truce-Speaker Gorrakh-Shell",
 	},
 ]
 
+const CLAN_GROUND_BANDS: Array[Dictionary] = [
+	{
+		"id": "clan_longcrawler_freight",
+		"name": "Lǫtł'oolar Longcrawler Freight Clan",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "North Ironbark Bark-Forage Corridor",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"beast": "br_draught_millipede",
+		"tack": ["Slot_Tack_LongcrawlerPanniers"],
+		"offer_good": "prism_resin",
+		"want_good": "leather_tack",
+		"envoy_title": "Clan-Chief Lǫtł'oo-Vaan",
+	},
+	{
+		"id": "clan_threehorn_kraal",
+		"name": "Łiikhon Threehorn Siege-Herd Clan",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "South Fern-Savanna Grazing Bench",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"beast": "br_threehorn_tricorn",
+		"tack": ["Slot_Tack_BatteringProw"],
+		"offer_good": "cured_hides",
+		"want_good": "grain",
+		"envoy_title": "Herd-Chieftain Łiikhon-Korr",
+	},
+	{
+		"id": "clan_raptor_pack",
+		"name": "Araptar & Taagar Hunting Pack Clan",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "West Cataract Game Trails",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"beast": "br_ridge_raptor",
+		"tack": ["Slot_Tack_ThreeClawWar"],
+		"offer_good": "roasted_meat",
+		"want_good": "bone_spears",
+		"envoy_title": "Pack-Matron Arapt-Sii",
+	},
+	{
+		"id": "clan_mammoth_haulers",
+		"name": "Mamuł Timber-Hauler Clan",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "East Floodplain Giant-Log Drift",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"beast": "br_jungle_mammoth",
+		"tack": ["Slot_Tack_TimberHaul"],
+		"offer_good": "grain",
+		"want_good": "cordage",
+		"envoy_title": "Tusk-Elder Mamuł-Daragh",
+	},
+]
+
+const CANOPY_FLYER_ROSTER: Array[Dictionary] = [
+	{
+		"id": "flyer_quetzal_high_bough",
+		"name": "K'etsaal High-Bough Quetzal Wing",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Upper Thermals & Emergent Crown Patrol",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-cone-m",
+		"tent_side": "tents:tn-bell-s",
+		"beast": "br_quetzalcoatlus",
+		"tack": ["Slot_Tack_SkyScout"],
+		"offer_good": "raw_silk",
+		"want_good": "dried_fish",
+		"envoy_title": "Wing-Captain K'etsaal-Naat",
+	},
+	{
+		"id": "flyer_pinnacle_quetzal_envoy",
+		"name": "Pinnacle Rock Upper-Mesa Quetzal Wing",
+		"archetype": "inter_hub",
+		"home_hub": "pinnacle_rock",
+		"range_target": "Tsé-Íí'áh Mesa <-> Mav's Hangar Skyway",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-yurt-s",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_quetzalcoatlus",
+		"tack": ["Slot_Tack_MavParamount"],
+		"offer_good": "bone_spears",
+		"want_good": "dyed_silk",
+		"envoy_title": "Mesa-Wing Envoy Tsé-Maab",
+	},
+	{
+		"id": "flyer_wingclaw_talon",
+		"name": "Bįtł'aa Cloud-Talon Wingclaw Band",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Canopy Ridge & Rookery Hunt Circuit",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-cone-m",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_wingclaw_archaeopteryx",
+		"tack": ["Slot_Tack_PinnacleLance"],
+		"offer_good": "roasted_meat",
+		"want_good": "leather_tack",
+		"envoy_title": "Talon-Leader Bįtł'aa-Vesh",
+	},
+	{
+		"id": "flyer_girder_roost_wing",
+		"name": "Gördar Sky-Roost Salvage Wing",
+		"archetype": "inter_hub",
+		"home_hub": "girder_freeport",
+		"range_target": "Gördar F30 Roosts <-> Mav's Refuge",
+		"faction_id": "girder_freeport",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-ridge-s",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_wingclaw_archaeopteryx",
+		"tack": ["Slot_Tack_PinnacleLance"],
+		"offer_good": "iron_scrap",
+		"want_good": "silk_cloth",
+		"envoy_title": "Sky-Rigger Tolme of Gördar",
+	},
+	{
+		"id": "flyer_nightwing_eclipse",
+		"name": "Naatbį Eclipse Nightwing Squadron",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Sub-Canopy Hollow & Dusk Moth Sweep",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-black-m",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_nightwing_bat",
+		"tack": ["Slot_Tack_CaveHarness"],
+		"offer_good": "glow_fungus",
+		"want_good": "lamp_oil",
+		"envoy_title": "Night-Wing Speaker Naatbį-Khaa",
+	},
+	{
+		"id": "flyer_dragonfly_skimmers",
+		"name": "Béesh-Cataract Dragonfly Skimmer Wing",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Béesh Baatar Mist-Chute Patrol",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-bell-m",
+		"tent_side": "tents:tn-bell-s",
+		"beast": "br_giant_dragonfly",
+		"tack": ["Slot_Tack_ReedSkimmer"],
+		"offer_good": "dried_fish",
+		"want_good": "cordage",
+		"envoy_title": "Skimmer-Captain Daragh-Béesh",
+	},
+	{
+		"id": "flyer_coterie_izani_wing",
+		"name": "Coterie Quetzal-Izani Courier Flight",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Coterie Orchards <-> High Canopy Courier",
+		"faction_id": "iziz_republic",
+		"culture_pack": "izani",
+		"tent_main": "tents:tn-bell-m",
+		"tent_side": "tents:tn-bell-s",
+		"beast": "br_quetzalcoatlus",
+		"tack": ["Slot_Tack_SkyScout"],
+		"offer_good": "dyed_silk",
+		"want_good": "grain",
+		"envoy_title": "Sky-Courier Tz'unun-K'in",
+	},
+	{
+		"id": "flyer_pinnacle_nightwing",
+		"name": "Pinnacle Crag Nightwing Dispatch Wing",
+		"archetype": "inter_hub",
+		"home_hub": "pinnacle_rock",
+		"range_target": "Pinnacle Crag Caves <-> Mav's Rookery",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-black-m",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_nightwing_bat",
+		"tack": ["Slot_Tack_CaveHarness"],
+		"offer_good": "cured_hides",
+		"want_good": "fungus_ale",
+		"envoy_title": "Crag-Courier Naat-Tsé",
+	},
+	{
+		"id": "flyer_silk_bough_darts",
+		"name": "Ispaadar-Bough Canopy Dart Wing",
+		"archetype": "rooted",
+		"home_hub": "mavs_refuge",
+		"range_target": "Silk Loft Outer Bough Escort",
+		"faction_id": "beast_rider_confederacy",
+		"culture_pack": "beast_riders",
+		"tent_main": "tents:tn-cone-m",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_wingclaw_archaeopteryx",
+		"tack": ["Slot_Tack_PinnacleLance"],
+		"offer_good": "silk_cloth",
+		"want_good": "roasted_meat",
+		"envoy_title": "Dart-Leader Ispaadar-Tł'aa",
+	},
+	{
+		"id": "flyer_talia_dragonfly",
+		"name": "Talia-Ford Border Dragonfly Outriders",
+		"archetype": "inter_hub",
+		"home_hub": "girder_freeport",
+		"range_target": "Talia-Ford <-> Gördar <-> Mav's Refuge",
+		"faction_id": "girder_freeport",
+		"culture_pack": "izani",
+		"tent_main": "tents:tn-bell-m",
+		"tent_side": "tents:tn-cone-s",
+		"beast": "br_giant_dragonfly",
+		"tack": ["Slot_Tack_ReedSkimmer"],
+		"offer_good": "prism_resin",
+		"want_good": "lamp_oil",
+		"envoy_title": "Ford-Scout Ah-Balam",
+	},
+]
+
 var layout: MavsRefugeLayout = null
+var arch: MavsRefugeArchBuilder = null
 var mat_lib: MavsRefugeMaterials = null
 var interiors: MavsRefugeInteriors = null
 var fauna_stations: MavsRefugeFaunaStations = null
@@ -100,19 +375,25 @@ var party_mode: MavsRefugePartyMode = null
 var camp_center := Vector3.ZERO
 var envoy_pavilion_pos := Vector3.ZERO
 var slots: Array[Dictionary] = []
-var _next_roster_idx: int = 5
+var war_muster_active: bool = false
+var _next_moot_roster_idx: int = 6
 
 var stats: Dictionary = {
+	"total_berths": 0,
 	"bands_pitched": 0,
+	"rooted_pitched": 0,
+	"inter_hub_pitched": 0,
+	"flyer_bands_pitched": 0,
+	"ground_bands_pitched": 0,
 	"trades_completed": 0,
 	"treaties_signed": 0,
 	"feasts_hosted": 0,
 	"tolls_collected_t": 0.0,
 }
 
-# Interactive Diplomacy & Caravan Trade HUD (`[N]` or `[E]` at Campground)
 var ui_layer: CanvasLayer = null
 var ui_panel: PanelContainer = null
+var _btn_war_muster: Button = null
 var _ui_rows_box: VBoxContainer = null
 var _ui_header_lbl: Label = null
 var _ui_status_lbl: Label = null
@@ -130,9 +411,11 @@ func setup_all(
 	p_fauna: MavsRefugeFaunaStations,
 	p_sim: MavsRefugeSimLayer,
 	p_party: MavsRefugePartyMode,
-	suppressed_ui: bool = false
+	suppressed_ui: bool = false,
+	p_arch: MavsRefugeArchBuilder = null
 ) -> void:
 	layout = p_layout
+	arch = p_arch
 	mat_lib = p_mats
 	interiors = p_interiors
 	fauna_stations = p_fauna
@@ -146,10 +429,19 @@ func setup_all(
 	envoy_pavilion_pos = nc["envoy_pos"] as Vector3
 
 	_build_permanent_moot_precinct(nc)
-	_build_dynamic_band_pads(nc)
+	_build_all_twenty_band_berths(nc)
 	if not suppressed_ui:
 		_build_diplomacy_ui()
 	_sync_stats()
+
+
+func _market_dest_for(pos: Vector3, is_canopy: bool) -> Vector3:
+	if interiors != null and not interiors.market_stalls.is_empty():
+		var idx: int = absi(int(roundf(pos.x * 3.0 + pos.z * 7.0))) % interiors.market_stalls.size()
+		return (interiors.market_stalls[idx]["pos"] as Vector3) + Vector3(1.2, 0.0, 1.2)
+	if is_canopy and layout != null and not layout.crown_plat.is_empty():
+		return Vector3(float(layout.crown_plat["x"]) + 24.0, float(layout.crown_plat["y"]), float(layout.crown_plat["z"]))
+	return envoy_pavilion_pos + Vector3(2.5, 0.0, 2.5)
 
 
 func _build_permanent_moot_precinct(nc: Dictionary) -> void:
@@ -157,7 +449,6 @@ func _build_permanent_moot_precinct(nc: Dictionary) -> void:
 	perm_grp.name = "MootCouncilGrounds"
 	add_child(perm_grp)
 
-	# 1. Confederacy Envoy Pavilion & Weigh-Master Tent (`beast-riders` kit)
 	var br_city := KratorMultikitCity.new("res://data/kits", "beast-riders")
 	var ep: Vector3 = envoy_pavilion_pos
 	var br_lots: Array = [
@@ -174,7 +465,6 @@ func _build_permanent_moot_precinct(nc: Dictionary) -> void:
 		KratorKitDoors.clear_rig(edr)
 	MavsRefugeArchBuilder._build_kit_lot_colliders(br_city, br_lots, envoy_node)
 
-	# 2. Central Moot Stone Fire-Ring, Glowing Embers, 9 Clan Seat-Logs, Hitching Rails & Carved `Tł'aai` Truce-Totem
 	var stone_st := SurfaceTool.new(); stone_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var wood_st := SurfaceTool.new();  wood_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rope_st := SurfaceTool.new();  rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -184,15 +474,11 @@ func _build_permanent_moot_precinct(nc: Dictionary) -> void:
 		var sp := camp_center + Vector3(cos(sa) * 2.35, 0.22, sin(sa) * 2.35)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(stone_st, sp, Vector3(-sin(sa), 0.0, cos(sa)), Vector3(cos(sa), 0.0, sin(sa)), 0.95, 0.44, 0.58)
 
-	# 9 Confederacy Clan Council Log-Benches arranged around the Moot Fire
 	for bi: int in range(9):
 		var ba: float = float(bi) / 9.0 * TAU + 0.18
 		var bp := camp_center + Vector3(cos(ba) * 5.6, 0.28, sin(ba) * 5.6)
-		var btan := Vector3(-sin(ba), 0.0, cos(ba))
-		var bout := Vector3(cos(ba), 0.0, sin(ba))
-		MavsRefugeTerrainTrees._add_oriented_box_mesh(wood_st, bp, btan, bout, 2.4, 0.42, 0.54)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(wood_st, bp, Vector3(-sin(ba), 0.0, cos(ba)), Vector3(cos(ba), 0.0, sin(ba)), 2.4, 0.42, 0.54)
 
-	# Beast Hitching Rails & Watering Trough along the East Caravan Apron
 	var hitch_c := camp_center + Vector3(13.5, 0.0, -10.5)
 	hitch_c.y = layout.terrain_h(hitch_c.x, hitch_c.z)
 	for hx_o: float in [-3.4, 0.0, 3.4]:
@@ -205,14 +491,8 @@ func _build_permanent_moot_precinct(nc: Dictionary) -> void:
 	MavsRefugeArchBuilder._commit_st(perm_grp, "MootCouncilLogs", wood_st, mat_lib.get_mat("timber_dark"), 1)
 	MavsRefugeArchBuilder._commit_st(perm_grp, "MootHitchRopes", rope_st, mat_lib.get_mat("rope"), 1, false)
 
-	# Glowing Ember Mound + Warm Campfire Light
-	var emb_m := CylinderMesh.new()
-	emb_m.top_radius = 0.75
-	emb_m.bottom_radius = 1.65
-	emb_m.height = 0.48
-	var emb_mi := MeshInstance3D.new()
-	emb_mi.mesh = emb_m
-	emb_mi.position = camp_center + Vector3(0.0, 0.20, 0.0)
+	var emb_m := CylinderMesh.new(); emb_m.top_radius = 0.75; emb_m.bottom_radius = 1.65; emb_m.height = 0.48
+	var emb_mi := MeshInstance3D.new(); emb_mi.mesh = emb_m; emb_mi.position = camp_center + Vector3(0.0, 0.20, 0.0)
 	var emb_mat := StandardMaterial3D.new()
 	emb_mat.albedo_color = Color(0.95, 0.36, 0.08)
 	emb_mat.emission_enabled = true
@@ -237,10 +517,47 @@ func _build_permanent_moot_precinct(nc: Dictionary) -> void:
 	)
 
 
-func _build_dynamic_band_pads(nc: Dictionary) -> void:
-	var pads: Array = nc.get("pads", [])
+func _make_camp_brazier(parent: Node3D, pos: Vector3) -> Node3D:
+	var br_n := Node3D.new()
+	br_n.name = "CampBrazier"
+	br_n.position = pos
+	parent.add_child(br_n)
+
+	var bowl := CylinderMesh.new()
+	bowl.top_radius = 0.68
+	bowl.bottom_radius = 0.52
+	bowl.height = 0.34
+	var bowl_mi := MeshInstance3D.new()
+	bowl_mi.mesh = bowl
+	bowl_mi.position = Vector3(0.0, 0.17, 0.0)
+	bowl_mi.material_override = mat_lib.get_mat("sandstone_hearth")
+	br_n.add_child(bowl_mi)
+
+	var coal := CylinderMesh.new()
+	coal.top_radius = 0.46
+	coal.bottom_radius = 0.56
+	coal.height = 0.18
+	var coal_mi := MeshInstance3D.new()
+	coal_mi.mesh = coal
+	coal_mi.position = Vector3(0.0, 0.32, 0.0)
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color(0.96, 0.38, 0.08)
+	cmat.emission_enabled = true
+	cmat.emission = Color(1.0, 0.48, 0.14)
+	cmat.emission_energy_multiplier = 2.1
+	coal_mi.material_override = cmat
+	br_n.add_child(coal_mi)
+	return br_n
+
+
+func _build_all_twenty_band_berths(nc: Dictionary) -> void:
+	slots.clear()
 	var tent_city := KratorMultikitCity.new("res://data/kits", "tents")
 
+	# -----------------------------------------------------------------------
+	# Tier 1: `6` Ground Moot Pads (`0..5` — mix of Rooted & Inter-Hub bands)
+	# -----------------------------------------------------------------------
+	var pads: Array = nc.get("pads", [])
 	for i: int in range(pads.size()):
 		var pd: Dictionary = pads[i]
 		var p_pos: Vector3 = pd["pos"]
@@ -252,56 +569,213 @@ func _build_dynamic_band_pads(nc: Dictionary) -> void:
 			app_len += app_poly[k].distance_to(app_poly[k - 1])
 			app_cum.append(app_len)
 
-		var band_spec: Dictionary = BAND_ROSTER[i % BAND_ROSTER.size()].duplicate(true)
-		var slot_root := Node3D.new()
-		slot_root.name = "NomadBandPad_%d" % i
-		add_child(slot_root)
+		var bspec: Dictionary = MOOT_BAND_ROSTER[i % MOOT_BAND_ROSTER.size()].duplicate(true)
+		bspec["berth_kind"] = "moot_ground"
+		var sroot := Node3D.new()
+		sroot.name = "NomadMootPad_%d" % i
+		add_child(sroot)
 
-		var tent_holder := Node3D.new()
-		tent_holder.name = "PitchedTents"
-		slot_root.add_child(tent_holder)
+		var th := Node3D.new(); th.name = "PitchedTents"; sroot.add_child(th)
+		var ch := Node3D.new(); ch.name = "PadCargoStack"
+		ch.position = p_pos + Vector3(cos(p_yaw) * 4.4 + sin(p_yaw) * 2.0, 0.02, -sin(p_yaw) * 4.4 + cos(p_yaw) * 2.0)
+		ch.rotation.y = p_yaw
+		sroot.add_child(ch)
 
-		var cargo_holder := Node3D.new()
-		cargo_holder.name = "PadCargoStack"
-		cargo_holder.position = p_pos + Vector3(cos(p_yaw) * 4.6 + sin(p_yaw) * 2.2, 0.02, -sin(p_yaw) * 4.6 + cos(p_yaw) * 2.2)
-		cargo_holder.rotation.y = p_yaw
-		slot_root.add_child(cargo_holder)
+		var frec: Dictionary = fauna_stations.spawn_convoy_beast(str(bspec["beast"]), bspec["tack"] as Array) if fauna_stations != null else {}
+		var broot: Node3D = frec.get("root", null) as Node3D
+		if broot != null:
+			sroot.add_child(broot)
 
-		# Pack-beast node (walks approach trail when arriving/departing, stands tethered beside pad when pitched!)
-		var frec: Dictionary = fauna_stations.spawn_convoy_beast(str(band_spec["beast"]), band_spec["tack"] as Array) if fauna_stations != null else {}
-		var beast_root: Node3D = frec.get("root", null) as Node3D
-		if beast_root != null:
-			slot_root.add_child(beast_root)
+		# Peacetime start: 4 pitched, 1 arriving along trail, 1 away on inter-hub circuit
+		var init_st: String = "pitched" if i < 4 else ("arriving" if i == 4 else "away")
+		var init_pr: float = 1.0 if i < 4 else (0.55 if i == 4 else 0.0)
+		var mount_p: Vector3 = p_pos + Vector3(cos(p_yaw) * -6.2, 0.0, -sin(p_yaw) * -6.2)
+		mount_p.y = layout.terrain_h(mount_p.x, mount_p.z)
+		var mkt_p: Vector3 = _market_dest_for(p_pos, false)
 
-		# Initial staggered states: Pads 0..3 start `pitched` & actively trading; Pad 4 starts `arriving` along the jungle road!
-		var init_state: String = "pitched" if i < 4 else "arriving"
-		var init_prog: float = 1.0 if i < 4 else 0.42
-
-		var slot_d: Dictionary = {
-			"pad_idx": i,
+		var sd := {
+			"pad_idx": slots.size(),
+			"berth_kind": "moot_ground",
+			"berth_label": "Moot Pad #%d" % (i + 1),
 			"pad_pos": p_pos,
 			"pad_yaw": p_yaw,
+			"mount_tether_pos": mount_p,
+			"market_pos": mkt_p,
 			"approach_poly": app_poly,
 			"approach_cum": app_cum,
 			"approach_len": maxf(1.0, app_len),
-			"band": band_spec,
-			"state": init_state, # "arriving", "pitched", "departing"
-			"progress": init_prog, # 0..1 along approach trail
-			"stay_min_left": 180.0 + float(i) * 55.0,
-			"trade_cd_min": 35.0 + float(i) * 12.0,
-			"offer_stock_kg": 36.0,
-			"slot_root": slot_root,
-			"tent_holder": tent_holder,
-			"cargo_holder": cargo_holder,
+			"band": bspec,
+			"state": init_st, # "pitched", "arriving", "departing", "away"
+			"progress": init_pr,
+			"stay_min_left": 240.0 + float(i) * 40.0,
+			"away_min_left": 95.0,
+			"trade_cd_min": 32.0 + float(i) * 10.0,
+			"offer_stock_kg": 38.0,
+			"slot_root": sroot,
+			"tent_holder": th,
+			"cargo_holder": ch,
+			"external_tent_node": null,
 			"tent_city": tent_city,
-			"beast_rec": frec,
-			"beast_root": beast_root,
+			"beast_recs": [frec] if not frec.is_empty() else [],
+			"beast_roots": [broot] if broot != null else [],
 			"envoy_npc_idx": -1,
 		}
-		slots.append(slot_d)
-		_rebuild_slot_tents_and_cargo(slot_d)
+		slots.append(sd)
+		_rebuild_slot_tents_and_cargo(sd)
+		if sim_layer != null:
+			sim_layer.register_nomad_band_unit(int(sd["pad_idx"]), bspec, p_pos, p_yaw, mount_p, mkt_p, init_st == "pitched")
 
-	# Bind the 5 Band Envoy NPCs in `sim_layer.named_npcs` if present so they walk/stand with their band!
+	# -----------------------------------------------------------------------
+	# Tier 2: `4` Reconciled Forest-Floor Clan Grounds (`6..9` — Rooted heavy-mount clans)
+	# -----------------------------------------------------------------------
+	for ci: int in range(mini(4, layout.clan_camps.size())):
+		var cmp: Dictionary = layout.clan_camps[ci]
+		var cp_pos: Vector3 = cmp["pos"]
+		var cp_yaw: float = atan2(-cp_pos.x, -cp_pos.z)
+		var out_dir: Vector2 = Vector2(cp_pos.x, cp_pos.z).normalized()
+		var app_c := PackedVector2Array([
+			Vector2(cp_pos.x, cp_pos.z) + out_dir * 260.0,
+			Vector2(cp_pos.x, cp_pos.z) + out_dir * 125.0,
+			Vector2(cp_pos.x, cp_pos.z) + out_dir * 16.0,
+		])
+		var cum_c := PackedFloat32Array([0.0, app_c[0].distance_to(app_c[1]), app_c[0].distance_to(app_c[1]) + app_c[1].distance_to(app_c[2])])
+		var bspec_c: Dictionary = CLAN_GROUND_BANDS[ci % CLAN_GROUND_BANDS.size()].duplicate(true)
+		bspec_c["berth_kind"] = "clan_ground"
+
+		var sroot_c := Node3D.new()
+		sroot_c.name = "ClanGroundBand_%d" % ci
+		add_child(sroot_c)
+		var ch_c := Node3D.new(); ch_c.name = "ClanCargoStack"
+		ch_c.position = Vector3(cp_pos.x - 3.6, layout.terrain_h(cp_pos.x - 3.6, cp_pos.z + 3.2) + 0.02, cp_pos.z + 3.2)
+		sroot_c.add_child(ch_c)
+
+		var b_recs_c: Array = []
+		var b_roots_c: Array = []
+		for bi_c: int in range(2):
+			var fr_c: Dictionary = fauna_stations.spawn_convoy_beast(str(bspec_c["beast"]), bspec_c["tack"] as Array) if fauna_stations != null else {}
+			var br_c: Node3D = fr_c.get("root", null) as Node3D
+			if br_c != null:
+				sroot_c.add_child(br_c)
+				b_recs_c.append(fr_c)
+				b_roots_c.append(br_c)
+
+		var ext_tent: Node3D = arch.clan_camp_tent_nodes[ci] if (arch != null and ci < arch.clan_camp_tent_nodes.size()) else null
+		var init_st_c: String = "pitched" if ci < 3 else "arriving"
+		var init_pr_c: float = 1.0 if ci < 3 else 0.62
+		var mount_p_c := Vector3(cp_pos.x + 12.0, layout.terrain_h(cp_pos.x + 12.0, cp_pos.z - 8.0), cp_pos.z - 8.0)
+		var mkt_p_c: Vector3 = _market_dest_for(cp_pos, false)
+
+		var sd_c := {
+			"pad_idx": slots.size(),
+			"berth_kind": "clan_ground",
+			"berth_label": str(cmp["name"]),
+			"pad_pos": cp_pos,
+			"pad_yaw": cp_yaw,
+			"mount_tether_pos": mount_p_c,
+			"market_pos": mkt_p_c,
+			"approach_poly": app_c,
+			"approach_cum": cum_c,
+			"approach_len": maxf(1.0, cum_c[cum_c.size() - 1]),
+			"band": bspec_c,
+			"state": init_st_c,
+			"progress": init_pr_c,
+			"stay_min_left": 310.0 + float(ci) * 45.0,
+			"away_min_left": 85.0,
+			"trade_cd_min": 42.0 + float(ci) * 11.0,
+			"offer_stock_kg": 44.0,
+			"slot_root": sroot_c,
+			"tent_holder": null,
+			"cargo_holder": ch_c,
+			"external_tent_node": ext_tent,
+			"tent_city": tent_city,
+			"beast_recs": b_recs_c,
+			"beast_roots": b_roots_c,
+			"envoy_npc_idx": -1,
+		}
+		slots.append(sd_c)
+		_rebuild_slot_tents_and_cargo(sd_c)
+		if sim_layer != null:
+			sim_layer.register_nomad_band_unit(int(sd_c["pad_idx"]), bspec_c, cp_pos + Vector3(8.0, 0.0, 6.0), cp_yaw, mount_p_c, mkt_p_c, init_st_c == "pitched")
+
+	# -----------------------------------------------------------------------
+	# Tier 3: `10` Canopy Accessory-Platform Flyer-Band Camps (`10..19` — Hangar Landing + Sat-Platform Camp!)
+	# -----------------------------------------------------------------------
+	for fi: int in range(layout.flyer_camp_berths.size()):
+		var fb: Dictionary = layout.flyer_camp_berths[fi]
+		var f_pos: Vector3 = fb["pos"]
+		var f_yaw: float = float(fb["yaw"])
+		var bay_pos: Vector3 = fb["hangar_bay_pos"]
+		var lip_pos: Vector3 = fb["hangar_lip_pos"]
+		var out_v: Vector3 = fb["hangar_out_v"]
+
+		var bspec_f: Dictionary = CANOPY_FLYER_ROSTER[fi % CANOPY_FLYER_ROSTER.size()].duplicate(true)
+		bspec_f["berth_kind"] = "canopy_flyer"
+
+		var sroot_f := Node3D.new()
+		sroot_f.name = "CanopyFlyerCamp_%d" % fi
+		add_child(sroot_f)
+
+		var th_f := Node3D.new(); th_f.name = "FlyerCampTents"; sroot_f.add_child(th_f)
+		var brazier_f: Node3D = _make_camp_brazier(th_f, f_pos + Vector3(sin(f_yaw) * 3.1, 0.02, cos(f_yaw) * 3.1))
+		var _unused_br := brazier_f
+
+		var ch_f := Node3D.new(); ch_f.name = "FlyerCargoStack"
+		ch_f.position = f_pos + Vector3(cos(f_yaw) * 2.9 + sin(f_yaw) * 1.4, 0.04, -sin(f_yaw) * 2.9 + cos(f_yaw) * 1.4)
+		ch_f.rotation.y = f_yaw
+		sroot_f.add_child(ch_f)
+
+		var f_recs: Array = []
+		var f_roots: Array = []
+		for mi_f: int in range(2):
+			var fr_f: Dictionary = fauna_stations.spawn_convoy_beast(str(bspec_f["beast"]), bspec_f["tack"] as Array) if fauna_stations != null else {}
+			var br_f: Node3D = fr_f.get("root", null) as Node3D
+			if br_f != null:
+				sroot_f.add_child(br_f)
+				f_recs.append(fr_f)
+				f_roots.append(br_f)
+
+		# Peacetime start: 5 pitched on accessory platforms, 2 gliding into Hangar Bays, 3 away on aerial range / Pinnacle-Girder skyway!
+		var init_st_f: String = "pitched" if fi < 5 else ("arriving" if fi < 7 else "away")
+		var init_pr_f: float = 1.0 if fi < 5 else (0.52 + float(fi - 5) * 0.22 if fi < 7 else 0.0)
+		var sky_entry: Vector3 = lip_pos + out_v * 520.0 + Vector3((float(fi % 3) - 1.0) * 65.0, 56.0 + float(fi % 4) * 14.0, 0.0)
+		var mkt_p_f: Vector3 = _market_dest_for(f_pos, true)
+
+		var sd_f := {
+			"pad_idx": slots.size(),
+			"berth_kind": "canopy_flyer",
+			"berth_label": "%s (Accessory Deck + Hangar #%d)" % [str(fb["sat_plat_name"]), int(fb["hangar_roost_id"])],
+			"sat_plat_id": int(fb["sat_plat_id"]),
+			"pad_pos": f_pos,
+			"pad_yaw": f_yaw,
+			"mount_tether_pos": bay_pos,
+			"hangar_bay_pos": bay_pos,
+			"hangar_lip_pos": lip_pos,
+			"hangar_out_v": out_v,
+			"sky_entry_pos": sky_entry,
+			"market_pos": mkt_p_f,
+			"approach_len": sky_entry.distance_to(lip_pos),
+			"band": bspec_f,
+			"state": init_st_f,
+			"progress": init_pr_f,
+			"stay_min_left": 220.0 + float(fi) * 32.0,
+			"away_min_left": 90.0 + float(fi) * 18.0,
+			"trade_cd_min": 36.0 + float(fi) * 9.0,
+			"offer_stock_kg": 30.0,
+			"slot_root": sroot_f,
+			"tent_holder": th_f,
+			"cargo_holder": ch_f,
+			"external_tent_node": null,
+			"tent_city": tent_city,
+			"beast_recs": f_recs,
+			"beast_roots": f_roots,
+			"envoy_npc_idx": -1,
+		}
+		slots.append(sd_f)
+		_rebuild_slot_tents_and_cargo(sd_f)
+		if sim_layer != null:
+			sim_layer.register_nomad_band_unit(int(sd_f["pad_idx"]), bspec_f, f_pos, f_yaw, bay_pos, mkt_p_f, init_st_f == "pitched")
+
+	# Bind the 5 Moot Envoy named NPCs in `sim_layer.named_npcs`
 	if sim_layer != null:
 		for ni: int in range(sim_layer.named_npcs.size()):
 			var nd: Dictionary = sim_layer.named_npcs[ni]
@@ -312,45 +786,117 @@ func _build_dynamic_band_pads(nc: Dictionary) -> void:
 		_update_band_positions_and_poses(0.0)
 
 
-func _rebuild_slot_tents_and_cargo(slot_d: Dictionary) -> void:
-	var th: Node3D = slot_d["tent_holder"]
-	for ch: Node in th.get_children():
-		ch.free()
-	var ch_c: Node3D = slot_d["cargo_holder"]
-	for cc: Node in ch_c.get_children():
-		cc.free()
+func _sync_slot_visibility(slot_d: Dictionary) -> void:
+	var is_pitched: bool = str(slot_d["state"]) == "pitched"
+	var is_away: bool = str(slot_d["state"]) == "away"
+	var th: Node3D = slot_d.get("tent_holder") as Node3D
+	if th != null:
+		th.visible = is_pitched
+		th.process_mode = Node.PROCESS_MODE_INHERIT if is_pitched else Node.PROCESS_MODE_DISABLED
+	var ext_t: Node3D = slot_d.get("external_tent_node") as Node3D
+	if ext_t != null and is_instance_valid(ext_t):
+		ext_t.visible = is_pitched
+		ext_t.process_mode = Node.PROCESS_MODE_INHERIT if is_pitched else Node.PROCESS_MODE_DISABLED
+	var ch: Node3D = slot_d.get("cargo_holder") as Node3D
+	if ch != null:
+		ch.visible = is_pitched
+	for br_v: Variant in (slot_d.get("beast_roots", []) as Array):
+		var br: Node3D = br_v as Node3D
+		if br != null and is_instance_valid(br):
+			br.visible = not is_away
 
+
+func _rebuild_slot_tents_and_cargo(slot_d: Dictionary) -> void:
 	var b: Dictionary = slot_d["band"]
 	var p_pos: Vector3 = slot_d["pad_pos"]
 	var p_yaw: float = float(slot_d["pad_yaw"])
+	var bkind: String = str(slot_d["berth_kind"])
 	var t_city: KratorMultikitCity = slot_d["tent_city"]
 
-	var right_v := Vector3(cos(p_yaw), 0.0, -sin(p_yaw))
-	var back_v := Vector3(-sin(p_yaw), 0.0, -cos(p_yaw))
-	var side_p: Vector3 = p_pos - right_v * 5.8 + back_v * 1.5
-	side_p.y = layout.terrain_h(side_p.x, side_p.z)
+	var th: Node3D = slot_d.get("tent_holder") as Node3D
+	if th != null:
+		for ch_n: Node in th.get_children():
+			if ch_n.name != "CampBrazier":
+				ch_n.free()
+		var right_v := Vector3(cos(p_yaw), 0.0, -sin(p_yaw))
+		var back_v := Vector3(-sin(p_yaw), 0.0, -cos(p_yaw))
+		var side_dist: float = 3.6 if bkind == "canopy_flyer" else 5.8
+		var side_p: Vector3 = p_pos - right_v * side_dist + back_v * (0.9 if bkind == "canopy_flyer" else 1.5)
+		side_p.y = p_pos.y if bkind == "canopy_flyer" else layout.terrain_h(side_p.x, side_p.z)
 
-	var t_lots: Array = [
-		{"id": "pad_main", "key": str(b["tent_main"]), "v": 0, "x": p_pos.x, "y": p_pos.y, "z": p_pos.z, "ry": p_yaw},
-		{"id": "pad_side", "key": str(b["tent_side"]), "v": 0, "x": side_p.x, "y": side_p.y, "z": side_p.z, "ry": p_yaw + 0.35},
-	]
-	var built: Node3D = t_city.build_plan({"lots": t_lots})
-	th.add_child(built)
-	MavsRefugeArchBuilder._build_kit_lot_colliders(t_city, t_lots, built)
+		var t_lots: Array = [
+			{"id": "pad_main", "key": str(b.get("tent_main", "tents:tn-cone-m")), "v": 0, "x": p_pos.x, "y": p_pos.y, "z": p_pos.z, "ry": p_yaw},
+			{"id": "pad_side", "key": str(b.get("tent_side", "tents:tn-cone-s")), "v": 0, "x": side_p.x, "y": side_p.y, "z": side_p.z, "ry": p_yaw + 0.35},
+		]
+		var built: Node3D = t_city.build_plan({"lots": t_lots})
+		th.add_child(built)
+		MavsRefugeArchBuilder._build_kit_lot_colliders(t_city, t_lots, built)
 
-	# Stack physical 3D trade cargo parcels (`KratorItemCatalog`) matching the band's offered commodity!
+	var ch_c: Node3D = slot_d["cargo_holder"]
+	for cc: Node in ch_c.get_children():
+		cc.free()
 	var offer_kg: float = float(slot_d.get("offer_stock_kg", 0.0))
 	if sim_layer != null and sim_layer.item_catalog != null and offer_kg >= 2.0:
 		var vis_g: String = sim_layer._vis_good(str(b["offer_good"]))
-		var c_node: Node3D = sim_layer.item_catalog.instantiate_cargo(vis_g, minf(offer_kg, 40.0), str(b["culture_pack"]), {
-			"bed": Vector2(1.8, 1.4), "height": 1.1, "packed": true,
+		var c_node: Node3D = sim_layer.item_catalog.instantiate_cargo(vis_g, minf(offer_kg, 36.0), str(b["culture_pack"]), {
+			"bed": Vector2(1.4, 1.1) if bkind == "canopy_flyer" else Vector2(1.8, 1.4),
+			"height": 0.85 if bkind == "canopy_flyer" else 1.1,
+			"packed": true,
 		})
 		if c_node != null:
 			ch_c.add_child(c_node)
 
-	var is_pitched: bool = str(slot_d["state"]) == "pitched"
-	th.visible = is_pitched
-	ch_c.visible = is_pitched
+	_sync_slot_visibility(slot_d)
+
+
+func _set_slot_state(slot_d: Dictionary, new_state: String) -> void:
+	var prev_st: String = str(slot_d["state"])
+	slot_d["state"] = new_state
+	_sync_slot_visibility(slot_d)
+	if sim_layer != null and (prev_st == "pitched") != (new_state == "pitched"):
+		sim_layer.set_nomad_band_pitched(
+			int(slot_d["pad_idx"]),
+			new_state == "pitched",
+			slot_d["pad_pos"] as Vector3,
+			float(slot_d["pad_yaw"]),
+			slot_d["mount_tether_pos"] as Vector3,
+			slot_d["market_pos"] as Vector3,
+			slot_d["band"] as Dictionary
+		)
+
+
+func toggle_war_muster(force: Variant = null) -> bool:
+	var want: bool = bool(force) if force is bool else (not war_muster_active)
+	return set_war_muster(want, true)
+
+
+func set_war_muster(active: bool, snap_pitched: bool = true) -> bool:
+	war_muster_active = active
+	if active:
+		for sd: Dictionary in slots:
+			sd["stay_min_left"] = maxf(float(sd["stay_min_left"]), 480.0)
+			if float(sd["offer_stock_kg"]) < 16.0:
+				sd["offer_stock_kg"] = 32.0
+			if snap_pitched:
+				sd["progress"] = 1.0
+				_set_slot_state(sd, "pitched")
+				_rebuild_slot_tents_and_cargo(sd)
+			elif str(sd["state"]) != "pitched":
+				sd["progress"] = maxf(0.75, float(sd["progress"]))
+				_set_slot_state(sd, "arriving")
+		_post_camp_news({"name": "The Quetzal War-Horn", "faction_id": "mavs_refuge"}, "sounded the Confederacy War-Muster — all 20 rooted & sky-wing bands converged on Mav's Refuge")
+	else:
+		# Stand down muster cleanly: resume staggered peacetime foraging & inter-hub circuits
+		for i: int in range(slots.size()):
+			var sd2: Dictionary = slots[i]
+			var arch_s: String = str((sd2["band"] as Dictionary).get("archetype", "rooted"))
+			if arch_s == "inter_hub" and i % 3 == 2:
+				sd2["stay_min_left"] = 25.0 + float(i) * 6.0
+	_update_band_positions_and_poses(0.0)
+	_sync_stats()
+	if ui_panel != null and ui_panel.visible:
+		_refresh_diplomacy_ui()
+	return war_muster_active
 
 
 func step_camp_sim(dt_min: float) -> void:
@@ -358,42 +904,59 @@ func step_camp_sim(dt_min: float) -> void:
 		return
 	for slot_d: Dictionary in slots:
 		var st_s: String = str(slot_d["state"])
+		var b: Dictionary = slot_d["band"]
+		var is_rooted: bool = str(b.get("archetype", "rooted")) == "rooted"
+		var is_flyer: bool = str(slot_d["berth_kind"]) == "canopy_flyer"
+		var travel_mps_min: float = (18.0 if is_flyer else 3.2) * (3.5 if war_muster_active else 1.0)
+
 		if st_s == "arriving":
-			var prog: float = float(slot_d["progress"]) + (dt_min * 2.8) / float(slot_d["approach_len"])
+			var prog: float = float(slot_d["progress"]) + (dt_min * travel_mps_min) / maxf(25.0, float(slot_d["approach_len"]))
 			if prog >= 1.0:
 				slot_d["progress"] = 1.0
-				slot_d["state"] = "pitched"
-				slot_d["stay_min_left"] = 240.0
+				slot_d["stay_min_left"] = (320.0 if is_rooted else 200.0) if not war_muster_active else 600.0
 				slot_d["trade_cd_min"] = 30.0
-				(slot_d["tent_holder"] as Node3D).visible = true
-				(slot_d["cargo_holder"] as Node3D).visible = true
-				_post_camp_news(slot_d["band"] as Dictionary, "pitched camp at the Confederacy Moot Grounds")
+				_set_slot_state(slot_d, "pitched")
+				var where_s: String = "landed at Hangar Bay & pitched camp on %s" % str(slot_d["berth_label"]) if is_flyer else "pitched camp at %s" % str(slot_d["berth_label"])
+				_post_camp_news(b, where_s)
 			else:
 				slot_d["progress"] = prog
 		elif st_s == "pitched":
-			var left_m: float = float(slot_d["stay_min_left"]) - dt_min
-			slot_d["stay_min_left"] = left_m
 			var cd: float = float(slot_d["trade_cd_min"]) - dt_min
 			if cd <= 0.0:
 				cd = 55.0
 				_execute_band_trade(slot_d, 6.0, false)
 			slot_d["trade_cd_min"] = cd
-			if left_m <= 0.0:
-				slot_d["state"] = "departing"
-				(slot_d["tent_holder"] as Node3D).visible = false
-				(slot_d["cargo_holder"] as Node3D).visible = false
+			if not war_muster_active:
+				var left_m: float = float(slot_d["stay_min_left"]) - dt_min
+				slot_d["stay_min_left"] = left_m
+				if left_m <= 0.0:
+					_set_slot_state(slot_d, "departing")
 		elif st_s == "departing":
-			var prog2: float = float(slot_d["progress"]) - (dt_min * 2.8) / float(slot_d["approach_len"])
+			if war_muster_active:
+				_set_slot_state(slot_d, "arriving")
+				continue
+			var prog2: float = float(slot_d["progress"]) - (dt_min * travel_mps_min) / maxf(25.0, float(slot_d["approach_len"]))
 			if prog2 <= 0.0:
-				# Rotate next nomadic band from the 6-band regional roster onto this pad!
-				slot_d["band"] = BAND_ROSTER[_next_roster_idx % BAND_ROSTER.size()].duplicate(true)
-				_next_roster_idx += 1
-				slot_d["state"] = "arriving"
-				slot_d["progress"] = 0.02
-				slot_d["offer_stock_kg"] = 38.0
-				_rebuild_slot_tents_and_cargo(slot_d)
+				slot_d["progress"] = 0.0
+				# Rooted bands take short local grazing/foraging sorties (`75 min`); Inter-Hub bands migrate between hubs (`170 min`)!
+				slot_d["away_min_left"] = 75.0 if is_rooted else 170.0
+				_set_slot_state(slot_d, "away")
 			else:
 				slot_d["progress"] = prog2
+		elif st_s == "away":
+			var away_l: float = float(slot_d["away_min_left"]) - dt_min
+			slot_d["away_min_left"] = away_l
+			if war_muster_active or away_l <= 0.0:
+				# Rooted bands always return to their customary home berth; Inter-Hub Moot pads rotate visiting regional caravans!
+				if not is_rooted and str(slot_d["berth_kind"]) == "moot_ground":
+					var cand_b: Dictionary = MOOT_BAND_ROSTER[_next_moot_roster_idx % MOOT_BAND_ROSTER.size()].duplicate(true)
+					_next_moot_roster_idx += 1
+					cand_b["berth_kind"] = "moot_ground"
+					slot_d["band"] = cand_b
+				slot_d["offer_stock_kg"] = 36.0
+				slot_d["progress"] = 0.04
+				_set_slot_state(slot_d, "arriving")
+				_rebuild_slot_tents_and_cargo(slot_d)
 
 	_sync_stats()
 
@@ -413,60 +976,114 @@ func _update_band_positions_and_poses(dt: float) -> void:
 
 	for slot_d: Dictionary in slots:
 		var st_s: String = str(slot_d["state"])
+		if st_s == "away":
+			continue
+		var bkind: String = str(slot_d["berth_kind"])
 		var p_pos: Vector3 = slot_d["pad_pos"]
 		var p_yaw: float = float(slot_d["pad_yaw"])
-		var broot: Node3D = slot_d["beast_root"]
-		var frec: Dictionary = slot_d["beast_rec"]
+		var b_roots: Array = slot_d["beast_roots"]
+		var b_recs: Array = slot_d["beast_recs"]
 
-		var cur_xz := Vector2(p_pos.x, p_pos.z)
-		var cur_yaw: float = p_yaw
-		var moving: bool = false
+		if bkind == "canopy_flyer":
+			var bay_p: Vector3 = slot_d["hangar_bay_pos"]
+			var lip_p: Vector3 = slot_d["hangar_lip_pos"]
+			var out_v: Vector3 = slot_d["hangar_out_v"]
+			var sky_p: Vector3 = slot_d["sky_entry_pos"]
+			var side_h := Vector3(-out_v.z, 0.0, out_v.x)
+			var flying: bool = st_s in ["arriving", "departing"]
+			var u_f: float = clampf(float(slot_d["progress"]), 0.0, 1.0)
 
-		if st_s in ["arriving", "departing"]:
-			moving = true
-			var s_d: float = clampf(float(slot_d["progress"]), 0.0, 1.0) * float(slot_d["approach_len"])
-			var smp: Dictionary = MavsRefugeSimLayer._sample_poly(slot_d["approach_poly"] as PackedVector2Array, slot_d["approach_cum"] as PackedFloat32Array, s_d)
-			cur_xz = smp["pos"] as Vector2
-			var d2: Vector2 = (smp["dir"] as Vector2) * (1.0 if st_s == "arriving" else -1.0)
-			if d2.length_squared() > 1e-4:
-				cur_yaw = atan2(d2.x, d2.y)
+			for mi: int in range(b_roots.size()):
+				var froot: Node3D = b_roots[mi] as Node3D
+				var frec_m: Dictionary = b_recs[mi] if mi < b_recs.size() else {}
+				if froot == null or not is_instance_valid(froot):
+					continue
+				if flying:
+					var lat_off: Vector3 = side_h * (float(mi) * 6.5 - 3.2) + Vector3(0.0, float(mi) * 2.2, 0.0)
+					var p0: Vector3 = sky_p + lat_off
+					var p1: Vector3 = lip_p + out_v * 38.0 + Vector3(0.0, 12.0, 0.0) + lat_off * 0.4
+					var p2: Vector3 = lip_p + side_h * (float(mi) * 2.4 - 1.2)
+					var arc_pos: Vector3 = p0.lerp(p1, minf(1.0, u_f * 1.35)).lerp(p2, u_f * u_f)
+					var fwd_air: Vector3 = (p2 - p0).normalized() * (1.0 if st_s == "arriving" else -1.0)
+					froot.position = arc_pos
+					froot.rotation.y = atan2(fwd_air.x, fwd_air.z)
+					froot.rotation.z = sin(u_f * PI) * (0.18 if mi == 0 else -0.18)
+				else:
+					# Mount 0 perched on the Main-Platform Hangar Bay lip; Mount 1 perched beside the Accessory Platform rim!
+					var perch_p: Vector3 = (lip_p - out_v * 0.55) if mi == 0 else (p_pos - Vector3(sin(p_yaw), 0.0, cos(p_yaw)) * 3.8)
+					froot.position = perch_p
+					froot.rotation = Vector3(0.0, atan2(out_v.x, out_v.z) if mi == 0 else p_yaw, 0.0)
+				if fauna_stations != null and not frec_m.is_empty():
+					fauna_stations.animate_external_beast(frec_m, dt if flying else 0.0, 12.0 if flying else 0.0)
 		else:
-			var tether_off := Vector2(cos(p_yaw) * -6.4, -sin(p_yaw) * -6.4)
-			cur_xz = Vector2(p_pos.x, p_pos.z) + tether_off
+			var cur_xz := Vector2(p_pos.x, p_pos.z)
+			var cur_yaw: float = p_yaw
+			var moving: bool = st_s in ["arriving", "departing"]
+			if moving:
+				var s_d: float = clampf(float(slot_d["progress"]), 0.0, 1.0) * float(slot_d["approach_len"])
+				var smp: Dictionary = MavsRefugeSimLayer._sample_poly(slot_d["approach_poly"] as PackedVector2Array, slot_d["approach_cum"] as PackedFloat32Array, s_d)
+				cur_xz = smp["pos"] as Vector2
+				var d2: Vector2 = (smp["dir"] as Vector2) * (1.0 if st_s == "arriving" else -1.0)
+				if d2.length_squared() > 1e-4:
+					cur_yaw = atan2(d2.x, d2.y)
+			else:
+				var t_p: Vector3 = slot_d["mount_tether_pos"]
+				cur_xz = Vector2(t_p.x, t_p.z)
 
-		if broot != null and is_instance_valid(broot):
-			var by: float = layout.terrain_h(cur_xz.x, cur_xz.y)
-			broot.position = Vector3(cur_xz.x, by, cur_xz.y)
-			broot.rotation.y = cur_yaw
-			if fauna_stations != null and not frec.is_empty():
-				fauna_stations.animate_external_beast(frec, dt if moving else 0.0, 1.15 if moving else 0.0)
+			for bi_g: int in range(b_roots.size()):
+				var broot: Node3D = b_roots[bi_g] as Node3D
+				var frec_g: Dictionary = b_recs[bi_g] if bi_g < b_recs.size() else {}
+				if broot == null or not is_instance_valid(broot):
+					continue
+				var trail_back := Vector2(-sin(cur_yaw), -cos(cur_yaw)) * (float(bi_g) * 6.4)
+				var bx: float = cur_xz.x + trail_back.x
+				var bz: float = cur_xz.y + trail_back.y
+				broot.position = Vector3(bx, layout.terrain_h(bx, bz), bz)
+				broot.rotation.y = cur_yaw
+				if fauna_stations != null and not frec_g.is_empty():
+					fauna_stations.animate_external_beast(frec_g, dt if moving else 0.0, 1.15 if moving else 0.0)
 
-		var nidx: int = int(slot_d.get("envoy_npc_idx", -1))
-		if sim_layer != null and nidx >= 0 and nidx < sim_layer.named_npcs.size():
-			var nd: Dictionary = sim_layer.named_npcs[nidx]
-			var b_info: Dictionary = slot_d["band"]
-			nd["name"] = str(b_info["envoy_title"])
-			var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 3.4, p_pos.z + cos(p_yaw) * 3.4)
-			var duty_p := Vector3(duty_xz.x, layout.terrain_h(duty_xz.x, duty_xz.y), duty_xz.y)
-			nd["duty_pos"] = duty_p
-			nd["duty_yaw"] = cur_yaw
-			if not asleep_hr:
-				nd["pos"] = duty_p
-				nd["yaw"] = cur_yaw
-				nd["act"] = "WORK"
+			var nidx: int = int(slot_d.get("envoy_npc_idx", -1))
+			if sim_layer != null and nidx >= 0 and nidx < sim_layer.named_npcs.size():
+				var nd: Dictionary = sim_layer.named_npcs[nidx]
+				var b_info: Dictionary = slot_d["band"]
+				nd["name"] = str(b_info["envoy_title"])
+				var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 3.4, p_pos.z + cos(p_yaw) * 3.4)
+				var duty_p := Vector3(duty_xz.x, layout.terrain_h(duty_xz.x, duty_xz.y), duty_xz.y)
+				nd["duty_pos"] = duty_p
+				nd["duty_yaw"] = cur_yaw
+				if not asleep_hr:
+					nd["pos"] = duty_p
+					nd["yaw"] = cur_yaw
+					nd["act"] = "WORK"
 
 
 func _sync_stats() -> void:
 	var n_p: int = 0
+	var n_rooted: int = 0
+	var n_inter: int = 0
+	var n_flyer: int = 0
+	var n_ground: int = 0
 	for s: Dictionary in slots:
 		if str(s["state"]) == "pitched":
 			n_p += 1
+			var b: Dictionary = s["band"]
+			if str(b.get("archetype", "rooted")) == "rooted":
+				n_rooted += 1
+			else:
+				n_inter += 1
+			if str(s["berth_kind"]) == "canopy_flyer":
+				n_flyer += 1
+			else:
+				n_ground += 1
+	stats["total_berths"] = slots.size()
 	stats["bands_pitched"] = n_p
+	stats["rooted_pitched"] = n_rooted
+	stats["inter_hub_pitched"] = n_inter
+	stats["flyer_bands_pitched"] = n_flyer
+	stats["ground_bands_pitched"] = n_ground
 
 
-# ---------------------------------------------------------------------------
-# Zero-Residual Trade & Diplomatic Actions
-# ---------------------------------------------------------------------------
 func get_band_relation(faction_id: String) -> float:
 	if party_mode == null or party_mode.polities == null:
 		return 0.0
@@ -479,10 +1096,10 @@ func get_band_relation(faction_id: String) -> float:
 
 func trade_with_slot(pad_idx: int) -> Dictionary:
 	if pad_idx < 0 or pad_idx >= slots.size():
-		return {"ok": false, "msg": "Invalid camp pad."}
+		return {"ok": false, "msg": "Invalid camp berth."}
 	var slot_d: Dictionary = slots[pad_idx]
 	if str(slot_d["state"]) != "pitched":
-		return {"ok": false, "msg": "Band is currently in transit on the jungle road."}
+		return {"ok": false, "msg": "Band is currently on patrol or in transit."}
 	return _execute_band_trade(slot_d, 8.0, true)
 
 
@@ -494,10 +1111,9 @@ func _execute_band_trade(slot_d: Dictionary, lot_kg: float, player_triggered: bo
 	var g_out: String = str(b["want_good"])
 	var avail_offer: float = float(slot_d.get("offer_stock_kg", 0.0))
 	if avail_offer < 2.0:
-		return {"ok": false, "msg": "%s has sold out its current caravan pack." % str(b["name"])}
+		return {"ok": false, "msg": "%s has sold out its current pack." % str(b["name"])}
 
 	var buy_kg: float = minf(lot_kg, avail_offer)
-	# Deposit imported caravan good into a ground/camp hold with space (`0.00000` ledger conservation!)
 	var deposited: bool = false
 	for hid_k: Variant in sim_layer.holds.keys():
 		var hd: Dictionary = sim_layer.holds[hid_k]
@@ -513,9 +1129,10 @@ func _execute_band_trade(slot_d: Dictionary, lot_kg: float, player_triggered: bo
 
 	slot_d["offer_stock_kg"] = maxf(0.0, avail_offer - buy_kg)
 
-	# Export Mav's Refuge counter-cargo if available in holds
 	var exported_kg: float = 0.0
-	var want_target: float = buy_kg * 0.75
+	var p_in: float = maxf(0.25, sim_layer.get_unit_price(g_in))
+	var p_out: float = maxf(0.25, sim_layer.get_unit_price(g_out))
+	var want_target: float = clampf(buy_kg * (p_in / p_out) * 0.85, 1.5, buy_kg * 1.25)
 	for hid_k2: Variant in sim_layer.holds.keys():
 		var hd2: Dictionary = sim_layer.holds[hid_k2]
 		var st2: Dictionary = hd2["stocks"]
@@ -528,7 +1145,6 @@ func _execute_band_trade(slot_d: Dictionary, lot_kg: float, player_triggered: bo
 			exported_kg = take_kg
 			break
 
-	# Collect 3.5-Talent Confederacy Moot Camp-Toll (conserved in both local `sim_layer.money` & `polities`!)
 	var toll_t: float = 3.5
 	sim_layer.money["treasury"] = float(sim_layer.money["treasury"]) + toll_t
 	sim_layer.money["imported"] = float(sim_layer.money["imported"]) + toll_t
@@ -549,10 +1165,10 @@ func _execute_band_trade(slot_d: Dictionary, lot_kg: float, player_triggered: bo
 
 func sign_diplomatic_compact(pad_idx: int) -> Dictionary:
 	if pad_idx < 0 or pad_idx >= slots.size():
-		return {"ok": false, "msg": "Invalid camp pad."}
+		return {"ok": false, "msg": "Invalid camp berth."}
 	var slot_d: Dictionary = slots[pad_idx]
 	if str(slot_d["state"]) != "pitched":
-		return {"ok": false, "msg": "Band must be pitched at the Moot Grounds to seal a compact."}
+		return {"ok": false, "msg": "Band must be pitched at Mav's Refuge to seal a compact."}
 	if sim_layer == null or float(sim_layer.money["treasury"]) < 20.0:
 		return {"ok": false, "msg": "Requires 20.0 Talents in Confederacy treasury for treaty gift."}
 
@@ -574,14 +1190,13 @@ func sign_diplomatic_compact(pad_idx: int) -> Dictionary:
 
 	slot_d["stay_min_left"] = float(slot_d["stay_min_left"]) + 120.0
 	stats["treaties_signed"] = int(stats["treaties_signed"]) + 1
-	_post_camp_news(b, "sealed a Safe-Conduct & Grazing Compact (+15 standing)")
+	_post_camp_news(b, "sealed a Safe-Conduct & Roost Compact (+15 standing)")
 	return {"ok": true, "msg": "Sealed Safe-Conduct Compact with %s (+15 relation, -20.0 T gift)." % str(b["name"])}
 
 
 func sponsor_clan_moot_feast() -> Dictionary:
 	if sim_layer == null:
 		return {"ok": false, "msg": "Sim layer unavailable."}
-	# Deduct 4 kg `roasted_meat` (or `dried_fish`) + 4 kg `fungus_ale` from holds (`consumed` in ledger -> `0.00000` residual!)
 	var meat_ok: bool = _consume_from_holds(["roasted_meat", "dried_fish"], 4.0)
 	var ale_ok: bool = _consume_from_holds(["fungus_ale", "glow_fungus"], 4.0)
 	if not meat_ok and not ale_ok:
@@ -599,13 +1214,13 @@ func sponsor_clan_moot_feast() -> Dictionary:
 		if party_mode.governance != null and party_mode.governance.faction != null:
 			party_mode.governance.faction.legitimacy = clampf(party_mode.governance.faction.legitimacy + 0.05, 0.0, 1.0)
 	stats["feasts_hosted"] = int(stats["feasts_hosted"]) + 1
-	_post_camp_news({"name": "The Quetzal High Council", "faction_id": "mavs_refuge"}, "kindled the Great Moot-Fire Feast for all visiting nomad bands (+10 standing)")
-	return {"ok": true, "msg": "Moot-Fire Feast hosted! +10 standing with all pitched bands & Council legitimacy boosted."}
+	_post_camp_news({"name": "The Quetzal High Council", "faction_id": "mavs_refuge"}, "kindled the Great Moot-Fire Feast for all ground & canopy nomad bands (+10 standing)")
+	return {"ok": true, "msg": "Moot-Fire Feast hosted! +10 standing with all pitched ground & flyer bands."}
 
 
 func levy_toll_and_expel(pad_idx: int) -> Dictionary:
 	if pad_idx < 0 or pad_idx >= slots.size():
-		return {"ok": false, "msg": "Invalid camp pad."}
+		return {"ok": false, "msg": "Invalid camp berth."}
 	var slot_d: Dictionary = slots[pad_idx]
 	if str(slot_d["state"]) != "pitched":
 		return {"ok": false, "msg": "Band is not currently pitched."}
@@ -618,9 +1233,7 @@ func levy_toll_and_expel(pad_idx: int) -> Dictionary:
 	_transfer_polity_talents(fid, "mavs_refuge", fine_t, "extraordinary_camp_levy")
 	_shift_band_relation(fid, -18.0)
 
-	slot_d["state"] = "departing"
-	(slot_d["tent_holder"] as Node3D).visible = false
-	(slot_d["cargo_holder"] as Node3D).visible = false
+	_set_slot_state(slot_d, "departing")
 	stats["tolls_collected_t"] = float(stats["tolls_collected_t"]) + fine_t
 	_post_camp_news(b, "struck tents after Wingclaw wardens levied a punitive 25-Talent toll (-18 standing)")
 	return {"ok": true, "msg": "Levied +25.0 Talents & ordered %s to strike camp (-18 relation)." % str(b["name"])}
@@ -679,18 +1292,21 @@ func _post_camp_news(b: Dictionary, event_s: String) -> void:
 	party_mode.news.call("learn", "named_queen_regent", nid, sim_layer.clock_min)
 
 
-# ---------------------------------------------------------------------------
-# Proximity & Interactive Diplomacy / Caravan Trade UI (`[N]` or `[E]`)
-# ---------------------------------------------------------------------------
 func is_viewer_in_campground(pos: Vector3, max_r: float = 52.0) -> bool:
-	if camp_center == Vector3.ZERO:
-		return false
-	return Vector2(pos.x - camp_center.x, pos.z - camp_center.z).length() <= max_r and absf(pos.y - camp_center.y) < 18.0
+	if camp_center != Vector3.ZERO and Vector2(pos.x - camp_center.x, pos.z - camp_center.z).length() <= max_r and absf(pos.y - camp_center.y) < 18.0:
+		return true
+	for sd: Dictionary in slots:
+		if str(sd["state"]) == "pitched":
+			var p: Vector3 = sd["pad_pos"]
+			var r_lim: float = 15.0 if str(sd["berth_kind"]) == "canopy_flyer" else 24.0
+			if pos.distance_to(p) <= r_lim:
+				return true
+	return false
 
 
 func toggle_diplomacy_panel(force: Variant = null) -> void:
 	if ui_panel == null:
-		return
+		_build_diplomacy_ui()
 	var next_v: bool = bool(force) if force is bool else (not ui_panel.visible)
 	ui_panel.visible = next_v
 	if next_v:
@@ -698,6 +1314,8 @@ func toggle_diplomacy_panel(force: Variant = null) -> void:
 
 
 func _build_diplomacy_ui() -> void:
+	if ui_layer != null:
+		return
 	ui_layer = CanvasLayer.new()
 	ui_layer.name = "NomadCampDiplomacyLayer"
 	ui_layer.layer = 18
@@ -707,11 +1325,11 @@ func _build_diplomacy_ui() -> void:
 	ui_panel.name = "NomadDiplomacyPanel"
 	ui_panel.visible = false
 	ui_panel.set_anchors_preset(Control.PRESET_CENTER)
-	ui_panel.custom_minimum_size = Vector2(860.0, 500.0)
-	ui_panel.offset_left = -430.0
-	ui_panel.offset_right = 430.0
-	ui_panel.offset_top = -250.0
-	ui_panel.offset_bottom = 250.0
+	ui_panel.custom_minimum_size = Vector2(920.0, 540.0)
+	ui_panel.offset_left = -460.0
+	ui_panel.offset_right = 460.0
+	ui_panel.offset_top = -270.0
+	ui_panel.offset_bottom = 270.0
 
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.068, 0.052, 0.96)
@@ -727,15 +1345,25 @@ func _build_diplomacy_ui() -> void:
 	ui_panel.add_child(vbox)
 
 	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 10)
+	hdr.add_theme_constant_override("separation", 8)
 	vbox.add_child(hdr)
 
 	var ttl := Label.new()
-	ttl.text = "MAAB-NDA KHAAN-KAMP  ·  NOMADIC CLAN-MOOT, CARAVAN BROKER & DIPLOMACY"
+	ttl.text = "MAABIN EREPYUJ  ·  20-BERTH NOMAD MOOT, CANOPY FLYER CAMPS & WAR-MUSTER"
 	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ttl.add_theme_font_size_override("font_size", 16)
+	ttl.add_theme_font_size_override("font_size", 15)
 	ttl.add_theme_color_override("font_color", Color(0.96, 0.84, 0.50))
 	hdr.add_child(ttl)
+
+	_btn_war_muster = Button.new()
+	_btn_war_muster.text = "Sound War-Muster [U] (20 Bands)"
+	_btn_war_muster.pressed.connect(func() -> void:
+		var wm := toggle_war_muster()
+		if _ui_status_lbl != null:
+			_ui_status_lbl.text = "Confederacy War-Muster ACTIVE: all 20 ground & canopy flyer berths occupied!" if wm else "War-Muster stood down: bands resuming normal foraging & inter-hub circuits."
+		_refresh_diplomacy_ui()
+	)
+	hdr.add_child(_btn_war_muster)
 
 	var btn_feast := Button.new()
 	btn_feast.text = "Kindle Moot Feast (-4 kg Meat & Ale)"
@@ -767,8 +1395,8 @@ func _build_diplomacy_ui() -> void:
 	scroll.add_child(_ui_rows_box)
 
 	_ui_status_lbl = Label.new()
-	_ui_status_lbl.text = "Select an action to trade caravan parcels, seal safe-conduct treaties, or manage camp tolls."
-	_ui_status_lbl.add_theme_font_size_override("font_size", 13)
+	_ui_status_lbl.text = "Rooted bands range local hyperjungle pastures; Inter-Hub bands & Flyer Wings link Mav's Refuge, Girder & Pinnacle Rock."
+	_ui_status_lbl.add_theme_font_size_override("font_size", 12)
 	_ui_status_lbl.add_theme_color_override("font_color", Color(0.58, 0.92, 0.66))
 	vbox.add_child(_ui_status_lbl)
 
@@ -779,26 +1407,34 @@ func _refresh_diplomacy_ui() -> void:
 	for ch: Node in _ui_rows_box.get_children():
 		ch.queue_free()
 
+	if _btn_war_muster != null:
+		_btn_war_muster.text = "Stand Down War-Muster [U]" if war_muster_active else "Sound War-Muster [U] (20 Bands)"
+
 	var treas: float = float(sim_layer.money.get("treasury", 0.0)) if sim_layer != null else 0.0
 	if _ui_header_lbl != null:
-		_ui_header_lbl.text = "Confederacy Treasury: %.1f Talents  ·  Pitched Bands: %d / 5  ·  Caravan Trades: %d  ·  Treaties: %d  ·  Tolls Collected: %.1f T" % [
-			treas, int(stats["bands_pitched"]), int(stats["trades_completed"]), int(stats["treaties_signed"]), float(stats["tolls_collected_t"])
+		_ui_header_lbl.text = "Treasury: %.1f T  ·  Pitched: %d / %d (Flyer Wings: %d/10 · Ground: %d/10 · Rooted: %d · Inter-Hub: %d)%s  ·  Trades: %d  ·  Tolls: %.1f T" % [
+			treas, int(stats["bands_pitched"]), int(stats["total_berths"]),
+			int(stats["flyer_bands_pitched"]), int(stats["ground_bands_pitched"]),
+			int(stats["rooted_pitched"]), int(stats["inter_hub_pitched"]),
+			("  [WAR-MUSTER]" if war_muster_active else ""),
+			int(stats["trades_completed"]), float(stats["tolls_collected_t"]),
 		]
 
 	for i: int in range(slots.size()):
 		var sd: Dictionary = slots[i]
 		var b: Dictionary = sd["band"]
 		var st_s: String = str(sd["state"])
+		var arch_tag: String = "ROOTED" if str(b.get("archetype", "rooted")) == "rooted" else "INTER-HUB"
+		var bkind_tag: String = "CANOPY FLYER" if str(sd["berth_kind"]) == "canopy_flyer" else ("CLAN GROUND" if str(sd["berth_kind"]) == "clan_ground" else "MOOT PAD")
 		var rel: float = get_band_relation(str(b["faction_id"]))
-		var rel_tag: String = "Allied" if rel >= 25.0 else ("Friendly" if rel >= 8.0 else ("Hostile" if rel <= -25.0 else "Neutral"))
 
 		var row_p := PanelContainer.new()
 		var rsb := StyleBoxFlat.new()
 		rsb.bg_color = Color(0.13, 0.11, 0.085, 0.94)
-		rsb.border_color = Color(0.45, 0.36, 0.22, 0.85)
+		rsb.border_color = Color(0.56, 0.44, 0.24, 0.90) if st_s == "pitched" else Color(0.32, 0.27, 0.20, 0.72)
 		rsb.set_border_width_all(1)
 		rsb.set_corner_radius_all(5)
-		rsb.set_content_margin_all(8)
+		rsb.set_content_margin_all(7)
 		row_p.add_theme_stylebox_override("panel", rsb)
 		_ui_rows_box.add_child(row_p)
 
@@ -811,23 +1447,26 @@ func _refresh_diplomacy_ui() -> void:
 		h.add_child(info)
 
 		var l1 := Label.new()
-		var state_lbl: String = "PITCHED (%.0fm stay)" % float(sd["stay_min_left"]) if st_s == "pitched" else ("%s (%.0f%%)" % [st_s.to_upper(), float(sd["progress"]) * 100.0])
-		l1.text = "Pad %d · %s  [%s]  —  Standing: %+.0f (%s)" % [i + 1, str(b["name"]), state_lbl, rel, rel_tag]
-		l1.add_theme_font_size_override("font_size", 14)
+		var state_lbl: String = "PITCHED (%.0fm)" % float(sd["stay_min_left"]) if st_s == "pitched" else (
+			"AWAY — %s" % str(b.get("range_target", "Range")) if st_s == "away" else "%s (%.0f%%)" % [st_s.to_upper(), float(sd["progress"]) * 100.0]
+		)
+		l1.text = "#%d [%s · %s] %s  —  %s  (Standing %+.0f)" % [i + 1, bkind_tag, arch_tag, str(b["name"]), state_lbl, rel]
+		l1.add_theme_font_size_override("font_size", 13)
 		l1.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
 		info.add_child(l1)
 
 		var l2 := Label.new()
-		l2.text = "Envoy: %s  ·  Offers: %s (%.0f kg left)  ·  Seeks: %s" % [
-			str(b["envoy_title"]), str(b["offer_good"]).replace("_", " "), float(sd["offer_stock_kg"]), str(b["want_good"]).replace("_", " ")
+		l2.text = "%s  ·  %s  ·  Offers: %s (%.0f kg)  ·  Seeks: %s" % [
+			str(sd["berth_label"]), str(b["envoy_title"]),
+			str(b["offer_good"]).replace("_", " "), float(sd["offer_stock_kg"]), str(b["want_good"]).replace("_", " ")
 		]
-		l2.add_theme_font_size_override("font_size", 12)
+		l2.add_theme_font_size_override("font_size", 11)
 		l2.add_theme_color_override("font_color", Color(0.75, 0.72, 0.62))
 		info.add_child(l2)
 
 		var pitched_ok: bool = (st_s == "pitched")
 		var b_tr := Button.new()
-		b_tr.text = "Trade Lot"
+		b_tr.text = "Trade"
 		b_tr.disabled = not pitched_ok
 		b_tr.pressed.connect(func() -> void:
 			var r := trade_with_slot(i)
@@ -847,7 +1486,7 @@ func _refresh_diplomacy_ui() -> void:
 		h.add_child(b_cp)
 
 		var b_ex := Button.new()
-		b_ex.text = "Levy & Expel (+25 T)"
+		b_ex.text = "Levy (+25 T)"
 		b_ex.disabled = not pitched_ok
 		b_ex.pressed.connect(func() -> void:
 			var r := levy_toll_and_expel(i)

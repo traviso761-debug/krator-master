@@ -24,6 +24,7 @@ var _ghost_bark_shader: Shader = null
 var _jungle_terrain_shader: ShaderMaterial = null
 var _lit_window_warm: ShaderMaterial = null
 var _lit_window_cool: ShaderMaterial = null
+var _lit_window_occupancy: ShaderMaterial = null
 
 # Canonical Izani + Beast Rider (`Tł'aai`) vector stroke alphabet (`lore/tongues-of-krator.html` lines 5223-5315, cell 68x92)
 const TLAAI_BASE_STROKES := {
@@ -213,10 +214,12 @@ func build_all(repo_root: String) -> void:
 	mats["lantern_electric"]= _make_emissive_lantern(lo_dir, lo_fams, Color(0.96, 0.94, 0.84), Color(0.98, 0.92, 0.76), 2.6)
 	mats["glow_fungus"]     = _make_emissive_lantern(hj_dir, hj_fams, Color(0.24, 0.92, 0.78), Color(0.14, 0.82, 0.68), 1.65, "fungus")
 
-	_lit_window_warm = _build_window_glass_shader(mr_dir, mr_fams, Vector3(1.0, 0.68, 0.28))
-	_lit_window_cool = _build_window_glass_shader(mr_dir, mr_fams, Vector3(0.24, 0.88, 0.78))
+	_lit_window_warm = _build_window_glass_shader(mr_dir, mr_fams, Vector3(1.0, 0.65, 0.25))
+	_lit_window_cool = _build_window_glass_shader(mr_dir, mr_fams, Vector3(1.0, 0.74, 0.34))
+	_lit_window_occupancy = _build_occupancy_window_shader(mr_dir, mr_fams)
 	mats["window_warm"] = _lit_window_warm
 	mats["window_cool"] = _lit_window_cool
+	mats["window_occupancy"] = _lit_window_occupancy
 
 	# 8. Red Laterite-Litter-Rock Hyperjungle Valley Terrain Material
 	_jungle_terrain_shader = _build_jungle_terrain_shader(hj_dir, hj_fams, mr_dir, mr_fams, br_dir, br_fams)
@@ -241,11 +244,13 @@ func update_time_of_day(sun_alt_rad: float, eclipse_factor: float = 0.0, lightin
 	night_k = maxf(night_k, eclipse_factor * 0.88)
 	if lighting_off:
 		night_k = 0.0
-	# Calibrated pre-industrial oil-lamp & glow-fungus window warmth (`pitfalls.md §7`: ~0.48-0.58 avoids AgX blowout!)
+	# Calibrated pre-industrial oil-lamp & tallow window warmth (`pitfalls.md §7`: ~0.48-0.62 avoids AgX blowout!)
 	if _lit_window_warm != null:
-		_lit_window_warm.set_shader_parameter("night_glow", lerpf(0.02, 0.56, night_k))
+		_lit_window_warm.set_shader_parameter("night_glow", lerpf(0.01, 0.58, night_k))
 	if _lit_window_cool != null:
-		_lit_window_cool.set_shader_parameter("night_glow", lerpf(0.04, 0.52, night_k))
+		_lit_window_cool.set_shader_parameter("night_glow", lerpf(0.01, 0.54, night_k))
+	if _lit_window_occupancy != null:
+		_lit_window_occupancy.set_shader_parameter("night_glow", lerpf(0.0, 0.64, night_k))
 	if mats.has("foliage_prismgum") and mats["foliage_prismgum"] is ShaderMaterial:
 		(mats["foliage_prismgum"] as ShaderMaterial).set_shader_parameter("sun_dir", sun_dir_w.normalized())
 
@@ -1041,11 +1046,11 @@ func _build_window_glass_shader(mr_dir: String, mr_fams: Dictionary, glow_rgb: V
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D pane_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform vec3 warm_rgb = vec3(1.0, 0.68, 0.28);
+uniform vec3 warm_rgb = vec3(1.0, 0.66, 0.26);
 uniform float night_glow = 0.05;
 
 varying float v_hash;
@@ -1057,16 +1062,18 @@ void vertex() {
 
 void fragment() {
 	vec2 fuv = fract(UV * vec2(3.0, 2.0));
-	float mullion = step(0.05, fuv.x) * step(fuv.x, 0.95) * step(0.05, fuv.y) * step(fuv.y, 0.95);
+	float mullion = step(0.06, fuv.x) * step(fuv.x, 0.94) * step(0.06, fuv.y) * step(fuv.y, 0.94);
 	vec3 tx = texture(pane_tex, fuv).rgb;
-	float stagger = smoothstep(0.18, 0.85, night_glow * (0.65 + 0.70 * v_hash));
-	ALBEDO = mix(vec3(0.14, 0.10, 0.07), vec3(0.22, 0.34, 0.38) * (0.7 + 0.3 * tx), mullion);
-	ALPHA = mix(0.95, mix(0.42, 0.82, stagger), mullion);
-	ROUGHNESS = mix(0.65, 0.09, mullion);
-	METALLIC = mix(0.05, 0.20, mullion);
-	EMISSION = warm_rgb * (night_glow * stagger * mullion);
+	float stagger = smoothstep(0.24, 0.88, night_glow * (0.45 + 0.85 * v_hash));
+	vec3 dark_horn = vec3(0.062, 0.048, 0.036) * (0.75 + 0.35 * tx);
+	vec3 lit_horn = warm_rgb * (0.42 + 0.22 * tx);
+	ALBEDO = mix(vec3(0.11, 0.075, 0.050), mix(dark_horn, lit_horn, stagger), mullion);
+	ROUGHNESS = mix(0.72, mix(0.46, 0.24, stagger), mullion);
+	METALLIC = 0.03;
+	SPECULAR = 0.22;
+	EMISSION = warm_rgb * (night_glow * stagger * mullion * (0.82 + 0.34 * UV.y));
 	NORMAL_MAP = texture(nrm_tex, fuv).rgb;
-	NORMAL_MAP_DEPTH = 0.25;
+	NORMAL_MAP_DEPTH = 0.22;
 }
 """
 	var files: Dictionary = (mr_fams.get("wall", {}) as Dictionary).get("files", {}) as Dictionary
@@ -1075,6 +1082,54 @@ void fragment() {
 	sm.set_shader_parameter("pane_tex", KratorKmat._tex(mr_dir + "/" + str(files.get("map", "wall.albedo.webp")), tex_cache))
 	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(mr_dir + "/" + str(files.get("normalMap", "wall.normal.webp")), tex_cache))
 	sm.set_shader_parameter("warm_rgb", glow_rgb)
+	return sm
+
+
+func _build_occupancy_window_shader(mr_dir: String, mr_fams: Dictionary) -> ShaderMaterial:
+	## Per-room occupancy & sleeping window shader (`MultiMesh` `INSTANCE_CUSTOM`):
+	##   - `INSTANCE_CUSTOM.r`: `occ_lit` (`1.0` when room is occupied & awake, `0.0` when sleeping or unoccupied!)
+	##   - `INSTANCE_CUSTOM.g`: warm hearth-amber (`0.0`) <-> golden tallow/oil lamp (`1.0`) variation
+	##   - `INSTANCE_CUSTOM.b`: subtle oil-flame breath phase (`0.0 .. 1.0`)
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D pane_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float night_glow = 0.0;
+
+varying vec3 v_cust;
+
+void vertex() {
+	v_cust = INSTANCE_CUSTOM.rgb;
+}
+
+void fragment() {
+	vec2 fuv = fract(UV * vec2(2.0, 2.0));
+	float mullion = step(0.06, fuv.x) * step(fuv.x, 0.94) * step(0.06, fuv.y) * step(fuv.y, 0.94);
+	vec3 tx = texture(pane_tex, fuv).rgb;
+	float occ_lit = clamp(v_cust.r, 0.0, 1.0);
+	float lamp_on = clamp(night_glow * 1.56, 0.0, 1.0) * occ_lit;
+	float breath = 0.94 + 0.06 * sin(TIME * 2.4 + v_cust.b * 6.28318);
+	vec3 warm_col = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.75, 0.35), clamp(v_cust.g, 0.0, 1.0));
+	vec3 dark_pane = vec3(0.058, 0.045, 0.034) * (0.76 + 0.34 * tx);
+	vec3 lit_pane = warm_col * (0.44 + 0.24 * tx);
+	ALBEDO = mix(vec3(0.10, 0.068, 0.045), mix(dark_pane, lit_pane, lamp_on), mullion);
+	ROUGHNESS = mix(0.74, mix(0.48, 0.24, lamp_on), mullion);
+	METALLIC = 0.02;
+	SPECULAR = 0.20;
+	float room_grad = 0.76 + 0.42 * clamp(1.0 - UV.y, 0.0, 1.0);
+	EMISSION = warm_col * (night_glow * occ_lit * breath * room_grad * mullion * 1.15);
+	NORMAL_MAP = texture(nrm_tex, fuv).rgb;
+	NORMAL_MAP_DEPTH = 0.22;
+}
+"""
+	var files: Dictionary = (mr_fams.get("wall", {}) as Dictionary).get("files", {}) as Dictionary
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("pane_tex", KratorKmat._tex(mr_dir + "/" + str(files.get("map", "wall.albedo.webp")), tex_cache))
+	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(mr_dir + "/" + str(files.get("normalMap", "wall.normal.webp")), tex_cache))
 	return sm
 
 

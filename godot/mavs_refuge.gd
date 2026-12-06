@@ -109,6 +109,7 @@ var _last_sky_update_h: float = -999.0
 var _last_sky_update_d: float = -9999.0
 var has_pin: bool = false
 var pin_pos: Vector3 = Vector3.ZERO
+var _poly_pts: Array[Vector3] = []
 
 var poi_list: Array[Dictionary] = []
 
@@ -227,7 +228,7 @@ func _load_step(id: String) -> void:
 			nomad_camp = MavsRefugeNomadCamp.new()
 			nomad_camp.name = "NomadicMootCampground"
 			outskirts_root.add_child(nomad_camp)
-			nomad_camp.setup_all(layout, mat_lib, interiors, fauna_stations, sim_layer, party_mode, _cli_hide_ui or DisplayServer.get_name() == "headless")
+			nomad_camp.setup_all(layout, mat_lib, interiors, fauna_stations, sim_layer, party_mode, _cli_hide_ui, arch_builder)
 		"walker_ui":
 			_setup_walker_and_camera()
 			_setup_weather()
@@ -428,6 +429,10 @@ func _sync_sky_and_eclipse() -> void:
 		sky.env.volumetric_fog_albedo = base_va.lerp(Color(0.16, 0.36, 0.42), _eclipse_factor * 0.80)
 	if mat_lib != null:
 		mat_lib.update_time_of_day(sa, _eclipse_factor, lighting_mode == "off", sdir_w)
+	if sim_layer != null and sky != null:
+		sim_layer.clock_min = sky.day * 1440.0 + sky.hour * 60.0
+		sim_layer._update_citizen_poses_for_hour(fposmod(sky.hour, 24.0), 0.0)
+		sim_layer.sync_room_occupancy_lights(lighting_mode == "off", true, 1.0)
 	if micro_fauna != null:
 		var r_k: float = 0.85 if weather_mode == "rain" else (1.0 if weather_mode == "storm" else 0.0)
 		micro_fauna.call("update_time_of_day", sa, _eclipse_factor, r_k)
@@ -786,6 +791,15 @@ func _register_pois() -> void:
 			"walk": false,
 			"walk_pos": (layout.izani_village["quay_pos"] as Vector3) + Vector3(2.0, 1.55, 2.0) if not layout.izani_village.is_empty() else Vector3(-873.0, 12.0, -52.0),
 		},
+		{
+			"id": "CanopyFlyerCamp",
+			"label": "Canopy Accessory-Platform Flyer-Band Camp & Hangar Bay [U War-Muster]",
+			"kind": "camp",
+			"eye": (layout.flyer_camp_berths[0]["pos"] as Vector3) + Vector3(-16.5, 11.5, 17.5) if not layout.flyer_camp_berths.is_empty() else Vector3(-180.0, 198.0, -210.0),
+			"target": (layout.flyer_camp_berths[0]["pos"] as Vector3) + Vector3(0.0, 1.6, 0.0) if not layout.flyer_camp_berths.is_empty() else Vector3(-165.0, 188.0, -225.0),
+			"walk": false,
+			"walk_pos": (layout.flyer_camp_berths[0]["pos"] as Vector3) + Vector3(0.0, 1.05, 3.2) if not layout.flyer_camp_berths.is_empty() else Vector3(-165.0, 189.0, -222.0),
+		},
 	]
 
 
@@ -794,8 +808,8 @@ func _setup_ui_and_game_mode() -> void:
 	host_ui.name = "HostUI"
 	add_child(host_ui)
 	host_ui.set_custom_pois(poi_list)
-	if host_ui.case_opt != null and host_ui.case_opt.get_parent() is Control:
-		(host_ui.case_opt.get_parent() as Control).visible = false
+	if host_ui.case_opt != null:
+		host_ui.case_opt.visible = false
 	if host_ui.btn_ride != null:
 		host_ui.btn_ride.visible = false
 
@@ -816,6 +830,34 @@ func _setup_ui_and_game_mode() -> void:
 		_release_ui_focus_for_3d()
 	)
 	host_ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
+	host_ui.tool_changed.connect(func(t: String) -> void:
+		if t == "poly":
+			_refresh_poly_detail()
+	)
+	host_ui.pin_action.connect(func(act: String) -> void:
+		if act == "fly" and has_pin:
+			_pose_camera_look(pin_pos + Vector3(-24.0, 22.0, 28.0), pin_pos + Vector3(0.0, 1.4, 0.0))
+		elif act == "walk" and has_pin and walker != null:
+			walker.global_position = pin_pos + Vector3(0.0, 1.05, 0.0)
+			_set_walk_mode(true, false)
+		elif act == "clear":
+			has_pin = false
+			host_ui._last_pin_pos = null
+	)
+	host_ui.poly_action.connect(func(act: String) -> void:
+		if act == "undo" and not _poly_pts.is_empty():
+			_poly_pts.pop_back()
+			_refresh_poly_detail()
+		elif act == "clear":
+			_poly_pts.clear()
+			_refresh_poly_detail()
+		elif act == "copy" and not _poly_pts.is_empty():
+			var pts_a: Array = []
+			for pt: Vector3 in _poly_pts:
+				pts_a.append([snappedf(pt.x, 0.1), snappedf(pt.z, 0.1)])
+			DisplayServer.clipboard_set(JSON.stringify(pts_a))
+			host_ui.flash_copied("Copied Poly!")
+	)
 	host_ui.hour_changed.connect(func(hv: float) -> void:
 		sky.hour = fposmod(hv, 24.0)
 		_sync_sky_and_eclipse()
@@ -839,15 +881,19 @@ func _setup_ui_and_game_mode() -> void:
 	host_ui.gallery_requested.connect(func() -> void:
 		KratorGalleryNav.return_to_gallery(get_tree())
 	)
-	host_ui.minimap_picked.connect(func(xz: Vector2, _shift: bool, _rec: Dictionary) -> void:
+	host_ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
 		var gy_m: float = height_at(xz.x, xz.y)
-		_pose_camera_look(Vector3(xz.x - 42.0, gy_m + 38.0, xz.y + 48.0), Vector3(xz.x, gy_m + 2.0, xz.y))
+		if shift_p and walker != null:
+			walker.global_position = _find_walkable_surface_under(Vector3(xz.x, gy_m + 220.0, xz.y))
+			_set_walk_mode(true, false)
+		else:
+			_pose_camera_look(Vector3(xz.x - 42.0, gy_m + 38.0, xz.y + 48.0), Vector3(xz.x, gy_m + 2.0, xz.y))
 	)
 	_populate_minimap()
 	if host_ui.minimap_title != null:
 		KratorLore.attach(host_ui.minimap_title, "Mav's Refuge")
-	if host_ui.get("selection_status") != null and sim_layer != null:
-		var sel_win: KratorSelectionStatus = host_ui.get("selection_status") as KratorSelectionStatus
+	if host_ui.status_window != null and sim_layer != null:
+		var sel_win: KratorSelectionStatus = host_ui.status_window as KratorSelectionStatus
 		sel_win.citizen_selected.connect(func(cidx: int) -> void:
 			host_ui.show_selection_status(sim_layer.build_citizen_selection_data(cidx))
 		)
@@ -858,6 +904,57 @@ func _setup_ui_and_game_mode() -> void:
 	polity_hud.name = "PolityHud"
 	add_child(polity_hud)
 	polity_hud.setup(party_mode.polities, "mavs_refuge", not _cli_hide_ui)
+
+	host_ui.register_shortcut("mr_interact", "Settlement & Simulation", "Interact / Ride Lift / Door / Barter", "E", KEY_E, func() -> void:
+		if walk_mode:
+			_trigger_context_interact()
+	)
+	host_ui.register_shortcut("mr_nomad_hud", "Settlement & Simulation", "Nomad Bands, Flyer Roosts & Diplomacy", "N", KEY_N, func() -> void:
+		if nomad_camp != null:
+			nomad_camp.toggle_diplomacy_panel()
+	)
+	host_ui.register_shortcut("mr_war_muster", "Settlement & Simulation", "Confederacy War-Muster (20 Bands)", "U", KEY_U, func() -> void:
+		if nomad_camp != null and nomad_camp.has_method("toggle_war_muster"):
+			var wm_on: bool = bool(nomad_camp.call("toggle_war_muster"))
+			if _interact_hud != null:
+				_interact_hud.show_toast("Confederacy War-Muster", "War-Horn sounded! All 20 rooted & flyer bands converging on Mav's Refuge!" if wm_on else "War-Muster stood down: migratory & flyer bands resuming normal circuits.", 4.5)
+	)
+	host_ui.register_shortcut("mr_war_muster_key", "Settlement & Simulation", "Sound / Stand Down War-Muster (Alt Key)", "Shift+W", KEY_W, func() -> void:
+		if nomad_camp != null and nomad_camp.has_method("toggle_war_muster"):
+			var wm_on: bool = bool(nomad_camp.call("toggle_war_muster"))
+			if _interact_hud != null:
+				_interact_hud.show_toast("Confederacy War-Muster", "War-Horn sounded! All 20 rooted & flyer bands converging on Mav's Refuge!" if wm_on else "War-Muster stood down: migratory & flyer bands resuming normal circuits.", 4.5)
+	, true, true)
+	host_ui.register_shortcut("mr_polities", "Settlement & Simulation", "Governance, Trade & Factions", "P", KEY_P, func() -> void:
+		if polity_hud != null:
+			polity_hud.toggle_panel()
+	)
+	host_ui.register_shortcut("mr_pilfer", "Settlement & Simulation", "Pilfer Nearest Hold Stock", "T", KEY_T, func() -> void:
+		if walk_mode and walker != null and sim_layer != null:
+			var st_res: Dictionary = sim_layer.player_steal_from_nearest_hold(walker.global_position, 4.5)
+			if bool(st_res.get("ok", false)) and _interact_hud != null:
+				_interact_hud.show_toast("Pilfered Hold Stock", "Took 2.0 kg %s (Confederacy KCrime check triggered)." % str(st_res["good"]).replace("_", " "), 4.0)
+	)
+	host_ui.register_shortcut("mr_save", "Settlement & Simulation", "Quick-Save Wayfarer", "F5", KEY_F5, func() -> void:
+		if not KGameScript.current.is_empty():
+			var rec_s: Dictionary = KGameScript.current
+			rec_s["world_s"] = sky.day * 86400.0 + sky.hour * 3600.0
+			KGameScript.write(rec_s)
+			if _interact_hud != null:
+				_interact_hud.show_toast("Game Saved", "Saved %s at Maabin Erepyuj." % str(rec_s.get("name", "Wayfarer")), 3.0)
+	)
+	host_ui.register_shortcut("mr_weather", "World, Layers & UI", "Cycle Weather (Clear / Rain / Mist)", "B", KEY_B, func() -> void:
+		var next_w: String = "rain" if weather_mode == "clear" else ("mist" if weather_mode == "rain" else "clear")
+		set_weather_mode(next_w)
+	)
+	host_ui.register_shortcut("mr_lighting", "World, Layers & UI", "Toggle Occupancy Lamps (Auto / Off)", "L", KEY_L, func() -> void:
+		lighting_mode = "off" if lighting_mode == "auto" else "auto"
+		_sync_sky_and_eclipse()
+	)
+	host_ui.register_shortcut("mr_godrays", "World, Layers & UI", "Toggle Volumetric Canopy God-Rays", "J", KEY_J, func() -> void:
+		godrays_on = not godrays_on
+		_sync_sky_and_eclipse()
+	)
 
 	_interact_hud = KratorInteractPrompt.new()
 	_interact_hud.suppressed = _cli_hide_ui
@@ -886,6 +983,29 @@ func _setup_ui_and_game_mode() -> void:
 	})
 	if game_mode.clock != null:
 		game_mode.clock.level_changed.connect(func(_lvl: int, sc: float) -> void: clock_rate = sc)
+
+
+func _refresh_poly_detail() -> void:
+	if host_ui == null:
+		return
+	if _poly_pts.is_empty():
+		host_ui.set_detail_text("POLYGON & DISTANCE MEASURE (Shift+P)", "Click 3D surfaces to add vertices and measure span & area.", true)
+		return
+	var perim: float = 0.0
+	for i: int in range(1, _poly_pts.size()):
+		perim += _poly_pts[i - 1].distance_to(_poly_pts[i])
+	var area: float = 0.0
+	if _poly_pts.size() >= 3:
+		for i: int in range(_poly_pts.size()):
+			var a: Vector3 = _poly_pts[i]
+			var b: Vector3 = _poly_pts[(i + 1) % _poly_pts.size()]
+			area += a.x * b.z - b.x * a.z
+		area = absf(area) * 0.5
+	host_ui.set_detail_text(
+		"POLYGON & DISTANCE MEASURE (%d pts)" % _poly_pts.size(),
+		"Chain length: %.1f m   |   Footprint area: %.1f m²" % [perim, area],
+		true
+	)
 
 
 func _find_walkable_surface_under(probe: Vector3) -> Vector3:
@@ -1121,7 +1241,7 @@ func _update_dev_camera(dt: float) -> void:
 			fly += cb.x
 		if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE):
 			fly += Vector3.UP
-		if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_C):
+		if Input.is_key_pressed(KEY_Q):
 			fly += Vector3.DOWN
 		if fly.length_squared() > 0.001:
 			var boost: float = 3.2 if Input.is_key_pressed(KEY_SHIFT) else (0.30 if Input.is_key_pressed(KEY_CTRL) else 1.0)
@@ -1457,18 +1577,27 @@ func _input(ev: InputEvent) -> void:
 				_lmb_dragged = false
 				if not _rmb_down and not _mmb_down:
 					_set_drag_mouse_capture(false)
-				# Single-click `KratorSelectionStatus` 3D object & citizen inspection!
-				if not was_lmb_drag and not mb.double_click and host_ui != null and sim_layer != null and cam != null and cam.is_inside_tree() and get_world_3d() != null:
+				# Single-click Cursor Tool (`pin`, `poly`, `inspect`) & `KratorSelectionStatus` inspection!
+				if not was_lmb_drag and not mb.double_click and host_ui != null and cam != null and cam.is_inside_tree() and get_world_3d() != null:
 					var ro_s: Vector3 = cam.project_ray_origin(mb.position)
 					var rd_s: Vector3 = cam.project_ray_normal(mb.position)
-					var q_s := PhysicsRayQueryParameters3D.create(ro_s, ro_s + rd_s * 650.0)
+					var q_s := PhysicsRayQueryParameters3D.create(ro_s, ro_s + rd_s * 1200.0)
 					if walker != null:
 						q_s.exclude = [walker.get_rid()]
 					var h_s: Dictionary = get_world_3d().direct_space_state.intersect_ray(q_s)
 					if not h_s.is_empty():
-						var sdata: Dictionary = sim_layer.build_selection_status_at(h_s["position"] as Vector3)
-						if not sdata.is_empty():
-							host_ui.show_selection_status(sdata)
+						var hp_s: Vector3 = h_s["position"] as Vector3
+						if host_ui.active_tool == "pin":
+							pin_pos = hp_s
+							has_pin = true
+							host_ui._last_pin_pos = pin_pos
+						elif host_ui.active_tool == "poly":
+							_poly_pts.append(hp_s)
+							_refresh_poly_detail()
+						elif sim_layer != null:
+							var sdata: Dictionary = sim_layer.build_selection_status_at(hp_s)
+							if not sdata.is_empty():
+								host_ui.show_selection_status(sdata)
 			return
 
 		if _is_gui_capturing_pointer():
@@ -1563,7 +1692,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_M:
 				if host_ui != null:
 					host_ui.toggle_minimap()
-			KEY_P, KEY_G:
+			KEY_U:
+				if nomad_camp != null and nomad_camp.has_method("toggle_war_muster"):
+					var wm_u: bool = bool(nomad_camp.call("toggle_war_muster"))
+					if _interact_hud != null:
+						_interact_hud.show_toast("Confederacy War-Muster", "War-Horn sounded! All 20 rooted & flyer bands converging!" if wm_u else "War-Muster stood down.", 4.5)
+			KEY_P:
 				if polity_hud != null:
 					polity_hud.toggle_panel()
 			KEY_L:
@@ -1728,6 +1862,16 @@ func _apply_batch_job(job: Dictionary) -> void:
 
 	if job.has("poi"):
 		jump_to_poi_by_name(str(job["poi"]))
+	if job.has("cam"):
+		var cp: PackedStringArray = str(job["cam"]).split(",")
+		if cp.size() >= 5:
+			walk_mode = false
+			cam.global_position = Vector3(float(cp[0]), float(cp[1]), float(cp[2]))
+			var hdg_r: float = deg_to_rad(float(cp[3]))
+			var pit_r: float = deg_to_rad(float(cp[4]))
+			yaw = -hdg_r
+			pitch = pit_r
+			cam.rotation = Vector3(pitch, yaw, 0.0)
 	if job.has("eye") and job.has("at") and job["eye"] is Array and job["at"] is Array:
 		var ea: Array = job["eye"] as Array
 		var aa: Array = job["at"] as Array
@@ -1753,6 +1897,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 	if spore_particles != null:
 		spore_particles.global_position = vpos + Vector3(0.0, 1.5, 0.0)
 		spore_particles.restart()
+	if nomad_camp != null and nomad_camp.has_method("set_war_muster"):
+		nomad_camp.call("set_war_muster", bool(job.get("war_muster", false)))
+	if nomad_camp != null:
+		nomad_camp.step_camp_visual(0.05, vpos)
 	if sim_layer != null:
 		if job.has("sim_minutes"):
 			sim_layer.step_minutes(float(job["sim_minutes"]))
@@ -1762,6 +1910,8 @@ func _apply_batch_job(job: Dictionary) -> void:
 			sim_layer._update_crowd_embodiment(0.02, vpos, true)
 	if arch_builder != null:
 		arch_builder.step_architecture(0.05, vpos, _current_sun_alt_rad(), _atm_clock, lighting_mode == "off")
+	if host_ui != null and not want_hide and bool(job.get("open_shortcuts", false)):
+		host_ui.open_shortcuts_menu()
 	if fauna_stations != null:
 		var f_steps: int = int(job.get("fauna_steps", 1))
 		for _fsi: int in range(f_steps):
@@ -1788,6 +1938,8 @@ func _capture_current_shot() -> void:
 		if _batch_idx < _batch_jobs.size():
 			_apply_batch_job(_batch_jobs[_batch_idx] as Dictionary)
 			return
+	if host_ui != null and host_ui.btn_shortcuts != null:
+		host_ui.btn_shortcuts.get_popup().hide()
 	get_tree().quit(0)
 
 

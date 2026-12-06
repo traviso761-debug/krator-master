@@ -64,6 +64,8 @@ const PARTY_WALK := 1.9         # m/s walked by hand in the party (the Party Yar
 const PARTY_RUN := 4.4
 var _lmb_down := Vector2(-1, -1)
 var walk_mode := true
+var first_person := true
+var speed_mult := 1.0
 var yaw := 0.0
 var pitch := -0.08
 var _vel_y := 0.0
@@ -868,7 +870,7 @@ func _physics_process(dt: float) -> void:
 	var wish: Vector3 = fwd * in_vec.y + rgt * in_vec.x
 	var run: float = 1.85 if Input.is_key_pressed(KEY_SHIFT) else 1.0
 	if not walk_mode:
-		var fly_spd: float = 40.0 * run * (4.0 if Input.is_key_pressed(KEY_CTRL) else 1.0)
+		var fly_spd: float = 40.0 * speed_mult * run * (4.0 if Input.is_key_pressed(KEY_CTRL) else 1.0)
 		var up := 0.0
 		if Input.is_key_pressed(KEY_E):
 			up += 1.0
@@ -883,7 +885,7 @@ func _physics_process(dt: float) -> void:
 	if party != null:
 		_step_party(dt, wish, run)
 		return
-	var spd: float = 6.0 * run
+	var spd: float = 6.0 * speed_mult * run
 	if walker.is_on_floor():
 		_vel_y = -0.5
 		if Input.is_key_pressed(KEY_SPACE):
@@ -910,7 +912,12 @@ func _physics_process(dt: float) -> void:
 	var min_wy: float = _min_walker_y(walker.global_position.x, walker.global_position.z)
 	if walker.global_position.y < min_wy and not _under_ground_ok(walker.global_position):
 		_place_walker(walker.global_position.x, walker.global_position.z)
-	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	var head_p: Vector3 = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if first_person:
+		cam.global_position = head_p
+	else:
+		var back_d := Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized()
+		cam.global_position = head_p + back_d * 3.8
 
 
 func _min_walker_y(x: float, z: float) -> float:

@@ -930,13 +930,13 @@ static func _is_cflit_qbon(rec: Dictionary) -> bool:
 static func _is_true_heir(rec: Dictionary) -> bool:
 	if float(rec.get("skin_metallic", 0.0)) > 0.05:
 		return true
-	var tid := String(rec.get("tier", "")).to_lower()
+	var tid := str(rec.get("tier", "")).to_lower()
 	if tid.contains("heir") or tid == "hero_warden_elder_of_sanctum" or tid == "hero_restorer_archon_of_veil":
 		return true
 	var arm: Variant = rec.get("armour", {})
 	if arm is Dictionary:
 		for v in (arm as Dictionary).values():
-			var s := String(v).to_lower()
+			var s := str(v).to_lower()
 			if s.begins_with("stf_") or s.begins_with("s3j01_") or s.contains("_heir_") or s.contains("hero_warden_elder") or s.contains("hero_restorer_archon") or s.contains("silver_cuirass") or s.contains("archon_lorica"):
 				return true
 	return false

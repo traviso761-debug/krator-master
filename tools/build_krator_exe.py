@@ -111,6 +111,7 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--mantis": ("res://mantis.tscn", [], "Mantis — oasis town on the lake, and the Resinmonger Estates"),
     "--mavs-refuge": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
     "--mavs": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
+    "--girder": ("res://girder.tscn", [], "Girder — Gördar Cyclopean Steel-Ruin Refuge, Market & Rural Hub"),
 }
 
 BOOT_PROJECT_GODOT = """\

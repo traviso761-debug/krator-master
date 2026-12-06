@@ -364,9 +364,18 @@ const CURATED := {
 		"name": "Mav's Refuge (Maabin Erepyuj) — Hyperjungle Canopy Capital",
 		"section": "world",
 		"source": "godot/mavs_refuge",
-		"tag": "Godot Native · 4,000-Citizen Sim",
+		"tag": "Godot Native · 4,400-Citizen Sim",
 		"scene": "res://mavs_refuge.tscn",
-		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 3 working Baobab trunk lifts, leaf-thatch Crown Market (109 stalls), Silk Loft webs, 9 hero stations, 4,000-citizen vertical logistics & F9 Game Mode."
+		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 4 working trunk/moot lifts, leaf-thatch Crown Market (109 stalls), Mav's Coterie Quetzal-Izani quay village, 4,400-citizen vertical logistics & F9 Game Mode."
+	},
+	"native:girder": {
+		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
+		"section": "world",
+		"source": "godot/girder",
+		"tag": "Godot Native · 2,600-Citizen Sim",
+		"scene": "res://girder.tscn",
+		"data_dir": "res://data/girder",
+		"blurb": "Central fortified refuge & scrap-iron market town (600 residents inside R = 210 m palisade, 4 cyclopean 30-storey rusted steel-frame towers, +180 m Sky-Roost flyer decks, 4 working capstan lifts & Round Tajug Hall) serving 4 rural hamlets & 6 beast-ranches (2,000 pop) plus the Migratory Band Moot [N]."
 	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
