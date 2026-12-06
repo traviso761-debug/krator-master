@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "lower_ria",
  "module": "lower_ria_v3_manifest",
- "compile_seconds": 390.97,
+ "compile_seconds": 319.62,
  "male_count": 62,
  "female_count": 62,
  "prop_count": 0,
- "avg_garment_kb": 354.1,
- "total_glb_mb": 42.87,
+ "avg_garment_kb": 361.3,
+ "total_glb_mb": 43.75,
  "people": {
   "id": "lower_ria",
   "name": "Lower Ria \u00b7 Western Uktena Dynasty",
@@ -965,15 +965,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00304,
-    0.00864,
-    0.01251
+    0.00528,
+    0.00993,
+    0.01349
    ],
    "mip_var_hi": [
-    0.01431,
-    0.0145,
-    0.01457,
-    0.0146
+    0.01533,
+    0.01553,
+    0.01563,
+    0.01565
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -985,7 +985,7 @@
     0.08
    ],
    "anisotropy": [
-    0.36,
+    0.54,
     1.0,
     0.0
    ],
@@ -1291,19 +1291,19 @@
    "glb": "pieces/mpfb_male/lri3_m_amber_seal_bank_syndic_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0062,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01092,
-    0.022,
-    0.02555
+    0.01815,
+    0.03932,
+    0.04546
    ],
    "mip_var_hi": [
-    0.02675,
-    0.02699,
-    0.0271,
-    0.02712
+    0.0476,
+    0.04793,
+    0.04808,
+    0.0481
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -3524,19 +3524,19 @@
     "Human.nipple"
    ],
    "crease_uv2": true,
-   "edge_bevel": 0.0063,
+   "edge_bevel": 0.0064,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00819,
-    0.01469,
-    0.01942
+    0.00862,
+    0.01555,
+    0.02058
    ],
    "mip_var_hi": [
-    0.02115,
-    0.02133,
-    0.02146,
-    0.02149
+    0.02238,
+    0.02256,
+    0.02269,
+    0.02273
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -4097,24 +4097,28 @@
     ]
    },
    "crease_uv2": true,
-   "edge_bevel": 0.0055,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0029,
-    0.00421,
-    0.00487
+    0.00335,
+    0.00663,
+    0.0098
    ],
    "mip_var_hi": [
-    0.00505,
-    0.00509,
-    0.0051,
-    0.0051
+    0.01174,
+    0.01259,
+    0.01271,
+    0.01274
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "made_by": "godot_native_v2",
    "godot_native": true
@@ -4489,24 +4493,28 @@
    "glb": "pieces/mpfb_male/lri3_m_lower_ria_court_noble_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0029,
-    0.00454,
-    0.00552
+    0.01851,
+    0.04027,
+    0.04646
    ],
    "mip_var_hi": [
-    0.00599,
-    0.0061,
-    0.00615,
-    0.00617
+    0.04854,
+    0.04887,
+    0.04904,
+    0.04906
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "anisotropy": [
     0.36,
@@ -6710,21 +6718,21 @@
     "Human.nipple"
    ],
    "crease_uv2": true,
-   "edge_bevel": 0.006,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0073,
-    0.01188,
-    0.01467
+    0.01032,
+    0.01935,
+    0.02614
    ],
    "mip_var_hi": [
-    0.01555,
-    0.01579,
-    0.01585,
-    0.01587
+    0.02832,
+    0.02871,
+    0.02884,
+    0.02886
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -7643,19 +7651,19 @@
    "glb": "pieces/mpfb_male/lri3_m_naga_collar_spear_levy_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0068,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00131,
-    0.00193,
-    0.00229
+    0.00482,
+    0.00761,
+    0.00922
    ],
    "mip_var_hi": [
-    0.00249,
-    0.00255,
-    0.00258,
-    0.00259
+    0.00999,
+    0.01025,
+    0.01032,
+    0.01034
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -7663,11 +7671,11 @@
     10.0
    ],
    "clearcoat": [
-    0.28,
-    0.2
+    0.88,
+    0.08
    ],
    "anisotropy": [
-    0.3,
+    0.36,
     1.0,
     0.0
    ],
@@ -17135,15 +17143,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00486,
-    0.00907,
-    0.01249
+    0.00601,
+    0.01001,
+    0.01322
    ],
    "mip_var_hi": [
-    0.01421,
-    0.01437,
-    0.0144,
-    0.01443
+    0.01487,
+    0.01514,
+    0.01526,
+    0.01527
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -17155,7 +17163,7 @@
     0.08
    ],
    "anisotropy": [
-    0.36,
+    0.54,
     1.0,
     0.0
    ],
@@ -17461,19 +17469,19 @@
    "glb": "pieces/mpfb_female/lri3_f_amber_seal_bank_syndic_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0062,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01092,
-    0.022,
-    0.02555
+    0.01815,
+    0.03932,
+    0.04546
    ],
    "mip_var_hi": [
-    0.02675,
-    0.02699,
-    0.0271,
-    0.02712
+    0.0476,
+    0.04793,
+    0.04808,
+    0.0481
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -19650,15 +19658,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0076,
-    0.0137,
-    0.01791
+    0.00812,
+    0.01451,
+    0.01913
    ],
    "mip_var_hi": [
-    0.01967,
-    0.01982,
-    0.01988,
-    0.01992
+    0.02099,
+    0.02117,
+    0.02124,
+    0.02128
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -20177,24 +20185,28 @@
     ]
    },
    "crease_uv2": true,
-   "edge_bevel": 0.0055,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00275,
-    0.00413,
-    0.00486
+    0.00281,
+    0.00611,
+    0.00936
    ],
    "mip_var_hi": [
-    0.00505,
-    0.00509,
-    0.0051,
-    0.0051
+    0.01116,
+    0.01198,
+    0.01214,
+    0.01218
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "made_by": "godot_native_v2",
    "godot_native": true
@@ -20569,24 +20581,28 @@
    "glb": "pieces/mpfb_female/lri3_f_lower_ria_court_noble_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0029,
-    0.00454,
-    0.00552
+    0.01851,
+    0.04027,
+    0.04646
    ],
    "mip_var_hi": [
-    0.00599,
-    0.0061,
-    0.00615,
-    0.00617
+    0.04854,
+    0.04887,
+    0.04904,
+    0.04906
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "anisotropy": [
     0.36,
@@ -24793,24 +24809,28 @@
     "Human.nipple"
    ],
    "crease_uv2": true,
-   "edge_bevel": 0.0054,
+   "edge_bevel": 0.0063,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0026,
-    0.00371,
-    0.0042
+    0.00855,
+    0.01657,
+    0.02238
    ],
    "mip_var_hi": [
-    0.0044,
-    0.00451,
-    0.00455,
-    0.00456
+    0.02365,
+    0.02406,
+    0.0241,
+    0.02411
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "anisotropy": [
     0.54,
@@ -25750,19 +25770,19 @@
    "glb": "pieces/mpfb_female/lri3_f_naga_collar_spear_levy_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0068,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00131,
-    0.00193,
-    0.00229
+    0.00482,
+    0.00761,
+    0.00922
    ],
    "mip_var_hi": [
-    0.00249,
-    0.00255,
-    0.00258,
-    0.00259
+    0.00999,
+    0.01025,
+    0.01032,
+    0.01034
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -25770,11 +25790,11 @@
     10.0
    ],
    "clearcoat": [
-    0.28,
-    0.2
+    0.88,
+    0.08
    ],
    "anisotropy": [
-    0.3,
+    0.36,
     1.0,
     0.0
    ],
