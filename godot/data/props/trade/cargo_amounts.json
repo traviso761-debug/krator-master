@@ -570,6 +570,16 @@
    "holds_m3": 0.036,
    "holds_kg": 40.0
   },
+  "lacquer_sap_tapping_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.028,
+   "holds_kg": 40.0
+  },
+  "lacquerware_padded_chest": {
+   "mode": "parcels",
+   "holds_m3": 0.048,
+   "holds_kg": 28.0
+  },
   "naval_spar_ship_timber_cradle": {
    "mode": "stack",
    "pieces": [
@@ -627,6 +637,11 @@
    "mode": "parcels",
    "holds_m3": 0.075,
    "holds_kg": 40.0
+  },
+  "refined_lacquer_jar_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.024,
+   "holds_kg": 38.0
   },
   "refractory_fireclay_crucible_crate": {
    "mode": "parcels",
