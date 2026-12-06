@@ -1,0 +1,12 @@
+{
+  "case": "biome-testbed",
+  "kind": "biome-testbed",
+  "route": "godot/tools/export_biome_testbed.py",
+  "stats": {
+    "biomes": 20,
+    "stations": 92,
+    "triangles": 6440683,
+    "records": 92
+  },
+  "exported": "2026-12-06"
+}
