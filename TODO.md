@@ -249,6 +249,11 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
 
 ## Ride along with the next all-builds rebuild
 
+- **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
+  scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
+  `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)
+  is used before the def's fixed item. It reaches every core/engine kit, so it goes in with this rebuild, not on its own: rebuild
+  those kits and run `python3 core/engine/fingerprint.py` (every page `same`).
 - **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
   style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
   `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in

@@ -13,15 +13,11 @@
    never depends on another slot's. */
 const XMOD=(function(){
  'use strict';
+ /* the record engine is core/modhouse (KMODHOUSE, lifted from here 2026-12-05): its order-free draws, and house / validate /
+    edit / signature / the fit hook; this file is Xanadu's SPEC on it (parts, menus, frame, style, slots, rules, interior) */
+ const KMH=typeof KMODHOUSE!=='undefined'?KMODHOUSE:require('../../../core/modhouse/10-core-modhouse.js');
  const R=KRAND;
- /* a unit draw for (seed, name, salt): order-free */
- const u=(seed,name,salt)=>R.unit(R.hash(R.child(seed>>>0,name),salt==null?0:salt));
- /* a weighted pick: list of [value, weight] */
- function pickW(seed,name,list){let t=0;for(const e of list)t+=e[1];if(t<=0)return list[0][0];let x=u(seed,name,1)*t;
-  for(const e of list){x-=e[1];if(x<0)return e[0];}return list[list.length-1][0];}
- const rng=(seed,name,a,b)=>a+(b-a)*u(seed,name,2);
- const irng=(seed,name,a,b)=>a+Math.min(b-a,Math.floor(u(seed,name,3)*(b-a+1)));
- const r2=x=>Math.round(x*100)/100;
+ const{u,pickW,rng,irng,r2}=KMH;
 
  /* ---------------------------------------------------------------- the parts' metadata (the drawer is 88q's XMOD_DRAW[id])
     slot: window (a bay of a storey), door (a ground bay of the front), roof (the roofline), top (on the roof deck), awn (over a
@@ -177,8 +173,8 @@ const XMOD=(function(){
   /* the flight of steps up the plinth in front of a door */
   front=Math.max(front,F.plinth/.17*.34+.4+(H.slots['F.0.'+H.style.doorBay]==='portico'?2.1:0));
   return{front:r2(front),w:r2(F.W+(F.wing?F.wing.W:0)),d:r2(F.D)};}
- function trisOf(H){let t=FRAME_TRIS[H.wealth]*H.frame.storeys;for(const k in H.slots){const p=PARTS[H.slots[k]];if(p)t+=p.tris;}
-  if(H.style.band!=='none')t+=200;if(H.style.course!=='none')t+=60*(H.frame.storeys-1);return t;}
+ /* the triangles beyond the frame's and the parts' (the engine's trisOf adds those): a band, the string courses */
+ const extraTris=H=>(H.style.band!=='none'?200:0)+(H.style.course!=='none'?60*(H.frame.storeys-1):0);
 
  /* ---------------------------------------------------------------- the interior (M1b; the hollow-interiors session's note, 2026-12-05)
     A kits/interiors set item made from the record (kits/interiors/sets/README.md, the item's shape, already normalised as
@@ -190,8 +186,7 @@ const XMOD=(function(){
     What M4 reads and the planner does not: balconies (an upper door to:'balcony', its slab a walk floor) and the roof
     stair (a stair hut). */
  const batK=(w,h,d)=>{const want=1-2*h*.088/Math.min(w,d);return want>.94?.96:want>.89?.92:want>.83?.86:.8;};
- const r3=x=>Math.round(x*1000)/1000;
- const rect=(w,d,cx,cz)=>[[r3(cx-w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz+d/2)],[r3(cx-w/2),r3(cz+d/2)]];
+ const{r3,rect}=KMH;
  const WALL_T={poor:.35,middle:.4,rich:.45},SLAB=.25,IXW={poor:.2,middle:.5,rich:.8};
  const DOOR_W={door:.95,double:1.4,iwan:1.6,portico:1.2};
  /* the drawn storeys as the drawer stacks them (88r xmodDraw): base w x d at (cx, cz), from y, its batter k */
@@ -227,8 +222,6 @@ const XMOD=(function(){
   if(side==='z-'){const cx=at==null?g.cx:at<0?x0+L/2:x1-L/2,cz=z0+B/2;return{spot:sp[0],cx:r3(cx),cz:r3(cz),w:L,d:B,door:[r3(cx),r3(cz+B/2)],ry:0};}
   const cx=side==='x-'?x0+B/2:x1-B/2,cz=at?z1-L/2:g.cz,dx=side==='x-'?cx+B/2:cx-B/2;
   return{spot:sp[0],cx:r3(cx),cz:r3(cz),w:B,d:L,door:[r3(dx),r3(cz)],ry:r3(side==='x-'?Math.PI/2:-Math.PI/2)};}
- let FIT=null;   /* fn(item) -> true when the interiors planner plans it clean (no warning, every room reached) */
- function setFit(fn){FIT=typeof fn==='function'?fn:null;}
  function interior(H){const F=H.frame,ST=storeysOf(F),top=F.kind==='roofcourt'?ST[0]:ST[ST.length-1],t=WALL_T[H.wealth];
   /* the ground's footprint: the top of the drawn stack (a roof court's: its ground storey's top) */
   const g={w:r2(top.w*top.k),d:r2(top.d*top.k),cx:F.cx,cz:top.cz},x0=g.cx-g.w/2+.6,x1=g.cx+g.w/2-.6;
@@ -258,16 +251,11 @@ const XMOD=(function(){
   if(wantHut){const B0=bodies[0],h0=levels[levels.length-1].h;let hut=null;
    for(const sp of HUT_SPOTS){const c=hutSpot(g,sp);
     B0.levels=levels.slice(0,-1).concat([{h:r2(hutY-TS.y-SLAB)},{h:HUT.h,poly:rect(c.w,c.d,c.cx,c.cz)}]);B0.program=prog.concat([['hall']]);
-    if(!FIT||FIT(item)){hut=c;break;}}
+    if(E.fits(item)){hut=c;break;}}
    if(hut){Object.assign(hut,{y:hutY,h:HUT.h,closed:false});item.roofDeck={y:hutY,rect:[r3(g.cx-g.w/2),r3(g.cx+g.w/2),r3(g.cz-g.d/2),r3(g.cz+g.d/2)]};}
    else{B0.levels=levels;B0.program=prog;levels[levels.length-1].h=h0;hut=Object.assign(hutSpot(g,HUT_SPOTS[0]),{y:hutY,h:HUT.h,closed:true});}
    item.hut=hut;}
   return item;}
-
- function house(o){const wealth=o.wealth||'middle',seed=o.seed>>>0,M=WEALTH[wealth];if(!M)throw new Error('XMOD.house: no wealth '+wealth);
-  const kind=pickW(seed,'frame',M.frame);const{lot,frame}=frameOf(seed,wealth,kind);const style=styleOf(seed,wealth,frame);
-  const H={id:o.id==null?'xmod-'+seed:String(o.id),world:o.world==null?0:o.world,wealth,seed,lot,frame,style,slots:fill(seed,wealth,frame,style)};
-  H.need=needOf(H);H.tris=trisOf(H);H.interior=interior(H);return H;}
 
  /* ---------------------------------------------------------------- the rules: plain functions on the record */
  function parse(k){const a=k.split('.');return{face:a[0],storey:+a[1],bay:+a[2]};}
@@ -306,18 +294,12 @@ const XMOD=(function(){
    if(F.cz-F.D/2<-H.lot.d/2+M.back-1e-9)bad.push('back past the lot');return bad;},
   'under its cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' over '+CAP[H.wealth]]:[]
  };
- function validate(H){const out=[];for(const name in RULES){let r;try{r=RULES[name](H);}catch(e){r=['threw '+e.message];}for(const x of r)out.push(name+': '+x);}return out;}
-
- /* ---------------------------------------------------------------- edits: a delta by id */
- function clone(H){return JSON.parse(JSON.stringify(H));}
- function edit(H,d){const N=clone(H);
-  if(d.slot!=null){if(d.part==null)delete N.slots[d.slot];else N.slots[d.slot]=d.part;}
-  else if(d.style!=null){N.style[d.style]=d.value;}
-  else throw new Error('XMOD.edit: {slot, part} or {style, value}');
-  N.need=needOf(N);N.tris=trisOf(N);N.interior=interior(N);return N;}
+ /* ---------------------------------------------------------------- the engine: house, validate, edit (a delta by id), signature */
  function signature(H){const F=H.frame;const ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.bays,F.storeys,F.wing?F.wing.bays:0,H.style.wall,H.style.palette,H.style.course,H.style.band,H.style.finial].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
- return{version:1,PARTS,WEALTH,CAP,RULES,HUT,house,interior,storeysOf,validate,edit,signature,setFit,u};
+ const E=KMH.create({name:'XMOD',idPrefix:'xmod-',defaultWealth:'middle',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
+  frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
+ return Object.assign(E,{HUT,interior,storeysOf});
 })();
 if(typeof module!=='undefined')module.exports=XMOD;

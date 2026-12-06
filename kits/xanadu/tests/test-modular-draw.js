@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* kits/xanadu/tests/test-modular-draw.js: the modular houses drawn (extra/88p-88r; PLAN-MODULAR-HOUSES.md section 10), headless.
    The kit is sealed as XAK with core/rand (kit_bundle.bundle(scrap=True), the bundle that carries it) and the opt-in files the
-   houses need (88m for the rabsel, 88p-88r), then every wealth's def is built at N variants (each variant a seed): nothing
+   houses need (core/modhouse, 88m for the rabsel, 88p-88r), then every wealth's def is built at N variants (each variant a seed): nothing
    throws, everything drawn stays on the lot (the def's w x d, within TOL), and the drawn triangles stay under the record's cap.
    Townsfolk are not drawn by these defs. Needs python3 (or python) to seal the bundle.
      node kits/xanadu/tests/test-modular-draw.js [N]      (default 120 a wealth) */
@@ -15,7 +15,7 @@ const EXTRA = ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js', '88q-xa-mod-pa
 let js = null;
 for (const py of ['python3', 'python']) {
   try {
-    const add = 'import os; f0 = kit_bundle.files; ex = [os.path.join(sys.argv[1], "extra", f) for f in ' + JSON.stringify(EXTRA) + ']; kit_bundle.files = lambda *a, **k: f0(*a, **k) + ex; ';
+    const add = 'import os; f0 = kit_bundle.files; ex = [os.path.join(sys.argv[1], "..", "..", "core", "modhouse", "10-core-modhouse.js")] + [os.path.join(sys.argv[1], "extra", f) for f in ' + JSON.stringify(EXTRA) + ']; kit_bundle.files = lambda *a, **k: f0(*a, **k) + ex; ';
     js = cp.execFileSync(py, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle; ' + add + 'sys.stdout.buffer.write(kit_bundle.bundle(scrap=True)[0].encode("utf-8"))', KIT],
       { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'inherit'] });
     break;

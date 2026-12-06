@@ -1,5 +1,7 @@
 # Xanadu modular houses: the plan (2026-12-05)
 
+**The owner's decisions (2026-12-05, through the coordinator).** (a) **One engine:** the record engine is lifted out of `extra/88p` into `core/modhouse` (`KMODHOUSE.create(spec)`); `88p` is now Xanadu's spec on it (done 2026-12-05, source only: a digest over 30 000 records, their edits, rules and signatures is unchanged, and the page rebuild waits for the coordinator's go). Every other kit's modular houses are specs on the same engine. (b) **Mix:** modular houses fill ordinary streets; the fixed houses (`xa_poor_*` .. `xa_rich_*`) stay as landmarks and variety. (c) Kits that draw through `core/engine` take a record's own interior through one line in `core/engine/91i-interiors.js`, which rides with the next all-builds rebuild (`TODO.md`).
+
 The owner asked (2026-12-05) for "a set of modular xanadu houses with interchangeable/socketed doors, windows (including
 multiple bay window, normal window, and replacement door_ balcony options), rooflines, awnings, and ornaments to economically
 introduce visual and architectural diversity - using a relatively small set of components to create an exponentially large

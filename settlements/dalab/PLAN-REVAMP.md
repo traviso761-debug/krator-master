@@ -1,5 +1,7 @@
 # Dalab revamp: a scope (proposal, 2026-12-05)
 
+**The owner's decisions (2026-12-05, through the coordinator).** (a) **One engine:** the record engine is `core/modhouse` (`KMODHOUSE.create(spec)`, its README), lifted from Xanadu's `extra/88p` before any second kit starts. Dalab's modular-house record is a spec on it: the kit writes its parts, menus, frame, style, slots, rules and interior, and takes `house`, `validate`, `edit`, `signature` and the fit hook from the engine. Where this plan says otherwise (an engine split inside `kits/xanadu/extra`, `XMOD_ENGINE`, `core/facade`, a lift later, or copying the API rather than the code), read `core/modhouse`. (b) **Mix:** modular houses fill ordinary streets; the kit's fixed houses stay as landmarks and variety. The canon questions stay open: the owner answers them for this kit when it starts.
+
 The owner (2026-12-05): the Dalab look too primitive for a power that holds a huge area and runs complex logistics ("not a
 full continent, but it does span a huge area with a lot of complex logistics"); they should read as **uniquely advanced and
 strangely backward at the same time**. The revamp also gives Dalab **modular houses** at poor, middle and rich, the treatment

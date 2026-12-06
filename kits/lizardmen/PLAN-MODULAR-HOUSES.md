@@ -1,5 +1,7 @@
 # Lizardmen modular houses: the plan (2026-12-05)
 
+**The owner's decisions (2026-12-05, through the coordinator).** (a) **One engine:** the record engine is `core/modhouse` (`KMODHOUSE.create(spec)`, its README), lifted from Xanadu's `extra/88p` before any second kit starts. The Lizardmen's record is a spec on it: the kit writes its parts, menus, frame, style, slots, rules and interior, and takes `house`, `validate`, `edit`, `signature` and the fit hook from the engine. Where this plan says otherwise (an engine split inside `kits/xanadu/extra`, `XMOD_ENGINE`, `core/facade`, a lift later, or copying the API rather than the code), read `core/modhouse`. (b) **Mix:** modular houses fill ordinary streets; the kit's fixed houses stay as landmarks and variety. (c) **The `core/engine/91i-interiors.js` line** (an interior the record carries) is in `TODO.md`, "Ride along with the next all-builds rebuild", and goes in with that rebuild, not on its own. The canon questions stay open: the owner answers them for this kit when it starts.
+
 The Xanadu kit has just been given modular houses (`kits/xanadu/PLAN-MODULAR-HOUSES.md`, M0-M3 and M1b done): a frame cut into
 slots, a small catalogue of socketed parts, a style sheet chosen first, interiors made from the record. This plan scopes the
 same treatment for the Lizardmen kit. **Nothing is built yet**; the steps are in section 6 (L-M0 to L-M6). The questions in

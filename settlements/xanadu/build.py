@@ -166,6 +166,7 @@ TARGET_FILES = {'xanadu': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os
                 # (88m for the rabsel), with the interiors on by default (targets/modular/89x)
                 'modular': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os.path.join(WATER_DIR, 'ext'), CORE_WATER_EXT),
                             (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js']),
+                            (os.path.join(ROOT, 'core', 'modhouse'), ['10-core-modhouse.js']),   # the record engine 88p is a spec on
                             (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js',
                                                                              '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'])]}
 TARGET_OUT = {
@@ -232,7 +233,7 @@ DETERMINISTIC |= set(CORE_ATMOS) | set(CORE_WATER) | set(CORE_WATER_EXT) | {'90-
 DETERMINISTIC |= set(CORE_HOST) | set(TAGS_FILES) | {'99-start.js', '91t-xanadu-tags.js', '89-xa-trades.js'}   # core/host (no rnd()); core/rand, core/tags; the take; REG into core/tags (reads only)
 DETERMINISTIC |= set(DOOR_FILES) | {'71c-xa-openings.js', '90-xa-doors.js', '89y-xa-interiors.js'}   # core/door, the openings (69e5, 71c), the leaves' hand-over: no rnd()
 DETERMINISTIC |= {'78a-xa-pattern-data.js', '78b-xa-pattern.js', '78c-xa-dome-plan.js', '78d-xa-dome-in.js'}   # the Pleasure Dome's pattern system, plan and interior: drawn inside buildXaPleasureDome's reseed (78-xa-palace.js)
-DETERMINISTIC |= {'88p-xa-mod-record.js', '88q-xa-mod-parts.js', '89x-xm-ix.js'}   # the modular houses' record (KRAND only) and parts (drawn inside 88r's builders), the page's interiors flag
+DETERMINISTIC |= {'10-core-modhouse.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '89x-xm-ix.js'}   # the modular houses' record (KRAND only) and parts (drawn inside 88r's builders), the page's interiors flag
 DETERMINISTIC |= {'87s-xs-mat.js', '87t-xs-helpers.js'}   # Scrap Xanadu's items and helpers: no rnd() outside its builders
 if KIT:
     DETERMINISTIC |= set(KIT.get('deterministic', [])) | {KIT_MATLIB_PACK}

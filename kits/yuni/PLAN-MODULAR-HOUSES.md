@@ -1,5 +1,7 @@
 # Yuni modular houses: the plan (2026-12-05)
 
+**The owner's decisions (2026-12-05, through the coordinator).** (a) **One engine:** the record engine is `core/modhouse` (`KMODHOUSE.create(spec)`, its README), lifted from Xanadu's `extra/88p` before any second kit starts. Yuni's record is a spec on it: the kit writes its parts, menus, frame, style, slots, rules and interior, and takes `house`, `validate`, `edit`, `signature` and the fit hook from the engine. Where this plan says otherwise (an engine split inside `kits/xanadu/extra`, `XMOD_ENGINE`, `core/facade`, a lift later, or copying the API rather than the code), read `core/modhouse`. (b) **Mix:** modular houses fill ordinary streets; the kit's fixed houses stay as landmarks and variety. The canon questions stay open: the owner answers them for this kit when it starts.
+
 The same treatment the Xanadu kit got (`kits/xanadu/PLAN-MODULAR-HOUSES.md`, M0-M3 and M1b done): Yuni houses at poor, middle
 and rich wealth made from a frame cut into **slots**, a small catalogue of socketed **parts** (doors, windows, bays and
 balconies, rooflines, awnings, ornaments, roof tops) and a **style sheet** drawn per house, so a few parts give a very large
