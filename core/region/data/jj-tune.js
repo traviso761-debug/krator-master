@@ -494,7 +494,7 @@ var JJ_TUNE = (function () {
         eats: extDiet('palewharf', ['alabaster', 'ceramics', 'glass', 'cotton_cloth', 'almanacs', 'saltpeter']), keepDays: 14,
         start: jjStockFor(T.diet.palewharf, npw, 155, 110, {
           grain: 720000, marble: 165000, timber: 195000, paper_cloth: 135000, machine_parts: 85000, salt: 75000,
-          lacquersap: 500, lacquer: 200
+          lacquersap: 120, lacquer: 80
         }),
         works: [
           { id: 'pw.quay', kind: 'market', name: 'Palewharf Censorate & Republican Barge Basin', crew: 200, out: [], rate: 0 },
@@ -507,9 +507,9 @@ var JJ_TUNE = (function () {
           { id: 'pw.machinery', kind: 'smithy', name: 'Republican Clockwork, Screw-Gear & Optics Relay', crew: 250, out: ['machine_parts'], rate: rate(58000, 250, 50) },
           { id: 'pw.tea', kind: 'tea-garden', name: 'Portage Tea Factors', crew: 50, out: ['tea'], rate: rate(8000, 50, 50) },
           { id: 'pw.tools', kind: 'smithy', name: 'Portage Toolworks', crew: 50, out: ['tools'], rate: rate(4500, 50, 50) },
-          { id: 'pw.lacquersap', kind: 'et_tea_garden', name: 'NW Lowlands Lacquer-Sumac Groves (tapped sap)', crew: 50, out: ['lacquersap'], rate: rate(6000, 50, 50) },
+          { id: 'pw.lacquersap', kind: 'et_tea_garden', name: 'NW Lowlands Lacquer-Sumac Groves (tapped sap)', crew: 50, out: ['lacquersap'], rate: rate(1000, 50, 50) },
           { id: 'pw.lacquer_refine', kind: 'et_lacquer_works', name: 'Eternian State Lacquer-Refining House', crew: 50, batch: { in: { lacquersap: 1.25 }, out: { lacquer: 1 }, hours: 6 } },
-          { id: 'pw.lacquer_works', kind: 'et_lacquer_works', name: 'Eternian Lacquer Workshop (obsidian & gilt ware)', crew: 100, batch: { in: { lacquer: 0.5 }, out: { lacquerware: 1 }, hours: 32 } }
+          { id: 'pw.lacquer_works', kind: 'et_lacquer_works', name: 'Eternian Lacquer Workshop (obsidian & gilt ideogram ware; timber core)', crew: 50, batch: { in: { timber: 1.0, lacquer: 0.12 }, out: { lacquerware: 1 }, hours: 32 } }
         ]
       });
 

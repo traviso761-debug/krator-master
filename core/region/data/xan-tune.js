@@ -27,7 +27,7 @@ T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{un
  coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},cookingoil:{unit:'kg'},petroleum:{unit:'kg'},
  sulfur:{unit:'kg'},pottery:{unit:'kg'},mats:{unit:'kg'},wax:{unit:'kg'},rarities:{unit:'piece'},hearthseed:{unit:'kg'},power:{unit:'kWh'},powder:{unit:'kg'},
  latex:{unit:'kg',crop:'sky-poppy'},   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
- lacquersap:{unit:'kg',crop:'lacquer-tree',kg_m3:1020},lacquer:{unit:'kg',kg_m3:1080},lacquerware:{unit:'kg',kg_m3:380}};   /* true lacquer chain (openworld/TRADE-SCOPE.md 7.6): raw lacquer-tree sap -> strained lacquer -> damp-cured bowls, boxes & trays */
+ lacquersap:{unit:'kg',crop:'vale-lacquer',kg_m3:1020},lacquer:{unit:'kg',kg_m3:1080},lacquerware:{unit:'kg',kg_m3:380}};   /* true lacquer chain (openworld/TRADE-SCOPE.md 7.6): raw vale-lacquer sap -> strained lacquer -> timber-core damp-cured bowls, boxes & trays */
 
 /* the lake's and the capital's households also buy the market's wares (X1: what the market boats carry between the towns): the pots of Pāṭari, the mats of Lōṭas, the honey of Hāibh */
 T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,tools:.4*D,pottery:2*D,mats:1*D,honey:.3*D},
@@ -48,8 +48,8 @@ T.netKgHH=y=>T.farm.inCropHa*y*1000*(1-T.farm.seed);
 /* THE PROVINCES (section 2). rural: the province's countryside people (the bulk district holds what the named places do
    not); y: grain t/ha; extra: what the land makes besides grain, kg a year, sent to the seat as a share */
 T.provinces=[
- {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000,lacquersap:4000}},
- {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000,lacquersap:6000}},
+ {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000,lacquersap:420}},
+ {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000,lacquersap:450}},
  {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
  {id:'p4',name:'Gōld-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
  {id:'p5',name:'Siqārp (the Scarp)',seat:'sl758m2396',rural:25000,y:1.3,px:[992,1606],extra:{tea:200000,cacao:90000,latex:150000,saffron:600}},   /* K1: the poppy's latex (150 t, 120 t of opium dried), to the White Monastery's latex house at Kirstabal (the owner, 2026-11-16) */
@@ -364,8 +364,8 @@ T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's ca
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
  dynamo:{in:{petroleum:1},out:{power:3}},
  latex:{in:{latex:1.25},out:{opium:1},hours:2},   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */
- lacquerRefine:{in:{lacquersap:1.25},out:{lacquer:1},hours:6},   /* raw lacquer-tree sap strained and stirred to refined lacquer */
- lacquerWork:{in:{lacquer:.5},out:{lacquerware:1},hours:32}};   /* damp-cured in muro cabinets and charcoal-polished into finished bowls, boxes and trays */
+ lacquerRefine:{in:{lacquersap:1.25},out:{lacquer:1},hours:6},   /* raw vale-lacquer sap strained and stirred to refined lacquer (0.25 kg water/dross lost) */
+ lacquerWork:{in:{timber:1.0,lacquer:.12},out:{lacquerware:1},hours:32}};   /* turned/joined timber core + multi-coat damp-cured lacquer (1.12 kg in -> 1.0 kg out; 0.12 kg turning shavings/offcuts) */
 T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' ore (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
 T.lodeYears=40;    /* X1: the March's copper band's ore in the ground, in years of its make */
@@ -395,23 +395,23 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   {id:'er.goldsmiths',kind:'goldsmiths',name:'the Goldsmiths\' quarter',crew:300,batch:T.chain.goldsmith},
   {id:'er.weavers',kind:'weavers',name:'the weavers and dyers of the industry quarters',crew:200,batch:T.chain.weave},
   {id:'er.smithy',kind:'smithy',name:'the smiths (tools from the iron)',crew:120,batch:T.chain.smith},
-  {id:'er.lacquer_refine',kind:'xa_lacquer_works',name:'the lacquer sap-refiners (tapping pots to strained lacquer)',crew:30,batch:T.chain.lacquerRefine},
-  {id:'er.lacquer_works',kind:'xa_lacquer_works',name:'the Lacquerers\' quarter (damp-cured bowls, boxes and trays)',crew:120,batch:T.chain.lacquerWork},
+  {id:'er.lacquer_refine',kind:'xa_lacquer_works',name:'the lacquer sap-refiners (tapping pots to strained lacquer)',crew:10,batch:T.chain.lacquerRefine},
+  {id:'er.lacquer_works',kind:'xa_lacquer_works',name:'the Lacquerers\' quarter (damp-cured bowls, boxes and trays)',crew:50,batch:T.chain.lacquerWork},
   {id:'er.dockyard',kind:'dockyard',name:'the dockyard and the waterfront',crew:150,out:[],rate:0},
   {id:'er.caves',kind:'ice-caves',name:'the Caves of Ice',crew:20,out:[],rate:0}]);
- E.start.gold=40;E.start.iron=3000;E.start.lacquersap=400;E.start.lacquer=200;
+ E.start.gold=40;E.start.iron=3000;E.start.timber=600;E.start.lacquersap=20;E.start.lacquer=15;E.start.lacquerware=950;
  town('xan.citadel','The Citadel (the Sultan\'s Treasury, the court and the gate company)',840,1518,1200,'court',[
   {id:'cit.mint',kind:'mint',name:'the court mint (the court\'s own qud, beside the Treasury; the Sultan\'s Mint is at Gihon: the owner, 2026-11-22, "Keeps a court mint")',crew:20,batch:T.chain.mint}],{parent:'s57bkv9741',feeder:'s57bkv9741'});
  town('xan.dome','The Pleasure Dome (the harem and the Dome of the Bay)',840.9,1516.8,260,'dome',[],{parent:'s57bkv9741',feeder:'s57bkv9741'});
  town('skm4jjo2vl','Qiblai',922,1595,15000-T.orderHouse.house[5],'city',[
   {id:'qb.wheels',kind:'wheel-works',name:'the kora\'s prayer-wheel works',crew:200,batch:T.chain.wheel},
   {id:'qb.goldsmiths',kind:'goldsmiths',name:'the Goldsmiths\' hall of Qiblai',crew:120,batch:T.chain.goldsmith},
-  {id:'qb.smithy',kind:'smithy',name:'the smiths',crew:80,batch:T.chain.smith}]);
+  {id:'qb.smithy',kind:'smithy',name:'the smiths',crew:80,batch:T.chain.smith}]).start.lacquerware=350;
  town('s4zvgepuru','Theodiga',908,1535,6000,'town',[
   {id:'th.salvage',kind:'salvage-floor',name:'the Salvagers\' guild: the breakers\' floor (only what the Dome has let fall)',crew:400,out:['scrap'],rate:rate(T.mine.scrap,400),site:{kind:'dome-fall',amount:Math.round(T.mine.scrap/12),regen:Math.round(T.mine.scrap/365)}},   /* X1: only what the Dome lets fall: a month's fall on the floor at most, a day's more each night */
   {id:'th.smelter',kind:'smelter',name:'the Salvagers\' smelter (scrap and charcoal to iron)',crew:60,batch:T.chain.smelt}]);
  town('sfgtxw10kr','Strongbow (the Royal Opal Gate)',1001,1596,4000,'town',[
-  {id:'sb.terraces',kind:'tea-terraces',name:'the lift town\'s tea and silk terraces',crew:300,out:['tea','silk'],rate:rate(30000,300)}],{parent:'sl758m2396',feeder:'sl758m2396'});
+  {id:'sb.terraces',kind:'tea-terraces',name:'the lift town\'s tea and silk terraces',crew:300,out:['tea','silk'],rate:rate(30000,300)}],{parent:'sl758m2396',feeder:'sl758m2396'}).start.lacquerware=350;
  /* Kirstabal (settlements/kirstabal/PLAN.md, K1): the barge port at the lake's head, the Scarp's seat; its dugouts feed it and
     Strongbow, its boatyard and serai are stores the sim counts; the seat's chest pays the White Monastery's fee */
  town('sl758m2396','Kirstabal',989,1600,3000,'town',[
@@ -571,15 +571,15 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  ringOf(T.alph,null,'on the Alph',1.3);
  /* ---- THE INTERNAL ROADS (net51's xanadu class and Gemini's barge links; minutes at 25 km a day by road, 60 by barge) */
  const road=(id,a,b,km,mode,goods,o3)=>R.push(Object.assign({id,from:a,to:b,minutes:Math.round(km/(mode==='barge'?60:25)*1440),cap:mode==='barge'?60000:30000,carriers:o3&&o3.carriers!=null?o3.carriers:3,stagger:Math.round(km/25*1440/3),want:o3&&o3.want!=null?o3.want:30,goods},o3&&o3.expect?{expect:o3.expect}:{}));
- road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4}}});   /* opal: in from Gihon by the Landing; G1: the gold too (the capital's goldsmiths and its court mint), no longer by Strongwall's road */
- road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330}}});   /* rarities: the bore's, for the Great Caravan */
+ road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
+ road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330},s57bkv9741:{lacquersap:1.2}}});   /* rarities: the bore's, for the Great Caravan; lacquersap from p2 (Vale) */
  road('road.qb-th','skm4jjo2vl','s4zvgepuru',155,'barge',{skm4jjo2vl:['charcoal','grain','salt'],s4zvgepuru:['iron','tools']},{carriers:3,expect:{s4zvgepuru:{charcoal:330},skm4jjo2vl:{iron:40}}});
  road('road.qb-sw','skm4jjo2vl','sxan7r1sln',83,'road',{skm4jjo2vl:['grain','salt','tea','tools','dairy','arms','powder'],sxan7r1sln:['copper']},{carriers:3,expect:{skm4jjo2vl:{copper:20}}});   /* G1: the gold goes to Gihon now (road.sw-gh) */
  /* K1: the barges down the lake to the Landing (T.portage.lake km), then the portage road past the cataracts to Qiblai
     (T.portage.km); the road to Strongbow's foot over the bridge (15 km), then the lift to the lip (T.lift minutes) */
- road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools','lacquerware'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3});
+ road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools','lacquerware'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3,expect:{sl758m2396:{lacquerware:4.7}}});
  R[R.length-1].minutes+=Math.round(T.portage.km/25*1440);   /* through the Landing (ll.landing): one road, timed by both legs */
- road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish','lacquerware'],sfgtxw10kr:['tea','silk']},{carriers:2});
+ road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish','lacquerware'],sfgtxw10kr:['tea','silk']},{carriers:2,expect:{sfgtxw10kr:{lacquerware:4.7}}});
  R[R.length-1].minutes+=T.lift;
  road('road.sw-gold','sxan7r1sln','smgxtultfq',50,'road',{sxan7r1sln:['grain','salt','tea','tools']},{carriers:2});
  road('road.sw-tempest','sxan7r1sln',T.tempest.id,T.tempest.km,'road',{sxan7r1sln:['grain','salt','tea','tools','arms']},{carriers:2});
@@ -655,12 +655,12 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  T.gateways.forEach(G=>{const exp={};G.out.forEach(g=>{if(T.gateWant[g])exp[g]=T.gateWant[g]/carriedBy[g];});G._exp=exp;
   if(G.round){   /* the Great Caravan: Shelf first (the clock opens in the fall), the winter towns, back to the capital in the
                     spring to load the exports its market has gathered, then Blakhed and Nulab */
-   G.dalab.forEach(([id,name],i)=>offMap(id,name,i===G.dalab.length-1?pool(G):{}));
+   G.dalab.forEach(([id,name],i)=>{const s=offMap(id,name,i===G.dalab.length-1?pool(G):{});if(i===0&&exp.lacquerware)s.feeds={lacquerware:exp.lacquerware};});
    const [bl,nu,sh]=G.dalab.map(d=>d[0]),stops=[sh].concat(G.winter,[G.winter[0],bl,nu]),goods={},expect={};
    G.winter.forEach(w=>{goods[w]=[];});goods[G.winter[0]]=G.out.slice();goods[bl]=[];goods[nu]=[];goods[sh]=G.in.slice();
    expect[G.winter[0]]={iron:30,wine:3,pearls:.06};expect[bl]=Object.assign({},exp);
    R.push({id:'caravan.great',stops,minutes:G.days*1440,carriers:G.carriers,cap:G.cap,keep:20,want:365,goods,expect});G._stops=stops;return;}
-  offMap(G.id,G.name,pool(G));
+  {const s=offMap(G.id,G.name,pool(G));if(exp.lacquerware)s.feeds={lacquerware:exp.lacquerware};}
   R.push({id:'trade.'+G.id,from:G.id,to:G.entry,minutes:G.days*1440,carriers:G.carriers,stagger:Math.round(G.days*1440/G.carriers),cap:G.cap,keep:20,want:Math.max(60,G.days*2),
    goods:{[G.entry]:G.out,[G.id]:G.in},expect:{[G.id]:exp,[G.entry]:{iron:30,arms:.5,pearls:.06,wine:3,cookingoil:2,powder:.5}}});});
  /* the staging towns gather their gateways' goods from behind them: Strongbow from Kirstabal from Qiblai, Thalaba from Phēr

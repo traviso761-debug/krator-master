@@ -394,16 +394,19 @@ const ghCheck=(Bk,Tr,Cu,X,Vs)=>{const bad=[],G=XAN_TUNE.gihon,land=(r,k,g)=>{con
   C.bad.join(', ')||('bullion landed '+Math.round(C.gold)+' kg, opal '+Math.round(C.opal)+' kg; the Fifth '+C.tg.toFixed(1)+' kg of gold, '+C.to.toFixed(1)+' kg of opal; qud struck '+Math.round(C.coin)+', to the Treasury '+Math.round(C.sent)+' with '+C.op5.toFixed(1)+' kg of opal; the garrison\'s pay sent '+((C.pay.sent||{}).coin||0)+', owed '+((C.pay.owed||{}).coin||0)));
  T.neg('assessors who took no Fifth of the bullion are caught',Cu=>ghCheck(B,Y.trade,Cu,Y.xfer,Y.V.settlements).ok,Object.assign({},Y.cuts,{'road.sw-gh':{taken:{}}}),Y.cuts);
  T.neg('a Gihon that went hungry is caught',Bk=>ghCheck(Bk,Y.trade,Y.cuts,Y.xfer,Y.V.settlements).ok,Object.assign({},B,{[GH]:Object.assign({},B[GH],{hungry:{grain:1e6},eaten:{grain:1}})}),B);}
-// 34. Lacquerware (openworld/TRADE-SCOPE.md 7.6): lacquersap tapped in p1/p2 (Vale & Lake Shore), refined to lacquer and crafted
-//     into lacquerware at Erehwon (xa_lacquer_works), and exported by the gateways (Great Caravan / Yuni / Iziz via the Twins)
+// 34. Lacquerware (openworld/TRADE-SCOPE.md 7.6; Fix round 2026-12-05): vale-lacquer sap tapped in p1/p2, refined to lacquer
+//     and crafted on timber cores (1.0 kg timber + 0.12 kg lacquer -> 1.0 kg lacquerware) at Erehwon (xa_lacquer_works),
+//     exported by all three gateways within ~15% of T.gateWant.lacquerware * 365, with bounded end-of-year stock
 const lacCheck=(Bk,Tr)=>{const sap=(Bk['prov.p1'].made.lacquersap||0)+(Bk['prov.p2'].made.lacquersap||0);
- const lac=Bk[E].made.lacquer||0,ware=Bk[E].made.lacquerware||0;
+ const lac=Bk[E].made.lacquer||0,ware=Bk[E].made.lacquerware||0,wantYr=XAN_TUNE.gateWant.lacquerware*365;
+ const endStock=(Bk[E].stock&&Bk[E].stock.lacquerware)||0;
  const out=Object.keys(Tr).filter(k=>/^trade\.gate|^caravan\.great$/.test(k)).reduce((n,k)=>{const L=Tr[k].landed||{};
   return n+Object.keys(L).filter(leg=>/>gate\./.test(leg)).reduce((m,leg)=>m+(L[leg].lacquerware||0),0);},0);
- return{ok:sap>5000&&lac>1000&&ware>1000&&out>0,sap,lac,ware,out};};
+ const mIn=Object.values(XAN_TUNE.chain.lacquerWork['in']).reduce((a,b)=>a+b,0),mOut=Object.values(XAN_TUNE.chain.lacquerWork.out).reduce((a,b)=>a+b,0);
+ return{ok:mIn>=mOut&&sap>700&&lac>500&&ware>4000&&Math.abs(out-wantYr)<=wantYr*.15&&endStock<=1500,sap,lac,ware,out,wantYr,endStock};};
 {const L=lacCheck(B,Y.trade);
- T.ok('lacquerware: Vale & Lake Shore sap refined to lacquer and crafted into lacquerware at Erehwon, exported by caravans',L.ok,
-  'sap '+t(L.sap)+', lacquer '+t(L.lac)+', lacquerware '+t(L.ware)+', exported '+t(L.out));
+ T.ok('lacquerware: timber-core recipe mass-balanced, output matched to gateway want ('+t(L.out)+' / '+t(L.wantYr)+'), bounded end stock ('+Math.round(L.endStock)+' kg)',L.ok,
+  'sap '+Math.round(L.sap)+' kg, lacquer '+Math.round(L.lac)+' kg, lacquerware '+t(L.ware)+', exported '+t(L.out)+' (want '+t(L.wantYr)+'), end stock '+Math.round(L.endStock)+' kg');
  T.neg('lacquerware that never left Xanadu by caravan is caught',Tr=>lacCheck(B,Tr).ok,{},Y.trade);}
 // the year's books, for the reader
 const line=(s,k)=>Object.entries(B[s][k]||{}).filter(([g,n])=>n>=1).map(([g,n])=>g+' '+(n>=1000?t(n):Math.round(n))).join(', ');
