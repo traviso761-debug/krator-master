@@ -1,0 +1,70 @@
+{
+  "biome": "hyperjungle",
+  "station": "belt",
+  "page": "biomes/hyperjungle/dist/hyperjungle.html",
+  "box": [
+    -824,
+    536,
+    -344,
+    1016
+  ],
+  "hero_view": {
+    "name": "A herd",
+    "pos": [
+      -559.17,
+      0.76,
+      790.13
+    ],
+    "target": [
+      -629.17,
+      -9.24,
+      750.13
+    ],
+    "agl": 14.3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Krator rising",
+      "pos": [
+        -600,
+        120,
+        600
+      ],
+      "target": [
+        1900,
+        900,
+        -2100
+      ],
+      "agl": 131.68,
+      "wet": false
+    },
+    {
+      "name": "A herd",
+      "pos": [
+        -559.17,
+        0.76,
+        790.13
+      ],
+      "target": [
+        -629.17,
+        -9.24,
+        750.13
+      ],
+      "agl": 14.3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 52,
+    "instances": 4832,
+    "buckets": 7,
+    "triangles": 18261,
+    "materials": 44,
+    "textures": 30,
+    "records": 46,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-05"
+}

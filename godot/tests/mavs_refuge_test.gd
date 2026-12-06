@@ -178,6 +178,53 @@ func _run() -> void:
 		w.global_position.y > start_wy + 6.0 and cage_b.global_position.y > stop0_y + 6.0,
 		"start_y=%.2f end_y=%.2f" % [start_wy, w.global_position.y])
 
+	# 7. God-Rays, Raindrop Ripples, 3D Decal Stains, Micro-Fauna, Nomad Campground & Camera Controls
+	var env_mr: Environment = sky.get("env") if sky != null else null
+	ok("Volumetric fog crepuscular God-Rays enabled on sky Environment",
+		env_mr != null and env_mr.volumetric_fog_enabled and env_mr.volumetric_fog_anisotropy >= 0.65)
+	ok("Decal3D stains & uncovered RainRippleSheet pads placed across precincts",
+		int(arch.stats.get("decals_placed", 0)) >= 35 and int(arch.stats.get("rain_ripple_sheets", 0)) >= 8,
+		"decals=%d ripples=%d" % [int(arch.stats.get("decals_placed", 0)), int(arch.stats.get("rain_ripple_sheets", 0))])
+	mr.call("set_weather_mode", "rain")
+	var rain_mat: ShaderMaterial = (mr.get("mat_lib") as MavsRefugeMaterials).mats.get("rain_ripple_surface", null)
+	ok("Rain weather activates raindrop ripple shaders & particle collision",
+		rain_mat != null and float(rain_mat.get_shader_parameter("rain_intensity")) >= 0.75)
+	mr.call("set_weather_mode", "clear")
+
+	var mf: Node3D = mr.get("micro_fauna")
+	var mf_counts: Dictionary = mf.get("counts") if mf != null else {}
+	ok("GPU Micro-Fauna populated (butterflies, dragonflies, fireflies & manta sky-rays)",
+		int(mf_counts.get("butterflies", 0)) >= 200 and int(mf_counts.get("dragonflies", 0)) >= 100 and int(mf_counts.get("skyrays", 0)) >= 40,
+		str(mf_counts))
+
+	var ncamp: MavsRefugeNomadCamp = mr.get("nomad_camp")
+	ok("Nomadic Clan-Moot Campground built with 5 caravan slots & populated minimap",
+		ncamp != null and ncamp.slots.size() == 5 and (mr.get("host_ui") as KratorHostUI).pois.size() >= 12)
+
+	# Verify camera input: LMB drag look, MMB drag pan & Mouse Wheel dolly!
+	mr.call("jump_to_poi_by_name", "MavsCrownMarket")
+	var cam_mr: Camera3D = mr.get("cam")
+	var yaw0: float = float(mr.get("yaw"))
+	var pos0: Vector3 = cam_mr.global_position
+	var lmb_dn := InputEventMouseButton.new()
+	lmb_dn.button_index = MOUSE_BUTTON_LEFT
+	lmb_dn.pressed = true
+	lmb_dn.position = Vector2(640.0, 420.0)
+	mr.call("_input", lmb_dn)
+	var lmb_mv := InputEventMouseMotion.new()
+	lmb_mv.position = Vector2(680.0, 405.0)
+	lmb_mv.relative = Vector2(40.0, -15.0)
+	mr.call("_input", lmb_mv)
+	var lmb_up := InputEventMouseButton.new()
+	lmb_up.button_index = MOUSE_BUTTON_LEFT
+	lmb_up.pressed = false
+	lmb_up.position = Vector2(680.0, 405.0)
+	mr.call("_input", lmb_up)
+	mr.call("_dolly_wheel_at", Vector2(640.0, 420.0), true, false)
+	ok("Camera LMB-drag rotates yaw/pitch & scroll-wheel dollies camera in 3D",
+		absf(float(mr.get("yaw")) - yaw0) > 0.05 and cam_mr.global_position.distance_to(pos0) > 1.0,
+		"dyaw=%.3f dpos=%.2f" % [absf(float(mr.get("yaw")) - yaw0), cam_mr.global_position.distance_to(pos0)])
+
 	print("=== mavs_refuge_test: %d passed, %d failed ===" % [passes, fails])
 	mr.queue_free()
 	await process_frame

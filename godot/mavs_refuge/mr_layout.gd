@@ -141,11 +141,13 @@ var lifts: Array[Dictionary] = []
 var ladders: Array[Dictionary] = []
 var roosts: Array[Dictionary] = []
 
-# Ground precincts, seasonal `KCAMP` clan camps, and Yuni Geomancer oil enclave
+# Ground precincts, seasonal `KCAMP` clan camps, Nomadic Moot Campground, and Yuni Geomancer oil enclave
 var ground_precincts: Array[Dictionary] = []
 var clan_camps: Array[Dictionary] = []
+var nomad_campground: Dictionary = {}
 var geomancer_enclave: Dictionary = {}
 var ground_trails: Array[Dictionary] = []
+var _nomad_pad_xz := Vector2(235.0, 325.0)
 
 # Connected 3D navigation graph (ground + lifts + ramps + galleries + stairs + bridges + council)
 var nav_nodes: Array[Dictionary] = [] # {id, pos: Vector3, plat: int, lvl: int, tag: String, ang: float, r: float}
@@ -609,6 +611,26 @@ func _build_outskirts_pads_before_heights() -> void:
 	_add_flat_pad(-740.0, -540.0, 42.0, 38.0, 16.0) # Threehorn Envoy Camp (`Łiikhon`)
 	_add_flat_pad(-160.0,  760.0, 40.0, 38.0, 16.0) # Tiger & Raptor Hunter Camp (`Taagar / Araptar`)
 	_add_flat_pad(490.0,   160.0, 42.0, 38.0, 16.0) # Mammoth Timber-Hauler Camp (`Mamuł`)
+
+	# Great Nomadic Clan-Moot, Trade & Envoy Campground (`Maab-Nda Khaan-Kamp`) — guaranteed clear of hypertree trunks & river!
+	var cand_xz := Vector2(235.0, 325.0)
+	for step_try: int in range(24):
+		var try_ang: float = float(step_try) * 0.62
+		var try_r: float = 0.0 if step_try == 0 else (28.0 + float(step_try) * 9.0)
+		var tx_c: float = 235.0 + cos(try_ang) * try_r
+		var tz_c: float = 325.0 + sin(try_ang) * try_r
+		if river_near(tx_c, tz_c).x < 78.0:
+			continue
+		var clear_ok: bool = true
+		for tr_d: Dictionary in trees:
+			if Vector2(tx_c - float(tr_d["x"]), tz_c - float(tr_d["z"])).length() < float(tr_d["rb"]) * 2.2 + 54.0:
+				clear_ok = false
+				break
+		if clear_ok:
+			cand_xz = Vector2(tx_c, tz_c)
+			break
+	_nomad_pad_xz = cand_xz
+	_add_flat_pad(cand_xz.x, cand_xz.y, 48.0, 46.0, 18.0)
 
 	# Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`) downstream at `(-1060, -110)`
 	var s_oil: float = _arc_at_x(-1060.0)
@@ -1639,15 +1661,45 @@ func _build_ground_precincts_and_camps() -> void:
 		"local_oil_discount": 0.20,
 	}
 
-	# Ground trail polylines connecting all 3 Gate Yards, River Landing, Log-Bridge, Clan Camps & Geomancer Oil Enclave
+	# Ground trail polylines connecting all 3 Gate Yards, River Landing, Log-Bridge, Clan Camps, Nomad Campground & Geomancer Oil Enclave
 	var nw_p := Vector2(float(lifts[0]["x"]), float(lifts[0]["z"]))
 	var so_p := Vector2(float(lifts[1]["x"]), float(lifts[1]["z"]))
 	var ea_p := Vector2(float(lifts[2]["x"]), float(lifts[2]["z"]))
 	var lb_n: Vector2 = log_bridge["north"] as Vector2
 	var lb_s: Vector2 = log_bridge["south"] as Vector2
+	var nc_y: float = terrain_h(_nomad_pad_xz.x, _nomad_pad_xz.y)
+	var nc_center := Vector3(_nomad_pad_xz.x, nc_y, _nomad_pad_xz.y)
+	var nc_pads: Array[Dictionary] = []
+	var pad_angles: Array[float] = [-2.25, -1.15, 0.0, 1.15, 2.25]
+	for pi_nc: int in range(5):
+		var pa_nc: float = pad_angles[pi_nc]
+		var px_nc: float = nc_center.x + cos(pa_nc) * 26.5
+		var pz_nc: float = nc_center.z + sin(pa_nc) * 26.5
+		var py_nc: float = terrain_h(px_nc, pz_nc)
+		var pyaw_nc: float = atan2(nc_center.x - px_nc, nc_center.z - pz_nc)
+		nc_pads.append({
+			"idx": pi_nc,
+			"pos": Vector3(px_nc, py_nc, pz_nc),
+			"yaw": pyaw_nc,
+			"approach": PackedVector2Array([
+				Vector2(490.0, 160.0),
+				Vector2(lerpf(490.0, nc_center.x, 0.52), lerpf(160.0, nc_center.z, 0.48)),
+				Vector2(nc_center.x + cos(pa_nc) * 44.0, nc_center.z + sin(pa_nc) * 44.0),
+				Vector2(px_nc, pz_nc),
+			]),
+		})
+	nomad_campground = {
+		"id": "nomad_moot_campground",
+		"name": "Nomadic Clan-Moot & Envoy Campground",
+		"tlaai": "Maab-Nda Khaan-Kamp",
+		"pos": nc_center,
+		"radius": 46.0,
+		"envoy_pos": Vector3(nc_center.x - 13.5, terrain_h(nc_center.x - 13.5, nc_center.z - 14.0), nc_center.z - 14.0),
+		"pads": nc_pads,
+	}
 	ground_trails = [
 		{"name": "North Forest Road", "pts": [Vector2(-1000.0, -110.0), Vector2(-720.0, -280.0), nw_p, Vector2(-340.0, -440.0), Vector2(-140.0, -430.0), Vector2(-210.0, -115.0), Vector2(nq.x, nq.y - 18.0), lb_n, Vector2(440.0, -135.0), ea_p, Vector2(835.0, -210.0)]},
-		{"name": "South Cataract Trail", "pts": [lb_s, Vector2(490.0, 160.0), Vector2(sq.x, sq.y + 14.0), Vector2(65.0, 450.0), so_p, Vector2(-160.0, 760.0)]},
+		{"name": "South Cataract Trail", "pts": [lb_s, Vector2(490.0, 160.0), _nomad_pad_xz, Vector2(sq.x, sq.y + 14.0), Vector2(65.0, 450.0), so_p, Vector2(-160.0, 760.0)]},
 		{"name": "NW Envoy Spur", "pts": [nw_p, Vector2(-740.0, -540.0)]},
 	]
 

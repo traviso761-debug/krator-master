@@ -41,6 +41,14 @@ func spawn_convoy_beast(species_key: String, active_slots: Array) -> Dictionary:
 	return spawner.spawn_fauna(species_key, active_slots)
 
 
+func animate_external_beast(rec: Dictionary, dt: float, move_speed: float) -> void:
+	if rec.is_empty():
+		return
+	var clip_nm: String = str(rec.get("move_clip", "")) if move_speed > 0.05 else str(rec.get("idle_clip", ""))
+	if clip_nm != "":
+		_advance_fauna_anim(rec, clip_nm, dt if dt > 0.0 else 0.016, 10.0)
+
+
 func try_interact_station(viewer_pos: Vector3, forward_xz: Vector2, hud: Node = null) -> Dictionary:
 	var rig: Node3D = KratorHeroStationRig.find_nearest_interactable(stations, viewer_pos, 4.6, forward_xz)
 	if rig != null and rig.has_method("trigger_interaction"):

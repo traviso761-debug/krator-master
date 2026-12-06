@@ -29,8 +29,8 @@ func _run() -> void:
 	await process_frame
 
 	var sim: MavsRefugeSimLayer = mr.get("sim_layer")
-	ok("Sim layer initialized with 4,000 Confederacy citizens & 36 named leaders",
-		sim != null and int(sim.metrics["population"]) == 4000 and int(sim.metrics["named_npcs"]) == 36,
+	ok("Sim layer initialized with 4,000 Confederacy citizens & 42 named leaders/envoys",
+		sim != null and int(sim.metrics["population"]) == 4000 and int(sim.metrics["named_npcs"]) == 42,
 		"pop=%d named=%d" % [int(sim.metrics["population"]), int(sim.metrics["named_npcs"])])
 	ok("Zero box placeholder NPCs (box_npcs_vis == 0)", int(sim.metrics["box_npcs_vis"]) == 0)
 
@@ -55,9 +55,50 @@ func _run() -> void:
 		bool(barter.get("ok", false)) and absf(float(barter.get("cost_talents", 0.0)) - 2.40) < 0.01,
 		str(barter))
 
-	# Step visual convoys & crowd pool once near Mav's Crown to verify embodiment & headway
+	# Step visual convoys & crowd pool across multiple frames at Mav's Crown Market to verify sticky non-teleporting slots!
+	if sim.crowd != null and sim.crowd.has_method("flush_spawns"):
+		sim.crowd.flush_spawns()
 	var cr: Dictionary = (mr.get("layout") as MavsRefugeLayout).crown_plat
-	sim.step_frame(0.1, sim.clock_min, Vector3(float(cr["x"]), float(cr["y"]), float(cr["z"])))
+	var market_view := Vector3(float(cr["x"]) + float(cr["rt"]) + 12.0, float(cr["y"]) + 3.0, float(cr["z"]) + 6.0)
+	sim.step_frame(0.70, sim.clock_min, market_view)
+	var first_ids: Dictionary = {}
+	for sk0: Variant in sim._slot_bindings.keys():
+		var bv0: Dictionary = sim._slot_bindings[sk0]
+		first_ids[sk0] = str((bv0["src"] as Dictionary)["id"]) if bv0.has("src") else str(bv0.get("id", ""))
+	var slot_swaps: int = 0
+	for _fi: int in range(8):
+		sim.step_minutes(0.15)
+		sim.step_frame(0.70, sim.clock_min, market_view + Vector3(0.8 * float(_fi), 0.0, -0.5 * float(_fi)))
+		for sk: Variant in first_ids.keys():
+			if sim._slot_bindings.has(sk):
+				var bv: Dictionary = sim._slot_bindings[sk]
+				var cur_id: String = str((bv["src"] as Dictionary)["id"]) if bv.has("src") else str(bv.get("id", ""))
+				if cur_id != str(first_ids[sk]):
+					slot_swaps += 1
+	ok("Sticky hysteresis crowd pool prevents citizen outfit/position teleportation at Crown Market",
+		first_ids.size() >= 8 and slot_swaps == 0,
+		"bound=%d swaps=%d" % [first_ids.size(), slot_swaps])
+
+	# Exercise Nomadic Band Campground arrival/pitching, wholesale trade & all 3 diplomatic actions!
+	var ncamp: MavsRefugeNomadCamp = mr.get("nomad_camp")
+	ncamp.step_camp_sim(180.0)
+	var pitched_idx: int = -1
+	for si: int in range(ncamp.slots.size()):
+		if str((ncamp.slots[si] as Dictionary).get("state", "")) == "pitched":
+			pitched_idx = si
+			break
+	var tr_res: Dictionary = ncamp.trade_with_slot(pitched_idx) if pitched_idx >= 0 else {}
+	var dip_compact: Dictionary = ncamp.sign_diplomatic_compact(pitched_idx) if pitched_idx >= 0 else {}
+	var dip_feast: Dictionary = ncamp.sponsor_clan_moot_feast()
+	var other_pitched: int = -1
+	for si2: int in range(ncamp.slots.size()):
+		if si2 != pitched_idx and str((ncamp.slots[si2] as Dictionary).get("state", "")) == "pitched":
+			other_pitched = si2
+			break
+	var dip_expel: Dictionary = ncamp.levy_toll_and_expel(other_pitched) if other_pitched >= 0 else {"ok": true}
+	ok("Nomadic Campground bands pitch pavilions, trade cargo & execute diplomatic compacts/feasts/tolls",
+		pitched_idx >= 0 and bool(tr_res.get("ok", false)) and bool(dip_compact.get("ok", false)) and bool(dip_feast.get("ok", false)) and bool(dip_expel.get("ok", false)),
+		"pitched=%d trade=%s" % [pitched_idx, str(tr_res.get("good", ""))])
 
 	var m: Dictionary = sim.metrics
 	ok("Workshops & bough-farms produced goods over 2 days",

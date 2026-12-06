@@ -7,7 +7,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -150,7 +150,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -183,8 +182,6 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -193,12 +190,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons.html": "a1890f0853b0383b979556e119b3792284937de8d8f9ad2b19b3416f75e5c065",
+    "biomes/necanyons/dist/necanyons.html": "7a12d898d112e76af3baa53a3cec20e9d780685447538f89cc92ef90facfe41e",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons.html": "a1890f0853b0383b979556e119b3792284937de8d8f9ad2b19b3416f75e5c065",
+    "biomes/necanyons/dist/necanyons.html": "7a12d898d112e76af3baa53a3cec20e9d780685447538f89cc92ef90facfe41e",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    }
@@ -209,7 +206,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -356,7 +353,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -389,8 +385,6 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -400,12 +394,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-benches.html": "eb46f893aee02b6dd9917ecb2756d84fad3a4f436f6b1c1a6de1ccf38aeb4449",
+    "biomes/necanyons/dist/necanyons-benches.html": "0f8fbf0b0051ed6143060d8eca123b98a30e8ce99017318a4dba71f9e427317d",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-benches.html": "eb46f893aee02b6dd9917ecb2756d84fad3a4f436f6b1c1a6de1ccf38aeb4449",
+    "biomes/necanyons/dist/necanyons-benches.html": "0f8fbf0b0051ed6143060d8eca123b98a30e8ce99017318a4dba71f9e427317d",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    }
@@ -416,7 +410,7 @@
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
     "biomes/hyperjungle/src/55-biome-hyperjungle-trees.js": "a1faa9a4ec91d9b8902caa361eca055eb47811dce7f37e2a8446f0b2cfa35bce",
     "biomes/hyperjungle/src/58-biome-hyperjungle-fauna.js": "3483578e15491419a5469ef5cd140d50ba746624fe360aee9c62f24d6ee0ad84",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "01548367a5312552b9b96d7eae2fd54927ccc47342e9edcae7e3ff51a0743ed4",
     "biomes/hyperjungle/src/65-biome-hyperjungle-dress.js": "3da5c9aa09dda0732088e0b445ea10559812fa1da009d93b7a5d1504862d8650",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/bark0.albedo.webp": "2c97741a18b1916da9d1ba4e92b016f1b1dc95249073b1c8e9cb15b31cd0525c",
@@ -556,7 +550,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -589,8 +582,6 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -600,12 +591,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "5c91f28201e5610d6624b05da053c6cb1c01774eb1cc14fc576acbb7df910b7e",
+    "biomes/necanyons/dist/necanyons-savanna.html": "cfe0e3e92231335ce7ce2bfdacd1145c4fdcc94f817dbd81f71631a910043899",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "5c91f28201e5610d6624b05da053c6cb1c01774eb1cc14fc576acbb7df910b7e",
+    "biomes/necanyons/dist/necanyons-savanna.html": "cfe0e3e92231335ce7ce2bfdacd1145c4fdcc94f817dbd81f71631a910043899",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    }

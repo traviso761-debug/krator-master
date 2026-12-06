@@ -48,6 +48,9 @@ var _cam_yaw: float = 0.45
 var _cam_pitch: float = -0.46
 var _cam_dist: float = 12.5
 var _orbiting: bool = false
+var _rmb_down: bool = false
+var _rmb_dragged: bool = false
+var _rmb_press_pos: Vector2 = Vector2.ZERO
 var _mount_seq: int = 0
 var _pc_presets_by_id: Dictionary = {}
 
@@ -326,6 +329,15 @@ func step(dt: float, sim_minutes: float) -> void:
 func update_game_camera(dt: float) -> void:
 	if not spawned:
 		return
+	var rot_s: float = 1.65 * dt
+	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_LEFT):
+		_cam_yaw += rot_s
+	if Input.is_key_pressed(KEY_R) or Input.is_key_pressed(KEY_RIGHT):
+		_cam_yaw -= rot_s
+	if Input.is_key_pressed(KEY_UP):
+		_cam_pitch = clampf(_cam_pitch + rot_s * 0.7, -1.25, -0.12)
+	if Input.is_key_pressed(KEY_DOWN):
+		_cam_pitch = clampf(_cam_pitch - rot_s * 0.7, -1.25, -0.12)
 	_place_party_camera(1.0 - exp(-dt * 7.5))
 
 
@@ -351,7 +363,9 @@ func handle_game_input(ev: InputEvent) -> bool:
 		return false
 	if ev is InputEventMouseMotion:
 		var mm := ev as InputEventMouseMotion
-		if _orbiting:
+		if _rmb_down and not _rmb_dragged and mm.position.distance_to(_rmb_press_pos) > 5.0:
+			_rmb_dragged = true
+		if _orbiting or (_rmb_down and _rmb_dragged):
 			_cam_yaw -= mm.relative.x * 0.005
 			_cam_pitch = clampf(_cam_pitch - mm.relative.y * 0.005, -1.25, -0.12)
 		return true
@@ -360,18 +374,32 @@ func handle_game_input(ev: InputEvent) -> bool:
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_orbiting = mb.pressed
 			return true
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed:
+				_rmb_down = true
+				_rmb_dragged = false
+				_rmb_press_pos = mb.position
+			else:
+				var was_drag: bool = _rmb_dragged
+				_rmb_down = false
+				_rmb_dragged = false
+				if not was_drag:
+					var ro_r: Vector3 = party_cam.project_ray_origin(mb.position)
+					var rd_r: Vector3 = party_cam.project_ray_normal(mb.position)
+					if not bool(combat.call("click", ro_r, rd_r, true, mb.shift_pressed)):
+						party.call("click", ro_r, rd_r, true, mb.shift_pressed, mb.ctrl_pressed)
+			return true
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_cam_dist = maxf(4.0, _cam_dist * 0.88)
 			return true
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_cam_dist = minf(65.0, _cam_dist * 1.12)
 			return true
-		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			var ro: Vector3 = party_cam.project_ray_origin(mb.position)
 			var rd: Vector3 = party_cam.project_ray_normal(mb.position)
-			var right_b: bool = mb.button_index == MOUSE_BUTTON_RIGHT
-			if not bool(combat.call("click", ro, rd, right_b, mb.shift_pressed)):
-				party.call("click", ro, rd, right_b, mb.shift_pressed, mb.ctrl_pressed)
+			if not bool(combat.call("click", ro, rd, false, mb.shift_pressed)):
+				party.call("click", ro, rd, false, mb.shift_pressed, mb.ctrl_pressed)
 			return true
 	if ev is InputEventKey:
 		var ke := ev as InputEventKey

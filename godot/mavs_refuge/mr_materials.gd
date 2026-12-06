@@ -13,7 +13,9 @@ extends RefCounted
 
 var mats: Dictionary = {}
 var tex_cache: Dictionary = {}
+var decal_tex: Dictionary = {}
 var _plaque_cache: Dictionary = {}
+var _rain_ripple_mat: ShaderMaterial = null
 
 var _world_pbr_shader: Shader = null
 var _uv_pbr_shader: Shader = null
@@ -142,6 +144,9 @@ func build_all(repo_root: String) -> void:
 	mats["foliage_liana_alt"] = _make_foliage_mat(hj_dir, hj_fams, "hang1", mr_dir, mr_fams, Vector3(0.088, 0.21, 0.052), false, 0.36)
 	mats["moss_cushion"]      = _make_world_pbr(mr_dir, mr_fams, "leafy", Vector2(2.4, 2.4), Vector3(0.085, 0.20, 0.052), false, 0.0, 0.95, 0.16)
 	mats["bracket_fungus"]    = _make_world_pbr(hj_dir, hj_fams, "fungus", Vector2(1.2, 1.2), Vector3(0.46, 0.28, 0.18), false, 0.0, 0.95, 0.14)
+	_rain_ripple_mat          = _make_rain_ripple_mat()
+	mats["rain_ripple_surface"] = _rain_ripple_mat
+	_build_decal_stain_textures()
 
 	# 4. Tribal Trademark Accents, Woven Tapestries & Banners (`LORE.md §6.6`)
 	mats["gilt_bronze"]           = _make_world_pbr(ls_dir, ls_fams, "gilt",    Vector2(1.20, 1.20), Vector3(1.04, 0.84, 0.40), false, 0.88, 0.95, 0.04)
@@ -1382,3 +1387,129 @@ func get_tlaai_plaque_mat(tlaai_text: String, style_scheme: String = "quetzal") 
 	m.roughness = 0.85
 	_plaque_cache[ckey] = m
 	return m
+
+
+func set_rain_intensity(rain_k: float) -> void:
+	if _rain_ripple_mat != null:
+		_rain_ripple_mat.set_shader_parameter("rain_intensity", clampf(rain_k, 0.0, 1.0))
+
+
+func _make_rain_ripple_mat() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform float rain_intensity = 0.0;
+varying vec3 v_wp;
+
+float drop_ring(vec2 p, float t, float seed) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p) - 0.5;
+	float h1 = fract(sin(dot(cell + seed, vec2(127.1, 311.7))) * 43758.5453);
+	float h2 = fract(sin(dot(cell + seed, vec2(269.5, 183.3))) * 43758.5453);
+	vec2 jitter = (vec2(h1, h2) - 0.5) * 0.52;
+	float life = fract(t * (0.85 + 0.45 * h1) + h2 * 7.13);
+	float rad = life * 0.44;
+	float d = length(f - jitter);
+	float ring = exp(-abs(d - rad) * 34.0) * (1.0 - life) * (1.0 - life);
+	return ring;
+}
+
+void vertex() {
+	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	if (rain_intensity <= 0.015) {
+		discard;
+	}
+	float e_fade = smoothstep(0.50, 0.34, length(UV - vec2(0.5)));
+	vec2 p = v_wp.xz * 1.65;
+	float r0 = drop_ring(p, TIME * 1.45, 0.0);
+	float r1 = drop_ring(p * 1.37 + vec2(3.7, 1.9), TIME * 1.62, 17.3);
+	float r2 = drop_ring(p * 0.83 - vec2(2.1, 5.4), TIME * 1.28, 41.9);
+	float rings = clamp((r0 + r1 + r2) * rain_intensity, 0.0, 1.5);
+
+	float eps = 0.035;
+	float rx = drop_ring(p + vec2(eps, 0.0), TIME * 1.45, 0.0) - r0;
+	float rz = drop_ring(p + vec2(0.0, eps), TIME * 1.45, 0.0) - r0;
+	vec3 nrm = normalize(vec3(-rx * 6.0 * rain_intensity, -rz * 6.0 * rain_intensity, 1.0));
+
+	float puddle_mask = smoothstep(0.28, 0.72, 0.5 + 0.5 * sin(v_wp.x * 0.42 + cos(v_wp.z * 0.37) * 2.1));
+	ALBEDO = mix(vec3(0.06, 0.08, 0.09), vec3(0.76, 0.84, 0.90), clamp(rings * 0.85, 0.0, 1.0));
+	ALPHA = clamp((puddle_mask * 0.24 * rain_intensity + rings * 0.62) * e_fade, 0.0, 0.82);
+	ROUGHNESS = mix(0.05, 0.28, clamp(rings, 0.0, 1.0));
+	SPECULAR = 0.88;
+	METALLIC = 0.12;
+	NORMAL_MAP = nrm * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.85;
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.render_priority = 2
+	return sm
+
+
+func _build_decal_stain_textures() -> void:
+	# Bake 5 crisp 128x128 RGBA + Normal + ORM Decal textures (muddy Beast convoy ruts, damp moss drips,
+	# Silk Loft prism-dye spills, Yuni Geomancer crude-oil stains, and Moot campfire char/ash rings)
+	var kinds: Array[String] = ["mud_ruts", "wet_moss", "dye_spill", "crude_oil", "char_ash"]
+	var sz: int = 128
+	for kind: String in kinds:
+		var alb := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+		var orm := Image.create(sz, sz, false, Image.FORMAT_RGBA8) # R=AO, G=Roughness, B=Metallic
+		for py: int in range(sz):
+			var v: float = (float(py) / float(sz - 1)) * 2.0 - 1.0
+			for px: int in range(sz):
+				var u: float = (float(px) / float(sz - 1)) * 2.0 - 1.0
+				var rad: float = sqrt(u * u + v * v)
+				var edge_fade: float = clampf(1.0 - smoothstep(0.58, 0.98, rad), 0.0, 1.0)
+				var n1: float = 0.5 + 0.5 * sin(u * 9.5 + cos(v * 8.2) * 2.4)
+				var n2: float = 0.5 + 0.5 * cos(v * 15.0 - sin(u * 13.0) * 1.9)
+				var col := Color(0.1, 0.1, 0.1, 0.0)
+				var ao_v: float = 0.72
+				var rgh_v: float = 0.65
+				var met_v: float = 0.0
+				match kind:
+					"mud_ruts":
+						var rut_l: float = exp(-pow((u + 0.36 + 0.05 * sin(v * 5.0)) / 0.17, 2.0))
+						var rut_r: float = exp(-pow((u - 0.36 + 0.05 * cos(v * 5.0)) / 0.17, 2.0))
+						var end_f: float = clampf(1.0 - smoothstep(0.65, 0.98, absf(v)), 0.0, 1.0)
+						var a_m: float = clampf((maxf(rut_l, rut_r) * 0.92 + n1 * n2 * 0.35 * edge_fade) * end_f, 0.0, 0.88)
+						col = Color(0.11, 0.075, 0.042, a_m)
+						ao_v = lerpf(1.0, 0.52, a_m)
+						rgh_v = lerpf(0.78, 0.22, maxf(rut_l, rut_r))
+					"wet_moss":
+						var blotch: float = clampf((n1 * 0.65 + n2 * 0.45 - 0.22) * edge_fade, 0.0, 0.82)
+						col = Color(0.055 + 0.04 * n2, 0.155 + 0.07 * n1, 0.045, blotch)
+						ao_v = lerpf(1.0, 0.58, blotch)
+						rgh_v = 0.38
+					"dye_spill":
+						var splat: float = clampf(smoothstep(0.32, 0.75, edge_fade * (0.55 + 0.45 * sin(atan2(v, u) * 6.0 + n1 * 3.0))), 0.0, 0.86)
+						var hue_t: float = clampf(u * 0.5 + 0.5, 0.0, 1.0)
+						var c_dye := Color(0.12, 0.56, 0.64).lerp(Color(0.68, 0.14, 0.38), hue_t)
+						col = Color(c_dye.r, c_dye.g, c_dye.b, splat)
+						rgh_v = 0.26
+					"crude_oil":
+						var pool: float = clampf(smoothstep(0.28, 0.72, edge_fade * (0.62 + 0.38 * n1)), 0.0, 0.94)
+						col = Color(0.018, 0.020, 0.024, pool)
+						ao_v = lerpf(1.0, 0.35, pool)
+						rgh_v = 0.06
+						met_v = 0.25
+					"char_ash":
+						var soot: float = clampf(edge_fade * (0.72 + 0.28 * n2), 0.0, 0.92)
+						var ash_ring: float = exp(-pow((rad - 0.46) / 0.14, 2.0))
+						var base_s := Color(0.03, 0.028, 0.026).lerp(Color(0.28, 0.26, 0.24), ash_ring * 0.65)
+						col = Color(base_s.r, base_s.g, base_s.b, soot)
+						ao_v = 0.45
+						rgh_v = 0.94
+				alb.set_pixel(px, py, col)
+				orm.set_pixel(px, py, Color(ao_v, rgh_v, met_v, col.a))
+		alb.generate_mipmaps()
+		orm.generate_mipmaps()
+		decal_tex[kind] = {
+			"albedo": ImageTexture.create_from_image(alb),
+			"orm": ImageTexture.create_from_image(orm),
+		}

@@ -31,7 +31,13 @@ const SPECIES_HAB := [
 ]
 
 var _near_h: PackedFloat32Array = PackedFloat32Array()
+var river_mat: ShaderMaterial = null
 var ferry_raft_node: AnimatableBody3D = null
+
+
+func set_rain_intensity(rain_k: float) -> void:
+	if river_mat != null:
+		river_mat.set_shader_parameter("rain_intensity", clampf(rain_k, 0.0, 1.0))
 var _ferry_a: Vector3 = Vector3.ZERO
 var _ferry_b: Vector3 = Vector3.ZERO
 var _ferry_t: float = 0.0
@@ -179,6 +185,13 @@ static func road_and_yard_mask(layout: MavsRefugeLayout, x: float, z: float) -> 
 			var wx_e: float = 1.0 - MavsRefugeLayout.smooth01(he.x - 4.0, he.x + 3.0, dx_e)
 			var wz_e: float = 1.0 - MavsRefugeLayout.smooth01(he.y - 4.0, he.y + 3.0, dz_e)
 			w = maxf(w, wx_e * wz_e * 0.92)
+	var nc_g: Dictionary = layout.nomad_campground
+	if not nc_g.is_empty():
+		var ncp: Vector3 = nc_g["pos"]
+		var d_nc: float = Vector2(x - ncp.x, z - ncp.z).length()
+		var nr_nc: float = float(nc_g.get("radius", 46.0))
+		if d_nc < nr_nc + 6.0:
+			w = maxf(w, (1.0 - MavsRefugeLayout.smooth01(nr_nc * 0.45, nr_nc + 4.0, d_nc)) * 0.86)
 	return clampf(w, 0.0, 1.0)
 
 
@@ -378,8 +391,20 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float rain_intensity = 0.0;
 
 varying vec3 v_wp;
+
+float river_drop_ring(vec2 p, float t, float seed) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p) - 0.5;
+	float h1 = fract(sin(dot(cell + seed, vec2(127.1, 311.7))) * 43758.5453);
+	float h2 = fract(sin(dot(cell + seed, vec2(269.5, 183.3))) * 43758.5453);
+	vec2 jitter = (vec2(h1, h2) - 0.5) * 0.52;
+	float life = fract(t * (0.95 + 0.45 * h1) + h2 * 7.13);
+	float rad = life * 0.45;
+	return exp(-abs(length(f - jitter) - rad) * 32.0) * (1.0 - life) * (1.0 - life);
+}
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -394,7 +419,20 @@ void fragment() {
 	vec2 uv_b = v_wp.xz / 4.2 + vec2(-TIME * 0.062, -TIME * 0.024);
 	vec3 na = texture(nrm_tex, uv_a).rgb * 2.0 - 1.0;
 	vec3 nb = texture(nrm_tex, uv_b).rgb * 2.0 - 1.0;
-	vec3 n_rip = normalize(vec3((na.xy + nb.xy * 0.75) * 0.42, 1.0));
+	float rain_rings = 0.0;
+	vec2 rain_grad = vec2(0.0);
+	if (rain_intensity > 0.02) {
+		vec2 rp = v_wp.xz * 1.45;
+		float rr0 = river_drop_ring(rp, TIME * 1.55, 0.0);
+		float rr1 = river_drop_ring(rp * 1.33 + vec2(4.1, 2.3), TIME * 1.72, 19.7);
+		rain_rings = (rr0 + rr1) * rain_intensity;
+		float r_eps = 0.04;
+		rain_grad = vec2(
+			river_drop_ring(rp + vec2(r_eps, 0.0), TIME * 1.55, 0.0) - rr0,
+			river_drop_ring(rp + vec2(0.0, r_eps), TIME * 1.55, 0.0) - rr0
+		) * 4.5 * rain_intensity;
+	}
+	vec3 n_rip = normalize(vec3((na.xy + nb.xy * 0.75) * 0.42 - rain_grad, 1.0));
 
 	float raw_d = texture(depth_tex, SCREEN_UV).r;
 	vec4 upos = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
@@ -418,7 +456,7 @@ void fragment() {
 	float fres = pow(clamp(1.0 - dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
 	vec3 sky_tint = vec3(0.14, 0.22, 0.20) * fres;
 
-	ALBEDO = mix(body_col + sky_tint * 0.45, vec3(0.78, 0.84, 0.80), shore_foam);
+	ALBEDO = mix(body_col + sky_tint * 0.45, vec3(0.78, 0.84, 0.80), clamp(shore_foam + rain_rings * 0.38, 0.0, 1.0));
 	ROUGHNESS = mix(0.055, 0.65, shore_foam);
 	SPECULAR = 0.68;
 	METALLIC = 0.08 * (1.0 - shore_foam);
@@ -428,6 +466,7 @@ void fragment() {
 """
 	var r_mat := ShaderMaterial.new()
 	r_mat.shader = r_sh
+	river_mat = r_mat
 	var mr_dir_w: String = str(mat_lib.mats.get("_mr_dir", ""))
 	var mr_fams_w: Dictionary = mat_lib.mats.get("_mr_fams", {}) as Dictionary
 	var rock_f: Dictionary = (mr_fams_w.get("rock", {}) as Dictionary).get("files", {}) as Dictionary
@@ -2179,6 +2218,11 @@ static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_
 		var gp: Vector3 = ge["pos"]
 		var he: Vector2 = ge["half_extents"]
 		if absf(x - gp.x) < he.x + 6.0 + pad_extra and absf(z - gp.z) < he.y + 6.0 + pad_extra:
+			return true
+	var nc_ex: Dictionary = layout.nomad_campground
+	if not nc_ex.is_empty():
+		var ncp2: Vector3 = nc_ex["pos"]
+		if Vector2(x - ncp2.x, z - ncp2.z).length() < float(nc_ex.get("radius", 46.0)) + 4.0 + pad_extra:
 			return true
 	return false
 

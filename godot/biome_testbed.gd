@@ -18,6 +18,7 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const GrassScript := preload("res://krator/biome_testbed_grass.gd")
 const UnderstoryScript := preload("res://krator/biome_testbed_understory.gd")
 const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
+const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -38,6 +39,7 @@ var sampler: RefCounted = null
 var grass_pass: Node3D = null
 var understory_pass: Node3D = null
 var landform_pass: Node3D = null
+var micro_fauna_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -48,6 +50,7 @@ var grass_visible := true
 var cohorts_visible := true
 var understory_visible := true
 var landforms_visible := true
+var micro_fauna_visible := true
 var sdfgi_on := false
 var clock_rate := 0.0
 
@@ -275,6 +278,10 @@ func _setup_passes() -> void:
 	grass_pass.name = "GrassPass"
 	add_child(grass_pass)
 
+	micro_fauna_pass = MicroFaunaScript.new()
+	micro_fauna_pass.name = "MicroFaunaPass"
+	add_child(micro_fauna_pass)
+
 
 func _setup_ui() -> void:
 	host_ui = KratorHostUI.new()
@@ -363,6 +370,7 @@ func _setup_ui() -> void:
 		["cohorts", "5-Stage Trees", "Toggle seedling/sapling/juvenile/mature/veteran tree growth cohorts"],
 		["understory", "Understory", "Toggle multi-tier ferns, shrubs, bamboo, cushions & nurse logs"],
 		["landforms", "Landforms", "Toggle geological rock outcrops, hoodoos, columns, seracs & boulders"],
+		["microfauna", "Micro-Fauna", "Toggle ambient butterflies, dragonflies, fireflies & sky-rays"],
 	]:
 		var pk := str(pdef[0])
 		var pb := KratorHostUI._make_btn(str(pdef[1]), str(pdef[2]), true)
@@ -528,10 +536,13 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		tgt_v.y = eye_v.y - 3.2
 	_pose_camera_and_walker(eye_v, tgt_v, false)
 
-	# 7. Bind all 3 look-dev enhancement passes synchronously
+	# 7. Bind all look-dev enhancement passes synchronously
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
+	if micro_fauna_pass != null:
+		micro_fauna_pass.call("setup_for_biome_station", current_biome_id, sampler)
+		micro_fauna_pass.visible = micro_fauna_visible
 
 	# 8. Refresh HostUI POIs, Minimap & Summary
 	_refresh_station_ui(station_center)
@@ -1796,6 +1807,10 @@ func _toggle_pass(pk: String, on: bool) -> void:
 	elif pk == "landforms":
 		landforms_visible = on
 		landform_pass.visible = on
+	elif pk == "microfauna":
+		micro_fauna_visible = on
+		if micro_fauna_pass != null:
+			micro_fauna_pass.visible = on
 
 
 func _apply_exported_flora_visibility() -> void:
@@ -2161,6 +2176,9 @@ func _apply_batch_job(job: Dictionary) -> void:
 func _process(dt: float) -> void:
 	_atm_clock += dt
 	RenderingServer.global_shader_parameter_set("atm_time", _atm_clock)
+	if micro_fauna_pass != null and sky != null and sky.sun != null:
+		var sun_alt_bt: float = asin(clampf(sky.sun.global_transform.basis.z.y, -1.0, 1.0))
+		micro_fauna_pass.call("update_time_of_day", sun_alt_bt, 0.0, 0.0)
 
 	if host_ui != null and cam != null and sampler != null:
 		var btitle := "%s — %s" % [str(current_biome_rec.get("name", current_biome_id)), str(current_station_rec.get("name", current_station_id))]

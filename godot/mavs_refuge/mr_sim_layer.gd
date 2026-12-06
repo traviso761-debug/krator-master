@@ -16,10 +16,11 @@ const WALK_M_MIN: float = 74.0
 const CONVOY_M_MIN: float = 48.0
 const CONVOY_HEADWAY_M: float = 6.8 # >= 4.8 m sequential headway (`pitfalls.md §19`)
 const EMBODY_RADIUS: float = 58.0
-const EMBODY_INTERVAL: float = 0.45
+const EMBODY_RELEASE_RADIUS: float = 78.0
+const EMBODY_INTERVAL: float = 0.65
 
-const POOL_NAMED: int = 36
-const POOL_CITIZENS: int = 18 # 54 total pooled KCharFigure slots with mid/far/shared-pose LOD!
+const POOL_NAMED: int = 42
+const POOL_CITIZENS: int = 18 # 60 total pooled KCharFigure slots with sticky hysteresis & mid/far/shared-pose LOD!
 
 const GOODS: Array[String] = [
 	"grain", "dried_fish", "roasted_meat", "glow_fungus", "fungus_ale",
@@ -392,6 +393,45 @@ func _populate_named_and_citizens() -> void:
 	var cr_p: Dictionary = layout.crown_plat
 	var tiers_craft: Array[String] = ["trade", "amazon", "stalker", "peasant", "lancer"]
 	var idx_fill: int = 0
+	if not layout.nomad_campground.is_empty():
+		var nc_d: Dictionary = layout.nomad_campground
+		var ep_d: Vector3 = nc_d["envoy_pos"]
+		var nc_c: Vector3 = nc_d["pos"]
+		named_defs.append({
+			"id": "named_moot_herald",
+			"name": "Moot-Herald Nda-Khaan Tł'aai",
+			"people": "beast_riders",
+			"tier": "noble",
+			"body": "mpfb_female",
+			"pos": ep_d + Vector3(0.0, 0.0, 4.2),
+			"yaw": atan2(nc_c.x - ep_d.x, nc_c.z - (ep_d.z + 4.2)),
+			"barter_good": "cured_hides",
+			"lines": [
+				"Welcome to Maab-Nda Khaan-Kamp, the Confederacy's Truce & Caravan Moot Grounds.",
+				"Press [N] or [E] at the Envoy Pavilion to broker safe-conduct compacts, host a Moot Feast, or trade caravan lots.",
+			],
+		})
+		var nc_pads_arr: Array = nc_d.get("pads", [])
+		var envoy_peoples: Array[String] = ["beast_riders", "beast_riders", "beast_riders", "izani", "geomancers"]
+		var envoy_tiers: Array[String] = ["lancer", "trade", "stalker", "noble", "geo_13_bamboo_surveyor"]
+		for pi_e: int in range(mini(5, nc_pads_arr.size())):
+			var pd_e: Dictionary = nc_pads_arr[pi_e]
+			var pp_e: Vector3 = pd_e["pos"]
+			named_defs.append({
+				"id": "named_nomad_envoy_%d" % pi_e,
+				"name": "Nomad Caravan Envoy #%d" % (pi_e + 1),
+				"people": envoy_peoples[pi_e % envoy_peoples.size()],
+				"tier": envoy_tiers[pi_e % envoy_tiers.size()],
+				"body": "mpfb_male" if pi_e % 2 == 0 else "mpfb_female",
+				"pos": pp_e + Vector3(0.0, 0.0, 3.2),
+				"yaw": float(pd_e["yaw"]),
+				"barter_good": "iron_scrap" if pi_e == 1 else "grain",
+				"lines": [
+					"Our pack-beasts marched up the Béesh Baatar gorge to barter under the Quetzal Truce-Totem.",
+					"Open the Moot Broker [N] to trade wholesale caravan loads or seal a grazing compact.",
+				],
+			})
+
 	while named_defs.size() < POOL_NAMED:
 		var st_m: Dictionary = interiors.market_stalls[(idx_fill * 7) % maxi(1, interiors.market_stalls.size())]
 		var sp_m: Vector3 = (st_m["pos"] as Vector3) - Vector3(cos(float(st_m["yaw"])), 0.0, sin(float(st_m["yaw"]))) * 1.35
@@ -816,8 +856,8 @@ func _tick_slice(dt_m: float) -> void:
 				money["citizens"] = float(money["citizens"]) - fee_t
 				money["treasury"] = float(money["treasury"]) + fee_t
 
-	# 5. Update Citizen & Named NPC Schedules (`0` off-bed sleepers!)
-	_update_citizen_poses_for_hour(hr)
+	# 5. Update Citizen & Named NPC Schedules (`0` off-bed sleepers, smooth walking between deck stations!)
+	_update_citizen_poses_for_hour(hr, dt_m)
 	off_bed_sleepers()
 
 
@@ -910,7 +950,7 @@ func _internal_restock_market_stall(good: String, amount_kg: float) -> void:
 					return
 
 
-func _update_citizen_poses_for_hour(hr: float) -> void:
+func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	for nd: Dictionary in named_npcs:
 		var asleep_n: bool = (hr >= 23.0 or hr < 5.2)
 		if asleep_n:
@@ -924,6 +964,7 @@ func _update_citizen_poses_for_hour(hr: float) -> void:
 			nd["yaw"] = float(nd["duty_yaw"])
 			nd["outdoor"] = true
 
+	var max_step: float = WALK_M_MIN * dt_m if dt_m > 0.0 else 1e9
 	for c: Dictionary in citizens:
 		var sh: int = int(c["shift"])
 		var asleep: bool = false
@@ -940,15 +981,27 @@ func _update_citizen_poses_for_hour(hr: float) -> void:
 			c["yaw"] = float(c["bed_yaw"])
 			c["moving"] = false
 			c["outdoor"] = false
-		elif (hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.0 and hr < 13.5):
-			c["act"] = "SOCIALIZE"
-			c["pos"] = c["social_pos"]
-			c["moving"] = false
-			c["outdoor"] = true
 		else:
-			c["act"] = "WORK"
-			c["pos"] = c["work_pos"]
-			c["moving"] = false
+			var want_soc: bool = (hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.0 and hr < 13.5)
+			c["act"] = "SOCIALIZE" if want_soc else "WORK"
+			var tgt: Vector3 = (c["social_pos"] if want_soc else c["work_pos"]) as Vector3
+			# If waking from indoor sleep, emerge directly at deck station; otherwise walk smoothly on same elevation!
+			if not bool(c["outdoor"]) or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+				c["pos"] = tgt
+				c["moving"] = false
+			else:
+				var cur_p: Vector3 = c["pos"]
+				var d_to: float = cur_p.distance_to(tgt)
+				if d_to > 0.25:
+					var next_p: Vector3 = cur_p.move_toward(tgt, max_step)
+					var dv: Vector3 = next_p - cur_p
+					if Vector2(dv.x, dv.z).length_squared() > 1e-5:
+						c["yaw"] = atan2(dv.x, dv.z)
+					c["pos"] = next_p
+					c["moving"] = next_p.distance_to(tgt) > 0.15
+				else:
+					c["pos"] = tgt
+					c["moving"] = false
 			c["outdoor"] = true
 
 
@@ -1049,42 +1102,65 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 	if crowd == null:
 		return
 	var npcs_arr: Array = crowd.npcs
-	if npcs_arr.is_empty():
-		return
+	var slot_cap: int = maxi(npcs_arr.size(), POOL_NAMED + POOL_CITIZENS)
 
 	if reassign:
-		_slot_bindings.clear()
-		# 1. Bind persistent named NPCs (`0 .. POOL_NAMED-1`) whenever awake & within cull horizon
+		# 1. Persistent named NPCs (`0 .. POOL_NAMED-1`): fixed 1:1 identity -> slot index (never swaps outfits!)
 		for ni: int in range(mini(named_npcs.size(), POOL_NAMED)):
-			if ni >= npcs_arr.size():
+			if ni >= slot_cap:
 				break
 			var nd: Dictionary = named_npcs[ni]
-			if bool(nd["outdoor"]) and (nd["pos"] as Vector3).distance_to(viewer_pos) < 82.0:
+			if bool(nd["outdoor"]) and (nd["pos"] as Vector3).distance_to(viewer_pos) < 84.0:
 				_slot_bindings[ni] = nd
+			else:
+				_slot_bindings.erase(ni)
 
-		# 2. Gather nearest awake Canopy Porters + Citizens within `EMBODY_RADIUS` for dynamic slots!
-		var cands: Array = []
-		for pt: Dictionary in canopy_porters:
-			var d_p: float = (pt["pos"] as Vector3).distance_to(viewer_pos)
-			if d_p < EMBODY_RADIUS:
-				cands.append([d_p, pt, true])
-		# Stride-scan citizens around viewer for ultra-low `< 0.15 ms` CPU cost!
-		for ci: int in range(0, citizens.size(), 4):
-			var c: Dictionary = citizens[ci]
-			if not bool(c["outdoor"]):
-				continue
-			var d_c: float = (c["pos"] as Vector3).distance_to(viewer_pos)
-			if d_c < EMBODY_RADIUS:
-				cands.append([d_c, c, false])
-		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		# 2. Sticky Hysteresis Dynamic Pool (`POOL_NAMED .. slot_cap-1`):
+		# Keep existing citizen/porter locked to its current `KCharFigure` slot until out of `EMBODY_RELEASE_RADIUS`
+		# or indoors, completely preventing outfit/position thrashing when porters walk past market shoppers!
+		var bound_ids: Dictionary = {}
+		var free_slots: Array[int] = []
+		for si_prev: int in range(POOL_NAMED, slot_cap):
+			if _slot_bindings.has(si_prev):
+				var prev_b: Dictionary = _slot_bindings[si_prev]
+				var prev_src: Dictionary = prev_b["src"]
+				var prev_porter: bool = bool(prev_b["porter"])
+				var still_awake: bool = prev_porter or bool(prev_src.get("outdoor", false))
+				var d_prev: float = (prev_src["pos"] as Vector3).distance_to(viewer_pos)
+				if still_awake and d_prev < EMBODY_RELEASE_RADIUS:
+					bound_ids[str(prev_src["id"])] = true
+					continue
+				_slot_bindings.erase(si_prev)
+			free_slots.append(si_prev)
 
-		var cand_i: int = 0
-		for si: int in range(POOL_NAMED, npcs_arr.size()):
-			if cand_i >= cands.size():
-				break
-			var pick: Array = cands[cand_i]
-			cand_i += 1
-			_slot_bindings[si] = {"src": pick[1], "porter": bool(pick[2])}
+		if not free_slots.is_empty():
+			var cands: Array = []
+			for pt: Dictionary in canopy_porters:
+				var pid_s: String = str(pt["id"])
+				if bound_ids.has(pid_s):
+					continue
+				var d_p: float = (pt["pos"] as Vector3).distance_to(viewer_pos)
+				if d_p < EMBODY_RADIUS:
+					cands.append([d_p, pt, true])
+			for ci: int in range(0, citizens.size(), 4):
+				var c: Dictionary = citizens[ci]
+				if not bool(c["outdoor"]):
+					continue
+				var cid_s: String = str(c["id"])
+				if bound_ids.has(cid_s):
+					continue
+				var d_c: float = (c["pos"] as Vector3).distance_to(viewer_pos)
+				if d_c < EMBODY_RADIUS:
+					cands.append([d_c, c, false])
+			cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+
+			var cand_i: int = 0
+			for si_free: int in free_slots:
+				if cand_i >= cands.size():
+					break
+				var pick: Array = cands[cand_i]
+				cand_i += 1
+				_slot_bindings[si_free] = {"src": pick[1], "porter": bool(pick[2])}
 
 	for si_k: Variant in _slot_bindings.keys():
 		var si2: int = int(si_k)
@@ -1096,7 +1172,7 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["exact_y"] = true
 			e["world_pos"] = nd2["pos"] as Vector3
 			e["yaw"] = float(nd2["yaw"])
-			e["moving"] = false
+			e["moving"] = bool(nd2.get("moving", false))
 			e["idle_clip"] = "talk_open" if si2 == 0 else "idle"
 		else:
 			var binfo: Dictionary = _slot_bindings[si2]
@@ -1105,10 +1181,11 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["exact_y"] = true
 			e["world_pos"] = src["pos"] as Vector3
 			e["yaw"] = float(src["yaw"])
-			e["moving"] = is_p
+			e["moving"] = is_p or bool(src.get("moving", false))
 			e["idle_clip"] = "idle"
 
-	crowd.step_external_pool(dt, viewer_pos, _slot_bindings)
+	if not npcs_arr.is_empty():
+		crowd.step_external_pool(dt, viewer_pos, _slot_bindings)
 
 
 # ---------------------------------------------------------------------------

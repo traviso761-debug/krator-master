@@ -15,6 +15,7 @@ const LoadScreen := preload("res://krator/load_screen.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
+const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 
 const LOAD_STEPS := [
 	["layout", "Hydrology, hypertree boughs and the 3D navigation graph", 1.2],
@@ -39,8 +40,10 @@ var interiors: MavsRefugeInteriors = null
 var terrain_trees: MavsRefugeTerrainTrees = null
 var arch_builder: MavsRefugeArchBuilder = null
 var fauna_stations: MavsRefugeFaunaStations = null
+var micro_fauna: Node3D = null
 var sim_layer: MavsRefugeSimLayer = null
 var party_mode: MavsRefugePartyMode = null
+var nomad_camp: MavsRefugeNomadCamp = null
 
 # Scene roots
 var sky: Node3D = null
@@ -82,12 +85,19 @@ var weather_mode: String = "clear" # "clear", "rain", "mist", "storm"
 var flora_visible: bool = true
 var buildings_visible: bool = true
 var sdfgi_on: bool = false
+var godrays_on: bool = true
 
 var yaw: float = -0.58
 var pitch: float = -0.22
 var tp_dist: float = 5.6
 var _vel_y: float = 0.0
-var _dragging_look: bool = false
+var _rmb_down: bool = false
+var _lmb_down: bool = false
+var _lmb_dragged: bool = false
+var _lmb_press_pos: Vector2 = Vector2.ZERO
+var _mmb_down: bool = false
+var _mouse_captured_for_drag: bool = false
+var _drag_saved_mouse_pos: Vector2 = Vector2.ZERO
 var _atm_clock: float = 0.0
 var _slow_tick_acc: float = 99.0
 var _eclipse_factor: float = 0.0
@@ -189,6 +199,10 @@ func _load_step(id: String) -> void:
 		"fauna":
 			fauna_stations = MavsRefugeFaunaStations.new()
 			fauna_stations.build_all(layout, fauna_root, stations_root)
+			micro_fauna = MicroFaunaScript.new()
+			micro_fauna.name = "HyperjungleMicroFauna"
+			fauna_root.add_child(micro_fauna)
+			micro_fauna.call("setup_hyperjungle_valley", layout)
 		"sim":
 			sim_layer = MavsRefugeSimLayer.new()
 			sim_layer.name = "MavsRefugeSimLayer"
@@ -201,6 +215,10 @@ func _load_step(id: String) -> void:
 			party_Mode_bind_terrain()
 			party_root.add_child(party_mode)
 			party_mode.setup_all(layout, sim_layer, fauna_stations)
+			nomad_camp = MavsRefugeNomadCamp.new()
+			nomad_camp.name = "NomadicMootCampground"
+			outskirts_root.add_child(nomad_camp)
+			nomad_camp.setup_all(layout, mat_lib, interiors, fauna_stations, sim_layer, party_mode, _cli_hide_ui or DisplayServer.get_name() == "headless")
 		"walker_ui":
 			_setup_walker_and_camera()
 			_setup_weather()
@@ -279,11 +297,25 @@ func _setup_sky() -> void:
 		env.glow_enabled = true
 		env.glow_intensity = 0.30
 		env.glow_bloom = 0.04
+		# Crepuscular Volumetric Sun-Shafts (`God-Rays`) slicing through emergent hypertree boughs & Crown clerestory slots!
+		env.volumetric_fog_enabled = godrays_on
+		env.volumetric_fog_density = 0.0044
+		env.volumetric_fog_albedo = Color(0.86, 0.90, 0.80)
+		env.volumetric_fog_anisotropy = 0.72
+		env.volumetric_fog_length = 380.0
+		env.volumetric_fog_detail_spread = 1.85
+		env.volumetric_fog_ambient_inject = 0.16
+		env.volumetric_fog_sky_affect = 0.18
+		env.volumetric_fog_temporal_reprojection_enabled = true
+		env.volumetric_fog_temporal_reprojection_amount = 0.88
 	if sky.sun != null:
 		sky.sun.light_cull_mask = 1 # Isolate `layers = 2` indoor props from sunlight roof-leak!
-		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		sky.sun.directional_shadow_split_1 = 0.24
-		sky.sun.directional_shadow_max_distance = 135.0
+		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sky.sun.directional_shadow_split_1 = 0.08
+		sky.sun.directional_shadow_split_2 = 0.22
+		sky.sun.directional_shadow_split_3 = 0.48
+		sky.sun.directional_shadow_blend_splits = true
+		sky.sun.directional_shadow_max_distance = 225.0
 		sky.sun.shadow_bias = 0.032
 	if sky.shine != null:
 		sky.shine.light_cull_mask = 1
@@ -342,8 +374,24 @@ func _sync_sky_and_eclipse() -> void:
 	if sky.env != null and _eclipse_factor <= 0.01:
 		# Prevent milky mid-ground washout while keeping warm golden-emerald hyperjungle horizon mist
 		sky.env.fog_density = minf(sky.env.fog_density, 0.00024)
+	if sky.env != null:
+		sky.env.volumetric_fog_enabled = godrays_on
+		var v_dens: float = 0.0044
+		match weather_mode:
+			"clear": v_dens = 0.0030
+			"rain":  v_dens = 0.0068
+			"storm": v_dens = 0.0092
+			"mist", "fog": v_dens = 0.0085
+			_: v_dens = 0.0044
+		sky.env.volumetric_fog_density = v_dens * lerpf(1.0, 0.55, _eclipse_factor)
+		var gold_k: float = clampf(1.0 - smoothstep(0.08, 0.52, maxf(0.0, sa)), 0.0, 1.0)
+		var base_va := Color(0.86, 0.90, 0.80).lerp(Color(1.0, 0.80, 0.52), gold_k * 0.65)
+		sky.env.volumetric_fog_albedo = base_va.lerp(Color(0.16, 0.36, 0.42), _eclipse_factor * 0.80)
 	if mat_lib != null:
 		mat_lib.update_time_of_day(sa, _eclipse_factor, lighting_mode == "off", sdir_w)
+	if micro_fauna != null:
+		var r_k: float = 0.85 if weather_mode == "rain" else (1.0 if weather_mode == "storm" else 0.0)
+		micro_fauna.call("update_time_of_day", sa, _eclipse_factor, r_k)
 	if _spore_mat != null:
 		var night_sp: float = maxf(clampf((0.18 - sa) / 0.30, 0.0, 1.0), _eclipse_factor)
 		var day_c := Color(1.0, 0.88, 0.56, 0.36)
@@ -418,6 +466,7 @@ func _setup_weather() -> void:
 	pm.initial_velocity_max = 56.0
 	pm.gravity = Vector3.ZERO
 	pm.particle_flag_align_y = true
+	pm.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
 	rain_particles.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2(0.055, 2.6)
@@ -470,15 +519,18 @@ func _setup_weather() -> void:
 
 func set_weather_mode(mode_s: String) -> void:
 	weather_mode = mode_s.to_lower()
+	var rain_k: float = 0.0
 	match weather_mode:
 		"rain":
 			sky.weather = {"cover": 0.78, "grey": 0.52, "fog": 1.35, "wet": 0.85}
+			rain_k = 0.80
 			if rain_particles != null:
 				rain_particles.emitting = true
 				rain_particles.amount_ratio = 0.75
 			KratorWeather.apply({"wet": 0.85})
 		"storm":
 			sky.weather = {"cover": 0.94, "grey": 0.85, "fog": 1.95, "wet": 1.0}
+			rain_k = 1.0
 			if rain_particles != null:
 				rain_particles.emitting = true
 				rain_particles.amount_ratio = 1.0
@@ -500,6 +552,10 @@ func set_weather_mode(mode_s: String) -> void:
 			if rain_particles != null:
 				rain_particles.emitting = false
 			KratorWeather.apply({"wet": 0.22})
+	if mat_lib != null:
+		mat_lib.set_rain_intensity(rain_k)
+	if terrain_trees != null:
+		terrain_trees.set_rain_intensity(rain_k)
 	_sync_sky_and_eclipse()
 
 
@@ -557,6 +613,15 @@ func _register_pois() -> void:
 			"kind": "place",
 			"eye": cr_c + Vector3(float(cr["rt"]) + 24.0, 9.6, 24.0),
 			"target": cr_c + Vector3(float(cr["rt"]) + 10.0, 6.4, -8.0),
+			"walk": false,
+			"walk_pos": cr_c + Vector3(float(cr["rt"]) + 10.0, 1.05, 10.0),
+		},
+		{
+			"id": "MavsCrownWalk",
+			"label": "[Walk] Mav's Crown Market Deck",
+			"kind": "place_walk",
+			"eye": cr_c + Vector3(float(cr["rt"]) + 10.0, 2.65, 10.0),
+			"target": cr_c + Vector3(float(cr["rt"]) + 4.0, 1.8, -4.0),
 			"walk": true,
 			"walk_pos": cr_c + Vector3(float(cr["rt"]) + 10.0, 1.05, 10.0),
 		},
@@ -574,7 +639,7 @@ func _register_pois() -> void:
 			"kind": "place",
 			"eye": cc_int_eye,
 			"target": cc_int_at,
-			"walk": true,
+			"walk": false,
 			"walk_pos": Vector3(cc_int_eye.x, cc_c.y + 1.05, cc_int_eye.z),
 		},
 		{
@@ -583,7 +648,7 @@ func _register_pois() -> void:
 			"kind": "place",
 			"eye": sl_c + Vector3(float(sl["rt"]) + 24.5, 9.2, 23.5),
 			"target": sl_c + Vector3(float(sl["rt"]) * 0.58, 7.4, 4.5),
-			"walk": true,
+			"walk": false,
 			"walk_pos": sl_c + Vector3(float(sl["rt"]) + 8.5, 1.05, 8.0),
 		},
 		{
@@ -600,7 +665,7 @@ func _register_pois() -> void:
 			"kind": "place",
 			"eye": Vector3(float(lf0["x"]), lf0_y, float(lf0["z"])) + lf0_fwd * 17.5 + lf0_tan * 9.5 + Vector3(0.0, 4.4, 0.0),
 			"target": Vector3(float(lf0["x"]), lf0_y + 3.8, float(lf0["z"])) + lf0_fwd * 3.0,
-			"walk": true,
+			"walk": false,
 			"walk_pos": Vector3(float(lf0["x"]), lf0_y + 1.05, float(lf0["z"])) + lf0_fwd * 15.0,
 		},
 		{
@@ -617,7 +682,7 @@ func _register_pois() -> void:
 			"kind": "place",
 			"eye": lb_mid + Vector3(44.0, 16.0, 38.0),
 			"target": lb_mid + Vector3(0.0, 1.5, 0.0),
-			"walk": true,
+			"walk": false,
 			"walk_pos": Vector3(lb_n2.x, lb_mid.y + 1.1, lb_n2.y),
 		},
 		{
@@ -634,8 +699,26 @@ func _register_pois() -> void:
 			"kind": "camp",
 			"eye": Vector3(78.0, mount_y + 7.5, 456.0),
 			"target": Vector3(64.0, mount_y + 1.6, 441.0),
-			"walk": true,
+			"walk": false,
 			"walk_pos": Vector3(70.0, mount_y + 1.05, 448.0),
+		},
+		{
+			"id": "NomadMootCampground",
+			"label": "Nomadic Clan-Moot, Caravan Trade & Diplomacy Campground",
+			"kind": "camp",
+			"eye": (layout.nomad_campground["pos"] as Vector3) + Vector3(-34.0, 15.5, 36.0) if not layout.nomad_campground.is_empty() else Vector3(205.0, 18.0, 360.0),
+			"target": (layout.nomad_campground["pos"] as Vector3) + Vector3(2.0, 2.2, -2.0) if not layout.nomad_campground.is_empty() else Vector3(235.0, 2.5, 325.0),
+			"walk": false,
+			"walk_pos": (layout.nomad_campground["pos"] as Vector3) + Vector3(-8.5, 1.05, -7.5) if not layout.nomad_campground.is_empty() else Vector3(228.0, 3.0, 318.0),
+		},
+		{
+			"id": "NomadMootWalk",
+			"label": "[Walk] Nomadic Clan-Moot & Envoy Pavilion",
+			"kind": "place_walk",
+			"eye": (layout.nomad_campground["pos"] as Vector3) + Vector3(-9.5, 2.65, -8.5) if not layout.nomad_campground.is_empty() else Vector3(228.0, 4.6, 318.0),
+			"target": (layout.nomad_campground["pos"] as Vector3) + Vector3(0.0, 1.8, 0.0) if not layout.nomad_campground.is_empty() else Vector3(235.0, 2.0, 325.0),
+			"walk": true,
+			"walk_pos": (layout.nomad_campground["pos"] as Vector3) + Vector3(-8.5, 1.05, -7.5) if not layout.nomad_campground.is_empty() else Vector3(228.0, 3.0, 318.0),
 		},
 	]
 
@@ -644,13 +727,28 @@ func _setup_ui_and_game_mode() -> void:
 	host_ui = KratorHostUI.new()
 	host_ui.name = "HostUI"
 	add_child(host_ui)
-	host_ui.pois = poi_list
-	if host_ui.has_method("rebuild_pois"):
-		host_ui.call("rebuild_pois")
+	host_ui.set_custom_pois(poi_list)
+	if host_ui.case_opt != null and host_ui.case_opt.get_parent() is Control:
+		(host_ui.case_opt.get_parent() as Control).visible = false
+	if host_ui.btn_ride != null:
+		host_ui.btn_ride.visible = false
 
-	host_ui.poi_selected.connect(jump_to_poi_dict)
-	host_ui.walk_toggled.connect(_set_walk_mode)
-	host_ui.first_person_toggled.connect(_set_first_person)
+	host_ui.poi_selected.connect(func(p: Dictionary) -> void:
+		jump_to_poi_dict(p)
+		_release_ui_focus_for_3d()
+	)
+	host_ui.walk_toggled.connect(func(on: bool) -> void:
+		_set_walk_mode(on, true)
+		_release_ui_focus_for_3d()
+	)
+	host_ui.ground_requested.connect(func() -> void:
+		_set_walk_mode(true, true)
+		_release_ui_focus_for_3d()
+	)
+	host_ui.first_person_toggled.connect(func(on: bool) -> void:
+		_set_first_person(on)
+		_release_ui_focus_for_3d()
+	)
 	host_ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
 	host_ui.hour_changed.connect(func(hv: float) -> void:
 		sky.hour = fposmod(hv, 24.0)
@@ -675,6 +773,11 @@ func _setup_ui_and_game_mode() -> void:
 	host_ui.gallery_requested.connect(func() -> void:
 		KratorGalleryNav.return_to_gallery(get_tree())
 	)
+	host_ui.minimap_picked.connect(func(xz: Vector2, _shift: bool, _rec: Dictionary) -> void:
+		var gy_m: float = height_at(xz.x, xz.y)
+		_pose_camera_look(Vector3(xz.x - 42.0, gy_m + 38.0, xz.y + 48.0), Vector3(xz.x, gy_m + 2.0, xz.y))
+	)
+	_populate_minimap()
 	if _cli_hide_ui:
 		host_ui.set_chrome_visible(false)
 
@@ -712,10 +815,23 @@ func _setup_ui_and_game_mode() -> void:
 		game_mode.clock.level_changed.connect(func(_lvl: int, sc: float) -> void: clock_rate = sc)
 
 
-func _set_walk_mode(on: bool) -> void:
+func _find_walkable_surface_under(probe: Vector3) -> Vector3:
+	if get_world_3d() != null:
+		var sp := get_world_3d().direct_space_state
+		var excl := [walker.get_rid()] if walker != null else []
+		var q := PhysicsRayQueryParameters3D.create(probe + Vector3(0.0, 4.0, 0.0), Vector3(probe.x, -450.0, probe.z))
+		q.exclude = excl
+		var hit := sp.intersect_ray(q)
+		if not hit.is_empty():
+			return (hit["position"] as Vector3) + Vector3(0.0, 1.02, 0.0)
+	return Vector3(probe.x, height_at(probe.x, probe.z) + 1.02, probe.z)
+
+
+func _set_walk_mode(on: bool, snap_under_camera: bool = false) -> void:
 	walk_mode = on
 	if walk_mode and walker != null and cam != null:
-		# Place walker smoothly at camera or nearest walkable surface if transitioning from high flight
+		if snap_under_camera:
+			walker.global_position = _find_walkable_surface_under(cam.global_position)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
 	if avatar_rig != null:
@@ -742,10 +858,11 @@ func _pose_camera_look(eye_p: Vector3, target_p: Vector3) -> void:
 func jump_to_poi_dict(poi: Dictionary) -> void:
 	if poi.has("eye") and poi.has("target"):
 		_pose_camera_look(poi["eye"] as Vector3, poi["target"] as Vector3)
-	if bool(poi.get("walk", false)) and poi.has("walk_pos") and _batch_idx < 0 and _shot_path == "":
+	if poi.has("walk_pos") and walker != null:
 		walker.global_position = poi["walk_pos"] as Vector3
 		walker.velocity = Vector3.ZERO
-		_set_walk_mode(true)
+	if bool(poi.get("walk", false)) and _batch_idx < 0 and _shot_path == "":
+		_set_walk_mode(true, not poi.has("walk_pos"))
 
 
 func jump_to_poi_by_name(q: String) -> bool:
@@ -857,8 +974,13 @@ func _process(dt: float) -> void:
 
 	# 3. Step `4,000`-Resident Sim Layer & High Council / Party Layer (mode-invariant!)
 	var cur_sim_min: float = (sky.day * 1440.0 + sky.hour * 60.0) if sky != null else 600.0
+	var prev_sim_min: float = sim_layer.clock_min if sim_layer != null else cur_sim_min
 	if sim_layer != null:
 		sim_layer.step_frame(sim_dt, cur_sim_min, viewer_pos)
+	if nomad_camp != null:
+		var camp_dt_m: float = clampf(cur_sim_min - prev_sim_min, 0.0, 30.0)
+		nomad_camp.step_camp_sim(camp_dt_m)
+		nomad_camp.step_camp_visual(sim_dt, viewer_pos)
 	if party_mode != null:
 		if game_mode != null and game_mode.is_game():
 			party_mode.step(sim_dt, cur_sim_min)
@@ -897,29 +1019,52 @@ func _update_dev_camera(dt: float) -> void:
 			cam.global_position = head_p + back_d * tp_dist
 			cam.rotation = Vector3(pitch, yaw, 0.0)
 	elif _batch_idx < 0 and _shot_path == "" and not _perf_running:
+		var focus_o: Control = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+		if focus_o is LineEdit or focus_o is TextEdit:
+			return
+		# Arrow-key yaw/pitch look so trackpads or keyboard-only navigation rotate the camera smoothly
+		var turn_s: float = 1.65 * dt
+		if Input.is_key_pressed(KEY_LEFT):
+			yaw += turn_s
+		if Input.is_key_pressed(KEY_RIGHT):
+			yaw -= turn_s
+		if Input.is_key_pressed(KEY_UP):
+			pitch = clampf(pitch + turn_s * 0.78, -1.45, 1.45)
+		if Input.is_key_pressed(KEY_DOWN):
+			pitch = clampf(pitch - turn_s * 0.78, -1.45, 1.45)
+
 		var fly := Vector3.ZERO
-		var cb: Basis = cam.global_transform.basis
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		var cb: Basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+		if Input.is_key_pressed(KEY_W):
 			fly += -cb.z
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		if Input.is_key_pressed(KEY_S):
 			fly += cb.z
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		if Input.is_key_pressed(KEY_A):
 			fly += -cb.x
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		if Input.is_key_pressed(KEY_D):
 			fly += cb.x
-		if Input.is_key_pressed(KEY_E):
+		if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE):
 			fly += Vector3.UP
-		if Input.is_key_pressed(KEY_Q):
+		if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_C):
 			fly += Vector3.DOWN
 		if fly.length_squared() > 0.001:
-			var boost: float = 2.8 if Input.is_key_pressed(KEY_SHIFT) else 1.0
-			cam.global_position += fly.normalized() * (46.0 * speed_mult * boost * dt)
+			var boost: float = 3.2 if Input.is_key_pressed(KEY_SHIFT) else (0.30 if Input.is_key_pressed(KEY_CTRL) else 1.0)
+			cam.global_position += fly.normalized() * (48.0 * speed_mult * boost * dt)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 
 
 func _update_dev_hud_and_prompts(viewer_pos: Vector3) -> void:
 	if host_ui != null and not _cli_hide_ui:
 		host_ui.sync_standalone_state("MAV'S REFUGE (-1,463 m · 1.92 atm)", sky.hour, clock_rate, sdfgi_on, has_pin)
+		host_ui._syncing = true
+		if host_ui.btn_walk != null:
+			host_ui.btn_walk.button_pressed = walk_mode
+			host_ui.btn_walk.text = "Walk (F)" if walk_mode else "Free Fly (F)"
+		if host_ui.btn_fp != null:
+			host_ui.btn_fp.disabled = not walk_mode
+			host_ui.btn_fp.button_pressed = first_person
+			host_ui.btn_fp.text = "1st Person (V)" if first_person else "3rd Person (V)"
+		host_ui._syncing = false
 		var gy: float = height_at(cam.global_position.x, cam.global_position.z)
 		var cam_asl: float = MavsRefugeLayout.SITE_ELEV_ASL + cam.global_position.y
 		var ecl_txt: String = " | ECLIPSE %.0f%%" % (_eclipse_factor * 100.0) if _eclipse_factor > 0.05 else ""
@@ -927,10 +1072,18 @@ func _update_dev_hud_and_prompts(viewer_pos: Vector3) -> void:
 			cam_asl, gy, ecl_txt, int(sim_layer.metrics.get("population", 4000)) if sim_layer != null else 0
 		]
 		host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, gy, pin_pos if has_pin else null, extra_s)
+		if host_ui.minimap_open and host_ui.minimap != null:
+			var cf: Vector3 = -cam.global_transform.basis.z
+			host_ui.minimap.set_viewer(Vector2(cam.global_position.x, cam.global_position.z), Vector2(cf.x, cf.z))
+			host_ui.minimap.set_pin(has_pin, Vector2(pin_pos.x, pin_pos.z))
 
 	if _interact_hud == null or _cli_hide_ui or not walk_mode:
 		if _interact_hud != null:
 			_interact_hud.set_prompt("")
+		return
+
+	if nomad_camp != null and nomad_camp.is_viewer_in_campground(viewer_pos, 48.0):
+		_interact_hud.set_prompt("Open Caravan Trade & Nomad Diplomacy [E / N]", "Maab-Nda Khaan-Kamp Moot Grounds")
 		return
 
 	var fwd_xz := Vector2(-sin(yaw), -cos(yaw)).normalized()
@@ -987,6 +1140,11 @@ func _trigger_context_interact() -> void:
 	var viewer_pos: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
 	var fwd_xz := Vector2(-sin(yaw), -cos(yaw)).normalized()
 
+	# 0. Nomadic Clan-Moot Campground Caravan Broker & Diplomacy Panel!
+	if nomad_camp != null and nomad_camp.is_viewer_in_campground(viewer_pos, 48.0):
+		nomad_camp.toggle_diplomacy_panel(true)
+		return
+
 	# 1. Interactive Hero Mechanical Station (`9` animated rigs)
 	if fauna_stations != null:
 		var res_st: Dictionary = fauna_stations.try_interact_station(viewer_pos, fwd_xz, _interact_hud)
@@ -1037,6 +1195,203 @@ func _trigger_context_interact() -> void:
 		return
 
 
+func _populate_minimap() -> void:
+	if host_ui == null or host_ui.minimap == null or layout == null:
+		return
+	var mm: KratorMinimap = host_ui.minimap
+	mm.set_frame(-1180.0, 1180.0, -980.0, 980.0)
+	var mid_wl: float = layout.river_level(layout.river_len * 0.5)
+	mm.build_relief_from_callable(func(x: float, z: float) -> float: return layout.terrain_h(x, z), mid_wl, 96, true)
+	for i: int in range(0, layout.river_pts.size() - 2, 2):
+		mm.add_strip(layout.river_pts[i], layout.river_pts[i + 2], 32.0, {"tag": "water", "name": "Béesh Baatar River", "y": 0.2})
+	for tr_g: Dictionary in layout.ground_trails:
+		var pts_g: Array = tr_g["pts"]
+		for k_t: int in range(pts_g.size() - 1):
+			mm.add_strip(pts_g[k_t] as Vector2, pts_g[k_t + 1] as Vector2, 8.0, {"tag": "road", "name": str(tr_g["name"]), "y": 0.5})
+	for br: Dictionary in layout.bridges:
+		var ha: Dictionary = br["a"]; var hb: Dictionary = br["b"]
+		mm.add_strip(Vector2(float(ha["x"]), float(ha["z"])), Vector2(float(hb["x"]), float(hb["z"])), 4.5, {"tag": "road", "name": "Canopy Rope Bridge", "y": 4.0})
+	for pl: Dictionary in layout.plats:
+		var is_m: bool = bool(pl.get("main", false)) or str(pl.get("kind", "")) == "council"
+		mm.add_disc(float(pl["x"]), float(pl["z"]), float(pl["R"]), {"tag": "site" if is_m else "building", "name": str(pl["name"]), "y": 6.0 if is_m else 3.0})
+	if not layout.nomad_campground.is_empty():
+		var ncp: Vector3 = layout.nomad_campground["pos"]
+		mm.add_disc(ncp.x, ncp.z, 42.0, {"tag": "site", "name": "Nomadic Clan-Moot Campground", "y": 5.5})
+		mm.add_label(ncp.x, ncp.z, "Nomad Moot")
+	if not layout.geomancer_enclave.is_empty():
+		var gep: Vector3 = layout.geomancer_enclave["pos"]
+		mm.add_disc(gep.x, gep.z, 54.0, {"tag": "site", "name": "Yuni Oil Lease IV", "y": 5.0})
+		mm.add_label(gep.x, gep.z, "Oil Enclave")
+	mm.add_label(float(layout.crown_plat["x"]), float(layout.crown_plat["z"]), "Mav's Crown")
+	if host_ui.minimap_title != null:
+		host_ui.minimap_title.text = "MAP — MAV'S REFUGE"
+
+
+func _release_ui_focus_for_3d() -> void:
+	if get_viewport() == null:
+		return
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	if fo != null and not (fo is LineEdit or fo is TextEdit):
+		fo.release_focus()
+
+
+func _set_drag_mouse_capture(active: bool) -> void:
+	if active:
+		if not _mouse_captured_for_drag and DisplayServer.get_name() != "headless":
+			_drag_saved_mouse_pos = get_viewport().get_mouse_position()
+			_mouse_captured_for_drag = true
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		if _mouse_captured_for_drag:
+			_mouse_captured_for_drag = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if DisplayServer.get_name() != "headless" and get_viewport() != null:
+				get_viewport().warp_mouse(_drag_saved_mouse_pos)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_rmb_down = false
+		_lmb_down = false
+		_lmb_dragged = false
+		_mmb_down = false
+		_set_drag_mouse_capture(false)
+
+
+func _is_gui_capturing_pointer() -> bool:
+	if get_viewport() == null:
+		return false
+	var hov: Control = get_viewport().gui_get_hovered_control()
+	if hov == null:
+		return false
+	var cur: Node = hov
+	while cur != null:
+		if cur is Control and not (cur as Control).visible:
+			return false
+		if cur is BaseButton or cur is Range or cur is LineEdit or cur is TextEdit or cur is ItemList or cur is ScrollBar or cur is OptionButton or cur is KratorMinimap:
+			return true
+		if cur is PanelContainer and (cur as Control).visible and (cur as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			return true
+		cur = cur.get_parent()
+	return false
+
+
+func _dolly_wheel_at(screen_pos: Vector2, zoom_in: bool, fast: bool) -> void:
+	if walk_mode:
+		var step_tp: float = (2.4 if fast else 1.1) * (-1.0 if zoom_in else 1.0)
+		if first_person and not zoom_in:
+			_set_first_person(false)
+			tp_dist = 3.2
+		elif not first_person:
+			tp_dist = clampf(tp_dist + step_tp, 1.6, 20.0)
+			if zoom_in and tp_dist <= 1.7:
+				_set_first_person(true)
+		return
+	if cam == null:
+		return
+	if get_world_3d() != null and cam.is_inside_tree():
+		var ro: Vector3 = cam.project_ray_origin(screen_pos)
+		var rd: Vector3 = cam.project_ray_normal(screen_pos)
+		var q := PhysicsRayQueryParameters3D.create(ro, ro + rd * 2400.0)
+		if walker != null:
+			q.exclude = [walker.get_rid()]
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			var delta: Vector3 = (hit["position"] as Vector3) - cam.global_position
+			var dlen: float = delta.length()
+			var k: float = 0.32 if fast else 0.17
+			if zoom_in:
+				if dlen > 1.8:
+					cam.global_position += delta * k
+			else:
+				cam.global_position -= delta * k
+			return
+	var step_d: float = (36.0 if fast else 14.0) * speed_mult * (1.0 if zoom_in else -1.0)
+	cam.global_position += (-cam.global_transform.basis.z) * step_d
+
+
+func _input(ev: InputEvent) -> void:
+	if loading:
+		return
+	if game_mode != null and game_mode.is_game():
+		if _mouse_captured_for_drag:
+			_rmb_down = false
+			_lmb_down = false
+			_lmb_dragged = false
+			_mmb_down = false
+			_set_drag_mouse_capture(false)
+		return
+
+	if ev is InputEventMouseButton:
+		var mb := ev as InputEventMouseButton
+		if not mb.pressed:
+			if mb.button_index == MOUSE_BUTTON_RIGHT and _rmb_down:
+				_rmb_down = false
+				if not _mmb_down and not (_lmb_down and _lmb_dragged):
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_MIDDLE and _mmb_down:
+				_mmb_down = false
+				if not _rmb_down and not (_lmb_down and _lmb_dragged):
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_LEFT and _lmb_down:
+				_lmb_down = false
+				_lmb_dragged = false
+				if not _rmb_down and not _mmb_down:
+					_set_drag_mouse_capture(false)
+			return
+
+		if _is_gui_capturing_pointer():
+			return
+
+		_release_ui_focus_for_3d()
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			_rmb_down = true
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_MIDDLE:
+			_mmb_down = true
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.double_click and cam != null and cam.is_inside_tree() and get_world_3d() != null:
+				var ro_d: Vector3 = cam.project_ray_origin(mb.position)
+				var rd_d: Vector3 = cam.project_ray_normal(mb.position)
+				var q_d := PhysicsRayQueryParameters3D.create(ro_d, ro_d + rd_d * 2400.0)
+				if walker != null:
+					q_d.exclude = [walker.get_rid()]
+				var h_d: Dictionary = get_world_3d().direct_space_state.intersect_ray(q_d)
+				if not h_d.is_empty():
+					pin_pos = h_d["position"] as Vector3
+					has_pin = true
+					if mb.shift_pressed and walker != null:
+						walker.global_position = pin_pos + Vector3(0.0, 1.05, 0.0)
+						_set_walk_mode(true, false)
+				_lmb_down = false
+				_lmb_dragged = false
+			else:
+				_lmb_down = true
+				_lmb_press_pos = mb.position
+				_lmb_dragged = false
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_dolly_wheel_at(mb.position, mb.button_index == MOUSE_BUTTON_WHEEL_UP, mb.shift_pressed)
+	elif ev is InputEventMouseMotion:
+		var mm := ev as InputEventMouseMotion
+		if _lmb_down and not _lmb_dragged and mm.position.distance_to(_lmb_press_pos) > 4.0:
+			_lmb_dragged = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		if (_mmb_down or (_rmb_down and mm.shift_pressed)) and not walk_mode and cam != null:
+			var cb: Basis = cam.global_transform.basis
+			var agl_est: float = maxf(cam.global_position.y - height_at(cam.global_position.x, cam.global_position.z), 8.0)
+			var pan_s: float = clampf(agl_est * 0.0026, 0.04, 0.85) * speed_mult
+			cam.global_position += (-cb.x * mm.relative.x + cb.y * mm.relative.y) * pan_s
+			get_viewport().set_input_as_handled()
+		elif _rmb_down or (_lmb_down and _lmb_dragged):
+			yaw -= mm.relative.x * 0.0036
+			pitch = clampf(pitch - mm.relative.y * 0.0036, -1.45, 1.45)
+			if cam != null and not walk_mode:
+				cam.rotation = Vector3(pitch, yaw, 0.0)
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if loading:
 		return
@@ -1045,36 +1400,34 @@ func _unhandled_input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
-	if ev is InputEventMouseButton:
-		var mb := ev as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			_dragging_look = mb.pressed
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP and walk_mode and not first_person:
-			tp_dist = maxf(2.2, tp_dist * 0.90)
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and walk_mode and not first_person:
-			tp_dist = minf(16.0, tp_dist * 1.10)
-	elif ev is InputEventMouseMotion:
-		var mm := ev as InputEventMouseMotion
-		if _dragging_look:
-			yaw -= mm.relative.x * 0.0032
-			pitch = clampf(pitch - mm.relative.y * 0.0032, -1.45, 1.45)
-	elif ev is InputEventKey:
+	if ev is InputEventKey:
 		var ke := ev as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
+		if get_viewport().gui_get_focus_owner() is LineEdit:
+			return
 		match ke.keycode:
 			KEY_F:
-				_set_walk_mode(not walk_mode)
+				_set_walk_mode(not walk_mode, true)
 			KEY_V:
 				_set_first_person(not first_person)
 			KEY_E:
 				if walk_mode:
 					_trigger_context_interact()
+			KEY_N:
+				if nomad_camp != null:
+					nomad_camp.toggle_diplomacy_panel()
+			KEY_M:
+				if host_ui != null:
+					host_ui.toggle_minimap()
 			KEY_P, KEY_G:
 				if polity_hud != null:
 					polity_hud.toggle_panel()
 			KEY_L:
 				lighting_mode = "off" if lighting_mode == "auto" else "auto"
+				_sync_sky_and_eclipse()
+			KEY_J:
+				godrays_on = not godrays_on
 				_sync_sky_and_eclipse()
 			KEY_B:
 				var next_w: String = "rain" if weather_mode == "clear" else ("mist" if weather_mode == "rain" else "clear")
@@ -1131,6 +1484,8 @@ func _parse_cli_args() -> void:
 			_cli_lighting = a.substr(11).strip_edges().to_lower()
 		elif a.begins_with("--mode="):
 			_cli_mode = a.substr(7).strip_edges().to_lower()
+		elif a.begins_with("--godrays="):
+			godrays_on = a.substr(10).strip_edges().to_lower() in ["1", "true", "on", "yes"]
 		elif a == "--hide-ui":
 			_cli_hide_ui = true
 		elif a == "--third-person":

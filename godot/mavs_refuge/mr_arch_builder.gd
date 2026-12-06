@@ -25,6 +25,8 @@ var stats: Dictionary = {
 	"ground_br_lots": 0,
 	"geomancer_lots": 0,
 	"doors_total": 0,
+	"decals_placed": 0,
+	"rain_ripple_sheets": 0,
 }
 
 
@@ -43,6 +45,7 @@ func build_all(
 	_build_spirals_and_working_lifts(layout, mat_lib, canopy_root)
 	_build_hero_landmarks(layout, mat_lib, interiors, canopy_root)
 	_build_ground_precincts_camps_and_oil_enclave(layout, mat_lib, interiors, outskirts_root, interiors_root)
+	_build_decal_stains_and_rain_ripples(layout, mat_lib, canopy_root, outskirts_root)
 
 	interiors.furnish_roost_bays_and_courtyards(layout)
 	interiors.commit_batches(interiors_root)
@@ -1975,3 +1978,142 @@ static func _commit_st(
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	parent.add_child(mi)
 	return mi
+
+
+func _spawn_decal(parent: Node3D, mat_lib: MavsRefugeMaterials, kind: String, pos: Vector3, size_v: Vector3, yaw_r: float = 0.0, energy: float = 0.88) -> void:
+	if not mat_lib.decal_tex.has(kind):
+		return
+	var dt: Dictionary = mat_lib.decal_tex[kind]
+	var dec := Decal.new()
+	dec.size = size_v
+	dec.position = pos
+	dec.rotation.y = yaw_r
+	dec.texture_albedo = dt["albedo"]
+	dec.texture_orm = dt["orm"]
+	dec.albedo_mix = energy
+	dec.cull_mask = 1
+	dec.upper_fade = 0.25
+	dec.lower_fade = 0.25
+	dec.distance_fade_enabled = true
+	dec.distance_fade_begin = 130.0
+	dec.distance_fade_length = 45.0
+	parent.add_child(dec)
+	stats["decals_placed"] = int(stats.get("decals_placed", 0)) + 1
+
+
+func _spawn_rain_ripple_disc(parent: Node3D, mat_lib: MavsRefugeMaterials, pos: Vector3, radius: float) -> void:
+	var qm := QuadMesh.new()
+	qm.size = Vector2(radius * 2.0, radius * 2.0)
+	qm.orientation = PlaneMesh.FACE_Y
+	var mi := MeshInstance3D.new()
+	mi.mesh = qm
+	mi.position = pos + Vector3(0.0, 0.032, 0.0)
+	mi.material_override = mat_lib.get_mat("rain_ripple_surface")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 155.0
+	mi.visibility_range_end_margin = 20.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	parent.add_child(mi)
+	stats["rain_ripple_sheets"] = int(stats.get("rain_ripple_sheets", 0)) + 1
+
+
+func _build_decal_stains_and_rain_ripples(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	canopy_root: Node3D,
+	outskirts_root: Node3D
+) -> void:
+	var dec_grp := Node3D.new()
+	dec_grp.name = "SurfaceDecalsAndRainRipples"
+	outskirts_root.add_child(dec_grp)
+
+	var can_dec_grp := Node3D.new()
+	can_dec_grp.name = "CanopyDecalsAndRainRipples"
+	canopy_root.add_child(can_dec_grp)
+
+	# 1. All 3 Baobab Gate Lift Yards: Beast convoy muddy claw/wheel ruts + damp bark moss + rain ripple pads + particle colliders
+	for lf: Dictionary in layout.lifts:
+		var la: float = float(lf["a"])
+		var lx: float = float(lf["x"])
+		var lz: float = float(lf["z"])
+		var ly: float = layout.terrain_h(lx, lz)
+		var out_v := Vector3(cos(la), 0.0, sin(la))
+		var apron_p: Vector3 = Vector3(lx, ly, lz) + out_v * 8.5
+		_spawn_decal(dec_grp, mat_lib, "mud_ruts", apron_p + out_v * 6.5, Vector3(5.6, 3.0, 14.0), atan2(out_v.x, out_v.z), 0.86)
+		_spawn_decal(dec_grp, mat_lib, "mud_ruts", apron_p + out_v * 18.0, Vector3(6.2, 3.5, 16.0), atan2(out_v.x, out_v.z) + 0.08, 0.80)
+		_spawn_decal(dec_grp, mat_lib, "wet_moss", apron_p - out_v * 2.5, Vector3(7.5, 3.0, 7.5), la, 0.72)
+		_spawn_rain_ripple_disc(dec_grp, mat_lib, Vector3(apron_p.x, layout.terrain_h(apron_p.x, apron_p.z), apron_p.z), 9.5)
+
+		var pc := GPUParticlesCollisionBox3D.new()
+		pc.size = Vector3(18.0, 1.2, 18.0)
+		pc.position = apron_p - Vector3(0.0, 0.5, 0.0)
+		dec_grp.add_child(pc)
+
+	# 2. Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`): glossy black crude-oil seep & drum-ring stains
+	var ge: Dictionary = layout.geomancer_enclave
+	if not ge.is_empty():
+		var gp: Vector3 = ge["pos"]
+		for off_o: Vector3 in [
+			Vector3(-42.0, 0.0, 22.0), Vector3(-16.0, 0.0, -8.0),
+			Vector3(32.0, 0.0, -16.0), Vector3(42.0, 0.0, 9.0), Vector3(50.0, 0.0, 2.0),
+		]:
+			var ox: float = gp.x + off_o.x
+			var oz: float = gp.z + off_o.z
+			_spawn_decal(dec_grp, mat_lib, "crude_oil", Vector3(ox, layout.terrain_h(ox, oz), oz), Vector3(8.5, 3.2, 8.5), off_o.x * 0.1, 0.92)
+		_spawn_rain_ripple_disc(dec_grp, mat_lib, Vector3(gp.x + 12.0, layout.terrain_h(gp.x + 12.0, gp.z), gp.z), 16.0)
+
+	# 3. South-Root Mount Yard & Nomadic Clan-Moot Campground: mud tracks + central Moot Hearth char/ash decal + rain ripples
+	var my_y: float = layout.terrain_h(65.0, 445.0)
+	_spawn_decal(dec_grp, mat_lib, "mud_ruts", Vector3(68.0, my_y, 446.0), Vector3(7.0, 3.0, 18.0), 0.35, 0.84)
+	_spawn_rain_ripple_disc(dec_grp, mat_lib, Vector3(68.0, my_y, 446.0), 12.0)
+
+	var nc: Dictionary = layout.nomad_campground
+	if not nc.is_empty():
+		var ncp: Vector3 = nc["pos"]
+		_spawn_decal(dec_grp, mat_lib, "char_ash", ncp, Vector3(9.2, 2.8, 9.2), 0.0, 0.94)
+		_spawn_decal(dec_grp, mat_lib, "mud_ruts", ncp + Vector3(22.0, 0.0, -16.0), Vector3(6.4, 3.0, 18.0), -0.62, 0.80)
+		_spawn_rain_ripple_disc(dec_grp, mat_lib, ncp + Vector3(8.0, 0.0, 8.0), 18.0)
+
+	# 4. Canopy Platforms: Silk Loft prism-dye vat spills, Mav's Crown market wear, damp bridgehead moss & deck rain ripples
+	var cr: Dictionary = layout.crown_plat
+	if not cr.is_empty():
+		var cr_c := Vector3(float(cr["x"]), float(cr["y"]), float(cr["z"]))
+		var cr_r: float = float(cr["R"])
+		var cr_rt: float = float(cr["rt"])
+		for k_cr: int in range(8):
+			var a_cr: float = float(k_cr) / 8.0 * TAU + 0.2
+			var rm_cr: float = lerpf(cr_rt + 6.0, cr_r - 5.0, 0.55)
+			_spawn_decal(can_dec_grp, mat_lib, "wet_moss" if k_cr % 2 == 0 else "dye_spill",
+				cr_c + Vector3(cos(a_cr) * rm_cr, 0.0, sin(a_cr) * rm_cr), Vector3(6.2, 2.2, 6.2), a_cr, 0.62)
+		# Rain shelter box collider under Crown's 3-tier leaf-thatch canopy + rain ripples on outer uncovered terrace!
+		var cr_col := GPUParticlesCollisionBox3D.new()
+		cr_col.size = Vector3(cr_r * 1.65, 2.5, cr_r * 1.65)
+		cr_col.position = cr_c + Vector3(0.0, 12.5, 0.0)
+		can_dec_grp.add_child(cr_col)
+		_spawn_rain_ripple_disc(can_dec_grp, mat_lib, cr_c + Vector3(cr_r - 6.0, 0.0, 0.0), 8.5)
+
+	if layout.plat_by_name.has("The Silk Loft"):
+		var sl: Dictionary = layout.plat_by_name["The Silk Loft"]
+		var sl_c := Vector3(float(sl["x"]), float(sl["y"]), float(sl["z"]))
+		var sl_rt: float = float(sl["rt"])
+		for d_i: int in range(6):
+			var da: float = float(d_i) / 6.0 * TAU + 0.4
+			_spawn_decal(can_dec_grp, mat_lib, "dye_spill", sl_c + Vector3(cos(da) * (sl_rt + 9.5), 0.0, sin(da) * (sl_rt + 9.5)), Vector3(5.8, 2.0, 5.8), da, 0.82)
+		_spawn_rain_ripple_disc(can_dec_grp, mat_lib, sl_c + Vector3(sl_rt + 11.0, 0.0, 6.0), 9.5)
+
+	if layout.plat_by_name.has("The Rookery"):
+		var rk: Dictionary = layout.plat_by_name["The Rookery"]
+		var rk_c := Vector3(float(rk["x"]), float(rk["y"]), float(rk["z"]))
+		var rk_r: float = float(rk["R"])
+		_spawn_rain_ripple_disc(can_dec_grp, mat_lib, rk_c + Vector3(rk_r * 0.55, 0.0, 0.0), 11.5)
+		var rk_col := GPUParticlesCollisionBox3D.new()
+		rk_col.size = Vector3(rk_r * 1.9, 1.4, rk_r * 1.9)
+		rk_col.position = rk_c - Vector3(0.0, 0.6, 0.0)
+		can_dec_grp.add_child(rk_col)
+
+	# Damp moss drip decals on the first 18 major rope-bridge heads
+	var n_bh: int = mini(18, layout.bridges.size())
+	for bi_d: int in range(n_bh):
+		var br_d: Dictionary = layout.bridges[bi_d]
+		var ha_d: Dictionary = br_d["a"]
+		_spawn_decal(can_dec_grp, mat_lib, "wet_moss", Vector3(float(ha_d["x"]), float(ha_d["y"]), float(ha_d["z"])), Vector3(4.4, 2.0, 4.4), float(ha_d["ang"]), 0.68)
