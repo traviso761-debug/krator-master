@@ -17,20 +17,22 @@ const N = +process.argv[2] || 10000;
 const sound = H => X.validate(H).length === 0;
 for (const wealth of ['poor', 'middle', 'rich']) {
   const bad = [], sigs = new Set(), kinds = {}, parts = {};
-  let tmax = 0, tsum = 0;
+  let tmax = 0, tsum = 0, first = 0;
   for (let i = 0; i < N; i++) {
     const H = X.house({ wealth, seed: 1000003 * i + 17, id: wealth + '-' + i });
     const v = X.validate(H);
     if (v.length && bad.length < 5) bad.push(i + ': ' + v.slice(0, 3).join('; '));
     else if (v.length) bad.push(null);
-    sigs.add(X.signature(H)); kinds[H.frame.kind] = (kinds[H.frame.kind] || 0) + 1;
+    sigs.add(X.signature(H)); if (i === Math.min(N, 1000) - 1) first = sigs.size; kinds[H.frame.kind] = (kinds[H.frame.kind] || 0) + 1;
     for (const k in H.slots) parts[H.slots[k]] = (parts[H.slots[k]] || 0) + 1;
     tmax = Math.max(tmax, H.tris); tsum += H.tris;
   }
   T.ok(wealth + ': every house keeps every rule (' + N + ' seeds)', bad.length === 0, bad.filter(Boolean).join(' | ') + (bad.length > 5 ? ' ... ' + bad.length + ' in all' : ''));
   console.log('  ' + wealth + ': ' + sigs.size + ' distinct of ' + N + '; frames ' + JSON.stringify(kinds) + '; tris mean ' + Math.round(tsum / N) + ', max ' + tmax + ' (cap ' + X.CAP[wealth] + ')');
   console.log('    parts: ' + Object.keys(parts).sort().map(k => k + ' ' + parts[k]).join(', '));
-  T.ok(wealth + ': most houses differ (distinct > 60% of seeds)', sigs.size > N * .6, sigs.size + ' of ' + N);
+  /* a street draws hundreds of houses, not thousands: the poor menu is small and saturates over ten thousand seeds */
+  const N1 = Math.min(N, 1000);
+  T.ok(wealth + ': most houses differ (distinct > 75% of the first ' + N1 + ' seeds)', first > N1 * .75, first + ' of ' + N1);
   /* every part a wealth's menus offer turns up somewhere */
   const M = X.WEALTH[wealth], offered = new Set();
   for (const key of ['gwin', 'uwin', 'door', 'feature', 'roof', 'top', 'awn']) for (const e of M[key]) if (e[0] !== 'none') offered.add(e[0]);

@@ -1,0 +1,96 @@
+/* ================================================================= XANADU: modular houses, the frame and the defs (PLAN-MODULAR-HOUSES.md)
+   [draw]. xmodDraw(H) draws a record (90a, XMOD.house) in the running def's frame: the plinth, the battered storeys (block, row,
+   ell with its wing, roofcourt with its upper storey on the back half), the courses between storeys, the roofline, then every slot
+   through its part (90b, XMOD_DRAW) and the roof's tops. The defs xa_mod_poor, xa_mod_middle, xa_mod_rich take o.seed (else
+   o.v mapped to a seed by KRAND, so the sheet's variants are eight houses), o.id, o.world, or o.house (a record, an edit of one).
+   The record rides on the group (G.userData.xmod) for an exporter. The lot is the def's w x d, centred on its origin; the house
+   stands back from the street (+z) by its front margin. Seeds 35201-35299 (the helpers' own picks, by the house's seed). */
+const XMOD_WALL={wash:XPAL.wash,ochre:XPAL.ochre,earth:XPAL.earth,stone:XPAL.stone};
+const XMOD_TRIM={blue:XPAL.blue,red:XPAL.red,turquoise:XPAL.turquoise,saffron:XPAL.saffron};
+function xmodCols(H){const S=H.style,poor=H.wealth==='poor';
+ const wall=xC(xPick(XMOD_WALL[S.wall]||XPAL.wash));
+ const trim=xC(S.palette==='earth'?xPick([XPAL.blue,XPAL.red,XPAL.white]):XMOD_TRIM[S.palette]||XPAL.blue);
+ const trim2=xC(xPick(XPAL.trim));
+ return{wall,trim,trim2,tim:xC(xPick(poor?XPAL.aged:XPAL.timber)),stone:xC(xPick(poor?XPAL.rubble:XPAL.stone)),
+  dark:xC(xPick(XPAL.dark)),cloth:xC(xPick(XPAL.cloth)),jali:xC(XPAL.white),maroon:xC(xPick(XPAL.maroon)),gold:xC(xPick(XPAL.gold))};}
+const xmodKind=H=>H.style.wall==='earth'?'earth':H.style.wall==='stone'?(H.wealth==='poor'?'stone':'dressed'):'wash';
+
+/* the roofline over the top storey T: returns the deck the tops stand on */
+function xmodRoof(H,T,col){const S=H.style,id=H.slots['F.roof'],cx=T.cx,cz=T.cz,tw=T.w*T.k,td=T.d*T.k,y=T.y+T.h;
+ const corner=S.finial==='gold'?'gold':S.finial==='flag'?'flag':S.finial==='pinnacle'?'pinnacle':null;
+ const walked=H.frame.kind==='roofcourt'||S.top.indexOf('stairhut')>=0,ph=walked?.9:.6;
+ if(id==='eave')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{eave:true,eaveC:col.tim,parapet:.45,corner});
+ else if(id==='banded')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{band:col.maroon,gold:S.band==='gold',parapet:.9,corner});
+ else if(id==='fodder'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.45,corner});xnFodder(cx,top-.4,cz-td/2+.45,Math.max(1,tw-1.4),0);}
+ else if(id==='stepped'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.7,corner:null});const n=Math.max(2,Math.floor((tw-.6)/.9)),fz=cz+(td+.24)/2-.15;
+  for(let i=0;i<n;i++)vB('xWashB',cx-(n-1)*.45+i*.9,top,fz,.45,.35,.3,0,col.wall);}
+ else xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:ph,corner});
+ return{cx,cz,w:tw,d:td,deck:y+.35};}
+
+/* the tops on the deck, each on its spot (front corners, centre, back corners, back centre) */
+function xmodTops(H,R,col){const spots={FL:[-1,1],FR:[1,1],BL:[-1,-1],BR:[1,-1],C:[0,0],BC:[0,-1]},used={};
+ const at=(k,inset)=>{const s=spots[k];return[R.cx+s[0]*(R.w/2-inset),R.cz+s[1]*(R.d/2-inset)];};
+ const take=ks=>{for(const k of ks)if(!used[k]){used[k]=true;return k;}return null;};
+ const order=['chhatri','pavilion','stairhut','badgir','flags','smokepot'];
+ const tops=Object.keys(H.slots).filter(k=>k.startsWith('top.')).sort((a,b)=>order.indexOf(H.slots[a])-order.indexOf(H.slots[b]));
+ for(const slot of tops){const id=H.slots[slot],y=R.deck;
+  if(id==='chhatri'&&R.w>=5){if(!used.FL&&!used.FR){used.FL=used.FR=true;for(const k of['FL','FR']){const p=at(k,1.0);vnReg('corner chhatri ('+slot+')',p[0],p[1],.8,y+2.6);xnChhatri(p[0],y,p[1],.55,2.0,col.stone,H.wealth==='rich'?col.gold:null,6);}}}
+  else if(id==='pavilion'&&take(['C'])){vnReg('gilt pavilion ('+slot+')',R.cx,R.cz,1.6,y+3.8);xnChhatri(R.cx,y,R.cz,1.1,2.4,col.stone,col.gold,8);}
+  else if(id==='stairhut'){const k=take(['BL','BR']);if(!k)continue;const p=at(k,1.3);vnReg('roof stair hut ('+slot+')',p[0],p[1],1.2,y+2.6);
+   vB('xWashB',p[0],y,p[1],2.2,2.3,2.0,0,col.wall);vB('xWashB',p[0],y+2.3,p[1],2.4,.2,2.2,0,col.wall);vnDoor(p[0],y,p[1]+1.0,0,.85,1.9,'vWood',col.tim,col.dark,false);}
+  else if(id==='badgir'){const k=take(['BR','BL']);if(!k)continue;const p=at(k,1.1);vnReg('wind-catcher ('+slot+')',p[0],p[1],.9,y+3.4);
+   vB('xWashB',p[0],y,p[1],1.5,3.0,1.5,0,col.wall);for(let i=0;i<4;i++){const a=i*Math.PI/2,q=loc(p[0],p[1],0,.76,a);xnRoom(q[0],y+2.0,q[1],.32,.75,.06,a);}
+   vB('xPaint',p[0],y+3.0,p[1],1.7,.16,1.7,0,col.trim2);}
+  else if(id==='flags'){const k=take(['BC','C']);if(!k)continue;const p=at(k,.9);vnReg('prayer flags ('+slot+')',p[0],p[1],.4,y+3.4);
+   xnFlagpole(p[0],y,p[1],3.0,col.cloth);const q=at(used.FR?'BR':'FR',.4);xnPennants([p[0],y+2.9,p[1]],[q[0],y+.9,q[1]],8);}
+  else if(id==='smokepot'){const k=take(['BC','C','BL']);if(!k)continue;const p=at(k,.8);vnReg('smoke pot ('+slot+')',p[0],p[1],.3,y+.6);vPst('vClayPot',p[0],y,p[1],.16,.5,xC(0x9a5a38));}}}
+
+/* one slot's context: face F (front, +z), E/W (the sides), L (the ell's wing front) */
+function xmodSlotCtx(H,ST,WS,slot,col){const F=H.frame,m=slot.split('.'),face=m[0],s=+m[1],b=+m[2];
+ const st=face==='L'?WS:ST[s];if(!st)return null;const sill=s?.8:.9,t=sill+.6,f=1-(1-st.k)*t/st.h;
+ if(face==='F'||face==='L'){const n=face==='L'?F.wing.bays:F.bays,wt=st.w*f,bw=wt/n,u=-wt/2+bw*(b+.5);
+  return{x:st.cx+u,z:st.cz+st.d*f/2,zb:st.cz+st.d/2,ry:0,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,wt,st};}
+ const fc=F.faces.find(q=>q.id===face);if(!fc)return null;const sd=fc.side,dt=st.d*f,bw=dt/fc.bays,v=-dt/2+bw*(b+.5);
+ return{x:st.cx+sd*st.w*f/2,z:st.cz+v,zb:st.cz+v,ry:sd*Math.PI/2,y:st.y,h:st.h,bw,s,sill,top:false,col,H,slot,P:F.plinth,face,b,st};}
+
+function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=xmodCols(H),P=F.plinth,kind=xmodKind(H);
+ const hAll=P+F.hs.reduce((a,b)=>a+b,0)+1.5;
+ vnReg('Modular house, '+H.wealth+' ('+F.kind+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
+ xnWall(F.cx,0,F.cz,F.W+.4,P,F.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
+ /* the storeys, each starting where the last one's batter ended; the roof court's upper storey on the back half */
+ const ST=[];let y=P,w=F.W,d=F.D,cz=F.cz;
+ for(let i=0;i<F.storeys;i++){const h=F.hs[i];
+  if(F.kind==='roofcourt'&&i===1){const s0=ST[0],tw=s0.w*s0.k,td=s0.d*s0.k;
+   xnFlatRoof(F.cx,y,s0.cz,tw,td,0,col.wall,{parapet:.9,band:S.band!=='none'?col.maroon:null,gold:S.band==='gold'});
+   const UD=Math.min(F.upper.depth,td-1.6);w=tw-.8;d=UD;cz=s0.cz-td/2+UD/2+.25;y+=.35;}
+  const k=xnWall(F.cx,y,cz,w,h,d,0,col.wall,kind);ST.push({cx:F.cx,cz,y,h,w,d,k});
+  /* the course between storeys (not under the roof court's slab) */
+  if(i<F.storeys-1&&!(F.kind==='roofcourt'&&i===0)){const tw=w*k,td=d*k;
+   if(S.course==='twig')xnBand(F.cx,y+h-.5,cz,tw,td,0,.45,col.maroon);
+   else vB('xPaint',F.cx,y+h-.08,cz,tw+.06,.1,td+.06,0,S.course==='paint'?col.trim:xC(XPAL.black));}
+  y+=h;w*=k;d*=k;}
+ /* the ell's wing: one storey on its own plinth, its low parapet */
+ let WS=null;if(F.wing){const g=F.wing;xnWall(g.cx,0,g.cz,g.W+.4,P,g.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
+  vnReg('Modular house, its wing',g.cx,g.cz,Math.max(g.W,g.D)/2,P+g.h+1);
+  const k=xnWall(g.cx,P,g.cz,g.W,g.h,g.D,0,col.wall,kind);WS={cx:g.cx,cz:g.cz,y:P,h:g.h,w:g.W,d:g.D,k};
+  xnFlatRoof(g.cx,P+g.h,g.cz,g.W*k,g.D*k,0,col.wall,{parapet:.45});}
+ const R=xmodRoof(H,ST[ST.length-1],col);
+ /* every slot through its part; a span part (cumba, rabsel) gets its run and centre */
+ for(const slot of Object.keys(H.slots)){const id=H.slots[slot];if(slot==='F.roof'||slot.startsWith('top.'))continue;
+  const fn=XMOD_DRAW[id];if(!fn){reportErr('xmod: no part '+id+' for '+slot);continue;}
+  let c;if(slot.indexOf('.awn.')>0){c=xmodSlotCtx(H,ST,WS,'F.0.'+slot.split('.')[2],col);if(c)c.slot=slot;}else c=xmodSlotCtx(H,ST,WS,slot,col);
+  if(!c)continue;
+  if(id==='cumba'){c.spanX=c.st.cx;c.spanW=c.st.w-.4;}
+  if(id==='rabsel'){c.spanX=c.x+c.bw/2;c.spanW=2*c.bw-.5;}
+  fn(c);}
+ xmodTops(H,R,col);}
+
+function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
+ const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KRAND.hash(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});
+ G.userData.xmod=H;xmodDraw(H);}
+function buildXaModPoor(G,o){reseed(35211+(o.v|0));xmodBuild('poor',G,o);}
+function buildXaModMiddle(G,o){reseed(35221+(o.v|0));xmodBuild('middle',G,o);}
+function buildXaModRich(G,o){reseed(35231+(o.v|0));xmodBuild('rich',G,o);}
+XA.def({key:'xa_mod_poor',name:'Modular house',family:'Modular houses — poor',tags:XTAG_DW('poor'),w:12,d:12,h:9,fw:11,fd:11,nv:8,build:buildXaModPoor});
+XA.def({key:'xa_mod_middle',name:'Modular house',family:'Modular houses — middle',tags:XTAG_DW('middle'),w:16,d:16,h:13,fw:15,fd:15,nv:8,build:buildXaModMiddle});
+XA.def({key:'xa_mod_rich',name:'Modular house',family:'Modular houses — rich',tags:XTAG_DW('rich'),w:22,d:22,h:17,fw:21,fd:21,nv:8,build:buildXaModRich});

@@ -176,6 +176,8 @@ owner when it comes.
 | M4 | (with the interiors) a balcony door's door record is `to: 'balcony'` and its slab a walk floor; a shop front opens into a `shop` room; a roof stair hut has its stair in the item. Then the bundle (`XAK` with core/rand) and core/city's infill passing the lot id | a city lot draws a modular house |
 | M5 | the Godot drawer | the same record draws the same house in Godot |
 
+**Status (2026-12-05).** M0 done. M1, M2 and M3 drawn (`extra/90b`, `90c`; the `court` frame not yet: the four-range court is `xa_rich_d`) and passing headless (`tests/test-modular-draw.js`: 120 seeds a wealth draw without an error, on the lot, under the cap); the GPU `verify.py --assert` and the owner's look at the shots are owed (the machine was out of memory). M1b, M4 and M5 next.
+
 ## 12. Questions for the owner
 
 1. Do the modular houses **replace** the fixed houses in towns (core/city infill picks only modular), or **mix** with them?
