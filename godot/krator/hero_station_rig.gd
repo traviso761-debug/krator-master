@@ -1632,6 +1632,86 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.50,
 		"audio_kind": "bell",
 	},
+
+	# --- VISIONARY ORDER OF THE NEEDLE / SEERS (5 — STRICT 0% FERROUS IRON) & COURT OF THE AMBER SEAL (1) ---
+	"seer_nonferrous_alloy_flux_hearth_rig": {
+		"glb_path": "res://data/stations/seers_amber/seer_nonferrous_alloy_flux_hearth_rig.glb",
+		"culture": "seers",
+		"title": "Seer Non-Ferrous Silicon-Bronze & Bismuth Flux-Annealing Hearth",
+		"prompt": "Pump Copper Bellows & Quench Diamagnetic Alloy Crucible",
+		"lore": "Zero iron touches this hearth: copper bellows and nephrite quench troughs temper silicon-bronze and bismuth wards without magnetizing a single grain.",
+		"npc_clip": "seer_alloy_resonance_anneal",
+		"npc_prop": "seer_nonferrous_flux_anneal_tongs",
+		"operator_offset": Vector3(0.18, 0.0, 1.42),
+		"operator_yaw": PI,
+		"ambient_idle": 0.45,
+		"audio_kind": "flame",
+	},
+	"seer_future_flux_receiver_array_rig": {
+		"glb_path": "res://data/stations/seers_amber/seer_future_flux_receiver_array_rig.glb",
+		"culture": "seers",
+		"title": "Seer Parabolic Copper & Quartz Future-Flux Receiver Array",
+		"prompt": "Slew Copper Receiver Dish & Tune Quartz Core",
+		"lore": "A non-ferrous copper paraboloid and hexagonal quartz resonator listen for weak retrocausal flux ripples drifting out of high-latitude anomalies.",
+		"npc_clip": "seer_flux_staff_divine",
+		"npc_prop": "seer_future_flux_hand_receiver",
+		"operator_offset": Vector3(0.0, 0.0, 1.52),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "oracle",
+	},
+	"seer_bismuth_anomaly_pendulum_shrine_rig": {
+		"glb_path": "res://data/stations/seers_amber/seer_bismuth_anomaly_pendulum_shrine_rig.glb",
+		"culture": "seers",
+		"title": "Seer Stepped-Bismuth Anomaly Pendulum Shrine",
+		"prompt": "Read Diamagnetic Pendulum Drift Over Vernier Plinth",
+		"lore": "Suspended on dielectric indigo silk beneath a nephrite arch, a stepped hopper-crystal bismuth bob traces invisible extraplanar phase shear.",
+		"npc_clip": "seer_bismuth_plumb_steady",
+		"npc_prop": "seer_bismuth_diamagnetic_plumb",
+		"operator_offset": Vector3(0.0, 0.0, 1.48),
+		"operator_yaw": PI,
+		"ambient_idle": 0.55,
+		"audio_kind": "bell",
+	},
+	"seer_harbour_flux_calibration_pillar_rig": {
+		"glb_path": "res://data/stations/seers_amber/seer_harbour_flux_calibration_pillar_rig.glb",
+		"culture": "seers",
+		"title": "Seer Harbour Diamagnetic Flux Calibration Pillar",
+		"prompt": "Align Counter-Rotating Bismuth Calibration Rings",
+		"lore": "Before any Seer dispatch vessel clears harbour, navigators zero their non-ferrous declination scrolls against these twin spinning bronze-and-bismuth rings.",
+		"npc_clip": "seer_flux_staff_divine",
+		"npc_prop": "seer_silk_flux_declination_scroll",
+		"operator_offset": Vector3(0.0, 0.0, 1.46),
+		"operator_yaw": PI,
+		"ambient_idle": 0.42,
+		"audio_kind": "clock",
+	},
+	"seer_probability_punch_tape_console_rig": {
+		"glb_path": "res://data/stations/seers_amber/seer_probability_punch_tape_console_rig.glb",
+		"culture": "seers",
+		"title": "Seer Superconductor Probability & Punch-Tape Horizon Console",
+		"prompt": "Advance Perforated Context Tape & Read p(doom) Dial",
+		"lore": "Twin copper busbars and a slow ivory punch-tape reel drive a trembling dial needle that rarely leaves the 80–99% crimson horizon sector.",
+		"npc_clip": "seer_punch_tape_read",
+		"npc_prop": "seer_context_window_punch_reel",
+		"operator_offset": Vector3(0.0, 0.0, 1.28),
+		"operator_yaw": PI,
+		"ambient_idle": 0.60,
+		"audio_kind": "clock",
+	},
+	"as_amber_seal_tally_vault_rig": {
+		"glb_path": "res://data/stations/seers_amber/as_amber_seal_tally_vault_rig.glb",
+		"culture": "amber-seal",
+		"title": "Court of the Amber Seal Multi-Party Bond Press & Paktong Vault",
+		"prompt": "Pull Chancery Bond Press & Verify Paktong Escrow Vault",
+		"lore": "A decoupled paktong bond press stamps split nephrite-and-amber tallies beside a double-hasp escrow vault guarded under Court of the Amber Seal lien.",
+		"npc_clip": "as_amber_tally_stamp",
+		"npc_prop": "as_seal_bank_wax_matrix",
+		"operator_offset": Vector3(0.28, 0.0, 1.46),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "press",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -1905,6 +1985,16 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "boiling_bay_false_beacon_brazier_rig", "landmark": "Boiling Bay Headland — Wrecker's False-Beacon Tripod Brazier", "pos": Vector3(26.0, 0.0, -24.0), "yaw": -0.35, "use_terrain_y": true},
 		{"station_id": "pirate_gibbet_prize_steelyard_rig", "landmark": "Careenage Tavern Quay — Gallows-Beam Prize Steelyard", "pos": Vector3(4.0, 0.0, 16.0), "yaw": PI, "use_terrain_y": true},
 	],
+	"seers": [
+		{"station_id": "seer_nonferrous_alloy_flux_hearth_rig", "landmark": "Needle Foundry — Non-Ferrous Silicon-Bronze Flux Hearth", "pos": Vector3(-16.0, 0.0, 10.0), "yaw": 0.30, "use_terrain_y": true},
+		{"station_id": "seer_future_flux_receiver_array_rig", "landmark": "Compass Hills Observatory — Parabolic Copper Future-Flux Array", "pos": Vector3(0.0, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "seer_bismuth_anomaly_pendulum_shrine_rig", "landmark": "Needle Cloister — Stepped Bismuth Anomaly Pendulum Shrine", "pos": Vector3(16.0, 0.0, 8.0), "yaw": -0.35, "use_terrain_y": true},
+		{"station_id": "seer_harbour_flux_calibration_pillar_rig", "landmark": "Seer Quayhead — Harbour Diamagnetic Flux Calibration Pillar", "pos": Vector3(-22.0, 0.0, -14.0), "yaw": 0.50, "use_terrain_y": true},
+		{"station_id": "seer_probability_punch_tape_console_rig", "landmark": "Horizon Vault — Superconductor Probability & Punch-Tape Console", "pos": Vector3(8.0, 0.0, -6.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"amber-seal": [
+		{"station_id": "as_amber_seal_tally_vault_rig", "landmark": "Amber Seal Chancery — Multi-Party Bond Press & Paktong Escrow Vault", "pos": Vector3(0.0, 0.0, -12.0), "yaw": 0.0, "use_terrain_y": true},
+	],
 }
 
 const WORLD_KEY_ALIASES: Dictionary = {
@@ -2023,6 +2113,11 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"hikau": "islanders",
 	"valapo": "islanders",
 	"ringisles": "islanders",
+	"needle": "seers",
+	"visionary-order": "seers",
+	"amber_seal": "amber-seal",
+	"amberseal": "amber-seal",
+	"court-of-the-amber-seal": "amber-seal",
 	"ring-sea-islanders": "islanders",
 	"port-mira": "hookfleet",
 	"port_mira": "hookfleet",
@@ -2438,6 +2533,8 @@ static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 		return "striker_x"
 	if low.contains("bellyoke"):
 		return "bell_yoke_x"
+	if low.contains("pdoomneedle"):
+		return "pdoom_needle_z"
 	if low.contains("beamtilt") or low.contains("balancebeam"):
 		return "lever_osc_z"
 	if low.contains("floatbucket"):
@@ -2653,6 +2750,10 @@ func step_station(dt: float) -> void:
 				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.34 * maxf(activity_amp, 0.30), brot.z)
 			"lever_osc_z":
 				n3.rotation = Vector3(brot.x, brot.y, brot.z + sin(ph) * 0.14 * activity_amp)
+			"pdoom_needle_z":
+				# Hover trembling inside the 80-99% crimson right-hand p(doom) arc (-1.10 .. -1.38 rad)
+				var jitter := (sin(clock_sec * 3.7) * 0.09 + sin(clock_sec * 8.3) * 0.035) * maxf(activity_amp, 0.55)
+				n3.rotation = Vector3(brot.x, brot.y, brot.z - 1.24 + jitter)
 			"lever_osc_x_tiny":
 				n3.rotation = Vector3(brot.x + sin(ph) * 0.05 * activity_amp, brot.y, brot.z)
 			"lever_osc_x_small":

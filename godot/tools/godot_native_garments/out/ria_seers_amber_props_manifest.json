@@ -1,0 +1,343 @@
+{
+ "compiler_version": 2,
+ "culture": "ria_seers_amber",
+ "module": "ria_seers_amber_props",
+ "compile_seconds": 5.4,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 18,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 6.85,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Ria Ceremonial Eben Chased Brass-Hilted Broad Blade",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.1,
+    0.87
+   ],
+   "people": "lower_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_ceremonial_eben_blade",
+   "name": "Ria Ceremonial Eben Chased Brass-Hilted Broad Blade",
+   "glb": "pieces/props/ria_ceremonial_eben_blade.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Woven Bamboo & Gilded-Lacquer Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_wicker_gold_round_shield",
+   "name": "Ria Woven Bamboo & Gilded-Lacquer Round Shield",
+   "glb": "pieces/props/ria_wicker_gold_round_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Polychrome Red-and-Black Lacquered Slatted Tiger War-Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_polychrome_tiger_shield",
+   "name": "Ria Polychrome Red-and-Black Lacquered Slatted Tiger War-Shield",
+   "glb": "pieces/props/ria_polychrome_tiger_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Jade-Lacquered Brass-Bound Triple-Barrel Matchlock Arquebus",
+   "hand": "R",
+   "kind": "gun",
+   "grip": "fist",
+   "stock": [
+    0.0,
+    -0.32,
+    -0.042
+   ],
+   "support": [
+    0.0,
+    0.36,
+    -0.008,
+    0.0,
+    0.44,
+    -0.008
+   ],
+   "aim": [
+    0.0,
+    0.97,
+    0.008
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_triple_barrel_arquebus",
+   "name": "Ria Jade-Lacquered Brass-Bound Triple-Barrel Matchlock Arquebus",
+   "glb": "pieces/props/ria_triple_barrel_arquebus.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Floating Bismuth-Caged Lodestone Divining Staff (0% Iron)",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "blade": [
+    0.74,
+    1.09
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_floating_lodestone_staff",
+   "name": "Seer Floating Bismuth-Caged Lodestone Divining Staff (0% Iron)",
+   "glb": "pieces/props/seer_floating_lodestone_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Stepped Bismuth Diamagnetic Plumb & Sighting Caliper",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_bismuth_diamagnetic_plumb",
+   "name": "Seer Stepped Bismuth Diamagnetic Plumb & Sighting Caliper",
+   "glb": "pieces/props/seer_bismuth_diamagnetic_plumb.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Copper-Coil Future-Flux Hand Receiver & Quartz Core",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "aim": [
+    0.0,
+    0.075,
+    0.26
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_future_flux_hand_receiver",
+   "name": "Seer Copper-Coil Future-Flux Hand Receiver & Quartz Core",
+   "glb": "pieces/props/seer_future_flux_hand_receiver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Extraplanar Phase-Ward Grounding Rod (Bronze & Bismuth)",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    0.22,
+    0.63
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_extraplanar_phase_ward_rod",
+   "name": "Seer Extraplanar Phase-Ward Grounding Rod (Bronze & Bismuth)",
+   "glb": "pieces/props/seer_extraplanar_phase_ward_rod.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Silicon-Bronze & Copper Flux-Annealing Crucible Tongs",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_nonferrous_flux_anneal_tongs",
+   "name": "Seer Silicon-Bronze & Copper Flux-Annealing Crucible Tongs",
+   "glb": "pieces/props/seer_nonferrous_flux_anneal_tongs.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Acoustic Bronze & Nephrite Alloy-Resonance Tuning Chisel",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_alloy_resonance_chisel",
+   "name": "Seer Acoustic Bronze & Nephrite Alloy-Resonance Tuning Chisel",
+   "glb": "pieces/props/seer_alloy_resonance_chisel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Twin-Spool Context-Window Punch-Tape Hand Reel",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_context_window_punch_reel",
+   "name": "Seer Twin-Spool Context-Window Punch-Tape Hand Reel",
+   "glb": "pieces/props/seer_context_window_punch_reel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Indigo Dielectric-Silk Flux Declination Chart Scroll",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_silk_flux_declination_scroll",
+   "name": "Seer Indigo Dielectric-Silk Flux Declination Chart Scroll",
+   "glb": "pieces/props/seer_silk_flux_declination_scroll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Sealed Non-Ferrous Bronze Vothic Dispatch Tube",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_sealed_vothic_dispatch_tube",
+   "name": "Seer Sealed Non-Ferrous Bronze Vothic Dispatch Tube",
+   "glb": "pieces/props/seer_sealed_vothic_dispatch_tube.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Nephrite-Glazed Ginseng Clarity Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.108,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Provisions & Edibles",
+   "id": "Sip_SeerGinsengClarityFlask",
+   "name": "Seer Nephrite-Glazed Ginseng Clarity Flask",
+   "glb": "pieces/props/Sip_SeerGinsengClarityFlask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Fasting Compressed Date-and-Sesame Seed Cake",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.036
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Provisions & Edibles",
+   "id": "Bite_SeerFastingDateSeedCake",
+   "name": "Seer Fasting Compressed Date-and-Sesame Seed Cake",
+   "glb": "pieces/props/Bite_SeerFastingDateSeedCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Split-Notched Amber & Nephrite Bond Tally",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_amber_nephrite_bond_tally",
+   "name": "Court of the Amber Seal Split-Notched Amber & Nephrite Bond Tally",
+   "glb": "pieces/props/as_amber_nephrite_bond_tally.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Paktong Double-Hasp Escrow Strongbox",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_paktong_escrow_strongbox",
+   "name": "Court of the Amber Seal Paktong Double-Hasp Escrow Strongbox",
+   "glb": "pieces/props/as_paktong_escrow_strongbox.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Nephrite & Paktong Chancery Wax Matrix",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_seal_bank_wax_matrix",
+   "name": "Court of the Amber Seal Nephrite & Paktong Chancery Wax Matrix",
+   "glb": "pieces/props/as_seal_bank_wax_matrix.glb",
+   "godot_native": true
+  }
+ ]
+}
