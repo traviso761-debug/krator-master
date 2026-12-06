@@ -1,29 +1,53 @@
 // prefix: res
-// ================================================================= THE MINED GOODS' NODES (1): the metals: lodestone (zinc is 44r-res-nodes.js's)
-// The kinds are 42s-res-ore-mined.js (Gemini's trade model, 2026-11-16); drawn as 44r-res-nodes.js draws, with its helpers
-// (resOutcrop, resLoose, resK, resC) and the same def body (resNodeDef). Vertex colours where the library has no set yet:
-// rock.sphalerite and rock.magnetite are owed (core/materials/PROMPTS-NEEDED.md sections 51 and 60).
-//   zinc        (merged into main 2026-11-18: main's own zinc node, 44r-res-nodes.js, the galvanic biome's, is the one drawn;
-//               this file's take, below in words only, was dropped so the kit has one zinc) the dark outcrop banded with resinous brown-black sphalerite (blackjack), honey-yellow where it is thin,
-//               a streak of galena beside it (they come out together), a pale blue-white calamine crust on the tops where
-//               the ore has weathered (smithsonite, hemimorphite)
-//   lodestone   a crest of rounded black magnetite boulders, iron filings bristling in tufts where the field is strongest,
-//               a fulgurite of fused glass across the big one where the lightning struck (the Arch, biomes/arch/PLAN.md
-//               section 1: Earth's lodestones are lightning-struck magnetite); the Compass Hills' ore is the same stone
-RES_LOOK.lodestone={vein:[0x1a1a1c,0x242426,0x2e2c2a],lump:0x16161a,pile:0x3a3634,glass:0xc8b48a};
-function resLodestone(S,rich){const L=RES_LOOK.lodestone,nb=3+rich*2,ang=rr(0,TAU);let big=null;
- for(let i=0;i<nb;i++){const a=ang+i/nb*TAU*.8+rr(-.2,.2),r=i?rr(.22,.5)*S:0,rx=(i?rr(.12,.2):.28)*S,ry=rx*rr(.55,.7),rz=rx*rr(.75,.95),x=Math.cos(a)*r,z=Math.sin(a)*r,yw=i?rr(0,TAU):0;
-  ellip('stone',x,ry*.35,z,rx,ry,rz,L.vein[i%3],yw,12);
-  /* the filings: tufts of fine needles on the boulder's crown, leaning out */
-  const nt=2+rich*2;for(let t=0;t<nt;t++){const ta=rr(0,TAU),tr=rr(.15,.55),tx=x+Math.cos(ta)*rx*tr*.8,tz=z+Math.sin(ta)*rz*tr*.8,ty=ry*.35+ry*Math.sqrt(Math.max(0,1-tr*tr))*.92;
-   for(let n=0;n<5+rich*2;n++)WX(tx+rr(-.015,.015)*S,ty,tz+rr(-.015,.015)*S,ta,rr(-.45,.45)*tr,rr(-.45,.45),()=>cone('iron',0,0,0,.004*S,rr(.02,.045)*S,0x3a3632,4));}
-  if(!i)big={x:x,z:z,rx:rx,ry:ry};}
- /* the fulgurite: a branched streak of fused glass on the big boulder's crown */
- {const top=big.ry*1.35-.01*S;W(big.x,top,big.z,rr(0,TAU),()=>{box('glass',0,0,0,big.rx*.6,.008*S,.018*S,L.glass);
-  for(let b=0;b<1+rich;b++)box('glass',rr(-.15,.15)*big.rx,-.004*S,.02*S,big.rx*.3,.008*S,.014*S,L.glass,rr(.5,.9));});}
- resLoose(S,3+rich*5,[L.lump,L.pile],'iron');}
-{const node0=resNode;resNode=function(kind,grade){const G=RES_ORE.grades[grade];if(kind==='lodestone')return resLodestone(G.size,G.rank);return node0(kind,grade);};}
-Object.assign(RES_NAME,{lodestone:'Lodestone'});Object.assign(RES_H,{lodestone:.42});
+// ================================================================= THE MINED GOODS' NODES (1): lodestone natural sources
+// Sculpted natural magnetite formations on rock.magnetite, ground.sand.magnetite, ground.glass.trinitite and metal.iron.pitted:
+//   v=0  Lightning-struck magnetite tor crest scarred by a branched glassy fulgurite tube, bristling with magnetic iron-sand tufts
+//   v=1  Wind-rippled glittering black titanomagnetite heavy-mineral sand bar with magnetized boulders bearded in iron filings
+RES_LOOK.lodestone={vein:[0x1c1c20,0x26262a,0x302e2e],lump:0x16161a,pile:0x3a3634,glass:0xd4c298};
+function resLodestone(S,rich,v){
+ const L=RES_LOOK.lodestone,mk=resK('magnetite','stone'),sk=resK('magsand','sand'),gk=resK('trinitite','stone'),ik=resK('ironm','iron');
+ if(v===1){
+  /* Wind-rippled black titanomagnetite sand bar with magnetized boulders & iron-filing plumes */
+  resApron(sk,0,0,.74*S,.64*S,.068*S,resC(sk,0x242428));
+  const nr=4+rich*2;
+  for(let i=0;i<nr;i++){
+   const z=(i/(nr-1)-.5)*.68*S;
+   resStrataLedge(sk,0,.015*S,z,S*(.96-Math.abs(i-(nr-1)*.5)*.14),(.055+.015*rich)*S,.18*S,resC(sk,L.vein[i%3]),{cleave:0,strata:.4,gnarl:.16});
+  }
+  const nb=2+rich*2;
+  for(let i=0;i<nb;i++){
+   const a=i/nb*TAU+rr(-.3,.3),r=i===0?0:rr(.2,.44)*S,rad=(i===0?.24:.15)*S,bh=rad*rr(.75,.95);
+   const bx=Math.cos(a)*r,bz=Math.sin(a)*r;
+   resTor(mk,bx,.02*S,bz,rad,bh,rad*.88,resC(mk,L.vein[i%3]),{det:2,cleave:1,sheet:.4,gnarl:.18});
+   resCrystalCluster(ik,bx,.02*S+bh*.72,bz,6+rich*4,(.048+.014*rich)*S,[resC(ik,0x32302e)],{sides:4,spread:.88,tipFrac:.55});
+  }
+  return;
+ }
+ /* v=0: Rounded lightning-struck magnetite tors with branched glassy fulgurite & bristling magnetic filings */
+ resApron(sk,0,0,.68*S,.58*S,.048*S,resC(sk,L.pile));
+ const nb=3+rich*2,ang=rr(0,TAU);let bigH=.28*S,bigR=.28*S;
+ for(let i=0;i<nb;i++){
+  const a=ang+i/nb*TAU*.84+rr(-.2,.2),r=i===0?0:rr(.24,.48)*S;
+  const rx=(i===0?.3:.16+rr(0,.07))*S,ry=rx*rr(.72,.92)*(1+rich*.12),rz=rx*rr(.8,.96);
+  const bx=Math.cos(a)*r,bz=Math.sin(a)*r;
+  resTor(mk,bx,0,bz,rx,ry,rz,resC(mk,L.vein[i%3]),{det:2,cleave:2,sheet:.5,gnarl:.2,ry:rr(0,TAU)});
+  if(i===0){bigH=ry;bigR=rx;}
+  const nt=2+rich*2;
+  for(let t=0;t<nt;t++){
+   const ta=rr(0,TAU),tr=rr(.15,.55);
+   resCrystalCluster(ik,bx+Math.cos(ta)*rx*tr,ry*(.68+.24*(1-tr)),bz+Math.sin(ta)*rz*tr,5+rich*3,(.04+.012*rich)*S,[resC(ik,0x363230)],{sides:4,spread:.82,tipFrac:.5});
+  }
+ }
+ /* Branched fused-silica fulgurite lightning scar across the summit boulder */
+ for(let b=0;b<2+rich;b++){
+  const ba=b*2.1+rr(-.25,.25);
+  tube(gk,t=>[Math.cos(ba+t*.6)*t*bigR*.82,bigH*(.96-t*.52),Math.sin(ba+t*.6)*t*bigR*.82],
+   t=>[(.024-.01*t)*S,(.018-.008*t)*S],6,6,resC(gk,L.glass),{caps:true});
+ }
+ resTalus(mk,S,4+rich*5,[resC(mk,L.lump),resC(ik,L.pile)],{round:true,rMin:.38,rMax:.7});
+}
+{const node0=resNode;resNode=function(kind,grade,o){const G=RES_ORE.grades[grade];if(kind==='lodestone')return resLodestone(G.size,G.rank,resVarOf(kind,o));return node0(kind,grade,o);};}
+Object.assign(RES_NAME,{lodestone:'Lodestone'});Object.assign(RES_H,{lodestone:.48});
 defBuilding({key:'node-lodestone-low',seed:6710,...resNodeDef('lodestone','low')});
 defBuilding({key:'node-lodestone-medium',seed:6711,...resNodeDef('lodestone','medium')});
 defBuilding({key:'node-lodestone-high',seed:6712,...resNodeDef('lodestone','high')});
