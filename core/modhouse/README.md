@@ -50,7 +50,7 @@ absent. It draws nothing, so a build lists it as deterministic.
 | Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
 | Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 live on `kits/tungang` sheet (`kits/tungang/PLAN-MODULAR-HOUSES.md`); `91i` ride-along parked |
 | The Lizardmen | planned: `kits/lizardmen/PLAN-MODULAR-HOUSES.md` | not started; the owner answers canon questions when it starts |
-| Dalab | planned: `settlements/dalab/PLAN-REVAMP.md` | not started |
+| Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R4 live on `dalab-set.html` (`settlements/dalab/PLAN-REVAMP.md`); D-R5 to D-R11 non-house revamp pieces next |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.

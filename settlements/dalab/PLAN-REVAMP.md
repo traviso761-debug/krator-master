@@ -334,35 +334,20 @@ Already owed and Dalab's: `wall.barricade.earth_timber` (PROMPTS-NEEDED section 
 | interiors items for the new pieces; Giant furniture (6-10 catalog pieces) | 15 KB and 20 KB |
 | sessions | about 8-10: D-R0/1 one, D-R2-4 three, D-R5-7 two or three, D-R8-9 two, D-R10-11 one |
 
-## 9. Canon questions for the owner
+## 9. Canon rulings (owner, 2026-12-05 — LOCKED)
 
-1. **Grown buildings?** Does Dalab's craft reach architecture (grown walls, root bridges, living fences, biogel panes), or only
-   bodies, crops and beasts? The Hykkousoi's biotech is "grown" (`LORE.md:761`); Dalab's is never described. The Grown register
-   (section 3) assumes vats, gardens and fences only; say how far it may go.
-2. **What is the God's light?** An Ancient electric relic (then where does the lab's power come from, and is it failing like
-   Yuni's?), or a grown bioluminescence the priests breed? And may the biogel vats glow, a cold light commoners work beside?
-3. **Why do they not build like the lab?** Taboo (only the God's house may be smooth and white), lost skill, or both? The
-   copies-stay-wrong rule depends on it.
-4. **"Empire", "realm" or "theocracy"?** What does Dalab call itself, and how much is ruled directly versus held through
-   clients (the Frogmen, `LORE.md:1140`) and loyalty won in Span's arena (`LORE.md:241`)? It sets how uniform the architecture
-   is across 43 towns.
-5. **Mods among commoners.** Beyond the green skin, how common are mods in Dalab itself (`LORE.md:1447` says "often")? A
-   clinic in every market town, or only at the Halls?
-6. **Giants' lives.** Four-armed lineages breed true (`CONTINENTAL-SCOPE.md` ruling 36): do Giants live as families in the
-   towns, in barracks only, or apart (Daranch)? Are they owned, a caste, or something else? Free Giants rebelled
-   (`LORE.md:770`), which suggests they are unfree.
-7. **"Dalab collects peoples."** Is the holding of acquired people shown in the capital (a compound), kept at Daranch, or
-   never shown? And the monster pen (`LORE.md:233`): on view, or behind walls?
-8. **Vat-Brutes and Graft-Servitors.** `DALAB-SCOPE.md` names `1A`/`2A` Vat-Brutes and `1B` Graft-Servitors; the lore does
-   not. Canon? If yes they need quarters and a look.
-9. **The God's letters.** May ordinary people paint the fixed-width letters, or are they priest-only like the red band?
-10. **Metal and glass.** How much iron, copper and glass does Dalab make (Nulab's copper works exist, apothecary glass is in
-    `PLAN.md`)? It decides whether vat hoods are copper and clinic windows glazed.
-11. **The flesh-shaper at Thalaba and Dagod's Tokens.** A separate clinic in the mission compound, or the genepriests' house
-    itself? What does a Token look like (the eye in the sun, in what material), and where is it redeemed?
-12. **Sun-bathing.** Is photosynthesis a design driver (sun benches, roof terraces, slatted roofs)? Do Dalabites bask?
-13. **Skinchangers.** Is disguise a mod, a craft, or both, and does it leave anything to build (a house where it is done)?
-14. **Modular houses replace or mix?** The same as Xanadu's question 1: in towns do the modular houses replace the fixed
-    defs or mix with them? And should a mound quarter share a style?
-15. **Kit home.** Move Dalab's building fragments to `kits/dalab` before the revamp (seven builds read them in place), or
-    keep `settlements/dalab/src`?
+1. **Grown things vs. grown buildings:** Living fences/hedgerows, root bridges, luminescent plants, and some grown furniture/items; **no grown buildings**, though Dalabites can train/arrange trees into a tightly latticed canopy where it looks good.
+2. **The God's light & bioluminescence:** The Lab itself runs on a working Ancient geothermal power source (not failing). Settlements are lit with fire plus/minus bioluminescent plants; **biogel vats emit a cold working light**.
+3. **Why they do not build like the Lab:** **Both** — religious taboo (only the God's house may be smooth and white) and lost engineering skill.
+4. **Polity & regional transitions:** Dalab calls itself the **Realm**. Frogmen get their own kit (`kits/frogmen`). Near Shumar (east/Dayshun), there is architectural influence from assimilated Shumari stone building; in South Dalab, Dalab buildings blend naturally so Fellgang drystone/turf buildings do not look jarring side by side.
+5. **Mods among commoners:** A few Halls of Reformation stand at major settlements; commoners are occasionally chosen to be blessed by the priests, so every hamlet has at least a few people carrying extra mods (especially those favoured by the Realm).
+6. **Giants' lives:** Carrot-and-stick: loyal Giants live apart in **batch/clan longhouses**, kept in line by an **exogenous hormone** they require from the priests to maintain their muscle mass (without which they waste away).
+7. **Experiments & acquired peoples:** Various experiments take place behind walls depending on how unsavoury they are. Experiments on people are one of them and are **officially denied**; a **wing of the Lab is converted into a political prison / biological experimentation facility**.
+8. **Vat-Brutes & Graft-Servitors:** **Shock troops** produced as another result of the Lab's experimental wing (not everyday civilian castes in town).
+9. **The God's letters:** Ordinary people paint **simplified painted letters** on houses and shops (exact Relic monospace friezes and the red band remain sacred/priest-tier).
+10. **Metal and glass:** **Yes** — copper, iron, and glass are available for copper vat hoods and glazed clinic/wealthy windows.
+11. **Thalaba flesh-shaper & Dagod's Tokens:** A **separate clinic** in the mission compound; Tokens and clinic emblems bear a **radiating, all-seeing eye** (redeemed at the clinic and other Realm seats).
+12. **Sun-bathing:** **Yes** — green-skinned Dalabites bask; sun benches, sunlit yards, roof sun terraces, and slatted shade roofs are everyday house features.
+13. **Skinchangers:** Disguise is **a mod**; skinchangers' unsavoury reputation also comes from their close association with the Lab's experimental wing, where they acquire new skins.
+14. **Modular houses & mound quarters:** Modular houses **mix** with fixed landmarks, and houses within a **mound quarter share a cohesive style**.
+15. **Kit home:** Extracted to **`kits/dalab`** (`dalab.py`, read in place by `settlements/dalab` and satellite settlements).

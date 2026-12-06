@@ -32,6 +32,16 @@ const DPAL={
  tq:0x3f9a88,
  laterite:[0x8a4a2a,0x9a5630,0x7a4224],                                 // the Historians' Djenne earth
  vothStone:[0x7a7068,0x8a8078,0x6a625a],                                // Voth's cooler ashlar
+ // PLAN-REVAMP.md D-R1 additions (2026-12-05): glazed stoneware, cold biogel, living wood, cultured hide, cyclopean & south stone
+ glazeTeal:[0x2b7e74,0x348c80,0x246e66],
+ glazeCream:[0xeae0c8,0xf2ead6],
+ biogel:[0x7ce8b4,0x6adca8],                                            // cold working light of biogel vats (#2)
+ bioFlora:[0x68f0b8,0x82f49e],                                          // bioluminescent yard plants (#1, #2)
+ livingWood:[0x6e583a,0x7a6242,0x5e4c32],                               // pleached fig / madrone living wood (#1)
+ hide:[0xc8ad82,0xbc9e72,0xd4ba90],                                     // stretched cultured hide
+ cyclopean:[0x78746e,0x848078,0x6e6a64],                                // polygonal Giant-fitted andesite
+ shumarStone:[0xb29e82,0xa69276,0xbeaa8e],                              // assimilated Shumari coursed warm stone (#4)
+ southStone:[0x847d70,0x7a7468,0x8e8678],                               // South Dalab gneiss/drystone blending with Fellgangs (#4)
 };
 const dPick=a=>a[(rng()*a.length)|0];
 const dCol=(arr,k)=>vC(dPick(arr),k);
@@ -204,6 +214,8 @@ MAT.dTurfMesh=new THREE.MeshStandardMaterial({map:(()=>{const t=TEX.dTurf.clone(
 MAT.dTile=new THREE.MeshStandardMaterial({map:TEX.dTile,color:0xffffff,roughness:.9,metalness:0,side:DS});vWorldUV(MAT.dTile,.5);
 MAT.dMosaic=new THREE.MeshStandardMaterial({map:TEX.dMosaic,color:0xffffff,roughness:.45,metalness:.05,side:DS});vWorldUV(MAT.dMosaic,1);
 MAT.dGilt=new THREE.MeshStandardMaterial({color:0xd0a53c,roughness:.32,metalness:.75});
+MAT.dTurqGlaze=new THREE.MeshStandardMaterial({color:0x2fa896,roughness:.22,metalness:.08});
+MAT.dObsidian=new THREE.MeshStandardMaterial({color:0x121418,roughness:.08,metalness:.16});
 MAT.dGod=new THREE.MeshBasicMaterial({color:0x5fe0cc});                                              // The God's light: unlit, so it IS the light (night)
 MAT.dGodDay=new THREE.MeshStandardMaterial({color:0x163a3a,metalness:.6,roughness:.3,side:DS});     // the same pane by day: dark green glass
 // the spill of a light: a radial card, teal, additive — the same idea as the Ancients' ember card
@@ -213,12 +225,88 @@ TEX.dGlow=canvasTex(64,64,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;
 TEX.dGlow.wrapS=TEX.dGlow.wrapT=THREE.ClampToEdgeWrapping;
 MAT.dGodGlow=new THREE.MeshBasicMaterial({map:TEX.dGlow,color:0xffffff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:DS});   // spill halo, night
 
+// ---------------------------------------------------------------- Godot-equivalent zero-triangle procedural edge bevelling & arris wear
+// Ports godot/shaders/library_body.gdshaderinc (crease_uv2 + edge_bevel) to Dalab's Three.js preview via KHOOK:
+// flat architectural faces (VBOX, wedges) carry aCrease in [-1..1]^2 while curved drums/cones/domes default to (0,0) and stay smooth.
+if(typeof KHOOK!=='undefined'&&KHOOK&&KHOOK.add){
+ for(const g of[VBOX,VGABLE,VPYR,VBATTER,VHIP]){
+  if(g&&g.attributes&&g.attributes.uv&&!g.attributes.aCrease){
+   const u=g.attributes.uv.array,cr=new Float32Array(u.length);
+   for(let i=0;i<u.length;i++)cr[i]=u[i]*2-1;
+   g.setAttribute('aCrease',new THREE.BufferAttribute(cr,2));
+  }
+ }
+ const dBevelSpec={
+  vertex:{
+   head:'attribute vec2 aCrease;\nvarying vec2 vCrease;\n',
+   at:[{at:'begin_vertex',after:'vCrease = aCrease;'}]
+  },
+  fragment:{
+   head:'varying vec2 vCrease;\n',
+   at:[{at:'lights_physical_fragment',before:`
+   {
+    vec3 _bq0 = dFdx(-vViewPosition);
+    vec3 _bq1 = dFdy(-vViewPosition);
+    vec3 _bN = length(normal) > 1e-5 ? normalize(normal) : vec3(0.0, 0.0, 1.0);
+    float _bArea = dot(cross(_bq0, _bq1), _bN);
+    vec2 _bdx = dFdx(vCrease);
+    vec2 _bdy = dFdy(vCrease);
+    if (abs(_bArea) > 1e-10 && (dot(_bdx, _bdx) + dot(_bdy, _bdy)) > 1e-10) {
+     float _bInv = 1.0 / _bArea;
+     vec3 _bq1p = cross(_bq1, _bN);
+     vec3 _bq0p = cross(_bN, _bq0);
+     vec3 _bgu = _bq1p * (_bdx.x * _bInv) + _bq0p * (_bdy.x * _bInv);
+     vec3 _bgv = _bq1p * (_bdx.y * _bInv) + _bq0p * (_bdy.y * _bInv);
+     float _blu = length(_bgu);
+     float _blv = length(_bgv);
+     float _bpx = sqrt(max(dot(_bq0, _bq0), dot(_bq1, _bq1)));
+     float _bev = 0.052;
+     float _baa = 1.0 - smoothstep(_bev * 0.70, _bev * 2.40, _bpx);
+     if (_baa > 0.001 && (_blu + _blv) > 1e-4) {
+      vec3 _btilt = vec3(0.0);
+      float _bwear = 0.0;
+      if (_blu > 1e-4) {
+       float _bru = min(_bev, 0.34 / _blu);
+       float _bdu = max(0.0, 1.0 - abs(vCrease.x)) / _blu;
+       float _bwu = smoothstep(_bru, 0.0, _bdu);
+       _btilt += (_bgu / _blu) * (sign(vCrease.x) * _bwu * 0.74);
+       _bwear = max(_bwear, _bwu);
+      }
+      if (_blv > 1e-4) {
+       float _brv = min(_bev, 0.34 / _blv);
+       float _bdv = max(0.0, 1.0 - abs(vCrease.y)) / _blv;
+       float _bwv = smoothstep(_brv, 0.0, _bdv);
+       _btilt += (_bgv / _blv) * (sign(vCrease.y) * _bwv * 0.74);
+       _bwear = max(_bwear, _bwv);
+      }
+      _bwear *= _baa;
+      normal = normalize(_bN + _btilt * _baa);
+      diffuseColor.rgb *= (1.0 + _bwear * 0.09);
+      roughnessFactor = clamp(roughnessFactor - _bwear * 0.06, 0.08, 1.0);
+     }
+    }
+   }`}]
+  }
+ };
+ MAT.dHide=MAT.dHide||new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});
+ for(const m of[MAT.wood,MAT.woodV,MAT.stone,MAT.plaster,MAT.shingle,MAT.iron,MAT.clay,MAT.dRammed,MAT.dBancoE,MAT.dRender,MAT.dRenderR,MAT.dBlock,MAT.dRelief,MAT.dReliefTq,MAT.dReliefRd,MAT.dReliefCh,MAT.dTile,MAT.dGilt,MAT.dHide]){
+  if(m)KHOOK.add(m,'dalab-bevel',dBevelSpec);
+ }
+}
+
 // ---------------------------------------------------------------- geometry
 const DDRUM=new THREE.CylinderGeometry(1,1,1,24).translate(0,.5,0);         // base at y=0, round enough for a house
 const DDRUMB=new THREE.CylinderGeometry(.93,1,1,24).translate(0,.5,0);      // battered drum
-const DRING=new THREE.TorusGeometry(1,.08,6,32);
+const DRING=new THREE.TorusGeometry(1,.08,8,32);
 const DCONESH=new THREE.ConeGeometry(1,1,24).translate(0,.5,0);
 const DDOMELOW=new THREE.SphereGeometry(1,24,8,0,TAU,0,Math.PI/2);
+// Sculpted sun-eye totem primitives: bevel-rimmed medallion disc, diamond-faceted tapered sun-ray, cabochon eye lenses & curved eyelid arc
+const DGILTDISC=(()=>{const pts=[[0,-.5],[.82,-.5],[.95,-.42],[1,-.2],[1,.2],[.95,.42],[.82,.5],[0,.5]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const g=new THREE.LatheGeometry(pts,32);g.rotateX(Math.PI/2);g.computeVertexNormals();return g;})();
+const DGILTRAY=(()=>{const pts=[[0,0],[.55,.04],[.42,.18],[.68,.32],[.26,.78],[0,1]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const g=new THREE.LatheGeometry(pts,6);g.scale(1,1,.46);g.computeVertexNormals();return g;})();
+const DEYELENS=new THREE.SphereGeometry(1,24,14).scale(1,.62,.34);
+const DEYELID=new THREE.TorusGeometry(1,.115,10,24,Math.PI*.84);
 
 // ---------------------------------------------------------------- kit items
 kdef('dEarth',VBOX,MAT.dRammed);kdef('dEarthBat',VBATTER,MAT.dRammed);kdef('dEarthDrum',DDRUM,MAT.dRammed);kdef('dEarthDrumB',DDRUMB,MAT.dRammed);kdef('dEarthDome',DDOMELOW,MAT.dRammed);
@@ -233,9 +321,11 @@ kdef('dWoodDrum',DDRUM,MAT.woodV);kdef('dStaveDrum',new THREE.CylinderGeometry(1
 kdef('dConeSh',DCONESH,MAT.shingle);kdef('dConeT',DCONESH,MAT.thatch);kdef('dConeTile',DCONESH,MAT.dTile);kdef('dConeCu',DCONESH,MAT.verdigris);kdef('dConeScrap',DCONESH,MAT.corrugate);
 kdef('dTile',VBOX,MAT.dTile);kdef('dGableTile',VGABLE,MAT.dTile);kdef('dHipTile',VHIP,MAT.dTile);kdef('dPyrTile',VPYR,MAT.dTile);
 kdef('dMosaic',VBOX,MAT.dMosaic);kdef('dGilt',VBOX,MAT.dGilt);kdef('dGiltDome',VDOME,MAT.dGilt);kdef('dGiltBall',VBALL,MAT.dGilt);
+kdef('dGiltDisc',DGILTDISC,MAT.dGilt);kdef('dBronzeDisc',DGILTDISC,MAT.iron);kdef('dGiltRing',DRING,MAT.dGilt);kdef('dGiltRay',DGILTRAY,MAT.dGilt);
+kdef('dEyeSclera',DEYELENS,MAT.plaster);kdef('dEyeIris',DEYELENS,MAT.dTurqGlaze);kdef('dEyePupil',DEYELENS,MAT.dObsidian);kdef('dEyeLid',DEYELID,MAT.dGilt);
 kdef('dPanelDome',VDOME,MAT.white);kdef('dRustDome',VDOME,MAT.rust);kdef('dPanelDrum',DDRUM,MAT.white);kdef('dRustDrum',DDRUM,MAT.rust);
 kdef('dGlow',VBOX,MAT.dGod);kdef('dGlowDay',VBOX,MAT.dGodDay);kdef('dGodBall',VBALL,MAT.dGod);kdef('dGlassBall',VBALL,MAT.darkGlass);kdef('dGodStrip',new THREE.BoxGeometry(1,.14,.14),MAT.dGod);kdef('dGodHalo',VPLANE,MAT.dGodGlow);
-MAT.dHide=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});   // animal hide: tinted per instance
+MAT.dHide=MAT.dHide||new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});   // animal hide: tinted per instance
 kdef('dHideBall',VBALL,MAT.dHide);kdef('dHideCone',VCONE,MAT.dHide);kdef('dHideBox',VBOX,MAT.dHide);kdef('dHideDrum',DDRUM,MAT.dHide);
 kdef('dRing',DRING,MAT.iron);kdef('dRopeRing',DRING,MAT.tarp);
 // what the hour toggles (see 94-dalab-light.js): The God's light and the hearth fires by night, dark glass by day

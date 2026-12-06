@@ -8,12 +8,12 @@
   "settlements/blakhed/gen/69bk3-bk-model.js",
   "settlements/blakhed/gen/69bk4-bk-flora-bundle.js",
   "settlements/blakhed/gen/69bk5-dalab-pack.js",
-  "settlements/dalab/src/69d-dalab-mat.js",
-  "settlements/dalab/src/69e-dalab-helpers.js",
-  "settlements/dalab/src/70-dalab-dwellings.js",
-  "settlements/dalab/src/71-dalab-trade.js",
-  "settlements/dalab/src/71c-dalab-town.js",
-  "settlements/dalab/src/73-dalab-sacred.js",
+  "kits/dalab/src/69d-dalab-mat.js",
+  "kits/dalab/src/69e-dalab-helpers.js",
+  "kits/dalab/src/70-dalab-dwellings.js",
+  "kits/dalab/src/71-dalab-trade.js",
+  "kits/dalab/src/71c-dalab-town.js",
+  "kits/dalab/src/73-dalab-sacred.js",
   "core/walk/box/24-core-walk-box.js"
  ],
  "scoped": [

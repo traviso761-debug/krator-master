@@ -26,3 +26,14 @@ const ROWZ=[0,40,90,150,210,270,330,390,450,530,610,690,770,890,1070,1250,1430,1
 const SITES=[];
 ROWDEF.forEach((row,ri)=>{const ws=row.map(k=>VERN.defs[k].w+10);const total=ws.reduce((a,b)=>a+b,0);let x=-total/2;
  row.forEach((k,i)=>{SITES.push({key:k,x:x+ws[i]/2,z:ROWZ[ri],ry:0,o:{v:0}});x+=ws[i];});});
+// Modular Dalab houses (PLAN-REVAMP.md D-R4): 6 examples per tier placed south of ROWZ[0] so no existing row moves
+const MOD_ROWZ={poor:-48,middle:-92,rich:-148};
+for(const [tier,z] of[['poor',MOD_ROWZ.poor],['middle',MOD_ROWZ.middle],['rich',MOD_ROWZ.rich]]){
+ const key='dalab_mod_'+tier;if(!VERN.defs||!VERN.defs[key])continue;
+ const n=6,step=VERN.defs[key].w+6,total=n*step;
+ for(let v=0;v<n;v++){
+  const o={v,region:v===4?'shumar':v===5?'south':'core'};
+  if(v<3)o.quarter=1;
+  SITES.push({key,x:-total/2+step*(v+.5),z,ry:0,o});
+ }
+}
