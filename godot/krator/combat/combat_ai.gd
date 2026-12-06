@@ -89,6 +89,28 @@ const CULTURAL_PROFILES: Dictionary = {
 			"pirate_grapnel_pike_board_pull",
 		],
 	},
+	"seer_extraplanar_warder": {
+		"culture": "seers",
+		"style": "spear",
+		"stance": "defensive_ward_skirmish",
+		"zero_iron": true,
+		"priority_tags": ["extraplanar"],
+		"extraplanar_priority_bonus": 12.0,
+		"primary_weapons": ["seer_extraplanar_phase_ward_rod", "seer_floating_lodestone_staff"],
+		"ranged_weapons": ["seer_future_flux_hand_receiver"],
+		"offhand_items": ["seer_bismuth_diamagnetic_plumb", "seer_silk_flux_declination_scroll"],
+		"prefer_zones": ["chest", "head", "right_arm"],
+		"ward_plant_cd_s": 5.5,
+		"ward_plant_range_m": 4.8,
+		"ward_poise_dmg": 32.0,
+		"skirmish_standoff_m": 5.4,
+		"pause_mult": 0.88,
+		"signature_clips": [
+			"seer_extraplanar_ward_plant",
+			"seer_flux_staff_divine",
+			"seer_bismuth_plumb_steady",
+		],
+	},
 }
 
 var profile_id := ""
@@ -166,6 +188,8 @@ func _apply_initial_stance() -> void:
 			brain.stance = KCombatBrain.Stance.BALANCED
 		"zeijani_tube_ambusher":
 			brain.stance = KCombatBrain.Stance.BALANCED
+		"seer_extraplanar_warder":
+			brain.stance = KCombatBrain.Stance.GUARD
 
 
 func step(dt: float, everyone: Array) -> void:
@@ -252,6 +276,19 @@ func step(dt: float, everyone: Array) -> void:
 				brain.stance = KCombatBrain.Stance.AGGRESSIVE
 			else:
 				brain.stance = KCombatBrain.Stance.GUARD
+
+	# 5. `seer_extraplanar_warder`: defensive non-ferrous skirmisher & anti-extraplanar relic-ward planter!
+	if profile_id == "seer_extraplanar_warder" and not manual and brain.state == KCombatBrain.State.IDLE:
+		var mark_s := _pick_extraplanar_priority_target(everyone)
+		if mark_s != null and mark_s.brain != null:
+			var dist_s := _flat(pos(), mark_s.pos())
+			var ward_rng := float(profile.get("ward_plant_range_m", 4.8))
+			if _special_cd <= 0.0 and dist_s <= ward_rng:
+				_trigger_seer_extraplanar_ward_plant(mark_s, dt)
+				_special_cd = float(profile.get("ward_plant_cd_s", 5.5))
+				brain.stance = KCombatBrain.Stance.GUARD
+				return
+			brain.stance = KCombatBrain.Stance.GUARD if dist_s <= 2.6 else KCombatBrain.Stance.BALANCED
 
 	super.step(dt, everyone)
 
@@ -360,3 +397,48 @@ func _apply_hookfleet_salvage_torch_strip(mark: KCombatAI) -> void:
 		if brain.figure.player.has_animation(&"hookfleet_salvage_torch_cut"):
 			brain.figure.player.play(&"hookfleet_salvage_torch_cut")
 	_think = 0.40
+
+
+func _is_extraplanar_target(other: KCombatAI) -> bool:
+	if other == null:
+		return false
+	if other.label.to_lower().contains("extraplanar"):
+		return true
+	if other.body != null:
+		if other.body.is_in_group("extraplanar"):
+			return true
+		if other.body.has_meta("extraplanar") and bool(other.body.get_meta("extraplanar")):
+			return true
+		if String(other.body.get_meta("culture", "")).to_lower().contains("extraplanar"):
+			return true
+	return false
+
+
+func _pick_extraplanar_priority_target(everyone: Array) -> KCombatAI:
+	var best: KCombatAI = null
+	var best_score := INF
+	var ep_bonus := float(profile.get("extraplanar_priority_bonus", 12.0))
+	for cand_v: Variant in everyone:
+		var cand := cand_v as KCombatAI
+		if cand == null or cand == self or cand.out or cand.side == side or cand.body == null:
+			continue
+		var d := _flat(pos(), cand.pos())
+		var sc := d - (ep_bonus if _is_extraplanar_target(cand) else 0.0)
+		if sc < best_score:
+			best_score = sc
+			best = cand
+	return best if best != null else _pick_target(everyone)
+
+
+func _trigger_seer_extraplanar_ward_plant(mark: KCombatAI, dt: float) -> void:
+	_face(mark.pos(), maxf(dt, 0.05), 1000.0)
+	var is_ep := _is_extraplanar_target(mark)
+	var p_dmg := float(profile.get("ward_poise_dmg", 32.0)) * (1.45 if is_ep else 1.0)
+	if mark.brain != null and mark.brain.stats != null:
+		mark.brain.stats.poise = maxf(0.0, mark.brain.stats.poise - p_dmg)
+		if is_ep and mark.brain.stats.has_method("apply_zone_damage"):
+			mark.brain.stats.call("apply_zone_damage", "chest", 18.0)
+	if brain != null and brain.figure != null and brain.figure.player != null:
+		if brain.figure.player.has_animation(&"seer_extraplanar_ward_plant"):
+			brain.figure.player.play(&"seer_extraplanar_ward_plant")
+	_think = 0.45
