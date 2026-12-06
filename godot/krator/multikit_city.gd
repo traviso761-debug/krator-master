@@ -91,6 +91,28 @@ func ensure_kit(kit_id: String) -> bool:
 					if mi.material_override != null:
 						mat = mi.material_override
 					var arrays := msh.surface_get_arrays(si)
+					# Synthesize 1:1 world-metre planar UVs for UV-less merged kit surfaces (e.g. `beast-riders` hipRoof shingle/thatch slopes)
+					if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array and (not (arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array) or (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()):
+						var v_arr: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+						var n_arr: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+						var tm := Vector2(2.0, 2.0)
+						if mat is ShaderMaterial:
+							var tmv: Variant = (mat as ShaderMaterial).get_shader_parameter("tile_m")
+							if tmv is Vector2 and (tmv as Vector2).x > 0.05 and (tmv as Vector2).y > 0.05:
+								tm = tmv as Vector2
+							mat = KratorKmat.twosided(mat)
+						var syn_uv := PackedVector2Array()
+						syn_uv.resize(v_arr.size())
+						for uvi: int in range(v_arr.size()):
+							var vp: Vector3 = v_arr[uvi]
+							var vn: Vector3 = n_arr[uvi].abs() if uvi < n_arr.size() else Vector3.UP
+							if vn.y >= vn.x and vn.y >= vn.z:
+								syn_uv[uvi] = Vector2(vp.x / tm.x, vp.z / tm.y)
+							elif vn.x >= vn.z:
+								syn_uv[uvi] = Vector2(vp.z / tm.x, -vp.y / tm.y)
+							else:
+								syn_uv[uvi] = Vector2(vp.x / tm.x, -vp.y / tm.y)
+						arrays[Mesh.ARRAY_TEX_UV] = syn_uv
 					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
 						for ci in cols.size():
@@ -369,12 +391,29 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
 			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
 			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
+			var apply_col := col_hex != "ffffff" and imp is BaseMaterial3D
+			var col_vec := Vector3.ONE
+			if apply_col:
+				var bm_imp := imp as BaseMaterial3D
+				var mean_c := float((F_entry.get("tint", {}) as Dictionary).get("mean", 0.5))
+				var gain_c := 1.0 if use_tri else pow(1.0 / maxf(mean_c, 0.05), 2.2)
+				# `beast-riders` pre-converted palette hex via `brmLin` before `GLTFExporter` linearized a second time,
+				# so `bm_imp.albedo_color` (decoded back one step by GLTFDocument) already holds the exact linear `BRM` colour!
+				if str(ex.get("krator_pack", "")) == "beast-riders":
+					col_vec = Vector3(bm_imp.albedo_color.r, bm_imp.albedo_color.g, bm_imp.albedo_color.b) * gain_c
+				else:
+					var lc := bm_imp.albedo_color.srgb_to_linear()
+					col_vec = Vector3(lc.r, lc.g, lc.b) * gain_c
 			var built_sm: ShaderMaterial = null
 			if has_uv_xf:
 				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+				if apply_col and built_sm != null:
+					built_sm.set_shader_parameter("colour", col_vec)
 			else:
 				if not cache.has(mat_ckey):
 					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+					if apply_col:
+						cm.set_shader_parameter("colour", col_vec)
 					if use_tri:
 						var sc_t: Array = F_entry.get("scale", [2.0, 2.0])
 						var tile_m := maxf(0.08, float(sc_t[0])) if sc_t.size() >= 1 else 2.0

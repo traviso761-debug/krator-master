@@ -1274,45 +1274,128 @@ func _build_hero_landmarks(
 	interiors.furnish_council_chamber(layout, mat_lib, hero_grp)
 
 	# -----------------------------------------------------------------------
-	# B. Mav's Crown (`y = 205 m`) Limb-Pierced Rain Canopy & 109 Market Stalls
+	# B. Mav's Crown (`y = 205 m`) 3-Tier Leaf-Thatch Rain Canopy, Radial Spars, Skylight Clerestories & 109 Market Stalls (`55-arch.js:634-674`!)
 	# -----------------------------------------------------------------------
 	var cr: Dictionary = layout.crown_plat
 	var cr_x: float = float(cr["x"])
 	var cr_z: float = float(cr["z"])
 	var cr_y: float = float(cr["y"])
-	var rc_silk_st := SurfaceTool.new(); rc_silk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rc_rib_st := SurfaceTool.new();  rc_rib_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cr_tree: Dictionary = layout.trees[0]
+	var rc_thatch_w := SurfaceTool.new(); rc_thatch_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_thatch_p := SurfaceTool.new(); rc_thatch_p.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_soffit_st := SurfaceTool.new(); rc_soffit_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_rib_st := SurfaceTool.new();    rc_rib_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_rope_st := SurfaceTool.new();   rc_rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rc_lan_st := SurfaceTool.new();    rc_lan_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	var rc_in: float = float(cr["rt"]) + 2.2
-	var rc_out: float = 92.0
-	var rc_y_in: float = cr_y + 21.5
-	var rc_y_out: float = cr_y + 10.5
-	var n_rc: int = 48
+	var rc_y_in: float = cr_y + 26.5
+	var rc_y_out: float = cr_y + 13.5
+	var rc_in: float = MavsRefugeLayout.trunk_r(cr_tree, rc_y_in) + 4.2
+	var rc_out: float = 104.0
+	var rc_bands: Array = [
+		[rc_in, lerpf(rc_in, rc_out, 0.36)],
+		[lerpf(rc_in, rc_out, 0.36), lerpf(rc_in, rc_out, 0.70)],
+		[lerpf(rc_in, rc_out, 0.70), rc_out],
+	]
+	var c_sp: Dictionary = layout.spirals[int(cc["spiral_id"])]
+	var n_rc: int = 30
+	var off_rc: float = 0.11 - TAU / 20.0
 	for ri: int in range(n_rc):
-		var a0_c: float = float(ri) / float(n_rc) * TAU
-		var a1_c: float = float(ri + 1) / float(n_rc) * TAU
+		var a0_c: float = off_rc + float(ri) / float(n_rc) * TAU
+		var a1_c: float = off_rc + float(ri + 1) / float(n_rc) * TAU
 		var amid_c: float = 0.5 * (a0_c + a1_c)
 		# Leave framed sky/stairwell collar above the Council Spiral (`council_plat["spiral_id"]`)!
-		var c_sp: Dictionary = layout.spirals[int(cc["spiral_id"])]
-		if MavsRefugeLayout.ang_dist(amid_c, float(c_sp["a0"]) + 0.35) < 0.22:
+		if MavsRefugeLayout.ang_dist(amid_c, float(c_sp["a0"]) + 0.35) < 0.24:
 			continue
+		var sky_gap: bool = (ri % 5 == 2) # Sunlit clerestory slots casting warm sunbeams onto market aisles (`55-arch.js:647`)!
 
-		var p_in0 := Vector3(cr_x + cos(a0_c) * rc_in, rc_y_in, cr_z + sin(a0_c) * rc_in)
-		var p_in1 := Vector3(cr_x + cos(a1_c) * rc_in, rc_y_in, cr_z + sin(a1_c) * rc_in)
-		var p_out0 := Vector3(cr_x + cos(a0_c) * rc_out, rc_y_out, cr_z + sin(a0_c) * rc_out)
-		var p_out1 := Vector3(cr_x + cos(a1_c) * rc_out, rc_y_out, cr_z + sin(a1_c) * rc_out)
-		MavsRefugeTerrainTrees._emit_quad_outward(rc_silk_st, p_out0, Vector3.UP, Vector2(0, 1), p_out1, Vector3.UP, Vector2(1, 1), p_in1, Vector3.UP, Vector2(1, 0), p_in0, Vector3.UP, Vector2(0, 0))
-		MavsRefugeTerrainTrees._emit_quad_outward(rc_silk_st, p_out0, Vector3.DOWN, Vector2(0, 1), p_in0, Vector3.DOWN, Vector2(0, 0), p_in1, Vector3.DOWN, Vector2(1, 0), p_out1, Vector3.DOWN, Vector2(1, 1))
+		for bi_r: int in range(rc_bands.size()):
+			if sky_gap and bi_r > 0:
+				continue
+			var b_pair: Array = rc_bands[bi_r]
+			var r0_b: float = float(b_pair[0]) - (0.95 if bi_r > 0 else 0.0)
+			var r1_b: float = float(b_pair[1])
+			var y0_b: float = lerpf(rc_y_in, rc_y_out, (r0_b - rc_in) / (rc_out - rc_in)) + (0.52 if bi_r > 0 else 0.0)
+			var y1_b: float = lerpf(rc_y_in, rc_y_out, (r1_b - rc_in) / (rc_out - rc_in))
+			# Check if a major tree limb pierces this canopy panel (`55-arch.js:638-643`)
+			var limb_hit: bool = false
+			for br_chk: Dictionary in layout.branches:
+				if int(br_chk["tree_id"]) != 0:
+					continue
+				for pt_v: Vector4 in br_chk["pts"]:
+					var lr_p: float = Vector2(pt_v.x - cr_x, pt_v.z - cr_z).length()
+					if lr_p < r0_b - 2.5 or lr_p > r1_b + 2.5:
+						continue
+					var la_p: float = atan2(pt_v.z - cr_z, pt_v.x - cr_x)
+					if MavsRefugeLayout.ang_dist(la_p, amid_c) < (a1_c - a0_c) * 0.5 + (pt_v.w + 1.4) / maxf(lr_p, 1.0):
+						var cy_p: float = lerpf(y0_b, y1_b, clampf((lr_p - r0_b) / maxf(1.0, r1_b - r0_b), 0.0, 1.0))
+						if absf(pt_v.y - cy_p) < pt_v.w + 2.0:
+							limb_hit = true
+							break
+				if limb_hit:
+					break
+			if limb_hit:
+				continue
+
+			var gap_a: float = 0.010
+			var b_a0: float = a0_c + gap_a
+			var b_a1: float = a1_c - gap_a
+			var p_in0 := Vector3(cr_x + cos(b_a0) * r0_b, y0_b + 0.24, cr_z + sin(b_a0) * r0_b)
+			var p_in1 := Vector3(cr_x + cos(b_a1) * r0_b, y0_b + 0.24, cr_z + sin(b_a1) * r0_b)
+			var p_out0 := Vector3(cr_x + cos(b_a0) * r1_b, y1_b + 0.24, cr_z + sin(b_a0) * r1_b)
+			var p_out1 := Vector3(cr_x + cos(b_a1) * r1_b, y1_b + 0.24, cr_z + sin(b_a1) * r1_b)
+			var n_up: Vector3 = ((p_out1 - p_out0).cross(p_in0 - p_out0)).normalized()
+			if n_up.y < 0.0:
+				n_up = -n_up
+			var top_st: SurfaceTool = rc_thatch_w if ((ri + bi_r) % 2 == 0) else rc_thatch_p
+			MavsRefugeTerrainTrees._emit_quad_outward(top_st, p_out0, n_up, Vector2(0, 1), p_out1, n_up, Vector2(1, 1), p_in1, n_up, Vector2(1, 0), p_in0, n_up, Vector2(0, 0))
+			MavsRefugeTerrainTrees._emit_quad_outward(rc_soffit_st, p_out0, -n_up, Vector2(0, 1), p_in0, -n_up, Vector2(0, 0), p_in1, -n_up, Vector2(1, 0), p_out1, -n_up, Vector2(1, 1))
+
+		# Radial dark-ironwood spar under every seam + purlin ring segments + guy-stays & Perimeter posts!
+		var sp_in := Vector3(cr_x + cos(a0_c) * (rc_in - 1.4), rc_y_in - 0.1, cr_z + sin(a0_c) * (rc_in - 1.4))
+		var sp_out := Vector3(cr_x + cos(a0_c) * (rc_out + 1.0), rc_y_out - 0.1, cr_z + sin(a0_c) * (rc_out + 1.0))
+		var rv_c: Vector3 = sp_out - sp_in
+		var rl_c: float = rv_c.length()
+		var tan_rc := Vector3(-sin(a0_c), 0.0, cos(a0_c))
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (sp_in + sp_out) * 0.5, rv_c / rl_c, tan_rc, rl_c, 0.46, 0.32)
+
+		for ring_r: float in [float((rc_bands[0] as Array)[1]), float((rc_bands[1] as Array)[1]), rc_out + 0.4]:
+			var ry_p: float = lerpf(rc_y_in, rc_y_out, (ring_r - rc_in) / (rc_out - rc_in)) - 0.22
+			var rq0 := Vector3(cr_x + cos(a0_c) * ring_r, ry_p, cr_z + sin(a0_c) * ring_r)
+			var rq1 := Vector3(cr_x + cos(a1_c) * ring_r, ry_p, cr_z + sin(a1_c) * ring_r)
+			var rseg: Vector3 = rq1 - rq0
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (rq0 + rq1) * 0.5, rseg.normalized(), Vector3.UP, rseg.length(), 0.28, 0.28)
 
 		if ri % 3 == 0:
-			var rv_c: Vector3 = p_out0 - p_in0
-			var rl_c: float = rv_c.length()
-			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (p_in0 + p_out0) * 0.5, rv_c / rl_c, Vector3(-sin(a0_c), 0.0, cos(a0_c)), rl_c, 0.34, 0.34)
-			var col_r: float = 86.0
-			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, Vector3(cr_x + cos(a0_c) * col_r, cr_y + 5.6, cr_z + sin(a0_c) * col_r), Vector3.UP, Vector3.RIGHT, 11.2, 0.42, 0.42)
+			var col_r: float = 92.0
+			var col_h: float = lerpf(rc_y_in, rc_y_out, (col_r - rc_in) / (rc_out - rc_in)) - cr_y
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, Vector3(cr_x + cos(a0_c) * col_r, cr_y + col_h * 0.5, cr_z + sin(a0_c) * col_r), Vector3.UP, tan_rc, col_h, 0.44, 0.44)
+			# High trunk guy-stay + angled knee bracket from trunk (`55-arch.js:660, 667-668`)
+			var y_stay: float = cr_y + 48.0
+			var r_stay: float = MavsRefugeLayout.trunk_r(cr_tree, y_stay) - 0.3
+			var st_a := Vector3(cr_x + cos(a0_c) * r_stay, y_stay, cr_z + sin(a0_c) * r_stay)
+			var st_b := Vector3(cr_x + cos(a0_c) * 68.0, lerpf(rc_y_in, rc_y_out, (68.0 - rc_in) / (rc_out - rc_in)) + 0.35, cr_z + sin(a0_c) * 68.0)
+			var st_v: Vector3 = st_b - st_a
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rope_st, (st_a + st_b) * 0.5, st_v.normalized(), tan_rc, st_v.length(), 0.08, 0.08)
+			var kb_a := Vector3(cr_x + cos(a0_c) * (MavsRefugeLayout.trunk_r(cr_tree, rc_y_in - 5.5) - 0.3), rc_y_in - 5.5, cr_z + sin(a0_c) * (MavsRefugeLayout.trunk_r(cr_tree, rc_y_in - 5.5) - 0.3))
+			var kb_v: Vector3 = sp_in - kb_a
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, (kb_a + sp_in) * 0.5, kb_v.normalized(), tan_rc, kb_v.length(), 0.48, 0.48)
+		elif ri % 3 == 1:
+			# Great hanging woven market lantern suspended from the Rain Canopy (`55-arch.js:670-672`)!
+			var lr_m: float = 58.0 if ((ri / 3) % 2 == 0) else 84.0
+			var ly_top: float = lerpf(rc_y_in, rc_y_out, (lr_m - rc_in) / (rc_out - rc_in)) - 0.3
+			var drop_l: float = 6.2
+			var lp_top := Vector3(cr_x + cos(amid_c) * lr_m, ly_top, cr_z + sin(amid_c) * lr_m)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rope_st, lp_top - Vector3(0.0, drop_l * 0.5, 0.0), Vector3.UP, Vector3.RIGHT, drop_l, 0.04, 0.04)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_rib_st, lp_top - Vector3(0.0, drop_l - 0.1, 0.0), Vector3.UP, Vector3.RIGHT, 0.18, 0.92, 0.92)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(rc_lan_st, lp_top - Vector3(0.0, drop_l + 0.48, 0.0), Vector3.UP, Vector3.RIGHT, 0.96, 0.68, 0.68)
 
-	_commit_st(hero_grp, "CrownRainCanopy", rc_silk_st, mat_lib.get_mat("silk_canopy"), 1, false)
+	_commit_st(hero_grp, "CrownRainCanopyWarmThatch", rc_thatch_w, mat_lib.get_mat("thatch_warm"), 1, true, true)
+	_commit_st(hero_grp, "CrownRainCanopyPalmThatch", rc_thatch_p, mat_lib.get_mat("thatch_palm"), 1, true, true)
+	_commit_st(hero_grp, "CrownRainCanopySoffit", rc_soffit_st, mat_lib.get_mat("thatch_soffit"), 1, false)
 	_commit_st(hero_grp, "CrownRainCanopyRibs", rc_rib_st, mat_lib.get_mat("timber_dark"), 1)
+	_commit_st(hero_grp, "CrownRainCanopyStays", rc_rope_st, mat_lib.get_mat("rope"), 1, false)
+	_commit_st(hero_grp, "CrownRainCanopyLanterns", rc_lan_st, mat_lib.get_mat("lantern_warm"), 1, false)
 	interiors.build_crown_market_and_plaza(layout, mat_lib, hero_grp)
 
 	# -----------------------------------------------------------------------

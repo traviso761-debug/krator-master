@@ -369,25 +369,69 @@ func _build_river_cataracts_and_crossings(
 	water_root: Node3D,
 	terrain_root: Node3D
 ) -> void:
-	# Deep jade-emerald Amazonian hyperjungle river (`05-palette.js` `riverDeep 0x2b4a3c` / `riverShallow 0x6f8f6a`)
+	# Deep jade-emerald Beer-Lambert refractive/reflective Amazonian hyperjungle river (`Béesh Baatar`) with shoreline contact foam!
+	var r_sh := Shader.new()
+	r_sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 v_wp;
+
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float ripple = sin(TIME * 1.45 + wp.x * 0.18 + wp.z * 0.22) * 0.045
+		+ cos(TIME * 1.95 - wp.x * 0.24 + wp.z * 0.14) * 0.032;
+	VERTEX.y += ripple;
+	v_wp = wp;
+}
+
+void fragment() {
+	vec2 uv_a = v_wp.xz / 9.5 + vec2(-TIME * 0.038, TIME * 0.014);
+	vec2 uv_b = v_wp.xz / 4.2 + vec2(-TIME * 0.062, -TIME * 0.024);
+	vec3 na = texture(nrm_tex, uv_a).rgb * 2.0 - 1.0;
+	vec3 nb = texture(nrm_tex, uv_b).rgb * 2.0 - 1.0;
+	vec3 n_rip = normalize(vec3((na.xy + nb.xy * 0.75) * 0.42, 1.0));
+
+	float raw_d = texture(depth_tex, SCREEN_UV).r;
+	vec4 upos = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
+	float bed_z = -upos.z / max(abs(upos.w), 1e-5);
+	float surf_z = -VERTEX.z;
+	float water_d = max(0.0, bed_z - surf_z);
+
+	vec2 refr_uv = clamp(SCREEN_UV + n_rip.xy * clamp(water_d * 0.012, 0.001, 0.018), vec2(0.002), vec2(0.998));
+	vec3 bed_col = texture(screen_tex, refr_uv).rgb;
+
+	// Beer-Lambert jungle sediment & chlorophyll absorption: amber-olive shallows -> deep emerald-jade channel!
+	vec3 shallow_tint = vec3(0.11, 0.18, 0.10);
+	vec3 deep_col = vec3(0.014, 0.058, 0.046);
+	float absorb = 1.0 - exp(-water_d * 0.58);
+	vec3 body_col = mix(bed_col * vec3(0.72, 0.88, 0.74) + shallow_tint * 0.18, deep_col, clamp(absorb, 0.0, 0.96));
+
+	// Automatic shoreline & mid-stream boulder contact foam + subtle current streaks!
+	float foam_noise = 0.5 + 0.5 * sin(v_wp.x * 1.1 + v_wp.z * 1.3 - TIME * 1.8) * cos(v_wp.x * 0.7 - v_wp.z * 0.9 + TIME * 1.2);
+	float shore_foam = (1.0 - smoothstep(0.06, 0.72, water_d)) * smoothstep(0.32, 0.82, foam_noise) * 0.68;
+
+	float fres = pow(clamp(1.0 - dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
+	vec3 sky_tint = vec3(0.14, 0.22, 0.20) * fres;
+
+	ALBEDO = mix(body_col + sky_tint * 0.45, vec3(0.78, 0.84, 0.80), shore_foam);
+	ROUGHNESS = mix(0.055, 0.65, shore_foam);
+	SPECULAR = 0.68;
+	METALLIC = 0.08 * (1.0 - shore_foam);
+	NORMAL_MAP = n_rip * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.65;
+}
+"""
 	var r_mat := ShaderMaterial.new()
-	r_mat.shader = WATER_STILL_SHADER
-	r_mat.set_shader_parameter("colour", Vector3(0.022, 0.088, 0.062))
-	r_mat.set_shader_parameter("roughness", 0.042)
-	r_mat.set_shader_parameter("metal", 0.16)
-	r_mat.set_shader_parameter("wk_still_count", 3)
-	r_mat.set_shader_parameter("wk_still", [
-		Vector4(0.040, 0.58, 0.22, 0.52),
-		Vector4(0.028, -0.42, 0.76, 0.70),
-		Vector4(0.020, 0.24, -0.86, 0.88),
-		Vector4.ZERO,
-	])
-	r_mat.set_shader_parameter("wk_still_d", [
-		Vector4(-0.95, -0.31, 0.0, 0.0),
-		Vector4(-0.52, 0.85, 0.0, 0.0),
-		Vector4(0.28, -0.96, 0.0, 0.0),
-		Vector4.ZERO,
-	])
+	r_mat.shader = r_sh
+	var mr_dir_w: String = str(mat_lib.mats.get("_mr_dir", ""))
+	var mr_fams_w: Dictionary = mat_lib.mats.get("_mr_fams", {}) as Dictionary
+	var rock_f: Dictionary = (mr_fams_w.get("rock", {}) as Dictionary).get("files", {}) as Dictionary
+	r_mat.set_shader_parameter("nrm_tex", KratorKmat._tex(mr_dir_w + "/" + str(rock_f.get("normalMap", "rock.normal.webp")), mat_lib.tex_cache))
 
 	var river_st := SurfaceTool.new()
 	river_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -472,6 +516,59 @@ func _build_river_cataracts_and_crossings(
 				true
 			)
 			stats["waterfalls"] = int(stats["waterfalls"]) + 1
+
+		# Rising whitewater spray mist plume drifting above the stepped cataract (`GPUParticles3D`)!
+		var mist_p := GPUParticles3D.new()
+		mist_p.name = "%s_SprayMist" % str(cat["name"]).to_snake_case()
+		mist_p.position = lip_c + fdir * ((s_foot - s_lip) * 0.55) + Vector3(0.0, -drop_h * 0.45 + 1.8, 0.0)
+		mist_p.amount = 64
+		mist_p.lifetime = 4.2
+		mist_p.preprocess = 3.5
+		mist_p.visibility_aabb = AABB(Vector3(-48.0, -12.0, -48.0), Vector3(96.0, 36.0, 96.0))
+		mist_p.visibility_range_end = 560.0
+		var m_pm := ParticleProcessMaterial.new()
+		m_pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		m_pm.emission_box_extents = Vector3(hw_cat * 0.72, 1.4, (s_foot - s_lip) * 0.36)
+		m_pm.direction = Vector3(fdir.x * 0.35, 1.0, fdir.z * 0.35)
+		m_pm.spread = 32.0
+		m_pm.initial_velocity_min = 1.4
+		m_pm.initial_velocity_max = 3.2
+		m_pm.gravity = Vector3(0.0, 0.25, 0.0)
+		m_pm.scale_min = 6.5
+		m_pm.scale_max = 13.5
+		mist_p.process_material = m_pm
+		var mist_q := QuadMesh.new()
+		mist_q.size = Vector2(1.0, 1.0)
+		var mist_sh := Shader.new()
+		mist_sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, unshaded;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		INV_VIEW_MATRIX[0],
+		INV_VIEW_MATRIX[1],
+		INV_VIEW_MATRIX[2],
+		MODEL_MATRIX[3]
+	);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(
+		vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
+		vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+		vec4(0.0, 0.0, 0.0, 1.0)
+	);
+}
+void fragment() {
+	float r = length(UV - vec2(0.5)) * 2.0;
+	float soft = pow(clamp(1.0 - r, 0.0, 1.0), 2.2);
+	ALBEDO = vec3(0.84, 0.90, 0.88);
+	ALPHA = soft * 0.13;
+}
+"""
+		var mist_sm := ShaderMaterial.new()
+		mist_sm.shader = mist_sh
+		mist_q.material = mist_sm
+		mist_p.draw_pass_1 = mist_q
+		water_root.add_child(mist_p)
 
 		# Broken basalt/laterite rock ledges stepping across the cataract chute (`62-jungle.js:450`)
 		var ledge_fracs: Array[float] = [-0.34, -0.10, 0.18, 0.44]
@@ -1905,58 +2002,158 @@ static func _build_crossed_card_mesh() -> ArrayMesh:
 
 
 static func _build_palm_rosette_mesh() -> ArrayMesh:
-	# 3D arched palm/tree-fern frond crown (`frondCrown` in `62-jungle.js`): 7 gracefully arching fronds radiating from apex!
+	# 11-frond V-folded 3D pinnate rainforest palm / tree-fern crown (`frond.albedo.webp`)!
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for fi: int in range(7):
-		var az: float = float(fi) / 7.0 * TAU + 0.2
+	for fi: int in range(11):
+		var is_upper: bool = fi >= 7
+		var az: float = (float(fi) / 7.0 * TAU + 0.18) if not is_upper else (float(fi - 7) / 4.0 * TAU + 0.62)
 		var fwd := Vector3(cos(az), 0.0, sin(az))
 		var side := Vector3(-fwd.z, 0.0, fwd.x)
+		var reach: float = 0.72 if is_upper else 1.02
+		var lift_k: float = 0.68 if is_upper else 0.40
+		var droop_k: float = 0.18 if is_upper else 0.44
 		for seg: int in range(3):
 			var u0: float = float(seg) / 3.0
 			var u1: float = float(seg + 1) / 3.0
-			var p0: Vector3 = fwd * (u0 * 0.95) + Vector3(0.0, sin(u0 * PI * 0.72) * 0.42 - u0 * u0 * 0.34, 0.0)
-			var p1: Vector3 = fwd * (u1 * 0.95) + Vector3(0.0, sin(u1 * PI * 0.72) * 0.42 - u1 * u1 * 0.34, 0.0)
-			var w0: float = 0.32 * sin(maxf(0.12, u0) * PI * 0.88)
-			var w1: float = 0.32 * sin(minf(0.95, u1) * PI * 0.88)
-			var nm: Vector3 = (Vector3.UP + fwd * 0.25).normalized()
-			_emit_quad_outward(st, p0 - side * w0, nm, Vector2(0.15, 1.0 - u0), p0 + side * w0, nm, Vector2(0.85, 1.0 - u0), p1 + side * w1, nm, Vector2(0.85, 1.0 - u1), p1 - side * w1, nm, Vector2(0.15, 1.0 - u1))
+			var p0: Vector3 = fwd * (u0 * reach) + Vector3(0.0, sin(u0 * PI * 0.72) * lift_k - u0 * u0 * droop_k, 0.0)
+			var p1: Vector3 = fwd * (u1 * reach) + Vector3(0.0, sin(u1 * PI * 0.72) * lift_k - u1 * u1 * droop_k, 0.0)
+			var w0: float = 0.34 * sin(maxf(0.14, u0) * PI * 0.88)
+			var w1: float = 0.34 * sin(minf(0.95, u1) * PI * 0.88)
+			# Subtle V-fold droop along the midrib (`-0.06` at leaflet margins) so fronds read 3D from every angle!
+			var fold0 := Vector3(0.0, -w0 * 0.22, 0.0)
+			var fold1 := Vector3(0.0, -w1 * 0.22, 0.0)
+			var nm_l: Vector3 = (Vector3.UP + fwd * 0.22 - side * 0.28).normalized()
+			var nm_r: Vector3 = (Vector3.UP + fwd * 0.22 + side * 0.28).normalized()
+			st.set_color(Color(0.75 + 0.25 * u0, 0.75 + 0.25 * u0, 0.75 + 0.25 * u0, 1.0))
+			_emit_quad_outward(st, p0 - side * w0 + fold0, nm_l, Vector2(0.09, 0.99 - u0 * 0.92), p0, Vector3.UP, Vector2(0.50, 0.99 - u0 * 0.92), p1, Vector3.UP, Vector2(0.50, 0.99 - u1 * 0.92), p1 - side * w1 + fold1, nm_l, Vector2(0.09, 0.99 - u1 * 0.92))
+			_emit_quad_outward(st, p0, Vector3.UP, Vector2(0.50, 0.99 - u0 * 0.92), p0 + side * w0 + fold0, nm_r, Vector2(0.91, 0.99 - u0 * 0.92), p1 + side * w1 + fold1, nm_r, Vector2(0.91, 0.99 - u1 * 0.92), p1, Vector3.UP, Vector2(0.50, 0.99 - u1 * 0.92))
 	return st.commit()
 
 
-static func _build_subcanopy_mushroom_dome_mesh() -> ArrayMesh:
-	# Organic lumpy rainforest mushroom/umbrella dome (`62-jungle.js:526-528` `BLOB` + dark tucked underside rim!)
+static func _build_layered_subcanopy_crown_mesh() -> ArrayMesh:
+	# Multi-tiered 3D alpha-cutout rainforest bough-spray crown (`34` tris, replaces lumpy plastic mushroom caps!)
+	# Vertex colors bake realistic interior self-shadowing (`0.42` core/underside -> `1.14` sunlit outer/top sprays).
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings: int = 5
-	var segs: int = 10
-	var grid_p: Array = []
-	var grid_n: Array = []
-	for ri: int in range(rings + 1):
-		var v: float = float(ri) / float(rings)
-		# From tucked underside (`phi = -0.36 * PI`) up over full umbrella dome (`phi = +0.50 * PI`)
-		var phi: float = lerpf(-0.36 * PI, 0.50 * PI, v)
-		var sy: float = sin(phi)
-		var cr: float = cos(phi)
-		var rp: Array[Vector3] = []
-		var rn: Array[Vector3] = []
-		for si: int in range(segs + 1):
-			var th: float = float(si) / float(segs) * TAU
-			var lobe: float = 1.0 + 0.14 * sin(th * 3.0 + 0.7) + 0.09 * cos(th * 5.0 - 1.1)
-			var y_cap: float = sy * (0.85 if sy >= 0.0 else 0.42)
-			var p := Vector3(cos(th) * cr * lobe, y_cap, sin(th) * cr * lobe)
-			var n := Vector3(cos(th) * cr, sy, sin(th) * cr).normalized()
-			rp.append(p)
-			rn.append(n)
-		grid_p.append(rp)
-		grid_n.append(rn)
-	for ri2: int in range(rings):
-		var r0: Array = grid_p[ri2]
-		var r1: Array = grid_p[ri2 + 1]
-		var n0: Array = grid_n[ri2]
-		var n1: Array = grid_n[ri2 + 1]
-		for si2: int in range(segs):
-			_emit_quad_outward(st, r0[si2], n0[si2], Vector2(0, 0), r0[si2 + 1], n0[si2 + 1], Vector2(1, 0), r1[si2 + 1], n1[si2 + 1], Vector2(1, 1), r1[si2], n1[si2], Vector2(0, 1))
+	# Tier 1: 6 wide spreading lower bough pads (`r = 0.56`, `y = -0.10`)
+	for i0: int in range(6):
+		var a0: float = float(i0) / 6.0 * TAU + 0.21
+		var fwd0 := Vector3(cos(a0), 0.0, sin(a0))
+		var tan0 := Vector3(-fwd0.z, 0.0, fwd0.x)
+		var c0: Vector3 = fwd0 * 0.52 + Vector3(0.0, -0.08 + float(i0 % 2) * 0.07, 0.0)
+		var u0: Vector3 = tan0 * 0.58
+		var v0: Vector3 = (fwd0 * 0.48 + Vector3(0.0, -0.16, 0.0))
+		var n0: Vector3 = (Vector3.UP * 0.78 + fwd0 * 0.42).normalized()
+		st.set_color(Color(0.68, 0.72, 0.66, 1.0))
+		_emit_quad_outward(st, c0 - u0 - v0, n0, Vector2(0, 1), c0 + u0 - v0, n0, Vector2(1, 1), c0 + u0 + v0, n0, Vector2(1, 0), c0 - u0 + v0, n0, Vector2(0, 0))
+	# Tier 2: 5 mid-crown tilted leaf sprays (`r = 0.36`, `y = +0.18`)
+	for i1: int in range(5):
+		var a1: float = float(i1) / 5.0 * TAU + 0.74
+		var fwd1 := Vector3(cos(a1), 0.0, sin(a1))
+		var tan1 := Vector3(-fwd1.z, 0.0, fwd1.x)
+		var c1: Vector3 = fwd1 * 0.34 + Vector3(0.0, 0.18 + float(i1 % 2) * 0.06, 0.0)
+		var u1: Vector3 = tan1 * 0.52
+		var v1: Vector3 = (fwd1 * 0.44 + Vector3(0.0, -0.12, 0.0))
+		var n1: Vector3 = (Vector3.UP * 0.86 + fwd1 * 0.34).normalized()
+		st.set_color(Color(0.92, 0.96, 0.88, 1.0))
+		_emit_quad_outward(st, c1 - u1 - v1, n1, Vector2(0, 1), c1 + u1 - v1, n1, Vector2(1, 1), c1 + u1 + v1, n1, Vector2(1, 0), c1 - u1 + v1, n1, Vector2(0, 0))
+	# Tier 3: 3 sunlit crown-apex sprays (`y = +0.38`) + 3 steep interior volume cross-cards so side silhouettes are lush & airy!
+	for i2: int in range(3):
+		var a2: float = float(i2) / 3.0 * TAU + 0.42
+		var fwd2 := Vector3(cos(a2), 0.0, sin(a2))
+		var tan2 := Vector3(-fwd2.z, 0.0, fwd2.x)
+		var c2: Vector3 = fwd2 * 0.14 + Vector3(0.0, 0.38 + float(i2) * 0.03, 0.0)
+		var u2: Vector3 = tan2 * 0.48
+		var v2: Vector3 = fwd2 * 0.46 + Vector3(0.0, -0.06, 0.0)
+		st.set_color(Color(1.12, 1.15, 1.06, 1.0))
+		_emit_quad_outward(st, c2 - u2 - v2, Vector3.UP, Vector2(0, 1), c2 + u2 - v2, Vector3.UP, Vector2(1, 1), c2 + u2 + v2, Vector3.UP, Vector2(1, 0), c2 - u2 + v2, Vector3.UP, Vector2(0, 0))
+		# Steep cross-volume spray (`55°` pitch)
+		var cv: Vector3 = fwd2 * 0.26 + Vector3(0.0, 0.08, 0.0)
+		var uv_s: Vector3 = tan2 * 0.56
+		var vv_s := Vector3(fwd2.x * 0.24, 0.38, fwd2.z * 0.24)
+		var nv_s: Vector3 = (fwd2 * 0.65 + Vector3.UP * 0.55).normalized()
+		st.set_color(Color(0.76, 0.82, 0.74, 1.0))
+		_emit_quad_outward(st, cv - uv_s - vv_s, nv_s, Vector2(0, 1), cv + uv_s - vv_s, nv_s, Vector2(1, 1), cv + uv_s + vv_s, nv_s, Vector2(1, 0), cv - uv_s + vv_s, nv_s, Vector2(0, 0))
+	return st.commit()
+
+
+static func _build_cecropia_umbrella_crown_mesh() -> ArrayMesh:
+	# Candelabra Cecropia / Umbrella Tree (`leaf5` `card.lobed`, UV cell `[0.33..0.67, 0.33..0.67]`):
+	# 3 spreading candelabra umbrella rosettes + 1 elevated central rosette of giant palmate leaves!
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hubs: Array[Vector3] = [
+		Vector3(0.46, 0.14, 0.0),
+		Vector3(-0.24, 0.20, 0.40),
+		Vector3(-0.24, 0.18, -0.40),
+		Vector3(0.0, 0.40, 0.0),
+	]
+	for hi: int in range(hubs.size()):
+		var hub: Vector3 = hubs[hi]
+		var r_umb: float = 0.46 if hi < 3 else 0.42
+		var shade_f: float = 1.12 if hi == 3 else (0.94 + float(hi) * 0.05)
+		st.set_color(Color(shade_f, shade_f, shade_f, 1.0))
+		for li: int in range(6):
+			var la: float = float(li) / 6.0 * TAU + float(hi) * 0.52
+			var fwd := Vector3(cos(la), 0.0, sin(la))
+			var side := Vector3(-fwd.z, 0.0, fwd.x)
+			var p_in: Vector3 = hub + fwd * 0.04 + Vector3(0.0, 0.05, 0.0)
+			var p_out: Vector3 = hub + fwd * r_umb - Vector3(0.0, 0.11, 0.0)
+			var hw: float = r_umb * 0.46
+			var nm: Vector3 = (Vector3.UP * 0.85 + fwd * 0.35).normalized()
+			_emit_quad_outward(
+				st,
+				p_in - side * (hw * 0.45), nm, Vector2(0.335, 0.665),
+				p_in + side * (hw * 0.45), nm, Vector2(0.665, 0.665),
+				p_out + side * hw, nm, Vector2(0.665, 0.335),
+				p_out - side * hw, nm, Vector2(0.335, 0.335)
+			)
+	return st.commit()
+
+
+static func _build_bromeliad_rosette_mesh() -> ArrayMesh:
+	# 9-blade 3D rainforest bromeliad & scarlet heliconia rosette (`COLOR.r = 1.0` fiery inner bract, `0.0` emerald outer rosette)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bi: int in range(9):
+		var is_core: bool = bi >= 5
+		var ang: float = (float(bi) / 5.0 * TAU + 0.25) if not is_core else (float(bi - 5) / 4.0 * TAU + 0.68)
+		var fwd := Vector3(cos(ang), 0.0, sin(ang))
+		var side := Vector3(-fwd.z, 0.0, fwd.x)
+		var reach: float = 0.38 if is_core else 0.72
+		var rise: float = 0.62 if is_core else 0.32
+		var hw: float = 0.16 if is_core else 0.24
+		st.set_color(Color(1.0 if is_core else 0.15, 1.0, 1.0, 1.0))
+		var p0: Vector3 = fwd * 0.05
+		var p1: Vector3 = fwd * reach + Vector3(0.0, rise, 0.0)
+		var nm: Vector3 = (Vector3.UP * 0.75 - fwd * 0.35).normalized()
+		_emit_quad_outward(st, p0 - side * (hw * 0.5), nm, Vector2(0.15, 0.92), p0 + side * (hw * 0.5), nm, Vector2(0.85, 0.92), p1 + side * hw, nm, Vector2(0.85, 0.12), p1 - side * hw, nm, Vector2(0.15, 0.12))
+	return st.commit()
+
+
+static func _build_fan_banana_mesh() -> ArrayMesh:
+	# Traveler's Palm / Wild Jungle Musa (`7` broad arched paddle-leaves fanned in a sunlit tropical plane!)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for li: int in range(7):
+		var u_f: float = (float(li) / 6.0) * 2.0 - 1.0 # -1 .. +1 across fan
+		var yaw_off: float = (float(li % 2) - 0.5) * 0.22
+		var tilt_x: float = u_f * 0.92
+		var dir_f := Vector3(sin(tilt_x), cos(tilt_x) * 0.95, sin(yaw_off) * 0.32).normalized()
+		var side_f := Vector3(0.0, -dir_f.z, dir_f.y).normalized()
+		if side_f.length_squared() < 0.1:
+			side_f = Vector3.BACK
+		else:
+			side_f = dir_f.cross(Vector3.RIGHT).normalized()
+		var stem_p := Vector3(u_f * 0.08, 0.12, 0.0)
+		var mid_p: Vector3 = stem_p + dir_f * 0.55
+		var tip_p: Vector3 = stem_p + dir_f * 1.02 - Vector3(0.0, absf(u_f) * 0.18 + 0.08, 0.0)
+		var hw: float = 0.22
+		var nm: Vector3 = Vector3(0.0, 0.85, 0.52).normalized()
+		st.set_color(Color(0.88 + 0.16 * (1.0 - absf(u_f)), 0.92 + 0.12 * (1.0 - absf(u_f)), 0.86, 1.0))
+		_emit_quad_outward(st, stem_p - side_f * (hw * 0.35), nm, Vector2(0.18, 0.96), stem_p + side_f * (hw * 0.35), nm, Vector2(0.82, 0.96), mid_p + side_f * hw, nm, Vector2(0.86, 0.50), mid_p - side_f * hw, nm, Vector2(0.14, 0.50))
+		_emit_quad_outward(st, mid_p - side_f * hw, nm, Vector2(0.14, 0.50), mid_p + side_f * hw, nm, Vector2(0.86, 0.50), tip_p + side_f * (hw * 0.65), nm, Vector2(0.82, 0.08), tip_p - side_f * (hw * 0.65), nm, Vector2(0.18, 0.08))
 	return st.commit()
 
 
@@ -1993,9 +2190,19 @@ func _build_understory_fungi_and_grass(
 ) -> void:
 	var sub_bark_st := SurfaceTool.new()
 	sub_bark_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var banyan_bark_st := SurfaceTool.new()
+	banyan_bark_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cecropia_bark_st := SurfaceTool.new()
+	cecropia_bark_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bamboo_culm_st := SurfaceTool.new()
+	bamboo_culm_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	var sub_dome_xfs: Array[Transform3D] = []
-	var sub_dome_cols: Array[Color] = []
+	var mahogany_crown_xfs: Array[Transform3D] = []
+	var banyan_crown_xfs: Array[Transform3D] = []
+	var cecropia_crown_xfs: Array[Transform3D] = []
+	var bamboo_spray_xfs: Array[Transform3D] = []
+	var bromeliad_xfs: Array[Transform3D] = []
+	var banana_xfs: Array[Transform3D] = []
 	var moss_cush_xfs: Array[Transform3D] = []
 	var bracket_xfs: Array[Transform3D] = []
 	var palm_xfs: Array[Transform3D] = []
@@ -2004,15 +2211,6 @@ func _build_understory_fungi_and_grass(
 	var fungus_xfs: Array[Transform3D] = []
 	var grass_xfs: Array[Transform3D] = []
 	var grass_cols: Array[Color] = []
-
-	# Linear `PAL.under` (`0x1e3a20`, `0x27482a`, `0x18301c`, `0x305a30`, `0x224426`) for sub-canopy rainforest mushroom domes!
-	var under_lin: Array[Color] = [
-		Color(0.016, 0.052, 0.019, 1.0),
-		Color(0.026, 0.076, 0.030, 1.0),
-		Color(0.012, 0.038, 0.014, 1.0),
-		Color(0.038, 0.112, 0.038, 1.0),
-		Color(0.020, 0.068, 0.025, 1.0),
-	]
 
 	# 1. `8` Giant Fallen Mossy Hypertree Nurse Logs (`140–245 m` long, `62-jungle.js:384-433`)!
 	var nurse_seeds: Array[Vector2] = [
@@ -2054,10 +2252,11 @@ func _build_understory_fungi_and_grass(
 				var rn_k: float = lerpf(r0_n, r0_n * 0.46, un)
 				var gy_n: float = height_at(layout, lx_n, lz_n)
 				n_pts_log.append(Vector4(lx_n, gy_n + rn_k * 0.52, lz_n, rn_k))
-				# Dress log back with moss cushions, ferns & bracket fungi!
+				# Dress log back with moss cushions, ferns, scarlet bromeliads & bracket fungi!
 				if sk_n >= 1 and sk_n <= 8:
 					moss_cush_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, un * 9.0, 0.0)).scaled(Vector3(rn_k * 0.72, rn_k * 0.28, rn_k * 0.65)), Vector3(lx_n, gy_n + rn_k * 1.38, lz_n)))
 					fern_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, un * 13.0, 0.0)).scaled(Vector3(3.8, 3.2, 3.8)), Vector3(lx_n + px_n * rn_k * 0.25, gy_n + rn_k * 1.42, lz_n + pz_n * rn_k * 0.25)))
+					bromeliad_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, un * 17.0, 0.0)).scaled(Vector3(1.45, 1.35, 1.45)), Vector3(lx_n - px_n * rn_k * 0.22, gy_n + rn_k * 1.44, lz_n - pz_n * rn_k * 0.22)))
 					var sd_br: float = 1.0 if sk_n % 2 == 0 else -1.0
 					bracket_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, yaw_n, 0.0)).scaled(Vector3(2.2, 0.48, 2.2)), Vector3(lx_n + px_n * sd_br * rn_k * 0.92, gy_n + rn_k * 0.75, lz_n + pz_n * sd_br * rn_k * 0.92)))
 			_emit_tapered_tube(sub_bark_st, n_pts_log, 8)
@@ -2091,7 +2290,7 @@ func _build_understory_fungi_and_grass(
 			var fr_sz: float = lerpf(1.6, 3.8, hb1)
 			bracket_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, ang_b2, 0.0)).scaled(Vector3(fr_sz, fr_sz * 0.26, fr_sz)), Vector3(tbx + cos(ang_b2) * (tr_r - 0.2), by_f, tbz + sin(ang_b2) * (tr_r - 0.2))))
 
-	# 2. Continuous Sea of `1,500+` Sub-Canopy Rainforest Mushroom/Umbrella Dome Trees (`15–42 m`, `62-jungle.js:519-545`)!
+	# 2. Multi-Species Sub-Canopy Rainforest Canopy (`1,500+` Forked Mahogany/Kapok, Strangler Banyans w/ Aerial Prop-Roots, & Candelabra Cecropias)!
 	var sub_cell: float = 28.0
 	var n_sub: int = int(ceilf(2800.0 / sub_cell))
 	var sub_count: int = 0
@@ -2110,65 +2309,130 @@ func _build_understory_fungi_and_grass(
 			if _is_flora_keepout(layout, sx, sz, 7.5):
 				continue
 			var sy: float = height_at(layout, sx, sz)
-			var sh: float = lerpf(15.0, 42.0, MavsRefugeLayout.hash2_i(seed_st, 439)) * (1.0 if hu1 < 0.32 else 0.84)
-			# Ensure sub-canopy dome stays safely below any overhead low platform/bridge!
-			if _foliage_fouls_city(layout, Vector3(sx, sy + sh * 0.78, sz), sh * 0.36 + 5.0):
+			var sp_sub: int = 2 if (hu3 < 0.22) else (1 if (hu3 < 0.48) else 0) # 0=Mahogany/Kapok, 1=Strangler Banyan, 2=Candelabra Cecropia
+			var sh: float = lerpf(13.0, 26.0, MavsRefugeLayout.hash2_i(seed_st, 439)) if sp_sub == 2 else (lerpf(16.0, 38.0, MavsRefugeLayout.hash2_i(seed_st, 439)) * (1.0 if hu1 < 0.35 else 0.84))
+			if _foliage_fouls_city(layout, Vector3(sx, sy + sh * 0.78, sz), sh * 0.38 + 5.0):
 				continue
-			var sr: float = 0.42 + sh * 0.023
+
+			var sr: float = (0.26 + sh * 0.015) if sp_sub == 2 else (0.44 + sh * 0.024)
 			var lean_a: float = hu2 * TAU
-			var lean_d: float = sh * lerpf(0.02, 0.065, hu1)
-			_emit_tapered_tube(sub_bark_st, [
-				Vector4(sx, sy - 0.8, sz, sr * 1.65),
-				Vector4(sx, sy + sh * 0.12, sz, sr),
-				Vector4(sx + cos(lean_a) * lean_d * 0.45, sy + sh * 0.52, sz + sin(lean_a) * lean_d * 0.45, sr * 0.78),
-				Vector4(sx + cos(lean_a) * lean_d, sy + sh * 0.80, sz + sin(lean_a) * lean_d, sr * 0.46),
+			var lean_d: float = sh * lerpf(0.02, 0.075, hu1)
+			var fork_x: float = sx + cos(lean_a) * lean_d * 0.65
+			var fork_z: float = sz + sin(lean_a) * lean_d * 0.65
+			var fork_y: float = sy + sh * 0.60
+			var top_x: float = sx + cos(lean_a) * lean_d
+			var top_z: float = sz + sin(lean_a) * lean_d
+			var cr_d: float = sh * lerpf(0.30, 0.42, hu3)
+
+			var target_bark: SurfaceTool = cecropia_bark_st if sp_sub == 2 else (banyan_bark_st if sp_sub == 1 else sub_bark_st)
+			_emit_tapered_tube(target_bark, [
+				Vector4(sx, sy - 0.8, sz, sr * (2.05 if sp_sub == 1 else 1.65)),
+				Vector4(sx, sy + sh * 0.11, sz, sr),
+				Vector4(fork_x, fork_y, fork_z, sr * 0.72),
+				Vector4(top_x, sy + sh * 0.84, top_z, sr * 0.34),
 			], 5)
 
-			var cx_d: float = sx + cos(lean_a) * lean_d
-			var cz_d: float = sz + sin(lean_a) * lean_d
-			var cy_d: float = sy + sh * 0.76
-			var cr_d: float = sh * lerpf(0.28, 0.38, hu3)
-			var c_base: Color = under_lin[seed_st % under_lin.size()] * lerpf(0.85, 1.22, hu1)
-			c_base.a = 1.0
-			sub_dome_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, lean_a, 0.0)).scaled(Vector3(cr_d, cr_d * lerpf(0.46, 0.68, hu2), cr_d)), Vector3(cx_d, cy_d, cz_d)))
-			sub_dome_cols.append(c_base)
+			# Forked upper boughs & Strangler Banyan hanging aerial prop-roots within midground (`d_orig < 840 m`)!
+			if d_orig < 840.0:
+				var n_arms: int = 3
+				for ai_b: int in range(n_arms):
+					var ba_s: float = lean_a + float(ai_b) / float(n_arms) * TAU + 0.55
+					var br_reach: float = cr_d * (0.46 if sp_sub == 2 else 0.54)
+					var end_x: float = fork_x + cos(ba_s) * br_reach
+					var end_z: float = fork_z + sin(ba_s) * br_reach
+					var end_y: float = sy + sh * (0.86 if sp_sub == 2 else 0.78)
+					_emit_tapered_tube(target_bark, [
+						Vector4(fork_x, fork_y, fork_z, sr * 0.52),
+						Vector4((fork_x + end_x) * 0.5, (fork_y + end_y) * 0.5 + 0.6, (fork_z + end_z) * 0.5, sr * 0.34),
+						Vector4(end_x, end_y, end_z, sr * 0.16),
+					], 4)
+					if sp_sub == 1:
+						# Strangler Banyan aerial prop-roots descending from spreading limbs into the rainforest floor!
+						var rx_p: float = lerpf(fork_x, end_x, 0.62)
+						var rz_p: float = lerpf(fork_z, end_z, 0.62)
+						var ry_top: float = lerpf(fork_y, end_y, 0.62)
+						var ry_gnd: float = height_at(layout, rx_p, rz_p) - 0.35
+						_emit_tapered_tube(banyan_bark_st, [
+							Vector4(rx_p, ry_top, rz_p, sr * 0.20),
+							Vector4(rx_p + cos(ba_s) * 0.45, (ry_top + ry_gnd) * 0.5, rz_p + sin(ba_s) * 0.45, sr * 0.16),
+							Vector4(rx_p + cos(ba_s) * 0.85, ry_gnd, rz_p + sin(ba_s) * 0.85, sr * 0.28),
+						], 4)
 
-			# Secondary side sub-dome on near trees (`d_orig < 680 m`, `62-jungle.js:529-534`) for lush multi-lobed crowns!
-			if d_orig < 680.0:
-				var sa2: float = lean_a + 2.2
-				var sd2: float = cr_d * 0.68
-				var sr2: float = cr_d * 0.58
-				var c_sub: Color = under_lin[(seed_st + 2) % under_lin.size()] * lerpf(0.82, 1.15, hu2)
-				c_sub.a = 1.0
-				sub_dome_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, sa2, 0.0)).scaled(Vector3(sr2, sr2 * 0.58, sr2)), Vector3(cx_d + cos(sa2) * sd2, cy_d - cr_d * 0.22, cz_d + sin(sa2) * sd2)))
-				sub_dome_cols.append(c_sub)
+			var crown_pos := Vector3(top_x, sy + sh * 0.78, top_z)
+			if sp_sub == 2:
+				cecropia_crown_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, lean_a, 0.0)).scaled(Vector3(cr_d * 1.12, cr_d * 0.78, cr_d * 1.12)), crown_pos))
+			elif sp_sub == 1:
+				banyan_crown_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, lean_a, 0.0)).scaled(Vector3(cr_d * 1.18, cr_d * 0.72, cr_d * 1.18)), crown_pos))
+				if d_orig < 720.0:
+					var sa_b2: float = lean_a + 2.15
+					banyan_crown_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, sa_b2, 0.0)).scaled(Vector3(cr_d * 0.72, cr_d * 0.52, cr_d * 0.72)), crown_pos + Vector3(cos(sa_b2) * cr_d * 0.58, -cr_d * 0.16, sin(sa_b2) * cr_d * 0.58)))
+			else:
+				mahogany_crown_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, lean_a, 0.0)).scaled(Vector3(cr_d * 1.05, cr_d * 0.76, cr_d * 1.05)), crown_pos))
+				if d_orig < 720.0:
+					var sa_m2: float = lean_a - 2.05
+					mahogany_crown_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, sa_m2, 0.0)).scaled(Vector3(cr_d * 0.68, cr_d * 0.52, cr_d * 0.68)), crown_pos + Vector3(cos(sa_m2) * cr_d * 0.52, -cr_d * 0.18, sin(sa_m2) * cr_d * 0.52)))
 			sub_count += 1
 	stats["subcanopy_trees"] = sub_count
 
-	var sub_bark_m: ArrayMesh = sub_bark_st.commit()
-	if sub_bark_m.get_surface_count() > 0:
-		var sb_mi := MeshInstance3D.new()
-		sb_mi.name = "SubCanopyAndNurseLogBark"
-		sb_mi.mesh = sub_bark_m
-		sb_mi.material_override = mat_lib.get_mat("bark_deadwood")
-		flora_root.add_child(sb_mi)
+	# 2B. Giant Jade Bamboo Stands (`howlculm` segmented arching culms + feathery crowns) along `Béesh Baatar` Riverbanks & Cataracts!
+	for bm_i: int in range(118):
+		var hb_a: float = MavsRefugeLayout.hash2_i(bm_i, 677)
+		var hb_b: float = MavsRefugeLayout.hash2_i(bm_i, 719)
+		var hb_c: float = MavsRefugeLayout.hash2_i(bm_i, 761)
+		var bx_c: float
+		var bz_c: float
+		if bm_i < 44:
+			# Frame both Cataract Gorges densely with Giant Jade Bamboo & Traveler's Fan-Bananas!
+			var cat_bm: Dictionary = layout.cataracts[bm_i % layout.cataracts.size()]
+			var ang_cb: float = hb_a * TAU
+			var rad_cb: float = lerpf(24.0, 82.0, hb_b)
+			bx_c = float(cat_bm["x"]) + cos(ang_cb) * rad_cb
+			bz_c = float(cat_bm["z"]) + sin(ang_cb) * rad_cb
+		else:
+			var s_bm: float = lerpf(1680.0, layout.river_len - 1680.0, hb_a)
+			var r_bm: Dictionary = layout.river_at(s_bm)
+			var lt_bm := Vector2(-float(r_bm["tz"]), float(r_bm["tx"]))
+			var sd_bm: float = -1.0 if (bm_i % 2 == 0) else 1.0
+			var off_bm: float = layout.river_half_at(s_bm) + lerpf(3.5, 22.0, hb_b)
+			bx_c = float(r_bm["x"]) + lt_bm.x * sd_bm * off_bm
+			bz_c = float(r_bm["z"]) + lt_bm.y * sd_bm * off_bm
+		if absf(bx_c) > 1360.0 or absf(bz_c) > 1360.0 or _is_flora_keepout(layout, bx_c, bz_c, 2.0):
+			continue
+		var by_c: float = height_at(layout, bx_c, bz_c)
+		for ci_culm: int in range(6):
+			var ca_m: float = float(ci_culm) / 6.0 * TAU + hb_c * TAU
+			var ch_m: float = lerpf(7.5, 14.5, MavsRefugeLayout.hash2_i(bm_i * 11 + ci_culm, 809))
+			var bow_m: float = ch_m * lerpf(0.18, 0.30, hb_b)
+			var ox_m: float = bx_c + cos(ca_m) * 0.55
+			var oz_m: float = bz_c + sin(ca_m) * 0.55
+			_emit_tapered_tube(bamboo_culm_st, [
+				Vector4(ox_m, by_c - 0.25, oz_m, 0.13),
+				Vector4(ox_m + cos(ca_m) * bow_m * 0.35, by_c + ch_m * 0.48, oz_m + sin(ca_m) * bow_m * 0.35, 0.10),
+				Vector4(ox_m + cos(ca_m) * bow_m, by_c + ch_m * 0.94, oz_m + sin(ca_m) * bow_m, 0.055),
+			], 5)
+			if ci_culm % 2 == 0:
+				var tip_b := Vector3(ox_m + cos(ca_m) * bow_m * 0.88, by_c + ch_m * 0.86, oz_m + sin(ca_m) * bow_m * 0.88)
+				bamboo_spray_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, ca_m, 0.0)).scaled(Vector3(3.4, 2.6, 3.4)), tip_b))
 
-	if not sub_dome_xfs.is_empty():
-		var dome_mesh: ArrayMesh = _build_subcanopy_mushroom_dome_mesh()
-		var dmm := MultiMesh.new()
-		dmm.transform_format = MultiMesh.TRANSFORM_3D
-		dmm.use_colors = true
-		dmm.mesh = dome_mesh
-		dmm.instance_count = sub_dome_xfs.size()
-		for di_s: int in range(sub_dome_xfs.size()):
-			dmm.set_instance_transform(di_s, sub_dome_xfs[di_s])
-			dmm.set_instance_color(di_s, sub_dome_cols[di_s])
-		var dmmi := MultiMeshInstance3D.new()
-		dmmi.name = "SubCanopyMushroomDomes"
-		dmmi.multimesh = dmm
-		dmmi.material_override = mat_lib.get_mat("subcanopy_dome")
-		dmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flora_root.add_child(dmmi)
+	for bk_pair: Array in [
+		["SubCanopyMahoganyAndNurseBark", sub_bark_st, "bark_mahogany"],
+		["SubCanopyBanyanAndPropRoots", banyan_bark_st, "bark_banyan"],
+		["SubCanopyCecropiaBark", cecropia_bark_st, "bark_cecropia"],
+		["GiantJadeBambooCulms", bamboo_culm_st, "bark_bamboo"],
+	]:
+		var bm_mesh: ArrayMesh = (bk_pair[1] as SurfaceTool).commit()
+		if bm_mesh.get_surface_count() > 0:
+			var bmi := MeshInstance3D.new()
+			bmi.name = str(bk_pair[0])
+			bmi.mesh = bm_mesh
+			bmi.material_override = mat_lib.get_mat(str(bk_pair[2]))
+			flora_root.add_child(bmi)
+
+	var layered_crown_mesh: ArrayMesh = _build_layered_subcanopy_crown_mesh()
+	var cecropia_crown_mesh: ArrayMesh = _build_cecropia_umbrella_crown_mesh()
+	_emit_sector_flora_mm(flora_root, "SubCanopyMahoganyCrowns", layered_crown_mesh, mat_lib.get_mat("foliage_mahogany"), mahogany_crown_xfs, 640.0, 2600.0)
+	_emit_sector_flora_mm(flora_root, "SubCanopyBanyanCrowns", layered_crown_mesh, mat_lib.get_mat("foliage_banyan"), banyan_crown_xfs, 640.0, 2600.0)
+	_emit_sector_flora_mm(flora_root, "SubCanopyCecropiaCrowns", cecropia_crown_mesh, mat_lib.get_mat("foliage_cecropia"), cecropia_crown_xfs, 640.0, 2200.0)
 
 	# 3. Dense Rainforest Floor Palms, Tree-Ferns, Elephant-Ear Aroids & Shrubs (`11.5 m` cell + extra rings around Gate Yards & River!)
 	var palm_trunk_st := SurfaceTool.new()
@@ -2260,7 +2524,7 @@ func _build_understory_fungi_and_grass(
 
 	for ai: int in range(lush_anchors.size()):
 		var ac: Vector2 = lush_anchors[ai]
-		for bi_u: int in range(135):
+		for bi_u: int in range(155):
 			var hu_a: float = MavsRefugeLayout.hash2_i(ai * 199 + bi_u, 521)
 			var hu_b: float = MavsRefugeLayout.hash2_i(ai * 199 + bi_u, 563)
 			var hu_c: float = MavsRefugeLayout.hash2_i(ai * 199 + bi_u, 607)
@@ -2271,19 +2535,30 @@ func _build_understory_fungi_and_grass(
 			if _is_flora_keepout(layout, ux_p, uz_p, 0.2):
 				continue
 			var uy_p: float = height_at(layout, ux_p, uz_p)
-			if bi_u % 3 == 0:
+			var m5: int = bi_u % 5
+			if m5 == 0:
 				var rs_p: float = lerpf(3.0, 5.8, hu_c)
-				palm_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_c * TAU, 0.0)).scaled(Vector3(rs_p, rs_p * 0.72, rs_p)), Vector3(ux_p, uy_p + 0.5, uz_p)))
-			elif bi_u % 3 == 1:
+				palm_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_c * TAU, 0.0)).scaled(Vector3(rs_p, rs_p * 0.78, rs_p)), Vector3(ux_p, uy_p + 0.5, uz_p)))
+			elif m5 == 1:
 				var rs_f: float = lerpf(2.4, 4.8, hu_c)
 				fern_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_b * TAU, 0.0)).scaled(Vector3(rs_f, rs_f * 0.80, rs_f)), Vector3(ux_p, uy_p + rs_f * 0.34, uz_p)))
-			else:
+			elif m5 == 2:
 				var rs_a: float = lerpf(2.6, 5.2, hu_c)
 				aroid_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_a * TAU, 0.0)).scaled(Vector3(rs_a, rs_a * 0.85, rs_a)), Vector3(ux_p, uy_p + rs_a * 0.36, uz_p)))
-			if bi_u < 18:
-				# Mossy forest boulders tucked into the undergrowth around Lift Yards & Cataracts!
+			elif m5 == 3:
+				# Traveler's Fan-Banana / Wild Jungle Musa clump!
+				var rs_bn: float = lerpf(2.8, 5.2, hu_c)
+				banana_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_b * TAU, 0.0)).scaled(Vector3(rs_bn, rs_bn, rs_bn)), Vector3(ux_p, uy_p, uz_p)))
+			else:
+				# Scarlet & Magenta Rainforest Bromeliad / Heliconia flower rosette!
+				var rs_br: float = lerpf(1.35, 2.55, hu_c)
+				bromeliad_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_a * TAU, 0.0)).scaled(Vector3(rs_br, rs_br * 1.12, rs_br)), Vector3(ux_p, uy_p + 0.04, uz_p)))
+			if bi_u < 20:
+				# Mossy forest boulders with epiphytic scarlet bromeliads tucked around Lift Yards & Cataracts!
 				var br_r: float = lerpf(1.1, 2.6, hu_c)
 				moss_cush_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_a * TAU, 0.0)).scaled(Vector3(br_r, br_r * 0.58, br_r * 0.88)), Vector3(ux_p, uy_p + br_r * 0.15, uz_p)))
+				if bi_u % 2 == 0:
+					bromeliad_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, hu_c * TAU, 0.0)).scaled(Vector3(1.25, 1.35, 1.25)), Vector3(ux_p, uy_p + br_r * 0.56, uz_p)))
 
 	# Riverbank Reeds along `Béesh Baatar`
 	for ri_rd: int in range(360):
@@ -2409,10 +2684,15 @@ func _build_understory_fungi_and_grass(
 	# Commit Understory MultiMeshes in `520 m` Spatial Sectors so Outer Precincts (`BaobabLiftYard` at `r = 720 m`!) are NEVER AABB-culled!
 	var rosette_mesh: ArrayMesh = _build_palm_rosette_mesh()
 	var card_mesh: ArrayMesh = _build_crossed_card_mesh()
+	var bromeliad_mesh: ArrayMesh = _build_bromeliad_rosette_mesh()
+	var banana_mesh: ArrayMesh = _build_fan_banana_mesh()
 
 	_emit_sector_flora_mm(flora_root, "UnderstoryPalmsAndTreeFerns", rosette_mesh, mat_lib.get_mat("foliage_palm"), palm_xfs, 560.0, 920.0)
+	_emit_sector_flora_mm(flora_root, "GiantJadeBambooSprays", rosette_mesh, mat_lib.get_mat("foliage_palm"), bamboo_spray_xfs, 560.0, 880.0)
 	_emit_sector_flora_mm(flora_root, "UnderstoryFernsAndReeds", card_mesh, mat_lib.get_mat("foliage_understory"), fern_xfs, 520.0, 780.0)
 	_emit_sector_flora_mm(flora_root, "UnderstoryAroidsAndShrubs", card_mesh, mat_lib.get_mat("foliage_aroid"), aroid_xfs, 520.0, 780.0)
+	_emit_sector_flora_mm(flora_root, "TravelersFanBananas", banana_mesh, mat_lib.get_mat("foliage_banana"), banana_xfs, 520.0, 780.0)
+	_emit_sector_flora_mm(flora_root, "ScarletJungleBromeliads", bromeliad_mesh, mat_lib.get_mat("foliage_bromeliad"), bromeliad_xfs, 520.0, 680.0)
 
 	if not moss_cush_xfs.is_empty():
 		var mc_sph := SphereMesh.new()

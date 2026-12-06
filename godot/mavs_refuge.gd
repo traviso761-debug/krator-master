@@ -63,6 +63,8 @@ var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
 var rain_particles: GPUParticles3D = null
+var spore_particles: GPUParticles3D = null
+var _spore_mat: StandardMaterial3D = null
 
 var host_ui: KratorHostUI = null
 var polity_hud: KSimPolityHud = null
@@ -267,8 +269,13 @@ func _setup_sky() -> void:
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
 		env.tonemap_white = 6.5
 		env.ssao_enabled = true
-		env.ssao_radius = 2.0
-		env.ssao_intensity = 1.45
+		env.ssao_radius = 2.2
+		env.ssao_intensity = 1.55
+		env.ssao_light_affect = 0.26
+		env.ssr_enabled = true
+		env.ssr_max_steps = 24
+		env.ssr_fade_in = 0.15
+		env.ssr_fade_out = 2.0
 		env.glow_enabled = true
 		env.glow_intensity = 0.30
 		env.glow_bloom = 0.04
@@ -337,6 +344,14 @@ func _sync_sky_and_eclipse() -> void:
 		sky.env.fog_density = minf(sky.env.fog_density, 0.00024)
 	if mat_lib != null:
 		mat_lib.update_time_of_day(sa, _eclipse_factor, lighting_mode == "off", sdir_w)
+	if _spore_mat != null:
+		var night_sp: float = maxf(clampf((0.18 - sa) / 0.30, 0.0, 1.0), _eclipse_factor)
+		var day_c := Color(1.0, 0.88, 0.56, 0.36)
+		var bio_c := Color(0.22, 0.96, 0.82, 0.68)
+		_spore_mat.albedo_color = day_c.lerp(bio_c, night_sp)
+		_spore_mat.emission_enabled = true
+		_spore_mat.emission = Color(0.95, 0.78, 0.38).lerp(Color(0.18, 0.92, 0.78), night_sp)
+		_spore_mat.emission_energy_multiplier = lerpf(0.55, 2.35, night_sp)
 
 
 # ---------------------------------------------------------------------------
@@ -416,6 +431,40 @@ func _setup_weather() -> void:
 	rain_particles.draw_pass_1 = q
 	rain_particles.emitting = false
 	add_child(rain_particles)
+
+	# Sub-canopy floating sunlit pollen motes (day) <-> bioluminescent cyan-emerald forest spores (dusk/night/eclipse)!
+	spore_particles = GPUParticles3D.new()
+	spore_particles.name = "HyperjungleSporeMotes"
+	spore_particles.amount = 140
+	spore_particles.lifetime = 5.5
+	spore_particles.preprocess = 3.0
+	spore_particles.visibility_aabb = AABB(Vector3(-34.0, -16.0, -34.0), Vector3(68.0, 32.0, 68.0))
+	var sp_pm := ParticleProcessMaterial.new()
+	sp_pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	sp_pm.emission_box_extents = Vector3(26.0, 11.0, 26.0)
+	sp_pm.direction = Vector3(0.25, 1.0, 0.15)
+	sp_pm.spread = 180.0
+	sp_pm.initial_velocity_min = 0.18
+	sp_pm.initial_velocity_max = 0.65
+	sp_pm.gravity = Vector3(0.0, 0.04, 0.0)
+	sp_pm.turbulence_enabled = true
+	sp_pm.turbulence_noise_strength = 0.45
+	sp_pm.scale_min = 0.05
+	sp_pm.scale_max = 0.13
+	spore_particles.process_material = sp_pm
+	var sp_q := QuadMesh.new()
+	sp_q.size = Vector2(0.12, 0.12)
+	_spore_mat = StandardMaterial3D.new()
+	_spore_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_spore_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_spore_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_spore_mat.billboard_keep_scale = true
+	_spore_mat.albedo_color = Color(1.0, 0.88, 0.56, 0.36)
+	sp_q.material = _spore_mat
+	spore_particles.draw_pass_1 = sp_q
+	spore_particles.emitting = true
+	add_child(spore_particles)
+
 	set_weather_mode("humid")
 
 
@@ -504,10 +553,10 @@ func _register_pois() -> void:
 		},
 		{
 			"id": "MavsCrownMarket",
-			"label": "Mav's Crown — Rain Canopy & 109 Market Stalls",
+			"label": "Mav's Crown — Leaf-Thatch Rain Canopy & 109 Market Stalls",
 			"kind": "place",
-			"eye": cr_c + Vector3(float(cr["rt"]) + 24.0, 7.5, 22.0),
-			"target": cr_c + Vector3(float(cr["rt"]) + 8.0, 2.2, -6.0),
+			"eye": cr_c + Vector3(float(cr["rt"]) + 24.0, 9.6, 24.0),
+			"target": cr_c + Vector3(float(cr["rt"]) + 10.0, 6.4, -8.0),
 			"walk": true,
 			"walk_pos": cr_c + Vector3(float(cr["rt"]) + 10.0, 1.05, 10.0),
 		},
@@ -783,6 +832,8 @@ func _process(dt: float) -> void:
 	var viewer_pos: Vector3 = active_cam.global_position if active_cam != null else Vector3.ZERO
 	if rain_particles != null and active_cam != null and rain_particles.emitting:
 		rain_particles.global_position = active_cam.global_position + Vector3(0.0, 14.0, 0.0)
+	if spore_particles != null and active_cam != null:
+		spore_particles.global_position = active_cam.global_position + Vector3(0.0, 1.5, 0.0)
 	if (game_mode == null or game_mode.is_dev()) and walk_mode and walker != null:
 		viewer_pos = walker.global_position
 
@@ -1174,6 +1225,9 @@ func _apply_batch_job(job: Dictionary) -> void:
 	if rain_particles != null and rain_particles.emitting:
 		rain_particles.global_position = vpos + Vector3(0.0, 14.0, 0.0)
 		rain_particles.restart()
+	if spore_particles != null:
+		spore_particles.global_position = vpos + Vector3(0.0, 1.5, 0.0)
+		spore_particles.restart()
 	if sim_layer != null:
 		if job.has("sim_minutes"):
 			sim_layer.step_minutes(float(job["sim_minutes"]))

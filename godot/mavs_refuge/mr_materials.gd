@@ -97,6 +97,7 @@ func build_all(repo_root: String) -> void:
 	mats["rope"]          = _make_world_pbr(mr_dir, mr_fams, "rope",    Vector2(0.55, 0.55), Vector3(0.56, 0.44, 0.23), false, 0.0, 1.05, 0.06)
 	mats["thatch_warm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.50, 2.50), Vector3(0.56, 0.42, 0.17), false, 0.0, 1.00, 0.14)
 	mats["thatch_palm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.30, 2.30), Vector3(0.36, 0.44, 0.16), false, 0.0, 1.00, 0.14)
+	mats["thatch_soffit"] = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.40, 2.40), Vector3(0.34, 0.24, 0.10), false, 0.0, 1.05, 0.12)
 	mats["shingle_warm"]  = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(2.00, 2.00), Vector3(0.34, 0.23, 0.13), false, 0.0, 1.00, 0.12)
 	mats["shingle_emerald"]= _make_world_pbr(mr_dir, mr_fams, "shingle",Vector2(1.80, 1.80), Vector3(0.08, 0.32, 0.20), false, 0.08, 1.00, 0.10)
 	mats["shingle_slate"] = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(1.90, 1.90), Vector3(0.20, 0.24, 0.30), false, 0.04, 1.00, 0.10)
@@ -114,12 +115,22 @@ func build_all(repo_root: String) -> void:
 	mats["bark_prismgum"] = _make_prism_bark_mat(mr_dir, mr_fams)
 	mats["bark_baobab"]   = _make_world_pbr(mr_dir, mr_fams, "bark3", Vector2(10.0, 12.0), Vector3(0.48, 0.37, 0.26), false, 0.0, 1.22, 0.15)
 	mats["bark_deadwood"] = _make_world_pbr(mr_dir, mr_fams, "bark0", Vector2(6.0, 10.0),  Vector3(0.24, 0.16, 0.10), false, 0.0, 1.18, 0.16)
+	mats["bark_mahogany"] = _make_world_pbr(hj_dir, hj_fams, "bark4", Vector2(4.5, 7.0),   Vector3(0.34, 0.17, 0.095), false, 0.0, 1.15, 0.15)
+	mats["bark_banyan"]   = _make_world_pbr(hj_dir, hj_fams, "figbark", Vector2(4.0, 6.5), Vector3(0.36, 0.31, 0.23), false, 0.0, 1.12, 0.14)
+	mats["bark_cecropia"] = _make_world_pbr(hj_dir, hj_fams, "limb",  Vector2(2.6, 3.4),   Vector3(0.46, 0.40, 0.32), false, 0.0, 1.05, 0.12)
+	mats["bark_bamboo"]   = _make_world_pbr(hj_dir, hj_fams, "howlculm", Vector2(0.85, 1.25), Vector3(0.22, 0.42, 0.11), false, 0.0, 0.85, 0.06)
 
-	# 3. Species-Authentic Canopy, Dual-Tone Iridescent Prism Gum, Racemes, Pods & Rainforest Undergrowth (`60-trees.js` + `62-jungle.js`)
+	# 3. Species-Authentic Canopy, Dual-Tone Iridescent Prism Gum, Racemes, Pods & Multi-Species Hyperjungle Flora (`60-trees.js` + `62-jungle.js`)
 	mats["foliage_ironbark"]  = _make_foliage_mat(hj_dir, hj_fams, "leaf0", mr_dir, mr_fams, Vector3(0.032, 0.115, 0.038), false, 0.28)
 	mats["foliage_ghostwood"] = _make_foliage_mat(hj_dir, hj_fams, "leaf1", mr_dir, mr_fams, Vector3(0.36, 0.52, 0.085), false, 0.34)
 	mats["foliage_prismgum"]  = _make_foliage_mat(hj_dir, hj_fams, "leaf2", mr_dir, mr_fams, Vector3(0.055, 0.38, 0.18), true, 0.32)
 	mats["foliage_baobab"]    = _make_foliage_mat(hj_dir, hj_fams, "leaf3", mr_dir, mr_fams, Vector3(0.115, 0.24, 0.045), false, 0.26)
+	mats["foliage_mahogany"]  = _make_foliage_mat(hj_dir, hj_fams, "leaf4", mr_dir, mr_fams, Vector3(0.048, 0.165, 0.038), false, 0.24)
+	mats["foliage_banyan"]    = _make_foliage_mat(hj_dir, hj_fams, "leaf0", mr_dir, mr_fams, Vector3(0.036, 0.135, 0.042), false, 0.22)
+	mats["foliage_cecropia"]  = _make_foliage_mat(hj_dir, hj_fams, "leaf5", mr_dir, mr_fams, Vector3(0.115, 0.285, 0.055), false, 0.26)
+	mats["foliage_bamboo"]    = _make_foliage_mat(hj_dir, hj_fams, "howlleaf", mr_dir, mr_fams, Vector3(0.145, 0.34, 0.068), false, 0.30)
+	mats["foliage_banana"]    = _make_foliage_mat(hj_dir, hj_fams, "leaf1", mr_dir, mr_fams, Vector3(0.125, 0.32, 0.048), false, 0.25)
+	mats["foliage_bromeliad"] = _make_bromeliad_mat(hj_dir, hj_fams, mr_dir, mr_fams)
 	mats["foliage_raceme"]    = _make_raceme_mat(hj_dir, hj_fams, mr_dir, mr_fams)
 	mats["baobab_pod"]        = _make_baobab_pod_mat(mr_dir, mr_fams)
 	mats["subcanopy_dome"]    = _make_subcanopy_dome_mat(mr_dir, mr_fams)
@@ -128,6 +139,7 @@ func build_all(repo_root: String) -> void:
 	mats["foliage_understory"]= _make_foliage_mat(hj_dir, hj_fams, "under", mr_dir, mr_fams, Vector3(0.055, 0.18, 0.042), false, 0.18)
 	mats["foliage_aroid"]     = _make_foliage_mat(hj_dir, hj_fams, "under1", mr_dir, mr_fams, Vector3(0.072, 0.22, 0.055), false, 0.20)
 	mats["foliage_liana"]     = _make_foliage_mat(hj_dir, hj_fams, "hang",  mr_dir, mr_fams, Vector3(0.068, 0.17, 0.048), false, 0.36)
+	mats["foliage_liana_alt"] = _make_foliage_mat(hj_dir, hj_fams, "hang1", mr_dir, mr_fams, Vector3(0.088, 0.21, 0.052), false, 0.36)
 	mats["moss_cushion"]      = _make_world_pbr(mr_dir, mr_fams, "leafy", Vector2(2.4, 2.4), Vector3(0.085, 0.20, 0.052), false, 0.0, 0.95, 0.16)
 	mats["bracket_fungus"]    = _make_world_pbr(hj_dir, hj_fams, "fungus", Vector2(1.2, 1.2), Vector3(0.46, 0.28, 0.18), false, 0.0, 0.95, 0.14)
 
@@ -731,12 +743,64 @@ void fragment() {
 	return sm
 
 
-func _make_far_canopy_mat(mr_dir: String, mr_fams: Dictionary) -> ShaderMaterial:
-	# Vertex-colored species-authentic 3D far-forest canopy blobs (`60-trees.js:505-545`)
+func _make_bromeliad_mat(hj_dir: String, hj_fams: Dictionary, mr_dir: String, mr_fams: Dictionary) -> ShaderMaterial:
+	# Scarlet, crimson-orange & magenta rainforest bromeliad / heliconia rosettes (`bract.albedo.webp`)!
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D br_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying float v_seed;
+varying float v_core;
+
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_seed = fract(sin(dot(floor(wp.xz * 0.73), vec2(17.3, 59.1))) * 43758.5453);
+	v_core = COLOR.r;
+	float sway = sin(TIME * 1.35 + wp.x * 0.18 + wp.z * 0.15) * 0.06 * UV.y;
+	wp.x += sway;
+	wp.z += sway * 0.7;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
+}
+
+void fragment() {
+	vec4 tx = texture(br_tex, UV);
+	if (tx.a < 0.36) {
+		discard;
+	}
+	float lum = clamp(dot(tx.rgb, vec3(0.299, 0.587, 0.114)) / 0.62, 0.42, 1.55);
+	vec3 scarlet = mix(vec3(0.68, 0.065, 0.045), vec3(0.76, 0.24, 0.028), step(0.35, v_seed));
+	scarlet = mix(scarlet, vec3(0.58, 0.055, 0.28), step(0.72, v_seed));
+	vec3 outer_leaf = mix(vec3(0.055, 0.20, 0.032), vec3(0.12, 0.28, 0.045), v_seed);
+	float k_flw = clamp(v_core * (1.15 - UV.y * 0.55), 0.0, 1.0);
+	vec3 col = mix(outer_leaf, scarlet, smoothstep(0.18, 0.72, k_flw)) * lum;
+	ALBEDO = col;
+	ROUGHNESS = clamp(texture(rgh_tex, UV).r + 0.12, 0.32, 0.86);
+	SPECULAR = 0.30;
+	BACKLIGHT = col * 0.48;
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	var bf: Dictionary = (hj_fams.get("bract", {}) as Dictionary).get("files", {}) as Dictionary
+	var bmap: String = hj_dir + "/" + str(bf.get("map", "bract.albedo.webp"))
+	if not FileAccess.file_exists(bmap):
+		bmap = mr_dir + "/leafy.albedo.webp"
+	var mr_leaf: Dictionary = (mr_fams.get("leafy", {}) as Dictionary).get("files", {}) as Dictionary
+	sm.set_shader_parameter("br_tex", KratorKmat._tex(bmap, tex_cache))
+	sm.set_shader_parameter("rgh_tex", KratorKmat._tex(mr_dir + "/" + str(mr_leaf.get("roughnessMap", "leafy.rough.webp")), tex_cache))
+	return sm
+
+
+func _make_far_canopy_mat(mr_dir: String, mr_fams: Dictionary) -> ShaderMaterial:
+	# Feathered-silhouette species-authentic 3D far-forest canopy clouds (`60-trees.js:505-545`)
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -748,12 +812,20 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv_w = v_wp.xz / 18.0 + vec2(v_wp.y * 0.04);
-	vec3 tx = texture(leaf_tex, uv_w).rgb;
-	float lum = clamp(dot(tx, vec3(0.299, 0.587, 0.114)) / 0.48, 0.55, 1.35);
+	vec2 uv_w = v_wp.xz / 14.0 + vec2(v_wp.y * 0.06);
+	vec4 tx = texture(leaf_tex, uv_w);
+	vec2 uv_f = v_wp.xz / 5.2 - vec2(v_wp.y * 0.11);
+	float edge_n = texture(leaf_tex, uv_f).g;
+	float rim = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));
+	// Erode grazing sphere silhouettes into organic leafy bough edges!
+	if (rim > 0.56 && (edge_n * 0.65 + tx.g * 0.55) < smoothstep(0.56, 0.92, rim) * 0.68) {
+		discard;
+	}
+	float lum = clamp(dot(tx.rgb, vec3(0.299, 0.587, 0.114)) / 0.48, 0.52, 1.38);
 	ALBEDO = COLOR.rgb * lum;
-	ROUGHNESS = 0.84;
-	SPECULAR = 0.16;
+	ROUGHNESS = 0.86;
+	SPECULAR = 0.14;
+	BACKLIGHT = COLOR.rgb * 0.24;
 	NORMAL_MAP = texture(nrm_tex, uv_w).rgb;
 	NORMAL_MAP_DEPTH = 0.55;
 }
