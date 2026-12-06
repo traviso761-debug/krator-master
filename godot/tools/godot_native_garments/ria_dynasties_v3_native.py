@@ -84,7 +84,7 @@ RIA_PALETTE_HEX: Dict[str, str] = {
     # Upper Ria (Obsidian-Black, Mirror-Gold, Porphyry-Plum, Paktong-Silver, Royal Purple-Saffron Kente, Lapis/Malachite)
     "uri_obsidian_lac":    "#18181C",
     "uri_mirror_gold":     "#E5B83E",
-    "uri_porphyry_lac":    "#6E1528",
+    "uri_porphyry_lac":    "#981822",
     "uri_paktong_silver":  "#DCE2E8",
     "uri_kente_purple":    "#5A1A8A",
     "uri_kente_saffron":   "#E2A420",
@@ -449,7 +449,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
     elif kind == "mil_r1_archer":
         t_parts = [
             torso_tube("vest", core.TOP - 0.02, core.CROTCH + 0.04, 0.022, p_lac_b),
-            *sleeves("slv", "wrist", 0.016, p_owa),
+            *sleeves("slv", "wrist", 0.016, p_teal),
             *srk.chong_kraben_sash_apron("sash", p_silk, p_gold, z_hem=core.KNEE + 0.04),
         ]
         slots["torso"] = (t_parts, {})
@@ -479,32 +479,32 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
     elif kind == "mil_r2_marine":
         t_parts = [
             torso_tube("brig", core.TOP - 0.02, core.CROTCH + 0.04, 0.024, p_teal),
-            *sleeves("slv", "wrist", 0.018, p_lac_a),
+            *sleeves("slv", "wrist", 0.018, p_lac_b),
             *srk.saloy_winged_mantle("saloy", p_teal, p_gold, tiers=1),
             *srk.chong_kraben_sash_apron("sash", p_silk, p_gold, z_hem=core.KNEE + 0.02),
         ]
         slots["torso"] = (t_parts, {})
         slots["legs"] = (trousers("tr", p_dark, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_lac_b), _bp(p_lac_b), top=0.72), {})
-        slots["gloves"] = (full_gloves("glv", _bp(p_lac_a), _bp(p_lac_a)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 2, "lower", p_teal, p_gold, p_lac_a, p_silk), {})
+        slots["gloves"] = (full_gloves("glv", _bp(p_lac_b), _bp(p_lac_b)), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 2, "lower", p_teal, p_gold, p_lac_b, p_silk), {})
         slots["back"] = ([], {})
 
     elif kind == "mil_r3_masked_guard":
-        # Crimson-gold masked Prasat guard (ref #5!) + Rank 3 masked pinnacled helm
+        # Teal-cobalt-gold masked Prasat guard (matches Lower Ria blue/teal/gold shields!)
         t_parts = [
-            torso_tube("cuirass", core.TOP - 0.02, core.CROTCH + 0.04, 0.026, p_lac_a),
-            *sleeves("slv", "wrist", 0.019, p_lac_a),
-            *srk.saloy_winged_mantle("saloy", p_lac_a, p_gold, tiers=2),
-            shk.open_split_coat("tassets", core.WAIST + 0.02, core.KNEE - 0.08, 0.028, p_lac_a, front_gap_rad=0.44, flare_bot=0.055),
+            torso_tube("cuirass", core.TOP - 0.02, core.CROTCH + 0.04, 0.026, p_teal),
+            *sleeves("slv", "wrist", 0.019, p_lac_b),
+            *srk.saloy_winged_mantle("saloy", p_lac_b, p_gold, tiers=2),
+            shk.open_split_coat("tassets", core.WAIST + 0.02, core.KNEE - 0.08, 0.028, p_teal, front_gap_rad=0.44, flare_bot=0.055),
             band("waist_sash", core.WAIST - 0.035, core.WAIST + 0.035, 0.07, 0.024, p_gold),
         ]
         slots["torso"] = (t_parts, {})
         slots["legs"] = (trousers("tr", p_dark, ease=0.018, bag=0.014), {})
-        slots["feet"] = (boots("greave", _bp(p_lac_a), _bp(p_lac_a), top=0.72), {})
+        slots["feet"] = (boots("greave", _bp(p_lac_b), _bp(p_lac_b), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_gold), _bp(p_gold)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "lower", p_lac_a, p_gold, p_teal, p_owa, masked=True), {})
-        slots["back"] = ([cape("cape", core.KNEE - 0.08, p_lac_a)], {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "lower", p_lac_b, p_gold, p_teal, p_teal, masked=True), {})
+        slots["back"] = ([cape("cape", core.KNEE - 0.08, p_lac_b)], {})
 
     elif kind == "mil_r3_ishtar":
         t_parts = [
@@ -522,20 +522,20 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["back"] = ([cape("cape", core.KNEE - 0.10, p_lac_b)], {})
 
     elif kind == "mil_r4_naga_apex":
-        # SUPREME LOWER RIA GENERAL: Rank 4 3D Sculpted 5-Headed Naga-Serpent Apex Helm!
+        # SUPREME LOWER RIA GENERAL: Ishtar-Cobalt, Teal & Gold + Rank 4 3D Naga-Serpent Apex Helm!
         t_parts = [
-            torso_tube("imperial", core.TOP - 0.02, core.CROTCH + 0.04, 0.028, p_lac_a),
-            *sleeves("slv", "wrist", 0.020, p_lac_a),
-            *srk.saloy_winged_mantle("saloy", p_lac_a, p_gold, tiers=3),
-            shk.open_split_coat("tassets", core.WAIST + 0.02, core.KNEE - 0.10, 0.030, p_lac_a, front_gap_rad=0.44, flare_bot=0.055),
+            torso_tube("imperial", core.TOP - 0.02, core.CROTCH + 0.04, 0.028, p_lac_b),
+            *sleeves("slv", "wrist", 0.020, p_teal),
+            *srk.saloy_winged_mantle("saloy", p_lac_b, p_gold, tiers=3),
+            shk.open_split_coat("tassets", core.WAIST + 0.02, core.KNEE - 0.10, 0.030, p_lac_b, front_gap_rad=0.44, flare_bot=0.055),
             band("waist_sash", core.WAIST - 0.035, core.WAIST + 0.035, 0.07, 0.024, p_gold),
         ]
         slots["torso"] = (t_parts, {})
-        slots["legs"] = (trousers("tr", p_dark, ease=0.018, bag=0.014), {})
-        slots["feet"] = (boots("greave", _bp(p_lac_a), _bp(p_lac_a), top=0.72), {})
+        slots["legs"] = (trousers("tr", p_teal, ease=0.018, bag=0.014), {})
+        slots["feet"] = (boots("greave", _bp(p_lac_b), _bp(p_lac_b), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_gold), _bp(p_gold)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 4, "lower", p_lac_a, p_gold, p_gem, p_owa, masked=False), {})
-        slots["back"] = ([cape("cape", core.ANKLE + 0.16, p_lac_a)], {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 4, "lower", p_lac_b, p_gold, p_gem, p_teal, masked=False), {})
+        slots["back"] = ([cape("cape", core.ANKLE + 0.16, p_teal)], {})
 
     # ---- UPPER RIA KINDS ----
     elif kind == "upper_linen_worker":
@@ -543,7 +543,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         t_parts = [
             torso_tube("tunic", core.TOP - 0.02, core.CROTCH + 0.04, 0.018, p_silk),
             *sleeves("slv", "elbow", 0.015, p_silk),
-            *srk.egyptian_usekh_collar("usekh", p_gold, p_lapis, p_carn),
+            *srk.egyptian_usekh_collar("usekh", p_gold, p_lac_a, p_silk),
         ]
         slots["torso"] = (t_parts, {})
         slots["legs"] = (trousers("tr", p_silk, ease=0.018, bag=0.014), {})
@@ -649,14 +649,14 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["legs"] = (trousers("tr", p_lac_b, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_lac_a), _bp(p_lac_a), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_lac_a), _bp(p_lac_a)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 2, "upper", p_lac_a, p_gold, p_lapis, p_lapis), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 2, "upper", p_lac_a, p_gold, p_lac_b, p_silk), {})
         slots["back"] = ([], {})
 
     elif kind == "upper_r2_lance":
         t_parts = [
             torso_tube("cuirass", core.TOP - 0.02, core.CROTCH + 0.04, 0.024, p_lac_b),
             *sleeves("slv", "wrist", 0.018, p_lac_b),
-            *srk.egyptian_usekh_collar("usekh", p_gold, p_lapis, p_carn),
+            *srk.egyptian_usekh_collar("usekh", p_gold, p_lac_a, p_silk),
             *srk.saloy_winged_mantle("saloy", p_lac_b, p_gold, tiers=1),
             *srk.chong_kraben_sash_apron("sash", p_silk, p_gold, z_hem=core.KNEE + 0.02),
         ]
@@ -680,7 +680,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["legs"] = (trousers("tr", p_lac_b, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_lac_a), _bp(p_lac_a), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_lac_a), _bp(p_lac_a)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_lac_a, p_gold, p_lapis, p_lapis, masked=False), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_lac_a, p_gold, p_lac_b, p_silk, masked=False), {})
         slots["back"] = ([], {})
 
     elif kind == "upper_r3_masked":
@@ -696,7 +696,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["legs"] = (trousers("tr", p_dark, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_lac_a), _bp(p_lac_a), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_gold), _bp(p_gold)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_lac_b, p_gold, p_teal, p_lapis, masked=True), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_lac_b, p_gold, p_silk, p_lac_a, masked=True), {})
         slots["back"] = ([cape("cape", core.KNEE - 0.08, p_lac_b)], {})
 
     elif kind == "upper_r3_paktong":
@@ -712,7 +712,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["legs"] = (trousers("tr", p_dark, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_teal), _bp(p_teal), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_teal), _bp(p_teal)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_teal, p_gold, p_lapis, p_lapis, masked=False), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 3, "upper", p_lac_b, p_gold, p_teal, p_silk, masked=False), {})
         slots["back"] = ([cape("cape", core.ANKLE + 0.14, p_lac_b)], {})
 
     elif kind == "upper_r4_swan_apex":
@@ -721,7 +721,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
             torso_tube("imperial", core.TOP - 0.02, core.CROTCH + 0.04, 0.028, p_gold),
             *sleeves("slv", "wrist", 0.020, p_lac_a),
             *srk.saloy_winged_mantle("saloy", p_gold, p_teal, tiers=3),
-            *srk.egyptian_usekh_collar("usekh", p_gold, p_lapis, p_gem),
+            *srk.egyptian_usekh_collar("usekh", p_gold, p_lac_b, p_silk),
             shk.open_split_coat("tassets", core.WAIST + 0.02, core.ANKLE + 0.08, 0.030, p_gold, front_gap_rad=0.44, flare_bot=0.055),
             band("waist_sash", core.WAIST - 0.035, core.WAIST + 0.035, 0.07, 0.024, p_gold),
         ]
@@ -729,7 +729,7 @@ def _build_tier_slots(dynasty: str, tier: Dict[str, Any], sex: str, pfx: str) ->
         slots["legs"] = (trousers("tr", p_lac_a, ease=0.018, bag=0.014), {})
         slots["feet"] = (boots("greave", _bp(p_gold), _bp(p_gold), top=0.72), {})
         slots["gloves"] = (full_gloves("glv", _bp(p_gold), _bp(p_gold)), {})
-        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 4, "upper", p_lac_a, p_gold, p_teal, p_lapis, masked=False), {})
+        slots["head"] = (srk.wide_brimmed_pinnacle_helm("helm", 4, "upper", p_lac_a, p_gold, p_teal, p_lac_b, masked=False), {})
         slots["back"] = ([cape("cape", core.ANKLE + 0.14, p_gold)], {})
 
     # Strict 0% ferrous iron assertion for non-ferrous tiers

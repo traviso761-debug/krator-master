@@ -59,6 +59,19 @@ const TARGETS := [
 	{"people": "amber_seal", "tier": "as_seal_bank_actuary", "sex": "male"},
 	{"people": "amber_seal", "tier": "as_bottomry_underwriter", "sex": "female"},
 	{"people": "amber_seal", "tier": "as_paktong_vault_warden", "sex": "male"},
+	# 12 New Ria Pure-Civilian Tiers (6 Lower Ria + 6 Upper Ria)
+	{"people": "lower_ria", "tier": "lri_souk_silk_weaver", "sex": "female"},
+	{"people": "lower_ria", "tier": "lri_barge_porter_laborer", "sex": "male"},
+	{"people": "lower_ria", "tier": "lri_malqaf_spice_merchant", "sex": "male"},
+	{"people": "lower_ria", "tier": "lri_glazed_tile_potter", "sex": "female"},
+	{"people": "lower_ria", "tier": "lri_canal_musician_dancer", "sex": "male"},
+	{"people": "lower_ria", "tier": "lri_shrine_scribe_hooded", "sex": "female"},
+	{"people": "upper_ria", "tier": "uri_dolomite_quarry_mason", "sex": "male"},
+	{"people": "upper_ria", "tier": "uri_kente_silk_dyer", "sex": "female"},
+	{"people": "upper_ria", "tier": "uri_minoan_terrace_lady", "sex": "female"},
+	{"people": "upper_ria", "tier": "uri_agbada_river_elder", "sex": "male"},
+	{"people": "upper_ria", "tier": "uri_karst_herbalist_healer", "sex": "female"},
+	{"people": "upper_ria", "tier": "uri_palace_barge_steward", "sex": "male"},
 ]
 
 

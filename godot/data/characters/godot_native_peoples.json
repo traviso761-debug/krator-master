@@ -20930,51 +20930,75 @@
    "tiers": [
     [
      "heartland_malqaf_citizen",
-     0.14
+     0.089921
     ],
     [
      "ria_sound_bluff_pilot",
-     0.1
+     0.064228
     ],
     [
      "arcflow_veche_bell_smith",
-     0.08
+     0.051382
     ],
     [
      "amber_seal_bank_syndic",
-     0.08
+     0.051382
     ],
     [
      "river_shrine_herald",
-     0.07
+     0.04496
     ],
     [
      "lower_ria_court_noble",
-     0.07
+     0.04496
     ],
     [
      "uktena_naga_river_archer",
-     0.1
+     0.064228
     ],
     [
      "naga_collar_spear_levy",
-     0.1
+     0.064228
     ],
     [
      "krabi_buckler_barge_marine",
-     0.08
+     0.051382
     ],
     [
      "daab_round_prasat_guard",
-     0.07
+     0.04496
     ],
     [
      "ishtar_tower_shield_warden",
-     0.06
+     0.038537
     ],
     [
      "royal_ngao_palace_champion",
-     0.05
+     0.032113
+    ],
+    [
+     "lri_souk_silk_weaver",
+     0.051382
+    ],
+    [
+     "lri_barge_porter_laborer",
+     0.069366
+    ],
+    [
+     "lri_malqaf_spice_merchant",
+     0.061042
+    ],
+    [
+     "lri_glazed_tile_potter",
+     0.065925
+    ],
+    [
+     "lri_canal_musician_dancer",
+     0.0534
+    ],
+    [
+     "lri_shrine_scribe_hooded",
+     0.056604
     ]
    ],
    "tier_labels": {
@@ -20989,7 +21013,13 @@
     "krabi_buckler_barge_marine": "Lower Ria Tiraz-Sleeved Barge Marine (Rank 2 Helm)",
     "daab_round_prasat_guard": "Heartland Prasat Masked Lacquer Guard (Rank 3 Helm)",
     "ishtar_tower_shield_warden": "Strategion Ishtar-Cobalt Phalanx Warden (Rank 3 Helm)",
-    "royal_ngao_palace_champion": "Lower Ria Supreme Naga-Crested General (Rank 4 Apex)"
+    "royal_ngao_palace_champion": "Lower Ria Supreme Naga-Crested General (Rank 4 Apex)",
+    "lri_souk_silk_weaver": "Lower Ria Souk Silk-Weaver (Owa Poncho & Cowl)",
+    "lri_barge_porter_laborer": "Lower Ria Canal Barge-Porter & Dock Laborer",
+    "lri_malqaf_spice_merchant": "Heartland Malqaf Spice & Silk Merchant",
+    "lri_glazed_tile_potter": "Heartland Glazed-Tile Potter & Ceramicist",
+    "lri_canal_musician_dancer": "Lower Ria River-Festival Musician & Dancer (Owa)",
+    "lri_shrine_scribe_hooded": "Lower Ria Glazed-Shrine Scribe & Ledger-Keeper"
    },
    "outfits": {
     "male": {
@@ -21115,6 +21145,42 @@
       "legs": "lri3_m_royal_ngao_palace_champion_legs",
       "feet": "lri3_m_royal_ngao_palace_champion_feet",
       "back": "lri3_m_royal_ngao_palace_champion_back"
+     },
+     "lri_souk_silk_weaver": {
+      "head": "lrciv_m_lri_souk_silk_weaver_head",
+      "torso": "lrciv_m_lri_souk_silk_weaver_torso",
+      "legs": "lrciv_m_lri_souk_silk_weaver_legs",
+      "feet": "lrciv_m_lri_souk_silk_weaver_feet"
+     },
+     "lri_barge_porter_laborer": {
+      "head": "lrciv_m_lri_barge_porter_laborer_head",
+      "torso": "lrciv_m_lri_barge_porter_laborer_torso",
+      "legs": "lrciv_m_lri_barge_porter_laborer_legs",
+      "feet": "lrciv_m_lri_barge_porter_laborer_feet"
+     },
+     "lri_malqaf_spice_merchant": {
+      "head": "lrciv_m_lri_malqaf_spice_merchant_head",
+      "torso": "lrciv_m_lri_malqaf_spice_merchant_torso",
+      "legs": "lrciv_m_lri_malqaf_spice_merchant_legs",
+      "feet": "lrciv_m_lri_malqaf_spice_merchant_feet"
+     },
+     "lri_glazed_tile_potter": {
+      "head": "lrciv_m_lri_glazed_tile_potter_head",
+      "torso": "lrciv_m_lri_glazed_tile_potter_torso",
+      "legs": "lrciv_m_lri_glazed_tile_potter_legs",
+      "feet": "lrciv_m_lri_glazed_tile_potter_feet"
+     },
+     "lri_canal_musician_dancer": {
+      "head": "lrciv_m_lri_canal_musician_dancer_head",
+      "torso": "lrciv_m_lri_canal_musician_dancer_torso",
+      "legs": "lrciv_m_lri_canal_musician_dancer_legs",
+      "feet": "lrciv_m_lri_canal_musician_dancer_feet"
+     },
+     "lri_shrine_scribe_hooded": {
+      "head": "lrciv_m_lri_shrine_scribe_hooded_head",
+      "torso": "lrciv_m_lri_shrine_scribe_hooded_torso",
+      "legs": "lrciv_m_lri_shrine_scribe_hooded_legs",
+      "feet": "lrciv_m_lri_shrine_scribe_hooded_feet"
      }
     },
     "female": {
@@ -21240,6 +21306,42 @@
       "legs": "lri3_f_royal_ngao_palace_champion_legs",
       "feet": "lri3_f_royal_ngao_palace_champion_feet",
       "back": "lri3_f_royal_ngao_palace_champion_back"
+     },
+     "lri_souk_silk_weaver": {
+      "head": "lrciv_f_lri_souk_silk_weaver_head",
+      "torso": "lrciv_f_lri_souk_silk_weaver_torso",
+      "legs": "lrciv_f_lri_souk_silk_weaver_legs",
+      "feet": "lrciv_f_lri_souk_silk_weaver_feet"
+     },
+     "lri_barge_porter_laborer": {
+      "head": "lrciv_f_lri_barge_porter_laborer_head",
+      "torso": "lrciv_f_lri_barge_porter_laborer_torso",
+      "legs": "lrciv_f_lri_barge_porter_laborer_legs",
+      "feet": "lrciv_f_lri_barge_porter_laborer_feet"
+     },
+     "lri_malqaf_spice_merchant": {
+      "head": "lrciv_f_lri_malqaf_spice_merchant_head",
+      "torso": "lrciv_f_lri_malqaf_spice_merchant_torso",
+      "legs": "lrciv_f_lri_malqaf_spice_merchant_legs",
+      "feet": "lrciv_f_lri_malqaf_spice_merchant_feet"
+     },
+     "lri_glazed_tile_potter": {
+      "head": "lrciv_f_lri_glazed_tile_potter_head",
+      "torso": "lrciv_f_lri_glazed_tile_potter_torso",
+      "legs": "lrciv_f_lri_glazed_tile_potter_legs",
+      "feet": "lrciv_f_lri_glazed_tile_potter_feet"
+     },
+     "lri_canal_musician_dancer": {
+      "head": "lrciv_f_lri_canal_musician_dancer_head",
+      "torso": "lrciv_f_lri_canal_musician_dancer_torso",
+      "legs": "lrciv_f_lri_canal_musician_dancer_legs",
+      "feet": "lrciv_f_lri_canal_musician_dancer_feet"
+     },
+     "lri_shrine_scribe_hooded": {
+      "head": "lrciv_f_lri_shrine_scribe_hooded_head",
+      "torso": "lrciv_f_lri_shrine_scribe_hooded_torso",
+      "legs": "lrciv_f_lri_shrine_scribe_hooded_legs",
+      "feet": "lrciv_f_lri_shrine_scribe_hooded_feet"
      }
     }
    }
@@ -27002,51 +27104,75 @@
    "tiers": [
     [
      "springhollows_boatlift_tender",
-     0.12
+     0.077069
     ],
     [
      "compass_hills_lodestone_delver",
-     0.09
+     0.0578
     ],
     [
      "weeping_fort_sap_breaker",
-     0.08
+     0.051378
     ],
     [
      "pioneer_flux_technician",
-     0.08
+     0.051378
     ],
     [
      "upper_ria_kente_courtier",
-     0.08
+     0.051378
     ],
     [
      "benin_leopard_warden",
-     0.07
+     0.044955
     ],
     [
      "hongsa_stirrup_arbalester",
-     0.1
+     0.064222
     ],
     [
      "prang_crimson_lance_guard",
-     0.09
+     0.0578
     ],
     [
      "silver_hongsa_buckler_duelist",
-     0.08
+     0.051378
     ],
     [
      "preah_khan_oval_champion",
-     0.08
+     0.051378
     ],
     [
      "silver_swan_barge_captain",
-     0.07
+     0.044955
     ],
     [
      "akwala_liwayi_prang_archon",
-     0.06
+     0.038533
+    ],
+    [
+     "uri_dolomite_quarry_mason",
+     0.064222
+    ],
+    [
+     "uri_kente_silk_dyer",
+     0.056515
+    ],
+    [
+     "uri_minoan_terrace_lady",
+     0.053408
+    ],
+    [
+     "uri_agbada_river_elder",
+     0.057146
+    ],
+    [
+     "uri_karst_herbalist_healer",
+     0.069881
+    ],
+    [
+     "uri_palace_barge_steward",
+     0.056604
     ],
     [
      "hero_upper_ria_general_05",
@@ -27081,7 +27207,13 @@
     "hero_upper_ria_general_05": "Upper Rian Dragon-Lamellar General (Named NPC \u00b7 #05)",
     "hero_upper_ria_general_07": "Upper Rian Flame-Horned General (Named NPC \u00b7 #07)",
     "hero_upper_ria_noblewoman_02": "Upper Rian Phoenix-Crown Martial Noblewoman (#02)",
-    "hero_upper_ria_noblewoman_15": "Upper Rian Crescent-Moon Court Noblewoman (#15)"
+    "hero_upper_ria_noblewoman_15": "Upper Rian Crescent-Moon Court Noblewoman (#15)",
+    "uri_dolomite_quarry_mason": "Upper Ria Karst Dolomite-Quarry Mason & Worker",
+    "uri_kente_silk_dyer": "Upper Ria Kente Loom-Weaver & Indigo Dyer",
+    "uri_minoan_terrace_lady": "Upper Ria Terrace Noble (Minoan Flounce & Usekh)",
+    "uri_agbada_river_elder": "L\u012bwa-T\u014dga Clan Elder (Winged Ochre-Purple Agbada)",
+    "uri_karst_herbalist_healer": "Springhollows Karst Herbalist & Healer",
+    "uri_palace_barge_steward": "Upper Ria Palace-Barge Household Steward"
    },
    "outfits": {
     "male": {
@@ -27325,6 +27457,43 @@
        "muscle": 0.46
       },
       "hair": "hair_s5_01_high_scholar_topknot"
+     },
+     "uri_dolomite_quarry_mason": {
+      "head": "urciv_m_uri_dolomite_quarry_mason_head",
+      "torso": "urciv_m_uri_dolomite_quarry_mason_torso",
+      "legs": "urciv_m_uri_dolomite_quarry_mason_legs",
+      "feet": "urciv_m_uri_dolomite_quarry_mason_feet"
+     },
+     "uri_kente_silk_dyer": {
+      "head": "urciv_m_uri_kente_silk_dyer_head",
+      "torso": "urciv_m_uri_kente_silk_dyer_torso",
+      "legs": "urciv_m_uri_kente_silk_dyer_legs",
+      "feet": "urciv_m_uri_kente_silk_dyer_feet"
+     },
+     "uri_minoan_terrace_lady": {
+      "head": "urciv_m_uri_minoan_terrace_lady_head",
+      "torso": "urciv_m_uri_minoan_terrace_lady_torso",
+      "legs": "urciv_m_uri_minoan_terrace_lady_legs",
+      "feet": "urciv_m_uri_minoan_terrace_lady_feet"
+     },
+     "uri_agbada_river_elder": {
+      "head": "urciv_m_uri_agbada_river_elder_head",
+      "torso": "urciv_m_uri_agbada_river_elder_torso",
+      "legs": "urciv_m_uri_agbada_river_elder_legs",
+      "feet": "urciv_m_uri_agbada_river_elder_feet",
+      "back": "urciv_m_uri_agbada_river_elder_back"
+     },
+     "uri_karst_herbalist_healer": {
+      "head": "urciv_m_uri_karst_herbalist_healer_head",
+      "torso": "urciv_m_uri_karst_herbalist_healer_torso",
+      "legs": "urciv_m_uri_karst_herbalist_healer_legs",
+      "feet": "urciv_m_uri_karst_herbalist_healer_feet"
+     },
+     "uri_palace_barge_steward": {
+      "head": "urciv_m_uri_palace_barge_steward_head",
+      "torso": "urciv_m_uri_palace_barge_steward_torso",
+      "legs": "urciv_m_uri_palace_barge_steward_legs",
+      "feet": "urciv_m_uri_palace_barge_steward_feet"
      }
     },
     "female": {
@@ -27566,6 +27735,43 @@
        "muscle": 0.44
       },
       "hair": "hair_f3_01_high_coiled_top_bun"
+     },
+     "uri_dolomite_quarry_mason": {
+      "head": "urciv_f_uri_dolomite_quarry_mason_head",
+      "torso": "urciv_f_uri_dolomite_quarry_mason_torso",
+      "legs": "urciv_f_uri_dolomite_quarry_mason_legs",
+      "feet": "urciv_f_uri_dolomite_quarry_mason_feet"
+     },
+     "uri_kente_silk_dyer": {
+      "head": "urciv_f_uri_kente_silk_dyer_head",
+      "torso": "urciv_f_uri_kente_silk_dyer_torso",
+      "legs": "urciv_f_uri_kente_silk_dyer_legs",
+      "feet": "urciv_f_uri_kente_silk_dyer_feet"
+     },
+     "uri_minoan_terrace_lady": {
+      "head": "urciv_f_uri_minoan_terrace_lady_head",
+      "torso": "urciv_f_uri_minoan_terrace_lady_torso",
+      "legs": "urciv_f_uri_minoan_terrace_lady_legs",
+      "feet": "urciv_f_uri_minoan_terrace_lady_feet"
+     },
+     "uri_agbada_river_elder": {
+      "head": "urciv_f_uri_agbada_river_elder_head",
+      "torso": "urciv_f_uri_agbada_river_elder_torso",
+      "legs": "urciv_f_uri_agbada_river_elder_legs",
+      "feet": "urciv_f_uri_agbada_river_elder_feet",
+      "back": "urciv_f_uri_agbada_river_elder_back"
+     },
+     "uri_karst_herbalist_healer": {
+      "head": "urciv_f_uri_karst_herbalist_healer_head",
+      "torso": "urciv_f_uri_karst_herbalist_healer_torso",
+      "legs": "urciv_f_uri_karst_herbalist_healer_legs",
+      "feet": "urciv_f_uri_karst_herbalist_healer_feet"
+     },
+     "uri_palace_barge_steward": {
+      "head": "urciv_f_uri_palace_barge_steward_head",
+      "torso": "urciv_f_uri_palace_barge_steward_torso",
+      "legs": "urciv_f_uri_palace_barge_steward_legs",
+      "feet": "urciv_f_uri_palace_barge_steward_feet"
      }
     }
    }

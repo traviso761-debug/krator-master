@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "lower_ria",
  "module": "lower_ria_v3_manifest",
- "compile_seconds": 290.82,
+ "compile_seconds": 390.97,
  "male_count": 62,
  "female_count": 62,
  "prop_count": 0,
- "avg_garment_kb": 347.9,
- "total_glb_mb": 42.12,
+ "avg_garment_kb": 354.1,
+ "total_glb_mb": 42.87,
  "people": {
   "id": "lower_ria",
   "name": "Lower Ria \u00b7 Western Uktena Dynasty",
@@ -7497,21 +7497,21 @@
     "Human.nipple"
    ],
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0063,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0037,
-    0.00674,
-    0.00878
+    0.00546,
+    0.01041,
+    0.01429
    ],
    "mip_var_hi": [
-    0.00966,
-    0.0098,
-    0.00986,
-    0.00989
+    0.01623,
+    0.01649,
+    0.01656,
+    0.01659
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -8498,19 +8498,19 @@
    "glb": "pieces/mpfb_male/lri3_m_daab_round_prasat_guard_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0065,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00411,
-    0.00721,
-    0.00904
+    0.00464,
+    0.0082,
+    0.01021
    ],
    "mip_var_hi": [
-    0.00985,
-    0.01013,
-    0.0102,
-    0.01022
+    0.01122,
+    0.01151,
+    0.01158,
+    0.01161
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -13770,19 +13770,19 @@
    "glb": "pieces/mpfb_male/lri3_m_royal_ngao_palace_champion_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0064,
+   "edge_bevel": 0.0065,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00397,
-    0.0066,
-    0.00827
+    0.00449,
+    0.00742,
+    0.00926
    ],
    "mip_var_hi": [
-    0.00902,
-    0.00926,
-    0.00934,
-    0.00935
+    0.01011,
+    0.01038,
+    0.01045,
+    0.01047
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -16029,24 +16029,28 @@
    "hides": 2744,
    "hide_by": "rays",
    "crease_uv2": true,
-   "edge_bevel": 0.0055,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    1e-05,
-    5e-05,
-    7e-05
+    0.00671,
+    0.01242,
+    0.01676
    ],
    "mip_var_hi": [
-    0.0001,
-    0.00013,
-    0.00014,
-    0.00014
+    0.01911,
+    0.01957,
+    0.01974,
+    0.01975
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "made_by": "godot_native_v2",
    "godot_native": true
@@ -25600,21 +25604,21 @@
     "Human.nipple"
    ],
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0062,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00454,
-    0.00741,
-    0.00923
+    0.0057,
+    0.01023,
+    0.01346
    ],
    "mip_var_hi": [
-    0.01011,
-    0.01027,
-    0.01032,
-    0.01034
+    0.01534,
+    0.01564,
+    0.01573,
+    0.01574
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -26556,19 +26560,19 @@
    "glb": "pieces/mpfb_female/lri3_f_daab_round_prasat_guard_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0065,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00411,
-    0.00721,
-    0.00904
+    0.00464,
+    0.0082,
+    0.01021
    ],
    "mip_var_hi": [
-    0.00985,
-    0.01013,
-    0.0102,
-    0.01022
+    0.01122,
+    0.01151,
+    0.01158,
+    0.01161
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -31415,19 +31419,19 @@
    "glb": "pieces/mpfb_female/lri3_f_royal_ngao_palace_champion_head.glb",
    "culture": "lower_ria",
    "crease_uv2": true,
-   "edge_bevel": 0.0064,
+   "edge_bevel": 0.0065,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00397,
-    0.0066,
-    0.00827
+    0.00449,
+    0.00742,
+    0.00926
    ],
    "mip_var_hi": [
-    0.00902,
-    0.00926,
-    0.00934,
-    0.00935
+    0.01011,
+    0.01038,
+    0.01045,
+    0.01047
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -33382,24 +33386,28 @@
    "hides": 2878,
    "hide_by": "rays",
    "crease_uv2": true,
-   "edge_bevel": 0.0055,
+   "edge_bevel": 0.0068,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    1e-05,
-    4e-05,
-    7e-05
+    0.00625,
+    0.01186,
+    0.01594
    ],
    "mip_var_hi": [
-    9e-05,
-    0.00012,
-    0.00013,
-    0.00014
+    0.01798,
+    0.01848,
+    0.0186,
+    0.01862
    ],
-   "detail_layer": 4,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
    ],
    "made_by": "godot_native_v2",
    "godot_native": true
