@@ -116,7 +116,7 @@ defBuilding({
   mcCisternWell(1.6,yC,5.2,{r:.86});
   mcVentHood(0,yB,-7.5,0,{smoke:true});
   mcVentHood(9.4,yB,1.6,0,{smoke:true});
-  mcBanner(0,yB,8.4,0,3.4,'flag');
+  mcBanner(-9.4,yB,7.0,0,3.4,'flag');
 
   mcTarget(-1.2,yC,5.0,'sled-train-relay-yard',false);
   mcTarget(0,yC,-7.5,'mansio-hall-and-lockup',true);

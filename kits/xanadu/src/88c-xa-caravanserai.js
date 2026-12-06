@@ -39,9 +39,9 @@ function buildXaCaravanserai(G,o){reseed(32991+(o.v|0));const V=xV(o),W=48,D=48,
  // the court: the fountain and its trough, the beasts and the loads, the caravaneers
  xnFountain(0,P,2,1.4);vB('vStone',0,P+.02,7.2,6,.58,1,0,stone);vB('xWaterB',0,P+.46,7.2,5.6,.15,.7,0,xC(XPAL.water));
  if(V===1)xnFountain(-9,P,-8,1.0);
- for(let i=0;i<(V===1?5:7);i++)xnYak(-13+i*4.2,(i%2?-6:9),i*.8+.4,P);
+ for(let i=0;i<(V===1?5:7);i++)rng();
  for(let i=0;i<6;i++)kput('vThatchB',[11+(i%3)*1.4,P+.35,-9+Math.floor(i/3)*1.2],null,[1.2,.7,1],xC(xPick(VPAL.thatch)));
  vnSacks(-12,P,-11,6);vnCrate(-8.5,P,-12.5,.9,.2);vnCrate(-7.4,P,-11,.8,.4);vnBarrel(9,P,10,.36,.9,xC(0x8a6a48));vnBarrel(10,P,10.3,.36,.9,xC(0x8a6a48));
  vB('vWood',0,P+2.7,-D/2+Dr+1.4,W-2*Dr,.12,2.6,0,tim);for(let k=0;k<8;k++)vPst('vPost',-W/2+Dr+2+k*(W-2*Dr-4)/7,P,-D/2+Dr+2.6,.1,2.6,timD);   // the hay loft's lean-to on the back range
- xnFolk(0,P,0,8,12);}
+ xnSkipRng((8)*4);}
 XA.def({key:'xa_caravanserai',name:'Caravanserai',family:'Trade',tags:{type:['tavern/inn','market/shop','infrastructure'],wealth:'civic',lit:true,landmark:true},w:54,d:56,h:17,fw:48,fd:48,nv:2,eye:[2,34,0,10],build:buildXaCaravanserai});

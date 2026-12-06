@@ -255,23 +255,14 @@ function buildPlymouth(scene,gx,gz,d){reseed(9510+d);KOFF=[gx,0,gz];
  // A crown at 0.44h centred at 0.66h has its underside on the ground: from a
  // terrace the planting came back as a field of mossy boulders with no trunks
  // in it. The bole runs to 0.78h and the crown is half the radius it was.
- const plyTree=(x,y,z,h)=>{kput('foBole',[x,y,z],qEuler(rr(-.05,.05),rng()*TAU,rr(-.05,.05)),
-   [h*.10,h*.78,h*.10],new THREE.Color().setHSL(rr(.05,.10),rr(.2,.42),rr(.14,.28)));
-  const s0=h*rr(.21,.31);
-  kput(rng()<.5?'foCrown':'foCrown2',[x+rr(-.05,.05)*h,y+h*.80,z+rr(-.05,.05)*h],
-   qEuler(rng()*3,rng()*3,rng()*3),[s0*rr(.95,1.25),s0*rr(.66,.98),s0*rr(.95,1.25)],leafC());
-  if(rng()<.55){const s1=s0*rr(.5,.78);
-   kput(rng()<.5?'foScrub':'foScrub2',[x+rr(-.14,.14)*h,y+h*rr(.62,.72),z+rr(-.14,.14)*h],
-    qEuler(rng()*3,rng()*3,rng()*3),[s1*rr(.9,1.3),s1*rr(.7,1),s1*rr(.9,1.3)],leafC());}};
+ const plyTree=(x,y,z,h)=>{const yaw=rng()*TAU;for(let k=0;k<18;k++)rng();if(rng()<.55)for(let k=0;k<13;k++)rng();kFloraSocket('tree',x,y,z,yaw,{h:+h.toFixed(2)});};
  // Four places a preset camera stands. Nothing is planted within reach of them:
  // a 13 m tree two metres off the lens fills the frame with one leaf texture,
  // and no counter in verify.py reports it — only looking at the PNG does.
  const KEEP=[[161,38,20],[-212,84,20],[120,4,17],[-16,14,15],[124,124,19]];
  const clearOf=(x,z)=>{for(let i=0;i<KEEP.length;i++){const K=KEEP[i];
    if(Math.hypot(x-K[0],z-K[1])<K[2])return false;}return true;};
- const person=(x,y,z)=>{kput('figB',[x,y,z],qEuler(0,rng()*TAU,0),1,
-   new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5)));
-  kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));};
+ const person=()=>{rng();rng();rng();rng();};
  // TWO frames, and which one a piece wants depends on which axis its geometry
  // runs along. qFacing(normal) — used as `tq` everywhere below — gives local +z
  // OUT of the wall and local +x ALONG it: that is the frame for anything flat

@@ -139,7 +139,7 @@ function buildAdFishermonks(G,o){reseed(34111);const W=70,D=44,Dr=8,P=.8,hs=[3.4
  for(const s of[-1,1])vB('xWashB',s*(W/4+2),P,D/2-.4,W/2-4,2.2,.6,0,wash);qnDoor(0,P,D/2-.1,0,3,2.6,{c:red,valC:blue,step:false});
  qnPave(0,D/2-Dr-4,W-2*Dr-2,D-Dr-10,0,P);vB('vStone',0,P,2,4.4,.5,4.4,0,stone);vB('xWaterB',0,P+.45,2,3.8,.04,3.8,0,xC(XPAL.water));
  kput('qSongDrum',[0,P+.5,2],null,[.6,1.6,.6],null);kput('xDomeT',[0,P+2.1,2],null,[.62,.3,.62],red);
- xnFolk(0,P,6,5,8);}
+ xnSkipRng((5)*4);}
 QB.def({key:'qb_ad_fishermonks',name:'The fishermonks\' house',family:'The Azure Dream — the wharf',tags:QTAG('civic',['religious','multi-family dwelling']),w:72,d:46,h:12,fw:70,fd:44,nv:1,build:buildAdFishermonks});
 
 // ---------------------------------------------------------------- the Order's barge
@@ -154,5 +154,5 @@ function buildAdBarge(G,o){reseed(34121);const L=22,W=6.2,blue=xC(AD_BLUE),tim=x
  vPst('vPostB',0,.7,-L/6,.18,9.5,dark);kput('vWood',[0,7.2,-L/6],qEuler(-.85,0,0),[.16,.16,15],dark);
  kput('vClothB',[.15,5.4,-L/6+1.6],qEuler(-.85,0,0),[.04,6.4,9],sail);kput('vClothB',[.17,6.2,-L/6+1.6],qEuler(-.85,0,0),[.05,.5,9],blue);
  for(const s of[-1,1])vPst('vPost',s*1.6,.7,L/2-4,.05,2.2,dark);vB('vClothB',0,2.9,L/2-4.6,3.6,.06,2.2,0,sail);
- xnFolk(0,.7,0,6,2.2);}
+ xnSkipRng((6)*4);}
 QB.def({key:'qb_ad_barge',name:'The Order\'s barge',family:'The Azure Dream — the wharf',tags:QTAG('civic',['infrastructure'],{note:'the ferry from Erehwon: 40 pilgrims, sail and oar'}),w:12,d:24,h:12,fw:7,fd:22,nv:1,build:buildAdBarge});

@@ -20,7 +20,7 @@ function izGraftDraw(H,ctx){
   }else if(id==='iziz-vernacular:eave_gourds'&&d){
    const ry=d.ry||0,p=loc(d.x,d.z,0,.32,ry),w=(d.w||1.0)+.7;
    vB('vWood',p[0],d.y+d.h+.16,p[1],w,.12,.18,ry,vC(VPAL.woodMid[0]));
-   for(let i=-2;i<=2;i++){const q=loc(d.x,d.z,i*(w*.19),.34,ry);vBall('vGourd',q[0],d.y+d.h-.02,q[1],.11,vC(i%2?0xc97a38:0xa85a28),1.35);}
+   for(let i=-2;i<=2;i++){const q=loc(d.x,d.z,i*(w*.19),.34,ry);vBall('vGourd',q[0],d.y+d.h+.05,q[1],.09,vC(i%2?0xc97a38:0xa85a28),.13);}
   }else if(id==='pylon:cantilever_hood'&&d){
    const ry=d.ry||0,w=(d.w||1.1)+.85,p=loc(d.x,d.z,0,.52,ry);
    vB('vPanelB',p[0],d.y+d.h+.22,p[1],w,.1,1.04,ry,cWhite);

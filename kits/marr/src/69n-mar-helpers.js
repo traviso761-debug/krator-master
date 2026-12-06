@@ -387,27 +387,13 @@ function maBaroqueDome(x,y,z,r,drumH,drumC,domeItem,domeC,ribC,lantern){
 // 3. maPatioWorking   — Yarda de Guorka (lean-to summer kitchen with chimney, beehive bread oven, laundry pila, clotheslines)
 
 function vnTree(x,y,z,h){
- const cols=[0,1,2,3,4].map(()=>vC(vPick(MPAL.foliage)));
- const th=h*.64,r=h*.34,r0=Math.max(.11,h*.048),bark=vC(0x684a32);
- // If in city mode with real biome plants enabled, register this spot for real HYPERJUNGLE palm/fern/aroid planting
+ for(let k=0;k<5;k++)rng();
+ // Register biome-flora socket (and legacy city hook when in city mode)
  if(typeof window!=='undefined'&&window.CITY&&VERN.cur){
   const C=VERN.cur,sc=C.o.scale==null?1:C.o.scale,wp=loc(C.x,C.z,x*sc,z*sc,C.ry);
   (window.MARR_COURTYARD_FLORA=window.MARR_COURTYARD_FLORA||[]).push({x:wp[0],y:(C.o.y||0)+y*sc,z:wp[1],h:h*sc,kind:'palm'});
  }
- // Tapered ringed palm/citrus trunk (3 segments with slight natural lean)
- const aLean=((Math.round(x*13+z*17)&7)/8)*TAU,dx=Math.cos(aLean)*h*.06,dz=Math.sin(aLean)*h*.06;
- for(let s=0;s<3;s++){
-  const f0=s/3,f1=(s+1)/3,sx=x+dx*f0*f0,sz=z+dz*f0*f0,sy=y+th*f0;
-  vPst('vPostB',sx,sy,sz,r0*(1-.22*f0),th/3+.05,bark);}
- const tx=x+dx,ty=y+th,tz=z+dz;
- // Date/coconut cluster under the crown + 8 radiating arched palm fronds
- vBall('vGourd',tx,ty-.08,tz,r0*1.45,vC(0x8e6228),.9);
- for(let k=0;k<8;k++){
-  const a=aLean+k*TAU/8,fl=r*1.18,c=cols[k%5];
-  const fx=tx+Math.sin(a)*fl*.52,fz=tz+Math.cos(a)*fl*.52;
-  vBq('vLeaf',fx,ty+.18,fz,r*.28,.08,fl,vQ(a,.28,0),c);
-  const fx2=tx+Math.sin(a)*fl*.92,fz2=tz+Math.cos(a)*fl*.92;
-  vBq('vLeaf',fx2,ty-.06,fz2,r*.22,.06,fl*.65,vQ(a,.62,0),c);}}
+ if(typeof kFloraSocket==='function')kFloraSocket('palm',x,y,z,0,{h:+(h||5).toFixed(2)});}
 
 function maPatioPleasure(x,y,z,w,d,ry,o){o=o||{};
  const st=MA_CANT(),az=MA_AZ(),wat=vC(vPick(MPAL.water)),or=MA_OR(),iron=MA_IRON();

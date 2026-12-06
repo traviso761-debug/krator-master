@@ -292,8 +292,8 @@ const VMOD = (function () {
       }
       F.storeys = storeys; F.plinth = 0.55;
       F.W = W0; F.D = D0; F.H = r2(0.55 + tiers[0].h + tiers[1].h + tiers[2].h);
-      F.tiers = tiers; F.finH = 1.15; F.stoopProj = 1.25; F.buttOut = 0.55;
-      F.flatRoof = false; F.roofAccess = 'none';
+      F.tiers = tiers; F.finH = 1.15; F.stoopProj = 1.25; F.buttOut = 0.55; F.stairW = 1.15;
+      F.flatRoof = false; F.roofAccess = 'stair';
       lot = { w: 16, d: 15 };
     } else {
       /* velothi_palazzo */

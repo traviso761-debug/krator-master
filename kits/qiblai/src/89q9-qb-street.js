@@ -19,7 +19,7 @@ function qnStreet(name,spec,o){const V=xV(o),runs=[],gaps=[];let gap=0;
   const n1={};for(const k of KIT.order)if(KIT.items[k].length>n0[k])n1[k]=KIT.items[k].length;rec.subs.push({key:r.key,n0,n1});x+=ws[i];});
  // the street: paving, a gutter, a wayside prayer-flag line across it, a few people
  qnPave(0,Zf+4,W,8,0);vB('vStone',0,0,Zf+.15,W,.12,.3,0,xC(xPick(QSTONE)));
- for(let i=0;i<Math.floor(W/16);i++)vnFolk(-W/2+8+i*16+rr(-2,2),Zf+4+rr(-2,2),2,1.2);}
+ for(let i=0;i<Math.floor(W/16);i++){}}
 const QB_STREET_SPEC={
  poor:[['qb_mod_poor',3],'xa_poor_a',['qb_row_poor',2],'xa_poor_c',['qb_mod_poor',2],'xa_poor_b'],
  mid:[['qb_mod_middle',2],'xa_mid_a',['qb_row_mid',2],'xa_mid_c',['qb_mod_middle',1],'qb_corner_house'],

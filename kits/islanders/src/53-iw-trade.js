@@ -53,14 +53,14 @@ defBuilding({key:'iw-farm',name:'Rice farm (West)',seed:5301,cut:true,w:36,d:30,
    box('earth',-3.5,0,-1.6,26,.03,1.6,P('earth'));
    /* the pig pen: a bamboo fence round two pigs */
    W(6.5,0,-8.5,0,()=>{for(const [x,z,ry,L] of [[0,2,0,5],[0,-2,0,5],[2.5,0,PI/2,4],[-2.5,0,PI/2,4]])W(x,0,z,ry,()=>isFenceRun(L,1.0));box('earth',0,0,0,4.8,.04,3.8,0x6a5038);});
-   place('pig',5.6,-8.8,.6,{mode:'idle',sub:'west'});place('pig',7.5,-8.0,2.4,{sub:'west'});
+   svFaunaSocket('pig',5.6,0,-8.8,.6,{mode:'idle',sub:'west'});svFaunaSocket('pig',7.5,0,-8.0,2.4,{sub:'west'});
    FURNISH('job_sheaf_rack',12.5,0,-12.8,0,S);FURNISH('job_winnowing_tub',8.4,0,-2.9,0,S);FURNISH('job_winnowing_mat',10.6,0,-3.2,.2,S);FURNISH('generic_basket',11.8,0,-2.4,0,S);
    iwLesung(-1,-4.4,0);isDrum(-14.3,0,-4.6,{col:'galv'});});
   place('fl-paddy',-6.5,6.2,0,{});place('fl-paddy',5.5,6.2,0,{v:1});place('fl-taro',13.6,7.2,0,{});
   place('fl-banana',13.4,-1.2,0,{v:1});place('fl-banana',-15.2,1.2,1,{v:2});place('fl-coconut',13.8,-12.0,.8,{v:3});
-  place('buffalo',-3.4,-2.8,PI/2,{mode:'idle',sub:'west',activity:'REST'});
-  for(const [x,z,r] of [[-4.6,-3.9,.4],[-6.0,-1.3,2.1],[2.4,-5.4,4.0]])place('hen',x,z,r,{sub:'west'});
-  for(const [x,z,r] of [[-.6,11.6,.3],[.6,12.2,-.4],[1.6,11.4,1.1]])place('duck',x,z,r,{sub:'west'});}});
+  svFaunaSocket('water-buffalo',-3.4,0,-2.8,PI/2,{mode:'idle',sub:'west',activity:'REST'});
+  for(const [x,z,r] of [[-4.6,-3.9,.4],[-6.0,-1.3,2.1],[2.4,-5.4,4.0]])svFaunaSocket('hen',x,0,z,r,{sub:'west'});
+  for(const [x,z,r] of [[-.6,11.6,.3],[.6,12.2,-.4],[1.6,11.4,1.1]])svFaunaSocket('duck',x,0,z,r,{sub:'west'});}});
 defBuilding({key:'iw-farm-poor',name:'Smallholding (West)',seed:5302,cut:true,w:27,d:22,h:13,budget:150000,
  tags:{types:['farm','dwelling-single'],wealth:'poor',style:'west',role:'smallholder',job:'farming'},
  note:'a poor smallholding: a scrap-mended hut on stumps, taro beds and bananas (placed flora), a pig sty walled with tin and planks under an iron lean-to, hens, a sheaf rack, a water drum',
@@ -73,11 +73,11 @@ defBuilding({key:'iw-farm-poor',name:'Smallholding (West)',seed:5302,cut:true,w:
    W(6.5,0,-5.5,0,()=>{for(const [x,z,ry,L] of [[0,-1.6,0,3.6],[1.8,0,PI/2,3.2],[-1.8,0,-PI/2,3.2]])W(x,0,z,ry,()=>isPatchWall(L,0,1.1,{}));
     for(const [x,z] of [[-1.8,1.6],[1.8,1.6]])box('wood',x,0,z,.1,1.0,.1,P('woodD'));box('reclaimed',0,.8,1.6,3.6,.18,.05,P('planks'));
     for(const s of [-1,1])cyl('wood',s*1.8,0,-1.7,.06,2.0,P('wood'),6);WX(0,1.75,-.6,0,.22,0,()=>box('corr',0,0,0,4.0,.03,2.6,P('rust')));box('earth',0,0,0,3.5,.04,3.1,0x5a4630);});
-   place('pig',6.0,-5.2,.8,{mode:'idle',sub:'west'});place('pig',7.3,-6.0,2.6,{sub:'west'});
+   svFaunaSocket('pig',6.0,0,-5.2,.8,{mode:'idle',sub:'west'});svFaunaSocket('pig',7.3,0,-6.0,2.6,{sub:'west'});
    FURNISH('job_sheaf_rack',-3.5,0,6.6,0,S);FURNISH('job_winnowing_tub',-7.8,0,1.6,0,S);isDrum(-1.3,0,-4.6,{col:'galv'});isScrapHeap(1.6,-8.2,0);isTarp([-2.45,2.3,-5.9],[-2.45,2.3,-3.3],[-.4,1.4,-3.3],[-.4,1.4,-5.9],.15,P('tarpG'));
    for(const z of [-5.8,-3.4])pole('wood',[-.4,0,z],[-.4,1.45,z],.05,P('wood'),6);});
   place('fl-taro',4.8,4.6,0,{});place('fl-taro',4.8,8.4,0,{v:1});place('fl-banana',-10.6,4.8,.5,{v:3});place('fl-banana',10.8,-.8,2,{v:4});place('fl-coconut',-9.4,-8.6,1.2,{v:5});
-  for(const [x,z,r] of [[-2.2,1.8,.8],[-1.2,2.6,2.6]])place('hen',x,z,r,{sub:'west'});}});
+  for(const [x,z,r] of [[-2.2,1.8,.8],[-1.2,2.6,2.6]])svFaunaSocket('hen',x,0,z,r,{sub:'west'});}});
 /* ---------------------------------------------------------------- the granaries */
 defBuilding({key:'iw-granary',name:'Rice barn (West)',seed:5310,cut:true,w:9,d:9,h:11,budget:80000,
  tags:{types:['farm'],wealth:'middle',style:'west',role:'granary',job:'farming'},

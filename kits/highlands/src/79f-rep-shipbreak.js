@@ -58,7 +58,7 @@ function hlShipBreak(G,o,V){   // the shared body; the two builders below seed i
  {const cx=V?16:28,cz=-15;for(const [dx,w,d] of[[0,6,4],[7.5,4.4,3.6]]){vB('vCorr',cx+dx,0,cz,w,2.6,d,0,corr);vnShedRoof(cx+dx,2.6,cz,w+.4,d+.4,.5,0,'vCorr',rust,.3,.08);vnDoor(cx+dx,0,cz+d/2+.02,0,1,2.1,'vWood',log,log,false);vnWin(cx+dx+w/4,1,cz+d/2+.02,0,.8,.6,lit,'vWood',log);}
   const fx=cx-6;rng();FURNISH('hl_rep_salvage_forge',fx,0,cz,0);   // the forge fire under its lean-to
   const wx=XC-4,wz=-(R+6);FURNISH('hl_rep_winch',wx,0,wz,0,{v:1});hnCable([wx,1.1,wz+.5],A(XC-4,0,-R+.2),iron);
-  hnRCCart(cx-2,cz+7,.3,log,true);hnRCCart(XS+2,-(R+4),-.6,log,true);hnRBLamps([[cx-3,cz+4],[XC,R+5],[X0,-(R+4)]],3.6);vnFolk((X0+XS)/2,-(R+5),V?5:8,8);vnFolk(cx,cz+5,3,4);}}
+  hnRCCart(cx-2,cz+7,.3,log,true);hnRCCart(XS+2,-(R+4),-.6,log,true);hnRBLamps([[cx-3,cz+4],[XC,R+5],[X0,-(R+4)]],3.6);}}
 function buildHlRepShipBreak(G,o){reseed(22401+(o.v|0));hlShipBreak(G,o,0);}
 function buildHlRepShipBreakL(G,o){reseed(22411+(o.v|0));hlShipBreak(G,o,1);}
 const HTAG_SHIPBRK={type:['industry','salvage','ruin'],wealth:'poor',lit:false,salvage:true};

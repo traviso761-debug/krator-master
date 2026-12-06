@@ -31,8 +31,8 @@ function dnTemple(x,y,z,ry,s,o){o=o||{};const deco=o.deco!==false;const st=o.sto
  // banners at the platform corners, the altar, the giant guards, the priest
  for(const sd of[-1,1]){const p=L(sd*(W/2+2.6*s),D/2+2.6*s);dnBannerPole(p[0],y,p[1],ry,6.5*s,dCol(sd<0?DPAL.gold:DPAL.turq));}
  {const a=L(0,D/2+4.4*s+2.6*s);dnAltar(a[0],y,a[1],ry,st);}
- for(const sd of[-1,1]){const g=L(sd*2.4*s,D/2+3.8*s+2.6*s);dnGiant(g[0],y,g[1],ry+sd*.25,4,{spear:true});}
- {const p=L(1.2*s,D/2+6.5*s+2.6*s);dnPriest(p[0],y,p[1],ry+Math.PI);}
+ for(const sd of[-1,1]){const g=L(sd*2.4*s,D/2+3.8*s+2.6*s);dnSkipRng(2);}
+ {const p=L(1.2*s,D/2+6.5*s+2.6*s);dnSkipRng(2);}
  return{top:c1+5.2*s,plat:yy};}
 // the priest's house: a round terracotta house with a cream fret band, a shingle cone with a gilt finial, God-lit
 function dnPriestHouse(x,y,z,ry,r){r=r||3.4;const st=dCol(DPAL.sacred),tr=dCol(DPAL.trim);
@@ -41,12 +41,12 @@ function dnPriestHouse(x,y,z,ry,r){r=r||3.4;const st=dCol(DPAL.sacred),tr=dCol(D
  dnDrum('dStoneDrum',x,y+.35,z,r+.04,.28,tr);
  const p=dnOnRing(x,z,r,ry);dnGodLamp(p[0],y+2.5,p[1],ry);}
 
-function buildDalabTemple(G,o){reseed(8601+(o.v|0));vnReg("Priests' temple",0,0,10,12);dnTemple(0,0,0,0,1,{});vnPaving(0,.02,12,6,4,0,dCol(DPAL.stone),8);dnFolk(0,15,3,2);}
-function buildDalabPriestHouse(G,o){reseed(8611+(o.v|0));vnReg("Priest's house",0,0,5.5,8);dnPriestHouse(0,0,0,0,3.4);dnJar(4.6,0,1,.3);vnPaving(0,.02,5,2.6,2.4,0,dCol(DPAL.stone),4);dnPriest(1.5,0,6,Math.PI);}
+function buildDalabTemple(G,o){reseed(8601+(o.v|0));vnReg("Priests' temple",0,0,10,12);dnTemple(0,0,0,0,1,{});vnPaving(0,.02,12,6,4,0,dCol(DPAL.stone),8);dnSkipRng((3)*5);}
+function buildDalabPriestHouse(G,o){reseed(8611+(o.v|0));vnReg("Priest's house",0,0,5.5,8);dnPriestHouse(0,0,0,0,3.4);dnJar(4.6,0,1,.3);vnPaving(0,.02,5,2.6,2.4,0,dCol(DPAL.stone),4);dnSkipRng(2);}
 // wayside shrine: a stele, a banner, an offering slab, a God-post
 function buildDalabShrine(G,o){reseed(8621+(o.v|0));const st=dCol(DPAL.sacred);vnReg('Wayside shrine',0,0,3.5,5,{type:['religious']});
  vB('vStone',0,0,0,4,.4,4,0,dCol(DPAL.trim));dnChecker(0,.42,0,3.4,3.4,0);dnStele(0,.4,-.8,0,3.4,st,true);vB('vStone',0,.4,1.0,1.8,.5,.9,0,st);for(let k=0;k<4;k++)vBall('vGourd',-.6+k*.4,.9,1.0,.14,dCol([0xb08a4a,0x8a9a3a,0xc09a5a]),.18);
- dnBannerPole(-1.6,.4,-1.4,0,4.2,dCol(DPAL.red));dnGodPost(1.6,.4,-1.4,3.2);dnFolk(0,3.5,1,.5);}
+ dnBannerPole(-1.6,.4,-1.4,0,4.2,dCol(DPAL.red));dnGodPost(1.6,.4,-1.4,3.2);dnSkipRng((1)*5);}
 
 // the ceremonial mound of an outlying settlement: r 30, plateau r 13, h 13; the temple and the priest's house on top;
 // a stele-lined apron and a small plaza at the foot
@@ -57,7 +57,7 @@ function buildDalabMound(G,o){reseed(8631+(o.v|0));const R=30,RT=13,H=13;const s
  dnPriestHouse(-8.5,H,4.5,Math.PI*.6,2.6);
  for(let k=0;k<6;k++){const a=k/6*TAU+.3;if(Math.abs(a-Math.PI*.5)<.4||Math.abs(a-TAU+.3)<.5)continue;const p=dnOnRing(0,0,RT-.8,a);if(Math.abs(p[0])<3&&p[1]>4)continue;dnBannerPole(p[0],H,p[1],a,5.5,dCol([DPAL.red,DPAL.turq,DPAL.gold][k%3]));}
  // the plaza at the foot: paving, a stele pair, a fire, the folk gathering to watch the ceremony
- vnPaving(0,.02,R+9,16,8,0,st.clone().multiplyScalar(.92),18);dnFirePit(0,0,R+11,.9);dnFolk(0,R+9,6,4);dnPriest(0,H,RT+.5-1,0);}
+ vnPaving(0,.02,R+9,16,8,0,st.clone().multiplyScalar(.92),18);dnFirePit(0,0,R+11,.9);dnSkipRng((6)*5);dnSkipRng(2);}
 // the High Priest's mound: r 46, plateau r 20, h 20 with a terrace ring; a greater temple and two halls on top; the
 // ring earthwork (r 68, h 4.5, palisaded) with one entrance at the front
 function buildDalabHighMound(G,o){reseed(8641+(o.v|0));const R=46,RT=20,H=20;const st=dCol(DPAL.stone);
@@ -67,9 +67,9 @@ function buildDalabHighMound(G,o){reseed(8641+(o.v|0));const R=46,RT=20,H=20;con
  dnPriestHouse(-13,H,6,Math.PI*.55,3.2);dnPriestHouse(13,H,6,-Math.PI*.55,3.2);
  for(let k=0;k<8;k++){const a=k/8*TAU+.2;const p=dnOnRing(0,0,RT-1.2,a);if(Math.abs(p[0])<5&&p[1]>8)continue;if(p[1]<-12)continue;dnStele(p[0],H,p[1],a+Math.PI,2.8,st);}
  dnRingBank(0,0,68,4.5,9,0,10,{palisade:true});
- for(const s of[-1,1]){dnStele(s*7.5,0,68+6,0,3.6,dCol(DPAL.sacred),true);dnGiant(s*4,0,68+3,s*.2,4,{spear:true});}
- vnPaving(0,.02,R+12,18,10,0,st.clone().multiplyScalar(.92),20);dnFirePit(0,0,R+14,1.0);dnFolk(0,R+11,6,5);
- dnFolk(0,62,4,3);}
+ for(const s of[-1,1]){dnStele(s*7.5,0,68+6,0,3.6,dCol(DPAL.sacred),true);dnSkipRng(2);}
+ vnPaving(0,.02,R+12,18,10,0,st.clone().multiplyScalar(.92),20);dnFirePit(0,0,R+14,1.0);dnSkipRng((6)*5);
+ dnSkipRng((4)*5);}
 
 // the Palace mound: the High Priest's palace BUILT INTO the front of a mound. Three battered stone ranges are cut
 // into the slope, each with its own paved landing and balustrade in front of it; the stair climbs the axis from the
@@ -103,7 +103,7 @@ function buildDalabPalaceMound(G,o){reseed(8651+(o.v|0));const R=42,RT=18,H=17;c
   for(const sd of[-1,1])for(let k=0;k<Math.floor((ww/2-3)/3.6)+1;k++){const x=sd*(3.6+k*3.6);if(Math.abs(x)>ww/2-1)continue;vPst('vPostS',x,yf,rf+1.6,.26,hh-.4,tr);}
   vB('vStone',0,yf+hh-.5,rf+1.0,ww+.4,.4,2.6,0,tr);
   for(const sd of[-1,1])dnGodLamp(sd*2.6,yf+3.2,rf,0);
-  if(i===0){dnGate(0,yf,rf+.45,0,2.6,4.0,st,tr);vnDoor(0,yf,rf+.12,0,2.4,3.8,'vStone',st,vC(0x2a2a30),false);dnGiant(-4.6,yf,rf+2.6,.2,4,{spear:true});dnGiant(4.6,yf,rf+2.6,-.2,4,{spear:true});}
+  if(i===0){dnGate(0,yf,rf+.45,0,2.6,4.0,st,tr);vnDoor(0,yf,rf+.12,0,2.4,3.8,'vStone',st,vC(0x2a2a30),false);dnSkipRng(2);dnSkipRng(2);}
   else{vnDoor(0,yf,rf+.12,0,1.8,3.0,'vStone',tr,vC(0x2a2a30),false);vB('vStone',0,yf+3.0,rf+.14,2.6,.3,.5,0,tr);dnFretBand(0,yf+3.35,rf,0,2.8,.5);}
   for(const sd of[-1,1])dnBanner(sd*(ww/2-1.5),yf+hh-.2,rf+.3,0,.9,2.6,dCol(sd<0?DPAL.gold:DPAL.turq));
   // the side flights up to the next landing (or the plateau), on solid stone walls
@@ -134,7 +134,7 @@ function buildDalabPalaceMound(G,o){reseed(8651+(o.v|0));const R=42,RT=18,H=17;c
  for(const a of[1.62,-1.62,Math.PI]){let prevR=R+2.5,prevY=0;for(const rho of BEDS){const p0=dnOnRing(0,0,prevR,a),p1=dnOnRing(0,0,rho-1.2,a);dnFlight(p0[0],prevY,p0[1],p1[0],pf(rho)+.02,p1[1],1.6,grey,prevY-.6);prevR=rho-2.4;prevY=pf(rho)+.02;}}
  // the back flight ends at a small viewing platform on the plateau rim
  {const p=dnOnRing(0,0,RT-3,Math.PI);dnChecker(p[0],H+.02,p[1],5,4,0);dnBalustrade(p[0]-2.5,H,p[1]-2,p[0]+2.5,H,p[1]-2,tr);dnStele(p[0]-3,H,p[1],Math.PI,2.6,st,true);dnStele(p[0]+3,H,p[1],Math.PI,2.6,st,true);}
- vnPaving(0,.02,R+12,20,10,0,grey.clone().multiplyScalar(.92),22);dnFirePit(0,0,R+14,1.0);dnFolk(0,R+11,6,5);dnPriest(0,H,RT-3,0);dnFolk(-6,yfs[0],TERR[0][0]+2,2,1.4);}
+ vnPaving(0,.02,R+12,20,10,0,grey.clone().multiplyScalar(.92),22);dnFirePit(0,0,R+14,1.0);dnSkipRng((6)*5);dnSkipRng(2);dnSkipRng((TERR[0][0]+2)*5);}
 // a priests' compound at ground level: a stone ring wall round three priests' houses, a chapel drum, a stele court,
 // a garden, God-posts; the priests who serve a settlement live here below the mound
 function buildDalabPriestCompound(G,o){reseed(8661+(o.v|0));const R=22;const st=dCol(DPAL.stone),sc=dCol(DPAL.sacred),tr=dCol(DPAL.trim),sh=dCol(DPAL.shingle),wood=dCol(DPAL.wood);
@@ -150,7 +150,7 @@ function buildDalabPriestCompound(G,o){reseed(8661+(o.v|0));const R=22;const st=
  for(let k=0;k<6;k++){const a=k/6*TAU+.52;const p=dnOnRing(0,0,R-4,a);if(p[1]>R-8)continue;dnStele(p[0],0,p[1],a+Math.PI,3.0,sc,true);}
  vnPlanter(-12,0,6,5,1.4,0,wood);vnPlanter(12,0,6,5,1.4,0,wood);vnPlanter(-12,0,9.5,5,1.4,0,wood);vnPlanter(12,0,9.5,5,1.4,0,wood);
  dnGodPost(-4,0,15,4);dnGodPost(4,0,15,4);dnGodPost(-4,0,R+1.5,3.6);dnGodPost(4,0,R+1.5,3.6);
- dnPriest(-3,0,13,.5);dnPriest(3,0,9,-1.2);dnPriest(0,0,-8,Math.PI);dnFolk(0,R+5,3,2);}
+ dnSkipRng(2);dnSkipRng(2);dnSkipRng(2);dnSkipRng((3)*5);}
 // the healers' hall: where Dalab's prized healers treat the townsfolk — a long stone hall with a God-lit ward, a herb
 // garden, a drum dispensary, a queue of the sick on benches
 function buildDalabHealers(G,o){reseed(8671+(o.v|0));const W=20,D=9,H=4.4,Y0=.6;const st=dCol(DPAL.stone),stD=st.clone().multiplyScalar(.85),sh=dCol(DPAL.shingle),wood=dCol(DPAL.wood);
@@ -165,8 +165,8 @@ function buildDalabHealers(G,o){reseed(8671+(o.v|0));const W=20,D=9,H=4.4,Y0=.6;
  dnDrum('dStoneDrumB',W/2+3.2,Y0,-1,2.8,4.0,st);kput('dConeSh',[W/2+3.2,Y0+3.7,-1],null,[3.4,2.8,3.4],sh);const dp=dnOnRing(W/2+3.2,-1,2.8,.9);vnDoor(dp[0],Y0,dp[1],.9,1.0,2.0,'vStone',st,vC(0x2a2a30),false);
  for(let k=0;k<4;k++)vnPlanter(-W/2-3.2,Y0,-3+k*2.2,2.6,1.2,0,wood);
  // benches for the sick, a brazier, the healers in white
- for(let k=0;k<3;k++)vB('vWood',-4+k*4,Y0+.4,D/2+2.4,2.8,.1,.4,0,wood);dnFolk(-4,D/2+2.6,2,1.2,Y0);dnFolk(4,D/2+2.6,2,1.2,Y0);dnFirePit(-8,Y0,D/2+3,.6);
- dnPriest(1.2,Y0,D/2+1.6,Math.PI);dnPriest(-6,Y0,D/2+.8,-.6);dnGodPost(-6,0,D/2+6,3.6);dnGodPost(6,0,D/2+6,3.6);dnFolk(0,D/2+9,3,2);}
+ for(let k=0;k<3;k++)vB('vWood',-4+k*4,Y0+.4,D/2+2.4,2.8,.1,.4,0,wood);dnSkipRng((2)*5);dnSkipRng((2)*5);dnFirePit(-8,Y0,D/2+3,.6);
+ dnSkipRng(2);dnSkipRng(2);dnGodPost(-6,0,D/2+6,3.6);dnGodPost(6,0,D/2+6,3.6);dnSkipRng((3)*5);}
 
 dDef({key:'dalab_temple',name:"Priests' temple",family:'sacred',tags:{type:['religious','civic'],wealth:'priest',lit:true},w:26,d:30,h:14,build:buildDalabTemple});
 dDef({key:'dalab_priest_house',name:"Priest's house",family:'sacred',tags:Object.assign({wealth:'priest',lit:true},{type:['single-family dwelling','religious']}),w:14,d:14,h:8,build:buildDalabPriestHouse});

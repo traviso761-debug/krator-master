@@ -138,8 +138,8 @@ function buildHlRepTankRow(G,o){reseed(21881+(o.v|0));const lit=vLit()?'lit':'gl
 // house with a steep gable, a carved balustrade round the deck, a ladder down, bunting from a mast with a dish.
 function buildHlRepCrawler(G,o){reseed(21891+(o.v|0));const rust=hC(vPick(HSV.rust)),dark=hC(0x3a3028),iron=hC(0x3a3430),lit=vLit()?'lit':'glass',log=hC(vPick(HPAL.aged));
  vnReg('Crawler house',0,0,9,11);
- for(const s of[-1,1]){const z=s*2.5;vB('vRustB',0,.25,z,10,1.5,1.2,0,dark);for(const e of[-1,1])kput('hTankC',[e*5,1,z],qEuler(Math.PI/2,0,0),[.78,1.2,.78],dark);
-  for(let k=0;k<6;k++)kput('vHoop',[-3.8+k*1.5,.75,z+s*.62],null,[.5,.5,2],iron);for(let k=0;k<20;k++)vB('vIron',-5+k*.52,1.72,z,.2,.06,1.25,0,iron);}
+ for(const s of[-1,1]){const z=s*2.5;vB('vRustB',0,0,z,10,1.5,1.2,0,dark);for(const e of[-1,1])kput('hTankC',[e*5,.78,z],qEuler(Math.PI/2,0,0),[.78,1.2,.78],dark);
+  for(let k=0;k<6;k++)kput('vHoop',[-3.8+k*1.5,.55,z+s*.62],null,[.5,.5,2],iron);for(let k=0;k<20;k++)vB('vIron',-5+k*.52,1.5,z,.2,.06,1.25,0,iron);}
  vB('vRustB',-.4,1.3,0,10.2,1.5,4,0,rust);vB('vRustB',5.8,1.1,0,2.4,1.9,3.6,0,rust);for(let k=0;k<6;k++)vB('vIron',7.02,1.4+k*.24,0,.05,.1,3,0,iron);   // hull and hood, the grille
  vPst('vPipeR',5,3,1.4,.12,2.2,null);kput('vConeI',[5,5.2,1.4],null,[.14,.3,.14],iron);
  vB('vWood',-.4,2.8,0,10.4,.14,4.6,0,log);

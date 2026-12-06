@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 85,
-  "totalPieces": 3318,
+  "totalPieces": 3277,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -12,7 +12,7 @@
       "pack": "islanders",
       "defaultDoorH": 2.2,
       "access": "pile",
-      "pieceCount": 194,
+      "pieceCount": 190,
       "tradeCount": 40,
       "order": [
         "node-iron-low",
@@ -104,10 +104,6 @@
         "iw-gate",
         "iw-watchtower",
         "iw-barracks",
-        "pig",
-        "hen",
-        "duck",
-        "buffalo",
         "fl-coconut",
         "fl-banana",
         "fl-taro",
@@ -219,7 +215,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-iron-medium": {
           "name": "Iron ore, medium grade",
@@ -229,7 +226,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-iron-high": {
           "name": "Iron ore, high grade",
@@ -239,7 +237,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-copper-low": {
           "name": "Copper ore, low grade",
@@ -249,7 +248,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-copper-medium": {
           "name": "Copper ore, medium grade",
@@ -259,7 +259,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-copper-high": {
           "name": "Copper ore, high grade",
@@ -269,7 +270,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gold-low": {
           "name": "Gold ore, low grade",
@@ -279,7 +281,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gold-medium": {
           "name": "Gold ore, medium grade",
@@ -289,7 +292,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gold-high": {
           "name": "Gold ore, high grade",
@@ -299,7 +303,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-tin-low": {
           "name": "Tin ore, low grade",
@@ -309,7 +314,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-tin-medium": {
           "name": "Tin ore, medium grade",
@@ -319,7 +325,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-tin-high": {
           "name": "Tin ore, high grade",
@@ -329,7 +336,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-silver-low": {
           "name": "Silver ore, low grade",
@@ -339,7 +347,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-silver-medium": {
           "name": "Silver ore, medium grade",
@@ -349,7 +358,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-silver-high": {
           "name": "Silver ore, high grade",
@@ -359,7 +369,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-rare-earth-low": {
           "name": "Rare earth, low grade",
@@ -369,7 +380,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-rare-earth-medium": {
           "name": "Rare earth, medium grade",
@@ -379,7 +391,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-rare-earth-high": {
           "name": "Rare earth, high grade",
@@ -389,7 +402,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-coal-low": {
           "name": "Coal seam, low grade",
@@ -399,7 +413,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-coal-medium": {
           "name": "Coal seam, medium grade",
@@ -409,7 +424,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-coal-high": {
           "name": "Coal seam, high grade",
@@ -419,7 +435,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-sulfur-low": {
           "name": "Sulfur, low grade",
@@ -429,7 +446,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-sulfur-medium": {
           "name": "Sulfur, medium grade",
@@ -439,7 +457,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-sulfur-high": {
           "name": "Sulfur, high grade",
@@ -449,7 +468,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-saltpeter-low": {
           "name": "Saltpeter, low grade",
@@ -459,7 +479,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-saltpeter-medium": {
           "name": "Saltpeter, medium grade",
@@ -469,7 +490,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-saltpeter-high": {
           "name": "Saltpeter, high grade",
@@ -479,7 +501,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-potash-low": {
           "name": "Potash, low grade",
@@ -489,7 +512,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-potash-medium": {
           "name": "Potash, medium grade",
@@ -499,7 +523,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-potash-high": {
           "name": "Potash, high grade",
@@ -509,7 +534,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-alkali-low": {
           "name": "Alkali salts, low grade",
@@ -519,7 +545,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-alkali-medium": {
           "name": "Alkali salts, medium grade",
@@ -529,7 +556,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-alkali-high": {
           "name": "Alkali salts, high grade",
@@ -539,7 +567,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-oil-low": {
           "name": "Oil seep, low grade",
@@ -549,7 +578,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-oil-medium": {
           "name": "Oil seep, medium grade",
@@ -559,7 +589,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-oil-high": {
           "name": "Oil seep, high grade",
@@ -569,7 +600,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gypsum-low": {
           "name": "Gypsum, low grade",
@@ -579,7 +611,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gypsum-medium": {
           "name": "Gypsum, medium grade",
@@ -589,7 +622,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-gypsum-high": {
           "name": "Gypsum, high grade",
@@ -599,7 +633,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-halite-low": {
           "name": "Rock salt, low grade",
@@ -609,7 +644,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-halite-medium": {
           "name": "Rock salt, medium grade",
@@ -619,7 +655,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-halite-high": {
           "name": "Rock salt, high grade",
@@ -629,7 +666,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-nickel-low": {
           "name": "Nickel ore, low grade",
@@ -639,7 +677,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-nickel-medium": {
           "name": "Nickel ore, medium grade",
@@ -649,7 +688,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-nickel-high": {
           "name": "Nickel ore, high grade",
@@ -659,7 +699,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-marble-low": {
           "name": "Marble, low grade",
@@ -669,7 +710,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-marble-medium": {
           "name": "Marble, medium grade",
@@ -679,7 +721,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-marble-high": {
           "name": "Marble, high grade",
@@ -689,7 +732,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-zinc-low": {
           "name": "Zinc ore (sphalerite), low grade",
@@ -699,7 +743,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-zinc-medium": {
           "name": "Zinc ore (sphalerite), medium grade",
@@ -709,7 +754,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-zinc-high": {
           "name": "Zinc ore (sphalerite), high grade",
@@ -719,7 +765,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-emerald-low": {
           "name": "Emerald, low grade",
@@ -729,7 +776,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-emerald-medium": {
           "name": "Emerald, medium grade",
@@ -739,7 +787,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-emerald-high": {
           "name": "Emerald, high grade",
@@ -749,7 +798,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-turquoise-low": {
           "name": "Turquoise, low grade",
@@ -759,7 +809,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-turquoise-medium": {
           "name": "Turquoise, medium grade",
@@ -769,7 +820,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "node-turquoise-high": {
           "name": "Turquoise, high grade",
@@ -779,7 +831,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "iw-hut-scrap": {
           "name": "Scrap hut (West)",
@@ -1182,46 +1235,6 @@
             "dwelling-multi"
           ]
         },
-        "pig": {
-          "name": "Pig",
-          "w": 0.95,
-          "d": 1.86,
-          "h": 1.16,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "hen": {
-          "name": "Hen",
-          "w": 0.58,
-          "d": 0.8,
-          "h": 0.78,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "duck": {
-          "name": "Duck",
-          "w": 0.58,
-          "d": 0.88,
-          "h": 0.75,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "buffalo": {
-          "name": "Water buffalo",
-          "w": 1.75,
-          "d": 3.35,
-          "h": 2.35,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
         "fl-coconut": {
           "name": "Coconut palm",
           "w": 7.0,
@@ -1230,7 +1243,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "fl-banana": {
           "name": "Banana",
@@ -1240,7 +1254,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "fl-taro": {
           "name": "Taro patch",
@@ -1250,7 +1265,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "fl-breadfruit": {
           "name": "Breadfruit tree",
@@ -1260,7 +1276,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "fl-paddy": {
           "name": "Rice paddy",
@@ -1270,7 +1287,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "iw-house-peak": {
           "name": "Peaked rumah (West)",
@@ -2767,7 +2785,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_lancets": {
           "name": "Profile: lancets, tracery and the frieze",
@@ -2777,7 +2796,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_screens": {
           "name": "Profile: screens, banners and the maze",
@@ -2787,7 +2807,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_block": {
           "name": "Profile: cast pattern block",
@@ -2797,7 +2818,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_heads": {
           "name": "Statuary: fifty heads by rank",
@@ -2807,7 +2829,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_figures": {
           "name": "Statuary: figures in the four poses",
@@ -2817,7 +2840,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_sample_masks": {
           "name": "Statuary: door masks",
@@ -2827,7 +2851,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "et_canal_house": {
           "name": "Canal house",
@@ -3056,7 +3081,8 @@
           "wealth": 0.5,
           "types": [
             "military"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_wall_tower": {
           "name": "Wall tower",
@@ -3128,7 +3154,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_talking_head": {
           "name": "Talking head",
@@ -3140,7 +3167,8 @@
           "wealth": 0.5,
           "types": [
             "civic"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_relic_hall": {
           "name": "Relic hall",
@@ -3621,7 +3649,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_bridge": {
           "name": "Canal bridge",
@@ -3633,7 +3662,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_canal_street": {
           "name": "The canal street",
@@ -3645,7 +3675,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_lock": {
           "name": "Canal lock",
@@ -3657,7 +3688,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_reservoir_wall": {
           "name": "Reservoir wall",
@@ -3669,7 +3701,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_spillway": {
           "name": "Spillway face",
@@ -3681,7 +3714,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "feature"
         },
         "et_canal_landing": {
           "name": "Canal landing",
@@ -4379,7 +4413,7 @@
       "pack": "scyvoi",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 33,
+      "pieceCount": 27,
       "tradeCount": 12,
       "order": [
         "tent-hunter-ger",
@@ -4399,14 +4433,6 @@
         "tent-supply",
         "tent-cartwright",
         "baelu",
-        "salamander-riding",
-        "salamander-war",
-        "salamander-draught",
-        "goat",
-        "goat-fold",
-        "bison",
-        "cattle",
-        "bison-pen",
         "chariot",
         "chariot-team",
         "cart-supply",
@@ -4414,7 +4440,9 @@
         "wagon-chief",
         "tether-post",
         "tether-boulder",
-        "tether-line"
+        "tether-line",
+        "goat-fold",
+        "bison-pen"
       ],
       "pieces": {
         "tent-hunter-ger": {
@@ -4628,86 +4656,6 @@
             "dwelling-multi"
           ]
         },
-        "salamander-riding": {
-          "name": "Riding salamander",
-          "w": 2.4,
-          "d": 5.13,
-          "h": 1.6,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "salamander-war": {
-          "name": "War salamander",
-          "w": 2.56,
-          "d": 5.52,
-          "h": 4.1,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "salamander-draught": {
-          "name": "Draught salamander",
-          "w": 2.96,
-          "d": 6.48,
-          "h": 2.05,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "goat": {
-          "name": "Drylands goat",
-          "w": 0.8,
-          "d": 1.3,
-          "h": 1.3,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "goat-fold": {
-          "name": "Goat fold",
-          "w": 10.0,
-          "d": 10.0,
-          "h": 1.4,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "bison": {
-          "name": "Steppe bison",
-          "w": 1.55,
-          "d": 3.08,
-          "h": 2.2,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "cattle": {
-          "name": "Cattle",
-          "w": 1.1,
-          "d": 2.95,
-          "h": 1.95,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "bison-pen": {
-          "name": "Bison and cattle pen",
-          "w": 17.0,
-          "d": 17.0,
-          "h": 1.7,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
         "chariot": {
           "name": "War chariot",
           "w": 2.2,
@@ -4716,7 +4664,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "chariot-team": {
           "name": "Chariot and pair",
@@ -4726,7 +4675,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "cart-supply": {
           "name": "Supply cart",
@@ -4736,7 +4686,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "cart-ger": {
           "name": "Ger cart",
@@ -4746,7 +4697,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "wagon-chief": {
           "name": "Chief's vardo",
@@ -4768,7 +4720,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "furniture"
         },
         "tether-boulder": {
           "name": "Carved tying boulder",
@@ -4778,7 +4731,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "furniture"
         },
         "tether-line": {
           "name": "Picket line",
@@ -4788,7 +4742,30 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
+        },
+        "goat-fold": {
+          "name": "Goat fold",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 1.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [],
+          "cls": "feature"
+        },
+        "bison-pen": {
+          "name": "Bison and cattle pen",
+          "w": 17.0,
+          "d": 17.0,
+          "h": 1.7,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [],
+          "cls": "feature"
         }
       },
       "trades": {
@@ -4843,7 +4820,7 @@
       "pack": "ash-nomads",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 27,
+      "pieceCount": 20,
       "tradeCount": 12,
       "order": [
         "tent-spire-small",
@@ -4862,13 +4839,6 @@
         "tent-smithy",
         "tent-chitinworker",
         "tent-supply",
-        "beetle-riding",
-        "beetle-war",
-        "beetle-pack",
-        "millipede-pack",
-        "millipede",
-        "runner",
-        "runner-young",
         "tether-post",
         "beetle-line",
         "millipede-corral",
@@ -5072,76 +5042,6 @@
             "shop"
           ]
         },
-        "beetle-riding": {
-          "name": "Riding beetle",
-          "w": 3.75,
-          "d": 4.4,
-          "h": 2.75,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "beetle-war": {
-          "name": "War beetle",
-          "w": 4.34,
-          "d": 5.2,
-          "h": 4.1,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "beetle-pack": {
-          "name": "Pack beetle",
-          "w": 4.15,
-          "d": 4.4,
-          "h": 2.75,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "millipede-pack": {
-          "name": "Pack millipede",
-          "w": 3.55,
-          "d": 8.7,
-          "h": 2.4,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "millipede": {
-          "name": "Herd millipede",
-          "w": 2.65,
-          "d": 8.6,
-          "h": 1.7,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "runner": {
-          "name": "Ash runner",
-          "w": 0.78,
-          "d": 2.47,
-          "h": 1.15,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "runner-young": {
-          "name": "Ash runner (young)",
-          "w": 0.56,
-          "d": 1.45,
-          "h": 0.75,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
         "tether-post": {
           "name": "Beetle tying post",
           "w": 1.0,
@@ -5150,7 +5050,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "furniture"
         },
         "beetle-line": {
           "name": "Beetle line",
@@ -5160,7 +5061,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "millipede-corral": {
           "name": "Millipede corral",
@@ -5170,7 +5072,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "runner-pen": {
           "name": "Runner pen",
@@ -5180,7 +5083,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         }
       },
       "trades": {
@@ -5234,7 +5138,7 @@
       "pack": "desert-nomads",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 56,
+      "pieceCount": 42,
       "tradeCount": 18,
       "order": [
         "tent-bayt-small",
@@ -5259,20 +5163,6 @@
         "dn_tent_guest_camel_line",
         "dn_tent_warband",
         "dn_tent_healer",
-        "camel-riding",
-        "camel-war",
-        "camel-pack",
-        "camel-pack-empty",
-        "camel-pack-half",
-        "camel-pack-full",
-        "horse-riding",
-        "lizard-riding",
-        "lizard-pack",
-        "donkey-water",
-        "goat",
-        "sheep",
-        "cattle",
-        "emu",
         "tent-roll-small",
         "tent-roll-great",
         "tent-roll-sheikh",
@@ -5568,146 +5458,6 @@
             "shop"
           ]
         },
-        "camel-riding": {
-          "name": "Riding camel",
-          "w": 1.48,
-          "d": 3.4,
-          "h": 2.94,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "camel-war": {
-          "name": "War camel",
-          "w": 1.48,
-          "d": 3.4,
-          "h": 3.94,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "camel-pack": {
-          "name": "Pack camel",
-          "w": 2.03,
-          "d": 3.4,
-          "h": 2.94,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "camel-pack-empty": {
-          "name": "Pack camel (empty hawiya)",
-          "w": 1.63,
-          "d": 3.4,
-          "h": 2.94,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "camel-pack-half": {
-          "name": "Pack camel (khurj & qirba)",
-          "w": 2.03,
-          "d": 3.4,
-          "h": 2.94,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "camel-pack-full": {
-          "name": "Pack camel (full camp load)",
-          "w": 2.03,
-          "d": 3.4,
-          "h": 3.29,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "horse-riding": {
-          "name": "Riding horse",
-          "w": 1.3,
-          "d": 3.01,
-          "h": 2.8,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "lizard-riding": {
-          "name": "Riding lizard",
-          "w": 2.25,
-          "d": 3.55,
-          "h": 1.7,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "lizard-pack": {
-          "name": "Pack lizard",
-          "w": 3.2,
-          "d": 5.15,
-          "h": 1.96,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "donkey-water": {
-          "name": "Water donkey (qirba panniers)",
-          "w": 1.34,
-          "d": 2.14,
-          "h": 1.89,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "goat": {
-          "name": "Desert goat",
-          "w": 1.0,
-          "d": 1.5,
-          "h": 1.5,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "sheep": {
-          "name": "Sheep",
-          "w": 0.95,
-          "d": 1.57,
-          "h": 1.18,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "cattle": {
-          "name": "Cattle",
-          "w": 1.0,
-          "d": 2.85,
-          "h": 1.85,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
-        "emu": {
-          "name": "Marsh emu",
-          "w": 1.12,
-          "d": 1.62,
-          "h": 2.18,
-          "variants": 2,
-          "family": "corral",
-          "wealth": 0.5,
-          "types": []
-        },
         "tent-roll-small": {
           "name": "Rolled goat-hair tent (small)",
           "w": 2.1,
@@ -5716,7 +5466,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "tent-roll-great": {
           "name": "Rolled goat-hair tent (great)",
@@ -5726,7 +5477,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "tent-roll-sheikh": {
           "name": "Rolled sheikh's bayt stack",
@@ -5736,7 +5488,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": "rich",
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "tent-pole-bundle": {
           "name": "Lashed tent-pole bundle",
@@ -5746,7 +5499,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "tent-ruag-folded": {
           "name": "Folded ruag wall & guy-rope coils",
@@ -5756,7 +5510,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "khurj-saddlebags": {
           "name": "Saddlebags (khurj) pair",
@@ -5766,7 +5521,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "struck-hearth-ring": {
           "name": "Struck-camp hearth ring",
@@ -5776,7 +5532,8 @@
           "variants": 2,
           "family": "rubble",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "zariba-thorn-bundle": {
           "name": "Zariba thorn brush bundle",
@@ -5786,7 +5543,8 @@
           "variants": 2,
           "family": "rack",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "zariba-thorn-pile": {
           "name": "Zariba thorn brush pile",
@@ -5796,7 +5554,8 @@
           "variants": 2,
           "family": "corral",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "well-head": {
           "name": "Camp dry-stone well head",
@@ -5806,7 +5565,8 @@
           "variants": 2,
           "family": "well",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "cart-camel": {
           "name": "Camel cart",
@@ -5816,17 +5576,19 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "camel-litter": {
           "name": "Camel litter (hawdaj)",
           "w": 2.6,
           "d": 3.6,
-          "h": 4.4,
+          "h": 2.2,
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "prop"
         },
         "tether-hobble": {
           "name": "Hobble post",
@@ -5836,7 +5598,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "furniture"
         },
         "tether-stone": {
           "name": "Kneeling stone",
@@ -5846,7 +5609,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "furniture"
         },
         "tether-line": {
           "name": "Camel line",
@@ -5856,7 +5620,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "goat-zariba": {
           "name": "Goat zariba",
@@ -5866,7 +5631,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "sheep-fold": {
           "name": "Sheep fold",
@@ -5876,7 +5642,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "cattle-zariba": {
           "name": "Cattle zariba",
@@ -5886,7 +5653,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "emu-pen": {
           "name": "Emu pen",
@@ -5896,7 +5664,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "dn_pen_dairy_cheese": {
           "name": "Milking pen and cheese awning",
@@ -5984,7 +5753,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 93,
+      "pieceCount": 91,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -6005,8 +5774,6 @@
         "lz-barracks",
         "lz-muster",
         "lz-lookout",
-        "frilled",
-        "burden",
         "lc-hide",
         "lc-shield",
         "lc-seer",
@@ -6308,26 +6075,6 @@
             "military"
           ]
         },
-        "frilled": {
-          "name": "Frilled lizard",
-          "w": 0.72,
-          "d": 1.3,
-          "h": 0.62,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "burden": {
-          "name": "Burden beast",
-          "w": 2.3,
-          "d": 6.31,
-          "h": 2.5,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
         "lc-hide": {
           "name": "Hide tent",
           "w": 9.4,
@@ -6600,7 +6347,8 @@
             "cargo",
             "barge",
             "ferry"
-          ]
+          ],
+          "cls": "vessel"
         },
         "lz-wayhalt": {
           "name": "Coil Round staging halt",
@@ -7560,7 +7308,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "yt_sample_slump": {
           "name": "Sample: pycrete fresh and in spring",
@@ -7570,7 +7319,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "yt_tunnel_sections": {
           "name": "Tunnel sections: full, slab, open",
@@ -7592,7 +7342,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "yt_winter_street": {
           "name": "A winter street (every tier on the covered way)",
@@ -7602,7 +7353,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "yt_quunsul_hall": {
           "name": "Quunsul hall (the council of the clans)",
@@ -7926,7 +7678,8 @@
           "wealth": "middle",
           "types": [
             "civic"
-          ]
+          ],
+          "cls": "feature"
         },
         "yt_urasa": {
           "name": "Summer house (the urasa)",
@@ -8380,7 +8133,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "prop"
         },
         "tn-screen-s": {
           "name": "Screen, small",
@@ -8404,7 +8158,8 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "prop"
         },
         "tn-dasri-bayt-3pole": {
           "name": "Dasri 3-pole black goat-hair bayt al-shaar",
@@ -8441,7 +8196,8 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "prop"
         },
         "tn-struck-yak-load": {
           "name": "Struck Xanadu caravan felt-roll and tea-chest yak load",
@@ -8453,7 +8209,8 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "prop"
         },
         "tn-camp-band": {
           "name": "A nomad band (KCAMP ring, Scyvoi dress)",
@@ -8463,7 +8220,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "tn-camp-halt": {
           "name": "A caravan halt (KCAMP laager, Iziz dress)",
@@ -8473,7 +8231,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "tn-dress-kimr": {
           "name": "Kimr Twsgr-Hide & Mammoth-Bone Lodge",
@@ -9163,7 +8922,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "landmark"
         },
         "cy_boundary_stone": {
           "name": "Boundary stone (two names, one a face)",
@@ -9175,7 +8935,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "landmark"
         },
         "cy_runner_shrine": {
           "name": "Runner bird shrine (at a road foot)",
@@ -9211,7 +8972,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "landmark"
         },
         "cy_shun_stone": {
           "name": "Shun stone (turned-away keep-out marker)",
@@ -9224,7 +8986,8 @@
           "types": [
             "infrastructure",
             "religious"
-          ]
+          ],
+          "cls": "landmark"
         },
         "cy_carved_band": {
           "name": "Carved riser band (scarp frieze)",
@@ -9236,7 +8999,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "landmark"
         },
         "cy_ledge_poor": {
           "name": "Tier ledge house (one room)",
@@ -9380,7 +9144,8 @@
           "wealth": 0.5,
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "prop"
         },
         "cy_stage_house": {
           "name": "Stage house (the road station)",
@@ -10535,7 +10300,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "feature"
         },
         "zj_hut_a": {
           "name": "Round wattle hut on stilts",
@@ -11114,7 +10880,8 @@
           "wealth": "poor",
           "types": [
             "farm"
-          ]
+          ],
+          "cls": "feature"
         },
         "zj_farm_veg": {
           "name": "Vegetable plots",
@@ -11126,7 +10893,8 @@
           "wealth": "poor",
           "types": [
             "farm"
-          ]
+          ],
+          "cls": "feature"
         },
         "zj_farm_alecap": {
           "name": "Alecap beds in the dark",
@@ -11286,7 +11054,8 @@
           "wealth": "middle",
           "types": [
             "civic"
-          ]
+          ],
+          "cls": "feature"
         },
         "zj_palisade": {
           "name": "Palisade (a run)",
@@ -11298,7 +11067,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_gate": {
           "name": "The outpost's gate",
@@ -11310,7 +11080,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_tavern_carved": {
           "name": "Tavern (carved)",
@@ -11396,7 +11167,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_stonedoor": {
           "name": "Rolling stone door",
@@ -11408,7 +11180,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_roost": {
           "name": "Bat roost",
@@ -11456,7 +11229,8 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_niche": {
           "name": "Ancestor niche",
@@ -11480,7 +11254,8 @@
           "wealth": "poor",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_park": {
           "name": "The park under the light well",
@@ -11492,7 +11267,8 @@
           "wealth": "rich",
           "types": [
             "civic"
-          ]
+          ],
+          "cls": "feature"
         },
         "zj_rowhouse": {
           "name": "Row house",
@@ -11528,7 +11304,8 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
-          ]
+          ],
+          "cls": "infrastructure"
         },
         "zj_mod_wood_poor": {
           "name": "Modular wooden kipuka hut",
@@ -22166,7 +21943,7 @@
       "pack": "dzagh-vardzi",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 60,
+      "pieceCount": 56,
       "tradeCount": 0,
       "order": [
         "dv-aul-cot-shepherd",
@@ -22178,10 +21955,6 @@
         "dv-manor-cousins",
         "dv-manor-gumbat",
         "dv-manor-envoy",
-        "dvb-sheep",
-        "dvb-goat",
-        "dvb-horse",
-        "dvb-hen",
         "dv-citadel-mepe",
         "dv-sanctuary-gumbat",
         "dv-hall-weregild",
@@ -22341,46 +22114,6 @@
             "dwelling-single",
             "civic"
           ]
-        },
-        "dvb-sheep": {
-          "name": "Vardzieti Golden-Fleece mountain sheep",
-          "w": 1.1,
-          "d": 1.72,
-          "h": 1.33,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "dvb-goat": {
-          "name": "Crookwash columnar-crag goat",
-          "w": 1.15,
-          "d": 1.65,
-          "h": 1.65,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "dvb-horse": {
-          "name": "Dzagh-Mepe cousin chivalric charger",
-          "w": 1.05,
-          "d": 2.91,
-          "h": 2.55,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "dvb-hen": {
-          "name": "Apricot-terrace yard hen",
-          "w": 0.63,
-          "d": 0.85,
-          "h": 0.83,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
         },
         "dv-citadel-mepe": {
           "name": "Dzagh-Mepe Tsikhe Petty Valley-King Palace-Citadel",
@@ -22937,7 +22670,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "dvb-red-cypress": {
           "name": "Crookwash giant flume red-cypress",
@@ -22947,7 +22681,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "dvb-gorge-barley": {
           "name": "Terraced six-row gorge barley plot",
@@ -22957,7 +22692,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "dvb-dyer-madder": {
           "name": "Vardzieti crimson madder & saffron bed",
@@ -22967,7 +22703,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         }
       },
       "trades": {}
@@ -22980,7 +22717,7 @@
       "pack": "yonni",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 76,
+      "pieceCount": 72,
       "tradeCount": 0,
       "order": [
         "yn-hut-fisher",
@@ -22992,10 +22729,6 @@
         "yn-manor-triad",
         "yn-manor-cupola",
         "yn-manor-envoy",
-        "ynb-sheep",
-        "ynb-goat",
-        "ynb-horse",
-        "ynb-hen",
         "yn-citadel-twinkande",
         "yn-rotunda-seer",
         "yn-hall-sisterhood",
@@ -23169,46 +22902,6 @@
             "dwelling-multi",
             "civic"
           ]
-        },
-        "ynb-sheep": {
-          "name": "Yonni coastal wool-sheep",
-          "w": 1.1,
-          "d": 1.72,
-          "h": 1.33,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "ynb-goat": {
-          "name": "Scoured-Hills crag goat",
-          "w": 1.15,
-          "d": 1.65,
-          "h": 1.65,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "ynb-horse": {
-          "name": "Spear-Queen steppe war-mount",
-          "w": 1.05,
-          "d": 2.91,
-          "h": 2.55,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
-        },
-        "ynb-hen": {
-          "name": "Coastal yard hen",
-          "w": 0.63,
-          "d": 0.85,
-          "h": 0.83,
-          "variants": 2,
-          "family": "misc",
-          "wealth": 0.5,
-          "types": []
         },
         "yn-citadel-twinkande": {
           "name": "Dual-Throne Twin-Kande Citadel",
@@ -23979,7 +23672,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "ynb-sea-kale": {
           "name": "Coastal sea-kale & dyer-madder patch",
@@ -23989,7 +23683,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "ynb-amber-pine": {
           "name": "Yonni resinous amber-pine",
@@ -23999,7 +23694,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         },
         "ynb-creek-alder": {
           "name": "Scoured-Hills riparian alder",
@@ -24009,7 +23705,8 @@
           "variants": 2,
           "family": "misc",
           "wealth": 0.5,
-          "types": []
+          "types": [],
+          "cls": "flora"
         }
       },
       "trades": {}
@@ -50291,7 +49988,8 @@
           "types": [
             "market",
             "infrastructure"
-          ]
+          ],
+          "aerial": true
         },
         "br_port_mavs_roost": {
           "name": "Mav's Refuge's roosts (landing lips and stalls on a level's rim)",

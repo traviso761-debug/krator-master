@@ -106,7 +106,7 @@ function buildVernFarmhouse(G,o){reseed(8501+(o.v|0));const W=12,D=8,H=3.2,FL=1.
  // the yard: a chopping block and split wood, a washing line, a well-trodden path of flags to the stair
  vPst('vPostB',-8.6,0,1.6,.3,.55,woodP);kput('vWood',[-8.6,.75,1.6],vQ(0,0,.7),[.05,.5,.05],vC(0x6a5a48));vldLogs(-9.6,0,3.0,.3,1.2,2,woodP);
  vnDryingRack(-6,0,5.6,0,3.6);vnPaving(HX-W/2-1.6,.02,ZF+2.8,1.6,3.8,0,vC(vPick(VPAL.stoneDark)),5);
- vnFolk(1,8,3,1.5);}
+ }
 
 // ---------------------------------------------------------------- BYRE AND DAIRY (poor): the cattle house
 // a long thatched byre of boards with a hay loft in its roof, the limewashed dairy at its +x end, a railed fold in front
@@ -148,7 +148,7 @@ function buildVernByre(G,o){reseed(8511+(o.v|0));const BW=10,DW=4.4,D=7,H=3.1,Y0
   vB('vWood',hx-2.4,.3,hz+.2,.9,.35,1.3,.2,wood);kput('vStave',[hx-2.5,.25,hz+.85],vQ(.2,0,Math.PI/2),[.25,.08,.25],woodM);}
  {const kx=8.8,kz=-1.6;kput('vConeT',[kx,0,kz],null,[1.6,3.4,1.6],hay);kput('vConeT',[kx,.9,kz],null,[1.7,.7,1.7],hay.clone().multiplyScalar(.85));vPst('vPost',kx,3.2,kz,.05,.6,woodM);
   vnPlanter(DX+DW/2+.6,0,-2.6,.6,1.4,0,woodM);vnWaterButt(DX+DW/2+.7,0,-1.0,.4,1.0);}
- vnFolk(-1,D/2+5.6,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- STOCK PENS (poor): the swineherd's and duck keeper's yard
 // a wattle-fenced pig sty with thatched lean-to shelters and a mud wallow, a duck house on stilts over its pond, the herder's hut
@@ -186,7 +186,7 @@ function buildVernPens(G,o){reseed(8521+(o.v|0));const wood=vC(vPick(VPAL.woodPo
   // the duck run: low wattle round the pond's landward side
   vldWattle([PX-3.6,PZ-2.3],[PX+3.6,PZ-2.3],0,.8,wood);vldWattle([PX-3.6,PZ-2.3],[PX-3.6,PZ+2.6],0,.8,wood);vldWattle([PX+3.6,PZ-2.3],[PX+3.6,PZ+1.0],0,.8,wood);
   vldTrough(PX+2.6,0,PZ-1.6,0,1.0,wood,vC(0x9ab0a0));}
- vnFolk(2,6.4,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- BOATWRIGHT'S YARD (middle): river boats and moat lighters
 // a long open boat shed over a timbered slip that runs out to the front edge, a moat lighter in frame on the stocks, the steam
@@ -260,7 +260,7 @@ function buildVernBoatyard(G,o){reseed(8531+(o.v|0));const wood=vC(vPick(VPAL.wo
  for(const r of[[-12.8,SX-2.1],[SX+2.1,12.8]]){const cx=(r[0]+r[1])/2,L=r[1]-r[0];vB('vWood',cx,-1.2,10.85,L,1.3,.24,0,vC(0x5a4632));vB('vWood',cx,.05,10.7,L,.14,.5,0,wood);
   for(let x=r[0]+.3;x<r[1];x+=1.4)vPst('vPostB',x,-1.3,10.98,.13,1.55,vC(0x4e3c2a));}
  for(const x of[SX-3,SX+3,6,11])vPst('vPostB',x,0,10.2,.16,.7,vC(0x4e3c2a));
- vnPaving(8,.02,8.6,7,2.6,0,vC(0x8a7a6a),8);vnFolk(SX+2.8,4.8,2,1.4);vnFolk(7.6,1.6,1,.6);}
+ vnPaving(8,.02,8.6,7,2.6,0,vC(0x8a7a6a),8);}
 
 // ---------------------------------------------------------------- FISH LANDING AND SMOKEHOUSE (poor)
 // a timber landing stage on piles at the front with a dugout moored along it, net drying frames, the daub smokehouse with
@@ -309,7 +309,7 @@ function buildVernFishLanding(G,o){reseed(8541+(o.v|0));const wood=vC(vPick(VPAL
   for(let k=0;k<2;k++)kput('vWood',[-5.8+k*.3,DY+1.1,3.0],vQ(0,0,.15),[.06,2.2,.12],vC(0x8a6a48));
   // the dugout moored along the stage's +x side, its line to the bollard
   vldDugout(X1+.7,-.15,5.6,Math.PI/2,5.4,vC(vPick([0x6a4a30,0x5a3e28])));vBeam([X1-.3,DY+.4,ZB+.4],[X1+.7,-.05,3.4],.03,vC(0xb8a888),'vRope');}
- vnWaterButt(-1.6,0,-4.6,.38,1.0);vnBarrel(-2.0,0,-2.6,.35,.85,wood);vnCrate(-.9,0,-2.0,.7,.3,wood);vnFolk(0,1.6,2,1.4);}
+ vnWaterButt(-1.6,0,-4.6,.38,1.0);vnBarrel(-2.0,0,-2.6,.35,.85,wood);vnCrate(-.9,0,-2.0,.7,.3,wood);}
 
 VERN.def({key:'vern_farmhouse',name:'Farmhouse',family:'farm',tags:{type:['farm','single-family dwelling'],wealth:'middle',lit:false,role:'farmer',job:'farming'},w:24,d:20,h:9,build:buildVernFarmhouse});
 VERN.def({key:'vern_byre',name:'Byre and dairy',family:'farm',tags:{type:['farm'],wealth:'poor',lit:false,role:'dairyman',job:'herding'},w:22,d:16,h:7,build:buildVernByre});

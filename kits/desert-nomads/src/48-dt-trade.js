@@ -157,8 +157,8 @@ defBuilding({key:'dn_tent_guest_camel_line',name:"Caravaneers' guest tent and ca
   /* grooms' camel line and trough in the forecourt (+z) */
   for(const s of [-1,1])FURNISH('nomad_hobble_post',s*3.8,0,3.2,0,{setting:'outdoor'});
   sagRope('rope',[-3.8,1.35,3.2],[3.8,1.35,3.2],.22,.020,0xa88a5a,10);
-  ['camel-pack','camel-riding'].forEach((k,i)=>{const cx=-1.8+i*3.6;place(k,cx,4.4,PI+(i-.5)*.15,{v:i,activity:'WAIT'});
-   sagRope('rope',[cx,1.30,3.2],[cx,1.85,3.9],.16,.012,0xa88a5a,4);});
+  ['pack','riding'].forEach((role,i)=>{const cx=-1.8+i*3.6;svFaunaSocket('dromedary',cx,0,4.4,PI+(i-.5)*.15,{v:i,role,activity:'WAIT'});
+   sagRope('rope',[cx,1.30,3.2],[cx,0.02,3.9],.16,.012,0xa88a5a,4);});
   FURNISH('nomad_trade_trough',0,0,5.4,0,{setting:'outdoor'});}});
 
 defBuilding({key:'dn_tent_warband',name:"War-band's tent",seed:4811,cut:true,w:13.5,d:11.5,h:4.9,budget:140000,
@@ -175,7 +175,7 @@ defBuilding({key:'dn_tent_warband',name:"War-band's tent",seed:4811,cut:true,w:1
   FURNISH('nomad_camel_saddle_rack',-2.2,0,2.3,PI,{setting:'both'});
   FURNISH_HANG('nomad_hanging_lantern',0,H(0,.5)-.35,.5,0);
   FURNISH('nomad_hobble_post',3.8,0,3.6,0,{setting:'outdoor'});
-  place('camel-war',4.4,2.2,-PI/2,{v:0,activity:'WAIT'});}});
+  svFaunaSocket('dromedary',4.4,0,2.2,-PI/2,{v:0,role:'war',activity:'WAIT'});}});
 
 defBuilding({key:'dn_tent_healer',name:"Healer's tent",seed:4812,cut:true,w:11,d:10,h:4.6,budget:85000,
  tags:{types:['civic','shop'],wealth:'middle',style:'caidal',job:'healing'},

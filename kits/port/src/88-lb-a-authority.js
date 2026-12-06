@@ -123,12 +123,6 @@ function lbBanner(x,y,z,H,yaw,col,o){o=o||{};const q=qEuler(0,yaw,0),bw=o.w||2.2
  kput('pkCloth',[x+Math.sin(yaw)*.1,y+H-.66,z+Math.cos(yaw)*.1],q,[bw,bl,1],col);
  kput('pkCloth',[x+Math.sin(yaw)*.12,y+H-.66-bl*.18,z+Math.cos(yaw)*.12],q,[bw*.3,bl*.3,1],o.charge||LB_BANNER[1]);
  if(o.finial!==false)kput('rubble',[x,y+H+.2,z],qEuler(.6,.6,0),[.3,.45,.3],LB_BANNER[1]);}
-// A guard: a figure in the house colour with a spear.
-function lbGuard(x,y,z,yaw){kput('figB',[x,y,z],qEuler(0,yaw,0),[1.05,1,1.05],LB_GUARD);kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));
- kput('rubble',[x,y+1.78,z],null,[.19,.12,.19],new THREE.Color(0x6a6a6a));
- kput('postR',[x+Math.cos(yaw)*.34,y+1.2,z-Math.sin(yaw)*.34],null,[.03,2.4,.03],new THREE.Color(0x6a5040));}
-// A row of guards from a to b facing yaw.
-function lbGuardRow(ax,az,bx,bz,y,n,yaw){for(let i=0;i<n;i++){const t=n>1?i/(n-1):.5;lbGuard(ax+(bx-ax)*t,y,az+(bz-az)*t,yaw);}}
 // A brazier on a tripod.
 function lbBrazier(x,y,z){kput('pkCol',[x,y,z],null,[.35,.9,.35],new THREE.Color(0x3a3430));firePit('lb',x,y+.9,z,.55);}
 // A salvage watchtower: four steel legs braced, a plank deck, a 20 ft
@@ -146,7 +140,6 @@ function lbWatchtower(G,x,z,d,o){o=o||{};const D=o.y||LB.DECK,H=o.H||14,yaw=o.ya
  p=P(2.6,1.6);kput('pkCol',[p[0],D+H+.2,p[1]],null,[.2,.6,.2],new THREE.Color(0x303030));kput('dot',[p[0],D+H+.95,p[1]],qEuler(0,yaw+.4,0),[.6,.6,.6],WARM);
  p=P(-2.6,-1.8);lbFlag(p[0],D+H+.2,p[1],7,yaw+1.2,o.flag||LB_BANNER[0],3,{w:3,h:1.8});
  p=P(0,2.6);kput('pkLadder',[p[0],D+H+.2,p[1]],qEuler(0,yaw,0),[1,(H+.4)/10,1],null);
- p=P(0,1);lbGuard(p[0],D+H+.2,p[1],yaw);
  REGISTER({name:'Watchtower',x,z,r:3.2,h:H+3.4,y:D});}
 // A salvage curtain wall along a->b (local), outer face toward -n: two
 // tiers of rusted containers end to end, a plank wall-walk on top behind a
@@ -178,15 +171,13 @@ function lbGatehouse(G,x,z,yaw,d,o){o=o||{};const D=LB.DECK,c=Math.cos(yaw),s=Ma
   let p=P(tx,1.8);kput('shantyRoof',[p[0],D+7.9,p[1]],qEuler(0,yaw,0),[3.4,1,7],null);
   p=P(tx,-1.3);kput('pkCloth',[p[0],D+7.6,p[1]],qEuler(0,yaw+Math.PI,0),[2,5.6,1],LB_BANNER[0]);
   p=P(tx,6.4);lbBrazier(p[0],D,p[1]);p=P(e*(gw/2+.3),-2.2);lbBrazier(p[0],D,p[1]);
-  p=P(e*(gw/2-1),-2.2);lbGuard(p[0],D,p[1],yaw+Math.PI);p=P(e*(gw/2-1.2),5.6);lbGuard(p[0],D,p[1],yaw+Math.PI);
   REGISTER({name:o.name||'Gatehouse',x:P(tx,1.8)[0],z:P(tx,1.8)[1],r:3.2,h:12,y:D});
   // the doors, swung in
   p=P(e*(gw/2-.1)-e*1.2,2.4);kput('pkDoor',[p[0],D+3,p[1]],qEuler(0,yaw+e*1.25,0),[gw/2-.3,6,2],new THREE.Color(0x3a3230));}
  let p=P(0,1.8);kput('pkCont40R',[p[0],D+7.8,p[1]],qEuler(0,yaw,0),[(gw+5.2)/12.19,1,1.1],new THREE.Color(0x5a3a2a));
  for(let k=-1;k<=1;k++){const q=P(k*3.2,.3);kput('pkCloth',[q[0],D+10.2,q[1]],qEuler(0,yaw+Math.PI,0),[2.2,4.6,1],LB_BANNER[(k+1)%3===1?1:0]);
   const q2=P(k*3.2,3.3);kput('pkCloth',[q2[0],D+10.2,q2[1]],qEuler(0,yaw,0),[2.2,4.6,1],LB_BANNER[(k+2)%3]);}
- p=P(-gw/2-1.3,1.8);lbFlag(p[0],D+10.6,p[1],6,yaw,LB_BANNER[0],3,{w:3.4,h:2});p=P(gw/2+1.3,1.8);lbFlag(p[0],D+10.6,p[1],6,yaw,LB_BANNER[1],3,{w:3.4,h:2});
- p=P(0,1.8);lbGuard(p[0],D+10.4,p[1],yaw+Math.PI);}
+ p=P(-gw/2-1.3,1.8);lbFlag(p[0],D+10.6,p[1],6,yaw,LB_BANNER[0],3,{w:3.4,h:2});p=P(gw/2+1.3,1.8);lbFlag(p[0],D+10.6,p[1],6,yaw,LB_BANNER[1],3,{w:3.4,h:2});}
 
 // ---------------------------------------------------------------- the dev layout
 // lbLayoutDev(keys, o): one run per decay of the first key's decays. Each run
@@ -426,7 +417,6 @@ function lbAuFortress(G,opt,d,GI){const D=LB.DECK,h=opt.W/2,L=opt.LAND,S=GI.S,ix
  kput('pkCont20R',[tx-2.5,ty+.45,tz-2],qEuler(0,.3,0),1,new THREE.Color(0x7a4a32));kput('shantyRoof',[tx-2.5,ty+3.2,tz-2],qEuler(.06,.3,0),[7,1,3.6],null);
  kput('cgLattice',[tx+3,ty+.45,tz+2],null,[1,1.3,1],new THREE.Color(0x5a5048));kput('pkDish',[tx+3,ty+13.6,tz+2],qEuler(0,.7,0),2.6,null);
  firePit('lb',tx+2,ty+.5,tz-3,1.1);lbFlag(tx-4,ty+.45,tz+3,14,.3,LB_BANNER[0],3,{w:6,h:3.6});
- lbGuard(tx+4,ty+.45,tz-4,.8);lbGuard(tx-5,ty+.45,tz+1,-2.2);
  // the collapse filled: container houses stacked on the stump floors
  for(let i=0;i<5;i++){const p=AU.CUT[0]+(AU.CUT[1]-AU.CUT[0])*(i+.5)/5,P=lbArcP(AU.r0+10+(i%2)*9,p,0);
   portContainerHouse(G,P[0],D+AU.CUTK*AU.lh,P[2],-p+rr(-.2,.2),d,{levels:1+(i%3),lit:.6});}
@@ -462,12 +452,9 @@ function lbAuFortress(G,opt,d,GI){const D=LB.DECK,h=opt.W/2,L=opt.LAND,S=GI.S,ix
  kput('plank',[cx,D+2.1,dz+1.4],null,[1.6,1.2,1.2],new THREE.Color(0xc8962e));kput('plank',[cx,D+3.6,dz+.9],null,[1.8,3.2,.3],new THREE.Color(0xc8962e));
  kput('plank',[cx,D+5.4,dz+.9],null,[.6,.6,.2],new THREE.Color(0xe8c050));
  for(const e of [-1,1]){lbBanner(cx+e*5.3,D+.5,dz+.5,7.5,0,LB_BANNER[0],{len:4.6});lbBrazier(cx+e*3.9,D+1,dz+2.6);}
- lbGuard(cx-2.2,D+1.5,dz+1.8,0);lbGuard(cx+2.2,D+1.5,dz+1.8,0);
- // the approach: a carpet from the great gate to the dais, guards lining it
+ // the approach: a carpet from the great gate to the dais
  {const pz=AU.cz-10,ca=new THREE.Color(0x4a0c06),seg=(za,zb,y)=>kput('plank',[cx,y,(za+zb)/2],null,[3,.06,zb-za],ca);
   seg(dz+3,pz-7.9,D+.05);seg(pz-7.6,pz+7.6,D+.64);seg(pz+7.9,z1,D+.05);}
- const onPool=(x,z)=>Math.hypot(x-AU.cx,z-(AU.cz-10))<7.8;
- for(let z=-46;z<=-13;z+=4)for(const e of [-1,1]){const x=cx+e*3;lbGuard(x,onPool(x,z)?D+.6:D,z,0);}
  portFigures(-14,D,-40,10,5);portFigures(14,D,-40,10,5);portFigures(0,D+.6,-36,6,3);portFigures(-20,D,-30,10,6);portFigures(24,D,-26,8,6);
  // gardens in the plaza, orchards in the side courts
  for(const e of [-1,1]){portGarden(e*16,D,-20.5,12,5,d);portTrees(e*14-5,-44,e*14+5,-34,3,D,4,7);}

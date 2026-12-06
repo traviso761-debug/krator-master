@@ -80,7 +80,7 @@ function buildHlRepGuildAstro(G,o){reseed(21101+(o.v|0));const HX=-4,HZ=-1,W=16,
  // the court: a sundial and an armillary sphere
  vnPaving(HX+4,0,FZ+3,12,4,0,ash,10);
  FURNISH('hl_rep_sundial',HX+5,0,FZ+3,0,{v:0});FURNISH('hl_rep_sundial',HX-1.5,0,FZ+3,0,{v:1});   // the sundial, the armillary sphere
- hnRBLamps([[HX-2.6,FZ+4.6],[HX+2.6,FZ+4.6],[TX-2,TZ+5.8]],3.4);vnFolk(HX+1,FZ+4.4,3,3);}
+ hnRBLamps([[HX-2.6,FZ+4.6],[HX+2.6,FZ+4.6],[TX-2,TZ+5.8]],3.4);}
 
 // Round 10 (Travis: "make scavenger guild larger and more elaborate and move it just outside the port gate"): the guild
 // as a compound. The GUILDHALL (rubble ground storey, frame upper storey, a salvaged metal gable faced with Ancient
@@ -149,7 +149,7 @@ function buildHlRepGuildScav(G,o){reseed(21111+(o.v|0));
  // ---- the salvage market along the road front
  for(let k=0;k<4;k++)hnStall(HX-9+k*6,0,FZ+8.5,0,hC(vPick(HPAL.aged)));
  hnBunting([HX-12,3,FZ+9.6],[HX+10,3,FZ+9.6],12);
- hnRBLamps([[GX-4.6,YZ1+1],[GX+4.6,YZ1+1],[HX-3.4,FZ+4.2],[HX+3.4,FZ+4.2]],3.6);vnFolk(16,2,6,8);vnFolk(HX,FZ+7,5,6);}
+ hnRBLamps([[GX-4.6,YZ1+1],[GX+4.6,YZ1+1],[HX-3.4,FZ+4.2],[HX+3.4,FZ+4.2]],3.6);}
 
 HL.def({key:'hl_rep_guild_astro',name:"Astronomers' Guild",branch:'republican',family:'Guilds',tags:Object.assign({type:['civic']},HRB_GUILD),w:42,d:22,h:24,build:buildHlRepGuildAstro});
 HL.def({key:'hl_rep_guild_scav',name:"Salvagers' Guild",branch:'republican',family:'Guilds',tags:Object.assign({type:['civic','industry']},HRB_GUILD),w:72,d:48,h:28,build:buildHlRepGuildScav});

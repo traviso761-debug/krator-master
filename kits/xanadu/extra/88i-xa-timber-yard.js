@@ -46,5 +46,5 @@ function buildXaTimberYard(G,o){reseed(34901+(o.v|0));const V=xV(o),earth=xC(xPi
  xwHeap(4.6,8.4,1.6,1.1,.45,fresh.clone().multiplyScalar(.82),8);
  for(let k=0;k<6;k++)kput('vWood',[-11+rr(-.6,.6),.1,8+rr(-.8,.8)],qEuler(0,rng()*3,0),[rr(.4,1.1),.12,rr(.12,.25)],fresh.clone().multiplyScalar(rr(.8,1.0)));
  vPst('vBarrel',11.4,0,7.6,.4,.9,tim);
- xnFolk(2,0,4,3,5);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_timber_yard',name:'Timber yard (the shipwrights\')',family:'Works',tags:{type:['industry'],wealth:'poor',job:'shipwrighting',lit:false},w:26,d:20,h:6,fw:24,fd:18,nv:2,build:buildXaTimberYard});

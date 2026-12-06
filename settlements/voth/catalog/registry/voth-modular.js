@@ -164,6 +164,20 @@
     K.door = function (B, s, u, y, dw, dh, o) {
       o = o || {};
       const off = o.off || 0, ground = o.ground != null ? o.ground : 0, j = 0.24;
+      /* record real door position at true elevation/facing (archway:true because Voth bakes its timber/porphyry leaf in mesh) */
+      if (F) {
+        if (!Array.isArray(F.doors)) F.doors = [];
+        const dp = K.at(B, s, u, off + 0.05);
+        const dyaw = s === 0 ? 0 : (s === 1 ? Math.PI : (s === 2 ? Math.PI / 2 : -Math.PI / 2));
+        F.doors.push({
+          id: (H.id || 'voth_mod') + '.d' + F.doors.length,
+          at: [+(dp[0] + (F.x || 0)).toFixed(3), +(y + (F.y || 0)).toFixed(3), +(dp[1] + (F.z || 0)).toFixed(3)],
+          w: +dw.toFixed(3),
+          h: +dh.toFixed(3),
+          yaw: dyaw,
+          archway: true
+        });
+      }
       const pointed = H.slots['F.door'] === 'pointed_velothi_door' || H.slots['F.door'] === 'palazzo_pointed_loggia';
       const leafCol = P.porph && o.main ? P.porph : shade(P.timber, -0.08);
       K.fb(B, s, u, y, dw, dh, 0.24, off - 0.04, DOOR, FW);
@@ -293,17 +307,24 @@
       });
     };
 
-    /* navigable exterior timber ladder */
-    K.ladder = function (x, z, y0, y1, alongZ) {
-      walkRec(F, 'ladder', x, y0, z, x, y1, z, 0.55);
-      const sx = alongZ ? 0 : 0.24, sz = alongZ ? 0.24 : 0, top = y1 + 0.72;
+    /* navigable exterior timber ladder (stiles grounded at y0, optional lean [lx,lz] at base, rungs stop cleanly at deck rim y1) */
+    K.ladder = function (x, z, y0, y1, alongZ, lean) {
+      const lx = lean ? (lean[0] || 0) : 0, lz = lean ? (lean[1] || 0) : 0;
+      walkRec(F, 'ladder', x + lx, y0, z + lz, x, y1, z, 0.55);
+      const sx = alongZ ? 0 : 0.24, sz = alongZ ? 0.24 : 0, grabH = 0.48, span = Math.max(0.4, y1 - y0);
       [-1, 1].forEach(function (k) {
-        F.rod(x + k * sx, y0, z + k * sz, x + k * sx, top, z + k * sz, 0.04, P.timber, FW);
+        /* main stiles from ground (y0) cleanly to deck rim (y1) */
+        F.rod(x + lx + k * sx, y0, z + lz + k * sz, x + k * sx, y1, z + k * sz, 0.042, P.timber, FW);
+        /* short vertical grab-handles rising above deck rim */
+        F.rod(x + k * sx, y1, z + k * sz, x + k * sx, y1 + grabH, z + k * sz, 0.038, P.timber, FW);
       });
-      const n = Math.max(3, Math.floor((top - 0.2 - y0) / 0.34));
+      const n = Math.max(3, Math.round(span / 0.30));
       for (let i = 1; i <= n; i++) {
-        const yy = y0 + i * 0.33;
-        F.rod(x - sx, yy, z - sz, x + sx, yy, z + sz, 0.025, P.timber, FW);
+        const f = i / (n + 0.35);
+        const yy = y0 + f * span;
+        if (yy > y1 - 0.06) break;
+        const rx = x + lx * (1 - f), rz = z + lz * (1 - f);
+        F.rod(rx - sx, yy, rz - sz, rx + sx, yy, rz + sz, 0.026, P.timber, FW);
       }
     };
 
@@ -464,13 +485,14 @@
         F.beam(k * (M.deckW / 2 - 0.22), 0.25, dZ0 + 0.25, k * (M.deckW / 2 - 0.22), M.deckY - 0.15, dZ1 - 0.25, 0.1, 0.1, P.timber, FW);
       });
       F.box(0, M.deckY - 0.18, dCz, M.deckW, 0.18, M.deckD, 0, shade(P.timber, 0.12), FW);
-      /* deck rail (leaving gap for front ladder) */
+      /* deck rail (leaving wide landing gap for front ladder) */
       F.box(-M.deckW * 0.26, M.deckY + 0.78, dZ1 - 0.08, M.deckW * 0.44, 0.08, 0.08, 0, P.timber, FW);
       [-M.deckW / 2 + 0.1, -0.25].forEach(function (rx) { F.box(rx, M.deckY, dZ1 - 0.08, 0.08, 0.82, 0.08, 0, P.timber, FW); });
-      /* quay ladder flush against deck edge + mooring tie */
-      K.ladder(M.W * 0.24, dZ1 + 0.05, 0, M.deckY, false);
-      [-0.23, 0.23].forEach(function (dx) {
-        F.box(M.W * 0.24 + dx, M.deckY - 0.14, dZ1 + 0.02, 0.08, 0.08, 0.14, 0, IRON, FT);
+      /* quay ladder grounded cleanly at y=0, leaning flush onto front deck rim + iron clamping straps */
+      const ladX = Math.min(M.deckW / 2 - 0.55, Math.max(0.72, M.W * 0.18));
+      K.ladder(ladX, dZ1 + 0.02, 0, M.deckY, false, [0, 0.28]);
+      [-0.24, 0.24].forEach(function (dx) {
+        F.box(ladX + dx, M.deckY - 0.14, dZ1 - 0.01, 0.09, 0.10, 0.16, 0, IRON, FT);
       });
       K.yardDress(M.deckW / 2 - 0.18, dZ1 + 0.14, 0);
 
@@ -687,19 +709,20 @@
       });
       F.box(0, 0, 0, M.archW, 0.14, M.D, 0, WATER, 'glass');
       F.box(0, M.quayH - 0.42, 0, M.archW + 0.4, 0.42, M.D + 0.16, 0, P.trim, FS);
-      /* stepped arch voussoirs front & back + moored skiff */
+      /* stepped arch voussoirs seated firmly into pier & lintel (zero floating slab) + moored skiff */
       [-1, 1].forEach(function (kz) {
         [-1, 1].forEach(function (kx) {
-          F.box(kx * (M.archW * 0.38), M.quayH - 0.78, kz * (M.D / 2 - 0.18), M.archW * 0.24, 0.38, 0.38, 0, P.trim, FS);
+          F.box(kx * (M.archW / 2 - 0.20), M.quayH - 0.78, kz * (M.D / 2 - 0.20), 0.48, 0.40, 0.42, 0, P.trim, FS);
         });
       });
       F.box(0, 0.14, 0.4, 1.15, 0.42, 3.4, 0, shade(P.timber, 0.1), FW);
       F.box(0, 0.14, 2.25, 0.75, 0.44, 0.75, Math.PI / 4, shade(P.timber, 0.1), FW);
 
-      /* waterside quay steps up to living deck */
-      const qx = -M.W * 0.28;
-      F.box(qx, 0, M.D / 2 + 0.42, 1.9, M.quayH, 0.84, 0, P.base, FB);
-      K.stair(qx - 1.55, M.D / 2 + 0.95, qx - 0.35, M.D / 2 + 0.95, 0, M.quayH, 1.0);
+      /* waterside quay landing & steps centered squarely on solid left basalt pier (never overhanging canal arch) */
+      const qx = -(M.archW / 2 + pierW / 2);
+      const qLandW = Math.min(1.9, pierW - 0.12);
+      F.box(qx, 0, M.D / 2 + 0.42, qLandW, M.quayH, 0.84, 0, P.base, FB);
+      K.stair(qx - qLandW * 0.5 - 0.65, M.D / 2 + 0.95, qx - 0.15, M.D / 2 + 0.95, 0, M.quayH, 1.0);
       K.yardDress(M.W * 0.34, M.D / 2 + 0.85, 0);
 
       /* upper Hlaalu living storey(s) */
@@ -707,14 +730,17 @@
       F.box(0, M.quayH + 0.22, 0, M.W, M.H - M.quayH - 0.22, M.D, 0, P.wall, FS);
       F.box(0, M.H - 0.2, 0, M.W + 0.32, 0.22, M.D + 0.32, 0, P.trim, FS);
       K.door(B, 0, qx, M.quayH + 0.22, 1.18, 2.25, { ground: M.quayH, crest: true, main: true, hood: hood });
-      /* canal-view timber balcony */
-      F.box(1.35, M.quayH + 0.08, M.D / 2 + M.balProj / 2, 2.8, 0.16, M.balProj, 0, P.timber, FW);
-      [-0.0, 2.7].forEach(function (bx) {
-        F.beam(bx, M.quayH - 0.65, M.D / 2 + 0.04, bx, M.quayH + 0.08, M.D / 2 + M.balProj - 0.1, 0.14, 0.14, P.timber, FW);
+      /* canal-view timber balcony anchored strictly over the solid right basalt pier (both brackets seated in masonry) */
+      const balW = Math.min(2.5, Math.max(1.6, pierW - 0.12));
+      const balX = M.archW / 2 + pierW / 2;
+      F.box(balX, M.quayH + 0.08, M.D / 2 + M.balProj / 2, balW, 0.16, M.balProj, 0, P.timber, FW);
+      [-1, 1].forEach(function (bk) {
+        const bx = balX + bk * (balW / 2 - 0.14);
+        F.beam(bx, M.quayH - 0.65, M.D / 2 + 0.02, bx, M.quayH + 0.08, M.D / 2 + M.balProj - 0.1, 0.14, 0.14, P.timber, FW);
       });
-      F.box(1.35, M.quayH + 0.95, M.D / 2 + M.balProj - 0.06, 2.8, 0.09, 0.09, 0, P.timber, FW);
-      [0.05, 0.9, 1.8, 2.65].forEach(function (bx) { F.box(bx, M.quayH + 0.24, M.D / 2 + M.balProj - 0.06, 0.08, 0.72, 0.08, 0, P.timber, FW); });
-      K.win(B, 0, 1.35, M.quayH + 0.95, 1.0, 1.3, w0);
+      F.box(balX, M.quayH + 0.95, M.D / 2 + M.balProj - 0.06, balW, 0.09, 0.09, 0, P.timber, FW);
+      [-0.46, -0.15, 0.15, 0.46].forEach(function (bf) { F.box(balX + bf * balW, M.quayH + 0.24, M.D / 2 + M.balProj - 0.06, 0.08, 0.72, 0.08, 0, P.timber, FW); });
+      K.win(B, 0, balX, M.quayH + 0.95, 1.0, 1.3, w0);
       if (M.storeys > 2) {
         [-1.8, 1.8].forEach(function (ux) { K.win(B, 0, ux, M.quayH + M.fh + 0.95, 0.9, 1.2, w1); });
       }
@@ -909,6 +935,10 @@
           F.beam(px, yB1 + 1.75, bz, kx * (t1.w / 2 + 0.02), yB1 + 2.85, bz, 0.24, 0.24, P.marble, FS);
         });
       });
+      /* navigable exterior flank stair up to middle tier terrace + access ladder to top tier */
+      const pgStX = sgn * (t0.w / 2 + (M.stairW || 1.15) / 2 + 0.08);
+      K.stair(pgStX, t0.d / 2 - 0.5, pgStX, -t0.d / 2 + 0.8, 0, yB1, M.stairW || 1.15);
+      K.ladder(sgn * (t1.w / 2 + 0.12), 0, yB1, yB1 + t1.h, true);
       K.yardDress(2.25, t0.d / 2 + 0.78, 0);
       K.yardDress(-2.25, t0.d / 2 + 0.78, 0);
       return;

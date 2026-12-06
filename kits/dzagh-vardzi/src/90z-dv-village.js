@@ -93,10 +93,7 @@ const DV_FLUME_VILLAGE=(function(){
   {key:'dvb-red-cypress', x: 26.5,z:-42.0,ry:2.5},
   {key:'dvb-apricot-tree',x: 29.0,z:-35.5,ry:.8},
   {key:'dvb-apricot-tree',x:-16.5,z:-18.5,ry:2.1},
-  {key:'dvb-apricot-tree',x:-16.5,z: 23.5,ry:1.2},
-  {key:'dvb-sheep',       x: 28.5,z:-19.5,ry:.6, o:{sub:'flume'}},
-  {key:'dvb-goat',        x: 18.5,z:-36.5,ry:-.8,o:{sub:'flume'}},
-  {key:'dvb-horse',       x:-16.5,z: 31.0,ry:.3, o:{sub:'aul'}}
+  {key:'dvb-apricot-tree',x:-16.5,z: 23.5,ry:1.2}
  ];
 
  /* ---- 3. Registered Village Infrastructure Definitions (`cls: 'infrastructure'`) ---- */

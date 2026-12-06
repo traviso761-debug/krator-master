@@ -72,7 +72,32 @@ function xmodSlotCtx(H,ST,WS,slot,col){const F=H.frame,m=slot.split('.'),face=m[
  const fc=F.faces.find(q=>q.id===face);if(!fc)return null;const sd=fc.side,dt=st.d*f,bw=dt/fc.bays,v=-dt/2+bw*(b+.5);
  return{x:st.cx+sd*st.w*f/2,z:st.cz+v,zb:st.cz+v,ry:sd*Math.PI/2,y:st.y,h:st.h,bw,s,sill,top:false,col,H,slot,P:F.plinth,face,b,st};}
 
+/* built-in walkable interior floors with stairwell openings + solid timber stairs when KratorInteriors is not bundled */
+function xmodDrawFallbackStairs(H,ST,col){
+ if(!ST||ST.length<2)return;
+ const t=XMOD_T[H.wealth]||.35,sw=1.15;
+ for(let i=0;i<ST.length-1;i++){
+  const s0=ST[i],s1=ST[i+1],iw=Math.max(2.4,s1.w*s1.k-2*t),id=Math.max(2.4,s1.d*s1.k-2*t);
+  const run=Math.min(3.2,Math.max(2.1,id-1.5)),rise=s1.y-s0.y,n=Math.max(8,Math.round(rise/.22));
+  const sx=s1.cx-iw*.5+sw*.5+.28,sz0=s1.cz-id*.5+.40,sz1=sz0+run;
+  const wx0=sx-sw*.5-.08,wx1=sx+sw*.5+.08,wz0=sz0-.08,wz1=sz1+.08;
+  const xL=s1.cx-iw*.5,xR=s1.cx+iw*.5,zB=s1.cz-id*.5,zF=s1.cz+id*.5;
+  const slab=(ax,az,bx,bz)=>{const w=bx-ax,d=bz-az;if(w>.08&&d>.08)vB('vWood',(ax+bx)*.5,s1.y-.16,(az+bz)*.5,w,.18,d,0,col.tim);};
+  slab(wx1,zB,xR,zF);
+  slab(xL,wz1,wx1,zF);
+  slab(xL,zB,wx0,wz1);
+  slab(xL,zB,wx1,wz0);
+  const tread=run/n,rh=rise/n;
+  for(let k=0;k<n;k++){
+   const stY=s0.y+(k+1)*rh,stZ=sz1-(k+.5)*tread;
+   vB('vWood',sx,s0.y,stZ,sw,stY-s0.y,tread+.03,0,col.tim);
+  }
+  vB('vWood',wx1+.04,s1.y,(wz0+wz1)*.5,.08,.92,wz1-wz0,0,col.tim);
+ }
+}
+
 function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=xmodCols(H),P=F.plinth,kind=xmodKind(H);
+ const C0=VERN.cur,ownHollow=!!(C0&&!C0.hollow&&H.interior);if(ownHollow)C0.hollow=[];
  const hAll=P+F.hs.reduce((a,b)=>a+b,0)+1.5;
  vnReg('Modular house, '+H.wealth+' ('+F.kind+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
  xnWall(F.cx,0,F.cz,F.W+.4,P,F.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
@@ -106,9 +131,11 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
   if(id==='rabsel'){c.spanX=c.x+c.bw/2;c.spanW=2*c.bw-.5;}
   fn(c);}
  xmodTops(H,R,col);
- /* hollow: the walls now, cut round every part's opening, then the record's rooms planned inside them (69e's wrap finds nothing
-    left to flush, and no set item by the def's key) */
- const C=VERN.cur;if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);vnIxStructure(C,H.interior);C.hollow.length=0;}}
+ /* hollow: the walls now, cut round every part's opening, then the record's rooms planned inside them; fallback draws walkable upper floor slabs with stairwells + solid timber stairs when KratorInteriors is absent */
+ const C=VERN.cur;
+ if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);if(typeof KratorInteriors!=='undefined'&&KratorInteriors&&KratorInteriors.sets)vnIxStructure(C,H.interior);else xmodDrawFallbackStairs(H,ST,col);C.hollow.length=0;}
+ else{xmodDrawFallbackStairs(H,ST,col);}
+ if(ownHollow&&C0)C0.hollow=null;}
 
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
  const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});

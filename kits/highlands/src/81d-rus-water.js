@@ -85,7 +85,7 @@ function buildHlRusBoatyard(G,o){reseed(26301+(o.v|0));const SX=-1.8,SZ=-3.2,SW=
  FURNISH('hl_rep_sawpit',7,0,-5.8,Math.PI/2);
  FURNISH('hl_rep_timber_stack',7.2,0,2.2,Math.PI/2);
  FURNISH('hl_rep_workbench',cx-.2,0,cz+cd/2+1.8,0);
- hnSign(SX+SW/2-.15,SH-.4,SZ+SD/2,0,'axe',.95);vnFolk(3.4,3.4,2,1.8);}
+ hnSign(SX+SW/2-.15,SH-.4,SZ+SD/2,0,'axe',.95);}
 
 /* 2. hl_rus_patrol_boathouse — Fortified lake/fjord ostrog patrol-cutter boathouse & watch-pier */
 function buildHlRusPatrolBoathouse(G,o){reseed(26311+(o.v|0));const BX=-2.8,BZ=-1.6,BW=8.6,BD=12.4,BH=3.8;
@@ -125,7 +125,7 @@ function buildHlRusPatrolBoathouse(G,o){reseed(26311+(o.v|0));const BX=-2.8,BZ=-
  FURNISH('hl_rus_spear_rack',tx-1.4,1.15,tz+4.2,0);
  vnBannerPole(tx+2.4,1.15,tz+7.8,0,6,red);
  for(const zz of[3.5,6.5,8.2])vPst('vPostB',tx-2.8,1.15,tz+zz,.15,.55,tar);
- hnRUFolk(tx,1.15,tz+5.4,2,1.2);}
+ hlRngSkip(8);}
 
 /* 3. hl_rus_beacon — Headland stone-and-log lake fire-beacon tower (mayak) with iron cresset brazier & keeper's turf hut */
 function buildHlRusBeacon(G,o){reseed(26321+(o.v|0));const TX=2.2,TZ=-1.2;
@@ -171,7 +171,7 @@ function buildHlRusBeacon(G,o){reseed(26321+(o.v|0));const TX=2.2,TZ=-1.2;
  hnNal(kx-kw/2,.38+.85,kz,-Math.PI/2,.65,.75,'glass',white,{accent:hC(HPAL.red)});
  hnStoneChimney(kx-1.2,.38+kh-.7,kz-.9,kTop-.38-kh+1.05,.58);
  hnWoodpile(kx,0,kz-kd/2-.95,0,3.8,1.5);hnBarrel(kx+2.8,0,kz+1.8,.34,.85);hnBarrel(kx+2.8,0,kz+2.65,.34,.85);
- vnFolk(-1.6,4.2,1,.8);}
+ }
 
 /* 4. hl_rus_quay — Log-cribwork stone-ballasted lake/river barge quay, timber sheerlegs crane & transit cargo shed */
 function buildHlRusQuay(G,o){reseed(26331+(o.v|0));const QW=25.6,QD=6.4,QH=1.35;
@@ -205,7 +205,7 @@ function buildHlRusQuay(G,o){reseed(26331+(o.v|0));const QW=25.6,QD=6.4,QH=1.35;
  hnDoorway(sx+1.8,QH,sz+sd/2,0,2.1,2.2,{double:true,c:tar});
  for(const u of[-5.4,-1.4,4.8])hnNal(sx+u,QH+.88,sz+sd/2,0,.78,.98,'glass',white,{accent:ochre});
  hnSignBoard(sx+1.8,QH+shH+.15,sz+sd/2+.06,0,3.4,.75,'sack',ochre);
- hnSacks(sx+5.4,QH,.6,5);hnBarrel(sx-5.8,QH,1.2,.35,.88);hnRUFolk(0,QH,1.2,3,4);}
+ hnSacks(sx+5.4,QH,.6,5);hnBarrel(sx-5.8,QH,1.2,.35,.88);hlRngSkip(12);}
 
 /* 5. hl_rus_fishdock — Timber pile fishing stage, Slavic veshala net-drying racks, fish-smoking shed & dory skiff */
 function buildHlRusFishdock(G,o){reseed(26341+(o.v|0));
@@ -241,7 +241,7 @@ function buildHlRusFishdock(G,o){reseed(26341+(o.v|0));
  hnRUVeshala(7.2,0,-3.2,.15,4.8,2.65,log,[0x6e5c48,0x7c6a54,0x5a4c3c]);
  FURNISH('pa_fish_rack',-4.2,dy,7.1,0);FURNISH('pa_net_pile',2.2,dy,7.2,.4);
  for(let i=0;i<3;i++)kput('vConeT',[6.2+i*.95,.24,-.4],qEuler(Math.PI/2,.3*i,0),[.28,.95,.28],hC(0x9a8256));
- hnBarrel(-2.6,dy,2.2,.32,.8);hnBarrel(-2.6,dy,3,.32,.8);hnRUFolk(-1.2,dy,5.8,2,1.5);}
+ hnBarrel(-2.6,dy,2.2,.32,.8);hnBarrel(-2.6,dy,3,.32,.8);hlRngSkip(8);}
 
 /* 6. hl_rus_ferry — Mountain river/lake cable-ferry (parom) landing stage, capstan winch hut, waiting shelter & timber scow */
 function buildHlRusFerry(G,o){reseed(26351+(o.v|0));
@@ -293,7 +293,7 @@ function buildHlRusFerry(G,o){reseed(26351+(o.v|0));
   if(s<0)for(const dz of[-2.2,2.2]){vPst('vPostB',s*(fw/2+.08),fy+.2,fz+dz,.11,1.35,tar);kput('hRUDisc',[s*(fw/2+.2),fy+1.1,fz+dz],qEuler(0,0,Math.PI/2),[.18,.06,.18],hC(0x2e2a26));}}
  beam('vRope',[tx+.4,.98,fz-2.2],[-fw/2-.2,fy+1.1,fz-2.2],.028,.028,hC(0x2e2a26));
  hnFurn('hl_rus_cart',.3,fy+.42,fz+.2,0,{v:0},0,.77);
- hnRUFolk(-1.1,fy+.42,fz-.8,2,.8);vnFolk(4.6,-1.2,2,1.2);}
+ hlRngSkip(8);}
 
 /* ---------------------------------------------------------------- registry */
 HL.def({key:'hl_rus_boatyard',name:'Novgorodian boatyard',branch:'rustic',family:'Lake and riverfront',tags:HRU_TAG(['industry'],'middle',{job:'shipwrighting',role:'shipwright'}),w:24,d:23,h:10,build:buildHlRusBoatyard});

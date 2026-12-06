@@ -17,15 +17,17 @@ const FILE_GAP := 4.2
 
 var bands: Node3D = null       # krator/catch_bowl_bands.gd
 var city: KratorMultikitCity = null
+var fauna: KratorVehiclesLoader = null
 var stats := {"pack": 0, "riding": 0, "goats": 0, "sheep": 0, "rolls": 0, "mode": ""}
 var _mmis: Dictionary = {}     # proto id -> [MultiMeshInstance3D] one a surface
 var _roll_mi: MultiMeshInstance3D = null
 var _pole_mi: MultiMeshInstance3D = null
 
 
-func setup(p_bands: Node3D, p_city: KratorMultikitCity) -> void:
+func setup(p_bands: Node3D, p_city: KratorMultikitCity, p_fauna: KratorVehiclesLoader = null) -> void:
 	bands = p_bands
 	city = p_city
+	fauna = p_fauna
 	_roll_mi = _prim_mm("Rolls", _roll_mesh(), Color(0.11, 0.09, 0.08))
 	_pole_mi = _prim_mm("Poles", _pole_mesh(), Color(0.42, 0.33, 0.22))
 
@@ -52,8 +54,7 @@ func _gy(x: float, z: float) -> float:
 ## everything the band shows besides its standing tents, at op state `s` with each tent's progress `prog`
 func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 	var o: Dictionary = s["op"]
-	var xf := {"desert-nomads:camel-pack#0": [], "desert-nomads:camel-pack#1": [], "desert-nomads:camel-riding#0": [],
-		"desert-nomads:goat#0": [], "desert-nomads:goat#1": [], "desert-nomads:sheep#0": [], "desert-nomads:sheep#1": []}
+	var xf := {"pack": [], "riding": [], "fauna:goat#0": [], "fauna:sheep#0": []}
 	var rolls: Array = []
 	var poles: Array = []
 	var bi: int = int(b["i"])
@@ -93,8 +94,7 @@ func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 			for q in range(n):
 				var cp := rp + fwd * (dep + 1.4) + side * ((float(q) - float(n - 1) * 0.5) * 2.4)
 				var yaw := ry + PI * 0.5 + 0.2 * (_h(bi * 131 + q, str(t["id"]).hash() & 4095) - 0.5)
-				var v := 0 if p <= 0.0 else 1
-				(xf["desert-nomads:camel-pack#%d" % v] as Array).append(_beast_xf(cp, yaw))
+				(xf["pack"] as Array).append(_beast_xf(cp, yaw))
 		# the rest of the camels and the riding camels hobbled downwind of the camp; the herd out by day, penned by night
 		var wind := Vector2(0.7071, 0.7071)
 		var hc := Vector2(float((c["hearth"] as Dictionary)["x"]), float((c["hearth"] as Dictionary)["z"]))
@@ -106,7 +106,7 @@ func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 			var a := TAU * _h(bi, q * 7 + 1)
 			var rr := R + 18.0 + 22.0 * _h(bi, q * 7 + 2)
 			var cp2 := hc + wind * (R + 30.0) + Vector2(cos(a), sin(a)) * rr * 0.45
-			var key := "desert-nomads:camel-riding#0" if q < int(herd["riding"]) else "desert-nomads:camel-pack#1"
+			var key := "riding" if q < int(herd["riding"]) else "pack"
 			(xf[key] as Array).append(_beast_xf(cp2, a))
 		var day_hour: float = fposmod(float(s["t"]), 1440.0) / 60.0
 		var out_grazing: bool = op == "camped" and day_hour > 7.0 and day_hour < 18.5
@@ -128,7 +128,7 @@ func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 			for q in range(pack + int(herd["riding"])):
 				var a2 := TAU * float(q) / float(pack + int(herd["riding"]))
 				var cp3 := head + Vector2(cos(a2), sin(a2)) * (16.0 + 3.0 * _h(bi, q))
-				(xf["desert-nomads:camel-pack#0" if q < pack else "desert-nomads:camel-riding#0"] as Array).append(_beast_xf(cp3, a2 + PI * 0.5))
+				(xf["pack" if q < pack else "riding"] as Array).append(_beast_xf(cp3, a2 + PI * 0.5))
 			for q in range(int(b["tents"].size())):
 				var lp := head + Vector2(_h(bi, q * 3) - 0.5, _h(bi, q * 3 + 1) - 0.5) * 12.0
 				rolls.append(Transform3D(Basis(Vector3.UP, TAU * _h(bi, q * 3 + 2)).scaled(Vector3(2.6, 0.6, 0.6)), Vector3(lp.x, _gy(lp.x, lp.y) + 0.3, lp.y)))
@@ -140,24 +140,28 @@ func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 				var rank := q / 3
 				var along_km := km - float(rank) * FILE_GAP / 1000.0
 				var p0: Vector2 = bands.along(leg, maxf(0.0, along_km)) + side2 * ((float(file) - 1.0) * 3.0)
-				(xf["desert-nomads:camel-pack#0"] as Array).append(_beast_xf(p0, yaw2 + 0.06 * (_h(bi, q) - 0.5)))
+				(xf["pack"] as Array).append(_beast_xf(p0, yaw2 + 0.06 * (_h(bi, q) - 0.5)))
 			for q in range(int(herd["riding"])):
 				var lead := q < 6
 				var off_km := (-0.006 * float(q) + 0.015) if lead else -float(q - 6) * 0.004
 				var flank := (float(q % 2) * 2.0 - 1.0) * (6.0 if lead else 9.0)
 				var p1: Vector2 = bands.along(leg, maxf(0.0, km + off_km)) + side2 * flank
-				(xf["desert-nomads:camel-riding#0"] as Array).append(_beast_xf(p1, yaw2))
+				(xf["riding"] as Array).append(_beast_xf(p1, yaw2))
 			var tail_km := maxf(0.0, km - float(pack / 3 + 4) * FILE_GAP / 1000.0 - 0.03)
 			_herd(xf, bi, int(herd["goats"]), int(herd["sheep"]), bands.along(leg, tail_km), 26.0, yaw2)
-	for pid: String in xf.keys():
-		_set_proto(pid, xf[pid])
+	var all_camels: Array = []
+	all_camels.append_array(xf["pack"] as Array)
+	all_camels.append_array(xf["riding"] as Array)
+	_set_proto("fauna:dromedary#0", all_camels)
+	_set_proto("fauna:goat#0", xf["fauna:goat#0"] as Array)
+	_set_proto("fauna:sheep#0", xf["fauna:sheep#0"] as Array)
 	stats["rolls"] = rolls.size()
 	_set_prim(_roll_mi, rolls)
 	_set_prim(_pole_mi, poles)
-	stats["pack"] = (xf["desert-nomads:camel-pack#0"] as Array).size() + (xf["desert-nomads:camel-pack#1"] as Array).size()
-	stats["riding"] = (xf["desert-nomads:camel-riding#0"] as Array).size()
-	stats["goats"] = (xf["desert-nomads:goat#0"] as Array).size() + (xf["desert-nomads:goat#1"] as Array).size()
-	stats["sheep"] = (xf["desert-nomads:sheep#0"] as Array).size() + (xf["desert-nomads:sheep#1"] as Array).size()
+	stats["pack"] = (xf["pack"] as Array).size()
+	stats["riding"] = (xf["riding"] as Array).size()
+	stats["goats"] = (xf["fauna:goat#0"] as Array).size()
+	stats["sheep"] = (xf["fauna:sheep#0"] as Array).size()
 
 
 ## the herd at one in five, a loose drift round `centre` (heads all one way when driven, `yaw`; scattered when grazing)
@@ -169,7 +173,7 @@ func _herd(xf: Dictionary, bi: int, goats: int, sheep: int, centre: Vector2, spr
 		var r := spread * sqrt(_h(bi * 17 + 4, q))
 		var p := centre + Vector2(cos(a), sin(a)) * r
 		var y := yaw if yaw != 0.0 else TAU * _h(bi * 17 + 5, q)
-		var key := "desert-nomads:goat#%d" % (q % 2) if q < ng else "desert-nomads:sheep#%d" % (q % 2)
+		var key := "fauna:goat#0" if q < ng else "fauna:sheep#0"
 		(xf[key] as Array).append(_beast_xf(p, y + 0.5 * (_h(bi * 17 + 6, q) - 0.5)))
 
 
@@ -180,7 +184,7 @@ func _beast_xf(p: Vector2, yaw: float) -> Transform3D:
 ## a kit piece's instances: one MultiMesh a surface, made the first time the piece is wanted
 func _set_proto(pid: String, xfs: Array) -> void:
 	if not _mmis.has(pid):
-		var P: Dictionary = city.protos.get(pid, {})
+		var P: Dictionary = fauna.protos.get(pid, {}) if (fauna != null and fauna.protos.has(pid)) else city.protos.get(pid, {})
 		if P.is_empty():
 			return
 		var list: Array = []

@@ -43,7 +43,7 @@ function buildVernSchool(G,o){reseed(7501+(o.v|0));const st=vC(vPick(VPAL.stone)
  {const CW=30,h=1.4;for(const s of[-1,1]){const L=CW/2-2.2;vB('vStone',s*(2.2+L/2),Y0,11.5,L,h,.5,0,stD);vB('vStone',s*(2.2+L/2),Y0+h,11.5,L+.2,.22,.7,0,st);vB('vStone',s*2.4,Y0,11.5,.8,h+.7,.8,0,st);}
   for(const s of[-1,1])vB('vStone',s*CW/2,Y0,-.5,.5,h,24,0,stD);}
  vnLamp(-1.3,Y0+3.4,HZ+HD/2,0);vnLamp(1.3,Y0+3.4,HZ+HD/2,0);vnBannerPole(0,Y0,9,0,7,vC(0xe07a2a));
- vnFolk(0,4,8,4);}
+ }
 
 // ---------------------------------------------------------------- hospital: a long ward block with deep verandas both sides, a domed entrance pavilion, herb court
 function buildVernHospital(G,o){reseed(7511+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodRich)),cu=vC(0xffffff);
@@ -70,7 +70,7 @@ function buildVernHospital(G,o){reseed(7511+(o.v|0));const st=vC(vPick(VPAL.ston
  {const cx=-W/2-2.4;vB('vStone',cx,Y0,-2,3,1.2,3,0,stD);vPst('vTankW',cx,Y0+1.2,-2,1.3,2.4,null);vBq('vHoop',cx,Y0+2.0,-2,1.34,1.34,1,qEuler(Math.PI/2,0,0),vC(0x2e2a26));vBq('vHoop',cx,Y0+3.2,-2,1.34,1.34,1,qEuler(Math.PI/2,0,0),vC(0x2e2a26));
   vB('vIron',cx,Y0+3.6,-2,2.8,.12,2.8,0,vC(0x2e2a26));vPst('vPipe',cx+1.3,Y0+.5,0,.06,.9,vC(0x2e2a26));kput('vPipe',[cx+1.3,Y0+1.4,-.9],qEuler(Math.PI/2,0,0),[.06,1.9,.06],vC(0x2e2a26));vB('vStone',cx+1.3,Y0,.9,1.2,.6,.9,0,stD);}
  {const sx=W/2+2.6;vnBody('vStone',sx,Y0,-2,3.2,3.2,5,0,st,{t:.4});vnCornice('vStone',sx,Y0+3.2,-2,3.2,5,0,st,1);vnHipRoof('vHipCu',sx,Y0+3.2+.58,-2,3.2,5,1.2,0,cu,.6);vnDoor(sx,Y0,.5,0,1.0,2.1,'vStone',st,vC(0x4a2e1c),false);}
- vnFolk(0,11,6,4);}
+ }
 
 // ---------------------------------------------------------------- barracks and drill yard: palisade, two barrack blocks, armoury, watch tower, pells, standard
 function buildVernBarracks(G,o){reseed(7521+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.sand)),st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark));
@@ -107,7 +107,7 @@ function buildVernBarracks(G,o){reseed(7521+(o.v|0));const wood=vC(vPick(VPAL.wo
  vnBannerPole(0,0,1,0,9,vC(0xe07a2a));vB('vStone',0,0,1,1.4,.6,1.4,0,stD);
  for(const x of[-5,5]){vB('vWood',x,0,-4,.5,.45,3.0,0,wood);}vnWaterButt(8,0,-6,.5,1.1);vnWaterButt(-8,0,-6,.5,1.1);vnCrate(8.5,0,8,.9,.2,wood);
  vnLampPost(-7,0,1,3.6);vnLampPost(7,0,1,3.6);
- vnFolk(0,2,9,5);}
+ }
 
 // ---------------------------------------------------------------- the alchemist's compound: walled; house with a dome-topped lab tower, still-house of copper, furnace, herb beds
 function buildVernAlchemist(G,o){reseed(7531+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodRich)),cu=vC(0xffffff),pl=vC(vPick(VPAL.sand));
@@ -140,7 +140,7 @@ function buildVernAlchemist(G,o){reseed(7531+(o.v|0));const st=vC(vPick(VPAL.sto
  {const wx=7,wz=6;vPst('vPostS',wx,0,wz,1.3,1.1,stD);vB('vDarkB',wx,1.1,wz,1.6,.1,1.6,0);for(const s of[-1,1])vPst('vPost',wx+s*1.2,0,wz,.09,2.6,wood);vB('vWood',wx,2.5,wz,2.8,.14,.14,0,wood);vnHipRoof('vHipCu',wx,2.8,wz,2.0,2.0,.9,0,cu,.5);vPst('vRope',wx,1.2,wz,.02,1.3,vC(0xa89878));vnBarrel(wx+.4,1.1,wz+.3,.22,.35,wood);}
  vnDryingRack(-5,0,-CD/2+1.6,0,5);for(let k=0;k<7;k++)vPst('vClayPot',-CW/2+1.2,0,-8+k*1.3,rr(.22,.32),rr(.5,.8),vC(vPick([0x9a5a38,0xb87a4a,0x7a4a30,0x5a7a8a])));
  vnPaving(0,.02,(CD/2-3)/2+2,2.6,CD/2-3,0,st,6);vnLamp(-3.5,3.4,-1,0);
- vnFolk(0,2,4,3);}
+ }
 
 // iron window security grille: nV vertical bars + 2 cross bars seated proud of a recessed window face
 function vnIronBars(x,y,z,ry,w,h,nV,iron){nV=nV||3;const f=loc(x,z,0,.11,ry);

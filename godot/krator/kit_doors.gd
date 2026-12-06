@@ -46,6 +46,47 @@ static func _ensure_meshes() -> void:
 	_handle_mesh.size = Vector3(0.06, 0.16, 1.55)
 
 
+static var _tex_cache: Dictionary = {}
+
+static func _load_pack_tex(fam: String, kind: String) -> Texture2D:
+	var ck := fam + "|" + kind
+	if _tex_cache.has(ck):
+		return _tex_cache[ck] as Texture2D
+	var ext_kind := "rough" if kind == "roughness" else kind
+	var p := ProjectSettings.globalize_path("res://").path_join("../settlements/iziz/tex/%s.%s.webp" % [fam, ext_kind])
+	var t: Texture2D = null
+	if FileAccess.file_exists(p):
+		var img := Image.load_from_file(p)
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			t = ImageTexture.create_from_image(img)
+	_tex_cache[ck] = t
+	return t
+
+
+static func _apply_lib_pbr(m: StandardMaterial3D, lib_id: String, uv_scale := Vector3.ONE, normal_str := 1.0, pack_fam := "woodV") -> void:
+	var alb := KProcMesh.tex(lib_id, "albedo")
+	if alb == null and pack_fam != "":
+		alb = _load_pack_tex(pack_fam, "albedo")
+	if alb != null:
+		m.albedo_texture = alb
+	var nrm := KProcMesh.tex(lib_id, "normal")
+	if nrm == null and pack_fam != "":
+		nrm = _load_pack_tex(pack_fam, "normal")
+	if nrm != null:
+		m.normal_enabled = true
+		m.normal_texture = nrm
+		m.normal_scale = normal_str
+	var rgh := KProcMesh.tex(lib_id, "roughness")
+	if rgh == null and pack_fam != "":
+		rgh = _load_pack_tex(pack_fam, "roughness")
+	if rgh != null:
+		m.roughness_texture = rgh
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.uv1_scale = uv_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+
 static func _door_leaf_material(kit_id: String, style_str: String) -> StandardMaterial3D:
 	var mkey := "%s|%s" % [kit_id, style_str]
 	if _mat_cache.has(mkey):
@@ -53,21 +94,25 @@ static func _door_leaf_material(kit_id: String, style_str: String) -> StandardMa
 	var m := StandardMaterial3D.new()
 	m.resource_name = "kdoor_leaf:" + kit_id
 	if MODERN_LUMEN_KITS.has(kit_id):
-		m.albedo_color = Color(0.28, 0.31, 0.35)
-		m.metallic = 0.48
-		m.roughness = 0.34
+		m.albedo_color = Color(0.76, 0.80, 0.86)
+		m.metallic = 0.52
+		m.roughness = 0.42
+		_apply_lib_pbr(m, "metal.steel.brushed", Vector3(1.0, 1.0, 1.0), 0.75, "cityBronze")
 	elif INDUSTRIAL_METAL_KITS.has(kit_id) or style_str in ["iron", "steel", "blast", "bulkhead", "roller"]:
-		m.albedo_color = Color(0.31, 0.33, 0.32)
-		m.metallic = 0.56
-		m.roughness = 0.46
-	elif kit_id in ["iziz-vernacular", "pylon", "talia", "marr", "voth", "highlands-republican", "eternian"]:
-		m.albedo_color = Color(0.42, 0.28, 0.18)
-		m.metallic = 0.04
-		m.roughness = 0.68
-	else:
-		m.albedo_color = Color(0.46, 0.32, 0.20)
-		m.metallic = 0.02
+		m.albedo_color = Color(0.80, 0.82, 0.80)
+		m.metallic = 0.58
+		m.roughness = 0.54
+		_apply_lib_pbr(m, "metal.door.blast", Vector3(1.0, 1.0, 1.0), 1.0, "cityRust")
+	elif kit_id in ["qiblai", "xanadu", "iziz-vernacular", "pylon", "talia", "marr", "voth", "highlands-republican", "eternian", "yuni", "dilihan", "chichani", "dasri", "shumari", "zeijani"]:
+		m.albedo_color = Color(0.88, 0.78, 0.68) if kit_id in ["qiblai", "xanadu"] else Color(0.82, 0.70, 0.58)
+		m.metallic = 0.03
 		m.roughness = 0.78
+		_apply_lib_pbr(m, "wood.wooden_gate", Vector3(1.0, 1.0, 1.0), 1.05, "woodV")
+	else:
+		m.albedo_color = Color(0.90, 0.82, 0.72)
+		m.metallic = 0.02
+		m.roughness = 0.82
+		_apply_lib_pbr(m, "wood.weathered_brown_planks", Vector3(1.0, 1.0, 1.0), 1.0, "timber")
 	_mat_cache[mkey] = m
 	return m
 
@@ -77,14 +122,16 @@ static func _hardware_material(kit_id: String) -> StandardMaterial3D:
 	if _mat_cache.has(hkey):
 		return _mat_cache[hkey] as StandardMaterial3D
 	var m := StandardMaterial3D.new()
-	if MODERN_LUMEN_KITS.has(kit_id) or kit_id in ["iziz-vernacular", "talia", "marr", "highlands-republican", "eternian", "qiblai"]:
-		m.albedo_color = Color(0.74, 0.58, 0.26)
-		m.metallic = 0.84
-		m.roughness = 0.30
+	if MODERN_LUMEN_KITS.has(kit_id) or kit_id in ["iziz-vernacular", "talia", "marr", "highlands-republican", "eternian", "qiblai", "xanadu"]:
+		m.albedo_color = Color(0.96, 0.86, 0.62)
+		m.metallic = 0.86
+		m.roughness = 0.34
+		_apply_lib_pbr(m, "metal.brass.burnished", Vector3(1.0, 1.0, 1.0), 0.7, "cityBrass")
 	else:
-		m.albedo_color = Color(0.22, 0.21, 0.20)
-		m.metallic = 0.72
-		m.roughness = 0.46
+		m.albedo_color = Color(0.55, 0.53, 0.52)
+		m.metallic = 0.76
+		m.roughness = 0.52
+		_apply_lib_pbr(m, "metal.iron.pitted", Vector3(1.0, 1.0, 1.0), 0.8, "cityRust")
 	_mat_cache[hkey] = m
 	return m
 

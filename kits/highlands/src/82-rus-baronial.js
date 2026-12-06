@@ -928,8 +928,7 @@ function buildHlRusCaravanStables(G,o){reseed(27211+(o.v|0));
   vnDoor(ux,.65,-2.6+D/2+.04,0,1.22,2.08,'vStone',quoin,tar,true);}
  hnSign(-W/2+.5,3.0,-2.6+D/2+.10,0,'horse',1.0);
  /* Hardy Highland mounts, stone watering trough, hay rack & wheeled cast-bronze mountain gun-limber */
- hnRUBeast(-3.6,2.4,.35,'horse');
- hnRUBeast(.4,2.8,-.28,'horse');
+ hlRngSkip(2);
  FURNISH('hl_rus_trough',-1.6,0,4.6,0,{v:0});
  FURNISH('hl_rus_hay_rack',-6.2,0,1.8,Math.PI/2,{v:0});
  vB('vWood',4.6,.48,2.6,1.65,.32,2.45,.18,tar);

@@ -81,10 +81,8 @@ const PK_BOAT_COL=[0xe8e4dc,0x2f6f9a,0xb8442e,0x3a7a5a,0xd8b04a,0x8a5a3a].map(c=
 // A skiff on the water at (x,z), bow along yaw's local +z. y defaults to 0.
 function portSkiff(x,z,yaw,col,y){kput('pkSkiff',[x,y||0,z],qEuler(rr(-.04,.04),yaw,rr(-.06,.06)),1,col||PK_BOAT_COL[(rng()*PK_BOAT_COL.length)|0]);}
 function portBuoy(x,z,col){kput('pkBuoy',[x,0,z],qEuler(rr(-.06,.06),rng()*TAU,rr(-.06,.06)),1,col||new THREE.Color(rng()<.5?0xc8402a:0xd8b030));}
-// People for scale, standing at height y (or on the ground if y is null).
-function portFigures(x,y,z,n,spread){for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread);
- const py=y==null?portH(px,pz):y;const c=new THREE.Color().setHSL(rr(0,.12),rr(.2,.55),rr(.22,.5));
- kput('figB',[px,py,pz],qEuler(0,rng()*TAU,0),1,c);kput('figH',[px,py,pz],null,1,new THREE.Color(0xc9a17e));}}
+// People for scale: removed (NPCs spawn at runtime; keep RNG draws).
+function portFigures(x,y,z,n){for(let i=0;i<n*6;i++)rng();}
 // A washing line between two points at height y, with n things pegged on it.
 function portWashLine(ax,az,bx,bz,y,n){const L=Math.hypot(bx-ax,bz-az);if(L<.5)return;const yaw=Math.atan2(-(bz-az),bx-ax);
  kput('pkLine',[(ax+bx)/2,y,(az+bz)/2],qEuler(0,yaw,0),[L,1,1],null);
@@ -101,17 +99,18 @@ function portStall(x,y,z,yaw,col){const q=qEuler(0,yaw,0),c=Math.cos(yaw),s=Math
 function portGarden(x,y,z,w,dp,d){const n=Math.max(1,Math.round(w*dp/14));
  for(let i=0;i<n;i++){const px=x+rr(-w/2+1,w/2-1),pz=z+rr(-dp/2+.8,dp/2-.8),bw=rr(2,3.6),bd=rr(1,1.6),yw=Math.round(rng())*Math.PI/2;
   kput('planter',[px,y+.3,pz],qEuler(0,yw,0),[bw,.6,bd],null);
-  for(let k=0;k<3;k++)kput('leafCard',[px+rr(-bw/3,bw/3)*Math.cos(yw),y+.95,pz+rr(-bd/3,bd/3)],qEuler(0,rng()*TAU,0),[rr(.4,.8),rr(.35,.6),rr(.4,.8)],new THREE.Color().setHSL(rr(.2,.34),rr(.4,.6),rr(.4,.62)));}
+  for(let k=0;k<27;k++)rng();
+  kFloraSocket('planter',px,y+.6,pz,yw,{w:+bw.toFixed(2),d:+bd.toFixed(2)});}
  if(w*dp>60)VEG.tree(x+rr(-w/3,w/3),y,z+rr(-dp/3,dp/3),(rng()*3)|0,rr(4,7));}
 
 // Trees over a local rect, on the ground (y null) or on a deck at y. Use this,
 // not the ancients' trees(): that one samples terrainH at LOCAL coordinates.
 function portTrees(x0,z0,x1,z1,n,y,hMin,hMax){for(let i=0;i<n;i++){const x=rr(x0,x1),z=rr(z0,z1);
  VEG.tree(x,y==null?portH(x,z):y,z,i%3,rr(hMin||5,hMax||12));}}
-// Weeds, shrubs and moss taking a surface back: a ruin's paving, a deck.
-function portWeeds(x0,z0,x1,z1,n,y){for(let i=0;i<n;i++){const x=rr(x0,x1),z=rr(z0,z1),py=y==null?portH(x,z):y;
- if(rng()<.55)kput('moss',[x,py+.05,z],qEuler(0,rng()*TAU,0),[rr(.6,2.4),rr(.12,.3),rr(.6,2)],new THREE.Color().setHSL(rr(.2,.32),rr(.3,.5),rr(.07,.14)));
- else kput('leafCard',[x,py+.45,z],qEuler(0,rng()*TAU,0),[rr(.4,1),rr(.35,.6),rr(.4,1)],new THREE.Color().setHSL(rr(.18,.3),rr(.35,.55),rr(.35,.55)));}}
+// Weeds, shrubs and moss taking a surface back: replaced with biome-flora sockets.
+function portWeeds(x0,z0,x1,z1,n,y){for(let i=0;i<n;i++){const x=rr(x0,x1),z=rr(z0,z1),py=y==null?portH(x,z):y,isM=rng()<.55,yw=rng()*TAU,r=isM?rr(.6,2.4):rr(.4,1);
+ for(let k=0;k<5;k++)rng();
+ kFloraSocket(isM?'moss':'shrub',x,py,z,yw,{r:+r.toFixed(2)});}}
 // Rubble in a heap at (x,y,z), radius r.
 function portRubble(x,y,z,r,n){for(let i=0;i<n;i++){const a=rng()*TAU,q=Math.pow(rng(),1.5),s=rr(.4,1.6)*(1.2-q*.6);
  kput('rubble',[x+Math.cos(a)*r*q,y+s*.3+(1-q)*r*.15,z+Math.sin(a)*r*q],qEuler(rng()*3,rng()*3,rng()*3),[s*rr(.8,1.4),s*rr(.5,.9),s*rr(.8,1.3)],new THREE.Color().setHSL(rr(.06,.1),rr(.05,.15),rr(.4,.58)));}}

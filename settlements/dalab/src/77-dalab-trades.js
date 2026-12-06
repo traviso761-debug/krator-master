@@ -41,7 +41,7 @@ const DALAB_TRADES = [
   { trade: 'miners', keys: [], gap: 'a mine head (the scrap smithy has no ore of its own)' },
   { trade: 'quarrymen and masons', keys: ['dalab_earthyard'], gap: 'a stone quarry (the earth yard makes only blocks of earth)' },
   { trade: 'granary keepers and millers', keys: ['dalab_granaries', 'dalab_windmill'] },
-  { trade: 'beetle herders', na: 'no beetles: the herders keep lizards on the ranch (DFAUNA)' },
+  { trade: 'beetle herders', na: 'no beetles: the herders keep lizards on the ranch (runtime fauna)' },
   { trade: 'dairymen', keys: [], gap: 'a dairy' },
   { trade: 'swineherds and duck keepers', keys: [], gap: 'a sty and a coop (the ranch keeps lizards only)' },
   { trade: 'mushroom growers', na: 'Dalab has no mushroom farms: the lowland grows grain, orchards and lizards' },

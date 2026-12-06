@@ -74,7 +74,7 @@ def files(scrap=False, qiblai=False, modular=False):
                 if os.path.isfile(xmp):
                     names[xmf] = xmp
     names.update({f: os.path.join(ROOT, 'kits', 'ancients', 'src', f) for f in kxa.ANCIENTS_CORE})
-    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN})
+    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN + (kxa.HOLLOW_VERN if modular else [])})
     names.update({f: os.path.join(ROOT, 'core', 'door', f) for f in kxa.DOOR})   # core/door's records and glass, as the Vernacular bundle carries them
     for f in os.listdir(MATS):   # core/materials (a src/ copy of the same name would win: none today)
         if f[0].isdigit() and f.endswith('.js') and f not in names:
@@ -118,12 +118,15 @@ var XAK_SHARED = {};
 function xakProto(key, v, o) {
   var D = VERN.defs[key]; if (!D) return null; o = o || {};
   KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); KDOOR.clear();
-  var G = new THREE.Group(); G.name = key + '#' + (v | 0); var r0 = REG.length;
-  try { withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }); }); kbake(G);
+  if (typeof FLORA_SOCKETS !== 'undefined') FLORA_SOCKETS.length = 0;
+  var G = new THREE.Group(); G.name = key + '#' + (v | 0); var r0 = REG.length, _xFlora = [];
+  try { withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }); });
+    if (typeof FLORA_SOCKETS !== 'undefined') _xFlora = FLORA_SOCKETS.slice();
+    kbake(G);
     KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.userData.kdef = n; im.name = n;
       im.material = XAK_SHARED[n] || (XAK_SHARED[n] = im.material); im.material.userData.kdef = n; }); }
   catch (e) { XAK_ERRS.push(key + ': ' + String(e && e.stack || e).slice(0, 600)); return null; }
-  finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); }
+  finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); if (typeof FLORA_SOCKETS !== 'undefined') FLORA_SOCKETS.length = 0; }
   /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), each with its
      own lock: a door on a solid body (nothing behind it) comes locked, one onto a hollow body's room unlocked; a host locks and
      unlocks them in its own KDOOR (KDOOR.lock). o.carved: the host cuts every doorway through and stands a room behind it (the
@@ -131,7 +134,7 @@ function xakProto(key, v, o) {
      doors lock and unlock, never all forced open). A host that keeps the leaves as instances can register them in its own KDOOR */
   var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved ? false : !!R.locked, idx: R.idx }; });
   KDOOR.clear();
-  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors });
+  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors, floraSockets: _xFlora });
   return G;
 }
 function xakDims() { var out = {}; VERN.order.forEach(function (k) { var D = VERN.defs[k]; if (!/^xa_/.test(k)) return;

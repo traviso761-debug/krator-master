@@ -13,8 +13,8 @@ defBuilding({key:'tether-line',name:'Camel line',seed:5903,cls:'feature',kind:'c
  tags:{role:'tethering'},note:'a picket line between two hobble posts: three camels tied, a trough',
  build(o){const L=9;for(const s of [-1,1])FURNISH('nomad_hobble_post',s*L/2,0,-2.4,0,{setting:'outdoor'});
   sagRope('rope',[-L/2,1.4,-2.4],[L/2,1.4,-2.4],.25,.022,0xa88a5a,12);
-  ['camel-riding','camel-pack','camel-riding'].forEach((k,i)=>{const x=-3+i*3;place(k,x,.2,PI+(i-1)*.1,{v:i,activity:'WAIT'});
-   sagRope('rope',[x,1.3,-2.4],[x,1.9,-1.3],.2,.012,0xa88a5a,4);});
+  ['riding','pack','riding'].forEach((role,i)=>{const x=-3+i*3;svFaunaSocket('dromedary',x,0,.2,PI+(i-1)*.1,{v:i,role,activity:'WAIT'});
+   sagRope('rope',[x,1.3,-2.4],[x,0.02,-1.3],.2,.012,0xa88a5a,4);});
   FURNISH('nomad_trade_trough',0,0,2.8,0,{setting:'outdoor'});}});
 /* the zariba: a ring of cut thorn brush, a gap at +z closed by a dragged bush. r the radius, n bushes */
 function dhZariba(r,n){const gate=.42;for(let i=0;i<n;i++){const a=i/n*TAU;if(tkNearDoor(a,gate*.5))continue;const x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -33,11 +33,11 @@ function dhReedFence(r){const n=16;for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1
 function dhPen(key,name,seed,herd,o){return defBuilding({key,name,seed,cls:'feature',kind:o.kind,w:o.r*2+2.4,d:o.r*2+2.4,h:o.h||1.6,budget:o.budget||200000,front:{x:0,z:o.r,yaw:0},
  tags:{role:'herding'},note:o.note,
  build(p){o.fence(o.r);if(o.trough!==false)FURNISH('nomad_trade_trough',-o.r*.35,0,-o.r*.6,.4,{setting:'outdoor'});
-  const n=o.n;for(let i=0;i<n;i++){const a=i*2.39996,rad=o.r*.62*Math.sqrt((i+.5)/n);place(herd,Math.cos(a)*rad,Math.sin(a)*rad,rng()*TAU,{v:o.vars[i%o.vars.length],seed:i,mode:i%3===2?'idle':'graze'});}}});}
+  const n=o.n;for(let i=0;i<n;i++){const a=i*2.39996,rad=o.r*.62*Math.sqrt((i+.5)/n);svFaunaSocket(herd,Math.cos(a)*rad,0,Math.sin(a)*rad,rng()*TAU,{v:o.vars[i%o.vars.length],seed:i,mode:i%3===2?'idle':'graze'});}}});}
 dhPen('goat-zariba','Goat zariba',5906,'goat',{r:4.4,n:9,vars:[0,1,1,3,2,1],kind:'goat fold',fence:r=>dhZariba(r,16),note:'the flock penned for the night in a ring of cut thorn brush, a bush dragged across the gap'});
 dhPen('sheep-fold','Sheep fold',5907,'sheep',{r:4.6,n:9,vars:[0,0,1,2],kind:'sheep fold',fence:r=>dhStoneRing(r,1.0),note:'a dry-stone fold for the sheep at a well'});
 dhPen('cattle-zariba','Cattle zariba',5908,'cattle',{r:7,n:5,vars:[1,0,2],kind:'cattle fold',budget:240000,fence:r=>dhZariba(r,24),note:'the cattle penned in a great thorn zariba'});
-dhPen('emu-pen','Emu pen',5909,'emu',{r:4,n:7,vars:[0,0,1],kind:'emu pen',h:1.9,fence:r=>dhReedFence(r),note:'the abyssal nomads\' emus behind a fence of bundled reeds, a trough'});
+dhPen('emu-pen','Emu pen',5909,'marsh-emu',{r:4,n:7,vars:[0,0,1],kind:'emu pen',h:1.9,fence:r=>dhReedFence(r),note:'the abyssal nomads\' emus behind a fence of bundled reeds, a trough'});
 
 /* Milking zariba and shaded jameed-cheese awning for the camp's dairymen (Voth census row) */
 defBuilding({key:'dn_pen_dairy_cheese',name:'Milking pen and cheese awning',seed:5910,cut:true,w:14.5,d:11.5,h:3.8,budget:170000,
@@ -59,6 +59,6 @@ defBuilding({key:'dn_pen_dairy_cheese',name:'Milking pen and cheese awning',seed
   /* left side (-x): milking thorn zariba with goats, sheep and trough */
   W(-3.4,0,0,0,()=>{dhZariba(2.9,12);
    FURNISH('nomad_trade_trough',-.6,0,-1.4,.3,{setting:'outdoor'});
-   place('goat',-.9,.4,1.1,{v:0,seed:1,mode:'idle'});
-   place('goat',.9,-.3,2.4,{v:1,seed:2,mode:'graze'});
-   place('sheep',.2,1.1,-.6,{v:0,seed:3,mode:'idle'});});}});
+   svFaunaSocket('goat',-.9,0,.4,1.1,{v:0,seed:1,mode:'idle'});
+   svFaunaSocket('goat',.9,0,-.3,2.4,{v:1,seed:2,mode:'graze'});
+   svFaunaSocket('sheep',.2,0,1.1,-.6,{v:0,seed:3,mode:'idle'});});}});

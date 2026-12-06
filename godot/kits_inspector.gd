@@ -19,6 +19,7 @@ var kit_ids: Array = []
 var current_kit_id := "iziz-vernacular"
 var current_variant := 0
 var modular_showcase_mode := false
+var modular_seed: int = 0
 var lighting_mode := KitLighting.MODE_AUTO
 var placards_visible := true
 var buildings_visible := true
@@ -64,6 +65,9 @@ var _inspect_pinned := false
 # Extra Kit Inspector UI controls & Kit Browser Drawer
 var kit_summary_lbl: Label = null
 var btn_mod_showcase: Button = null
+var btn_reroll_seed: Button = null
+var btn_copy_seed: Button = null
+var seed_badge_lbl: Label = null
 var mode_btns := {}
 var var_btns := {}
 var drawer_panel: PanelContainer = null
@@ -396,6 +400,20 @@ func _setup_ui() -> void:
 		_load_kit(current_kit_id)
 	)
 	r_kit.add_child(btn_mod_showcase)
+
+	btn_reroll_seed = KratorHostUI._make_btn("Reroll Seed", "Pick a fresh deterministic seed to shuffle modular variants & showcase rows")
+	btn_reroll_seed.add_theme_color_override("font_color", Color(0.76, 0.96, 0.82))
+	btn_reroll_seed.pressed.connect(func(): _reroll_modular_seed())
+	r_kit.add_child(btn_reroll_seed)
+
+	btn_copy_seed = KratorHostUI._make_btn("Copy Seed", "Copy the active modular seed string to the clipboard")
+	btn_copy_seed.add_theme_color_override("font_color", Color(0.84, 0.90, 1.0))
+	btn_copy_seed.pressed.connect(func(): _copy_modular_seed())
+	r_kit.add_child(btn_copy_seed)
+
+	seed_badge_lbl = KratorHostUI._tag_lbl("Seed: 0")
+	seed_badge_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.56))
+	r_kit.add_child(seed_badge_lbl)
 
 	var r_kit2 := HBoxContainer.new()
 	r_kit2.add_theme_constant_override("separation", 4)
@@ -733,6 +751,13 @@ func _load_kit(kit_id: String) -> void:
 		btn_mod_showcase.visible = (mod_cnt > 0)
 		btn_mod_showcase.set_pressed_no_signal(active_mod_mode)
 		btn_mod_showcase.text = ("★ Modular Showcase (%d×6): ON" % mod_cnt) if active_mod_mode else ("★ Modular Showcase (%d×6)" % mod_cnt)
+	if btn_reroll_seed != null:
+		btn_reroll_seed.visible = (mod_cnt > 0)
+	if btn_copy_seed != null:
+		btn_copy_seed.visible = (mod_cnt > 0)
+	if seed_badge_lbl != null:
+		seed_badge_lbl.visible = (mod_cnt > 0)
+		seed_badge_lbl.text = ("Seed: %d" % modular_seed) if modular_seed != 0 else ("Seed: default (v%d)" % current_variant)
 	for vi2 in var_btns:
 		var vb2: Button = var_btns[vi2]
 		vb2.visible = (not active_mod_mode) and (int(vi2) < (6 if mod_cnt > 0 else 2))
@@ -789,6 +814,14 @@ func _load_kit(kit_id: String) -> void:
 					avail_vars.append(cand_v)
 			if avail_vars.is_empty():
 				avail_vars = [0, 1]
+			if modular_seed != 0 and avail_vars.size() > 1:
+				var rng_s := RandomNumberGenerator.new()
+				rng_s.seed = int(abs(modular_seed * 2654435761 + key_m.hash()))
+				for si in range(avail_vars.size() - 1, 0, -1):
+					var sj := rng_s.randi_range(0, si)
+					var tmp_v: Variant = avail_vars[si]
+					avail_vars[si] = avail_vars[sj]
+					avail_vars[sj] = tmp_v
 			for cv in avail_vars:
 				row_items.append({"key": key_m, "v": int(cv)})
 				rw_m += pw_m + lot_gap
@@ -2018,3 +2051,51 @@ func _process(dt: float) -> void:
 				print("WROTE_SHOT " + abs_p)
 			_shot_path = ""
 			get_tree().quit(0)
+
+
+func _active_seed_string() -> String:
+	if modular_showcase_mode:
+		return "%s:showcase (seed=%d)" % [current_kit_id, modular_seed]
+	var near_key := ""
+	if walker != null and not placed_lots.is_empty():
+		var best_d := 1e9
+		for lt: Variant in placed_lots:
+			if lt is Dictionary:
+				var p: Vector3 = (lt as Dictionary).get("pos", Vector3.ZERO)
+				var d := walker.global_position.distance_to(p)
+				if d < best_d:
+					best_d = d
+					near_key = str((lt as Dictionary).get("key", ""))
+	if near_key != "":
+		return "%s:%s#v%d (seed=%d)" % [current_kit_id, near_key, current_variant, modular_seed]
+	return "%s#v%d (seed=%d)" % [current_kit_id, current_variant, modular_seed]
+
+
+func _reroll_modular_seed() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var next_seed := rng.randi_range(10000, 99999)
+	if next_seed == modular_seed:
+		next_seed = 10000 + ((next_seed + 7919) % 90000)
+	modular_seed = next_seed
+	if not modular_showcase_mode:
+		var next_v := modular_seed % 6
+		if next_v == current_variant:
+			next_v = (current_variant + 1) % 6
+		current_variant = next_v
+	_load_kit(current_kit_id)
+
+
+func _copy_modular_seed() -> void:
+	var txt := _active_seed_string()
+	DisplayServer.clipboard_set(txt)
+	if btn_copy_seed != null:
+		btn_copy_seed.text = "Copied!"
+	if seed_badge_lbl != null:
+		seed_badge_lbl.text = "Copied seed: " + txt
+	get_tree().create_timer(1.8).timeout.connect(func():
+		if is_instance_valid(btn_copy_seed):
+			btn_copy_seed.text = "Copy Seed"
+		if is_instance_valid(seed_badge_lbl):
+			seed_badge_lbl.text = ("Seed: %d" % modular_seed) if modular_seed != 0 else ("Seed: default (v%d)" % current_variant)
+	)
