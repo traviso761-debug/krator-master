@@ -927,6 +927,21 @@ static func _is_cflit_qbon(rec: Dictionary) -> bool:
 	return false
 
 
+static func _is_true_heir(rec: Dictionary) -> bool:
+	if float(rec.get("skin_metallic", 0.0)) > 0.05:
+		return true
+	var tid := String(rec.get("tier", "")).to_lower()
+	if tid.contains("heir") or tid == "hero_warden_elder_of_sanctum" or tid == "hero_restorer_archon_of_veil":
+		return true
+	var arm: Variant = rec.get("armour", {})
+	if arm is Dictionary:
+		for v in (arm as Dictionary).values():
+			var s := String(v).to_lower()
+			if s.begins_with("stf_") or s.begins_with("s3j01_") or s.contains("_heir_") or s.contains("hero_warden_elder") or s.contains("hero_restorer_archon") or s.contains("silver_cuirass") or s.contains("archon_lorica"):
+				return true
+	return false
+
+
 func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
 	if mat == null:
 		return null
@@ -982,8 +997,18 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 	if role == "skin":
 		var sk = _pattern_colours(rec)["skin"] if not _pattern_of(rec).is_empty() else (rec.get("skin") if rec.get("skin") != null else "#d6ad8f")
 		m2.albedo_color = _lin(sk, float(gain.get("skin", 1.0)))
+		if _is_true_heir(rec):
+			var sm := float(rec.get("skin_metallic", 0.78))
+			m2.metallic = clampf(sm if sm > 0.05 else 0.78, 0.55, 0.92)
+			m2.roughness = 0.28
+			m2.clearcoat_enabled = true
+			m2.clearcoat = 0.30
+			m2.clearcoat_roughness = 0.22
 	elif role == "hair":
 		m2.albedo_color = _lin(rec.get("hair_color") if rec.get("hair_color") != null else "#4a3424", float(gain.get("hair", 1.0)))
+		if _is_true_heir(rec):
+			m2.metallic = 0.55
+			m2.roughness = 0.32
 	elif role == "coat":                 # a therian's head (tools/heads.py): its shades times the coat's colour
 		m2.albedo_color = _lin(rec.get("hair_color") if rec.get("hair_color") != null else "#4a3424", float(gain.get("coat", gain.get("hair", 1.0))))
 	else:

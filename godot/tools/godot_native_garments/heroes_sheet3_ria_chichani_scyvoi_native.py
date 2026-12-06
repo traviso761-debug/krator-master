@@ -751,8 +751,8 @@ def main() -> None:
             "tier_id": "hero_heir_julian_01",
             "share": 0.0,
             "label": "Heir Julian · Masked Eternal State Court Heir (Named NPC · #01)",
-            "male": _rec("s3j01_m", "important_npc", {"asian": 0.55, "caucasian": 0.45}, "#c29678", "#181616", "#3d2e20", None, None, {"weight": 0.50, "muscle": 0.54}, {"R": "s3_heir_julian_shamshir"}),
-            "female": _rec("s3j01_f", "important_npc", {"asian": 0.55, "caucasian": 0.45}, "#c29678", "#181616", "#3d2e20", None, None, {"weight": 0.48, "muscle": 0.50}, {"R": "s3_heir_julian_shamshir"}),
+            "male": _rec("s3j01_m", "important_npc", {"asian": 0.55, "caucasian": 0.45}, "#dbb65c", "#181616", "#3d2e20", None, None, {"weight": 0.50, "muscle": 0.54}, {"R": "s3_heir_julian_shamshir"}),
+            "female": _rec("s3j01_f", "important_npc", {"asian": 0.55, "caucasian": 0.45}, "#dbb65c", "#181616", "#3d2e20", None, None, {"weight": 0.48, "muscle": 0.50}, {"R": "s3_heir_julian_shamshir"}),
         },
         {
             "people_id": "upper_ria",

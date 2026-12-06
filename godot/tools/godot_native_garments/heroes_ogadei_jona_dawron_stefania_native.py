@@ -2927,7 +2927,8 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
             "ao": np.full((sh_h, W), 0.92, np.float32),
         }
 
-    # --- 1. HEAD (`stf_{s}_silver_bob_corruption`, `covers_hair=True, covers_face=False`): Sleek silver bob + bronze-gold locks + jaw corruption ---
+    # --- 1. HEAD (`stf_{s}_silver_bob_corruption`, `covers_hair=False, covers_face=False`):
+    # Real sculpted MPFB silver bob (`hair_cm_01_sleek_straight_shoulder`) + delicate bronze-gold wrapped front sidelocks & subtle jaw corruption!
     a, b, up, bk, left, _, f_eyes, f_brow, f_crown, _ = head_landmarks_exact()
     a_s = np.array([0.0, float(a[1]), float(a[2])], dtype=np.float64)
     b_s = np.array([0.0, float(b[1]), float(b[2])], dtype=np.float64)
@@ -2936,67 +2937,24 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
     fwd = np.array([0.0, -1.0, 0.0], dtype=np.float64)
     rgt = np.array([1.0, 0.0, 0.0], dtype=np.float64)
 
-    R_bob, C_bob = 13, 33
-    angs_bob = np.linspace(-0.68 * math.pi, 0.68 * math.pi, C_bob)
-    Q_bob = np.zeros((R_bob, C_bob, 3), dtype=np.float64)
-    c_cr = a_s + up_u * (0.58 * h_ab)
-    for ri in range(R_bob):
-        vf = ri / float(R_bob - 1)
-        for cj, az_b in enumerate(angs_bob):
-            d_b = -fwd * math.cos(az_b) + rgt * math.sin(az_b)
-            if vf < 0.45:
-                pol = (vf / 0.45) * (0.50 * math.pi)
-                Q_bob[ri, cj] = c_cr + up_u * (math.cos(pol) * 0.118) + d_b * (math.sin(pol) * 0.116)
-            else:
-                drop_t = (vf - 0.45) / 0.55
-                flare = 0.114 + 0.018 * (drop_t ** 1.1)
-                Q_bob[ri, cj] = c_cr - up_u * (drop_t * 0.145) + d_b * flare
-
-    bob_pt = pf.solidify_plate_grid(f"{px}_silver_bob", Q_bob, p_silver_hair, ref_origin=c_cr, thick=0.0065, rim_lip=0.0022, rigid_joint="Head", no_conform=True)
-    bob_pt.paint = p_silver_hair
-
     def _bob_hair_pbr(sh_h: int, W: int) -> Dict[str, Any]:
         v = np.linspace(0.0, 1.0, sh_h, dtype=np.float32)[:, None]
         u = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
         strands = 0.5 + 0.5 * np.sin(u * 190.0 + 0.3 * np.sin(v * 14.0))
-        c_hi = lin_c("#c4ccd8")
-        c_lo = lin_c("#86909e")
+        c_hi = lin_c("#dce4ee")
+        c_lo = lin_c("#98a2b2")
         alb = c_lo[None, None, :] * (1.0 - strands[..., None] * 0.68) + c_hi[None, None, :] * (strands[..., None] * 0.68)
-        return {"albedo_lin": alb, "roughness": np.full((sh_h, W), 0.38, np.float32), "metallic": np.full((sh_h, W), 0.08, np.float32), "height": (0.35 + 0.46 * strands).astype(np.float32), "ao": np.full((sh_h, W), 0.94, np.float32)}
+        return {"albedo_lin": alb, "roughness": np.full((sh_h, W), 0.30, np.float32), "metallic": np.full((sh_h, W), 0.42, np.float32), "height": (0.35 + 0.46 * strands).astype(np.float32), "ao": np.full((sh_h, W), 0.94, np.float32)}
 
-    bob_pt.custom_pbr_fn = _bob_hair_pbr
-    h_parts: List[Part] = [bob_pt]
+    h_parts: List[Part] = []
 
-    for sgn_l, tag_l in ((-1.0, "R"), (1.0, "L")):
-        part_top = a_s + up_u * (1.00 * h_ab) + rgt * (sgn_l * 0.012) + fwd * 0.072
-        part_mid = a_s + up_u * (0.86 * h_ab) + rgt * (sgn_l * 0.054) + fwd * 0.076
-        lk_top = a_s + up_u * (0.64 * h_ab) + rgt * (sgn_l * 0.084) + fwd * 0.052
-        bang_pt = ribbon_strip(
-            f"{px}_parted_bang_{tag_l}",
-            [part_top, part_mid, lk_top],
-            [0.026, 0.032, 0.028],
-            (fwd + rgt * (sgn_l * 0.55)),
-            p_silver_hair,
-            rigid_joint="Head",
-            thick=0.0055,
-        )
-        bang_pt.custom_pbr_fn = _bob_hair_pbr
-        h_parts.append(bang_pt)
-        lk_mid = a_s + up_u * (0.14 * h_ab) + rgt * (sgn_l * 0.080) + fwd * 0.056
-        lk_bot = a_s - up_u * (0.28 * h_ab) + rgt * (sgn_l * 0.072) + fwd * 0.062
-        sl_pt = lib.capped_tube(f"{px}_sidelock_{tag_l}", [lk_top, lk_mid], 0.0155, 0.014, p_silver_hair, n=10, rigid_joint="Head")
-        sl_pt.custom_pbr_fn = _bob_hair_pbr
-        h_parts.append(sl_pt)
-        wr_pt = lib.capped_tube(f"{px}_lock_wrap_{tag_l}", [lk_mid + up_u * 0.01, lk_bot], 0.0160, 0.0140, p_bronze_wrap, n=10, rigid_joint="Head")
-        wr_pt.custom_pbr_fn = _bronze_cord_wrap_pbr
-        h_parts.append(wr_pt)
-
-    for kc, (dx_c, dy_c, dz_c) in enumerate(((0.054, -0.055, -0.14), (0.064, -0.042, -0.06), (0.058, -0.068, -0.02))):
+    # Subtle obsidian Valley corruption veins creeping up the left jawline (her real sculpted silver bob frames the face cleanly!)
+    for kc, (dx_c, dy_c, dz_c) in enumerate(((0.052, -0.052, -0.10), (0.060, -0.040, -0.04), (0.056, -0.062, 0.01))):
         p_c0 = a_s + np.array([dx_c, dy_c, dz_c * h_ab])
-        p_c1 = p_c0 + np.array([0.008, -0.008, 0.050])
-        h_parts.append(lib.capped_tube(f"{px}_jaw_corrupt_{kc}", [p_c0, p_c1], 0.0115, 0.0025, p_obs_void, n=6, rigid_joint="Head"))
+        p_c1 = p_c0 + np.array([0.006, -0.006, 0.036])
+        h_parts.append(lib.capped_tube(f"{px}_jaw_corrupt_{kc}", [p_c0, p_c1], 0.0070, 0.0018, p_obs_void, n=6, rigid_joint="Head"))
 
-    items.append(compile_hero_piece(cid, f"{px}_silver_bob_corruption", "True-Heir Silver Bob, Bronze-Gold Wrapped Locks & Valley Jaw Corruption", "head", h_parts, covers_hair=True, covers_face=False))
+    items.append(compile_hero_piece(cid, f"{px}_silver_bob_corruption", "True-Heir Valley Jaw Corruption", "head", h_parts, covers_hair=False, covers_face=False))
 
     # --- 2. TORSO (`stf_{s}_true_heir_haori_kozane`): Midnight-teal Imperial-gold-bordered haori over amber kosode + kozane plackart + saffron obi ---
     z_ha_top = core.TOP - 0.012
@@ -3008,15 +2966,15 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
     for side_nm in (L, R):
         aj, ej, hj = J(side_nm + "Arm"), J(side_nm + "ForeArm"), J(side_nm + "Hand")
         h_slv = limb_tube(
-            f"{px}_haori_slv_{side_nm[0]}", None, None, 0.032, p_teal,
-            n=24, rows=10, ease_end=0.036, start_back=0.052,
-            path=[aj, aj + (ej - aj) * 1.02], bvh=core.BVH_A, rmax=0.155, role="sleeve", side=side_nm[0], wide=True,
+            f"{px}_haori_slv_{side_nm[0]}", None, None, 0.024, p_teal,
+            n=24, rows=10, ease_end=0.028, start_back=0.048,
+            path=[aj, aj + (ej - aj) * 1.00], bvh=core.BVH_A, rmax=0.125, role="sleeve", side=side_nm[0], wide=True,
         )
         for ri in range(2, 8):
             c_r = h_slv.P[ri].mean(axis=0)
-            billow = 1.0 + 0.18 * math.sin(math.pi * (ri - 1) / 7.0)
+            billow = 1.0 + 0.07 * math.sin(math.pi * (ri - 1) / 7.0)
             h_slv.P[ri] = c_r[None, :] + (h_slv.P[ri] - c_r[None, :]) * billow
-            h_slv.P[ri, :, 2] -= 0.014 * math.sin(math.pi * (ri - 1) / 7.0)
+            h_slv.P[ri, :, 2] -= 0.008 * math.sin(math.pi * (ri - 1) / 7.0)
         slvs.append(h_slv)
         if side_nm == R:
             slvs.append(limb_tube(f"{px}_olive_slv_R", None, None, 0.0130, p_olive, n=22, rows=10, ease_end=0.0076, start_back=0.045, path=[aj + (ej - aj) * 0.55, ej, ej + (hj - ej) * 0.85], bvh=core.BVH_A, rmax=0.115, role="sleeve", side="R"))
@@ -3141,28 +3099,22 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
             "normal_strength": 4.2,
         }
 
-    corrupt_fa = limb_tube(f"{px}_obsidian_forearm_L", None, None, 0.0165, p_obs_void, n=24, rows=12, ease_end=0.0130, path=[ej_l + (hj_l - ej_l) * 0.02, hj_l], bvh=core.BVH_A, role="sleeve", side="L")
+    corrupt_fa = limb_tube(f"{px}_obsidian_forearm_L", None, None, 0.0135, p_obs_void, n=24, rows=12, ease_end=0.0105, path=[ej_l + (hj_l - ej_l) * 0.00, hj_l], bvh=core.BVH_A, role="sleeve", side="L")
     corrupt_fa.custom_pbr_fn = _obsidian_claw_pbr
     glv_pts.append(corrupt_fa)
 
-    # 11 Dramatic Upward-Swept Jagged Obsidian Crystal Shards along outer/dorsal LeftForeArm (0 torso clipping in A-pose or Idle!)
+    # 6 Sleek, Low-Profile Backward-Swept Dorsal Obsidian Crystal Ridges hugging outer LeftForeArm (refined silhouette!)
     ax_l = hj_l - ej_l
     shard_specs = (
-        (1, 0.55, 0.056, 0.24),
-        (2, 0.15, 0.048, 0.20),
-        (2, 0.85, 0.052, 0.22),
-        (3, 0.45, 0.054, 0.22),
-        (4, 0.10, 0.046, 0.18),
-        (5, 0.65, 0.050, 0.20),
-        (6, 0.35, 0.046, 0.18),
-        (7, 0.80, 0.044, 0.18),
-        (8, 0.25, 0.040, 0.16),
-        (9, 0.60, 0.036, 0.14),
-        (10, 0.40, 0.030, 0.12),
+        (1, 0.50, 0.030, 0.24),
+        (3, 0.25, 0.028, 0.22),
+        (4, 0.72, 0.026, 0.20),
+        (6, 0.40, 0.024, 0.18),
+        (8, 0.65, 0.020, 0.16),
+        (9, 0.35, 0.016, 0.14),
     )
     for ks, (r_idx, y_bias, out_len, back_sweep) in enumerate(shard_specs):
         c_row = corrupt_fa.P[r_idx].mean(axis=0)
-        # Strictly outer-dorsal/extensor directions (`+X` outer forearm, `+Z` dorsal, variable `y_bias`) so shards NEVER point medial toward ribs!
         out_hint = np.array([0.78, -0.25 + 0.65 * y_bias, 0.68], dtype=np.float64)
         out_hint /= np.linalg.norm(out_hint)
         best_j = int(np.argmax((corrupt_fa.P[r_idx] - c_row[None, :]) @ out_hint))
@@ -3170,9 +3122,9 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
         d_sh = v_surf - c_row
         d_sh /= max(float(np.linalg.norm(d_sh)), 1e-6)
         sp_root = v_surf - d_sh * 0.006
-        sp_mid = v_surf + d_sh * (0.52 * out_len) - ax_l * (0.45 * back_sweep)
+        sp_mid = v_surf + d_sh * (0.50 * out_len) - ax_l * (0.48 * back_sweep)
         sp_tip = v_surf + d_sh * out_len - ax_l * back_sweep
-        shard = lib.capped_tube(f"{px}_obs_shard_{ks}", [sp_root, sp_mid, sp_tip], 0.0155, 0.0018, p_obs_void, n=6, rigid_joint="LeftForeArm")
+        shard = lib.capped_tube(f"{px}_obs_shard_{ks}", [sp_root, sp_mid, sp_tip], 0.0115, 0.0020, p_obs_void, n=6, rigid_joint="LeftForeArm")
         shard.is_arm = True
         shard.custom_pbr_fn = _obsidian_claw_pbr
         glv_pts.append(shard)
@@ -3209,8 +3161,8 @@ def build_stefania_for_sex(s: str) -> List[Dict[str, Any]]:
         tip_u = tip_dir / max(float(np.linalg.norm(tip_dir)), 1e-6)
         root_pt = p1 - 0.36 * (p2 - p1)
         mid12 = 0.5 * (p1 + p2)
-        tip1 = p3 + tip_u * 0.022 - y_ax * 0.004
-        talon_tip = p3 + tip_u * 0.048 - y_ax * 0.018
+        tip1 = p3 + tip_u * 0.012 - y_ax * 0.003
+        talon_tip = p3 + tip_u * 0.024 - y_ax * 0.010
         f_pts = [root_pt, p1, mid12, p2, p3, tip1, talon_tip]
         f_rads = [r_base * 1.24, r_base * 1.12, r_base * 1.04, r_base * 0.96, r_base * 0.86, r_base * 0.54, 0.0012]
         f_joints = ["LeftHand", f"LeftHand{fg}1", f"LeftHand{fg}1", f"LeftHand{fg}2", f"LeftHand{fg}3", f"LeftHand{fg}3", f"LeftHand{fg}3"]
