@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 79,
-  "totalPieces": 3181,
+  "kitCount": 80,
+  "totalPieces": 3192,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -5593,7 +5593,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 83,
+      "pieceCount": 87,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -5676,6 +5676,10 @@
         "lk-statue-paradox",
         "lk-statue-tesseract",
         "lk-statue-chorus",
+        "gl-well",
+        "gl-tank",
+        "gl-pans",
+        "gl-saltstore",
         "lk-planter-helix",
         "lk-shrubbery-coil",
         "lk-planter-urn"
@@ -6695,6 +6699,56 @@
             "statue",
             "religious",
             "civic"
+          ]
+        },
+        "gl-well": {
+          "name": "Brick well",
+          "w": 6.5,
+          "d": 6.5,
+          "h": 5.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "gl-tank": {
+          "name": "The great tank",
+          "w": 22.0,
+          "d": 17.0,
+          "h": 6.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "infrastructure"
+          ]
+        },
+        "gl-pans": {
+          "name": "Salt evaporating pans",
+          "w": 30.0,
+          "d": 30.0,
+          "h": 2.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "gl-saltstore": {
+          "name": "Salt store",
+          "w": 16.0,
+          "d": 13.0,
+          "h": 9.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "infrastructure"
           ]
         },
         "lk-planter-helix": {
@@ -12625,11 +12679,118 @@
           "w": 46.42,
           "d": 48.23,
           "h": 21.03,
+          "variants": 3,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "warden-cliff": {
+      "id": "warden-cliff",
+      "name": "Warden Tribe South-Rim Cliff-Town & Chaitya",
+      "culture": "kimr",
+      "lineage": "core_engine",
+      "pack": "warden-cliff",
+      "defaultDoorH": 2.1,
+      "access": "ground",
+      "pieceCount": 7,
+      "tradeCount": 0,
+      "order": [
+        "wd-octagon",
+        "wd-chaitya",
+        "wd-alcove",
+        "wd-kiva",
+        "wd-gallery",
+        "wd-bridge",
+        "wd-hoist"
+      ],
+      "pieces": {
+        "wd-octagon": {
+          "name": "Warden: an eight-sided covered platform",
+          "w": 13.6,
+          "d": 15.61,
+          "h": 11.5,
+          "variants": 4,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "civic"
+          ]
+        },
+        "wd-chaitya": {
+          "name": "Warden: a rock-cut chaitya portal and its hall",
+          "w": 24.4,
+          "d": 12.4,
+          "h": 18.3,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "wd-alcove": {
+          "name": "Warden: stacked cliff rooms under an overhang",
+          "w": 32.0,
+          "d": 21.2,
+          "h": 19.8,
           "variants": 2,
           "family": "misc",
           "wealth": "middle",
           "types": [
             "dwelling-multi"
+          ]
+        },
+        "wd-kiva": {
+          "name": "Warden: a cliff kiva (the Hall's round kiva)",
+          "w": 21.8,
+          "d": 21.35,
+          "h": 10.7,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "religious"
+          ]
+        },
+        "wd-gallery": {
+          "name": "Warden: a stilt gallery along the riser",
+          "w": 26.4,
+          "d": 7.3,
+          "h": 15.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "wd-bridge": {
+          "name": "Warden: a plank suspension bridge",
+          "w": 48.8,
+          "d": 4.6,
+          "h": 7.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "wd-hoist": {
+          "name": "Warden: a counterweight basket-hoist",
+          "w": 10.4,
+          "d": 11.3,
+          "h": 21.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
           ]
         }
       },

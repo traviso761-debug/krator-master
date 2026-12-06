@@ -52,6 +52,23 @@ kit.json `"interiorSets"`). Still in `extra/`: `88i-xa-timber-yard.js`, `88j-xa-
 | `src/88l-xa-mine-works.js` | the mines' works (2026-11-23, `settlements/xanadu/WORKS-PLAN.md` W1; `settlements/xanadu-works` takes it with 88g, whose helpers it uses): `xa_stamp_mill` (24 x 22: the ore bins on the bank, v 0 two batteries of five stamps, v 1 one in a rubble mill house, the cam shaft to the overshot wheel and its flume, the copper-plated tables, the launder, tailings, the amalgam room) and `xa_sorting_shed` (30 x 11: open-sided on posts, the sorting benches with the potch broken for colour, the strong room at its east end, the potch heaps; v 1 an earth back wall). Seeds 34851-34862 |
 | `src/88k-xa-landing.js` | the two pieces every lake town wants (2026-11-23, `settlements/xanadu-lake/PLAN.md` section 5, step L0; `settlements/xanadu-lake` takes it): `xa_ghat` (the landing stair: a paved landing at local y 0, the lake at local y -1.2, the broad stair running down into the water, stepped kerb walls, washing slabs, mooring posts, a lamp chorten; v 1 a chhatri on the landing; the wet steps `stone.cut` darkened until `stone.ghat.wet` lands, PROMPTS-NEEDED section 59), `xa_governor` (the governor's house: a two-storey house at the back of a walled forecourt, the audience portico, the gate, the office wing, the Sultan's flag; v 1 earth-washed); the ruins (step L1, Ōlḍ-Thalaba): `xa_ruin_s`, `xa_ruin_m`, `xa_ruin_l` (a house stripped of its roof and timber, the size of the small, middling and large houses; four breaks) and `xa_serai_ruin` (the empty caravan market, 40 m), each wall section and heap seated on the ground the record gives (`o.ground`), for core/ruins' watch; step L2: `xa_net_loft` (the net-makers' loft, its nets hung from the rail, drying frames before it; v 1 three frames) and `xa_orchard_plot` (a 30 x 24 plot of trees in rows on a bench: v 0 cacao under shade trees, v 1 pollarded mulberry, v 2 fruit: the orchard plot `89-xa-trades.js` names as a gap). Seeds 34801-34899 |
 
+**More houses, the village's sacred pieces, the garden's pieces** (2026-12-05, opt-in in `extra/`): the kit's own sheet takes
+them (`build.py` `OPTIN`, with views over them in `targets/sheet/91v-xasheet-views.js`); `XAK` and every other page that takes the
+kit do not until the ride-along rebuild moves them into `src/` and `xanadu.py` FILES (a world wanting them first lists them in its
+kit.json `"external"`). `tests/test-footprints.js` seals and measures them with the kit's other `extra/88*` pieces. Each file's
+header says what every variant is. Seeds 35001-35199. **Canon (owner, 2026-12-05):** the Buddhist-style sacred pieces are
+Xanadu's own: the great chorten (`xa_stupa`), the prayer-wheel house (`xa_wheel_house`) and the village temple (`xa_lhakhang`)
+stand in its villages beside the wayside shrine and the temple.
+
+| File | Defs |
+|---|---|
+| `extra/88m-xa-homes-shrines.js` | `xa_poor_d` (One-room house: one earth room, its yard), `xa_mid_d` (Roof-court house: the upper storey on the back half, the family's court on the front half of the roof, a rabsel onto it, the kitchen yard), `xa_rich_d` (Haveli: four ranges round a closed court on a plinth, the gate iwan, jharokhas, corner chhatris, a gilt pavilion; electric), `xa_lhakhang` (Village temple: a hall with the red sanctum, between the Wayside shrine and the Temple), `xa_stupa` (Great chorten on its kora terrace), `xa_wheel_house` (Prayer-wheel house) |
+| `extra/88n-xa-garden-pieces.js` | family Garden tiles, on the 8 m grid: `xa_garden_walk` (straight, crossing, turning), `xa_garden_beds` (raised beds sown with kits/crops' crops that fit the Vale: their ids in the volume's note and `G.userData.crops`), `xa_planters` (pots of whorl olive, troughs of the Vale's shrubs, the chabutra round a Persian ironwood), `xa_garden_gate` (a through iwan on the garden wall's line, 8 x 4), `xa_screen_wall` (jali, lamp niches, a fountain wall; `o.len`), `xa_baradari` (the twelve-door pavilion), `xa_stepped_tank` (a raised kund) |
+
+The plants are the Vale biome's species through `xaPlant` where a page loads the biome (the sheet does not: the kit's own shapes
+stand in there), and the crops of the beds are kits/crops records (`CROPS.forBiome('xanadu')`), drawn as the kit's small leaf and
+flower shapes, since no crop has a model.
+
 **Hollow walls and interiors** (2026-11-09). The kit's interior set is `kits/interiors/sets/xanadu.js` (one item per def:
 the dwellings, trades, farms, sacred buildings, guilds, military, baths, the Turkish and Andean houses; the open pieces
 skipped with their reasons). Its pages (`settlements/xanadu`: the sheet and Erewhon) take it with `?interiors=1`

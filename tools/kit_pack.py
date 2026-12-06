@@ -347,6 +347,8 @@ def _seal_core_engine(spec):
 
     for rf in spec.get('resources', ()):
         fs[rf] = os.path.join(ROOT, 'kits', 'resources', 'src', rf)
+    for ef in spec.get('extra_src', ()):
+        fs[os.path.basename(ef)] = os.path.join(ROOT, *ef.split('/'))
 
     ordered = [fs[k] for k in sorted(fs)]
     sources = [rel(p) for p in ordered]
@@ -423,6 +425,7 @@ def _seal_core_engine(spec):
         '    finally { if (typeof PLACE_DRY !== "undefined") PLACE_DRY = d0; }' + NL +
         '  };' + NL +
         '}' + NL +
+        'var _VMAP = ' + json.dumps(spec.get('variant_counts') or {}, sort_keys=True) + ';' + NL +
         'function _ceDims() {' + NL +
         '  var out = {};' + NL +
         '  if (typeof DEFS !== "undefined" && DEFS) {' + NL +
@@ -433,7 +436,7 @@ def _seal_core_engine(spec):
         '      var h = +(d.h == null ? (d.size && d.size[1]) || 6 : d.h);' + NL +
         '      out[k] = { w: w, d: dp, h: h, name: d.name || d.label || k, family: d.family || d.cat || d.row || "misc",' + NL +
         '        types: [].concat(d.types || (d.tags && d.tags.types) || (d.tags && d.tags.type) || []), wealth: d.wealth != null ? d.wealth : (d.tags && d.tags.wealth != null ? d.tags.wealth : 0.5),' + NL +
-        '        variants: d.variants || d.alts || 2 };' + NL +
+        '        variants: _VMAP[k] || d.variants || d.alts || 2 };' + NL +
         '    });' + NL +
         '    if (typeof _TN_DRESS_PROTOS !== "undefined") {' + NL +
         '      Object.keys(_TN_DRESS_PROTOS).forEach(function (dk) {' + NL +
@@ -1435,7 +1438,8 @@ KITS = [
     {'id': 'desert-nomads', 'name': 'Deep-Desert Nomads', 'culture': 'desert-nomad', 'lineage': 'core_engine',
      'dir': 'kits/desert-nomads', 'pack': 'desert-nomads', 'trades_dir': 'kits/desert-nomads', 'fauna': ['livestock', 'farm', 'abyss'], 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'lizardmen', 'name': 'Guari / Lizardmen Fen & Mound', 'culture': 'lizardmen', 'lineage': 'core_engine',
-     'dir': 'kits/lizardmen', 'pack': 'lizardmen', 'trades_dir': 'kits/lizardmen', 'fauna': ['abyss', 'hyperjungle', 'wild'], 'defaultDoorH': 2.4, 'access': 'ground'},
+     'dir': 'kits/lizardmen', 'pack': 'lizardmen', 'trades_dir': 'kits/lizardmen', 'fauna': ['abyss', 'hyperjungle', 'wild'],
+     'extra_src': ('settlements/gila/src/66-gl-works.js',), 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'yeti', 'name': 'Yeti / Highland Thermal & Stone', 'culture': 'yeti', 'lineage': 'core_engine',
      'dir': 'kits/yeti', 'pack': 'yeti', 'trades_dir': 'kits/yeti', 'needs_covered': True, 'defaultDoorH': 3.2, 'access': 'ground'},
     {'id': 'tents', 'name': 'Universal Expedition, Mercenary & Outlaw Tents', 'culture': 'camp', 'lineage': 'core_engine',
@@ -1451,7 +1455,10 @@ KITS = [
     {'id': 'hayrant', 'name': 'Hayrant Tufa-Masonry & Gavit', 'culture': 'hayrant', 'lineage': 'core_engine',
      'dir': 'kits/hayrant', 'pack': 'hayrant', 'trades_dir': 'kits/hayrant', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'kimr', 'name': 'Kimr Labyrinth Cliff-Pueblo', 'culture': 'kimr', 'lineage': 'core_engine',
-     'dir': 'kits/kimr', 'pack': 'coyote', 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.2, 'access': 'ground'},
+     'dir': 'kits/kimr', 'pack': 'coyote', 'variant_counts': {'km-house': 3}, 'no_void_synth': True, 'archway_only_doors': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.2, 'access': 'ground'},
+    {'id': 'warden-cliff', 'name': 'Warden Tribe South-Rim Cliff-Town & Chaitya', 'culture': 'kimr', 'lineage': 'core_engine',
+     'dir': 'kits/warden-cliff', 'pack': 'warden-cliff', 'extra_src': ('kits/kimr/src/45-km-kiva.js',),
+     'variant_counts': {'wd-octagon': 4}, 'no_void_synth': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'kulanewa', 'name': 'Kulanewa Coral-Lime & Outrigger', 'culture': 'kulanewa', 'lineage': 'core_engine',
      'dir': 'kits/kulanewa', 'pack': 'kulanewa', 'trades_dir': 'kits/kulanewa', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'pile'},
     {'id': 'molu-che', 'name': 'Molu-Che Timber Ruka & Palisade', 'culture': 'molu_che', 'lineage': 'core_engine',
@@ -2343,6 +2350,42 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
   const enclosed = !isNonBuilding && fh >= 1.9 && fw >= 1.6 && fd >= 1.6 && wallArea >= 3.5 && roofArea >= 1.6;
   const defaultDoorH = (pInfo && pInfo.doorH) || (kitMeta && kitMeta.defaultDoorH) || 2.2;
 
+  const wallAreaAtDoor = (dx, dy, dz, yaw, w, h) => {
+    const nx = Math.sin(yaw), nz = Math.cos(yaw);
+    const ux = Math.cos(yaw), uz = -Math.sin(yaw);
+    const minTopY = dy + Math.min(1.42, h * 0.65);
+    const maxU = w * 0.5 + 0.95;
+    let nearWall = 0;
+    for (const pi of partInfos) {
+      if (pi.mud.nonStructural || pi.mud.glass) continue;
+      const pos = pi.pt.geo.attributes.position;
+      const idx = pi.pt.geo.index ? pi.pt.geo.index.array : null;
+      if (!pos) continue;
+      const pa = pos.array;
+      const nTri = idx ? Math.floor(idx.length / 3) : Math.floor(pos.count / 3);
+      for (let ti = 0; ti < nTri; ti++) {
+        const i0 = (idx ? idx[ti * 3] : ti * 3) * 3;
+        const i1 = (idx ? idx[ti * 3 + 1] : ti * 3 + 1) * 3;
+        const i2 = (idx ? idx[ti * 3 + 2] : ti * 3 + 2) * 3;
+        const ay = pa[i0 + 1], by = pa[i1 + 1], cy = pa[i2 + 1];
+        if (Math.max(ay, by, cy) < minTopY || Math.min(ay, by, cy) > dy + h + 0.35) continue;
+        const ax = pa[i0], az = pa[i0 + 2], bx = pa[i1], bz = pa[i1 + 2], cx = pa[i2], cz = pa[i2 + 2];
+        const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3;
+        if (Math.abs((mx - dx) * nx + (mz - dz) * nz) > 0.58) continue;
+        if (Math.abs((mx - dx) * ux + (mz - dz) * uz) > maxU) continue;
+        const fnx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+        const fny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+        const fnz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        const fl = Math.hypot(fnx, fny, fnz);
+        if (!(fl > 1e-6) || Math.abs(fny / fl) >= 0.52) continue;
+        if (Math.abs((fnx / fl) * nx + (fnz / fl) * nz) < 0.62) continue;
+        nearWall += 0.5 * fl;
+        if (nearWall >= 0.90) return nearWall;
+      }
+    }
+    return nearWall;
+  };
+
   // Normalize explicit doors from ud.doors
   const fObj = (ud.fixtures && !Array.isArray(ud.fixtures) && typeof ud.fixtures === 'object') ? ud.fixtures : null;
   const rawDoors = [].concat(Array.isArray(ud.doors) ? ud.doors : [], (fObj && fObj.doors) || []);
@@ -2365,6 +2408,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
     const ux = Math.cos(yaw), uz = -Math.sin(yaw);
     const hs = sign < 0 ? 1 : -1;
     const hinge = (Array.isArray(rd.hinge) && rd.hinge.length >= 3) ? [+rd.hinge[0], +rd.hinge[1], +rd.hinge[2]] : [dx + hs * ux * (w * 0.5), dy, dz + hs * uz * (w * 0.5)];
+    const isOpenApproach = !!(rd.archway || isNonBuilding || !enclosed || (kitMeta && kitMeta.archway_only_doors) || key === 'wd-kiva' || (!rd.id && wallAreaAtDoor(dx, dy, dz, yaw, w, h) < 0.85));
     collectedDoors.push({
       id: rd.id ? String(rd.id) : (key + '.d' + collectedDoors.length),
       at: [dx, dy, dz],
@@ -2378,6 +2422,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
       doorKind: String(rd.kind || rd.doorKind || 'swing'),
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
+      archway: isOpenApproach,
       explicit: true
     });
   }
@@ -2533,8 +2578,9 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
   };
 
   // Detect & convert all void / room-card / dark-aperture clusters
-  const skipVoidSynth = !!(kitMeta && kitMeta.id === 'tents');
-  if (skipVoidSynth) {
+  const isTentsKit = !!(kitMeta && kitMeta.id === 'tents');
+  const skipVoidSynth = isTentsKit || !!(kitMeta && kitMeta.no_void_synth);
+  if (isTentsKit) {
     for (const pi of partInfos) {
       if (!pi.mud.glass && !pi.mud.emissive) pi.forceDoubleSide = true;
     }
@@ -2731,6 +2777,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
 
     // Ensure every explicit door also carves any solid wall slab standing across its threshold
     for (const d of collectedDoors) {
+      if (d.archway) continue;
       const nx = Math.sin(d.yaw), nz = Math.cos(d.yaw);
       const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw);
       addCarveRect(d.at[0], d.at[2], nx, nz, ux, uz, d.w, d.at[1], d.at[1] + d.h, 0.78, true);
@@ -3220,6 +3267,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       doorKind: String(rd.doorKind || rd.kind || 'swing'),
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
+      archway: !!rd.archway,
       explicit: !!rd.explicit,
       kind: 'door'
     });
@@ -3431,7 +3479,10 @@ async function run() {
         });
       } catch (_e) {}
     }
-    const kitMeta = manifest.kits[item.id];
+    const kitMeta = Object.assign({}, manifest.kits[item.id] || {}, {
+      no_void_synth: !!item.noVoidSynth,
+      archway_only_doors: !!item.archwayOnlyDoors
+    });
     const packKey = kitMeta ? kitMeta.pack : null;
     const packFamilies = item.packJson && fs.existsSync(item.packJson)
       ? (JSON.parse(fs.readFileSync(item.packJson, 'utf8')).families || {})
@@ -3659,6 +3710,8 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'texRel': (rel(pdir) + '/tex') if pdir else None,
                 'glbOut': os.path.join(out_dir, kid + '.glb'),
                 'metaOut': os.path.join(out_dir, kid + '.glb.json'),
+                'noVoidSynth': bool(spec.get('no_void_synth')),
+                'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
         runner_path = os.path.join(td, 'glb_runner.js')
