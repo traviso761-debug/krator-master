@@ -247,14 +247,32 @@ func _build_platforms_stairs_and_rooms(
 					var t10 := Vector3(p10_2.x, y_top, p10_2.y)
 					var t11 := Vector3(p11_2.x, y_top, p11_2.y)
 					var t01 := Vector3(p01_2.x, y_top, p01_2.y)
-					MavsRefugeTerrainTrees._emit_quad_outward(deck_st, t00, Vector3.UP, p00_2 * 0.25, t10, Vector3.UP, p10_2 * 0.25, t11, Vector3.UP, p11_2 * 0.25, t01, Vector3.UP, p01_2 * 0.25)
+					# Radial rim UV2 bevel (`0` circumferentially so sectors stay seamless, `±1` only at inner/outer slab rims!)
+					var r_span: float = maxf(r_out - r_in, 0.5)
+					var cv0: float = -1.0 + 2.0 * clampf((rb0 - r_in) / r_span, 0.0, 1.0)
+					var cv1: float = -1.0 + 2.0 * clampf((rb1 - r_in) / r_span, 0.0, 1.0)
+					MavsRefugeTerrainTrees._emit_quad_outward(
+						deck_st,
+						t00, Vector3.UP, p00_2 * 0.25,
+						t10, Vector3.UP, p10_2 * 0.25,
+						t11, Vector3.UP, p11_2 * 0.25,
+						t01, Vector3.UP, p01_2 * 0.25,
+						Vector2(0.0, cv0), Vector2(0.0, cv1), Vector2(0.0, cv1), Vector2(0.0, cv0)
+					)
 					MavsRefugeTerrainTrees._emit_quad_outward(col_deck_tris, t00, Vector3.UP, Vector2.ZERO, t10, Vector3.UP, Vector2.ZERO, t11, Vector3.UP, Vector2.ZERO, t01, Vector3.UP, Vector2.ZERO)
 
 					var b00 := Vector3(p00_2.x, y_bot, p00_2.y)
 					var b10 := Vector3(p10_2.x, y_bot, p10_2.y)
 					var b11 := Vector3(p11_2.x, y_bot, p11_2.y)
 					var b01 := Vector3(p01_2.x, y_bot, p01_2.y)
-					MavsRefugeTerrainTrees._emit_quad_outward(trim_st, b00, Vector3.DOWN, p00_2 * 0.25, b01, Vector3.DOWN, p01_2 * 0.25, b11, Vector3.DOWN, p11_2 * 0.25, b10, Vector3.DOWN, p10_2 * 0.25)
+					MavsRefugeTerrainTrees._emit_quad_outward(
+						trim_st,
+						b00, Vector3.DOWN, p00_2 * 0.25,
+						b01, Vector3.DOWN, p01_2 * 0.25,
+						b11, Vector3.DOWN, p11_2 * 0.25,
+						b10, Vector3.DOWN, p10_2 * 0.25,
+						Vector2(0.0, cv0), Vector2(0.0, cv0), Vector2(0.0, cv1), Vector2(0.0, cv1)
+					)
 
 				# Outer rim fascia & perimeter safety posts/ropes (skipping bridgeheads & roost bays!)
 				var rim0_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a0)
@@ -266,7 +284,8 @@ func _build_platforms_stairs_and_rooms(
 					Vector3(rim0_2.x, y_bot, rim0_2.y), out_n3, Vector2(0.0, 0.0),
 					Vector3(rim1_2.x, y_bot, rim1_2.y), out_n3, Vector2(1.0, 0.0),
 					Vector3(rim1_2.x, y_top, rim1_2.y), out_n3, Vector2(1.0, 0.4),
-					Vector3(rim0_2.x, y_top, rim0_2.y), out_n3, Vector2(0.0, 0.4)
+					Vector3(rim0_2.x, y_top, rim1_2.y * 0.0 + rim0_2.y), out_n3, Vector2(0.0, 0.4),
+					Vector2(0.0, -1.0), Vector2(0.0, -1.0), Vector2(0.0, 1.0), Vector2(0.0, 1.0)
 				)
 
 				var is_roost_lvl: bool = str(lv["kind"]) in ["roost", "hangar"]
@@ -621,10 +640,8 @@ func _build_deck_slot_building(
 	# Canonical `Tł'aai` carved lintel plaque on civic/trade buildings
 	var skind: String = str(slot["kind"])
 	if skind in ["tavern", "inn", "shrine", "shop", "silkhouse", "dyeworks", "armoury", "toll_house", "mess"]:
-		var plq_m := BoxMesh.new()
-		plq_m.size = Vector3(1.85, 0.44, 0.08)
 		var plq_mi := MeshInstance3D.new()
-		plq_mi.mesh = plq_m
+		plq_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.85, 0.44, 0.08), 0.022)
 		plq_mi.global_transform = Transform3D(Basis(right_v, Vector3.UP, fwd), cpos + fwd * (d * 0.5 + 0.16) + Vector3(0.0, door_h + 0.34, 0.0))
 		plq_mi.material_override = mat_lib.get_tlaai_plaque_mat(str(tm["motto"]), tribe_k)
 		plaques_grp.add_child(plq_mi)
@@ -1042,12 +1059,10 @@ func _build_spirals_and_working_lifts(
 		cargo_slot.position = Vector3(-1.1, 0.02, 0.0)
 		cage.add_child(cargo_slot)
 
-		# Moving Counterweight Block along side guide rail
-		var cw_m := BoxMesh.new()
-		cw_m.size = Vector3(0.9, 2.2, 1.4)
+		# Moving Counterweight Block along side guide rail (beveled carved stone block)
 		var cw_mi := MeshInstance3D.new()
 		cw_mi.name = "BaobabLiftCounterweight_%d" % int(lf["id"])
-		cw_mi.mesh = cw_m
+		cw_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(0.9, 2.2, 1.4), 0.065)
 		cw_mi.material_override = mat_lib.get_mat("rock_gorge")
 		cw_mi.position = Vector3(lx, y_top, lz) + tan_d * (half_cage + 0.65)
 		lifts_grp.add_child(cw_mi)
@@ -1194,9 +1209,7 @@ func _build_hero_landmarks(
 		if is_portal:
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_wall_st, mid_w + Vector3(0.0, 6.2, 0.0), tan_d, out_d, seg_w, drum_h - 4.0, 0.34)
 			var plq := MeshInstance3D.new()
-			var pm := BoxMesh.new()
-			pm.size = Vector3(3.4, 0.72, 0.12)
-			plq.mesh = pm
+			plq.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(3.4, 0.72, 0.12), 0.028)
 			plq.global_transform = Transform3D(Basis(tan_d, Vector3.UP, out_d), mid_w + out_d * 0.26 + Vector3(0.0, 4.65, 0.0))
 			plq.material_override = mat_lib.get_tlaai_plaque_mat("K'etsaal Kįį-Chamba", "quetzal")
 			hero_grp.add_child(plq)
@@ -1242,10 +1255,16 @@ func _build_hero_landmarks(
 			var in0 := Vector3(cos(a0_r) * tri_in + cc_x, ty + tr_rise, sin(a0_r) * tri_in + cc_z)
 			var in1 := Vector3(cos(a1_r) * tri_in + cc_x, ty + tr_rise, sin(a1_r) * tri_in + cc_z)
 			var nm_r: Vector3 = (Vector3(cos(0.5 * (a0_r + a1_r)), 1.15, sin(0.5 * (a0_r + a1_r)))).normalized()
-			MavsRefugeTerrainTrees._emit_quad_outward(cc_roof_st, out0, nm_r, Vector2(0, 1), out1, nm_r, Vector2(1, 1), in1, nm_r, Vector2(1, 0), in0, nm_r, Vector2(0, 0))
+			MavsRefugeTerrainTrees._emit_quad_outward(
+				cc_roof_st, out0, nm_r, Vector2(0, 1), out1, nm_r, Vector2(1, 1), in1, nm_r, Vector2(1, 0), in0, nm_r, Vector2(0, 0),
+				Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)
+			)
 			# Vaulted dark-timber interior ceiling soffit (offset 0.12 m inward so zero Z-fighting and zero open sky!)
 			var u_off := -nm_r * 0.12
-			MavsRefugeTerrainTrees._emit_quad_outward(cc_wall_st, out0 + u_off, -nm_r, Vector2(0, 1), in0 + u_off, -nm_r, Vector2(0, 0), in1 + u_off, -nm_r, Vector2(1, 0), out1 + u_off, -nm_r, Vector2(1, 1))
+			MavsRefugeTerrainTrees._emit_quad_outward(
+				cc_wall_st, out0 + u_off, -nm_r, Vector2(0, 1), in0 + u_off, -nm_r, Vector2(0, 0), in1 + u_off, -nm_r, Vector2(1, 0), out1 + u_off, -nm_r, Vector2(1, 1),
+				Vector2(-1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, -1.0)
+			)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, (out0 + out1) * 0.5, (out1 - out0).normalized(), Vector3.UP, out0.distance_to(out1), 0.24, 0.28)
 
 	# 8 Gilt Perimeter Spirelets crowning the Council Promenade
@@ -1351,8 +1370,14 @@ func _build_hero_landmarks(
 			if n_up.y < 0.0:
 				n_up = -n_up
 			var top_st: SurfaceTool = rc_thatch_w if ((ri + bi_r) % 2 == 0) else rc_thatch_p
-			MavsRefugeTerrainTrees._emit_quad_outward(top_st, p_out0, n_up, Vector2(0, 1), p_out1, n_up, Vector2(1, 1), p_in1, n_up, Vector2(1, 0), p_in0, n_up, Vector2(0, 0))
-			MavsRefugeTerrainTrees._emit_quad_outward(rc_soffit_st, p_out0, -n_up, Vector2(0, 1), p_in0, -n_up, Vector2(0, 0), p_in1, -n_up, Vector2(1, 0), p_out1, -n_up, Vector2(1, 1))
+			MavsRefugeTerrainTrees._emit_quad_outward(
+				top_st, p_out0, n_up, Vector2(0, 1), p_out1, n_up, Vector2(1, 1), p_in1, n_up, Vector2(1, 0), p_in0, n_up, Vector2(0, 0),
+				Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)
+			)
+			MavsRefugeTerrainTrees._emit_quad_outward(
+				rc_soffit_st, p_out0, -n_up, Vector2(0, 1), p_in0, -n_up, Vector2(0, 0), p_in1, -n_up, Vector2(1, 0), p_out1, -n_up, Vector2(1, 1),
+				Vector2(-1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, -1.0)
+			)
 
 		# Radial dark-ironwood spar under every seam + purlin ring segments + guy-stays & Perimeter posts!
 		var sp_in := Vector3(cr_x + cos(a0_c) * (rc_in - 1.4), rc_y_in - 0.1, cr_z + sin(a0_c) * (rc_in - 1.4))
@@ -1839,10 +1864,8 @@ func _build_geomancer_perimeter_fence(
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, Vector3(gx, gy + 2.8, gz + sg_g), Vector3.UP, Vector3.RIGHT, 5.6, 0.38, 0.38)
 	MavsRefugeTerrainTrees._add_oriented_box_mesh(post_st, Vector3(gx, gy + 5.4, gz), Vector3.BACK, Vector3.RIGHT, 10.4, 0.48, 0.48)
 
-	var sign_m := BoxMesh.new()
-	sign_m.size = Vector3(4.8, 0.78, 0.12)
 	var sign_mi := MeshInstance3D.new()
-	sign_mi.mesh = sign_m
+	sign_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(4.8, 0.78, 0.12), 0.028)
 	sign_mi.position = Vector3(gx + 0.28, gy + 5.4, gz)
 	sign_mi.rotation.y = PI * 0.5
 	sign_mi.material_override = mat_lib.get_tlaai_plaque_mat(yuni_sign_text, "yuni_gate")
@@ -1869,10 +1892,8 @@ static func _spawn_tlaai_totem_post(
 	post_mi.material_override = mat_lib.get_mat("timber_dark")
 	parent.add_child(post_mi)
 
-	var plq_m := BoxMesh.new()
-	plq_m.size = Vector3(1.9, 0.52, 0.10)
 	var plq_mi := MeshInstance3D.new()
-	plq_mi.mesh = plq_m
+	plq_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.9, 0.52, 0.10), 0.024)
 	plq_mi.position = pos + Vector3(0.0, 2.55, 0.18)
 	plq_mi.material_override = mat_lib.get_tlaai_plaque_mat(tlaai_s, tribe_s)
 	parent.add_child(plq_mi)

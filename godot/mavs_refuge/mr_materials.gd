@@ -96,31 +96,31 @@ func build_all(repo_root: String) -> void:
 	mats["wall_cane"]     = _make_world_pbr(mr_dir, mr_fams, "wall",    Vector2(2.80, 2.80), Vector3(0.56, 0.38, 0.19), false, 0.0, 0.92, 0.12)
 	mats["wall_dark"]     = _make_world_pbr(mr_dir, mr_fams, "wall",    Vector2(2.60, 2.60), Vector3(0.26, 0.15, 0.075), false, 0.0, 0.96, 0.10)
 	mats["wall_reed"]     = _make_world_pbr(br_dir, br_fams, "reed",    Vector2(2.20, 2.20), Vector3(0.54, 0.42, 0.22), false, 0.0, 0.92, 0.10)
-	mats["rope"]          = _make_world_pbr(mr_dir, mr_fams, "rope",    Vector2(0.55, 0.55), Vector3(0.56, 0.44, 0.23), false, 0.0, 1.05, 0.06)
-	mats["thatch_warm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.50, 2.50), Vector3(0.56, 0.42, 0.17), false, 0.0, 1.00, 0.14)
-	mats["thatch_palm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.30, 2.30), Vector3(0.36, 0.44, 0.16), false, 0.0, 1.00, 0.14)
-	mats["thatch_soffit"] = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.40, 2.40), Vector3(0.34, 0.24, 0.10), false, 0.0, 1.05, 0.12)
-	mats["shingle_warm"]  = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(2.00, 2.00), Vector3(0.34, 0.23, 0.13), false, 0.0, 1.00, 0.12)
-	mats["shingle_emerald"]= _make_world_pbr(mr_dir, mr_fams, "shingle",Vector2(1.80, 1.80), Vector3(0.08, 0.32, 0.20), false, 0.08, 1.00, 0.10)
-	mats["shingle_slate"] = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(1.90, 1.90), Vector3(0.20, 0.24, 0.30), false, 0.04, 1.00, 0.10)
-	mats["silk_canopy"]   = _make_world_pbr(br_dir, br_fams, "linen",   Vector2(1.80, 1.80), Vector3(0.76, 0.74, 0.70), false, 0.04, 0.78, 0.06)
+	mats["rope"]          = _make_world_pbr(mr_dir, mr_fams, "rope",    Vector2(0.55, 0.55), Vector3(0.56, 0.44, 0.23), false, 0.0, 1.05, 0.06, 0.018)
+	mats["thatch_warm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.50, 2.50), Vector3(0.56, 0.42, 0.17), false, 0.0, 1.00, 0.14, 0.036)
+	mats["thatch_palm"]   = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.30, 2.30), Vector3(0.36, 0.44, 0.16), false, 0.0, 1.00, 0.14, 0.036)
+	mats["thatch_soffit"] = _make_world_pbr(mr_dir, mr_fams, "thatch",  Vector2(2.40, 2.40), Vector3(0.34, 0.24, 0.10), false, 0.0, 1.05, 0.12, 0.032)
+	mats["shingle_warm"]  = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(2.00, 2.00), Vector3(0.34, 0.23, 0.13), false, 0.0, 1.00, 0.12, 0.042)
+	mats["shingle_emerald"]= _make_world_pbr(mr_dir, mr_fams, "shingle",Vector2(1.80, 1.80), Vector3(0.08, 0.32, 0.20), false, 0.08, 1.00, 0.10, 0.042)
+	mats["shingle_slate"] = _make_world_pbr(mr_dir, mr_fams, "shingle", Vector2(1.90, 1.90), Vector3(0.20, 0.24, 0.30), false, 0.04, 1.00, 0.10, 0.042)
+	mats["silk_canopy"]   = _make_world_pbr(br_dir, br_fams, "linen",   Vector2(1.80, 1.80), Vector3(0.76, 0.74, 0.70), false, 0.04, 0.78, 0.06, 0.0)
 	mats["spider_web"]    = _make_spider_web_mat(br_dir, br_fams)
-	mats["silk_cocoon"]   = _make_world_pbr(br_dir, br_fams, "linen",   Vector2(1.10, 1.10), Vector3(0.86, 0.90, 0.94), false, 0.05, 0.92, 0.08)
-	mats["crop_leaf"]     = _make_world_pbr(mr_dir, mr_fams, "leafy",   Vector2(2.10, 2.10), Vector3(0.14, 0.34, 0.065), false, 0.0, 0.95, 0.14)
-	mats["rock_gorge"]    = _make_world_pbr(mr_dir, mr_fams, "rock",    Vector2(4.20, 4.20), Vector3(0.32, 0.27, 0.22), false, 0.0, 1.12, 0.16)
-	mats["rock_wet"]      = _make_world_pbr(mr_dir, mr_fams, "rock",    Vector2(3.20, 3.20), Vector3(0.14, 0.12, 0.10), false, 0.06, 1.15, 0.12)
-	mats["sandstone_hearth"]= _make_world_pbr(br_dir, br_fams, "sandstone", Vector2(1.92, 1.92), Vector3(0.48, 0.28, 0.17), false, 0.0, 0.98, 0.10)
+	mats["silk_cocoon"]   = _make_world_pbr(br_dir, br_fams, "linen",   Vector2(1.10, 1.10), Vector3(0.86, 0.90, 0.94), false, 0.05, 0.92, 0.08, 0.0)
+	mats["crop_leaf"]     = _make_world_pbr(mr_dir, mr_fams, "leafy",   Vector2(2.10, 2.10), Vector3(0.14, 0.34, 0.065), false, 0.0, 0.95, 0.14, 0.0)
+	mats["rock_gorge"]    = _make_world_pbr(mr_dir, mr_fams, "rock",    Vector2(4.20, 4.20), Vector3(0.32, 0.27, 0.22), false, 0.0, 1.12, 0.16, 0.110)
+	mats["rock_wet"]      = _make_world_pbr(mr_dir, mr_fams, "rock",    Vector2(3.20, 3.20), Vector3(0.14, 0.12, 0.10), false, 0.06, 1.15, 0.12, 0.110)
+	mats["sandstone_hearth"]= _make_world_pbr(br_dir, br_fams, "sandstone", Vector2(1.92, 1.92), Vector3(0.48, 0.28, 0.17), false, 0.0, 0.98, 0.10, 0.065)
 
 	# 2. Four Hypertree Bark Materials (`05-palette.js` + Ghostwood birch lenticel flecks + desaturated Prism Gum!)
-	mats["bark_ironbark"] = _make_world_pbr(mr_dir, mr_fams, "bark0", Vector2(10.0, 18.0), Vector3(0.42, 0.16, 0.085), false, 0.0, 1.20, 0.16)
+	mats["bark_ironbark"] = _make_world_pbr(mr_dir, mr_fams, "bark0", Vector2(10.0, 18.0), Vector3(0.42, 0.16, 0.085), false, 0.0, 1.20, 0.16, 0.0)
 	mats["bark_ghostwood"]= _make_ghost_bark_mat(mr_dir, mr_fams)
 	mats["bark_prismgum"] = _make_prism_bark_mat(mr_dir, mr_fams)
-	mats["bark_baobab"]   = _make_world_pbr(mr_dir, mr_fams, "bark3", Vector2(10.0, 12.0), Vector3(0.48, 0.37, 0.26), false, 0.0, 1.22, 0.15)
-	mats["bark_deadwood"] = _make_world_pbr(mr_dir, mr_fams, "bark0", Vector2(6.0, 10.0),  Vector3(0.24, 0.16, 0.10), false, 0.0, 1.18, 0.16)
-	mats["bark_mahogany"] = _make_world_pbr(hj_dir, hj_fams, "bark4", Vector2(4.5, 7.0),   Vector3(0.34, 0.17, 0.095), false, 0.0, 1.15, 0.15)
-	mats["bark_banyan"]   = _make_world_pbr(hj_dir, hj_fams, "figbark", Vector2(4.0, 6.5), Vector3(0.36, 0.31, 0.23), false, 0.0, 1.12, 0.14)
-	mats["bark_cecropia"] = _make_world_pbr(hj_dir, hj_fams, "limb",  Vector2(2.6, 3.4),   Vector3(0.46, 0.40, 0.32), false, 0.0, 1.05, 0.12)
-	mats["bark_bamboo"]   = _make_world_pbr(hj_dir, hj_fams, "howlculm", Vector2(0.85, 1.25), Vector3(0.22, 0.42, 0.11), false, 0.0, 0.85, 0.06)
+	mats["bark_baobab"]   = _make_world_pbr(mr_dir, mr_fams, "bark3", Vector2(10.0, 12.0), Vector3(0.48, 0.37, 0.26), false, 0.0, 1.22, 0.15, 0.0)
+	mats["bark_deadwood"] = _make_world_pbr(mr_dir, mr_fams, "bark0", Vector2(6.0, 10.0),  Vector3(0.24, 0.16, 0.10), false, 0.0, 1.18, 0.16, 0.0)
+	mats["bark_mahogany"] = _make_world_pbr(hj_dir, hj_fams, "bark4", Vector2(4.5, 7.0),   Vector3(0.34, 0.17, 0.095), false, 0.0, 1.15, 0.15, 0.0)
+	mats["bark_banyan"]   = _make_world_pbr(hj_dir, hj_fams, "figbark", Vector2(4.0, 6.5), Vector3(0.36, 0.31, 0.23), false, 0.0, 1.12, 0.14, 0.0)
+	mats["bark_cecropia"] = _make_world_pbr(hj_dir, hj_fams, "limb",  Vector2(2.6, 3.4),   Vector3(0.46, 0.40, 0.32), false, 0.0, 1.05, 0.12, 0.0)
+	mats["bark_bamboo"]   = _make_world_pbr(hj_dir, hj_fams, "howlculm", Vector2(0.85, 1.25), Vector3(0.22, 0.42, 0.11), false, 0.0, 0.85, 0.06, 0.0)
 
 	# 3. Species-Authentic Canopy, Dual-Tone Iridescent Prism Gum, Racemes, Pods & Multi-Species Hyperjungle Flora (`60-trees.js` + `62-jungle.js`)
 	mats["foliage_ironbark"]  = _make_foliage_mat(hj_dir, hj_fams, "leaf0", mr_dir, mr_fams, Vector3(0.032, 0.115, 0.038), false, 0.28)
@@ -142,8 +142,8 @@ func build_all(repo_root: String) -> void:
 	mats["foliage_aroid"]     = _make_foliage_mat(hj_dir, hj_fams, "under1", mr_dir, mr_fams, Vector3(0.072, 0.22, 0.055), false, 0.20)
 	mats["foliage_liana"]     = _make_foliage_mat(hj_dir, hj_fams, "hang",  mr_dir, mr_fams, Vector3(0.068, 0.17, 0.048), false, 0.36)
 	mats["foliage_liana_alt"] = _make_foliage_mat(hj_dir, hj_fams, "hang1", mr_dir, mr_fams, Vector3(0.088, 0.21, 0.052), false, 0.36)
-	mats["moss_cushion"]      = _make_world_pbr(mr_dir, mr_fams, "leafy", Vector2(2.4, 2.4), Vector3(0.085, 0.20, 0.052), false, 0.0, 0.95, 0.16)
-	mats["bracket_fungus"]    = _make_world_pbr(hj_dir, hj_fams, "fungus", Vector2(1.2, 1.2), Vector3(0.46, 0.28, 0.18), false, 0.0, 0.95, 0.14)
+	mats["moss_cushion"]      = _make_world_pbr(mr_dir, mr_fams, "leafy", Vector2(2.4, 2.4), Vector3(0.085, 0.20, 0.052), false, 0.0, 0.95, 0.16, 0.0)
+	mats["bracket_fungus"]    = _make_world_pbr(hj_dir, hj_fams, "fungus", Vector2(1.2, 1.2), Vector3(0.46, 0.28, 0.18), false, 0.0, 0.95, 0.14, 0.0)
 	_rain_ripple_mat          = _make_rain_ripple_mat()
 	mats["rain_ripple_surface"] = _rain_ripple_mat
 	_build_decal_stain_textures()
@@ -175,8 +175,8 @@ func build_all(repo_root: String) -> void:
 	mats["banner_longcrawler"] = _make_uv_pbr(br_dir, br_fams, "brClothD", Vector2(1.0, 2.0), Vector3(0.76, 0.44, 0.22), false, 0.00, 0.85)
 
 	# 5. Longsong-Grade Interior Materials & Swinging Object-UV Doors (`pitfalls.md §6-§7`)
-	mats["door_wood_uv"]    = _make_uv_pbr(ls_dir, ls_fams, "wood", Vector2(2.20, 3.20), Vector3(0.20, 0.085, 0.034), true, 0.0, 1.0)
-	mats["door_carved_uv"]  = _make_uv_pbr(ls_dir, ls_fams, "wood", Vector2(2.40, 3.40), Vector3(0.32, 0.120, 0.045), true, 0.0, 1.0)
+	mats["door_wood_uv"]    = _make_uv_pbr(ls_dir, ls_fams, "wood", Vector2(2.20, 3.20), Vector3(0.20, 0.085, 0.034), true, 0.0, 1.0, Vector2.ZERO, 0.024)
+	mats["door_carved_uv"]  = _make_uv_pbr(ls_dir, ls_fams, "wood", Vector2(2.40, 3.40), Vector3(0.32, 0.120, 0.045), true, 0.0, 1.0, Vector2.ZERO, 0.024)
 	mats["rug_navajo"]      = _make_uv_pbr(br_dir, br_fams, "navajo", Vector2(1.0, 1.0), Vector3(1.02, 0.94, 0.88), false, 0.0, 0.95)
 	mats["rug_crimson"]     = _make_uv_pbr(ls_dir, ls_fams, "rug",    Vector2(1.0, 1.0), Vector3(1.06, 0.92, 0.88), false, 0.0, 1.0)
 	mats["rug_emerald"]     = _make_uv_pbr(ls_dir, ls_fams, "rug",    Vector2(1.0, 1.0), Vector3(0.72, 1.06, 0.88), false, 0.0, 1.0)
@@ -257,11 +257,14 @@ uniform float specular_k = 0.35;
 uniform float roughness_lift = 0.08;
 uniform float normal_scale = 0.90;
 uniform float macro_var = 0.08;
+uniform bool crease_uv2 = true;
+uniform float edge_bevel : hint_range(0.0, 0.18) = 0.045;
 
 varying vec3 v_pm;
 varying vec3 v_ln;
 varying vec3 v_wp;
 varying vec2 v_ioff;
+varying vec2 v_crease;
 
 float hash21(vec2 p) {
 	return fract(sin(dot(mod(p, 4096.0), vec2(127.1, 311.7))) * 43758.5453123);
@@ -280,9 +283,50 @@ void vertex() {
 	v_ln = normalize(NORMAL);
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_ioff = vec2(dot(MODEL_MATRIX[3].xz, vec2(0.618, 0.382)), dot(MODEL_MATRIX[3].xz, vec2(0.382, 0.854)));
+	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 }
 
 void fragment() {
+	vec3 N_geom = length(NORMAL) > 1e-5 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+	float edge_wear = 0.0;
+	if (crease_uv2 && edge_bevel > 0.0005) {
+		vec3 q0 = dFdx(VERTEX);
+		vec3 q1 = dFdy(VERTEX);
+		vec3 q1perp = cross(q1, N_geom);
+		vec3 q0perp = cross(N_geom, q0);
+		float area2 = dot(cross(q0, q1), N_geom);
+		if (abs(area2) > 1e-10) {
+			float inv_a = 1.0 / area2;
+			vec2 dc_dx = dFdx(v_crease);
+			vec2 dc_dy = dFdy(v_crease);
+			vec3 gu = q1perp * (dc_dx.x * inv_a) + q0perp * (dc_dy.x * inv_a);
+			vec3 gv = q1perp * (dc_dx.y * inv_a) + q0perp * (dc_dy.y * inv_a);
+			float lu = length(gu);
+			float lv = length(gv);
+			float px_m = sqrt(max(dot(q0, q0), dot(q1, q1)));
+			float aa_fade = 1.0 - smoothstep(edge_bevel * 0.70, edge_bevel * 2.40, px_m);
+			if (aa_fade > 0.001 && (lu + lv) > 1e-4) {
+				vec3 tilt = vec3(0.0);
+				if (lu > 1e-4) {
+					float r_u = min(edge_bevel, 0.34 / lu);
+					float d_u = max(0.0, 1.0 - abs(v_crease.x)) / lu;
+					float w_u = smoothstep(r_u, 0.0, d_u);
+					tilt += (gu / lu) * (sign(v_crease.x) * w_u * 0.76);
+					edge_wear = max(edge_wear, w_u);
+				}
+				if (lv > 1e-4) {
+					float r_v = min(edge_bevel, 0.34 / lv);
+					float d_v = max(0.0, 1.0 - abs(v_crease.y)) / lv;
+					float w_v = smoothstep(r_v, 0.0, d_v);
+					tilt += (gv / lv) * (sign(v_crease.y) * w_v * 0.76);
+					edge_wear = max(edge_wear, w_v);
+				}
+				edge_wear *= aa_fade;
+				N_geom = normalize(N_geom + tilt * aa_fade);
+			}
+		}
+	}
+
 	vec3 ln = normalize(v_ln);
 	vec3 ln2 = ln * ln;
 	vec3 bw = ln2 * ln2 * ln2;
@@ -311,11 +355,15 @@ void fragment() {
 		alb = tx * colour;
 	}
 
-	// Multi-frequency plank-run & weathered board tone breakup
+	// Multi-frequency plank-run & weathered board tone breakup + subtle beveled arris wear
 	float board_strip = (hash21(vec2(floor(v_wp.x * 2.2), floor(v_wp.z * 0.18))) - 0.5) * (bw.y * 0.12);
 	float mac_lo = (vnoise(v_wp.xz * 0.055 + vec2(v_wp.y * 0.08)) - 0.5) * (macro_var * 1.6);
 	float mac_hi = (vnoise(v_wp.xz * 0.21 + vec2(11.3, -4.7)) - 0.5) * (macro_var * 1.4);
-	ALBEDO = alb * clamp(1.0 + mac_lo + mac_hi + board_strip, 0.68, 1.35);
+	vec3 final_alb = alb * clamp(1.0 + mac_lo + mac_hi + board_strip, 0.68, 1.35);
+	if (edge_wear > 0.001) {
+		final_alb *= 1.0 + 0.075 * edge_wear;
+	}
+	ALBEDO = final_alb;
 	METALLIC = metal;
 	SPECULAR = specular_k;
 
@@ -323,7 +371,11 @@ void fragment() {
 	float rgh = texture(rough_tex, uv_x).r * bw.x
 	          + rgh_y * bw.y
 	          + texture(rough_tex, uv_z).r * bw.z;
-	ROUGHNESS = clamp(rgh + roughness_lift, 0.08, 0.98);
+	float final_rgh = clamp(rgh + roughness_lift, 0.08, 0.98);
+	if (edge_wear > 0.001) {
+		final_rgh = clamp(final_rgh - 0.05 * edge_wear, 0.08, 0.98);
+	}
+	ROUGHNESS = final_rgh;
 
 	vec2 nx = (texture(normal_tex, uv_x).rg * 2.0 - 1.0) * normal_scale;
 	vec2 ny = (mix(texture(normal_tex, uv_y).rg, texture(normal_tex, uv_y2).rg, detile_k * 0.62) * 2.0 - 1.0) * normal_scale;
@@ -333,7 +385,7 @@ void fragment() {
 	            + vec3(nz.x * (ln.z >= 0.0 ? 1.0 : -1.0), -nz.y, 0.0) * bw.z;
 	mat3 m_rot = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
 	vec3 dp_view = mat3(VIEW_MATRIX) * m_rot * dp_loc;
-	NORMAL = normalize(NORMAL + dp_view * 0.52);
+	NORMAL = normalize(N_geom + dp_view * 0.52);
 }
 """
 	return sh
@@ -357,19 +409,67 @@ uniform vec3 colour = vec3(1.0);
 uniform float metal = 0.0;
 uniform float specular_k = 0.30;
 uniform float normal_scale = 0.90;
+uniform bool crease_uv2 = false;
+uniform float edge_bevel : hint_range(0.0, 0.18) = 0.0;
+
+varying vec2 v_crease;
+
+void vertex() {
+	v_crease = crease_uv2 ? UV2 : vec2(0.0);
+}
 
 void fragment() {
+	vec3 N_geom = length(NORMAL) > 1e-5 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+	float edge_wear = 0.0;
+	if (crease_uv2 && edge_bevel > 0.0005) {
+		vec3 q0 = dFdx(VERTEX);
+		vec3 q1 = dFdy(VERTEX);
+		vec3 q1perp = cross(q1, N_geom);
+		vec3 q0perp = cross(N_geom, q0);
+		float area2 = dot(cross(q0, q1), N_geom);
+		if (abs(area2) > 1e-10) {
+			float inv_a = 1.0 / area2;
+			vec2 dc_dx = dFdx(v_crease);
+			vec2 dc_dy = dFdy(v_crease);
+			vec3 gu = q1perp * (dc_dx.x * inv_a) + q0perp * (dc_dy.x * inv_a);
+			vec3 gv = q1perp * (dc_dx.y * inv_a) + q0perp * (dc_dy.y * inv_a);
+			float lu = length(gu);
+			float lv = length(gv);
+			float px_m = sqrt(max(dot(q0, q0), dot(q1, q1)));
+			float aa_fade = 1.0 - smoothstep(edge_bevel * 0.70, edge_bevel * 2.40, px_m);
+			if (aa_fade > 0.001 && (lu + lv) > 1e-4) {
+				vec3 tilt = vec3(0.0);
+				if (lu > 1e-4) {
+					float r_u = min(edge_bevel, 0.34 / lu);
+					float d_u = max(0.0, 1.0 - abs(v_crease.x)) / lu;
+					float w_u = smoothstep(r_u, 0.0, d_u);
+					tilt += (gu / lu) * (sign(v_crease.x) * w_u * 0.72);
+					edge_wear = max(edge_wear, w_u);
+				}
+				if (lv > 1e-4) {
+					float r_v = min(edge_bevel, 0.34 / lv);
+					float d_v = max(0.0, 1.0 - abs(v_crease.y)) / lv;
+					float w_v = smoothstep(r_v, 0.0, d_v);
+					tilt += (gv / lv) * (sign(v_crease.y) * w_v * 0.72);
+					edge_wear = max(edge_wear, w_v);
+				}
+				edge_wear *= aa_fade;
+				NORMAL = normalize(N_geom + tilt * aa_fade);
+			}
+		}
+	}
+
 	vec2 uv = UV * uv_scale + uv_offset;
 	vec3 tx = texture(albedo_tex, uv).rgb;
+	vec3 alb = tx * colour;
 	if (greyscale_tint) {
 		float lum = dot(tx, vec3(0.299, 0.587, 0.114)) / max(source_mean, 0.14);
-		ALBEDO = clamp(colour * lum, vec3(0.01), vec3(1.5));
-	} else {
-		ALBEDO = tx * colour;
+		alb = clamp(colour * lum, vec3(0.01), vec3(1.5));
 	}
+	ALBEDO = alb * (1.0 + 0.065 * edge_wear);
 	METALLIC = metal;
 	SPECULAR = specular_k;
-	ROUGHNESS = clamp(texture(rough_tex, uv).r + 0.06, 0.10, 0.98);
+	ROUGHNESS = clamp(texture(rough_tex, uv).r + 0.06 - 0.045 * edge_wear, 0.10, 0.98);
 	NORMAL_MAP = texture(normal_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = normal_scale;
 }
@@ -1087,7 +1187,8 @@ func _make_world_pbr(
 	is_greyscale: bool,
 	metal_override: float,
 	nrm_scale: float,
-	macro_v: float
+	macro_v: float,
+	bevel_m: float = 0.045
 ) -> Material:
 	var use_dir: String = tex_dir
 	var use_fams: Dictionary = fams
@@ -1118,6 +1219,8 @@ func _make_world_pbr(
 	sm.set_shader_parameter("roughness_lift", float(fe.get("roughLift", 0.08)))
 	sm.set_shader_parameter("normal_scale", nrm_scale)
 	sm.set_shader_parameter("macro_var", macro_v)
+	sm.set_shader_parameter("crease_uv2", bevel_m > 0.0005)
+	sm.set_shader_parameter("edge_bevel", bevel_m)
 	return sm
 
 
@@ -1130,7 +1233,8 @@ func _make_uv_pbr(
 	is_greyscale: bool,
 	metal_override: float,
 	nrm_scale: float,
-	uv_off: Vector2 = Vector2.ZERO
+	uv_off: Vector2 = Vector2.ZERO,
+	bevel_m: float = 0.0
 ) -> Material:
 	var use_dir: String = tex_dir
 	var use_fams: Dictionary = fams
@@ -1160,7 +1264,107 @@ func _make_uv_pbr(
 	sm.set_shader_parameter("metal", maxf(float(fe.get("metal", 0.0)), metal_override))
 	sm.set_shader_parameter("specular_k", float(fe.get("specular", 0.30)))
 	sm.set_shader_parameter("normal_scale", nrm_scale)
+	sm.set_shader_parameter("crease_uv2", bevel_m > 0.0005)
+	sm.set_shader_parameter("edge_bevel", bevel_m)
 	return sm
+
+
+## True 3D chamfered box mesh with UV2 crease coordinates and intact [0..1] front/back inscription UVs
+## for carved `Tł'aai` lintel plaques, Council Speakers' Stones, pedestals, and lift counterweights!
+static func make_chamfered_box_mesh(size: Vector3, bevel_m: float = 0.026) -> ArrayMesh:
+	var hx: float = size.x * 0.5
+	var hy: float = size.y * 0.5
+	var hz: float = size.z * 0.5
+	var b: float = minf(bevel_m, minf(hx, minf(hy, hz)) * 0.38)
+	var ix: float = hx - b
+	var iy: float = hy - b
+	var iz: float = hz - b
+
+	# 3-slice superbox profile along Z (`-hz`, `-iz`, `+iz`, `+hz`) with 8-vertex chamfered XY octagon loop!
+	var loops: Array = []
+	var z_cfg: Array = [
+		[-hz, 0.0, 0.0],
+		[-hz, ix,  iy],
+		[-iz, hx,  hy],
+		[ iz, hx,  hy],
+		[ hz, ix,  iy],
+		[ hz, 0.0, 0.0],
+	]
+	var oct_signs: Array = [
+		[ 1.0, -1.0,  1.0,  0.0],
+		[ 1.0,  1.0,  1.0,  0.0],
+		[ 1.0,  1.0,  0.0,  1.0],
+		[-1.0,  1.0,  0.0,  1.0],
+		[-1.0,  1.0, -1.0,  0.0],
+		[-1.0, -1.0, -1.0,  0.0],
+		[-1.0, -1.0,  0.0, -1.0],
+		[ 1.0, -1.0,  0.0, -1.0],
+	]
+	for zc_v: Variant in z_cfg:
+		var zc: Array = zc_v
+		var zv: float = float(zc[0])
+		var rx: float = float(zc[1])
+		var ry: float = float(zc[2])
+		var ring := PackedVector3Array()
+		for os_v: Variant in oct_signs:
+			var os: Array = os_v
+			var px: float = 0.0
+			var py: float = 0.0
+			if rx > 0.0 or ry > 0.0:
+				var sx: float = float(os[0])
+				var sy: float = float(os[1])
+				var nx_h: float = float(os[2])
+				var ny_h: float = float(os[3])
+				if absf(nx_h) > 0.5:
+					px = sx * rx
+					py = sy * maxf(0.0, ry - (b if rx == hx else 0.0))
+				else:
+					px = sx * maxf(0.0, rx - (b if ry == hy else 0.0))
+					py = sy * ry
+			ring.append(Vector3(px, py, zv))
+		loops.append(ring)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for li: int in range(loops.size() - 1):
+		var r0: PackedVector3Array = loops[li]
+		var r1: PackedVector3Array = loops[li + 1]
+		for j: int in range(8):
+			var j2: int = (j + 1) % 8
+			var p00: Vector3 = r0[j]
+			var p10: Vector3 = r0[j2]
+			var p11: Vector3 = r1[j2]
+			var p01: Vector3 = r1[j]
+			if p00.distance_to(p10) < 1e-6 and p01.distance_to(p11) < 1e-6:
+				continue
+			var fn: Vector3 = (p10 - p00).cross(p01 - p00)
+			if fn.length_squared() < 1e-10:
+				fn = (p11 - p00).cross(p01 - p00)
+			if fn.length_squared() < 1e-10:
+				continue
+			# Point normal outward from origin
+			var mid: Vector3 = (p00 + p10 + p11 + p01) * 0.25
+			if fn.dot(mid) < 0.0:
+				fn = -fn
+			fn = fn.normalized()
+			var uv_fn := func(p: Vector3) -> Vector2:
+				if absf(fn.z) > 0.45:
+					var sg_z: float = 1.0 if fn.z >= 0.0 else -1.0
+					return Vector2(clampf(p.x * sg_z / maxf(size.x, 0.01) + 0.5, 0.0, 1.0), clampf(0.5 - p.y / maxf(size.y, 0.01), 0.0, 1.0))
+				return Vector2(p.x + p.z, -p.y) * 0.5
+			var u00: Vector2 = uv_fn.call(p00)
+			var u10: Vector2 = uv_fn.call(p10)
+			var u11: Vector2 = uv_fn.call(p11)
+			var u01: Vector2 = uv_fn.call(p01)
+			MavsRefugeTerrainTrees._emit_quad_outward(
+				st,
+				p00, fn, u00,
+				p10, fn, u10,
+				p11, fn, u11,
+				p01, fn, u01,
+				Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)
+			)
+	return st.commit()
 
 
 # ---------------------------------------------------------------------------

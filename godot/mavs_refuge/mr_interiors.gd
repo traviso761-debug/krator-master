@@ -129,6 +129,10 @@ func load_catalog(repo_root: String) -> void:
 						for ci: int in range(cols.size()):
 							cols[ci] = cols[ci].srgb_to_linear()
 						arr[Mesh.ARRAY_COLOR] = cols
+					# Bake zero-triangle UV2 procedural edge bevels onto catalog furniture & workshop stations!
+					if mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader):
+						if KratorKmat.bake_crease_uv2(arr):
+							mat = KratorKmat.beveled(mat, 0.028)
 					surfs.append({"arrays": arr, "material": mat})
 		if not surfs.is_empty():
 			_loaded_protos[pkey] = surfs
@@ -290,11 +294,9 @@ func furnish_council_chamber(
 		var pa: float = float(doors[pi]) + 0.30
 		var pr: float = r0 - 1.6
 		var sp_pos := Vector3(cx + cos(pa) * pr, cy + 1.05, cz + sin(pa) * pr)
-		var stele_m := BoxMesh.new()
-		stele_m.size = Vector3(1.15, 2.10, 0.36)
 		var stele_mi := MeshInstance3D.new()
 		stele_mi.name = "SpeakersStone_%d" % pi
-		stele_mi.mesh = stele_m
+		stele_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.15, 2.10, 0.36), 0.042)
 		stele_mi.layers = 3
 		stele_mi.position = sp_pos
 		stele_mi.rotation.y = atan2(cx - sp_pos.x, cz - sp_pos.z) + PI
@@ -322,11 +324,9 @@ func build_crown_market_and_plaza(
 	var totem_xz := Vector2(cx + cos(plaza_a) * 44.0, cz + sin(plaza_a) * 44.0)
 	place_prop("br_h_winged_totem#0", Vector3(totem_xz.x, cy, totem_xz.y), -plaza_a, 1.35, false)
 
-	var ped_m := BoxMesh.new()
-	ped_m.size = Vector3(2.2, 0.85, 0.14)
 	var ped_mi := MeshInstance3D.new()
 	ped_mi.name = "TotemFirstMountPlaque"
-	ped_mi.mesh = ped_m
+	ped_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(2.2, 0.85, 0.14), 0.032)
 	ped_mi.position = Vector3(totem_xz.x + cos(plaza_a) * 1.6, cy + 0.65, totem_xz.y + sin(plaza_a) * 1.6)
 	ped_mi.rotation.y = atan2(cos(plaza_a), sin(plaza_a))
 	ped_mi.material_override = mat_lib.get_tlaai_plaque_mat("Kiin Maab - Tł'aa erimembar", "quetzal")

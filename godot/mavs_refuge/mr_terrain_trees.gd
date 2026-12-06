@@ -113,17 +113,20 @@ static func _emit_tri_outward(
 	p0: Vector3, n0: Vector3, uv0: Vector2,
 	p1: Vector3, n1: Vector3, uv1: Vector2,
 	p2: Vector3, n2: Vector3, uv2: Vector2,
-	out_hint: Vector3
+	out_hint: Vector3,
+	c0: Vector2 = Vector2.ZERO,
+	c1: Vector2 = Vector2.ZERO,
+	c2: Vector2 = Vector2.ZERO
 ) -> void:
 	var cr: Vector3 = (p1 - p0).cross(p2 - p0)
 	if cr.dot(out_hint) <= 0.0:
-		st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
-		st.set_normal(n1); st.set_uv(uv1); st.add_vertex(p1)
-		st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
+		st.set_normal(n0); st.set_uv(uv0); st.set_uv2(c0); st.add_vertex(p0)
+		st.set_normal(n1); st.set_uv(uv1); st.set_uv2(c1); st.add_vertex(p1)
+		st.set_normal(n2); st.set_uv(uv2); st.set_uv2(c2); st.add_vertex(p2)
 	else:
-		st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
-		st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
-		st.set_normal(n1); st.set_uv(uv1); st.add_vertex(p1)
+		st.set_normal(n0); st.set_uv(uv0); st.set_uv2(c0); st.add_vertex(p0)
+		st.set_normal(n2); st.set_uv(uv2); st.set_uv2(c2); st.add_vertex(p2)
+		st.set_normal(n1); st.set_uv(uv1); st.set_uv2(c1); st.add_vertex(p1)
 
 
 static func _emit_quad_outward(
@@ -131,13 +134,17 @@ static func _emit_quad_outward(
 	p00: Vector3, n00: Vector3, uv00: Vector2,
 	p10: Vector3, n10: Vector3, uv10: Vector2,
 	p11: Vector3, n11: Vector3, uv11: Vector2,
-	p01: Vector3, n01: Vector3, uv01: Vector2
+	p01: Vector3, n01: Vector3, uv01: Vector2,
+	c00: Vector2 = Vector2.ZERO,
+	c10: Vector2 = Vector2.ZERO,
+	c11: Vector2 = Vector2.ZERO,
+	c01: Vector2 = Vector2.ZERO
 ) -> void:
 	var hint: Vector3 = (n00 + n10 + n11 + n01).normalized()
 	if hint.length_squared() < 1e-4:
 		hint = Vector3.UP
-	_emit_tri_outward(st, p00, n00, uv00, p10, n10, uv10, p11, n11, uv11, hint)
-	_emit_tri_outward(st, p00, n00, uv00, p11, n11, uv11, p01, n01, uv01, hint)
+	_emit_tri_outward(st, p00, n00, uv00, p10, n10, uv10, p11, n11, uv11, hint, c00, c10, c11)
+	_emit_tri_outward(st, p00, n00, uv00, p11, n11, uv11, p01, n01, uv01, hint, c00, c11, c01)
 
 
 # ---------------------------------------------------------------------------
@@ -696,7 +703,7 @@ void fragment() {
 		var rk_q: float = lerpf(1.4, 4.2, hq2)
 		boulder_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, hq1 * TAU, 0.0)).scaled(Vector3(rk_q, rk_q * 0.68, rk_q * 0.92)), Vector3(bx_q, by_q + rk_q * 0.25, bz_q)))
 
-	var ledge_m: ArrayMesh = ledge_st.commit()
+	var ledge_m: ArrayMesh = KratorKmat.smooth_and_bevel_rock_mesh(ledge_st.commit(), 0.50)
 	if ledge_m.get_surface_count() > 0:
 		var l_mi := MeshInstance3D.new()
 		l_mi.name = "CataractRockLedges"
@@ -813,14 +820,54 @@ func _spawn_waterfall_curtain(
 func _spawn_boulder_multimesh(parent: Node3D, mat: Material, xfs: Array[Transform3D]) -> void:
 	if xfs.is_empty():
 		return
-	var sph := SphereMesh.new()
-	sph.radius = 1.0
-	sph.height = 1.65
-	sph.radial_segments = 10
-	sph.rings = 6
+	# Faceted geological river-boulder polyhedron with smooth curvature + UV2-beveled cleavage arrises!
+	var bst := SurfaceTool.new()
+	bst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings_n: int = 7
+	var segs_n: int = 11
+	var grid_rows: Array = []
+	for ri: int in range(rings_n + 1):
+		var v: float = float(ri) / float(rings_n)
+		var phi: float = v * PI
+		var sin_p: float = sin(phi)
+		var cos_p: float = cos(phi)
+		var row := PackedVector3Array()
+		for si: int in range(segs_n):
+			var u: float = float(si) / float(segs_n)
+			var th: float = u * TAU
+			var dir := Vector3(sin_p * cos(th), cos_p * 0.82, sin_p * sin(th))
+			# Deterministic multi-plane cleavage faceting so river rocks have natural block faces + beveled edges
+			var c1: float = absf(dir.x * 0.72 + dir.y * 0.58 - dir.z * 0.38)
+			var c2: float = absf(-dir.x * 0.44 + dir.y * 0.65 + dir.z * 0.62)
+			var r_mod: float = 1.04 - 0.14 * maxf(0.0, c1 - 0.52) - 0.12 * maxf(0.0, c2 - 0.55)
+			if ri == 0:
+				row.append(Vector3(0.0, 0.82, 0.0))
+			elif ri == rings_n:
+				row.append(Vector3(0.0, -0.82, 0.0))
+			else:
+				row.append(dir * r_mod)
+		grid_rows.append(row)
+	for ri2: int in range(rings_n):
+		var r0: PackedVector3Array = grid_rows[ri2]
+		var r1: PackedVector3Array = grid_rows[ri2 + 1]
+		for si2: int in range(segs_n):
+			var s_nxt: int = (si2 + 1) % segs_n
+			var p00: Vector3 = r0[si2]
+			var p10: Vector3 = r0[s_nxt]
+			var p11: Vector3 = r1[s_nxt]
+			var p01: Vector3 = r1[si2]
+			var mid: Vector3 = (p00 + p10 + p11 + p01) * 0.25
+			var nrm: Vector3 = mid.normalized() if mid.length_squared() > 1e-6 else Vector3.UP
+			if ri2 == 0:
+				_emit_tri_outward(bst, p00, nrm, Vector2(0.5, 0.0), p11, nrm, Vector2(1.0, 1.0), p01, nrm, Vector2(0.0, 1.0), nrm)
+			elif ri2 == rings_n - 1:
+				_emit_tri_outward(bst, p00, nrm, Vector2(0.0, 0.0), p10, nrm, Vector2(1.0, 0.0), p01, nrm, Vector2(0.5, 1.0), nrm)
+			else:
+				_emit_quad_outward(bst, p00, nrm, Vector2(0.0, 0.0), p10, nrm, Vector2(1.0, 0.0), p11, nrm, Vector2(1.0, 1.0), p01, nrm, Vector2(0.0, 1.0))
+	var boulder_mesh: ArrayMesh = KratorKmat.smooth_and_bevel_rock_mesh(bst.commit(), 0.56)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = sph
+	mm.mesh = boulder_mesh
 	mm.instance_count = xfs.size()
 	for i: int in range(xfs.size()):
 		mm.set_instance_transform(i, xfs[i])
@@ -1054,7 +1101,11 @@ static func _add_oriented_box_mesh(
 			cc - va - vb, nm, Vector2(0.0, 0.0),
 			cc + va - vb, nm, Vector2(su, 0.0),
 			cc + va + vb, nm, Vector2(su, sv),
-			cc - va + vb, nm, Vector2(0.0, sv)
+			cc - va + vb, nm, Vector2(0.0, sv),
+			Vector2(-1.0, -1.0),
+			Vector2(1.0, -1.0),
+			Vector2(1.0, 1.0),
+			Vector2(-1.0, 1.0)
 		)
 
 
