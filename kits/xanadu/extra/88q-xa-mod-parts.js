@@ -1,6 +1,6 @@
 /* ================================================================= XANADU: modular houses, the parts (PLAN-MODULAR-HOUSES.md section 4)
    [draw]. XMOD_DRAW[part](c) draws one part into one slot. The part's metadata (slot, sizes, wealth, projection) is the record's
-   (90a, XMOD.PARTS); this file only draws, on the kit's own helpers, so a door stays a core/door leaf (vnDoor, wrapped by 71c) and a
+   (88p, XMOD.PARTS); this file only draws, on the kit's own helpers, so a door stays a core/door leaf (vnDoor, wrapped by 71c) and a
    window real glass (vnWin, xnTibWin). The slot context c, in the def's local frame:
      x, z, ry     the slot's point ON the wall face (the bay's centre) and the face's outward yaw
      y            the storey's base;  h the storey's height;  bw the bay's width on the face;  s the storey (0 ground)
@@ -11,7 +11,7 @@
      col          {wall, trim, trim2, tim, stone, dark, cloth, jali, gold, tile}
      H, slot, P   the record, the slot id, the plinth height
    Every part is registered (vnReg, its name carrying its slot id) before it draws. Real sizes: doors 2.0-2.3 m, balcony rails 1.0 m. Uses
-   xyRabsel from extra/88m (opt-in beside this file). Seeds: the house's reseed (90c) for the helpers' own picks. */
+   xyRabsel from extra/88m (opt-in beside this file). Seeds: the house's reseed (88r) for the helpers' own picks. */
 const XMOD_DRAW={};
 function xmodReg(c,r,h){const p=XMOD.PARTS[c.H.slots[c.slot]];vnReg((p?p.name:'part')+' ('+c.slot+')',c.x,c.z,r,h);}
 /* a point out from the face (o metres), u along it */

@@ -52,8 +52,8 @@ paths.update({'37c-core-rubble.js': os.path.join(ROOT, 'core', 'terrain', '37c-c
 # the opt-in pieces of 2026-12-05 (README.md, "Opt-in pieces"): more houses, the village temple, the great chorten, the
 # prayer-wheel house (88m) and the garden's walks, beds, planters, gate, screen, baradari and tank (88n), from extra/, named here
 # and not in xanadu.py, so XAK and the pages that take the kit are unchanged until the ride-along rebuild moves them into src/
-XMOD_DATA = ('90a-xa-mod-record.js', '90b-xa-mod-parts.js')   # the modular houses' record and parts: no builders (90c's defs reseed)
-OPTIN = ['88m-xa-homes-shrines.js', '88n-xa-garden-pieces.js', '90a-xa-mod-record.js', '90b-xa-mod-parts.js', '90c-xa-mod-houses.js']
+XMOD_DATA = ('88p-xa-mod-record.js', '88q-xa-mod-parts.js')   # the modular houses' record and parts: no builders (88r's defs reseed)
+OPTIN = ['88m-xa-homes-shrines.js', '88n-xa-garden-pieces.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js']
 paths.update({f: os.path.join(HERE, 'extra', f) for f in OPTIN})
 generative = [f for f in kxa.BUILDINGS if f != '86b-xa-plants.js'] + ['78n-xa-citadel.js', '80g-xa-fort.js'] + [f for f in OPTIN if f not in XMOD_DATA]   # the plant shim draws no rnd() (Xanadu's DETERMINISTIC); 78l, 78m draw none
 

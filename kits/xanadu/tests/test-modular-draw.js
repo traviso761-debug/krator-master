@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* kits/xanadu/tests/test-modular-draw.js: the modular houses drawn (extra/90a-90c; PLAN-MODULAR-HOUSES.md section 10), headless.
+/* kits/xanadu/tests/test-modular-draw.js: the modular houses drawn (extra/88p-88r; PLAN-MODULAR-HOUSES.md section 10), headless.
    The kit is sealed as XAK with core/rand (kit_bundle.bundle(scrap=True), the bundle that carries it) and the opt-in files the
-   houses need (88m for the rabsel, 90a-90c), then every wealth's def is built at N variants (each variant a seed): nothing
+   houses need (88m for the rabsel, 88p-88r), then every wealth's def is built at N variants (each variant a seed): nothing
    throws, everything drawn stays on the lot (the def's w x d, within TOL), and the drawn triangles stay under the record's cap.
    Townsfolk are not drawn by these defs. Needs python3 (or python) to seal the bundle.
      node kits/xanadu/tests/test-modular-draw.js [N]      (default 120 a wealth) */
@@ -10,7 +10,7 @@ const path = require('path'), cp = require('child_process');
 const T = require('../../../tools/ktest.js')(__filename);
 const KIT = path.join(__dirname, '..'), ROOT = path.join(KIT, '..', '..');
 const N = +process.argv[2] || 120, TOL = .15;
-const EXTRA = ['88m-xa-homes-shrines.js', '90a-xa-mod-record.js', '90b-xa-mod-parts.js', '90c-xa-mod-houses.js'];
+const EXTRA = ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'];
 
 let js = null;
 for (const py of ['python3', 'python']) {

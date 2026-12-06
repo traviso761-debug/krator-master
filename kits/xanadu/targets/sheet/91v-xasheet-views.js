@@ -8,3 +8,7 @@
   for(const s of S){x0=Math.min(x0,s.x-D.w/2);x1=Math.max(x1,s.x+D.w/2);z0=Math.min(z0,s.z-D.d/2);z1=Math.max(z1,s.z+D.d/2);}
   const cx=(x0+x1)/2,cz=(z0+z1)/2,span=Math.max(x1-x0,h*2);
   VIEWS[D.name+' (new)']=[cx+span*.06,h*.9+span*.36,z1+span*.62,cx,h*.3,cz];}})();
+/* the modular houses (extra/88p-88r, PLAN-MODULAR-HOUSES.md): one view over the three wealth rows together, from in front and above */
+(function(){const S=SITES.filter(s=>/^xa_mod_/.test(s.key));if(!S.length)return;let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+ for(const s of S){const D=VERN.defs[s.key];x0=Math.min(x0,s.x-D.w/2);x1=Math.max(x1,s.x+D.w/2);z0=Math.min(z0,s.z-D.d/2);z1=Math.max(z1,s.z+D.d/2);}
+ const cx=(x0+x1)/2,cz=(z0+z1)/2,span=Math.max(x1-x0,z1-z0);VIEWS['Modular houses (new)']=[cx+span*.05,span*.32,z1+span*.42,cx,3,cz];})();

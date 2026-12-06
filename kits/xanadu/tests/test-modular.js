@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* kits/xanadu/tests/test-modular.js: the modular houses' records (extra/90a-xa-mod-record.js; PLAN-MODULAR-HOUSES.md section 10).
+/* kits/xanadu/tests/test-modular.js: the modular houses' records (extra/88p-xa-mod-record.js; PLAN-MODULAR-HOUSES.md section 10).
    Over N seeds a wealth (default 10 000): every house the chooser makes keeps every rule, under its triangle cap, on its lot;
    the record is plain data (it survives JSON whole); an edit by slot id changes that slot alone; the same seed gives the same
    house; and the distinct houses are counted. Negatives, each a fault and its fix: a jharokha on the ground, an awning under a
@@ -11,7 +11,7 @@ const T = require('../../../tools/ktest.js')(__filename);
 const ROOT = path.join(__dirname, '..', '..', '..');
 require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
 global.KRAND = globalThis.KRAND;
-const X = require(path.join(__dirname, '..', 'extra', '90a-xa-mod-record.js'));
+const X = require(path.join(__dirname, '..', 'extra', '88p-xa-mod-record.js'));
 const N = +process.argv[2] || 10000;
 
 const sound = H => X.validate(H).length === 0;

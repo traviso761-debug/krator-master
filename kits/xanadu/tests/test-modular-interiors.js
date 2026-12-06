@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* kits/xanadu/tests/test-modular-interiors.js: the modular houses' interiors (M1b; PLAN-MODULAR-HOUSES.md; extra/90a XMOD.interior).
+/* kits/xanadu/tests/test-modular-interiors.js: the modular houses' interiors (M1b; PLAN-MODULAR-HOUSES.md; extra/88p XMOD.interior).
    Every house carries its own kits/interiors set item made from the record. Over N seeds a wealth (default 2000) the item is
    planned with the interiors core (kits/interiors/kit_bundle.py: src/, no build) and:
      - its key is unique per house (<def>@<seed>: the hollow drawer plans once per key);
@@ -18,7 +18,7 @@ const T = require('../../../tools/ktest.js')(__filename);
 const ROOT = path.join(__dirname, '..', '..', '..');
 require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
 global.KRAND = globalThis.KRAND;
-const X = require(path.join(__dirname, '..', 'extra', '90a-xa-mod-record.js'));
+const X = require(path.join(__dirname, '..', 'extra', '88p-xa-mod-record.js'));
 const N = +process.argv[2] || 2000;
 
 let js = null;

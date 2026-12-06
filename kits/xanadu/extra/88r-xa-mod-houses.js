@@ -1,13 +1,13 @@
 /* ================================================================= XANADU: modular houses, the frame and the defs (PLAN-MODULAR-HOUSES.md)
-   [draw]. xmodDraw(H) draws a record (90a, XMOD.house) in the running def's frame: the plinth, the battered storeys (block, row,
+   [draw]. xmodDraw(H) draws a record (88p, XMOD.house) in the running def's frame: the plinth, the battered storeys (block, row,
    ell with its wing, roofcourt with its upper storey on the back half), the courses between storeys, the roofline, then every slot
-   through its part (90b, XMOD_DRAW) and the roof's tops. The defs xa_mod_poor, xa_mod_middle, xa_mod_rich take o.seed (else
+   through its part (88q, XMOD_DRAW) and the roof's tops. The defs xa_mod_poor, xa_mod_middle, xa_mod_rich take o.seed (else
    o.v mapped to a seed by KRAND, so the sheet's variants are eight houses), o.id, o.world, or o.house (a record, an edit of one).
    The record rides on the group (G.userData.xmod) for an exporter. The lot is the def's w x d, centred on its origin; the house
    stands back from the street (+z) by its front margin. Seeds 35201-35299 (the helpers' own picks, by the house's seed).
    HOLLOW (M1b): with the interiors on (VERN.interiors: the Vernacular's 69e opens the placement's hollow list), every storey and
    the wing are drawn through vnBody, so their walls are four walls cut where the parts' openings stand: hollow by construction,
-   never matched to a shell. Their rooms are the record's own interior (90a XMOD.interior, H.interior, keyed <def>@<seed>), planned
+   never matched to a shell. Their rooms are the record's own interior (88p XMOD.interior, H.interior, keyed <def>@<seed>), planned
    inside them when the house is drawn (69e vnIxStructure); the furnishing pass takes it from G.userData.xmod.interior. */
 /* a battered storey or the wing: the kit's battered block, or with the interiors on its hollow body (the flat box item of its kind
    leaning in as the batter does: 69e vnBody's k is how far the face recedes, 1 - the batter's top fraction) */

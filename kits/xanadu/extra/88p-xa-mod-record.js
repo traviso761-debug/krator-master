@@ -8,7 +8,7 @@
      XMOD.interior(H)                        the house's interior: a kits/interiors set item from the record (H.interior; M1b)
      XMOD.PARTS, XMOD.WEALTH, XMOD.CAP       the catalogue's metadata, the menus by wealth, the triangle caps
    Slot ids: <face>.<storey>.<bay> (F front, E east side, L the ell's wing front), F.roof, F.awn.<bay>, top.<n>. Sizes in metres:
-   people 1.75, doors 2.0-2.3, sills 0.9, parapets on a roof people walk on 0.9. The drawer (90b, 90c) turns a record into a
+   people 1.75, doors 2.0-2.3, sills 0.9, parapets on a roof people walk on 0.9. The drawer (88q, 88r) turns a record into a
    house; nothing here decides geometry beyond the frame's dimensions. Seeds: KRAND.child(seed, slot id), so a slot's draw
    never depends on another slot's. */
 const XMOD=(function(){
@@ -23,7 +23,7 @@ const XMOD=(function(){
  const irng=(seed,name,a,b)=>a+Math.min(b-a,Math.floor(u(seed,name,3)*(b-a+1)));
  const r2=x=>Math.round(x*100)/100;
 
- /* ---------------------------------------------------------------- the parts' metadata (the drawer is 90b's XMOD_DRAW[id])
+ /* ---------------------------------------------------------------- the parts' metadata (the drawer is 88q's XMOD_DRAW[id])
     slot: window (a bay of a storey), door (a ground bay of the front), roof (the roofline), top (on the roof deck), awn (over a
     ground opening). storeys: 'ground' | 'upper' | 'any'. minBay: the bay width it needs. proj: how far it stands out of the wall.
     bay: a projecting bay (no awning under it, none beside it). span: 'storey' (fills a storey's front) or a bay count. rises:
@@ -194,13 +194,13 @@ const XMOD=(function(){
  const rect=(w,d,cx,cz)=>[[r3(cx-w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz+d/2)],[r3(cx-w/2),r3(cz+d/2)]];
  const WALL_T={poor:.35,middle:.4,rich:.45},SLAB=.25,IXW={poor:.2,middle:.5,rich:.8};
  const DOOR_W={door:.95,double:1.4,iwan:1.6,portico:1.2};
- /* the drawn storeys as the drawer stacks them (90c xmodDraw): base w x d at (cx, cz), from y, its batter k */
+ /* the drawn storeys as the drawer stacks them (88r xmodDraw): base w x d at (cx, cz), from y, its batter k */
  function storeysOf(F){const S=[];let y=F.plinth,w=F.W,d=F.D,cz=F.cz;
   for(let i=0;i<F.storeys;i++){const h=F.hs[i];
    if(F.kind==='roofcourt'&&i===1){const s0=S[0],tw=s0.w*s0.k,td=s0.d*s0.k,UD=Math.min(F.upper.depth,td-1.6);w=tw-.8;d=UD;cz=s0.cz-td/2+UD/2;y+=.35;}
    const k=batK(w,h,d);S.push({cx:F.cx,cz,y,h,w,d,k});y+=h;w*=k;d*=k;}
   return S;}
- /* a ground opening's x on its face, as the drawer measures it (90c xmodSlotCtx: the bay at the opening's height) */
+ /* a ground opening's x on its face, as the drawer measures it (88r xmodSlotCtx: the bay at the opening's height) */
  function bayX(st,n,b){const t=.9+.6,f=1-(1-st.k)*t/st.h,wt=st.w*f,bw=wt/n;return{x:st.cx-wt/2+bw*(b+.5),bw};}
 /* the rooms by storey (the first kind of a storey takes its door or its stair's top). A shop keeps the home above it: on a
     small ground floor the planner drops the rooms after the shop, so the home goes upstairs (a poor shop-house is two storeys) */
