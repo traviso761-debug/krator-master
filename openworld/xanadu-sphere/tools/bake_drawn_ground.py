@@ -121,7 +121,10 @@ def real_h(xs, zs):
         h[m] = BS.wide_h(xs[m], zs[m])
     out = ~_in_wide(xs, zs)
     BS.wide_h(np.zeros(1), np.zeros(1))
-    top = out | (h >= BS._WIDE['hi'] - 1.0)               # the wide layer's own top (XG.H_HI until 2026-12-06)
+    # each source at its own top: the tiles stop at XG.H_HI, the wide layer at its own range's (XG.H_HI until 2026-12-06).
+    # Tested at the wide layer's top alone, the tiles' capped massif went through as a flat (1,218 m drawn, walls 700 m
+    # tall round it: check 12 at 14.35)
+    top = out | (~m & (h >= XG.H_HI - 1.0)) | (m & (h >= BS._WIDE['hi'] - 1.0))
     if top.any():
         mb = BS.model_base(xs[top], zs[top])
         h[top] = np.where(out[top], mb, np.maximum(h[top], mb))
@@ -982,20 +985,23 @@ def check():
     ok('every tile has its terrace weights, on the land only, and some terraced ground', n_t == len(tl) and on_wet == 0 and terr > 0,
        '(%d of %d tiles, %d samples over 0.5, %d on water)' % (n_t, len(tl), terr, on_wet))
     ok('negative: the wet mask as weights lies on water (the check catches it)', neg_wet > 0, '(%d)' % neg_wet)
-    # 12. the lakes' shores are graded: the land within 200 m of the water (the wet tiles at 32 m), its slope p99 no steeper
+    # 12. the lakes' shores are graded: the land within 100 m of the water (the wet tiles at 32 m), its slope p99 no steeper
     # than the world's own ground (1.25x its p99 slope, as 8b); the negative, the water held in a 60 m pit (every land cell
     # past 48 m of it raised 60 m: the walls the shores stood as before, Girin and Barait's lake)
-    Wm = np.zeros(((M.shape[0] + 1) // 2, (M.shape[1] + 1) // 2), bool)
-    for (i, j) in tl:
-        pw = os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j))
-        if os.path.exists(pw):
-            ww8 = np.frombuffer(zlib.decompress(open(pw, 'rb').read()), np.uint8).reshape(501, 501)
-            Wm[(j - tb['j'][0]) * 500:(j - tb['j'][0]) * 500 + 501, (i - tb['i'][0]) * 500:(i - tb['i'][0]) * 500 + 501] |= ww8 == 255
-    wet16 = Wm[np.arange(M.shape[0]) // 2][:, np.arange(M.shape[1]) // 2]
+    # the drawn lakes only: each lake row's cells whose ground lies under its level (the tiles' wet field also marks the X1
+    # lagunas, single 32 m cells on mountain slopes with no water drawn, and their natural slopes were the worst "shores")
+    wet16 = np.zeros(M.shape, bool)
+    for L in idx['lakes']:
+        b = L['box']
+        a0, a1 = max(0, int(math.floor((b[0] - s0) / TCELL))), min(M.shape[1], int(math.ceil((b[2] - s0) / TCELL)) + 1)
+        c0, c1 = max(0, int(math.floor((b[1] - t0) / TCELL))), min(M.shape[0], int(math.ceil((b[3] - t0) / TCELL)) + 1)
+        if a1 > a0 and c1 > c0:
+            wet16[c0:c1, a0:a1] |= M[c0:c1, a0:a1] < L['level']
+    Wm = None
     lab, nlab = ndimage.label(wet16)
     dw, near = ndimage.distance_transform_edt(~wet16, return_indices=True)
     dw *= TCELL
-    ring = (dw > TCELL * 1.5) & (dw < 200.0)
+    ring = (dw > TCELL * 1.5) & (dw < 100.0)    # the shore: past 100 m a pond's ring reached natural hillside under the cones
     rl = lab[near[0][ring], near[1][ring]]
     del Wm, near
     order = np.argsort(rl, kind='stable')
@@ -1013,7 +1019,7 @@ def check():
         return worst
     sh = shore(M)
     sh_neg = shore(M + 60.0 * (dw > 48.0))
-    ok('the lakes\' shores are graded: the land within 200 m of the water (slope p99) no steeper than the world\'s own ground', ring.any() and sh < rim_lim,
+    ok('the lakes\' shores are graded: the land within 100 m of the water (slope p99) no steeper than the world\'s own ground', ring.any() and sh < rim_lim,
        '(grade %.2f; the limit %.2f; %d cells)' % (sh, rim_lim, int(ring.sum())))
     ok('negative: the water in a 60 m pit stands in walls (the check catches it)', sh_neg > rim_lim, '(grade %.2f)' % sh_neg)
     del dw, ring, wet16
