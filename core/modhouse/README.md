@@ -46,14 +46,20 @@ absent. It draws nothing, so a build lists it as deterministic.
 | Kit | Spec | Status |
 |---|---|---|
 | Xanadu | `kits/xanadu/extra/88p-xa-mod-record.js` (`XMOD`) | M0-M4 (`kits/xanadu/PLAN-MODULAR-HOUSES.md`) |
-| Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 source & tests done (`kits/qiblai/PLAN-MODULAR-HOUSES.md`); page rebuild & GPU verify on go |
-| Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 source & tests done (`kits/yuni/PLAN-MODULAR-HOUSES.md`); page rebuild & GPU verify on go |
-| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 source & tests done (`kits/tungang/PLAN-MODULAR-HOUSES.md`); opt-in under `opt/`; `91i` ride-along parked |
+| Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 live on `kits/qiblai` sheet & `settlements/qiblai` (`kits/qiblai/PLAN-MODULAR-HOUSES.md`) |
+| Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
+| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 live on `kits/tungang` sheet (`kits/tungang/PLAN-MODULAR-HOUSES.md`); `91i` ride-along parked |
 | The Lizardmen | planned: `kits/lizardmen/PLAN-MODULAR-HOUSES.md` | not started; the owner answers canon questions when it starts |
 | Dalab | planned: `settlements/dalab/PLAN-REVAMP.md` | not started |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.
+
+## Sheet seed controls (`host/`)
+
+Modular kit sheets include `host/11-modhouse-seed.js` (`?modseed=<uint32>`) and `host/96m-modhouse-host.js` (`Randomize seed` and
+`Copy seed` in `#bar`), paired with `KMODHOUSE.seedFor(base, a, b)` (identical to `KRAND.hash` when `batchSeed === 0`, shifted
+deterministically on reroll, and preserving camera pose via `&modcam=`).
 
 ## Test
 

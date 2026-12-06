@@ -1,3 +1,4 @@
+// prefix: fg
 /* ================================================================= FELLGANGS: modular houses, the parts (PLAN-MODULAR-HOUSES.md)
    [draw]. FGMOD_DRAW[part](c) wraps kits/tungang's existing helpers (fgDoor, fgPatch, fgSpike, fgHood, fgOutshot, fgBeehive,
    fgLean, fgContainer, fgCab, fgPorch, fgSign, fgMark) plus the new parts (hideCurtain, parchment, fanBlade, peat, hideAwn,

@@ -94,8 +94,8 @@
   F.ixItem=H.interior;}
 
  function regDef(wealth,w,d,h,seedBase){
-  ASSET({key:'yu_mod_'+wealth,name:'Modular Yuni house ('+wealth+')',family:'mod',districts:[],wealth:wealth==='poor'?[0,.35]:wealth==='rich'?[.65,1]:[.3,.7],w,d,h,variants:24,
-   build:function(F){const v=F.variant|0,seed=KRAND.hash(seedBase,v,0);
+  ASSET({key:'yu_mod_'+wealth,name:'Modular Yuni house ('+wealth+')',family:'mod',types:['dwelling-single'],districts:[],wealth:wealth==='poor'?[0,.35]:wealth==='rich'?[.65,1]:[.3,.7],w,d,h,variants:6,
+   build:function(F){const v=F.variant|0,seed=KMODHOUSE.seedFor(seedBase,v,0);
     const H=YMOD.house({wealth,seed,id:'yu_mod_'+wealth+'#'+v});
     ymodDraw(F,H);}});}
  if(typeof ASSET==='function'){regDef('poor',11,11,9,590101);regDef('middle',14,14,13,590201);regDef('rich',20,20,16,590301);}

@@ -167,6 +167,7 @@ TARGET_FILES = {'xanadu': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os
                 'modular': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os.path.join(WATER_DIR, 'ext'), CORE_WATER_EXT),
                             (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js']),
                             (os.path.join(ROOT, 'core', 'modhouse'), ['10-core-modhouse.js']),   # the record engine 88p is a spec on
+                            (os.path.join(ROOT, 'core', 'modhouse', 'host'), ['11-modhouse-seed.js', '96m-modhouse-host.js']),
                             (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js',
                                                                              '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'])]}
 TARGET_OUT = {
@@ -227,7 +228,7 @@ DETERMINISTIC = {
     '90a-er-world.js', '90b-er-build.js', '93-er-ui.js',   # the Erewhon city target
 }
 # core/mask: the placement raster and its transforms (no randomness); every fragment the module ships
-DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
+DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js', '10-core-modhouse.js', '11-modhouse-seed.js', '96m-modhouse-host.js'}   # core/shader & core/modhouse (no rnd())
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'mask')) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= set(CORE_ATMOS) | set(CORE_WATER) | set(CORE_WATER_EXT) | {'90-xa-still.js'}   # core/atmos, core/water and their taker: nothing placed
 DETERMINISTIC |= set(CORE_HOST) | set(TAGS_FILES) | {'99-start.js', '91t-xanadu-tags.js', '89-xa-trades.js'}   # core/host (no rnd()); core/rand, core/tags; the take; REG into core/tags (reads only)

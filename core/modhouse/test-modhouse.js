@@ -81,6 +81,12 @@ T.ok('the fit hook decides which candidate the record keeps, and setFit(null) cl
 /* kits/xanadu's record is a spec on the engine */
 const X = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-record.js'));
 T.ok('kits/xanadu XMOD is a KMODHOUSE engine', X.name === 'XMOD' && typeof X.fits === 'function' && X.house({ wealth: 'rich', seed: 5 }).tris === X.trisOf(X.house({ wealth: 'rich', seed: 5 })));
+/* batch seed reroll helper (seedFor = KRAND.hash at batchSeed 0, shifted when non-zero) */
+const s0 = KMH.seedFor(35201, 1, 2);
+KMH.setBatchSeed(987654);
+const s1 = KMH.seedFor(35201, 1, 2);
+KMH.setBatchSeed(0);
+T.ok('seedFor matches KRAND.hash at batchSeed 0 and shifts cleanly on reroll', s0 === KRAND.hash(35201, 1, 2) && s1 !== s0 && KMH.seedFor(35201, 1, 2) === s0 && !!KMH.seeds()[a.id]);
 
 /* negatives: a fault and its fix */
 const two = E.edit(a, { slot: 'F.0.1', part: 'door' });

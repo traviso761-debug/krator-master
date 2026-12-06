@@ -4,6 +4,8 @@
  },
  "deterministic": [
   "10-core-modhouse.js",
+  "11-modhouse-seed.js",
+  "96m-modhouse-host.js",
   "89q0-qb-helpers.js",
   "89q0x-qb-xanadui.js",
   "89q0y-qb-script.js",
@@ -34,6 +36,13 @@
     "core/modhouse",
     [
      "10-core-modhouse.js"
+    ]
+   ],
+   [
+    "core/modhouse/host",
+    [
+     "11-modhouse-seed.js",
+     "96m-modhouse-host.js"
     ]
    ],
    [

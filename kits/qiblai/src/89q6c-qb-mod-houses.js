@@ -111,7 +111,7 @@ let QMOD_FIT_SET=false;
 function qmodBuild(wealth,G,o){o=o||{};const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
  if(!QMOD_FIT_SET&&typeof KratorInteriors!=='undefined'&&KratorInteriors.sets&&VERN.interiors){QMOD_FIT_SET=true;
   QMOD.setFit(it=>KratorInteriors.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0,prefix:'local.'}).buildings.every(B=>{const R=B.report||{};return!(R.warnings||[]).length&&!(R.unreached||[]).length;}));}
- const seed=o.seed!=null?o.seed:KRAND.hash(33201,wi,v);
+ const seed=o.seed!=null?o.seed:KMODHOUSE.seedFor(33201,wi,v);
  const H=o.house||QMOD.house({wealth,seed,id:o.id!=null?o.id:'qb_mod_'+wealth+'#'+v,world:o.world,ends:o.ends,sp:o.sp,kind:o.kind,run:o.run});
  G.userData.xmod=H;qmodDraw(H);}
 function buildQbModPoor(G,o){reseed(33211+(o.v|0));qmodBuild('poor',G,o);}

@@ -55,7 +55,7 @@ const YMOD_DRAW={};
   F.box(p[0],y+h-.18,p[1],w+.1,.2,.28,c.ry,c.col.trim,'plaster');};
 
  YMOD_DRAW.balcony=(F,c)=>{const w=Math.min(1.9,c.bw-.4),d=.95,y=c.y,gaudi=c.H.style.form==='gaudi';
-  const p=at(c,0,.02);F.door(p[0],p[1],c.nx,c.nz,.95,2.05,c.col.plank,y,{noReveal:c.hollow,to:'balcony'});
+  const p=at(c,0,.02);F.door(p[0],p[1],c.nx,c.nz,.95,2.05,c.col.plank,y,{noReveal:c.hollow,to:c.hollow?'balcony':'interior'});
   const s=at(c,0,d/2);F.box(s[0],y-.12,s[1],w,.14,d,c.ry,gaudi?c.col.mosaic:c.col.tim,gaudi?'mosaic':'timber');
   const rf=gaudi?ironFam():'timber',rc=gaudi?railCol():c.col.tim;
   const fr=at(c,0,d-.05);F.box(fr[0],y+.92,fr[1],w,.07,.07,c.ry,rc,rf);F.box(fr[0],y+.45,fr[1],w,.05,.05,c.ry,rc,rf);

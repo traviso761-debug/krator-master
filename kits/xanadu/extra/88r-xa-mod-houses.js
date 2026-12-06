@@ -111,7 +111,7 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
  const C=VERN.cur;if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);vnIxStructure(C,H.interior);C.hollow.length=0;}}
 
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
- const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KRAND.hash(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});
+ const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});
  G.userData.xmod=H;xmodDraw(H);}
 function buildXaModPoor(G,o){reseed(35211+(o.v|0));xmodBuild('poor',G,o);}
 function buildXaModMiddle(G,o){reseed(35221+(o.v|0));xmodBuild('middle',G,o);}

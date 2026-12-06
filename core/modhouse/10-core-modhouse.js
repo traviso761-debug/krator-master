@@ -46,6 +46,12 @@ const KMODHOUSE=(function(){
  const r3=x=>Math.round(x*1000)/1000;
  const rect=(w,d,cx,cz)=>[[r3(cx-w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz+d/2)],[r3(cx-w/2),r3(cz+d/2)]];
  const clone=H=>JSON.parse(JSON.stringify(H));
+ let BATCH_SEED=0,SEED_COUNT=0;
+ const SEEDS=Object.create(null);
+ function setBatchSeed(s){BATCH_SEED=(s==null?0:s)>>>0;return BATCH_SEED;}
+ function batchSeed(){return BATCH_SEED;}
+ function seedFor(base,a,b){const R=K();return BATCH_SEED?R.hash((base^BATCH_SEED)>>>0,a|0,(b|0)^BATCH_SEED):R.hash(base,a|0,b|0);}
+ function seeds(){return SEEDS;}
 
  function create(spec){
   const need=['frameOf','styleOf','fill','needOf'];for(const k of need)if(typeof spec[k]!=='function')throw new Error('KMODHOUSE.create: spec.'+k+' is required');
@@ -63,6 +69,7 @@ const KMODHOUSE=(function(){
    const kind=pickW(seed,'frame',M.frame);const{lot,frame}=spec.frameOf(seed,wealth,kind,o);const style=spec.styleOf(seed,wealth,frame,o);
    const H={id:o.id==null?(spec.idPrefix==null?'house-':spec.idPrefix)+seed:String(o.id),world:o.world==null?0:o.world,wealth,seed,lot,frame,style,
     slots:spec.fill(seed,wealth,frame,style,o)};
+   if(H.id&&(H.id in SEEDS||SEED_COUNT<2048)){if(!(H.id in SEEDS))SEED_COUNT++;SEEDS[H.id]={id:H.id,wealth,seed};}
    return finish(H);};
   E.validate=function(H){const out=[];for(const name in RULES){let r;try{r=RULES[name](H);}catch(e){r=['threw '+e.message];}for(const x of r)out.push(name+': '+x);}return out;};
   E.edit=function(H,d){const N=clone(H);
@@ -73,6 +80,6 @@ const KMODHOUSE=(function(){
   E.signature=spec.signature||function(H){const ks=Object.keys(H.slots).sort();return[H.wealth,H.frame.kind].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');};
   return E;}
 
- return{version:1,create,u,pickW,rng,irng,r2,r3,rect,clone};
+ return{version:1,create,u,pickW,rng,irng,r2,r3,rect,clone,setBatchSeed,batchSeed,seedFor,seeds};
 })();
 if(typeof module!=='undefined')module.exports=KMODHOUSE;

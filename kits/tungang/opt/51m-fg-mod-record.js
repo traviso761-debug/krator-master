@@ -1,3 +1,4 @@
+// prefix: fg
 /* ================================================================= FELLGANGS: modular houses, the record (kits/tungang/PLAN-MODULAR-HOUSES.md)
    [G data]: plain records and pure functions; no three.js, no DOM. Draws only through core/rand (KRAND), seeded per slot.
    Spec on core/modhouse (KMODHOUSE.create): Fellgang range houses (hut, cell, house, long, double, burst, porched) and Wildcat
