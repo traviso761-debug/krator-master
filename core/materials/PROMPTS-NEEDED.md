@@ -712,3 +712,14 @@ to saffron, gold or jasmine-white; full colour, 0.25 m a tile):
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.
 ```
+
+---
+
+## 92. Lacquer sumac card (`kits/crops`, 2026-12-05)
+
+`lacquer-tree` (*Toxicodendron vernicifluum*, `kits/crops/src/22-crop-material.js`) has no botanical card in `core/materials/library/` yet, so it renders without an image on `kits/crops/dist/crops.html`. **1 prompt.**
+
+`card.tree.lacquer` (botanical silhouette card for the lacquer sumac tree tapped for Xanadui and Eternian lacquerware; full colour, transparent or clean white background for card packing):
+```
+Botanical specimen illustration on a pure flat white background, square, 1024x1024. Front-on orthographic view of a single mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, centered with clear white margin on all sides: slender grey-brown trunk with shallow horizontal tapping scores near the lower bark and dark amber-brown sap beads, spreading crown of pinnate compound leaves with glossy deep-green ovate leaflets and small hanging clusters of pale greenish-white drupes. Flat, even, shadowless lighting, no ground, no cast shadow, no perspective distortion, no text, no border, no watermark. Full colour.
+```

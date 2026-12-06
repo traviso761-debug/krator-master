@@ -11,7 +11,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/21-crop-termites.js": "cd2e1cb9f997ce7eee28252a1bce30073496bf598f94adbad4592d373b32cf3b",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "8efa1d163811c3ad93394458b547ae727c2396b2051802f8f23f104247492d4d",
     "kits/crops/src/24-crop-vale-wild.js": "b53ea6251ce08a8e1a8a31315917de1eab9673359a5d0d552429a3fe1abb0990",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/crops/src/89-sheet.js": "c61d8a99942e93f8e93a2666d7ca1d4a8af3ef5f6d3135514a428ff69541ae7f",
@@ -68,7 +68,6 @@
     "kits/crops/tex/card_weeper.albedo.webp": "7ef86069f5079e75e54d94af13d1993f5d5babadc9dbb731b13b7a6076c516e7",
     "kits/crops/tex/pack.json": "3eeb40b45a192fbe9218361a774a5d505b1198e46fd542cea0ed8db72193af4a",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -77,12 +76,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/crops/build-manifest.json": "901a9589b810d82be2cd5ffa662bad5fe0bcba1468a1df41cfb4c8e991f9cdca",
-    "kits/crops/dist/crops.html": "bf7f6f45907685f310bbaeca406bf437766422b83bb706a697ef7d7b8654869e"
+    "kits/crops/build-manifest.json": "b07a5f9c2dc84d140dfd63cf060d83a99d76d98764d9c9e967eee3985694da71",
+    "kits/crops/dist/crops.html": "61700d0ed4e8c8ee7d00f36c55e58670b4e544d8f77d33e640c2fe4a349ef49f"
    },
    "outputs_raw": {
-    "kits/crops/build-manifest.json": "901a9589b810d82be2cd5ffa662bad5fe0bcba1468a1df41cfb4c8e991f9cdca",
-    "kits/crops/dist/crops.html": "bf7f6f45907685f310bbaeca406bf437766422b83bb706a697ef7d7b8654869e"
+    "kits/crops/build-manifest.json": "b07a5f9c2dc84d140dfd63cf060d83a99d76d98764d9c9e967eee3985694da71",
+    "kits/crops/dist/crops.html": "61700d0ed4e8c8ee7d00f36c55e58670b4e544d8f77d33e640c2fe4a349ef49f"
    }
   }
  }
