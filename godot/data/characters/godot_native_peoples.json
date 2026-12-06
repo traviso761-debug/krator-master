@@ -15672,6 +15672,10 @@
     [
      "npc_jona_battered_isle_leader",
      0.0
+    ],
+    [
+     "pc_bus_wizard",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -15698,7 +15702,8 @@
     "npc_jona_battered_isle_leader": "Jona \u00b7 Leader of the Battered Isle Exiles (Ruler NPC)",
     "valapo_charcoal_ironwright": "Valapo Twin-Bellows Bloomery Charcoal Ironwright",
     "tauranga_free_rumah_warden": "Tauranga Free South-Throne Highland Rumah Warden (S5)",
-    "hero_taikoro_rumah_matriarch": "Sovereign Matriarch of Western Taikoro Great Horned Rumah"
+    "hero_taikoro_rumah_matriarch": "Sovereign Matriarch of Western Taikoro Great Horned Rumah",
+    "pc_bus_wizard": "The Bus Wizard \u00b7 Hook (PC)"
    },
    "outfits": {
     "male": {
@@ -16091,6 +16096,42 @@
       "hold": {
        "R": "isl_valapo_bloomery_tongs"
       }
+     },
+     "pc_bus_wizard": {
+      "head": "bwz_m_wrap_and_glasses",
+      "torso": "bwz_m_star_coat",
+      "legs": "bwz_m_trousers",
+      "feet": "bwz_m_worn_boots",
+      "char_type": "pc",
+      "type": "pc",
+      "role": "pc",
+      "primary_sex": "male",
+      "ancestry": {
+       "african": 0.86,
+       "asian": 0.06,
+       "caucasian": 0.08
+      },
+      "skin": [
+       "#6e4532"
+      ],
+      "hair": null,
+      "hair_colors": [
+       "#16110e"
+      ],
+      "eye_colors": [
+       "#2a1a12"
+      ],
+      "morph": {
+       "weight": 0.34,
+       "muscle": 0.3,
+       "age": 0.06,
+       "proportions": 0.1,
+       "mouth-angles-down-up": 1.0,
+       "mouth-scale-horiz-decr-incr": 0.3,
+       "cheek-volume-decr-incr": 0.35,
+       "grin": 1.0
+      },
+      "beard": "grinsegold_full_beard"
      }
     },
     "female": {
