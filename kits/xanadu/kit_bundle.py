@@ -52,9 +52,11 @@ def files(scrap=False, qiblai=False):
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
     import xanadu as kxa
     names = {f: p for f, p in kxa.paths().items() if f not in SKIP and f[:2] < SKIP_FROM}
-    if scrap:   # Scrap Xanadu (PLAN-SCRAP.md), opt-in, and core/rand, whose hash varies its panels
+    if scrap:   # Scrap Xanadu (PLAN-SCRAP.md), opt-in, its modular houses (SCRAP_MOD), and core/rand + core/modhouse
         names.update(kxa.paths(kxa.SCRAP))
+        names.update(kxa.extra_paths(kxa.SCRAP_MOD))
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     if qiblai:   # the Qiblai kit's buildings (QIBLAI above), read in place
         names.update({f: os.path.join(QIBLAI_DIR, f) for f in QIBLAI})
     names.update({f: os.path.join(ROOT, 'kits', 'ancients', 'src', f) for f in kxa.ANCIENTS_CORE})

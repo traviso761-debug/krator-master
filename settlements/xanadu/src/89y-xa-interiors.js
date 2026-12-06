@@ -50,7 +50,7 @@ const xaCitOwn=key=>/^xa_cit_|^xa_pleasure_dome/.test(key);
     const dome=key==='xa_pleasure_dome',oz=dome&&typeof XPDOME!=='undefined'&&XPDOME.OZ!=null?XPDOME.OZ*((o&&o.scale!=null)?o.scale:1):0,at=oz?loc(x,z,0,oz,ry||0):[x,z];
     try{const r=XAF.interior(it,at[0],at[1],ry||0,XAF.adapter,Object.assign({baseY:(o&&o.y!=null?o.y:0),prefix:pre,seed:xafPlanSeed(it,pre)},dome?{walk:KWALK.create()}:{})).summary;
      if(it.house&&!dome)xafDecks(it,at[0],at[1],ry||0,(o&&o.y!=null?o.y:0),pre);
-     G.userData.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};Object.assign(XAF.buildings[XAF.buildings.length-1],{key,interior:G.userData.interior});}
+     G.userData.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};Object.assign(XAF.buildings[XAF.buildings.length-1],{key,ixItem:it,interior:G.userData.interior});}
     catch(e){reportErr('interior '+key+': '+((e&&e.message)||e));}}}
   return G;};}
 // the kit's own mass and flights with the interiors on: a battered block that matches a shell is drawn hollow (69e6
@@ -101,7 +101,7 @@ function xafDecks(it,x,z,ry,y0,pre){if(typeof KWALK==='undefined')return;const c
 function xafPlanSeed(it,pre){const B=it&&it.bodies;if(!B)return 0;let id=null;
  for(let i=0;i<B.length;i++){const L=B[i].levels;if(!(typeof L==="number"?L>1:L&&L.length>1))continue;if(id!=null)return 0;id=B[i].id||('b'+i);}
  if(id==null)return 0;const h=KratorInteriors.hash;return (h(pre+it.key+'.'+id)^h('local.'+it.key+'.'+id))>>>0;}
-function xafUnits(F,defs){const U=[];for(const B of F.buildings){const it=KratorInteriors.sets.find(B.key);if(!it||it.skip||!B.interior)continue;
+function xafUnits(F,defs){const U=[];for(const B of F.buildings){const it=B.ixItem||KratorInteriors.sets.find(B.key);if(!it||it.skip||!B.interior)continue;
  const ys=[];for(const b of it.bodies||[]){let y=(b.y==null?0:b.y);for(const l of(Array.isArray(b.levels)?b.levels:Array.from({length:(b.levels==null?1:b.levels)},()=>({h:3})))){ys.push([y,(l.h==null?3:l.h)]);y+=(l.h==null?3:l.h);}}
  for(const r of it.rooms||[])ys.push([(r.y==null?0:r.y),Math.min((r.h==null?3:r.h),4.8)]);ys.sort((a,b)=>a[0]-b[0]);
  const lv=[];for(const [y,h] of ys)if(!lv.length||y-lv[lv.length-1].y0>1){lv.push({y:((B.baseY==null?0:B.baseY))+y,y0:y,h,name:lv.length?'storey '+(lv.length+1):'ground'});}

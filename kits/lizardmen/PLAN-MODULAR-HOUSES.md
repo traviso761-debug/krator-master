@@ -240,23 +240,16 @@ Gaps to put to the owner, only if the demo shows the library cannot serve (then 
 
 About four sessions: L-M0; L-M1 + L-M1b; L-M2 + L-M3; L-M4 + L-M5. The settlements' pages wait for the all-builds rebuild.
 
-## 9. Questions for the owner (canon first)
+## 9. Canon rulings (owner, 2026-12-05 — LOCKED)
 
-1. **Wealth.** The canon has no poor tier and no private wealth. Is `standing` (outer, middle, inner winding; village reed vs
-   capital stone) the right axis, mapped to poor, middle and rich only for the shared tools? Or is there a wealth after all?
-2. **Who lives in one house?** A caste cohort (communal, 7-33 today), or smaller groups: a reborn line, a work gang? Odd sizes
-   only (5, 7, 11, 13)?
-3. **Mixed castes.** May a house mix castes (an Interpreter with Tender attendants, as the lodge mixes 4 and 6)? Then a door
-   per caste, or the nested portal?
-4. **Tails.** Is the character mod's tail (about 0.57 x the body) canon for every caste? Do they sit at all (the court set has
-   divans and stools), or only lie in troughs and on basking slabs?
-5. **Upper storeys.** Ramps or caste-scaled stairs; may Bulwarks and Interpreters climb ladders? Are upper storeys a capital-only
-   thing? Is the tower's upper part ever entered?
-6. **Basking.** Are they ectotherms, so every house wants a sun-facing slab or terrace and a warming hearth?
-7. **Openings.** Glass anywhere? Vents open to a 4,000 mm rain, or screened (reed, claustra)?
-8. **Door leaves.** The kit draws carapace valves on every caste door; the interiors set says there are no hinged leaves. Valves
-   on every modular house, or open triangles on the outer winding?
-9. **Two-way weathering** (half-built, half-ruined): a style axis now, or later?
-10. **Core or kit.** This is the second kit with modular houses. Extract the shared spine now (`core/modhouse`), or after L-M3?
-11. **Replace or mix.** Do the modular houses replace the five fixed dwellings in the towns, or mix with them? Basilisk's page is
-    large (2,300 buildings): should it take them at all before the page cap is measured?
+1. **Standing instead of wealth:** **`standing`** (`outer`, `middle`, `inner` winding), mapped to `poor`, `middle`, `rich` only for shared engine/census hooks.
+2. **Household size & odd counts:** **Odd counts only** (3, 5, 7, 9, 11, 13, 15) across cells, bays, ribs, horns, eyes, courses, and headcounts; includes **smaller work gangs / reborn lines** alongside communal cohorts.
+3. **Mixed castes & entrance:** Houses **may mix castes** as attendants (Tenders) or guards (Warriors/Bulwarks). **No `nestedPortal`** — every house uses **one clean triangular street entrance sized for the largest caste housed** (`lzDoorH(maxCaste)`).
+4. **Tails & seating:** Keep `~0.57 x H` tail clearance (`0.6 x H` at sleeping-trough feet); **stools are permitted**.
+5. **Upper storeys & green stone:** **Two-storey houses (`terrace`) are permitted** on `middle` and `inner` (caste-scaled stairs/ramps, never ladders for castes 5/6; tower upper twisted courses stay solid), **but green/polygonal basalt stone construction (`basalt`, `cyclo`, `stoneP`) is reserved strictly for Caiman, The Tubes, and Basilisk**.
+6. **Basking:** **Yes** — ectotherms: every house carries a sun-facing basking slab/terrace/balcony and an indoor warming hearth.
+7. **Openings & rain:** **Unglazed** (zero glass anywhere); high vents (`>= 0.9 x H`) may carry **cane lattice or brick claustra rain screens**.
+8. **Door leaves:** **Open unvalved triangles** (`openOnly: true`, `swing: 'none'`).
+9. **Weathering & procedural massing:** Half-built / half-ruined weathering deferred to next pass; **procedural massing variation** enabled across `whorl`, `carapace`, `ribhall`, `vault`, `tower`, `terrace`, and `court` frames.
+10. **Engine:** Spec on `core/modhouse` (`KMODHOUSE.create`).
+11. **Mix:** Modular houses mix with fixed landmarks; Basilisk waits until page caps are measured.
