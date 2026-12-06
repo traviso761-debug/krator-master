@@ -38,6 +38,12 @@ function dmodWallItems(S){
 function dmodDrumRoof(dr,roofId,col){
  const x=dr.cx,y=dr.y+dr.h,z=dr.cz,r=dr.r,rise=r*1.02;
  if(roofId==='turf_dome'){
+  /* Thracian tumulus stone crepis kerb ring around the turf dome's shoulder */
+  const nC=16,segW=Math.PI*2*(r+.12)/nC+.04;
+  for(let k=0;k<nC;k++){
+   const a=(k+.5)/nC*Math.PI*2,p=dnOnRing(x,z,r+.10,a);
+   vB('vStone',p[0],y-.22,p[1],segW,.26,.22,a,col.stone);
+  }
   kput('dTurfDome',[x,y-.1,z],null,[r*1.08,r*.68,r*1.08],col.turf);
   return y+r*.68;
  }
@@ -74,16 +80,21 @@ function dmodBoxRoof(B,F,roofId,col){
   const f=loc(B.cx,B.cz,0,B.D/2+.12,0);
   vB('dReliefTq',f[0],topY-.1,f[1],B.W-.4,.7,.16,0);
   kput('dPyrTile',[B.cx,cy,B.cz],null,[B.W*.56,2.1,B.D*.56],null);
+  for(let ax=-B.W*.38;ax<=B.W*.38+.01;ax+=1.6)kput('dAkroterion',[B.cx+ax,cy+.04,B.cz+B.D/2+.14],null,[.22,.30,.22],null);
   return cy+2.1;
  }
  if(roofId==='turf_dome'){
-  vB('dTurf',B.cx,topY,B.cz,B.W+.4,.55,B.D+.4,0,col.turf);
-  vB('dTurf',B.cx,topY+.45,B.cz,B.W*.72,.45,B.D*.72,0,col.turf);
-  return topY+.9;
+  vB('vStone',B.cx,topY-.14,B.cz,B.W+.48,.24,B.D+.48,0,col.stone);
+  vB('dTurf',B.cx,topY+.08,B.cz,B.W+.4,.55,B.D+.4,0,col.turf);
+  vB('dTurf',B.cx,topY+.52,B.cz,B.W*.72,.45,B.D*.72,0,col.turf);
+  return topY+.97;
  }
  /* pitched shingle / tile / thatch hip over hall */
  const mat=roofId==='tile_cone'?'dHipTile':'vHipSh';
  kput(mat==='vHipSh'?'dHipTile':mat,[B.cx,topY,B.cz],null,[B.W*.56,1.85,B.D*.56],roofId==='tile_cone'?null:col.shingle);
+ if(roofId==='tile_cone'){
+  for(let ax=-B.W*.38;ax<=B.W*.38+.01;ax+=1.6)kput('dAkroterionCu',[B.cx+ax,topY+.02,B.cz+B.D/2+.08],null,[.20,.28,.20],null);
+ }
  return topY+1.85;
 }
 

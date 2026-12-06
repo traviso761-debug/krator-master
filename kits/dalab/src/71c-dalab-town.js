@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------- TERRACE ROW: three joined earth cells under one long thatch ridge
 function buildDalabRowhouse(G,o){reseed(8801+(o.v|0));const N=3,CW=5.6,D=6.4,H=2.6;const W=N*CW;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
  vnReg('Terrace row (peasant)',0,0,W/2+2,H+4.2);
- vB('dEarth',0,-.05,0,W+1.2,.4,D+1.2,0,dCol(DPAL.earthDark));                                         // the shared plinth
+ vB('dEarth',0,-.05,0,W+1.2,.32,D+1.2,0,dCol(DPAL.earthDark));                                         // the shared plinth
  vB('dEarthE',0,.3,0,W,H,D,0,earth);
  for(let k=1;k<N;k++)vB('dEarth',-W/2+k*CW,.3,0,.5,H+.3,D+.5,0,dCol(DPAL.earthDark));                 // party walls stand proud
  for(let k=0;k<N;k++){const x=-W/2+CW/2+k*CW;const c=[DPAL.red,DPAL.turq,DPAL.gold][k%3];
@@ -26,7 +26,7 @@ function buildDalabRowhouse(G,o){reseed(8801+(o.v|0));const N=3,CW=5.6,D=6.4,H=2
 // ---------------------------------------------------------------- STACKED HOUSE: two storeys of rammed earth, an outside stair to a gallery, three doors up
 function buildDalabTenement(G,o){reseed(8811+(o.v|0));const W=11,D=8,H1=2.9,H2=2.6;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
  vnReg('Stacked house (peasant)',0,0,8,H1+H2+3.6);
- vB('dEarth',0,-.05,0,W+1.4,.4,D+1.4,0,dCol(DPAL.earthDark));
+ vB('dEarth',0,-.05,0,W+1.4,.32,D+1.4,0,dCol(DPAL.earthDark));
  kput('dEarthBatE',[0,.3,0],null,[W,H1,D],earth);vB('dEarthE',0,.3+H1-.1,0,W-.2,H2,D-.2,0,earth.clone().multiplyScalar(1.04));   // the ground floor battered, the upper straight
  vB('dEarth',0,.3+H1-.1,D/2-.05,W,.3,.16,0,dCol(DPAL.red));                                                      // the red string course
  vnDoor(-3.2,.3,D/2,0,1.0,2.0,'vWood',wood,vC(0x5a4a3a),false);vnDoor(2.6,.3,D/2,0,1.0,2.0,'vWood',wood,vC(0x5a4a3a),false);
@@ -74,7 +74,7 @@ function buildDalabBathhouse(G,o){reseed(8831+(o.v|0));const R=5.2,H=3.8,CW=22,C
 // ---------------------------------------------------------------- SCRIBES' HALL: a long timber hall on a stone plinth, mural bands, God-lit windows, a stele court
 function buildDalabScribes(G,o){reseed(8841+(o.v|0));const W=18,D=9,H=4.0,Y0=.9;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle);
  vnReg("Scribes' hall",0,0,12,Y0+H+4.5);
- vB('dBlockB',0,0,0,W+2,Y0,D+2,0,st);dnReliefBand(0,.15,D/2+1.0,0,W-1,.55,st);vnStairs(0,0,D/2+1.0+.6,0,3.4,Y0,3,'vStone',st);
+ vB('dBlockB',0,0,0,W+2,Y0-.03,D+2,0,st);dnReliefBand(0,.15,D/2+1.0,0,W-1,.55,st);vnStairs(0,0,D/2+1.0+.6,0,3.4,Y0,3,'vStone',st);
  vnFrame(0,Y0,0,W,H,D,0,wood,.18);vB('vWood',0,Y0,0,W-.12,H,D-.12,0,wood.clone().multiplyScalar(.9));
  dnMuralBand(0,Y0+H-1.4,D/2-.02,0,W-3,1.2);dnMuralBand(0,Y0+H-1.4,-D/2+.02,Math.PI,W-3,1.2,1);
  vnGableRoof(0,Y0+H,0,W,D,3.2,0,'vGableS',sh,1.2,'vGableW',wood,.3);dnCrest(0,Y0+H+3.2,0,3,0,wood);

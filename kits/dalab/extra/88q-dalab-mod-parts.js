@@ -148,6 +148,15 @@ const DMOD_DRAW={};
   kput('dConeCu',[c.x,c.y+.2,c.z],null,[.48,.55,.48],null);
   vBall('dGiltBall',c.x,c.y+.85,c.z,.14);
  };
+ DMOD_DRAW.akroterion_crest=c=>{
+  const ry=c.ry||0;
+  vB('vStone',c.x,c.y-.08,c.z,.56,.22,.44,ry,c.col.stone);
+  kput('dAkroterion',[c.x,c.y+.12,c.z],vQ(ry,0,0),[.52,.92,.52],null);
+  for(const s of[-1,1]){
+   const p=loc(c.x,c.z,s*.36,.04,ry);
+   kput('dPeltaCu',[p[0],c.y+.22,p[1]],vQ(ry,0,-s*.24),[.34,.32,.34],null);
+  }
+ };
  DMOD_DRAW.eye_disc=c=>{
   vB('vStone',c.x,c.y-.08,c.z,.42,.22,.36,c.ry||0,c.col.stone);
   vPst('vPostB',c.x,c.y+.1,c.z,.075,.58,c.col.wood);
@@ -217,6 +226,33 @@ const DMOD_DRAW={};
   if(c.drum)dnDrum('dReliefDrum',c.drum.cx,c.drum.y+c.drum.h-1.0,c.drum.cz,c.drum.r+.05,.75,c.col.stone);
   else dnReliefBand(c.x,c.y+c.h-.95,c.z,c.ry,c.w-.3,.72,c.col.stone);
  };
+ DMOD_DRAW.metope_pelta=c=>{
+  /* Thracian Doric triglyph blocks alternating with embossed bronze/copper pelta crescent shields */
+  if(c.drum){
+   const r=c.drum.r+.03,y=c.drum.y+c.drum.h-.62,n=Math.max(8,Math.round(TAU0*r/1.35));
+   for(let k=0;k<n;k++){
+    const a=(k+.5)/n*TAU0;
+    if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.65/r)continue;
+    const p=dnOnRing(c.drum.cx,c.drum.cz,r,a),tp=dnOnRing(c.drum.cx,c.drum.cz,r+.02,a+Math.PI/n);
+    vB('vStone',tp[0],y-.04,tp[1],.18,.44,.08,a+Math.PI/n,c.col.stone);
+    kput(k%2?'dPeltaCu':'dPeltaGilt',[p[0],y+.18,p[1]],vQ(a,0,0),[.44,.40,.44],null);
+    vBall('dGiltBall',p[0]+Math.sin(a)*.06,y+.15,p[1]+Math.cos(a)*.06,.05);
+   }
+  }else{
+   const y=c.y+c.h-.62,w=c.w-.32,n=Math.max(3,Math.round(w/1.35)),sp=w/(n-1),f=at(c,0,.04);
+   vB('vStone',f[0],y-.06,f[1],w+.14,.08,.1,c.ry,c.col.stone);
+   vB('vStone',f[0],y+.42,f[1],w+.14,.08,.1,c.ry,c.col.stone);
+   for(let i=0;i<n;i++){
+    const u=-w/2+i*sp,tp=at(c,u,.05);
+    vB('vStone',tp[0],y,tp[1],.18,.42,.08,c.ry,c.col.stone);
+    if(i<n-1){
+     const mp=at(c,u+sp*.5,.05),bp=at(c,u+sp*.5,.10);
+     kput(i%2?'dPeltaCu':'dPeltaGilt',[mp[0],y+.21,mp[1]],vQ(c.ry,0,0),[.44,.40,.44],null);
+     vBall('dGiltBall',bp[0],y+.18,bp[1],.05);
+    }
+   }
+  }
+ };
  DMOD_DRAW.relic_frieze=c=>{
   if(c.drum)dnDrum('dReliefDrum',c.drum.cx,c.drum.y+c.drum.h-1.0,c.drum.cz,c.drum.r+.06,.78,c.col.turq);
   else dnTqFret(c.x,c.y+c.h-.95,c.z,c.ry,c.w-.4,.72);
@@ -239,6 +275,27 @@ const DMOD_DRAW={};
   vB('vWood',m[0],c.y-.12,m[1],pw+.2,.14,pd+.2,c.ry,c.col.stone);
   vB('dTile',m[0],c.y+2.32,m[1],pw+.24,.14,pd+.24,c.ry,c.col.shingle);
   for(const s of[-1,1]){const q=at(c,s*(pw/2-.12),pd);vPst('vPost',q[0],c.y,q[1],.09,2.34,c.col.wood);}
+ };
+ DMOD_DRAW.thracian_prostas=c=>{
+  /* Starosel / Seuthopolis Thracian prostas porch: Doric echinus columns, triglyph-pelta frieze, low pediment & akroteria */
+  const pw=2.95,pd=1.42,ch=2.28,rise=.68,m=at(c,0,pd/2+.08),woodCols=c.H&&c.H.wealth==='middle'&&c.H.style.register==='timber';
+  vB('vStone',m[0],c.y-.14,m[1],pw+.28,.16,pd+.22,c.ry,c.col.stone);
+  for(const s of[-1,1]){
+   const q=at(c,s*(pw/2-.22),pd-.12);
+   vB(woodCols?'vWood':'vStone',q[0],c.y,q[1],.42,.08,.42,c.ry,woodCols?c.col.wood:c.col.stone);
+   kput(woodCols?'dDoricColW':'dDoricCol',[q[0],c.y+.08,q[1]],null,[.175,ch-.24,.175],woodCols?c.col.wood:c.col.stone);
+   vB(woodCols?'vWood':'vStone',q[0],c.y+ch-.16,q[1],.48,.16,.48,c.ry,woodCols?c.col.wood:c.col.stone);
+  }
+  vB('vStone',m[0],c.y+ch,m[1],pw+.22,.34,pd+.18,c.ry,c.col.stone);
+  const fp=at(c,0,pd+.14);
+  for(const sx of[-1,0,1]){const tp=at(c,sx*(pw*.42),pd+.17);vB('vStone',tp[0],c.y+ch+.04,tp[1],.16,.26,.06,c.ry,c.col.cream);}
+  for(const sx of[-.5,.5]){const pp=at(c,sx*(pw*.42),pd+.17);kput('dPeltaGilt',[pp[0],c.y+ch+.17,pp[1]],vQ(c.ry,0,0),[.30,.28,.30],null);}
+  kput('dGableTile',[m[0],c.y+ch+.34,m[1]],qEuler(0,(c.ry||0)+Math.PI/2,0),[pd+.24,rise,pw+.30],null);
+  kput('vGableSt',[fp[0],c.y+ch+.34,fp[1]],qEuler(0,(c.ry||0)+Math.PI/2,0),[.22,rise,pw+.32],c.col.stone);
+  const dev=at(c,0,pd+.27);
+  kput('dPeltaCu',[dev[0],c.y+ch+.36+rise*.36,dev[1]],vQ(c.ry,0,0),[.38,.35,.38],null);
+  kput('dAkroterion',[fp[0],c.y+ch+.32+rise,fp[1]],vQ(c.ry,0,0),[.34,.56,.34],null);
+  for(const s of[-1,1]){const ak=at(c,s*(pw/2+.10),pd+.14);kput('dAkroterionCu',[ak[0],c.y+ch+.34,ak[1]],vQ(c.ry,0,-s*.22),[.24,.38,.24],null);}
  };
  DMOD_DRAW.stone_portico=c=>{
   const pw=3.4,pd=1.6,m=at(c,0,pd/2+.12);
@@ -280,55 +337,87 @@ const DMOD_DRAW={};
  };
 
  /* ---------------------------------------------------------------- living & bioluminescent (#1, #2) */
+ function modBough(a,b,r,col,ar){
+  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz);if(L<.04)return;
+  const hd=Math.hypot(dx,dz),ry=hd>1e-4?Math.atan2(-dz,dx):0,rz=Math.atan2(dy,Math.max(1e-4,hd));
+  kput('dPleachBough',[(a[0]+b[0])*.5,(a[1]+b[1])*.5,(a[2]+b[2])*.5],vQ(ry,0,rz),[L,ar||Math.max(r*2.2,L*.16),r*2],col);
+ }
+ const modFol=c=>DPAL.foliage?dCol(DPAL.foliage):c.col.turf;
+ const modHum=c=>DPAL.humus?dCol(DPAL.humus):c.col.earthDark;
  DMOD_DRAW.liv_none=()=>{};
  DMOD_DRAW.hedge_fence=c=>{
-  const w=Math.min(4.2,c.spanW||3.4);
-  vB('dTurf',c.x,c.y,c.z,w,.92,.48,c.ry,c.col.turf);
-  for(let i=-2;i<=2;i++){
-   const q=loc(c.x,c.z,i*(w/5),0,c.ry);
-   vPst('vPost',q[0],c.y,q[1],.055,1.05,c.col.livingWood);
+  const w=Math.min(4.0,c.spanW||3.3),n=Math.max(3,Math.round(w/.8)),sp=w/n,lw=c.col.livingWood;
+  for(let i=0;i<=n;i++){
+   const u=-w/2+i*sp,p=loc(c.x,c.z,u,0,c.ry);
+   kput('dPleachTrunk',[p[0],c.y,p[1]],vQ((c.ry||0)+(i%2?Math.PI:0),0,0),[.06,.92,.06],lw);
+   if(i<n){
+    const q=loc(c.x,c.z,u+sp,0,c.ry),m=loc(c.x,c.z,u+sp*.5,0,c.ry);
+    modBough([p[0],c.y+.38,p[1]],[q[0],c.y+.68,q[1]],.035,lw,.08);
+    modBough([p[0],c.y+.70,p[1]],[q[0],c.y+.40,q[1]],.035,lw,.08);
+    kput('dLeafClump',[m[0],c.y+.62,m[1]],vQ((c.ry||0)+i*.9,0,0),[.88,.68,.74],modFol(c));
+    kput('dLeafClump',[m[0],c.y+.92,m[1]],vQ((c.ry||0)+i*1.7+.5,.08,0),[.78,.56,.68],modFol(c));
+   }
   }
  };
  DMOD_DRAW.gourd_arbour=c=>{
-  const w=2.4,d=1.5,h=2.15;
+  const w=2.35,d=1.45,h=2.15,lw=c.col.livingWood;
   for(const sx of[-1,1])for(const sz of[-1,1]){
-   const q=loc(c.x,c.z,sx*w/2,sz*d/2,c.ry);vPst('vPost',q[0],c.y,q[1],.06,h,c.col.livingWood);
+   const q=loc(c.x,c.z,sx*w/2,sz*d/2,c.ry);
+   const inRy=Math.atan2(c.x-q[0],c.z-q[1]);
+   kput('dPleachTrunk',[q[0],c.y,q[1]],vQ(inRy,0,0),[.072,h,.072],lw);
   }
-  vB('dTurf',c.x,c.y+h-.05,c.z,w+.3,.22,d+.3,c.ry,c.col.turf);
+  for(let i=-1;i<=1;i++){
+   const a0=loc(c.x,c.z,-w*.46,i*d*.36,c.ry),a1=loc(c.x,c.z,w*.46,i*d*.36,c.ry);
+   modBough([a0[0],c.y+h,a0[1]],[a1[0],c.y+h+.05,a1[1]],.038,lw,.14);
+  }
+  for(const [dx,dz,sc] of[[-.72,-.32,1.05],[.72,-.30,1.02],[-.68,.34,1.0],[.68,.32,1.04],[0,0,1.18]]){
+   const q=loc(c.x,c.z,dx,dz,c.ry);
+   kput('dLeafClump',[q[0],c.y+h+.18,q[1]],vQ((c.ry||0)+dx*1.4,0,0),[sc,sc*.68,sc],modFol(c));
+  }
   for(const dx of[-.65,0,.65]){
-   const q=loc(c.x,c.z,dx,.15,c.ry);vBall('dEarth',q[0],c.y+h-.28,q[1],.17);
+   const q=loc(c.x,c.z,dx,.15,c.ry);
+   vBall('dEarth',q[0],c.y+h-.24,q[1],.16);
+   kput('dVineHang',[q[0],c.y+h+.06,q[1]],qEuler(0,(c.ry||0)+dx,0),[.42,.62,.42],modFol(c));
   }
  };
  DMOD_DRAW.glow_garden=c=>{
-  /* stone-kerbed bed of bioluminescent Dalab flora (#1, #2) */
+  /* stone-kerbed humus bed of custom broadleaf rosettes & bioluminescent Dalab flora (#1, #2) */
   vB('vStone',c.x,c.y,c.z,2.2,.24,1.2,c.ry,c.col.stone);
-  vB('dTurf',c.x,c.y+.2,c.z,1.96,.18,.98,c.ry,c.col.turf);
-  for(const [dx,dz] of[[-.6,-.2],[0,.18],[.62,-.14],[-.25,.25],[.35,.22]]){
+  vB('dEarth',c.x,c.y+.18,c.z,1.96,.10,.98,c.ry,modHum(c));
+  for(const [dx,dz,s] of[[-.62,-.22,.92],[0,.18,1.04],[.62,-.16,.95],[-.26,.24,.84],[.34,.22,.88]]){
    const q=loc(c.x,c.z,dx,dz,c.ry);
-   vPst('vPost',q[0],c.y+.32,q[1],.03,.38,c.col.turq);
-   vBall('dGodBall',q[0],c.y+.74,q[1],.1);
-   vBall('dGlassBall',q[0],c.y+.74,q[1],.1);
+   kput('dFernRosette',[q[0],c.y+.27,q[1]],qEuler(0,dx*2.3,0),[.46*s,.38*s,.46*s],modFol(c));
+   vPst('vPost',q[0],c.y+.30,q[1],.026,.36*s,c.col.livingWood);
+   vBall('dGodBall',q[0],c.y+.32+.38*s,q[1],.095*s);
+   vBall('dGlassBall',q[0],c.y+.32+.38*s,q[1],.095*s);
   }
   kput('dGodHalo',[c.x,c.y+.55,c.z],qEuler(-Math.PI/2,0,0),[2.6,2.6,1],null);
  };
  DMOD_DRAW.lattice_canopy=c=>{
-  /* tightly latticed living tree canopy (#1): four trained trunks leaning into a woven diamond branch lattice & leaf crown */
-  const span=3.2,h=2.85,lw=c.col.livingWood;
+  /* tightly latticed living pillar-fig canopy (#1): 4 fluted trunks curving inward, woven arched boughs & billowing leaf crown */
+  const span=3.0,h=2.75,lw=c.col.livingWood,crY=c.y+h+.05;
   for(const sx of[-1,1])for(const sz of[-1,1]){
-   const f0=loc(c.x,c.z,sx*span*.46,sz*span*.42,c.ry);
-   const f1=loc(c.x,c.z,sx*span*.34,sz*span*.30,c.ry);
-   vBeam([f0[0],c.y,f0[1]],[f1[0],c.y+h,f1[1]],.11,lw,'vWood');
+   const f0=loc(c.x,c.z,sx*span*.42,sz*span*.38,c.ry);
+   const inRy=Math.atan2(c.x-f0[0],c.z-f0[1]);
+   kput('dPleachTrunk',[f0[0],c.y,f0[1]],vQ(inRy,0,0),[.105,h,.105],lw);
+   kput('dFernRosette',[f0[0],c.y+.02,f0[1]],qEuler(0,sx+sz*.5,0),[.44,.34,.44],modFol(c));
   }
-  /* tightly woven crisscross branch lattice */
-  for(let i=-2;i<=2;i++){
-   const a0=loc(c.x,c.z,-span*.44,i*span*.18,c.ry),a1=loc(c.x,c.z,span*.44,i*span*.18,c.ry);
-   const b0=loc(c.x,c.z,i*span*.18,-span*.4,c.ry),b1=loc(c.x,c.z,i*span*.18,span*.4,c.ry);
-   vBeam([a0[0],c.y+h,a0[1]],[a1[0],c.y+h+.06,a1[1]],.055,lw,'vWood');
-   vBeam([b0[0],c.y+h+.04,b0[1]],[b1[0],c.y+h+.1,b1[1]],.055,lw,'vWood');
+  const hw=span*.42,hd=span*.38;
+  for(let i=-1;i<=1;i++){
+   const a0=loc(c.x,c.z,-hw,i*hd*.72,c.ry),a1=loc(c.x,c.z,hw,-i*hd*.72,c.ry);
+   const b0=loc(c.x,c.z,i*hw*.72,-hd,c.ry),b1=loc(c.x,c.z,-i*hw*.72,hd,c.ry);
+   modBough([a0[0],crY,a0[1]],[a1[0],crY+.06,a1[1]],.038,lw,.18);
+   modBough([b0[0],crY+.03,b0[1]],[b1[0],crY,b1[1]],.038,lw,.18);
   }
-  /* dense flat canopy pad of living foliage above the lattice */
-  vB('dTurf',c.x,c.y+h+.1,c.z,span*1.04,.24,span*.96,c.ry,c.col.turf);
-  vB('dTurf',c.x,c.y+h+.3,c.z,span*.76,.18,span*.7,c.ry,c.col.turf);
+  for(let k=0;k<9;k++){
+   const a=k/9*TAU0+.24,p=loc(c.x,c.z,Math.cos(a)*span*.39,Math.sin(a)*span*.35,c.ry);
+   kput('dLeafClump',[p[0],crY+.16+(k%2)*.09,p[1]],vQ((c.ry||0)+a+k*.8,.1,0),[1.06,.76,1.06],modFol(c));
+   if(k%3===0)kput('dVineHang',[p[0],crY+.08,p[1]],qEuler(0,(c.ry||0)+a,0),[.44,.64,.44],modFol(c));
+  }
+  for(let k=0;k<4;k++){
+   const a=k/4*TAU0+.62,p=loc(c.x,c.z,Math.cos(a)*span*.16,Math.sin(a)*span*.15,c.ry);
+   kput('dLeafClump',[p[0],crY+.42+(k%2)*.08,p[1]],vQ((c.ry||0)+k*1.3,-.05,0),[1.18,.84,1.18],modFol(c));
+  }
  };
 
  /* ---------------------------------------------------------------- yard & rough patches */

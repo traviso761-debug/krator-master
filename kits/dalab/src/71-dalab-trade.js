@@ -50,7 +50,8 @@ function buildDalabWarehouse(G,o){reseed(8441+(o.v|0));const W=22,D=10,H=4.4;con
  for(let k=-2;k<=2;k++)dnDrum('dEarthDrumB',k*(W/5),.4,-D/2*.93,.8,H+.3,earth);        // buttress drums along the back
  vnGableRoof(0,.4+H,0,W*.9,D*.9,3.0,0,'vGableS',sh,1.2,'vGableW',wood,.3);
  // double doors of Ancient plate on the front, a loading platform, a hoist
- {const dz=D/2*.94;vB('vDarkB',0,.4,dz,3.6,3.4,.12,0);for(const s of[-1,1])kput(s<0?'vPlateW':'vPlate',[s*.95,.4+1.7,dz+.12],vQ(0,0,0),[1.8,3.3,1],null);
+ {const dz=D/2*.94;vnDoor(0,.4,dz,0,2.2,3.2,'vWood',wood,vC(0x5a4a3a),false);
+  for(const s of[-1,1])kput(s<0?'vPlateW':'vPlate',[s*1.25,.4+1.65,dz+.14],vQ(0,0,0),[1.1,3.2,1],null);
   vB('vWood',0,.4+3.4,dz+.1,4.4,.3,.5,0,wood);vB('vWood',0,-.05,dz+1.9,7,.95,3.4,0,wood);vnStairs(-4.4,0,dz+1.9,Math.PI/2,1.2,.9,3,'vWood',wood);
   vPst('vPost',3.2,.4+H-1,dz+1.2,.1,3.4,wood);vB('vWood',3.2,.4+H+2.2,dz+1.9,.14,.14,2.6,0,wood);kput('vRope',[3.2,.4+H+.6,dz+2.8],null,[.03,1.6,.03],vC(0xb8a888));vnCrate(3.2,.4+H-.2,dz+2.8,.8,0,wood);}
  for(const x of[-7,7])vnWin(x,.4+2.6,D/2*.95,0,1.2,.8,'shut','vWood',wood);

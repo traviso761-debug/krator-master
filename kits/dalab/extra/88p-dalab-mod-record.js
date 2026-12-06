@@ -59,6 +59,7 @@ const DMOD=(function(){
   crown_none:     {slot:'crown',wealth:ALL,tris:0,name:'plain apex'},
   pot_finial:     {slot:'crown',wealth:PM,tris:65,name:'glazed clay pot finial'},
   copper_finial:  {slot:'crown',wealth:MR,tris:95,name:'hammered verdigris copper finial'},
+  akroterion_crest:{slot:'crown',wealth:MR,tris:135,name:'bronze Thracian Phrygian-horn akroterion'},
   eye_disc:       {slot:'crown',wealth:ALL,tris:150,name:'radiating all-seeing Eye sun-disc'},
   banner_pole:    {slot:'crown',wealth:MR,tris:130,name:'crossbar realm banner pole'},
   zig_crest:      {slot:'crown',wealth:RO,tris:260,name:'three-step Amerindian-deco crest'},
@@ -69,6 +70,7 @@ const DMOD=(function(){
   simple_letters: {slot:'band',wealth:PM,tris:135,name:'simplified commoner painted letters'},
   mural_band:     {slot:'band',wealth:MR,tris:160,name:'painted Dalab mural frieze'},
   fret_relief:    {slot:'band',wealth:MR,tris:185,name:'carved stepped-fret relief band'},
+  metope_pelta:   {slot:'band',wealth:MR,tris:195,name:'Thracian triglyph & bronze pelta shield frieze'},
   relic_frieze:   {slot:'band',wealth:RO,tris:220,name:'turquoise-inlaid holy monospace frieze'},
   red_priest_band:{slot:'band',wealth:[],tris:80,priestOnly:true,name:'sacred priest-only red band'},
 
@@ -77,6 +79,7 @@ const DMOD=(function(){
   reed_shade:     {slot:'porch',wealth:PM,tris:130,name:'slatted reed shade on poles'},
   hide_awning:    {slot:'porch',wealth:PM,tris:140,name:'stretched cultured-hide awning'},
   timber_porch:   {slot:'porch',wealth:MR,tris:220,name:'carved oak post porch'},
+  thracian_prostas:{slot:'porch',wealth:MR,tris:295,name:'Doric echinus-columned Thracian prostas porch'},
   stone_portico:  {slot:'porch',wealth:RO,tris:310,name:'cyclopean stone portico'},
 
   /* photosynthesis sun-basking features (ruling #12: every house has one) */
@@ -124,9 +127,9 @@ const DMOD=(function(){
    door:[['post_door',4],['double_timber',3],['shop_front',3],['earth_arch',1]],
    win:[['shutter_win',4],['glazed_win',3],['lattice_win',2],['hearth_win',2],['win_none',1]],
    roof:[['shingle_cone',4],['thatch_tier',2],['tile_cone',3],['turf_dome',1]],
-   crown:[['eye_disc',4],['copper_finial',3],['banner_pole',2],['pot_finial',1]],
-   band:[['mural_band',4],['simple_letters',3],['fret_relief',3],['paint_foot',1]],
-   porch:[['timber_porch',4],['reed_shade',3],['hide_awning',2],['porch_none',1]],
+   crown:[['eye_disc',4],['akroterion_crest',3],['copper_finial',2],['banner_pole',2],['pot_finial',1]],
+   band:[['mural_band',3],['metope_pelta',3],['simple_letters',3],['fret_relief',2],['paint_foot',1]],
+   porch:[['timber_porch',3],['thracian_prostas',3],['reed_shade',2],['hide_awning',2],['porch_none',1]],
    sun:[['roof_terrace',5],['slatted_pergola',3],['sun_bench',2]],
    living:[['hedge_fence',3],['lattice_canopy',3],['glow_garden',3],['gourd_arbour',2]],
    yard:[['olla_stand',3],['eye_board',3],['lizard_stall',3],['granary_basket',2]],
@@ -137,9 +140,9 @@ const DMOD=(function(){
    door:[['double_timber',5],['trilithon_door',5]],
    win:[['glazed_win',5],['god_pane',3],['shutter_win',3],['slit_win',1]],
    roof:[['tile_cone',4],['shingle_cone',3],['stepped_pyr',3]],
-   crown:[['zig_crest',4],['eye_disc',4],['copper_finial',2],['banner_pole',2]],
-   band:[['relic_frieze',4],['fret_relief',4],['mural_band',3]],
-   porch:[['stone_portico',5],['timber_porch',4]],
+   crown:[['zig_crest',3],['eye_disc',3],['akroterion_crest',3],['copper_finial',2],['banner_pole',1]],
+   band:[['relic_frieze',3],['metope_pelta',3],['fret_relief',3],['mural_band',3]],
+   porch:[['thracian_prostas',5],['stone_portico',4],['timber_porch',3]],
    sun:[['sun_loggia',6],['roof_terrace',4]],
    living:[['lattice_canopy',5],['glow_garden',3],['hedge_fence',3]],
    yard:[['eye_board',4],['lizard_stall',3],['olla_stand',3]],
@@ -279,7 +282,7 @@ const DMOD=(function(){
 
   slots['R.crown']=slots['R.roof']==='flat_terrace'?(wealth==='rich'?'zig_crest':'eye_disc'):pickW(seed,'R.crown',menu(M.crown));
   slots['R.band.0']=pickW(seed,'R.band.0',menu(M.band));
-  slots['R.porch']=doorId==='trilithon_door'?'stone_portico':pickW(seed,'R.porch',menu(M.porch));
+  slots['R.porch']=doorId==='trilithon_door'?pickW(seed,'R.porch',[['thracian_prostas',5],['stone_portico',5]]):pickW(seed,'R.porch',menu(M.porch));
 
   /* basking feature (#12): roof_terrace only when there is a flat roof or court */
   const sunMenu=M.sun.filter(e=>e[0]!=='roof_terrace'||slots['R.roof']==='flat_terrace'||frame.kind==='court');

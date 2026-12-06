@@ -6,7 +6,7 @@
 function dnRailFence(x,z,w,d,ry,c,gate){vnFence(x,0,z,w,d,ry,c,gate,1.3);}
 function dnTrough(x,y,z,ry){vB('vWood',x,y,z,2.4,.6,.8,ry,dCol(DPAL.woodGrey));vB('vDarkB',x,y+.5,z,2.2,.1,.6,ry);}
 function dnHaystack(x,y,z,r){kput('dConeT',[x,y-.2,z],null,[r,r*1.6,r],dCol(DPAL.thatch));vPst('vPost',x,y,z,.06,r*1.9,vC(0x5a4632));}
-function dnHerd(kind,x,z,w,d,n,s,opt){for(let i=0;i<n;i++){const px=x+rr(-w/2+1.5,w/2-1.5),pz=z+rr(-d/2+1.5,d/2-1.5);dnAnimal(kind,px,0,pz,rng()*TAU,(s||1)*rr(.7,1.15),opt);}}
+function dnHerd(kind,x,z,w,d,n,s,opt){for(let i=0;i<n;i++){const px=x+rr(-w/2+1.5,w/2-1.5),pz=z+rr(-d/2+1.5,d/2-1.5);dnAnimal(kind,px,0,pz,rng()*TAU,(s==null?1:s)*rr(.7,1.15),opt);}}
 function buildDalabRanch(G,o){reseed(8701+(o.v|0));const S=120;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),th=dCol(DPAL.thatch),st=dCol(DPAL.stone);
  vnReg('Ranch',0,0,S*.72,10,{type:['farm']});vnReg('Ranch fence',0,0,S*.72,1.5,{part:'wall',type:['farm']});
  dnRailFence(0,0,S,S,0,wood,6);
@@ -32,7 +32,7 @@ function buildDalabRanch(G,o){reseed(8701+(o.v|0));const S=120;const wood=dCol(D
  // THE MONSTER PEN: a stone-walled ring pen with a heavy gate and a watch post — lizards for now
  {const mx=38,mz=-2,MR=13;dnRingWall(mx,0,mz,MR,3.2,-Math.PI/2,4,'vStone',st,1.0);for(const sd of[-1,1]){const p=dnOnRing(mx,mz,MR,-Math.PI/2+sd*.16);vB('vStone',p[0],0,p[1],1.2,4.2,1.2,-Math.PI/2,st);}
   const g=dnOnRing(mx,mz,MR,-Math.PI/2);vB('vWood',g[0],0,g[1],3.6,3.0,.2,-Math.PI/2,wood);for(let k=0;k<4;k++){const q=loc(g[0],g[1],-1.5+k,0,-Math.PI/2);vB('vIron',q[0],0,q[1],.08,3.0,.08,0,vC(0x2e2a26));}
-  vPst('vPostB',mx,0,mz-MR-2.5,.2,5,wood);vB('vWood',mx,5,mz-MR-2.5,2,.15,2,0,wood);vnLadder(mx+1.2,0,mz-MR-2.5,Math.PI/2,5,wood);kput('figB',[mx,5.15,mz-MR-2.5],null,1,dCol(DPAL.robe));kput('figH',[mx,5.15,mz-MR-2.5],null,1,dCol(DPAL.skin));
+  vPst('vPostB',mx,0,mz-MR-2.5,.2,5,wood);vB('vWood',mx,5,mz-MR-2.5,2,.15,2,0,wood);vnLadder(mx+1.2,0,mz-MR-2.5,Math.PI/2,5,wood);
   for(let i=0;i<5;i++){const a=rng()*TAU,r=rr(2,MR-3);dnAnimal('lizard',mx+Math.cos(a)*r,0,mz+Math.sin(a)*r,rng()*TAU,rr(1.2,1.7),{frill:true,c:dCol([0x8a4a2a,0x6a5a2a,0x4f4f36])});}
   dnFirePit(mx,0,mz+MR+4,.7);vnReg('Monster pen (lizards for now)',mx,mz,MR+1,5,{type:['farm'],part:'pen'});}
  // windbreak: skirt palms along the north fence; a few ranch hands and a rider's hitching rail

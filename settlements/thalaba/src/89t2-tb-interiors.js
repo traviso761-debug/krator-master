@@ -35,6 +35,11 @@
    bodies:[{id:'hall',poly:rect(20,9,0,0),y:.6,levels:[{h:4.4}],wall:.45,roof:'flat',
     doors:[{at:[0,4.5],w:1.8}],program:[['hall','study','store']]}],
    note:'the sick room (the hall), the genepriests\' study, the seed and specimen store; the dispensary drum stays solid'},
+  {key:'dalab_reformation_clinic',name:'The Dalab mission: the flesh-shaper\'s clinic',culture:'generic',wealth:.76,types:['civic','religious'],residence:false,lot:[36,28],
+   bodies:[{id:'recovery_ward',poly:rect(7.6,9.2,-9.8,-3.4),y:.65,levels:[{h:3.9}],wall:.38,roof:'flat',
+    doors:[{at:[-9.8,1.2],w:1.2}],program:[['dormitory','study']]}],
+   note:'the glazed recovery ward wing; the central glazed surgical rotunda and copper-hooded reagent drum stay solid'},
+  {key:'dalab_seed_bank',name:'The Dalab mission: the seed and specimen bank',types:['civic','farm','infrastructure'],skip:'sealed battered earth and glazed cold-store drum (dnDrum): no hollow wrap'},
   {key:'dalab_granaries',name:'The Dalab mission: the seed and specimen stores',types:['farm','infrastructure'],skip:'round granaries drawn by the Dalab helpers (dnGranary): no hollow wrap'},
   {key:'dalab_compound',name:'The Dalab mission: the lodging for the hired men',types:['multi-family dwelling'],skip:'round houses drawn by the Dalab helpers (dnRoundHouse): no hollow wrap'}]});
 })(typeof KratorInteriors!=='undefined'?KratorInteriors:null);

@@ -340,8 +340,8 @@ FURN({
   }
 });
 FURN({
-  key: 'dalab_court_reformation_couch', name: "Genepriest's couch of Reformation", culture: 'dalab', tier: 'court', type: 'workstation', setting: 'indoor', job: 'healing',
-  rooms: ['temple', 'lab', 'workshop', 'cell'], anchor: 'floor', clearance: { front: 1.0, left: 0.8, right: 0.8 },
+  key: 'dalab_court_reformation_couch', name: "Genepriest's couch of Reformation", culture: 'dalab', tier: 'court', type: 'workstation', role: 'reformation', setting: 'indoor', job: 'healing',
+  rooms: ['dalab_flesh_clinic', 'dalab_prompt', 'temple', 'lab', 'workshop', 'cell'], anchor: 'floor', clearance: { front: 1.0, left: 0.8, right: 0.8 },
   materials: ['stone', 'metal', 'cloth', 'emissive', 'glass', 'gold'], w: 2.4, d: 1.0, h: 1.75, variants: 1,
   build: function (F) {
     F.box(-0.2, 0, 0, 1.9, 0.6, 0.8, 0, F.col('stone'), 'stone');                                       /* the couch of grey stone */
@@ -601,6 +601,145 @@ FURN({
       DALAB_FX.eye(g, W, H, sac, gld, tq, cr, blk);
     }, 'stone');
     F.lamp(0, 2.12, 0.20, 0.55, 4);
+  }
+});
+
+FURN({
+  key: 'dalab_court_flesh_shaper_table', name: "Flesh-shaper's glazed grafting table", culture: 'dalab', tier: 'court', type: 'table', role: 'surgery', job: 'healing', setting: 'indoor', surface: false,
+  rooms: ['dalab_flesh_clinic', 'dalab_prompt', 'lab', 'workshop'], anchor: 'floor', clearance: { front: 0.9, back: 0.65, left: 0.6, right: 0.6 },
+  materials: ['stone', 'ceramic', 'bronze', 'metal', 'glass', 'emissive', 'bone'], w: 2.28, d: 1.06, h: 1.86, variants: 1,
+  build: function (F) {
+    /* Twin lathe-turned cream-and-turquoise glazed stoneware pedestals carrying a channeled grafting slab */
+    for (const sx of [-0.68, 0.68]) {
+      F.lathe(sx, 0, 0, [[0.28, 0], [0.26, 0.08], [0.18, 0.16], [0.15, 0.48], [0.21, 0.66], [0.24, 0.76]], 0, F.col('cream'), 'ceramic', { nu: 16 });
+      F.box(sx, 0.28, 0, 0.34, 0.06, 0.34, 0, F.col('turquoise'), 'ceramic');
+    }
+    F.box(0, 0.76, 0, 2.04, 0.10, 0.86, 0, F.col('cream'), 'ceramic');
+    F.box(0, 0.862, 0, 1.88, 0.022, 0.72, 0, F.col('turquoise'), 'ceramic');
+    /* Bronze drainage runnels & end catch-spout into a cold-biogel carboy */
+    for (const sz of [-0.28, 0.28]) F.box(0, 0.886, sz, 1.72, 0.014, 0.024, 0, F.col('gold'), 'bronze');
+    F.lathe(0.96, 0, 0.24, [[0.14, 0], [0.18, 0.18], [0.17, 0.38], [0.08, 0.48], [0.09, 0.54]], 0, F.col('glassDark'), 'glass', { nu: 14 });
+    F.cyl(0.96, 0.05, 0.24, 0.13, 0.28, 0, F.col('god'), 'glow');
+    /* Articulated bronze optical-loupe & cold-teal surgical spotlight over the grafting field */
+    F.tube([[-0.88, 0.86, -0.34], [-0.84, 1.44, -0.28], [-0.36, 1.78, -0.06], [0.06, 1.68, 0.0]], 0.024, F.col('gold'), 'bronze', { seg: 6 });
+    F.frustum(0.06, 1.56, 0, 0.19, 0.08, 0.12, 0, F.col('gold'), 'bronze', 12);
+    F.cyl(0.06, 1.545, 0, 0.15, 0.016, 0, F.col('god'), 'glow');
+    /* Side tray with bone-handled gene-lancets & suture reels */
+    F.box(-0.98, 0, 0.22, 0.32, 0.78, 0.38, 0, F.col('stone'), 'stone');
+    for (let i = 0; i < 4; i++) {
+      F.rod(-1.04 + i * 0.045, 0.79, 0.12, -1.04 + i * 0.045, 0.79, 0.32, 0.007, F.col(i % 2 ? 'cream' : 'plate'), i % 2 ? 'bone' : 'metal');
+    }
+    F.lamp(0.06, 1.50, 0, 0.65, 4);
+  }
+});
+
+FURN({
+  key: 'dalab_court_biogel_vat_tub', name: 'Glazed stoneware biogel culture vat', culture: 'dalab', tier: 'common', type: 'workstation', role: 'vat', job: 'brewing', setting: 'indoor',
+  rooms: ['dalab_vat_hall', 'dalab_flesh_clinic', 'workshop', 'lab'], anchor: 'floor', clearance: { front: 0.85, left: 0.5, right: 0.5 },
+  materials: ['stone', 'ceramic', 'bronze', 'emissive', 'terracotta'], w: 1.48, d: 1.48, h: 2.18, variants: 1,
+  build: function (F) {
+    /* Octagonal stone kerb + ribbed turquoise-glazed stoneware tun + glowing biogel meniscus + beaten bronze conical hood */
+    F.cyl(0, 0, 0, 0.68, 0.16, 0, F.col('stoneDark'), 'stone');
+    F.lathe(0, 0.16, 0, [[0.54, 0], [0.61, 0.22], [0.63, 0.52], [0.59, 0.56], [0.63, 0.60], [0.60, 0.92], [0.64, 0.98], [0.56, 1.02]], 0, F.col('turquoise'), 'ceramic', { nu: 18 });
+    F.cyl(0, 1.06, 0, 0.51, 0.05, 0, F.col('god'), 'glow');
+    for (let k = 0; k < 3; k++) {
+      const a = k * F.TAU / 3 + 0.52, rx = Math.cos(a) * 0.55, rz = Math.sin(a) * 0.55;
+      F.tube([[rx, 1.14, rz], [rx * 0.92, 1.58, rz * 0.92]], 0.022, F.col('gold'), 'bronze', { seg: 6 });
+    }
+    F.frustum(0, 1.56, 0, 0.66, 0.14, 0.42, 0, F.col('gold'), 'bronze', 16);
+    F.cyl(0, 1.98, 0, 0.11, 0.20, 0, F.col('gold'), 'bronze');
+    /* Front draw-off spigot & terracotta catch amphora */
+    F.tube([[0, 0.42, 0.60], [0, 0.42, 0.71], [0, 0.35, 0.72]], 0.020, F.col('gold'), 'bronze', { seg: 6 });
+    F.lathe(0, 0, 0.68, [[0.08, 0], [0.12, 0.12], [0.09, 0.26], [0.10, 0.30]], 0, F.col('clayPot'), 'terracotta', { nu: 12 });
+    F.lamp(0, 1.24, 0, 0.6, 4);
+  }
+});
+
+FURN({
+  key: 'dalab_court_cryo_dewar_rack', name: 'Salvaged cryo-specimen dewar cradle', culture: 'dalab', tier: 'court', type: 'shrine', role: 'cryo', setting: 'indoor',
+  rooms: ['dalab_cryo', 'dalab_prompt', 'shrine', 'lab'], anchor: 'wall', clearance: { front: 1.2 },
+  materials: ['stone', 'metal', 'bronze', 'glass', 'emissive', 'cloth'], w: 2.12, d: 0.88, h: 2.24, variants: 1,
+  build: function (F) {
+    /* Stepped Tiwanaku cyclopean stone cradle holding twin pre-Cataclysm cryo-dewars & holy red ochre Eye cloth */
+    F.box(0, 0, -0.04, 2.08, 0.24, 0.78, 0, F.col('stoneDark'), 'stone');
+    F.box(0, 0.24, -0.06, 1.92, 0.18, 0.68, 0, F.col('stone'), 'stone');
+    DALAB_FX.fret(F, -0.84, 0.26, 0.288, 1.68, 0.14, 0.014, F.col('cream'), 'stone');
+    for (const sx of [-0.52, 0.52]) {
+      F.lathe(sx, 0.42, -0.06, [[0.28, 0], [0.33, 0.14], [0.34, 1.18], [0.28, 1.38], [0.15, 1.48], [0.18, 1.56]], 0, F.col('plate'), 'metal', { nu: 18 });
+      F.box(sx, 0.72, 0.285, 0.09, 0.68, 0.016, 0, F.col('glassDark'), 'glass');
+      F.box(sx, 0.76, 0.296, 0.055, 0.58, 0.008, 0, F.col('god'), 'glow');
+      F.tube([[sx, 1.98, -0.06], [sx * 0.45, 2.16, -0.06], [0, 2.16, -0.18]], 0.026, F.col('gold'), 'bronze', { seg: 6 });
+    }
+    /* Holy red cloth seal between the twin dewars */
+    const sac = F.css(F.col('sacred')), gld = F.css(F.col('gold')), tq = F.css(F.col('turquoise')), cr = F.css(F.col('cream')), blk = F.css(F.col('black'));
+    F.box(0, 0.88, 0.22, 0.42, 0.72, 0.02, 0, F.col('redOchre'), 'cloth');
+    F.decal(0, 0.94, 0.233, 0.36, 0.58, 0, 'dalab-cryo-seal', function (g, W, H) {
+      DALAB_FX.eye(g, W, H, sac, gld, tq, cr, blk);
+    }, 'cloth');
+    F.lamp(0, 1.45, 0.36, 0.6, 4);
+  }
+});
+
+FURN({
+  key: 'dalab_court_giant_hormone_cask', name: 'Exogenous-hormone ration dispensary', culture: 'dalab', tier: 'court', type: 'table', role: 'hormone', job: 'healing', setting: 'indoor', surface: false,
+  rooms: ['dalab_hormone', 'barracks', 'study', 'hall'], anchor: 'floor', clearance: { front: 0.8, back: 0.4 },
+  materials: ['stone', 'ceramic', 'bronze', 'timber', 'glass', 'emissive'], w: 1.68, d: 0.78, h: 1.72, variants: 1,
+  build: function (F) {
+    /* Cyclopean stone ration counter + sealed teal-glazed hormone cask + 6 Giant-dose phials + monospace tally board */
+    F.box(0, 0, 0, 1.62, 0.86, 0.70, 0, F.col('stone'), 'stone');
+    F.box(0, 0.86, 0, 1.68, 0.08, 0.76, 0, F.col('stoneLight'), 'stone');
+    DALAB_FX.fret(F, -0.72, 0.44, 0.358, 1.44, 0.22, 0.014, F.col('turquoise'), 'stone');
+    /* Sealed teal-glazed exogenous-hormone tun on oak cradle (-x) */
+    F.box(-0.42, 0.94, -0.02, 0.58, 0.12, 0.48, 0, F.col('oakDark'), 'wood');
+    F.lathe(-0.42, 1.06, -0.02, [[0.21, 0], [0.26, 0.18], [0.26, 0.44], [0.20, 0.58], [0.12, 0.64]], 0, F.col('turquoise'), 'ceramic', { nu: 16 });
+    F.tube([[-0.42, 1.18, 0.22], [-0.42, 1.18, 0.32], [-0.42, 1.10, 0.33]], 0.018, F.col('gold'), 'bronze', { seg: 6 });
+    /* Rack of 6 glowing Giant-ration hormone phials (+x) */
+    F.box(0.38, 0.94, -0.04, 0.64, 0.14, 0.30, 0, F.col('oak'), 'wood');
+    for (let i = 0; i < 6; i++) {
+      const px = 0.14 + (i % 3) * 0.22, pz = -0.10 + Math.floor(i / 3) * 0.13;
+      F.cyl(px, 1.08, pz, 0.036, 0.22, 0, F.col('god'), 'glow');
+      F.cyl(px, 1.30, pz, 0.024, 0.04, 0, F.col('gold'), 'bronze');
+    }
+    /* Priest's upright monospace ration-ledger tablet on oak stand */
+    const cr = F.css(F.col('cream')), tq = F.css(F.col('turquoise')), blk = F.css(F.col('black'));
+    F.box(0.38, 0.94, 0.21, 0.40, 0.04, 0.12, 0, F.col('oakDark'), 'wood');
+    F.box(0.38, 0.98, 0.21, 0.38, 0.26, 0.03, 0, F.col('cream'), 'ceramic');
+    F.decal(0.38, 1.00, 0.228, 0.34, 0.22, 0, 'dalab-hormone-tally', function (g, W, H) {
+      g.fillStyle = cr; g.fillRect(0, 0, W, H);
+      g.fillStyle = tq; g.fillRect(4, 4, W - 8, 5);
+      g.fillStyle = blk;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+        g.fillRect(8 + c * ((W - 16) / 6), 14 + r * 9, 5, 6);
+      }
+    }, 'ceramic');
+  }
+});
+
+FURN({
+  key: 'dalab_court_thracian_sarcophagus', name: 'Thracian polychrome kline of Return', culture: 'dalab', tier: 'court', type: 'table', role: 'bier', setting: 'indoor', surface: false,
+  rooms: ['dalab_tholos'], anchor: 'floor', clearance: { front: 0.85, back: 0.55, left: 0.5, right: 0.5 },
+  materials: ['stone', 'bronze', 'gold', 'reed', 'emissive'], w: 2.26, d: 1.14, h: 1.58, variants: 1,
+  build: function (F) {
+    /* Kazanlak / Sveshtari polychrome terracotta & cream funerary kline on 4 Doric echinus legs, embossed pelta reliefs & biocompost return bed */
+    for (const sx of [-0.94, 0.94]) for (const sz of [-0.40, 0.40]) {
+      F.lathe(sx, 0, sz, [[0.13, 0], [0.12, 0.08], [0.09, 0.36], [0.08, 0.44], [0.14, 0.52], [0.15, 0.56]], 0, F.col('cream'), 'stone', { nu: 14 });
+    }
+    F.box(0, 0.54, 0, 2.16, 0.34, 1.02, 0, F.col('sacred'), 'stone');
+    F.box(0, 0.88, 0, 2.24, 0.08, 1.10, 0, F.col('cream'), 'stone');
+    DALAB_FX.fret(F, -0.96, 0.60, 0.518, 1.92, 0.18, 0.014, F.col('cream'), 'stone');
+    /* Twin embossed bronze Thracian pelta crescents flanking the front apron */
+    for (const sx of [-0.54, 0.54]) {
+      F.tube([[sx - 0.14, 0.72, 0.534], [sx - 0.08, 0.63, 0.534], [sx + 0.08, 0.63, 0.534], [sx + 0.14, 0.72, 0.534]], 0.018, F.col('gold'), 'bronze', { seg: 6 });
+      F.ball(sx, 0.69, 0.538, 0.028, F.col('gold'), 'gold');
+    }
+    /* Pedimented Thracian Solar-Eye headstone at -x & mossy biocompost return bed with bioluminescent buds */
+    F.box(-1.04, 0.96, 0, 0.14, 0.46, 1.04, 0, F.col('sacred'), 'stone');
+    F.frustum(-1.04, 1.42, 0, 0.52, 0.08, 0.16, 0, F.col('cream'), 'stone', 4);
+    F.ball(-0.96, 1.20, 0, 0.065, F.col('god'), 'glow');
+    F.box(0.06, 0.96, 0, 1.92, 0.06, 0.88, 0, F.col('earthDark'), 'reed');
+    for (const [bx, bz] of [[-0.45, -0.18], [0.12, 0.20], [0.64, -0.14], [-0.12, -0.22], [0.42, 0.18]]) {
+      F.ball(bx, 1.04, bz, 0.042, F.col('god'), 'glow');
+    }
   }
 });
 

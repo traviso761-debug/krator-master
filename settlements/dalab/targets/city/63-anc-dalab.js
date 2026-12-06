@@ -162,6 +162,27 @@ function buildDalab(scene,gx,gz,d){reseed(9330+d);KOFF=[gx,0,gz];
  apron(G,0,0,300*K,352*K,d,1.6*K);
  scatterMoss(0,0,0,0,330*K,220,3.2*K);trees(0,0,150*K,420*K,150);
  rubbleRing(0,0,0,150*K,330*K,170,2.8*K);
- figures(0,260*K,14,60*K);figures(-210*K,-80*K,8,40*K);
+ // DALAB REVAMP (D-R8, rulings #2, #7, #8, #13): placed after scatter so existing RNG streams stay untouched.
+ // 1. Working Ancient geothermal core in the sunken chamber (#2: "the lab itself has another ancient geothermal source; doing fine")
+ //    plus priests' timber scaffolds and mis-mounted salvaged panels round The God's seat.
+ {kput('ringW',[0,4.2,0],qEuler(Math.PI/2,0,0),[DR*.11,DR*.11,1.2],null);
+  for(let k=0;k<8;k++){const th=k/8*TAU,rx=Math.cos(th)*DR*.09,rz=Math.sin(th)*DR*.09;
+   kput('pipe',[rx,14,rz],null,[.85,28,.85],null);
+   kput('strip',[rx*.88,6.5,rz*.88],qEuler(0,-th,0),[5.2,1.2,1.2],CYAN);}
+  /* priests' offering platform & mis-mounted panels before the sunken chamber */
+  for(let k=-2;k<=2;k++){
+   const th=.16*TAU+k*.045,px=Math.cos(th)*DR*.27,pz=Math.sin(th)*DR*.27;
+   kput('boxD',[px,2.2,pz],qEuler(0,-th,0),[4.2,4.4,2.8],null);
+   kput('colW',[px,5.8,pz],qEuler(0,-th,.06*(k%2?1:-1)),[3.6,2.2,.25],null);
+  }}
+ // 2. Converted Political-Prison & Biological Experimentation Wing at Satellite Dome 4 (SAT[2]: [-86*K, 176*K], ruling #7/#8/#13)
+ {const [ex,ez,er,eh]=SAT[2];
+  REGISTER({name:'Dalab — experimental prison wing',x:ex,z:ez,r:er+8*K,h:eh+6*K});
+  for(let k=0;k<20;k++){const th=k/20*TAU,wx=ex+Math.cos(th)*(er+3.2*K),wz=ez+Math.sin(th)*(er+3.2*K);
+   if(Math.abs(th+Math.PI/2)<.22)continue; /* guarded prison gate */
+   kput('boxD',[wx,3.2*K,wz],qEuler(0,-th,0),[2*Math.PI*(er+3.2*K)/20+.8,6.4*K,2.4*K],null);}
+  for(let k=0;k<6;k++){const th=k/6*TAU+.3;
+   kput('pipe',[ex+Math.cos(th)*er*.55,3.5*K,ez+Math.sin(th)*er*.55],null,[.9*K,7*K,.9*K],null);
+   kput('strip',[ex+Math.cos(th)*er*.52,5.2*K,ez+Math.sin(th)*er*.52],qEuler(0,-th,0),[3.2*K,1,1],CYAN);}}
  meshMerged(C.SH,skin,G);meshMerged(C.DK,MAT.guts,G);
  KOFF=[0,0,0];return G;}

@@ -58,13 +58,18 @@ function buildDalabCompound(G,o){reseed(8131+(o.v|0));const CW=17,CD=15;const wo
 //     a trilithon door, a mural frieze, a round shingle-coned tower at one corner, banners; The God's light
 function buildDalabNobleA(G,o){reseed(8201+(o.v|0));const W=14,D=11,H1=4.2,H2=3.4,Y0=1.0;const st=dCol(DPAL.stone),stD=st.clone().multiplyScalar(.85),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle);
  vnReg('Stone hall (noble)',0,0,12.5,Y0+H1+H2+5);
- dnPlatform(0,0,0,W+8,D+7,Y0,0);vnStairs(0,0,D/2+3.5+1.0,0,4.0,Y0,4,'vStone',st);
+ dnPlatform(0,0,0,W+8,D+7,Y0-.03,0);vnStairs(0,0,D/2+3.5+1.0,0,4.0,Y0,4,'vStone',st);
  vB('vStone',0,Y0,0,W,H1,D,0,st);dnReliefBand(0,Y0+.3,D/2,0,W-1.0,1.1,st);for(const s of[-1,1])dnReliefBand(s*W/2,Y0+.3,0,s*Math.PI/2,D-1,1.1,st);
  const c1=dnCornice(0,Y0+H1,0,W,D,0,st,2);
  vB('vStone',0,c1,0,W-1.2,H2,D-1.2,0,st.clone().multiplyScalar(1.04));dnMuralBand(0,c1+.9,D/2-.6,0,W-3.2,2.0);
  const c2=dnCornice(0,c1+H2,0,W-1.2,D-1.2,0,st,3);vB('vStone',0,c2,0,W-1.0,.5,D-1.0,0,stD);   // parapet
  vnPyrRoof('vPyrSh',0,c2+.5,0,W-2.4,D-2.4,2.2,0,sh,.2);
- dnGate(0,Y0,D/2+.1,0,1.9,3.0,st);vnDoor(0,Y0,D/2,0,1.7,2.9,'vStone',st,vC(0x4a2e1c),false);
+ kput('dAkroterion',[0,c2+2.65,0],null,[.52,.88,.52],null);
+ dnAntefixRow(0,c2+.52,(D-1.0)/2+.08,0,W-1.6,1.6,false);
+ /* Seuthopolis-style Thracian Doric prostas portico over the ground-floor portal + bronze pelta bosses */
+ dnThracianPortico(0,Y0,D/2+1.25,5.4,2.3,3.15,0,st,st.clone().multiplyScalar(1.08),{cols:4,colR:.22,rise:1.05,device:'pelta'});
+ vnDoor(0,Y0,D/2,0,1.7,2.9,'vStone',st,vC(0x4a2e1c),false);
+ for(const sx of[-4.2,4.2])dnPeltaShield(sx,c1+2.15,(D-1.2)/2+.04,0,.56,sx<0);
  for(const x of[-4.6,-2.8,2.8,4.6])dnGodWin(x,Y0+1.8,D/2,0,1.0,1.4,'vStone',st);for(const s of[-1,1])for(const z of[-3,0,3])dnGodWin(s*W/2,Y0+1.8,z,s*Math.PI/2,1.0,1.4,'vStone',st);
  for(const x of[-4,0,4])dnGodWin(x,c1+.9,-(D-1.2)/2,Math.PI,1.0,1.2,'vStone',st);for(const s of[-1,1])for(const z of[-2.4,2.4])dnGodWin(s*(W-1.2)/2,c1+.9,z,s*Math.PI/2,.9,1.2,'vStone',st);
  for(const x of[-2.2,2.2])dnGodLamp(x,Y0+3.5,D/2,0);
@@ -81,12 +86,14 @@ function buildDalabNobleA(G,o){reseed(8201+(o.v|0));const W=14,D=11,H1=4.2,H2=3.
 function buildDalabNobleB(G,o){reseed(8211+(o.v|0));const R=8,H=5,Y0=.9;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle);
  vnReg('Great roundhouse (noble)',0,0,14,Y0+H+9);
  kput('dTurfDrum',[0,-.05,0],null,[R+7,Y0,R+7],dCol(DPAL.turf));dnDrum('dEarthDrum',0,Y0-.35,0,R+3.2,.35,dCol(DPAL.earthDark));
+ dnTumulusCrepis(0,0,0,R+6.9,Y0+.08,0,4.8,st,st.clone().multiplyScalar(1.08));
  vnStairs(0,0,R+7+.9,0,3.6,Y0,4,'vStone',st);
  dnRoundHouse(0,Y0,0,R,H,{wall:'dStoneDrum',wallC:st,roof:'shingle',rise:7,roofC:sh,door:0,doorW:1.6,doorH:2.7,frame:'vStone',win:[.7,-.7,Math.PI/2,-Math.PI/2,Math.PI*.75,-Math.PI*.75],lit:true,band:'mural',wood,leafC:vC(0x4a2e1c)});
  dnDrum('dReliefDrum',0,Y0+.3,0,R+.08,1.0,st);
- // ring veranda: stone posts carrying a shingle skirt
- {const n=18;for(let k=0;k<n;k++){const a=k/n*TAU;const p=dnOnRing(0,0,R+2.2,a);vPst('vPostS',p[0],Y0,p[1],.22,3.0,st);}
-  kput('dConeSh',[0,Y0+2.95,0],null,[R+3.0,3.4,R+3.0],sh.clone().multiplyScalar(.9));dnDrum('vWood',0,Y0+2.8,0,R+2.5,.22,wood);}
+ // Thracian peripteral ring veranda: tapered Doric echinus columns carrying a shingle skirt + pedimented entry porch
+ {const n=18;for(let k=0;k<n;k++){const a=k/n*TAU;const p=dnOnRing(0,0,R+2.2,a);dnThracianCol(p[0],Y0,p[1],.22,2.95,st,false);}
+  kput('dConeSh',[0,Y0+2.95,0],null,[R+3.0,3.4,R+3.0],sh.clone().multiplyScalar(.9));dnDrum('vWood',0,Y0+2.8,0,R+2.5,.22,wood);
+  dnThracianPediment(0,Y0+2.85,R+2.55,4.2,.95,.65,0,st,st.clone().multiplyScalar(1.08),{device:'pelta'});}
  for(const a of[.35,-.35]){const p=dnOnRing(0,0,R,a);dnGodLamp(p[0],Y0+3.4,p[1],a);}
  for(const a of[Math.PI*.5,-Math.PI*.5]){const p=dnOnRing(0,0,R+4.4,a);dnBannerPole(p[0],Y0,p[1],a,6.5,dCol(a>0?DPAL.gold:DPAL.red));}
  dnRoundHouse(R+5.6,0,-3.5,2.4,2.3,{roof:'thatch',rise:2.6,door:-.9,band:'paint',wood:dCol(DPAL.woodGrey)});   // the kitchen
@@ -99,11 +106,13 @@ function buildDalabNobleC(G,o){reseed(8221+(o.v|0));const CW=26,CD=22;const st=d
  vnReg('Earth-walled manor (noble)',0,0,17,12);vnReg('Manor wall',0,0,17.5,3.2,Object.assign({part:'wall'},DTAG_SF));
  dnEarthWall(0,0,0,CW,CD,0,3.0,3.2,{c:earth,relief:true,stoneGate:true});
  // the hall, back of the court
- {const W=13,D=8,H=3.8,Y0=.7,hz=-CD/2+D/2+2.2;vB('vStone',0,0,hz,W+1.2,Y0,D+1.2,0,st);dnReliefBand(0,.1,hz+D/2+.6,0,W-1,.5,st);
+ {const W=13,D=8,H=4.2,Y0=.7,hz=-CD/2+D/2+2.2;vB('vStone',0,0,hz,W+1.2,Y0-.03,D+1.2,0,st);dnReliefBand(0,.1,hz+D/2+.6,0,W-1,.5,st);
   vnFrame(0,Y0,hz,W,H,D,0,wood,.18);vB('vWood',0,Y0,hz,W-.12,H,D-.12,0,wood.clone().multiplyScalar(.9));
   dnMuralBand(0,Y0+H-1.5,hz+D/2-.02,0,W-2,1.3);
   vnGableRoof(0,Y0+H,hz,W,D,3.0,0,'vGableS',sh,1.1,'vGableW',wood,.3);
-  vnDoor(0,Y0,hz+D/2,0,1.4,2.4,'vWood',wood,vC(0x4a2e1c));vnStairs(0,0,hz+D/2+1.2,0,2.6,Y0,3,'vStone',st);
+  for(const sx of[-1,1])kput('dAkroterionCu',[sx*(W/2+.9),Y0+H+3.1,hz],vQ(sx*Math.PI/2,0,0),[.38,.66,.38],null);
+  dnThracianPortico(0,Y0,hz+D/2+1.05,4.6,1.95,2.25,0,st,st.clone().multiplyScalar(1.06),{cols:4,colR:.19,woodCols:true,rise:.68,device:'pelta',copper:true});
+  vnDoor(0,Y0,hz+D/2,0,1.4,2.4,'vWood',wood,vC(0x4a2e1c));vnStairs(0,0,hz+D/2+2.3,0,2.8,Y0,3,'vStone',st);
   for(const x of[-4.2,-2.2,2.2,4.2])dnGodWin(x,Y0+1.3,hz+D/2,0,1.0,1.2,'vWood',wood);for(const s of[-1,1])dnGodWin(s*W/2,Y0+1.3,hz,s*Math.PI/2,1.0,1.2,'vWood',wood);
   for(const x of[-3.4,3.4])dnGodLamp(x,Y0+3.0,hz+D/2,0);}
  // the tower, +x side

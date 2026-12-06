@@ -234,7 +234,7 @@ function buildNlFoundry(G,o){reseed(44591+(o.v|0));const W=28,D=20,H=4.8,dr=nlOp
  vnGableRoof(0,.35+H,-1.2,W*.95,(D-2.6)*.95,2.8,0,'vGableS',sh,1.2,'vGableW',wood,.4);
  vB('vWood',0,.35+H+2.0,-1.2,W*.58,1.3,4.2,0,grey);vnGableRoof(0,.35+H+3.3,-1.2,W*.62,4.8,1.1,0,'vGableS',sh,.8,'vGableW',wood,.25);
  /* three wide arched/framed casting doors on +z, three tall brick/stone crucible chimneys piercing the back roof */
- for(const x of[-7.5,0,7.5]){const dz=-1.2+(D-2.6)/2*.95;vB('vDarkB',x,.35,dz,3.6,3.4,.2,0);
+ for(const x of[-7.5,0,7.5]){const dz=-1.2+(D-2.6)/2*.95;vnDoor(x,.35,dz,0,3.2,3.3,'vWood',wood,wood.clone().multiplyScalar(.72),false);
   vB('vWood',x,.35+3.4,dz+.08,4.2,.32,.4,0,wood);dnHearth(x,.45,dz+.05,0,2.2,1.6);
   dnDrum('dStoneDrumB',x,.35+H,-4.2,1.05,3.8,st);vnChimney(x,.35+H+3.8,-4.2,2.4,.26,true);}
  dnMuralBand(0,.35+H-.9,-1.2+(D-2.6)/2*.96,0,W-6,.75,1);
@@ -278,7 +278,7 @@ function buildNlAdit(G,o){reseed(44611+(o.v|0));const W=9,D=7.4,dr=nlOptDrop(o);
  vB('dEarth',0,-dr,0,W,dr+.15,D,0,dCol(DPAL.earthDark));
  /* battered stone-and-turf portal mound at the back (-z), dark drift mouth framed by squared timber cap-and-leg sets */
  kput('dEarthBat',[0,.12,-1.6],null,[7.4,3.6,3.8],earth);kput('dEarthDome',[0,2.8,-1.8],null,[3.8,1.5,2.2],dCol(DPAL.turf));
- vB('vStone',0,.12,.25,4.6,3.1,.7,0,st);vB('vDarkB',0,.12,.38,2.2,2.4,.4,0);
+ vB('vStone',0,.12,.25,4.6,3.1,.7,0,st);vnDoor(0,.12,.38,0,2.1,2.35,'vWood',wood,wood.clone().multiplyScalar(.68),false);
  for(const z of[.45,1.15]){for(const s of[-1.18,1.18])kput('vPostB',[s,.12,z],qEuler(0,0,-Math.sign(s)*.07),[.18,2.55,.18],wood);
   vB('vWood',0,2.58,z,2.8,.24,.24,0,wood);}
  /* cart rails out onto the spoil fan (+z) and a loaded wooden ore tub */
@@ -385,7 +385,7 @@ function buildNlTithebarn(G,o){reseed(44651+(o.v|0));const W=42,D=22,dr=nlOptDro
   /* raised stone loading quay along +z, three Ancient-plate double tally doors with hoist beams */
   const qz=-1.0+BD/2+2.1;vB('vStone',bx,0,qz,BW-1,.62,3.8,0,st);vnStairs(bx-BW/2+2.2,0,qz+2.4,0,3.2,.62,3,'vStone',st);
   for(const dx of[-8.8,0,8.8]){const x=bx+dx,dz=-1.0+BD/2*.94;
-   vB('vDarkB',x,.62,dz,3.4,3.5,.14,0);for(const s of[-1,1])kput(s<0?'vPlateW':'vPlate',[x+s*.88,.62+1.75,dz+.12],vQ(0,0,0),[1.7,3.4,1],null);
+   vnDoor(x,.62,dz,0,3.2,3.4,'vWood',wood,wood.clone().multiplyScalar(.72),false);for(const s of[-1,1])kput(s<0?'vPlateW':'vPlate',[x+s*.88,.62+1.75,dz+.12],vQ(0,0,0),[1.7,3.4,1],null);
    vB('vWood',x,.62+3.55,dz+.12,4.2,.32,.5,0,wood);vB('vWood',x,.6+BH+1.4,dz+1.1,.18,.18,2.6,0,wood);
    kput('vRope',[x,.6+BH-.1,dz+2.1],null,[.035,2.8,.035],vC(0xb8a888));}
   vnSacks(bx-5.2,.65,qz+.4,8);vnSacks(bx+4.4,.65,qz+.3,7);vnBarrel(bx-11.2,.65,qz+.2,.46,1.05,wood);vnCrate(bx+11.0,.65,qz+.4,1.0,.2,grey);}

@@ -15,7 +15,12 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 | `src/72b-dalab-marks.js` | 4.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | hold gate, banners, posts |
 | `src/73-dalab-sacred.js` | 20.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/74-dalab-ranch.js` | 5.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/77-dalab-trades.js` | 5.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Voth census table: plain data |
+| `src/74b-dalab-grown.js` | 9.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | grown works: biogel vat, cryo sanctum, gene garden, seed bank, specimen compound |
+| `src/74c-dalab-clinics.js` | 4.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | flesh-shaper's Reformation clinic (fitter: flesh_shaper) |
+| `src/74d-dalab-giants.js` | 6.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Giant clan longhouse, lineage compound, capstan yard |
+| `src/74e-dalab-logistics.js` | 8.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | caravan yard, road station, tithe barn, raised causeway |
+| `src/74f-dalab-census-trades.js` | 14.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Court of Return & all 12 Voth census trade buildings |
+| `src/77-dalab-trades.js` | 6.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Voth census table: plain data (0 gaps) |
 | `extra/75-dalab-lake-works.js` | 21.0 | [draw] | 4 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | Nulab lakefront & vat works |
 | `extra/88o-dalab-hollow-drum.js` | 4.2 | [draw] | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | dnDrumBody hollow N-gon drum shell |
 | `extra/88p-dalab-mod-record.js` | 16.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | DMOD spec on core/modhouse; no three.js, no DOM |

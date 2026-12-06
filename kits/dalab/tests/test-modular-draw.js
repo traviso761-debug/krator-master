@@ -19,7 +19,7 @@ function mkCol(h) { return { h, clone() { return mkCol(h); }, multiplyScalar() {
 global.DPAL = {
   earth: [1], earthDark: [1], stone: [1], stoneWarm: [1], wood: [1], woodGrey: [1], thatch: [1], shingle: [1],
   red: [1], turq: [1], gold: [1], turf: [1], cream: [1], trim: [1], hide: [1], glazeTeal: [1], glazeCream: [1],
-  biogel: [1], bioFlora: [1], livingWood: [1], cyclopean: [1], shumarStone: [1], southStone: [1]
+  biogel: [1], bioFlora: [1], livingWood: [1], foliage: [1], humus: [1], cyclopean: [1], shumarStone: [1], southStone: [1]
 };
 global.VPAL = { woodMid: [1] };
 let items = [], hollowWalls = 0;

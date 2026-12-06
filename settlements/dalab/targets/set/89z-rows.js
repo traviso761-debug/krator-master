@@ -37,3 +37,16 @@ for(const [tier,z] of[['poor',MOD_ROWZ.poor],['middle',MOD_ROWZ.middle],['rich',
   SITES.push({key,x:-total/2+step*(v+.5),z,ry:0,o});
  }
 }
+// Revamp rows (PLAN-REVAMP.md D-R5..D-R9): Grown works, Clinics & Giant order, Realm logistics, and all 12 Census trades + Court of Return
+const REVAMP_ROWS=[
+ {z:-225,keys:['dalab_biogel_vat','dalab_cryo_sanctum','dalab_gene_garden','dalab_seed_bank','dalab_specimen_house']},
+ {z:-310,keys:['dalab_reformation_clinic','dalab_giant_hall','dalab_giant_household','dalab_capstan_yard']},
+ {z:-400,keys:['dalab_caravan_yard','dalab_road_station','dalab_tithe_barn','dalab_causeway']},
+ {z:-485,keys:['dalab_funerary_court','dalab_guildhall','dalab_bakehouse','dalab_butcher','dalab_brewhouse','dalab_tannery']},
+ {z:-565,keys:['dalab_boatyard','dalab_fishdock','dalab_minehead','dalab_quarry','dalab_dairy','dalab_fowl_yard']}
+];
+REVAMP_ROWS.forEach(R=>{
+ const ks=R.keys.filter(k=>VERN.defs&&VERN.defs[k]);if(!ks.length)return;
+ const ws=ks.map(k=>VERN.defs[k].w+10),total=ws.reduce((a,b)=>a+b,0);let x=-total/2;
+ ks.forEach((k,i)=>{SITES.push({key:k,x:x+ws[i]/2,z:R.z,ry:0,o:{v:0}});x+=ws[i];});
+});

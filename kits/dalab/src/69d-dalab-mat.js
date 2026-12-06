@@ -38,6 +38,8 @@ const DPAL={
  biogel:[0x7ce8b4,0x6adca8],                                            // cold working light of biogel vats (#2)
  bioFlora:[0x68f0b8,0x82f49e],                                          // bioluminescent yard plants (#1, #2)
  livingWood:[0x6e583a,0x7a6242,0x5e4c32],                               // pleached fig / madrone living wood (#1)
+ foliage:[0x3d6d2c,0x4b7d35,0x335f25,0x568b3d,0x628f42,0x746632],       // pleached pillar-fig & sprawl-oak leaf crown tints
+ humus:[0x443626,0x3b2e20,0x4c3d2c],                                    // rich dark grove humus & biocompost soil
  hide:[0xc8ad82,0xbc9e72,0xd4ba90],                                     // stretched cultured hide
  cyclopean:[0x78746e,0x848078,0x6e6a64],                                // polygonal Giant-fitted andesite
  shumarStone:[0xb29e82,0xa69276,0xbeaa8e],                              // assimilated Shumari coursed warm stone (#4)
@@ -213,17 +215,129 @@ MAT.dTurf=new THREE.MeshStandardMaterial({map:TEX.dTurf,color:0xffffff,roughness
 MAT.dTurfMesh=new THREE.MeshStandardMaterial({map:(()=>{const t=TEX.dTurf.clone();t.needsUpdate=true;t.repeat.set(24,8);return t;})(),color:vC(0x6a9a44),roughness:1,metalness:0,side:DS});   // a mesh has no instance tint: the colour lives on the material
 MAT.dTile=new THREE.MeshStandardMaterial({map:TEX.dTile,color:0xffffff,roughness:.9,metalness:0,side:DS});vWorldUV(MAT.dTile,.5);
 MAT.dMosaic=new THREE.MeshStandardMaterial({map:TEX.dMosaic,color:0xffffff,roughness:.45,metalness:.05,side:DS});vWorldUV(MAT.dMosaic,1);
-MAT.dGilt=new THREE.MeshStandardMaterial({color:0xd0a53c,roughness:.32,metalness:.75});
+MAT.dGilt=new THREE.MeshStandardMaterial({color:0xd0a53c,roughness:.32,metalness:.75,side:DS});
 MAT.dTurqGlaze=new THREE.MeshStandardMaterial({color:0x2fa896,roughness:.22,metalness:.08});
 MAT.dObsidian=new THREE.MeshStandardMaterial({color:0x121418,roughness:.08,metalness:.16});
-MAT.dGod=new THREE.MeshBasicMaterial({color:0x5fe0cc});                                              // The God's light: unlit, so it IS the light (night)
-MAT.dGodDay=new THREE.MeshStandardMaterial({color:0x163a3a,metalness:.6,roughness:.3,side:DS});     // the same pane by day: dark green glass
+MAT.dGlaze=new THREE.MeshStandardMaterial({map:TEX.stone,color:0xffffff,roughness:.24,metalness:.06,side:DS});vWorldUV(MAT.dGlaze,.5);
+MAT.dBiogel=new THREE.MeshBasicMaterial({color:0x74ecae});                                              // Cold amber-green working light of biogel vats (ruling #2)
+MAT.dGod=new THREE.MeshBasicMaterial({color:0x5fe0cc,transparent:true,opacity:.48,depthWrite:false,side:DS});         // The God's light: semi-transparent glowing pane so interiors read behind it
+MAT.dGodDay=new THREE.MeshStandardMaterial({color:0x1c4a48,metalness:.25,roughness:.18,transparent:true,opacity:.38,depthWrite:false,side:DS});   // the same pane by day: translucent teal-green glass
 // the spill of a light: a radial card, teal, additive — the same idea as the Ancients' ember card
 TEX.dGlow=canvasTex(64,64,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;const rad=Math.hypot(x-w/2,y-h/2)/(w/2);const a=Math.pow(clamp(1-rad,0,1),2.4);d[i]=150;d[i+1]=240;d[i+2]=225;d[i+3]=clamp(a,0,1)*255;}
  g.putImageData(id,0,0);});
 TEX.dGlow.wrapS=TEX.dGlow.wrapT=THREE.ClampToEdgeWrapping;
 MAT.dGodGlow=new THREE.MeshBasicMaterial({map:TEX.dGlow,color:0xffffff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:DS});   // spill halo, night
+
+// ---------------------------------------------------------------- custom botanical flora textures & backlit Lambert materials
+// 1. Gnarled fluted strangler-fig / madrone bark with diagonal graft ridges and olive crevice moss
+TEX.dBarkLiving=canvasTex(256,512,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;
+  const flute=Math.sin(x/w*TAU*7+fbm(x/42,y/96,5.2,2)*2.6);
+  const grain=(fbm(x/9,y/38,11.4,3)-.5)*42+(fbm(x/3,y/12,19.1,2)-.5)*18;
+  const callus=Math.pow(Math.max(0,Math.sin(y/h*TAU*5+x/w*TAU*2+fbm(x/28,y/28,8.7,2)*2)),6)*22;
+  let v=clamp(146+flute*24+grain+callus,62,228);
+  const moss=clamp((fbm(x/22,y/26,31.3,3)-.58)*2.4,0,1)*(1-y/h*.55);
+  d[i]=clamp(v*(1-moss*.26)+moss*88,0,255);
+  d[i+1]=clamp(v*.95*(1-moss*.1)+moss*126,0,255);
+  d[i+2]=clamp(v*.84*(1-moss*.35)+moss*64,0,255);
+  d[i+3]=255;}
+ g.putImageData(id,0,0);});
+MAT.dBarkLiving=new THREE.MeshStandardMaterial({map:TEX.dBarkLiving,color:0xffffff,roughness:.88,metalness:0,side:DS});
+
+// 2. Botanical pleached-fig & live-oak leaf-spray atlas (512x512 RGBA; mid-leaf RGB in alpha=0 texels prevents dark mip fringes)
+TEX.dLeafSpray=canvasTex(512,512,(g,w,h)=>{
+ g.clearRect(0,0,w,h);
+ const drawLeaf=(x,y,len,wid,ang,lum)=>{
+  g.save();g.translate(x,y);g.rotate(ang);
+  const baseL=Math.round(clamp(lum*.80,82,226)),midL=Math.round(clamp(lum*1.04,106,248)),tipL=Math.round(clamp(lum*1.12,120,254));
+  const grd=g.createLinearGradient(0,0,len,0);
+  grd.addColorStop(0,`rgb(${Math.round(baseL*.84)},${Math.min(255,baseL+14)},${Math.round(baseL*.68)})`);
+  grd.addColorStop(.52,`rgb(${Math.round(midL*.88)},${Math.min(255,midL+16)},${Math.round(midL*.70)})`);
+  grd.addColorStop(1,`rgb(${Math.round(tipL*.94)},${Math.min(255,tipL+12)},${Math.round(tipL*.74)})`);
+  g.fillStyle=grd;
+  g.beginPath();g.moveTo(0,0);
+  g.bezierCurveTo(len*.24,wid*1.05,len*.72,wid*.86,len,0);
+  g.bezierCurveTo(len*.72,-wid*.86,len*.24,-wid*1.05,0,0);
+  g.fill();
+  g.strokeStyle=`rgba(${Math.max(55,baseL-28)},${Math.max(64,baseL-18)},${Math.max(48,baseL-32)},0.55)`;
+  g.lineWidth=1.1;g.stroke();
+  /* pale sunlit midrib + lateral secondary veins */
+  const ribL=Math.min(252,midL+26);
+  g.strokeStyle=`rgba(${ribL},${ribL+3},${ribL-8},0.72)`;g.lineWidth=1.35;
+  g.beginPath();g.moveTo(len*.04,0);g.lineTo(len*.90,0);g.stroke();
+  g.lineWidth=.75;
+  for(let v=1;v<=4;v++){const u=v*.19,vw=wid*(1-Math.abs(u-.42)*1.3)*.72;
+   g.beginPath();g.moveTo(len*u,0);g.lineTo(len*(u+.11),vw);g.moveTo(len*u,0);g.lineTo(len*(u+.11),-vw);g.stroke();}
+  g.restore();
+ };
+ /* woody forked twigs radiating from central node */
+ const cx=w*.5,cy=h*.52;
+ g.lineCap='round';
+ const boughs=[];
+ for(let b=0;b<11;b++){
+  const a=b/11*TAU+(h3(b,1.7,2.3)-.5)*.34,r=w*(b%2===0?.29:.22)*(0.82+.32*h3(b,4.1,1.9));
+  const bx=cx+Math.cos(a)*r,by=cy+Math.sin(a)*r;
+  boughs.push([bx,by,a]);
+  g.strokeStyle='rgba(118,98,74,0.95)';g.lineWidth=3.4;
+  g.beginPath();g.moveTo(cx,cy+14);g.quadraticCurveTo((cx+bx)*.5+Math.sin(a)*14,(cy+by)*.5-Math.cos(a)*14,bx,by);g.stroke();
+ }
+ /* two passes: deeper shadowed inner leaves first, then bright sunlit outer rosette leaves */
+ for(let pass=0;pass<2;pass++){
+  const nLeaves=pass===0?48:44;
+  for(let i=0;i<nLeaves;i++){
+   const s1=h3(i*1.31,pass*7.1,3.7),s2=h3(i*2.17,pass*5.3,9.1),s3=h3(i*3.07,pass*2.9,14.3);
+   const nb=boughs[i%boughs.length];
+   const spread=pass===0?w*.14:w*.16;
+   const lx=(pass===0&&i<12?cx:nb[0])+(s1-.5)*spread*1.55;
+   const ly=(pass===0&&i<12?cy:nb[1])+(s2-.5)*spread*1.55;
+   const outA=Math.atan2(ly-cy,lx-cx)+(s3-.5)*1.05;
+   const len=(pass===0?56:48)+s1*28,wid=len*(.30+s2*.11);
+   const lum=(pass===0?124:174)+s3*56;
+   drawLeaf(lx-Math.cos(outA)*len*.28,ly-Math.sin(outA)*len*.28,len,wid,outA,lum);
+  }
+ }
+ const id=g.getImageData(0,0,w,h),d=id.data;
+ for(let o=0;o<d.length;o+=4){
+  if(d[o+3]<64){d[o]=146;d[o+1]=154;d[o+2]=138;if(d[o+3]<22)d[o+3]=0;}
+ }
+ g.putImageData(id,0,0);
+});
+TEX.dLeafSpray.wrapS=TEX.dLeafSpray.wrapT=THREE.ClampToEdgeWrapping;
+
+// 3. Pendulous aerial pillar-fig rootlets & trailing creeper tendrils (v=1 at top attachment, v=0 at hanging tips)
+TEX.dVineTendril=canvasTex(256,256,(g,w,h)=>{
+ g.clearRect(0,0,w,h);g.lineCap='round';
+ for(let s=0;s<8;s++){
+  const x0=w*(.10+.80*(s+.5)/8)+(h3(s,1.1,2.2)-.5)*14,len=h*(.48+.44*h3(s,3.4,5.6));
+  g.strokeStyle=`rgb(${124+(s%3)*12},${114+(s%2)*14},92)`;g.lineWidth=2.6-(s%2)*.6;
+  g.beginPath();g.moveTo(x0,2);
+  let px=x0,py=2;
+  for(let k=1;k<=8;k++){
+   const t=k/8,nx=x0+Math.sin(t*5.2+s*1.7)*9,ny=2+len*t;
+   g.lineTo(nx,ny);
+   if(k<8&&(k+s)%2===0){
+    const side=((k+s)%4<2)?1:-1,ang=Math.PI*.5+side*.65,ll=15+6*h3(s,k,8.1),lw=ll*.38;
+    g.save();g.translate(nx,ny);g.rotate(ang);
+    const lm=158+((k*17+s*11)%52);
+    g.fillStyle=`rgb(${lm-6},${lm+8},${lm-12})`;
+    g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(ll*.45,lw,ll,0);g.quadraticCurveTo(ll*.45,-lw,0,0);g.fill();
+    g.restore();
+   }
+   px=nx;py=ny;
+  }
+  void px;void py;g.stroke();
+ }
+ const id=g.getImageData(0,0,w,h),d=id.data;
+ for(let o=0;o<d.length;o+=4){
+  if(d[o+3]<56){d[o]=142;d[o+1]=150;d[o+2]=132;if(d[o+3]<20)d[o+3]=0;}
+ }
+ g.putImageData(id,0,0);
+});
+TEX.dVineTendril.wrapS=TEX.dVineTendril.wrapT=THREE.ClampToEdgeWrapping;
+
+MAT.dLeaf=new THREE.MeshLambertMaterial({map:TEX.dLeafSpray,color:0xffffff,alphaTest:.40,side:DS});
+MAT.dVine=new THREE.MeshLambertMaterial({map:TEX.dVineTendril,color:0xffffff,alphaTest:.36,side:DS});
 
 // ---------------------------------------------------------------- Godot-equivalent zero-triangle procedural edge bevelling & arris wear
 // Ports godot/shaders/library_body.gdshaderinc (crease_uv2 + edge_bevel) to Dalab's Three.js preview via KHOOK:
@@ -289,9 +403,19 @@ if(typeof KHOOK!=='undefined'&&KHOOK&&KHOOK.add){
   }
  };
  MAT.dHide=MAT.dHide||new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});
- for(const m of[MAT.wood,MAT.woodV,MAT.stone,MAT.plaster,MAT.shingle,MAT.iron,MAT.clay,MAT.dRammed,MAT.dBancoE,MAT.dRender,MAT.dRenderR,MAT.dBlock,MAT.dRelief,MAT.dReliefTq,MAT.dReliefRd,MAT.dReliefCh,MAT.dTile,MAT.dGilt,MAT.dHide]){
+ for(const m of[MAT.wood,MAT.woodV,MAT.stone,MAT.plaster,MAT.shingle,MAT.iron,MAT.verdigris,MAT.clay,MAT.dRammed,MAT.dBancoE,MAT.dRender,MAT.dRenderR,MAT.dBlock,MAT.dRelief,MAT.dReliefTq,MAT.dReliefRd,MAT.dReliefCh,MAT.dTile,MAT.dGilt,MAT.dGlaze,MAT.dHide,MAT.dBarkLiving]){
   if(m)KHOOK.add(m,'dalab-bevel',dBevelSpec);
  }
+ const dLeafSpec={
+  fragment:{
+   at:[{at:'aomap_fragment',before:`
+   #ifdef DOUBLE_SIDED
+    reflectedLight.directDiffuse = (vLightFront + 0.42 * vLightBack) * BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();
+    reflectedLight.indirectDiffuse = (0.78 * vIndirectFront + 0.30 * vIndirectBack) * BRDF_Diffuse_Lambert( diffuseColor.rgb );
+   #endif`}]
+  }
+ };
+ for(const m of[MAT.dLeaf,MAT.dVine])if(m)KHOOK.add(m,'dalab-leaf',dLeafSpec);
 }
 
 // ---------------------------------------------------------------- geometry
@@ -300,18 +424,106 @@ const DDRUMB=new THREE.CylinderGeometry(.93,1,1,24).translate(0,.5,0);      // b
 const DRING=new THREE.TorusGeometry(1,.08,8,32);
 const DCONESH=new THREE.ConeGeometry(1,1,24).translate(0,.5,0);
 const DDOMELOW=new THREE.SphereGeometry(1,24,8,0,TAU,0,Math.PI/2);
-// Sculpted sun-eye totem primitives: bevel-rimmed medallion disc, diamond-faceted tapered sun-ray, cabochon eye lenses & curved eyelid arc
+// Sculpted sun-eye totem primitives + ribbed glazed stoneware vat tun + Thracian architectural primitives
 const DGILTDISC=(()=>{const pts=[[0,-.5],[.82,-.5],[.95,-.42],[1,-.2],[1,.2],[.95,.42],[.82,.5],[0,.5]].map(p=>new THREE.Vector2(p[0],p[1]));
  const g=new THREE.LatheGeometry(pts,32);g.rotateX(Math.PI/2);g.computeVertexNormals();return g;})();
 const DGILTRAY=(()=>{const pts=[[0,0],[.55,.04],[.42,.18],[.68,.32],[.26,.78],[0,1]].map(p=>new THREE.Vector2(p[0],p[1]));
  const g=new THREE.LatheGeometry(pts,6);g.scale(1,1,.46);g.computeVertexNormals();return g;})();
 const DEYELENS=new THREE.SphereGeometry(1,24,14).scale(1,.62,.34);
 const DEYELID=new THREE.TorusGeometry(1,.115,10,24,Math.PI*.84);
+const DGLAZETUN=(()=>{const pts=[[0,0],[.84,0],[.92,.08],[1.0,.28],[1.04,.46],[.98,.49],[1.04,.52],[1.02,.72],[.95,.75],[1.0,.78],[.92,.93],[.98,.97],[.96,1],[.84,1],[.82,.92],[0,.92]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const g=new THREE.LatheGeometry(pts,24);g.computeVertexNormals();return g;})();
+// Starosel / Sveshtari / Seuthopolis Thracian tapered Doric column with entasis, necking grooves & swelling cushion echinus
+const DDORICCOL=(()=>{const pts=[[0,0],[1.08,0],[1.08,.05],[1.0,.06],[.96,.32],[.89,.58],[.81,.80],[.75,.815],[.82,.83],[1.16,.89],[1.38,.95],[1.42,1],[0,1]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const g=new THREE.LatheGeometry(pts,16);g.computeVertexNormals();return g;})();
+// Odrysian / Agrianian Thracian lunate pelta crescent shield (twin upper cusps, double scalloped notch, bossed umbo)
+const DPELTA=(()=>{const rim=[],a0=Math.PI-.58,span=Math.PI+1.16;
+ for(let k=0;k<=14;k++){const a=a0+span*k/14;rim.push([Math.cos(a)*.52,Math.sin(a)*.46]);}
+ const rx=rim[14][0],ry0=rim[14][1],lx=rim[0][0],ly0=rim[0][1];
+ for(let j=1;j<=4;j++){const u=j/5;rim.push([lerp(rx,0,u),lerp(ry0,.22,u)-.19*Math.sin(u*Math.PI)]);}
+ rim.push([0,.22]);
+ for(let j=1;j<=4;j++){const u=j/5;rim.push([lerp(0,lx,u),lerp(.22,ly0,u)-.19*Math.sin(u*Math.PI)]);}
+ const N=rim.length,pos=[0,-.08,.095, 0,-.08,-.025],idx=[];
+ for(let i=0;i<N;i++)pos.push(rim[i][0],rim[i][1],.022);
+ for(let i=0;i<N;i++)pos.push(rim[i][0],rim[i][1],-.022);
+ for(let i=0;i<N;i++){const a=2+i,b=2+(i+1)%N,c=2+N+i,d=2+N+(i+1)%N;idx.push(0,a,b, 1,d,c, a,c,d, a,d,b);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+// Thracian forward-curling Phrygian-horn / palmette ridge akroterion crest (base y=0, forward curl toward +z at y=1)
+const DAKROTERION=(()=>{const RINGS=8,SEG=6,pos=[],idx=[];
+ for(let r=0;r<=RINGS;r++){const t=r/RINGS,cy=t,cz=-.05*Math.sin(t*Math.PI)+.32*Math.pow(t,2.3);
+  const wx=Math.max(.02,(1-.84*Math.pow(t,1.3))*(.28+.11*Math.sin(t*Math.PI*1.35))),wz=Math.max(.016,(1-.82*Math.pow(t,1.3))*.16);
+  for(let s=0;s<SEG;s++){const a=s/SEG*TAU;pos.push(Math.cos(a)*wx,cy,cz+Math.sin(a)*wz);}}
+ const tipIdx=pos.length/3;pos.push(0,1.03,.34, 0,0,0);
+ for(let r=0;r<RINGS;r++)for(let s=0;s<SEG;s++){const a=r*SEG+s,b=r*SEG+(s+1)%SEG,c=(r+1)*SEG+s,d=(r+1)*SEG+(s+1)%SEG;idx.push(a,b,d, a,d,c);}
+ for(let s=0;s<SEG;s++){idx.push(RINGS*SEG+s,RINGS*SEG+(s+1)%SEG,tipIdx);idx.push(tipIdx+1,(s+1)%SEG,s);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+// Custom botanical pleached-tree primitives (unit scale, outward CCW winding)
+// 1. Fluted 5-buttress-root, twin-inosculated living Pillar-Fig trunk curving gracefully inward (+z*0.26 at y=1)
+const DPLEACHTRUNK=(()=>{const RINGS=9,SEG=10,pos=[],uv=[],idx=[];
+ for(let r=0;r<=RINGS;r++){const t=r/RINGS,cy=t,cz=.26*Math.pow(t,1.55),cx=.035*Math.sin(t*Math.PI*1.6);
+  const baseR=1-.42*Math.pow(t,.72);
+  for(let s=0;s<=SEG;s++){const u=s/SEG,a=u*TAU;
+   const buttress=Math.pow(1-t,2.4)*.44*Math.max(0,Math.cos(5*a+.35));
+   const braid=.14*Math.sin(2*a+t*3.6)*(1-.25*t);
+   const rad=Math.max(.34,baseR*(1+buttress+braid));
+   pos.push(cx+Math.cos(a)*rad,cy,cz+Math.sin(a)*rad);uv.push(u*2,t*2.5);}}
+ const stride=SEG+1;
+ for(let r=0;r<RINGS;r++)for(let s=0;s<SEG;s++){const a=r*stride+s,b=a+1,c=(r+1)*stride+s,d=c+1;idx.push(a,c,d, a,d,b);}
+ const botC=pos.length/3;pos.push(0,0,0);uv.push(.5,0);
+ const topC=pos.length/3;pos.push(0,1,.26);uv.push(.5,2.5);
+ for(let s=0;s<SEG;s++){idx.push(botC,s,s+1);const tc=RINGS*stride+s;idx.push(topC,tc+1,tc);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;})();
+// 2. Sinuous arched living pleached branch / aerial root bough (x=-0.5..+0.5, upward arch y=0.14*sin(pi*u))
+const DPLEACHBOUGH=(()=>{const RINGS=8,SEG=7,pos=[],uv=[],idx=[];
+ for(let r=0;r<=RINGS;r++){const u=r/RINGS,cx=u-.5,cy=.14*Math.sin(u*Math.PI),cz=.042*Math.sin(u*TAU);
+  const rad=1-.18*Math.abs(u-.5)+.16*Math.pow(Math.sin(u*Math.PI*3),2);
+  for(let s=0;s<=SEG;s++){const v=s/SEG,a=v*TAU;
+   pos.push(cx,cy+Math.cos(a)*rad,cz+Math.sin(a)*rad);uv.push(v,u*2);}}
+ const stride=SEG+1;
+ for(let r=0;r<RINGS;r++)for(let s=0;s<SEG;s++){const a=r*stride+s,b=a+1,c=(r+1)*stride+s,d=c+1;idx.push(a,b,d, a,d,c);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;})();
+// 3. 7-plane 3D domed botanical leaf-spray cloud with spherical outward normals (zero slab / zero X-star silhouette)
+const DLEAFCLUMP=(()=>{const pos=[],nor=[],uv=[];
+ const cards=[
+  [0,.18,0, 1,0,0, 0,.16,.99, 1.02],
+  [0,.16,0, -.5,.12,.86, -.85,.22,-.48, .96]
+ ];
+ for(let k=0;k<5;k++){
+  const az=k/5*TAU+.28,tilt=.82+(k%2)*.18,ca=Math.cos(az),sa=Math.sin(az),ct=Math.cos(tilt),st2=Math.sin(tilt);
+  cards.push([ca*.16,(k%2)*.07-.02,sa*.16, -sa,0,ca, -ct*ca,st2,-ct*sa, .94]);
+ }
+ for(const C0 of cards){
+  const [cx,cy,cz,ux,uy,uz,vx,vy,vz,sc]=C0;
+  const ul=Math.hypot(ux,uy,uz)||1,vl=Math.hypot(vx,vy,vz)||1;
+  const U=[ux/ul*sc*.5,uy/ul*sc*.5,uz/ul*sc*.5],V=[vx/vl*sc*.5,vy/vl*sc*.5,vz/vl*sc*.5];
+  const P=[[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]].map(q=>[cx+U[0]*q[0]+V[0]*q[1],cy+U[1]*q[0]+V[1]*q[1],cz+U[2]*q[0]+V[2]*q[1],q[2],q[3]]);
+  for(const i of[0,1,2,0,2,3]){
+   const p=P[i],ny=p[1]*1.45+.58,nl=Math.hypot(p[0],ny,p[2])||1;
+   pos.push(p[0],p[1],p[2]);nor.push(p[0]/nl,ny/nl,p[2]/nl);uv.push(p[3],p[4]);
+  }
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g;})();
+// 4. Crossed hanging aerial rootlet / vine curtain (top at y=0, hangs down to y=-1)
+const DVINEHANG=(()=>{const pos=[],nor=[],uv=[];
+ for(let k=0;k<2;k++){const a=k*Math.PI*.5+.35,ca=Math.cos(a),sa=Math.sin(a);
+  const P=[[-.5,0,0,1],[.5,0,1,1],[.5,-1,1,0],[-.5,-1,0,0]].map(q=>[ca*q[0],q[1],sa*q[0],q[2],q[3]]);
+  for(const i of[0,1,2,0,2,3]){pos.push(P[i][0],P[i][1],P[i][2]);nor.push(-sa,.35,ca);uv.push(P[i][3],P[i][4]);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g;})();
+// 5. Sculpted 2-tier 12-frond ground fern / broadleaf rosette (base y=0, arching outward to r=1, h=1)
+const DFERNROSETTE=(()=>{const pos=[],nor=[],uv=[],idx=[];
+ for(let tier=0;tier<2;tier++){const n=tier===0?7:5,len=tier===0?1.0:.68,rise=tier===0?.62:.95,wid=tier===0?.24:.19;
+  for(let k=0;k<n;k++){const a=(k+(tier*.5))/n*TAU,ca=Math.cos(a),sa=Math.sin(a),tx=-sa,tz=ca;
+   const base=pos.length/3;
+   const pts=[[0,.04,0,.5,.5],[ca*len*.46,rise*.78,sa*len*.46,.5,.72],[ca*len,rise*.52,sa*len,.5,.95]];
+   pos.push(pts[0][0],pts[0][1],pts[0][2], pts[1][0]-tx*wid,pts[1][1],pts[1][2]-tz*wid, pts[1][0]+tx*wid,pts[1][1],pts[1][2]+tz*wid, pts[2][0],pts[2][1],pts[2][2]);
+   for(let j=0;j<4;j++){nor.push(ca*.35,.92,sa*.35);uv.push(.35+(j===1?-.18:j===2?.18:0),.35+j*.15);}
+   idx.push(base,base+2,base+1, base+1,base+2,base+3);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;})();
 
 // ---------------------------------------------------------------- kit items
 kdef('dEarth',VBOX,MAT.dRammed);kdef('dEarthBat',VBATTER,MAT.dRammed);kdef('dEarthDrum',DDRUM,MAT.dRammed);kdef('dEarthDrumB',DDRUMB,MAT.dRammed);kdef('dEarthDome',DDOMELOW,MAT.dRammed);
 kdef('dRelief',VBOX,MAT.dRelief);kdef('dReliefTq',VBOX,MAT.dReliefTq);kdef('dDecoPanel',VPLANE,MAT.dDecoPanel);kdef('dChecker',VBOX,MAT.dChecker);kdef('dDecoPanelB',VPLANE,MAT.dDecoPanelB);kdef('dReliefRd',VBOX,MAT.dReliefRd);kdef('dReliefCh',VBOX,MAT.dReliefCh);kdef('dReliefBat',VBATTER,MAT.dRelief);kdef('dReliefDrum',DDRUM,MAT.dRelief);
-kdef('dRenderDrum',DDRUM,MAT.dRender);kdef('dRenderRDrum',DDRUM,MAT.dRenderR);kdef('dBlockB',VBOX,MAT.dBlock);kdef('dEarthE',VBOX,MAT.dBancoE);kdef('dEarthBatE',VBATTER,MAT.dBancoE);
+kdef('dRenderDrum',DDRUM,MAT.dRender);kdef('dRenderRDrum',DDRUM,MAT.dRenderR);kdef('dRenderB',VBOX,MAT.dRender);kdef('dRenderRB',VBOX,MAT.dRenderR);kdef('dBlockB',VBOX,MAT.dBlock);kdef('dEarthE',VBOX,MAT.dBancoE);kdef('dEarthBatE',VBATTER,MAT.dBancoE);
 kdef('dStoneDrum',DDRUM,MAT.stone);kdef('dStoneDrumB',DDRUMB,MAT.stone);kdef('dStoneDome',DDOMELOW,MAT.stone);kdef('dStonePyr',VPYR,MAT.stone);
 kdef('dMural',VPLANE,MAT.dMuralP);kdef('dMuralB',VBOX,MAT.dMural);for(const v of[1,2,3,4,5,6,7]){kdef('dMural'+v,VPLANE,MAT['dMuralP'+v]);kdef('dMuralB'+v,VBOX,MAT['dMural'+v]);}
 const DMURALS=['dMural','dMural1','dMural2','dMural3','dMural4','dMural5','dMural6','dMural7'],DMURALBS=['dMuralB','dMuralB1','dMuralB2','dMuralB3','dMuralB4','dMuralB5','dMuralB6','dMuralB7'];
@@ -323,6 +535,13 @@ kdef('dTile',VBOX,MAT.dTile);kdef('dGableTile',VGABLE,MAT.dTile);kdef('dHipTile'
 kdef('dMosaic',VBOX,MAT.dMosaic);kdef('dGilt',VBOX,MAT.dGilt);kdef('dGiltDome',VDOME,MAT.dGilt);kdef('dGiltBall',VBALL,MAT.dGilt);
 kdef('dGiltDisc',DGILTDISC,MAT.dGilt);kdef('dBronzeDisc',DGILTDISC,MAT.iron);kdef('dGiltRing',DRING,MAT.dGilt);kdef('dGiltRay',DGILTRAY,MAT.dGilt);
 kdef('dEyeSclera',DEYELENS,MAT.plaster);kdef('dEyeIris',DEYELENS,MAT.dTurqGlaze);kdef('dEyePupil',DEYELENS,MAT.dObsidian);kdef('dEyeLid',DEYELID,MAT.dGilt);
+kdef('dGlazeTun',DGLAZETUN,MAT.dGlaze);kdef('dGlazeBox',VBOX,MAT.dGlaze);kdef('dGlazeDrum',DDRUM,MAT.dGlaze);
+kdef('dBiogel',VBOX,MAT.dBiogel);kdef('dBiogelBall',VBALL,MAT.dBiogel);kdef('dBiogelDrum',DDRUM,MAT.dBiogel);
+kdef('dDoricCol',DDORICCOL,MAT.stone);kdef('dDoricColW',DDORICCOL,MAT.woodV);
+kdef('dPeltaGilt',DPELTA,MAT.dGilt);kdef('dPeltaCu',DPELTA,MAT.verdigris);
+kdef('dAkroterion',DAKROTERION,MAT.dGilt);kdef('dAkroterionCu',DAKROTERION,MAT.verdigris);
+kdef('dPleachTrunk',DPLEACHTRUNK,MAT.dBarkLiving);kdef('dPleachBough',DPLEACHBOUGH,MAT.dBarkLiving);
+kdef('dLeafClump',DLEAFCLUMP,MAT.dLeaf);kdef('dVineHang',DVINEHANG,MAT.dVine);kdef('dFernRosette',DFERNROSETTE,MAT.dLeaf);
 kdef('dPanelDome',VDOME,MAT.white);kdef('dRustDome',VDOME,MAT.rust);kdef('dPanelDrum',DDRUM,MAT.white);kdef('dRustDrum',DDRUM,MAT.rust);
 kdef('dGlow',VBOX,MAT.dGod);kdef('dGlowDay',VBOX,MAT.dGodDay);kdef('dGodBall',VBALL,MAT.dGod);kdef('dGlassBall',VBALL,MAT.darkGlass);kdef('dGodStrip',new THREE.BoxGeometry(1,.14,.14),MAT.dGod);kdef('dGodHalo',VPLANE,MAT.dGodGlow);
 MAT.dHide=MAT.dHide||new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});   // animal hide: tinted per instance

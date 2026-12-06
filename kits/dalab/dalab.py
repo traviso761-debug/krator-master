@@ -17,7 +17,9 @@ EXTRA = os.path.join(HERE, 'extra')
 
 FOUNDATION = ['69d-dalab-mat.js', '69e-dalab-helpers.js', '72b-dalab-marks.js', '77-dalab-trades.js']
 BUILDINGS = ['70-dalab-dwellings.js', '71-dalab-trade.js', '71c-dalab-town.js',
-             '72-dalab-civic.js', '73-dalab-sacred.js', '74-dalab-ranch.js']
+             '72-dalab-civic.js', '73-dalab-sacred.js', '74-dalab-ranch.js',
+             '74b-dalab-grown.js', '74c-dalab-clinics.js', '74d-dalab-giants.js',
+             '74e-dalab-logistics.js', '74f-dalab-census-trades.js']
 FILES = sorted(FOUNDATION + BUILDINGS)
 
 LAKE = ['75-dalab-lake-works.js']
