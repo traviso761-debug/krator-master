@@ -436,7 +436,7 @@ def build_all_18_props() -> List[Dict[str, Any]]:
     _add_swept_tube(m, blade_spine, blade_r, mat_slot=0, n_seg=18, cap_ends=True)
     # Raised chased central spine & geometric relief bosses along blade face
     _add_swept_tube(m, blade_spine[:-1], [(0.010, 0.0085)] * (len(blade_spine) - 1), mat_slot=1, n_seg=12, cap_ends=True)
-    for yb, xb, rb in ((0.30, 0.010, 0.016), (0.44, 0.018, 0.020), (0.58, 0.018, 0.018)):
+    for yb, xb, rb in ((0.30, 0.010, 0.016), (0.44, 0.018, 0.020), (0.58, 0.0130, 0.0130)):
         m.add_box((xb, yb, 0.0), (rb, rb * 0.72, 0.0078), mat_slot=1)
     props.append(_export_prop_glb(
         "ria_ceremonial_eben_blade",
@@ -689,7 +689,7 @@ def build_all_18_props() -> List[Dict[str, Any]]:
     _add_helical_cord(m, lambda t: (math.cos(t * 36.0) * (0.036 + 0.028 * t), 0.075 + math.sin(t * 36.0) * (0.036 + 0.028 * t), 0.03 + 0.18 * t), 46, 0.0036, mat_slot=1, n_seg=8)
     # Nephrite tuning dial on top & glowing quartz crystal core inside horn throat
     _add_lathe_y(m, [(0.108, 0.022), (0.122, 0.022), (0.128, 0.010)], n_seg=20, mat_slot=2, offset=(0.0, 0.0, 0.04))
-    _add_swept_tube(m, [(0.0, 0.075, 0.14), (0.0, 0.075, 0.23)], [(0.018, 0.018), (0.005, 0.005)], mat_slot=4, n_seg=8)
+    _add_swept_tube(m, [(0.0, 0.075, 0.14), (0.0, 0.075, 0.23)], [(0.0130, 0.0130), (0.005, 0.005)], mat_slot=4, n_seg=8)
     props.append(_export_prop_glb(
         "seer_future_flux_hand_receiver",
         m,
@@ -1024,7 +1024,7 @@ def build_all_18_props() -> List[Dict[str, Any]]:
     # Paktong & gold-wire binding clasps top & bottom + honey-amber seal boss
     for yc in (-0.088, 0.178):
         m.add_box((0.0, yc, 0.0), (0.036, 0.012, 0.012), mat_slot=2)
-    _add_swept_tube(m, [(0.0, 0.045, 0.009), (0.0, 0.045, 0.018)], [(0.018, 0.018), (0.015, 0.015)], mat_slot=1, n_seg=18)
+    _add_swept_tube(m, [(0.0, 0.045, 0.009), (0.0, 0.045, 0.018)], [(0.0130, 0.0130), (0.015, 0.015)], mat_slot=1, n_seg=18)
     props.append(_export_prop_glb(
         "as_amber_nephrite_bond_tally",
         m,
