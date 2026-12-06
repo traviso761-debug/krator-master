@@ -211,7 +211,7 @@
       "name": "The Tubes",
       "domain": "lizardmen",
       "polity": "Lizardmen",
-      "kind": "cavern",
+      "kind": "town",
       "pin_src": "scale-model",
       "pin_px": [
         608.0,
@@ -224,16 +224,18 @@
       "seat_m": -77.44,
       "seat_src": "scale model 5.1e45 2 km/px bilinear",
       "layer": "cavern",
-      "people": 1000,
-      "mount_r": 4500.0,
-      "drop_r": 8000,
+      "people": 6500,
+      "mount_r": 6000.0,
+      "drop_r": 10667,
       "kit": "lizardmen",
       "scene": "res://the_tubes.tscn",
       "scene_args": "",
       "sim_id": "sa8xk6pimb",
       "tune_id": "tubes",
       "wave": "WR-G1",
-      "note": "Subterranean tube_rift_08 bottle-hall under 38 m skylight + lz-fungus side tubes + ruined Station 8 subway"
+      "note": "Major 6,500-pop subterranean tube_rift_08 cavern-town: 3linked vaults under 38 m skylight, NE caste galleries, 12 lz-fungus tubes & ruined Station 8 subway",
+      "cavern_pop": 6500,
+      "vaults": 3
     },
     {
       "id": "lz.caiman",
