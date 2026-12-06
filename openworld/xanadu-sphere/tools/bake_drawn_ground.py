@@ -52,6 +52,7 @@ RIVER_HALF = 16.0                       # drawn metres: the river's flat bed eit
                                         # beside the line stood 5 m up, and the ground interpolated between cells over the bed:
                                         # xanadu_open_test's rivers, 2026-12-05)
 BANK_GRADE = 0.45                       # a river's bank rises this steeply off its bed (24 degrees)
+SHORE_NEAR = 48.0                       # drawn metres of beach at BANK_GRADE round a lake
 BANK_NEAR, BANK_FAR = 64.0, 1.5         # drawn metres from the line, and the grade past it
 RIVER_CUT = 8.0                         # drawn metres: the most a river's bed lies under the drawn ground along it
 BANK_REACH = 600.0                      # drawn metres: the first banks' cap (a cliff where the cut ran past it; now the cones run to the ground)
@@ -119,11 +120,40 @@ def real_h(xs, zs):
     if m.any():
         h[m] = BS.wide_h(xs[m], zs[m])
     out = ~_in_wide(xs, zs)
-    top = out | (h >= XG.H_HI - 1.0)
+    BS.wide_h(np.zeros(1), np.zeros(1))
+    top = out | (h >= BS._WIDE['hi'] - 1.0)               # the wide layer's own top (XG.H_HI until 2026-12-06)
     if top.any():
         mb = BS.model_base(xs[top], zs[top])
         h[top] = np.where(out[top], mb, np.maximum(h[top], mb))
+    if out.any():
+        h[out] = off_map(xs[out], zs[out], h[out])
     return h
+
+
+OFF_MAP_BLUR = (0.0, 3.0, 6.0, 12.0, 24.0, 48.0)   # scale-model pixels: the blur at 0, 3, 6 ... px past the map's edge
+
+
+def off_map(xs, zs, h):
+    """past the scale model's own edge (its south edge at z 364 km real lies under the drawn tiles' last 3 km) the model's
+    clamped sample repeats its edge row or column, drawn as straight ridges and plateaus running off the edge (the box's edge,
+    2026-12-06): there the ground is the model at the clamped point blurred as far as the point lies past the edge (a pixel's
+    blur a pixel out), a smooth slope off the edge in place of the edge's profile extruded"""
+    if 'Eb' not in _R:
+        BS.model_base(np.zeros(1), np.zeros(1))
+        _R['Eb'] = [ndimage.gaussian_filter(BS._MODEL['E'], s, mode='nearest') for s in OFF_MAP_BLUR[1:]]
+    ny, nx = _R['Eb'][0].shape
+    px, py = XG.ORIGIN_PX[0] + xs / XG.M, XG.ORIGIN_PX[1] + zs / XG.M
+    cx, cy = np.clip(px, 2, nx - 3), np.clip(py, 2, ny - 3)
+    d = np.hypot(px - cx, py - cy)
+    if not (d > 0).any():
+        return h
+    levels = [h] + [ndimage.map_coordinates(E, [cy, cx], order=1, mode='nearest') for E in _R['Eb']]
+    lv = np.interp(d, OFF_MAP_BLUR, np.arange(len(OFF_MAP_BLUR), dtype=float))
+    k = np.minimum(np.floor(lv).astype(int), len(levels) - 2)
+    f = lv - k
+    L = np.stack(levels)
+    n = np.arange(d.size)
+    return L[k, n] * (1.0 - f) + L[k + 1, n] * f
 
 
 def real_w(xs, zs):
@@ -207,6 +237,7 @@ class World(BC.Drawn):
         # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
         w = self.wet
         self.H[w] = np.minimum(self.H[w], self.L[w] - 0.5)
+        self._shores()
         self._seat_beds()
         self._banks()
         return self
@@ -254,17 +285,36 @@ class World(BC.Drawn):
 
     def bank_envelope(self, bed, line):
         """the lower envelope of the banks' cones: every line cell's bed less 0.6 m, flat RIVER_HALF either side, then rising
-        at BANK_GRADE, the lowest of them all at each cell until it meets the ground (a min-plus propagation over 16 neighbours, the
-        cone's facets 22.5 degrees apart). The nearest line cell's bed alone creased the banks wherever the nearest cell
-        changed along a falling river, fans of ridges and a toothed rim (the Theodiga shot, 2026-12-06)"""
+        at BANK_GRADE near the water and BANK_FAR past it, the lowest of them all at each cell until it meets the ground. The
+        nearest line cell's bed alone creased the banks wherever the nearest cell changed along a falling river, fans of
+        ridges and a toothed rim (the Theodiga shot, 2026-12-06)"""
         P = np.where(line, bed - 0.6, np.inf).astype(np.float32)
         r = max(1, int(round(RIVER_HALF / self.cell)))
         P = ndimage.minimum_filter(P, size=2 * r + 1, mode='nearest')
+        return self.cone_envelope(P, self.river_d, BANK_NEAR)
+
+    def _shores(self):
+        """the lakes' shores graded as the rivers' banks: the land held under the lower envelope of cones from every wet
+        cell, 0.31 m over its lake's level, at BANK_GRADE for the first SHORE_NEAR (a beach) and BANK_FAR past it. Where the
+        averaged ground stands far over a lake (a real steep shore, its heights at the world's x5.5) the lake sat in a pit
+        with walls a hundred metres tall, their foot the wet mask's lumps: a row of teeth along the water (Girin and
+        Barait's lake, 2026-12-06)"""
+        if not self.wet.any():
+            return
+        P = np.where(self.wet, self.L + 0.31, np.inf).astype(np.float32)
+        d = ndimage.distance_transform_edt(~self.wet) * self.cell
+        E = self.cone_envelope(P, d, SHORE_NEAR)
+        land = ~self.wet
+        self.H[land] = np.minimum(self.H[land], E[land])
+
+    def cone_envelope(self, P, dist, near):
+        """a min-plus propagation over 16 neighbours (the cone's facets 22.5 degrees apart) from P (finite where the cones
+        stand): the grade BANK_GRADE within NEAR metres of them (DIST), easing to BANK_FAR over the next NEAR (one switch
+        drew a scallop where the two met), each cone stopped where it passes over the ground (it cuts nothing past it)"""
         steps = [(dj, di) for dj in (-2, -1, 0, 1, 2) for di in (-2, -1, 0, 1, 2)
                  if (dj, di) != (0, 0) and math.gcd(abs(dj), abs(di)) == 1]
-        # the bank's grade: BANK_GRADE beside the water, BANK_FAR past BANK_NEAR (a deep valley's own sides are steeper than
-        # the bank: at one grade the cones planed them back over hundreds of metres, quarry faces in the hillshade)
-        gr = np.where(self.river_d < BANK_NEAR, BANK_GRADE, BANK_FAR).astype(np.float32) * np.float32(self.cell)
+        u = np.clip((dist - near) / near, 0.0, 1.0)
+        gr = (BANK_GRADE + (BANK_FAR - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(self.cell)
         ny, nx = P.shape
         G = self.H.astype(np.float32)
         for _ in range(400):
@@ -274,12 +324,10 @@ class World(BC.Drawn):
                 src = P[max(-dj, 0):ny + min(-dj, 0), max(-di, 0):nx + min(-di, 0)]
                 gd = gr[max(dj, 0):ny + min(dj, 0), max(di, 0):nx + min(di, 0)]
                 np.minimum(dst, src + gd * np.float32(math.hypot(dj, di)), out=dst)
-            # a cone past the ground cuts nothing: it stops there (the valley's rim), so the loop ends with the deepest cut
             P[P > G + BANK_FAR * self.cell * 2.3] = np.inf
             if np.array_equal(before, P):
                 break
         return P.astype(np.float64)
-
     def _levels(self, boxes=False):
         """the corridor's lakes (its docstring), the raster cut to the lakes near the box: the whole world's real extent at
         125 m is 90 M cells"""
@@ -370,6 +418,107 @@ def lake_rows(D):
     return rows
 
 
+TRAIL_CLEAR = 44.0      # drawn metres from a river's line: past the channel's re-cut (RIVER_HALF + a cell) by the bench's half-width
+TRAIL_CROSS = 24.0      # drawn metres of trail either side of a crossing's middle, where it goes over from one bank to the other
+TRAIL_END = 60.0        # drawn metres at each end held where the corridor put them (the towns stand by their rivers)
+
+
+def river_samples(D, step=2.0):
+    """every river line sampled STEP apart: points, unit tangents and the river's index"""
+    P, T, I = [], [], []
+    for q, rv in enumerate(D.rivers):
+        p = np.array(rv['pts'], float)[:, :2]
+        if len(p) < 2:
+            continue
+        L = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+        u = np.arange(0.0, L[-1] + 1e-6, step)
+        s = np.c_[np.interp(u, L, p[:, 0]), np.interp(u, L, p[:, 1])]
+        t = np.gradient(s, axis=0)
+        t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]
+        P.append(s)
+        T.append(t)
+        I.append(np.full(len(s), q))
+    if not P:
+        return None
+    return np.vstack(P), np.vstack(T), np.concatenate(I)
+
+
+def resample(P, step=5.0):
+    L = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    u = np.concatenate([np.arange(0.0, L[-1], step), [L[-1]]])
+    return np.c_[np.interp(u, L, P[:, 0]), np.interp(u, L, P[:, 1])]
+
+
+def clear_rivers(D, P, passes=3):
+    """the corridor routed its trails along the rivers' lines (at its 10 m cells a valley floor's best grade), and on this
+    16 m ground they ran inside the channel, drawn as a boardwalk (the Theodiga-Qiblai trail 1.5 km along the Alph, over it
+    five times). Each run of trail within TRAIL_CLEAR of a river is held TRAIL_CLEAR off its line on one bank: the bank it
+    comes from and leaves to, or where those differ one crossing in the run's middle, made over 2 TRAIL_CROSS; each pass
+    smooths the moved stretch and resamples the trail at 5 m. The ends stay (TRAIL_END)"""
+    RS = river_samples(D)
+    if RS is None:
+        return P
+    from scipy.spatial import cKDTree
+    R, Tg, _I = RS
+    tree = cKDTree(R)
+    P = resample(P)
+    for _ in range(passes):
+        d, k = tree.query(P)
+        off = P - R[k]
+        side = np.sign(Tg[k, 0] * off[:, 1] - Tg[k, 1] * off[:, 0])
+        side[side == 0] = 1.0
+        near = d < TRAIL_CLEAR
+        if not near.any():
+            break
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        o = side * d
+        moved = np.zeros(len(P), bool)
+        edges = np.flatnonzero(np.diff(np.concatenate([[0], near.astype(int), [0]])))
+        for a, b in zip(edges[::2], edges[1::2]):
+            sb = side[a - 1] if a > 0 else None
+            sa = side[b] if b < len(P) else None
+            if sb is None and sa is None:
+                sb = sa = 1.0 if side[a:b].sum() >= 0 else -1.0
+            sb = sa if sb is None else sb
+            sa = sb if sa is None else sa
+            if sb == sa:
+                o[a:b] = sb * TRAIL_CLEAR
+            else:
+                # the crossing: where the run's own line changes side nearest its middle (its middle if it never does)
+                flips = a + np.flatnonzero(np.diff(side[a:b]) != 0)
+                mid = 0.5 * (arc[a] + arc[b - 1])
+                c = flips[np.argmin(np.abs(arc[flips] - mid))] if flips.size else (a + b) // 2
+                f = np.clip((arc[a:b] - arc[c] + TRAIL_CROSS) / (2.0 * TRAIL_CROSS), 0.0, 1.0)
+                o[a:b] = (sb + (sa - sb) * f) * TRAIL_CLEAR
+            moved[a:b] = True
+        n = np.c_[-Tg[k, 1], Tg[k, 0]]
+        Q = R[k] + n * o[:, None]
+        hold = np.clip(np.minimum(arc, arc[-1] - arc) / TRAIL_END, 0.0, 1.0)
+        hold = hold * hold * (3.0 - 2.0 * hold)
+        w = np.where(moved, hold, 0.0)[:, None]
+        Pn = P + (Q - P) * w
+        # smooth the moved stretch and its neighbours (a bend's inner bank folds the offset line)
+        zone = ndimage.binary_dilation(moved, iterations=8) & (hold > 0)
+        Ps = np.c_[ndimage.uniform_filter1d(Pn[:, 0], 9, mode='nearest'), ndimage.uniform_filter1d(Pn[:, 1], 9, mode='nearest')]
+        Pn[zone] = Ps[zone]
+        P = resample(Pn)
+    return P
+
+
+def trail_river_runs(D, P, r):
+    """the longest stretch of trail (metres) within R of a river's line, and how many there are, the ends' TRAIL_END left out"""
+    RS = river_samples(D)
+    if RS is None:
+        return 0.0, 0
+    from scipy.spatial import cKDTree
+    d, _k = cKDTree(RS[0]).query(P)
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    near = (d < r) & (arc > TRAIL_END) & (arc < arc[-1] - TRAIL_END)
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], near.astype(int), [0]])))
+    runs = [arc[b - 1] - arc[a] for a, b in zip(edges[::2], edges[1::2])]
+    return (max(runs) if runs else 0.0), len(runs)
+
+
 def lay_trails(D, k):
     """the corridor's trails (bake_corridor's routes, Erehwon to Theodiga to Qiblai, chosen there for the views at the same k
     and in the same drawn frame) benched on this world's ground: each graded to the cap along its length (bake_corridor.bench)
@@ -386,7 +535,7 @@ def lay_trails(D, k):
     for q, (leg, tr) in enumerate(zip(e['legs'], e['trails'])):
         if not tr:
             continue
-        P = np.array(tr, float)[:, :2]
+        P = clear_rivers(D, np.array(tr, float)[:, :2])
         nums, h = BC.walk_numbers(D, P)
         paths.append((P, h))
         recs.append({'id': 'xd.trail.%d' % q, 'from': leg['from'], 'to': leg['to'], 'w': 2.0 * BC.BENCH_W,
@@ -767,6 +916,17 @@ def check():
     ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
        '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
     ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
+    # 10b. no trail runs in a river's channel: its longest stretch within the re-cut (RIVER_HALF + a cell) of a river's line
+    # under 80 m (a crossing, 2 TRAIL_CROSS and the bench's turn); the negative, the corridor's own routes (the Theodiga-Qiblai
+    # leg 834 m along the Alph)
+    class _R:
+        rivers = [{'pts': r['pts']} for r in idx['rivers']]
+    lr = max([trail_river_runs(_R, np.array(tr['pts'], float)[:, :2], RIVER_HALF + TCELL)[0] for tr in trs] or [0.0])
+    ce = json.load(open(os.path.join(BC.OUT, 'corridor.json'), encoding='utf-8'))['entries'][0]
+    lr_neg = max([trail_river_runs(_R, resample(np.array(tr, float)[:, :2]), RIVER_HALF + TCELL)[0] for tr in ce['trails'] if tr] or [0.0])
+    ok('no trail runs in a river\'s channel (its longest stretch within %.0f m of a river under 80 m)' % (RIVER_HALF + TCELL),
+       len(trs) > 0 and lr < 80.0, '(%.0f m)' % lr)
+    ok('negative: the corridor\'s routes run along the rivers (the check catches it)', lr_neg > 80.0, '(%.0f m)' % lr_neg)
     # 11. the terraces: a weight tile beside every height tile, weights on the land only (none on a wet cell), some terraced
     # ground; the negative, the wet mask taken as the weights
     n_t, on_wet, terr, neg_wet = 0, 0, 0, 0
@@ -784,6 +944,58 @@ def check():
     ok('every tile has its terrace weights, on the land only, and some terraced ground', n_t == len(tl) and on_wet == 0 and terr > 0,
        '(%d of %d tiles, %d samples over 0.5, %d on water)' % (n_t, len(tl), terr, on_wet))
     ok('negative: the wet mask as weights lies on water (the check catches it)', neg_wet > 0, '(%d)' % neg_wet)
+    # 12. the lakes' shores are graded: the land within 200 m of the water (the wet tiles at 32 m), its slope p99 no steeper
+    # than the world's own ground (1.25x its p99 slope, as 8b); the negative, the water held in a 60 m pit (every land cell
+    # past 48 m of it raised 60 m: the walls the shores stood as before, Girin and Barait's lake)
+    Wm = np.zeros(((M.shape[0] + 1) // 2, (M.shape[1] + 1) // 2), bool)
+    for (i, j) in tl:
+        pw = os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j))
+        if os.path.exists(pw):
+            ww8 = np.frombuffer(zlib.decompress(open(pw, 'rb').read()), np.uint8).reshape(501, 501)
+            Wm[(j - tb['j'][0]) * 500:(j - tb['j'][0]) * 500 + 501, (i - tb['i'][0]) * 500:(i - tb['i'][0]) * 500 + 501] |= ww8 == 255
+    wet16 = Wm[np.arange(M.shape[0]) // 2][:, np.arange(M.shape[1]) // 2]
+    lab, nlab = ndimage.label(wet16)
+    dw, near = ndimage.distance_transform_edt(~wet16, return_indices=True)
+    dw *= TCELL
+    ring = (dw > TCELL * 1.5) & (dw < 200.0)
+    rl = lab[near[0][ring], near[1][ring]]
+    del Wm, near
+    order = np.argsort(rl, kind='stable')
+    cuts = np.flatnonzero(np.diff(rl[order])) + 1
+
+    def shore(G):
+        """each lake's own shore (the land nearest it), its slope p99; the worst lake's (one lake's wall is lost in all of
+        them: 1.71 over 800,000 cells with Girin and Barait's walls in it)"""
+        gz, gx = np.gradient(G, TCELL)
+        g = np.hypot(gx, gz)[ring][order]
+        worst = 0.0
+        for part in np.split(g, cuts):
+            if part.size >= 200:
+                worst = max(worst, float(np.percentile(part, 99)))
+        return worst
+    sh = shore(M)
+    sh_neg = shore(M + 60.0 * (dw > 48.0))
+    ok('the lakes\' shores are graded: the land within 200 m of the water (slope p99) no steeper than the world\'s own ground', ring.any() and sh < rim_lim,
+       '(grade %.2f; the limit %.2f; %d cells)' % (sh, rim_lim, int(ring.sum())))
+    ok('negative: the water in a 60 m pit stands in walls (the check catches it)', sh_neg > rim_lim, '(grade %.2f)' % sh_neg)
+    del dw, ring, wet16
+    # 13. past the scale model's edge no profile is extruded: the real ground under the tiles' last band (z past 364 km), its
+    # roughness along the edge (the second difference every 2 km of x, p95) 76 km past the edge under a fifth of the edge
+    # row's own; the negative, the model's clamped sample (the edge row extruded), which keeps it all
+    xs = np.arange(150e3, 600e3, 2000.0)
+    zedge = (BS._MODEL['E'].shape[0] - 3 - XG.ORIGIN_PX[1]) * XG.M if 'E' in BS._MODEL else None
+    if zedge is None:
+        BS.model_base(np.zeros(1), np.zeros(1))
+        zedge = (BS._MODEL['E'].shape[0] - 3 - XG.ORIGIN_PX[1]) * XG.M
+
+    def rough(f, z):
+        return float(np.percentile(np.abs(np.diff(f(xs, np.full(xs.shape, z)), 2)), 95))
+    r_edge = rough(real_h, zedge - 1000.0)
+    r_far = rough(real_h, zedge + 76000.0)
+    r_neg = rough(BS.model_base, zedge + 76000.0)
+    ok('past the scale model\'s edge the ground is no extruded profile (roughness 76 km past it under a fifth of the edge\'s)',
+       r_far < 0.2 * r_edge, '(%.1f m against %.1f m)' % (r_far, r_edge))
+    ok('negative: the model\'s clamped sample extrudes its edge (the check catches it)', r_neg > 0.5 * r_edge, '(%.1f m)' % r_neg)
     # 6. the town table's real points are not the drawn ones (the negative of check 4): most fall off the drawn tiles
     off = sum(1 for t in T.values() if not np.isfinite(tiles_at(np.array([t['x']]), np.array([t['z']]))[0]))
     ok('negative: the real points taken as drawn fall off the bake (the check catches it)', off > len(T) // 2, '(%d of %d off)' % (off, len(T)))

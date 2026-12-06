@@ -122,6 +122,7 @@ func _setup_world() -> void:
 		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
 		var mg: ShaderMaterial = region.get("mat_ground")
 		mg.set_shader_parameter("slope_soft", 3.0)
+		mg.set_shader_parameter("slope_soft_far", 2.0)        # 6 on the far levels, as the strip's far skirt (FAR_SLOPE_SOFT)
 		mg.set_shader_parameter("slope_shift", 0.15)
 		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
 		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
@@ -377,6 +378,7 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0, settle: bool =
 static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
 	mat.set_shader_parameter("slope_soft", 2.0)
+	mat.set_shader_parameter("slope_soft_far", 3.0)          # 6 on the far levels: no sawtooth stripe on their coarse triangles
 	mat.set_shader_parameter("rock_triplanar", 1.0)
 	var clim: Dictionary = meta.get("climate", {})
 	if clim.is_empty():

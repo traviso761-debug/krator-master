@@ -50,6 +50,8 @@ var t_per := 1000                    # 16 m samples a tile (t_size / t_cell)
 var tc_per := 500
 var h_lo := -3000.0
 var h_k := 10500.0 / 65535.0
+var w_lo := -3000.0              # the wide layer's own range (its h_range in the index's wide, else the tiles')
+var w_k := 10500.0 / 65535.0
 var _tiles := {}                     # key -> {"h": bytes, "c": bytes, "w": bytes} ({} when the tile is not baked)
 var _tmutex := Mutex.new()
 var wide_h := PackedByteArray()
@@ -230,6 +232,9 @@ func load_data() -> bool:
 	h_lo = float(hr[0])
 	h_k = (float(hr[1]) - h_lo) / 65535.0
 	var W: Dictionary = idx["wide"]
+	var whr: Array = W.get("h_range", hr)
+	w_lo = float(whr[0])
+	w_k = (float(whr[1]) - w_lo) / 65535.0
 	var bx: Array = W["box"]
 	w_x0 = float(bx[0])
 	w_z0 = float(bx[1])
@@ -351,7 +356,7 @@ func _wide(rx: float, rz: float) -> float:
 	var b := float(wide_h.decode_u16(o + 2))
 	var c := float(wide_h.decode_u16(o + w_nx * 2))
 	var d := float(wide_h.decode_u16(o + w_nx * 2 + 2))
-	return h_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * h_k
+	return w_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * w_k
 
 
 ## the 16 m tiles, bilinear (region frame); NAN where no tile is baked

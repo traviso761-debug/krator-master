@@ -220,6 +220,28 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 
 ## Open follow-ups
 
+**Fixes written 2026-12-06, not yet baked or verified** (stopped before the bakes: C: at 16.1 GB, under the 20 GB line, and
+1.3 GB of RAM free). To finish: `python bake_xanadu_ground.py --wide-only`, then `--index-only` (the index's "wide" takes the
+new `h_range`), then `python bake_drawn_ground.py` (about 20 min) and `--check`, `xanadu_open_test -- --drawn` and the X1 run,
+`bake_strip.py --check`, RTX shots under the lock (the lake at -243.7, -68.3 km; the box's south edge; the Theodiga-Qiblai
+trail; the terraces from afar) and the perf probe.
+- The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
+  `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
+  world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.
+- The bank scallop: the cones' grade eases from 0.45 to 1.5 between 64 and 128 m (smoothstep), not at one distance.
+- The box's edge: the scale model ends at z 364 km real, under the drawn tiles' last 3 km (j -4); the clamped sample extruded
+  its edge row into straight ridges and plateaus. `off_map` blurs the clamped sample as far as the point lies past the edge
+  (3 to 48 px). Check 13: roughness 76 km past the edge 1.1 m against the edge's 128 m; the clamp keeps 132 m.
+- The trails out of the channels: `clear_rivers` holds each run within 44 m of a river on one bank, one crossing over 48 m
+  where it leaves on the other side, the ends' 60 m kept. Offline on the current rivers: the longest stretch within 32 m of
+  a river 60 m on both legs (was 170 m and 834 m); check 10b, under 80 m, the corridor's routes the negative.
+- The terraces' shimmer: `es_ground.gdshader` filters the riser and its foot by `fwidth` and fades them to their share of a
+  terrace where several fall in a pixel.
+- The far slope blend: `slope_soft_far` (default 1, off) widens the scree and rock blend between `slope_far` 3 and 12 km;
+  the open scene sets 6 on the far levels in both modes.
+- The 9,000 m cap: the X1 wide layer gets its own range (`WIDE_H`, -3,000 to 18,000 m) in `wide.json` `h_range`, read by
+  `eh_region_ground.gd` (`w_lo`, `w_k`, else the tiles' range), `bake_strip.wide_h` and the drawn bake's cap test.
+
 - **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide
   layer at `XG.H_HI = 9000`, but the scale model's north-west massif reaches 17,715 m real. The strip's far land
   (`bake_strip.py` `far_land`) works around this by taking the model's own heights wherever the wide layer sits at the

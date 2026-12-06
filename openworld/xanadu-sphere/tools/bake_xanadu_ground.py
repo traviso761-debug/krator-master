@@ -43,6 +43,8 @@ M = 2000.0
 TILE, TCELL, CCELL, HCELL, WCELL, WCCELL = 16000.0, 16.0, 32.0, 64.0, 128.0, 256.0
 MARGIN = 8000.0
 H_LO, H_HI = -3000.0, 9000.0         # the uint16 height range (the Rift floor near -2,300 m, the peaks of the Twins to 7,100)
+WIDE_H = (-3000.0, 18000.0)          # the wide layer's own range (wide.json h_range): the model's north-west massif reaches
+                                     # 17,715 m, and at H_HI it drew flat-topped (2026-12-06); 0.32 m a step at 128 m cells
 WIDE_PX = (750, 1365, 1150, 1705)    # the wide layer's box on the model: D1's full-depth union and its rim
 ER_PX = (841.0, 1507.9)              # Erehwon's seat (the station's frame)
 ER_R = (60000.0, 80000.0)            # the station's land inside the first, eased out by the second (Chebyshev, metres)
@@ -204,8 +206,8 @@ def chunked(f, X, Z, n=40000):
     return out
 
 
-def q16(H):
-    return np.clip(np.round((H - H_LO) / (H_HI - H_LO) * 65535.0), 0, 65535).astype('<u2')
+def q16(H, rng=(H_LO, H_HI)):
+    return np.clip(np.round((H - rng[0]) / (rng[1] - rng[0]) * 65535.0), 0, 65535).astype('<u2')
 
 
 def clim_bytes(L, X, Z, H, blur):
@@ -761,10 +763,10 @@ def main(argv):
             print('wide layer (128 m heights, 256 m climate)...', flush=True)
             wb, Wd = wide(pool)
             Hh, nx, nz, _ = Wd['h']
-            open(os.path.join(OUT, 'wide_h.u16'), 'wb').write(q16(Hh).tobytes())
+            open(os.path.join(OUT, 'wide_h.u16'), 'wb').write(q16(Hh, WIDE_H).tobytes())
             Cc, cnx, cnz, _ = Wd['c']
             open(os.path.join(OUT, 'wide_clim.bin'), 'wb').write(Cc.tobytes())
-            json.dump({'h': {'n': [nx, nz], 'cell': WCELL}, 'c': {'n': [cnx, cnz], 'cell': WCCELL}, 'box': wb,
+            json.dump({'h': {'n': [nx, nz], 'cell': WCELL}, 'h_range': list(WIDE_H), 'c': {'n': [cnx, cnz], 'cell': WCCELL}, 'box': wb,
                        'min': float(Hh.min()), 'max': float(Hh.max())}, open(os.path.join(OUT, 'wide.json'), 'w'), indent=1)
             print('  wide %dx%d, %.0f..%.0f m, %.0f s' % (nx, nz, Hh.min(), Hh.max(), time.time() - T0), flush=True)
         if '--wide-only' in argv:
