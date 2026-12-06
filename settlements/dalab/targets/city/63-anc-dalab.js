@@ -164,25 +164,52 @@ function buildDalab(scene,gx,gz,d){reseed(9330+d);KOFF=[gx,0,gz];
  rubbleRing(0,0,0,150*K,330*K,170,2.8*K);
  // DALAB REVAMP (D-R8, rulings #2, #7, #8, #13): placed after scatter so existing RNG streams stay untouched.
  // 1. Working Ancient geothermal core in the sunken chamber (#2: "the lab itself has another ancient geothermal source; doing fine")
- //    plus priests' timber scaffolds and mis-mounted salvaged panels round The God's seat.
- {kput('ringW',[0,4.2,0],qEuler(Math.PI/2,0,0),[DR*.11,DR*.11,1.2],null);
+ //    plus priests' stone platforms and mis-mounted salvaged rusted/panel plates round The God's seat.
+ {kput('ringR',[0,4.2,0],qEuler(Math.PI/2,0,0),[DR*.11,DR*.11,1.2],null);
   for(let k=0;k<8;k++){const th=k/8*TAU,rx=Math.cos(th)*DR*.09,rz=Math.sin(th)*DR*.09;
    kput('pipe',[rx,14,rz],null,[.85,28,.85],null);
    kput('strip',[rx*.88,6.5,rz*.88],qEuler(0,-th,0),[5.2,1.2,1.2],CYAN);}
-  /* priests' offering platform & mis-mounted panels before the sunken chamber */
   for(let k=-2;k<=2;k++){
-   const th=.16*TAU+k*.045,px=Math.cos(th)*DR*.27,pz=Math.sin(th)*DR*.27;
-   kput('boxD',[px,2.2,pz],qEuler(0,-th,0),[4.2,4.4,2.8],null);
-   kput('colW',[px,5.8,pz],qEuler(0,-th,.06*(k%2?1:-1)),[3.6,2.2,.25],null);
+   const th=.16*TAU+k*.045,px=Math.cos(th)*DR*.27,pz=Math.sin(th)*DR*.27,ry=-th+Math.PI/2;
+   kput('vStone',[px,0,pz],qEuler(0,ry,0),[4.2,4.2,2.8],vC(0x7c766c));
+   kput('vRustB',[px,4.2,pz],qEuler(0,ry,.06*(k%2?1:-1)),[3.6,2.2,.28],null);
   }}
- // 2. Converted Political-Prison & Biological Experimentation Wing at Satellite Dome 4 (SAT[2]: [-86*K, 176*K], ruling #7/#8/#13)
- {const [ex,ez,er,eh]=SAT[2];
-  REGISTER({name:'Dalab — experimental prison wing',x:ex,z:ez,r:er+8*K,h:eh+6*K});
-  for(let k=0;k<20;k++){const th=k/20*TAU,wx=ex+Math.cos(th)*(er+3.2*K),wz=ez+Math.sin(th)*(er+3.2*K);
-   if(Math.abs(th+Math.PI/2)<.22)continue; /* guarded prison gate */
-   kput('boxD',[wx,3.2*K,wz],qEuler(0,-th,0),[2*Math.PI*(er+3.2*K)/20+.8,6.4*K,2.4*K],null);}
-  for(let k=0;k<6;k++){const th=k/6*TAU+.3;
-   kput('pipe',[ex+Math.cos(th)*er*.55,3.5*K,ez+Math.sin(th)*er*.55],null,[.9*K,7*K,.9*K],null);
-   kput('strip',[ex+Math.cos(th)*er*.52,5.2*K,ez+Math.sin(th)*er*.52],qEuler(0,-th,0),[3.2*K,1,1],CYAN);}}
+ // 2. Converted Political-Prison & Biological Experimentation Wing at Satellite Dome 4 (SAT[2]: [-86*K, 176*K], ruling #7/#8/#13):
+ //    high windowless battered-earth & cyclopean security curtain wall tangent to the dome, buttress watch-drums, guarded trilithon gate & biogel vats.
+ {const [ex,ez,er]=SAT[2],wr=er+6.5*K,wh=3.2*K,wt=1.5*K,N=36,bayW=TAU*wr/N+.35*K,gateK=12;
+  const cyc=vC(0x78746e),cycL=vC(0x8c867c),earth=vC(0x9e7044),sh=vC(0x6a563e),teal=vC(0x2b7e74),wood=vC(0x5a422c);
+  REGISTER({name:'Dalab — experimental prison wing',x:ex,z:ez,r:wr+4*K,h:wh+6*K});
+  for(let k=0;k<N;k++){
+   const th=(k+.5)/N*TAU,wx=ex+Math.cos(th)*wr,wz=ez+Math.sin(th)*wr,ry=-th+Math.PI/2;
+   if(k===gateK){
+    /* guarded cyclopean prison gatehouse facing the SW approach */
+    for(const s of[-1,1]){
+     const ga=th+s*(bayW*.48)/wr,gx0=ex+Math.cos(ga)*(wr+.4*K),gz0=ez+Math.sin(ga)*(wr+.4*K);
+     kput('dStoneDrumB',[gx0,-.2*K,gz0],null,[1.85*K,wh+2.4*K,1.85*K],cyc);
+     kput('dGlazeDrum',[gx0,.35*K,gz0],null,[1.92*K,.48*K,1.92*K],teal);
+     kput('dConeSh',[gx0,wh+2.0*K,gz0],null,[2.25*K,1.8*K,2.25*K],sh);
+    }
+    kput('vStone',[wx,wh+.2*K,wz],qEuler(0,ry,0),[bayW*1.15,1.15*K,wt*1.35],cycL);
+    kput('vWood',[wx,0,wz],qEuler(0,ry,0),[bayW*.56,wh+.2*K,.36*K],wood);
+    kput('vIron',[wx,wh*.45,wz],qEuler(0,ry,0),[bayW*.58,.22*K,.44*K],vC(0x2c2a28));
+    continue;
+   }
+   kput('vStone',[wx,-.25*K,wz],qEuler(0,ry,0),[bayW+.12*K,1.15*K,wt+.36*K],cyc);
+   kput('dEarthBat',[wx,.85*K,wz],qEuler(0,ry,0),[bayW+.06*K,wh,wt],earth);
+   kput('vStone',[wx,.85*K+wh-.28*K,wz],qEuler(0,ry,0),[bayW+.18*K,.34*K,wt+.22*K],cycL);
+   if(k%3===0){
+    const bx=ex+Math.cos(th)*(wr+.55*K),bz=ez+Math.sin(th)*(wr+.55*K);
+    kput('dStoneDrumB',[bx,-.25*K,bz],null,[1.15*K,wh+1.25*K,1.15*K],cyc);
+    kput('dConeSh',[bx,.85*K+wh+.65*K,bz],null,[1.42*K,1.15*K,1.42*K],sh);
+   }
+  }
+  /* cold-biogel conditioning tuns & rusted coolant pipes inside the walled prison apron */
+  for(let k=0;k<6;k++){
+   const th=k/6*TAU+.35,px=ex+Math.cos(th)*(er+2.8*K),pz=ez+Math.sin(th)*(er+2.8*K);
+   kput('dGlazeTun',[px,0,pz],null,[1.15*K,1.95*K,1.15*K],teal);
+   kput('dConeCu',[px,1.9*K,pz],null,[1.28*K,.75*K,1.28*K],null);
+   kput('pipeR',[ex+Math.cos(th)*(er*.96),3.2*K,ez+Math.sin(th)*(er*.96)],null,[.55*K,6.4*K,.55*K],null);
+   kput('strip',[ex+Math.cos(th)*(er+2.6*K),2.85*K,ez+Math.sin(th)*(er+2.6*K)],qEuler(0,-th,0),[2.2*K,.8,.8],CYAN);
+  }}
  meshMerged(C.SH,skin,G);meshMerged(C.DK,MAT.guts,G);
  KOFF=[0,0,0];return G;}
