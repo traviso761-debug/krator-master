@@ -114,8 +114,8 @@ func _build_girder_brook() -> void:
 		"x": river_pts[best_idx].x,
 		"z": river_pts[best_idx].y,
 		"s": river_cum[best_idx],
-		"drop": 3.2,
-		"run": 18.0,
+		"drop": 4.4,
+		"run": 24.0,
 	}]
 
 
@@ -130,7 +130,7 @@ func river_level(s: float) -> float:
 
 
 func river_half_at(s: float) -> float:
-	return 3.4 + 0.85 * sin(s * 0.021) + 0.45 * sin(s * 0.057 + 1.3) - 0.75 * cataract_k(s)
+	return 8.4 + 1.55 * sin(s * 0.019) + 0.65 * sin(s * 0.053 + 1.3) - 0.85 * cataract_k(s)
 
 
 func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: float) -> Dictionary:
@@ -141,12 +141,12 @@ func _make_brook_bridge(br_id: String, br_name: String, target_pt: Vector2, bw: 
 	var hw: float = river_half_at(s_br)
 	var nx: float = -float(rp["tz"])
 	var nz: float = float(rp["tx"])
-	var span_half: float = hw + 6.5
+	var span_half: float = hw + 8.5
 	var ax: float = float(rp["x"]) - nx * span_half
 	var az: float = float(rp["z"]) - nz * span_half
 	var bx: float = float(rp["x"]) + nx * span_half
 	var bz: float = float(rp["z"]) + nz * span_half
-	var deck_y: float = wl + 1.45
+	var deck_y: float = wl + 2.05
 	return {
 		"id": br_id,
 		"name": br_name,
@@ -882,20 +882,25 @@ func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
 	if r0 < SETTLE_R + 125.0:
 		h = lerpf(SETTLE_Y + 0.03 * sig2(x, z, 0.05), h, smooth01(SETTLE_R, SETTLE_R + 125.0, r0))
 
-	# Brook bed channel (`d < half + 11 m`)
-	if d < half + 11.0:
-		var bed: float = wl - (1.05 - 0.45 * ck) * (1.0 - smooth01(half * 0.32, half, d)) - 0.25 + ck * 0.35 * sig2(x, z, 0.18)
-		h = lerpf(bed, maxf(h, wl + 0.65), smooth01(half - 0.6, half + 9.5, d))
+	# Deep U-shaped river channel (`d < half + 18.0 m` — wide enough that `12.5 m` grid chords NEVER bridge above `wl`!)
+	if d < half + 18.0:
+		var bank_top: float = maxf(h, wl + 1.05)
+		if d <= half:
+			var center_u: float = smooth01(0.0, half, d)
+			h = wl - (2.45 - 0.55 * ck) + 0.72 * center_u * center_u + ck * 0.25 * sig2(x, z, 0.18)
+		else:
+			var bank_u: float = smooth01(half, half + 18.0, d)
+			h = lerpf(wl - 1.73 + 0.55 * ck, bank_top, bank_u)
 
 	for m: Vector4 in terrain_mounds:
 		var dx: float = x - m.x
 		var dz: float = z - m.y
 		var q: float = (dx * dx + dz * dz) / maxf(1.0, m.z * m.z)
-		if q < 1.0:
+		if q < 1.0 and d > half + 16.0:
 			var f: float = 1.0 - q
 			h += m.w * f * f
 
-	if apply_pads and d > half + 8.0:
+	if apply_pads and d > half + 14.0:
 		for pad: Dictionary in flat_pads:
 			var px: float = absf(x - float(pad["x"])) / maxf(1.0, float(pad["rx"]))
 			var pz: float = absf(z - float(pad["z"])) / maxf(1.0, float(pad["rz"]))
@@ -927,13 +932,13 @@ func _build_girder_hypertrees() -> void:
 		tries += 1
 		var wx: float = _rr(-1360.0, 1360.0)
 		var wz: float = _rr(-1360.0, 1360.0)
-		if Vector2(wx, wz).length() < PAL_R + 68.0:
+		if Vector2(wx, wz).length() < PAL_R + 72.0:
 			continue
-		if river_dist(wx, wz) < 36.0:
+		if river_dist(wx, wz) < 46.0:
 			continue
 		var clear_ok: bool = true
 		for pad: Dictionary in flat_pads:
-			if absf(wx - float(pad["x"])) < float(pad["rx"]) + 42.0 and absf(wz - float(pad["z"])) < float(pad["rz"]) + 42.0:
+			if absf(wx - float(pad["x"])) < float(pad["rx"]) + 48.0 and absf(wz - float(pad["z"])) < float(pad["rz"]) + 48.0:
 				clear_ok = false
 				break
 		if clear_ok:

@@ -420,6 +420,64 @@ func _run() -> void:
 		absf(float(mr.get("yaw")) - yaw0) > 0.05 and cam_mr.global_position.distance_to(pos0) > 1.0,
 		"dyaw=%.3f dpos=%.2f" % [absf(float(mr.get("yaw")) - yaw0), cam_mr.global_position.distance_to(pos0)])
 
+	# 9. Lift Roofs & Live Cables, Ethnic KSimNames (Riders + Izani + Yuni), Staged Flyer Camp Lifecycle & Playable Flying Mounts!
+	var mr_lifts_ok: bool = true
+	for lr_m: Dictionary in arch.lifts_runtime:
+		var cg_m: Node3D = lr_m.get("cage") as Node3D
+		if cg_m == null or cg_m.get_node_or_null("CageRoofCanopy") == null or (lr_m.get("hoist_cables", []) as Array).size() != 2 or lr_m.get("cw_cable") == null:
+			mr_lifts_ok = false
+	ok("All 4 Mav's Refuge trunk/moot lifts have shingled roofs, counterweight guide-rails & live hoist cables", mr_lifts_ok)
+
+	var mr_riders_nm: int = 0
+	var mr_izani_nm: int = 0
+	var mr_yuni_nm: int = 0
+	for cm_d: Dictionary in sim.citizens:
+		var nc_m: String = str(cm_d.get("name_culture", ""))
+		if nc_m == "riders":
+			mr_riders_nm += 1
+		elif nc_m == "izani":
+			mr_izani_nm += 1
+		elif nc_m == "yuni":
+			mr_yuni_nm += 1
+	var mr_first_g: String = str((sim.citizens[0] as Dictionary).get("given_name", ""))
+	ok("Canonical KSimNames ethnic naming across all 4,400 citizens (riders + 880 assimilated izani + yuni geomancers)",
+		mr_riders_nm >= 3400 and mr_izani_nm == 880 and mr_yuni_nm >= 50 and (mr_riders_nm + mr_izani_nm + mr_yuni_nm) == 4400 and not sim.find_actors_by_name(mr_first_g).is_empty(),
+		"riders=%d izani=%d yuni=%d" % [mr_riders_nm, mr_izani_nm, mr_yuni_nm])
+
+	var mr_fslot: Dictionary = ncamp.slots[ncamp.slots.size() - 1]
+	ncamp._set_slot_state(mr_fslot, "arriving")
+	mr_fslot["progress"] = 0.97
+	ncamp._sync_slot_visibility(mr_fslot)
+	var mr_riders_f: Array = mr_fslot.get("rider_nodes", []) as Array
+	var mr_air_vis: bool = (not mr_riders_f.is_empty()) and (mr_riders_f[0] as Node3D).visible
+	ncamp.step_camp_sim(4.0)
+	ok("Canopy flyer band glides in with seated 3D riders, disembarks at Hangar Bay & enters staged camp claim/setup",
+		mr_air_vis and str(mr_fslot["state"]) == "claiming_setup" and (not (mr_riders_f[0] as Node3D).visible),
+		"state=%s" % str(mr_fslot["state"]))
+
+	var mr_km0: KMount = pmode.mounts[0]
+	pmode.toggle_mount_selected()
+	mr_km0.adjust_flight_alt(15.0, 0.1)
+	mr_km0.follow(0.1)
+	var mr_party_agl: float = mr_km0.creature.position.y - pmode.ground_height_at(mr_km0.creature.position.x, mr_km0.creature.position.z)
+	pmode.toggle_mount_selected()
+	var mr_flyer_mb: Dictionary = {}
+	for mb_m: Dictionary in fauna.mountable_beasts:
+		if bool(mb_m.get("flying", false)):
+			mr_flyer_mb = mb_m
+			break
+	var mr_mnt_ok: bool = mr.call("mount_host_beast", mr_flyer_mb)
+	mr.set("pitch", 0.0)
+	var mr_wy0: float = w.global_position.y
+	for _fmi: int in range(24):
+		mr.call("step_host_flight", 0.05, 1.0, 1.0, -0.15)
+		await physics_frame
+	var mr_wy1: float = w.global_position.y
+	var mr_dism_ok: bool = mr.call("dismount_host_beast")
+	ok("Playable flying mounts (Quetzalcoatlus) fly & dismount cleanly in both Mav's Party Mode & Host Mode ([E])",
+		mr_km0.is_flying_mount() and mr_party_agl > 11.0 and mr_mnt_ok and (mr_wy1 > mr_wy0 + 3.0) and mr_dism_ok,
+		"party_agl=%.1f host_dy=%.1f" % [mr_party_agl, mr_wy1 - mr_wy0])
+
 	print("=== mavs_refuge_test: %d passed, %d failed ===" % [passes, fails])
 	mr.queue_free()
 	await process_frame

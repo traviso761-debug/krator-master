@@ -1761,23 +1761,53 @@ func _build_spirals_and_working_lifts(
 		var tan_d := Vector3(-sin(la), 0.0, cos(la))
 		var gp: Dictionary = layout.plats[int(lf["plat_id"])]
 
-		# Full-height 4-column timber guide-mast lattice (`y0 .. y_top + 8.5 m`) + Top Sheave Headhouse
-		var tower_h: float = (y_top + 8.5) - (y0 - 0.5)
-		var tower_mid_y: float = (y0 - 0.5) + tower_h * 0.5
+		# Full-height 4-column timber guide-mast lattice (`y0 .. y_top + 8.5 m`) + Counterweight Guide-Rails + Top Sheave Headhouse
+		var y_sheave: float = y_top + 8.5
 		var half_cage: float = 2.65
+		var cw_lat: float = half_cage + 0.68
+		var tower_h: float = (y_sheave + 0.4) - (y0 - 0.5)
+		var tower_mid_y: float = (y0 - 0.5) + tower_h * 0.5
 		for cx_s: float in [-1.0, 1.0]:
 			for cz_s: float in [-1.0, 1.0]:
 				var post_p: Vector3 = Vector3(lx, tower_mid_y, lz) + out_d * (cx_s * half_cage) + tan_d * (cz_s * half_cage)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, post_p, Vector3.UP, tan_d, tower_h, 0.34, 0.34)
+		# Dedicated 2-rail Counterweight Guide Frame flanking `tan_d * cw_lat` (`±out_d * 0.64`)
+		for cw_gx: float in [-0.64, 0.64]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, tower_mid_y, lz) + out_d * cw_gx + tan_d * cw_lat, Vector3.UP, tan_d, tower_h, 0.20, 0.20)
 		var n_braces: int = maxi(8, int(roundf(tower_h / 12.0)))
 		for bi: int in range(n_braces + 1):
-			var by: float = y0 + float(bi) / float(n_braces) * (y_top + 8.0 - y0)
+			var by: float = y0 + float(bi) / float(n_braces) * (y_sheave - 0.4 - y0)
 			for cz_b: float in [-1.0, 1.0]:
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, by, lz) + tan_d * (cz_b * half_cage), out_d, tan_d, half_cage * 2.0, 0.22, 0.22)
-		# Top headframe cap & twin hoist cables
-		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, y_top + 8.4, lz), out_d, tan_d, 6.4, 0.45, 6.4)
-		for sg_c: float in [-0.85, 0.85]:
-			MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lx, (y0 + y_top + 8.2) * 0.5, lz) + tan_d * sg_c, Vector3.UP, tan_d, y_top + 8.2 - y0, 0.08, 0.08)
+			for cx_b2: float in [-1.0, 1.0]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, by, lz) + out_d * (cx_b2 * half_cage), tan_d, out_d, half_cage * 2.0, 0.20, 0.20)
+			for cw_gx2: float in [-0.64, 0.64]:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, by, lz) + out_d * cw_gx2 + tan_d * (half_cage + 0.34), tan_d, out_d, 0.88, 0.18, 0.18)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, by, lz) + tan_d * (cw_lat + 0.14), out_d, tan_d, 1.50, 0.16, 0.16)
+
+		# Extended Top Headframe Beam + Pulley Sheave Wheels + Horizontal Tie Cable
+		var head_span_z: float = half_cage + cw_lat + 0.90
+		var head_center_z: float = 0.5 * (cw_lat + 0.45 - (half_cage + 0.45))
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, y_sheave, lz) + tan_d * head_center_z, tan_d, out_d, head_span_z, 0.48, 6.2)
+		for sh_s: float in [-1.0, 1.0]:
+			var sh_slp := (Vector3.UP * 0.52 + out_d * sh_s * 3.0).normalized()
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, Vector3(lx, y_sheave + 0.86, lz) + tan_d * head_center_z + out_d * (sh_s * 1.52), sh_slp, tan_d, 3.25, 0.14, head_span_z + 0.5)
+		var top_tie_len: float = cw_lat - (-0.85)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lx, y_sheave + 0.58, lz) + tan_d * ((-0.85 + cw_lat) * 0.5), tan_d, out_d, top_tie_len, 0.09, 0.09)
+
+		var sheave_cyl := CylinderMesh.new()
+		sheave_cyl.top_radius = 0.56
+		sheave_cyl.bottom_radius = 0.56
+		sheave_cyl.height = 0.22
+		sheave_cyl.radial_segments = 14
+		var sheave_nodes: Array[Node3D] = []
+		for sh_lat: float in [-0.85, 0.85, cw_lat]:
+			var sh_mi := MeshInstance3D.new()
+			sh_mi.mesh = sheave_cyl
+			sh_mi.material_override = mat_lib.get_mat("timber_dark")
+			sh_mi.global_transform = Transform3D(Basis(tan_d, out_d, Vector3.UP), Vector3(lx, y_sheave + 0.02, lz) + tan_d * sh_lat)
+			lifts_grp.add_child(sh_mi)
+			sheave_nodes.append(sh_mi)
 
 		# Boarding bridges connecting Top Stop (`y_top`) -> Platform Rim, optional Mid Stop (`y_mid`) -> Lower Gallery, and Ground Dock (`y0`)
 		var rim_xz: Vector2 = MavsRefugeLayout.plat_xz(gp, float(gp["R"]) - 0.3, la)
@@ -1835,7 +1865,7 @@ func _build_spirals_and_working_lifts(
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, (rmp_bot + rmp_top) * 0.5 - Vector3(0.0, 0.12, 0.0), rmp_v / rmp_l, tan_d, rmp_l + 0.4, 0.28, 5.2)
 			MavsRefugeTerrainTrees._add_oriented_box_collider(sp_sb, (rmp_bot + rmp_top) * 0.5 - Vector3(0.0, 0.12, 0.0), rmp_v / rmp_l, tan_d, rmp_l + 0.4, 0.30, 5.2)
 
-		# Moving `AnimatableBody3D` Freight & Passenger Lift Cage (`sync_to_physics = true`)
+		# Moving `AnimatableBody3D` Freight & Passenger Lift Cage (`sync_to_physics = true`) WITH Overhead Shingled Roof Canopy!
 		var cage := AnimatableBody3D.new()
 		cage.name = "BaobabLiftCage_%d" % int(lf["id"])
 		cage.sync_to_physics = true
@@ -1849,16 +1879,36 @@ func _build_spirals_and_working_lifts(
 		for cx2: float in [-2.25, 2.25]:
 			for cz2: float in [-2.25, 2.25]:
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(cx2, 1.65, cz2), Vector3.UP, Vector3.RIGHT, 3.3, 0.18, 0.18)
-		# Side safety rails on Left/Right (`±X`), keeping Front/Back (`±Z`) open for Ground Yard & Canopy Jetty boarding!
+		# Side safety rails + perimeter cornice beams (`y = 3.24`), keeping Front/Back (`±Z`) open for boarding!
 		for sx_r: float in [-2.25, 2.25]:
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(sx_r, 1.05, 0.0), Vector3.BACK, Vector3.RIGHT, 4.6, 0.12, 0.12)
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(sx_r, 0.55, 0.0), Vector3.BACK, Vector3.RIGHT, 4.6, 0.10, 0.10)
-		MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(0.0, 3.35, 0.0), Vector3.RIGHT, Vector3.BACK, 4.9, 0.22, 0.36)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(sx_r, 3.24, 0.0), Vector3.BACK, Vector3.RIGHT, 4.8, 0.18, 0.18)
+		for sz_r: float in [-2.25, 2.25]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(0.0, 3.24, sz_r), Vector3.RIGHT, Vector3.BACK, 4.8, 0.18, 0.18)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(0.0, 3.90, 0.0), Vector3.RIGHT, Vector3.BACK, 4.9, 0.24, 0.38)
+		for hx_e: float in [-0.85, 0.85]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(c_st, Vector3(hx_e, 4.10, 0.0), Vector3.UP, Vector3.RIGHT, 0.28, 0.22, 0.22)
 
 		var cage_mi := MeshInstance3D.new()
+		cage_mi.name = "CageFrameAndFloor"
 		cage_mi.mesh = c_st.commit()
 		cage_mi.material_override = mat_lib.get_mat("plank_warm")
 		cage.add_child(cage_mi)
+
+		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `5.12 × 5.12 m`)
+		var croof_st := SurfaceTool.new()
+		croof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for rf_s: float in [-1.0, 1.0]:
+			var r_slp := Vector3(0.0, 0.56, rf_s * 2.56).normalized()
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.56, rf_s * 1.28), r_slp, Vector3.RIGHT, 2.66, 0.12, 5.12)
+		for gx_g: float in [-2.46, 2.46]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(gx_g, 3.46, 0.0), Vector3.BACK, Vector3.RIGHT, 3.2, 0.34, 0.10)
+		var cage_roof_mi := MeshInstance3D.new()
+		cage_roof_mi.name = "CageRoofCanopy"
+		cage_roof_mi.mesh = croof_st.commit()
+		cage_roof_mi.material_override = mat_lib.get_mat("shingle_warm")
+		cage.add_child(cage_roof_mi)
 
 		var cage_cs := CollisionShape3D.new()
 		var cage_box := BoxShape3D.new()
@@ -1872,13 +1922,43 @@ func _build_spirals_and_working_lifts(
 		cargo_slot.position = Vector3(-1.1, 0.02, 0.0)
 		cage.add_child(cargo_slot)
 
-		# Moving Counterweight Block along side guide rail (beveled carved stone block)
+		# Moving Counterweight Block w/ Guide Shoes riding inside the 2-rail Counterweight Guide Track!
+		var cw_root := Node3D.new()
+		cw_root.name = "BaobabLiftCounterweight_%d" % int(lf["id"])
+		lifts_grp.add_child(cw_root)
 		var cw_mi := MeshInstance3D.new()
-		cw_mi.name = "BaobabLiftCounterweight_%d" % int(lf["id"])
-		cw_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(0.9, 2.2, 1.4), 0.065)
+		cw_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.12, 2.2, 0.92), 0.065)
 		cw_mi.material_override = mat_lib.get_mat("rock_gorge")
-		cw_mi.position = Vector3(lx, y_top, lz) + tan_d * (half_cage + 0.65)
-		lifts_grp.add_child(cw_mi)
+		cw_mi.rotation.y = atan2(out_d.x, out_d.z)
+		cw_root.add_child(cw_mi)
+		var cw_shoe := MeshInstance3D.new()
+		cw_shoe.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.42, 0.28, 1.04), 0.03)
+		cw_shoe.material_override = mat_lib.get_mat("timber_dark")
+		cw_shoe.position = Vector3(0.0, 0.96, 0.0)
+		cw_shoe.rotation.y = atan2(out_d.x, out_d.z)
+		cw_root.add_child(cw_shoe)
+
+		# Live Dynamic Hoist & Counterweight Cables
+		var cable_unit := CylinderMesh.new()
+		cable_unit.top_radius = 0.045
+		cable_unit.bottom_radius = 0.045
+		cable_unit.height = 1.0
+		cable_unit.radial_segments = 6
+		var hoist_cables: Array[MeshInstance3D] = []
+		for hc_s: float in [-0.85, 0.85]:
+			var hc_mi := MeshInstance3D.new()
+			hc_mi.name = ("BaobabHoistCable_%d_%s" % [int(lf["id"]), "L" if hc_s < 0.0 else "R"]).validate_node_name()
+			hc_mi.mesh = cable_unit
+			hc_mi.material_override = mat_lib.get_mat("rope")
+			hc_mi.position = Vector3(lx, y_sheave, lz) + tan_d * hc_s
+			lifts_grp.add_child(hc_mi)
+			hoist_cables.append(hc_mi)
+		var cw_cable := MeshInstance3D.new()
+		cw_cable.name = "BaobabCounterweightCable_%d" % int(lf["id"])
+		cw_cable.mesh = cable_unit
+		cw_cable.material_override = mat_lib.get_mat("rope")
+		cw_cable.position = Vector3(lx, y_sheave, lz) + tan_d * cw_lat
+		lifts_grp.add_child(cw_cable)
 
 		# Stagger starting stop across lifts (`Nomad Moot Envoy Lift` starts right at the Nomad Moot ground dock `y0`!)
 		var lid: int = int(lf["id"])
@@ -1886,6 +1966,16 @@ func _build_spirals_and_working_lifts(
 		var init_idx: int = 0 if bool(lf.get("is_nomad_lift", false)) else (lid % 3)
 		var init_y: float = start_stops[init_idx]
 		cage.position.y = init_y
+		var init_u: float = clampf((init_y - y0) / maxf(1.0, y_top - y0), 0.0, 1.0)
+		var init_cw_y: float = lerpf(y_top + 4.0, y0 + 2.0, init_u)
+		cw_root.position = Vector3(lx, init_cw_y, lz) + tan_d * cw_lat
+		var init_hlen: float = maxf(0.25, (y_sheave + 0.35) - (init_y + 4.08))
+		for hc_init: MeshInstance3D in hoist_cables:
+			hc_init.position.y = (init_y + 4.08) + init_hlen * 0.5
+			hc_init.scale.y = init_hlen
+		var init_cwlen: float = maxf(0.25, (y_sheave + 0.35) - (init_cw_y + 1.10))
+		cw_cable.position.y = (init_cw_y + 1.10) + init_cwlen * 0.5
+		cw_cable.scale.y = init_cwlen
 
 		lifts_runtime.append({
 			"id": lid,
@@ -1894,10 +1984,14 @@ func _build_spirals_and_working_lifts(
 			"plat_id": int(lf["plat_id"]),
 			"x": lx, "z": lz, "a": la,
 			"tan_d": tan_d, "half_cage": half_cage,
-			"y0": y0, "y_mid": y_mid, "y_top": y_top,
+			"y0": y0, "y_mid": y_mid, "y_top": y_top, "y_sheave": y_sheave,
 			"stops": lf["stops"],
 			"cage": cage,
-			"counterweight": cw_mi,
+			"cage_roof": cage_roof_mi,
+			"counterweight": cw_root,
+			"hoist_cables": hoist_cables,
+			"cw_cable": cw_cable,
+			"sheaves": sheave_nodes,
 			"cargo_slot": cargo_slot,
 			"cur_y": init_y,
 			"stop_idx": init_idx,
@@ -1960,12 +2054,25 @@ func _step_working_lifts(dt: float) -> void:
 				lf_r["cur_y"] = cur_y
 
 		cage.position.y = cur_y
-		var cw: MeshInstance3D = lf_r["counterweight"]
+		var y0: float = float(lf_r["y0"])
+		var y_top: float = float(lf_r["y_top"])
+		var y_sh: float = float(lf_r.get("y_sheave", y_top + 8.5))
+		var u_c: float = clampf((cur_y - y0) / maxf(1.0, y_top - y0), 0.0, 1.0)
+		var cw_y: float = lerpf(y_top + 4.0, y0 + 2.0, u_c)
+		var cw: Node3D = lf_r["counterweight"] as Node3D
 		if cw != null and is_instance_valid(cw):
-			var y0: float = float(lf_r["y0"])
-			var y_top: float = float(lf_r["y_top"])
-			var u_c: float = clampf((cur_y - y0) / maxf(1.0, y_top - y0), 0.0, 1.0)
-			cw.position.y = lerpf(y_top + 4.0, y0 + 2.0, u_c)
+			cw.position.y = cw_y
+		var h_len: float = maxf(0.25, (y_sh + 0.35) - (cur_y + 4.08))
+		for hc_v: Variant in (lf_r.get("hoist_cables", []) as Array):
+			var hc_m := hc_v as MeshInstance3D
+			if hc_m != null and is_instance_valid(hc_m):
+				hc_m.position.y = (cur_y + 4.08) + h_len * 0.5
+				hc_m.scale.y = h_len
+		var cw_c: MeshInstance3D = lf_r.get("cw_cable") as MeshInstance3D
+		if cw_c != null and is_instance_valid(cw_c):
+			var c_len: float = maxf(0.25, (y_sh + 0.35) - (cw_y + 1.10))
+			cw_c.position.y = (cw_y + 1.10) + c_len * 0.5
+			cw_c.scale.y = c_len
 
 
 # ---------------------------------------------------------------------------

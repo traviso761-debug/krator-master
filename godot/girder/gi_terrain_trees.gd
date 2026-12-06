@@ -27,45 +27,66 @@ func _build_girder_brook_cascade_and_bridges(
 	terrain_root: Node3D
 ) -> void:
 	var b_bridges: Array = layout.get("brook_bridges") if "brook_bridges" in layout else []
+	river_mat = _make_flowing_river_shader_mat(mat_lib)
+
 	var water_st := SurfaceTool.new()
 	water_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shingle_st := SurfaceTool.new()
+	shingle_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	var n_samples: int = 340
-	var s0: float = 1600.0
-	var s1: float = layout.river_len - 1600.0
-	var prev_l := Vector3.ZERO
-	var prev_r := Vector3.ZERO
-	var prev_v: float = 0.0
+	var n_samples: int = 380
+	var s0: float = 1200.0
+	var s1: float = layout.river_len - 1200.0
 
-	for i: int in range(n_samples + 1):
-		var u: float = float(i) / float(n_samples)
-		var s: float = lerpf(s0, s1, u)
-		var rp: Dictionary = layout.river_at(s)
-		var wl: float = layout.river_level(s)
-		var hw: float = layout.river_half_at(s) + 1.45
-		var nx: float = -float(rp["tz"])
-		var nz: float = float(rp["tx"])
-		var pl := Vector3(float(rp["x"]) - nx * hw, wl, float(rp["z"]) - nz * hw)
-		var pr := Vector3(float(rp["x"]) + nx * hw, wl, float(rp["z"]) + nz * hw)
-		var v_uv: float = s * 0.08
-		if i > 0:
-			_emit_quad_outward(
-				water_st,
-				prev_l, Vector3.UP, Vector2(0.0, prev_v),
-				prev_r, Vector3.UP, Vector2(1.0, prev_v),
-				pr, Vector3.UP, Vector2(1.0, v_uv),
-				pl, Vector3.UP, Vector2(0.0, v_uv)
-			)
-		prev_l = pl
-		prev_r = pr
-		prev_v = v_uv
+	for i: int in range(n_samples):
+		var sa: float = lerpf(s0, s1, float(i) / float(n_samples))
+		var sb_s: float = lerpf(s0, s1, float(i + 1) / float(n_samples))
+		var in_chute: bool = false
+		for cat_chk: Dictionary in layout.cataracts:
+			var cs_chk: float = float(cat_chk["s"])
+			var cr_chk: float = float(cat_chk["run"])
+			if sb_s > cs_chk - cr_chk * 0.26 and sa < cs_chk + cr_chk * 0.34:
+				in_chute = true
+				break
+		if in_chute:
+			continue
 
-	river_mat = ShaderMaterial.new()
-	river_mat.shader = WATER_STILL_SHADER
-	river_mat.set_shader_parameter("shallow_color", Color(0.14, 0.24, 0.18, 0.86))
-	river_mat.set_shader_parameter("deep_color", Color(0.05, 0.11, 0.09, 0.95))
-	river_mat.set_shader_parameter("flow_speed", 0.55)
-	river_mat.set_shader_parameter("wave_strength", 0.18)
+		var ra: Dictionary = layout.river_at(sa)
+		var rb_d: Dictionary = layout.river_at(sb_s)
+		var na := Vector2(-float(ra["tz"]), float(ra["tx"]))
+		var nb := Vector2(-float(rb_d["tz"]), float(rb_d["tx"]))
+		var hwa: float = layout.river_half_at(sa) + 5.2
+		var hwb: float = layout.river_half_at(sb_s) + 5.2
+		var wya: float = layout.river_level(sa)
+		var wyb: float = layout.river_level(sb_s)
+
+		var p00 := Vector3(float(ra["x"]) - na.x * hwa, wya, float(ra["z"]) - na.y * hwa)
+		var p01 := Vector3(float(ra["x"]) + na.x * hwa, wya, float(ra["z"]) + na.y * hwa)
+		var p10 := Vector3(float(rb_d["x"]) - nb.x * hwb, wyb, float(rb_d["z"]) - nb.y * hwb)
+		var p11 := Vector3(float(rb_d["x"]) + nb.x * hwb, wyb, float(rb_d["z"]) + nb.y * hwb)
+		var va_uv: float = sa * 0.06
+		var vb_uv: float = sb_s * 0.06
+		_emit_quad_outward(
+			water_st,
+			p00, Vector3.UP, Vector2(0.0, va_uv),
+			p10, Vector3.UP, Vector2(0.0, vb_uv),
+			p11, Vector3.UP, Vector2(1.0, vb_uv),
+			p01, Vector3.UP, Vector2(1.0, va_uv)
+		)
+
+		# Wet shingle/pebble bank bars along curving inner reaches (`|x|,|z| < 1,350 m`)
+		if absf(p00.x) < 1350.0 and absf(p00.z) < 1350.0 and i % 2 == 0:
+			var bend_k: float = sin(sa * 0.017 + 0.8)
+			if absf(bend_k) > 0.42:
+				var sd_bar: float = 1.0 if bend_k > 0.0 else -1.0
+				var bar_in: float = layout.river_half_at(sa) - 0.8
+				var bar_out: float = layout.river_half_at(sa) + 4.4
+				var b00 := Vector3(float(ra["x"]) + na.x * sd_bar * bar_in, wya - 0.14, float(ra["z"]) + na.y * sd_bar * bar_in)
+				var b01 := Vector3(float(ra["x"]) + na.x * sd_bar * bar_out, wya + 0.28, float(ra["z"]) + na.y * sd_bar * bar_out)
+				var b10 := Vector3(float(rb_d["x"]) + nb.x * sd_bar * bar_in, wyb - 0.14, float(rb_d["z"]) + nb.y * sd_bar * bar_in)
+				var b11 := Vector3(float(rb_d["x"]) + nb.x * sd_bar * bar_out, wyb + 0.28, float(rb_d["z"]) + nb.y * sd_bar * bar_out)
+				_emit_quad_outward(shingle_st, b00, Vector3.UP, Vector2(0, 0), b10, Vector3.UP, Vector2(0, 1), b11, Vector3.UP, Vector2(1, 1), b01, Vector3.UP, Vector2(1, 0))
+				_emit_quad_outward(shingle_st, b00, Vector3.UP, Vector2(0, 0), b01, Vector3.UP, Vector2(1, 0), b11, Vector3.UP, Vector2(1, 1), b10, Vector3.UP, Vector2(0, 1))
 
 	var wm: ArrayMesh = water_st.commit()
 	if wm.get_surface_count() > 0:
@@ -77,7 +98,15 @@ func _build_girder_brook_cascade_and_bridges(
 		water_root.add_child(wmi)
 		stats["water_meshes"] = 1
 
-	# 3-Step SW Cascade (`CATARACTS[0]` near `(-200, 170)`, `drop = 3.2 m`) + Wet Basalt Ledges & Drift boulders
+	var shm: ArrayMesh = shingle_st.commit()
+	if shm.get_surface_count() > 0:
+		var shmi := MeshInstance3D.new()
+		shmi.name = "GirderRiverShingleBars"
+		shmi.mesh = shm
+		shmi.material_override = mat_lib.get_mat("paddy_mud")
+		terrain_root.add_child(shmi)
+
+	# 3-Ribbon SW Cascade (`CATARACTS[0]` near `(-200, 170)`, `drop = 4.4 m`) + Arched Waterfall Curtains + Plunge Foam + Spray Mist!
 	var ledge_st := SurfaceTool.new()
 	ledge_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var boulder_xf: Array[Transform3D] = []
@@ -86,49 +115,119 @@ func _build_girder_brook_cascade_and_bridges(
 		var cat: Dictionary = layout.cataracts[ci]
 		var cs: float = float(cat["s"])
 		var crun: float = float(cat["run"])
-		var cdrop: float = float(cat["drop"])
+		var s_lip: float = cs - crun * 0.28
+		var s_foot: float = cs + crun * 0.36
+		var r_lip: Dictionary = layout.river_at(s_lip)
+		var y_lip: float = layout.river_level(s_lip)
+		var y_foot: float = layout.river_level(s_foot)
+		var drop_h: float = maxf(3.2, y_lip - y_foot)
+		var fdir := Vector3(float(r_lip["tx"]), 0.0, float(r_lip["tz"])).normalized()
+		var lat := Vector3(-fdir.z, 0.0, fdir.x)
+		var hw_cat: float = layout.river_half_at(cs) + 1.8
+		var lip_c := Vector3(float(r_lip["x"]), y_lip + 0.08, float(r_lip["z"]))
+
+		for sub_i: int in range(3):
+			var lat_off: float = (float(sub_i) - 1.0) * (hw_cat * 0.62)
+			var sub_w: float = hw_cat * 0.60
+			_spawn_waterfall_curtain(
+				water_root,
+				"GirderCascade_Ribbon_%d_%d" % [ci, sub_i],
+				lip_c + lat * lat_off,
+				fdir,
+				drop_h,
+				s_foot - s_lip,
+				sub_w,
+				true
+			)
+			stats["waterfalls"] = int(stats["waterfalls"]) + 1
+
+		# Rising whitewater spray mist plume above the cascade!
+		var mist_p := GPUParticles3D.new()
+		mist_p.name = "GirderCascade_SprayMist_%d" % ci
+		mist_p.position = lip_c + fdir * ((s_foot - s_lip) * 0.55) + Vector3(0.0, -drop_h * 0.45 + 1.4, 0.0)
+		mist_p.amount = 48
+		mist_p.lifetime = 3.8
+		mist_p.preprocess = 3.0
+		mist_p.visibility_aabb = AABB(Vector3(-36.0, -10.0, -36.0), Vector3(72.0, 28.0, 72.0))
+		mist_p.visibility_range_end = 480.0
+		var m_pm := ParticleProcessMaterial.new()
+		m_pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		m_pm.emission_box_extents = Vector3(hw_cat * 0.72, 1.1, (s_foot - s_lip) * 0.34)
+		m_pm.direction = Vector3(fdir.x * 0.35, 1.0, fdir.z * 0.35)
+		m_pm.spread = 30.0
+		m_pm.initial_velocity_min = 1.2
+		m_pm.initial_velocity_max = 2.6
+		m_pm.gravity = Vector3(0.0, 0.22, 0.0)
+		m_pm.scale_min = 4.5
+		m_pm.scale_max = 9.5
+		mist_p.process_material = m_pm
+		var mist_q := QuadMesh.new()
+		mist_q.size = Vector2(1.0, 1.0)
+		var mist_sh := Shader.new()
+		mist_sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, unshaded;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		INV_VIEW_MATRIX[0],
+		INV_VIEW_MATRIX[1],
+		INV_VIEW_MATRIX[2],
+		MODEL_MATRIX[3]
+	);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(
+		vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
+		vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+		vec4(0.0, 0.0, 0.0, 1.0)
+	);
+}
+void fragment() {
+	float r = length(UV - vec2(0.5)) * 2.0;
+	float soft = pow(clamp(1.0 - r, 0.0, 1.0), 2.2);
+	ALBEDO = vec3(0.84, 0.90, 0.88);
+	ALPHA = soft * 0.13;
+}
+"""
+		var mist_sm := ShaderMaterial.new()
+		mist_sm.shader = mist_sh
+		mist_q.material = mist_sm
+		mist_p.draw_pass_1 = mist_q
+		water_root.add_child(mist_p)
+
+		# Stepped basalt rock shelves across the cataract chute
 		for step_k: int in range(3):
 			var fs: float = cs + (float(step_k) - 1.0) * (crun * 0.30)
 			var rp_c: Dictionary = layout.river_at(fs)
-			var top_y: float = layout.river_level(fs - 2.2) + 0.08
-			var bot_y: float = top_y - (cdrop / 3.0) - 0.22
-			var hw_c: float = layout.river_half_at(fs) + 1.2
+			var wl_c: float = layout.river_level(fs)
 			var fwd := Vector3(float(rp_c["tx"]), 0.0, float(rp_c["tz"])).normalized()
 			var right := Vector3(-fwd.z, 0.0, fwd.x)
-			var center := Vector3(float(rp_c["x"]), 0.5 * (top_y + bot_y), float(rp_c["z"]))
+			for si_l: int in range(4):
+				var u_v: float = -0.85 + float(si_l) * 0.56
+				var hj_l: float = MavsRefugeLayout.hash2_i(ci * 37 + step_k * 11 + si_l, 293)
+				var lx_p: float = float(rp_c["x"]) + right.x * (hw_cat * u_v)
+				var lz_p: float = float(rp_c["z"]) + right.z * (hw_cat * u_v)
+				var top_y: float = wl_c + lerpf(0.25, 1.15, hj_l) + (0.9 if absf(u_v) > 0.7 else 0.0)
+				_add_oriented_box_mesh(ledge_st, Vector3(lx_p, top_y - 1.2, lz_p), right, fwd, lerpf(4.2, 7.6, hj_l), 2.4, lerpf(3.2, 5.4, 1.0 - hj_l * 0.5))
 
-			_add_oriented_box_mesh(ledge_st, center - fwd * 0.6, right, fwd, hw_c * 2.4, top_y - bot_y + 0.45, 2.2)
-
-			var fall_m := QuadMesh.new()
-			fall_m.size = Vector2(hw_c * 1.85, top_y - bot_y + 0.35)
-			var fall_mi := MeshInstance3D.new()
-			fall_mi.name = "CascadeStep_%d_%d" % [ci, step_k]
-			fall_mi.mesh = fall_m
-			fall_mi.global_transform = Transform3D(Basis(right, Vector3.UP, fwd).rotated(right, -0.32), center + fwd * 0.65)
-			var fmat := ShaderMaterial.new()
-			fmat.shader = WATER_FALL_SHADER
-			fall_mi.material_override = fmat
-			fall_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			water_root.add_child(fall_mi)
-			stats["waterfalls"] = int(stats["waterfalls"]) + 1
-
-		for bi: int in range(28):
+		for bi: int in range(42):
 			var h1: float = MavsRefugeLayout.hash2_i(bi + 13, 311)
 			var h2: float = MavsRefugeLayout.hash2_i(bi + 13, 419)
-			var sb: float = cs + lerpf(-22.0, 26.0, h1)
-			var rb_d: Dictionary = layout.river_at(sb)
-			var lt := Vector2(-float(rb_d["tz"]), float(rb_d["tx"]))
+			var sb: float = cs + lerpf(-28.0, 32.0, h1)
+			var rb_b: Dictionary = layout.river_at(sb)
+			var lt := Vector2(-float(rb_b["tz"]), float(rb_b["tx"]))
 			var sd: float = -1.0 if bi % 2 == 0 else 1.0
-			var off_b: float = layout.river_half_at(sb) + lerpf(-0.6, 5.2, h2)
-			var bx: float = float(rb_d["x"]) + lt.x * sd * off_b
-			var bz: float = float(rb_d["z"]) + lt.y * sd * off_b
-			var by: float = minf(layout.terrain_h(bx, bz), layout.river_level(sb) + 0.45)
-			var sc_b: float = lerpf(0.9, 2.4, h2)
-			boulder_xf.append(Transform3D(Basis(Vector3.UP, h1 * TAU).scaled(Vector3(sc_b, sc_b * 0.68, sc_b * 0.88)), Vector3(bx, by + 0.15, bz)))
+			var off_b: float = (lerpf(-0.75, 0.75, h2) * layout.river_half_at(sb)) if bi < 10 else (sd * (layout.river_half_at(sb) + lerpf(0.8, 7.5, h2)))
+			var bx: float = float(rb_b["x"]) + lt.x * off_b
+			var bz: float = float(rb_b["z"]) + lt.y * off_b
+			var by: float = minf(layout.terrain_h(bx, bz), layout.river_level(sb) + 0.40) - 0.25
+			var sc_b: float = lerpf(1.2, 3.4, h2)
+			boulder_xf.append(Transform3D(Basis(Vector3.UP, h1 * TAU).scaled(Vector3(sc_b, sc_b * 0.65, sc_b * 0.88)), Vector3(bx, by + 0.15, bz)))
 
-	# Brook bank boulders along quiet reaches
-	for ri_b: int in range(130):
-		var s_q: float = lerpf(1700.0, layout.river_len - 1700.0, float(ri_b) / 130.0)
+	# Riverbank boulders strictly along the true outer bank edge (`half + 1.5 .. half + 5.2 m` — never blocking quiet channel!)
+	for ri_b: int in range(150):
+		var s_q: float = lerpf(1350.0, layout.river_len - 1350.0, float(ri_b) / 150.0)
+		if layout.cataract_k(s_q) > 0.35:
+			continue
 		var rq: Dictionary = layout.river_at(s_q)
 		var rx_q: float = float(rq["x"])
 		var rz_q: float = float(rq["z"])
@@ -138,23 +237,23 @@ func _build_girder_brook_cascade_and_bridges(
 		for br_d_v: Variant in b_bridges:
 			var br_d: Dictionary = br_d_v
 			var bp: Vector3 = br_d["pos"]
-			if Vector2(rx_q - bp.x, rz_q - bp.z).length() < 16.0:
+			if Vector2(rx_q - bp.x, rz_q - bp.z).length() < 24.0:
 				near_br = true
 				break
 		if near_br:
 			continue
 		var hq1: float = MavsRefugeLayout.hash2_i(ri_b, 719)
 		var hq2: float = MavsRefugeLayout.hash2_i(ri_b, 829)
-		if hq1 > 0.52:
+		if hq1 > 0.56:
 			continue
 		var sd_q: float = -1.0 if ri_b % 2 == 0 else 1.0
 		var lt_q := Vector2(-float(rq["tz"]), float(rq["tx"]))
-		var off_q: float = layout.river_half_at(s_q) + lerpf(0.2, 3.6, hq2)
+		var off_q: float = layout.river_half_at(s_q) + lerpf(1.6, 5.2, hq2)
 		var bx_q: float = rx_q + lt_q.x * sd_q * off_q
 		var bz_q: float = rz_q + lt_q.y * sd_q * off_q
 		var by_q: float = minf(layout.terrain_h(bx_q, bz_q), layout.river_level(s_q) + 0.35)
-		var rk_q: float = lerpf(0.75, 1.95, hq2)
-		boulder_xf.append(Transform3D(Basis(Vector3.UP, hq1 * TAU).scaled(Vector3(rk_q, rk_q * 0.65, rk_q * 0.90)), Vector3(bx_q, by_q + 0.12, bz_q)))
+		var rk_q: float = lerpf(0.85, 2.25, hq2)
+		boulder_xf.append(Transform3D(Basis(Vector3.UP, hq1 * TAU).scaled(Vector3(rk_q, rk_q * 0.62, rk_q * 0.90)), Vector3(bx_q, by_q + 0.12, bz_q)))
 
 	var ledge_m: ArrayMesh = KratorKmat.smooth_and_bevel_rock_mesh(ledge_st.commit(), 0.45)
 	if ledge_m.get_surface_count() > 0:

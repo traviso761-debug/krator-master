@@ -18,6 +18,10 @@ const KProgressPanelScript := preload("res://krator/kprogress_panel.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 const MOUNT_SPECIES: Array[String] = [
+	"br_quetzalcoatlus",
+	"br_wingclaw_archaeopteryx",
+	"br_nightwing_bat",
+	"br_giant_dragonfly",
 	"br_ridge_raptor",
 	"br_staghorn_beetle",
 	"br_threehorn_tricorn",
@@ -283,6 +287,7 @@ func _init_party_and_mounts() -> void:
 	progress_panel.name = "ProgressPanel"
 	hud.add_child(progress_panel)
 
+	hire_beast_mount("br_quetzalcoatlus", false)
 	hire_beast_mount("br_ridge_raptor", false)
 	hire_beast_mount("br_staghorn_beetle", false)
 
@@ -360,7 +365,14 @@ func step(dt: float, sim_minutes: float) -> void:
 	if not spawned or party == null:
 		return
 	party.call("step", dt, Vector3.ZERO)
+	var climb_in: float = 0.0
+	if Input.is_key_pressed(KEY_SPACE):
+		climb_in += 14.0
+	if Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_C):
+		climb_in -= 12.0
 	for km: KMount in mounts:
+		if km.is_ridden() and km.is_flying_mount() and absf(climb_in) > 0.01:
+			km.adjust_flight_alt(climb_in * dt, dt)
 		km.follow(dt)
 	combat.call("step", dt)
 	law_node.call("step", dt)

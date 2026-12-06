@@ -40,6 +40,7 @@ func build_all(
 	fauna_root: Node3D,
 	interiors_root: Node3D
 ) -> void:
+	layout_ref = layout
 	var grp := Node3D.new()
 	grp.name = "RuralHamletsAndRanches"
 	outskirts_root.add_child(grp)
@@ -69,7 +70,8 @@ func build_all(
 				var u0: float = float(si) / float(n_s)
 				var u1: float = float(si + 1) / float(n_s)
 				var qm: Vector2 = p0.lerp(p1, 0.5 * (u0 + u1))
-				if float(layout.call("river_dist", qm.x, qm.y)) < 12.5:
+				var rv_rd: Vector2 = layout.call("river_near", qm.x, qm.y)
+				if rv_rd.x < float(layout.call("river_half_at", rv_rd.y)) + 7.5:
 					continue
 				var q0: Vector2 = p0.lerp(p1, u0)
 				var q1: Vector2 = p0.lerp(p1, u1)
@@ -339,20 +341,45 @@ func step_rural(dt: float, cam_pos: Vector3, sun_alt_rad: float, time_sec: float
 		var d_cam: float = broot.position.distance_to(cam_pos)
 		if d_cam > 230.0:
 			continue
-		# Gentle kraal grazing stroll + idle cycle
-		var ph: float = float(hb["phase"]) + dt * 0.22
+		# Gentle kraal grazing stroll + trough visit + alert call + terrain-normal slope grounding!
+		var ph: float = float(hb["phase"]) + dt * 0.26
 		hb["phase"] = ph
-		var walking: bool = sin(ph * 0.7) > 0.45
+		var walking: bool = sin(ph * 0.72) > 0.36
+		var kc: Vector3 = hb["kraal_c"]
+		var hp: Vector3 = hb["home_pos"]
 		if walking:
-			var kc: Vector3 = hb["kraal_c"]
-			var hp: Vector3 = hb["home_pos"]
 			var target := Vector3(
-				clampf(hp.x + cos(ph) * 2.8, kc.x - 13.5, kc.x + 13.5),
+				clampf(hp.x + cos(ph * 0.85) * 4.4, kc.x - 14.0, kc.x + 14.0),
 				hp.y,
-				clampf(hp.z + sin(ph * 1.3) * 2.2, kc.z - 8.5, kc.z + 9.5)
+				clampf(hp.z + sin(ph * 1.15) * 3.4, kc.z - 9.0, kc.z + 9.5)
 			)
+			target.y = float(layout_ref.call("terrain_h", target.x, target.z)) if layout_ref != null else hp.y
 			var delta: Vector3 = target - broot.position
-			if delta.length_squared() > 0.02:
-				broot.position = broot.position.lerp(target, minf(1.0, dt * 0.55))
-				broot.rotation.y = lerpf(broot.rotation.y, atan2(delta.x, delta.z), minf(1.0, dt * 2.2))
-		fauna_stations.call("animate_external_beast", hb["rec"] as Dictionary, dt, 0.8 if walking else 0.0)
+			if Vector2(delta.x, delta.z).length_squared() > 0.02:
+				broot.position = broot.position.lerp(target, minf(1.0, dt * 0.65))
+				var wyaw: float = lerp_angle(broot.rotation.y, atan2(delta.x, delta.z), minf(1.0, dt * 2.4))
+				broot.rotation = _ground_rot(broot.position.x, broot.position.z, wyaw)
+		else:
+			var iyaw: float = float(hb["home_yaw"]) + sin(ph * 0.5) * 0.18
+			broot.rotation = _ground_rot(broot.position.x, broot.position.z, lerp_angle(broot.rotation.y, iyaw, minf(1.0, dt * 1.5)))
+		var rec_h: Dictionary = hb["rec"] as Dictionary
+		var ap_h: AnimationPlayer = rec_h.get("anim_player") as AnimationPlayer
+		if not walking and sin(ph * 1.15) > 0.89 and ap_h != null and ap_h.has_animation("rear_roar"):
+			fauna_stations.call("_advance_fauna_anim", rec_h, "rear_roar", dt, d_cam)
+		else:
+			fauna_stations.call("animate_external_beast", rec_h, dt, 0.9 if walking else 0.0)
+
+
+var layout_ref: RefCounted = null
+
+
+func _ground_rot(x: float, z: float, yaw_r: float) -> Vector3:
+	if layout_ref == null:
+		return Vector3(0.0, yaw_r, 0.0)
+	var fwd := Vector2(sin(yaw_r), cos(yaw_r))
+	var rgt := Vector2(cos(yaw_r), -sin(yaw_r))
+	var hf: float = float(layout_ref.call("terrain_h", x + fwd.x * 1.1, z + fwd.y * 1.1))
+	var hb_v: float = float(layout_ref.call("terrain_h", x - fwd.x * 1.1, z - fwd.y * 1.1))
+	var hr: float = float(layout_ref.call("terrain_h", x + rgt.x * 0.8, z + rgt.y * 0.8))
+	var hl: float = float(layout_ref.call("terrain_h", x - rgt.x * 0.8, z - rgt.y * 0.8))
+	return Vector3(clampf(-atan2(hf - hb_v, 2.2), -0.28, 0.28), yaw_r, clampf(atan2(hl - hr, 1.6), -0.22, 0.22))

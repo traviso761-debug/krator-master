@@ -319,6 +319,39 @@ func _build_permanent_moot_commons(nc: Dictionary) -> void:
 	MRArch._spawn_tlaai_totem_post(perm_grp, mat_lib, Vector3(camp_center.x, camp_center.y, camp_center.z - 7.8), str(nc.get("tlaai", "Gördar Nda-Kamp")), "quetzal")
 
 
+func _make_camp_brazier(parent: Node3D, pos: Vector3) -> Node3D:
+	var br_n := Node3D.new()
+	br_n.name = "CampBrazier"
+	br_n.position = pos
+	parent.add_child(br_n)
+
+	var bowl := CylinderMesh.new()
+	bowl.top_radius = 0.68
+	bowl.bottom_radius = 0.52
+	bowl.height = 0.34
+	var bowl_mi := MeshInstance3D.new()
+	bowl_mi.mesh = bowl
+	bowl_mi.position = Vector3(0.0, 0.17, 0.0)
+	bowl_mi.material_override = mat_lib.call("get_mat", "sandstone_hearth")
+	br_n.add_child(bowl_mi)
+
+	var coal := CylinderMesh.new()
+	coal.top_radius = 0.46
+	coal.bottom_radius = 0.56
+	coal.height = 0.18
+	var coal_mi := MeshInstance3D.new()
+	coal_mi.mesh = coal
+	coal_mi.position = Vector3(0.0, 0.32, 0.0)
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color(0.96, 0.38, 0.08)
+	cmat.emission_enabled = true
+	cmat.emission = Color(1.0, 0.48, 0.14)
+	cmat.emission_energy_multiplier = 2.1
+	coal_mi.material_override = cmat
+	br_n.add_child(coal_mi)
+	return br_n
+
+
 func _build_migratory_band_berths(nc: Dictionary) -> void:
 	slots.clear()
 	var pads: Array = nc.get("pads", [])
@@ -348,6 +381,7 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 		add_child(sroot)
 
 		var th := Node3D.new(); th.name = "PitchedTents"; sroot.add_child(th)
+		var brazier_g: Node3D = _make_camp_brazier(th, p_pos + Vector3(sin(p_yaw) * 3.4, 0.02, cos(p_yaw) * 3.4))
 		var ch := Node3D.new(); ch.name = "PadCargoStack"
 		ch.position = p_pos + Vector3(cos(p_yaw) * 4.6 + sin(p_yaw) * 2.2, 0.02, -sin(p_yaw) * 4.6 + cos(p_yaw) * 2.2)
 		ch.rotation.y = p_yaw
@@ -383,10 +417,14 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"offer_stock_kg": 36.0,
 			"slot_root": sroot,
 			"tent_holder": th,
+			"brazier_node": brazier_g,
+			"main_tent_node": null,
+			"side_tent_node": null,
 			"cargo_holder": ch,
 			"tent_city": tent_city,
 			"beast_recs": [frec] if not frec.is_empty() else [],
 			"beast_roots": [broot] if broot != null else [],
+			"rider_nodes": [],
 			"envoy_npc_idx": -1,
 		}
 		slots.append(sd)
@@ -411,17 +449,22 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 		add_child(sroot_f)
 
 		var th_f := Node3D.new(); th_f.name = "FlyerRoostTents"; sroot_f.add_child(th_f)
+		var brazier_f: Node3D = _make_camp_brazier(th_f, f_pos + Vector3(sin(f_yaw) * 2.9, 0.02, cos(f_yaw) * 2.9))
 		var ch_f := Node3D.new(); ch_f.name = "FlyerRoostCargo"
 		ch_f.position = f_pos + Vector3(2.8, 0.04, -1.8)
 		sroot_f.add_child(ch_f)
 
 		var frec_f: Dictionary = fauna_stations.call("spawn_convoy_beast", str(bspec_f["beast"]), bspec_f["tack"] as Array) if fauna_stations != null else {}
 		var broot_f: Node3D = frec_f.get("root", null) as Node3D
+		var rider_list_f: Array = []
 		if broot_f != null:
 			sroot_f.add_child(broot_f)
+			var r_fig_f: Node3D = MavsRefugeNomadCamp._attach_flyer_rider_fig(broot_f, str(bspec_f["beast"]), str(bspec_f.get("culture_pack", "beast_riders")), 60 + fi)
+			if r_fig_f != null:
+				rider_list_f.append(r_fig_f)
 
 		var init_st_f: String = "pitched" if fi == 0 else "arriving"
-		var init_pr_f: float = 1.0 if fi == 0 else 0.58
+		var init_pr_f: float = 1.0 if fi == 0 else 0.84
 		var sky_entry: Vector3 = lip_p + out_v * 460.0 + Vector3(0.0, 52.0, 65.0)
 		var mkt_p_f: Vector3 = _market_dest(6 + fi)
 
@@ -447,10 +490,14 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"offer_stock_kg": 30.0,
 			"slot_root": sroot_f,
 			"tent_holder": th_f,
+			"brazier_node": brazier_f,
+			"main_tent_node": null,
+			"side_tent_node": null,
 			"cargo_holder": ch_f,
 			"tent_city": tent_city,
 			"beast_recs": [frec_f] if not frec_f.is_empty() else [],
 			"beast_roots": [broot_f] if broot_f != null else [],
+			"rider_nodes": rider_list_f,
 			"envoy_npc_idx": -1,
 		}
 		slots.append(sd_f)
@@ -469,13 +516,43 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 		_update_band_positions_and_poses(0.0)
 
 
+func _is_on_ground_state(st: String) -> bool:
+	return st in ["claiming_setup", "pitched", "striking_boarding"]
+
+
 func _sync_slot_visibility(slot_d: Dictionary) -> void:
-	var is_pitched: bool = str(slot_d["state"]) == "pitched"
-	var is_away: bool = str(slot_d["state"]) == "away"
+	var st_s: String = str(slot_d["state"])
+	var u: float = clampf(float(slot_d.get("progress", 0.0)), 0.0, 1.0)
+	var camp_active: bool = _is_on_ground_state(st_s)
+	var is_away: bool = (st_s == "away")
+
+	var show_brazier: bool = (st_s == "pitched") or (st_s == "claiming_setup" and u >= 0.20) or (st_s == "striking_boarding" and u < 0.85)
+	var show_main_t: bool = (st_s == "pitched") or (st_s == "claiming_setup" and u >= 0.50) or (st_s == "striking_boarding" and u < 0.72)
+	var show_side_t: bool = (st_s == "pitched") or (st_s == "claiming_setup" and u >= 0.78) or (st_s == "striking_boarding" and u < 0.48)
+	var show_cargo: bool = (st_s == "pitched") or (st_s == "claiming_setup" and u >= 0.92) or (st_s == "striking_boarding" and u < 0.22)
+
 	var th: Node3D = slot_d["tent_holder"]
-	th.visible = is_pitched
-	th.process_mode = Node.PROCESS_MODE_INHERIT if is_pitched else Node.PROCESS_MODE_DISABLED
-	(slot_d["cargo_holder"] as Node3D).visible = is_pitched
+	th.visible = camp_active
+	th.process_mode = Node.PROCESS_MODE_INHERIT if camp_active else Node.PROCESS_MODE_DISABLED
+	var br_n: Node3D = slot_d.get("brazier_node") as Node3D
+	if br_n != null and is_instance_valid(br_n):
+		br_n.visible = show_brazier
+	var mt_n: Node3D = slot_d.get("main_tent_node") as Node3D
+	if mt_n != null and is_instance_valid(mt_n):
+		mt_n.visible = show_main_t
+		mt_n.process_mode = Node.PROCESS_MODE_INHERIT if show_main_t else Node.PROCESS_MODE_DISABLED
+	var st_n: Node3D = slot_d.get("side_tent_node") as Node3D
+	if st_n != null and is_instance_valid(st_n):
+		st_n.visible = show_side_t
+		st_n.process_mode = Node.PROCESS_MODE_INHERIT if show_side_t else Node.PROCESS_MODE_DISABLED
+	(slot_d["cargo_holder"] as Node3D).visible = show_cargo
+
+	var rider_mounted: bool = (st_s in ["arriving", "departing"]) or (st_s == "striking_boarding" and u >= 0.90)
+	for rn_v: Variant in (slot_d.get("rider_nodes", []) as Array):
+		var rn: Node3D = rn_v as Node3D
+		if rn != null and is_instance_valid(rn):
+			rn.visible = rider_mounted and (not is_away)
+
 	for br_v: Variant in (slot_d["beast_roots"] as Array):
 		var br: Node3D = br_v as Node3D
 		if br != null and is_instance_valid(br):
@@ -485,7 +562,8 @@ func _sync_slot_visibility(slot_d: Dictionary) -> void:
 func _rebuild_slot_tents_and_cargo(slot_d: Dictionary) -> void:
 	var th: Node3D = slot_d["tent_holder"]
 	for ch: Node in th.get_children():
-		ch.free()
+		if ch.name != "CampBrazier":
+			ch.free()
 	var ch_c: Node3D = slot_d["cargo_holder"]
 	for cc: Node in ch_c.get_children():
 		cc.free()
@@ -501,13 +579,23 @@ func _rebuild_slot_tents_and_cargo(slot_d: Dictionary) -> void:
 	var side_p: Vector3 = p_pos - right_v * (3.6 if bkind == "canopy_flyer" else 5.8) + back_v * 1.2
 	side_p.y = p_pos.y if bkind == "canopy_flyer" else float(layout.call("terrain_h", side_p.x, side_p.z))
 
-	var t_lots: Array = [
+	var main_lots: Array = [
 		{"id": "pad_main", "key": str(b["tent_main"]), "v": 0, "x": p_pos.x, "y": p_pos.y, "z": p_pos.z, "ry": p_yaw},
+	]
+	var built_main: Node3D = t_city.build_plan({"lots": main_lots})
+	built_main.name = "MainTent"
+	th.add_child(built_main)
+	MRArch._build_kit_lot_colliders(t_city, main_lots, built_main)
+	slot_d["main_tent_node"] = built_main
+
+	var side_lots: Array = [
 		{"id": "pad_side", "key": str(b["tent_side"]), "v": 0, "x": side_p.x, "y": side_p.y, "z": side_p.z, "ry": p_yaw + 0.35},
 	]
-	var built: Node3D = t_city.build_plan({"lots": t_lots})
-	th.add_child(built)
-	MRArch._build_kit_lot_colliders(t_city, t_lots, built)
+	var built_side: Node3D = t_city.build_plan({"lots": side_lots})
+	built_side.name = "SideTent"
+	th.add_child(built_side)
+	MRArch._build_kit_lot_colliders(t_city, side_lots, built_side)
+	slot_d["side_tent_node"] = built_side
 
 	var offer_kg: float = float(slot_d.get("offer_stock_kg", 0.0))
 	if sim_layer != null and sim_layer.get("item_catalog") != null and offer_kg >= 2.0:
@@ -526,17 +614,29 @@ func _set_slot_state(slot_d: Dictionary, new_state: String) -> void:
 	var prev_st: String = str(slot_d["state"])
 	slot_d["state"] = new_state
 	_sync_slot_visibility(slot_d)
-	if sim_layer != null and (prev_st == "pitched") != (new_state == "pitched"):
-		sim_layer.call(
-			"set_nomad_band_pitched",
-			int(slot_d["pad_idx"]),
-			new_state == "pitched",
-			slot_d["pad_pos"] as Vector3,
-			float(slot_d["pad_yaw"]),
-			slot_d["mount_tether_pos"] as Vector3,
-			slot_d["market_pos"] as Vector3,
-			slot_d["band"] as Dictionary
-		)
+	var prev_on: bool = _is_on_ground_state(prev_st)
+	var new_on: bool = _is_on_ground_state(new_state)
+	if sim_layer != null:
+		if prev_on != new_on:
+			sim_layer.call(
+				"set_nomad_band_pitched",
+				int(slot_d["pad_idx"]),
+				new_on,
+				slot_d["pad_pos"] as Vector3,
+				float(slot_d["pad_yaw"]),
+				slot_d["mount_tether_pos"] as Vector3,
+				slot_d["market_pos"] as Vector3,
+				slot_d["band"] as Dictionary
+			)
+		var landing_p: Vector3 = slot_d.get("hangar_bay_pos", slot_d["mount_tether_pos"]) as Vector3
+		var pad_p: Vector3 = slot_d["pad_pos"] as Vector3
+		var p_yaw: float = float(slot_d["pad_yaw"])
+		if new_state == "claiming_setup":
+			sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), landing_p if prev_st == "arriving" else null, pad_p, p_yaw, "CLAIM")
+		elif new_state == "striking_boarding":
+			sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, pad_p, p_yaw, "STRIKE")
+		else:
+			sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, null, p_yaw, "")
 
 
 func toggle_war_muster(force: Variant = null) -> bool:
@@ -595,13 +695,24 @@ func step_camp_sim(dt_min: float) -> void:
 		if st_s == "arriving":
 			var prog: float = float(slot_d["progress"]) + (dt_min * spd_m) / maxf(25.0, float(slot_d["approach_len"]))
 			if prog >= 1.0:
+				slot_d["progress"] = 0.0
+				_set_slot_state(slot_d, "claiming_setup")
+				_post_camp_news(b, ("landed at Sky-Roost & disembarked to claim %s" if is_flyer else "arrived & began pitching camp at %s") % str(slot_d["berth_label"]))
+			else:
+				slot_d["progress"] = prog
+		elif st_s == "claiming_setup":
+			var setup_dur_m: float = 4.5 if war_muster_active else 14.0
+			var prog_s: float = float(slot_d["progress"]) + dt_min / setup_dur_m
+			if prog_s >= 1.0:
 				slot_d["progress"] = 1.0
 				slot_d["stay_min_left"] = 280.0 if is_rooted else 190.0
 				slot_d["trade_cd_min"] = 30.0
 				_set_slot_state(slot_d, "pitched")
-				_post_camp_news(b, "pitched camp at %s" % str(slot_d["berth_label"]))
 			else:
-				slot_d["progress"] = prog
+				slot_d["progress"] = prog_s
+				_sync_slot_visibility(slot_d)
+				if sim_layer != null and prog_s >= 0.35:
+					sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, slot_d["pad_pos"] as Vector3, float(slot_d["pad_yaw"]), "SETUP")
 		elif st_s == "pitched":
 			var cd: float = float(slot_d["trade_cd_min"]) - dt_min
 			if cd <= 0.0:
@@ -612,7 +723,27 @@ func step_camp_sim(dt_min: float) -> void:
 				var left_m: float = float(slot_d["stay_min_left"]) - dt_min
 				slot_d["stay_min_left"] = left_m
 				if left_m <= 0.0:
-					_set_slot_state(slot_d, "departing")
+					slot_d["progress"] = 0.0
+					_set_slot_state(slot_d, "striking_boarding")
+		elif st_s == "striking_boarding":
+			if war_muster_active:
+				slot_d["progress"] = 1.0
+				_set_slot_state(slot_d, "pitched")
+				continue
+			var strike_dur_m: float = 12.0
+			var prog_k: float = float(slot_d["progress"]) + dt_min / strike_dur_m
+			if prog_k >= 1.0:
+				slot_d["progress"] = 1.0
+				_set_slot_state(slot_d, "departing")
+				if is_flyer:
+					_post_camp_news(b, "struck camp on %s, embarked onto flyer mounts & took wing" % str(slot_d["berth_label"]))
+			else:
+				slot_d["progress"] = prog_k
+				_sync_slot_visibility(slot_d)
+				if sim_layer != null:
+					var land_dest: Vector3 = slot_d.get("hangar_bay_pos", slot_d["mount_tether_pos"]) as Vector3
+					var tgt_k: Vector3 = land_dest if prog_k >= 0.68 else (slot_d["pad_pos"] as Vector3)
+					sim_layer.call("set_nomad_band_stage_override", int(slot_d["pad_idx"]), null, tgt_k, float(slot_d["pad_yaw"]), "CLAIM" if prog_k >= 0.68 else "STRIKE")
 		elif st_s == "departing":
 			if war_muster_active:
 				_set_slot_state(slot_d, "arriving")
@@ -665,6 +796,7 @@ func _update_band_positions_and_poses(dt: float) -> void:
 		var b_recs: Array = slot_d["beast_recs"]
 
 		if bkind == "canopy_flyer":
+			var bay_p: Vector3 = slot_d["hangar_bay_pos"]
 			var lip_p: Vector3 = slot_d["hangar_lip_pos"]
 			var out_v: Vector3 = slot_d["hangar_out_v"]
 			var sky_p: Vector3 = slot_d["sky_entry_pos"]
@@ -680,10 +812,11 @@ func _update_band_positions_and_poses(dt: float) -> void:
 						var fwd_f: Vector3 = (lip_p - sky_p).normalized() * (1.0 if st_s == "arriving" else -1.0)
 						froot.rotation = Vector3(0.0, atan2(fwd_f.x, fwd_f.z), sin(u_f * PI) * 0.16)
 					else:
-						froot.position = lip_p - out_v * 0.5
+						var is_bat_r: bool = str((slot_d["band"] as Dictionary).get("beast", "")) == "br_nightwing_bat"
+						froot.position = bay_p + Vector3(0.0, 1.45 if is_bat_r else 0.0, 0.0)
 						froot.rotation = Vector3(0.0, atan2(out_v.x, out_v.z), 0.0)
 					if fauna_stations != null and not frec_f.is_empty():
-						fauna_stations.call("animate_external_beast", frec_f, dt if flying else 0.0, 12.0 if flying else 0.0)
+						fauna_stations.call("animate_external_beast", frec_f, dt, 12.0 if flying else 0.0)
 		else:
 			var cur_xz := Vector2(p_pos.x, p_pos.z)
 			var cur_yaw: float = p_yaw
@@ -706,7 +839,7 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					broot.position = Vector3(cur_xz.x, float(layout.call("terrain_h", cur_xz.x, cur_xz.y)), cur_xz.y)
 					broot.rotation.y = cur_yaw
 					if fauna_stations != null and not frec_g.is_empty():
-						fauna_stations.call("animate_external_beast", frec_g, dt if moving else 0.0, 1.15 if moving else 0.0)
+						fauna_stations.call("animate_external_beast", frec_g, dt, 1.15 if moving else 0.0)
 
 			var nidx: int = int(slot_d.get("envoy_npc_idx", -1))
 			if sim_layer != null:
@@ -714,7 +847,8 @@ func _update_band_positions_and_poses(dt: float) -> void:
 				if nidx >= 0 and nidx < named_arr.size():
 					var nd: Dictionary = named_arr[nidx]
 					var b_info: Dictionary = slot_d["band"]
-					nd["name"] = str(b_info["envoy_title"])
+					var p_nm_e: String = str(nd.get("person_name", ""))
+					nd["name"] = ("%s · %s" % [p_nm_e, str(b_info["envoy_title"])]) if p_nm_e != "" else str(b_info["envoy_title"])
 					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 3.4, p_pos.z + cos(p_yaw) * 3.4)
 					var duty_p := Vector3(duty_xz.x, float(layout.call("terrain_h", duty_xz.x, duty_xz.y)), duty_xz.y)
 					nd["duty_pos"] = duty_p
@@ -731,7 +865,7 @@ func _sync_stats() -> void:
 	var n_i: int = 0
 	var n_f: int = 0
 	for s: Dictionary in slots:
-		if str(s["state"]) == "pitched":
+		if _is_on_ground_state(str(s["state"])):
 			n_p += 1
 			if str((s["band"] as Dictionary).get("archetype", "rooted")) == "rooted":
 				n_r += 1

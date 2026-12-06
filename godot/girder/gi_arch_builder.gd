@@ -550,9 +550,10 @@ func _build_tower_overgrowth(layout: RefCounted, mat_lib: RefCounted, towers_roo
 				continue
 			var fy: float = float(fl["y"])
 
-			# A. Hanging Liana Curtains & Mossy Slab Lips on all 4 faces (clearing lift shafts!)
-			if fk <= 26:
-				var max_drop: float = 3.2 if fk >= 25 else maxf(3.0, (float(fk) - 4.2) * TOWER_FH)
+			# A. Hanging Liana Curtains & Mossy Slab Lips on wild middle storeys (`fk = 7..24` — strictly clear of inhabited dwellings & lift shafts!)
+			if fk >= 7 and fk <= 24:
+				var y_floor6: float = float((floors_a[6] as Dictionary)["y"])
+				var max_drop: float = maxf(2.2, fy - y_floor6 - 0.85)
 				for fc: Array in [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]:
 					var fcx: float = float(fc[0])
 					var fcz: float = float(fc[1])
@@ -564,22 +565,22 @@ func _build_tower_overgrowth(layout: RefCounted, mat_lib: RefCounted, towers_roo
 					for m_i: int in range(n_lips):
 						var t_off: float = _rr(-22.5, 22.5)
 						var p_lip: Vector3 = edge_c + f_tan * t_off
-						if absf(fcx - lf_ox) < 0.1 and absf(fcz) < 0.1 and absf(p_lip.z - lf_z) < 5.5:
+						if absf(fcx - lf_ox) < 0.1 and absf(fcz) < 0.1 and absf(p_lip.z - lf_z) < 5.8:
 							continue
 						var lw: float = _rr(2.2, 5.6)
-						var ld: float = _rr(0.8, 1.8)
-						MRTerrain._add_oriented_box_mesh(moss_st, p_lip - f_out * (ld * 0.4) + Vector3(0.0, 0.06, 0.0), f_tan, f_out, lw, 0.12, ld)
+						var ld: float = _rr(0.9, 1.6)
+						MRTerrain._add_oriented_box_mesh(moss_st, p_lip + f_out * 0.18 + Vector3(0.0, 0.06, 0.0), f_tan, f_out, lw, 0.12, ld)
 
-					var n_curt: int = int(roundf(dens * _rr(6.0, 10.0)))
+					var n_curt: int = int(roundf(dens * _rr(5.0, 8.0)))
 					for q_i: int in range(n_curt):
-						var t_c: float = _rr(-22.8, 22.8)
+						var t_c: float = _rr(-21.8, 21.8)
 						var p_c: Vector3 = edge_c + f_tan * t_c
-						if absf(fcx - lf_ox) < 0.1 and absf(fcz) < 0.1 and absf(p_c.z - lf_z) < 5.2:
+						if absf(fcx - lf_ox) < 0.1 and absf(fcz) < 0.1 and absf(p_c.z - lf_z) < 5.8:
 							continue
-						var drop_l: float = minf(max_drop, _rr(4.0, 15.5) * (0.55 + 0.45 * dens))
-						var cw: float = _rr(1.3, 3.1)
+						var drop_l: float = minf(max_drop, _rr(3.8, 13.5) * (0.55 + 0.45 * dens))
+						var cw: float = _rr(1.2, 2.8)
 						var lst: SurfaceTool = liana_a_st if ((q_i + fk) % 2 == 0) else liana_b_st
-						_emit_liana_curtain(lst, p_c + f_out * (0.16 + _rr(0.0, 0.14)), f_tan, f_out, cw, drop_l)
+						_emit_liana_curtain(lst, p_c + f_out * (0.52 + _rr(0.0, 0.16)), f_tan, f_out, cw, drop_l)
 
 			# B. Wild Plate Ferns, Shrubs & Leaning Rim Saplings (`k = 6..24` & `k = 30`, keeping core/stairs clear!)
 			if str(fl["kind"]) != "inhabited":
@@ -611,18 +612,19 @@ func _build_tower_overgrowth(layout: RefCounted, mat_lib: RefCounted, towers_roo
 						MRTerrain._add_oriented_box_mesh(sapling_st, p_fl + lean * 0.5, lean.normalized(), Vector3.RIGHT, lean.length(), 0.22, 0.22)
 						MRTerrain._add_oriented_box_mesh(moss_st, p_fl + lean + Vector3(0.0, 0.35, 0.0), Vector3.RIGHT, Vector3.BACK, 2.1, 0.95, 2.1)
 
-		# C. Climbing Column Creepers up outer column faces
+		# C. Climbing Column Creepers outside slab edge (`thalf + 0.58 m`) along wild storeys (`F7..F23`, clearing lift faces!)
 		for ci_c: int in [0, 3]:
+			var out_cx := Vector3(-1.0 if ci_c == 0 else 1.0, 0.0, 0.0)
+			if absf(out_cx.x - lf_ox) < 0.1:
+				continue
 			for cj_c: int in range(4):
-				var cx_c: float = COL_LINES[ci_c]
 				var cz_c: float = COL_LINES[cj_c]
-				var out_cx := Vector3(-1.0 if ci_c == 0 else 1.0, 0.0, 0.0)
-				var ya_c: float = float((floors_a[5] as Dictionary)["y"])
+				var ya_c: float = float((floors_a[7] as Dictionary)["y"])
 				var yb_c: float = float((floors_a[23] as Dictionary)["y"])
-				_emit_liana_curtain(liana_a_st, Vector3(tx + cx_c, yb_c, tz + cz_c) + out_cx * 1.68, Vector3.BACK, out_cx, 1.45, yb_c - ya_c)
+				_emit_liana_curtain(liana_a_st, Vector3(tx, yb_c, tz + cz_c) + out_cx * (thalf + 0.58), Vector3.BACK, out_cx, 1.35, yb_c - ya_c)
 
-	MRArch._commit_st(grp, "OvergrowthLianasA", liana_a_st, mat_lib.get_mat("foliage_liana"), 1, false)
-	MRArch._commit_st(grp, "OvergrowthLianasB", liana_b_st, mat_lib.get_mat("foliage_liana_alt"), 1, false)
+	MRArch._commit_st(grp, "OvergrowthLianasA", liana_a_st, mat_lib.get_mat("tower_liana"), 1, false)
+	MRArch._commit_st(grp, "OvergrowthLianasB", liana_b_st, mat_lib.get_mat("tower_liana_alt"), 1, false)
 	MRArch._commit_st(grp, "OvergrowthMossCushions", moss_st, mat_lib.get_mat("moss_cushion"), 1)
 	MRArch._commit_st(grp, "OvergrowthWildFerns", fern_st, mat_lib.get_mat("foliage_understory"), 1, false)
 	MRArch._commit_st(grp, "OvergrowthSaplingStems", sapling_st, mat_lib.get_mat("bark_mahogany"), 1)
@@ -633,10 +635,11 @@ static func _emit_liana_curtain(st: SurfaceTool, top_mid: Vector3, tan_v: Vector
 	var prev_y: float = top_mid.y
 	var prev_out: float = 0.0
 	var prev_hw: float = w * 0.5
+	var out_uv2 := Vector2(out_v.x, out_v.z)
 	for i: int in range(1, n_seg + 1):
 		var t: float = float(i) / float(n_seg)
 		var ny: float = top_mid.y - drop_len * t
-		var nout: float = sin(t * 2.5) * 0.28 * minf(1.0, drop_len / 8.0)
+		var nout: float = (0.14 + 0.20 * sin(t * PI * 0.82)) * minf(1.0, drop_len / 8.0)
 		var nhw: float = w * 0.5 * lerpf(1.0, 0.42, t)
 		var a0: Vector3 = Vector3(top_mid.x, prev_y, top_mid.z) - tan_v * prev_hw + out_v * prev_out
 		var a1: Vector3 = Vector3(top_mid.x, prev_y, top_mid.z) + tan_v * prev_hw + out_v * prev_out
@@ -644,8 +647,8 @@ static func _emit_liana_curtain(st: SurfaceTool, top_mid: Vector3, tan_v: Vector
 		var b0: Vector3 = Vector3(top_mid.x, ny, top_mid.z) - tan_v * nhw + out_v * nout
 		var v0: float = float(i - 1) / float(n_seg)
 		var v1: float = t
-		MRTerrain._emit_quad_outward(st, a0, out_v, Vector2(0.0, v0), a1, out_v, Vector2(1.0, v0), b1, out_v, Vector2(1.0, v1), b0, out_v, Vector2(0.0, v1))
-		MRTerrain._emit_quad_outward(st, a0, -out_v, Vector2(0.0, v0), b0, -out_v, Vector2(0.0, v1), b1, -out_v, Vector2(1.0, v1), a1, -out_v, Vector2(1.0, v0))
+		MRTerrain._emit_quad_outward(st, a0, out_v, Vector2(0.0, v0), a1, out_v, Vector2(1.0, v0), b1, out_v, Vector2(1.0, v1), b0, out_v, Vector2(0.0, v1), out_uv2, out_uv2, out_uv2, out_uv2)
+		MRTerrain._emit_quad_outward(st, a0, -out_v, Vector2(0.0, v0), b0, -out_v, Vector2(0.0, v1), b1, -out_v, Vector2(1.0, v1), a1, -out_v, Vector2(1.0, v0), out_uv2, out_uv2, out_uv2, out_uv2)
 		prev_y = ny
 		prev_out = nout
 		prev_hw = nhw
@@ -1093,20 +1096,53 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		var tan_d := Vector3(0.0, 0.0, ox_l)
 		var half_cage: float = 2.45
 
-		# Full-height 4-column timber guide-mast lattice (`y0_l .. y_top + 8.0 m`) + Top Sheave Headhouse
-		var mast_h: float = (y_top + 8.0) - (y0_l - 0.4)
+		# Full-height 4-column timber guide-mast lattice (`y0_l .. y_top + 8.2 m`) + Counterweight Guide-Rails + Top Sheave Headhouse
+		var y_sheave: float = y_top + 8.2
+		var cw_lat: float = half_cage + 0.68
+		var mast_h: float = (y_sheave + 0.4) - (y0_l - 0.4)
 		var mast_mid_y: float = (y0_l - 0.4) + mast_h * 0.5
 		for cx_m: float in [-1.0, 1.0]:
 			for cz_m: float in [-1.0, 1.0]:
 				MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, mast_mid_y, lz) + out_d * (cx_m * half_cage) + tan_d * (cz_m * half_cage), Vector3.UP, tan_d, mast_h, 0.34, 0.34)
+		# Dedicated 2-rail Counterweight Guide Track flanking `tan_d * cw_lat` (`±out_d * 0.64`) so counterweight rides securely on rails!
+		for cw_gx: float in [-0.64, 0.64]:
+			MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, mast_mid_y, lz) + out_d * cw_gx + tan_d * cw_lat, Vector3.UP, tan_d, mast_h, 0.20, 0.20)
 		var n_br: int = int(roundf(mast_h / 12.0))
 		for bi_l: int in range(n_br + 1):
-			var by_l: float = y0_l + float(bi_l) / float(n_br) * (y_top + 7.6 - y0_l)
+			var by_l: float = y0_l + float(bi_l) / float(n_br) * (y_sheave - 0.4 - y0_l)
 			for cz_b: float in [-1.0, 1.0]:
 				MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, by_l, lz) + tan_d * (cz_b * half_cage), out_d, tan_d, half_cage * 2.0, 0.22, 0.22)
-		MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, y_top + 8.0, lz), out_d, tan_d, 6.0, 0.45, 6.0)
-		for sg_c: float in [-0.82, 0.82]:
-			MRTerrain._add_oriented_box_mesh(rope_st, Vector3(lx, (y0_l + y_top + 7.8) * 0.5, lz) + tan_d * sg_c, Vector3.UP, tan_d, y_top + 7.8 - y0_l, 0.08, 0.08)
+			for cx_b2: float in [-1.0, 1.0]:
+				MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, by_l, lz) + out_d * (cx_b2 * half_cage), tan_d, out_d, half_cage * 2.0, 0.20, 0.20)
+			# Rigid steel/timber tie brackets anchoring the counterweight guide rails directly into the `+tan_d` mast face!
+			for cw_gx2: float in [-0.64, 0.64]:
+				MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, by_l, lz) + out_d * cw_gx2 + tan_d * (half_cage + 0.34), tan_d, out_d, 0.88, 0.18, 0.18)
+			MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, by_l, lz) + tan_d * (cw_lat + 0.14), out_d, tan_d, 1.50, 0.16, 0.16)
+
+		# Extended Top Sheave Headhouse Beam + Weather Hood + Grooved Pulley Wheels + Overhead Tie Cable
+		var head_span_z: float = half_cage + cw_lat + 0.90
+		var head_center_z: float = 0.5 * (cw_lat + 0.45 - (half_cage + 0.45))
+		MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, y_sheave, lz) + tan_d * head_center_z, tan_d, out_d, head_span_z, 0.48, 5.8)
+		for sh_s: float in [-1.0, 1.0]:
+			var sh_slp := (Vector3.UP * 0.52 + out_d * sh_s * 2.9).normalized()
+			MRTerrain._add_oriented_box_mesh(shingle_st, Vector3(lx, y_sheave + 0.85, lz) + tan_d * head_center_z + out_d * (sh_s * 1.48), sh_slp, tan_d, 3.15, 0.14, head_span_z + 0.5)
+		# Overhead horizontal tie cable bridging the cage sheaves (`-0.82`, `+0.82`) over to the counterweight sheave (`cw_lat`)
+		var top_tie_len: float = cw_lat - (-0.82)
+		MRTerrain._add_oriented_box_mesh(rope_st, Vector3(lx, y_sheave + 0.58, lz) + tan_d * ((-0.82 + cw_lat) * 0.5), tan_d, out_d, top_tie_len, 0.09, 0.09)
+
+		var sheave_cyl := CylinderMesh.new()
+		sheave_cyl.top_radius = 0.56
+		sheave_cyl.bottom_radius = 0.56
+		sheave_cyl.height = 0.22
+		sheave_cyl.radial_segments = 14
+		var sheave_nodes: Array[Node3D] = []
+		for sh_lat: float in [-0.82, 0.82, cw_lat]:
+			var sh_mi := MeshInstance3D.new()
+			sh_mi.mesh = sheave_cyl
+			sh_mi.material_override = mat_lib.get_mat("rust_dark")
+			sh_mi.global_transform = Transform3D(Basis(tan_d, out_d, Vector3.UP), Vector3(lx, y_sheave + 0.02, lz) + tan_d * sh_lat)
+			lifts_grp.add_child(sh_mi)
+			sheave_nodes.append(sh_mi)
 
 		# F26 Boarding Bridge (`y_mid`) connecting lift cage directly to Tower Floor 26 Gallery!
 		var f26_bridge_c := Vector3(lx, y_mid - 0.16, lz) - out_d * 2.15
@@ -1120,7 +1156,7 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		MRTerrain._add_oriented_box_collider(col_sb, dock_c, out_d, tan_d, 4.8, 0.30, 5.4)
 		_spawn_plaque(lifts_grp, mat_lib, Vector3(lx, y0_l + 3.45, lz) + out_d * (half_cage + 0.18), tan_d, out_d, str(lf["tlaai"]), "longcrawler", Vector3(2.5, 0.54, 0.10))
 
-		# Moving `AnimatableBody3D` Freight & Passenger Lift Cage (`sync_to_physics = true`)
+		# Moving `AnimatableBody3D` Freight & Passenger Lift Cage (`sync_to_physics = true`) WITH Overhead Shingled Roof Canopy!
 		var cage := AnimatableBody3D.new()
 		cage.name = "GirderCapstanCage_%d" % lid
 		cage.sync_to_physics = true
@@ -1137,12 +1173,34 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		for sx_r: float in [-2.1, 2.1]:
 			MRTerrain._add_oriented_box_mesh(c_st, Vector3(sx_r, 1.05, 0.0), Vector3.BACK, Vector3.RIGHT, 4.3, 0.12, 0.12)
 			MRTerrain._add_oriented_box_mesh(c_st, Vector3(sx_r, 0.55, 0.0), Vector3.BACK, Vector3.RIGHT, 4.3, 0.10, 0.10)
-		MRTerrain._add_oriented_box_mesh(c_st, Vector3(0.0, 3.35, 0.0), Vector3.RIGHT, Vector3.BACK, 4.6, 0.22, 0.36)
+			MRTerrain._add_oriented_box_mesh(c_st, Vector3(sx_r, 3.24, 0.0), Vector3.BACK, Vector3.RIGHT, 4.5, 0.18, 0.18)
+		for sz_r: float in [-2.1, 2.1]:
+			MRTerrain._add_oriented_box_mesh(c_st, Vector3(0.0, 3.24, sz_r), Vector3.RIGHT, Vector3.BACK, 4.5, 0.18, 0.18)
+		# Heavy overhead crosshead beam + twin hoist eyes above the cage roof ridge (`y = 3.92`)
+		MRTerrain._add_oriented_box_mesh(c_st, Vector3(0.0, 3.88, 0.0), Vector3.RIGHT, Vector3.BACK, 4.6, 0.24, 0.38)
+		for hx_e: float in [-0.82, 0.82]:
+			MRTerrain._add_oriented_box_mesh(c_st, Vector3(hx_e, 4.08, 0.0), Vector3.UP, Vector3.RIGHT, 0.28, 0.22, 0.22)
 
 		var cage_mi := MeshInstance3D.new()
+		cage_mi.name = "CageFrameAndFloor"
 		cage_mi.mesh = c_st.commit()
 		cage_mi.material_override = mat_lib.get_mat("plank_warm")
 		cage.add_child(cage_mi)
+
+		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `4.85 × 4.85 m`, `y = 3.28..3.82 m`)
+		var croof_st := SurfaceTool.new()
+		croof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for rf_s: float in [-1.0, 1.0]:
+			var r_slp := Vector3(0.0, 0.54, rf_s * 2.42).normalized()
+			MRTerrain._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.55, rf_s * 1.22), r_slp, Vector3.RIGHT, 2.52, 0.12, 4.82)
+		# Gable barge-boards closing East/West roof ends
+		for gx_g: float in [-2.32, 2.32]:
+			MRTerrain._add_oriented_box_mesh(croof_st, Vector3(gx_g, 3.46, 0.0), Vector3.BACK, Vector3.RIGHT, 3.1, 0.34, 0.10)
+		var cage_roof_mi := MeshInstance3D.new()
+		cage_roof_mi.name = "CageRoofCanopy"
+		cage_roof_mi.mesh = croof_st.commit()
+		cage_roof_mi.material_override = mat_lib.get_mat("shingle_warm")
+		cage.add_child(cage_roof_mi)
 
 		var cage_cs := CollisionShape3D.new()
 		var cage_box := BoxShape3D.new()
@@ -1156,26 +1214,71 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		cargo_slot.position = Vector3(-1.0, 0.02, 0.0)
 		cage.add_child(cargo_slot)
 
+		# Counterweight Block w/ Iron Guide Shoes & Hoist Eye riding inside the 2-rail Counterweight Guide Track!
+		var cw_root := Node3D.new()
+		cw_root.name = "GirderLiftCounterweight_%d" % lid
+		lifts_grp.add_child(cw_root)
 		var cw_mi := MeshInstance3D.new()
-		cw_mi.name = "GirderLiftCounterweight_%d" % lid
-		cw_mi.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(0.9, 2.2, 1.4), 0.065)
+		cw_mi.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.12, 2.2, 0.92), 0.065)
 		cw_mi.material_override = mat_lib.get_mat("concrete_plinth")
-		cw_mi.position = Vector3(lx, y_top, lz) + tan_d * (half_cage + 0.62)
-		lifts_grp.add_child(cw_mi)
+		cw_mi.rotation.y = atan2(out_d.x, out_d.z)
+		cw_root.add_child(cw_mi)
+		var cw_shoe := MeshInstance3D.new()
+		cw_shoe.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.42, 0.28, 1.04), 0.03)
+		cw_shoe.material_override = mat_lib.get_mat("rust_dark")
+		cw_shoe.position = Vector3(0.0, 0.96, 0.0)
+		cw_shoe.rotation.y = atan2(out_d.x, out_d.z)
+		cw_root.add_child(cw_shoe)
+
+		# Live Dynamic Hoist Cables (`2` to Cage Roof Crosshead + `1` to Counterweight Top Eye)
+		var cable_unit := CylinderMesh.new()
+		cable_unit.top_radius = 0.045
+		cable_unit.bottom_radius = 0.045
+		cable_unit.height = 1.0
+		cable_unit.radial_segments = 6
+		var hoist_cables: Array[MeshInstance3D] = []
+		for hc_s: float in [-0.82, 0.82]:
+			var hc_mi := MeshInstance3D.new()
+			hc_mi.name = ("GirderHoistCable_%d_%s" % [lid, "L" if hc_s < 0.0 else "R"]).validate_node_name()
+			hc_mi.mesh = cable_unit
+			hc_mi.material_override = mat_lib.get_mat("rope")
+			hc_mi.position = Vector3(lx, y_sheave, lz) + tan_d * hc_s
+			lifts_grp.add_child(hc_mi)
+			hoist_cables.append(hc_mi)
+		var cw_cable := MeshInstance3D.new()
+		cw_cable.name = "GirderCounterweightCable_%d" % lid
+		cw_cable.mesh = cable_unit
+		cw_cable.material_override = mat_lib.get_mat("rope")
+		cw_cable.position = Vector3(lx, y_sheave, lz) + tan_d * cw_lat
+		lifts_grp.add_child(cw_cable)
 
 		var init_idx: int = 0 if lid == 0 else (lid % stops.size())
 		var init_y: float = float((stops[init_idx] as Dictionary)["y"])
 		cage.position.y = init_y
+		var init_u: float = clampf((init_y - y0_l) / maxf(1.0, y_top - y0_l), 0.0, 1.0)
+		var init_cw_y: float = lerpf(y_top + 4.0, y0_l + 2.0, init_u)
+		cw_root.position = Vector3(lx, init_cw_y, lz) + tan_d * cw_lat
+		var init_hlen: float = maxf(0.25, (y_sheave + 0.35) - (init_y + 4.05))
+		for hc_init: MeshInstance3D in hoist_cables:
+			hc_init.position.y = (init_y + 4.05) + init_hlen * 0.5
+			hc_init.scale.y = init_hlen
+		var init_cwlen: float = maxf(0.25, (y_sheave + 0.35) - (init_cw_y + 1.10))
+		cw_cable.position.y = (init_cw_y + 1.10) + init_cwlen * 0.5
+		cw_cable.scale.y = init_cwlen
 
 		lifts_runtime.append({
 			"id": lid,
 			"name": str(lf["name"]),
 			"plat_id": int(lf["plat_id"]),
 			"x": lx, "z": lz,
-			"y0": y0_l, "y_mid": y_mid, "y_top": y_top,
+			"y0": y0_l, "y_mid": y_mid, "y_top": y_top, "y_sheave": y_sheave,
 			"stops": stops,
 			"cage": cage,
-			"counterweight": cw_mi,
+			"cage_roof": cage_roof_mi,
+			"counterweight": cw_root,
+			"hoist_cables": hoist_cables,
+			"cw_cable": cw_cable,
+			"sheaves": sheave_nodes,
 			"cargo_slot": cargo_slot,
 			"cur_y": init_y,
 			"stop_idx": init_idx,
@@ -1249,12 +1352,25 @@ func _step_working_lifts(dt: float) -> void:
 				lf_r["cur_y"] = cur_y
 
 		cage.position.y = cur_y
-		var cw: MeshInstance3D = lf_r["counterweight"]
+		var y0_c: float = float(lf_r["y0"])
+		var y_top_c: float = float(lf_r["y_top"])
+		var y_sh: float = float(lf_r.get("y_sheave", y_top_c + 8.2))
+		var u_c: float = clampf((cur_y - y0_c) / maxf(1.0, y_top_c - y0_c), 0.0, 1.0)
+		var cw_y: float = lerpf(y_top_c + 4.0, y0_c + 2.0, u_c)
+		var cw: Node3D = lf_r["counterweight"] as Node3D
 		if cw != null and is_instance_valid(cw):
-			var y0_c: float = float(lf_r["y0"])
-			var y_top_c: float = float(lf_r["y_top"])
-			var u_c: float = clampf((cur_y - y0_c) / maxf(1.0, y_top_c - y0_c), 0.0, 1.0)
-			cw.position.y = lerpf(y_top_c + 4.0, y0_c + 2.0, u_c)
+			cw.position.y = cw_y
+		var h_len: float = maxf(0.25, (y_sh + 0.35) - (cur_y + 4.05))
+		for hc_v: Variant in (lf_r.get("hoist_cables", []) as Array):
+			var hc_m := hc_v as MeshInstance3D
+			if hc_m != null and is_instance_valid(hc_m):
+				hc_m.position.y = (cur_y + 4.05) + h_len * 0.5
+				hc_m.scale.y = h_len
+		var cw_c: MeshInstance3D = lf_r.get("cw_cable") as MeshInstance3D
+		if cw_c != null and is_instance_valid(cw_c):
+			var c_len: float = maxf(0.25, (y_sh + 0.35) - (cw_y + 1.10))
+			cw_c.position.y = (cw_y + 1.10) + c_len * 0.5
+			cw_c.scale.y = c_len
 
 
 # ---------------------------------------------------------------------------

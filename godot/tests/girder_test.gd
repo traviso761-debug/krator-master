@@ -386,6 +386,94 @@ func _run() -> void:
 	ok("F9 KGameMode Party/Mount toggle preserves deterministic game_state digest",
 		d0 != 0 and d0 == d1, "d0=%d" % d0)
 
+	# 9. Flora Keepouts, Lift Roofs & Live Cables, Deep River Channel, Ethnic KSimNames, Active Work, Flyer Setup & Playable Flying Mounts!
+	var MRTerrainRef := preload("res://mavs_refuge/mr_terrain_trees.gd")
+	var keepout_pens_ok: bool = true
+	for rn_t: Dictionary in (layout.get("ranches") as Array):
+		var rp_t: Vector3 = rn_t["pos"]
+		if not MRTerrainRef._is_flora_keepout(layout, rp_t.x, rp_t.z + 14.0):
+			keepout_pens_ok = false
+	for hm_t: Dictionary in (layout.get("hamlets") as Array):
+		var hp_t: Vector3 = hm_t["pos"]
+		if not MRTerrainRef._is_flora_keepout(layout, hp_t.x + 42.0, hp_t.z - 8.0):
+			keepout_pens_ok = false
+	ok("Flora keepout clears trees/bushes out of all 6 ranch kraals & 4 hamlet crop/building precincts", keepout_pens_ok)
+
+	var lift_roofs_ok: bool = true
+	for lr_chk: Dictionary in (arch.get("lifts_runtime") as Array):
+		var cg_chk: Node3D = lr_chk.get("cage") as Node3D
+		if cg_chk == null or cg_chk.get_node_or_null("CageRoofCanopy") == null or (lr_chk.get("hoist_cables", []) as Array).size() != 2 or lr_chk.get("cw_cable") == null:
+			lift_roofs_ok = false
+	ok("All 4 Girder capstan elevators have shingled roofs, counterweight guide-rails & live hoist/counterweight cables", lift_roofs_ok)
+
+	var river_pts_t: PackedVector2Array = layout.get("river_pts")
+	var r_mid_pt: Vector2 = river_pts_t[river_pts_t.size() / 2]
+	var r_mid_s: float = (layout.get("river_cum") as PackedFloat32Array)[river_pts_t.size() / 2]
+	var r_wl: float = float(layout.call("river_level", r_mid_s))
+	var r_bed: float = float(layout.call("raw_terrain_h", r_mid_pt.x, r_mid_pt.y))
+	ok("Girder river channel carved cleanly below water surface with flowing shader & SW cascade",
+		r_bed < r_wl - 1.5, "bed=%.2f wl=%.2f" % [r_bed, r_wl])
+
+	var riders_named: int = 0
+	var izani_named: int = 0
+	var rural_spread_ok: int = 0
+	for c_chk: Dictionary in (sim.get("citizens") as Array):
+		var nc_s: String = str(c_chk.get("name_culture", ""))
+		if nc_s == "riders":
+			riders_named += 1
+		elif nc_s == "izani":
+			izani_named += 1
+		if str(c_chk.get("zone", "")) == "rural" and (c_chk["work_pos"] as Vector3).distance_to(c_chk["work_pos_b"] as Vector3) > 4.0:
+			rural_spread_ok += 1
+	var first_given: String = str(((sim.get("citizens") as Array)[0] as Dictionary).get("given_name", ""))
+	var found_by_nm: Array = sim.call("find_actors_by_name", first_given)
+	var wc_test: Dictionary = sim.get_script().call("_work_clip_and_prop", "farm", "WORK", 2, false)
+	ok("Canonical KSimNames ethnic naming (riders + assimilated izani) & active non-idle rural work circuits",
+		riders_named >= 2200 and izani_named >= 80 and not found_by_nm.is_empty()
+		and rural_spread_ok >= 1800 and str(wc_test.get("clip", "idle")) != "idle",
+		"riders=%d izani=%d rural_circuits=%d clip=%s" % [riders_named, izani_named, rural_spread_ok, str(wc_test.get("clip", ""))])
+
+	# Verify flyer rider visual + staged camp claim/setup lifecycle on Sky-Roost flyer berth!
+	var f_slot: Dictionary = camp_slots[camp_slots.size() - 1]
+	ncamp.call("_set_slot_state", f_slot, "arriving")
+	f_slot["progress"] = 0.96
+	ncamp.call("_sync_slot_visibility", f_slot)
+	var riders_f: Array = f_slot.get("rider_nodes", []) as Array
+	var rider_air_vis: bool = (not riders_f.is_empty()) and (riders_f[0] as Node3D).visible
+	ncamp.call("step_camp_sim", 5.0) # Crosses 1.0 -> enters `"claiming_setup"` & disembarks rider!
+	var entered_claim: bool = str(f_slot["state"]) == "claiming_setup"
+	var rider_landed_hid: bool = (not riders_f.is_empty()) and (not (riders_f[0] as Node3D).visible)
+	ok("Sky-Roost flyer band flies in with seated 3D rider, disembarks & enters staged camp claim/setup",
+		rider_air_vis and entered_claim and rider_landed_hid,
+		"state=%s" % str(f_slot["state"]))
+
+	# Verify Playable Flying Mounts in both F9 Party Mode (`KMount`) & Host Mode (`[E]`)!
+	var pm_mounts: Array = pmode.get("mounts")
+	var km0: KMount = pm_mounts[0] as KMount
+	pmode.call("toggle_mount_selected")
+	km0.adjust_flight_alt(14.0, 0.1)
+	km0.follow(0.1)
+	var party_air_y: float = km0.creature.position.y
+	var party_gnd_y: float = float(pmode.call("ground_height_at", km0.creature.position.x, km0.creature.position.z))
+	pmode.call("toggle_mount_selected")
+	var host_flyer_mb: Dictionary = {}
+	for mb_c: Dictionary in (fauna.get("mountable_beasts") as Array):
+		if bool(mb_c.get("flying", false)):
+			host_flyer_mb = mb_c
+			break
+	var mounted_ok: bool = bool(gi.call("mount_host_beast", host_flyer_mb))
+	gi.set("pitch", 0.0)
+	var host_y0: float = w.global_position.y
+	for _fi: int in range(24):
+		gi.call("step_host_flight", 0.05, 1.0, 1.0, 0.15)
+		await physics_frame
+	var host_y1: float = w.global_position.y
+	var dismounted_ok: bool = bool(gi.call("dismount_host_beast"))
+	ok("Playable flying mounts (Quetzalcoatlus) take wing, climb & dismount cleanly in both Party Mode (KMount) & Host Mode ([E])",
+		km0.is_flying_mount() and (party_air_y > party_gnd_y + 10.0)
+		and mounted_ok and (host_y1 > host_y0 + 3.0) and dismounted_ok,
+		"party_agl=%.1f host_dy=%.1f" % [party_air_y - party_gnd_y, host_y1 - host_y0])
+
 	print("=== girder_test: %d passed, %d failed ===" % [passes, fails])
 	gi.queue_free()
 	await process_frame

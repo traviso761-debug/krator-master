@@ -95,6 +95,9 @@ var yaw: float = -0.58
 var pitch: float = -0.22
 var tp_dist: float = 5.6
 var _vel_y: float = 0.0
+var _mounted_beast: Dictionary = {}
+var _mount_flying: bool = false
+var _mount_bank: float = 0.0
 var _rmb_down: bool = false
 var _lmb_down: bool = false
 var _lmb_dragged: bool = false
@@ -905,9 +908,13 @@ func _setup_ui_and_game_mode() -> void:
 	add_child(polity_hud)
 	polity_hud.setup(party_mode.polities, "mavs_refuge", not _cli_hide_ui)
 
-	host_ui.register_shortcut("mr_interact", "Settlement & Simulation", "Interact / Ride Lift / Door / Barter", "E", KEY_E, func() -> void:
+	host_ui.register_shortcut("mr_interact", "Settlement & Simulation", "Interact / Mount Beast / Ride Lift / Barter", "E", KEY_E, func() -> void:
 		if walk_mode:
 			_trigger_context_interact()
+		else:
+			var mb_f: Dictionary = _find_nearest_mountable_beast(cam.global_position, 6.2)
+			if not mb_f.is_empty():
+				mount_host_beast(mb_f)
 	)
 	host_ui.register_shortcut("mr_nomad_hud", "Settlement & Simulation", "Nomad Bands, Flyer Roosts & Diplomacy", "N", KEY_N, func() -> void:
 		if nomad_camp != null:
@@ -1021,6 +1028,8 @@ func _find_walkable_surface_under(probe: Vector3) -> Vector3:
 
 
 func _set_walk_mode(on: bool, snap_under_camera: bool = false) -> void:
+	if not on and not _mounted_beast.is_empty():
+		dismount_host_beast()
 	walk_mode = on
 	if walk_mode and walker != null and cam != null:
 		if snap_under_camera:
@@ -1038,6 +1047,8 @@ func _set_first_person(on: bool) -> void:
 
 
 func _pose_camera_look(eye_p: Vector3, target_p: Vector3) -> void:
+	if not _mounted_beast.is_empty():
+		dismount_host_beast()
 	walk_mode = false
 	if avatar_rig != null:
 		avatar_rig.visible = false
@@ -1094,10 +1105,19 @@ func _physics_process(dt: float) -> void:
 	if in_vec.length_squared() > 0.01:
 		in_vec = in_vec.normalized()
 
+	var running_now: bool = Input.is_key_pressed(KEY_SHIFT)
+	if not _mounted_beast.is_empty():
+		var climb_k: float = 0.0
+		if Input.is_key_pressed(KEY_SPACE):
+			climb_k += 1.0
+		if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_CTRL):
+			climb_k -= 1.0
+		_step_mounted_beast(dt, in_vec, climb_k, running_now)
+		return
+
 	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var rgt := Vector3(cos(yaw), 0.0, -sin(yaw))
 	var wish: Vector3 = fwd * in_vec.y + rgt * in_vec.x
-	var running_now: bool = Input.is_key_pressed(KEY_SHIFT)
 	var base_mps: float = float(KGamePace.RUN.get("base", 4.4)) if running_now else KGamePace.WALK_MPS
 	var spd: float = base_mps * speed_mult
 
@@ -1120,6 +1140,159 @@ func _physics_process(dt: float) -> void:
 	walker.move_and_slide()
 	if avatar_rig != null:
 		avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, running_now)
+
+
+func _find_nearest_mountable_beast(pos: Vector3, max_d: float = 5.4) -> Dictionary:
+	if fauna_stations == null:
+		return {}
+	var best: Dictionary = {}
+	var best_d: float = max_d
+	for mb: Dictionary in fauna_stations.mountable_beasts:
+		if bool(mb.get("ridden", false)):
+			continue
+		var broot: Node3D = mb.get("root") as Node3D
+		if broot == null or not is_instance_valid(broot) or not broot.visible:
+			continue
+		var d: float = broot.global_position.distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = mb
+	return best
+
+
+func mount_host_beast(mb: Dictionary) -> bool:
+	if mb.is_empty() or not _mounted_beast.is_empty() or walker == null:
+		return false
+	var broot: Node3D = mb.get("root") as Node3D
+	if broot == null or not is_instance_valid(broot):
+		return false
+	mb["ridden"] = true
+	_mounted_beast = mb
+	_mount_flying = false
+	_mount_bank = 0.0
+	walk_mode = true
+	first_person = false
+	var sp_k: String = str(mb.get("species", "br_ridge_raptor"))
+	var mspec: Dictionary = KMount.SPECIES.get(sp_k, {})
+	var is_flyer: bool = bool(mb.get("flying", mspec.get("flying", false)))
+	tp_dist = maxf(tp_dist, 8.8 if is_flyer else 6.2)
+	walker.global_position = broot.global_position + Vector3(0.0, 0.92, 0.0)
+	walker.velocity = Vector3.ZERO
+	yaw = wrapf(broot.rotation.y - PI, -PI, PI)
+	_step_mounted_beast(0.016, Vector2.ZERO, 0.0, false)
+	if _interact_hud != null:
+		var sp_lbl: String = str(mspec.get("name", sp_k.replace("br_", "").replace("_", " "))).capitalize()
+		_interact_hud.show_toast("Mounted %s" % sp_lbl, "Hold [Space] to take wing & climb · [Q/Ctrl] descend · [E] dismount." if is_flyer else "Use [WASD + Shift] to ride · [Space] leap · [E] dismount.", 4.2)
+	return true
+
+
+func dismount_host_beast() -> bool:
+	if _mounted_beast.is_empty():
+		return false
+	var mb: Dictionary = _mounted_beast
+	_mounted_beast = {}
+	_mount_flying = false
+	_mount_bank = 0.0
+	mb["ridden"] = false
+	var broot: Node3D = mb.get("root") as Node3D
+	if broot != null and is_instance_valid(broot) and walker != null:
+		var land_p: Vector3 = _find_walkable_surface_under(walker.global_position + Vector3(0.0, 1.8, 0.0))
+		broot.global_position = land_p - Vector3(0.0, 1.02, 0.0)
+		broot.rotation = Vector3(0.0, wrapf(yaw + PI, -PI, PI), 0.0)
+		mb["home_pos"] = broot.position
+		mb["home_yaw"] = broot.rotation.y
+		mb["fixed_deck"] = absf(broot.position.y - height_at(broot.position.x, broot.position.z)) > 1.2
+		walker.global_position = land_p + Vector3(cos(yaw) * 1.85, 0.0, -sin(yaw) * 1.85)
+		walker.velocity = Vector3.ZERO
+	if avatar_rig != null and avatar_rig.fig != null:
+		avatar_rig.current_clip = ""
+		avatar_rig.fig.seat_legs("")
+	return true
+
+
+func step_host_flight(dt: float, forward_in: float = 1.0, climb_in: float = 0.0, turn_in: float = 0.0) -> void:
+	if _mounted_beast.is_empty():
+		return
+	_step_mounted_beast(dt, Vector2(turn_in, forward_in), climb_in, true)
+
+
+func _step_mounted_beast(dt: float, in_vec: Vector2, climb_cmd: float, running_now: bool) -> void:
+	var broot: Node3D = _mounted_beast.get("root") as Node3D
+	if broot == null or not is_instance_valid(broot) or walker == null:
+		_mounted_beast = {}
+		return
+	var sp_k: String = str(_mounted_beast.get("species", "br_ridge_raptor"))
+	var mspec: Dictionary = KMount.SPECIES.get(sp_k, {})
+	var saddle_y: float = float(mspec.get("saddle_y", 1.55))
+	var saddle_z: float = float(mspec.get("saddle_z", 0.0))
+	var is_flyer: bool = bool(_mounted_beast.get("flying", mspec.get("flying", false)))
+
+	if absf(in_vec.x) > 0.05:
+		yaw -= in_vec.x * 1.55 * dt
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var rgt := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var wish: Vector3 = fwd * in_vec.y + rgt * (in_vec.x * 0.35)
+	var fly_pitch: float = 0.0
+
+	if is_flyer:
+		if not _mount_flying and climb_cmd > 0.1:
+			_mount_flying = true
+			walker.global_position.y += 0.75
+			_vel_y = 9.5 * speed_mult
+		if _mount_flying:
+			var air_spd: float = (26.0 if running_now else 16.5) * speed_mult
+			var look_fwd := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)).normalized()
+			var thrust_f: float = in_vec.y if absf(in_vec.y) > 0.05 else 0.45
+			var v3: Vector3 = look_fwd * (thrust_f * air_spd) + rgt * (in_vec.x * air_spd * 0.35)
+			v3.y += climb_cmd * 11.5 * speed_mult
+			_vel_y = v3.y
+			walker.velocity = v3
+			walker.move_and_slide()
+			if walker.is_on_floor() and climb_cmd <= 0.0 and v3.y <= 0.5:
+				_mount_flying = false
+				_vel_y = -0.5
+			_mount_bank = lerpf(_mount_bank, clampf(-in_vec.x * 0.38, -0.40, 0.40), clampf(dt * 6.0, 0.0, 1.0))
+			fly_pitch = clampf(-v3.y * 0.018, -0.28, 0.24)
+		else:
+			var deck_spd: float = (5.0 if running_now else 2.8) * speed_mult
+			_vel_y = -0.6 if walker.is_on_floor() else maxf(_vel_y - 14.0 * dt, -28.0)
+			walker.velocity = Vector3(wish.x * deck_spd, _vel_y, wish.z * deck_spd)
+			walker.move_and_slide()
+			_mount_bank = lerpf(_mount_bank, 0.0, clampf(dt * 8.0, 0.0, 1.0))
+	else:
+		var g_d: Dictionary = KMount.gait(sp_k)
+		var g_spd: float = float(g_d.get("run_ms" if running_now else "walk_ms", 6.0 if running_now else 2.8)) * 1.45 * speed_mult
+		if walker.is_on_floor():
+			_vel_y = -0.6
+			if climb_cmd > 0.1:
+				_vel_y = 8.4
+		else:
+			_vel_y = maxf(_vel_y - 19.6 * dt, -42.0)
+		walker.velocity = Vector3(wish.x * g_spd, _vel_y, wish.z * g_spd)
+		walker.move_and_slide()
+		_mount_bank = 0.0
+
+	var beast_yaw: float = wrapf(yaw + PI, -PI, PI)
+	var rig_fwd := Vector3(sin(beast_yaw), 0.0, cos(beast_yaw))
+	broot.global_position = walker.global_position - Vector3(0.0, 0.90, 0.0) - rig_fwd * saddle_z
+	broot.rotation = Vector3(fly_pitch, beast_yaw, _mount_bank)
+
+	var frec: Dictionary = _mounted_beast.get("rec", {})
+	var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer
+	if ap != null:
+		var h_spd: float = Vector2(walker.velocity.x, walker.velocity.z).length()
+		var want_c: String = str(frec.get("idle_clip", "idle"))
+		if is_flyer and _mount_flying:
+			want_c = "fly_flap" if (climb_cmd > 0.1 or running_now) and ap.has_animation("fly_flap") else ("fly_soar" if ap.has_animation("fly_soar") else "fly_flap")
+		elif h_spd > 0.35:
+			want_c = ("fly_flap" if ap.has_animation("fly_flap") else str(frec.get("move_clip", "walk"))) if is_flyer else ("run" if running_now and ap.has_animation("run") else str(frec.get("move_clip", "walk")))
+		if ap.has_animation(want_c) and ap.current_animation != want_c:
+			ap.play(want_c, 0.2)
+		ap.speed_scale = 1.25 if (is_flyer and _mount_flying and want_c == "fly_flap") else 1.0
+		ap.advance(clampf(dt, 0.0, 0.05))
+
+	if avatar_rig != null:
+		avatar_rig.sync_mounted(dt, first_person, beast_yaw, saddle_y, fly_pitch, _mount_bank)
 
 
 func _process(dt: float) -> void:
@@ -1206,7 +1379,11 @@ func _update_dev_camera(dt: float) -> void:
 	if cam == null:
 		return
 	if walk_mode and walker != null:
-		var head_p: Vector3 = walker.global_position + Vector3(0.0, 1.62, 0.0)
+		var ride_lift_y: float = 0.0
+		if not _mounted_beast.is_empty():
+			var msp_c: Dictionary = KMount.SPECIES.get(str(_mounted_beast.get("species", "")), {})
+			ride_lift_y = maxf(0.0, float(msp_c.get("saddle_y", 1.55)) - 0.55)
+		var head_p: Vector3 = walker.global_position + Vector3(0.0, 1.62 + ride_lift_y, 0.0)
 		if first_person:
 			cam.global_position = head_p
 			cam.rotation = Vector3(pitch, yaw, 0.0)
@@ -1278,6 +1455,23 @@ func _update_dev_hud_and_prompts(viewer_pos: Vector3) -> void:
 			_interact_hud.set_prompt("")
 		return
 
+	if not _mounted_beast.is_empty():
+		var m_sp: String = str(_mounted_beast.get("species", "br_ridge_raptor"))
+		var m_nm: String = str((KMount.SPECIES.get(m_sp, {}) as Dictionary).get("name", m_sp.replace("br_", "").replace("_", " "))).capitalize()
+		if bool(_mounted_beast.get("flying", false)):
+			_interact_hud.set_prompt("Space: Fly Up · Q/Ctrl: Descend · WASD+Shift: Soar · [E] Dismount", "Riding %s" % m_nm)
+		else:
+			_interact_hud.set_prompt("WASD+Shift: Gallop · Space: Leap · [E] Dismount", "Riding %s" % m_nm)
+		return
+
+	var near_mount: Dictionary = _find_nearest_mountable_beast(viewer_pos, 5.4)
+	if not near_mount.is_empty():
+		var nm_sp: String = str(near_mount.get("species", "br_ridge_raptor"))
+		var nm_lbl: String = str((KMount.SPECIES.get(nm_sp, {}) as Dictionary).get("name", nm_sp.replace("br_", "").replace("_", " "))).capitalize()
+		var fly_hint: String = " & Take Wing (Space)" if bool(near_mount.get("flying", false)) else ""
+		_interact_hud.set_prompt("Mount %s%s [E]" % [nm_lbl, fly_hint], "Saddled Beast Rider Steed")
+		return
+
 	# Check Working Elevators FIRST (`9.5 m` radius) so the Nomad Moot Envoy Lift is 100% operable right inside the Moot gateway!
 	var near_lift: int = _find_nearest_lift_stop(viewer_pos, 9.5)
 	if near_lift >= 0 and arch_builder != null:
@@ -1342,7 +1536,14 @@ func _find_nearest_market_stall(pos: Vector3, max_d: float) -> Dictionary:
 
 
 func _trigger_context_interact() -> void:
+	if not _mounted_beast.is_empty():
+		dismount_host_beast()
+		return
 	var viewer_pos: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
+	var near_mb: Dictionary = _find_nearest_mountable_beast(viewer_pos, 5.4)
+	if not near_mb.is_empty():
+		mount_host_beast(near_mb)
+		return
 	var fwd_xz := Vector2(-sin(yaw), -cos(yaw)).normalized()
 
 	# 0. Summon OR Board & Ride nearest Working Canopy / Nomad Moot Elevator (`9.5 m` reach)!
@@ -1674,6 +1875,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_E:
 				if walk_mode:
 					_trigger_context_interact()
+				else:
+					var mb_k: Dictionary = _find_nearest_mountable_beast(cam.global_position, 6.2)
+					if not mb_k.is_empty():
+						mount_host_beast(mb_k)
 			KEY_T:
 				if walk_mode and walker != null and sim_layer != null:
 					var st_res: Dictionary = sim_layer.player_steal_from_nearest_hold(walker.global_position, 4.5)
