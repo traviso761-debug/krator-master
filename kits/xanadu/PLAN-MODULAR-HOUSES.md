@@ -129,11 +129,13 @@ The node test counts the distinct records over 10 000 seeds per wealth so the nu
 
 ## 7. Cost
 
+The caps are set for the hollow build: hollow walls add 3-27% (the hollow-interiors session's measurements), so the record's
+caps are poor 5k, middle 12k, rich 30k, and `verify.py --assert` measures the drawn house against them.
+
+
 - Every part draws through the kit's existing `kput` and `vB` items, which the engine already merges by material: a part adds
   instances, not new materials. No new textures are needed for M0-M3; the awnings want a cloth set (the library's cloth sets
   first; any gap goes to `core/materials/PROMPTS-NEEDED.md`).
-- Caps per house, set against today's houses: poor 3k triangles, middle 9k, rich 30k (today: 2-3k, 5-10k, 12-30k).
-  `verify.py --assert` fails a house over its cap.
 
 ## 8. Where they appear
 
@@ -144,7 +146,7 @@ The node test counts the distinct records over 10 000 seeds per wealth so the nu
   build after build.
 - **Existing houses**: the nine fixed defs stay as they are (they are hand-composed set pieces); the new pieces in `extra/88m`
   stay too.
-- **Godot**: the record is plain JSON; a Godot drawer (`KBuild`) reads the same choices later (GODOT-PLAN.md).
+- **Godot**: first a fixed menu of seeds exported as protos (`xa_mid_mod#0..23`, v mapped to a seed) with their rooms carried in the proto's meta (`userData.rooms`, `userData.walk`); later a Godot drawer (`KBuild`) reads the record itself (GODOT-PLAN.md). Windows from the slot records go to the furniture plan as keep-outs.
 
 ## 9. Core or kit?
 
@@ -168,9 +170,10 @@ owner when it comes.
 |---|---|---|
 | M0 | the record, the slot frames and the rules as data, with the node test | the test passes over 10 000 seeds |
 | M1 | the parts catalogue wrapping the existing helpers (doors, windows, Tibetan windows, jharokha, cumba, parapet, eave) and the drawer; one frame (`block`) | a middle row of 24 seeds draws and verifies |
+| M1b | the interiors (the hollow-interiors session's note, 2026-12-05, `claude/ancient-launcher-423e91` b3907f57c): `XMOD.house` also gives `house.interior`, a kits/interiors set item derived from the record (a body per frame block, the storeys from the frame, a door at every ground door slot `F.0.<bay>`, the program by wealth, seeded `KRAND.hash(world, houseId, 'ix')`); the frame drawn hollow by construction through `vnBody` when the interiors are on (no shell matching); the item key unique per house (`<def>@<seed>`, or `VHOLLOW.plans` hands every house the first one's plan); the node test instantiates the items and checks reach and `IX.sets.auditResidence` | every street door opens into a room, every room reachable, over 10 000 seeds |
 | M2 | the new parts: balcony door, shop front, rabsel bay and gallery, awnings, chhatri and pavilion, finials | each part in at least one house of the row |
 | M3 | the other frames (`roofcourt`, `row`, `ell`, `court`) and the three wealth defs | three rows verify; the owner looks at the shots |
-| M4 | the bundle (`XAK` with core/rand) and core/city's infill passing the lot id | a city lot draws a modular house |
+| M4 | (with the interiors) a balcony door's door record is `to: 'balcony'` and its slab a walk floor; a shop front opens into a `shop` room; a roof stair hut has its stair in the item. Then the bundle (`XAK` with core/rand) and core/city's infill passing the lot id | a city lot draws a modular house |
 | M5 | the Godot drawer | the same record draws the same house in Godot |
 
 ## 12. Questions for the owner
