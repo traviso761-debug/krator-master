@@ -1008,19 +1008,22 @@ def check():
     cuts = np.flatnonzero(np.diff(rl[order])) + 1
 
     def shore(G):
-        """each lake's own shore (the land nearest it), its slope p99; the worst lake's (one lake's wall is lost in all of
-        them: 1.71 over 800,000 cells with Girin and Barait's walls in it)"""
+        """each lake's own shore (the land nearest it, out to 100 m), its slope p99; the worst lake's and how many lakes
+        (one lake's wall is lost in all of them: 1.71 over 800,000 cells with Girin and Barait's walls in it). Every lake with
+        20 cells of shore counts: a one-cell pond's 100 m ring holds about 120, and at the 200-cell minimum the ponds fell
+        out of the 100 m band (23 lakes measured of 351)"""
         gz, gx = np.gradient(G, TCELL)
         g = np.hypot(gx, gz)[ring][order]
-        worst = 0.0
+        worst, nl = 0.0, 0
         for part in np.split(g, cuts):
-            if part.size >= 200:
+            if part.size >= 20:
                 worst = max(worst, float(np.percentile(part, 99)))
-        return worst
-    sh = shore(M)
-    sh_neg = shore(M + 60.0 * (dw > 48.0))
+                nl += 1
+        return worst, nl
+    sh, n_sh = shore(M)
+    sh_neg = shore(M + 60.0 * (dw > 48.0))[0]
     ok('the lakes\' shores are graded: the land within 100 m of the water (slope p99) no steeper than the world\'s own ground', ring.any() and sh < rim_lim,
-       '(grade %.2f; the limit %.2f; %d cells)' % (sh, rim_lim, int(ring.sum())))
+       '(grade %.2f; the limit %.2f; %d lakes, %d cells)' % (sh, rim_lim, n_sh, int(ring.sum())))
     ok('negative: the water in a 60 m pit stands in walls (the check catches it)', sh_neg > rim_lim, '(grade %.2f)' % sh_neg)
     del dw, ring, wet16
     # 13. past the scale model's edge no profile is extruded: the real ground under the tiles' last band (z past 364 km), its

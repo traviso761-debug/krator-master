@@ -220,12 +220,24 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 
 ## Open follow-ups
 
-**Fixes written 2026-12-06, not yet baked or verified** (stopped before the bakes: C: at 16.1 GB, under the 20 GB line, and
-1.3 GB of RAM free). To finish: `python bake_xanadu_ground.py --wide-only`, then `--index-only` (the index's "wide" takes the
-new `h_range`), then `python bake_drawn_ground.py` (about 20 min) and `--check`, `xanadu_open_test -- --drawn` and the X1 run,
-`bake_strip.py --check`, RTX shots under the lock (the lake at -243.7, -68.3 km; the box's south edge; the Theodiga-Qiblai
-trail; the terraces from afar) and the perf probe.
-- The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
+**The open issues, fixed and baked (2026-12-06, second round).** `bake_xanadu_ground --wide-only` and `--index-only` (X1),
+`bake_drawn_ground` and `--check` all pass, `bake_strip --check` all pass, `xanadu_open_test -- --drawn` 25/0 and X1 18/0,
+the perf probe 12 of 12 on the RTX lane at 93 to 176 fps (115 to 205 last round; the machine was shared with the
+integration session's Godot tests, cause not pinned), shots (RTX, inspected) in the notes folder's `xs01-shots/drawn5`.
+Found on the way: the shores, graded before the trails, dug a hollow 100 m deep across the Erehwon-Theodiga trail's line
+(its cut and fill p95 34 m), so the bake grades them after the trails, never under a trail's bench and spur
+(`trail_floor`); real_h tests the tiles' cap at the tiles' top (tested at the wide layer's new top alone, a capped
+massif went through as a 1,218 m flat with 700 m walls); check 12 takes the drawn lakes, out to 100 m (below).
+- **Why check 12's band is 100 m.** It is meant to catch a wall at a shore: the land the shore pass grades, a beach for
+  48 m and then 1.5. At 200 m its worst "shores" were ponds of one to five cells whose ring reached natural hillside
+  192-197 m out, 76 m under the shore cone, which the pass rightly leaves alone (2.58 there; 0.57 and 0.56 at 100 m).
+  On the old ground round Girin and Barait's lake (a small box, before and after the pass): 100 m 2.99 before, 2.30 after;
+  200 m 2.63 before, 2.43 after. The narrower band tells a walled shore from a graded one three times more sharply.
+  Every lake with 20 cells of shore counts (351): at the 200-cell minimum the ponds fell out of the 100 m band (23
+  measured), which was looser, and is fixed. The check took the X1 lagunas for lakes at first (no water drawn).
+- **Still to look at:** the shores read as steep pale faces above a narrow beach where a lake lies 100 m and more under
+  its land (the 1.5 grade past the beach is 56 degrees; the pass lowers land up to 310 m); a gentler shore is the
+  owner's choice. The grey bowls in `terraces-far` are the drawn ground's own steep slopes (unchanged by the pass).- The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
   `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
   world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.
 - The bank scallop: the cones' grade eases from 0.45 to 1.5 between 64 and 128 m (smoothstep), not at one distance.
