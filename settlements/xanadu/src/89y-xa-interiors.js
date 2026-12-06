@@ -37,7 +37,7 @@ const xaCitOwn=key=>/^xa_cit_|^xa_pleasure_dome/.test(key);
   // set item's planned walls over it: the rest rooms' windows onto the great pool were walled up), then furnished below
   let G;if(top&&key==='xa_pleasure_dome'){const I=VERN.interiors;VERN.interiors=null;try{G=place0.call(VERN,sc,key,x,z,ry,o);}finally{VERN.interiors=I;}}
   else G=place0.call(VERN,sc,key,x,z,ry,o);
-  if(top&&G&&XAF.interiors&&(!o||((o.scale==null?1:o.scale))===1)){const it=KratorInteriors.sets.find(key);
+  if(top&&G&&XAF.interiors&&(!o||((o.scale==null?1:o.scale))===1)){const it=KratorInteriors.sets.find(key)||(G.userData.xmod&&G.userData.xmod.interior)||null;   // a modular house (kits/xanadu 90a-90c) carries its own
    if(it&&!it.skip){const pre='xa.'+XAF.buildings.length+'.';
     // the Pleasure Dome's precinct stands XPDOME.OZ south of its lot's centre (kits/xanadu 78c): its rooms are planned there
     // and only furnished: the builder writes its own walls, floors and doors into core/walk (78d), while the item's rooms are each

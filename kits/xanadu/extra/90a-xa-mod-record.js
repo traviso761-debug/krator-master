@@ -5,6 +5,7 @@
      XMOD.validate(H)                        the rules as plain functions: [] when the house is sound, else the broken rules
      XMOD.edit(H, {slot, part} | {style, value})   a delta by id: the house again with that slot or style choice changed
      XMOD.signature(H)                       the discrete choices as a string (two houses with one signature look alike)
+     XMOD.interior(H)                        the house's interior: a kits/interiors set item from the record (H.interior; M1b)
      XMOD.PARTS, XMOD.WEALTH, XMOD.CAP       the catalogue's metadata, the menus by wealth, the triangle caps
    Slot ids: <face>.<storey>.<bay> (F front, E east side, L the ell's wing front), F.roof, F.awn.<bay>, top.<n>. Sizes in metres:
    people 1.75, doors 2.0-2.3, sills 0.9, parapets on a roof people walk on 0.9. The drawer (90b, 90c) turns a record into a
@@ -119,7 +120,7 @@ const XMOD=(function(){
   S.wall=pickW(seed,'wall',M.wall);S.palette=pickW(seed,'palette',M.palette);
   S.gwin=pickW(seed,'gwin',M.gwin);S.uwin=pickW(seed,'uwin',M.uwin);
   /* a door that fits the door bay; shops on the poor and middle only, porticos and iwans want a wide bay */
-  S.door=pickW(seed,'door',M.door.filter(e=>PARTS[e[0]].minBay<=F.bayW));
+  S.door=pickW(seed,'door',M.door.filter(e=>PARTS[e[0]].minBay<=F.bayW&&(e[0]!=='shop'||F.storeys>1)));
   S.feature=F.storeys>1?pickW(seed,'feature',M.feature.filter(e=>e[0]==='none'||PARTS[e[0]].minBay<=F.bayW)):'none';
   if(S.feature==='rabsel'&&F.bays<2)S.feature='balcony';
   /* a cumba oversails the whole storey: not over a door that rises into it (an iwan, a portico's roof) */
@@ -179,10 +180,67 @@ const XMOD=(function(){
  function trisOf(H){let t=FRAME_TRIS[H.wealth]*H.frame.storeys;for(const k in H.slots){const p=PARTS[H.slots[k]];if(p)t+=p.tris;}
   if(H.style.band!=='none')t+=200;if(H.style.course!=='none')t+=60*(H.frame.storeys-1);return t;}
 
+ /* ---------------------------------------------------------------- the interior (M1b; the hollow-interiors session's note, 2026-12-05)
+    A kits/interiors set item made from the record (kits/interiors/sets/README.md, the item's shape, already normalised as
+    IX.sets.add leaves it), so a house carries its own interior and its walls are drawn hollow by construction, never matched.
+    Bodies are INSET as sets/xanadu.js plans a battered stack: every storey planned on the footprint the drawn walls hold at
+    their top (the batter is the drawer's, xnBatterK, repeated here so the record needs no drawing code). The levels' heights
+    put each planned floor where the drawer starts that storey. The street door stands at its slot's bay on the front edge; a
+    shop front opens into a shop. The key is unique per house (<def>@<seed>): the hollow drawer plans once per key.
+    What M4 reads and the planner does not: balconies (an upper door to:'balcony', its slab a walk floor) and the roof
+    stair (a stair hut). */
+ const batK=(w,h,d)=>{const want=1-2*h*.088/Math.min(w,d);return want>.94?.96:want>.89?.92:want>.83?.86:.8;};
+ const r3=x=>Math.round(x*1000)/1000;
+ const rect=(w,d,cx,cz)=>[[r3(cx-w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz-d/2)],[r3(cx+w/2),r3(cz+d/2)],[r3(cx-w/2),r3(cz+d/2)]];
+ const WALL_T={poor:.35,middle:.4,rich:.45},SLAB=.25,IXW={poor:.2,middle:.5,rich:.8};
+ const DOOR_W={door:.95,double:1.4,iwan:1.6,portico:1.2};
+ /* the drawn storeys as the drawer stacks them (90c xmodDraw): base w x d at (cx, cz), from y, its batter k */
+ function storeysOf(F){const S=[];let y=F.plinth,w=F.W,d=F.D,cz=F.cz;
+  for(let i=0;i<F.storeys;i++){const h=F.hs[i];
+   if(F.kind==='roofcourt'&&i===1){const s0=S[0],tw=s0.w*s0.k,td=s0.d*s0.k,UD=Math.min(F.upper.depth,td-1.6);w=tw-.8;d=UD;cz=s0.cz-td/2+UD/2;y+=.35;}
+   const k=batK(w,h,d);S.push({cx:F.cx,cz,y,h,w,d,k});y+=h;w*=k;d*=k;}
+  return S;}
+ /* a ground opening's x on its face, as the drawer measures it (90c xmodSlotCtx: the bay at the opening's height) */
+ function bayX(st,n,b){const t=.9+.6,f=1-(1-st.k)*t/st.h,wt=st.w*f,bw=wt/n;return{x:st.cx-wt/2+bw*(b+.5),bw};}
+/* the rooms by storey (the first kind of a storey takes its door or its stair's top). A shop keeps the home above it: on a
+    small ground floor the planner drops the rooms after the shop, so the home goes upstairs (a poor shop-house is two storeys) */
+ function programOf(H,ST,shop){const F=H.frame,ix=(name,k)=>u(R.hash(H.world|0,H.seed),'ix.'+name,k||0),pick=(name,L)=>L[Math.min(L.length-1,Math.floor(ix(name)*L.length))];
+  const area=s=>s.w*s.k*s.d*s.k,P=[];
+  for(let i=0;i<F.storeys;i++){const a=area(ST[i]);let L;
+   if(H.wealth==='poor')L=i===0?(F.storeys===1?(a>=38?['cottage','store']:['cottage']):(shop?['shop','store']:pick('g',[['living','store'],['living']]))):
+    shop&&i===1?['cottage']:(a>=30?['bedroom','store']:['bedroom']);
+   else if(H.wealth==='middle')L=i===0?(shop?['shop','kitchen']:pick('g',[['living','kitchen'],['living','kitchen','store']])):
+    shop&&i===1?['cottage','store']:F.kind==='roofcourt'?(a>=34?['bedroom','bedroom']:['bedroom']):i===1?['bedroom','bedroom']:pick('u2',[['bedroom','store'],['study','bedroom']]);
+   else L=i===0?pick('g',[['living','kitchen','store'],['living','hall','kitchen']]):F.kind==='roofcourt'?['bedroom','study']:i===1?pick('u1',[['bedroom','study','bedroom'],['bedroom','bedroom']]):pick('u2',[['bedroom','bedroom'],['study','bedroom']]);
+   P.push(L);}
+  return P;}
+ function interior(H){const F=H.frame,ST=storeysOf(F),top=F.kind==='roofcourt'?ST[0]:ST[ST.length-1],t=WALL_T[H.wealth];
+  /* the ground's footprint: the top of the drawn stack (a roof court's: its ground storey's top) */
+  const g={w:r2(top.w*top.k),d:r2(top.d*top.k),cx:F.cx,cz:top.cz},x0=g.cx-g.w/2+.6,x1=g.cx+g.w/2-.6;
+  const dk=Object.keys(H.slots).find(k=>/^F\.0\.\d+$/.test(k)&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');
+  const dPart=dk?H.slots[dk]:'door',db=dk?+dk.split('.')[2]:0,bx=bayX(ST[0],F.bays,db),shop=dPart==='shop';
+  const dw=shop?r2(Math.min(2.6,bx.bw-.4)):DOOR_W[dPart]||.95,dx=r2(Math.max(x0+dw/2-.3,Math.min(x1-dw/2+.3,bx.x)));
+  const levels=ST.map((s,i)=>{const L={h:r2(i+1<ST.length?ST[i+1].y-s.y-SLAB:s.h)};
+   if(F.kind==='roofcourt'&&i===1){const bz=g.cz-g.d/2,fz=s.cz+s.d*s.k/2;L.poly=rect(s.w*s.k,fz-bz,s.cx,(fz+bz)/2);}return L;});
+  const prog=programOf(H,ST,shop);
+  const bodies=[{id:'house',poly:rect(g.w,g.d,g.cx,g.cz),y:F.plinth,levels,wall:t,slab:SLAB,roof:'flat',inset:true,
+   doors:[{at:[dx,r3(g.cz+g.d/2)],w:dw}],program:prog}];
+  if(F.wing){const W=F.wing,k=batK(W.W,W.h,W.D),wst={cx:W.cx,w:W.W,h:W.h,k},wx=bayX(wst,W.bays,0),ww=r2(W.W*k),wd=r2(W.D*k);
+   bodies.push({id:'wing',poly:rect(ww,wd,W.cx,W.cz),y:F.plinth,levels:[{h:W.h}],wall:t,slab:SLAB,roof:'flat',inset:true,
+    doors:[{at:[r2(Math.max(W.cx-ww/2+.55,Math.min(W.cx+ww/2-.55,wx.x))),r3(W.cz+wd/2)],w:.95}],program:[['store']]});}
+  /* for M4: the balcony doors (to:'balcony') and the roof stair; the planner does not read them */
+  const balconies=[];for(const k in H.slots)if(H.slots[k]==='balcony'){const s=+k.split('.')[1],b=+k.split('.')[2],st=ST[s];if(!st)continue;
+   const q=bayX(st,F.bays,b);balconies.push({slot:k,level:s,at:[r2(q.x),r3(st.cz+st.d*st.k/2)],w:.95,to:'balcony'});}
+  const roofStair=Object.keys(H.slots).some(k=>H.slots[k]==='stairhut');
+  const key='xa_mod_'+H.wealth+'@'+H.seed;
+  return{key,set:'xanadu-mod',name:'Modular house, '+H.wealth+' ('+F.kind+')',culture:'xanadu',wealth:IXW[H.wealth],types:['single-family dwelling'],
+   lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,balconies,roofStair,
+   note:'made from the record (XMOD.interior): '+F.kind+', '+F.storeys+' storeys, door '+dPart+' at bay '+db};}
+
  function house(o){const wealth=o.wealth||'middle',seed=o.seed>>>0,M=WEALTH[wealth];if(!M)throw new Error('XMOD.house: no wealth '+wealth);
   const kind=pickW(seed,'frame',M.frame);const{lot,frame}=frameOf(seed,wealth,kind);const style=styleOf(seed,wealth,frame);
   const H={id:o.id==null?'xmod-'+seed:String(o.id),world:o.world==null?0:o.world,wealth,seed,lot,frame,style,slots:fill(seed,wealth,frame,style)};
-  H.need=needOf(H);H.tris=trisOf(H);return H;}
+  H.need=needOf(H);H.tris=trisOf(H);H.interior=interior(H);return H;}
 
  /* ---------------------------------------------------------------- the rules: plain functions on the record */
  function parse(k){const a=k.split('.');return{face:a[0],storey:+a[1],bay:+a[2]};}
@@ -229,10 +287,10 @@ const XMOD=(function(){
   if(d.slot!=null){if(d.part==null)delete N.slots[d.slot];else N.slots[d.slot]=d.part;}
   else if(d.style!=null){N.style[d.style]=d.value;}
   else throw new Error('XMOD.edit: {slot, part} or {style, value}');
-  N.need=needOf(N);N.tris=trisOf(N);return N;}
+  N.need=needOf(N);N.tris=trisOf(N);N.interior=interior(N);return N;}
  function signature(H){const F=H.frame;const ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.bays,F.storeys,F.wing?F.wing.bays:0,H.style.wall,H.style.palette,H.style.course,H.style.band,H.style.finial].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
- return{version:1,PARTS,WEALTH,CAP,RULES,house,validate,edit,signature,u};
+ return{version:1,PARTS,WEALTH,CAP,RULES,house,interior,storeysOf,validate,edit,signature,u};
 })();
 if(typeof module!=='undefined')module.exports=XMOD;

@@ -4,7 +4,17 @@
    through its part (90b, XMOD_DRAW) and the roof's tops. The defs xa_mod_poor, xa_mod_middle, xa_mod_rich take o.seed (else
    o.v mapped to a seed by KRAND, so the sheet's variants are eight houses), o.id, o.world, or o.house (a record, an edit of one).
    The record rides on the group (G.userData.xmod) for an exporter. The lot is the def's w x d, centred on its origin; the house
-   stands back from the street (+z) by its front margin. Seeds 35201-35299 (the helpers' own picks, by the house's seed). */
+   stands back from the street (+z) by its front margin. Seeds 35201-35299 (the helpers' own picks, by the house's seed).
+   HOLLOW (M1b): with the interiors on (VERN.interiors: the Vernacular's 69e opens the placement's hollow list), every storey and
+   the wing are drawn through vnBody, so their walls are four walls cut where the parts' openings stand: hollow by construction,
+   never matched to a shell. Their rooms are the record's own interior (90a XMOD.interior, H.interior, keyed <def>@<seed>), planned
+   inside them when the house is drawn (69e vnIxStructure); the furnishing pass takes it from G.userData.xmod.interior. */
+/* a battered storey or the wing: the kit's battered block, or with the interiors on its hollow body (the flat box item of its kind
+   leaning in as the batter does: 69e vnBody's k is how far the face recedes, 1 - the batter's top fraction) */
+const XMOD_FLAT={wash:'xWashB',earth:'xEarthB',stone:'xRubB',dressed:'vStone'},XMOD_T={poor:.3,middle:.35,rich:.35};
+function xmodWall(H,x,y,z,w,h,d,c,kind){const C=VERN.cur;
+ if(C&&C.hollow&&H.interior){const k=xnBatterK(w,h,d);vnBody(XMOD_FLAT[kind]||'xWashB',x,y,z,w,h,d,0,c,{t:XMOD_T[H.wealth],k:1-k});return k;}
+ return xnWall(x,y,z,w,h,d,0,c,kind);}
 const XMOD_WALL={wash:XPAL.wash,ochre:XPAL.ochre,earth:XPAL.earth,stone:XPAL.stone};
 const XMOD_TRIM={blue:XPAL.blue,red:XPAL.red,turquoise:XPAL.turquoise,saffron:XPAL.saffron};
 function xmodCols(H){const S=H.style,poor=H.wealth==='poor';
@@ -60,10 +70,13 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
  /* the storeys, each starting where the last one's batter ended; the roof court's upper storey on the back half */
  const ST=[];let y=P,w=F.W,d=F.D,cz=F.cz;
  for(let i=0;i<F.storeys;i++){const h=F.hs[i];
-  if(F.kind==='roofcourt'&&i===1){const s0=ST[0],tw=s0.w*s0.k,td=s0.d*s0.k;
-   xnFlatRoof(F.cx,y,s0.cz,tw,td,0,col.wall,{parapet:.9,band:S.band!=='none'?col.maroon:null,gold:S.band==='gold'});
-   const UD=Math.min(F.upper.depth,td-1.6);w=tw-.8;d=UD;cz=s0.cz-td/2+UD/2+.25;y+=.35;}
-  const k=xnWall(F.cx,y,cz,w,h,d,0,col.wall,kind);ST.push({cx:F.cx,cz,y,h,w,d,k});
+  if(F.kind==='roofcourt'&&i===1){const s0=ST[0],tw=s0.w*s0.k,td=s0.d*s0.k,UD=Math.min(F.upper.depth,td-1.6),cd=td-UD;
+   /* the court's roof over the front, in front of the upper storey (its floor under the upper storey is the plan's, with
+      the stair's hole: 69e vnIxStructure); the parapet's back run stands against the upper storey's front */
+   xnFlatRoof(F.cx,y,s0.cz+td/2-cd/2,tw,cd,0,col.wall,{parapet:.9,band:S.band!=='none'?col.maroon:null,gold:S.band==='gold'});
+   if(!(VERN.cur&&VERN.cur.hollow&&H.interior))vB('xWashB',F.cx,y,s0.cz-td/2+UD/2,tw,.35,UD,0,col.wall);
+   w=tw-.8;d=UD;cz=s0.cz-td/2+UD/2;y+=.35;}
+  const k=xmodWall(H,F.cx,y,cz,w,h,d,col.wall,kind);ST.push({cx:F.cx,cz,y,h,w,d,k});
   /* the course between storeys (not under the roof court's slab) */
   if(i<F.storeys-1&&!(F.kind==='roofcourt'&&i===0)){const tw=w*k,td=d*k;
    if(S.course==='twig')xnBand(F.cx,y+h-.5,cz,tw,td,0,.45,col.maroon);
@@ -72,7 +85,7 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
  /* the ell's wing: one storey on its own plinth, its low parapet */
  let WS=null;if(F.wing){const g=F.wing;xnWall(g.cx,0,g.cz,g.W+.4,P,g.D+.4,0,col.stone,H.wealth==='poor'?'stone':'dressed');
   vnReg('Modular house, its wing',g.cx,g.cz,Math.max(g.W,g.D)/2,P+g.h+1);
-  const k=xnWall(g.cx,P,g.cz,g.W,g.h,g.D,0,col.wall,kind);WS={cx:g.cx,cz:g.cz,y:P,h:g.h,w:g.W,d:g.D,k};
+  const k=xmodWall(H,g.cx,P,g.cz,g.W,g.h,g.D,col.wall,kind);WS={cx:g.cx,cz:g.cz,y:P,h:g.h,w:g.W,d:g.D,k};
   xnFlatRoof(g.cx,P+g.h,g.cz,g.W*k,g.D*k,0,col.wall,{parapet:.45});}
  const R=xmodRoof(H,ST[ST.length-1],col);
  /* every slot through its part; a span part (cumba, rabsel) gets its run and centre */
@@ -83,7 +96,10 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
   if(id==='cumba'){c.spanX=c.st.cx;c.spanW=c.st.w-.4;}
   if(id==='rabsel'){c.spanX=c.x+c.bw/2;c.spanW=2*c.bw-.5;}
   fn(c);}
- xmodTops(H,R,col);}
+ xmodTops(H,R,col);
+ /* hollow: the walls now, cut round every part's opening, then the record's rooms planned inside them (69e's wrap finds nothing
+    left to flush, and no set item by the def's key) */
+ const C=VERN.cur;if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);vnIxStructure(C,H.interior);C.hollow.length=0;}}
 
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
  const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KRAND.hash(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});
