@@ -68,4 +68,4 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `sheet` | `88y-xasheet-matlib.js`, `89z-rows.js`, `91t-xasheet-tags.js`, `91u-xasheet-ruins.js` | 6 |
+| `sheet` | `88y-xasheet-matlib.js`, `89z-rows.js`, `91t-xasheet-tags.js`, `91u-xasheet-ruins.js`, `91v-xasheet-views.js` | 8 |

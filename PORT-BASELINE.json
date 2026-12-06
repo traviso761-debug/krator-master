@@ -601,8 +601,8 @@
    "sha256": "eda297792ed2e4aff09467d6121fcbd704a3beb3db5558d51cd9c2edefe92fb5"
   },
   "biomes/labyrinth/dist/labyrinth-mesas.html": {
-   "bytes": 2183634,
-   "sha256": "3902a37f599555ccc8187a1073777bb9da4c4f766d60436fd268fa85fd45b6b5"
+   "bytes": 2187773,
+   "sha256": "f51b4d8beba84f13bc189e3b31efea98b9266c331b639f082ea6d4428fa49bb1"
   },
   "biomes/labyrinth/dist/labyrinth-paddocks.html": {
    "bytes": 2023296,
@@ -1681,8 +1681,8 @@
    "sha256": "5784d7d80c24ffc01afa880252c43d6b1c1c562f8cc68eddabb02b59b862615c"
   },
   "kits/kimr/dist/kimr.html": {
-   "bytes": 875615,
-   "sha256": "56f4f74b1b0a7ee11cec14619ecca4245bf64fd8ed21a7402ce37b704c2ea531"
+   "bytes": 879678,
+   "sha256": "4d52f31a321c7d8885ea1e018837e27e2d618cdc603952626cdb6fb3bfa0538f"
   },
   "kits/korona/dist/korona.html": {
    "bytes": 896485,
@@ -1928,9 +1928,13 @@
    "bytes": 4517757,
    "sha256": "ce5cd863b2b6f267e9e8f92e32ef38c5a57751c11ce5a033e315fd3cfc7edbac"
   },
+  "kits/warden-cliff/dist/warden-cliff.html": {
+   "bytes": 910088,
+   "sha256": "d6b7bfeea246479d87859f3528b360c50fb266327917994164f9d6245be5bab1"
+  },
   "kits/xanadu/dist/xanadu.html": {
-   "bytes": 1546397,
-   "sha256": "94be5035fedebc3468b7a46f71b73520bef5c4b950f06ddd02401ea99c50a5d9"
+   "bytes": 1586907,
+   "sha256": "ddbad4b28a3c1b6f8424d884b0c6935712562a37a08d41cde7053711d56b1e6d"
   },
   "kits/yeti/dist/yeti.html": {
    "bytes": 1675055,

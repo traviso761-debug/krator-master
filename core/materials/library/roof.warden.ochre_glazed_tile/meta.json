@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.943,
+    1.749
+   ],
+   "seam_before": [
+    1.454,
+    4.127
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.15,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.15,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.5,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "roof",
+  "id": "roof.warden.ochre_glazed_tile",
+  "metal": 0,
+  "roughness": 0.5,
+  "scale": [
+   1.6,
+   1.6
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "roof.warden.ochre_glazed_tile.png",
+  "sha1": "8ab94ca86362f883171baea24c1064ec0a4a3aca",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247e0-980c-724a-9ec0-76deb8f2d674), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view of a flat roof surface filling the whole frame edge to edge, the tile rows running horizontally across the image. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no ridge, no eave edge, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: hand-made low-fire clay roof tiles, each about 20 cm wide, laid in overlapping courses with a rounded rib along every joint, iron-ochre and saffron-yellow body (#d89a30, #c7862a) under a thin, uneven wood-ash glaze that pools glossy honey-gold in the hollows and runs thin and matte on the ribs, occasional kiln-flashed darker tiles (#a8662a), small chips at the tile ends, faint pale lime-mortar at a few laps; matte to satin, not mirror-glossy. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat roof surface filling the frame, tile rows horizontal. Flat shadowless scan light. No perspective, ridge, eave, text or border. Edges wrap. Hand-made low-fire clay roof tiles about 20 cm wide in overlapping courses, a rounded rib on every joint, iron-ochre and saffron body (#d89a30, #c7862a) under a thin uneven wood-ash glaze pooling honey-gold in hollows, matte on ribs, a few darker kiln-flashed tiles (#a8662a), small chipped ends; satin, not glossy. Full colour."
+ }
+}

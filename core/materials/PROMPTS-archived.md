@@ -2229,3 +2229,28 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 ```
 - Delivered 2026-12-01.
 
+---
+
+## 93. Delivered 2026-12-05 by Meshy (gpt-image-2, the owner's credits): the Warden Tribe's cliff towns (`kits/warden-cliff`)
+
+The three sets `openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md` 3.3 names for the Warden kit. Generated 2026-12-05 on Meshy (gpt-image-2, tasks
+01a247e0-980c, 01a247e0-99b3, 01a247e0-9adf; the short prompts sent are in each set's `meta.json`), processed with
+`tools/textures/process.py` and wired in `kits/warden-cliff/materials.json`. The cedar came back with more knots than asked: usable.
+
+`roof.warden.ochre_glazed_tile` (the civic platforms' low-fire tiles: iron-ochre terracotta under a thin wood-ash glaze, laid in
+overlapping ribbed rows; full colour, 1.6 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view of a flat roof surface filling the whole frame edge to edge, the tile rows running horizontally across the image. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no ridge, no eave edge, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: hand-made low-fire clay roof tiles, each about 20 cm wide, laid in overlapping courses with a rounded rib along every joint, iron-ochre and saffron-yellow body (#d89a30, #c7862a) under a thin, uneven wood-ash glaze that pools glossy honey-gold in the hollows and runs thin and matte on the ribs, occasional kiln-flashed darker tiles (#a8662a), small chips at the tile ends, faint pale lime-mortar at a few laps; matte to satin, not mirror-glossy. Full colour: not tinted.
+```
+
+`wall.warden.carved_chaitya_sandstone` (the rock-cut facades: warm pale sandstone dressed smooth with a toothed chisel, the bedding
+just visible; full colour, 2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical rock-cut wall filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no openings, no carved figures, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a facade cut directly into a living cliff of fine warm sandstone, dressed smooth with a toothed chisel so fine parallel tool marks run diagonally across the surface, the natural horizontal bedding faintly visible as soft bands of pale buff and honey (#dcbc94, #cfa97f) with a few thin rust-ochre laminae (#b07a4e), a few hairline joints of the bedrock, light weathering and a dusty patina in the low places; matte. Full colour: not tinted.
+```
+
+`wood.warden.lacquer_cedar_eave` (the platforms' columns, corbels and eave boards: split mountain cedar stained with iron-oxide red
+earth and cave-madder in pine-resin oil; full colour, 1.2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic front-on view of flat planed wooden boards filling the whole frame edge to edge, the grain running vertically. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no knots larger than 3 cm, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: straight-grained mountain cedar boards about 18 cm wide, stained deep terracotta red with an iron-oxide earth and madder pigment in resin oil (#a8442c, #8e3624), the open grain darker where the stain soaked in, the stain worn thin to warm brown wood (#7a4a2e) along the board edges and a few rubbed places, fine checking in the end grain of one or two boards, a soft satin oil sheen kept low; not glossy lacquer, not plastic. Full colour: not tinted.
+```
