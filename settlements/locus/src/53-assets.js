@@ -190,9 +190,9 @@ function assetFrame(x,z,ry,opt){
   /* the leaf is an instance of the 'leaf' bucket hung from its -x jamb (45-kit.js SHAPES.leaf), drawn shut where the plank box was,
      with its record in core/door: locked (the bodies are solid; 98-start.js unlocks a door that opens onto a room the interiors
      planned, ?interiors=1) and posed by its handle (_leaf: the bucket and index) as it swings. The reveal is the room's colour */
-  F.door=function(lx,lz, nlx,nlz, w,h, col, ly){ var q=F.p(lx,lz), n=F.dir(nlx,nlz), a=Math.atan2(n[0],n[1]), y0=F.y+(ly||0);   /* ly: sill height, for doors up on a plinth */
+  F.door=function(lx,lz, nlx,nlz, w,h, col, ly, o){ o=o||{}; var q=F.p(lx,lz), n=F.dir(nlx,nlz), a=Math.atan2(n[0],n[1]), y0=F.y+(ly||0);   /* ly: sill height, for doors up on a plinth */
     var ux=Math.cos(a), uz=-Math.sin(a), hx=q[0]+n[0]*0.04-ux*w/2, hzz=q[1]+n[1]*0.04-uz*w/2;
-    BOX(q[0]-n[0]*0.12, y0, q[1]-n[1]*0.12, w+0.3, h+0.2, 0.34, a, ROOMC, 'dark');
+    if(!o.noReveal) BOX(q[0]-n[0]*0.12, y0, q[1]-n[1]*0.12, w+0.3, h+0.2, 0.34, a, ROOMC, 'dark');
     var k=kitIndex('leaf','plank'); push('leaf','plank',[hx, y0, hzz, w, h, 0.10, a, col!=null?col:PLANKC[3]]);
     var D=yopenDoor({ id:yopenId(F), at:[q[0],y0,q[1]], hinge:[hx,y0,hzz], yaw:a, w:w, h:h, t:0.10, p0:[q[0]+n[0]*0.04, y0+h/2, q[1]+n[1]*0.04],
       locked:true, key:F.asset?F.asset.key:null, _leaf:k });

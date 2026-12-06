@@ -234,17 +234,14 @@ against the fixed houses' own counts (`_midTris`, `_richTris`): start at poor 4 
 3-bay two-storey `round` house with about 6 window parts, 5 doors, 5 rooflines, 4 awnings, 4 dresses, 6 walls and 3 forms:
 about 10^4-10^5 coherent houses a frame after the style sheet; the node test measures it. Three to four sessions to Y-M3.
 
-## 9. Questions for the owner (canon first)
+**Status (2026-12-05).** Owner's canon answers recorded below; Y-M0 to Y-M4 built in source (`src/59m-yu-mod-record.js`, `src/59n-yu-mod-parts.js`, `src/59o-yu-mod-houses.js`, `yunikit.MOD`), `F.door` `noReveal` added in Yuni & Locus engines, `iron` family added to `05-palette.js`, and all three node tests (`test-modular.js`, `test-modular-draw.js`, `test-modular-interiors.js`) + `check_port.py` passing. Page rebuilds ride with the next rebuild slot.
 
-1. **core/facade now?** Lift the record machinery to core with Yuni as the second kit (Xanadu's 88p moves too, its pages
-   rebuild), or keep YMOD in the kit with the same API and lift later?
-2. **Sahel and Gaudi in Yuni's story**: is the Gaudi manner the Order's and the rich's newer fashion (trencadis where there is
-   money, as the fixed houses have it) and the Sahel the old and poor way, or is it by district or age of the street?
-3. **The house program**: does a Yuni house keep a Hausa entrance hall (zaure) and a private inner court or women's quarters;
-   is the roof terrace a sleeping room in the hot season (so a roof counts for the residence audit)?
-4. **Glass**: every Yuni window today is a KGLASS pane; do the poor glaze, or have shutters and open vents only?
-5. **Placement**: do modular houses replace or mix with the fixed houses, and does Yuni's own city place them (Y-M5), or only
-   the worlds on Locus's frame (Locus, Mungo, Verge) and hamlets?
-6. **The modular page**: on Locus's frame (reuses its interiors glue), or the kits/interiors bundle on Yuni's own sheet (a glue
-   of its own)?
-7. **Iron**: an `iron` family for the Gaudi rails (`metal.iron`), or `rust`?
+## 9. Questions for the owner (canon first — answered 2026-12-05)
+
+1. **core/facade now?** Settled (`core/modhouse` shared by all kits).
+2. **Sahel and Gaudi:** **Newer fashion** — Gaudi is the Order's and the rich's newer fashion (trencadis with money); Sahel is the old/poor way.
+3. **The house program:** **Yes `zaure`**, **inner court in rich areas**, and **roof terrace can be a hot-season sleeping room** (`roofSleep: true`).
+4. **Glass:** **Glass is common** — poor houses may glaze alongside shutters and vents.
+5. **Placement:** **Mix** in **Yuni and all its satellites** (Locus, Mungo, Verge, hamlets).
+6. **The modular page:** **Bundle onto Yuni's sheet.**
+7. **Iron:** **Add `iron`** family (`metal.iron`) for Gaudi rails.
