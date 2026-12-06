@@ -1337,8 +1337,8 @@
    "sha256": "82687871371acd6337cc5f58638c6712551e3c6f11222ddca9bb8322649143b3"
   },
   "kits/ancients-interiors/dist/ancients-interiors.html": {
-   "bytes": 432945,
-   "sha256": "889dc874f8887fd43ef9fb2b19e6892b00253f9ceabf82acf56b4c3af15b3fba"
+   "bytes": 433305,
+   "sha256": "08fd7960655f1a22aaf69554e5f75cf58c48d6e91e3a2c17eab5aa2f1c5a77e0"
   },
   "kits/ancients/dist/alt-civic.html": {
    "bytes": 396547,
@@ -1593,8 +1593,8 @@
    "sha256": "7e0c3f5728a21c1051f3a0e3c44193228ecb708f47de88f1362499645b22d17f"
   },
   "kits/catalog/dist/catalog.html": {
-   "bytes": 9636750,
-   "sha256": "97eacf1306eaa1a2c5e06b6d2e399f38547403e4192c3c38422206995580ffd4"
+   "bytes": 9716676,
+   "sha256": "dcdf62e15ba5b789e897017b1e0eb2751a72243db13fe4d4488f88d16e8be898"
   },
   "kits/chichani/dist/chichani.html": {
    "bytes": 2072640,
@@ -1673,16 +1673,16 @@
    "sha256": "24db0eee1d224fe7589e711d1d4edd3cc059dff91118d99e4d26bd59cc6c3037"
   },
   "kits/interiors/dist/interiors-sets.html": {
-   "bytes": 1738222,
-   "sha256": "8f3f64c8cba9a6a8eac769d9be2a3cb19655be77155812976fd4ee1d8bea4076"
+   "bytes": 1742796,
+   "sha256": "5151cf8a87ec2c1c55793aa8a55633ab99a3b9ee0f44533ee0fb719667b7f528"
   },
   "kits/interiors/dist/interiors-walk.html": {
-   "bytes": 12930537,
-   "sha256": "64123001ee58dff78e910f8b7f1698c3ad8047efc5f31b54b2a6401c52138bac"
+   "bytes": 13004366,
+   "sha256": "1a44b1eadf452526d12b7864ddbf32d8d935a8ae737003c9b0954c33fc75a01e"
   },
   "kits/interiors/dist/interiors.html": {
-   "bytes": 369284,
-   "sha256": "cf03f205594c2315409f4418bc2b2ab0fe465063c7d59b7a6869f5c8ad089403"
+   "bytes": 369563,
+   "sha256": "3b87258708cfb5c1ab2b3e49affe69683fa633ee1c7ea1bd566b26fc935580f0"
   },
   "kits/islanders/dist/islanders.html": {
    "bytes": 1975367,
@@ -1953,8 +1953,8 @@
    "sha256": "12ed5caa391de1491b6100376b1016e5ccb1b18e39c42771782618547b308e66"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3058040,
-   "sha256": "f6cfa76d95ff17bf72dc0c3aaa78f26c1673120d2cf61728a23ccf5614748f81"
+   "bytes": 3127962,
+   "sha256": "0caf66aeacbb7a5858e09e82835c252e6b9f524dbce025fb5766f31d5d40a930"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1587574,

@@ -224,3 +224,11 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **Godot 4.7.2 Inspector Shadow Atlas, Placards & Per-Kit `.gitignore`**:
   - Set directional shadow atlas size via `RenderingServer.directional_shadow_atlas_set_size(size, true)` (never `vp.directional_shadow_atlas_size`, which fails on `Window`), and offset lot `Label3D` placards to the front-left corner (`x - max(2.6, pw * 0.38), y = 1.32`) so `[Door]` cameras stay unobstructed.
   - Never leave `dist/*.html` in a kit's local `.gitignore` once added to `PORT-BASELINE.json` or `gallery/build_gallery.py`, and declare `CORE_TAKEN = ('rand', 'tags')` in any `build.py` delegating to `settlements/iziz/build.py --kit` so `check_core_use.py` passes.
+
+## 32. Mechanical Load Paths on Siege Engines, Trailside Shrines & Hero Stations (`godot/tools/_station_joint_audit.py`)
+- **Symptom**: Wheeled artillery/wagons with hollow wheel rings (no hubs, spokes, or axle-trees), pent roofs hovering above posts without wall-plates/rafters/ridge-beams, trebuchet ballast boxes floating in front of A-frames without hanger straps, unstrung ballistae or floating windlass drums/lathe carriages/clock escapements, surgical lamp booms floating above masts, or hanging shrine lanterns/censers floating outside eaves corners.
+- **Root Cause**: Clearance-only sweep checks (`min_clr >= 2.2 cm`) reward floating pivots with large gaps (`14–35 cm`), while omitting secondary structural joinery leaves sub-assemblies visually disconnected in close-up renders.
+- **Rule**:
+  - Run `audit_station_16_phases_connected(sid, root)` (`godot/tools/_station_joint_audit.py`), enforcing **both** `max_joint_gap <= 4.5 cm` at rest between every `Pivot_*` and `Base` **and** `>= 1.8 cm` 16-phase uniform triangle-surface sweep clearance outside the bearing/pintle/cable mask (`_non_joint_mask`).
+  - Give every wheeled carriage hubs + radial spokes + cross-axles/sills; frame pitched roofs onto posts via wall-plates, rafters, king-posts, and a ridge-beam; suspend rams, cages, sheaves, and trebuchet counterweights with explicit V-chains, bolted clevises, and iron hanger straps; seal shrine/palanquin wall seams with corner colonnettes and eaves outrigger brackets; and put liftable litters/stretchers on separable `Prop_*` child nodes (`set_detachable_prop_lifted`).
+
