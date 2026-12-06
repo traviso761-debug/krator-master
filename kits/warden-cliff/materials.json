@@ -1,0 +1,140 @@
+{
+ "build": "warden-cliff",
+ "note": "The Warden cliff-town kit's adapter onto the material library (core/materials/PLAN.md). The families are the kit's material keys (src/26k-kit.js SV_LIB); scale is world metres per tile; tint.keep is how much of the set's own colour survives the palette's vertex colour (26k-kit.js SVPAL colours them). The three Warden sets (roof.warden.ochre_glazed_tile, wall.warden.carved_chaitya_sandstone, wood.warden.lacquer_cedar_eave) were generated on Meshy on 2026-12-05. Run python3 tools/textures/pack.py kits/warden-cliff after any change, then python3 tools/build.py kits/warden-cliff.",
+ "size": 512,
+ "families": {
+  "cliff": {
+   "lib": "rock.sandstone.red",
+   "scale": [
+    5.0,
+    5.0
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.6
+   },
+   "note": "the cliff and the alcove: the South Rim's bedded sandstone (natural horizontal beds; rock.sandstone.bedded.red read as brickwork at this size)"
+  },
+  "sand": {
+   "lib": "wall.warden.carved_chaitya_sandstone",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   },
+   "note": "carved sandstone: the chaitya facade, plinths, kiva drums, pueblo masonry (Meshy, 2026-12-05)"
+  },
+  "plaster": {
+   "lib": "plaster.ochre",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.66
+   },
+   "note": "ochre earth plaster and slip on the room walls and the kiva dome"
+  },
+  "tileG": {
+   "lib": "roof.warden.ochre_glazed_tile",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.45,
+    "mean": 0.62
+   },
+   "note": "civic platforms: low-fire ochre-glazed terracotta tiles (Meshy, 2026-12-05)"
+  },
+  "shingle": {
+   "lib": "roof.shingle.cedar",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.62
+   },
+   "note": "everyday platforms: ochre-slipped cedar shingles"
+  },
+  "lacq": {
+   "lib": "wood.warden.lacquer_cedar_eave",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.45,
+    "mean": 0.42
+   },
+   "note": "the red-terracotta stained cedar columns, brackets and eaves (Meshy, 2026-12-05)"
+  },
+  "plank": {
+   "lib": "wood.weathered_brown_planks",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.5
+   },
+   "note": "decks, gallery and bridge planks"
+  },
+  "pole": {
+   "lib": "wood.beam",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.5
+   },
+   "note": "posts, stilts, struts, derrick timbers, ladder poles"
+  },
+  "rope": {
+   "lib": "fibre.rope",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.62
+   },
+   "note": "hoist and bridge cordage (wallhemp), the woven baskets"
+  },
+  "floor": {
+   "lib": "stone.flag.basalt",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.45
+   },
+   "note": "paving on platforms and ledges"
+  },
+  "verd": {
+   "lib": "metal.bronze.verdigris",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.4,
+    "mean": 0.5
+   },
+   "note": "verdigris ridge finials and copper-bronze caps",
+   "metal": 0.35
+  }
+ }
+}

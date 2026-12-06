@@ -75,7 +75,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -162,10 +162,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "770fa5345cb7404814bc617b2c8cc21bc3cbce6fc2537fc89f4f67e5a447086a"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "9b492b51f392e2fdef4207f086a4e7c5966428fd653ade90c47280e142840911"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "770fa5345cb7404814bc617b2c8cc21bc3cbce6fc2537fc89f4f67e5a447086a"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "9b492b51f392e2fdef4207f086a4e7c5966428fd653ade90c47280e142840911"
    }
   },
   "build.py --station bloom": {
@@ -243,7 +243,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -331,10 +331,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "ff941ceda6a6ba8c17cdf644e6c05bb6e259a68d3424f410c8913e00239c691f"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "72d3ef603d9c84d5c78149381d7d07daddea559983d5ab3b7c9e8dbd68cb1f91"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "ff941ceda6a6ba8c17cdf644e6c05bb6e259a68d3424f410c8913e00239c691f"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "72d3ef603d9c84d5c78149381d7d07daddea559983d5ab3b7c9e8dbd68cb1f91"
    }
   },
   "build.py --station canyon": {
@@ -412,7 +412,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -500,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "6801849dfc135d12f7218f7402601d150351bd48501921a2b952b347d313cfa4"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "0c6fec181019fe12069b5a0a76c997438c4e3cb9037185d5440a344e7fabf531"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "6801849dfc135d12f7218f7402601d150351bd48501921a2b952b347d313cfa4"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "0c6fec181019fe12069b5a0a76c997438c4e3cb9037185d5440a344e7fabf531"
    }
   },
   "build.py --station cliff": {
@@ -581,7 +581,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -669,10 +669,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "b8ff9812615274b095c5255e87b89a7cdb7400d285cd05490a2d7c52f532a2cb"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "140c2dbde6a89461a508ed563ace16cbae41fe7acb151f4846ec22b0309d28fe"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "b8ff9812615274b095c5255e87b89a7cdb7400d285cd05490a2d7c52f532a2cb"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "140c2dbde6a89461a508ed563ace16cbae41fe7acb151f4846ec22b0309d28fe"
    }
   }
  }

@@ -136,6 +136,8 @@ const KIT_TEX_FALLBACKS := {
 	"ancients": ["kits/ancients/tex", "kits/metropolis/tex", "settlements/noahs-regret/tex"],
 	"metropolis": ["kits/metropolis/tex", "kits/ancients/tex"],
 	"kimr": ["kits/coyote/tex", "kits/dasri/tex", "settlements/iziz/tex", "kits/catalog/tex"],
+	"warden-cliff": ["kits/warden-cliff/tex", "kits/coyote/tex", "kits/dasri/tex", "settlements/iziz/tex", "kits/catalog/tex"],
+	"lizardmen": ["kits/lizardmen/tex", "settlements/gila/tex", "settlements/iziz/tex"],
 	"hykkousoi": ["settlements/ys/tex", "settlements/iziz/tex"],
 	"voth": ["kits/catalog/tex", "settlements/voth/tex", "settlements/voth/catalog/tex"],
 	"voth-scrap": ["settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/voth/tex", "kits/post-apoc/tex"],

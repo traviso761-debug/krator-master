@@ -8,7 +8,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_crescent_blade.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "Meshy_AI_ash_nomads_crescent_blade_20261129_texture.glb",
    "sheath": "msh_ash_nomad_scabbard",
@@ -35,7 +35,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_obsidian_blade.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "Meshy_AI_ash_nomads_obsidian_blade_20261129_texture.glb",
    "support": [
@@ -61,7 +61,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_hatchet.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "Meshy_AI_ash_nomads_ash_hatchet_20261129_texture.glb",
    "support": [
@@ -87,7 +87,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_herding_staff.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_herding_st.glb",
    "support": [
@@ -113,7 +113,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_scabbard.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_scabbard.glb",
    "for_weapon": "msh_ash_nomad_crescent_blade",
@@ -128,7 +128,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_curved_shield.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_curved_shi.glb",
    "low_turn": 90,
@@ -143,7 +143,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_oval_shell_shield.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_oval_shell.glb",
    "low_turn": 90,
@@ -158,7 +158,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_round_shield.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_round_shie.glb",
    "low_turn": 90,
@@ -173,7 +173,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_buckler.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_buckler.glb",
    "low_turn": 90,
@@ -188,7 +188,7 @@
    "glb": "pieces/props/and_slim_ash_nomad_tall_panel_shield.glb",
    "grip": "fist",
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Throne Ash-Nomad Arms",
    "src": "ash_nomads_tall_panel.glb",
    "low_turn": 90,
@@ -302,7 +302,7 @@
     0.3
    ],
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Ash-Nomad & Andaru Hand Props",
    "id": "andaru_cagebulb_lantern",
    "name": "Andaru Scarab-Chitin & Electrum Bioluminescent Cagebulb Lantern",
@@ -361,7 +361,7 @@
     1.315
    ],
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Ash-Nomad & Andaru Hand Props",
    "id": "andaru_plume_barometer_staff",
    "name": "Andaru Plume-Reader's Obsidian & Electrum Aneroid Barometer Staff",
@@ -403,7 +403,7 @@
     1.16
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_paktong_toggle_harpoon",
    "name": "Fleet-Born Barbed Paktong Toggle-Harpoon & Golden Byssus Line-Coil",
@@ -428,7 +428,7 @@
     1.38
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_trench_trident_gaff",
    "name": "Trench-Ward Three-Pronged Paktong & Sawn-Nephrite Dive Trident-Gaff",
@@ -445,7 +445,7 @@
     0.71
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_whalebone_sharktooth_club",
    "name": "Sperm-Whale Jawbone & Serrated Mako-Tooth Boarding Club",
@@ -462,7 +462,7 @@
     0.75
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_paktong_flensing_cutlass",
    "name": "Fleet-Born Heavy Paktong Boarding & Blubber-Flensing Cutlass",
@@ -479,7 +479,7 @@
     0.355
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_abalone_diving_knife",
    "name": "Abalone-Inlaid Paktong & Nephrite Vent-Diver's Pry Knife",
@@ -502,7 +502,7 @@
    "arrow": "arrow",
    "arrow_arm": 1.65,
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_baleen_recurve_deck_bow",
    "name": "Laminated Whale-Baleen & Drift-Yew Salt-Proof Recurve Deck Bow",
@@ -519,7 +519,7 @@
     0.77
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_unshackled_chain_hook",
    "name": "Unshackled Exile's Severed Paktong Shackle & Boarding Gaff",
@@ -533,7 +533,7 @@
    "grip": "fist",
    "low_turn": 90,
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_rayhide_moonpool_buckler",
    "name": "Moon-Pool Bruised-Indigo Stingray-Hide & Paktong Boarding Buckler",
@@ -547,7 +547,7 @@
    "grip": "fist",
    "low_turn": 90,
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic & Dive Arms",
    "id": "fb_tortoiseshell_paktong_pavise",
    "name": "Ark-Ward Sea-Turtle Carapace & Paktong-Wave-Scale Gangway Pavise",
@@ -612,7 +612,7 @@
     0.22
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_nephrite_jettison_weight",
    "name": "Quick-Jettison Fluted Green-Nephrite & Paktong Trench Descent Weight",
@@ -635,7 +635,7 @@
     0.245
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_frost_coral_cage_lantern",
    "name": "Perforated Paktong & Nephrite Glowing Frost-Coral Dive-Cage Lantern",
@@ -652,7 +652,7 @@
     0.34
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_phonolite_lithophone_mallet",
    "name": "Syzygy Whalebone-Shafted Phonolite & Sawn-Nephrite Lithophone Mallet",
@@ -665,7 +665,7 @@
    "kind": "tool",
    "grip": "fist",
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_hydrophone_ear_horn",
    "name": "260 Hz Glazed Sea-Ceramic & Sawn-Nephrite Ghost-Tsunami Listening Horn",
@@ -683,7 +683,7 @@
     0
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_catechu_knot_tally_frame",
    "name": "Drift-Slate & Whalebone Knotted Catechu, Paktong & Byssus Sea-Ledger Frame",
@@ -701,7 +701,7 @@
     0
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_sounding_lead_and_reel",
    "name": "Tallow-Armed Octagonal Paktong Sounding Lead & Horn Fathom-Reel",
@@ -718,7 +718,7 @@
     0.54
    ],
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Dive, Acoustic & Tally Gear",
    "id": "fb_semaphore_signal_paddles",
    "name": "Signal-Flag-Patchwork & Paktong Storm-Watch Semaphore Deck Paddles",
@@ -744,7 +744,7 @@
    "godot_native": true
   },
   {
-   "label": "Shore-Kin Rība Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
+   "label": "Shore-Kin R\u012bba Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
    "hand": "R",
    "kind": "tool",
    "grip": "fist",
@@ -762,7 +762,7 @@
    "culture_label": "Shore-Kin (Arch Half-Divers)",
    "subset": "Shore-Kin Timber & Careening Gear",
    "id": "sk_paktong_steelyard_scale",
-   "name": "Shore-Kin Rība Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
+   "name": "Shore-Kin R\u012bba Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
    "glb": "pieces/props/sk_paktong_steelyard_scale.glb",
    "godot_native": true
   },
@@ -791,7 +791,7 @@
     ]
    },
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic Edibles & Rations",
    "id": "fb_kelp_bladder_freshwater_flask",
    "name": "Bull-Kelp Monsoon Rainwater Flask w/ Paktong Spout & Nephrite Stopper",
@@ -823,7 +823,7 @@
     ]
    },
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic Edibles & Rations",
    "id": "fb_nacre_shell_lime_broth_cup",
    "name": "Polished Turbo-Nacre Cup of Hot Scurvygrass, Shell-Lime & Urchin Broth",
@@ -850,7 +850,7 @@
     ]
    },
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic Edibles & Rations",
    "id": "fb_smoked_pelagic_roe_skewer",
    "name": "Catechu-Smoked Pelagic Bonito & Golden Roe Whalebone Skewer",
@@ -877,7 +877,7 @@
     ]
    },
    "people": "cflit_qbon",
-   "culture_label": "cFlīt-qBōn (Fleet-Born)",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
    "subset": "Pelagic Edibles & Rations",
    "id": "fb_cured_blubber_kelp_roll",
    "name": "High-Calorie Cured Marine Blubber & Landkelp Free-Diver Roll",
@@ -2621,7 +2621,7 @@
    "slots": {
     "Slot_Tablet_0": "ampala_inner_tablet"
    },
-   "subset": "Kulanewa — Karum Civic & Trade",
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
    "id": "kl_ampala_clay_tablet",
    "name": "Kulanewa 64-Sign Ampala-Kiri Cylinder-Sealed Clay Contract Envelope & Case",
    "glb": "pieces/props/kl_ampala_clay_tablet.glb",
@@ -2634,7 +2634,7 @@
    "hand": "L",
    "kind": "tool",
    "grip": "fist",
-   "subset": "Kulanewa — Karum Civic & Trade",
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
    "id": "kl_raha_bark_draft_scroll",
    "name": "Kulanewa Birch-Bark Raha Exchange Draft Scroll, Amber Seal & Paktong Stylus",
    "glb": "pieces/props/kl_raha_bark_draft_scroll.glb",
@@ -2658,7 +2658,7 @@
     "l1": 0.095,
     "l2": 0.085
    },
-   "subset": "Kulanewa — Karum Civic & Trade",
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
    "id": "kl_suurgild_amber_balance",
    "name": "Suurgild Paktong & Baltic-Amber Assay Balance Beam",
    "glb": "pieces/props/kl_suurgild_amber_balance.glb",
@@ -2667,13 +2667,13 @@
    "godot_native": true
   },
   {
-   "label": "Talku-Küla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
+   "label": "Talku-K\u00fcla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
    "hand": "R",
    "kind": "tool",
    "grip": "fist",
-   "subset": "Kulanewa — Ikki Communes",
+   "subset": "Kulanewa \u2014 Ikki Communes",
    "id": "kl_ikki_uncrowned_bell",
-   "name": "Talku-Küla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
+   "name": "Talku-K\u00fcla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
    "glb": "pieces/props/kl_ikki_uncrowned_bell.glb",
    "people": "kulanewa",
    "culture_label": "Kulanewa Free-Towns",
@@ -2694,7 +2694,7 @@
     "l1": 0.085,
     "l2": 0.095
    },
-   "subset": "Kulanewa — Ikki Communes",
+   "subset": "Kulanewa \u2014 Ikki Communes",
    "id": "kl_ikki_foundry_petard",
    "name": "MC-12 Uncrowned Bell Hooped Cast-Bronze Foundry Petard",
    "glb": "pieces/props/kl_ikki_foundry_petard.glb",
@@ -2727,7 +2727,7 @@
      "Sip_2"
     ]
    },
-   "subset": "Kulanewa — Civic & Tavern",
+   "subset": "Kulanewa \u2014 Civic & Tavern",
    "id": "kl_kalja_birch_tankard",
    "name": "Coopered Karelian Birch & Paktong-Hooped Kalja Malt-Beer Tankard",
    "glb": "pieces/props/kl_kalja_birch_tankard.glb",
@@ -2759,7 +2759,7 @@
      "Bite_2"
     ]
    },
-   "subset": "Kulanewa — Civic & Tavern",
+   "subset": "Kulanewa \u2014 Civic & Tavern",
    "id": "kl_smoked_lamprey_rye_board",
    "name": "Smoked Suur-Neva River-Lamprey & Dark Rye Karask on Alder Trencher",
    "glb": "pieces/props/kl_smoked_lamprey_rye_board.glb",
@@ -2782,7 +2782,7 @@
     0.06,
     0.25
    ],
-   "subset": "Kulanewa — Suudme Estuary",
+   "subset": "Kulanewa \u2014 Suudme Estuary",
    "id": "kl_suudme_uktena_lantern",
    "name": "Suudme-Kaarum Bimetallic Paktong, Lapis-Glaze & Uktena Wharf Lantern",
    "glb": "pieces/props/kl_suudme_uktena_lantern.glb",
@@ -2813,7 +2813,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2839,7 +2839,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2857,7 +2857,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2871,7 +2871,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2889,7 +2889,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2903,7 +2903,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2926,7 +2926,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2941,7 +2941,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2956,7 +2956,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2971,7 +2971,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -2986,7 +2986,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -3001,7 +3001,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -3016,7 +3016,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -3034,7 +3034,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3048,7 +3048,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -3080,7 +3080,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -3112,7 +3112,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -3135,7 +3135,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3158,7 +3158,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3173,7 +3173,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3186,7 +3186,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -3208,7 +3208,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3223,7 +3223,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3238,7 +3238,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3253,7 +3253,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3268,7 +3268,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -3286,7 +3286,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3300,7 +3300,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3318,7 +3318,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3332,7 +3332,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3358,7 +3358,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3375,7 +3375,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3398,7 +3398,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3413,7 +3413,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3428,7 +3428,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3443,7 +3443,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3458,7 +3458,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3473,7 +3473,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -3488,7 +3488,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -4266,7 +4266,7 @@
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "sword",
    "blade": [
     0.1,
@@ -4286,11 +4286,11 @@
    "godot_native": true
   },
   {
-   "label": "Šumaru-Kattu Watered-Steel Naginata",
+   "label": "\u0160umaru-Kattu Watered-Steel Naginata",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "spear",
    "blade": [
     0.78,
@@ -4314,7 +4314,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "bow",
    "both": true,
    "arrow_arm": 1.65,
@@ -4333,11 +4333,11 @@
    "godot_native": true
   },
   {
-   "label": "Šīru-Yāmu Nickel-Steel Lake Hook-Spear",
+   "label": "\u0160\u012bru-Y\u0101mu Nickel-Steel Lake Hook-Spear",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Šīru-Yāmu Lake Arms",
+   "subset": "\u0160\u012bru-Y\u0101mu Lake Arms",
    "kind": "spear",
    "blade": [
     0.85,
@@ -4357,11 +4357,11 @@
    "godot_native": true
   },
   {
-   "label": "Gēdu-šu Giant Watered-Steel Nodachi",
+   "label": "G\u0113du-\u0161u Giant Watered-Steel Nodachi",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Gēdu-šu Giant Arms",
+   "subset": "G\u0113du-\u0161u Giant Arms",
    "kind": "sword",
    "blade": [
     0.16,
@@ -4381,7 +4381,7 @@
    "godot_native": true
   },
   {
-   "label": "Urudīru Octagonal Iron-Shod Ordeal Staff",
+   "label": "Urud\u012bru Octagonal Iron-Shod Ordeal Staff",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
@@ -4409,7 +4409,7 @@
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Quarry & Corvée Tools",
+   "subset": "Quarry & Corv\u00e9e Tools",
    "kind": "tool",
    "blade": [
     0.44,
@@ -4429,7 +4429,7 @@
    "godot_native": true
   },
   {
-   "label": "Ṣūnu-šikaru Iron-Glazed Stoneware Spirit Flask",
+   "label": "\u1e62\u016bnu-\u0161ikaru Iron-Glazed Stoneware Spirit Flask",
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
@@ -4450,7 +4450,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "shield",
    "slot": "shield",
    "low_turn": 90,
@@ -4464,7 +4464,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "shield",
    "slot": "shield",
    "low_turn": 90,
@@ -5549,7 +5549,7 @@
    "godot_native": true
   },
   {
-   "label": "Vothic Gilded & Blïtrit-Lacquered Spiced Xocolatl Calabash Gourd",
+   "label": "Vothic Gilded & Bl\u00eftrit-Lacquered Spiced Xocolatl Calabash Gourd",
    "hand": "R",
    "kind": "cup",
    "grip": "wide",
@@ -5576,7 +5576,7 @@
    "culture_label": "Chichani (Voth)",
    "subset": "Vothic Feast & Civic Props",
    "id": "vth_spiced_xocolatl_gourd",
-   "name": "Vothic Gilded & Blïtrit-Lacquered Spiced Xocolatl Calabash Gourd",
+   "name": "Vothic Gilded & Bl\u00eftrit-Lacquered Spiced Xocolatl Calabash Gourd",
    "glb": "pieces/props/vth_spiced_xocolatl_gourd.glb",
    "godot_native": true
   },
@@ -5697,7 +5697,7 @@
    "godot_native": true
   },
   {
-   "label": "Vothic Blïtrit Blood-Reed Plantation Bronze-Steel Harvest Sickle",
+   "label": "Vothic Bl\u00eftrit Blood-Reed Plantation Bronze-Steel Harvest Sickle",
    "hand": "R",
    "kind": "scimitar",
    "grip": "fist",
@@ -5709,7 +5709,7 @@
    "culture_label": "Chichani (Voth)",
    "subset": "Vothic Ritual & Naval Props",
    "id": "vth_blitrit_harvest_sickle",
-   "name": "Vothic Blïtrit Blood-Reed Plantation Bronze-Steel Harvest Sickle",
+   "name": "Vothic Bl\u00eftrit Blood-Reed Plantation Bronze-Steel Harvest Sickle",
    "glb": "pieces/props/vth_blitrit_harvest_sickle.glb",
    "godot_native": true
   },
@@ -5885,7 +5885,7 @@
    "godot_native": true
   },
   {
-   "label": "King Hetānini's Exile Ironwood, Nacre-Kapkap & Solar-Gold War Mace",
+   "label": "King Het\u0101nini's Exile Ironwood, Nacre-Kapkap & Solar-Gold War Mace",
    "hand": "R",
    "kind": "mace",
    "grip": "fist",
@@ -5905,7 +5905,7 @@
    "culture_label": "Drum & Torus Arcologies",
    "subset": "Crown Auxiliary Hero Arms",
    "id": "vth_king_hetanini_exile_mace",
-   "name": "King Hetānini's Exile Ironwood, Nacre-Kapkap & Solar-Gold War Mace",
+   "name": "King Het\u0101nini's Exile Ironwood, Nacre-Kapkap & Solar-Gold War Mace",
    "glb": "pieces/props/vth_king_hetanini_exile_mace.glb",
    "godot_native": true
   },
@@ -7409,7 +7409,7 @@
    "godot_native": true
   },
   {
-   "label": "Henrix's La Tène Spiral-Carved Yew Longbow",
+   "label": "Henrix's La T\u00e8ne Spiral-Carved Yew Longbow",
    "hand": "L",
    "kind": "bow",
    "grip": "fist",
@@ -7803,7 +7803,7 @@
    "godot_native": true
   },
   {
-   "label": "Carved Bone & Reed Twin-Chamber 6-Tone Hām Chasm Flute",
+   "label": "Carved Bone & Reed Twin-Chamber 6-Tone H\u0101m Chasm Flute",
    "hand": "R",
    "kind": "tool",
    "grip": "wide",
@@ -7906,14 +7906,14 @@
    ],
    "lit": true,
    "people": "silkhead",
-   "culture_label": "Silkhead Guild Entrepôt",
+   "culture_label": "Silkhead Guild Entrep\u00f4t",
    "subset": "Korona & Silkhead Cluster 3C Props",
    "id": "sh_silk_guild_smudge_pot",
    "glb": "pieces/props/sh_silk_guild_smudge_pot.glb",
    "godot_native": true
   },
   {
-   "label": "Hām-Tsek Zero-Iron Nephrite, Porcelain & Tin-Bronze Lodestone Assay Compass",
+   "label": "H\u0101m-Tsek Zero-Iron Nephrite, Porcelain & Tin-Bronze Lodestone Assay Compass",
    "hand": "L",
    "kind": "tool",
    "grip": "flat",
@@ -7923,7 +7923,7 @@
     0
    ],
    "people": "silkhead",
-   "culture_label": "Silkhead Guild Entrepôt",
+   "culture_label": "Silkhead Guild Entrep\u00f4t",
    "subset": "Korona & Silkhead Cluster 3C Props",
    "id": "sh_lodestone_assay_compass",
    "glb": "pieces/props/sh_lodestone_assay_compass.glb",
@@ -7974,7 +7974,7 @@
    "godot_native": true
   },
   {
-   "label": "Telescoping Hammered Copper & Repoussé Silver-Band Dungchen Horn",
+   "label": "Telescoping Hammered Copper & Repouss\u00e9 Silver-Band Dungchen Horn",
    "hand": "R",
    "kind": "spear",
    "grip": "fist",
@@ -8693,7 +8693,7 @@
    "people": "zeijani",
    "culture_label": "Zeijani (Dhelv & Zey'danin)",
    "subset": "Zeijani Arms & Liturgical Gear",
-   "label": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff",
+   "label": "Zeijani Raufarh\u00f3lshellir Basalt & \u1e62ilbaru Kiva Staff",
    "slot": "hand",
    "hand": "R",
    "grip": "fist",
@@ -8713,7 +8713,7 @@
    "id": "msh_zeijani_kiva_basalt_staff",
    "glb": "pieces/props/msh_zeijani_kiva_basalt_staff.glb",
    "godot_native": true,
-   "name": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff"
+   "name": "Zeijani Raufarh\u00f3lshellir Basalt & \u1e62ilbaru Kiva Staff"
   },
   {
    "people": "zeijani",
@@ -9418,7 +9418,7 @@
    "godot_native": true
   },
   {
-   "label": "Andarū Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
+   "label": "Andar\u016b Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
    "hand": "L",
    "kind": "tool",
    "grip": "fist",
@@ -9433,16 +9433,16 @@
     0.245
    ],
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Ash-Nomad & Andaru Hand Props",
    "id": "and_brimstone_gag_cake_pot",
-   "name": "Andarū Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
+   "name": "Andar\u016b Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
    "slot": "hand",
    "glb": "pieces/props/and_brimstone_gag_cake_pot.glb",
    "godot_native": true
   },
   {
-   "label": "Andarū Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
+   "label": "Andar\u016b Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
    "hand": "L",
    "kind": "tool",
    "grip": "flat",
@@ -9452,10 +9452,10 @@
     0
    ],
    "people": "andaru",
-   "culture_label": "Andaru · Throne Ash-Nomads",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
    "subset": "Ash-Nomad & Andaru Hand Props",
    "id": "and_blue_ink_hide_scroll",
-   "name": "Andarū Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
+   "name": "Andar\u016b Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
    "slot": "hand",
    "glb": "pieces/props/and_blue_ink_hide_scroll.glb",
    "godot_native": true
@@ -9504,7 +9504,7 @@
    "godot_native": true
   },
   {
-   "label": "Carved Banded Charonia Triton Shell War-Horn (Pū) w/ Braided Sennit Sling",
+   "label": "Carved Banded Charonia Triton Shell War-Horn (P\u016b) w/ Braided Sennit Sling",
    "hand": "R",
    "kind": "tool",
    "grip": "fist",
@@ -9516,7 +9516,7 @@
    "culture_label": "Ring Sea Islanders",
    "subset": "Islander Navigation, Craft & Edibles",
    "id": "isl_triton_conch_trumpet",
-   "name": "Carved Banded Charonia Triton Shell War-Horn (Pū) w/ Braided Sennit Sling",
+   "name": "Carved Banded Charonia Triton Shell War-Horn (P\u016b) w/ Braided Sennit Sling",
    "slot": "hand",
    "glb": "pieces/props/isl_triton_conch_trumpet.glb",
    "godot_native": true
@@ -9611,7 +9611,7 @@
     0
    ],
    "people": "hykkousoi",
-   "culture_label": "Hookfleet · Port Mira Truce",
+   "culture_label": "Hookfleet \u00b7 Port Mira Truce",
    "subset": "Hookfleet Salvage & Prize Gear",
    "id": "hf_port_mira_truce_charter_seal",
    "name": "Port Mira Heavy Brass 50-km Truce Compass-Seal Stamp & Wax-Sealed Prize Ledger",
@@ -9629,7 +9629,7 @@
     0.48
    ],
    "people": "hykkousoi",
-   "culture_label": "Hookfleet · Port Mira Truce",
+   "culture_label": "Hookfleet \u00b7 Port Mira Truce",
    "subset": "Hookfleet Salvage & Prize Gear",
    "id": "hf_salvage_cutting_torch",
    "name": "Hookfleet Brass & Braided-Hose Oxy-Arc Hull-Cutter Salvage Torch",
@@ -9662,7 +9662,7 @@
     ]
    },
    "people": "hykkousoi",
-   "culture_label": "Hookfleet · Port Mira Truce",
+   "culture_label": "Hookfleet \u00b7 Port Mira Truce",
    "subset": "Hookfleet Salvage & Prize Gear",
    "id": "Sip_HookfleetRanjrumTotMug",
    "name": "Hookfleet Coopered Brass-Hooped Teak Tot-Mug of Dark Spiced Ranjrum",
@@ -9690,7 +9690,7 @@
     ]
    },
    "people": "hykkousoi",
-   "culture_label": "Hookfleet · Port Mira Truce",
+   "culture_label": "Hookfleet \u00b7 Port Mira Truce",
    "subset": "Hookfleet Salvage & Prize Gear",
    "id": "Bite_HookfleetPickledKelpBiscuit",
    "name": "Hookfleet Stamped Ship's Hardtack Topped w/ Brined Kelp & Smoked Fish",
@@ -9920,6 +9920,414 @@
    "id": "ancient_launcher_hand",
    "name": "Ancient Shoulder Launcher",
    "glb": "pieces/props/ancient_launcher_hand.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Heir Julian's Gold-Hilt Shamshir",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "people": "eternian",
+   "id": "s3_heir_julian_shamshir",
+   "glb": "pieces/props/s3_heir_julian_shamshir.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Upper Rian Dragon-Head Crescent Halberd",
+   "hand": "R",
+   "kind": "polearm",
+   "grip": "fist",
+   "two_hand": true,
+   "people": "upper_ria",
+   "id": "s3_upper_ria_dragon_halberd",
+   "glb": "pieces/props/s3_upper_ria_dragon_halberd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Upper Rian Jade-and-Gold Filigree Arquebus",
+   "hand": "R",
+   "kind": "firearm",
+   "grip": "trigger",
+   "two_hand": true,
+   "people": "upper_ria",
+   "id": "s3_upper_ria_jade_arquebus",
+   "glb": "pieces/props/s3_upper_ria_jade_arquebus.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Chichani Radiant Sun-Feather Ceremonial Staff",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "people": "chichani",
+   "id": "s3_chichani_sun_feather_staff",
+   "glb": "pieces/props/s3_chichani_sun_feather_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Upper Rian Crimson-Tasseled Imperial Jian",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "people": "upper_ria",
+   "id": "s3_upper_ria_crimson_jian",
+   "glb": "pieces/props/s3_upper_ria_crimson_jian.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Upper Rian Golden Crescent-Moon Staff",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "people": "upper_ria",
+   "id": "s3_upper_ria_crescent_staff",
+   "glb": "pieces/props/s3_upper_ria_crescent_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Scyvoi Flame-Gilded Composite Recurve Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "two_hand": true,
+   "string": [
+    0.0,
+    0.65,
+    -0.1,
+    0.0,
+    -0.65,
+    -0.1
+   ],
+   "people": "scyvoi",
+   "id": "s3_scyvoi_flame_recurve_bow",
+   "glb": "pieces/props/s3_scyvoi_flame_recurve_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Ceremonial Eben Chased Brass-Hilted Broad Blade",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.1,
+    0.87
+   ],
+   "people": "lower_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_ceremonial_eben_blade",
+   "name": "Ria Ceremonial Eben Chased Brass-Hilted Broad Blade",
+   "glb": "pieces/props/ria_ceremonial_eben_blade.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Woven Bamboo & Gilded-Lacquer Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_wicker_gold_round_shield",
+   "name": "Ria Woven Bamboo & Gilded-Lacquer Round Shield",
+   "glb": "pieces/props/ria_wicker_gold_round_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Polychrome Red-and-Black Lacquered Slatted Tiger War-Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_polychrome_tiger_shield",
+   "name": "Ria Polychrome Red-and-Black Lacquered Slatted Tiger War-Shield",
+   "glb": "pieces/props/ria_polychrome_tiger_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ria Jade-Lacquered Brass-Bound Triple-Barrel Matchlock Arquebus",
+   "hand": "R",
+   "kind": "gun",
+   "grip": "fist",
+   "stock": [
+    0.0,
+    -0.32,
+    -0.042
+   ],
+   "support": [
+    0.0,
+    0.36,
+    -0.008,
+    0.0,
+    0.44,
+    -0.008
+   ],
+   "aim": [
+    0.0,
+    0.97,
+    0.008
+   ],
+   "people": "upper_ria",
+   "culture_label": "Ria Dynasties",
+   "subset": "Ria Dynasties Arms",
+   "id": "ria_triple_barrel_arquebus",
+   "name": "Ria Jade-Lacquered Brass-Bound Triple-Barrel Matchlock Arquebus",
+   "glb": "pieces/props/ria_triple_barrel_arquebus.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Floating Bismuth-Caged Lodestone Divining Staff (0% Iron)",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "blade": [
+    0.74,
+    1.09
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_floating_lodestone_staff",
+   "name": "Seer Floating Bismuth-Caged Lodestone Divining Staff (0% Iron)",
+   "glb": "pieces/props/seer_floating_lodestone_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Stepped Bismuth Diamagnetic Plumb & Sighting Caliper",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_bismuth_diamagnetic_plumb",
+   "name": "Seer Stepped Bismuth Diamagnetic Plumb & Sighting Caliper",
+   "glb": "pieces/props/seer_bismuth_diamagnetic_plumb.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Copper-Coil Future-Flux Hand Receiver & Quartz Core",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "aim": [
+    0.0,
+    0.075,
+    0.26
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_future_flux_hand_receiver",
+   "name": "Seer Copper-Coil Future-Flux Hand Receiver & Quartz Core",
+   "glb": "pieces/props/seer_future_flux_hand_receiver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Extraplanar Phase-Ward Grounding Rod (Bronze & Bismuth)",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    0.22,
+    0.63
+   ],
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_extraplanar_phase_ward_rod",
+   "name": "Seer Extraplanar Phase-Ward Grounding Rod (Bronze & Bismuth)",
+   "glb": "pieces/props/seer_extraplanar_phase_ward_rod.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Silicon-Bronze & Copper Flux-Annealing Crucible Tongs",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_nonferrous_flux_anneal_tongs",
+   "name": "Seer Silicon-Bronze & Copper Flux-Annealing Crucible Tongs",
+   "glb": "pieces/props/seer_nonferrous_flux_anneal_tongs.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Acoustic Bronze & Nephrite Alloy-Resonance Tuning Chisel",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_alloy_resonance_chisel",
+   "name": "Seer Acoustic Bronze & Nephrite Alloy-Resonance Tuning Chisel",
+   "glb": "pieces/props/seer_alloy_resonance_chisel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Twin-Spool Context-Window Punch-Tape Hand Reel",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_context_window_punch_reel",
+   "name": "Seer Twin-Spool Context-Window Punch-Tape Hand Reel",
+   "glb": "pieces/props/seer_context_window_punch_reel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Indigo Dielectric-Silk Flux Declination Chart Scroll",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_silk_flux_declination_scroll",
+   "name": "Seer Indigo Dielectric-Silk Flux Declination Chart Scroll",
+   "glb": "pieces/props/seer_silk_flux_declination_scroll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Sealed Non-Ferrous Bronze Vothic Dispatch Tube",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Non-Ferrous Instruments",
+   "id": "seer_sealed_vothic_dispatch_tube",
+   "name": "Seer Sealed Non-Ferrous Bronze Vothic Dispatch Tube",
+   "glb": "pieces/props/seer_sealed_vothic_dispatch_tube.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Nephrite-Glazed Ginseng Clarity Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.108,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Provisions & Edibles",
+   "id": "Sip_SeerGinsengClarityFlask",
+   "name": "Seer Nephrite-Glazed Ginseng Clarity Flask",
+   "glb": "pieces/props/Sip_SeerGinsengClarityFlask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Seer Fasting Compressed Date-and-Sesame Seed Cake",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.036
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "seers",
+   "culture_label": "Visionary Order of the Needle",
+   "subset": "Seer Provisions & Edibles",
+   "id": "Bite_SeerFastingDateSeedCake",
+   "name": "Seer Fasting Compressed Date-and-Sesame Seed Cake",
+   "glb": "pieces/props/Bite_SeerFastingDateSeedCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Split-Notched Amber & Nephrite Bond Tally",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_amber_nephrite_bond_tally",
+   "name": "Court of the Amber Seal Split-Notched Amber & Nephrite Bond Tally",
+   "glb": "pieces/props/as_amber_nephrite_bond_tally.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Paktong Double-Hasp Escrow Strongbox",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_paktong_escrow_strongbox",
+   "name": "Court of the Amber Seal Paktong Double-Hasp Escrow Strongbox",
+   "glb": "pieces/props/as_paktong_escrow_strongbox.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Court of the Amber Seal Nephrite & Paktong Chancery Wax Matrix",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "amber_seal",
+   "culture_label": "Court of the Amber Seal",
+   "subset": "Amber Seal Chancery & Escrow",
+   "id": "as_seal_bank_wax_matrix",
+   "name": "Court of the Amber Seal Nephrite & Paktong Chancery Wax Matrix",
+   "glb": "pieces/props/as_seal_bank_wax_matrix.glb",
    "godot_native": true
   }
  ]

@@ -58,7 +58,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -119,10 +119,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
+    "biomes/twins/dist/twins.html": "2754eb28bc98fc92d13e3a01802da29bef421d288ee7c2331b37fd84ca30233c"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
+    "biomes/twins/dist/twins.html": "2754eb28bc98fc92d13e3a01802da29bef421d288ee7c2331b37fd84ca30233c"
    }
   },
   "build.py --station brazier": {
@@ -185,7 +185,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
@@ -259,10 +259,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-brazier.html": "9dadd3c9ebbd83e9d0a09ec006593d4e3b246610dfba3c70152a86dd458c1072"
+    "biomes/twins/dist/twins-brazier.html": "fb593258093f1fd0dbe0612a2c6bed25bb671e2eaf74c63794cae3a824900499"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-brazier.html": "9dadd3c9ebbd83e9d0a09ec006593d4e3b246610dfba3c70152a86dd458c1072"
+    "biomes/twins/dist/twins-brazier.html": "fb593258093f1fd0dbe0612a2c6bed25bb671e2eaf74c63794cae3a824900499"
    }
   },
   "build.py --station catchlookout": {
@@ -323,7 +323,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -397,10 +397,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-catchlookout.html": "b9e13ef435bc4b7c39e464f28e6c7c1f877fc62d0a5288fbc1fd47a20dc2e150"
+    "biomes/twins/dist/twins-catchlookout.html": "d8dada1cd004416ad2d96cb68c0cdf3176ebd21d0d0c13c5b9ceff48aecbb434"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-catchlookout.html": "b9e13ef435bc4b7c39e464f28e6c7c1f877fc62d0a5288fbc1fd47a20dc2e150"
+    "biomes/twins/dist/twins-catchlookout.html": "d8dada1cd004416ad2d96cb68c0cdf3176ebd21d0d0c13c5b9ceff48aecbb434"
    }
   },
   "build.py --station erebustwin": {
@@ -459,7 +459,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -533,10 +533,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-erebustwin.html": "e0f8532f859b75da4663d7993f0814e40720bd9d8de740ca020583b16548548a"
+    "biomes/twins/dist/twins-erebustwin.html": "a3008ab29764e20107fe243ce8a89061ca3cb3bf441b1d8ecc66f1da58f14488"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-erebustwin.html": "e0f8532f859b75da4663d7993f0814e40720bd9d8de740ca020583b16548548a"
+    "biomes/twins/dist/twins-erebustwin.html": "a3008ab29764e20107fe243ce8a89061ca3cb3bf441b1d8ecc66f1da58f14488"
    }
   },
   "build.py --station lavasump": {
@@ -598,7 +598,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -661,10 +661,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-lavasump.html": "0581d52314622310c0038779ce391a0d62ea83639c48997314066a85fa37aefa"
+    "biomes/twins/dist/twins-lavasump.html": "250654623db08c24e54d04743917fa7dc1fdb66e652e92c450c466a3843769d6"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-lavasump.html": "0581d52314622310c0038779ce391a0d62ea83639c48997314066a85fa37aefa"
+    "biomes/twins/dist/twins-lavasump.html": "250654623db08c24e54d04743917fa7dc1fdb66e652e92c450c466a3843769d6"
    }
   },
   "build.py --station pyroduct": {
@@ -724,7 +724,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -785,10 +785,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
+    "biomes/twins/dist/twins.html": "2754eb28bc98fc92d13e3a01802da29bef421d288ee7c2331b37fd84ca30233c"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "350c005a42f7ffba0042ca8f22f8b26e823833bca274dc7130e484ea7640badb"
+    "biomes/twins/dist/twins.html": "2754eb28bc98fc92d13e3a01802da29bef421d288ee7c2331b37fd84ca30233c"
    }
   },
   "build.py --station shroudvale": {
@@ -848,7 +848,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -922,10 +922,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-shroudvale.html": "d8b66b2042281f09256ae22cf04b998e3bd25e8d8f5904e49a0a6d3d79fc65c5"
+    "biomes/twins/dist/twins-shroudvale.html": "4b10606b75c7b30fe6ad7962405088382418841cd7df99d3a667e0f0d23d483d"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-shroudvale.html": "d8b66b2042281f09256ae22cf04b998e3bd25e8d8f5904e49a0a6d3d79fc65c5"
+    "biomes/twins/dist/twins-shroudvale.html": "4b10606b75c7b30fe6ad7962405088382418841cd7df99d3a667e0f0d23d483d"
    }
   }
  }

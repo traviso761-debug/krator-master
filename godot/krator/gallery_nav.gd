@@ -299,6 +299,51 @@ const CURATED := {
 		"data_dir": "res://data/xanadu-marches",
 		"blurb": "Parameterized frontier garrison host live-switchable across West Watch Fort, South Watch Fort, Beacon Fort over the Rift, and Strongwall gorge-slot assay fort.",
 	},
+	"native:high-eave": {
+		"name": "High-Eave & Draco-Wall Bench — Western Warden Capital",
+		"section": "world",
+		"source": "docs/west-rift-godot/03-WARDEN-CLIFF-TOWNS-GODOT.md",
+		"tag": "Godot Native · West Rift R3",
+		"scene": "res://high_eave.tscn",
+		"data_dir": "",
+		"blurb": "Three-bench South-Rim cliff city (+950 -> +1,460 -> +1,750 m, 2,200 pop): twin meltwater cascades, 3 willow-basket counterweight hoists, Chaitya Hall of Civic Names, shared Round Kiva, de-Sinicized octagons, and [R] Draco raid alarm.",
+	},
+	"native:warden-cliff-town": {
+		"name": "Warden South-Rim Cliff Cities — Sun-Shelf, Cleft-Town, Spire-Ledge & Vent-Gallery",
+		"section": "world",
+		"source": "kits/warden-cliff",
+		"tag": "Godot Native · 5 Cliff Cities",
+		"scene": "res://warden_cliff_town.tscn",
+		"data_dir": "",
+		"blurb": "Live-switchable South-Rim Warden cliff cities: Sun-Shelf mist-tea & saffron galleries, Cleft-Town waterfall suspension bridges, Spire-Ledge Loj Nahn cable-market, and Vent-Gallery LEY-5 watchpost.",
+	},
+	"native:lizardman-town": {
+		"name": "Lizardman West & Central Rift Towns — Gila, Skink, Iguana, Caiman & Draco",
+		"section": "world",
+		"source": "kits/lizardmen/settle",
+		"tag": "Godot Native · 5 Spiral Towns",
+		"scene": "res://lizardman_town.tscn",
+		"data_dir": "res://data/lizardmen",
+		"blurb": "Autarkic 75°/105° rhombic-spiral Lizardman towns: Gila soda-lake salt pans & West Reliquary, Skink halite works, Iguana 27-hall Great Granary & tin sluices, Caiman [L] Chimes LEY-5 surge bastion, Draco muster, and Narrows reed barges.",
+	},
+	"native:the-tubes": {
+		"name": "The Tubes — 6,500-Pop Subterranean Lava-Tube City",
+		"section": "world",
+		"source": "settlements/tubes",
+		"tag": "Godot Native · KCavern 6.5k",
+		"scene": "res://the_tubes.tscn",
+		"data_dir": "res://data/lizardmen",
+		"blurb": "Major 6,500-population subterranean city inside tube_rift_08: 3 Surface-Nets flood-basalt vaults under a 38 m open collapse skylight, East caste galleries, 12 lz-fungus crop tubes, ruined Station #8 subway, and Narrows SW barge slip.",
+	},
+	"native:the-pile": {
+		"name": "The Pile & Loj Nahn — Ruined Arcology Seam",
+		"section": "world",
+		"source": "kits/ancients/targets/arcpile",
+		"tag": "Godot Native · Arcpile Seam",
+		"scene": "res://the_pile.tscn",
+		"data_dir": "",
+		"blurb": "Ruined 940x940x435 m arcpile megastructure (82 crosswise 10-storey slabs, terraced ziggurat capstone & collapsed SE corner): Iguana Lizardman night-gleaners & mg_pile_crag below cut-off Loj Nahn Crown Island (1,000 Tungangs, 832 roof farm plots, 6 rope bridges, guarded hoist & Spire-Ledge cable).",
+	},
 	"native:skywatch": {
 		"name": "Skywatch — Grand Observatory Priory & Caravan Town",
 		"section": "world",
@@ -554,10 +599,12 @@ const SKIP_DIRS := {
 	"ground_layers": true,
 	"isle": true,
 	"kits": true,
+	"lizardmen": true,
 	"m1_slice": true,
 	"sky": true,
 	"strongbow": true,
 	"vehicles": true,
+	"west-rift-sphere": true,
 	"world-lod": true,
 }
 
@@ -675,6 +722,14 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://skywatch.tscn")
 	if id == "native:deep-ward":
 		return res_exists("res://deep_ward.tscn")
+	if id == "native:lizardman-town":
+		return res_exists("res://lizardman_town.tscn") and res_exists("res://data/lizardmen/wr_g1_towns.json") and res_exists("res://data/kits/lizardmen.glb") and not is_lfs_pointer("res://data/kits/lizardmen.glb")
+	if id == "native:the-tubes":
+		return res_exists("res://the_tubes.tscn") and res_exists("res://data/lizardmen/tubes_cavern.json") and res_exists("res://data/lizardmen/tubes_cavern.bin") and not is_lfs_pointer("res://data/lizardmen/tubes_cavern.bin")
+	if id in ["native:high-eave", "native:warden-cliff-town"]:
+		return res_exists(scene_p) and res_exists("res://data/kits/warden-cliff.glb") and not is_lfs_pointer("res://data/kits/warden-cliff.glb")
+	if id == "native:the-pile":
+		return res_exists("res://the_pile.tscn") and res_exists("res://data/west-rift-arcologies/arcpile.glb") and not is_lfs_pointer("res://data/west-rift-arcologies/arcpile.glb") and res_exists("res://data/kits/tungang.glb") and not is_lfs_pointer("res://data/kits/tungang.glb")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
@@ -770,6 +825,10 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 	if id == "lab:look":
 		info["exists"] = res_exists("res://look_lab.tscn")
 		info["ready"] = _is_entry_ready(e)
+	if id in ["native:lizardman-town", "native:the-tubes", "native:high-eave", "native:warden-cliff-town", "native:the-pile"]:
+		info["exists"] = res_exists(str(e.get("scene", "")))
+		info["ready"] = _is_entry_ready(e)
+		info["pointers"] = PackedStringArray()
 	e["exists"] = bool(info["exists"])
 	e["ready"] = bool(info["ready"])
 	e["mb"] = float(info["mb"])

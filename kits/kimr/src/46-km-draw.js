@@ -11,8 +11,7 @@
 //                      first when the placement is not dry
 // Def: km-house (v 0..2: the yard 12, 14 or 16 m wide; every plan and rock its own draws).
 const KM_DARK=0x16120e;
-/* the kit's palette (P, 26k-kit.js) under a name the plan's parameter P does not shadow */
-function kmPal(k){return P(k);}
+/* kmPal and kmRails (the palette, a ladder's poles and rungs) are in 45-km-kiva.js, shared with the Hall's lineage */
 function kmCx(o){o=o||{};return {v:o.v|0,o};}
 function kmSet(k,v){if(!CURREC)return;(CURREC.km||(CURREC.km={}))[k]=v;}
 /* the points counter-clockwise as prism() takes them (x, z: a positive area); a polygon moved in (t > 0) or out (t < 0) */
@@ -81,10 +80,6 @@ function kmHands(P,Hd,S){const r=P.rooms.find(q=>q.id===Hd.room);if(!r)return;co
 function kmHatch(P,H,S){const c=P.byId[H.cell],ry=Math.atan2(c.n[0],c.n[1]);
  W(H.x,H.y+.1,H.z,ry,()=>{box('plain',0,0,0,.8,.04,.8,hc(KM_DARK));for(const s of [-1,1]){box('pole',s*.48,0,0,.12,.12,1.05,kmPal('pole'));box('pole',0,0,s*.48,1.05,.12,.12,kmPal('pole'));}
   if(H.ladder)kmRails(-1,1.9,-.12,-.3,.5);});S.hatches++;}
-/* two rails and rungs from (y0, z0) to (y1, z1) in the current frame, half-width hw: larch poles lashed with sinew, a horn cap on
-   each pole's top */
-function kmRails(y0,y1,z0,z1,hw){for(const s of [-1,1]){beam('pole',[s*hw,y0,z0],[s*hw,y1,z1],.06,kmPal('pole'),true,6,.045);cone('horn',s*hw,y1,z1,.07,.24,kmPal('hornTip'),7);}
- for(let y=y0+.35;y<y1-.4;y+=.34){const t=(y-y0)/(y1-y0),z=z0+(z1-z0)*t;box('pole',0,y,z,2*hw+.08,.06,.06,kmPal('pole'));box('sinew',hw,y-.02,z,.06,.1,.08,kmPal('sinew'));box('sinew',-hw,y-.02,z,.06,.1,.08,kmPal('sinew'));}}
 /* a ladder of the plan: its foot .55 m out from the face, its top against it; the poles stand 1.8 m over the roof it reaches */
 function kmLadder(L,S){W(L.x,L.y0,L.z,L.ry,()=>kmRails(L.y0>0?.1:0,L.y1-L.y0+1.8,0,-.45,.26));S.ladders++;}
 /* the long ladders up the rock's front: along its batter, from the floor to 1.8 m over the landing */

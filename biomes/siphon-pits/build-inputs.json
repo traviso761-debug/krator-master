@@ -76,7 +76,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -168,10 +168,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "07aaa33f74a4f276eb5c041cf472da6371e27169921dfb9fdec4a2081b35a425"
+    "biomes/siphon-pits/dist/siphon-pits.html": "dea0d109d135c049934f96a22a414e825382f54ac01be8418d6c77a5718805ed"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "07aaa33f74a4f276eb5c041cf472da6371e27169921dfb9fdec4a2081b35a425"
+    "biomes/siphon-pits/dist/siphon-pits.html": "dea0d109d135c049934f96a22a414e825382f54ac01be8418d6c77a5718805ed"
    }
   },
   "build.py --station arete": {
@@ -234,7 +234,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -322,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-arete.html": "2e7b26684770538aaa342615f40e4ee5dba144a6f53d490c112ab436788d2aa6"
+    "biomes/siphon-pits/dist/siphon-pits-arete.html": "cbad20adf4d96ba5dc1acfc2cd5656e69c5536b2589c5cb9a5af203f61082f9a"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-arete.html": "2e7b26684770538aaa342615f40e4ee5dba144a6f53d490c112ab436788d2aa6"
+    "biomes/siphon-pits/dist/siphon-pits-arete.html": "cbad20adf4d96ba5dc1acfc2cd5656e69c5536b2589c5cb9a5af203f61082f9a"
    }
   },
   "build.py --station pitfloor": {
@@ -403,7 +403,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -495,10 +495,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "07aaa33f74a4f276eb5c041cf472da6371e27169921dfb9fdec4a2081b35a425"
+    "biomes/siphon-pits/dist/siphon-pits.html": "dea0d109d135c049934f96a22a414e825382f54ac01be8418d6c77a5718805ed"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits.html": "07aaa33f74a4f276eb5c041cf472da6371e27169921dfb9fdec4a2081b35a425"
+    "biomes/siphon-pits/dist/siphon-pits.html": "dea0d109d135c049934f96a22a414e825382f54ac01be8418d6c77a5718805ed"
    }
   },
   "build.py --station polynya": {
@@ -566,7 +566,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -639,7 +639,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/fauna/fauna-core.js": "dc97d47e64a4ff0214d461979d1fa06ed38373da463ded96cfec44f0b6b7badf",
     "kits/fauna/fauna-lands-host.js": "803b7a425ab4fbbcbf1562ca4e689550d72bdb2f1ecd9bc0f9f28b22a6e59db3",
@@ -660,10 +660,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "b8951a8fd91b04f9ff1e61848a49e1188518351a7704252acff1366b57a102f1"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "dde19c4a56b1bc788499c2a4ed3d50e54851590d4648b9f3707fae10487f1ab3"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "b8951a8fd91b04f9ff1e61848a49e1188518351a7704252acff1366b57a102f1"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "dde19c4a56b1bc788499c2a4ed3d50e54851590d4648b9f3707fae10487f1ab3"
    }
   },
   "build.py --station scarp": {
@@ -726,7 +726,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -814,10 +814,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "395268f19b34fbeed72e7e5e54eb9fe9e807980ad203b69412e38562dbbdeb27"
+    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "0096ca448abcf55647a8621499aaf50c76cde7219f46fde7f703608766a13ca9"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "395268f19b34fbeed72e7e5e54eb9fe9e807980ad203b69412e38562dbbdeb27"
+    "biomes/siphon-pits/dist/siphon-pits-scarp.html": "0096ca448abcf55647a8621499aaf50c76cde7219f46fde7f703608766a13ca9"
    }
   },
   "build.py --station terraces": {
@@ -884,7 +884,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -955,7 +955,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/fauna/fauna-core.js": "dc97d47e64a4ff0214d461979d1fa06ed38373da463ded96cfec44f0b6b7badf",
     "kits/fauna/fauna-lands-host.js": "803b7a425ab4fbbcbf1562ca4e689550d72bdb2f1ecd9bc0f9f28b22a6e59db3",
@@ -976,10 +976,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "ad8ebdd5f02188571a5977b9fddf5687922f70ea51756ee64a31e248479f79cb"
+    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "7166fff76f4e2ffaa3772b755cc35ebfaeb00b427c50d1b6b61524c5b8cd095b"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "ad8ebdd5f02188571a5977b9fddf5687922f70ea51756ee64a31e248479f79cb"
+    "biomes/siphon-pits/dist/siphon-pits-terraces.html": "7166fff76f4e2ffaa3772b755cc35ebfaeb00b427c50d1b6b61524c5b8cd095b"
    }
   }
  }

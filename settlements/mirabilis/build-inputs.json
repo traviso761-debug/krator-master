@@ -31,7 +31,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -89,7 +89,7 @@
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
-    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
+    "core/hamlet/10-hamlet-wood.js": "ed9816b8618e47106c3d1bbcbb1854d91d5f6ccf00e2a847b6f334a44cced35f",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -156,7 +156,7 @@
     "kits/construction/src/10-cons-site.js": "fcc9f2b1d736a036a05ae43206458cffddd05582be8670f8f235a627e611e1e9",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/24-crop-vale-wild.js": "b53ea6251ce08a8e1a8a31315917de1eab9673359a5d0d552429a3fe1abb0990",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/eternian/src/38-et-alt.js": "b93f5b757e9f4ed21a935113801a751dcc4877766a5853a01288b2cd1c87e1c9",
@@ -173,7 +173,7 @@
     "kits/eternian/src/60-et-state.js": "21e85aa6532ec353c4d8e66820ae800599617f59f6ef3a3b9eb60757b27c742c",
     "kits/eternian/src/61-et-defence.js": "aa512fae899180cadc9894e3f4ed3e93d500fef077d2b44a067c2ee3cd6e88cd",
     "kits/eternian/src/64-et-trade-kit.js": "805095fa37ad6bfc82ba5b3539e99d17e3543d3c4a0b50eee0e033bbcb325b0f",
-    "kits/eternian/src/65-et-works.js": "418221549b51b643be414e4629435b72b6faafa9221bdc0acea371e228486ee2",
+    "kits/eternian/src/65-et-works.js": "0f9830c46c9f44415fe69e215e79c06cf02cab690f9994de0f4dd1cbb75c61ae",
     "kits/eternian/src/66-et-trades.js": "0941a613873fabe3ff0504aa865b723a7ff01f31481679a2132415398ccb21b6",
     "kits/hayrant/src/26k-kit.js": "d0c14586b5d69a911189517e8f68edcb39b40ed8a10b3403410af1e8a32e9cbe",
     "kits/hayrant/src/27v-hy-vstack.js": "75df4948b350106788f3728398e70c1e11272734fdac519f455c8fc2b74f39de",
@@ -515,7 +515,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/kit_pack.py": "131d14f0412d59b6aba4d8521d0d0dd05aa199a0921139fa2ed3fbf82f5dd4e1",
+    "tools/kit_pack.py": "fb6684a0e02c80bb9ca299c70e73cefbab610393f2888d69cabeda55105c94f6",
     "tools/skipped_kits_sealers.py": "18421ed6fee0c4ae37c52d87f333bfc0c236af1aaeead555a09195cc909c3305"
    },
    "listings": {
@@ -540,14 +540,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mirabilis/build-manifest.json": "b7857378648e693cdbebb82cca76a5b36070a65695841afdfe90adb4f1a785c2",
-    "settlements/mirabilis/dist/mirabilis.html": "92803346611932f13d33f048d2e15ad25ad4c15b18c30a95455175c1bbbdae99",
+    "settlements/mirabilis/build-manifest.json": "9168f004e74fe3dc1b6b76c88cd16289451872b26b1ff0439a0e6132f32ec606",
+    "settlements/mirabilis/dist/mirabilis.html": "c4bdcd249c66dd0fbf35bef59969445234a569cd0c1966c395f4e62135e52085",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    },
    "outputs_raw": {
-    "settlements/mirabilis/build-manifest.json": "b7857378648e693cdbebb82cca76a5b36070a65695841afdfe90adb4f1a785c2",
-    "settlements/mirabilis/dist/mirabilis.html": "92803346611932f13d33f048d2e15ad25ad4c15b18c30a95455175c1bbbdae99",
+    "settlements/mirabilis/build-manifest.json": "9168f004e74fe3dc1b6b76c88cd16289451872b26b1ff0439a0e6132f32ec606",
+    "settlements/mirabilis/dist/mirabilis.html": "c4bdcd249c66dd0fbf35bef59969445234a569cd0c1966c395f4e62135e52085",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    }

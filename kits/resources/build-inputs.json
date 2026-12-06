@@ -76,8 +76,8 @@
     "kits/resources/KNOWN_ISSUES.md": "f855969998d3b79a2386061143610ec51c52e16a2de1fca9487dbec1959fbb27",
     "kits/resources/PORT.md": "b00aa19091be0d56e59856e15e27dd3e506fffeee2c1446e19ed4f7c66f9bc7d",
     "kits/resources/build.py": "6cbe9448aab56341e9bddebac51e802ad43d2cf791d233f28bf8dd8343b10adb",
-    "kits/resources/data/geology.json": "ef182f6394a1e17dd96bb7d024a9d407a0db8e12387a2e3c69bf2a51160759ad",
-    "kits/resources/data/ledger.json": "059d067e7e1764885cc79a2d4a31f5bdac8a2448d71eab6a950e8318ba0f6eda",
+    "kits/resources/data/geology.json": "6c48a0936d2baa5b7fcb41308d78239d0edbda5cf082c2de8fc4a2cdae869ff6",
+    "kits/resources/data/ledger.json": "a4df0e6ead8af2525efac3e9d0db228ba604b7757fa99104b835b7168ed306e8",
     "kits/resources/src/00-head.html": "6881b3d04acb3667ea877cc3480990284f27fc0f74e01197f1872ed461e906a7",
     "kits/resources/src/26k-kit.js": "4773ba65ca03ed0d4032da1feaaddb935813922b20d721aee653a94d922e097a",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
@@ -184,13 +184,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/resources/build-manifest.json": "b8730eb9dcf300f282b0fb27ecf26dc7d0a8c9b529d7e66fe128c2b064612209",
-    "kits/resources/dist/resources.html": "aa011c9a1bee964372a008427c29ca3e3263fa231d39f1cf8f3f3b167392232f",
+    "kits/resources/build-manifest.json": "484d1145d938a71e488296acbf3483da25c376209d17878752d1724aa5a77abc",
+    "kits/resources/dist/resources.html": "034cde93cbbae7b7227188b060952d314544c687ca729eb1f9f753945eef7075",
     "kits/resources/dist/resources.tex.resources.js": "ddd4552d259b5d7ba5857863245ef8ff7c2cb56266a074d04f865360f91ae2c2"
    },
    "outputs_raw": {
-    "kits/resources/build-manifest.json": "b8730eb9dcf300f282b0fb27ecf26dc7d0a8c9b529d7e66fe128c2b064612209",
-    "kits/resources/dist/resources.html": "aa011c9a1bee964372a008427c29ca3e3263fa231d39f1cf8f3f3b167392232f",
+    "kits/resources/build-manifest.json": "484d1145d938a71e488296acbf3483da25c376209d17878752d1724aa5a77abc",
+    "kits/resources/dist/resources.html": "034cde93cbbae7b7227188b060952d314544c687ca729eb1f9f753945eef7075",
     "kits/resources/dist/resources.tex.resources.js": "ddd4552d259b5d7ba5857863245ef8ff7c2cb56266a074d04f865360f91ae2c2"
    }
   }

@@ -150,11 +150,14 @@ const CARAVAN_WAGONS := 6                  # a caravan's wagons; its load is sha
 const CARAVAN_ESCORTS := 3                 # its people: one walking by each of the first three wagons
 const CARAVAN_CAP_M3 := 0.85 * CARAVAN_WAGONS
 const CARAVAN_CAP_KG := 450.0 * CARAVAN_WAGONS
-const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 1.04 x 0.65 m, a load about 0.45 m deep
+const HANDCART_CAP_M3 := 0.30              # a hand cart's box: 0.92 x 0.65 m inside, 0.50 m deep (drawn: _add_handcart_box)
 # the beds the load is drawn on (godot/krator/CARGO.md): a load is never more than the bed physically takes in the
 # good's own full-size parcels or stacks, so the sim and the picture cannot disagree
 const CART_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3 (CART_CAP_M3)
-const HANDCART_BED := {"bed": Vector2(1.04, 0.65), "height": 0.45}   # 0.30 m3 (HANDCART_CAP_M3)
+const HANDCART_BED := {"bed": Vector2(0.92, 0.65), "height": 0.50}   # 0.30 m3 (HANDCART_CAP_M3): the box drawn on its deck
+const HANDCART_BOX_WALL := 0.035          # the box's side boards
+const HANDCART_PULL_TIP_Y := 0.80          # pulled, the handles' ends are lifted to the puller's hands (the cart tips on its axle)
+const HANDCART_TIP_RATE := 4.0             # how fast it tips up or settles back onto its handles (1/s)
 const WAGON_BED := {"bed": Vector2(1.1, 0.9), "height": 0.86}         # 0.85 m3, the cart drawn: six make CARAVAN_CAP_M3
 const WAGON_SECTIONS := 2                  # a wagon's bed in two strips across, a good to a strip
 # what each convoy brings, by part of its stay (units, before the news moves it): its manifest is loaded at home, as
@@ -2968,6 +2971,10 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 		var t: float = minf(q, _sec_cap_units(secs[i] as Dictionary, g))
 		fill[i] = [g, t]
 		left[g] = q - t
+	# 1b. a works holds one empty section back for each good it makes that has none, which no other good may take: its
+	# inputs (restocked first, the goods in name order) would otherwise fill every section and leave its make no room
+	# (the Sim master, 2026-12-05: 9 of 46 works made nothing for most of a day, flatbread 371 short)
+	var reserved: Dictionary = _reserve_out_sections(pl, source, secs, assign)
 	# 2. what is left of each good into the empty sections that take it
 	var goods: Array = left.keys()
 	goods.sort()
@@ -2981,6 +2988,8 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 			var sec: Dictionary = secs[i2] as Dictionary
 			if str(assign[i2]) != "" or not (sec["accepts"] as Array).has(g2):
 				continue
+			if reserved.has(i2) and str(reserved[i2]) != g2:
+				continue
 			var cap: float = _sec_cap_units(sec, g2)
 			if cap <= 0.0:
 				continue
@@ -2990,7 +2999,29 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 			q2 -= t2
 		if q2 > 1e-3:
 			over[g2] = q2
-	return {"fill": fill, "over": over}
+	return {"fill": fill, "over": over, "reserved": reserved}
+
+
+## the sections a works holds back for its makes (section index -> good): for each output of its recipe that no section
+## holds, the last empty section that takes it. Only a place's stock, and only a place with a recipe
+func _reserve_out_sections(pl: Dictionary, source: String, secs: Array, assign: Array) -> Dictionary:
+	var res: Dictionary = {}
+	if source != "stock":
+		return res
+	var outs: Dictionary = ((pl.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary)
+	if outs.is_empty():
+		return res
+	var names: Array = outs.keys()
+	names.sort()
+	for og_v: Variant in names:
+		var og: String = str(og_v)
+		if assign.has(og):
+			continue
+		for i: int in range(secs.size() - 1, -1, -1):
+			if str(assign[i]) == "" and not res.has(i) and ((secs[i] as Dictionary)["accepts"] as Array).has(og) and _sec_cap_units(secs[i] as Dictionary, og) > 0.0:
+				res[i] = og
+				break
+	return res
 
 
 ## the room a place's hold has for a good, in units: what is left in the sections holding it and the empty ones that
@@ -3001,11 +3032,14 @@ func _hold_room(pid: String, good_id: String, source: String = "stock") -> float
 		return 0.0
 	var secs: Array = (((places[pid] as Dictionary)["sections"] as Dictionary)[source] as Array)
 	var room: float = 0.0
+	var resv: Dictionary = h.get("reserved", {}) as Dictionary
 	for i: int in range(secs.size()):
 		var f: Array = (h["fill"] as Array)[i] as Array
 		var sec: Dictionary = secs[i] as Dictionary
 		if str(f[0]) == good_id:
 			room += _sec_cap_units(sec, good_id) - float(f[1])
+		elif resv.has(i) and str(resv[i]) != good_id:
+			continue
 		elif str(f[0]) == "" and (sec["accepts"] as Array).has(good_id):
 			room += _sec_cap_units(sec, good_id)
 	return maxf(0.0, room)
@@ -7652,6 +7686,53 @@ func _get_split_vehicle_proto_meshes(piece_key: String, variant_i: int, rig_spec
 static var _cargo_seat_cache: Dictionary = {}
 
 
+## a hand cart's box: four side boards standing on the deck round the cargo seat, the room inside HANDCART_BED's (what
+## HANDCART_CAP_M3 says it holds), in the deck's own wood. The model is a bare deck, so a load had nothing round it
+static func _add_handcart_box(chassis: Node3D, seat: Vector3, rec_meta: Dictionary) -> void:
+	var room: Vector2 = HANDCART_BED["bed"] as Vector2
+	var h: float = float(HANDCART_BED["height"])
+	var t: float = HANDCART_BOX_WALL
+	# the boards: the library's timber, mapped by the box's own metres (object triplanar, so the grain rides with the cart;
+	# the deck's material is an atlas, which a triplanar or BoxMesh mapping washes out to its pale cells)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.62, 0.48, 0.36)
+	sm.roughness = 0.82
+	var w_alb: Texture2D = KProcMesh.tex("wood.reclaimed", "albedo")
+	if w_alb != null:
+		sm.albedo_texture = w_alb
+		var w_nrm: Texture2D = KProcMesh.tex("wood.reclaimed", "normal")
+		if w_nrm != null:
+			sm.normal_enabled = true
+			sm.normal_texture = w_nrm
+		sm.uv1_triplanar = true
+		sm.uv1_world_triplanar = false
+		sm.uv1_scale = Vector3.ONE / 1.2
+	else:
+		sm.albedo_color = Color(0.36, 0.25, 0.16)
+	var mat: Material = sm
+	var box := Node3D.new()
+	box.name = "HandcartBox"
+	box.position = seat
+	chassis.add_child(box)
+	# [size, centre]: the two long sides outside the room's width, the two ends between them
+	for b: Array in [[Vector3(t, h, room.y + 2.0 * t), Vector3(-(room.x + t) * 0.5, h * 0.5, 0.0)],
+			[Vector3(t, h, room.y + 2.0 * t), Vector3((room.x + t) * 0.5, h * 0.5, 0.0)],
+			[Vector3(room.x, h, t), Vector3(0.0, h * 0.5, -(room.y + t) * 0.5)],
+			[Vector3(room.x, h, t), Vector3(0.0, h * 0.5, (room.y + t) * 0.5)]]:
+		var bm := BoxMesh.new()
+		bm.size = b[0] as Vector3
+		var mi := MeshInstance3D.new()
+		mi.mesh = bm
+		mi.position = b[1] as Vector3
+		if mat != null:
+			mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 185.0
+		mi.visibility_range_end_margin = 15.0
+		mi.set_meta("krator_piece_record", rec_meta)
+		box.add_child(mi)
+
+
 static func _cargo_seat(body_list: Array) -> Variant:
 	if body_list.is_empty():
 		return null
@@ -7771,6 +7852,15 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 	holder.set_meta("cargo_seat", cargo_mount.position)
 	cargo_mount.visible = false
 	chassis.add_child(cargo_mount)
+	if piece_key == "hl_rep_hand_cart" and not body_list.is_empty():
+		_add_handcart_box(chassis, cargo_mount.position, rec_meta)
+		# the axle and the handles' ends, for tipping the cart up onto its puller's hands (_step_vehicle_rig_and_beast).
+		# The ends are the model's (carts-sleds.glb hl_rep_hand_cart__v0_s0: the two shafts run from the deck at z -0.24,
+		# y 0.62 down to z -1.35, y 0.126, where a parked cart rests on them)
+		if not axle_specs.is_empty():
+			var asp0: Array = axle_specs[0] as Array
+			holder.set_meta("handcart_axle", Vector3(0.0, float(asp0[0]), float(asp0[1])))
+			holder.set_meta("handcart_tip", Vector3(0.0, 0.126, -1.35))
 
 	var want_beast: String = override_beast if override_beast != "" else str(rig_spec.get("beast", ""))
 	var beast_entry: Dictionary = _spawn_draft_beast_instance(holder, want_beast, rec_meta)
@@ -8373,7 +8463,9 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 	var b_node := beast_e.get("node", null) as Node3D
 
 	var pose_v4 := Vector4(world_pos.x, world_pos.y, world_pos.z, world_yaw)
-	if was_vis and not is_mv and veh_node.has_meta("last_pose_v4") and (veh_node.get_meta("last_pose_v4") as Vector4).is_equal_approx(pose_v4):
+	# (a hand cart still settling back onto its handles is not at rest yet)
+	var settling: bool = absf(float(veh_node.get_meta("handcart_tilt", 0.0))) > 0.002
+	if was_vis and not is_mv and not settling and veh_node.has_meta("last_pose_v4") and (veh_node.get_meta("last_pose_v4") as Vector4).is_equal_approx(pose_v4):
 		if b_node != null:
 			b_node.visible = (cam_d <= 115.0)
 			if cam_d <= 56.0:
@@ -8417,6 +8509,21 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 	if chassis != null:
 		var pitch_local: float = -road_pitch if absf(yaw_off) > 1.5 else road_pitch
 		chassis.transform = Transform3D(Basis(Vector3.UP, world_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_local), Vector3(0.0, lift_y, 0.0))
+		if veh_node.has_meta("handcart_axle"):
+			# a hand cart parked rests on its handles; pulled, it tips on its axle until the handles' ends are in the
+			# puller's hands, and settles back when it stops. The wheels stay where they are (they turn about the axle)
+			var axle_p: Vector3 = veh_node.get_meta("handcart_axle")
+			var tip_p: Vector3 = veh_node.get_meta("handcart_tip")
+			var arm := Vector2(tip_p.z - axle_p.z, tip_p.y - axle_p.y)
+			var a_rest: float = atan2(arm.y, -arm.x)
+			var a_pull: float = asin(clampf((HANDCART_PULL_TIP_Y - axle_p.y) / arm.length(), -1.0, 1.0))
+			var want_t: float = (a_pull - a_rest) if is_mv else 0.0
+			var tilt: float = float(veh_node.get_meta("handcart_tilt", want_t))
+			tilt = lerpf(tilt, want_t, 1.0 - exp(-HANDCART_TIP_RATE * clampf(dt, 0.0, 0.1)))
+			veh_node.set_meta("handcart_tilt", tilt)
+			# rotate about the axle line (the model's x through axle_p): positive lifts the model's -z end
+			var rb := Basis(Vector3.RIGHT, tilt)
+			chassis.transform = chassis.transform * Transform3D(rb, axle_p - rb * axle_p)
 
 	# Advance split `WheelAxle` rotation strictly proportional to forward travel distance `d_dist / radius`!
 	var prev_p_v: Variant = veh_node.get_meta("last_world_pos") if veh_node.has_meta("last_world_pos") else null

@@ -93,6 +93,7 @@ const TRADITIONAL_STYLE_BY_KIT := {
 	"islanders": "hearth_brazier",
 	"kulanewa": "hearth_brazier",
 	"kimr": "hearth_brazier",
+	"warden-cliff": "butter_lamp",
 	"coyote": "hearth_brazier",
 	"lizardmen": "hearth_brazier",
 	"gila": "hearth_brazier",

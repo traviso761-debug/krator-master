@@ -5,6 +5,11 @@ extends Node3D
 
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
+## a vessel has come to a quay stop (its dwell begins) / left it. A host's cargo work (XaCargoRun) hangs on these; while a
+## vessel is set busy (set_busy) its dwell lasts past dwell_s until the host clears it.
+signal docked(vessel_id: String, stop_name: String)
+signal cast_off(vessel_id: String, stop_name: String)
+
 @export var auto_step := true
 
 var curve: Curve3D = null
@@ -71,8 +76,10 @@ func setup(cfg: Dictionary) -> void:
 			RideCarsScript.set_watercraft_slots(hull, vs["slots"] as Array)
 
 		# Always guarantee a clean volumetric rideable deck BoxShape3D so walkers stay solidly grounded
-		var deck_size: Vector3 = vs.get("deck_size", Vector3(2.8, 0.24, 7.6))
-		var deck_y := float(vs.get("deck_y", 0.42))
+		# (a craft whose deck is not one plane names the box to use in its spec's "walk_deck": the cargo ferry's hold floor)
+		var wd: Dictionary = (RideCarsScript.WATERCRAFT_SPECS.get(hull_id, {}) as Dictionary).get("walk_deck", {})
+		var deck_size: Vector3 = vs.get("deck_size", wd.get("deck_size", Vector3(2.8, 0.24, 7.6)))
+		var deck_y := float(vs.get("deck_y", wd.get("deck_y", 0.42)))
 		var col := CollisionShape3D.new()
 		col.name = "WalkDeckBox"
 		var bx := BoxShape3D.new()
@@ -106,6 +113,8 @@ func setup(cfg: Dictionary) -> void:
 			"dwell_left": 0.0,
 			"last_stop_idx": -1,
 			"quay_stops": parsed_stops,
+			"at_stop": "",
+			"busy": false,
 			"deck_size": deck_size,
 			"deck_y": deck_y,
 			"phase": float(idx) * 1.37,
@@ -130,9 +139,14 @@ func step(dt: float) -> void:
 
 		if state == "DWELLING":
 			var left := float(v["dwell_left"]) - dt
-			if left <= 0.0:
+			if left <= 0.0 and bool(v.get("busy", false)):
+				v["dwell_left"] = 0.0
+			elif left <= 0.0:
 				v["state"] = "SAILING"
 				v["dwell_left"] = 0.0
+				var was := str(v.get("at_stop", ""))
+				v["at_stop"] = ""
+				cast_off.emit(str(v["id"]), was)
 			else:
 				v["dwell_left"] = left
 		elif dt > 0.0:
@@ -178,6 +192,8 @@ func step(dt: float) -> void:
 				v["state"] = "DWELLING"
 				v["dwell_left"] = float((stops[triggered_idx] as Dictionary)["dwell_s"])
 				v["last_stop_idx"] = triggered_idx
+				v["at_stop"] = str((stops[triggered_idx] as Dictionary)["name"])
+				docked.emit(str(v["id"]), str(v["at_stop"]))
 
 		var d_pos := float(v["dist_m"])
 		var p_c := curve.sample_baked(d_pos)
@@ -217,6 +233,21 @@ func step(dt: float) -> void:
 		var hull := v.get("hull") as Node3D
 		if hull != null:
 			RideCarsScript._step_watercraft_hull(hull, _sim_time, dt, str(v["state"]) == "SAILING")
+
+
+## the vessel record by id ({} when there is none)
+func vessel(vessel_id: String) -> Dictionary:
+	for v: Dictionary in vessels:
+		if str(v["id"]) == vessel_id:
+			return v
+	return {}
+
+
+## hold a vessel at its stop past its dwell (true) or let it sail when the dwell is out (false)
+func set_busy(vessel_id: String, b: bool) -> void:
+	var v := vessel(vessel_id)
+	if not v.is_empty():
+		v["busy"] = b
 
 
 func _physics_process(dt: float) -> void:

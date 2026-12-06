@@ -41,6 +41,7 @@ var move_clip := "walk"
 var brain: KCombatBrain = null     # kparty_combat's, once it is in a fight
 var crew: KMechCrew = null         # a walker's places aboard (KMechCrew); null for an animal or a machine no one rides
 var powered := true                # false: a walker whose pilot's seat is empty or whose pilot is out stands dead
+var girth := 0.0                   # how far past a strike's own distance a foe on foot stands off it (a ridden beast's: KMount)
 var _slump := 0.0
 var _run := false
 

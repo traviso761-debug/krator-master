@@ -82,7 +82,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -134,12 +134,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside.html": "7479c5b60a2ec0d3574465f01699284e60a2e6ac36913ebc5ac946e05e96cb3d",
+    "biomes/farside/dist/farside.html": "3465c8d83fc695f78e9d183e0bf00bc7be8d9f786e488494ebe32ef89bad4071",
     "biomes/farside/dist/farside.tex.farside.js": "a9c400ceb1e321b8fab6d7fd57c21bf582d3ec3a544ee1646776afcbf331a113",
     "biomes/farside/dist/farside.tex.nwlowlands.js": "c5d9d571573aeed673285f74049863bd7dc8dffd3f79d04de6a1cc12f88bae20"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside.html": "7479c5b60a2ec0d3574465f01699284e60a2e6ac36913ebc5ac946e05e96cb3d",
+    "biomes/farside/dist/farside.html": "3465c8d83fc695f78e9d183e0bf00bc7be8d9f786e488494ebe32ef89bad4071",
     "biomes/farside/dist/farside.tex.farside.js": "a9c400ceb1e321b8fab6d7fd57c21bf582d3ec3a544ee1646776afcbf331a113",
     "biomes/farside/dist/farside.tex.nwlowlands.js": "c5d9d571573aeed673285f74049863bd7dc8dffd3f79d04de6a1cc12f88bae20"
    }
@@ -248,7 +248,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -302,12 +302,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-cloud.html": "816ab557366f07efedb3b8b73eb4d3e56ec56fef86af3fca5c9bb6615c697bd2",
+    "biomes/farside/dist/farside-cloud.html": "f2291c2bbd90d3b25f6bca5f9331ee48f1d612941d6c3667055e313129938074",
     "biomes/farside/dist/farside-cloud.tex.farside.js": "7f30613743ca296adb22922ee7f7c2493a53bd1e2110fe3e0b586b69f0f4aa5d",
     "biomes/farside/dist/farside-cloud.tex.nwlowlands.js": "82b71f40a0caf68ad4d00458d9a19b05f31b9553cffcf885e21de615395bc9fc"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-cloud.html": "816ab557366f07efedb3b8b73eb4d3e56ec56fef86af3fca5c9bb6615c697bd2",
+    "biomes/farside/dist/farside-cloud.html": "f2291c2bbd90d3b25f6bca5f9331ee48f1d612941d6c3667055e313129938074",
     "biomes/farside/dist/farside-cloud.tex.farside.js": "7f30613743ca296adb22922ee7f7c2493a53bd1e2110fe3e0b586b69f0f4aa5d",
     "biomes/farside/dist/farside-cloud.tex.nwlowlands.js": "82b71f40a0caf68ad4d00458d9a19b05f31b9553cffcf885e21de615395bc9fc"
    }
@@ -424,7 +424,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -478,12 +478,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-front.html": "f5bfc122ac12468a335f701baca186d91f64104481ec7502eb417dc86f1b1b9d",
+    "biomes/farside/dist/farside-front.html": "e57480a182106e60d931894724caac84b2c9ac3dd956bac21e5cb78f02c472eb",
     "biomes/farside/dist/farside-front.tex.farside.js": "669a2074c9bd737b0d780c2a45ff8b9fe3e7401ad5880f4fea2e1f6cf5229460",
     "biomes/farside/dist/farside-front.tex.nwlowlands.js": "52a410ed835de719717b2a7a34f8046e99d84db7759abdd8708891f483176721"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-front.html": "f5bfc122ac12468a335f701baca186d91f64104481ec7502eb417dc86f1b1b9d",
+    "biomes/farside/dist/farside-front.html": "e57480a182106e60d931894724caac84b2c9ac3dd956bac21e5cb78f02c472eb",
     "biomes/farside/dist/farside-front.tex.farside.js": "669a2074c9bd737b0d780c2a45ff8b9fe3e7401ad5880f4fea2e1f6cf5229460",
     "biomes/farside/dist/farside-front.tex.nwlowlands.js": "52a410ed835de719717b2a7a34f8046e99d84db7759abdd8708891f483176721"
    }
@@ -567,7 +567,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -621,12 +621,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/farside/dist/farside-strand.html": "033d0e3a12d26c0eb8dfddab8305d07c50404048fdb42f087dcf91ffd3f532de",
+    "biomes/farside/dist/farside-strand.html": "eccbb48a7511e77325478f15bfb7e090fca2e7ffc9723a7ee33997bcbfa24708",
     "biomes/farside/dist/farside-strand.tex.farside.js": "bd236b98089ca7ae32fe6ccadcb5a063034a19560a75175651b61325d6404151",
     "biomes/farside/dist/farside-strand.tex.nwlowlands.js": "c83ad63c06ac72aa331ac29559b60b79e69f892e42728b0fa04bc7050b60b113"
    },
    "outputs_raw": {
-    "biomes/farside/dist/farside-strand.html": "033d0e3a12d26c0eb8dfddab8305d07c50404048fdb42f087dcf91ffd3f532de",
+    "biomes/farside/dist/farside-strand.html": "eccbb48a7511e77325478f15bfb7e090fca2e7ffc9723a7ee33997bcbfa24708",
     "biomes/farside/dist/farside-strand.tex.farside.js": "bd236b98089ca7ae32fe6ccadcb5a063034a19560a75175651b61325d6404151",
     "biomes/farside/dist/farside-strand.tex.nwlowlands.js": "c83ad63c06ac72aa331ac29559b60b79e69f892e42728b0fa04bc7050b60b113"
    }

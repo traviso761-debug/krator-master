@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 7 prompts** (+1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 1 prompt** (+1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -551,14 +551,7 @@ The four-station canyon kit (`PLAN.md` section 6.3 and step AC0, which said to a
 talus), `cloth.silk` (the bridge-webs' `silk.sheet` capture decks), `organic.cap.orange` (`organic.sinter`) and `card.crop.rosette`
 (the `dikeclaw` card). Each set lands by swapping that family's `"lib"` in `biomes/arachnoids/materials.json`, then
 `python3 tools/textures/pack.py biomes/arachnoids`. The fourth id, `organic.sinter.therm`, is served by `ground.mat.thermal`
-already in the library (see "Reuse instead"). **1 prompt.** (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
-
-`card.web.chasmcable` (the communal bridge-webs' capture decks, 35-85 m over the slot gorge on station 1: the `silk.sheet`
-family, drawn transparent over the deck's catenary strip, the golden-gunmetal colour put on by the batcher's vertex colours; the
-stand-in now is `cloth.silk`; tintable (the family keeps 0.1); about 5.5 m along the deck a tile, so it repeats along the span):
-```
-Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) showing through every open gap of the web with crisp hard edges and no anti-aliased pink halo; no magenta, pink or purple anywhere in the silk; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a section of a giant colonial spider's bridge-web seen straight on, filling the whole frame as an open net: four thick rope-like primary cables running straight from left to right across the frame, each twisted from many glossy strands and a finger thick, tied to one another every hand-span by shorter cross-cables at slight angles, and between them a dense mesh of finer capture threads in an irregular hexagonal and radial lattice, some threads doubled or sagging, small beads of condensed mist strung along the finer threads, a few torn and frayed threads hanging loose; about half the frame is open gaps. The silk pale silvery-grey with a faint pearly lustre. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
-```
+already in the library (see "Reuse instead"). **0 prompts.** (1 delivered 2026-12-05 by Meshy: section 88 of `PROMPTS-archived.md`) (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
 
 ## 79. The Compass Hills (`biomes/compasshills`, 2026-12-01)
 
@@ -651,64 +644,14 @@ wired, and check it on a contact sheet first. No prompts.
 - `organic.sinter.therm` (`biomes/arachnoids`): `ground.mat.thermal`, microbial mats where hot water runs off, for both the
   `ground.therm` and `organic.sinter` families. The plan's mat is terraced and jade-green where this one is flow-streaked and
   olive: if the terraced form is wanted, a prompt is written then.
----
-
-## 88. Esper, Solta & Catch-Bowl Bands (`kits/desert-nomads`, `kits/catalog`, 2026-11-30)
-
-Coarse striped goat-hair *sāḥa* cloth for the Catch-Bowl nomads' pitched and rolled *bayt* tents (`cloth.tent.black` and `cloth.tent.brown` stand in until delivery), and split date-palm *khūs* matting for Solta's salt baskets, baled salt wraps, and salt rick covers (`fibre.wicker` stands in until delivery). **2 prompts.**
-
-`cloth.goathair.saha` (black-and-dark-brown striped coarse woven goat-hair *bayt* *sāḥa* tent cloth with cream warp selvedge bands for `kits/desert-nomads` tents & rolled tent loads `#1`; full colour, 1.2 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Coarse hand-woven desert nomad black-tent cloth (bayt sha'ar saha strips) seen close up: broad lengthwise warp-faced bands of rough, matte charcoal-black (#1c1a18) and dark roasted-brown (#3b291d) hand-spun goat-and-camel hair yarn sewn edge to edge with visible whip-stitched seams, punctuated by narrow natural undyed ecru-cream (#e2d6be) and sandy-drab (#9c8b70) warp selvedge stripes; bristly irregular hair fibres, slight sun-bleached dust weathering, thick tactile plain-weave ridges throughout. Full colour: not tinted.
-```
-
-`weave.matting.palm` (woven split date-palm leaf *khūs* / *barasti* plaiting for Solta's salt baskets, baled salt wraps, and salt rick covers `#24–#26` in `kits/catalog`; full colour, 0.9 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour: not tinted.
-```
 
 ---
 
-## 89. Mantis's green ground (`settlements/mantis`, the Godot build, 2026-11-30)
+## 94. Lacquer sumac card (`kits/crops`, 2026-12-05)
 
-The Catch-Bowl's ground layers (`godot/data/ground_layers/catch-bowl`: reg gravel, dune sand, salt crust, ironstone, slickrock,
-scree) are all desert layers. Mantis's pocket has 1,553 mm of rain: its ground is red-brown loam under leaf litter and
-short savanna grass. Until this set exists the site's ground is the gravel layer tinted toward loam by a shader uniform
-(`es_ground.gdshader` `verdure`; a stand-in, said so in `settlements/mantis/PLAN.md` section 9).
+`vale-lacquer` and `lacquer-tree` (*Toxicodendron vernicifluum*, `kits/crops/src/22-crop-material.js`) have no botanical card in `core/materials/library/` yet, so they render without an image on `kits/crops/dist/crops.html`. **1 prompt.**
 
-`ground.loam.savanna` (a ground layer for the region's `layers.json`, name `savanna_loam`; full colour, 2.6 m a tile; reusable for
-any monsoon-savanna floor: Mantis's pocket, the Bowl's deltas, the abyssal savannah):
+`card.tree.lacquer` (botanical silhouette card for the lacquer sumac tree tapped for Xanadui and Eternian lacquerware; full colour, transparent or clean white background for card packing):
 ```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: warm red-brown tropical loam soil, slightly crumbly and fine-grained, about half covered by short dry-green savanna grass in low tufts no taller than a hand, with scattered small fallen leaves, twigs and a few pale pebbles; the grass tufts evenly but irregularly distributed with bare loam between them, no bare patch or clump larger than a tenth of the frame; no flowers, no large stones, no footprints or tracks. Colour: soil a muted reddish brown, grass an olive green fading to straw at the tips, low contrast overall so it tiles without visible repeats.
-```
-
----
-
-## 90. Eastern Firebliss Geothermal Valleys & Barricade Frontier (`openworld/labyrinth`, `settlements/dalab`, 2026-12-02)
-
-Two terrain/fortification sets for the newly scoped temperate geothermal valleys south of Copper Glacier (between Nulab, the Patera, and Barricade) and the contested Dalab–Kimr–Raider frontier. **2 prompts.**
-
-`ground.geothermal.sinter_warm` (steaming temperate meadow turf threaded with pale travertine/opaline sinter veins along heated valley floors; full colour, 2.4 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: damp geothermal valley turf on dark basaltic soil, short lush clover-and-moss greens (#3a5c34, #4e6e3e) interrupted by branching pale cream and ochre-stained hot-spring travertine sinter crusts (#cfc4ae, #b89862) along shallow seepage seams, fine dark volcanic grit in the hollows, even low contrast so large valley meadows tile without repeats. Full colour: not tinted.
-```
-
-`wall.barricade.earth_timber` (rammed-earth, volcanic cobble, and charred-tip log breastwork revetment for Barricade toll-gates and Dalab frontier redoubts; 2.0 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of a flat vertical wall surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no sky, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: improvised frontier fortification breastwork wall built of horizontal rough-barked pine and spruce logs (#5c4836) pinned between packed grey-brown volcanic earth and angular dark basalt cobbles (#3d3e42), bound with twisted rawhide lashings and stained with damp rust-ochre clay mortar in the crevices, matte weathered exterior throughout. Full colour: not tinted.
-```
-
----
-
-## 91. Garland flowers: marigold and jasmine (`godot/krator/xa_longtail_ferry.gd`, 2026-12-04)
-
-The Xanadu long-tail ferry's bow post is hung with garlands of marigold and jasmine. The library has no flower-head set, so
-each flower is a small ball on `cloth.velvet` tinted marigold orange or jasmine white (`MATS` "marigold", "marigold2", "jasmine";
-a stand-in, said so in the file). Reusable for any garland, shrine offering, festival boat or temple door in Xanadu, Qiblai,
-Oidong or the Islanders' towns. **1 prompt.**
-
-`organic.flower.marigold_cluster` (packed marigold florets as seen on a strung garland, neutral warm-orange so a tint can push it
-to saffron, gold or jasmine-white; full colour, 0.25 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dense mat of fresh marigold flower heads packed tightly together filling the whole frame edge to edge, as on a strung temple garland: ruffled, frilly petals in layered rosettes, each head about 4 cm across, some petals slightly curled and creased, tiny dark centres just visible in a few heads. Colour: warm marigold orange, even across the image, with natural petal-tip variation from deep orange to golden yellow; no green leaves, no stems, no string. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.
+Botanical specimen illustration on a pure flat white background, square, 1024x1024. Front-on orthographic view of a single mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, centered with clear white margin on all sides: slender grey-brown trunk with shallow horizontal tapping scores near the lower bark and dark amber-brown sap beads, spreading crown of pinnate compound leaves with glossy deep-green ovate leaflets and small hanging clusters of pale greenish-white drupes. Flat, even, shadowless lighting, no ground, no cast shadow, no perspective distortion, no text, no border, no watermark. Full colour.
 ```

@@ -22,6 +22,10 @@ Batches written so far:
        `oil` (openworld/trade-gemini.json: "crude oil & petrol", class fuel) is the petroleum.
   T1   bulk, fuels, metals and industrial minerals (13): ship-timber, coal, fireclay, alkali, timber, peat, copper, zinc,
        gunpowder, silica-sand, clay, brick, tin.
+  T2-T4 in their own modules beside this one (trade_goods_t2.py, _t3, _t4), each with GOODS, SOLIDS, HOLDS, LONG,
+       tiles(surf, noise) and build(props, stacks, storages); this file assembles and exports them.
+
+  python godot/tools/build_trade_goods_wave.py --only T3  # one batch's props only (cargo_amounts.json is not written)
 """
 
 from __future__ import annotations
@@ -57,7 +61,35 @@ GOODS: Dict[str, str] = {
     "clay": "potters_clay_pug_bale",
     "brick": "jimjam_silt_brick_pallet",
     "tin": "stamped_tin_pig_bundle",
+    "lacquersap": "lacquer_sap_tapping_cask",
+    "lacquer": "refined_lacquer_jar_crate",
+    "lacquerware": "lacquerware_padded_chest",
 }
+
+
+BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4")
+
+
+ONLY = ""   # --only T<N>: that batch alone is read (the others may be half-written by their builders)
+
+
+def batches() -> Dict[str, object]:
+    """the batch modules there are, by name (T2...), imported late: they import this file for its parts"""
+    import importlib
+    out: Dict[str, object] = {}
+    for mn in BATCH_MODULES:
+        if ONLY and mn.rsplit("_", 1)[1].upper() != ONLY:
+            continue
+        if (Path(__file__).resolve().parent / f"{mn}.py").exists():
+            out[mn.rsplit("_", 1)[1].upper()] = importlib.import_module(mn)
+    return out
+
+
+def all_goods() -> Dict[str, str]:
+    g = dict(GOODS)
+    for mod in batches().values():
+        g.update(mod.GOODS)
+    return g
 
 
 # ---------------------------------------------------------------- tiles: the library's maps, tinted
@@ -113,6 +145,16 @@ def register_wave_tiles(tile_lib: Dict[str, B.TileData]) -> None:
     surf("brick_red", "#A4523A", 0.84, "ceramic.terracotta", tint=0.80, nrm=2.2)
     surf("brick_yellow", "#CFAE76", 0.84, "ceramic.terracotta", tint=0.85, nrm=2.2)
     surf("tin_pig", "#D9D6CC", 0.30, "metal.pewter", metal=True, met=0.92, tint=0.85, nrm=0.8)
+    # T2-T4: each batch's own surfaces (a batch names its tiles with its own prefix: t2_, t3_, t4_)
+    noise = {"fbm_a": fbm_a, "fbm_f": fbm_f, "fbm_r": fbm_r, "grain": grain, "yy": yy, "S": S}
+    for mod in batches().values():
+        mod.tiles(surf, noise)
+
+    # LAC: true lacquerware chain (Xanadu & Eternians, openworld/TRADE-SCOPE.md 7.6)
+    surf("lacquer_sap_raw", "#3A2110", 0.24, None, h=0.5 + 0.18 * fbm_a, nrm=0.9)
+    surf("lacquer_crimson", "#961E18", 0.14, "wood.lacquer", tint=0.82, nrm=0.7)
+    surf("lacquer_obsidian", "#181414", 0.12, "wood.lacquer", tint=0.90, nrm=0.6)
+    surf("lacquer_gilt", "#DCAC3C", 0.26, "metal.gilt.leaf", metal=True, met=0.92, tint=0.75, nrm=0.9)
 
 
 # ---------------------------------------------------------------- shared parts
@@ -188,6 +230,9 @@ PARCEL_HOLDS = {
     "corned_gunpowder_hazard_keg": (0.024, 40.0),     # a small powder keg (a full one is 45 kg)
     "washed_silica_cullet_sack": (0.024, 50.0),       # the sack, rolled down at the mouth
     "potters_clay_pug_bale": (0.025, 60.0),           # six pugs under the cloth
+    "lacquer_sap_tapping_cask": (0.028, 40.0),        # coopered sap cask: 0.30 m bore x 0.39 m deep (~28 kg raw sap)
+    "refined_lacquer_jar_crate": (0.024, 38.0),       # four 6 L stoneware lacquer jars in a slatted crate
+    "lacquerware_padded_chest": (0.048, 28.0),        # padded chest of nested lacquered bowls, boxes and trays (~18 kg)
 }
 
 
@@ -565,6 +610,56 @@ def build_props():
     st.extras.add_torus("rawhide_lash", 0.07, 0.008, n_maj=14, n_min=4, axis="z", arc0=0.0, arc1=math.pi, offset=(0.0, 0.186, 0.0))
     stacks.append((st, lambda w: _socks((0.0, 0.08, w[1] / 2), (0.0, w[2], 0.0), (0.13, 0.12, w[1] / 2))))
 
+    # lacquer_sap_tapping_cask: coopered dark-timber raw sap cask with iron hoops, waxed bung & dark amber sap drip
+    m = PropMeshBuilder("lacquer_sap_tapping_cask")
+    _keg(m, "timber_stave", 0.175, 0.145, 0.42, n=18)
+    for hy, hr in ((0.06, 0.160), (0.16, 0.175), (0.26, 0.175), (0.36, 0.160)):
+        m.add_torus("oiled_iron", hr, 0.006, n_maj=18, n_min=4, offset=(0.0, hy, 0.0))
+    m.add_cylinder("lacquer_sap_raw", 0.028, 0.024, 0.022, n_seg=12, center=(0.0, 0.419, 0.04))
+    m.add_tube("lacquer_sap_raw", (0.0, 0.408, 0.148), (0.0, 0.305, 0.174), 0.008, 0.005, n_seg=6)
+    sk = m.normalize_to_envelope((0.36, 0.36, 0.44), _socks((0.0, 0.22, 0.178), (0.0, 0.43, 0.0), (0.14, 0.22, 0.10)))
+    props.append(("lacquer_sap_tapping_cask", (0.36, 0.36, 0.44), m, sk))
+
+    # refined_lacquer_jar_crate: four glazed dark stoneware refined-lacquer jars, linen-tied & wax-sealed in a slatted crate
+    m = PropMeshBuilder("refined_lacquer_jar_crate")
+    W, D = 0.48, 0.40
+    _crate(m, "timber_stave", W, D, 0.16, slats=2)
+    m.add_box("straw_nest", (W - 0.06, 0.03, D - 0.06), center=(0.0, 0.035, 0.0))
+    jar_l = [(0.0, 0.0), (0.052, 0.0), (0.072, 0.03), (0.088, 0.10), (0.086, 0.17), (0.066, 0.225), (0.038, 0.258),
+             (0.029, 0.272), (0.029, 0.296), (0.035, 0.302), (0.035, 0.312), (0.0, 0.312)]
+    for k, (jx, jz) in enumerate(((-0.105, -0.090), (0.105, -0.090), (-0.105, 0.090), (0.105, 0.090))):
+        m.add_lathe("lacquer_obsidian", jar_l, n_seg=16, offset=(jx, 0.04, jz))
+        m.add_ellipsoid("jar_tie_linen", (0.044, 0.020, 0.044), center=(jx, 0.04 + 0.314, jz), n_seg=10, n_rings=4,
+                        wobble_seed=80 + k, wobble_amp=0.08)
+        m.add_torus("hemp_rope", 0.032, 0.005, n_maj=12, n_min=4, offset=(jx, 0.04 + 0.286, jz))
+        m.add_cylinder("lacquer_crimson", 0.020, 0.020, 0.008, n_seg=10, center=(jx, 0.04 + 0.330, jz))
+    sk = m.normalize_to_envelope((0.48, 0.40, 0.36), _socks((0.0, 0.11, 0.202), (0.105, 0.355, 0.090), (0.0, 0.09, 0.20)))
+    props.append(("refined_lacquer_jar_crate", (0.48, 0.40, 0.36), m, sk))
+
+    # lacquerware_padded_chest: padded cedar trade chest holding nested crimson & obsidian gilt-rimmed bowls, boxes and trays
+    m = PropMeshBuilder("lacquerware_padded_chest")
+    W, D, H = 0.54, 0.42, 0.26
+    _crate(m, "timber_stave", W, D, H, slats=3)
+    m.add_box("damp_cloth", (W - 0.06, 0.16, D - 0.06), center=(0.0, 0.10, 0.0))
+    bowl_p = [(0.0, 0.0), (0.055, 0.0), (0.088, 0.028), (0.096, 0.072), (0.088, 0.078), (0.080, 0.072), (0.050, 0.018), (0.0, 0.018)]
+    for bx, bz, mat in ((-0.13, -0.07, "lacquer_crimson"), (-0.13, 0.08, "lacquer_obsidian")):
+        for dy in (0.0, 0.045):
+            m.add_lathe(mat, bowl_p, n_seg=16, offset=(bx, 0.18 + dy, bz))
+            m.add_torus("lacquer_gilt", 0.092, 0.004, n_maj=16, n_min=4, offset=(bx, 0.256 + dy, bz))
+    m.add_box("lacquer_obsidian", (0.18, 0.11, 0.14), center=(0.11, 0.235, -0.06))
+    m.add_box("lacquer_gilt", (0.184, 0.012, 0.144), center=(0.11, 0.265, -0.06))
+    m.add_cylinder("lacquer_crimson", 0.11, 0.11, 0.018, n_seg=16, center=(0.11, 0.194, 0.09))
+    m.add_torus("lacquer_gilt", 0.108, 0.005, n_maj=16, n_min=4, offset=(0.11, 0.203, 0.09))
+    sk = m.normalize_to_envelope((0.54, 0.42, 0.34), _socks((0.0, 0.14, 0.212), (0.11, 0.295, -0.06), (0.24, 0.14, 0.212)))
+    props.append(("lacquerware_padded_chest", (0.54, 0.42, 0.34), m, sk))
+
+    # T2-T4
+    holds = dict(PARCEL_HOLDS)
+    for mod in batches().values():
+        mod.build(props, stacks, storages)
+        holds.update(mod.HOLDS)
+        SOLID_KG_M3.update(mod.SOLIDS)
+
     # the stacks and stores: the full prop at its natural size, and its parts in the full prop's frame
     parts: List[Tuple[str, PropMeshBuilder, list]] = []
     rules: Dict[str, dict] = {}
@@ -600,22 +695,34 @@ def build_props():
         parts += [(bin_.name, bin_, bsk), (heap.name, heap, [])]
         rules[sto.name] = {"mode": "storage", "bin": bin_.name, "heap": heap.name, "floor": round(sto.floor - float(shift[1]), 5),
                            "holds_m3": round(sto.room[0] * sto.room[1] * sto.room[2], 5), "holds_kg": sto.holds_kg}
-    for pname, (m3, kg) in PARCEL_HOLDS.items():
+    for pname, (m3, kg) in holds.items():
         rules[pname] = {"mode": "parcels", "holds_m3": m3, "holds_kg": kg}
     return props, parts, rules
 
 
 def main() -> None:
+    global ONLY
+    ONLY = sys.argv[sys.argv.index("--only") + 1].upper() if "--only" in sys.argv else ""
+    goods = all_goods()
     if "--list" in sys.argv:
-        for g, p in GOODS.items():
-            print(f"{g:<14} -> {p}.glb")
+        for g, p in goods.items():
+            print(f"{g:<18} -> {p}.glb")
         return
+    only = ONLY
     B.OUT_TRADE_DIR.mkdir(parents=True, exist_ok=True)
     tile_lib = B.synthesize_tile_library()
     register_wave_tiles(tile_lib)
     specs, parts, rules = build_props()
     names = [s[0] for s in specs]
-    assert sorted(names) == sorted(GOODS.values()), f"the props and GOODS differ: {sorted(set(names) ^ set(GOODS.values()))}"
+    assert sorted(names) == sorted(set(goods.values())), f"the props and GOODS differ: {sorted(set(names) ^ set(goods.values()))}"
+    long_ok: Dict[str, Tuple[float, float]] = {}
+    for mod in batches().values():
+        long_ok.update(getattr(mod, "LONG", {}))
+    if only:
+        keep = set(batches()[only].GOODS.values())
+        specs = [s for s in specs if s[0] in keep]
+        parts = [p for p in parts if p[0].split("__")[0] in keep]
+        rules = {k: v for k, v in rules.items() if k in keep}
     fails = []
     for idx, (pname, wdh, mb, sockets) in enumerate(specs, 1):
         tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
@@ -631,7 +738,12 @@ def main() -> None:
             fails.append(f"{pname}: centre ({cx:.4f}, {cz:.4f})")
         if max(abs(span[0] - wdh[0]), abs(span[2] - wdh[1]), abs(span[1] - wdh[2])) > 0.003:
             fails.append(f"{pname}: span {span} != {wdh}")
-        if not (0.32 - 1e-3 <= max(wdh[0], wdh[1]) <= 0.62 + 1e-3 and 0.22 - 1e-3 <= wdh[2] <= 0.52 + 1e-3):
+        if pname in long_ok:
+            # a good that is long or tall in life (muskets, tusks, hull ribs): its own limits, said in its batch's LONG
+            lw, lh = long_ok[pname]
+            if max(wdh[0], wdh[1]) > lw + 1e-3 or wdh[2] > lh + 1e-3:
+                fails.append(f"{pname}: {wdh} past its LONG limits ({lw}, {lh})")
+        elif not (0.32 - 1e-3 <= max(wdh[0], wdh[1]) <= 0.62 + 1e-3 and 0.22 - 1e-3 <= wdh[2] <= 0.52 + 1e-3):
             fails.append(f"{pname}: {wdh} outside the cart-bed grid (0.32-0.62 x 0.22-0.52 m)")
         if pname == "corned_gunpowder_hazard_keg":
             # a powder keg is hooped in copper: nothing ferrous may touch it (sparks)
@@ -653,6 +765,10 @@ def main() -> None:
                 fails.append(f"{pname}: slot {sl} outside the prop")
     if fails:
         raise SystemExit("build_trade_goods_wave: FAILED\n  " + "\n  ".join(fails))
+    if only:
+        print(f"build_trade_goods_wave --only {only}: {len(specs)} props and {len(parts)} parts written; cargo_amounts.json "
+              f"not written (run without --only for that). Its rules: " + json.dumps(rules))
+        return
     # the amount rules, merged into the shared file (other builders and older props add theirs; a prop not listed is drawn
     # as parcels and must have a container spec saying what it holds)
     jp = B.OUT_TRADE_DIR / AMOUNTS_JSON

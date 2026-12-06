@@ -100,7 +100,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -166,12 +166,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall.html": "b5f40742ef1c84139467443aa20a7a3645715b9b724c1ac286749f2c3ad72f89",
+    "biomes/seouterwall/dist/seouterwall.html": "d3873e4fd5070ff047d22c37807620075b3e4f4b88e463a0175b906e78c02fee",
     "biomes/seouterwall/dist/seouterwall.tex.nwouterwall.js": "b476c1c0f8820b7b4e5eea6c7d34813eae2d76c27f0c8deae23a3a7d6e2c0436",
     "biomes/seouterwall/dist/seouterwall.tex.seouterwall.js": "0bdd0f2e1b99fafa48d838e7be73f98918023f671af412e95d012aee7c15f636"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall.html": "b5f40742ef1c84139467443aa20a7a3645715b9b724c1ac286749f2c3ad72f89",
+    "biomes/seouterwall/dist/seouterwall.html": "d3873e4fd5070ff047d22c37807620075b3e4f4b88e463a0175b906e78c02fee",
     "biomes/seouterwall/dist/seouterwall.tex.nwouterwall.js": "b476c1c0f8820b7b4e5eea6c7d34813eae2d76c27f0c8deae23a3a7d6e2c0436",
     "biomes/seouterwall/dist/seouterwall.tex.seouterwall.js": "0bdd0f2e1b99fafa48d838e7be73f98918023f671af412e95d012aee7c15f636"
    }
@@ -260,7 +260,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -336,13 +336,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "897c193888ce8823c3e1f6561de76c6927139fb76c71d3121431f3193d307646",
+    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "33f317bdcf047c0856cb08632486f48249b9fa049e1d326cb2853f49f0bfb4eb",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.hearths.js": "26f47d8655c38ca0827237b1ad33e0dd4c1bdc0b253706fd26c7f544de5a6860",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.nwouterwall.js": "06b0422b13600e4a6f7444d47c870f0629795c18a6601cec0b4c044ab3d2c3dd",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.seouterwall.js": "3b790e08e0d9e44e7cd774f7692f310023087a5247f33655a8b6952c0fb48407"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "897c193888ce8823c3e1f6561de76c6927139fb76c71d3121431f3193d307646",
+    "biomes/seouterwall/dist/seouterwall-ambertarn.html": "33f317bdcf047c0856cb08632486f48249b9fa049e1d326cb2853f49f0bfb4eb",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.hearths.js": "26f47d8655c38ca0827237b1ad33e0dd4c1bdc0b253706fd26c7f544de5a6860",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.nwouterwall.js": "06b0422b13600e4a6f7444d47c870f0629795c18a6601cec0b4c044ab3d2c3dd",
     "biomes/seouterwall/dist/seouterwall-ambertarn.tex.seouterwall.js": "3b790e08e0d9e44e7cd774f7692f310023087a5247f33655a8b6952c0fb48407"
@@ -445,7 +445,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -513,12 +513,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "2d810658991bee58ea403f512fd321b83730bbac3c8753e42c8fe789ff255124",
+    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "1bbcc4d2bc9890d01c404052f88654a7fbb6a9c14a0207a6f4e12a91518a0f35",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.nwouterwall.js": "0ee1e50122f508dd31bf6f989112e14b58f4fd02a046295d73a06a5ae74bc46a",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.seouterwall.js": "588dd46daefb3e40c0d460cb0a5d661d48390c0dabb55afd89d1bd25b72fa502"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "2d810658991bee58ea403f512fd321b83730bbac3c8753e42c8fe789ff255124",
+    "biomes/seouterwall/dist/seouterwall-coppertarn.html": "1bbcc4d2bc9890d01c404052f88654a7fbb6a9c14a0207a6f4e12a91518a0f35",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.nwouterwall.js": "0ee1e50122f508dd31bf6f989112e14b58f4fd02a046295d73a06a5ae74bc46a",
     "biomes/seouterwall/dist/seouterwall-coppertarn.tex.seouterwall.js": "588dd46daefb3e40c0d460cb0a5d661d48390c0dabb55afd89d1bd25b72fa502"
    }
@@ -620,7 +620,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -688,12 +688,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "2d196ee8ac81e4af1c06b54fbba9f8120c5877e1aba58be039f54f3796ede0c8",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "f0cd101c55e7bf0180f1320e5b7f84bbb17de1bedee1ed1bb7ed5f5c94a1120a",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "2d196ee8ac81e4af1c06b54fbba9f8120c5877e1aba58be039f54f3796ede0c8",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "f0cd101c55e7bf0180f1320e5b7f84bbb17de1bedee1ed1bb7ed5f5c94a1120a",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    }
@@ -795,7 +795,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -863,12 +863,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "90408e16056749d5c974d3d3dd9a62031cb6787b9597740a000dc9bb11c9668e",
+    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "2daac38eb125949ae7aa81f79c5d09c20a208220fc472c4d8353013d34d48b1c",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.nwouterwall.js": "a2b5acddcb19b89cadbb8b7afee205ea7d02eb956b4551ddd0444a1890e703d6",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.seouterwall.js": "1f9c27051a8302ae0151e50a09c385ce4e85c011c3acb99302753bd4dccac0e4"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "90408e16056749d5c974d3d3dd9a62031cb6787b9597740a000dc9bb11c9668e",
+    "biomes/seouterwall/dist/seouterwall-jadecrest.html": "2daac38eb125949ae7aa81f79c5d09c20a208220fc472c4d8353013d34d48b1c",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.nwouterwall.js": "a2b5acddcb19b89cadbb8b7afee205ea7d02eb956b4551ddd0444a1890e703d6",
     "biomes/seouterwall/dist/seouterwall-jadecrest.tex.seouterwall.js": "1f9c27051a8302ae0151e50a09c385ce4e85c011c3acb99302753bd4dccac0e4"
    }
@@ -957,7 +957,7 @@
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -1025,12 +1025,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "43fd7ed84f07538d76e87b297da55200ecb8ae32cb4157ec5f1708a01fc5f9e1",
+    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "3125a71cec9d73e039a7efe99363e5e10590500b9cc0e21aaa2ba26871bb36c1",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.nwouterwall.js": "3d8ec06083896ff5587977e2842579dccc4ac9c5a0c8b36228c0911f82ab3f3b",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.seouterwall.js": "cebac60c05490915064057d4a282fc8ea829aba0d4be31e076cacbe14affdcef"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "43fd7ed84f07538d76e87b297da55200ecb8ae32cb4157ec5f1708a01fc5f9e1",
+    "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": "3125a71cec9d73e039a7efe99363e5e10590500b9cc0e21aaa2ba26871bb36c1",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.nwouterwall.js": "3d8ec06083896ff5587977e2842579dccc4ac9c5a0c8b36228c0911f82ab3f3b",
     "biomes/seouterwall/dist/seouterwall-mirrorscarp.tex.seouterwall.js": "cebac60c05490915064057d4a282fc8ea829aba0d4be31e076cacbe14affdcef"
    }

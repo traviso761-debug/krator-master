@@ -249,6 +249,10 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
 
 ## Ride along with the next all-builds rebuild
 
+- **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
+  style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
+  `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
+  `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
@@ -274,23 +278,6 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
   were rebuilt and GPU-verified in Stage 8, so they went into `tools/check_assembly_baseline.json`. Fix: each build lists
   `CORE_BIOME = buildlib.CORE_BIOME_MIN + [...]`, rebuild, verify, then `check_assembly.py --write-baseline` (the 206 keys go).
 
-- **core/hamlet's wood words: the biome expansion's new `harvest.wood` phrases** (2026-12-02, Stage 8 Phase F; `node
-  core/hamlet/test-hamlet.js` fails "every biome species' harvest.wood parses"). The six-biome expansion (031c5472d) and the
-  godstep, loom-chasms, neouterwall, slabfields and seouterwall species bring about 40 phrases no rule in
-  `KHAMLET.WOOD_RULES` (`core/hamlet/10-hamlet-wood.js`) takes: kindling, seasoning, chinking, packing (moss), caulking
-  (felt), lashings, soda-ash, potash and alchemical flux, pigment, soap, leather, planking, sponge, spores, smudge, wound
-  dressing, wash, marker and ore indicator, scouring bundles, lamp wicks. Add words to the table (kindling to `fuel`;
-  planking to `timber`; chinking, packing, caulking, lashing, wick and sponge to `fibre`; ash, flux, pigment, soap, leather and
-  spores to `craft`; seasoning, smudge, dressing, wash, marker and indicator to `other`), then rerun the lister (every phrase
-  must be taken). Not done in Stage 8: the fragment reaches 46 build commands and 609 pages, after the GPU verify.
-
-- **core/biome's sward: an empty tile ends its ring** (2026-11-29, found piloting core/groundcover on Roketstad):
-  `BIO._swardUpdate` (`core/biome/30-core-foliage.js`) fills each ring's buffer tile by tile, nearest first, and
-  `const k=Math.min(c.n,L.cap-n);if(k<=0)break;` stops at the first tile with no grass as if the buffer were full. In
-  open country no tile is empty; in a town the footprints make many, so every ring past the nearest empty tile went
-  bare (Roketstad: 14 tiles drawn of 219). The fix is `if(k<=0){if(n>=L.cap)break;continue;}` (pixel-identical where no
-  tile is empty). Until it rides along, `core/groundcover/50-gcover-host.js` (`wrapTiles`) gives an empty tile one
-  zero-size placeholder far off the map; delete `wrapTiles` and its call when the core line is fixed.
 - **`core/names`: what the typed spellings left** (the names session's records and replacements are merged and rebuilt,
   2026-12-04). Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no
   record maps (a proposal is with the owner). Held out of the apply on purpose: xs01's data and audio. `node core/names/audit.js
@@ -497,6 +484,10 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   `extra/88d-xa-lakecraft.js`, `extra/88e-xa-stall.js` and `extra/88f-xa-harbour.js` (2026-11-17, Kirstabal's harbour), `extra/88l-xa-mine-works.js`
   (2026-11-23, the stamp mill and the sorting shed: `settlements/xanadu-works` takes it) into `kits/xanadu/src/`, `extra/69dz-ix-xanadu-extra.js`'s item into `kits/interiors/sets/xanadu.js`;
   the kit's sheet takes rows for them; `settlements/pher/kit.json` drops them from `"external"`. Every page of the kit (and `XAK`) changes.
+- **The Xanadu kit's 2026-12-05 pieces into `src/`** (`kits/xanadu/README.md`, "More houses, the village's sacred pieces, the garden's
+  pieces"): `extra/88m-xa-homes-shrines.js` and `extra/88n-xa-garden-pieces.js` into `kits/xanadu/src/` and `xanadu.py` FILES (out of
+  `kits/xanadu/build.py` `OPTIN`); every page of the kit and `XAK` changes. Add their interior set items (`kits/interiors/sets/xanadu.js`)
+  for the houses and the village temple then.
 - **Register the `coyote` culture** (the owner, 2026-11-16, `kits/coyote/PLAN.md` sections 7 and 12): `'coyote': 'Coyote Men'` in
   `core/tags/52-core-tags-vocab.js` `CULTURE_NAMES` (and `test-tags.js`'s digest), with the catalog's `coyote` culture file in
   `FURN_CULTURES` once the kit's C8 has written it. Until then `kits/coyote`'s `tags-vocabulary` assert fails (its `KNOWN_ISSUES.md`).
