@@ -209,25 +209,18 @@ middle 11,000, rich 13,000 triangles, a pueblo house 9,000 (the fixed keys' budg
 a middle `long` alone is about 3 roofs x 4 doors x 3 window families x 5 end additions x 4 tops x 4 fronts x 5 dress x 4 turfs,
 ~10^5 before rules; the test measures it. About three sessions to F-M2, one more for F-M3 and F-M4.
 
-## 9. Questions for the owner
+**Status (2026-12-05).** Owner's canon answers recorded below; F-M0 to F-M4 built in `opt/` (`opt/51m-fg-mod-record.js`, `opt/51n-fg-mod-parts.js`, `opt/51p-fg-mod-houses.js`), new room kinds (`fg_hearth`, `fg_inner`, `fg_byre`, `fg_loft`, `fg_trade`, `fg_hearing`) added to `kits/interiors/sets/fellgang.js`, and all three node tests (`test-fg-modular.js`, `test-fg-modular-draw.js`, `test-fg-modular-interiors.js`) passing. `core/engine/91i-interiors.js` `rec.ix` line remains parked for the next all-builds rebuild (`TODO.md`).
 
-1. **Wealth among the Fellgangs.** The villages are the union with its stewards thrown out and an elected head; nothing in
-   `LORE.md` or `PLAN.md` says some families are rich. Is poor / middle / rich the right axis, or is it the household's size
-   and standing (the head's household, a big herd, a Blakhed trader)? What marks a well-off house: more Ancient white plate,
-   panes, painted gables, a bigger byre?
-2. **Wildcat**: does standing come from deeds, not goods (the horned crest and ivory frames earned by a hero), so the
-   `pueblo` frame's top tier is "hero", not "rich"?
-3. Do modular houses **replace** the four fixed house keys in villages and Blakhed (same boxes), or **mix** with them?
-4. **The Kradz**: Travellers who winter near the western vent's caves. Do they have fixed houses (a dug-in front) at all,
-   or only wagons and halts (out of scope here)?
-5. **The western Fellgangs** (drovers, pass-keepers, coppersmiths) have no buildings in canon. Are the style axes in section
-   3 acceptable, and do the coppersmiths roof in copper?
-6. **One storey and a loft** everywhere outside Wildcat ("low and long")? Or may a rich Blakhed house have a full upper
-   storey?
-7. A Blakhed **trade end** in a house with the home behind it, on one floor: right?
-8. **Trophies** (skulls, a Labber's helmet) on Wildcat's houses only, never a village's?
-9. The interiors set gives the head's house `fg_bigun_hall`; "bigun" is the bands' word. Rename the villages' room `fg_hearing`?
-10. Start `core/modhouse` (the shared seeded chooser, rule runner and edits) now for Xanadu and the Fellgangs, or keep each kit's
-    record until a third kit asks?
-11. "Chimes-Gorge" and "Copper-Glacier" are named in the interiors set but are no settlements: the gorge stair is Blakhed's, the
-    coppersmiths' site is unsurveyed. Should either become a place with its own style?
+## 9. Questions for the owner (answered 2026-12-05)
+
+1. **Standing axis:** **Size / standing** (`small`, `common`, `welloff`, `hero`); well-off houses have glass panes (`salvageGlass`), painted gables (`paintedTimber`), and bigger byres.
+2. **Wildcat standing:** **Yes `hero`** — horned skull crest (`paraSkull`) and mammoth ivory T-door frames (`tdoorIvory`).
+3. **Replace or mix:** **Mix** with the fixed house keys.
+4. **The Kradz:** **Only wagons and halts** (out of scope here; excluded from `FGMOD.PLACES`).
+5. **Western Fellgangs:** **Approved** — drovers, passkeepers, and coppersmiths (who roof in **copper**, `roof: 'copper'`).
+6. **Storeys outside Wildcat:** One storey + loft, except **well-off Blakhed houses may have a full upper storey**.
+7. **Blakhed trade end:** **Yes** — trade end in front with hearth/home behind on one floor.
+8. **Trophies:** **Only Wildcat and other raiders**, never village houses.
+9. **Room rename:** **Yes** — `fg_hearing` for the villages' head room (bands keep `fg_bigun_hall`).
+10. **Engine:** Settled (`core/modhouse`).
+11. **Chimes-Gorge:** Separate arcology model is out of scope; added **`place: 'chimes'`** with a **scrap-heavier** Fellgang style for its attached settlement.
