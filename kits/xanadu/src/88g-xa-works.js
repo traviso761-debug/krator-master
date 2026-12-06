@@ -37,9 +37,11 @@
                         the tailings, the diggers' fly
      xa_wayside_shrine  every village's: v 0 a white chorten with a niche and the offering ledge, v 1 a niche pillar with a gilt
                         image, v 2 a mani wall and a small chorten; prayer flags on all three
-     xa_lacquer_works   the lacquerers' (openworld/TRADE-SCOPE.md 7.6): battered humid curing chamber (muro) and slatted damp
-                        cabinets over water pans, tapping buckets and raw sap casks, open polishing portico with 0.9 m wet-polishing
-                        bench, and bounded 3-tier shelves of finished crimson, black and gilt bowls, boxes and trays; v 1 whitewashed
+     xa_lacquer_works   the lacquerers' (openworld/TRADE-SCOPE.md 7.6; owner 2026-12-05: literary/Coleridgean motifs —
+                        Pleasure Dome, sacred river Alph, caverns measureless, dulcimer & incense-tree vignettes): battered
+                        humid curing chamber (muro) and slatted damp cabinets over water pans, tapping buckets and raw sap
+                        casks, open polishing portico with 0.9 m wet-polishing bench, gilded literary folding screen, and
+                        bounded 3-tier shelves of finished crimson, black and gilt bowls, boxes and trays; v 1 whitewashed
                         with gilt corners and turquoise tile trim
    Not here, on purpose: a second caravanserai (xa_serai in 87k and xa_caravanserai in 88c are the two sizes). */
 
@@ -562,5 +564,14 @@ function buildXaLacquerWorks(G,o){reseed(34751+(o.v|0));const V=xV(o)%2,wash=xC(
  lacRack(5.9,-3.8,3.6,Math.PI/2);
  /* water cistern at front-west for humidifying cabinets and wet-sanding */
  vB('vStone',-5.2,0,5.6,1.6,.72,1.6,0,stone);vB('xWaterB',-5.2,.62,5.6,1.28,.12,1.28,0,water);
+ /* 5. Literary/Coleridgean gilded lacquer display screen (Pleasure Dome, sacred river Alph & incense-tree motifs) */
+ vB('vWood',6.6,0,2.8,1.9,.14,.42,0,timD);
+ vB('xPaint',6.6,.14,2.8,1.76,1.68,.08,0,lacB);
+ vB('xGoldB',6.6,.14,2.8,1.86,.06,.12,0,gold);vB('xGoldB',6.6,1.80,2.8,1.86,.06,.12,0,gold);
+ for(const s of[-1,1])vB('xGoldB',6.6+s*.90,.14,2.8,.06,1.72,.12,0,gold);
+ kput('xMosA',[6.6,.98,2.85],null,[1.56,1.46,1]);
+ kput('xBulbG',[6.6,1.86,2.8],null,[.12,.18,.12],gold);
+ /* gilded literary cartouche lintel over the curing-chamber doorway */
+ vB('xGoldB',-4.2,2.48,-1.06,1.45,.24,.08,0,gold);vB('xPaint',-4.2,2.52,-1.02,1.28,.16,.05,0,lacR);
  xnFolk(1.5,0,3.2,3,5);}
 XA.def({key:'xa_lacquer_works',name:'Lacquer workshop',family:'Works',tags:{type:['industry'],wealth:'middle',lit:false},w:22,d:18,h:7.5,fw:20,fd:16,nv:2,build:buildXaLacquerWorks});

@@ -4,7 +4,6 @@
   "build.py": {
    "inputs": {
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
     "core/door/20-core-glass.js": "17f20fc659de9954d1f0ce5f8dece35834b575ae342a68c66af71c05949b3ea2",
@@ -21,7 +20,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/materials/20-textures.js": "9488f355ee917f901c062e119de4aa5e7ac53ed620ada2555bd2e2dfe1a9a3cb",
     "core/materials/22-materials.js": "8144ffe9a3a3330693f9def33d3a053e25668b52fda934ced0a9f9e0a5adae8d",
@@ -54,7 +52,6 @@
     "kits/ancients/src/54-mat-concrete.js": "2d389333570d294e50e2e8d93681b2e6f203971467e451804c851d0d8f0c1b83",
     "kits/ancients/src/69-mat-salvage.js": "0730715865d221e3309d62f5886d38a9922a4872d5b9f5fce3730c5351a0ed62",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
-    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
@@ -67,7 +64,6 @@
     "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/iziz-vernacular/sheet.py": "696888734ff9a8859c86b357988c3c2c471cce1de919950b38647e3fbd60ab88",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "f354f85ba46d021563b771bf5d8de82f660b0d0afae77d4855efcb9cc3445321",
@@ -121,7 +117,7 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "eddb70b105ffca7d85bd18d99cccd37d9a834c260b0abff963ddebcb91fe8c12",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
@@ -269,9 +265,7 @@
     "kits/xanadu/tex/xZel.albedo.webp": "97fa4a26d7fa438a84e673bdeeba8f95e731bdc63178299ba40c173a72f59d64",
     "kits/xanadu/tex/xZel.normal.webp": "8a9a40a79a61e717d3efd5521ecf70a0f3fa4456db95de1894023fe9cbbfd8e6",
     "kits/xanadu/tex/xZel.rough.webp": "ac851819ff2a7cc5cc2ba114080d2125e068ab234ada8b3faf6b643d4cbcd4ee",
-    "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
@@ -284,14 +278,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest.json": "c021850778c96002a785c4a24a676f6161fc90f48d68f196d25436bcccb6046b",
-    "kits/xanadu/dist/xanadu.html": "a496bfba1da3622724ed59ce9af77c945e73f733845187fc927d6b449d65541a",
+    "kits/xanadu/build-manifest.json": "9590f20843950fae4d1934eeaab5b97e058d4af6c3e380158b5f85d69edfb0f9",
+    "kits/xanadu/dist/xanadu.html": "b6693801af461a419b953620ab3bc72de07001f864c694375b2f0548c0b63042",
     "kits/xanadu/dist/xanadu.tex.xanadu-2.js": "e5f0e6a76e4ac68063821174c1610642cfad7011ee7f4991be7b2e7c15e85e63",
     "kits/xanadu/dist/xanadu.tex.xanadu.js": "7f133e822644a4120ed1880b4445ce29f95b37ebf5763e32698342ba06ac8cfa"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest.json": "c021850778c96002a785c4a24a676f6161fc90f48d68f196d25436bcccb6046b",
-    "kits/xanadu/dist/xanadu.html": "a496bfba1da3622724ed59ce9af77c945e73f733845187fc927d6b449d65541a",
+    "kits/xanadu/build-manifest.json": "9590f20843950fae4d1934eeaab5b97e058d4af6c3e380158b5f85d69edfb0f9",
+    "kits/xanadu/dist/xanadu.html": "b6693801af461a419b953620ab3bc72de07001f864c694375b2f0548c0b63042",
     "kits/xanadu/dist/xanadu.tex.xanadu-2.js": "e5f0e6a76e4ac68063821174c1610642cfad7011ee7f4991be7b2e7c15e85e63",
     "kits/xanadu/dist/xanadu.tex.xanadu.js": "7f133e822644a4120ed1880b4445ce29f95b37ebf5763e32698342ba06ac8cfa"
    }

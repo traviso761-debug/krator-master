@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 7 prompts** (-3 delivered 2026-12-05 by Meshy, gpt-image-2: section 92, the Warden cliff-town kit's tile, carved sandstone and stained cedar, moved to `PROMPTS-archived.md` section 93; before: 10, +3 on 2026-12-05 for that section; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 8 prompts** (+1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: section 92, the Warden cliff-town kit's tile, carved sandstone and stained cedar, moved to `PROMPTS-archived.md` section 93; before: 10, +3 on 2026-12-05 for that section; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -715,9 +715,9 @@ Seamless tileable texture, square, 2048x2048. Orthographic close-up view, a dens
 
 ---
 
-## 92. Lacquer sumac card (`kits/crops`, 2026-12-05)
+## 94. Lacquer sumac card (`kits/crops`, 2026-12-05)
 
-`lacquer-tree` (*Toxicodendron vernicifluum*, `kits/crops/src/22-crop-material.js`) has no botanical card in `core/materials/library/` yet, so it renders without an image on `kits/crops/dist/crops.html`. **1 prompt.**
+`vale-lacquer` and `lacquer-tree` (*Toxicodendron vernicifluum*, `kits/crops/src/22-crop-material.js`) have no botanical card in `core/materials/library/` yet, so they render without an image on `kits/crops/dist/crops.html`. **1 prompt.**
 
 `card.tree.lacquer` (botanical silhouette card for the lacquer sumac tree tapped for Xanadui and Eternian lacquerware; full colour, transparent or clean white background for card packing):
 ```

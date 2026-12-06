@@ -62,13 +62,14 @@ defBuilding({key:'et_printer',name:'Printer',seed:7405,cut:true,w:11,d:11,h:10,b
    extra:F=>{for(let i=0;i<3;i++){box('iron',-3+i*3,0,-4.6,.08,2.4,.08,P('iron'));}box('iron',0,2.3,-4.6,6.2,.04,.04,P('iron'));
     for(let i=0;i<9;i++)box('lime',-2.8+i*.7,1.6,-4.6,.5,.7,.01,new THREE.Color(0xf0e8d6));}});}});
 
-/* the lacquer workshop (openworld/TRADE-SCOPE.md 7.6): Eternian hexagonal State lacquer hall under a celadon ogee roof,
-   flanked by monumental slatted damp-curing cabinets over water pans, west tapping buckets & raw sap cisterns, an east
-   0.90 m wet-polishing bench under a stepped celadon canopy, and bounded 3-tier iron-and-timber racks of obsidian,
-   vermilion and celadon-inlaid bowls, boxes and trays with gilt brass stringing. */
+/* the lacquer workshop (openworld/TRADE-SCOPE.md 7.6; owner 2026-12-05: Eternian ideogram motifs in gold on black lacquer):
+   Eternian hexagonal State lacquer hall under a celadon ogee roof, flanked by monumental slatted damp-curing cabinets over
+   water pans, west tapping buckets & raw sap cisterns, an east 0.90 m wet-polishing bench under a stepped celadon canopy,
+   gold-on-obsidian ideogram display plaques (core/script), and bounded 3-tier iron-and-timber racks of obsidian, vermilion
+   and celadon-inlaid bowls, boxes and trays with gilt brass stringing. */
 defBuilding({key:'et_lacquer_works',name:'Lacquer workshop',seed:7406,cut:true,w:22,d:18,h:11,budget:95000,
  tags:{types:['industry'],wealth:'middle',style:'common',job:'pottery'},
- note:'a hexagonal State lacquer hall under celadon with exterior damp-curing cabinets, tapping sap pots, a 0.90 m wet-polishing bench, and bounded racks of finished black-and-gilt bowls, boxes and trays',
+ note:'a hexagonal State lacquer hall under celadon with exterior damp-curing cabinets, tapping sap pots, a 0.90 m wet-polishing bench, gold-on-black-lacquer ideogram plaques (core/script), and bounded racks of finished black-and-gilt bowls, boxes and trays',
  build(o){etTrade({plan:'hex',R:4.6,storeys:1,sh:3.8,mk:'brick',roof:'ogee',roofMk:'celadon',steel:true,plaque:{items:['office:bowl']},
    furn:[['eternian_common_table',4,.6],['eternian_common_bench',5,.45],['eternian_common_chest',3,.5],['generic_pantry_shelf',2,.55],['generic_storage_jar',0,.6],['generic_crate',0,1.25]],
    extra:F=>{const stD=P('stoneD'),tm=P('timber'),tmL=P('timberL'),ir=P('iron'),gd=P('gold'),
@@ -109,4 +110,9 @@ defBuilding({key:'et_lacquer_works',name:'Lacquer workshop',seed:7406,cut:true,w
        else{cyl('glaze',u,sy+.05,0,.21,.025,col,12);ring('gold',u,sy+.075,0,.20,.01,gd,PI/2,0);}}}
      popM();};
     rack(7.4,-1.6,0);
-    rack(5.6,6.0,0);}});}});
+    rack(5.6,6.0,0);
+    /* 5. Eternian ideogram lacquer display boards (gold on black lacquer via core/script look:'heir') on bronze-footed stands */
+    for(const [px,pz,it] of [[2.8,5.8,'office:bowl'],[-3.4,5.4,'house:bowl']]){
+     box('stone',px,0,pz,.95,.18,.42,stD);
+     for(const s of[-1,1])box('iron',px+s*.40,.18,pz,.06,1.55,.06,ir);
+     etPlaque(px,1.25,pz+.04,.82,.82,{items:[it],look:'heir'});}}});}});
