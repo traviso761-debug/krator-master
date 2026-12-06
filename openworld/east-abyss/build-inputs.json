@@ -56,7 +56,7 @@
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -129,7 +129,7 @@
     "core/world/98-world-start.js": "d34ed842039c33e1a51810f5eb8390ea8e4c0267d0afe9a07b526a690132dda9",
     "core/world/99-tail.html": "5c1404e034c7ec0d2b8ac19a6c1a2c4786dbd3037cbb48efdc8cfe4820c14aea",
     "core/world/world_data.py": "7307c0789e26902e2df4c2c6b525eb17ce2cec458082ea7bc45cbef20a6a1c9a",
-    "kits/resources/data/geology.json": "ef182f6394a1e17dd96bb7d024a9d407a0db8e12387a2e3c69bf2a51160759ad",
+    "kits/resources/data/geology.json": "6c48a0936d2baa5b7fcb41308d78239d0edbda5cf082c2de8fc4a2cdae869ff6",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "openworld/east-abyss/PORT.md": "810f2b5d951beb4554ceb452fa82c8cd7930191c5896bce5f7d1113dc02bb1b9",
@@ -139,7 +139,7 @@
     "openworld/east-abyss/data/elev.png": "b9ebd531bf0749045c11402f7918b1659cf57d2e1cac17f09a2826955a5c5415",
     "openworld/east-abyss/data/mask.png": "aef936f91bd592a0dc398487ef4c4128ea8601975b4475648d74270bfd4f68b7",
     "openworld/east-abyss/data/rain.png": "06b01dc0830bed75bbd5f3ec4268d775217ed5fbb374fd5ac471e6e951fdd208",
-    "openworld/east-abyss/data/region.json": "9604cc338abba6512459588563b404a8bea650dd75fec67a456cfa56c33e09fa",
+    "openworld/east-abyss/data/region.json": "ca0b7ea8b4796934b295951f331e6e94b6214c72172f14d1883682baec055c19",
     "openworld/east-abyss/data/scarpl.png": "b9aededbd3ffef16e7bdf39386795eabdb5626809e6e0ba2d718e0bf26454512",
     "openworld/east-abyss/data/scarpu.png": "92178485bcea96a11902c7b0b399b055797a2893115900a013f2230e03fe96aa",
     "openworld/east-abyss/data/scarpw.png": "6b8d89cd790efe4c2305b6def7e11457ba9ffc2840efff8b5c979ba72cd6d4a2",
@@ -159,11 +159,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/east-abyss/dist/east-abyss.html": "b0624f84e5cbca48e0140e84c6a6dcd16c91c8f3450bfb1d7b424ed911077772",
+    "openworld/east-abyss/dist/east-abyss.html": "c342c71d7d3a161c31f1fd4eb85c150e4f37f2cdf69da4ac7935e7c442d8023d",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    },
    "outputs_raw": {
-    "openworld/east-abyss/dist/east-abyss.html": "b0624f84e5cbca48e0140e84c6a6dcd16c91c8f3450bfb1d7b424ed911077772",
+    "openworld/east-abyss/dist/east-abyss.html": "c342c71d7d3a161c31f1fd4eb85c150e4f37f2cdf69da4ac7935e7c442d8023d",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    }
   }

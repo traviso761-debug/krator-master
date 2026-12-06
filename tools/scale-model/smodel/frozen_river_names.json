@@ -183,8 +183,8 @@
   },
   "r024:__tongue__": "jimjam",
   "r024:jimjam": {
-    "gloss": "Mēkam (monsoon-cloud) + āṟu (river)",
-    "name": "Mēkam-āṟu"
+    "gloss": "Mēkam (monsoon-cloud) + ārru (river)",
+    "name": "Mēkam-ārru"
   },
   "r025:__tongue__": "izani",
   "r025:izani": {
@@ -198,8 +198,8 @@
   },
   "r027:__tongue__": "jimjam",
   "r027:jimjam": {
-    "gloss": "Nīla (blue-lotus) + āṟu (river)",
-    "name": "Nīla-āṟu"
+    "gloss": "Nīla (blue-lotus) + ārru (river)",
+    "name": "Nīla-ārru"
   },
   "r028:__tongue__": "izani",
   "r028:izani": {
@@ -223,8 +223,8 @@
   },
   "r032:__tongue__": "jimjam",
   "r032:jimjam": {
-    "gloss": "Periya (great) + āṟu (river)",
-    "name": "Periya-āṟu"
+    "gloss": "Periya (great) + ārru (river)",
+    "name": "Periya-ārru"
   },
   "r033:__tongue__": "riders",
   "r033:izani": {
@@ -252,13 +252,13 @@
   },
   "r037:__tongue__": "tabist",
   "r037:tabist": {
-    "gloss": "Ḥmm (hot-brine) + Rvr (river)",
-    "name": "Rvr Ḥmm"
+    "gloss": "Hmm (hot-brine) + Rvr (river)",
+    "name": "Rvr Hmm"
   },
   "r038:__tongue__": "jimjam",
   "r038:jimjam": {
-    "gloss": "Tāmarai (lotus) + āṟu (river)",
-    "name": "Tāmarai-āṟu"
+    "gloss": "Tāmarai (lotus) + ārru (river)",
+    "name": "Thāmarai-ārru"
   },
   "r039:__tongue__": "vrivolci",
   "r039:vrivolci": {
@@ -286,13 +286,13 @@
   },
   "r043:__tongue__": "farside",
   "r043:farside": {
-    "gloss": "ɗStara (outer-star) + qRiba (river)",
-    "name": "ɗStara qRiba"
+    "gloss": "dStara (outer-star) + qRiba (river)",
+    "name": "dStara qRiba"
   },
   "r044:__tongue__": "farside",
   "r044:farside": {
-    "gloss": "ɓRiba (deep-implosive) + qRiba (river)",
-    "name": "ɓRiba qRiba"
+    "gloss": "bRiba (deep-implosive) + qRiba (river)",
+    "name": "bRiba qRiba"
   },
   "r045:__tongue__": "hum",
   "r045:hum": {
@@ -310,8 +310,8 @@
     "name": "Rrivar Dippa"
   },
   "r047:riders": {
-    "gloss": "Tł'éé' (night-jungle) + Baatar (river)",
-    "name": "Tł'éé' Baatar"
+    "gloss": "Tlh'éé' (night-jungle) + Baatar (river)",
+    "name": "Tlh'éé' Baatar"
   },
   "r048:__tongue__": "dalab",
   "r048:dalab": {
@@ -329,8 +329,8 @@
   },
   "r050:__tongue__": "tabist",
   "r050:tabist": {
-    "gloss": "Bḥr (sunken-sea) + Rvr (river)",
-    "name": "Rvr Bḥr"
+    "gloss": "Bhr (sunken-sea) + Rvr (river)",
+    "name": "Rvr Bhr"
   },
   "r051:__tongue__": "republic",
   "r051:republic": {
@@ -344,8 +344,8 @@
   },
   "r053:__tongue__": "dasri",
   "r053:dasri": {
-    "gloss": "al-Qaṣr (butte-fortress) + Rīfar (river)",
-    "name": "Rīfar al-Qaṣr"
+    "gloss": "al-Qasr (butte-fortress) + Rīfar (river)",
+    "name": "Rīfar al-Qasr"
   },
   "r054:__tongue__": "tungang",
   "r054:tungang": {
@@ -360,12 +360,12 @@
   "r056:__tongue__": "izani",
   "r056:izani": {
     "gloss": "long river",
-    "name": "Rrivar Loña"
+    "name": "Rrivar Lonya"
   },
   "r057:__tongue__": "jimjam",
   "r057:jimjam": {
-    "gloss": "Veḷḷi (silver) + āṟu (river)",
-    "name": "Veḷḷi-āṟu"
+    "gloss": "Vellhi (silver) + ārru (river)",
+    "name": "Vellhi-ārru"
   },
   "r058:__tongue__": "vothic",
   "r058:vothic": {
@@ -458,8 +458,8 @@
   },
   "r075:__tongue__": "farside",
   "r075:farside": {
-    "gloss": "ɗGould (gold-implosive) + qRiba (river)",
-    "name": "ɗGould qRiba"
+    "gloss": "dGould (gold-implosive) + qRiba (river)",
+    "name": "dGould qRiba"
   },
   "r076:__tongue__": "zeijani",
   "r076:zeijani": {
@@ -482,8 +482,8 @@
     "name": "Rīfar al-Ghubār"
   },
   "r079:tabist": {
-    "gloss": "Fḍḍ (silver-sylvite) + Rvr (river)",
-    "name": "Rvr Fḍḍ"
+    "gloss": "Fdd (silver-sylvite) + Rvr (river)",
+    "name": "Rvr Fdd"
   },
   "r080:__tongue__": "dalab",
   "r080:dalab": {
@@ -566,8 +566,8 @@
   },
   "r095:__tongue__": "farside",
   "r095:farside": {
-    "gloss": "ɓRiba (deep-implosive) + cBruk (stream)",
-    "name": "ɓRiba cBruk"
+    "gloss": "bRiba (deep-implosive) + cBruk (stream)",
+    "name": "bRiba cBruk"
   },
   "r096:__tongue__": "farside",
   "r096:farside": {
@@ -590,13 +590,13 @@
     "name": "Rrivar Salta"
   },
   "r099:riders": {
-    "gloss": "Níłch'i (monsoon-wind) + Baatar (river)",
-    "name": "Níłch'i Baatar"
+    "gloss": "Nílhch'i (monsoon-wind) + Baatar (river)",
+    "name": "Nílhch'i Baatar"
   },
   "r100:__tongue__": "farside",
   "r100:farside": {
-    "gloss": "ɗGould (gold-implosive) + cBruk (stream)",
-    "name": "ɗGould cBruk"
+    "gloss": "dGould (gold-implosive) + cBruk (stream)",
+    "name": "dGould cBruk"
   },
   "r101:__tongue__": "yusar",
   "r101:yusar": {
@@ -614,8 +614,8 @@
     "name": "Rrivar cedra"
   },
   "r103:riders": {
-    "gloss": "Dootł'izh (jade-green) + Baatar (river)",
-    "name": "Dootł'izh Baatar"
+    "gloss": "Dootlh'izh (jade-green) + Baatar (river)",
+    "name": "Dootlh'izh Baatar"
   },
   "r104:__tongue__": "vothic",
   "r104:vothic": {
@@ -624,8 +624,8 @@
   },
   "r105:__tongue__": "xanadui",
   "r105:xanadui": {
-    "gloss": "Solṭ (salt) + Riwā (river)",
-    "name": "Solṭ Riwā"
+    "gloss": "Solt (salt) + Riwā (river)",
+    "name": "Solt Riwā"
   },
   "r106:__tongue__": "dalab",
   "r106:dalab": {
@@ -664,8 +664,8 @@
   },
   "r113:__tongue__": "farside",
   "r113:farside": {
-    "gloss": "ɓSuna (west-sun) + qRiba (river)",
-    "name": "ɓSuna qRiba"
+    "gloss": "bSuna (west-sun) + qRiba (river)",
+    "name": "bSuna qRiba"
   },
   "r114:__tongue__": "dasri",
   "r114:dasri": {
@@ -698,8 +698,8 @@
   },
   "r119:__tongue__": "farside",
   "r119:farside": {
-    "gloss": "cSaut (south) + ɓRiba (deep-implosive) + cBruk (stream)",
-    "name": "cSaut ɓRiba cBruk"
+    "gloss": "cSaut (south) + bRiba (deep-implosive) + cBruk (stream)",
+    "name": "cSaut bRiba cBruk"
   },
   "r120:__tongue__": "farside",
   "r120:farside": {
@@ -718,8 +718,8 @@
   },
   "r123:__tongue__": "republic",
   "r123:republic": {
-    "gloss": "Birč (birch) + Bruk (stream)",
-    "name": "Birč Bruk"
+    "gloss": "Birch (birch) + Bruk (stream)",
+    "name": "Birch Bruk"
   },
   "r124:__tongue__": "yusar",
   "r124:yusar": {
@@ -738,8 +738,8 @@
   },
   "r127:__tongue__": "tabist",
   "r127:tabist": {
-    "gloss": "Šms (sun-furnace) + Rvr (river)",
-    "name": "Rvr Šms"
+    "gloss": "Shms (sun-furnace) + Rvr (river)",
+    "name": "Rvr Shms"
   },
   "r127:yuni": {
     "gloss": "Grina (Green) + Riba (river)",
@@ -751,8 +751,8 @@
     "name": "Bruk pina"
   },
   "r128:riders": {
-    "gloss": "Tł'aai (canopy) + Baatar (river)",
-    "name": "Tł'aai Baatar"
+    "gloss": "Tlh'aai (canopy) + Baatar (river)",
+    "name": "Tlh'aai Baatar"
   },
   "r129:__tongue__": "tungang",
   "r129:tungang": {
@@ -761,8 +761,8 @@
   },
   "r130:__tongue__": "farside",
   "r130:farside": {
-    "gloss": "ɓSuna (west-sun) + cBruk (stream)",
-    "name": "ɓSuna cBruk"
+    "gloss": "bSuna (west-sun) + cBruk (stream)",
+    "name": "bSuna cBruk"
   },
   "r131:__tongue__": "vothic",
   "r131:vothic": {
@@ -834,8 +834,8 @@
     "name": "Rrivar Sola"
   },
   "r143:riders": {
-    "gloss": "Dził (whaleback-ridge) + Baatar (river)",
-    "name": "Dził Baatar"
+    "gloss": "Dzilh (whaleback-ridge) + Baatar (river)",
+    "name": "Dzilh Baatar"
   },
   "r144:__tongue__": "dalab",
   "r144:dalab": {
@@ -854,8 +854,8 @@
   },
   "r147:__tongue__": "farside",
   "r147:farside": {
-    "gloss": "ɓLikl (little) + ɗStara (outer-star) + cBruk (stream)",
-    "name": "ɓLikl ɗStara cBruk"
+    "gloss": "bLikl (little) + dStara (outer-star) + cBruk (stream)",
+    "name": "bLikl dStara cBruk"
   },
   "r148:__tongue__": "farside",
   "r148:farside": {
@@ -908,8 +908,8 @@
   },
   "r157:__tongue__": "farside",
   "r157:farside": {
-    "gloss": "qLoua (lower) + ɓSuna (west-sun) + cBruk (stream)",
-    "name": "qLoua ɓSuna cBruk"
+    "gloss": "qLoua (lower) + bSuna (west-sun) + cBruk (stream)",
+    "name": "qLoua bSuna cBruk"
   },
   "r158:__tongue__": "dalab",
   "r158:dalab": {
@@ -938,8 +938,8 @@
   },
   "r163:__tongue__": "zeijani",
   "r163:zeijani": {
-    "gloss": "peṣû (sinter-white) + Palgu (stream)",
-    "name": "Palgu-Peṣû"
+    "gloss": "pesû (sinter-white) + Palgu (stream)",
+    "name": "Palgu-Pesû"
   },
   "r164:__tongue__": "eternian",
   "r164:eternian": {
@@ -948,8 +948,8 @@
   },
   "r165:__tongue__": "dasri",
   "r165:dasri": {
-    "gloss": "al-Rīḥ (simoom-wind) + Rīfar (river)",
-    "name": "Rīfar al-Rīḥ"
+    "gloss": "al-Rīh (simoom-wind) + Rīfar (river)",
+    "name": "Rīfar al-Rīh"
   },
   "r166:__tongue__": "islander",
   "r166:islander": {
@@ -977,8 +977,8 @@
   },
   "r170:__tongue__": "riders",
   "r170:riders": {
-    "gloss": "Łizhin (black-water) + Baatar (river)",
-    "name": "Łizhin Baatar"
+    "gloss": "Lhizhin (black-water) + Baatar (river)",
+    "name": "Lhizhin Baatar"
   },
   "r171:__tongue__": "yusar",
   "r171:yusar": {
@@ -987,8 +987,8 @@
   },
   "r172:__tongue__": "tabist",
   "r172:tabist": {
-    "gloss": "Ḥdd (iron-oxide) + Rvr (river)",
-    "name": "Rvr Ḥdd"
+    "gloss": "Hdd (iron-oxide) + Rvr (river)",
+    "name": "Rvr Hdd"
   },
   "r173:__tongue__": "yusar",
   "r173:yusar": {
@@ -1002,8 +1002,8 @@
   },
   "r175:__tongue__": "farside",
   "r175:farside": {
-    "gloss": "ɗStara (outer-star) + cBruk (stream)",
-    "name": "ɗStara cBruk"
+    "gloss": "dStara (outer-star) + cBruk (stream)",
+    "name": "dStara cBruk"
   },
   "r176:__tongue__": "argot",
   "r176:argot": {
@@ -1119,13 +1119,13 @@
   },
   "r196:__tongue__": "farside",
   "r196:farside": {
-    "gloss": "ɗNort (north) + qBlaka (black-shale) + cBruk (stream)",
-    "name": "ɗNort qBlaka cBruk"
+    "gloss": "dNort (north) + qBlaka (black-shale) + cBruk (stream)",
+    "name": "dNort qBlaka cBruk"
   },
   "r197:__tongue__": "dasri",
   "r197:dasri": {
-    "gloss": "al-Milḥ (salt-crust) + Rīfar (river)",
-    "name": "Rīfar al-Milḥ"
+    "gloss": "al-Milh (salt-crust) + Rīfar (river)",
+    "name": "Rīfar al-Milh"
   },
   "r198:__tongue__": "dalab",
   "r198:dalab": {
@@ -1139,8 +1139,8 @@
   },
   "r200:__tongue__": "dasri",
   "r200:dasri": {
-    "gloss": "al-Ṣakhr (sandstone-mesa) + Rīfar (river)",
-    "name": "Rīfar al-Ṣakhr"
+    "gloss": "al-Sakhr (sandstone-mesa) + Rīfar (river)",
+    "name": "Rīfar al-Sakhr"
   },
   "r201:__tongue__": "republic",
   "r201:republic": {
@@ -1158,8 +1158,8 @@
     "name": "Bruk Rreda"
   },
   "r203:riders": {
-    "gloss": "Łichíí' (laterite-red) + Baatar (river)",
-    "name": "Łichíí' Baatar"
+    "gloss": "Lhichíí' (laterite-red) + Baatar (river)",
+    "name": "Lhichíí' Baatar"
   },
   "r204:__tongue__": "yusar",
   "r204:yusar": {
@@ -1257,8 +1257,8 @@
   },
   "r222:__tongue__": "jimjam",
   "r222:jimjam": {
-    "gloss": "Kuḷir (cool) + ōṭai (stream)",
-    "name": "Kuḷir-ōṭai"
+    "gloss": "Kulhir (cool) + ōtai (stream)",
+    "name": "Kulhir-ōtai"
   },
   "r223:__tongue__": "dalab",
   "r223:dalab": {
@@ -1296,8 +1296,8 @@
   },
   "r229:__tongue__": "dasri",
   "r229:dasri": {
-    "gloss": "al-Qaṣr (butte-fortress) + al-Bīruk (stream)",
-    "name": "al-Bīruk al-Qaṣr"
+    "gloss": "al-Qasr (butte-fortress) + al-Bīruk (stream)",
+    "name": "al-Bīruk al-Qasr"
   },
   "r230:__tongue__": "eternian",
   "r230:eternian": {
@@ -1315,8 +1315,8 @@
     "name": "al-Bīruk al-Kawkab"
   },
   "r232:tabist": {
-    "gloss": "Ḏhb (ochre-gold) + Brk (stream)",
-    "name": "Brk Ḏhb"
+    "gloss": "Dhhb (ochre-gold) + Brk (stream)",
+    "name": "Brk Dhhb"
   },
   "r233:__tongue__": "argot",
   "r233:argot": {
@@ -1325,8 +1325,8 @@
   },
   "r234:__tongue__": "farside",
   "r234:farside": {
-    "gloss": "cApa (upper) + ɗGould (gold-implosive) + cBruk (stream)",
-    "name": "cApa ɗGould cBruk"
+    "gloss": "cApa (upper) + dGould (gold-implosive) + cBruk (stream)",
+    "name": "cApa dGould cBruk"
   },
   "r235:__tongue__": "yuni",
   "r235:yuni": {
@@ -1380,8 +1380,8 @@
   },
   "r245:__tongue__": "zeijani",
   "r245:zeijani": {
-    "gloss": "šadû (caldera-rim) + Palgu (stream)",
-    "name": "Palgu-Šadû"
+    "gloss": "shadû (caldera-rim) + Palgu (stream)",
+    "name": "Palgu-Shadû"
   },
   "r246:__tongue__": "argot",
   "r246:argot": {
@@ -1423,8 +1423,8 @@
   },
   "r252:__tongue__": "xanadui",
   "r252:xanadui": {
-    "gloss": "Balāk (black) + Siṭrīm (stream)",
-    "name": "Balāk Siṭrīm"
+    "gloss": "Balāk (black) + Sitrīm (stream)",
+    "name": "Balāk Sitrīm"
   },
   "r253:__tongue__": "argot",
   "r253:argot": {
@@ -1472,8 +1472,8 @@
   },
   "r261:__tongue__": "jimjam",
   "r261:jimjam": {
-    "gloss": "Ciṉṉa (little) + āṟu (river)",
-    "name": "Ciṉṉa-āṟu"
+    "gloss": "Cinna (little) + ārru (river)",
+    "name": "Cinna-ārru"
   },
   "r262:__tongue__": "dalab",
   "r262:dalab": {
@@ -1487,8 +1487,8 @@
   },
   "r264:__tongue__": "izani",
   "r264:izani": {
-    "gloss": "Loña (long) + Bruk (stream)",
-    "name": "Bruk Loña"
+    "gloss": "Lonya (long) + Bruk (stream)",
+    "name": "Bruk Lonya"
   },
   "r264:yuni": {
     "gloss": "Silba (Silver) + Riba (river)",
@@ -1531,8 +1531,8 @@
   },
   "r272:__tongue__": "xanadui",
   "r272:xanadui": {
-    "gloss": "Qol (cold) + Siṭrīm (stream)",
-    "name": "Qol Siṭrīm"
+    "gloss": "Qol (cold) + Sitrīm (stream)",
+    "name": "Qol Sitrīm"
   },
   "r273:__tongue__": "vothic",
   "r273:vothic": {
@@ -1617,8 +1617,8 @@
   },
   "r286:__tongue__": "shumari",
   "r286:shumari": {
-    "gloss": "Mīṣu (mist) + Nārun (river)",
-    "name": "Mīṣu-Nārun"
+    "gloss": "Mīsu (mist) + Nārun (river)",
+    "name": "Mīsu-Nārun"
   },
   "r286:vrivolci": {
     "gloss": "Vrivolci (free-clan) + Riba (river)",
@@ -1728,8 +1728,8 @@
   },
   "r301:__tongue__": "shumari",
   "r301:shumari": {
-    "gloss": "Suṭōnun (stone) + Buruqu (stream)",
-    "name": "Suṭōnun-Buruqu"
+    "gloss": "Sutōnun (stone) + Buruqu (stream)",
+    "name": "Sutōnun-Buruqu"
   },
   "r301:vrivolci": {
     "gloss": "Viros (true-giant) + Bruk (stream)",
@@ -1755,8 +1755,8 @@
   },
   "r304:__tongue__": "shumari",
   "r304:shumari": {
-    "gloss": "Ṣōrun (salt-rime) + Nārun (river)",
-    "name": "Ṣōrun-Nārun"
+    "gloss": "Sōrun (salt-rime) + Nārun (river)",
+    "name": "Sōrun-Nārun"
   },
   "r304:vrivolci": {
     "gloss": "Stanos (standing-stone) + Riba (river)",
@@ -1873,8 +1873,8 @@
   },
   "r326:__tongue__": "riders",
   "r326:riders": {
-    "gloss": "Tł'aai (canopy) + Buruuk (stream)",
-    "name": "Tł'aai Buruuk"
+    "gloss": "Tlh'aai (canopy) + Buruuk (stream)",
+    "name": "Tlh'aai Buruuk"
   },
   "r327:__tongue__": "yuni",
   "r327:yuni": {
@@ -1933,8 +1933,8 @@
   },
   "r338:__tongue__": "jimjam",
   "r338:jimjam": {
-    "gloss": "Mūṅkil (bamboo) + ōṭai (stream)",
-    "name": "Mūṅkil-ōṭai"
+    "gloss": "Mūngkil (bamboo) + ōtai (stream)",
+    "name": "Mūngkil-ōtai"
   },
   "r339:__tongue__": "izani",
   "r339:izani": {
@@ -1953,13 +1953,13 @@
   },
   "r342:__tongue__": "jimjam",
   "r342:jimjam": {
-    "gloss": "Vēka (swift) + ōṭai (stream)",
-    "name": "Vēka-ōṭai"
+    "gloss": "Vēka (swift) + ōtai (stream)",
+    "name": "Vēka-ōtai"
   },
   "r343:__tongue__": "jimjam",
   "r343:jimjam": {
-    "gloss": "Veḷḷi (silver) + ōṭai (stream)",
-    "name": "Veḷḷi-ōṭai"
+    "gloss": "Vellhi (silver) + ōtai (stream)",
+    "name": "Vellhi-ōtai"
   },
   "r344:__tongue__": "republic",
   "r344:republic": {
@@ -2027,8 +2027,8 @@
   },
   "r356:__tongue__": "jimjam",
   "r356:jimjam": {
-    "gloss": "Mēkam (monsoon-cloud) + ōṭai (stream)",
-    "name": "Mēkam-ōṭai"
+    "gloss": "Mēkam (monsoon-cloud) + ōtai (stream)",
+    "name": "Mēkam-ōtai"
   },
   "r357:__tongue__": "farside",
   "r357:farside": {
@@ -2056,8 +2056,8 @@
     "name": "Bruk Sola"
   },
   "r361:riders": {
-    "gloss": "Dził (whaleback-ridge) + Buruuk (stream)",
-    "name": "Dził Buruuk"
+    "gloss": "Dzilh (whaleback-ridge) + Buruuk (stream)",
+    "name": "Dzilh Buruuk"
   },
   "r362:__tongue__": "riders",
   "r362:izani": {
@@ -2083,8 +2083,8 @@
     "name": "Bruk geit"
   },
   "r364:riders": {
-    "gloss": "Łizhin (black-water) + Buruuk (stream)",
-    "name": "Łizhin Buruuk"
+    "gloss": "Lhizhin (black-water) + Buruuk (stream)",
+    "name": "Lhizhin Buruuk"
   },
   "r365:__tongue__": "riders",
   "r365:izani": {
@@ -2125,8 +2125,8 @@
   },
   "r370:__tongue__": "dasri",
   "r370:dasri": {
-    "gloss": "al-Naḥās (copper-stain) + al-Bīruk (stream)",
-    "name": "al-Bīruk al-Naḥās"
+    "gloss": "al-Nahās (copper-stain) + al-Bīruk (stream)",
+    "name": "al-Bīruk al-Nahās"
   },
   "r371:__tongue__": "dasri",
   "r371:dasri": {
@@ -2200,8 +2200,8 @@
   },
   "r385:__tongue__": "riders",
   "r385:izani": {
-    "gloss": "Loña (long) + Bruk (stream)",
-    "name": "Bruk Loña"
+    "gloss": "Lonya (long) + Bruk (stream)",
+    "name": "Bruk Lonya"
   },
   "r385:riders": {
     "gloss": "Tó (spring-water) + Buruuk (stream)",
@@ -2224,8 +2224,8 @@
   },
   "r390:__tongue__": "tabist",
   "r390:tabist": {
-    "gloss": "Nḥs (copper-brine) + Brk (stream)",
-    "name": "Brk Nḥs"
+    "gloss": "Nhs (copper-brine) + Brk (stream)",
+    "name": "Brk Nhs"
   },
   "r391:__tongue__": "dalab",
   "r391:dalab": {
@@ -2388,8 +2388,8 @@
   },
   "r418:__tongue__": "xanadui",
   "r418:xanadui": {
-    "gloss": "Satõ (stone) + Ḍrāi (wadi)",
-    "name": "Satõ Ḍrāi"
+    "gloss": "Satõ (stone) + Drāi (wadi)",
+    "name": "Satõ Drāi"
   },
   "r419:__tongue__": "hum",
   "r419:hum": {
@@ -2473,8 +2473,8 @@
   },
   "r436:__tongue__": "izani",
   "r436:izani": {
-    "gloss": "Loña (long) + Guli (wadi)",
-    "name": "Guli Loña"
+    "gloss": "Lonya (long) + Guli (wadi)",
+    "name": "Guli Lonya"
   },
   "r437:__tongue__": "izani",
   "r437:izani": {
@@ -2503,8 +2503,8 @@
   },
   "r442:__tongue__": "xanadui",
   "r442:xanadui": {
-    "gloss": "Solṭ (salt) + Siṭrīm (stream)",
-    "name": "Solṭ Siṭrīm"
+    "gloss": "Solt (salt) + Sitrīm (stream)",
+    "name": "Solt Sitrīm"
   },
   "r443:__tongue__": "hum",
   "r443:hum": {
@@ -2628,8 +2628,8 @@
   },
   "r467:__tongue__": "dasri",
   "r467:dasri": {
-    "gloss": "al-Gharb (west) + al-Rīḥ (simoom-wind) + Wādī (wadi)",
-    "name": "Wādī al-Rīḥ al-Gharb"
+    "gloss": "al-Gharb (west) + al-Rīh (simoom-wind) + Wādī (wadi)",
+    "name": "Wādī al-Rīh al-Gharb"
   },
   "r468:__tongue__": "argot",
   "r468:argot": {
@@ -2638,8 +2638,8 @@
   },
   "r469:__tongue__": "xanadui",
   "r469:xanadui": {
-    "gloss": "Sanõ (snow) + Ḍrāi (wadi)",
-    "name": "Sanõ Ḍrāi"
+    "gloss": "Sanõ (snow) + Drāi (wadi)",
+    "name": "Sanõ Drāi"
   },
   "r470:__tongue__": "yuni",
   "r470:yuni": {
@@ -2648,8 +2648,8 @@
   },
   "r472:__tongue__": "argot",
   "r472:argot": {
-    "gloss": "bretša (breach-coulee) + Guli (wadi)",
-    "name": "bretša Guli"
+    "gloss": "bretsha (breach-coulee) + Guli (wadi)",
+    "name": "bretsha Guli"
   },
   "r473:__tongue__": "yuni",
   "r473:yuni": {
@@ -2723,8 +2723,8 @@
   },
   "r488:__tongue__": "xanadui",
   "r488:xanadui": {
-    "gloss": "Sakāi (sky) + Ḍrāi (wadi)",
-    "name": "Sakāi Ḍrāi"
+    "gloss": "Sakāi (sky) + Drāi (wadi)",
+    "name": "Sakāi Drāi"
   },
   "r489:__tongue__": "hum",
   "r489:hum": {
@@ -2743,8 +2743,8 @@
   },
   "r492:__tongue__": "xanadui",
   "r492:xanadui": {
-    "gloss": "Bhon (bone) + Ḍrāi (wadi)",
-    "name": "Bhon Ḍrāi"
+    "gloss": "Bhon (bone) + Drāi (wadi)",
+    "name": "Bhon Drāi"
   },
   "r493:__tongue__": "argot",
   "r493:argot": {
@@ -2757,13 +2757,13 @@
     "name": "Wādī al-Nar"
   },
   "r494:tabist": {
-    "gloss": "Ḏhb (ochre-gold) + Gl (wadi)",
-    "name": "Gl Ḏhb"
+    "gloss": "Dhhb (ochre-gold) + Gl (wadi)",
+    "name": "Gl Dhhb"
   },
   "r495:__tongue__": "dasri",
   "r495:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Ṣakhr (sandstone-mesa) + Wādī (wadi)",
-    "name": "Wādī al-Ṣakhr al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Sakhr (sandstone-mesa) + Wādī (wadi)",
+    "name": "Wādī al-Sakhr al-Saghīr"
   },
   "r496:__tongue__": "scyvoi",
   "r496:scyvoi": {
@@ -2807,8 +2807,8 @@
   },
   "r504:__tongue__": "dasri",
   "r504:dasri": {
-    "gloss": "al-Qaṣr (butte-fortress) + Wādī (wadi)",
-    "name": "Wādī al-Qaṣr"
+    "gloss": "al-Qasr (butte-fortress) + Wādī (wadi)",
+    "name": "Wādī al-Qasr"
   },
   "r505:__tongue__": "yuni",
   "r505:yuni": {
@@ -2822,17 +2822,17 @@
   },
   "r507:__tongue__": "tabist",
   "r507:dasri": {
-    "gloss": "al-Ḥajar (black-basalt) + Wādī (wadi)",
-    "name": "Wādī al-Ḥajar"
+    "gloss": "al-Hajar (black-basalt) + Wādī (wadi)",
+    "name": "Wādī al-Hajar"
   },
   "r507:tabist": {
-    "gloss": "Šms (sun-furnace) + Gl (wadi)",
-    "name": "Gl Šms"
+    "gloss": "Shms (sun-furnace) + Gl (wadi)",
+    "name": "Gl Shms"
   },
   "r508:__tongue__": "dasri",
   "r508:dasri": {
-    "gloss": "al-Milḥ (salt-crust) + Wādī (wadi)",
-    "name": "Wādī al-Milḥ"
+    "gloss": "al-Milh (salt-crust) + Wādī (wadi)",
+    "name": "Wādī al-Milh"
   },
   "r509:__tongue__": "scyvoi",
   "r509:scyvoi": {
@@ -2841,8 +2841,8 @@
   },
   "r510:__tongue__": "tabist",
   "r510:tabist": {
-    "gloss": "Ḥdd (iron-oxide) + Gl (wadi)",
-    "name": "Gl Ḥdd"
+    "gloss": "Hdd (iron-oxide) + Gl (wadi)",
+    "name": "Gl Hdd"
   },
   "r511:__tongue__": "hum",
   "r511:hum": {
@@ -2895,8 +2895,8 @@
   },
   "r521:__tongue__": "xanadui",
   "r521:xanadui": {
-    "gloss": "Sã (sun) + Ḍrāi (wadi)",
-    "name": "Sã Ḍrāi"
+    "gloss": "Sã (sun) + Drāi (wadi)",
+    "name": "Sã Drāi"
   },
   "r522:__tongue__": "argot",
   "r522:argot": {
@@ -2915,8 +2915,8 @@
   },
   "r525:__tongue__": "dasri",
   "r525:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Shams (sun-scorch) + Wādī (wadi)",
-    "name": "Wādī al-Shams al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Shams (sun-scorch) + Wādī (wadi)",
+    "name": "Wādī al-Shams al-Saghīr"
   },
   "r526:__tongue__": "hum",
   "r526:hum": {
@@ -2935,8 +2935,8 @@
   },
   "r529:__tongue__": "dasri",
   "r529:dasri": {
-    "gloss": "al-Taḥt (lower) + al-Jabal (escarpment) + Wādī (wadi)",
-    "name": "Wādī al-Jabal al-Taḥt"
+    "gloss": "al-Taht (lower) + al-Jabal (escarpment) + Wādī (wadi)",
+    "name": "Wādī al-Jabal al-Taht"
   },
   "r530:__tongue__": "screamer",
   "r530:screamer": {
@@ -2950,8 +2950,8 @@
   },
   "r532:__tongue__": "xanadui",
   "r532:xanadui": {
-    "gloss": "Silwā (silver) + Ḍrāi (wadi)",
-    "name": "Silwā Ḍrāi"
+    "gloss": "Silwā (silver) + Drāi (wadi)",
+    "name": "Silwā Drāi"
   },
   "r533:__tongue__": "hum",
   "r533:hum": {
@@ -3019,8 +3019,8 @@
   },
   "r545:__tongue__": "dasri",
   "r545:dasri": {
-    "gloss": "al-Gharb (west) + al-Naḥās (copper-stain) + Wādī (wadi)",
-    "name": "Wādī al-Naḥās al-Gharb"
+    "gloss": "al-Gharb (west) + al-Nahās (copper-stain) + Wādī (wadi)",
+    "name": "Wādī al-Nahās al-Gharb"
   },
   "r546:__tongue__": "yuni",
   "r546:yuni": {
@@ -3084,13 +3084,13 @@
   },
   "r559:__tongue__": "xanadui",
   "r559:xanadui": {
-    "gloss": "Mũ (moon) + Ḍrāi (wadi)",
-    "name": "Mũ Ḍrāi"
+    "gloss": "Mũ (moon) + Drāi (wadi)",
+    "name": "Mũ Drāi"
   },
   "r560:__tongue__": "dasri",
   "r560:dasri": {
-    "gloss": "al-Kabīr (great) + al-Rīḥ (simoom-wind) + Wādī (wadi)",
-    "name": "Wādī al-Rīḥ al-Kabīr"
+    "gloss": "al-Kabīr (great) + al-Rīh (simoom-wind) + Wādī (wadi)",
+    "name": "Wādī al-Rīh al-Kabīr"
   },
   "r561:__tongue__": "screamer",
   "r561:screamer": {
@@ -3139,8 +3139,8 @@
   },
   "r570:__tongue__": "xanadui",
   "r570:xanadui": {
-    "gloss": "Balāk (black) + Ḍrāi (wadi)",
-    "name": "Balāk Ḍrāi"
+    "gloss": "Balāk (black) + Drāi (wadi)",
+    "name": "Balāk Drāi"
   },
   "r571:__tongue__": "hum",
   "r571:hum": {
@@ -3184,8 +3184,8 @@
   },
   "r579:__tongue__": "tabist",
   "r579:tabist": {
-    "gloss": "Fḍḍ (silver-sylvite) + Gl (wadi)",
-    "name": "Gl Fḍḍ"
+    "gloss": "Fdd (silver-sylvite) + Gl (wadi)",
+    "name": "Gl Fdd"
   },
   "r579:yuni": {
     "gloss": "Likl (little) + Stoun (Stone) + Guli (wadi)",
@@ -3208,8 +3208,8 @@
   },
   "r583:__tongue__": "dasri",
   "r583:dasri": {
-    "gloss": "al-Taḥt (lower) + al-Nar (ember) + Wādī (wadi)",
-    "name": "Wādī al-Nar al-Taḥt"
+    "gloss": "al-Taht (lower) + al-Nar (ember) + Wādī (wadi)",
+    "name": "Wādī al-Nar al-Taht"
   },
   "r584:__tongue__": "screamer",
   "r584:screamer": {
@@ -3218,8 +3218,8 @@
   },
   "r585:__tongue__": "xanadui",
   "r585:xanadui": {
-    "gloss": "Sekriḍ (sacred) + Ḍrāi (wadi)",
-    "name": "Sekriḍ Ḍrāi"
+    "gloss": "Sekrid (sacred) + Drāi (wadi)",
+    "name": "Sekrid Drāi"
   },
   "r586:__tongue__": "tungang",
   "r586:tungang": {
@@ -3248,8 +3248,8 @@
   },
   "r591:__tongue__": "dasri",
   "r591:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Ghubār (dust-plume) + Wādī (wadi)",
-    "name": "Wādī al-Ghubār al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Ghubār (dust-plume) + Wādī (wadi)",
+    "name": "Wādī al-Ghubār al-Saghīr"
   },
   "r592:__tongue__": "khaay",
   "r592:khaay": {
@@ -3328,8 +3328,8 @@
   },
   "r607:__tongue__": "dasri",
   "r607:dasri": {
-    "gloss": "al-Naḥās (copper-stain) + Wādī (wadi)",
-    "name": "Wādī al-Naḥās"
+    "gloss": "al-Nahās (copper-stain) + Wādī (wadi)",
+    "name": "Wādī al-Nahās"
   },
   "r608:__tongue__": "izani",
   "r608:izani": {
@@ -3358,8 +3358,8 @@
   },
   "r613:__tongue__": "xanadui",
   "r613:xanadui": {
-    "gloss": "Girīn (green) + Ḍrāi (wadi)",
-    "name": "Girīn Ḍrāi"
+    "gloss": "Girīn (green) + Drāi (wadi)",
+    "name": "Girīn Drāi"
   },
   "r614:__tongue__": "izani",
   "r614:izani": {
@@ -3373,8 +3373,8 @@
   },
   "r616:__tongue__": "xanadui",
   "r616:xanadui": {
-    "gloss": "Ḍhom (dome) + Ḍrāi (wadi)",
-    "name": "Ḍhom Ḍrāi"
+    "gloss": "Dhom (dome) + Drāi (wadi)",
+    "name": "Dhom Drāi"
   },
   "r617:__tongue__": "dasri",
   "r617:dasri": {
@@ -3493,8 +3493,8 @@
   },
   "r640:__tongue__": "xanadui",
   "r640:xanadui": {
-    "gloss": "Wĩḍ (wind) + Ḍrāi (wadi)",
-    "name": "Wĩḍ Ḍrāi"
+    "gloss": "Wĩd (wind) + Drāi (wadi)",
+    "name": "Wĩd Drāi"
   },
   "r641:__tongue__": "yuni",
   "r641:yuni": {
@@ -3518,8 +3518,8 @@
   },
   "r645:__tongue__": "dasri",
   "r645:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Zulāl (cool-oasis) + Wādī (wadi)",
-    "name": "Wādī al-Zulāl al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Zulāl (cool-oasis) + Wādī (wadi)",
+    "name": "Wādī al-Zulāl al-Saghīr"
   },
   "r646:__tongue__": "vothic",
   "r646:vothic": {
@@ -3538,8 +3538,8 @@
   },
   "r649:__tongue__": "xanadui",
   "r649:xanadui": {
-    "gloss": "Solṭ (salt) + Ḍrāi (wadi)",
-    "name": "Solṭ Ḍrāi"
+    "gloss": "Solt (salt) + Drāi (wadi)",
+    "name": "Solt Drāi"
   },
   "r650:__tongue__": "vothic",
   "r650:vothic": {
@@ -3652,8 +3652,8 @@
   },
   "r671:__tongue__": "xanadui",
   "r671:xanadui": {
-    "gloss": "Ghol (gold) + Ḍrāi (wadi)",
-    "name": "Ghol Ḍrāi"
+    "gloss": "Ghol (gold) + Drāi (wadi)",
+    "name": "Ghol Drāi"
   },
   "r672:__tongue__": "yusar",
   "r672:yusar": {
@@ -3667,18 +3667,18 @@
   },
   "r674:__tongue__": "tabist",
   "r674:tabist": {
-    "gloss": "Ǧbl (horsts) + Gl (wadi)",
-    "name": "Gl Ǧbl"
+    "gloss": "Jbl (horsts) + Gl (wadi)",
+    "name": "Gl Jbl"
   },
   "r675:__tongue__": "dasri",
   "r675:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Milḥ (salt-crust) + Wādī (wadi)",
-    "name": "Wādī al-Milḥ al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Milh (salt-crust) + Wādī (wadi)",
+    "name": "Wādī al-Milh al-Saghīr"
   },
   "r676:__tongue__": "xanadui",
   "r676:xanadui": {
-    "gloss": "Kilāuḍ (cloud) + Ḍrāi (wadi)",
-    "name": "Kilāuḍ Ḍrāi"
+    "gloss": "Kilāud (cloud) + Drāi (wadi)",
+    "name": "Kilāud Drāi"
   },
   "r678:__tongue__": "yuni",
   "r678:yuni": {
@@ -3702,18 +3702,18 @@
   },
   "r682:__tongue__": "xanadui",
   "r682:xanadui": {
-    "gloss": "Sitār (star) + Ḍrāi (wadi)",
-    "name": "Sitār Ḍrāi"
+    "gloss": "Sitār (star) + Drāi (wadi)",
+    "name": "Sitār Drāi"
   },
   "r683:__tongue__": "xanadui",
   "r683:xanadui": {
-    "gloss": "Āis (ice) + Ḍrāi (wadi)",
-    "name": "Āis Ḍrāi"
+    "gloss": "Āis (ice) + Drāi (wadi)",
+    "name": "Āis Drāi"
   },
   "r684:__tongue__": "xanadui",
   "r684:xanadui": {
-    "gloss": "Ḍhīp (deep) + Ḍrāi (wadi)",
-    "name": "Ḍhīp Ḍrāi"
+    "gloss": "Dhīp (deep) + Drāi (wadi)",
+    "name": "Dhīp Drāi"
   },
   "r685:__tongue__": "yuni",
   "r685:yuni": {
@@ -3822,8 +3822,8 @@
   },
   "r708:__tongue__": "dasri",
   "r708:dasri": {
-    "gloss": "al-Ṣakhr (sandstone-mesa) + Wādī (wadi)",
-    "name": "Wādī al-Ṣakhr"
+    "gloss": "al-Sakhr (sandstone-mesa) + Wādī (wadi)",
+    "name": "Wādī al-Sakhr"
   },
   "r709:__tongue__": "eternian",
   "r709:eternian": {
@@ -3837,8 +3837,8 @@
   },
   "r711:__tongue__": "dasri",
   "r711:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Dhahab (gold-dust) + Wādī (wadi)",
-    "name": "Wādī al-Dhahab al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Dhahab (gold-dust) + Wādī (wadi)",
+    "name": "Wādī al-Dhahab al-Saghīr"
   },
   "r712:__tongue__": "dasri",
   "r712:dasri": {
@@ -3847,8 +3847,8 @@
   },
   "r713:__tongue__": "xanadui",
   "r713:xanadui": {
-    "gloss": "Āirã (iron) + Ḍrāi (wadi)",
-    "name": "Āirã Ḍrāi"
+    "gloss": "Āirã (iron) + Drāi (wadi)",
+    "name": "Āirã Drāi"
   },
   "r714:__tongue__": "eternian",
   "r714:eternian": {
@@ -3897,8 +3897,8 @@
   },
   "r723:__tongue__": "republic",
   "r723:republic": {
-    "gloss": "Birč (birch) + Guli (wadi)",
-    "name": "Birč Guli"
+    "gloss": "Birch (birch) + Guli (wadi)",
+    "name": "Birch Guli"
   },
   "r724:__tongue__": "khaay",
   "r724:khaay": {
@@ -3907,8 +3907,8 @@
   },
   "r725:__tongue__": "argot",
   "r725:argot": {
-    "gloss": "Suda (south) + bretša (breach-coulee) + Guli (wadi)",
-    "name": "Suda bretša Guli"
+    "gloss": "Suda (south) + bretsha (breach-coulee) + Guli (wadi)",
+    "name": "Suda bretsha Guli"
   },
   "r726:__tongue__": "tungang",
   "r726:tungang": {
@@ -3971,8 +3971,8 @@
   },
   "r737:__tongue__": "tabist",
   "r737:tabist": {
-    "gloss": "Ḥmm (hot-brine) + Gl (wadi)",
-    "name": "Gl Ḥmm"
+    "gloss": "Hmm (hot-brine) + Gl (wadi)",
+    "name": "Gl Hmm"
   },
   "r737:yuni": {
     "gloss": "Loua (lower) + Mista (Mist) + Guli (wadi)",
@@ -4000,17 +4000,17 @@
   },
   "r742:__tongue__": "jimjam",
   "r742:jimjam": {
-    "gloss": "Veḷḷi (silver) + kāl (wadi)",
-    "name": "Veḷḷi-kāl"
+    "gloss": "Vellhi (silver) + kāl (wadi)",
+    "name": "Vellhi-kāl"
   },
   "r743:__tongue__": "tabist",
   "r743:dasri": {
-    "gloss": "al-Gharb (west) + al-Ṣakhr (sandstone-mesa) + Wādī (wadi)",
-    "name": "Wādī al-Ṣakhr al-Gharb"
+    "gloss": "al-Gharb (west) + al-Sakhr (sandstone-mesa) + Wādī (wadi)",
+    "name": "Wādī al-Sakhr al-Gharb"
   },
   "r743:tabist": {
-    "gloss": "Ḍbb (pressure-haze) + Gl (wadi)",
-    "name": "Gl Ḍbb"
+    "gloss": "Dbb (pressure-haze) + Gl (wadi)",
+    "name": "Gl Dbb"
   },
   "r744:__tongue__": "vothic",
   "r744:vothic": {
@@ -4059,8 +4059,8 @@
   },
   "r753:__tongue__": "xanadui",
   "r753:xanadui": {
-    "gloss": "Barāiṭ (bright) + Ḍrāi (wadi)",
-    "name": "Barāiṭ Ḍrāi"
+    "gloss": "Barāit (bright) + Drāi (wadi)",
+    "name": "Barāit Drāi"
   },
   "r754:__tongue__": "tungang",
   "r754:tungang": {
@@ -4089,8 +4089,8 @@
   },
   "r759:__tongue__": "jimjam",
   "r759:jimjam": {
-    "gloss": "Kuḷir (cool) + kāl (wadi)",
-    "name": "Kuḷir-kāl"
+    "gloss": "Kulhir (cool) + kāl (wadi)",
+    "name": "Kulhir-kāl"
   },
   "r760:__tongue__": "izani",
   "r760:izani": {
@@ -4148,8 +4148,8 @@
   },
   "r770:__tongue__": "xanadui",
   "r770:xanadui": {
-    "gloss": "Kilīā (clear) + Ḍrāi (wadi)",
-    "name": "Kilīā Ḍrāi"
+    "gloss": "Kilīā (clear) + Drāi (wadi)",
+    "name": "Kilīā Drāi"
   },
   "r771:__tongue__": "hum",
   "r771:hum": {
@@ -4158,8 +4158,8 @@
   },
   "r772:__tongue__": "tabist",
   "r772:tabist": {
-    "gloss": "Bḥr (sunken-sea) + Gl (wadi)",
-    "name": "Gl Bḥr"
+    "gloss": "Bhr (sunken-sea) + Gl (wadi)",
+    "name": "Gl Bhr"
   },
   "r773:__tongue__": "tungang",
   "r773:tungang": {
@@ -4168,12 +4168,12 @@
   },
   "r775:__tongue__": "tabist",
   "r775:dasri": {
-    "gloss": "al-Taḥt (lower) + al-Layl (star-night) + Wādī (wadi)",
-    "name": "Wādī al-Layl al-Taḥt"
+    "gloss": "al-Taht (lower) + al-Layl (star-night) + Wādī (wadi)",
+    "name": "Wādī al-Layl al-Taht"
   },
   "r775:tabist": {
-    "gloss": "Ṣḫr (fault-scarp) + Gl (wadi)",
-    "name": "Gl Ṣḫr"
+    "gloss": "Skhr (fault-scarp) + Gl (wadi)",
+    "name": "Gl Skhr"
   },
   "r776:__tongue__": "dalab",
   "r776:dalab": {
@@ -4182,8 +4182,8 @@
   },
   "r777:__tongue__": "dasri",
   "r777:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Sarāb (mirage) + Wādī (wadi)",
-    "name": "Wādī al-Sarāb al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Sarāb (mirage) + Wādī (wadi)",
+    "name": "Wādī al-Sarāb al-Saghīr"
   },
   "r778:__tongue__": "tungang",
   "r778:tungang": {
@@ -4202,8 +4202,8 @@
   },
   "r781:__tongue__": "dasri",
   "r781:dasri": {
-    "gloss": "al-Taḥt (lower) + al-Zulāl (cool-oasis) + Wādī (wadi)",
-    "name": "Wādī al-Zulāl al-Taḥt"
+    "gloss": "al-Taht (lower) + al-Zulāl (cool-oasis) + Wādī (wadi)",
+    "name": "Wādī al-Zulāl al-Taht"
   },
   "r782:__tongue__": "hum",
   "r782:hum": {
@@ -4227,8 +4227,8 @@
   },
   "r786:__tongue__": "xanadui",
   "r786:xanadui": {
-    "gloss": "Jeḍ (jade) + Ḍrāi (wadi)",
-    "name": "Jeḍ Ḍrāi"
+    "gloss": "Jed (jade) + Drāi (wadi)",
+    "name": "Jed Drāi"
   },
   "r787:__tongue__": "scyvoi",
   "r787:izani": {
@@ -4256,8 +4256,8 @@
   },
   "r791:__tongue__": "dasri",
   "r791:dasri": {
-    "gloss": "al-Gharb (west) + al-Qaṣr (butte-fortress) + Wādī (wadi)",
-    "name": "Wādī al-Qaṣr al-Gharb"
+    "gloss": "al-Gharb (west) + al-Qasr (butte-fortress) + Wādī (wadi)",
+    "name": "Wādī al-Qasr al-Gharb"
   },
   "r792:__tongue__": "vothic",
   "r792:vothic": {
@@ -4276,8 +4276,8 @@
   },
   "r795:__tongue__": "dasri",
   "r795:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Kawkab (falling-star) + Wādī (wadi)",
-    "name": "Wādī al-Kawkab al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Kawkab (falling-star) + Wādī (wadi)",
+    "name": "Wādī al-Kawkab al-Saghīr"
   },
   "r796:__tongue__": "yusar",
   "r796:yusar": {
@@ -4310,8 +4310,8 @@
   },
   "r801:__tongue__": "tabist",
   "r801:tabist": {
-    "gloss": "Nḥs (copper-brine) + Gl (wadi)",
-    "name": "Gl Nḥs"
+    "gloss": "Nhs (copper-brine) + Gl (wadi)",
+    "name": "Gl Nhs"
   },
   "r802:__tongue__": "heiland",
   "r802:heiland": {
@@ -4325,8 +4325,8 @@
   },
   "r804:__tongue__": "xanadui",
   "r804:xanadui": {
-    "gloss": "Wāiṭ (white) + Ḍrāi (wadi)",
-    "name": "Wāiṭ Ḍrāi"
+    "gloss": "Wāit (white) + Drāi (wadi)",
+    "name": "Wāit Drāi"
   },
   "r805:__tongue__": "dasri",
   "r805:dasri": {
@@ -4340,8 +4340,8 @@
   },
   "r807:__tongue__": "dasri",
   "r807:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Naḥās (copper-stain) + Wādī (wadi)",
-    "name": "Wādī al-Naḥās al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Nahās (copper-stain) + Wādī (wadi)",
+    "name": "Wādī al-Nahās al-Saghīr"
   },
   "r808:__tongue__": "dasri",
   "r808:dasri": {
@@ -4365,13 +4365,13 @@
   },
   "r812:__tongue__": "dasri",
   "r812:dasri": {
-    "gloss": "al-Kabīr (great) + al-Qaṣr (butte-fortress) + Wādī (wadi)",
-    "name": "Wādī al-Qaṣr al-Kabīr"
+    "gloss": "al-Kabīr (great) + al-Qasr (butte-fortress) + Wādī (wadi)",
+    "name": "Wādī al-Qasr al-Kabīr"
   },
   "r813:__tongue__": "tabist",
   "r813:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Salsal (dry-clay) + Wādī (wadi)",
-    "name": "Wādī al-Salsal al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Salsal (dry-clay) + Wādī (wadi)",
+    "name": "Wādī al-Salsal al-Saghīr"
   },
   "r813:tabist": {
     "gloss": "Rml (gypsum-sand) + Gl (wadi)",
@@ -4429,8 +4429,8 @@
   },
   "r824:__tongue__": "dasri",
   "r824:dasri": {
-    "gloss": "al-Rīḥ (simoom-wind) + Wādī (wadi)",
-    "name": "Wādī al-Rīḥ"
+    "gloss": "al-Rīh (simoom-wind) + Wādī (wadi)",
+    "name": "Wādī al-Rīh"
   },
   "r825:__tongue__": "yuni",
   "r825:yuni": {
@@ -4464,13 +4464,13 @@
   },
   "r831:__tongue__": "dasri",
   "r831:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Ḥajar (black-basalt) + Wādī (wadi)",
-    "name": "Wādī al-Ḥajar al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Hajar (black-basalt) + Wādī (wadi)",
+    "name": "Wādī al-Hajar al-Saghīr"
   },
   "r832:__tongue__": "dasri",
   "r832:dasri": {
-    "gloss": "al-Sharq (east) + al-Rīḥ (simoom-wind) + Wādī (wadi)",
-    "name": "Wādī al-Rīḥ al-Sharq"
+    "gloss": "al-Sharq (east) + al-Rīh (simoom-wind) + Wādī (wadi)",
+    "name": "Wādī al-Rīh al-Sharq"
   },
   "r833:__tongue__": "hum",
   "r833:hum": {
@@ -4489,13 +4489,13 @@
   },
   "r836:__tongue__": "xanadui",
   "r836:xanadui": {
-    "gloss": "Reḍ (red) + Ḍrāi (wadi)",
-    "name": "Reḍ Ḍrāi"
+    "gloss": "Red (red) + Drāi (wadi)",
+    "name": "Red Drāi"
   },
   "r837:__tongue__": "xanadui",
   "r837:xanadui": {
-    "gloss": "Keb (cave) + Ḍrāi (wadi)",
-    "name": "Keb Ḍrāi"
+    "gloss": "Keb (cave) + Drāi (wadi)",
+    "name": "Keb Drāi"
   },
   "r838:__tongue__": "hum",
   "r838:hum": {
@@ -4524,8 +4524,8 @@
   },
   "r843:__tongue__": "dasri",
   "r843:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Layl (star-night) + Wādī (wadi)",
-    "name": "Wādī al-Layl al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Layl (star-night) + Wādī (wadi)",
+    "name": "Wādī al-Layl al-Saghīr"
   },
   "r844:__tongue__": "yuni",
   "r844:yuni": {
@@ -4614,8 +4614,8 @@
   },
   "r861:__tongue__": "tabist",
   "r861:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Bālm (date-palm) + Wādī (wadi)",
-    "name": "Wādī al-Bālm al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Bālm (date-palm) + Wādī (wadi)",
+    "name": "Wādī al-Bālm al-Saghīr"
   },
   "r861:tabist": {
     "gloss": "Kbrt (sulfur) + Gl (wadi)",
@@ -4676,8 +4676,8 @@
   },
   "r871:__tongue__": "tabist",
   "r871:tabist": {
-    "gloss": "Ǧbl (horsts) + Brk (stream)",
-    "name": "Brk Ǧbl"
+    "gloss": "Jbl (horsts) + Brk (stream)",
+    "name": "Brk Jbl"
   },
   "r872:__tongue__": "khaay",
   "r872:khaay": {
@@ -4716,13 +4716,13 @@
   },
   "r879:__tongue__": "dasri",
   "r879:dasri": {
-    "gloss": "al-Ṣaghīr (little) + al-Rīḥ (simoom-wind) + Wādī (wadi)",
-    "name": "Wādī al-Rīḥ al-Ṣaghīr"
+    "gloss": "al-Saghīr (little) + al-Rīh (simoom-wind) + Wādī (wadi)",
+    "name": "Wādī al-Rīh al-Saghīr"
   },
   "r880:__tongue__": "dasri",
   "r880:dasri": {
-    "gloss": "al-Sharq (east) + al-Qaṣr (butte-fortress) + Wādī (wadi)",
-    "name": "Wādī al-Qaṣr al-Sharq"
+    "gloss": "al-Sharq (east) + al-Qasr (butte-fortress) + Wādī (wadi)",
+    "name": "Wādī al-Qasr al-Sharq"
   },
   "r_fb_central:__tongue__": "tungang",
   "r_fb_central:tungang": {
@@ -4741,8 +4741,8 @@
   },
   "r_gh_spillway:__tongue__": "xanadui",
   "r_gh_spillway:xanadui": {
-    "gloss": "Āirã (iron) + Siṭrīm (stream)",
-    "name": "Āirã Siṭrīm"
+    "gloss": "Āirã (iron) + Sitrīm (stream)",
+    "name": "Āirã Sitrīm"
   },
   "r_hr_jokulhlaup:__tongue__": "tungang",
   "r_hr_jokulhlaup:tungang": {

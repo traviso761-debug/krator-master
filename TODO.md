@@ -283,23 +283,6 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
   were rebuilt and GPU-verified in Stage 8, so they went into `tools/check_assembly_baseline.json`. Fix: each build lists
   `CORE_BIOME = buildlib.CORE_BIOME_MIN + [...]`, rebuild, verify, then `check_assembly.py --write-baseline` (the 206 keys go).
 
-- **core/hamlet's wood words: the biome expansion's new `harvest.wood` phrases** (2026-12-02, Stage 8 Phase F; `node
-  core/hamlet/test-hamlet.js` fails "every biome species' harvest.wood parses"). The six-biome expansion (031c5472d) and the
-  godstep, loom-chasms, neouterwall, slabfields and seouterwall species bring about 40 phrases no rule in
-  `KHAMLET.WOOD_RULES` (`core/hamlet/10-hamlet-wood.js`) takes: kindling, seasoning, chinking, packing (moss), caulking
-  (felt), lashings, soda-ash, potash and alchemical flux, pigment, soap, leather, planking, sponge, spores, smudge, wound
-  dressing, wash, marker and ore indicator, scouring bundles, lamp wicks. Add words to the table (kindling to `fuel`;
-  planking to `timber`; chinking, packing, caulking, lashing, wick and sponge to `fibre`; ash, flux, pigment, soap, leather and
-  spores to `craft`; seasoning, smudge, dressing, wash, marker and indicator to `other`), then rerun the lister (every phrase
-  must be taken). Not done in Stage 8: the fragment reaches 46 build commands and 609 pages, after the GPU verify.
-
-- **core/biome's sward: an empty tile ends its ring** (2026-11-29, found piloting core/groundcover on Roketstad):
-  `BIO._swardUpdate` (`core/biome/30-core-foliage.js`) fills each ring's buffer tile by tile, nearest first, and
-  `const k=Math.min(c.n,L.cap-n);if(k<=0)break;` stops at the first tile with no grass as if the buffer were full. In
-  open country no tile is empty; in a town the footprints make many, so every ring past the nearest empty tile went
-  bare (Roketstad: 14 tiles drawn of 219). The fix is `if(k<=0){if(n>=L.cap)break;continue;}` (pixel-identical where no
-  tile is empty). Until it rides along, `core/groundcover/50-gcover-host.js` (`wrapTiles`) gives an empty tile one
-  zero-size placeholder far off the map; delete `wrapTiles` and its call when the core line is fixed.
 - **`core/names`: what the typed spellings left** (the names session's records and replacements are merged and rebuilt,
   2026-12-04). Not yet typed: the scale model's names (`tools/scale-model`, held for the map-edit session) and the letters no
   record maps (a proposal is with the owner). Held out of the apply on purpose: xs01's data and audio. `node core/names/audit.js

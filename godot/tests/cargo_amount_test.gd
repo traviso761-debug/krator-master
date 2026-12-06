@@ -20,10 +20,11 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 func _initialize() -> void:
 	cat = KratorItemCatalog.shared()
 	# 1. the rules: the wave's stacks and store are read, their parts built; anything else is parcels
-	for g: String in ["copper", "tin", "brick", "timber", "peat", "ship-timber"]:
+	for g: String in ["copper", "tin", "brick", "timber", "peat", "ship-timber", "sugar", "cheese", "ancient-alloys"]:
 		ok("%s is drawn as a stack" % g, cat.cargo_mode(g) == "stack", cat.cargo_mode(g))
-	ok("coal is drawn as a store (bin and heap)", cat.cargo_mode("coal") == "storage", cat.cargo_mode("coal"))
-	for g: String in ["cookingoil", "petroleum", "gunpowder", "sugar", "no_such_good"]:
+	for g: String in ["coal", "scrapgoods"]:
+		ok("%s is drawn as a store (bin and heap)" % g, cat.cargo_mode(g) == "storage", cat.cargo_mode(g))
+	for g: String in ["cookingoil", "petroleum", "gunpowder", "whiskey", "firearms", "no_such_good"]:
 		ok("%s is drawn as parcels" % g, cat.cargo_mode(g) == "parcels", cat.cargo_mode(g))
 	ok("NEG a stack rule whose parts are not built falls back to parcels",
 		not KratorItemCatalog._cargo_parts_built({"mode": "stack", "pieces": ["no_such_piece"], "slots": [[0, 0, 0, 0, 0]]}))

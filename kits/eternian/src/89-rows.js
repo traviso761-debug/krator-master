@@ -12,7 +12,7 @@ const FAMILIES=[
  {name:'The machine layer (P4)',keys:['et_clock','et_tube_station','et_tube_pipe','et_talking_head','et_relic_hall']},
  {name:'The ancestors (P4)',keys:['et_ancestor_gallery','et_shrine_niche','et_withdrawal_house','et_mask_house','et_historians_house']},
  {name:'Dwellings - hexagonal (P6)',keys:['et_hex_hut','et_hex_house','et_hex_villa']},
- {name:'The works (P6)',keys:['et_kiln','et_tile_works','et_porcelain','et_paper_mill','et_printer']},
+ {name:'The works (P6)',keys:['et_kiln','et_tile_works','et_porcelain','et_paper_mill','et_printer','et_lacquer_works']},
  {name:'The shop trades (P6), street and hexagonal',keys:[{key:'et_bakehouse',o:{v:0}},{key:'et_bakehouse',o:{v:1}},{key:'et_weaver',o:{v:0}},{key:'et_weaver',o:{v:1}},{key:'et_brewhouse',o:{v:0}},{key:'et_brewhouse',o:{v:1}},{key:'et_smithy',o:{v:0}},{key:'et_smithy',o:{v:1}},{key:'et_shophouse',o:{v:0}},{key:'et_shophouse',o:{v:1}}]},
  {name:'Hospitality and stores (P6)',keys:['et_tea_house',{key:'et_inn',o:{v:0}},{key:'et_inn',o:{v:1}},'et_healer','et_market_hall','et_granary','et_warehouse','et_mushroom_cellar','et_tannery','et_butcher']},
  {name:'The land (P6)',keys:['et_farmstead','et_paddy','et_tea_garden','et_mine','et_quarry','et_stock_pens']},

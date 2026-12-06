@@ -635,7 +635,7 @@ _band4 = (_w4 > 0.02) & ~gh_m & ~whas & (E >= 4000) & (E < 6000)
 check('the Godthrone walls round Godshearth are dry again (4-6 km band %.0f mm)' % _rain4[_band4].mean(), _rain4[_band4].mean() < 400)
 check('Godshearth keeps its own rain inside the caldera (%.0f mm)' % _rain4[gh_floor].mean(), 700 <= _rain4[gh_floor].mean() <= 950)
 gso4 = next(r for r in D['rivers'] if r['id'] == 'r_gh_spillway')
-check('Āirã Siṭrīm carries about 129 m3/s (%.1f), perennial' % gso4['q_mouth_m3s'], 120 <= gso4['q_mouth_m3s'] <= 135 and gso4['perennial'])
+check('Āirã Sitrīm carries about 129 m3/s (%.1f), perennial' % gso4['q_mouth_m3s'], 120 <= gso4['q_mouth_m3s'] <= 135 and gso4['perennial'])
 # ---- 19. 5.1 edit 7 (edit_517.py, 2026-11-11, re-run 2026-11-16: narrower, in the valley's middle, a long isle in it):
 #          Erewhon's caldera lake, its walls, volcanoes, islands, the Vale and the Alph's new head
 import edit_517 as E517   # noqa: E402
@@ -771,7 +771,7 @@ check('DATA.landforms holds Phēr\'s headland (two island records) and the cove\
       set(lf_p) == {'lf_pher_headland', 'lf_pher_headland_tip', 'lf_pher_east_point'}
       and all(l_['water_m'] == -520.0 and l_['crest_m'] > -520.0 for l_ in lf_p.values()))
 sw = next((r_ for r_ in D['rivers'] if r_['id'] == 'r_pher_swit'), None)
-check('the Swīṭ Siṭrīm runs downhill from the scarp\'s foot to the lake at Phēr\'s cove (%s)' % (sw and sw['px'][-1]),
+check('the Swīt Sitrīm runs downhill from the scarp\'s foot to the lake at Phēr\'s cove (%s)' % (sw and sw['px'][-1]),
       sw is not None and sw['perennial'] and sw['to'].get('lake_m') == -520
       and all(sw['bed_m'][i_ + 1] < sw['bed_m'][i_] for i_ in range(len(sw['bed_m']) - 1))
       and abs(sw['px'][-1][0] - 843) < 1.5 and abs(sw['px'][-1][1] - (_phy + 0.5)) < 1.0
@@ -1210,17 +1210,17 @@ if D.get('edit_546'):
           % (_abd, float(_abx.max()) + 520.0, 832 + _abi, 1492 + _abj),
           _ab is not None and 15.0 <= _abd <= 19.5 and (832 + _abi, 1492 + _abj) == (840, 1498)
           and 2900.0 <= float(_abx.max()) + 520.0 <= 3050.0 and not bool(whas[1498, 840]))
-    # Grēṭ-Āil's seats (settlements/azure-dream targets) outside the cone's foot: each cell as low as the isle was
+    # Grēt-Āil's seats (settlements/azure-dream targets) outside the cone's foot: each cell as low as the isle was
     _seats46 = {'cove head': (845, 1502), 'summit station': (845, 1500), 'west end': (835, 1498), 'north shore': (851, 1499)}
-    check('5.1e46 Grēṭ-Āil\'s seats keep their ground: %s' % ', '.join('%s %.0f m' % (k_, E[y_, x_]) for k_, (x_, y_) in _seats46.items()),
+    check('5.1e46 Grēt-Āil\'s seats keep their ground: %s' % ', '.join('%s %.0f m' % (k_, E[y_, x_]) for k_, (x_, y_) in _seats46.items()),
           all(not bool(whas[y_, x_]) and float(E[y_, x_]) < -150.0 for x_, y_ in _seats46.values()) and bool(whas[1504, 845]))
-# ---- 37. 5.1 edit 47 (records): Grēṭ-Āil's pin at its seat; the west watch fort inside the Sultanate and the lake-shore region
+# ---- 37. 5.1 edit 47 (records): Grēt-Āil's pin at its seat; the west watch fort inside the Sultanate and the lake-shore region
 _src47 = open(os.path.join(TOOL, 'model', 'src', '60-settlements.js'), encoding='utf-8').read()
 if "'5.1e47':" in _src47:
     import json, math   # noqa: E402
     from matplotlib.path import Path as _Path47   # noqa: E402
     _g47 = next((s_ for s_ in P.settlements() if s_['id'] == 'sgretail0001'), None)
-    check('5.1e47 Grēṭ-Āil pinned at its seat, the cove head 845.075,1502.493, on the isle\'s dry south shore (%.0f m)'
+    check('5.1e47 Grēt-Āil pinned at its seat, the cove head 845.075,1502.493, on the isle\'s dry south shore (%.0f m)'
           % E[1502, 845], _g47 is not None and (_g47['px'], _g47['py']) == (845.075, 1502.493) and not bool(whas[1502, 845])
           and "'5.1e47':" in _src47)
     _pg47 = _Path47(next(r_ for r_ in P.regions() if r_['id'] == 'rmufcgvtxatfx')['points'])
@@ -1258,7 +1258,7 @@ if D.get('edit_549'):
     _B49 = (826, 866, 1486, 1512)
     _ab49 = next((l_ for l_ in D['landforms']['landforms'] if l_['id'] == 'lf_abora'), {})
     _SEATS49 = {  # the 2 x 2 cells under each seat, as they stood before the edit (edit_549_abora_ridges.report.json "seats")
-        'Grēṭ-Āil (its pin)': (845.075, 1502.493, (-318, -277, -626, -466)),
+        'Grēt-Āil (its pin)': (845.075, 1502.493, (-318, -277, -626, -466)),
         'the summit station': (844.545, 1499.98, (-231, -235, -225, -222)),
         'the west-end village': (834.72, 1498.14, (-559, -422, -642, -604)),
         'the north-shore village': (851.48, 1499.2, (-473, -602, -296, -320)),
@@ -1278,7 +1278,7 @@ if D.get('edit_549'):
     def _pin49(E_, W_, S_):
         g_ = S_.get('sgretail0001')
         return (g_ is not None and (g_['px'], g_['py']) == (845.075, 1502.493) and not bool(W_[1502, 845])
-                and all(abs(float(E_[c_]) - h_) <= 1.0 for c_, h_ in zip(_cells49(845.075, 1502.493), _SEATS49['Grēṭ-Āil (its pin)'][2])))
+                and all(abs(float(E_[c_]) - h_) <= 1.0 for c_, h_ in zip(_cells49(845.075, 1502.493), _SEATS49['Grēt-Āil (its pin)'][2])))
 
     def _shore49(E_, W_, S_):
         w_ = np.ascontiguousarray(W_[_B49[2]:_B49[3], _B49[0]:_B49[1]])
@@ -1313,7 +1313,7 @@ if D.get('edit_549'):
         'seats': lambda E_, W_, S_: (E_.__setitem__((1499, 851), E_[1499, 851] + 30.0), (E_, W_, S_))[1]}
     for _n49, _f49, _say49 in (
             ('summit', _summit49, 'the summit unchanged: 840,1498 at %.0f m, the top of its ground' % float(E[1498, 840])),
-            ('pin', _pin49, 'Grēṭ-Āil\'s pin at 845.075,1502.493 and the four cells under it unchanged'),
+            ('pin', _pin49, 'Grēt-Āil\'s pin at 845.075,1502.493 and the four cells under it unchanged'),
             ('shore', _shore49, 'the shoreline unchanged cell for cell over 826-866 x 1486-1512 (508 water cells)'),
             ('relief', _relief49, 'the ridge relief: the east spur %.0f m over its gullies (%.0f, %.0f), the east cone %.0f m over the '
                                   'saddle (%.0f)' % (float(E[1499, 842]), float(E[1500, 842]), float(E[1497, 842]),
@@ -1369,7 +1369,7 @@ if D.get('edit_550'):
     for _n50, _f50, _say50 in (
             ('strait', _strait50, 'the strait between Phēr\'s shore and Abora\'s isle 10 km or wider in every column 836-848 (was 6 km at the pinch)'),
             ('pin', _pher50, 'Phēr at 843,1489, dry, the lake two cells south, its four cells the ground it stood on at 843,1491'),
-            ('ensemble', _ensemble50, 'Phēr\'s headland, tip and east point 2 cells north, the Swīṭ Siṭrīm\'s mouth at 842.25,1489.55, its bed downhill and under the ground'),
+            ('ensemble', _ensemble50, 'Phēr\'s headland, tip and east point 2 cells north, the Swīt Sitrīm\'s mouth at 842.25,1489.55, its bed downhill and under the ground'),
             ('isle', _isle50, 'Abora\'s isle and the lake south of row 1494 unchanged (edit 49\'s ground)')):
         check('5.1e50 ' + _say50, _f50(E, whas, _R50))
         _Ef, _Wf, _Rf = _faults50[_n50](E.copy(), whas.copy(), dict(_R50))

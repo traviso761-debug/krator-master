@@ -5,7 +5,7 @@ extends SceneTree
 ## Never headless: frame times and looks from a headless run mean nothing (godot/CLAUDE.md). Vsync is off while it measures.
 ## X1 (the ground) has no towns mounted yet (02 mounts them from godot/data/xanadu-sphere/towns.json), so each stop's pose is
 ## taken from its site in the town table, not from a built block or view: city_block and door_transition at Erehwon's seat,
-## water_ground on Phish-Mārkiṭ's shore looking east across the lake, forest_edge inland of Gārḍan. The gate is >= 50 fps
+## water_ground on Phish-Mārkit's shore looking east across the lake, forest_edge inland of Gārdan. The gate is >= 50 fps
 ## (frame time p50) at every stop and hour; the 1% worst frame is reported beside it.
 
 const GATE_FPS := 50.0
@@ -90,7 +90,7 @@ func _make_stops() -> void:
 	# city_block: over Erehwon's seat, from the lake side up into the town
 	var er: Vector2 = tw.get("s57bkv9741", Vector2.ZERO)
 	stops.append(["city_block", Vector3(er.x, _h(er.x, er.y + 320.0) + 38.0, er.y + 320.0), Vector3(er.x, _h(er.x, er.y - 200.0) + 15.0, er.y - 200.0)])
-	# water_ground: Phish-Mārkiṭ's shore (the first land walking west from its seat), east across the lake 1.5 km
+	# water_ground: Phish-Mārkit's shore (the first land walking west from its seat), east across the lake 1.5 km
 	var fm: Vector2 = tw.get("xl.fish-market", Vector2(-49400.0, -20040.0))
 	var shore := fm
 	for k in range(0, 400):
@@ -99,7 +99,7 @@ func _make_stops() -> void:
 			shore = p
 			break
 	stops.append(["water_ground", Vector3(shore.x, maxf(_h(shore.x, shore.y), -520.0) + 3.2, shore.y), Vector3(shore.x + 1500.0, -519.5, shore.y)])
-	# forest_edge: Gārḍan from inland (dz +45, at 4.5 m; target 20 m north at 8 m)
+	# forest_edge: Gārdan from inland (dz +45, at 4.5 m; target 20 m north at 8 m)
 	var gd: Vector2 = tw.get("xl.garden", Vector2(-10000.0, -1980.0))
 	stops.append(["forest_edge", Vector3(gd.x, maxf(_h(gd.x, gd.y + 45.0), -520.0) + 4.5, gd.y + 45.0), Vector3(gd.x, maxf(_h(gd.x, gd.y - 20.0), -520.0) + 8.0, gd.y - 20.0)])
 	# door_transition: at Erehwon's citadel (the Vizier's block, citadel -424,-135), eye 1.7 m, 14 m short of the loggia

@@ -190,7 +190,7 @@ func step(dt: float, everyone: Array) -> void:
 		if _next.is_empty():
 			return
 	var room := dir.has_slot(brain, target.brain) or dir.active_slot_count(target.brain) < dir.get_defender_max_slots(target.brain)
-	var stand := float(_next.get("dist_m", 1.1)) if room else STANDOFF_M
+	var stand := (float(_next.get("dist_m", 1.1)) if room else STANDOFF_M) + girth_of(body) + girth_of(target.body)
 	var tp := target.pos()
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
@@ -237,6 +237,13 @@ func step(dt: float, everyone: Array) -> void:
 	elif brain.state == KCombatBrain.State.APPROACH:
 		brain._set_state(KCombatBrain.State.IDLE, 0.0)
 		_think = 0.3
+
+
+## how far past a strike's own distance a body keeps others off: a ridden beast's (krator/party/kmount.gd), 0 on foot
+static func girth_of(b: Object) -> float:
+	if b == null or not is_instance_valid(b) or not ("girth" in b):
+		return 0.0
+	return float(b.get("girth"))
 
 
 ## a comrade stands, or means to stand, within elbow room of this place

@@ -61,3 +61,58 @@ defBuilding({key:'et_printer',name:'Printer',seed:7405,cut:true,w:11,d:11,h:10,b
    furn:[['eternian_common_archive_shelf',-2.4,-3.05,0],['eternian_common_register_desk',1.8,-3.0,0],['eternian_common_table',.8,0,0],['generic_writing_supplies',.8,0,0],['eternian_common_bed',2,-2.3,0,1],['eternian_common_chest',-1,-3.0,0,1]],
    extra:F=>{for(let i=0;i<3;i++){box('iron',-3+i*3,0,-4.6,.08,2.4,.08,P('iron'));}box('iron',0,2.3,-4.6,6.2,.04,.04,P('iron'));
     for(let i=0;i<9;i++)box('lime',-2.8+i*.7,1.6,-4.6,.5,.7,.01,new THREE.Color(0xf0e8d6));}});}});
+
+/* the lacquer workshop (openworld/TRADE-SCOPE.md 7.6; owner 2026-12-05: Eternian ideogram motifs in gold on black lacquer):
+   Eternian hexagonal State lacquer hall under a celadon ogee roof, flanked by monumental slatted damp-curing cabinets over
+   water pans, west tapping buckets & raw sap cisterns, an east 0.90 m wet-polishing bench under a stepped celadon canopy,
+   gold-on-obsidian ideogram display plaques (core/script), and bounded 3-tier iron-and-timber racks of obsidian, vermilion
+   and celadon-inlaid bowls, boxes and trays with gilt brass stringing. */
+defBuilding({key:'et_lacquer_works',name:'Lacquer workshop',seed:7406,cut:true,w:22,d:18,h:11,budget:95000,
+ tags:{types:['industry'],wealth:'middle',style:'common',job:'pottery'},
+ note:'a hexagonal State lacquer hall under celadon with exterior damp-curing cabinets, tapping sap pots, a 0.90 m wet-polishing bench, gold-on-black-lacquer ideogram plaques (core/script), and bounded racks of finished black-and-gilt bowls, boxes and trays',
+ build(o){etTrade({plan:'hex',R:4.6,storeys:1,sh:3.8,mk:'brick',roof:'ogee',roofMk:'celadon',steel:true,plaque:{items:['office:bowl']},
+   furn:[['eternian_common_table',4,.6],['eternian_common_bench',5,.45],['eternian_common_chest',3,.5],['generic_pantry_shelf',2,.55],['generic_storage_jar',0,.6],['generic_crate',0,1.25]],
+   extra:F=>{const stD=P('stoneD'),tm=P('timber'),tmL=P('timberL'),ir=P('iron'),gd=P('gold'),
+     sapC=new THREE.Color(0x2a180c),lacB=new THREE.Color(0x161414),lacR=new THREE.Color(0x8c1e1a),lacC=new THREE.Color(0x4a7a68),wat=new THREE.Color(ET_WATER);
+    /* 1. Tapping buckets & raw sap pots + settling trough (west yard, bounded count: 8 pots + 2 stone sap cisterns) */
+    box('stone',-7.4,0,1.2,3.4,.14,5.6,stD);
+    box('timber',-7.4,.82,-.6,2.2,.08,.75,tm);
+    for(const s of[-1,1])for(const t of[-1,1])box('timber',-7.4+s*.95,.14,-.6+t*.28,.08,.68,.08,tm);
+    box('timber',-7.4,.90,-.6,1.8,.12,.52,tmL);box('water',-7.4,.98,-.6,1.68,.04,.40,sapC);
+    for(let i=0;i<4;i++)for(let j=0;j<2;j++){const px=-8.4+i*.66,pz=.8+j*.72;
+     cyl('terracotta',px,.14,pz,.15,.36,P('terracotta'),10);cyl('water',px,.46,pz,.12,.04,sapC,10);}
+    for(const sx of[-8.1,-6.7]){lathe('stone',sx,3.0,[[.42,.14],[.42,.74],[.36,.74],[.36,.30]],12,stD);cyl('water',sx,.32,3.0,.34,.36,sapC,12);}
+    /* 2. Two monumental Eternian damp-curing cabinets (muro) on water pans flanking the north yard */
+    for(const cx of[-7.2,7.2]){
+     box('stone',cx,0,-5.6,2.4,.18,1.1,stD);box('water',cx,.16,-5.6,2.1,.05,.82,wat);   /* humidity pan */
+     box('block',cx,.18,-5.96,2.2,1.92,.14,P('block'));                                 /* cast-block back */
+     for(const s of[-1,1])box('timber',cx+s*1.02,.18,-5.6,.12,1.92,.92,tm);
+     box('timber',cx,2.10,-5.6,2.36,.12,1.06,tm);box('stone',cx,2.22,-5.6,2.1,.10,.90,stD);   /* stepped Deco cornice */
+     for(let l=0;l<4;l++){const sy=.48+l*.40;box('timber',cx,sy,-5.6,1.96,.05,.72,tmL);
+      for(let k2=0;k2<3;k2++)cyl('glaze',cx-.6+k2*.6,sy+.05,-5.55,.12,.09,k2%2?lacR:lacB,10);}
+     for(const s of[-1,1]){box('timber',cx+s*.52,.22,-5.16,.96,1.82,.06,tmL);box('iron',cx+s*.52,1.1,-5.12,.94,.06,.03,ir);}}
+    /* 3. East wet-polishing bench (exact 0.90 m high) under a stepped timber & celadon canopy */
+    for(const sx of[5.9,8.9])for(const sz of[1.5,3.3])box('timber',sx,0,sz,.12,2.55,.12,tm);
+    box('timber',7.4,2.55,2.4,3.3,.14,2.1,tm);box('celadon',7.4,2.69,2.4,3.5,.16,2.3,P('celadon'));
+    box('timber',7.4,.83,2.4,2.8,.07,.86,tm);                                           /* 0.90 m top */
+    for(const s of[-1,1])for(const t of[-1,1])box('timber',7.4+s*1.25,0,2.4+t*.34,.09,.83,.09,tm);
+    box('stone',6.5,.90,2.4,.62,.06,.46,stD);                                           /* charcoal whetstone */
+    lathe('stone',7.35,2.4,[[.20,.90],[.20,1.04],[.16,1.04],[.16,.94]],10,stD);cyl('water',7.35,.95,2.4,.15,.07,wat,10);
+    cyl('glaze',8.0,.90,2.34,.13,.10,lacB,10);ring('gold',8.0,1.00,2.34,.12,.012,gd,PI/2,0);
+    box('glaze',8.45,.90,2.4,.28,.15,.22,lacR);box('gold',8.45,.97,2.51,.26,.02,.02,gd);
+    /* 4. Two bounded 3-tier iron-and-timber display racks of finished bowls, boxes and trays (15 pieces each) */
+    const rack=(rx,rz,ry)=>{pushM(TF(rx,0,rz,ry));
+     for(const s of[-1,1])for(const t of[-1,1])box('iron',s*1.44,0,t*.28,.06,1.82,.06,ir);
+     for(let tier=0;tier<3;tier++){const sy=.45+tier*.50;box('timber',0,sy,0,3.0,.05,.62,tmL);
+      for(let i=0;i<5;i++){const u=-1.1+i*.55,col=i%3===0?lacB:i%3===1?lacR:lacC;
+       if(tier===0){cyl('glaze',u,sy+.05,0,.12,.09,col,10);ring('gold',u,sy+.14,0,.115,.012,gd,PI/2,0);}
+       else if(tier===1){box('glaze',u,sy+.05,0,.28,.15,.22,col);box('gold',u,sy+.12,0.11,.26,.02,.02,gd);}
+       else{cyl('glaze',u,sy+.05,0,.21,.025,col,12);ring('gold',u,sy+.075,0,.20,.01,gd,PI/2,0);}}}
+     popM();};
+    rack(7.4,-1.6,0);
+    rack(5.6,6.0,0);
+    /* 5. Eternian ideogram lacquer display boards (gold on black lacquer via core/script look:'heir') on bronze-footed stands */
+    for(const [px,pz,it] of [[2.8,5.8,'office:bowl'],[-3.4,5.4,'house:bowl']]){
+     box('stone',px,0,pz,.95,.18,.42,stD);
+     for(const s of[-1,1])box('iron',px+s*.40,.18,pz,.06,1.55,.06,ir);
+     etPlaque(px,1.25,pz+.04,.82,.82,{items:[it],look:'heir'});}}});}});

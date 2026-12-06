@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.889,
+    0.788
+   ],
+   "seam_before": [
+    1.734,
+    1.587
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.5,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 0.8,
+   "pattern": false,
+   "rough": 0.95,
+   "rough_var": 0.15,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "hair",
+  "id": "wool.fleece.soft",
+  "metal": 0,
+  "roughness": 0.95,
+  "scale": [
+   0.3,
+   0.3
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "wool.fleece.soft.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-7e51-74a0-8db0-df86bd8fdd72), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic close-up view of raw unwashed sheep's fleece pressed flat into a bale, filling the whole frame edge to edge: soft crimped staples of wool lying in loose overlapping locks, each lock about 4 to 6 cm long, fine wavy crimp visible along the fibres, fluffy tips catching the light softly. Colour: one even soft cream, hex #E6DDC6, with only gentle variation between locks from warm cream to pale oatmeal; the gaps between locks only slightly darker than the wool, never grey or brown, no dark creases, no veins, no marbled pattern, no dirt patches, no straw. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom.",
+  "prompt_sent": "Seamless tileable texture, square. Close-up, flat, filling the frame. Flat shadowless scan light. No perspective, background, text or border. Edges wrap. Material: raw sheep's fleece pressed flat into a bale: soft crimped staples in loose overlapping locks 4 to 6 cm long, fine wavy crimp along the fibres, fluffy tips. One even soft cream (#E6DDC6), gentle variation warm cream to pale oatmeal; gaps between locks only slightly darker, never grey or brown; no dark creases, veins, marbling, dirt or straw. Low contrast.",
+  "reuse": "pressed fleece without dark veins (tint to brown, grey, black wool): trade wool bales, wool sacks, felting heaps, shearing sheds",
+  "sha1": "db0162a9e9313d87b4686912c435116ec0071661"
+ }
+}

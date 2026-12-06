@@ -18,7 +18,7 @@ const XA_TRADES = [
   { trade: 'temple priests and servants', keys: ['xa_temple', 'xa_grand_temple', 'xa_temple_ortakoy'] },
   { trade: 'shrine keepers', keys: [], gap: 'a wayside shrine' },
   { trade: 'shopkeepers and assistants', keys: ['xa_shop_turk_a', 'xa_shop_turk_b', 'xa_andean_poor'] },
-  { trade: 'smiths and craftsmen', keys: ['xa_smithy', 'xa_workshop'] },
+  { trade: 'smiths and craftsmen', keys: ['xa_smithy', 'xa_workshop', 'xa_lacquer_works'] },
   { trade: 'innkeepers and servers', keys: ['xa_teahouse'] },
   { trade: 'porters and warehousemen', keys: ['xa_warehouse'] },
   { trade: 'industrial workers', keys: [], gap: 'a works (smelter, mill or press) beyond the small workshops' },

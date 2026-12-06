@@ -35,7 +35,7 @@ HEADLAND = [   # (id, kind, px, py, r_m, crest_m): the arm from the bend (840.6,
     ('lf_pher_headland', 'island', 840.65, 1491.2, 520.0, -440.0),
     ('lf_pher_headland_tip', 'island', 841.05, 1491.65, 320.0, -470.0)]
 EAST_POINT = ('lf_pher_east_point', 'islet', 842.75, 1492.15, 240.0, -495.0)
-STREAM_ID, STREAM_NAME = 'r_pher_swit', 'Swīṭ Siṭrīm'
+STREAM_ID, STREAM_NAME = 'r_pher_swit', 'Swīt Sitrīm'
 # the stream's course: down the 842 column across the rim plain, then the wall to the cove's head
 COURSE = [(842.0, 1477.0), (842.0, 1478.0), (842.0, 1479.0), (842.0, 1480.0), (842.0, 1481.0), (842.0, 1482.0),
           (842.0, 1483.0), (842.0, 1484.0), (842.0, 1485.0), (842.0, 1486.0), (842.0, 1487.0), (842.0, 1488.0),
@@ -68,7 +68,7 @@ def stream(E):
         'source_m': bed[0], 'mouth_m': bed[-1], 'region': 'Vale of Xanadu',
         'to': {'lake_m': LAKE, 'at_px': [COURSE[-1][0], COURSE[-1][1]]}, 'settlements': ['Phēr'],
         'px': [[x, y] for x, y in COURSE], 'bed_m': bed, 'q_m3s': q, 'width_m': 8, 'depth_m': 0.6,
-        'tongue': 'xanadui', 'gloss': 'Swīṭ (sweet) + Siṭrīm (stream): the fair town\'s fresh water',
+        'tongue': 'xanadui', 'gloss': 'Swīt (sweet) + Sitrīm (stream): the fair town\'s fresh water',
         'note': 'Added 2026-11-16 (the owner: "give it a small stream"; "coined name"): springs at the scarp\'s foot, the '
                 'rim plain, a ravine down the caldera wall to Phēr\'s cove. settlements/pher/PLAN.md, edit_517_pher.py.'}
 

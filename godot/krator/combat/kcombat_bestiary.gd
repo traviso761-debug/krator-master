@@ -84,6 +84,10 @@ const FAUNA := {
 	"vapora_wader": ["small", [0.34, 1.51, 0.82]],
 	"lodestar_moth": ["small", [0.45, 0.24, 0.34]],
 	"slot_glider": ["small", [2.60, 0.38, 1.23]],
+	"br_ridge_raptor": ["lizard", [1.18, 2.05, 3.15]],
+	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75]],
+	"br_threehorn_tricorn": ["grazer", [1.68, 2.15, 3.85]],
+	"br_loyalist_land_crab": ["crab", [1.62, 1.18, 1.54]],
 }
 
 ## each strike: damage and kind, poise, its line (zone; "legs" is the legs of one standing), how its body throws it

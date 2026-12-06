@@ -180,7 +180,7 @@ func _build_collision(ex: Dictionary) -> int:
 		if kind == "tube":
 			count += _collide_tube(P, openings)
 		elif kind == "hall":
-			count += _collide_hall(P, openings)
+			count += _collide_hall(P, openings, prims)
 		elif kind == "shaft":
 			count += _collide_shaft(P)
 		elif kind == "monolith":
@@ -212,12 +212,30 @@ func _add_cyl(c: Vector3, radius: float, height: float) -> int:
 func _overlaps_well(xz: Vector2, pad: float, openings: Array) -> bool:
 	for q_v: Variant in openings:
 		var Q: Dictionary = q_v
-		if str(Q.get("kind", "")) != "well":
+		if not (str(Q.get("kind", "")) in ["well", "door"]):
 			continue
 		var c: Array = Q.get("c", [0.0, 0.0]) as Array
 		var r := float(Q.get("r", 8.0))
 		if xz.distance_to(Vector2(float(c[0]), float(c[1]))) < r + pad:
 			return true
+	return false
+
+
+func _overlaps_tube_mouth(xz: Vector2, prims: Array) -> bool:
+	for p_v: Variant in prims:
+		var P: Dictionary = p_v
+		if str(P.get("kind", "")) != "tube":
+			continue
+		var pts: Array = P.get("pts", []) as Array
+		var tw := float(P.get("w", 15.0)) * 0.55 + 5.5
+		for i: int in range(pts.size() - 1):
+			var a := Vector2(float(pts[i][0]), float(pts[i][2]))
+			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][2]))
+			var ab := b - a
+			var len2 := maxf(ab.length_squared(), 1e-5)
+			var t := clampf((xz - a).dot(ab) / len2, 0.0, 1.0)
+			if xz.distance_to(a + ab * t) < tw:
+				return true
 	return false
 
 
@@ -252,7 +270,7 @@ func _collide_tube(P: Dictionary, openings: Array) -> int:
 	return added
 
 
-func _collide_hall(P: Dictionary, openings: Array) -> int:
+func _collide_hall(P: Dictionary, openings: Array, prims: Array = []) -> int:
 	var c_arr: Array = P.get("c", [0.0, 0.0, 0.0]) as Array
 	var c := Vector3(float(c_arr[0]), float(c_arr[1]), float(c_arr[2]))
 	var rx := float(P.get("rx", 70.0))
@@ -269,7 +287,7 @@ func _collide_hall(P: Dictionary, openings: Array) -> int:
 		var w_strip := 2.0 * rx * k + 2.0
 		added += _add_box(Vector3(c.x, c.y - 0.85, c.z + lz), Vector3(w_strip, 1.7, dz + 0.6))
 
-	# Elliptical perimeter walls (18 chords)
+	# Elliptical perimeter walls (18 chords — leaving clean portals wherever a `tube` enters the hall!)
 	var n_wall := 18
 	for i in range(n_wall):
 		var a0 := (float(i) / float(n_wall)) * TAU
@@ -277,6 +295,8 @@ func _collide_hall(P: Dictionary, openings: Array) -> int:
 		var p0 := Vector2(c.x + cos(a0) * (rx + 0.8), c.z + sin(a0) * (rz + 0.8))
 		var p1 := Vector2(c.x + cos(a1) * (rx + 0.8), c.z + sin(a1) * (rz + 0.8))
 		var mid_xz := (p0 + p1) * 0.5
+		if _overlaps_tube_mouth(mid_xz, prims):
+			continue
 		var seg := p1 - p0
 		var yaw := atan2(seg.x, seg.y)
 		added += _add_box(Vector3(mid_xz.x, c.y + h * 0.46, mid_xz.y), Vector3(2.2, h, seg.length() + 1.0), Basis(Vector3.UP, yaw))

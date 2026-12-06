@@ -2,7 +2,7 @@
 """Scale model 5.1, edit 49 (2026-12-04, key 5.1e49): Mount Abora's island made hilly, with spurs, gullies and a flank cone.
 
 The owner, 2026-12-04: "We may need to make the rest of Mt Abora's island more hilly / ridge lines, to be more realistic."
-Edit 46 raised Abora's cone (summit 840,1498 at 2,480 m, 3,000 m over Erehwon's lake at -520 m) on Grēṭ-Āil, the long isle.
+Edit 46 raised Abora's cone (summit 840,1498 at 2,480 m, 3,000 m over Erehwon's lake at -520 m) on Grēt-Āil, the long isle.
 Outside the cone's four cells the isle stayed the old isle's platform, flat at -220 to -330 m, and the Xanadu sphere's ground
 (01) showed a perfect cone on a plain. This edit gives the isle the landform of an eroded stratovolcano's island:
 
@@ -18,7 +18,7 @@ Outside the cone's four cells the isle stayed the old isle's platform, flat at -
   end, its crest 120 m falling to -140 m, 1.6 km wide.
 - **Held, byte for byte**: the summit and its first ring of cells (the cone itself); the Dream Road's corridor from the cove
   head to the summit station (x 844-846, y 1499-1503: the signal line's lamp, relay and the Hall all stand on it); the 2 x 2
-  cells under every seat (HOLD_SEATS: Grēṭ-Āil's pin, the summit station, the three villages, Phēr, Erehwon, Ōlḍ-Thalaba).
+  cells under every seat (HOLD_SEATS: Grēt-Āil's pin, the summit station, the three villages, Phēr, Erehwon, Ōlḍ-Thalaba).
 - Only the isle's own dry cells change: no lake cell, no other land (Phēr's north shore, Erehwon) moves, and every changed
   cell stays dry (at least 60 m over the lake), so the shoreline is the same cell for cell.
 
@@ -72,14 +72,14 @@ RIDGES = [  # name, [(px, py, crest m), ...] along the crest, half-width (Gaussi
 PLATFORM_M = -260.0                          # the isle's old platform, the base the flank cone stands on
 CORRIDOR = (844, 846, 1499, 1503)            # the Dream Road: cove head to the summit station, x0, x1, y0, y1 inclusive
 HOLD_SEATS = [  # name, px, py: the 2 x 2 cells under each are held byte for byte
-    ('Grēṭ-Āil (the cove head, its pin)', 845.075, 1502.493),
+    ('Grēt-Āil (the cove head, its pin)', 845.075, 1502.493),
     ('the summit station', 844.545, 1499.98),
     ('the west-end village', 834.72, 1498.14),
     ('the north-shore village', 851.48, 1499.2),
     ('the east-end village', 856.16, 1501.75),
     ('Phēr', 843.0, 1491.0),
     ('Erehwon', 841.0, 1507.9),
-    ('Ōlḍ-Thalaba', 860.0, 1496.0),
+    ('Ōld-Thalaba', 860.0, 1496.0),
 ]
 DRY_MIN_M = LAKE + 60.0                      # every changed cell stays at least this high
 

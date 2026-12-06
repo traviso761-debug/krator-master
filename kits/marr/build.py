@@ -104,7 +104,7 @@ if not _rc:
                 " mat.onBeforeCompile=new Function('sh','sh.vertexShader=sh.vertexShader.replace(\"#include <uv_vertex>\",'+JSON.stringify(glsl)+');');",
                 " const _wuvFn=function(sh){sh.vertexShader=sh.vertexShader.replace(\"#include <uv_vertex>\",glsl);};_wuvFn.toString=()=>\"function(sh){/*wuv|\"+k+\"*/}\";mat.onBeforeCompile=_wuvFn;"
             )
-            with open(_dist_html, 'w', encoding='utf-8') as _f:
+            with open(_dist_html, 'w', encoding='utf-8', newline='\n') as _f:   # LF on every OS (Windows text mode wrote CRLF)
                 _f.write(_h)
             if '--no-checks' not in sys.argv and '--list-sources' not in sys.argv:
                 _node = shutil.which('node') or '/usr/local/bin/node'

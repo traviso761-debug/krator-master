@@ -61,7 +61,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -138,10 +138,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift.html": "c176fe156fbddc2a5fcb9c846eb5a7a891845dfa44f40f19aa91ea9fe5f6262a"
+    "biomes/highrift/dist/highrift.html": "6f8f19a3bca6c8b3a33fdf011b4c4d1e47cab6e7deb9779cc3ed2b04bbbd8482"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift.html": "c176fe156fbddc2a5fcb9c846eb5a7a891845dfa44f40f19aa91ea9fe5f6262a"
+    "biomes/highrift/dist/highrift.html": "6f8f19a3bca6c8b3a33fdf011b4c4d1e47cab6e7deb9779cc3ed2b04bbbd8482"
    }
   },
   "build.py --station coulee": {
@@ -206,7 +206,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -284,10 +284,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-coulee.html": "f704612d78c33c0c32aa8f77825b6b8db2451f2a67693d8b882ab912e2d1d71d"
+    "biomes/highrift/dist/highrift-coulee.html": "b38df4a02e22c7fef7b0449a90c0169d9b4c9e0151de880e1164f1e0b74b296a"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-coulee.html": "f704612d78c33c0c32aa8f77825b6b8db2451f2a67693d8b882ab912e2d1d71d"
+    "biomes/highrift/dist/highrift-coulee.html": "b38df4a02e22c7fef7b0449a90c0169d9b4c9e0151de880e1164f1e0b74b296a"
    }
   },
   "build.py --station gjar": {
@@ -352,7 +352,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -430,10 +430,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-gjar.html": "77a598d48c272747e174207a0e51b6c1fce773a0c9d8071c814b408734d57fd8"
+    "biomes/highrift/dist/highrift-gjar.html": "197b797a043265dd6ed03cea755a0a7d5dc5cee69a81d754f74a9a20cb37684d"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-gjar.html": "77a598d48c272747e174207a0e51b6c1fce773a0c9d8071c814b408734d57fd8"
+    "biomes/highrift/dist/highrift-gjar.html": "197b797a043265dd6ed03cea755a0a7d5dc5cee69a81d754f74a9a20cb37684d"
    }
   },
   "build.py --station mirror": {
@@ -503,7 +503,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -581,10 +581,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-mirror.html": "f1f46d2ccaf393b1af0541907ef10b1d7590f9a29c453c898c145eb723a00744"
+    "biomes/highrift/dist/highrift-mirror.html": "209938dee995b45d2a74020ccf760d1cd75e77da176c4f9b7ae63d5dc0033dbf"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-mirror.html": "f1f46d2ccaf393b1af0541907ef10b1d7590f9a29c453c898c145eb723a00744"
+    "biomes/highrift/dist/highrift-mirror.html": "209938dee995b45d2a74020ccf760d1cd75e77da176c4f9b7ae63d5dc0033dbf"
    }
   },
   "build.py --station wedge": {
@@ -647,7 +647,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -725,10 +725,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/highrift/dist/highrift-wedge.html": "719bf92dd9dea2f0134ec48eccc28f3b05ace7944b186869a6f79620b0b947bb"
+    "biomes/highrift/dist/highrift-wedge.html": "99f431b8d2bf370f53a37aec841dd996b5231de49c756d15f7a9d5ff8515f335"
    },
    "outputs_raw": {
-    "biomes/highrift/dist/highrift-wedge.html": "719bf92dd9dea2f0134ec48eccc28f3b05ace7944b186869a6f79620b0b947bb"
+    "biomes/highrift/dist/highrift-wedge.html": "99f431b8d2bf370f53a37aec841dd996b5231de49c756d15f7a9d5ff8515f335"
    }
   }
  }

@@ -43,7 +43,7 @@
     "biomes/geyser/tex/wood.albedo.webp": "56b7afbaa148477bc1c306df83d9b770f107fd49d38ecaeb19d20bc1b02dfc9b",
     "biomes/hyperjungle/src/41-hyperjungle-globals.js": "522689f321f04ca138230497b065907019b16731915fc5e40c4b348f7f26ca1c",
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "662d47ceae7b34d5f033ae14d0dd38d68016391c9470a967415a9bca7e2de9c1",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/frond.albedo.webp": "973bfd8a6a742acb11e437b24ae915f4a89b43983736ba11eb4907c203b1cd21",
     "biomes/hyperjungle/tex/limb.albedo.webp": "67c45383a1ca7450940fb06ab8e70e781facffd57bb6cadf4a68e6fb6b4914a7",
@@ -198,7 +198,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -296,7 +296,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ringisles/dist/ringisles.html": "8d2ca7fd706e2a5decbc0405b5976a365e459f2d539742e766df23ecfc77a286",
+    "biomes/ringisles/dist/ringisles.html": "df1b86e40998e76bcf2af9dfe3e7743f039e300025dc94b76fb4c1ae76f8746d",
     "biomes/ringisles/dist/ringisles.tex.eastabyss.js": "dd57fe151ada922bc85e745ae0d346eec16d70f897e733e3e1ec2a6b91e30644",
     "biomes/ringisles/dist/ringisles.tex.geyser.js": "cdda0318673921d85f8f9d7119c4fa88c272d2e3b4232ad526ff30a78eb37cc1",
     "biomes/ringisles/dist/ringisles.tex.hyperjungle.js": "bdf44fc29948e828dd87c5a46fc4f5e77e67fb4a24b7190ae547224bf6249ea2",
@@ -308,7 +308,7 @@
     "biomes/ringisles/dist/ringisles.tex.throne.js": "b956be02d9223bd9a92b44d70691ce3f4968ccb8bc8c939f5a9b71a3ea381bc8"
    },
    "outputs_raw": {
-    "biomes/ringisles/dist/ringisles.html": "8d2ca7fd706e2a5decbc0405b5976a365e459f2d539742e766df23ecfc77a286",
+    "biomes/ringisles/dist/ringisles.html": "df1b86e40998e76bcf2af9dfe3e7743f039e300025dc94b76fb4c1ae76f8746d",
     "biomes/ringisles/dist/ringisles.tex.eastabyss.js": "dd57fe151ada922bc85e745ae0d346eec16d70f897e733e3e1ec2a6b91e30644",
     "biomes/ringisles/dist/ringisles.tex.geyser.js": "cdda0318673921d85f8f9d7119c4fa88c272d2e3b4232ad526ff30a78eb37cc1",
     "biomes/ringisles/dist/ringisles.tex.hyperjungle.js": "bdf44fc29948e828dd87c5a46fc4f5e77e67fb4a24b7190ae547224bf6249ea2",
@@ -349,7 +349,7 @@
     "biomes/geyser/tex/wood.albedo.webp": "56b7afbaa148477bc1c306df83d9b770f107fd49d38ecaeb19d20bc1b02dfc9b",
     "biomes/hyperjungle/src/41-hyperjungle-globals.js": "522689f321f04ca138230497b065907019b16731915fc5e40c4b348f7f26ca1c",
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "662d47ceae7b34d5f033ae14d0dd38d68016391c9470a967415a9bca7e2de9c1",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/frond.albedo.webp": "973bfd8a6a742acb11e437b24ae915f4a89b43983736ba11eb4907c203b1cd21",
     "biomes/hyperjungle/tex/limb.albedo.webp": "67c45383a1ca7450940fb06ab8e70e781facffd57bb6cadf4a68e6fb6b4914a7",
@@ -505,7 +505,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -605,7 +605,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ringisles/dist/ringisles-high.html": "b836d435a398e7e43fdb8e5ebb662c62a0237a47126eb7789eba725d055cf22b",
+    "biomes/ringisles/dist/ringisles-high.html": "9891748ff7e2597fbc6bc081f544c64837e3d7236b2728672436f105fd31e56a",
     "biomes/ringisles/dist/ringisles-high.tex.eastabyss.js": "2a4cc9539ccbd4d6c8ff27d75f3ec4851d8bdfaf126f9adae99e419c9dc17108",
     "biomes/ringisles/dist/ringisles-high.tex.geyser.js": "1ebcdc656a9f03e2282db38b8c7c4999667999f73ca343a4428a6ab281834557",
     "biomes/ringisles/dist/ringisles-high.tex.hyperjungle.js": "d233dbd28b4b3a19b09ca873de9d55623931d5311dae4252b011a1a8cc93b1d6",
@@ -617,7 +617,7 @@
     "biomes/ringisles/dist/ringisles-high.tex.throne.js": "be1cd0e052ada8b02866116aa462991075549f1963d3cd3271678785c6e73bec"
    },
    "outputs_raw": {
-    "biomes/ringisles/dist/ringisles-high.html": "b836d435a398e7e43fdb8e5ebb662c62a0237a47126eb7789eba725d055cf22b",
+    "biomes/ringisles/dist/ringisles-high.html": "9891748ff7e2597fbc6bc081f544c64837e3d7236b2728672436f105fd31e56a",
     "biomes/ringisles/dist/ringisles-high.tex.eastabyss.js": "2a4cc9539ccbd4d6c8ff27d75f3ec4851d8bdfaf126f9adae99e419c9dc17108",
     "biomes/ringisles/dist/ringisles-high.tex.geyser.js": "1ebcdc656a9f03e2282db38b8c7c4999667999f73ca343a4428a6ab281834557",
     "biomes/ringisles/dist/ringisles-high.tex.hyperjungle.js": "d233dbd28b4b3a19b09ca873de9d55623931d5311dae4252b011a1a8cc93b1d6",
@@ -660,7 +660,7 @@
     "biomes/geyser/tex/wood.albedo.webp": "56b7afbaa148477bc1c306df83d9b770f107fd49d38ecaeb19d20bc1b02dfc9b",
     "biomes/hyperjungle/src/41-hyperjungle-globals.js": "522689f321f04ca138230497b065907019b16731915fc5e40c4b348f7f26ca1c",
     "biomes/hyperjungle/src/50-biome-hyperjungle-species.js": "3b7d97dfa23999e8e49a77ce47a02ce081ec6b1e849446d4c8f37d47091361db",
-    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "de5c6665b79b782cd981e41a6b3f57ad0e148deadfa8cd50ed629b73f6851dba",
+    "biomes/hyperjungle/src/60-biome-hyperjungle-floor.js": "662d47ceae7b34d5f033ae14d0dd38d68016391c9470a967415a9bca7e2de9c1",
     "biomes/hyperjungle/src/70-biome-hyperjungle.js": "7c4430620cfdfac601b5c35ed7ff00407f7f55a94096a91c36fb6dddb62f2e4e",
     "biomes/hyperjungle/tex/frond.albedo.webp": "973bfd8a6a742acb11e437b24ae915f4a89b43983736ba11eb4907c203b1cd21",
     "biomes/hyperjungle/tex/limb.albedo.webp": "67c45383a1ca7450940fb06ab8e70e781facffd57bb6cadf4a68e6fb6b4914a7",
@@ -791,7 +791,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -890,7 +890,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ringisles/dist/ringisles-lagoon.html": "0518ae460b8bc29a2a29d0b7b8be662643c902faa669c116dc225d52968600cb",
+    "biomes/ringisles/dist/ringisles-lagoon.html": "623b9fdf427c845cfaa66113206ca99b13363c724607617889186171085c1936",
     "biomes/ringisles/dist/ringisles-lagoon.tex.eastabyss.js": "1e97a8246c4ea8bd0c8f39ce1884173e80db177e8ad948dfcdefc72249403961",
     "biomes/ringisles/dist/ringisles-lagoon.tex.geyser.js": "4b878daa1353ac2211f80c6b65e9f69d07471d0f38567bfe13f0796ac49569d7",
     "biomes/ringisles/dist/ringisles-lagoon.tex.hyperjungle.js": "30f5d7935b44e630389e669b6836f4503e2e698300090530fd561a7f0096f9b7",
@@ -902,7 +902,7 @@
     "biomes/ringisles/dist/ringisles-lagoon.tex.throne.js": "f7a3d32aa07305cb13a83d6582082b77ab94972a0c881c44c6f469e9943c3f74"
    },
    "outputs_raw": {
-    "biomes/ringisles/dist/ringisles-lagoon.html": "0518ae460b8bc29a2a29d0b7b8be662643c902faa669c116dc225d52968600cb",
+    "biomes/ringisles/dist/ringisles-lagoon.html": "623b9fdf427c845cfaa66113206ca99b13363c724607617889186171085c1936",
     "biomes/ringisles/dist/ringisles-lagoon.tex.eastabyss.js": "1e97a8246c4ea8bd0c8f39ce1884173e80db177e8ad948dfcdefc72249403961",
     "biomes/ringisles/dist/ringisles-lagoon.tex.geyser.js": "4b878daa1353ac2211f80c6b65e9f69d07471d0f38567bfe13f0796ac49569d7",
     "biomes/ringisles/dist/ringisles-lagoon.tex.hyperjungle.js": "30f5d7935b44e630389e669b6836f4503e2e698300090530fd561a7f0096f9b7",
