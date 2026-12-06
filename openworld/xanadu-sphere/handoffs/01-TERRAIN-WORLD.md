@@ -165,18 +165,57 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
     check: the steepest 8 m step off a river, p95, under 1.5x the bank grade (0.53); the stamp's negative stands at 1.08.
     The flat bed is a cell wide: at 4 m the ground interpolated between cells stood over the bed, and `xanadu_open_test
     -- --drawn` failed its rivers (28 of 8,325 samples over bed + 1 m).
-  - **Not yet re-run on the last bake** (the machine out of memory, the coordinator's stop, 2026-12-05): `xanadu_open_test
-    -- --drawn` (20/0 on the bake before the banks; 19/1 with the 4 m bed) and the shots. Re-run both first.
+  - On a cascade (a river falling tens of metres in a few cells, as the Barāiṭ into its lake) each line cell takes the
+    lowest bed within two cells along it: the ground interpolated between cells stood on the bed upstream (2 of 8,325
+    river points over bed + 1 m, 2026-12-06).
+  - **The banks reworked (2026-12-06, from the RTX shots):** three faults, one under the other.
+    - The 600 m reach cap stood as a cliff hundreds of metres tall wherever the cut ran past it (the grey wall with a
+      toothed top at Theodiga and over the Theodiga-Qiblai valley).
+    - Each cell's bank was graded from its nearest line cell's bed: fans of creases and a toothed rim wherever the
+      nearest cell changed along a falling river.
+    - Under both, the beds lay hundreds of metres under the drawn ground: a cell's 480 m of real ground averaged fills a
+      real gorge, while the bed is the gorge's own.
+    - Now (`World._seat_beds`, `World.bank_envelope`): each bed is held to at most 8 m under the drawn ground along its
+      line and kept falling (a running minimum). The bank is the lower envelope of every line cell's cone (a min-plus
+      propagation over 16 neighbours) run until it meets the ground. Its grade is 0.45 within 64 m of the water and 1.5
+      past it, near the world's own steep ground; at one grade the cones planed a deep valley's sides back to 24 degrees
+      over hundreds of metres, quarry faces in the hillshade.
+    - The new check: no cliff at a valley's rim (river cross-sections out to 400 m, the steepest 16 m step p99 no steeper
+      than 1.25x the world's own p99 slope: 1.81 against 2.52; the negative, a 60 m step 200 m out, 4.58).
+  - **The trails (X1-C step 5, 2026-12-06):** the corridor's two routes (`corridor.json`, the same k and frame) benched on
+    this ground (`bake_corridor.bench`, the bench widened to 12 m: a 6 m one falls between 16 m samples) and carved
+    (`carve_bench`); where a bench's fill crossed a river the channel and its banks are cut again within two cells of the
+    bed (the trail bridges it; the fill past it is the abutment). Index "trails": `{id, from, to, w, pts [[s, t, h]], walk}`.
+    Erehwon-Theodiga 9.1 km, 25.2 min at 6 m/s, max grade 0.143; Theodiga-Qiblai 6.4 km, 17.9 min, 0.143; six bridges.
+    `xanadu_open --drawn` draws a 2.8 m tread on the bench and, where the ground falls a metre under the profile, a plank
+    deck on posts down to the ground.
+  - **The terraces:** `bake_corridor.terrace_weight` (off the water, the shore and the benches) written per tile as
+    `t_I_J_t.z` (u8, the climate grid's 32 m samples), index tile `"terraces": true`. `eh_region_ground.gd` reads it only
+    when that flag is set and puts it in the chunks' `CUSTOM2.x`, which `es_ground.gdshader` draws as terraces; the Eastern
+    Highlands' bakes carry no flag, so their chunks are unchanged.
+  - **Checked on the last bake (2026-12-06):** `bake_drawn_ground --check` all pass; `xanadu_open_test -- --drawn` 25/0
+    (with the trails and the terraces reaching the chunks: 11,637 vertices over 0.5 round the start), 18/0 on X1; the perf
+    probe on the RTX lane 12 of 12 stops and hours at 115 to 205 fps (`xs01-shots/drawn4/perf2`). Shots (RTX, inspected) in
+    the notes folder's `xs01-shots/drawn4`: Abora, Theodiga, Qiblai, the trails, a bridge, the terraces.
+    - Still to look at: the Theodiga-Qiblai trail runs inside the Ālph's channel for about 300 m (the corridor routed it
+      along the river line), drawn there as a deck on posts, a boardwalk; a slight scallop along a bank where the 0.45
+      grade meets the 1.5; the terraces' risers shimmer where they bunch on steep ground seen from afar.
+  - **The ring of sharp peaks round Abora (looked into, 2026-12-06): not the lens's hand-over.** The lens's height band
+    ends 2.8 km out (drawn), while the steep ring stands 3.3 to 4.2 km out, on real ground 17 to 40 km from the caldera.
+    There the map squeezes 1:13 to 1:30 radially but only 1:5 to 1:9 round, the price of drawing the core at 1:4: real
+    ridges are drawn at the world's slopes (version c, x5.5 at 1:30) but packed radially. Tying the lens's heights to the
+    map's local scale (the Jacobian's smaller singular value) made the ring taller, not smoother (max -3 m against -149 m,
+    p99 slope 2.4 against 1.6), and was taken out. A softer ring is a choice for the owner: a gentler height version in
+    the squeezed band, or a wider lens band.
   - The open scene's drawn mode takes the corridor's material (`slope_shift` 0.15, `slope_soft` 3, moss-dark rock), set in
     `_setup_world`: the first shots drew Abora's upper slopes and the valley sides pale.
   - Shots (RTX lane, inspected; `xs01-shots/drawn/` in the notes folder) were taken before the banks and the material: Abora
-    from Erehwon reads as the adopted cone, the lakes' shores are a lake's. **Still to see:** a ring of small sharp peaks
-    round the caldera rim (the lens's hand-over drawing the rim at 1:4 heights), and the rivers after the banks.
+    from Erehwon reads as the adopted cone, the lakes' shores are a lake's. They showed a ring of small sharp peaks round the
+    caldera (below) and the rivers' slots and trench (fixed by the banks).
   - The places: each one's drawn point and ground in `index.json` "towns"; no town's own bake is blended (none is held).
   - `xanadu_open.tscn -- --drawn` streams it; `tests/xanadu_open_test.gd -- --drawn` runs every check on it, Erehwon's
     station check replaced by every place's (its drawn point on its recorded ground). The X1 run is unchanged.
-  - **Not yet:** the terraces' weight (the region's chunks carry no `CUSTOM2`), the trails laid on it (X1-C step 5), the perf
-    gate at the four stops, the grass and flora (step 8), and the towns (02 mounts them at the drawn points).
+  - **Not yet:** the grass and flora (step 8), and the towns (02 mounts them at the drawn points).
   - A 16 m cell is coarser than the corridor's 10 m: the river carve is a 48 m channel.
 
 ## Open follow-ups
@@ -190,6 +229,14 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
   threshold (`slope_soft` 2) draws a white sawtooth stripe where its contour crosses the triangles. The strip's far skirt
   uses its own material copy with `slope_soft` 6 (`xanadu_strip_shots.gd` `FAR_SLOPE_SOFT`). The sphere's coarse far
   land will need the same when it takes this material.
+- **The drawn world's lake shores are toothed** (found 2026-12-06 in the hillshades, not yet fixed). Where the held shore
+  (land within `SHORE_CELLS` of a lake raised to its level + 0.31 m) meets a steep side, a row of spikes stands along the
+  water, at Girīn and Barāiṭ's lake (-243.9, -68.1 km). The shore raise wants the same envelope treatment as the banks.
+- **The drawn box's edge** (found 2026-12-06): past x -214.9 km the X1 tiles end and the ground comes from the wide layer
+  or the scale model; plateaus with straight edges stand there, beside Keb Riwā. The drawn tiles reach it at their
+  eastern edge only (i -14), so a walk along the trails never meets it.
+- **Abora's ring of steep ground** (2026-12-06): the map's radial squeeze round the lens (see the drawn world, above); a
+  softer ring is the owner's choice.
 
 ## Hands to
 

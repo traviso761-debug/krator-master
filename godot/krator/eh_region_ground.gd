@@ -38,6 +38,7 @@ const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
+var terr_on := false                 # the bake wrote terrace weights (t_I_J_t.z), drawn as CUSTOM2.x
 var idx_dir := IDX_DIR               # the bake's folder (krator/xa_region_ground.gd points it at the Xanadu sphere's)
 var off := Vector2.ZERO              # the scene's origin in the region's metres
 var t_size := 16000.0
@@ -224,6 +225,7 @@ func load_data() -> bool:
 	tc_n = int(T["clim_n"])
 	t_per = int(round(t_size / t_cell))
 	tc_per = int(round(t_size / tc_cell))
+	terr_on = bool(T.get("terraces", false))
 	var hr: Array = idx["h_range"]
 	h_lo = float(hr[0])
 	h_k = (float(hr[1]) - h_lo) / 65535.0
@@ -309,6 +311,10 @@ func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
 			var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
 			var w := FileAccess.get_file_as_bytes(base + "w.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
 			t = {"h": h, "c": c, "w": w} if h.size() == t_n * t_n * 2 else {}
+			if terr_on and not (t as Dictionary).is_empty() and FileAccess.file_exists(base + "t.z"):
+				var tw := FileAccess.get_file_as_bytes(base + "t.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
+				if tw.size() == tc_n * tc_n:
+					(t as Dictionary)["t"] = tw
 		else:
 			t = {}
 		_tiles[k] = t
@@ -925,7 +931,10 @@ func _drain_results() -> void:
 		if old != null:
 			old.queue_free()
 		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, _custom_flags(true))
+		var fl: int = _custom_flags(true)
+		if arr[Mesh.ARRAY_CUSTOM2] != null:
+			fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
 		mi.mesh = m
@@ -1157,6 +1166,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	var UV2 := PackedVector2Array()
 	var LC := PackedByteArray()
 	var BD := PackedFloat32Array()
+	var TR := PackedFloat32Array()        # CUSTOM2: x the terrace weight (es_ground.gdshader), only where the bake has terraces
 	V.resize(nv)
 	N.resize(nv)
 	C.resize(nv)
@@ -1164,6 +1174,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	UV2.resize(nv)
 	LC.resize(nv * 4)
 	BD.resize(nv * 4)
+	if terr_on:
+		TR.resize(nv * 4)
 	var ring_k := 0.0 if cell <= 8.0 else (0.5 if cell <= 32.0 else (0.7 if cell <= 128.0 else 1.0))
 	var two := 2.0 * cell
 	var has_wet := cell <= 64.0
@@ -1171,6 +1183,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	# every vertex costs an atomic per copy, and sixteen workers doing it fight over the same counters)
 	var cbuf := PackedByteArray()
 	var wbuf := PackedByteArray()
+	var tbuf := PackedByteArray()
 	var c_ti := -999999
 	var c_tj := -999999
 	var c_ok := false
@@ -1250,6 +1263,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				if c_ok:
 					cbuf = t["c"]
 					wbuf = t["w"]
+					tbuf = t.get("t", PackedByteArray())
 			var o: int
 			if c_ok:
 				# bilinear between the four 32 m cells round the vertex (a tile's cells reach its far edge, so all four are in it):
@@ -1268,6 +1282,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				var o11 := c11 * 10
 				var wet := (wbuf[c00] * w00 + wbuf[c10] * w10 + wbuf[c01] * w01 + wbuf[c11] * w11) / 255.0
 				C[k] = Color(wet, sand, ring_k, 1.0)
+				if terr_on and not tbuf.is_empty():
+					TR[k4] = (tbuf[c00] * w00 + tbuf[c10] * w10 + tbuf[c01] * w01 + tbuf[c11] * w11) / 255.0
 				var rain := cbuf[o00] * w00 + cbuf[o10] * w10 + cbuf[o01] * w01 + cbuf[o11] * w11
 				var temp := cbuf[o00 + 1] * w00 + cbuf[o10 + 1] * w10 + cbuf[o01 + 1] * w01 + cbuf[o11 + 1] * w11
 				UV[k] = Vector2(rain * (16.0 / 4080.0), temp / (4.0 * 63.75))
@@ -1334,6 +1350,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	UV2.resize(nv + ne)
 	LC.resize((nv + ne) * 4)
 	BD.resize((nv + ne) * 4)
+	if terr_on:
+		TR.resize((nv + ne) * 4)
 	for ek in range(ne):
 		var e: int = edge[ek]
 		var dst := nv + ek
@@ -1345,6 +1363,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		for q in range(4):
 			LC[dst * 4 + q] = LC[e * 4 + q]
 			BD[dst * 4 + q] = BD[e * 4 + q]
+		if terr_on:
+			TR[dst * 4] = TR[e * 4]
 	I.resize(iw + ne * 12)
 	var si := iw
 	for ek in range(ne):
@@ -1367,6 +1387,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	arr[Mesh.ARRAY_TEX_UV2] = UV2
 	arr[Mesh.ARRAY_CUSTOM0] = LC
 	arr[Mesh.ARRAY_CUSTOM1] = BD
+	if terr_on:
+		arr[Mesh.ARRAY_CUSTOM2] = TR
 	arr[Mesh.ARRAY_INDEX] = I
 	return arr
 

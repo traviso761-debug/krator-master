@@ -126,6 +126,8 @@ func _setup_world() -> void:
 		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
 		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
 	_load_towns()
+	if drawn:
+		_build_trails()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -136,6 +138,135 @@ func _setup_world() -> void:
 	for k: String in (region.get("stats") as Dictionary).keys():
 		stats[k] = (region.get("stats") as Dictionary)[k]
 
+
+const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footpath and a pack beast's width)
+const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
+const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
+const BRIDGE_POST := 6.0               # metres between a bridge's posts
+
+
+## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
+## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
+## posts down to the ground. Under the anchor, in the scene frame
+func _build_trails() -> void:
+	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
+	if trails.is_empty():
+		return
+	var tread := SurfaceTool.new()
+	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deck := SurfaceTool.new()
+	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tread.set_smooth_group(0xFFFFFFFF)            # flat: each face its own normal
+	deck.set_smooth_group(0xFFFFFFFF)
+	var n_pts := 0
+	var n_span := 0
+	var n_post := 0
+	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
+	# river, the tread keeps to the ground)
+	var rbin := {}
+	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+		var rp: Array = (r_v as Dictionary)["pts"]
+		for q in range(rp.size() - 1):
+			var p0: Vector2 = region.call("sphere_to_scene", float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
+			var p1: Vector2 = region.call("sphere_to_scene", float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
+			var nseg := maxi(1, int(p0.distance_to(p1) / 8.0))
+			for f in range(nseg + 1):
+				var pq := p0.lerp(p1, float(f) / nseg)
+				rbin[Vector2i(floori(pq.x / 16.0), floori(pq.y / 16.0))] = true
+	var near_river := func(x: float, z: float) -> bool:
+		var c := Vector2i(floori(x / 16.0), floori(z / 16.0))
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				if rbin.has(c + Vector2i(di, dj)):
+					return true
+		return false
+	for tr_v: Variant in trails:
+		var pts: Array = (tr_v as Dictionary)["pts"]
+		var P := PackedVector3Array()
+		for p_v: Variant in pts:
+			var p: Array = p_v
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			P.append(Vector3(s.x, float(p[2]), s.y))
+		n_pts += P.size()
+		var since_post := BRIDGE_POST
+		var was_span := false
+		for k in range(P.size() - 1):
+			var a := P[k]
+			var b := P[k + 1]
+			var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			if d.length() < 1e-3:
+				continue
+			var side := Vector3(-d.z, 0.0, d.x).normalized() * TRAIL_HALF
+			var ga: float = region.call("height_at", a.x, a.z)
+			var gb: float = region.call("height_at", b.x, b.z)
+			var span: bool = (ga < a.y - BRIDGE_GAP or gb < b.y - BRIDGE_GAP) and bool(near_river.call(a.x, a.z))
+			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
+			if span:
+				n_span += 1 if not was_span else 0
+				_quad_up(deck, a - side + up, a + side + up, b + side + up, b - side + up)
+				var dn := Vector3(0.0, -0.35, 0.0)
+				_quad_side(deck, a - side + dn, b - side + dn, b - side + up, a - side + up)
+				_quad_side(deck, b + side + dn, a + side + dn, a + side + up, b + side + up)
+				since_post += d.length()
+				if since_post >= BRIDGE_POST or not was_span:
+					for sg: float in [-1.0, 1.0]:
+						var base := a + side * sg * 0.85
+						var g: float = region.call("height_at", base.x, base.z)
+						_post(deck, Vector3(base.x, g - 0.5, base.z), a.y + TRAIL_LIFT - 0.35)
+						n_post += 1
+					since_post = 0.0
+			else:
+				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
+				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
+				var q := [a - side, a + side, b + side, b - side]
+				for c in range(4):
+					var qc: Vector3 = q[c]
+					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)), qc.z) + up
+				_quad_up(tread, q[0], q[1], q[2], q[3])
+			was_span = span
+	var mat_t := StandardMaterial3D.new()
+	mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
+	mat_t.roughness = 0.95
+	var mat_d := StandardMaterial3D.new()
+	mat_d.albedo_color = Color(0.20, 0.13, 0.07)      # linear: weathered planks
+	mat_d.roughness = 0.85
+	mat_d.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for pair: Array in [[tread, mat_t, "TrailTread"], [deck, mat_d, "TrailBridges"]]:
+		var st: SurfaceTool = pair[0]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = pair[2]
+		mi.mesh = st.commit()
+		mi.material_override = pair[1]
+		town_root.add_child(mi)
+	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "posts": n_post}
+
+
+## a quad facing up (Godot's front faces wind clockwise seen from the front)
+func _quad_up(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	var tri := func(p: Vector3, q: Vector3, r: Vector3) -> void:
+		if (q - p).cross(r - p).dot(Vector3.UP) > 0.0:
+			st.add_vertex(p); st.add_vertex(r); st.add_vertex(q)
+		else:
+			st.add_vertex(p); st.add_vertex(q); st.add_vertex(r)
+	tri.call(a, b, c)
+	tri.call(a, c, d)
+
+
+## a side quad (the deck's material draws both faces)
+func _quad_side(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.add_vertex(a); st.add_vertex(b); st.add_vertex(c)
+	st.add_vertex(a); st.add_vertex(c); st.add_vertex(d)
+
+
+## a square post, 0.25 m, from FOOT up to TOP (the deck's material draws both faces)
+func _post(st: SurfaceTool, foot: Vector3, top: float) -> void:
+	var h := 0.125
+	var c := [Vector3(-h, 0, -h), Vector3(h, 0, -h), Vector3(h, 0, h), Vector3(-h, 0, h)]
+	for q in range(4):
+		var p0: Vector3 = foot + c[q]
+		var p1: Vector3 = foot + c[(q + 1) % 4]
+		_quad_side(st, p0, p1, Vector3(p1.x, top, p1.z), Vector3(p0.x, top, p0.z))
 
 ## the town table, its seats carried into the scene frame
 func _load_towns() -> void:
