@@ -1141,7 +1141,9 @@ def _seal_xanadu(spec):
         '/* KRATOR_KITS bundle: %s (via kits/xanadu/kit_bundle.py) */%s%s%s%s%s' % (kit_id, NL, IIFE_OPEN, WINDOW_PROXY_HEAD, raw_js, NL) +
         filt_js + NL +
         'function _xDims() { var raw = _XAK.dims(), out = {}; Object.keys(raw).forEach(function (k) { if (!_KF || _KF.test(k)) out[k] = raw[k]; }); return out; }' + NL +
-        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, o); }' + NL +
+        # the pack cuts every doorway through and stands a room behind it, so a solid body's lock is dropped ({carved: true});
+        # any other lock is the door's own and is written to the portal (KratorKitDoors honours it: the owner, 2026-12-05)
+        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, o || {})); }' + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xDims, proto: _xProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(spec.get('pack')), json.dumps(trades, sort_keys=True))) +
         IIFE_CLOSE
@@ -2378,6 +2380,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
       doorKind: String(rd.kind || rd.doorKind || 'swing'),
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
+      locked: !!rd.locked,
       explicit: true
     });
   }
@@ -3221,6 +3224,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
       explicit: !!rd.explicit,
+      ...(rd.locked ? { locked: true } : {}),
       kind: 'door'
     });
   }

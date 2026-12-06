@@ -108,9 +108,12 @@ function xakProto(key, v, o) {
       im.material = XAK_SHARED[n] || (XAK_SHARED[n] = im.material); im.material.userData.kdef = n; }); }
   catch (e) { XAK_ERRS.push(key + ': ' + String(e && e.stack || e).slice(0, 600)); return null; }
   finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); }
-  /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), every one
-     locked: the kit's bodies are solid. A host that keeps the leaves as instances can register them in its own KDOOR */
-  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });
+  /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), each with its
+     own lock: a door on a solid body (nothing behind it) comes locked, one onto a hollow body's room unlocked; a host locks and
+     unlocks them in its own KDOOR (KDOOR.lock). o.carved: the host cuts every doorway through and stands a room behind it (the
+     Godot pack, tools/kit_pack.py), so a solid body's lock is dropped; a lock is otherwise the door's own (the owner, 2026-12-05:
+     doors lock and unlock, never all forced open). A host that keeps the leaves as instances can register them in its own KDOOR */
+  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved ? false : !!R.locked, idx: R.idx }; });
   KDOOR.clear();
   G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors });
   return G;
@@ -137,8 +140,8 @@ RAND_BIND = 'KRAND = XAK_WIN.KRAND;' + NL
 SCRAP_OPEN = ['xa_scrap_house', 'xa_scrap_row', 'xa_scrap_court', 'xa_scrap_bazaar', 'xa_scrap_serai', 'xa_scrap_gate', 'xa_scrap_tower',
               'xa_scrap_shrine', 'xa_scrap_bridge', 'xa_scrap_guild_salvage', 'xa_scrap_guild_hall', 'xa_scrap_store', 'xa_scrap_bath',
               'xa_scrap_tank_house', 'xa_scrap_silos', 'xa_scrap_hull', 'xa_scrap_glint', 'xa_scrap_shacks', 'xa_scrap_farm']
-SCRAP_LOCK_OLD = "w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });"
-SCRAP_LOCK_NEW = ("w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.unlocked && XAK_OPEN.indexOf(key) >= 0 ? false : false, idx: R.idx }; });")
+SCRAP_LOCK_OLD = "w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved ? false : !!R.locked, idx: R.idx }; });"
+SCRAP_LOCK_NEW = ("w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved || (o.unlocked && XAK_OPEN.indexOf(key) >= 0) ? false : !!R.locked, idx: R.idx }; });")
 SCRAP_TAIL_HEAD = ('/* the defs whose doors open onto an interior (kits/interiors/sets/xanadu-scrap.js): XAK.proto(key, v, {unlocked: true}) '
                    'returns their door records unlocked; every other door stays locked (a solid body) */' + NL +
                    'var XAK_OPEN = ' + repr(SCRAP_OPEN).replace("'", '"') + ';' + NL)
