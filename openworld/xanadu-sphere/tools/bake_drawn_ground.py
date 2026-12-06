@@ -317,6 +317,8 @@ class World(BC.Drawn):
         gr = (BANK_GRADE + (BANK_FAR - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(self.cell)
         ny, nx = P.shape
         G = self.H.astype(np.float32)
+        src = np.isfinite(P)      # the cones' own cells are never dropped (a deep lake's water stands far over its bed: its
+                                  # cones were, and the shores drew as walls, 14.35 on check 12, 2026-12-06)
         for _ in range(400):
             before = P.copy()
             for (dj, di) in steps:
@@ -324,7 +326,7 @@ class World(BC.Drawn):
                 src = P[max(-dj, 0):ny + min(-dj, 0), max(-di, 0):nx + min(-di, 0)]
                 gd = gr[max(dj, 0):ny + min(dj, 0), max(di, 0):nx + min(di, 0)]
                 np.minimum(dst, src + gd * np.float32(math.hypot(dj, di)), out=dst)
-            P[P > G + BANK_FAR * self.cell * 2.3] = np.inf
+            P[(P > G + BANK_FAR * self.cell * 2.3) & ~src] = np.inf
             if np.array_equal(before, P):
                 break
         return P.astype(np.float64)
@@ -542,6 +544,13 @@ def lay_trails(D, k):
                      'pts': [[round(float(a), 1), round(float(b), 1), round(float(c), 2)] for (a, b), c in zip(P, h)],
                      'walk': nums})
         print('  trail %s-%s: %s' % (leg['from'], leg['to'], nums), flush=True)
+        _h, cut = BC.bench(D, P)
+        big = np.flatnonzero(np.abs(cut) > 6.0)
+        if big.size:
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+            parts = np.split(big, np.flatnonzero(np.diff(big) > 1) + 1)
+            print('    cut or fill over 6 m: %s' % '; '.join('%.0f-%.0f m (%.0f m at %.0f, %.0f)' % (
+                arc[g[0]], arc[g[-1]], cut[g][np.argmax(np.abs(cut[g]))], P[g[0], 0], P[g[0], 1]) for g in parts[:12]), flush=True)
     return recs, paths
 
 
