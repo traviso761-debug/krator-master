@@ -394,7 +394,8 @@
     "kits/kimr/kit_bundle.py": "28802c6857d55437eda0d2606c3bfa17409e270dfbcb68eec613fbd8bd3e29a6",
     "kits/kimr/src/26k-kit.js": "5df80d9ea8e67de2666d02c0d526defa87e704c9714831356d981c06771f7fdd",
     "kits/kimr/src/44-km-plan.js": "c2bddb37d193534210c05fcd0fb83cd1d96f9088ac37ee2f9d9c3ed9e52b3b06",
-    "kits/kimr/src/46-km-draw.js": "61ab23ce508a7d6d4ccc18c3883c8b98f1ca065d8faefc1b9bd4461c6f31232b",
+    "kits/kimr/src/45-km-kiva.js": "9166d298c7b7285b9ff5631f125b8e43353cd40e92017795ed6ff5df78056126",
+    "kits/kimr/src/46-km-draw.js": "2ff05768b3ab45f93297c5403f848873be5aea4ac52b9ec21b8c3430c500b644",
     "kits/kimr/src/89-rows.js": "8f0d3701fccc4e5c3c8b353375950a95cdbbbaf1c382dad2437629f9fcd30f1c",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -438,16 +439,16 @@
     "biomes/labyrinth/dist": "735a398250ac51b7a88f48b889f0ecdee3ebde89557f1ddef119b0eca0b50737",
     "biomes/labyrinth/src": "71655564d895252d16d38a4f98d85e9a89e2284f2da63df12bd285fe02bfe1d2",
     "biomes/labyrinth/stations/mesas": "1e8160c9f3a849bbc442ea36cf8a091726ff4a18a2c2e99d5db785829afc44fd",
-    "kits/kimr/src": "104681e29165f1e4beb0d23418fda4267a769820b50602990324d1bad7757248"
+    "kits/kimr/src": "4e1b2246d69ccbc72c63f4f8e36535ef6bf32347c43b8f0444e33f0c9e87a5a1"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/labyrinth/dist/labyrinth-mesas.html": "2e86ab04c9dcbe4d08dc11c57060269cd7abf4beaab3f100ee551e51b6842a87",
+    "biomes/labyrinth/dist/labyrinth-mesas.html": "14e0186a49afa3f619f37bf2c2aa1530a81501ed73078271ad6436fdb0242c1b",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.ancients.js": "4deba90f6d4fa51f8ea67ee046ca0924f9559bb5ec54de1526b893f659a0d27c",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.labyrinth.js": "e7e63ac0ff0b45af64fe0eae1afff1bc650e5587bbb0569f9d235a6938641adb"
    },
    "outputs_raw": {
-    "biomes/labyrinth/dist/labyrinth-mesas.html": "2e86ab04c9dcbe4d08dc11c57060269cd7abf4beaab3f100ee551e51b6842a87",
+    "biomes/labyrinth/dist/labyrinth-mesas.html": "14e0186a49afa3f619f37bf2c2aa1530a81501ed73078271ad6436fdb0242c1b",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.ancients.js": "4deba90f6d4fa51f8ea67ee046ca0924f9559bb5ec54de1526b893f659a0d27c",
     "biomes/labyrinth/dist/labyrinth-mesas.tex.labyrinth.js": "e7e63ac0ff0b45af64fe0eae1afff1bc650e5587bbb0569f9d235a6938641adb"
    }

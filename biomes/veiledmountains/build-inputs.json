@@ -169,7 +169,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -182,11 +182,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "2c0ea8dc58820cd4084b037ddb71c447db537a5132310cd93cd1c61be8abfa71",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ddcc8892f623337692676108a2b03c86e43fb49d4618ed84d2750cc26e502c1f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "2c0ea8dc58820cd4084b037ddb71c447db537a5132310cd93cd1c61be8abfa71",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ddcc8892f623337692676108a2b03c86e43fb49d4618ed84d2750cc26e502c1f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -358,7 +358,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -371,11 +371,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "db469df44c3fd4d9b2f064c2cfc87a011c6e3a4ed26130d8924677253e1fff09",
+    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "bf746f18c3c892b274ea9e3edf17dba0b096b2f43beae8ae5623f8eb7d7480f6",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "db469df44c3fd4d9b2f064c2cfc87a011c6e3a4ed26130d8924677253e1fff09",
+    "biomes/veiledmountains/dist/veiledmountains-gorge.html": "bf746f18c3c892b274ea9e3edf17dba0b096b2f43beae8ae5623f8eb7d7480f6",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -547,7 +547,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -560,11 +560,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "2c0ea8dc58820cd4084b037ddb71c447db537a5132310cd93cd1c61be8abfa71",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ddcc8892f623337692676108a2b03c86e43fb49d4618ed84d2750cc26e502c1f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains.html": "2c0ea8dc58820cd4084b037ddb71c447db537a5132310cd93cd1c61be8abfa71",
+    "biomes/veiledmountains/dist/veiledmountains.html": "ddcc8892f623337692676108a2b03c86e43fb49d4618ed84d2750cc26e502c1f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -736,7 +736,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -749,11 +749,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "e3abb208d6dbfe178ef8c314321321f6f2c188c17b8a1594b568f97e653cfdc8",
+    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "5a8b3cda607d0a9452a60cc72248f002d10fda7396df9fbf866fcbb41aaed3b6",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "e3abb208d6dbfe178ef8c314321321f6f2c188c17b8a1594b568f97e653cfdc8",
+    "biomes/veiledmountains/dist/veiledmountains-kanopi.html": "5a8b3cda607d0a9452a60cc72248f002d10fda7396df9fbf866fcbb41aaed3b6",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -925,7 +925,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -938,11 +938,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "94e11c764c33750d4f94bb63200ecf8b0dc6fa4f26d5bdc151680f93dd026975",
+    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "ded15b888eaa36589b5d9c4ee8992b7fdc86342513bbfe112ecf001f51a6de5f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "94e11c764c33750d4f94bb63200ecf8b0dc6fa4f26d5bdc151680f93dd026975",
+    "biomes/veiledmountains/dist/veiledmountains-southvale.html": "ded15b888eaa36589b5d9c4ee8992b7fdc86342513bbfe112ecf001f51a6de5f",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   },
@@ -1114,7 +1114,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -1127,11 +1127,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "1e3a4b08b8bc74b191f6ae2dc353033f15083831d5019d85b08db60ecc246c25",
+    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "7ec0d09254c6e3848ce175bf9a8252043aa4fd14c0378dce8be77d7101ca5efe",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    },
    "outputs_raw": {
-    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "1e3a4b08b8bc74b191f6ae2dc353033f15083831d5019d85b08db60ecc246c25",
+    "biomes/veiledmountains/dist/veiledmountains-veilpass.html": "7ec0d09254c6e3848ce175bf9a8252043aa4fd14c0378dce8be77d7101ca5efe",
     "biomes/veiledmountains/dist/veiledmountains.tex.veiledmountains.js": "6dde6537ecc2992be8f0a702858d39763b98a7d4652eda683e3482cd5cf350d2"
    }
   }

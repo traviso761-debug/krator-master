@@ -70,7 +70,7 @@
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "55cc5f8ecf31d0413f377a0f1079838453b04706efd67f58aa7ed17835fea48b",
+    "core/region/data/xan-tune.js": "b197bae90a1db62aa48d03e1361204345858ca05cef0b13e5f24b879f1e3fde4",
     "core/ruins/20-core-ruins.js": "6f04bcc47c08c41ffcfe160fe9b21aa33a0f543ee27284153ce4af3cfac73005",
     "core/ruins/21-core-ruins-host.js": "016c618d09cd8fff1fb1666cf6c01f3f4e76cdad4cb0d956cb2bf3f928d302dc",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
@@ -219,7 +219,7 @@
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -274,18 +274,17 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "settlements/xanadu-lake/KNOWN_ISSUES.md": "dce811ec1509571b66fc6950b7a9dd66a9d261e1ddab7c7c3611970370ff77b6",
     "settlements/xanadu-lake/PORT.md": "869d627544393a932acad3df30f2d72cfbceceddff4684c7ec70eab99c3a12ae",
     "settlements/xanadu-lake/build.py": "12ddd7b5eb4396163e22fd33da8c31e81464fae665b2c95c0ea9948eaf79c357",
     "settlements/xanadu-lake/gen/69p-kcity-bundle.js": "e05aea6e11cd3a60705ef7ef6705fd261a4ed648cc4c18ca828cfe794fc33a27",
     "settlements/xanadu-lake/gen/86-bio-31b-core-leafset.js": "5dac9c3450924e1c65a5273e4dd8b498d2a32ffec14f8a8372588c8de2f30f9b",
-    "settlements/xanadu-lake/gen/89zc-crops-bundle.js": "31798792369c6d91318be90093ae9c97054fd2f1b370041cb0ed761912678eb4",
     "settlements/xanadu-lake/kit.json": "9a632da69bec695d6c2aa2ada65c6a6904120116abf15cddf06ca1df288a9a66",
     "settlements/xanadu-lake/targets/town/89z-rows.js": "37c569aea3be7ef886b9f7fb61d80f2b778bcd2aa7f416a93f0ceb5a485e3a87",
     "settlements/xanadu-lake/targets/town/89zl-xl-specs.js": "c5eb8dcc8c4c4ab9535def78ac5147f7ca8eea0ad9778dfd8858468fe8271c0e",
@@ -463,16 +462,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/xanadu-lake/build-manifest-town.json": "cc3b64490ada4532530ab76f8ade7e88201d2d281e156ddae09f5cba5237a498",
-    "settlements/xanadu-lake/dist/xanadu-lake.html": "58168a10b2889cc44b28236cb87d4feaca04bc204d457251b440af9117b29b86",
+    "settlements/xanadu-lake/build-manifest-town.json": "8b022ccd12bb8590d1b525b92efb1b487c2be50855382d6455ec63d11581c768",
+    "settlements/xanadu-lake/dist/xanadu-lake.html": "b0db769fd99160bb552cbd029d17c119a5d2638cada56a59a23c1b4b7a713299",
     "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b",
-    "settlements/xanadu-lake/gen/89zk-xl-tune.js": "3d52b64f2dcc391341a1e9058cc8831b5219cd930c80605dcf2de08c4396fa9c"
+    "settlements/xanadu-lake/gen/89zc-crops-bundle.js": "120b0f40ce5e7f71577a8efa1cbc52163fe6cdbcfc2aab2f4f7218667fadcd0f",
+    "settlements/xanadu-lake/gen/89zk-xl-tune.js": "9847bad5805cab84b696505d57dec91d8a95e14eb351fb15cb743f2979923fc5"
    },
    "outputs_raw": {
-    "settlements/xanadu-lake/build-manifest-town.json": "cc3b64490ada4532530ab76f8ade7e88201d2d281e156ddae09f5cba5237a498",
-    "settlements/xanadu-lake/dist/xanadu-lake.html": "58168a10b2889cc44b28236cb87d4feaca04bc204d457251b440af9117b29b86",
+    "settlements/xanadu-lake/build-manifest-town.json": "8b022ccd12bb8590d1b525b92efb1b487c2be50855382d6455ec63d11581c768",
+    "settlements/xanadu-lake/dist/xanadu-lake.html": "b0db769fd99160bb552cbd029d17c119a5d2638cada56a59a23c1b4b7a713299",
     "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b",
-    "settlements/xanadu-lake/gen/89zk-xl-tune.js": "3d52b64f2dcc391341a1e9058cc8831b5219cd930c80605dcf2de08c4396fa9c"
+    "settlements/xanadu-lake/gen/89zc-crops-bundle.js": "120b0f40ce5e7f71577a8efa1cbc52163fe6cdbcfc2aab2f4f7218667fadcd0f",
+    "settlements/xanadu-lake/gen/89zk-xl-tune.js": "9847bad5805cab84b696505d57dec91d8a95e14eb351fb15cb743f2979923fc5"
    }
   }
  }

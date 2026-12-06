@@ -277,7 +277,7 @@
     "kits/construction/src/10-cons-site.js": "fcc9f2b1d736a036a05ae43206458cffddd05582be8670f8f235a627e611e1e9",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/dilihan/dilihan.py": "25c3f1edbdd42b08e8981ef5acb074d1f1fcb51423281f86322011bb828e3fe1",
     "kits/dilihan/src/69r-dil-mat.js": "9986a0fcce48918e0393827a3b6f4d6caaedbd0638976c34e6ebeeaabceed8ae",
@@ -490,13 +490,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/dilihan/dist/dilihan.html": "c3340e782a49b4b020bd0765059e1f1893ceebe16725b41b0df92c492e8e261e",
+    "settlements/dilihan/dist/dilihan.html": "53a5ce631c92ad1f6321ab7dc9a2e64792ad6443ce02cd2a21a487d1a2b485b0",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"
    },
    "outputs_raw": {
-    "settlements/dilihan/dist/dilihan.html": "c3340e782a49b4b020bd0765059e1f1893ceebe16725b41b0df92c492e8e261e",
+    "settlements/dilihan/dist/dilihan.html": "53a5ce631c92ad1f6321ab7dc9a2e64792ad6443ce02cd2a21a487d1a2b485b0",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"

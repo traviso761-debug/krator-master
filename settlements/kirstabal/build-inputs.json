@@ -286,15 +286,17 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "settlements/kirstabal/KNOWN_ISSUES.md": "9231684096b15aa8e90fb0539f1b4b5c1f77c664c504e9fd0b5525fbd2b3e9f4",
     "settlements/kirstabal/PORT.md": "90adcc505b8707e06cab6adf8158fffc3df6cd13d8fdab038292ca983f742c7a",
     "settlements/kirstabal/build.py": "19e8e8fd7fb5c2dd331da9fdd3718d7bc69652d6c687ebc842968c0206b613a5",
+    "settlements/kirstabal/gen/69k-kcity-bundle.js": "063daa0e86837b5960ba71e40e84a4251d8090f32548f09ad496ccd80ad70baf",
+    "settlements/kirstabal/gen/69k2-ks-flora-bundle.js": "ec8c2f006db30a20f6e9eebbd9fe05e071e3f61d698a34b549dc8e772168b620",
     "settlements/kirstabal/kit.json": "7e3dbdf45e44471b016c1be164e6b4b52f2e58e6224a4c619f57caf48f557503",
     "settlements/kirstabal/src/39k-ks-model.js": "0984961f081c7b01c9caa7a53ab9cf6acde942edead496665a23b4d30ffa6dfc",
     "settlements/kirstabal/src/40-ks-ground.js": "c037fe6ae85ab25110222a17ee06ad3727e965a95a37396e4d7ea85129708113",
@@ -484,7 +486,7 @@
     "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/kirstabal": "6a70925a34adc30fc1e4f1d19f5d11632d38a335bff87066cd773106d1f5030d",
+    "settlements/kirstabal": "99f0c2307d4f18a375ea0e984099cea615fdf5420b707500e3d1c19a7e12001c",
     "settlements/kirstabal/src": "57086fce9db1ed918755bf59e8f2880b03bad3d054f32f8ab591544970c170dd",
     "settlements/kirstabal/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/kirstabal/targets/town": "f78a0eae92fead4804f69a1ed847ca6f35b0071078b54a617a6b86457fe20258",
@@ -496,18 +498,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/kirstabal/build-manifest-town.json": "84fa375a2c7eae27c01b645a6ba116b349112e89294d964441ca6f0786d86269",
-    "settlements/kirstabal/dist/kirstabal.html": "8f91b0a9975bc0754d1a7c7c27317aa045646b22e0b7f7aa918c66addad669cb",
-    "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411",
-    "settlements/kirstabal/gen/69k-kcity-bundle.js": "063daa0e86837b5960ba71e40e84a4251d8090f32548f09ad496ccd80ad70baf",
-    "settlements/kirstabal/gen/69k2-ks-flora-bundle.js": "ec8c2f006db30a20f6e9eebbd9fe05e071e3f61d698a34b549dc8e772168b620"
+    "settlements/kirstabal/build-manifest-town.json": "5bb85770dff403e81b0e8965baa995c1ee3bf2744b8ffcde017bb8617d657267",
+    "settlements/kirstabal/dist/kirstabal.html": "673481e7ee383176c01ee17f8d47ca54efc1b61a4cffbdd853949fa2d2222e5c",
+    "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411"
    },
    "outputs_raw": {
-    "settlements/kirstabal/build-manifest-town.json": "84fa375a2c7eae27c01b645a6ba116b349112e89294d964441ca6f0786d86269",
-    "settlements/kirstabal/dist/kirstabal.html": "8f91b0a9975bc0754d1a7c7c27317aa045646b22e0b7f7aa918c66addad669cb",
-    "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411",
-    "settlements/kirstabal/gen/69k-kcity-bundle.js": "063daa0e86837b5960ba71e40e84a4251d8090f32548f09ad496ccd80ad70baf",
-    "settlements/kirstabal/gen/69k2-ks-flora-bundle.js": "ec8c2f006db30a20f6e9eebbd9fe05e071e3f61d698a34b549dc8e772168b620"
+    "settlements/kirstabal/build-manifest-town.json": "5bb85770dff403e81b0e8965baa995c1ee3bf2744b8ffcde017bb8617d657267",
+    "settlements/kirstabal/dist/kirstabal.html": "673481e7ee383176c01ee17f8d47ca54efc1b61a4cffbdd853949fa2d2222e5c",
+    "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411"
    }
   }
  }

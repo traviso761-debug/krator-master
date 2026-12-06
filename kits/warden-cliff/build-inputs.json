@@ -77,6 +77,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/kimr/src/45-km-kiva.js": "9166d298c7b7285b9ff5631f125b8e43353cd40e92017795ed6ff5df78056126",
     "kits/warden-cliff/KNOWN_ISSUES.md": "883429b7f6e625a3056ef763a3cb15029efd19b27af2e6aa323f759266246316",
+    "kits/warden-cliff/PORT.md": "1aeed55a6fb08101a63266f193fa049f6857618cd0142b68bb093890070bd207",
     "kits/warden-cliff/build.py": "89dbfbc632eff652ce2b01471edbcc36022e57e2566ea36cc1e862084a48d49d",
     "kits/warden-cliff/src/00-head.html": "a8487e1234c6542b652047f7808b765a2a976e5ab66c2a03a6360b463660e946",
     "kits/warden-cliff/src/26k-kit.js": "18638befc627deb10d8bd1e64c07da6129f1018fe6dc26646e62b268abb8ab44",
@@ -126,8 +127,7 @@
     "kits/warden-cliff/tex/verd.rough.webp": "6e658a2b5641d6c5d5477f7642064fedfe46d647425a384b2ec44ebcc5fbda75",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -140,7 +140,7 @@
     "core/space": "a7c6e22652db0ca05b9889c608dff477666d65bef596ba86b3a5cb9aa26b210a",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",
-    "kits/warden-cliff": "a6e077ebeb47f69407b8ead8b7dd0625fbda55d1cb234fcd8c7173d7c2871906",
+    "kits/warden-cliff": "38605e49c4d966b142c9699a386dc73a98c31be4f8cff84a86226fc89598c533",
     "kits/warden-cliff/src": "9c24446ee92e90a4d0286116bd239d7f3bd1447519858ac5109b5e558c98443a"
    },
    "listed_by": "code",

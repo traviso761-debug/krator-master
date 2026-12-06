@@ -115,7 +115,7 @@
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "55cc5f8ecf31d0413f377a0f1079838453b04706efd67f58aa7ed17835fea48b",
+    "core/region/data/xan-tune.js": "b197bae90a1db62aa48d03e1361204345858ca05cef0b13e5f24b879f1e3fde4",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
@@ -218,11 +218,11 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/tex/cloth.albedo.webp": "5f30b44e60a910aa92157f3a8f748f59b3159057cb0978662e36410cca9be4bb",
     "kits/xanadu/tex/cloth.normal.webp": "7c171ef8f4f77e0951eb1423a5046ac42908f214235bce1447f9af909e2acfaa",
     "kits/xanadu/tex/cloth.rough.webp": "719bd88fc019801b8cca7be4f4104c4db45cc9f0b30cc6b342c3d8c8b7d76afd",
@@ -363,11 +363,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "b3ed955fb0dae8f8497f6fd017056be3efe4632aeb52342c3d1aea1fdcb10d38",
+    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "445431fa60d2c53892342b76be3b810d096f1aa98ecc5c63f5985bf9485f417d",
     "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.tex.xanadu.js": "d51a1c85480bcd9893f089edfb8e810c4274499e804875e2df00c7b39f5a1186"
    },
    "outputs_raw": {
-    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "b3ed955fb0dae8f8497f6fd017056be3efe4632aeb52342c3d1aea1fdcb10d38",
+    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "445431fa60d2c53892342b76be3b810d096f1aa98ecc5c63f5985bf9485f417d",
     "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.tex.xanadu.js": "d51a1c85480bcd9893f089edfb8e810c4274499e804875e2df00c7b39f5a1186"
    }
   }

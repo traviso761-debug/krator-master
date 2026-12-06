@@ -428,16 +428,19 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "settlements/blakhed/KNOWN_ISSUES.md": "8329371a4440e314a361277686a525b2ec332576ad258e970ff9db642b79c387",
     "settlements/blakhed/PORT.md": "2c39a215e307437b888f9df199000a4ea387042d49e33722341bada02432bdcc",
     "settlements/blakhed/build.py": "9488ded521deb05825e614cd4f6fb3f9b6399f51eaad368f492384f976991eac",
+    "settlements/blakhed/gen/69bk-kcity-bundle.js": "20cbbf8ed7810cfebedce3a41827a2e4c39aec26fa3ec73c108bf73af3997f61",
+    "settlements/blakhed/gen/69bk2-tg-bundle.js": "f248a84bfdf203d50b80a26191e1d781f0a9d29a82fd76330a07e7d0291b8f5e",
     "settlements/blakhed/gen/69bk3-bk-model.js": "7dc594ce7a9bbb69751936daa0a34551cdd8166971c4964e0ee28369f8edc810",
+    "settlements/blakhed/gen/69bk4-bk-flora-bundle.js": "7bc863e6653002e98b9b83f26d3804f703608e40cc04afca907a659e0532a131",
     "settlements/blakhed/gen/69bk5-dalab-pack.js": "e521e5cb919a5dc759751f6c7f8e6409c85f0733c9d9dd048a5d0ce53294767c",
     "settlements/blakhed/kit.json": "36e4f5bad3f33040572990a1123edb9ef0f7d92b877c1b0b321985f519de22dd",
     "settlements/blakhed/src/69bm-bk-ground.js": "b411959d3f535983ae025aca5933290b7d6a7c3b50d5aead85e8b2e6ad903ca4",
@@ -706,7 +709,7 @@
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/tungang": "1a788667fe32d8bce92f10c0bcf3620350e572b96513b33d4a4ed25aefca0e6c",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
-    "settlements/blakhed": "e9e4efeb3b40a0f3c02888a8730a6e5f4f35e4170d112041d1eb9d91fb504bfa",
+    "settlements/blakhed": "21ba09921aaad10b4cd38ae4fcb0f6ed4349ddf6955243a7d55ea5d98babf3a7",
     "settlements/blakhed/src": "bbefd9e84abc5d5a201406854fa290b0faa81f3ddf087dfc09051515b09753c4",
     "settlements/blakhed/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/blakhed/targets/town": "55bb1cbcfe5398cfcf04a9513b6092ddf303e22aea2bff945077a65fd19c1dcd",
@@ -721,8 +724,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/blakhed/build-manifest-town.json": "aff806d6b630877298186c78d7a370e8d4b808f52c011a1ab0f8f10d60bc4b5c",
-    "settlements/blakhed/dist/blakhed.html": "873b7ba6b3af9ca7ba8becba8bcd1497adc893c119879f78365be2eb4c1bceff",
+    "settlements/blakhed/build-manifest-town.json": "973f7c40f47c7fbb0be924331259a187f270a76a487fe1dbca3eff733bfa9806",
+    "settlements/blakhed/dist/blakhed.html": "a38bfad824a9e9f51437856a94b0c0bb7a0227ff8495358bc65d1f6471ed2ecb",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "88c955bb6b6d42d4a1f53f92efbcdd142e0429c1eee85a924da40a848f7b77c1",
     "settlements/blakhed/dist/blakhed.tex.dalab.js": "aaea0812adb00869dfbad55b32b1d386b4280a8be5d86c1fef4bbd954ea37a3c",
@@ -730,14 +733,11 @@
     "settlements/blakhed/dist/blakhed.tex.tungang.js": "7f427f0ea7d6c590f42997977e0dbd947e50ac238e410d2e4680b3ea959ff027",
     "settlements/blakhed/dist/blakhed.tex.xanadu-2.js": "8b3301de3e34ab7a96a3e8bfd8ccb04c8cf648f9f9b1653d0ed94abe4ac66760",
     "settlements/blakhed/dist/blakhed.tex.xanadu-bio.js": "a02443c7f04779914b32065c8193400bda8aa51314887aa775c2f7853952f072",
-    "settlements/blakhed/dist/blakhed.tex.xanadu.js": "c11c9e128462d07fb7bd6023f52fc84510cbbc76b53787f03d4f63642d2bf8c1",
-    "settlements/blakhed/gen/69bk-kcity-bundle.js": "20cbbf8ed7810cfebedce3a41827a2e4c39aec26fa3ec73c108bf73af3997f61",
-    "settlements/blakhed/gen/69bk2-tg-bundle.js": "f248a84bfdf203d50b80a26191e1d781f0a9d29a82fd76330a07e7d0291b8f5e",
-    "settlements/blakhed/gen/69bk4-bk-flora-bundle.js": "7bc863e6653002e98b9b83f26d3804f703608e40cc04afca907a659e0532a131"
+    "settlements/blakhed/dist/blakhed.tex.xanadu.js": "c11c9e128462d07fb7bd6023f52fc84510cbbc76b53787f03d4f63642d2bf8c1"
    },
    "outputs_raw": {
-    "settlements/blakhed/build-manifest-town.json": "aff806d6b630877298186c78d7a370e8d4b808f52c011a1ab0f8f10d60bc4b5c",
-    "settlements/blakhed/dist/blakhed.html": "873b7ba6b3af9ca7ba8becba8bcd1497adc893c119879f78365be2eb4c1bceff",
+    "settlements/blakhed/build-manifest-town.json": "973f7c40f47c7fbb0be924331259a187f270a76a487fe1dbca3eff733bfa9806",
+    "settlements/blakhed/dist/blakhed.html": "a38bfad824a9e9f51437856a94b0c0bb7a0227ff8495358bc65d1f6471ed2ecb",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "88c955bb6b6d42d4a1f53f92efbcdd142e0429c1eee85a924da40a848f7b77c1",
     "settlements/blakhed/dist/blakhed.tex.dalab.js": "aaea0812adb00869dfbad55b32b1d386b4280a8be5d86c1fef4bbd954ea37a3c",
@@ -745,10 +745,7 @@
     "settlements/blakhed/dist/blakhed.tex.tungang.js": "7f427f0ea7d6c590f42997977e0dbd947e50ac238e410d2e4680b3ea959ff027",
     "settlements/blakhed/dist/blakhed.tex.xanadu-2.js": "8b3301de3e34ab7a96a3e8bfd8ccb04c8cf648f9f9b1653d0ed94abe4ac66760",
     "settlements/blakhed/dist/blakhed.tex.xanadu-bio.js": "a02443c7f04779914b32065c8193400bda8aa51314887aa775c2f7853952f072",
-    "settlements/blakhed/dist/blakhed.tex.xanadu.js": "c11c9e128462d07fb7bd6023f52fc84510cbbc76b53787f03d4f63642d2bf8c1",
-    "settlements/blakhed/gen/69bk-kcity-bundle.js": "20cbbf8ed7810cfebedce3a41827a2e4c39aec26fa3ec73c108bf73af3997f61",
-    "settlements/blakhed/gen/69bk2-tg-bundle.js": "f248a84bfdf203d50b80a26191e1d781f0a9d29a82fd76330a07e7d0291b8f5e",
-    "settlements/blakhed/gen/69bk4-bk-flora-bundle.js": "7bc863e6653002e98b9b83f26d3804f703608e40cc04afca907a659e0532a131"
+    "settlements/blakhed/dist/blakhed.tex.xanadu.js": "c11c9e128462d07fb7bd6023f52fc84510cbbc76b53787f03d4f63642d2bf8c1"
    }
   }
  }
