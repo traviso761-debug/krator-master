@@ -42,8 +42,11 @@ const FGMOD_DRAW={};
  FGMOD_DRAW.hideAwn=c=>{box('hide',c.x,c.y,c.z,1.8,.06,1.0,fgCol('hide',c.C));};
  FGMOD_DRAW.plateHood=c=>{box('plate',c.x,c.y,c.z,1.5,.06,.75,fgCol('plate',c.C));};
 
- /* dress */
- FGMOD_DRAW.slogan=c=>{if(typeof fgSign==='function')fgSign(typeof fgSlogan==='function'?fgSlogan():'NO SKABS',c.x,c.y,c.z,0,c.C,{kind:'plate'});};
+ /* dress (non-literate: painted clan marks & tally boards via fgMark, never English text) */
+ FGMOD_DRAW.slogan=c=>{if(typeof fgMark==='function'){
+   box('plate',c.x,c.y,c.z,.95,.46,.04,fgCol('plate',c.C));
+   fgMark((c.H.seed|0)%18,c.x-.22,c.y,c.z+.03,0,.32);
+   fgMark(((c.H.seed|0)+7)%18,c.x+.22,c.y,c.z+.03,0,.32);}};
  FGMOD_DRAW.mark=c=>{if(typeof fgMark==='function')fgMark((c.H.seed|0)%18,c.x,c.y,c.z,0,.55);};
  FGMOD_DRAW.ropeCoil=c=>{box('rope',c.x,c.y,c.z,.35,.35,.15,fgCol('rope',c.C));};
  FGMOD_DRAW.lobeliaCan=c=>{box('tin',c.x,0,c.z,.28,.38,.28,fgCol('tin',c.C));};

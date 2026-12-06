@@ -224,3 +224,4 @@ a middle `long` alone is about 3 roofs x 4 doors x 3 window families x 5 end add
 9. **Room rename:** **Yes** — `fg_hearing` for the villages' head room (bands keep `fg_bigun_hall`).
 10. **Engine:** Settled (`core/modhouse`).
 11. **Chimes-Gorge:** Separate arcology model is out of scope; added **`place: 'chimes'`** with a **scrap-heavier** Fellgang style for its attached settlement.
+12. **Literacy / signs (2026-12-05):** Fellgangs are not literate in modern English; modular dress boards draw painted clan/tally marks (`fgMark`) with zero English text.

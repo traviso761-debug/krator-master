@@ -71,8 +71,8 @@ const FGMOD=(function(){
   porch:        {slot:'front',wealth:['welloff'],tris:420,name:'fir-post turf porch'},
   hideAwn:      {slot:'front',wealth:['small','common'],tris:120,name:'hide awning on poles'},
   plateHood:    {slot:'front',wealth:ALL,tris:140,name:'salvage plate door hood'},
-  /* dress */
-  slogan:       {slot:'dress',wealth:ALL,tris:80,name:'slogan plate'},
+  /* dress (non-literate: painted clan marks, tally bars, rope badges — no English text) */
+  slogan:       {slot:'dress',wealth:ALL,tris:80,name:'painted tally & clan board'},
   mark:         {slot:'dress',wealth:ALL,tris:70,name:'family mark plate'},
   ropeCoil:     {slot:'dress',wealth:ALL,tris:60,name:'rope coil badge'},
   lobeliaCan:   {slot:'dress',wealth:ALL,tris:75,name:'lantern-lobelia can'},
