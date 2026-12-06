@@ -46,12 +46,12 @@ defBuilding({
    });
    tvPitchedRoof(21.6,13.4,py+wh,2.45,{mk:v?'slate':'pantile',col:P(v?'slate':'pantile')});
    tvPitchedRoof(13.8,8.8,py+wh+2.15,2.25,{mk:'pantile',col:P('pantile')});
-   /* Front 5-bay Gallo-Izani stone colonnade */
+   /* Front 5-bay Gallo-Izani stone colonnade with continuous pantile lean-to roof from nave wall (z=6.6) */
    W(0,0,8.25,0,()=>{
-    box('mosaic',0,0,-.6,21.4,py,2.5,P('mosaic'));
+    box('mosaic',0,0,-.7,21.4,py,2.6,P('mosaic'));
     tvIzaniArcade(20.6,py,4.25,5,{});
-    svNoWalk(()=>WX(0,py+4.55,-.35,.20,0,0,()=>box('pantile',0,0,0,21.2,.18,2.95,P('pantile'))));
    });
+   tvLeanToRoof(21.6,6.55,8.50,py+4.92,py+4.27,{mk:'pantile',col:P('pantile'),eave:.42});
    for(const sx of [-7.8,7.8])tvOghamPillar(sx,0,9.55,0,3.85,{w:.38,mk:'marble',seed:9351+(sx>0?4:1)});
    FURNISH('talovolci_court_rix_seat',0,py+.02,-4.8,0);
    FURNISH('talovolci_court_feasting_board',-4.4,py+.02,0,PI*.5);
@@ -285,10 +285,10 @@ defBuilding({
    tvPortal(0,py,5.92,0,2.10,3.50,{style:'izani',name:'mansio-door'});
    tvPitchedRoof(15.2,12.4,py+wh,2.95,{mk:'pantile',col:P('pantile')});
    W(0,0,7.25,0,()=>{
-    box('mosaic',0,0,-.4,11.6,py,2.1,P('mosaic'));
+    box('mosaic',0,0,-.45,11.6,py,2.2,P('mosaic'));
     tvIzaniArcade(11.0,py,3.85,3,{});
-    svNoWalk(()=>WX(0,py+4.12,-.25,.20,0,0,()=>box('pantile',0,0,0,11.6,.16,2.45,P('pantile'))));
    });
+   tvLeanToRoof(12.0,6.05,7.50,py+4.35,py+3.87,{mk:'pantile',col:P('pantile'),eave:.38});
    FURNISH('talovolci_hero_legion_lararium',0,py+.02,-5.2,0);
    FURNISH('talovolci_court_feasting_board',0,py+.02,-.6,0);
    FURNISH('talovolci_court_rix_seat',-4.4,py+.02,-2.6,PI*.5);

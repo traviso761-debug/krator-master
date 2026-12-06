@@ -29,27 +29,29 @@ defBuilding({
    W(0,0,-ambW*.5+.25,PI,()=>tvIzaniArcade(ambW-.5,py,ambH,4,{}));
    W(-ambW*.5+.25,0,0,-PI*.5,()=>tvIzaniArcade(ambW-.5,py,ambH,4,{}));
    W(ambW*.5-.25,0,0,PI*.5,()=>tvIzaniArcade(ambW-.5,py,ambH,4,{}));
-   /* Lean-to terracotta pantile ambulatory roofs sloping outward from the cella tower */
+   /* Concentric 4-sided hipped terracotta pantile ambulatory roof skirt (square-aligned, strictly above py+ambH!) */
    svNoWalk(()=>{
-    const span=(ambW-cellaW)*.5+.55;
-    WX(0,py+ambH+.38,cellaW*.5+span*.46,.26,0,0,()=>box('pantile',0,0,0,ambW+.6,.16,span+.4,P('pantile')));
-    WX(0,py+ambH+.38,-(cellaW*.5+span*.46),-.26,0,0,()=>box('pantile',0,0,0,ambW+.6,.16,span+.4,P('pantile')));
-    WX(-(cellaW*.5+span*.46),py+ambH+.38,0,0,0,.26,()=>box('pantile',0,0,0,span+.4,.16,ambW+.6,P('pantile')));
-    WX(cellaW*.5+span*.46,py+ambH+.38,0,0,0,-.26,()=>box('pantile',0,0,0,span+.4,.16,ambW+.6,P('pantile')));
+    box('oak',0,py+ambH-.08,0,ambW+.64,.08,ambW+.64,P('oakDark'));
+    W(0,py+ambH,0,PI*.25,()=>{
+     cyl('pantile',0,0,0,(ambW+1.40)*Math.SQRT1_2,1.45,P('pantile'),4,(cellaW-.20)*Math.SQRT1_2,false);
+    });
    });
    /* Tall central cella tower rising through the ambulatory roof */
    tvHollowBox(cellaW,cellaW,py,cellaH,{
     t:.54,mode:'izani',
     front:[{x:0,y:py,w:2.35,h:3.85,kind:'door'}],
-    back:[{x:0,y:py+4.45,w:1.35,h:1.45,kind:'window',glassKind:'lit'}],
-    left:[{x:0,y:py+4.45,w:1.35,h:1.45,kind:'window',glassKind:'lit'}],
-    right:[{x:0,y:py+4.45,w:1.35,h:1.45,kind:'window',glassKind:'lit'}]
+    back:[{x:0,y:py+4.55,w:1.35,h:1.45,kind:'window',glassKind:'lit'}],
+    left:[{x:0,y:py+4.55,w:1.35,h:1.45,kind:'window',glassKind:'lit'}],
+    right:[{x:0,y:py+4.55,w:1.35,h:1.45,kind:'window',glassKind:'lit'}]
    });
    tvPortal(0,py,cellaW*.5-.20,0,2.28,3.85,{style:'izani',name:'fanum-cella-door'});
-   /* Pyramidal pantile/slate cella roof crowned by gilt La Tene triskele */
+   /* Square-aligned 4-sided pyramidal pantile/slate cella roof crowned by gilt La Tene triskele */
    svNoWalk(()=>{
-    cone(v?'slate':'pantile',0,py+cellaH,0,cellaW*.76,3.45,P(v?'slate':'pantile'),4,PI*.25);
-    pole('gold',[0,py+cellaH+3.40,0],[0,py+cellaH+4.25,0],.042,P('gold'),8);
+    box('oak',0,py+cellaH-.08,0,cellaW+.44,.08,cellaW+.44,P('oakDark'));
+    W(0,py+cellaH,0,PI*.25,()=>{
+     cone(v?'slate':'pantile',0,0,0,(cellaW+1.24)*Math.SQRT1_2,3.45,P(v?'slate':'pantile'),4);
+    });
+    pole('gold',[0,py+cellaH+3.40,0],[0,py+cellaH+4.26,0],.042,P('gold'),8);
     tvTriskeleBoss(0,py+cellaH+4.42,0,0,.38,{mk:'gold'});
    });
    for(const sx of [-2.4,2.4])tvOghamPillar(sx,py,ambW*.5+.15,0,3.45,{w:.34,mk:'marble',seed:9341+(sx>0?5:2)});

@@ -45,13 +45,13 @@ defBuilding({
   /* East cyclopean drum bastion (+X) + soaring 5.6 m clear Giant carriageway bridge crowned by defaced-Eye & Torc */
   svNoWalk(()=>{
    W(7.4,0,-.45,0,()=>{
-    cyl('basalt',0,0,0,4.55,py,P('basaltDark'),16,4.4,false);
+    cyl('rubble',0,0,0,4.58,py,P('rubble'),16,4.42,false);
     for(let c=0;c<6;c++){
      const cy=py+c*(wh/6),ch=wh/6+.01;
      const r0=4.36-c*.05,r1=r0-.04;
-     const mk=c===1||c===4?'travertine':(c===3?'ironstone':(c===5?'cedar':'basalt'));
-     cyl(mk,0,cy,0,r0,ch,P(c===5?'cedarDark':mk),16,r1,false);
-     if(c>=4){
+     const mk=c===0||c===2?'rubble':(c===5?'cedar':'basalt');
+     cyl(mk,0,cy,0,r0,ch,P(c===5?'cedarDark':(c===3?'basaltDark':mk)),16,r1,false);
+     if(c>=3){
       for(let k=0;k<8;k++){
        const ka=k*(TAU/8);
        box('endgrain',Math.sin(ka)*(r0+.04),cy+ch*.28,Math.cos(ka)*(r0+.04),.22,.22,.22,P('cedarDark'),ka);
@@ -61,11 +61,14 @@ defBuilding({
     vrDefacedEyeBoss(0,py+3.15,4.28,0,1.65,.62,{});
     vrConicalGaulRoof(4.10,py+wh,4.25,{mk:'slate',col:P('slate'),porch:false,smoke:false});
    });
-   box('cedar',0,5.75,-.45,7.4,.48,6.6,P('cedarDark'));
-   box('basalt',0,6.23,-.45,7.0,2.85,6.2,P('basalt'));
-   vrGaulGableRoof(7.2,6.4,9.08,2.45,{mk:'thatch',col:P('thatchFern')});
-   vrDefacedEyeBoss(0,7.55,2.75,0,2.25,.76,{});
-   for(const sx of [-2.4,2.4])vrBreacanBanner(sx,8.55,2.82,0,1.0,2.25,{});
+   W(0,0,-.45,0,()=>{
+    box('cedar',0,5.75,0,7.4,.48,6.6,P('cedarDark'));
+    box('daub',0,6.23,0,7.0,2.85,6.2,P('daub'));
+    for(const sx of [-2.4,0,2.4])box('cedar',sx,6.23,3.12,.18,2.85,.12,P('cedarDark'));
+    vrGaulGableRoof(7.2,6.4,9.08,2.45,{mk:'thatch',col:P('thatchFern')});
+    vrDefacedEyeBoss(0,7.55,3.20,0,2.25,.76,{});
+    for(const sx of [-2.4,2.4])vrBreacanBanner(sx,8.55,3.25,0,1.0,2.25,{});
+   });
   });
   vrCompoundStair(-7.4,6.25,0,py,PI,{w:3.0});
   vrWalkTarget('approach',-7.4,0,7.25,{outside:true});
@@ -134,7 +137,7 @@ defBuilding({
    vrDualPortal(-1.2,2.2,py,5.52,{giantName:'bastion-giant-door',humanName:'bastion-freedman-door'});
    /* Upper cedar-and-basalt artillery deck with torsion onager arm & fire-beacon */
    svNoWalk(()=>{
-    box('travertine',0,py+wh,0,12.0,.36,12.0,P('travertine'));
+    box('cedar',0,py+wh,0,12.0,.36,12.0,P('cedarDark'));
     box('basalt',0,py+wh+.36,0,10.2,3.45,10.2,P('basalt'));
     vrGaulGableRoof(10.4,10.4,py+wh+3.81,3.45,{mk:'slate',col:P('slate')});
     beam('iron',[5.1,py+wh+3.4,0],[6.6,py+wh+4.1,0],.05,P('iron'),true,6);

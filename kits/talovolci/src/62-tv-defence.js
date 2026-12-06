@@ -48,11 +48,13 @@ defBuilding({
     tvPitchedRoof(6.6,9.6,py+wh,3.15,{mk:'slate',col:P('slate')});
    });
    /* Overhead gatehouse gallery clearing y = 4.6 m above the carriageway */
-   box('oak',0,4.65,-.3,6.6,.38,5.8,P('oakDark'));
-   box('daub',0,5.03,-.3,6.4,2.45,5.4,P('daub'));
-   tvPitchedRoof(6.6,5.6,7.48,2.15,{mk:'thatch',col:P('thatch')});
-   tvTriskeleBoss(0,6.25,2.45,0,.42,{mk:'gold'});
-   for(const sx of [-2.2,2.2])tvTartanBanner(sx,6.85,2.52,0,.85,1.95,{});
+   W(0,0,-.3,0,()=>{
+    box('oak',0,4.65,0,6.6,.38,5.8,P('oakDark'));
+    box('daub',0,5.03,0,6.4,2.45,5.4,P('daub'));
+    tvPitchedRoof(6.6,5.6,7.48,2.15,{mk:'thatch',col:P('thatch')});
+    tvTriskeleBoss(0,6.25,2.75,0,.42,{mk:'gold'});
+    for(const sx of [-2.2,2.2])tvTartanBanner(sx,6.85,2.82,0,.85,1.95,{});
+   });
   });
   tvStair(-6.4,5.15,0,py,PI,{w:2.3,run:.9});
   tvWalkTarget('approach',-6.4,0,5.95,{outside:true});
@@ -123,7 +125,7 @@ defBuilding({
     for(const sx of [-2.2,0,2.2])for(const sz of [-1,1]){
      box('oak',sx,py+wh+1.65,sz*3.84,.88,1.15,.12,P('oakDark'));
     }
-    cone('slate',0,py+wh+3.77,0,5.8,3.65,P('slate'),8,PI*.125);
+    W(0,py+wh+3.72,0,PI*.25,()=>cone('slate',0,0,0,8.55*Math.SQRT1_2,3.65,P('slate'),4));
     /* Beacon brazier arm projecting on +X */
     beam('iron',[3.8,py+wh+3.2,0],[5.1,py+wh+3.8,0],.045,P('iron'),true,6);
     cyl('iron',5.1,py+wh+3.45,0,.38,.42,P('iron'),8,.28,false);
@@ -232,7 +234,10 @@ defBuilding({
    for(const sx of [3.9,6.9])for(const sz of [-3.8,2.9]){
     pole('oak',[sx,py,sz],[sx,py+3.55,sz],.12,P('oakDark'),8);
    }
-   tvPitchedRoof(3.8,7.6,py+3.55,1.45,{mk:'thatch',col:P('thatch')});
+   W(5.4,0,-.45,0,()=>{
+    box('oak',0,py+3.42,0,3.3,.16,7.2,P('oakDark'));
+    tvPitchedRoof(3.5,7.4,py+3.55,1.35,{mk:'thatch',col:P('thatch'),overhang:.35});
+   });
    cyl('oak',5.4,py+.45,-.45,.52,1.65,P('oak'),12,.52,false);
    for(let k=0;k<4;k++){
     const a=k*PI*.5;

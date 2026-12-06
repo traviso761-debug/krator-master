@@ -13,15 +13,15 @@ defBuilding({
  cut:true,
  giant:true,
  dualScale:true,
- vaultH:6.35,
+ vaultH:6.65,
  w:25.4,
  d:20.6,
- h:16.4,
+ h:16.8,
  tags:{types:['civic'],wealth:null,style:VR_STYLES.shumariGaul,role:'civic',job:'scribing',landmark:true,lit:true},
  build(o){
   const v=(o&&o.v)|0;
   vrBindRec(DEFS.vr_council_of_torcs);
-  const py=.90,wh=6.35;
+  const py=.90,wh=6.65;
   W(0,0,-.85,0,()=>{
    vrIshigakiPlinth(22.4,15.2,py,{});
    vrHollowBox(22.0,14.8,py,wh,{
@@ -33,24 +33,26 @@ defBuilding({
      {x:7.4,y:py+2.30,w:1.25,h:2.0,kind:'window',glassKind:'lit'}
     ],
     back:[
-     {x:-6.2,y:py+2.40,w:1.25,h:1.95,kind:'window',glassKind:'lit'},
-     {x:0,y:py+2.55,w:1.45,h:2.10,kind:'window',glassKind:'lit'},
-     {x:6.2,y:py+2.40,w:1.25,h:1.95,kind:'window',glassKind:'lit'}
+     {x:-6.2,y:py+2.65,w:1.25,h:1.95,kind:'window',glassKind:'lit'},
+     {x:0,y:py+2.80,w:1.45,h:2.10,kind:'window',glassKind:'lit'},
+     {x:6.2,y:py+2.65,w:1.25,h:1.95,kind:'window',glassKind:'lit'}
     ],
-    left:[{x:0,y:py+2.40,w:1.25,h:1.90,kind:'window',glassKind:'lit'}],
-    right:[{x:0,y:py+2.40,w:1.25,h:1.90,kind:'window',glassKind:'lit'}]
+    left:[{x:0,y:py+2.65,w:1.25,h:1.90,kind:'window',glassKind:'lit'}],
+    right:[{x:0,y:py+2.65,w:1.25,h:1.90,kind:'window',glassKind:'lit'}]
    });
    vrDualPortal(-2.0,3.0,py,7.22,{giantW:2.65,giantH:4.70,giantName:'council-giant-door',humanName:'council-freedman-door'});
+   /* Shoulder-height (+2.35 m) freedman mezzanine gallery so human tribunes stand eye-to-eye with Vrivolci Giants */
+   vrFreedmanGallery(20.6,13.4,py,2.35,{depth:1.85});
    vrGaulGableRoof(22.2,15.0,py+wh,4.45,{mk:'slate',col:P('slate')});
    vrTorcBoss(-2.0,py+5.80,7.58,0,.54,{mk:'gold'});
    for(const sx of [-8.4,8.4])vrBreacanBanner(sx,py+wh-.35,7.55,0,1.08,2.45,{});
    for(const sx of [-5.4,5.4])vrOghamFolkStele(sx,0,8.85,0,4.05,{w:.48,seed:9551+(sx>0?7:2)});
-   FURNISH('vrivolci_hero_council_throne',0,py+.02,-5.2,0);
-   FURNISH('vrivolci_hero_defaced_lintel_shrine',6.4,py+.02,-6.5,0);
-   FURNISH('vrivolci_common_feast_table',-4.8,py+.02,-.2,PI*.5);
-   FURNISH('vrivolci_common_feast_table',4.8,py+.02,-.2,-PI*.5);
-   FURNISH('vrivolci_common_ablaq_hearth',0,py+.02,.8,0);
-   vrWarmLamp(0,py+3.2,0,true);
+   FURNISH('vrivolci_hero_council_throne',0,py+.02,-4.3,0);
+   FURNISH('vrivolci_hero_defaced_lintel_shrine',5.2,py+.02,-4.5,0);
+   FURNISH('vrivolci_common_feast_table',-4.2,py+.02,.2,PI*.5);
+   FURNISH('vrivolci_common_feast_table',4.2,py+.02,.2,-PI*.5);
+   FURNISH('vrivolci_common_ablaq_hearth',0,py+.02,1.2,0);
+   vrWarmLamp(0,py+3.5,0,true);
   });
   vrCompoundStair(0,8.55,0,py,PI,{w:4.0});
   vrWalkTarget('approach',0,0,9.75,{outside:true});

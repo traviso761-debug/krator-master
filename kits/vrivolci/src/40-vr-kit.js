@@ -32,14 +32,111 @@ function vrWireOpeningMats(){
 }
 vrWireOpeningMats();
 
-function vrBindRec(d){
+let VR_CUR_DROP=0;
+function vrWithDrop(drop,fn){const k=VR_CUR_DROP;VR_CUR_DROP=drop>0?+drop:0;try{return fn();}finally{VR_CUR_DROP=k;}}
+
+function vrBindRec(d,o){
  if(!CURREC||!d)return;
  CURREC.giant=d.giant==null?true:!!d.giant;
  CURREC.dualScale=!!d.dualScale;
  CURREC.solidMarker=!!d.solidMarker;
  CURREC.vaultH=d.vaultH==null?(CURREC.giant?VR_GIANT_VAULT:3.4):d.vaultH;
+ const dp=(o&&o.drop>0)?+o.drop:VR_CUR_DROP;
+ if(dp>0)CURREC.drop=dp;
  CURREC.walkTargets=[];
  CURREC.sockets=[];
+ CURREC._rootInv=CM.clone().invert();
+ CURREC._frontDoors=[];
+}
+
+/* Sloped-kipuka & cliff-ledge battered polygonal flood-basalt ishigaki & cyclopean podium skirt (extends from y=-drop..0) */
+function vrDropSkirt(w,d,drop,isDrum,R){
+ if(!(drop>.08))return;
+ const dp=Math.min(18,drop);
+ svNoWalk(()=>{
+  if(isDrum){
+   const r0=R==null?w*.5:R;
+   const nc=Math.max(2,Math.min(8,Math.ceil(dp/1.35)));
+   const ch=dp/nc;
+   for(let c=0;c<nc;c++){
+    const y0=-dp+c*ch;
+    const u0=c/nc,u1=(c+1)/nc;
+    const rb=r0+.36+(1-u0)*Math.min(1.6,dp*.15);
+    const rt=r0+.36+(1-u1)*Math.min(1.6,dp*.15);
+    const mk=c===nc-1?'tuff':(c%2===0?'rubble':'basalt');
+    cyl(mk,0,y0,0,rb,ch+.02,P(mk==='basalt'?'basaltDark':mk),16,rt,false);
+   }
+  }else{
+   const nc=Math.max(2,Math.min(8,Math.ceil(dp/1.35)));
+   const ch=dp/nc;
+   for(let c=0;c<nc;c++){
+    const y0=-dp+c*ch;
+    const u0=c/nc;
+    const pad=.36+(1-u0)*Math.min(1.8,dp*.16);
+    const mk=c===nc-1?'tuff':(c%2===0?'rubble':'basalt');
+    box(mk,0,y0,0,w+pad*2,ch+.02,d+pad*2,P(mk==='basalt'?'basaltDark':mk));
+   }
+   /* Downhill recessed cedar-and-basalt cellar portal on tall cliff-ledge podiums (drop >= 3.2 m) */
+   if(dp>=3.2&&w>=7.0){
+    const ay=-dp+.18,ah=Math.min(2.35,dp-.75),az=d*.5+.36+Math.min(1.8,dp*.08);
+    box('basalt',0,ay,az,1.82,ah+.26,.26,P('basaltDark'));
+    box('cedar',0,ay+.04,az+.06,1.32,ah-.06,.18,P('cedarDark'));
+    vrSpiralBoss(0,ay+ah+.10,az+.16,0,.14,{mk:'bronze',backing:false});
+   }
+  }
+ });
+}
+
+/* Interior U-shaped shoulder-height (+2.35 m) freedman mezzanine gallery so human tribunes stand eye-to-eye with Giants */
+function vrFreedmanGallery(w,d,yFloor,galH,o){
+ const opt=o||{};
+ const gh=galH==null?2.35:galH;
+ const gw=opt.depth==null?2.05:opt.depth;
+ const yG=yFloor+gh;
+ const hw=w*.5-.42,hd=d*.5-.42;
+ /* Rear + left + right walkable cedar deck planks on Ogham-notched stave piers */
+ box('timber',0,yG-.14,-hd+gw*.5,hw*2,.14,gw,P('timber'));
+ for(const sx of [-1,1]){
+  box('timber',sx*(hw-gw*.5),yG-.14,gw*.5,gw,.14,hd*2-gw,P('timber'));
+ }
+ svNoWalk(()=>{
+  const postXs=[-hw+gw,-hw+gw+(hw*2-gw*2)*.5,hw-gw];
+  for(const px of postXs){
+   box('cedar',px,yFloor,-hd+gw-.14,.26,gh-.14,.26,P('cedarDark'));
+   box('cedar',px,yG,-hd+gw-.08,.18,.96,.18,P('cedar'));
+  }
+  for(const sx of [-1,1]){
+   for(const pz of [-hd+gw+2.2,hd-2.6]){
+    const px=sx*(hw-gw+.14);
+    box('cedar',px,yFloor,pz,.26,gh-.14,.26,P('cedarDark'));
+    box('cedar',px,yG,pz,.18,.96,.18,P('cedar'));
+   }
+   box('carvedWood',sx*(hw-gw+.08),yG+.84,gw*.5,.10,.12,hd*2-gw-.2,P('cedarPale'));
+   box('cedar',sx*(hw-gw+.08),yG+.42,gw*.5,.08,.08,hd*2-gw-.2,P('cedar'));
+  }
+  box('carvedWood',0,yG+.84,-hd+gw-.08,hw*2-gw*2+.2,.12,.10,P('cedarPale'));
+  box('cedar',0,yG+.42,-hd+gw-.08,hw*2-gw*2+.2,.08,.08,P('cedar'));
+  for(const bx of [-3.4,3.4]){
+   if(Math.abs(bx)<hw-gw-.6)vrBreacanBanner(bx,yG-.05,-hd+gw+.04,0,.78,1.55,{});
+  }
+  /* Twin human-scale 0.20 m-riser travertine & cedar stairs rising along the side galleries */
+  const nSt=12,sRise=gh/nSt,sRun=.26;
+  for(const sx of [-1,1]){
+   const stX=sx*(hw-gw*.5);
+   for(let i=0;i<nSt;i++){
+    const stZ=hd-.55-i*sRun;
+    const topY=yFloor+(i+1)*sRise;
+    box('cedar',stX,topY-.12,stZ,gw*.68,.12,sRun+.03,P('cedarDark'));
+    box('travertine',stX,topY-.03,stZ,gw*.66,.03,sRun+.02,P('travertine'));
+   }
+  }
+ });
+ if(svWalkOn()){
+  for(const sx of [-1,1]){
+   const stX=sx*(hw-gw*.5);
+   KWALK.strip({a:svWP(stX,yFloor,hd-.45),b:svWP(stX,yG,hd-.45-12*.26),w:1.15,name:'gallery-stair',tag:'stair:'+CURKEY});
+  }
+ }
 }
 
 function vrWalkTarget(name,x,y,z,o){
@@ -66,31 +163,68 @@ function vrWarmLamp(x,y,z,big){
  HALOS.push({x:p.x,y:p.y,z:p.z,r:c.r,g:c.g,b:c.b,big:!!big});
 }
 
-/* Shumari/Dalab battered polygonal flood-basalt ishigaki plinth + travertine quoin coping + walkable flagstone slab */
+/* Battered polygonal flood-basalt drystone (ishigaki) & cyclopean plinth + volcanic tuff coping + walkable flagstone slab */
 function vrIshigakiPlinth(w,d,h,o){
  const opt=o||{};
+ const drop=opt.drop!=null?opt.drop:(CURREC&&CURREC.drop>0?CURREC.drop:0);
+ if(drop>.08)vrDropSkirt(w,d,drop,false,0);
  if(h<=.04)return;
  svNoWalk(()=>{
-  box('rubble',0,0,0,w+.48,h*.42,d+.48,P('rubble'));
-  box('basalt',0,h*.38,0,w+.24,h*.44,d+.24,P('basalt'));
-  box('travertine',0,h*.80,0,w+.12,h*.20,d+.12,P('travShade'));
+  box('rubble',0,0,0,w+.54,h*.46,d+.54,P('rubble'));
+  box('basalt',0,h*.42,0,w+.28,h*.42,d+.28,P('basaltDark'));
+  box('tuff',0,h*.82,0,w+.14,h*.18,d+.14,P('tuff'));
   for(const sx of [-1,1])for(const sz of [-1,1]){
-   box('travertine',sx*(w*.5+.04),0,sz*(d*.5+.04),.38,h,.38,P('travertine'));
+   box('basalt',sx*(w*.5+.05),0,sz*(d*.5+.05),.42,h,.42,P('basaltDark'));
   }
  });
  box('paving',0,0,0,w,h,d,opt.floorCol||P('paving'));
 }
 
-/* Circular 16-gon Dalab/Shumari battered cyclopean-and-ablaq drum plinth + walkable interior floor */
+/* Circular 16-gon Dalab/Shumari battered cyclopean flood-basalt drum plinth + walkable interior floor */
 function vrDrumPlinth(R,h){
+ const drop=CURREC&&CURREC.drop>0?CURREC.drop:0;
+ if(drop>.08)vrDropSkirt(R*2,R*2,drop,true,R);
  svNoWalk(()=>{
-  cyl('rubble',0,0,0,R+.44,h*.48,P('rubble'),16,R+.24,false);
-  cyl('basalt',0,h*.45,0,R+.24,h*.38,P('basalt'),16,R+.10,false);
-  cyl('travertine',0,h*.82,0,R+.12,h*.18,P('travertine'),16,R+.04,false);
+  cyl('rubble',0,0,0,R+.50,h*.48,P('rubble'),16,R+.28,false);
+  cyl('basalt',0,h*.45,0,R+.28,h*.38,P('basaltDark'),16,R+.12,false);
+  cyl('tuff',0,h*.82,0,R+.12,h*.18,P('tuff'),16,R+.04,false);
  });
  const sIn=R*1.42;
  box('paving',0,0,0,sIn,h,sIn,P('paving'));
  W(0,0,0,PI*.25,()=>box('paving',0,0,0,sIn,h,sIn,P('paving')));
+}
+
+/* Dedicated human-scale (0.20 m travertine risers) entry flight aligned directly to a freedman doorway */
+function vrHumanStairFlight(x,z,y0,y1,yaw,w){
+ const rise=y1-y0;
+ if(rise<=.05)return null;
+ const fw=Math.max(1.55,w==null?1.95:w);
+ const nSt=Math.max(3,Math.ceil(rise/.20-1e-9));
+ const hRiser=rise/nSt,hGoing=.28,run=nSt*hGoing;
+ const ux=Math.sin(yaw==null?0:yaw),uz=Math.cos(yaw==null?0:yaw);
+ const px=uz,pz=-ux;
+ const at=(s,r)=>[x+ux*s+px*r,z+uz*s+pz*r];
+ const yawB=Math.atan2(ux,uz);
+ svNoWalk(()=>{
+  for(let i=0;i<nSt;i++){
+   const s0=i*hGoing,s1=(i+1)*hGoing+.02;
+   const topY=y0+(i+1)*hRiser;
+   const q=at((s0+s1)*.5,0);
+   box('basalt',q[0],y0,q[1],fw,Math.max(.04,topY-y0-.05),s1-s0,P('basaltDark'),yawB);
+   box('travertine',q[0],topY-.05,q[1],fw+.02,.05,s1-s0+.02,P('travertine'),yawB);
+  }
+  for(const sd of [-1,1]){
+   const fNewel=at(.14,sd*(fw*.5+.14));
+   box('basalt',fNewel[0],y0,fNewel[1],.28,.56,.28,P('basaltDark'),yawB);
+   sph('bronze',fNewel[0],y0+.62,fNewel[1],.09,P('bronze'),1,8);
+  }
+ });
+ if(svWalkOn()){
+  const f=at(0,0),t=at(run,0);
+  KWALK.strip({a:svWP(f[0],y0,f[1]),b:svWP(t[0],y1,t[1]),w:fw,name:'freedman-stair',tag:'stair:'+CURKEY});
+ }
+ SV_STAIR.n++;
+ return {w:fw,run,foot:at(0,0),top:at(run,0)};
 }
 
 /* Compound Giant (0.60 m basalt risers) + human freedman (0.20 m travertine steps) dual-tread stair registered on KWALK */
@@ -98,7 +232,22 @@ function vrCompoundStair(x,z,y0,y1,yaw,o){
  const opt=o||{};
  const rise=y1-y0;
  if(rise<=.05)return null;
- const w=Math.max(VR_STAIR_MIN_W,opt.w==null?3.0:opt.w);
+ /* Auto-align front entry stairs (`yaw ~ PI`) directly to declared Giant & Human front doors so steps never miss a portal! */
+ if(!opt._direct&&CURREC&&CURREC._frontDoors&&CURREC._frontDoors.length>0&&Math.abs(Math.abs(yaw==null?0:yaw)-PI)<.25){
+  const fds=CURREC._frontDoors;
+  const gd=fds.find(d=>d.kind==='giant');
+  const hd=fds.find(d=>d.kind==='human');
+  if(gd&&hd){
+   const gRes=vrCompoundStair(gd.x,z,y0,y1,yaw,Object.assign({},opt,{w:Math.max(gd.w+1.12,3.45),_direct:true}));
+   vrHumanStairFlight(hd.x,z-(Math.max(3,Math.ceil(rise/.21-1e-9))%3===0?Math.max(3,Math.ceil(rise/.21-1e-9)):Math.max(3,Math.ceil(rise/.21-1e-9))+(3-(Math.max(3,Math.ceil(rise/.21-1e-9))%3)))*.30+Math.max(3,Math.ceil(rise/.20-1e-9))*.28,y0,y1,yaw,hd.w+.72);
+   return gRes;
+  }
+  const d0=gd||hd||fds[0];
+  if(d0&&Math.abs(d0.x-x)>.08){
+   return vrCompoundStair(d0.x,z,y0,y1,yaw,Object.assign({},opt,{w:gd?Math.max(opt.w==null?3.0:opt.w,gd.w+1.05):Math.max(2.0,d0.w+.82),_direct:true}));
+  }
+ }
+ const w=Math.max(opt._direct?1.8:VR_STAIR_MIN_W,opt.w==null?3.0:opt.w);
  const humanN=Math.max(3,Math.ceil(rise/.21-1e-9));
  const mult3=humanN%3===0?humanN:humanN+(3-(humanN%3));
  const giantN=Math.max(1,mult3/3);
@@ -150,24 +299,35 @@ function vrCompoundStair(x,z,y0,y1,yaw,o){
  return {w,run,foot:at(0,0),top:at(run,0)};
 }
 
+function vrRecordFrontDoor(kind,dw,y0){
+ if(!CURREC||!CURREC._rootInv||!CURREC._frontDoors)return;
+ const mRel=CURREC._rootInv.clone().multiply(CM);
+ const e=mRel.elements;
+ const relYaw=Math.atan2(e[8],e[10]);
+ if(Math.abs(relYaw)<.16&&e[14]>1.2){
+  CURREC._frontDoors.push({kind,x:e[12],y:y0,z:e[14],w:dw});
+ }
+}
+
 /* Monolithic Dalab-trilithon / Shumari-ablaq Giant portal (4.45 m clear) crowned with defaced-Eye clockwise spiral & torc */
 function vrGiantPortal(x,y0,z,yaw,w,h,o){
  const opt=o||{};
  const dw=w==null?2.45:w;
  const dh=Math.max(VR_GIANT_MIN_DOOR,h==null?VR_GIANT_DOOR:h);
  W(x,y0,z,yaw==null?0:yaw,()=>{
+  vrRecordFrontDoor('giant',dw,y0);
   svNoWalk(()=>{
-   /* Battered Tiwanaku/Dalab monolithic basalt jambs + travertine impost blocks */
+   /* Battered Tiwanaku/Dalab monolithic basalt jambs + volcanic tuff impost blocks */
    for(const sx of [-1,1]){
-    box('basalt',sx*(dw*.5+.22),0,0,.44,dh*.78,.54,P('basalt'));
-    box('travertine',sx*(dw*.5+.20),dh*.78,0,.42,dh*.22,.52,P('travertine'));
+    box('basalt',sx*(dw*.5+.24),0,0,.48,dh*.82,.56,P('basaltDark'));
+    box('tuff',sx*(dw*.5+.22),dh*.82,0,.46,dh*.18,.54,P('tuff'));
     /* Giant-cut Ogham notches up the stone jamb */
-    for(let k=0;k<4;k++)box('bronze',sx*(dw*.5+.22),.85+k*.78,.28,.16,.022,.024,P('bronze'));
+    for(let k=0;k<4;k++)box('bronze',sx*(dw*.5+.24),.85+k*.78,.29,.16,.022,.024,P('bronze'));
    }
-   /* Massive stepped trilithon lintel + defaced Dalab Eye recarved with clockwise spirla */
-   box('basalt',0,dh,0,dw+1.08,.44,.62,P('basaltDark'));
-   box('ironstone',0,dh+.44,0,dw+1.22,.16,.66,P('ironstone'));
-   vrDefacedEyeBoss(0,dh+.24,.32,0,Math.min(1.65,dw*.68),.44,{});
+   /* Massive stepped basalt trilithon lintel + tier-cedar hood + defaced Dalab Eye recarved with clockwise spirla */
+   box('basalt',0,dh,0,dw+1.14,.46,.64,P('basaltDark'));
+   box('cedar',0,dh+.46,0,dw+1.26,.16,.68,P('cedarDark'));
+   vrDefacedEyeBoss(0,dh+.24,.33,0,Math.min(1.65,dw*.68),.44,{});
   });
   svLeaf(0,0,.02,0,dw,dh,{
    pair:true,
@@ -181,16 +341,20 @@ function vrGiantPortal(x,y0,z,yaw,w,h,o){
  });
 }
 
-/* Escaped human freedman doorway (2.20 m clear) in ablaq & carved cedar with bronze clockwise spiral boss */
+/* Escaped human freedman doorway (2.20 m clear) in Gaulish carved cedar & basalt with bronze clockwise spiral boss */
 function vrHumanDoor(x,y0,z,yaw,w,h,o){
  const opt=o||{};
  const dw=w==null?1.28:w;
  const dh=Math.min(VR_HUMAN_MAX_DOOR,h==null?VR_HUMAN_DOOR:h);
  W(x,y0,z,yaw==null?0:yaw,()=>{
+  vrRecordFrontDoor('human',dw,y0);
   svNoWalk(()=>{
-   for(const sx of [-1,1])box('travertine',sx*(dw*.5+.12),0,0,.24,dh+.14,.38,P('travertine'));
-   box('ironstone',0,dh,0,dw+.56,.26,.42,P('ironstone'));
-   vrSpiralBoss(0,dh+.13,.22,0,.14,{mk:'bronze',backing:false});
+   for(const sx of [-1,1]){
+    box('basalt',sx*(dw*.5+.13),0,0,.26,.42,.40,P('basaltDark'));
+    box('cedar',sx*(dw*.5+.12),.42,0,.24,dh-.28,.38,P('cedarDark'));
+   }
+   box('carvedWood',0,dh,0,dw+.58,.26,.44,P('cedarPale'));
+   vrSpiralBoss(0,dh+.13,.23,0,.14,{mk:'bronze',backing:false});
   });
   svLeaf(0,0,.02,0,dw,dh,{
    pair:false,
@@ -204,15 +368,15 @@ function vrHumanDoor(x,y0,z,yaw,w,h,o){
  });
 }
 
-/* Transparent amber/lit KGLASS window framed in joggled ablaq & cedar (zero dark voids!) */
+/* Transparent amber/lit KGLASS window framed in Gaulish carved cedar & dark basalt sill (zero dark voids!) */
 function vrDressWindow(op,t){
  const w=op.w,h=op.h;
  W(op.x,op.y,0,0,()=>{
   svNoWalk(()=>{
-   box('travertine',0,0,0,w+.18,.12,t+.10,P('travShade'));
-   box('basalt',-w*.5+.04,.09,0,.10,h-.18,t+.06,P('basalt'));
-   box('basalt',w*.5-.04,.09,0,.10,h-.18,t+.06,P('basalt'));
-   box('ironstone',0,h-.10,0,w+.22,.18,t+.10,P('ironstone'));
+   box('basalt',0,0,0,w+.20,.12,t+.12,P('basaltDark'));
+   box('cedar',-w*.5+.04,.09,0,.10,h-.18,t+.08,P('cedarDark'));
+   box('cedar',w*.5-.04,.09,0,.10,h-.18,t+.08,P('cedarDark'));
+   box('carvedWood',0,h-.10,0,w+.24,.18,t+.12,P('cedarPale'));
    if(w>=.76)pole('bronze',[0,.09,0],[0,h-.10,0],.022,P('bronze'),6);
   });
   svPane(0,.09,.01,0,Math.max(.18,w-.16),Math.max(.22,h-.18),{
@@ -224,17 +388,18 @@ function vrDressWindow(op,t){
 }
 
 /* Hybrid wall builder along local X [-L/2..L/2]:
-   modes:
-     - 'ablaq-murus': Shumari horizontal ablaq (flood-basalt + cream travertine + crimson ironstone) lower courses
-                      topped with Gaulish murus-gallicus tier-cedar tie-beam headers & iron spikes!
-     - 'dalab-gaul':  Dalab battered cyclopean basalt + ochre rammed-earth/fret lower courses topped with cedar murus cribbing!
-     - 'basalt-cork': Flood-basalt & sprawl-oak cork-bark/daub artisan framing! */
+   Gaulish timber/murus/wattle styling overlaid onto heavy battered Dalab/Shumari cyclopean & drystone substrates:
+     - 'ablaq-murus' / 'murus-basalt': Battered flood-basalt & fieldstone lower massing + Four-Arm Gaulish murus gallicus
+       timber-laced stone courses with horizontal tier-cedar tie-beams, vertical studs & iron-spiked header butts!
+     - 'dalab-gaul':  Battered Dalab cyclopean stone & ochre rammed-earth/fret lower substrate supporting classic Gaulish
+       half-timbered wattle-and-daub & carved cedar framing!
+     - 'basalt-cork': Flood-basalt drystone sockel + Gaulish sprawl-oak cork, wicker wattle & daub framing! */
 function vrHybridWall(L,y0,h,opens,o){
  const opt=o||{};
  const mode=opt.mode||'ablaq-murus';
  const t=opt.t==null?.58:opt.t;
  const ops=(opens||[]).slice().sort((a,b)=>a.x-b.x);
- const nc=Math.max(4,Math.round(h/.52));
+ const nc=Math.max(5,Math.round(h/.54));
  const ch=h/nc;
  const xMin=-L*.5,xMax=L*.5;
 
@@ -242,21 +407,23 @@ function vrHybridWall(L,y0,h,opens,o){
   const cy0=y0+c*ch,cy1=cy0+ch;
   const u=c/nc;
   let mk='basalt',col=P('basalt'),dz=0;
-  if(mode==='ablaq-murus'){
-   if(u>=.68){mk=c%2===0?'rubble':'cedar';col=P(c%2===0?'rubble':'cedar');dz=.02;}
-   else if(c%4===1){mk='travertine';col=P('travertine');dz=.012;}
-   else if(c%4===3){mk='ironstone';col=P('ironstone');dz=.010;}
-   else{mk='basalt';col=P('basalt');}
+  if(mode==='ablaq-murus'||mode==='murus-basalt'){
+   dz=(1-u)*.14;
+   if(c===nc-1){mk='cedar';col=P('cedarDark');dz+=.03;}
+   else if(u>=.36&&c%2===1){mk='timber';col=P('cedar');dz+=.02;}
+   else if(c===0||c===2){mk='rubble';col=P('rubble');}
+   else{mk='basalt';col=P(c%3===0?'basaltDark':'basalt');}
   }else if(mode==='dalab-gaul'){
-   /* Battered Dalab cyclopean & ochre rammed-earth lower massing stepping inward as u rises, topped by Gaulish cedar cribbing */
-   dz=(1-u)*.16;
-   if(u>=.70){mk=c%2===0?'cedar':'rubble';col=P(c%2===0?'cedar':'rubble');}
+   dz=u<.45?(1-u/.45)*.20:0;
+   if(c===0){mk='basalt';col=P('basaltDark');dz+=.03;}
+   else if(c===1){mk='rammed';col=P('rammed');}
    else if(c===2){mk='dalabFret';col=P('dalabFret');}
-   else if(c%2===1){mk='rammed';col=P('rammed');}
-   else{mk='basalt';col=P('basalt');}
+   else if(c===nc-1||c===3){mk='cedar';col=P('cedarDark');dz+=.02;}
+   else{mk=c%3===0?'wicker':'daub';col=P(c%3===0?'wicker':'daub');}
   }else{
-   if(c===0||c===1){mk='basalt';col=P('basalt');dz=.02;}
-   else if(c===nc-1){mk='cedar';col=P('cedarDark');dz=.02;}
+   dz=u<.32?(1-u/.32)*.12:0;
+   if(c===0||c===1){mk=c===0?'rubble':'basalt';col=P(c===0?'rubble':'basaltDark');dz+=.02;}
+   else if(c===nc-1){mk='cedar';col=P('cedarDark');dz+=.02;}
    else{mk=c%2?'daub':'cork';col=P(c%2?'daub':'cork');}
   }
 
@@ -275,18 +442,30 @@ function vrHybridWall(L,y0,h,opens,o){
    const segW=xMax-curX;
    svNoWalk(()=>box(mk,curX+segW*.5,cy0,0,segW,ch,t+dz,col));
   }
-  /* Giant four-arm murus gallicus tier-cedar tie-beam headers & iron spikes in the upper Gaulish frieze band */
-  if(u>=.62&&c<nc-1&&c%2===1){
+  /* Giant four-arm murus gallicus tier-cedar cross-headers & forged iron spikes */
+  if(((mode==='ablaq-murus'||mode==='murus-basalt')&&u>=.34&&c<nc-1&&c%2===1)||(mode==='dalab-gaul'&&c===3)){
    const step=1.55,nH=Math.max(2,Math.floor((L-.9)/step));
    for(let i=0;i<=nH;i++){
     const hx=-L*.5+.45+i*((L-.9)/Math.max(1,nH));
     const hitOp=ops.some(op=>cy1>op.y&&cy0<op.y+op.h&&Math.abs(hx-op.x)<op.w*.5+.24);
     if(hitOp)continue;
     svNoWalk(()=>{
-     box('endgrain',hx,cy0+ch*.26,0,.24,.24,t+dz+.18,P('cedarDark'));
-     box('iron',hx,cy0+ch*.34,(t+dz+.20)*.5,.06,.06,.04,P('iron'));
-     box('iron',hx,cy0+ch*.34,-(t+dz+.20)*.5,.06,.06,.04,P('iron'));
+     box('endgrain',hx,cy0+ch*.24,0,.24,.24,t+dz+.18,P('cedarDark'));
+     box('iron',hx,cy0+ch*.32,(t+dz+.20)*.5,.06,.06,.04,P('iron'));
+     box('iron',hx,cy0+ch*.32,-(t+dz+.20)*.5,.06,.06,.04,P('iron'));
     });
+   }
+  }
+ }
+ /* Vertical Gaulish oak/cedar timber wall-studs on half-timbered upper bays (dalab-gaul & basalt-cork) */
+ if(mode==='dalab-gaul'||mode==='basalt-cork'){
+  const yStud0=y0+h*(mode==='dalab-gaul'?.42:.30),sh=y0+h-yStud0-.06;
+  if(sh>.4){
+   const nSt=Math.max(2,Math.round(L/2.3));
+   for(let s=1;s<nSt;s++){
+    const sx=-L*.5+s*(L/nSt);
+    if(ops.some(op=>op.y+op.h>yStud0&&Math.abs(sx-op.x)<op.w*.5+.26))continue;
+    svNoWalk(()=>box('cedar',sx,yStud0,0,.16,sh,t+.06,P('cedarDark')));
    }
   }
  }
@@ -311,7 +490,7 @@ function vrHybridWall(L,y0,h,opens,o){
  }
 }
 
-/* Hollow 4-wall rectangular shell on Dalab/Shumari substrate with corner monolith quoins */
+/* Hollow 4-wall rectangular shell on battered cyclopean/drystone substrate with basalt & Gaulish timber corner posts */
 function vrHollowBox(w,d,y0,h,o){
  const opt=o||{};
  const t=opt.t==null?.58:opt.t;
@@ -322,8 +501,8 @@ function vrHollowBox(w,d,y0,h,o){
  W(w*.5-t*.5,0,0,PI*.5,()=>vrHybridWall(d-t*1.9,y0,h,opt.right||[],{t,mode,noWalk:opt.noWalk}));
  svNoWalk(()=>{
   for(const sx of [-1,1])for(const sz of [-1,1]){
-   box('basalt',sx*(w*.5-.14),y0,sz*(d*.5-.14),.36,h*.65,.36,P('basaltDark'));
-   box('travertine',sx*(w*.5-.14),y0+h*.65,sz*(d*.5-.14),.34,h*.35,.34,P('travertine'));
+   box('basalt',sx*(w*.5-.14),y0,sz*(d*.5-.14),.42,h*.48,.42,P('basaltDark'));
+   box('cedar',sx*(w*.5-.14),y0+h*.48,sz*(d*.5-.14),.34,h*.52,.34,P('cedarDark'));
   }
  });
 }
@@ -392,12 +571,12 @@ function vrConicalGaulRoof(R,y0,roofH,o){
  const col=opt.col==null?P(mk==='slate'?'slate':(mk==='turf'?'turf':'thatchFern')):opt.col;
  const eaveR=R+(opt.overhang==null?.82:opt.overhang);
  svNoWalk(()=>{
-  /* Shumari/Dalab stepped travertine-and-ironstone stone cornice transition ring beneath the Gaulish thatch eaves! */
-  cyl('travertine',0,y0-.24,0,R+.26,.16,P('travertine'),sides,R+.32,false);
-  cyl('ironstone',0,y0-.08,0,R+.32,.12,P('ironstone'),sides,R+.36,false);
-  /* Steep Gaulish thatch cone + radiating tier-cedar rafters */
-  cyl(mk,0,y0+.04,0,eaveR,.32,P('thatch'),sides,eaveR-.16,false);
-  cyl(mk,0,y0+.34,0,eaveR-.14,roofH*.48,col,sides,eaveR*.54,false);
+  /* Heavy Gaulish tier-cedar wall-plate ring & basalt corbel course beneath the thatch eaves */
+  cyl('basalt',0,y0-.24,0,R+.22,.14,P('basaltDark'),sides,R+.28,false);
+  cyl('cedar',0,y0-.10,0,R+.28,.14,P('cedarDark'),sides,R+.34,false);
+  /* Steep Gaulish thatch cone + radiating tier-cedar rafters (sealed overlap) */
+  cyl(mk,0,y0+.02,0,eaveR,.32,P('thatch'),sides,eaveR-.16,false);
+  cyl(mk,0,y0+.30,0,eaveR-.14,roofH*.50,col,sides,eaveR*.54,false);
   cone(mk,0,y0+roofH*.50,0,eaveR*.56,roofH*.52,col,sides);
   for(let i=0;i<sides;i++){
    const a=i*(TAU/sides);
@@ -414,59 +593,99 @@ function vrConicalGaulRoof(R,y0,roofH,o){
    const sp=new THREE.Vector3(0,topY+.42,0).applyMatrix4(CM);
    SMOKES.push({x:sp.x,y:sp.y,z:sp.z,s:.75});
   }
-  /* Oversized Gaulish gable-horn porch canopy over the Giant portal */
+  /* Oversized Gaulish gable-horn porch canopy tucked cleanly (-0.42 m) into the main thatch cone */
   if(opt.porch!==false){
    const pw=opt.porchW==null?3.65:opt.porchW;
    const pd=opt.porchD==null?1.75:opt.porchD;
-   const py=y0+.28;
+   const py=opt.porchY==null?y0+.28:opt.porchY;
    for(const sx of [-1,1]){
     box('basalt',sx*(pw*.5-.20),opt.plinthY==null?0:opt.plinthY,R+pd-.22,.42,.75,.42,P('basaltDark'));
     pole('carvedWood',[sx*(pw*.5-.20),(opt.plinthY==null?0:opt.plinthY)+.75,R+pd-.22],[sx*(pw*.5-.20),py,R+pd-.22],.14,P('cedarDark'),8);
    }
    box('cedar',0,py-.12,R+pd*.5-.10,pw,.20,pd+.36,P('cedar'));
-   for(const sx of [-1,1]){
-    WX(sx*pw*.27,py+.42,R+pd*.5-.08,0,0,-sx*.58,()=>box(mk,0,0,0,pw*.64,.18,pd+.48,col));
-   }
-   /* Crossed Giant cedar gable horns + clockwise spiral boss */
-   pole('carvedWood',[-.62,py+.68,R+pd+.14],[.28,py+1.38,R+pd+.14],.055,P('cedarPale'),6);
-   pole('carvedWood',[.62,py+.68,R+pd+.14],[-.28,py+1.38,R+pd+.14],.055,P('cedarPale'),6);
-   vrSpiralBoss(0,py+.52,R+pd+.16,0,.22,{mk:'bronze'});
+   const prd=pd+1.15,ph=.78,ptilt=Math.atan2(ph,pw*.5);
+   const pdDrop=.22*(ph/(pw*.5));
+   const psl=Math.hypot(pw*.5+.22,ph+pdDrop)+.05;
+   W(0,py+.06,R+pd*.5-.35,0,()=>{
+    for(const sx of [-1,1]){
+     WX(sx*(pw*.5+.22)*.5,(ph-pdDrop)*.5,0,0,0,-sx*ptilt,()=>box(mk,0,0,0,psl,.18,prd,col));
+    }
+    WX(0,0,prd*.5-.20,0,-PI*.5,0,()=>{
+     prism('daub',[[-pw*.46,0],[pw*.46,0],[0,ph-.04]],-.10,.10,P('daub'));
+    });
+    /* Crossed Giant cedar gable horns + clockwise spiral boss */
+    pole('carvedWood',[-.62,ph-.06,prd*.5-.02],[.28,ph+.64,prd*.5-.02],.055,P('cedarPale'),6);
+    pole('carvedWood',[.62,ph-.06,prd*.5-.02],[-.28,ph+.64,prd*.5-.02],.055,P('cedarPale'),6);
+    vrSpiralBoss(0,ph*.42,prd*.5+.02,0,.21,{mk:'bronze'});
+   });
   }
  });
 }
 
-/* Steep Gaulish cedar-and-thatch / slate gable roof with crossed gable-horns crowning a rectangular ablaq/cyclopean hall */
+/* Sloped lean-to / breacan awning helper along Z from (zBack, yBack) down to (zFront, yFront) */
+function vrLeanToRoof(w,zBack,zFront,yBack,yFront,o){
+ const opt=o||{};
+ const mk=opt.mk||'tartan';
+ const col=opt.col==null?P(mk):opt.col;
+ const th=opt.th==null?.10:opt.th;
+ const eave=opt.eave==null?.22:opt.eave;
+ const backPad=.06;
+ const dz=zFront-zBack,dy=yBack-yFront;
+ const L0=Math.hypot(dz,dy);
+ const tilt=Math.atan2(dy,dz);
+ const span=L0+backPad+eave;
+ const sMid=(L0+eave-backPad)*.5;
+ const cz=zBack+Math.cos(tilt)*sMid;
+ const cy=yBack-Math.sin(tilt)*sMid;
+ svNoWalk(()=>{
+  WX(0,cy,cz,0,tilt,0,()=>box(mk,0,0,0,w,th,span,col));
+ });
+}
+
+/* Steep Gaulish cedar-and-thatch / slate gable roof with flush triangular wattle-and-daub tympanum & crossed gable-horns */
 function vrGaulGableRoof(w,d,y0,rise,o){
  const opt=o||{};
  const mk=opt.mk||'thatch';
  const col=opt.col==null?P(mk==='slate'?'slate':(mk==='turf'?'turf':'thatch')):opt.col;
  const ov=opt.overhang==null?.68:opt.overhang;
- const rw=w+ov*2,rd=d+ov*2;
- const halfW=rw*.5;
- const slopeLen=Math.hypot(halfW,rise)+.16;
- const tilt=Math.atan2(rise,halfW);
+ const rd=d+ov*2;
+ const halfWall=w*.5;
+ const tilt=Math.atan2(rise,halfWall);
+ const dropEave=ov*(rise/halfWall);
+ const halfSpan=halfWall+ov;
+ const slopeLen=Math.hypot(halfSpan,rise+dropEave)+.08;
  svNoWalk(()=>{
-  /* Shumari-style ablaq travertine/ironstone cornice band under the Gaulish roof plate */
-  box('travertine',0,y0-.18,0,w+.24,.18,d+.24,P('travertine'));
+  /* Gaulish tier-cedar wall-plate beam under the overhanging eaves */
+  box('cedar',0,y0-.18,0,w+.24,.18,d+.24,P('cedarDark'));
   for(const sz of [-1,1]){
    const gz=sz*(d*.5-.22);
-   for(let k=0;k<5;k++){
-    const f0=k/5,f1=(k+1)/5;
-    const bw=w*(1-(f0+f1)*.5);
-    if(bw>.25)box(k%2?'cedar':'daub',0,y0+f0*rise,gz,bw,(f1-f0)*rise+.03,.36,P(k%2?'cedarDark':'daub'));
+   /* Flush triangular prism gable tympanum (zero stepped sawtooth spandrels peeking through roof!) */
+   WX(0,y0,gz,0,-PI*.5,0,()=>{
+    prism('daub',[[-halfWall+.04,0],[halfWall-.04,0],[0,rise-.04]],-.18,.18,P('daub'));
+   });
+   /* Gaulish half-timber king-post, tie-beam & side struts strictly below the roof line */
+   box('cedar',0,y0,gz,.24,.18,.40,P('cedarDark'));
+   box('cedar',0,y0+.18,gz,.22,Math.max(.2,rise-.28),.40,P('cedarDark'));
+   for(const sx of [-1,1]){
+    const stX=sx*halfWall*.44,stH=Math.max(.2,rise*.52-.12);
+    box('cedar',stX,y0+.18,gz,.16,stH,.38,P('cedarDark'));
+    /* Raking cedar bargeboards along both verge edges */
+    const bz=sz*(rd*.5-.10);
+    beam('cedar',[sx*halfSpan,y0-dropEave+.02,bz],[0,y0+rise+.05,bz],.15,P('cedarDark'),false,4,.20);
    }
    /* Crossed Gaulish cedar gable horns with carved boar-tusk tips & clockwise bronze spirla at both peaks */
-   const pkZ=gz+sz*(ov+.06);
-   pole('carvedWood',[-.58,y0+rise-.18,pkZ],[.28,y0+rise+.58,pkZ],.055,P('cedarPale'),6);
-   pole('carvedWood',[.58,y0+rise-.18,pkZ],[-.28,y0+rise+.58,pkZ],.055,P('cedarPale'),6);
-   sph('bone',.30,y0+rise+.60,pkZ,.048,P('bone'),1,8);
-   sph('bone',-.30,y0+rise+.60,pkZ,.048,P('bone'),1,8);
-   vrSpiralBoss(0,y0+rise*.46,gz+sz*.22,sz>0?0:PI,Math.min(.34,rise*.18),{mk:'gold'});
+   const pkZ=gz+sz*(ov-.08);
+   pole('carvedWood',[-.58,y0+rise-.12,pkZ],[.28,y0+rise+.64,pkZ],.055,P('cedarPale'),6);
+   pole('carvedWood',[.58,y0+rise-.12,pkZ],[-.28,y0+rise+.64,pkZ],.055,P('cedarPale'),6);
+   sph('bone',.30,y0+rise+.66,pkZ,.048,P('bone'),1,8);
+   sph('bone',-.30,y0+rise+.66,pkZ,.048,P('bone'),1,8);
+   vrSpiralBoss(0,y0+rise*.42,gz+sz*.22,sz>0?0:PI,Math.min(.34,rise*.17),{mk:'gold'});
   }
+  const midY=y0+(rise-dropEave)*.5;
   for(const sx of [-1,1]){
-   WX(sx*halfW*.5,y0+rise*.5,0,0,0,-sx*tilt,()=>box(mk,0,0,0,slopeLen,.20,rd,col));
+   WX(sx*halfSpan*.5,midY,0,0,0,-sx*tilt,()=>box(mk,0,0,0,slopeLen,.20,rd,col));
   }
-  box('timber',0,y0+rise-.05,0,.34,.22,rd+.10,P('timber'));
+  box('timber',0,y0+rise+.02,0,.34,.22,rd+.10,P('timber'));
  });
 }
 
@@ -477,11 +696,11 @@ function vrDualPortal(giantX,humanX,y0,z,o){
  vrHumanDoor(humanX,y0,z,0,opt.humanW==null?1.28:opt.humanW,opt.humanH==null?VR_HUMAN_DOOR:opt.humanH,{name:opt.humanName||'dual-freedman-door'});
 }
 
-/* Heavy basalt-and-ironstone chimney stack with warm hearth smoke */
+/* Heavy flood-basalt, rubble & ironstone-capped chimney stack with warm hearth smoke */
 function vrChimney(x,y0,z,h){
  svNoWalk(()=>{
-  box('basalt',x,y0,z,.84,h*.72,.84,P('basalt'));
-  box('travertine',x,y0+h*.72,z,.88,h*.28,.88,P('travertine'));
+  box('basalt',x,y0,z,.86,h*.68,.86,P('basaltDark'));
+  box('rubble',x,y0+h*.68,z,.88,h*.32,.88,P('rubble'));
   box('ironstone',x,y0+h,z,.98,.16,.98,P('ironstone'));
   if(typeof SMOKES!=='undefined'){
    const sp=new THREE.Vector3(x,y0+h+.28,z).applyMatrix4(CM);

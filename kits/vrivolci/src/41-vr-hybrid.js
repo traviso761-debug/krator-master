@@ -83,12 +83,12 @@ function vrOghamFolkStele(x,y,z,ry,h,o){
  const seed=(opt.seed==null?81:opt.seed)|0;
  W(x,y,z,ry==null?0:ry,()=>{
   box('basalt',0,0,0,w*1.32,.26,w*1.32,P('basaltDark'));
-  /* Battered Dalab-proportioned basalt/travertine shaft */
+  /* Battered Dalab-proportioned flood-basalt & salvaged Dalab-fret shaft */
   const shH=Math.max(1.0,h-.48);
   box('basalt',0,.26,0,w,shH,w,P('basalt'));
   svNoWalk(()=>{
-   box('travertine',0,.26+shH*.42,0,w*1.03,shH*.22,w*1.03,P('travertine'));
-   cone('chiselled',0,.26+shH,0,w*.70,.22,P('travShade'),4,PI*.25);
+   box('dalabFret',0,.26+shH*.42,0,w*1.03,shH*.18,w*1.03,P('dalabFret'));
+   W(0,.26+shH,0,PI*.25,()=>cone('chiselled',0,0,0,w*Math.SQRT1_2,.22,P('tuff'),4));
    const zF=w*.51+.01;
    /* Clockwise start & end spirals + enthusiastic Giant-cut Ogham notches along arris */
    vrSpiralBoss(0,.52,zF,0,Math.min(.14,w*.30),{mk:'bronze',backing:false});

@@ -379,96 +379,143 @@ function tvConicalRoof(R,y0,roofH,o){
     pole('carvedWood',[sx*(pw*.5-.16),opt.plinthY==null?0:opt.plinthY,R+pd-.18],[sx*(pw*.5-.16),py,R+pd-.18],.11,P('oakDark'),8);
    }
    box('oak',0,py-.10,R+pd*.5-.10,pw,.16,pd+.30,P('oak'));
-   WX(0,py+.06,R+pd*.5-.08,0,0,0,()=>{
+   /* Extend porch roof depth back into the main cone (-0.42 m) so the porch ridge tucks cleanly into the conical thatch */
+   WX(0,py+.06,R+pd*.5-.32,0,0,0,()=>{
+    const prd=pd+1.05,ph=.62,ptilt=Math.atan2(ph,pw*.5);
+    const pdDrop=.20*(ph/(pw*.5));
+    const psl=Math.hypot(pw*.5+.20,ph+pdDrop)+.04;
     for(const sx of [-1,1]){
-     W(sx*pw*.27,.34,0,0,()=>{
-      WX(0,0,0,0,0,-sx*.56,()=>box(mk,0,0,0,pw*.62,.14,pd+.42,col));
-     });
+     WX(sx*(pw*.5+.20)*.5,(ph-pdDrop)*.5,0,0,0,-sx*ptilt,()=>box(mk,0,0,0,psl,.14,prd,col));
     }
+    WX(0,0,prd*.5-.18,0,-PI*.5,0,()=>{
+     prism('daub',[[-pw*.46,0],[pw*.46,0],[0,ph-.03]],-.09,.09,P('daub'));
+    });
     /* Crossed Gaulish horse/boar gable horns with bone tusk-tips + spiral boss on porch gable */
-    pole('carvedWood',[-.45,.52,pd*.5+.18],[.22,1.08,pd*.5+.18],.042,P('oakPale'),6);
-    pole('carvedWood',[.45,.52,pd*.5+.18],[-.22,1.08,pd*.5+.18],.042,P('oakPale'),6);
-    sph('bone',.24,1.10,pd*.5+.18,.038,P('bone'),1,8);
-    sph('bone',-.24,1.10,pd*.5+.18,.038,P('bone'),1,8);
-    tvSpiralBoss(0,.42,pd*.5+.19,0,.18,{mk:'bronze',hand:opt.hand==null?1:opt.hand});
+    pole('carvedWood',[-.45,ph-.06,prd*.5-.02],[.22,ph+.48,prd*.5-.02],.042,P('oakPale'),6);
+    pole('carvedWood',[.45,ph-.06,prd*.5-.02],[-.22,ph+.48,prd*.5-.02],.042,P('oakPale'),6);
+    sph('bone',.24,ph+.50,prd*.5-.02,.038,P('bone'),1,8);
+    sph('bone',-.24,ph+.50,prd*.5-.02,.038,P('bone'),1,8);
+    tvSpiralBoss(0,ph*.42,prd*.5+.02,0,.17,{mk:'bronze',hand:opt.hand==null?1:opt.hand});
    });
   }
  });
 }
 
-/* Gabled or hipped roof for Gaulish long-halls, murus gatehouses, and Gallo-Izani urban/civic halls */
+/* Lean-to / pentice / portico shed roof sloping smoothly along Z from (zBack, yBack) down to (zFront, yFront) */
+function tvLeanToRoof(w,zBack,zFront,yBack,yFront,o){
+ const opt=o||{};
+ const mk=opt.mk||'pantile';
+ const col=opt.col==null?P(mk):opt.col;
+ const th=opt.th==null?.16:opt.th;
+ const eave=opt.eave==null?.38:opt.eave;
+ const backPad=.08;
+ const x=opt.x==null?0:opt.x;
+ const dz=zFront-zBack,dy=yBack-yFront;
+ const L0=Math.hypot(dz,dy);
+ const tilt=Math.atan2(dy,dz);
+ const span=L0+backPad+eave;
+ const sMid=(L0+eave-backPad)*.5;
+ const cz=zBack+Math.cos(tilt)*sMid;
+ const cy=yBack-Math.sin(tilt)*sMid;
+ svNoWalk(()=>{
+  WX(x,cy,cz,0,tilt,0,()=>box(mk,0,0,0,w,th,span,col));
+ });
+}
+
+/* Gabled roof for Gaulish long-halls, murus gatehouses, and Gallo-Izani urban/civic halls (flush triangular prism gable) */
 function tvPitchedRoof(w,d,y0,rise,o){
  const opt=o||{};
  const mk=opt.mk||'pantile';
  const col=opt.col==null?P(mk):opt.col;
- const ov=opt.overhang==null?.52:opt.overhang;
- const rw=w+ov*2,rd=d+ov*2;
- const halfW=rw*.5;
- const slopeLen=Math.hypot(halfW,rise)+.12;
- const tilt=Math.atan2(rise,halfW);
+ const ov=opt.overhang==null?.56:opt.overhang;
+ const rd=d+ov*2;
+ const halfWall=w*.5;
+ const tilt=Math.atan2(rise,halfWall);
+ const dropEave=ov*(rise/halfWall);
+ const halfSpan=halfWall+ov;
+ const slopeLen=Math.hypot(halfSpan,rise+dropEave)+.06;
  svNoWalk(()=>{
-  /* Gable end tympana along +Z and -Z */
+  /* Flush triangular prism gable end tympana along +Z and -Z (zero stepped sawtooth spandrels peeking through roof!) */
   const gMk=opt.gableMk||(mk==='pantile'?'ashlar':'daub');
   const gCol=P(gMk==='ashlar'?'ashlar':'daub');
+  const bMk=mk==='pantile'?'chiselled':'oak';
+  const bCol=mk==='pantile'?P('marble'):P('oakDark');
   for(const sz of [-1,1]){
    const gz=sz*(d*.5-.18);
-   const nB=5;
-   for(let k=0;k<nB;k++){
-    const f0=k/nB,f1=(k+1)/nB;
-    const bw=w*(1-(f0+f1)*.5);
-    if(bw>.22)box(gMk,0,y0+f0*rise,gz,bw,(f1-f0)*rise+.03,.32,gCol);
+   WX(0,y0,gz,0,-PI*.5,0,()=>{
+    prism(gMk,[[-halfWall+.03,0],[halfWall-.03,0],[0,rise-.03]],-.16,.16,gCol);
+   });
+   /* Raking bargeboards along both verge edges */
+   const bz=sz*(rd*.5-.09);
+   for(const sx of [-1,1]){
+    beam(bMk,[sx*halfSpan,y0-dropEave+.02,bz],[0,y0+rise+.04,bz],.12,bCol,false,4,.16);
    }
    if(opt.gableSpiral!==false){
-    tvSpiralBoss(0,y0+rise*.44,gz+sz*.20,sz>0?0:PI,Math.min(.28,rise*.18),{
+    tvSpiralBoss(0,y0+rise*.40,gz+sz*.20,sz>0?0:PI,Math.min(.28,rise*.17),{
      mk:mk==='pantile'?'bronze':'carvedWood',hand:opt.hand==null?1:opt.hand
     });
    }
   }
-  /* Left & right sloped roof planes */
+  /* Left & right sloped roof planes: base-anchored box underside passes strictly through (±w/2, y0) and (0, y0+rise) */
+  const midY=y0+(rise-dropEave)*.5;
   for(const sx of [-1,1]){
-   WX(sx*halfW*.5,y0+rise*.5,0,0,0,-sx*tilt,()=>{
-    box(mk,0,0,0,slopeLen,.16,rd,col);
+   WX(sx*halfSpan*.5,midY,0,0,0,-sx*tilt,()=>{
+    box(mk,0,0,0,slopeLen,.17,rd,col);
    });
   }
   /* Ridge beam + bronze spiral finials at both gable peaks */
-  box(mk==='pantile'?'brickBand':'oak',0,y0+rise-.04,0,.28,.18,rd+.08,mk==='pantile'?P('brickBand'):P('oakDark'));
+  box(mk==='pantile'?'brickBand':'oak',0,y0+rise+.02,0,.28,.18,rd+.08,mk==='pantile'?P('brickBand'):P('oakDark'));
   for(const sz of [-1,1]){
-   pole('bronze',[0,y0+rise+.08,sz*(rd*.5-.14)],[0,y0+rise+.62,sz*(rd*.5-.14)],.032,P('bronze'),8);
-   tvSpiralBoss(0,y0+rise+.72,sz*(rd*.5-.14),sz>0?0:PI,.18,{mk:'bronze',hand:opt.hand==null?1:opt.hand,backing:false});
+   pole('bronze',[0,y0+rise+.16,sz*(rd*.5-.14)],[0,y0+rise+.68,sz*(rd*.5-.14)],.032,P('bronze'),8);
+   tvSpiralBoss(0,y0+rise+.78,sz*(rd*.5-.14),sz>0?0:PI,.18,{mk:'bronze',hand:opt.hand==null?1:opt.hand,backing:false});
   }
  });
 }
 
-/* Gallo-Roman / Izani round-arched stone arcade along local X [-L/2..L/2] */
+/* Gallo-Roman / Izani round-arched stone arcade along local X [-L/2..L/2], strictly contained in y0..y0+h */
 function tvIzaniArcade(L,y0,h,bays,o){
  const opt=o||{};
  const n=Math.max(2,bays|0);
  const bayW=L/n;
- const colH=Math.max(2.6,h*.68);
- const archR=Math.min((bayW-.44)*.5,(h-colH)*.72);
+ const entabH=.32;
+ const colH=Math.max(2.30,Math.min(h-1.05,h*.63));
+ const spH=Math.max(.55,h-colH-entabH);
+ const rIn=Math.max(.32,Math.min((bayW-.54)*.5,spH-.22));
+ const rOut=rIn+.18;
+ const capY=y0+colH;
  svNoWalk(()=>{
   for(let i=0;i<=n;i++){
    const px=-L*.5+i*bayW;
    box('ashlar',px,y0,0,.46,.32,.46,P('ashlarShade'));
    cyl('marble',px,y0+.32,0,.19,colH-.56,P('marble'),12,.17,false);
-   box('chiselled',px,y0+colH-.24,0,.48,.24,.48,P('marble'));
+   box('chiselled',px,capY-.24,0,.48,.24,.48,P('marble'));
+   /* Solid spandrel pier over each column capital between adjacent arch rings */
+   const pierW=Math.max(.44,bayW-rOut*2+.06);
+   const pShift=i===0?.08:(i===n?-.08:0);
+   box('ashlar',px+pShift,capY,0,i===0||i===n?pierW*.68:pierW,spH+.02,.40,P('ashlar'));
   }
-  /* Spandrel entablature + round arch voussoir rings + bronze triskele bosses */
-  box('ashlar',0,y0+colH+archR*.62,0,L+.48,Math.max(.32,h-(colH+archR*.62)),.44,P('ashlar'));
-  box('brickBand',0,y0+h-.18,0,L+.58,.18,.52,P('brickBand'));
+  /* Semicircular voussoir arch rings + curved-bottom ashlar spandrel masonry in every bay */
   for(let i=0;i<n;i++){
    const cx=-L*.5+(i+.5)*bayW;
-   const nv=7;
-   for(let v=0;v<nv;v++){
-    const a=PI*(v+.5)/nv;
-    const vx=cx-Math.cos(a)*archR,vy=y0+colH+Math.sin(a)*archR*.88;
-    WX(vx,vy,0,0,0,a-PI*.5,()=>{
-     box(v%2?'brickBand':'ashlar',0,0,0,.22,.28,.46,P(v%2?'brickBand':'ashlar'));
-    });
-   }
-   if(i%2===0){
-    tvSpiralBoss(cx,y0+h-.38,.25,0,.13,{mk:'bronze',backing:false});
-   }
+   WX(cx,capY,0,0,-PI*.5,0,()=>{
+    sector('brickBand',0,0,rIn,rOut,0,PI,-.23,.23,P('brickBand'),14);
+    sector('ashlar',0,0,Math.max(.14,rIn-.05),rIn+.01,0,PI,-.21,.21,P('ashlar'),14);
+    const nS=12;
+    for(let s=0;s<nS;s++){
+     const a0=PI*s/nS,a1=PI*(s+1)/nS;
+     const x0=Math.cos(a1)*(rOut-.01),z0=Math.sin(a1)*(rOut-.01);
+     const x1=Math.cos(a0)*(rOut-.01),z1=Math.sin(a0)*(rOut-.01);
+     if(x1>x0+.005){
+      prism('ashlar',[[x0,z0],[x1,z1],[x1,spH+.01],[x0,spH+.01]],-.20,.20,P('ashlar'));
+     }
+    }
+   });
+  }
+  /* Continuous architrave + opus vittatum terracotta cornice topped strictly at y0 + h */
+  box('ashlar',0,y0+h-entabH,0,L+.44,.18,.44,P('ashlar'));
+  box('brickBand',0,y0+h-.14,0,L+.50,.14,.48,P('brickBand'));
+  for(let i=1;i<n;i++){
+   tvSpiralBoss(-L*.5+i*bayW,capY+spH*.56,.22,0,.12,{mk:'bronze',backing:false});
   }
  });
  /* Register column bases as small walk blockers so walkers pass cleanly through every arch bay */

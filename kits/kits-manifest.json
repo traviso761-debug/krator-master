@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 81,
-  "totalPieces": 3305,
+  "totalPieces": 3317,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -22028,7 +22028,7 @@
       "pack": "vrivolci",
       "defaultDoorH": 4.45,
       "access": "ground",
-      "pieceCount": 45,
+      "pieceCount": 57,
       "tradeCount": 40,
       "order": [
         "vr_giant_drum_roundhouse",
@@ -22043,6 +22043,10 @@
         "vr_mod_poor",
         "vr_mod_middle",
         "vr_mod_rich",
+        "vr_nazari_freedman_bayt",
+        "vr_wingman_aerie_loft",
+        "vr_unchained_dalabi_cot",
+        "vr_tungang_mason_cell",
         "vr_tallwalls_terrace_street",
         "vr_unchained_hall",
         "vr_spiral_trilithon_shrine",
@@ -22059,12 +22063,20 @@
         "vr_gorge_catapult_bastion",
         "vr_four_arm_barracks",
         "vr_gatestep_toll_fort",
+        "vr_citadel_trilithon_gate",
+        "vr_great_clan_roundhall",
+        "vr_rille_arch_bridge",
+        "vr_cataract_stair_flight",
         "vr_rille_water_forge",
         "vr_madder_weld_dyeworks",
         "vr_cork_timber_mill",
         "vr_basalt_quarry_yard",
         "vr_lava_tube_mine",
         "vr_salt_seep_pans",
+        "vr_cavern_wheel_forge",
+        "vr_guano_saltpeter_works",
+        "vr_tube_wall_cell",
+        "vr_captured_biogel_sanctuary",
         "vr_truce_bazaar_hall",
         "vr_brewhouse_still",
         "vr_bakery",
@@ -22250,6 +22262,64 @@
           "fw": 21.71,
           "fd": 20.98
         },
+        "vr_nazari_freedman_bayt": {
+          "name": "Escaped Nazarite ablaq and breacan bayt",
+          "w": 11.8,
+          "d": 12.2,
+          "h": 8.6,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.86,
+          "fd": 11.22
+        },
+        "vr_wingman_aerie_loft": {
+          "name": "Wingman freedman fine-smith and scarp aerie loft",
+          "w": 10.8,
+          "d": 11.6,
+          "h": 12.6,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 9.94,
+          "fd": 10.67
+        },
+        "vr_unchained_dalabi_cot": {
+          "name": "Unchained Dalabi runaway battered-earth and thatch cot",
+          "w": 11.4,
+          "d": 11.8,
+          "h": 8.6,
+          "variants": 2,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.49,
+          "fd": 10.86
+        },
+        "vr_tungang_mason_cell": {
+          "name": "Tungang runaway tunnel-mason basalt and turf lodge",
+          "w": 10.8,
+          "d": 11.2,
+          "h": 7.8,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ],
+          "fw": 9.94,
+          "fd": 10.3
+        },
         "vr_tallwalls_terrace_street": {
           "name": "Tallwalls flood-basalt terrace and rille street",
           "w": 32.0,
@@ -22328,7 +22398,7 @@
           "name": "Council of Torcs dual-scale moot hall",
           "w": 25.4,
           "d": 20.6,
-          "h": 16.4,
+          "h": 16.8,
           "variants": 2,
           "family": "shumari-gaulish",
           "wealth": 0.5,
@@ -22486,6 +22556,64 @@
           "fw": 16.93,
           "fd": 14.9
         },
+        "vr_citadel_trilithon_gate": {
+          "name": "Tallwalls megalithic trilithon and murus citadel gate",
+          "w": 28.4,
+          "d": 17.8,
+          "h": 19.4,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 26.13,
+          "fd": 16.38
+        },
+        "vr_great_clan_roundhall": {
+          "name": "Great Vrivolci and freedman feast round-hall",
+          "w": 28.2,
+          "d": 29.2,
+          "h": 18.6,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "dwelling-single"
+          ],
+          "fw": 25.94,
+          "fd": 26.86
+        },
+        "vr_rille_arch_bridge": {
+          "name": "Clodosriba columnar-basalt and ablaq gorge bridge",
+          "w": 27.6,
+          "d": 12.4,
+          "h": 13.2,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 25.39,
+          "fd": 11.41
+        },
+        "vr_cataract_stair_flight": {
+          "name": "Great Veil compound Giant-and-freedman cataract stair",
+          "w": 8.6,
+          "d": 17.6,
+          "h": 9.4,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 7.91,
+          "fd": 16.19
+        },
         "vr_rille_water_forge": {
           "name": "Hollow-Way four-arm waterwheel rille-forge",
           "w": 21.4,
@@ -22571,6 +22699,66 @@
           ],
           "fw": 17.3,
           "fd": 14.17
+        },
+        "vr_cavern_wheel_forge": {
+          "name": "Undergate waterfall wheel and four-arm trip-hammer forge",
+          "w": 24.6,
+          "d": 17.4,
+          "h": 15.6,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 22.63,
+          "fd": 16.01
+        },
+        "vr_guano_saltpeter_works": {
+          "name": "Da-Holwey lava-tube guano and saltpeter leaching works",
+          "w": 21.6,
+          "d": 16.4,
+          "h": 10.8,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 19.87,
+          "fd": 15.09
+        },
+        "vr_tube_wall_cell": {
+          "name": "Undergate rock-cut basalt trilithon and ablaq gallery cell",
+          "w": 15.4,
+          "d": 11.8,
+          "h": 9.8,
+          "variants": 2,
+          "family": "murus-basalt",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 14.17,
+          "fd": 10.86
+        },
+        "vr_captured_biogel_sanctuary": {
+          "name": "Captured Dalab biogel vat and Genepriest hormone sanctuary",
+          "w": 22.8,
+          "d": 19.8,
+          "h": 15.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 20.98,
+          "fd": 18.22
         },
         "vr_truce_bazaar_hall": {
           "name": "Tallwalls dual-scale market and breacan bazaar",
@@ -22784,16 +22972,20 @@
           "vr_caravan_truce_court"
         ],
         "healers and nurses": [
+          "vr_captured_biogel_sanctuary",
           "vr_unchained_hall",
           "vr_rille_plunge_bath"
         ],
         "household service": [
+          "vr_great_clan_roundhall",
           "vr_torc_captain_hall",
           "vr_chieftain_trilithon_dun",
           "vr_dual_terrace_house",
           "vr_freedman_court"
         ],
         "industrial workers": [
+          "vr_guano_saltpeter_works",
+          "vr_cavern_wheel_forge",
           "vr_rille_water_forge",
           "vr_salt_seep_pans",
           "vr_charcoal_terrace_hut",
@@ -22836,6 +23028,7 @@
           "vr_paddy_watermill_granary"
         ],
         "power-house stokers and engineers": [
+          "vr_cavern_wheel_forge",
           "vr_rille_water_forge",
           "vr_rille_plunge_bath",
           "vr_charcoal_terrace_hut"
@@ -22845,7 +23038,8 @@
           "vr_unchained_hall"
         ],
         "quarrymen and masons": [
-          "vr_basalt_quarry_yard"
+          "vr_basalt_quarry_yard",
+          "vr_tungang_mason_cell"
         ],
         "river bargemen and quay hands": [
           "vr_rille_barge_quay"
@@ -22856,15 +23050,18 @@
         ],
         "shopkeepers and assistants": [
           "vr_hollow_way_shop_house",
-          "vr_truce_bazaar_hall"
+          "vr_truce_bazaar_hall",
+          "vr_wingman_aerie_loft"
         ],
         "shrine keepers": [
           "vr_spiral_trilithon_shrine",
           "vr_defaced_eye_monument"
         ],
         "smiths and craftsmen": [
+          "vr_cavern_wheel_forge",
           "vr_rille_water_forge",
           "vr_unchained_hall",
+          "vr_wingman_aerie_loft",
           "vr_cork_timber_mill"
         ],
         "soldiers": [
@@ -22884,9 +23081,11 @@
         ],
         "temple priests and servants": [
           "vr_unchained_hall",
+          "vr_captured_biogel_sanctuary",
           "vr_spiral_trilithon_shrine"
         ],
         "town guard": [
+          "vr_citadel_trilithon_gate",
           "vr_tallwalls_gate",
           "vr_gorge_catapult_bastion",
           "vr_murus_ishigaki_wall"

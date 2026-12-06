@@ -36,7 +36,7 @@ defBuilding({
    });
    vrDualPortal(-1.8,2.7,py,6.42,{giantW:2.52,giantH:4.55,giantName:'bazaar-giant-door',humanName:'bazaar-freedman-door'});
    vrGaulGableRoof(19.2,13.4,py+wh,3.95,{mk:'thatch',col:P('thatchFern')});
-   svNoWalk(()=>WX(0,py+4.85,7.35,.24,0,0,()=>box('tartan',0,0,0,18.2,.10,1.85,P('tartan'))));
+   vrLeanToRoof(18.2,6.52,8.35,py+5.12,py+4.48,{mk:'tartan',col:P('tartan'),th:.10,eave:.18});
    FURNISH('vrivolci_trade_stall',-5.6,py+.02,-2.4,0);
    FURNISH('vrivolci_trade_display',5.6,py+.02,-2.4,0);
    FURNISH('vrivolci_works_weigh_scale',0,py+.02,-3.8,0);

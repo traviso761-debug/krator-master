@@ -142,10 +142,8 @@ defBuilding({
    svStair(-3.8,-2.2,py,py+wh1,0,{w:1.45,run:2.85,style:'solid',mk:'oak',col:P('oakDark')});
    tvPortal(0,py,5.72,0,1.98,3.30,{style:'izani',name:'shop-door'});
    tvPitchedRoof(11.4,12.0,py+totH,2.65,{mk:'pantile',col:P('pantile')});
-   /* Sloped tartan street awning over shop windows */
-   svNoWalk(()=>{
-    WX(0,py+3.55,6.55,.28,0,0,()=>box('tartan',0,0,0,10.6,.08,1.55,P('tartan')));
-   });
+   /* Sloped tartan street awning over shop windows (anchored flush to front wall z=5.90, sloping down to z=7.30) */
+   tvLeanToRoof(10.6,5.86,7.25,py+3.82,py+3.28,{mk:'tartan',col:P('tartan'),th:.08,eave:.15});
    FURNISH('talovolci_trade_display',2.8,py+.02,2.2,PI);
    FURNISH('talovolci_common_shelf',4.6,py+.02,-1.5,-PI*.5);
    FURNISH('talovolci_common_ale_vat',-3.6,py+.02,-3.2,0);

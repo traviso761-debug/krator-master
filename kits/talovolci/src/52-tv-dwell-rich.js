@@ -51,14 +51,12 @@ defBuilding({
    FURNISH('talovolci_court_hanging',-6.4,py+.02,-5.3,0);
    tvLamp(0,py+2.6,0,true);
   });
-  /* Five-bay Gallo-Izani arched front portico along z = +7.8 */
+  /* Five-bay Gallo-Izani arched front portico along z = +7.8 with continuous pantile lean-to roof from main hall wall (z=3.1) */
   W(0,0,7.8,0,()=>{
    tvIzaniArcade(18.8,py,4.15,5,{});
-   svNoWalk(()=>{
-    WX(0,py+4.45,-2.2,.18,0,0,()=>box('pantile',0,0,0,19.4,.18,5.2,P('pantile')));
-   });
    for(const sx of [-5.6,5.6])tvTartanBanner(sx,py+3.85,.32,0,.88,2.05,{});
   });
+  tvLeanToRoof(19.8,3.05,8.06,py+4.70,py+4.17,{mk:'pantile',col:P('pantile'),eave:.42});
   tvStair(0,9.15,0,py,PI,{w:3.2,run:1.35,mk:'ashlar'});
   tvWalkTarget('approach',0,0,10.05,{outside:true});
   tvWalkTarget('tablinum',0,py,-2.8,{});

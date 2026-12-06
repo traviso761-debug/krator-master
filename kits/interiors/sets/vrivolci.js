@@ -410,5 +410,89 @@
     note: 'turf-capped flood-basalt lava-tube mushroom and root vault'
   });
 
+  /* ---------------- TALLWALLS FREEDMEN COURTS, CITADEL MEGALITHS & UNDERGATE CAVERN (src/55, 62b, 64c) */
+  add({
+    key: 'vr_nazari_freedman_bayt', name: 'Escaped Nazarite basalt and breacan bayt', wealth: MID, types: SF, lot: [11.8, 12.2],
+    bodies: [{
+      id: 'bayt', poly: rect(9.2, 8.8, 0, -0.45), y: 0.52, levels: [{ h: 3.50 }], wall: 0.48, roof: 'gable',
+      doors: [rDoor(9.2, 8.8, 0, -0.45, -0.6, 1.30)], program: ['cottage', 'bedroom']
+    }],
+    note: 'human-scale (2.20 m portal) escaped Nazarite courtyard bayt with carved cedar bay and breacan shade cloth'
+  });
+  add({
+    key: 'vr_wingman_aerie_loft', name: 'Wingman freedman fine-smith and scarp aerie loft', wealth: MID, types: SF.concat(['shop']), lot: [10.8, 11.6],
+    bodies: [{
+      id: 'aerie', poly: rect(8.0, 8.4, 0, -0.45), y: 0.56, levels: [{ h: 3.55 }], wall: 0.48, roof: 'gable',
+      doors: [rDoor(8.0, 8.4, 0, -0.45, 0, 1.30)], program: ['shop', 'cottage']
+    }],
+    note: 'escaped Wingman ground-floor fine-smithy and upper cantilevered cedar flight-perch roost'
+  });
+  add({
+    key: 'vr_unchained_dalabi_cot', name: 'Unchained Dalabi runaway battered-earth and thatch cot', wealth: POOR, types: SF, lot: [11.4, 11.8],
+    bodies: [{
+      id: 'cot', poly: rect(8.4, 8.4, 0, -0.45), y: 0.48, levels: [{ h: 3.35 }], wall: 0.52, roof: 'gable',
+      doors: [rDoor(8.4, 8.4, 0, -0.45, 0, 1.28)], program: ['cottage']
+    }],
+    note: 'liberated Dalabi peasant cottage with chiselled-Eye clockwise spiral lintel and warm amber hearth'
+  });
+  add({
+    key: 'vr_tungang_mason_cell', name: 'Tungang runaway tunnel-mason basalt and turf lodge', wealth: POOR, types: SF.concat(['industry']), lot: [10.8, 11.2],
+    bodies: [{
+      id: 'lodge', poly: rect(8.2, 8.0, 0, -0.40), y: 0.50, levels: [{ h: 3.35 }], wall: 0.56, roof: 'gable',
+      doors: [rDoor(8.2, 8.0, 0, -0.40, 0, 1.32)], program: ['cottage']
+    }],
+    note: 'escaped Tungang tunnel-mason cyclopean basalt and turf-sod terrace house'
+  });
+  add({
+    key: 'vr_citadel_trilithon_gate', name: 'Tallwalls megalithic trilithon and murus citadel gate', wealth: CIVIC, types: ['infrastructure', 'civic'], lot: [28.4, 17.8],
+    bodies: [{
+      id: 'guardhouse', poly: rect(8.4, 11.8, -9.0, -0.45), y: 0.76, levels: [{ h: 6.85 }], wall: 0.72, roof: 'gable',
+      doors: dualDoors(8.4, 11.8, -9.0, -0.45, -1.1, 2.0, 2.55), program: ['guardroom', 'armoury']
+    }],
+    note: 'the west four-arm guardhouse; the 7.2 m monolithic trilithon bridge and east murus drum are solid'
+  });
+  add({
+    key: 'vr_great_clan_roundhall', name: 'Great Vrivolci and freedman feast round-hall', wealth: RICH, types: ['civic'].concat(SF), lot: [28.2, 29.2],
+    bodies: [{
+      id: 'roundhall', poly: circle(11.2, 16, 0, -0.65), y: 0.88, levels: [{ h: 6.60 }], wall: 0.68, roof: 'hip',
+      doors: [cDoor(11.2, 0, -0.65, 2.75)], program: ['vr_council_hall', 'kitchen', 'bedroom']
+    }],
+    note: '22.4 m cyclopean and ablaq clan feast round-hall with shoulder-height (+2.35 m) freedman mezzanine gallery'
+  });
+  skip('vr_rille_arch_bridge', 'Clodosriba columnar-basalt and ablaq gorge bridge', 'open gorge-spanning stone arch bridge deck, no enclosed room', ['infrastructure']);
+  skip('vr_cataract_stair_flight', 'Great Veil compound Giant-and-freedman cataract stair', 'exterior stepped basalt and travertine stair segment', ['infrastructure']);
+  add({
+    key: 'vr_cavern_wheel_forge', name: 'Undergate waterfall wheel and four-arm trip-hammer forge', wealth: CIVIC, types: ['industry', 'shop'], lot: [24.6, 17.4],
+    bodies: [{
+      id: 'wheel_forge', poly: rect(14.8, 12.8, -3.2, -0.45), y: 0.68, levels: [{ h: 6.15 }], wall: 0.66, roof: 'flat',
+      doors: dualDoors(14.8, 12.8, -3.2, -0.45, -1.8, 2.6, 2.65), program: ['vr_rille_forge']
+    }],
+    note: 'stone-hooded Undergate four-arm smithy beside its 12.4 m subterranean waterfall wheel on +x'
+  });
+  add({
+    key: 'vr_guano_saltpeter_works', name: 'Da-Holwey lava-tube guano and saltpeter leaching works', wealth: POOR, types: ['industry', 'shop'], lot: [21.6, 16.4],
+    bodies: [{
+      id: 'nitre_hall', poly: rect(13.2, 12.0, -3.2, -0.45), y: 0.58, levels: [{ h: 5.45 }], wall: 0.60, roof: 'flat',
+      doors: dualDoors(13.2, 12.0, -3.2, -0.45, -1.5, 2.4, 2.48), program: ['workshop', 'store']
+    }],
+    note: 'lava-tube guano boiling and storage hall; the terraced basalt nitre percolator vats on +x are open'
+  });
+  add({
+    key: 'vr_tube_wall_cell', name: 'Undergate rock-cut basalt trilithon and murus gallery cell', wealth: MID, types: SF.concat(['shop']), lot: [15.4, 11.8],
+    bodies: [{
+      id: 'wall_cell', poly: rect(13.0, 9.0, 0, -0.35), y: 0.52, levels: [{ h: 5.25 }], wall: 0.64, roof: 'flat',
+      doors: dualDoors(13.0, 9.0, 0, -0.35, -1.5, 2.3, 2.45), program: ['cottage', 'bedroom']
+    }],
+    note: 'rock-cut basalt trilithon and cedar-laced murus cell recessed into the Undergate lava-tube wall'
+  });
+  add({
+    key: 'vr_captured_biogel_sanctuary', name: 'Captured Dalab biogel vat and Genepriest hormone sanctuary', wealth: RICH, types: ['civic', 'industry'], lot: [22.8, 19.8],
+    bodies: [{
+      id: 'biogel_sanctum', poly: rect(19.6, 13.2, 0, -1.65), y: 0.82, levels: [{ h: 5.95 }], wall: 0.64, roof: 'gable',
+      doors: dualDoors(19.6, 13.2, 0, -1.65, -1.8, 2.6, 2.55), program: ['workshop', 'study', 'bedroom']
+    }],
+    note: 'guarded Vrinemeton sanctuary housing raided Dalab stoneware biogel hormone vats and Tallwalls defector Genepriest'
+  });
+
   IX.sets.add({ set: 'vrivolci', title: 'The Free Giants / Vrivolci (Tallwalls)', culture: 'vrivolci', items: L });
 })(KratorInteriors);

@@ -32,7 +32,8 @@ const FAMILIES=[
   keys:[
    {key:'vr_torc_captain_hall',o:{v:0}},
    {key:'vr_torc_captain_hall',o:{v:1}},
-   'vr_chieftain_trilithon_dun'
+   'vr_chieftain_trilithon_dun',
+   'vr_great_clan_roundhall'
   ]
  },
  {
@@ -41,7 +42,11 @@ const FAMILIES=[
    {key:'vr_dual_terrace_house',o:{v:0}},
    {key:'vr_dual_terrace_house',o:{v:1}},
    'vr_hollow_way_shop_house',
-   'vr_freedman_court'
+   'vr_freedman_court',
+   {key:'vr_nazari_freedman_bayt',o:{v:0}},
+   'vr_wingman_aerie_loft',
+   {key:'vr_unchained_dalabi_cot',o:{v:0}},
+   'vr_tungang_mason_cell'
   ]
  },
  {
@@ -59,6 +64,7 @@ const FAMILIES=[
   name:'Council of Torcs sanctuary inn and truce halls',
   keys:[
    'vr_council_of_torcs',
+   'vr_captured_biogel_sanctuary',
    'vr_runaway_sanctuary_inn',
    'vr_rille_plunge_bath',
    'vr_caravan_truce_court',
@@ -69,16 +75,22 @@ const FAMILIES=[
  {
   name:'Tallwalls basalt-murus gates and gorge bastions',
   keys:[
+   'vr_citadel_trilithon_gate',
    'vr_tallwalls_gate',
    'vr_murus_ishigaki_wall',
    'vr_gorge_catapult_bastion',
    'vr_four_arm_barracks',
-   'vr_gatestep_toll_fort'
+   'vr_gatestep_toll_fort',
+   'vr_rille_arch_bridge',
+   'vr_cataract_stair_flight'
   ]
  },
  {
   name:'Four-arm rille-forges dyeworks and basalt quarries',
   keys:[
+   'vr_cavern_wheel_forge',
+   'vr_guano_saltpeter_works',
+   {key:'vr_tube_wall_cell',o:{v:0}},
    {key:'vr_rille_water_forge',o:{v:0}},
    {key:'vr_rille_water_forge',o:{v:1}},
    'vr_madder_weld_dyeworks',

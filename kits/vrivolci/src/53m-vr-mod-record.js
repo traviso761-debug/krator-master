@@ -23,9 +23,9 @@ var VRMOD=(function(){
   'turf-basalt':{slot:'roof',tris:520,label:'Mare-step turf & moss sod'},
   'slate-rille':{slot:'roof',tris:540,label:'Coursed Clodosriba rille-slate'},
 
-  'sub-dalab':{slot:'substrate',tris:620,label:'Battered Dalab cyclopean & ochre earth + cedar murus'},
-  'sub-ablaq':{slot:'substrate',tris:660,label:'Shumari flood-basalt, travertine & ironstone ablaq + murus'},
-  'sub-cork':{slot:'substrate',tris:520,label:'Basalt ishigaki + sprawl-oak cork & daub'},
+  'sub-dalab':{slot:'substrate',tris:620,label:'Battered Dalab cyclopean & ochre earth + Gaulish murus & daub'},
+  'sub-ablaq':{slot:'substrate',tris:660,label:'Battered flood-basalt ishigaki + Gaulish cedar murus & wattle-daub'},
+  'sub-cork':{slot:'substrate',tris:520,label:'Basalt ishigaki + sprawl-oak cork & Gaulish half-timber'},
 
   'entry-giant':{slot:'entry',tris:420,label:'4.45 m Giant trilithon spiral portal'},
   'entry-dual':{slot:'entry',tris:640,label:'Paired 4.45 m Giant + 2.20 m freedman dual-scale portals'},

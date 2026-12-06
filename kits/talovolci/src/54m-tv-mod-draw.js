@@ -84,12 +84,10 @@ function tvModDraw(H){
    /* Front porch / Gallo-Izani colonnade slot */
    if(slots['F.porch']==='porch-arcade'){
     W(0,0,F.d*.5+1.35,0,()=>{
-     svNoWalk(()=>box('mosaic',0,0,0,F.w*.82,py,2.55,P('mosaic')));
+     svNoWalk(()=>box('mosaic',0,0,-.5,F.w*.82,py,2.75,P('mosaic')));
      tvIzaniArcade(F.w*.78,py,3.65,3,{});
-     svNoWalk(()=>{
-      WX(0,py+3.88,-.15,.22,0,0,()=>box('pantile',0,0,0,F.w*.84,.16,2.85,P('pantile')));
-     });
     });
+    tvLeanToRoof(F.w*.78+.96,F.d*.5-.06,F.d*.5+1.60,py+4.02,py+3.67,{mk:'pantile',col:P('pantile'),eave:.36});
    }else{
     for(const sx of [-1.45,1.45]){
      if(slots['F.porch']==='porch-ogham')tvOghamPillar(sx,0,F.d*.5+1.25,0,3.4,{w:.32,mk:'granite',seed:H.seed+(sx>0?11:5)});

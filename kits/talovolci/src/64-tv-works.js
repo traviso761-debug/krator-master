@@ -211,16 +211,16 @@ defBuilding({
    FURNISH('talovolci_poor_stool',0,py+.02,.6,PI);
    tvLamp(0,py+2.0,0,true);
   });
-  /* Sloped timber riffle sluice trough & fleece gold-catching mats on +X */
+  /* Sloped timber riffle sluice trough & fleece gold-catching mats on +X (pitched along Z via rx = +0.14) */
   svNoWalk(()=>{
    box('granite',5.0,0,-.35,4.2,.32,10.8,P('granite'));
-   WX(5.0,1.25,-.35,.14,0,0,()=>{
+   WX(5.0,1.25,-.35,0,.14,0,()=>{
     box('oak',0,0,0,1.35,.28,9.6,P('oakDark'));
     for(let r=0;r<8;r++)box('oak',0,.26,-3.8+r*1.05,1.18,.08,.12,P('oakPale'));
    });
-   for(const sz of [-3.6,0,3.6]){
-    pole('oak',[4.2,.32,sz],[4.2,1.65,sz],.08,P('oakDark'),6);
-    pole('oak',[5.8,.32,sz],[5.8,1.65,sz],.08,P('oakDark'),6);
+   for(const [sz,ph] of [[-3.95,1.76],[-.35,1.26],[3.25,.76]]){
+    pole('oak',[4.35,.32,sz],[4.35,ph,sz],.08,P('oakDark'),6);
+    pole('oak',[5.65,.32,sz],[5.65,ph,sz],.08,P('oakDark'),6);
    }
   });
   tvStair(-2.2,5.35,0,py,PI,{w:2.3,run:.88});

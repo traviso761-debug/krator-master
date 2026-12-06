@@ -14,11 +14,14 @@
 | `src/52-vr-dwell-rich.js` | 4.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | Torc-captain bayt & trilithon dun |
 | `src/53m-vr-mod-record.js` | 6.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | pure KMODHOUSE record |
 | `src/54m-vr-mod-draw.js` | 5.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | modular house drawer |
+| `src/55-vr-freedmen.js` | 6.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | Nazari, Wingman, Dalabi & Tungang freedmen houses |
 | `src/56-vr-terrace-street.js` | 4.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 | Tallwalls terrace & rille street |
 | `src/60-vr-cult.js` | 7.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | Hall of the Unchained & shrines |
-| `src/61-vr-civic.js` | 9.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | Council of Torcs, bath & truce halls |
+| `src/61-vr-civic.js` | 9.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | Council of Torcs, bath & truce halls |
 | `src/62-vr-defence.js` | 8.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | Tallwalls gate, ramparts & bastions |
+| `src/62b-vr-citadel.js` | 7.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | citadel trilithon gate, clan roundhall & gorge bridges |
 | `src/64-vr-works.js` | 9.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | four-arm rille-forge, dyeworks & mines |
+| `src/64c-vr-undergate.js` | 7.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | Undergate 12.4 m wheel forge, nitre works & wall cells |
 | `src/65-vr-trades.js` | 9.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | truce bazaar, trades & rille quay |
 | `src/66-vr-farms.js` | 7.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | paddy mill, millipede barn & farms |
 | `src/68-vr-trades.js` | 7.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 44-row Voth census trade mapping |

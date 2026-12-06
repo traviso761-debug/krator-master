@@ -101,7 +101,7 @@ function vrBuildMod(wealth,key,seedBase,o){
  const v=(o&&o.v)|0;
  const seed=(o&&o.seed!=null)?o.seed:(typeof KMODHOUSE!=='undefined'&&KMODHOUSE.seedFor?KMODHOUSE.seedFor(seedBase,v,0):KRAND.hash(seedBase,v,0));
  const H=VRMOD.house({wealth,seed,id:key+'#'+v});
- vrBindRec(DEFS[key]);
+ vrBindRec(DEFS[key],o);
  vrModDraw(H);
 }
 

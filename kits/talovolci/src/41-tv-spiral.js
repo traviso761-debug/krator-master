@@ -91,7 +91,7 @@ function tvOghamPillar(x,y,z,ry,h,o){
   if(opt.engaged)svNoWalk(()=>box(mk,0,y0,0,w,shH,w*.8,col));
   else box(mk,0,y0,0,w,shH,w,col);
   svNoWalk(()=>{
-   cone(mk,0,y0+shH,0,w*.68,.18,col,4,PI*.25);
+   W(0,y0+shH,0,PI*.25,()=>cone(mk,0,0,0,w*Math.SQRT1_2,.18,col,4));
    const zFace=(opt.engaged?w*.40:w*.50)+.008;
    /* Bookend start (bottom) and end (top) spirals per canonical Talovolci orthography */
    tvSpiralBoss(0,y0+.20,zFace,0,Math.min(.13,w*.30),{hand,turns:1.8,steps:14,mk:'bronze',backing:false});

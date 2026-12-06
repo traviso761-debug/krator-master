@@ -61,7 +61,7 @@ defBuilding({
    });
    for(const fz of [-5.8,-1.2]){
     box('basalt',7.4,1.05,fz,1.28,3.80,1.05,P('basalt'));
-    box('travertine',7.4,2.85,fz,1.32,.26,1.10,P('travertine'));
+    box('cedar',7.4,2.85,fz,1.32,.26,1.10,P('cedarDark'));
    }
    box('cedar',7.4,4.85,-3.5,1.5,.38,6.2,P('cedar'));
   });

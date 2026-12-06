@@ -38,6 +38,7 @@ defBuilding({
     box('mosaic',0,0,-.5,18.4,py,2.2,P('mosaic'));
     tvIzaniArcade(17.8,py,3.95,5,{});
    });
+   tvLeanToRoof(18.8,6.55,8.10,py+4.55,py+3.97,{mk:'pantile',col:P('pantile'),eave:.40});
    FURNISH('talovolci_trade_stall',-5.2,py+.02,-2.2,0);
    FURNISH('talovolci_trade_display',5.2,py+.02,-2.2,0);
    FURNISH('talovolci_works_weigh_scale',0,py+.02,-3.8,0);
