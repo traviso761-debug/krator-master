@@ -13,9 +13,9 @@
        parts         {id: {slot, wealth, tris, ...}}   the catalogue's metadata (the kit's own fields kept as they are)
        wealth        {poor: {frame: [[kind, weight]], ...}, ...}   the menus by wealth: frame is required, the rest the kit's
        cap           {poor: tris, ...}        the triangle caps; frameTris {poor: tris a storey, ...}
-       frameOf(seed, wealth, kind) -> {lot, frame}       the frame (frame.storeys is read by trisOf)
-       styleOf(seed, wealth, frame) -> style
-       fill(seed, wealth, frame, style) -> slots        {slot id: part id}
+       frameOf(seed, wealth, kind, o) -> {lot, frame}    the frame (frame.storeys is read by trisOf; o holds kit options)
+       styleOf(seed, wealth, frame, o) -> style
+       fill(seed, wealth, frame, style, o) -> slots      {slot id: part id}
        needOf(H) -> need                       what the house needs of its lot
        extraTris(H) -> tris                    triangles beyond frame and parts (optional)
        interior(H, E) -> item                  a kits/interiors set item from the record (optional; E.fits(item) asks the hook)
@@ -60,9 +60,9 @@ const KMODHOUSE=(function(){
   function finish(H){H.need=spec.needOf(H);H.tris=E.trisOf(H);if(spec.interior)H.interior=spec.interior(H,E);return H;}
   E.house=function(o){o=o||{};const wealth=o.wealth||spec.defaultWealth||'middle',seed=o.seed>>>0,M=WEALTH[wealth];
    if(!M)throw new Error(NAME+'.house: no wealth '+wealth);
-   const kind=pickW(seed,'frame',M.frame);const{lot,frame}=spec.frameOf(seed,wealth,kind);const style=spec.styleOf(seed,wealth,frame);
+   const kind=pickW(seed,'frame',M.frame);const{lot,frame}=spec.frameOf(seed,wealth,kind,o);const style=spec.styleOf(seed,wealth,frame,o);
    const H={id:o.id==null?(spec.idPrefix==null?'house-':spec.idPrefix)+seed:String(o.id),world:o.world==null?0:o.world,wealth,seed,lot,frame,style,
-    slots:spec.fill(seed,wealth,frame,style)};
+    slots:spec.fill(seed,wealth,frame,style,o)};
    return finish(H);};
   E.validate=function(H){const out=[];for(const name in RULES){let r;try{r=RULES[name](H);}catch(e){r=['threw '+e.message];}for(const x of r)out.push(name+': '+x);}return out;};
   E.edit=function(H,d){const N=clone(H);

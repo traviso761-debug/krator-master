@@ -278,23 +278,19 @@ Nothing goes to `PROMPTS-NEEDED.md`.
 
 That is about 4-5 sessions in all. The page rebuild and the GPU verify wait for the coordinator's rebuild slot, as Xanadu's did.
 
-## 9. Questions for the owner (canon first)
+**Status (2026-12-05, branch `gemini/modhouse-qiblai`).** Owner's canon answers recorded below; Q-M0 through Q-M4 built in source and passing headless:
+- `src/89q6a-qb-mod-record.js` (`QMOD`, `[G data]` on `KMODHOUSE.create`), `src/89q6b-qb-mod-parts.js` (`QMOD_DRAW`), `src/89q6c-qb-mod-houses.js` (`qb_mod_poor`, `qb_mod_middle`, `qb_mod_rich`).
+- `src/89q9-qb-street.js` mixes modular and fixed houses on the mixed streets; `settlements/qiblai/targets/city/` (`89zq`, `90r`, `90u`) mixes modular houses into lay & clergy blocks (wearing `o.sp` spoke colours), shares party-wall runs, plans each modular lot from `G.userData.xmod.interior` (keyed `qb_mod_<wealth>@<seed>`), and registers roof terrace decks in `KWALK`.
+- `tests/test-modular.js` (30,000 seeds), `tests/test-modular-draw.js` (360 headless Three.js draws), and `tests/test-modular-interiors.js` (6,000 planned interiors, 0 shut roof steps) all pass. Owed: page rebuild (`kits/qiblai` and `settlements/qiblai`) and GPU verify on coordinator's go; Q-M5 (Godot reader) rides with Xanadu M5.
 
-1. **Balconies and the rabsel on lay houses.** PLAN.md section 4 bans the cumba overhang and keeps the cube crisp. May lay houses
-   have Tibetan timber balconies and the rabsel gallery, which do project over the street? Or should the facade stay flush, with
-   the rich house's jharokha the only projection?
-2. **Gold on houses.** The crowns are holy only. May a rich lay house have a small gilt finial or corner victory banners on its
-   roof, or no gold at all?
-3. **A shrine room in every house.** Should every middle and rich house have one (on the top storey or in the roof room), and every
-   poor house a shrine niche in its living room?
-4. **The inner ring.** Are there clergy-quarter families whose houses wear their sector's spoke colour (`o.sp`), or are modular
-   houses lay only (white wash)?
-5. **Poor ground storeys.** Do Qiblai's poor keep a byre or store below the family, as Tibetan houses do (`blank` and `slit` ground
-   windows, rooms above), or is the city stable-free?
-6. **The engine.** Should the shared factory go in `kits/xanadu/extra` now, with `core/facade` later? Xanadu plan section 9
-   leaves that move to you, and Qiblai is the second kit.
-7. **Replace or mix** with the five fixed houses in the city's infill?
-8. **One run, one look?** Should a run of party-wall houses share its plinth line and storey heights (so the string courses line
-   up) and vary only the openings and colours?
-9. **Parapet height.** The modular rule asks 0.9 m on a walked roof; the fixed houses have 0.7-0.8 m. Should the fixed houses be
-   raised to match?
+## 9. Questions for the owner (canon first — answered 2026-12-05)
+
+1. **Balconies and the rabsel on lay houses:** **Flush facade** — no projecting balconies or `rabsel` on lay houses; only the rich house's `jharokha` projects.
+2. **Gold on houses:** **Small gold ornament** — rich houses may carry small gilt finials (`giltFinial`) or corner victory banners (`victoryBanner`) on the roof; no holy gilt crowns.
+3. **A shrine room in every house:** **Yes** — every middle and rich house has a `shrine` room (in its roof step / prayer room), and every poor house has a shrine niche (`shrineNiche: true`).
+4. **The inner ring:** **Modular houses wear the spoke colour** (`o.sp` from `QSPOKE` when placed in a spoke sector, lay white wash otherwise).
+5. **Poor ground storeys:** **Some can keep a stable** — poor non-shop houses mix living ground storeys with Tibetan byre/stable and store ground storeys (`blank`/`slit` windows, `stable`/`store` rooms below, `cottage` above).
+6. **The engine:** **Decided (`core/modhouse`)** — `KMODHOUSE.create` is shared by all kits.
+7. **Replace or mix:** **Mix** — modular houses fill ordinary streets alongside the fixed houses.
+8. **One run, one look?** **Share plinth line and storey heights** — fixed per-wealth plinths & storey heights (and optional `o.run`) keep party-wall string courses aligned.
+9. **Parapet height:** **Leave fixed houses as-is** — modular walked roofs use 0.9 m parapets; fixed houses stay untouched.
