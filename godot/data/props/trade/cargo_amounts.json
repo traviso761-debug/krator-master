@@ -1450,10 +1450,20 @@
    "holds_m3": 0.352,
    "holds_kg": 60.0
   },
+  "lacquer_sap_tapping_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.028,
+   "holds_kg": 40.0
+  },
   "lacquered_cigar_humidor_chest": {
    "mode": "parcels",
    "holds_m3": 0.015,
    "holds_kg": 15.0
+  },
+  "lacquerware_padded_chest": {
+   "mode": "parcels",
+   "holds_m3": 0.048,
+   "holds_kg": 28.0
   },
   "marsh_bird_egg_straw_crate": {
    "mode": "stack",
@@ -1798,6 +1808,11 @@
    "mode": "parcels",
    "holds_m3": 0.035,
    "holds_kg": 60.0
+  },
+  "refined_lacquer_jar_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.024,
+   "holds_kg": 38.0
   },
   "refractory_fireclay_crucible_crate": {
    "mode": "parcels",
