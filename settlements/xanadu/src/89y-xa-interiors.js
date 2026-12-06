@@ -44,7 +44,7 @@ const xaCitOwn=key=>/^xa_cit_|^xa_pleasure_dome/.test(key);
     // and only furnished: the builder writes its own walls, floors and doors into core/walk (78d), while the item's rooms are each
     // the largest rectangle of a room (sets/xanadu.js), whose walls would cut the L-shaped rooms off (xdomeReach 72 of 78 with them)
     const dome=key==='xa_pleasure_dome',oz=dome&&typeof XPDOME!=='undefined'&&XPDOME.OZ!=null?XPDOME.OZ*((o&&o.scale!=null)?o.scale:1):0,at=oz?loc(x,z,0,oz,ry||0):[x,z];
-    try{const r=XAF.interior(it,at[0],at[1],ry||0,XAF.adapter,Object.assign({baseY:(o&&o.y!=null?o.y:0),prefix:pre},dome?{walk:KWALK.create()}:{})).summary;
+    try{const r=XAF.interior(it,at[0],at[1],ry||0,XAF.adapter,Object.assign({baseY:(o&&o.y!=null?o.y:0),prefix:pre,seed:xafPlanSeed(it,pre)},dome?{walk:KWALK.create()}:{})).summary;
      G.userData.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};Object.assign(XAF.buildings[XAF.buildings.length-1],{key,interior:G.userData.interior});}
     catch(e){reportErr('interior '+key+': '+((e&&e.message)||e));}}}
   return G;};}
@@ -77,6 +77,13 @@ function xaIxWalk(){if(!XAF.interiors)return 0;KDOOR.walk(KWALK);window._doorway
   pieces:S.interiorPieces,held:XAF.held,hollow:VHOLLOW.bodies,matched:VAUTO.matched,planDoors:(VAUTO.planDoors==null?0:VAUTO.planDoors)};return KDOOR.list.length;}
 // the cutaway's units (core/host 99-host-cutaway, X; 2026-11-09): every furnished top-level building, its storeys from its set
 // item (the bodies' levels and the explicit rooms' floors, one storey per distinct floor more than a metre apart)
+/* the hollow walls (69e vnIxStructure) plan an item once under the prefix 'local.'; the planner seeds its stair choice from the
+   planned body's id (kits/interiors 46-planner: IX.hash(id)^seed), so a furnishing plan under 'xa.<n>.' put the stair (and the
+   rooms split round it) elsewhere than the walls drawn: three houses in four of the modular set. This seed cancels the prefix
+   for the item's one multi-storey body (none with stairs: 0, as before); the rest is float ties at odd turns (a few in a hundred) */
+function xafPlanSeed(it,pre){const B=it&&it.bodies;if(!B)return 0;let id=null;
+ for(let i=0;i<B.length;i++){const L=B[i].levels;if(!(typeof L==="number"?L>1:L&&L.length>1))continue;if(id!=null)return 0;id=B[i].id||('b'+i);}
+ if(id==null)return 0;const h=KratorInteriors.hash;return (h(pre+it.key+'.'+id)^h('local.'+it.key+'.'+id))>>>0;}
 function xafUnits(F,defs){const U=[];for(const B of F.buildings){const it=KratorInteriors.sets.find(B.key);if(!it||it.skip||!B.interior)continue;
  const ys=[];for(const b of it.bodies||[]){let y=(b.y==null?0:b.y);for(const l of(Array.isArray(b.levels)?b.levels:Array.from({length:(b.levels==null?1:b.levels)},()=>({h:3})))){ys.push([y,(l.h==null?3:l.h)]);y+=(l.h==null?3:l.h);}}
  for(const r of it.rooms||[])ys.push([(r.y==null?0:r.y),Math.min((r.h==null?3:r.h),4.8)]);ys.sort((a,b)=>a[0]-b[0]);
