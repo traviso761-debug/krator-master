@@ -295,8 +295,12 @@ defBuilding({key:'fg-stone-sign',name:'A road stone and fingerboard',seed:9164,c
   box('stone',0,Math.min(0,C.lo+.25),0,1.24,.42-Math.min(0,C.lo+.25),.82,col);
   for(let k=0;k<5;k++){const a=k*TAU/5;ellip('stone',Math.cos(a)*.38,.44,Math.sin(a)*.26,.22,.14,.18,col,a,6);}
   pole('pole',[0,.1,0],[0,2.18,0],.075,pc,7);
-  W(0,1.68,0,.18,()=>{box('plate',.14,0,.06,1.12,.26,.03,fgCol('plate',C));fgText(pick(['MARKET','STAIR','FAIR']),.12,.06,.08,0,.11,P('red'));fgLash([-.28,.24,-.06],[-.28,-.04,.09]);});
-  W(0,1.34,0,-PI/2+.25,()=>{box('rust',.12,0,.06,.78,.24,.03,fgCol('rust',C));fgText('HOLD',.1,.05,.08,0,.1,P('white'));});
+  W(0,1.68,0,.18,()=>{box('plate',.14,0,.06,1.12,.26,.03,fgCol('plate',C));
+   fgMark(C.v%6,-.18,.13,.08,0,.16,P('red'));fgTally(2+(C.v%3),.18,.13,.08,.13,P('red'));
+   for(const sy of [-1,1])quad('plain',.48,.13+sy*.038,.082,.14,.028,P('red'),0,0,sy*-.62);
+   fgLash([-.28,.24,-.06],[-.28,-.04,.09]);});
+  W(0,1.34,0,-PI/2+.25,()=>{box('rust',.12,0,.06,.78,.24,.03,fgCol('rust',C));
+   fgMark((C.v+2)%6,-.08,.12,.08,0,.15,P('white'));fgTally(3,.24,.12,.08,.12,P('white'));});
   sph('glow',0,2.22,0,.04,hc(0x7ab4ff),1.3,6);haloAt(0,2.22,0,0x7ab4ff,false);fgSet('sign',1);}});
 /* Market sanctuary boundary stone: marks Blakhed's sworn zone of truce and hospitality round the Marketplace */
 defBuilding({key:'fg-truce-post',name:'A Market truce and hospitality stone',seed:9169,cls:'landmark',w:2.2,d:2.2,h:3.5,budget:2800,
@@ -315,7 +319,9 @@ defBuilding({key:'fg-truce-post',name:'A Market truce and hospitality stone',see
   /* front (+z) lashed white Ancient-plate Truce Tablet and painted clan peace-ring */
   const motto=words==='NO BLADE'?'HOLD':words;
   W(0,1.62,.24,0,()=>{box('plate',0,0,0,.76,.56,.035,fgCol('plate',C));
-   fgText(words==='NO BLADE'?'NO WAR':words,0,.3,.02,0,.1,P('red'));
+   /* painted non-literate truce emblem (open peace ring & barred blade) over the clan mark */
+   ring('plain',0,.38,.02,.085,.018,P('red'),0,PI/2,0,10);
+   quad('plain',0,.38,.022,.22,.026,P('red'),0,0,.55);quad('plain',0,.38,.024,.22,.026,P('red'),0,0,-.55);
    fgMark(C.v,0,.14,.02,0,.22,0xc8902e);
    for(const sx of [-.32,.32])fgSpike([sx,.22,.02],[sx*.3,.2,1],.14);});
   /* +x side: carved stone hospitality water/salt basin on a corbel bracket with a tin dipper hung on cord */

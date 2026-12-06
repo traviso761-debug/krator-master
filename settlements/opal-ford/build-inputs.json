@@ -107,7 +107,7 @@
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "55cc5f8ecf31d0413f377a0f1079838453b04706efd67f58aa7ed17835fea48b",
+    "core/region/data/xan-tune.js": "b197bae90a1db62aa48d03e1361204345858ca05cef0b13e5f24b879f1e3fde4",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
@@ -342,16 +342,17 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "lore/tongues-of-krator.html": "9092f4e8089fd45c547dd8a87fbc5919285234eee28edc44f50b538cde250928",
     "settlements/opal-ford/KNOWN_ISSUES.md": "c29bd7840612b91d08cd4b61031cc6dc07124e85118cb0dc05525dbe409719ee",
     "settlements/opal-ford/PORT.md": "43702be90c9c0b5e3d6722cf896700888502d5b2fb1ed4cc4858e9e561db6525",
     "settlements/opal-ford/build.py": "a69a919f50e479e83e8694405fabc712ccb79070e6c669afd76ae83dd54157b7",
+    "settlements/opal-ford/gen/69m-of-tune.js": "32965bad97cfe0ceedf3ead583b22660dcbc86061424e49a1e9a19a616b782a3",
     "settlements/opal-ford/gen/69p-kcity-bundle.js": "87df91ed3d2e09f10c9f672332b9f37babe3e1d535fc5cec4dcef61560d9e170",
     "settlements/opal-ford/gen/86-bio-31b-core-leafset.js": "45fcd1f65195be2f5ee9bfe2e8d3caa77586d7e81e1a70fc3b3c1520f85fe2ef",
     "settlements/opal-ford/kit.json": "316dadd33c3fed87cc2e49a70dccd9465c584eac32a133ebcf173df8d29c8585",
@@ -567,7 +568,7 @@
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/qiblai/src": "e9a21c87d0f70a16033625b2068a9176eb34b270f87ccebdd82206ff565dd06d",
-    "settlements/opal-ford": "1270c9ba7daf9552cff3b9ed5c270836aa404ce989845c15e61a64407124035c",
+    "settlements/opal-ford": "83eb7acb65358d544f19ee29ec34101c98c18c1b23a154ac88d3ac231ed0f50b",
     "settlements/opal-ford/src": "bba896426a58da47545a23141a342825b3ec7e05d40beb9f600032de14d48cc7",
     "settlements/opal-ford/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/opal-ford/targets/town": "7376c0d1f631ed817d3dc9029a69c17ee470be9aa6666d4975100a2f8b55e745",
@@ -579,24 +580,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/opal-ford/build-manifest-town.json": "db03827e55e1bb224c76bf4f6a5167825f5c478d0de9c6e9d56c8caf1c441c35",
-    "settlements/opal-ford/dist/opal-ford.html": "f523e940285775faceff74e4078d9d06626d15dacaad9eee06bb7de2743687b4",
+    "settlements/opal-ford/build-manifest-town.json": "79197fef0620f5f86e8f03753542a0692c3fd3ce874a6b9236a56637ab77ae0d",
+    "settlements/opal-ford/dist/opal-ford.html": "c01b9a4e6841e9bb9b5ed9990bc7c9532d3e60d6e8d22b80affaeef3ddaed42f",
     "settlements/opal-ford/dist/opal-ford.tex.catalog-furniture.js": "cea6ed09a9aa9ebe208628165339709ade2bed40fbce980994db6c3b1fc66101",
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-bio.js": "f5e400150ff5966d734c6a13d45fbd1fa2b77d76815522d4822f7643d37b9238",
-    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f",
-    "settlements/opal-ford/gen/69m-of-tune.js": "119c28a31d1ef46b30c2dd74788b25826c60e6c9fb80fb565e45671fca7ff50b"
+    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f"
    },
    "outputs_raw": {
-    "settlements/opal-ford/build-manifest-town.json": "db03827e55e1bb224c76bf4f6a5167825f5c478d0de9c6e9d56c8caf1c441c35",
-    "settlements/opal-ford/dist/opal-ford.html": "f523e940285775faceff74e4078d9d06626d15dacaad9eee06bb7de2743687b4",
+    "settlements/opal-ford/build-manifest-town.json": "79197fef0620f5f86e8f03753542a0692c3fd3ce874a6b9236a56637ab77ae0d",
+    "settlements/opal-ford/dist/opal-ford.html": "c01b9a4e6841e9bb9b5ed9990bc7c9532d3e60d6e8d22b80affaeef3ddaed42f",
     "settlements/opal-ford/dist/opal-ford.tex.catalog-furniture.js": "cea6ed09a9aa9ebe208628165339709ade2bed40fbce980994db6c3b1fc66101",
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-bio.js": "f5e400150ff5966d734c6a13d45fbd1fa2b77d76815522d4822f7643d37b9238",
-    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f",
-    "settlements/opal-ford/gen/69m-of-tune.js": "119c28a31d1ef46b30c2dd74788b25826c60e6c9fb80fb565e45671fca7ff50b"
+    "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f"
    }
   }
  }

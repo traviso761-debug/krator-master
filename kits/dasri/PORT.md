@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 20 (11%) | 0 (0%) | 0 (0%) | 21 (12%) | 132 (76%) |
+| KB | 57 (20%) | 0 (0%) | 0 (0%) | 30 (11%) | 193 (69%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -29,6 +29,13 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/91z-ds-sheet.js` | 12.9 | [web] | 25 | 3 | 0 | 0 | 0 | 7 | 0 | 5 | 0 | 0 | 0 | sheet scale figures, labels, and cliffside showcase |
 | `src/96-ds-views.js` | 1.9 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | viewer camera presets |
 | `src/99-host-tz-ds.js` | 5.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | window._api probe audits for verify.py |
+| `extra/88p-ds-mod-record.js` | 35.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | DSMOD: Dasri modular record on core/modhouse; no three.js, no DOM |
+| `extra/88q-ds-mod-parts.js` | 21.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | DSMOD_DRAW parts, masonry traditions & dsDrawGrafts |
+| `extra/88r-ds-mod-houses.js` | 39.4 | [draw] | 3 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | dsModDraw & 7 ds_mod_* defs (8151..8153, 8251..8254) |
+| `extra/89m-ds-mod-rows.js` | 1.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular standalone showcase rows |
+| `extra/91zm-ds-mod-cliff.js` | 3.8 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular cliffside escarpment showcase |
+| `extra/96m-ds-mod-views.js` | 1.4 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular viewer camera presets |
+| `extra/99-host-tzm-ds-mod.js` | 3.8 | [web] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | opt-in --modular register, cliff & DSMOD probe audits |
 
 ## Notes
 

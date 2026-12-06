@@ -170,26 +170,51 @@ func _setup_sky() -> void:
 	sky.running = false
 	add_child(sky)
 	KitLighting.configure_exterior_sun(sky.sun, sky.shine)
-	# Enable surface detail, subtle architectural weathering, crisp near sun shadows, SSAO, and balanced daylight sky fill
-	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.25})
-	KratorDetail.apply({"detail": 0.55, "tangents": true})
+	# Enable surface detail, architectural weathering, crisp near sun shadows, SSAO, SSIL bounce, AgX bloom & 16x aniso
+	KratorWeather.apply({"weather": 0.65, "wet": 0.0, "aridity": 0.22})
+	KratorDetail.apply({"detail": 0.65, "tangents": true})
+	var is_gpu := RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless"
+	var is_discrete := is_gpu and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
+	if is_gpu:
+		var vp := get_viewport()
+		if vp != null:
+			vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if is_discrete else Viewport.ANISOTROPY_8X
+			vp.msaa_3d = Viewport.MSAA_4X if is_discrete else Viewport.MSAA_2X
+			vp.use_debanding = true
+		RenderingServer.directional_shadow_atlas_set_size(8192 if is_discrete else 4096, true)
+		RenderingServer.directional_soft_shadow_filter_set_quality(
+			RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if is_discrete else RenderingServer.SHADOW_QUALITY_SOFT_LOW
+		)
 	if sky.sun != null:
 		sky.sun.directional_shadow_max_distance = 380.0
-		sky.sun.directional_shadow_split_1 = 0.05
-		sky.sun.directional_shadow_split_2 = 0.16
-		sky.sun.directional_shadow_split_3 = 0.42
+		sky.sun.directional_shadow_split_1 = 0.045
+		sky.sun.directional_shadow_split_2 = 0.15
+		sky.sun.directional_shadow_split_3 = 0.40
 		sky.sun.directional_shadow_blend_splits = true
+		if is_discrete:
+			sky.sun.light_angular_distance = 0.35
 	if sky.env != null:
 		sky.env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		sky.env.tonemap_agx_contrast = 1.18
+		sky.env.tonemap_agx_contrast = 1.22
 		sky.env.ambient_light_sky_contribution = 0.88
 		sky.env.ambient_light_color = Color(0.76, 0.70, 0.60)
 		sky.env.ambient_light_energy = 1.32
-		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
+		if is_gpu:
 			sky.env.ssao_enabled = true
-			sky.env.ssao_radius = 0.95
-			sky.env.ssao_intensity = 1.15
-			sky.env.ssao_power = 1.35
+			sky.env.ssao_radius = 1.0
+			sky.env.ssao_intensity = 1.65
+			sky.env.ssao_power = 1.45
+			sky.env.ssao_light_affect = 0.28
+			sky.env.ssao_sharpness = 0.92
+			if is_discrete:
+				sky.env.ssil_enabled = true
+				sky.env.ssil_radius = 3.8
+				sky.env.ssil_intensity = 0.85
+				sky.env.ssil_sharpness = 0.92
+				sky.env.glow_enabled = true
+				sky.env.glow_intensity = 0.28
+				sky.env.glow_bloom = 0.04
+				sky.env.glow_hdr_threshold = 1.12
 
 
 func _setup_walker_and_camera() -> void:
@@ -868,7 +893,7 @@ func _load_kit(kit_id: String) -> void:
 					ch.set_meta("krator_piece_record", lot_rec)
 			placed_lots.append(lot_rec)
 
-			_spawn_lot_placard(lot_rec, Vector3(lot_x, 0.0, z_cursor + rmax_d + 1.6))
+			_spawn_lot_placard(lot_rec, Vector3(lot_x - maxf(2.6, pw * 0.38), 0.0, z_cursor + rmax_d + 1.6))
 
 		z_cursor = road_z + street_gap * 0.5
 
@@ -1020,8 +1045,8 @@ func _spawn_lot_placard(rec: Dictionary, pos: Vector3) -> void:
 	var lmeta: Dictionary = rec.get("lighting", {})
 	var n_fix := (lmeta.get("fixtures", []) as Array).size()
 	var lbl := Label3D.new()
-	lbl.position = Vector3(0.0, 1.72, 0.0)
-	lbl.pixel_size = 0.0042
+	lbl.position = Vector3(0.0, 1.32, 0.0)
+	lbl.pixel_size = 0.0032
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.modulate = Color(0.96, 0.90, 0.72)
 	lbl.outline_modulate = Color(0.06, 0.05, 0.04, 0.95)

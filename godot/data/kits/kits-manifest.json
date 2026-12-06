@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 80,
-  "totalPieces": 3192,
+  "kitCount": 84,
+  "totalPieces": 3285,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2652,7 +2652,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 92,
+      "pieceCount": 93,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2699,6 +2699,7 @@
         "et_porcelain",
         "et_paper_mill",
         "et_printer",
+        "et_lacquer_works",
         "et_bakehouse",
         "et_butcher",
         "et_weaver",
@@ -3262,6 +3263,18 @@
           "wealth": "middle",
           "types": [
             "shop"
+          ]
+        },
+        "et_lacquer_works": {
+          "name": "Lacquer workshop",
+          "w": 22.0,
+          "d": 18.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
           ]
         },
         "et_bakehouse": {
@@ -3897,6 +3910,7 @@
           "et_tile_works",
           "et_porcelain",
           "et_paper_mill",
+          "et_lacquer_works",
           "et_kelp_kiln"
         ],
         "innkeepers and grooms": [
@@ -5593,7 +5607,7 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 87,
+      "pieceCount": 93,
       "tradeCount": 27,
       "order": [
         "lz-warren",
@@ -5682,7 +5696,13 @@
         "gl-saltstore",
         "lk-planter-helix",
         "lk-shrubbery-coil",
-        "lk-planter-urn"
+        "lk-planter-urn",
+        "lz-mod-tender",
+        "lz-mod-maker",
+        "lz-mod-drover",
+        "lz-mod-warrior",
+        "lz-mod-seer",
+        "lz-mod-bulwark"
       ],
       "pieces": {
         "lz-warren": {
@@ -6789,6 +6809,78 @@
           "types": [
             "park",
             "civic"
+          ]
+        },
+        "lz-mod-tender": {
+          "name": "Modular Tender house",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "lz-mod-maker": {
+          "name": "Modular Maker house",
+          "w": 28.0,
+          "d": 26.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "lz-mod-drover": {
+          "name": "Modular Drover house",
+          "w": 34.0,
+          "d": 26.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "lz-mod-warrior": {
+          "name": "Modular Warrior lodge",
+          "w": 34.0,
+          "d": 28.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "lz-mod-seer": {
+          "name": "Modular Interpreter tower",
+          "w": 32.0,
+          "d": 28.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "lz-mod-bulwark": {
+          "name": "Modular Bulwark vault",
+          "w": 28.0,
+          "d": 30.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
           ]
         }
       },
@@ -9893,7 +9985,7 @@
       "pack": "zeijani",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 83,
+      "pieceCount": 94,
       "tradeCount": 26,
       "order": [
         "zj_testblock",
@@ -9978,7 +10070,18 @@
         "zj_park",
         "zj_rowhouse",
         "zj_market_hall",
-        "zj_fountain"
+        "zj_fountain",
+        "zj_mod_wood_poor",
+        "zj_mod_wood_mid",
+        "zj_mod_built_poor",
+        "zj_mod_built_mid",
+        "zj_mod_built_rich",
+        "zj_mod_carved_poor",
+        "zj_mod_carved_mid",
+        "zj_mod_carved_rich",
+        "zj_mod_catacomb_minor",
+        "zj_mod_catacomb_hall",
+        "zj_mod_catacomb_hypogeum"
       ],
       "pieces": {
         "zj_testblock": {
@@ -10983,6 +11086,141 @@
           "types": [
             "infrastructure"
           ]
+        },
+        "zj_mod_wood_poor": {
+          "name": "Modular wooden kipuka hut",
+          "w": 11.0,
+          "d": 12.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_wood_mid": {
+          "name": "Modular wooden kipuka house",
+          "w": 15.0,
+          "d": 13.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_built_poor": {
+          "name": "Modular corbelled dome hut",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_built_mid": {
+          "name": "Modular dome cluster court",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_built_rich": {
+          "name": "Modular terrace and jali manor",
+          "w": 14.0,
+          "d": 13.0,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_carved_poor": {
+          "name": "Modular Cappadocian cell gallery",
+          "w": 20.0,
+          "d": 22.0,
+          "h": 10.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "zj_mod_carved_mid": {
+          "name": "Modular plastered rock house",
+          "w": 25.0,
+          "d": 23.0,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_carved_rich": {
+          "name": "Modular Petra and red-oxide estate",
+          "w": 28.0,
+          "d": 33.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "zj_mod_catacomb_minor": {
+          "name": "Modular minor loculi catacomb",
+          "w": 35.0,
+          "d": 28.0,
+          "h": 12.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "funerary",
+            "religious"
+          ]
+        },
+        "zj_mod_catacomb_hall": {
+          "name": "Modular hall and lava-tube catacomb",
+          "w": 34.0,
+          "d": 39.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "funerary",
+            "religious"
+          ]
+        },
+        "zj_mod_catacomb_hypogeum": {
+          "name": "Modular two-level hypogeum",
+          "w": 38.0,
+          "d": 37.0,
+          "h": 18.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "funerary",
+            "religious"
+          ]
         }
       },
       "trades": {
@@ -11116,7 +11354,7 @@
       "pack": "dasri",
       "defaultDoorH": 2.3,
       "access": "ground",
-      "pieceCount": 28,
+      "pieceCount": 35,
       "tradeCount": 30,
       "order": [
         "ds_jabal_house_poor",
@@ -11146,7 +11384,14 @@
         "ds_vil_potter_kiln",
         "ds_vil_cliff_stair",
         "ds_vil_watch_post",
-        "ds_vil_oasis_qasr"
+        "ds_vil_oasis_qasr",
+        "ds_mod_jabal_poor",
+        "ds_mod_jabal_mid",
+        "ds_mod_jabal_rich",
+        "ds_mod_vil_poor",
+        "ds_mod_vil_mid",
+        "ds_mod_vil_rich",
+        "ds_mod_caravan_mix"
       ],
       "pieces": {
         "ds_jabal_house_poor": {
@@ -11509,6 +11754,91 @@
             "civic",
             "inn",
             "infrastructure"
+          ]
+        },
+        "ds_mod_jabal_poor": {
+          "name": "Modular Jabal urban poor tower house",
+          "w": 8.2,
+          "d": 8.4,
+          "h": 14.6,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ds_mod_jabal_mid": {
+          "name": "Modular Jabal urban middle burgher tower",
+          "w": 9.8,
+          "d": 9.8,
+          "h": 18.6,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ds_mod_jabal_rich": {
+          "name": "Modular Jabal urban rich merchant tower",
+          "w": 14.6,
+          "d": 15.2,
+          "h": 24.6,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "ds_mod_vil_poor": {
+          "name": "Modular Dasri village poor zabur cottage",
+          "w": 8.8,
+          "d": 7.6,
+          "h": 5.9,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ds_mod_vil_mid": {
+          "name": "Modular Dasri village middle wadi house",
+          "w": 12.6,
+          "d": 12.4,
+          "h": 8.1,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "ds_mod_vil_rich": {
+          "name": "Modular Dasri oasis rich factor and qasr",
+          "w": 14.6,
+          "d": 14.2,
+          "h": 12.4,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "ds_mod_caravan_mix": {
+          "name": "Modular Catch caravan crossing mixed house",
+          "w": 14.6,
+          "d": 15.2,
+          "h": 24.6,
+          "variants": 6,
+          "family": "dasri",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "market"
           ]
         }
       },
@@ -12668,10 +12998,14 @@
       "pack": "coyote",
       "defaultDoorH": 2.2,
       "access": "ground",
-      "pieceCount": 1,
+      "pieceCount": 5,
       "tradeCount": 0,
       "order": [
-        "km-house"
+        "km-house",
+        "km-mod-lesser",
+        "km-mod-haws",
+        "km-mod-greidhaws",
+        "km-mod-bench"
       ],
       "pieces": {
         "km-house": {
@@ -12680,6 +13014,54 @@
           "d": 48.23,
           "h": 21.03,
           "variants": 3,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "km-mod-lesser": {
+          "name": "Modular Kimr knob house (lesser)",
+          "w": 38.0,
+          "d": 44.0,
+          "h": 21.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "km-mod-haws": {
+          "name": "Modular Kimr clan haws (raised rock)",
+          "w": 48.0,
+          "d": 52.0,
+          "h": 26.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "km-mod-greidhaws": {
+          "name": "Modular Kimr greidhaws / Hawrog wing",
+          "w": 58.0,
+          "d": 56.0,
+          "h": 31.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "km-mod-bench": {
+          "name": "Modular Kimr mesa-bench block (plinth-free)",
+          "w": 40.0,
+          "d": 38.0,
+          "h": 18.0,
+          "variants": 2,
           "family": "misc",
           "wealth": "middle",
           "types": [
@@ -12697,7 +13079,7 @@
       "pack": "warden-cliff",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 7,
+      "pieceCount": 11,
       "tradeCount": 0,
       "order": [
         "wd-octagon",
@@ -12706,7 +13088,11 @@
         "wd-kiva",
         "wd-gallery",
         "wd-bridge",
-        "wd-hoist"
+        "wd-hoist",
+        "wd-mod-ledge",
+        "wd-mod-alcove",
+        "wd-mod-civic",
+        "wd-mod-riser"
       ],
       "pieces": {
         "wd-octagon": {
@@ -12791,6 +13177,54 @@
           "wealth": "middle",
           "types": [
             "infrastructure"
+          ]
+        },
+        "wd-mod-ledge": {
+          "name": "Modular Warden ledge & gallery dwelling",
+          "w": 30.0,
+          "d": 22.0,
+          "h": 22.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "wd-mod-alcove": {
+          "name": "Modular Warden overhang cliff-pueblo",
+          "w": 38.0,
+          "d": 30.0,
+          "h": 24.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "wd-mod-civic": {
+          "name": "Modular Warden civic bridgehead compound",
+          "w": 44.0,
+          "d": 34.0,
+          "h": 27.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "wd-mod-riser": {
+          "name": "Modular Warden world-riser pueblo (cliff-free)",
+          "w": 34.0,
+          "d": 26.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
           ]
         }
       },
@@ -16564,7 +16998,7 @@
       "pack": "shumari",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 59,
+      "pieceCount": 63,
       "tradeCount": 37,
       "order": [
         "sm_sample_pishtaq",
@@ -16625,7 +17059,11 @@
         "sm_apricot_orchard",
         "sm_terrace_farm",
         "sm_fungus_cellar",
-        "sm_stock_fold"
+        "sm_stock_fold",
+        "sm-mod-cadet",
+        "sm-mod-hearth",
+        "sm-mod-sword",
+        "sm-mod-doriyan"
       ],
       "pieces": {
         "sm_sample_pishtaq": {
@@ -17485,6 +17923,62 @@
           ],
           "fw": 13.43,
           "fd": 12.14
+        },
+        "sm-mod-cadet": {
+          "name": "Modular cadet and upland dwelling",
+          "w": 12.6,
+          "d": 13.8,
+          "h": 10.6,
+          "variants": 6,
+          "family": "cadet",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.59,
+          "fd": 12.7
+        },
+        "sm-mod-hearth": {
+          "name": "Modular Hearth-Commons house",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 15.2,
+          "variants": 6,
+          "family": "hearth",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 13.98,
+          "fd": 14.54
+        },
+        "sm-mod-sword": {
+          "name": "Modular Sword-caste Giant compound",
+          "w": 19.6,
+          "d": 20.4,
+          "h": 19.8,
+          "variants": 6,
+          "family": "sword",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 18.03,
+          "fd": 18.77
+        },
+        "sm-mod-doriyan": {
+          "name": "Modular Doriyan and south-Dalab house",
+          "w": 19.6,
+          "d": 20.4,
+          "h": 19.8,
+          "variants": 6,
+          "family": "hearth",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 18.03,
+          "fd": 18.77
         }
       },
       "trades": {
@@ -24790,6 +25284,490 @@
       },
       "trades": {}
     },
+    "chichani": {
+      "id": "chichani",
+      "name": "Archaic Shim & Chichani Homelands",
+      "culture": "voth",
+      "lineage": "core_engine",
+      "pack": "chichani",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 7,
+      "tradeCount": 18,
+      "order": [
+        "chic-planter-manor",
+        "chic-slave-lines",
+        "chic-overseer-post",
+        "chic-mod-poor",
+        "chic-mod-middle",
+        "chic-mod-rich",
+        "chic-mod-moss-shrine"
+      ],
+      "pieces": {
+        "chic-planter-manor": {
+          "name": "Shim Archaic Chichani Planter Manor",
+          "w": 18.0,
+          "d": 18.8,
+          "h": 11.6,
+          "variants": 3,
+          "family": "chichani",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "farm"
+          ],
+          "fw": 18.0,
+          "fd": 18.8
+        },
+        "chic-slave-lines": {
+          "name": "Shim Mossed Basalt Slave Lines and Stockade",
+          "w": 19.6,
+          "d": 14.8,
+          "h": 6.2,
+          "variants": 3,
+          "family": "chichani",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi",
+            "farm"
+          ],
+          "fw": 19.6,
+          "fd": 14.8
+        },
+        "chic-overseer-post": {
+          "name": "Shim Basalt Overseer Bell Post and Blitrit Dye-Works",
+          "w": 14.8,
+          "d": 15.6,
+          "h": 12.8,
+          "variants": 3,
+          "family": "chichani",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "farm",
+            "infrastructure"
+          ],
+          "fw": 14.8,
+          "fd": 15.6
+        },
+        "chic-mod-poor": {
+          "name": "Modular Archaic Chichani Poor Dwelling",
+          "w": 11.6,
+          "d": 12.0,
+          "h": 6.8,
+          "variants": 6,
+          "family": "chichani",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.6,
+          "fd": 12.0
+        },
+        "chic-mod-middle": {
+          "name": "Modular Archaic Chichani Middle Clan House",
+          "w": 15.6,
+          "d": 16.4,
+          "h": 10.4,
+          "variants": 6,
+          "family": "chichani",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.6,
+          "fd": 16.4
+        },
+        "chic-mod-rich": {
+          "name": "Modular Archaic Chichani Rich Sanctuary Manor",
+          "w": 21.0,
+          "d": 22.0,
+          "h": 15.0,
+          "variants": 6,
+          "family": "chichani",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 21.0,
+          "fd": 22.0
+        },
+        "chic-mod-moss-shrine": {
+          "name": "Modular Shim Old-Capital Moss and Vothic Mix House",
+          "w": 15.6,
+          "d": 16.4,
+          "h": 10.4,
+          "variants": 6,
+          "family": "chichani",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.6,
+          "fd": 16.4
+        }
+      },
+      "trades": {
+        "chinampa growers": [
+          "chic-mod-poor",
+          "chic-slave-lines"
+        ],
+        "farmhands and ploughmen": [
+          "chic-slave-lines",
+          "chic-planter-manor",
+          "chic-mod-poor"
+        ],
+        "fishers": [
+          "chic-mod-poor"
+        ],
+        "granary keepers and millers": [
+          "chic-mod-middle"
+        ],
+        "healers and nurses": [
+          "chic-mod-middle"
+        ],
+        "household service": [
+          "chic-mod-rich",
+          "chic-planter-manor"
+        ],
+        "industrial workers": [
+          "chic-overseer-post"
+        ],
+        "lighthouse keepers": [
+          "chic-overseer-post"
+        ],
+        "monks and lay brothers": [
+          "chic-mod-moss-shrine",
+          "chic-mod-rich"
+        ],
+        "orchardmen": [
+          "chic-planter-manor",
+          "chic-mod-rich"
+        ],
+        "shopkeepers and assistants": [
+          "chic-mod-middle"
+        ],
+        "shrine keepers": [
+          "chic-mod-moss-shrine",
+          "chic-mod-middle"
+        ],
+        "soldiers": [
+          "chic-planter-manor",
+          "chic-overseer-post"
+        ],
+        "swineherds and duck keepers": [
+          "chic-mod-poor"
+        ],
+        "teachers and scholars": [
+          "chic-mod-rich"
+        ],
+        "temple priests and servants": [
+          "chic-mod-rich"
+        ],
+        "town guard": [
+          "chic-overseer-post",
+          "chic-slave-lines"
+        ],
+        "weavers and dyers": [
+          "chic-overseer-post",
+          "chic-mod-poor"
+        ]
+      }
+    },
+    "ringsea-pirates": {
+      "id": "ringsea-pirates",
+      "name": "Ring Sea Pirate Settlements (Nautical Salvage, Marr, Hykkousoi & Islander)",
+      "culture": "post-apoc",
+      "lineage": "core_engine",
+      "pack": "ringsea-pirates",
+      "defaultDoorH": 2.3,
+      "access": "pile",
+      "pieceCount": 11,
+      "tradeCount": 29,
+      "order": [
+        "pir-grog-tavern",
+        "pir-careening-slip",
+        "pir-smuggler-vault",
+        "pir-wrecker-beacon",
+        "pir-mod-poor",
+        "pir-mod-middle",
+        "pir-mod-rich",
+        "pir-mod-marr",
+        "pir-mod-hykkousoi",
+        "pir-mod-islander",
+        "pir-mod-cove-mix"
+      ],
+      "pieces": {
+        "pir-grog-tavern": {
+          "name": "Careened Hulk Grog-House and Corsair Mess",
+          "w": 18.0,
+          "d": 15.6,
+          "h": 9.8,
+          "variants": 2,
+          "family": "ringsea-pirates",
+          "wealth": "middle",
+          "types": [
+            "tavern",
+            "inn"
+          ],
+          "fw": 18.0,
+          "fd": 15.6
+        },
+        "pir-careening-slip": {
+          "name": "Careening Hulk Slipway and Shipbreaker Rig",
+          "w": 19.6,
+          "d": 16.4,
+          "h": 10.6,
+          "variants": 2,
+          "family": "ringsea-pirates",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 19.6,
+          "fd": 16.4
+        },
+        "pir-smuggler-vault": {
+          "name": "Porta Marr Smuggler Bodega and Prize-Assay Vault",
+          "w": 16.8,
+          "d": 14.8,
+          "h": 10.2,
+          "variants": 2,
+          "family": "ringsea-pirates",
+          "wealth": "rich",
+          "types": [
+            "market",
+            "shop",
+            "civic"
+          ],
+          "fw": 16.8,
+          "fd": 14.8
+        },
+        "pir-wrecker-beacon": {
+          "name": "Boiling Bay Sulfur Wrecker Beacon and Lantaka Battery",
+          "w": 14.4,
+          "d": 14.4,
+          "h": 14.6,
+          "variants": 2,
+          "family": "ringsea-pirates",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 14.4,
+          "fd": 14.4
+        },
+        "pir-mod-poor": {
+          "name": "Ring Sea Pirate Beach Wreck-Shanty (poor)",
+          "w": 11.6,
+          "d": 12.0,
+          "h": 6.6,
+          "variants": 6,
+          "family": "ringsea-pirates",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.6,
+          "fd": 12.0
+        },
+        "pir-mod-middle": {
+          "name": "Ring Sea Pirate Corsair House and Bodega (middle)",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 9.6,
+          "variants": 6,
+          "family": "ringsea-pirates",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        },
+        "pir-mod-rich": {
+          "name": "Ring Sea Pirate Captain Hall and Prize Manor (rich)",
+          "w": 20.4,
+          "d": 21.2,
+          "h": 13.6,
+          "variants": 6,
+          "family": "ringsea-pirates",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 20.4,
+          "fd": 21.2
+        },
+        "pir-mod-marr": {
+          "name": "Pirate Enclave — Porta Marr Smuggler and Iron-Gallery Strand",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 9.6,
+          "variants": 4,
+          "family": "ringsea-pirates-marr",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        },
+        "pir-mod-hykkousoi": {
+          "name": "Pirate Enclave — Hykkousoi Shell, Bone-Rib and Galleon Strand",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 9.6,
+          "variants": 4,
+          "family": "ringsea-pirates-hykkousoi",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "religious"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        },
+        "pir-mod-islander": {
+          "name": "Pirate Enclave — Islander Lanong, Gonjong and White Moon Strand",
+          "w": 15.2,
+          "d": 15.8,
+          "h": 9.6,
+          "variants": 4,
+          "family": "ringsea-pirates-islander",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.2,
+          "fd": 15.8
+        },
+        "pir-mod-cove-mix": {
+          "name": "Noahs Regret Beach Syndicate Mix (Marr + Hykkousoi + Islander)",
+          "w": 20.4,
+          "d": 21.2,
+          "h": 13.6,
+          "variants": 4,
+          "family": "ringsea-pirates-syndicate",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 20.4,
+          "fd": 21.2
+        }
+      },
+      "trades": {
+        "brewers": [
+          "pir-grog-tavern"
+        ],
+        "coast guard": [
+          "pir-wrecker-beacon"
+        ],
+        "customs officers and clerks": [
+          "pir-smuggler-vault"
+        ],
+        "dockers and stevedores": [
+          "pir-smuggler-vault",
+          "pir-careening-slip"
+        ],
+        "envoys and embassy staff": [
+          "pir-mod-cove-mix",
+          "pir-smuggler-vault"
+        ],
+        "ferrymen": [
+          "pir-mod-poor",
+          "pir-careening-slip"
+        ],
+        "fishers": [
+          "pir-mod-poor",
+          "pir-mod-islander"
+        ],
+        "guild officers and clerks": [
+          "pir-smuggler-vault"
+        ],
+        "healers and nurses": [
+          "pir-mod-middle"
+        ],
+        "household service": [
+          "pir-mod-rich",
+          "pir-mod-cove-mix"
+        ],
+        "industrial workers": [
+          "pir-careening-slip"
+        ],
+        "innkeepers and grooms": [
+          "pir-grog-tavern",
+          "pir-mod-middle"
+        ],
+        "innkeepers and servers": [
+          "pir-grog-tavern"
+        ],
+        "lighthouse keepers": [
+          "pir-wrecker-beacon"
+        ],
+        "market traders": [
+          "pir-mod-marr",
+          "pir-smuggler-vault"
+        ],
+        "miners": [
+          "pir-wrecker-beacon"
+        ],
+        "palace and canton staffs": [
+          "pir-mod-rich"
+        ],
+        "porters and warehousemen": [
+          "pir-smuggler-vault",
+          "pir-mod-marr"
+        ],
+        "river bargemen and quay hands": [
+          "pir-careening-slip",
+          "pir-mod-poor"
+        ],
+        "shipwrights and boatbuilders": [
+          "pir-careening-slip"
+        ],
+        "shopkeepers and assistants": [
+          "pir-mod-middle",
+          "pir-mod-marr"
+        ],
+        "shrine keepers": [
+          "pir-mod-islander",
+          "pir-mod-hykkousoi"
+        ],
+        "smiths and craftsmen": [
+          "pir-careening-slip"
+        ],
+        "soldiers": [
+          "pir-wrecker-beacon",
+          "pir-mod-rich"
+        ],
+        "swineherds and duck keepers": [
+          "pir-mod-poor"
+        ],
+        "teachers and scholars": [
+          "pir-smuggler-vault",
+          "pir-mod-rich"
+        ],
+        "temple priests and servants": [
+          "pir-mod-hykkousoi"
+        ],
+        "town guard": [
+          "pir-wrecker-beacon",
+          "pir-mod-rich"
+        ],
+        "weavers and dyers": [
+          "pir-mod-poor",
+          "pir-mod-islander"
+        ]
+      }
+    },
     "iziz-vernacular": {
       "id": "iziz-vernacular",
       "name": "Iziz Vernacular",
@@ -24798,7 +25776,7 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 69,
+      "pieceCount": 72,
       "tradeCount": 41,
       "order": [
         "vern_house_poor_a",
@@ -24869,7 +25847,10 @@
         "vern_palisade",
         "vern_palisade_gate",
         "vern_mustering_ground",
-        "vern_rest_stop"
+        "vern_rest_stop",
+        "vern_mod_poor",
+        "vern_mod_middle",
+        "vern_mod_rich"
       ],
       "pieces": {
         "vern_house_poor_a": {
@@ -25742,6 +26723,42 @@
           "types": [
             "infrastructure"
           ]
+        },
+        "vern_mod_poor": {
+          "name": "Modular house (poor)",
+          "w": 12.0,
+          "d": 13.0,
+          "h": 8.0,
+          "variants": 8,
+          "family": "Modular dwellings — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_mod_middle": {
+          "name": "Modular house (middle)",
+          "w": 16.0,
+          "d": 17.0,
+          "h": 11.0,
+          "variants": 8,
+          "family": "Modular dwellings — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_mod_rich": {
+          "name": "Modular house (rich)",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 16.0,
+          "variants": 8,
+          "family": "Modular dwellings — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
         }
       },
       "trades": {
@@ -25909,7 +26926,7 @@
       "pack": "iziz",
       "defaultDoorH": 2.6,
       "access": "ground",
-      "pieceCount": 29,
+      "pieceCount": 32,
       "tradeCount": 0,
       "order": [
         "pyl_folk_house",
@@ -25940,7 +26957,10 @@
         "pyl_cult_shrine",
         "pyl_school",
         "pyl_clinic",
-        "pyl_governor_palace"
+        "pyl_governor_palace",
+        "pyl_mod_poor",
+        "pyl_mod_middle",
+        "pyl_mod_rich"
       ],
       "pieces": {
         "pyl_folk_house": {
@@ -26295,6 +27315,42 @@
           "types": [
             "civic"
           ]
+        },
+        "pyl_mod_poor": {
+          "name": "Modular house — Pylon (poor)",
+          "w": 16.0,
+          "d": 11.0,
+          "h": 11.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "pyl_mod_middle": {
+          "name": "Modular house — Pylon (middle)",
+          "w": 16.0,
+          "d": 15.0,
+          "h": 13.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "pyl_mod_rich": {
+          "name": "Modular house — Pylon (rich)",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 15.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
         }
       },
       "trades": {}
@@ -26307,7 +27363,7 @@
       "pack": "iziz",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 43,
+      "pieceCount": 46,
       "tradeCount": 0,
       "order": [
         "tal_cube_house",
@@ -26352,7 +27408,10 @@
         "tal_wall_tower",
         "tal_fountain",
         "tal_sky_bridge",
-        "tal_governor_palace"
+        "tal_governor_palace",
+        "tal_mod_poor",
+        "tal_mod_middle",
+        "tal_mod_rich"
       ],
       "pieces": {
         "tal_cube_house": {
@@ -26887,6 +27946,42 @@
           "types": [
             "civic"
           ]
+        },
+        "tal_mod_poor": {
+          "name": "Talia modular house (poor)",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "tal_mod_middle": {
+          "name": "Talia modular house (middle)",
+          "w": 16.0,
+          "d": 15.0,
+          "h": 15.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "tal_mod_rich": {
+          "name": "Talia modular house (rich)",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 21.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
         }
       },
       "trades": {}
@@ -26899,7 +27994,7 @@
       "pack": "marr",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 47,
+      "pieceCount": 50,
       "tradeCount": 31,
       "order": [
         "mar_patio_pleasure",
@@ -26948,7 +28043,10 @@
         "mar_castillo_bastion",
         "mar_garita_watch",
         "mar_city_gate",
-        "mar_governor_palace"
+        "mar_governor_palace",
+        "mar_mod_poor",
+        "mar_mod_middle",
+        "mar_mod_rich"
       ],
       "pieces": {
         "mar_patio_pleasure": {
@@ -27547,6 +28645,43 @@
           "types": [
             "civic"
           ]
+        },
+        "mar_mod_poor": {
+          "name": "Modular house — Porta Marr (poor)",
+          "w": 19.0,
+          "d": 17.0,
+          "h": 12.0,
+          "variants": 8,
+          "family": "dwellings",
+          "wealth": "poor",
+          "types": [
+            "residence"
+          ]
+        },
+        "mar_mod_middle": {
+          "name": "Modular house — Porta Marr (middle)",
+          "w": 19.0,
+          "d": 18.0,
+          "h": 14.0,
+          "variants": 8,
+          "family": "dwellings",
+          "wealth": "middle",
+          "types": [
+            "residence",
+            "trade"
+          ]
+        },
+        "mar_mod_rich": {
+          "name": "Modular house — Porta Marr (rich)",
+          "w": 25.0,
+          "d": 23.0,
+          "h": 15.5,
+          "variants": 8,
+          "family": "dwellings",
+          "wealth": "rich",
+          "types": [
+            "residence"
+          ]
         }
       },
       "trades": {
@@ -27679,7 +28814,7 @@
       "pack": "jimjam",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 28,
+      "pieceCount": 31,
       "tradeCount": 22,
       "order": [
         "dil_house_poor_dogtrot",
@@ -27709,7 +28844,10 @@
         "dil_wall_seg",
         "dil_wall_tower",
         "dil_wall_corner",
-        "dil_wall_gate"
+        "dil_wall_gate",
+        "dil_mod_poor",
+        "dil_mod_middle",
+        "dil_mod_rich"
       ],
       "pieces": {
         "dil_house_poor_dogtrot": {
@@ -28059,6 +29197,42 @@
             "military",
             "infrastructure"
           ]
+        },
+        "dil_mod_poor": {
+          "name": "Dilihan Modular Cottage (Poor)",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 7.2,
+          "variants": 8,
+          "family": "dwellings-modular",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dil_mod_middle": {
+          "name": "Dilihan Modular House (Middle)",
+          "w": 16.0,
+          "d": 17.0,
+          "h": 13.5,
+          "variants": 8,
+          "family": "dwellings-modular",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dil_mod_rich": {
+          "name": "Dilihan Modular Villa (Rich)",
+          "w": 26.0,
+          "d": 26.0,
+          "h": 16.5,
+          "variants": 8,
+          "family": "dwellings-modular",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ]
         }
       },
       "trades": {
@@ -28137,6 +29311,184 @@
           "dil_weaver_dyecourt"
         ]
       }
+    },
+    "shell": {
+      "id": "shell",
+      "name": "Shell Province Fortress & Clamshell Arcology",
+      "culture": "iziz",
+      "lineage": "vernacular",
+      "pack": "iziz",
+      "defaultDoorH": 2.6,
+      "access": "ground",
+      "pieceCount": 8,
+      "tradeCount": 0,
+      "order": [
+        "shl_clamshell_arcology",
+        "shl_clamshell_tier",
+        "shl_blast_furnace",
+        "shl_peon_lockup",
+        "shl_flyer_battery",
+        "shl_mod_poor",
+        "shl_mod_middle",
+        "shl_mod_rich"
+      ],
+      "pieces": {
+        "shl_clamshell_arcology": {
+          "name": "The Shell (Tiered-Clamshell Arcology)",
+          "w": 118.0,
+          "d": 108.0,
+          "h": 96.0,
+          "variants": 2,
+          "family": "arcology",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military"
+          ]
+        },
+        "shl_clamshell_tier": {
+          "name": "Cleared clamshell valve hall",
+          "w": 26.0,
+          "d": 22.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "civic"
+          ]
+        },
+        "shl_blast_furnace": {
+          "name": "Xelroda blast furnace",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "shl_peon_lockup": {
+          "name": "Debt-peon stockade & lockup",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "military",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "civic"
+          ]
+        },
+        "shl_flyer_battery": {
+          "name": "Anti-flyer harpoon battery",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "military",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "shl_mod_poor": {
+          "name": "Shell modular bunker (poor)",
+          "w": 12.0,
+          "d": 13.0,
+          "h": 7.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "shl_mod_middle": {
+          "name": "Shell modular blockhouse (middle)",
+          "w": 16.0,
+          "d": 17.0,
+          "h": 11.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "shl_mod_rich": {
+          "name": "Shell modular bastion keep & citadel (rich)",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 16.0,
+          "variants": 8,
+          "family": "dwelling",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        }
+      },
+      "trades": {}
+    },
+    "iziz-ancient": {
+      "id": "iziz-ancient",
+      "name": "Ancient Iziz Modular Skyscrapers & Mid-Rises",
+      "culture": "ancient",
+      "lineage": "vernacular",
+      "pack": "iziz",
+      "defaultDoorH": 2.8,
+      "access": "ground",
+      "pieceCount": 3,
+      "tradeCount": 0,
+      "order": [
+        "anc_mod_low",
+        "anc_mod_midrise",
+        "anc_mod_sky_sm"
+      ],
+      "pieces": {
+        "anc_mod_low": {
+          "name": "Ancient Iziz Low-Rise (2-3 st)",
+          "w": 22.0,
+          "d": 22.0,
+          "h": 14.0,
+          "variants": 8,
+          "family": "ancients-modular",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "anc_mod_midrise": {
+          "name": "Ancient Iziz Mid-Rise (4-8 st)",
+          "w": 26.0,
+          "d": 26.0,
+          "h": 32.0,
+          "variants": 8,
+          "family": "ancients-modular",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "anc_mod_sky_sm": {
+          "name": "Ancient Iziz Small Skyscraper (9-18 st)",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 68.0,
+          "variants": 8,
+          "family": "ancients-modular",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        }
+      },
+      "trades": {}
     },
     "highlands-republican": {
       "id": "highlands-republican",
@@ -33561,7 +34913,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 163,
+      "pieceCount": 164,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -33712,6 +35064,7 @@
         "xa_mine_head",
         "xa_placer_sluice",
         "xa_wayside_shrine",
+        "xa_lacquer_works",
         "xa_mint_hall",
         "xa_assessors_hall",
         "xa_treasury",
@@ -35874,6 +37227,20 @@
           "fw": 3.0,
           "fd": 3.0
         },
+        "xa_lacquer_works": {
+          "name": "Lacquer workshop",
+          "w": 22.0,
+          "d": 18.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.0,
+          "fd": 16.0
+        },
         "xa_mint_hall": {
           "name": "The Sultan's Mint",
           "w": 36.0,
@@ -36167,7 +37534,8 @@
         ],
         "smiths and craftsmen": [
           "xa_smithy",
-          "xa_workshop"
+          "xa_workshop",
+          "xa_lacquer_works"
         ],
         "soldiers": [
           "xa_barracks",
@@ -36197,7 +37565,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.3,
       "access": "ground",
-      "pieceCount": 21,
+      "pieceCount": 24,
       "tradeCount": 0,
       "order": [
         "xa_scrap_house",
@@ -36220,7 +37588,10 @@
         "xa_scrap_hull",
         "xa_scrap_glint",
         "xa_scrap_shacks",
-        "xa_scrap_farm"
+        "xa_scrap_farm",
+        "xa_scrap_mod_poor",
+        "xa_scrap_mod_middle",
+        "xa_scrap_mod_rich"
       ],
       "pieces": {
         "xa_scrap_house": {
@@ -36527,6 +37898,48 @@
           ],
           "fw": 28.0,
           "fd": 25.0
+        },
+        "xa_scrap_mod_poor": {
+          "name": "Modular Scrap House (poor)",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 11.0,
+          "variants": 6,
+          "family": "Scrap modular — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 13.0,
+          "fd": 13.0
+        },
+        "xa_scrap_mod_middle": {
+          "name": "Modular Scrap House (middle)",
+          "w": 17.0,
+          "d": 17.0,
+          "h": 15.0,
+          "variants": 6,
+          "family": "Scrap modular — middle",
+          "wealth": "common",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 16.0,
+          "fd": 16.0
+        },
+        "xa_scrap_mod_rich": {
+          "name": "Modular Scrap House (rich)",
+          "w": 24.0,
+          "d": 23.0,
+          "h": 19.0,
+          "variants": 6,
+          "family": "Scrap modular — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 23.0,
+          "fd": 22.0
         }
       },
       "trades": {}
@@ -39646,7 +41059,7 @@
       "pack": "voth",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 147,
+      "pieceCount": 151,
       "tradeCount": 0,
       "order": [
         "voth_bldg_townhouse",
@@ -39795,7 +41208,11 @@
         "voth_city_wall_seg_s2",
         "voth_city_watchtower_h0",
         "voth_city_watchtower_h1",
-        "voth_city_watchtower_h2"
+        "voth_city_watchtower_h2",
+        "voth_mod_poor",
+        "voth_mod_middle",
+        "voth_mod_rich",
+        "voth_mod_ancestry_mix"
       ],
       "pieces": {
         "voth_bldg_townhouse": {
@@ -41349,6 +42766,46 @@
           "family": "military",
           "wealth": 0.5,
           "types": []
+        },
+        "voth_mod_poor": {
+          "name": "Modular Voth Poor House",
+          "w": 9.6,
+          "d": 9.57,
+          "h": 9.68,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.16,
+          "types": []
+        },
+        "voth_mod_middle": {
+          "name": "Modular Voth Middle House",
+          "w": 12.92,
+          "d": 11.55,
+          "h": 14.09,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.5,
+          "types": []
+        },
+        "voth_mod_rich": {
+          "name": "Modular Voth Rich Manor",
+          "w": 15.14,
+          "d": 12.43,
+          "h": 14.35,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.8400000000000001,
+          "types": []
+        },
+        "voth_mod_ancestry_mix": {
+          "name": "Modular Voth — Chichani Ancestry Quarter",
+          "w": 12.96,
+          "d": 11.67,
+          "h": 14.35,
+          "variants": 4,
+          "family": "housing",
+          "wealth": 0.55,
+          "types": []
         }
       },
       "trades": {}
@@ -41361,7 +42818,7 @@
       "pack": "voth",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 19,
+      "pieceCount": 23,
       "tradeCount": 0,
       "order": [
         "voth_scrap_house_poor",
@@ -41382,7 +42839,11 @@
         "voth_scrap_workshop",
         "voth_scrap_bathhouse",
         "voth_scrap_granary",
-        "voth_scrap_barracks"
+        "voth_scrap_barracks",
+        "voth_scrap_mod_poor",
+        "voth_scrap_mod_middle",
+        "voth_scrap_mod_rich",
+        "voth_scrap_mod_hook_mix"
       ],
       "pieces": {
         "voth_scrap_house_poor": {
@@ -41572,6 +43033,46 @@
           "h": 11.0,
           "variants": 1,
           "family": "military",
+          "wealth": 0.55,
+          "types": []
+        },
+        "voth_scrap_mod_poor": {
+          "name": "Modular Scrap Voth Poor House",
+          "w": 11.86,
+          "d": 6.25,
+          "h": 5.91,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.16,
+          "types": []
+        },
+        "voth_scrap_mod_middle": {
+          "name": "Modular Scrap Voth Middle House",
+          "w": 12.37,
+          "d": 12.01,
+          "h": 14.81,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.49,
+          "types": []
+        },
+        "voth_scrap_mod_rich": {
+          "name": "Modular Scrap Voth Rich Manor",
+          "w": 19.15,
+          "d": 15.12,
+          "h": 14.79,
+          "variants": 6,
+          "family": "housing",
+          "wealth": 0.8300000000000001,
+          "types": []
+        },
+        "voth_scrap_mod_hook_mix": {
+          "name": "Modular Scrap Voth — Hook Sun Canton Mix",
+          "w": 18.77,
+          "d": 15.25,
+          "h": 14.95,
+          "variants": 4,
+          "family": "housing",
           "wealth": 0.55,
           "types": []
         }

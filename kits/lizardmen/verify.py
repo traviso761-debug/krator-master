@@ -34,7 +34,8 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  const heavy=F.filter(f=>f.tris>(f.budget||120000));R.push({name:'triangle-budget',ok:!heavy.length,detail:heavy.length?heavy.map(f=>f.key+' '+f.tris+' > '+f.budget).join(' | '):'heaviest '+Math.max(...F.map(f=>f.tris))});
  const nf=A.doors().filter(d=>!d.front||![d.front.local.x,d.front.local.z,d.front.local.yaw].every(isFinite)||d.front.source==='default');R.push({name:'front-door',ok:!nf.length,detail:nf.length?nf.map(d=>d.key+' ('+(d.front&&d.front.source)+')').join(', '):A.doors().length+' sites carry a front from a door() or a declared front'});
  const fu=A.furniture();const miss=Object.keys(fu.missing);R.push({name:'furniture-keys',ok:!miss.length,detail:miss.length?'missing from the catalog: '+miss.map(k=>k+' x'+fu.missing[k]).join(', '):fu.placed+' pieces from '+fu.keys+' catalog keys, '+fu.tris+' triangles'});
- const bare=fu.perSite.filter(s=>A.DEFS[s.key].cut&&s.pieces<4);R.push({name:'buildings-furnished',ok:!bare.length,detail:bare.length?bare.map(s=>s.key+' '+s.pieces).join(', '):'every building with a cut-away has 4+ pieces: '+fu.perSite.filter(s=>A.DEFS[s.key].cut).map(s=>s.key+' '+s.pieces).join(', ')});
+ const bare=fu.perSite.filter(s=>{if(!A.DEFS[s.key].cut)return false;const ixRec=A.REG.find(r=>!r.parent&&r.key===s.key&&r.interior);const n=s.pieces+(ixRec&&ixRec.interior?ixRec.interior.pieces||0:0);return n<(ixRec&&s.key==='lz-lookout'?3:4);});R.push({name:'buildings-furnished',ok:!bare.length,detail:bare.length?bare.map(s=>{const ixRec=A.REG.find(r=>!r.parent&&r.key===s.key&&r.interior);return s.key+' '+(s.pieces+(ixRec&&ixRec.interior?ixRec.interior.pieces||0:0));}).join(', '):'every building with a cut-away furnished (4+ pieces; 3+ in 8 m2 lookout cab)'});
+ if(A.interiors&&A.interiors()&&A.interiors().on){const I=A.interiors();R.push({name:'interiors-clean',ok:!I.errors.length&&!I.missingKeys&&I.buildings>=40,detail:I.buildings+' buildings, '+I.rooms+' rooms, '+I.pieces+' pieces'+(I.errors.length?'; ERRORS: '+I.errors.join(' | '):'')});}
  const nc=Object.keys(A.DEFS).filter(k=>A.DEFS[k].cls==='building'&&!(A.DEFS[k].caste>=1&&A.DEFS[k].caste<=6||A.DEFS[k].caste==='all'));R.push({name:'caste-sized',ok:!nc.length,detail:nc.length?'no caste (1-6 or all): '+nc.join(', '):'every building declares the caste its doors are sized for (DESIGN.md section 3)'});
  const lifeRecs=A.REG.filter(r=>r.cls==='life');const nol=lifeRecs.filter(r=>!A.SV_LIFE.some(l=>l.id===r.tid));R.push({name:'life-records',ok:!nol.length&&lifeRecs.length>0,detail:nol.length?'no life data: '+nol.map(r=>r.key).join(', '):lifeRecs.length+' animals (from kits/fauna), each with faction, sub-faction, job, schedule and the kit\'s traits'});
  const M=A.materials();R.push({name:'material-records',ok:!!(M&&M.records&&M.records.length>15),detail:M?M.records.length+' records, '+M.records.filter(r=>r.lib).length+' from the library':'none'});
@@ -43,6 +44,7 @@ async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False
     q = ['t=4']
     if a.only: q.append('only=' + a.only)
+    if a.interiors: q.append('interiors=1')
     async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size, query='?' + '&'.join(q), settle_ms=0) as V:
         pg, fails = V.page, V.fails
         if not V.ready: print('never ready'); fails.append('build timeout')
@@ -77,6 +79,6 @@ async def run(a):
     sys.exit(V.exit())
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('html'); ap.add_argument('--views'); ap.add_argument('--all-views', action='store_true'); ap.add_argument('--only')
-    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true')
+    ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true'); ap.add_argument('--interiors', action='store_true')
     ap.add_argument('--cam'); ap.add_argument('--eval'); ap.add_argument('--assert', dest='assert_', action='store_true'); ap.add_argument('--out', default='shots'); ap.add_argument('--size', default='1280x800')
     asyncio.run(run(ap.parse_args()))

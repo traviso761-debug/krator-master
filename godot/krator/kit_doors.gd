@@ -181,6 +181,11 @@ static func _portal_to_door_record(pd: Dictionary, lot_xf: Transform3D, door_id:
 		rec["rise"] = float(pd["rise"]) * sy
 	if style_v != null and str(style_v) != "":
 		rec["style"] = str(style_v)
+	# a locked door (the pack writes `locked` only when the kit's record has it): it stands shut, and toggle_entry and
+	# set_all_open leave it so until set_locked(entry, false) (the owner, 2026-12-05: doors lock and unlock)
+	if bool(pd.get("locked", false)):
+		rec["locked"] = true
+		rec["open"] = 0.0
 	return rec
 
 
@@ -357,7 +362,9 @@ static func add_world_doors(rig: Dictionary, world_root: Node3D, with_collision 
 					var h0 := Vector3(float(src["hinge"][0]), float(src["hinge"][1]), float(src["hinge"][2]))
 					var hw := xform * h0
 					src["hinge"] = [hw.x, hw.y, hw.z]
-			if def_open > 0.5:
+			if bool(src.get("locked", false)):
+				src["open"] = 0.0
+			elif def_open > 0.5:
 				src["open"] = def_open
 			var ent := _spawn_door_node(rig, src, {"kit_id": str(src.get("kit", "")), "building_name": str(src.get("parent", src.get("id", "door")))}, with_collision)
 			if not ent.is_empty():
@@ -492,6 +499,8 @@ static func set_all_open(rig: Dictionary, open_target: float, instant := false) 
 		act_arr.clear()
 	for e_v: Variant in doors_arr:
 		var ent := e_v as Dictionary
+		if tgt > 0.5 and is_locked(ent):
+			continue
 		ent["target"] = tgt
 		if instant:
 			ent["open"] = tgt
@@ -501,6 +510,26 @@ static func set_all_open(rig: Dictionary, open_target: float, instant := false) 
 			ent["_in_active"] = true
 			act_arr.append(ent)
 	return doors_arr.size()
+
+
+static func is_locked(entry: Dictionary) -> bool:
+	var rec: Dictionary = entry.get("rec", {}) if entry.get("rec") is Dictionary else {}
+	return bool(rec.get("locked", false))
+
+
+## Lock or unlock a door (a quest, a key, an NPC's house at night). Locking shuts it: it swings to, and toggle_entry and
+## set_all_open leave it shut until it is unlocked. Returns the door's lock as it now stands.
+static func set_locked(entry: Dictionary, on: bool) -> bool:
+	if entry.is_empty() or not (entry.get("rec") is Dictionary):
+		return false
+	var rec: Dictionary = entry["rec"]
+	rec["locked"] = on
+	if on:
+		entry["target"] = 0.0
+		if not bool(entry.get("_in_active", false)) and entry.get("active_list") is Array:
+			entry["_in_active"] = true
+			(entry["active_list"] as Array).append(entry)
+	return on
 
 
 static func tick(rig: Dictionary, dt: float) -> int:

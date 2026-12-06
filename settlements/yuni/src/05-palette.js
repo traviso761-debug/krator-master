@@ -45,6 +45,7 @@ var PAL = {
   /* --- the Ancients: gleaming white metal, tarnished; bare concrete; rust --- */
   metal    : [0xe6e4dc, 0xdad8ce, 0xeeece6, 0xcfccc0],
   metalTarn: [0xb4b0a2, 0xa6a294, 0xc0bcae, 0x98958a],
+  iron     : [0x2c2e32, 0x383a40, 0x222428],                /* wrought iron: Gaudi balcony & terrace rails */
   rust     : [0x7a3b22, 0x8a4526, 0x6a311e, 0x94522c, 0x5a2a1a],
   rustStain: [0x4a2a1c, 0x3a2218],
   concrete : [0x9a958a, 0x8c887e, 0xa6a094, 0x7e7a72],
@@ -121,6 +122,7 @@ var FAMMAT = {
   paintcol:{ tex:null, scale:[4.0,4.0], colour:true },   /* Hausa-style polychrome relief painting */
   relief : { tex:null, scale:[3.0,3.0] },     /* low-relief moulded plaster (tint it) */
   metal  : { tex:null, scale:[4.0,2.0] },     /* Ancient white metal panels */
+  iron   : { tex:null, scale:[2.0,2.0], proc:'rust' },   /* wrought iron rails (metal.iron) */
   rust   : { tex:null, scale:[5.0,5.0] },
   concrete:{ tex:null, scale:[8.0,8.0] },
   glass  : { tex:null, scale:[3.0,3.0] },     /* opaque-blue stand-in for the Ancients' glass */

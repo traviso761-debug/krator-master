@@ -21,11 +21,15 @@ const TAL_ROWS=[
  ['Civic — the temple, the chapel, the council',['tal_temple','tal_chapel','tal_council_house','tal_fountain']],
  ['Civic — the memorial, the sky bridge',['tal_memorial_spire','tal_sky_bridge']],
  ["Governor's palace",['tal_governor_palace']],
+ ['Modular — poor (Cycladic cubes, hill stack, lane row)',[['tal_mod_poor',{v:0}],['tal_mod_poor',{v:1}],['tal_mod_poor',{v:2}],['tal_mod_poor',{v:3}],['tal_mod_poor',{v:4}],['tal_mod_poor',{v:5}]]],
+ ['Modular — middle (groin loggia, Byzantine dome, orange tenement, stoa)',[['tal_mod_middle',{v:0}],['tal_mod_middle',{v:1}],['tal_mod_middle',{v:2}],['tal_mod_middle',{v:3}],['tal_mod_middle',{v:4}],['tal_mod_middle',{v:5}]]],
+ ['Modular — rich (Baroque palazzo, jharokha chhatri villa, peristyle court)',[['tal_mod_rich',{v:0}],['tal_mod_rich',{v:1}],['tal_mod_rich',{v:2}],['tal_mod_rich',{v:3}],['tal_mod_rich',{v:4}],['tal_mod_rich',{v:5}]]],
 ];
 // the city wall laid with no gaps, as a wall is built: segments butt the towers (at x = +-4) and the gate (at x = +-10)
 const TAL_WALLS=[
  ['The city wall and the Gate of the Passes',['tal_wall','tal_wall_tower','tal_wall','tal_east_gate','tal_wall','tal_wall_tower','tal_wall']],
 ];
+const TAL_EIDOLON_MIX={rate:.55,donors:{'iziz-vernacular':.5,pylon:.5}};
 // the mixed street: Talia's buildings between Vernacular ones of their tier, at the gaps a city lot would leave (4 m)
 const TAL_MIXED=[
  ['Mixed street — poor',['vern_house_poor_a','tal_cube_house','vern_house_poor_b','tal_lane_row','vern_house_poor_c','tal_hill_stack']],
@@ -34,6 +38,7 @@ const TAL_MIXED=[
  ['Mixed street — trade',['vern_market','tal_shop_arcade','vern_shops','tal_press','vern_tavern','tal_inn','vern_warehouse','tal_warehouse']],
  ['Mixed street — civic',['vern_school','tal_chapel','vern_watch_house','tal_council_house','vern_hospital',['tal_uni_faculty',{v:0}]]],
  ['Mixed street — rich',['vern_house_rich_a','tal_palazzo','vern_house_rich_b','tal_jharokha_house','tal_peristyle_villa']],
+ ['Mixed street — Eidolon & Metropolitan detailMix',['vern_house_poor_a',['tal_mod_poor',{v:6,detailMix:TAL_EIDOLON_MIX}],'vern_house_mid_b',['tal_mod_middle',{v:6,detailMix:TAL_EIDOLON_MIX}],['tal_mod_middle',{v:7,detailMix:TAL_EIDOLON_MIX}],'vern_house_rich_a',['tal_mod_rich',{v:6,detailMix:TAL_EIDOLON_MIX}]]],
 ];
 const ROWZ=[];const ROWNAME=[];const SITES=[];const TAL_OPT={};
 {let z=0;

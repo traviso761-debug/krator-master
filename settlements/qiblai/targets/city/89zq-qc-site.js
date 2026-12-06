@@ -27,11 +27,11 @@ KTAGS.page=KTAGS.page||KTAGS.create({build:'qiblai'});
 // a key's lot is its def's plot (w x d, yard included); weights are how often it is drawn. A third of the houses in the lay
 // rings are the Xanadu kit's (the owner, 2026-11-11: 33 %, spread): rich 3 of 9, middle 3 of 9, poor 3 of 9 by weight.
 const QC_POOLS={
- clergy:[['qb_college',2],['qb_granary',1],['qb_shrine',1]],
+ clergy:[['qb_college',2],['qb_granary',1],['qb_shrine',1],['qb_mod_middle',2],['qb_mod_rich',1]],
  kora:[['qb_hostel',3],['qb_shop_row',3],['qb_guild_gold',1],['qb_guild_mason',1],['qb_guild_spice',1],['qb_guild_lodge',1],['qb_wheel_house',1],['qb_bath',1]],
- rich:[['qb_row_rich',4],['qb_court_house',1],['xa_rich_a',2],['xa_rich_c',2]],
- middle:[['qb_row_mid',5],['qb_corner_house',1],['xa_mid_a',2],['xa_mid_b',1],['xa_mid_c',2],['qb_bakery',1],['qb_butcher',1],['qb_weaver',1],['qb_brewhouse',1],['qb_shop_row',1]],
- poor:[['qb_row_poor',6],['xa_poor_a',2],['xa_poor_b',1],['xa_poor_c',2],['qb_workshop',1],['qb_tannery',1]],
+ rich:[['qb_mod_rich',2],['qb_row_rich',2],['qb_court_house',1],['xa_rich_a',2],['xa_rich_c',2]],
+ middle:[['qb_mod_middle',3],['qb_row_mid',2],['qb_corner_house',1],['xa_mid_a',2],['xa_mid_b',1],['xa_mid_c',2],['qb_bakery',1],['qb_butcher',1],['qb_weaver',1],['qb_brewhouse',1],['qb_shop_row',1]],
+ poor:[['qb_mod_poor',4],['qb_row_poor',2],['xa_poor_a',2],['xa_poor_b',1],['xa_poor_c',2],['qb_workshop',1],['qb_tannery',1]],
 };
 const QC_SMALL={clergy:[['qb_shrine',1]],kora:[['qb_shrine',1]],rich:[['qb_row_mid',1]],middle:[['qb_row_poor',1],['qb_shrine',1]],poor:[['qb_row_poor',1],['qb_shrine',1]]};
 const QC_GAPS={clergy:[8,16],kora:[3,7],rich:[10,18],middle:[7,13],poor:[6,12]};
@@ -89,9 +89,10 @@ if(QC_PLAN&&QC_PLAN.courts){
  // the clergy ring in eight sectors (the owner, 2026-11-15: "clearly defined areas of each color, and red is not over-represented"):
  // a college or granary takes the colour of the monastery whose spoke its block stands on (core/city's block.spoke, 45 degrees each)
  const qcSp=L=>{const b=QC_S.blocks.find(x=>x.id===L.court);return b&&b.kind==='clergy'?b.spoke:null;};
- for(const L of lots)QC_PLACE.push({key:L.key,x:L.x,z:L.z,ry:L.ry,o:Object.assign({v:qcV(L.key,L.id),y:L.y},qcSp(L)==null?null:{sp:qcSp(L)}),kind:'lot',cls:L.cls,id:'lot:'+L.id,w:VERN.defs[L.key].w,h:qcD(VERN.defs[L.key].h,10)});
+ for(const L of lots){const mod=/^qb_mod_/.test(L.key);
+  QC_PLACE.push({key:L.key,x:L.x,z:L.z,ry:L.ry,o:Object.assign({v:qcV(L.key,L.id),y:L.y},mod?{seed:qcHash(String(L.id)),id:'lot:'+L.id}:null,qcSp(L)==null?null:{sp:qcSp(L)}),kind:'lot',cls:L.cls,id:'lot:'+L.id,w:VERN.defs[L.key].w,h:qcD(VERN.defs[L.key].h,10)});}
  // row houses on party walls: a neighbour of the same row kind, the same yaw, touching on a side, closes that side (o.ends)
- const rows=QC_PLACE.filter(p=>/^qb_row_/.test(p.key)),grid={},cell=40,gk=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+ const rows=QC_PLACE.filter(p=>/^qb_(row|mod)_/.test(p.key)),grid={},cell=40,gk=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
  for(const p of rows){(grid[gk(p.x,p.z)]=grid[gk(p.x,p.z)]||[]).push(p);}
  for(const p of rows){const ux=Math.cos(p.ry),uz=-Math.sin(p.ry);let l=false,r=false;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of(grid[(Math.floor(p.x/cell)+i)+','+(Math.floor(p.z/cell)+j)]||[])){
@@ -154,7 +155,7 @@ if(typeof BIO!=='undefined'&&BIO.host){Object.assign(BIO.host,{mask:qcBioMask,or
 // ---------------------------------------------------------------- the people (PLAN.md, kits/qiblai/PLAN.md section 3's table)
 // residents a building holds, by key (est.: a household of 6-7, servants in the rich houses, the monks of a monastery, the
 // staff of the hostels and halls; pilgrims are not residents); summed by ring and checked against the plan's table in verify
-const QC_PEOPLE={qb_meditation_garden:6,qb_row_poor:6,qb_row_mid:7,qb_row_rich:9,qb_corner_house:7,qb_court_house:14,xa_poor_a:6,xa_poor_b:12,xa_poor_c:4,xa_mid_a:7,xa_mid_b:9,xa_mid_c:16,
+const QC_PEOPLE={qb_meditation_garden:6,qb_row_poor:6,qb_row_mid:7,qb_row_rich:9,qb_mod_poor:6,qb_mod_middle:7,qb_mod_rich:9,qb_corner_house:7,qb_court_house:14,xa_poor_a:6,xa_poor_b:12,xa_poor_c:4,xa_mid_a:7,xa_mid_b:9,xa_mid_c:16,
  xa_rich_a:12,xa_rich_c:11,qb_shop_row:8,qb_bakery:5,qb_butcher:5,qb_weaver:6,qb_brewhouse:5,qb_tannery:5,qb_workshop:5,qb_hostel:25,qb_guild_gold:6,qb_guild_mason:6,
  qb_guild_spice:6,qb_guild_lodge:4,qb_wheel_house:2,qb_bath:6,qb_college:60,qb_granary:4,qb_monastery:300,qb_monastery_half:150,qb_gate_market:30,qb_gate_market_half:15,
  xa_garden:4,qb_temple_mountain:400};

@@ -198,10 +198,17 @@ function xnParapet(x,y,z,w,d,ry,h,c,capC){h=h||.6;const t=.3;
 // a flat roof: the slab with its mud top, the twig band under it (o.band = colour or true), timber corbel eave
 // (o.eave), parapet (o.parapet height, false for none), a finial at each corner (o.corner: 'gold' | 'flag' |
 // 'pinnacle'). Returns the parapet top.
+// a slab (a box w x h x d at (x,z), turned ry) with an optional rectangular hole [x0,x1,z0,z1] in its own frame, drawn as the
+// boxes round it: a stair's well through a flat roof (kits/xanadu extra/88r, a roof stair hut's ladder)
+function xnSlab(item,x,y,z,w,h,d,ry,c,hole){if(!hole){vB(item,x,y,z,w,h,d,ry,c);return;}
+ const a=-w/2,b=w/2,e=-d/2,f=d/2,hx0=Math.max(a,hole[0]),hx1=Math.min(b,hole[1]),hz0=Math.max(e,hole[2]),hz1=Math.min(f,hole[3]);
+ if(hx1<=hx0||hz1<=hz0){vB(item,x,y,z,w,h,d,ry,c);return;}
+ for(const r of[[a,b,e,hz0],[a,b,hz1,f],[a,hx0,hz0,hz1],[hx1,b,hz0,hz1]]){const pw=r[1]-r[0],pd=r[3]-r[2];if(pw<.01||pd<.01)continue;
+  const p=loc(x,z,(r[0]+r[1])/2,(r[2]+r[3])/2,ry);vB(item,p[0],y,p[1],pw,h,pd,ry,c);}}
 function xnFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};let yy=y;
  if(o.eave)xnEave(x,yy-.55,z,w,d,ry,o.eaveC||xC(xPick(XPAL.timber)),.5);
  if(o.band){xnBand(x,yy-.75,z,w,d,ry,.75,o.band===true?null:o.band,{gold:o.gold});}
- vB('xWashB',x,yy,z,w+.24,.3,d+.24,ry,c);yy+=.3;vB('xEarthB',x,yy,z,w-.5,.05,d-.5,ry,xC(0x9a8462));
+ xnSlab('xWashB',x,yy,z,w+.24,.3,d+.24,ry,c,o.hole);yy+=.3;xnSlab('xEarthB',x,yy,z,w-.5,.05,d-.5,ry,xC(0x9a8462),o.hole);
  const ph=o.parapet===false?0:(o.parapet||.6);if(ph)xnParapet(x,yy,z,w+.24,d+.24,ry,ph,c);
  if(o.corner){for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.1),sz*(d/2-.1),ry);
   if(o.corner==='gold'){vB('xPaint',p[0],yy+ph,p[1],.5,.3,.5,ry,xC(XPAL.white));vBall('xGold',p[0],yy+ph+.55,p[1],.26,xC(xPick(XPAL.gold)));}

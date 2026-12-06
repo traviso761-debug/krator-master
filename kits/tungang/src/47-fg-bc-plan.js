@@ -17,7 +17,7 @@
 const FG_BC={
  GREAT:{id:'barricade',world:15510,shape:'bar',L:176,rows:4,maxStoreys:5,wallBase:2,endRise:1,wingLen:46,wingRows:2,wingMax:3,ragged:.1,people:2.4,popMax:2000,
   passages:[{x:22,w:8.4,clear:2,kind:'gate'},{x:-4,w:12.6,clear:1,kind:'culvert'}],kivas:{great:[0],small:3}},
- SLOGANS:['NOBODY CROSSES','THE LINE HOLDS','PAY OR GO BACK','NOBODY CROSSES'],
+ MARKS:[1,3,2,0],
  /* the count room (the great kiva): the count boards round its wall (every crossing tallied), the toll chests, a brazier */
  KIVA:{great:[{key:'fellgang_common_count_board',w:1.8,d:.25,h:1.8,n:[3,3]},{key:'fellgang_common_chest',w:1,d:.55,h:.72,n:[2,2]},
    {key:'fellgang_common_bench',w:1.8,d:.45,h:.62,n:[2,2]},{key:'fellgang_common_brazier',w:.7,d:.7,h:1.25,n:[1,1]}],
@@ -43,8 +43,8 @@ function fgBcDress(P){const D=fgWcDress(P),h=P.storey,byId=P.byId;D.slogans=[];D
  /* the pickets: a red banner every third cell along the outer parapet */
  outer.forEach((c,i)=>{if(i%3!==1)return;const E=fgWcEdge(c,'back');D.pickets.push({id:c.id+':picket',x:E.m[0]-E.n[0]*.17,z:E.m[1]-E.n[1]*.17,y:c.storeys*h+.5,ry:E.ry});});
  D.pickets.forEach(q=>fix('picket','a picket\'s banner on the parapet',q.x,q.y,q.z,[1.2,.1,3],'sign'));
- /* the words over the wrecks, spread along the outer face, each fitted to the run of wall each side of it */
+ /* painted picket war-marks and toll tallies over the wrecks, spread along the outer face */
  {const used=[];let i=0;for(const c of outer.slice().sort((a,b)=>fgWcU(P,a.seg,0,129)-fgWcU(P,b.seg,0,129))){if(D.slogans.length>=4)break;
-  if(c.passage||used.some(u=>Math.abs(u.seg-c.seg)<9))continue;const text=FG_BC.SLOGANS[i%FG_BC.SLOGANS.length],half=Math.min(c.t,c.len-c.t)*.92,ch=Math.min(1.6,2*half/((text.length*4-1)/5));
-  if(ch<.8)continue;used.push(c);i++;const E=fgWcEdge(c,'back');D.slogans.push({id:c.id+':slogan',text,x:E.m[0]+E.n[0]*.05,z:E.m[1]+E.n[1]*.05,y:2.2*h/2.6+1.05,ry:E.ry,ch:+ch.toFixed(2),aurochs:false});}}
+  if(c.passage||used.some(u=>Math.abs(u.seg-c.seg)<9))continue;const mark=FG_BC.MARKS[i%FG_BC.MARKS.length],bars=4+(i%2),span=3.8,half=Math.min(c.t,c.len-c.t)*.92,ch=Math.min(1.6,2*half/span);
+  if(ch<.8)continue;used.push(c);i++;const E=fgWcEdge(c,'back');D.slogans.push({id:c.id+':slogan',mark,bars,span:+(span*ch).toFixed(2),x:E.m[0]+E.n[0]*.05,z:E.m[1]+E.n[1]*.05,y:2.2*h/2.6+1.05,ry:E.ry,ch:+ch.toFixed(2),aurochs:false});}}
  return D;}

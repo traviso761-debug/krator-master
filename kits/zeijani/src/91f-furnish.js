@@ -42,7 +42,7 @@ function zjFurnishItem(it){if(ZJ_FURNITEM[it.key])return ZJ_FURNITEM[it.key];con
  const near=(P,q)=>{let b=null,bd=1e9;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dz)/L2)),x=a[0]+dx*t,z=a[1]+dz*t,d=(x-q[0])**2+(z-q[1])**2;if(d<bd){bd=d;b=[x,z];}}return b;};
  return ZJ_FURNITEM[it.key]=Object.assign({},it,{rooms:it.rooms.map(r=>{if(!cv(r))return r;const P=KCAVERN.insetPoly(r.poly,.25);
   return Object.assign({},r,{poly:P,doors:(r.doors||[]).map(d=>Object.assign({},d,{at:near(P,d.at)}))});})});}
-function zjInteriors(){if(!ZJF.on||!ZJF.cfg.interiorsOn)return;for(const rec of REG){if(rec.parent)continue;const it0=zjItem(rec.key);if(!it0)continue;const it=zjFurnishItem(it0);
+function zjInteriors(){if(!ZJF.on||!ZJF.cfg.interiorsOn)return;for(const rec of REG){if(rec.parent)continue;const it0=rec.ix||zjItem(rec.key);if(!it0)continue;const it=zjFurnishItem(it0);
   try{const fi=ZJF.interior(it,rec.x,rec.z,rec.ry,zjTagAdapter(ZJF.adapter,rec),{baseY:rec.y,prefix:zwPrefix(rec)});rec.interior=fi.summary;
    fi.result.inst.rooms.forEach(R=>{const P=fi.result.plans[R.id];(P&&P.lights||[]).forEach(l=>{const k=Math.round(l.x/.6)+','+Math.round(l.y/.6)+','+Math.round(l.z/.6);
     if(!HALOKEY.has(k)){HALOKEY.add(k);const c=hc(0xffc878);HALOS.push({x:l.x,y:l.y,z:l.z,r:c.r,g:c.g,b:c.b,big:false});}});});}

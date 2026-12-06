@@ -1,0 +1,178 @@
+{
+ "compiler_version": 2,
+ "culture": "war_camps",
+ "module": "war_camps_props",
+ "compile_seconds": 2.11,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 8,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 2.42,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Brazen Legionary Cornu Signal Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_legion_cornu_horn",
+   "name": "Brazen Legionary Cornu Signal Horn",
+   "glb": "pieces/props/war_legion_cornu_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson & Gilt-Phalerae Cohort Vexillum Standard",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_cohort_vexillum_standard",
+   "name": "Crimson & Gilt-Phalerae Cohort Vexillum Standard",
+   "glb": "pieces/props/war_cohort_vexillum_standard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Pioneer Sapper's Heavy Fascine & Stake Billhook",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.13,
+    0.49
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Sapper & Siege Tools",
+   "id": "war_sapper_fascine_billhook",
+   "name": "Pioneer Sapper's Heavy Fascine & Stake Billhook",
+   "glb": "pieces/props/war_sapper_fascine_billhook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Camp Chirurgeon's Brass-Bow Bone Saw & Cautery Roll",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Field Triage & Medical",
+   "id": "war_chirurgeon_bone_saw_kit",
+   "name": "Camp Chirurgeon's Brass-Bow Bone Saw & Cautery Roll",
+   "glb": "pieces/props/war_chirurgeon_bone_saw_kit.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Curved Mehter K\u00f6s Kettle-Drum Beater",
+   "hand": "R",
+   "kind": "blunt",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_mehter_kettle_drumstick",
+   "name": "Curved Mehter K\u00f6s Kettle-Drum Beater",
+   "glb": "pieces/props/war_mehter_kettle_drumstick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Artillerist's Copper Powder-Charging Ladle & Bore Sponge",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.5,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Sapper & Siege Tools",
+   "id": "war_artillery_powder_ladle",
+   "name": "Artillerist's Copper Powder-Charging Ladle & Bore Sponge",
+   "glb": "pieces/props/war_artillery_powder_ladle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Twice-Baked Legionary Bucellatum Hardtack & Cured Cheese",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.036
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Campaign Rations",
+   "id": "Bite_LegionBucellatumHardtack",
+   "name": "Twice-Baked Legionary Bucellatum Hardtack & Cured Cheese",
+   "glb": "pieces/props/Bite_LegionBucellatumHardtack.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bronze-Hooped Soldier's Posca Sour-Wine Canteen",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.116,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Campaign Rations",
+   "id": "Sip_LegionPoscaVinegarCanteen",
+   "name": "Bronze-Hooped Soldier's Posca Sour-Wine Canteen",
+   "glb": "pieces/props/Sip_LegionPoscaVinegarCanteen.glb",
+   "godot_native": true
+  }
+ ]
+}

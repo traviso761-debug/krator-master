@@ -38,7 +38,8 @@ func _initialize() -> void:
 	ok("every canonical good and the two oils is in the map", unmapped.is_empty(), ", ".join(unmapped))
 	var stray: Array = []
 	for g: String in M:
-		if not per.has(g) and not (g in ["cookingoil", "petroleum"]):
+		# the oils and the lacquer chain (lacquersap, lacquer, lacquerware: gemini/lacquerware, xan-tune) are region-sim goods
+		if not per.has(g) and not (g in ["cookingoil", "petroleum", "lacquersap", "lacquer", "lacquerware"]):
 			stray.append(g)
 	ok("the map names no good the table does not", stray.is_empty(), ", ".join(stray))
 	# 2. each draws a trade .glb, own or fallback; none the placeholder

@@ -16,7 +16,13 @@ const VehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const XaLongtailFerry := preload("res://krator/xa_longtail_ferry.gd")
 const XaFishingBoat := preload("res://krator/xa_fishing_boat.gd")
 const XaCargoFerry := preload("res://krator/xa_cargo_ferry.gd")
-const NATIVE_BUILDERS: Dictionary = {"xa_longtail_ferry": XaLongtailFerry, "xa_fishing_boat": XaFishingBoat, "xa_cargo_ferry": XaCargoFerry}
+const LzCanoe := preload("res://krator/lz_canoe.gd")
+const LzFishingBoat := preload("res://krator/lz_fishing_boat.gd")
+const LzCargoFerry := preload("res://krator/lz_cargo_ferry.gd")
+const NATIVE_BUILDERS: Dictionary = {
+	"xa_longtail_ferry": XaLongtailFerry, "xa_fishing_boat": XaFishingBoat, "xa_cargo_ferry": XaCargoFerry,
+	"lz_canoe": LzCanoe, "lz_fishing_boat": LzFishingBoat, "lz_cargo_ferry": LzCargoFerry,
+}
 
 const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
@@ -35,6 +41,10 @@ const WATERCRAFT_SPECS: Dictionary = {
 	"xanadu_fishing_boat": XaFishingBoat.SPEC,
 	# --- Xanadu, Godot-native: a Lake Erehwon cargo ferry (xa_cargo_ferry.gd; an open hold of goods: XaCargoHold, XaCargoRun) ---
 	"xanadu_cargo_ferry": XaCargoFerry.SPEC,
+	# --- Lizardmen, Godot-native: Rift soda-lake & terminal-sea canoe, fishing boat, and Allotment cargo ferry ---
+	"lizardman_canoe": LzCanoe.SPEC,
+	"lizardman_fishing_boat": LzFishingBoat.SPEC,
+	"lizardman_cargo_ferry": LzCargoFerry.SPEC,
 
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
 	"jj_trough_lateen_barge_25t": {
@@ -1331,6 +1341,12 @@ const WATERCRAFT_ALIASES: Dictionary = {
 	"pf_01_corsair_xebec": "rs_pirate_prize_xebec",
 	"rs-isl-vinta": "rs_isl_vinta_skiff",
 	"rs-throne-vaipou-dugout": "rs_throne_vaipou_dugout",
+	"lz_canoe": "lizardman_canoe",
+	"lz-canoe": "lizardman_canoe",
+	"lz_fishing_boat": "lizardman_fishing_boat",
+	"lz-fishing-boat": "lizardman_fishing_boat",
+	"lz_cargo_ferry": "lizardman_cargo_ferry",
+	"lz-cargo-ferry": "lizardman_cargo_ferry",
 }
 
 

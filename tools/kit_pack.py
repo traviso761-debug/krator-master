@@ -207,6 +207,7 @@ def _bind_core_vars(bn, txt=''):
         '37c-core-rubble.js': ('KRUBBLE', 'var KRUBBLE = _KP_WIN.KRUBBLE;'),
         '10-core-mask.js': ('KMASK', 'var KMASK = _KP_WIN.KMASK;'),
         '10-core-sched.js': ('KSCHED', 'var KSCHED = _KP_WIN.KSCHED;'),
+        '10-core-modhouse.js': ('KMODHOUSE', 'var KMODHOUSE = _KP_WIN.KMODHOUSE || _HOST_ROOT.KMODHOUSE;'),
     }
     if bn in binds:
         sym, stmt = binds[bn]
@@ -349,6 +350,14 @@ def _seal_core_engine(spec):
         fs[rf] = os.path.join(ROOT, 'kits', 'resources', 'src', rf)
     for ef in spec.get('extra_src', ()):
         fs[os.path.basename(ef)] = os.path.join(ROOT, *ef.split('/'))
+    extra_dir = os.path.join(kit_dir, 'extra')
+    if os.path.isdir(extra_dir):
+        mod_js = [f for f in sorted(os.listdir(extra_dir)) if f.startswith('88') and f.endswith('.js')]
+        if mod_js:
+            for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+                fs[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
+            for mf in mod_js:
+                fs[mf] = os.path.join(extra_dir, mf)
 
     ordered = [fs[k] for k in sorted(fs)]
     sources = [rel(p) for p in ordered]
@@ -515,6 +524,8 @@ def _seal_kit_bundle(spec):
         os.path.join(ROOT, 'core', 'shader', '06-core-khook.js'),
         os.path.join(ROOT, 'core', 'shader', '06b-core-kcolor.js'),
         os.path.join(ROOT, 'core', 'rand', '08-core-rand.js'),
+        os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+        os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js'),
         os.path.join(ROOT, 'core', 'space', '20-core-space.js'),
         os.path.join(ROOT, 'core', 'door', '10-core-door.js'),
         os.path.join(ROOT, 'core', 'door', '20-core-glass.js'),
@@ -529,7 +540,7 @@ def _seal_kit_bundle(spec):
     trades = load_trades_map(spec)
     if kid == 'dasri':
         dm = _load_mod('_kb_dasri', os.path.join(kdir, 'dasri_bundle.py'))
-        raw_js, sources = dm.bundle(tex=False, with_files=True, furniture=False)
+        raw_js, sources = dm.bundle(tex=False, with_files=True, furniture=False, modular=True)
         sources = [rel(p) for p in pre_files] + list(sources)
         wrap = (
             '/* KRATOR_KITS bundle: %s (via kits/dasri/dasri_bundle.py) */%s' % (kid, NL) +
@@ -563,7 +574,7 @@ def _seal_kit_bundle(spec):
         return safe(wrap), sources
 
     kb = _load_mod('_kb_' + kid.replace('-', '_'), os.path.join(kdir, 'kit_bundle.py'))
-    raw_js, sources = kb.bundle(key='_KB', resources=False) if kid == 'shumari' else kb.bundle(key='_KB')
+    raw_js, sources = kb.bundle(key='_KB', resources=False, modular=True) if kid == 'shumari' else kb.bundle(key='_KB')
     sources = [rel(p) for p in pre_files] + list(sources)
     wrap = (
         '/* KRATOR_KITS bundle: %s (via %s/kit_bundle.py) */%s' % (kid, spec['dir'], NL) +
@@ -584,7 +595,7 @@ def _seal_kit_bundle(spec):
         '  var g = _KB.proto(k, v | 0, o);' + NL +
         '  if (g && typeof KDOOR !== "undefined" && KDOOR && Array.isArray(KDOOR.list) && KDOOR.list.length) {' + NL +
         '    g.userData = g.userData || {};' + NL +
-        '    if (!g.userData.doors || !g.userData.doors.length) {' + NL +
+        '    if (!Array.isArray(g.userData.doors) || !g.userData.doors.length) {' + NL +
         '      g.userData.doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null }; });' + NL +
         '    }' + NL +
         '    KDOOR.clear();' + NL +
@@ -722,21 +733,40 @@ def _seal_vernacular(spec):
         base_map[os.path.basename(p)] = p
     for f in ('08-core-rand.js',):
         base_map[f] = os.path.join(ROOT, 'core', 'rand', f)
+    for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+        base_map[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
     for f in kvern.ANCIENTS_CORE:
         base_map[f] = kvern.core_path(f)
     for f in kvern.BUNDLE_BASE:
         base_map[f] = kvern.path(f)
     base_map['69e6-vern-autobody.js'] = kvern.path('69e6-vern-autobody.js')
+    graft_js = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '88g-iziz-graft-draw.js')
+    if os.path.isfile(graft_js):
+        base_map['88g-iziz-graft-draw.js'] = graft_js
 
     mode = spec['vern_mode']
     if mode == 'vernacular':
         for p in kvern.building_files():
             base_map[os.path.basename(p)] = p
-    elif mode in ('pylon', 'talia', 'marr'):
+        iv_extra = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+        if os.path.isdir(iv_extra):
+            for f in sorted(os.listdir(iv_extra)):
+                if f.startswith('88') and f.endswith('.js'):
+                    base_map[f] = os.path.join(iv_extra, f)
+    elif mode in ('pylon', 'talia', 'marr', 'shell', 'iziz-ancient'):
+        if mode in ('shell', 'iziz-ancient'):
+            iz_style = os.path.join(ROOT, 'settlements', 'iziz', 'src', '77z-iziz-style.js')
+            if os.path.isfile(iz_style):
+                base_map['77z-iziz-style.js'] = iz_style
         sdir = os.path.join(ROOT, 'kits', mode, 'src')
         for f in sorted(os.listdir(sdir)):
             if f[0].isdigit() and f.endswith('.js') and not f.startswith('77zp-'):
                 base_map[f] = os.path.join(sdir, f)
+        edir = os.path.join(ROOT, 'kits', mode, 'extra')
+        if os.path.isdir(edir):
+            for f in sorted(os.listdir(edir)):
+                if f.startswith('88') and f.endswith('.js'):
+                    base_map[f] = os.path.join(edir, f)
     elif mode == 'dilihan':
         ddir = os.path.join(ROOT, 'kits', 'dilihan')
         if ddir not in sys.path:
@@ -744,6 +774,11 @@ def _seal_vernacular(spec):
         import dilihan as kdil
         for f, p in kdil.paths().items():
             base_map[f] = p
+        dedir = os.path.join(ddir, 'extra')
+        if os.path.isdir(dedir):
+            for f in sorted(os.listdir(dedir)):
+                if f.startswith('88') and f.endswith('.js'):
+                    base_map[f] = os.path.join(dedir, f)
     elif mode in ('highlands-republican', 'highlands-rustic'):
         hdir = os.path.join(ROOT, 'kits', 'highlands')
         if hdir not in sys.path:
@@ -1144,7 +1179,9 @@ def _seal_xanadu(spec):
         '/* KRATOR_KITS bundle: %s (via kits/xanadu/kit_bundle.py) */%s%s%s%s%s' % (kit_id, NL, IIFE_OPEN, WINDOW_PROXY_HEAD, raw_js, NL) +
         filt_js + NL +
         'function _xDims() { var raw = _XAK.dims(), out = {}; Object.keys(raw).forEach(function (k) { if (!_KF || _KF.test(k)) out[k] = raw[k]; }); return out; }' + NL +
-        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, o); }' + NL +
+        # the pack cuts every doorway through and stands a room behind it, so a solid body's lock is dropped ({carved: true});
+        # any other lock is the door's own and is written to the portal (KratorKitDoors honours it: the owner, 2026-12-05)
+        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, o || {})); }' + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xDims, proto: _xProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(spec.get('pack')), json.dumps(trades, sort_keys=True))) +
         IIFE_CLOSE
@@ -1300,11 +1337,14 @@ def _seal_catalog(spec):
     kit_id = spec['id']
     core_files = [
         os.path.join(ROOT, 'core', 'rand', '08-core-rand.js'),
+        os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+        os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js'),
         os.path.join(ROOT, 'core', 'sockets', '38-symbols.js'),
         os.path.join(ROOT, 'core', 'catalog', 'krator-furniture-core.js'),
     ]
     if kit_id == 'voth':
         vreg = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'registry')
+        vmod = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'mod')
         bfiles = [
             os.path.join(ROOT, 'kits', 'catalog', 'krator-master-buildings-voth.js'),
             os.path.join(vreg, 'voth-housing.js'),
@@ -1316,10 +1356,18 @@ def _seal_catalog(spec):
             os.path.join(vreg, 'voth-military.js'),
             os.path.join(vreg, 'voth-city-captured.data.js'),
             os.path.join(vreg, 'voth-city-captured.js'),
+            os.path.join(vmod, 'voth-mod-record.js'),
+            os.path.join(vreg, 'voth-modular.js'),
         ]
         bfiles = [p for p in bfiles if os.path.isfile(p)]
     elif kit_id == 'voth-scrap':
-        bfiles = [os.path.join(ROOT, 'kits', 'sw-arcology', 'voth-scrap.js')]
+        vreg = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'registry')
+        vmod = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'mod')
+        bfiles = [p for p in [
+            os.path.join(ROOT, 'kits', 'sw-arcology', 'voth-scrap.js'),
+            os.path.join(vmod, 'voth-scrap-mod-record.js'),
+            os.path.join(vreg, 'voth-scrap-modular.js'),
+        ] if os.path.isfile(p)]
     elif kit_id == 'korona':
         kor_src = os.path.join(ROOT, 'kits', 'korona', 'src')
         bfiles = [os.path.join(kor_src, f) for f in sorted(os.listdir(kor_src))
@@ -1491,6 +1539,10 @@ KITS = [
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'needs_water': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.3, 'access': 'pile'},
     {'id': 'transit', 'name': 'Post-Cataclysm Canal & Lock Infrastructure', 'culture': 'eternian', 'lineage': 'core_engine',
      'dir': 'kits/transit', 'pack': 'eternian', 'transit_canal': True, 'defaultDoorH': 2.5, 'access': 'ground'},
+    {'id': 'chichani', 'name': 'Archaic Shim & Chichani Homelands', 'culture': 'voth', 'lineage': 'core_engine',
+     'dir': 'kits/chichani', 'pack': 'chichani', 'trades_dir': 'kits/chichani', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
+    {'id': 'ringsea-pirates', 'name': 'Ring Sea Pirate Settlements (Nautical Salvage, Marr, Hykkousoi & Islander)', 'culture': 'post-apoc', 'lineage': 'core_engine',
+     'dir': 'kits/ringsea-pirates', 'pack': 'ringsea-pirates', 'trades_dir': 'kits/ringsea-pirates', 'kit_bundle': True, 'defaultDoorH': 2.3, 'access': 'pile'},
 
     # Lineage 2: Ancients + Iziz Vernacular contract + Arcologies & Infrastructure
     {'id': 'iziz-vernacular', 'name': 'Iziz Vernacular', 'culture': 'iziz', 'lineage': 'vernacular',
@@ -1503,6 +1555,10 @@ KITS = [
      'vern_mode': 'marr', 'pack': 'marr', 'trades_dir': 'kits/marr', 'key_filter': r'^mar_', 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'dilihan', 'name': 'Dilihan Monsoon Red-Brick Vassal', 'culture': 'dilihan', 'lineage': 'vernacular',
      'vern_mode': 'dilihan', 'pack': 'jimjam', 'trades_dir': 'kits/dilihan', 'key_filter': r'^dil_', 'defaultDoorH': 2.5, 'access': 'ground'},
+    {'id': 'shell', 'name': 'Shell Province Fortress & Clamshell Arcology', 'culture': 'iziz', 'lineage': 'vernacular',
+     'vern_mode': 'shell', 'pack': 'iziz', 'key_filter': r'^shl_', 'defaultDoorH': 2.6, 'access': 'ground'},
+    {'id': 'iziz-ancient', 'name': 'Ancient Iziz Modular Skyscrapers & Mid-Rises', 'culture': 'ancient', 'lineage': 'vernacular',
+     'vern_mode': 'iziz-ancient', 'pack': 'iziz', 'key_filter': r'^anc_mod_', 'defaultDoorH': 2.8, 'access': 'ground'},
     {'id': 'highlands-republican', 'name': 'Iron Republic (Highland Civic & Timber-Stone)', 'culture': 'republican', 'lineage': 'vernacular',
      'vern_mode': 'highlands-republican', 'pack': 'highlands', 'trades_dir': 'kits/highlands', 'key_filter': r'^hl_rep_', 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'highlands-rustic', 'name': 'Highland Cantons (Rustic Log & Fachwerk)', 'culture': 'rustic', 'lineage': 'vernacular',
@@ -2422,6 +2478,7 @@ function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMe
       doorKind: String(rd.kind || rd.doorKind || 'swing'),
       pair: rd.pair != null ? !!rd.pair : (w >= 1.85),
       style: rd.style ? String(rd.style) : null,
+      locked: !!rd.locked,
       archway: isOpenApproach,
       explicit: true
     });
@@ -3269,6 +3326,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       style: rd.style ? String(rd.style) : null,
       archway: !!rd.archway,
       explicit: !!rd.explicit,
+      ...(rd.locked ? { locked: true } : {}),
       kind: 'door'
     });
   }
@@ -3456,6 +3514,340 @@ function extractAndCleanFountains(THREE, key, g, flat, packKey, pInfo, matCache,
   return out;
 }
 
+function punchUpGodotSurface(THREE, geo, sortedIndex, cmat) {
+  const mud = (cmat && cmat.userData) || {};
+  const posAttr = geo.attributes.position;
+  const norAttr = geo.attributes.normal;
+  if (!posAttr || !norAttr || posAttr.count < 3 || posAttr.count !== norAttr.count) return cmat;
+
+  const nVert = posAttr.count;
+  const pos = posAttr.array;
+  const norm = new Float32Array(norAttr.array);
+  const idx = sortedIndex;
+  const nTri = Math.floor(idx.length / 3);
+  if (nTri <= 0 || nVert >= 16777215) return cmat;
+
+  // Normalize all incoming normals first so glTF 2.0 accessors & tangent frames are strictly unit-length
+  for (let vi = 0; vi < nVert; vi++) {
+    const o = vi * 3;
+    let nx = norm[o], ny = norm[o + 1], nz = norm[o + 2];
+    const nl = Math.hypot(nx, ny, nz);
+    if (nl > 1e-6) { norm[o] = nx / nl; norm[o + 1] = ny / nl; norm[o + 2] = nz / nl; }
+    else { norm[o] = 0; norm[o + 1] = 1; norm[o + 2] = 0; }
+  }
+
+  // Quantize positions (2 mm grid) using collision-free string Map + safe-integer edge keys (< 2^48)
+  const p0x = pos[0], p0y = pos[1], p0z = pos[2];
+  const qMap = new Map();
+  const qPos = [];
+  const qv = new Int32Array(nVert);
+  for (let vi = 0; vi < nVert; vi++) {
+    const o = vi * 3;
+    const x = pos[o], y = pos[o + 1], z = pos[o + 2];
+    const k = Math.round((x - p0x) * 500) + '|' + Math.round((y - p0y) * 500) + '|' + Math.round((z - p0z) * 500);
+    let qid = qMap.get(k);
+    if (qid === undefined) {
+      qid = qPos.length / 3;
+      qMap.set(k, qid);
+      qPos.push(x, y, z);
+    }
+    qv[vi] = qid;
+  }
+  const eKey = (a, b) => (a < b ? a * 16777216 + b : b * 16777216 + a);
+  const ufFind = (uf, x) => {
+    let r = x;
+    while (uf[r] !== r) r = uf[r];
+    let c = x;
+    while (c !== r) { const nx = uf[c]; uf[c] = r; c = nx; }
+    return r;
+  };
+
+  // 1) Gentle curved-surface normal welding (dot >= 0.91 => <= 24.5 deg dihedral: smooths >=15-seg drums, domes,
+  //    lathe columns, hull strakes & archivolts while keeping hex/oct/12-gon & 90 deg architectural creases sharp)
+  if (!mud.glass && !mud.emissive && !mud.nonStructural) {
+    const fNorm = new Float32Array(nTri * 3);
+    const fArea = new Float32Array(nTri);
+    const sUf = new Int32Array(nTri);
+    const sEdge = new Map();
+    const curvedRoot = new Uint8Array(nTri);
+    for (let t = 0; t < nTri; t++) {
+      sUf[t] = t;
+      const i0 = idx[t * 3] * 3, i1 = idx[t * 3 + 1] * 3, i2 = idx[t * 3 + 2] * 3;
+      const e1x = pos[i1] - pos[i0], e1y = pos[i1 + 1] - pos[i0 + 1], e1z = pos[i1 + 2] - pos[i0 + 2];
+      const e2x = pos[i2] - pos[i0], e2y = pos[i2 + 1] - pos[i0 + 1], e2z = pos[i2 + 2] - pos[i0 + 2];
+      const cx = e1y * e2z - e1z * e2y, cy = e1z * e2x - e1x * e2z, cz = e1x * e2y - e1y * e2x;
+      const fl = Math.hypot(cx, cy, cz);
+      if (!(fl > 1e-8)) continue;
+      const ux = cx / fl, uy = cy / fl, uz = cz / fl;
+      fNorm[t * 3] = ux; fNorm[t * 3 + 1] = uy; fNorm[t * 3 + 2] = uz;
+      fArea[t] = fl;
+      const q0 = qv[idx[t * 3]], q1 = qv[idx[t * 3 + 1]], q2 = qv[idx[t * 3 + 2]];
+      for (const [qa, qb] of [[q0, q1], [q1, q2], [q2, q0]]) {
+        if (qa === qb) continue;
+        const ek = eKey(qa, qb);
+        const prev = sEdge.get(ek);
+        if (prev !== undefined) {
+          const d = fNorm[prev * 3] * ux + fNorm[prev * 3 + 1] * uy + fNorm[prev * 3 + 2] * uz;
+          if (d >= 0.91) {
+            const ra = ufFind(sUf, prev), rb = ufFind(sUf, t);
+            if (ra !== rb) sUf[rb] = ra;
+            if (d < 0.9985) { curvedRoot[ra] = 1; curvedRoot[prev] = 1; curvedRoot[t] = 1; }
+          }
+        } else {
+          sEdge.set(ek, t);
+        }
+      }
+    }
+    for (let t = 0; t < nTri; t++) {
+      if (curvedRoot[t]) curvedRoot[ufFind(sUf, t)] = 1;
+    }
+    const smoothAcc = new Map();
+    let anyCurved = false;
+    for (let t = 0; t < nTri; t++) {
+      const r = ufFind(sUf, t);
+      if (!curvedRoot[r] || !(fArea[t] > 0)) continue;
+      anyCurved = true;
+      const wx = fNorm[t * 3] * fArea[t], wy = fNorm[t * 3 + 1] * fArea[t], wz = fNorm[t * 3 + 2] * fArea[t];
+      for (let k = 0; k < 3; k++) {
+        const vi = idx[t * 3 + k];
+        const sk = r * 16777216 + qv[vi];
+        let acc = smoothAcc.get(sk);
+        if (!acc) { acc = [0, 0, 0]; smoothAcc.set(sk, acc); }
+        acc[0] += wx; acc[1] += wy; acc[2] += wz;
+      }
+    }
+    if (anyCurved) {
+      for (let t = 0; t < nTri; t++) {
+        const r = ufFind(sUf, t);
+        if (!curvedRoot[r]) continue;
+        for (let k = 0; k < 3; k++) {
+          const vi = idx[t * 3 + k];
+          const acc = smoothAcc.get(r * 16777216 + qv[vi]);
+          if (!acc) continue;
+          const al = Math.hypot(acc[0], acc[1], acc[2]);
+          if (al > 1e-6) {
+            norm[vi * 3] = acc[0] / al;
+            norm[vi * 3 + 1] = acc[1] / al;
+            norm[vi * 3 + 2] = acc[2] / al;
+          }
+        }
+      }
+    }
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+
+  // 2) Synthesize 1:1 world-metre box UVs when opaque surface has missing or all-zero UVs (unlocks M9 detail normals!)
+  if (!mud.glass && !mud.emissive) {
+    let uvAttr = geo.attributes.uv;
+    let hasNonZeroUV = false;
+    if (uvAttr && uvAttr.count === nVert) {
+      const ua = uvAttr.array;
+      for (let i = 0; i < ua.length; i++) {
+        if (Math.abs(ua[i]) > 1e-5) { hasNonZeroUV = true; break; }
+      }
+    }
+    if (!hasNonZeroUV) {
+      const synUV = new Float32Array(nVert * 2);
+      for (let vi = 0; vi < nVert; vi++) {
+        const vx = pos[vi * 3], vy = pos[vi * 3 + 1], vz = pos[vi * 3 + 2];
+        const ax = Math.abs(norm[vi * 3]), ay = Math.abs(norm[vi * 3 + 1]), az = Math.abs(norm[vi * 3 + 2]);
+        if (ay >= ax && ay >= az) { synUV[vi * 2] = vx; synUV[vi * 2 + 1] = vz; }
+        else if (ax >= az) { synUV[vi * 2] = vz; synUV[vi * 2 + 1] = -vy; }
+        else { synUV[vi * 2] = vx; synUV[vi * 2 + 1] = -vy; }
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(synUV, 2));
+      if (!mud.uvMetres) {
+        cmat = cmat.clone();
+        cmat.userData = Object.assign({}, mud, { uvMetres: true });
+      }
+    }
+  }
+
+  // 3) Pre-bake UV2 (TEXCOORD_1) procedural architectural edge-bevel coordinates on flat faces (zero triangle bloat!)
+  if (!mud.glass && !mud.emissive && !mud.nonStructural && !geo.attributes.uv2) {
+    const triFlat = new Uint8Array(nTri);
+    const triN = new Float32Array(nTri * 3);
+    const uf = new Int32Array(nTri);
+    const edgeFirst = new Map();
+    let anyFlat = false;
+    for (let t = 0; t < nTri; t++) {
+      uf[t] = t;
+      const i0 = idx[t * 3], i1 = idx[t * 3 + 1], i2 = idx[t * 3 + 2];
+      const n0x = norm[i0 * 3], n0y = norm[i0 * 3 + 1], n0z = norm[i0 * 3 + 2];
+      const n1x = norm[i1 * 3], n1y = norm[i1 * 3 + 1], n1z = norm[i1 * 3 + 2];
+      const n2x = norm[i2 * 3], n2y = norm[i2 * 3 + 1], n2z = norm[i2 * 3 + 2];
+      if ((n0x * n1x + n0y * n1y + n0z * n1z) < 0.992 ||
+          (n1x * n2x + n1y * n2y + n1z * n2z) < 0.992 ||
+          (n0x * n2x + n0y * n2y + n0z * n2z) < 0.992) continue;
+      let fnx = n0x + n1x + n2x, fny = n0y + n1y + n2y, fnz = n0z + n1z + n2z;
+      const fl = Math.hypot(fnx, fny, fnz);
+      if (!(fl > 0.5)) continue;
+      fnx /= fl; fny /= fl; fnz /= fl;
+      triFlat[t] = 1;
+      anyFlat = true;
+      triN[t * 3] = fnx; triN[t * 3 + 1] = fny; triN[t * 3 + 2] = fnz;
+      const q0 = qv[i0], q1 = qv[i1], q2 = qv[i2];
+      for (const [qa, qb] of [[q0, q1], [q1, q2], [q2, q0]]) {
+        if (qa === qb) continue;
+        const ek = eKey(qa, qb);
+        const pt = edgeFirst.get(ek);
+        if (pt !== undefined) {
+          if ((triN[pt * 3] * fnx + triN[pt * 3 + 1] * fny + triN[pt * 3 + 2] * fnz) > 0.94) {
+            const ra = ufFind(uf, pt), rb = ufFind(uf, t);
+            if (ra !== rb) uf[rb] = ra;
+          }
+        } else {
+          edgeFirst.set(ek, t);
+        }
+      }
+    }
+    if (anyFlat) {
+      const patches = new Map();
+      for (let t = 0; t < nTri; t++) {
+        if (!triFlat[t]) continue;
+        const r = ufFind(uf, t);
+        let pd = patches.get(r);
+        if (!pd) {
+          pd = { nx: triN[t * 3], ny: triN[t * 3 + 1], nz: triN[t * 3 + 2], vSet: new Set(), qSet: new Set(), edges: new Map() };
+          patches.set(r, pd);
+        }
+        const i0 = idx[t * 3], i1 = idx[t * 3 + 1], i2 = idx[t * 3 + 2];
+        pd.vSet.add(i0); pd.vSet.add(i1); pd.vSet.add(i2);
+        const q0 = qv[i0], q1 = qv[i1], q2 = qv[i2];
+        pd.qSet.add(q0); pd.qSet.add(q1); pd.qSet.add(q2);
+        for (const [qa, qb] of [[q0, q1], [q1, q2], [q2, q0]]) {
+          if (qa === qb) continue;
+          const ek = eKey(qa, qb);
+          pd.edges.set(ek, (pd.edges.get(ek) || 0) + 1);
+        }
+      }
+      const uv2 = new Float32Array(nVert * 2);
+      let wroteAny = false;
+      for (const pd of patches.values()) {
+        if (pd.qSet.size < 3) continue;
+        const npx = pd.nx, npy = pd.ny, npz = pd.nz;
+        let bx = 0, by = 0, bz = 0, bestSq = 0;
+        for (const [ek, cnt] of pd.edges.entries()) {
+          if (cnt !== 1) continue;
+          const ea = Math.floor(ek / 16777216), eb = ek % 16777216;
+          let dx = qPos[eb * 3] - qPos[ea * 3];
+          let dy = qPos[eb * 3 + 1] - qPos[ea * 3 + 1];
+          let dz = qPos[eb * 3 + 2] - qPos[ea * 3 + 2];
+          const dp = dx * npx + dy * npy + dz * npz;
+          dx -= npx * dp; dy -= npy * dp; dz -= npz * dp;
+          const lsq = dx * dx + dy * dy + dz * dz;
+          if (lsq > bestSq) { bestSq = lsq; bx = dx; by = dy; bz = dz; }
+        }
+        if (bestSq < 1e-6) {
+          const rx = Math.abs(npy) < 0.9 ? 0 : 1, ry = Math.abs(npy) < 0.9 ? 1 : 0, rz = 0;
+          bx = ry * npz - rz * npy; by = rz * npx - rx * npz; bz = rx * npy - ry * npx;
+          bestSq = bx * bx + by * by + bz * bz;
+        }
+        if (bestSq < 1e-6) continue;
+        const bl = Math.sqrt(bestSq);
+        const t1x = bx / bl, t1y = by / bl, t1z = bz / bl;
+        let t2x = npy * t1z - npz * t1y, t2y = npz * t1x - npx * t1z, t2z = npx * t1y - npy * t1x;
+        const t2l = Math.hypot(t2x, t2y, t2z) || 1;
+        t2x /= t2l; t2y /= t2l; t2z /= t2l;
+
+        let mappedQuad = false;
+        if (pd.qSet.size === 4) {
+          const ql = [];
+          for (const qk of pd.qSet) {
+            const qx = qPos[qk * 3], qy = qPos[qk * 3 + 1], qz = qPos[qk * 3 + 2];
+            ql.push({ q: qk, x: qx * t1x + qy * t1y + qz * t1z, y: qx * t2x + qy * t2y + qz * t2z });
+          }
+          ql.sort((a, b) => a.y - b.y);
+          let b0 = ql[0], b1 = ql[1], u0 = ql[2], u1 = ql[3];
+          if (b0.x > b1.x) { const t = b0; b0 = b1; b1 = t; }
+          if (u0.x > u1.x) { const t = u0; u0 = u1; u1 = t; }
+          const bw = b1.x - b0.x, uw = u1.x - u0.x;
+          const maxW = Math.max(bw, uw), minW = Math.min(bw, uw);
+          const hSpan = 0.5 * (u0.y + u1.y) - 0.5 * (b0.y + b1.y);
+          if (maxW > 0.02 && hSpan > 0.02 && minW >= 0.14 * maxW) {
+            const qm = new Map([[b0.q, [-1, -1]], [b1.q, [1, -1]], [u0.q, [-1, 1]], [u1.q, [1, 1]]]);
+            for (const vi of pd.vSet) {
+              const uv = qm.get(qv[vi]);
+              if (uv) { uv2[vi * 2] = uv[0]; uv2[vi * 2 + 1] = uv[1]; wroteAny = true; }
+            }
+            mappedQuad = true;
+          }
+        }
+        if (!mappedQuad) {
+          let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+          for (const qk of pd.qSet) {
+            const qx = qPos[qk * 3], qy = qPos[qk * 3 + 1], qz = qPos[qk * 3 + 2];
+            const px = qx * t1x + qy * t1y + qz * t1z;
+            const py = qx * t2x + qy * t2y + qz * t2z;
+            if (px < x0) x0 = px; if (px > x1) x1 = px;
+            if (py < y0) y0 = py; if (py > y1) y1 = py;
+          }
+          const sx = x1 - x0, sy = y1 - y0;
+          if (sx > 0.02 && sy > 0.02) {
+            for (const vi of pd.vSet) {
+              const vx = pos[vi * 3], vy = pos[vi * 3 + 1], vz = pos[vi * 3 + 2];
+              const u = Math.max(-1, Math.min(1, -1 + 2 * ((vx * t1x + vy * t1y + vz * t1z) - x0) / sx));
+              const v = Math.max(-1, Math.min(1, -1 + 2 * ((vx * t2x + vy * t2y + vz * t2z) - y0) / sy));
+              uv2[vi * 2] = u; uv2[vi * 2 + 1] = v;
+              wroteAny = true;
+            }
+          }
+        }
+      }
+      if (wroteAny) geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
+    }
+  }
+
+  // 4) Bake orthogonal MikkTSpace-compatible glTF TANGENT (VEC4) so Godot M10 mesh_tangents normal maps never 2x2 step
+  const uvFinal = geo.attributes.uv;
+  if (!mud.glass && !mud.emissive && uvFinal && uvFinal.count === nVert) {
+    const ua = uvFinal.array;
+    const tan1 = new Float32Array(nVert * 3);
+    const tan2 = new Float32Array(nVert * 3);
+    for (let t = 0; t < nTri; t++) {
+      const i0 = idx[t * 3], i1 = idx[t * 3 + 1], i2 = idx[t * 3 + 2];
+      const x1 = pos[i1 * 3] - pos[i0 * 3], y1 = pos[i1 * 3 + 1] - pos[i0 * 3 + 1], z1 = pos[i1 * 3 + 2] - pos[i0 * 3 + 2];
+      const x2 = pos[i2 * 3] - pos[i0 * 3], y2 = pos[i2 * 3 + 1] - pos[i0 * 3 + 1], z2 = pos[i2 * 3 + 2] - pos[i0 * 3 + 2];
+      const s1 = ua[i1 * 2] - ua[i0 * 2], t1 = ua[i1 * 2 + 1] - ua[i0 * 2 + 1];
+      const s2 = ua[i2 * 2] - ua[i0 * 2], t2 = ua[i2 * 2 + 1] - ua[i0 * 2 + 1];
+      const denom = s1 * t2 - s2 * t1;
+      if (Math.abs(denom) < 1e-8) continue;
+      const r = 1.0 / denom;
+      const sx = (t2 * x1 - t1 * x2) * r, sy = (t2 * y1 - t1 * y2) * r, sz = (t2 * z1 - t1 * z2) * r;
+      const tx = (s1 * x2 - s2 * x1) * r, ty = (s1 * y2 - s2 * y1) * r, tz = (s1 * z2 - s2 * z1) * r;
+      for (const vi of [i0, i1, i2]) {
+        tan1[vi * 3] += sx; tan1[vi * 3 + 1] += sy; tan1[vi * 3 + 2] += sz;
+        tan2[vi * 3] += tx; tan2[vi * 3 + 1] += ty; tan2[vi * 3 + 2] += tz;
+      }
+    }
+    const tangents = new Float32Array(nVert * 4);
+    for (let vi = 0; vi < nVert; vi++) {
+      const nx = norm[vi * 3], ny = norm[vi * 3 + 1], nz = norm[vi * 3 + 2];
+      let tx = tan1[vi * 3], ty = tan1[vi * 3 + 1], tz = tan1[vi * 3 + 2];
+      const ndt = nx * tx + ny * ty + nz * tz;
+      tx -= nx * ndt; ty -= ny * ndt; tz -= nz * ndt;
+      let tl = Math.hypot(tx, ty, tz);
+      let tw = 1.0;
+      if (tl > 1e-5) {
+        tx /= tl; ty /= tl; tz /= tl;
+        const cx = ny * tz - nz * ty, cy = nz * tx - nx * tz, cz = nx * ty - ny * tx;
+        tw = (cx * tan2[vi * 3] + cy * tan2[vi * 3 + 1] + cz * tan2[vi * 3 + 2]) < 0.0 ? -1.0 : 1.0;
+      } else {
+        const ux = Math.abs(ny) < 0.9 ? 0.0 : 1.0, uy = Math.abs(ny) < 0.9 ? 1.0 : 0.0;
+        tx = uy * nz; ty = -ux * nz; tz = ux * ny - uy * nx;
+        tl = Math.hypot(tx, ty, tz) || 1.0;
+        tx /= tl; ty /= tl; tz /= tl;
+      }
+      tangents[vi * 4] = tx;
+      tangents[vi * 4 + 1] = ty;
+      tangents[vi * 4 + 2] = tz;
+      tangents[vi * 4 + 3] = tw;
+    }
+    geo.setAttribute('tangent', new THREE.BufferAttribute(tangents, 4));
+  }
+  return cmat;
+}
+
 async function run() {
   const THREE = sandbox.THREE;
   const KCITY = sandbox.KCITY;
@@ -3568,7 +3960,8 @@ async function run() {
             if (ph <= 0) nFoot++; else if (ph === 1) nWall++; else nRoof++;
           }
 
-          const cmat = cleanMaterial(THREE, pt.mat, packKey, matCache, packFamilies, !!pt.forceDoubleSide);
+          let cmat = cleanMaterial(THREE, pt.mat, packKey, matCache, packFamilies, !!pt.forceDoubleSide);
+          cmat = punchUpGodotSurface(THREE, geo, sorted.index, cmat);
           const mud = cmat.userData || {};
           const mesh = new THREE.Mesh(geo, cmat);
           mesh.name = nodeName + '_s' + pi;
@@ -3703,10 +4096,12 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
             with open(bf, 'w', encoding='utf-8', newline=NL) as fh:
                 fh.write(js)
             pdir = pack_dir_for(spec.get('pack'))
+            mat_json = os.path.join(ROOT, *spec['dir'].split('/'), 'materials.json') if spec.get('dir') else None
+            pack_json = os.path.join(pdir, 'tex', 'pack.json') if pdir else (mat_json if mat_json and os.path.isfile(mat_json) else None)
             items.append({
                 'id': kid,
                 'bundleFile': bf,
-                'packJson': os.path.join(pdir, 'tex', 'pack.json') if pdir else None,
+                'packJson': pack_json,
                 'texRel': (rel(pdir) + '/tex') if pdir else None,
                 'glbOut': os.path.join(out_dir, kid + '.glb'),
                 'metaOut': os.path.join(out_dir, kid + '.glb.json'),

@@ -21,9 +21,9 @@ function qnStreet(name,spec,o){const V=xV(o),runs=[],gaps=[];let gap=0;
  qnPave(0,Zf+4,W,8,0);vB('vStone',0,0,Zf+.15,W,.12,.3,0,xC(xPick(QSTONE)));
  for(let i=0;i<Math.floor(W/16);i++)vnFolk(-W/2+8+i*16+rr(-2,2),Zf+4+rr(-2,2),2,1.2);}
 const QB_STREET_SPEC={
- poor:[['qb_row_poor',3],'xa_poor_a',['qb_row_poor',2],'xa_poor_c',['qb_row_poor',2],'xa_poor_b'],
- mid:[['qb_row_mid',2],'xa_mid_a',['qb_row_mid',3],'xa_mid_c','qb_corner_house'],
- rich:[['qb_row_rich',2],'xa_rich_a','qb_court_house','xa_rich_c',4,['qb_row_rich',1]],
+ poor:[['qb_mod_poor',3],'xa_poor_a',['qb_row_poor',2],'xa_poor_c',['qb_mod_poor',2],'xa_poor_b'],
+ mid:[['qb_mod_middle',2],'xa_mid_a',['qb_row_mid',2],'xa_mid_c',['qb_mod_middle',1],'qb_corner_house'],
+ rich:[['qb_mod_rich',2],'xa_rich_a','qb_court_house','xa_rich_c',4,['qb_row_rich',1]],
 };
 function buildQbStreetPoor(G,o){reseed(33901+(o.v|0));qnStreet('Mixed street (poor)',QB_STREET_SPEC.poor,o);}
 function buildQbStreetMid(G,o){reseed(33911+(o.v|0));qnStreet('Mixed street (middle)',QB_STREET_SPEC.mid,o);}

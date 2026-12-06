@@ -40,6 +40,17 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  const P2=JSON.parse(JSON.stringify(KM.plan(0)));Object.defineProperty(P2,'byId',{value:KPUEBLO.link(P2.cells),enumerable:false});
  const fc=P2.cells.find(c=>c.block==='back'&&c.row===0);if(fc)fc.storeys=9;const neg=KPUEBLO.check.terraces(P2);
  R.push({name:'kimr-house',ok:H.length===3&&!E.length&&!neg.ok,detail:(E.length?'FAILED '+E.join(' | '):H.map(r=>r.km.plan+': '+r.km.rooms+' rooms, '+r.km.pop+' people, rock '+r.km.rockH+' m, '+r.tris+' tris').join('; '))+(neg.ok?'  [its negative did not fail]':'  (negative fails: a front room raised to nine storeys)')});
+ const MH=A.REG.filter(r=>r.key.indexOf('km-mod-')===0&&!r.parent);
+ if(MH.length){const ME=[],mok=(c,t)=>{if(!c)ME.push(t);};
+  for(const r of MH){const S=r.km||{},Hr=r.kmmod;mok(!!Hr,r.key+' missing kmmod');if(!Hr)continue;
+   const built=KMMOD.planOf(Hr,Hr.frame.plinth?{}:{rock:{drawn:false}}),P=built.plan,C=KPUEBLO.checkAll(P),bad=Object.keys(C).filter(k=>!C[k].ok);
+   mok(!bad.length&&!P.errors.length,P.id+' pueblo checks: '+bad.join(','));
+   mok(S.cells===P.cells.length&&S.rooms===P.rooms.length,P.id+' hollow rooms '+S.rooms+'/'+P.rooms.length);
+   mok(S.furnished>=P.rooms.length,P.id+' furnished '+S.furnished+' for '+P.rooms.length+' rooms');
+   if(Hr.wealth!=='greidhaws')mok(S.crestKind!=='aurochsCrest',P.id+' non-greidhaws carried aurochsCrest');
+   else mok(S.crestKind==='aurochsCrest',P.id+' greidhaws missing aurochsCrest');}
+  const fu=A.furniture(),miss=Object.keys(fu.missing||{});mok(!miss.length,'missing catalog keys: '+miss.join(','));
+  R.push({name:'kimr-modular-pueblos',ok:!ME.length&&MH.length>=12,detail:ME.length?'FAILED '+ME.join(' | '):MH.length+' modular pueblos, '+fu.placed+' zero-metal Kimr pieces placed'});}
  return R;}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False

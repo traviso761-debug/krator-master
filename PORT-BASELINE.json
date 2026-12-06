@@ -9,16 +9,16 @@
    "sha256": "d60452e73282ffbead160db4cffac97edc387fbb8a9f4642bff2fa1afb872704"
   },
   "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": {
-   "bytes": 5279244,
-   "sha256": "4a392886a063fe9aa17e5b20b6a9892f6b4f6c041a7be71d60d98dd9fbba4ed8"
+   "bytes": 5282475,
+   "sha256": "c61b7f2612799705074fa2a7722dcad353a2a11d3b54ed12953e1c7b5493ba40"
   },
   "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": {
-   "bytes": 4691629,
-   "sha256": "389e98f1d7b5a423f21b55612805769cca327ce8534fa442ff0b04a9b9057fe1"
+   "bytes": 4694860,
+   "sha256": "bd3f99a7beac97a83f2802ca0f39f1d8c26a0614aec9bdc7693eb941744d3b63"
   },
   "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": {
-   "bytes": 5769748,
-   "sha256": "ed1609c2e348af2024674aa86750c906088eb3ef44ae23fb3aa08038a2670784"
+   "bytes": 5772979,
+   "sha256": "549cde13cfec1effadbad17553f4cfa2ee567c1085862238882ce3bf92852235"
   },
   "biomes/abyssal-savannah/dist/abyssal-savannah.html": {
    "bytes": 7244635,
@@ -29,8 +29,8 @@
    "sha256": "4b13309d76f9f92891da52002e9648773f292b19661c318625a2328844df4e75"
   },
   "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": {
-   "bytes": 5594781,
-   "sha256": "0e5b3ebb641942b0ccf1718ff95ab1b98542736671f4eccbde82ba2d6f425af8"
+   "bytes": 5595410,
+   "sha256": "93065a2ee5fb9d08513cb6913538cb5f8949bc950dbca071d69cd6abadb1b8fd"
   },
   "biomes/ancientsvalley/dist/ancientsvalley-yards.html": {
    "bytes": 5704884,
@@ -41,40 +41,40 @@
    "sha256": "5839fa0ddaeab22fa26fba8d166d6dc61f0ef9ef16356595ce7b2cb607d21f5f"
   },
   "biomes/arachnoids/dist/arachnoids-frostrim.html": {
-   "bytes": 3955715,
-   "sha256": "93cb1344a70cae1878209f13a0251b9fff58160662c4218478e66f0bec6d4600"
+   "bytes": 3956344,
+   "sha256": "2afea1fab02cf07b99f76b0bf8cdf0a019285e11cadb34bcc93ce6261a7e6c3b"
   },
   "biomes/arachnoids/dist/arachnoids-fumarole.html": {
-   "bytes": 4645347,
-   "sha256": "e3cb14defd1983df559e523ba2fdc34ec47aa6a60a04e700903ffa3a94c3115e"
+   "bytes": 4645976,
+   "sha256": "5ccd4840764984b815ffac10620c898d5b6acb6a57f92d948f50487d2bdd2d8d"
   },
   "biomes/arachnoids/dist/arachnoids-ledges.html": {
-   "bytes": 5188331,
-   "sha256": "3dbf27963dc372c25ea864dc09a5d3a85b5ef64d9f40dec5ff0ef9edd546ff67"
+   "bytes": 5188960,
+   "sha256": "f5fd27ee119044184592049cc8966dc801fa2dcf87ead927e669d3c1a8c13c3c"
   },
   "biomes/arachnoids/dist/arachnoids.html": {
-   "bytes": 6309764,
-   "sha256": "149d1a0a2993530252d18b3842b06ac6d41c510eff93e05abd0ca7ff5a3bb275"
+   "bytes": 6310393,
+   "sha256": "152e5cfeb34bdef1c2094f08995ec9afd482123ee7b636657925c3dbf5060cd1"
   },
   "biomes/arcflow/dist/arcflow-auger.html": {
-   "bytes": 1809939,
-   "sha256": "71f8245e0ac365a67674928898080061870030ad3f4d6be721fb19746232e329"
+   "bytes": 1810568,
+   "sha256": "b77df240e6b78676ef6b33b88180260d657f3ccde625f85841c2ee7b373fd1e2"
   },
   "biomes/arcflow/dist/arcflow-koski.html": {
-   "bytes": 1809741,
-   "sha256": "70070d26bb7c00d76caaac101bda8af280f78e9363564e9b7a7cacdd24ad092f"
+   "bytes": 1810370,
+   "sha256": "20f60486cbe7ca74f65a896e83dd876af244d9530953f7f6fe3793516741d190"
   },
   "biomes/arcflow/dist/arcflow-neva.html": {
-   "bytes": 1809871,
-   "sha256": "ec0cf6d3bdeeaf46c34b2ce735e2246abc02b2f59c10aef4b684e88f30abca6e"
+   "bytes": 1810500,
+   "sha256": "d7e7c742827b3a698aac8e9bcc8f1cbbcbdf6ab5bb92b43bf23aac7e1da25986"
   },
   "biomes/arcflow/dist/arcflow-seep.html": {
-   "bytes": 1809939,
-   "sha256": "1598c035297e9a409ee3c90f65172d18d4608f5462108faa70397d1bcb06acf4"
+   "bytes": 1810568,
+   "sha256": "c3c20f3bf4b1ac658def6a68c1001ba8d67f85ebd17ce18e2944ecb8a9ebb22b"
   },
   "biomes/arcflow/dist/arcflow.html": {
-   "bytes": 1809783,
-   "sha256": "97752ca920c36578445b1daece140e900c42dfc61b809c9dfc1dbfe8b6f67d83"
+   "bytes": 1810412,
+   "sha256": "e77b773e1fb8efa04800da241db9c2d050e7079fe7d2ecb79809bfe9e04974d2"
   },
   "biomes/arch/dist/arch-barrens.html": {
    "bytes": 2361680,
@@ -105,20 +105,20 @@
    "sha256": "ed9e12fd4ab1af4ab698b2e550503ea292e77bad894d265db88b92e35871be55"
   },
   "biomes/batteredisle/dist/batteredisle-plug.html": {
-   "bytes": 2183235,
-   "sha256": "0fb6c51ea92161e58043d787c5cefc407b2735a9272e2499e99bd8afa30f0782"
+   "bytes": 2183864,
+   "sha256": "326a85fa8146c34f093057b257da15a14acbf6626baf3433f35099a173b444b9"
   },
   "biomes/batteredisle/dist/batteredisle-rampart.html": {
-   "bytes": 2183253,
-   "sha256": "764fa40076929b09ede4e195dc6b1520bfb74ff54efbf656875ba677205fe42a"
+   "bytes": 2183882,
+   "sha256": "3ad3e494590d0e0909bfb947aaebe9adff1da60e5fb1effd6a25c1ebf29d308d"
   },
   "biomes/batteredisle/dist/batteredisle-strait.html": {
-   "bytes": 2183224,
-   "sha256": "9be4a173f82e00960b08a230eba0872bbb0bdb3ad7915b745ed0d049ffcadf74"
+   "bytes": 2183853,
+   "sha256": "f92d1f3f8ddd815c937a2996fb3bbd7a8c0a631e5419b72b06e55427e6c3e4bc"
   },
   "biomes/batteredisle/dist/batteredisle.html": {
-   "bytes": 2183194,
-   "sha256": "4397d8ced9674999a30ca3d5d8dba7d469d46dd566b3de6443d0dcac8cd7d873"
+   "bytes": 2183823,
+   "sha256": "0b3e7361730ee05b2d29bd2320f54119cf32c6203d4d1a358345df8f074ef80a"
   },
   "biomes/catch/dist/catch-fan.html": {
    "bytes": 4568507,
@@ -141,8 +141,8 @@
    "sha256": "ae3a78dd27582272b4c46cedb2e380e095063c0b1595a89b77ebee0d22a0c541"
   },
   "biomes/clivobredos/dist/clivobredos-bells.html": {
-   "bytes": 5571503,
-   "sha256": "d5062eb88b8980d70a73467fb0d940cc35a2e302e7e86bbb282058b2f759f63b"
+   "bytes": 5574734,
+   "sha256": "0d05b3ec0ddf02397a5aa14ac32e6289508c33b19bccd7ef7ef8bde8d0b2a9fb"
   },
   "biomes/clivobredos/dist/clivobredos-stair.html": {
    "bytes": 7256498,
@@ -193,8 +193,8 @@
    "sha256": "7b2abcfb3d6a5b31b529be4d58f9fbf288e868def46c19a07e85ee771640ebd5"
   },
   "biomes/crater-drylands/dist/crater-drylands-s.html": {
-   "bytes": 8223778,
-   "sha256": "e2502efc58909fcaee71620e69ebd7190430deb1ca128aa2a624567f419b4073"
+   "bytes": 8227009,
+   "sha256": "a5d3670ed91dc5b71c3a02f10f77d4b84b2f334f9df5fbe6b80b289250550906"
   },
   "biomes/crater-drylands/dist/crater-drylands-salt.html": {
    "bytes": 7813719,
@@ -229,8 +229,8 @@
    "sha256": "121b7fb280869e6c32d991809e8f298ca4fdc32fd1e3810af1a0c4b2375b8bd9"
   },
   "biomes/dambasins/dist/east.html": {
-   "bytes": 1670259,
-   "sha256": "729aa729871099d57c1eff95709831792819645c264e5cdfd3eade990ea2e6bc"
+   "bytes": 1673490,
+   "sha256": "646c0bc0805b699e5b22040aaa1a25ddf274ec5e307d1afb1536eab50b60b1f3"
   },
   "biomes/dambasins/dist/graveyard.html": {
    "bytes": 1616291,
@@ -381,12 +381,12 @@
    "sha256": "aa7b231bf18aec881936855baed20822f42365d181e6c8103a684e4f0b8f71c6"
   },
   "biomes/geyser/dist/geyser-corona.html": {
-   "bytes": 1656659,
-   "sha256": "5e8a6223ab0f2ed2f812aa20d060b831b09e190a72a78762a19ff7e1572e8279"
+   "bytes": 1659890,
+   "sha256": "6ee5b00f66019f038e385ea23769a8d4e16d2fd9398cc6a5cbf7ed42d0385470"
   },
   "biomes/geyser/dist/geyser-cove.html": {
-   "bytes": 1775090,
-   "sha256": "69adaf30f2f300966f1fe1c840b543fc1aab337290e2e72272d68c3a01578744"
+   "bytes": 1778321,
+   "sha256": "a6452a7b02fadf4f1074400fd316e37f55f61dbb153a631a1ad76123fe3663de"
   },
   "biomes/geyser/dist/geyser-ice.html": {
    "bytes": 1545589,
@@ -397,12 +397,12 @@
    "sha256": "4b6dd982209b5eab211c9ee637793cd8fdaeb38412ae02dc125aff8109a31353"
   },
   "biomes/geyser/dist/geyser-stills.html": {
-   "bytes": 1691424,
-   "sha256": "42b69522990821c6a7cc776aa9c8cffa10eee993ec7353801b100ea200d0ae6b"
+   "bytes": 1694655,
+   "sha256": "7b7510ef37501da3f4abdc7e8b7496ba49279d150be1b6d18c9824508040f204"
   },
   "biomes/geyser/dist/geyser.html": {
-   "bytes": 1659167,
-   "sha256": "f095461a40027e3ded690b552b98507adaf9d120fd99a841a28a95dfd54133f4"
+   "bytes": 1662398,
+   "sha256": "ae557a141260d1a5d5248923f347cd42fb0eac2845feae8db5808c5e8d0c8e81"
   },
   "biomes/godshearth/dist/godshearth.html": {
    "bytes": 1700264,
@@ -549,56 +549,56 @@
    "sha256": "6f8f19a3bca6c8b3a33fdf011b4c4d1e47cab6e7deb9779cc3ed2b04bbbd8482"
   },
   "biomes/hyperjungle/dist/hyperjungle-lake.html": {
-   "bytes": 6082719,
-   "sha256": "89fac8e6399ae6a9ab05612776a2e91f14af696118a70a5c2556b05fc1589316"
+   "bytes": 6085950,
+   "sha256": "a3abc7b72079100fdc94ffed679f361a91c9f12740efe1afb7b7c609d6c9fb7a"
   },
   "biomes/hyperjungle/dist/hyperjungle-north.html": {
-   "bytes": 6378679,
-   "sha256": "7bb54153f254883294e8041cc74e593143eab9fe85aa7498bb5ede66c82a8ee1"
+   "bytes": 6381910,
+   "sha256": "864e38304cc9b2c406a889a86f337b8ffb3438069c1d04a0c52d8ade5284386a"
   },
   "biomes/hyperjungle/dist/hyperjungle-savage.html": {
-   "bytes": 6108449,
-   "sha256": "b7d11fe9f3ecd1384479efcfa8a7f02cec810cf244c3c38f6442d61b50d74b30"
+   "bytes": 6111680,
+   "sha256": "207db7e829e69e5d51b90eff08eb5eed93a3afddc4292eab644a356112a9d484"
   },
   "biomes/hyperjungle/dist/hyperjungle-savanna.html": {
-   "bytes": 6813744,
-   "sha256": "5a9bc2a6094b4adf56ece851be164d25de76f7c623789cf50df1c94c4cb76328"
+   "bytes": 6816975,
+   "sha256": "efe5dd14570bdf7382eff10d4c609c96dcbbbb17c567ea72739649d47a8eb365"
   },
   "biomes/hyperjungle/dist/hyperjungle.html": {
-   "bytes": 5515896,
-   "sha256": "6baafcdfd3e2bde693bf80189e8dde480986a5616226d25ddfb01b4822ef9201"
+   "bytes": 5519127,
+   "sha256": "59198857c12b855c31693ad82b92c9b3675da33ec9952cea6fad6956222dfd19"
   },
   "biomes/k-guilin/dist/k-guilin.html": {
    "bytes": 1684708,
    "sha256": "540457e12c74ae1138531609e7ee3bb6529bf12b0772097a3157bfad464258b5"
   },
   "biomes/korona/dist/korona-basin.html": {
-   "bytes": 1859879,
-   "sha256": "244a1938604db02c9dada199fba6872ea3fd69a7f733df59de34665d9e410d2d"
+   "bytes": 1863110,
+   "sha256": "83969b4c9f704793570f5c4ff215e3f168a0a8281a463d7e7f1f7b556d5b7f54"
   },
   "biomes/korona/dist/korona-gorge.html": {
-   "bytes": 1877490,
-   "sha256": "f1a6c9d96bc3d1b7716916a18c2d8b2f2d714a6b876bf571b61ce451d18ac71e"
+   "bytes": 1880721,
+   "sha256": "553923ff436def6ddeeb578235beae5900873ec02a8fbc3ba822406e7d4e0bf5"
   },
   "biomes/korona/dist/korona-hoar.html": {
-   "bytes": 1850176,
-   "sha256": "441e5e14e33fe1334aba457ab88e75d264dcaa33cf79199101a1869052e0fcc0"
+   "bytes": 1853407,
+   "sha256": "82f886cc928325eb7debb41d29768092fa97c15a82c02607237757a6bae90297"
   },
   "biomes/korona/dist/korona-hollow.html": {
-   "bytes": 1731546,
-   "sha256": "15d964a70d29a47558b04b1b700858347296adc0fae39af8c09cea2617d8c67d"
+   "bytes": 1734777,
+   "sha256": "cab820fdf6fa1346b3e65c9a9cdacad67f18756805f7cf38b99887a656e27b9c"
   },
   "biomes/korona/dist/korona-silkhead.html": {
-   "bytes": 1934857,
-   "sha256": "6c1895d063dcc32b2732d5df0150bff4655dc9dbd45389513693f0994c18d9bb"
+   "bytes": 1938088,
+   "sha256": "dead73db8f4c96e2ca9bd53566310131c3aadf13c80a070026ce7b7c0a6aeee9"
   },
   "biomes/korona/dist/korona-trench.html": {
-   "bytes": 2078846,
-   "sha256": "6fa924930e82a9389320128e61dbf29211f55e6dfa7674a5eb78748a6861d9cb"
+   "bytes": 2082077,
+   "sha256": "8b8adb6395b662da5ca6e798c362f2f69fde9e1a7735739e8a109224e903d1cf"
   },
   "biomes/korona/dist/korona.html": {
-   "bytes": 1734562,
-   "sha256": "a524cec6fcb5d52294cd1abe22ad063ad8d3bd1d34f079c04fca9f028af869b8"
+   "bytes": 1737793,
+   "sha256": "e6122f705766e5df12d17d1ca1ea1581a7f03abda0fe5ff37263368073843331"
   },
   "biomes/labyrinth/dist/labyrinth-mesas.html": {
    "bytes": 2187796,
@@ -649,8 +649,8 @@
    "sha256": "c5f7caf867f3b98144f568e616cd8ce539e3e3d4f1b20428d3b2c792b63091bc"
   },
   "biomes/loom-chasms/dist/loom-chasms-cradle.html": {
-   "bytes": 5379041,
-   "sha256": "bcd70a52376aaa3b21ed9a2f3b5c938db618008a5e4349945161c98cbf930753"
+   "bytes": 5379670,
+   "sha256": "8b3a6e14c1c1c6445e641999979c2c2ccbd1d82349122d5fbffa9e1a7f4a9b1d"
   },
   "biomes/loom-chasms/dist/loom-chasms-monocline.html": {
    "bytes": 4242403,
@@ -665,32 +665,32 @@
    "sha256": "aea1360680eff3c9b4193dc9bc4e47292b9e60365e6a8a70bc0fc66240e0f4fc"
   },
   "biomes/matronscoast/dist/matronscoast-browsewood.html": {
-   "bytes": 2037058,
-   "sha256": "c45a084130eecab62ab4e21e528c9664c04bc3aef39a4ea7933d1dd65e6d3a87"
+   "bytes": 2037687,
+   "sha256": "51d016ad9d71d532e7945dfeb4a38c4f6075e0acc1017d614ebf764f1e746c33"
   },
   "biomes/matronscoast/dist/matronscoast-cloudslope.html": {
-   "bytes": 2037122,
-   "sha256": "199e0e9bd422c1e9f1452dd438515a9f32e3f6f36749d8d5fbbfd576b3b89f8a"
+   "bytes": 2037751,
+   "sha256": "81d797a57f57223c9c2c99a75ecb8eb453ab5765ba9548a785b844515b15810e"
   },
   "biomes/matronscoast/dist/matronscoast-kelpfront.html": {
-   "bytes": 2036961,
-   "sha256": "bf384f1b572ce6d8ca8674cfa37ba8ccdce8ea34351142d054866acdfdee4ec9"
+   "bytes": 2037590,
+   "sha256": "56b50fc5d2669eb10d0b06dd87c210758c03e8fbdd325857f9669b43a002a380"
   },
   "biomes/matronscoast/dist/matronscoast.html": {
-   "bytes": 2036981,
-   "sha256": "8ebee312247cfeb76fa9ea23a64f572a2532db77bc2edde08ad1079d8c1a7bd6"
+   "bytes": 2037610,
+   "sha256": "8033c0715546f618c96e82a75e1491c86d464c0ac270b3c4d4037972ada6eedd"
   },
   "biomes/necanyons/dist/necanyons-benches.html": {
-   "bytes": 1838875,
-   "sha256": "0f8fbf0b0051ed6143060d8eca123b98a30e8ce99017318a4dba71f9e427317d"
+   "bytes": 1842106,
+   "sha256": "699079fab778b4893d999f2cf78e08dbd7de635e065c0df92c32e1a40e9ab6da"
   },
   "biomes/necanyons/dist/necanyons-savanna.html": {
-   "bytes": 1841885,
-   "sha256": "cfe0e3e92231335ce7ce2bfdacd1145c4fdcc94f817dbd81f71631a910043899"
+   "bytes": 1845116,
+   "sha256": "63751905d20b00d93a1b3ce0d12fe044e91ee2b4158bb7bccde05e36d8ded7d6"
   },
   "biomes/necanyons/dist/necanyons.html": {
-   "bytes": 1838234,
-   "sha256": "7a12d898d112e76af3baa53a3cec20e9d780685447538f89cc92ef90facfe41e"
+   "bytes": 1841465,
+   "sha256": "d2920956f0ff40bc45070e203f79a198577937443fc21cdb3b43d9c9ec2ef478"
   },
   "biomes/neouterwall/dist/neouterwall-badlands.html": {
    "bytes": 1805648,
@@ -765,16 +765,16 @@
    "sha256": "f5eed3351774e63f65b41b61ab991045ed9f083cce3d3f7c044670d8ac6b2b3a"
   },
   "biomes/nwouterwall/dist/nwouterwall-taiga.html": {
-   "bytes": 1564928,
-   "sha256": "1b572e67f274fa55365c85be1e755482a341585b10dced2a1516c254a510bbf6"
+   "bytes": 1565557,
+   "sha256": "57f2020db96ad0b94171b1980426ad9dace8d14184b4d155fdbe224aaf6acd06"
   },
   "biomes/nwouterwall/dist/nwouterwall-yeti.html": {
-   "bytes": 1881616,
-   "sha256": "7bddeea881596ca89aa2632fe656e0bfb7e250813168383bc2891237fb675176"
+   "bytes": 1882245,
+   "sha256": "9c6a232fd8bb9b244f22735376b75d6c285d69ecbf97ceed1005f99df63bf956"
   },
   "biomes/nwouterwall/dist/nwouterwall.html": {
-   "bytes": 1569792,
-   "sha256": "0b62ee3a01e6f55189d1788b7286cb043f61bdb1d6c78e8d33f27d3b1bcaae61"
+   "bytes": 1570421,
+   "sha256": "3f1ce135d08c4d528d6a2c021e7231e54b2f05b27966dfb50336d1998c072a5a"
   },
   "biomes/oidong/dist/oidong-hearths.html": {
    "bytes": 1780529,
@@ -833,24 +833,24 @@
    "sha256": "1b1615aacfc66632c34a405f843b37d8de07264afb899946680a27afe064de25"
   },
   "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": {
-   "bytes": 2044091,
-   "sha256": "28eb247c7efbb34ff9d8f626d249ca363f9ba5c050b44799f51ad5d9a5e53a08"
+   "bytes": 2044720,
+   "sha256": "4cf6e9b51021546adf43b918e497bd2c3e4a905f256461037d36c3df2b69ef6c"
   },
   "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": {
-   "bytes": 2044071,
-   "sha256": "b718bba33e62d0d19506d88475f48ea9796b3584908d28131fc8c0dc702bdbae"
+   "bytes": 2044700,
+   "sha256": "1e1088391a570cd89b514ef7ac7e0a17185d62a9621b7935d098f8818411ed6d"
   },
   "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": {
-   "bytes": 2044060,
-   "sha256": "4e0e73f70aa9dccf985c7269f52f180a03ccf517734521188e3744d996b30a1d"
+   "bytes": 2044689,
+   "sha256": "d29a5b47252f83bfce02c97e7d544475a44c517ba31c9de272b7174fa0636061"
   },
   "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": {
-   "bytes": 2044048,
-   "sha256": "e41936d8dc19423c030704386a87aeac7b44e6ed7535f62b6daf515d077101e4"
+   "bytes": 2044677,
+   "sha256": "239abed359f9f98fe33fa996cdee6d699ee0dfe3ecfb7847ebf5c850fe0a8246"
   },
   "biomes/ricochetpeaks/dist/ricochetpeaks.html": {
-   "bytes": 2044097,
-   "sha256": "7c6322e983c434f6d9c1fe0d1ed317ac32516b51e59c769ae06d60f1e4d8da62"
+   "bytes": 2044726,
+   "sha256": "87cd50489783f7ef558b8ccf118e9d41d933ce9c7921580bc6d9bb28028ed63c"
   },
   "biomes/rift/dist/rift-highland.html": {
    "bytes": 5126913,
@@ -913,16 +913,16 @@
    "sha256": "125dadb07f27629610b8216c99e0ed070fabf56a412fea232859522a85546800"
   },
   "biomes/ringisles/dist/ringisles-high.html": {
-   "bytes": 3726397,
-   "sha256": "a9d108dd695d3c19affc461749537b39440c20826ad50d0f9120134a8011f8e6"
+   "bytes": 3728828,
+   "sha256": "9891748ff7e2597fbc6bc081f544c64837e3d7236b2728672436f105fd31e56a"
   },
   "biomes/ringisles/dist/ringisles-lagoon.html": {
-   "bytes": 3701487,
-   "sha256": "5bd06d9590e5b6ecd2217241c1d56e5cb5787dd007e675cf5b04c972703d6f4e"
+   "bytes": 3703918,
+   "sha256": "623b9fdf427c845cfaa66113206ca99b13363c724607617889186171085c1936"
   },
   "biomes/ringisles/dist/ringisles.html": {
-   "bytes": 3699633,
-   "sha256": "586718181fb04e1e7b3a6b31aafe1ed39fab7ec4b963401c6d9c76cfbce86b13"
+   "bytes": 3702064,
+   "sha256": "df1b86e40998e76bcf2af9dfe3e7743f039e300025dc94b76fb4c1ae76f8746d"
   },
   "biomes/scablands/dist/coulee.html": {
    "bytes": 7562548,
@@ -1013,16 +1013,16 @@
    "sha256": "cbad20adf4d96ba5dc1acfc2cd5656e69c5536b2589c5cb9a5af203f61082f9a"
   },
   "biomes/siphon-pits/dist/siphon-pits-polynya.html": {
-   "bytes": 3619144,
-   "sha256": "464ddf53f7b6e6d3b6e33e13b1dbca87981aec76a4e85c6f16aad9049b7dd2ee"
+   "bytes": 3619773,
+   "sha256": "dde19c4a56b1bc788499c2a4ed3d50e54851590d4648b9f3707fae10487f1ab3"
   },
   "biomes/siphon-pits/dist/siphon-pits-scarp.html": {
    "bytes": 2966739,
    "sha256": "0096ca448abcf55647a8621499aaf50c76cde7219f46fde7f703608766a13ca9"
   },
   "biomes/siphon-pits/dist/siphon-pits-terraces.html": {
-   "bytes": 3573131,
-   "sha256": "be6e867a03af3e585043e9865bc1f04b49e106cd85ba9ec1d325f3d9130a39c1"
+   "bytes": 3573760,
+   "sha256": "7166fff76f4e2ffaa3772b755cc35ebfaeb00b427c50d1b6b61524c5b8cd095b"
   },
   "biomes/siphon-pits/dist/siphon-pits.html": {
    "bytes": 4262145,
@@ -1069,24 +1069,24 @@
    "sha256": "0abeb4260627aba5da2a0fe94ef694c4a62b4b87e05f0786b612b72acbee4dcd"
   },
   "biomes/springhollows/dist/springhollows-fenestre.html": {
-   "bytes": 1910957,
-   "sha256": "1142d25f90464375bdfba07b2476bf06b800f93473aa6264f9a031d308c2e2b3"
+   "bytes": 1911586,
+   "sha256": "6a9738106c5be68fdda3bce3dae68bde4e87fce0aea92aaae023803807e98080"
   },
   "biomes/springhollows/dist/springhollows-glade.html": {
-   "bytes": 1910923,
-   "sha256": "f50bfe2fac130c02b7166c5a4b1afd7f81ebb0842611227c90d6a16bf95eed71"
+   "bytes": 1911552,
+   "sha256": "b62fd81f597bd012c0a95844476e80e5f614df46641512c06dad9c62c62dc670"
   },
   "biomes/springhollows/dist/springhollows-porphyryrelict.html": {
-   "bytes": 1910984,
-   "sha256": "f5fc66a9248bd2123655c1299ca83c072b5bc169eb1255ad1c48209719333181"
+   "bytes": 1911613,
+   "sha256": "e298c1afe0da2417206f9011cb3da0e27f241b048815237a7a7a56a28075cc64"
   },
   "biomes/springhollows/dist/springhollows-shutin.html": {
-   "bytes": 1910902,
-   "sha256": "839e78b9f74b4c84d2132c27a06a16fd332dd328ce92e2633d1199d909448127"
+   "bytes": 1911531,
+   "sha256": "8e032da201f54ad7db5c2fcc10144f0008fa89d5717042113ad73284f7c0adea"
   },
   "biomes/springhollows/dist/springhollows.html": {
-   "bytes": 1910856,
-   "sha256": "02fe754de66a96cde442fd946d8c870c89f71d914e52a6ad9e76817a7a662fe8"
+   "bytes": 1911485,
+   "sha256": "3e55a1d927f059a8148405df73efc2aa848c4a37fba8e3109f1e028fb4bb307c"
   },
   "biomes/swbay/dist/swbay-skarn.html": {
    "bytes": 6184061,
@@ -1141,20 +1141,20 @@
    "sha256": "b88a1c5e716b4188cafa4acaa3c41d83dda54751002fe77b8ab3abfc39b35c90"
   },
   "biomes/swouterwall/dist/swouterwall-breathvale.html": {
-   "bytes": 2002668,
-   "sha256": "fb389ac5ada89d5cb856ac2f6e51c294db010a2e16a36e0431275fe44adb662e"
+   "bytes": 2003297,
+   "sha256": "8a9a19ff1ad52f13910abe1aca3a45d805f78d6f492e8e25644c5553d720c159"
   },
   "biomes/swouterwall/dist/swouterwall-morainetarn.html": {
-   "bytes": 2002842,
-   "sha256": "c425c587499fd93cb1e2f244935cae482cad6cc3707f9242854396a2123817de"
+   "bytes": 2003471,
+   "sha256": "1ba53da05aba6dc42ed407c23af36bf1a7502785887068b45cd76c514590f97b"
   },
   "biomes/swouterwall/dist/swouterwall-trigemini.html": {
-   "bytes": 2002661,
-   "sha256": "64c5f313dcb6ce5a114abbffc942aad5b59fdccb5affb11d9646e1c280f88934"
+   "bytes": 2003290,
+   "sha256": "cae2fa45a9b7d4bfe670179372eefc8c9d9abd8be51ca976293f90d8bf3e80e1"
   },
   "biomes/swouterwall/dist/swouterwall.html": {
-   "bytes": 2002747,
-   "sha256": "9a2123c605e19c664847bdf1fce8f57eb111267fbaeef6e299616bb8d7f06b55"
+   "bytes": 2003376,
+   "sha256": "84d84893429957e3d7c32a88bb3b648495db83d129ba0582a9afd09e00f977e9"
   },
   "biomes/thedome/dist/thedome-cleft.html": {
    "bytes": 2039034,
@@ -1197,8 +1197,8 @@
    "sha256": "5b510fc7d1999b09f37c7a1b46284c96e150cc964f60b220129a7e8a8bb3543c"
   },
   "biomes/throne/dist/throne-frontier.html": {
-   "bytes": 1592165,
-   "sha256": "df7da2759dda2b7d0f90c129d0c51eb1c2ef2b07c8729e4e95b539ffe40c42f9"
+   "bytes": 1595396,
+   "sha256": "567e444432bf41612abb5c4bb4e5b08804620c3133f5c6ae63a7b007a159a954"
   },
   "biomes/throne/dist/throne-glacier.html": {
    "bytes": 1508217,
@@ -1209,8 +1209,8 @@
    "sha256": "1060365eb22c8af1c6635f670a43bd98cff1c567933360234f2f0fcaf7738fd1"
   },
   "biomes/throne/dist/throne-kipuka.html": {
-   "bytes": 1992411,
-   "sha256": "c22526ee45af356c49d5604ed28588d6154544825288448f99e056a0700f1d76"
+   "bytes": 1995642,
+   "sha256": "0a58e15f3afa6a088c5e5d991178b208f8b02fe393b86015012199f540a32abf"
   },
   "biomes/throne/dist/throne-penitentes.html": {
    "bytes": 1199837,
@@ -1273,24 +1273,24 @@
    "sha256": "2754eb28bc98fc92d13e3a01802da29bef421d288ee7c2331b37fd84ca30233c"
   },
   "biomes/veiledmountains/dist/veiledmountains-gorge.html": {
-   "bytes": 1971670,
-   "sha256": "db469df44c3fd4d9b2f064c2cfc87a011c6e3a4ed26130d8924677253e1fff09"
+   "bytes": 1972299,
+   "sha256": "bf746f18c3c892b274ea9e3edf17dba0b096b2f43beae8ae5623f8eb7d7480f6"
   },
   "biomes/veiledmountains/dist/veiledmountains-kanopi.html": {
-   "bytes": 1971658,
-   "sha256": "e3abb208d6dbfe178ef8c314321321f6f2c188c17b8a1594b568f97e653cfdc8"
+   "bytes": 1972287,
+   "sha256": "5a8b3cda607d0a9452a60cc72248f002d10fda7396df9fbf866fcbb41aaed3b6"
   },
   "biomes/veiledmountains/dist/veiledmountains-southvale.html": {
-   "bytes": 1971750,
-   "sha256": "94e11c764c33750d4f94bb63200ecf8b0dc6fa4f26d5bdc151680f93dd026975"
+   "bytes": 1972379,
+   "sha256": "ded15b888eaa36589b5d9c4ee8992b7fdc86342513bbfe112ecf001f51a6de5f"
   },
   "biomes/veiledmountains/dist/veiledmountains-veilpass.html": {
-   "bytes": 1971671,
-   "sha256": "1e3a4b08b8bc74b191f6ae2dc353033f15083831d5019d85b08db60ecc246c25"
+   "bytes": 1972300,
+   "sha256": "7ec0d09254c6e3848ce175bf9a8252043aa4fd14c0378dce8be77d7101ca5efe"
   },
   "biomes/veiledmountains/dist/veiledmountains.html": {
-   "bytes": 1971679,
-   "sha256": "2c0ea8dc58820cd4084b037ddb71c447db537a5132310cd93cd1c61be8abfa71"
+   "bytes": 1972308,
+   "sha256": "ddcc8892f623337692676108a2b03c86e43fb49d4618ed84d2750cc26e502c1f"
   },
   "biomes/wouterwall/dist/wouterwall-edge.html": {
    "bytes": 1881464,
@@ -1305,8 +1305,8 @@
    "sha256": "719bd399429d8541f58d6d8f4daafcf51871b22f2ed731fcc0d2fab8577fb0e2"
   },
   "biomes/wouterwall/dist/wouterwall.html": {
-   "bytes": 1941745,
-   "sha256": "86b6be891a10b4d1dae21375bf141996592b5f0a903788701a738bd81a6f0a69"
+   "bytes": 1942374,
+   "sha256": "d250bb3270cfad1893f958ec59929f23ca49f77e089970947e4aa6ae74f06ea3"
   },
   "biomes/xanadu/dist/xanadu-cloud.html": {
    "bytes": 7939760,
@@ -1337,8 +1337,8 @@
    "sha256": "82687871371acd6337cc5f58638c6712551e3c6f11222ddca9bb8322649143b3"
   },
   "kits/ancients-interiors/dist/ancients-interiors.html": {
-   "bytes": 432945,
-   "sha256": "889dc874f8887fd43ef9fb2b19e6892b00253f9ceabf82acf56b4c3af15b3fba"
+   "bytes": 433305,
+   "sha256": "08fd7960655f1a22aaf69554e5f75cf58c48d6e91e3a2c17eab5aa2f1c5a77e0"
   },
   "kits/ancients/dist/alt-civic.html": {
    "bytes": 396547,
@@ -1533,8 +1533,8 @@
    "sha256": "86e56045dba8eb9018a7873ac7e62145bdd9ec13025754567fa04b08493a9d74"
   },
   "kits/ancients/dist/strongbow-today.html": {
-   "bytes": 2299346,
-   "sha256": "bec2e674060e360841efa35518d8bad3a3ffb64b812a9470d285054f1fd8cd63"
+   "bytes": 2306322,
+   "sha256": "fe1f17df8765a577f24adbca1798111bb1ec797d1882997ba9927f8b165305a6"
   },
   "kits/ancients/dist/strongbow.html": {
    "bytes": 877693,
@@ -1545,8 +1545,8 @@
    "sha256": "544f63d9a4f57ef74785c8b57bb5b7ca9c601d59d08cac9bf14d5daf7b4bdeb5"
   },
   "kits/ancients/dist/theodiga-today.html": {
-   "bytes": 4162190,
-   "sha256": "934144868255a2293e7188288bf285dac181bb1fcf993ef88595e9c6ece67cb2"
+   "bytes": 4169166,
+   "sha256": "d39fa3b06e62159825bcdf4f966216a8277489d2f2c13b0e9b41f48604f9df7c"
   },
   "kits/ancients/dist/theodiga.html": {
    "bytes": 588704,
@@ -1589,52 +1589,64 @@
    "sha256": "33c9f461d651dbc70dbb68d825fb3e9dcf1ca4840341c0d1477efd57e68d9545"
   },
   "kits/cascade/dist/cascade.html": {
-   "bytes": 5491469,
-   "sha256": "14928b31f41d03332950bdb04e010b9cddf7daf385d4f10851733bd325b1dba6"
+   "bytes": 5492098,
+   "sha256": "7e0c3f5728a21c1051f3a0e3c44193228ecb708f47de88f1362499645b22d17f"
   },
   "kits/catalog/dist/catalog.html": {
-   "bytes": 9636750,
-   "sha256": "97eacf1306eaa1a2c5e06b6d2e399f38547403e4192c3c38422206995580ffd4"
+   "bytes": 9716676,
+   "sha256": "dcdf62e15ba5b789e897017b1e0eb2751a72243db13fe4d4488f88d16e8be898"
+  },
+  "kits/chichani/dist/chichani.html": {
+   "bytes": 2072640,
+   "sha256": "750d81c670b1e66abaaec30533fc3baeeb40e55a723401327ff51e8887aee448"
   },
   "kits/construction/dist/construction.html": {
-   "bytes": 2510341,
-   "sha256": "eba2aeff3b354ce048ba7d693a154942daf787641ad5a5d445f8622e03c466c1"
+   "bytes": 2551552,
+   "sha256": "a501849dc6f890b1bfbdd100ffdbe75a07a4e1ceb954416f5c86c08f325baf79"
   },
   "kits/coyote/dist/coyote.html": {
    "bytes": 1533157,
    "sha256": "7ef5aef5619dbe85cd409d217e41a8340b5ace76a65be0457ff1e4279f3aade8"
   },
   "kits/crops/dist/crops.html": {
-   "bytes": 2595899,
-   "sha256": "bf7f6f45907685f310bbaeca406bf437766422b83bb706a697ef7d7b8654869e"
+   "bytes": 2596528,
+   "sha256": "84c5a37968d4be97f73da49e42fcd92959cb09be287157021f19c24ed2ff451d"
+  },
+  "kits/dasri/dist/dasri-modular.html": {
+   "bytes": 1390117,
+   "sha256": "3744de55ca7a2574061b1ff97ffcc03e97613871782f615177c0a75da4c78993"
   },
   "kits/dasri/dist/dasri.html": {
-   "bytes": 1248054,
-   "sha256": "b65b577a450ed8dd50b55636cb164940eaef28b6db6ed211e175e39e764f5665"
+   "bytes": 1248131,
+   "sha256": "fb21805ec52ac7602bdd57cd561d388ec382cc4f577d4fd43f29b0fb7dc6d8dc"
   },
   "kits/desert-nomads/dist/desert-nomads.html": {
    "bytes": 2106801,
    "sha256": "91e03c1d2fa7393c4ba7801a56ea68f0d40c4d650e43a8ae7328f453e165ec4a"
+  },
+  "kits/dilihan/dist/dilihan-modular.html": {
+   "bytes": 1959080,
+   "sha256": "08c5fec55fac9f109ccd2c2b4f8f1e02e29974d0844102567db13ac9c4c50579"
   },
   "kits/dilihan/dist/dilihan.html": {
    "bytes": 989760,
    "sha256": "38e0e7cc421464a2846369e736985c3792806394e52341126618ddb4851fe518"
   },
   "kits/dzagh-vardzi/dist/dzagh-vardzi-village.html": {
-   "bytes": 1844140,
-   "sha256": "422a9b7d1d3c3154218a6cacf9d75d7a3088120f7bf2ed835d4faa70d18b91b2"
+   "bytes": 1878375,
+   "sha256": "4a26a7e7287b5811b8c881be7e9c4a66f149e5a81441b2b33d59a6c41b1fbcce"
   },
   "kits/dzagh-vardzi/dist/dzagh-vardzi.html": {
-   "bytes": 1826562,
-   "sha256": "c6c0a2002570076805563b0615ea8a349b87308e8bfe3fcf372c1f8dc768e8af"
+   "bytes": 1860797,
+   "sha256": "524d0be2360d05daf1823442bd69020e5e9e42c0b2f28bae87d714bef5bb7d30"
   },
   "kits/eastern-abyssal/dist/eastern-abyssal.html": {
    "bytes": 1990216,
    "sha256": "5214f34f6cbec6ef4e06e74947c1cc6d8433b8beeeded2fe25684552d769958b"
   },
   "kits/eternian/dist/eternian.html": {
-   "bytes": 1768712,
-   "sha256": "1e529c424cc4dd692c291a76f7a823a69dbc9783a699be01a8e87af30d06e12d"
+   "bytes": 1774053,
+   "sha256": "529fe35ebcbd105c578c491f2d68417980c03c2460687a4f8af410ade521ebe2"
   },
   "kits/extraplanar/dist/extraplanar.html": {
    "bytes": 958270,
@@ -1645,40 +1657,52 @@
    "sha256": "7343d2b152ef9976e558e1022caa949b018f74fa3ce9ecf3de667fb80b7a4ad8"
   },
   "kits/hayrant/dist/hayrant.html": {
-   "bytes": 1734849,
-   "sha256": "cf52541b45a0cafc49bb21c2898b9d18a33e2ca2c5ac9e65d97aa0403e2bff39"
+   "bytes": 1769084,
+   "sha256": "defc8f391db21ec6f25a569c62d2e30e50b4aad25d988958c2b7b3ad0218263e"
   },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2337506,
    "sha256": "82f85030fef43baa5b3b5a4f757175cc2bb3316dbb6ddf4921c2fdd3296c64d1"
   },
   "kits/hueru-kuran/dist/hueru-kuran.html": {
-   "bytes": 1328391,
-   "sha256": "0273b4b2aa10b9786a2274876821324a761f069ea1dc0c1dfa99a55085809260"
+   "bytes": 1362626,
+   "sha256": "a61a5db495599a66a64d0a6c00ecd90e47555b905e981eae6c4d17f9ed0d43b7"
   },
   "kits/hush-kin/dist/hush-kin.html": {
-   "bytes": 1438516,
-   "sha256": "25c209e4b2e7eba81ca50ea245779c3f0ce6158705a7579fc83759621887d78b"
+   "bytes": 1472751,
+   "sha256": "24db0eee1d224fe7589e711d1d4edd3cc059dff91118d99e4d26bd59cc6c3037"
   },
   "kits/interiors/dist/interiors-sets.html": {
-   "bytes": 1738222,
-   "sha256": "8f3f64c8cba9a6a8eac769d9be2a3cb19655be77155812976fd4ee1d8bea4076"
+   "bytes": 1742796,
+   "sha256": "5151cf8a87ec2c1c55793aa8a55633ab99a3b9ee0f44533ee0fb719667b7f528"
   },
   "kits/interiors/dist/interiors-walk.html": {
-   "bytes": 12930537,
-   "sha256": "64123001ee58dff78e910f8b7f1698c3ad8047efc5f31b54b2a6401c52138bac"
+   "bytes": 13004366,
+   "sha256": "1a44b1eadf452526d12b7864ddbf32d8d935a8ae737003c9b0954c33fc75a01e"
   },
   "kits/interiors/dist/interiors.html": {
-   "bytes": 369284,
-   "sha256": "cf03f205594c2315409f4418bc2b2ab0fe465063c7d59b7a6869f5c8ad089403"
+   "bytes": 369563,
+   "sha256": "3b87258708cfb5c1ab2b3e49affe69683fa633ee1c7ea1bd566b26fc935580f0"
   },
   "kits/islanders/dist/islanders.html": {
-   "bytes": 1941132,
-   "sha256": "1bb67a1ff5a2654c6e122a039ad80c25642df7bb55b07d9580e72010138d1f54"
+   "bytes": 1975367,
+   "sha256": "a6c6af28d06286a9e9d651405d5406bb048e6ee042da02e9cd1a4fc2c4712a78"
+  },
+  "kits/iziz-ancient/dist/iziz-ancient.html": {
+   "bytes": 2653873,
+   "sha256": "4f8909a7fb1cadb1e6ba78391f8b71cbbb867f1a5551a1c226f6828c9ad98fc6"
+  },
+  "kits/iziz-vernacular/dist/iziz-vernacular-modular.html": {
+   "bytes": 1866864,
+   "sha256": "00c775d7e1625e0a1d89d6deff2c54595bf0bbbe04ca354f0ecd7fa65a41e0ec"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular.html": {
    "bytes": 859645,
    "sha256": "5784d7d80c24ffc01afa880252c43d6b1c1c562f8cc68eddabb02b59b862615c"
+  },
+  "kits/kimr/dist/kimr-modular.html": {
+   "bytes": 3356553,
+   "sha256": "68211ac0bea7e62998902314f805e03be902db4efa3774c63420afd4a44e7d38"
   },
   "kits/kimr/dist/kimr.html": {
    "bytes": 879678,
@@ -1692,6 +1716,10 @@
    "bytes": 1451973,
    "sha256": "0d1cd29678c0bbe356b3c24b667082c22a54ca464fa94279e610f7d5109793bf"
   },
+  "kits/lizardmen/dist/lizardmen-modular.html": {
+   "bytes": 2439793,
+   "sha256": "5850802fe3b3ee02369179599c2e7130cb36e49229198979a7db2f8e4c7d0298"
+  },
   "kits/lizardmen/dist/lizardmen.html": {
    "bytes": 2064547,
    "sha256": "4671e6032633097bd9cf476b2934273dfe9d4762b101a036ca77d79d40ac24d3"
@@ -1701,12 +1729,12 @@
    "sha256": "c3eaff53ef4d932b68ba26cc043de697c93cfd9ee2cc7be924d4f4a5b5c9d8d0"
   },
   "kits/marr/dist/marr-kit.html": {
-   "bytes": 2822164,
-   "sha256": "6436cd5079aee17f8fb95828b3ec651159e2067c0222b7e349dc4b6532a84e31"
+   "bytes": 2935678,
+   "sha256": "388781cf597537768396d37ec921749f8fe1ba2d3200447d4ae5c56456e81d24"
   },
   "kits/marr/dist/marr.html": {
-   "bytes": 6804159,
-   "sha256": "7de88d3c713d31c04cb44367565fee3f0c031f723f62715e07de492a423220d0"
+   "bytes": 6919559,
+   "sha256": "f8f69ec19846b44f2fac909af1d442deaa89a42f4add0e670d11e9c4fc7fd825"
   },
   "kits/mechs/dist/mechs.html": {
    "bytes": 1865275,
@@ -1725,8 +1753,8 @@
    "sha256": "b7edb284760257fc9f42ba1a832c5e166367e48e15a2212934b7fe1b7813b8d4"
   },
   "kits/painted-men/dist/painted-men.html": {
-   "bytes": 1460964,
-   "sha256": "127efdaec5ef265d13dc5dee0fa1907afe8daabd4f75b8c031fa54a54fceff8b"
+   "bytes": 1495199,
+   "sha256": "26ba1b0e1aab5cb27477128089d74d397fb8dc3e6e65b79f15f4b8781557ec37"
   },
   "kits/port/dist/cgBox.html": {
    "bytes": 1049005,
@@ -1865,20 +1893,24 @@
    "sha256": "e9a214ab1627ef8a13d306831bc6db5d8c9355ae5695c3dca4e95add44474a43"
   },
   "kits/pylon/dist/pylon.html": {
-   "bytes": 3346329,
-   "sha256": "32b99b8f4f9d291bd1a6d7043084a8df76aa170db937a572625a572ffe0dd230"
+   "bytes": 3454175,
+   "sha256": "2765ea74a763d859e638b97f2bf0f1683539fc104f6ba714042c909d3ca2b201"
   },
   "kits/qiblai/dist/qiblai.html": {
-   "bytes": 5118427,
-   "sha256": "e2cc7cceb34060137864ac1b2735fdcea6d9ba9fd598893d954fff1a721fbbee"
+   "bytes": 5125403,
+   "sha256": "90ba11aa30fe9ca2ec9db7ca33eedae4d36aa11f8dcbd88958db45493803f69a"
   },
   "kits/resources/dist/resources.html": {
-   "bytes": 6888039,
-   "sha256": "034cde93cbbae7b7227188b060952d314544c687ca729eb1f9f753945eef7075"
+   "bytes": 6951184,
+   "sha256": "6a62760ae9eb2c6b855f235c1d219b4609bffea95df66335d5ffe550944559ce"
   },
   "kits/ria/dist/ria.html": {
    "bytes": 1529641,
    "sha256": "f1c8788661e61a887b706a1b943deebdeb676b34e6f5feeba26a0720838a588a"
+  },
+  "kits/ringsea-pirates/dist/ringsea-pirates.html": {
+   "bytes": 2105689,
+   "sha256": "1a59dfb3995d901b0f085516cd1478340aa26854990dff2d14d5fc984c46bdf4"
   },
   "kits/ringsea/dist/ringsea.html": {
    "bytes": 9701732,
@@ -1888,17 +1920,25 @@
    "bytes": 1742427,
    "sha256": "ea5007cde8cb34a46b526bd2a7450817cb5df1976887a80fbf8472c309dff148"
   },
+  "kits/shell/dist/shell.html": {
+   "bytes": 2770413,
+   "sha256": "dabaf39fa5eb69f9d54db2d4846b433d2a78d95ab4cb5d11e4f5925af3f2b8ea"
+  },
   "kits/shore-kin/dist/shore-kin.html": {
    "bytes": 1261416,
    "sha256": "fb38a3fdd495b6ea9a7452d7087a27925375f9a41cba4d015d3fe46fdccf3ff3"
   },
+  "kits/shumari/dist/shumari-modular.html": {
+   "bytes": 2294135,
+   "sha256": "f5437258df93e1a1b66651d539fc1cd9f30e4df1652c1e262ec79be6c33753e9"
+  },
   "kits/shumari/dist/shumari.html": {
-   "bytes": 2186992,
-   "sha256": "b37e063167578308cd37312f66aa2986355c9dd040bdaf132e3574932f060034"
+   "bytes": 2187069,
+   "sha256": "81e2b7511b589c0851638375194e69b8772e3eeb1fa832897ea8e4ae5fd86651"
   },
   "kits/spider-lake/dist/spider-lake.html": {
-   "bytes": 1295497,
-   "sha256": "c89079bb94d049078c6e88c8aa95e06a3e5a6108f1e6cfbae12f3fe3f0dfc51e"
+   "bytes": 1329732,
+   "sha256": "2847d0b0b049d2c6a1b9997762e0ad0fedb81c0b1a14b7ab57dc725bb85bc11a"
   },
   "kits/sw-arcology/dist/sw-arcology.html": {
    "bytes": 8186025,
@@ -1909,48 +1949,56 @@
    "sha256": "d7bc06f6b104ffe669d2bacd94576ca5ff5799e81fe28bad3e6dc8901f959950"
   },
   "kits/talia/dist/talia.html": {
-   "bytes": 2806032,
-   "sha256": "b4a9edc825c2857f6033e2f02c8cfefd5cf8c9457c1dc270b7fa708155147062"
+   "bytes": 2896091,
+   "sha256": "12ed5caa391de1491b6100376b1016e5ccb1b18e39c42771782618547b308e66"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3058040,
-   "sha256": "f6cfa76d95ff17bf72dc0c3aaa78f26c1673120d2cf61728a23ccf5614748f81"
+   "bytes": 3127962,
+   "sha256": "0caf66aeacbb7a5858e09e82835c252e6b9f524dbce025fb5766f31d5d40a930"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
-   "bytes": 1553339,
-   "sha256": "35489ccd6b033801bf03fbe46f279f889d1c9b50474696592251ba109594372d"
+   "bytes": 1587574,
+   "sha256": "32f24f589b0982a06e2364acc8b7eb409d4a9bcd4cd1742f4fe7a18a20518bb4"
   },
   "kits/transit/dist/transit.html": {
    "bytes": 854272,
    "sha256": "bbb51d861d3c5df13cac25f94c5f4e0323e38ce7f2093c434c8152cb0a3db38c"
   },
   "kits/tungang/dist/tungang.html": {
-   "bytes": 4518072,
-   "sha256": "2a5364b0f6e7ebd49851b788e46ef00faba6714f17f87e01c481fc105f1514e9"
+   "bytes": 4581004,
+   "sha256": "63d46ce53a11de37e7f8f92fc430ab10077e2d7b7f027cb811d3ecf538a7fb53"
+  },
+  "kits/warden-cliff/dist/warden-cliff-modular.html": {
+   "bytes": 3464106,
+   "sha256": "358cf38b3008c5d510e75356ac3d64cf41dc90293d8b3d6a2083719ac7f43ca4"
   },
   "kits/warden-cliff/dist/warden-cliff.html": {
    "bytes": 910088,
    "sha256": "d6b7bfeea246479d87859f3528b360c50fb266327917994164f9d6245be5bab1"
   },
   "kits/xanadu/dist/xanadu.html": {
-   "bytes": 1586907,
-   "sha256": "ddbad4b28a3c1b6f8424d884b0c6935712562a37a08d41cde7053711d56b1e6d"
+   "bytes": 1661585,
+   "sha256": "3b023e4e42f4a3c017138142057fc71aa30c02ef5647302dc4b7d51e26374aa6"
   },
   "kits/yeti/dist/yeti.html": {
    "bytes": 1675078,
    "sha256": "553ae01aa4dfe16818015756aebfd4e8bd79d487c82baa75896b727cf7cc189d"
   },
   "kits/yonni/dist/yonni.html": {
-   "bytes": 1928034,
-   "sha256": "c63ecfcc81e36bb948a322599aefe876b888750f1950f1e40c0492c4e355a1c1"
+   "bytes": 1962269,
+   "sha256": "cf7a88ee98c996415b5eee05b4a82c17f843853a0bfa8021a1b2ae85b546baad"
   },
   "kits/yuni/dist/yuni.html": {
    "bytes": 697287,
    "sha256": "bc45b1a3c2f922fef5225957dbbcb8711a3706d20577c2aa3464c965f81e47c9"
   },
+  "kits/zeijani/dist/zeijani-modular.html": {
+   "bytes": 1870245,
+   "sha256": "f8f411be3e119d2dba1dc85ced97afd44a768a2bc227af4786ce7c67f795f24e"
+  },
   "kits/zeijani/dist/zeijani.html": {
-   "bytes": 1718018,
-   "sha256": "77e525e5d8874953f952bcfccc3072f2283a09a495d94bcf2df94882fd92ea69"
+   "bytes": 1720107,
+   "sha256": "a795e5d13fdc64f7407188cbeb707052ceefc4dcc792da29c1d2dccc801a68f2"
   },
   "openworld/east-abyss/dist/east-abyss.html": {
    "bytes": 50977972,
@@ -1961,80 +2009,80 @@
    "sha256": "577568e69ae8fb02468d46b05bff19850e19e7ae60d701a8b046c00ba8827806"
   },
   "openworld/isle-demo/dist/isle-demo.artifact.html": {
-   "bytes": 10218910,
-   "sha256": "1745c20c76699aba072cf30e0bf4da6241aa88b52227c7951ec12ec9819849e8"
+   "bytes": 10253145,
+   "sha256": "54167dcb0cdcd0476f188cab52fa69a7796e0633c59e5b228f0f8ffdc0ca80fb"
   },
   "openworld/isle-demo/dist/isle-demo.html": {
-   "bytes": 10219168,
-   "sha256": "fed0088abcb7bd1356e612cb0b68c969a512758ec090f0d99fe31eec517cfd9c"
+   "bytes": 10253403,
+   "sha256": "8d79abb0d2fef6d0f6a7910a4c3cf3d44d9462c0f555440b1df7216605591408"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
-   "bytes": 7004338,
-   "sha256": "79802cc6ef4f4ff6ded26195b31d27292985b9dff78e9f779674289c4f21b52a"
+   "bytes": 7007569,
+   "sha256": "8c8bbe1f1b56ab5b151b5a916222a7af42db9354ccfb352b11c4fe7a4a208144"
   },
   "openworld/oidong-highrift/dist/oidong-highrift.html": {
-   "bytes": 13932191,
-   "sha256": "1075fe7cdb11dc0074aa0ab41d7e270168c9245f16a3a5a1be734139a0769503"
+   "bytes": 13939167,
+   "sha256": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8"
   },
   "openworld/pinnacle/dist/pinnacle.html": {
-   "bytes": 9068312,
-   "sha256": "3f8ac9498a18f741e268b0d2fe36c3e44cd6061cc8cba6ed9a7c282dde1cdfa2"
+   "bytes": 9071543,
+   "sha256": "c0ff06acdbb1be3e735bf6fb409db52262d6f66433036b67f01233694db14175"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14600749,
-   "sha256": "b3ed955fb0dae8f8497f6fd017056be3efe4632aeb52342c3d1aea1fdcb10d38"
+   "bytes": 14609266,
+   "sha256": "445431fa60d2c53892342b76be3b810d096f1aa98ecc5c63f5985bf9485f417d"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
-   "bytes": 9373388,
-   "sha256": "3376217f4f2cb3096fb550c2f4df6abaceb7e0c01f38b34369517ecfc2a9a192"
+   "bytes": 9380364,
+   "sha256": "f124d92b43d4c2846bc04f3b7b16fa3903cb4fe60de1ce27610a7e80f1fe7ab2"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
-   "bytes": 12688678,
-   "sha256": "1f6b8fc3c41543cc6a3f14acda4edb13db4b920767519c14131ef2a189b5a8f5"
+   "bytes": 12697195,
+   "sha256": "d3d75ba2dee13905ac6d69dcd04ce26ca35b73ab45ef712e8993b73dbb79cd13"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
-   "bytes": 5177538,
-   "sha256": "c39dc4cec8f826e9dfefd66fd57c9bd8f01707ef108b4df32d9c9875aab97a18"
+   "bytes": 5251959,
+   "sha256": "6f6cff8e49118c825ba67619c5c6da62b6a51ede09eedf26a666063a98b75571"
   },
   "settlements/ardent/dist/ardent.html": {
    "bytes": 5669108,
    "sha256": "a1583bd1fec33a8aba789665a2444670dff5d9ae18e0f1ab49cbd9bafd98d678"
   },
   "settlements/azure-dream/dist/azure-dream-east-end.html": {
-   "bytes": 15392412,
-   "sha256": "78b785efa903be7a8c8f473676d14d2aca9b1f87d3272d7b95be60d017b768d4"
+   "bytes": 15399388,
+   "sha256": "01927ff7b9e5f9dff87241bc21c2ab28f73ddcc6aa3d8d8e65df0864e706324d"
   },
   "settlements/azure-dream/dist/azure-dream-north-shore.html": {
-   "bytes": 15392258,
-   "sha256": "f6028ce38b74f288d6ffea2fc62ba8326e1117432cecb42f483ae3aae8241b53"
+   "bytes": 15399234,
+   "sha256": "9a3413a9c4de04d061ad3062faf4762e70cc40c806790c7e909dc053d92fa34d"
   },
   "settlements/azure-dream/dist/azure-dream-summit.html": {
-   "bytes": 15396351,
-   "sha256": "5e75aee7dd5ec5e247fa0c45be1ba9495b71894154da7380f4fc97f943b0ccdc"
+   "bytes": 15403327,
+   "sha256": "9b0a2055d01a775a109198f6890c503067e4ca0494da14df002344a7c527a779"
   },
   "settlements/azure-dream/dist/azure-dream-west-end.html": {
-   "bytes": 15392269,
-   "sha256": "d81695e298a6a1e21e26485a3fcfa2e3d0ae45fffa93f23e4854d2174bd481c5"
+   "bytes": 15399245,
+   "sha256": "adc84f5a236502c04205c3eb2d2332ee35caeba5b636825da08fd8302dd2aada"
   },
   "settlements/azure-dream/dist/azure-dream.html": {
-   "bytes": 9681296,
-   "sha256": "606b3681cf3ba51e0efd5f3cf37599c82450b9f4e8ab169dd4dbc2acc721be8e"
+   "bytes": 9688272,
+   "sha256": "c16140b5bd764fc35343186bcc0a18d239df745f494587254b5c2295519748ae"
   },
   "settlements/basilisk/dist/basilisk.html": {
-   "bytes": 3929235,
-   "sha256": "c947f3c12f72c21fa5f5bdfc9d8140a641988d62738cc2fe551b0803a773cb84"
+   "bytes": 3929864,
+   "sha256": "fda0cd85e4c37f31436892f2cecae171474389409634e267d7341094c51352a5"
   },
   "settlements/battered-port/dist/battered-port.html": {
-   "bytes": 3938783,
-   "sha256": "96ee72af026ce37da4c8d940ce252e7ee9a9be944cea192d5efed81d85999d03"
+   "bytes": 3978969,
+   "sha256": "7fdc89cbf8a9e95b87d82fb1ffec000897004f19a5d24cba44ba41f1b6a16001"
   },
   "settlements/beacon/dist/beacon.html": {
-   "bytes": 16733508,
-   "sha256": "1d88b510933e21aaa9be067643865de0d4a6d0fbaa4ec164b6c46b5213b1c7f9"
+   "bytes": 16740484,
+   "sha256": "c07d2242bfbcbc11766884b5d518848eb96c963a75ef55c85b54cc1123c9d9a2"
   },
   "settlements/blakhed/dist/blakhed.html": {
-   "bytes": 6242178,
-   "sha256": "873b7ba6b3af9ca7ba8becba8bcd1497adc893c119879f78365be2eb4c1bceff"
+   "bytes": 6249154,
+   "sha256": "a38bfad824a9e9f51437856a94b0c0bb7a0227ff8495358bc65d1f6471ed2ecb"
   },
   "settlements/dalab/dist/dalab-set.html": {
    "bytes": 1227147,
@@ -2045,40 +2093,40 @@
    "sha256": "b5b6b58b9e54fe06634a0184847990dedb7494baf9690ae1fa88bb2aa7d9971e"
   },
   "settlements/dhelv/dist/dhelv.html": {
-   "bytes": 3063910,
-   "sha256": "a579ea85ddcffba3a4924bd28935420da2c8cc11598401696e346954b3558b40"
+   "bytes": 3067141,
+   "sha256": "aacacbf2d6e44c12faedd325120432b0dec31c51ea4131ce47f6e8ccfdea9fbf"
   },
   "settlements/dilihan/dist/dilihan.html": {
-   "bytes": 6866224,
-   "sha256": "c3340e782a49b4b020bd0765059e1f1893ceebe16725b41b0df92c492e8e261e"
+   "bytes": 6866853,
+   "sha256": "53a5ce631c92ad1f6321ab7dc9a2e64792ad6443ce02cd2a21a487d1a2b485b0"
   },
   "settlements/drum/dist/drum.html": {
    "bytes": 4331448,
    "sha256": "cf389aa8dd07596df5d0a7b6277550e0f49432f8a729cb811870f3f9b1c9cb36"
   },
   "settlements/eternian-canal/dist/eternian-canal.html": {
-   "bytes": 3209534,
-   "sha256": "d8e87f333fbb54f2988734d2db5a2130a430c9a41d10eb12ee0abac6ebe58c05"
+   "bytes": 3215485,
+   "sha256": "13f521b77af97255b2f3c2544c26f0800484d55ee3875826d7ca363a11daa065"
   },
   "settlements/flashing-eye/dist/flashing-eye.html": {
-   "bytes": 16614824,
-   "sha256": "232f9fd2188e14c849e1520fe47c48fc0f1e9189b90c625598d28e8208755f39"
+   "bytes": 16621800,
+   "sha256": "e09c840e80e2b76072d6339a2c746e75c75407bb1ab7296a46d1718b5cb3f0ae"
   },
   "settlements/fleetborn-cove/dist/fleetborn-cove.html": {
    "bytes": 5329928,
    "sha256": "77703c34a89f4d8d6c7557b32a459aac2c1310e9641b48843dfce6482d401dd4"
   },
   "settlements/floating-city/dist/floating-city.html": {
-   "bytes": 4246897,
-   "sha256": "64dd6972e1c44ace9992b9f61c2fcc2fc09ef4960cfe0159f6ec5caa4bc36d2b"
+   "bytes": 4247526,
+   "sha256": "6853679031b73bc58ce1093c4679a2d106658f89580b77cd5aa539b5abdad50d"
   },
   "settlements/gihon/dist/gihon.html": {
-   "bytes": 16218063,
-   "sha256": "53606455d5fcc9b2d82b4fed377ffecc9cd47414ad65a7d47478fa31e37ae072"
+   "bytes": 16225039,
+   "sha256": "6147aa11fbad2cd2938782d9f75d83b064c770cb8b8506798a96a442ef8948b6"
   },
   "settlements/gila/dist/gila.html": {
-   "bytes": 3262252,
-   "sha256": "17dbc355408e5d39bcf5356048ff172cc565c5f79d45fc42ee826137d548efb2"
+   "bytes": 3262881,
+   "sha256": "52f6feb9bac7d1cbbf2eedd1643e983dd2b345a9b0c76d83add1370de1b5ac29"
   },
   "settlements/girder/girder.html": {
    "bytes": 2337155,
@@ -2093,20 +2141,20 @@
    "sha256": "22d7cbdd37776313e92daf5c42f109115ca1598ca332c17be43793ea12c52d71"
   },
   "settlements/hook/dist/hook-site.html": {
-   "bytes": 8098960,
-   "sha256": "b496dfca92398c5debac00dee07e68de8dcc10d02fb69753ce8073ede628a261"
+   "bytes": 8133207,
+   "sha256": "03489e5fc2ae847bb2e136f6ceafef20a6b96f48553537aa0f98f8f5b9ef36cb"
   },
   "settlements/hook/dist/hook.html": {
-   "bytes": 7991860,
-   "sha256": "2b8b85d9a38d99d686453fdd93e0bc71beab6df4ef47af5280e257c977a523bf"
+   "bytes": 8026107,
+   "sha256": "55370b4abc69a6a443dd40844d2c39687c7451ef7f1d8e666c318262e5e5fc49"
   },
   "settlements/iguana/dist/iguana.html": {
-   "bytes": 9127736,
-   "sha256": "0d2ef22b9fe458d08fee5a87b1d8b06a2d5705b4dacec37bebb809190dc551c6"
+   "bytes": 9128365,
+   "sha256": "dafba03282c91700db32e85e0e6fc8d4e4359edd5914f2902ae3eec83b2361ac"
   },
   "settlements/isle-demo/dist/isle-city.html": {
-   "bytes": 8273083,
-   "sha256": "d3157b982ea29ab0eb1f6f423fa89d77f4471341f139cf967ef39728a51cf9b8"
+   "bytes": 8307318,
+   "sha256": "fcf022c575bc7eb283dd55c94d042afdc4932e9e6282a2e506fe9495ab59e7a6"
   },
   "settlements/isle-demo/dist/isle-site.html": {
    "bytes": 1426209,
@@ -2125,8 +2173,8 @@
    "sha256": "4ddc726a66225adb74718bc8a0adcb25ff01c6100d9e77578074651cf4ac1f18"
   },
   "settlements/iziz/dist/iziz.html": {
-   "bytes": 6309808,
-   "sha256": "bb0b08a40c3d0e1a21bbd59d51fff67f9db1c70692da8552e1dc46e2e822130d"
+   "bytes": 6313039,
+   "sha256": "d8dfd4918269a75c9fb0e3aedff567f4fa2377d1e6176739c541115e76f5577c"
   },
   "settlements/iziz/dist/w-a.html": {
    "bytes": 1532214,
@@ -2145,24 +2193,24 @@
    "sha256": "b62fc50de8916feafc24468c150662e3e04649d6ffdd10c07ecc4ea5c7c523a5"
   },
   "settlements/jimjam/dist/jimjam.html": {
-   "bytes": 7922537,
-   "sha256": "2ee9ef8f3b865b685b0c87d74c4faced89464c09f1e29d14eadfeb856fdc9ac6"
+   "bytes": 7923166,
+   "sha256": "390f31db6a40449e5f6d17f13242cf5d27664e3b66a246d7c29ab79c1b88be78"
   },
   "settlements/kirstabal/dist/kirstabal.html": {
-   "bytes": 16087827,
-   "sha256": "8f91b0a9975bc0754d1a7c7c27317aa045646b22e0b7f7aa918c66addad669cb"
+   "bytes": 16094803,
+   "sha256": "673481e7ee383176c01ee17f8d47ca54efc1b61a4cffbdd853949fa2d2222e5c"
   },
   "settlements/komodo/dist/komodo.html": {
-   "bytes": 9144280,
-   "sha256": "61a3ea5f1c2315a6ea3edddfd837dd812d535b6523b4de1a59ec0c1449094f8f"
+   "bytes": 9144909,
+   "sha256": "b5e7c4ed695fb55522a222893dad42e3f9782b74043c7365f67b8587f1aba054"
   },
   "settlements/ledge/dist/ledge.html": {
    "bytes": 1700019,
    "sha256": "ef296fe4349e71690d213b9c4ec751f49fbe172027c3cd5d3254464efb9894dd"
   },
   "settlements/lightwall/dist/lightwall.html": {
-   "bytes": 7230268,
-   "sha256": "bb41ecc4afdee7201fb01f46460b113e67e90f55cafdf2fb3751d06bffdcb17f"
+   "bytes": 7276652,
+   "sha256": "74edcfaeef738cb3a4c9c79e64ee7d1a108c808401241be6c0bbcbfec004dda7"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10780154,
@@ -2185,28 +2233,28 @@
    "sha256": "4ed5be902de71c91bb48ac7bbd1bed8b738a2b58959fb3a55ef2a41d4903ab2d"
   },
   "settlements/longsong/dist/longsong.html": {
-   "bytes": 10681073,
-   "sha256": "a1b00015ac04454556694e822494e34928f9499c87a20a52764be4f0a89a1a3e"
+   "bytes": 10688678,
+   "sha256": "359181ad580a33e766debe6dae9cb61c3d0a0f75e924ab07c1e46bded5d354c9"
   },
   "settlements/marches/dist/marches.html": {
-   "bytes": 10835954,
-   "sha256": "57543044326700d5ca287f87c6e8c5a7f6ec06b9d026b51afb90845c5f3f06e4"
+   "bytes": 10844471,
+   "sha256": "6141060e7bc871e22df1c9b890e05b4f855b207042aae5eda154a44d2fc1c8cf"
   },
   "settlements/marr/dist/marr-kit.html": {
-   "bytes": 2822164,
-   "sha256": "6436cd5079aee17f8fb95828b3ec651159e2067c0222b7e349dc4b6532a84e31"
+   "bytes": 2935678,
+   "sha256": "388781cf597537768396d37ec921749f8fe1ba2d3200447d4ae5c56456e81d24"
   },
   "settlements/marr/dist/marr.html": {
-   "bytes": 6804159,
-   "sha256": "7de88d3c713d31c04cb44367565fee3f0c031f723f62715e07de492a423220d0"
+   "bytes": 6919559,
+   "sha256": "f8f69ec19846b44f2fac909af1d442deaa89a42f4add0e670d11e9c4fc7fd825"
   },
   "settlements/mavs-refuge/mavs-refuge.html": {
    "bytes": 9562692,
    "sha256": "b6a9e54c849ccc1d1e481d6b45bfe9c80758240a615cdda26ccfe9d22dc47806"
   },
   "settlements/mirabilis/dist/mirabilis.html": {
-   "bytes": 3705012,
-   "sha256": "bcffe9834c4bbf5bb1362f8ef211cf0ac8dff5725b17a5042020d9dcfc48851a"
+   "bytes": 3745167,
+   "sha256": "05eecb2166c329d47e99258d0a633c0d5f6ef21dfd88afc913f535d9c89dae2b"
   },
   "settlements/mungo/dist/mungo.html": {
    "bytes": 5997176,
@@ -2217,24 +2265,24 @@
    "sha256": "35af82646d33dd395ca0d34afef381ee5c2914bdc5779e3cdaeb6623ac18a3a9"
   },
   "settlements/nulab/dist/nulab.html": {
-   "bytes": 13947086,
-   "sha256": "59925d665ebea0fc3d6d9c1634cd92f144a56de06b81a1c13ac91015405a6b47"
+   "bytes": 13954062,
+   "sha256": "9d55e663a1fdb290863ad7e4dc69f02a88f5fff948cb54b1a55f6539bf7b8708"
   },
   "settlements/opal-ford/dist/opal-ford.html": {
-   "bytes": 3346004,
-   "sha256": "f523e940285775faceff74e4078d9d06626d15dacaad9eee06bb7de2743687b4"
+   "bytes": 3354521,
+   "sha256": "c01b9a4e6841e9bb9b5ed9990bc7c9532d3e60d6e8d22b80affaeef3ddaed42f"
   },
   "settlements/pher/dist/pher.html": {
-   "bytes": 5524239,
-   "sha256": "1fcce997f49f0724d3928f8ffd90bb35543554754fb76adde74491257d39cb1d"
+   "bytes": 5531215,
+   "sha256": "9384b87f8af54783e9f1c3abf4df3196eafe91225469ce9864c50d161f0594e3"
   },
   "settlements/pinnacle-rock/dist/pinnacle-rock.html": {
-   "bytes": 5676838,
-   "sha256": "1b24658da1ac76dbe6827635b5a1af78b23a04ccf4f412e2947b80ef8d2478f0"
+   "bytes": 5680069,
+   "sha256": "1b86d07d699ca5ceea543c561246c425853166d63a62ec64e01e720117ee0d19"
   },
   "settlements/qiblai/dist/qiblai.html": {
-   "bytes": 7004997,
-   "sha256": "1c1b3dbbd65b53cd0c9390210aa98658202702865e16a56cf634ce92d15cc44a"
+   "bytes": 7011973,
+   "sha256": "bfffea6d9cb368f0a06ca4176cdd948e919c0086a11e480db263ce565a69d160"
   },
   "settlements/reedlake/dist/reedlake-village.html": {
    "bytes": 887410,
@@ -2265,8 +2313,8 @@
    "sha256": "93ec2ca33547547f504ac4d8b9d3b93f205581d68efcf196211e6a6d31de304d"
   },
   "settlements/skink/dist/skink.html": {
-   "bytes": 9025012,
-   "sha256": "170fdedb91e8e11d97bf56258ad9ad68981bb358e9a467bc55b0571e0b48ba57"
+   "bytes": 9025641,
+   "sha256": "65810a1d414de09ff2a861e616eeb45ad66f4e247ea1a16e68c758cd40c24c8a"
   },
   "settlements/skywatch/dist/skywatch.html": {
    "bytes": 6603016,
@@ -2277,32 +2325,32 @@
    "sha256": "6d34c980abe9a264c29137911e94be71119db78b0653f666718835b3f692c5c8"
   },
   "settlements/strongwall/dist/strongwall.html": {
-   "bytes": 10890020,
-   "sha256": "94b78be32fcbaea8bfa582181cbcd2b6365931549ca2a77e50eddeaf45044b17"
+   "bytes": 10896996,
+   "sha256": "fd4ba811194ff5318dd2a99ee86c4dc8c8d71dffedc607de29b6345504fe0fd5"
   },
   "settlements/tempest/dist/tempest-states.html": {
-   "bytes": 16496387,
-   "sha256": "44c3956df709a13b0876ccc6ee3b1bb7d0790342fd112a138c02b9b2a3d9ee0c"
+   "bytes": 16503363,
+   "sha256": "8552fbe21d88c95c103cf5ac427e43fa0f02f4fc877a89869bf18288abb0402b"
   },
   "settlements/tempest/dist/tempest.html": {
-   "bytes": 16529252,
-   "sha256": "7e755cc194dbec233929495fe6638b9c3b5882c59f5b6295b03e1648056760ed"
+   "bytes": 16536228,
+   "sha256": "e183e0e2631e09bebd6024d7d92479debc79c5859bb005e3a4e3f46adb3488bc"
   },
   "settlements/thalaba/dist/thalaba-pieces.html": {
-   "bytes": 16057516,
-   "sha256": "58d396c281d4aaf2f11006bb8ec526fcd57fed910e8d2484f161fac9758df401"
+   "bytes": 16064492,
+   "sha256": "15033dfc2490d1e1866eb28a2a05e44f765442242cb792e2b6c6508a3f0ac5c5"
   },
   "settlements/thalaba/dist/thalaba.html": {
-   "bytes": 16395409,
-   "sha256": "3cdc6c6ad560effb03088f74bab925b69e41f24d2425e5bbc637770ce99b5859"
+   "bytes": 16402385,
+   "sha256": "8731118067cc71a2028884c2a30368013a5499f0f00b547ac251853533118082"
   },
   "settlements/torus/dist/torus.html": {
-   "bytes": 5478195,
-   "sha256": "f4365a07d0f4a69f29517c58957321f2b4c5c7e9bfc94eeca95aa4034dfca155"
+   "bytes": 5478824,
+   "sha256": "b45e375d4910e30d94641173d103e5fc65291d3860891926a7366a06042c7da8"
   },
   "settlements/tuatara/dist/tuatara.html": {
-   "bytes": 9276104,
-   "sha256": "814446640fc4d563f841289416dd5e7350a6b66e73b41b279757314684142c17"
+   "bytes": 9276733,
+   "sha256": "a63aa1d8bd1e36ef7bc79c80235887df5af8f16f65a951e8a711390eea893062"
   },
   "settlements/urundashi/dist/urundashi.html": {
    "bytes": 3529306,
@@ -2313,12 +2361,12 @@
    "sha256": "1a40e2549bbc21bbe17895fdd3f4593c588179dbfca167b6a80038e77ef35a57"
   },
   "settlements/viridian/dist/viridian-sheet.html": {
-   "bytes": 11000951,
-   "sha256": "93d3c5abcb5881def1e9d93ad4d968e27d3bf18b44bc7647bd0ab1fa6547fbc3"
+   "bytes": 11007927,
+   "sha256": "1a260bb752194969059e1d081f6eaf64ff3532483015ef89a9e48cfffd23da58"
   },
   "settlements/viridian/dist/viridian.html": {
-   "bytes": 12385682,
-   "sha256": "3d8139163fbdfd79297e25f5b8022815122f628289bbf77e487057dccbffd0fa"
+   "bytes": 12392658,
+   "sha256": "ca7481fba5cb77c039a51e5adaef07694659de8e17a88afe3606607e01df6a41"
   },
   "settlements/voth/dist/voth-city.html": {
    "bytes": 10282124,
@@ -2329,24 +2377,24 @@
    "sha256": "5b02fa6cfefba72d71ceb676162add7253631f675ef9c8ffa49dde0d5e9ca9b4"
   },
   "settlements/xanadu-lake/dist/xanadu-lake.html": {
-   "bytes": 8135454,
-   "sha256": "58168a10b2889cc44b28236cb87d4feaca04bc204d457251b440af9117b29b86"
+   "bytes": 8144600,
+   "sha256": "b0db769fd99160bb552cbd029d17c119a5d2638cada56a59a23c1b4b7a713299"
   },
   "settlements/xanadu-works/dist/xanadu-works.html": {
-   "bytes": 11494822,
-   "sha256": "17fef03616616f389611c1a9400c215689ff84ea95e5e4ddc51057b6ee3cc333"
+   "bytes": 11503339,
+   "sha256": "204d75b80eba048a1f6a81fb8f13ae61a31eedcd84f574e7c3168524c2c1539c"
   },
   "settlements/xanadu/dist/erewhon.html": {
-   "bytes": 11264223,
-   "sha256": "495f71fe2b14f05fbd3d5ff807056441c1eec2dc33bf875f651c64b760532717"
+   "bytes": 11271199,
+   "sha256": "194ede6a590bcc5837c0d5bda2db465efa21783ca923a9088360fd81e10768d1"
   },
   "settlements/xanadu/dist/xanadu-scrap.html": {
-   "bytes": 10450931,
-   "sha256": "2c04875fb898dc945ff0e91dd335d37649ea7ed3c8b3a9aef15eeefa88438efc"
+   "bytes": 10450951,
+   "sha256": "52567755b26ba373caa0a06885cff1dc15a02b187f49b77b80e9b018c4356e38"
   },
   "settlements/xanadu/dist/xanadu.html": {
-   "bytes": 10867398,
-   "sha256": "23421f9b7735d3f073830f19436851cb994bb519b29c93aabb1ab51c1ad88940"
+   "bytes": 10874374,
+   "sha256": "5fe44068e286a86dffceeaccafd5ed7aad60882cc653b99f3dcfd9e9d9bc80ac"
   },
   "settlements/ys/dist/kit.html": {
    "bytes": 1753351,

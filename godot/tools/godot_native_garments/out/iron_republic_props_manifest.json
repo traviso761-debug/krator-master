@@ -1,0 +1,736 @@
+{
+ "compiler_version": 2,
+ "culture": "iron_republic",
+ "module": "iron_republic_props",
+ "compile_seconds": 20.16,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 34,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 29.39,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Stahlborn Brass & Walnut Octagonal Breech-Loading Pistol",
+   "hand": "R",
+   "kind": "pistol",
+   "grip": "trigger",
+   "subset": "Republic Firearms",
+   "support": [
+    0.04,
+    -0.03,
+    0.02,
+    0.04,
+    -0.03,
+    0.02
+   ],
+   "id": "rep_steampunk_pistol",
+   "name": "Stahlborn Brass & Walnut Octagonal Breech-Loading Pistol",
+   "glb": "pieces/props/rep_steampunk_pistol.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Steel-Breech Rifled Musket w/ Brass Tangent Sight",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "subset": "Republic Firearms",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "id": "msh_rep_roketstad_rifled_musket",
+   "name": "Roketstad Steel-Breech Rifled Musket w/ Brass Tangent Sight",
+   "glb": "pieces/props/msh_rep_roketstad_rifled_musket.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Foundry Guild Spontoon-Halberd w/ Triskelion Pierce",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Republic Arms",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.76,
+    1.36
+   ],
+   "id": "msh_rep_foundry_spontoon_halberd",
+   "name": "Republic Foundry Guild Spontoon-Halberd w/ Triskelion Pierce",
+   "glb": "pieces/props/msh_rep_foundry_spontoon_halberd.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Vented Steel Spin-Rocket Launcher Tube w/ Brass Blast Shield",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "subset": "Republic Ordnance",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "id": "rep_roketstad_spin_rocket_tube",
+   "name": "Roketstad Vented Steel Spin-Rocket Launcher Tube w/ Brass Blast Shield",
+   "glb": "pieces/props/rep_roketstad_spin_rocket_tube.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Machined Ogive Spin-Stabilized Rocket Round",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Ordnance",
+   "id": "rep_spin_rocket_round",
+   "name": "Roketstad Machined Ogive Spin-Stabilized Rocket Round",
+   "glb": "pieces/props/rep_spin_rocket_round.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Artillerist Brass Quadrant & Slowmatch Linstock Staff",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "subset": "Republic Ordnance",
+   "blade": [
+    0.8,
+    1.05
+   ],
+   "id": "rep_artillerist_linstock_quadrant",
+   "name": "Republic Artillerist Brass Quadrant & Slowmatch Linstock Staff",
+   "glb": "pieces/props/rep_artillerist_linstock_quadrant.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Karst-Tunnel Sapper T-Handle Spiral Petard Rock Auger",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Engineering",
+   "id": "rep_tunnel_sapper_petard_auger",
+   "name": "Karst-Tunnel Sapper T-Handle Spiral Petard Rock Auger",
+   "glb": "pieces/props/rep_tunnel_sapper_petard_auger.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad Gimbaled Brass Lake-Barge Chronometer in Walnut Box",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_urverkstad_marine_chronometer",
+   "name": "Urverkstad Gimbaled Brass Lake-Barge Chronometer in Walnut Box",
+   "glb": "pieces/props/rep_urverkstad_marine_chronometer.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad 3-Draw Brass Refractor Spyglass w/ Footfall Cyan Objective",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_urverkstad_refractor_spyglass",
+   "name": "Urverkstad 3-Draw Brass Refractor Spyglass w/ Footfall Cyan Objective",
+   "glb": "pieces/props/rep_urverkstad_refractor_spyglass.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Mechanics' Guild Brass Vernier Alidade & Spirit-Level Rule",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_guild_theodolite_alidade",
+   "name": "Mechanics' Guild Brass Vernier Alidade & Spirit-Level Rule",
+   "glb": "pieces/props/rep_guild_theodolite_alidade.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad Clockmaker's Deadbeat-Escapement Depthing Caliper",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_clockmaker_escapement_caliper",
+   "name": "Urverkstad Clockmaker's Deadbeat-Escapement Depthing Caliper",
+   "glb": "pieces/props/rep_clockmaker_escapement_caliper.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Salvaged Cyan-Tinted Ancient Optical Glass Blank",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Footfall Salvagers",
+   "id": "rep_footfall_ancient_lens_blank",
+   "name": "Footfall Salvaged Cyan-Tinted Ancient Optical Glass Blank",
+   "glb": "pieces/props/rep_footfall_ancient_lens_blank.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Brotherhood Rubber-Insulated Copper Busbar Tongs",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Footfall Salvagers",
+   "id": "rep_salvager_insulated_busbar_tongs",
+   "name": "Footfall Brotherhood Rubber-Insulated Copper Busbar Tongs",
+   "glb": "pieces/props/rep_salvager_insulated_busbar_tongs.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Quiet-Copy Walnut Inspection Slate w/ Gold-Trace Wafer & Brass Loupe",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Footfall Salvagers",
+   "id": "rep_salvager_circuit_assay_slate",
+   "name": "Quiet-Copy Walnut Inspection Slate w/ Gold-Trace Wafer & Brass Loupe",
+   "glb": "pieces/props/rep_salvager_circuit_assay_slate.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Blast-Furnace Smelter's Tapping Bar w/ Glowing Slag Tip",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.95,
+    1.38
+   ],
+   "id": "rep_blast_furnace_tapping_bar",
+   "name": "Republic Blast-Furnace Smelter's Tapping Bar w/ Glowing Slag Tip",
+   "glb": "pieces/props/rep_blast_furnace_tapping_bar.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Cascade Wire-Works Hardened Multi-Hole Swage Die Plate",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "id": "rep_wire_draw_swage_plate",
+   "name": "Cascade Wire-Works Hardened Multi-Hole Swage Die Plate",
+   "glb": "pieces/props/rep_wire_draw_swage_plate.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Snou Bruk T-Bar Forged Iron & Brass Pelton Sluice Ratchet Key",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Hydropower",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "id": "rep_hydro_sluice_ratchet_key",
+   "name": "Snou Bruk T-Bar Forged Iron & Brass Pelton Sluice Ratchet Key",
+   "glb": "pieces/props/rep_hydro_sluice_ratchet_key.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Lipp Customs Lydian Touchstone & Nitric-Acid Assay Case",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_lipp_assay_touchstone_case",
+   "name": "Lipp Customs Lydian Touchstone & Nitric-Acid Assay Case",
+   "glb": "pieces/props/rep_lipp_assay_touchstone_case.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Lipp Anti-Smuggling Heavy Brass & Steel Triskelion Die Stamp",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_ting_embargo_lead_seal_stamp",
+   "name": "Lipp Anti-Smuggling Heavy Brass & Steel Triskelion Die Stamp",
+   "glb": "pieces/props/rep_ting_embargo_lead_seal_stamp.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Ting Clearing Bourse Bearer Bond w/ Lead & Red-Wax Triskelion Seals",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_ting_clearing_bearer_bond",
+   "name": "Ting Clearing Bourse Bearer Bond w/ Lead & Red-Wax Triskelion Seals",
+   "glb": "pieces/props/rep_ting_clearing_bearer_bond.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Kors-Slussen Larch-Pole Nauen Barge Boathook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Korsvatn & Canal Craft",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.98,
+    1.34
+   ],
+   "id": "rep_nauen_barge_boathook",
+   "name": "Kors-Slussen Larch-Pole Nauen Barge Boathook",
+   "glb": "pieces/props/rep_nauen_barge_boathook.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Korsvatn Octagonal Tallow-Armed Bronze Sounding Lead & Reel",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Korsvatn & Canal Craft",
+   "id": "rep_korsvatn_sounding_lead",
+   "name": "Korsvatn Octagonal Tallow-Armed Bronze Sounding Lead & Reel",
+   "glb": "pieces/props/rep_korsvatn_sounding_lead.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Jernhorn-Alperna Mountaineer Ash Alpenstock & Serrated Ice-Axe",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "subset": "Alpine & Frontier Gear",
+   "support": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.58,
+    0.72
+   ],
+   "id": "rep_alpine_alpenstock_iceaxe",
+   "name": "Jernhorn-Alperna Mountaineer Ash Alpenstock & Serrated Ice-Axe",
+   "glb": "pieces/props/rep_alpine_alpenstock_iceaxe.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Stahlborn Box-Jointed Crucible Tongs Gripping Cast Brass Ingot",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "id": "rep_stahlborn_brass_ingot_tongs",
+   "name": "Stahlborn Box-Jointed Crucible Tongs Gripping Cast Brass Ingot",
+   "glb": "pieces/props/rep_stahlborn_brass_ingot_tongs.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Alchemists' Brass-Caged Baum\u00e9 Saltpeter-Brine Hydrometer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Ordnance",
+   "id": "rep_salpeter_leach_hydrometer",
+   "name": "Alchemists' Brass-Caged Baum\u00e9 Saltpeter-Brine Hydrometer",
+   "glb": "pieces/props/rep_salpeter_leach_hydrometer.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Carpathian Rozetka-Carved Maple Wing-Gusli Psaltery w/ Brass Strings",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Civic & Folk",
+   "id": "rep_slavic_gusli_zither",
+   "name": "Carpathian Rozetka-Carved Maple Wing-Gusli Psaltery w/ Brass Strings",
+   "glb": "pieces/props/rep_slavic_gusli_zither.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "First Citizen's Fluted Steel & Gilt-Brass Triskelion Canton Mace",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "subset": "Republic Civic & Folk",
+   "blade": [
+    0.42,
+    0.71
+   ],
+   "id": "rep_first_citizen_triskelion_mace",
+   "name": "First Citizen's Fluted Steel & Gilt-Brass Triskelion Canton Mace",
+   "glb": "pieces/props/rep_first_citizen_triskelion_mace.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Frikompani Officer Polished Sabre w/ Pierced Brass Triskelion Basket Hilt",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "subset": "Republic Arms",
+   "blade": [
+    0.09,
+    0.88
+   ],
+   "id": "rep_frikompani_officer_sabre",
+   "name": "Frikompani Officer Polished Sabre w/ Pierced Brass Triskelion Basket Hilt",
+   "glb": "pieces/props/rep_frikompani_officer_sabre.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Aged Alpine Gruy\u00e8re Wheel Wedge on Carved Carpathian Pine Board",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.036,
+    0.048
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepAlpineGruyereWheelWedge",
+   "name": "Aged Alpine Gruy\u00e8re Wheel Wedge on Carved Carpathian Pine Board",
+   "glb": "pieces/props/Bite_RepAlpineGruyereWheelWedge.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Golden-Baked Slavic Crimped Frostoat & Spiced Mutton Pirog",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.032,
+    0.048
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepFrostoatMeatPirog",
+   "name": "Golden-Baked Slavic Crimped Frostoat & Spiced Mutton Pirog",
+   "glb": "pieces/props/Bite_RepFrostoatMeatPirog.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Dark Carpathian Rye-Kvass Bread Topped w/ Amber Cloudberry Jam",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.035,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepCloudberryRyeKvassBread",
+   "name": "Dark Carpathian Rye-Kvass Bread Topped w/ Amber Cloudberry Jam",
+   "glb": "pieces/props/Bite_RepCloudberryRyeKvassBread.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Riveted Pewter & Leather Highland Peat-Spirit Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.11,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepFootfallPeatScotchFlask",
+   "name": "Footfall Riveted Pewter & Leather Highland Peat-Spirit Flask",
+   "glb": "pieces/props/Sip_RepFootfallPeatScotchFlask.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Zsolnay Teal-Glazed Glasklar Terrace Canyon-Wine Flagon",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.028,
+    0.12,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepLavauxCanyonWineFlagon",
+   "name": "Zsolnay Teal-Glazed Glasklar Terrace Canyon-Wine Flagon",
+   "glb": "pieces/props/Sip_RepLavauxCanyonWineFlagon.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Filigree Stahlborn Brass Podstakannik Samovar Cup of Amber Ivan-Chai",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.104,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepIvanchaiBrassSamovarCup",
+   "name": "Filigree Stahlborn Brass Podstakannik Samovar Cup of Amber Ivan-Chai",
+   "glb": "pieces/props/Sip_RepIvanchaiBrassSamovarCup.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  }
+ ]
+}

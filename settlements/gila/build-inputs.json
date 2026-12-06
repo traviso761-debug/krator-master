@@ -105,7 +105,7 @@
     "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/fauna/fauna-core.js": "dc97d47e64a4ff0214d461979d1fa06ed38373da463ded96cfec44f0b6b7badf",
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
@@ -356,15 +356,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gila/build-manifest.json": "d185da99d984ef747446ba202a52ce9f988faefc3c88e5394bee3ae09a5daf15",
-    "settlements/gila/dist/gila.html": "17dbc355408e5d39bcf5356048ff172cc565c5f79d45fc42ee826137d548efb2",
+    "settlements/gila/build-manifest.json": "708d0af43f6365f3fc31f266a3706ff0986bd3d29c52778a4312b1d3984369b1",
+    "settlements/gila/dist/gila.html": "52f6feb9bac7d1cbbf2eedd1643e983dd2b345a9b0c76d83add1370de1b5ac29",
     "settlements/gila/dist/gila.tex.gila.js": "919618d0a91375853f7cc97980a8f1283bde336e3cf78d0b82ec7d012b1c8c8c",
     "settlements/gila/dist/gila.tex.lizardmen-2.js": "713cc2138dfe23a62edfc674d4813415fdadee04679caad58ac751176284801c",
     "settlements/gila/dist/gila.tex.lizardmen.js": "0c7eaa7b51ba6c8a28d2006562bbb72ea4c901fa021a04e2f4285b62d8fce4da"
    },
    "outputs_raw": {
-    "settlements/gila/build-manifest.json": "d185da99d984ef747446ba202a52ce9f988faefc3c88e5394bee3ae09a5daf15",
-    "settlements/gila/dist/gila.html": "17dbc355408e5d39bcf5356048ff172cc565c5f79d45fc42ee826137d548efb2",
+    "settlements/gila/build-manifest.json": "708d0af43f6365f3fc31f266a3706ff0986bd3d29c52778a4312b1d3984369b1",
+    "settlements/gila/dist/gila.html": "52f6feb9bac7d1cbbf2eedd1643e983dd2b345a9b0c76d83add1370de1b5ac29",
     "settlements/gila/dist/gila.tex.gila.js": "919618d0a91375853f7cc97980a8f1283bde336e3cf78d0b82ec7d012b1c8c8c",
     "settlements/gila/dist/gila.tex.lizardmen-2.js": "713cc2138dfe23a62edfc674d4813415fdadee04679caad58ac751176284801c",
     "settlements/gila/dist/gila.tex.lizardmen.js": "0c7eaa7b51ba6c8a28d2006562bbb72ea4c901fa021a04e2f4285b62d8fce4da"

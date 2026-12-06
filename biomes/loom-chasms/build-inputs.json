@@ -488,7 +488,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -500,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "bcd70a52376aaa3b21ed9a2f3b5c938db618008a5e4349945161c98cbf930753"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "8b3a6e14c1c1c6445e641999979c2c2ccbd1d82349122d5fbffa9e1a7f4a9b1d"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "bcd70a52376aaa3b21ed9a2f3b5c938db618008a5e4349945161c98cbf930753"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "8b3a6e14c1c1c6445e641999979c2c2ccbd1d82349122d5fbffa9e1a7f4a9b1d"
    }
   },
   "build.py --station loom": {

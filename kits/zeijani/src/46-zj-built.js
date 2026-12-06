@@ -6,7 +6,7 @@
 /* a planned body (the item's `bodies`), drawn on the kit's buckets: exterior walls inside the footprint with their windows and
    doors (a sill and a lintel stone at each window), the partitions, the upper floors' slabs round their stairwells, solid
    stairs. o: {wall, wallCol, part, partCol, slab, stair} */
-function zbBody(key,o){o=o||{};const it=zjItem(key);if(!it||!it.bodies)return null;const inst=KratorInteriors.sets.instantiate(it,0,0,0,{register:false,prefix:zwPrefix(CURREC)});
+function zbBody(key,o){o=o||{};const it=typeof key==='object'&&key?key:zjItem(key);if(!it||!it.bodies)return null;const inst=KratorInteriors.sets.instantiate(it,0,0,0,{register:false,prefix:zwPrefix(CURREC)});
  const wm=o.wall||'ashlar',wc=o.wallCol||P('tuff'),sm=o.slab||'plank',stc=P('white');
  for(const B of inst.buildings){
   for(const Wl of B.walls){if(Wl.kind!=='exterior')continue;const dx=Wl.b[0]-Wl.a[0],dz=Wl.b[1]-Wl.a[1],L=Math.hypot(dx,dz);if(L<.1)continue;
@@ -25,7 +25,7 @@ function zbBody(key,o){o=o||{};const it=zjItem(key);if(!it||!it.bodies)return nu
    const n=Math.round((S.y1-S.y0)/.3);for(let i=1;i<=n;i++){const t=i/(n+1),cx=S.foot[0]+(tx-S.foot[0])*t,cz=S.foot[1]+(tz-S.foot[1])*t;beam('log',[cx-px,S.y0+(S.y1-S.y0)*t,cz-pz],[cx+px,S.y0+(S.y1-S.y0)*t,cz+pz],.03,wd,true,5);}}
   for(const S of B.stairs){if(S.kind!=='stair')continue;const n=S.risers||Math.round((S.y1-S.y0)/.18),tr=S.run/n,rs=(S.y1-S.y0)/n,ry=Math.atan2(S.dir[0],S.dir[1]);
    for(let i=0;i<n;i++)box(o.stair||'ashlar',S.foot[0]+S.dir[0]*(i+.5)*tr,S.y0,S.foot[1]+S.dir[1]*(i+.5)*tr,S.w,(i+1)*rs,tr+.01,P('tuffDark'),ry);}
-  zwPartitions(key,o.part||'plaster',o.partCol||P('plaster'));}
+  zwPartitions(it,o.part||'plaster',o.partCol||P('plaster'));}
  return inst;}
 
 /* a domed room of tuff blocks: plinth, wall to y1 with a doorway at angle da, a corbelled dome (its inside plastered), a stepped

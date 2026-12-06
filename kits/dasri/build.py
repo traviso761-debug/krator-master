@@ -3,7 +3,7 @@
 Started from kits/coyote/build.py and tools/new_build/build.py.template: a plain `python3 build.py` re-runs itself through
 `tools/build.py` so `build-inputs.json` is always written.
 
-Usage: python3 build.py [--no-checks] [--inline-packs]
+Usage: python3 build.py [--modular] [--no-checks] [--inline-packs]
        python3 build.py --vendor-check   (checks that no core file is shadowed by src/)
        python3 build.py --list-sources   (what the page is made of: tools/build_sources.py)
 """
@@ -54,7 +54,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 import build_sources as BSRC   # noqa: E402  (--list-sources: tools/dep_graph.py)
 
 KIT_ID = 'dasri'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+MODULAR = '--modular' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '.html'))
 TEX_DIR = os.path.join(HERE, 'tex')
 
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
@@ -64,7 +65,7 @@ import placeholder as psky     # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine       # noqa: E402
 
-CORE_HOST = khost.SHELL + kengine.HOST
+CORE_HOST = list(khost.SHELL + kengine.HOST)
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in (
     'shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box'
 )]
@@ -134,6 +135,7 @@ def virtual_bodies():
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)
 RE_SEED = re.compile(r'defBuilding\(\{[^}]*?\bseed\s*:\s*(\d+)', re.S)
 RE_KEY = re.compile(r'defBuilding\(\{\s*key\s*:\s*[\'"]([^\'"]+)[\'"]')
+RE_PREFIX = re.compile(r'(?://|/\*)\s*prefix:\s*(\w+)')
 GENERIC = {
     'seed', 'base', 'dir', 'pos', 'tmp', 'i', 'j', 'k', 'n', 'p', 't', 'x', 'y', 'z',
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'm', 'q', 'r', 's', 'u', 'v', 'w'
@@ -151,6 +153,20 @@ def sources():
     core = dict(paths)
     paths.update(READ_IN_PLACE)
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})
+    if MODULAR:
+        for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+            paths[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
+            core[mf] = paths[mf]
+        for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
+            paths[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
+            core[hf] = paths[hf]
+            if hf not in CORE_HOST:
+                CORE_HOST.append(hf)
+        extra_dir = os.path.join(HERE, 'extra')
+        if os.path.isdir(extra_dir):
+            for ef in sorted(os.listdir(extra_dir)):
+                if ef[0].isdigit() and ef.endswith('.js'):
+                    paths[ef] = os.path.join(extra_dir, ef)
     return paths, core
 
 
@@ -197,7 +213,7 @@ def main():
         for f in files:
             if not (re.match(r'[4-7]\d[a-z]?-', f) and f.endswith('.js')) or is_core(f) or f in VIRTUAL:
                 continue
-            m = re.match(r'// prefix: (\w+)', bodies[f])
+            m = RE_PREFIX.match(bodies[f])
             if not m:
                 errs.append('%s: building fragments start with `// prefix: xx`' % f)
                 continue
@@ -218,8 +234,9 @@ def main():
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), KIT_ID + '.tex.js', prune=False)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(html)
-    with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
-        json.dump({f: hashlib.sha1(bodies[f].encode('utf-8')).hexdigest()[:12] for f in files}, fh, indent=1, sort_keys=True)
+    if not MODULAR:
+        with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump({f: hashlib.sha1(bodies[f].encode('utf-8')).hexdigest()[:12] for f in files}, fh, indent=1, sort_keys=True)
 
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
@@ -235,7 +252,7 @@ def main():
         syn = '  syntax OK'
     else:
         syn = '  syntax NOT CHECKED (no node)'
-    print('built dist/' + KIT_ID + '.html (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
+    print('built dist/' + os.path.basename(OUT) + ' (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
     ki = os.path.join(HERE, 'KNOWN_ISSUES.md')
     if os.path.exists(ki):
         with open(ki, encoding='utf-8') as fh:

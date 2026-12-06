@@ -22663,8 +22663,8 @@
       "feet": "scr_m_liana_sandals",
       "back": "scr_m_intercom_spool",
       "hold": {
-       "R": "msh_voth_sun_eater_glaive",
-       "L": "msh_voth_eclipse_carapace_shield"
+       "R": "scr_kalor_scrap_spear",
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "hc_reed_piper": {
@@ -22710,7 +22710,7 @@
       "back": "scr_m_scrap_banner_cape",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_drum_panel_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "sm_whistle_raider": {
@@ -22754,7 +22754,7 @@
       "back": "scn_m_berserker_siren_rack",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_drum_panel_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "fumarole_ash_ambusher": {
@@ -22777,7 +22777,7 @@
       "back": "scn_m_archwarden_tower_pylon",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_eclipse_carapace_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      }
     },
@@ -22800,8 +22800,8 @@
       "feet": "scr_f_liana_sandals",
       "back": "scr_f_intercom_spool",
       "hold": {
-       "R": "msh_voth_sun_eater_glaive",
-       "L": "msh_voth_eclipse_carapace_shield"
+       "R": "scr_kalor_scrap_spear",
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "hc_reed_piper": {
@@ -22847,7 +22847,7 @@
       "back": "scr_f_scrap_banner_cape",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_drum_panel_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "sm_whistle_raider": {
@@ -22891,7 +22891,7 @@
       "back": "scn_f_berserker_siren_rack",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_drum_panel_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      },
      "fumarole_ash_ambusher": {
@@ -22914,7 +22914,7 @@
       "back": "scn_f_archwarden_tower_pylon",
       "hold": {
        "R": "msh_screamer_megaphone_maul",
-       "L": "msh_voth_eclipse_carapace_shield"
+       "L": "scr_kalor_skull_scrap_shield"
       }
      }
     }

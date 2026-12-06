@@ -236,11 +236,11 @@
     "kits/xanadu/src/88d-xa-lakecraft.js": "5c3ce0a09a398901c867c3c7fcb752d64aed9dce55885e44843b58d8e1190fd2",
     "kits/xanadu/src/88e-xa-stall.js": "3f30b939a645d4fa3ca0272724fbcf521445e7e53262e7a857d17fd7468af5ca",
     "kits/xanadu/src/88f-xa-harbour.js": "877622a37295dc3f5891abb647e57b4e12fad9b6a856204770ca058be3cba17e",
-    "kits/xanadu/src/88g-xa-works.js": "2a5d7e959d28d1bebcfe03b7edfe7a32428d59ae9bbc68ac80c83221cd10af15",
+    "kits/xanadu/src/88g-xa-works.js": "a3b24087fb5f01816e1f359ee34ab5c589ca0a4572bf072356ae90069ede3026",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "7c62bf4aa3f49cf4f17e3a17eb526d023964f1e5928c2d49e7d6617e08a890d7",
     "kits/xanadu/src/88l-xa-mine-works.js": "5c6af7779e254da839faeeb44ee0778e7a88f357deea7e39d25772a0c9732db5",
-    "kits/xanadu/src/89-xa-trades.js": "ea68acaefb8da0b319ca98fb43f8aa400763eccf0e734051065c4facca8662af",
+    "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "settlements/strongwall/PORT.md": "e943f973133b5642376c3490faf57842138d8c0a18e53e87bf69a6f90d5354ab",
     "settlements/strongwall/build.py": "ed21e957ac7da51603c34313f907a3293d21ad7e3877f9720630daa981a3e739",
@@ -419,13 +419,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/strongwall/build-manifest-fort.json": "6ed83d1fb3b03c384e5d81575025004f6a0c0fd13c9a1fcfa46237b6e628933b",
-    "settlements/strongwall/dist/strongwall.html": "94b78be32fcbaea8bfa582181cbcd2b6365931549ca2a77e50eddeaf45044b17",
+    "settlements/strongwall/build-manifest-fort.json": "474febee82e3c760dfc68144113435f519e320d353f64cab740b70d28ca0e1bc",
+    "settlements/strongwall/dist/strongwall.html": "fd4ba811194ff5318dd2a99ee86c4dc8c8d71dffedc607de29b6345504fe0fd5",
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    },
    "outputs_raw": {
-    "settlements/strongwall/build-manifest-fort.json": "6ed83d1fb3b03c384e5d81575025004f6a0c0fd13c9a1fcfa46237b6e628933b",
-    "settlements/strongwall/dist/strongwall.html": "94b78be32fcbaea8bfa582181cbcd2b6365931549ca2a77e50eddeaf45044b17",
+    "settlements/strongwall/build-manifest-fort.json": "474febee82e3c760dfc68144113435f519e320d353f64cab740b70d28ca0e1bc",
+    "settlements/strongwall/dist/strongwall.html": "fd4ba811194ff5318dd2a99ee86c4dc8c8d71dffedc607de29b6345504fe0fd5",
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    }
   }

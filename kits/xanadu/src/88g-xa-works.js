@@ -37,6 +37,12 @@
                         the tailings, the diggers' fly
      xa_wayside_shrine  every village's: v 0 a white chorten with a niche and the offering ledge, v 1 a niche pillar with a gilt
                         image, v 2 a mani wall and a small chorten; prayer flags on all three
+     xa_lacquer_works   the lacquerers' (openworld/TRADE-SCOPE.md 7.6; owner 2026-12-05: literary/Coleridgean motifs —
+                        Pleasure Dome, sacred river Alph, caverns measureless, dulcimer & incense-tree vignettes): battered
+                        humid curing chamber (muro) and slatted damp cabinets over water pans, tapping buckets and raw sap
+                        casks, open polishing portico with 0.9 m wet-polishing bench, gilded literary folding screen, and
+                        bounded 3-tier shelves of finished crimson, black and gilt bowls, boxes and trays; v 1 whitewashed
+                        with gilt corners and turquoise tile trim
    Not here, on purpose: a second caravanserai (xa_serai in 87k and xa_caravanserai in 88c are the two sizes). */
 
 /* ---------------------------------------------------------------- shared: heaps, tables, pot shelves, a kiln, a loom, a reel */
@@ -495,3 +501,77 @@ function buildXaWaysideShrine(G,o){reseed(34741+(o.v|0));const V=xV(o)%3,wash=xC
   vPst('vPost',-2.7,0,-1.6,.05,3.0,timD);vPst('vPost',2.7,0,-1.8,.05,3.0,timD);xwFlags([-2.7,2.9,-1.6],[2.7,2.9,-1.8],12);}
  xnFolk(0,0,2.0,1,.6);}
 XA.def({key:'xa_wayside_shrine',name:'Wayside shrine',family:'Sacred',tags:{type:['religious'],wealth:'civic',lit:false},w:6,d:6,h:4,fw:3,fd:3,nv:3,build:buildXaWaysideShrine});
+
+/* ---------------------------------------------------------------- the lacquer workshop: 22 x 18, humid curing chamber + polishing portico */
+/* Real sizes: doors 2.0 m, polishing bench 0.90 m, shelves 1.95 m high; bounded goods: 10 tapping pots + 3 sap casks (~120 kg raw sap),
+   2 damp curing cabinets (16 blanks), 2 three-tier display shelves (36 finished bowls, boxes and trays, full-size, never shrunk). */
+function buildXaLacquerWorks(G,o){reseed(34751+(o.v|0));const V=xV(o)%2,wash=xC(xPick(XPAL.wash)),earth=xC(xPick(XPAL.earth)),
+ stone=xC(xPick(XPAL.stone)),tim=xC(xPick(XPAL.timber)),timD=xC(0x4e3826),trim=xC(xPick(XPAL.trim)),
+ gold=xC(xPick(XPAL.gold)),water=xC(XPAL.water),clay=xC(0x9a6444),sapC=xC(0x362010),
+ lacR=xC(0x9e2018),lacB=xC(0x1b1615),lacT=xC(0x227874),dampCloth=xC(0x7c7464);
+ const WC=V===1?wash:earth,WK=V===1?'wash':'earth';
+ vnReg('Lacquer workshop',0,0,10,6.5);
+ /* yard floor and stone plinth under the workshop range */
+ vB('xEarthB',0,0,0,20.4,.05,16.4,0,earth.clone().multiplyScalar(.88));
+ vB('vStone',-.2,0,-4.2,14.6,.35,6.8,0,stone);
+ /* west half: thick-walled humid curing room (muro) sealed to hold damp air for urushiol polymerization */
+ const k=xnWall(-4.2,.35,-4.2,6.2,3.4,6.2,0,WC,WK);
+ xnFlatRoof(-4.2,3.75,-4.2,6.2*k,6.2*k,0,WC,{parapet:.55,band:true,gold:V===1,corner:V===1?'gold':'flag'});
+ vnDoor(-4.2,.35,-1.1,0,1.15,2.05,'vWood',tim,timD,false);
+ xnTibWin(-6.0,2.35,-1.15,0,.65,.55,'shut',trim,{noVal:true});
+ xnTibWin(-2.4,2.35,-1.15,0,.65,.55,'shut',trim,{noVal:true});
+ /* east half: open-fronted finishing & polishing portico shaded from dust and direct sun */
+ vB(V===1?'xWashB':'xEarthB',3.1,.35,-7.0,7.8,3.2,.55,0,WC);
+ vB(V===1?'xWashB':'xEarthB',6.75,.35,-4.2,0.55,3.2,6.0,0,WC);
+ for(const x of[-.6,1.8,4.2,6.6])kput('xColW',[x,.35,-1.25],null,[.12,3.15,.12],timD);
+ vB('vWood',3.0,3.45,-1.25,7.6,.18,.22,0,timD);
+ xnFlatRoof(3.0,3.62,-4.15,7.8,6.2,0,WC,{parapet:.45,band:true,gold:V===1});
+ vnAwning(3.0,3.25,-1.15,0,7.2,2.4,xC(V===1?XPAL.turquoise:XPAL.maroon));
+ /* 1. Tapping buckets & raw sap pots (west yard): 10 clay/wood sap pots + 3 sealed sap casks + sap-settling bench */
+ vB('vStone',-7.4,0,2.6,3.4,.12,5.4,0,stone.clone().multiplyScalar(.92));
+ xwTable(-7.5,1.2,2.0,.75,.88,0,timD);
+ for(const dx of[-.55,.55]){vB('vWood',-7.5+dx,.88,1.2,.8,.14,.55,0,timD);vB('xWaterB',-7.5+dx,.97,1.2,.72,.04,.47,0,sapC);}
+ for(let i=0;i<5;i++)for(let j=0;j<2;j++){const px=-8.4+i*.48,pz=2.8+j*.55;
+  vPst('vClayPot',px,.12,pz,.14,.32,clay.clone().multiplyScalar(rr(.9,1.08)));
+  kput('xDisc',[px,.42,pz],null,[.11,.02,.11],sapC);}
+ for(let i=0;i<3;i++){const px=-8.0+i*.78;vnBarrel(px,.12,4.45,.26,.68,timD);kput('xDisc',[px,.8,4.45],null,[.22,.02,.22],sapC);}
+ /* 2. Humid drying / curing cabinets (shaded yard beside the curing chamber door): slatted wood + damp cloth + water trays */
+ for(const cx of[-2.6,-.9]){
+  vB('vStone',cx,0,1.2,1.36,.16,.84,0,stone);vB('xWaterB',cx,.14,1.2,1.18,.04,.66,0,water);   /* evaporation pan */
+  for(const s of[-1,1])for(const t of[-1,1])vB('vWood',cx+s*.58,.16,1.2+t*.32,.07,1.82,.07,0,timD);
+  vB('vWood',cx,1.98,1.2,1.28,.08,.76,0,timD);vB('vWood',cx,.24,0.88,1.2,1.74,.05,0,tim);
+  for(const s of[-1,1])for(let l=0;l<4;l++)vB('vWood',cx+s*.58,.45+l*.38,1.2,.05,.08,.64,0,tim);   /* slatted sides */
+  for(let l=0;l<4;l++){const sy=.42+l*.38;vB('vWood',cx,sy,1.2,1.1,.04,.6,0,tim);
+   for(let k2=0;k2<2;k2++){const bx=cx-.26+k2*.52;vPst('vClayPot',bx,sy+.04,1.2,.11,.09,k2?lacB:lacR);}}
+  kput('vCloth',[cx,1.1,1.56],null,[1.08,1.58,1],dampCloth);   /* damp hemp curing curtain */
+ }
+ /* 3. Wet-polishing bench (0.90 m high, under portico awning) with rinse basin, whetstone slab, and pieces mid-polish */
+ xwTable(3.0,.55,3.2,.88,.90,0,timD);
+ vB('vStone',2.05,.90,.55,.65,.06,.45,0,stone);                           /* charcoal wet-polishing stone */
+ vPst('vClayPot',2.95,.90,.55,.18,.11,stone);kput('xDiscWater',[2.95,1.0,.55],null,[.15,.02,.15],water);   /* rinse bowl */
+ vPst('vClayPot',3.65,.90,.48,.13,.10,lacR);kput('xDiscG',[3.65,1.0,.48],null,[.13,.015,.13],gold);        /* red bowl */
+ vB('xPaint',4.15,.90,.55,.28,.16,.22,0,lacB);vB('xGoldB',4.15,.98,.66,.08,.04,.02,0,gold);                /* black box */
+ for(const sx of[2.2,3.8])xwTable(sx,1.35,.55,.32,.46,0,tim);             /* artisan stools */
+ /* 4. Shelves of finished bowls, boxes and trays (bounded 3-tier racks: 18 pieces each, full size) */
+ const lacRack=(rx,rz,L,ry)=>{
+  for(const s of[-1,1])for(const t of[-1,1]){const p=loc(rx,rz,s*(L/2-.06),t*.28,ry);vB('vWood',p[0],.35,p[1],.07,1.65,.07,ry,timD);}
+  for(let tier=0;tier<3;tier++){const sy=.80+tier*.50;vB('vWood',rx,sy,rz,L,.05,.62,ry,tim);
+   for(let i=0;i<6;i++){const u=-L/2+.36+i*(L-.72)/5,p=loc(rx,rz,u,0,ry),col=i%3===0?lacR:i%3===1?lacB:lacT;
+    if(tier===0){vPst('vClayPot',p[0],sy+.05,p[1],.12,.10,col);kput('xDiscG',[p[0],sy+.15,p[1]],null,[.12,.015,.12],gold);}
+    else if(tier===1){vB('xPaint',p[0],sy+.05,p[1],.28,.16,.22,ry,col);vB('xGoldB',p[0],sy+.13,p[1]+(ry?0:.11),.08,.04,.02,ry,gold);}
+    else{kput('xDisc',[p[0],sy+.07,p[1]],null,[.20,.025,.20],col);kput('xDiscG',[p[0],sy+.09,p[1]],null,[.19,.01,.19],gold);}}}};
+ lacRack(3.1,-6.1,3.6,0);
+ lacRack(5.9,-3.8,3.6,Math.PI/2);
+ /* water cistern at front-west for humidifying cabinets and wet-sanding */
+ vB('vStone',-5.2,0,5.6,1.6,.72,1.6,0,stone);vB('xWaterB',-5.2,.62,5.6,1.28,.12,1.28,0,water);
+ /* 5. Literary/Coleridgean gilded lacquer display screen (Pleasure Dome, sacred river Alph & incense-tree motifs) */
+ vB('vWood',6.6,0,2.8,1.9,.14,.42,0,timD);
+ vB('xPaint',6.6,.14,2.8,1.76,1.68,.08,0,lacB);
+ vB('xGoldB',6.6,.14,2.8,1.86,.06,.12,0,gold);vB('xGoldB',6.6,1.80,2.8,1.86,.06,.12,0,gold);
+ for(const s of[-1,1])vB('xGoldB',6.6+s*.90,.14,2.8,.06,1.72,.12,0,gold);
+ kput('xMosA',[6.6,.98,2.85],null,[1.56,1.46,1]);
+ kput('xBulbG',[6.6,1.86,2.8],null,[.12,.18,.12],gold);
+ /* gilded literary cartouche lintel over the curing-chamber doorway */
+ vB('xGoldB',-4.2,2.48,-1.06,1.45,.24,.08,0,gold);vB('xPaint',-4.2,2.52,-1.02,1.28,.16,.05,0,lacR);
+ xnFolk(1.5,0,3.2,3,5);}
+XA.def({key:'xa_lacquer_works',name:'Lacquer workshop',family:'Works',tags:{type:['industry'],wealth:'middle',lit:false},w:22,d:18,h:7.5,fw:20,fd:16,nv:2,build:buildXaLacquerWorks});

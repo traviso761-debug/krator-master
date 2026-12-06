@@ -43,7 +43,7 @@ defBuilding({key:'fg-meethall',name:'The meeting hall',seed:9111,cut:true,w:18,d
     const n=Math.max(1,o.slats==null?36:o.slats|0),L2=Math.min(iw-1,n*.24),wc=fgCol('wood',C);box('wood',0,1.4,zb+.03,L2+.4,1.7,.06,wc);
     for(let i=0;i<n;i++){const x=-L2/2+(i+.5)*L2/n,nn=3+Math.floor(fgU(C,600+i)*7);box('wood',x,1.5,zb+.08,.11,1.5,.04,wc);fgNote('slats');
      for(let k=0;k<nn;k++){quad('plain',x+.02,1.61+k*.15,zb+.105,.07,.025,P('dark'));fgNote('notches');}}
-    fgText('OWED',L2/2+.5,2.45,zb+.04,0,.16,P('white'));}},
+    {const tx=L2/2+.38;fgMark(5,tx,2.56,zb+.04,0,.24,P('white'));fgTally(4,tx,2.24,zb+.04,.16,P('white'));}}},
   {doorW:1.9,doorH:2.2,noHood:true,doors:(S0)=>[[(fgU(C,52)-.5)*Math.max(0,S0.w-8),1.9,Math.min(2.2,S0.wh-.3)]]});}});
 defBuilding({key:'fg-cairnhall',name:'The cairn house',seed:9112,cut:true,w:7,d:7,h:6,budget:6500,
  tags:{types:['religious','funerary'],style:'drystone',role:'religious',job:'worship'},

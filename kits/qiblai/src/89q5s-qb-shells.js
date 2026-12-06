@@ -166,4 +166,32 @@ function qnIxWalk(T,pose,W,ground,tag){const IX=KratorInteriors;if(!T||!T.plan||
   block:(b,tg)=>{const m=f((b[0]+b[1])/2,(b[2]+b[3])/2),h=Math.max(b[1]-b[0],b[3]-b[2])/2;return W.block([m[0]-h,m[0]+h,m[1]-h,m[1]+h,b[4]+Y,b[5]+Y],tg);},
   blocked:(x,y,z,r,h)=>{const m=f(x,z);return W.blocked(m[0],y+Y,m[1],r,h);},
   floorBelow:(x,z,y,st)=>{const m=f(x,z);return W.floorBelow(m[0],m[1],y+Y,st);}};
- return IX.walk.register({id:tag,rooms:[],buildings:[T.plan],baseY:ground-Y},V,{tag,blockStep:.15});}   /* 0.15 m blocks: a 0.9 m door clears ~0.95 (0.3's left 0.8, tight for a 0.35 m walker) */
+ const res=IX.walk.register({id:tag,rooms:[],buildings:[T.plan],baseY:ground-Y},V,{tag,blockStep:.15});   /* 0.15 m blocks: a 0.9 m door clears ~0.95 (0.3's left 0.8, tight for a 0.35 m walker) */
+ /* modular house roof terrace deck (Q-M4): register walkable roof deck polygon [x, z, y] and open step doorway */
+ if(T.roofDeck&&T.roofDeck.rect){const r=T.roofDeck.rect,ry=T.roofDeck.y+Y;
+  W.poly({pts:[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(q=>f(q[0],q[1]).concat(ry)),name:'roof deck',tag});
+  for(const st of T.steps||[]){if(st.closed||!st.door)continue;const n=[Math.sin(st.ry||0),Math.cos(st.ry||0)],t=[n[1],-n[0]];
+   for(const k of[-.8,-.4,0,.4])for(const l of[-.35,0,.35]){const q=f(st.door[0]+n[0]*k+t[0]*l,st.door[1]+n[1]*k+t[1]*l);
+    for(let g=0;g<6;g++){const b=W.blocked(q[0],Y+st.y+.05,q[1],.2,1.7);if(!b||b.tag!==tag)break;W.setBlock(b,false);}}}}
+ return res;}
+/* a modular house's own interior type (Q-M1b / Q-M4): planned directly from H.interior (keyed <def>@<seed>, never qnShellOf) */
+function qnIxModType(it,key,seed){const IX=typeof KratorInteriors!=='undefined'?KratorInteriors:null;if(!it||!IX||!IX.sets)return null;
+ const t0=performance.now();
+ let inst;try{inst=IX.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0,prefix:'local.'});}catch(e){return{error:'mod plan: '+(e&&e.message||e)};}
+ const B=inst&&inst.buildings&&inst.buildings[0];if(!B)return{error:'mod plan: no building'};
+ const G=new THREE.Group();G.name='interior-mod:'+it.key;
+ const saveK=KXF;KXF=null;const w0=xC(0xece4d6),ceilC=xC(0x7a4a32),Lv=B.levels,SL=.25,b0=it.bodies[0];
+ const xs=b0.poly.map(p=>p[0]),zs=b0.poly.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+ const gw=Math.max(...xs)-Math.min(...xs),gd=Math.max(...zs)-Math.min(...zs);
+ vB('qPlankB',cx,b0.y,cz,gw,.06,gd,0,xC(0xf0e8dc));
+ for(const Wl of B.walls){const n=Wl.kind==='exterior'?[-Wl.out[0],-Wl.out[1]]:[0,0];
+  qnIxWall(Wl.a,Wl.b,n,Wl.kind==='exterior'?Wl.thick/2:0,Wl.thick,Wl.y,Wl.y+Wl.h,Wl.openings,'xWashB',Wl.kind==='exterior'?w0:w0.clone().multiplyScalar(.94));}
+ for(const S of B.stairs||[])if(S.centre)qnIxStair(S,xC(0x7a5a3c));
+ const bulbs=[];QB_BULB_SINK=bulbs;if(it.wealth>=.5)for(const R of B.rooms){const lv=Lv[R.level]||Lv[0];qnIxBulbs(R.poly,lv.y,lv.h);}QB_BULB_SINK=null;
+ KXF=saveK;kbake(G);for(const k in KIT.items)KIT.items[k].length=0;
+ if(Lv.length>1){const mC=qnIxCeilMat(ceilC.getHex());for(const F of B.floors||[]){if(!F.level)continue;
+  G.add(qnIxSlab(F.poly,F.holes,F.y-SL+.04,F.y,MAT.qPlank));G.add(qnIxSlab(F.poly,F.holes,F.y-SL,F.y-SL+.04,mC));}}
+ const F=qnFurnishRooms(B.rooms,G,{seed:33871+(seed|0),noTags:true,perType:3,passes:2,backtrack:4,name:'furniture:'+it.key});
+ G.traverse(o=>{if(o.isMesh)o.renderOrder=-2;});
+ const d0=(b0.doors||[])[0];
+ return{G,plan:B,F,bulbs,more:[],program:'modhouse',door:d0?{at:d0.at,w:d0.w,h:2.1}:null,roofDeck:it.roofDeck||null,steps:it.steps||[],ms:Math.round(performance.now()-t0)};}

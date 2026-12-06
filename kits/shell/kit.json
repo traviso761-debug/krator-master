@@ -1,0 +1,54 @@
+{
+ "targets": {
+  "kit": "shell.html"
+ },
+ "interiors": [
+  "kit"
+ ],
+ "core": {
+  "kit": [
+   "furnish",
+   "export"
+  ]
+ },
+ "deterministic": [
+  "69w-shl-mat.js",
+  "69x-shl-helpers.js",
+  "88p-shl-mod-record.js",
+  "88q-shl-mod-parts.js",
+  "88p-iz-mod-record.js",
+  "88q-iz-mod-parts.js",
+  "10-core-modhouse.js",
+  "20-modhouse-donors.js",
+  "11-modhouse-seed.js",
+  "96m-modhouse-host.js",
+  "88g-iziz-graft-draw.js",
+  "94-city-export.js",
+  "44-core-stage.js"
+ ],
+ "external": [
+  "core/modhouse/10-core-modhouse.js",
+  "core/modhouse/20-modhouse-donors.js",
+  "core/modhouse/host/11-modhouse-seed.js",
+  "core/modhouse/host/96m-modhouse-host.js",
+  "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js",
+  "kits/iziz-vernacular/extra/88p-iz-mod-record.js",
+  "kits/iziz-vernacular/extra/88q-iz-mod-parts.js",
+  "kits/iziz-vernacular/extra/88r-iz-mod-houses.js",
+  "settlements/iziz/targets/city/94-city-export.js",
+  "core/biome/44-core-stage.js"
+ ],
+ "furniture": [
+  "iziz",
+  "post-apoc",
+  "generic",
+  "generic-goods",
+  "scrap",
+  "jobs",
+  "arms"
+ ],
+ "interiorSets": [
+  "iziz",
+  "post-apoc"
+ ]
+}
