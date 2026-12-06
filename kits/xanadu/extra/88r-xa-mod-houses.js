@@ -27,27 +27,36 @@ const xmodKind=H=>H.style.wall==='earth'?'earth':H.style.wall==='stone'?(H.wealt
 
 /* the roofline over the top storey T: returns the deck the tops stand on */
 function xmodRoof(H,T,col){const S=H.style,id=H.slots['F.roof'],cx=T.cx,cz=T.cz,tw=T.w*T.k,td=T.d*T.k,y=T.y+T.h;
+ /* a planned stair hut (M4) with the interiors on: the slab is cut where the hut stands, and the hut's own planned floor (its
+    ladder's well cut out) is drawn there by vnIxStructure */
+ const hu=H.interior&&H.interior.hut,C0=VERN.cur,hole=hu&&!hu.closed&&C0&&C0.hollow?[hu.cx-hu.w/2-cx,hu.cx+hu.w/2-cx,hu.cz-hu.d/2-cz,hu.cz+hu.d/2-cz]:null;
  const corner=S.finial==='gold'?'gold':S.finial==='flag'?'flag':S.finial==='pinnacle'?'pinnacle':null;
  const walked=H.frame.kind==='roofcourt'||S.top.indexOf('stairhut')>=0,ph=walked?.9:.6;
- if(id==='eave')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{eave:true,eaveC:col.tim,parapet:.45,corner});
- else if(id==='banded')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{band:col.maroon,gold:S.band==='gold',parapet:.9,corner});
- else if(id==='fodder'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.45,corner});xnFodder(cx,top-.4,cz-td/2+.45,Math.max(1,tw-1.4),0);}
- else if(id==='stepped'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.7,corner:null});const n=Math.max(2,Math.floor((tw-.6)/.9)),fz=cz+(td+.24)/2-.15;
+ if(id==='eave')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{eave:true,eaveC:col.tim,parapet:.45,corner,hole});
+ else if(id==='banded')xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{band:col.maroon,gold:S.band==='gold',parapet:.9,corner,hole});
+ else if(id==='fodder'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.45,corner,hole});xnFodder(cx,top-.4,cz-td/2+.45,Math.max(1,tw-1.4),0);}
+ else if(id==='stepped'){const top=xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:.7,corner:null,hole});const n=Math.max(2,Math.floor((tw-.6)/.9)),fz=cz+(td+.24)/2-.15;
   for(let i=0;i<n;i++)vB('xWashB',cx-(n-1)*.45+i*.9,top,fz,.45,.35,.3,0,col.wall);}
- else xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:ph,corner});
+ else xnFlatRoof(cx,y,cz,tw,td,0,col.wall,{parapet:ph,corner,hole});
  return{cx,cz,w:tw,d:td,deck:y+.35};}
 
 /* the tops on the deck, each on its spot (front corners, centre, back corners, back centre) */
 function xmodTops(H,R,col){const spots={FL:[-1,1],FR:[1,1],BL:[-1,-1],BR:[1,-1],C:[0,0],BC:[0,-1]},used={};
  const at=(k,inset)=>{const s=spots[k];return[R.cx+s[0]*(R.w/2-inset),R.cz+s[1]*(R.d/2-inset)];};
  const take=ks=>{for(const k of ks)if(!used[k]){used[k]=true;return k;}return null;};
- const order=['chhatri','pavilion','stairhut','badgir','flags','smokepot'];
+ const order=['stairhut','chhatri','pavilion','badgir','flags','smokepot'];
  const tops=Object.keys(H.slots).filter(k=>k.startsWith('top.')).sort((a,b)=>order.indexOf(H.slots[a])-order.indexOf(H.slots[b]));
  for(const slot of tops){const id=H.slots[slot],y=R.deck;
   if(id==='chhatri'&&R.w>=5){if(!used.FL&&!used.FR){used.FL=used.FR=true;for(const k of['FL','FR']){const p=at(k,1.0);vnReg('corner chhatri ('+slot+')',p[0],p[1],.8,y+2.6);xnChhatri(p[0],y,p[1],.55,2.0,col.stone,H.wealth==='rich'?col.gold:null,6);}}}
   else if(id==='pavilion'&&take(['C'])){vnReg('gilt pavilion ('+slot+')',R.cx,R.cz,1.6,y+3.8);xnChhatri(R.cx,y,R.cz,1.1,2.4,col.stone,col.gold,8);}
-  else if(id==='stairhut'){const k=take(['BL','BR']);if(!k)continue;const p=at(k,1.3);vnReg('roof stair hut ('+slot+')',p[0],p[1],1.2,y+2.6);
-   vB('xWashB',p[0],y,p[1],2.2,2.3,2.0,0,col.wall);vB('xWashB',p[0],y+2.3,p[1],2.4,.2,2.2,0,col.wall);vnDoor(p[0],y,p[1]+1.0,0,.85,1.9,'vWood',col.tim,col.dark,false);}
+  else if(id==='stairhut'){const h=H.interior&&H.interior.hut;if(!h)continue;vnReg('roof stair hut ('+slot+')',h.cx,h.cz,Math.max(h.w,h.d)/2,y+2.6);
+   /* the record's spot (88p HUT_SPOTS: the first the planner fits); with the interiors on its walls are hollow and its door onto
+      the deck cuts them, over the planned level and its ladder; shut (no spot fits), or with no interiors, a solid hut */
+   const C=VERN.cur,open=C&&C.hollow&&!h.closed;
+   if(open)vnBody('xWashB',h.cx,y,h.cz,h.w,h.h,h.d,0,col.wall,{t:XMOD_T[H.wealth],floor:false});else vB('xWashB',h.cx,y,h.cz,h.w,h.h,h.d,0,col.wall);
+   vB('xWashB',h.cx,y+h.h,h.cz,h.w+.2,.2,h.d+.2,0,col.wall);vnDoor(h.door[0],y,h.door[1],h.ry,.85,1.9,'vWood',col.tim,col.dark,false);
+   /* nothing else stands on the hut */
+   for(const k in spots){const p=at(k,1.0);if(Math.abs(p[0]-h.cx)<h.w/2+.9&&Math.abs(p[1]-h.cz)<h.d/2+.9)used[k]=true;}}
   else if(id==='badgir'){const k=take(['BR','BL']);if(!k)continue;const p=at(k,1.1);vnReg('wind-catcher ('+slot+')',p[0],p[1],.9,y+3.4);
    vB('xWashB',p[0],y,p[1],1.5,3.0,1.5,0,col.wall);for(let i=0;i<4;i++){const a=i*Math.PI/2,q=loc(p[0],p[1],0,.76,a);xnRoom(q[0],y+2.0,q[1],.32,.75,.06,a);}
    vB('xPaint',p[0],y+3.0,p[1],1.7,.16,1.7,0,col.trim2);}

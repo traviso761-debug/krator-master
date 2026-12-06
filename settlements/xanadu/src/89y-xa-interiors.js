@@ -20,6 +20,10 @@ const XAF=KFURN.create(Object.assign(KFURN.flags(typeof XA_IX_DEFAULT!=='undefin
  draw:(rec,ctx)=>{KFURN.drawRec(XAF,rec,ctx.wealth,{detail:1,after:.5});}}));
 KFURN.useBatch(XAF,KratorFurniture,KratorInteriors,{indexed:true});
 VERN.interiors=XAF.interiors;
+// the modular houses' roof stair huts (kits/xanadu 88p, M4): the record keeps the first hut spot the planner fits, planned as the
+// hollow walls plan it ('local.', seed 0), so the hut's ladder is the planner's own
+if(XAF.interiors&&typeof XMOD!=='undefined'&&XMOD.setFit)XMOD.setFit(it=>KratorInteriors.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0,prefix:'local.'})
+ .buildings.every(B=>{const R=B.report||{};return !(R.warnings||[]).length&&!(R.unreached||[]).length;}));
 function xafWealth(D){const w=D.tags&&D.tags.wealth;return w==='poor'?.2:w==='rich'?.8:w==='civic'?.65:.5;}
 // a top-level placement with an item in the set: its rooms planned and furnished where it stands (plain data on the group)
 // THE CITADEL (2026-11-09): built by the citadel sessions (-pleasuredome, -citadel), so on Erewhon every placement inside its
@@ -45,6 +49,7 @@ const xaCitOwn=key=>/^xa_cit_|^xa_pleasure_dome/.test(key);
     // the largest rectangle of a room (sets/xanadu.js), whose walls would cut the L-shaped rooms off (xdomeReach 72 of 78 with them)
     const dome=key==='xa_pleasure_dome',oz=dome&&typeof XPDOME!=='undefined'&&XPDOME.OZ!=null?XPDOME.OZ*((o&&o.scale!=null)?o.scale:1):0,at=oz?loc(x,z,0,oz,ry||0):[x,z];
     try{const r=XAF.interior(it,at[0],at[1],ry||0,XAF.adapter,Object.assign({baseY:(o&&o.y!=null?o.y:0),prefix:pre,seed:xafPlanSeed(it,pre)},dome?{walk:KWALK.create()}:{})).summary;
+     if(it.house&&!dome)xafDecks(it,at[0],at[1],ry||0,(o&&o.y!=null?o.y:0),pre);
      G.userData.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};Object.assign(XAF.buildings[XAF.buildings.length-1],{key,interior:G.userData.interior});}
     catch(e){reportErr('interior '+key+': '+((e&&e.message)||e));}}}
   return G;};}
@@ -77,6 +82,18 @@ function xaIxWalk(){if(!XAF.interiors)return 0;KDOOR.walk(KWALK);window._doorway
   pieces:S.interiorPieces,held:XAF.held,hollow:VHOLLOW.bodies,matched:VAUTO.matched,planDoors:(VAUTO.planDoors==null?0:VAUTO.planDoors)};return KDOOR.list.length;}
 // the cutaway's units (core/host 99-host-cutaway, X; 2026-11-09): every furnished top-level building, its storeys from its set
 // item (the bodies' levels and the explicit rooms' floors, one storey per distinct floor more than a metre apart)
+/* a modular house's decks into core/walk (kits/xanadu 88p, M4), placed as the sets place the item (48b xf): each balcony's deck
+   at its storey's floor, through the balcony door the planner does not draw (the wall's blocks at it are switched off), and a
+   planned stair hut's roof deck at the hut's floor, through the hut's door onto it */
+function xafDecks(it,x,z,ry,y0,pre){if(typeof KWALK==='undefined')return;const c=Math.cos(ry),s=Math.sin(ry),xf=p=>[x+p[0]*c+p[1]*s,z-p[0]*s+p[1]*c];
+ const deck=(r,y,name)=>KWALK.poly({pts:[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>{const q=xf(p);return[q[0],q[1],y0+y];}),name,tag:wt});
+ const wt='built:'+pre+it.key;   /* the house's own walls (49b: the walk tag 'built:'+its id); a piece of furniture is never moved */
+ /* the door's way through: every block within a door's half-width of its centre, from .9 m in to .3 m out, switched off */
+ const open=(at,ry2,y)=>{const n=[Math.sin(ry2),Math.cos(ry2)],t=[n[1],-n[0]];
+  for(const k of[-.9,-.6,-.3,0,.3])for(const l of[-.4,-.2,0,.2,.4]){const q=xf([at[0]+n[0]*k+t[0]*l,at[1]+n[1]*k+t[1]*l]);
+   for(let g=0;g<6;g++){const b=KWALK.blocked(q[0],y0+y+.05,q[1],.2,1.7);if(!b||b.tag!==wt)break;KWALK.setBlock(b,false);}}};
+ for(const b of it.balconies||[]){if(!b.deck)continue;deck(b.deck,b.y,'balcony '+b.slot);open(b.at,0,b.y);}
+ const h=it.hut;if(h&&!h.closed&&it.roofDeck){deck(it.roofDeck.rect,it.roofDeck.y,'roof deck');open(h.door,h.ry,h.y);}}
 /* the hollow walls (69e vnIxStructure) plan an item once under the prefix 'local.'; the planner seeds its stair choice from the
    planned body's id (kits/interiors 46-planner: IX.hash(id)^seed), so a furnishing plan under 'xa.<n>.' put the stair (and the
    rooms split round it) elsewhere than the walls drawn: three houses in four of the modular set. This seed cancels the prefix

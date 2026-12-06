@@ -214,6 +214,21 @@ const XMOD=(function(){
    else L=i===0?pick('g',[['living','kitchen','store'],['living','hall','kitchen']]):F.kind==='roofcourt'?['bedroom','study']:i===1?pick('u1',[['bedroom','study','bedroom'],['bedroom','bedroom']]):pick('u2',[['bedroom','bedroom'],['study','bedroom']]);
    P.push(L);}
   return P;}
+ /* the roof stair hut (M4): one more planned level, the hut's own footprint on the top storey's roof, its walls on the storey's
+    own (the planner runs a stair or ladder along an outer wall), 4.0 m long: a ladder and a landing at each end (3.0 m) inside
+    its walls. Where the storey below's stair leaves room for it is the planner's to say, so the spots are tried in order and the
+    first the planner fits is kept (XMOD.fit, set by a page that carries the interiors core: 88p holds no planner). With no fit
+    hook (the kit's own sheet, no interiors) the first spot stands; with none that fits, the hut stands shut and unplanned
+    (closed: a roof hut with its door shut, no stair inside). Spots, on the top footprint g: back centre, the sides' middles,
+    the back corners, the sides' front ends; long along its wall, its door onto the roof facing the deck. */
+ const HUT={l:4.0,b:2.6,h:2.3};
+ const HUT_SPOTS=[['BC','z-'],['SL','x-',0],['SR','x+',0],['BL','z-',-1],['BR','z-',1],['SLF','x-',1],['SRF','x+',1]];
+ function hutSpot(g,sp){const L=HUT.l,B=HUT.b,x0=g.cx-g.w/2,x1=g.cx+g.w/2,z0=g.cz-g.d/2,z1=g.cz+g.d/2,side=sp[1],at=sp[2];
+  if(side==='z-'){const cx=at==null?g.cx:at<0?x0+L/2:x1-L/2,cz=z0+B/2;return{spot:sp[0],cx:r3(cx),cz:r3(cz),w:L,d:B,door:[r3(cx),r3(cz+B/2)],ry:0};}
+  const cx=side==='x-'?x0+B/2:x1-B/2,cz=at?z1-L/2:g.cz,dx=side==='x-'?cx+B/2:cx-B/2;
+  return{spot:sp[0],cx:r3(cx),cz:r3(cz),w:B,d:L,door:[r3(dx),r3(cz)],ry:r3(side==='x-'?Math.PI/2:-Math.PI/2)};}
+ let FIT=null;   /* fn(item) -> true when the interiors planner plans it clean (no warning, every room reached) */
+ function setFit(fn){FIT=typeof fn==='function'?fn:null;}
  function interior(H){const F=H.frame,ST=storeysOf(F),top=F.kind==='roofcourt'?ST[0]:ST[ST.length-1],t=WALL_T[H.wealth];
   /* the ground's footprint: the top of the drawn stack (a roof court's: its ground storey's top) */
   const g={w:r2(top.w*top.k),d:r2(top.d*top.k),cx:F.cx,cz:top.cz},x0=g.cx-g.w/2+.6,x1=g.cx+g.w/2-.6;
@@ -223,19 +238,31 @@ const XMOD=(function(){
   const levels=ST.map((s,i)=>{const L={h:r2(i+1<ST.length?ST[i+1].y-s.y-SLAB:s.h)};
    if(F.kind==='roofcourt'&&i===1){const bz=g.cz-g.d/2,fz=s.cz+s.d*s.k/2;L.poly=rect(s.w*s.k,fz-bz,s.cx,(fz+bz)/2);}return L;});
   const prog=programOf(H,ST,shop);
+  const wantHut=Object.keys(H.slots).some(k=>H.slots[k]==='stairhut')&&F.kind!=='roofcourt'&&g.w>=HUT.l+1.2&&g.d>=HUT.l+1.2;
+  const TS=ST[ST.length-1],hutY=r3(TS.y+TS.h+.35);
   const bodies=[{id:'house',poly:rect(g.w,g.d,g.cx,g.cz),y:F.plinth,levels,wall:t,slab:SLAB,roof:'flat',inset:true,
    doors:[{at:[dx,r3(g.cz+g.d/2)],w:dw}],program:prog}];
   if(F.wing){const W=F.wing,k=batK(W.W,W.h,W.D),wst={cx:W.cx,w:W.W,h:W.h,k},wx=bayX(wst,W.bays,0),ww=r2(W.W*k),wd=r2(W.D*k);
    bodies.push({id:'wing',poly:rect(ww,wd,W.cx,W.cz),y:F.plinth,levels:[{h:W.h}],wall:t,slab:SLAB,roof:'flat',inset:true,
     doors:[{at:[r2(Math.max(W.cx-ww/2+.55,Math.min(W.cx+ww/2-.55,wx.x))),r3(W.cz+wd/2)],w:.95}],program:[['store']]});}
-  /* for M4: the balcony doors (to:'balcony') and the roof stair; the planner does not read them */
+  /* the balconies (to:'balcony'): the door at its bay on the storey's front, the deck as 88q draws it (a W x 1.0 m slab whose top
+     is the storey's floor), run back through the doorway to the room's floor (the walls' band has none; the planned
+     storey's front is the top footprint's, or a roof court's upper storey's own), for core/walk; the planner does not read them */
   const balconies=[];for(const k in H.slots)if(H.slots[k]==='balcony'){const s=+k.split('.')[1],b=+k.split('.')[2],st=ST[s];if(!st)continue;
-   const q=bayX(st,F.bays,b);balconies.push({slot:k,level:s,at:[r2(q.x),r3(st.cz+st.d*st.k/2)],w:.95,to:'balcony'});}
-  const roofStair=Object.keys(H.slots).some(k=>H.slots[k]==='stairhut');
+   const q=bayX(st,F.bays,b),W=Math.min(2.0,q.bw-.5),zf=r3(st.cz+st.d*st.k/2);
+   balconies.push({slot:k,level:s,at:[r2(q.x),zf],w:.95,to:'balcony',y:r3(st.y),deck:[r3(q.x-W/2),r3(q.x+W/2),r3(Math.min(zf,F.kind==='roofcourt'&&s===1?zf:g.cz+g.d/2)-t-.35),r3(zf+1.0)]});}
   const key='xa_mod_'+H.wealth+'@'+H.seed;
-  return{key,set:'xanadu-mod',name:'Modular house, '+H.wealth+' ('+F.kind+')',culture:'xanadu',wealth:IXW[H.wealth],types:['single-family dwelling'],
-   lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,balconies,roofStair,
-   note:'made from the record (XMOD.interior): '+F.kind+', '+F.storeys+' storeys, door '+dPart+' at bay '+db};}
+  const item={key,set:'xanadu-mod',name:'Modular house, '+H.wealth+' ('+F.kind+')',culture:'xanadu',wealth:IXW[H.wealth],types:['single-family dwelling'],
+   lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,balconies,roofStair:wantHut,hut:null,roofDeck:null,
+   note:'made from the record (XMOD.interior): '+F.kind+', '+F.storeys+' storeys, door '+dPart+' at bay '+db};
+  if(wantHut){const B0=bodies[0],h0=levels[levels.length-1].h;let hut=null;
+   for(const sp of HUT_SPOTS){const c=hutSpot(g,sp);
+    B0.levels=levels.slice(0,-1).concat([{h:r2(hutY-TS.y-SLAB)},{h:HUT.h,poly:rect(c.w,c.d,c.cx,c.cz)}]);B0.program=prog.concat([['hall']]);
+    if(!FIT||FIT(item)){hut=c;break;}}
+   if(hut){Object.assign(hut,{y:hutY,h:HUT.h,closed:false});item.roofDeck={y:hutY,rect:[r3(g.cx-g.w/2),r3(g.cx+g.w/2),r3(g.cz-g.d/2),r3(g.cz+g.d/2)]};}
+   else{B0.levels=levels;B0.program=prog;levels[levels.length-1].h=h0;hut=Object.assign(hutSpot(g,HUT_SPOTS[0]),{y:hutY,h:HUT.h,closed:true});}
+   item.hut=hut;}
+  return item;}
 
  function house(o){const wealth=o.wealth||'middle',seed=o.seed>>>0,M=WEALTH[wealth];if(!M)throw new Error('XMOD.house: no wealth '+wealth);
   const kind=pickW(seed,'frame',M.frame);const{lot,frame}=frameOf(seed,wealth,kind);const style=styleOf(seed,wealth,frame);
@@ -291,6 +318,6 @@ const XMOD=(function(){
  function signature(H){const F=H.frame;const ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.bays,F.storeys,F.wing?F.wing.bays:0,H.style.wall,H.style.palette,H.style.course,H.style.band,H.style.finial].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
- return{version:1,PARTS,WEALTH,CAP,RULES,house,interior,storeysOf,validate,edit,signature,u};
+ return{version:1,PARTS,WEALTH,CAP,RULES,HUT,house,interior,storeysOf,validate,edit,signature,setFit,u};
 })();
 if(typeof module!=='undefined')module.exports=XMOD;

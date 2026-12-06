@@ -7,7 +7,10 @@
      - every body's street door stands on its outline, and opens into a ground-storey room;
      - every planned room is reached (the planner's own route check);
      - it is a residence by its planned rooms: a cottage, or a living room or kitchen with a bedroom;
-     - a shop front opens into a shop; a balcony door is to:'balcony' on an upper storey (for M4's walk).
+     - a shop front opens into a shop; a balcony door is to:'balcony' on an upper storey, its deck before the door at the floor;
+     - M4: a roof stair hut is a planned level reached by the planner's own stair or ladder (the record keeps the first spot the
+       planner fits: XMOD.setFit, as the page sets it), its door on its own outline facing the deck; with no spot that fits it
+       stands shut, unplanned (counted, and held under 10% of the huts).
    The furnished residence audit (a bed, a food and an item container per unit) needs the master catalog: the sets sheet's
    verify.py --sets runs it in a browser. Negatives, each a fault and its fix: a door 2 m off its outline, a house with no
    bedroom, two houses sharing one key.
@@ -32,6 +35,10 @@ for (const py of ['python3', 'python']) {
 if (!js) { console.log('FAIL no python to seal the interiors bundle (kits/interiors/kit_bundle.py)'); process.exit(1); }
 (0, eval)(js + ';global.KratorInteriors=KratorInteriors;');
 const IX = global.KratorInteriors, S = IX.sets;
+/* the page's fit hook (settlements/xanadu 89y): the item plans clean as the hollow walls plan it */
+const fits = it => S.instantiate(it, 0, 0, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' }).buildings
+  .every(B => !((B.report || {}).warnings || []).length && !((B.report || {}).unreached || []).length);
+X.setFit(fits);
 
 /* a point's distance off an axis-aligned rect body's outline */
 function offOutline(b, d) {
@@ -66,8 +73,8 @@ function doorsIntoRooms(inst) {
 
 const keys = new Set();
 for (const wealth of ['poor', 'middle', 'rich']) {
-  const errs = [], warn = [], unr = [], off = [], noRoom = [], notRes = [], shops = [], balc = [], dup = [];
-  let rooms = 0, dropped = 0, nshop = 0, nbal = 0;
+  const errs = [], warn = [], unr = [], off = [], noRoom = [], notRes = [], shops = [], balc = [], dup = [], huts = [];
+  let rooms = 0, dropped = 0, nshop = 0, nbal = 0, nhut = 0, shut = 0;
   for (let i = 0; i < N; i++) {
     const H = X.house({ wealth, seed: 1000003 * i + 17, id: wealth + '-' + i }), it = H.interior;
     if (!it) { errs.push(i + ': no interior'); continue; }
@@ -83,7 +90,13 @@ for (const wealth of ['poor', 'middle', 'rich']) {
     if (Object.values(H.slots).indexOf('shop') >= 0) { nshop++;
       const R0 = P.inst.rooms.filter(R => (R.doors || []).some(d => d.to === 'street'));
       if (!R0.some(R => R.kind === 'shop')) shops.push(i + ': ' + R0.map(R => R.kind).join(',')); }
-    for (const b of it.balconies) { nbal++; if (b.to !== 'balcony' || !(b.level >= 1)) balc.push(i + ' ' + b.slot); }
+    for (const b of it.balconies) { nbal++; if (b.to !== 'balcony' || !(b.level >= 1) || !(b.deck && b.deck[2] < b.at[1] && b.deck[3] > b.at[1] && b.at[0] > b.deck[0] && b.at[0] < b.deck[1])) balc.push(i + ' ' + b.slot); }
+    if (it.roofStair) { nhut++; const h = it.hut;
+      if (!h) huts.push(i + ': no hut'); else if (h.closed) shut++;
+      else { const top = P.inst.rooms.filter(R => Math.abs(R.y - h.y) < .01), on = offOutline({ poly: [[h.cx - h.w / 2, h.cz - h.d / 2], [h.cx + h.w / 2, h.cz + h.d / 2]] }, { at: h.door });
+        if (!top.length) huts.push(i + ' (' + h.spot + '): no room at the hut level');
+        if (on > .01) huts.push(i + ' (' + h.spot + '): the hut door ' + on.toFixed(2) + ' m off its outline');
+        if (!it.roofDeck || Math.abs(it.roofDeck.y - h.y) > 1e-6) huts.push(i + ': no roof deck at the hut floor'); } }
   }
   T.ok(wealth + ': every house carries an interior that plans without an error (' + N + ' seeds)', errs.length === 0, errs.slice(0, 3).join(' || '));
   T.ok(wealth + ': every interior key is unique (<def>@<seed>)', dup.length === 0, dup.slice(0, 3).join(', '));
@@ -93,7 +106,9 @@ for (const wealth of ['poor', 'middle', 'rich']) {
   T.ok(wealth + ': every room reached', unr.length === 0, unr.slice(0, 3).join(' || ') + (unr.length > 3 ? ' ... ' + unr.length : ''));
   T.ok(wealth + ': every house a residence by its planned rooms', notRes.length === 0, notRes.slice(0, 4).join(' || ') + (notRes.length > 4 ? ' ... ' + notRes.length : ''));
   if (nshop) T.ok(wealth + ': a shop front opens into a shop (' + nshop + ' houses)', shops.length === 0, shops.slice(0, 4).join(' || '));
-  if (nbal) T.ok(wealth + ': every balcony door to:\'balcony\' on an upper storey (' + nbal + ')', balc.length === 0, balc.slice(0, 4).join(', '));
+  if (nbal) T.ok(wealth + ': every balcony door to:\'balcony\' on an upper storey, its deck before it (' + nbal + ')', balc.length === 0, balc.slice(0, 4).join(', '));
+  if (nhut) { T.ok(wealth + ': every roof stair hut planned as a level reached by its stair, its door on its outline (' + nhut + ' huts, ' + shut + ' shut)', huts.length === 0, huts.slice(0, 4).join(' || '));
+    T.ok(wealth + ': under 10% of the huts stand shut (no spot the planner fits)', shut <= nhut * .1, shut + ' of ' + nhut); }
   console.log('  ' + wealth + ': ' + rooms + ' rooms planned (' + (rooms / N).toFixed(1) + ' a house), ' + dropped + ' dropped by the planner');
 }
 
