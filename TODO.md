@@ -249,6 +249,10 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
 
 ## Ride along with the next all-builds rebuild
 
+- **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
+  style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
+  `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
+  `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
@@ -480,6 +484,10 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   `extra/88d-xa-lakecraft.js`, `extra/88e-xa-stall.js` and `extra/88f-xa-harbour.js` (2026-11-17, Kirstabal's harbour), `extra/88l-xa-mine-works.js`
   (2026-11-23, the stamp mill and the sorting shed: `settlements/xanadu-works` takes it) into `kits/xanadu/src/`, `extra/69dz-ix-xanadu-extra.js`'s item into `kits/interiors/sets/xanadu.js`;
   the kit's sheet takes rows for them; `settlements/pher/kit.json` drops them from `"external"`. Every page of the kit (and `XAK`) changes.
+- **The Xanadu kit's 2026-12-05 pieces into `src/`** (`kits/xanadu/README.md`, "More houses, the village's sacred pieces, the garden's
+  pieces"): `extra/88m-xa-homes-shrines.js` and `extra/88n-xa-garden-pieces.js` into `kits/xanadu/src/` and `xanadu.py` FILES (out of
+  `kits/xanadu/build.py` `OPTIN`); every page of the kit and `XAK` changes. Add their interior set items (`kits/interiors/sets/xanadu.js`)
+  for the houses and the village temple then.
 - **Register the `coyote` culture** (the owner, 2026-11-16, `kits/coyote/PLAN.md` sections 7 and 12): `'coyote': 'Coyote Men'` in
   `core/tags/52-core-tags-vocab.js` `CULTURE_NAMES` (and `test-tags.js`'s digest), with the catalog's `coyote` culture file in
   `FURN_CULTURES` once the kit's C8 has written it. Until then `kits/coyote`'s `tags-vocabulary` assert fails (its `KNOWN_ISSUES.md`).

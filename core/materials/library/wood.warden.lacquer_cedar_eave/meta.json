@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.698,
+    0.738
+   ],
+   "seam_before": [
+    1.864,
+    2.189
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.1,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.15,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.55,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wood",
+  "id": "wood.warden.lacquer_cedar_eave",
+  "metal": 0,
+  "roughness": 0.55,
+  "scale": [
+   1.2,
+   1.2
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "wood.warden.lacquer_cedar_eave.png",
+  "sha1": "b42199161693ac6cc4816e050ca567ab2e0399e3",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247e0-9adf-725f-b5c5-9f815fc07d67), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front-on view of flat planed wooden boards filling the whole frame edge to edge, the grain running vertically. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no knots larger than 3 cm, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: straight-grained mountain cedar boards about 18 cm wide, stained deep terracotta red with an iron-oxide earth and madder pigment in resin oil (#a8442c, #8e3624), the open grain darker where the stain soaked in, the stain worn thin to warm brown wood (#7a4a2e) along the board edges and a few rubbed places, fine checking in the end grain of one or two boards, a soft satin oil sheen kept low; not glossy lacquer, not plastic. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Front-on flat planed boards filling the frame, grain vertical. Flat shadowless scan light. No perspective, big knots, text or border. Edges wrap. Straight-grained mountain cedar boards about 18 cm wide stained deep terracotta red with iron-oxide earth and madder in resin oil (#a8442c, #8e3624), open grain darker, stain worn thin to warm brown wood (#7a4a2e) on board edges and rubbed spots, fine end checking; soft satin oil sheen, not glossy lacquer. Full colour."
+ }
+}

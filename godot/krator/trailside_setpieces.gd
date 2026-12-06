@@ -27,6 +27,7 @@ const KIT_GLBS := [
 	"res://data/props/eternia_nw_valley_trailside_kit.glb",
 	"res://data/props/fleetborn_drownlands_trailside_kit.glb",
 	"res://data/props/world/ringsea_throne_trailside_kit.glb",
+	"res://data/props/world/seers_amber_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -1074,6 +1075,31 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Corsair Broken-Bowsprit False-Lantern Wrecker Crag",
 		"lore": "A tarred bowsprit sparlashed to coastal basalt dangles a hooded sulfur decoy lamp to mimic safe anchorage lights on foul nights.",
 	},
+	# --- Visionary Order of the Needle / Seers (3 — STRICT 0% FERROUS IRON) & Court of the Amber Seal (1) ---
+	"Seer_ExtraplanarAnomalyMonolith": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.38, 0.94, 0.90), "prompt": "Inspect Phase-Ward Anomaly Monolith",
+		"title": "Seer Extraplanar Phase-Anomaly Monolith",
+		"lore": "A tilted dark-basalt stele collared in nephrite and floating bismuth rings that dampens extraplanar phase shear along the boundary ridge.",
+	},
+	"Seer_CompassHillsFluxCairn": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "slope", "prompt": "Check Non-Ferrous Flux Declination Cairn",
+		"title": "Compass Hills Zero-Iron Flux Declination Cairn",
+		"lore": "Dry-stacked slate topped with a bronze-and-nephrite needle prism; caravans check their lodestone drift here before entering the Needle marches.",
+	},
+	"Seer_WayfinderPlumbBench": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "prompt": "Sight Bismuth Wayfinder Plumb Bench",
+		"title": "Seer Wayfinder Bismuth Plumb & Declination Bench",
+		"lore": "A nephrite-slab wayside rest beneath a bronze plumb arch where traveling Visionaries recalibrate hand plumbs and declination scrolls.",
+	},
+	"AmberSeal_CustomsLienPlaque": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.92, 0.62, 0.16), "prompt": "Inspect Amber Seal Customs Lien Plaque",
+		"title": "Court of the Amber Seal Paktong Customs Lien Plaque",
+		"lore": "A fluted paktong-and-nephrite boundary post stamped with the hexagonal honey-amber chancery seal marking bonded escrow jurisdiction.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1532,6 +1558,14 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "shrine" or role == "altar" or fid.contains("screamer"):
 			return "BoilingBay_ScreamerDeadDropAltar"
 		return "NoahsRegret_HookedSunPrizeCacheCove"
+	if culture.contains("amber") or reg.contains("amber-seal") or reg.contains("amber_seal") or fid.contains("lien"):
+		return "AmberSeal_CustomsLienPlaque"
+	if culture.contains("seer") or culture.contains("needle") or reg.contains("seer") or reg.contains("needle") or reg.contains("compass"):
+		if kind == "shrine" or role == "monolith" or fid.contains("anomaly"):
+			return "Seer_ExtraplanarAnomalyMonolith"
+		if role == "bench" or kind == "bench" or fid.contains("plumb"):
+			return "Seer_WayfinderPlumbBench"
+		return "Seer_CompassHillsFluxCairn"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1643,7 +1677,24 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 		elif rlow.contains("fell") or rlow.contains("kimr") or rlow.contains("blakhed"):
 			pool = ["Fell_HighwayChokePicketBarricade", "Fell_KradzHiddenShaftWaymark", "Kimr_CausewayHawrogSkullPole"]
 		elif rlow.contains("compass"):
-			pool = ["Compass_NoIronThirdStoneStele", "Compass_BronzePlugFeatherSplitTor"]
+			pool = [
+				"Compass_NoIronThirdStoneStele",
+				"Compass_BronzePlugFeatherSplitTor",
+				"Seer_CompassHillsFluxCairn",
+				"Seer_WayfinderPlumbBench",
+				"Seer_ExtraplanarAnomalyMonolith",
+			]
+		elif rlow.contains("seer") or rlow.contains("needle"):
+			pool = [
+				"Seer_ExtraplanarAnomalyMonolith",
+				"Seer_CompassHillsFluxCairn",
+				"Seer_WayfinderPlumbBench",
+			]
+		elif rlow.contains("amber"):
+			pool = [
+				"AmberSeal_CustomsLienPlaque",
+				"Seer_WayfinderPlumbBench",
+			]
 		elif rlow.contains("qiblai"):
 			pool = ["Qiblai_KoraPrayerWheelChorten", "Qiblai_AlphGhatHoneyMilkShrine"]
 		elif rlow.contains("locus") or rlow.contains("geomancer") or rlow.contains("siphon") or rlow.contains("loom"):

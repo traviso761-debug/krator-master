@@ -7,7 +7,7 @@
 class_name KCharAnim
 extends RefCounted
 
-const CLIP_NAMES: PackedStringArray = PackedStringArray([
+const CLIP_NAMES: Array[String] = [
 	# Zeijani (3)
 	"zeijani_skylight_mirror_signal",
 	"zeijani_canary_dead_air_check",
@@ -27,7 +27,14 @@ const CLIP_NAMES: PackedStringArray = PackedStringArray([
 	"pirate_lantaka_swivel_brace_fire",
 	"pirate_grapnel_pike_board_pull",
 	"pirate_grog_jug_raucous_toast",
-])
+	# Visionary Order of the Needle / Seers (5) & Court of the Amber Seal (1)
+	"seer_flux_staff_divine",
+	"seer_bismuth_plumb_steady",
+	"seer_alloy_resonance_anneal",
+	"seer_extraplanar_ward_plant",
+	"seer_punch_tape_read",
+	"as_amber_tally_stamp",
+]
 
 const CLIP_META: Dictionary = {
 	"zeijani_skylight_mirror_signal": {
@@ -141,6 +148,50 @@ const CLIP_META: Dictionary = {
 		"loop": false,
 		"combat": false,
 		"prop_hint": "Sip_PirateStonewareGrogJug",
+	},
+	"seer_flux_staff_divine": {
+		"culture": "seers",
+		"duration": 2.80,
+		"loop": true,
+		"combat": false,
+		"prop_hint": "seer_floating_lodestone_staff",
+	},
+	"seer_bismuth_plumb_steady": {
+		"culture": "seers",
+		"duration": 2.60,
+		"loop": true,
+		"combat": false,
+		"prop_hint": "seer_bismuth_diamagnetic_plumb",
+	},
+	"seer_alloy_resonance_anneal": {
+		"culture": "seers",
+		"duration": 2.20,
+		"loop": true,
+		"combat": false,
+		"prop_hint": "seer_nonferrous_flux_anneal_tongs",
+	},
+	"seer_extraplanar_ward_plant": {
+		"culture": "seers",
+		"duration": 1.40,
+		"loop": false,
+		"combat": true,
+		"hit_t": 0.52,
+		"dist_m": 2.15,
+		"prop_hint": "seer_extraplanar_phase_ward_rod",
+	},
+	"seer_punch_tape_read": {
+		"culture": "seers",
+		"duration": 2.50,
+		"loop": true,
+		"combat": false,
+		"prop_hint": "seer_context_window_punch_reel",
+	},
+	"as_amber_tally_stamp": {
+		"culture": "amber_seal",
+		"duration": 1.65,
+		"loop": false,
+		"combat": false,
+		"prop_hint": "as_seal_bank_wax_matrix",
 	},
 }
 
@@ -889,6 +940,140 @@ static func _keyframes_for_clip(clip_name: String) -> Array:
 					["RightUpLeg", _q_ax(Y, -14.0) * _q_ax(X, -10.0)], ["RightLeg", _q_ax(X, 20.0)], ["RightFoot", _q_ax(X, -10.0)],
 					["LeftArm", _q_ax(X, 12.0) * _q_ax(Z, -26.0)], ["LeftForeArm", _q_ax(X, -84.0)],
 					["RightArm", _q_ax(X, -48.0) * _q_ax(Z, 16.0)], ["RightForeArm", _q_ax(X, -74.0)],
+				]},
+			]
+
+		"seer_flux_staff_divine":
+			# Slow arc-sweeping divination holding `seer_floating_lodestone_staff` aloft while tracking flux lines.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.02, 0.0), "turns": [
+					["Hips", _q_ax(Y, -10.0)], ["Spine", _q_ax(X, 4.0) * _q_ax(Y, -8.0)], ["Head", _q_ax(Y, -12.0) * _q_ax(X, -6.0)],
+					["LeftArm", _q_ax(X, -24.0) * _q_ax(Z, -18.0)], ["LeftForeArm", _q_ax(X, -58.0)],
+					["RightArm", _q_ax(X, -78.0) * _q_ax(Y, -18.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -38.0)],
+				]},
+				{"t": 1.40, "hips": Vector3(0.02, -0.01, 0.01), "turns": [
+					["Hips", _q_ax(Y, 12.0)], ["Spine", _q_ax(X, -4.0) * _q_ax(Y, 12.0)], ["Head", _q_ax(Y, 14.0) * _q_ax(X, -10.0)],
+					["LeftArm", _q_ax(X, -32.0) * _q_ax(Z, -22.0)], ["LeftForeArm", _q_ax(X, -66.0)],
+					["RightArm", _q_ax(X, -92.0) * _q_ax(Y, 22.0) * _q_ax(Z, 18.0)], ["RightForeArm", _q_ax(X, -28.0)],
+				]},
+				{"t": 2.80, "hips": Vector3(0.0, -0.02, 0.0), "turns": [
+					["Hips", _q_ax(Y, -10.0)], ["Spine", _q_ax(X, 4.0) * _q_ax(Y, -8.0)], ["Head", _q_ax(Y, -12.0) * _q_ax(X, -6.0)],
+					["LeftArm", _q_ax(X, -24.0) * _q_ax(Z, -18.0)], ["LeftForeArm", _q_ax(X, -58.0)],
+					["RightArm", _q_ax(X, -78.0) * _q_ax(Y, -18.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -38.0)],
+				]},
+			]
+
+		"seer_bismuth_plumb_steady":
+			# Calm diamagnetic plumb-bob sighting posture: left arm extended steady, right hand stabilizing elbow.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.03, 0.0), "turns": [
+					["Spine", _q_ax(X, 6.0)], ["Head", _q_ax(X, 10.0) * _q_ax(Y, -8.0)],
+					["LeftArm", _q_ax(X, -82.0) * _q_ax(Z, -8.0)], ["LeftForeArm", _q_ax(X, -18.0)],
+					["RightArm", _q_ax(X, -42.0) * _q_ax(Y, 24.0)], ["RightForeArm", _q_ax(X, -86.0)],
+				]},
+				{"t": 1.30, "hips": Vector3(0.0, -0.035, 0.01), "turns": [
+					["Spine", _q_ax(X, 8.0) * _q_ax(Y, 4.0)], ["Head", _q_ax(X, 14.0) * _q_ax(Y, 6.0)],
+					["LeftArm", _q_ax(X, -86.0) * _q_ax(Z, -6.0)], ["LeftForeArm", _q_ax(X, -14.0)],
+					["RightArm", _q_ax(X, -46.0) * _q_ax(Y, 28.0)], ["RightForeArm", _q_ax(X, -90.0)],
+				]},
+				{"t": 2.60, "hips": Vector3(0.0, -0.03, 0.0), "turns": [
+					["Spine", _q_ax(X, 6.0)], ["Head", _q_ax(X, 10.0) * _q_ax(Y, -8.0)],
+					["LeftArm", _q_ax(X, -82.0) * _q_ax(Z, -8.0)], ["LeftForeArm", _q_ax(X, -18.0)],
+					["RightArm", _q_ax(X, -42.0) * _q_ax(Y, 24.0)], ["RightForeArm", _q_ax(X, -86.0)],
+				]},
+			]
+
+		"seer_alloy_resonance_anneal":
+			# Rhythmic non-ferrous hearth crucible dip, lift, and nephrite quench stroke using bronze tongs.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.05, 0.0), "turns": [
+					["Spine", _q_ax(X, 14.0) * _q_ax(Y, -12.0)], ["Head", _q_ax(X, 16.0)],
+					["LeftArm", _q_ax(X, -38.0) * _q_ax(Z, -16.0)], ["LeftForeArm", _q_ax(X, -62.0)],
+					["RightArm", _q_ax(X, -56.0) * _q_ax(Z, 12.0)], ["RightForeArm", _q_ax(X, -44.0)],
+				]},
+				{"t": 1.05, "hips": Vector3(0.02, -0.02, 0.02), "turns": [
+					["Spine", _q_ax(X, 6.0) * _q_ax(Y, 16.0)], ["Head", _q_ax(X, 8.0) * _q_ax(Y, 14.0)],
+					["LeftArm", _q_ax(X, -52.0) * _q_ax(Z, -12.0)], ["LeftForeArm", _q_ax(X, -76.0)],
+					["RightArm", _q_ax(X, -84.0) * _q_ax(Y, 18.0)], ["RightForeArm", _q_ax(X, -28.0)],
+				]},
+				{"t": 2.20, "hips": Vector3(0.0, -0.05, 0.0), "turns": [
+					["Spine", _q_ax(X, 14.0) * _q_ax(Y, -12.0)], ["Head", _q_ax(X, 16.0)],
+					["LeftArm", _q_ax(X, -38.0) * _q_ax(Z, -16.0)], ["LeftForeArm", _q_ax(X, -62.0)],
+					["RightArm", _q_ax(X, -56.0) * _q_ax(Z, 12.0)], ["RightForeArm", _q_ax(X, -44.0)],
+				]},
+			]
+
+		"seer_extraplanar_ward_plant":
+			# Defensive anti-extraplanar combat action: raise bronze phase-ward rod high, then drive it into the earth.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.04, 0.0), "turns": [
+					["Hips", _q_ax(Y, -14.0)], ["Spine", _q_ax(X, 8.0)],
+					["LeftUpLeg", _q_ax(X, -14.0)], ["LeftLeg", _q_ax(X, 24.0)],
+					["RightUpLeg", _q_ax(X, -10.0)], ["RightLeg", _q_ax(X, 18.0)],
+					["LeftArm", _q_ax(X, -52.0) * _q_ax(Z, -18.0)], ["LeftForeArm", _q_ax(X, -72.0)],
+					["RightArm", _q_ax(X, -62.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -68.0)],
+				]},
+				{"t": 0.34, "hips": Vector3(0.0, 0.02, -0.03), "turns": [
+					["Hips", _q_ax(Y, 8.0)], ["Spine", _q_ax(X, -14.0)], ["Head", _q_ax(X, -14.0)],
+					["LeftArm", _q_ax(X, -138.0) * _q_ax(Z, -14.0)], ["LeftForeArm", _q_ax(X, -24.0)],
+					["RightArm", _q_ax(X, -144.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -22.0)],
+				]},
+				{"t": 0.56, "hips": Vector3(0.0, -0.14, 0.08), "turns": [
+					["Hips", _q_ax(Y, -6.0)], ["Spine", _q_ax(X, 24.0)], ["Head", _q_ax(X, 10.0)],
+					["LeftUpLeg", _q_ax(X, -32.0)], ["LeftLeg", _q_ax(X, 46.0)],
+					["RightUpLeg", _q_ax(X, 12.0)], ["RightLeg", _q_ax(X, 22.0)],
+					["LeftArm", _q_ax(X, -42.0) * _q_ax(Z, -10.0)], ["LeftForeArm", _q_ax(X, -34.0)],
+					["RightArm", _q_ax(X, -46.0) * _q_ax(Z, 10.0)], ["RightForeArm", _q_ax(X, -32.0)],
+				]},
+				{"t": 1.40, "hips": Vector3(0.0, -0.04, 0.0), "turns": [
+					["Hips", _q_ax(Y, -14.0)], ["Spine", _q_ax(X, 8.0)],
+					["LeftArm", _q_ax(X, -52.0) * _q_ax(Z, -18.0)], ["LeftForeArm", _q_ax(X, -72.0)],
+					["RightArm", _q_ax(X, -62.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -68.0)],
+				]},
+			]
+
+		"seer_punch_tape_read":
+			# Two-handed inspection of `seer_context_window_punch_reel` with subtle head scan & indexing crank.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.02, 0.0), "turns": [
+					["Spine", _q_ax(X, 10.0)], ["Head", _q_ax(X, 22.0) * _q_ax(Y, -10.0)],
+					["LeftArm", _q_ax(X, -52.0) * _q_ax(Z, -14.0)], ["LeftForeArm", _q_ax(X, -82.0)],
+					["RightArm", _q_ax(X, -48.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -88.0)],
+				]},
+				{"t": 1.25, "hips": Vector3(0.0, -0.025, 0.01), "turns": [
+					["Spine", _q_ax(X, 12.0)], ["Head", _q_ax(X, 24.0) * _q_ax(Y, 12.0)],
+					["LeftArm", _q_ax(X, -54.0) * _q_ax(Z, -12.0)], ["LeftForeArm", _q_ax(X, -84.0)],
+					["RightArm", _q_ax(X, -56.0) * _q_ax(Z, 18.0)], ["RightForeArm", _q_ax(X, -76.0)],
+				]},
+				{"t": 2.50, "hips": Vector3(0.0, -0.02, 0.0), "turns": [
+					["Spine", _q_ax(X, 10.0)], ["Head", _q_ax(X, 22.0) * _q_ax(Y, -10.0)],
+					["LeftArm", _q_ax(X, -52.0) * _q_ax(Z, -14.0)], ["LeftForeArm", _q_ax(X, -82.0)],
+					["RightArm", _q_ax(X, -48.0) * _q_ax(Z, 14.0)], ["RightForeArm", _q_ax(X, -88.0)],
+				]},
+			]
+
+		"as_amber_tally_stamp":
+			# Official Court of the Amber Seal chancery wax-matrix strike & firm downward seal press.
+			return [
+				{"t": 0.00, "hips": Vector3(0.0, -0.03, 0.0), "turns": [
+					["Spine", _q_ax(X, 8.0)], ["Head", _q_ax(X, 16.0)],
+					["LeftArm", _q_ax(X, -44.0) * _q_ax(Z, -16.0)], ["LeftForeArm", _q_ax(X, -78.0)],
+					["RightArm", _q_ax(X, -48.0) * _q_ax(Z, 16.0)], ["RightForeArm", _q_ax(X, -76.0)],
+				]},
+				{"t": 0.45, "hips": Vector3(0.0, -0.01, -0.01), "turns": [
+					["Spine", _q_ax(X, 4.0) * _q_ax(Y, -8.0)], ["Head", _q_ax(X, 12.0)],
+					["LeftArm", _q_ax(X, -44.0) * _q_ax(Z, -16.0)], ["LeftForeArm", _q_ax(X, -80.0)],
+					["RightArm", _q_ax(X, -98.0) * _q_ax(Z, 18.0)], ["RightForeArm", _q_ax(X, -52.0)],
+				]},
+				{"t": 0.85, "hips": Vector3(0.0, -0.07, 0.03), "turns": [
+					["Spine", _q_ax(X, 18.0) * _q_ax(Y, 6.0)], ["Head", _q_ax(X, 22.0)],
+					["LeftArm", _q_ax(X, -48.0) * _q_ax(Z, -14.0)], ["LeftForeArm", _q_ax(X, -82.0)],
+					["RightArm", _q_ax(X, -46.0) * _q_ax(Z, 10.0)], ["RightForeArm", _q_ax(X, -58.0)],
+				]},
+				{"t": 1.65, "hips": Vector3(0.0, -0.03, 0.0), "turns": [
+					["Spine", _q_ax(X, 8.0)], ["Head", _q_ax(X, 16.0)],
+					["LeftArm", _q_ax(X, -44.0) * _q_ax(Z, -16.0)], ["LeftForeArm", _q_ax(X, -78.0)],
+					["RightArm", _q_ax(X, -48.0) * _q_ax(Z, 16.0)], ["RightForeArm", _q_ax(X, -76.0)],
 				]},
 			]
 
