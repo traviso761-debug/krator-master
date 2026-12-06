@@ -1,263 +1,440 @@
 {
  "build": "resources",
- "note": "The Resources kit's adapter onto the material library (core/materials/PLAN.md): the ore nodes' rock is the same boulder set the Islanders kit draws its stone with, so a node reads the same in either kit. The ore faces (coal, tar, efflor, malachite, quartz, cassiterite, galena, gossan, pegmatite) are library sets in full colour, no tint; the vertex colour only varies them. The nuggets are vertex colours. The ground is the Scyvoi kit's withered grass, a neutral backdrop. The sulfur crusts are the library's ground.sulphur, in full colour. potash and soda (2026-10-26, the Catch's two salts): the library's ochre salt polygons and soda crust, full colour. marble (2026-11-03, the quarry node): the library grey marble rock.marble012, full colour. The mined goods of Gemini's trade model (2026-11-16, 44s-44u): peat the bog's cut peat hag and its sphagnum top; qsand the park sand tinted toward white for the quartz-sand pit; druze the geode's crystal lining in the rock-crystal pockets; alabaster the library alabaster for its quarry; tepui the Korona tepui quartzite for the diamond conglomerate. Zinc (sphalerite), lodestone (magnetite), opal matrix, jade and amber have no set yet: vertex colours, prompts in core/materials/PROMPTS-NEEDED.md section 60.",
+ "note": "The Resources kit adapter onto core/materials/library: full PBR maps across all 29 resource kinds and their 78 natural geological source formations (gossan & BIF & laterite iron, malachite/azurite & native-basalt & VMS-chimney copper, quartz-reef & alluvial-placer & sinter gold, greisen-granite & stream-placer & pegmatite tin, galena-gneiss & wire-gossan & rhodochrosite silver, pegmatite & carbonatite & ferromanganese rare-earth, sandstone-seam & anthracite & petrified-lignite coal, fumarole & acid-sinter & caprock sulfur, caliche & overhang & badland saltpeter, evaporite potash/soda/tufa/gypsum/selenite/halite, tar-seep & mud-volcano & oil-sand crude, norite & garnierite-laterite & komatiite nickel, calacatta & skarn & black marble, sphalerite & smithsonite & VMS zinc, Muzo-shale & pegmatite emerald, spiderweb & ironstone turquoise, fulgurite-magnetite & black-sand lodestone, sphagnum-hag & fen peat, blowout & tepui & trinitite silica, milky-druze & smoky & basalt-amethyst quartz, karstic & onyx alabaster, pitch-lake & gilsonite bitumen, boulder-ironstone & opaline-sinter & fossil-ammolite opal, tepui-conglomerate & kimberlite & pothole diamond, alluvial-pounamu & serpentinite-lens jade, blue-earth & swamp-wood amber).",
  "size": 512,
  "families": {
   "stone": {
    "lib": "rock.rock_boulder_dry",
-   "scale": [
-    2.6,
-    2.6
-   ],
-   "tint": {
-    "keep": 0.3,
-    "mean": 0.78,
-    "contrast": 1.15
-   },
-   "roughLift": 0.3,
-   "specular": 0.2,
-   "breakup": {
-    "mix": 0.5,
-    "macro": 0.08,
-    "cell": 6
-   }
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.3, "mean": 0.78, "contrast": 1.15 },
+   "roughLift": 0.28,
+   "specular": 0.22,
+   "breakup": { "mix": 0.5, "macro": 0.08, "cell": 6 }
   },
   "earth": {
    "lib": "earth.floor.packed",
-   "scale": [
-    3.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 0.3,
-    "mean": 0.78
-   },
-   "roughLift": 0.4,
+   "scale": [2.8, 2.8],
+   "tint": { "keep": 0.3, "mean": 0.78 },
+   "roughLift": 0.38,
    "specular": 0.15
   },
   "ground": {
    "lib": "ground.withered_grass",
-   "scale": [
-    4.0,
-    4.0
-   ],
-   "tint": {
-    "keep": 0.7,
-    "mean": 0.66,
-    "contrast": 1.1
-   },
+   "scale": [4.0, 4.0],
+   "tint": { "keep": 0.7, "mean": 0.66, "contrast": 1.1 },
    "roughLift": 0.4,
    "specular": 0.15,
-   "breakup": {
-    "mix": 0.6,
-    "macro": 0.12,
-    "cell": 14
-   }
+   "breakup": { "mix": 0.6, "macro": 0.12, "cell": 14 }
   },
   "sulphur": {
    "lib": "ground.sulphur",
-   "scale": [
-    1.6,
-    1.6
-   ],
-   "tint": {
-    "keep": 0.95,
-    "mean": 0.8
-   },
-   "roughLift": 0.3,
-   "specular": 0.15
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.95, "mean": 0.8 },
+   "roughLift": 0.22,
+   "specular": 0.22
+  },
+  "sulfcrust": {
+   "lib": "ground.sulfur.crust",
+   "size": 256,
+   "scale": [1.3, 1.3],
+   "roughLift": 0.18,
+   "specular": 0.24
   },
   "coal": {
    "lib": "rock.coal",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "scale": [1.4, 1.4],
+   "roughLift": 0.06,
+   "specular": 0.34
   },
   "tar": {
    "lib": "ground.tar.seep",
-   "scale": [
-    3.0,
-    3.0
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "scale": [2.4, 2.4],
+   "roughLift": 0.05,
+   "specular": 0.36
   },
   "efflor": {
    "lib": "ground.efflorescence",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.6, 1.6],
+   "roughLift": 0.15,
+   "specular": 0.22
   },
   "malachite": {
    "lib": "rock.malachite",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.2, 1.2],
+   "roughLift": 0.08,
+   "specular": 0.32
+  },
+  "azurite": {
+   "lib": "rock.azurite",
+   "size": 256,
+   "scale": [1.1, 1.1],
+   "roughLift": 0.06,
+   "specular": 0.35
   },
   "quartz": {
    "lib": "rock.quartz.vein",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.4, 1.4],
+   "roughLift": 0.08,
+   "specular": 0.32
+  },
+  "mquartz": {
+   "lib": "mineral.quartz.milky.stepped",
+   "size": 256,
+   "scale": [1.2, 1.2],
+   "roughLift": 0.05,
+   "specular": 0.38
+  },
+  "smoky": {
+   "lib": "mineral.quartz.smoky",
+   "size": 256,
+   "scale": [0.9, 0.9],
+   "roughLift": 0.04,
+   "specular": 0.42
   },
   "cassiterite": {
    "lib": "rock.cassiterite",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.3, 1.3],
+   "roughLift": 0.06,
+   "specular": 0.36
   },
   "galena": {
    "lib": "rock.galena",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.2, 1.2],
+   "metal": 0.55,
+   "roughLift": 0.04,
+   "specular": 0.48
   },
   "gossan": {
    "lib": "rock.gossan",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "scale": [1.8, 1.8],
+   "roughLift": 0.14,
+   "specular": 0.22
+  },
+  "ironstone": {
+   "lib": "rock.ironstone.banded",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.12,
+   "specular": 0.28
+  },
+  "laterite": {
+   "lib": "rock.laterite",
+   "scale": [2.0, 2.0],
+   "roughLift": 0.22,
+   "specular": 0.18
   },
   "pegmatite": {
    "lib": "rock.pegmatite",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.1,
-   "specular": 0.2
+   "size": 256,
+   "scale": [1.4, 1.4],
+   "roughLift": 0.08,
+   "specular": 0.3
+  },
+  "ferromn": {
+   "lib": "mineral.crust.ferromanganese",
+   "size": 256,
+   "scale": [1.3, 1.3],
+   "metal": 0.25,
+   "roughLift": 0.12,
+   "specular": 0.32
   },
   "potash": {
    "lib": "ground.salt.ochre",
-   "scale": [
-    1.6,
-    1.6
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": null
-   },
-   "roughLift": 0.3,
-   "specular": 0.25
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 1.0, "mean": null },
+   "roughLift": 0.24,
+   "specular": 0.26
   },
   "soda": {
    "lib": "ground.soda.crust",
-   "scale": [
-    1.6,
-    1.6
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": null
-   },
-   "roughLift": 0.3,
-   "specular": 0.25
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 1.0, "mean": null },
+   "roughLift": 0.24,
+   "specular": 0.26
+  },
+  "tufa": {
+   "lib": "stone.travertine.tufa",
+   "size": 256,
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.55, "mean": 0.8 },
+   "roughLift": 0.22,
+   "specular": 0.22
+  },
+  "gypsum": {
+   "lib": "rock.gypsum.bedded",
+   "scale": [1.7, 1.7],
+   "roughLift": 0.14,
+   "specular": 0.26
+  },
+  "selenite": {
+   "lib": "mineral.selenite",
+   "size": 256,
+   "scale": [0.8, 0.8],
+   "roughLift": 0.03,
+   "specular": 0.44
+  },
+  "halite": {
+   "lib": "rock.halite.cut",
+   "scale": [1.4, 1.4],
+   "roughLift": 0.08,
+   "specular": 0.34
   },
   "marble": {
    "lib": "rock.marble012",
-   "scale": [
-    1.6,
-    1.6
-   ],
+   "scale": [1.7, 1.7],
+   "roughLift": 0.08,
+   "specular": 0.3
+  },
+  "calacatta": {
+   "lib": "stone.marble.calacatta",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.08,
+   "specular": 0.32
+  },
+  "skarn": {
+   "lib": "rock.skarn.banded",
+   "size": 256,
+   "scale": [1.5, 1.5],
    "roughLift": 0.1,
+   "specular": 0.28
+  },
+  "bmarble": {
+   "lib": "stone.marble.black",
+   "scale": [1.7, 1.7],
+   "roughLift": 0.07,
+   "specular": 0.34
+  },
+  "peridotite": {
+   "lib": "rock.peridotite.rind",
+   "size": 256,
+   "scale": [1.6, 1.6],
+   "roughLift": 0.14,
    "specular": 0.25
+  },
+  "serpentinite": {
+   "lib": "rock.serpentinite",
+   "scale": [1.6, 1.6],
+   "roughLift": 0.08,
+   "specular": 0.34
+  },
+  "nephrite": {
+   "lib": "stone.nephrite",
+   "size": 256,
+   "scale": [0.9, 0.9],
+   "roughLift": 0.04,
+   "specular": 0.42
+  },
+  "sphalerite": {
+   "lib": "rock.sphalerite",
+   "size": 256,
+   "scale": [1.1, 1.1],
+   "metal": 0.22,
+   "roughLift": 0.05,
+   "specular": 0.42
+  },
+  "sulfide": {
+   "lib": "rock.sulfide.chimney",
+   "size": 256,
+   "scale": [1.3, 1.3],
+   "metal": 0.3,
+   "roughLift": 0.1,
+   "specular": 0.36
+  },
+  "schistem": {
+   "lib": "rock.schist.emerald",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.09,
+   "specular": 0.28
+  },
+  "turq": {
+   "lib": "rock.turquoise.vein",
+   "size": 256,
+   "scale": [0.85, 0.85],
+   "roughLift": 0.05,
+   "specular": 0.34
+  },
+  "magnetite": {
+   "lib": "rock.magnetite",
+   "size": 256,
+   "scale": [1.4, 1.4],
+   "metal": 0.48,
+   "roughLift": 0.08,
+   "specular": 0.44
+  },
+  "magsand": {
+   "lib": "ground.sand.magnetite",
+   "size": 256,
+   "scale": [1.5, 1.5],
+   "metal": 0.25,
+   "roughLift": 0.16,
+   "specular": 0.32
   },
   "peat": {
    "lib": "ground.peat.hag",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.2,
+   "scale": [1.5, 1.5],
+   "roughLift": 0.22,
    "specular": 0.15
+  },
+  "bpeat": {
+   "lib": "ground.peat.black",
+   "size": 256,
+   "scale": [1.4, 1.4],
+   "roughLift": 0.18,
+   "specular": 0.18
   },
   "bog": {
    "lib": "ground.sphagnum",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "roughLift": 0.3,
+   "scale": [1.5, 1.5],
+   "roughLift": 0.28,
    "specular": 0.15
   },
   "qsand": {
    "lib": "ground.park_sand",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 0.25,
-    "mean": 0.88
-   },
-   "roughLift": 0.4,
-   "specular": 0.15
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.22, "mean": 0.88 },
+   "roughLift": 0.34,
+   "specular": 0.18
   },
   "druze": {
    "lib": "stone.geode.druze",
-   "scale": [
-    0.4,
-    0.4
-   ],
+   "size": 256,
+   "scale": [0.45, 0.45],
    "roughLift": 0.0,
-   "specular": 0.35
+   "specular": 0.44
   },
   "alabaster": {
    "lib": "stone.alabaster",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "roughLift": 0.1,
-   "specular": 0.25
+   "scale": [1.3, 1.3],
+   "roughLift": 0.08,
+   "specular": 0.32
+  },
+  "onyx": {
+   "lib": "stone.onyx",
+   "size": 256,
+   "scale": [1.1, 1.1],
+   "roughLift": 0.05,
+   "specular": 0.38
   },
   "tepui": {
    "lib": "rock.quartzite.tepui",
-   "scale": [
-    2.5,
-    2.5
-   ],
+   "scale": [2.2, 2.2],
    "roughLift": 0.1,
-   "specular": 0.2
+   "specular": 0.22
   },
-  "schistem": {
-   "lib": "rock.schist.emerald",
-   "scale": [
-    2.0,
-    2.0
-   ],
+  "opalmat": {
+   "lib": "rock.opal.matrix",
+   "scale": [1.4, 1.4],
    "roughLift": 0.1,
+   "specular": 0.28
+  },
+  "opalinlay": {
+   "lib": "inlay.opal",
+   "size": 256,
+   "scale": [0.55, 0.55],
+   "roughLift": 0.02,
+   "specular": 0.48
+  },
+  "opalsinter": {
+   "lib": "ground.sinter.opaline",
+   "size": 256,
+   "scale": [1.3, 1.3],
+   "roughLift": 0.06,
+   "specular": 0.38
+  },
+  "ammolite": {
+   "lib": "stone.ammolite.opalshell",
+   "size": 256,
+   "scale": [0.75, 0.75],
+   "roughLift": 0.04,
+   "specular": 0.45
+  },
+  "blueearth": {
+   "lib": "rock.amber.blueearth",
+   "scale": [1.6, 1.6],
+   "roughLift": 0.2,
+   "specular": 0.18
+  },
+  "petrified": {
+   "lib": "wood.petrified",
+   "size": 256,
+   "scale": [1.1, 1.1],
+   "roughLift": 0.12,
+   "specular": 0.26
+  },
+  "vbasalt": {
+   "lib": "rock.basalt.vesicular",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.16,
+   "specular": 0.24
+  },
+  "columnar": {
+   "lib": "rock.columnar",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.14,
+   "specular": 0.26
+  },
+  "cobble": {
+   "lib": "ground.wadi.cobble",
+   "scale": [1.8, 1.8],
+   "roughLift": 0.2,
+   "specular": 0.22
+  },
+  "sinter": {
+   "lib": "ground.sinter",
+   "size": 256,
+   "scale": [1.5, 1.5],
+   "roughLift": 0.12,
+   "specular": 0.28
+  },
+  "granite": {
+   "lib": "rock.granite.tor",
+   "scale": [2.2, 2.2],
+   "roughLift": 0.14,
    "specular": 0.25
   },
-  "turq": {
-   "lib": "rock.turquoise.vein",
-   "scale": [
-    0.8,
-    0.8
-   ],
-   "roughLift": 0.05,
-   "specular": 0.3
+  "gneiss": {
+   "lib": "rock.gneiss.banded",
+   "scale": [2.0, 2.0],
+   "roughLift": 0.14,
+   "specular": 0.25
+  },
+  "trinitite": {
+   "lib": "ground.glass.trinitite",
+   "size": 256,
+   "scale": [1.2, 1.2],
+   "roughLift": 0.04,
+   "specular": 0.44
+  },
+  "goldm": {
+   "lib": "metal.gold",
+   "size": 256,
+   "scale": [0.6, 0.6],
+   "metal": 0.85,
+   "tint": { "keep": 0.55, "mean": 0.74 },
+   "roughLift": 0.04,
+   "specular": 0.5
+  },
+  "copperm": {
+   "lib": "metal.copper.mantra",
+   "size": 256,
+   "scale": [0.7, 0.7],
+   "metal": 0.8,
+   "tint": { "keep": 0.65, "mean": 0.7 },
+   "roughLift": 0.06,
+   "specular": 0.48
+  },
+  "ironm": {
+   "lib": "metal.iron.pitted",
+   "size": 256,
+   "scale": [0.8, 0.8],
+   "metal": 0.68,
+   "tint": { "keep": 0.35, "mean": 0.62 },
+   "roughLift": 0.1,
+   "specular": 0.42
   }
  }
 }

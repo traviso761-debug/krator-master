@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), KIT = path.resolve(__dirname, '..');
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 ['core/rand/08-core-rand.js', 'core/tags/50-core-tags.js', 'core/tags/52-core-tags-vocab.js',
- 'kits/resources/src/42r-res-ore.js', 'kits/resources/src/43r-res-fields.js', 'kits/resources/src/45r-res-field.js',
+ 'kits/resources/src/42r-res-ore.js', 'kits/resources/src/42t-res-sources.js', 'kits/resources/src/43r-res-fields.js', 'kits/resources/src/45r-res-field.js',
  'kits/resources/src/46r-res-ledger.js'].forEach(run);
 const DATA = JSON.parse(fs.readFileSync(path.join(KIT, 'data', 'geology.json'), 'utf8'));
 let fails = 0, n = 0;
@@ -186,6 +186,30 @@ const LG = RES_LEDGER.build();
   const txt = JSON.stringify({ tile: [Tg.x0, Tg.z0, Tg.x1, Tg.z1], nodes: tile, lodes: DATA.stats.lodes }, null, 0) + '\n';
   if (process.argv.indexOf('--ledger') >= 0) { fs.writeFileSync(f, txt); console.log('wrote ' + f); }
   ok(fs.existsSync(f) && fs.readFileSync(f, 'utf8') === txt, 'godot/golden-field.json is the tile of this data (--ledger rewrites it)'); }
+
+/* ---- natural geological sources (42t-res-sources.js): 2-3 unworked formations per kind, deterministic geology resolver */
+{ run('kits/resources/src/42s-res-ore-mined.js');
+  const kinds = Object.keys(RES_ORE.kinds);
+  ok(kinds.length === 29 && kinds.every(k => Array.isArray(RES_SOURCES[k]) && RES_SOURCES[k].length >= 2 && RES_SOURCES[k].length <= 3),
+    'every resource kind has 2-3 natural geological sources (' + kinds.length + ' kinds)');
+  const totalSrc = kinds.reduce((s, k) => s + RES_SOURCES[k].length, 0);
+  ok(totalSrc === 75 && RES_ORE.sources === RES_SOURCES, '75 total natural geological sources across 29 kinds (' + totalSrc + ')');
+  ok(kinds.every(k => RES_SOURCES[k].every(s => s.id && s.name && s.note && !/cradle|trough|rickle|ashlar|a-frame|spade/i.test(s.name + ' ' + s.note))),
+    'every source spec is a purely natural geological formation');
+  ok(resSourcesOf('nonesuch').length === 1 && resSourceVariant('nonesuch', { v: 2 }) === 0,
+    'negative: an unknown kind falls back to a single default source at v=0');
+  ok(resSourceVariant('gold', { placer: true }) === 1 && resSourceVariant('tin', { placer: true }) === 1 && resSourceVariant('diamond', { placer: true }) === 2,
+    'placer flag selects the alluvial/pothole placer source');
+  ok(resSourceVariant('gold', { placer: false, province: 'volcanic' }) === 2 && resSourceVariant('gold', { placer: false, province: 'granite' }) === 0,
+    'province selects epithermal sinter in volcanic ground vs quartz reef in granite');
+  ok(resSourceVariant('copper', { province: 'basalt' }) === 1 && resSourceVariant('copper', { province: 'rift' }) === 2 && resSourceVariant('copper', { province: 'granite' }) === 0,
+    'copper resolves native basalt (v=1), rift sulfide chimney (v=2), porphyry gossan (v=0)');
+  ok(resSourceVariant('silica', { ruin: true }) === 2 && resSourceVariant('silica', { ruin: false, province: 'quartzite' }) === 1,
+    'ruin ground selects vitrified blast-rim trinitite silica (v=2), quartzite selects grus (v=1)');
+  ok(resSourceVariant('iron', { source: 'banded-iron' }) === 1 && resSourceVariant('iron', { v: -1 }) === 2,
+    'explicit source id and modulo v override work');
+  const vA = resSourceVariant('iron', { province: 'crystalline', x: 14200, z: -8300 }), vB = resSourceVariant('iron', { province: 'crystalline', x: 14200, z: -8300 });
+  ok(vA === vB && vA === 0, 'deterministic source variant at world coordinates'); }
 
 console.log(fails ? fails + ' of ' + n + ' FAILED' : 'all passed (' + n + ' checks)');
 process.exit(fails ? 1 : 0);
