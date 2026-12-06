@@ -23,8 +23,10 @@ const ZJ_API={REG,DEFS,SITES,ROWS,ZJ_LIFE,
 const PB={
  /* the void plans' rock: every void at least minRock from every other building's voids and from the open air; joined voids
     (a building's own rooms, a stair into a tube) are exempt by their `joins` */
- thin(C){const out=[];C.prims.forEach(P=>{if(P.kind==='mass'||P.kind==='monolith')return;
-   C.prims.forEach(Q=>{if(P===Q||Q.kind==='mass'||Q.kind==='monolith'||P.owner===Q.owner)return;if((P.joins||[]).includes(Q.id)||(Q.joins||[]).includes(P.id))return;
+ thin(C){const out=[];C.prims.forEach(P=>{if(P.kind==='mass'||P.kind==='monolith')return;const a=P.box;
+   C.prims.forEach(Q=>{if(P===Q||Q.kind==='mass'||Q.kind==='monolith'||P.owner===Q.owner)return;const b=Q.box;
+    if(a&&b&&(a[0]>b[1]||b[0]>a[1]||a[2]>b[3]||b[2]>a[3]||a[4]>b[5]||b[4]>a[5]))return;
+    if((P.joins||[]).includes(Q.id)||(Q.joins||[]).includes(P.id))return;
     const t=C.thickness(P.id,Q.id);if(t<C.minRock)out.push(P.id+'/'+Q.id+' '+t.toFixed(2));});
    const r=C.roof(P.id);if(r<C.minRock)out.push(P.id+'/air '+r.toFixed(2));});return out;},
  /* floor samples (the centroid and two more points of every carved floor) against the meshed surface below them */
@@ -71,10 +73,13 @@ const PB={
    ['the kitchen again',-11.7,-25.0],['the kitchen door',-10,-23],['the court again',-4,-23],['the east door',4,-23],['the corridor',10.2,-23],['the shrine',10.2,-16.8],
    ['the corridor again',10.2,-21.2],['a servant’s cell',12.6,-21.2],['back',10.2,-21.2],['the cistern',10.2,-32.2]]));
   return out;},
+ recAt(S){return REG.find(r=>!r.parent&&r.key===S.key&&Math.abs(r.x-S.x)<.01&&Math.abs(r.z-S.z)<.01);},
+ sitePosRoute(W0,S,start,way){return PB.route(W0,[S.x+start[0],S.z+start[1],0],way.map(w=>[w[0],S.x+w[1],S.z+w[2],w[3]]));},
  /* a planned body's route: depth first through the interiors planner's nav graph from the street (its doors, rooms, stair foot
     and top), back along each edge it took, so every room and the stair both ways */
- plannedRoute(W0,key){const S=SITES.find(s=>s.key===key);if(!S)return null;const rec=REG.find(r=>!r.parent&&r.key===key&&Math.abs(r.x-S.x)<.01&&Math.abs(r.z-S.z)<.01);
-  const inst=KratorInteriors.sets.instantiate(zjItem(key),0,0,0,{register:false,prefix:zwPrefix(rec)}),way=[];let start=null;
+ plannedRoute(W0,keyOrSite){const S=typeof keyOrSite==='object'&&keyOrSite?keyOrSite:SITES.find(s=>s.key===keyOrSite);if(!S)return null;const rec=PB.recAt(S);
+  const it=(rec&&rec.ix)||zjItem(S.key);if(!it)return null;
+  const inst=KratorInteriors.sets.instantiate(it,0,0,0,{register:false,prefix:zwPrefix(rec)}),way=[];let start=null;
   for(const B of inst.buildings){const G=B.graph,adj={},by={},seen={};G.edges.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a);});G.nodes.forEach(n=>by[n.id]=n);
    const st=G.nodes.find(n=>n.tag==='street');if(!st)continue;if(!start)start=[S.x+st.x,S.z+st.z,0];
    /* a stair's top is left by its landing (0.7 m on along the flight), as a walker does: the graph's straight line from the top
@@ -135,10 +140,11 @@ const PB={
    const log=/_carved$/.test(S.key)?PB.siteRoute(W,S.key,[0,3],[['the shopfront',0,.4],['over the counter',-.6,-2.0,false],['the counter’s gap',1.6,-.5],
      ['the selling room',1.6,-2.6],['the back door',0,-4.8],['the passage',0,-6.8],['the workroom',0,-9.6],['back',0,-4.8],['the selling room again',1.6,-2.6],['out',1.6,-.5],['the street',1.6,2.5]]):PB.plannedRoute(W,S.key);
    if(log)out.push({name:S.key,log});}return out;},
- /* P3c's works, guard, trade and additions: a carved item's own `route` (its legs from the street, in its frame), a planned
-    body's by its planner's graph (`route: 'planned'`) */
- worksRoutes(W,only){const out=[];for(const S of SITES){if(only&&S.key!==only)continue;const it=zjItem(S.key);if(!it||!it.route)continue;
-   const log=it.route==='planned'?PB.plannedRoute(W,S.key):PB.siteRoute(W,S.key,it.routeFrom||[0,3],it.route);if(log)out.push({name:S.key,log});}return out;},
+ /* P3c's works, guard, trade and additions (plus any per-instance rec.ix modular route): a carved item's own `route`
+    (its legs from the street, in its frame), a planned body's by its planner's graph (`route: 'planned'`) */
+ worksRoutes(W,only){const out=[];for(const S of SITES){if(only&&S.key!==only)continue;const rec=PB.recAt(S),it=(rec&&rec.ix)||zjItem(S.key);if(!it||!it.route)continue;
+   const nm=S.o&&S.o.v?S.key+'#'+S.o.v:S.key;
+   const log=it.route==='planned'?PB.plannedRoute(W,S):PB.sitePosRoute(W,S,it.routeFrom||[0,3],it.route);if(log)out.push({name:nm,key:S.key,rec,log});}return out;},
  /* the constructed houses: the domed hut, the three domes round their yard (hand-written), the planned house (its graph) */
  houseRoutes(W){const out=[],r=(name,log)=>{if(log)out.push({name,log});};
   r('domed hut',PB.siteRoute(W,'zj_house_built_poor',[0,4.5],[['the door',0,2.6],['inside',0,0],['across',0,-1.6]]));
@@ -171,9 +177,16 @@ function hostChecks(){const R=[],add=(name,ok,detail)=>R.push({name,ok:!!ok,deta
   cr.map(e=>e.name+': '+(PB.routeOk(e.log)?e.log.length+' legs':e.log.filter(s=>s.ok!==s.expect).map(s=>s.name+(s.ok?' PASSED':' REFUSED')+' @'+s.feet).join(', '))).join(' | '));
  const sr=PB.shopRoutes(KWALK),sbad=sr.filter(e=>!PB.routeOk(e.log));if(sr.length)add('walk-route-shops',sr.length===24&&!sbad.length,
   sbad.length?sbad.map(e=>e.name+': '+e.log.filter(s=>s.ok!==s.expect).map(s=>s.name+(s.ok?' PASSED':' REFUSED')+' @'+s.feet).slice(0,3).join(', ')).join(' | '):sr.length+' shops, '+sr.reduce((a,e)=>a+e.log.length,0)+' legs');
- const wk=PB.worksRoutes(KWALK),wbad=wk.filter(e=>!PB.routeOk(e.log)),wn=SITES.filter(S=>{const it=zjItem(S.key);return it&&it.route;}).length;
+ const wk=PB.worksRoutes(KWALK),wbad=wk.filter(e=>!PB.routeOk(e.log)),wn=SITES.filter(S=>{const rec=PB.recAt(S),it=(rec&&rec.ix)||zjItem(S.key);return it&&it.route;}).length;
  if(wn)add('walk-route-works',wk.length===wn&&!wbad.length,
   wbad.length?wbad.map(e=>e.name+': '+e.log.filter(s=>s.ok!==s.expect).map(s=>s.name+(s.ok?' PASSED':' REFUSED')+' @'+s.feet).slice(0,3).join(', ')).join(' | '):wk.length+' buildings, '+wk.reduce((a,e)=>a+e.log.length,0)+' legs');
+ if(typeof ZJCATA!=='undefined'){const ck=wk.filter(e=>/^zj_mod_catacomb_/.test(e.key)),cbad=ck.filter(e=>!PB.routeOk(e.log));
+  const topos=new Set(REG.filter(r=>r.zjcata).map(r=>r.zjcata.topology));
+  add('walk-route-catacombs',ck.length>=4&&!cbad.length&&topos.size===4,
+   cbad.length?cbad.map(e=>e.name+': '+e.log.filter(s=>s.ok!==s.expect).map(s=>s.name+' REFUSED @'+s.feet).join(', ')).join(' | '):ck.length+' catacombs ('+Array.from(topos).sort().join(', ')+'), '+ck.reduce((a,e)=>a+e.log.length,0)+' legs');}
+ if(typeof ZJMOD!=='undefined'){const mrec=REG.filter(r=>r.zjmod||r.zjcata),mbad=[];
+  for(const r of mrec){const v=r.zjmod?ZJMOD.validate(r.zjmod):ZJCATA.validate(r.zjcata);if(v.length)mbad.push(r.key+'#'+r.v+': '+v[0]);}
+  add('modular-records',mrec.length>0&&!mbad.length,mbad.length?mbad.join(' | '):mrec.length+' modular houses and catacombs pass ZJMOD/ZJCATA validate');}
  const jn=PB.joins(KWALK),np=KWALK.floors.filter(f=>f.kind==='strip'&&/^(cavern|built):stair/.test(f.tag)).length;
  add('walk-joins',np>0&&!jn.length,jn.length?jn.length+' passages leave a gap: '+jn.slice(0,8).join(', '):np+' carved passages each join the floors at both ends');
  return R;}
@@ -209,6 +222,8 @@ function hostNegatives(){const R=[],add=(name,failed,detail)=>R.push({name,faile
  /* the works' routes with the brewery's cellar stair left out of the walk map */
  {const R0=REG.find(r=>r.key==='zj_brewery');if(R0){const W=PB.copyWalk(f=>f.name===R0.tid+'.cellar-stair');for(const b of KWALK.blocks)W.block(b.box,b.tag);
   const e=PB.worksRoutes(W,'zj_brewery')[0];if(e)add('walk-route-works: the cellar stair missing',!PB.routeOk(e.log),e.log.filter(s=>s.ok!==s.expect).map(s=>s.name).slice(0,3).join(', '));}}
+ if(typeof ZJCATA!=='undefined'){const R0=REG.find(r=>r.zjcata);if(R0){const W=PB.copyWalk(f=>f.name===R0.tid+'.descent');for(const b of KWALK.blocks)W.block(b.box,b.tag);
+  const e=PB.worksRoutes(W,R0.key).find(x=>x.rec===R0);if(e)add('walk-route-catacombs: entrance descent stair missing',!PB.routeOk(e.log),e.log.filter(s=>s.ok!==s.expect).map(s=>s.name).slice(0,3).join(', '));}}
  /* joins: one cell's doorway strip shortened by 1 m at its room end (it runs 0.4 m into the room's floor, whose walk edge is 0.3 m in: 0.8 lands on that edge) */
  {let done=false;const W=PB.copyWalk(f=>{if(!done&&/-door$/.test(f.name)&&f.kind==='strip'){done=true;return true;}return false;});
   const f=KWALK.floors.find(f=>/-door$/.test(f.name)&&f.kind==='strip');if(f){const dx=f.b[0]-f.a[0],dz=f.b[1]-f.a[1],L=Math.hypot(dx,dz),k=(L-1)/L;

@@ -20,16 +20,18 @@ DEFAULT_VIEWS = (
 
 EXTRA_JS = r"""() => {
   const R = [];
-  /* 1. All 28 dil_* VERN.def buildings & ramparts registered with culture: 'iziz', style: 'dilihan' */
+  const isMod = typeof SHEET !== 'undefined' && SHEET.build === 'dilihan-modular';
+  /* 1. All dil_* VERN.def buildings registered with culture: 'iziz', style: 'dilihan' */
   const dilKeys = Object.keys(VERN.defs).filter(k => /^dil_/.test(k));
   const badTag = dilKeys.filter(k => {
     const t = VERN.defs[k].tags || {};
     return t.culture !== 'iziz' || t.style !== 'dilihan' || !t.wealth || !t.type || !t.type.length;
   });
+  const wantDefs = isMod ? 31 : 28;
   R.push({
-    name: 'dilihan-28-defs',
-    ok: dilKeys.length === 28 && badTag.length === 0,
-    detail: dilKeys.length + '/28 dil_* defs registered, badTag=' + badTag.length
+    name: 'dilihan-defs',
+    ok: dilKeys.length === wantDefs && badTag.length === 0,
+    detail: dilKeys.length + '/' + wantDefs + ' dil_* defs registered, badTag=' + badTag.length
   });
 
   /* 2. Kiln-brick, mortar, laterite & terracotta tile PBR materials bound */
@@ -54,11 +56,13 @@ EXTRA_JS = r"""() => {
     }
   }
   const mixedRow = SHEET_ROWS.find(r => r.family.indexOf('Mixed Street') === 0);
-  const mixedDil = mixedRow ? mixedRow.keys.filter(k => /^dil_/.test(k)).length : 0;
-  const mixedVern = mixedRow ? mixedRow.keys.filter(k => /^vern_/.test(k)).length : 0;
+  const rowKeys = mixedRow ? mixedRow.keys.map(k => typeof k === 'string' ? k : k.key) : [];
+  const mixedDil = rowKeys.filter(k => /^dil_/.test(k)).length;
+  const mixedVern = rowKeys.filter(k => /^vern_/.test(k)).length;
+  const minDil = isMod ? 4 : 6, minVern = isMod ? 3 : 6;
   R.push({
     name: 'mixed-street-cohesion-and-zero-overlaps',
-    ok: overlaps.length === 0 && mixedDil >= 6 && mixedVern >= 6,
+    ok: overlaps.length === 0 && mixedDil >= minDil && mixedVern >= minVern,
     detail: 'overlaps=' + overlaps.length + ', mixedStreet=(' + mixedDil + ' dil_* + ' + mixedVern + ' vern_*)'
   });
 
@@ -66,6 +70,13 @@ EXTRA_JS = r"""() => {
 }"""
 
 if __name__ == '__main__':
+    is_mod_arg = any('dilihan-modular' in a for a in sys.argv[1:])
+    mod_views = (
+        'Overview|Poor — Dogtrot Cottages & Jali Pergola Workyards|'
+        'Middle — Impluvium Courtyards, Sleeping Verandas & Wind-Wells|'
+        'Rich — Peristyle Impluvium Villas & Malqaf Factor Manors|'
+        'Mixed Street — Dilihan & Iziz Vernacular (detailMix)'
+    )
     if '--views' not in sys.argv and '--all-views' not in sys.argv and '--cam' not in sys.argv:
-        sys.argv.extend(['--views', DEFAULT_VIEWS])
-    sheet_verify.run('dilihan', census=True, extra=EXTRA_JS)
+        sys.argv.extend(['--views', mod_views if is_mod_arg else DEFAULT_VIEWS])
+    sheet_verify.run('dilihan', census=not is_mod_arg, extra=EXTRA_JS)

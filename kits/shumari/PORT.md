@@ -35,6 +35,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/93b-bio-45-sm-init.js` | 3.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/93b-bio-80-sm-flora.js` | 4.5 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/93e-sm-export.js` | 3.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | core/export adapter |
+| `extra/88p-sm-mod-record.js` | 21.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | SMMOD: Shumari modular record on core/modhouse; no three.js, no DOM |
+| `extra/88q-sm-mod-parts.js` | 13.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | SMMOD_DRAW parts, Doriyan regional details & smDrawGrafts |
+| `extra/88r-sm-mod-houses.js` | 12.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 18 | 0 | 0 | 0 | 0 | 0 | smModDraw & 4 sm-mod-* defs (8281..8284) |
+| `extra/89m-sm-mod-rows.js` | 1.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase rows |
+| `extra/92t-sm-mod-views.js` | 0.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase views |
 
 ## Notes
 

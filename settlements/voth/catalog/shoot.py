@@ -23,9 +23,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root: th
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
+    class QuietServer(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+        def handle_error(self, request, client_address):
+            e = sys.exc_info()[1]
+            if isinstance(e, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+                return
+            super().handle_error(request, client_address)
     handler = functools.partial(Quiet, directory=ROOT)
-    httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
-    httpd.daemon_threads = True
+    httpd = QuietServer(('127.0.0.1', 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd.server_address[1]
 
@@ -65,12 +71,21 @@ async def main(a):
         keys = a.keys
         if a.all or (a.src and not keys):
             keys = await page.evaluate("(s) => ASSETS.filter(A => !s || (A.source||'').indexOf(s) >= 0).map(A => A.key)", a.src or '')
+        if keys:
+            # SwiftShader headless Chromium briefly loses & restores its initial WebGL context in the first ~1.5 s
+            await page.wait_for_timeout(1800)
+            await page.wait_for_function('typeof renderer !== "undefined" && !renderer.getContext().isContextLost()', timeout=30000)
+            # Warm KF_TEX data-URL detail maps on the event loop before synchronous _shotQuad renders
+            await page.evaluate('([k]) => { if (ASSET_BY_KEY[k]) window._shotQuad(k, 0); }', [keys[0]])
+            await page.wait_for_function('typeof KF_API === "undefined" || !KF_API.textureInfo || KF_API.textureInfo().pending === 0', timeout=15000)
         for k in keys:
             n = await page.evaluate('(k) => ASSET_BY_KEY[k] ? ASSET_BY_KEY[k].variants : 0', k)
             if not n:
                 print('no such key', k); continue
             vs = [a.v] if a.v is not None else range(n)
             for v in vs:
+                await page.evaluate('([k, v]) => window._shotQuad(k, v)', [k, v])
+                await page.wait_for_function('typeof KF_API === "undefined" || !KF_API.textureInfo || KF_API.textureInfo().pending === 0', timeout=15000)
                 url = await page.evaluate('([k, v]) => window._shotQuad(k, v)', [k, v])
                 fn = os.path.join(out, f'{k}-v{v}.png')
                 open(fn, 'wb').write(base64.b64decode(url.split(',')[1]))

@@ -1,0 +1,4 @@
+dist/*.html
+dist/*.tex.*.js
+shots/
+.syntax.js

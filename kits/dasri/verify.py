@@ -32,7 +32,8 @@ ASSERT_JS = r"""()=>{
  R.push({name:'buildings-typed',ok:!badTyped.length,detail:badTyped.length?badTyped.join(', '):'every building has culture and BUILDING_TYPES'});
  const TA=A.tags().audit;
  R.push({name:'tags-vocabulary',ok:TA.unknown===0&&TA.missingCulture===0&&TA.missingTypes===0&&TA.records>=45,detail:TA.records+' records, unknown '+TA.unknown+(TA.unknown?' '+JSON.stringify(TA.unknownValues)+JSON.stringify(TA.unknownKeys):'')});
- R.push({name:'every-def-builds',ok:A.kitCoverage().length===0&&Object.keys(A.DEFS).length===28,detail:A.kitCoverage().join(', ')||(Object.keys(A.DEFS).length+' defs, all 28 placed')});
+ const expDefs=typeof DSMOD!=='undefined'?35:28;
+ R.push({name:'every-def-builds',ok:A.kitCoverage().length===0&&Object.keys(A.DEFS).length===expDefs,detail:A.kitCoverage().join(', ')||(Object.keys(A.DEFS).length+' defs, all '+expDefs+' placed')});
  const heavy=F.filter(f=>f.tris>(f.budget||120000));
  R.push({name:'triangle-budget',ok:!heavy.length,detail:heavy.length?heavy.map(f=>f.key+' '+f.tris+' > '+f.budget).join(' | '):'heaviest '+Math.max(...F.map(f=>f.tris))+' tris'});
  const nf=A.doors().filter(d=>d.cls==='building'&&(!d.front||![d.front.local.x,d.front.local.z,d.front.local.yaw].every(isFinite)||d.front.source==='default'));
@@ -47,6 +48,10 @@ ASSERT_JS = r"""()=>{
  R.push({name:'register-contrast',ok:RG.ok,detail:RG.bad.length?RG.bad.join(' | '):RG.urban+' Jabal urban sites ('+RG.shibam+' Shibam white-crowned) + '+RG.village+' Dasri village/oasis sites'});
  const CA=A.cliffAudit();
  R.push({name:'cliff-lock-contract',ok:CA.ok,detail:CA.bad.length?CA.bad.slice(0,8).join(' | '):CA.jabalCliff+' Jabal cliff sites + '+CA.vilCliff+' village ledge sites + all '+CA.protosTested+' defs verified in cliff mode (negative fails '+CA.negFailed+')'});
+ if(typeof A.modAudit==='function'){
+  const MA=A.modAudit();
+  R.push({name:'dsmod-audit',ok:MA.ok,detail:MA.bad.length?MA.bad.join(' | '):MA.count+' DSMOD sites ('+MA.urbanMod+' urban, '+MA.villageMod+' village, '+MA.cliffMod+' cliff-locked, '+MA.graftsPlaced+' caravan grafts; frames='+MA.framesSeen.length+')'});
+ }
  const f1=A.fingerprint(),f2=A.rebuild();
  R.push({name:'deterministic',ok:f1===f2,detail:f1+' then '+f2});
  const M=A.materials();

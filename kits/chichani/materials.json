@@ -1,0 +1,266 @@
+{
+ "build": "chichani",
+ "note": "Archaic Shim & Chichani Homelands PBR material adapter (kits/chichani). Maps every Chichani masonry, relief, bronze, verdigris, Blitrit dye, moss, and solar medallion family in place to committed .webp packs in settlements/voth/catalog/tex/, settlements/voth/tex/, and kits/catalog/tex/ with zero duplicate binary files.",
+ "size": 512,
+ "families": {
+  "basalt": {
+   "lib": "rock.basalt.vesicular",
+   "srcTex": "settlements/voth/catalog/tex:vsBasalt",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.15, "mean": 0.55 },
+   "metal": 0.02
+  },
+  "basaltPol": {
+   "lib": "stone.basalt.polished",
+   "srcTex": "settlements/voth/tex:int_basalt",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.35, "mean": 0.50 },
+   "metal": 0.06
+  },
+  "ashlar": {
+   "lib": "stone.cut",
+   "srcTex": "settlements/voth/catalog/tex:vsStone",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.15, "mean": 0.55 },
+   "metal": 0
+  },
+  "sandstone": {
+   "lib": "stone.sandstone.ashlar",
+   "srcTex": "settlements/voth/tex:int_ashlar",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.35, "mean": 0.58 },
+   "metal": 0
+  },
+  "travertine": {
+   "lib": "stone.travertine",
+   "srcTex": "settlements/voth/tex:int_stone",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.25, "mean": 0.56 },
+   "metal": 0
+  },
+  "tuff": {
+   "lib": "stone.tuff.polished",
+   "srcTex": "settlements/voth/tex:int_tuff",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.35, "mean": 0.55 },
+   "metal": 0
+  },
+  "oldwall": {
+   "lib": "rock.old_stone_wall",
+   "srcTex": "settlements/voth/tex:int_oldwall",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.40, "mean": 0.50 },
+   "metal": 0
+  },
+  "rubble": {
+   "lib": "rock.large_sandstone_blocks",
+   "srcTex": "settlements/voth/tex:int_blocks",
+   "scale": [3.0, 3.0],
+   "tint": { "keep": 0.15, "mean": 0.50 },
+   "metal": 0
+  },
+  "banco": {
+   "lib": "earth.banco.eroded",
+   "srcTex": "settlements/voth/tex:int_wall",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.25, "mean": 0.52 },
+   "metal": 0
+  },
+  "stucco": {
+   "lib": "plaster.white_stucco_02",
+   "srcTex": "settlements/voth/tex:int_stucco",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.15, "mean": 0.62 },
+   "metal": 0
+  },
+  "carved": {
+   "lib": "wood.carved",
+   "srcTex": "settlements/voth/tex:int_carved",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.35, "mean": 0.50 },
+   "metal": 0
+  },
+  "relief": {
+   "lib": "plaster.patterned_clay_plaster",
+   "srcTex": "settlements/voth/tex:int_relief",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.20, "mean": 0.54 },
+   "metal": 0
+  },
+  "frieze_red": {
+   "lib": "patterns/common/frieze-palmette-red",
+   "srcTex": "settlements/voth/tex:frieze_red",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.85, "mean": 0.50 },
+   "metal": 0
+  },
+  "crimson": {
+   "lib": "patterns/voth/filigree-crimson",
+   "srcTex": "settlements/voth/tex:filigree_crimson",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.85, "mean": 0.48 },
+   "metal": 0
+  },
+  "blitrit": {
+   "lib": "patterns/voth/filigree-purple",
+   "srcTex": "settlements/voth/tex:filigree_purple",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.85, "mean": 0.48 },
+   "metal": 0
+  },
+  "damask": {
+   "lib": "patterns/voth/damask-purple-gold",
+   "srcTex": "settlements/voth/tex:damask_purple",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.85, "mean": 0.50 },
+   "metal": 0
+  },
+  "bronze": {
+   "lib": "metal.bronze.cast",
+   "srcTex": "settlements/voth/catalog/tex:vsBronze",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.35, "mean": 0.55 },
+   "metal": 0.78
+  },
+  "gilt": {
+   "lib": "metal.gold",
+   "srcTex": "settlements/voth/tex:int_gilt",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.75, "mean": 0.54 },
+   "metal": 0.85
+  },
+  "iron": {
+   "lib": "metal.iron.pitted",
+   "srcTex": "settlements/voth/catalog/tex:vsSteel",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.25, "mean": 0.50 },
+   "metal": 0.68
+  },
+  "verdigris": {
+   "lib": "metal.bronze.verdigris",
+   "srcTex": "settlements/voth/catalog/tex:vsVerd",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.45, "mean": 0.55 },
+   "metal": 0.45
+  },
+  "scale": {
+   "lib": "metal.scale",
+   "srcTex": "settlements/voth/tex:int_scale",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.25, "mean": 0.52 },
+   "metal": 0.55
+  },
+  "jade": {
+   "lib": "patterns/common/zellige-lotus-teal",
+   "srcTex": "settlements/voth/tex:inlay_jade",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.85, "mean": 0.50 },
+   "metal": 0
+  },
+  "tileGreen": {
+   "lib": "patterns/voth/tile-green-glazed",
+   "srcTex": "settlements/voth/tex:pal_tile",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.85, "mean": 0.50 },
+   "metal": 0
+  },
+  "mosaic": {
+   "lib": "paving.marble_mosaic_tiles",
+   "srcTex": "settlements/voth/tex:int_mosaic",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.80, "mean": 0.50 },
+   "metal": 0
+  },
+  "wood": {
+   "lib": "wood.weathered_brown_planks",
+   "srcTex": "settlements/voth/catalog/tex:vsWood",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.20, "mean": 0.55 },
+   "metal": 0
+  },
+  "beam": {
+   "lib": "wood.beam",
+   "srcTex": "settlements/voth/tex:int_beam",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.35, "mean": 0.50 },
+   "metal": 0
+  },
+  "thatch": {
+   "lib": "cloth.hide.canopy",
+   "srcTex": "settlements/voth/tex:hide_canopy",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.15, "mean": 0.52 },
+   "metal": 0
+  },
+  "cloth": {
+   "lib": "cloth.canvas",
+   "srcTex": "settlements/voth/catalog/tex:vsCloth",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.10, "mean": 0.55 },
+   "metal": 0
+  },
+  "banner": {
+   "lib": "patterns/voth/banner-glyph-rust",
+   "srcTex": "settlements/voth/tex:banner_rust",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.80, "mean": 0.50 },
+   "metal": 0
+  },
+  "kilim": {
+   "lib": "patterns/voth/kilim-tri",
+   "srcTex": "settlements/voth/tex:canopy_kilim",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.85, "mean": 0.50 },
+   "metal": 0
+  },
+  "moss": {
+   "lib": "ground.grass_ground",
+   "srcTex": "settlements/voth/tex:grass",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.15, "mean": 0.50 },
+   "metal": 0
+  },
+  "sun_medallion": {
+   "lib": "patterns/common/medallion-sunray",
+   "srcTex": "settlements/voth/tex:medallion_sun",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.90, "mean": 0.52 },
+   "metal": 0
+  },
+  "jali": {
+   "lib": "patterns/common/jali-diamond",
+   "srcTex": "settlements/voth/tex:jali",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.65, "mean": 0.52 },
+   "metal": 0
+  },
+  "paving": {
+   "lib": "paving.flagstone",
+   "srcTex": "settlements/voth/tex:road_flag",
+   "scale": [2.8, 2.8],
+   "tint": { "keep": 0.55, "mean": 0.52 },
+   "metal": 0
+  },
+  "cobble": {
+   "lib": "paving.grassy_cobblestone",
+   "srcTex": "settlements/voth/tex:road_alley",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.70, "mean": 0.52 },
+   "metal": 0
+  },
+  "earth": {
+   "lib": "earth.floor.packed",
+   "srcTex": "settlements/voth/tex:int_earth",
+   "scale": [2.8, 2.8],
+   "tint": { "keep": 0.20, "mean": 0.50 },
+   "metal": 0
+  },
+  "ground": {
+   "lib": "ground.grass_ground",
+   "srcTex": "settlements/voth/tex:grass",
+   "scale": [4.5, 4.5],
+   "tint": { "keep": 0.25, "mean": 0.50 },
+   "metal": 0
+  }
+ }
+}
