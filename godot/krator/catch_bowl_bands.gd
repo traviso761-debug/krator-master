@@ -58,7 +58,6 @@ func bind(p_host: Node3D, p_cam: Camera3D) -> void:
 	fauna_loader.bevel = false
 	for k: String in ["dromedary", "goat", "sheep"]:
 		fauna_loader.only_protos["fauna:%s#0" % k] = true
-	fauna_loader.ensure_collection("fauna")
 	stats["ms_bind"] = Time.get_ticks_msec() - t0
 	_clear_camp_grounds()
 	_loads = BandLoads.new()
@@ -263,6 +262,7 @@ func ensure_kits() -> void:
 	var t0 := Time.get_ticks_msec()
 	city.ensure_kit("desert-nomads")
 	city.ensure_kit("tents")
+	fauna_loader.ensure_collection("fauna")    # the camels, goats and sheep (res://data/vehicles/fauna.glb) with the kits, not at bind
 	stats["ms_kits"] = Time.get_ticks_msec() - t0
 	stats["kits_ready"] = true
 
