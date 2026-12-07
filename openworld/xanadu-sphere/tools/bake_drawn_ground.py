@@ -64,6 +64,20 @@ SHORE_NEAR = 48.0                       # drawn metres of beach at BANK_GRADE ro
 SHORE_RUN = 400.0                       # drawn metres: the longest stretch of steep shore kept (a lakeside hill; the owner, 2026-12-06)
 SHORE_GENTLE = 0.5                      # the grade a longer stretch takes past its beach (27 degrees)
 CALDERA_LEVEL = -520.0                  # Lake Erehwon's level: its rim is cut by valleys (the owner, 2026-12-06: Atitlan)
+RIM_SLOPE = 0.9                         # the steepest ground on Lake Erehwon's rim near the water (42 degrees; the owner, 2026-12-07:
+                                        # "this peak sticks out a bit too much and this cliff looks too steep")
+ABORA_CRATER_R = 320.0                  # drawn metres: Mount Abora's crater, the rim's radius from the summit (the owner, 2026-12-07)
+ABORA_CRATER_DEPTH = 170.0              # drawn metres: the crater's floor under the rim's mean
+ABORA_BOWL = 1.8                        # the bowl's profile, (r / R) ** this: its wall at the rim about 1 (at 2.5 it stood at 2)
+ABORA_FLANK = 1.0                       # the cone's steepest side (45 degrees), within ABORA_FLANK_R of the summit
+ABORA_FLANK_R = 2400.0                  # drawn metres
+ABORA_NOTCH = 130.0                     # drawn metres: the crater's floor at least this far under the rim's lowest notch
+ABORA_LAKE_FREE = 8.0                   # drawn metres: the crater lake's level under the rim's lowest notch
+ABORA_LAKE_MIN = 15.0                   # drawn metres: the least depth a crater lake is drawn at
+POND_SPILL = 2.0                        # drawn metres: a pond whose level stands this far over its lowest bank is breached
+POND_COLUMN = 10.0                      # drawn metres: check 12e, a pond this far over its lowest bank on the tiles stands as a column
+POND_DRAIN = 50                         # cells: a breached pond this small is drained (the bigger ones are reported)
+RIM_SLOPE_REACH = 1200.0                # drawn metres from the water the cap holds, fading out over the next 400 m
 VALLEY_GAP = 700.0                      # drawn metres: every stretch of the rim this near a valley's mouth (valleys 0.7-1.4 km apart)
 VALLEY_LEN = (1300.0, 2400.0)           # drawn metres up from the mouth to the valley's head, by the valley's hash
 VALLEY_HALF = (70.0, 140.0)             # drawn metres: the floor's half-width at the mouth (the fan a lake town sits on)
@@ -255,14 +269,15 @@ FARM_SLOPE = 0.7            # drawn slope: steeper ground round a village is lef
 FARM_PATCH = 160.0          # drawn metres: the hashed field-and-wild pattern's cell
 
 
-def villages(W):
-    """the hamlets and villages (VILLAGE_KINDS) the terraces belong to: (id, (s, t), people)"""
+def villages(W, seats=None):
+    """the hamlets and villages (VILLAGE_KINDS) the terraces belong to: (id, (s, t), people), at SEATS (drawn_seats) when
+    given"""
     out = []
     for tid, t in BC.towns().items():
         if t.get('kind') not in VILLAGE_KINDS:
             continue
         m = re.search(r'([\d,]+) people', t.get('note') or '')
-        d = W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
+        d = seats[tid] if seats is not None and tid in seats else W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
         out.append((tid, (float(d[0]), float(d[1])), float(m.group(1).replace(',', '')) if m else 1000.0))
     return out
 
@@ -273,6 +288,252 @@ FARM_TRADES = ('xl.tea-terraces', 'xl.orchard', 'xl.saffron', 'xl.mulberry', 'xl
 def farm_r(people, tid=''):
     """a village's farm ring: 200 m + 0.1 m a head within FARM_R, half as wide again for a village that lives by its crop"""
     return float(np.clip(200.0 + 0.1 * people, *FARM_R)) * (1.5 if tid in FARM_TRADES else 1.0)
+
+
+# the drawn seats (the owner, 2026-12-07: "spread the towns"; "put one or two towns on the island, it's gotten huge"): the
+# places round Lake Erehwon are built full size (world_map FOOT_R, HELD empty) on ground drawn at 1:30, and drawn where
+# W.forward puts them their footprints overlapped in 25 pairs. The land is not too small (43.9 km of outer shore, 27 km
+# wanted side by side): the towns crowd where the model's pins crowd. So the drawn layer seats them apart; their real
+# positions (core/region/data/xan-tune.js, the sim's) stay
+SEAT_SHORE = 400.0          # drawn metres: a place this near the water sits on the shore, kept in order along it
+SEAT_GAP = 80.0             # drawn metres between two footprints
+SEAT_ISLE = ('xl.stack', 'xl.lotus', 'xl.hot-bath', 'xl.pottery')   # seated on the island's coast, facing where they stood
+                                        # (the west shore's crowd and the east's: the rim's 28.5 km of shore held 26 km of
+                                        # footprints side by side, and more round its bends)
+SEAT_FIXED = ('s57bkv9741',) + tuple(i for _n, i in BC.STOPS)   # Erehwon (the anchor) and the trails' stops stay put
+
+
+def foot_r(tid, kind):
+    """a place's footprint radius (world_map's, real metres: the places are built full size)"""
+    import world_map as WM
+    return WM.FOOT_R.get(tid, WM.FOOT_R_BY_KIND.get(kind, 500.0))
+
+
+def _ring(mask, D, step=16.0):
+    """the longest contour of MASK (smoothed over 64 m) in drawn metres, closed and resampled every STEP metres"""
+    import contourpy
+    g = contourpy.contour_generator(z=ndimage.gaussian_filter(mask.astype(np.float64), 4.0), line_type='Separate')
+    L = max(g.lines(0.5), key=len)
+    P = np.c_[D.s0 + L[:, 0] * D.cell, D.t0 + L[:, 1] * D.cell]
+    if np.hypot(*(P[0] - P[-1])) > 1e-6:
+        P = np.vstack([P, P[:1]])
+    a = np.r_[0.0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    u = np.arange(0.0, a[-1], step)
+    return np.c_[np.interp(u, a, P[:, 0]), np.interp(u, a, P[:, 1])], float(a[-1])
+
+
+def _pava(y):
+    """the nondecreasing sequence nearest Y (least squares: pool adjacent violators)"""
+    v, w, n = [], [], []
+    for x in y:
+        v.append(float(x))
+        w.append(1.0)
+        n.append(1)
+        while len(v) > 1 and v[-2] > v[-1]:
+            tw = w[-2] + w[-1]
+            v[-2] = (v[-2] * w[-2] + v[-1] * w[-1]) / tw
+            w[-2] = tw
+            n[-2] += n[-1]
+            v.pop(), w.pop(), n.pop()
+    return np.repeat(v, n)
+
+
+def _relax(u0, g, fixed, Lr):
+    """positions along a closed ring of length LR, in the order of U0 (sorted), each pair of neighbours at least G apart
+    (G[a]: a to the next, round the ring), the FIXED ones held, the rest as near U0 as they can stand (least squares).
+    The ring is cut at each fixed place (with none, opposite the widest gap) and each run between two cuts is a bounded
+    isotonic fit of u - (the gaps before it)"""
+    n = len(u0)
+    u0 = np.asarray(u0, float)
+    if n < 2:
+        return u0.copy()
+    fx = [a for a in range(n) if fixed[a]]
+    if not fx:
+        gaps = [(u0[(a + 1) % n] - u0[a]) % Lr for a in range(n)]
+        a = int(np.argmax(gaps))
+        order = [(a + 1 + q) % n for q in range(n)]
+        base = u0[order[0]] - (gaps[a] - g[a]) / 2.0
+        y = (u0[order] - base) % Lr
+        G = np.r_[0.0, np.cumsum([g[order[q]] for q in range(n - 1)])]
+        v = _pava(y - G)
+        lo, hi = 0.0, Lr - g[a] - G[-1]
+        v = np.clip(v - max(0.0, v[-1] - hi) + max(0.0, lo - v[0]), lo, hi) if hi >= lo else v
+        out = np.empty(n)
+        out[order] = (base + v + G) % Lr
+        return out
+    out = u0.copy()
+    for q, f in enumerate(fx):
+        f2 = fx[(q + 1) % len(fx)]
+        run = []
+        a = (f + 1) % n
+        while a != f2:
+            run.append(a)
+            a = (a + 1) % n
+        if not run:
+            continue
+        span = (u0[f2] - u0[f]) % Lr or Lr
+        y = (u0[run] - u0[f]) % Lr
+        G = np.r_[0.0, np.cumsum([g[run[k]] for k in range(len(run) - 1)])]
+        lo, hi = g[f], span - g[run[-1]] - G[-1]
+        v = np.clip(_pava(y - G), lo, max(lo, hi))
+        out[run] = (u0[f] + v + G) % Lr
+    return out
+
+
+def drawn_seats(D, W):
+    """every place's drawn seat (s, t), by id: W.forward's point, except on the drawn ground (D's box), where the places on
+    Lake Erehwon's shore
+    (their point within SEAT_SHORE of the water) keep their order along it and are pushed apart along it until no two
+    footprints come within SEAT_GAP (the outer shore's places on its contour, SEAT_ISLE's on the island's, facing where they
+    stood), each as far from the water as it stood; and the places inland of them pushed off any footprint they overlap.
+    SEAT_FIXED stay. Returns (seats, report)"""
+    seats = dict(drawn_towns(W))
+    lake, rim = D.caldera_mask()
+    if lake is None:
+        return seats, {}
+    T = BC.towns()
+    c = D.cell
+    ny, nx = D.H.shape
+    dl = ndimage.distance_transform_edt(~lake) * c
+    filled = ndimage.binary_fill_holes(lake)
+    lab, n = ndimage.label(filled & ~lake)
+    isle = lab == (1 + int(np.argmax(ndimage.sum(np.ones(lab.shape), lab, np.arange(1, n + 1))))) if n else np.zeros(lake.shape, bool)
+    rings = {'rim': _ring(filled, D), 'isle': _ring(isle, D)}
+    land_of = {'rim': ndimage.gaussian_filter((~filled).astype(np.float64), 6.0),
+               'isle': ndimage.gaussian_filter(isle.astype(np.float64), 6.0)}
+
+    def at(F, s, t):
+        return float(ndimage.map_coordinates(F, [[(t - D.t0) / c], [(s - D.s0) / c]], order=1, mode='nearest')[0])
+
+    _dw, (_wj, _wi) = ndimage.distance_transform_edt(D.wet, return_indices=True)
+
+    def dry(v):
+        """V, or the nearest dry cell's centre when V lies on water (an inland place pushed into a pond)"""
+        i, j = int(round((v[0] - D.s0) / c)), int(round((v[1] - D.t0) / c))
+        if not (0 <= i < nx and 0 <= j < ny) or not D.wet[j, i]:
+            return tuple(float(x) for x in v)
+        return (D.s0 + float(_wi[j, i]) * c, D.t0 + float(_wj[j, i]) * c)
+
+    def landward(ring, s, t):
+        F = land_of[ring]
+        e = 8.0
+        v = np.array([at(F, s + e, t) - at(F, s - e, t), at(F, s, t + e) - at(F, s, t - e)])
+        return v / (np.hypot(*v) or 1.0)
+    P = {}          # id: [ring or None, r, depth (from the water), fixed]
+    for tid, (s, t) in seats.items():
+        i, j = int(round((s - D.s0) / c)), int(round((t - D.t0) / c))
+        if not (0 <= i < nx and 0 <= j < ny):
+            continue
+        r = foot_r(tid, T[tid].get('kind'))
+        ring = None
+        if tid in SEAT_ISLE:
+            ring = 'isle'
+        elif dl[j, i] <= SEAT_SHORE:
+            ring = 'isle' if isle[j, i] else 'rim'
+        P[tid] = [ring, r, max(float(dl[j, i]), 30.0) if tid not in SEAT_ISLE else 60.0, tid in SEAT_FIXED]
+    # each shore place's arc position: its nearest point on its ring (the island's: the nearest to where it stood)
+    u0 = {}
+    for tid, (ring, _r, _d, _f) in P.items():
+        if ring is None:
+            continue
+        R, _L = rings[ring]
+        u0[tid] = float(np.argmin(np.hypot(R[:, 0] - seats[tid][0], R[:, 1] - seats[tid][1]))) * 16.0
+    extra = {}      # (a, b): metres added to a pair's gap along its ring where their footprints still met
+    report = {'rounds': 0, 'moved': {}}
+    for rnd in range(40):
+        new = dict(seats)
+        for ring, (R, Lr) in rings.items():
+            ids = sorted([k for k in u0 if P[k][0] == ring], key=lambda k: u0[k])
+            if not ids:
+                continue
+            g = [P[a][1] + P[b][1] + SEAT_GAP + extra.get((a, b), 0.0) for a, b in zip(ids, ids[1:] + ids[:1])]
+            if len(ids) == 1:
+                g = [0.0]
+            uu = _relax([u0[k] for k in ids], g, [P[k][3] for k in ids], Lr)
+            for k, u in zip(ids, uu):
+                if P[k][3]:
+                    continue
+                q = int(round(u / 16.0)) % len(R)
+                s, t = R[q]
+                nv = landward(ring, s, t)
+                new[k] = (float(s + nv[0] * P[k][2]), float(t + nv[1] * P[k][2]))
+        # inland places: kept where they were pushed, pushed again off any footprint they overlap
+        for k, (ring, r, _d, fx) in P.items():
+            if ring is None and k in report['moved']:
+                new[k] = report['moved'][k]
+        ids = list(P)
+        bad = 0
+        for qa in range(len(ids)):
+            for qb in range(qa + 1, len(ids)):
+                a, b = ids[qa], ids[qb]
+                va, vb = np.array(new[a]), np.array(new[b])
+                d = float(np.hypot(*(va - vb)))
+                need = P[a][1] + P[b][1] + SEAT_GAP
+                if d >= need - 0.5:
+                    continue
+                bad += 1
+                deficit = need - d
+                e = (vb - va) / (d or 1.0)
+                ma = P[a][0] is None and not P[a][3]
+                mb = P[b][0] is None and not P[b][3]
+                if ma or mb:
+                    # an inland place steps off (both: each half way)
+                    if ma and mb:
+                        new[a] = dry(va - e * deficit / 2.0)
+                        new[b] = dry(vb + e * deficit / 2.0)
+                    elif ma:
+                        new[a] = dry(va - e * deficit)
+                    else:
+                        new[b] = dry(vb + e * deficit)
+                    for k in (a, b):
+                        if P[k][0] is None and not P[k][3]:
+                            report['moved'][k] = new[k]
+                elif P[a][0] is not None and P[b][0] is not None and P[a][0] == P[b][0]:
+                    # two on one ring: the gap after the first of them (round the shorter way) widens by the deficit (the
+                    # shore curves between them)
+                    Lr = rings[P[a][0]][1]
+                    ring_ids = sorted([k for k in u0 if P[k][0] == P[a][0]], key=lambda k: u0[k])
+                    o = (a, b) if (u0[b] - u0[a]) % Lr <= Lr / 2.0 else (b, a)
+                    nxt = ring_ids[(ring_ids.index(o[0]) + 1) % len(ring_ids)]
+                    if P[o[0]][3] and not P[nxt][3]:
+                        pass
+                    extra[(o[0], nxt)] = extra.get((o[0], nxt), 0.0) + deficit + 5.0
+                else:
+                    # across the water (a rim place over the island's): the movable one slides along its ring, away
+                    k = b if not P[b][3] and (P[b][0] == 'isle' or P[a][3]) else a
+                    R, Lr = rings[P[k][0]]
+                    q = int(round(u0[k] / 16.0)) % len(R)
+                    tg = R[(q + 1) % len(R)] - R[q]
+                    away = np.array(new[k]) - np.array(new[a if k == b else b])
+                    u0[k] = (u0[k] + (deficit * 1.25 + 5.0) * (1.0 if np.dot(tg, away) >= 0 else -1.0)) % Lr
+        report['rounds'] = rnd + 1
+        seats_now = new
+        if bad == 0:
+            break
+    report['overlaps'] = bad
+    report['extra'] = extra
+    report['moves'] = {k: [round(seats_now[k][0] - seats[k][0], 1), round(seats_now[k][1] - seats[k][1], 1)]
+                       for k in P if math.hypot(seats_now[k][0] - seats[k][0], seats_now[k][1] - seats[k][1]) > 1.0}
+    report['shore'] = {k: v[0] for k, v in P.items()}
+    return seats_now, report
+
+
+def slope_lower(G, slope, cell, passes=400):
+    """G lowered to the highest surface of SLOPE under it (min-plus over the 8 neighbours until it settles): no cell stands
+    more than SLOPE x the distance over any neighbour. Cells at +inf are no source (water); returns (G, passes)"""
+    steps = [(dj, di, slope * cell * math.hypot(dj, di)) for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di]
+    it = 0
+    for it in range(passes):
+        G0 = G
+        for dj, di, w in steps:
+            Sh = np.full(G.shape, np.inf)
+            a, b = G.shape
+            Sh[max(dj, 0):a + min(dj, 0), max(di, 0):b + min(di, 0)] = G[max(-dj, 0):a + min(-dj, 0), max(-di, 0):b + min(-di, 0)]
+            G = np.minimum(G, Sh + w)
+        fin = np.isfinite(G0)
+        if not fin.any() or float((G0[fin] - G[fin]).max()) < 0.01:
+            break
+    return G, it + 1
 
 
 class World(BC.Drawn):
@@ -298,7 +559,7 @@ class World(BC.Drawn):
         noise = ndimage.map_coordinates(N, [jj / f, ii / f], order=1)
         del jj, ii
         out = np.zeros(self.H.shape)
-        for tid, (s, t), people in villages(self.W):
+        for tid, (s, t), people in villages(self.W, getattr(self, 'seats', None)):
             r = farm_r(people, tid)
             i, j = (s - self.s0) / c, (t - self.t0) / c
             if not (-r / c < i < nx + r / c and -r / c < j < nz + r / c):
@@ -465,6 +726,161 @@ class World(BC.Drawn):
         print('  the shores: %.0f m of steep shore in stretches over %.0f m graded at %.2f, %.0f m kept round %d summits' % (
             gentle.sum() * c * 1.1, SHORE_RUN, SHORE_GENTLE, keep.sum() * c * 1.1, int(at.sum())), flush=True)
 
+    def _abora_caldera(self):
+        """Mount Abora an extinct caldera cone (the owner, 2026-12-07: "can we make mt abora into an extinct caldera cone"):
+        under its lens it stood a spire, 1,134 m on sides of 2 near its top. Its sides are held under ABORA_FLANK (lowering
+        only, the island's own ground the source), then its top is taken off at ABORA_CRATER_R from the
+        summit (the radius wavers by a hash, one crater, not a circle): inside, a bowl from the rim's own height at each
+        bearing down to a floor ABORA_CRATER_DEPTH under the rim's mean (ABORA_NOTCH under its lowest notch), flat in the middle and steepening to the rim; the
+        rim's crest rounded; the flanks as they were. A crater lake fills the bowl to ABORA_LAKE_FREE under the rim's lowest
+        notch (it never spills), when that leaves it ABORA_LAKE_MIN deep. Records self.abora (centre, rim, floor, lake level)"""
+        self.abora = None
+        lake, _rim = self.caldera_mask()
+        if lake is None:
+            return
+        lab, n = ndimage.label(ndimage.binary_fill_holes(lake) & ~lake)
+        if not n:
+            return
+        isle = lab == (1 + int(np.argmax(ndimage.sum(np.ones(lab.shape), lab, np.arange(1, n + 1)))))
+        c = self.cell
+        ny, nx = self.H.shape
+        j, i = np.unravel_index(int(np.argmax(np.where(isle & ~self.wet, self.H, -1e9))), self.H.shape)
+        sc, tc = self.s0 + i * c, self.t0 + j * c
+        h_top = float(self.H[j, i])
+        # the cone: the island's ground round the summit held under ABORA_FLANK (lowering only; under the lens its top stood
+        # on sides of 2), rounded where the cut met the slope
+        kk = int(math.ceil(ABORA_FLANK_R / c))
+        wf = (slice(max(j - kk, 0), min(j + kk + 1, ny)), slice(max(i - kk, 0), min(i + kk + 1, nx)))
+        Hf = self.H[wf]
+        Gf, _itf = slope_lower(np.where(self.wet[wf] | ~isle[wf], np.inf, Hf), ABORA_FLANK, c)
+        cutf = np.where(np.isfinite(Gf) & isle[wf] & ~self.wet[wf], np.maximum(Hf - Gf, 0.0), 0.0)
+        cutf = np.where(self.wet[wf] | ~isle[wf], 0.0, ndimage.gaussian_filter(cutf, 2.5))
+        self.H[wf] = Hf - cutf
+        # the crater round the cone's top as it now stands (the spire leaned: round the old summit the rim stood lopsided)
+        j, i = np.unravel_index(int(np.argmax(np.where(isle & ~self.wet, self.H, -1e9))), self.H.shape)
+        sc, tc = self.s0 + i * c, self.t0 + j * c
+        k = int(math.ceil((ABORA_CRATER_R * 1.6) / c))
+        win = (slice(max(j - k, 0), min(j + k + 1, ny)), slice(max(i - k, 0), min(i + k + 1, nx)))
+        H = self.H[win]
+        ds, dt = self.S[win] - sc, self.T[win] - tc
+        r = np.hypot(ds, dt)
+        th = np.arctan2(dt, ds)
+        hs = [_h01(int(round(sc)), int(round(tc)), q) for q in range(4)]
+        Rc = ABORA_CRATER_R * (1.0 + 0.08 * np.sin(3.0 * th + 2 * math.pi * hs[0]) + 0.05 * np.sin(5.0 * th + 2 * math.pi * hs[1]))
+        # the rim's height at each cell's bearing: the ground (as it stood) where that bearing meets the rim
+        rs, rt = sc + Rc * np.cos(th), tc + Rc * np.sin(th)
+        Hr = ndimage.map_coordinates(self.H, [(rt - self.t0) / c, (rs - self.s0) / c], order=1, mode='nearest')
+        bt = np.linspace(-math.pi, math.pi, 360, endpoint=False)
+        Rb = ABORA_CRATER_R * (1.0 + 0.08 * np.sin(3.0 * bt + 2 * math.pi * hs[0]) + 0.05 * np.sin(5.0 * bt + 2 * math.pi * hs[1]))
+        Hb = ndimage.map_coordinates(self.H, [(tc + Rb * np.sin(bt) - self.t0) / c, (sc + Rb * np.cos(bt) - self.s0) / c], order=1)
+        rim_mean, rim_low = float(Hb.mean()), float(Hb.min())
+        floor = min(rim_mean - ABORA_CRATER_DEPTH, rim_low - ABORA_NOTCH)
+        u = np.clip(r / Rc, 0.0, 1.0)
+        bowl = floor + (Hr - floor) * u ** ABORA_BOWL
+        Hn = np.where(r < Rc, np.minimum(H, bowl), H)
+        # the crest rounded over a band either side of the rim (the bowl met the flank in an edge)
+        w = np.clip(1.0 - np.abs(r - Rc) / 90.0, 0.0, 1.0)
+        Hn = (1.0 - w) * Hn + w * np.minimum(Hn, ndimage.gaussian_filter(Hn, 2.0))
+        self.H[win] = np.where(self.wet[win], H, Hn)
+        # the rim's lowest notch as it now stands (the crest's rounding lowers it): each of 72 bearings' highest ground
+        G = self.H[win]
+        for q in range(72):
+            a = -math.pi + q * 2 * math.pi / 72
+            m = (np.abs(np.angle(np.exp(1j * (th - a)))) < math.pi / 72) & (r <= 1.6 * ABORA_CRATER_R)
+            if m.any():
+                rim_low = min(rim_low, float(G[m].max()))
+        level = rim_low - ABORA_LAKE_FREE
+        lake_cells = 0
+        if level - floor >= ABORA_LAKE_MIN:
+            inn = (r < Rc) & (self.H[win] < level)
+            lab2, n2 = ndimage.label(inn)
+            if n2:
+                q = lab2[j - win[0].start, i - win[1].start] or (1 + int(np.argmax(ndimage.sum(np.ones(lab2.shape), lab2, np.arange(1, n2 + 1)))))
+                inn = lab2 == q
+                self.wet[win] |= inn
+                Lw = self.L[win]
+                Lw[inn] = level
+                lake_cells = int(inn.sum())
+        self.abora = {'centre': [round(sc, 1), round(tc, 1)], 'top_was': round(h_top, 1), 'rim_mean': round(rim_mean, 1),
+                      'rim_low': round(rim_low, 1), 'floor': round(floor, 1), 'r': ABORA_CRATER_R,
+                      'lake_level': round(level, 1) if lake_cells else None, 'lake_cells': lake_cells}
+        print('  Mount Abora a caldera cone: the summit %.0f m taken off at %.0f m round (%.0f, %.0f); the rim %.0f m (lowest %.0f), '
+              'the floor %.0f m; a crater lake of %d cells at %s m' % (h_top, ABORA_CRATER_R, sc, tc, rim_mean, rim_low, floor,
+                                                                       lake_cells, ('%.0f' % level) if lake_cells else '-'), flush=True)
+
+    def _drain_breached(self):
+        """the ponds the cuts breached drained (the owner, 2026-12-07, on the RTX shots: "this peak sticks out"): a pond of
+        POND_DRAIN cells or fewer whose level stands POND_SPILL over its lowest bank would spill, and drawn it stood as a pale
+        column over its banks (two cells 55 m over the ground 500 m west of Sitaq, the valleys and shores cut round them and
+        never under water). Its water goes and its ground comes down to its banks' median. Lake Erehwon is never drained"""
+        lake, _rim = self.caldera_mask()
+        other = self.wet & ~lake if lake is not None else self.wet.copy()
+        lab, n = ndimage.label(other)
+        drained, big, cells = 0, 0, 0
+        for q, sl_ in enumerate(ndimage.find_objects(lab), 1):
+            s2 = tuple(slice(max(a.start - 1, 0), a.stop + 1) for a in sl_)
+            comp = lab[s2] == q
+            ring = ndimage.binary_dilation(comp, np.ones((3, 3), bool)) & ~self.wet[s2]
+            if not ring.any():
+                continue
+            lv = float(np.nanmedian(self.L[s2][comp]))
+            if lv - float(self.H[s2][ring].min()) <= POND_SPILL:
+                continue
+            if comp.sum() > POND_DRAIN:
+                big += 1
+                continue
+            Hs, Ws, Ls = self.H[s2], self.wet[s2], self.L[s2]
+            Hs[comp] = float(np.median(Hs[ring]))
+            Ws[comp] = False
+            Ls[comp] = np.nan
+            drained += 1
+            cells += int(comp.sum())
+        print('  %d breached ponds drained (%d cells); %d bigger left' % (drained, cells, big), flush=True)
+
+    def _cap_rim_slopes(self, floor=None):
+        """Lake Erehwon's rim near the water no steeper than RIM_SLOPE (the owner, 2026-12-07, on the RTX shots: a 185 m
+        spire 500 m west of Sitaq, sides at 2.1, left standing between the valleys and the graded shore, and the lake's west
+        tip walled at 1.1 to 1.7): the ground within RIM_SLOPE_REACH of the water lowered to the highest surface of slope
+        RIM_SLOPE under it (min-plus over the 8 neighbours, the water no source), fading out over 400 m past the reach. It
+        only lowers: no spire or wall stands, a valley's walls (0.55-0.85) and the shores' grades stay; never under FLOOR (the
+        trails' benches); on the rim and the islets (the spire stood on one), never on the island"""
+        lake, rim = self.caldera_mask()
+        if lake is None:
+            return
+        c = self.cell
+        ny, nx = self.H.shape
+        dl = ndimage.distance_transform_edt(~lake) * c
+        # the rim and the islets (the spire the shots showed stood on one, a cell of water off the shore), not the island
+        lab, n = ndimage.label(ndimage.binary_fill_holes(lake) & ~lake)
+        isle = lab == (1 + int(np.argmax(ndimage.sum(np.ones(lab.shape), lab, np.arange(1, n + 1))))) if n else np.zeros(lake.shape, bool)
+        zone = ~isle & ~self.wet & (dl < RIM_SLOPE_REACH + 400.0)
+        if not zone.any():
+            return
+        jj, ii = np.nonzero(zone)
+        pad = 8
+        j0, j1 = max(int(jj.min()) - pad, 0), min(int(jj.max()) + pad + 1, ny)
+        i0, i1 = max(int(ii.min()) - pad, 0), min(int(ii.max()) + pad + 1, nx)
+        win = (slice(j0, j1), slice(i0, i1))
+        H = self.H[win]
+        G, _it = slope_lower(np.where(self.wet[win], np.inf, H), RIM_SLOPE, c)
+        # the crests rounded: the surface is the lower of the cap and its blur (the water filled from its nearest land), so
+        # the cones' crests come down round and nothing rises over the cap (a blur alone filled the valleys' Vs back over the
+        # cap and stood the shores at 1.07). Unrounded, the cones met the slopes in creases along the crests (the RTX shots)
+        fin = np.isfinite(G)
+        _d, (nj_, ni_) = ndimage.distance_transform_edt(~fin, return_indices=True)
+        Gf = G[nj_, ni_] if fin.any() else H
+        Gs = np.minimum(Gf, ndimage.gaussian_filter(Gf, 2.0))
+        u = np.clip((dl[win] - RIM_SLOPE_REACH) / 400.0, 0.0, 1.0)
+        wgt = np.where(zone[win], 1.0 - u * u * (3.0 - 2.0 * u), 0.0)
+        cut = np.where(self.wet[win], 0.0, wgt * np.maximum(H - Gs, 0.0))
+        Hn = np.maximum(H - cut, np.minimum(H, CALDERA_LEVEL + 0.5))
+        if floor is not None:
+            Hn = np.maximum(Hn, np.minimum(floor[win], H))
+        cut = H - Hn
+        self.H[win] = Hn
+        print("  Lake Erehwon's rim held under slope %.2f within %.0f m of the water: %d cells lowered, up to %.0f m (%d passes)" % (
+            RIM_SLOPE, RIM_SLOPE_REACH, int((cut > 0.5).sum()), float(cut.max()), _it), flush=True)
+
     def caldera_mask(self):
         """Lake Erehwon's water (the largest wet body near CALDERA_LEVEL) and the land outside it that is not an island: the
         rim. None when the box holds no such lake"""
@@ -491,7 +907,8 @@ class World(BC.Drawn):
         same rim draws the same valleys). Each valley's length, width, sides and wander come from a hash of its mouth; its
         floor rises from the water at VALLEY_FAN over the fan and steepens toward its head, never over the ground and never
         falling upstream; the cut only lowers the ground, fades out at the head, away from the rivers' banks (they are
-        valleys already) and never under FLOOR. The island in the lake keeps its shore. A valley ends where it comes within
+        valleys already) and never under FLOOR. The island in the lake keeps its shore but for its towns' valleys (the towns
+        drawn_seats sets on it; no others are drawn there). A valley ends where it comes within
         TRAIL_KEEP of a trail (PATHS, laid first on the rim as it stood), and the cut fades out off the trail's shoulders: cut
         first, the rim's valleys stood across the Erehwon-Theodiga trail, which crossed each on a 50 m fill (its cut and fill p95
         44 m); so the road runs above the towns, the valleys come down from under it to the water"""
@@ -517,9 +934,10 @@ class World(BC.Drawn):
         # pond, the valley left it perched over its floor in walls, slope 3.14 at -239.0, -63.3 km)
         other = self.wet & ~lake
         do = ndimage.distance_transform_edt(~other) * c if other.any() else np.full(self.H.shape, 1e9)
-        # the mouths: each lake town's nearest rim edge, then the farthest rim edge from every mouth so far (EXTRA: these
-        # mouths alone, the second round's)
+        # the mouths: each lake town's nearest shore (the rim's, or the island's for the towns seated on it: drawn_seats), then
+        # the farthest rim edge from every mouth so far (EXTRA: these mouths alone, the second round's)
         mouths = [] if extra is None else [(int(a), int(b), None) for a, b in extra]
+        isle_edge = ~rim & ~self.wet & ndimage.binary_dilation(lake, structure=np.ones((3, 3), bool))
         if extra is not None:
             towns = ()
         for tid, (ts, tt) in sorted(towns):
@@ -527,10 +945,11 @@ class World(BC.Drawn):
             if not (0 <= fi < nx - 1 and 0 <= fj < ny - 1):
                 continue
             ti, tj = int(round(fi)), int(round(fj))
-            if dl[tj, ti] > 1200.0 or not (rim[tj, ti] or lake[tj, ti]):
+            if dl[tj, ti] > 1200.0 or (self.wet[tj, ti] and not lake[tj, ti]):
                 continue
-            k = int(np.argmin((ei - fi) ** 2 + (ej - fj) ** 2))
-            mouths.append((ej[k], ei[k], (fj, fi) if not lake[tj, ti] else None))
+            aj, ai = (ej, ei) if not (isle_edge.any() and not (rim[tj, ti] or lake[tj, ti])) else np.nonzero(isle_edge)
+            k = int(np.argmin((ai - fi) ** 2 + (aj - fj) ** 2))
+            mouths.append((aj[k], ai[k], (fj, fi) if not lake[tj, ti] else None))
         seed = np.ones(self.H.shape, bool)
         for mj, mi, _t in mouths:
             seed[mj, mi] = False
@@ -768,6 +1187,7 @@ def lake_rows(D):
     """the drawn lakes as rows LAKE_BAND deep, a box a run of wet cells (runs LAKE_GAP apart joined), grown two cells (the
     water drawn reaches under the held shore), each at its lake's drawn level"""
     wet = D.wet
+    ny, nx = wet.shape
     lab, nl = ndimage.label(wet)
     band = int(round(LAKE_BAND / D.cell))
     rows = []
@@ -790,12 +1210,26 @@ def lake_rows(D):
             j1 = min(sl[0].start + r0 + band, sl[0].stop)
             for a, e in zip(starts, ends):
                 i0, i1 = sl[1].start + a, sl[1].start + e
-                box = [D.s0 + (i0 - 2) * D.cell, D.t0 + j0 * D.cell, D.s0 + (i1 + 2) * D.cell, D.t0 + j1 * D.cell]
-                # the first and last rows grown two cells too
-                if r0 == 0:
-                    box[1] -= 2 * D.cell
-                if j1 == sl[0].stop:
-                    box[3] += 2 * D.cell
+                # the box grown two cells (the first and last rows two cells up and down too), each side stepped back while
+                # its edge would draw water over dry ground under the level (the 2026-12-07 shots: a pond's box reaching
+                # down a slope, or over a lower body LAKE_GAP off, drew a sheet of water standing 10-34 m over the ground)
+                g = [i0 - 2, j0 - (2 if r0 == 0 else 0), i1 + 2, j1 + (2 if j1 == sl[0].stop else 0)]
+                g = [max(g[0], 0), max(g[1], 0), min(g[2], nx - 1), min(g[3], ny - 1)]
+
+                def dry_under(ja, jb, ia, ib):
+                    return bool(((~wet[ja:jb + 1, ia:ib + 1]) & (D.H[ja:jb + 1, ia:ib + 1] < lv - 0.5)).any())
+                while g[0] < i0 and dry_under(g[1], g[3], g[0], g[0]):
+                    g[0] += 1
+                while g[2] > i1 and dry_under(g[1], g[3], g[2], g[2]):
+                    g[2] -= 1
+                while g[1] < j0 and dry_under(g[1], g[1], g[0], g[2]):
+                    g[1] += 1
+                while g[3] > j1 - 1 and dry_under(g[3], g[3], g[0], g[2]):
+                    g[3] -= 1
+                # a side stepped back to its run reaches half a cell past it (a one-cell run's box had no width)
+                h = [0.5 if g[0] == i0 else 0.0, 0.5 if g[1] == j0 else 0.0, 0.5 if g[2] == i1 else 0.0, 0.5 if g[3] == j1 - 1 else 0.0]
+                box = [D.s0 + (g[0] - h[0]) * D.cell, D.t0 + (g[1] - h[1]) * D.cell, D.s0 + (g[2] + h[2]) * D.cell,
+                       D.t0 + (g[3] + h[3]) * D.cell]
                 rows.append({'id': 'xd.lake.%d.%d' % (k, len(rows)), 'level': round(lv, 2), 'model_lake': True,
                              'box': [round(v, 1) for v in box], 'x': round((box[0] + box[2]) * 0.5, 1),
                              'z': round((box[1] + box[3]) * 0.5, 1)})
@@ -1141,6 +1575,9 @@ def _stage_shores(D, k, W):
     """stage 3: the trails benched, the rim's valleys, the shores graded (about 1.5 minutes). Returns D, the trails' records
     and their paths"""
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
+    D.seats, D.seat_report = drawn_seats(D, W)       # the places spread round Lake Erehwon (their real points stay)
+    print('  the drawn seats: %d places moved (%d onto the island), %d footprints still overlapping' % (
+        len(D.seat_report.get('moves', {})), len(SEAT_ISLE), D.seat_report.get('overlaps', 0)), flush=True)
     trails, paths = lay_trails(D, k)
     if paths:
         H0 = D.H.copy()
@@ -1154,10 +1591,13 @@ def _stage_shores(D, k, W):
         D.H = np.where((H1 > H0 + 0.01) & (D.river_d < RIVER_HALF + TCELL), D.H, H1)
         del H0, H1
     TF = trail_floor(D, paths)
-    D._caldera_valleys(drawn_towns(W), floor=TF, paths=paths)     # after the trails: each valley ends under the road
+    D._caldera_valleys(sorted(D.seats.items()), floor=TF, paths=paths)     # after the trails: each valley ends under the road
     D._shores(floor=TF)
     D._gentle_shores(floor=TF)
     D._caldera_second(floor=TF, paths=paths)
+    D._drain_breached()
+    D._cap_rim_slopes(floor=TF)
+    D._abora_caldera()          # last: no valley or shore pass reaches into the crater after it
     del TF
     return D, trails, paths
 
@@ -1292,8 +1732,9 @@ def bake(k):
               'pts': [[p[0], p[1]] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2]
     T = BC.towns()
     towns = {}
+    seats = getattr(D, 'seats', None) or dict(drawn_towns(W))
     for tid, t in T.items():
-        d = W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
+        d = seats[tid]
         if box[0] <= d[0] <= box[2] and box[1] <= d[1] <= box[3]:
             hg = float(sample_grid(H, box[0], box[1], TCELL, np.array([d[0]]), np.array([d[1]]))[0])
         else:
@@ -1313,7 +1754,13 @@ def bake(k):
              'lakes': lakes, 'streams_lines': lines,
              'rivers': [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'pts': [[p[0], p[1]] for p in r['pts']],
                          'bed': [p[2] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2], 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
-             'towns': towns, 'cascades': [[round(c[0], 1), round(c[1], 1), c[2]] for c in D.cascades],
+             'towns': towns,
+             'abora': getattr(D, 'abora', None),
+             'seats': {'gap': SEAT_GAP, 'isle': list(SEAT_ISLE), 'fixed': list(SEAT_FIXED),
+                       'moved': (getattr(D, 'seat_report', None) or {}).get('moves', {}),
+                       'note': 'drawn_seats: the places round Lake Erehwon spread so no two footprints (world_map) meet; '
+                               'moved = drawn metres off W.forward of the real point, which stays (xan-tune.js)'},
+             'cascades': [[round(c[0], 1), round(c[1], 1), c[2]] for c in D.cascades],
              'climate': {'rain_mm': 1150.0, 'tm': 20.0},
              'stages': {st.name: st.digest for st in (sg, sf, ss)}}
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
@@ -1415,6 +1862,28 @@ def check():
             if abs(h - v[2]) > 0.5:
                 ok('the place %s\'s recorded ground is the tiles\'' % tid, False, '(%.2f vs %.2f)' % (v[2], h))
     ok('every place in the table has its drawn point and ground', len(tw) == len(T), '(%d of %d; %d on the tiles)' % (len(tw), len(T), inside))
+    # 4b. no two places' footprints meet on the drawn ground (the owner, 2026-12-07: "spread the towns"; drawn_seats), SEAT_ISLE
+    # on the island, and every seat on dry land; the negative, the places at W.forward's points, where 25 pairs met
+    def meets(pos):
+        ids = [k for k in pos if np.isfinite(tiles_at(np.array([pos[k][0]]), np.array([pos[k][1]]))[0])]
+        out = []
+        for qa in range(len(ids)):
+            for qb in range(qa + 1, len(ids)):
+                a, b = ids[qa], ids[qb]
+                d = math.hypot(pos[a][0] - pos[b][0], pos[a][1] - pos[b][1])
+                if d < foot_r(a, T[a].get('kind')) + foot_r(b, T[b].get('kind')) - 1.0:
+                    out.append((a, b, d))
+        return out
+    m_now = meets({k: (v[0], v[1]) for k, v in tw.items()})
+    m_neg = meets(dict(drawn_towns(W)))
+    wet_seat = [k for k, v in tw.items() if k.startswith('xl.') and np.isfinite(tiles_at(np.array([v[0]]), np.array([v[1]]))[0])
+                and v[2] < CALDERA_LEVEL - 0.5]
+    on_isle = [k for k in SEAT_ISLE if k in idx.get('seats', {}).get('moved', {})]
+    ok("no two places' footprints meet on the drawn ground, the island's towns seated, none under the lake",
+       not m_now and len(on_isle) == len(SEAT_ISLE) and not wet_seat,
+       '(%d pairs meet%s; %d of %d moved to the island; %d under the lake)' % (
+           len(m_now), (': ' + ', '.join('%s-%s %.0f m' % p for p in m_now[:4])) if m_now else '', len(on_isle), len(SEAT_ISLE), len(wet_seat)))
+    ok('negative: the places at their undrawn points meet (the check catches it)', len(m_neg) >= 10, '(%d pairs)' % len(m_neg))
     # 5. the rivers fall: each drawn river's bed never rises downstream by more than the rounding
     worst_r, worst_neg = 0.0, 0.0
     for r in idx['rivers']:
@@ -1425,25 +1894,38 @@ def check():
     ok('the drawn rivers\' beds never rise downstream', len(idx['rivers']) > 0 and worst_r <= 0.05,
        '(%d rivers, worst rise %.3f m)' % (len(idx['rivers']), worst_r))
     ok('negative: a river walked upstream rises (the check catches it)', worst_neg > 1.0, '(%.1f m)' % worst_neg)
-    # 7. Abora's lens: the drawn summit stands as the strip's adopted one (k30L95k4: 1:4 under version d; the owner's, judged
-    # on its eye shot) within 12%; the negative, the same ground under version c alone (the world's heights through the lens)
-    sp = os.path.join(ROOT, 'godot', 'data', 'xanadu-strip', 'strip.json')
-    if os.path.exists(sp):
-        st = json.load(open(sp, encoding='utf-8'))
-        ad = next(e for e in st['entries'] if e['patch'] == 'abora' and e['version'] == BS.ADOPTED_LENS)
-        ab = W.forward(np.array([BS.ABORA[0]]), np.array([BS.ABORA[1]]))[:, 0]
-        ss, tt = np.meshgrid(np.arange(-900.0, 901.0, 8.0) + ab[0], np.arange(-900.0, 901.0, 8.0) + ab[1])
-        hs = tiles_at(ss.ravel(), tt.ravel())
-        top = float(np.nanmax(hs))
-        want = float(ad['abora']['summit_m'])
-        xa, za = W.inverse(ss.ravel(), tt.ravel())
-        top_c = float(np.nanmax(Dp.v(real_h(xa, za))))
-        ok('Abora\'s summit stands as the strip\'s adopted lens drew it', abs(top - want) < 0.12 * (want - BC.BASE),
-           '(%.0f m; the strip %.0f m)' % (top, want))
-        ok('negative: version c through the lens leaves it a hill (the check catches it)', abs(top_c - want) > 0.12 * (want - BC.BASE),
-           '(%.0f m)' % top_c)
+    # 7. Mount Abora an extinct caldera cone (the owner, 2026-12-07; until then the summit stood as the strip's adopted lens
+    # drew it, 1,139 m): round the bake's crater centre, on the tiles, the rim (each of 72 bearings' highest ground out to
+    # 1.6 radii) closed, its lowest notch 100 m over the crater's floor (the lowest ground within 0.4 radii), its mean still
+    # 900 m over Lake Erehwon (the lake's landmark), and the crater lake's row at its level inside the rim; the negative, the
+    # bowl filled to the rim's mean (a plain summit)
+    ab = idx.get('abora') or {}
+    if ab.get('centre'):
+        sc_, tc_ = ab['centre']
+        R_ = float(ab['r'])
+        ss, tt = np.meshgrid(np.arange(-1.6 * R_, 1.6 * R_ + 1.0, 8.0) + sc_, np.arange(-1.6 * R_, 1.6 * R_ + 1.0, 8.0) + tc_)
+        hs = tiles_at(ss.ravel(), tt.ravel()).reshape(ss.shape)
+        rr = np.hypot(ss - sc_, tt - tc_)
+        bb = np.arctan2(tt - tc_, ss - sc_)
+
+        def crater(G):
+            rims = []
+            for q in range(72):
+                a = -math.pi + q * 2 * math.pi / 72
+                m = (np.abs(np.angle(np.exp(1j * (bb - a)))) < math.pi / 72) & (rr <= 1.6 * R_)
+                rims.append(float(np.nanmax(G[m])))
+            return min(rims), float(np.mean(rims)), float(np.nanmin(G[rr < 0.4 * R_]))
+        rl, rm, fl = crater(hs)
+        lk = [L for L in idx['lakes'] if math.hypot(L['x'] - sc_, L['z'] - tc_) < R_]
+        lake_ok = ab.get('lake_level') is None or any(abs(L['level'] - ab['lake_level']) < 0.5 for L in lk)
+        ok('Mount Abora an extinct caldera cone: a closed rim 100 m over its crater floor, 900 m over the lake, its crater lake',
+           rl - fl >= 100.0 and rm - CALDERA_LEVEL >= 900.0 and lake_ok and (ab.get('lake_level') is None or bool(lk)),
+           '(the rim %.0f m, lowest %.0f m; the floor %.0f m; %d crater lake rows at %s m)' % (rm, rl, fl, len(lk), ab.get('lake_level')))
+        rl_n, _rm, fl_n = crater(np.where(rr < R_, np.maximum(hs, rm), hs))
+        ok('negative: the crater filled to its rim is a plain summit (the check catches it)', rl_n - fl_n < 100.0,
+           '(%.0f m)' % (rl_n - fl_n))
     else:
-        ok('the strip\'s bake is present for Abora\'s check (python bake_strip.py)', False, sp)
+        ok("the bake records Mount Abora's crater (World._abora_caldera)", False)
     # 8. the river banks are smooth: the ground 12 m either side of each river, every 4 m along it, has no teeth (its second
     # difference along the river, p99); the negative, the corridor's 3-cell stamp put on the same ground, which draws them
     tb = idx['tile']
@@ -1609,7 +2091,7 @@ def check():
     # 11b. terraces only for the farms round hamlets and villages (the owner, 2026-12-06): every terraced sample within its
     # village's farm ring, and most villages farm some terraced ground; the negative, every slope the terraces could take
     # (drawn slope 0.12 to 0.9, off the water) as the weights, which the old mask drew
-    vil = villages(BC.world(int(idx['world']['k'])))
+    vil = villages(W, {k: (v[0], v[1]) for k, v in idx['towns'].items()})
     VP = np.array([p for _i, p, _n in vil])
     VR = np.array([farm_r(n, tid) for tid, _p, n in vil])
     far_n, far_neg, n_ter, farmed = 0, 0, 0, set()
@@ -1701,6 +2183,15 @@ def check():
     if rm.any():
         under |= ndimage.distance_transform_edt(~rm) * TCELL < 48.0
     del rm
+    # and Mount Abora's crater lake: a caldera's wall stands round its water by design (the owner, 2026-12-07; its whole
+    # 1.5 km shore was the one steep stretch left). Reported apart, as the trails' share
+    ab = idx.get('abora') or {}
+    crater = np.zeros(M.shape, bool)
+    if ab.get('lake_level') is not None:
+        a_, b_ = int(round((ab['centre'][0] - s0) / TCELL)), int(round((ab['centre'][1] - t0) / TCELL))
+        jj_, ii_ = np.ogrid[:M.shape[0], :M.shape[1]]
+        crater = np.hypot(ii_ - a_, jj_ - b_) * TCELL < 1.5 * ab['r']
+        under = under | crater
     _e, st_, lab_, len_, _n, _d = steep_shores(M, wet16, TCELL, exempt=under)
     longest = float(len_.max()) if len_.size else 0.0
     share = 100.0 * st_.sum() / max(_e.sum(), 1)
@@ -1709,7 +2200,7 @@ def check():
     del _e, st_, lab_, _n, _d, st_all, tm
     len_neg = steep_shores(M + 100.0 * np.clip((dw - 60.0) / 40.0, 0.0, 1.0), wet16, TCELL)[3].max()
     ok('no long stretch of steep shore (the longest under %.0f m)' % (SHORE_RUN * 1.25), longest < SHORE_RUN * 1.25,
-       '(%.0f m; %.1f%% of the shore steep; %.0f m more under the trails and down rivers, left out)' % (longest, share, under_m))
+       '(%.0f m; %.1f%% of the shore steep; %.0f m more under the trails, down rivers and round Abora\'s crater lake, left out)' % (longest, share, under_m))
     ok('negative: the lakes in walls 100 m tall stand in long steep stretches (the check catches it)', len_neg > SHORE_RUN * 1.25, '(%.0f m)' % len_neg)
     # 12c. Lake Erehwon's towns nestle in valleys (the owner, 2026-12-06: Atitlan): each lake town on land within 60 m over
     # the lake, and 150 m up its fall line a ridge on either side (the highest land 100 to 400 m off it) 15 m over the
@@ -1752,6 +2243,76 @@ def check():
        n_all > 0 and n_in >= 0.8 * n_all, '(%d of %d; %d within 60 m)' % (n_in, n_all, n_low))
     ok('negative: on a plain ramp no town nestles (the check catches it)', neg_in < 0.8 * max(n_all, 1), '(%d of %d)' % (neg_in, n_all))
     del ramp
+    # 12d. no spire or wall on Lake Erehwon's rim and islets near the water (the owner, 2026-12-07: "this peak sticks out a bit too much
+    # and this cliff looks too steep"): the rim's land within RIM_SLOPE_REACH of the lake (out of the trails' and rivers'
+    # reach, as 12b) no steeper than RIM_SLOPE (the 16 m samples' slope, p99.9 within 15%; the cap is on the 8 neighbours,
+    # which a central difference reads up to 1.4x on a diagonal); the negative, the spire the shots showed (200 m on 120 m,
+    # 500 m west of Sitaq) put back
+    labw, nw = ndimage.label(wet16)
+    if nw:
+        szw = ndimage.sum(np.ones(labw.shape), labw, np.arange(1, nw + 1))
+        lvw = ndimage.median(M, labw, np.arange(1, nw + 1))
+        qw = 1 + int(np.argmax(np.where(np.asarray(lvw) < CALDERA_LEVEL + 2.0, szw, -1)))
+        lakeC = labw == qw
+        labI, nI = ndimage.label(ndimage.binary_fill_holes(lakeC) & ~lakeC)
+        isleC = labI == (1 + int(np.argmax(ndimage.sum(np.ones(labI.shape), labI, np.arange(1, nI + 1))))) if nI else np.zeros(M.shape, bool)
+        rimC = ~isleC & ~wet16          # the rim and the islets (the spire stood on one), not the island
+        zoneC = rimC & ~under & (ndimage.distance_transform_edt(~lakeC) * TCELL < RIM_SLOPE_REACH)
+
+        def rim_steep(G):
+            gz_, gx_ = np.gradient(G, TCELL)
+            return float(np.percentile(np.hypot(gx_, gz_)[zoneC], 99.9)) if zoneC.any() else 0.0
+        st_now = rim_steep(M)
+        SS, TT = np.meshgrid(s0 + np.arange(M.shape[1]) * TCELL, t0 + np.arange(M.shape[0]) * TCELL)
+        spire = np.zeros(M.shape)
+        for (ps_, pt_) in ((-243376.0, -67424.0), (-240500.0, -70500.0), (-234300.0, -69000.0), (-236000.0, -63900.0)):
+            spire = np.maximum(spire, 200.0 * np.clip(1.0 - np.hypot(SS - ps_, TT - pt_) / 120.0, 0.0, 1.0))
+        st_neg = rim_steep(M + spire * zoneC)
+        del SS, TT, spire
+        ok("no spire or wall on Lake Erehwon's rim within %.0f m of the water (slope p99.9 under %.2f)" % (RIM_SLOPE_REACH, RIM_SLOPE * 1.15),
+           zoneC.any() and st_now <= RIM_SLOPE * 1.15, '(%.2f over %d cells)' % (st_now, int(zoneC.sum())))
+        ok('negative: the spire the shots showed put back stands out (the check catches it)', st_neg > RIM_SLOPE * 1.15, '(%.2f)' % st_neg)
+    else:
+        ok("Lake Erehwon is in the tiles for the rim's slope check", False)
+    # 12e. no breached pond standing as a column (the spire the shots showed was one, its water 64 m over its lowest bank):
+    # every drawn lake of POND_DRAIN cells or fewer holds its level within POND_COLUMN of its lowest bank on the tiles' 16 m
+    # samples (a 1 m pond on a plain reads 2-3 m over a bank a sample off: the drain takes those at POND_SPILL in the bake);
+    # the negative, one pond's bank cut 30 m
+    # the samples whose centres lie in a row's box: where Godot draws its water (wet16 above takes a sample more each side)
+    lev16 = np.full(M.shape, -1e9)
+    wet16 = np.zeros(M.shape, bool)
+    for L in idx['lakes']:
+        b = L['box']
+        a0, a1 = max(0, int(math.ceil((b[0] - s0) / TCELL - 1e-6))), min(M.shape[1], int(math.floor((b[2] - s0) / TCELL + 1e-6)) + 1)
+        c0, c1 = max(0, int(math.ceil((b[1] - t0) / TCELL - 1e-6))), min(M.shape[0], int(math.floor((b[3] - t0) / TCELL + 1e-6)) + 1)
+        if a1 > a0 and c1 > c0:
+            wet16[c0:c1, a0:a1] |= M[c0:c1, a0:a1] < L['level']
+            lev16[c0:c1, a0:a1] = np.where(M[c0:c1, a0:a1] < L['level'], np.maximum(lev16[c0:c1, a0:a1], L['level']), lev16[c0:c1, a0:a1])
+
+    def breached(G):
+        labp, npd = ndimage.label(wet16)
+        out, first = 0, None
+        for q, sl_ in enumerate(ndimage.find_objects(labp), 1):
+            s2 = tuple(slice(max(a.start - 1, 0), a.stop + 1) for a in sl_)
+            comp = labp[s2] == q
+            if comp.sum() > POND_DRAIN or float((lev16[s2][comp] - G[s2][comp]).max()) < 1.0:
+                continue        # a film over the held shore's flat (its samples a hair under the level), not a pond
+            ring = ndimage.binary_dilation(comp, np.ones((3, 3), bool)) & ~wet16[s2]
+            if ring.any() and float(lev16[s2][comp].max()) - float(G[s2][ring].min()) > POND_COLUMN:
+                out += 1
+                first = first or (s0 + sl_[1].start * TCELL, t0 + sl_[0].start * TCELL)
+        return out, first
+    n_br, at_br = breached(M)
+    Mn = M.copy()
+    labp, _np = ndimage.label(wet16)
+    szp = ndimage.sum(np.ones(labp.shape), labp, np.arange(1, _np + 1))
+    qs = int(np.argmax(np.where(np.asarray(szp) <= POND_DRAIN, szp, -1))) + 1
+    Mn[ndimage.binary_dilation(labp == qs, np.ones((3, 3), bool)) & ~wet16] -= 30.0
+    n_neg, _a = breached(Mn)
+    del Mn, labp, lev16
+    ok('no breached pond: every small lake holds its level within %.0f m of its lowest bank' % POND_COLUMN, n_br == 0,
+       '(%d breached%s)' % (n_br, ' first at %.0f, %.0f' % at_br if at_br else ''))
+    ok("negative: a pond's bank cut 30 m breaches it (the check catches it)", n_neg > n_br, '(%d)' % n_neg)
     del dw, ring, wet16
     # 13. past the scale model's edge no profile is extruded: the real ground under the tiles' last band (z past 364 km), its
     # roughness along the edge (the second difference every 2 km of x, p95) 76 km past the edge under a fifth of the edge

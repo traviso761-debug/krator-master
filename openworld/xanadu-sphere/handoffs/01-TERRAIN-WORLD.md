@@ -297,6 +297,47 @@ massif went through as a 1,218 m flat with 700 m walls); check 12 takes the draw
   9 s. A cold staged bake, a warm one and `--terraces` wrote byte-identical files to the bake before the stages.
   `KRATOR_STAGE_CACHE=0` bakes without it. Not seen by it: a file read by C code without Python's `open`, and environment
   variables (no stage reads either today).
+- **The towns spread, four onto the island (the owner, 2026-12-07: "spread the towns, but i wonder if they overlap this
+  much, have we sized the land too small?"; "we could even put one or two towns on the island, it's gotten huge").** The
+  places are built full size (world_map `FOOT_R`, `HELD` empty) on ground drawn at 1:30, and at `W.forward`'s points 25
+  pairs of footprints met (14 between lake towns). The land is not too small for the world, but the rim is nearly full:
+  its smoothed shore is 28.5 km and its 20 places want 26 km side by side, more round the bends (the 43.9 km first quoted
+  counted the ragged cell edge). Lowering the shrink does not help: 1:20 still leaves 11 pairs, 1:10 two, and walks grow
+  1.5x to 3x. So `drawn_seats` (shores stage) seats them in the drawn layer only; the real points (`xan-tune.js`, the
+  sim's) stay. The shore places keep their order along their shore's contour (contourpy, 64 m smoothing) and are fitted
+  apart by a bounded isotonic least-squares (`_relax`, `_pava`: the ring cut at its fixed places) to `r_a + r_b + SEAT_GAP`
+  (80 m), widened where the curve brings two closer in a straight line, each as far from the water as it stood; the places
+  inland step off any footprint they meet (onto dry ground). `SEAT_FIXED`: Erehwon and the trails' stops. `SEAT_ISLE`:
+  Sitāq and Lōtas (the west shore's crowd) and Hot-Bāth and Pātari (the east's) seated on the island's coast facing where
+  they stood, with Grēt-Āil; the island's towns get valleys of their own (`_caldera_valleys`: no filler valleys there).
+  30 places moved, the most 2.8 km. The index's `towns` are the seats; `seats.moved` records each offset. Check 4b: no
+  two footprints meet, the four on the island, none under the lake; its negative, the unseated points (25 pairs). Valleys,
+  farm rings (`villages(W, seats)`) and check 11b follow the seats; 23 valleys through towns, 19 of 19 rim towns nestled.
+  Map: the notes folder's `xs01-shots/lake-footprints-seated.png`.
+- **The spire and the west tip's wall (the owner, 2026-12-07, on drawn9's `shore-east`: "this peak sticks out a bit too
+  much and this cliff looks too steep").** The spire was a two-cell pond the valleys and shores cut round: its water held
+  at -412.5 m, 55 m over the ground beside it, drew as a pale column (and a row's box grown two cells drew sheets of water
+  10-34 m over dry ground beside 50 small ponds). `_drain_breached` drains a pond of `POND_DRAIN` cells or fewer whose level
+  stands `POND_SPILL` (2 m) over its lowest bank (103 ponds, 370 cells); `lake_rows` steps each side of a row's box back
+  from its two-cell growth while that edge would draw water over dry ground under the level (50 rows to 13, the worst 34 m
+  to 9). `_cap_rim_slopes` holds the rim and islets (not the island: Abora stays the adopted lens) within
+  `RIM_SLOPE_REACH` (1.2 km) of Lake Erehwon under `RIM_SLOPE` (0.9), lowering only (min-plus over the 8 neighbours, the
+  water no source, never under the trails' floor; the crests rounded, the surface the lower of the cap and its blur at
+  sigma 2 cells, or its cones met the slopes in creases along the crests, drawn10's `rim-north-boatyard`; a blur alone
+  rose back over the cap and stood the shores at 1.07): 63,526 cells, up to 207 m; the rim's slope there now passes
+  check 12d (2.02 before). Checks 12d (the rim's slope; negative, the spire put back: 2.07) and 12e (no pond 10 m over its lowest bank on
+  the tiles; negative, a bank cut 30 m).
+- **Mount Abora an extinct caldera cone (the owner, 2026-12-07: "can we make mt abora into an extinct caldera cone").**
+  Under its lens (k30L95k4, adopted 2026-12-04) it stood a spire, 1,134 m on sides of 2 near the top. `_abora_caldera`,
+  last in the shores stage: the island's ground within 2.4 km of the summit held under `ABORA_FLANK` (1.0; `slope_lower`,
+  the min-plus the rim's cap shares, lowering only, rounded), then a crater round the cone's new top, `ABORA_CRATER_R`
+  320 m (the radius wavers on a hash), a bowl `(r/R)^1.8` from the rim's height at each bearing to a floor 170 m under the
+  rim's mean (130 m under its lowest notch), the crest rounded; a crater lake 8 m under the lowest notch (measured after
+  the rounding). Baked: the rim 493 m (lowest 412), the floor 299 m, the lake at 404 m (682 cells). The index records
+  `abora`. Check 7 now holds the crater (a closed rim 100 m over the floor, 900 m over the lake, the crater lake's row;
+  negative, the bowl filled to its rim) in place of the lens's summit; check 12b leaves the crater lake's shore out
+  (within 1.5 crater radii of its centre, reported with the trails' share: the wall round it is the caldera's). The
+  lens and the strip's bake are as they were.
 - The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
   `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
   world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.
