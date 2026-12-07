@@ -6,7 +6,9 @@ extends SceneTree
 ## goods godot/tools/build_trade_goods_wave.py builds must have their own, on the ground with their sockets; and the oils
 ## stay two goods: petroleum (and the table's `oil`) the naphtha drum, cooking oil the jar crate. Negatives must fail.
 const WAVE_PY := "tools/build_trade_goods_wave.py"
-const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py"]
+const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py", "tools/trade_goods_t5.py"]
+## goods of core/region/data/xan-tune.js that the continental table does not list (godot/tools/trade_goods_t5.py)
+const REGION_GOODS := ["brocade", "coin", "saffron", "opal", "moonglass", "cacaocake", "wheels", "goldore", "honey", "wax", "latex"]
 const SOCKETS := ["Socket_Emblem_Front", "Socket_Seal_Top", "Socket_Flourish_Tie"]
 var fails := 0
 var passes := 0
@@ -38,8 +40,9 @@ func _initialize() -> void:
 	ok("every canonical good and the two oils is in the map", unmapped.is_empty(), ", ".join(unmapped))
 	var stray: Array = []
 	for g: String in M:
-		# the oils and the lacquer chain (lacquersap, lacquer, lacquerware: gemini/lacquerware, xan-tune) are region-sim goods
-		if not per.has(g) and not (g in ["cookingoil", "petroleum", "lacquersap", "lacquer", "lacquerware"]):
+		# the oils, the lacquer chain (lacquersap, lacquer, lacquerware: gemini/lacquerware, xan-tune) and the Xanadu
+		# sphere's goods (xan-tune T.goods, batch T5) are region-sim goods
+		if not per.has(g) and not (g in ["cookingoil", "petroleum", "lacquersap", "lacquer", "lacquerware"] + REGION_GOODS):
 			stray.append(g)
 	ok("the map names no good the table does not", stray.is_empty(), ", ".join(stray))
 	# 2. each draws a trade .glb, own or fallback; none the placeholder
