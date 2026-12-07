@@ -424,6 +424,9 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kira_yonni_twin",
+		# (the twins' portraits told apart: each from her own side, down to her armoured shoulders, in her own light: the
+		# Sun-Dyad gold, the Moon-Dyad silver-blue; krator/kportrait.gd. Kiri's yaw is less than it looks: her idle turns her head)
+		"portrait": {"yaw": 26.0, "chest": 0.38, "lift": 0.03, "light": "#ffc35a"},
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_8",
@@ -444,6 +447,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kiri_yonni_twin",
+		"portrait": {"yaw": 14.0, "chest": 0.38, "lift": 0.03, "light": "#8fb8ff"},
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_9",
@@ -1270,6 +1274,17 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 			outfit_clean[sl_o] = v_o
 	if not outfit_clean.is_empty():
 		out_dict["outfit"] = outfit_clean
+	# how its portrait is drawn (krator/kportrait.gd): yaw (degrees the face is turned), chest (metres under the head's
+	# joint the frame runs to), lift (metres the eye is above the face), light (the rim light's colour). Kept only if set
+	var por_in: Dictionary = raw.get("portrait", {}) if raw.get("portrait") is Dictionary else {}
+	var por_out := {}
+	for pk: Array in [["yaw", -60.0, 60.0], ["chest", 0.15, 0.8], ["lift", -0.2, 0.2]]:
+		if por_in.get(pk[0]) is float or por_in.get(pk[0]) is int:
+			por_out[pk[0]] = clampf(float(por_in[pk[0]]), float(pk[1]), float(pk[2]))
+	if str(por_in.get("light", "")).strip_edges() != "":
+		por_out["light"] = _clean_hex(por_in["light"], "#b3d6ff")
+	if not por_out.is_empty():
+		out_dict["portrait"] = por_out
 	# a game's character (krator/korigins.gd): the origin it started from, and the origin's stats, which replace the
 	# build's own in build_combat_spec_from_preset (0-100 each). A preset without them is as it was
 	if str(raw.get("origin", "")).strip_edges() != "":
