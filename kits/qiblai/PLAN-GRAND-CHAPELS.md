@@ -103,7 +103,7 @@ abbot attends. The names are proposed.
 
 In the wall behind each throne: the Order's tile, as chosen (crimson the roundel mosaic, saffron and white pietra dura, gold
 the gilt brocade, green the leaf tile, turquoise zellige, blue the blue tile, violet haft-rangi), until the tintable temple
-tile and the Damsel's mural arrive (`core/materials/PROMPTS-NEEDED.md` section 95).
+tile and the Damsel's mural arrive (`core/materials/PROMPTS-NEEDED.md` section 96).
 
 ## 5. Furnishing: what the grand tier adds to the halls
 

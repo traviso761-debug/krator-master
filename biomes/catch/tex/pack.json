@@ -86,6 +86,35 @@
     "sourceMean": 0.5562
    }
   },
+  "broom": {
+   "anchor": "none",
+   "breakup": null,
+   "card": true,
+   "files": {
+    "map": "broom.albedo.webp"
+   },
+   "lib": "card.calligonum",
+   "metal": 0,
+   "normalScale": 1.0,
+   "plants": 9,
+   "roughLift": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "sheet": "geometry",
+   "size": 1024,
+   "source": {
+    "albedo": "43ae0583bd57a9ef505d83c293a0d359dd8287b3"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.4447220640682452,
+    "sourceMean": 0.4447
+   }
+  },
   "ground.algal": {
    "breakup": null,
    "card": false,

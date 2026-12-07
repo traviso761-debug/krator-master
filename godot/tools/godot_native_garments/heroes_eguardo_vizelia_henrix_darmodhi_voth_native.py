@@ -2931,8 +2931,11 @@ def build_darmodhi_for_sex(s: str) -> List[Dict[str, Any]]:
         crimson_caps.append(cap_s)
         # 5 distinct 3D dark-leather lacing bars crossing the shoulder/upper-arm seam (Concept 3!)
         u_sh_arm = (ej - aj) / max(float(np.linalg.norm(ej - aj)), 1e-8)
+        # spread along the mantle's own length (it ends 0.62 of the way to the elbow): 6 cm + 11 cm a bar ran to 50 cm
+        # down the arm, the last two past the mantle and the last in mid air (the hero outfit audit, 2026-12-07)
+        cap_len = 0.62 * float(np.linalg.norm(ej - aj))
         for kl_b in range(5):
-            fl_b = 0.06 + 0.11 * kl_b
+            fl_b = cap_len * (0.12 + 0.19 * kl_b)
             p_bar = aj + u_sh_arm * fl_b + np.array([sx_l * 0.048, -0.038, 0.032 - 0.010 * kl_b])
             bar_pt = _strip(
                 f"drm_{s}_lace_bar_{side_nm[0]}_{kl_b}",

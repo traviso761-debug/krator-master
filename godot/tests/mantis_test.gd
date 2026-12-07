@@ -143,7 +143,14 @@ func _check_town() -> void:
 	ok("the walled gardens: %d plots, %d date palms" % [int(st.get("plots", 0)), int(st.get("palms", 0))], int(st.get("plots", 0)) == (laid["fields"] as Array).size() and int(st.get("palms", 0)) > 600)
 	ok("the streets are laid (%d strips)" % int(st.get("street_strips", 0)), int(st.get("street_strips", 0)) >= (laid["ways"] as Array).size())
 	ok("no English Label3D in the world (godot/CLAUDE.md rule 4)", _count_class(scene, "Label3D") == 0)
-	ok("no box townsfolk baked into the kits (%d `fig` surfaces dropped)" % int(st.get("kit_folk_surfaces_dropped", 0)), int(st.get("kit_folk_surfaces_dropped", 0)) > 0)
+	var fig_left := 0
+	var mcity: KratorMultikitCity = t.get("city")
+	for pk: String in mcity.protos.keys():
+		for s_v: Variant in ((mcity.protos[pk] as Dictionary)["surfaces"] as Array):
+			if str((s_v as Dictionary).get("fam", "")).ends_with("fig"):
+				fig_left += 1
+	# (9280ab8dd took the figures out of the kits themselves, so a fresh pack has none to drop)
+	ok("no box townsfolk baked into the kits (%d `fig` surfaces dropped; %d left)" % [int(st.get("kit_folk_surfaces_dropped", 0)), fig_left], fig_left == 0)
 	ok("no sim yet (stage M3): no citizens, no crowd", scene.get("sim") == null and scene.get("crowd") == null)
 
 

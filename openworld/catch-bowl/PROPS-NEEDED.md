@@ -109,7 +109,14 @@ Those exist but aren't wired to the bands and Solta yet. That wiring is my side,
 - **Black goat-hair tent cloth**, striped. The rolls in #1 want it.
 - **Palm-leaf matting** (#24-26).
 
-Neither set is in `core/materials/library`. If the prop session builds them, they belong in `core/materials/PROMPTS-NEEDED.md`.
+Both are in the library now (2026-12-07 check): `cloth.goathair.saha` (the striped *sāḥa* strips) and `weave.matting.palm`; nothing is owed
+to `core/materials/PROMPTS-NEEDED.md` for them. The web Catch's oasis station packs both (`biomes/catch/caravan/materials.json`).
+
+**On the web (2026-12-07).** `biomes/catch --station oasis` draws a first web cut of several of these for Stair's campground
+(`stations/oasis/45d-host-caravan-plan.js`, `80c-host-caravan.js`): full water skins and a skin stand (#5), grain and fodder
+sacks and bales as whole containers by their kilograms (#6), pack saddles at the picket lines (#9's empty *hawiya*), the cook's
+tripod, a fodder heap, and a watering line (troughs and a shaduf, near #36). They are page geometry, not catalog pieces: the
+Godot builds still need the rows above.
 
 ## 6. Mantis and Resinmonger Estates (`settlements/mantis/PLAN.md`, added 2026-11-30)
 

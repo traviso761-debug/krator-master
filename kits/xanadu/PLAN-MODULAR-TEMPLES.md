@@ -379,7 +379,7 @@ is the owner's call.
 door opening onto the nave), the side rooms furnished by `kits/interiors` (the three room kinds), `auditTemple`.
 
 **Owed for the halls.** Seven textures, each with its prompt and the gloss it should be wired with:
-`core/materials/PROMPTS-NEEDED.md` section 95 (a tintable temple tile for all eight Orders, the wave mosaic, the column
+`core/materials/PROMPTS-NEEDED.md` section 96 (a tintable temple tile for all eight Orders, the wave mosaic, the column
 diaper, a carpet of row niches, the Damsel's mural, stained glass, a painted coffer). And the seven things venerated that
 the catalog lacks, which the halls draw as plain stand-ins. They are models, not textures; prompts for a text-to-3D
 generator (Meshy), one piece each, all on a plain ground, no base plate, real-world scale noted:

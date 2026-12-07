@@ -1,0 +1,150 @@
+{
+ "build": "tents",
+ "note": "The Tents kit's families for one page only: the Catch's Stair's oasis (biomes/catch station 2), which pitches the Dasri, Iziz and Yuni dresses through the kit's sealed bundle (TNK, kits/tents/tents_bundle.py). A SUBSET of kits/tents/materials.json at 256 px, so the page stays under its 16 MB cap (the kit's own pack is 18 MB at 512). The pack is registered as 'tents' (the bundle's KIT.pack). Keep the entries in step with kits/tents/materials.json: copy them from there, never edit them here alone. Regenerate with python3 tools/textures/pack.py biomes/catch/caravan/tents.",
+ "size": 256,
+ "families": {
+  "goat": {
+   "lib": "cloth.tent.black",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.4,
+   "specular": 0.15
+  },
+  "patSadu": {
+   "lib": "patterns/nomad/sadu-band",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.35,
+   "specular": 0.2
+  },
+  "patKilim": {
+   "lib": "patterns/common/kilim-star",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.35,
+   "specular": 0.2
+  },
+  "wood": {
+   "lib": "wood.beam",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.78
+   },
+   "roughLift": 0.3,
+   "specular": 0.25
+  },
+  "stripe": {
+   "lib": "cloth.canvas.striped",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.75
+   },
+   "roughLift": 0.35,
+   "specular": 0.2
+  },
+  "patIziz": {
+   "lib": "patterns/iziz/banner",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.35,
+   "specular": 0.2
+  },
+  "iron": {
+   "lib": "metal.iron.pitted",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.2,
+   "specular": 0.4
+  },
+  "rug": {
+   "lib": "cloth.rug.wool",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.8
+   },
+   "roughLift": 0.4,
+   "specular": 0.15
+  },
+  "tarp": {
+   "lib": "cloth.tarp",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.74
+   },
+   "roughLift": 0.35,
+   "specular": 0.25
+  },
+  "mat": {
+   "lib": "fibre.reedmat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.78
+   },
+   "roughLift": 0.4,
+   "specular": 0.15
+  },
+  "rope": {
+   "lib": "fibre.rope",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.78
+   },
+   "roughLift": 0.4,
+   "specular": 0.15
+  }
+ }
+}
