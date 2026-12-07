@@ -46,9 +46,9 @@ LATE.push(()=>{(function(O){
  let lastScan=-1,inRoom=null;
  HOST.TICKS.push(()=>{const c=HOST.camera.position,t=performance.now();
   if(t-lastScan>250){lastScan=t;inRoom=null;for(const E of ROOMS){if(!E.W.group||!E.W.group.visible)continue;const l=E.lot;
-    if(Math.abs(c.x-l.x)>20||Math.abs(c.z-l.z)>20)continue;if(KHROOMS.inside(l,c.x,c.y,c.z)){inRoom=E;break;}}
+    if(Math.abs(c.x-l.x)>30||Math.abs(c.z-l.z)>30)continue;if(KHROOMS.inside(l,c.x,c.y,c.z)){inRoom=E;break;}}
    O.indoor.want=inRoom?1:0;O.indoor.room=inRoom?inRoom.lot.id:'';
-   if(inRoom){const L=inRoom.lamp,Rm=KHROOMS.room(inRoom.lot.key),d=Rm.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
+   if(inRoom){const L=KHROOMS.lampAt(inRoom.lot,c.x,c.y,c.z)||inRoom.lamp,Rm=KHROOMS.room(inRoom.lot.key),d=Rm.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
     LAMP.position.set(L[0],L[1],L[2]);LAMP.distance=L[3]*1.4;
     const dp=KHROOMS.toWorld(inRoom.lot,d.x-n[0]*1.1,Rm.floor+d.h*.7,d.z-n[1]*1.1);DOOR.position.set(dp[0],dp[1],dp[2]);DOOR.distance=Math.max(5,L[3]);}}
   const ik=O.indoor;ik.k+=(ik.want-ik.k)*.12;if(Math.abs(ik.want-ik.k)<.002)ik.k=ik.want;
@@ -61,6 +61,8 @@ LATE.push(()=>{(function(O){
   for(const b of W.B){if(!b.kit||b.r.on==='water'||!KHROOMS.room(b.r.key))continue;const r=b.r;
    const S=KHROOMS.seat({id:r.id,key:r.key,x:r.x,y:b.y,z:r.z,ry:r.ry},H);
    if(S.y>b.y+.005){b.y=S.y;b.drop=Math.max(1,Math.ceil(b.y-b.low+.4));O.raised++;}
+   /* a set's rooms (the Singing Gjar's chapel and chapter house: KHROOMS's set form) are cut to the kit's first variant */
+   if(KHROOMS.isSet(r.key))b.v=0;
    b.room={lot:{id:r.id,key:r.key,x:r.x,y:b.y,z:r.z,ry:r.ry},doorGround:S.doorGround};O.seated++;}}
  // a village's rooms, in its group's frame (88s places a group at (site.x, 0, site.z))
  function quads(list,ox,oz,tile){const P=[],N=[],B=[];
@@ -81,8 +83,8 @@ LATE.push(()=>{(function(O){
   const R=new THREE.Group();R.name='village rooms '+W.V.id;const ceils=[],lamps=[];
   for(const b of W.B){if(!b.room)continue;const lot=b.room.lot,Ln=KHROOMS.liner(lot);floors.push(...Ln.floors);
    for(const q of Ln.walls)(q[4][1]<-.5?ceils:walls).push(q);
-   if(!KHROOMS.room(lot.key).open){const L=KHROOMS.lamp(lot);lamps.push(L);ROOMS.push({lot,lamp:L,W});}
-   treads.push(...KHROOMS.steps(lot,b.room.doorGround));
+   if(!KHROOMS.room(lot.key).open){const L=KHROOMS.lamp(lot);lamps.push(...KHROOMS.lamps(lot));ROOMS.push({lot,lamp:L,W});}
+   treads.push(...KHROOMS.steps(lot,b.room.doorGround),...KHROOMS.treads(lot));
    if(bt)for(const p of KHROOMS.pieces(lot)){if(!KratorFurniture.has(p.key)){O.errors.push(lot.id+': no piece '+p.key);continue;}
     bt.place(p.key,p.x-ox,p.y+.012,p.z-oz,p.ry,{variant:p.variant,seed:p.seed,building:lot.id,room:lot.id,setting:'indoor'});O.pieces++;}
    O.rooms++;}

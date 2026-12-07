@@ -14,6 +14,9 @@ extends RefCounted
 ## A lot is the kit packs' shape: {id, key, x, y, z, ry} (y the piece's origin: the ground under it). Every pose is
 ## Basis(UP, ry) about (x, y, z), the placer's frame (+z the front). `routes(lots)` gives the baked walk in the world: from the
 ## street door to every usable piece, on the room's floor (oidong_test checks it against what is drawn).
+## THE SET FORM (a record with `set`: the Singing Gjar's chapel and chapter house, core/hamlet/rooms/kit_rooms.py): many rooms
+## on several storeys, with the liner as quads, the solids (the kit's masses less every room, passage and stairwell) as boxes,
+## the stairs' treads and a lamp a room, all in the lot's frame; its one-room fields (box, floor, door) are its main room's.
 
 const PATH := "res://data/hamlet-rooms/rooms.json"
 const COL := "catalog-props"
@@ -45,6 +48,14 @@ static func room_of(key: String) -> Dictionary:
 
 static func has_room(key: String) -> bool:
 	return not room_of(key).is_empty()
+
+
+static func is_set(key: String) -> bool:
+	return bool(room_of(key).get("set", false))
+
+
+static func _v3(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
 ## the layout a lot takes: one of its kind's, by FNV-1a of its id (the same house, the same room, every run and in both
@@ -96,10 +107,29 @@ static func seat(lot: Dictionary, height: Callable, cell: float = 1.0) -> Dictio
 	var y0 := float(lot.get("y", 0.0))
 	if R.is_empty():
 		return {"y": y0, "high": NAN, "door_ground": NAN}
+	var xf := Transform3D(Basis(Vector3.UP, float(lot.get("ry", 0.0))), Vector3(float(lot["x"]), 0.0, float(lot["z"])))
+	if bool(R.get("set", false)):
+		# every room over its ground; the door ground 1.2 m out of the foot of the kit's own flight
+		var y := y0
+		var hs := -INF
+		for Rm_v: Variant in (R["rooms"] as Array):
+			var bb: Array = (Rm_v as Dictionary)["box"]
+			var mx := maxi(1, int(ceil((float(bb[2]) - float(bb[0])) / cell)))
+			var mz := maxi(1, int(ceil((float(bb[3]) - float(bb[1])) / cell)))
+			var h := -INF
+			for j in range(mz + 1):
+				for i in range(mx + 1):
+					var q := xf * Vector3(lerpf(float(bb[0]), float(bb[2]), float(i) / float(mx)), 0.0, lerpf(float(bb[1]), float(bb[3]), float(j) / float(mz)))
+					h = maxf(h, float(height.call(q.x, q.z)))
+			hs = maxf(hs, h)
+			y = maxf(y, h - float((Rm_v as Dictionary)["floor"]) + 0.03)
+		var F: Dictionary = R["foot"]
+		var fn: Vector2 = {"+z": Vector2(0, 1), "-z": Vector2(0, -1), "+x": Vector2(1, 0), "-x": Vector2(-1, 0)}[str(F["side"])]
+		var fg := xf * Vector3(float(F["at"][0]) + fn.x * 1.2, 0.0, float(F["at"][1]) + fn.y * 1.2)
+		return {"y": y, "high": hs, "door_ground": float(height.call(fg.x, fg.z))}
 	var b: Array = R["box"]
 	var D: Dictionary = R["door"]
 	var o: Array = D.get("out", [D["x"], D["z"]])
-	var xf := Transform3D(Basis(Vector3.UP, float(lot.get("ry", 0.0))), Vector3(float(lot["x"]), 0.0, float(lot["z"])))
 	var hi := -INF
 	var nx := maxi(1, int(ceil((float(b[2]) - float(b[0])) / cell)))
 	var nz := maxi(1, int(ceil((float(b[3]) - float(b[1])) / cell)))
@@ -128,7 +158,8 @@ static func routes(lots: Array) -> Array:
 		for rt_v: Variant in (layout_for(key, str(lot.get("id", key))).get("routes", []) as Array):
 			var pts := PackedVector3Array()
 			for p_v: Variant in ((rt_v as Dictionary)["pts"] as Array):
-				pts.append(xf * Vector3(float((p_v as Array)[0]), fy, float((p_v as Array)[1])))
+				var pa: Array = p_v
+				pts.append(xf * (Vector3(float(pa[0]), float(pa[1]), float(pa[2])) if pa.size() > 2 else Vector3(float(pa[0]), fy, float(pa[1]))))
 			out.append({"lot": str(lot.get("id", key)), "key": key, "to": str((rt_v as Dictionary)["to"]), "pts": pts})
 	return out
 
@@ -185,6 +216,13 @@ static func _side(b: Array, s: String) -> Array:
 
 static func _liner(walls: SurfaceTool, floors: SurfaceTool, lot: Dictionary, R: Dictionary, origin: Vector3) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, float(lot.get("ry", 0.0))), Vector3(float(lot["x"]), float(lot.get("y", 0.0)), float(lot["z"])) - origin)
+	if bool(R.get("set", false)):
+		var Ln: Dictionary = R["liner"]
+		for pair: Array in [[floors, Ln["floors"]], [walls, Ln["walls"]], [walls, Ln["ceils"]]]:
+			for q_v: Variant in (pair[1] as Array):
+				var q: Array = q_v
+				_quad(pair[0], xf * _v3(q[0]), xf * _v3(q[1]), xf * _v3(q[2]), xf * _v3(q[3]), (xf.basis * _v3(q[4])).normalized())
+		return
 	var b: Array = R["box"]
 	var fy := float(R["floor"])
 	var cy := float(R["ceil"])
@@ -247,6 +285,12 @@ static func colliders(lot: Dictionary, origin: Vector3 = Vector3.ZERO, foot: flo
 		if x1 - x0 < 0.02 or z1 - z0 < 0.02 or y1 - y0 < 0.02:
 			return
 		out.append([xf * Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)), Vector3(x1 - x0, y1 - y0, z1 - z0)])
+	if bool(R.get("set", false)):
+		# a set's solids: the kit's masses less its rooms, passages and wells (a footing's -99: down to the foot)
+		for S_v: Variant in (R["solids"] as Array):
+			var S: Array = S_v
+			add.call(float(S[0]), float(S[1]), float(S[2]), float(S[3]), -foot if float(S[4]) < -50.0 else float(S[4]), float(S[5]))
+		return out
 	# the floor slab: the room's box (a hand wider: a walker on its door's sill, an open room's edge, still stands on it),
 	# from under the lot's foot to the floor
 	add.call(float(b[0]) - 0.1, float(b[1]) - 0.1, float(b[2]) + 0.1, float(b[3]) + 0.1, -foot, fy)
@@ -304,6 +348,19 @@ static func steps(lot: Dictionary, ground: Callable, origin: Vector3 = Vector3.Z
 	var n: Vector2 = {"+z": Vector2(0, 1), "-z": Vector2(0, -1), "+x": Vector2(1, 0), "-x": Vector2(-1, 0)}[str(D["side"])]
 	var xf := xf_of(lot)
 	var fy := float(R["floor"])
+	var w := float(D["w"]) + 0.5
+	if bool(R.get("set", false)):
+		# a set: its stairs' treads and the kit's missing decks always; the entry flight from the foot of the kit's own
+		for t_v: Variant in (R["treads"] as Array):
+			var t: Dictionary = t_v
+			var tw := xf * Transform3D(Basis(Vector3.UP, float(t["ry"])), Vector3(float(t["u"]), float(t["y"]) - float(t["h"]) * 0.5, float(t["v"])))
+			tw.origin -= origin
+			out.append([tw, Vector3(float(t["w"]), float(t["h"]), float(t["d"]))])
+		var F: Dictionary = R["foot"]
+		o = F["at"]
+		n = {"+z": Vector2(0, 1), "-z": Vector2(0, -1), "+x": Vector2(1, 0), "-x": Vector2(-1, 0)}[str(F["side"])]
+		fy = float(F["y"])
+		w = 4.0
 	var sill := xf * Vector3(float(o[0]), fy, float(o[1]))
 	var g := xf * Vector3(float(o[0]) + n.x * 1.2, 0.0, float(o[1]) + n.y * 1.2)
 	# the lot's own `door_ground` (its host's seat() wrote it) else the ground asked now
@@ -312,7 +369,6 @@ static func steps(lot: Dictionary, ground: Callable, origin: Vector3 = Vector3.Z
 		return out
 	var count := mini(14, int(ceil(rise / 0.2)))
 	var r := rise / float(count)
-	var w := float(D["w"]) + 0.5
 	for i in range(count):
 		# tread i (0: a landing at the sill), its top r under the one before, 0.3 m further out, its foot under the ground
 		var top_y := fy - r * float(i)
@@ -440,12 +496,19 @@ static func build(parent: Node3D, lots: Array, opts: Dictionary = {}) -> Node3D:
 				cs3.transform = (s_v as Array)[0]
 				body.add_child(cs3)
 				stats["colliders"] = int(stats["colliders"]) + 1
-		if with_lights:
+		var lamp_at: Array = []
+		if bool(R.get("set", false)):
+			for l_v: Variant in (R["lamps"] as Array):
+				lamp_at.append([xf_of(lot) * _v3(l_v) - origin, float((l_v as Array)[3])])
+		else:
 			var b: Array = R["box"]
+			lamp_at.append([xf_of(lot) * Vector3((float(b[0]) + float(b[2])) * 0.5, float(R["ceil"]) - 0.45, (float(b[1]) + float(b[3])) * 0.5) - origin,
+				clampf(Vector2(float(b[2]) - float(b[0]), float(b[3]) - float(b[1])).length() * 0.75, 4.0, 14.0)])
+		for li in range(lamp_at.size() if with_lights else 0):
 			var lamp := OmniLight3D.new()
-			lamp.name = "Lamp_" + str(lot.get("id", key)).validate_node_name()
-			lamp.position = xf_of(lot) * Vector3((float(b[0]) + float(b[2])) * 0.5, float(R["ceil"]) - 0.45, (float(b[1]) + float(b[3])) * 0.5) - origin
-			lamp.omni_range = clampf(Vector2(float(b[2]) - float(b[0]), float(b[3]) - float(b[1])).length() * 0.75, 4.0, 14.0)
+			lamp.name = "Lamp_" + str(lot.get("id", key)).validate_node_name() + ("_%d" % li if li > 0 else "")
+			lamp.position = (lamp_at[li] as Array)[0]
+			lamp.omni_range = float((lamp_at[li] as Array)[1])
 			lamp.light_color = Color(1.0, 0.82, 0.62)
 			lamp.light_energy = 1.4
 			lamp.shadow_enabled = false

@@ -59,7 +59,7 @@ const LSNIGHT=(function(){const T=THREE,C=c=>new T.Color(c);
   return RTAB;}
  const DAYLIGHT=C(0xe4ecff),LAMPLIGHT=C(0xffc070);
  // a village house's room (85i: core/hamlet/rooms): its own lamp, and the day in at its door; no windows of its own
- function hamletLights(l){const R=KHROOMS.room(l.key),L=KHROOMS.lamp(l),d=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
+ function hamletLights(l){const c=camera.position,R=KHROOMS.room(l.key),L=KHROOMS.lampAt(l,c.x,c.y,c.z)||KHROOMS.lamp(l),d=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
   const dp=KHROOMS.toWorld(l,d.x-n[0]*1.1,R.floor+d.h*.7,d.z-n[1]*1.1);eyeRoomId='hamlet:'+l.id;LS_INDOOR.want=1;
   POOL.forEach((p,i)=>{p.userData.win=0;p.userData.base=0;p.userData.pickAmp=0;
    if(i===0){p.position.set(L[0],L[1],L[2]);p.distance=L[3]*1.4;p.color.copy(LAMPLIGHT);p.userData.pickAmp=1.4;p.userData.base=1.4;}

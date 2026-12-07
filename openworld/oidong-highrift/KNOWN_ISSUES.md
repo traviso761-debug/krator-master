@@ -47,7 +47,10 @@
   Godot station's 32 m bake is not in the web region's land: the kind of site and the place hold, the metre does not);
   the sim's books and its year test; the web page's re-bake. The hamlets are placement only: no people and no roads
   between them (their houses have furnished rooms: the Godot valley's `ov_village.gd` and the page's 88t, 2026-12-07,
-  core/hamlet/rooms). The two kit packs are git-ignored, so a checkout without them draws the valley's own kit's
+  core/hamlet/rooms; the Singing Gjar's chapel and chapter house are the Xanadu interior set's rooms on every storey, up
+  their stairs, the set form, drawn on the kit's first variant, the page's furniture bundle taking the Qiblai culture for
+  their orrery and seat). The set rooms' furniture lacks a chair in the chapel's study and shelves in the chapter house's
+  library: Godot's catalog pack has neither (core/hamlet/rooms/README.md, "Known limits"). The two kit packs are git-ignored, so a checkout without them draws the valley's own kit's
   pieces and the fields, and plans the rest.
 - [ ] **The villages' kits are a mix by count, not a designed village set.** The owner, 2026-12-01: "villages should
   [be] drawn 66% qiblai 33% xanadu and Order bldgs get saffron trim". Two buildings in three of every hamlet are the

@@ -91,7 +91,7 @@ const LSHAMLETS=(function(){const O={villages:[],buildings:0,people:0,errors:[],
     h:r.h+(top-low)+1,
     tags:{culture:'xanadu',kit:kit?'xanadu':'longsong',types:kit?K.types:[r.role==='house'?'dwelling-single':'farm']},note:'core/hamlet ('+spec.id+')'+(kit?'':': the kit has no '+r.key+' yet')});
    O.buildings++;OBSTACLES.push({x:r.x,z:r.z,r:Math.hypot(r.w,r.d)/2+1.5});   // the flora (planted after) keeps off the plot
-   if(kit){const nv=Math.max(1,Math.min(3,K.variants|0)),vv=hash(r.id)%nv,drop=Math.max(1,Math.ceil(y-low+.4));
+   if(kit){const nv=Math.max(1,Math.min(3,K.variants|0)),vv=typeof KHROOMS!=='undefined'&&KHROOMS.isSet&&KHROOMS.isSet(r.key)?0:hash(r.id)%nv,drop=Math.max(1,Math.ceil(y-low+.4));
     const parts=proto(r.key,vv,drop);if(parts){const m=new THREE.Matrix4().compose(new THREE.Vector3(r.x,y,r.z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),r.ry),new THREE.Vector3(1,1,1));
      copies.push({parts,m});V.kit++;
      // its doorstep: a stone at the house's front (the kit's fw x fd), at its floor (the pens' and the corral's: the sill

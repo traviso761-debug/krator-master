@@ -52,7 +52,11 @@
 - [ ] **The valley's villages are drawn, not lived in** (core/hamlet, 40h and 85h): their 585 people are a census, not
       core/simulation actors. Their houses with a room are furnished (2026-12-07, 85i on core/hamlet/rooms: the liner,
       the catalog's pieces, the walk through the door, the room's lamp and the sun shut out while the eye is in, 89x/89z);
-      the rest of the buildings (pens, mills, the temple's court) have no inside. Their buildings are all the Xanadu kit's (2026-10-20: the kit has the pens, the
+      the Singing Gjar's chapel (`xa_temple`) is the interior set's five rooms on three storeys, up its stairs (the set
+      form, core/hamlet/rooms/README.md), drawn on the kit's first variant. Its main room's Qiblai orrery is left out
+      here (85i names it, `_hamletRooms.absent`): this page's furniture bundle has no Qiblai culture, and adding one would
+      reach the monastery's own furnishing (57a falls back to any culture); the open world's page and Godot draw it.
+      The rest of the buildings (pens, mills, the temple's court) have no inside. Their buildings are all the Xanadu kit's (2026-10-20: the kit has the pens, the
       corral and the dairy, `xa_pens`, `xa_corral`, `xa_dairy`; core/hamlet's `xanadu` row still declares their boxes for a
       host without the kit), the windmills' rotors turn (the kit builds the mill without them, `XAK.rotors` says where they
       stand) and each house's door is lit after dusk.

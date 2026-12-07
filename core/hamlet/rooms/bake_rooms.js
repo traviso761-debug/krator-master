@@ -41,7 +41,7 @@ const py = (code, args) => {
 };
 const FURN = py('import sys; sys.path.insert(0, sys.argv[1]); import furniture_bundle as f; sys.stdout.write(f.bundle(sys.argv[2].split(","), harvested=True))',
   [path.join(ROOT, 'kits', 'catalog'), CULTURES.join(',')]);
-const IXB = py('import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle as k; sys.stdout.write(k.bundle([]))', [path.join(ROOT, 'kits', 'interiors')]);
+const IXB = py('import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle as k; sys.stdout.write(k.bundle(["xanadu"]))', [path.join(ROOT, 'kits', 'interiors')]);
 const ROOMS = JSON.parse(fs.readFileSync(path.join(HERE, 'kit-rooms.json'), 'utf8')).rooms;
 const PACK = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'vehicles', 'catalog-props.glb.json'), 'utf8')).prototypes;
 const DRAWN = new Set(Object.keys(PACK).filter(k => k.endsWith('#0')).map(k => k.slice(0, -2)));
@@ -92,11 +92,47 @@ function layout(key, R0, seed) {
     fails: (audit.fails || []).map(f => typeof f === 'string' ? f : (f.check || f.kind || JSON.stringify(f))) };
 }
 
+/* THE SET FORM (kit_rooms.py: the Singing Gjar's chapel and chapter house): the Xanadu interior set's item instantiated as
+   the hollow packs cut it (seed 0, in the lot's frame), every room furnished by its own program (the set's room kinds), the
+   nav over all of them with the set's stairs, every target routed from the street doors the kit draws (the main one first).
+   A piece carries its room's id; a route's points are [x, y, z] (it climbs the stairs). */
+function setLayout(key, R0, seed) {
+  IX.clearRooms();
+  const it = IX.sets.byName.xanadu.items.find(i => i.key === key);
+  const inst = IX.sets.instantiate(it, 0, 0, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' });
+  const short = id => String(id).replace(/^local\./, '').split('.').slice(1).join('.');
+  const plans = [], pieces = [], missing = [], fails = [];
+  for (const R of inst.rooms) {
+    let plan = furnishRoom(R, AD, { seed, fallback: 'family', cell: 0.1, agent: 0.25 });
+    if ((plan.report.missing || []).length) plan = furnishRoom(R, AD, { seed, fallback: 'any', cell: 0.1, agent: 0.25 });
+    plans.push(plan);
+    for (const p of plan.placements) pieces.push({ key: p.key, variant: p.variant | 0, seed: p.seed, x: r3(p.x), y: r3(p.y), z: r3(p.z), ry: r3(p.ry),
+      w: r3(p.w), d: r3(p.d), h: r3(p.h), anchor: p.anchor, role: p.role, room: short(R.id) });
+    for (const m of (plan.report.missing || [])) missing.push(short(R.id) + ': ' + (m.need || (m.types || []).join('/')));
+    const audit = IX.audit(R, plan, AD);
+    for (const f of (audit.fails || [])) fails.push(short(R.id) + ': ' + (typeof f === 'string' ? f : (f.check || f.kind || JSON.stringify(f))));
+  }
+  /* the street doors the kit draws a door for (kit_rooms.py keeps them, the main room's first) */
+  const kept = [];
+  for (const Rm of R0.rooms) for (const d of Rm.doors) if (d.to === 'street') kept.push([Rm.id === R0.main ? 0 : 1, d.x, d.z]);
+  kept.sort((a, b) => a[0] - b[0]);
+  const SD = [];
+  for (const k of kept) for (const R of inst.rooms) for (const d of (R.doors || [])) if (d.to === 'street' && Math.abs(d.at[0] - k[1]) < 0.01 && Math.abs(d.at[1] - k[2]) < 0.01 && !SD.includes(d.id)) SD.push(d.id);
+  const N = IX.life.nav({ rooms: inst.rooms, plans, stairs: [].concat(...inst.buildings.map(B => B.stairs || [])) }), T = IX.life.targets(N), routes = [], unrouted = [];
+  for (const t of T) {
+    let r = null;
+    for (const sd of SD) { r = IX.life.route(N, { street: sd }, t); if (r && r.ok) break; }
+    if (!r || !r.ok) { unrouted.push(t.key + ': ' + (r && r.why)); continue; }
+    routes.push({ to: t.key, room: short(t.room), pts: r.pts.filter(p => p.kind === 'door' || p.kind === 'walk' || p.kind === 'stair').map(p => [r3(p.x), r3(p.y), r3(p.z)]) });
+  }
+  return { seed, pieces, routes, targets: T.length, unrouted, missing, fails };
+}
+
 const out = { version: 1, kit: '', rooms: {} };
 for (const key of Object.keys(ROOMS).sort()) {
   const R0 = ROOMS[key];
-  const e = Object.assign({}, R0, { kind: KIND[key] || 'cottage', culture: R0.kit, wealth: WEALTH(key), layouts: [] });
-  for (let s = 1; s <= LAYOUTS; s++) e.layouts.push(layout(key, R0, s));
+  const e = Object.assign({}, R0, { kind: R0.set ? 'set' : KIND[key] || 'cottage', culture: R0.kit, wealth: WEALTH(key), layouts: [] });
+  for (let s = 1; s <= LAYOUTS; s++) e.layouts.push(R0.set ? setLayout(key, R0, s) : layout(key, R0, s));
   out.rooms[key] = e;
 }
 out.kit = crypto.createHash('sha1').update(FURN + IXB + JSON.stringify(ROOMS) + fs.readFileSync(__filename, 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);

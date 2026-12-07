@@ -62,7 +62,8 @@ XA = os.path.join(ROOT, 'kits', 'xanadu')
 XA_FAMS = ('cloth', 'clothR', 'corrugate', 'plaster', 'stone', 'tarp', 'thatch', 'white', 'wood', 'woodV', 'xBandC', 'xEarth', 'xMosC',
            'xMosD', 'xPenbey', 'xRubble', 'xSun', 'xTiles', 'xValance', 'xWash')
 LDF = lambda *fs: [('ld', f) for f in fs]
-FURN_CULTURES = ['xanadu', 'eastabyss', 'generic', 'generic-goods']   # settlements/longsong's: every piece a Xanadu house's room takes
+FURN_CULTURES = ['xanadu', 'eastabyss', 'generic', 'generic-goods', 'qiblai']   # every piece a Xanadu house's room takes (core/hamlet/rooms
+# bake_rooms.js CULTURES: the Singing Gjar's chapel and chapter house take a Qiblai orrery and seat)
 CORE_BIOME = ['10-core-head.js', '20-core-kit.js', '30-core-foliage.js', '30s-core-season-flush.js', '31b-core-leafset.js', '31j-core-joint.js',
               '32-core-variants.js', '33-core-fungoid.js', '34-core-impostor.js', '35-core-anim.js', '36-core-walker.js', '38-core-fire.js',
               '39-core-lean.js']
