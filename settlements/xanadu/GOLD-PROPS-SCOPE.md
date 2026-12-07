@@ -16,6 +16,21 @@ The chain, as the sim and the plans have it:
 | The Fifth and the Mint | **Gihon**'s forbidden city: the assessors, the Mint, the treasury | `mint_assessor`, the Mint's 20 | `T.chain.mint` 1 kg of gold to 250 qud (4 g a coin) |
 | Goldwork and gilding | Erehwon's goldsmiths (300), Qiblai's (120), Gihon's goldsmiths' row; every gilt roof and prayer wheel | `guild_goldsmith` | `T.chain.goldsmith` 0.1 kg of gold to one piece in 600 h |
 
+**The owner's answers (2026-12-07), which override the sections below where they differ:**
+1. **(a): the sim's `goldore` is the mill's concentrate.** The miners break and mill thousands of tonnes at Kōlḍ-Lōḍ;
+   what goes down `mine.gold` to Strongwall is the stamp mill's sorted concentrate, a small, guarded load. The good's id
+   stays `goldore` (no sim number moves); its name, its cargo prop's look and the docs say concentrate.
+2. **No mercury.** Xanadu's gold is won by washing and smelting only. Dropped: the `AMALGAMATE` activity,
+   `xau_amalgamation_table`, `xau_mercury_retort_furnace`, `xau_amalgam_squeeze_cloth`, `xau_quicksilver_flask_hand`,
+   `xau_retort_sponge`, `xau_fire_gilding_brush`, the cargo `xau_quicksilver_flask` (and the good `mercury`) and
+   `xau_retort_sponge_box`. In their place the mill ships `xau_concentrate_sack_sealed` (the sealed concentrate sack) and
+   gilding is leaf laid on size.
+3. **Gold leaf and gold thread are props only, not goods**, but gold is an input to what uses them: the Xanadu chains
+   that make gilt or gold-thread things take gold (the prayer wheels already do; the brocade gains a small gold input for
+   its thread). `xau_gold_leaf_packet_crate` and `xau_gold_thread_spool_case` stay as props drawn at the goldbeaters' and
+   the weavers', holding no sim stock.
+4. **Kōlḍ-Lōḍ gets a small Godot scene**: the adit camp and the mill camp, where the mine, mill and placer pieces stand.
+
 Ids are `xau_` (Au) for hand props, stations and cargo. Hand props are palm-centred in `pieces/props/`, registered in
 `godot_native_props.json`, and bound in both `activities.json` twins. Stations go on `KratorHeroStationRig` and are built
 like `godot/tools/build_xanadu_guild_stations.py`, each passing `audit_station_16_phases_connected` and 100 % PBR. `FURN`
@@ -260,7 +275,7 @@ About 95 pieces: 20 stations, 39 hand props, 27 `FURN` pieces, 6 to 8 cargo prop
 | 5 | Mill and mine (sections 2, 3) | **no scene yet**: Kōlḍ-Lōḍ has no Godot scene. Stand-in: Strongwall's ore yard, or build the scene |
 | 6 | Placer camp (section 4) | **no scene yet**: the Tears' camp is a planned site. Stand-in: the Marches' south post |
 
-## 11. Questions for the owner
+## 11. Questions for the owner (answered 2026-12-07, see the top)
 
 1. **The mine's tonnage.** `T.mine.goldore` is 6,400 kg of ore a year at 30 kg of ore per kg of gold. That is about
    17 kg of ore a day for 760 miners, and ore at 33 kg of gold a tonne, a hundred times a rich real lode. A five-stamp
