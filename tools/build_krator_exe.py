@@ -113,6 +113,8 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--mavs-refuge": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
     "--mavs": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
     "--girder": ("res://girder.tscn", [], "Girder — Gördar Cyclopean Steel-Ruin Refuge, Market & Rural Hub"),
+    "--pinnacle-rock": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
+    "--pinnacle": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
 }
 
 BOOT_PROJECT_GODOT = """\
