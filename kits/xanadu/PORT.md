@@ -63,6 +63,23 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `extra/88s-xs-mod-record.js` | 15.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XSMOD: Scrap Xanadu modular record on core/modhouse; no three.js, no DOM |
 | `extra/88t-xs-mod-parts.js` | 8.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | XSMOD_DRAW parts & xsTankBody hollow tank shell |
 | `extra/88u-xs-mod-houses.js` | 10.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | xsmodDraw & xa_scrap_mod_poor/middle/rich defs |
+| `extra/88v-xt-orders.js` | 10.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XORDER: the eight Prismatic Orders as data (PLAN-MODULAR-TEMPLES.md); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
+| `extra/88w-xt-temple-record.js` | 51.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE: the modular temples' record on core/modhouse (T0); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
+| `extra/88wab-xt-lore-books.js` | 2.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XLORE: the Library of the Open Record's books, a title and a LORE.md section each; plain data |
+| `extra/88wb-xt-temple-hall.js` | 17.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE.hall: a temple's nave and sanctum laid out, every piece placed; no three.js, no DOM |
+| `extra/88wc-xt-grand.js` | 4.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XGRAND, XTEMPLE.grand: Qiblai's eight grand chapels as a seed and edits; no three.js, no DOM |
+| `extra/88wd-xt-temple-lights.js` | 14.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE.lights, lightFaults, porchLamps: a temple's lights as records and their rules; no three.js, no DOM |
+| `extra/88we-xt-order-houses.js` | 4.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHOUSE, XTEMPLE.orderHouse: the History Monks' Grand Library of Longsong and the Singing Gjár's chapterhouse as a seed and edits; no three.js, no DOM |
+| `extra/88x-xt-temple-parts.js` | 17.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XT_DRAW: the temples' crowns, fronts, flankers and windows on the kit's helpers |
+| `extra/88xb-xt-temples.js` | 20.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtDraw: a temple record's masses, roofs and approach; the defs xa_temple_chapel, xa_temple_town |
+| `extra/88xc-xt-temple-hall-draw.js` | 24.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtHall: a hall drawn from its layout; the def xa_temple_hall; the catalog's pieces handed to XT_FURN |
+| `extra/88za-xh-hall-record.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL: the Xanadu kit's spec on core/hall (KHALL.spec: emblems, the catalog's Xanadu pieces, its own part ids); the set-out, layout and lights are core/hall's since 2026-12-07 (H3); no three.js, no DOM |
+| `extra/88zc-xh-hall-draw.js` | 15.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xhDraw: a hall's ranges, gate, gallery and cuts; the defs xa_hall_* |
+| `targets/temples/89z-rows.js` | 2.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the temples page's rows (SHEET): a row an Order, a column a seed |
+| `targets/temples/91v-xatemples-views.js` | 2.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the temples page's camera views |
+| `targets/temples/94t-xatemples-furnish.js` | 2.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls' furnishing pass: KratorFurniture builds XT_FURN, core/tags records them, the gloss set |
+| `targets/halls/89z-rows.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the mercenaries of the Two Horns, the bourse |
+| `targets/halls/91v-xahalls-views.js` | 1.4 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the halls page's camera views |
 | `targets/sheet/88y-xasheet-matlib.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-xasheet-tags.js` | 2.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
