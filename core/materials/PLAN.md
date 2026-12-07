@@ -2293,6 +2293,25 @@ their branches, which wire the slot and delete their entry at merge. `(tint)` ma
   Transit's three, `ground.snow.ash`, `organic.reef.galvanic`, `rock.hyaloclastite`), plus the branches' prompts that did not come
   (the Tungang murals and banners, `ground.flark.mud` among them).
 
+#### Delivered 2026-12-07 and processed: four metals for the Ancient megaliths (Meshy gpt-image-2, 36 credits)
+
+| id | what | used by | also fits |
+|---|---|---|---|
+| metal.electrum.tarnished | pale beaten electrum, brown tarnish | `mega_gold` | temple plate, regalia, old gilt that should not shine |
+| metal.bronze.black.inlaid | near-black bronze with green-filled channels | `mega_bronze` | doors, Ancient trim (its channels read a little like courses) |
+| metal.iron.meteoric | dark pitted iron, crystal figure, rust cracks | `mega_iron` | anvils, shrine iron, relics (source cropped: it came with a dark rim) |
+| metal.copper.weathered.streaked | red-brown copper with vertical verdigris | `mega_copper` | roofs, domes, tanks, ship sheathing |
+
+Bound by `godot/krator/kmegalith.gd` through `KTexWire.put_library`.
+
+The owner's own image, delivered the same day: **stone.carved.glyph.sandstone**, pale sandstone cut with angular bands of
+glyphs, the megaliths' carved body (`mega_carved`, 5 m a tile). Also fits temple walls, lintels and tomb fronts.
+
+And **stone.carved.spiral.circuit**, pale glazed relief of spirals and circuit traces, the megaliths' relief body
+(`mega_relief_<tint>`, 6 m a tile; tinted bone, slate, oxblood or jade). It tints well: use it for Ancient panels, doors
+and interior walls too. The source already tiled: process it with `--seam-axes none`. On a megalith, gold, the glyph
+stone and this relief are never side by side.
+
 ## Next steps
 
 0. **Scan libraries:** catalogued (see "Available, not committed"). Nothing is reduced or committed until the demo texture
