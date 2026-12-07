@@ -110,5 +110,10 @@ programme and `KHALL.CHAPTERS`; `70-core-hall-chapter-plan.js`, the frame). A ch
 (Keepwell), is laid with the Order's own furniture whatever its host (`KHALL.ORDER_PIECES`: the Oidong copying bench, two scribes to a
 bench, and the whisper cell's salvaged radio console, from `kits/catalog/krator-master-furniture-oidong.js`); a spec's `orderPieces`
 overrides one. A page that shows a chapter bundles the catalog's `oidong` culture.
+Two drawers draw a chapter. On the Ancients core with the Vernacular helpers, `kits/iziz-vernacular/extra/87hc` (`vncDraw`). On any
+other engine, `80-core-hall-chapter-draw.js` (`KHALL.drawChapter(H, L, P, D, o)`, `[G data]`: no three.js, only calls on an adapter
+`P`, so Godot can take it too), with `KHALL.chapterFoot(H)`; the adapters are `host/90-hall-engine-chapter.js` (core/engine: `hceDraw`)
+and `kits/yuni/extra/59w-yu-chapter-adapter.js` (the Yuni engine and Locus's fork: `ychDraw`). Test: `node core/hall/test-hall-chapter-draw.js`
+(every chapter to be built, whole and cut, through a recording adapter).
 
 What H4 itself still has to do is in the plan (`core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, section 10).

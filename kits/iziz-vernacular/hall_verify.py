@@ -31,9 +31,10 @@ _JS = r"""()=>{const R=[],E=typeof %(E)s==='undefined'?null:%(E)s;if(!E||typeof 
    :U.length+' halls in Ancient shells ('+Array.from(shells).join(', ')+'), '+rooms+' rooms on the shells\' bays; the negative '+(neg?'catches a room through the skin':'FAILED')});}
  {const Q=S.filter(q=>q.H.frame.kind==='chapter');if(Q.length){const bad=[];let seats=0,want=0;
   for(const q of Q){const F=q.H.frame,C=F.chapter;if(!C||!C.drum||!C.tower)bad.push(q.id+': no drum or tower');
-   const w=F.rooms.find(r=>r.id==='whisper');if(!w||!w.sealed||w.range!=='tower')bad.push(q.id+': the whisper cell not sealed under the tower');
+   const w=F.rooms.find(r=>r.id==='whisper'),cellRank=F.prog&&F.prog.rank==='cell';   /* a cell has no whisper cell (core/hall 60: "the cells have none") */
+   if(cellRank?!!w:(!w||!w.sealed||w.range!=='tower'))bad.push(q.id+(cellRank?': a cell with a whisper cell':': the whisper cell not sealed under the tower'));
    if(q.cut==='ground'){const d=F.rooms.find(r=>r.range==='drum');want+=d.holds.seats||0;seats+=q.layout.items.filter(i=>i.room===d.id&&i.holds==='seats').reduce((t,i)=>t+i.per,0);}}
-  const neg=(()=>{const H=JSON.parse(JSON.stringify(Q[0].H)),w=H.frame.rooms.find(r=>r.id==='whisper');w.range='back';w.x0+=20;w.x1+=20;return E.validate(H).length>0;})();
+  const neg=(()=>{const q0=Q.find(q=>q.H.frame.rooms.some(r=>r.id==='whisper'));if(!q0)return true;const H=JSON.parse(JSON.stringify(q0.H)),w=H.frame.rooms.find(r=>r.id==='whisper');w.range='back';w.x0+=20;w.x1+=20;return E.validate(H).length>0;})();
   R.push({name:'chapterhouses',ok:!bad.length&&neg&&(want===0||seats>=want),detail:bad.length?bad.slice(0,3).join(' | '):Q.length+' chapterhouse views (the Order\'s common form): drum, tower, the whisper cell sealed under it; '+seats+' of '+want+' seats set down in the cut drum; the negative '+(neg?'catches a whisper cell moved out':'FAILED')});}}
  return R;}"""
 

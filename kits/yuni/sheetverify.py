@@ -51,7 +51,7 @@ ASSERT_JS = r"""()=>{const A=window._api,R=[];if(!A||!A.SHEET_ITEMS)return [{nam
  return R;}"""
 
 
-async def run(a, here, kit_files, engine):
+async def run(a, here, kit_files, engine, extra=None):
     os.makedirs(a.out, exist_ok=True)
     async with verify_page(a.html, here=here, size=a.size, settle_ms=0, query=a.query or '') as V:
         pg, fails = V.page, V.fails
@@ -72,7 +72,7 @@ async def run(a, here, kit_files, engine):
         if e:
             fails.append('error panel')
         if a.assert_:
-            for r in await pg.evaluate(ASSERT_JS):
+            for r in (await pg.evaluate(ASSERT_JS)) + ((await pg.evaluate(extra)) if extra else []):   # extra: a page's own checks (the chapters' halls checks)
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:900])
                 if not r['ok']:
                     fails.append('assert ' + r['name'])
@@ -102,7 +102,7 @@ async def run(a, here, kit_files, engine):
     return V.exit()
 
 
-def main(here, page, kit_files, engine):
+def main(here, page, kit_files, engine, extra=None):
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except Exception:
@@ -112,4 +112,4 @@ def main(here, page, kit_files, engine):
     ap.add_argument('--views'); ap.add_argument('--all-views', action='store_true'); ap.add_argument('--eval'); ap.add_argument('--query')
     ap.add_argument('--assert', dest='assert_', action='store_true'); ap.add_argument('--out', default='shots')
     ap.add_argument('--size', default='1280x800'); ap.add_argument('--no-cache', action='store_true')
-    return asyncio.run(run(ap.parse_args(), here, kit_files, engine))
+    return asyncio.run(run(ap.parse_args(), here, kit_files, engine, extra))

@@ -1740,6 +1740,10 @@
    "bytes": 1294293,
    "sha256": "53a6e7cf84dd041a61b847e2ae57ff5866943bee31f95c1fb563e3cba289587a"
   },
+  "kits/locus/dist/locus-chapters.html": {
+   "bytes": 1921240,
+   "sha256": "adce9a68bde4888e90927f38dc08f9afe48ffd1e4a75c4f93d9aa6bc4dcda225"
+  },
   "kits/locus/dist/locus.html": {
    "bytes": 1980015,
    "sha256": "89de511590b3b3b1a8d7ae87916319ecdcbc5a82f7af2935da90fb4a1406269a"
@@ -2023,6 +2027,10 @@
   "kits/yonni/dist/yonni.html": {
    "bytes": 1493624,
    "sha256": "09adc306dfd169afebb0a2743479c1e7bffbf90a2b0abec82a71233c21e92f5c"
+  },
+  "kits/yuni/dist/yuni-chapters.html": {
+   "bytes": 1012531,
+   "sha256": "9db7b869c703d73295aceed88be2b5d2f165ed8cda44122f3103067a65f29ec3"
   },
   "kits/yuni/dist/yuni.html": {
    "bytes": 752776,
