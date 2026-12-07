@@ -18,6 +18,7 @@ v2 Upgrades (`GODOT-LOOK-PLAN` C5, M2, M7–M10, R1/R4):
 """
 from __future__ import annotations
 
+import base64
 import copy
 import io
 import json
@@ -1262,7 +1263,7 @@ def _grid_samples(G: np.ndarray, closed: bool) -> np.ndarray:
     return np.concatenate(out, 0)
 
 
-def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.ndarray, gid: str) -> Tuple[np.ndarray, List[str]]:
+def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.ndarray, gid: str, hide: Optional[str] = None) -> Tuple[np.ndarray, List[str]]:
     """Move small parts that float off the garment onto its surface; the moved parts' names (with how far)."""
     from scipy.spatial import cKDTree
 
@@ -1308,7 +1309,66 @@ def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.nd
         moved.append(f"{getattr(p, 'name', '?')} {gap * 100:.1f} cm")
     if moved:
         print(f"  [seat] {gid}: " + "; ".join(moved))
+    _check_ornaments(full_parts, grids, samp, ext, gid, hide)
     return P.astype(P_glb.dtype), moved
+
+
+# ---- the geometry check after the seat (outfit audit, during the build) ----
+# What the seat could not mend is reported, not silently written: a small part still standing more than CHECK_FLOAT
+# off both the rest of its piece and the skin (it was more than SEAT_MAX off), or sunk under the skin (most of its
+# vertices more than CHECK_SUNK inside the body: Ogadei's headband studs were drawn inside his forehead). The lines read
+# "[check] piece: part ..."; write_culture_manifest repeats them as a summary and, with KRATOR_GARMENT_CHECK=fail,
+# fails the build. A part that hangs free by design is left out as in the seat (its name, or `p.seat = False`).
+CHECK_FLOAT = 0.010
+CHECK_SUNK = 0.005
+CHECK_SUNK_SHARE = 0.6
+CHECK_FLAGS: List[str] = []
+
+
+def _check_ornaments(full_parts: List[Any], grids: List[np.ndarray], samp: List[np.ndarray], ext: List[float], gid: str,
+                     hide: Optional[str] = None) -> List[str]:
+    from scipy.spatial import cKDTree
+
+    bvh = getattr(gcore, "BVH", None)
+    # the skin the piece hides is not drawn: a part sunk under it is out of sight (the diver's shoulder bulbs, a knot
+    # at the waist), as the audit reads it. bvh.T is the body's triangles in order (BT), the bits' order
+    hidden = None
+    if bvh is not None and hide:
+        bits = np.unpackbits(np.frombuffer(base64.b64decode(hide), np.uint8), bitorder="little").astype(bool)
+        hidden = np.zeros(len(bvh.T), bool)
+        hidden[:min(len(bits), len(hidden))] = bits[:len(hidden)]
+        if getattr(bvh, "_ctr_tree", None) is None:
+            bvh._ctr_tree = cKDTree(bvh.ctr)
+    flags: List[str] = []
+    for k, p in enumerate(full_parts):
+        nm = getattr(p, "name", "?") or "?"
+        if ext[k] > SEAT_EXTENT or getattr(p, "seat", True) is False or any(w in nm.lower() for w in SEAT_FREE_WORDS):
+            continue
+        V = grids[k].reshape(-1, 3)
+        if len(V) < 8:
+            continue
+        if bvh is not None:
+            Vco = arms2.from_gl(V)
+            _, idx = bvh.vtree.query(Vco)
+            vi = bvh.used[idx]
+            sgn = ((Vco - bvh.V[vi]) * bvh.vn[vi]).sum(1)
+            deep = sgn < -CHECK_SUNK
+            if hidden is not None and deep.any():
+                deep &= ~hidden[bvh._ctr_tree.query(Vco)[1]]
+            if deep.mean() >= CHECK_SUNK_SHARE:
+                flags.append(f"{nm} sunk {-100 * float(np.median(sgn[deep])):.1f} cm into the body")
+                continue
+        rest = [samp[i] for i in range(len(full_parts)) if i != k]
+        if not rest:
+            continue
+        gap = float(cKDTree(np.concatenate(rest, 0)).query(V)[0].min())
+        skin = float(gcore.BASE_TREE_GL.query(V)[0].min()) if gcore.BASE_TREE_GL is not None else np.inf
+        if min(gap, skin) > CHECK_FLOAT:
+            flags.append(f"{nm} floats {100 * min(gap, skin):.1f} cm off the piece and the skin")
+    if flags:
+        print(f"  [check] {gid}: " + "; ".join(flags))
+        CHECK_FLAGS.extend(f"{gid}: {f}" for f in flags)
+    return flags
 
 
 def _flatten_parts(parts: Sequence[Any]) -> List[Any]:
@@ -1423,7 +1483,7 @@ def compile_godot_garment(
                 pass
 
     VI_tmp = np.rint(glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["_VIDX"]).reshape(-1)).astype(np.int64) if "_VIDX" in prim_tmp["attributes"] else np.zeros(0, np.int64)
-    P_seat, seated = _seat_floating_ornaments(full_parts, P_glb, VI_tmp, gid) if len(VI_tmp) else (P_glb, [])
+    P_seat, seated = _seat_floating_ornaments(full_parts, P_glb, VI_tmp, gid, entry.get("hide")) if len(VI_tmp) else (P_glb, [])
     if seated:
         P_glb = P_seat
         override_PN = (P_glb, N_glb)
@@ -2073,4 +2133,10 @@ def write_culture_manifest(
         f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
         f"({payload['total_glb_mb']} MiB) compiled in {elapsed_sec:.2f}s -> {out_path}"
     )
+    if CHECK_FLAGS:
+        print(f"[GODOT-NATIVE v2 CHECK] {stem}: {len(CHECK_FLAGS)} part(s) the seat could not mend:")
+        for f in CHECK_FLAGS:
+            print(f"  {f}")
+        if os.environ.get("KRATOR_GARMENT_CHECK", "") == "fail":
+            raise SystemExit(f"{stem}: {len(CHECK_FLAGS)} floating or sunk part(s) (KRATOR_GARMENT_CHECK=fail)")
     return out_path

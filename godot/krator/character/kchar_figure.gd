@@ -851,6 +851,9 @@ func apply(rec: Dictionary) -> void:
 							at[str(items[k].get("id", ""))] = k
 						for ck_s in c_ids:
 							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
+					elif not b["cover"].is_empty():
+						# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
+						push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
 					var by_item := {}
 					for r in b["cover"].size():
 						for i in b["cover"][r]:
