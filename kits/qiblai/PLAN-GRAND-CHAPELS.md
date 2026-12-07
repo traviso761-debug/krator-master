@@ -262,8 +262,30 @@ Not built, and the owner's to say:
 1. **Where the Grand Library stands at Longsong.** `settlements/longsong`'s plan (30 buildings, `src/40-ls-plan.js`) does
    not hold it, and its page is not rebuilt. **[owner, 2026-12-07: it "replaces white palace's"]**: the White Palace's
    library moves into it (the plan's `library` place, STUDY_IN, 700; the White Palace's record names the library among its
-   rooms); the Red Palace keeps the Great Archive and the depths the Sealed Library. Still to say: where on the grounds
-   it stands, and what the White Palace's emptied room becomes.
+   rooms); the Red Palace keeps the Great Archive and the depths the Sealed Library. **[owner, 2026-12-07: it stands in the
+   "lower ward", and the White Palace's emptied room becomes "the Order's own archives"]**.
+
+   **The plot** (searched against every rectangle of the plan: the ward's buildings, the avenue and its wheel rows, the
+   pilgrims' square, the raked court, the drill ground, the gardens, the terraces' steps): one place in the lower ward
+   takes it whole, **x -81.5, z -175 on the lowest terrace (y -7.5), 57 x 36 m, its door east onto the avenue**, 5 m clear
+   all round, west of the pilgrims' square and beside the paper mill and the printing house. The Order's paper, press and
+   library then stand together.
+
+   **What placing it touches in `settlements/longsong`** (not done; the page is one of the published ones):
+
+   | File | Change |
+   |---|---|
+   | `build.py` | the Xanadu kit bundle with `temples=True` (the page already carries `XAK` for its villages) |
+   | `src/40-ls-plan.js` | a building record `grand-library` on the plot; the `library` place (STUDY_IN) moved to it |
+   | a new draw fragment | `XAK.proto('xa_order_house', 0)` flattened and set on the plot, as `85h` sets the villages' houses; its hall drawn inside or beside it |
+   | `src/40c-ls-rooms.js` | the White Palace's reading rooms and closed stacks renamed and re-roled as the Order's own archives (`ls-library` to `ls-stacks`) |
+   | `src/40d-ls-sim.js` | the `library` place reads the White Palace's and the Red Palace's `ls-library` rooms: it must read the new building |
+   | `interiors-bake.json`, the page, its checks, `ROOMS.md`, `BLUEPRINT.md` | re-baked, rebuilt and verified |
+
+   **A number that does not fit, and is the owner's to settle:** Longsong's plan sends up to **700** to study in its
+   library (the `library` place's cap); the Grand Library as built seats **81** at its reading desks. Either the building
+   grows (a longer reading hall, a second floor of desks on the gallery, reading rooms in the stack tower), or the 700
+   stays split and only the public reading moves here while the Order's scholars keep rooms in the palaces.
 2. **The Gjár's house** is 350 monks [owner's site list]; this building is its temple and chapter, not its dormitories.
    It is not yet placed on `openworld/oidong-highrift`'s site, and its ranges and gate hall are solid, as every temple's
    side rooms are.

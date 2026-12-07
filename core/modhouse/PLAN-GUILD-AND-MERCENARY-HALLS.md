@@ -1,7 +1,8 @@
 # Procedural guild halls and mercenary halls: two proposals (2026-12-07)
 
 The owner asked (2026-12-07), after the modular temples and Qiblai's grand chapels: "give me proposals for procedural guild
-and mercenary halls". Nothing here is built. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
+and mercenary halls", and answered section 7's questions the same day ("1. one 2. xanadu 3. yes 5. reuse 6. yes": marked
+there; question 4 is open). Nothing here is built. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
 everything else is proposed. Section 6 has the questions whose answers change the design.
 
 ## 1. What both are, in one line
@@ -185,13 +186,15 @@ H0 is data and touches no built page.
 ## 7. Questions for the owner
 
 1. **One engine or two?** I propose one (`core/hall`), since a mercenary hall is a guild hall whose trade is war and whose
-   yard is a drill square. Two would let the mercenary halls lean harder on `core/camp`.
+   yard is a drill square. Two would let the mercenary halls lean harder on `core/camp`. **[owner: "one"]**
 2. **Which kit first?** I propose Xanadu, because the temple generator's parts and Godot export are there. The Republic has
-   the richer guild life on record.
+   the richer guild life on record. **[owner: "xanadu"]**
 3. **Rank by census, or by the owner's list?** A town's guild rank from its count of masters, with the seats on record
-   (the Goldsmiths at Erewhon, the Kontor at Roketstad, the Watch at Iziz) fixed as great halls: is that right?
+   (the Goldsmiths at Erewhon, the Kontor at Roketstad, the Watch at Iziz) fixed as great halls: is that right? **[owner: "yes"]**
 4. **The patron shrine** in a great guild hall: the Republic's Temple of the Pantheon has "animal totems of gods and
    guilds" [owner, a placeholder]. Do guilds elsewhere keep a patron, or is the shrine the town's faith in little?
+   **[not answered: a great hall's shrine stays a slot the programme may leave empty]**
 5. **The Watch and the Reliquary**: reuse of a real Ancients kit shell, as proposed, or new-built halls that only look it?
+   **[owner: "reuse"]**
 6. **The boards**: are the guild's board and the company's contract board where the player takes work? If so they want a
-   place in the quest design before H4.
+   place in the quest design before H4. **[owner: "yes"]**
