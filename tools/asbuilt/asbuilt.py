@@ -7,6 +7,8 @@ pieces over a void, overlapping rooms). Read tools/asbuilt/README.md.
         --adapter longsong --out settlements/longsong/asbuilt          (with $env:KRATOR_GL='gpu')
 
     --units white-palace,red-palace   only these units (the adapter's ids)
+    --skip-units '_arcology$'         leave out the units whose id matches (a room-less cutaway volume can outrun the
+                                      harness's 25-minute stall watchdog: Torus's arcology)
     --no-snap                         no top-down pictures (the plans still draw the cut walls)
     --ppm 10                          the pictures' pixels a metre (capped so a sheet stays under 2400 px)
 
@@ -33,8 +35,85 @@ CATS = [(r'stair', '#c3b2e0'), (r'corridor|passage|gallery|kora|loggia|landing|p
         (r'office|master|clerk|study|secretary|seal|council|abbot|antechamber|vestibule', '#d3e5a6'),
         (r'workshop|restoration|lab|forge|smith|press|mill|carpent|dye|model|drawing', '#ebc3a3'),
         (r'hall|assembly|lecture|court|testimony|drill|pillars|chronicle', '#f2d88f')]
-KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'unfurnished': 'F', 'overlap': 'O'}
-KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'unfurnished': '#555555', 'overlap': '#0050d0'}
+KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'reach': 'R', 'unfurnished': 'F', 'overlap': 'O'}
+ORDER = ['unclaimed', 'height', 'door', 'piece', 'reach', 'overlap', 'unfurnished']
+
+
+def reach(info, results):
+    """Which rooms a walker can reach. The graph: a room's doors to another room, and the adapter's links (r.links: stairs,
+    open edges between decks), both ways; a door the probe found not opened or running into a wall is no way through, nor is a
+    locked one. The walker starts in every room with a way out that is not blocked (a door out, or r.entry). A room no
+    start reaches gets a finding, with the size of the cut-off group it is in. Roof records are left out."""
+    rooms = {r['id']: r for r in info['rooms']}
+    bad = set()
+    for _, R in results:
+        for rr in R['rooms']:
+            for f in rr['findings']:
+                if f['kind'] == 'door' and f.get('sub') in ('not opened', 'into a wall'):
+                    bad.add((rr['id'], f.get('id')))
+    adj = {i: set() for i in rooms}
+    starts = set()
+    for i, r in rooms.items():
+        if r.get('entry'):
+            starts.add(i)
+        for d in r.get('doors') or []:
+            if (i, d['id']) in bad or d.get('locked'):
+                continue
+            if d.get('out'):
+                starts.add(i)
+            elif d.get('to') in rooms:
+                adj[i].add(d['to'])
+                adj[d['to']].add(i)
+        for L in r.get('links') or []:
+            t = L.get('to') if isinstance(L, dict) else L
+            if t in rooms and not (isinstance(L, dict) and L.get('locked')):
+                adj[i].add(t)
+                adj[t].add(i)
+    seen, q = set(starts), list(starts)
+    while q:
+        for t in adj[q.pop()]:
+            if t not in seen:
+                seen.add(t)
+                q.append(t)
+    lost = [i for i, r in rooms.items() if i not in seen and not r.get('roof')]
+    group, comp = {}, 0
+    for i in lost:
+        if i in group:
+            continue
+        comp += 1
+        st = [i]
+        group[i] = comp
+        while st:
+            for t in adj[st.pop()]:
+                if t not in group and t not in seen:
+                    group[t] = comp
+                    st.append(t)
+    size = {}
+    for g in group.values():
+        size[g] = size.get(g, 0) + 1
+    by = {rr['id']: rr for _, R in results for rr in R['rooms']}
+    n = 0
+    for i in lost:
+        rr = by.get(i)
+        if rr is None:
+            continue
+        r = rooms[i]
+        nd = len(r.get('doors') or [])
+        blocked = [d['id'] for d in r.get('doors') or [] if (i, d['id']) in bad or d.get('locked')]
+        rr['findings'].append({'kind': 'reach', 'sub': 'cut off', 'room': i, 'x': r['cx'], 'y': r['y'], 'z': r['cz'],
+                               'text': 'no way in from any entrance: one of %d rooms cut off together; %d door%s, %d link%s%s'
+                                       % (size[group[i]], nd, '' if nd == 1 else 's', len(r.get('links') or []), '' if len(r.get('links') or []) == 1 else 's',
+                                          ('; blocked: ' + ', '.join(blocked[:4])) if blocked else '')})
+        n += 1
+    return {'rooms': len(rooms), 'starts': len(starts), 'reached': len(seen), 'cut_off': n, 'groups': comp}
+
+
+def fold(uid):
+    """A unit's folder: its id with the characters a Windows path refuses (a lot's 'boatwrights:0') made '_'."""
+    return re.sub(r'[<>:"/\\|?*]', '_', str(uid))
+
+
+KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'reach': '#008a7a', 'unfurnished': '#555555', 'overlap': '#0050d0'}
 
 
 def colour(r):
@@ -67,12 +146,30 @@ async def run(a):
         probe = fh.read()
     with open(os.path.join(HERE, 'adapters', a.adapter + '.js'), encoding='utf-8') as fh:
         adapter = fh.read()
+    # an adapter may name the page's query (a line `// asbuilt-query: ?interiors=1`) and bring a script that runs before
+    # the page's own (adapters/<name>.init.js: to keep what the page builds and then throws away, Erewhon's room plans)
+    # (adapters/<name>.init.js, or the one a line `// asbuilt-init: <name>` names, which a line `// asbuilt-keep: <regex>`
+    # configures through window.__ASB_CFG)
+    hdr = lambda k: (re.search(r'^// asbuilt-%s: (.+?)\s*$' % k, adapter, re.M) or [None, None])[1]
+    query = hdr('query') or ''
+    if hdr('base'):   # a shared adapter body (adapters/<base>.base.js) the adapter configures, run after it
+        with open(os.path.join(HERE, 'adapters', hdr('base') + '.base.js'), encoding='utf-8') as fh:
+            adapter = adapter + '\n' + fh.read()
+    init = [f for f in [os.path.join(HERE, 'adapters', (hdr('init') or a.adapter) + '.init.js')] if os.path.exists(f)]
+    if init and hdr('keep'):
+        cfg = os.path.join(out, '_cfg.js')
+        with open(cfg, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('window.__ASB_CFG=%s;\n' % json.dumps({'keep': hdr('keep')}))
+        init.insert(0, cfg)
     t0 = time.time()
     async with async_playwright() as p:
         b = await H.launch_chromium(p)
         try:
             with H.serve(folder) as port:
-                pg, errs, ready = await H.open_page(b, page, port, size='1280x800', here=build)
+                pg, errs, ready = await H.open_page(b, page, port, size='1280x800', here=build, query=query, init=init)
+                for f in init:
+                    if os.path.basename(f) == '_cfg.js':
+                        os.remove(f)
                 print('asbuilt: page %s ready=%s errors=%d (%.0f s)' % (os.path.relpath(page), ready, len(errs), time.time() - t0), flush=True)
                 if errs:
                     print('  page errors:', errs[:3])
@@ -80,7 +177,8 @@ async def run(a):
                 await pg.add_script_tag(content=adapter)
                 await pg.add_script_tag(content=probe)
                 info = await pg.evaluate('()=>ASBUILT.begin()')
-                units = [u for u in info['units'] if not a.units or u['id'] in a.units.split(',')]
+                units = [u for u in info['units'] if (not a.units or u['id'] in a.units.split(','))
+                         and not (a.skip_units and re.search(a.skip_units, u['id']))]
                 print('asbuilt: %s, %d units, %d rooms' % (info['name'], len(units), len(info['rooms'])), flush=True)
                 snaps = {}
                 if not a.no_snap:   # with each storey's furniture: before the shells-only export build
@@ -108,7 +206,7 @@ async def run(a):
                 await asyncio.wait_for(b.close(), 60)
             H._forget_browsers(kill=True)
         if not a.no_png:
-            await pngs(p, [os.path.join(out, u['id'], name) for u, P, name, F in sheets])
+            await pngs(p, [os.path.join(out, fold(u['id']), name) for u, P, name, F in sheets])
             print('asbuilt: %d sheets as PNG (%.0f s)' % (len(sheets), time.time() - t0), flush=True)
     print('asbuilt: wrote %s (%.0f s)' % (out, time.time() - t0))
 
@@ -156,7 +254,7 @@ async def snap(pg, out, u, y, a, show):
     if show:
         await pg.evaluate('([id,y])=>ASBUILT_ADAPTER.showFloor(id,y)', [u['id'], y])
     s = await pg.evaluate('([r,y,p])=>ASBUILT.snapshot(r,y,p,.8)', [r, y + 2.0, ppm])
-    d = os.path.join(out, u['id'])
+    d = os.path.join(out, fold(u['id']))
     os.makedirs(d, exist_ok=True)
     name = 'y%s.jpg' % slug(y)
     with open(os.path.join(d, name), 'wb') as fh:
@@ -167,6 +265,8 @@ async def snap(pg, out, u, y, a, show):
 # ------------------------------------------------------------------------------------------------ the sheets
 def write(out, info, results, overlaps, snaps, prep, a, page):
     rooms = {r['id']: r for r in info['rooms']}
+    rs = reach(info, results)
+    print('asbuilt: reach: %(reached)d of %(rooms)d rooms from %(starts)d entrances; %(cut_off)d cut off in %(groups)d groups' % rs, flush=True)
     allf = []   # every finding, numbered per sheet
     sheets = []
     for u, R in results:
@@ -200,7 +300,7 @@ def write(out, info, results, overlaps, snaps, prep, a, page):
                 per[id(P)].append(o2)
         for n, P in enumerate(planes):
             F = per[id(P)]
-            order = ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']
+            order = ORDER
             F.sort(key=lambda f: (order.index(f['kind']), f.get('room', ''), f['x'], f['z']))
             cnt = {}
             for f in F:
@@ -211,10 +311,10 @@ def write(out, info, results, overlaps, snaps, prep, a, page):
                 continue
             name = '%02d-y%s.svg' % (n, slug(P['y']))
             for f in F:
-                f['sheet'] = '%s/%s' % (u['id'], name)
+                f['sheet'] = '%s/%s' % (fold(u['id']), name)
             allf.extend(F)
             svg = sheet_svg(u, P, F, info, rooms, snaps.get((u['id'], P['y'])), a)
-            d = os.path.join(out, u['id'])
+            d = os.path.join(out, fold(u['id']))
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, name), 'w', encoding='utf-8', newline='\n') as fh:
                 fh.write(svg)
@@ -267,6 +367,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
         if f['kind'] == 'unclaimed' and f['part'].get('cells') is not None:
             q = f['part']
             nx = P['nx']
+            cs = P.get('step') or 1
             runs = {}
             for c in q['cells']:
                 runs.setdefault(c // nx, []).append(c % nx)
@@ -278,8 +379,8 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
                     if ix is not None and ix == pv + 1:
                         pv = ix
                         continue
-                    x0, z0 = r['x0'] + st, r['z0'] + jz
-                    path.append('M%.1f %.1fh%.1fv%.1fh%.1fz' % (X(x0), Z(z0), (pv - st + 1) * s, s, -(pv - st + 1) * s))
+                    x0, z0 = r['x0'] + st * cs, r['z0'] + jz * cs
+                    path.append('M%.1f %.1fh%.1fv%.1fh%.1fz' % (X(x0), Z(z0), (pv - st + 1) * s * cs, s * cs, -(pv - st + 1) * s * cs))
                     if ix is not None:
                         st = pv = ix
             o.append('<path d="%s" fill="%s" fill-opacity="0.55"/>' % (''.join(path), KIND_COL['unclaimed']))
@@ -391,13 +492,14 @@ def report(out, info, results, sheets, allf, prep, a, page):
              'height': 'a room whose drawn floor or ceiling is not where its record puts it, or whose walls run on above its top',
              'door': 'a doorway not cut in the drawn wall, running into a wall, or coming out on no room (or another room)',
              'piece': 'a piece over no drawn floor, or outside its room', 'overlap': 'two room records sharing volume',
+             'reach': 'a room no entrance reaches through doors that are cut and open, and the adapter\'s links (stairs, open deck edges)',
              'unfurnished': 'a room the record furnishes that holds no piece'}
-    for k in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']:
+    for k in ORDER:
         L.append('| %s | %d | %s |' % (k, tot.get(k, 0), means[k]))
     L += ['', '## Sheets', '']
     for u, R in results:
-        L.append('- **%s** (`%s`): ' % (u['name'], u['id']) + ', '.join('[%s%s](%s/%s)' % ('y %.2f' % P['y'], '' if P['real'] else ' (unrecorded)', u['id'], nm) for (uu, P, nm, F) in sheets if uu is u))
-    for kind in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']:
+        L.append('- **%s** (`%s`): ' % (u['name'], u['id']) + ', '.join('[%s%s](%s/%s)' % ('y %.2f' % P['y'], '' if P['real'] else ' (unrecorded)', fold(u['id']), nm) for (uu, P, nm, F) in sheets if uu is u))
+    for kind in ORDER:
         F = [f for f in allf if f['kind'] == kind]
         if not F:
             continue
@@ -414,6 +516,7 @@ def main():
     ap.add_argument('--adapter', required=True)
     ap.add_argument('--out')
     ap.add_argument('--units')
+    ap.add_argument('--skip-units', help='a regex: leave out the units whose id matches')
     ap.add_argument('--no-snap', action='store_true')
     ap.add_argument('--ppm', type=float, default=12)
     ap.add_argument('--no-png', action='store_true', help='write the sheets as SVG only')
