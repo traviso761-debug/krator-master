@@ -28,11 +28,11 @@ def classify_pivot_mode(nm: str) -> str:
         return "platen_drop_y"
     if "flybar" in low:
         return "whip_bar_y"
-    if "pullbar" in low or "capstanbar" in low:
+    if "pullbar" in low or "capstanbar" in low or "presslever" in low:
         return "press_bar_y"
-    if any(k in low for k in ("wheelshaft", "globe", "drawbarsweep", "crowngear", "brakedwheel", "caskshell", "corebarrel")):
+    if any(k in low for k in ("wheelshaft", "pressscrew", "globe", "drawbarsweep", "crowngear", "brakedwheel", "caskshell", "corebarrel")):
         return "spin_y"
-    if any(k in low for k in ("vernier", "escapementwheel", "escapementwaterwheel", "waterwheel", "cabledrum", "maindrum", "sheavepulley", "windlasscrank", "bleedvalve", "lynevalve")):
+    if any(k in low for k in ("vernier", "targetwheel", "escapementwheel", "escapementwaterwheel", "waterwheel", "cabledrum", "maindrum", "sheavepulley", "windlasscrank", "bleedvalve", "lynevalve")):
         return "spin_z"
     if "spindle" in low or "platenscrew" in low:
         return "screw_press_y"
@@ -158,7 +158,10 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
         for gch in ch.children:
             assert not gch.name.startswith("Pivot_"), f"{sid}: nested pivot `{gch.name}` inside `{ch.name}`!"
     if "Pivot_PlatenBlock" in child_names:
-        assert "Pivot_PullBar" in child_names, f"{sid}: Pivot_PlatenBlock requires sibling Pivot_PullBar"
+        # the platen drops on its own; its driver (a capstan or pull bar, a lever or a spun screw) is a sibling, never its parent
+        drivers = [n for n in child_names if n != "Pivot_PlatenBlock" and any(
+            k in n.lower() for k in ("pullbar", "capstanbar", "presslever", "pressscrew", "platenscrew"))]
+        assert drivers, f"{sid}: Pivot_PlatenBlock requires a sibling press driver (Pivot_PullBar, _PressLever or _PressScrew)"
 
     pivots: List[Tuple[str, str, int, np.ndarray, np.ndarray, np.ndarray]] = []
     for ch in root.children:

@@ -20,6 +20,7 @@ func build(town: RefCounted, ground: RefCounted, works_root: Node3D, flora_root:
 	var t0 := Time.get_ticks_msec()
 	_build_flora(town, ground, flora_root)
 	_build_hero_props(ground, works_root)
+	_place_guild_stations(ground, works_root)
 	stats["ms"] = Time.get_ticks_msec() - t0
 
 
@@ -77,6 +78,34 @@ func _build_hero_props(ground: RefCounted, root: Node3D) -> void:
 		var bx: Vector3 = p["box"]
 		_add_box(body, Vector3(px, py + bx.y * 0.5, pz), bx, float(p["ry"]))
 		stats["hero_props"] += 1
+
+
+## the guild and craft stations (settlements/xanadu/GUILDS-FITS-PROPS-SCOPE.md sections 4 and 8), each beside its trade's lot,
+## clear of every laid lot and way and of the caravan trees (sites searched over erewhon-laid.json, 2026-12-07):
+## [station, x, z, yaw (local +z, the operator's side, faces away from the lot), half-extent]. Each is set on the lowest
+## ground under its footprint, so no corner floats.
+const GUILD_STATIONS := [
+	["xg_goldsmith_bench_rig", 102.0, 5.0, PI, 1.7],           # south of the shops' row (er.lot.48), the goldsmiths' bench
+	["xg_drawloom_rig", 154.0, 22.0, -PI * 0.5, 1.8],          # west of the loom house (er.lot.54)
+	["xg_dye_vat_rig", 222.0, -19.0, PI, 1.9],                 # south of the dye works (er.lot.53)
+	["xg_cacao_press_rig", -220.0, 32.0, PI * 0.5, 1.3],       # east of the fermentary (er.lot.58), the cacao house's press
+	["viridian_tea_brick_screw_press", 273.0, 112.0, PI * 0.5, 1.3],   # east of the tea factory (er.lot.56)
+]
+
+
+func _place_guild_stations(ground: RefCounted, root: Node3D) -> void:
+	for st_v: Variant in GUILD_STATIONS:
+		var st: Array = st_v
+		var x: float = float(st[1])
+		var z: float = float(st[2])
+		var e: float = float(st[4])
+		var y: float = float(ground.call("height_at", x, z))
+		for o: Vector2 in [Vector2(-e, -e), Vector2(e, -e), Vector2(e, e), Vector2(-e, e)]:
+			y = minf(y, float(ground.call("height_at", x + o.x, z + o.y)))
+		var rig: Node3D = KratorHeroStationRig.make(str(st[0]), Transform3D(Basis(Vector3.UP, float(st[3])), Vector3(x, y - 0.02, z)))
+		if rig != null:
+			root.add_child(rig)
+			stats["hero_props"] += 1
 
 
 func _build_flora(town: RefCounted, ground: RefCounted, flora_root: Node3D) -> void:

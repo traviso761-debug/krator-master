@@ -2335,6 +2335,138 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.4,
 		"audio_kind": "press",
 	},
+	# Xanadu guild and Order stations (settlements/xanadu/GUILDS-FITS-PROPS-SCOPE.md sections 4 and 8, 2026-12-07;
+	# godot/tools/build_xanadu_guild_stations.py)
+	"xg_goldsmith_bench_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_goldsmith_bench_rig.glb",
+		"culture": "xanadu",
+		"title": "Goldsmiths' Guild Bench & Pump Drill",
+		"prompt": "Pierce the Gold Blank & Work the Hearth Bellows",
+		"lore": "A master of the richest house in the valley spins the pump drill over the bench pin while the bellows beam breathes on the crucible's charcoal.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.35, 0.0, 0.95),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "flame",
+	},
+	"xg_spice_quern_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_spice_quern_rig.glb",
+		"culture": "xanadu",
+		"title": "Spicers' Rotary Quern & Sifting Table",
+		"prompt": "Turn the Quern & Shake the Spice Through Muslin",
+		"lore": "Saffron, turmeric, chili and cumin go under the runner stone and through the muslin sieve before the Spicers' Guild weighs them to the bazaar.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.45, 0.12, 0.75),
+		"operator_yaw": PI,
+		"ambient_idle": 0.45,
+		"audio_kind": "press",
+	},
+	"xg_drawloom_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_drawloom_rig.glb",
+		"culture": "xanadu",
+		"title": "Weavers' Silk Drawloom",
+		"prompt": "Beat the Weft & Draw the Figure Cords",
+		"lore": "A weaver beats each silk pick home with the overslung batten while the drawboy pulls the figure harness that lifts the brocade's pattern.",
+		"npc_clip": "weave_backstrap",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.25, 0.04, 0.0),
+		"operator_yaw": PI * 0.5,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
+	"xg_dye_vat_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_dye_vat_rig.glb",
+		"culture": "xanadu",
+		"title": "Dyers' Indigo Vat & Madder Cauldron",
+		"prompt": "Swing the Skein Boom & Dip the Madder Basket",
+		"lore": "Silk skeins swing out over the fermenting indigo on the slewing boom while a basket of yarn goes down into the simmering madder.",
+		"npc_clip": "cook_stir",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.10, 1.1),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xg_prayer_wheel_lathe_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_prayer_wheel_lathe_rig.glb",
+		"culture": "qiblai",
+		"title": "Wheel Works Treadle Lathe",
+		"prompt": "Pump the Treadle & Turn a Copper Mantra Drum",
+		"lore": "In Qiblai's wheel works a turner treads the flywheel and trues the copper drum of a prayer wheel between its stocks before the gilt bands go on.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.15, 0.06, 0.8),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
+	"xg_cacao_press_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_cacao_press_rig.glb",
+		"culture": "xanadu",
+		"title": "Phēr Cacao House Screw Press",
+		"prompt": "Heave the Capstan Bar & Press the Cacao Paste",
+		"lore": "Roasted cacao is ground to paste, bagged in cloth and pressed under a timber screw until the butter runs to the jar and the cakes go to the fair.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.08, 1.1),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"xg_strongwall_assay_furnace_rig": {
+		"glb_path": "res://data/stations/xanadu_guilds/xg_strongwall_assay_furnace_rig.glb",
+		"culture": "xanadu",
+		"title": "Strongwall Assay Muffle Furnace",
+		"prompt": "Open the Muffle & Lift the Cupels with the Tong Beam",
+		"lore": "The Master of Mines' assayers cupel each ore button in the muffle and weigh the bead on the cased balance before the bullion takes the Fifth.",
+		"npc_clip": "smelt_blowpipe",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.3, 0.1, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "flame",
+	},
+	"viridian_tea_brick_screw_press": {
+		"glb_path": "res://data/stations/xanadu_guilds/viridian_tea_brick_screw_press.glb",
+		"culture": "qiblai",
+		"title": "Order of Viridian Thought Tea-Brick Press",
+		"prompt": "Spin the Capstan Wheel & Press Steamed Tea into Bricks",
+		"lore": "Steamed leaf from the Order's estate is packed in cedar moulds and pressed under the capstan screw into bricks, wrapped in leaf for the road to Qiblai.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.06, 1.0),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"tempest_archery_butts_and_target_wheel": {
+		"glb_path": "res://data/stations/xanadu_guilds/tempest_archery_butts_and_target_wheel.glb",
+		"culture": "qiblai",
+		"title": "House of the Tempest Archery Butts",
+		"prompt": "Spin the Target Wheel & Loose at the Swinging Basket",
+		"lore": "The Violet Storm's riders shoot at a turning straw wheel and a wicker ball swung from the gallows: practice for chasing a raid, never for making war.",
+		"npc_clip": "bow_shot",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.08, 4.5),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "winch",
+	},
+	"lily_opium_cake_press": {
+		"glb_path": "res://data/stations/xanadu_guilds/lily_opium_cake_press.glb",
+		"culture": "qiblai",
+		"title": "White Lily Latex House Cake Press",
+		"prompt": "Pull the Lever & Press the Dried Latex into Cakes",
+		"lore": "Sisters of the White Lily press the dried poppy tears into weighed cakes for the hospital's sleep, wrapping each in petals on the white stone table.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.04, 0.75),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -3219,11 +3351,11 @@ static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 		return "platen_drop_y"
 	if low.contains("flybar"):
 		return "whip_bar_y"
-	if low.contains("pullbar") or low.contains("capstanbar"):
+	if low.contains("pullbar") or low.contains("capstanbar") or low.contains("presslever"):
 		return "press_bar_y"
-	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("brakedwheel") or low.contains("caskshell") or low.contains("corebarrel"):
+	if low.contains("wheelshaft") or low.contains("pressscrew") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("brakedwheel") or low.contains("caskshell") or low.contains("corebarrel"):
 		return "spin_y"
-	if low.contains("vernier") or low.contains("escapementwheel") or low.contains("escapementwaterwheel") or low.contains("waterwheel") or low.contains("cabledrum") or low.contains("maindrum") or low.contains("sheavepulley") or low.contains("windlasscrank") or low.contains("bleedvalve") or low.contains("lynevalve"):
+	if low.contains("vernier") or low.contains("targetwheel") or low.contains("escapementwheel") or low.contains("escapementwaterwheel") or low.contains("waterwheel") or low.contains("cabledrum") or low.contains("maindrum") or low.contains("sheavepulley") or low.contains("windlasscrank") or low.contains("bleedvalve") or low.contains("lynevalve"):
 		return "spin_z"
 	if low.contains("screwbarrel"):
 		return "spin_y_local"

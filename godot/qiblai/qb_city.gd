@@ -160,6 +160,23 @@ func build(host: Node3D) -> void:
 	if pump != null:
 		oil_root.add_child(pump)
 
+	# Guild and Order stations (GUILDS-FITS-PROPS-SCOPE.md sections 4 and 8), clear of every lot above by >= 3 m. The spokes
+	# take the Hall's colour order (spoke 3 violet: the Tempest's daughter house; spoke 4 white: the White Lily's house).
+	var wa := TAU * 2.0 / 16.0 + 0.08   # the first great-wheel lot of the rich ring: the wheel works
+	var guild_st := [
+		["xg_prayer_wheel_lathe_rig", Vector3(sin(wa) * 218.0 + cos(wa) * 11.0, 0.0, cos(wa) * 218.0 - sin(wa) * 11.0), wa],
+		["xg_spice_quern_rig", Vector3(17.0, 0.0, 338.0), PI],                                  # beside the north gate market
+		["tempest_archery_butts_and_target_wheel", Vector3(sin(TAU * 3.0 / 8.0) * 200.0, 0.0, cos(TAU * 3.0 / 8.0) * 200.0), TAU * 3.0 / 8.0 + PI],
+		["lily_opium_cake_press", Vector3(14.0, 0.0, -197.0), PI],                             # behind the White house, off the avenue
+	]
+	for gs_v: Variant in guild_st:
+		var gs: Array = gs_v
+		var gp: Vector3 = gs[1]
+		gp.y = float(host.call("height_at", gp.x, gp.z)) - 0.02
+		var grig: Node3D = KratorHeroStationRig.make(str(gs[0]), Transform3D(Basis(Vector3.UP, float(gs[2])), gp))
+		if grig != null:
+			town_root.add_child(grig)
+
 	# 5. Gap-Free World-PBR Interiors (Hall of Decree with 8 Prismarchy Pillar Colors + Pilgrim Hospice)
 	var ibody := StaticBody3D.new()
 	ibody.name = "QiblaiInteriorColliders"

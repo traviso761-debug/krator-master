@@ -105,6 +105,14 @@ goldsmith's display case, spice-sorting table and saffron drying screens, dye-sk
 Tears counting desk and an armoury rack, a Rare Devisers' artifact vitrine and licence register, and a serai keeper's
 counter and stable tack wall. That is about 12 `FURN` pieces; the Two Horns have three already.
 
+**Delivered (stations, 2026-12-07).** The seven stations above, built by `godot/tools/build_xanadu_guild_stations.py` into
+`godot/data/stations/xanadu_guilds/<sid>.glb` (1K library PBR, each passing `audit_station_16_phases_connected`) and registered in
+`KratorHeroStationRig.STATION_SPECS`. The lathe adds a third pivot, `Pivot_DrumMandrel`, turning the copper drum. Placed:
+the goldsmiths' bench, drawloom and dye vats beside Erehwon's shops, loom house and dye works, and the cacao press beside its
+fermentary (`godot/erewhon/er_works.gd`, `GUILD_STATIONS`; Phēr has no Godot scene yet); the lathe by Qiblai's first great-wheel
+lot and the quern by its north gate market (`godot/qiblai/qb_city.gd`); the assay furnace in Strongwall's yard
+(`godot/xanadu_march_post.gd`). Test: `godot/tests/xanadu_guild_stations_test.gd`; shots: `xanadu_guild_stations_shots.gd`.
+
 ## 5. Cargo (real amounts, `godot/krator/CARGO.md`)
 
 - Props for goods that the sim trades but `CANONICAL_TRADE_GOOD_MAP` (`godot/krator/item_catalog.gd`) does not draw: silk bolts
@@ -285,3 +293,10 @@ There are 38 hand props, 8 `FURN` pieces and 3 stations. Suggested order:
 
 Cargo: `tea` needs a `stack` brick prop (`ord_viridian_tea_brick_stack`) in `cargo_amounts.json`, and `oil` gains the
 ewer as a `parcels` twin. Nothing else here makes a new good.
+
+**Delivered (stations, 2026-12-07).** The three stations of this section, in `godot/tools/build_xanadu_guild_stations.py` with the
+guild stations (section 4). New pivot tokens, in `hero_station_rig.gd` and `_station_joint_audit.py` alike: `PressScrew`
+(spin_y), `PressLever` (press_bar_y), `TargetWheel` (spin_z); the audit now takes any sibling press driver for a
+`Pivot_PlatenBlock`. The archery butts add a second pivot, a wicker ball swinging from a gallows (`Pivot_BasketSway`). Placed:
+the butts by Qiblai's violet spoke (the Tempest's daughter house) and the cake press by its white spoke (the White Lily's house;
+Kirstabal has no Godot scene yet), and the tea-brick press beside Erehwon's tea factory (the Viridian estate has no scene).

@@ -229,6 +229,11 @@ func load_post(key: String) -> bool:
 	if key == "strongwall":
 		place_runtime_glb(interiors_root, "res://data/xanadu/gihon_fifth_bullion_scale.glb",
 			"StrongwallAssayScale", Vector3(4.2, hy + 0.03, 13.5), 0.0, 1.0, Vector3(2.0, 2.0, 1.6), ibody)
+		# the assay house's muffle furnace in the yard between the mines hall and the cistern, its mouth to the court
+		var assay: Node3D = KratorHeroStationRig.make("xg_strongwall_assay_furnace_rig",
+			Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-30.0, height_at(-30.0, 11.0) - 0.02, 11.0)))
+		if assay != null:
+			town_root.add_child(assay)
 	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
 	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
 	var taken := [[3.0, 9.2, 1.2, 0.4], [0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
