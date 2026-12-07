@@ -56,9 +56,12 @@
   const RULES=Object.assign({},K.PLAN_RULES,{'under its cap':H=>H.tris>CAP[H.wealth]?[H.tris+' triangles over '+CAP[H.wealth]]:[]});
   const E=KMH.create({name:def.name,kitId:def.kitId,idPrefix:def.idPrefix||(def.name.toLowerCase()+'-'),defaultWealth:'hall',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:{},
    frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature:H=>[H.frame.prog.id,H.frame.kind,Object.keys(H.slots).sort().map(k=>k+'='+H.slots[k]).join(',')].join('|')});
+  /* the Order's houses take the Order's furniture whatever the host (core/hall 60, KHALL.ORDER_PIECES): a chapter, or every hall of a
+     spec that is the Order's own (def.order: Keepwell); def.orderPieces overrides a piece there */
+  const piecesOf=H=>(def.order||H.frame.kind==='chapter')&&K.ORDER_PIECES?Object.assign({},def.pieces,K.ORDER_PIECES,def.orderPieces):def.pieces;
   const hall=o=>{o=o||{};const P=programme(o);return E.house(Object.assign({},o,{wealth:wealthOf(P),prog:P,seed:o.seed==null?P.seed:o.seed,id:o.id==null?(def.idHead||'')+P.id:o.id}));};
   return Object.assign(E,{hall,programme,EMBLEM,ID,spec:def,rectGap:K.rectGap,FRONT0:K.FRONT0,UPPER:K.UPPER,SHED:K.SHED,
    text:H=>K.planText(H,E.PARTS[H.slots.gate]?E.PARTS[H.slots.gate].name:null),
-   layout:H=>K.layout(H,def.pieces),layoutFaults:(H,L)=>K.layoutFaults(H,L,def.pieces),lights:(H,L)=>K.lights(H,L,def.pieces),lightFaults:(H,Li,L)=>K.lightFaults(H,Li,L,def.pieces)});};
+   layout:H=>K.layout(H,piecesOf(H)),layoutFaults:(H,L)=>K.layoutFaults(H,L,piecesOf(H)),lights:(H,L)=>K.lights(H,L,piecesOf(H)),lightFaults:(H,Li,L)=>K.lightFaults(H,Li,L,piecesOf(H))});};
  if(typeof module!=='undefined'&&module.exports)module.exports=K;
 })(typeof window!=='undefined'?window:typeof globalThis!=='undefined'?globalThis:this);

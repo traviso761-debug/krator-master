@@ -76,14 +76,14 @@ def pack_fragment(side):
     return matlib_pack.loader('dilihan')
 
 
-def modular_furniture_bundle():
+def modular_furniture_bundle(extra=()):
     """Bundle KratorFurniture + KratorInteriors for hollow DILMOD houses on dist/dilihan-modular.html."""
     if BSRC.LISTING:
         return ''
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
-    return furniture_bundle.bundle(FURN_CULTURES) + kit_bundle.bundle(['iziz'])
+    return furniture_bundle.bundle(FURN_CULTURES + list(extra)) + kit_bundle.bundle(['iziz'])
 
 
 ksheet.port_lint(HERE)
@@ -123,7 +123,7 @@ if halls:
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-dlsheet-matlib.js', '91t-dlsheet-tags.js')})
     paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
     generative.append('87hs-dil-halls.js')
-    virtual[FURN_BUNDLE] = modular_furniture_bundle()
+    virtual[FURN_BUNDLE] = modular_furniture_bundle(['oidong'])   # the chapter's Order furniture (KHALL.ORDER_PIECES)
 
 S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target='modular' if modular else 'halls' if halls else 'sheet')
 S['side'] = side

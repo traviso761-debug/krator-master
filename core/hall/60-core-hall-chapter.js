@@ -30,6 +30,10 @@
   perShelf:250,                 // volumes in a 1.2 m bookcase
   food_kg:.7, foodDays:90,      // a resident's food a day; the stores hold a season
   guestsPer:10, infirmPer:20};
+ /* the Order's own furniture (kits/catalog krator-master-furniture-oidong.js), the same in every house of the Order whatever its host:
+    KHALL.spec lays a chapter (and every hall of a spec marked order: Keepwell) with these over the kit's pieces. The copying bench
+    seats two scribes (per: 2 desks); the console is the whisper cell's salvaged radio. */
+ const ORDER_PIECES={desk:{key:'oidong_scriptorium_bench',w:2.2,d:1,per:2},console:{key:'oidong_radio_console',w:2.4,d:1.25}};
  const CHAPTER_RANKS={cell:{monks:[2,12],name:'cell',adds:'a reading room, cells, the stores; no drum hall, no tower, no radio'},
   priory:{monks:[12,30],name:'priory',adds:'the drum hall, the tower and the whisper cell, one gallery storey'},
   chapter:{monks:[30,80],name:'chapter',adds:'the forecourt and pool, two gallery storeys, a scriptorium, a library, a guest hall'},
@@ -135,6 +139,6 @@
   L.push('  A visitor remembers: '+P.show.name+'. The board: '+P.board.notices+' notices.');
   L.push('  Rooms '+P.area.rooms+' m2, forecourt '+P.area.yard+' m2, a lot of about '+P.area.lot+' m2.   (* the chapter\'s own room)');
   return L.join('\n');};
- Object.assign(K,{CSTD,CHAPTER_RANKS,CHAPTERS,chapterRank,chapter});
+ Object.assign(K,{CSTD,ORDER_PIECES,CHAPTER_RANKS,CHAPTERS,chapterRank,chapter});
  if(typeof module!=='undefined'&&module.exports)module.exports=K;
 })(typeof window!=='undefined'?window:typeof globalThis!=='undefined'?globalThis:this);

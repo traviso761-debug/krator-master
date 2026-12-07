@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 11,
-  "totalPieces": 1459,
-  "totalPrototypes": 1459,
-  "totalTris": 4531317,
+  "totalPieces": 1493,
+  "totalPrototypes": 1493,
+  "totalTris": 4560213,
   "order": [
     "ringsea",
     "port-ships",
@@ -32,7 +32,7 @@
       "blurb": "All 41 Ring Sea ships & boats, 3 Dalab Great Lake hulls, 3 Eternian State Canal barges/launches, and 4 Xanadu lake & river craft moored at true y=0 waterline with painted faction sails, bronze rams, and walkable decks.",
       "pieceCount": 50,
       "protoCount": 50,
-      "totalTris": 1225253,
+      "totalTris": 1224605,
       "bytes": 0,
       "cultures": [
         "ancients-salvage",
@@ -1791,7 +1791,7 @@
           ],
           "waterline": true,
           "airH": 7.432,
-          "tris": 840,
+          "tris": 408,
           "bounds": [
             -3.523,
             -1.1,
@@ -1827,7 +1827,7 @@
           ],
           "waterline": true,
           "airH": 8.173,
-          "tris": 2548,
+          "tris": 2332,
           "bounds": [
             -7.014,
             -0.6,
@@ -1852,7 +1852,7 @@
       "blurb": "Monumental 140m–368m Ancient ocean vessels from kits/port: Container Feeder, Panamax & Ultra-Large Container Ships, 320m Angled-Deck Drone Carrier, and 150m Attack Submarine (Intact & Reclaimed Floating-Town states).",
       "pieceCount": 5,
       "protoCount": 5,
-      "totalTris": 136190,
+      "totalTris": 131150,
       "bytes": 0,
       "cultures": [
         "ancient"
@@ -1890,7 +1890,7 @@
           ],
           "waterline": true,
           "airH": 66.515,
-          "tris": 27114,
+          "tris": 24666,
           "bounds": [
             -39,
             -11,
@@ -1925,7 +1925,7 @@
           ],
           "waterline": true,
           "airH": 19.525,
-          "tris": 5870,
+          "tris": 5006,
           "bounds": [
             -6.8,
             -9.9,
@@ -1960,7 +1960,7 @@
           ],
           "waterline": true,
           "airH": 31.94,
-          "tris": 12180,
+          "tris": 11604,
           "bounds": [
             -11.4,
             -7.5,
@@ -1995,7 +1995,7 @@
           ],
           "waterline": true,
           "airH": 57.94,
-          "tris": 67168,
+          "tris": 66592,
           "bounds": [
             -29.4,
             -15,
@@ -2030,7 +2030,7 @@
           ],
           "waterline": true,
           "airH": 42.34,
-          "tris": 23858,
+          "tris": 23282,
           "bounds": [
             -16.4,
             -12,
@@ -4147,7 +4147,7 @@
       "blurb": "Ancient standard-gauge locomotives & freight/passenger rail cars alongside cultural non-motorized transport: Scyvoi & Fellgang carved vardos, Voth caravan carts, camel carts & hawdaj litters, Republican wagons, and Molu-Che haulage sleds.",
       "pieceCount": 21,
       "protoCount": 21,
-      "totalTris": 89154,
+      "totalTris": 61054,
       "bytes": 0,
       "cultures": [
         "ancient",
@@ -4641,8 +4641,8 @@
           "role": "transport",
           "drive": "drawn",
           "blurb": "Scyvoi Great Ger Wagon from kits/scyvoi (6.2x13.2x5 m).",
-          "w": 5.442,
-          "d": 12.157,
+          "w": 4.7,
+          "d": 11.276,
           "h": 4.053,
           "draft": 0,
           "deckY": 0,
@@ -4653,14 +4653,14 @@
           ],
           "waterline": false,
           "airH": 4.034,
-          "tris": 21440,
+          "tris": 11360,
           "bounds": [
-            -2.721,
+            -2.35,
             -0.019,
             -5.973,
-            2.721,
+            2.35,
             4.034,
-            6.183
+            5.303
           ]
         },
         "scyvoi_cart_supply": {
@@ -4732,8 +4732,8 @@
           "drive": "drawn",
           "blurb": "Desert Nomad Draught Camel Cart from kits/desert-nomads (2.6x7.6x2.5 m).",
           "w": 2.28,
-          "d": 7.371,
-          "h": 2.352,
+          "d": 4.905,
+          "h": 1.912,
           "draft": 0,
           "deckY": 0,
           "variants": 2,
@@ -4742,15 +4742,15 @@
             "Variant 2"
           ],
           "waterline": false,
-          "airH": 2.33,
-          "tris": 10762,
+          "airH": 1.89,
+          "tris": 1900,
           "bounds": [
             -1.14,
             -0.022,
             -2.5,
             1.14,
-            2.33,
-            4.871
+            1.89,
+            2.405
           ]
         },
         "nomad_camel_hawdaj": {
@@ -4760,10 +4760,10 @@
           "family": "litter",
           "role": "transport",
           "drive": "drawn",
-          "blurb": "Desert Nomad Camel Litter (Hawdaj) from kits/desert-nomads (2.6x3.6x4.4 m).",
+          "blurb": "Desert Nomad Camel Litter (Hawdaj) from kits/desert-nomads (2.6x3.6x2.2 m).",
           "w": 1.112,
-          "d": 2.884,
-          "h": 3.996,
+          "d": 1.26,
+          "h": 1.706,
           "draft": 0,
           "deckY": 0,
           "variants": 2,
@@ -4772,15 +4772,15 @@
             "Variant 2"
           ],
           "waterline": false,
-          "airH": 3.996,
-          "tris": 11310,
+          "airH": 1.706,
+          "tris": 2152,
           "bounds": [
             -0.556,
-            0,
-            -1.063,
+            0.04,
+            -0.63,
             0.556,
-            3.996,
-            1.821
+            1.706,
+            0.63
           ]
         },
         "eternian_wrack_cart": {
@@ -13349,9 +13349,9 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 1038,
-      "protoCount": 1038,
-      "totalTris": 1507854,
+      "pieceCount": 1072,
+      "protoCount": 1072,
+      "totalTris": 1570538,
       "bytes": 0,
       "cultures": [
         "ancient",
@@ -13383,6 +13383,7 @@
         "kulanewa",
         "lizardmen",
         "nomad",
+        "oidong",
         "order",
         "painted",
         "pirates",
@@ -13407,6 +13408,7 @@
         "tungang",
         "vinvolk",
         "voth",
+        "vrivolci",
         "xanadu",
         "yuni-common",
         "yuni-court",
@@ -13591,6 +13593,11 @@
         "dalab_common_lizard_stall_trough",
         "dalab_court_giant_arm_rack",
         "dalab_court_span_champion_trophy",
+        "dalab_court_flesh_shaper_table",
+        "dalab_court_biogel_vat_tub",
+        "dalab_court_cryo_dewar_rack",
+        "dalab_court_giant_hormone_cask",
+        "dalab_court_thracian_sarcophagus",
         "dasri_mafraj_diwan",
         "dasri_tannur_double_oven",
         "dasri_qishr_brazier_hearth",
@@ -14004,6 +14011,30 @@
         "mantis_work_fish_drying_frame",
         "mantis_work_shrimp_drying_mat",
         "mantis_work_date_harvest_set",
+        "oidong_anomaly_meter",
+        "oidong_radio_console",
+        "oidong_cipher_desk",
+        "oidong_incense_brazier",
+        "oidong_butter_lamp_stand",
+        "oidong_canonical_bell",
+        "oidong_debate_carpet",
+        "oidong_debate_bell_stand",
+        "oidong_sparring_post",
+        "oidong_polearm_rack",
+        "oidong_chrono_workbench",
+        "oidong_scriptorium_bench",
+        "oidong_silk_standard",
+        "oidong_tribute_chest",
+        "oidong_customs_tally_desk",
+        "oidong_sutra_crate",
+        "oidong_mini_procrastinator",
+        "oidong_map_table",
+        "oidong_seal_pedestal",
+        "oidong_seal_plaque",
+        "oidong_zen_triad_mani_wall",
+        "oidong_courier_relay_stele",
+        "oidong_paper_drying_boards",
+        "oidong_quiet_vault_stele",
         "painted_common_bed",
         "painted_common_bench",
         "painted_common_chair",
@@ -14411,11 +14442,11 @@
         "talia_common_platform_bed",
         "talia_court_aedicule",
         "talia_common_kilim",
+        "talovolci_trade_stall",
+        "talovolci_works_hull_stocks",
+        "talovolci_hero_combocacos_press",
         "talovolci_poor_loom",
-        "talovolci_common_ale_vat",
-        "talovolci_common_bed",
-        "talovolci_poor_quern",
-        "talovolci_court_feasting_board",
+        "talovolci_trade_kiln",
         "hl_tri_great_totem",
         "hl_tri_spirit_house",
         "hl_tri_field_shelter",
@@ -14435,11 +14466,16 @@
         "voth_grave_tomb",
         "voth_sacrifice_altar",
         "voth_obelisk",
+        "vrivolci_trade_stall",
+        "vrivolci_works_hull_stocks",
+        "vrivolci_hero_four_arm_forge",
+        "vrivolci_hero_excision_table",
+        "vrivolci_trade_kiln",
         "xanadu_court_bath_pool",
+        "xanadu_trade_glyptodont_stall",
         "xanadu_court_council_table",
         "xanadu_court_peacock_throne",
         "xanadu_court_state_bed",
-        "xanadu_court_great_wheel",
         "job_bales",
         "yuni_common_training_archery_butt",
         "yuni_common_training_training_dummy",
@@ -19381,6 +19417,146 @@
             0.58,
             2.34,
             0.28
+          ]
+        },
+        "dalab_court_flesh_shaper_table": {
+          "key": "dalab_court_flesh_shaper_table",
+          "name": "Flesh-shaper's glazed grafting table",
+          "culture": "dalab",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Flesh-shaper's glazed grafting table (dalab, healing).",
+          "w": 2.28,
+          "d": 0.86,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 1480,
+          "bounds": [
+            -1.14,
+            0,
+            -0.43,
+            1.14,
+            1.8,
+            0.43
+          ]
+        },
+        "dalab_court_biogel_vat_tub": {
+          "key": "dalab_court_biogel_vat_tub",
+          "name": "Glazed stoneware biogel culture vat",
+          "culture": "dalab",
+          "family": "workstation",
+          "role": "trade: brewing",
+          "blurb": "Glazed stoneware biogel culture vat (dalab, brewing).",
+          "w": 1.36,
+          "d": 1.48,
+          "h": 2.18,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.18,
+          "tris": 1020,
+          "bounds": [
+            -0.68,
+            0,
+            -0.74,
+            0.68,
+            2.18,
+            0.74
+          ]
+        },
+        "dalab_court_cryo_dewar_rack": {
+          "key": "dalab_court_cryo_dewar_rack",
+          "name": "Salvaged cryo-specimen dewar cradle",
+          "culture": "dalab",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Salvaged cryo-specimen dewar cradle (dalab).",
+          "w": 2.08,
+          "d": 0.78,
+          "h": 2.185,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.185,
+          "tris": 1194,
+          "bounds": [
+            -1.04,
+            0,
+            -0.39,
+            1.04,
+            2.185,
+            0.39
+          ]
+        },
+        "dalab_court_giant_hormone_cask": {
+          "key": "dalab_court_giant_hormone_cask",
+          "name": "Exogenous-hormone ration dispensary",
+          "culture": "dalab",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Exogenous-hormone ration dispensary (dalab, healing).",
+          "w": 1.68,
+          "d": 0.76,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 1178,
+          "bounds": [
+            -0.84,
+            0,
+            -0.38,
+            0.84,
+            1.7,
+            0.38
+          ]
+        },
+        "dalab_court_thracian_sarcophagus": {
+          "key": "dalab_court_thracian_sarcophagus",
+          "name": "Thracian polychrome kline of Return",
+          "culture": "dalab",
+          "family": "table",
+          "role": "table",
+          "blurb": "Thracian polychrome kline of Return (dalab).",
+          "w": 2.68,
+          "d": 1.112,
+          "h": 1.58,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.58,
+          "tris": 2216,
+          "bounds": [
+            -1.34,
+            0,
+            -0.556,
+            1.34,
+            1.58,
+            0.556
           ]
         },
         "dasri_mafraj_diwan": {
@@ -30947,6 +31123,678 @@
             0.788
           ]
         },
+        "oidong_anomaly_meter": {
+          "key": "oidong_anomaly_meter",
+          "name": "Anomaly meter (needle, chime and slow pendulum on a mahogany pier)",
+          "culture": "oidong",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Anomaly meter (needle, chime and slow pendulum on a mahogany pier) (oidong).",
+          "w": 1.8,
+          "d": 1.2,
+          "h": 2.35,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.35,
+          "tris": 3764,
+          "bounds": [
+            -0.9,
+            0,
+            -0.6,
+            0.9,
+            2.35,
+            0.6
+          ]
+        },
+        "oidong_radio_console": {
+          "key": "oidong_radio_console",
+          "name": "Salvaged Ancient radio console (bakelite and brass transceiver, Morse key, headphones)",
+          "culture": "oidong",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Salvaged Ancient radio console (bakelite and brass transceiver, Morse key, headphones) (oidong).",
+          "w": 2.4,
+          "d": 1.25,
+          "h": 2.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.15,
+          "tris": 3674,
+          "bounds": [
+            -1.2,
+            0,
+            -0.625,
+            1.2,
+            2.15,
+            0.625
+          ]
+        },
+        "oidong_cipher_desk": {
+          "key": "oidong_cipher_desk",
+          "name": "Cipher triage desk (pigeonholes, the three evidence trays, cipher wheel and wax brazier)",
+          "culture": "oidong",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Cipher triage desk (pigeonholes, the three evidence trays, cipher wheel and wax brazier) (oidong).",
+          "w": 2.2,
+          "d": 1.15,
+          "h": 1.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.45,
+          "tris": 4192,
+          "bounds": [
+            -1.1,
+            0,
+            -0.575,
+            1.1,
+            1.45,
+            0.575
+          ]
+        },
+        "oidong_incense_brazier": {
+          "key": "oidong_incense_brazier",
+          "name": "Cloud-scroll tripod incense brazier with pierced lotus lid",
+          "culture": "oidong",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Cloud-scroll tripod incense brazier with pierced lotus lid (oidong).",
+          "w": 1.449,
+          "d": 1.443,
+          "h": 1.65,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.65,
+          "tris": 4204,
+          "bounds": [
+            -0.724,
+            0,
+            -0.721,
+            0.725,
+            1.65,
+            0.722
+          ]
+        },
+        "oidong_butter_lamp_stand": {
+          "key": "oidong_butter_lamp_stand",
+          "name": "Tiered butter-lamp altar (21 brass lamps on three stepped tiers)",
+          "culture": "oidong",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Tiered butter-lamp altar (21 brass lamps on three stepped tiers) (oidong).",
+          "w": 1.85,
+          "d": 0.655,
+          "h": 1.76,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.76,
+          "tris": 4430,
+          "bounds": [
+            -0.925,
+            0,
+            -0.327,
+            0.925,
+            1.76,
+            0.328
+          ]
+        },
+        "oidong_canonical_bell": {
+          "key": "oidong_canonical_bell",
+          "name": "Canonical hours bell in a lacquered belfry (bronze bell with wheel medallions, hung striker log)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Canonical hours bell in a lacquered belfry (bronze bell with wheel medallions, hung striker log) (oidong).",
+          "w": 2.608,
+          "d": 2.2,
+          "h": 3.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 3.6,
+          "tris": 3074,
+          "bounds": [
+            -1.304,
+            0,
+            -1.1,
+            1.304,
+            3.6,
+            1.1
+          ]
+        },
+        "oidong_debate_carpet": {
+          "key": "oidong_debate_carpet",
+          "name": "Saffron debate carpet with paired debaters' cushions",
+          "culture": "oidong",
+          "family": "rug",
+          "role": "rug",
+          "blurb": "Saffron debate carpet with paired debaters' cushions (oidong).",
+          "w": 4.2,
+          "d": 6.4,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.1,
+          "tris": 1112,
+          "bounds": [
+            -2.1,
+            0,
+            -3.2,
+            2.1,
+            0.061,
+            3.2
+          ]
+        },
+        "oidong_debate_bell_stand": {
+          "key": "oidong_debate_bell_stand",
+          "name": "Debate bell on a lacquered tripod over a granite clapping-stone",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Debate bell on a lacquered tripod over a granite clapping-stone (oidong).",
+          "w": 0.95,
+          "d": 0.748,
+          "h": 1.55,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.55,
+          "tris": 1346,
+          "bounds": [
+            -0.475,
+            0,
+            -0.374,
+            0.475,
+            1.55,
+            0.374
+          ]
+        },
+        "oidong_sparring_post": {
+          "key": "oidong_sparring_post",
+          "name": "Wardens' rope-wrapped sparring post with parrying arms",
+          "culture": "oidong",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Wardens' rope-wrapped sparring post with parrying arms (oidong).",
+          "w": 0.85,
+          "d": 0.85,
+          "h": 2.05,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.05,
+          "tris": 1916,
+          "bounds": [
+            -0.425,
+            0,
+            -0.425,
+            0.425,
+            2.05,
+            0.425
+          ]
+        },
+        "oidong_polearm_rack": {
+          "key": "oidong_polearm_rack",
+          "name": "Wardens' polearm rack (khakkhara staves, flanged maces, crescent halberds)",
+          "culture": "oidong",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Wardens' polearm rack (khakkhara staves, flanged maces, crescent halberds) (oidong).",
+          "w": 2.4,
+          "d": 0.75,
+          "h": 1.85,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.85,
+          "tris": 3638,
+          "bounds": [
+            -1.2,
+            0,
+            -0.375,
+            1.2,
+            1.85,
+            0.375
+          ]
+        },
+        "oidong_chrono_workbench": {
+          "key": "oidong_chrono_workbench",
+          "name": "Chrono-artisan's workbench (mandrel lathe, flywheel, loupe arm, gear trays, procrastinator casings)",
+          "culture": "oidong",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Chrono-artisan's workbench (mandrel lathe, flywheel, loupe arm, gear trays, procrastinator casings) (oidong).",
+          "w": 2.4,
+          "d": 0.95,
+          "h": 1.65,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.65,
+          "tris": 3734,
+          "bounds": [
+            -1.2,
+            0,
+            -0.475,
+            1.2,
+            1.65,
+            0.475
+          ]
+        },
+        "oidong_scriptorium_bench": {
+          "key": "oidong_scriptorium_bench",
+          "name": "Scriptorium copying bench (sloped lacquer desk, pecha bundles, inkstone, kneeling cushions)",
+          "culture": "oidong",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Scriptorium copying bench (sloped lacquer desk, pecha bundles, inkstone, kneeling cushions) (oidong).",
+          "w": 2.2,
+          "d": 0.993,
+          "h": 1.05,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.05,
+          "tris": 2522,
+          "bounds": [
+            -1.1,
+            0,
+            -0.496,
+            1.1,
+            1.05,
+            0.497
+          ]
+        },
+        "oidong_silk_standard": {
+          "key": "oidong_silk_standard",
+          "name": "Tribute silk standard",
+          "culture": "oidong",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Tribute silk standard (oidong).",
+          "w": 0.75,
+          "d": 0.2,
+          "h": 2.857,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.857,
+          "tris": 1062,
+          "bounds": [
+            -0.375,
+            0,
+            -0.078,
+            0.375,
+            2.857,
+            0.078
+          ]
+        },
+        "oidong_tribute_chest": {
+          "key": "oidong_tribute_chest",
+          "name": "Tribute chest",
+          "culture": "oidong",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Tribute chest (oidong).",
+          "w": 1.104,
+          "d": 0.7,
+          "h": 0.795,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.795,
+          "tris": 1058,
+          "bounds": [
+            -0.552,
+            0,
+            -0.35,
+            0.552,
+            0.795,
+            0.35
+          ]
+        },
+        "oidong_customs_tally_desk": {
+          "key": "oidong_customs_tally_desk",
+          "name": "Canopied customs tally desk (steelyard, abacus, tally-stick rack, tariff placard)",
+          "culture": "oidong",
+          "family": "counter",
+          "role": "trade: customs",
+          "blurb": "Canopied customs tally desk (steelyard, abacus, tally-stick rack, tariff placard) (oidong, customs).",
+          "w": 2.2,
+          "d": 1.398,
+          "h": 2.419,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.419,
+          "tris": 1954,
+          "bounds": [
+            -1.1,
+            0,
+            -0.699,
+            1.1,
+            2.419,
+            0.699
+          ]
+        },
+        "oidong_sutra_crate": {
+          "key": "oidong_sutra_crate",
+          "name": "Wax-sealed sutra dispatch crate",
+          "culture": "oidong",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Wax-sealed sutra dispatch crate (oidong).",
+          "w": 0.54,
+          "d": 0.417,
+          "h": 0.389,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.389,
+          "tris": 498,
+          "bounds": [
+            -0.27,
+            0,
+            -0.209,
+            0.27,
+            0.389,
+            0.209
+          ]
+        },
+        "oidong_mini_procrastinator": {
+          "key": "oidong_mini_procrastinator",
+          "name": "Mini procrastinator in its transit cradle (brass escapement drum, quartz resonators, copper coils)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Mini procrastinator in its transit cradle (brass escapement drum, quartz resonators, copper coils) (oidong).",
+          "w": 0.56,
+          "d": 0.48,
+          "h": 0.62,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.62,
+          "tris": 1690,
+          "bounds": [
+            -0.28,
+            0,
+            -0.24,
+            0.28,
+            0.62,
+            0.24
+          ]
+        },
+        "oidong_map_table": {
+          "key": "oidong_map_table",
+          "name": "The Krator map table (teak and brass, the relief crater under twelve theatre pins)",
+          "culture": "oidong",
+          "family": "table",
+          "role": "table",
+          "blurb": "The Krator map table (teak and brass, the relief crater under twelve theatre pins) (oidong).",
+          "w": 4.8,
+          "d": 2.8,
+          "h": 1.25,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.25,
+          "tris": 6594,
+          "bounds": [
+            -2.4,
+            0,
+            -1.4,
+            2.4,
+            1.25,
+            1.4
+          ]
+        },
+        "oidong_seal_pedestal": {
+          "key": "oidong_seal_pedestal",
+          "name": "Seal pedestal (obsidian floor medallion, bronze and verdigris rings, gilt stasis spokes)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Seal pedestal (obsidian floor medallion, bronze and verdigris rings, gilt stasis spokes) (oidong).",
+          "w": 3.2,
+          "d": 3.2,
+          "h": 0.36,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.36,
+          "tris": 1504,
+          "bounds": [
+            -1.6,
+            0,
+            -1.6,
+            1.6,
+            0.36,
+            1.6
+          ]
+        },
+        "oidong_seal_plaque": {
+          "key": "oidong_seal_plaque",
+          "name": "Seal register plaque on its bronze lectern (a sealed thing's ward and number)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Seal register plaque on its bronze lectern (a sealed thing's ward and number) (oidong).",
+          "w": 0.7,
+          "d": 0.482,
+          "h": 1.247,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.247,
+          "tris": 866,
+          "bounds": [
+            -0.35,
+            0,
+            -0.241,
+            0.35,
+            1.247,
+            0.241
+          ]
+        },
+        "oidong_zen_triad_mani_wall": {
+          "key": "oidong_zen_triad_mani_wall",
+          "name": "Raked-gravel terrace with the granite triad, a mani wall and a stone lantern",
+          "culture": "oidong",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Raked-gravel terrace with the granite triad, a mani wall and a stone lantern (oidong).",
+          "w": 2.8,
+          "d": 1.6,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 2334,
+          "bounds": [
+            -1.4,
+            0,
+            -0.8,
+            1.4,
+            1.9,
+            0.8
+          ]
+        },
+        "oidong_courier_relay_stele": {
+          "key": "oidong_courier_relay_stele",
+          "name": "Courier relay stele (mile stele, hitching rail, dispatch lockbox, arrival gong)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Courier relay stele (mile stele, hitching rail, dispatch lockbox, arrival gong) (oidong).",
+          "w": 1.74,
+          "d": 0.64,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1830,
+          "bounds": [
+            -0.87,
+            0,
+            -0.32,
+            0.87,
+            2.2,
+            0.32
+          ]
+        },
+        "oidong_paper_drying_boards": {
+          "key": "oidong_paper_drying_boards",
+          "name": "Paper-drying boards and pulp vat (sun-drying pecha sheets)",
+          "culture": "oidong",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Paper-drying boards and pulp vat (sun-drying pecha sheets) (oidong).",
+          "w": 2.36,
+          "d": 1.437,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 1462,
+          "bounds": [
+            -1.18,
+            0,
+            -0.718,
+            1.18,
+            1.74,
+            0.719
+          ]
+        },
+        "oidong_quiet_vault_stele": {
+          "key": "oidong_quiet_vault_stele",
+          "name": "Quiet-vault threshold stele (lead-sheathed, damped pull-bell, sand urn)",
+          "culture": "oidong",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Quiet-vault threshold stele (lead-sheathed, damped pull-bell, sand urn) (oidong).",
+          "w": 0.88,
+          "d": 0.66,
+          "h": 1.85,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.85,
+          "tris": 2192,
+          "bounds": [
+            -0.44,
+            0,
+            -0.33,
+            0.44,
+            1.85,
+            0.33
+          ]
+        },
         "painted_common_bed": {
           "key": "painted_common_bed",
           "name": "Juniper and pronghorn bed",
@@ -42343,6 +43191,90 @@
             0.8
           ]
         },
+        "talovolci_trade_stall": {
+          "key": "talovolci_trade_stall",
+          "name": "Checked-awning magos market stall",
+          "culture": "talovolci",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Checked-awning magos market stall (talovolci, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 720,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "talovolci_works_hull_stocks": {
+          "key": "talovolci_works_hull_stocks",
+          "name": "Lake-pass curragh stocks",
+          "culture": "talovolci",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Lake-pass curragh stocks (talovolci, shipwrighting).",
+          "w": 3.464,
+          "d": 1.559,
+          "h": 1.443,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.443,
+          "tris": 788,
+          "bounds": [
+            -1.732,
+            0,
+            -0.78,
+            1.732,
+            1.443,
+            0.78
+          ]
+        },
+        "talovolci_hero_combocacos_press": {
+          "key": "talovolci_hero_combocacos_press",
+          "name": "Cliff-lung combocacos screw-press and bronze vat",
+          "culture": "talovolci",
+          "family": "workstation",
+          "role": "trade: farming",
+          "blurb": "Cliff-lung combocacos screw-press and bronze vat (talovolci, farming).",
+          "w": 2.05,
+          "d": 1.04,
+          "h": 2.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.32,
+          "tris": 964,
+          "bounds": [
+            -1.025,
+            0,
+            -0.52,
+            1.025,
+            2.32,
+            0.52
+          ]
+        },
         "talovolci_poor_loom": {
           "key": "talovolci_poor_loom",
           "name": "Warp-weighted loom",
@@ -42371,16 +43303,16 @@
             0.418
           ]
         },
-        "talovolci_common_ale_vat": {
-          "key": "talovolci_common_ale_vat",
-          "name": "Ale vat with its ladle",
+        "talovolci_trade_kiln": {
+          "key": "talovolci_trade_kiln",
+          "name": "Stone-banked pottery kiln",
           "culture": "talovolci",
-          "family": "vessel",
-          "role": "trade: brewing",
-          "blurb": "Ale vat with its ladle (talovolci, brewing).",
-          "w": 1.02,
-          "d": 1.02,
-          "h": 1.137,
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Stone-banked pottery kiln (talovolci, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -42388,99 +43320,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 1.137,
-          "tris": 608,
+          "airH": 2,
+          "tris": 480,
           "bounds": [
-            -0.51,
+            -0.68,
             0,
-            -0.51,
-            0.51,
-            1.137,
-            0.51
-          ]
-        },
-        "talovolci_common_bed": {
-          "key": "talovolci_common_bed",
-          "name": "Box bed with a carved headboard",
-          "culture": "talovolci",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Box bed with a carved headboard (talovolci).",
-          "w": 1.6,
-          "d": 2.946,
-          "h": 1.36,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.36,
-          "tris": 2080,
-          "bounds": [
-            -0.8,
-            0,
-            -1.473,
-            0.8,
-            1.36,
-            1.473
-          ]
-        },
-        "talovolci_poor_quern": {
-          "key": "talovolci_poor_quern",
-          "name": "Rotary quern on its block",
-          "culture": "talovolci",
-          "family": "workstation",
-          "role": "trade: milling",
-          "blurb": "Rotary quern on its block (talovolci, milling).",
-          "w": 1.085,
-          "d": 0.78,
-          "h": 0.82,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 0.82,
-          "tris": 552,
-          "bounds": [
-            -0.543,
-            0,
-            -0.39,
-            0.543,
-            0.82,
-            0.39
-          ]
-        },
-        "talovolci_court_feasting_board": {
-          "key": "talovolci_court_feasting_board",
-          "name": "The feasting board",
-          "culture": "talovolci",
-          "family": "table",
-          "role": "table",
-          "blurb": "The feasting board (talovolci).",
-          "w": 3.6,
-          "d": 1.1,
-          "h": 0.932,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 0.932,
-          "tris": 2512,
-          "bounds": [
-            -1.8,
-            0,
-            -0.55,
-            1.8,
-            0.932,
-            0.55
+            -0.68,
+            0.68,
+            2,
+            0.68
           ]
         },
         "hl_tri_great_totem": {
@@ -43015,6 +43863,146 @@
             2
           ]
         },
+        "vrivolci_trade_stall": {
+          "key": "vrivolci_trade_stall",
+          "name": "Caravan-truce breacan market stall",
+          "culture": "vrivolci",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Caravan-truce breacan market stall (vrivolci, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 720,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "vrivolci_works_hull_stocks": {
+          "key": "vrivolci_works_hull_stocks",
+          "name": "Rille-barge timber stocks",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Rille-barge timber stocks (vrivolci, shipwrighting).",
+          "w": 3.464,
+          "d": 1.559,
+          "h": 1.443,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.443,
+          "tris": 788,
+          "bounds": [
+            -1.732,
+            0,
+            -0.78,
+            1.732,
+            1.443,
+            0.78
+          ]
+        },
+        "vrivolci_hero_four_arm_forge": {
+          "key": "vrivolci_hero_four_arm_forge",
+          "name": "Four-arm Giant twin-anvil and rille-forge workstation",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Four-arm Giant twin-anvil and rille-forge workstation (vrivolci, smithing).",
+          "w": 2.18,
+          "d": 0.96,
+          "h": 1.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.26,
+          "tris": 720,
+          "bounds": [
+            -1.09,
+            0,
+            -0.48,
+            1.09,
+            1.26,
+            0.48
+          ]
+        },
+        "vrivolci_hero_excision_table": {
+          "key": "vrivolci_hero_excision_table",
+          "name": "Runaway subdermal-marker excision surgical table",
+          "culture": "vrivolci",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Runaway subdermal-marker excision surgical table (vrivolci, healing).",
+          "w": 2.3,
+          "d": 1.02,
+          "h": 1.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.38,
+          "tris": 1108,
+          "bounds": [
+            -1.15,
+            0,
+            -0.51,
+            1.15,
+            1.38,
+            0.51
+          ]
+        },
+        "vrivolci_trade_kiln": {
+          "key": "vrivolci_trade_kiln",
+          "name": "Battered basalt pottery kiln",
+          "culture": "vrivolci",
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Battered basalt pottery kiln (vrivolci, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 480,
+          "bounds": [
+            -0.68,
+            0,
+            -0.68,
+            0.68,
+            2,
+            0.68
+          ]
+        },
         "xanadu_court_bath_pool": {
           "key": "xanadu_court_bath_pool",
           "name": "Sunken tiled pool",
@@ -43041,6 +44029,34 @@
             3.003,
             0.65,
             2
+          ]
+        },
+        "xanadu_trade_glyptodont_stall": {
+          "key": "xanadu_trade_glyptodont_stall",
+          "name": "Pack-glyptodont stall: partition, manger and hay rack",
+          "culture": "xanadu",
+          "family": "pen",
+          "role": "trade: herding",
+          "blurb": "Pack-glyptodont stall: partition, manger and hay rack (xanadu, herding).",
+          "w": 3.3,
+          "d": 3.981,
+          "h": 2.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.1,
+          "tris": 3250,
+          "bounds": [
+            -1.65,
+            0,
+            -1.991,
+            1.65,
+            2.1,
+            1.99
           ]
         },
         "xanadu_court_council_table": {
@@ -43125,34 +44141,6 @@
             1.8,
             4.4,
             1.9
-          ]
-        },
-        "xanadu_court_great_wheel": {
-          "key": "xanadu_court_great_wheel",
-          "name": "The Great Wheel (three men high, water-turned)",
-          "culture": "xanadu",
-          "family": "shrine",
-          "role": "shrine",
-          "blurb": "The Great Wheel (three men high, water-turned) (xanadu).",
-          "w": 2.76,
-          "d": 2.76,
-          "h": 5.37,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 5.37,
-          "tris": 9320,
-          "bounds": [
-            -1.38,
-            0,
-            -1.38,
-            1.38,
-            5.37,
-            1.38
           ]
         },
         "job_bales": {

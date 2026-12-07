@@ -199,6 +199,7 @@ if '--kit' in sys.argv:
     INTERIOR_TARGETS = set(KIT.get('interiors', []))
     TARGET_CORE = dict(KIT.get('core', {}))
     FURN_CULTURES = KIT.get('furniture', FURN_CULTURES)       # the catalog cultures the kit's page bundles
+    TARGET_FURN = {t: (FURN_CULTURES + extra, False) for t, extra in KIT.get('targetFurniture', {}).items()}   # one target's extra cultures (Keepwell: the Order's oidong)
     INTERIOR_SETS = KIT.get('interiorSets', INTERIOR_SETS)    # the kits/interiors sets it bundles
 
 # Fragments with no builder in them: helpers, materials, the scene, the shell.

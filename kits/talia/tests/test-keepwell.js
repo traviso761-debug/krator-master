@@ -9,7 +9,7 @@ const T = require('../../../tools/ktest.js')(__filename);
 const ROOT = path.join(__dirname, '..', '..', '..');
 const K = require(path.join(ROOT, 'core', 'hall', 'index.js')); global.KHALL = K;
 const KW = require(path.join(__dirname, '..', 'targets', 'keepwell', '87kw-kw-plan.js'));
-const E = K.spec({ name: 'TKW', kitId: 'keepwell', culture: 'talia', reuse: false, pieces: {}, emblem: { order: 0x2a56a8, bourse: 0x2a56a8 } });
+const E = K.spec({ name: 'TKW', kitId: 'keepwell', culture: 'talia', reuse: false, pieces: {}, order: true, emblem: { order: 0x2a56a8, bourse: 0x2a56a8 } });
 const P = KW.plan(E);
 T.ok('the house holds 800: 664 of the Order and 136 lay (the owner\'s ruling)', P.counts.residents === 800 && P.counts.order === 664 && P.counts.lay === 136, JSON.stringify(P.counts));
 T.ok('every rule of the house holds (beds, overlaps, the wall, each part\'s plan, layout and lights)', KW.faults(P, E).length === 0, KW.faults(P, E).join(' | '));

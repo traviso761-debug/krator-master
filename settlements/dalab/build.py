@@ -317,7 +317,7 @@ def build_one(target, do_checks, assert_origin):
         sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
         import furniture_bundle, kit_bundle
         bodies['69f-furniture-bundle.js'] = (
-            furniture_bundle.bundle(['dalab', 'iziz', 'voth', 'yuni', 'yuni-common', 'republican', 'generic', 'generic-goods', 'scrap', 'jobs', 'arms'], tex=True)
+            furniture_bundle.bundle(['dalab', 'iziz', 'voth', 'yuni', 'yuni-common', 'republican', 'generic', 'generic-goods', 'scrap', 'jobs', 'arms', 'oidong'], tex=True)   # oidong: the Order's furniture in its chapterhouse
             + kit_bundle.bundle(['dalab', 'highlands'])
         )
         order = sorted(order + ['69f-furniture-bundle.js'])

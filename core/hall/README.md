@@ -105,6 +105,10 @@ A kit that cannot reuse (`reuse: false`) sets the same programme out new-built, 
 | `KHALL.lodging(P, bands)`, `seatsOf(code)` | a band lodges at a hall of its tradition, a bed a soldier, whole or not at all | `core/camp`'s bands (`{id, tribe, people, warriors}`) |
 | `KHALL.board(P)`, `post`, `take`, `noticeFromWarrant(w)` | a hall's board as a record: notices of the kinds the hall carries, up to its capacity; a bounty warrant of the simulation as a notice | `core/simulation` (`SIM.bountyPost`'s warrants; `SIM.contract` is not written yet) |
 
-The Order of Historians' chapterhouses are designed as a `chapter` kind of this module (`PLAN-CHAPTERHOUSES.md`, not built).
+The Order of Historians' chapterhouses are the `chapter` kind of this module (`PLAN-CHAPTERHOUSES.md`; `60-core-hall-chapter.js`, the
+programme and `KHALL.CHAPTERS`; `70-core-hall-chapter-plan.js`, the frame). A chapter, and every hall of a spec marked `order: true`
+(Keepwell), is laid with the Order's own furniture whatever its host (`KHALL.ORDER_PIECES`: the Oidong copying bench, two scribes to a
+bench, and the whisper cell's salvaged radio console, from `kits/catalog/krator-master-furniture-oidong.js`); a spec's `orderPieces`
+overrides one. A page that shows a chapter bundles the catalog's `oidong` culture.
 
 What H4 itself still has to do is in the plan (`core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, section 10).

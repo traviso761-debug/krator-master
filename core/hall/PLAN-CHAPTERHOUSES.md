@@ -157,6 +157,11 @@ the saffron spoke's monastery is the Order's seat on the Prismatic Council, not 
   (`vern_hall_chapter`, solid, ground cut, upper cut; the tower in Iziz's dress). Tests: `node core/hall/test-hall-chapter.js`
   (every node and 477 headcounts set out, laid out and lit); `verify.py dist/iziz-vernacular-halls.html --assert` (`chapterhouses`).
 
+Since: the Order's furniture (2026-12-07, after the Oidong pieces came into the catalog): every chapter is laid with
+`KHALL.ORDER_PIECES` (the Oidong copying bench, two scribes a bench; the radio console in the whisper cell) over its host's pieces, and
+each page that shows a chapter bundles the `oidong` culture. `vncDraw` also takes `D.drum` (the drum's items in the host's material:
+Dilihan's is ochre brick).
+
 Not yet: the round windows' relief rings are flat rings; the galleries' arches are straight-headed piers under a band, not parabolic;
 Roketstad's chapter (HM-15) is `hl_rep_hall_chapter` on the Republic's halls page (`vncDraw`'s `cone` option gives it
 slate); Dilihan's (HM-13b) is `dil_hall_chapter` on its own halls page (`kits/dilihan` `build.py --halls`), taking `vncDraw`'s two

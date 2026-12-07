@@ -54,4 +54,12 @@ T.neg('a drum hall run into the galleries is caught', soundH, twistH(H => { H.fr
 T.neg('a whisper cell moved out from under the tower is caught', soundH, twistH(H => { const w = H.frame.rooms.find(q => q.id === 'whisper'); w.range = 'back'; w.x0 += 20; w.x1 += 20; }), HI);
 T.neg('a pool outside the forecourt is caught', soundH, twistH(H => { H.frame.chapter.pool.z = H.frame.court.z1 + 5; }), HI);
 T.ok('a guild\'s hall is still set out as before (the chapter frame takes only chapters)', E.hall({ kind: 'guild', trade: 'farmers', rank: 'hall', seed: 3 }).frame.kind !== 'chapter');
+/* the Order's furniture (KHALL.ORDER_PIECES): a chapter is laid with the Order's console and copying benches whatever its host's
+   pieces; a guild's hall keeps its kit's own */
+const ES = K.spec({ name: 'TS', kitId: 'ts', idHead: 'ts.', culture: 'iziz', emblem: { order: 1 }, pieces: { desk: { key: 'iziz_common_console', w: 1.4, d: .7 } } });
+const orderLaid = L => L.items.some(i => i.room === 'whisper' && i.key === 'oidong_radio_console') && L.items.some(i => i.room === 'scriptorium' && i.key === 'oidong_scriptorium_bench')
+  && !L.items.some(i => i.key === 'iziz_common_console');
+T.neg('a chapter is laid with the Order\'s own furniture, not its host\'s (a layout with the host\'s desks is caught)', orderLaid,
+  K.layout(HI, ES.spec.pieces), ES.layout(HI));
+T.ok('a guild\'s hall of the same kit keeps the kit\'s desks', !ES.layout(ES.hall({ kind: 'guild', trade: 'farmers', rank: 'hall', seed: 3 })).items.some(i => /^oidong_/.test(i.key || '')));
 T.done();

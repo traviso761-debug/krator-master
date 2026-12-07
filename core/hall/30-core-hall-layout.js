@@ -7,7 +7,7 @@
 //      item {room, level, kind 'piece' | 'block', key (a catalog key) | block (what a drawer draws: seat, bed, workbench,
 //            stall, shelf, gun, wain, walker, hull, booth, cell, tent, stack, lane, feature, standard, perch, hanglamp), holds,
 //            x, y, z, ry, w, d, h, per}      y the room's floor; per: how many of `holds` one item stands for
-//      pieces {bunk, strongbox, rack, counter, scale, desk, forge, still, paychest}: each {key, w, d} from the kit's
+//      pieces {bunk, strongbox, rack, counter, scale, desk, console, forge, still, paychest}: each {key, w, d} from the kit's
 //             catalog, or absent: then a plain stand-in block of the same footprint is set down
 //   KHALL.layoutFaults(H, L)   the rules: every count met; every item inside its room and clear of the others; a lamp in
 //                              every room that holds anything, and nothing further than 9 m from one
@@ -19,9 +19,9 @@
  const X=root.KHALL||(typeof KHALL!=='undefined'?KHALL:null);if(!X)throw new Error('core/hall: 10-core-hall.js first');
  const R=v=>Math.round(v*100)/100;
  /* a catalog piece of a kit: its key where the kit names one (pieces), else a stand-in block of the same footprint */
- const PIECES={bunk:{w:1,d:2},strongbox:{w:.9,d:.55},rack:{w:1.2,d:.35},counter:{w:2.3,d:.75},scale:{w:1.05,d:.5},desk:{w:1.5,d:.7},forge:{w:1.5,d:1},still:{w:1.3,d:.6},paychest:{w:1.5,d:.6}};
+ const PIECES={bunk:{w:1,d:2},strongbox:{w:.9,d:.55},rack:{w:1.2,d:.35},counter:{w:2.3,d:.75},scale:{w:1.05,d:.5},desk:{w:1.5,d:.7},console:{w:1.6,d:.8,block:'feature'},forge:{w:1.5,d:1},still:{w:1.3,d:.6},paychest:{w:1.5,d:.6}};
  let KIT=null;
- const P=(name,w,d,per,o)=>{const k=KIT&&KIT[name],f=k||PIECES[name];return Object.assign(k&&k.key?{piece:k.key}:{block:name},{role:name,w:f.w==null?w:f.w,d:f.d==null?d:f.d,h:1,per:k&&k.per!=null?k.per:per==null?1:per,gap:.25,aisle:.8},o);};   /* a kit's bigger piece may hold more (per) */
+ const P=(name,w,d,per,o)=>{const k=KIT&&KIT[name],f=k||PIECES[name];return Object.assign(k&&k.key?{piece:k.key}:{block:PIECES[name].block||name},{role:name,w:f.w==null?w:f.w,d:f.d==null?d:f.d,h:1,per:k&&k.per!=null?k.per:per==null?1:per,gap:.25,aisle:.8},o);};   /* a kit's bigger piece may hold more (per) */
  const B=(block,w,d,h,per,o)=>Object.assign({block,w,d,h,per:per==null?1:per,gap:.25,aisle:.8},o);
  /* what stands in a room for each thing it holds; a function where the size depends on who uses it (s: the tradition's scale) */
  const SPEC={seats:()=>B('seat',.5,.5,.45,1,{gap:.12,aisle:.45}),
@@ -33,7 +33,7 @@
   mounts:s=>B('stall',R(2.4*Math.max(1,s)),3.2,1.4,1,{gap:0,aisle:1.6}),mules:()=>B('stall',1.6,2.2,1.2,1,{gap:0,aisle:1.2}),flyers:()=>B('perch',3.4,3.4,3,1,{gap:.6}),
   guns:()=>B('gun',1.6,3.4,1.2,1,{gap:1,aisle:1.2}),wains:()=>B('wain',2.6,6,2.4,1,{gap:.8,aisle:1}),walkers:()=>B('walker',5,6,5.2,1),hulls:()=>B('hull',3.4,12,2,1,{gap:1}),
   booths:()=>B('booth',2.6,2.6,2.2,1,{gap:.4,aisle:1.4}),cells:()=>B('cell',1.8,2.6,2.4,1,{gap:0,aisle:1}),tents:()=>B('tent',3.2,3.2,2.4,1,{gap:.6}),
-  cots:()=>B('bed',.9,2,.5,1,{gap:.6,aisle:1.1}),volumes:()=>B('shelf',1.2,.45,2.2,250,{aisle:.9,gap:.05}),consoles:()=>B('feature',1.6,.8,1.8,1),   /* the Order's chapters (60) */
+  cots:()=>B('bed',.9,2,.5,1,{gap:.6,aisle:1.1}),volumes:()=>B('shelf',1.2,.45,2.2,250,{aisle:.9,gap:.05}),consoles:()=>P('console',1.6,.8,1,{h:1.8}),   /* the Order's chapters (60) */
   kg:()=>B('shelf',1.2,.45,1.8,400,{aisle:.8,gap:.05}),drawers:()=>B('shelf',1.2,.45,2,60,{aisle:.8,gap:.05}),lamps:()=>B('shelf',1.2,.45,1.8,60,{aisle:.8,gap:.05}),
   marks:()=>B('shelf',1.2,.45,2,200,{gap:.05}),charts:()=>B('shelf',1.2,.45,1.2,120,{gap:.05}),trophies:()=>B('shelf',1.2,.45,1.6,6,{gap:.05}),shelves:()=>B('shelf',1.2,.45,1.8,1,{gap:.05}),
   kits:()=>B('shelf',1.2,.45,1.6,4,{gap:.05}),baulks:()=>B('stack',1.2,4,1.2,24,{gap:.4}),pays:()=>P('paychest',1.5,.6,2400),

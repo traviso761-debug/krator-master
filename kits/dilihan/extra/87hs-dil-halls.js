@@ -4,9 +4,12 @@
    oxblood and red kiln brick on a laterite plinth, cream lime stringcourses with Iziz-orange fascias, hipped terracotta roofs
    with louvered monitors on the long ranges, jalousie-shuttered windows under sun hoods, the upper gallery's parapet a brick
    jali, the forecourt's pool a turquoise impluvium (the Order's blue in its coping), zeer jars in the galleries, Iziz-orange
-   shade sails over the court's corners, and the tower a malqaf wind-catcher (the aerial in its shaft). The drum is in ochre
-   render, not brick (vncDraw's drum is one plastered cylinder): KNOWN_ISSUES.md.
+   shade sails over the court's corners, the drum hall in banded ochre brick, and the tower a malqaf wind-catcher (the aerial in
+   its shaft).
    o.v, o.seed, o.node, o.cut ('ground' | 'upper'). Seeds 39851-39899. */
+/* the drum hall in banded ochre brick (vncDraw's D.drum): a closed drum and the cut drum's open low wall, on the kit's ochre brick */
+kdef('dlhDrum',new THREE.CylinderGeometry(1,1,1,36,1).translate(0,.5,0),MAT.dlBrickOchre);
+kdef('dlhDrumO',new THREE.CylinderGeometry(1,1,1,36,1,true).translate(0,.5,0),MAT.dlBrickOchre);
 const DLH_DRESS={seed:39851,
  it:{wall:'dlBrickB',inner:'vPlaster',plinth:'dlLateriteB',yard:'vStone',shed:'vStone',earth:'vClayB'},
  cols(H){return{wall:vC(dlnPick(DL_PAL.brickDeep)),inner:vC(0xeadcc0),em:vC(H.style.emblem),band:vC(dlnPick(DL_PAL.orange)),white:vC(dlnPick(DL_PAL.mortar)),
@@ -16,7 +19,7 @@ const DLH_DRESS={seed:39851,
  roof(x,y,z,w,d,ry,col,H,g){dlnMonitorRoof(x,y+.2,z,w,d,Math.max(1.3,d*.24),ry,{over:.7,monitor:w>=14,monW:Math.min(w*.5,10)});},
  win(x,y,z,ry,w,h,col,H,slit){dlnOpenWin(x,y,z,ry,w,h,{hoodOut:.5});},
  door(x,y,z,ry,w,h,col,H){vnDoor(x,y,z,ry,w,h,'dlMortarB',col.band,col.dark,false);},
- drumWall:0xc98c52,
+ drumWall:0xfff0dc,drum:{closed:'dlhDrum',open:'dlhDrumO'},
  /* the malqaf: a banded brick shaft on a laterite socle, the four-way scoop head (corner piers, the X baffle, louver slats), a
     flat lime cap under an orange fascia on which the drawer stands the Order's bell frame */
  tower(t,col,H){const tx=(t.x0+t.x1)/2,tz=(t.z0+t.z1)/2,tw=t.x1-t.x0,pl=.45,head=Math.min(2.4,t.h*.18),sh=t.h-pl-head-.3;

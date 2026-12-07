@@ -8,7 +8,8 @@
 //          under a gilt roof, a chorten finial (kwCommand, kwOidongTower)
 // The defs (this target only): tal_kw_core, tal_kw_school, tal_kw_ward, tal_kw_gate, tal_kw_command, tal_kw_wall; each draws its
 // part of KW_PLAN (87kw) where the rows place it, o.cut 'ground' | 'upper' opening a storey. Seeds 39100-39199.
-const TKW=KHALL.spec({name:'TKW',kitId:'keepwell',idPrefix:'kw-',idHead:'kw.',culture:'talia',reuse:false,pieces:{},
+const TKW=KHALL.spec({name:'TKW',kitId:'keepwell',idPrefix:'kw-',idHead:'kw.',culture:'talia',reuse:false,pieces:{},order:true,   /* the Order's own house: its furniture in every part (KHALL.ORDER_PIECES) */
+
  emblem:{order:0x2a56a8,bourse:0x2a56a8},parts:{'gate.arch':{name:'the Order\'s parabolic gate'}}});
 const KW_PLAN=KEEPWELL.plan(TKW);
 const KW_OID={white:0xf2ede2,red:0xa8382a,maroon:0x6e2a2a,gold:0xe0b040,black:0x1c1a18,granite:0xb8b0a0};

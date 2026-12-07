@@ -49,7 +49,7 @@ if HALLS:
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
     S = ksheet.compose(HERE, paths, generative=kvern.BUILDINGS + ['87hs-iz-halls.js'], pack='iziz-vernacular',
-                       virtual={'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz'])}, target='halls')
+                       virtual={'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz', 'oidong'])}, target='halls')   # oidong: the Order's furniture in the chapter (KHALL.ORDER_PIECES)
     BSRC.report()
     mf = os.path.join(HERE, 'build-manifest.json')
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None

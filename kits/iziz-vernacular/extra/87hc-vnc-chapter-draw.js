@@ -6,6 +6,8 @@
                           square tower with a stepped cornice
      D.drumWall           the drum hall's wall colour where the host's differs from its walls (default col.wall)
      D.cone               the cone's colour where the host cannot have terracotta (Roketstad's slate: PLAN-CHAPTERHOUSES.md question 3)
+     D.drum               the drum hall's wall items, {closed, open}, where the host builds it in its own material (Dilihan's brick);
+                          without it, the Order's plastered drum (vncDrum, vncDrumO)
      D.pylon              the gate pylons' colour, in stone, where the host's differ from its walls (Dalab's grey andesite)
      D.pool(p, col, H)    the forecourt's pool in the host's form (p: {x, z, r}; Dilihan's turquoise impluvium); without it the blue pool
      D.court(F, col, H, cutLv)  the host's accents in the court and the forecourt, drawn last (Dilihan's shade sails and zeer jars)
@@ -76,8 +78,8 @@ function vncDraw(G,E,H,D,o){o=o||{};reseed(D.seed+50+(H.seed%97));const F=H.fram
  /* the drum hall: its wall, the relief rings, the round windows, the cone and its lantern; or, cut, its floor and what it holds */
  {const dq=F.rooms.find(q=>q.range==='drum'),dw=D.drumWall?vC(D.drumWall):col.wall,R=dr.r,h=dr.h;
   vnReg(dq.name,dr.x,dr.z,R,pl+h+R*.75+2);
-  if(cutLv===0){kput('vncDisc',[dr.x,pl*.6,dr.z],null,[R-.1,pl*.4+.02,R-.1],col.inner);kput('vncDrumO',[dr.x,pl,dr.z],null,[R,1,R],dw);vncItems(H,D,col,dq,L,site,C,oy);}
-  else{kput('vncDrum',[dr.x,pl*.6,dr.z],null,[R+.25,pl*.4,R+.25],col.stone);kput('vncDrum',[dr.x,pl,dr.z],null,[R,h,R],dw);
+  if(cutLv===0){kput('vncDisc',[dr.x,pl*.6,dr.z],null,[R-.1,pl*.4+.02,R-.1],col.inner);kput(D.drum?D.drum.open:'vncDrumO',[dr.x,pl,dr.z],null,[R,1,R],dw);vncItems(H,D,col,dq,L,site,C,oy);}
+  else{kput('vncDrum',[dr.x,pl*.6,dr.z],null,[R+.25,pl*.4,R+.25],col.stone);kput(D.drum?D.drum.closed:'vncDrum',[dr.x,pl,dr.z],null,[R,h,R],dw);
    for(const y of[pl+h*.42,pl+h-.6])kput('vncRing',[dr.x,y,dr.z],null,[R+.04,1,R+.04],white);
    kput('vncDrum',[dr.x,pl+h-.55,dr.z],null,[R+.02,.22,R+.02],blue);
    const nw=Math.max(6,Math.round(R*1.4));for(let k=0;k<nw;k++){const a=(k+.5)/nw*Math.PI*2;if(Math.abs(Math.sin(a)-1)<.05)continue;const x=dr.x+Math.sin(a)*(R+.02),z=dr.z+Math.cos(a)*(R+.02);

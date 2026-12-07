@@ -258,6 +258,14 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
   style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
   `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
   `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
+- **An `oidong` culture in core/tags** (2026-12-07; the Order's furniture, `kits/catalog/krator-master-furniture-oidong.js`): the
+  catalog culture is `oidong`, but core/tags does not know it, so the halls' furnishing pass
+  (`kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js`) tags those pieces culture `order`, style `oidong`. Add `'oidong'` to
+  `FURN_CULTURES` in `core/catalog/krator-furniture-core.js` and to its copy in `core/tags/52-core-tags-vocab.js`, with the name
+  `'Oidong (the Order of Historians at Longsong)'` in `CULTURE_NAMES`. In `core/tags/test-tags.js`, change 58 to 59 cultures and set
+  `DIGEST` to `f1b53c53`. Then drop the mapping in 94h. The new catalog culture and the interiors core's Oidong room kinds also
+  leave the builds that bundle the whole catalog or the interiors core stale (about 130: `python3 tools/reach.py
+  kits/catalog/krator-master-furniture-oidong.js`) until this rebuild.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems

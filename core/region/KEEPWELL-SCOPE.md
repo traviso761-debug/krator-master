@@ -157,7 +157,11 @@ pieces. The plan is `kits/talia/targets/keepwell/87kw-kw-plan.js` (`KEEPWELL`), 
   cell sealed at its foot, the Order's bell and the aerial's finial over it). The page shows the house whole and its two storeys
   opened.
 
-Not done: K4 (the furniture: the Order's pieces are the Yuni engine's, not the catalog's, so the rooms hold stand-ins; the cisterns
-and gardens are in the plan's text only), K5 (the 800 on `core/simulation`), K6 (Talia's city and Godot). The galleries' arches
+K4 begun (2026-12-07): the Order's pieces are in the catalog now (`oidong`), and Keepwell's spec is the Order's own (`order: true`), so
+every part's scriptorium and offices are laid with the Oidong copying benches and the whisper cell with the radio console
+(`KHALL.ORDER_PIECES`); the page bundles the `oidong` culture and furnishes the cuts with the halls' pass (94h), and `verify.py --assert`
+runs the halls' checks on it.
+
+Not done: the rest of K4 (the other rooms' furniture is the drawer's stand-ins; the cisterns and gardens are in the plan's text only), K5 (the 800 on `core/simulation`), K6 (Talia's city and Godot). The galleries' arches
 are straight-headed; the Talei domes over the hospice and the refectory are not drawn (hip roofs stand in); the Command's walls
 step in by storey rather than batter.

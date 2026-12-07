@@ -8,9 +8,9 @@
     "kits/catalog/tex"
   ],
   "glbFile": "catalog-props.glb",
-  "bytes": 74172124,
-  "protoCount": 1038,
-  "totalTris": 1507854,
+  "bytes": 77103788,
+  "protoCount": 1072,
+  "totalTris": 1570538,
   "prototypes": {
     "yuni_common_low_table#0": {
       "node": "yuni_common_low_table__v0",
@@ -12682,6 +12682,590 @@
           "lib": "rock.rock_face",
           "texDir": null,
           "genTex": "cat_dalab_court_span_champion_trophy_5.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "dalab_court_flesh_shaper_table#0": {
+      "node": "dalab_court_flesh_shaper_table__v0",
+      "key": "dalab_court_flesh_shaper_table",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.28,
+      "d": 0.86,
+      "h": 1.8,
+      "airH": 1.8,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.14,
+        0,
+        -0.43,
+        1.14,
+        1.8,
+        0.43
+      ],
+      "tris": 1480,
+      "fixtures": [
+        {
+          "pos": [
+            0.06,
+            1.5,
+            0
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 4,
+          "amp": 0.65
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 684,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 100,
+          "fam": "turquoise",
+          "lib": "rock.turquoise.vein",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 108,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 336,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 112,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 5,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 48,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 48,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "dalab_court_biogel_vat_tub#0": {
+      "node": "dalab_court_biogel_vat_tub__v0",
+      "key": "dalab_court_biogel_vat_tub",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.36,
+      "d": 1.48,
+      "h": 2.18,
+      "airH": 2.18,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.68,
+        0,
+        -0.74,
+        0.68,
+        2.18,
+        0.74
+      ],
+      "tris": 1020,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            1.24,
+            0
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 4,
+          "amp": 0.6
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 64,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 504,
+          "fam": "turquoise",
+          "lib": "rock.turquoise.vein",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 64,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 172,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 216,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "dalab_court_cryo_dewar_rack#0": {
+      "node": "dalab_court_cryo_dewar_rack__v0",
+      "key": "dalab_court_cryo_dewar_rack",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.08,
+      "d": 0.78,
+      "h": 2.185,
+      "airH": 2.185,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.04,
+        0,
+        -0.39,
+        1.04,
+        2.185,
+        0.39
+      ],
+      "tris": 1194,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            1.45,
+            0.36
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 4,
+          "amp": 0.6
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 364,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 720,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 24,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 48,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 12,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_dalab_court_cryo_dewar_rack_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "dalab_court_giant_hormone_cask#0": {
+      "node": "dalab_court_giant_hormone_cask__v0",
+      "key": "dalab_court_giant_hormone_cask",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.68,
+      "d": 0.76,
+      "h": 1.7,
+      "airH": 1.7,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.84,
+        0,
+        -0.38,
+        0.84,
+        1.7,
+        0.38
+      ],
+      "tris": 1178,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 88,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 168,
+          "fam": "turquoise",
+          "lib": "rock.turquoise.vein",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 132,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 384,
+          "fam": "turquoise",
+          "lib": "rock.turquoise.vein",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 168,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 192,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 6,
+          "tris": 44,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": null,
+          "genTex": "cat_dalab_court_giant_hormone_cask_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "dalab_court_thracian_sarcophagus#0": {
+      "node": "dalab_court_thracian_sarcophagus__v0",
+      "key": "dalab_court_thracian_sarcophagus",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.68,
+      "d": 1.112,
+      "h": 1.58,
+      "airH": 1.58,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.34,
+        0,
+        -0.556,
+        1.34,
+        1.58,
+        0.556
+      ],
+      "tris": 2216,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1508,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 72,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 72,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 520,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "reed",
+          "lib": "fibre.reedmat",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
           "glass": false,
           "emissive": false,
           "foam": false,
@@ -47536,6 +48120,2622 @@
         }
       ]
     },
+    "oidong_anomaly_meter#0": {
+      "node": "oidong_anomaly_meter__v0",
+      "key": "oidong_anomaly_meter",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.8,
+      "d": 1.2,
+      "h": 2.35,
+      "airH": 2.35,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.9,
+        0,
+        -0.6,
+        0.9,
+        2.35,
+        0.6
+      ],
+      "tris": 3764,
+      "fixtures": [
+        {
+          "pos": [
+            0.64,
+            1.3,
+            0.36
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 4,
+          "amp": 0.5
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 624,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2340,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 448,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 144,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 80,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_oidong_anomaly_meter_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 2,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": null,
+          "genTex": "cat_oidong_anomaly_meter_8.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_radio_console#0": {
+      "node": "oidong_radio_console__v0",
+      "key": "oidong_radio_console",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.4,
+      "d": 1.25,
+      "h": 2.15,
+      "airH": 2.15,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.2,
+        0,
+        -0.625,
+        1.2,
+        2.15,
+        0.625
+      ],
+      "tris": 3674,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            1.75,
+            0.2
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 3,
+          "amp": 0.4
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 548,
+          "fam": "plastic",
+          "lib": "plastic.moulded",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1092,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 220,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1344,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 360,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 6,
+          "tris": 12,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 12,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 36,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 6,
+          "fam": "plastic",
+          "lib": "plastic.moulded",
+          "texDir": null,
+          "genTex": "cat_oidong_radio_console_9.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_cipher_desk#0": {
+      "node": "oidong_cipher_desk__v0",
+      "key": "oidong_cipher_desk",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.2,
+      "d": 1.15,
+      "h": 1.45,
+      "airH": 1.45,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.1,
+        0,
+        -0.575,
+        1.1,
+        1.45,
+        0.575
+      ],
+      "tris": 4192,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 856,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1340,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 440,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 228,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 212,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 80,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 924,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 80,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 12,
+          "fam": "wax",
+          "lib": "wax.candle",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 12,
+          "fam": "hide",
+          "lib": "hide.fur.brown",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 10,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_oidong_cipher_desk_10.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_cipher_desk_11.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_cipher_desk_12.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_cipher_desk_13.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_incense_brazier#0": {
+      "node": "oidong_incense_brazier__v0",
+      "key": "oidong_incense_brazier",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.449,
+      "d": 1.443,
+      "h": 1.65,
+      "airH": 1.65,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.724,
+        0,
+        -0.721,
+        0.725,
+        1.65,
+        0.722
+      ],
+      "tris": 4204,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            1.15,
+            0
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 5,
+          "amp": 0.6
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 256,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1308,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1632,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 192,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 816,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "oidong_butter_lamp_stand#0": {
+      "node": "oidong_butter_lamp_stand__v0",
+      "key": "oidong_butter_lamp_stand",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.85,
+      "d": 0.655,
+      "h": 1.76,
+      "airH": 1.76,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.925,
+        0,
+        -0.327,
+        0.925,
+        1.76,
+        0.328
+      ],
+      "tris": 4430,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            1.25,
+            0.15
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 5,
+          "amp": 0.7
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 264,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 2400,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1008,
+          "fam": "tallow",
+          "lib": "wax.tallow",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 756,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_butter_lamp_stand_4.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_canonical_bell#0": {
+      "node": "oidong_canonical_bell__v0",
+      "key": "oidong_canonical_bell",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.608,
+      "d": 2.2,
+      "h": 3.6,
+      "airH": 3.6,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.304,
+        0,
+        -1.1,
+        1.304,
+        3.6,
+        1.1
+      ],
+      "tris": 3074,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 176,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 492,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 780,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 288,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1156,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 96,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 84,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_canonical_bell_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_debate_carpet#0": {
+      "node": "oidong_debate_carpet__v0",
+      "key": "oidong_debate_carpet",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 4.2,
+      "d": 6.4,
+      "h": 0.2,
+      "airH": 0.1,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.1,
+        0,
+        -3.2,
+        2.1,
+        0.061,
+        3.2
+      ],
+      "tris": 1112,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1112,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_debate_bell_stand#0": {
+      "node": "oidong_debate_bell_stand__v0",
+      "key": "oidong_debate_bell_stand",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.95,
+      "d": 0.748,
+      "h": 1.55,
+      "airH": 1.55,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.475,
+        0,
+        -0.374,
+        0.475,
+        1.55,
+        0.374
+      ],
+      "tris": 1346,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 44,
+          "fam": "chaosStone",
+          "lib": "rock.basalt.vesicular",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 972,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 60,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 24,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 200,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": null,
+          "genTex": "cat_oidong_debate_bell_stand_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_sparring_post#0": {
+      "node": "oidong_sparring_post__v0",
+      "key": "oidong_sparring_post",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.85,
+      "d": 0.85,
+      "h": 2.05,
+      "airH": 2.05,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.425,
+        0,
+        -0.425,
+        0.425,
+        2.05,
+        0.425
+      ],
+      "tris": 1916,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 96,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 264,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1408,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 100,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_polearm_rack#0": {
+      "node": "oidong_polearm_rack__v0",
+      "key": "oidong_polearm_rack",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.4,
+      "d": 0.75,
+      "h": 1.85,
+      "airH": 1.85,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.2,
+        0,
+        -0.375,
+        1.2,
+        1.85,
+        0.375
+      ],
+      "tris": 3638,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 252,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 108,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1720,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 300,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 776,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 480,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_polearm_rack_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_chrono_workbench#0": {
+      "node": "oidong_chrono_workbench__v0",
+      "key": "oidong_chrono_workbench",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.4,
+      "d": 0.95,
+      "h": 1.65,
+      "airH": 1.65,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.2,
+        0,
+        -0.475,
+        1.2,
+        1.65,
+        0.475
+      ],
+      "tris": 3734,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 752,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1712,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 332,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 816,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 120,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_oidong_chrono_workbench_5.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_scriptorium_bench#0": {
+      "node": "oidong_scriptorium_bench__v0",
+      "key": "oidong_scriptorium_bench",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.2,
+      "d": 0.993,
+      "h": 1.05,
+      "airH": 1.05,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.1,
+        0,
+        -0.496,
+        1.1,
+        1.05,
+        0.497
+      ],
+      "tris": 2522,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 264,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 376,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 144,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1476,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 168,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 44,
+          "fam": "chaosStone",
+          "lib": "rock.basalt.vesicular",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 48,
+          "fam": "bamboo",
+          "lib": "wood.bamboo001c",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_scriptorium_bench_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_silk_standard#0": {
+      "node": "oidong_silk_standard__v0",
+      "key": "oidong_silk_standard",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.75,
+      "d": 0.2,
+      "h": 2.857,
+      "airH": 2.857,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.375,
+        0,
+        -0.078,
+        0.375,
+        2.857,
+        0.078
+      ],
+      "tris": 1062,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 944,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 72,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_oidong_silk_standard_3.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_tribute_chest#0": {
+      "node": "oidong_tribute_chest__v0",
+      "key": "oidong_tribute_chest",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.104,
+      "d": 0.7,
+      "h": 0.795,
+      "airH": 0.795,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.552,
+        0,
+        -0.35,
+        0.552,
+        0.795,
+        0.35
+      ],
+      "tris": 1058,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 936,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 32,
+          "fam": "wax",
+          "lib": "wax.candle",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_oidong_tribute_chest_3.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_customs_tally_desk#0": {
+      "node": "oidong_customs_tally_desk__v0",
+      "key": "oidong_customs_tally_desk",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.2,
+      "d": 1.398,
+      "h": 2.419,
+      "airH": 2.419,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.1,
+        0,
+        -0.699,
+        1.1,
+        2.419,
+        0.699
+      ],
+      "tris": 1954,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 176,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 896,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "rosewood",
+          "lib": "wood.carved.reddish",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 472,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_oidong_customs_tally_desk_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_sutra_crate#0": {
+      "node": "oidong_sutra_crate__v0",
+      "key": "oidong_sutra_crate",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.54,
+      "d": 0.417,
+      "h": 0.389,
+      "airH": 0.389,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.27,
+        0,
+        -0.209,
+        0.27,
+        0.389,
+        0.209
+      ],
+      "tris": 498,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 132,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 220,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 60,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 84,
+          "fam": "wax",
+          "lib": "wax.candle",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_oidong_sutra_crate_4.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_mini_procrastinator#0": {
+      "node": "oidong_mini_procrastinator__v0",
+      "key": "oidong_mini_procrastinator",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.56,
+      "d": 0.48,
+      "h": 0.62,
+      "airH": 0.62,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.28,
+        0,
+        -0.24,
+        0.28,
+        0.62,
+        0.24
+      ],
+      "tris": 1690,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 964,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 72,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 544,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 64,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_oidong_mini_procrastinator_5.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_map_table#0": {
+      "node": "oidong_map_table__v0",
+      "key": "oidong_map_table",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 4.8,
+      "d": 2.8,
+      "h": 1.25,
+      "airH": 1.25,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.4,
+        0,
+        -1.4,
+        2.4,
+        1.25,
+        1.4
+      ],
+      "tris": 6594,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1708,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1724,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 92,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1324,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 372,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 798,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 432,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 96,
+          "fam": "bronzePatina",
+          "lib": "metal.bronze.verdigris",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 4,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": null,
+          "genTex": "cat_oidong_map_table_9.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_seal_pedestal#0": {
+      "node": "oidong_seal_pedestal__v0",
+      "key": "oidong_seal_pedestal",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 3.2,
+      "d": 3.2,
+      "h": 0.36,
+      "airH": 0.36,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.6,
+        0,
+        -1.6,
+        1.6,
+        0.36,
+        1.6
+      ],
+      "tris": 1504,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 304,
+          "fam": "obsidian",
+          "lib": "stone.obsidian",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 288,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 288,
+          "fam": "bronzePatina",
+          "lib": "metal.bronze.verdigris",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 624,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_seal_plaque#0": {
+      "node": "oidong_seal_plaque__v0",
+      "key": "oidong_seal_plaque",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.7,
+      "d": 0.482,
+      "h": 1.247,
+      "airH": 1.247,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.35,
+        0,
+        -0.241,
+        0.35,
+        1.247,
+        0.241
+      ],
+      "tris": 866,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 88,
+          "fam": "obsidian",
+          "lib": "stone.obsidian",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 288,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 428,
+          "fam": "gold",
+          "lib": "metal.gold",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 12,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 12,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 36,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "obsidian",
+          "lib": "stone.obsidian",
+          "texDir": null,
+          "genTex": "cat_oidong_seal_plaque_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_zen_triad_mani_wall#0": {
+      "node": "oidong_zen_triad_mani_wall__v0",
+      "key": "oidong_zen_triad_mani_wall",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.8,
+      "d": 1.6,
+      "h": 1.9,
+      "airH": 1.9,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.4,
+        0,
+        -0.8,
+        1.4,
+        1.9,
+        0.8
+      ],
+      "tris": 2334,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1700,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 572,
+          "fam": "slate",
+          "lib": "wall.slate.coursed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 60,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 2,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": null,
+          "genTex": "cat_oidong_zen_triad_mani_wall_3.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_courier_relay_stele#0": {
+      "node": "oidong_courier_relay_stele__v0",
+      "key": "oidong_courier_relay_stele",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.74,
+      "d": 0.64,
+      "h": 2.2,
+      "airH": 2.2,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.87,
+        0,
+        -0.32,
+        0.87,
+        2.2,
+        0.32
+      ],
+      "tris": 1830,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 316,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 44,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 512,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 256,
+          "fam": "larch",
+          "lib": "wood.weathered_brown_planks",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 384,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 216,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 44,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 56,
+          "fam": "wax",
+          "lib": "wax.candle",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 2,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": null,
+          "genTex": "cat_oidong_courier_relay_stele_8.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_paper_drying_boards#0": {
+      "node": "oidong_paper_drying_boards__v0",
+      "key": "oidong_paper_drying_boards",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.36,
+      "d": 1.437,
+      "h": 1.74,
+      "airH": 1.74,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.18,
+        0,
+        -0.718,
+        1.18,
+        1.74,
+        0.719
+      ],
+      "tris": 1462,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 676,
+          "fam": "larch",
+          "lib": "wood.weathered_brown_planks",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 264,
+          "fam": "bamboo",
+          "lib": "wood.bamboo001c",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 308,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "plaster",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 168,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_oidong_paper_drying_boards_5.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "oidong_quiet_vault_stele#0": {
+      "node": "oidong_quiet_vault_stele__v0",
+      "key": "oidong_quiet_vault_stele",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.88,
+      "d": 0.66,
+      "h": 1.85,
+      "airH": 1.85,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.44,
+        0,
+        -0.33,
+        0.44,
+        1.85,
+        0.33
+      ],
+      "tris": 2192,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 684,
+          "fam": "chaosStone",
+          "lib": "rock.basalt.vesicular",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 672,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 524,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "slate",
+          "lib": "wall.slate.coursed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 24,
+          "fam": "ropeTwist",
+          "lib": "fibre.rope.twist",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 72,
+          "fam": "lacquer",
+          "lib": "wood.lacquer",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 168,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": null,
+          "genTex": "cat_oidong_quiet_vault_stele_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 2,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": null,
+          "genTex": "cat_oidong_quiet_vault_stele_8.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
     "painted_common_bed#0": {
       "node": "painted_common_bed__v0",
       "key": "painted_common_bed",
@@ -78920,6 +82120,201 @@
         }
       ]
     },
+    "talovolci_trade_stall#0": {
+      "node": "talovolci_trade_stall__v0",
+      "key": "talovolci_trade_stall",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.22,
+      "d": 2.79,
+      "h": 1.6,
+      "airH": 1.6,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.11,
+        0,
+        -1.395,
+        1.11,
+        1.6,
+        1.395
+      ],
+      "tris": 720,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 352,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 160,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 184,
+          "fam": "plant",
+          "lib": "leaf.understorey",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 24,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "talovolci_works_hull_stocks#0": {
+      "node": "talovolci_works_hull_stocks__v0",
+      "key": "talovolci_works_hull_stocks",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 3.464,
+      "d": 1.559,
+      "h": 1.443,
+      "airH": 1.443,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.732,
+        0,
+        -0.78,
+        1.732,
+        1.443,
+        0.78
+      ],
+      "tris": 788,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 764,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 24,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "talovolci_hero_combocacos_press#0": {
+      "node": "talovolci_hero_combocacos_press__v0",
+      "key": "talovolci_hero_combocacos_press",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.05,
+      "d": 1.04,
+      "h": 2.32,
+      "airH": 2.32,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.025,
+        0,
+        -0.52,
+        1.025,
+        2.32,
+        0.52
+      ],
+      "tris": 964,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 376,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 256,
+          "fam": "food",
+          "lib": "food.crust",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 288,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
     "talovolci_poor_loom#0": {
       "node": "talovolci_poor_loom__v0",
       "key": "talovolci_poor_loom",
@@ -78981,107 +82376,55 @@
         }
       ]
     },
-    "talovolci_common_ale_vat#0": {
-      "node": "talovolci_common_ale_vat__v0",
-      "key": "talovolci_common_ale_vat",
+    "talovolci_trade_kiln#0": {
+      "node": "talovolci_trade_kiln__v0",
+      "key": "talovolci_trade_kiln",
       "v": 0,
       "variantName": "Standard",
-      "w": 1.02,
-      "d": 1.02,
-      "h": 1.137,
-      "airH": 1.137,
+      "w": 1.36,
+      "d": 1.36,
+      "h": 2,
+      "airH": 2,
       "draft": 0,
       "deckY": 0,
       "bounds": [
-        -0.51,
+        -0.68,
         0,
-        -0.51,
-        0.51,
-        1.137,
-        0.51
+        -0.68,
+        0.68,
+        2,
+        0.68
       ],
-      "tris": 608,
-      "fixtures": [],
-      "seats": [],
-      "surfaces": [
+      "tris": 480,
+      "fixtures": [
         {
-          "surface": 0,
-          "tris": 320,
-          "fam": "wood",
-          "lib": "wood.carved",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 1,
-          "tris": 192,
-          "fam": "metal",
-          "lib": "metal.iron.pitted",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 2,
-          "tris": 64,
-          "fam": "food",
-          "lib": "food.crust",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 3,
-          "tris": 32,
-          "fam": "bone",
-          "lib": "bone.skull",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
+          "pos": [
+            0,
+            0.4,
+            0.73
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 5,
+          "amp": 0.7
         }
-      ]
-    },
-    "talovolci_common_bed#0": {
-      "node": "talovolci_common_bed__v0",
-      "key": "talovolci_common_bed",
-      "v": 0,
-      "variantName": "Standard",
-      "w": 1.6,
-      "d": 2.946,
-      "h": 1.36,
-      "airH": 1.36,
-      "draft": 0,
-      "deckY": 0,
-      "bounds": [
-        -0.8,
-        0,
-        -1.473,
-        0.8,
-        1.36,
-        1.473
       ],
-      "tris": 2080,
-      "fixtures": [],
       "seats": [],
       "surfaces": [
         {
           "surface": 0,
-          "tris": 1076,
-          "fam": "wood",
-          "lib": "wood.carved",
+          "tris": 424,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
           "texDir": "kits/catalog/tex",
           "genTex": null,
           "glass": false,
@@ -79091,104 +82434,7 @@
         },
         {
           "surface": 1,
-          "tris": 240,
-          "fam": "bronze",
-          "lib": "metal.metal008",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 2,
           "tris": 44,
-          "fam": "thatch",
-          "lib": "roof.thatch",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 3,
-          "tris": 44,
-          "fam": "fur",
-          "lib": "fur.wolf",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 4,
-          "tris": 676,
-          "fam": "cloth",
-          "lib": "cloth.silk",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        }
-      ]
-    },
-    "talovolci_poor_quern#0": {
-      "node": "talovolci_poor_quern__v0",
-      "key": "talovolci_poor_quern",
-      "v": 0,
-      "variantName": "Standard",
-      "w": 1.085,
-      "d": 0.78,
-      "h": 0.82,
-      "airH": 0.82,
-      "draft": 0,
-      "deckY": 0,
-      "bounds": [
-        -0.543,
-        0,
-        -0.39,
-        0.543,
-        0.82,
-        0.39
-      ],
-      "tris": 552,
-      "fixtures": [],
-      "seats": [],
-      "surfaces": [
-        {
-          "surface": 0,
-          "tris": 76,
-          "fam": "wood",
-          "lib": "wood.carved",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 1,
-          "tris": 140,
-          "fam": "food",
-          "lib": "food.crust",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 2,
-          "tris": 128,
           "fam": "stone",
           "lib": "rock.rock_face",
           "texDir": "kits/catalog/tex",
@@ -79199,113 +82445,16 @@
           "nonStructural": false
         },
         {
-          "surface": 3,
-          "tris": 40,
-          "fam": "ash",
-          "lib": "ash.hearth",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 4,
-          "tris": 168,
-          "fam": "leather",
-          "lib": "leather.cuir_bouilli",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        }
-      ]
-    },
-    "talovolci_court_feasting_board#0": {
-      "node": "talovolci_court_feasting_board__v0",
-      "key": "talovolci_court_feasting_board",
-      "v": 0,
-      "variantName": "Standard",
-      "w": 3.6,
-      "d": 1.1,
-      "h": 0.932,
-      "airH": 0.932,
-      "draft": 0,
-      "deckY": 0,
-      "bounds": [
-        -1.8,
-        0,
-        -0.55,
-        1.8,
-        0.932,
-        0.55
-      ],
-      "tris": 2512,
-      "fixtures": [],
-      "seats": [],
-      "surfaces": [
-        {
-          "surface": 0,
-          "tris": 1052,
-          "fam": "wood",
-          "lib": "wood.carved",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 1,
-          "tris": 588,
-          "fam": "food",
-          "lib": "food.crust",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
           "surface": 2,
-          "tris": 160,
-          "fam": "bone",
-          "lib": "bone.skull",
+          "tris": 12,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
           "texDir": "kits/catalog/tex",
           "genTex": null,
           "glass": false,
-          "emissive": false,
+          "emissive": true,
           "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 3,
-          "tris": 664,
-          "fam": "bronze",
-          "lib": "metal.metal008",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 4,
-          "tris": 48,
-          "fam": "terracotta",
-          "lib": "ceramic.terracotta",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
+          "nonStructural": true
         }
       ]
     },
@@ -80795,6 +83944,401 @@
         }
       ]
     },
+    "vrivolci_trade_stall#0": {
+      "node": "vrivolci_trade_stall__v0",
+      "key": "vrivolci_trade_stall",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.22,
+      "d": 2.79,
+      "h": 1.6,
+      "airH": 1.6,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.11,
+        0,
+        -1.395,
+        1.11,
+        1.6,
+        1.395
+      ],
+      "tris": 720,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 352,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 160,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 184,
+          "fam": "plant",
+          "lib": "leaf.understorey",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 24,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vrivolci_works_hull_stocks#0": {
+      "node": "vrivolci_works_hull_stocks__v0",
+      "key": "vrivolci_works_hull_stocks",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 3.464,
+      "d": 1.559,
+      "h": 1.443,
+      "airH": 1.443,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.732,
+        0,
+        -0.78,
+        1.732,
+        1.443,
+        0.78
+      ],
+      "tris": 788,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 764,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 24,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vrivolci_hero_four_arm_forge#0": {
+      "node": "vrivolci_hero_four_arm_forge__v0",
+      "key": "vrivolci_hero_four_arm_forge",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.18,
+      "d": 0.96,
+      "h": 1.26,
+      "airH": 1.26,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.09,
+        0,
+        -0.48,
+        1.09,
+        1.26,
+        0.48
+      ],
+      "tris": 720,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 160,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 364,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 108,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "chaosStone",
+          "lib": "rock.basalt.vesicular",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vrivolci_hero_excision_table#0": {
+      "node": "vrivolci_hero_excision_table__v0",
+      "key": "vrivolci_hero_excision_table",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 2.3,
+      "d": 1.02,
+      "h": 1.38,
+      "airH": 1.38,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.15,
+        0,
+        -0.51,
+        1.15,
+        1.38,
+        0.51
+      ],
+      "tris": 1108,
+      "fixtures": [
+        {
+          "pos": [
+            0.72,
+            1.28,
+            -0.08
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 5.5,
+          "amp": 0.65
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 220,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 556,
+          "fam": "linen",
+          "lib": "cloth.fabric045",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 264,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 24,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "vrivolci_trade_kiln#0": {
+      "node": "vrivolci_trade_kiln__v0",
+      "key": "vrivolci_trade_kiln",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.36,
+      "d": 1.36,
+      "h": 2,
+      "airH": 2,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.68,
+        0,
+        -0.68,
+        0.68,
+        2,
+        0.68
+      ],
+      "tris": 480,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.4,
+            0.73
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 5,
+          "amp": 0.7
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 424,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 12,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
     "xanadu_court_bath_pool#0": {
       "node": "xanadu_court_bath_pool__v0",
       "key": "xanadu_court_bath_pool",
@@ -80861,6 +84405,115 @@
           "lib": "metal.gold",
           "texDir": "kits/catalog/tex",
           "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "xanadu_trade_glyptodont_stall#0": {
+      "node": "xanadu_trade_glyptodont_stall__v0",
+      "key": "xanadu_trade_glyptodont_stall",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 3.3,
+      "d": 3.981,
+      "h": 2.1,
+      "airH": 2.1,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.65,
+        0,
+        -1.991,
+        1.65,
+        2.1,
+        1.99
+      ],
+      "tris": 3250,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 472,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1476,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 760,
+          "fam": "thatch",
+          "lib": "roof.thatch",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 64,
+          "fam": "water",
+          "lib": "ice.glacier.verdigris",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 260,
+          "fam": "metal",
+          "lib": "metal.iron.pitted",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 216,
+          "fam": "brass",
+          "lib": "metal.brass.braid",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": null,
+          "genTex": "cat_xanadu_trade_glyptodont_stall_6.png",
           "glass": false,
           "emissive": false,
           "foam": false,
@@ -81056,115 +84709,6 @@
           "lib": "cloth.silk",
           "texDir": "kits/catalog/tex",
           "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        }
-      ]
-    },
-    "xanadu_court_great_wheel#0": {
-      "node": "xanadu_court_great_wheel__v0",
-      "key": "xanadu_court_great_wheel",
-      "v": 0,
-      "variantName": "Standard",
-      "w": 2.76,
-      "d": 2.76,
-      "h": 5.37,
-      "airH": 5.37,
-      "draft": 0,
-      "deckY": 0,
-      "bounds": [
-        -1.38,
-        0,
-        -1.38,
-        1.38,
-        5.37,
-        1.38
-      ],
-      "tris": 9320,
-      "fixtures": [],
-      "seats": [],
-      "surfaces": [
-        {
-          "surface": 0,
-          "tris": 64,
-          "fam": "stone",
-          "lib": "rock.rock_face",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 1,
-          "tris": 856,
-          "fam": "bronze",
-          "lib": "metal.metal008",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 2,
-          "tris": 5956,
-          "fam": "gold",
-          "lib": "metal.gold",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 3,
-          "tris": 1300,
-          "fam": "lacquer",
-          "lib": "wood.lacquer",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 4,
-          "tris": 1080,
-          "fam": "jade",
-          "lib": "stone.amazonite",
-          "texDir": "kits/catalog/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 5,
-          "tris": 32,
-          "fam": "cloth",
-          "lib": "cloth.silk",
-          "texDir": null,
-          "genTex": "cat_xanadu_court_great_wheel_5.png",
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 6,
-          "tris": 32,
-          "fam": "cloth",
-          "lib": "cloth.silk",
-          "texDir": null,
-          "genTex": "cat_xanadu_court_great_wheel_6.png",
           "glass": false,
           "emissive": false,
           "foam": false,

@@ -4,7 +4,8 @@
   "keepwell": "keepwell.html"
  },
  "interiors": [
-  "kit"
+  "kit",
+  "keepwell"
  ],
  "core": {
   "kit": [
@@ -36,7 +37,8 @@
   "40-core-hall-spec.js",
   "50-core-hall-town.js",
   "60-core-hall-chapter.js",
-  "70-core-hall-chapter-plan.js"
+  "70-core-hall-chapter-plan.js",
+  "94h-vnh-hall-furnish.js"
  ],
  "external": [
   "core/modhouse/10-core-modhouse.js",
@@ -51,6 +53,11 @@
   "core/biome/44-core-stage.js"
  ],
  "pack": "talia",
+ "targetFurniture": {
+  "keepwell": [
+   "oidong"
+  ]
+ },
  "furniture": [
   "iziz",
   "talia",
@@ -66,7 +73,8 @@
  "targetExternal": {
   "keepwell": [
    "kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js",
-   "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js"
+   "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js",
+   "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js"
   ]
  }
 }
