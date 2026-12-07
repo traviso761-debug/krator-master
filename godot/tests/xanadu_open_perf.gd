@@ -153,7 +153,8 @@ func _process(_dt: float) -> bool:
 		settle_frames += 1
 		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
-			print("  settled in %d ms %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life())])
+			var st0: Array = stops[job / hours.size()]
+			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
 		return false
 	wait += 1
 	if wait <= WARM:

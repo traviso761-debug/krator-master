@@ -213,6 +213,8 @@ func _setup_world() -> void:
 		return
 	region.call("build", terrain_root, water_root)
 	ground_look(region.get("mat_ground"), region.get("meta"))
+	if _cli_ground_debug > 0:
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
 	if drawn:
 		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
 		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
@@ -223,6 +225,15 @@ func _setup_world() -> void:
 		mg.set_shader_parameter("meadow_var", 1.0)          # the meadow's green in patches from afar (es_ground.gdshader)
 		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
 		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
+		# Abora's flanks: grass, scrub and scattered trees (01-FLORA-AIR-PLAN.md P2), not the valley walls' woods. Its rim stands
+		# some 1,070 m under the tree line: it has none of its own
+		var ab: Dictionary = (region.get("idx") as Dictionary).get("abora", {})
+		if not ab.is_empty():
+			var ac: Vector2 = region.call("sphere_to_scene", float((ab["centre"] as Array)[0]), float((ab["centre"] as Array)[1]))
+			mg.set_shader_parameter("forest_thin", Vector3(ac.x, ac.y, 2400.0))
+		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
+		if OS.get_cmdline_user_args().has("--no-far-forest"):
+			mg.set_shader_parameter("forest_far", 0.0)
 	_load_towns()
 	if drawn:
 		_build_trails()
@@ -441,6 +452,9 @@ func height_at(x: float, z: float) -> float:
 
 
 ## the floating origin: the eye 4 km from zero brings the origin to it; everything in the local frame moves by the delta
+var _noise_o := Vector2(INF, INF)
+
+
 func _rebase_locals() -> void:
 	var eye: Vector3 = cam.global_position
 	var delta: Vector3 = region.call("maybe_rebase", eye)
@@ -495,6 +509,28 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
 	mat.set_shader_parameter("desert_variety", 0.2)
+	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
+	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
+	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the
+	# lapse rate, about 2,640 m above sea level at Erehwon. The drawn bake's climate grid is not used: many of its cells hold no
+	# data (they read -40 C) and the rest do not follow the height (xs01 treeline probe, 2026-12-07)
+	mat.set_shader_parameter("tree_line", tree_line_m(meta))
+	mat.set_shader_parameter("forest_far", 1.0)
+	mat.set_shader_parameter("forest_low", Vector2(float(meta.get("datum_m", -512.0)), float(meta.get("datum_m", -512.0)) + 42.0))
+
+
+const TREE_LINE_C := 6.4
+
+
+## the tree line in metres above sea level: where the site's mean temperature (the scale model's tm at the station's datum:
+## Erehwon 26.9 C, its coldest month 19 C, so its season is the year), cooling by the model's lapse rate, reaches TREE_LINE_C.
+## 99999 (no line) without a climate
+static func tree_line_m(meta: Dictionary) -> float:
+	var clim: Dictionary = meta.get("climate", {})
+	if clim.is_empty() or not clim.has("tm"):
+		return 99999.0
+	var lapse := float(clim.get("lapse_c_per_km", 6.5)) / 1000.0
+	return float(meta.get("datum_m", -512.0)) + (float(clim["tm"]) - TREE_LINE_C) / lapse
 
 
 func _process(dt: float) -> void:
@@ -503,6 +539,11 @@ func _process(dt: float) -> void:
 		return
 	var u0 := Time.get_ticks_usec()
 	_rebase_locals()
+	# the ground's noise fields keyed to the scene frame (es_ground.gdshader noise_off): set when the origin has moved
+	var org: Vector2 = region.get("origin")
+	if org != _noise_o:
+		_noise_o = org
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
 	var u1 := Time.get_ticks_usec()
 	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	var last: Dictionary = metrics.get_or_add("last_us", {})

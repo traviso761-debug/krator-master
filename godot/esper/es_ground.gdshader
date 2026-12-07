@@ -69,6 +69,17 @@ uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
 uniform vec2 green_rain = vec2(1000.0, 2400.0);
 uniform float green_k = 0.75;
 uniform float meadow_var = 0.0;   // 0 off (every scene but the Xanadu sphere's); 1 the green in soft patches and flower drifts
+// THE FAR FOREST (the Xanadu sphere's; 0 off, every other scene): past the tree lattice's reach the woods as the ground's own
+// canopy, up to the tree line and thinning through a ragged band under it (the climate pass)
+uniform float forest_far = 0.0;
+uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
+uniform float tree_line_soft = 160.0;            // the krummholz band under it
+uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
+uniform vec2 forest_low = vec2(-512.0, -470.0);  // the parkland on the lake's flats: none at .x, the woods' full share by .y
+uniform vec3 forest_thin = vec3(0.0, 0.0, -1.0); // x, z (scene frame), radius: a ground of scattered trees (Abora's flanks)
+// the scene frame's offset from the local one (the floating origin: xanadu_open.gd sets it on a rebase), so the noise fields
+// keyed on it stay put when the origin moves
+uniform vec2 noise_off = vec2(0.0);
 // the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
 uniform float rock_triplanar = 0.0;
 // the rock of the land past the baked rings (the climate pass; it carries no rock of its own there): the megabreccia's five
@@ -189,6 +200,8 @@ void fragment() {
 	nr = mix(nr, n_rock, rocky);
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
 	float snow = 0.0;
+	float forest_k = 0.0;
+	vec3 forest_dbg = vec3(0.0);   // debug_mode 10: the far forest's share, under the line, the fade
 	if (climate_on > 0.5) {
 		float rain = site_rain;
 		float temp = site_temp - lapse * (v_w.y - site_h);
@@ -259,6 +272,45 @@ void fragment() {
 		}
 		alb = mix(alb, gm * (0.6 + lum * 2.0), green * green_k);
 		alb *= mlit;
+		if (forest_far > 0.001) {
+			// THE FAR FOREST (01-FLORA-AIR-PLAN.md P4): woods with meadow clearings, fuller on the valley walls than on the flats,
+			// none on rock, scree or the wet channels (COLOR.b is the ring's coarseness, not a mask: it held the forest off every far ring); a ragged tree line by the climate, the trees thinning in a band
+			// under it. Its fields are keyed to the scene frame (noise_off) so they hold still through a rebase
+			vec2 q = v_w.xz + noise_off;
+			float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
+			float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
+			float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
+			float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * smoothstep(forest_low.x, forest_low.y, v_w.y);
+			dens *= 1.0 - 0.55 * krumm;
+			if (forest_thin.z > 0.0) {
+				dens *= mix(0.22, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
+			}
+			float gv = vn(q * 0.0031 + vec2(19.0, 3.0)) * 0.5 + vn(q * 0.0123 + vec2(7.0, 41.0)) * 0.32 + vn(q * 0.047 + vec2(2.0, 17.0)) * 0.18;
+			// a soft, ragged woods edge (a hard one drew camouflage blobs on the 2026-12-07 shots)
+			float fm = smoothstep(1.0 - dens - 0.17, 1.0 - dens + 0.13, gv);
+			fm *= below * (1.0 - rocky) * (1.0 - steep * 0.55) * (1.0 - smoothstep(0.25, 0.6, clamp(v_c.r, 0.0, 1.0)));
+			fm *= smoothstep(forest_fade.x, forest_fade.y, eye_d0) * forest_far;
+			forest_dbg = vec3(fm, below, smoothstep(forest_fade.x, forest_fade.y, eye_d0) * (1.0 - rocky));
+			if (fm > 0.001) {
+				// the crowns: a 9 m and a 3 m field, lit tops and dark gaps, faded to their mean where a pixel spans a crown
+				vec2 cq = q * 0.11;
+				float aa = 1.0 - smoothstep(0.35, 1.2, length(fwidth(cq)));
+				float cr = smoothstep(0.22, 0.78, vn(cq) * 0.65 + vn(q * 0.37 + vec2(3.0, 9.0)) * 0.35);
+				cr = mix(0.5, cr, aa);
+				// the stands: deep blue-green, mid green, olive, and the dark conifers near the line
+				float st = vn(q * 0.0058 + vec2(29.0, 11.0));
+				vec3 fc = mix(vec3(0.020, 0.050, 0.032), vec3(0.042, 0.088, 0.030), smoothstep(0.2, 0.6, st));
+				fc = mix(fc, vec3(0.074, 0.094, 0.028), smoothstep(0.62, 0.9, st) * 0.8);
+				fc = mix(fc, vec3(0.017, 0.038, 0.030), krumm * 0.85);
+				// the sphere's blossoming crowns: a few in pink and in amber, a 12 m cell each
+				vec2 bc = floor(q / 12.0);
+				float bl = hsh(bc + vec2(311.0, 7.0));
+				vec3 bloom = hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.20, 0.075, 0.085) : vec3(0.20, 0.090, 0.020);
+				fc = mix(fc, bloom, step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
+				alb = mix(alb, fc * mix(0.58, 1.18, cr), fm);
+				forest_k = fm;
+			}
+		}
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
@@ -348,8 +400,8 @@ void fragment() {
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0);
-	SPECULAR = 0.35;
+	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
+	SPECULAR = mix(0.35, 0.15, forest_k);
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }
@@ -358,5 +410,6 @@ void fragment() {
 	if (debug_mode == 5) { ALBEDO = nw * 0.5 + 0.5; }
 	if (debug_mode == 6) { ALBEDO = vec3(macro); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 8) { ALBEDO = vec3(0.8); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 10) { ALBEDO = forest_dbg; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 7) { ALBEDO = vec3(fract(v_w.xz * macro_scale * 3.7), 0.0); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 }
