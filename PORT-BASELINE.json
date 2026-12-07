@@ -2037,8 +2037,8 @@
    "sha256": "36ec450045ef043c790b8d27d6e8c040459b6a2dd3aceb89dd7ae37cc987a037"
   },
   "openworld/oidong-highrift/dist/oidong-highrift.html": {
-   "bytes": 15359369,
-   "sha256": "7f68f5dd704a210e8a72b2c9f021697d119e65250746e9d3067f2b6b9985e0cc"
+   "bytes": 15359335,
+   "sha256": "aaae511846e0ed74b07af61829cd137672e6e396622b26c0ff1aa5ec52a30ff1"
   },
   "openworld/pinnacle/dist/pinnacle.html": {
    "bytes": 9084331,
@@ -2249,8 +2249,8 @@
    "sha256": "861911a210061452f366958269c827fa149bb11be04bb6f24c555d9e6b7a1857"
   },
   "settlements/longsong/dist/longsong.html": {
-   "bytes": 10968743,
-   "sha256": "c1a58c833875010b9c58ce8bc22450aaee40de35de0fa2933378ae4856b2388a"
+   "bytes": 10968709,
+   "sha256": "07f66615965dc310e7d514448861031753857bae9df426fb94b1f404e617609d"
   },
   "settlements/marches/dist/marches.html": {
    "bytes": 10872421,

@@ -359,7 +359,9 @@ def set_rooms(key, item):
         n = max(2, int(-(-(b[2] - a[2]) // TREAD)))
         t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
         for i in range(n):
-            c = (i + 0.5) / n
+            # each tread 1 cm deeper than its run (no gap between them), pushed 3.5 cm up the flight so the first starts
+            # 3 cm past the foot: a tread reaching to the foot lifts the floor there by a riser (Godot's walk test, 2026-12-07)
+            c = (i + 0.5) / n + 0.035 / L
             top = a[2] + (b[2] - a[2]) * (i + 1) / n
             treads.append({'u': r3(a[0] + t[0] * L * c), 'v': r3(a[1] + t[1] * L * c), 'y': r3(top), 'ry': r3(math.atan2(t[0], t[1])),
                            'w': r3(s['w']), 'h': r3(top - a[2] + 0.02), 'd': r3(L / n + 0.01)})
