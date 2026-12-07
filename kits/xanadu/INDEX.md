@@ -4,7 +4,7 @@
 
 Docs: `KNOWN_ISSUES.md`, `PLAN-MODULAR-HOUSES.md`, `PLAN-MODULAR-TEMPLES.md`, `PLAN-SCRAP.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/xanadu-temples.html`, `dist/xanadu.html`
+Built output (never open it; edit `src/` and rebuild): `dist/xanadu-halls.html`, `dist/xanadu-temples.html`, `dist/xanadu.html`
 
 Build: `cd kits/xanadu && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -69,5 +69,6 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
+| `halls` | `89z-rows.js`, `91v-xahalls-views.js` | 4 |
 | `sheet` | `88y-xasheet-matlib.js`, `89z-rows.js`, `91t-xasheet-tags.js`, `91u-xasheet-ruins.js`, `91v-xasheet-views.js` | 8 |
 | `temples` | `89z-rows.js`, `91v-xatemples-views.js`, `94t-xatemples-furnish.js` | 8 |

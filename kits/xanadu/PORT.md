@@ -73,9 +73,14 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `extra/88x-xt-temple-parts.js` | 17.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XT_DRAW: the temples' crowns, fronts, flankers and windows on the kit's helpers |
 | `extra/88xb-xt-temples.js` | 20.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtDraw: a temple record's masses, roofs and approach; the defs xa_temple_chapel, xa_temple_town |
 | `extra/88xc-xt-temple-hall-draw.js` | 24.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtHall: a hall drawn from its layout; the def xa_temple_hall; the catalog's pieces handed to XT_FURN |
+| `extra/88za-xh-hall-record.js` | 16.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL: guild halls and mercenary halls, a core/hall programme set out as ranges round a yard, on core/modhouse; no three.js, no DOM |
+| `extra/88zb-xh-hall-layout.js` | 9.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL.layout, lights: every counted thing set down in its room, a lamp in every room; no three.js, no DOM |
+| `extra/88zc-xh-hall-draw.js` | 15.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xhDraw: a hall's ranges, gate, gallery and cuts; the defs xa_hall_* |
 | `targets/temples/89z-rows.js` | 2.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the temples page's rows (SHEET): a row an Order, a column a seed |
 | `targets/temples/91v-xatemples-views.js` | 2.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the temples page's camera views |
 | `targets/temples/94t-xatemples-furnish.js` | 2.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls' furnishing pass: KratorFurniture builds XT_FURN, core/tags records them, the gloss set |
+| `targets/halls/89z-rows.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the mercenaries of the Two Horns, the bourse |
+| `targets/halls/91v-xahalls-views.js` | 1.4 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the halls page's camera views |
 | `targets/sheet/88y-xasheet-matlib.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-xasheet-tags.js` | 2.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |

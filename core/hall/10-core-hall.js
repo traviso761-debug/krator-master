@@ -32,12 +32,13 @@
  /* ---- standards: square metres and kilograms a head. Proposed; one place to change them */
  const STD={seat:1.1,          // a member on a bench, with the aisle
   warden:2.2,                  // a seat at the wardens' table
-  bunk:1.9,                    // a sleeper in a double bunk (a single bed 3.2)
-  bed:3.2,
+  bunk:2.4,                    // a sleeper in a double bunk, with the aisle (a single bed 4)
+  bed:4,
   mess:1.2,                    // a seat at a mess table
   rack:.5,                     // one soldier's loadout on a rack
   drill:4, drillMounted:8,     // a soldier drawn up in close order; mounted
-  stall:9,                     // a mount's stall with its share of the aisle
+  stall:13,                    // a mount's stall with its share of the aisle
+  bench:3.6,                   // a workbench and the room to stand at it (kits/xanadu's layout, 88zb, set these by fitting them)
   ration_kg:1.0,               // dry rations a soldier a day
   rationDays:30,               // what the store holds
   payDays:14,                  // the chest holds the pay the scope lets run unpaid (MERCENARIES-SCOPE.md 4.5: "> 14 sim days")
@@ -56,19 +57,19 @@
  const TRADES={
   goldsmiths:T('Goldsmiths','owner',{apprentices:.5,cart:1.6,cultures:['xanadu','qiblai'],
    own:[['assay','the assay office','the mark struck in public at its window',(m)=>12+m*.1,m=>({scales:2+ceil(m/40)})],
-    ['workshop','the workshop','benches at the north light',m=>m*.5*2.4,m=>({benches:ceil(m*.5)})]],
+    ['workshop','the workshop','benches at the north light',m=>6+m*.5*STD.bench,m=>({benches:ceil(m*.5)})]],
    yard:['the court','a walled court, no cart gate wider than a handcart',20,.3],show:['the assay window on the street',1],strong:3}),
   alchemists:T('Alchemists','owner',{cultures:['xanadu','highlands-republican'],
    own:[['stillhouse','the still house','apart across the blast yard: its roof light, its wall toward the hall blank',m=>30+m*.6,m=>({stills:2+ceil(m/12)}),STD.apart],
-    ['dispensary','the dispensary','jars and the weighing desk',m=>10+m*.2,m=>({shelves:6+ceil(m/5)})]],
+    ['dispensary','the dispensary','jars and the weighing desk',m=>14+m*.3,m=>({shelves:6+ceil(m/5)})]],
    yard:['the blast yard','an earth traverse between the still house and everything else',60,.8],show:['the traverse',1]}),
   masons:T('Masons','owner',{cart:2.6,cultures:['xanadu','qiblai'],
    own:[['tracing','the tracing floor','a plaster floor the size of the largest arch they set out',(m,k)=>k==='great'?140:k==='hall'?70:30,()=>({floors:1})],
-    ['lodge','the banker shed','the banker masons\' benches',m=>m*.4*4,m=>({bankers:ceil(m*.4)})]],
+    ['lodge','the banker shed','the banker masons\' benches',m=>8+m*.4*5,m=>({bankers:ceil(m*.4)})]],
    yard:['the stone yard','worked stone, a crane, the cart gate',90,1.6],show:['one of every moulding the lodge cuts, in a row',12]}),
   farmers:T('Farmers','owner',{cart:2.6,cultures:['xanadu','iziz','highlands-republican'],
    own:[['weigh','the weigh house','the public scale',m=>14+m*.1,()=>({scales:1})],
-    ['seed','the seed store','sacks on racks, off the ground',m=>12+m*.5,m=>({kg:ri(m*400)})]],
+    ['seed','the seed store','sacks on racks, off the ground',m=>12+m*1.7,m=>({kg:ri(m*400)})]],
    yard:['the wagon yard','carts at harvest',80,1.2],show:['the public scale under its canopy on the market side',1]}),
   miners:T('Miners','owner',{cultures:['xanadu'],
    own:[['lamps','the lamp room','a lamp and a check a man below ground',m=>8+m*.3,m=>({lamps:m*6})],
@@ -76,7 +77,7 @@
    yard:['the ore yard','sorted heaps by grade',70,1.4],show:['the wall of tallies: a brass check a man below ground',0]}),
   spicers:T('Spicers','owner',{cart:1.6,cultures:['xanadu','qiblai'],
    own:[['samples','the sample hall','drawers floor to ceiling',m=>16+m*.35,m=>({drawers:m*12})],
-    ['bonded','the bonded store','sealed bales and jars',m=>18+m*.6,m=>({kg:ri(m*250)})]],
+    ['bonded','the bonded store','sealed bales and jars',m=>18+m*1.1,m=>({kg:ri(m*250)})]],
    yard:['the unloading court','',36,.6],show:['the drawers: one a spice the town grows or imports',0],strong:2}),
   smiths:T('Smiths','owner',{cultures:['highlands-republican'],
    own:[['forge','the forge court','hearths under no timber floor',m=>m*.5*9,m=>({hearths:ceil(m*.5)})]],
@@ -86,8 +87,8 @@
     ['bay','the walker bay','a mech on its gantry',()=>110,()=>({walkers:1})]],
    yard:['the proving yard','',160,1.5],show:['the walker on the gantry',1]}),
   salvagers:T('Salvagers','owner',{cultures:['iziz','highlands-republican','pylon'],reuse:'an Ancient laboratory ("the Reliquary")',
-   own:[['sorting','the sorting floor','benches by kind of find',m=>20+m*.8,m=>({benches:ceil(m*.5)})],
-    ['sealed','the sealed store','what is not yet understood',m=>16+m*.3,m=>({kg:ri(m*120)}),6]],
+   own:[['sorting','the sorting floor','benches by kind of find',m=>20+m*.5*STD.bench,m=>({benches:ceil(m*.5)})],
+    ['sealed','the sealed store','what is not yet understood',m=>16+m*.55,m=>({kg:ri(m*120)}),6]],
    yard:['the yard of finds','',70,1.2],show:['the Ancient shell itself',1]}),
   beasthunters:T('Beast Hunters','owner',{cultures:['iziz'],
    own:[['trophy','the trophy hall','heads and hides down both walls',m=>30+m*.8,m=>({trophies:12+m})],
@@ -97,14 +98,14 @@
    own:[['observatory','the observatory','on the roof',()=>40,()=>({telescopes:1})],['orrery','the orrery room','',()=>36,()=>({orreries:1})]],
    yard:['the instrument court','',30,.3],show:['the orrery, turning',1]}),
   rocketeers:T('Rocketeers','kit',{cultures:['highlands-republican'],
-   own:[['filling','the filling house','apart, behind a traverse',m=>24+m*.4,m=>({benches:ceil(m*.3)}),STD.apart]],
+   own:[['filling','the filling house','apart, behind a traverse',m=>24+m*.3*STD.bench,m=>({benches:ceil(m*.3)}),STD.apart]],
    yard:['the proving butt','a range to an earth butt',200,1.5],show:['the butt, scorched',1]}),
   mechanics:T('Mechanics','kit',{cultures:['highlands-republican'],
-   own:[['engine','the engine shop','lathes off one shaft',m=>m*.5*8,m=>({lathes:ceil(m*.5)})]],yard:['the yard','',50,1],show:['the shop\'s line shaft, turning',1]}),
+   own:[['engine','the engine shop','lathes off one shaft',m=>10+m*.5*8,m=>({lathes:ceil(m*.5)})]],yard:['the yard','',50,1],show:['the shop\'s line shaft, turning',1]}),
   navigators:T('Navigators','kit',{cart:1.6,cultures:['marr','hykkousoi'],
    own:[['charts','the chart room','flat drawers, the copying table',m=>18+m*.4,m=>({charts:m*20})]],yard:['the signal court','the mast',40,.4],show:['the signal mast',1]}),
   pearlmongers:T('Pearlmongers','kit',{cart:1.6,cultures:['hykkousoi'],
-   own:[['sorting','the sorting tables','under the north light',m=>14+m*.5,m=>({tables:ceil(m*.4)})]],yard:['the diver\'s court','the bell on its frame',40,.4],show:['the diver\'s bell',1],strong:2})
+   own:[['sorting','the sorting tables','under the north light',m=>14+m*.4*STD.bench,m=>({tables:ceil(m*.4)})]],yard:['the diver\'s court','the bell on its frame',40,.4],show:['the diver\'s bell',1],strong:2})
  };
 
  function room(id,name,use,area,holds,o){return Object.assign({id,name,use:use||'',area:r1(area),holds:holds||{}},o||{});}
@@ -115,7 +116,7 @@
   R.push(room('hall','the members\' hall','benches down both walls facing, the wardens\' table across the head, the banner, the chest of three locks',m*STD.seat+14,{seats:m,members:m}));
   if(wardens)R.push(room('wardens','the wardens\' room','the table, the seal press, the books of marks',6+wardens*STD.warden,{seats:wardens,wardens}));
   R.push(room('counting','the counting room','the counter and its grille, the scales',rank==='lodge'?6:10+m*.06,{counters:rank==='great'?2:1}));
-  R.push(room('strongroom','the strongroom','behind the counting room: strongboxes on stone shelves',3+boxes*1.2,{strongboxes:boxes,kg:boxes*STD.strongbox_kg}));
+  R.push(room('strongroom','the strongroom','behind the counting room: strongboxes two high on stone shelves',8+boxes*.8,{strongboxes:boxes,kg:boxes*STD.strongbox_kg}));
   if(app)R.push(room('loft','the apprentices\' loft','double bunks, a chest a sleeper',app*STD.bunk,{beds:ceil(app/2)*2,sleepers:app}));
   if(rank!=='lodge')R.push(room('porter','the porter\'s lodge','at the gate',9,{porters:1}));
   for(const w of Tr.own)R.push(room(w[0],w[1],w[2],w[3](m,rank),w[4](m,rank),Object.assign({own:true},w[5]?{apart:w[5]}:{})));
@@ -134,35 +135,35 @@
  const M=(code,name,unit,o)=>Object.assign({code,name,unit,src:'owner',scale:1,ration:1,mounted:0,powder:false,chartered:false,widest:2.6,no:[]},o);
  const TRADITIONS={
   'MC-01':M('MC-01','the Iron Republic\'s Frikompanier',[60,120],{powder:true,chartered:true,no:['slavepens'],seats:['Roketstad','Glaive','Cascade'],
-   own:[['wains','the rocket wain shed','a wain forty men',n=>ceil(n/40)*36,n=>({wains:ceil(n/40)})],['clockwork','the clockwork shop','',()=>30,()=>({benches:4})],['bond','the Guild bond office','',()=>14,()=>({desks:2})]],
+   own:[['wains','the rocket wain shed','a wain forty men',n=>ceil(n/40)*44,n=>({wains:ceil(n/40)})],['clockwork','the clockwork shop','',()=>30,()=>({benches:4})],['bond','the Guild bond office','',()=>14,()=>({desks:2})]],
    show:['the bond: a brass plate a contract kept',0]}),
   'MC-02':M('MC-02','the Watch and the Crater free companies',[40,100],{powder:true,chartered:true,widest:4.5,seats:['Iziz','Talia','Dilihan','Strongbow'],reuse:'an Ancient police station ("the Watch")',
-   own:[['sappers','the sappers\' store','picks, gabions, powder hose',n=>12+n*.15,n=>({kits:ceil(n/8)})],['cells','the lock-up','the station\'s own cells, kept',()=>24,()=>({cells:4})]],
+   own:[['sappers','the sappers\' store','picks, gabions, powder hose',n=>12+n*.15,n=>({kits:ceil(n/8)})],['cells','the lock-up','the station\'s own cells, kept',()=>40,()=>({cells:4})]],
    walker:true,show:['the Ancient station itself: its cells kept as the company\'s lock-up',1]}),
   'MC-03':M('MC-03','the Yuni and oasis rifle-banners',[30,70],{powder:true,no:['spirits'],seats:['Yuni','Verge','Mungo','Qiblai'],
-   own:[['range','the long gallery','a covered range the length of the lot',n=>60*ceil(n/10)*1.5,n=>({lanes:ceil(n/10)})],['water','the water train\'s yard','camels and their skins',n=>ceil(n/5)*STD.stall,n=>({mounts:ceil(n/5)})],
+   own:[['range','the long gallery','a covered range the length of the lot',n=>60*ceil(n/10)*1.5,n=>({lanes:ceil(n/10)})],['water','the water train\'s yard','camels and their skins',n=>ceil(n/5)*STD.stall+10,n=>({mounts:ceil(n/5)})],
     ['tea','the tea room','tea and coffee, no spirits',n=>10+n*.3,n=>({seats:ceil(n/3)})]],show:['the range',1]}),
   'MC-04':M('MC-04','the Talovolci cloud-giant Gaesatai',[25,50],{scale:1.42,ration:1.85,chartered:true,seats:['Daridel','Spirladunon','Porta Marr','Torus'],
    own:[['timber','the pioneers\' timber yard','baulks and the sawpit',n=>60+n*2,n=>({baulks:n*4})]],show:['a doorway a human reads as a gate',1]}),
   'MC-05':M('MC-05','the Vrivolci free-giant oath-bands',[15,30],{scale:2,ration:2.2,chartered:true,no:['slavepens'],seats:['Tallwalls','Shumar','Roketstad','Ys'],
    own:[['oath','the oath stone\'s court','where a band swears, and where the freed are brought',n=>40+n*2,()=>({stones:1})]],show:['the oath stone',1]}),
   'MC-06':M('MC-06','the Ardent free-clan silk-guards',[35,80],{mounted:1,powder:true,widest:2.4,seats:['Ardent','Silkhead','Jimjam'],
-   own:[['guns','the gun park','cast-bronze field guns and their limbers',n=>4*20,()=>({guns:4})],['stables','the stables','a mount a rider, the mules',n=>(n+8)*STD.stall,n=>({mounts:n+8})],
+   own:[['guns','the gun park','cast-bronze field guns and their limbers',n=>4*26,()=>({guns:4})],['stables','the stables','a mount a rider, the mules',n=>(n+8)*STD.stall,n=>({mounts:n+8})],
     ['cooperage','the cooperage','bronze-hooped casks',()=>28,()=>({benches:2})]],show:['the muster bell; the inverted disc in its locked case',1]}),
   'MC-07':M('MC-07','the Beast Riders\' sky-lances and raptor bands',[20,45],{mounted:1,seats:['Girder','Kautoa','Pinnacle Rock','Port Tobin'],
-   own:[['raptors','the raptor stables','a stall a mount',n=>n*STD.stall*1.3,n=>({mounts:n})],['roost','the flyers\' roost','on the roof: only where the air carries them',n=>ceil(n/4)*30,n=>({flyers:ceil(n/4)}),0,'flyers']],
+   own:[['raptors','the raptor stables','a stall a mount',n=>n*STD.stall*1.3,n=>({mounts:n})],['roost','the flyers\' roost','on the roof: only where the air carries them',n=>ceil(n/4)*36,n=>({flyers:ceil(n/4)}),0,'flyers']],
    show:['the roost',1],flyPressure:1.35}),
   'MC-08':M('MC-08','the Scyvoi and Dasri outriders',[40,70],{mounted:1,seats:['Shade','Wahat al-Shamal','Petraia','Mantis'],camp:true,
    own:[['lines','the salamander or camel lines','picket lines under an awning',n=>n*STD.stall,n=>({mounts:n})]],show:['a hall that is mostly yard',1]}),
   'MC-09':M('MC-09','the Matok wreck-riders',[35,65],{mounted:1,seats:['Veladiga','Tilted Tower','Serai','Silkhead'],
    own:[['lines','the horse lines','under one long roof',n=>n*STD.stall,n=>({mounts:n})],['bows','the bow shop','horn, sinew, glue',()=>20,()=>({benches:3})]],show:['the ruin-breakers\' tools',1]}),
   'MC-10':M('MC-10','the corsair marines',[30,60],{powder:true,seats:['Port Mira','Zeijani','Ys','Port Goto'],quay:true,
-   own:[['quay','the quay and boat shed','one to three fast hulls',n=>ceil(n/25)*90,n=>({hulls:Math.min(3,ceil(n/25))})],['sails','the sail loft','',()=>50,()=>({tables:2})],['prize','the prize store','',n=>20+n*.5,n=>({kg:n*150})]],
+   own:[['quay','the quay and boat shed','one to three fast hulls',n=>ceil(n/25)*90,n=>({hulls:Math.min(3,ceil(n/25))})],['sails','the sail loft','',()=>50,()=>({tables:2})],['prize','the prize store','',n=>20+n*.7,n=>({kg:n*150})]],
    show:['the hall opens on the water',1]}),
   'MC-11':M('MC-11','the shaft pioneers and sump divers',[15,35],{seats:['Blakhed','Span','Jrrmiah'],
    own:[['ropes','the rope walk','a walk the length of the lot',()=>80,()=>({walks:1})],['winch','the winch tower','',()=>16,()=>({winches:1})],['pool','the diving pool','deep',()=>60,()=>({pools:1})]],show:['the pool',1]}),
   'MC-12':M('MC-12','the Yusar hazard riggers',[10,24],{seats:['Henge','Carcosa','Saltwhite Gate','Span'],
-   own:[['lock','the wash-down lock','nothing comes in unwashed',()=>24,()=>({locks:1})],['mules','the drone-mule bay','',n=>ceil(n/4)*12,n=>({mules:ceil(n/4)})]],show:['the lock',1]})
+   own:[['lock','the wash-down lock','nothing comes in unwashed',()=>24,()=>({locks:1})],['mules','the drone-mule bay','',n=>ceil(n/4)*9+8,n=>({mules:ceil(n/4)})]],show:['the lock',1]})
  };
  const BAD_ROOMS={slavepens:'a slave pen',spirits:'a spirits store'};
 
@@ -177,13 +178,13 @@
   const bunked=s===1;R.push(room('barracks','the barracks',bunked?'double bunks by section, the sergeants at the stair':'a bed a soldier, at their own scale',n*(bunked?STD.bunk:STD.bed)*s2,
    {beds:bunked?ceil(n/2)*2:n,sleepers:n},{door:r1(STD.door*s+.3),ceiling:r1(STD.ceiling*s)}));
   R.push(room('mess','the mess and kitchen','two sittings',ceil(n/2)*STD.mess*s2+18,{seats:ceil(n/2)}));
-  R.push(room('rations','the ration store','thirty days at the tradition\'s draw',6+n*.12*Tr.ration,{kg:ri(n*STD.rationDays*STD.ration_kg*Tr.ration),days:STD.rationDays}));
-  if(kind==='hall')R.push(room('infirmary','the infirmary','',ceil(n/15)*STD.bed*s2+6,{beds:ceil(n/15),sleepers:0}));
+  R.push(room('rations','the ration store','thirty days at the tradition\'s draw',8+n*.15*Tr.ration,{kg:ri(n*STD.rationDays*STD.ration_kg*Tr.ration),days:STD.rationDays}));
+  if(kind==='hall')R.push(room('infirmary','the infirmary','',ceil(n/15)*STD.bed*s2+10,{beds:ceil(n/15),sleepers:0}));
   for(const w of Tr.own){if(w[6]==='flyers'&&(o.atm==null||o.atm<Tr.flyPressure))continue;   /* the roost only where the air carries a flyer */
    R.push(room(w[0],w[1],w[2],w[3](n),w[4](n),Object.assign({own:true},w[5]?{apart:w[5]}:{})));}
   /* at most one light walker, and only a chartered company's seat (the scope's ruling 88) */
   if(Tr.walker&&kind==='hall')R.push(room('walkerbay','the walker bay','one light scout-walker on its gantry: the ceiling the scope sets',110,{walkers:1},{own:true}));
-  if(Tr.camp)R.push(room('tents','the camp court\'s tents','tents inside the walls (kits/tents)',ceil(n/6)*16,{tents:ceil(n/6)},{own:true}));
+  if(Tr.camp)R.push(room('tents','the camp court\'s tents','tents inside the walls (kits/tents)',ceil(n/6)*20+10,{tents:ceil(n/6)},{own:true}));
   const yard={name:'the muster yard',use:'a drill square, the standard\'s socket'+(Tr.mounted?', mounting blocks':''),area:r1(n*(Tr.mounted?STD.drillMounted:STD.drill)*s2),gate:r1(Math.max(Tr.widest,1.6*s)+1)};
   const frame=Tr.quay?'quay hall':Tr.camp?'camp court':kind==='lodge'?'street hall':Tr.reuse&&u(seed,'reuse')<.5?'reuse':'fort court';
   return finish({id:o.id||('company.'+Tr.code+'.'+kind+'#'+seed),kind:'company',rank:kind,tradition:Tr.code,name:Tr.name+': a '+(kind==='lodge'?'band lodge':'company hall'),culture:o.host||null,seed,

@@ -15,6 +15,7 @@ The damaged and ruined forts are watched by core/ruins (targets/sheet/91u-xashee
 The modular temples' page (build.py --temples; PLAN-MODULAR-TEMPLES.md) has its own invariants in place of the fort's:
 
     python3 verify.py dist/xanadu-temples.html --assert [--views "Crimson Order temples"] [--out shots]
+    python3 verify.py dist/xanadu-halls.html --assert [--views "Masons hall portrait"] [--out shots]
 
   temple-records  every temple on the page carries its record (G.userData.xtemple) and the record keeps every rule
                   (XTEMPLE.validate); the nine rows are there (no Order and the eight); with a negative: a crown's part in
@@ -59,8 +60,22 @@ TEMPLE_JS = r"""()=>{const R=[],Ts=[];if(typeof XTEMPLE==='undefined')return [{n
   R.push({name:'temple-plans',ok:!noPlan.length&&!noCrown.length,detail:'plans '+JSON.stringify(plans)+'; crowns '+JSON.stringify(crowns)+(noCrown.length?'; not drawn on this page: '+noCrown.join(', '):'')});}
  return R;}"""
 
+HALL_JS = r"""()=>{const R=[];if(typeof XHALL==='undefined'||typeof XH_SITES==='undefined')return [{name:'hall-records',ok:false,detail:'XHALL missing (extra/88za-xh-hall-record.js)'}];
+ const S=XH_SITES,kinds={},frames={},owners=new Set();
+ {const bad=[];for(const q of S){const v=XHALL.validate(q.H);if(v.length)bad.push(q.id+': '+v[0]);kinds[q.H.style.kind]=(kinds[q.H.style.kind]||0)+1;frames[q.H.frame.kind]=(frames[q.H.frame.kind]||0)+1;owners.add(q.H.style.owner);}
+  const neg=(()=>{const H=JSON.parse(JSON.stringify(S[0].H));H.frame.gate.w=1;return XHALL.validate(H).length>0;})();
+  R.push({name:'hall-records',ok:S.length>0&&!bad.length&&kinds.guild>0&&kinds.company>0&&kinds.bourse>0&&frames.hallyard>0&&frames.court>0&&neg,detail:bad.length?bad.slice(0,4).join(' | ')
+   :S.length+' halls of '+owners.size+' owners ('+JSON.stringify(kinds)+', '+JSON.stringify(frames)+'), every rule kept; the negative '+(neg?'catches a gate too narrow':'FAILED')});}
+ /* the layouts: every room of every hall takes what it is counted to hold, and has a lamp; every catalog piece a cut hands over was built */
+ {const bad=[];let things=0,want=0;for(const q of S){const f=XHALL.layoutFaults(q.H,q.layout).concat(XHALL.lightFaults(q.H,null,q.layout));if(f.length)bad.push(q.id+': '+f[0]);things+=q.layout.items.length;want+=q.pieces;}
+  const F=window._templeFurn||{},ok=!bad.length&&F.on&&!(F.missing||[]).length&&!(F.errors||[]).length&&F.pieces===want&&want>0;
+  R.push({name:'hall-layouts',ok,detail:bad.length?bad.slice(0,4).join(' | '):things+' things set down in '+S.length+' halls; '+F.pieces+' of '+want+' catalog pieces built in the cuts'+((F.missing||[]).length?'; not in the bundle: '+F.missing.join(', '):'')+((F.errors||[]).length?'; failed: '+F.errors.slice(0,3).join(' | '):'')});}
+ return R;}"""
+
 if __name__ == '__main__':
-    if any(os.path.basename(a).startswith('xanadu-temples') for a in sys.argv[1:]):
+    if any(os.path.basename(a).startswith('xanadu-halls') for a in sys.argv[1:]):
+        sheet_verify.run('xanadu', extra=HALL_JS)
+    elif any(os.path.basename(a).startswith('xanadu-temples') for a in sys.argv[1:]):
         sheet_verify.run('xanadu', extra=TEMPLE_JS)
     else:
         sheet_verify.run('xanadu', census=True, extra=FORT_JS)

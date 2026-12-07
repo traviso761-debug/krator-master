@@ -3,7 +3,8 @@
 The owner asked (2026-12-07), after the modular temples and Qiblai's grand chapels: "give me proposals for procedural guild
 and mercenary halls", and answered section 7's questions the same day ("1. one 2. xanadu 3. yes 5. reuse 6. yes": marked
 there; question 4 is open). **H0 is built** (2026-12-07): `core/hall` (`KHALL`), the programme as data with its rules, a
-test and twenty text plans (`core/hall/README.md`, `core/hall/PLANS-SAMPLE.md`). Nothing is drawn yet. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
+test and twenty text plans (`core/hall/README.md`, `core/hall/PLANS-SAMPLE.md`). **H1 and H2 are built** (2026-12-07, the owner:
+"do h1", "and h2"): section 8. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
 everything else is proposed. Section 6 has the questions whose answers change the design.
 
 ## 1. What both are, in one line
@@ -199,3 +200,34 @@ H0 is data and touches no built page.
    **[owner: "reuse"]**
 6. **The boards**: are the guild's board and the company's contract board where the player takes work? If so they want a
    place in the quest design before H4. **[owner: "yes"]**
+
+## 8. H1 and H2 as built (2026-12-07)
+
+One Xanadu spec draws any programme, so the guilds (H1) and the mercenaries (H2) are one piece of work.
+
+| File | What |
+|---|---|
+| `kits/xanadu/extra/88za-xh-hall-record.js` | `XHALL`, a spec on `core/modhouse` (`[G data]`): a programme set out as ranges round a yard, a room a rectangle on a storey. Two frames: `hallyard` (a lodge, a town guild's hall, a band's lodge) and `court` (a great hall, a company's hall, a bourse), with sheds behind for what is too big for a range and whatever must stand apart behind those. Rules: every room set out once and as big as asked, none overlapping, apart rooms clear by their distance, the gate, the yard, a flight and gallery to the rooms upstairs, a Giant's storey |
+| `kits/xanadu/extra/88zb-xh-hall-layout.js` | `XHALL.layout` (every counted thing set down in its room: a seat a member, a bunk two sleepers, a rack six loadouts, a stall a mount, a shelf 400 kg), `XHALL.lights` (a lamp in every room, a forge's hearth, two lanterns at the gate, in the temples' light-record shape) and their rules |
+| `kits/xanadu/extra/88zc-xh-hall-draw.js` | the drawer and the defs `xa_hall_lodge`, `xa_hall_town`, `xa_hall_great`, `xa_hall_company`, `xa_hall_bourse`: solid as the temples are, or cut at the ground or the upper storey to show the rooms (`o.cut`) |
+| `kits/xanadu/dist/xanadu-halls.html` | the page (`python3 build.py --halls`; `python3 verify.py dist/xanadu-halls.html --assert`): the six Xanadu guilds at three ranks with three cuts each, the rifle-banners' lodge and hall and the Watch's hall (the two traditions that pitch at the Two Horns), and the Two Horns muster court, the first bourse |
+| `kits/xanadu/tests/test-xhall.js` | every Xanadu guild at every rank, every tradition as a lodge and a hall, the ten bourses: set out, laid out and lit; seven negatives |
+
+**The layout corrected H0.** Setting the counted things down showed which of H0's proposed room sizes were too small: a
+workbench wants 3.6 m2 (was 2.4), a sleeper in a double bunk 2.4 (was 1.9), a mount's stall 13 (was 9), and the seed,
+bonded and sealed stores, the dispensary, the lock-up, the gun park and the wain shed grew to hold what they are counted
+to hold. `core/hall`'s numbers are those now, and `PLANS-SAMPLE.md` is regenerated.
+
+Not done, said plainly:
+
+- **The look is plain.** Whitewashed blocks, a band, windows, a gate with the owner's emblem, a gallery and a flight. No
+  kit ornament yet (the temples' fronts, crowns and tile), and the six guilds differ outside only by emblem colour and by
+  what stands in the yard. The trade's showpiece is drawn for the Masons, Farmers, Goldsmiths, Alchemists and Miners only.
+- **Two frames of four.** The tower house and the row front are not written; nor is the reuse of an Ancient shell (H3):
+  a programme that asks for one (the Watch, the Reliquary) is set out new-built and its record says the reuse is owed.
+- **Solid.** A hall is walked only in its cuts. A stand-in is drawn for whatever the catalog lacks (seats, stalls,
+  shelves, guns, wains, a walker).
+- **H2's mix with the fixed halls** (`xa_muster`, `xa_barracks`, the six `xa_guild_*`) is the town's to make (H4): both
+  sets are on the kit; nothing places them together yet.
+- Not in Godot (H5), and the page does not light its rooms from the light records.
+

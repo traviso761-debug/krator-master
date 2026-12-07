@@ -71,7 +71,37 @@ def interiors_bundle():
 # (its rows and views), with the Orders (88v), the record (88w: XTEMPLE, on core/modhouse), the parts (88x) and the frame and defs
 # (88xb) from extra/, and the sheet's own library bind and tags read in place. The kit's sheet does not take them.
 TEMPLES = '--temples' in sys.argv
+# the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H1, H2; 2026-12-07): dist/xanadu-halls.html, from
+# targets/halls/, with core/hall (KHALL: the programmes), the record, layout and drawer (88za, 88zb, 88zc) and the temples' parts they
+# draw through (88x, 88xc: the matt wash, the flat roof, the furnishing hand-over), read from extra/
+HALLS = '--halls' in sys.argv
 XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js', '88wd-xt-temple-lights.js', '88we-xt-order-houses.js', '88x-xt-temple-parts.js')   # no builders (88xb's and 88xc's defs reseed)
+if HALLS:
+    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+    XH = ['88za-xh-hall-record.js', '88zb-xh-hall-layout.js', '88zc-xh-hall-draw.js']
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    import furniture_bundle
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in XT + XH})
+    paths['11-core-hall.js'] = os.path.join(ROOT, 'core', 'hall', '10-core-hall.js')
+    paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
+    paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
+    paths['94t-xatemples-furnish.js'] = os.path.join(HERE, 'targets', 'temples', '94t-xatemples-furnish.js')   # the catalog pieces a cut hands over (XT_FURN), built as the temples' halls build theirs
+    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js', '88zc-xh-hall-draw.js'], pack='xanadu',
+                       virtual={'69d-interiors-bundle.js': interiors_bundle(),
+                                '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu', 'qiblai'], tex=True)}, target='halls')
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'xanadu-halls.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
+        with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+        else:
+            os.remove(mf)
+    sys.exit(0)
 if TEMPLES:
     XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
     # the halls' catalog pieces (altars, images, banners, lamps, prayer wheels): the catalog's furniture as one closure
