@@ -127,3 +127,9 @@ not optional").
 5. **Who built it**: Talei masons for the Order (proposed, so the Talei register is the frame), or the Order's own builders?
 6. **What the city sees**: is it known as the Order's house of letters with a strict gate (proposed), or is its command role an
    open secret in Talia? The radio stays secret either way (Ruling #89).
+
+**The owner's answers (2026-12-07): "I agree where keepwell stands and all other decisions, commence build".** So, as proposed:
+the 800 are 664 of the Order and 136 lay, living there; Keepwell stands inside Talia, on the rise where the pass road leaves for
+the east; a roll of about 260 operatives (150 at home) and 90 candidates; Talei outside and in the lay ward, the Order's forms at
+the thresholds and halls, Oidong for the Command on the hill; built by Talei masons for the Order; known in the city as the
+Order's house of letters with a strict gate, the command role unspoken.

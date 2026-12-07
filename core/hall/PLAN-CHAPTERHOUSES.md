@@ -63,7 +63,7 @@ curve or the blue band. Sizes are the network scope's Order headcounts; a chapte
 | HM-18 | **Blakhed**, West Rift, Labyrinth, the Crook | `settlements/blakhed` | 45 | chapter | stone and the ice house: a battered rim priory at 2,180 m, the cone in stone slabs, the court a wind break | the ice house; the Labyrinth reports (Lu-Tze's copies) |
 | HM-07 | **Ostrukh**, the backdoor priory | `kits/yuni` / `XAK` | 18 | priory | Yuni earth on Xanadu terraces | the codebook and cell store for the mule trail |
 | HM-05 | **White Gills** hermitage | `biomes/gills` | 15-25 | priory | exists (Longsong-style stone hospice) | the cistern |
-| HM-03 | **Qiblai**, the saffron spoke | `kits/qiblai` | 300 | (monastery) | exists (the spoke, the Library of the Open Record) | — |
+| HM-03 | **Qiblai**, the saffron spoke | `kits/qiblai` | 300 | (monastery) | exists: the spoke's monastery on the Prismatic Council (the Library of the Open Record). **Not a chapterhouse**: Qiblai has no Order chapterhouse; its only chapterhouse is the Geomancers', at the oilfield (the owner, 2026-12-07) | — |
 | HM-04 | **Theodiga** | the arcology | 25 | (crest chapel) | exists (a dome in the arcology) | — |
 | HM-06 | **High Rift** priories | `XAK` order row | 1,200 | (priories) | exist (`gj_chapterhouse` etc.) | — |
 | HM-02 | Tiguantin Viejo | `biomes/ehighlands` | 15-30 | (ruin) | exists (the entombed first monastery) | — |
@@ -74,7 +74,6 @@ curve or the blue band. Sizes are the network scope's Order headcounts; a chapte
 | Place | What | Where | Note |
 |---|---|---|---|
 | Strongbow (1001,1596) | the sealed Order house in the tower's upper storeys, about 100 (60 archivists, 12 balloon and signal crew, 28 keepers) | `settlements/strongbow/PLAN.md` | not a chapterhouse: rooms in the Ancient tower |
-| Qiblai's oilfield | Yuni's mission: `civic_chapter_house` with a school, bell tower, bathhouse | `settlements/qiblai/targets/city/89zr-qc-oil-site.js` | the owner, 2026-11-16 |
 | Urundashi (779,1153) | a book-relay factor house (14) and a caravan suburb | `settlements/urundashi/src/41-ur-city.js` | a cell |
 | Umapampa (1104,828) | the Historians' watch-cell | `settlements/umapampa/src/40-um-town.js` | a cell |
 | the Floating City (649,141) | the Sound Archive pod ZP-N2 | `settlements/floating-city` | proposed |
@@ -138,3 +137,12 @@ The existing `port_order_chapterhouse` and Dalab's copy stay until C2 replaces t
    lore and about 350 in `openworld/oidong-highrift`; White Gills was "two or three", then fifteen (the later ruling is kept).
    And `HM-12` is given twice (Kautoa, and an Urverkstad alpine chapterhouse in `settlements/ALL-BUILDS-REBUILD-PLAN.md`).
 7. **Which first after Iziz**: Jimjam (you named it) and Yuni are proposed as the next two.
+
+**The owner's answers (2026-12-07): "I agree ... all other decisions, commence build".** So, as proposed: (1) the Order's blue in
+mosaic and glass, saffron in cloth, terracotta cones; (2) banco, toron and the Sankore spire are Yuni's, worn where Yuni's earth is
+the host's; (3) Kautoa's spire roof and Roketstad's slate are the cone's two exceptions; (4) the network scope's nineteen houses
+are the canonical chapters; (5) the stormed Voth chapterhouse stands as a burnt shell; (6) the later and larger rulings stand:
+White Gills fifteen, Jimjam forty-five (CH_G's six cells to be enlarged), the Singing Gjár as the High Rift's house; (7) Iziz
+first, then Jimjam and Yuni. And: **Qiblai has no Order chapterhouse, only the Geomancers'** (the owner, 2026-12-07: "Don't get
+them confused"): the oilfield mission's Order chapter house is removed (`settlements/qiblai/targets/city/89zr-qc-oil-site.js`);
+the saffron spoke's monastery is the Order's seat on the Prismatic Council, not a chapterhouse.
