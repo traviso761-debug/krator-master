@@ -4316,6 +4316,35 @@ const TUCK := 0.025
 const TUCK_UP := "Spine1"
 const SQUEEZE := 0.008
 const SQUEEZE_FEET := 0.014
+static var _luma_cache: Dictionary = {}
+
+
+## a garment texture's mean luminance (linear, as the shader reads it), what a two-tone dye measures the cloth's shading against (cached per texture)
+static func _mean_luma(t: Texture2D) -> float:
+	if t == null:
+		return 0.72
+	var k := t.get_instance_id()
+	if _luma_cache.has(k):
+		return float(_luma_cache[k])
+	var v := 0.72
+	var img := t.get_image()
+	if img != null and not img.is_empty():
+		img = img.duplicate() as Image
+		if img.is_compressed():
+			img.decompress()
+		if img.has_mipmaps():
+			img.clear_mipmaps()
+		img.resize(8, 8, Image.INTERPOLATE_BILINEAR)
+		var s := 0.0
+		for y in 8:
+			for x in 8:
+				var c := img.get_pixel(x, y).srgb_to_linear()
+				s += c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+		v = clampf(s / 64.0, 0.04, 1.0)
+	_luma_cache[k] = v
+	return v
+
+
 func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: int = 0) -> ShaderMaterial:
 	var it := _item_of(part)
 	var alpha_cut_v := m2.alpha_scissor_threshold if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else float(it.get("alpha_cut", 0.0))
@@ -4324,6 +4353,21 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 	pm.shader = PUSH_CUTOUT_SHADER if use_cutout else PUSH_SHADER
 	pm.set_shader_parameter("tex", m2.albedo_texture)
 	pm.set_shader_parameter("albedo", m2.albedo_color)
+	# a two-tone dye on every garment (rec "dye2": {ground, accent}; the twins Kira and Kiri, one white on blue, the
+	# other blue on white): the cloth's light ground and its blue accents recoloured, metal left as it is
+	var d2 = rec.get("dye2")
+	if d2 is Dictionary and str((d2 as Dictionary).get("ground", "")) != "":
+		var g2 := Color(str(d2["ground"]))
+		var a2 := Color(str((d2 as Dictionary).get("accent", "#ffffff")))
+		# a piece named in "swap" (a cloak, say) is dyed the other way round: its ground the accent's colour
+		if ((d2 as Dictionary).get("swap", []) as Array).has(str(part.get("slot", ""))):
+			var t2 := g2
+			g2 = a2
+			a2 = t2
+		pm.set_shader_parameter("dye2_on", true)
+		pm.set_shader_parameter("dye2_ground", g2)
+		pm.set_shader_parameter("dye2_accent", a2)
+		pm.set_shader_parameter("dye2_norm", _mean_luma(m2.albedo_texture))
 	if use_cutout:
 		pm.set_shader_parameter("alpha_cut", alpha_cut_v)
 	if m2.normal_enabled and m2.normal_texture != null:

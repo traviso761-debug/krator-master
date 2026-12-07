@@ -424,9 +424,12 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kira_yonni_twin",
-		# (the twins' portraits told apart: each from her own side, down to her armoured shoulders, in her own light: the
-		# Sun-Dyad gold, the Moon-Dyad silver-blue; krator/kportrait.gd. Kiri's yaw is less than it looks: her idle turns her head)
+		# The twins (the owner, 2026-12-06): one face, one hair colour, one outfit (Kira's pieces), in complementary dyes:
+		# Kira white on blue, Kiri blue on white ("dye2": the cloth's light ground and its blue accents; metal stays metal).
+		# Their portraits mirrored, each in her own light (the Sun-Dyad gold, the Moon-Dyad silver-blue; krator/kportrait.gd)
 		"portrait": {"yaw": 26.0, "chest": 0.38, "lift": 0.03, "light": "#ffc35a"},
+		"dye2": {"ground": "#efeae0", "accent": "#2c4f9e", "swap": ["back"]},    # (white, blue trim, a blue cloak)
+		"rev": 1,                              # (load_store: replaces a saved copy of the old twin once)
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_8",
@@ -447,26 +450,24 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kiri_yonni_twin",
-		"portrait": {"yaw": 14.0, "chest": 0.38, "lift": 0.03, "light": "#8fb8ff"},
+		"portrait": {"yaw": -34.0, "chest": 0.38, "lift": 0.0, "light": "#8fb8ff"},
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_9",
 		"skin": "#b87d56",
-		# Kira's face (the twins are one face), her own look (the owner, 2026-12-06): Kira the Sun-Dyad keeps her veil, gold
-		# panoply and black waves under the veil; Kiri the Moon-Dyad goes bareheaded (the crescent helm hides the hair) in
-		# the Yonni crescent-moon warden's pieces (starry mantle, scale cuirass, cobalt vambraces, slate cuisses, greaves),
-		# with the people's own twin shoulder braids in their palest flaxen (the nearest to silver the Yonni range has)
+		# Kira's outfit and hair colour, blue on white (see Kira); her own style of hair, the people's twin shoulder braids
 		"hair": "hair_f1_03_twin_shoulder_braids",
 		"beard": "",
-		"hair_color": "#e2cca0",
+		"hair_color": "#1a1514",
 		"eye_color": "#3d281c",
 		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
 		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
-		"outfit": {"head": "-", "back": "yon_f_starry_moon_mantle", "torso": "yon_f_crescent_scale_cuirass",
-			"gloves": "yon_f_crescent_cobalt_vambraces", "legs": "yon_f_crescent_slate_cuisses", "feet": "yon_f_crescent_viaduct_greaves"},
+		"outfit": {"head": "yok_kira_f_veil", "back": "yok_kira_f_cloak", "torso": "yok_kira_f_cuirass",
+			"gloves": "yok_kira_f_gauntlets", "legs": "yok_kira_f_mail_skirt", "feet": "yok_kira_f_greaves"},
+		"dye2": {"ground": "#2c4f9e", "accent": "#efeae0", "swap": ["back"]},    # (blue, white trim, a white cloak)
 		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
 		"seed": 1110,
-		"rev": 1,                              # (her own look: replaces a saved copy of the old twin once, load_store)
+		"rev": 2,                              # (load_store: replaces a saved copy of an older Kiri once)
 	},
 	{
 		"id": "pc_rigo",
@@ -1292,6 +1293,16 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 		por_out["light"] = _clean_hex(por_in["light"], "#b3d6ff")
 	if not por_out.is_empty():
 		out_dict["portrait"] = por_out
+	# a two-tone dye over every garment (kchar_figure._garment: the cloth's light ground and its blue accents; metal kept)
+	var d2_in: Dictionary = raw.get("dye2", {}) if raw.get("dye2") is Dictionary else {}
+	if str(d2_in.get("ground", "")).strip_edges() != "":
+		out_dict["dye2"] = {"ground": _clean_hex(d2_in["ground"], "#ffffff"), "accent": _clean_hex(d2_in.get("accent", ""), "#ffffff")}
+		var swap_out: Array = []
+		for s_v: Variant in (d2_in.get("swap", []) as Array if d2_in.get("swap") is Array else []):
+			if OUTFIT_SLOTS.has(str(s_v)):
+				swap_out.append(str(s_v))
+		if not swap_out.is_empty():
+			(out_dict["dye2"] as Dictionary)["swap"] = swap_out
 	# a built-in preset's revision (load_store: a higher one replaces a saved copy once)
 	if int(raw.get("rev", 0)) > 0:
 		out_dict["rev"] = int(raw["rev"])
@@ -1673,6 +1684,8 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 
 	var p_hold: Dictionary = p.get("hold", {}) if p.get("hold") is Dictionary else {}
 	rec["hold"] = sanitize_hold_props(p_hold)
+	if p.get("dye2") is Dictionary:
+		rec["dye2"] = (p["dye2"] as Dictionary).duplicate()
 	return rec
 
 
