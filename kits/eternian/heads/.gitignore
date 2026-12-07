@@ -8,3 +8,6 @@ proto/*
 !proto/mpfb-head-A-planar.json
 !proto/mpfb-head-A-1200.glb
 sheets/*.png
+# make_head.py --set cast: the twelve heads' meshes live packed in 42b-et-head-cast.js; only the report is kept
+cast/*
+!cast/heads.json

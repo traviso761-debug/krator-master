@@ -130,6 +130,59 @@ in the kit.
 
 **Waiting for the owner's go-ahead before any of it is wired.**
 
+## Twelve cast heads (step 2, 2026-12-07)
+
+The owner asked for the twelve base heads. They are built and packed; **still not wired**: the fragment sits in
+`heads/`, not `src/`, so no page changes and the port baseline does not move.
+
+![The twelve cast heads, planar level](sheets/cast-planar.jpg)
+
+![The twelve cast heads, 400 triangles](sheets/cast-400.jpg)
+
+| Id | Who | Planar | 400 |
+|---|---|---|---|
+| `m25` | man, 25, lowlands, square jaw | 1290 | 400 |
+| `m35` | man, 35, broad and heavy | 1310 | 400 |
+| `m55` | man, 55, lean, hooked nose | 1358 | 400 |
+| `m70` | man, 70, gaunt | 1308 | 398 |
+| `m20` | man, 20, asian, round-faced | 1314 | 399 |
+| `m45` | man, 45, african, broad nose | 1316 | 400 |
+| `w20` | woman, 20, lowlands | 1231 | 400 |
+| `w30` | woman, 30, asian, oval | 1276 | 400 |
+| `w45` | woman, 45, heavy, round | 1286 | 398 |
+| `w65` | woman, 65, aged | 1254 | 400 |
+| `w25` | woman, 25, african | 1280 | 400 |
+| `w40` | woman, 40, lean, high cheekbones | 1304 | 398 |
+
+The people are `CAST` in `make_head.py` (macro sliders, ancestry, MakeHuman head-shape and face targets). Over the
+study's cut, `--set cast` adds:
+
+- **The mouth closed.** Faces near the mouth that see out through under 6 % of 40 rays over the front half-sphere are
+  the mouth's inside and go (130 to 220 per head); the lips' open edge is closed on a seam (upper and lower vertices
+  at the same x meet at their mean and merge), and whatever the seam leaves is capped. From outside every mouth is
+  shut; the planar level reads as closed lips. At 400 a dark crease stays between the lips on some heads: a fold
+  of the decimation, not a hole (no open edge at the lips). On the seven heads with the deepest mouths a ring of
+  open edges stays inside the head, 7 cm behind the sealed lips, where nothing can see it.
+- **The neck tapered.** Below 0.08 head heights under the chin the neck keeps, angle by angle, the width it has
+  there (with a 4 % swell to the foot): 36 to 84 vertices moved per head, no flare into the shoulders.
+- **Seats** for the headdresses, measured on the planar level (`pack_cast.py`): the outline at y 0.84 (half-width
+  `w`, front `zf`, back `zb`), the brow's front at y 0.62 and the crown's `top`. Decimation lowers the crown to
+  0.95 to 1.0 head heights; each level records its own `top`, so a headdress can sit on the real crown.
+
+**`42b-et-head-cast.js`** (`[G data]`, 246 KB, all of it base64): `ET_CAST_HEADS` (id, note, sex, age, seat, and
+per level an indexed mesh: int16 positions at 20000 per head height, uint16 indices), `etCastHeadGeo(k, level)`
+returning `{pos, uv, eyes}` exactly as `etHeadGeo` does (so `etEmitGeo` takes it unchanged), and
+`etCastPick(seed, {sex})` on `core/rand`. Its own base64 reader, no `atob`. Nothing in it touches the browser (the
+port lint's patterns). **`test-cast.js`** (node): every head and level decodes to its source mesh within the quantum
+(the sources are checked where they exist; a fresh checkout has only the pack), sits in the frame, has a sane seat,
+and the picks spread over all twelve and hold to a sex: 64 checks pass.
+
+**Still open, for the wiring:** `style: 'cast'` in `etHeadParams` and the call in `etHeadGeo` (with `long`, `broad`,
+`aged` as scale deformations); the headdresses and veil placed from `seat`; hair shells for the women; the fragment
+into `src/`, then the kit and the `podium` and `sanctum` targets rebuilt, `verify.py --assert`, the port baseline,
+and a Godot export check. 246 KB is the page cost; dropping the 400 level for the figures (keeping the faceted head
+there) would save about 70 KB.
+
 ## Rebuild
 
 ```powershell
@@ -137,7 +190,12 @@ cd C:\Users\travi\Documents\krator-heads\kits\eternian\heads
 node dump_et_head.js proto
 & $env:BLENDER_PATH -b --factory-startup --python make_head.py -- "$PWD\proto"
 & $env:BLENDER_PATH -b --factory-startup --python render_heads.py -- "$PWD\proto" "$PWD\sheets"
+# the twelve cast heads, their pack and test, their sheets
+& $env:BLENDER_PATH -b --factory-startup --python make_head.py -- "$PWD\cast" --set cast
+python pack_cast.py
+node test-cast.js
+& $env:BLENDER_PATH -b --factory-startup --python render_heads.py -- "$PWD\cast" "$PWD\sheets" cast cast400
 ```
 
-About a minute for the six heads and a minute and a half for the two sheets. The sheets come out as PNG; the
+About a minute for the six heads, a minute for the twelve, and a minute and a half for each pair of sheets. The sheets come out as PNG; the
 committed ones are JPEG copies. `.gitignore` keeps the A head's levels and the reports and leaves the rest out.

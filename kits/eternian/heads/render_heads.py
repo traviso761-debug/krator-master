@@ -97,6 +97,23 @@ if 'compare' in SHEETS:
     camera(sc, (len(cols) - 1) * S / 2, 0.95, len(cols) * S + .1, (2200, 1360))
     sc.render.filepath = os.path.join(OUT, 'heads-compare.png'); bpy.ops.render.render(write_still=True)
 
+def cast_grid(level, fname, turn):
+    """the twelve cast heads (make_head.py --set cast) at one level, six to a row, in the kit's metals"""
+    sc = reset()
+    heads = json.load(open(os.path.join(PROTO, 'heads.json'), encoding='utf-8'))
+    metals = ['bronze', 'gold', 'silver', 'gunmetal', 'stone', 'terracotta']
+    S, ROW = 1.15, 1.95
+    for i, k in enumerate(heads):
+        x = (i % 6) * S; z = -(i // 6) * ROW
+        pos = tris(os.path.join(PROTO, 'mpfb-head-%s-%s.json' % (k, level)))
+        place('c' + k, pos, metals[(i + i // 6) % len(metals)], x, z, turn)
+        label('%s: %s\n%d tris' % (k, heads[k]['note'].split(', ', 1)[1], len(pos) // 9), x, z - .55, .07)
+    camera(sc, 2.5 * S, -ROW / 2 + .25, 6 * S + .1, (2200, 1500))
+    sc.render.filepath = os.path.join(OUT, fname); bpy.ops.render.render(write_still=True)
+
+if 'cast' in SHEETS: cast_grid('planar', 'cast-planar.png', TURN * .55)
+if 'cast400' in SHEETS: cast_grid('400', 'cast-400.png', TURN * .55)
+
 if 'people' in SHEETS:
     sc = reset()
     heads = json.load(open(os.path.join(PROTO, 'heads.json'), encoding='utf-8'))
