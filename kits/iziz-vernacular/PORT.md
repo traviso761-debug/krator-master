@@ -14,6 +14,9 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `extra/75-vern-hamlet-extra.js` | 5.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in rural hamlet pieces |
 | `extra/88g-iziz-graft-draw.js` | 8.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | shared 3D donor-accent drawer for H.grafts across Iziz-sphere modular kits |
+| `extra/87ha-vnh-hall-draw.js` | 18.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | vnhDraw: a guild or mercenary hall drawn from its core/hall record in a kit's dress, for every kit on the Vernacular's helpers (the Republic reads it in place); an Ancient shell drawn to its measure; VNH_SITES, VNH_FURN |
+| `extra/87hr-iz-hall-record.js` | 2.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | IZHALL: the Iziz Vernacular's spec on core/hall (KHALL.spec), reuse on: the Watch and the Reliquary in their Ancient shells; no three.js, no DOM |
+| `extra/87hs-iz-halls.js` | 4.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Vernacular's dress for vnhDraw and the defs vern_hall_* (lodge, town, great, company, watch, reliquary) |
 | `extra/88p-iz-mod-record.js` | 20.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | pure IZMOD record engine on KMODHOUSE.create; no three.js, no DOM |
 | `extra/88q-iz-mod-parts.js` | 13.7 | [draw] | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | reusable vernacular modular parts (cornices, strips, awnings, roofs, medallions) |
 | `extra/88r-iz-mod-houses.js` | 12.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | izmodDraw(H) + vern_mod_poor/middle/rich defs, hollow interiors & grafts |
@@ -41,6 +44,9 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/95-vsheet-doors.js` | 1.9 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell: binds the doors to core/door's host and the frame |
 | `src/99-vsheet-start.js` | 3.9 | [web] | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | split: data inside host code |
 | `src/99-vsheet-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
+| `extra/91v-vnh-hall-views.js` | 1.6 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the halls pages' camera views (shared with the Republic's page) |
+| `extra/94h-vnh-hall-furnish.js` | 1.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls' furnishing pass: VNH_FURN built with the catalog's code, registered in core/tags first (shared with the Republic's page) |
+| `targets/halls/89z-rows.js` | 3.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the mercenaries of Iziz, the Watch and the Reliquary solid and cut |
 | `targets/modular/88y-vsheet-matlib.js` | 1.3 | [G shader] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | material library bind for modular sheet |
 | `targets/modular/89z-rows.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | modular sheet rows & Cross-Kit Detail Mix showcase |
 | `targets/modular/91t-vsheet-tags.js` | 1.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | REG into core/tags for modular sheet |

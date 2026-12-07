@@ -39,7 +39,7 @@ Fixed halls, one def each, drawn by hand (found by key across the kits):
 | Xanadu | `xa_guild_farm`, `_mine`, `_gold`, `_alch`, `_mason`, `_spicer` [owner: "Farmers, Miners, Goldsmiths (the richest house in the valley), Alchemists, Masons, Spicers"]; Qiblai `qb_guild_spice`, `_mason`, `_gold`, `_lodge`; scrap `xa_scrap_guild_hall`, `_salvage` | `xa_muster`, `xa_barracks` |
 | the Iron Republic (Highlands) | `hl_rep_guild_smith`, `_scav`, `_rocket`, `_mech`, `_farm`, `_astro`, `_alch`, `hl_rep_kontor` | `hl_rep_guild_merc` [owner: the Mercenaries' Guild], `hl_rep_muster`, `hl_rep_barracks` |
 | the Free Clans (Highlands rustic) | `hl_rus_guild_lodge` | `hl_rus_mercenary_bourse` (the Free-Company Tolbooth [owner]), `hl_rus_muster`, `hl_rus_barracks` |
-| Iziz (Vernacular) | `vern_farmers_guild`, `vern_beast_hunters_guild` [owner: "trophy hall with a great skull"]; Pylon `pyl_salvagers_guild` | `vern_barracks`, `vern_mustering_ground`; "the Watch", an Ancient police station [owner], is not drawn |
+| Iziz (Vernacular) | `vern_farmers_guild`, `vern_beast_hunters_guild` [owner: "trophy hall with a great skull"]; Pylon `pyl_salvagers_guild` | `vern_barracks`, `vern_mustering_ground`; "the Watch", an Ancient police station [owner]: drawn in Iziz's city as `anc_mercenary_guild`, with the Reliquary as `anc_salvagers_guild` (`settlements/iziz/src/77-anc-guilds.js`), their floors planned by hand in `kits/interiors/sets/iziz-ancient.js` (corrected 2026-12-07: this cell said "not drawn") |
 | others | Dilihan `dil_guildhall_peristyle`, Jimjam `jj_guild_hall`, Tabisti `tb_syndic_guildhall`, Marr `mar_navigators_guild`, Hykkousoi `hyk_navigators_guild`, `hyk_pearlmongers_guild`, Silkhead `sl_guild_square`, `sl_silk_bourse`, Kulanewa `kl_karum_guild_thermae` | `kl_karum_mercenary_keep`, `tv_legion_muster_hall`, `zj_muster`, `sl_watch_barracks` and a barracks in most kits |
 
 So a guild hall today is one building a guild a culture, the same in every town. Two towns of Xanadu have the same
@@ -223,11 +223,66 @@ Not done, said plainly:
 - **The look is plain.** Whitewashed blocks, a band, windows, a gate with the owner's emblem, a gallery and a flight. No
   kit ornament yet (the temples' fronts, crowns and tile), and the six guilds differ outside only by emblem colour and by
   what stands in the yard. The trade's showpiece is drawn for the Masons, Farmers, Goldsmiths, Alchemists and Miners only.
-- **Two frames of four.** The tower house and the row front are not written; nor is the reuse of an Ancient shell (H3):
-  a programme that asks for one (the Watch, the Reliquary) is set out new-built and its record says the reuse is owed.
+- **Two frames of four.** The tower house and the row front are not written. (The reuse of an Ancient shell came with
+  H3, section 9; Xanadu still sets such a programme out new-built and its record says the reuse is owed.)
 - **Solid.** A hall is walked only in its cuts. A stand-in is drawn for whatever the catalog lacks (seats, stalls,
   shelves, guns, wains, a walker).
 - **H2's mix with the fixed halls** (`xa_muster`, `xa_barracks`, the six `xa_guild_*`) is the town's to make (H4): both
   sets are on the kit; nothing places them together yet.
 - Not in Godot (H5), and the page does not light its rooms from the light records.
 
+## 9. H3 as built (2026-12-07)
+
+**The engine is core/hall's now.** The set-out, the layout and the lights were Xanadu's (`88za`, `88zb`); they are
+`core/hall/20-core-hall-plan.js` and `30-core-hall-layout.js`, and a kit's halls are `KHALL.spec(def)` (`40`): emblems,
+catalog pieces, whether it can reuse. Xanadu's `88za` is that spec and `88zb` is gone; every Xanadu record is what it was
+(298 halls compared field by field with the committed code: identical but for a `role` on each catalog piece).
+
+| Kit | Files | Page |
+|---|---|---|
+| the Iziz Vernacular | `kits/iziz-vernacular/extra/87hr-iz-hall-record.js` (`IZHALL`), `87hs-iz-halls.js` (the dress; `vern_hall_lodge`, `_town`, `_great`, `_company`, `_watch`, `_reliquary`) | `dist/iziz-vernacular-halls.html` (`build.py --halls`): Farmers, Forgemasters and Beast Hunters at three ranks, the sky-lances and the Gaesatai, the Watch and the Reliquary |
+| the Iron Republic | `kits/highlands/extra/87hr-rep-hall-record.js` (`RHALL`), `87hs-rep-halls.js` (the dress; `hl_rep_hall_lodge`, `_town`, `_great`, `_company`, `_bourse`) | `dist/highlands-halls.html` (`build.py --halls`): Smiths, Alchemists, Mechanics, Astronomers, Rocketeers and Farmers at three ranks, the Frikompanier and a free-giant oath-band, the Roketstad kontor |
+| both | `kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js` (`vnhDraw`: one drawer for every kit on the Vernacular's helpers), `91v` (views), `94h` (the furnishing pass), `hall_verify.py` (the pages' checks) | |
+
+**The reuse frame** is section 5 made exact, against the real shells rather than a generic frame of bays: `KHALL.SHELLS`
+is the police station and the laboratory at the measures Iziz stands them at, and `core/hall/test-hall-plan.js` holds
+those numbers to `kits/interiors/sets/iziz-ancient.js`. The Watch (the bourse `iziz-watch`, and the Watch's own company
+hall) and the Reliquary (the Salvagers' hall) are on Iziz's page, solid and cut a floor at a time. What the fitting showed:
+
+- The station's floors are 2.5 and 2.33 m at Iziz's scale. A company's barracks wants 2.6 m, so the Watch's own soldiers
+  sleep in a range the settlers built behind the Ancients' yard wall; the hiring floor, the common room, the cells and the
+  officers fit inside.
+- The station's vehicle wing holds a company's walker bay. The bourse's stabling for 24 mounts (381 m2) does not fit it and
+  stands behind; the wing is empty in the bourse's record.
+- The laboratory takes the Salvagers' hall (30 to 80 members) on its three floors with room to spare. A great hall's 200
+  members do not fit: four of its rooms are built on behind.
+
+Not done, said plainly:
+
+- **The shells are drawn to their measure, not with the Ancients kit's pieces.** The kit pages draw each shell's skin and
+  floors with the Ancients core's own surfaces and concrete (the hexagon, the waved drum), the yard wall, the wing and a
+  post for the tower. The decay, the glass, the arcade and the lattice tower are `kits/ancients`' builders, which the kit
+  sheets do not carry; Iziz's city does. Putting these records' rooms into the city's real shells is H4.
+- **Two plans of the same floors now exist**: the hand-planned rooms of `anc_mercenary_ix` and `anc_salvagers_ix`
+  (nine rooms a floor, by guess) and these records (rooms from the programme). The city still furnishes the hand plan.
+- **The catalog is thin for both kits.** Iziz has a strongbox and a console that serves as a desk; the Republic a counter,
+  a weighing beam and a weapon rack (its forges stand taller than a storey). Bunks, racks, counters, scales, desks, forges,
+  stills and pay chests are otherwise the drawer's stand-ins. Owed to the catalog.
+- **The look is plain**, as Xanadu's: the dress is walls, a band, windows, doors, a gable roof, a gate with the owner's
+  emblem and a standard in the yard. The trade's showpiece is not drawn in these two kits.
+- Xanadu keeps its own drawer (`88zc`, written first); it is not on `vnhDraw`.
+- The Republic does not reuse: its Salvagers build in brick. Pylon (a culture of the Salvagers) has no spec.
+
+## 10. H4: the groundwork laid, and what the step still needs (2026-12-07)
+
+The owner: "lay groundwork for 4, but don't rebuild any city pages yet". `core/hall/50-core-hall-town.js` is three joins as
+pure functions, tested (`core/hall/test-hall-town.js`), called by no built page:
+
+| Join | Laid | H4 still needs |
+|---|---|---|
+| a town's halls by its census | `KHALL.CENSUS` (a guild's share of the 44 census trades; proposed), `mastersOf`, `townHalls(byJob, {culture, fixed})` | a census on the town: only Voth has one (`PLAN.census.byJob`), and Voth's kit has no hall spec. Xanadu's cities (Erewhon, Qiblai) need a census, or the hall count comes from population by a rule to be agreed |
+| halls as lots | `KHALL.cityKit(spec, requests)`: records under stable keys, `dims`, `civic` requests, `wrap` | `core/city` draws a lot by `kit.dims(key, v)` and a kit def of that key. A hall's footprint is its record's, so the city must take `wrap(kit.dims)` and the host must draw `hall:<trade>` through the kit's hall def with the record (`o.hall`). That is a change in `core/city`'s host fragments, which the city-layout work owns: to be asked |
+| a band lodges at its hall | `KHALL.lodging(P, bands)`, `seatsOf(code)` | `core/camp`'s band has `home` but no hall: a `seat: {hall}` on the band record, and the world tick moving a band between its camp and its seat |
+| the boards carry work | `KHALL.board`, `post`, `take`, `noticeFromWarrant` | `SIM.contract` does not exist (`core/region/MERCENARIES-SCOPE.md` section 1 plans it). Bounty warrants (`SIM.bountyPost`) can post today; taking a notice must pay through `SIM.pay`; the quest design must say what the player sees at a board (question 6) |
+
+The done-when stands: a town verifies with its halls placed, and a band's count equals its hall's beds.

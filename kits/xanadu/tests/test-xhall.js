@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* kits/xanadu/tests/test-xhall.js: Xanadu's guild halls and mercenary halls (extra/88za XHALL, 88zb its layout and lights;
+/* kits/xanadu/tests/test-xhall.js: Xanadu's guild halls and mercenary halls (extra/88za XHALL, the kit's spec on core/hall;
    steps H1 and H2 of core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md). Over N seeds (default 40) every Xanadu guild at every
    rank, every mercenary tradition as a lodge and a hall, and the ten bourses: the record is plain data, the same for the same
    seed, and keeps every rule (every programme room set out once and big enough, none overlapping, what must stand apart
@@ -12,9 +12,8 @@ const T = require('../../../tools/ktest.js')(__filename);
 const ROOT = path.join(__dirname, '..', '..', '..');
 require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
 global.KRAND = globalThis.KRAND;
-global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
-global.KHALL = require(path.join(ROOT, 'core', 'hall', '10-core-hall.js'));
-const X = require(path.join(__dirname, '..', 'extra', '88zb-xh-hall-layout.js'));
+global.KHALL = require(path.join(ROOT, 'core', 'hall', 'index.js'));
+const X = require(path.join(__dirname, '..', 'extra', '88za-xh-hall-record.js'));
 const N = +process.argv[2] || 40, seedOf = i => 7919 * (i + 1);
 const GUILDS = ['goldsmiths', 'alchemists', 'masons', 'farmers', 'miners', 'spicers'];
 const all = o => X.validate(o.H || (o.H = X.hall(o))).concat(X.layoutFaults(o.H)).concat(X.lightFaults(o.H));

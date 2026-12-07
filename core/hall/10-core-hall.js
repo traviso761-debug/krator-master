@@ -186,10 +186,10 @@
   if(Tr.walker&&kind==='hall')R.push(room('walkerbay','the walker bay','one light scout-walker on its gantry: the ceiling the scope sets',110,{walkers:1},{own:true}));
   if(Tr.camp)R.push(room('tents','the camp court\'s tents','tents inside the walls (kits/tents)',ceil(n/6)*20+10,{tents:ceil(n/6)},{own:true}));
   const yard={name:'the muster yard',use:'a drill square, the standard\'s socket'+(Tr.mounted?', mounting blocks':''),area:r1(n*(Tr.mounted?STD.drillMounted:STD.drill)*s2),gate:r1(Math.max(Tr.widest,1.6*s)+1)};
-  const frame=Tr.quay?'quay hall':Tr.camp?'camp court':kind==='lodge'?'street hall':Tr.reuse&&u(seed,'reuse')<.5?'reuse':'fort court';
+  const frame=Tr.quay?'quay hall':Tr.camp?'camp court':kind==='lodge'?'street hall':Tr.reuse&&(o.reuse==null?u(seed,'reuse')<.5:!!o.reuse)?'reuse':'fort court';
   return finish({id:o.id||('company.'+Tr.code+'.'+kind+'#'+seed),kind:'company',rank:kind,tradition:Tr.code,name:Tr.name+': a '+(kind==='lodge'?'band lodge':'company hall'),culture:o.host||null,seed,
    counts:{unit:n,officers,campaigns,scale:s,ration:Tr.ration,mounted:!!Tr.mounted},rooms:R,yard,show:{name:Tr.show[0],count:Tr.show[1]>0?Tr.show[1]:campaigns},
-   board:{notices:kind==='hall'?16:8,posts:['caravan escort','wildcat rig guard','anti-raid sweep','ruin delve escort','siege assault','relic carrier guard']},
+   board:{notices:kind==='hall'?16:8,posts:['caravan escort','wildcat rig guard','anti-raid sweep','ruin delve escort','siege assault','relic carrier guard','bounty']},
    frame,reuse:frame==='reuse'?Tr.reuse:null,chartered:Tr.chartered,taboos:Tr.no.slice(),src:Tr.src});}
 
  /* ---- the scope's ten hiring bourses (section 3): fixed records. venue: what kind of place the scope names */
@@ -215,7 +215,7 @@
   if(B.charter)R.push(room('charters','the charter office','where a company charter is bought',12,{desks:1}));
   const yard={name:'the muster court',use:'outside the gate: a band is drawn up and shown',area:r1(big*(mounted?STD.drillMounted:STD.drill)*sc*sc),gate:r1(Math.max(2.6,1.6*sc)+1)};
   return finish({id:'bourse.'+B.id,kind:'bourse',rank:'bourse',bourse:B.id,name:B.name+' ('+B.place+')',culture:null,seed:0,counts:{bands:B.bands.length,booths,largest:big},rooms:R,yard,
-   show:{name:'the hiring floor on a muster day',count:booths},board:{notices:booths*4,posts:['caravan escort','wildcat rig guard','anti-raid sweep','ruin delve escort','siege assault','relic carrier guard']},
+   show:{name:'the hiring floor on a muster day',count:booths},board:{notices:booths*4,posts:['caravan escort','wildcat rig guard','anti-raid sweep','ruin delve escort','siege assault','relic carrier guard','bounty']},
    frame:B.reuse?'reuse':'caravanserai',reuse:B.reuse||null,place:B.place,px:B.px.slice(),venue:B.venue,bands:B.bands.slice(),charter:!!B.charter,src:'owner'});}
 
  function finish(P){const rooms=r1(P.rooms.reduce((s,r)=>s+r.area,0));P.area={rooms,yard:P.yard.area,lot:r1(rooms*.62+P.yard.area*1.15)};return P;}

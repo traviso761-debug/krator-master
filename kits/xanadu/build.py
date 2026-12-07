@@ -72,17 +72,19 @@ def interiors_bundle():
 # (88xb) from extra/, and the sheet's own library bind and tags read in place. The kit's sheet does not take them.
 TEMPLES = '--temples' in sys.argv
 # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H1, H2; 2026-12-07): dist/xanadu-halls.html, from
-# targets/halls/, with core/hall (KHALL: the programmes), the record, layout and drawer (88za, 88zb, 88zc) and the temples' parts they
+# targets/halls/, with core/hall (KHALL: the programmes, the set-out, the layout, the spec), the kit's spec and drawer (88za, 88zc) and the temples' parts they
 # draw through (88x, 88xc: the matt wash, the flat roof, the furnishing hand-over), read from extra/
 HALLS = '--halls' in sys.argv
 XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js', '88wd-xt-temple-lights.js', '88we-xt-order-houses.js', '88x-xt-temple-parts.js')   # no builders (88xb's and 88xc's defs reseed)
 if HALLS:
     XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
-    XH = ['88za-xh-hall-record.js', '88zb-xh-hall-layout.js', '88zc-xh-hall-draw.js']
+    XH = ['88za-xh-hall-record.js', '88zc-xh-hall-draw.js']
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     import furniture_bundle
     paths.update({f: os.path.join(HERE, 'extra', f) for f in XT + XH})
-    paths['11-core-hall.js'] = os.path.join(ROOT, 'core', 'hall', '10-core-hall.js')
+    # core/hall: the programmes, the set-out, the layout and the spec the kit's record (88za) is written on
+    paths.update({'11-core-hall.js': os.path.join(ROOT, 'core', 'hall', '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(ROOT, 'core', 'hall', '20-core-hall-plan.js'),
+                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js')})
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
     paths['94t-xatemples-furnish.js'] = os.path.join(HERE, 'targets', 'temples', '94t-xatemples-furnish.js')   # the catalog pieces a cut hands over (XT_FURN), built as the temples' halls build theirs

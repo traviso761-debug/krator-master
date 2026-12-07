@@ -80,3 +80,11 @@ interiors core, as Highlands' page bundles them). Highlands' `highlands` target 
 `targets/sheet/` once the kit's interiors and hollow walls land (`kits/interiors/sets/highlands.js`; another session's work):
 it already has core/walk, core/door's host and `KDOOR.clearDoorways`. The `doors` assert expects every door locked and must be
 relaxed for that mode.
+
+**The Republic's guild halls and mercenary halls** (2026-12-07; `core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, step H3): `python3 build.py --halls` writes
+`dist/highlands-halls.html`, `python3 verify.py dist/highlands-halls.html --assert` checks it. `extra/87hr-rep-hall-record.js` is `RHALL`, the
+Republic's spec on `core/hall` (`[G data]`: `RHALL.hall({kind, trade, rank | tradition | bourse, seed})`, `validate`, `text`, `layout`, `lights`);
+`extra/87hs-rep-halls.js` is its dress (brick for a lodge and the Frikompanier, stucco for a guild's hall, slate roofs) and the defs
+`hl_rep_hall_lodge`, `_town`, `_great`, `_company`, `_bourse` (`o.cut` `ground` or `upper` opens a storey). They are drawn by the Vernacular
+helper layer's hall drawer, read in place (`kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js`). The kit's fixed halls stay (`hl_rep_guild_*`,
+`hl_rep_kontor`, `hl_rep_muster`, `hl_rep_barracks`); a town mixes the two (H4). The sheet does not take them.

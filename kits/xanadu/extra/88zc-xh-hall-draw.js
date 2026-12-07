@@ -1,5 +1,5 @@
 /* ================================================================= XANADU: guild halls and mercenary halls, drawn (xhDraw; the defs xa_hall_*)
-   [draw] A hall's record (88za, XHALL) and its layout (88zb) drawn in the kit's own matt wash (XT_MATTE, 88x): each range a
+   [draw] A hall's record (88za, XHALL) and its layout (core/hall's) drawn in the kit's own matt wash (XT_MATTE, 88x): each range a
    plain block a storey with a flat earth roof behind its parapet (xtFlatRoof), the gate through or beside the front range,
    doors onto the court, a timber gallery and one flight to the rooms upstairs, the yard's wall where no range stands, sheds
    and whatever stands apart behind. Solid, as the temples are; a cut shows the rooms:

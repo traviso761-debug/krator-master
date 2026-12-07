@@ -1664,6 +1664,10 @@
    "bytes": 1769084,
    "sha256": "defc8f391db21ec6f25a569c62d2e30e50b4aad25d988958c2b7b3ad0218263e"
   },
+  "kits/highlands/dist/highlands-halls.html": {
+   "bytes": 2453971,
+   "sha256": "a6079a5093e403b3b56dc87d5cc31e1dba32e57dc6fe56e3588b9c18a5e00567"
+  },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2337506,
    "sha256": "82f85030fef43baa5b3b5a4f757175cc2bb3316dbb6ddf4921c2fdd3296c64d1"
@@ -1695,6 +1699,10 @@
   "kits/iziz-ancient/dist/iziz-ancient.html": {
    "bytes": 2653873,
    "sha256": "4f8909a7fb1cadb1e6ba78391f8b71cbbb867f1a5551a1c226f6828c9ad98fc6"
+  },
+  "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
+   "bytes": 1321545,
+   "sha256": "99879411f5df7a2c86edf8b9ba4aac8db16dd0a09d7c0dd69e6de8c40e720cdb"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-modular.html": {
    "bytes": 1866864,
@@ -1989,8 +1997,8 @@
    "sha256": "d6b7bfeea246479d87859f3528b360c50fb266327917994164f9d6245be5bab1"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
-   "bytes": 4993886,
-   "sha256": "d40c6cd75e60d114315039daa3ad0e796fc347a19278d8853fac0db7f5d52762"
+   "bytes": 5014657,
+   "sha256": "aa4c368797931ea758d21da8e42e5a0fb99333c03d46d78eaf11d58dd1032849"
   },
   "kits/xanadu/dist/xanadu-temples.html": {
    "bytes": 4920735,

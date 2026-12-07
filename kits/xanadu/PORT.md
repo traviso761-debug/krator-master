@@ -73,8 +73,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `extra/88x-xt-temple-parts.js` | 17.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XT_DRAW: the temples' crowns, fronts, flankers and windows on the kit's helpers |
 | `extra/88xb-xt-temples.js` | 20.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtDraw: a temple record's masses, roofs and approach; the defs xa_temple_chapel, xa_temple_town |
 | `extra/88xc-xt-temple-hall-draw.js` | 24.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtHall: a hall drawn from its layout; the def xa_temple_hall; the catalog's pieces handed to XT_FURN |
-| `extra/88za-xh-hall-record.js` | 16.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL: guild halls and mercenary halls, a core/hall programme set out as ranges round a yard, on core/modhouse; no three.js, no DOM |
-| `extra/88zb-xh-hall-layout.js` | 9.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL.layout, lights: every counted thing set down in its room, a lamp in every room; no three.js, no DOM |
+| `extra/88za-xh-hall-record.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XHALL: the Xanadu kit's spec on core/hall (KHALL.spec: emblems, the catalog's Xanadu pieces, its own part ids); the set-out, layout and lights are core/hall's since 2026-12-07 (H3); no three.js, no DOM |
 | `extra/88zc-xh-hall-draw.js` | 15.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xhDraw: a hall's ranges, gate, gallery and cuts; the defs xa_hall_* |
 | `targets/temples/89z-rows.js` | 2.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the temples page's rows (SHEET): a row an Order, a column a seed |
 | `targets/temples/91v-xatemples-views.js` | 2.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the temples page's camera views |
