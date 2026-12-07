@@ -25,14 +25,24 @@
  hook(IX,'furnishRoom',f0=>function(R){const plan=f0.apply(this,arguments);
   try{if(R&&(ok(R.building)||ok(R.id)))window.__ASB_ROOMS.push({room:room(R),pieces:(plan&&plan.placements||[]).map(piece)});}catch(e){}
   return plan;});
+ /* the plan's stairs and ladders join a room to the one above (rooms: [lower, upper], planner ids): kept as pairs so the
+    reach check can climb them (the first governor's palace run left every upper storey cut off) */
+ window.__ASB_STAIRS=[];const stairs=B=>{(B&&B.stairs||[]).forEach(s=>{if(s&&s.rooms&&s.rooms[0]&&s.rooms[1])window.__ASB_STAIRS.push([s.rooms[0],s.rooms[1],s.kind||'stair']);});};
  hook(IX,'planBuilding',f0=>function(){const B=f0.apply(this,arguments);
-  try{if(B&&B.rooms)window.__ASB_TYPES.push({key:B.key||B.id||null,rooms:B.rooms.map(room)});}catch(e){}
+  try{if(B&&B.rooms)window.__ASB_TYPES.push({key:B.key||B.id||null,rooms:B.rooms.map(room)});stairs(B);}catch(e){}
   return B;});
  let sets=IX.sets||null;
  const wrapSets=S=>{if(S&&!S.__asbSets){hook(S,'furnish',f0=>function(item,x,z,ry,adapter,opt){const r=f0.apply(this,arguments);
    try{if(item&&ok(item.key)){const P={};Object.keys(r.plans||{}).forEach(k=>{P[k]=r.plans[k].placements.map(piece);});
-    window.__ASB_SETS.push({key:item.key,name:item.name||null,x,z,ry:ry||0,baseY:(opt&&opt.baseY)||0,rooms:r.inst.rooms.map(room),plans:P});}}catch(e){}
-   return r;});Object.defineProperty(S,'__asbSets',{value:true});}return S;};
+    stairs(r.inst);window.__ASB_SETS.push({key:item.key,name:item.name||null,x,z,ry:ry||0,baseY:(opt&&opt.baseY)||0,rooms:r.inst.rooms.map(room),plans:P});}}catch(e){}
+   return r;});
+  /* IX.sets.instantiate (the Iziz-lineage pages' hollow buildings, 95i): its buildings' stairs name the plan's rooms, which
+     the instance may prefix; each is matched to the instance's room by id or by its id's end */
+  hook(S,'instantiate',f0=>function(){const inst=f0.apply(this,arguments);
+   try{const ids=(inst&&inst.rooms||[]).map(r=>r.id),full=x=>ids.includes(x)?x:ids.find(i=>i.endsWith('.'+x))||null;
+    (inst&&inst.buildings||[]).forEach(B=>(B&&B.stairs||[]).forEach(s=>{if(!s||!s.rooms)return;const a=full(s.rooms[0]),b=full(s.rooms[1]);if(a&&b)window.__ASB_STAIRS.push([a,b,s.kind||'stair']);}));}catch(e){}
+   return inst;});
+  Object.defineProperty(S,'__asbSets',{value:true});}return S;};
  Object.defineProperty(IX,'sets',{configurable:true,enumerable:true,get(){return sets;},set(v){sets=wrapSets(v);}});
  if(sets)wrapSets(sets);
  window.KratorInteriors=IX;

@@ -45,6 +45,10 @@ function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=
  // doors: a door to another room of the same building by its planner id, a street door out
  Object.keys(byBuilding).forEach(u=>{const L=byBuilding[u],bySrc={};L.forEach(r=>{bySrc[r._src]=r;});
   L.forEach(r=>{r.doors=r._doors.map((d,i)=>{const t=bySrc[d.to],out=!t;return {id:r.id+'>'+(out?'out':t.id.split(':').pop())+(i?'#'+i:''),x:d.x,z:d.z,w:d.w,to:out?'outside':t.id,out};});delete r._doors;});
+  // the plan's stairs (xanadu.init.js __ASB_STAIRS: [lower, upper] planner ids) as links, both rooms of this building
+  // planBuilding names a type's rooms 'local.<type>.<building>.<room>'; an instance prefixes them ('iziz.<key>.<n>.'): matched by the id's end
+  const srcs=Object.keys(bySrc),find=x=>{if(bySrc[x])return bySrc[x];const t='.'+String(x).replace(/^local\./,''),k=srcs.find(s=>s.endsWith(t));return k?bySrc[k]:null;};
+  (window.__ASB_STAIRS||[]).forEach(([a,b])=>{const A=find(a),B=find(b);if(!A||!B)return;(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);});
   ROOMS.push(...L);});
  UNITS=Object.keys(byBuilding).filter(u=>byBuilding[u].length).map(u=>{const L=byBuilding[u];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ys=[];
   L.forEach(r=>{r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});ys.push(r.y);});
@@ -59,7 +63,7 @@ window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  units(){if(O.trigger&&!O._t){O._t=1;O.trigger();}build();if(O.extraUnits&&!O._x){O._x=1;UNITS.push(...O.extraUnits());}return UNITS;},
  rooms(){build();return ROOMS;},
  pieces(id){build();return PIECES[id]||null;},
- shouldFurnish(r){return !r.outdoor&&!r.stair;},
+ shouldFurnish(r){return r.furnish!==false&&!r.outdoor&&!r.stair;},
  showFloor(){},   // these pages have no cutaway: the picture's camera stands at the storey and sees what is under it
  prepare(){return null;},
  // a label for the findings: the mesh's own name, else its material's, with the group it stands in

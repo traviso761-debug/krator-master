@@ -38,7 +38,20 @@ function build(){if(ROOMS)return;trigger();ROOMS=[];UNITS=[];
     const t=at(X+nx*.6,r.y+1,Z+nz*.6,room),to=t?t.id:'outside';
     return {id:room.id+'>'+(t?t.id.split(':').pop():'out')+(j?'#'+j:''),x:R3(X),z:R3(Z),w:d.w,to,out:!t};});
    PIECES[room.id]=room.furnish?((by[r.id]||[]).map(p=>({key:p.key,x:R3(p.x),y:R3(p.y),z:R3(p.z),ry:p.ry||0}))):null;});
-  mine.forEach(room=>{delete room._r;});   /* after every room's doors: at() reads the others' rects */
+  /* the walk between the open spaces (40-vc-interiors.js intWalls: a hall, a tunnel, a passage and the core's square are open
+     wherever another meets them) and up the core: a core record a storey (the core's square, its flights' storey; its floor is
+     cut by the well, so neither its floor nor its ceiling is checked), linked to the core of the storey its last flight reaches;
+     the core whose flights rise to the top deck is the top entrance (the stair house), each bottom door's tunnel a way in.
+     The first run without these counted 5,378 of the 5,547 rooms cut off. Not linked: the blueprint suites' own stairs. */
+  const fl={};(P.flights||[]).forEach(f=>{if(f.kind!=='core'||f.storey==null)return;const s=fl[f.storey]=fl[f.storey]||{y:1e9,top:-1e9};s.y=Math.min(s.y,f.y0);s.top=Math.max(s.top,f.y1);});
+  const c=P.core,cores=[];if(c&&c.half)Object.keys(fl).forEach(si=>{const s=fl[si],q=add({x0:c.x-c.half,x1:c.x+c.half,z0:c.z-c.half,z1:c.z+c.half,y:s.y,h:s.top-s.y,kind:'core stair',storey:+si,nofloor:true},si,'core');
+   if(q){q.noCeil=true;q._open=true;q._top=s.top;q.doors=[];PIECES[q.id]=null;cores.push(q);}});
+  const link=(A,B)=>{(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);};
+  mine.forEach(q=>{if(q._r.kind==='tunnel')q.entry=true;if((P.halls||[]).includes(q._r)||(P.tunnels||[]).includes(q._r))q._open=true;});
+  const open=mine.filter(q=>q._open),meet=(A,B)=>Math.abs(A.y-B.y)<.5&&A._r.x0<=B._r.x1+.3&&B._r.x0<=A._r.x1+.3&&A._r.z0<=B._r.z1+.3&&B._r.z0<=A._r.z1+.3;
+  for(let i=0;i<open.length;i++)for(let j=i+1;j<open.length;j++)if(meet(open[i],open[j]))link(open[i],open[j]);
+  cores.forEach(q=>{const up=cores.find(o=>o!==q&&Math.abs(o.y-q._top)<.5);if(up)link(q,up);else q.entry=true;});
+  mine.forEach(room=>{delete room._r;delete room._open;delete room._top;});   /* after every room's doors: at() reads the others' rects */
   if(!mine.length)return;ROOMS.push(...mine);
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;mine.forEach(r=>r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}));
   const ys=(P.storeys||[]).map(S=>R3(S.y)).sort((a,b)=>a-b);
@@ -50,7 +63,9 @@ window.ASBUILT_ADAPTER={name:'Voth: the cantons\' interiors',
  indexHidden:true,
  label(o){const u=o.userData||{},m=Array.isArray(o.material)?o.material[0]:o.material;return (o.name||(m&&m.name)||'mesh')+(u.canton?' ('+u.kind+' '+u.canton+(u.storey!=null?' s'+u.storey:'')+')':'');},
  // hidden meshes are indexed for the interiors only: the city's hidden LOD copies and variants ran the index out of memory
- classify(o,f){if(f.kind==='furniture'||f.kind==='beast'||f.people||f.biome)return null;if(f.kind==='interior')return 'shell';
+ /* the furniture batches carry kind on their own userData, not in the tag flags: read both (the Palace's batches, 33 M
+    triangles indexed as walls, ran the index out of memory) */
+ classify(o,f){const uk=(o.userData||{}).kind;if(f.kind==='furniture'||uk==='furniture'||f.kind==='beast'||uk==='beast'||f.people||f.biome)return null;if(f.kind==='interior'||uk==='interior')return 'shell';
   if(f._hidden||f.lodCopy||f.probeSkip)return null;if(f.isGround||f.terrain)return 'ground';const m=Array.isArray(o.material)?o.material[0]:o.material;
   if(m&&(m.type==='MeshBasicMaterial'||m.type==='SpriteMaterial'))return null;return 'arch';},
  snapKeep(o,f){if(f.kind==='beast'||f.people)return false;return f.kind==='interior'||f.kind==='furniture'||!f.probeSkip;}};

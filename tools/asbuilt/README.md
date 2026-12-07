@@ -12,7 +12,8 @@ spots").
 $env:KRATOR_GL='gpu'; python tools/harness.py lock --lane arc -- python tools/asbuilt/asbuilt.py settlements/longsong/dist/longsong.html --adapter longsong --out settlements/longsong/asbuilt
 ```
 
-`--units white-palace,red-palace` limits the run to some units, `--skip-units <regex>` leaves out the units whose id matches; `--no-snap` skips the pictures (the plans still draw the
+`--units white-palace,red-palace` limits the run to some units, `--skip-units <regex>` leaves out the units whose id matches; `--index-per-unit` indexes each unit's own rect
+(30 m round it) before probing it, not the whole run's region at once (a city as Voth's runs the browser out of memory otherwise); `--no-snap` skips the pictures (the plans still draw the
 cut walls); `--ppm` sets the pictures' pixels a metre; `--no-png` skips the PNG copies of the sheets, and `--png-only` redraws them
 from the SVGs already in `--out` (no page opened). A whole Longsong run takes about six minutes on either lane (`arc` or
 `rtx`): the page about a minute, the pictures (57 storeys) under two, the probe under a minute, the PNGs about two.
@@ -92,7 +93,9 @@ once built, so `xanadu.init.js` hooks `KratorInteriors` (`sets.furnish`, `planBu
 and keeps each room and its pieces. `xanadu.base.js` is the shared adapter: a page's adapter sets `window.ASBUILT_XA =
 {name, trigger(), lots(), unitName(), keepBuilding(), extraUnits(), extraRooms()}` and names `xanadu` as its init and base. The walls are the kit's
 instanced items in the `chunk:` groups and the `interior:` groups, never their LOD copies, glow cards or door leaves
-(core/door's leaves are unlocked doors).
+(core/door's leaves are unlocked doors). The plan's stairs and ladders (`planBuilding`'s and a set's `stairs[].rooms`:
+[lower, upper]) become `links` between the two rooms, so the reach check climbs them; runs before 2026-12-07 had no stair
+links and counted every upper storey of these pages as cut off.
 
 | adapter | page | rooms from |
 |---|---|---|
@@ -103,6 +106,7 @@ instanced items in the `chunk:` groups and the `interior:` groups, never their L
 | `tempest` | `settlements/tempest/dist/tempest.html` | the `xanadu-tempest` set's wards (the walls: the group `The House of the Tempest`) |
 | `drum` | `settlements/drum/dist/drum.html` (`?interiors=1`) | the interiors sets, and the stage-4 landmarks as units with no rooms (`DRUM_CUTAWAY_UNITS`) |
 | `torus` | `settlements/torus/dist/torus.html` (`?interiors=1`) | as `drum` (`TORUS_CUTAWAY_UNITS`); the arcology from its plan (`TORUS_STAGE4.arcology`): a room per walkable slab, linked by shared edges and stairs, the plan's pieces on the slab under them, a unit per level (`arc_L1`..`arc_L5`) |
+| `vassal-palace` | `settlements/iziz/dist/iziz-vernacular.html`, `kits/pylon/dist/pylon.html`, `kits/talia/dist/talia.html`, `kits/marr/dist/marr-kit.html` | the governor's palaces (`*_governor_palace`) as each page furnishes them; the walls are every mesh but furniture, door leaves (`KIT.meshes['vDoorLeaf.*']`, unnamed instanced items: each kit mesh is named by its item) and glow cards |
 
 ### Other pages
 

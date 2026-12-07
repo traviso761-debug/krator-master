@@ -1,0 +1,972 @@
+{
+"page": "iziz-vernacular.html",
+"adapter": "vassal-palace",
+"index": {
+"meshes": 18,
+"tris": 15782,
+"arch": 15782,
+"shell": 0,
+"ground": 0,
+"cells": 2156,
+"items": 71582,
+"ms": 18
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.26,
+"y": 1.63,
+"z": 1115,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"text": "about 38 m² enclosed and claimed by no room (x -56.5..-45.5, z 1104.5..1121.5); under kit vWood in ? 8.8 m over the probe, over kit vBatterS in ? 2.1 m under it; beside iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen, iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup, iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.store, iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals",
+"code": "U1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg",
+"area": 38,
+"bbox": [
+-56.5,
+-45.5,
+1104.5,
+1121.5
+],
+"beside": [
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen",
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup",
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.store",
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals"
+],
+"up": 8.77,
+"down": 2.07
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -40,
+"y": 1.63,
+"z": 1105.41,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"text": "about 46 m² enclosed and claimed by no room (x -53.5..-26.5, z 1104.5..1106.5); under kit vWood in ? 8.8 m over the probe, over kit vBatterS in ? 2.4 m under it; beside iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_court, iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup",
+"code": "U2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg",
+"area": 46,
+"bbox": [
+-53.5,
+-26.5,
+1104.5,
+1106.5
+],
+"beside": [
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_court",
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup"
+],
+"up": 8.77,
+"down": 2.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -25.82,
+"y": 1.63,
+"z": 1115.53,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"text": "about 34 m² enclosed and claimed by no room (x -34.5..-23.5, z 1104.5..1121.5); under kit vWood in ? 8.8 m over the probe, over kit vBatterS in ? 2.1 m under it; beside iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_hall, iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_court",
+"code": "U3",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg",
+"area": 34,
+"bbox": [
+-34.5,
+-23.5,
+1104.5,
+1121.5
+],
+"beside": [
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_hall",
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_court"
+],
+"up": 8.77,
+"down": 2.07
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -39.18,
+"y": 6.85,
+"z": 1117.67,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.antechamber",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38.13,
+"y": 5.53,
+"z": 1118.97,
+"text": "the outer architecture stands inside the room: 152.94 m² of faces at about y 5.53 (kit vStone in ? 152.94 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.antechamber",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -32.35,
+"y": 4.99,
+"z": 1117.19,
+"text": "the outer architecture stands inside the room: 448.03 m² of faces at about y 4.99 (kit vStone in ? 251.03 m², kit vWood in ? 197.01 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_hall",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H3",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -31.57,
+"y": 6.85,
+"z": 1117.67,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_hall",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H4",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -49.75,
+"y": 6.85,
+"z": 1118.29,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H5",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -45.76,
+"y": 4.41,
+"z": 1116.54,
+"text": "the outer architecture stands inside the room: 89.14 m² of faces at about y 4.41 (kit vPlaster in ? 70.25 m², kit vStone in ? 18.89 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H6",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -47.61,
+"y": 6.85,
+"z": 1108.27,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H7",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -42.8,
+"y": 6.85,
+"z": 1118.29,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H8",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -41.98,
+"y": 5.33,
+"z": 1119.72,
+"text": "the outer architecture stands inside the room: 272.7 m² of faces at about y 5.33 (kit vStone in ? 272.7 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H9",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -47.61,
+"y": 6.85,
+"z": 1111.35,
+"text": "drawn ceiling at 6.2 (kit vStone in ?), the record's top at 6.85 (-0.65 m)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.store",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H10",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -45.06,
+"y": 6.52,
+"z": 1110.61,
+"text": "the outer architecture stands inside the room: 217.99 m² of faces at about y 6.52 (kit vStone in ? 217.99 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.store",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "H11",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "door",
+"sub": "not opened",
+"y": 1.63,
+"text": "the doorway iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen>palace.iz_vassal_signals is not cut in the drawn wall (kit vStone in ?, -0.5 m from the record's door line)",
+"x": -44.996,
+"z": 1117.806,
+"id": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen>palace.iz_vassal_signals",
+"to": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "D1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 1.63,
+"text": "the doorway iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals>palace.iz_vassal_kitchen#2 runs into kit vStone in ? 0.17 m beyond its own wall line",
+"x": -44.876,
+"z": 1117.806,
+"id": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals>palace.iz_vassal_kitchen#2",
+"to": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 1.63,
+"code": "D2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/00-y1_63.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -50.5,
+"y": 9.2,
+"z": 1114.56,
+"text": "the outer architecture stands inside the room: 50.43 m² of faces at about y 9.2 (kit vPlaster in ? 50.43 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38.15,
+"y": 9.23,
+"z": 1117.6,
+"text": "the outer architecture stands inside the room: 231.18 m² of faces at about y 9.23 (kit vPlaster in ? 129.12 m², kit vStone in ? 102.06 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -44.56,
+"y": 9.29,
+"z": 1118.92,
+"text": "the outer architecture stands inside the room: 253.32 m² of faces at about y 9.29 (kit vStone in ? 177.05 m², kit vPlaster in ? 76.27 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.hall",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H3",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -46.84,
+"y": 9.27,
+"z": 1112.4,
+"text": "the outer architecture stands inside the room: 122.36 m² of faces at about y 9.27 (kit vPlaster in ? 122.36 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.living",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H4",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -39.19,
+"y": 9.2,
+"z": 1110.73,
+"text": "the outer architecture stands inside the room: 53.3 m² of faces at about y 9.2 (kit vPlaster in ? 53.3 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.shrine",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H5",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -30.71,
+"y": 9.2,
+"z": 1116.8,
+"text": "the outer architecture stands inside the room: 121.13 m² of faces at about y 9.2 (kit vPlaster in ? 75.39 m², kit vStone in ? 45.73 m²)",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "H6",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "door",
+"sub": "not opened",
+"y": 7.1,
+"text": "the doorway iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2>palace.study#2 is not cut in the drawn wall (kit vStone in ?, 0.1 m from the record's door line)",
+"x": -35.167,
+"z": 1119.231,
+"id": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2>palace.study#2",
+"to": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "D1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "door",
+"sub": "not opened",
+"y": 7.1,
+"text": "the doorway iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study>palace.bedroom2 is not cut in the drawn wall (kit vStone in ?, -0.4 m from the record's door line)",
+"x": -35.047,
+"z": 1119.231,
+"id": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study>palace.bedroom2",
+"to": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "D2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study",
+"x": -30.27,
+"y": 7.1,
+"z": 1119.26,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 1 door, 0 links; blocked: iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study>palace.bedroom2",
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 7.1,
+"code": "R1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/01-y7_1.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -40.14,
+"y": 11.6,
+"z": 1113.03,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 11.6,
+"text": "about 145 m² enclosed and claimed by no room (x -50.5..-29.5, z 1109.5..1116.5); under kit vHipCu in ? 2.0 m over the probe, over kit vStone in ? 0.6 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/02-y11_6.svg",
+"area": 145,
+"bbox": [
+-50.5,
+-29.5,
+1109.5,
+1116.5
+],
+"beside": [],
+"up": 2,
+"down": 0.58
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -40,
+"y": 11.6,
+"z": 1121.5,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 11.6,
+"text": "about 36 m² enclosed and claimed by no room (x -44.5..-35.5, z 1119.5..1123.5); under kit vStone in ? 3.0 m over the probe, over kit vStone in ? 0.8 m under it; beside no room",
+"code": "U2",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/02-y11_6.svg",
+"area": 36,
+"bbox": [
+-44.5,
+-35.5,
+1119.5,
+1123.5
+],
+"beside": [],
+"up": 2.98,
+"down": 0.82
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -28,
+"y": 16.1,
+"z": 1109,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.palace",
+"plane": 16.1,
+"text": "about 15 m² enclosed and claimed by no room (x -29.5..-26.5, z 1106.5..1111.5); under kit vStone in ? 1.9 m over the probe, over kit vHipCu in ? 4.0 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.palace/03-y16_1.svg",
+"area": 15,
+"bbox": [
+-29.5,
+-26.5,
+1106.5,
+1111.5
+],
+"beside": [],
+"up": 1.92,
+"down": 3.97
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -59.6,
+"y": 0,
+"z": 1131.7,
+"unit": "iziz.vern_governor_palace.25.vern_governor_palace.lodge",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -60.1..-59.1, z 1127.2..1136.2); under kit vStone in ? 1.9 m over the probe, over kit vStone in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.vern_governor_palace.25.vern_governor_palace.lodge/00-y0.svg",
+"area": 9,
+"bbox": [
+-60.1,
+-59.1,
+1127.2,
+1136.2
+],
+"beside": [],
+"up": 1.9,
+"down": 1.5
+}
+],
+"rooms": {
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.antechamber": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 6,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1120.18,
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-38.53,
+1114.8
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_hall": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 21,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-34.37,
+1114.8
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_court": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 9,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1105.45,
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-29.58,
+1107.8
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_signals": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 12,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1120.18,
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-41.84,
+1115.7
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_kitchen": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 10,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1105.45,
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1120.18,
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-51.93,
+1115.7
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.store": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 9,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1105.45,
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-44.44,
+1110.8
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_lockup": {
+"floor": 1.63,
+"ceiling": 6.2,
+"pieces": 6,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.55,
+1.63,
+1105.45,
+-55.55,
+1.63,
+1120.55,
+-24.45,
+1.63,
+1105.45
+],
+"ceilTri": [
+-55.18,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1105.82,
+-24.82,
+6.2,
+1120.18
+],
+"ceilAt": [
+-44.44,
+1107.45
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.hall": {
+"floor": 7.18,
+"ceiling": 11.3,
+"pieces": 13,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-45.55,
+7.18,
+1116.35,
+-45.55,
+7.18,
+1124.45,
+-34.45,
+7.18,
+1116.35
+],
+"ceilTri": [
+-54.98,
+11.3,
+1119.98,
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-44.55,
+1117.73
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.living": {
+"floor": 7.1,
+"ceiling": 11.3,
+"pieces": 17,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.05,
+7.1,
+1105.95,
+-55.05,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1105.95
+],
+"ceilTri": [
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-43.11,
+1108.88
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom": {
+"floor": 7.1,
+"ceiling": 11.3,
+"pieces": 10,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.05,
+7.1,
+1105.95,
+-55.05,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1105.95
+],
+"ceilTri": [
+-54.98,
+11.3,
+1119.98,
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-50.7,
+1108.88
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.bedroom2": {
+"floor": 7.18,
+"ceiling": 11.3,
+"pieces": 10,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-45.55,
+7.18,
+1116.35,
+-45.55,
+7.18,
+1124.45,
+-34.45,
+7.18,
+1116.35
+],
+"ceilTri": [
+-54.98,
+11.3,
+1119.98,
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-37.96,
+1119.26
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.study": {
+"floor": 7.1,
+"ceiling": 11.3,
+"pieces": 7,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.05,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1105.95
+],
+"ceilTri": [
+-54.98,
+11.3,
+1119.98,
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-32.47,
+1117.13
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.iz_vassal_map": {
+"floor": 7.1,
+"ceiling": 11.3,
+"pieces": 13,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.05,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1105.95
+],
+"ceilTri": [
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-27.73,
+1108.66
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.palace:palace.shrine": {
+"floor": 7.1,
+"ceiling": 11.3,
+"pieces": 9,
+"floorWhat": "kit vStone in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-55.05,
+7.1,
+1105.95,
+-55.05,
+7.1,
+1120.05,
+-24.95,
+7.1,
+1105.95
+],
+"ceilTri": [
+-54.98,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1106.02,
+-25.02,
+11.3,
+1119.98
+],
+"ceilAt": [
+-35.73,
+1108.66
+]
+},
+"iziz.vern_governor_palace.25.vern_governor_palace.lodge:lodge.antechamber": {
+"floor": 0.02,
+"ceiling": 3,
+"pieces": 1,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+-57.19,
+0.02,
+1134.09,
+-53.81,
+0.02,
+1134.09,
+-53.81,
+0.02,
+1131.11
+],
+"ceilTri": [
+-57.68,
+3,
+1130.62,
+-53.32,
+3,
+1130.62,
+-53.32,
+3,
+1134.58
+],
+"ceilAt": [
+-54.76,
+1131.96
+]
+}
+}
+}
