@@ -293,7 +293,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js": "7af64ad416aa96b089b382f16b28f3fa2f5611bdda9b53194c52e5c02def6d60",
-    "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "95464abd41268115644fa5aced24a017be0805822b4bbf139d58c3f254dd20ca",
+    "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "abfd9f9b10471ab00e9ec1b92cad8d19c78ada7bbd12571fa44967b5824ed597",
     "kits/iziz-vernacular/extra/91v-vnh-hall-views.js": "53f7a0d1bf88e8afeb4eb5e375abf25e28731ce083affa2922970c12d24f4bd9",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
@@ -418,15 +418,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-halls.json": "17b8ecd5231d4c2b16c5e29007f55089aac5e0ca5ef7a3ff69fe8feba21b84a2",
+    "kits/dilihan/build-manifest-halls.json": "d926a09beaf5d603f55181225d5ecef931752ab4a75aaa1466c9164dc4016246",
     "kits/dilihan/build-manifest.json": "0c6ef0c1902d776f7cc604c9cfbed34836373fc53459b2e270c0454f76332125",
-    "kits/dilihan/dist/dilihan-halls.html": "6f5def64fcb86aa8675a1379c181a91dea6871b5a28feb8b9b601290196cd8dc",
+    "kits/dilihan/dist/dilihan-halls.html": "307d045b3cd2d59c7366f19b6694aec45414458da1c3dbf0adda0bf39a12aa89",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-halls.json": "17b8ecd5231d4c2b16c5e29007f55089aac5e0ca5ef7a3ff69fe8feba21b84a2",
+    "kits/dilihan/build-manifest-halls.json": "d926a09beaf5d603f55181225d5ecef931752ab4a75aaa1466c9164dc4016246",
     "kits/dilihan/build-manifest.json": "0c6ef0c1902d776f7cc604c9cfbed34836373fc53459b2e270c0454f76332125",
-    "kits/dilihan/dist/dilihan-halls.html": "6f5def64fcb86aa8675a1379c181a91dea6871b5a28feb8b9b601290196cd8dc",
+    "kits/dilihan/dist/dilihan-halls.html": "307d045b3cd2d59c7366f19b6694aec45414458da1c3dbf0adda0bf39a12aa89",
     "kits/dilihan/dist/dilihan-halls.tex.dilihan.js": "c8419d51678f413059439ec12921a6e86f9f8624ae5ca934788996d9142e89a1"
    }
   }
