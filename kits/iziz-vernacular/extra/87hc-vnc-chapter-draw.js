@@ -5,6 +5,7 @@
      D.tower(t, col, H)   the tower over the whisper cell in the host's form (t: {x0, x1, z0, z1, h}); without it, a plain
                           square tower with a stepped cornice
      D.drumWall           the drum hall's wall colour where the host's differs from its walls (default col.wall)
+     D.cone               the cone's colour where the host cannot have terracotta (Roketstad's slate: PLAN-CHAPTERHOUSES.md question 3)
    THE ORDER'S PARTS are drawn the same in every host (PLAN-CHAPTERHOUSES.md section 1): the parabolic gate between two pylons with
    glyph panels and saffron banners, the street wall, the forecourt with the blue pool and the stele of the vow, the court's round
    walk, the arcaded galleries on the court's faces with the blue-and-white band over them, the drum hall under its terracotta cone
@@ -79,9 +80,9 @@ function vncDraw(G,E,H,D,o){o=o||{};reseed(D.seed+50+(H.seed%97));const F=H.fram
    const nw=Math.max(6,Math.round(R*1.4));for(let k=0;k<nw;k++){const a=(k+.5)/nw*Math.PI*2;if(Math.abs(Math.sin(a)-1)<.05)continue;const x=dr.x+Math.sin(a)*(R+.02),z=dr.z+Math.cos(a)*(R+.02);
     kput('vncRing',[x,pl+h*.62,z],vQ(a,Math.PI/2,0),[.55,1,.55],white);kput('vncDisc',[x,pl+h*.62,z],vQ(a,Math.PI/2,0),[.48,.06,.48],vC(0x1c2a3a));}
    vnDoor(dr.x,pl,dr.z+R+.04,0,1.6,2.6,'vStone',white,col.dark,false);
-   const cone=dr.cone;kput('vncCone',[dr.x,pl+h,dr.z],null,[R+.7,cone,R+.7],tile);
+   const cone=dr.cone,ct=D.cone==null?tile:vC(D.cone);kput('vncCone',[dr.x,pl+h,dr.z],null,[R+.7,cone,R+.7],ct);
    const ly=pl+h+cone*.62,lr=Math.max(.9,R*.16);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;vPst('vPost',dr.x+Math.sin(a)*lr,ly,dr.z+Math.cos(a)*lr,.07,1.4,col.dark);}
-   kput('vncDisc',[dr.x,ly,dr.z],null,[lr+.1,.12,lr+.1],col.dark);kput('vncCone',[dr.x,ly+1.4,dr.z],null,[lr+.35,1.1,lr+.35],tile);vBall('vBall',dr.x,ly+2.65,dr.z,.22,brass);
+   kput('vncDisc',[dr.x,ly,dr.z],null,[lr+.1,.12,lr+.1],col.dark);kput('vncCone',[dr.x,ly+1.4,dr.z],null,[lr+.35,1.1,lr+.35],ct);vBall('vBall',dr.x,ly+2.65,dr.z,.22,brass);
    if(vLit())vBall('vBulb',dr.x,ly+.7,dr.z,.3);}}
  /* the tower over the whisper cell: the host's form, the Order's bell, the finial that is the aerial; the sealed cell is not opened */
  {const t=Cp.tower,tx=(t.x0+t.x1)/2,tz=(t.z0+t.z1)/2,tw=t.x1-t.x0;vnReg('the tower ('+(t.form||'the chapter\'s')+')',tx,tz,tw/2,t.h+2);

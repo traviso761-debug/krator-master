@@ -158,5 +158,6 @@ the saffron spoke's monastery is the Order's seat on the Prismatic Council, not 
   (every node and 477 headcounts set out, laid out and lit); `verify.py dist/iziz-vernacular-halls.html --assert` (`chapterhouses`).
 
 Not yet: the round windows' relief rings are flat rings; the galleries' arches are straight-headed piers under a band, not parabolic;
-the other hosts' dresses (Dilihan, Dalab, Roketstad on this layer; Yuni's engine, Jimjam, Ys, Kautoa, Lux) are C2-C4's next steps;
+Roketstad's chapter (HM-15) is `hl_rep_hall_chapter` on the Republic's halls page (`vncDraw`'s `cone` option gives it
+slate); the other hosts' dresses (Dilihan, Dalab on this layer; Yuni's engine, Jimjam, Ys, Kautoa, Lux) are C2-C4's next steps;
 nothing is placed in a town (C5).

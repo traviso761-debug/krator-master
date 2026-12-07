@@ -59,8 +59,9 @@ if '--halls' in sys.argv:
     VEX = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
     paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     paths.update({'11-core-hall.js': os.path.join(ROOT, 'core', 'hall', '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(ROOT, 'core', 'hall', '20-core-hall-plan.js'),
-                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js')})
-    paths.update({f: os.path.join(VEX, f) for f in ('87ha-vnh-hall-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
+                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(ROOT, 'core', 'hall', '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(ROOT, 'core', 'hall', '70-core-hall-chapter-plan.js')})
+    paths.update({f: os.path.join(VEX, f) for f in ('87hc-vnc-chapter-draw.js', '87ha-vnh-hall-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
     paths.update({f: os.path.join(HERE, 'extra', f) for f in ('87hr-rep-hall-record.js', '87hs-rep-halls.js')})
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-hlsheet-matlib.js', '91t-hlsheet-tags.js')})
     S = ksheet.compose(HERE, paths, generative=generative + ['87hs-rep-halls.js'], pack='highlands', virtual={FURN_BUNDLE: furniture_bundle()}, target='halls')

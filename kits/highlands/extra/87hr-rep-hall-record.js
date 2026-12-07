@@ -14,7 +14,7 @@ const RHALL=(typeof KHALL!=='undefined'?KHALL:require('../../../core/hall/index.
  parts:{'gate.arch':{name:'brick arch with an ashlar keystone'},'crown.roof':{name:'slate gablet over the gate'},'band.rich':{name:'ashlar cornice'},'band.paint':{name:'tarred board under the eaves'},'win.wide':{name:'sash window in an ashlar surround'}},
  /* an emblem's colour, by who owns the hall (proposed) */
  emblem:{alchemists:0x3f7f6a,farmers:0x8a9a3a,smiths:0x5a5a62,salvagers:0x4a8a8a,astronomers:0x2f4f8a,rocketeers:0xb5421e,mechanics:0x9a7a3a,
-  'MC-01':0x4a5a6a,'MC-05':0x6a4a8a,'MC-11':0x5a5248,bourse:0x8a2a2a},
+  'MC-01':0x4a5a6a,'MC-05':0x6a4a8a,'MC-11':0x5a5248,bourse:0x8a2a2a,order:0x2a56a8},
  /* the catalog's Republican pieces a room holds (kits/catalog/krator-master-furniture-republican.js: their own footprints) */
  pieces:{counter:{key:'hl_rep_market_counter',w:2.4,d:.7},scale:{key:'hl_rep_weighing_beam',w:1.8,d:.4},rack:{key:'hl_rep_weapon_rack',w:2.52,d:.5,per:12}}});   /* the spear and shield rack is twice core/hall's rack and holds twice the loadouts */
 if(typeof module!=='undefined')module.exports=RHALL;

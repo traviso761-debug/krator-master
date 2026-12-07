@@ -88,3 +88,7 @@ Republic's spec on `core/hall` (`[G data]`: `RHALL.hall({kind, trade, rank | tra
 `hl_rep_hall_lodge`, `_town`, `_great`, `_company`, `_bourse` (`o.cut` `ground` or `upper` opens a storey). They are drawn by the Vernacular
 helper layer's hall drawer, read in place (`kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js`). The kit's fixed halls stay (`hl_rep_guild_*`,
 `hl_rep_kontor`, `hl_rep_muster`, `hl_rep_barracks`); a town mixes the two (H4). The sheet does not take them.
+**The Order's chapterhouse at Roketstad** (HM-15, `core/hall/PLAN-CHAPTERHOUSES.md`, C2) is `hl_rep_hall_chapter` on the same page:
+`core/hall`'s chapter programme and frame, drawn by the Vernacular layer's `vncDraw` (`kits/iziz-vernacular/extra/87hc`, read in
+place) in the Order's colours, with Roketstad's slate on the cone and the tower in the Republic's dress (fieldstone socle, stucco, ashlar
+quoins); verify's `chapterhouses` check covers it.
