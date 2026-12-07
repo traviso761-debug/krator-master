@@ -214,8 +214,8 @@
     "kits/qiblai/src/89q3m-qb-meditation.js": "a8525cab929a1073fa66bcdd9b9e0fe3713c54f898d81ec1431f1c92e682cf2e",
     "kits/qiblai/src/89q4-qb-temple.js": "2ca8a70993397bdfb6a023723056f428925f0b4e066751cf6e0804c2982d425e",
     "kits/qiblai/src/89q5-qb-interiors.js": "070beb72b4ac4c297879e2d5ac1cedada8c9467df9353ffb7b9379b02d1eb669",
-    "kits/qiblai/src/89q5f-qb-furnish.js": "912b8f633dd16c4e15a5eb4788dec38d9631cbc3dd08ac6f06a7309fd7da2444",
-    "kits/qiblai/src/89q5s-qb-shells.js": "6261ad0b19dbb8133cc9f3635022c261f8d1c083de180a0d21690275006fc09c",
+    "kits/qiblai/src/89q5f-qb-furnish.js": "0e67ee7937af75d2a54642c9941e5dd1d222f158832296ee891256d389c3c583",
+    "kits/qiblai/src/89q5s-qb-shells.js": "bc1385ef62be3634acef4bd322b9e07e5fea296e8b3e4a2121dc40c51c43f709",
     "kits/qiblai/src/89q6a-qb-mod-record.js": "6fc97fbe424333caee568d9df60125674aa8753e16944e9ca4b20f8de0354758",
     "kits/qiblai/src/89q6b-qb-mod-parts.js": "fb56db71da62873782f7f94710890c4b96cc6eef05e8c5bbea9ab9e1c05dac5a",
     "kits/qiblai/src/89q6c-qb-mod-houses.js": "e9bdd37ee66a5a09a906ed54698631ed0594e58434d4c211b7a6cf3411674cfd",
@@ -300,7 +300,7 @@
     "lore/tongues-of-krator.html": "9092f4e8089fd45c547dd8a87fbc5919285234eee28edc44f50b538cde250928",
     "settlements/xanadu/PORT.md": "c8b931b0b001eb148260709de774eaa45452fa748e07d8a1f97e38a8233e0a2e",
     "settlements/xanadu/build.py": "092f2584b9d0e776d2ac354d8e6b679b5e932d5935dbffd630b63916532f138f",
-    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
+    "settlements/xanadu/page-packs.json": "6985b72d2e3ff97eff060427620426ce2daadc01600bfd0f0c29fd4bf1f55b69",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -442,6 +442,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -468,14 +469,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/qiblai/build-manifest-kit.json": "b490621b31538556279cbee3ab5c0541095939f72277b9fe4c145e77b98520b7",
-    "kits/qiblai/dist/qiblai.html": "9022e6c7157d50749080f6968e5c049981323301562704c0ce8538be193fd56a",
+    "kits/qiblai/build-manifest-kit.json": "1fe4283d5cbc2f9888c331b76fa3547971298b49f88e10d027fd05cd26696494",
+    "kits/qiblai/dist/qiblai.html": "35f1a56256afad3896f14ed1b66bb54bc65346d57a1317e5fcd8cd48bf1942f6",
     "kits/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
     "kits/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    },
    "outputs_raw": {
-    "kits/qiblai/build-manifest-kit.json": "b490621b31538556279cbee3ab5c0541095939f72277b9fe4c145e77b98520b7",
-    "kits/qiblai/dist/qiblai.html": "9022e6c7157d50749080f6968e5c049981323301562704c0ce8538be193fd56a",
+    "kits/qiblai/build-manifest-kit.json": "1fe4283d5cbc2f9888c331b76fa3547971298b49f88e10d027fd05cd26696494",
+    "kits/qiblai/dist/qiblai.html": "35f1a56256afad3896f14ed1b66bb54bc65346d57a1317e5fcd8cd48bf1942f6",
     "kits/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
     "kits/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    }

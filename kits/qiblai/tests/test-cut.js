@@ -63,6 +63,21 @@ for (const [x, z, ry] of [[0, 0, 0], [37.5, -12, 0.7], [-80, 200, Math.PI]]) {
   const P = page(0, 0, 0), r = P.K.qnIxCut(P.T, P.g, {skip: op => /\.street\./.test(String(op.door))});
   T.ok('a skipped door (a shut leaf into the rock) is left whole', r.doors === 0 && !hidden(P.im, 0) && !hidden(P.im, 1));
 }
+/* one block under two buildings (FE's Lip Range: four houses on one block): the second building's call cuts the first one's
+   redrawn mesh again, so both doorways are open in the one mesh that is left */
+{
+  const P = page(0, 0, 0); P.K.qnIxCut(P.T, P.g);
+  const g2 = new THREE.Group(); g2.name = 'interior:t2'; global.scene.add(g2);
+  const T2 = {plan: {walls: [{kind: 'exterior', a: [2.7, -2.7], b: [-2.7, -2.7], out: [0, -1], y: 0, openings: [{u: 2.7, w: 1.1, y0: 0, y1: 2.2, door: 't2.street.0'}]}]}};
+  const r = P.K.qnIxCut(T2, g2), cuts = P.chunk.children.filter(c => c.userData.qbCut), cut = cuts[0];
+  const back = (u, y) => { cut.updateMatrixWorld(true); const rc = new THREE.Raycaster(new THREE.Vector3(u, y, -2), new THREE.Vector3(0, 0, -1), 0, 5);
+    const side = cut.material.side; cut.material.side = THREE.DoubleSide; const h = rc.intersectObject(cut); cut.material.side = side; return h.length ? Math.round(h[0].distance * 1000) / 1000 : null; };
+  T.ok('the second building cuts the first one\'s redrawn block', r.doors === 1 && r.cut === 1 && cuts.length === 1, JSON.stringify(r) + ', ' + cuts.length + ' cut meshes');
+  T.ok('both doorways are open in the block left', ray(P, cut, 0, 1) === null && back(0, 1) === null && Math.abs(back(1, 1) - 1) < 1e-3, 'front ' + ray(P, cut, 0, 1) + ', back ' + back(0, 1) + ', beside ' + back(1, 1));
+  let area = 0; const Pa = cut.geometry.attributes.position, e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (let i = 0; i < Pa.count; i += 3) { const v = [0, 1, 2].map(j => new THREE.Vector3().fromBufferAttribute(Pa, i + j)); area += e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).length() / 2; }
+  T.ok('the block left is the box less both doorways', Math.abs(area - (6 * 6 * 2 + 6 * 4 * 4 - 2 * 1.1 * 2.2)) < 1e-3, 'area ' + area);
+}
 /* the count for the verify harness (globalThis.KDOORCUT.qiblai, plan 3 K1): a door cut clean is counted cut; a wall turned
    across the doorway (its faces not parallel to the door, which the cutter leaves) is counted uncut, with why */
 {
