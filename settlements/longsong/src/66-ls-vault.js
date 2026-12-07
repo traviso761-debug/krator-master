@@ -135,6 +135,8 @@ function vSeal(x,y,z,nx,nz,label){lsDecal(SIGNS.SEAL,x+nx*.06,y,z+nz*.06,.42,1.7
  // ---------------------------------------------------------------- the open vault: shelves along both walls, each relic under its card
  {const R=LS.VAULT[2],y=R.y0;
   for(const zw of [R.z0+VWT+.82,R.z1-VWT-.82])for(let x=R.x0+2.2;x<R.x1-2.2;x+=3.4){
+   /* no bay stands across a doorway of its wall (the closed vault's, the Oath Room's, the Sealed Library's, the Cistern's) */
+   if(LS.VAULT_DOORS.some(D=>D.axis==='z'&&Math.abs(D.at-(zw<88?R.z0:R.z1))<.05&&x+1.9>Math.min(D.s0,D.s1)&&x-1.9<Math.max(D.s0,D.s1)))continue;
    ARCH.box('v-wood',x,y,zw,3.1,.12,1.3,{col:0x4a2418});for(let s=1;s<4;s++)ARCH.box('v-wood',x,y+s*1.4,zw,3.1,.08,1.3,{col:0x5a2a1a,bottom:true});
    for(const e of [-1.5,1.5])ARCH.box('v-wood',x+e,y,zw,.1,4.4,1.3,{col:0x3a1c12});
    for(let s=0;s<3;s++){const S=KRAND.stream(KRAND.hash(131,Math.round(x),s,Math.round(zw)));const kind=S.int(0,4),px=x+S.range(-.9,.9),py=y+s*1.4+.1;

@@ -4,7 +4,7 @@
 
 Docs: `KNOWN_ISSUES.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/highlands.html`
+Built output (never open it; edit `src/` and rebuild): `dist/highlands-halls.html`, `dist/highlands.html`
 
 Build: `cd kits/highlands && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -22,25 +22,25 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `73-hl-carve.js` | 32 **big** | Slavic stolbtsy, kapliczka shrine posts & kubysh (9); round 2: branch rules, kapliczka pillars, signs, (27); dougong / carved console brackets under civic ea (81); Slavic prichelina bargeboards, polotentse towel- (97); windows, porches, balconies (122); towers (Peles, clocktowers, wall towers) (158); bamboo (tribal and the poorest Republican/Rustic (187); cliff walkways (tribal cliff settlements) (200); yard furniture of the highlands (224); round 4: fitting murals and bracket rows (hlFlus (262) |
 | `73b-hl-frame.js` | 32 **big** | textures (29); the house's frame, chosen once (like the Fachwer (65); the pieces (76); a frame face (the new hnFachFace) (94); the four overrides (144); the frame and the roof (round 7b) (168); harlequin roofs (the Izmailovo temple, round 7b) (235); balustrades (round 7c) (249); the temple's great dome, flattened (round 7c) (268); glazed polychrome tile (round 10) (279) |
 | `74-rep-dwell.js` | 33 **big** | R-A kit items and helpers (prefix hRA / hnRA) (9); POOR (65); MIDDLE (96); RICH (135); RICH (cont.) (236) |
-| `75-rep-trade.js` | 48 **big** | R-A trade furniture (prefix hnRA) (9); TAVERNS AND INNS (58); SHOPS AND WORKSHOPS (199); SMITHIES (310); STABLES AND WAREHOUSES (361); registry (443) |
-| `76-rep-civic.js` | 45 **big** | R-B kit items (prefix hRB) (9); R-B helpers (prefix hnRB) (38) |
+| `75-rep-trade.js` | 46 **big** | R-A trade furniture (prefix hnRA) (9); TAVERNS AND INNS (51); SHOPS AND WORKSHOPS (192); SMITHIES (303); STABLES AND WAREHOUSES (354); registry (436) |
+| `76-rep-civic.js` | 44 **big** | R-B kit items (prefix hRB) (9); R-B helpers (prefix hnRB) (38) |
 | `76c-rep-capital.js` | 8 | 1. the Arsenal of the Republic (8); 2. the Mint and Treasury (30); 3. the Rocketeers' Guild (48) |
-| `77-rep-guild.js` | 20 | Mercenary Guild (8); Alchemists' Guild (high explosives) (46); Farmers' Guild (94); Guild of Smiths (132); Mechanics' Guild (clockwork) (160) |
+| `77-rep-guild.js` | 20 | Mercenary Guild (8); Alchemists' Guild (high explosives) (44); Farmers' Guild (92); Guild of Smiths (130); Mechanics' Guild (clockwork) (157) |
 | `77b-rep-guild2.js` | 17 |  |
 | `77c-rep-hydro.js` | 39 **big** |  |
-| `78-rep-grand.js` | 58 **big** | package helpers (prefix hnRC / hRC) (11); the Peles tower (wall towers, gate, fortress) (108); the town wall (148); the town gate (184); Hall of the Republic (218); the fortress (330); the Forgehouse (424); the generator (492) |
-| `79-rep-land.js` | 30 **big** | kit items: natural rock (hRCLeaf / hRCHedgeB fol (9); farm furniture (13); granary: a log crib raised on staddle stones (47); farmhouse: the Saxon courtyard farmstead (66); farm: a field plot of strips (105); animal pens (136); windmill: a timber post mill (160); watermill: a log mill on its race (189); the mine (214); the quarry (251) |
+| `78-rep-grand.js` | 58 **big** | package helpers (prefix hnRC / hRC) (11); the Peles tower (wall towers, gate, fortress) (105); the town wall (145); the town gate (181); Hall of the Republic (215); the fortress (327); the Forgehouse (421); the generator (489) |
+| `79-rep-land.js` | 28 | kit items: natural rock (hRCLeaf / hRCHedgeB fol (9); farm furniture (13); granary: a log crib raised on staddle stones (34); farmhouse: the Saxon courtyard farmstead (53); farm: a field plot of strips (92); animal pens (123); windmill: a timber post mill (144); watermill: a log mill on its race (173); the mine (198); the quarry (235) |
 | `79b-rep-salvage.js` | 15 | R1 — the tank house (17); R2 — the hull-plate tower house (47); I1 — the powder works (75); I2 — the hull-breaker's yard (104) |
 | `79c-rep-apoc.js` | 25 | 1. the hull-vault warehouse (41); 2. the Scrap Kontor (60); 3. the container stack (78); 4. the silo house (94); 5. the tank-cluster row (117); 6. the crawler house (136); 7. the salvage garage (152); 8. the container shop row (174); 9. the lantern stall (186); 10. the radome tower house (204) |
 | `79d-rep-scrap2.js` | 9 | 1. the stage tenement (10); 2. the smelter (27); 3. the wreck market hall (40); 4. the press works (52); 5. the gasholder tenement (64) |
 | `79e-rep-arco.js` | 13 |  |
 | `79f-rep-shipbreak.js` | 8 |  |
-| `80-rus-dwell.js` | 25 | Rustic kit items + helpers (prefix hRU / hnRU) (7); POOR (65); MIDDLE (104); RICH (153) |
+| `80-rus-dwell.js` | 23 | Rustic kit items + helpers (prefix hRU / hnRU) (7); POOR (52); MIDDLE (91); RICH (140) |
 | `81-rus-village.js` | 29 | helpers (prefix hnRU) (7); TEMPLE AND HALL (22); TRADE AND CRAFTS (111); FARMS AND MILLS (197) |
-| `81b-rus-salvage.js` | 12 | 1. the tank stue (8); 2. the container chalet (36); 3. the hull naust (59); 4. the silo stabbur (84); 5. the scrap-iron market (102) |
-| `81c-rus-trades.js` | 76 **big** | HIGHLANDS / RUSTIC — Slavic & Carpathian trades  (1); 1. FOOD AND HOSPITALITY (70); 2. CRAFTS AND WORKS (252); 3. CIVIC AND SACRED (540); 4. WALLS AND GARRISON (761); 5. ORCHARDS AND DAIRIES (892) |
+| `81b-rus-salvage.js` | 11 | 1. the tank stue (8); 2. the container chalet (36); 3. the hull naust (59); 4. the silo stabbur (84); 5. the scrap-iron market (102) |
+| `81c-rus-trades.js` | 75 **big** | HIGHLANDS / RUSTIC — Slavic & Carpathian trades  (1); 1. FOOD AND HOSPITALITY (70); 2. CRAFTS AND WORKS (252); 3. CIVIC AND SACRED (540); 4. WALLS AND GARRISON (761); 5. ORCHARDS AND DAIRIES (892) |
 | `81d-rus-water.js` | 21 | HIGHLANDS / RUSTIC — Lake, fjord & riverfront (8 (1); LAKE AND RIVERFRONT (45) |
-| `82-rus-baronial.js` | 65 **big** | HIGHLANDS / RUSTIC — Baronial & Caucasus clan bu (1); 1. NARROW-COBBLED BURGH DWELLINGS & TENEMENTS (211); 2. WYND TRADES, MARANI TAVERN & SILK-TRAIL FACTO (317); 3. THE NINE CLANS, TOLBOOTH BOURSE, THING-STEAD  (394) |
+| `82-rus-baronial.js` | 67 **big** | HIGHLANDS / RUSTIC — Baronial & Caucasus clan bu (1); 1. NARROW-COBBLED BURGH DWELLINGS & TENEMENTS (231); 2. WYND TRADES, MARANI TAVERN & SILK-TRAIL FACTO (337); 3. THE NINE CLANS, TOLBOOTH BOURSE, THING-STEAD  (414) |
 | `88-hl-dress.js` | 10 | RECLAIMED variants (round 3) (25); clocks (round 5) (87); glazed roof tile, per building (round 10e) (96) |
 | `89-hl-trades.js` | 9 | HIGHLANDS — the Voth census trades [G data] (1) |
 | `89y-hl-furnish.js` | 8 | furniture: PLACED from the catalog, not drawn (1) |
@@ -52,4 +52,5 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
+| `halls` | `89z-rows.js` | 3 |
 | `sheet` | `88y-hlsheet-matlib.js`, `89z-rows.js`, `91t-hlsheet-tags.js` | 7 |

@@ -154,7 +154,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -202,10 +202,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids.html": "152e5cfeb34bdef1c2094f08995ec9afd482123ee7b636657925c3dbf5060cd1"
+    "biomes/arachnoids/dist/arachnoids.html": "4d39ae1fce1b323fcf5ccbf6e0ae8108b182b6df4f2825f302a9aaf9af2e400f"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids.html": "152e5cfeb34bdef1c2094f08995ec9afd482123ee7b636657925c3dbf5060cd1"
+    "biomes/arachnoids/dist/arachnoids.html": "4d39ae1fce1b323fcf5ccbf6e0ae8108b182b6df4f2825f302a9aaf9af2e400f"
    }
   },
   "build.py --station frostrim": {
@@ -328,7 +328,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -376,10 +376,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-frostrim.html": "2afea1fab02cf07b99f76b0bf8cdf0a019285e11cadb34bcc93ce6261a7e6c3b"
+    "biomes/arachnoids/dist/arachnoids-frostrim.html": "9f2039b6e875dd403ff870f5e58204e48989372d396d32400355512b431d098a"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-frostrim.html": "2afea1fab02cf07b99f76b0bf8cdf0a019285e11cadb34bcc93ce6261a7e6c3b"
+    "biomes/arachnoids/dist/arachnoids-frostrim.html": "9f2039b6e875dd403ff870f5e58204e48989372d396d32400355512b431d098a"
    }
   },
   "build.py --station fumarole": {
@@ -511,7 +511,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -559,10 +559,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-fumarole.html": "5ccd4840764984b815ffac10620c898d5b6acb6a57f92d948f50487d2bdd2d8d"
+    "biomes/arachnoids/dist/arachnoids-fumarole.html": "3b12c7e860237a1350d32a8a532b22b1b44e0cb88cc8e54d2f00cd898cf947c6"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-fumarole.html": "5ccd4840764984b815ffac10620c898d5b6acb6a57f92d948f50487d2bdd2d8d"
+    "biomes/arachnoids/dist/arachnoids-fumarole.html": "3b12c7e860237a1350d32a8a532b22b1b44e0cb88cc8e54d2f00cd898cf947c6"
    }
   },
   "build.py --station ledges": {
@@ -702,7 +702,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -750,10 +750,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids-ledges.html": "f5fd27ee119044184592049cc8966dc801fa2dcf87ead927e669d3c1a8c13c3c"
+    "biomes/arachnoids/dist/arachnoids-ledges.html": "8d3e71f603939a29c1e4e3b0de3e2f55c3b3cf1f0fdabcb603ffc0b6eae8df31"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids-ledges.html": "f5fd27ee119044184592049cc8966dc801fa2dcf87ead927e669d3c1a8c13c3c"
+    "biomes/arachnoids/dist/arachnoids-ledges.html": "8d3e71f603939a29c1e4e3b0de3e2f55c3b3cf1f0fdabcb603ffc0b6eae8df31"
    }
   },
   "build.py --station nexus": {
@@ -909,7 +909,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -957,10 +957,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arachnoids/dist/arachnoids.html": "152e5cfeb34bdef1c2094f08995ec9afd482123ee7b636657925c3dbf5060cd1"
+    "biomes/arachnoids/dist/arachnoids.html": "4d39ae1fce1b323fcf5ccbf6e0ae8108b182b6df4f2825f302a9aaf9af2e400f"
    },
    "outputs_raw": {
-    "biomes/arachnoids/dist/arachnoids.html": "152e5cfeb34bdef1c2094f08995ec9afd482123ee7b636657925c3dbf5060cd1"
+    "biomes/arachnoids/dist/arachnoids.html": "4d39ae1fce1b323fcf5ccbf6e0ae8108b182b6df4f2825f302a9aaf9af2e400f"
    }
   }
  }

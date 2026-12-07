@@ -167,7 +167,9 @@ const ARCH=(function(){
  return {has,box,cyl,ring,dome,quad,quadUV,bandRing,bandBox,bandLine,wedge,slab,face,perforatedFace,tri,finish,col,rot,A,MATS,stdMat};})();
 
 // ---------------------------------------------------------------- the pieces (the vocabulary), in the kit's local terms
-const LSP={white:0xf2efe6,white2:0xe8e2d4,red:0x8e2f24,red2:0x7a271f,maroon:0x4a1c18,blue:0x2e5a9c,blue2:0x1f3f78,blueWhite:0xdfe6ef,
+/* order: the Order of Historians' saffron (core/sockets' field, #c8601a): every band, coping and painted rail of the palaces (the owner,
+   2026-12-07; they were maroon and palace red). The Red Palace's red-ochre wall face stays red */
+const LSP={order:0xc8601a,white:0xf2efe6,white2:0xe8e2d4,red:0x8e2f24,red2:0x7a271f,maroon:0x4a1c18,blue:0x2e5a9c,blue2:0x1f3f78,blueWhite:0xdfe6ef,
  black:0x161412,dark:0x24201c,saffron:0xe0a030,gold:0xd8b048,granite:0xb6b0a6,granite2:0x948e86,wood:0x7a2e1e,woodDark:0x3a1e14,roof:0x8a847a};
 
 var LS_WINLIT=[],LS_WINS=[];
@@ -329,7 +331,7 @@ function lsFlightHole(r){const F=r.flight,dx=F.b[0]-F.a[0],dz=F.b[1]-F.a[1],hw=F
 function lsStairHood(h,yR,exit,at,o){o=o||{};const t=.3,H=o.h||2.6,x0=h.x0-t,x1=h.x1+t,z0=h.z0-t,z1=h.z1+t,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,dw=.6;
  const u=exit==='n'?x1-at:exit==='s'?at-x0:exit==='w'?at-z0:z1-at,fh={};fh[exit]=[{u0:u-dw,u1:u+dw,v0:yR-.05,v1:yR+2.1}];
  ARCH.box('wall',cx,yR-.05,cz,w,H+.05,d,{col:LSP.white,topCol:LSP.granite,bottom:false,faceHoles:fh});
- ARCH.box('twig',cx,yR+H-.55,cz,w+.12,.45,d+.12,{col:LSP.maroon,top:false,bottom:false});
+ ARCH.box('twig',cx,yR+H-.55,cz,w+.12,.45,d+.12,{col:LSP.order,top:false,bottom:false});
  /* inside: the four walls and the ceiling, seen from the stair */
  const C=0xeae4d8,y0=yR-.05,y1=yR+H-.02,door=(a,b,fx,fz,N,side)=>{if(side!==exit){ARCH.face('wall',a(y0),b(y0),b(y1),a(y1),N,C);return;}
    const L=Math.hypot(b(0)[0]-a(0)[0],b(0)[2]-a(0)[2]),ua=exit==='n'||exit==='s'?at-h.x0:at-h.z0,P=(q,y)=>{const A=a(y),B=b(y);return [A[0]+(B[0]-A[0])*q/L,y,A[2]+(B[2]-A[2])*q/L];};
@@ -395,7 +397,7 @@ function lsBlock(x,z,w,d,yG,y0,floors,storey,o){
  /* A STAIR THROUGH THE ROOF (2026-12-07): `roofHoles` [{x0, x1, z0, z1}] are cut through the whole roof build-up (the
     soffit at yT, the slab's top 0.84 m over the band), each lined with a shaft; the caller draws the hood over it
     (lsStairHood). With holes the build-up is its sides, one soffit and one top (the hidden inner faces are not drawn) */
- if(o.band!==false&&o.roofHoles&&o.roofHoles.length){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.maroon:LSP.red2,yR=yT+bh+.84,HS=o.roofHoles;
+ if(o.band!==false&&o.roofHoles&&o.roofHoles.length){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.order:LSP.order,yR=yT+bh+.84,HS=o.roofHoles;
   ARCH.box(o.rich?'twig':'wall',x,yT,z,tw+.3,bh,td+.3,{col:bc,top:false,bottom:false});
   ARCH.box(fam,x,yT+bh,z,tw+.4,.7,td+.4,{col:body,top:false,bottom:false});
   ARCH.box('dark',x,yT+bh+.7,z,tw+.5,.14,td+.5,{col:LSP.dark,top:false,bottom:false});
@@ -409,7 +411,7 @@ function lsBlock(x,z,w,d,yG,y0,floors,storey,o){
    const m=Math.floor(td/3.2);for(let i=0;i<m;i++){const u=-td/2+(i+.5)*td/m;for(const s of [-1,1])ARCH.cyl('gilt',x+s*(tw/2+.2),yT+bh*.5,z+u,.36,.36,.08,{seg:10,col:LSP.gold,bottom:true});}}
   if(o.blueCourse)ARCH.bandBox('mosaic',x,yT-.62,z,tw+.36,.62,td+.36,{});
   return yR;}
- if(o.band!==false){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.maroon:LSP.red2;
+ if(o.band!==false){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.order:LSP.order;
   ARCH.box(o.rich?'twig':'wall',x,yT,z,tw+.3,bh,td+.3,{col:bc,top:false,bottom:!o.rich,botCol:LSP.woodDark});
   if(o.rich)ARCH.box('wood',x,yT,z,tw+.3,.04,td+.3,{col:LSP.woodDark,sides:'',top:false,bottom:true});
   if(o.roundels){const n=Math.floor(tw/3.2);for(let i=0;i<n;i++){const u=-tw/2+(i+.5)*tw/n;
@@ -459,13 +461,13 @@ function lsGiltRoof(x,y,z,w,d,h,o){o=o||{};const C=ARCH.col(LSP.gold);
   const pw=w*.86,pd=d*.86;
   ARCH.box('paving',x,y-.18,z,pw+.2,.24,pd+.2,{col:LSP.granite,topCol:LSP.granite2,bottom:true,botCol:LSP.woodDark});
   for(const sx of [-1,1])for(const sz of [-1,1]){
-   ARCH.box('wall',x+sx*(pw/2-.38),y,z+sz*(pd/2-.38),.76,2.1,.76,{col:LSP.red,bottom:true});}
+   ARCH.box('wall',x+sx*(pw/2-.38),y,z+sz*(pd/2-.38),.76,2.1,.76,{col:LSP.order,bottom:true});}
   for(const sz of [-1,1]){
-   ARCH.box('wall',x,y,z+sz*(pd/2-.18),pw-.8,.72,.32,{col:LSP.red,topCol:LSP.woodDark});
+   ARCH.box('wall',x,y,z+sz*(pd/2-.18),pw-.8,.72,.32,{col:LSP.order,topCol:LSP.woodDark});
    const nc=Math.max(2,Math.round(pw/3.6));
    for(let i=1;i<nc;i++){const u=-pw/2+i*pw/nc;ARCH.cyl('wood',x+u,y+.7,z+sz*(pd/2-.28),.15,.13,1.4,{seg:8,col:LSP.wood});}}
   for(const sx of [-1,1]){
-   ARCH.box('wall',x+sx*(pw/2-.18),y,z,.32,.72,pd-.8,{col:LSP.red,topCol:LSP.woodDark});
+   ARCH.box('wall',x+sx*(pw/2-.18),y,z,.32,.72,pd-.8,{col:LSP.order,topCol:LSP.woodDark});
    const nc=Math.max(2,Math.round(pd/3.6));
    for(let i=1;i<nc;i++){const v=-pd/2+i*pd/nc;ARCH.cyl('wood',x+sx*(pw/2-.28),y+.7,z+v,.15,.13,1.4,{seg:8,col:LSP.wood});}}
   ARCH.box('wood',x,y+1.82,z,pw+.16,.28,pd+.16,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
@@ -478,7 +480,7 @@ function lsGiltRoof(x,y,z,w,d,h,o){o=o||{};const C=ARCH.col(LSP.gold);
    for(let k=0;k<6;k++){const t0=k/6,zz=z+.4-t0*(pd*.48+.5),yy=y+.56+t0*.18,rr=.03+.038*t0*t0;
     ARCH.cyl('gilt',x+sx,yy,zz,rr*1.15,rr,.46,{seg:8,col:LSP.gold,bottom:true});}}
  }else{
-  ARCH.box('wall',x,y,z,w*.86,2.1,d*.86,{col:LSP.red,top:true,topCol:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+  ARCH.box('wall',x,y,z,w*.86,2.1,d*.86,{col:LSP.order,top:true,topCol:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
  }
  for(let i=0;i<8;i++){const u=-w*.43+i*w*.86/7;for(const s of [-1,1])ARCH.box('wood',x+u,y+1.55,z+s*d*.43,.4,.55,.65,{col:LSP.woodDark,bottom:true});}
  const e=1.2,y1=y+2.1,hw=w/2+e,hd=d/2+e,rw=Math.max(.5,w*.12),yR=y1+h;
@@ -502,7 +504,7 @@ function lsChorten(x,y,z,s,o){o=o||{};let yy=y;
  for(let i=0;i<4;i++){const w=(7-i*1.1)*s;ARCH.box('wall',x,yy,z,w,.9*s,w,{col:LSP.white,bottom:true});yy+=.9*s;}
  ARCH.cyl('wall',x,yy,z,2.2*s,2.6*s,.6*s,{seg:18,col:LSP.white,bottom:true});yy+=.6*s;
  ARCH.dome('wall',x,yy,z,2.4*s,{seg:20,rows:6,col:LSP.white,k:1.05});yy+=2.4*s;
- ARCH.box('wall',x,yy,z,1.6*s,1*s,1.6*s,{col:LSP.white,bottom:true});ARCH.box('twig',x,yy+.15*s,z,1.7*s,.5*s,1.7*s,{col:LSP.maroon,top:false,bottom:false});yy+=1*s;
+ ARCH.box('wall',x,yy,z,1.6*s,1*s,1.6*s,{col:LSP.white,bottom:true});ARCH.box('twig',x,yy+.15*s,z,1.7*s,.5*s,1.7*s,{col:LSP.order,top:false,bottom:false});yy+=1*s;
  ARCH.cyl('gilt',x,yy,z,.7*s,.3*s,3.4*s,{seg:12,col:LSP.gold,bottom:true});for(let i=0;i<13;i++)ARCH.ring('gilt',x,yy+i*.25*s,z,.7*s-i*.03*s,.08*s,.1*s,{seg:12,col:LSP.gold});yy+=3.4*s;
  ARCH.cyl('gilt',x,yy,z,.9*s,.2*s,.35*s,{seg:12,col:LSP.gold,bottom:true});ARCH.dome('gilt',x,yy+.4*s,z,.3*s,{seg:8,rows:3,col:LSP.gold});
  ARCH.cyl('gilt',x,yy+.7*s,z,.06*s,.02*s,.8*s,{seg:5,col:LSP.gold});}

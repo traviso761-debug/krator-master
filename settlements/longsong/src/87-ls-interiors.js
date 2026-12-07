@@ -107,6 +107,10 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
    for(const w of LS_WINS){if(w[3]*-nx+w[4]*-nz<.9||w[1]<y0+.25||w[1]+w[6]>y1-.55)continue;
     const dd=(w[0]-a[0])*-nx+(w[2]-a[1])*-nz,u=(w[0]-a[0])*tx+(w[2]-a[1])*tz,hw=w[5];
     if(dd<.05||dd>4||u<hw+.12||u>L-hw-.12)continue;
+    /* not through another room: a facade's window 4 m off stood for the next cell's wall too, and its reveal ran across the
+       passage between (the L3 passages to the front range, 1.4 m over the floor: no walker passed) */
+    {const qx=a[0]+tx*u-nx*.4,qz=a[1]+tz*u-nz*.4;
+     if(LS.ROOMS.list.some(q=>q!==r&&!q.outdoor&&Math.abs(q.y-r.y)<1.2&&(q.circle?Math.hypot(qx-q.circle.x,qz-q.circle.z)<q.circle.r:qx>q.x0&&qx<q.x1&&qz>q.z0&&qz<q.z1)))continue;}
     out.push({edge:i,u0:u-hw,u1:u+hw,v0:w[1],v1:w[1]+w[6],dd,x:a[0]+tx*u,y:w[1]+w[6]/2,z:a[1]+tz*u,nx,nz,round:w[7]||0});}}
   return (WIN_OF[r.id]=out);}
  // the daylight behind the panes: one unlit material for every floor, its colour the hour's sky (89x: LSIXD.PANE)

@@ -380,8 +380,11 @@ function compute(r){const t0=performance.now(),seed=parseInt(hash(r.id),16)%1000
   const fixtures=pieces.filter(p=>p.y<r.y+2.4&&!p.on).map(p=>({id:p.id,kind:'piece',x:p.x,z:p.z,ry:p.ry,w:p.w,d:p.d,h:p.h,clearance:{front:p.key.indexOf('cushion')>=0?.35:.5}}));
   // the columns of a hall (the Hall of Pillars), any room stairwell flight, and the slow-water central basin stand before anything is placed
   (r.columns||[]).forEach((c,i)=>fixtures.push({id:r.id+'.col'+i,kind:'column',x:c[0],z:c[1],ry:0,w:.7,d:.7,h:r.h}));
-  if(r.flight){const F=r.flight,fx=(F.a[0]+F.b[0])*.5,fz=(F.a[1]+F.b[1])*.5,fL=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),alongZ=Math.abs(F.b[1]-F.a[1])>Math.abs(F.b[0]-F.a[0]);
-   fixtures.push({id:r.id+'.flight',kind:'stair',x:fx,z:fz,ry:0,w:alongZ?F.w+.6:fL+.8,d:alongZ?fL+.8:F.w+.6,h:r.h});}
+  /* a flight stands on its room's floor only where a head does not pass under it: the slab's underside is open (87), so the
+     fixture ends where the underside is 2.3 m up, and a door beside the flight's head opens under it */
+  if(r.flight){const F=r.flight,fL=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),alongZ=Math.abs(F.b[1]-F.a[1])>Math.abs(F.b[0]-F.a[0]),uc=Math.min(1,2.52/(F.rise||r.h)),
+    ux=(F.b[0]-F.a[0])/fL,uz=(F.b[1]-F.a[1])/fL,l0=-.4,l1=uc>=1?fL+.4:fL*uc,len=l1-l0,fx=F.a[0]+ux*(l0+l1)*.5,fz=F.a[1]+uz*(l0+l1)*.5;
+   fixtures.push({id:r.id+'.flight',kind:'stair',x:fx,z:fz,ry:0,w:alongZ?F.w+.6:len,d:alongZ?len:F.w+.6,h:r.h});}
   if(r.feature==='slowwater'){const xm=(r.x0+r.x1)*.5,zm=(r.z0+r.z1)*.5,bw=Math.min(3.5,(r.x1-r.x0)-2.8)+.8,bd=Math.min(3.5,(r.z1-r.z0)-2.8)+.9;
    fixtures.push({id:r.id+'.slowwater',kind:'fountain',x:xm,z:zm,ry:0,w:bw,d:bd,h:3.4});}
   floorHoles(r).forEach((h,i)=>fixtures.push({id:r.id+'.hole'+i,kind:'stair',x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2,ry:0,w:Math.max(.3,h.x1-h.x0-.5),d:Math.max(.3,h.z1-h.z0-.5),h:1.1}));   /* (a quarter metre inside the opening's rim: a door beside it keeps its walkable cells) */

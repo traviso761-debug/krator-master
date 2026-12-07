@@ -71,18 +71,18 @@
 
 ## The as-built run's open findings (2026-12-07)
 
-`asbuilt/REVIEW.md` is the list after the fixes (263 findings, from 363). Open and known: the printing house's box
-of rooms nearly touches its oval of glass at the four corners, so its covered walk is four lenses and the corner ways
-between them are not there; the Red Vestibule and the Assembly open on 3.8 m no record claims; a granite face about
-0.5 m high stands in the ward houses' ground-floor rooms (what draws it was not found); the farm's fields run under
-the Closed Ward's rooms; both gatehouse pylons are hollow over their rooms. 11 rooms are short of a required piece in
-the bake (a door beside a stair's foot); the verify allows 13. The record splits `FURNISH-PLAN.md` proposes are not
-done (section 8 there).
+`asbuilt/REVIEW.md` is the list after the third run (236 findings, from 363 and 263). Open and known: both gatehouse
+pylons, the Eastern Watch's roof storeys and the drum's cone are space no record claims; the caravanserai's and the
+Geomancers' stair rooms have their way out to the court under the low half of the flight; 7 rooms are short of a
+required piece in the bake (the verify allows 13). The record splits `FURNISH-PLAN.md` proposes are not done (section 8
+there).
 
-**Godot's navmesh (2026-12-07).** `oidong_monastery_nav_test` reaches 588 of 702 rooms from the Great Gate (its bar is
-85%: 597) and fails two routes, to the Closed Vault and the Procrastinator Hall; those two failed before this work too.
-The 82 rooms newly out of reach are the L3 outer cells (`wp.k3.cells-e.*`, `wp.k3.cells-w.*`): their corridors' end
-doors led to stairs no one had drawn, and the records now take them through a passage (`...a01`, `...b01`) to the front
-range. The page is open there at L2 and L3 alike; on the navmesh the L2 passages connect and the L3 ones stop at the
-passage's own door (x 80.8 / -80.8, z 23.6, y 53.5). Not found why. The nav is baked on 80 m tiles from x -390 (a 160
-m tile over the palaces passes Recast's vertex limit and bakes empty), and the map takes about five minutes to sync.
+**Godot's navmesh (2026-12-07).** `oidong_monastery_nav_test` passes: 684 of 702 rooms from the Great Gate, every
+route. Out of reach still: the base's lower storey (`base.k-2.*`, 8 rooms) and the two keepers' cells, `rw.k2.map-room`,
+`wp.k4.cells-iw.b16` and `-ie.b16`, one room of the Hall of Forms and four of the lay village; not looked at. The nav is
+baked on 80 m tiles from x -390 (a 160 m tile over the palaces passes Recast's vertex limit and bakes empty), and the
+map takes about five minutes to sync (the test waits for the Deep Stair's head, up to 900 s).
+
+**The palaces' accents are the Order's saffron** (the owner, 2026-12-07): `LSP.order` (#c8601a, core/sockets' field for
+the Order of Historians) on every band, coping, stair wall and pavilion rail that was maroon or palace red. The band is
+lsBlock's, so the Order's houses in the ward have it too. The Red Palace's red-ochre wall face stays red.

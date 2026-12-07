@@ -142,7 +142,7 @@ function assemble(ctx){const C=collect(),own=owners(),T=KTAGS.page,box=ctx.box,i
    material:mid,lod:null,count:1,dynamic:true,visible:true,owners:[own(ww.x,ww.y,ww.z)],geometry:gg,matrices:P(mats),colours:null,extras:{},wheel:ww});}
  const groups=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),nm=new THREE.Matrix3(),nv=new THREE.Vector3();
  for(const o of meshes){const u=o.userData||{};
-  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
+  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet||u.orderhouse)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
   if(u.interiors&&!o.visible){C.drop('an interiors floor not shown');continue;}
   const m0=Array.isArray(o.material)?o.material[0]:o.material;
   if(!m0||(m0.blending===THREE.AdditiveBlending&&!(u.vault&&m0.isShaderMaterial))){C.drop('additive');continue;}
@@ -180,7 +180,7 @@ function exportMetadata(){
  [['Inside the Great Assembly Hall (the skylight columns)','wp.assembly'],['The Hall of the Founders (the chortens)','rp.k0.founders'],
   ['The Chapel of the Lost Monastery','rp.k0.lost-chapel'],['Archive Stacks I: the Peoples','rp.k2.stacks-peoples'],
   ['The Catalogue of the Archive','rp.k0.catalogue'],['A lecture hall of the School (the Cataclysm)','wp.k0.w.out.cataclysm'],
-  ['A monk\'s cell','wp.k1.cells-w.a06'],['The Library\'s reading rooms','wp.k2.library'],['The refectory','wp.k1.refectory'],
+  ['A monk\'s cell','wp.k1.cells-w.a06'],['The Order\'s archives (the reading rooms)','wp.k2.library'],['The refectory','wp.k1.refectory'],
   ['The Council of the Order','rp.k5.council.council'],['The Chronicle Hall','rp.k7.chronicle'],['The Hall of Hours (the clocks)','lr.hours']].forEach(([k,rm])=>addV(k,'interior',V[k],rm));
  {const pl=LS.ROOMS.byId['base.k-1.pillars'];if(pl)addV('The Hall of Pillars (40 painted lotus columns)','interior',[-22,pl.y+2,14.9,18,pl.y+1.6,14.9],pl.id);
   const sw=LS.ROOMS.byId['ward.hall-of-forms.slow-water'];if(sw)addV('The Room of Slow Water (held droplets)','interior',[sw.x0+1.4,sw.y+2.2,sw.z0+2.4,(sw.x0+sw.x1)/2,sw.y+1.5,(sw.z0+sw.z1)/2],sw.id);}

@@ -114,41 +114,29 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	var cav_c: Vector3 = cav["center"]
 	var sky_r: float = float(cav["skylight_r"])
 
-	# A. Tier 1 — Main Mesa (`y = 250 m`, `rx = 330, rz = 465`) with Broad Stepped Base Skirt & Skylight Cutout!
-	var n_mesa: int = 72
-	var y_base: float = 20.0
-	var y_mid_step: float = 115.0
-	var y_shld: float = 222.0
+	# A. Tier 1 — Main Mesa (`y = 20..250 m`, `rx = 330, rz = 465`, `144` segs):
+	#    7 differentially weathered sandstone cliff & 40°-stepped rim-shoulder beds (`KSTACKS` `shoulder: {h: 28, back: 24}`),
+	#    vertical Monument-Valley joint flutes, recessed shale partings (`COLOR.r` AO), and 45° beveled rim benches!
 	var y_top: float = 250.0
-	for i: int in range(n_mesa):
-		var a0: float = float(i) / float(n_mesa) * TAU
-		var a1: float = float(i + 1) / float(n_mesa) * TAU
-		var lb0: float = 1.0 + 0.065 * cos(3.0 * a0 - 0.5) + 0.045 * sin(5.0 * a0 + 1.1)
-		var lb1: float = 1.0 + 0.065 * cos(3.0 * a1 - 0.5) + 0.045 * sin(5.0 * a1 + 1.1)
-		var rx0: float = 330.0 * lb0; var rz0: float = 465.0 * lb0
-		var rx1: float = 330.0 * lb1; var rz1: float = 465.0 * lb1
-		var out_n := Vector3(cos(0.5 * (a0 + a1)), 0.12, sin(0.5 * (a0 + a1))).normalized()
+	var mesa_beds: Array = [
+		# [y0, y1, s_bot, s_top, notch_k, chamf_k, flute_amp, seed_f]
+		[ 20.0,  68.0, 1.150, 1.105, 0.985, 0.010, 0.018, 1.1],
+		[ 68.0, 116.0, 1.095, 1.068, 0.982, 0.010, 0.022, 2.3],
+		[116.0, 162.0, 1.058, 1.042, 0.980, 0.010, 0.024, 3.7],
+		[162.0, 206.0, 1.034, 1.024, 0.980, 0.010, 0.022, 5.1],
+		[206.0, 224.0, 1.018, 1.014, 0.982, 0.012, 0.016, 6.4],
+		[224.0, 238.0, 1.010, 1.006, 0.984, 0.012, 0.010, 7.9],
+		[238.0, 250.0, 1.003, 1.000, 0.988, 0.008, 0.000, 9.2],
+	]
+	_emit_sculpted_mesa_tier(
+		cliff_st, cap_st, col_sb,
+		0.0, 0.0, 330.0, 465.0, mesa_beds, 144, 26,
+		func(a: float) -> float: return 1.0 + 0.065 * cos(3.0 * a - 0.5) + 0.045 * sin(5.0 * a + 1.1),
+		false
+	)
 
-		# Broad flared bedrock foot (`1.16 -> 1.05 -> 1.02 -> 1.00` inward taper: ZERO overhang!)
-		var tiers_m: Array = [
-			[y_base,     1.16, y_mid_step, 1.05],
-			[y_mid_step, 1.05, y_shld,     1.025],
-			[y_shld,     1.025, y_top,     1.00],
-		]
-		for tc: Array in tiers_m:
-			var ya: float = float(tc[0]); var sa: float = float(tc[1])
-			var yb: float = float(tc[2]); var sb_f: float = float(tc[3])
-			var q00 := Vector3(cos(a0) * rx0 * sa, ya, sin(a0) * rz0 * sa)
-			var q10 := Vector3(cos(a1) * rx1 * sa, ya, sin(a1) * rz1 * sa)
-			var q11 := Vector3(cos(a1) * rx1 * sb_f, yb, sin(a1) * rz1 * sb_f)
-			var q01 := Vector3(cos(a0) * rx0 * sb_f, yb, sin(a0) * rz0 * sb_f)
-			MRTerrain._emit_quad_outward(cliff_st, q00, out_n, Vector2(0, 1), q10, out_n, Vector2(1, 1), q11, out_n, Vector2(1, 0), q01, out_n, Vector2(0, 0))
-			var seg_mid: Vector3 = (q00 + q10 + q11 + q01) * 0.25
-			var tan_m: Vector3 = (q10 - q00).normalized()
-			var slp_m: Vector3 = ((q01 + q11) * 0.5 - (q00 + q10) * 0.5)
-			MRTerrain._add_oriented_box_collider(col_sb, seg_mid - Vector3(out_n.x, 0.0, out_n.z) * 1.4, tan_m, Vector3(out_n.x, 0.0, out_n.z), q00.distance_to(q10) + 0.8, slp_m.length() + 1.0, 3.2)
-
-	# Main Mesa Top Cap Grid (`24 × 32` cells with clean cutout over the Deep Root Cavern Skylight at `cav_c.x, cav_c.z`!)
+	# Main Mesa Top Cap Grid (`28 × 36` cells with clean cutout over the Deep Root Cavern Skylight at `cav_c.x, cav_c.z`!)
+	cap_st.set_color(Color.WHITE)
 	var gx_n: int = 28
 	var gz_n: int = 36
 	for ix: int in range(gx_n):
@@ -168,7 +156,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 			var p10 := Vector3(x1, y_top, z0)
 			var p11 := Vector3(x1, y_top, z1)
 			var p01 := Vector3(x0, y_top, z1)
-			MRTerrain._emit_quad_outward(cap_st, p00, Vector3.UP, Vector2(0, 0), p01, Vector3.UP, Vector2(0, 1), p11, Vector3.UP, Vector2(1, 1), p10, Vector3.UP, Vector2(1, 0))
+			_emit_rock_quad_ao(cap_st, p00, Vector3.UP, Vector2(x0 * 0.1, z0 * 0.1), 1.0, p01, Vector3.UP, Vector2(x0 * 0.1, z1 * 0.1), 1.0, p11, Vector3.UP, Vector2(x1 * 0.1, z1 * 0.1), 1.0, p10, Vector3.UP, Vector2(x1 * 0.1, z0 * 0.1), 1.0)
 			MRTerrain._add_oriented_box_collider(col_sb, Vector3(xm, y_top - 0.45, zm), Vector3.RIGHT, Vector3.BACK, (x1 - x0) + 0.15, 0.90, (z1 - z0) + 0.15)
 
 	# Collar ring around the Deep Root Skylight (`r = sky_r .. 34.0 m`) so zero grid seams show around the 12 Standing Stones!
@@ -182,7 +170,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var s10 := Vector3(cav_c.x + cos(as1) * r_in_s, y_top + 0.02, cav_c.z + sin(as1) * r_in_s)
 		var s11 := Vector3(cav_c.x + cos(as1) * r_out_s, y_top + 0.02, cav_c.z + sin(as1) * r_out_s)
 		var s01 := Vector3(cav_c.x + cos(as0) * r_out_s, y_top + 0.02, cav_c.z + sin(as0) * r_out_s)
-		MRTerrain._emit_quad_outward(cap_st, s00, Vector3.UP, Vector2(0, 0), s10, Vector3.UP, Vector2(1, 0), s11, Vector3.UP, Vector2(1, 1), s01, Vector3.UP, Vector2(0, 1))
+		_emit_rock_quad_ao(cap_st, s00, Vector3.UP, Vector2(0, 0), 0.85, s10, Vector3.UP, Vector2(1, 0), 0.85, s11, Vector3.UP, Vector2(1, 1), 1.0, s01, Vector3.UP, Vector2(0, 1), 1.0)
 		var smid_s: Vector3 = (s00 + s10 + s11 + s01) * 0.25
 		var srad_d := Vector3(cos(0.5 * (as0 + as1)), 0.0, sin(0.5 * (as0 + as1)))
 		var stan_d := Vector3(-srad_d.z, 0.0, srad_d.x)
@@ -194,16 +182,54 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 			MRTerrain._add_oriented_box_mesh(mono_st, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
 			MRTerrain._add_oriented_box_collider(col_sb, st_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, stan_d, 4.7, 1.15, 0.75)
 
-	# 7 Wall Buttress Spurs (`mesa_spurs`)
+	# 7 Stepped Sandstone Wall Buttress Spurs (`mesa_spurs` — fluted multi-bed cliff buttes, zero cones!)
+	var spur_idx: int = 0
 	for sp_v: Variant in layout.get("mesa_spurs"):
 		var sp_d: Dictionary = sp_v
-		_emit_tapered_rock_pillar(cliff_st, col_sb, float(sp_d["x"]), float(sp_d["z"]), 22.0, float(sp_d["h"]), float(sp_d["r"]), float(sp_d["r"]) * 0.48, 14)
+		var sr_b: float = float(sp_d["r"])
+		_emit_sculpted_sandstone_stack(
+			cliff_st, cap_st, col_sb,
+			float(sp_d["x"]), float(sp_d["z"]), 20.0, float(sp_d["h"]),
+			sr_b * 1.15, sr_b * 0.85, float(sp_d["ang"]) + PI * 0.5,
+			2.1, "butte", 2500 + spur_idx, 36
+		)
+		spur_idx += 1
 
-	# B. Tier 2 (`Garden's Mesa`, `+305 m`) & Tier 3 (`The Heart`, `+415 m`)!
-	_emit_mesa_plateau(cliff_st, cap_st, col_sb, 0.0, 10.0, 156.0, 174.0, 249.5, 305.0, 48, 0.05)
-	_emit_mesa_plateau(cliff_st, cap_st, col_sb, -4.0, 10.0, 62.0, 68.0, 304.5, 415.0, 36, 0.07)
+	# B. Tier 2 (`Garden's Mesa`, `+305 m`, `96` segs) & Tier 3 (`The Heart`, `+415 m`, `72` segs) —
+	#    Multi-bed fluted & gullied Navajo sandstone mesas with stepped rim shoulders & dark parting notches!
+	var garden_beds: Array = [
+		[248.8, 261.0, 1.095, 1.068, 0.955, 0.022, 0.042, 11.2],
+		[261.0, 275.0, 1.054, 1.038, 0.952, 0.024, 0.048, 13.7],
+		[275.0, 288.0, 1.028, 1.018, 0.954, 0.024, 0.044, 15.9],
+		[288.0, 297.5, 1.012, 1.006, 0.962, 0.022, 0.028, 18.4],
+		[297.5, 305.0, 1.003, 1.000, 0.972, 0.016, 0.000, 21.1],
+	]
+	_emit_sculpted_mesa_tier(
+		cliff_st, cap_st, col_sb,
+		0.0, 10.0, 156.0, 174.0, garden_beds, 96, 18,
+		func(a: float) -> float: return 1.0 + 0.05 * cos(4.0 * a + 0.4),
+		true
+	)
 
-	# C. 10 Rim Fins (`PR.FINS`), Balanced Shrine Rock & 16 Towering Garden Pinnacles (`+305..+545 m`)!
+	var heart_beds: Array = [
+		[303.8, 322.0, 1.135, 1.098, 0.942, 0.028, 0.068, 31.4],
+		[322.0, 342.0, 1.080, 1.058, 0.938, 0.028, 0.075, 33.8],
+		[342.0, 362.0, 1.044, 1.032, 0.940, 0.028, 0.072, 36.1],
+		[362.0, 381.0, 1.022, 1.015, 0.944, 0.026, 0.062, 38.9],
+		[381.0, 398.0, 1.010, 1.006, 0.952, 0.024, 0.042, 41.5],
+		[398.0, 415.0, 1.003, 1.000, 0.965, 0.018, 0.000, 44.2],
+	]
+	_emit_sculpted_mesa_tier(
+		cliff_st, cap_st, col_sb,
+		-4.0, 10.0, 62.0, 68.0, heart_beds, 72, 14,
+		func(a: float) -> float: return 1.0 + 0.07 * sin(3.0 * a - 0.8),
+		true
+	)
+
+	# C. 10 Sculpted Sandstone Rim Fins (`PR.FINS` — rounded superellipse blades, 7 eroded beds, flutes & domed crests!),
+	#    Balanced Hoodoo Shrine Rock, and 16 Sculpted Garden Pinnacles (`spire` + `balanced` + `fin`)!
+	var stack_talus_xfs: Array[Transform3D] = []
+	var fin_idx: int = 0
 	for fn_v: Variant in layout.get("rim_fins"):
 		var fn: Dictionary = fn_v
 		var fx: float = float(fn["x"])
@@ -212,32 +238,61 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var fw: float = float(fn["w"])
 		var fh: float = float(fn["H"])
 		var fout: Vector2 = fn["out"]
-		var fwd_f := Vector3(fout.x, 0.0, fout.y).normalized()
-		var rgt_f := Vector3(-fwd_f.z, 0.0, fwd_f.x)
-		# Stepped sandstone fin blade (`3` vertical tapers)
-		for ti_f: int in range(3):
-			var u0_f: float = float(ti_f) / 3.0
-			var u1_f: float = float(ti_f + 1) / 3.0
-			var seg_h: float = fh / 3.0
-			var tap: float = lerpf(1.0, 0.62, u0_f)
-			var fmid := Vector3(fx, 250.0 + (u0_f + 0.5 / 3.0) * fh, fz)
-			MRTerrain._add_oriented_box_mesh(cliff_st, fmid, fwd_f, rgt_f, flen * tap, seg_h + 0.4, fw * tap)
-			MRTerrain._add_oriented_box_collider(col_sb, fmid, fwd_f, rgt_f, flen * tap, seg_h + 0.4, fw * tap)
+		var fin_yaw: float = atan2(fout.y, fout.x)
+		var rx_f: float = maxf(8.5, flen * 0.54)
+		var rz_f: float = maxf(6.4, fw * 0.58)
+		_emit_sculpted_sandstone_stack(
+			cliff_st, cap_st, col_sb,
+			fx, fz, 248.8, fh + 1.2,
+			rx_f, rz_f, fin_yaw,
+			2.45, "fin", 2200 + fin_idx, 42
+		)
+		_append_stack_foot_talus(stack_talus_xfs, fx, 250.0, fz, rx_f, rz_f, fin_yaw, 2200 + fin_idx, 7)
+		fin_idx += 1
 
 	var srk: Dictionary = layout.get("shrine_rock")
 	if not srk.is_empty():
-		_emit_tapered_rock_pillar(cliff_st, col_sb, float(srk["x"]), float(srk["z"]), 249.5, 14.0, 7.2, 5.2, 12)
-		_emit_tapered_rock_pillar(cliff_st, col_sb, float(srk["x"]), float(srk["z"]), 263.0, 17.5, 9.8, 7.6, 14)
+		var srx: float = float(srk["x"]); var srz: float = float(srk["z"])
+		_emit_sculpted_sandstone_stack(
+			cliff_st, cap_st, col_sb,
+			srx, srz, 248.8, float(srk["H"]) + 1.2,
+			float(srk["r"]) * 1.06, float(srk["r"]) * 0.94, 0.35,
+			2.0, "balanced", 2400, 36
+		)
+		_append_stack_foot_talus(stack_talus_xfs, srx, 250.0, srz, 10.0, 9.5, 0.35, 2400, 6)
 
+	var g_idx: int = 0
 	for gsp_v: Variant in layout.get("garden_spires"):
 		var gsp: Dictionary = gsp_v
-		var gy0: float = float(gsp["y0"]) - 0.6
+		var gx_s: float = float(gsp["x"])
+		var gz_s: float = float(gsp["z"])
+		var gy0: float = float(gsp["y0"])
 		var gh_s: float = float(gsp["H"])
 		var gr_s: float = float(gsp["r"])
-		_emit_tapered_rock_pillar(cliff_st, col_sb, float(gsp["x"]), float(gsp["z"]), gy0, gh_s, gr_s * 1.12, gr_s * 0.42, 14)
-		if bool(gsp["has_roost_ring"]):
-			# Cantilevered upper Garden Spire roost ring!
-			_emit_spire_roost_collar(cap_st, col_sb, float(gsp["x"]), float(gsp["z"]), float(gsp["ring_y"]), gr_s * 0.72, gr_s * 0.72 + 7.5)
+		var has_ring_s: bool = bool(gsp["has_roost_ring"])
+		var skind: String = "spire"
+		var rx_g: float = gr_s * 1.08
+		var rz_g: float = gr_s * 0.94
+		var sq_g: float = 2.05
+		if not has_ring_s and g_idx in [8, 10]:
+			skind = "balanced"
+		elif not has_ring_s and g_idx == 11:
+			skind = "fin"
+			rx_g = gr_s * 1.48
+			rz_g = gr_s * 0.68
+			sq_g = 2.35
+		var gyaw: float = atan2(gz_s - 10.0, gx_s) + 0.35
+		_emit_sculpted_sandstone_stack(
+			cliff_st, cap_st, col_sb,
+			gx_s, gz_s, gy0 - 1.2, gh_s + 1.2,
+			rx_g, rz_g, gyaw,
+			sq_g, skind, 2300 + g_idx, 38
+		)
+		_append_stack_foot_talus(stack_talus_xfs, gx_s, gy0, gz_s, rx_g, rz_g, gyaw, 2300 + g_idx, 8)
+		if has_ring_s:
+			# Cantilevered upper Garden Spire roost ring fitted cleanly to the sculpted spire girth!
+			_emit_spire_roost_collar(cap_st, col_sb, gx_s, gz_s, float(gsp["ring_y"]), gr_s * 0.64, gr_s * 0.64 + 8.0)
+		g_idx += 1
 
 	# D. Walkable Subterranean Deep Root Sanctuary Cavern (`y = 232 m`, vaulted hall + ramp from `(-156, 250, -168)` + Stack Fig & Hanging Roots!)
 	var chx: float = float(cav["hall_rx"])
@@ -294,10 +349,11 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 			MRTerrain._add_oriented_box_mesh(mono_st, (pa_g + pb_g) * 0.5 - Vector3(0.0, 0.22, 0.0), sv_g.normalized(), side_g, sv_g.length() + 0.6, 0.48, w_gs)
 			MRTerrain._add_oriented_box_collider(col_sb, (pa_g + pb_g) * 0.5 - Vector3(0.0, 0.22, 0.0), sv_g.normalized(), side_g, sv_g.length() + 0.6, 0.52, w_gs)
 
-	# Strewn fallen red-sandstone talus boulders round the mesa foot (`mr = 1.05..1.28`)
+	# Strewn fallen beveled red-sandstone talus boulders round the mesa foot & stack bases (`mr = 1.05..1.28` + `stack_talus_xfs`)
 	var talus_xfs: Array[Transform3D] = []
-	for ti_b: int in range(110):
-		var ta_b: float = float(ti_b) / 110.0 * TAU + _rr(-0.02, 0.02)
+	talus_xfs.append_array(stack_talus_xfs)
+	for ti_b: int in range(130):
+		var ta_b: float = float(ti_b) / 130.0 * TAU + _rr(-0.02, 0.02)
 		if absf(sin(ta_b)) > 0.94:
 			continue # keep North Lift & South Stair approaches clear!
 		var mr_b: float = _rr(1.06, 1.27)
@@ -307,8 +363,7 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var bsc: float = _rr(1.8, 5.4)
 		talus_xfs.append(Transform3D(Basis(Vector3.UP, _rr(0.0, TAU)).scaled(Vector3(bsc, bsc * 0.68, bsc * 0.86)), Vector3(bx_t, by_t, bz_t)))
 	if not talus_xfs.is_empty():
-		var bm_t := BoxMesh.new()
-		bm_t.size = Vector3(1.3, 1.1, 1.2)
+		var bm_t: ArrayMesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.35, 1.05, 1.25), 0.24)
 		var mm_t := MultiMesh.new()
 		mm_t.transform_format = MultiMesh.TRANSFORM_3D
 		mm_t.mesh = bm_t
@@ -318,9 +373,11 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		var mmi_t := MultiMeshInstance3D.new()
 		mmi_t.name = "MesaTalusBoulders"
 		mmi_t.multimesh = mm_t
-		mmi_t.material_override = mat_lib.get_mat("mesa_talus_red")
+		mmi_t.material_override = mat_lib.get_mat("mesa_sandstone")
 		grp.add_child(mmi_t)
 
+	cliff_st.generate_tangents()
+	cap_st.generate_tangents()
 	MRArch._commit_st(grp, "MesaCrossBeddedCliffs", cliff_st, mat_lib.get_mat("mesa_sandstone"), 1)
 	MRArch._commit_st(grp, "MesaSlickrockCaps", cap_st, mat_lib.get_mat("mesa_cap_slickrock"), 1)
 	MRArch._commit_st(grp, "DeepRootCavernStone", cavern_st, mat_lib.get_mat("cavern_sandstone"), 3)
@@ -330,58 +387,446 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 	stats["towers_built"] = 3
 
 
-static func _emit_mesa_plateau(cliff_st: SurfaceTool, cap_st: SurfaceTool, col_sb: StaticBody3D, cx: float, cz: float, rx: float, rz: float, y0: float, y1: float, n_seg: int, lobe_a: float) -> void:
-	var c_top := Vector3(cx, y1, cz)
-	for i: int in range(n_seg):
-		var a0: float = float(i) / float(n_seg) * TAU
-		var a1: float = float(i + 1) / float(n_seg) * TAU
-		var lb0: float = 1.0 + lobe_a * cos(4.0 * a0 + 0.4)
-		var lb1: float = 1.0 + lobe_a * cos(4.0 * a1 + 0.4)
-		var b0 := Vector3(cx + cos(a0) * rx * lb0 * 1.08, y0, cz + sin(a0) * rz * lb0 * 1.08)
-		var b1 := Vector3(cx + cos(a1) * rx * lb1 * 1.08, y0, cz + sin(a1) * rz * lb1 * 1.08)
-		var t0 := Vector3(cx + cos(a0) * rx * lb0, y1, cz + sin(a0) * rz * lb0)
-		var t1 := Vector3(cx + cos(a1) * rx * lb1, y1, cz + sin(a1) * rz * lb1)
-		var out_n := Vector3(cos(0.5 * (a0 + a1)), 0.08, sin(0.5 * (a0 + a1))).normalized()
-		MRTerrain._emit_quad_outward(cliff_st, b0, out_n, Vector2(0, 1), b1, out_n, Vector2(1, 1), t1, out_n, Vector2(1, 0), t0, out_n, Vector2(0, 0))
-		MRTerrain._emit_tri_outward(cap_st, c_top, Vector3.UP, Vector2(0.5, 0.5), t0, Vector3.UP, Vector2(0, 1), t1, Vector3.UP, Vector2(1, 1), Vector3.UP)
-		var wmid: Vector3 = (b0 + b1 + t0 + t1) * 0.25
-		var wtan: Vector3 = (b1 - b0).normalized()
-		MRTerrain._add_oriented_box_collider(col_sb, wmid, wtan, Vector3(out_n.x, 0.0, out_n.z), b0.distance_to(b1) + 0.6, (y1 - y0) + 0.8, 2.4)
-	var cap_cs := CollisionShape3D.new()
-	var cap_cyl := CylinderShape3D.new()
-	cap_cyl.radius = maxf(rx, rz) * 0.99
-	cap_cyl.height = 1.2
-	cap_cs.shape = cap_cyl
-	cap_cs.position = Vector3(cx, y1 - 0.6, cz)
-	col_sb.add_child(cap_cs)
+# ---------------------------------------------------------------------------
+# Smooth-Normal, Vertex-AO, Fluted & Multi-Bed Navajo Sandstone Builders (`KSTACKS` Parity)
+# ---------------------------------------------------------------------------
+static func _emit_rock_tri_ao(
+	st: SurfaceTool,
+	p0: Vector3, n0: Vector3, uv0: Vector2, ao0: float,
+	p1: Vector3, n1: Vector3, uv1: Vector2, ao1: float,
+	p2: Vector3, n2: Vector3, uv2: Vector2, ao2: float,
+	out_hint: Vector3
+) -> void:
+	var cr: Vector3 = (p1 - p0).cross(p2 - p0)
+	if cr.dot(out_hint) <= 0.0:
+		st.set_color(Color(ao0, ao0, ao0, 1.0)); st.set_normal(n0); st.set_uv(uv0); st.set_uv2(Vector2.ZERO); st.add_vertex(p0)
+		st.set_color(Color(ao1, ao1, ao1, 1.0)); st.set_normal(n1); st.set_uv(uv1); st.set_uv2(Vector2.ZERO); st.add_vertex(p1)
+		st.set_color(Color(ao2, ao2, ao2, 1.0)); st.set_normal(n2); st.set_uv(uv2); st.set_uv2(Vector2.ZERO); st.add_vertex(p2)
+	else:
+		st.set_color(Color(ao0, ao0, ao0, 1.0)); st.set_normal(n0); st.set_uv(uv0); st.set_uv2(Vector2.ZERO); st.add_vertex(p0)
+		st.set_color(Color(ao2, ao2, ao2, 1.0)); st.set_normal(n2); st.set_uv(uv2); st.set_uv2(Vector2.ZERO); st.add_vertex(p2)
+		st.set_color(Color(ao1, ao1, ao1, 1.0)); st.set_normal(n1); st.set_uv(uv1); st.set_uv2(Vector2.ZERO); st.add_vertex(p1)
 
 
-static func _emit_tapered_rock_pillar(cliff_st: SurfaceTool, col_sb: StaticBody3D, cx: float, cz: float, y0: float, h: float, r_bot: float, r_top: float, n_seg: int) -> void:
-	var y1: float = y0 + h
-	var top_c := Vector3(cx, y1, cz)
-	for i: int in range(n_seg):
-		var a0: float = float(i) / float(n_seg) * TAU
-		var a1: float = float(i + 1) / float(n_seg) * TAU
-		var fl0: float = 1.0 + 0.08 * sin(3.0 * a0 + cx * 0.05)
-		var fl1: float = 1.0 + 0.08 * sin(3.0 * a1 + cx * 0.05)
-		var b0 := Vector3(cx + cos(a0) * r_bot * fl0, y0, cz + sin(a0) * r_bot * fl0)
-		var b1 := Vector3(cx + cos(a1) * r_bot * fl1, y0, cz + sin(a1) * r_bot * fl1)
-		var t0 := Vector3(cx + cos(a0) * r_top * fl0, y1, cz + sin(a0) * r_top * fl0)
-		var t1 := Vector3(cx + cos(a1) * r_top * fl1, y1, cz + sin(a1) * r_top * fl1)
-		var out_n := Vector3(cos(0.5 * (a0 + a1)), 0.10, sin(0.5 * (a0 + a1))).normalized()
-		MRTerrain._emit_quad_outward(cliff_st, b0, out_n, Vector2(0, 1), b1, out_n, Vector2(1, 1), t1, out_n, Vector2(1, 0), t0, out_n, Vector2(0, 0))
-		MRTerrain._emit_tri_outward(cliff_st, top_c, Vector3.UP, Vector2(0.5, 0.5), t0, Vector3.UP, Vector2(0, 1), t1, Vector3.UP, Vector2(1, 1), Vector3.UP)
-	var cs := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.5 * (r_bot + r_top)
-	cyl.height = h
-	cs.shape = cyl
-	cs.position = Vector3(cx, y0 + h * 0.5, cz)
-	col_sb.add_child(cs)
+static func _emit_rock_quad_ao(
+	st: SurfaceTool,
+	p00: Vector3, n00: Vector3, uv00: Vector2, ao00: float,
+	p10: Vector3, n10: Vector3, uv10: Vector2, ao10: float,
+	p11: Vector3, n11: Vector3, uv11: Vector2, ao11: float,
+	p01: Vector3, n01: Vector3, uv01: Vector2, ao01: float
+) -> void:
+	var hint: Vector3 = (n00 + n10 + n11 + n01).normalized()
+	if hint.length_squared() < 1e-4:
+		hint = Vector3.UP
+	_emit_rock_tri_ao(st, p00, n00, uv00, ao00, p10, n10, uv10, ao10, p11, n11, uv11, ao11, hint)
+	_emit_rock_tri_ao(st, p00, n00, uv00, ao00, p11, n11, uv11, ao11, p01, n01, uv01, ao01, hint)
+
+
+static func _emit_ring_strip_smooth(
+	st: SurfaceTool,
+	ring_lo: PackedVector3Array,
+	ring_hi: PackedVector3Array,
+	cx: float,
+	cz: float,
+	ao_lo: float,
+	ao_hi: float,
+	up_tilt_lo: float,
+	up_tilt_hi: float,
+	v_lo: float,
+	v_hi: float
+) -> void:
+	var n: int = ring_lo.size()
+	var nrms_lo := PackedVector3Array(); nrms_lo.resize(n)
+	var nrms_hi := PackedVector3Array(); nrms_hi.resize(n)
+	for i: int in range(n):
+		var ip: int = (i - 1 + n) % n
+		var inx: int = (i + 1) % n
+		var tan_lo: Vector3 = ring_lo[inx] - ring_lo[ip]
+		var out_lo := Vector3(tan_lo.z, 0.0, -tan_lo.x)
+		if out_lo.dot(Vector3(ring_lo[i].x - cx, 0.0, ring_lo[i].z - cz)) < 0.0:
+			out_lo = -out_lo
+		out_lo = out_lo.normalized()
+		var slp_v: Vector3 = ring_hi[i] - ring_lo[i]
+		var rad_drop: float = Vector2(ring_lo[i].x - cx, ring_lo[i].z - cz).length() - Vector2(ring_hi[i].x - cx, ring_hi[i].z - cz).length()
+		var auto_up: float = clampf(rad_drop / maxf(0.35, absf(slp_v.y)), -0.55, 1.35)
+		nrms_lo[i] = (out_lo + Vector3.UP * (auto_up * 0.45 + up_tilt_lo)).normalized()
+		nrms_hi[i] = (out_lo + Vector3.UP * (auto_up * 0.45 + up_tilt_hi)).normalized()
+
+	for i2: int in range(n):
+		var j2: int = (i2 + 1) % n
+		var u0: float = float(i2) / float(n) * 16.0
+		var u1: float = float(i2 + 1) / float(n) * 16.0
+		_emit_rock_quad_ao(
+			st,
+			ring_lo[i2], nrms_lo[i2], Vector2(u0, v_lo), ao_lo,
+			ring_lo[j2], nrms_lo[j2], Vector2(u1, v_lo), ao_lo,
+			ring_hi[j2], nrms_hi[j2], Vector2(u1, v_hi), ao_hi,
+			ring_hi[i2], nrms_hi[i2], Vector2(u0, v_hi), ao_hi
+		)
+
+
+static func _emit_bed_step_ledge(
+	st: SurfaceTool,
+	ring_prev: PackedVector3Array,
+	ring_next: PackedVector3Array,
+	cx: float,
+	cz: float,
+	v_uv: float
+) -> void:
+	# Watertight horizontal/sloped parting step between consecutive sandstone beds:
+	# faces +UP (`ao = 0.88 -> 0.46`) where the upper bed steps inward (ledge), and
+	# faces -UP (`ao = 0.44 -> 0.36`) where the upper bed overhangs outward (hoodoo soffit),
+	# eliminating all backface-culled sky slivers from both above and below!
+	var n: int = ring_prev.size()
+	for i: int in range(n):
+		var j: int = (i + 1) % n
+		var p0: Vector3 = ring_prev[i]
+		var p1: Vector3 = ring_prev[j]
+		var q1: Vector3 = ring_next[j]
+		var q0: Vector3 = ring_next[i]
+		var r_prev: float = 0.5 * (Vector2(p0.x - cx, p0.z - cz).length() + Vector2(p1.x - cx, p1.z - cz).length())
+		var r_next: float = 0.5 * (Vector2(q0.x - cx, q0.z - cz).length() + Vector2(q1.x - cx, q1.z - cz).length())
+		var out_rad: Vector3 = Vector3((p0.x + p1.x) * 0.5 - cx, 0.0, (p0.z + p1.z) * 0.5 - cz).normalized()
+		var is_ledge: bool = r_prev >= r_next
+		var nrm: Vector3 = (Vector3.UP + out_rad * 0.28).normalized() if is_ledge else (Vector3.DOWN + out_rad * 0.32).normalized()
+		var ao_p: float = 0.90 if is_ledge else 0.44
+		var ao_q: float = 0.46 if is_ledge else 0.38
+		var u0: float = float(i) / float(n) * 16.0
+		var u1: float = float(i + 1) / float(n) * 16.0
+		_emit_rock_tri_ao(st, p0, nrm, Vector2(u0, v_uv), ao_p, p1, nrm, Vector2(u1, v_uv), ao_p, q1, nrm, Vector2(u1, v_uv + 0.25), ao_q, nrm)
+		_emit_rock_tri_ao(st, p0, nrm, Vector2(u0, v_uv), ao_p, q1, nrm, Vector2(u1, v_uv + 0.25), ao_q, q0, nrm, Vector2(u0, v_uv + 0.25), ao_q, nrm)
+
+
+static func _mesa_flute_factor(ang: float, n_flutes: int, flute_amp: float, bed_seed: float) -> float:
+	if flute_amp <= 0.0001:
+		return 1.0
+	var wander: float = 0.28 * sin(2.0 * ang + 1.3) + 0.16 * cos(5.0 * ang - 0.7)
+	var g: float = 0.5 - 0.5 * cos(float(n_flutes) * (ang + wander * TAU / float(n_flutes)) + 0.8)
+	var flute: float = flute_amp * pow(g, 1.45)
+	var bed_jagged: float = flute_amp * 0.45 * sin(7.0 * ang + bed_seed * 2.1) * cos(3.0 * ang - bed_seed)
+	return 1.0 - flute + bed_jagged
+
+
+static func _emit_sculpted_mesa_tier(
+	cliff_st: SurfaceTool,
+	cap_st: SurfaceTool,
+	col_sb: StaticBody3D,
+	cx: float,
+	cz: float,
+	rx: float,
+	rz: float,
+	beds: Array,
+	n_seg: int,
+	n_flutes: int,
+	lobe_fn: Callable,
+	emit_cap_disc: bool
+) -> void:
+	var prev_top_ring := PackedVector3Array()
+	var y_min_all: float = float((beds[0] as Array)[0])
+	var y_max_all: float = float((beds[beds.size() - 1] as Array)[1])
+
+	for bi: int in range(beds.size()):
+		var b: Array = beds[bi]
+		var y0: float = float(b[0])
+		var y1: float = float(b[1])
+		var s_bot: float = float(b[2])
+		var s_top: float = float(b[3])
+		var notch_k: float = float(b[4])
+		var chamf_k: float = float(b[5])
+		var fl_amp: float = float(b[6])
+		var b_seed: float = float(b[7])
+		var bh: float = y1 - y0
+
+		# 4 profile rings per bed: [0] recessed parting notch -> [1] proud lower lip -> [2] upper shoulder -> [3] 45° beveled rim!
+		var prof: Array = [
+			[y0,            s_bot * notch_k,              0.46, -0.18],
+			[y0 + bh * 0.14, s_bot,                       0.92,  0.04],
+			[y0 + bh * 0.82, lerpf(s_bot, s_top, 0.82),   1.00,  0.10],
+			[y1,            s_top * (1.0 - chamf_k),      0.96,  0.58],
+		]
+		if bi == beds.size() - 1:
+			# Final top rim matches exact `1.000` plateau radius so walkable plateau & avenues align seamlessly!
+			(prof[3] as Array)[1] = s_top
+
+		var rings: Array[PackedVector3Array] = []
+		for pr_row: Array in prof:
+			var py: float = float(pr_row[0])
+			var ps: float = float(pr_row[1])
+			var fl_here: float = fl_amp * (0.0 if (bi == beds.size() - 1 and py >= y1 - 0.05) else 1.0)
+			var rg := PackedVector3Array(); rg.resize(n_seg)
+			for si: int in range(n_seg):
+				var a: float = float(si) / float(n_seg) * TAU
+				var lb: float = float(lobe_fn.call(a)) * _mesa_flute_factor(a, n_flutes, fl_here, b_seed)
+				rg[si] = Vector3(cx + cos(a) * rx * lb * ps, py, cz + sin(a) * rz * lb * ps)
+			rings.append(rg)
+
+		# Connect exposed bench ledge or overhang soffit between consecutive beds seamlessly!
+		if not prev_top_ring.is_empty():
+			_emit_bed_step_ledge(cliff_st, prev_top_ring, rings[0], cx, cz, y0 * 0.16)
+
+		for ri: int in range(rings.size() - 1):
+			var r_a: Array = prof[ri]
+			var r_b: Array = prof[ri + 1]
+			_emit_ring_strip_smooth(
+				cliff_st, rings[ri], rings[ri + 1], cx, cz,
+				float(r_a[2]), float(r_b[2]), float(r_a[3]), float(r_b[3]),
+				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16
+			)
+		prev_top_ring = rings[rings.size() - 1]
+
+	# Emit smooth UV-mapped slickrock cap disc (`Garden's Mesa` & `The Heart`)
+	if emit_cap_disc and not prev_top_ring.is_empty():
+		var c_top := Vector3(cx, y_max_all, cz)
+		var inner_ring := PackedVector3Array(); inner_ring.resize(n_seg)
+		for si_c: int in range(n_seg):
+			inner_ring[si_c] = c_top.lerp(prev_top_ring[si_c], 0.52)
+		for si_c2: int in range(n_seg):
+			var sj_c2: int = (si_c2 + 1) % n_seg
+			var p_in0: Vector3 = inner_ring[si_c2]; var p_in1: Vector3 = inner_ring[sj_c2]
+			var p_out0: Vector3 = prev_top_ring[si_c2]; var p_out1: Vector3 = prev_top_ring[sj_c2]
+			_emit_rock_tri_ao(cap_st, c_top, Vector3.UP, Vector2(cx * 0.1, cz * 0.1), 1.0, p_in0, Vector3.UP, Vector2(p_in0.x * 0.1, p_in0.z * 0.1), 1.0, p_in1, Vector3.UP, Vector2(p_in1.x * 0.1, p_in1.z * 0.1), 1.0, Vector3.UP)
+			_emit_rock_quad_ao(cap_st, p_in0, Vector3.UP, Vector2(p_in0.x * 0.1, p_in0.z * 0.1), 1.0, p_out0, Vector3.UP, Vector2(p_out0.x * 0.1, p_out0.z * 0.1), 0.96, p_out1, Vector3.UP, Vector2(p_out1.x * 0.1, p_out1.z * 0.1), 0.96, p_in1, Vector3.UP, Vector2(p_in1.x * 0.1, p_in1.z * 0.1), 1.0)
+		var cap_cs := CollisionShape3D.new()
+		var cap_cyl := CylinderShape3D.new()
+		cap_cyl.radius = maxf(rx, rz) * 0.99
+		cap_cyl.height = 1.2
+		cap_cs.shape = cap_cyl
+		cap_cs.position = Vector3(cx, y_max_all - 0.6, cz)
+		col_sb.add_child(cap_cs)
+
+	# Coarse physics cliff wall ring (`48` or `72` collider panels — fast & rock-solid for walkers!)
+	var n_col: int = mini(72, n_seg)
+	var s_base_c: float = float((beds[0] as Array)[2])
+	for ci: int in range(n_col):
+		var a0: float = float(ci) / float(n_col) * TAU
+		var a1: float = float(ci + 1) / float(n_col) * TAU
+		var lb0: float = float(lobe_fn.call(a0))
+		var lb1: float = float(lobe_fn.call(a1))
+		var q00 := Vector3(cx + cos(a0) * rx * lb0 * s_base_c, y_min_all, cz + sin(a0) * rz * lb0 * s_base_c)
+		var q10 := Vector3(cx + cos(a1) * rx * lb1 * s_base_c, y_min_all, cz + sin(a1) * rz * lb1 * s_base_c)
+		var q11 := Vector3(cx + cos(a1) * rx * lb1, y_max_all, cz + sin(a1) * rz * lb1)
+		var q01 := Vector3(cx + cos(a0) * rx * lb0, y_max_all, cz + sin(a0) * rz * lb0)
+		var seg_mid: Vector3 = (q00 + q10 + q11 + q01) * 0.25
+		var tan_m: Vector3 = (q10 - q00).normalized()
+		var out_c := Vector3(cos(0.5 * (a0 + a1)), 0.0, sin(0.5 * (a0 + a1)))
+		var slp_m: Vector3 = ((q01 + q11) * 0.5 - (q00 + q10) * 0.5)
+		MRTerrain._add_oriented_box_collider(col_sb, seg_mid - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, slp_m.length() + 1.0, 3.0)
+
+
+static func _stack_outline_r(ang: float, rx: float, rz: float, sq: float, n_flutes: int, flute_d: float, seed_i: int, bed_k: int) -> float:
+	var c: float = maxf(1e-4, absf(cos(ang)) / maxf(0.5, rx))
+	var s: float = maxf(1e-4, absf(sin(ang)) / maxf(0.5, rz))
+	var r_base: float = pow(pow(c, sq) + pow(s, sq), -1.0 / sq)
+	var ph1: float = float(seed_i % 97) * 0.13
+	var ph2: float = float(seed_i % 53) * 0.29
+	var lobe: float = 1.0 + 0.11 * sin(2.0 * ang + ph1) + 0.075 * cos(3.0 * ang - ph2) + 0.038 * sin(5.0 * ang + ph1 * 1.7)
+	var wander: float = 0.24 * sin(2.0 * ang + ph2)
+	var g: float = 0.5 - 0.5 * cos(float(n_flutes) * (ang + wander) + ph1)
+	var flute: float = 1.0 - flute_d * pow(g, 1.4)
+	var bed_var: float = 1.0 + 0.032 * sin(4.0 * ang + float(bed_k) * 1.9 + ph2)
+	return r_base * lobe * flute * bed_var
+
+
+static func _emit_sculpted_sandstone_stack(
+	cliff_st: SurfaceTool,
+	_cap_st: SurfaceTool,
+	col_sb: StaticBody3D,
+	cx: float,
+	cz: float,
+	y0: float,
+	h: float,
+	rx: float,
+	rz: float,
+	yaw: float,
+	sq: float,
+	kind: String,
+	seed_i: int,
+	n_seg: int
+) -> void:
+	# Builds a KSTACKS-grade sculpted Navajo sandstone `spire`, `fin`, `balanced` hoodoo, or `butte` spur:
+	#   - Flared weathered talus pedestal at base (`1.24× -> 1.02×`)
+	#   - `6–8` differentially eroded sandstone beds with recessed dark shale partings, smooth fluted faces & 45° beveled shoulders
+	#   - Natural subtle column lean (`tx, tz`) and 3-ring rounded weathered hoodoo dome crown (zero flat-sawed box/cone tops!)
+	var n_beds: int = 7 if kind != "butte" else 5
+	if h > 110.0:
+		n_beds = 8
+	var n_flutes: int = 9 if kind == "fin" else (11 if kind == "spire" else 8)
+	var flute_d: float = 0.105 if kind == "spire" else (0.085 if kind == "fin" else 0.095)
+	var lean_ang: float = float((seed_i * 37) % 100) / 100.0 * TAU
+	var lean_mag: float = (0.018 * h) if kind == "spire" else ((0.010 * h) if kind == "fin" else 0.006 * h)
+	var fwd := Vector2(cos(yaw), sin(yaw))
+	var rgt := Vector2(-fwd.y, fwd.x)
+
+	# Build cumulative irregular bed heights (`sum = h`)
+	var weights: Array[float] = []
+	var w_sum: float = 0.0
+	for bi_w: int in range(n_beds):
+		var w_b: float = 0.72 + 0.56 * absf(sin(float(seed_i) * 0.31 + float(bi_w) * 1.73))
+		if bi_w == 0:
+			w_b = 0.52 # basal talus pedestal bed
+		weights.append(w_b)
+		w_sum += w_b
+
+	var prev_ring := PackedVector3Array()
+	var prev_cx: float = cx
+	var prev_cz: float = cz
+	var cur_y: float = y0
+
+	for bi: int in range(n_beds):
+		var bh: float = h * (weights[bi] / w_sum)
+		var u0: float = (cur_y - y0) / maxf(1.0, h)
+		var u1: float = (cur_y + bh - y0) / maxf(1.0, h)
+
+		var s0: float
+		var s1: float
+		var notch_k: float = 0.915
+		var chamf_k: float = 0.065
+		if kind == "balanced":
+			# Flared foot -> narrow eroded waist (`u ~ 0.55`) -> overhanging wide beveled caprock (`u > 0.68`)!
+			s0 = 1.18 - 0.82 * sin(minf(1.0, u0 * 1.35) * PI * 0.68)
+			s1 = 1.18 - 0.82 * sin(minf(1.0, u1 * 1.35) * PI * 0.68)
+			if u0 >= 0.62:
+				s0 = lerpf(0.62, 1.16, smoothstep(0.60, 0.78, u0))
+			if u1 >= 0.62:
+				s1 = lerpf(0.62, 1.08, smoothstep(0.60, 0.86, u1))
+				if bi == n_beds - 1:
+					s1 = 0.88
+			notch_k = 0.88
+			chamf_k = 0.085
+		elif kind == "fin":
+			s0 = lerpf(1.22, 1.02, clampf(u0 / 0.12, 0.0, 1.0)) if bi == 0 else lerpf(1.02, 0.54, pow(u0, 0.88))
+			s1 = lerpf(1.02, 0.54, pow(u1, 0.88))
+			notch_k = 0.935
+			chamf_k = 0.075
+		elif kind == "butte":
+			s0 = lerpf(1.18, 0.62, pow(u0, 0.92))
+			s1 = lerpf(1.18, 0.54, pow(u1, 0.92))
+			notch_k = 0.945
+			chamf_k = 0.070
+		else:
+			# Towering Garden Spire: flared talus foot + irregular plate/bed relief + graceful Monument-Valley taper!
+			var jitter0: float = 1.0 + 0.055 * sin(float(bi) * 2.4 + float(seed_i))
+			var jitter1: float = 1.0 + 0.045 * cos(float(bi) * 1.9 - float(seed_i))
+			s0 = (1.26 if bi == 0 else lerpf(1.04, 0.42, pow(u0, 0.84))) * jitter0
+			s1 = (1.04 if bi == 0 else lerpf(1.04, 0.42, pow(u1, 0.84))) * jitter1
+			notch_k = 0.920
+			chamf_k = 0.068
+
+		var prof_s: Array = [
+			[0.00, s0 * (1.0 if bi == 0 else notch_k), 0.44 if bi > 0 else 0.56, -0.16],
+			[0.16, s0,                                 0.92,                      0.04],
+			[0.80, lerpf(s0, s1, 0.80),                1.00,                      0.12],
+			[1.00, s1 * (1.0 - chamf_k),               0.95,                      0.55],
+		]
+
+		var bed_rings: Array[PackedVector3Array] = []
+		var c_last_x: float = cx
+		var c_last_z: float = cz
+		for ps_row: Array in prof_s:
+			var fu: float = float(ps_row[0])
+			var py: float = cur_y + bh * fu
+			var gu: float = (py - y0) / maxf(1.0, h)
+			var sc: float = float(ps_row[1])
+			var bx_c: float = cx + cos(lean_ang) * lean_mag * gu * gu
+			var bz_c: float = cz + sin(lean_ang) * lean_mag * gu * gu
+			c_last_x = bx_c; c_last_z = bz_c
+			var rg := PackedVector3Array(); rg.resize(n_seg)
+			for si: int in range(n_seg):
+				var a_loc: float = float(si) / float(n_seg) * TAU
+				var r_loc: float = _stack_outline_r(a_loc, rx, rz, sq, n_flutes, flute_d, seed_i, bi) * sc
+				var lx_p: float = cos(a_loc) * r_loc
+				var lz_p: float = sin(a_loc) * r_loc
+				var wx_p: float = bx_c + fwd.x * lx_p + rgt.x * lz_p
+				var wz_p: float = bz_c + fwd.y * lx_p + rgt.y * lz_p
+				rg[si] = Vector3(wx_p, py, wz_p)
+			bed_rings.append(rg)
+
+		if not prev_ring.is_empty():
+			_emit_bed_step_ledge(cliff_st, prev_ring, bed_rings[0], 0.5 * (prev_cx + c_last_x), 0.5 * (prev_cz + c_last_z), cur_y * 0.18)
+
+		for ri: int in range(bed_rings.size() - 1):
+			var ra: Array = prof_s[ri]
+			var rb: Array = prof_s[ri + 1]
+			_emit_ring_strip_smooth(
+				cliff_st, bed_rings[ri], bed_rings[ri + 1], c_last_x, c_last_z,
+				float(ra[2]), float(rb[2]), float(ra[3]), float(rb[3]),
+				(cur_y + bh * float(ra[0])) * 0.18, (cur_y + bh * float(rb[0])) * 0.18
+			)
+
+		prev_ring = bed_rings[bed_rings.size() - 1]
+		prev_cx = c_last_x
+		prev_cz = c_last_z
+		cur_y += bh
+
+	# Crown every stack with a 3-ring rounded weathered hoodoo / slickrock dome (zero flat-sawed polygon tops!)
+	if not prev_ring.is_empty():
+		var dome_h: float = clampf(minf(rx, rz) * 0.28, 1.8, 4.8)
+		var ring_mid := PackedVector3Array(); ring_mid.resize(n_seg)
+		var ring_inner := PackedVector3Array(); ring_inner.resize(n_seg)
+		var apex := Vector3(prev_cx, cur_y + dome_h, prev_cz)
+		for si_d: int in range(n_seg):
+			var p_rim: Vector3 = prev_ring[si_d]
+			ring_mid[si_d] = Vector3(lerpf(prev_cx, p_rim.x, 0.72), cur_y + dome_h * 0.58, lerpf(prev_cz, p_rim.z, 0.72))
+			ring_inner[si_d] = Vector3(lerpf(prev_cx, p_rim.x, 0.34), cur_y + dome_h * 0.90, lerpf(prev_cz, p_rim.z, 0.34))
+		_emit_ring_strip_smooth(cliff_st, prev_ring, ring_mid, prev_cx, prev_cz, 0.96, 1.00, 0.55, 0.88, cur_y * 0.18, (cur_y + dome_h * 0.58) * 0.18)
+		_emit_ring_strip_smooth(cliff_st, ring_mid, ring_inner, prev_cx, prev_cz, 1.00, 1.00, 0.88, 1.25, (cur_y + dome_h * 0.58) * 0.18, (cur_y + dome_h * 0.90) * 0.18)
+		for si_t: int in range(n_seg):
+			var sj_t: int = (si_t + 1) % n_seg
+			var p0_t: Vector3 = ring_inner[si_t]
+			var p1_t: Vector3 = ring_inner[sj_t]
+			var n0_t: Vector3 = (Vector3(p0_t.x - prev_cx, 0.0, p0_t.z - prev_cz).normalized() * 0.25 + Vector3.UP).normalized()
+			var n1_t: Vector3 = (Vector3(p1_t.x - prev_cx, 0.0, p1_t.z - prev_cz).normalized() * 0.25 + Vector3.UP).normalized()
+			_emit_rock_tri_ao(cliff_st, apex, Vector3.UP, Vector2(0.5, 0.5), 1.0, p0_t, n0_t, Vector2(0.0, 1.0), 1.0, p1_t, n1_t, Vector2(1.0, 1.0), 1.0, Vector3.UP)
+
+	# Physics collider matching the stack's footprint & orientation
+	if kind == "fin":
+		MRTerrain._add_oriented_box_collider(
+			col_sb,
+			Vector3(cx, y0 + h * 0.5, cz),
+			Vector3(fwd.x, 0.0, fwd.y),
+			Vector3(rgt.x, 0.0, rgt.y),
+			rx * 1.65, h, rz * 1.65
+		)
+	else:
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.76 * 0.5 * (rx + rz)
+		cyl.height = h
+		cs.shape = cyl
+		cs.position = Vector3(cx, y0 + h * 0.5, cz)
+		col_sb.add_child(cs)
+
+
+static func _append_stack_foot_talus(
+	out_xfs: Array[Transform3D],
+	cx: float,
+	surface_y: float,
+	cz: float,
+	rx: float,
+	rz: float,
+	yaw: float,
+	seed_i: int,
+	count: int
+) -> void:
+	var fwd := Vector2(cos(yaw), sin(yaw))
+	var rgt := Vector2(-fwd.y, fwd.x)
+	for i: int in range(count):
+		var a: float = float(i) / float(count) * TAU + float(seed_i % 31) * 0.19
+		var r_mul: float = 1.04 + 0.16 * absf(sin(float(seed_i + i * 17)))
+		var lx_b: float = cos(a) * rx * r_mul
+		var lz_b: float = sin(a) * rz * r_mul
+		var wx_b: float = cx + fwd.x * lx_b + rgt.x * lz_b
+		var wz_b: float = cz + fwd.y * lz_b + rgt.y * lz_b
+		wx_b = cx + fwd.x * lx_b + rgt.x * lz_b
+		wz_b = cz + fwd.y * lx_b + rgt.y * lz_b
+		var sc: float = 1.35 + 1.85 * absf(cos(float(seed_i * 3 + i * 11)))
+		var rot_b := Basis(Vector3.UP, a * 1.7).rotated(Vector3(1.0, 0.0, 0.3).normalized(), 0.22 * sin(float(i * 5)))
+		out_xfs.append(Transform3D(rot_b.scaled(Vector3(sc * 1.15, sc * 0.58, sc * 0.92)), Vector3(wx_b, surface_y - 0.18, wz_b)))
 
 
 static func _emit_spire_roost_collar(cap_st: SurfaceTool, col_sb: StaticBody3D, cx: float, cz: float, dy: float, r_in: float, r_out: float) -> void:
-	var n_s: int = 16
+	cap_st.set_color(Color.WHITE)
+	var n_s: int = 20
 	for i: int in range(n_s):
 		var a0: float = float(i) / float(n_s) * TAU
 		var a1: float = float(i + 1) / float(n_s) * TAU

@@ -959,62 +959,77 @@ def build_9_cluster3_hero_stations(
 
     # --------------------------------------------------------------------------
     # 1. br_mav_baobab_crawler_capstan_rig (4.80 x 4.80 x 4.20 m)
-    #    Hollow-baobab `brtWhim` lift at Mav's Refuge (0 electricity, 0 IC engines)
+    #    Hollow-baobab `brtWhim` lift at Mav's Refuge, Girder & Pinnacle Rock (0 electricity, 0 IC engines)
+    #    100% connected load paths: piers carry cross-beams, clevis carries sheave, fairlead captures rope!
     # --------------------------------------------------------------------------
     rig = AnimatedRigScene("br_mav_baobab_crawler_capstan_rig", br_mats)
     base = rig.new_mesh("BaobabCapstanBase")
-    # Dressed basalt ring curb (4.80 x 4.80 m) + sculpted hollow fluted baobab collar on -Z/-X/+X
+    # Dressed basalt ring curb (4.80 x 4.80 m)
     base.add_cylinder("br_basalt_stone", 2.40, 2.34, 0.24, n_seg=24, center=(0.0, 0.12, 0.0))
-    # Fluted baobab buttress piers around outer perimeter (r = 1.92..2.28 m) leaving central sweep track r < 1.58 m clear!
-    for kp in range(6):
-        ang = (kp + 0.5) * TAU / 6.0
-        if abs(math.cos(ang)) > 0.80 and math.sin(ang) < 0.2:
-            pass
-        px, pz = 1.98 * math.sin(ang), 1.98 * math.cos(ang)
-        if pz > 1.35:
-            continue  # Leave +Z walk-up & lift bay wide open!
-        base.add_lathe("br_baobab_bark", [(0.34, 0.24), (0.28, 1.85), (0.24, 3.65), (0.0, 3.78)],
+    # 5 Fluted baobab buttress piers aligned directly beneath the E-W & N-S headframe beams (leaving +Z walk-up & lift bay open!)
+    pier_coords = [(-1.86, 0.0), (1.86, 0.0), (0.0, -1.86), (-1.36, -1.36), (1.36, -1.36)]
+    for px, pz in pier_coords:
+        base.add_lathe("br_baobab_bark", [(0.35, 0.20), (0.29, 1.90), (0.25, 3.86), (0.22, 4.02), (0.0, 4.06)],
                        n_seg=10, offset=(px, 0.0, pz))
-        # Bioluminescent glow-fungus shelf clusters on baobab bark (zero electric lamps!)
-        base.add_sphere("br_glow_fungus", 0.14, center=(px * 0.84, 1.95, pz * 0.84), scale_xyz=(1.3, 0.42, 1.1))
-    # Overhead ironbark & bone-lashed headframe arch spanning at y = 3.88..4.20 m
-    base.add_box("br_ironbark", (3.85, 0.24, 0.34), center=(0.0, 3.96, 0.0))
-    base.add_box("br_carved_timber", (0.34, 0.22, 3.45), center=(0.0, 4.08, 0.18))
-    base.add_quad_panel("br_threeclaw_emblem", 0.68, 0.68, center=(-1.72, 2.25, -0.66), rot=rot_y(0.45))
-    # Basal stone pintle bearing socket at center (y = 0.24..0.52 m, top stops 16 cm below Node_WhimSweep!)
-    base.add_cylinder("br_basalt_stone", 0.38, 0.30, 0.28, n_seg=16, center=(0.0, 0.38, -0.24))
+        base.add_sphere("br_glow_fungus", 0.14, center=(px * 0.86, 1.95, pz * 0.86), scale_xyz=(1.3, 0.42, 1.1))
+    # Perimeter timber girt braces tying all 5 baobab piers into a rigid collar at y = 3.74 m
+    for (ax, az), (bx, bz) in [((-1.86, 0.0), (-1.36, -1.36)), ((-1.36, -1.36), (0.0, -1.86)),
+                               ((0.0, -1.86), (1.36, -1.36)), ((1.36, -1.36), (1.86, 0.0))]:
+        base.add_tube_between("br_ironbark", (ax, 3.74, az), (bx, 3.74, bz), 0.095, 0.095, n_seg=8)
+    # Mortised bolster corbels on the -X, +X & -Z piers directly supporting the overhead cross-beams
+    for sx_b in (-1.82, 1.82):
+        base.add_box("br_carved_timber", (0.64, 0.16, 0.44), center=(sx_b, 3.82, 0.0))
+    base.add_box("br_carved_timber", (0.44, 0.16, 0.64), center=(0.0, 3.92, -1.82))
+    # Overhead E-W arch beam (y = 3.84..4.08 m) resting squarely on ±X piers + N-S spine beam (y = 3.96..4.20 m) from -Z pier out over +Z sheave!
+    base.add_box("br_ironbark", (4.16, 0.24, 0.36), center=(0.0, 3.96, 0.0))
+    base.add_box("br_carved_timber", (0.36, 0.24, 3.98), center=(0.0, 4.08, -0.04))
+    # Twin diagonal knee-braces from E-W arch beam out to the cantilevered +Z hoist boom
+    for sx_k in (-0.52, 0.52):
+        base.add_tube_between("br_ironwood", (sx_k, 3.94, 0.06), (0.0, 4.02, 1.24), 0.075, 0.065, n_seg=8)
+    # Three-Claw emblem mounted on a carved backing board embedded into the rear -Z baobab pier (zero floating!)
+    base.add_box("br_carved_timber", (0.74, 0.74, 0.12), center=(0.0, 2.25, -1.60))
+    base.add_quad_panel("br_threeclaw_emblem", 0.66, 0.66, center=(0.0, 2.25, -1.535))
+    # Lower basalt pintle socket (y = 0.24..0.50 m) & upper hollow bronze journal collar (r_in = 0.20 m at y = 3.78 m) capturing the spindle!
+    base.add_cylinder("br_basalt_stone", 0.38, 0.30, 0.26, n_seg=16, center=(0.0, 0.37, 0.0))
+    base.add_torus("br_bronze_fitting", 0.238, 0.036, n_maj=16, n_min=6, axis="y", offset=(0.0, 3.79, 0.0))
+    # Forged bronze & ironwood clevis hanger fork bolted under the +Z boom tip (z = 1.64 m) carrying `Node_OverheadSheave` + lower rope fairlead!
+    for sx_c in (-0.112, 0.112):
+        base.add_box("br_bronze_fitting", (0.040, 0.62, 0.15), center=(sx_c, 3.74, 1.64))
+        base.add_cylinder("br_bronze_fitting", 0.055, 0.055, 0.036, n_seg=12, axis="x", center=(sx_c * 1.18, 3.58, 1.64))
+        base.add_tube_between("br_bronze_fitting", (sx_c, 3.45, 1.64), (0.092 * (-1.0 if sx_c < 0 else 1.0), 3.22, 1.64), 0.022, 0.020, n_seg=6)
+    base.add_torus("br_bronze_fitting", 0.088, 0.018, n_maj=14, n_min=6, axis="y", offset=(0.0, 3.22, 1.64))
+    # Taut golden spider-silk haul line running from above the winding barrel up into the boom fairlead eye
+    base.add_cylinder("br_bronze_fitting", 0.055, 0.055, 0.12, n_seg=10, center=(0.0, 3.92, 1.34))
+    base.add_tube_between("br_golden_cable", (0.0, 2.74, 0.42), (0.0, 3.89, 1.34), 0.020, 0.020, n_seg=8)
     rig.add_visual("BaobabWhimBase", base)
 
-    # Articulated Central Capstan Spindle & Longcrawler Chitin Sweep Yoke (`Node_WhimSweep` at (0.0, 0.68, -0.24))
+    # Articulated Central Capstan Spindle & Longcrawler Chitin Sweep Yoke (`Node_WhimSweep` at (0.0, 0.56, 0.0))
     sweep = rig.new_mesh("WhimSweep")
-    sweep.add_cylinder("br_ironwood", 0.18, 0.16, 2.92, n_seg=14, center=(0.0, 1.46, 0.0))
-    # Rope winding barrel at y = 1.65..2.45 m
-    sweep.add_cylinder("br_golden_cable", 0.34, 0.34, 0.72, n_seg=16, center=(0.0, 1.82, 0.0))
-    for sy_f in (1.42, 2.22):
-        sweep.add_cylinder("br_carved_timber", 0.44, 0.44, 0.08, n_seg=16, center=(0.0, sy_f, 0.0))
-    # Twin opposing Longcrawler draught sweep bars (`r <= 1.06 m` -> >= 42 cm clear of baobab piers & lift basket!)
+    sweep.add_cylinder("br_ironwood", 0.175, 0.142, 3.22, n_seg=14, center=(0.0, 1.61, 0.0))
+    sweep.add_cylinder("br_golden_cable", 0.33, 0.33, 0.72, n_seg=16, center=(0.0, 1.88, 0.0))
+    for sy_f in (1.48, 2.28):
+        sweep.add_cylinder("br_carved_timber", 0.42, 0.42, 0.08, n_seg=16, center=(0.0, sy_f, 0.0))
     for sgn in (-1.0, 1.0):
         sweep.add_tube_between("br_ironwood", (0.0, 0.42, 0.0), (sgn * 0.92, 0.38, 0.0), 0.065, 0.052, n_seg=8)
-        # Curved millipede-chitin & bone draught yoke collar at tip
         sweep.add_torus("br_chitin_crawler", 0.16, 0.034, n_maj=12, n_min=6, axis="z", arc0=0.0, arc1=math.pi,
                         offset=(sgn * 0.90, 0.28, 0.0))
-    rig.add_visual("Node_WhimSweep", sweep, translation=(0.0, 0.68, -0.24))
+    rig.add_visual("Node_WhimSweep", sweep, translation=(0.0, 0.56, 0.0))
 
-    # Articulated Overhead Headframe Sheave Wheel (`Node_OverheadSheave` at (0.0, 3.52, 1.62), >= 18 cm below top beam!)
+    # Articulated Overhead Headframe Sheave Wheel (`Node_OverheadSheave` captured inside clevis at (0.0, 3.58, 1.64))
     sheave = rig.new_mesh("OverheadSheave")
-    sheave.add_torus("br_bronze_fitting", 0.22, 0.036, n_maj=16, n_min=6, axis="x")
-    sheave.add_cylinder("br_ironwood", 0.18, 0.18, 0.08, n_seg=14, axis="x")
-    rig.add_visual("Node_OverheadSheave", sheave, translation=(0.0, 3.52, 1.62))
+    sheave.add_torus("br_bronze_fitting", 0.20, 0.032, n_maj=16, n_min=6, axis="x")
+    sheave.add_cylinder("br_ironwood", 0.165, 0.165, 0.068, n_seg=14, axis="x")
+    rig.add_visual("Node_OverheadSheave", sheave, translation=(0.0, 3.58, 1.64))
 
-    # Articulated Rattan & Bone Freight Lift Basket (`Node_LiftBasket` at (0.0, 1.65, 1.62), >= 40 cm clear of sweep & sheave!)
+    # Articulated Rattan & Bone Freight Lift Basket (`Node_LiftBasket` at (0.0, 1.76, 1.64) — cable telescopes inside bronze fairlead at y = 3.22 m!)
     bsk = rig.new_mesh("LiftBasket")
     bsk.add_lathe("br_rattan_wicker", [(0.0, -0.38), (0.38, -0.38), (0.44, 0.18), (0.38, 0.18), (0.34, -0.30), (0.0, -0.30)], n_seg=14)
     bsk.add_torus("br_rawhide_lash", 0.42, 0.024, n_maj=14, n_min=5, offset=(0.0, 0.18, 0.0))
     for ka in range(4):
         a = (ka + 0.5) * TAU / 4.0
-        bsk.add_tube_between("br_golden_cable", (0.38 * math.sin(a), 0.19, 0.38 * math.cos(a)), (0.0, 0.78, 0.0), 0.016, n_seg=6)
-    bsk.add_tube_between("br_golden_cable", (0.0, 0.78, 0.0), (0.0, 1.18, 0.0), 0.022, n_seg=8)
-    rig.add_visual("Node_LiftBasket", bsk, translation=(0.0, 1.65, 1.62))
+        bsk.add_tube_between("br_golden_cable", (0.38 * math.sin(a), 0.19, 0.38 * math.cos(a)), (0.0, 0.74, 0.0), 0.016, n_seg=6)
+    bsk.add_tube_between("br_golden_cable", (0.0, 0.74, 0.0), (0.0, 1.44, 0.0), 0.018, n_seg=8)
+    rig.add_visual("Node_LiftBasket", bsk, translation=(0.0, 1.76, 1.64))
 
     rig.add_collider_box("BaobabCapstanCol-convcolonly", (4.30, 3.80, 4.30), y0=0.0)
     rig.add_empty("Pivot_TealLightPane", translation=(0.0, 2.35, -1.65))
@@ -1032,7 +1047,7 @@ def build_9_cluster3_hero_stations(
             }
         return _fn
 
-    _add_tri_clips(rig, _br1_pose(1, 0.08), _br1_pose(1, 0.24), _br1_pose(2, 0.32), durs=(5.2, 3.2, 2.2))
+    _add_tri_clips(rig, _br1_pose(1, 0.04), _br1_pose(1, 0.07), _br1_pose(2, 0.09), durs=(5.2, 3.2, 2.2))
     results.append(rig.export_glb(OUT_BR / "br_mav_baobab_crawler_capstan_rig.glb", (4.80, 4.80, 4.20), req_clips))
 
     # --------------------------------------------------------------------------

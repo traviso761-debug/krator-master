@@ -56,15 +56,15 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
     // Battered whitewashed stone wall
     ARCH.face('wall',P(a,sd*hwW0,a.yP1),P(b,sd*hwW0,b.yP1),P(b,sd*hwW1,b.yW1),P(a,sd*hwW1,a.yW1),nOut,LSP.white);
     // Maroon parapet coping + underside overhang soffit
-    ARCH.face('wall',P(a,sd*hwC,a.yW1),P(b,sd*hwC,b.yW1),P(b,sd*hwC,b.yC1),P(a,sd*hwC,a.yC1),nOut,LSP.red2);
-    ARCH.face('wall',P(a,sd*hwW1,a.yW1),P(b,sd*hwW1,b.yW1),P(b,sd*hwC,b.yW1),P(a,sd*hwC,a.yW1),[0,-1,0],LSP.red2);}
+    ARCH.face('wall',P(a,sd*hwC,a.yW1),P(b,sd*hwC,b.yW1),P(b,sd*hwC,b.yC1),P(a,sd*hwC,a.yC1),nOut,LSP.order);
+    ARCH.face('wall',P(a,sd*hwW1,a.yW1),P(b,sd*hwW1,b.yW1),P(b,sd*hwC,b.yW1),P(a,sd*hwC,a.yW1),[0,-1,0],LSP.order);}
    ARCH.face('wall',P(a,-hwC,a.yC1),P(b,-hwC,b.yC1),P(b,hwC,b.yC1),P(a,hwC,a.yC1),[0,1,0],LSP.roof);
   }
   // Cap the two span ends cleanly (at gate jambs or tower junctions)
   for(const [s,dir] of [[st[0],-1],[st[n],1]]){const nEnd=[tx*dir,0,tz*dir];
    ARCH.face('ashlar',P(s,-hwP0,s.yP0),P(s,hwP0,s.yP0),P(s,hwP1,s.yP1),P(s,-hwP1,s.yP1),nEnd,LSP.granite);
    ARCH.face('wall',P(s,-hwW0,s.yP1),P(s,hwW0,s.yP1),P(s,hwW1,s.yW1),P(s,-hwW1,s.yW1),nEnd,LSP.white);
-   ARCH.face('wall',P(s,-hwC,s.yW1),P(s,hwC,s.yW1),P(s,hwC,s.yC1),P(s,-hwC,s.yC1),nEnd,LSP.red2);}
+   ARCH.face('wall',P(s,-hwC,s.yW1),P(s,hwC,s.yW1),P(s,hwC,s.yC1),P(s,-hwC,s.yC1),nEnd,LSP.order);}
  };
  const run=(side,x0,z0,x1,z1)=>{
   const horiz=side==='n'||side==='s',a0=horiz?x0:z0,a1=horiz?x1:z1,lo=Math.min(a0,a1),hi=Math.max(a0,a1),sgn=a1>=a0?1:-1;
@@ -100,8 +100,8 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
   const yOver=yLint+.52,hwW0=t/2-.06,hwW1=t/2-.35,hwC=t/2-.28,xa=cx-spanW/2-.04,xb=cx+spanW/2+.04;
   for(const sd of [-1,1]){const nOut=[0,0,-sd];
    ARCH.face('wall',[xa,yOver,G.z0-sd*hwW0],[xb,yOver,G.z0-sd*hwW0],[xb,yW1,G.z0-sd*hwW1],[xa,yW1,G.z0-sd*hwW1],nOut,LSP.white);
-   ARCH.face('wall',[xa,yW1,G.z0-sd*hwC],[xb,yW1,G.z0-sd*hwC],[xb,yC1,G.z0-sd*hwC],[xa,yC1,G.z0-sd*hwC],nOut,LSP.red2);
-   ARCH.face('wall',[xa,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwC],[xa,yW1,G.z0-sd*hwC],[0,-1,0],LSP.red2);}
+   ARCH.face('wall',[xa,yW1,G.z0-sd*hwC],[xb,yW1,G.z0-sd*hwC],[xb,yC1,G.z0-sd*hwC],[xa,yC1,G.z0-sd*hwC],nOut,LSP.order);
+   ARCH.face('wall',[xa,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwC],[xa,yW1,G.z0-sd*hwC],[0,-1,0],LSP.order);}
   ARCH.face('wall',[xa,yC1,G.z0-hwC],[xb,yC1,G.z0-hwC],[xb,yC1,G.z0+hwC],[xa,yC1,G.z0+hwC],[0,1,0],LSP.roof);
  });
  // The 6 wardens' corner/wall towers (ROOMS.md 2.2: "wardens' posts"): walkable inward courtyard doorways, 2-storey floors, stairs & guard furnishings!
@@ -148,7 +148,7 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
   const gy=Math.max(gY(x+nx*2.5,z+nz*2.5),gY(x-nx*2.5,z-nz*2.5)),ryP=Math.atan2(nx,nz),dh=3.4;
   ARCH.box('paving',x,gy-.35,z,nx?t+1.4:g.w+.4,.38,nz?t+1.4:g.w+.4,{col:LSP.granite});
   ARCH.box('wall',x,gy+dh,z,nx?t-.4:g.w+.4,h-dh,nz?t-.4:g.w+.4,{col:LSP.white,bottom:true,botCol:LSP.granite2});
-  ARCH.box('wall',x,gy+h,z,nx?t-.56:g.w+.4,1,nz?t-.56:g.w+.4,{col:LSP.red2,topCol:LSP.roof,bottom:true,botCol:LSP.red2});
+  ARCH.box('wall',x,gy+h,z,nx?t-.56:g.w+.4,1,nz?t-.56:g.w+.4,{col:LSP.order,topCol:LSP.roof,bottom:true,botCol:LSP.order});
   lsDoor(x+nx*(t/2+.05),gy,z+nz*(t/2+.05),nx,nz,g.w-.6,dh,{curtain:LSP.saffron,ry:ryP});});})();
 
 // ---------------------------------------------------------------- the Great Gate: the parabolic arch between two pylons
@@ -206,7 +206,13 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
 // ---------------------------------------------------------------- the ward: the terraces' retaining walls, the avenue, the rows
 (function(){const W=LS.WARD;
  W.terraces.forEach((T,i)=>{if(i===W.terraces.length-1)return;const nx=W.terraces[i+1],z=T.z1,hi=nx.y,lo=T.y;
-  for(const [x0,x1] of [[W.x0,LS.AVENUE.x0-4],[LS.AVENUE.x1+4,W.x1]]){ARCH.box('ashlar',(x0+x1)/2,lo-.5,z-.4,x1-x0,hi-lo+1.1,.8,{col:LSP.granite});}
+  /* the retaining wall stops at a building that stands over the step (2026-12-07, the as-built run: the wall ran through
+     the ward houses' ground-floor rooms, a granite face half a metre over their floors) */
+  const over=LS.BUILDINGS.filter(B=>B.base==='ward'&&B.z-B.d/2<z+.2&&B.z+B.d/2>z-1).map(B=>[B.x-B.w/2-.3,B.x+B.w/2+.3]).sort((p,q)=>p[0]-q[0]);
+  for(const [xa,xb] of [[W.x0,LS.AVENUE.x0-4],[LS.AVENUE.x1+4,W.x1]]){let x0=xa;const seg=[];
+   for(const [b0,b1] of over){if(b1<=x0||b0>=xb)continue;if(b0>x0)seg.push([x0,b0]);x0=Math.max(x0,b1);}
+   if(x0<xb)seg.push([x0,xb]);
+   for(const [s0,s1] of seg)if(s1-s0>.4)ARCH.box('ashlar',(s0+s1)/2,lo-.5,z-.4,s1-s0,hi-lo+1.1,.8,{col:LSP.granite});}
   // Broad walkable processional steps between the terraces (18 gentle 0.47 m treads x 0.167 m risers across 8.4 m run)
   const sw=LS.AVENUE.x1-LS.AVENUE.x0+8,runS=8.4,n=18;
   for(let k=0;k<n;k++)ARCH.box('ashlar',0,lo-.2,z-runS/2+(k+.5)*runS/n,sw,(k+1)*(hi-lo)/n+.2,runS/n+.03,{col:LSP.granite2});
@@ -276,10 +282,10 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
   lsWindows(ax,B0.z0,B0.x0+3.2,B0.z0,0,-1,B0.y0+1,8,st,winOpts,pw);}
  /* the twig band is the face's (its north side only): no caps (2026-12-07: its bottom cap was a 1325 m2 plane at y 38.4
     across the whole base, 1.25 m under the Hall of Pillars' ceiling, cutting its columns) */
- ARCH.box('twig',0,B0.y1-1.6,(B0.z0+B0.z1)/2-.2,B0.x1-B0.x0-6,1.4,B0.z1-B0.z0-5.8,{col:LSP.maroon,top:false,bottom:false,sides:'n'});
+ ARCH.box('twig',0,B0.y1-1.6,(B0.z0+B0.z1)/2-.2,B0.x1-B0.x0-6,1.4,B0.z1-B0.z0-5.8,{col:LSP.order,top:false,bottom:false,sides:'n'});
  // Paved granite deck & north parapet across the top of the White Palace's base (y = 40, open at Flight 3's head x = -43..-25)
  ARCH.box('paving',0,T-.35,14.8,B0.x1-B0.x0-6.4,.36,12.8,{col:LSP.granite,topCol:LSP.granite2});
- for(const [px0,px1] of [[-91.5,-43],[-25,91.5]])ARCH.box('wall',(px0+px1)/2,T,8.75,px1-px0,1,.5,{col:LSP.white,topCol:LSP.red2});
+ for(const [px0,px1] of [[-91.5,-43],[-25,91.5]])ARCH.box('wall',(px0+px1)/2,T,8.75,px1-px0,1,.5,{col:LSP.white,topCol:LSP.order});
  // the three ramps, each a solid wedge from its front (north) edge back into the base's face (2026-10-20: they stopped at
  // their own bands and left open slots up to 7 m deep against the wall), paved over its own band, with a parapet that
  // stands on its edge and climbs with it in one sloped piece (the level 4 m boxes had stood 0.3 m proud of the edge, a
@@ -294,13 +300,13 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
    KWALK.block([Math.min(x0,x1),Math.max(x0,x1),za,ZF,yb,Math.min(y0,y1)-.05],'stair');
    KWALK.block([Math.min(x0,x1),Math.max(x0,x1),za,za+PD,Math.min(y0,y1)-.05,Math.max(y0,y1)+PH],'parapet');}
   KWALK.strip({a:[S.x0,(za+PD+ZF)/2,S.y0],b:[S.x1,(za+PD+ZF)/2,S.y1],w:ZF-za-PD,name:'The Great Stair (flight '+(i+1)+')',tag:'stair'});
-  slab('wall',S.x0,S.x1,za,za+PD,S.y0,S.y1,PH,LSP.white);slab('wall',S.x0,S.x1,za-.03,za+PD+.03,S.y0+PH,S.y1+PH,.12,LSP.red2);
+  slab('wall',S.x0,S.x1,za,za+PD,S.y0,S.y1,PH,LSP.white);slab('wall',S.x0,S.x1,za-.03,za+PD+.03,S.y0+PH,S.y1+PH,.12,LSP.order);
   // the landing at its top: level, from this ramp's front back to the face, past the turn
   const lx=S.x1+dir*(LW/2-.5),lz0=za,lz1=ZW,xo=S.x1+dir*(LW-.5);
   ARCH.box('wall',lx,yb,(lz0+lz1)/2,LW,S.y1-yb,lz1-lz0,{col:LSP.white,topCol:LSP.granite});
   ARCH.box('paving',lx,S.y1-.02,(lz0+lz1)/2,LW,.06,lz1-lz0,{col:LSP.granite2,sides:''});
-  ARCH.box('wall',lx,S.y1,lz0+PD/2,LW,PH,PD,{col:LSP.white,topCol:LSP.red2});                         // the parapet along its front
-  ARCH.box('wall',xo-dir*PD/2,S.y1,(lz0+lz1)/2,PD,PH,lz1-lz0,{col:LSP.white,topCol:LSP.red2});         // and round its outer end
+  ARCH.box('wall',lx,S.y1,lz0+PD/2,LW,PH,PD,{col:LSP.white,topCol:LSP.order});                         // the parapet along its front
+  ARCH.box('wall',xo-dir*PD/2,S.y1,(lz0+lz1)/2,PD,PH,lz1-lz0,{col:LSP.white,topCol:LSP.order});         // and round its outer end
   const lxa=Math.min(S.x1-dir*.5,xo),lxb=Math.max(S.x1-dir*.5,xo);
   KWALK.floor({rect:[lxa,lxb,lz0+PD,ZF],y:S.y1,name:'The Great Stair (landing '+(i+1)+')',tag:'stair'});
   KWALK.block([lxa,lxb,lz0,ZF,yb,S.y1-.05],'stair');
@@ -478,7 +484,7 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
     and no door reached their stairs. The rooms either side now open on the guard rooms and the wardens' room (40c) */
  {const H=B.floors*st,bt=H*.06,yT=y+H,w=B.w-14,tw=w-2*bt,zf0=B.z-B.d/2+bt-.15,zf1=21,zc=(zf0+zf1)/2,dp=zf1-zf0;
   lsBlock(B.x,B.z,w,B.d,y-.5,y,B.floors,st,{rich:true,roundels:true,winSides:'ns',flush:true});
-  ARCH.box('twig',B.x,yT,zc,tw+.3,1.4,dp,{col:LSP.maroon,top:false,bottom:false,sides:'new'});
+  ARCH.box('twig',B.x,yT,zc,tw+.3,1.4,dp,{col:LSP.order,top:false,bottom:false,sides:'new'});
   {const n=Math.floor(tw/3.2);for(let i=0;i<n;i++){const u=-tw/2+(i+.5)*tw/n;ARCH.cyl('gilt',B.x+u,yT+.7,zf0-.05,.36,.36,.08,{seg:10,col:LSP.gold,bottom:true});}}
   ARCH.box('wall',B.x,yT+1.4,zc,tw+.4,.7,dp+.1,{col:LSP.white,topCol:LSP.roof,bottom:true,botCol:LSP.white,sides:'new'});
   ARCH.box('dark',B.x,yT+2.1,zc,tw+.5,.14,dp+.2,{col:LSP.dark,topCol:LSP.dark,bottom:true,botCol:LSP.dark,sides:'new'});}
@@ -532,7 +538,7 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
   lsDoorReveal(xc+1.7,H.z+1.5,xc+1.7,H.z-1.5,1,0,{u0:.35,u1:1.35,v0:y,v1:y+1.95,ry:y,depth:.45},'wall',LSP.white);
   lsDoor(xc+1.72,y,H.z+.65,1,0,1.0,1.95,{curtain:LSP.saffron});
   lsWindows(xc-1.7,H.z+1.5,xc+1.7,H.z+1.5,0,1,y,1,2.6,{spacing:3.4,w:.75,wallFam:'wall',wallCol:LSP.white},sWin);
-  ARCH.box('twig',xc,y+2.4,H.z,3.3,.4,2.9,{col:LSP.maroon,top:false,bottom:false});
+  ARCH.box('twig',xc,y+2.4,H.z,3.3,.4,2.9,{col:LSP.order,top:false,bottom:false});
   // Hermit cell interior: stone floor, limewashed inner walls, dark-timber ceiling, meditation mat, sutra table, butter lamp, and ledge rope-bucket winch!
   ARCH.box('paving',xc,y-.12,H.z,2.7,.14,2.3,{col:LSP.granite});
   ARCH.box('wall',xc,y,H.z,2.66,2.42,2.26,{col:0xefe8da,inside:true,top:true,topCol:LSP.woodDark,
