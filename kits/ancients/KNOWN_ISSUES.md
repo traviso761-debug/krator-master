@@ -149,6 +149,35 @@ behind holes, the monolith's arch windows and oculi) near-black; `MAT.dark` a li
       own, and a half-height ruined Skyscraper F on a lower shoulder.
 - [ ] Only these two builders take the parameters. The other 31 still assume
       the ground, and several call `skyPlinth`/`apron` unconditionally.
+- [ ] **`noPlinth` leaves the tower 10 m up.** `buildSkyF` drops the plinth but still starts the body at its `Y0` (10 m, the
+      plinth's top), so a caller passing its roof's height as `gy` stands the tower 10 m clear of the roof. core/ruins found it on
+      Stair's page in the Catch (2026-12-07: two of the Hill's three summit towers floating whole); the Hill now passes
+      `SUMY - 10` (`src/89e-hill.js`). `src/70b-perch.js` passes `SH2` the same way and has not been measured: check its
+      shoulder tower with `KRUINS.watch` before changing it.
+- [x] (2026-12-07) **The stand-in figures' calls outlived them.** `9280ab8dd` (2026-12-06, "Remove kit proxies...") dropped `kdef('figB')` (and
+      `figH`), but 28 fragments still `kput('figB', ...)`: `src/71b-forest.js`, `71c-ring.js`, `86b-darco.js`, `87-launch.js`,
+      `89-arcbeam.js`, the arcoindian, trigon, crescent, ledge, sky-i/j, lighthouse, wing, drum, blades and quintagon builders, and
+      the targets arcoindian3, arcpile, lozenge, parabola, podium, slice and strongbow. `kput` throws on an unknown name, so each of
+      those builders stops at its first figure (the intact Hill did, on its summit, before 2026-12-07). Fixed in `src/89e-hill.js`
+      only (its `person` keeps its four draws and draws nothing); the rest want the same, or a `kput` that skips the two names.
+      Done the second way: `kput` in `src/30-kit.js` (and its nine vendored copies) returns on `figB`/`figH` before anything
+      else (claude/merge-1205 `9691a2eb8`), so every caller keeps its `rng()` draws and draws nothing.
+- [x] (2026-12-07) **The Hill's summit crown was upside down.** The paving rose 3 m to the RIM, not the axis, so the rim parapet
+      and the head of the grand stair were buried in it, and the plaza planting (written for a crown at the axis) stood up to 3 m
+      over the paving near the middle. `hillPaveY(r)` (`src/89e-hill.js`) is now the one paving height: level with the rim, 0.8 m
+      up at the axis; the planting and Stair's page (core/ruins' ground) read it.
+- [x] (2026-12-07) **The Hill has rooms** (`targets/hill/ROOMS.md`): Stair's floorplan behind the dwelling fronts, 3,589 rooms
+      on 110 levels, with fates, an access graph, hazards, grades and caches, drawn at both decays. The rooms draw the facade
+      (a glazed front to each, behind an open gallery); the kit's one-storey dwelling front, its painted panes and its dark
+      backdrop are gone, its lip vines are not drawn and its terrace scrub stands upright (its rng() draws kept).
+- [ ] **The shared builders' decay leaves dead windows in the air.** Ruined (decay 1), the Hill's summit roof city (the
+      apartments row, the government building, the Wheel and the offices row: `buildApartments`, `buildGovernment`,
+      `buildCultural`, `buildOffices`) has 56 pieces with nothing under them, core/ruins on Stair's page (2026-12-07): `winSmD`
+      cards and their `~c` crack decals 44 m up, `paneD` 10-11 m up in the Wheel, `strip` and `slab` pieces 35-51 m up, three
+      plain parts 14-69 m up. Decay takes a wall and keeps the windows and trim set in it. No page of this kit watches those
+      builders ruined (only the targets' own sites are watched), so every page that draws them at decay 1 or more likely has
+      the same. Stair's page watches the Hill outside `RSUM - 30` until a ruins pass on the builders drops a window with its
+      wall (`biomes/catch/stations/oasis/80d-host-hill.js`).
 
 ## The Project (skyscraper A, decay 4) and the night state
 

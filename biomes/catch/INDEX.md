@@ -21,7 +21,7 @@ From `core/terrain/` (shared; see `core/README.md`): `37-core-stacks.js`, `40-co
 | `45c-host-ground.js` | 9 |  |
 | `46-host-rock.js` | 3 |  |
 | `49z-host-sed-end.js` | <1 |  |
-| `50-biome-catch-species.js` | 16 | the five oases of the crossing (PLAN.md section  (22); palettes (sRGB; a library card carries its own c (41); the tree-scale species (50); the small plants and the floor, tagged (64); the fallback textures (procedural, without the p (75); materials (95); geometries (115); instanced items: the owner's sheets by cell (151) |
+| `50-biome-catch-species.js` | 17 | the five oases of the crossing (PLAN.md section  (22); palettes (sRGB; a library card carries its own c (41); the tree-scale species (50); the small plants and the floor, tagged (64); the fallback textures (procedural, without the p (75); materials (98); geometries (118); instanced items: the owner's sheets by cell (154) |
 | `55-biome-catch-trees.js` | 12 | keep-clear between trees (core/space) (24); the builders: (T, st, lv) with lv 2 near, 1 mid (40); impostors (the far trees) (72); the passes (data: species, cell, acceptance by f (86) |
 | `60-biome-catch-floor.js` | 4 |  |
 | `70-biome-catch.js` | <1 |  |
@@ -46,4 +46,4 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 | fan | 00-head.html, 45b-host-stage.js | 12 |
 | gills-candles | 00-head.html, 45b-host-stage.js, 87-host-gills.js, 89y2-host-gills-late.js | 44 |
 | lake | 00-head.html, 45b-host-stage.js | 14 |
-| oasis | 00-head.html, 45b-host-stage.js | 16 |
+| oasis | 00-head.html, 45b-host-stage.js, 45d-host-caravan-plan.js, 80c-host-caravan.js, 80d-host-hill.js | 74 |

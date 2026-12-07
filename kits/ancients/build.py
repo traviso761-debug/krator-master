@@ -189,7 +189,8 @@ def sb_xak():
     return js
 
 
-TARGET_READS = {'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js')],
+TARGET_READS = {'hill': [(CORE_RAND, '08-core-rand.js')],   # the Hill's rooms (targets/hill/8ay0, 8ay1): KRAND-hashed records
+                'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js')],
                 # Strongbow today (settlements/strongbow, SB2): the arcology's fragments and the settlement's layout and reclamation, read in place
                 'strongbow-today': SB_TODAY_READS + [(os.path.join(ROOT, 'core', 'terrain'), '37c-core-rubble.js')] + SB_TOWN_READS,
                 # Strongbow's rubble is core/terrain's KRUBBLE heaps (the Ancient's Valley's method), read in place
@@ -407,6 +408,7 @@ DETERMINISTIC = {
     '8ax1-sb-town.js', '8ax2-sb-cutaway.js', '32-sb-walk.js', '8ax3-sb-walk.js', '33-sb-rooms.js', '8ax4-sb-rooms.js', '8ax5-sb-ai.js', '20-core-walk.js', '8ax7-sb-xanadu-pack.js', '58-isle-protos.js', '8ax8-sb-city.js', '8ax9-sb-xak.js',   # Strongbow's town (SB3): drawn from core/city's records (core/rand streams), the isle demo's flattener, the two sealed bundles
     '8av0-arcodiga-plan.js', '8av1-arcodiga-interiors.js', '8av2-arcodiga-water.js', '8av2b-arcodiga-parts.js', '8zz3-arcodiga-host.js', '90w-arcodiga-water.js',   # targets/arcodiga
     '8aw0-arckibuz-plan.js', '8aw1-arckibuz-interiors.js', '8aw2-arckibuz-water.js', '8aw2b-arckibuz-parts.js', '8zz4-arckibuz-host.js', '90w-arckibuz-water.js',   # targets/arckibuz
+    '8ay0-hill-rooms-plan.js', '8ay1-hill-rooms-draw.js',   # targets/hill: the Hill's rooms, KRAND records, no rng()
     '77a-theodiga-dome-plan.js', '77b-theodiga-dome-draw.js',   # targets/theodiga: the Dome on the Water, KRAND records, no rng()
     '8av0-gatearc-plan.js', '8av2-gatestacks-plan.js', # targets/gatearc: KRAND-hashed records, no rng()
     '37-core-stacks.js',                               # core/terrain's KSTACKS (gatearc): KRAND-hashed, no rng()
@@ -751,7 +753,9 @@ def prune(target, order, bodies, paths):
     return kept
 
 
-def build_one(target, do_checks, assert_origin):
+def target_sources(target):
+    """A target's fragments as its page takes them, pruned: (order, bodies, paths, late). build_one() starts here; a
+    bundle that seals a target's builders for another world's page (kit_bundle.py) reads the same list."""
     tdir = os.path.join(TARGETS, target)
     if not os.path.isdir(tdir):
         sys.exit('no such target: %s (expected %s)' % (target, tdir))
@@ -794,6 +798,11 @@ def build_one(target, do_checks, assert_origin):
     if '--no-prune' not in sys.argv:          # PRUNE: only the fragments this target's page reaches
         order = prune(target, order, bodies, paths)
         bodies = {f: bodies[f] for f in order}
+    return order, bodies, paths, late
+
+
+def build_one(target, do_checks, assert_origin):
+    order, bodies, paths, late = target_sources(target)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
     import matlib_pack
     # the pack's maps go in ONE file beside the pages, dist/ancients.tex.ancients.js, that every target loads by <script src>

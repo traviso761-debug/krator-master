@@ -85,8 +85,22 @@
 - [ ] **The Stalkers have no buried pose.** kits/mechs has none yet (kits/mechs/KNOWN_ISSUES.md): the pair stands, pitched
       forward and sunk into the sand. A crouched or lying pose in the kit would read better.
 - [ ] **The tunnel's portal is a placeholder** (station 2): a plain concrete frame and a dark mouth, until the Stair build
-      draws it from `kits/ancients`. Stair itself (the Hill arcology, the merchants, the divers) is its own build: the Hill's
-      slope is left empty here, a `site.stair` record.
+      draws it from `kits/ancients`. It now stands at the Hill's north-west toe, turned to face out (2026-12-07).
+- [x] (2026-12-07) **Stair is drawn** (station 2; the owner: "we do need to implement the actual stair (Hill) arcology and
+      integrate it into the scene"). `stations/oasis/80d-host-hill.js` builds the Ancients kit's Hill ruined (decay 1) from
+      `ANCHILL` (`kits/ancients/kit_bundle.py`, the target's fragments sealed in one closure), stands its axis at `HILLSITE`
+      (2,680 m east of the spring) turned so its foot and 655 m ramp face the campground, registers the kit's volumes in the
+      page's frame and watches it with core/ruins. The stage flattens a plain under it (`hillFlat`), rings it with the east
+      ridge, keeps plants off it (`hillK`), and the terrain disc grew to 3.7 km (grid 520). Open: the Hill's materials are the
+      kit's procedural maps (the Ancients library sets are not packed for this page: the 16 MB cap). Its rooms are drawn
+      (2026-12-07, `kits/ancients/targets/hill/ROOMS.md`): 3,589 rooms behind the facades, a quarter fallen in, the
+      lower city reclaimed by Stair's people, the rest looted or unlooted, each with its way in, hazards and grades, checked
+      here (rooms, the Soleri mix, the fates) and seen in three views inside. Still owed: its people (no figures), the
+      catalog's furniture in place of kit boxes, and the summit's roof city watched by core/ruins (kits/ancients KNOWN_ISSUES).
+- [ ] **The caravan set pieces (station 2, 2026-12-07)**: four halts, the merchants' row, the watering line and the divers'
+      haul are drawn (`45d-host-caravan-plan.js` records, `80c-host-caravan.js`), every load whole containers by its kilograms
+      (`CARAVAN.load`, godot/krator/CARGO.md). No camels are drawn (the picket lines stand empty: `kits/fauna` owes the
+      beasts), and `energy-cells` and `fodder` are goods this page names that `godot/krator/item_catalog.gd` does not have yet.
 - [x] **`CATCH.OASES` carried the 4.21 canvas** (fixed 2026-11-24). Four of the five records stood 75 to 209 km from the
       pins the owner's scale-model edit 5 set: Kolli 209 km out, Lasso 203, Bitta 112, Arfwai 75; only Stair agreed. They
       now carry the **5.1** pixels, every oasis is marked lived-in with its people and its keeper (the owner, 2026-11-16:
@@ -106,8 +120,9 @@
       are no longer proposed — they are the model's own pins (above).
 - [ ] **No fauna.** The sedesert kit's deer and coyotes are not read (the floor is too hot); the Catch has none of its own
       yet (brine flies at the lake, a wading bird on the brine, the caravans' beasts: for `kits/fauna`).
-- [ ] **The dune shrub has no library card.** It is drawn as procedural geometry (green jointed twigs, red fruit), which
-      reads; a card (`card.calligonum`) would be finer at the hero range. Not owed yet: say if wanted.
+- [x] (2026-12-07) **The dune shrub has its library card** (`card.calligonum`, Meshy, the owner's OK): four cells of the sheet as
+      tufts (`broom0`-`broom3`, two bare and two in fruit), the variant hashed from the plant's place; the procedural broom stays
+      as the no-pack fallback.
 - [x] **The lake drew core/water's breakers' foam** (station 3): `surf:false` stops only the lap; a shore grid's breakers are their own switch
       (core/water 50, `breakers`). 2026-11-08: `breakers:false` beside it in `stations/lake/45b-host-stage.js` (a still brine lake). Not seen on the GPU.
 - [ ] **The lake's three other pans** (4.22: 497, 257 and 176 km2) are one playa on station 3; the others are the open

@@ -189,6 +189,21 @@ def build(station=None):
     for _i, _k in enumerate(stn.get('packs', [])):
         _slot = '44p%d-host-matlib-pack-%s.js' % (_i, os.path.basename(_k))
         VIRTUAL[_slot] = _mp.fragment(os.path.join(ROOT, *_k.split('/')), os.path.basename(_k))
+    # A SHARED KIT'S SEALED BUNDLE (station.json "bundles": {slot: kit}), per station as "reads" and "packs" are: Stair's oasis pitches the
+    # caravans' tents from kits/tents (TNK, kits/tents/tents_bundle.py), so the other pages keep their bytes
+    # and an Ancients target's builders (kits/ancients/kit_bundle.py, "ancients:<target>"): Stair's own ruin, the Hill arcology
+    for _slot, _kit in stn.get('bundles', {}).items():
+        if _kit == 'tents':
+            sys.path.insert(0, os.path.join(ROOT, 'kits', 'tents'))
+            import tents_bundle
+            VIRTUAL[_slot] = tents_bundle.bundle('TNK')[0]
+        elif _kit.startswith('ancients:'):
+            sys.path.insert(0, os.path.join(ROOT, 'kits', 'ancients'))
+            import kit_bundle as anc_bundle
+            _t = _kit.split(':', 1)[1]
+            VIRTUAL[_slot] = anc_bundle.bundle(_t, 'ANC' + _t.upper())[0]
+        else:
+            sys.exit('build.py: station %s names an unknown bundle %r ("tents" or "ancients:<target>")' % (station, _kit))
     for f in VIRTUAL:
         PATH[f] = None
     frags = sorted(PATH)

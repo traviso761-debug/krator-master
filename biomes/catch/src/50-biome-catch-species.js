@@ -64,7 +64,7 @@ CATCH.byKey={};CATCH.SPECIES.forEach(S=>CATCH.byKey[S.key]=S);
 // ---------------------------------------------------------------- the small plants and the floor, tagged
 const PK=(name,c,a,r,kp,items,hv)=>({name,tags:Object.assign(K(c,a,r,kp),{harvest:hv}),items});
 CATCH.PLANTS={
- broom:PK('Dune shrub (sand juzgun)','temperate','arid','no',['BWh','BWk'],['broom'],HV('fuel (the best on the sand)',['young shoots (fodder)'],false,'A leafless broom of green jointed twigs; its fruit are bristly red balls the wind rolls over the sand.')),
+ broom:PK('Dune shrub (sand juzgun)','temperate','arid','no',['BWh','BWk'],['broom0','broom1','broom2','broom3'],HV('fuel (the best on the sand)',['young shoots (fodder)'],false,'A leafless broom of green jointed twigs; its fruit are bristly red balls the wind rolls over the sand.')),
  reed:PK('Reeds','temperate','humid','yes',['BWh','BWk','BSk'],['reed0','reed1','reed2','reed3'],HV('thatch, mats, fodder',['rhizomes'],false,'Where water stands: the oases\' margins, a seep\'s runnel.')),
  saltbush:PK('Saltbush','temperate','arid','both',['BWh','BWk','BSk'],['saltbush0','saltbush1','saltbush2','saltbush3'],HV('fuel',['leaves (salty greens)'],false,'Silver-grey mounds on the salt\'s edge; the caravans\' beasts browse it.')),
  brinelamp:PK('Brine lamp','temperate','arid','no',['BWh','BWk'],['brinelamp0','brinelamp1','brinelamp2','brinelamp3'],HV('none',[],true,'Krator\'s: a succulent whose salt glands crust its leaves in crystal, so a stand glitters at low sun. THE MEDICINE: the crusted leaf, steeped, is a salt-and-bitters remedy for heat sickness.')),
@@ -87,6 +87,9 @@ const TX={
  // a clump of blades from the foot
  reed:sheet(256,(g,c)=>{for(let k=0;k<22;k++){g.strokeStyle=grey(rr(150,220));g.lineWidth=rr(1.5,3);g.beginPath();const x0=c/2+rr(-c*.12,c*.12);g.moveTo(x0,c);
   g.quadraticCurveTo(x0+rr(-c*.1,c*.1),c*.5,x0+rr(-c*.35,c*.35),c*rr(.05,.35));g.stroke();}}),
+ // the dune shrub's broom: thin jointed switches fanning from the cell's foot (the owner's card.calligonum replaces it)
+ broom:sheet(256,(g,c)=>{for(let k=0;k<16;k++){g.strokeStyle=grey(rr(140,200));g.lineWidth=rr(1,2);g.beginPath();g.moveTo(c/2,c);
+  g.quadraticCurveTo(c/2+rr(-c*.08,c*.08),c*.55,c/2+rr(-c*.42,c*.42),c*rr(.08,.4));g.stroke();}}),
  // a mounded shrub
  saltbush:sheet(256,(g,c)=>{for(let k=0;k<70;k++){const a=rr(Math.PI,TAU),r=c*.4*Math.sqrt(rng());BIO.tex.leaf(g,c/2+Math.cos(a)*r,c*.92+Math.sin(a)*r*.9,c*rr(.05,.09),c*rr(.03,.05),rr(0,TAU),rr(170,230),false);}}),
  // a rosette of thick leaves
@@ -99,7 +102,7 @@ const BARK1=BIO.canvasTex(128,256,(g,w,h)=>{g.fillStyle='#7a6a5a';g.fillRect(0,0
 const M=CATCH.MAT={
  bark:[BIO.barkMat(BARK0),BIO.barkMat(BARK1)],
  poplar:leaf(TX.poplar,'poplar',{swayA:.07}),tamarisk:leaf(TX.tamarisk,'tamarisk',{swayW:'(-position.y)',swayA:.08,alphaTest:.35}),
- reed:leaf(TX.reed,'reed',{swayA:.1}),saltbush:leaf(TX.saltbush,'saltbush',{swayA:.03}),brinelamp:leaf(TX.brinelamp,'brinelamp',{swayW:'0.0',swayA:0}),
+ reed:leaf(TX.reed,'reed',{swayA:.1}),saltbush:leaf(TX.saltbush,'saltbush',{swayA:.03}),broom:leaf(TX.broom,'broom',{swayA:.04,alphaTest:.35}),brinelamp:leaf(TX.brinelamp,'brinelamp',{swayW:'0.0',swayA:0}),
  vcol:BIO.leafMat(null,'vcol',{swayW:'(position.y)',swayA:.04,alphaTest:0,vertexColors:true}),
  solid:BIO.solidMat(null)};
 // THE LIBRARY (materials.json): every slot named there takes the owner's set; the procedural ones stay without the pack.
@@ -157,7 +160,9 @@ CATCH.cellUV=cellUV;
 [1,2,4,7].forEach((k,i)=>BIO.def('reed'+i,cellUV(G.tuft(),k),M.reed,{label:'Reeds'}));
 [0,2,4,8].forEach((k,i)=>BIO.def('saltbush'+i,cellUV(G.tuft(),k),M.saltbush,{label:'Saltbush'}));
 [0,1,4,7].forEach((k,i)=>BIO.def('brinelamp'+i,cellUV(G.tuft(),k),M.brinelamp,{label:'Brine lamps (crystal-crusted rosettes)'}));
-BIO.def('broom',G.broom(),M.vcol,{label:'Dune shrubs (sand juzgun)'});
+/* the dune shrub: four cells of the owner's sheet (card.calligonum: 0 and 4 bare, 1 and 5 in fruit) as tufts; without the
+   pack, the procedural vertex-coloured broom in all four */
+[0,1,4,5].forEach((k,i)=>BIO.def('broom'+i,CATCH.has('broom')?cellUV(G.tuft(),k):G.broom(),CATCH.has('broom')?M.broom:M.vcol,{label:'Dune shrubs (sand juzgun)'}));
 BIO.def('stone',G.stone(),M.solid,{label:'Desert pavement stones (varnished black)'});
 BIO.def('log',G.log(),M.solid,{label:'Fallen poplar wood'});
 CATCH.ITEMS={pop:6,popGold:3,tam:6,reed:4,saltbush:4,brinelamp:4};

@@ -121,24 +121,24 @@
    "sha256": "b29900cb4747ab7f3770cfc6608ab339ed6e2348600b4e27fb0802f2fe166bf5"
   },
   "biomes/catch/dist/catch-fan.html": {
-   "bytes": 4569875,
-   "sha256": "2ba179a36bce322ded7d88fc5ac64796f3411d4dcdc121b96cb1dc3d3bb2ebb1"
+   "bytes": 4570658,
+   "sha256": "27754ef20ddf09376fea37d3320a70464f4d2840529be3df540e6d47c934e1a3"
   },
   "biomes/catch/dist/catch-gills-candles.html": {
-   "bytes": 3611392,
-   "sha256": "020e46db65a8973954dd89ba8e2a7746fb49802c4bcec02ea78080bd4aca4fa2"
+   "bytes": 3612175,
+   "sha256": "e0af1d1df79fa304285adb80bfdb7955f13378906166cf3d47bf7b5414fde404"
   },
   "biomes/catch/dist/catch-lake.html": {
-   "bytes": 6167972,
-   "sha256": "d9a22b82f71eaa19c134ee71a189ec82913dbfe4180e6d13b0ea8a8f1163e54b"
+   "bytes": 6168755,
+   "sha256": "31a5ec69dfad1c5c27b81b702b1181356e4c9785e65840c2a6ef4375bed255df"
   },
   "biomes/catch/dist/catch-oasis.html": {
-   "bytes": 7178185,
-   "sha256": "7680905759d4478b1b01896a67119d5cf5ef455a67fa0ef96952f4f30e31c9d7"
+   "bytes": 11025913,
+   "sha256": "ab4458bb7a3aa0ec8cc59b3ea63e9ae34cb8dde6149ffe1f887d43d5ed97e108"
   },
   "biomes/catch/dist/catch.html": {
-   "bytes": 3648685,
-   "sha256": "35e831af7dd90fd78aec0fc148de5b0ec3718ee718c4f76f51d76b5c8bc84a64"
+   "bytes": 3649468,
+   "sha256": "17ccbf3efd5b58631e6fe3014990439b84cbcecb2eba8bcc76b50882d98f75e6"
   },
   "biomes/clivobredos/dist/clivobredos-bells.html": {
    "bytes": 5574915,
@@ -1433,8 +1433,8 @@
    "sha256": "004ea44045d95bf0b9b042019d217a0435b725f36d09bb5c46c7f1c44a3d7119"
   },
   "kits/ancients/dist/hill.html": {
-   "bytes": 562777,
-   "sha256": "4c6d9e68444892e2d7a56f5596058ff11402b80d7d900b53265ae112161eb1f3"
+   "bytes": 665732,
+   "sha256": "71733febc3750981469acec2b4cf97917f9bcae1dc0e776be25e519f754334ef"
   },
   "kits/ancients/dist/hosts.html": {
    "bytes": 375565,
@@ -1533,12 +1533,12 @@
    "sha256": "e983c2296508d132e2dfb3167f6f209d49a701720b990c99a62fdbbca3096405"
   },
   "kits/ancients/dist/strongbow-today.html": {
-   "bytes": 2374010,
-   "sha256": "1d657c8910f22b997cab2ced3d79890207b7188f7c6d34a103fc3a0c816425e4"
+   "bytes": 2375768,
+   "sha256": "a2bd86686cc42a7be5368c8d6e459ec1e356c39f272f6e38e5a77784f8287664"
   },
   "kits/ancients/dist/strongbow.html": {
-   "bytes": 876766,
-   "sha256": "28f4999773727ce1da913d75544430473e046731b91d103d894ddc9d4f7a2895"
+   "bytes": 878524,
+   "sha256": "8cdbf0d3fbb86a759731c96b5a3b684b1d9bc51c35062e967fe98d7164c777de"
   },
   "kits/ancients/dist/tethis.html": {
    "bytes": 727161,
