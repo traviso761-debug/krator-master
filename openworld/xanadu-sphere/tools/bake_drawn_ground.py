@@ -2,6 +2,13 @@
 
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py [--k=30]     bake -> godot/data/xanadu-drawn/ (git-ignored)
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py --check      the checks on the bake, each with its negative
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py --terraces   only the terrace weights again, on the cached stages
+
+The bake runs in three cached stages (stage_cache.py; openworld/xanadu-sphere/.cache, git-ignored): the drawn ground (about
+15 minutes), the far data (each tile's climate and wet field, the wide layer: about 4), the trails and shores (about 1.5).
+Each reruns only when a function it called, a constant those read, a file it opened or the stage before it changed, so an
+edit to the trails reruns the last stage alone, and the tiles and index are written from them in seconds.
+KRATOR_STAGE_CACHE=0 bakes without the cache.
 
 The adopted world (world_map: 1:30 everywhere, Abora's lens k30L95k4, no held place, Erehwon's point drawn where it really is)
 baked whole, in the region format krator/eh_region_ground.gd streams (bake_xanadu_ground.py's: index.json, wide_h.u16,
@@ -24,6 +31,7 @@ Not yet: the terraces' weight (the region's chunks carry no CUSTOM2), the trails
 import json
 import math
 import os
+import re
 import sys
 import time
 import zlib
@@ -240,11 +248,74 @@ def drawn_towns(W):
     return out
 
 
+VILLAGE_KINDS = ('lake-town', 'village', 'hamlet')
+FARM_R = (250.0, 600.0)     # drawn metres: a village's farm ring, 200 m + 0.1 m a head, within these
+FARM_RISE = 150.0           # drawn metres over the village's ground: the fields climb no higher
+FARM_SLOPE = 0.7            # drawn slope: steeper ground round a village is left wild (a cliff, not a field)
+FARM_PATCH = 160.0          # drawn metres: the hashed field-and-wild pattern's cell
+
+
+def villages(W):
+    """the hamlets and villages (VILLAGE_KINDS) the terraces belong to: (id, (s, t), people)"""
+    out = []
+    for tid, t in BC.towns().items():
+        if t.get('kind') not in VILLAGE_KINDS:
+            continue
+        m = re.search(r'([\d,]+) people', t.get('note') or '')
+        d = W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
+        out.append((tid, (float(d[0]), float(d[1])), float(m.group(1).replace(',', '')) if m else 1000.0))
+    return out
+
+
+FARM_TRADES = ('xl.tea-terraces', 'xl.orchard', 'xl.saffron', 'xl.mulberry', 'xl.garden', 'xl.cocoa')   # 1.5x the ring
+
+
+def farm_r(people, tid=''):
+    """a village's farm ring: 200 m + 0.1 m a head within FARM_R, half as wide again for a village that lives by its crop"""
+    return float(np.clip(200.0 + 0.1 * people, *FARM_R)) * (1.5 if tid in FARM_TRADES else 1.0)
+
+
 class World(BC.Drawn):
     """bake_corridor.Drawn over a given drawn box, with the lenses' own heights (Abora at 1:4 under version d) and graded
     river banks in place of the corridor's stamp"""
     lens = True
     stamp_rivers = False
+
+    def terraces(self):
+        """the terraced ground (the owner, 2026-12-06: "only terraces holding farms and orchards near hamlets and villages"):
+        each village's farm ring (farm_r), its fields thinning outward on a hashed pattern of FARM_PATCH cells (field or
+        wild ground), up to FARM_RISE over the village and on slopes under FARM_SLOPE. The corridor's mask (every gentle
+        slope within 8 km real of a lake town, and Theodiga's terrace country) drew terraces over whole hillsides"""
+        c = self.cell
+        nz, nx = self.H.shape
+        gz, gx = np.gradient(self.H, c)
+        sl = np.hypot(gx, gz)
+        f = max(1, int(round(FARM_PATCH / c)))
+        cj, ci = nz // f + 2, nx // f + 2
+        g0i, g0j = int(math.floor(self.s0 / FARM_PATCH)), int(math.floor(self.t0 / FARM_PATCH))
+        N = np.array([[_h01(g0i + i, g0j + j, 0x7e44) for i in range(ci)] for j in range(cj)])
+        jj, ii = np.mgrid[0:nz, 0:nx]
+        noise = ndimage.map_coordinates(N, [jj / f, ii / f], order=1)
+        del jj, ii
+        out = np.zeros(self.H.shape)
+        for tid, (s, t), people in villages(self.W):
+            r = farm_r(people, tid)
+            i, j = (s - self.s0) / c, (t - self.t0) / c
+            if not (-r / c < i < nx + r / c and -r / c < j < nz + r / c):
+                continue
+            a0, a1 = max(int(i - r / c) - 1, 0), min(int(i + r / c) + 2, nx)
+            b0, b1 = max(int(j - r / c) - 1, 0), min(int(j + r / c) + 2, nz)
+            if a1 <= a0 or b1 <= b0:
+                continue
+            win = (slice(b0, b1), slice(a0, a1))
+            d = np.hypot(self.S[win] - s, self.T[win] - t) / r
+            h0 = float(ndimage.map_coordinates(self.H, [[min(max(j, 0), nz - 1)], [min(max(i, 0), nx - 1)]], order=1)[0])
+            ring = 1.0 - _ss((d - 0.7) / 0.3)
+            fields = _ss((0.8 - 0.6 * d - noise[win]) / 0.08)
+            rise = 1.0 - _ss((self.H[win] - h0 - FARM_RISE * 0.8) / (FARM_RISE * 0.2))
+            steep = 1.0 - _ss((sl[win] - FARM_SLOPE * 0.85) / (FARM_SLOPE * 0.15))
+            out[win] = np.maximum(out[win], ring * fields * rise * steep)
+        return np.where(self.wet, 0.0, out)
     defer_shores = False    # the bake grades the shores after the trails (bake(): a shore's cones are held under each trail)
 
     def __init__(self, k, cell, box):
@@ -1023,23 +1094,54 @@ def sample_grid(G, s0, t0, cell, S, Tt):
     return ndimage.map_coordinates(G, [(Tt - t0) / cell, (S - s0) / cell], order=1, mode='nearest')
 
 
-def bake(k):
-    t_start = time.time()
-    W = BC.world(k)
-    db = drawn_box(W)
-    i0, i1 = int(math.floor(db[0] / TILE)), int(math.floor(db[2] / TILE))
-    j0, j1 = int(math.floor(db[1] / TILE)), int(math.floor(db[3] / TILE))
-    box = (i0 * TILE, j0 * TILE, (i1 + 1) * TILE, (j1 + 1) * TILE)
-    print('the drawn X1 box %.0f %.0f %.0f %.0f: tiles i %d..%d, j %d..%d' % (db + (i0, i1, j0, j1)), flush=True)
-    _real64()
-    print('  the real ground at 64 m (%.0f s)' % (time.time() - t_start), flush=True)
+def _stage_ground(k, box):
+    """stage 1: the drawn ground (about 15 minutes), before the trails and the shores"""
     D = World(k, TCELL, box)
     D.defer_shores = True
     D.bake()
-    print('  the drawn ground: %d x %d cells, %d wet (%.0f s)' % (D.S.shape[1], D.S.shape[0], int(D.wet.sum()), time.time() - t_start), flush=True)
-    BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)     # the bench a cell and a half wide: at 16 m cells a 6 m one falls between samples
+    return D
+
+
+def _stage_far(k, box, db, W):
+    """stage 2: what the trails and shores never touch (about 4 minutes): each tile's climate and real wet field, and the
+    wide layer's far land and climate (the tiles' own heights are written over it afterwards)"""
+    i0, i1 = int(round(box[0] / TILE)), int(round(box[2] / TILE)) - 1
+    j0, j1 = int(round(box[1] / TILE)), int(round(box[3] / TILE)) - 1
+    nc = int(round(TILE / CCELL)) + 1
+    tiles = {}
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            ac = np.arange(nc) * CCELL
+            SC, TC = np.meshgrid(i * TILE + ac, j * TILE + ac)
+            x, z = W.inverse(SC.ravel(), TC.ravel())
+            tiles[(i, j)] = (real_clim(x, z).reshape(nc, nc, 10), np.clip(real_w(x, z) * 1.0, 0, 255).astype(np.uint8).reshape(nc, nc))
+    wb = (math.floor((db[0] - WIDE_MARGIN) / WCCELL) * WCCELL, math.floor((db[1] - WIDE_MARGIN) / WCCELL) * WCCELL,
+          math.ceil((db[2] + WIDE_MARGIN) / WCCELL) * WCCELL, math.ceil((db[3] + WIDE_MARGIN) / WCCELL) * WCCELL)
+    sw = np.arange(wb[0], wb[2] + WCELL * 0.5, WCELL)
+    tw = np.arange(wb[1], wb[3] + WCELL * 0.5, WCELL)
+    SW, TW = np.meshgrid(sw, tw)
+    Wd = World(k, WCELL, wb)
+    cell0 = BS.CELL
+    BS.CELL = WCELL
+    try:
+        HWr = BS.drawn_real_h(Wd, SW, TW)
+    finally:
+        BS.CELL = cell0
+    xw, zw = inverse_blocks(W, SW, TW)
+    HW = Wd.v(HWr, xw.reshape(SW.shape), zw.reshape(SW.shape))
+    sc = np.arange(wb[0], wb[2] + WCCELL * 0.5, WCCELL)
+    tc = np.arange(wb[1], wb[3] + WCCELL * 0.5, WCCELL)
+    SCW, TCW = np.meshgrid(sc, tc)
+    x, z = W.inverse(SCW.ravel(), TCW.ravel())
+    CW = real_clim(x, z).reshape(SCW.shape + (10,))
+    return {'tiles': tiles, 'wb': wb, 'sw': sw, 'tw': tw, 'HW': HW, 'sc': sc, 'tc': tc, 'CW': CW, 'Wd': Wd}
+
+
+def _stage_shores(D, k, W):
+    """stage 3: the trails benched, the rim's valleys, the shores graded (about 1.5 minutes). Returns D, the trails' records
+    and their paths"""
+    BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
     trails, paths = lay_trails(D, k)
-    TW = BC.terrace_weight(D, paths)
     if paths:
         H0 = D.H.copy()
         BC.carve_bench(D, paths)
@@ -1057,6 +1159,97 @@ def bake(k):
     D._gentle_shores(floor=TF)
     D._caldera_second(floor=TF, paths=paths)
     del TF
+    return D, trails, paths
+
+
+def _tile_grid(i, j):
+    nc = int(round(TILE / CCELL)) + 1
+    ac = np.arange(nc) * CCELL
+    return np.meshgrid(i * TILE + ac, j * TILE + ac)
+
+
+def tile_wet(D, box, i, j):
+    """the drawn lakes' cells on tile (i, j)'s 32 m samples"""
+    SC, TC = _tile_grid(i, j)
+    return sample_grid(D.wet.astype(np.float32), box[0], box[1], TCELL, SC, TC) > 0.5
+
+
+def tile_terraces(TW, box, i, j, Wt):
+    """tile (i, j)'s terrace weights (0-255) on its 32 m samples, none on water (the samples straddle a shore)"""
+    SC, TC = _tile_grid(i, j)
+    Tt = np.clip(np.round(sample_grid(TW.astype(np.float32), box[0], box[1], TCELL, SC, TC) * 255.0), 0, 255).astype(np.uint8)
+    Tt[Wt == 255] = 0
+    return Tt
+
+
+def terraces_only(k):
+    """--terraces: the terrace weights again on the cached shores stage, and only the tiles' _t files rewritten (seconds,
+    not the 20 minute bake). Refuses when the stages are stale or the bake on disk was not made from them"""
+    t0 = time.time()
+    W = BC.world(k)
+    db, (i0, i1, j0, j1), box = _box(W)
+    sg, _sf, ss = _stages(k, box, db)
+    why = sg.stale() or ss.stale()
+    if why:
+        print('--terraces: the cached stages are stale (%s): run the full bake' % why)
+        return 1
+    idx = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))
+    if idx.get('stages', {}).get('drawn-shores') != ss.digest:
+        print('--terraces: the bake on disk was not made from the cached shores stage: run the full bake')
+        return 1
+    D, _trails, paths = ss.load()
+    BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
+    TW = BC.terrace_weight(D, paths)
+    nc = int(round(TILE / CCELL)) + 1
+    for i, j in idx['tile']['list']:
+        pw = os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j))
+        Wt = np.frombuffer(zlib.decompress(open(pw, 'rb').read()), np.uint8).reshape(nc, nc)
+        with open(os.path.join(OUT, 'tiles', 't_%d_%d_t.z' % (i, j)), 'wb') as f:
+            f.write(zlib.compress(np.ascontiguousarray(tile_terraces(TW, box, i, j, Wt)).tobytes(), 6))
+    print('--terraces: %d cells weighted over 0.5; %d tiles rewritten (%.0f s)' % (int((TW > 0.5).sum()), len(idx['tile']['list']), time.time() - t0))
+    return 0
+
+
+def _box(W):
+    db = drawn_box(W)
+    i0, i1 = int(math.floor(db[0] / TILE)), int(math.floor(db[2] / TILE))
+    j0, j1 = int(math.floor(db[1] / TILE)), int(math.floor(db[3] / TILE))
+    return db, (i0, i1, j0, j1), (i0 * TILE, j0 * TILE, (i1 + 1) * TILE, (j1 + 1) * TILE)
+
+
+def _stages(k, box, db):
+    """the bake's cached stages (stage_cache.py): each reruns only when something it read changed"""
+    import stage_cache as SC
+    key = {'k': k, 'box': [float(v) for v in box]}
+    g = SC.Stage('drawn-ground', key)
+    f = SC.Stage('drawn-far', dict(key, db=[float(v) for v in db]))
+    s = SC.Stage('drawn-shores', key, parent=g)
+    return g, f, s
+
+
+def bake(k):
+    t_start = time.time()
+    W = BC.world(k)
+    db, (i0, i1, j0, j1), box = _box(W)
+    print('the drawn X1 box %.0f %.0f %.0f %.0f: tiles i %d..%d, j %d..%d' % (db + (i0, i1, j0, j1)), flush=True)
+    _real64()
+    print('  the real ground at 64 m (%.0f s)' % (time.time() - t_start), flush=True)
+    sg, sf, ss = _stages(k, box, db)
+    shores = ss.load() if not sg.stale() else None
+    if shores is None:
+        D = sg.load()
+        if D is None:
+            D = sg.run(_stage_ground, k, box)
+        print('  the drawn ground: %d x %d cells, %d wet (%.0f s)' % (D.S.shape[1], D.S.shape[0], int(D.wet.sum()), time.time() - t_start), flush=True)
+        shores = ss.run(_stage_shores, D, k, W)
+    D, trails, paths = shores
+    far = sf.load()
+    if far is None:
+        far = sf.run(_stage_far, k, box, db, W)
+    BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)     # the bench a cell and a half wide: at 16 m cells a 6 m one falls between samples
+    for r in trails:
+        print('  trail %s-%s: %s' % (r['from'], r['to'], r['walk']), flush=True)
+    TW = BC.terrace_weight(D, paths)        # on the ground as drawn: the villages sit in their valleys' mouths by now
     if paths:
         _hb = [BC.bench(D, P)[1] for P, _h in paths]
         print('  the shores graded under the trails: the benches\' cut and fill after them p95 %.1f m' % np.percentile(np.abs(np.concatenate(_hb)), 95), flush=True)
@@ -1072,39 +1265,22 @@ def bake(k):
         for i in range(i0, i1 + 1):
             a, b = int(round((i * TILE - box[0]) / TCELL)), int(round((j * TILE - box[1]) / TCELL))
             Ht = H[b:b + n, a:a + n]
-            ac = np.arange(nc) * CCELL
-            SC, TC = np.meshgrid(i * TILE + ac, j * TILE + ac)
-            x, z = W.inverse(SC.ravel(), TC.ravel())
-            C = real_clim(x, z).reshape(nc, nc, 10)
-            Wt = np.clip(real_w(x, z) * 1.0, 0, 255).astype(np.uint8).reshape(nc, nc)
-            # the drawn lakes' cells wet through
-            wetc = sample_grid(D.wet.astype(np.float32), box[0], box[1], TCELL, SC, TC) > 0.5
-            Wt[wetc] = 255
-            Tt = np.clip(np.round(sample_grid(TW.astype(np.float32), box[0], box[1], TCELL, SC, TC) * 255.0), 0, 255).astype(np.uint8)
-            Tt[Wt == 255] = 0                           # no terrace on water (the 32 m samples straddle a shore)
+            C, Wt = far['tiles'][(i, j)]
+            Wt = Wt.copy()
+            Wt[tile_wet(D, box, i, j)] = 255            # the drawn lakes' cells wet through
+            Tt = tile_terraces(TW, box, i, j, Wt)
             for suf, arr in (('h', XG.q16(Ht)), ('c', C), ('w', Wt), ('t', Tt)):
                 with open(os.path.join(OUT, 'tiles', 't_%d_%d_%s.z' % (i, j, suf)), 'wb') as f:
                     f.write(zlib.compress(np.ascontiguousarray(arr).tobytes(), 6))
             done.append([i, j])
             print('  tile %d,%d: %.0f to %.0f m' % (i, j, Ht.min(), Ht.max()), flush=True)
-    # the wide layer: the far land round it, drawn the same way; the tiles' own heights where they are
-    wb = (math.floor((db[0] - WIDE_MARGIN) / WCCELL) * WCCELL, math.floor((db[1] - WIDE_MARGIN) / WCCELL) * WCCELL,
-          math.ceil((db[2] + WIDE_MARGIN) / WCCELL) * WCCELL, math.ceil((db[3] + WIDE_MARGIN) / WCCELL) * WCCELL)
-    sw = np.arange(wb[0], wb[2] + WCELL * 0.5, WCELL)
-    tw = np.arange(wb[1], wb[3] + WCELL * 0.5, WCELL)
-    SW, TW = np.meshgrid(sw, tw)
-    Wd = World(k, WCELL, wb)
+    # the wide layer: the far land round it (the far stage's), the tiles' own heights where they are
+    wb, sw, tw, sc, tc, CW, Wd = far['wb'], far['sw'], far['tw'], far['sc'], far['tc'], far['CW'], far['Wd']
+    SW, TW_ = np.meshgrid(sw, tw)
+    HW = far['HW'].copy()
+    inb = (SW >= box[0]) & (SW <= box[2]) & (TW_ >= box[1]) & (TW_ <= box[3])
+    HW[inb] = sample_grid(H, box[0], box[1], TCELL, SW[inb], TW_[inb])
     BS.CELL = WCELL
-    HWr = BS.drawn_real_h(Wd, SW, TW)
-    xw, zw = inverse_blocks(W, SW, TW)
-    HW = Wd.v(HWr, xw.reshape(SW.shape), zw.reshape(SW.shape))
-    inb = (SW >= box[0]) & (SW <= box[2]) & (TW >= box[1]) & (TW <= box[3])
-    HW[inb] = sample_grid(H, box[0], box[1], TCELL, SW[inb], TW[inb])
-    sc = np.arange(wb[0], wb[2] + WCCELL * 0.5, WCCELL)
-    tc = np.arange(wb[1], wb[3] + WCCELL * 0.5, WCCELL)
-    SCW, TCW = np.meshgrid(sc, tc)
-    x, z = W.inverse(SCW.ravel(), TCW.ravel())
-    CW = real_clim(x, z).reshape(SCW.shape + (10,))
     XG.q16(HW).tofile(os.path.join(OUT, 'wide_h.u16'))
     CW.tofile(os.path.join(OUT, 'wide_clim.bin'))
     wide = {'h': {'n': [len(sw), len(tw)], 'cell': WCELL}, 'c': {'n': [len(sc), len(tc)], 'cell': WCCELL},
@@ -1138,7 +1314,8 @@ def bake(k):
              'rivers': [{'id': 'xd.river.%d' % q, 'name': r['name'], 'w': RIVER_W, 'pts': [[p[0], p[1]] for p in r['pts']],
                          'bed': [p[2] for p in r['pts']]} for q, r in enumerate(D.rivers) if len(r['pts']) >= 2], 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
              'towns': towns, 'cascades': [[round(c[0], 1), round(c[1], 1), c[2]] for c in D.cascades],
-             'climate': {'rain_mm': 1150.0, 'tm': 20.0}}
+             'climate': {'rain_mm': 1150.0, 'tm': 20.0},
+             'stages': {st.name: st.digest for st in (sg, sf, ss)}}
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('wrote godot/data/xanadu-drawn: %d tiles, wide %d x %d, %d lake rows, %d rivers, %d places (%.0f s)' % (
         len(done), len(sw), len(tw), len(lakes), len(lines), len(towns), time.time() - t_start))
@@ -1429,6 +1606,37 @@ def check():
     ok('every tile has its terrace weights, on the land only, and some terraced ground', n_t == len(tl) and on_wet == 0 and terr > 0,
        '(%d of %d tiles, %d samples over 0.5, %d on water)' % (n_t, len(tl), terr, on_wet))
     ok('negative: the wet mask as weights lies on water (the check catches it)', neg_wet > 0, '(%d)' % neg_wet)
+    # 11b. terraces only for the farms round hamlets and villages (the owner, 2026-12-06): every terraced sample within its
+    # village's farm ring, and most villages farm some terraced ground; the negative, every slope the terraces could take
+    # (drawn slope 0.12 to 0.9, off the water) as the weights, which the old mask drew
+    vil = villages(BC.world(int(idx['world']['k'])))
+    VP = np.array([p for _i, p, _n in vil])
+    VR = np.array([farm_r(n, tid) for tid, _p, n in vil])
+    far_n, far_neg, n_ter, farmed = 0, 0, 0, set()
+    for (i, j) in tl:
+        pt = os.path.join(OUT, 'tiles', 't_%d_%d_t.z' % (i, j))
+        if not os.path.exists(pt):
+            continue
+        nc = int(round(TILE / CCELL)) + 1
+        tw8 = np.frombuffer(zlib.decompress(open(pt, 'rb').read()), np.uint8).reshape(nc, nc)
+        ww8 = np.frombuffer(zlib.decompress(open(os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j)), 'rb').read()), np.uint8).reshape(nc, nc)
+        SC, TC = np.meshgrid(i * TILE + np.arange(nc) * CCELL, j * TILE + np.arange(nc) * CCELL)
+        dd = np.hypot(SC[..., None] - VP[:, 0], TC[..., None] - VP[:, 1]) / VR       # in farm radii
+        inside = (dd <= 1.0 + 2.0 * TCELL / VR.min()).any(-1)
+        on = tw8 > 128
+        n_ter += int(on.sum())
+        far_n += int((on & ~inside).sum())
+        for q in np.unique(np.argmin(dd, -1)[on & inside]):
+            farmed.add(int(q))
+        G = ndimage.zoom(Hs[(i, j)], (nc / Hs[(i, j)].shape[0], nc / Hs[(i, j)].shape[1]), order=1)[:nc, :nc]
+        gz, gx = np.gradient(G, CCELL)
+        sl = np.hypot(gx, gz)
+        far_neg += int(((sl > 0.12) & (sl < 0.9) & (ww8 < 255) & ~inside).sum())
+    in_box = [q for q, (_i, (s, t), _n) in enumerate(vil) if np.isfinite(tiles_at(np.array([s]), np.array([t]))[0])]
+    ok('terraces only in the farms round hamlets and villages (none past a farm ring; 3 in 4 villages farm some)',
+       n_ter > 0 and far_n == 0 and len(farmed) >= 0.75 * len(in_box),
+       '(%d samples over 0.5, %d past a ring; %d of %d villages farm terraces)' % (n_ter, far_n, len(farmed), len(in_box)))
+    ok('negative: every slope the terraces could take lies past the rings (the check catches it)', far_neg > 1000, '(%d)' % far_neg)
     # 12. the lakes' shores are graded: the land within 100 m of the water (the wet tiles at 32 m), its slope p99 no steeper
     # than the world's own ground (1.25x its p99 slope, as 8b); the negative, the water held in a 60 m pit (every land cell
     # past 48 m of it raised 60 m: the walls the shores stood as before, Girin and Barait's lake)
@@ -1576,9 +1784,14 @@ def main():
             k = int(a.split('=')[1])
     if '--check' in sys.argv:
         return check()
+    if '--terraces' in sys.argv:
+        return terraces_only(k)
     bake(k)
     return 0
 
 
 if __name__ == '__main__':
+    # the cached stages pickle World by its module: name it bake_drawn_ground, not __main__, so any script loads them
+    sys.modules.setdefault('bake_drawn_ground', sys.modules[__name__])
+    World.__module__ = 'bake_drawn_ground'
     sys.exit(main())

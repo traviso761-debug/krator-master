@@ -280,6 +280,23 @@ massif went through as a 1,218 m flat with 700 m walls); check 12 takes the draw
     routes and bake are unchanged (AVOID None).
   - *Open:* the rim near the water is low on the west and south, so the valleys read most where the rim stands high
     (north-east, south).
+- **The terraces only where farms are (the owner, 2026-12-07): "we should only see it for terraces holding farms and
+  orchards near hamlets and villages".** `World.terraces` replaces the corridor's mask (every gentle slope within 8 km real of
+  a lake town, and Theodiga's terrace country) in the drawn world: each village's (`VILLAGE_KINDS`: the lake towns, and any
+  hamlet or village the town table gains) farm ring, 200 m + 0.1 m a head within 250-600 m, half as wide again for a
+  village living by its crop (`FARM_TRADES`: tea, orchard, saffron, mulberry, garden, cocoa); the fields thin outward on a
+  hashed 160 m pattern of field and wild ground, up to 150 m over the village, on slopes under 0.7. Weighed after the
+  valleys and shores (the villages sit in their valleys' mouths by then). 3,398 cells over 0.5 (7,890 before); check 11b:
+  no terraced sample past a ring, 20 of 20 villages farm some; its negative, every slope the terraces could take. The
+  corridor's own mask (`bake_corridor.Drawn.terraces`) is unchanged.
+- **The bake in cached stages (2026-12-07; `tools/stage_cache.py`, test `tools/test_stage_cache.py`).** The drawn ground (15
+  minutes), the far data (tile climate and wet field, the wide layer: 4) and the trails and shores (1.5) are pickled in
+  `openworld/xanadu-sphere/.cache/` (git-ignored, 1 GB). Each stage reruns only when a function it called, a constant those
+  read (by name, closed over the constants they read), a file it opened, its key or the stage before it changed: an edit to
+  the trails or shores bakes in about 2.5 minutes, a terrace edit in 15 s, and `--terraces` rewrites only the `_t` tiles in
+  9 s. A cold staged bake, a warm one and `--terraces` wrote byte-identical files to the bake before the stages.
+  `KRATOR_STAGE_CACHE=0` bakes without it. Not seen by it: a file read by C code without Python's `open`, and environment
+  variables (no stage reads either today).
 - The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
   `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
   world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.
