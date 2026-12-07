@@ -761,6 +761,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "coyote_men",
 		"tier": "pc_howl_trickster_runner",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "male",
 		"show_headgear": true,
 		"idle_clip": "idle_7",
@@ -781,6 +782,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "korona_tribes",
 		"tier": "pc_korona_toad_pathfinder",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "male",
 		"show_headgear": true,
 		"idle_clip": "idle_9",
@@ -801,6 +803,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "korona_tribes",
 		"tier": "pc_hoar_table_reagent_hunter",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_11",
@@ -867,6 +870,15 @@ static func get_culture_meta(culture_id: String) -> Dictionary:
 	for c in ALLOWED_CULTURES:
 		if String(c["id"]) == culture_id:
 			return c
+	# a Recruitable PC's own people outside the creator's list (the Coyote Men, the Korona tribes): named as itself, the
+	# rest (spar style and hold) the first culture's, as before. Named Jimjam, the creator showed Coyote as one
+	var pdict := get_people_dict(culture_id)
+	if not pdict.is_empty():
+		var m: Dictionary = (ALLOWED_CULTURES[0] as Dictionary).duplicate(true)
+		m["id"] = culture_id
+		m["label"] = String(pdict.get("name", culture_id))
+		m["outfit_label"] = "%s (the hero's own)" % String(pdict.get("name", culture_id))
+		return m
 	return ALLOWED_CULTURES[0]
 
 

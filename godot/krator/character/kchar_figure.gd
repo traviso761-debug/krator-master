@@ -452,7 +452,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			if sf.get("region") != null:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
-			"whole": whole, "cover": H.get("cover", []), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
+			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": shapes.size() if blink >= 0 else -1})
 	scene.free()
 	if lite:
@@ -840,11 +840,23 @@ func apply(rec: Dictionary) -> void:
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
 				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
 				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
+				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
+				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
 				if not b.has("cover_by_item"):
+					var remap := {}
+					var c_ids: Dictionary = b.get("cover_items", {})
+					if not c_ids.is_empty():
+						var at := {}
+						for k in items.size():
+							at[str(items[k].get("id", ""))] = k
+						for ck_s in c_ids:
+							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
 					var by_item := {}
 					for r in b["cover"].size():
 						for i in b["cover"][r]:
-							var ck := int(i)
+							var ck := int(remap.get(int(i), int(i)))
+							if ck < 0:
+								continue
 							if not by_item.has(ck):
 								by_item[ck] = []
 							(by_item[ck] as Array).append(r)
@@ -2731,6 +2743,8 @@ func _clear_eyes() -> void:
 		var part: Dictionary = mi.get_meta("part")
 		if String(part.get("slot", "")) != "head" or String(part.get("role", "")) != "armour":
 			continue
+		if _eyewear(String(part.get("key", ""))):
+			continue
 		if mi.has_meta("eyes_cut"):
 			continue
 		var key := "%s|%s|%d" % [body, String(id), int(crowd_lite)]
@@ -2740,6 +2754,26 @@ func _clear_eyes() -> void:
 		if cut != null:
 			mi.mesh = cut
 		mi.set_meta("eyes_cut", true)
+
+
+# a head piece made to sit before the eyes (the Bus Wizard's amber glasses, a smith's goggles) is not cut: the window
+# would cut its lenses and rims away. By the piece's name, or a kit item's eye_window: false
+const EYEWEAR := ["glass", "goggle", "lens", "spectac", "monocl"]
+static var _eyewear_items := {}
+
+
+func _eyewear(key: String) -> bool:
+	var nm := key.get_file().to_lower()
+	for w: String in EYEWEAR:
+		if nm.contains(w):
+			return true
+	if _eyewear_items.is_empty():
+		for it_v: Variant in kit.get("items", []):
+			var it: Dictionary = it_v
+			if it.get("eye_window", true) == false:
+				_eyewear_items[String(it.get("glb", "")).get_file().get_basename()] = true
+		_eyewear_items[""] = false
+	return _eyewear_items.has(nm)
 
 
 static func _in_eye_window(c: Vector3, eyes: Array) -> bool:

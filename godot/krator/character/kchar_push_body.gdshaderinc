@@ -197,6 +197,12 @@ void fragment() {
 	// 2. Albedo & Tangent-space Normal + Arm's-Length Micro-Detail (M9/M10)
 	vec4 c_samp = texture(tex, uv) * albedo;
 	vec3 c = c_samp.rgb;
+	// The inside is a lining: the cloth's own colour there (a high mip: the texture's colour round this spot), not the
+	// outside's print. Drawn with the outside's stars and trim, the Bus Wizard's bell sleeves showed the far wall's
+	// pattern through the cuff and read as see-through (the hero outfit audit, 2026-12-07). Alpha stays the texel's
+	if (!FRONT_FACING) {
+		c = textureLod(tex, uv, 7.0).rgb * albedo.rgb;
+	}
 
 	vec3 n_ts = vec3(0.0, 0.0, 1.0);
 	bool has_n = false;
