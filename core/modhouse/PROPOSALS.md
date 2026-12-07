@@ -5,6 +5,13 @@ Proposals only: nothing here is built or agreed. They come from planning Xanadu'
 Ranked by value against cost. **Value** is what it unlocks for the game and the towns; **cost** is session-sized pieces of work
 and the number of builds it reaches.
 
+**The owner's rulings that bear on these (2026-12-07, answering the Xanadu cities plan):**
+- the lot seed stays in each town's code, not in `core/city` (this reshapes P1);
+- Godot takes a menu of seeds (P3), and a native drawer for every record (P7) is not planned for the towns;
+- each house draws its own style, with mixes a district may favour;
+- 25 % of houses on ordinary streets stay fixed, favouring the fixed types least like the modular ones;
+- awnings are each kit's own.
+
 ## What the system is today, in one paragraph
 
 A house is a record: a frame cut into slots, a style chosen first, one part per slot from menus by wealth (or by standing or
@@ -26,13 +33,13 @@ its own three.js helpers.
 
 | # | Proposal | Value | Cost | Rank |
 |---|---|---|---|---|
-| P1 | The core/city bridge: lot seeds, record footprints, quarter styles, `pickBuildingKit` in the pick | very high: every town on core/city can use modular houses with no per-town glue | low: one session, plus the city-layout work's agreement | **1** |
+| P1 | The lot pick as a `KMODHOUSE` helper, for each town's code to call: the fixed share with `distinct` weights, district mixes, the seed menu (core/city unchanged, as ruled) | very high: every town on core/city picks its houses the same way, with a few lines of its own | low: one session | **1** |
 | P2 | Stable ids for rooms, beds, work places and stores, handed to the sim and to quests | very high: the embodied sim (sphere 03), NPC homes and work, quests, logistics | low: ids are already stable by construction; it is a naming rule and an export | **2** |
-| P3 | Godot, step 1: a menu of seeds exported as protos, rooms in the proto meta | high: modular towns in the game soon | medium: `kit_pack.py`, `kit_rooms.py --from-records`, one loader | **3** |
+| P3 | Godot: a menu of seeds exported as protos, rooms in the proto meta (**chosen**, 2026-12-07) | high: modular towns in the game soon | medium: `kit_pack.py`, `kit_rooms.py --from-records`, one loader | **3** |
 | P4 | Part-level instancing and per-signature impostors (LOD and batching) | high: dense capitals (Erehwon's 25 M triangle budget, Voth) | medium | **4** |
 | P5 | A shared interior helper (`KMODHOUSE.ix`): bodies from storeys, doors from door slots, the program by wealth | high: every kit writes this today, and the bugs repeat (stairs, reach) | medium: one helper, then kits opt in | **5** |
 | P6 | States as an edit layer: `intact`, `worn`, `ruined`, `reclaimed`, `building` | high: ruins and dungeons (sphere 07), sieges, scrap towns, construction sites | medium | **6** |
-| P7 | Godot, step 2: `KBuild` draws any record natively from a parts pack | very high: full fidelity, and the base of the player builder | high: a GDScript twin of each kit's drawer, or a parts protocol | **7** |
+| P7 | Godot, step 2: `KBuild` draws any record natively from a parts pack (not planned for the towns, 2026-12-07; kept for the builder) | very high for the player builder; the towns are served by P3 | high: a GDScript twin of each kit's drawer, or a parts protocol | **7** |
 | P8 | The player settlement builder on records (outposts) | very high in the long run | high, and it needs P7 | **8** |
 | P9 | Library materials per part and per palette | medium: an end to untextured faces, one place to audit | low-medium | **9** |
 | P10 | A shared facade grammar (rhythm, window families, storey bands) as opt-in helpers | medium: new kits start faster and read as designed | medium; the risk is migrating 25 kits, so migrate none | **10** |
@@ -43,30 +50,34 @@ The recommended order follows the ranks:
 2. Then P3, the soonest way to see modular towns in the game.
 3. Then P5 and P4 as the towns grow.
 4. P6 when sphere 07 starts its ruins.
-5. P7 and P8 together, when the owner wants the builder.
+5. P7 and P8 together, when the owner wants the builder (the towns do not need P7: they take P3).
 
 ## The proposals
 
-### P1. The core/city bridge
+### P1. The lot pick, as a helper each town calls
 
 **Today:**
 - A core/city lot has no seed, and its box is `kit.dims(key, v)`, one per key.
 - A town that wants modular houses writes its own glue, as Blakhed does (`settlements/blakhed/src/69bn-bk-town.js`): fixed lot boxes for the modular keys, and a `seed` written into the output lot.
 
-**The proposal** (all opt-in, no change to a town that does not ask):
-- `KCITY.create({..., modular:{world, seedSalt}})` writes `lot.seed = KRAND.hash(world, lot.id, seedSalt)` on every lot.
-  - An edit by id keeps it.
-  - The export carries it.
-- `kit.dimsFor(key, v, lot)` (optional): a kit may return the record's own footprint for a lot, so a modular house that is narrower than its wealth's lot frees frontage.
-  - The default stays `kit.dims(key, v)`.
-  - This is the step that lets core/city pack modular houses tighter. It needs the record built at plan time, which is cheap (records are plain data).
-- **Quarter records.** `site.quarters` (polygons with `{id, bias, fixedShare, buildingMix}`) are looked up per lot and passed to the kit's builder.
-  - core/city decides nothing about style; it only says which quarter a lot is in.
-- `KMODHOUSE.pickBuildingKit(lot.seed, lot.id, quarter.buildingMix)` as the default pick when a quarter has a mix.
+**The owner's ruling (2026-12-07):** the lot seed stays in each town's code; core/city is not changed. A town's own plan writes its lots' seeds and houses.
 
-**Cost:** one session in `core/city` (owned by the city-layout work: ask first), `test-city.js` additions, and no page change until a town opts in.
+**The proposal** keeps that and moves only the part that is the same in every town into `core/modhouse` (`[G data]`, opt-in):
+- `KMODHOUSE.lotPick(lot, {world, fixedShare, fixed, mix, menu})` returns `{modular, key, v, seed}` for one lot:
+  - `seed = KRAND.hash(world, lot.id, 'mod')`;
+  - fixed or modular by `fixedShare` (25 % for Xanadu);
+  - a fixed def weighted by its `distinct` weight;
+  - the kit (with `pickBuildingKit` when the district mixes kits);
+  - the menu entry `v` when the town is meant for Godot.
+- `KMODHOUSE.distinctWeights(E, fixedDefs, opts)` measures, over N seeds, which fixed defs have a near modular twin (the same frame kind, storeys, roof kind, footprint within a tolerance), so the fixed share favours the types that look least like the modular ones.
+- **District mixes:** `{id, frame weights, part weights, fixedShare, fixed weights, buildingMix}` multiply a spec's menu weights through `E.house({..., mix})`. Every house still draws its own style; the engine needs only to pass `mix` through to `frameOf`, `styleOf` and `fill` (it already passes `o`).
+- A town's code is then a few lines: for each lot of a house class, `lotPick`, and write the result into the lot.
 
-**Value:** removes the per-town glue for 25 kits, and makes "a quarter's look" a city-level idea.
+**Cost:** one session in `core/modhouse` and its test; each town adopts it in its own stage.
+
+**Value:** 25 kits' towns pick houses the same way, with no core/city change.
+
+**Later, only if asked:** core/city could read a record's own footprint (`kit.dimsFor(key, v, lot)`) to pack modular houses tighter. That needs the city-layout work's yes and the owner's.
 
 ### P2. Stable ids for the sim, NPCs and quests
 
@@ -76,7 +87,7 @@ The recommended order follows the ranks:
 - A bed, seat, work place, stall or container is `<room>/<kind>.<n>`. It is made from the furniture plan's own keys, never by draw order.
 - `KMODHOUSE.exportHouse(H)` writes `{id, key, seed, edits, interior:{rooms, beds, work, stores}}` for the sim and for Godot.
 - Stores carry their capacity from their containers (`min(cap_kg, cap_m3 x density)`, CARGO.md). No room stores more than its drawn containers hold.
-- **Quests and NPC placement** through core/city: a quest names a house by a query, not by coordinates. The query `{town, quarter, wealth, trade, has:'shop'}` resolves to a lot id at run time, and the record's rooms give the spot. Because records are stable by lot id, a quest written today still finds its house after a rebuild.
+- **Quests and NPC placement** through core/city: a quest names a house by a query, not by coordinates. The query `{town, district, wealth, trade, has:'shop'}` resolves to a lot id at run time, and the record's rooms give the spot. Because records are stable by lot id, a quest written today still finds its house after a rebuild.
 
 **Cost:** low. The ids already exist; this writes them down and exports them. A node test checks that a rebuild keeps every id.
 
@@ -86,7 +97,7 @@ The recommended order follows the ranks:
 
 This is the hollow-interiors note's route 1 (`kits/xanadu/PLAN-MODULAR-HOUSES.md` section 8), made general:
 - Per kit and wealth, N seeds (24) are packed as protos `<def>#0..N-1` by `tools/kit_pack.py`, each with `userData.rooms` and `userData.walk` in its proto meta (`tools/kit_rooms.py --from-records`).
-- A town's laid json carries `seed` and the record's signature class; Godot draws the menu entry of the same class.
+- A town meant for Godot picks each lot's house from the menu (P1's `lotPick` with `menu`), and its laid json carries `key` and `v`. Godot draws exactly that proto, so the page and Godot draw the same house.
 - It keeps sphere D10 ("towns and kit packs as exported places") as it stands.
 
 **Cost:** medium.
@@ -96,7 +107,7 @@ This is the hollow-interiors note's route 1 (`kits/xanadu/PLAN-MODULAR-HOUSES.md
 
 **Value:** modular towns in the game within a session or two.
 
-**The limit:** the page and Godot differ in facade detail (outline the same, slots not). Say so in each town's KNOWN_ISSUES.
+**The limit:** variety is the menu's size times the frames, the fixed share and the district mixes. A big town grows its menu (Erehwon takes 48 a wealth), at about 0.7 MB of git-ignored glb a proto.
 
 ### P4. Batching and LOD
 
@@ -219,4 +230,4 @@ Houses on houses: a terrace of dwellings over shops, cells in an arcology's shel
 
 - **No second engine.** Every proposal is an opt-in helper on `KMODHOUSE` or a city-side hook (the owner's ruling, 2026-12-05).
 - **No migration sweeps.** Kits opt in one at a time, each with its digest unchanged or changed on purpose and checked. Sweeps that rebuild everything ride with an all-builds rebuild (`TODO.md`).
-- **No style decisions in core/city.** It places lots and says which quarter a lot is in; the kits choose the look.
+- **No core/city change for the pick** (the owner, 2026-12-07). core/city places lots; each town's code says which district a lot is in and picks its house; the kits choose the look.

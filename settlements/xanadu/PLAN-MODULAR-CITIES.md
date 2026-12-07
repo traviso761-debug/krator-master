@@ -8,18 +8,27 @@ Read with: `kits/xanadu/PLAN-MODULAR-HOUSES.md` (the house record, M0-M5), `kits
 Q-M5), `kits/xanadu/PLAN-SCRAP.md` section 6 (XSMOD), `core/city/README.md` ("Porting a settlement"), `BUILD-PLAN.md`,
 `BUILD-OUT.md` wave E, `STACK-PLAN.md`, and the sphere's `openworld/xanadu-sphere/handoffs/00-MASTER.md` and `02-SETTLEMENTS.md`.
 
+**The owner's answers (2026-12-07)** to the questions in the first draft, folded in below:
+1. **The mix: 25 % fixed houses** on ordinary streets. The fixed share favours the fixed house types that look most unlike the modular ones (section 3, item 3).
+2. **Each house draws its own style.** A district may favour some mixes (its weights over frames, parts and fixed defs), but houses do not share a district style (section 3, item 4).
+3. **Godot: the menu of seeds is enough** (route 1, MC9). A native Godot drawer for every record (route 3) is not planned.
+4. **Lake towns: build small** to fit their valley mouths on the 1:30 ground.
+5. **Erehwon is Godot-native.** Its modular streets go into the Godot-side layout (`tools/lay_erewhon.js` and `godot/erewhon.gd`), not into a core/city port of the page (section 2.1).
+6. **Awnings: the kit's own** (`cloth`, `hood`, `mat`); `core/sockets` is not brought in.
+7. **The lot seed lives in each town's code**, not in `core/city` (the Blakhed pattern).
+
 ## 0. What binds this plan (other sessions' decisions)
 
 | Source | Decision | What it means here |
 |---|---|---|
 | Owner, 2026-12-05 | **One engine** (`KMODHOUSE.create`); **mix, don't replace**: modular houses fill ordinary streets, the fixed `xa_poor_*`..`xa_rich_*` stay as landmarks and variety | No second record engine; the fixed defs stay in every pool (section 3) |
 | Owner, 2026-12-05 | Doors lock and unlock; Godot cuts doorways `{carved:true}`; never force `locked:false` | Modular doors keep `KDOOR` locks |
-| Sphere D10 | "Native rings with world_stream's floating origin; towns and kit packs as exported places" | The first Godot route is exported protos (section 6). A Godot-native drawer is a D10 amendment: the owner's or the master's call |
-| Sphere D11 | Antigravity's grand-capital plan is 02's Erehwon work (E1-E6); the citadel re-export first | Erehwon's modular streets fold into E3, not a parallel layout (section 2.1) |
-| xs01 (owner, 2026-12-04) | "No town is held 1:1": overland ground at 1:30 (`k30L95k4`), towns at real building size on the compressed ground, continuous with the world | Lot sizes stay real; lake towns crowd (gaps 195-500 m) and some must be built small, merged or moved (question 4) |
+| Sphere D10 | "Native rings with world_stream's floating origin; towns and kit packs as exported places" | Modular houses reach Godot as exported protos, a menu of seeds (section 6; the owner, 2026-12-07). D10 stands |
+| Sphere D11 | Antigravity's grand-capital plan is 02's Erehwon work (E1-E6); the citadel re-export first | Erehwon's modular streets go into E3's Godot-native layout (section 2.1) |
+| xs01 (owner, 2026-12-04) | "No town is held 1:1": overland ground at 1:30 (`k30L95k4`), towns at real building size on the compressed ground, continuous with the world | Lot sizes stay real; lake towns crowd (gaps 195-500 m), so they are built small (the owner, 2026-12-07) |
 | xs01 | 01 owns the ground, the trails (12 m benches, `trail_floor`) and the lake-rim valleys; 02 owns the mount | City layouts fit the drawn town points and valleys; no re-grading of 01's ground |
 | xs06 / Sim master | `towns.json` ids and `sim_id` are THE town key (Erewhon `s57bkv9741`, Qiblai `skm4jjo2vl`, lake towns `lk.<key>`) | City records carry these ids; no new town registry |
-| CLAUDE.md | core/city is owned by the city-layout work; keep out of its files or ask | The lot-seed bridge starts settlement-side (the Blakhed pattern) and goes into core/city only on a yes (question 7) |
+| CLAUDE.md | core/city is owned by the city-layout work; keep out of its files or ask | The lot seed stays in each town's code (the Blakhed pattern; the owner, 2026-12-07); core/city is not changed |
 | CLAUDE.md | Realistic logistics (`godot/krator/CARGO.md`) | A modular store or shop's stock is bounded by the containers its record's rooms draw |
 
 Who does the work: the towns' mounts are the sphere's sub-session **02** (never started). This plan is the page-side and
@@ -39,7 +48,7 @@ session or separate sessions can take them one at a time.
   - Every draw is keyed by (seed, slot id, salt) through `KRAND`, so changing one slot moves nothing else.
 - **Xanadu's spec `XMOD`** (`kits/xanadu/extra/88p`, `88q` parts, `88r` drawer and defs):
   - **Defs:** `xa_mod_poor` (lot 12x12), `xa_mod_middle` (16x16), `xa_mod_rich` (22x22).
-  - **Frames:** `block`, `roofcourt`, `row`, `ell`. The `court` frame is not built.
+  - **Frames:** `block`, `roofcourt`, `row`, `ell`. The `court` frame is not built, and is not planned (the haveli stays the fixed `xa_rich_d`).
   - **About 35 parts:**
     - windows: win, tib, tibShut, slit, jali, niche, blank;
     - bays: jharokha, cumba, rabsel, balcony;
@@ -137,7 +146,7 @@ gathered in section 4; the stages in section 5.
 citadel. Each tier is its own quarter, and the street mix tells the tier:
 - **The shore:** dense poor rows and shop-houses on the ghats.
 - **The middle terraces:** roof-court houses with rabsels and cumbas over the contour lanes, cholet-painted Andean quarters among them.
-- **Under the citadel:** havelis (the `court` frame) and rich blocks with gilt pavilions.
+- **Under the citadel:** havelis (the fixed `xa_rich_d`, favoured in the fixed share) and rich blocks with gilt pavilions.
 
 Fixed landmarks stay:
 - the citadel;
@@ -152,29 +161,26 @@ Fixed landmarks stay:
 - the Godot-side `lay_erewhon.js`;
 - core/city, which is owed (wave E).
 
-**Do not add a fourth.** The modular streets go into whichever layout 02 and the master settle for the grand-capital plan's E3 ("`lay_erewhon.js`: tiers, boulevards, garden grid, districts, about 1,800 lots"). The plan's recommendation:
+**Erehwon is Godot-native** (the owner, 2026-12-07). Its modular streets go into the grand-capital plan's E3 ("`lay_erewhon.js`: tiers, boulevards, garden grid, districts, about 1,800 lots"), which writes `godot/data/erewhon/erewhon-laid.json` for `godot/erewhon.gd`. The page is not ported to core/city by this plan. Concretely:
 
-1. **E3 lays on core/city.** Use the `hillside` strategy on the tier benches (contour alleys, basements). Fit stance to the door (`TUNE.stance:'door'`) so `lot.drop` feeds XA.def's footing. Run one `KCITY.create` per tier band, as the lake towns run one per town.
-2. **Districts become quarter records.** Each district's paint in `87-er-layout.js` becomes a quarter record `{id, wealth mix, style bias, fixed share}`, which the house pick reads (section 3).
-3. **`lay_erewhon.js` reads the plan instead of placing.** It becomes the exporter of the core/city plan to `erewhon-laid.json`, with `seed` and `key` per lot and no placer of its own. That keeps one layout for the page and Godot (the STACK-PLAN rule: records free of three.js).
-4. **Retire the bespoke placer.** `88-er-place.js` and its OBB hash go once the core/city plan verifies.
-5. **Port the paint.** `87-er-layout.js`'s district paint and `83-er-data.js` (the owner's map) stay as the site layer's input, ported to core/city's site steps 0-5.
+1. **`lay_erewhon.js` picks modular houses.** For each ordinary lot it decides fixed or modular (section 3, items 3 and 4) and writes `key` and `v`: the menu entry of the seed menu (MC9), never a free seed. Godot then draws exactly the house the layout chose.
+   - The records are `[G data]`, so the script `require`s `core/modhouse` and XMOD in node, builds each lot's record, and checks it against the lot (`need.front`, the rules) before writing it.
+   - The script's own placer stays (it is the Godot-native layout). Its lot boxes for the modular keys are the wealth lots (12/16/22 m, 10 m for the small poor lot).
+2. **Districts become district mixes.** Each district carries `{id, wealth mix, frame weights, fixedShare, favoured fixed defs}`, which the pick reads. Each house still draws its own style.
+3. **The capital's menu is bigger.** At about 1,800 lots, 24 seeds a wealth repeat visibly. The Erehwon pack takes 48 a wealth, or more if the owner's look says so (`kit_pack.py` cost: about 0.7 MB of glb a proto).
+4. **The page.** `dist/erewhon.html` keeps its bespoke placer and fixed pools until 02 or the master decides its future. This plan does no modular work on it.
 
 **Pieces needed:**
-- XMOD's `court` frame (the haveli: four ranges round a court; the plan's M3 gap);
 - a `terrace` frame (a downhill storey under the street storey, the house stepping with the slope: section 4.1);
-- an `arcade` shop-row frame for the market streets;
-- the Andean cholet palette as a style, so the `_palopo` twins become a palette choice and not separate defs.
+- an `arcade` shop-row frame for the market streets.
 
-**Kept:** every landmark, the citadel and its interiors (STACK-PLAN XP2), the `xa_andean_*` and `xa_house_turk_*` defs as
-named houses.
+The haveli stays the fixed `xa_rich_d` (no modular `court` frame), and the Andean cholet paint stays on the fixed `_palopo` twins and `xa_andean_*`. Both are kept on purpose: they are the fixed types that look most unlike the modular houses.
 
-**Retired:**
-- `88-er-place.js` after the core/city plan passes;
-- the `_palopo` twin keys in the street pools, which become a palette;
-- the third layout path.
+**Kept:** every landmark, the citadel and its interiors (STACK-PLAN XP2), the `xa_andean_*`, `xa_house_turk_*`, `_palopo` and `xa_rich_d` defs, favoured in the fixed share.
 
-**Order.** Erehwon comes last (stage MC8). It is the biggest, its layout decision is the master's, and the lake towns and Qiblai prove the pipeline first.
+**Retired:** nothing on the page. In Godot, the fixed-only street pools of `lay_erewhon.js`.
+
+**Order.** Erehwon comes last (stage MC8). It is the biggest, it needs the seed menu (MC9) and the grand-capital plan's E1-E2 (02's), and the lake towns and Qiblai prove the pipeline first.
 
 ### 2.2 The 20 lake towns (`settlements/xanadu-lake`)
 
@@ -189,13 +195,16 @@ The houses are mostly poor and middle, with a rich house or two by the landmark.
 **How it lays out.** It is already on core/city (`89zq-xl-plan.js`, one `KCITY.create` per town). Only the house pick changes:
 1. Add the modular keys to `XL.HOUSES` and `classes` beside the fixed ones.
 2. Use `kit.dims` boxes for them as Blakhed does.
-3. Write `seed = KRAND.hash(world, lot.id)` into each lot.
+3. Write each lot's house into the lot in the town's own plan code: `v` (the menu entry, so the page and Godot draw the same house) and the seed it stands for.
 
-The trade decides each town's `place` style input, so a dyer town's yards carry vats and a net town's carry drying racks
+The trade decides each town's `place` input, so a dyer town's yards carry vats and a net town's carry drying racks
 (the `yard` slot, section 4.1).
 
-**The 1:30 crowding** (xs01, gaps 195-500 m) is answered by the owner (question 4). Modular frames make "build small" cheap:
-a `row` frame on a 10 m lot and smaller lots for the poor.
+**Build small** (the owner, 2026-12-07, for the 1:30 crowding: gaps of 195-500 m between drawn towns):
+- **Smaller houses.** The poor take a 10 m lot and the `row` frame by default; the middle take `row` and `block` on their 16 m lot; a town has at most one or two rich houses.
+- **Tighter streets.** The lanes go to the narrowest width `TUNE` allows for a lake town.
+- **The town table's population does not change.** Each town's people still have beds: the residence audit counts them.
+- **The check.** Every lot lies inside the town's drawn radius, at most half the gap to the next town (xs01's drawn town points). A town that still does not fit is reported to the owner, not moved or merged by this plan.
 
 **Pieces needed:**
 - a `stilt`/`ghat` frame: a boat-store ground storey on piles or a ghat step, the home above;
@@ -214,7 +223,7 @@ a `row` frame on a 10 m lot and smaller lots for the poor.
 window grids, every house with a shrine room, the spoke colour of its Order's quarter.
 
 **How it lays out:**
-- Already on core/city. This is Q-M4 of `kits/qiblai/PLAN-MODULAR-HOUSES.md`: lots seeded by lot id, `qb_mod_*` keys in the classes, and the spoke colour as the quarter's style.
+- Already on core/city. This is Q-M4 of `kits/qiblai/PLAN-MODULAR-HOUSES.md`: lots seeded by lot id, and `qb_mod_*` keys in the classes. The spoke colour by Order's quarter is Qiblai's canon (the owner, 2026-12-05), applied per house from its quarter; each house still draws the rest of its style.
 - A third of the lay houses are Xanadu's today. Those become `xa_mod_*` through the cross-kit `buildingMix` (`KMODHOUSE.mixPolicy({foundingKit:'qiblai', buildingMix:{qiblai:2, xanadu:1}})`). This is the first city use of `pickBuildingKit`.
 
 **Pieces needed:** none new for Q-M4. A Qiblai `row-end` (corner) frame would replace `qb_corner_house` in the rows.
@@ -227,14 +236,14 @@ window grids, every house with a shrine room, the spoke colour of its Order's qu
 
 **The look:**
 - **Phēr and Thalaba:** north-shore towns, middle-heavy.
-- **Kirstabal:** the barge port in a walled square, with badgirs on every middle house (hot and dry: the `badgir` top part becomes a town-wide style bias, not a twin def).
+- **Kirstabal:** the barge port in a walled square, with badgirs on most middle houses (hot and dry: the town's mix weights the `badgir` top part up, so its `_badgir` twin defs, which modular houses can now imitate, drop out of the fixed share).
 - **Gihon:** the garrison and the Mint, a forbidden city, with Landing's rows by the water.
 - **Ōpal-Phōrḍ:** the ford town of the Iridescent.
 - **Lāitwāl:** half Glaziers. The Glaziers' quarter stays on `kits/tungang`, and its houses could go to `FGMOD` (the Fellgangs' spec) with Xanadu accents through `detailMix`.
 
-**How they lay out.** All are on core/city already. The same change as the lake towns: modular keys in the classes, the lot seed, and a quarter style per district.
+**How they lay out.** All are on core/city already. The same change as the lake towns: modular keys in the classes, the lot seed in the town's code, and a mix per district.
 
-**Pieces needed:** none beyond section 4.1, except `badgir` as a style bias (a `top` weight, no new part).
+**Pieces needed:** none beyond section 4.1 (`badgir` is a weight in Kirstabal's mix, not a new part).
 
 **Kept:** each town's works, landmarks, walls and gates, and Gihon's forbidden city (fixed: civic).
 
@@ -268,26 +277,40 @@ window grids, every house with a shrine room, the spoke colour of its Order's qu
 
 Every city above needs the same five pieces first. They are stage MC0.
 
-1. **The lot seed.** Every lot that draws a modular key gets `seed = KRAND.hash(world, lot.id, 'mod')`, so its house is the same build after build and a lot edit moves only that lot.
-   - Settlement-side first: a shared helper `kits/xanadu/extra/88v-xa-mod-city.js`, with `xmodLotSeed(world, lot)` and `xmodDims`, so the towns don't each write it.
-   - It mirrors Blakhed's `69bn-bk-town.js`.
-   - In core/city later, if the owner and the city-layout work agree (`core/modhouse/PROPOSALS.md` P1).
-2. **The fit.** A modular lot box is the wealth's fixed lot (12/16/22 m; 10 m for the new poor lot), so `kit.dims` stays one box per key. The record already keeps the house inside that lot and stands it back by `need.front`. Nothing in core/city has to read a record footprint for stage MC0.
-3. **The pick: fixed or modular.** A lot of class `poor`/`middle`/`rich` picks modular or fixed by a `fixedShare` per quarter: `KRAND.u(seed, 'fixed') < fixedShare`, then a fixed def from the old pool. Landmarks, works and civic are never modular. The default `fixedShare` is 0.3 (question 1).
-4. **The quarter style.**
-   - A quarter record `{id, bias}` passes through `E.house({..., quarter})` to `styleOf`, which already receives `o`.
-   - The bias weights the palette, window family, roof and tops (Erehwon's Andean quarter; Qiblai's spoke colour; Kirstabal's badgirs), so neighbours read as one quarter but no two houses match.
-   - This is a change in Xanadu's spec, not the engine. It must not move any record that has no quarter: the 30,000-record digest stays.
+1. **The lot seed, in each town's code** (the owner, 2026-12-07; core/city is not changed). Each town's plan writes `seed = KRAND.hash(world, lot.id, 'mod')` and the menu entry `v` into every lot that draws a modular key, as Blakhed's `69bn-bk-town.js` does. Its house is then the same build after build, and a lot edit moves only that lot.
+   - The kit offers only what is the same for every town, in `kits/xanadu/extra/88v-xa-mod-city.js`: the lot boxes (`xmodDims`), the pick (items 3 and 4), and the seed-to-menu mapping. If `core/modhouse/PROPOSALS.md` P1 is taken, the pick becomes `KMODHOUSE.lotPick` and 88v keeps only Xanadu's tables.
+   - **The menu.** A lot meant for Godot takes one of the menu's seeds (`v` in 0..N-1, MC9), so the page and Godot draw the same house. A page-only town may use the free seed.
+2. **The fit.** A modular lot box is the wealth's fixed lot (12/16/22 m; 10 m for the new small poor lot), so `kit.dims` stays one box per key. The record already keeps the house inside that lot and stands it back by `need.front`.
+3. **The pick: fixed or modular.**
+   - A lot of class `poor`/`middle`/`rich` picks modular or fixed: `KRAND.u(seed, 'fixed') < fixedShare`. **`fixedShare` is 0.25** (the owner, 2026-12-07). A district may set its own.
+   - Landmarks, works and civic are never modular.
+   - **The fixed pick favours the types that look least like the modular houses** (the owner, 2026-12-07). Each fixed def gets a `distinct` weight:
+     - **high:** `xa_andean_*` (cholet paint, Andean massing), `xa_house_turk_*` (the Turkish timber house), the `_palopo` twins (painted), `xa_rich_d` (the haveli round its court), `xa_rich_a/b/c` (the hand-composed rich houses);
+     - **low:** fixed houses that a modular frame imitates: `xa_mid_d` (a roof court with a rabsel), the `_badgir` twins (modular houses take the `badgir` top), and the plain blocks among `xa_poor_a/b/c` and `xa_mid_a/b/c`.
+     
+     MC0 measures this rather than guessing it. For each fixed def, the test finds the nearest modular signature class (frame, storeys, roof kind, footprint within 2 m) over 10,000 seeds. A def with a near twin gets the low weight. The owner looks at the list once.
+4. **The district mix** (the owner, 2026-12-07: each house draws its own style; a district may favour some mixes).
+   - A district record `{id, wealth mix, frame weights, part weights, fixedShare, fixed weights}` passes through `E.house({..., mix})` to `frameOf`, `styleOf` and `fill`, which already receive `o`.
+   - The weights multiply the menus' own weights, for example:
+     - Kirstabal: `badgir` up;
+     - the lake shore: `row` and `stilt` up;
+     - Erehwon's market streets: `arcade` up.
+   - Every house still draws its own palette, windows, roof and tops. There is no shared district style.
+   - This is a change in Xanadu's spec, not the engine. It must not move any record that has no mix: the 30,000-record digest stays.
+   - Qiblai's spoke colour is not a district style but Qiblai's canon (`kits/qiblai/PLAN-MODULAR-HOUSES.md`).
 5. **Tags and ids.**
    - The house id is `<town sim_id>/<lot id>`, and the interior's room ids are `<house id>/<room id>`, so the sim (sphere 03) can key beds, work places and stalls stably.
    - Registered in core/tags with the slot ids, as the drawer does today.
 
 **Checks for MC0:**
-- `node core/modhouse/test-modhouse.js` and `node kits/xanadu/tests/test-modular.js`: the digest over 30,000 records is unchanged without a quarter.
+- `node core/modhouse/test-modhouse.js` and `node kits/xanadu/tests/test-modular.js`: the digest over 30,000 records is unchanged without a mix.
 - A new `kits/xanadu/tests/test-modular-city.js`:
   - a toy core/city run seeds lots by id;
   - editing one lot moves only that lot's house;
-  - a quarter bias shifts the palette histogram;
+  - the fixed share over 2,000 lots is 25 % within 2 points;
+  - the fixed picks favour the high `distinct` defs;
+  - a district's frame weights shift the frame histogram;
+  - two neighbours with the same mix still differ in style;
   - `T.neg`: a modular key on a civic lot must fail.
 
 ## 4. The pieces: what exists, what is missing, per culture
@@ -296,14 +319,14 @@ Every city above needs the same five pieces first. They are stage MC0.
 
 | Kind | Exists | Missing (new) |
 |---|---|---|
-| Frames | `block`, `roofcourt`, `row`, `ell` | **`court`** (the haveli; the M3 gap); **`terrace`** (a downhill storey under the street storey, the house stepping with `lot.drop`: the hillside Tibetan look, and the basements of core/city's `hillside` strategy); **`arcade`** (a shop row whose ground storey is a continuous pointed arcade across the party walls); **`stilt`/`ghat`** (the lake towns' boat-store ground storey); **`hut`** (8x10 m, one storey, the poorest farm house); **`rowend`** (a row's corner house with two street faces) |
+| Frames | `block`, `roofcourt`, `row`, `ell` | (no `court` frame: the haveli stays the fixed `xa_rich_d`, kept distinct on purpose); **`terrace`** (a downhill storey under the street storey, the house stepping with `lot.drop`: the hillside Tibetan look, and the basements of core/city's `hillside` strategy); **`arcade`** (a shop row whose ground storey is a continuous pointed arcade across the party walls); **`stilt`/`ghat`** (the lake towns' boat-store ground storey); **`hut`** (8x10 m, one storey, the poorest farm house); **`rowend`** (a row's corner house with two street faces) |
 | Window / bay | win, tib, tibShut, slit, jali, niche, blank; jharokha, cumba, rabsel, balcony | a **twin jharokha** over two bays (in the plan, not built); **tiled spandrel** over an arch (Persian) |
 | Door | door, double, iwan, portico, shop | **arcade bay** (for the `arcade` frame); **byre door** (a wide low door into a stable) |
 | Roof / top | parapet, stepped, eave, banded, fodder; chhatri, pavilion, badgir, flags, stairhut, smokepot | **prayer-wheel niche** on the parapet; **small dome** (turquoise, rich only: the Persian accent) |
-| Awning | cloth, hood, mat | none (question 6: the kit's own or `core/sockets`) |
+| Awning | cloth, hood, mat | none: the kit's own awnings (the owner, 2026-12-07); a library cloth set for them (PROPOSALS P9) |
 | Wall / storey | battered wash, earth, stone; string course, band | **timber upper storey** (Turkish *hımış* infill over a masonry ground: a wall part per storey) |
 | Yard (new slot) | none | **`yard.<n>`**: trade dress by the lot's trade (net racks, dye vats, kiln, hives, drying frames, threshing floor, glyptodont stall, mani wall, garden rill). The trade comes from the sim's census through `XA_TRADES`; every stored good is bounded by its containers (CARGO.md) |
-| Palette | wash, earth, stone; `XPAL` trims | **cholet** (Erehwon's Andean paint, replacing the `_palopo` twins); **spoke colours** are Qiblai's |
+| Palette | wash, earth, stone; `XPAL` trims | none. The cholet paint stays on the fixed `_palopo` and `xa_andean_*` houses, so they stay distinct; the spoke colours are Qiblai's |
 | Interior | `H.interior` by wealth; shop; balconies; roof hut | rooms for **`yard`** trades (a workshop room behind a trade yard, so 03's workers have a work place); the **roof court walked** (an M4 debt) |
 
 ### 4.2 Qiblai (`QMOD`)
@@ -312,7 +335,7 @@ Every city above needs the same five pieces first. They are stage MC0.
 
 **Missing:**
 - a `rowend` corner frame;
-- the spoke colour as a quarter bias (section 3, item 4);
+- the spoke colour taken from the lot's Order's quarter (Qiblai's canon; each house draws the rest of its style);
 - a **pilgrims' lodging** frame: the lay house with an upper dormitory, since Qiblai is a pilgrimage city.
 
 ### 4.3 Scrap Xanadu (`XSMOD`)
@@ -341,54 +364,50 @@ Every stage:
 | Stage | What | Pages meant to change | Done when (the checks) |
 |---|---|---|---|
 | **MC-1** | The owed M1b-M4 render: rebuild `xanadu-modular.html` and verify with interiors (held for the coordinator's go after the all-builds rebuild) | `settlements/xanadu/dist/xanadu-modular.html` | `verify.py dist/xanadu-modular.html --assert` and `?interiors=1` (furnished residence and reach audits) pass on a GPU lane; the owner looks at one row shot per wealth |
-| **MC0** | The shared layer (section 3): `88v-xa-mod-city.js` (lot seed, dims, fixed/modular pick, quarter record), the quarter bias in `styleOf`, house and room ids | none (source and tests only) | `test-modhouse.js`, `test-modular.js` (digest unchanged without a quarter), new `test-modular-city.js` with its `T.neg`s |
-| **MC1** | New XMOD frames `court`, `terrace`, `rowend`, `hut`, and the 10 m poor lot | `xanadu-modular.html`, the kit sheet | `test-modular*.js` over 10,000 seeds a wealth (rules, reach, residence); `test-modular-draw.js` headless; sheet `verify.py --assert` on a GPU lane; caps hold hollow |
-| **MC2** | The `yard` slot and its trade dress, with workshop rooms; the `stilt`/`ghat` frame; the cholet palette | the same | as MC1, plus each yard's stock bounded by its containers (`cargo_amounts.json`); every trade in `XA_TRADES` that has a yard has its dress |
-| **MC3** | **Pilot: the lake towns.** Modular keys in `XL.HOUSES`/`classes`, lot seeds, the trade as the `place` input | the 20 `settlements/xanadu-lake` pages; the regions' town bakes via `core/world/bake_towns.py` | `node settlements/xanadu-lake/tests/test-xl-towns.js` and `test-xl-site.js`; `verify.py --assert` on three towns (one per size), then all 20 in the queue; the residence audit holds the town's population in beds; `export_godot_lake_towns.js` writes `seed` per lot |
-| **MC4** | **Qiblai (Q-M4).** Lot seeds, `qb_mod_*` classes, the spoke-colour quarter, the `buildingMix` third of Xanadu houses (the first city use of `pickBuildingKit`) | `qiblai.html`, Qiblai's ring in `xanadu-oidong-highrift` | Qiblai's `verify.py --assert` city invariants and `QB_streetAudit`; `node core/city/test-city.js` |
+| **MC0** | The shared layer (section 3): `88v-xa-mod-city.js` (dims, the 25 % fixed pick with `distinct` weights, the district mix, the seed-to-menu mapping), the mix weights in XMOD's `frameOf`/`styleOf`/`fill`, house and room ids | none (source and tests only) | `test-modhouse.js`, `test-modular.js` (digest unchanged without a mix), new `test-modular-city.js` with its `T.neg`s; the `distinct` list shown to the owner once |
+| **MC1** | New XMOD frames `terrace`, `rowend`, `hut`, and the 10 m small poor lot | `xanadu-modular.html`, the kit sheet | `test-modular*.js` over 10,000 seeds a wealth (rules, reach, residence); `test-modular-draw.js` headless; sheet `verify.py --assert` on a GPU lane; caps hold hollow |
+| **MC2** | The `yard` slot and its trade dress, with workshop rooms; the `stilt`/`ghat` and `arcade` frames | the same | as MC1, plus each yard's stock bounded by its containers (`cargo_amounts.json`); every trade in `XA_TRADES` that has a yard has its dress |
+| **MC3** | **Pilot: the lake towns, built small.** Modular keys in `XL.HOUSES`/`classes`, lot seeds and menu entries in the town's plan code, the trade as the `place` input, small lots and tight lanes (section 2.2) | the 20 `settlements/xanadu-lake` pages; the regions' town bakes via `core/world/bake_towns.py` | `node settlements/xanadu-lake/tests/test-xl-towns.js` and `test-xl-site.js`; `verify.py --assert` on three towns (one per size), then all 20 in the queue; the residence audit holds the town's population in beds; every lot inside the town's drawn radius (half the gap to the next town); `export_godot_lake_towns.js` writes `key` and `v` per lot |
+| **MC4** | **Qiblai (Q-M4).** Lot seeds in its plan code, `qb_mod_*` classes, the spoke colour by quarter, the `buildingMix` third of Xanadu houses (the first city use of `pickBuildingKit`) | `qiblai.html`, Qiblai's ring in `xanadu-oidong-highrift` | Qiblai's `verify.py --assert` city invariants and `QB_streetAudit`; `node core/city/test-city.js` |
 | **MC5** | **The province towns:** Phēr, Thalaba, Kirstabal, Ōpal-Phōrḍ, Gihon (outside the forbidden city), Lāitwāl's Xanadu quarter; Xanadu registered as a donor | those pages; `xanadu-north-shore`, `xanadu-lake-shore` | each town's `verify.py --assert`; no lot overlap or street encroachment (`TUNE.exact`); `check_assembly` |
 | **MC6** | **Scrap towns:** XSMOD `row` and `yard`; Strongbow's foot and (once its design is settled) Theodiga on `xa_scrap_mod_*` | `kits/ancients` `strongbow-today`, `theodiga-today` | their `verify.py --assert`; `KRUINS` unaffected; the XAK digest test |
 | **MC7** | **Villages:** core/hamlet's `xanadu` row with modular entries and the `farm` style; `XAK` modular by default with core/rand | every page that takes core/hamlet's xanadu row or `XAK` (Longsong, kits/construction, the regions) | `node core/hamlet/test-hamlet.js` and `test-hamlet-xanadu-row.js`; the reached pages' `verify.py --assert`; this is a wide change, so it rides with an all-builds rebuild |
-| **MC8** | **Erehwon** on core/city, inside the grand-capital plan's E3 (section 2.1), after the master settles wave E | `erewhon.html`; `godot/data/erewhon/erewhon-laid.json` (git-ignored, regenerated) | `verify.py dist/erewhon.html --assert` (the island within 10 m, `--interiors`); the 25 M triangle budget with LOD; no overlap; the old bespoke placer removed |
-| **MC9** | **Godot, route 1** (M5 first step): a menu of seeds per wealth (`xa_mod_<wealth>#0..23`, the same for XSMOD and QMOD) packed as protos with `userData.rooms`/`userData.walk` in the proto meta; towns map `seed` to the nearest menu entry by `signature` class | kit packs (`tools/kit_pack.py`), `xanadu_lake_town.gd` first | headless Godot test: every lake town mounts, every modular house's street door opens and its rooms are free (`xa_rooms.gd`); `xanadu_open_test.gd` unchanged |
-| **MC10** | **Godot, route 3** (the owner's call, D10): `KBuild` draws the record's parts natively, so every lot's house is its own | `godot/krator/kbuild.gd` and a Xanadu parts pack | the same record draws the same house in both (a signature and footprint compare per house), Gate-5-style perf on the lake shore |
+| **MC8** | **Erehwon, Godot-native**, inside the grand-capital plan's E3 (section 2.1): `lay_erewhon.js` picks fixed or modular per lot from the district mixes and writes `key` and the menu entry `v`; the capital's larger menu (48 a wealth) | `godot/data/erewhon/erewhon-laid.json` (git-ignored, regenerated); the Erehwon kit pack; no page | a node test of `lay_erewhon.js` (every modular lot's record passes its rules on its lot; the 25 % fixed share; no overlap); headless Godot: the city mounts, every modular house's street door opens and its rooms are free; E4's five viewpoint shots |
+| **MC9** | **Godot: the seed menu** (M5; the owner, 2026-12-07): a menu of seeds per wealth (`xa_mod_<wealth>#0..23`, the same for XSMOD and QMOD; 48 for Erehwon) packed as protos with `userData.rooms`/`userData.walk` in the proto meta; towns write the menu entry `v` per lot, so Godot draws exactly the page's house | kit packs (`tools/kit_pack.py`), `xanadu_lake_town.gd` first | headless Godot test: every lake town mounts, every modular house's street door opens and its rooms are free (`xa_rooms.gd`); `xanadu_open_test.gd` unchanged |
 
-MC3 needs only MC0. MC1 and MC2 can run in parallel with MC3 because the lake towns start on the existing frames. MC4 and MC5 can run side by side once MC3 lands. MC8 waits on the master. MC9 can start after MC3.
+MC3 needs only MC0. MC1 and MC2 can run in parallel with MC3 because the lake towns start on the existing frames. MC4 and MC5 can run side by side once MC3 lands. MC9 can start after MC3. MC8 needs MC9 and the grand-capital plan's E1-E2.
+
+A native Godot drawer for every record (`KBuild`; it was MC10) is not planned: the owner chose the seed menu (2026-12-07). It stays a proposal (`core/modhouse/PROPOSALS.md` P7) for the player settlement builder.
 
 ## 6. Godot and the sphere
 
-- **Route 1** (MC9) keeps D10 as it stands: towns and kit packs as exported places.
-  - The lake towns' host and 02's mount read `seed` and `key` per lot from the laid json.
-  - A lot whose exact seed is not in the menu draws the menu entry of the same signature class (wealth, frame, storeys, bays). It is the same house in outline, not in every slot. Page and Godot then differ in facade detail only, and the doc says so.
-- **Route 3** (MC10) makes Godot draw every record. It is the only route to the player settlement builder and to full fidelity, and it amends D10. Ask the owner (question 3).
+- **The seed menu** (MC9; the owner, 2026-12-07) keeps D10 as it stands: towns and kit packs as exported places.
+  - The lake towns' host and 02's mount read `key` and the menu entry `v` per lot from the laid json.
+  - Towns meant for Godot pick their lots' houses from the menu, so the page and Godot draw the same house.
+  - Variety comes from the menu's size (24 a wealth, 48 for Erehwon), the frames, the fixed share and the district mixes. If a town's shots show repeats, the menu grows (about 0.7 MB of git-ignored glb a proto).
+- **No native drawer.** Godot drawing every record (`KBuild`) is not planned; it stays PROPOSALS P7.
 - **Scale.**
   - Buildings stay real size.
   - Lots and frames are real metres; the 1:30 compression is the ground's, not the houses'.
-  - Lake towns that do not fit their valley mouths are the owner's call (question 4).
+  - Lake towns are built small to fit their valley mouths (section 2.2). A town that still does not fit is reported to the owner.
 - **Floating origin and keys.** Godot-side code uses 01's `rebased(delta)` and 06's `drawn_height_at`, and keys on the town table's ids. This plan writes no Godot file before MC9.
 
 ## 7. What is kept and what is retired, in one list
 
 **Kept:**
 - every landmark, civic, works, guild, temple, fort, monastery and citadel piece;
-- the nine fixed house defs and `extra/88m` (`xa_poor_d`, `xa_mid_d`, `xa_rich_d`) as the fixed share and named houses;
-- `xa_andean_*` and `xa_house_turk_*`;
+- the nine fixed house defs and `extra/88m` (`xa_poor_d`, `xa_mid_d`, `xa_rich_d`) as the fixed share (25 %) and named houses, weighted to the most distinct (section 3, item 3);
+- `xa_andean_*`, `xa_house_turk_*` and the `_palopo` twins, favoured in the fixed share;
 - every core/city town plan (only the pick changes);
 - core/hamlet's row;
-- the lake towns' per-town PLANs.
+- the lake towns' per-town PLANs;
+- Erehwon's page (`dist/erewhon.html`) as it is: its future is 02's or the master's.
 
 **Retired, each in its stage:**
-- Erehwon's bespoke placer `88-er-place.js` (MC8);
-- the Godot-side placement in `lay_erewhon.js`, which becomes an exporter of the core/city plan (MC8);
-- the `_palopo` and `_badgir` twin keys in street pools, which become palette and top choices (they stay as defs for the landmarks that use them) (MC2, MC5);
+- the fixed-only street pools of `lay_erewhon.js` (MC8);
+- the `_badgir` twins from the street pools of towns whose mix weights the `badgir` top up (MC5); they stay as defs;
 - the `qb_street_*` hand rows from city streets, which stay as sheet regression rows (MC4).
 
-## 8. Questions only the owner can answer
+## 8. Questions
 
-1. **The mix.** On an ordinary street, what share stays fixed houses? This plan's default is 30 % fixed, varied per quarter: more fixed near landmarks, fewer in the poor rows.
-2. **A quarter's look.** Should neighbours share a quarter style (one palette family, window family and roofline bias per quarter), or should each house draw its own? This is the open question 3 of the house plan. This plan assumes quarter styles.
-3. **Godot.** Is route 1 (a menu of seeds as protos, D10 unchanged) enough for the sphere's milestone X2 (the towns), or do you want route 3 (Godot draws every record natively: an amendment to D10)? Route 3 is what the player settlement builder will need.
-4. **Lake towns at 1:30.** Some lake towns stand 195-500 m apart on the drawn ground. Should they be built small (10 m poor lots, `row` frames), merged, or moved?
-5. **Erehwon's layout.** Is E3 laid on core/city, with `lay_erewhon.js` becoming its exporter? Or does the Godot-side layout stay its own, and the page keep its bespoke placer? This plan recommends one core/city plan for both.
-6. **Awnings.** Should they be the kit's own (as now), or come through `core/sockets`, which would also bring its banners, flags and shop signs to Xanadu?
-7. **core/city.** May the lot seed (and later a record-derived footprint) go into `core/city` itself (PROPOSALS P1), or should it stay settlement-side as Blakhed does?
+The first draft's seven questions are answered (the owner, 2026-12-07; the top of this file). One is left, for the owner's look, not a decision now: after MC0, the list of fixed defs that the test finds to have a near modular twin, and so get the low weight.
