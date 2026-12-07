@@ -59,7 +59,7 @@ AB.index=function(roi,cs){cs=cs||1;const t0=performance.now();scene.updateMatrix
  let n=0;meshes.forEach(([o])=>{const g=o.geometry;n+=Math.floor((g.index?g.index.count:g.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1);});
  // side per triangle: 0 seen from its front (winding) only, 1 from its back only, 2 both (the material's side; a mirrored instance flips it)
  const tri=new Float32Array(n*9),kind=new Uint8Array(n),mesh=new Uint16Array(n),side=new Uint8Array(n),labels=[];let m=0;const M=new THREE.Matrix4(),IM=new THREE.Matrix4();
- for(const [o,kk] of meshes){const mi=labels.length;labels.push(((o.userData.inspectLabel||flags(o).inspectLabel||o.name||'?')+'').slice(0,80));
+ for(const [o,kk] of meshes){const mi=labels.length;labels.push((((A.label&&A.label(o))||o.userData.inspectLabel||flags(o).inspectLabel||o.name||'?')+'').slice(0,80));
   const mats=Array.isArray(o.material)?o.material:[o.material],ms=mats.some(q=>q&&q.side===THREE.DoubleSide)?2:mats[0]&&mats[0].side===THREE.BackSide?1:0;const g=o.geometry,P=g.attributes.position,I=g.index,cnt=I?I.count:P.count,inst=o.isInstancedMesh?o.count:1;let mine=0;
   for(let q=0;q<inst;q++){if(o.isInstancedMesh){o.getMatrixAt(q,IM);M.multiplyMatrices(o.matrixWorld,IM);}else M.copy(o.matrixWorld);const e=M.elements,sd=ms===2?2:(M.determinant()<0?1-ms:ms);
    for(let i=0;i+2<cnt;i+=3){const b=m*9;let xa=1e9,xb=-1e9,za=1e9,zb=-1e9;
@@ -164,12 +164,12 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
  if(!r.stair&&!r.outdoor){
   if(yf==null)F.push({kind:'height',sub:'no floor',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'no drawn floor seen within '+R2(7-(ey-y0))+' m under the room\'s floor (record floor '+R2(y0)+')'});
   else if(Math.abs(yf-y0)>.35)F.push({kind:'height',sub:'floor',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'drawn floor at '+R2(yf)+' ('+F0.w+'), the record\'s at '+R2(y0)+' ('+(yf>y0?'+':'')+R2(yf-y0)+' m)'});
-  if(yc==null)F.push({kind:'height',sub:'no ceiling',x:R2(r.cx),y:R2(top),z:R2(r.cz),text:'nothing drawn over the room within 80 m (record top '+R2(top)+')'});
+  if(r.noCeil){}else if(yc==null)F.push({kind:'height',sub:'no ceiling',x:R2(r.cx),y:R2(top),z:R2(r.cz),text:'nothing drawn over the room within 80 m (record top '+R2(top)+')'});
   else if(Math.abs(yc-top)>.5)F.push({kind:'height',sub:yc>top?'taller':'shorter',x:R2(r.cx),y:R2(top),z:R2(r.cz),
    text:'drawn ceiling at '+R2(yc)+' ('+C0.w+'), the record\'s top at '+R2(top)+' ('+(yc>top?'+':'')+R2(yc-top)+' m'+(yc>top&&!claims(r.cx,top+.6,r.cz).filter(q=>q!==r).length?', the space over the record no room claims':'')+')'});}
  // the outer shells standing inside the room (Testimony's roof slab and hip roof, 2026-12-07): arch triangles whose centre lies in
  // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more
- if(!r.outdoor){const st=++T.st,acc={};let tot=0,sx=0,sy=0,sz=0;
+ if(!r.outdoor&&!r.noCeil){const st=++T.st,acc={};let tot=0,sx=0,sy=0,sz=0;
   const i0=Math.max(0,Math.floor((r.bb[0]-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((r.bb[1]-T.x0)/T.cs)),j0=Math.max(0,Math.floor((r.bb[2]-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((r.bb[3]-T.z0)/T.cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.stamp[i]===st)continue;T.stamp[i]=st;if(T.kind[i]!==KIND.arch)continue;
    const b=i*9,t=T.tri,cx=(t[b]+t[b+3]+t[b+6])/3,cy=(t[b+1]+t[b+4]+t[b+7])/3,cz=(t[b+2]+t[b+5]+t[b+8])/3;
@@ -180,7 +180,7 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   if(tot>=.5)F.push({kind:'height',sub:'shell inside',x:R2(sx/tot),y:R2(sy/tot),z:R2(sz/tot),text:'the outer architecture stands inside the room: '+R2(tot)+' m² of faces at about y '+R2(sy/tot)+' ('+
    Object.entries(acc).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([l,v])=>l+' '+R2(v)+' m²').join(', ')+')'});}
  // the room's own interior walls above its top (a drum drawn taller than its room)
- if(!r.outdoor){const dirs=r.circle?[0,1,2,3,4,5,6,7].map(k=>[Math.cos(k*Math.PI/4+.2),Math.sin(k*Math.PI/4+.2)]):[[1,0],[-1,0],[0,1],[0,-1]];
+ if(!r.outdoor&&!r.noCeil){const dirs=r.circle?[0,1,2,3,4,5,6,7].map(k=>[Math.cos(k*Math.PI/4+.2),Math.sin(k*Math.PI/4+.2)]):[[1,0],[-1,0],[0,1],[0,-1]];
   let hiY=null,where=null;
   for(let dy=.6;dy<40;dy+=1){const yy=top+dy;let n=0,w=null;
    for(const [a,b] of dirs){let dw;if(r.circle)dw=r.circle.r;else dw=a>0?r.bb[1]-r.cx:a<0?r.cx-r.bb[0]:b>0?r.bb[3]-r.cz:r.cz-r.bb[2];
@@ -214,7 +214,8 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
 AB.begin=function(){A=window.ASBUILT_ADAPTER;if(!A)throw new Error('no ASBUILT_ADAPTER');roomsSetup();UNITS=A.units();
  return {name:A.name,units:UNITS,rooms:ROOMS.map(r=>({id:r.id,name:r.name,use:r.use,unit:r.unit,building:r.building,y:R2(r.y),h:R2(r.h),poly:r.P.map(([x,z])=>[R2(x),R2(z)]),
   circle:r.circle||null,cx:R2(r.cx),cz:R2(r.cz),area:R2(r.area||0),drawn:r.drawn,outdoor:!!r.outdoor,roof:!!r.roof,stair:!!r.stair,sheet:r.sheet||'',storey:r.storey,
-  doors:(r.doors||[]).map(d=>({id:d.id,x:d.x,z:d.z,w:d.w,to:d.to,out:!!d.out,inner:!!d.inner}))}))};};
+  doors:(r.doors||[]).map(d=>({id:d.id,x:d.x,z:d.z,w:d.w,to:d.to,out:!!d.out,inner:!!d.inner,locked:!!d.locked})),
+  links:r.links||[],entry:!!r.entry}))};};
 // a picture straight down over rect, cut at y (the camera stands at the cut: what is above it is behind the camera)
 AB.snapshot=function(rect,yCut,ppm,quality){const W=Math.min(4096,Math.round((rect.x1-rect.x0)*ppm)),H=Math.min(4096,Math.round((rect.z1-rect.z0)*ppm));
  const cam=new THREE.OrthographicCamera(rect.x0,rect.x1,-rect.z0,-rect.z1,.01,600);cam.position.set(0,yCut,0);cam.up.set(0,0,-1);cam.lookAt(0,yCut-1,0);cam.updateMatrixWorld(true);
@@ -233,14 +234,16 @@ function topOf(rect){let y=-1e9;const i0=Math.max(0,Math.floor((rect.x0-T.x0)/T.
   for(let a=0;a<3;a++){const x=T.tri[b+a*3],z=T.tri[b+a*3+2];if(x>=rect.x0&&x<=rect.x1&&z>=rect.z0&&z<=rect.z1&&T.tri[b+a*3+1]>y)y=T.tri[b+a*3+1];}}}
  return y;}
 // a unit: the planes (its storeys, and 4.5 m steps over the top one to the drawn roofs, and over any storey gap past 6 m), its rooms
-AB.unit=function(uid,opt){opt=opt||{};const u=UNITS.find(q=>q.id===uid),t0=performance.now(),probe=opt.probe==null?1.5:opt.probe,step=opt.storey||4.5;
+/* a unit may set cell (the plane's sample spacing, default 1 m) and onlyLevels (no planes between its levels or over the top
+   one): Torus's arcology, 1,484 m across and 44 to 780 m high, outran the harness's 25-minute stall watchdog at 1 m and every 4.5 m */
+AB.unit=function(uid,opt){opt=opt||{};const u=UNITS.find(q=>q.id===uid),t0=performance.now(),probe=opt.probe==null?1.5:opt.probe,step=opt.storey||4.5,cell=u.cell||1;
  const ys=u.levels.map(l=>l.y).sort((a,b)=>a-b),planes=ys.map(y=>({y,real:true,name:(u.levels.find(l=>l.y===y)||{}).name||''}));
- for(let i=1;i<ys.length;i++)for(let y=ys[i-1]+step;y<ys[i]-step*.6;y+=step)planes.push({y:R2(y),real:false,name:'between the storeys'});
- const top=topOf(u.rect);for(let y=ys[ys.length-1]+step;y+probe<top;y+=step)planes.push({y:R2(y),real:false,name:'over the top storey, under the drawn roofs'});
+ if(!u.onlyLevels)for(let i=1;i<ys.length;i++)for(let y=ys[i-1]+step;y<ys[i]-step*.6;y+=step)planes.push({y:R2(y),real:false,name:'between the storeys'});
+ const top=topOf(u.rect);if(!u.onlyLevels)for(let y=ys[ys.length-1]+step;y+probe<top;y+=step)planes.push({y:R2(y),real:false,name:'over the top storey, under the drawn roofs'});
  planes.sort((a,b)=>a.y-b.y);
  // two planes within a metre: keep the first (Longsong's 58 and the Loggia's 58.05)
  const P2=[];planes.forEach(p=>{if(P2.length&&Math.abs(P2[P2.length-1].y-p.y)<1){P2[P2.length-1].also=(P2[P2.length-1].also||[]).concat([p.y]);return;}P2.push(p);});
- const outP=P2.map(p=>{const S=plane(u.rect,p.y+probe,1);return {y:p.y,real:p.real,name:p.name,also:p.also||[],probe:R2(p.y+probe),nx:S.nx,nz:S.nz,
+ const outP=P2.map(p=>{const S=plane(u.rect,p.y+probe,cell);return {y:p.y,real:p.real,name:p.name,also:p.also||[],probe:R2(p.y+probe),nx:S.nx,nz:S.nz,step:cell,
   parts:S.parts.filter(q=>q.area>=(opt.minArea||4)).map(q=>Object.assign(q,{cells:q.cells.length>4000?null:q.cells})),
   counts:{claimed:S.S.filter(v=>v===1).length,open:S.S.filter(v=>v===0).length,unclaimed:S.S.filter(v=>v===2).length,solid:S.S.filter(v=>v===4).length,buried:S.S.filter(v=>v===3).length}};});
  const rooms=ROOMS.filter(r=>r.unit===uid&&r.drawn).map(roomCheck);
