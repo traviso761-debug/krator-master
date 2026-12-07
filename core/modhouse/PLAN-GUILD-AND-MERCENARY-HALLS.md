@@ -2,7 +2,8 @@
 
 The owner asked (2026-12-07), after the modular temples and Qiblai's grand chapels: "give me proposals for procedural guild
 and mercenary halls", and answered section 7's questions the same day ("1. one 2. xanadu 3. yes 5. reuse 6. yes": marked
-there; question 4 is open). Nothing here is built. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
+there; question 4 is open). **H0 is built** (2026-12-07): `core/hall` (`KHALL`), the programme as data with its rules, a
+test and twenty text plans (`core/hall/README.md`, `core/hall/PLANS-SAMPLE.md`). Nothing is drawn yet. **[owner]** marks what is on record (`LORE.md`, `core/region/MERCENARIES-SCOPE.md`);
 everything else is proposed. Section 6 has the questions whose answers change the design.
 
 ## 1. What both are, in one line
