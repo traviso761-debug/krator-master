@@ -530,7 +530,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js": "7af64ad416aa96b089b382f16b28f3fa2f5611bdda9b53194c52e5c02def6d60",
-    "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "0e715765ed8d09133f2f82c98c3880f62f667193ae6ebb7472d84a9872f885af",
+    "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "1fbb3f07c97d83bab49373eec627b3c6ff325f87b17e0f337a70a59df44167f4",
     "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js": "d3507da98381d9d32db6aac71652e44f2cc5cde39a36e356d8b6c3667d587f64",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
@@ -916,18 +916,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/talia/build-manifest-keepwell.json": "718d8eab6f733e0231b4f280023a3e2858124608efe46b729029cb6c1f20d864",
+    "kits/talia/build-manifest-keepwell.json": "1c952c93defb8230463ee4e84519fd5481e3c8230113a7f694294ae712946367",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "ac18bbddcaee21ca7dbd21d5a642e4f8707ce913dddb1129d31a20333d3c3f48"
+    "kits/talia/dist/keepwell.html": "a5d609c8cb0e864681f96e83444bac197d75843848eb3a3e6f4d2916441605b4"
    },
    "outputs_raw": {
-    "kits/talia/build-manifest-keepwell.json": "718d8eab6f733e0231b4f280023a3e2858124608efe46b729029cb6c1f20d864",
+    "kits/talia/build-manifest-keepwell.json": "1c952c93defb8230463ee4e84519fd5481e3c8230113a7f694294ae712946367",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/keepwell.html": "ac18bbddcaee21ca7dbd21d5a642e4f8707ce913dddb1129d31a20333d3c3f48"
+    "kits/talia/dist/keepwell.html": "a5d609c8cb0e864681f96e83444bac197d75843848eb3a3e6f4d2916441605b4"
    }
   }
  }
