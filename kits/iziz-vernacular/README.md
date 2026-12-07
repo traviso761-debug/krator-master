@@ -73,7 +73,8 @@ is `IZHALL`, the kit's spec on `core/hall` (`[G data]`: `IZHALL.hall({kind, trad
 `layout`, `lights`); `extra/87hs-iz-halls.js` is its dress (sand plaster, orange stone, copper or thatch) and the defs `vern_hall_lodge`, `_town`,
 `_great`, `_company`, and the two halls in Ancient shells, `vern_hall_watch` (the hiring bourse, or with `o.kind: 'company'` the Watch's own company
 hall, in the police station) and `vern_hall_reliquary` (the Salvagers' hall in the laboratory); `o.cut` `ground`, `upper` or `top` opens a floor.
-`extra/87ha-vnh-hall-draw.js` is `vnhDraw`, the hall drawer for **every kit on this helper layer** (a kit gives a dress; the Republic's page reads
+`extra/87hc-vnc-chapter-draw.js` is `vncDraw`, the Order of Historians' chapterhouse (core/hall's `chapter` frame) for every kit on this layer; the page
+shows Iziz's (`vern_hall_chapter`, HM-11) solid and cut. `extra/87ha-vnh-hall-draw.js` is `vnhDraw`, the hall drawer for **every kit on this helper layer** (a kit gives a dress; the Republic's page reads
 it in place), with `91v` (the views) and `94h` (the furnishing pass). The shells are drawn to their measure (`KHALL.SHELLS`), not with the Ancients
 kit's pieces: those are Iziz's (`settlements/iziz/src/77-anc-guilds.js`). The kit's fixed halls stay (`vern_farmers_guild`,
 `vern_beast_hunters_guild`, `vern_barracks`, `vern_mustering_ground`). The sheet and the `vernacular.py` list do not take any of this, so no page

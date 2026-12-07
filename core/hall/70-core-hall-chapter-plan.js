@@ -7,7 +7,7 @@
 //   ringing the drum hall at its centre (frame.chapter.inner, .drum); the four ranges round the court on one or two storeys, a
 //   gallery on the court side and a flight up; the tower over the back-left corner, the whisper cell sealed at its foot
 //   (frame.chapter.tower); the porter's lodge inside the street gate; a regional chapter's lay ward beside the right range
-//   (range 'ward': the infirmary, the workshop, the stable, the lay quarters, the stores) across a lane.
+//   (range 'ward': the workshop and the mule stable) across a lane.
 //   frame.chapter {drum {x, z, r, h}, inner {x0, x1, z0, z1, cx, cz, r}, tower {x0, x1, z0, z1, h}, pool {x, z, r}, stele {x, z},
 //                  passage {x0, x1, z0, z1}, ward}
 // The court grows until every room fits on its ranges; rooms are rectangles of the range's depth, one after another along it.
@@ -16,7 +16,7 @@
  const K=root.KHALL||(typeof KHALL!=='undefined'?KHALL:null);if(!K||!K.chapter||!K.setOut)throw new Error('core/hall: 10-60 first');
  const r2=v=>Math.round(v*100)/100;
  const DEPTH={priory:6,chapter:7,regional:8,cell:6},STOREYS={cell:1,priory:1,chapter:2,regional:2};
- const WARD={infirmary:1,workshop:1,stable:1,stores:1};
+ const WARD={workshop:1,stable:1};   /* the ward: what wants a cart's lane; the rest round the court */
  function rec(r,range,level,x0,x1,z0,z1,y,h,face){const door=face==='S'?[r2((x0+x1)/2),z1]:face==='N'?[r2((x0+x1)/2),z0]:face==='E'?[x1,r2((z0+z1)/2)]:[x0,r2((z0+z1)/2)];
   return Object.assign({id:r.id,name:r.name,range,level,x0:r2(x0),x1:r2(x1),z0:r2(z0),z1:r2(z1),y:r2(y),h:r2(h),area:r2((x1-x0)*(z1-z0)),need:r.area,holds:r.holds,own:!!r.own,
    apart:r.apart==null?null:r.apart,door,face},r.sealed?{sealed:true}:{},r.group?{group:r.group}:{});}
@@ -28,7 +28,7 @@
      the street gate; a regional chapter's ward rooms in the ward; ground first for the working rooms, upstairs for the cells */
   const centre=by.drum?'drum':'reading',ward=[],ground=[],upper=[];
   for(const q of P.rooms){if(q.id===centre||q.id==='whisper'||q.id==='porter')continue;
-   if(reg&&(WARD[q.id]||q.group==='lay'))ward.push(q);else if(q.group==='cells'||q.id==='guests')(S>1?upper:ground).push(q);else ground.push(q);}
+   if(reg&&WARD[q.id])ward.push(q);else if(q.group==='cells'||q.id==='guests')(S>1?upper:ground).push(q);else ground.push(q);}
   const len=q=>r2(Math.max(3,Math.ceil(q.area/D*10+.5)/10));
   let Wc=r2(Math.max(2*r+2*ring+2*gal,12)),out=null;
   for(let it=0;it<80&&!out;it++,Wc=r2(Wc+1.5)){

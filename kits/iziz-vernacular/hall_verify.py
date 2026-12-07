@@ -6,6 +6,8 @@ sheet_verify.run(extra=...) runs on the page after the sheet's checks:
     hall-records   every hall on the page keeps every rule of its spec (KHALL.PLAN_RULES and the kit's cap); guilds, companies
                    and a bourse are all shown, in both new-built frames; a gate too narrow is caught (the negative)
     hall-layouts   every room takes what it is counted to hold and has a lamp; every catalog piece a cut hands over was built
+    chapterhouses  where the page draws the Order's chapterhouses (87hc, vncDraw): each has its drum and tower, the whisper cell sealed
+                   under the tower, the cut drum seats every monk; a whisper cell moved out is caught (the negative)
     hall-reuse     (reuse=True) the Watch and the Reliquary are fitted into their Ancient shells: every room on whole bays
                    inside the skin, on a floor the shell has; a room pushed through the skin is caught (the negative)
 """
@@ -24,6 +26,12 @@ _JS = r"""()=>{const R=[],E=typeof %(E)s==='undefined'?null:%(E)s;if(!E||typeof 
   const neg=(()=>{const q=U[0];if(!q)return false;const H=JSON.parse(JSON.stringify(q.H)),r=H.frame.rooms.find(r=>r.range==='shell');if(!r)return false;r.x0-=30;r.x1+=30;return E.validate(H).length>0;})();
   R.push({name:'hall-reuse',ok:shells.has('police_station')&&shells.has('laboratory')&&!bad.length&&rooms>0&&neg,detail:bad.length?bad.slice(0,3).join(' | ')
    :U.length+' halls in Ancient shells ('+Array.from(shells).join(', ')+'), '+rooms+' rooms on the shells\' bays; the negative '+(neg?'catches a room through the skin':'FAILED')});}
+ {const Q=S.filter(q=>q.H.frame.kind==='chapter');if(Q.length){const bad=[];let seats=0,want=0;
+  for(const q of Q){const F=q.H.frame,C=F.chapter;if(!C||!C.drum||!C.tower)bad.push(q.id+': no drum or tower');
+   const w=F.rooms.find(r=>r.id==='whisper');if(!w||!w.sealed||w.range!=='tower')bad.push(q.id+': the whisper cell not sealed under the tower');
+   if(q.cut==='ground'){const d=F.rooms.find(r=>r.range==='drum');want+=d.holds.seats||0;seats+=q.layout.items.filter(i=>i.room===d.id&&i.holds==='seats').reduce((t,i)=>t+i.per,0);}}
+  const neg=(()=>{const H=JSON.parse(JSON.stringify(Q[0].H)),w=H.frame.rooms.find(r=>r.id==='whisper');w.range='back';w.x0+=20;w.x1+=20;return E.validate(H).length>0;})();
+  R.push({name:'chapterhouses',ok:!bad.length&&neg&&(want===0||seats>=want),detail:bad.length?bad.slice(0,3).join(' | '):Q.length+' chapterhouse views (the Order\'s common form): drum, tower, the whisper cell sealed under it; '+seats+' of '+want+' seats set down in the cut drum; the negative '+(neg?'catches a whisper cell moved out':'FAILED')});}}
  return R;}"""
 
 

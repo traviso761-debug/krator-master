@@ -146,3 +146,17 @@ White Gills fifteen, Jimjam forty-five (CH_G's six cells to be enlarged), the Si
 first, then Jimjam and Yuni. And: **Qiblai has no Order chapterhouse, only the Geomancers'** (the owner, 2026-12-07: "Don't get
 them confused"): the oilfield mission's Order chapter house is removed (`settlements/qiblai/targets/city/89zr-qc-oil-site.js`);
 the saffron spoke's monastery is the Order's seat on the Prismatic Council, not a chapterhouse.
+
+## 6. As built (2026-12-07)
+
+- **C0** `core/hall/60-core-hall-chapter.js`: `KHALL.chapter`, `KHALL.CHAPTERS` (the nineteen, plus Porta Marr, Dilihan and the Locus
+  desk as their own records); a node that is not a chapterhouse of the common form is refused (Qiblai's spoke among them).
+- **C1** `core/hall/70-core-hall-chapter-plan.js`: the frame `chapter`. The court grows until the rooms fit; the rooms are dealt
+  round its four ranges; a regional chapter's workshop and mule stable stand in the ward across a lane.
+- **C2** `kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js` (`vncDraw`) and Iziz's chapter on the Iziz Vernacular's halls page
+  (`vern_hall_chapter`, solid, ground cut, upper cut; the tower in Iziz's dress). Tests: `node core/hall/test-hall-chapter.js`
+  (every node and 477 headcounts set out, laid out and lit); `verify.py dist/iziz-vernacular-halls.html --assert` (`chapterhouses`).
+
+Not yet: the round windows' relief rings are flat rings; the galleries' arches are straight-headed piers under a band, not parabolic;
+the other hosts' dresses (Dilihan, Dalab, Roketstad on this layer; Yuni's engine, Jimjam, Ys, Kautoa, Lux) are C2-C4's next steps;
+nothing is placed in a town (C5).

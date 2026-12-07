@@ -45,8 +45,8 @@ const full = H => { const L = E.layout(H); return E.validate(H).concat(E.layoutF
 const HI = E.hall({ node: 'HM-11' }), FI = HI.frame, CI = FI.chapter;
 T.ok('the common form: gate on the street, the pool in the forecourt, the drum at the court\'s centre, the tower at the back-left corner',
   FI.kind === 'chapter' && Math.abs(FI.gate.z - FI.court.z1) < .01 && Math.abs(CI.drum.x) < .01 && Math.abs(CI.drum.z - CI.inner.cz) < .01 && CI.tower.x1 <= CI.inner.x0 + .01 && CI.tower.z1 <= CI.inner.z0 + .01);
-T.ok('a regional chapter keeps its ward across a lane: the infirmary, the workshop, the stable and the lay brothers there',
-  ['infirmary', 'workshop', 'stable', 'lay.1'].every(id => FI.rooms.find(q => q.id === id).range === 'ward'));
+T.ok('a regional chapter keeps its ward across a lane: the workshop and the mule stable there',
+  ['workshop', 'stable'].every(id => FI.rooms.find(q => q.id === id).range === 'ward'));
 T.ok('two storeys reached by a flight and a gallery; the cells upstairs', FI.storeys === 2 && FI.stair && FI.gallery && FI.rooms.filter(q => q.group === 'cells').every(q => q.level === 1));
 T.ok('the rooms are dealt round the court: every range of a chapter has rooms', ['back', 'left', 'right', 'front'].every(g => E.hall({ node: 'HM-13' }).frame.rooms.some(q => q.range === g)));
 const soundH = H => E.validate(H).length === 0, twistH = fn => { const H = JSON.parse(JSON.stringify(HI)); fn(H); return H; };
