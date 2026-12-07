@@ -7,6 +7,7 @@ extends "res://krator/kbuild.gd"
 ##   var loose: Array = KMegaCheck.floating(rec)            # [] means every piece is held up
 ##   var loose2: Array = KMegaCheck.floating(rec, ground)   # ground: Callable (x, z) -> y
 
+const KSolids := preload("res://krator/kmega_solids.gd")
 const TOL := 0.05
 const MAT_KEYS := ["mega_inert", "mega_dark", "mega_pale", "mega_cast", "mega_carved", "mega_relief_bone",
 	"mega_relief_slate", "mega_relief_oxblood", "mega_relief_jade", "mega_glow_cyan", "mega_glow_amber",
@@ -29,6 +30,27 @@ func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vec
 func _begin(key: String) -> void:
 	pieces.append({"key": key, "v": []})
 	_open = true
+
+
+## a worn solid (kmega_solids.emit): one piece, with its own separating-axis record, moved into this builder's space
+func hull(key: String, tris: Array, col: PackedVector3Array, collide := true, core := {}) -> void:
+	_begin(key)
+	super.hull(key, tris, col, collide, core)
+	_open = false
+	if core.is_empty():
+		return
+	var t := xf()
+	var pts: Array = []
+	var n: Array = []
+	var e: Array = []
+	for p: Vector3 in core["pts"]:
+		pts.append(t * p)
+	for p: Vector3 in core["n"]:
+		n.append(t.basis * p)
+	for p: Vector3 in core["e"]:
+		e.append(t.basis * p)
+	var last: Dictionary = pieces[pieces.size() - 1]
+	last["sat"] = {"pts": pts, "n": n, "e": e, "box": KSolids.bounds(pts)}
 
 
 func box(key: String, c: Vector3, s: Vector3, yaw := 0.0, collide := true, skip: Array = []) -> void:
@@ -101,50 +123,35 @@ static func _flat_ground() -> Callable:
 func loose(ground: Callable) -> Array:
 	var solids: Array = []
 	for p: Dictionary in pieces:
-		if not (p["v"] as Array).is_empty():
+		if p.has("sat"):
+			var r: Dictionary = (p["sat"] as Dictionary).duplicate()
+			r["key"] = p["key"]
+			solids.append(r)
+		elif not (p["v"] as Array).is_empty():
 			solids.append(_solid(p))
-	var parent: Array = range(solids.size())
-	for i in range(solids.size()):
-		for j in range(i + 1, solids.size()):
-			if _root(parent, i) == _root(parent, j):
-				continue
-			if not (solids[i]["box"] as AABB).grow(TOL).intersects(solids[j]["box"] as AABB):
-				continue
-			if _touch(solids[i], solids[j]):
-				parent[_root(parent, i)] = _root(parent, j)
 	var held := {}
 	var gaps: Array = []
-	for i in range(solids.size()):
-		var gap := INF
-		for v: Vector3 in solids[i]["pts"]:
-			gap = minf(gap, v.y - float(ground.call(v.x, v.z)))
-		gaps.append(gap)
-		if gap <= TOL:
-			held[_root(parent, i)] = true
+	gaps.resize(solids.size())
+	var groups := KSolids.clusters(solids)
+	for g in range(groups.size()):
+		for i: int in groups[g]:
+			var gap := INF
+			for v: Vector3 in solids[i]["pts"]:
+				gap = minf(gap, v.y - float(ground.call(v.x, v.z)))
+			gaps[i] = gap
+			if gap <= TOL:
+				held[g] = true
 	var out: Array = []
-	for i in range(solids.size()):
-		if not held.has(_root(parent, i)):
+	for g in range(groups.size()):
+		if held.has(g):
+			continue
+		for i: int in groups[g]:
 			var bx: AABB = solids[i]["box"]
 			out.append({"key": solids[i]["key"], "at": bx.get_center(), "size": bx.size, "gap": gaps[i]})
 	return out
 
 
-static func _root(parent: Array, i: int) -> int:
-	while parent[i] != i:
-		parent[i] = parent[parent[i]]
-		i = parent[i]
-	return i
-
-
-static func _add_dir(into: Dictionary, d: Vector3) -> void:
-	if d.length_squared() < 1e-10:
-		return
-	var u := d.normalized()
-	var k := Vector3i((u * 1000.0).round())
-	if not into.has(k) and not into.has(-k):
-		into[k] = u
-
-
+## the separating-axis record of a piece gathered triangle by triangle
 static func _solid(p: Dictionary) -> Dictionary:
 	var pts := {}
 	var normals := {}
@@ -155,41 +162,10 @@ static func _solid(p: Dictionary) -> Dictionary:
 		var a: Vector3 = v[i]
 		var b: Vector3 = v[i + 1]
 		var c: Vector3 = v[i + 2]
-		_add_dir(normals, (b - a).cross(c - a))
+		KSolids._add_dir(normals, (b - a).cross(c - a))
 		for e: Vector3 in [b - a, c - b, a - c]:
-			_add_dir(edges, e)
+			KSolids._add_dir(edges, e)
 		for q: Vector3 in [a, b, c]:
 			pts[Vector3i((q * 1000.0).round())] = q
 			box = box.expand(q)
 	return {"key": p["key"], "pts": pts.values(), "n": normals.values(), "e": edges.values(), "box": box}
-
-
-static func _apart(a: Array, b: Array, axis: Vector3) -> bool:
-	var a0 := INF
-	var a1 := -INF
-	for p: Vector3 in a:
-		var d := p.dot(axis)
-		a0 = minf(a0, d)
-		a1 = maxf(a1, d)
-	var b0 := INF
-	var b1 := -INF
-	for p: Vector3 in b:
-		var d := p.dot(axis)
-		b0 = minf(b0, d)
-		b1 = maxf(b1, d)
-	return b0 - a1 > TOL or a0 - b1 > TOL
-
-
-static func _touch(A: Dictionary, Bs: Dictionary) -> bool:
-	for n: Vector3 in A["n"]:
-		if _apart(A["pts"], Bs["pts"], n):
-			return false
-	for n: Vector3 in Bs["n"]:
-		if _apart(A["pts"], Bs["pts"], n):
-			return false
-	for ea: Vector3 in A["e"]:
-		for eb: Vector3 in Bs["e"]:
-			var x := ea.cross(eb)
-			if x.length_squared() > 1e-8 and _apart(A["pts"], Bs["pts"], x.normalized()):
-				return false
-	return true

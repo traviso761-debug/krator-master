@@ -5,10 +5,13 @@ extends RefCounted
 ## sculptural anatomy (8 brutalist/Ancient families, continuous proportions, base flares, metal ribs/gold
 ## inlays/flanges/comb teeth) that renders either solo, as identical twins or triplets, or (very rarely)
 ## as an identical stone circle (including the partially excavated buried circle beneath Tiguantin Viejo).
+## Every solid passes through kmega_solids.gd, which wears its corners by the record's "wear" (0..1; the state sets it if
+## left out), breaks the semi and ruined states along a jagged line and seats the pieces on a rubble heap.
 ## Built via KBuild: 100% volumetric collision (0 trimesh, 0 Label3D, clockwise winding verified).
 
 const KBuild := preload("res://krator/kbuild.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+const KSolids := preload("res://krator/kmega_solids.gd")
 const HtPatterns := preload("res://hill_talei/ht_patterns.gd")
 const MEGA_SHADER := preload("res://krator/kmegalith.gdshader")
 const MEGA_SLIT_SHADER := preload("res://krator/kmegalith_slit.gdshader")
@@ -155,6 +158,8 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 			sm.set_shader_parameter("rock_albedo", rock_alb)
 		if rock_nrm != null:
 			sm.set_shader_parameter("rock_normal", rock_nrm)
+		if rock_alb != null:
+			sm.set_shader_parameter("fresh_tex", rock_alb)
 		sm.set_shader_parameter("inlay_tex", inlay)
 		sm.set_shader_parameter("stone_tint", tint)
 		sm.set_shader_parameter("inlay_strength", inlay_k)
@@ -222,12 +227,34 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	cu.roughness = 0.48
 	into["mega_copper"] = cu
 	# texture wiring (tests/texture_wiring_audit.gd): the bands, crowns and caps on the megaliths' own metal sets (material
-	# library: black inlaid bronze, meteoric iron, tarnished electrum, streaked copper); the flat colours above stay only if
-	# a set is missing
-	KTexWire.put_library(into, "mega_bronze", repo_root, "metal.bronze.black.inlaid", Vector3.ONE, {"tile": Vector2(2.4, 2.4), "metal": 0.60, "normal": 0.9})
-	KTexWire.put_library(into, "mega_iron", repo_root, "metal.iron.meteoric", Vector3.ONE, {"tile": Vector2(1.8, 1.8), "metal": 0.60, "normal": 1.0})
-	KTexWire.put_library(into, "mega_gold", repo_root, "metal.electrum.tarnished", Vector3.ONE, {"tile": Vector2(1.6, 1.6), "metal": 0.82, "normal": 0.8})
-	KTexWire.put_library(into, "mega_copper", repo_root, "metal.copper.weathered.streaked", Vector3.ONE, {"tile": Vector2(2.6, 2.6), "metal": 0.55, "normal": 0.8})
+	# library: black inlaid bronze, meteoric iron, tarnished electrum, streaked copper), drawn by the stone's shader so they
+	# weather with it; the flat colours above stay only if a set is missing
+	var wear_metal := func(key: String, set_id: String, tile: float, metal: float, normal: float, oxide: Vector3, ox_amt: float) -> void:
+		var dir := repo_root + "/core/materials/library/" + set_id + "/"
+		if not KTexWire.enabled() or not FileAccess.file_exists(dir + "albedo.jpg"):
+			return
+		var cache := {}
+		var m: ShaderMaterial = make_mega.call(Vector3.ONE, 0.0, metal, Vector3(0.18, 0.90, 0.84), 0.0)
+		var alb: Texture2D = KratorKmat._tex(dir + "albedo.jpg", cache)
+		m.resource_name = key
+		m.set_shader_parameter("rock_albedo", alb)
+		m.set_shader_parameter("fresh_tex", alb)
+		m.set_shader_parameter("fresh_tint", Vector3(0.85, 0.85, 0.85))
+		if FileAccess.file_exists(dir + "normal.jpg"):
+			m.set_shader_parameter("rock_normal", KratorKmat._tex(dir + "normal.jpg", cache, "normal"))
+		if FileAccess.file_exists(dir + "roughness.png"):
+			m.set_shader_parameter("rough_tex", KratorKmat._tex(dir + "roughness.png", cache, "data"))
+			m.set_shader_parameter("has_rough", 1.0)
+		m.set_shader_parameter("rock_tile_m", Vector2(tile, tile))
+		m.set_shader_parameter("normal_k", normal * 0.65)
+		m.set_shader_parameter("crack_k", 0.3)
+		m.set_shader_parameter("oxide_col", oxide)
+		m.set_shader_parameter("oxide_amt", ox_amt)
+		into[key] = m
+	wear_metal.call("mega_bronze", "metal.bronze.black.inlaid", 2.4, 0.60, 0.9, Vector3(0.07, 0.22, 0.17), 0.85)
+	wear_metal.call("mega_iron", "metal.iron.meteoric", 1.8, 0.60, 1.0, Vector3(0.15, 0.072, 0.034), 0.68)
+	wear_metal.call("mega_gold", "metal.electrum.tarnished", 1.6, 0.82, 0.8, Vector3(0.10, 0.075, 0.030), 0.6)
+	wear_metal.call("mega_copper", "metal.copper.weathered.streaked", 2.6, 0.55, 0.8, Vector3(0.11, 0.32, 0.25), 0.85)
 
 	var make_slit := func(bcol: Vector3, gcol: Vector3, gstr: float, duty: float, rate: float, flk: float, lunar := 0.0) -> ShaderMaterial:
 		var sm := ShaderMaterial.new()
@@ -367,6 +394,7 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	var cycle := str(rec.get("cycle", "random"))
 	var sc := clampf(float(rec.get("scale", 1.0)), 0.35, 2.2)
 	var revered := bool(rec.get("revered", false))
+	var wear := wear_of(rec, state)
 	var dseed := int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
 	var sil := str(rec.get("sil", rec.get("arch", "")))
 	var dna := design_dna(dseed, sil)
@@ -413,7 +441,7 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 		# In twin/triplet groups, vary partial damage naturally if state == "semi"
 		if state == "semi" and positions.size() >= 2 and midx % 2 == 1:
 			m_state = "intact"
-		_place_member(B, dna, mats, ground, wpos.x, wpos.z, m_yaw, lcant, midx, m_state, glow, cycle, sc, origin)
+		_place_member(B, dna, mats, ground, wpos.x, wpos.z, m_yaw, lcant, midx, m_state, glow, cycle, sc, origin, wear)
 
 	if revered:
 		var cy := float(ground.call(x, z))
@@ -431,10 +459,31 @@ static func build(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	return B.commit(parent, mats, "Megalith_Proc")
 
 
+## how weathered a record is, 0..1: its own "wear", else by state; the keepers of a revered set clean it
+static func wear_of(rec: Dictionary, state: String) -> float:
+	if rec.has("wear"):
+		return clampf(float(rec["wear"]), 0.0, 1.0)
+	var by_state := {"intact": 0.55, "semi": 0.75, "ruined": 0.90, "buried": 0.80}
+	return float(by_state.get(state, 0.55)) * (0.5 if bool(rec.get("revered", false)) else 1.0)
+
+
+## the height of a point of B's current frame over the ground
+static func _height_fn(B: KBuild, ground: Callable, origin: Vector3) -> Callable:
+	var base := B.xf()
+	return func(p: Vector3) -> float:
+		var q := base * p + origin
+		return q.y - float(ground.call(q.x, q.z))
+
+
+static func _emit_all(B: KBuild, solids: Array, wear: float, sc: float, height: Callable) -> void:
+	for s: Dictionary in solids:
+		KSolids.emit(B, s, wear, sc, height)
+
+
 static func _place_member(
 	B: KBuild, dna: Dictionary, mats: Dictionary, ground: Callable,
 	wx: float, wz: float, yaw: float, cant: float, midx: int,
-	state: String, glow: String, cycle: String, sc: float, origin: Vector3
+	state: String, glow: String, cycle: String, sc: float, origin: Vector3, wear: float
 ) -> void:
 	var sm := _stone_mat(mats, dna, glow, state, cycle)
 	var bm := _metal_mat(mats, str(dna["metal_style"]))
@@ -445,17 +494,22 @@ static func _place_member(
 	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, fp.x * 1.35 + 1.5, fp.y * 1.35 + 1.5)
 	var gy := hgt_span.y + 0.05
 	var foot := gy - hgt_span.x + 1.2
+	var height := _height_fn(B, ground, origin)
+	var at := Vector3(wx, gy, wz) - origin
+	var S: KBuild = KSolids.new()
 
 	if state == "buried":
 		# Partially excavated: sink lower ~48-70% below terrain/vault floor + surround with excavation berm & shoring
 		var bury := (0.46 + float((midx * 37 + int(dna["seed"])) % 5) * 0.06) * float(dna["h"]) * sc
 		var r_dir := -1.0 if midx % 2 == 0 else 1.0
 		var lean := 0.06 * r_dir + cant * 0.5
-		B.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, lean), Vector3(wx, gy - bury, wz) - origin))
-		_build_anatomy(B, dna, sm, bm, gm, mats, glow, state, cycle, sc, 0.2, 1.0, false)
-		B.pop()
+		S.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, lean), Vector3(wx, gy - bury, wz) - origin))
+		_build_anatomy(S, dna, sm, bm, gm, mats, glow, state, cycle, sc, 0.2, 1.0, false)
+		S.pop()
+		KSolids.keep_joints(S.solids)
+		_emit_all(B, S.solids, wear, sc, height)
 		# Spoil mound collar & occasional timber excavation prop frame around emergent shaft
-		B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, gy, wz) - origin))
+		B.push(Transform3D(Basis(Vector3.UP, yaw), at))
 		var mound := maxf(fp.x, fp.y) * 0.72
 		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -foot - 0.6, 0.42, mound * 1.20, mound * 0.82, 14, true, false, true)
 		if midx % 3 == 0:
@@ -466,28 +520,237 @@ static func _place_member(
 		B.pop()
 		return
 
-	if state == "ruined":
-		var h_stub := float(dna["h"]) * sc * (0.20 + float(midx % 3) * 0.05)
-		B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, gy, wz) - origin))
-		B.frustum(sm, 0.0, 0.0, -foot, h_stub, w, d, w * 0.8, d * 0.8, true, true, false, bm)
-		# Fallen fractured upper monolith half-buried in the soil
-		var fall_yaw := 0.35 + float(midx) * 1.1
-		B.push(_toppled(B, ground, origin, fall_yaw, 1.32, Vector3(w * 0.6, -0.35, d * 0.4), float(dna["h"]) * sc * 0.54))
-		_build_anatomy(B, dna, sm, bm, gm, mats, "none", "ruined", cycle, sc * 0.72, 0.5, 0.75)
-		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, maxf(w, fp.x) * 0.80, sc, ground, origin)
-		B.pop()
+	# drawn upright about its own foot, then broken and stood where it goes
+	_add_base(S, dna, sm, bm, sc, foot, fp.x, fp.y)
+	var nbase: int = S.solids.size()
+	_build_anatomy(S, dna, sm, bm, gm, mats, glow, state, cycle, sc, foot, 1.0, false)
+	var stand := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, cant), at)
+	if state == "intact":
+		KSolids.keep_joints(S.solids)
+		for s: Dictionary in S.solids:
+			KSolids.emit(B, KSolids.moved(s, stand), wear, sc, height)
 		return
 
-	var h_frac := 1.0 if state == "intact" else 0.68
-	B.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, cant), Vector3(wx, gy, wz) - origin))
-	_build_anatomy(B, dna, sm, bm, gm, mats, glow, state, cycle, sc, foot, h_frac)
-	if state == "semi":
-		B.push(_toppled(B, ground, origin, 0.75, 1.34, Vector3(-w * 0.9, -0.25, d * 0.7), float(dna["h"]) * sc * 0.36))
-		B.frustum(sm, 0.0, 0.0, 0.0, float(dna["h"]) * sc * 0.36, w * 0.55, d * 0.55, w * 0.32, d * 0.32, true, true, false)
-		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, maxf(w, fp.x) * 0.75, sc, ground, origin)
-	B.pop()
+	var full := float(dna["h"]) * sc
+	var seed := KRand.hash_ints(5519, [int(dna["seed"]), midx])
+	var parts := _break(S.solids, nbase, state, seed, sc, full, span_m(dna, sc))
+	var level := float(parts["level"])
+	var side := 1.0 if KRand.unit(KRand.mix32(seed + 7)) < 0.65 else -1.0
+	var flat := Transform3D(Basis(Vector3.UP, yaw), at)
+	var ground_under := func(p: Vector3) -> float: return p.y - float(height.call(p))
+
+	var stump: Array = []
+	for s: Dictionary in parts["stump"]:
+		stump.append(KSolids.moved(s, stand))
+	KSolids.keep_joints(stump)
+	KSolids.settle(stump, ground_under, wear, sc)
+	_emit_all(B, stump, wear, sc, height)
+
+	var heap := {"frame": flat, "ox": 0.0, "oz": side * maxf(fp.y, d) * 0.45,
+		"rx": maxf(fp.x, w) * 0.80 + 1.2 * sc, "rz": maxf(fp.y, d) * 0.70 + (2.6 if state == "ruined" else 1.8) * sc,
+		"h": (1.25 if state == "ruined" else 0.60) * sc, "seed": KRand.mix32(seed + 11)}
+	_heap(B, heap, sm, bm, sc, wear, height, 34 if state == "ruined" else 18)
+
+	# the fallen part, in the shards it broke into
+	var onto := func(p: Vector3) -> float:
+		return p.y - float(height.call(p)) + _heap_y(heap, p)
+	var shards: Array = parts["fallen"]
+	for k in range(shards.size()):
+		var group: Array = shards[k]
+		if group.is_empty():
+			continue
+		var all: Array = []
+		for s: Dictionary in group:
+			all.append_array(KSolids.points(s))
+		var box := KSolids.bounds(all)
+		var c := box.get_center()
+		var hk := KRand.hash_ints(seed, [k + 60])
+		var r := func(i: int) -> float: return KRand.unit(KRand.mix32(hk + i))
+		var to := side * (-1.0 if k == 3 else 1.0)
+		var jog := float(r.call(2)) - 0.5
+		var tip := Basis(Vector3.RIGHT, to * (PI * 0.5 + jog * 0.3))   # on its face
+		if box.size.y <= minf(box.size.x, box.size.z):
+			tip = Basis(Vector3.RIGHT, jog * 0.5)   # a slab or disc stays flat
+		elif box.size.x < minf(box.size.y, box.size.z):
+			tip = Basis(Vector3.BACK, (PI * 0.5 + jog * 0.3) * (1.0 if c.x < 0.0 else -1.0))
+		var turn := Basis(Vector3.UP, (float(r.call(1)) - 0.5) * 1.1) * tip * Basis(Vector3.BACK, (float(r.call(3)) - 0.5) * 0.3)
+		var lay := Vector3(c.x * 1.7 + (float(r.call(4)) - 0.5) * w * 1.6, 0.0,
+			to * (maxf(fp.y, d) * 0.5 + 2.4 * sc + maxf(c.y - level, 0.0) * 0.8 + float(r.call(5)) * 2.4 * sc))
+		var t := flat * Transform3D(turn, lay) * Transform3D(Basis.IDENTITY, -c)
+		var laid: Array = []
+		for s: Dictionary in group:
+			laid.append(KSolids.moved(s, t))
+		KSolids.keep_joints(laid)
+		KSolids.settle(laid, onto, wear, sc, 0.22 * sc, true)
+		_emit_all(B, laid, wear, sc, height)
+
+
+## breaks the anatomy (solids after the base) along a jagged line: {"level": its mean height, "stump": [solid], "fallen":
+## [[solid] x 4 shard groups]}. The line is drawn column by column across the width, each column's face tilted its own way
+static func _break(solids: Array, nbase: int, state: String, seed: int, sc: float, full: float, span_w: float) -> Dictionary:
+	var r := func(i: int) -> float: return KRand.unit(KRand.mix32(seed + i))
+	var level := full * ((0.22 + 0.12 * float(r.call(1))) if state == "ruined" else (0.56 + 0.14 * float(r.call(1))))
+	var col := clampf(span_w / 5.0, 0.9 * sc, 2.4 * sc)
+	var lean := (float(r.call(2)) - 0.5) * 0.9
+	var reach := absf(lean) * span_w * 0.6 + level * 0.22 + col * 0.6
+	var stump: Array = solids.slice(0, nbase)
+	var upper: Array = []
+	for i in range(nbase, solids.size()):
+		var s: Dictionary = solids[i]
+		var bx := KSolids.bounds(KSolids.points(s))
+		if bx.end.y <= level - reach:
+			stump.append(s)
+			continue
+		if bx.position.y >= level + reach:
+			upper.append(s)
+			continue
+		var c0 := int(floor(bx.position.x / col))
+		var c1 := int(floor((bx.end.x - 0.001) / col))
+		for c in range(c0, c1 + 1):
+			var part := s
+			if c > c0:
+				part = KSolids.clip(part, Vector3.LEFT, -float(c) * col)
+			if not part.is_empty() and c < c1:
+				part = KSolids.clip(part, Vector3.RIGHT, float(c + 1) * col)
+			if part.is_empty():
+				continue
+			var h := KRand.hash_ints(seed, [c + 40])
+			var xm := (float(c) + 0.5) * col
+			var y := level * (0.82 + 0.36 * KRand.unit(h)) + lean * xm
+			var n := Vector3((KRand.unit(KRand.mix32(h + 1)) - 0.5) * 1.1, 1.0, (KRand.unit(KRand.mix32(h + 2)) - 0.5) * 1.1).normalized()
+			var at := n.dot(Vector3(xm, y, 0.0))
+			var low := KSolids.clip(part, n, at)
+			var high := KSolids.clip(part, -n, -at)
+			if not low.is_empty():
+				stump.append(low)
+			if not high.is_empty():
+				upper.append(high)
+
+	var split := Vector2((float(r.call(3)) - 0.5) * span_w * 0.3, level + (full - level) * (0.42 + 0.2 * float(r.call(4))))
+	var nx := Vector3(1.0, (float(r.call(5)) - 0.5) * 0.8, 0.0).normalized()
+	var ny := Vector3((float(r.call(6)) - 0.5) * 0.8, 1.0, 0.0).normalized()
+	var dx := nx.dot(Vector3(split.x, split.y, 0.0))
+	var dy := ny.dot(Vector3(split.x, split.y, 0.0))
+	var fallen: Array = [[], [], [], []]
+	for s: Dictionary in upper:
+		if str(s["key"]).begins_with("mega_slit"):
+			continue   # the light dies in what has fallen
+		for a in range(2):
+			var half := KSolids.clip(s, nx if a == 0 else -nx, dx if a == 0 else -dx)
+			if half.is_empty():
+				continue
+			for b in range(2):
+				var piece := KSolids.clip(half, ny if b == 0 else -ny, dy if b == 0 else -dy)
+				if not piece.is_empty():
+					(fallen[b * 2 + a] as Array).append(piece)
+	return {"level": level, "stump": stump, "fallen": fallen}
+
+
+const HEAP_SIDES := 11
+
+
+## the rubble heap's surface over the ground at a point of the current frame, m (0 off it). A dome of HEAP_SIDES flat sides
+## (the shape of core/terrain's KRUBBLE heap, a talus mound): a shoulder at 0.6 of the footprint, 0.68 of the crest high
+static func _heap_y(heap: Dictionary, p: Vector3) -> float:
+	var local: Vector3 = (heap["frame"] as Transform3D).affine_inverse() * p
+	var u := (local.x - float(heap["ox"])) / float(heap["rx"])
+	var v := (local.z - float(heap["oz"])) / float(heap["rz"])
+	var step := TAU / float(HEAP_SIDES)
+	var a := fposmod(atan2(v, u), TAU)
+	var t := sqrt(u * u + v * v) * cos(a - (floorf(a / step) + 0.5) * step) / cos(step * 0.5)
+	if t >= 1.0:
+		return 0.0
+	return float(heap["h"]) * (lerpf(1.0, 0.68, t / 0.6) if t < 0.6 else lerpf(0.68, 0.0, (t - 0.6) / 0.4))
+
+
+## a point of the heap at fraction q of its footprint, angle a, lift m over the ground
+static func _heap_at(heap: Dictionary, q: float, a: float, lift: float, height: Callable) -> Vector3:
+	var p: Vector3 = (heap["frame"] as Transform3D) * Vector3(float(heap["ox"]) + cos(a) * q * float(heap["rx"]), 0.0,
+		float(heap["oz"]) + sin(a) * q * float(heap["rz"]))
+	p.y += lift - float(height.call(p))
+	return p
+
+
+## a heap of broken stone at the foot: a lumpy bed and a cover of broken pieces, the odd one still carrying metal
+static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float, wear: float, height: Callable, count: int) -> void:
+	var frame: Transform3D = heap["frame"]
+	var seed := int(heap["seed"])
+	var segs := HEAP_SIDES * 2
+	var qs := [0.0, 0.3, 0.6, 0.8, 1.0]
+	# the drawn bed: the dome's surface with lumps standing proud of it, never under it
+	var spot := func(ri: int, sj: int) -> Vector3:
+		var a := TAU * float(sj % segs) / float(segs)
+		var q: float = qs[ri]
+		var p := _heap_at(heap, q, a, 0.0, height)
+		var lift := _heap_y(heap, p)
+		if ri == qs.size() - 1:
+			lift = -0.12
+		elif ri > 0:
+			lift += KRand.unit(KRand.hash_ints(seed, [ri, sj % segs])) * 0.22 * float(heap["h"])
+		p.y += lift
+		return p
+	var tris: Array = []
+	var put := func(a: Vector3, b: Vector3, c: Vector3) -> void:
+		var n := (b - a).cross(c - a).normalized()
+		if n.y < 0.0:
+			n = -n
+		var y := wear + 2.0
+		tris.append([a, b, c, n, n, n, Vector2(height.call(a), y), Vector2(height.call(b), y), Vector2(height.call(c), y)])
+	for ri in range(qs.size() - 1):
+		for sj in range(segs):
+			var a: Vector3 = spot.call(ri, sj)
+			var b: Vector3 = spot.call(ri, sj + 1)
+			var c: Vector3 = spot.call(ri + 1, sj + 1)
+			var d: Vector3 = spot.call(ri + 1, sj)
+			if ri > 0:
+				put.call(a, b, c)
+			put.call(a, c, d)
+	# what the collider and the check see: the dome itself
+	var apex := _heap_at(heap, 0.0, 0.0, float(heap["h"]), height)
+	var foot: Array = []
+	var knee: Array = []
+	for k in range(HEAP_SIDES):
+		var a := TAU * float(k) / float(HEAP_SIDES)
+		foot.append(_heap_at(heap, 1.0, a, -0.02, height))
+		knee.append(_heap_at(heap, 0.6, a, 0.68 * float(heap["h"]), height))
+	var faces: Array = [KSolids.face(foot)]
+	for k in range(HEAP_SIDES):
+		var j := (k + 1) % HEAP_SIDES
+		faces.append(KSolids.face([foot[k], foot[j], knee[j], knee[k]]))
+		faces.append(KSolids.face([knee[k], knee[j], apex]))
+	var core := {"key": sm, "collide": true, "f": faces}
+	B.hull(sm, tris, PackedVector3Array(KSolids.points(core)), true, KSolids.sat(core))
+
+	var onto := func(p: Vector3) -> float:
+		return p.y - float(height.call(p)) + _heap_y(heap, p)
+	for i in range(count):
+		var h := KRand.hash_ints(seed, [i + 91])
+		var r := func(k: int) -> float: return KRand.unit(KRand.mix32(h + k))
+		var a := TAU * float(r.call(1))
+		var q := sqrt(float(r.call(2))) * 1.12
+		var big := pow(float(r.call(3)), 2.5)
+		var size := Vector3(0.45 + 1.7 * big, 0.0, 0.0) * sc
+		size.y = size.x * (0.38 + 0.32 * float(r.call(4)))
+		size.z = size.x * (0.52 + 0.45 * float(r.call(5)))
+		var corners: Array = []
+		var n := 0
+		for y: float in [-0.5, 0.5]:
+			for xz: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+				var j := Vector3(float(r.call(10 + n)), float(r.call(20 + n)), float(r.call(30 + n))) - Vector3(0.5, 0.5, 0.5)
+				corners.append(Vector3(xz.x * size.x, y * size.y, xz.y * size.z) + j * size * 0.42)
+				n += 1
+		var chunk := KSolids.hexa(bm if i % 9 == 4 else sm, corners, size.x > 0.9 * sc)
+		for f in range(1, (chunk["f"] as Array).size()):
+			chunk["f"][f]["fr"] = true   # face 0 keeps the old surface; the rest broke
+		var p := frame * Vector3(float(heap["ox"]) + cos(a) * q * float(heap["rx"]), 0.0, float(heap["oz"]) + sin(a) * q * float(heap["rz"]))
+		p.y -= float(height.call(p))
+		var turn := Basis(Vector3.UP, TAU * float(r.call(6))) * Basis(Vector3.RIGHT, (float(r.call(7)) - 0.5) * 0.9) \
+				* Basis(Vector3.BACK, (float(r.call(8)) - 0.5) * 0.9)
+		if float(r.call(9)) < 0.5:
+			turn = turn * Basis(Vector3.RIGHT, PI)
+		var lie: Array = [KSolids.moved(chunk, Transform3D(turn, p))]
+		KSolids.settle(lie, onto, wear * 0.5, sc, size.y * 0.35, true)
+		KSolids.emit(B, lie[0], wear * 0.5, sc, height)
 
 
 ## Dispatches one of the 8 compositional procedural sculptural families plus modular appendages.
@@ -878,46 +1141,20 @@ static func draw_eye_stone(rec: Dictionary, mats: Dictionary, ground: Callable, 
 	var span := KBuild.ground_span(ground, x, z, yaw, w * 1.1, d * 1.1)
 	var gy := span.y + 0.04
 	var foot := gy - span.x + 0.8
-	B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(x, gy, z) - origin))
-	B.frustum(sm, 0.0, 0.0, -foot, ht + foot, w, d, w * 0.72, d * 0.68, true, true, false, bm)
+	var S: KBuild = KSolids.new()
+	S.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(x, gy, z) - origin))
+	S.frustum(sm, 0.0, 0.0, -foot, ht + foot, w, d, w * 0.72, d * 0.68, true, true, false, bm)
 	# Concentric eye-boss framing + glowing pupil slit
-	B.box(bm, Vector3(0.0, ht * 0.68, 0.0), Vector3(w * 0.78, w * 0.44, d * 0.78), 0.0, false)
-	B.box(gm, Vector3(0.0, ht * 0.68, d * 0.36), Vector3(w * 0.42, w * 0.24, 0.14 * sc), 0.0, false)
+	S.box(bm, Vector3(0.0, ht * 0.68, 0.0), Vector3(w * 0.78, w * 0.44, d * 0.78), 0.0, false)
+	S.box(gm, Vector3(0.0, ht * 0.68, d * 0.36), Vector3(w * 0.42, w * 0.24, 0.14 * sc), 0.0, false)
 	if glow != "none":
 		var sk := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
 		if mats.has(sk):
-			B.box(sk, Vector3(0.0, ht * 0.68, d * 0.39), Vector3(0.16 * sc, w * 0.18, 0.12 * sc), 0.0, false)
+			S.box(sk, Vector3(0.0, ht * 0.68, d * 0.39), Vector3(0.16 * sc, w * 0.18, 0.12 * sc), 0.0, false)
 	# Offering lip for wool ribbons
-	B.box(sm, Vector3(0.0, ht * 0.42, d * 0.36), Vector3(w * 0.72, 0.22 * sc, 0.34 * sc), 0.0, false)
-	B.pop()
-
-
-## how far the ground under a point of the current frame lies from where the flat-ground layout assumes it
-static func _drop(B: KBuild, ground: Callable, origin: Vector3, at: Vector3) -> float:
-	var wp := B.xf() * Vector3(at.x, 0.0, at.z) + origin
-	return float(ground.call(wp.x, wp.z)) + 0.05 - wp.y
-
-
-## the frame of a toppled shaft of length len: yawed, laid over by roll, set on the ground and tipped with its slope
-static func _toppled(B: KBuild, ground: Callable, origin: Vector3, yaw: float, roll: float, at: Vector3, length: float) -> Transform3D:
-	var y0 := _drop(B, ground, origin, at)
-	var y1 := _drop(B, ground, origin, at + Basis(Vector3.UP, yaw) * Vector3(-length, 0.0, 0.0))
-	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll - atan2(y1 - y0, length)), at + Vector3(0.0, y0, 0.0))
-
-
-static func _fallen_blocks(B: KBuild, sm: String, bm: String, seed: int, count: int, rad: float, sc: float,
-		ground: Callable, origin: Vector3) -> void:
-	for k in range(count):
-		var hk := KRand.hash_ints(seed, [k + 91])
-		var a := float(k) * (TAU / maxf(1.0, float(count))) + KRand.unit(hk) * 0.5
-		var r := rad + KRand.unit(KRand.mix32(hk + 1)) * 2.5 * sc
-		var sz := (1.0 + KRand.unit(KRand.mix32(hk + 2)) * 1.3) * sc
-		var yaw2 := KRand.unit(KRand.mix32(hk + 3)) * TAU
-		B.push(Transform3D(Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, 0.35), Vector3(cos(a) * r, -0.18 + _drop(B, ground, origin, Vector3(cos(a) * r, 0.0, sin(a) * r)), sin(a) * r)))
-		B.box(sm, Vector3(0.0, sz * 0.35, 0.0), Vector3(sz * 1.4, sz * 0.8, sz), 0.0, true)
-		if k % 2 == 0:
-			B.box(bm, Vector3(0.0, sz * 0.76, 0.0), Vector3(sz * 0.9, 0.25 * sc, sz * 0.9), 0.0, false)
-		B.pop()
+	S.box(sm, Vector3(0.0, ht * 0.42, d * 0.36), Vector3(w * 0.72, 0.22 * sc, 0.34 * sc), 0.0, false)
+	KSolids.keep_joints(S.solids)
+	_emit_all(B, S.solids, float(rec.get("wear", 0.65)), sc, _height_fn(B, ground, origin))
 
 
 # Hill Talei keeper precinct around revered capital Megalith sets (works for solo, twins, triplets, or rare circle)

@@ -2,8 +2,8 @@
 
 The generator is [kmegalith.gd](kmegalith.gd), with [kmegalith.gdshader](kmegalith.gdshader) (stone and inlay) and
 [kmegalith_slit.gdshader](kmegalith_slit.gdshader) (the glowing cleft). Its faults are fixed, it has new metals and two
-carved stones, and the 21 kinds have bolder shapes (all below). The sheets are in [look/sheets](look/sheets); say "more
-like #12, less like #31".
+carved stones, the 21 kinds have bolder shapes, and they now weather and break (all below). The sheets are in
+[look/sheets](look/sheets); say "more like #12, less like #31".
 
 ## Parameters
 
@@ -18,7 +18,8 @@ like #12, less like #31".
 | `state` | `intact`, `semi`, `ruined`, `buried` |
 | `glow` | `none`, `cyan`, `amber` |
 | `cycle` | `random`, `lunar` (brightness follows a moon's lit fraction) |
-| `revered` | adds the keeper precinct (not on the sheet) |
+| `revered` | adds the keeper precinct (not on the sheet); the keepers also halve the wear |
+| `wear` | 0 (new) to 1. Left out: intact 0.55, semi 0.75, buried 0.8, ruined 0.9; Eye-Stones 0.65 |
 | `tint` | the relief stone's colour: `bone`, `slate`, `oxblood`, `jade`. Left out, the seed picks one that stands off the metal |
 
 **Rolled by the seed** (cannot be set in the record): height 13 to 23 m, width 3.2 to 6.2 m, depth 2.0 to 4.4 m, each
@@ -46,6 +47,9 @@ drawn as a plinth. Cell captions list the seed's switches, whether or not the ki
 | 132-135 | `9` | relief stone x bronze, copper, iron; close to |
 | 136-139 | `9` | relief tinted bone, slate, oxblood, jade |
 | 140-160 | `12-outlines` | every kind in black, seed 3779, one camera, in the order below |
+| 161-181 | `13-ruined` | every kind ruined, seed 3779 ([before](look/sheets/13-ruined-before.jpg)) |
+| 182-202 | `14-semi` | every kind semi-ruined ([before](look/sheets/14-semi-before.jpg)) |
+| 203-214 | `15-wear` | close to, wear 0, 0.55 and 1 ([before](look/sheets/15-wear-before.jpg)) |
 
 [12-outlines-before](look/sheets/12-outlines-before.jpg) is the same 21 cells with the old shapes.
 
@@ -57,6 +61,21 @@ reliquary_lantern 55, labyrinth_cubes 58, kerf_grid 61.
 **How the sheet differs from the game.** The ground, light and sky are the harness's own, with no bloom. The red figure
 is 1.8 m. Only the generator's materials are loaded, so the buried state's spoil mound and props (#72, #76) wear
 megalith material instead of the Hill Talei drystone and timber. On 89-108 the pulsing is switched off so the glow shows.
+
+## Weathering and ruin (2026-12-07)
+
+**Weathering**, all scaled by `wear`: edges rounded and corners knocked off (joints stay sharp); bleached and dark
+patches; rain streaks; crusts of grey-green and ochre lichen; damp earth and growth up from the ground; soil and moss on
+shelves; jagged cracks; pitting. The spiral inlay wears away in stretches. The metals now use the same shader, so bronze
+and copper go green, iron rusts and the electrum tarnishes. Wear 0 is close to the old, new-built look.
+
+**Ruin.** The megalith itself is cut along a jagged line, column by column across its width: semi at about 0.6 of its
+height, ruined at about 0.3. What stands keeps the kind's shape. What fell lies in broken shards round a heap of rubble
+(the shape of `core/terrain`'s `KRUBBLE` heap, drawn here in GDScript), and the breaks show pale raw stone. The glow
+dies in what has fallen.
+
+The code is [kmega_solids.gd](kmega_solids.gd) (wear, cutting, seating) and the shader. Building one takes about 30 ms
+intact and 100 ms broken in GDScript, which is paid once when a world loads.
 
 ## Shapes (2026-12-07)
 
@@ -112,33 +131,31 @@ kind, seed, state, formation and Eye-Stone:
 godot --headless --path godot --script res://tests/megalith_connected_test.gd
 ```
 
-Before the first fixes 917 of 1,260 intact megaliths failed; with the new shapes none of 3,792 cases does. Nothing is
+Before the first fixes 917 of 1,260 intact megaliths failed; with the wear and breaking none of 3,792 cases does. Nothing is
 excluded from generation, since nothing fails.
 
 ### Judgement calls
 
-- **Outlines.** The kinds now read apart, in ruin and at night too. The weakest: `winged_totem` still looks something
-  like a leafless tree, and `spomenik_fin` and `tuning_fork` are the closest pair.
-- **Repetition.** One spiral-and-grid inlay, at one size, on every face of every stone, base and fallen block. It reads
-  as printed wallpaper and is the strongest thing on the sheet (#85-88).
-- **Surface.** The rock texture barely shows. No chips, cracks, rounded edges, streaks or growth on the sides, so
-  nothing looks ancient. Every part is a crisp box.
-- **Body stone.** Dark and cast look the same (#116-119 against #124-127) and pale is only slightly
-  lighter; the glyph and relief stones (#128-139) stand apart.
-- **New surfaces.** The black bronze's channels barely read and look a little like brickwork; the electrum is a bit
-  mottled. The glyph carving is crisp close to (#131) but very pale and busy at a distance, and smears slightly on round
-  shafts. The relief reads well close to (#135); at a distance its grooves fade and the tint is what shows (#132-139).
-- **Trim.** The plate is the same flat block wherever it goes, and looks added on.
-- **Ground.** Nothing floats. On a slope the footing becomes a tall block the full drop high, bigger now under the wide
-  kinds (#81-83).
-- **Ruin.** The stump left standing is still a plain box (#71, #75), though the fallen part keeps the kind's shape.
+- **Outlines.** The kinds read apart standing and semi-ruined. The weakest: `winged_totem` still looks something like a
+  leafless tree, and `spomenik_fin` and `tuning_fork` are the closest pair.
+- **Ruined.** Slender and open kinds still read (crown_halo, circuit_spire, tuning_fork, organ_pipes); the wide solid
+  ones (louvred, kerf_grid, labyrinth, poem_stack) end as much the same pile of blocks. `reliquary_lantern`'s fallen
+  roof is one big slab on its edge (#179).
+- **Heap.** It reads as a low mound with some blocks; its own bed is smooth between them.
+- **Repetition.** The inlay is broken up where it has worn, but it is still one pattern at one size (#85-88).
+- **Up close.** Edges are rounded but faces are flat: no spalled patches or bites out of the middle of a face.
+- **Body stone.** Dark and cast look the same (#116-119 against #124-127) and pale is only slightly lighter; the glyph
+  and relief stones (#128-139) stand apart.
+- **New surfaces.** The black bronze's channels barely read; the electrum is a bit mottled. The glyph carving is crisp
+  close to (#131) but pale and busy at a distance, and smears slightly on round shafts.
+- **Ground.** Nothing floats. On a slope the footing becomes a tall block the full drop high (#81-83).
 - **Scale.** Scale only magnifies: no steps, openings or detail that make a 30 m stone read bigger than a 5 m one.
 - **Night.** The stones go nearly black and only the cleft and spirals show. Lunar at 0.1 is close to off (#109).
 
 ## Directions left
 
-- **Surface:** quieter, varied inlay; real stone, wear and growth.
-- **Ruin and footing:** stumps that keep their kind's shape; footings that step down a slope.
+- **Inlay:** several patterns and sizes, so the surface stops repeating.
+- **Footing and scale:** footings that step down a slope; detail that makes the big ones read big.
 
 ## Metals (replaced 2026-12-07)
 

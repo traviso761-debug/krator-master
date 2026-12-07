@@ -106,6 +106,14 @@ func _plan() -> void:
 	# J: black outlines, one seed and one camera, to judge the shapes apart
 	for sil: String in KMega.SILHOUETTES:
 		_cell("outline", sil, {"sil": sil, "design_seed": 3779}, {"outline": true, "frame": "outline"})
+	# K, L: every kind broken: ruined, then semi
+	for st: String in ["ruined", "semi"]:
+		for sil: String in KMega.SILHOUETTES:
+			_cell(st, "%s %s" % [sil, st], {"sil": sil, "design_seed": 3779, "state": st})
+	# M: weathering, close to: the record's "wear" at none, the intact default and full
+	for pair: Array in [["kerf_grid", 11], ["gouged_chevron", 204], ["organ_pipes", 3779], ["cast_pillar", 11]]:
+		for wr: float in [0.0, 0.55, 1.0]:
+			_cell("wear", "%s wear %.2f" % [pair[0], wr], {"sil": pair[0], "design_seed": pair[1], "wear": wr}, {"near": true})
 
 
 func _initialize() -> void:

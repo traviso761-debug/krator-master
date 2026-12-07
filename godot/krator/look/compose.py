@@ -6,6 +6,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = sys.argv[1]
+SUFFIX = sys.argv[2] if len(sys.argv) > 2 else ''
 SHEETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sheets')
 CW, CH, BAR = 400, 520, 58
 
@@ -21,6 +22,9 @@ PLAN = [
     ('8-cycle-night', 'Night: lunar phase, and the shipped flicker cycle', 'cycle', 0, 99, 4),
     ('9-material', 'Body stone x metal (rows); carved and relief bodies take no gold; last row: relief tints', 'material', 0, 99, 4),
     ('12-outlines', 'Outlines: every kind, design seed 3779, one camera', 'outline', 0, 99, 7),
+    ('13-ruined', 'Ruined: every kind, design seed 3779', 'ruined', 0, 99, 7),
+    ('14-semi', 'Semi-ruined: every kind, design seed 3779', 'semi', 0, 99, 7),
+    ('15-wear', 'Weathering, close to: wear 0, 0.55 (intact default), 1', 'wear', 0, 99, 6),
 ]
 
 
@@ -64,7 +68,7 @@ def main():
             draw.text((x + 6, y + CH + 2), '#%d  %s' % (c['n'], c['title']), font=font(19), fill=(255, 214, 120))
             draw.text((x + 6, y + CH + 24), a, font=font(13), fill=(205, 205, 205))
             draw.text((x + 6, y + CH + 40), b, font=font(13), fill=(170, 170, 170))
-        sheet.save(os.path.join(SHEETS, name + '.jpg'), quality=84)
+        sheet.save(os.path.join(SHEETS, name + SUFFIX + '.jpg'), quality=84)
         print(name, sheet.size)
 
 
