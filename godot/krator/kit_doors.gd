@@ -456,6 +456,10 @@ static func _pose_entry(entry: Dictionary) -> void:
 			bsh.size = Vector3(maxf(0.06, sz.x * s.x), maxf(0.06, sz.y * s.y), maxf(0.11, sz.z * s.z))
 		if dkind in ["iris", "lift"] and op > 0.65 and (s.x < 0.25 or s.y < 0.25):
 			cs.disabled = true
+		elif bool(entry.get("pass_open", false)) and op > 0.5:
+			# a leaf that stands open against its jamb is no obstacle (a village house's room, krator/hamlet_rooms.gd: its
+			# leaf swung into the passage would stop the walk the room's placer laid from the door)
+			cs.disabled = true
 		else:
 			cs.disabled = false
 

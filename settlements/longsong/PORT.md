@@ -34,6 +34,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/84-ls-ground.js` | 8.5 | [draw] | 6 | 1 | 0 | 0 | 0 | 1 | 6 | 0 | 0 | 0 | 0 |  |
 | `src/85-ls-farms.js` | 38.0 | [draw] | 24 | 2 | 0 | 0 | 0 | 37 | 12 | 3 | 0 | 0 | 0 | draws LS.FARMS: the fields' ground, the crop cards' atlas, walls, mills, herds; registers each group first |
 | `src/85h-ls-hamlets.js` | 14.2 | [draw] | 16 | 0 | 0 | 0 | 1 | 11 | 0 | 2 | 0 | 0 | 0 |  |
+| `src/85i-ls-hamlet-rooms.js` | 6.9 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | draws core/hamlet/rooms (KHROOMS) for 85h's houses: liner through ARCH, furniture through KratorFurniture, the walk on core/walk |
 | `src/86-ls-far.js` | 2.0 | [draw] | 3 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the far land: one ring mesh from WORLD.H (the scale model) |
 | `src/87-ls-interiors.js` | 20.6 | [draw] | 8 | 0 | 0 | 0 | 2 | 10 | 0 | 0 | 0 | 0 | 0 | draws a floor at a time (the cutaway’s storey, the floor the eye stands on): room shells and the pieces in one catalog batch |
 | `src/88-host-build.js` | 2.4 | [web] | 3 | 0 | 0 | 0 | 2 | 1 | 0 | 2 | 0 | 0 | 0 | the build order; the probe's samples of the merged meshes |

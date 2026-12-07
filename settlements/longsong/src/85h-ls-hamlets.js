@@ -10,7 +10,9 @@
 // chorten in the square's middle. The kit's pending keys (core/hamlet's `xanadu` row: the pens, the corral, the dairy) are this
 // page's: the pens and the corral drystone rings, the dairy a whitewashed house. The walker
 // cannot walk through the buildings (core/walk blocks), and the flora roots off the plots and lanes (BIO's obstacles).
-const LSHAMLETS=(function(){const O={villages:[],buildings:0,people:0,errors:[],protos:0,meshes:0,tris:0,pending:0,bound:0,glows:[],rotors:0};
+// A house with a room (core/hamlet/rooms: the houses, the trades, the temple) stands with its floor over the highest ground
+// as drawn under its room, its footing as deep as it then falls; 85i furnishes it, walls it for the walker and lays its flight.
+const LSHAMLETS=(function(){const O={villages:[],buildings:0,people:0,errors:[],protos:0,meshes:0,tris:0,pending:0,bound:0,glows:[],rotors:0,rooms:[]};
  if(!LS.HAMLETS||typeof KHAMLET==='undefined'||typeof XAK==='undefined'||typeof isleFlatten==='undefined')return O;
  const KD=XAK.dims(),dims=k=>{const d=KD[k];return d?{w:d.w,d:d.d,h:d.h}:null;};
  try{const b=XAK.bind(typeof KMAT!=='undefined'?KMAT:null);O.bound=b?Object.keys(b).filter(k=>b[k]).length:0;}catch(e){O.errors.push('the kit\'s library maps: '+e.message);}
@@ -80,24 +82,29 @@ const LSHAMLETS=(function(){const O={villages:[],buildings:0,people:0,errors:[],
   const copies=[],steps=[];
   v.records.forEach(r=>{const K=KD[r.key],kit=!!K&&!r.pending,fw=kit?K.fw:r.w,fd=kit?K.fd:r.d;
    const hs=pts(r,fw,fd).map(([x,z])=>terrainH(x,z)),top=Math.max.apply(null,hs),low=Math.min.apply(null,hs);
-   const y=kit?top:low,nm=(kit?K.name:(KHAMLET.CULTURES.xanadu.pending[r.key]||{}).what||r.key)+' ('+spec.name.split(',')[0]+')';
+   // A HOUSE WITH A ROOM (core/hamlet/rooms, KHROOMS; 85i furnishes it): its floor over the highest ground AS DRAWN under the
+   // room and its door (KHROOMS.seat), so the ground never comes up through the floor; 85i draws its walls, furniture and flight
+   const hasRoom=kit&&typeof KHROOMS!=='undefined'&&!!KHROOMS.room(r.key);
+   const seat=hasRoom?KHROOMS.seat({id:r.id,key:r.key,x:r.x,y:top,z:r.z,ry:r.ry},(x,z)=>Math.max(GROUND.drawnH(x,z),terrainH(x,z))):null;
+   const y=kit?(seat?seat.y:top):low,nm=(kit?K.name:(KHAMLET.CULTURES.xanadu.pending[r.key]||{}).what||r.key)+' ('+spec.name.split(',')[0]+')';
    REGISTER({name:nm,cls:'building',kind:r.key,key:'longsong_'+r.id,x:r.x,z:r.z,y:low-.5,r:Math.max(r.w,r.d)/2+.6,   // (its doorstep or gate sill with it)
     h:r.h+(top-low)+1,
     tags:{culture:'xanadu',kit:kit?'xanadu':'longsong',types:kit?K.types:[r.role==='house'?'dwelling-single':'farm']},note:'core/hamlet ('+spec.id+')'+(kit?'':': the kit has no '+r.key+' yet')});
    O.buildings++;OBSTACLES.push({x:r.x,z:r.z,r:Math.hypot(r.w,r.d)/2+1.5});   // the flora (planted after) keeps off the plot
-   if(kit){const nv=Math.max(1,Math.min(3,K.variants|0)),vv=hash(r.id)%nv,drop=Math.max(1,Math.ceil(top-low+.4));
+   if(kit){const nv=Math.max(1,Math.min(3,K.variants|0)),vv=hash(r.id)%nv,drop=Math.max(1,Math.ceil(y-low+.4));
     const parts=proto(r.key,vv,drop);if(parts){const m=new THREE.Matrix4().compose(new THREE.Vector3(r.x,y,r.z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),r.ry),new THREE.Vector3(1,1,1));
      copies.push({parts,m});V.kit++;
      // its doorstep: a stone at the house's front (the kit's fw x fd), at its floor (the pens' and the corral's: the sill
      // of their gate); a house's lamp at its door after dusk (89x lights it on core/atmos's glow layer); a windmill's rotors
-     const c=Math.cos(r.ry),sn=Math.sin(r.ry);steps.push([r.x+sn*(fd/2+.35),y-.16,r.z+c*(fd/2+.35),r.ry]);
+     const c=Math.cos(r.ry),sn=Math.sin(r.ry);if(hasRoom)O.rooms.push({lot:{id:r.id,key:r.key,x:r.x,y,z:r.z,ry:r.ry},low,doorGround:seat.doorGround,village:spec.id});
+     else steps.push([r.x+sn*(fd/2+.35),y-.16,r.z+c*(fd/2+.35),r.ry]);
      if(r.role==='house'||/dwelling/.test((K.types||[]).join(' ')))O.glows.push([r.x+sn*(fd/2+.5),y+1.6,r.z+c*(fd/2+.5)]);
      if(XAK.rotors)XAK.rotors(r.key,vv).forEach(R=>{ROT.push({x:r.x+R.x*c+R.z*sn,y:y+R.y,z:r.z-R.x*sn+R.z*c,R});});}}
    else{O.pending++;V.pending++;
     if(r.key==='xa_pens'||r.key==='xa_corral')ring(r,r.key==='xa_corral'?1.3:1.5);
     else house(r,low,{curtain:0x4a3a2a});}
    // the walker goes round them (the house's footprint, turned)
-   if(r.key!=='xa_pens'&&r.key!=='xa_corral'){const c=Math.abs(Math.cos(r.ry)),s=Math.abs(Math.sin(r.ry)),hx=(fw*c+fd*s)/2,hz=(fw*s+fd*c)/2;KWALK.block([r.x-hx,r.x+hx,r.z-hz,r.z+hz,low-1,y+r.h],'house');}});
+   if(r.key!=='xa_pens'&&r.key!=='xa_corral'&&!hasRoom){const c=Math.abs(Math.cos(r.ry)),s=Math.abs(Math.sin(r.ry)),hx=(fw*c+fd*s)/2,hz=(fw*s+fd*c)/2;KWALK.block([r.x-hx,r.x+hx,r.z-hz,r.z+hz,low-1,y+r.h],'house');}});
   if(copies.length)merge(copies,spec.id);
   // the doorsteps, one instanced set a village (each building's own: what the probe and the inspector find it by)
   if(steps.length){const im=new THREE.InstancedMesh(STEP_G,STEP_M,steps.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1);

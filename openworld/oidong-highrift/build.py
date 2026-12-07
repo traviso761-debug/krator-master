@@ -62,6 +62,7 @@ XA = os.path.join(ROOT, 'kits', 'xanadu')
 XA_FAMS = ('cloth', 'clothR', 'corrugate', 'plaster', 'stone', 'tarp', 'thatch', 'white', 'wood', 'woodV', 'xBandC', 'xEarth', 'xMosC',
            'xMosD', 'xPenbey', 'xRubble', 'xSun', 'xTiles', 'xValance', 'xWash')
 LDF = lambda *fs: [('ld', f) for f in fs]
+FURN_CULTURES = ['xanadu', 'eastabyss', 'generic', 'generic-goods']   # settlements/longsong's: every piece a Xanadu house's room takes
 CORE_BIOME = ['10-core-head.js', '20-core-kit.js', '30-core-foliage.js', '30s-core-season-flush.js', '31b-core-leafset.js', '31j-core-joint.js',
               '32-core-variants.js', '33-core-fungoid.js', '34-core-impostor.js', '35-core-anim.js', '36-core-walker.js', '38-core-fire.js',
               '39-core-lean.js']
@@ -111,7 +112,11 @@ ORDER = (
        ('core/hamlet', '20-hamlet-cultures.js'), ('core/hamlet', '30-hamlet-village.js'),
        ('ld', '48s-world-sites.js'), ('src', '48-world-site.js'), ('src', '49-world-highrift.js')]
     + LDF('80-world-sky.js', '81-world-terrain.js', '83-world-water.js') + [('src', '83c-world-cataract.js')] + LDF('83w-world-seas.js', '83s-world-streams.js', '84-world-nursery.js',
-          '85-world-flora.js', '86-world-floor.js', '87-world-places.js', '88-world-towns.js', '88s-world-sites.js', '88b-world-bridges.js', '88l-world-landforms.js')
+          '85-world-flora.js', '86-world-floor.js', '87-world-places.js', '88-world-towns.js', '88s-world-sites.js')
+    # the village houses' rooms (core/hamlet/rooms): the catalog's furniture (without its detail maps), KHROOMS and its data,
+    # and src/88t, which seats the houses with a room before 88s builds them and furnishes each village's group it builds
+    + [('furn', 'KratorFurniture'), ('hrooms', 'KHAMLET_ROOMS_DATA'), ('core/hamlet/rooms', '50-hamlet-rooms.js'), ('src', '88t-world-hamlet-rooms.js')]
+    + LDF('88b-world-bridges.js', '88l-world-landforms.js')
     + [('resgeo', 'geology')] + RES_FRAGS + [('ld', '49r-world-resources.js'), ('ld', '89r-world-resources-map.js')]   # the resources: census, layers, markers
     + LDF('90-world-camera.js', '91-world-probe.js', '93-world-propose.js', '94-world-export.js', '98-world-start.js', '99-tail.html')   # 93: proposing a site; 94: the export (M7)
 )
@@ -172,6 +177,20 @@ def main():
         if where == 'xapack':   # the Xanadu building kit's maps (settlements/xanadu's pack, the village families only)
             out.append('\n// ==================== the library pack: settlements/xanadu (the village buildings\' families)\n')
             out.append(_mp.fragment(XA, 'xanadu', exclude=[k for k in _fams(XA) if k not in XA_FAMS], side=SIDE))
+            continue
+        if where == 'furn':     # the catalog's furniture (kits/catalog/furniture_bundle.py): the Xanadu houses' rooms' pieces
+            sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+            import furniture_bundle
+            out.append('\n// ==================== the catalog\'s furniture (kits/catalog/furniture_bundle.py, for the village rooms)\n')
+            # with its detail maps (tex=True), in the sidecar as the library packs (Longsong's page does the same)
+            out.append(furniture_bundle.bundle(FURN_CULTURES, harvested=True, tex=True, side=SIDE) + '\n')
+            continue
+        if where == 'hrooms':   # core/hamlet/rooms/rooms.json, the Xanadu kit's rooms (the region's villages are that kit's)
+            with open(os.path.join(ROOT, 'core', 'hamlet', 'rooms', 'rooms.json'), encoding='utf8') as fh:
+                D = json.load(fh)
+            D['rooms'] = {k: R for k, R in D['rooms'].items() if R.get('kit') == 'xanadu'}
+            out.append('\n// ==================== core/hamlet/rooms/rooms.json (the Xanadu houses\' rooms; GENERATED, do not edit)\n')
+            out.append('var KHAMLET_ROOMS_DATA=%s;\n' % json.dumps(D, separators=(',', ':'), sort_keys=True))
             continue
         if where == 'xak':
             out.append('\n// ==================== the Xanadu building kit (kits/xanadu/kit_bundle.py, sealed as XAK)\n')

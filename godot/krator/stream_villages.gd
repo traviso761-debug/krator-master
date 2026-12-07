@@ -63,6 +63,7 @@ static func open_for_stream(dir: String, index: Dictionary, chunk_boxes: Diction
 
 
 static func ensure_kit_ready(kit_id := "xanadu") -> void:
+	KratorHamletRooms.prepare()      # the houses' rooms (krator/hamlet_rooms.gd): the catalog's pieces loaded here, not on a worker
 	if _shared_city == null:
 		_shared_city = KratorMultikitCity.new("res://data/kits", kit_id)
 		_shared_city.enable_lighting = false
@@ -395,6 +396,9 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 	var all_lanes: Array = []
 	var total_bldgs := 0
 	var total_footings := 0
+	var total_rooms := 0
+	var total_room_pieces := 0
+	var all_room_lots: Array = []
 
 	# Group each village under its own centered Node3D so Godot's visibility_range & frustum culling measure from the village itself (never the 16 km chunk center!)
 	var groups: Array = []
@@ -420,6 +424,7 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 		root.add_child(gnode)
 
 		var batches := {}              # proto_id -> Array[Dictionary {xf: Transform3D, info: Dictionary}]
+		var room_lots: Array = []      # the houses with a room (krator/hamlet_rooms.gd), in region metres
 		var footing_xfs: Array = []    # Array[Transform3D]
 		var adit_stone_xfs: Array = [] # Array[Transform3D]
 		var adit_wood_xfs: Array = []  # Array[Transform3D]
@@ -485,6 +490,20 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 						y_low = minf(y_low, wy)
 				if not is_finite(y_top):
 					continue
+				# A HOUSE WITH A ROOM: its floor over the highest drawn ground under the room and its door (seat), its walls a
+				# walker meets the room's own (KratorHamletRooms.colliders: the door's gap and passage open), furnished
+				var room_lot := {}
+				if has_proto and KratorHamletRooms.has_room(key) and str(KratorHamletRooms.room_of(key).get("kit", "")) == kit_id:
+					var hfn := func(x: float, z: float) -> float:
+						var t := _tri_height(ground_mi, x - cox, z - coz) if ground_mi != null else 0.0
+						return (t + coy) if is_finite(t) else y_low
+					room_lot = {"id": rid, "key": key, "x": rx, "y": y_top, "z": rz, "ry": ry}
+					var S := KratorHamletRooms.seat(room_lot, hfn)
+					y_top = float(S["y"])
+					room_lot["y"] = y_top
+					room_lot["door_ground"] = float(S["door_ground"])
+					room_lot["foot"] = y_low
+					room_lots.append(room_lot)
 
 				var b_pos_grp := Vector3(rx - g_cx, y_top - g_cy, rz - g_cz)
 				var b_xf := Transform3D(rot_b, b_pos_grp)
@@ -541,8 +560,9 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 					footing_xfs.append(f_xf)
 					total_footings += 1
 
-				# Physics collision in chunk-local frame: solid plinth + passable hollow walls when enclosed with doors!
-				if with_collision:
+				# Physics collision in chunk-local frame: a house with a room has its room's (below, KratorHamletRooms.build);
+				# the rest a solid plinth + passable hollow walls when enclosed with doors
+				if with_collision and room_lot.is_empty():
 					var c_top := y_top + maxf(1.35, by1)
 					var c_bot := y_low - 0.85
 					var cw := maxf(1.6, bx1 - bx0)
@@ -669,6 +689,11 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 				mmi.set_meta("krator_village_records", rec_infos)
 				gnode.add_child(mmi)
 
+		if not room_lots.is_empty():
+			var rooms := KratorHamletRooms.build(gnode, room_lots, {"origin": Vector3(g_cx, g_cy, g_cz), "collision": with_collision, "footings": false})
+			total_rooms += int(rooms.get_meta("rooms", 0))
+			total_room_pieces += int(rooms.get_meta("pieces", 0))
+			all_room_lots.append_array(room_lots)
 		_add_box_multimesh(gnode, "TerraceFootings", _footing_mesh, _footing_mat, footing_xfs, true, g_vis_end)
 		_add_box_multimesh(gnode, "AditStone", _footing_mesh, _adit_stone_mat, adit_stone_xfs, true, g_vis_end)
 		_add_box_multimesh(gnode, "AditTimbers", _footing_mesh, _adit_wood_mat, adit_wood_xfs, true, g_vis_end)
@@ -701,7 +726,10 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 	if not lamp_data.is_empty():
 		chunk_w.set_meta("village_lamps", lamp_data)
 	root.set_meta("door_rig", v_door_rig)
-	root.set_meta("village_stats", {"settlements": vlist.size(), "buildings": total_bldgs, "footings": total_footings, "doors": (v_door_rig.get("doors", []) as Array).size()})
+	var opened := KratorHamletRooms.open_doors(v_door_rig, all_room_lots)
+	root.set_meta("room_lots", all_room_lots)
+	root.set_meta("village_stats", {"settlements": vlist.size(), "buildings": total_bldgs, "footings": total_footings, "doors": (v_door_rig.get("doors", []) as Array).size(),
+		"rooms": total_rooms, "room_pieces": total_room_pieces, "doors_open": opened})
 	return root
 
 

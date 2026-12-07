@@ -424,6 +424,8 @@ if(typeof KWCAMPS!=='undefined')window._worldCamps={plan:TPLAN,stats:TCS,checks:
 function shifted(P){const Q=JSON.parse(JSON.stringify(P)),S0=Q.sites[0],C=S0&&(S0.camps[0]||(S0.hamlets||[])[0]);if(C){C.records[0].x=C.records[1].x;C.records[0].z=C.records[1].z;}return Q;}
 const siteDims=(k,v)=>{const A=CATK[k];if(!A){const X2=KD[k];return X2?{w:X2.w,d:X2.d,h:X2.h}:null;}const qd=A.variantDims&&A.variantDims[v];return qd?{w:qd.w,d:qd.d,h:qd.h}:{w:A.w,d:A.d,h:A.h};};
 const sitePrograms=t=>{const T=typeof BR_CAMP!=='undefined'&&BR_CAMP[t];return T&&T.grounds&&T.grounds.lower||null;};
-window._sites={plan:PLAN,stats:S,tags:()=>TAGS.audit(),checks,raw:X,villages:VIL.map(W=>({id:W.V.id,site:W.V.site,records:W.B.length,pop:W.V.census.pop})),
+/* vil: the drawn villages themselves (each {V, B: its records as drawn, group}), for a build's own pass over them before the
+   first tick builds a group (openworld/oidong-highrift 88t seats and furnishes the houses' rooms) */
+window._sites={plan:PLAN,stats:S,tags:()=>TAGS.audit(),checks,raw:X,vil:VIL,villages:VIL.map(W=>({id:W.V.id,site:W.V.site,records:W.B.length,pop:W.V.census.pop})),
  camps:X.map(C=>({id:C.c.id,site:C.c.site,R:C.c.R,records:C.recs.length,pieces:C.runs.length,pop:C.c.census.pop}))};
 return{update,stats:S,tags:TAGS};})();});

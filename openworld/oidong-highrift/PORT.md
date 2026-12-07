@@ -18,6 +18,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/48-world-site.js` | 17.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/49-world-highrift.js` | 2.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/83c-world-cataract.js` | 3.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | splits Rifar al-Jadwal into upper flow, 1,166 m fall + cauldron, and canyon flow |
+| `src/88t-world-hamlet-rooms.js` | 6.0 | [draw] | 9 | 0 | 0 | 0 | 0 | 3 | 0 | 1 | 0 | 0 | 0 | seats 88s's houses with a room (KHROOMS, data) and draws their rooms into each village group; Godot: krator/hamlet_rooms.gd |
 
 ## Notes
 

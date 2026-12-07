@@ -2033,28 +2033,28 @@
    "sha256": "8d79abb0d2fef6d0f6a7910a4c3cf3d44d9462c0f555440b1df7216605591408"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
-   "bytes": 7007569,
-   "sha256": "8c8bbe1f1b56ab5b151b5a916222a7af42db9354ccfb352b11c4fe7a4a208144"
+   "bytes": 7020231,
+   "sha256": "3afa9bf744a5c892eaabd4ffc2efed731e1bd165c63ff085eb15c7b116dc5ead"
   },
   "openworld/oidong-highrift/dist/oidong-highrift.html": {
-   "bytes": 13939167,
-   "sha256": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8"
+   "bytes": 15167500,
+   "sha256": "a2aaf03f526f5a48c9870c37d8af211fe2e43e2e9d82c464cd558db498db3d50"
   },
   "openworld/pinnacle/dist/pinnacle.html": {
-   "bytes": 9071543,
-   "sha256": "c0ff06acdbb1be3e735bf6fb409db52262d6f66433036b67f01233694db14175"
+   "bytes": 9084205,
+   "sha256": "fe988ff1c7d44c580a13efbef95d25b5abc0af9814a2754bac7e79bb8573473f"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14609266,
-   "sha256": "445431fa60d2c53892342b76be3b810d096f1aa98ecc5c63f5985bf9485f417d"
+   "bytes": 14607213,
+   "sha256": "c28871059c7bf7628bdf2f37ecf05ec349c02adec20ac25abe00bad81cd1845b"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
-   "bytes": 9380364,
-   "sha256": "f124d92b43d4c2846bc04f3b7b16fa3903cb4fe60de1ce27610a7e80f1fe7ab2"
+   "bytes": 9378311,
+   "sha256": "0d80e623817029b5adef17806a88fb8c9b6b292e0c9d457ab5298619880b8861"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
-   "bytes": 12697195,
-   "sha256": "d3d75ba2dee13905ac6d69dcd04ce26ca35b73ab45ef712e8993b73dbb79cd13"
+   "bytes": 12695142,
+   "sha256": "dcf7f8494781c38266cc89493817257626160e932e52725db3382b664b0db8f3"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
    "bytes": 5251959,
@@ -2249,8 +2249,8 @@
    "sha256": "4ed5be902de71c91bb48ac7bbd1bed8b738a2b58959fb3a55ef2a41d4903ab2d"
   },
   "settlements/longsong/dist/longsong.html": {
-   "bytes": 10688678,
-   "sha256": "359181ad580a33e766debe6dae9cb61c3d0a0f75e924ab07c1e46bded5d354c9"
+   "bytes": 10817024,
+   "sha256": "5092df27fb179bbfd17618c1349b6eb4a5237533217fa9a338dfee1bca1ffdf3"
   },
   "settlements/marches/dist/marches.html": {
    "bytes": 10844471,

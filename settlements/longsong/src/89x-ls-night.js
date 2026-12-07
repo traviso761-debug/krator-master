@@ -9,7 +9,7 @@
 // its windows (87 cuts them through to the facade: LSIXD.windowsOf): the pool's lights stand inside the nearest windows, their
 // panes show the hour's sky, and while the eye is indoors the sun and the sky's light are mostly shut out
 // (LS_INDOOR.k, eased; the weather applies it with its own scaling every frame, 89z): the walls no longer let them through.
-var LS_INDOOR={k:0,want:0};
+var LS_INDOOR={k:0,want:0,h:0};   /* h: the same, eased, for a village house's room only (85i), which has no walls of the monastery's kind: 89z shuts the sun and sky out by it */
 const LSNIGHT=(function(){const T=THREE,C=c=>new T.Color(c);
  // ---------------------------------------------------------------- the sun, the stars, the giant's light
  const sunCv=document.createElement('canvas');sunCv.width=sunCv.height=128;{const g=sunCv.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
@@ -58,8 +58,15 @@ const LSNIGHT=(function(){const T=THREE,C=c=>new T.Color(c);
   });
   return RTAB;}
  const DAYLIGHT=C(0xe4ecff),LAMPLIGHT=C(0xffc070);
+ // a village house's room (85i: core/hamlet/rooms): its own lamp, and the day in at its door; no windows of its own
+ function hamletLights(l){const R=KHROOMS.room(l.key),L=KHROOMS.lamp(l),d=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
+  const dp=KHROOMS.toWorld(l,d.x-n[0]*1.1,R.floor+d.h*.7,d.z-n[1]*1.1);eyeRoomId='hamlet:'+l.id;LS_INDOOR.want=1;
+  POOL.forEach((p,i)=>{p.userData.win=0;p.userData.base=0;p.userData.pickAmp=0;
+   if(i===0){p.position.set(L[0],L[1],L[2]);p.distance=L[3]*1.4;p.color.copy(LAMPLIGHT);p.userData.pickAmp=1.4;p.userData.base=1.4;}
+   else if(i===1&&state.day>.08){p.position.set(dp[0],dp[1],dp[2]);p.distance=Math.max(5,L[3]);p.color.copy(DAYLIGHT);p.userData.win=1;p.userData.pickAmp=.9;}});}
  function roomLights(){const c=camera.position,r=LS.ROOMS.at(c.x,c.y,c.z);
   roomNow=r&&r.furnish===true&&!r.outdoor?r:null;
+  if(!(r&&!r.outdoor)&&typeof LSHROOMS!=='undefined'&&LSHROOMS.at){const hl=LSHROOMS.at(c.x,c.y,c.z);if(hl){hamletLights(hl);return;}}
   const ri=r&&!r.outdoor?r:null;eyeRoomId=ri?ri.id:'';LS_INDOOR.want=ri?1:0;
   const tb=ensureRoomTable();
   if(!ri||!tb){POOL.forEach(p=>{p.userData.win=0;p.userData.base=0;p.userData.pickAmp=0;});return;}
@@ -105,7 +112,7 @@ const LSNIGHT=(function(){const T=THREE,C=c=>new T.Color(c);
  TICKS.push(()=>{const c=camera.position;stars.position.copy(c);const S=LS.sunAt(state.hour);
   sunSpr.position.set(c.x+S.dir[0]*7600,c.y+S.dir[1]*7600,c.z+S.dir[2]*7600);
   const t=performance.now();if(t-lastScan>300){lastScan=t;roomLights();}
-  LS_INDOOR.k+=(LS_INDOOR.want-LS_INDOOR.k)*.12;if(Math.abs(LS_INDOOR.want-LS_INDOOR.k)<.002)LS_INDOOR.k=LS_INDOOR.want;poolLights();});
+  LS_INDOOR.k+=(LS_INDOOR.want-LS_INDOOR.k)*.12;if(Math.abs(LS_INDOOR.want-LS_INDOOR.k)<.002)LS_INDOOR.k=LS_INDOOR.want;{const hw=/^hamlet:/.test(eyeRoomId)?1:0;LS_INDOOR.h+=(hw-LS_INDOOR.h)*.12;if(Math.abs(hw-LS_INDOOR.h)<.002)LS_INDOOR.h=hw;}poolLights();});
  apply(LS_CLOCK.hour);
  // ---------------------------------------------------------------- the checks (99's hostChecks through 64's monasteryChecks)
  const NCHK={
@@ -119,6 +126,6 @@ const LSNIGHT=(function(){const T=THREE,C=c=>new T.Color(c);
  window.nightNegatives=function(add){add('a sun that stands at noon all night',NCHK.arc(()=>LS.sunAt(12)));add('lamps that burn all day',NCHK.lamps({bulbs:[0,30],windows:[0,30]}));};
  window._night={get state(){return Object.assign({},state);},apply,glow:!!glow,panes:LS_WINLIT.length,windowLamps:nWin,windows:LS_WINS.length,
   roomTable:ensureRoomTable,
-  get indoor(){return {k:+LS_INDOOR.k.toFixed(3),room:eyeRoomId,daylights:POOL.filter(p=>p.userData.win&&p.intensity>0).length,sun:+sun.intensity.toFixed(3),hemi:+hemi.intensity.toFixed(3)};}};
+  get indoor(){return {k:+LS_INDOOR.k.toFixed(3),h:+LS_INDOOR.h.toFixed(3),want:LS_INDOOR.want,room:eyeRoomId,daylights:POOL.filter(p=>p.userData.win&&p.intensity>0).length,sun:+sun.intensity.toFixed(3),hemi:+hemi.intensity.toFixed(3)};}};
  return {apply,state};})();
 _mark('night');

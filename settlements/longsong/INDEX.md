@@ -38,7 +38,8 @@ From `core/terrain/` (shared; see `core/README.md`): `38-core-relief.js`
 | `69-ls-figures.js` | 11 |  |
 | `84-ls-ground.js` | 9 | the water's records (core/water draws it: 89w-ls (88) |
 | `85-ls-farms.js` | 49 **big** | the farms' checks (verify.py --assert; 64's mona (423) |
-| `85h-ls-hamlets.js` | 14 |  |
+| `85h-ls-hamlets.js` | 15 |  |
+| `85i-ls-hamlet-rooms.js` | 6 |  |
 | `86-ls-far.js` | 2 |  |
 | `87-ls-interiors.js` | 42 **big** |  |
 | `88-host-build.js` | 3 |  |
