@@ -33,10 +33,58 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	kit = "xanadu"
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
 	_keep_outs()
-	if not _load_lib():
+	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
+	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
+	# fills a helper of this script, never this node: nothing joins it, and a scene closed mid-read leaves only the helper
+	if not FileAccess.file_exists(_lib_dir() + "protos.json") and not FileAccess.file_exists(_lib_dir() + "flora/protos.json"):
+		push_warning("flora: no library at %s" % _lib_dir())
 		return false
-	_request(_eye())
+	var h: Node3D = (get_script() as GDScript).new()
+	h.set("kit", kit)
+	_lib_helper = h
+	_lib_task = WorkerThreadPool.add_task(func() -> void:
+		var t0 := Time.get_ticks_msec()
+		h.set("lib_ok", h.call("_load_lib"))
+		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
+
+
+var lib_ok := false                 # the library read
+var lib_ms := -1
+var _lib_task := -1
+var _lib_helper: Node3D = null
+
+
+## the helper's read done: its prototypes are this node's, and the first lattice is asked for
+func _adopt_lib() -> void:
+	WorkerThreadPool.wait_for_task_completion(_lib_task)
+	_lib_task = -1
+	lib_ok = bool(_lib_helper.get("lib_ok"))
+	lib_ms = int(_lib_helper.get("lib_ms"))
+	protos = _lib_helper.get("protos")
+	by_species = _lib_helper.get("by_species")
+	_lib_helper.free()
+	_lib_helper = null
+	if lib_ok:
+		_request(_eye())
+	else:
+		push_warning("flora: the library at %s did not load" % _lib_dir())
+
+
+## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it
+func loading() -> bool:
+	return _lib_task != -1
+
+
+## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
+func stale() -> bool:
+	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > MOVE))
+
+
+func settle() -> void:
+	if loading():
+		return
+	super.settle()
 
 
 ## the camera in the scene frame (x, z)
@@ -123,13 +171,17 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 
 
 func _process(_dt: float) -> void:
+	if _lib_task != -1:
+		if WorkerThreadPool.is_task_completed(_lib_task):
+			_adopt_lib()
+		return
 	if _task != -1:
 		if WorkerThreadPool.is_task_completed(_task):
 			WorkerThreadPool.wait_for_task_completion(_task)
 			_task = -1
 			_apply(_res)
 		return
-	if cam == null or region == null:
+	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()
 	if _centre.x == INF or c.distance_to(_centre) > MOVE:

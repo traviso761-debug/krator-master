@@ -21,6 +21,8 @@ extends "res://esper.gd"
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
+const XaSampler := preload("res://xanadu/xa_sampler.gd")
+const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
@@ -44,6 +46,8 @@ var wx: Node = null
 var weather_fx: Node3D = null
 var air: Node = null
 var flora: Node3D = null
+var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
+var sampler: RefCounted = null
 var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
 
 var region: RefCounted = null
@@ -153,6 +157,19 @@ func _setup_life() -> void:
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
+		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, the towns' cores and the trails kept bare), in
+		# the scene's frame under the anchor as the plants are. --no-grass
+		if not OS.get_cmdline_user_args().has("--no-grass"):
+			var t1 := Time.get_ticks_msec()
+			sampler = XaSampler.new(region, flora)
+			grass = TestbedGrass.new()
+			grass.name = "MeadowSward"
+			grass.set("parent_frame", true)
+			anchor.add_child(grass)
+			# not bind(): its first build is on the main thread; the sward's own _process builds it on its worker
+			grass.set("sampler", sampler)
+			grass.set("cam", cam)
+			metrics["grass_ms"] = Time.get_ticks_msec() - t1
 
 
 func _setup_world() -> void:
@@ -484,6 +501,9 @@ func _process(dt: float) -> void:
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
 	_update_air(dt)
+	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
+	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
+		_batch_wait = 40
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
@@ -559,6 +579,10 @@ func _next_batch_job() -> void:
 	super._next_batch_job()
 	if region == null or _batch_i >= _batch_jobs.size():
 		return
+	# a shot with the chrome hidden hides the host's "restore UI" pill too (krator/host_ui.gd shows it whenever the chrome is off)
+	var hui: Variant = host.get("ui") if host != null else null
+	if hui != null and bool((_batch_jobs[_batch_i] as Dictionary).get("hide_ui", true)):
+		((hui as Object).get("show_pill") as Control).visible = false
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
 	if flora != null:
@@ -570,6 +594,8 @@ func _next_batch_job() -> void:
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if grass != null:
+		grass.call("rebuild_now", grass.call("_eye"))
 	_batch_wait = maxi(_batch_wait, 90)
 
 

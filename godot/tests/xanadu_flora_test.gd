@@ -56,6 +56,12 @@ func _process(_dt: float) -> bool:
 	frame += 1
 	if frame < 3:
 		return false
+	# the library reads on a worker (xa_flora.gd setup): the frames run until its first lattice is applied
+	var fl: Node = scene.get("flora")
+	if fl != null and bool(fl.call("stale")) and frame < 20000:
+		if frame % 200 == 0:
+			print("waiting on the library, frame %d" % frame)
+		return false
 	_checks()
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -78,6 +84,7 @@ func _checks() -> void:
 	neg.free()
 
 	flora.call("settle")
+	ok("the library read on its worker (lib_ok, %d ms)" % int(flora.get("lib_ms")), bool(flora.get("lib_ok")))
 	# the start (Erehwon's seat): the city's core (ev_flora CITY_R) is the city's own, its ring takes gardens and the country
 	var city_r := 1350.0
 	var near := 0
@@ -179,6 +186,43 @@ func _checks() -> void:
 	var eye: Vector2 = flora.call("_eye")
 	var s3: Vector3 = region.call("local_to_scene", cam.global_position)
 	ok("the eye is the camera in the scene frame", eye.distance_to(Vector2(s3.x, s3.z)) < 0.01, "eye %s" % str(eye))
+	_grass_checks(scene.get("grass"), scene.get("sampler"), region, P, lake_mid)
+
+
+## THE SWARD (krator/biome_testbed_grass.gd with parent_frame, xanadu/xa_sampler.gd): built round the country point in the scene
+## frame, its blades off the lake, the towns' cores and the trails, standing on the ground
+func _grass_checks(grass: Node3D, smp: RefCounted, region: RefCounted, P: Vector2, lake_mid: Vector3) -> void:
+	ok("the sward is set up in the scene frame", grass != null and smp != null and bool(grass.get("parent_frame")))
+	if grass == null or smp == null:
+		return
+	var gy: float = region.call("height_at", P.x, P.y)
+	grass.call("rebuild_now", Vector3(P.x, gy + 1.7, P.y))
+	var lc: Dictionary = grass.get("last_counts")
+	ok("blades round the country point", int(lc["near"]) + int(lc["mid"]) > 2000, str(lc))
+	ok("the sward's node stands at the asked point (scene frame, 8 m snap)", Vector2(grass.position.x, grass.position.z).distance_to(P) < 12.0,
+		str(grass.position))
+	var blades: Array = []
+	for nm: String in ["GrassNear", "GrassMid"]:
+		var mm: MultiMesh = (grass.get_node(nm) as MultiMeshInstance3D).multimesh
+		var b := mm.buffer
+		for k in mm.instance_count:
+			blades.append(grass.position + Vector3(b[k * 16 + 3], b[k * 16 + 7], b[k * 16 + 11]))
+	var bad_out := 0
+	var bad_foot := 0
+	for p: Vector3 in blades:
+		if bool(smp.call("kept_out", p.x, p.z)) or not (region.call("lake_at", p.x, p.z) as Dictionary).is_empty():
+			bad_out += 1
+		if absf(p.y - float(region.call("height_at", p.x, p.z))) > 0.3:
+			bad_foot += 1
+	ok("no blade on a lake, a town's core or a trail", bad_out == 0, "%d of %d" % [bad_out, blades.size()])
+	ok("every blade's foot on the ground (0.3 m)", bad_foot == 0, "%d of %d" % [bad_foot, blades.size()])
+	var towns_r: Array = (scene.get("flora") as Node).get("towns_r")
+	var neg_ok: bool = not towns_r.is_empty() and bool(smp.call("kept_out", float(towns_r[0][0]), float(towns_r[0][1])))
+	neg_ok = neg_ok and lake_mid != Vector3.INF and float(smp.call("water_h", lake_mid.x, lake_mid.z)) > float(region.call("height_at", lake_mid.x, lake_mid.z))
+	ok("  negative: a town's centre is kept out and the lake reads as water", neg_ok)
+	grass.call("rebuild_now", Vector3(P.x, gy + 400.0, P.y))
+	lc = grass.get("last_counts")
+	ok("  negative: from 400 m up no blade is built", int(lc["near"]) + int(lc["mid"]) == 0, str(lc))
 ## a point on Lake Erehwon's water, well off its shore: the lowest lake point on a coarse sweep round the scene origin
 func _lake_point(region: RefCounted) -> Vector3:
 	for r in [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 6000.0, 8000.0]:
