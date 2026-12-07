@@ -60,7 +60,7 @@
     "kits/interiors/sets/locus.js": "474e52111809011fbfda92523466d858aa6cac37ec237949b916de3dd6047060",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -188,13 +188,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/eastern-abyssal/build-manifest.json": "45ef587ab6626d9d328e36648517e2906b312859324f395dab0869bef8955dc8",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "327c8d0247fac4f2fe926211a4d14668b914225f453293807e53f0de7a0b51b6",
+    "kits/eastern-abyssal/build-manifest.json": "4db548dd9164c9076860b5203cd775e84f28de16d2e7f9b218fceba11bcd4445",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "bc411900f413f8dac367e3dbcf499c3ebfc7397564f66d6dca64a09e0c03b541",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    },
    "outputs_raw": {
-    "kits/eastern-abyssal/build-manifest.json": "45ef587ab6626d9d328e36648517e2906b312859324f395dab0869bef8955dc8",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "327c8d0247fac4f2fe926211a4d14668b914225f453293807e53f0de7a0b51b6",
+    "kits/eastern-abyssal/build-manifest.json": "4db548dd9164c9076860b5203cd775e84f28de16d2e7f9b218fceba11bcd4445",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "bc411900f413f8dac367e3dbcf499c3ebfc7397564f66d6dca64a09e0c03b541",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    }
   }

@@ -45,7 +45,7 @@
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -144,12 +144,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/sw-arcology/build-manifest.json": "23f7fab623ab2227b8e9222015596410ec42d475a83f70856caa60d92d060ccf",
-    "kits/sw-arcology/dist/sw-arcology.html": "e52ed42b209cb8ba97f1e47620b57528d6a74ce52d849fdffcc4666a02c9a5c0"
+    "kits/sw-arcology/build-manifest.json": "a9283980eed1d7c2c26565310a4159b3e60a7418adc3ff6b7ced09007acfa2e6",
+    "kits/sw-arcology/dist/sw-arcology.html": "a271953d9c02dedb25075e2405c06518f742bd30c3380a394b04712e3ebe52f0"
    },
    "outputs_raw": {
-    "kits/sw-arcology/build-manifest.json": "23f7fab623ab2227b8e9222015596410ec42d475a83f70856caa60d92d060ccf",
-    "kits/sw-arcology/dist/sw-arcology.html": "e52ed42b209cb8ba97f1e47620b57528d6a74ce52d849fdffcc4666a02c9a5c0"
+    "kits/sw-arcology/build-manifest.json": "a9283980eed1d7c2c26565310a4159b3e60a7418adc3ff6b7ced09007acfa2e6",
+    "kits/sw-arcology/dist/sw-arcology.html": "a271953d9c02dedb25075e2405c06518f742bd30c3380a394b04712e3ebe52f0"
    }
   }
  }

@@ -65,7 +65,7 @@
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -293,14 +293,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/build-manifest.json": "6a70bc3465a1261797be9aa00c3df0618f93d7e29104aa11dd13efee1383c4db",
-    "kits/zeijani/dist/zeijani.html": "b29d0a89170fa0e574c2240a97d55aed46a0f4b432dd0e0d34743f96cd595afc",
+    "kits/zeijani/build-manifest.json": "328004b21d03d206e0d81607ffee19823757934241d09ae8e337640b38b11a5f",
+    "kits/zeijani/dist/zeijani.html": "f61d559ab337930cb33f6b26c779a548d5dde1731757951eb4ecc531bb8fab9e",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/build-manifest.json": "6a70bc3465a1261797be9aa00c3df0618f93d7e29104aa11dd13efee1383c4db",
-    "kits/zeijani/dist/zeijani.html": "b29d0a89170fa0e574c2240a97d55aed46a0f4b432dd0e0d34743f96cd595afc",
+    "kits/zeijani/build-manifest.json": "328004b21d03d206e0d81607ffee19823757934241d09ae8e337640b38b11a5f",
+    "kits/zeijani/dist/zeijani.html": "f61d559ab337930cb33f6b26c779a548d5dde1731757951eb4ecc531bb8fab9e",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }
@@ -373,7 +373,7 @@
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -608,12 +608,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/dist/zeijani-modular.html": "a78e80d5b40b2b901508338c5747012a05f649087c433831c31de5425bfe84c9",
+    "kits/zeijani/dist/zeijani-modular.html": "b444dedbc67453814ea1af5e9ca3fd55a872e6523339e9ad3087495e66aae12f",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/dist/zeijani-modular.html": "a78e80d5b40b2b901508338c5747012a05f649087c433831c31de5425bfe84c9",
+    "kits/zeijani/dist/zeijani-modular.html": "b444dedbc67453814ea1af5e9ca3fd55a872e6523339e9ad3087495e66aae12f",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }

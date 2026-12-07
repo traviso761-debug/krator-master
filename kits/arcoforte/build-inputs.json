@@ -146,14 +146,14 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -175,11 +175,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/arcoforte/dist/arcoforte.html": "345969ea6f130d7541e7c78e672cecd86f34481002b16de182c9f031d58be71c",
+    "kits/arcoforte/dist/arcoforte.html": "e26eacaad7c420f7407d015ebf7f2336da8d49ae7664cdf2e0a151353679b432",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    },
    "outputs_raw": {
-    "kits/arcoforte/dist/arcoforte.html": "345969ea6f130d7541e7c78e672cecd86f34481002b16de182c9f031d58be71c",
+    "kits/arcoforte/dist/arcoforte.html": "e26eacaad7c420f7407d015ebf7f2336da8d49ae7664cdf2e0a151353679b432",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    }
   }

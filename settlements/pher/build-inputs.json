@@ -75,7 +75,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -194,10 +194,10 @@
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
-    "kits/interiors/sets/xanadu.js": "249887a04d25ba4b7fe007d2df76c3e348d5ace69df76d7ac597436c2e9ccde0",
+    "kits/interiors/sets/xanadu.js": "e54602ad2766a7ffdb75858268fde682c334877b47a9a7bf5a01c34e96300fda",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -463,14 +463,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pher/build-manifest-town.json": "5c96385ca1f3873aed0567d2fd3944b7e5c7ab0db3f88e0d03e1e37556cf7474",
-    "settlements/pher/dist/pher.html": "02031bfcaf220eac76133ae836725bef2d2b91b5c43bd8b77961ac176e46fae7",
+    "settlements/pher/build-manifest-town.json": "ea44d33d90eae7ac1ed69c8c624950dcc5bf84da32dd9fc157ebb120bc0ec4e7",
+    "settlements/pher/dist/pher.html": "19ff2351244ffdd66ca05afd8ab0c8d85e78ec5d0a05ac99ff925c957bbb12b6",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    },
    "outputs_raw": {
-    "settlements/pher/build-manifest-town.json": "5c96385ca1f3873aed0567d2fd3944b7e5c7ab0db3f88e0d03e1e37556cf7474",
-    "settlements/pher/dist/pher.html": "02031bfcaf220eac76133ae836725bef2d2b91b5c43bd8b77961ac176e46fae7",
+    "settlements/pher/build-manifest-town.json": "ea44d33d90eae7ac1ed69c8c624950dcc5bf84da32dd9fc157ebb120bc0ec4e7",
+    "settlements/pher/dist/pher.html": "19ff2351244ffdd66ca05afd8ab0c8d85e78ec5d0a05ac99ff925c957bbb12b6",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    }

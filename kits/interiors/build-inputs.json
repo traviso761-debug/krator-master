@@ -70,7 +70,7 @@
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
     "kits/catalog/krator-master-furniture-vrivolci.js": "6f9a9b436b18e6768ca3817df7799795bd8e4009bd1190b1217702cdd5a48fe3",
     "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -120,14 +120,14 @@
     "kits/interiors/sets/tabisti.js": "3c05160b6136f42d93c1f1b2a02727673698160e159a64fcaaa205a6f61fe984",
     "kits/interiors/sets/talia.js": "9d421855829f87e0c0f8c0c629964577a92049744038219d7841805a5fc1daa6",
     "kits/interiors/sets/talovolci.js": "00cd1c198965dd75e30b022ee302ee94e32082a3622c77bd59bf13a36b696abd",
-    "kits/interiors/sets/tents.js": "74e6c3ba8174a5434495152af7c8ec550ccb646f5a9cbb593a1625f7e1ef566e",
+    "kits/interiors/sets/tents.js": "888ce3b5bdd5a40e6b94912759fc5596dae52ccdee7d1bc3f92a17b35b986fe7",
     "kits/interiors/sets/tungang.js": "a21b9a625120b42a1f959f567e0453f2bc645533e49860a997bce4b8b56474da",
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
     "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
-    "kits/interiors/sets/xanadu.js": "249887a04d25ba4b7fe007d2df76c3e348d5ace69df76d7ac597436c2e9ccde0",
+    "kits/interiors/sets/xanadu.js": "e54602ad2766a7ffdb75858268fde682c334877b47a9a7bf5a01c34e96300fda",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/sets/yusar-wheel.js": "debc5fb7a6afe8ba216ae7a1126cd155091987bb4065cfe11a68f971820cc0cc",
@@ -142,7 +142,7 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -177,18 +177,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "346c71f488d914310e37401a056b219884781c36ffcc47e561743ae46fc92615",
-    "kits/interiors/dist/interiors-core.js": "40a7816f4c2393bddaa514fdab131ae147ecd204c30e5e9b234aaf8eda490c79",
-    "kits/interiors/dist/interiors-sets.html": "e946aae109c93c78599f2f8e880161706c02c142de4e0cf24b6f08f59d4af119",
-    "kits/interiors/dist/interiors-walk.html": "378bfd1cd85ef4a0b544366f06e069a32951e62dfa6daf996662dd5d95fa9738",
-    "kits/interiors/dist/interiors.html": "36d02d892ab214cc07554f697abb475b64b970918baf0ac4517d41548b75620a"
+    "kits/interiors/build-manifest.json": "addfe8715456d4b6786bdac02db5e2cba8d797ccac7064a01c76339a26cd4444",
+    "kits/interiors/dist/interiors-core.js": "921911a5b9b7dd4aee606c919f7d21131975822c67c91fb182b5ae8a8828de78",
+    "kits/interiors/dist/interiors-sets.html": "30c2bc1af1e84ac5f73157c29a99432c32b99846957b32e54012dbcadf0dc3ca",
+    "kits/interiors/dist/interiors-walk.html": "9257355fdfdcc4c42496840094e6ab476e25c71efcbc13aa61b79a953c7a3785",
+    "kits/interiors/dist/interiors.html": "09cadac70aabbd7a60c4f53bf225755e0a11cbe9d69d2ced49267108e3b277e6"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "346c71f488d914310e37401a056b219884781c36ffcc47e561743ae46fc92615",
-    "kits/interiors/dist/interiors-core.js": "40a7816f4c2393bddaa514fdab131ae147ecd204c30e5e9b234aaf8eda490c79",
-    "kits/interiors/dist/interiors-sets.html": "e946aae109c93c78599f2f8e880161706c02c142de4e0cf24b6f08f59d4af119",
-    "kits/interiors/dist/interiors-walk.html": "378bfd1cd85ef4a0b544366f06e069a32951e62dfa6daf996662dd5d95fa9738",
-    "kits/interiors/dist/interiors.html": "36d02d892ab214cc07554f697abb475b64b970918baf0ac4517d41548b75620a"
+    "kits/interiors/build-manifest.json": "addfe8715456d4b6786bdac02db5e2cba8d797ccac7064a01c76339a26cd4444",
+    "kits/interiors/dist/interiors-core.js": "921911a5b9b7dd4aee606c919f7d21131975822c67c91fb182b5ae8a8828de78",
+    "kits/interiors/dist/interiors-sets.html": "30c2bc1af1e84ac5f73157c29a99432c32b99846957b32e54012dbcadf0dc3ca",
+    "kits/interiors/dist/interiors-walk.html": "9257355fdfdcc4c42496840094e6ab476e25c71efcbc13aa61b79a953c7a3785",
+    "kits/interiors/dist/interiors.html": "09cadac70aabbd7a60c4f53bf225755e0a11cbe9d69d2ced49267108e3b277e6"
    }
   },
   "build.py --sets-page lizardmen": {
@@ -441,7 +441,7 @@
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
     "kits/catalog/krator-master-furniture-vrivolci.js": "6f9a9b436b18e6768ca3817df7799795bd8e4009bd1190b1217702cdd5a48fe3",
     "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -490,14 +490,14 @@
     "kits/interiors/sets/tabisti.js": "3c05160b6136f42d93c1f1b2a02727673698160e159a64fcaaa205a6f61fe984",
     "kits/interiors/sets/talia.js": "9d421855829f87e0c0f8c0c629964577a92049744038219d7841805a5fc1daa6",
     "kits/interiors/sets/talovolci.js": "00cd1c198965dd75e30b022ee302ee94e32082a3622c77bd59bf13a36b696abd",
-    "kits/interiors/sets/tents.js": "74e6c3ba8174a5434495152af7c8ec550ccb646f5a9cbb593a1625f7e1ef566e",
+    "kits/interiors/sets/tents.js": "888ce3b5bdd5a40e6b94912759fc5596dae52ccdee7d1bc3f92a17b35b986fe7",
     "kits/interiors/sets/tungang.js": "a21b9a625120b42a1f959f567e0453f2bc645533e49860a997bce4b8b56474da",
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
     "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
-    "kits/interiors/sets/xanadu.js": "249887a04d25ba4b7fe007d2df76c3e348d5ace69df76d7ac597436c2e9ccde0",
+    "kits/interiors/sets/xanadu.js": "e54602ad2766a7ffdb75858268fde682c334877b47a9a7bf5a01c34e96300fda",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/sets/yusar-wheel.js": "debc5fb7a6afe8ba216ae7a1126cd155091987bb4065cfe11a68f971820cc0cc",
@@ -512,7 +512,7 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -547,10 +547,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/dist/interiors-sets.xanadu.html": "8928e311d9d8764241ce039120837fca4b16e975ecc793809acee4674ba6dbc3"
+    "kits/interiors/dist/interiors-sets.xanadu.html": "2b9a5788afe0a58d3edac26f1fde84dccf542fa482b0a40ca14ffbd30950e490"
    },
    "outputs_raw": {
-    "kits/interiors/dist/interiors-sets.xanadu.html": "8928e311d9d8764241ce039120837fca4b16e975ecc793809acee4674ba6dbc3"
+    "kits/interiors/dist/interiors-sets.xanadu.html": "2b9a5788afe0a58d3edac26f1fde84dccf542fa482b0a40ca14ffbd30950e490"
    }
   }
  }

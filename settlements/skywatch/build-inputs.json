@@ -286,7 +286,7 @@
     "kits/interiors/sets/highlands.js": "10c548663f0dfd9afdf8780bb66323005114e6709fb86adc30d6685f3acda314",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -556,13 +556,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/skywatch/dist/skywatch.html": "fec2d1049038632f38a0ac06e0abaec02b7e3a21c360758dc230fd6238320334",
+    "settlements/skywatch/dist/skywatch.html": "552fb2965a465d94bac141bcd3cc660f3cf9432fdd4c5fe80cf485142898d6d1",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"
    },
    "outputs_raw": {
-    "settlements/skywatch/dist/skywatch.html": "fec2d1049038632f38a0ac06e0abaec02b7e3a21c360758dc230fd6238320334",
+    "settlements/skywatch/dist/skywatch.html": "552fb2965a465d94bac141bcd3cc660f3cf9432fdd4c5fe80cf485142898d6d1",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"

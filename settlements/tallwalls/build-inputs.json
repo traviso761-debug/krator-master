@@ -341,7 +341,7 @@
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -509,8 +509,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/tallwalls/build-manifest.json": "c8ec9ba9e23a86774a613d3a5e983bd1142dad90888539a8f7bf016d3ac2896d",
-    "settlements/tallwalls/dist/tallwalls.html": "86354e1df4e6a0be8a379ec205cc13b96e337f6b0535abd8511c0fe15bf22f6c",
+    "settlements/tallwalls/build-manifest.json": "9a36cbbd7360d4a0072c47641b1f525c3deb280edbc1cd0b98ddf806a2abdc7f",
+    "settlements/tallwalls/dist/tallwalls.html": "0e5f648e07dea8861a70b7b8a6af1aa1a93e3fa50f81571600897565d013e515",
     "settlements/tallwalls/dist/tallwalls.tex.catalog-furniture.js": "3fa9ea12d9ca79e77fdb168b255108d05f68b09740abb8ce2b2c95effe2d3acd",
     "settlements/tallwalls/dist/tallwalls.tex.construction.js": "a399e73d4be16b06c60e294843ec10558afdda3ecef352ffe0541831e0fff7b6",
     "settlements/tallwalls/dist/tallwalls.tex.shigh.js": "69e9449e4e2d6419e92f938e41e417743c2d7bd9e106969b19d9f63ee3dddc8c",
@@ -518,8 +518,8 @@
     "settlements/tallwalls/dist/tallwalls.tex.vrivolci.js": "34c08648d66bbdd9d8c6548474bf0b7b59b7d2d36c8d484c6a1875876009486b"
    },
    "outputs_raw": {
-    "settlements/tallwalls/build-manifest.json": "c8ec9ba9e23a86774a613d3a5e983bd1142dad90888539a8f7bf016d3ac2896d",
-    "settlements/tallwalls/dist/tallwalls.html": "86354e1df4e6a0be8a379ec205cc13b96e337f6b0535abd8511c0fe15bf22f6c",
+    "settlements/tallwalls/build-manifest.json": "9a36cbbd7360d4a0072c47641b1f525c3deb280edbc1cd0b98ddf806a2abdc7f",
+    "settlements/tallwalls/dist/tallwalls.html": "0e5f648e07dea8861a70b7b8a6af1aa1a93e3fa50f81571600897565d013e515",
     "settlements/tallwalls/dist/tallwalls.tex.catalog-furniture.js": "3fa9ea12d9ca79e77fdb168b255108d05f68b09740abb8ce2b2c95effe2d3acd",
     "settlements/tallwalls/dist/tallwalls.tex.construction.js": "a399e73d4be16b06c60e294843ec10558afdda3ecef352ffe0541831e0fff7b6",
     "settlements/tallwalls/dist/tallwalls.tex.shigh.js": "69e9449e4e2d6419e92f938e41e417743c2d7bd9e106969b19d9f63ee3dddc8c",

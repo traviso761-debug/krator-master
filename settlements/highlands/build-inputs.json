@@ -263,7 +263,7 @@
     "kits/interiors/sets/highlands.js": "10c548663f0dfd9afdf8780bb66323005114e6709fb86adc30d6685f3acda314",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -449,20 +449,20 @@
    "listed_by": "code",
    "outputs": {
     "settlements/highlands/VENDOR.json": "17cb8333d23664dee5d0427acc660b92a70ca11e0f227938db573a1cf45a0cc8",
-    "settlements/highlands/build-manifest-highlands.json": "e99824db3f9e12537ef4ed4caeaae33aec8284c65b2945d6501d46ee8593c7a7",
-    "settlements/highlands/build-manifest-roketstad.json": "a1ad02c2cf19d073c21cf4af79a8c178ea5f85c9687f435f3a2e6c0cce677e7b",
-    "settlements/highlands/dist/highlands.html": "6cdf63a6c6dea7079badcc459bd004a2a1005b0ee4ef09c2dfed4327af0c8eb8",
+    "settlements/highlands/build-manifest-highlands.json": "9ee4c374b609584fcc0938dbf1b6abad7e922002ddac651ad1505db198f1b332",
+    "settlements/highlands/build-manifest-roketstad.json": "4068bc6c21792cc264490b23228ef22b5d4aaba7c17f609f0200b05f591d9f55",
+    "settlements/highlands/dist/highlands.html": "3c5fb610ddf5ce701fdaa2d23342d184be13fe15e1fb8b09d31108a8ee205f12",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "f1befb95aff277250fb972cf5abef2a9f549f6d2d7e612f80c014fab2cc9c0d5",
+    "settlements/highlands/dist/roketstad.html": "0a4d1adfa65b42101485fa1d076988b5d1b6d2550db9aa26ad2a17fce0b25874",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "17cb8333d23664dee5d0427acc660b92a70ca11e0f227938db573a1cf45a0cc8",
-    "settlements/highlands/build-manifest-highlands.json": "e99824db3f9e12537ef4ed4caeaae33aec8284c65b2945d6501d46ee8593c7a7",
-    "settlements/highlands/build-manifest-roketstad.json": "a1ad02c2cf19d073c21cf4af79a8c178ea5f85c9687f435f3a2e6c0cce677e7b",
-    "settlements/highlands/dist/highlands.html": "6cdf63a6c6dea7079badcc459bd004a2a1005b0ee4ef09c2dfed4327af0c8eb8",
+    "settlements/highlands/build-manifest-highlands.json": "9ee4c374b609584fcc0938dbf1b6abad7e922002ddac651ad1505db198f1b332",
+    "settlements/highlands/build-manifest-roketstad.json": "4068bc6c21792cc264490b23228ef22b5d4aaba7c17f609f0200b05f591d9f55",
+    "settlements/highlands/dist/highlands.html": "3c5fb610ddf5ce701fdaa2d23342d184be13fe15e1fb8b09d31108a8ee205f12",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "f1befb95aff277250fb972cf5abef2a9f549f6d2d7e612f80c014fab2cc9c0d5",
+    "settlements/highlands/dist/roketstad.html": "0a4d1adfa65b42101485fa1d076988b5d1b6d2550db9aa26ad2a17fce0b25874",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   },
@@ -728,7 +728,7 @@
     "kits/interiors/sets/highlands.js": "10c548663f0dfd9afdf8780bb66323005114e6709fb86adc30d6685f3acda314",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -914,14 +914,14 @@
    "listed_by": "code",
    "outputs": {
     "settlements/highlands/VENDOR.json": "17cb8333d23664dee5d0427acc660b92a70ca11e0f227938db573a1cf45a0cc8",
-    "settlements/highlands/build-manifest-roketstad.json": "a1ad02c2cf19d073c21cf4af79a8c178ea5f85c9687f435f3a2e6c0cce677e7b",
-    "settlements/highlands/dist/roketstad.html": "f1befb95aff277250fb972cf5abef2a9f549f6d2d7e612f80c014fab2cc9c0d5",
+    "settlements/highlands/build-manifest-roketstad.json": "4068bc6c21792cc264490b23228ef22b5d4aaba7c17f609f0200b05f591d9f55",
+    "settlements/highlands/dist/roketstad.html": "0a4d1adfa65b42101485fa1d076988b5d1b6d2550db9aa26ad2a17fce0b25874",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "17cb8333d23664dee5d0427acc660b92a70ca11e0f227938db573a1cf45a0cc8",
-    "settlements/highlands/build-manifest-roketstad.json": "a1ad02c2cf19d073c21cf4af79a8c178ea5f85c9687f435f3a2e6c0cce677e7b",
-    "settlements/highlands/dist/roketstad.html": "f1befb95aff277250fb972cf5abef2a9f549f6d2d7e612f80c014fab2cc9c0d5",
+    "settlements/highlands/build-manifest-roketstad.json": "4068bc6c21792cc264490b23228ef22b5d4aaba7c17f609f0200b05f591d9f55",
+    "settlements/highlands/dist/roketstad.html": "0a4d1adfa65b42101485fa1d076988b5d1b6d2550db9aa26ad2a17fce0b25874",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   }

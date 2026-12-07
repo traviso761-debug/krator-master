@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 12,
-  "totalPieces": 1503,
-  "totalPrototypes": 1503,
-  "totalTris": 4686345,
+  "totalPieces": 1528,
+  "totalPrototypes": 1528,
+  "totalTris": 4747559,
   "order": [
     "ringsea",
     "port-ships",
@@ -32,7 +32,7 @@
       "blurb": "All 41 Ring Sea ships & boats, 3 Dalab Great Lake hulls, 3 Eternian State Canal barges/launches, and 4 Xanadu lake & river craft moored at true y=0 waterline with painted faction sails, bronze rams, and walkable decks.",
       "pieceCount": 50,
       "protoCount": 50,
-      "totalTris": 1225253,
+      "totalTris": 1224605,
       "bytes": 0,
       "cultures": [
         "ancients-salvage",
@@ -1791,7 +1791,7 @@
           ],
           "waterline": true,
           "airH": 7.432,
-          "tris": 840,
+          "tris": 408,
           "bounds": [
             -3.523,
             -1.1,
@@ -1827,7 +1827,7 @@
           ],
           "waterline": true,
           "airH": 8.173,
-          "tris": 2548,
+          "tris": 2332,
           "bounds": [
             -7.014,
             -0.6,
@@ -1852,7 +1852,7 @@
       "blurb": "Monumental 140m–368m Ancient ocean vessels from kits/port: Container Feeder, Panamax & Ultra-Large Container Ships, 320m Angled-Deck Drone Carrier, and 150m Attack Submarine (Intact & Reclaimed Floating-Town states).",
       "pieceCount": 5,
       "protoCount": 5,
-      "totalTris": 136190,
+      "totalTris": 131150,
       "bytes": 0,
       "cultures": [
         "ancient"
@@ -1890,7 +1890,7 @@
           ],
           "waterline": true,
           "airH": 66.515,
-          "tris": 27114,
+          "tris": 24666,
           "bounds": [
             -39,
             -11,
@@ -1925,7 +1925,7 @@
           ],
           "waterline": true,
           "airH": 19.525,
-          "tris": 5870,
+          "tris": 5006,
           "bounds": [
             -6.8,
             -9.9,
@@ -1960,7 +1960,7 @@
           ],
           "waterline": true,
           "airH": 31.94,
-          "tris": 12180,
+          "tris": 11604,
           "bounds": [
             -11.4,
             -7.5,
@@ -1995,7 +1995,7 @@
           ],
           "waterline": true,
           "airH": 57.94,
-          "tris": 67168,
+          "tris": 66592,
           "bounds": [
             -29.4,
             -15,
@@ -2030,7 +2030,7 @@
           ],
           "waterline": true,
           "airH": 42.34,
-          "tris": 23858,
+          "tris": 23282,
           "bounds": [
             -16.4,
             -12,
@@ -4147,7 +4147,7 @@
       "blurb": "Ancient standard-gauge locomotives & freight/passenger rail cars alongside cultural non-motorized transport: Scyvoi & Fellgang carved vardos, Voth caravan carts, camel carts & hawdaj litters, Republican wagons, and Molu-Che haulage sleds.",
       "pieceCount": 21,
       "protoCount": 21,
-      "totalTris": 89154,
+      "totalTris": 61054,
       "bytes": 0,
       "cultures": [
         "ancient",
@@ -4641,8 +4641,8 @@
           "role": "transport",
           "drive": "drawn",
           "blurb": "Scyvoi Great Ger Wagon from kits/scyvoi (6.2x13.2x5 m).",
-          "w": 5.442,
-          "d": 12.157,
+          "w": 4.7,
+          "d": 11.276,
           "h": 4.053,
           "draft": 0,
           "deckY": 0,
@@ -4653,14 +4653,14 @@
           ],
           "waterline": false,
           "airH": 4.034,
-          "tris": 21440,
+          "tris": 11360,
           "bounds": [
-            -2.721,
+            -2.35,
             -0.019,
             -5.973,
-            2.721,
+            2.35,
             4.034,
-            6.183
+            5.303
           ]
         },
         "scyvoi_cart_supply": {
@@ -4732,8 +4732,8 @@
           "drive": "drawn",
           "blurb": "Desert Nomad Draught Camel Cart from kits/desert-nomads (2.6x7.6x2.5 m).",
           "w": 2.28,
-          "d": 7.371,
-          "h": 2.352,
+          "d": 4.905,
+          "h": 1.912,
           "draft": 0,
           "deckY": 0,
           "variants": 2,
@@ -4742,15 +4742,15 @@
             "Variant 2"
           ],
           "waterline": false,
-          "airH": 2.33,
-          "tris": 10762,
+          "airH": 1.89,
+          "tris": 1900,
           "bounds": [
             -1.14,
             -0.022,
             -2.5,
             1.14,
-            2.33,
-            4.871
+            1.89,
+            2.405
           ]
         },
         "nomad_camel_hawdaj": {
@@ -4760,10 +4760,10 @@
           "family": "litter",
           "role": "transport",
           "drive": "drawn",
-          "blurb": "Desert Nomad Camel Litter (Hawdaj) from kits/desert-nomads (2.6x3.6x4.4 m).",
+          "blurb": "Desert Nomad Camel Litter (Hawdaj) from kits/desert-nomads (2.6x3.6x2.2 m).",
           "w": 1.112,
-          "d": 2.884,
-          "h": 3.996,
+          "d": 1.26,
+          "h": 1.706,
           "draft": 0,
           "deckY": 0,
           "variants": 2,
@@ -4772,15 +4772,15 @@
             "Variant 2"
           ],
           "waterline": false,
-          "airH": 3.996,
-          "tris": 11310,
+          "airH": 1.706,
+          "tris": 2152,
           "bounds": [
             -0.556,
-            0,
-            -1.063,
+            0.04,
+            -0.63,
             0.556,
-            3.996,
-            1.821
+            1.706,
+            0.63
           ]
         },
         "eternian_wrack_cart": {
@@ -13349,10 +13349,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 1080,
-      "protoCount": 1080,
-      "totalTris": 1649142,
-      "bytes": 80721752,
+      "pieceCount": 1107,
+      "protoCount": 1107,
+      "totalTris": 1757884,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -14258,6 +14258,33 @@
         "xanadu_war_march_map_table",
         "xanadu_war_trophy_wall",
         "xanadu_war_barding_stand",
+        "xanadu_mine_tally_scale_bench",
+        "xanadu_mine_searching_booth",
+        "xanadu_mine_tool_rack",
+        "xanadu_mine_lamp_niche_shelf",
+        "xanadu_mine_bunk_tier",
+        "xanadu_mine_shrine_ore_offering",
+        "xanadu_mill_blanket_strakes",
+        "xanadu_mill_ore_bin_chute",
+        "xanadu_mill_screen_rack",
+        "xanadu_mill_sample_shelf",
+        "xanadu_tears_gold_room_chest",
+        "xanadu_tears_claim_post_bundle",
+        "xanadu_tears_camp_weigh_stand",
+        "xanadu_assay_cupel_mould_bench",
+        "xanadu_assay_bone_ash_bin",
+        "xanadu_assay_charcoal_bin",
+        "xanadu_assay_crucible_shelf",
+        "xanadu_assay_ingot_mould_rack",
+        "xanadu_assay_weighing_table",
+        "xanadu_strongroom_bullion_shelving",
+        "xanadu_mint_die_chest",
+        "xanadu_mint_pyx_cabinet",
+        "xanadu_mint_blank_sorting_table",
+        "xanadu_treasury_coin_shelving",
+        "xanadu_guild_goldbeaters_bench",
+        "xanadu_guild_gold_thread_winding_frame",
+        "xanadu_guild_gilders_size_pot_stand",
         "yuni_court_hyperboloid_throne",
         "yuni_court_trencadis_fountain_basin",
         "yuni_court_convocation_lectern",
@@ -38072,6 +38099,762 @@
             0.367,
             1.886,
             1.09
+          ]
+        },
+        "xanadu_mine_tally_scale_bench": {
+          "key": "xanadu_mine_tally_scale_bench",
+          "name": "Kold-Lod tally house: ore bench, the great steelyard and the crews' chalk board",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod tally house: ore bench, the great steelyard and the crews' chalk board (xanadu, mining).",
+          "w": 1.957,
+          "d": 0.895,
+          "h": 2.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.06,
+          "tris": 4818,
+          "bounds": [
+            -0.979,
+            0,
+            -0.447,
+            0.979,
+            2.06,
+            0.447
+          ]
+        },
+        "xanadu_mine_searching_booth": {
+          "key": "xanadu_mine_searching_booth",
+          "name": "Kold-Lod searching house: the searcher's booth, its bench and the row of felt coats",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod searching house: the searcher's booth, its bench and the row of felt coats (xanadu, mining).",
+          "w": 2.2,
+          "d": 1.01,
+          "h": 2.181,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.181,
+          "tris": 6298,
+          "bounds": [
+            -1.1,
+            0,
+            -0.505,
+            1.1,
+            2.181,
+            0.505
+          ]
+        },
+        "xanadu_mine_tool_rack": {
+          "key": "xanadu_mine_tool_rack",
+          "name": "Kold-Lod tool rack: drill steels in graded slots, jacks on pegs, the sharpening block",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod tool rack: drill steels in graded slots, jacks on pegs, the sharpening block (xanadu, mining).",
+          "w": 1.622,
+          "d": 0.483,
+          "h": 1.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.68,
+          "tris": 3240,
+          "bounds": [
+            -0.811,
+            0,
+            -0.242,
+            0.811,
+            1.68,
+            0.242
+          ]
+        },
+        "xanadu_mine_lamp_niche_shelf": {
+          "key": "xanadu_mine_lamp_niche_shelf",
+          "name": "Kold-Lod lamp shelf: clay tallow lamps and the tallow crock",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Kold-Lod lamp shelf: clay tallow lamps and the tallow crock (xanadu).",
+          "w": 0.9,
+          "d": 0.296,
+          "h": 1.58,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.58,
+          "tris": 4408,
+          "bounds": [
+            -0.45,
+            0,
+            -0.148,
+            0.45,
+            1.58,
+            0.148
+          ]
+        },
+        "xanadu_mine_bunk_tier": {
+          "key": "xanadu_mine_bunk_tier",
+          "name": "Kold-Lod bunkhouse: three-high bunk in felt and yak hide, a dung-cake stove at its foot",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Kold-Lod bunkhouse: three-high bunk in felt and yak hide, a dung-cake stove at its foot (xanadu).",
+          "w": 2.612,
+          "d": 0.957,
+          "h": 2.25,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.25,
+          "tris": 8248,
+          "bounds": [
+            -1.306,
+            0,
+            -0.479,
+            1.306,
+            2.25,
+            0.479
+          ]
+        },
+        "xanadu_mine_shrine_ore_offering": {
+          "key": "xanadu_mine_shrine_ore_offering",
+          "name": "Kold-Lod face shrine: the first ore of a new face under butter lamps",
+          "culture": "xanadu",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Kold-Lod face shrine: the first ore of a new face under butter lamps (xanadu).",
+          "w": 0.8,
+          "d": 0.38,
+          "h": 1.452,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.452,
+          "tris": 2044,
+          "bounds": [
+            -0.4,
+            0,
+            -0.19,
+            0.4,
+            1.452,
+            0.19
+          ]
+        },
+        "xanadu_mill_blanket_strakes": {
+          "key": "xanadu_mill_blanket_strakes",
+          "name": "Kold-Lod mill: the blanket strakes of raw fleece and their wash tub",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod mill: the blanket strakes of raw fleece and their wash tub (xanadu, mining).",
+          "w": 1.37,
+          "d": 2.979,
+          "h": 1.209,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.209,
+          "tris": 2040,
+          "bounds": [
+            -0.685,
+            0,
+            -1.49,
+            0.685,
+            1.209,
+            1.489
+          ]
+        },
+        "xanadu_mill_ore_bin_chute": {
+          "key": "xanadu_mill_ore_bin_chute",
+          "name": "Kold-Lod mill: ore bin with its sliding gate onto the chute",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod mill: ore bin with its sliding gate onto the chute (xanadu, mining).",
+          "w": 1.592,
+          "d": 1.356,
+          "h": 2.076,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.076,
+          "tris": 2846,
+          "bounds": [
+            -0.796,
+            0,
+            -0.678,
+            0.796,
+            2.076,
+            0.678
+          ]
+        },
+        "xanadu_mill_screen_rack": {
+          "key": "xanadu_mill_screen_rack",
+          "name": "Kold-Lod mill: rack of spare punched-iron battery screens",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod mill: rack of spare punched-iron battery screens (xanadu, mining).",
+          "w": 1.516,
+          "d": 0.445,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 1674,
+          "bounds": [
+            -0.758,
+            0,
+            -0.222,
+            0.758,
+            1.6,
+            0.222
+          ]
+        },
+        "xanadu_mill_sample_shelf": {
+          "key": "xanadu_mill_sample_shelf",
+          "name": "Kold-Lod mill: shelf of sealed sample bags under lead tags",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "trade: mining",
+          "blurb": "Kold-Lod mill: shelf of sealed sample bags under lead tags (xanadu, mining).",
+          "w": 1.204,
+          "d": 0.389,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 6774,
+          "bounds": [
+            -0.602,
+            0,
+            -0.194,
+            0.602,
+            1.8,
+            0.194
+          ]
+        },
+        "xanadu_tears_gold_room_chest": {
+          "key": "xanadu_tears_gold_room_chest",
+          "name": "Golden Tears gold-room strongchest: three locks for three keyholders, the clean-up balance above",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: trading",
+          "blurb": "Golden Tears gold-room strongchest: three locks for three keyholders, the clean-up balance above (xanadu, trading).",
+          "w": 1.101,
+          "d": 0.623,
+          "h": 1.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.86,
+          "tris": 1676,
+          "bounds": [
+            -0.55,
+            0,
+            -0.312,
+            0.551,
+            1.86,
+            0.312
+          ]
+        },
+        "xanadu_tears_claim_post_bundle": {
+          "key": "xanadu_tears_claim_post_bundle",
+          "name": "Golden Tears bundle of claim stakes under the house's tear badge",
+          "culture": "xanadu",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Golden Tears bundle of claim stakes under the house's tear badge (xanadu).",
+          "w": 1.342,
+          "d": 0.5,
+          "h": 0.353,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.353,
+          "tris": 956,
+          "bounds": [
+            -0.671,
+            0,
+            -0.25,
+            0.671,
+            0.353,
+            0.25
+          ]
+        },
+        "xanadu_tears_camp_weigh_stand": {
+          "key": "xanadu_tears_camp_weigh_stand",
+          "name": "Golden Tears folding weigh stand for the daily clean-up",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "trade: trading",
+          "blurb": "Golden Tears folding weigh stand for the daily clean-up (xanadu, trading).",
+          "w": 0.86,
+          "d": 0.56,
+          "h": 1.49,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.49,
+          "tris": 2352,
+          "bounds": [
+            -0.43,
+            0,
+            -0.28,
+            0.43,
+            1.49,
+            0.28
+          ]
+        },
+        "xanadu_assay_cupel_mould_bench": {
+          "key": "xanadu_assay_cupel_mould_bench",
+          "name": "Strongwall assay court: bench where cupels are pressed from bone ash",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: alchemy",
+          "blurb": "Strongwall assay court: bench where cupels are pressed from bone ash (xanadu, alchemy).",
+          "w": 1.8,
+          "d": 0.676,
+          "h": 1.57,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.57,
+          "tris": 5350,
+          "bounds": [
+            -0.9,
+            0,
+            -0.338,
+            0.9,
+            1.57,
+            0.338
+          ]
+        },
+        "xanadu_assay_bone_ash_bin": {
+          "key": "xanadu_assay_bone_ash_bin",
+          "name": "Strongwall assay court: lidded bin of sifted bone ash",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Strongwall assay court: lidded bin of sifted bone ash (xanadu).",
+          "w": 0.796,
+          "d": 0.616,
+          "h": 1.131,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.131,
+          "tris": 858,
+          "bounds": [
+            -0.398,
+            0,
+            -0.308,
+            0.398,
+            1.131,
+            0.308
+          ]
+        },
+        "xanadu_assay_charcoal_bin": {
+          "key": "xanadu_assay_charcoal_bin",
+          "name": "Strongwall assay court: lidded bin of charcoal for the furnaces",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Strongwall assay court: lidded bin of charcoal for the furnaces (xanadu).",
+          "w": 0.996,
+          "d": 0.716,
+          "h": 1.331,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.331,
+          "tris": 1498,
+          "bounds": [
+            -0.498,
+            0,
+            -0.358,
+            0.498,
+            1.331,
+            0.358
+          ]
+        },
+        "xanadu_assay_crucible_shelf": {
+          "key": "xanadu_assay_crucible_shelf",
+          "name": "Strongwall assay court: stepped shelf of crucibles graded by size",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Strongwall assay court: stepped shelf of crucibles graded by size (xanadu).",
+          "w": 1.308,
+          "d": 0.466,
+          "h": 1.62,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.62,
+          "tris": 5260,
+          "bounds": [
+            -0.654,
+            0,
+            -0.233,
+            0.654,
+            1.62,
+            0.233
+          ]
+        },
+        "xanadu_assay_ingot_mould_rack": {
+          "key": "xanadu_assay_ingot_mould_rack",
+          "name": "Strongwall assay court: iron rack of ingot moulds",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Strongwall assay court: iron rack of ingot moulds (xanadu).",
+          "w": 1.4,
+          "d": 0.51,
+          "h": 1.29,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.29,
+          "tris": 4030,
+          "bounds": [
+            -0.7,
+            0,
+            -0.255,
+            0.7,
+            1.29,
+            0.255
+          ]
+        },
+        "xanadu_assay_weighing_table": {
+          "key": "xanadu_assay_weighing_table",
+          "name": "Strongwall weighing hall: the stone table, its balance and the tally boards behind",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Strongwall weighing hall: the stone table, its balance and the tally boards behind (xanadu, trading).",
+          "w": 1.86,
+          "d": 1.07,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 3348,
+          "bounds": [
+            -0.93,
+            0,
+            -0.535,
+            0.93,
+            2,
+            0.535
+          ]
+        },
+        "xanadu_strongroom_bullion_shelving": {
+          "key": "xanadu_strongroom_bullion_shelving",
+          "name": "Strongwall strongroom: iron-strapped shelving for bar stacks and the Fifth's chests",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Strongwall strongroom: iron-strapped shelving for bar stacks and the Fifth's chests (xanadu).",
+          "w": 2,
+          "d": 0.642,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 3712,
+          "bounds": [
+            -1,
+            0,
+            -0.321,
+            1,
+            2,
+            0.321
+          ]
+        },
+        "xanadu_mint_die_chest": {
+          "key": "xanadu_mint_die_chest",
+          "name": "Sultan's Mint: the locked die chest with its two keys",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Sultan's Mint: the locked die chest with its two keys (xanadu).",
+          "w": 0.896,
+          "d": 0.583,
+          "h": 0.748,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.748,
+          "tris": 1642,
+          "bounds": [
+            -0.448,
+            0,
+            -0.292,
+            0.448,
+            0.748,
+            0.292
+          ]
+        },
+        "xanadu_mint_pyx_cabinet": {
+          "key": "xanadu_mint_pyx_cabinet",
+          "name": "Sultan's Mint: the pyx cabinet, sealed until the trial",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Sultan's Mint: the pyx cabinet, sealed until the trial (xanadu).",
+          "w": 1,
+          "d": 0.54,
+          "h": 1.93,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.93,
+          "tris": 6422,
+          "bounds": [
+            -0.5,
+            0,
+            -0.27,
+            0.5,
+            1.93,
+            0.27
+          ]
+        },
+        "xanadu_mint_blank_sorting_table": {
+          "key": "xanadu_mint_blank_sorting_table",
+          "name": "Sultan's Mint: blank sorting table with the weighing board",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "Sultan's Mint: blank sorting table with the weighing board (xanadu).",
+          "w": 1.8,
+          "d": 0.9,
+          "h": 1.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.12,
+          "tris": 11068,
+          "bounds": [
+            -0.9,
+            0,
+            -0.45,
+            0.9,
+            1.12,
+            0.45
+          ]
+        },
+        "xanadu_treasury_coin_shelving": {
+          "key": "xanadu_treasury_coin_shelving",
+          "name": "Gihon treasury: numbered shelving for the coin chests",
+          "culture": "xanadu",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Gihon treasury: numbered shelving for the coin chests (xanadu).",
+          "w": 2.21,
+          "d": 0.62,
+          "h": 2.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.1,
+          "tris": 4398,
+          "bounds": [
+            -1.105,
+            0,
+            -0.31,
+            1.105,
+            2.1,
+            0.31
+          ]
+        },
+        "xanadu_guild_goldbeaters_bench": {
+          "key": "xanadu_guild_goldbeaters_bench",
+          "name": "Goldbeaters' bench where the leaf is cut and booked",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Goldbeaters' bench where the leaf is cut and booked (xanadu).",
+          "w": 1.4,
+          "d": 0.72,
+          "h": 0.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.92,
+          "tris": 4482,
+          "bounds": [
+            -0.7,
+            0,
+            -0.36,
+            0.7,
+            0.92,
+            0.36
+          ]
+        },
+        "xanadu_guild_gold_thread_winding_frame": {
+          "key": "xanadu_guild_gold_thread_winding_frame",
+          "name": "Gold thread winding frame for the drawloom's spools",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: weaving",
+          "blurb": "Gold thread winding frame for the drawloom's spools (xanadu, weaving).",
+          "w": 1.458,
+          "d": 0.77,
+          "h": 1.31,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.31,
+          "tris": 6612,
+          "bounds": [
+            -0.729,
+            0,
+            -0.385,
+            0.729,
+            1.31,
+            0.385
+          ]
+        },
+        "xanadu_guild_gilders_size_pot_stand": {
+          "key": "xanadu_guild_gilders_size_pot_stand",
+          "name": "Gilders' stand: size pots warm over a brazier, the brush rest",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Gilders' stand: size pots warm over a brazier, the brush rest (xanadu).",
+          "w": 0.485,
+          "d": 0.486,
+          "h": 0.962,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.962,
+          "tris": 2688,
+          "bounds": [
+            -0.243,
+            0,
+            -0.243,
+            0.243,
+            0.962,
+            0.243
           ]
         },
         "yuni_court_hyperboloid_throne": {

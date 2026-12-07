@@ -103,7 +103,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -233,10 +233,10 @@
     "kits/construction/src/10-cons-site.js": "fcc9f2b1d736a036a05ae43206458cffddd05582be8670f8f235a627e611e1e9",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
-    "kits/interiors/sets/xanadu.js": "249887a04d25ba4b7fe007d2df76c3e348d5ace69df76d7ac597436c2e9ccde0",
+    "kits/interiors/sets/xanadu.js": "e54602ad2766a7ffdb75858268fde682c334877b47a9a7bf5a01c34e96300fda",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -497,13 +497,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gihon/build-manifest-town.json": "6aac325653a4a19d14bfb7751f09d074dac0a44956e2c6794fbff8c55fe8c595",
-    "settlements/gihon/dist/gihon.html": "3ee77dd9532e349d01076f30720ad96ff1060bf804a87a17bd1b2f3a7b9e1f71",
+    "settlements/gihon/build-manifest-town.json": "dda3018dbb206a6e358048627245cee1fcdb7571abee65055ca29361228213e0",
+    "settlements/gihon/dist/gihon.html": "87ac8f2a99e061a7e4a92f7d85faaefbab2af21d49bc029ad787fe15452e6ff4",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
    },
    "outputs_raw": {
-    "settlements/gihon/build-manifest-town.json": "6aac325653a4a19d14bfb7751f09d074dac0a44956e2c6794fbff8c55fe8c595",
-    "settlements/gihon/dist/gihon.html": "3ee77dd9532e349d01076f30720ad96ff1060bf804a87a17bd1b2f3a7b9e1f71",
+    "settlements/gihon/build-manifest-town.json": "dda3018dbb206a6e358048627245cee1fcdb7571abee65055ca29361228213e0",
+    "settlements/gihon/dist/gihon.html": "87ac8f2a99e061a7e4a92f7d85faaefbab2af21d49bc029ad787fe15452e6ff4",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
    }
   }

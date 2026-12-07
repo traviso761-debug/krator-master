@@ -90,7 +90,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-xanadu.js": "39078ad48f49fb590efd3c8b5ab56010342ab472af612e879ac8950fb4146003",
+    "kits/catalog/krator-master-furniture-xanadu.js": "361369c22e64571769ab981de9b235562d2f82ee09eedbeacf61c22439dcb7cd",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -393,14 +393,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tungang/build-manifest.json": "bdca51eb8f34aafbfaecc40b4f888ce36c002cc5a9fc0ad8de084157303ac283",
-    "kits/tungang/dist/tungang.html": "33e7bbbbbf80f113ee7a866136abf1f2faa7a67a6d731ae7a71c079ce24db1e6",
+    "kits/tungang/build-manifest.json": "2d7c5417937a188b5e015bf6054c56486ed1196546719d671d8b6e1af30c9b91",
+    "kits/tungang/dist/tungang.html": "8db971e6dfd5141e722261ee4179d88f6f047c045d1418800abf4f606208e49e",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    },
    "outputs_raw": {
-    "kits/tungang/build-manifest.json": "bdca51eb8f34aafbfaecc40b4f888ce36c002cc5a9fc0ad8de084157303ac283",
-    "kits/tungang/dist/tungang.html": "33e7bbbbbf80f113ee7a866136abf1f2faa7a67a6d731ae7a71c079ce24db1e6",
+    "kits/tungang/build-manifest.json": "2d7c5417937a188b5e015bf6054c56486ed1196546719d671d8b6e1af30c9b91",
+    "kits/tungang/dist/tungang.html": "8db971e6dfd5141e722261ee4179d88f6f047c045d1418800abf4f606208e49e",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    }
