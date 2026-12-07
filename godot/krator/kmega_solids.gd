@@ -388,8 +388,9 @@ static func settle(list: Array, under: Callable, wear: float, sc: float, sink :=
 # ------------------------------------------------------------------------------------------------- wearing and drawing
 
 ## draws a solid into B with its corners and edges worn round by `wear` (0 sharp to 1). UV carries what the shader weathers
-## by: x the height over the ground (height: Callable (point) -> m), y the wear, plus 2 on a fresh break
-static func emit(B: KBuildM, sol: Dictionary, wear: float, sc: float, height: Callable) -> void:
+## by: x the height over the ground (height: Callable (point) -> m), y the wear, plus 2 on a fresh break, plus 4 x code (the
+## inlay, kmega_inlay.code_of)
+static func emit(B: KBuildM, sol: Dictionary, wear: float, sc: float, height: Callable, code := 0) -> void:
 	var key := str(sol["key"])
 	var pts := points(sol)
 	var mid := centre(pts)
@@ -398,7 +399,7 @@ static func emit(B: KBuildM, sol: Dictionary, wear: float, sc: float, height: Ca
 	var edges := {}
 	var corners := {}
 	var put := func(a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc: Vector3, fr: float) -> void:
-		var y := wear + 2.0 * fr
+		var y := wear + 2.0 * fr + 4.0 * float(code)
 		tris.append([a, b, c, na, nb, nc, Vector2(height.call(a), y), Vector2(height.call(b), y), Vector2(height.call(c), y)])
 	var faces: Array = sol["f"]
 	for k in range(faces.size()):

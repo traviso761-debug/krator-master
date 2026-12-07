@@ -1,13 +1,14 @@
 // Krator Ancient Megalith shader: dark cyclopean stone fused with oxidized bronze / verdigris circuit inlays
 // and rare faint glowing trace lines. Used across Krator; concentrated in the Hill Talei upland.
 // The same shader draws the megalith's metals. Weathering is read from UV (kmega_solids.emit): x the height over the ground
-// in metres, y the wear 0..1, plus 2 on a fresh break. Geometry with no UV (precinct stones) stays unweathered.
+// in metres, y the wear 0..1, plus 2 on a fresh break, plus 4 x the inlay code (kmega_inlay.code_of). Geometry with no UV
+// (precinct stones) stays unweathered and wears the spirals.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D inlay_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray inlay_set : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec2 rock_tile_m = vec2(2.6, 2.6);
 uniform vec2 inlay_tile_m = vec2(4.4, 4.4);
@@ -36,6 +37,8 @@ varying vec3 v_wp;
 varying vec3 v_wn;
 varying vec3 v_ln;
 varying vec3 v_pm;
+varying flat float v_code;
+varying flat float v_rest;
 
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -118,6 +121,8 @@ void vertex() {
 	v_ln = normalize(NORMAL);
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_code = floor((UV.y + 0.5) / 4.0);
+	v_rest = UV.y - 4.0 * v_code;
 }
 
 void fragment() {
@@ -127,8 +132,8 @@ void fragment() {
 	bw = bw * bw;
 	bw /= max(bw.x + bw.y + bw.z, 1e-5);
 
-	float fresh = step(1.5, UV.y);
-	float wear = clamp(UV.y - 2.0 * fresh, 0.0, 1.0);
+	float fresh = step(1.5, v_rest);
+	float wear = clamp(v_rest - 2.0 * fresh, 0.0, 1.0);
 	float above = UV.x;
 
 	vec2 inv_r = 1.0 / max(rock_tile_m, vec2(0.1));
@@ -146,13 +151,41 @@ void fragment() {
 		      + texture(fresh_tex, vec2(v_wp.x, -v_wp.y) * 0.62).rgb * bw.z) * fresh_tint;
 	}
 
-	vec2 inv_i = 1.0 / max(inlay_tile_m, vec2(0.1));
+	// which inlay this megalith wears
+	float code = floor(v_code + 0.5);
+	float layer = mod(code, 8.0);
+	float size_i = mod(floor(code / 8.0), 3.0);
+	float layout = mod(floor(code / 24.0), 3.0);
+	float tone = floor(code / 72.0);
+	float size = size_i < 0.5 ? 1.0 : (size_i < 1.5 ? 0.65 : 1.6);
+	vec2 inv_i = 1.0 / max(inlay_tile_m * size, vec2(0.1));
 	vec2 in_x = vec2(v_wp.z, -v_wp.y) * inv_i;
 	vec2 in_y = v_wp.xz * inv_i;
 	vec2 in_z = vec2(v_wp.x, -v_wp.y) * inv_i;
-	vec2 inlay = texture(inlay_tex, in_x).rg * bw.x
-	           + texture(inlay_tex, in_y).rg * bw.y
-	           + texture(inlay_tex, in_z).rg * bw.z;
+	vec2 inlay = texture(inlay_set, vec3(in_x, layer)).rg * bw.x
+	           + texture(inlay_set, vec3(in_y, layer)).rg * bw.y
+	           + texture(inlay_set, vec3(in_z, layer)).rg * bw.z;
+	if (layout > 0.5 && abs(normalize(v_wn).y) < 0.7) {
+		float cover = 1.0;
+		float rim = 0.0;
+		if (layout < 1.5) {
+			// registers: carved bands with plain stone between, a rule along each edge
+			float f = fract(above / (3.4 + 2.6 * size));
+			float rule = 0.07 / (3.4 + 2.6 * size);
+			cover = step(f, 0.52);
+			rim = max(1.0 - step(rule, f), step(0.52, f) * step(f, 0.52 + rule));
+		} else {
+			// panels: some framed, the rest left plain
+			float along = an.x > an.z ? v_wp.z : v_wp.x;
+			vec2 cell = vec2(2.4, 3.6) * (0.6 + 0.4 * size);
+			vec2 pc = vec2(along, above) / cell;
+			vec2 pf = fract(pc);
+			cover = step(0.45, hash13(vec3(floor(pc), an.x > an.z ? 3.0 : 8.0)));
+			vec2 edge = min(pf, 1.0 - pf) * cell;
+			rim = cover * (1.0 - step(0.07, min(edge.x, edge.y)));
+		}
+		inlay = vec2(max(inlay.r * cover, rim), inlay.g * cover);
+	}
 
 	float up = smoothstep(0.55, 0.88, normalize(v_wn).y);
 	float side = 1.0 - smoothstep(0.30, 0.70, abs(normalize(v_wn).y));
@@ -165,7 +198,9 @@ void fragment() {
 	float metal_m = smoothstep(0.25, 0.72, inlay.r) * inlay_strength * (1.0 - gone) * (1.0 - fresh);
 	float trace_m = smoothstep(0.30, 0.80, inlay.g) * (1.0 - 0.45 * gone) * (1.0 - fresh);
 	float patina = vnoise(v_wp.xz * 0.35 + vec2(v_wp.y * 0.28));
-	vec3 mcol = mix(metal_bronze, metal_verdigris, smoothstep(0.28, 0.72, patina)) * mix(1.0, 0.45 + 0.8 * n_mid, wear);
+	vec3 bright = tone < 0.5 ? metal_bronze : (tone < 1.5 ? vec3(0.34, 0.115, 0.055) : vec3(0.36, 0.36, 0.33));
+	vec3 aged = tone < 1.5 ? metal_verdigris : vec3(0.13, 0.16, 0.19);
+	vec3 mcol = mix(bright, aged, smoothstep(0.28, 0.72, patina)) * mix(1.0, 0.45 + 0.8 * n_mid, wear);
 
 	vec3 col = rcol;
 	float rough = 0.84;

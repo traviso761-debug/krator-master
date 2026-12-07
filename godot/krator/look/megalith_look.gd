@@ -114,6 +114,19 @@ func _plan() -> void:
 	for pair: Array in [["kerf_grid", 11], ["gouged_chevron", 204], ["organ_pipes", 3779], ["cast_pillar", 11]]:
 		for wr: float in [0.0, 0.55, 1.0]:
 			_cell("wear", "%s wear %.2f" % [pair[0], wr], {"sil": pair[0], "design_seed": pair[1], "wear": wr}, {"near": true})
+	# N: the inlay: every pattern, then layouts, sizes and metals, on one face
+	var face := {"sil": "kerf_grid", "design_seed": 11, "wear": 0.3, "inlay": "spirals", "inlay_size": 1.0,
+		"inlay_layout": "full", "inlay_tone": "bronze"}
+	for pair: Array in [["inlay", ["spirals", "rings", "fret", "traces", "chevrons", "tallies", "lozenges", "bare"]],
+			["inlay_layout", ["registers", "panels"]], ["inlay_size", [0.65, 1.6]], ["inlay_tone", ["copper", "pewter"]]]:
+		for value: Variant in pair[1]:
+			var rec := face.duplicate()
+			rec[pair[0]] = value
+			_cell("inlay", "%s %s" % [str(pair[0]).trim_prefix("inlay_"), value], rec, {"near": true})
+	for name: String in ["spirals", "rings", "fret", "traces", "chevrons", "tallies", "lozenges", "bare"]:
+		var lit := face.duplicate()
+		lit.merge({"inlay": name, "glow": "cyan"}, true)
+		_cell("inlaynight", "lit %s" % name, lit, {"near": true, "night": true, "full": true, "phase": 1.0})
 
 
 func _initialize() -> void:

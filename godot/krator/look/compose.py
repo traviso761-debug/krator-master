@@ -25,6 +25,8 @@ PLAN = [
     ('13-ruined', 'Ruined: every kind, design seed 3779', 'ruined', 0, 99, 7),
     ('14-semi', 'Semi-ruined: every kind, design seed 3779', 'semi', 0, 99, 7),
     ('15-wear', 'Weathering, close to: wear 0, 0.55 (intact default), 1', 'wear', 0, 99, 6),
+    ('16-inlay', 'Inlay: eight patterns, then layouts, sizes and metals', 'inlay', 0, 99, 7),
+    ('17-inlay-night', 'Inlay by night: the eight patterns lit', 'inlaynight', 0, 99, 4),
 ]
 
 

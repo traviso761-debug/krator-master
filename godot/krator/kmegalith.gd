@@ -12,7 +12,7 @@ extends RefCounted
 const KBuild := preload("res://krator/kbuild.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const KSolids := preload("res://krator/kmega_solids.gd")
-const HtPatterns := preload("res://hill_talei/ht_patterns.gd")
+const KInlay := preload("res://krator/kmega_inlay.gd")
 const MEGA_SHADER := preload("res://krator/kmegalith.gdshader")
 const MEGA_SLIT_SHADER := preload("res://krator/kmegalith_slit.gdshader")
 const KTexWire := preload("res://krator/ktex_wire.gd")
@@ -131,7 +131,7 @@ static func _ring(B: KBuild, key: String, cy: float, r: float, thick: float, dee
 
 
 static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
-	var inlay := HtPatterns.megalith_inlay_tex()
+	var inlay := KInlay.textures()
 	var rock_alb: Texture2D = null
 	var rock_nrm: Texture2D = null
 	var ht_dir := repo_root + "/kits/hill-talei/tex"
@@ -160,7 +160,7 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 			sm.set_shader_parameter("rock_normal", rock_nrm)
 		if rock_alb != null:
 			sm.set_shader_parameter("fresh_tex", rock_alb)
-		sm.set_shader_parameter("inlay_tex", inlay)
+		sm.set_shader_parameter("inlay_set", inlay)
 		sm.set_shader_parameter("stone_tint", tint)
 		sm.set_shader_parameter("inlay_strength", inlay_k)
 		sm.set_shader_parameter("metallic_base", mbase)
@@ -348,6 +348,11 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 		"gold_inlays": u.call(10) > 0.50,
 		"crown_spurs": u.call(11) > 0.45,
 		"base_portal": u.call(12) > 0.35,
+		# the inlay: which pattern, how large, how it is laid out and in what metal (kmega_inlay.gd)
+		"inlay": int(float(u.call(16)) * KInlay.NAMES.size()),
+		"inlay_size": int(float(u.call(17)) * 3.0),
+		"inlay_layout": 0 if u.call(18) < 0.4 else (1 if u.call(18) < 0.7 else 2),
+		"inlay_tone": 0 if u.call(19) < 0.55 else (1 if u.call(19) < 0.8 else 2),
 	}
 
 
@@ -395,11 +400,12 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	var sc := clampf(float(rec.get("scale", 1.0)), 0.35, 2.2)
 	var revered := bool(rec.get("revered", false))
 	var wear := wear_of(rec, state)
-	var dseed := int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
+	var dseed:= int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
 	var sil := str(rec.get("sil", rec.get("arch", "")))
 	var dna := design_dna(dseed, sil)
 	if rec.has("tint"):   # the relief's colour, chosen by whoever places the stone beside others
 		dna["tint"] = str(rec["tint"])
+	var code := KInlay.code_of(dna, rec)
 
 	# a wide kind pushes its neighbours out: the record's spacing or radius, or what its width needs, whichever is more
 	var clear := span_m(dna, sc)
@@ -441,7 +447,7 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 		# In twin/triplet groups, vary partial damage naturally if state == "semi"
 		if state == "semi" and positions.size() >= 2 and midx % 2 == 1:
 			m_state = "intact"
-		_place_member(B, dna, mats, ground, wpos.x, wpos.z, m_yaw, lcant, midx, m_state, glow, cycle, sc, origin, wear)
+		_place_member(B, dna, mats, ground, wpos.x, wpos.z, m_yaw, lcant, midx, m_state, glow, cycle, sc, origin, wear, code)
 
 	if revered:
 		var cy := float(ground.call(x, z))
@@ -475,15 +481,15 @@ static func _height_fn(B: KBuild, ground: Callable, origin: Vector3) -> Callable
 		return q.y - float(ground.call(q.x, q.z))
 
 
-static func _emit_all(B: KBuild, solids: Array, wear: float, sc: float, height: Callable) -> void:
+static func _emit_all(B: KBuild, solids: Array, wear: float, sc: float, height: Callable, code: int) -> void:
 	for s: Dictionary in solids:
-		KSolids.emit(B, s, wear, sc, height)
+		KSolids.emit(B, s, wear, sc, height, code)
 
 
 static func _place_member(
 	B: KBuild, dna: Dictionary, mats: Dictionary, ground: Callable,
 	wx: float, wz: float, yaw: float, cant: float, midx: int,
-	state: String, glow: String, cycle: String, sc: float, origin: Vector3, wear: float
+	state: String, glow: String, cycle: String, sc: float, origin: Vector3, wear: float, code: int
 ) -> void:
 	var sm := _stone_mat(mats, dna, glow, state, cycle)
 	var bm := _metal_mat(mats, str(dna["metal_style"]))
@@ -507,7 +513,7 @@ static func _place_member(
 		_build_anatomy(S, dna, sm, bm, gm, mats, glow, state, cycle, sc, 0.2, 1.0, false)
 		S.pop()
 		KSolids.keep_joints(S.solids)
-		_emit_all(B, S.solids, wear, sc, height)
+		_emit_all(B, S.solids, wear, sc, height, code)
 		# Spoil mound collar & occasional timber excavation prop frame around emergent shaft
 		B.push(Transform3D(Basis(Vector3.UP, yaw), at))
 		var mound := maxf(fp.x, fp.y) * 0.72
@@ -528,7 +534,7 @@ static func _place_member(
 	if state == "intact":
 		KSolids.keep_joints(S.solids)
 		for s: Dictionary in S.solids:
-			KSolids.emit(B, KSolids.moved(s, stand), wear, sc, height)
+			KSolids.emit(B, KSolids.moved(s, stand), wear, sc, height, code)
 		return
 
 	var full := float(dna["h"]) * sc
@@ -544,12 +550,12 @@ static func _place_member(
 		stump.append(KSolids.moved(s, stand))
 	KSolids.keep_joints(stump)
 	KSolids.settle(stump, ground_under, wear, sc)
-	_emit_all(B, stump, wear, sc, height)
+	_emit_all(B, stump, wear, sc, height, code)
 
 	var heap := {"frame": flat, "ox": 0.0, "oz": side * maxf(fp.y, d) * 0.45,
 		"rx": maxf(fp.x, w) * 0.80 + 1.2 * sc, "rz": maxf(fp.y, d) * 0.70 + (2.6 if state == "ruined" else 1.8) * sc,
 		"h": (1.25 if state == "ruined" else 0.60) * sc, "seed": KRand.mix32(seed + 11)}
-	_heap(B, heap, sm, bm, sc, wear, height, 34 if state == "ruined" else 18)
+	_heap(B, heap, sm, bm, sc, wear, height, 34 if state == "ruined" else 18, code)
 
 	# the fallen part, in the shards it broke into
 	var onto := func(p: Vector3) -> float:
@@ -582,7 +588,7 @@ static func _place_member(
 			laid.append(KSolids.moved(s, t))
 		KSolids.keep_joints(laid)
 		KSolids.settle(laid, onto, wear, sc, 0.22 * sc, true)
-		_emit_all(B, laid, wear, sc, height)
+		_emit_all(B, laid, wear, sc, height, code)
 
 
 ## breaks the anatomy (solids after the base) along a jagged line: {"level": its mean height, "stump": [solid], "fallen":
@@ -672,7 +678,7 @@ static func _heap_at(heap: Dictionary, q: float, a: float, lift: float, height: 
 
 
 ## a heap of broken stone at the foot: a lumpy bed and a cover of broken pieces, the odd one still carrying metal
-static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float, wear: float, height: Callable, count: int) -> void:
+static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float, wear: float, height: Callable, count: int, code: int) -> void:
 	var frame: Transform3D = heap["frame"]
 	var seed := int(heap["seed"])
 	var segs := HEAP_SIDES * 2
@@ -750,7 +756,7 @@ static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float
 			turn = turn * Basis(Vector3.RIGHT, PI)
 		var lie: Array = [KSolids.moved(chunk, Transform3D(turn, p))]
 		KSolids.settle(lie, onto, wear * 0.5, sc, size.y * 0.35, true)
-		KSolids.emit(B, lie[0], wear * 0.5, sc, height)
+		KSolids.emit(B, lie[0], wear * 0.5, sc, height, code)
 
 
 ## Dispatches one of the 8 compositional procedural sculptural families plus modular appendages.
@@ -1154,7 +1160,9 @@ static func draw_eye_stone(rec: Dictionary, mats: Dictionary, ground: Callable, 
 	# Offering lip for wool ribbons
 	S.box(sm, Vector3(0.0, ht * 0.42, d * 0.36), Vector3(w * 0.72, 0.22 * sc, 0.34 * sc), 0.0, false)
 	KSolids.keep_joints(S.solids)
-	_emit_all(B, S.solids, float(rec.get("wear", 0.65)), sc, _height_fn(B, ground, origin))
+	# a milestone's own small carving
+	var roll := {"inlay": absi(KRand.mix32(h + 71)) % KInlay.NAMES.size(), "inlay_size": 1}
+	_emit_all(B, S.solids, clampf(float(rec.get("wear", 0.65)), 0.0, 1.0), sc,_height_fn(B, ground, origin), KInlay.code_of(roll, rec))
 
 
 # Hill Talei keeper precinct around revered capital Megalith sets (works for solo, twins, triplets, or rare circle)

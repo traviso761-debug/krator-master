@@ -2,7 +2,7 @@
 
 The generator is [kmegalith.gd](kmegalith.gd), with [kmegalith.gdshader](kmegalith.gdshader) (stone and inlay) and
 [kmegalith_slit.gdshader](kmegalith_slit.gdshader) (the glowing cleft). Its faults are fixed, it has new metals and two
-carved stones, the 21 kinds have bolder shapes, and they now weather and break (all below). The sheets are in
+carved stones, the 21 kinds have bolder shapes, they weather and break, and their inlay varies (all below). The sheets are in
 [look/sheets](look/sheets); say "more like #12, less like #31".
 
 ## Parameters
@@ -20,6 +20,8 @@ carved stones, the 21 kinds have bolder shapes, and they now weather and break (
 | `cycle` | `random`, `lunar` (brightness follows a moon's lit fraction) |
 | `revered` | adds the keeper precinct (not on the sheet); the keepers also halve the wear |
 | `wear` | 0 (new) to 1. Left out: intact 0.55, semi 0.75, buried 0.8, ruined 0.9; Eye-Stones 0.65 |
+| `inlay` | `spirals`, `rings`, `fret`, `traces`, `chevrons`, `tallies`, `lozenges`, `bare`. Left out, the seed picks |
+| `inlay_size`, `inlay_layout`, `inlay_tone` | 0.65, 1 or 1.6; `full`, `registers`, `panels`; `bronze`, `copper`, `pewter`. Left out, the seed picks |
 | `tint` | the relief stone's colour: `bone`, `slate`, `oxblood`, `jade`. Left out, the seed picks one that stands off the metal |
 
 **Rolled by the seed** (cannot be set in the record): height 13 to 23 m, width 3.2 to 6.2 m, depth 2.0 to 4.4 m, each
@@ -50,6 +52,9 @@ drawn as a plinth. Cell captions list the seed's switches, whether or not the ki
 | 161-181 | `13-ruined` | every kind ruined, seed 3779 ([before](look/sheets/13-ruined-before.jpg)) |
 | 182-202 | `14-semi` | every kind semi-ruined ([before](look/sheets/14-semi-before.jpg)) |
 | 203-214 | `15-wear` | close to, wear 0, 0.55 and 1 ([before](look/sheets/15-wear-before.jpg)) |
+| 215-222 | `16-inlay` | the eight inlay patterns |
+| 223-228 | `16-inlay` | registers, panels, small, large, copper, pewter |
+| 229-236 | `17-inlay-night` | the eight patterns lit |
 
 [12-outlines-before](look/sheets/12-outlines-before.jpg) is the same 21 cells with the old shapes.
 
@@ -62,11 +67,28 @@ reliquary_lantern 55, labyrinth_cubes 58, kerf_grid 61.
 is 1.8 m. Only the generator's materials are loaded, so the buried state's spoil mound and props (#72, #76) wear
 megalith material instead of the Hill Talei drystone and timber. On 89-108 the pulsing is switched off so the glow shows.
 
+## Inlay (2026-12-07)
+
+There was one spiral-and-grid pattern at one size. Now each megalith rolls its own from its seed
+([the choices](look/sheets/16-inlay.jpg), [lit](look/sheets/17-inlay-night.jpg); kinds 1-7
+[before](look/sheets/1-kinds-a-before.jpg) and [after](look/sheets/1-kinds-a.jpg)):
+
+- **Pattern:** spirals, target rings, key fret, conduit traces, chevrons, knotted tally cords, nested diamonds, or
+  nearly bare (one notched channel).
+- **Size:** 0.65, 1 or 1.6 of the old tile.
+- **Layout:** all over (4 in 10), horizontal registers with a ruled edge (3 in 10), or framed panels with plain stone
+  between (3 in 10).
+- **Metal of the inlay:** bronze going to verdigris, red copper going to verdigris, or pewter going blue-grey.
+
+Twins, triplets and circles share one design, so their members match. An Eye-Stone rolls a small pattern of its own. The
+glyph, relief and metal surfaces take no inlay, as before. The code is [kmega_inlay.gd](kmega_inlay.gd); the eight
+textures take under a second to draw when a world loads, and no new materials were added.
+
 ## Weathering and ruin (2026-12-07)
 
 **Weathering**, all scaled by `wear`: edges rounded and corners knocked off (joints stay sharp); bleached and dark
 patches; rain streaks; crusts of grey-green and ochre lichen; damp earth and growth up from the ground; soil and moss on
-shelves; jagged cracks; pitting. The spiral inlay wears away in stretches. The metals now use the same shader, so bronze
+shelves; jagged cracks; pitting. The inlay wears away in stretches. The metals now use the same shader, so bronze
 and copper go green, iron rusts and the electrum tarnishes. Wear 0 is close to the old, new-built look.
 
 **Ruin.** The megalith itself is cut along a jagged line, column by column across its width: semi at about 0.6 of its
@@ -142,7 +164,9 @@ excluded from generation, since nothing fails.
   ones (louvred, kerf_grid, labyrinth, poem_stack) end as much the same pile of blocks. `reliquary_lantern`'s fallen
   roof is one big slab on its edge (#179).
 - **Heap.** It reads as a low mound with some blocks; its own bed is smooth between them.
-- **Repetition.** The inlay is broken up where it has worn, but it is still one pattern at one size (#85-88).
+- **Inlay.** At a distance fret, traces and tallies read alike as fine texture; rings, chevrons and diamonds stay
+  clear. Registers and panels show less than the patterns do. The pattern is still projected from the world's axes, so it
+  can be cut at a pier or a rib, and round shafts smear it slightly.
 - **Up close.** Edges are rounded but faces are flat: no spalled patches or bites out of the middle of a face.
 - **Body stone.** Dark and cast look the same (#116-119 against #124-127) and pale is only slightly lighter; the glyph
   and relief stones (#128-139) stand apart.
@@ -150,11 +174,10 @@ excluded from generation, since nothing fails.
   close to (#131) but pale and busy at a distance, and smears slightly on round shafts.
 - **Ground.** Nothing floats. On a slope the footing becomes a tall block the full drop high (#81-83).
 - **Scale.** Scale only magnifies: no steps, openings or detail that make a 30 m stone read bigger than a 5 m one.
-- **Night.** The stones go nearly black and only the cleft and spirals show. Lunar at 0.1 is close to off (#109).
+- **Night.** The stones go nearly black and only the cleft and the inlay's channels show. Lunar at 0.1 is close to off (#109).
 
 ## Directions left
 
-- **Inlay:** several patterns and sizes, so the surface stops repeating.
 - **Footing and scale:** footings that step down a slope; detail that makes the big ones read big.
 
 ## Metals (replaced 2026-12-07)
@@ -164,7 +187,7 @@ The fish-scale gilt is gone. Four sets generated with Meshy, [seen tiled](look/s
 `metal.copper.weathered.streaked` (half the bronze designs). The bronze's channels read a little like brickwork.
 [10-metal-candidates](look/sheets/10-metal-candidates.jpg) shows other library sets if one of these is not wanted.
 
-**Carved stones** (the owner's two images), neither with the spiral inlay:
+**Carved stones** (the owner's two images), neither with an inlay:
 
 - `stone.carved.glyph.sandstone`: angular glyph bands.
 - `stone.carved.spiral.circuit`: spirals and circuit traces, tinted bone, slate, oxblood or jade.
@@ -172,4 +195,4 @@ The fish-scale gilt is gone. Four sets generated with Meshy, [seen tiled](look/s
 **Surface rule:** gold, the glyph stone and the relief are never side by side. A glyph or relief stone takes bronze,
 copper or iron and no gold plate; the test above also checks this. It holds per megalith: two separate records placed
 close together are the placer's call (`tint` is there for that). A glowing, lunar or ruined-flicker megalith still wears
-the spiral material, as pale and cast designs already do.
+the inlaid material, as pale and cast designs already do.
