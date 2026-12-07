@@ -35,7 +35,8 @@ const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
 ## THE AIR AND THE WEATHER (01-FLORA-AIR-PLAN.md P1, P3): the sphere's look (xanadu/xa_look.gd), the air's layers
 ## (krator/kair.gd: aerial perspective, the dawn's mist, the volumetric veil), the weather cells (krator/atmos_wx_host.gd,
 ## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
-##   --weather=clear|live (clear: the eye's weather held clear, the cells still shape the clouds), --clouds=volumes|layers|off,
+##   --weather=clear|live|rain|storm|fog|auto (clear: the eye's weather held clear, the cells still shape the clouds; live: the
+##     cells' own; rain, storm, fog, auto: the Atmos autoload's named weathers, krator/atmos_wx_host.gd NAMED_COVER), --clouds=volumes|layers|off,
 ##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life
 var weather_mode := "clear"
 var cloud_quality := ""
@@ -143,6 +144,12 @@ func _setup_life() -> void:
 		var o: Vector2 = region.get("origin")
 		wx.call("redraw_now", o.x, o.y)
 		metrics["wx_cells"] = true
+		# ONE WIND (P3): the Atmos autoload's base wind (the grass, the crowns, the bark, the lakes) is the cells' (the clouds' drift)
+		var A := get_node_or_null("/root/Atmos")
+		var wb: Array = D.get("wind_base", [0.8, 0.35])
+		if A != null:
+			(A.get("wind") as Dictionary)["base"] = [float(wb[0]), float(wb[1])]
+			metrics["wind_base"] = wb
 	weather_fx = WeatherFx.new()
 	weather_fx.name = "WeatherFx"
 	weather_fx.set("cam", cam)
@@ -213,6 +220,7 @@ func _setup_world() -> void:
 		mg.set_shader_parameter("slope_soft", 3.0)
 		mg.set_shader_parameter("slope_soft_far", 2.0)        # 6 on the far levels, as the strip's far skirt (FAR_SLOPE_SOFT)
 		mg.set_shader_parameter("slope_shift", 0.15)
+		mg.set_shader_parameter("meadow_var", 1.0)          # the meadow's green in patches from afar (es_ground.gdshader)
 		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
 		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
 	_load_towns()
@@ -501,12 +509,47 @@ func _process(dt: float) -> void:
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
 	_update_air(dt)
+	_wind_water()
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+## THE WIND ON THE WATER (01-FLORA-AIR-PLAN.md P3): the one wind (the Atmos autoload's wind_now, which the grass, the crowns and
+## the bark already sway by) roughens the lakes in drifting patches, the still water's breakup (lib/water_breakup.gdshaderinc:
+## stripes that come and go over bk_env_size m) on, its chop growing with the wind and drifting downwind: cat's paws, glassy
+## between them in a calm. Every 15 frames over the lakes standing
+const WATER_CHOP := Vector2(0.018, 0.035)   # the chop's amplitude at no wind, and what each unit of wind adds
+const WATER_DRIFT := 0.35                   # m/s of the patches' drift a unit of wind
+var _chop_key := Vector3.INF
+var _chop_n := -1
+
+
+func _wind_water() -> void:
+	var A := get_node_or_null("/root/Atmos")
+	if A == null or water_root == null or Engine.get_process_frames() % 15 != 0:
+		return
+	var w: Vector2 = A.call("wind_now")
+	var amp := WATER_CHOP.x + WATER_CHOP.y * clampf(w.length(), 0.0, 3.0)
+	# hundreds of lakes stand round the basin: a pass only when the wind has moved or a lake has streamed in or out
+	var key := Vector3(amp, w.x, w.y)
+	var nk := water_root.get_child_count()
+	if nk == _chop_n and key.distance_to(_chop_key) < 0.01:
+		return
+	_chop_key = key
+	_chop_n = nk
+	for n: Node in water_root.find_children("*", "MeshInstance3D", true, false):
+		var m := (n as MeshInstance3D).material_override as ShaderMaterial
+		if m == null or m.shader == null or not m.shader.resource_path.ends_with("water_still.gdshader"):
+			continue
+		m.set_shader_parameter("bk_on", true)
+		m.set_shader_parameter("bk_amp", amp)
+		m.set_shader_parameter("bk_env_size", 60.0)
+		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)
+	stats["water_chop"] = snappedf(amp, 0.001)
 
 
 ## the weather cells in the world's frame, the air's layers, the look's shafts: each frame, before the children's own

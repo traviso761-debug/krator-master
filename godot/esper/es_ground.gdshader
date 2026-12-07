@@ -68,6 +68,7 @@ uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
 // lowland (Xanadu's valley, 1,150 mm and warm) sets a lower range than the puna's default
 uniform vec2 green_rain = vec2(1000.0, 2400.0);
 uniform float green_k = 0.75;
+uniform float meadow_var = 0.0;   // 0 off (every scene but the Xanadu sphere's); 1 the green in soft patches and flower drifts
 // the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
 uniform float rock_triplanar = 0.0;
 // the rock of the land past the baked rings (the climate pass; it carries no rock of its own there): the megabreccia's five
@@ -242,7 +243,22 @@ void fragment() {
 		alb = mix(alb, puna * grain, grass * 0.88);
 		alb = mix(alb, rockc, clamp(max(rocky, steep * 0.85) + bare * 0.55 * (1.0 - wet), 0.0, 1.0));
 		float green = smoothstep(green_rain.x, green_rain.y, rain) * smoothstep(1.0, 9.0, temp) * (1.0 - rocky);
-		alb = mix(alb, vec3(0.055, 0.12, 0.032) * (0.6 + lum * 2.0), green * green_k);
+		vec3 gm = vec3(0.055, 0.12, 0.032);
+		float mlit = 1.0;
+		if (meadow_var > 0.001) {
+			// THE MEADOW SEEN FROM AFAR (the Xanadu sphere's look, 01-FLORA-AIR-PLAN.md P4): past the sward's 200 m the flat
+			// green read as baize on every hill; here a 250 m and a 50 m field between a deep blue-green and a light
+			// yellow-green, and drifts of gold flowers, painterly and soft
+			float mv = vn(v_w.xz * 0.004 + vec2(41.0, 17.0)) * 0.6 + vn(v_w.xz * 0.019 + vec2(3.0, 57.0)) * 0.4;
+			vec3 mvc = mix(vec3(0.034, 0.088, 0.036), vec3(0.090, 0.160, 0.038), smoothstep(0.25, 0.75, mv));
+			float fl = smoothstep(0.70, 0.88, vn(v_w.xz * 0.011 + vec2(13.0, 71.0)));
+			mvc = mix(mvc, vec3(0.15, 0.14, 0.035), fl * 0.45);
+			gm = mix(gm, mvc, meadow_var);
+			// and the patches' light and shade on the whole sward (the green alone moved too little under green_k to read)
+			mlit = mix(1.0, mix(0.78, 1.18, smoothstep(0.2, 0.8, mv)), meadow_var * grass);
+		}
+		alb = mix(alb, gm * (0.6 + lum * 2.0), green * green_k);
+		alb *= mlit;
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;

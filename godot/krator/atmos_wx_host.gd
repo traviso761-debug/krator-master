@@ -182,9 +182,17 @@ func _upload() -> void:
 	stats["map_draws"] = int(stats["map_draws"]) + 1
 
 
+## the Atmos autoload's own named weathers (atmos.gd weather_target): the host hands the eye's weather to them, the cells still
+## shaping the clouds, and the sky takes the cover each names. "live" and "clear" are as they were (Oidong, Guari)
+const NAMED_COVER := {"rain": 0.7, "storm": 0.9, "fog": 0.35, "auto": 0.0}
+
+
 ## the eye's weather into the Atmos autoload (mode live) and the sky
 func _feed() -> void:
 	var A := get_node_or_null("/root/Atmos")
+	if NAMED_COVER.has(mode):
+		_feed_named(A)
+		return
 	var w := live if mode == "live" else {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
 	if A != null:
 		A.set("weather_on", true)
@@ -196,6 +204,18 @@ func _feed() -> void:
 		# the sky where the cells are, so the eye's own weather adds no cover
 		var grey := clampf(0.8 * float(w.get("rain", 0.0)) + 0.85 * float(w.get("snow", 0.0)) + 0.9 * float(w.get("ash", 0.0)) + 0.45 * float(w.get("fog", 0.0)), 0.0, 1.0)
 		sky.set("weather", {"cover": 0.0, "grey": grey, "wet": float(w.get("wet", 0.0))})
+
+
+## a named weather: the autoload steps toward it (its rain, fog, wet and wind eased in), the sky greys by the same law as live
+func _feed_named(A: Node) -> void:
+	var W: Dictionary = {}
+	if A != null:
+		A.set("weather_on", true)
+		W = A.get("W")
+		W["mode"] = mode
+	if sky != null:
+		var grey := clampf(0.8 * float(W.get("rain", 0.0)) + 0.45 * float(W.get("fog", 0.0)), 0.0, 1.0)
+		sky.set("weather", {"cover": float(NAMED_COVER[mode]), "grey": grey, "wet": float(W.get("wet", 0.0))})
 
 
 func _exit_tree() -> void:

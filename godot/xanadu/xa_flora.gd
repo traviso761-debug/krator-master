@@ -65,6 +65,11 @@ func _adopt_lib() -> void:
 	by_species = _lib_helper.get("by_species")
 	_lib_helper.free()
 	_lib_helper = null
+	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
 	else:
@@ -79,6 +84,14 @@ func loading() -> bool:
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
 	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > MOVE))
+
+
+## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
+## no plants, wind1 garden-walk-rain)
+func _request(centre: Vector2) -> void:
+	if loading():
+		return
+	super._request(centre)
 
 
 func settle() -> void:
