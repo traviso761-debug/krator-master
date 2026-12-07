@@ -1,7 +1,7 @@
 extends Node3D
 ## Longsong Monastery Simulation & Embodiment Layer (PLAN-MONASTERY.md M3, after esper/es_sim_layer.gd):
 ##   - Plain-data sim declared by settlements/longsong/src/40d-ls-sim.js and exported to
-##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 28 places, 20 roles, 651 beds,
+##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 28 places, 20 roles, 690 beds,
 ##     8,416 walk-graph nodes, 15,926 edges).
 ##   - Schedule stepping: evaluates every person's activity for (day, hour), assigns places & spots
 ##     (sleepers onto baked beds first, remaining residents on mats with honest count in metrics),

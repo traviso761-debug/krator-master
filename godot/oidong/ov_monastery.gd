@@ -434,8 +434,8 @@ func punch_ground(collision: Node) -> int:
 ## a person (0.2 m radius, 1.75 m high, a 0.4 m step, 46 degrees): at 0.15 m cells the 0.9 m doors of the cells closed.
 ## A path on it must be asked with no cap on the polygons searched (`path`): the default stops a long climb half way
 const NAV_DIR := "res://data/oidong-valley/longsong/monastery-nav"
-const NAV := {"cell": 0.1, "cell_h": 0.1, "radius": 0.2, "height": 1.75, "climb": 0.4, "slope": 46.0, "tile": 160.0, "border": 1.0,
-	"x0": -400.0, "x1": 340.0, "z0": -332.0, "z1": 268.0, "y0": -70.0, "y1": 100.0}
+const NAV := {"cell": 0.1, "cell_h": 0.1, "radius": 0.2, "height": 1.75, "climb": 0.4, "slope": 46.0, "tile": 80.0, "border": 1.0,
+	"x0": -390.0, "x1": 340.0, "z0": -332.0, "z1": 268.0, "y0": -70.0, "y1": 100.0}
 
 
 static func nav_settings(nm: NavigationMesh) -> void:

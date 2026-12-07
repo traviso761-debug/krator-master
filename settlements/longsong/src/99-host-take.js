@@ -42,7 +42,6 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['The Chapel of the Lost Monastery']=I('rp.k0.lost-chapel',(r,x,z)=>[r.x1-1,r.y+2.4,r.z1-1,r.x0,r.y+1.3,z]);
   V['Archive Stacks I: the Peoples']=I('rp.k2.stacks-peoples',(r,x,z)=>[r.x1-1.2,r.y+2.6,r.z0+1.2,r.x0+10,r.y+.8,r.z1-12]);
   V['The Catalogue of the Archive']=I('rp.k0.catalogue',(r,x,z)=>[x,r.y+2.4,r.z0+1,x,r.y+1,r.z1-6]);
-  V['A lecture hall of the School (the Cataclysm)']=I('wp.k0.w.out.cataclysm',(r,x,z)=>[x+4,r.y+2.8,r.z1-1,x-1,r.y+1,r.z0+1]);
   V['A monk\'s cell']=I('wp.k1.cells-w.a06',(r,x,z)=>[r.x1-.5,r.y+1.7,z+1.2,r.x0,r.y+.6,z-.6]);
   V['The Library\'s reading rooms']=I('wp.k2.library',(r,x,z)=>[r.x0+1,r.y+2.6,r.z0+1,r.x0+20,r.y+1,r.z1-1]);
   V['The refectory']=I('wp.k1.refectory',(r,x,z)=>[r.x1-1,r.y+3,r.z0+1,x-3,r.y+.4,r.z0+22]);
@@ -52,7 +51,11 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['The Assembly thangka hall (over the hall)']=I('wp.assembly.upper',(r,x,z)=>[r.circle.x-3,r.y+3.2,r.circle.z-r.circle.r+1.6,r.circle.x+2,r.y+2.2,r.circle.z+9]);
   V['The Register reading room (the lower round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x-3,r.y+1.9,r.circle.z-5,r.circle.x+12,r.y+2,r.circle.z+3]);
   V['The Register reading room (the upper round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x+2,r.y+5.4,r.circle.z-6,r.circle.x-12.5,r.y+6.4,r.circle.z+2]);
-  V['The Hall of Hours (the clocks)']=I('lr.hours',(r,x,z)=>[r.circle.x,r.y+2.4,r.circle.z-r.circle.r+1,r.circle.x,r.y+1.4,r.circle.z+2]);}
+  V['The Hall of Hours (the clocks)']=I('lr.hours',(r,x,z)=>[r.circle.x,r.y+2.4,r.circle.z-r.circle.r+1,r.circle.x,r.y+1.4,r.circle.z+2]);
+  /* last, so a tour of the views ends with their floors drawn (87 keeps six floors): the Cataclysm's mural and the Hall
+     of Pillars' painted columns are the only things drawn in colpaint and mural, and the pack guard runs after the tour */
+  V['A lecture hall of the School (the Cataclysm)']=I('wp.k0.w.out.cataclysm',(r,x,z)=>[x+4,r.y+2.8,r.z1-1,x-1,r.y+1,r.z0+1]);
+  V['The Hall of Pillars (40 painted lotus columns)']=I('base.k-1.pillars',r=>[-22,r.y+2,14.9,18,r.y+1.6,14.9]);}
  return V;})();
 
 // ---------------------------------------------------------------- the inspector's words: the record under the hit (a

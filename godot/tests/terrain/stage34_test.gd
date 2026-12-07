@@ -134,9 +134,14 @@ func _run() -> void:
 		_ok(s3_ms > 0.0 and s3_ms < 125.0,
 			"S3 chunk sub-grid build time within worker budget (< 125 ms)", "%.2f ms" % s3_ms)
 
-	# 4. StreamGrass on Oidong Valley Forest Edge (grounding, density, road exclusion + negative)
-	var fg_y := S.tri_height_at(-266940.0, -41910.0)
-	var fl_forest := S.refresh_flora_at(Vector3(-266940.0, fg_y + 1.8, -41910.0))
+	# 4. StreamGrass on an Oidong Valley meadow by the forest edge (grounding, density, road exclusion + negative).
+	# The first point (-266940, -41910) grows little grass now (near 2788, plume 25 on 2026-12-07; the plume code is as
+	# it was when this was written, so the ground there changed); this meadow 210 m south-west is open sward (near ~12400,
+	# plume ~190).
+	var fg_x := -267090.0
+	var fg_z := -42060.0
+	var fg_y := S.tri_height_at(fg_x, fg_z)
+	var fl_forest := S.refresh_flora_at(Vector3(fg_x, fg_y + 1.8, fg_z))
 	var gn_forest := int(fl_forest.get("grass_near", 0))
 	var gm_forest := int(fl_forest.get("grass_mid", 0))
 	var gp_forest := int(fl_forest.get("grass_plume", 0))
@@ -166,11 +171,11 @@ func _run() -> void:
 	_ok(on_road == 0, "StreamGrass keeps clear of highways, roads, and building footprints", "on_road=%d" % on_road)
 
 	# Paired negative check: a deliberately ungrounded (+1.5 m floating) grass transform must be caught (> 1.0 m error)
-	var neg_err := absf((fg_y + 1.5) - S.tri_height_at(-266940.0, -41910.0))
+	var neg_err := absf((fg_y + 1.5) - S.tri_height_at(fg_x, fg_z))
 	_ok(neg_err > 1.0, "negative (floating grass +1.5 m) caught by grounding check", "err=%.3f m" % neg_err)
 
 	# High-altitude cull check
-	var fl_hi := S.refresh_flora_at(Vector3(-266940.0, fg_y + 500.0, -41910.0))
+	var fl_hi := S.refresh_flora_at(Vector3(fg_x, fg_y + 500.0, fg_z))
 	_ok(int(fl_hi.get("grass_near", -1)) == 0 and int(fl_hi.get("grass_mid", -1)) == 0,
 		"StreamGrass culls cleanly to 0 instances when camera flies > 88 m above ground")
 

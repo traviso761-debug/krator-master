@@ -168,7 +168,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
   use:'assembly hall',ix:'ls-assembly',tier:4,circle:{x:A.x,z:A.z,r:A.r-.8,n:32},h:2*ST,layout:'assembly'});   // its ceiling on the skylight columns' capitals (9 m); the drum's storeys over it are rooms (the upper storeys, below)
  ah.doors.push({id:'wp.assembly>porch',x:A.x,z:R2(A.z-A.r+.8),w:3.2,to:'the Assembly\'s porch (the Debate Court)',out:true});
  // the south door to the Red Vestibule, east of the throne and the altar (they stand on the hall's axis)
- {const zd=A.z+Math.sqrt((A.r-.8)*(A.r-.8)-25);ah.doors.push({id:'wp.assembly>red',x:A.x+5,z:R2(zd),w:2.2,to:'the Red Vestibule',out:true});}}
+ {const zd=A.z+Math.sqrt((A.r-.8)*(A.r-.8)-25);ah.doors.push({id:'wp.assembly>red',x:A.x+5,z:R2(zd),w:2.2,to:'the Red Vestibule',out:true,room:'rp.k0.vestibule'});}}
 
 // ---------------------------------------------------------------- L3: the White Palace, lower (storey 1)
 {const k=1,o={sheet:'L3',building:'white-palace',storey:k};
@@ -203,7 +203,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
   ['gallery','The Court Gallery (north)','gallery','ls-gallery',2,22],
   ['library','The Library\'s reading rooms (the Order\'s bookcases, reading tables, ladders)','reading room','ls-library',3,null,{culture:'order',layout:'reading'}],
   ['scriptorium','The scriptorium','scriptorium','ls-scriptorium',2,40,{layout:'scriptorium'}]],o);
- out(fr[1],'s',.5,'the gallery\'s roof (over the Debate Court)',2);
+ /* (the Court Gallery's door on the gallery's roof: a link, with the roof's records below) */
  // the Restoration Halls west (Instruments, Machines; the Cold Room of the Ancients), the bindery and the library's
  // second reading room east
  for(const [s,S] of [[-1,IW],[1,IE]]){const xm=(S.x0+S.x1)/2,side=s<0?'w':'e';
@@ -227,7 +227,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
 // ---------------------------------------------------------------- R1: the Red Palace's first level (storeys 0-1)
 {const k=0,i=rpIn(1),o={sheet:'R1',building:'red-palace',storey:k},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=96,z1=RP.z+RP.d/2-i;
  const ve=add(Object.assign({id:'rp.k0.vestibule',name:'The Red Vestibule (the Archivist\'s bell, the guardian kings on the walls)',use:'vestibule',ix:'ls-vestibule',tier:3,x0:-12,x1:12,z0,z1:104},o));
- out(ve,'n',(5+12)/24,'the Great Assembly Hall',2.2);
+ out(ve,'n',(5+12)/24,'the Great Assembly Hall',2.2,'wp.assembly');
  const st=row('rp.k0.front',x0,-12,z0,104,'x',[['stair','The Red Palace\'s stair (up to the Archive)','stair','ls-stair',2,null,{stair:true}]],o);
  const st2=row('rp.k0.front-e',12,40,z0,104,'x',[['lobby','The Keepers\' lobby (the seals\' register)','lobby','ls-vestibule',2,null]],o);
  link(st[0],ve);link(ve,st2[0]);
@@ -330,7 +330,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  gapLink('wp.k2.w.corridor','wp.k2.testimony',.5,1.6);gapLink('wp.k2.e.corridor','wp.k2.scriptorium',.5,1.6);
  gapLink('wp.k2.cells-w.b01','wp.k2.testimony',.5,1.2);gapLink('wp.k2.cells-e.a01','wp.k2.scriptorium',.5,1.2);
  gapLink('wp.k3.stair-west','wp.k3.w.in.stacks-w',.8,1.4);gapLink('wp.k3.stair-east','wp.k3.e.out.stacks-e',.8,1.4);
- gapLink('wp.k3.w.corridor','wp.k3.copyists',.2,1.6);gapLink('wp.k3.e.corridor','wp.k3.records',.8,1.6);
+ gapLink('wp.k3.w.corridor','wp.k3.letters',.5,1.6);gapLink('wp.k3.e.corridor','wp.k3.records',.5,1);   /* (the west corridor meets the letters' office, not the copyists'; the east one the records' last 1.5 m: the links named rooms they do not stand under and made no door) */
  gapLink('wp.k3.cells-w.b01','wp.k3.letters',.5,1.2);gapLink('wp.k3.cells-e.a01','wp.k3.secretary',.5,1.2);
  /* NO DOORS INTO WALLS (2026-12-07, the as-built run). The corridors' end doors led to stairs no one had drawn ("the front
     range's west stair", "the back stair", "the wings' stairs", "the drums' stairs"): each opened in the range's outer
@@ -362,7 +362,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
    link(n,e,.5,2.4);}}
  /* the service stairs' doors on the court's head and the Hall of Welcome's on the upper gallery (they were ways out to a
     name; the as-built run found them opening on space no record claimed) */
- gapLink('wp.k0.court-head-w','wp.k0.stair-west',.5,2);gapLink('wp.k0.court-head-e','wp.k0.stair-east',.5,2);gapLink('wp.k1.welcome','wp.k1.gallery-n',.5,2);
+ gapLink('wp.k0.court-head-w','wp.k0.stair-west',.5,2);gapLink('wp.k0.court-head-e','wp.k0.stair-east',.5,2);gapLink('wp.k1.welcome','wp.k1.gallery-n',.5,2);gapLink('wp.k2.gallery','wp.k2.gallery-roof-n',.5,2);
  /* the Lower Gate's rooms open on the front range's rooms either side (where the drums' stair doors were) */
  gapLink('wp.k0.drill','gate.k0.guard-w',.5,1.2);gapLink('gate.k0.guard-e','wp.k0.novices',.5,1.2);
  gapLink('wp.k1.front-w.guests','gate.k1.wardens',.5,1.2);gapLink('gate.k1.wardens','wp.k1.welcome',.5,1.2);

@@ -68,3 +68,21 @@
       (`has_tex`), the drawn ground through every sample including the last row and column, the stage, the 196 glows and
       the two still waters, each with a negative; all 46 pass. Godot's glTF import compresses the buckets' vertices to 16
       bits, which moves them by up to 7 mm (every case: `krator/world_import.gd` could turn it off if seams show).
+
+## The as-built run's open findings (2026-12-07)
+
+`asbuilt/REVIEW.md` is the list after the fixes (263 findings, from 363). Open and known: the printing house's box
+of rooms nearly touches its oval of glass at the four corners, so its covered walk is four lenses and the corner ways
+between them are not there; the Red Vestibule and the Assembly open on 3.8 m no record claims; a granite face about
+0.5 m high stands in the ward houses' ground-floor rooms (what draws it was not found); the farm's fields run under
+the Closed Ward's rooms; both gatehouse pylons are hollow over their rooms. 11 rooms are short of a required piece in
+the bake (a door beside a stair's foot); the verify allows 13. The record splits `FURNISH-PLAN.md` proposes are not
+done (section 8 there).
+
+**Godot's navmesh (2026-12-07).** `oidong_monastery_nav_test` reaches 588 of 702 rooms from the Great Gate (its bar is
+85%: 597) and fails two routes, to the Closed Vault and the Procrastinator Hall; those two failed before this work too.
+The 82 rooms newly out of reach are the L3 outer cells (`wp.k3.cells-e.*`, `wp.k3.cells-w.*`): their corridors' end
+doors led to stairs no one had drawn, and the records now take them through a passage (`...a01`, `...b01`) to the front
+range. The page is open there at L2 and L3 alike; on the navmesh the L2 passages connect and the L3 ones stop at the
+passage's own door (x 80.8 / -80.8, z 23.6, y 53.5). Not found why. The nav is baked on 80 m tiles from x -390 (a 160
+m tile over the palaces passes Recast's vertex limit and bakes empty), and the map takes about five minutes to sync.

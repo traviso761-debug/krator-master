@@ -1,7 +1,7 @@
 extends SceneTree
 ## Full integration test for Longsong Monastery in the Oidong Valley (PLAN-MONASTERY.md M1-M5):
 ##   M1/M2: monastery seated, 16-light live OmniLight3D lamp pool, meadow sward mask
-##   M3:    embodied sim layer (1,494 people, 651 beds, 28 places, 20 roles, keepers at wheel,
+##   M3:    embodied sim layer (1,494 people, 690 beds, 28 places, 20 roles, keepers at wheel,
 ##          real rigged KratorSimCrowd characters, zero box NPCs, schedule occupancy shift morning -> night)
 ##   M4:    3 hero stations (Hall of Hours clocks, woodblock press, great prayer wheel) + trailside setpieces
 ##   M5:    Procrastinator wheel turning + 8 seals + 3 real extraplanar.glb entities + 7 lattice colliders
@@ -122,8 +122,8 @@ func _physics_process(_dt: float) -> bool:
 	ok("M3: MonasterySim present", sim != null)
 	if sim != null:
 		var sm: Dictionary = sim.get("metrics")
-		ok("M3: 1,494 people & 651 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
-			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 651)
+		ok("M3: 1,494 people & 690 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
+			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 690)
 		ok("M3: zero box NPCs drawn", int(sm.get("box_npcs_vis", -1)) == 0)
 		var debate_w: Vector3 = m.call("to_world", Vector3(0.0, 40.0, 51.0))
 		sim.call("step", 0.6, 0, 10.0, debate_w)
