@@ -53,7 +53,7 @@ TEMPLE_JS = r"""()=>{const R=[],Ts=[];if(typeof XTEMPLE==='undefined')return [{n
   {const F=window._templeFurn||{},Hs=(typeof XT_HALLS!=='undefined')?XT_HALLS:[],off=[];let want=0;
    for(const h of Hs){const T=Ts.find(t=>t.id===h.id);if(!T){off.push(h.id+': no record');continue;}if(h.seats!==XTEMPLE.seats(T))off.push(h.id+': '+h.seats+' seats drawn, '+XTEMPLE.seats(T)+' counted');
     want+=h.hall.items.filter(i=>i.kind==='piece').length;
-    for(const i of h.hall.items)if(i.kind==='piece'&&i.room==='nave'&&Math.abs(i.x)<.7)off.push(h.id+': '+i.key+' in the aisle');}
+    for(const i of h.hall.items)if(i.kind==='piece'&&i.room==='nave'&&i.layer!=='gallery'&&Math.abs(i.x)<.7)off.push(h.id+': '+i.key+' in the aisle');}
    const ok=Hs.length>0&&F.on&&!(F.missing||[]).length&&!(F.errors||[]).length&&F.pieces===want&&!off.length;
    R.push({name:'temple-halls',ok,detail:off.length?off.slice(0,4).join(' | '):Hs.length+' halls, '+F.pieces+' of '+want+' catalog pieces built'+((F.missing||[]).length?'; not in the bundle: '+F.missing.join(', '):'')+((F.errors||[]).length?'; failed: '+F.errors.slice(0,3).join(' | '):'')});}
   R.push({name:'temple-plans',ok:!noPlan.length&&!noCrown.length,detail:'plans '+JSON.stringify(plans)+'; crowns '+JSON.stringify(crowns)+(noCrown.length?'; not drawn on this page: '+noCrown.join(', '):'')});}

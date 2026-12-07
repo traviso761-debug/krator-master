@@ -10,7 +10,8 @@
   over(S.filter(s=>s.key==='xa_temple_town'),row.family+' temples',[.22,.5,.13,.66]);
   over(S.filter(s=>s.key==='xa_temple_chapel'),row.family+' chapels',[.5,.55,.2,.8]);}
  /* one temple, from its front corner and above the door: '<label> portrait' */
- for(const s of SITES){const T=VERN.defs[s.key],H=T.h,W=s.key==='xa_temple_town'?24:15;if(s.label)VIEWS[s.label+' portrait']=[s.x-W*1.05,H*.42,s.z+W*1.5,s.x+W*.05,H*.26,s.z-W*.25];}
+ for(const s of SITES){const T=VERN.defs[s.key],H=T.h,W=s.key==='xa_temple_grand'?44:s.key==='xa_temple_town'?24:15;if(!s.label)continue;
+  if(s.key==='xa_temple_grand')VIEWS[s.label+' portrait']=[s.x-34,25,s.z+70,s.x+3,10,s.z-6];else VIEWS[s.label+' portrait']=[s.x-W*1.05,H*.42,s.z+W*1.5,s.x+W*.05,H*.26,s.z-W*.25];}
  /* a hall from inside: at the street door at eye height, looking down the axis at the throne ('<label> inside'); from the
     portal ('<label> sanctum'); and an open hall from above its front ('<label> above') */
  if(typeof XT_HALLS!=='undefined')for(const h of XT_HALLS){const s=SITES.find(q=>Math.abs(q.x-h.x)<.5&&Math.abs(q.z-h.z)<.5);if(!s||!s.label)continue;

@@ -1,4 +1,19 @@
-# Qiblai's eight grand chapels: a proposal (2026-12-07)
+# Qiblai's eight grand chapels (proposed and begun 2026-12-07)
+
+**Status (2026-12-07): G0, G1 and G2 are built, on the temples page.** The owner answered section 8 the same day ("1. clergy
+ring 2. all good 4. yes 5. yes, build them"), then changed one: "make the History Monks Order's into a library of the Open
+Record", and "players will be able to read a book of lore at each shelf"; and of the first shots, "those look a bit too
+shiny".
+
+| | |
+|---|---|
+| Built | the `great` tier and the `court` plan in the record (`kits/xanadu/extra/88w`); the eight as fixed records, `XGRAND` and `XTEMPLE.grand(order)` (`88wc`, ids `qb_grand_<order>`); the tier's hall layers and the eight showpieces, counted (`88wb`); the Library's shelves and their books (`88wab`, `XLORE`); the Qiblai grammar in the drawer (`88xb` through the Qiblai kit's helpers, read in place); the def `xa_temple_grand` and three rows on `kits/xanadu/dist/xanadu-temples.html` (the chapels, their halls closed, their halls open). Tests: `kits/xanadu/tests/test-temple.js`, `test-temple-hall.js`; the page's `verify.py --assert` |
+| Where they are drawn | on Xanadu's temples page, not the Qiblai kit's sheet: the generator lives in the Xanadu kit and the temples page is its page. Step G2's "on the Qiblai kit's sheet" is dropped |
+| Not built | G3: the chapels' own walls are still solid, and each hall is drawn beside its chapel, not inside it. G4: the eight lots in the clergy ring of `settlements/qiblai`. G5: Godot protos. The gate hall with the four kings, the inner kora's wheels on the sanctum wall and the sacristy are in section 4's list and not yet in the layout |
+| Stand-ins | every venerated piece and the five showpiece props are simple shapes until the fifteen models are made (section 6) |
+| The matte ruling | Qiblai's walls are a matt wash (`XT_MATTE`), its flat roofs an open earth deck behind the parapet (`xtFlatRoof`), the Orders' colours pulled a little toward earth, the columns lacquer in the Order's colour banded in gilt; lacquer furniture is a satin (roughness .5), gilt .32 |
+
+The proposal follows as written, with the owner's answers marked.
 
 The owner asked (2026-12-07), after the modular temples' first halls: "give me a proposal for a grand chapel for each order
 furnished along these lines, to be featured in Qiblai", and ruled the same day: "qiblai will not have domes but other
@@ -77,7 +92,7 @@ abbot attends. The names are proposed.
 | Spoke | Chapel (proposed name) | The Order's own form in Qiblai | What the visitor remembers |
 |---|---|---|---|
 | 0 crimson, the Flashing Eye | **the Chapel of the Open Eye** | a watchtower: the sanctum under a shaft of six storeys, a lookout gallery under the gilt crown, the tallest of the eight | a shaft of daylight down the tower from a slot in the gallery: at noon it strikes the Eye's crystal and the lens flashes across the nave. The watch room above holds the great map table of the Rift, every Lizardman camp pinned |
-| 1 saffron, the History Monks | **the Chapel of the Sealed Record** | the Order's Longsong touches [owner]: the parabolic gate between blue-banded pylons, the toron spire over the crown, two drum halls flanking the nave | the Record's casket on the throne between two walls of scripture boxes, floor to ceiling, each box counted and tagged; electric lanterns [owner] in the drum halls, the only steady light in the eight |
+| 1 saffron, the History Monks | **the Library of the Open Record** [owner, 2026-12-07] | the Order's Longsong touches [owner]: the parabolic gate between blue-banded pylons, the toron spire over the crown, two drum halls flanking the nave | a library, not a chapel: the Open Record lies open on the throne's lectern, the nave's seats are reading desks, and both walls of the nave and of the sanctum are shelves of scripture boxes, floor to ceiling. **A player reads a book of lore at each shelf** [owner]: every shelf bay is a record with a stable id (`qb_grand_saffron/shelf/<room>.<E or W>.<n>`), a place to stand and one book (`XLORE`: a title in the world's voice and the `LORE.md` section it opens, 38 books, the Sultanate's first); electric lanterns [owner], the only steady light in the eight. In the towns the History Monks still keep the sealed Record |
 | 2 gold, the Beacon | **the Chapel of the Unfailing Lamp** | a tower with a lamp room for its crown, lit at night: the city's own beacon | **the wall of lamps**: every butter lamp in the nave stands in tiers up both walls and is lit from the one flame on the throne. Proposed count: 365, one a day of the year; on the Double Dark all but the Lamp are put out |
 | 3 green, Viridian Thought | **the Chapel of the First Leaf** | low and wide round a court: the gate hall, then a cloister of tea terraces open to the sky, then the nave (the generator's `court` plan, which waited for this tier) | the Mother Bush under a light well, a thread of water running from its tub down the nave's axis to the court; tea is poured for whoever sits: a hearth and kettles in the nave itself |
 | 4 turquoise, the Iridescent Order | **the Chapel of Broken Light** | no dome, so **the Light Wall** (its house's name [owner]): the nave's whole south wall a grid of coloured glass in the kit's strict window rows, storey over storey | the Prism on the throne where the wall's light crosses: bands of colour lie across the floor and move through the day. The lens room opens off the nave, its wheel turning |
@@ -112,8 +127,9 @@ texture is wired with the roughness its prompt names.
 - **Models (Meshy), fifteen.** The seven things venerated that the catalog lacks (prompts in
   `kits/xanadu/PLAN-MODULAR-TEMPLES.md`): they are the eye of every one of these halls, and the stand-ins will not do here.
   Three banners (Viridian Thought, the Azure Dream, the White Lily). Five showpiece pieces: a tiered lamp stand, a scripture
-  box, a bow rack with an unstrung bow, a low cot with its dream-cup shelf, a lily basin. Prompts are written when the
-  proposal is approved.
+  box, a bow rack with an unstrung bow, a reading stand (the cot it replaces is in the catalog: `xanadu_common_dream_cot`),
+  a lily basin. The eight prompts not in the temples' plan are in section 9. **Approved [owner: "yes, build them"]; not yet
+  generated:** the session that built the chapels had no Meshy connection.
 - **Textures.** Section 95's seven, and proposed: eight thangka murals, one an Order, of what it venerates (the wall beside
   the throne), and the Light Wall's glass in a strict grid. Prompts on approval.
 - **In the catalog already:** the Prismarch's spoke-throne, the spoke banners, the kora wheel rows, the seven offering
@@ -135,10 +151,29 @@ G0 and G1 are data and touch no built page. G2 rebuilds the Qiblai kit's page; G
 ## 8. Questions for the owner
 
 1. **Where** (section 3): the clergy ring beside each monastery with the door on the kora, as recommended, or one of the
-   other two?
+   other two? **[owner: "clergy ring"]**
 2. **The eight showpieces** (section 4): which are wrong? And the counts: 365 lamps, 600 bows, 64 cots, seven basins.
-3. **The names** of the eight chapels: keep, change, or leave them unnamed?
+   **[owner: "all good"; then the History Monks' became the Library of the Open Record]**
+3. **The names** of the eight chapels: keep, change, or leave them unnamed? **[not answered: the proposed names stand,
+   the saffron one is the owner's]**
 4. **Are they open to pilgrims?** I have assumed so, which is what sets them apart from each monastery's own assembly hall.
-   If they are the Orders' private halls, the gate halls close and the seats are monks' benches.
+   If they are the Orders' private halls, the gate halls close and the seats are monks' benches. **[owner: "yes"]**
 5. **The models**: fifteen through Meshy is the proposal's cost. Fewer, with stand-ins for the showpieces, is possible; the
-   seven things venerated are the ones that matter.
+   seven things venerated are the ones that matter. **[owner: "yes, build them"]**
+
+## 9. The eight model prompts the temples' plan does not hold
+
+For Meshy (or Tripo), each one object on a plain ground, game-ready, PBR, about 1K textures; the size is the bounding box
+the layout gives it. The seven things venerated are in `kits/xanadu/PLAN-MODULAR-TEMPLES.md`.
+
+| Piece | Size (w x d x h, m) | Prompt |
+|---|---|---|
+| Viridian Thought's banner | 0.9 x 0.1 x 3.2 | A tall narrow Tibetan temple banner hanging from a short carved wooden bar, deep green silk brocade with a gilt tea-leaf sprig embroidered at the centre, three valances of yellow, red and blue silk at the top, a fringe of green tassels, matt silk, no text |
+| the Azure Dream's banner | 0.9 x 0.1 x 3.2 | The same banner in deep azure blue silk, a closed blue lotus bud embroidered in silver at the centre, a border of small silver stars, blue tassels, matt silk, no text |
+| the White Lily's banner | 0.9 x 0.1 x 3.2 | The same banner in white silk with a thin crimson border, a white lily with six petals embroidered in pale gold at the centre, white tassels, matt silk, no text |
+| the tiered lamp stand | 2.4 x 0.5 x 2.2 | A stepped wooden stand of five tiers against a wall, red lacquer worn at the edges, each tier a row of small brass butter lamps with a pooled yellow fat and a wick, drips of butter down the steps, satin lacquer, soft brass |
+| the scripture box | 0.7 x 0.3 x 0.25 | A Tibetan scripture box: a long flat bundle of loose leaves between two carved wooden boards, wrapped in saffron cloth and tied with a blue cord, a small brocade label flap at one end, matt cloth, dark oiled wood |
+| the bow rack | 2.4 x 0.35 x 2.2 | A wall rack of dark timber holding ten unstrung recurve composite bows hung vertically side by side, horn and sinew limbs, violet silk wrapped at each grip, a small wooden name tag under each, no arrows, no strings |
+| the reading stand | 0.9 x 0.5 x 0.45 | A low Tibetan reading desk for a monk seated on the floor, painted wood in saffron and red with gilt lotus panels on its front, a sloped top holding an open loose-leaf book and its cloth cover, a small electric lamp with a brass shade at one corner |
+| the lily basin | 1.1 x 1.1 x 0.8 | A round white marble basin on a short fluted foot, water to the rim, three white water lilies with their pads floating, a thin band of crimson inlay round the rim, polished stone, still water |
+

@@ -398,6 +398,26 @@ Not in T0, and where it goes: the windows are one family a temple and placed by 
 item, the stair's run in the tower and the door positions are T3, where the planner judges them; the `great` tier, the
 `court` plan and the ambulatory wait for the owner's bigger version.
 
+## 10b. The great tier and Qiblai's grammar (2026-12-07, for the grand chapels)
+
+Built for `kits/qiblai/PLAN-GRAND-CHAPELS.md`, and the generator's for any seed:
+
+- **A third tier, `great`** (`o.tier`): a front of 7 bays, a sanctum 13.5 to 15.5 m wide and 11 to 13.5 m high, a nave of
+  at least 90 counted seats, two side rooms, a porch, towers of 4 or 5 levels, a cap of 110 000 triangles. Its hall adds
+  eight sanctum columns, a throne of five steps, a gallery over the door with the Prismarch's seat, and one **showpiece**
+  slot (`show`), each part an Order's own and counted (`style.showN`).
+- **A fifth plan, `court`**: gate hall, an open court with arcades, then the nave (`frame.court`).
+- **Qiblai's grammar** (`site:'qiblai'`): the family is forced Tibetan, the skin a wash, the wrap lacquer; no dome, pishtaq,
+  minaret or chhatri is offered (a rule, "Qiblai's grammar", and `DOMES.qiblai=[]`: the owner's "qiblai will not have domes
+  but other settlements can"). The drawer takes the Qiblai kit's helpers read in place (`kits/qiblai/src/89q0-qb-helpers.js`:
+  the battered cube, the wheel and deer, the banner, the chorten).
+- **Matt** (the owner: "those look a bit too shiny"): the painted walls are `XT_MATTE`, a flat roof is an open earth deck
+  behind its parapet (`xtFlatRoof`) and not the kit's painted lid, an Order's colour is pulled toward earth.
+- **Seats are counted from real spots** (`seatSpots`): a seat's footprint clear of the columns and a 1 m band at the walls;
+  each tier's least number is measured, not guessed (chapel 4, temple 18, great 90; cots 32, desks 24).
+- `XTEMPLE.grand(order)` and `XGRAND` (`88wc`): the eight chapels as a seed and a few edits each. `XLORE` (`88wab`): the
+  Library's books.
+
 ## 11. Still the owner's to say
 
 Settled 2026-12-07: no domes in Qiblai, domes elsewhere; "i like your choices so far" for the things venerated, the

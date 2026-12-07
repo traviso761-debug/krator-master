@@ -13,9 +13,10 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
 global.KRAND = globalThis.KRAND;
 const X = require(path.join(__dirname, '..', 'extra', '88w-xt-temple-record.js'));
+global.XTEMPLE = X;
 const XO = require(path.join(__dirname, '..', 'extra', '88v-xt-orders.js'));
 const N = +process.argv[2] || 10000, NO = Math.max(200, Math.round(N / 4));
-const TIERS = ['chapel', 'temple'];
+const TIERS = ['chapel', 'temple', 'great'];
 const seedOf = i => 1000003 * i + 17;
 const sound = t => X.validate(t).length === 0;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -45,8 +46,29 @@ for (const tier of TIERS) {
         ' (cap ' + X.CAP[tier] + '); seats ' + smin + '-' + smax + '; tallest ' + hmax + ' m');
       const n1 = Math.min(n, 1000);
       T.ok(tier + ': most temples differ (distinct > 90% of the first ' + n1 + ' seeds)', first > n1 * .9, first + ' of ' + n1);
-      T.ok(tier + ': every plan turns up', X.PLANS.every(p => plans[p] > 0), JSON.stringify(plans));
+      T.ok(tier + ': every plan of the tier turns up', X.TIER[tier].frame.every(e => plans[e[0]] > 0), JSON.stringify(plans));
     }
+  }
+}
+/* ---- the great tier in Qiblai, each Order: its grammar (no domes, Tibetan detail, the Order's wash) and its showpiece */
+for (const order of XO.keys) {
+  const bad = []; let shows = 0;
+  for (let i = 0; i < NO; i++) {
+    const t = X.temple({ tier: 'great', order, site: 'qiblai', seed: seedOf(i) }), v = X.validate(t);
+    if (v.length) bad.push(bad.length < 4 ? i + ': ' + v.slice(0, 2).join('; ') : null);
+    for (const k in t.slots) used[t.slots[k]] = (used[t.slots[k]] || 0) + 1;
+    if (t.slots.show === XO.get(order).show.part && t.style.family === 'tibetan' && !X.PARTS[t.slots.crown].dome) shows++;
+  }
+  T.ok('great / ' + order + ' in Qiblai: every chapel keeps every rule, its showpiece its Order\'s (' + NO + ' seeds)', bad.length === 0 && shows === NO, bad.filter(Boolean).join(' | ') + '; ' + shows + ' of ' + NO);
+}
+/* ---- the eight grand chapels (extra/88wc): fixed records, each as it was fixed */
+{
+  global.XORDER = XO; const XG = require(path.join(__dirname, '..', 'extra', '88wc-xt-grand.js'));
+  for (const O of XO.list) {
+    const G = XG[O.key], t = X.grand(O.key), H = X.heights(t), crown = (G.edits.find(e => e[0] === 'crown') || [])[1];
+    T.ok(O.key + ': ' + O.grand + ' keeps every rule, in Qiblai\'s grammar, as fixed (' + t.frame.kind + ', ' + t.slots.crown + ', tip ' + H.crownTip + ' m)',
+      X.validate(t).length === 0 && t.wealth === 'great' && t.style.site === 'qiblai' && t.frame.kind === G.plan && t.slots.crown === crown && t.slots.show === O.show.part &&
+      !X.PARTS[t.slots.crown].dome && H.crownTip <= 34 && t.id === 'qb_grand_' + O.key && JSON.stringify(t) === JSON.stringify(X.grand(O.key)), X.validate(t).slice(0, 2).join('; ') + ' tip ' + H.crownTip);
   }
 }
 const never = Object.keys(X.PARTS).filter(p => !used[p]);
@@ -87,7 +109,7 @@ T.ok('the record names its tier, its Order and its site', t0.wealth === 'temple'
     const P = X.program(X.temple({ tier, order, seed: seedOf(i) })), n = k => P.filter(r => r.kind === k).length;
     for (const r of P) kinds.add(r.kind);
     const side = P.filter(r => r.role === 'affairs' || r.role === 'devotion').length;
-    if (n('xt_sanctum') !== 1 || n('xt_nave') !== 1 || side !== (tier === 'chapel' ? 1 : 2) || P.some(r => !(r.area > 5))) bad++;
+    if (n('xt_sanctum') !== 1 || n('xt_nave') !== 1 || side !== X.TIER[tier].sides || P.some(r => !(r.area > 5))) bad++;
   }
   T.ok('every temple has one sanctum, one nave and its tier\'s side rooms', bad === 0, bad + ' wrong');
   console.log('  room kinds: ' + [...kinds].sort().join(', '));
@@ -96,7 +118,7 @@ T.ok('the record names its tier, its Order and its site', t0.wealth === 'temple'
 for (const O of XO.list) {
   const want = O.lean.plan[0], plans = {}; let hit = 0; const n = 2000;
   for (let i = 0; i < n; i++) { const k = X.temple({ tier: 'temple', order: O.key, seed: seedOf(i) }).frame.kind; plans[k] = (plans[k] || 0) + 1; if (want.indexOf(k) >= 0) hit++; }
-  T.ok(O.key + ': its plan (' + want.join(' or ') + ') is a strong predisposition, not a rule', hit / n > .6 && hit / n < .8 && X.PLANS.every(p => plans[p] > 0),
+  T.ok(O.key + ': its plan (' + want.join(' or ') + ') is a strong predisposition, not a rule', hit / n > .6 && hit / n < .8 && X.TIER.temple.frame.every(e => plans[e[0]] > 0),
     Math.round(100 * hit / n) + '%; ' + JSON.stringify(plans));
 }
 {

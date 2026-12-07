@@ -2,8 +2,8 @@
    [G data]: plain records and pure functions; no three.js, no DOM. Draws only through core/rand (KRAND), keyed by name.
    A temple is a PLAN (how its rooms sit on the axis), a list of MASSES wrapped round those rooms, a style chosen first, and
    one part per slot. It is a spec on core/modhouse (KMODHOUSE): the engine's wealth axis carries the temple's TIER.
-     XTEMPLE.temple({id, world, seed, tier, order, site, plan})   the record: {id, world, wealth (the tier), seed, lot, frame,
-                                              style, slots, need, tris}. order: an XORDER key or null; site: 'town' | 'qiblai';
+     XTEMPLE.temple({id, world, seed, tier, order, site, plan, levels})   the record: {id, world, wealth (the tier), seed, lot, frame,
+                                              style, slots, need, tris}. order: an XORDER key or null; site: 'town' | 'qiblai'; tier: 'chapel' | 'temple' | 'great';
                                               plan: force one (the sheet's rows), else drawn
      XTEMPLE.validate(T), .edit(T, {slot, part} | {style, value}), .signature(T)     the engine's
      XTEMPLE.heights(T)      {sanctumTop, naveTop, crownTip, flankTop, massTop}: metres above the ground
@@ -35,7 +35,7 @@ const XTEMPLE=(function(){
     crown: rise [a, b] (its height is a + b x the sanctum's width), over (how far its eave stands out), dome. flank: f [lo, hi]
     (its top between the nave's roof and the crown's tip), or roof (it sits on the nave's roof corners, h high), r its radius.
     window: upper (not at ground level). light: drop (how far it hangs), electric. */
- const ALL=['chapel','temple'],TM=['temple'];
+ const ALL=['chapel','temple','great'],TM=['temple','great'],GR=['great'];
  const PARTS={
   /* the crown, over the sanctum */
   gyaphib1:{slot:'crown',wealth:ALL,tris:900,rise:[2.9,.1],over:.9,name:'gilt roof'},
@@ -65,6 +65,7 @@ const XTEMPLE=(function(){
   drum:{slot:'flank',wealth:ALL,tris:700,f:[.12,.4],r:1.5,name:'drum tower'},   /* r: a town temple's; a chapel's is 1.05 */
   fchhatri:{slot:'flank',wealth:ALL,tris:500,roof:2.3,r:.9,name:'chhatri'},
   pavilion:{slot:'flank',wealth:TM,tris:600,roof:2.7,r:1.1,name:'gilt pavilion'},
+  bastion:{slot:'flank',wealth:ALL,tris:500,f:[.1,.3],r:2.3,name:'square bastion'},
   /* the windows */
   tib:{slot:'window',wealth:ALL,tris:220,name:'Tibetan window'},
   win:{slot:'window',wealth:ALL,tris:90,name:'glazed window'},
@@ -94,6 +95,7 @@ const XTEMPLE=(function(){
   dais2:{slot:'throne',wealth:ALL,tris:120,tiers:2,name:'throne of two steps'},
   dais3:{slot:'throne',wealth:ALL,tris:200,tiers:3,name:'throne of three steps'},
   dais4:{slot:'throne',wealth:TM,tris:300,tiers:4,name:'throne of four steps'},
+  dais5:{slot:'throne',wealth:GR,tris:400,tiers:5,name:'throne of five steps'},
   mural:{slot:'back',wealth:ALL,tris:20,name:'painted wall'},
   hanging:{slot:'back',wealth:ALL,tris:60,name:'hanging'},
   aedicule:{slot:'back',wealth:TM,tris:900,name:'gilt aedicule'},
@@ -107,7 +109,7 @@ const XTEMPLE=(function(){
   orderbanners:{slot:'shflank',wealth:ALL,tris:300,name:'the banners in pairs'},
   drumgong:{slot:'shflank',wealth:ALL,tris:500,pieces:['xanadu_common_hour_drum','xanadu_common_alarm_gong'],name:'the hour drum and the gong'},
   four:{slot:'cols',wealth:ALL,tris:480,n:4,name:'four great columns'},
-  /* eight great columns want a sanctum deeper than a town temple's: the great tier's, when it comes */
+  eight:{slot:'cols',wealth:GR,tris:960,n:8,name:'eight great columns'},   /* a sanctum deeper than a town temple's: the great tier's */
   rows:{slot:'navecols',wealth:ALL,tris:0,name:'two rows of columns'},
   beams:{slot:'ceil',wealth:ALL,tris:200,name:'painted beams'},
   coffers:{slot:'ceil',wealth:ALL,tris:600,name:'coffered ceiling'},
@@ -126,14 +128,25 @@ const XTEMPLE=(function(){
   /* the nave */
   cushions:{slot:'seats',wealth:ALL,tris:0,pitch:.75,name:'cushions in rows'},   /* pitch: a seat's width along its row; rows are 1.1 m apart */
   saf:{slot:'seats',wealth:ALL,tris:20,pitch:.68,name:'carpet of row niches'},
+  cots:{slot:'seats',wealth:GR,tris:0,pitch:1.25,row:2.7,len:2.0,wid:.9,name:'cots in turnings'},   /* len, wid: what a seat takes of the floor, where it is more than a cushion */
+  desks:{slot:'seats',wealth:GR,tris:0,pitch:1.5,row:2.0,len:1.2,wid:.9,name:'reading desks'},
   mats:{slot:'seats',wealth:['chapel'],tris:0,pitch:.82,name:'reed mats'},
   wheels:{slot:'navewall',wealth:ALL,tris:800,pieces:['xanadu_common_prayer_wheels'],name:'prayer wheels down the walls'},
   hangings:{slot:'navewall',wealth:ALL,tris:120,name:'hangings'},
-  muralband:{slot:'navewall',wealth:ALL,tris:20,name:'mural band'}
+  muralband:{slot:'navewall',wealth:ALL,tris:20,name:'mural band'},
+  /* a grand chapel's showpiece (kits/qiblai/PLAN-GRAND-CHAPELS.md section 4): one a great Order, the great tier's only; what it holds is counted */
+  lightshaft:{slot:'show',wealth:GR,tris:600,name:'a shaft of daylight down the tower onto the Eye'},
+  library:{slot:'show',wealth:GR,tris:9000,name:'a library: scripture boxes shelved down every wall, reading desks for seats'},
+  lampwall:{slot:'show',wealth:GR,tris:6000,name:'a wall of butter lamps'},
+  rill:{slot:'show',wealth:GR,tris:600,name:'a thread of water down the nave, a tea hearth'},
+  lightwall:{slot:'show',wealth:GR,tris:2500,name:'the Light Wall: a wall of coloured glass'},
+  cotshall:{slot:'show',wealth:GR,tris:800,name:'cots in place of seats, the wheels bound and stilled'},
+  bowwall:{slot:'show',wealth:GR,tris:7000,name:'a wall of unstrung bows'},
+  basins:{slot:'show',wealth:GR,tris:900,name:'seven basins, the side aisles a ward'}
  };
  /* which slot kind an id takes */
  function slotKind(k){
-  if(k==='crown')return'crown';if(k==='crown.nave')return'navecrown';if(k==='front')return'front';
+  if(k==='crown')return'crown';if(k==='show')return'show';if(k==='crown.nave')return'navecrown';if(k==='front')return'front';
   if(k==='flank.L'||k==='flank.R')return'flank';if(k==='sanctum.F.stack')return'stack';
   if(k==='approach.stair')return'stair';if(k.startsWith('approach.'))return'approach';
   if(k.endsWith('.band'))return'band';
@@ -149,27 +162,34 @@ const XTEMPLE=(function(){
   chapel:{front:3,back:1,margin:1.2,reach:1.3,plinth:[.4,.9],sanctum:{w:[5.6,7.2],h:[4.4,5.6]},dome:{h:[4.0,4.8]},
    nave:{over:[.4,1.8],dk:[1.25,1.7],h:[3.3,4.0]},sides:1,side:{w:[3.0,3.8],d:[3.4,4.6],h:[2.9,3.2]},porch:null,
    tower:{w:[5.4,6.4],levels:[3,4],h0:[4.4,5.2],lh:[2.9,3.2]},flight:[1.8,2.2],
-   frame:[['axial',5],['tower',2],['domed',2],['stacked',1.5]],lavish:[.2,.5],minSeats:6},
+   frame:[['axial',5],['tower',2],['domed',2],['stacked',1.5]],lavish:[.2,.5],minSeats:4},
   temple:{front:5,back:1.5,margin:2,reach:1.8,plinth:[.9,1.6],sanctum:{w:[8,10.5],h:[6.2,8.4]},dome:{h:[5.5,7]},
    nave:{over:[1,4],dk:[1.4,2.0],h:[4.6,5.8]},sides:2,side:{w:[4.2,5.4],d:[5,7],h:[3.3,3.7]},porch:{d:[3.4,4.6],h:[3.6,4.2]},
    tower:{w:[7.6,9.4],levels:[4,5],h0:[5.8,7],lh:[3.2,3.6]},flight:[2.6,3.4],
-   frame:[['axial',4],['tower',2.5],['domed',2],['stacked',2.5]],lavish:[.5,.85],minSeats:24}
+   frame:[['axial',4],['tower',2.5],['domed',2],['stacked',2.5]],lavish:[.5,.85],minSeats:18},
+  /* the great tier (the owner, 2026-12-07: "a bigger version to make fancy temples"; the grand chapels of Qiblai are its first):
+     a sanctum the throne stands free in, a nave of a hundred seats and more, a gate hall, the court plan */
+  great:{front:7,back:2,margin:3,reach:2.4,plinth:[1.6,2.4],sanctum:{w:[13.5,15.5],h:[11,13.5]},dome:{h:[9,10]},
+   nave:{over:[2,4.5],dk:[1.5,1.85],h:[7,8.4]},sides:2,side:{w:[6,7.5],d:[8,10.5],h:[4.6,5.2]},porch:{d:[5,6.4],h:[5.6,6.4]},
+   tower:{w:[12,13.5],levels:[4,5],h0:[9.5,10.5],lh:[3.4,3.8]},flight:[4,5],court:{d:[11,14]},
+   frame:[['axial',4],['tower',2],['stacked',2],['court',2]],lavish:[.92,1],minSeats:90}
  };
  /* estimates until the drawer measures them (T1): the parts' triangles above are guesses, the caps sit over what they add up to */
- const CAP={chapel:20000,temple:40000};
- const PLANS=['axial','tower','domed','stacked'];
+ const CAP={chapel:20000,temple:40000,great:110000};
+ const PLANS=['axial','tower','domed','stacked','court'];   /* court: the great tier's (a tier's TIER.court) */
  /* the owner, 2026-12-07: "qiblai will not have domes but other settlements can" (the Qiblai kit keeps its domes to the Temple
     Mountain). The tiers that may be domed, by site; the domed plan is one storey in every mass by construction. */
  const DOMES={town:['chapel','temple'],qiblai:[]};
  const domeOK=(tier,site)=>(DOMES[site]||DOMES.town).indexOf(tier)>=0;
  /* the menus the plan, the family and the tier set */
  const FAMILY={axial:[['tibetan',5],['persian',2],['indian',2],['turkish',1]],tower:[['tibetan',7],['indian',2],['persian',1]],
-  domed:[['persian',5],['turkish',3],['indian',2]],stacked:[['tibetan',8],['indian',2]]};
+  domed:[['persian',5],['turkish',3],['indian',2]],stacked:[['tibetan',8],['indian',2]],court:[['tibetan',5],['indian',3],['persian',2]]};
  /* a weight of .001: there only for an Order's predisposition to take up (the Beacon's lamp room, the Flashing Eye's lantern) */
  const CROWN={axial:[['gyaphib1',5],['gyaphib2',3],['gyaphib3',1],['chhatri',2],['toron',.5],['lantern',1.5],['beacon',.001]],
   tower:[['lantern',4],['gyaphib1',3],['gyaphib2',2],['conical',2],['chhatri',1],['toron',.5],['beacon',.5]],
   domed:[['tiledome',5],['onion',4]],
-  stacked:[['gyaphib2',4],['gyaphib3',3],['gyaphib1',2],['chhatri',1.5],['toron',.5],['lantern',.001],['beacon',.001]]};
+  stacked:[['gyaphib2',4],['gyaphib3',3],['gyaphib1',2],['chhatri',1.5],['toron',.5],['lantern',.001],['beacon',.001]],
+  court:[['gyaphib1',4],['gyaphib2',4],['gyaphib3',1],['lantern',2],['chhatri',1.5],['toron',.5],['beacon',.001]]};
  const FAM={
   tibetan:{crown:{chhatri:.3},front:[['portico',5],['keyhole',3]],flank:[['none',5],['drum',3],['pavilion',2]],
    skin:[['wash',6],['earth',2]],win:[['tib',6],['niche',1]],band:[['kemar',6],['paint',2]],
@@ -203,7 +223,7 @@ const XTEMPLE=(function(){
  function frameOf(seed,tier,_engineKind,o){o=o||{};const M=TIER[tier],O=XO.get(o.order),site=o.site||'town';
   /* the plan is drawn here, not by the engine: the Order's predisposition and the dome ruling both bear on it */
   const menu=M.frame.filter(e=>e[0]!=='domed'||domeOK(tier,site));
-  const plan=o.plan&&PLANS.indexOf(o.plan)>=0&&(o.plan!=='domed'||domeOK(tier,site))?o.plan:pickW(seed,'plan',leaned(menu,O&&O.lean.plan));
+  const plan=o.plan&&PLANS.indexOf(o.plan)>=0&&(o.plan!=='domed'||domeOK(tier,site))&&(o.plan!=='court'||M.court)?o.plan:pickW(seed,'plan',leaned(menu,O&&O.lean.plan));
   const R=(name,a)=>rng(seed,name,a[0],a[1]);
   const plinth=r2(R('plinth',M.plinth));
   const masses=[],rooms=[];
@@ -218,19 +238,23 @@ const XTEMPLE=(function(){
   let frontZ=0;
   const porch=(nw,nh,z)=>{if(!M.porch)return z;const pw=r2(Math.max(4.4,nw*rng(seed,'porch.wk',.5,.8))),pd=r2(R('porch.d',M.porch.d)),ph=r2(Math.min(R('porch.h',M.porch.h),nh-.5));
    room('porch','porch',mass('porch',0,z,pw,pd,0,[ph]),0,'street');return z+pd;};
-  if(plan==='axial'||plan==='domed'){
+  if(plan==='axial'||plan==='domed'||plan==='court'){
    const sw=r2(R('s.w',M.sanctum.w)),sd=plan==='domed'?sw:r2(sw*rng(seed,'s.dk',.85,1.05)),sh=r2(R('s.h',plan==='domed'?M.dome.h:M.sanctum.h));
-   const at=plan==='domed'?'sanctum':(u(seed,'sidesAt',6)<.5?'nave':'sanctum');F.sidesAt=at;
+   const at=plan==='court'?'court':plan==='domed'?'sanctum':(u(seed,'sidesAt',6)<.5?'nave':'sanctum');F.sidesAt=at;
    let nw=sw+R('n.over',M.nave.over);if(at==='sanctum')nw=Math.max(nw,sw+2*M.reach);nw=r2(nw);   /* the nave's back wall reaches past the sanctum to each side room, for its door */
    const nd=r2(sd*(plan==='domed'?rng(seed,'n.dk',.85,1.3):R('n.dk',M.nave.dk))),nh=r2(plan==='domed'?sh-rng(seed,'n.drop',.4,1.2):Math.min(R('n.h',M.nave.h),sh-.8));
    const S=mass('sanctum',0,0,sw,sd,0,[sh]);room('sanctum','sanctum',S,0,'nave');
-   const N=mass('nave',0,sd,nw,nd,0,[nh]);room('nave','nave',N,0,M.porch&&plan!=='domed'?'porch':'street');
-   for(let i=0;i<M.sides;i++){const D=sideDims(i),sx=i===0?side:-side;
+   const N=mass('nave',0,sd,nw,nd,0,[nh]);room('nave','nave',N,0,plan==='court'?'court':M.porch&&plan!=='domed'?'porch':'street');
+   if(plan==='court'){   /* a court before the nave: the side rooms its two ranges, the gate hall closing its front */
+    const cd=r2(R('court.d',M.court.d)),D=sideDims(0),pd=r2(R('porch.d',M.porch.d)),ph=r2(Math.min(R('porch.h',M.porch.h),nh-.5));
+    for(let i=0;i<2;i++)room(sideIds[i],roles[i],mass(sideIds[i],(i===0?side:-side)*(nw/2+D.w/2),sd+nd,D.w,cd,0,[D.h]),0,'court');
+    room('porch','porch',mass('porch',0,sd+nd+cd,nw+2*D.w,pd,0,[ph]),0,'street');F.court={w:nw,d:cd,z0:r2(sd+nd)};frontZ=sd+nd+cd+pd;}
+   else for(let i=0;i<M.sides;i++){const D=sideDims(i),sx=i===0?side:-side;
     if(at==='sanctum'){D.d=r2(Math.min(D.d,sd));room(sideIds[i],roles[i],mass(sideIds[i],sx*(sw/2+D.w/2),sd-D.d,D.w,D.d,0,[D.h]),0,'nave');}
     else{D.d=r2(Math.min(D.d,nd-.6));room(sideIds[i],roles[i],mass(sideIds[i],sx*(nw/2+D.w/2),sd,D.w,D.d,0,[D.h]),0,'nave');}}
-   frontZ=plan==='domed'?sd+nd:porch(nw,nh,sd+nd);
+   if(plan!=='court')frontZ=plan==='domed'?sd+nd:porch(nw,nh,sd+nd);
   }else if(plan==='tower'){
-   const tw=r2(R('t.w',M.tower.w)),L=irng(seed,'t.levels',M.tower.levels[0],M.tower.levels[1]),l0=r2(R('t.h0',M.tower.h0)),lh=r2(R('t.lh',M.tower.lh));
+   const tw=r2(R('t.w',M.tower.w)),L=o.levels>0?Math.round(o.levels):irng(seed,'t.levels',M.tower.levels[0],M.tower.levels[1]),l0=r2(R('t.h0',M.tower.h0)),lh=r2(R('t.lh',M.tower.lh));
    const levels=[l0];for(let i=1;i<L;i++)levels.push(lh);
    const S=mass('sanctum',0,0,tw,tw,0,levels);room('sanctum','sanctum',S,0,'nave');
    /* the rooms stacked over the sanctum, reached by a stair beside the shaft so the sanctum's floor stays clear */
@@ -259,7 +283,7 @@ const XTEMPLE=(function(){
   /* the way up: steps up the plinth, or the stacked plan's flight from the ground to its terrace; both stand out in front */
   const stepsRun=F.flight?0:r2(Math.max(2,Math.round(plinth/.17))*.34),yard=M.front+stepsRun+(F.flight?F.flight.run:0);
   const lot={w:Math.ceil(2*xm+2*M.margin),d:Math.ceil(frontZ+yard+M.back)},dz=r2(-lot.d/2+M.back);
-  for(const m of masses)m.cz=r2(m.cz+dz);for(const r of rooms)r.rect.cz=r2(r.rect.cz+dz);
+  for(const m of masses)m.cz=r2(m.cz+dz);for(const r of rooms)r.rect.cz=r2(r.rect.cz+dz);if(F.court)F.court.z0=r2(F.court.z0+dz);
   const nv=masses.find(m=>m.id==='nave');
   F.masses=masses;F.rooms=rooms;F.front=r2(frontZ+dz);F.entry=F.flight?r2(nv.cz+nv.d/2):F.front;F.entryY=F.flight?nv.y:0;F.span=r2(2*xm);F.depth=r2(frontZ);F.stepsRun=stepsRun;
   F.storeys=Math.max.apply(null,masses.map(m=>m.levels.length))+(plan==='stacked'?1:0);
@@ -268,18 +292,23 @@ const XTEMPLE=(function(){
  /* ---------------------------------------------------------------- the style, then the slots */
  function styleOf(seed,tier,F,o){o=o||{};const M=TIER[tier],O=XO.get(o.order),L=O?O.lean:{},S={};
   S.order=O?O.key:null;S.site=o.site||'town';
-  S.family=pickW(seed,'family',leaned(FAMILY[F.kind],L.family));const Fm=FAM[S.family];
+  /* in Qiblai the kit's own grammar: Tibetan detail, the walls washed in the Order's colour (kits/qiblai/README.md, "The style") */
+  const qib=S.site==='qiblai';
+  S.family=qib?'tibetan':pickW(seed,'family',leaned(FAMILY[F.kind],L.family));const Fm=FAM[S.family];
   /* an Order may keep to some skins outright (O.only: the White Lily's temples are white) */
   const skins=O&&O.only&&O.only.skin?Fm.skin.filter(e=>O.only.skin.indexOf(e[0])>=0):[];
-  S.skin=skins.length?pickW(seed,'skin',leaned(skins,L.skin)):O&&O.only&&O.only.skin?O.only.skin[0]:pickW(seed,'skin',leaned(Fm.skin,L.skin));
+  S.skin=qib?'wash':skins.length?pickW(seed,'skin',leaned(skins,L.skin)):O&&O.only&&O.only.skin?O.only.skin[0]:pickW(seed,'skin',leaned(Fm.skin,L.skin));
   S.win=pickW(seed,'win',leaned(Fm.win,L.win));
-  S.wrap=pickW(seed,'wrap',Fm.wrap);
+  S.wrap=qib?'lacquer':pickW(seed,'wrap',Fm.wrap);   /* Qiblai's columns are painted in the Order's colour, banded in gilt */
   /* the glazed tile of the wall behind the throne and of the nave's mural band: the family's, bent by the Order */
   S.tile=pickW(seed,'tile',leaned(Fm.tile,L.tile));
   S.lavish=r2(Math.max(.1,Math.min(1,rng(seed,'lavish',M.lavish[0],M.lavish[1])+(O?O.lavish:0))));
   S.flankF=r2(u(seed,'flankF',7));S.seatFill=r2(rng(seed,'seatFill',.7,.95));
   S.affairs=pickW(seed,'affairs',[['sacristy',4],['office',3],['scripture',3]]);
-  S.lit=!!(O&&O.electric&&tier==='temple');   /* electric lamps: on record for two Orders only */
+  S.lit=!!(O&&O.electric&&tier!=='chapel');   /* electric lamps: on record for two Orders only */
+  /* a grand chapel's showpiece: what it counts (lamps, bows, cots, basins), and the band kept clear of seats along the nave's walls */
+  const show=tier==='great'&&O&&O.show?O.show:null;if(show&&show.n!=null)S.showN=show.n;
+  S.sideBand=show&&show.part==='basins'?3.0:show&&(show.part==='lampwall'||show.part==='bowwall'||show.part==='library')?1.5:1;
   return S;}
 
  /* a window bay of a mass's side wall is free when no other mass stands against it */
@@ -292,15 +321,17 @@ const XTEMPLE=(function(){
   const pk=(name,list)=>pickW(seed,name,allowed(list,tier));
   const san=massOf(F,'sanctum'),nave=massOf(F,'nave');
   /* the crown: the plan's menu, bent by the family and the Order; a dome only on the domed plan */
-  slots.crown=pk('crown',leaned(CROWN[F.kind].map(e=>[e[0],e[1]*(Fm.crown[e[0]]==null?1:Fm.crown[e[0]])]),L.crown));
+  const qib=S.site==='qiblai',QNO={chhatri:1,conical:1,onion:1,tiledome:1,pishtaq:1,minaret:1,fchhatri:1,chhatris:1},ok=l=>qib?l.filter(e=>!QNO[e[0]]):l;
+  slots.crown=pk('crown',leaned(ok(CROWN[F.kind].map(e=>[e[0],e[1]*(Fm.crown[e[0]]==null?1:Fm.crown[e[0]])])),L.crown));
   /* the flankers, a pair; the nave's roof edge after them (corner chhatris not under roof-corner flankers) */
-  const fl=pk('flank',leaned(Fm.flank,L.flank));if(fl!=='none'){slots['flank.L']=fl;slots['flank.R']=fl;}
+  /* a fortress's corner towers are square in Qiblai (the crisp cube): the Violet Storm's bastions */
+  const fl=qib&&O&&O.key==='violet'?'bastion':pk('flank',leaned(ok(Fm.flank),L.flank));if(fl!=='none'){slots['flank.L']=fl;slots['flank.R']=fl;}
   let nc=Fm.navecrown;if(O&&O.key==='violet')nc=nc.concat([['crenel',30]]);
-  if(fl!=='none'&&PARTS[fl].roof)nc=nc.filter(e=>!PARTS[e[0]].corners);
+  if(fl!=='none'&&PARTS[fl].roof)nc=nc.filter(e=>!PARTS[e[0]].corners);nc=ok(nc);
   slots['crown.nave']=pk('navecrown',nc);
   /* the front */
   let fr=Fm.front;if(O&&O.key==='saffron')fr=[['pargate',1]];else if(O&&O.key==='green')fr=leaned(fr.concat([['arcade',1]]),[['arcade']]);
-  slots.front=pk('front',fr);
+  slots.front=pk('front',ok(fr));
   slots['approach.stair']=F.kind==='stacked'?'flight':'steps';
   /* the bands: the sanctum's always (it is the upper, red block), the nave's and the lower tier's by the dial */
   const band=pk('band',Fm.band);slots['sanctum.band']=band;if(S.lavish>.4)slots['nave.band']=band;if(F.kind==='stacked'&&S.lavish>.55)slots['lower.band']=band;
@@ -325,14 +356,14 @@ const XTEMPLE=(function(){
   const domed=!!PARTS[slots.crown].dome,sh=san.levels[0];
   /* the throne: as many steps as the dial asks, at most a quarter of the room's height; then what stands on it, if it clears the
      ceiling by 0.3 m (the Wheel is 5.4 m: a tall sanctum's) */
-  const want=Math.round(2+S.lavish*2.4),fit=Math.floor(.25*sh/.4+1e-9),n=Math.max(2,Math.min(want,fit,tier==='temple'?4:3));
+  const want=tier==='great'?5:Math.round(2+S.lavish*2.4),fit=Math.floor(.25*sh/.4+1e-9),n=Math.max(2,Math.min(want,fit,tier==='great'?5:tier==='temple'?4:3));
   slots['sh.throne']='dais'+n;
   slots['sh.focus']=O?'veneration':pk('focus',[['damsel',5],['wheel',4],['dulcimer',2]].filter(e=>PARTS[e[0]].fh<=sh-n*.4-.3+1e-9));
   slots['sh.back']=pk('back',S.lavish<.4?Fm.back.filter(e=>e[0]!=='aedicule'&&e[0]!=='muqarnas').concat([['hanging',2]]):Fm.back);
   slots['sh.offer']=S.lavish<.4?'altars':S.lavish<.65||tier==='chapel'?'bowls':'full';
   if(S.lavish>=.3)slots['sh.flank']=pk('shflank',leaned([['lamptrees',3],['orderbanners',3],['drumgong',2]],O?[['orderbanners']]:null));
   /* great columns where the room is wide and deep enough to stand them behind the altars (colRoom: the depth before the dais) */
-  const free=colRoom(tier,san);if(!domed&&san.w>=7.6&&free>=4.95)slots['sh.cols']='four';
+  const free=colRoom(tier,san);if(!domed&&tier==='great')slots['sh.cols']='eight';else if(!domed&&san.w>=7.6&&free>=4.95)slots['sh.cols']='four';
   const lw=!domed&&F.kind!=='tower'&&PARTS[slots.crown].daylight;
   slots['sh.ceil']=domed?'domeceil':lw?'lanternwell':pk('ceil',S.lavish<.35?[['beams',1]]:Fm.ceil);
   const lights=[['lamps',2]];if(sh-PARTS.lampwheel.drop>=3.2)lights.push(['lampwheel',5]);if(sh-PARTS.rings.drop>=3.6)lights.push(['rings',3]);
@@ -341,7 +372,8 @@ const XTEMPLE=(function(){
   slots['sh.floor']=S.lavish<.35?'runner':S.lavish<.6?'carpet':'cushionring';
   /* ---- the nave */
   if(nave.w>=8.4)slots['nv.cols']='rows';   /* a narrower nave is spanned by its beams: columns there would stand in the seats */
-  slots['nv.seats']=pk('seats',S.lavish<.3&&tier==='chapel'?[['mats',1]]:Fm.seats);
+  const show=tier==='great'&&O&&O.show?O.show.part:null;if(show)slots.show=show;
+  slots['nv.seats']=show==='cotshall'?'cots':show==='library'?'desks':pk('seats',S.lavish<.3&&tier==='chapel'?[['mats',1]]:Fm.seats);
   if(S.lavish>=.3)slots['nv.walls']=pk('navewall',[['wheels',5],['hangings',3],['muralband',2]]);
   const nl=[['lamps',3]];if(nave.h-PARTS.lampwheel.drop>=3.0)nl.push(['lampwheel',4]);if(nave.h-PARTS.rings.drop>=3.0)nl.push(['rings',2]);
   slots['nv.light']=pk('navelight',nl);
@@ -356,13 +388,15 @@ const XTEMPLE=(function(){
   return{sanctumTop,naveTop,crownTip,flankTop:r2(flankTop),massTop:r2(massTop)};}
  /* where the pair of flankers stands: the front corners of the nave, or of the lower tier under it (a fortress's corner towers);
     a roof flanker sits on the nave's roof corners */
- function flankAt(T){const F=T.frame,p=PARTS[T.slots['flank.L']],nave=massOf(F,'nave'),lo=massOf(F,'lower'),m=lo&&p&&!p.roof?lo:nave;
+ function flankAt(T){const F=T.frame,p=PARTS[T.slots['flank.L']],nave=massOf(F,'nave'),lo=massOf(F,'lower'),m=lo&&p&&!p.roof?lo:F.court&&p&&!p.roof?massOf(F,'porch'):nave;
   return{x:r2(m.w/2),z:r2(m.cz+m.d/2),on:m.id,roof:!!(p&&p.roof)};}
  /* a room's inner faces: its mass's plan less its walls (y its floor above the plinth, h its own level's height) */
- const WALL_T={chapel:.4,temple:.5};
+ const WALL_T={chapel:.4,temple:.5,great:.7};
  /* the sanctum's dais: its depth D0 (88wb lays it against the back wall, 0.3 m off it), and the floor left before it */
  const daisD=sdI=>r2(Math.max(1.9,Math.min(sdI*.4,3.2)));
- function colRoom(tier,san){const sdI=san.d-2*WALL_T[tier];return r2(sdI-.3-daisD(sdI));}
+ /* how far off the back wall the dais stands: against it, or free of it in the great tier (the inner kora passes behind) */
+ const daisBack=tier=>tier==='great'?2.4:.3;
+ function colRoom(tier,san){const sdI=san.d-2*WALL_T[tier];return r2(sdI-daisBack(tier)-daisD(sdI));}
  function inner(T,id){const m=massOf(T.frame,id),t=WALL_T[T.wealth];return{x0:r2(m.cx-m.w/2+t),x1:r2(m.cx+m.w/2-t),z0:r2(m.cz-m.d/2+t),z1:r2(m.cz+m.d/2-t),y:m.y,h:m.levels[0],t};}
  /* the nave's columns: two rows, clear of the axis */
  function naveCols(T){if(T.slots['nv.cols']!=='rows')return[];const N=inner(T,'nave'),n=Math.max(1,Math.floor(massOf(T.frame,'nave').d/3.4)),cx=r2(Math.max(1.5,(N.x1-N.x0)*.27)),out=[];
@@ -371,12 +405,13 @@ const XTEMPLE=(function(){
  /* the nave's seats, counted: every place a singer can sit, in rows across both sides of the axis (1.4 m of it kept clear) from the
     sanctum's end back, clear of the walls, the columns and the door; the seats' part sets how close they sit. The first seats(T)
     of these are taken: the hall's layout (88wb) draws exactly them */
- function seatSpots(T){const N=inner(T,'nave'),p=PARTS[T.slots['nv.seats']],sp=p?p.pitch:.75,cols=naveCols(T),out=[];
-  for(let z=N.z0+1.0;z<=N.z1-1.4+1e-9;z+=1.1)for(let x=1.0;x<=N.x1-.4+1e-9;x+=sp)for(const s of[-1,1]){
-   if(cols.some(c=>Math.abs(c.x-s*x)<.55&&Math.abs(c.z-z)<.55))continue;out.push({x:r2(s*x),z:r2(z)});}
+ function seatSpots(T){const N=inner(T,'nave'),p=PARTS[T.slots['nv.seats']],sp=p?p.pitch:.75,row=p&&p.row!=null?p.row:1.1,cols=naveCols(T),out=[];
+  const band=T.style.sideBand==null?1:T.style.sideBand,hw=(p&&p.wid!=null?p.wid:.52)/2+.02,hl=(p&&p.len!=null?p.len:.52)/2+.02;   /* the walk along each wall, where the wheels are turned and a showpiece stands */
+  for(let z=N.z0+1.0+(row-1.1)/2;z<=N.z1-1.4-(row-1.1)/2+1e-9;z+=row)for(let x=1.0+(sp>1?.2:0);x<=N.x1-band+1e-9;x+=sp)for(const s of[-1,1]){
+   if(cols.some(c=>Math.abs(c.x-s*x)<c.r+hw&&Math.abs(c.z-z)<c.r+hl))continue;out.push({x:r2(s*x),z:r2(z)});}
   return out;}
  const capacity=T=>T.slots['nv.seats']?seatSpots(T).length:0;
- const seats=T=>Math.floor(capacity(T)*T.style.seatFill);
+ const seats=T=>T.slots['nv.seats']==='cots'&&T.style.showN!=null?Math.min(T.style.showN,capacity(T)):Math.floor(capacity(T)*T.style.seatFill);
  const AFFAIRS={sacristy:{kind:'store',name:'sacristy'},office:{kind:'study',name:'keeper\'s office'},scripture:{kind:'library',name:'scripture room'}};
  function program(T){const O=orderOf(T);return T.frame.rooms.map(r=>{let kind,name;
    if(r.role==='sanctum'){kind='xt_sanctum';name='sanctum';}else if(r.role==='nave'){kind='xt_nave';name='nave';}
@@ -384,8 +419,10 @@ const XTEMPLE=(function(){
    else if(r.role==='affairs'){const A=AFFAIRS[T.style.affairs]||AFFAIRS.sacristy;kind=A.kind;name=A.name;}
    else if(O){kind=O.room.kind;name=O.room.name;}else{kind='xt_meditation';name='meditation room';}
    return{id:r.id,name,kind,role:r.role,mass:r.mass,level:r.level,rect:r.rect,y:r.y,h:r.h,area:r2(r.rect.w*r.rect.d),access:r.access};});}
- function shrine(T){const O=orderOf(T),S=T.slots,nm=k=>S[k]&&PARTS[S[k]]?PARTS[S[k]].name:null,pieces=[];
-  const foc=S['sh.focus']==='veneration'&&O?{id:O.venerate.id,name:O.venerate.name,what:O.venerate.what,piece:O.venerate.piece}
+ /* what an Order venerates in this temple: its own, or what its grand chapel carries in its place (XORDER grandVenerate) */
+ const venerated=T=>{const O=orderOf(T);return O?(T.wealth==='great'&&O.grandVenerate?O.grandVenerate:O.venerate):null;};
+ function shrine(T){const O=orderOf(T),V=venerated(T),S=T.slots,nm=k=>S[k]&&PARTS[S[k]]?PARTS[S[k]].name:null,pieces=[];
+  const foc=S['sh.focus']==='veneration'&&O?{id:V.id,name:V.name,what:V.what,piece:V.piece}
    :(p=>({id:S['sh.focus']==='veneration'?'damsel':S['sh.focus'],name:p.name,what:null,piece:p.piece}))(PARTS[S['sh.focus']==='veneration'?'damsel':S['sh.focus']]);
   if(foc.piece)pieces.push(foc.piece);
   for(const k of['sh.offer','sh.flank','sh.light','sh.floor','nv.walls','nv.light'])if(S[k]&&PARTS[S[k]]&&PARTS[S[k]].pieces)for(const p of PARTS[S[k]].pieces)if(pieces.indexOf(p)<0)pieces.push(p);
@@ -447,14 +484,21 @@ const XTEMPLE=(function(){
    if(th&&th.tiers>2&&th.tiers*.4>.25*h+1e-6)bad.push('the throne ('+r2(th.tiers*.4)+') over a quarter of the room ('+h+')');
    const fo=PARTS[S['sh.focus']];if(th&&fo&&fo.fh&&fo.fh>h-th.tiers*.4-.3+1e-6)bad.push(S['sh.focus']+' ('+fo.fh+' m) does not clear the ceiling ('+h+')');
    if(li&&li.drop&&h-li.drop<2.4)bad.push('the light hangs to '+r2(h-li.drop));
-   if(co&&(san.w<7.6||colRoom(T.wealth,san)<4.95-1e-6))bad.push(co.n+' columns in a '+san.w+' x '+san.d+' m room');
+   if(co&&co.n===4&&(san.w<7.6||colRoom(T.wealth,san)<4.95-1e-6))bad.push(co.n+' columns in a '+san.w+' x '+san.d+' m room');
    const domed=!!(PARTS[S.crown]&&PARTS[S.crown].dome);if((ce==='domeceil')!==domed)bad.push('ceiling '+ce+' under '+S.crown);
    if(ce==='lanternwell'&&!(PARTS[S.crown]&&PARTS[S.crown].daylight&&T.frame.kind!=='tower'))bad.push('a light well under '+S.crown);
    if(S['sh.light']==='daylight'&&!(domed||ce==='lanternwell'))bad.push('daylight alone under a closed ceiling');return bad;},
   'electric light where it is on record':T=>{const bad=[],O=orderOf(T);for(const k of['sh.light','nv.light']){const p=PARTS[T.slots[k]];
-    if(p&&p.electric&&!(O&&O.electric&&T.wealth==='temple'))bad.push(k+' '+T.slots[k]);}
-   if(T.style.lit&&!(O&&O.electric&&T.wealth==='temple'))bad.push('lit');return bad;},
-  'the nave seats its number':T=>{const n=seats(T),min=TIER[T.wealth].minSeats,bad=[];if(!T.slots['nv.seats'])bad.push('no seats');
+    if(p&&p.electric&&!(O&&O.electric&&T.wealth!=='chapel'))bad.push(k+' '+T.slots[k]);}
+   if(T.style.lit&&!(O&&O.electric&&T.wealth!=='chapel'))bad.push('lit');return bad;},
+  'a showpiece is its Order\'s, in the great tier':T=>{const s=T.slots.show,O=orderOf(T),bad=[];if(!s)return T.wealth==='great'&&O&&O.show?['a grand chapel with no showpiece']:bad;
+   if(T.wealth!=='great')bad.push('a showpiece in a '+T.wealth);if(!O||!O.show||O.show.part!==s)bad.push(s+' is not '+(O?O.order+'\'s':'any Order\'s'));
+   if(s==='cotshall'&&T.slots['nv.seats']!=='cots')bad.push('a hall of cots seated on '+T.slots['nv.seats']);
+   if(s==='library'&&T.slots['nv.seats']!=='desks')bad.push('a library seated on '+T.slots['nv.seats']);return bad;},
+  'Qiblai\'s grammar':T=>{if(T.style.site!=='qiblai')return[];const bad=[],QNO=['chhatri','conical','onion','tiledome','pishtaq','minaret','fchhatri','chhatris'];
+   for(const k of['crown','crown.nave','front','flank.L','flank.R'])if(QNO.indexOf(T.slots[k])>=0)bad.push(k+' '+T.slots[k]);
+   if(T.style.family!=='tibetan'||T.style.skin!=='wash')bad.push(T.style.family+' detail, '+T.style.skin+' skin');return bad;},
+  'the nave seats its number':T=>{const n=seats(T),min=T.slots['nv.seats']==='cots'?32:T.slots['nv.seats']==='desks'?24:TIER[T.wealth].minSeats,bad=[];   /* cots: as many of the Order's count as the nave holds, never under 32 */if(!T.slots['nv.seats'])bad.push('no seats');
    if(n<min)bad.push(n+' seats, the tier asks '+min);const nave=massOf(T.frame,'nave'),li=PARTS[T.slots['nv.light']];
    if(li&&li.drop&&nave.h-li.drop<2.4)bad.push('the nave\'s light hangs to '+r2(nave.h-li.drop));return bad;},
   'on its lot':T=>{const bad=[],M=TIER[T.wealth],F=T.frame;for(const m of F.masses){
@@ -468,8 +512,8 @@ const XTEMPLE=(function(){
  const E=KMH.create({name:'XTEMPLE',kitId:'xanadu-temple',idPrefix:'xtmp-',defaultWealth:'chapel',parts:PARTS,wealth:TIER,cap:CAP,frameTris:{},
   frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature,
   /* the mass is the kit's: battered walls, flat roofs, the crown on the sanctum. Never grafted from another kit */
-  lockedSlots:['crown','crown.nave','front','flank.*','sh.*','nv.*']});
+  lockedSlots:['crown','crown.nave','front','flank.*','sh.*','nv.*','show']});
  const temple=o=>{o=o||{};return E.house(Object.assign({},o,{wealth:o.tier||o.wealth}));};
- return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,WALL_T,daisD,colRoom,domeOK,heights,flankAt,program,shrine,inner,naveCols,seatSpots,capacity,seats,massOf,slotKind,leaned,orderOf});
+ return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,WALL_T,daisD,daisBack,colRoom,domeOK,heights,flankAt,program,shrine,venerated,inner,naveCols,seatSpots,capacity,seats,massOf,slotKind,leaned,orderOf});
 })();
 if(typeof module!=='undefined')module.exports=XTEMPLE;
