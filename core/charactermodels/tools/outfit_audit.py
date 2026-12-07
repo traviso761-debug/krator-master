@@ -3,11 +3,14 @@
 morphs), and checked for geometry a shot shows as broken (the hero outfit audit, 2026-12-07):
 
   detached   an island (triangles joined by shared corners) touching nothing: more than --detach cm from the body
-             and from every other island of the set (a buckle in mid air, a strap's lost end)
+             and from every other island of the set (a buckle in mid air, a strap's lost end); an island wider than
+             --panel cm is a panel of its own (a mitt, a veil, a skirt plate) and is left to `floating`
   floating   a whole piece more than --float cm off the skin and every other piece worn with it
-  inside     an island sunk into the body: most of its vertices more than --inside mm under skin that is drawn (skin
-             a worn piece hides, or a head a mod replaces, does not count)
-  degenerate zero-area triangles (area under --degen mm2, or a corner repeated): no shading, black specks in Godot
+  inside     an island of at least --min-tris triangles sunk into the body: most of its vertices more than --inside
+             mm under skin that is drawn (skin a worn piece hides, or a head a mod replaces, does not count; a beard
+             card's two-triangle root is tucked under the skin on purpose)
+  degenerate zero-area triangles (area under --degen mm2, or a corner repeated): they draw nothing, but a tangent
+             or normal made from them can speck; a piece of nothing else (a skin mask's carrier quad) is not reported
   empty      a GLB with no mesh in it (a zero-byte file, a pointer left by LFS)
 
 The body is the base GLB's skin (Human.body, lips, ears, nails), less the triangles a worn item's `hide` mask takes,
@@ -16,7 +19,8 @@ them. A location is the nearest joint of the bind pose (y up, +z the figure's fr
 
   python3 tools/outfit_audit.py --sets <sets.json> [--out <dir>]          # outfits as Godot resolves them
   python3 tools/outfit_audit.py --all [--body mpfb_male] [--match bwz_]   # each kit piece alone on its body
-      [--data godot/data/characters] [--float 3] [--detach 1] [--inside 5] [--degen 0.001] [--weld 0.1]
+      [--data godot/data/characters] [--float 3] [--detach 1] [--panel 15] [--inside 5] [--min-tris 8]
+      [--degen 0.001] [--weld 0.1]
 
 <sets.json> comes from godot/tests/character/hero_outfit_sets.gd (every hero preset: its body, and the parts the figure
 draws, with their hide masks). The report is <out>/outfit-audit.md (a table: set, piece, issue, size, location),
@@ -211,7 +215,7 @@ def audit_set(name, body_id, parts, data, base_cache, opt):
         area = tri_area(P, T)
         rep = (T[:, 0] == T[:, 1]) | (T[:, 1] == T[:, 2]) | (T[:, 0] == T[:, 2])
         bad = (area < opt.degen * 1e-6) | rep
-        if bad.any():
+        if bad.any() and not bad.all():
             c = P[T[bad]].reshape(-1, 3)
             rows.append(dict(set=name, piece=key, slot=p['slot'], issue='degenerate',
                              size='%d tris (%.2f%%)' % (bad.sum(), 100.0 * bad.mean()),
@@ -244,13 +248,15 @@ def audit_set(name, body_id, parts, data, base_cache, opt):
             loc = where((lo + hi) / 2, joints, jpos)
             # sunk into drawn skin
             deep = (sgn[vk] < -opt.inside / 1000.0) & vis[vk]
-            if deep.mean() >= 0.6 and ntri >= 2:
+            if deep.mean() >= 0.6 and ntri >= opt.min_tris:
                 rows.append(dict(set=name, piece=key, slot=p['slot'], issue='inside', size=size, location=loc,
                                  detail='%d%% of its vertices under the skin, median %.1f cm deep' %
                                         (round(100 * deep.mean()), -100 * float(np.median(sgn[vk][deep])))))
             # touching nothing
             gb = float(d[vk].min())
             if gb <= opt.detach / 100.0 or n == 1:      # (a piece of one island off everything is `floating`)
+                continue
+            if ext.max() > opt.panel:                   # a panel of its own: a mitt, a veil (whole-piece `floating`)
                 continue
             go = float(o_tree.query(V)[0].min()) if o_tree is not None else np.inf
             if go > opt.detach / 100.0:
@@ -283,7 +289,9 @@ def main(argv=None):
     ap.add_argument('--out', default='.')
     ap.add_argument('--float', type=float, default=3.0, help='cm')
     ap.add_argument('--detach', type=float, default=1.0, help='cm')
+    ap.add_argument('--panel', type=float, default=15.0, help='cm: an island wider is a panel, not detached')
     ap.add_argument('--inside', type=float, default=5.0, help='mm')
+    ap.add_argument('--min-tris', type=int, default=8, help='an island smaller is not reported inside')
     ap.add_argument('--degen', type=float, default=0.001, help='mm2')
     ap.add_argument('--weld', type=float, default=0.1, help='mm')
     ap.add_argument('--fail', default='', help='issue kinds that fail the run, comma separated')
