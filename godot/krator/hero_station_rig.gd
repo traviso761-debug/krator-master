@@ -2467,6 +2467,20 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.4,
 		"audio_kind": "press",
 	},
+	# --- Rift war (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.3; godot/tools/build_rift_war_stations.py) ---
+	"xw_bronze_field_gun_carriage": {
+		"glb_path": "res://data/stations/rift_war/xw_bronze_field_gun_carriage.glb",
+		"culture": "xanadu",
+		"title": "Bronze Field Gun on its Carriage",
+		"prompt": "Lay the Gun: Knock the Quoin Home & Ram the Charge",
+		"lore": "Bought in the north and hauled up the gorge road, the fort's bronze guns carry the Sultan's wheel on the reinforce. The gunners lay them down the road with the quoin and keep the powder in the magazine against the rock.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.05, 0.0, -0.95),
+		"operator_yaw": -PI * 0.5,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -3399,7 +3413,7 @@ static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 		return "shutter_gang_y"
 	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib"):
 		return "yaw_osc_y"
-	if low.contains("elevationtrunnion") or low.contains("speculummirror") or low.contains("sweepbeam") or low.contains("cradlepitch"):
+	if low.contains("elevationtrunnion") or low.contains("barrelelevation") or low.contains("speculummirror") or low.contains("sweepbeam") or low.contains("cradlepitch"):
 		return "lever_osc_x_tiny"
 	return "lever_osc_x"
 

@@ -62,7 +62,7 @@ def classify_pivot_mode(nm: str) -> str:
         return "door_flap_out_x"
     if "azimuth" in low or "turretyaw" in low or "jib" in low:
         return "yaw_osc_y"
-    if any(k in low for k in ("elevationtrunnion", "speculummirror", "sweepbeam", "cradlepitch")):
+    if any(k in low for k in ("elevationtrunnion", "barrelelevation", "speculummirror", "sweepbeam", "cradlepitch")):
         return "lever_osc_x_tiny"
     return "lever_osc_x"
 

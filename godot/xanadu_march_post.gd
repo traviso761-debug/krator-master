@@ -235,6 +235,7 @@ func load_post(key: String) -> bool:
 			Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-30.0, height_at(-30.0, 11.0) - 0.02, 11.0)))
 		if assay != null:
 			town_root.add_child(assay)
+	_place_field_guns(key)
 	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
 	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
 	var taken := [[3.0, 9.2, 1.2, 0.4], [0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
@@ -311,6 +312,34 @@ func _place_raid_demo() -> void:
 	stats["raid_beasts"] = int(st["beasts"])
 	stats["raid_cargo_kg"] = float(st["cargo_kg"])
 	stats["raid_overflow_kg"] = float(st["overflow_kg"])
+
+
+## the bronze field guns on their carriages (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.3, godot/tools/build_rift_war_stations.py):
+## each on a real deck of the main fort kit (lot at (-28, -24), ry 0), [kit-local x, deck y, axle z, yaw]; the decks measured
+## from the kit's mesh: xa_fort_watch's west gate tower (deck 11.0, parapets z 20.75 / 24.75), xa_fort_march's gorge-wall
+## gatehouse flanks (deck 14.0, laid down the gorge road, -z) and its Qiblai Gate flank (deck 14.0, +z); each barrel in a crenel
+const FIELD_GUNS := {
+	"march-west": [[-5.0, 11.0, 24.0, 0.0]],
+	"march-south": [[-7.5, 14.0, -81.3, PI]],
+	"strongwall": [[-7.5, 14.0, -81.3, PI], [7.5, 14.0, -81.3, PI], [-7.5, 14.0, 75.4, 0.0]],
+}
+
+
+func _place_field_guns(key: String) -> void:
+	var lot_y := height_at(-28.0, -24.0) - 0.1
+	var i := 0
+	for g_v: Variant in (FIELD_GUNS.get(key, []) as Array):
+		var g: Array = g_v
+		var b := Basis(Vector3.UP, float(g[3]))
+		var p := Vector3(-28.0 + float(g[0]), lot_y + float(g[1]), -24.0 + float(g[2]))
+		var gun: Node3D = KratorHeroStationRig.make("xw_bronze_field_gun_carriage", Transform3D(b, p))
+		if gun == null:
+			continue
+		gun.name = "Station_xw_bronze_field_gun_carriage_%d" % i
+		town_root.add_child(gun)
+		# the kit's deck has no collider of its own: a slab under the gun's footprint, its top the deck
+		add_box_collider(p + b * Vector3(0.0, -0.15, -1.2), Vector3(2.4, 0.3, 4.0), float(g[3]))
+		i += 1
 
 
 func _on_batch_hook(job: Dictionary) -> void:
