@@ -33,6 +33,8 @@ const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.
 const TRAILER_PACK_CLUSTER1 := "res://data/vehicles/cluster1_wagons.glb"
 const TRAILER_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
 const TRAILER_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
+## the Rift war's carts (godot/tools/build_rift_war_carts.py): the Sultanate's gun limber, the Lizardmen war sledge
+const TRAILER_PACK_RIFT_WAR := "res://data/vehicles/rift_war_carts.glb"
 
 const FAUNA_SPECS: Dictionary = {
 	# --- Pack 1: `fauna_rigged.glb` (17 wired species) ---
@@ -93,7 +95,7 @@ const FAUNA_SPECS: Dictionary = {
 	"horse": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "horse",
-		"tack_slots": ["Slot_Tack_Tempest", "Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover"],
+		"tack_slots": ["Slot_Tack_Tempest", "Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover", "Slot_Tack_XanaduRiding", "Slot_Tack_XanaduCataphract"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -331,7 +333,7 @@ const FAUNA_SPECS: Dictionary = {
 	"rift-pack-hexapod": {
 		"glb_path": FAUNA_PACK_RIFT,
 		"node_name": "rift-pack-hexapod",
-		"tack_slots": ["Slot_Tack_LizBronzeCradle"],
+		"tack_slots": ["Slot_Tack_LizBronzeCradle", "Slot_Tack_LizWarSledgeDraught"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -966,6 +968,31 @@ const TRAILER_SPECS: Dictionary = {
 		"yaw_offset": 0.0,
 		"slots": ["Slot_Cargo_AncientCores"],
 	},
+
+	# --- `rift_war_carts.glb` (godot/tools/build_rift_war_carts.py) ---
+	# the Sultanate's field-gun limber: one wheel horse in the shafts here (a pole pair is two beasts, which a rig
+	# does not draw yet); Socket_GunPintle takes the field gun's trail eye. `wheelbase_m` is the limber's origin (its
+	# axle) behind the horse's: the shafts' hitch forward of the axle less the horse's HitchSocket forward of its own
+	# (the rig's test checks the two hitches meet)
+	"xw_gun_limber": {
+		"glb_path": TRAILER_PACK_RIFT_WAR,
+		"node_name": "xw_gun_limber",
+		"hitch_node": "HitchSocket_Shafts",
+		"wheelbase_m": 2.02,
+		"wheel_radius": 0.62,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_Draught_Pole", "Slot_Draught_Shafts"],
+	},
+	# the Lizardmen war sledge on bone runners, its drawbar's tip on the draught hexapod's spreader ring
+	"lzw_war_sledge": {
+		"glb_path": TRAILER_PACK_RIFT_WAR,
+		"node_name": "lzw_war_sledge",
+		"hitch_node": "HitchSocket",
+		"wheelbase_m": 4.75,
+		"wheel_radius": 0.30,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
 }
 
 const CORRIDOR_PRESETS: Dictionary = {
@@ -1062,6 +1089,27 @@ const CORRIDOR_PRESETS: Dictionary = {
 	"lizardmen_hexapod_pack": {
 		"fauna": "rift-pack-hexapod",
 		"tack": ["Slot_Tack_LizBronzeCradle"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	# the Rift war (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.5): the draught hexapod in its bronze-and-rawhide
+	# harness drawing the war sledge from the spreader behind it (`beast_hitch`: the harness's own socket)
+	"lizardmen_war_sledge": {
+		"fauna": "rift-pack-hexapod",
+		"tack": ["Slot_Tack_LizWarSledgeDraught"],
+		"beast_hitch": "HitchSocket_SledgeTrace",
+		"trailer": "lzw_war_sledge",
+		"trailer_slots": [],
+	},
+	"xanadu_gun_limber": {
+		"fauna": "horse",
+		"tack": ["Slot_Tack_XanaduRiding"],
+		"trailer": "xw_gun_limber",
+		"trailer_slots": ["Slot_Draught_Shafts"],
+	},
+	"xanadu_cataphract_horse": {
+		"fauna": "horse",
+		"tack": ["Slot_Tack_XanaduCataphract"],
 		"trailer": "",
 		"trailer_slots": [],
 	},
@@ -1717,6 +1765,12 @@ func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
 	var beast := spawn_fauna(fauna_key, tack)
 	if beast.is_empty():
 		return {}
+	# a harness may carry its own hitch (the war sledge's spreader ring), named by the preset
+	var bh_nm := str(cfg.get("beast_hitch", ""))
+	if bh_nm != "":
+		var bh := (beast["root"] as Node3D).find_child(bh_nm, true, false) as Node3D
+		if bh != null:
+			beast["hitch_socket"] = bh
 
 	var rig_node := Node3D.new()
 	rig_node.name = ("Rig_" + preset_name).validate_node_name()

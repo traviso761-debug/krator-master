@@ -1,10 +1,10 @@
 {
   "format": "krator-vehicles-manifest",
   "version": 1,
-  "collectionCount": 11,
-  "totalPieces": 1459,
-  "totalPrototypes": 1459,
-  "totalTris": 4531317,
+  "collectionCount": 12,
+  "totalPieces": 1503,
+  "totalPrototypes": 1503,
+  "totalTris": 4686345,
   "order": [
     "ringsea",
     "port-ships",
@@ -13349,10 +13349,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 1038,
-      "protoCount": 1038,
-      "totalTris": 1507854,
-      "bytes": 0,
+      "pieceCount": 1080,
+      "protoCount": 1080,
+      "totalTris": 1649142,
+      "bytes": 80721752,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13407,6 +13407,7 @@
         "tungang",
         "vinvolk",
         "voth",
+        "vrivolci",
         "xanadu",
         "yuni-common",
         "yuni-court",
@@ -13591,6 +13592,11 @@
         "dalab_common_lizard_stall_trough",
         "dalab_court_giant_arm_rack",
         "dalab_court_span_champion_trophy",
+        "dalab_court_flesh_shaper_table",
+        "dalab_court_biogel_vat_tub",
+        "dalab_court_cryo_dewar_rack",
+        "dalab_court_giant_hormone_cask",
+        "dalab_court_thracian_sarcophagus",
         "dasri_mafraj_diwan",
         "dasri_tannur_double_oven",
         "dasri_qishr_brazier_hearth",
@@ -13954,7 +13960,6 @@
         "lizardmen_common_ladder",
         "lizardmen_common_board",
         "lizardmen_common_art",
-        "lizardmen_common_banner",
         "lizardmen_common_scroll",
         "lizardmen_common_pennants",
         "lizardmen_common_bowl",
@@ -13976,7 +13981,6 @@
         "lizardmen_court_carpet",
         "lizardmen_court_screen",
         "lizardmen_court_tapestry",
-        "lizardmen_court_banner",
         "lizardmen_court_frieze",
         "lizardmen_court_wall_rug",
         "lizardmen_court_scroll",
@@ -13994,6 +13998,14 @@
         "lizardmen_court_shang_ding_vessel",
         "lizardmen_court_bianzhong_stand",
         "lizardmen_court_village_model_plinth",
+        "lizardmen_common_lamellae_drying_rack",
+        "lizardmen_common_plunder_shelf",
+        "lizardmen_common_hide_stretching_frame",
+        "lizardmen_common_bone_sorting_bin",
+        "lizardmen_common_medicine_hut_slab",
+        "lizardmen_common_caste_shield_wall",
+        "lizardmen_common_banner",
+        "lizardmen_court_banner",
         "dasri_common_qirba_full",
         "dasri_common_qirba_empty",
         "dasri_work_camp_well_head",
@@ -14133,6 +14145,7 @@
         "qiblai_court_spoke_banner",
         "qiblai_common_monastic_low_desk",
         "qiblai_common_tithe_tally_coffer",
+        "qiblai_court_council_spoke_chair",
         "hl_rus_woodpile",
         "hl_rus_shield",
         "hl_rus_stall",
@@ -14220,6 +14233,31 @@
         "twohorns_sinter_steam_kang",
         "twohorns_split_tally_archive_rack",
         "twohorns_sulfur_cresset_stove",
+        "xanadu_guild_money_changer_counter",
+        "xanadu_guild_goldsmith_display_case",
+        "xanadu_guild_spice_sorting_table",
+        "xanadu_guild_saffron_drying_screens",
+        "xanadu_guild_dye_skein_rack",
+        "xanadu_guild_lacquer_drying_cabinet",
+        "xanadu_tears_counting_desk",
+        "xanadu_tears_armoury_rack",
+        "xanadu_devisers_artifact_vitrine",
+        "xanadu_devisers_licence_register",
+        "xanadu_serai_keeper_counter",
+        "xanadu_serai_tack_wall",
+        "xanadu_order_scout_bearing_table",
+        "xanadu_order_beacon_lens_cleaning_rack",
+        "xanadu_order_spectrum_window_screen",
+        "xanadu_order_dream_hall_cot_pair",
+        "xanadu_order_tempest_arms_rack",
+        "xanadu_order_lily_hospital_bed",
+        "xanadu_order_lily_latex_drying_trays",
+        "xanadu_war_powder_keg_rack",
+        "xanadu_war_shot_pyramid",
+        "xanadu_war_hakim_cot",
+        "xanadu_war_march_map_table",
+        "xanadu_war_trophy_wall",
+        "xanadu_war_barding_stand",
         "yuni_court_hyperboloid_throne",
         "yuni_court_trencadis_fountain_basin",
         "yuni_court_convocation_lectern",
@@ -14411,11 +14449,11 @@
         "talia_common_platform_bed",
         "talia_court_aedicule",
         "talia_common_kilim",
+        "talovolci_trade_stall",
+        "talovolci_works_hull_stocks",
+        "talovolci_hero_combocacos_press",
         "talovolci_poor_loom",
-        "talovolci_common_ale_vat",
-        "talovolci_common_bed",
-        "talovolci_poor_quern",
-        "talovolci_court_feasting_board",
+        "talovolci_trade_kiln",
         "hl_tri_great_totem",
         "hl_tri_spirit_house",
         "hl_tri_field_shelter",
@@ -14435,11 +14473,16 @@
         "voth_grave_tomb",
         "voth_sacrifice_altar",
         "voth_obelisk",
+        "vrivolci_trade_stall",
+        "vrivolci_works_hull_stocks",
+        "vrivolci_hero_four_arm_forge",
+        "vrivolci_hero_excision_table",
+        "vrivolci_trade_kiln",
         "xanadu_court_bath_pool",
+        "xanadu_trade_glyptodont_stall",
         "xanadu_court_council_table",
         "xanadu_court_peacock_throne",
         "xanadu_court_state_bed",
-        "xanadu_court_great_wheel",
         "job_bales",
         "yuni_common_training_archery_butt",
         "yuni_common_training_training_dummy",
@@ -19381,6 +19424,146 @@
             0.58,
             2.34,
             0.28
+          ]
+        },
+        "dalab_court_flesh_shaper_table": {
+          "key": "dalab_court_flesh_shaper_table",
+          "name": "Flesh-shaper's glazed grafting table",
+          "culture": "dalab",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Flesh-shaper's glazed grafting table (dalab, healing).",
+          "w": 2.28,
+          "d": 0.86,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 1480,
+          "bounds": [
+            -1.14,
+            0,
+            -0.43,
+            1.14,
+            1.8,
+            0.43
+          ]
+        },
+        "dalab_court_biogel_vat_tub": {
+          "key": "dalab_court_biogel_vat_tub",
+          "name": "Glazed stoneware biogel culture vat",
+          "culture": "dalab",
+          "family": "workstation",
+          "role": "trade: brewing",
+          "blurb": "Glazed stoneware biogel culture vat (dalab, brewing).",
+          "w": 1.36,
+          "d": 1.48,
+          "h": 2.18,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.18,
+          "tris": 1020,
+          "bounds": [
+            -0.68,
+            0,
+            -0.74,
+            0.68,
+            2.18,
+            0.74
+          ]
+        },
+        "dalab_court_cryo_dewar_rack": {
+          "key": "dalab_court_cryo_dewar_rack",
+          "name": "Salvaged cryo-specimen dewar cradle",
+          "culture": "dalab",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Salvaged cryo-specimen dewar cradle (dalab).",
+          "w": 2.08,
+          "d": 0.78,
+          "h": 2.185,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.185,
+          "tris": 1194,
+          "bounds": [
+            -1.04,
+            0,
+            -0.39,
+            1.04,
+            2.185,
+            0.39
+          ]
+        },
+        "dalab_court_giant_hormone_cask": {
+          "key": "dalab_court_giant_hormone_cask",
+          "name": "Exogenous-hormone ration dispensary",
+          "culture": "dalab",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Exogenous-hormone ration dispensary (dalab, healing).",
+          "w": 1.68,
+          "d": 0.76,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 1178,
+          "bounds": [
+            -0.84,
+            0,
+            -0.38,
+            0.84,
+            1.7,
+            0.38
+          ]
+        },
+        "dalab_court_thracian_sarcophagus": {
+          "key": "dalab_court_thracian_sarcophagus",
+          "name": "Thracian polychrome kline of Return",
+          "culture": "dalab",
+          "family": "table",
+          "role": "table",
+          "blurb": "Thracian polychrome kline of Return (dalab).",
+          "w": 2.68,
+          "d": 1.112,
+          "h": 1.58,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.58,
+          "tris": 2216,
+          "bounds": [
+            -1.34,
+            0,
+            -0.556,
+            1.34,
+            1.58,
+            0.556
           ]
         },
         "dasri_mafraj_diwan": {
@@ -29547,34 +29730,6 @@
             0.047
           ]
         },
-        "lizardmen_common_banner": {
-          "key": "lizardmen_common_banner",
-          "name": "Lizardmen banner",
-          "culture": "lizardmen",
-          "family": "banner",
-          "role": "banner",
-          "blurb": "Lizardmen banner (lizardmen).",
-          "w": 0.738,
-          "d": 0.2,
-          "h": 2.032,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.032,
-          "tris": 110,
-          "bounds": [
-            -0.369,
-            0,
-            -0.038,
-            0.369,
-            2.032,
-            0.038
-          ]
-        },
         "lizardmen_common_scroll": {
           "key": "lizardmen_common_scroll",
           "name": "Lizardmen scroll",
@@ -29605,14 +29760,14 @@
         },
         "lizardmen_common_pennants": {
           "key": "lizardmen_common_pennants",
-          "name": "Lizardmen pennants",
+          "name": "Bone tally cord",
           "culture": "lizardmen",
           "family": "banner",
           "role": "banner",
-          "blurb": "Lizardmen pennants (lizardmen).",
-          "w": 2.4,
+          "blurb": "Bone tally cord (lizardmen).",
+          "w": 2.381,
           "d": 0.2,
-          "h": 0.526,
+          "h": 0.292,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -29620,15 +29775,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 0.526,
-          "tris": 86,
+          "airH": 0.292,
+          "tris": 468,
           "bounds": [
-            -1.2,
+            -1.19,
             0,
-            -0.028,
-            1.2,
-            0.526,
-            0.027
+            -0.035,
+            1.19,
+            0.292,
+            0.035
           ]
         },
         "lizardmen_common_bowl": {
@@ -30163,34 +30318,6 @@
             0.03
           ]
         },
-        "lizardmen_court_banner": {
-          "key": "lizardmen_court_banner",
-          "name": "Lizardmen banner",
-          "culture": "lizardmen",
-          "family": "banner",
-          "role": "banner",
-          "blurb": "Lizardmen banner (lizardmen).",
-          "w": 0.835,
-          "d": 0.2,
-          "h": 2.446,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.446,
-          "tris": 110,
-          "bounds": [
-            -0.417,
-            0,
-            -0.038,
-            0.417,
-            2.446,
-            0.038
-          ]
-        },
         "lizardmen_court_frieze": {
           "key": "lizardmen_court_frieze",
           "name": "Lizardmen frieze",
@@ -30665,6 +30792,230 @@
             0.778,
             1.215,
             0.781
+          ]
+        },
+        "lizardmen_common_lamellae_drying_rack": {
+          "key": "lizardmen_common_lamellae_drying_rack",
+          "name": "Armourer's lacquered-lamellae drying rack",
+          "culture": "lizardmen",
+          "family": "rack",
+          "role": "trade: smithing",
+          "blurb": "Armourer's lacquered-lamellae drying rack (lizardmen, smithing).",
+          "w": 1.7,
+          "d": 0.78,
+          "h": 1.84,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.84,
+          "tris": 6772,
+          "bounds": [
+            -0.85,
+            0,
+            -0.39,
+            0.85,
+            1.84,
+            0.39
+          ]
+        },
+        "lizardmen_common_plunder_shelf": {
+          "key": "lizardmen_common_plunder_shelf",
+          "name": "Plunder shelf of unmended Vale steel, rusting in an order of their own",
+          "culture": "lizardmen",
+          "family": "shelf",
+          "role": "trade: warehousing",
+          "blurb": "Plunder shelf of unmended Vale steel, rusting in an order of their own (lizardmen, warehousing).",
+          "w": 2.3,
+          "d": 0.602,
+          "h": 2.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.06,
+          "tris": 3602,
+          "bounds": [
+            -1.15,
+            0,
+            -0.301,
+            1.15,
+            2.06,
+            0.301
+          ]
+        },
+        "lizardmen_common_hide_stretching_frame": {
+          "key": "lizardmen_common_hide_stretching_frame",
+          "name": "Bone hide-stretching frame with a laced hexapod hide",
+          "culture": "lizardmen",
+          "family": "workstation",
+          "role": "trade: tanning",
+          "blurb": "Bone hide-stretching frame with a laced hexapod hide (lizardmen, tanning).",
+          "w": 1.597,
+          "d": 0.901,
+          "h": 2.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.12,
+          "tris": 2648,
+          "bounds": [
+            -0.798,
+            0,
+            -0.451,
+            0.799,
+            2.12,
+            0.451
+          ]
+        },
+        "lizardmen_common_bone_sorting_bin": {
+          "key": "lizardmen_common_bone_sorting_bin",
+          "name": "Squared-spiral bone sorting bin with a bronze caste gauge",
+          "culture": "lizardmen",
+          "family": "storage",
+          "role": "trade: butchery",
+          "blurb": "Squared-spiral bone sorting bin with a bronze caste gauge (lizardmen, butchery).",
+          "w": 1.52,
+          "d": 1.52,
+          "h": 0.56,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.56,
+          "tris": 2584,
+          "bounds": [
+            -0.76,
+            0,
+            -0.76,
+            0.76,
+            0.56,
+            0.76
+          ]
+        },
+        "lizardmen_common_medicine_hut_slab": {
+          "key": "lizardmen_common_medicine_hut_slab",
+          "name": "Medicine hut basking slab for the wounded, with a lacquer shelf",
+          "culture": "lizardmen",
+          "family": "bed",
+          "role": "trade: healing",
+          "blurb": "Medicine hut basking slab for the wounded, with a lacquer shelf (lizardmen, healing).",
+          "w": 2.16,
+          "d": 1.315,
+          "h": 1.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.92,
+          "tris": 4668,
+          "bounds": [
+            -1.08,
+            0,
+            -0.658,
+            1.08,
+            1.92,
+            0.657
+          ]
+        },
+        "lizardmen_common_caste_shield_wall": {
+          "key": "lizardmen_common_caste_shield_wall",
+          "name": "Caste shield wall: six lacquer shields, each 1.25x the last",
+          "culture": "lizardmen",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Caste shield wall: six lacquer shields, each 1.25x the last (lizardmen).",
+          "w": 2.88,
+          "d": 0.36,
+          "h": 2.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.3,
+          "tris": 5484,
+          "bounds": [
+            -1.44,
+            0,
+            -0.18,
+            1.44,
+            2.3,
+            0.18
+          ]
+        },
+        "lizardmen_common_banner": {
+          "key": "lizardmen_common_banner",
+          "name": "Wrapped stela",
+          "culture": "lizardmen",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Wrapped stela (lizardmen).",
+          "w": 0.7,
+          "d": 0.486,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 646,
+          "bounds": [
+            -0.35,
+            0,
+            -0.243,
+            0.35,
+            2,
+            0.243
+          ]
+        },
+        "lizardmen_court_banner": {
+          "key": "lizardmen_court_banner",
+          "name": "Turned stela, its face to the wall",
+          "culture": "lizardmen",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Turned stela, its face to the wall (lizardmen).",
+          "w": 0.8,
+          "d": 0.46,
+          "h": 2.36,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.36,
+          "tris": 180,
+          "bounds": [
+            -0.4,
+            0,
+            -0.23,
+            0.4,
+            2.36,
+            0.23
           ]
         },
         "dasri_common_qirba_full": {
@@ -34559,6 +34910,34 @@
             0.285
           ]
         },
+        "qiblai_court_council_spoke_chair": {
+          "key": "qiblai_court_council_spoke_chair",
+          "name": "Prismarchy council chair, its back the Order's spoke of the wheel",
+          "culture": "qiblai",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Prismarchy council chair, its back the Order's spoke of the wheel (qiblai).",
+          "w": 0.7,
+          "d": 0.646,
+          "h": 1.409,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.409,
+          "tris": 2404,
+          "bounds": [
+            -0.35,
+            0,
+            -0.323,
+            0.35,
+            1.409,
+            0.323
+          ]
+        },
         "hl_rus_woodpile": {
           "key": "hl_rus_woodpile",
           "name": "Roofed woodpile",
@@ -36993,6 +37372,706 @@
             0.381,
             1.34,
             0.44
+          ]
+        },
+        "xanadu_guild_money_changer_counter": {
+          "key": "xanadu_guild_money_changer_counter",
+          "name": "Money changer's counter with brass grille, coin balance and rate board",
+          "culture": "xanadu",
+          "family": "counter",
+          "role": "trade: trading",
+          "blurb": "Money changer's counter with brass grille, coin balance and rate board (xanadu, trading).",
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.3,
+          "tris": 3804,
+          "bounds": [
+            -0.9,
+            0,
+            -0.4,
+            0.9,
+            1.3,
+            0.4
+          ]
+        },
+        "xanadu_guild_goldsmith_display_case": {
+          "key": "xanadu_guild_goldsmith_display_case",
+          "name": "Goldsmith's glazed display case of torcs, bangles and gems",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: trading",
+          "blurb": "Goldsmith's glazed display case of torcs, bangles and gems (xanadu, trading).",
+          "w": 1.48,
+          "d": 0.684,
+          "h": 1.27,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.27,
+          "tris": 4546,
+          "bounds": [
+            -0.74,
+            0,
+            -0.342,
+            0.74,
+            1.27,
+            0.342
+          ]
+        },
+        "xanadu_guild_spice_sorting_table": {
+          "key": "xanadu_guild_spice_sorting_table",
+          "name": "Spicers' sorting table of graded heaps, scoops and sieve",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Spicers' sorting table of graded heaps, scoops and sieve (xanadu, trading).",
+          "w": 1.6,
+          "d": 0.9,
+          "h": 1.07,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.07,
+          "tris": 5482,
+          "bounds": [
+            -0.8,
+            0,
+            -0.45,
+            0.8,
+            1.07,
+            0.45
+          ]
+        },
+        "xanadu_guild_saffron_drying_screens": {
+          "key": "xanadu_guild_saffron_drying_screens",
+          "name": "Saffron drying screens of silk sieves over an ember brazier",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: farming",
+          "blurb": "Saffron drying screens of silk sieves over an ember brazier (xanadu, farming).",
+          "w": 1.15,
+          "d": 0.747,
+          "h": 1.402,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.402,
+          "tris": 7374,
+          "bounds": [
+            -0.575,
+            0,
+            -0.373,
+            0.575,
+            1.402,
+            0.373
+          ]
+        },
+        "xanadu_guild_dye_skein_rack": {
+          "key": "xanadu_guild_dye_skein_rack",
+          "name": "Dyers' A-frame rack of dyed silk skeins over a drip trough",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: dyeing",
+          "blurb": "Dyers' A-frame rack of dyed silk skeins over a drip trough (xanadu, dyeing).",
+          "w": 1.8,
+          "d": 0.74,
+          "h": 1.969,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.969,
+          "tris": 6182,
+          "bounds": [
+            -0.9,
+            0,
+            -0.37,
+            0.9,
+            1.969,
+            0.37
+          ]
+        },
+        "xanadu_guild_lacquer_drying_cabinet": {
+          "key": "xanadu_guild_lacquer_drying_cabinet",
+          "name": "Lacquerers' damp curing cabinet with sliding doors and drying ware",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: carpentry",
+          "blurb": "Lacquerers' damp curing cabinet with sliding doors and drying ware (xanadu, carpentry).",
+          "w": 1.4,
+          "d": 0.614,
+          "h": 1.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.92,
+          "tris": 3394,
+          "bounds": [
+            -0.7,
+            0,
+            -0.307,
+            0.7,
+            1.92,
+            0.307
+          ]
+        },
+        "xanadu_tears_counting_desk": {
+          "key": "xanadu_tears_counting_desk",
+          "name": "Golden Tears counting desk with dust balance, tear weights and pokes",
+          "culture": "xanadu",
+          "family": "desk",
+          "role": "trade: trading",
+          "blurb": "Golden Tears counting desk with dust balance, tear weights and pokes (xanadu, trading).",
+          "w": 1.7,
+          "d": 0.85,
+          "h": 1.13,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.13,
+          "tris": 4890,
+          "bounds": [
+            -0.85,
+            0,
+            -0.425,
+            0.85,
+            1.13,
+            0.425
+          ]
+        },
+        "xanadu_tears_armoury_rack": {
+          "key": "xanadu_tears_armoury_rack",
+          "name": "Golden Tears escort armoury: lances, matchlocks, sabres, shields and gold pans",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Golden Tears escort armoury: lances, matchlocks, sabres, shields and gold pans (xanadu).",
+          "w": 1.9,
+          "d": 0.38,
+          "h": 2.09,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.09,
+          "tris": 3080,
+          "bounds": [
+            -0.95,
+            0,
+            -0.19,
+            0.95,
+            2.09,
+            0.19
+          ]
+        },
+        "xanadu_devisers_artifact_vitrine": {
+          "key": "xanadu_devisers_artifact_vitrine",
+          "name": "Rare Devisers' licensed-artifact vitrine of Ancient salvage",
+          "culture": "xanadu",
+          "family": "storage",
+          "role": "trade: trading",
+          "blurb": "Rare Devisers' licensed-artifact vitrine of Ancient salvage (xanadu, trading).",
+          "w": 1.3,
+          "d": 0.555,
+          "h": 2.04,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.04,
+          "tris": 3990,
+          "bounds": [
+            -0.65,
+            0,
+            -0.278,
+            0.65,
+            2.04,
+            0.278
+          ]
+        },
+        "xanadu_devisers_licence_register": {
+          "key": "xanadu_devisers_licence_register",
+          "name": "Rare Devisers' royal licence register on its lectern",
+          "culture": "xanadu",
+          "family": "desk",
+          "role": "trade: customs",
+          "blurb": "Rare Devisers' royal licence register on its lectern (xanadu, customs).",
+          "w": 1.12,
+          "d": 0.728,
+          "h": 1.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.68,
+          "tris": 2410,
+          "bounds": [
+            -0.56,
+            0,
+            -0.364,
+            0.56,
+            1.68,
+            0.364
+          ]
+        },
+        "xanadu_serai_keeper_counter": {
+          "key": "xanadu_serai_keeper_counter",
+          "name": "Serai keeper's tiled counter with key board and lanterns",
+          "culture": "xanadu",
+          "family": "counter",
+          "role": "trade: trading",
+          "blurb": "Serai keeper's tiled counter with key board and lanterns (xanadu, trading).",
+          "w": 2,
+          "d": 0.818,
+          "h": 2.08,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.08,
+          "tris": 5106,
+          "bounds": [
+            -1,
+            0,
+            -0.409,
+            1,
+            2.08,
+            0.409
+          ]
+        },
+        "xanadu_serai_tack_wall": {
+          "key": "xanadu_serai_tack_wall",
+          "name": "Caravan stable tack wall: riding saddles, a glyptodont pack saddle, bridles and blankets",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: herding",
+          "blurb": "Caravan stable tack wall: riding saddles, a glyptodont pack saddle, bridles and blankets (xanadu, herding).",
+          "w": 2.4,
+          "d": 0.558,
+          "h": 2.16,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.16,
+          "tris": 6454,
+          "bounds": [
+            -1.2,
+            0,
+            -0.279,
+            1.2,
+            2.16,
+            0.279
+          ]
+        },
+        "xanadu_order_scout_bearing_table": {
+          "key": "xanadu_order_scout_bearing_table",
+          "name": "Flashing Eye scouts' plane table with the Rift skyline round its rim",
+          "culture": "xanadu",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Flashing Eye scouts' plane table with the Rift skyline round its rim (xanadu).",
+          "w": 1.05,
+          "d": 1.051,
+          "h": 1.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.15,
+          "tris": 1934,
+          "bounds": [
+            -0.525,
+            0,
+            -0.525,
+            0.525,
+            1.15,
+            0.525
+          ]
+        },
+        "xanadu_order_beacon_lens_cleaning_rack": {
+          "key": "xanadu_order_beacon_lens_cleaning_rack",
+          "name": "Order of the Beacon padded rack for the great lamp's lens segments",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Order of the Beacon padded rack for the great lamp's lens segments (xanadu).",
+          "w": 1.81,
+          "d": 0.86,
+          "h": 1.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.2,
+          "tris": 5590,
+          "bounds": [
+            -0.905,
+            0,
+            -0.43,
+            0.905,
+            1.2,
+            0.43
+          ]
+        },
+        "xanadu_order_spectrum_window_screen": {
+          "key": "xanadu_order_spectrum_window_screen",
+          "name": "Iridescent Order jali window glazed with prism chips",
+          "culture": "xanadu",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Iridescent Order jali window glazed with prism chips (xanadu).",
+          "w": 1.4,
+          "d": 0.2,
+          "h": 2.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.3,
+          "tris": 1750,
+          "bounds": [
+            -0.7,
+            0,
+            -0.1,
+            0.7,
+            2.3,
+            0.1
+          ]
+        },
+        "xanadu_order_dream_hall_cot_pair": {
+          "key": "xanadu_order_dream_hall_cot_pair",
+          "name": "Azure Dream hall: a pair of sleepers' cots with a low screen between",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Azure Dream hall: a pair of sleepers' cots with a low screen between (xanadu).",
+          "w": 1.75,
+          "d": 1.85,
+          "h": 0.995,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.995,
+          "tris": 5372,
+          "bounds": [
+            -0.875,
+            0,
+            -0.925,
+            0.875,
+            0.995,
+            0.925
+          ]
+        },
+        "xanadu_order_tempest_arms_rack": {
+          "key": "xanadu_order_tempest_arms_rack",
+          "name": "House of the Tempest rack of bows, dao and staves",
+          "culture": "xanadu",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "House of the Tempest rack of bows, dao and staves (xanadu).",
+          "w": 2,
+          "d": 0.31,
+          "h": 2.18,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.18,
+          "tris": 2854,
+          "bounds": [
+            -1,
+            0,
+            -0.155,
+            1,
+            2.18,
+            0.155
+          ]
+        },
+        "xanadu_order_lily_hospital_bed": {
+          "key": "xanadu_order_lily_hospital_bed",
+          "name": "White Lily ward bed with raised head and mosquito net on its hoop",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "trade: healing",
+          "blurb": "White Lily ward bed with raised head and mosquito net on its hoop (xanadu, healing).",
+          "w": 1.131,
+          "d": 2.057,
+          "h": 2.134,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.134,
+          "tris": 3350,
+          "bounds": [
+            -0.566,
+            0,
+            -1.028,
+            0.566,
+            2.134,
+            1.028
+          ]
+        },
+        "xanadu_order_lily_latex_drying_trays": {
+          "key": "xanadu_order_lily_latex_drying_trays",
+          "name": "White Lily latex house stacked drying trays of raw opium cakes",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "trade: healing",
+          "blurb": "White Lily latex house stacked drying trays of raw opium cakes (xanadu, healing).",
+          "w": 1.19,
+          "d": 0.687,
+          "h": 1.725,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.725,
+          "tris": 8838,
+          "bounds": [
+            -0.595,
+            0,
+            -0.343,
+            0.595,
+            1.725,
+            0.343
+          ]
+        },
+        "xanadu_war_powder_keg_rack": {
+          "key": "xanadu_war_powder_keg_rack",
+          "name": "Magazine cradle of copper-hooped powder kegs",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Magazine cradle of copper-hooped powder kegs (xanadu).",
+          "w": 1.69,
+          "d": 0.67,
+          "h": 1.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.06,
+          "tris": 8976,
+          "bounds": [
+            -0.845,
+            0,
+            -0.335,
+            0.845,
+            1.06,
+            0.335
+          ]
+        },
+        "xanadu_war_shot_pyramid": {
+          "key": "xanadu_war_shot_pyramid",
+          "name": "Square pyramid of 55 iron round-shot in a rosewood garland (about 150 kg)",
+          "culture": "xanadu",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Square pyramid of 55 iron round-shot in a rosewood garland (about 150 kg) (xanadu).",
+          "w": 0.6,
+          "d": 0.6,
+          "h": 0.385,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.385,
+          "tris": 4620,
+          "bounds": [
+            -0.3,
+            0,
+            -0.3,
+            0.3,
+            0.385,
+            0.3
+          ]
+        },
+        "xanadu_war_hakim_cot": {
+          "key": "xanadu_war_hakim_cot",
+          "name": "Hakim's rope-strung cot for the wounded, with his basin stool",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "trade: healing",
+          "blurb": "Hakim's rope-strung cot for the wounded, with his basin stool (xanadu, healing).",
+          "w": 1.405,
+          "d": 2.108,
+          "h": 0.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.88,
+          "tris": 3908,
+          "bounds": [
+            -0.702,
+            0,
+            -1.054,
+            0.702,
+            0.88,
+            1.054
+          ]
+        },
+        "xanadu_war_march_map_table": {
+          "key": "xanadu_war_march_map_table",
+          "name": "March post's sector table, the map turned to the Rift",
+          "culture": "xanadu",
+          "family": "table",
+          "role": "table",
+          "blurb": "March post's sector table, the map turned to the Rift (xanadu).",
+          "w": 2,
+          "d": 1.3,
+          "h": 1.22,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.22,
+          "tris": 2122,
+          "bounds": [
+            -1,
+            0,
+            -0.65,
+            1,
+            1.22,
+            0.65
+          ]
+        },
+        "xanadu_war_trophy_wall": {
+          "key": "xanadu_war_trophy_wall",
+          "name": "Trophy board of taken Lizardman bronze and a Bulwark's horn",
+          "culture": "xanadu",
+          "family": "art",
+          "role": "art",
+          "blurb": "Trophy board of taken Lizardman bronze and a Bulwark's horn (xanadu).",
+          "w": 1.84,
+          "d": 0.265,
+          "h": 1.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.24,
+          "tris": 876,
+          "bounds": [
+            -0.92,
+            0,
+            -0.133,
+            0.92,
+            1.24,
+            0.133
+          ]
+        },
+        "xanadu_war_barding_stand": {
+          "key": "xanadu_war_barding_stand",
+          "name": "Cataphract's round lamellar barding on a horse-form stand",
+          "culture": "xanadu",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Cataphract's round lamellar barding on a horse-form stand (xanadu).",
+          "w": 0.734,
+          "d": 2.18,
+          "h": 1.886,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.886,
+          "tris": 3202,
+          "bounds": [
+            -0.367,
+            0,
+            -1.09,
+            0.367,
+            1.886,
+            1.09
           ]
         },
         "yuni_court_hyperboloid_throne": {
@@ -42343,6 +43422,90 @@
             0.8
           ]
         },
+        "talovolci_trade_stall": {
+          "key": "talovolci_trade_stall",
+          "name": "Checked-awning magos market stall",
+          "culture": "talovolci",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Checked-awning magos market stall (talovolci, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 720,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "talovolci_works_hull_stocks": {
+          "key": "talovolci_works_hull_stocks",
+          "name": "Lake-pass curragh stocks",
+          "culture": "talovolci",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Lake-pass curragh stocks (talovolci, shipwrighting).",
+          "w": 3.464,
+          "d": 1.559,
+          "h": 1.443,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.443,
+          "tris": 788,
+          "bounds": [
+            -1.732,
+            0,
+            -0.78,
+            1.732,
+            1.443,
+            0.78
+          ]
+        },
+        "talovolci_hero_combocacos_press": {
+          "key": "talovolci_hero_combocacos_press",
+          "name": "Cliff-lung combocacos screw-press and bronze vat",
+          "culture": "talovolci",
+          "family": "workstation",
+          "role": "trade: farming",
+          "blurb": "Cliff-lung combocacos screw-press and bronze vat (talovolci, farming).",
+          "w": 2.05,
+          "d": 1.04,
+          "h": 2.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.32,
+          "tris": 964,
+          "bounds": [
+            -1.025,
+            0,
+            -0.52,
+            1.025,
+            2.32,
+            0.52
+          ]
+        },
         "talovolci_poor_loom": {
           "key": "talovolci_poor_loom",
           "name": "Warp-weighted loom",
@@ -42371,16 +43534,16 @@
             0.418
           ]
         },
-        "talovolci_common_ale_vat": {
-          "key": "talovolci_common_ale_vat",
-          "name": "Ale vat with its ladle",
+        "talovolci_trade_kiln": {
+          "key": "talovolci_trade_kiln",
+          "name": "Stone-banked pottery kiln",
           "culture": "talovolci",
-          "family": "vessel",
-          "role": "trade: brewing",
-          "blurb": "Ale vat with its ladle (talovolci, brewing).",
-          "w": 1.02,
-          "d": 1.02,
-          "h": 1.137,
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Stone-banked pottery kiln (talovolci, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -42388,99 +43551,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 1.137,
-          "tris": 608,
+          "airH": 2,
+          "tris": 480,
           "bounds": [
-            -0.51,
+            -0.68,
             0,
-            -0.51,
-            0.51,
-            1.137,
-            0.51
-          ]
-        },
-        "talovolci_common_bed": {
-          "key": "talovolci_common_bed",
-          "name": "Box bed with a carved headboard",
-          "culture": "talovolci",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Box bed with a carved headboard (talovolci).",
-          "w": 1.6,
-          "d": 2.946,
-          "h": 1.36,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.36,
-          "tris": 2080,
-          "bounds": [
-            -0.8,
-            0,
-            -1.473,
-            0.8,
-            1.36,
-            1.473
-          ]
-        },
-        "talovolci_poor_quern": {
-          "key": "talovolci_poor_quern",
-          "name": "Rotary quern on its block",
-          "culture": "talovolci",
-          "family": "workstation",
-          "role": "trade: milling",
-          "blurb": "Rotary quern on its block (talovolci, milling).",
-          "w": 1.085,
-          "d": 0.78,
-          "h": 0.82,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 0.82,
-          "tris": 552,
-          "bounds": [
-            -0.543,
-            0,
-            -0.39,
-            0.543,
-            0.82,
-            0.39
-          ]
-        },
-        "talovolci_court_feasting_board": {
-          "key": "talovolci_court_feasting_board",
-          "name": "The feasting board",
-          "culture": "talovolci",
-          "family": "table",
-          "role": "table",
-          "blurb": "The feasting board (talovolci).",
-          "w": 3.6,
-          "d": 1.1,
-          "h": 0.932,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 0.932,
-          "tris": 2512,
-          "bounds": [
-            -1.8,
-            0,
-            -0.55,
-            1.8,
-            0.932,
-            0.55
+            -0.68,
+            0.68,
+            2,
+            0.68
           ]
         },
         "hl_tri_great_totem": {
@@ -43015,6 +44094,146 @@
             2
           ]
         },
+        "vrivolci_trade_stall": {
+          "key": "vrivolci_trade_stall",
+          "name": "Caravan-truce breacan market stall",
+          "culture": "vrivolci",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Caravan-truce breacan market stall (vrivolci, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 720,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "vrivolci_works_hull_stocks": {
+          "key": "vrivolci_works_hull_stocks",
+          "name": "Rille-barge timber stocks",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Rille-barge timber stocks (vrivolci, shipwrighting).",
+          "w": 3.464,
+          "d": 1.559,
+          "h": 1.443,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.443,
+          "tris": 788,
+          "bounds": [
+            -1.732,
+            0,
+            -0.78,
+            1.732,
+            1.443,
+            0.78
+          ]
+        },
+        "vrivolci_hero_four_arm_forge": {
+          "key": "vrivolci_hero_four_arm_forge",
+          "name": "Four-arm Giant twin-anvil and rille-forge workstation",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Four-arm Giant twin-anvil and rille-forge workstation (vrivolci, smithing).",
+          "w": 2.18,
+          "d": 0.96,
+          "h": 1.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.26,
+          "tris": 720,
+          "bounds": [
+            -1.09,
+            0,
+            -0.48,
+            1.09,
+            1.26,
+            0.48
+          ]
+        },
+        "vrivolci_hero_excision_table": {
+          "key": "vrivolci_hero_excision_table",
+          "name": "Runaway subdermal-marker excision surgical table",
+          "culture": "vrivolci",
+          "family": "table",
+          "role": "trade: healing",
+          "blurb": "Runaway subdermal-marker excision surgical table (vrivolci, healing).",
+          "w": 2.3,
+          "d": 1.02,
+          "h": 1.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.38,
+          "tris": 1108,
+          "bounds": [
+            -1.15,
+            0,
+            -0.51,
+            1.15,
+            1.38,
+            0.51
+          ]
+        },
+        "vrivolci_trade_kiln": {
+          "key": "vrivolci_trade_kiln",
+          "name": "Battered basalt pottery kiln",
+          "culture": "vrivolci",
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Battered basalt pottery kiln (vrivolci, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 480,
+          "bounds": [
+            -0.68,
+            0,
+            -0.68,
+            0.68,
+            2,
+            0.68
+          ]
+        },
         "xanadu_court_bath_pool": {
           "key": "xanadu_court_bath_pool",
           "name": "Sunken tiled pool",
@@ -43041,6 +44260,34 @@
             3.003,
             0.65,
             2
+          ]
+        },
+        "xanadu_trade_glyptodont_stall": {
+          "key": "xanadu_trade_glyptodont_stall",
+          "name": "Pack-glyptodont stall: partition, manger and hay rack",
+          "culture": "xanadu",
+          "family": "pen",
+          "role": "trade: herding",
+          "blurb": "Pack-glyptodont stall: partition, manger and hay rack (xanadu, herding).",
+          "w": 3.3,
+          "d": 3.981,
+          "h": 2.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.1,
+          "tris": 3250,
+          "bounds": [
+            -1.65,
+            0,
+            -1.991,
+            1.65,
+            2.1,
+            1.99
           ]
         },
         "xanadu_court_council_table": {
@@ -43125,34 +44372,6 @@
             1.8,
             4.4,
             1.9
-          ]
-        },
-        "xanadu_court_great_wheel": {
-          "key": "xanadu_court_great_wheel",
-          "name": "The Great Wheel (three men high, water-turned)",
-          "culture": "xanadu",
-          "family": "shrine",
-          "role": "shrine",
-          "blurb": "The Great Wheel (three men high, water-turned) (xanadu).",
-          "w": 2.76,
-          "d": 2.76,
-          "h": 5.37,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 5.37,
-          "tris": 9320,
-          "bounds": [
-            -1.38,
-            0,
-            -1.38,
-            1.38,
-            5.37,
-            1.38
           ]
         },
         "job_bales": {
@@ -43650,6 +44869,96 @@
             0.721,
             2.042,
             3.99
+          ]
+        }
+      }
+    },
+    "rift_war_carts": {
+      "id": "rift_war_carts",
+      "name": "Rift War Draught Vehicles (Xanadu Limber & Lizardmen War Sledge)",
+      "category": "vehicle",
+      "waterline": false,
+      "glbFile": "rift_war_carts.glb",
+      "siblingOf": "carts-sleds",
+      "source": "godot/tools/build_rift_war_carts.py",
+      "texDirs": [
+        "core/materials/library",
+        "core/materials/patterns"
+      ],
+      "blurb": "Godot-native articulated draught vehicles of the Rift war (Pivot_Wheel_*, Pivot_ChestLid, Pivot_SledgeDrawbar, Slot_Draught_*), drawn by KratorCaravanSpawner like the frontier trailer packs.",
+      "pieceCount": 2,
+      "protoCount": 2,
+      "totalTris": 13740,
+      "bytes": 4780556,
+      "cultures": [
+        "lizardmen",
+        "xanadu"
+      ],
+      "order": [
+        "xw_gun_limber",
+        "lzw_war_sledge"
+      ],
+      "pieces": {
+        "xw_gun_limber": {
+          "key": "xw_gun_limber",
+          "name": "Sultanate Field-Gun Limber",
+          "culture": "xanadu",
+          "family": "limber",
+          "role": "artillery",
+          "drive": "drawn",
+          "draught": "pair (Slot_Draught_Pole) or a wheel horse in shafts (Slot_Draught_Shafts)",
+          "couples": "Socket_GunPintle: the bronze field gun's trail eye",
+          "blurb": "Two-wheeled limber for the Sultanate's bronze field gun: twelve-spoked oak wheels with steel tyres and gilt eight-spoke hubcaps, a crimson-lacquered ammunition chest with a felt gunners' seat, a pole and splinter bar for a pair, and a pintle for the gun's trail.",
+          "w": 2.12,
+          "d": 4.0,
+          "h": 1.48,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Variant 1"
+          ],
+          "waterline": false,
+          "airH": 1.48,
+          "tris": 8632,
+          "bounds": [
+            -1.06,
+            -0.0,
+            -0.9,
+            1.06,
+            1.48,
+            3.1
+          ]
+        },
+        "lzw_war_sledge": {
+          "key": "lzw_war_sledge",
+          "name": "Lizardmen War Sledge",
+          "culture": "lizardmen",
+          "family": "sledge",
+          "role": "war",
+          "drive": "drawn",
+          "draught": "one rift-pack-hexapod in Slot_Tack_LizWarSledgeDraught",
+          "couples": "Socket_RelicMount: the relic rotor station",
+          "blurb": "Hexapod-rib runners shod with cast bronze, five bone stanchions a side, leiwen-lacquer side panels and a cradle of bronze-shod bone arches lashed in rawhide for a relic carried to war. No iron, no cloth, no banner.",
+          "w": 1.52,
+          "d": 5.074,
+          "h": 1.287,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Variant 1"
+          ],
+          "waterline": false,
+          "airH": 1.287,
+          "tris": 5108,
+          "bounds": [
+            -0.76,
+            0.0,
+            -1.98,
+            0.76,
+            1.287,
+            3.094
           ]
         }
       }
