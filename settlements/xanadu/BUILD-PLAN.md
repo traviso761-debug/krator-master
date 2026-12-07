@@ -57,7 +57,7 @@ planned here). **New here**: planned by this plan's files.
 
 | Group | Places | People | Plan | Ground |
 |---|---|---|---|---|
-| **The lake towns** | 20: Ālph-Hēḍ, Hoṭ-Bāṭh, Ṭī-Ṭeras, Pāṭari, Saphran, Wībhar, Boṭ-Yārḍ, Gārḍan, Qorī, Ōrcharḍ, Lōṭas, Phish-Mārkiṭ, Siṭāq (P1); Hāibh, Malbari, Nēṭ, Qōqō, Māuṭh, Ōlḍ-Thalaba, Ḍāiyar (P7) | 37,000 | `settlements/xanadu-lake/PLAN.md` and one `PLAN.md` a town | the two lake regions (now) |
+| **The lake towns** | 20: Sēkrid-Rībhar, Māiti-Phāuntan, Ṭī-Ṭeras, Plēzhar-Dōm, Insens-Bēring, Thrāis-Wībh, Sanles-Sī, Gārdans-Brāit, Dānsing-Rāk, Sīdarn-Kabhar, Sinyuas-Rilz, Mingal-Mējar, Chāph-Phlēl (P1); Hani-Dyū, Phlōting-Hēr, Wēning-Mūn, Milk-Pāradāis, Romāntik-Kāzam, Ansestral-Bhōis, Dalsimar (P7) | 37,000 | `settlements/xanadu-lake/PLAN.md` and one `PLAN.md` a town | the two lake regions (now) |
 | **The small isles** | Wesṭ-Āil, Bē-Āil, Lāiṭ-Hāus | 900 | `HAMLETS-PLAN.md` section 1 | `xanadu-lake-shore` (now) |
 | **Theodiga's ring** | four villages | 865 | `HAMLETS-PLAN.md` section 2 | Bhēl (after the stack) |
 | **The countryside sample** | seeded villages in every province region, never counted | (bulk) | `HAMLETS-PLAN.md` section 3 | each region |
@@ -80,11 +80,11 @@ cut site or a pin only), **3 sited**, **32 with a tune record or nothing**. Now:
 | # | Session | Brief | Waits on | Est. |
 |---|---|---|---|---|
 | **A0** | (the owner's merges) | Land what is in flight (branches ahead of this line on 2026-11-22): Strongbow `claude/keen-swanson-68a311` 37, Ledge `claude/ledge-70af2f` 5, Viridian 3, Phēr `claude/pher-plan-55d3f2` 3, scrap Xanadu `claude/scrap-xanadu` 3, the Azure Dream 1, Thalaba 1, Strongwall 1, Gihon as it lands; every owned session carries on with its next step (1a) | the owner | |
-| **A1** (**built** 2026-11-23, cloud, `claude/festive-johnson-lp780f`; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L0 | The shared target `settlements/xanadu-lake` (fragments, `tools/fit_lake_town.py`, the tests, the `bake_towns.py` generator, `?town=`) and **Māuṭh** in full, on the north shore's region; `xa_ghat` and `xa_governor` in `kits/xanadu/extra/` | nothing | 1-2 |
-| **A2** (**built** 2026-11-23, the same branch; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L1 | Ōlḍ-Thalaba (with `core/ruins` on its old town) and Ḍāiyar | A1 | 1 |
-| **A3** (**built** 2026-11-23, the same branch; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L2 | The north-west round: Qōqō, Nēṭ, Malbari, Hāibh; their four sites and corridors in `openworld/SITES.json`, `xanadu-north-shore` re-cut and re-baked; `xa_net_loft` and the orchard plot | A1 | 1 |
-| **A4** (**built** 2026-11-23, locally: six of the seven on the GPU lanes, the region drawing them; Hoṭ-Bāṭh held a turn, then built the same day: its core narrowed so the region's inlet west of it is the region's own ground, `settlements/xanadu-lake/KNOWN_ISSUES.md`) | Lake towns L3 | Erehwon's south-east round: Boṭ-Yārḍ, Wībhar, Saphran, Pāṭari, Ṭī-Ṭeras, Hoṭ-Bāṭh, Ālph-Hēḍ; `xa_timber_yard`, `xa_clay_pit`; the region's `towns` | A1 | 2 |
-| **A5** (**built** 2026-11-23, locally: the six on the Lake Shore and Wesṭ-Āil's villages; Lāiṭ-Hāus and Bē-Āil held a turn, then laid as two villages each, as Wesṭ-Āil is) | Lake towns L4 and the isles | Erehwon's west round: Gārḍan, Qorī, Ōrcharḍ, Lōṭas, Phish-Mārkiṭ, Siṭāq (Siṭāq's stack a landform); the three isles (H1) | A1 | 2 |
+| **A1** (**built** 2026-11-23, cloud, `claude/festive-johnson-lp780f`; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L0 | The shared target `settlements/xanadu-lake` (fragments, `tools/fit_lake_town.py`, the tests, the `bake_towns.py` generator, `?town=`) and **Romāntik-Kāzam** in full, on the north shore's region; `xa_ghat` and `xa_governor` in `kits/xanadu/extra/` | nothing | 1-2 |
+| **A2** (**built** 2026-11-23, the same branch; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L1 | Ansestral-Bhōis (with `core/ruins` on its old town) and Dalsimar | A1 | 1 |
+| **A3** (**built** 2026-11-23, the same branch; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Lake towns L2 | The north-west round: Milk-Pāradāis, Wēning-Mūn, Phlōting-Hēr, Hani-Dyū; their four sites and corridors in `openworld/SITES.json`, `xanadu-north-shore` re-cut and re-baked; `xa_net_loft` and the orchard plot | A1 | 1 |
+| **A4** (**built** 2026-11-23, locally: six of the seven on the GPU lanes, the region drawing them; Māiti-Phāuntan held a turn, then built the same day: its core narrowed so the region's inlet west of it is the region's own ground, `settlements/xanadu-lake/KNOWN_ISSUES.md`) | Lake towns L3 | Erehwon's south-east round: Sanles-Sī, Thrāis-Wībh, Insens-Bēring, Plēzhar-Dōm, Ṭī-Ṭeras, Māiti-Phāuntan, Sēkrid-Rībhar; `xa_timber_yard`, `xa_clay_pit`; the region's `towns` | A1 | 2 |
+| **A5** (**built** 2026-11-23, locally: the six on the Lake Shore and Wesṭ-Āil's villages; Lāiṭ-Hāus and Bē-Āil held a turn, then laid as two villages each, as Wesṭ-Āil is) | Lake towns L4 and the isles | Erehwon's west round: Gārdans-Brāit, Dānsing-Rāk, Sīdarn-Kabhar, Sinyuas-Rilz, Mingal-Mējar, Chāph-Phlēl (Chāph-Phlēl's stack a landform); the three isles (H1) | A1 | 2 |
 | **A6** (**in part** 2026-11-23: the week (`89zn`: the page's `?day=`, each town's market day from its round, the fair's days), the people on core/simulation (`89zu`, `90t`: the houses x 5.5, the tune's crews, the market day's crowd; `tests/test-xl-life.js`); **owed**: the trades' rooms, `settlements/xanadu-lake/KNOWN_ISSUES.md`) | Lake towns L5 | Life and interiors: the crowds by the census, the fair and market days, the trades' rooms | A2-A5 | 1 |
 | **A7** (**built** 2026-11-23, cloud, `claude/xanadu-works-a7`; W2 in part; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Works W1-W3, W5 | The camp census option in core/hamlet (opt-in, negatives); `xa_stamp_mill`, `xa_sorting_shed`; both mines' camps on a sheet; the Tears' camp as a `xanadu-oidong-highrift` site; Erehwon's caravan halt; the Kōlḍ-Lōḍ rename in the tune and pin | nothing | 1-2 |
 | **A8** (**built** 2026-11-23: `settlements/marches`, its verify passed on SwiftShader; **GPU verified** on the arc lane 2026-11-23: every page OK, each a "STALE PASS" (its core sources moved after it was built: the all-builds rebuild refreshes it)) | Marches M1, M3 | Both watch forts on a sheet (a build of its own, `settlements/marches`, on Xanadu's page), the three states; the pins listed | nothing | 1 |
@@ -155,9 +155,9 @@ whose normals band at 6 bits (stage 5's `glazed_ceramic`, the case `hemi-oct8` f
 | Towns | every lake town's closed-form ground (`bake_towns.py`) against the region's version-2 ground at its band | no step over 0.5 m at any band; `bake_towns.py --check` per town |
 | Water | the lake (-520 m) and its shore in Godot (floating-origin water, stage 3); core/water's flow foam ported to `KWater` (TODO.md, the stack's own note) for the Ālph's outflow and the Qol's mouth | the shore line agrees in both engines within a cell |
 | Light | `KHORIZON` baked for the region (the caldera wall shades the south shore's towns at dawn); `KSHADOW`; the hour | the route's frame time holds |
-| Godot export | the region's stream data, Erehwon's page and one lake-town tile (*proposed* Phish-Mārkiṭ: the largest, the harbour) through `core/world/94-world-export.js` (the sealed-kit-town fix of 82ca2f515 applies: XAK is a sealed bundle) | the export checks (`tools/check_godot_exports.py`) clean |
+| Godot export | the region's stream data, Erehwon's page and one lake-town tile (*proposed* Mingal-Mējar: the largest, the harbour) through `core/world/94-world-export.js` (the sealed-kit-town fix of 82ca2f515 applies: XAK is a sealed bundle) | the export checks (`tools/check_godot_exports.py`) clean |
 | Materials | the Xanadu kit's glazed tile families through the M1 packing the owner picks | no specular banding on the citadel's domes |
-| Route | four stops for the route harness: `city_block` Erehwon's citadel, `water_ground` Phish-Mārkiṭ's quay, `forest_edge` Gārḍan's walled orchards, `door_transition` a lake town's temple door; three hours | baselines on the Arc, the RTX and in Godot |
+| Route | four stops for the route harness: `city_block` Erehwon's citadel, `water_ground` Mingal-Mējar's quay, `forest_edge` Gārdans-Brāit's walled orchards, `door_transition` a lake town's temple door; three hours | baselines on the Arc, the RTX and in Godot |
 | Shots | three cameras at 15:30 (a south-shore town under the wall, the lake from Erehwon's citadel, a town's band edge), Forward+ on the RTX lane, one web shot each | the owner's eye |
 
 Pass: as stage 0's criteria (bakes `ok`, no seam at a band, the twins), the route inside its budgets, the owner's eye. The
@@ -196,13 +196,13 @@ re-baked once more at the rebuild anyway. Nothing in phase A adds a core/world f
 
 Records-only, through the queue's owner (the scale-model session), on the integration line's model:
 - **7 new pins** (the owner, 2026-11-23): Ōpal-Phōrḍ (`sopalford01`, town, 969,1634), Klāuḍ-Ṭī (`steabench01`, village, 935,1546), Skāi-Pāpi (`sskypoppy01`, village, 967,1526), Ṭeras-Hil (`sterrhill01`, 902,1556), Gōṭ-Mesā (`sgoatmesa01`, 900,1544), Wesṭ-Rōḍ (`sxanwestroad01`, 778,1479), Rim-Phārm (`sxanrimfarm01`, 795,1482);
-- **22 lake pins**: nineteen towns (`settlements/xanadu-lake/PLAN.md` section 9: every lake town but Ōlḍ-Thalaba, which is
+- **22 lake pins**: nineteen towns (`settlements/xanadu-lake/PLAN.md` section 9: every lake town but Ansestral-Bhōis, which is
   `soldthalaba1`), three isle villages (`HAMLETS-PLAN.md` section 1), ids their SITES.json ids;
 - **the rename** of `smgxtultfq` to "Kōlḍ-Lōḍ" (the owner);
 - **two fort pins**, `march.w` and `march.s` (`settlements/marches/PLAN.md` section 7);
-- **a hot spring vent** at Hoṭ-Bāṭh (*proposed*, records-only, if the queue's vents take one).
+- **a hot spring vent** at Māiti-Phāuntan (*proposed*, records-only, if the queue's vents take one).
 
-Region records, not model edits: Siṭāq's stack and Lāiṭ-Hāus's reef (`41l` landforms); the Tears' camp as a `model: false`
+Region records, not model edits: Chāph-Phlēl's stack and Lāiṭ-Hāus's reef (`41l` landforms); the Tears' camp as a `model: false`
 site; the four north-west towns' sites (A3).
 
 ## 5. Textures
@@ -214,7 +214,7 @@ citadel). Each lands in the library in today's packing (section 3.4).
 ## 6. Open, for the owner later (each with the default the sessions take)
 
 - The proposed names of the Marches' forts (Wesṭ-Wāch, Sāuth-Wāch): *default* the tune's names.
-- A `stone`, `dye` and `nets` good in the tune (Qorī, Ḍāiyar, Nēṭ): *default* none; the pages show the trades.
+- A `stone`, `dye` and `nets` good in the tune (Dānsing-Rāk, Dalsimar, Wēning-Mūn): *default* none; the pages show the trades.
 - One caravanserai or two (BUILD-OUT question 12): *default* the lake towns use `xa_caravanserai` only.
 - The Twins pass fort and the White Gills Hermitage (BUILD-OUT question 9): *default* neighbours, left to their own plans.
 - The turquoise Order's name and head house (BUILD-OUT question 4): *default* none yet.

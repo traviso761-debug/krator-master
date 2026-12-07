@@ -1,6 +1,6 @@
 [
  {
-  "name": "site Ālph-Hēd (sxanlkalph01)",
+  "name": "site Sēkrid-Rībhar (sxanlkalph01)",
   "map_px": [
    [
     873.0,
@@ -21,7 +21,7 @@
   ]
  },
  {
-  "name": "site Hot-Bāth (sxanlkhotbath01)",
+  "name": "site Māiti-Phāuntan (sxanlkhotbath01)",
   "map_px": [
    [
     873.0,
@@ -42,7 +42,7 @@
   ]
  },
  {
-  "name": "site Tī-Teras (sxanlktea01)",
+  "name": "site Sani-Grīnari (sxanlktea01)",
   "map_px": [
    [
     869.0,
@@ -63,7 +63,7 @@
   ]
  },
  {
-  "name": "site Pātari (sxanlkpottery01)",
+  "name": "site Plēzhar-Dōm (sxanlkpottery01)",
   "map_px": [
    [
     877.98,
@@ -84,7 +84,7 @@
   ]
  },
  {
-  "name": "site Saphran (sxanlksaffron01)",
+  "name": "site Insens-Bēring (sxanlksaffron01)",
   "map_px": [
    [
     854.0,
@@ -105,7 +105,7 @@
   ]
  },
  {
-  "name": "site Wībhar (sxanlkweaver01)",
+  "name": "site Thrāis-Wībh (sxanlkweaver01)",
   "map_px": [
    [
     848.8,
@@ -126,7 +126,7 @@
   ]
  },
  {
-  "name": "site Bot-Yārd (sxanlkboatyard01)",
+  "name": "site Sanles-Sī (sxanlkboatyard01)",
   "map_px": [
    [
     843.0,
@@ -147,7 +147,7 @@
   ]
  },
  {
-  "name": "site Gārdan (sxanlkgarden01)",
+  "name": "site Gārdans-Brāit (sxanlkgarden01)",
   "map_px": [
    [
     833.0,
@@ -168,7 +168,7 @@
   ]
  },
  {
-  "name": "site Qorī (sxanlkquarry01)",
+  "name": "site Dānsing-Rāk (sxanlkquarry01)",
   "map_px": [
    [
     829.0,
@@ -189,7 +189,7 @@
   ]
  },
  {
-  "name": "site Ōrchard (sxanlkorchard01)",
+  "name": "site Sīdarn-Kabhar (sxanlkorchard01)",
   "map_px": [
    [
     824.0,
@@ -210,7 +210,7 @@
   ]
  },
  {
-  "name": "site Lōtas (sxanlklotus01)",
+  "name": "site Sinyuas-Rilz (sxanlklotus01)",
   "map_px": [
    [
     819.46,
@@ -231,7 +231,7 @@
   ]
  },
  {
-  "name": "site Phish-Mārkit (sxanlkfish01)",
+  "name": "site Mingal-Mējar (sxanlkfish01)",
   "map_px": [
    [
     813.3,
@@ -252,7 +252,7 @@
   ]
  },
  {
-  "name": "site Sitāq (sxanlkstack01)",
+  "name": "site Chāph-Phlēl (sxanlkstack01)",
   "map_px": [
    [
     810.5,
@@ -441,7 +441,7 @@
   ]
  },
  {
-  "name": "corridor Ālph-Hēd - Hot-Bāth",
+  "name": "corridor Sēkrid-Rībhar - Māiti-Phāuntan",
   "map_px": [
    [
     873.5,
@@ -462,7 +462,7 @@
   ]
  },
  {
-  "name": "corridor Hot-Bāth - Tī-Teras",
+  "name": "corridor Māiti-Phāuntan - Sani-Grīnari",
   "map_px": [
    [
     874.2366690787062,
@@ -483,7 +483,7 @@
   ]
  },
  {
-  "name": "corridor Tī-Teras - Pātari",
+  "name": "corridor Sani-Grīnari - Plēzhar-Dōm",
   "map_px": [
    [
     873.1417468577083,
@@ -504,7 +504,7 @@
   ]
  },
  {
-  "name": "corridor Pātari - Saphran",
+  "name": "corridor Plēzhar-Dōm - Insens-Bēring",
   "map_px": [
    [
     880.6260131615577,
@@ -525,7 +525,7 @@
   ]
  },
  {
-  "name": "corridor Saphran - Wībhar",
+  "name": "corridor Insens-Bēring - Thrāis-Wībh",
   "map_px": [
    [
     857.4812143120713,
@@ -546,7 +546,7 @@
   ]
  },
  {
-  "name": "corridor Wībhar - Bot-Yārd",
+  "name": "corridor Thrāis-Wībh - Sanles-Sī",
   "map_px": [
    [
     851.7482869290806,
@@ -567,7 +567,7 @@
   ]
  },
  {
-  "name": "corridor Bot-Yārd - Gārdan",
+  "name": "corridor Sanles-Sī - Gārdans-Brāit",
   "map_px": [
    [
     846.7117710195204,
@@ -588,7 +588,7 @@
   ]
  },
  {
-  "name": "corridor Gārdan - Qorī",
+  "name": "corridor Gārdans-Brāit - Dānsing-Rāk",
   "map_px": [
    [
     836.5891739052233,
@@ -609,7 +609,7 @@
   ]
  },
  {
-  "name": "corridor Qorī - Ōrchard",
+  "name": "corridor Dānsing-Rāk - Sīdarn-Kabhar",
   "map_px": [
    [
     832.9875693766486,
@@ -630,7 +630,7 @@
   ]
  },
  {
-  "name": "corridor Ōrchard - Lōtas",
+  "name": "corridor Sīdarn-Kabhar - Sinyuas-Rilz",
   "map_px": [
    [
     828.3424892945501,
@@ -651,7 +651,7 @@
   ]
  },
  {
-  "name": "corridor Lōtas - Phish-Mārkit",
+  "name": "corridor Sinyuas-Rilz - Mingal-Mējar",
   "map_px": [
    [
     823.5605082595962,
@@ -672,7 +672,7 @@
   ]
  },
  {
-  "name": "corridor Phish-Mārkit - Sitāq",
+  "name": "corridor Mingal-Mējar - Chāph-Phlēl",
   "map_px": [
    [
     816.0161335220981,
@@ -693,7 +693,7 @@
   ]
  },
  {
-  "name": "corridor Erehwon - Gārdan",
+  "name": "corridor Erehwon - Gārdans-Brāit",
   "map_px": [
    [
     841.4855732952025,
@@ -714,7 +714,7 @@
   ]
  },
  {
-  "name": "corridor Erehwon - Bot-Yārd",
+  "name": "corridor Erehwon - Sanles-Sī",
   "map_px": [
    [
     840.0795439614201,
@@ -735,7 +735,7 @@
   ]
  },
  {
-  "name": "corridor Phish-Mārkit - Rim-Phārm",
+  "name": "corridor Mingal-Mējar - Rim-Phārm",
   "map_px": [
    [
     817.7942727179163,

@@ -80,37 +80,37 @@ Grēṭ-Āil in 1b. The hub is Erehwon for P1 and Phēr for P7.
 
 | Id | Name | px | People | Trade (a year) | Prov. | State |
 |---|---|---|---|---|---|---|
-| `lk.alph-head` | Ālph-Hēḍ | 876,1503 | 4,000 | grain 900 t | P1 | unplanned |
-| `lk.hot-bath` | Hoṭ-Bāṭh | 876,1513 | 1,800 | sulfur 40 t | P1 | unplanned |
+| `lk.alph-head` | Sēkrid-Rībhar | 876,1503 | 4,000 | grain 900 t | P1 | unplanned |
+| `lk.hot-bath` | Māiti-Phāuntan | 876,1513 | 1,800 | sulfur 40 t | P1 | unplanned |
 | `lk.tea-terraces` | Ṭī-Ṭeras | 872,1517 | 2,000 | tea 45 t | P1 | unplanned |
-| `lk.pottery` | Pāṭari | 865,1518 | 1,500 | pottery 120 t (no dugouts) | P1 | unplanned |
-| `lk.saffron` | Saphran | 857,1519 | 1,800 | saffron 900 kg | P1 | unplanned |
-| `lk.weaver` | Wībhar | 852,1519 | 2,500 | the looms (brocade; no dugouts) | P1 | unplanned |
-| `lk.boatyard` | Boṭ-Yārḍ | 846,1519 | 2,000 | the hulls (no dugouts) | P1 | unplanned |
-| `lk.garden` | Gārḍan | 836,1517 | 1,800 | fruit 300 t | P1 | unplanned |
-| `lk.quarry` | Qorī | 832,1516 | 1,500 | stone (no dugouts) | P1 | unplanned |
-| `lk.orchard` | Ōrcharḍ | 827,1512 | 1,600 | fruit 420 t | P1 | unplanned |
-| `lk.lotus` | Lōṭas | 822,1507 | 1,500 | mats 60 t, fruit 120 t | P1 | unplanned |
-| `lk.fish-market` | Phish-Mārkiṭ | 815,1501 | 4,000 | fish | P1 | unplanned |
-| `lk.stack` | Siṭāq | 812,1495 | 900 | fish | P1 | unplanned |
-| `lk.hive` | Hāibh | 817,1490 | 1,200 | honey 24 t | P7 | unplanned |
-| `lk.mulberry` | Malbari | 825,1488 | 2,200 | silk 16 t | P7 | unplanned |
-| `lk.net` | Nēṭ | 833,1488 | 1,400 | fish | P7 | unplanned |
-| `lk.cocoa` | Qōqō | 838,1489 | 1,800 | cacao 50 t | P7 | unplanned |
-| `lk.mouth` | Māuṭh | 852,1494 | 1,500 | fish | P7 | planned (a cut square in `xanadu-north-shore`, `sxanmouth01`) |
-| `lk.old-thalaba` | Ōlḍ-Thalaba | 860,1496 | 600 | fish | P7 | planned (pin `soldthalaba1`, cut square) |
-| `lk.dyer` | Ḍāiyar | 870,1500 | 1,400 | fish (the dyers, by its name) | P7 | planned (cut square `sxandyer01`) |
+| `lk.pottery` | Plēzhar-Dōm | 865,1518 | 1,500 | pottery 120 t (no dugouts) | P1 | unplanned |
+| `lk.saffron` | Insens-Bēring | 857,1519 | 1,800 | saffron 900 kg | P1 | unplanned |
+| `lk.weaver` | Thrāis-Wībh | 852,1519 | 2,500 | the looms (brocade; no dugouts) | P1 | unplanned |
+| `lk.boatyard` | Sanles-Sī | 846,1519 | 2,000 | the hulls (no dugouts) | P1 | unplanned |
+| `lk.garden` | Gārdans-Brāit | 836,1517 | 1,800 | fruit 300 t | P1 | unplanned |
+| `lk.quarry` | Dānsing-Rāk | 832,1516 | 1,500 | stone (no dugouts) | P1 | unplanned |
+| `lk.orchard` | Sīdarn-Kabhar | 827,1512 | 1,600 | fruit 420 t | P1 | unplanned |
+| `lk.lotus` | Sinyuas-Rilz | 822,1507 | 1,500 | mats 60 t, fruit 120 t | P1 | unplanned |
+| `lk.fish-market` | Mingal-Mējar | 815,1501 | 4,000 | fish | P1 | unplanned |
+| `lk.stack` | Chāph-Phlēl | 812,1495 | 900 | fish | P1 | unplanned |
+| `lk.hive` | Hani-Dyū | 817,1490 | 1,200 | honey 24 t | P7 | unplanned |
+| `lk.mulberry` | Phlōting-Hēr | 825,1488 | 2,200 | silk 16 t | P7 | unplanned |
+| `lk.net` | Wēning-Mūn | 833,1488 | 1,400 | fish | P7 | unplanned |
+| `lk.cocoa` | Milk-Pāradāis | 838,1489 | 1,800 | cacao 50 t | P7 | unplanned |
+| `lk.mouth` | Romāntik-Kāzam | 852,1494 | 1,500 | fish | P7 | planned (a cut square in `xanadu-north-shore`, `sxanmouth01`) |
+| `lk.old-thalaba` | Ansestral-Bhōis | 860,1496 | 600 | fish | P7 | planned (pin `soldthalaba1`, cut square) |
+| `lk.dyer` | Dalsimar | 870,1500 | 1,400 | fish (the dyers, by its name) | P7 | planned (cut square `sxandyer01`) |
 | `lk.bay-isle` | Bē-Āil (the Sultan's fishponds) | 844.1,1511.5 | 300 | fish | P1 | unplanned |
 | `lk.west-isle` | Wesṭ-Āil (the fishermen's isle) | 831,1499 | 400 | fish | P1 | unplanned |
 | `lk.east-isle` | Lāiṭ-Hāus (the light and the customs) | 864,1503 | 200 | fish | P1 | unplanned |
 
-**Malbari's Qol bridge** (the owner, 2026-11-23: "place bridge on map at open world step"). The lake-towns build
-(`claude/festive-johnson-lp780f`, towns L0-L2) found the Qol Siṭrīm outside Malbari's footprint, so the town page does not
+**Phlōting-Hēr's Qol bridge** (the owner, 2026-11-23: "place bridge on map at open world step"). The lake-towns build
+(`claude/festive-johnson-lp780f`, towns L0-L2) found the Qol Siṭrīm outside Phlōting-Hēr's footprint, so the town page does not
 place the bridge, and the page stays as it is. The bridge goes on the scale model as a map feature where the road crosses the
 Qol (`r272`, near its mouth at 824,1489), in the scale-model session's single re-run. It is drawn by the region that holds the
 crossing (`xanadu-north-shore`) at the open-world step: an `xa_river_span` run (kits/xanadu 87c) on the road's crossing,
 seated on the region's banks, with a region check that the road meets the deck on both banks. When the lake-towns branch
-merges, this note goes into `settlements/xanadu-lake/PLAN.md` section 9 (and Malbari's own plan) as a step L6, "the open-world
+merges, this note goes into `settlements/xanadu-lake/PLAN.md` section 9 (and Phlōting-Hēr's own plan) as a step L6, "the open-world
 step: the regions draw what the town pages leave to them".
 
 ### 1d. Kirstabal's lake (the Lower Xanadu Lake)
@@ -236,10 +236,10 @@ The map's dependencies:
 | **1. Land what is in flight** | (the owner's merges) | Kirstabal K5, Phēr P6-P7, Thalaba T6, Lāiṭwāl, Grēṭ-Āil, Viridian, the Tempest's sheet, the fort asset F1-F4, Qiblai Q7e, Theodiga T-econ-2, Strongbow; then the all-builds rebuild with the ride-along items | the owner |
 | **2. The map** | 2.1 The queue | The pins and landforms queued (B0, the vent, the Twins, W0, V0), plus *proposed* pins for the 20 lake towns and 3 isles and the mines' names (questions 4 and 11) | the queue's turn |
 | | 2.2 The recut | `xanadu-oidong-highrift` recut on the re-run model north to the Catch, with the gorge corridor to the Spillway; Erehwon's ring re-baked round 841,1517; site squares for the south and west shore and the Lower Lake | 2.1 |
-| **3. The lake towns, north** | 3.1 The lake-town target | One shared target (*proposed* `settlements/xanadu-lake`, `--kit` on Xanadu's page, `?town=<id>`): a lake town on `core/city` from its tune record (the quay street, the terrace stair, the temple, its trade's works), records free of three.js so the region's `48s` can draw the same plan; first town Māuṭh | 0.1, 0.2 |
-| | 3.2 The north shore | Ḍāiyar, Ōlḍ-Thalaba (a hamlet), Qōqō, Nēṭ, Malbari, Hāibh on the north-shore region, which is already cut on the re-run model | 3.1 |
-| **4. The lake towns, south and west** | 4.1 The south-east round | Boṭ-Yārḍ, Wībhar, Saphran, Pāṭari, Ṭī-Ṭeras, Hoṭ-Bāṭh, Ālph-Hēḍ | 2.2, 3.1 |
-| | 4.2 The west round and the isles | Gārḍan, Qorī, Ōrcharḍ, Lōṭas, Phish-Mārkiṭ, Siṭāq; Wesṭ-Āil, Bē-Āil, Lāiṭ-Hāus (hamlets) | 2.2, 3.1 |
+| **3. The lake towns, north** | 3.1 The lake-town target | One shared target (*proposed* `settlements/xanadu-lake`, `--kit` on Xanadu's page, `?town=<id>`): a lake town on `core/city` from its tune record (the quay street, the terrace stair, the temple, its trade's works), records free of three.js so the region's `48s` can draw the same plan; first town Romāntik-Kāzam | 0.1, 0.2 |
+| | 3.2 The north shore | Dalsimar, Ansestral-Bhōis (a hamlet), Milk-Pāradāis, Wēning-Mūn, Phlōting-Hēr, Hani-Dyū on the north-shore region, which is already cut on the re-run model | 3.1 |
+| **4. The lake towns, south and west** | 4.1 The south-east round | Sanles-Sī, Thrāis-Wībh, Insens-Bēring, Plēzhar-Dōm, Ṭī-Ṭeras, Māiti-Phāuntan, Sēkrid-Rībhar | 2.2, 3.1 |
+| | 4.2 The west round and the isles | Gārdans-Brāit, Dānsing-Rāk, Sīdarn-Kabhar, Sinyuas-Rilz, Mingal-Mējar, Chāph-Phlēl; Wesṭ-Āil, Bē-Āil, Lāiṭ-Hāus (hamlets) | 2.2, 3.1 |
 | **5. The Lower Lake** | 5.1 Kirstabal K6 | The nine villages on the open world from `KS_RING.lake`, the Landing's portage road, Sekriḍ's crimson shrine; by Kirstabal's session if it is still open | 2.2 |
 | **6. The forts** | 6.1 Strongwall on the world | S1: the gorge wall, the two wards with the Tears' court, the slot, the six posts and their lines of sight | 1 (F1-F4), 2.1 (W0) |
 | | 6.2 The Marches | S2: the west and south watch forts from the fort asset, one session for both (*proposed*; question 7) | 1, 2.2 |
@@ -264,18 +264,18 @@ watermill, windmill, granary, workshop, smithy, temple, the farm set and a carav
 
 | Piece | For |
 |---|---|
-| a kiln yard (the potters') | Pāṭari |
-| a dye works (vats, drying lines) | Ḍāiyar, Wībhar; `XA_TRADES` lists the weaver's and dyer's workshop as a gap |
-| a loom house | Wībhar's 300 looms, Erehwon's weavers |
-| a saffron house (the drying loft) | Saphran |
-| an apiary (hive walls, the honey house) | Hāibh |
-| a reeling house (silk; the watermill serves today) | Malbari |
-| a mat shed and reed racks | Lōṭas, Rīḍ |
-| a quarry face and the masons' yard | Qorī |
-| a sulfur works (the spring's crust) beside the bath | Hoṭ-Bāṭh (the Grand Baths exist) |
+| a kiln yard (the potters') | Plēzhar-Dōm |
+| a dye works (vats, drying lines) | Dalsimar, Thrāis-Wībh; `XA_TRADES` lists the weaver's and dyer's workshop as a gap |
+| a loom house | Thrāis-Wībh's 300 looms, Erehwon's weavers |
+| a saffron house (the drying loft) | Insens-Bēring |
+| an apiary (hive walls, the honey house) | Hani-Dyū |
+| a reeling house (silk; the watermill serves today) | Phlōting-Hēr |
+| a mat shed and reed racks | Sinyuas-Rilz, Rīḍ |
+| a quarry face and the masons' yard | Dānsing-Rāk |
+| a sulfur works (the spring's crust) beside the bath | Māiti-Phāuntan (the Grand Baths exist) |
 | a customs house | Lāiṭ-Hāus |
 | fishponds (stone-walled pens in the shallows) | Bē-Āil |
-| a slipway (hulls laid down) | Boṭ-Yārḍ |
+| a slipway (hulls laid down) | Sanles-Sī |
 | a mine head and a placer sluice (the adit is a pending box) | the gold mines, the opal mines, the placer focus |
 | a wayside shrine (a `XA_TRADES` gap) | every village |
 
@@ -319,7 +319,7 @@ cut region and give economy Sim records."
 - **Question 1:** every lake town over 500 is laid out in full, a `core/city` town.
 - **Questions 2 and 3:** one open-world region per province (`XAN_TUNE.provinces`, p1-p8). The North Shore (p7) has
   `openworld/xanadu-north-shore` already; the Lake Shore (p1, Lēk-Shor: Erehwon, its ring, the thirteen shore towns from
-  Ālph-Hēḍ round to Siṭāq and the two small isles) is cut now as `openworld/xanadu-lake-shore`. The other provinces follow,
+  Sēkrid-Rībhar round to Chāph-Phlēl and the two small isles) is cut now as `openworld/xanadu-lake-shore`. The other provinces follow,
   one region each.
 - **Question 5:** the tune gets the records it lacked: Thalaba's 4 and Lāiṭwāl's 4 ring hamlets, Grēṭ-Āil's villages, and the
   Flashing Eye.

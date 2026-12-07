@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "weaver",
- "name": "Wībhar",
+ "name": "Thrāis-Wībh",
  "site": "sxanlkweaver01",
  "pin_px": [
   851.8,
   1509.76
  ],
  "page": "settlements/xanadu-lake",
- "note": "Wībhar's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('weaver', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Thrāis-Wībh's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('weaver', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

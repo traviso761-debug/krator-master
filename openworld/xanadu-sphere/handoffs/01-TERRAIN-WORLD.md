@@ -94,8 +94,8 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
   its negative.
   - Along every bearing from Abora past its lens band (37 km), the map is exactly 1:30. Across the bearings, the lens's
     2.75 km push stretches the land: 1:9.8 at 40 km, 1:14.3 at 75 km, 1:19.4 at 150 km, 1:23.5 at 300 km.
-  - **At 1:30 the lake towns crowd together.** The nearest pairs, drawn: Phish-Mārkiṭ and Siṭāq 195 m apart, Nēṭ and
-    Qōqō 245 m, Hoṭ-Bāṭh and Pāṭari 399 m, Malbari and Nēṭ 493 m. Towns there must be built small, or merged, or moved
+  - **At 1:30 the lake towns crowd together.** The nearest pairs, drawn: Mingal-Mējar and Chāph-Phlēl 195 m apart, Wēning-Mūn and
+    Milk-Pāradāis 245 m, Māiti-Phāuntan and Plēzhar-Dōm 399 m, Phlōting-Hēr and Wēning-Mūn 493 m. Towns there must be built small, or merged, or moved
     (02, the owner).
 - **The first corridor: Erehwon, Theodiga, Qiblai** (X1-C steps 3 and 5 as a slice; `tools/bake_corridor.py`, output
   in `godot/data/xanadu-corridor/`, which is not committed and is rebuilt with `python bake_corridor.py --k=30`).
@@ -308,7 +308,7 @@ massif went through as a 1,218 m flat with 700 m walls); check 12 takes the draw
   apart by a bounded isotonic least-squares (`_relax`, `_pava`: the ring cut at its fixed places) to `r_a + r_b + SEAT_GAP`
   (80 m), widened where the curve brings two closer in a straight line, each as far from the water as it stood; the places
   inland step off any footprint they meet (onto dry ground). `SEAT_FIXED`: Erehwon and the trails' stops. `SEAT_ISLE`:
-  Sitāq and Lōtas (the west shore's crowd) and Hot-Bāth and Pātari (the east's) seated on the island's coast facing where
+  Chāph-Phlēl and Sinyuas-Rilz (the west shore's crowd) and Māiti-Phāuntan and Plēzhar-Dōm (the east's) seated on the island's coast facing where
   they stood, with Grēt-Āil; the island's towns get valleys of their own (`_caldera_valleys`: no filler valleys there).
   30 places moved, the most 2.8 km. The index's `towns` are the seats; `seats.moved` records each offset. Check 4b: no
   two footprints meet, the four on the island, none under the lake; its negative, the unseated points (25 pairs). Valleys,

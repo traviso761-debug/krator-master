@@ -2,8 +2,8 @@
 // [G data] settlements/xanadu/BUILD-OUT.md (the owner, 2026-11-16: "One region per province. Can go ahead and cut
 // region"). The sixth region: the Lake Shore province (p1, Lēk-Shor, seat Erehwon; core/region/data/xan-tune.js
 // T.provinces, T.lake) on the south and west shore of Erewhon's caldera lake (openworld/SITES.json, xanadu-lake-shore).
-// Seventeen sites: Erehwon (its city is settlements/xanadu's Erewhon page), the thirteen p1 shore towns from Ālph-Hēḍ
-// round to Siṭāq (each a small square, joined in order by corridors along the shore), and the three small isles
+// Seventeen sites: Erehwon (its city is settlements/xanadu's Erewhon page), the thirteen p1 shore towns from Sēkrid-Rībhar
+// round to Chāph-Phlēl (each a small square, joined in order by corridors along the shore), and the three small isles
 // (Wesṭ-Āil, Lāiṭ-Hāus, Bē-Āil). The long isle (Grēt-Āil) is settlements/azure-dream's, not a site here. KSITES
 // (core/world/48s-world-sites.js) plans it; core/world/bake_sites.py bakes it to plan/sites.json.
 //   hamlets   {id, focus, near: [dx, dz] from the site | bearing (degrees from north, clockwise) and km, look (m, the
@@ -23,7 +23,7 @@ var SITE_SPEC={region:'xanadu-lake-shore',world:1191569,bridges:{culture:'xanadu
    {id:'farm-1',focus:'farming',near:[6900,1700],look:1500,pop:300},{id:'farm-2',focus:'farming',bearing:110,km:9,pop:300},
    {id:'farm-3',focus:'farming',bearing:165,km:7,pop:300},{id:'farm-4',focus:'farming',bearing:215,km:7.5,pop:300},
    {id:'farm-5',focus:'farming',bearing:265,km:8.5,pop:300},{id:'ranch-1',focus:'ranch',bearing:190,km:14,pop:200}]},
-  /* the shore towns (T.lake, prov p1), Ālph-Hēḍ round to Siṭāq */
+  /* the shore towns (T.lake, prov p1), Sēkrid-Rībhar round to Chāph-Phlēl */
   sxanlkalph01:{culture:'xanadu'},sxanlkhotbath01:{culture:'xanadu'},sxanlktea01:{culture:'xanadu'},
   sxanlkpottery01:{culture:'xanadu'},sxanlksaffron01:{culture:'xanadu'},sxanlkweaver01:{culture:'xanadu'},
   sxanlkboatyard01:{culture:'xanadu'},sxanlkgarden01:{culture:'xanadu'},sxanlkquarry01:{culture:'xanadu'},

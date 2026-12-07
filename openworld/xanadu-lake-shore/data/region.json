@@ -45,7 +45,7 @@
   "union_km2": 7564,
   "added": [
    {
-    "name": "site Ālph-Hēd (sxanlkalph01)",
+    "name": "site Sēkrid-Rībhar (sxanlkalph01)",
     "points_px": [
      [
       873.0,
@@ -67,7 +67,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Hot-Bāth (sxanlkhotbath01)",
+    "name": "site Māiti-Phāuntan (sxanlkhotbath01)",
     "points_px": [
      [
       873.0,
@@ -89,7 +89,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Tī-Teras (sxanlktea01)",
+    "name": "site Sani-Grīnari (sxanlktea01)",
     "points_px": [
      [
       869.0,
@@ -111,7 +111,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Pātari (sxanlkpottery01)",
+    "name": "site Plēzhar-Dōm (sxanlkpottery01)",
     "points_px": [
      [
       877.98,
@@ -133,7 +133,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Saphran (sxanlksaffron01)",
+    "name": "site Insens-Bēring (sxanlksaffron01)",
     "points_px": [
      [
       854.0,
@@ -155,7 +155,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Wībhar (sxanlkweaver01)",
+    "name": "site Thrāis-Wībh (sxanlkweaver01)",
     "points_px": [
      [
       848.8,
@@ -177,7 +177,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Bot-Yārd (sxanlkboatyard01)",
+    "name": "site Sanles-Sī (sxanlkboatyard01)",
     "points_px": [
      [
       843.0,
@@ -199,7 +199,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Gārdan (sxanlkgarden01)",
+    "name": "site Gārdans-Brāit (sxanlkgarden01)",
     "points_px": [
      [
       833.0,
@@ -221,7 +221,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Qorī (sxanlkquarry01)",
+    "name": "site Dānsing-Rāk (sxanlkquarry01)",
     "points_px": [
      [
       829.0,
@@ -243,7 +243,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Ōrchard (sxanlkorchard01)",
+    "name": "site Sīdarn-Kabhar (sxanlkorchard01)",
     "points_px": [
      [
       824.0,
@@ -265,7 +265,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Lōtas (sxanlklotus01)",
+    "name": "site Sinyuas-Rilz (sxanlklotus01)",
     "points_px": [
      [
       819.46,
@@ -287,7 +287,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Phish-Mārkit (sxanlkfish01)",
+    "name": "site Mingal-Mējar (sxanlkfish01)",
     "points_px": [
      [
       813.3,
@@ -309,7 +309,7 @@
     "area_km2": 144
    },
    {
-    "name": "site Sitāq (sxanlkstack01)",
+    "name": "site Chāph-Phlēl (sxanlkstack01)",
     "points_px": [
      [
       810.5,
@@ -507,7 +507,7 @@
     "area_km2": 36
    },
    {
-    "name": "corridor Ālph-Hēd - Hot-Bāth",
+    "name": "corridor Sēkrid-Rībhar - Māiti-Phāuntan",
     "points_px": [
      [
       873.5,
@@ -529,7 +529,7 @@
     "area_km2": 100
    },
    {
-    "name": "corridor Hot-Bāth - Tī-Teras",
+    "name": "corridor Māiti-Phāuntan - Sani-Grīnari",
     "points_px": [
      [
       874.2366690787062,
@@ -551,7 +551,7 @@
     "area_km2": 113
    },
    {
-    "name": "corridor Tī-Teras - Pātari",
+    "name": "corridor Sani-Grīnari - Plēzhar-Dōm",
     "points_px": [
      [
       873.1417468577083,
@@ -573,7 +573,7 @@
     "area_km2": 202
    },
    {
-    "name": "corridor Pātari - Saphran",
+    "name": "corridor Plēzhar-Dōm - Insens-Bēring",
     "points_px": [
      [
       880.6260131615577,
@@ -595,7 +595,7 @@
     "area_km2": 484
    },
    {
-    "name": "corridor Saphran - Wībhar",
+    "name": "corridor Insens-Bēring - Thrāis-Wībh",
     "points_px": [
      [
       857.4812143120713,
@@ -617,7 +617,7 @@
     "area_km2": 106
    },
    {
-    "name": "corridor Wībhar - Bot-Yārd",
+    "name": "corridor Thrāis-Wībh - Sanles-Sī",
     "points_px": [
      [
       851.7482869290806,
@@ -639,7 +639,7 @@
     "area_km2": 116
    },
    {
-    "name": "corridor Bot-Yārd - Gārdan",
+    "name": "corridor Sanles-Sī - Gārdans-Brāit",
     "points_px": [
      [
       846.7117710195204,
@@ -661,7 +661,7 @@
     "area_km2": 209
    },
    {
-    "name": "corridor Gārdan - Qorī",
+    "name": "corridor Gārdans-Brāit - Dānsing-Rāk",
     "points_px": [
      [
       836.5891739052233,
@@ -683,7 +683,7 @@
     "area_km2": 82
    },
    {
-    "name": "corridor Qorī - Ōrchard",
+    "name": "corridor Dānsing-Rāk - Sīdarn-Kabhar",
     "points_px": [
      [
       832.9875693766486,
@@ -705,7 +705,7 @@
     "area_km2": 109
    },
    {
-    "name": "corridor Ōrchard - Lōtas",
+    "name": "corridor Sīdarn-Kabhar - Sinyuas-Rilz",
     "points_px": [
      [
       828.3424892945501,
@@ -727,7 +727,7 @@
     "area_km2": 108
    },
    {
-    "name": "corridor Lōtas - Phish-Mārkit",
+    "name": "corridor Sinyuas-Rilz - Mingal-Mējar",
     "points_px": [
      [
       823.5605082595962,
@@ -749,7 +749,7 @@
     "area_km2": 137
    },
    {
-    "name": "corridor Phish-Mārkit - Sitāq",
+    "name": "corridor Mingal-Mējar - Chāph-Phlēl",
     "points_px": [
      [
       816.0161335220981,
@@ -771,7 +771,7 @@
     "area_km2": 56
    },
    {
-    "name": "corridor Erehwon - Gārdan",
+    "name": "corridor Erehwon - Gārdans-Brāit",
     "points_px": [
      [
       841.4855732952025,
@@ -793,7 +793,7 @@
     "area_km2": 102
    },
    {
-    "name": "corridor Erehwon - Bot-Yārd",
+    "name": "corridor Erehwon - Sanles-Sī",
     "points_px": [
      [
       840.0795439614201,
@@ -815,7 +815,7 @@
     "area_km2": 108
    },
    {
-    "name": "corridor Phish-Mārkit - Rim-Phārm",
+    "name": "corridor Mingal-Mējar - Rim-Phārm",
     "points_px": [
      [
       817.7942727179163,
@@ -5018,7 +5018,7 @@
   },
   {
    "id": "sxanlkalph01",
-   "name": "Ālph-Hēd",
+   "name": "Sēkrid-Rībhar",
    "type": "town",
    "culture": "xanadu",
    "px": 876,
@@ -5030,7 +5030,7 @@
   },
   {
    "id": "sxanlkhotbath01",
-   "name": "Hot-Bāth",
+   "name": "Māiti-Phāuntan",
    "type": "town",
    "culture": "xanadu",
    "px": 876,
@@ -5042,7 +5042,7 @@
   },
   {
    "id": "sxanlktea01",
-   "name": "Tī-Teras",
+   "name": "Sani-Grīnari",
    "type": "town",
    "culture": "xanadu",
    "px": 872,
@@ -5054,7 +5054,7 @@
   },
   {
    "id": "sxanlkpottery01",
-   "name": "Pātari",
+   "name": "Plēzhar-Dōm",
    "type": "town",
    "culture": "xanadu",
    "px": 880.98,
@@ -5066,7 +5066,7 @@
   },
   {
    "id": "sxanlksaffron01",
-   "name": "Saphran",
+   "name": "Insens-Bēring",
    "type": "town",
    "culture": "xanadu",
    "px": 857,
@@ -5078,7 +5078,7 @@
   },
   {
    "id": "sxanlkweaver01",
-   "name": "Wībhar",
+   "name": "Thrāis-Wībh",
    "type": "town",
    "culture": "xanadu",
    "px": 851.8,
@@ -5090,7 +5090,7 @@
   },
   {
    "id": "sxanlkboatyard01",
-   "name": "Bot-Yārd",
+   "name": "Sanles-Sī",
    "type": "town",
    "culture": "xanadu",
    "px": 846,
@@ -5102,7 +5102,7 @@
   },
   {
    "id": "sxanlkgarden01",
-   "name": "Gārdan",
+   "name": "Gārdans-Brāit",
    "type": "town",
    "culture": "xanadu",
    "px": 836,
@@ -5114,7 +5114,7 @@
   },
   {
    "id": "sxanlkquarry01",
-   "name": "Qorī",
+   "name": "Dānsing-Rāk",
    "type": "town",
    "culture": "xanadu",
    "px": 832,
@@ -5126,7 +5126,7 @@
   },
   {
    "id": "sxanlkorchard01",
-   "name": "Ōrchard",
+   "name": "Sīdarn-Kabhar",
    "type": "town",
    "culture": "xanadu",
    "px": 827,
@@ -5138,7 +5138,7 @@
   },
   {
    "id": "sxanlklotus01",
-   "name": "Lōtas",
+   "name": "Sinyuas-Rilz",
    "type": "town",
    "culture": "xanadu",
    "px": 822.46,
@@ -5150,7 +5150,7 @@
   },
   {
    "id": "sxanlkfish01",
-   "name": "Phish-Mārkit",
+   "name": "Mingal-Mējar",
    "type": "town",
    "culture": "xanadu",
    "px": 816.3,
@@ -5162,7 +5162,7 @@
   },
   {
    "id": "sxanlkstack01",
-   "name": "Sitāq",
+   "name": "Chāph-Phlēl",
    "type": "town",
    "culture": "xanadu",
    "px": 813.5,
@@ -5281,67 +5281,67 @@
     "ref": "s57bkv9741"
    },
    {
-    "name": "site Ālph-Hēd (sxanlkalph01)",
+    "name": "site Sēkrid-Rībhar (sxanlkalph01)",
     "kind": "site",
     "ref": "sxanlkalph01"
    },
    {
-    "name": "site Hot-Bāth (sxanlkhotbath01)",
+    "name": "site Māiti-Phāuntan (sxanlkhotbath01)",
     "kind": "site",
     "ref": "sxanlkhotbath01"
    },
    {
-    "name": "site Tī-Teras (sxanlktea01)",
+    "name": "site Sani-Grīnari (sxanlktea01)",
     "kind": "site",
     "ref": "sxanlktea01"
    },
    {
-    "name": "site Pātari (sxanlkpottery01)",
+    "name": "site Plēzhar-Dōm (sxanlkpottery01)",
     "kind": "site",
     "ref": "sxanlkpottery01"
    },
    {
-    "name": "site Saphran (sxanlksaffron01)",
+    "name": "site Insens-Bēring (sxanlksaffron01)",
     "kind": "site",
     "ref": "sxanlksaffron01"
    },
    {
-    "name": "site Wībhar (sxanlkweaver01)",
+    "name": "site Thrāis-Wībh (sxanlkweaver01)",
     "kind": "site",
     "ref": "sxanlkweaver01"
    },
    {
-    "name": "site Bot-Yārd (sxanlkboatyard01)",
+    "name": "site Sanles-Sī (sxanlkboatyard01)",
     "kind": "site",
     "ref": "sxanlkboatyard01"
    },
    {
-    "name": "site Gārdan (sxanlkgarden01)",
+    "name": "site Gārdans-Brāit (sxanlkgarden01)",
     "kind": "site",
     "ref": "sxanlkgarden01"
    },
    {
-    "name": "site Qorī (sxanlkquarry01)",
+    "name": "site Dānsing-Rāk (sxanlkquarry01)",
     "kind": "site",
     "ref": "sxanlkquarry01"
    },
    {
-    "name": "site Ōrchard (sxanlkorchard01)",
+    "name": "site Sīdarn-Kabhar (sxanlkorchard01)",
     "kind": "site",
     "ref": "sxanlkorchard01"
    },
    {
-    "name": "site Lōtas (sxanlklotus01)",
+    "name": "site Sinyuas-Rilz (sxanlklotus01)",
     "kind": "site",
     "ref": "sxanlklotus01"
    },
    {
-    "name": "site Phish-Mārkit (sxanlkfish01)",
+    "name": "site Mingal-Mējar (sxanlkfish01)",
     "kind": "site",
     "ref": "sxanlkfish01"
    },
    {
-    "name": "site Sitāq (sxanlkstack01)",
+    "name": "site Chāph-Phlēl (sxanlkstack01)",
     "kind": "site",
     "ref": "sxanlkstack01"
    },
@@ -5386,77 +5386,77 @@
     "ref": "sbeacon00001"
    },
    {
-    "name": "corridor Ālph-Hēd - Hot-Bāth",
+    "name": "corridor Sēkrid-Rībhar - Māiti-Phāuntan",
     "kind": "corridor",
     "ref": "sxanlkalph01-sxanlkhotbath01"
    },
    {
-    "name": "corridor Hot-Bāth - Tī-Teras",
+    "name": "corridor Māiti-Phāuntan - Sani-Grīnari",
     "kind": "corridor",
     "ref": "sxanlkhotbath01-sxanlktea01"
    },
    {
-    "name": "corridor Tī-Teras - Pātari",
+    "name": "corridor Sani-Grīnari - Plēzhar-Dōm",
     "kind": "corridor",
     "ref": "sxanlktea01-sxanlkpottery01"
    },
    {
-    "name": "corridor Pātari - Saphran",
+    "name": "corridor Plēzhar-Dōm - Insens-Bēring",
     "kind": "corridor",
     "ref": "sxanlkpottery01-sxanlksaffron01"
    },
    {
-    "name": "corridor Saphran - Wībhar",
+    "name": "corridor Insens-Bēring - Thrāis-Wībh",
     "kind": "corridor",
     "ref": "sxanlksaffron01-sxanlkweaver01"
    },
    {
-    "name": "corridor Wībhar - Bot-Yārd",
+    "name": "corridor Thrāis-Wībh - Sanles-Sī",
     "kind": "corridor",
     "ref": "sxanlkweaver01-sxanlkboatyard01"
    },
    {
-    "name": "corridor Bot-Yārd - Gārdan",
+    "name": "corridor Sanles-Sī - Gārdans-Brāit",
     "kind": "corridor",
     "ref": "sxanlkboatyard01-sxanlkgarden01"
    },
    {
-    "name": "corridor Gārdan - Qorī",
+    "name": "corridor Gārdans-Brāit - Dānsing-Rāk",
     "kind": "corridor",
     "ref": "sxanlkgarden01-sxanlkquarry01"
    },
    {
-    "name": "corridor Qorī - Ōrchard",
+    "name": "corridor Dānsing-Rāk - Sīdarn-Kabhar",
     "kind": "corridor",
     "ref": "sxanlkquarry01-sxanlkorchard01"
    },
    {
-    "name": "corridor Ōrchard - Lōtas",
+    "name": "corridor Sīdarn-Kabhar - Sinyuas-Rilz",
     "kind": "corridor",
     "ref": "sxanlkorchard01-sxanlklotus01"
    },
    {
-    "name": "corridor Lōtas - Phish-Mārkit",
+    "name": "corridor Sinyuas-Rilz - Mingal-Mējar",
     "kind": "corridor",
     "ref": "sxanlklotus01-sxanlkfish01"
    },
    {
-    "name": "corridor Phish-Mārkit - Sitāq",
+    "name": "corridor Mingal-Mējar - Chāph-Phlēl",
     "kind": "corridor",
     "ref": "sxanlkfish01-sxanlkstack01"
    },
    {
-    "name": "corridor Erehwon - Gārdan",
+    "name": "corridor Erehwon - Gārdans-Brāit",
     "kind": "corridor",
     "ref": "s57bkv9741-sxanlkgarden01"
    },
    {
-    "name": "corridor Erehwon - Bot-Yārd",
+    "name": "corridor Erehwon - Sanles-Sī",
     "kind": "corridor",
     "ref": "s57bkv9741-sxanlkboatyard01"
    },
    {
-    "name": "corridor Phish-Mārkit - Rim-Phārm",
+    "name": "corridor Mingal-Mējar - Rim-Phārm",
     "kind": "corridor",
     "ref": "sxanlkfish01-sxanrimfarm01"
    },
