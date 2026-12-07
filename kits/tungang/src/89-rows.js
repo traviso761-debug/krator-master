@@ -7,6 +7,15 @@ const TITLE=KIT.title;
 let FG_STATE=(/[?&]state=(worn|abandoned)\b/.exec(location.search)||[0,'kept'])[1];   /* kept | worn | abandoned (the Glaziers' third state; the Fellgangs draw it as worn) */
 const FG_SEEDS=(k,n)=>[...Array(n==null?5:n).keys()].map(v=>({key:k,o:{v}}));
 const FAMILIES=[
+ {name:'Fellgang modular: small (fowlers, ice-cutters & chimes)',keys:[{key:'fg-mod-small',o:{v:0,place:'fowlers'}},{key:'fg-mod-small',o:{v:1,place:'icecutters'}},{key:'fg-mod-small',o:{v:2,place:'chimes'}},{key:'fg-mod-small',o:{v:3,place:'drovers'}},{key:'fg-mod-small',o:{v:4,place:'coppersmiths'}}]},
+ {name:'Fellgang modular: common (longhouses & houses)',keys:[{key:'fg-mod-common',o:{v:0,place:'fowlers'}},{key:'fg-mod-common',o:{v:1,place:'blakhed'}},{key:'fg-mod-common',o:{v:2,place:'drovers'}},{key:'fg-mod-common',o:{v:3,place:'coppersmiths'}},{key:'fg-mod-common',o:{v:4,place:'chimes'}}]},
+ {name:'Fellgang modular: well-off (Blakhed, headhouses & Wildcat hero)',keys:[{key:'fg-mod-welloff',o:{v:0,place:'blakhed'}},{key:'fg-mod-welloff',o:{v:1,place:'fowlers'}},{key:'fg-mod-welloff',o:{v:2,place:'coppersmiths'}},{key:'fg-mod-welloff',o:{v:3,place:'drovers'}},{key:'fg-mod-hero',o:{v:0,place:'wildcat'}}]},
+ {name:'Raider modular pueblos: Wildcat, Skalphorn & Kraghoul (line, L & court)',keys:[
+  {key:'fg-mod-hero',o:{v:1,town:'kraghoul'}},
+  {key:'fg-mod-pueblo-ell',o:{v:0,town:'wildcat',standing:'common'}},
+  {key:'fg-mod-pueblo-ell',o:{v:1,town:'skalphorn',standing:'welloff'}},
+  {key:'fg-mod-pueblo-court',o:{v:0,town:'wildcat',standing:'hero'}},
+  {key:'fg-mod-pueblo-court',o:{v:1,town:'kraghoul',standing:'hero'}}]},
  {name:'Fellgang: the hut',keys:FG_SEEDS('fg-hut')},
  {name:'Fellgang: the house',keys:FG_SEEDS('fg-house')},
  {name:'Fellgang: the longhouse',keys:FG_SEEDS('fg-longhouse')},

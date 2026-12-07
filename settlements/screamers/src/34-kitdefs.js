@@ -24,7 +24,5 @@ kdef('rubble',new THREE.DodecahedronGeometry(1,0),MAT.rubble);
 // anywhere near it, and trunks are the one instanced thing you walk right up
 // to. Two extra triangles per tree buys a round tree.
 kdef('trunk',new THREE.CylinderGeometry(.16,.4,1,8).translate(0,.5,0),MAT.vine);
-kdef('figB',new THREE.CylinderGeometry(.24,.2,1.5,6).translate(0,.75,0),MAT.fig);
-kdef('figH',new THREE.SphereGeometry(.13,6,5).translate(0,1.62,0),MAT.fig);
 kdef('finial',new THREE.IcosahedronGeometry(1,0),MAT.glass);
 

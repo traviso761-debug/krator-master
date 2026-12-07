@@ -10329,6 +10329,3114 @@
    "name": "Court of the Amber Seal Nephrite & Paktong Chancery Wax Matrix",
    "glb": "pieces/props/as_seal_bank_wax_matrix.glb",
    "godot_native": true
+  },
+  {
+   "label": "Screamer Hexahedron Megaphone War-Maul",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    0.76
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "id": "msh_screamer_megaphone_maul",
+   "name": "Screamer Hexahedron Megaphone War-Maul",
+   "glb": "pieces/props/msh_screamer_megaphone_maul.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hexahedron Acoustic Tuning-Fork Man-Catcher",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.87,
+    1.25
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "id": "msh_screamer_tuning_fork_man_catcher",
+   "name": "Hexahedron Acoustic Tuning-Fork Man-Catcher",
+   "glb": "pieces/props/msh_screamer_tuning_fork_man_catcher.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Bored-Bamboo & Whistling Gourd Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.65,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.13
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "msh_screamer_whistling_staff_sling",
+   "name": "Screamer Bored-Bamboo & Whistling Gourd Staff-Sling",
+   "glb": "pieces/props/msh_screamer_whistling_staff_sling.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Fort Kalor Tread-Plate, Plastic Mosaic & Skull-Boss Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_skull_scrap_shield",
+   "name": "Screamer Fort Kalor Tread-Plate, Plastic Mosaic & Skull-Boss Shield",
+   "glb": "pieces/props/scr_kalor_skull_scrap_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Weighted Liana & Scrap-Bolt Capture Net",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_weighted_capture_net",
+   "name": "Screamer Weighted Liana & Scrap-Bolt Capture Net",
+   "glb": "pieces/props/scr_weighted_capture_net.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Coiled Braided-Liana & Bone-Honda Capture Lasso",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_liana_lasso",
+   "name": "Screamer Coiled Braided-Liana & Bone-Honda Capture Lasso",
+   "glb": "pieces/props/scr_liana_lasso.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Culm Two-Stage Banded Bamboo Ghostpipe Blowpipe",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_ghostpipe_blowpipe",
+   "name": "Howl-Culm Two-Stage Banded Bamboo Ghostpipe Blowpipe",
+   "glb": "pieces/props/scr_ghostpipe_blowpipe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Culm Bamboo & Gourd Ghostpipe Sedative Dart Quiver",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_ghostpipe_dart_quiver",
+   "name": "Howl-Culm Bamboo & Gourd Ghostpipe Sedative Dart Quiver",
+   "glb": "pieces/props/scr_ghostpipe_dart_quiver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rust-Skull Fort Kalor Rebar & Ground Hull-Plate Machete",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.61
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_rebar_machete",
+   "name": "Rust-Skull Fort Kalor Rebar & Ground Hull-Plate Machete",
+   "glb": "pieces/props/scr_kalor_rebar_machete.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rust-Skull Barbed Hull-Shard & Plastic-Lashed War Spear",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.28
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_scrap_spear",
+   "name": "Rust-Skull Barbed Hull-Shard & Plastic-Lashed War Spear",
+   "glb": "pieces/props/scr_kalor_scrap_spear.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Dried Skull-Pod & Cranium Raid Rattle",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_skull_pod_rattle",
+   "name": "Screamer Dried Skull-Pod & Cranium Raid Rattle",
+   "glb": "pieces/props/scr_skull_pod_rattle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Gate Fire-Hardened Hyperbamboo Punji Stake Bundle",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_punji_stake_bundle",
+   "name": "Howl-Gate Fire-Hardened Hyperbamboo Punji Stake Bundle",
+   "glb": "pieces/props/scr_punji_stake_bundle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Talk-Good Elders Calabash War-Paint Gourd (Crimson Bloodwood Sap)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Ranch & Rite Gear",
+   "id": "scr_bloodwood_paint_gourd",
+   "name": "Talk-Good Elders Calabash War-Paint Gourd (Crimson Bloodwood Sap)",
+   "glb": "pieces/props/scr_bloodwood_paint_gourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Hooked Chitin & Bamboo Millipede-Ranching Goad",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "blade": [
+    0.74,
+    0.96
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Ranch & Rite Gear",
+   "id": "scr_millipede_goad",
+   "name": "Screamer Hooked Chitin & Bamboo Millipede-Ranching Goad",
+   "glb": "pieces/props/scr_millipede_goad.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Skewered Fire-Roasted Orchard Millipede Tail",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.235,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Bite_ScreamerRoastMillipede",
+   "name": "Screamer Skewered Fire-Roasted Orchard Millipede Tail",
+   "glb": "pieces/props/Bite_ScreamerRoastMillipede.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Banana-Leaf Shade-Manioc & Chilli Flatbread",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Bite_ScreamerShadeManiocCake",
+   "name": "Screamer Banana-Leaf Shade-Manioc & Chilli Flatbread",
+   "glb": "pieces/props/Bite_ScreamerShadeManiocCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Bloodwood-Dotted Calabash of Kava & Cane War-Beer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.07,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Sip_ScreamerKavaWarBeerGourd",
+   "name": "Screamer Bloodwood-Dotted Calabash of Kava & Cane War-Beer",
+   "glb": "pieces/props/Sip_ScreamerKavaWarBeerGourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Outlaw Brass-Banded Curved-Stock Camel Jezail",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "msh_bandit_camel_jezail",
+   "name": "Outlaw Brass-Banded Curved-Stock Camel Jezail",
+   "glb": "pieces/props/msh_bandit_camel_jezail.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shipbreaker Leaf-Spring Steel Salvage Arbalest",
+   "hand": "R",
+   "kind": "crossbow",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "msh_bandit_salvage_arbalest",
+   "name": "Shipbreaker Leaf-Spring Steel Salvage Arbalest",
+   "glb": "pieces/props/msh_bandit_salvage_arbalest.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-06 Glass-Eaters Glazed Ceramic Naphtha Fire-Pot",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_naphtha_fire_pot",
+   "name": "BF-06 Glass-Eaters Glazed Ceramic Naphtha Fire-Pot",
+   "glb": "pieces/props/bdt_naphtha_fire_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-07 Tin-Skulls Stamped Tin Machine-Wax Lamp Pot",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_tin_skull_wax_pot",
+   "name": "BF-07 Tin-Skulls Stamped Tin Machine-Wax Lamp Pot",
+   "glb": "pieces/props/bdt_tin_skull_wax_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 / MC-06 Turned Cast-Bronze Clan Safe-Passage Disc",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "clan_turned_bronze_disc",
+   "name": "BF-04 / MC-06 Turned Cast-Bronze Clan Safe-Passage Disc",
+   "glb": "pieces/props/clan_turned_bronze_disc.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Stitched Oiled Goatskin Qirba Canteen",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.13,
+    0.12,
+    0.42
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "qirba_waterskin",
+   "name": "Stitched Oiled Goatskin Qirba Canteen",
+   "glb": "pieces/props/qirba_waterskin.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Hook-Backed Lochaber Pole-Axe",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.68,
+    1.26
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_lochaber_axe",
+   "name": "Fellgang Hook-Backed Lochaber Pole-Axe",
+   "glb": "pieces/props/msh_fell_lochaber_axe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Slate-and-Hide Brass-Studded Spiked Targe",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_slate_targe",
+   "name": "Fellgang Slate-and-Hide Brass-Studded Spiked Targe",
+   "glb": "pieces/props/msh_fell_slate_targe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Curved Steel Gorge-Climber Icecutter War-Pick",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "blade": [
+    0.51,
+    0.68
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_icecutter_war_pick",
+   "name": "Fellgang Curved Steel Gorge-Climber Icecutter War-Pick",
+   "glb": "pieces/props/msh_fell_icecutter_war_pick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Blakhed Compact Horn-Prod & Copper Cliff Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_blakhed_cliff_crossbow",
+   "name": "Blakhed Compact Horn-Prod & Copper Cliff Crossbow",
+   "glb": "pieces/props/msh_fell_blakhed_cliff_crossbow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Griddle-Baked Frostoat & Violet Starberry Bannock",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Fellgang Provisions",
+   "id": "fg_bellseed_starberry_bannock",
+   "name": "Fellgang Griddle-Baked Frostoat & Violet Starberry Bannock",
+   "glb": "pieces/props/fg_bellseed_starberry_bannock.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08 Wildcat Bronze-Rimmed Aurochs Boast-Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.02,
+    0.118,
+    0.035
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Fellgang Provisions",
+   "id": "fg_wildcat_boast_aurochs_horn",
+   "name": "BF-08 Wildcat Bronze-Rimmed Aurochs Boast-Horn",
+   "glb": "pieces/props/fg_wildcat_boast_aurochs_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-01 Hull-Breakers Barnacle-Pitted Boarding Cutlass",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.74
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_dry_fleet_rusted_cutlass",
+   "name": "BF-01 Hull-Breakers Barnacle-Pitted Boarding Cutlass",
+   "glb": "pieces/props/bdt_dry_fleet_rusted_cutlass.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-01 Boatmurder Stamped Brass Gorge & Dry-Dock Toll Token",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_brass_pass_token",
+   "name": "BF-01 Boatmurder Stamped Brass Gorge & Dry-Dock Toll Token",
+   "glb": "pieces/props/bdt_brass_pass_token.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-02 Eighty-One Fire-Brands Debt-Ledger Bonfire Torch",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.46,
+    0.73
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_tally_firebrand_torch",
+   "name": "BF-02 Eighty-One Fire-Brands Debt-Ledger Bonfire Torch",
+   "glb": "pieces/props/bdt_tally_firebrand_torch.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-03 Chain-Snappers Filed Iron Neck-Ring & Chain Flail",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.38,
+    0.72
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_neck_ring_chain_flail",
+   "name": "BF-03 Chain-Snappers Filed Iron Neck-Ring & Chain Flail",
+   "glb": "pieces/props/bdt_neck_ring_chain_flail.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 Red-Chalk Reivers Silk-Caravan Skein-Cutter Sickle",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.14,
+    0.46
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_skein_cutter_sickle",
+   "name": "BF-04 Red-Chalk Reivers Silk-Caravan Skein-Cutter Sickle",
+   "glb": "pieces/props/bdt_skein_cutter_sickle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-09 Ash-Lungs Cthonos Penal Sulfur-Quarry Breaker Maul",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.15,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.56,
+    0.68
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_ash_lung_breaker_pick",
+   "name": "BF-09 Ash-Lungs Cthonos Penal Sulfur-Quarry Breaker Maul",
+   "glb": "pieces/props/bdt_ash_lung_breaker_pick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-10 The Inverted Flaked-Obsidian Dagger & Upside-Down Mask Pommel",
+   "hand": "R",
+   "kind": "dagger",
+   "grip": "fist",
+   "blade": [
+    0.08,
+    0.38
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_inverted_mask_obsidian_knife",
+   "name": "BF-10 The Inverted Flaked-Obsidian Dagger & Upside-Down Mask Pommel",
+   "glb": "pieces/props/bdt_inverted_mask_obsidian_knife.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Forged Outlaw Safe-Conduct & Bounty Warrant Brass Signet Stamp",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_warrant_signet",
+   "name": "Forged Outlaw Safe-Conduct & Bounty Warrant Brass Signet Stamp",
+   "glb": "pieces/props/bdt_warrant_signet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Plundered Caravan Ship-Biscuit & Spiced Smoked Jerky",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "Bite_BanditStolenHardtackJerky",
+   "name": "Plundered Caravan Ship-Biscuit & Spiced Smoked Jerky",
+   "glb": "pieces/props/Bite_BanditStolenHardtackJerky.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-05 Salt-Thirsters Blue-Paper Pink-Halite & Sugar Loaf Cone",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.115,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "Bite_BanditRansomSaltCone",
+   "name": "BF-05 Salt-Thirsters Blue-Paper Pink-Halite & Sugar Loaf Cone",
+   "glb": "pieces/props/Bite_BanditRansomSaltCone.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Brass-Studded Caravan Packhook Partisane",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.28
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_caravan_packhook_partisane",
+   "name": "Free-Company Brass-Studded Caravan Packhook Partisane",
+   "glb": "pieces/props/msh_caravan_packhook_partisane.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-02 Izani Aidol Voltigeur Bronze-Mounted Flintlock Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_izani_aidol_voltigeur_musket",
+   "name": "MC-02 Izani Aidol Voltigeur Bronze-Mounted Flintlock Musket",
+   "glb": "pieces/props/msh_izani_aidol_voltigeur_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-08 Dasri Mother-of-Pearl Inlaid Outrider Jezail",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_dasri_jezail_musket",
+   "name": "MC-08 Dasri Mother-of-Pearl Inlaid Outrider Jezail",
+   "glb": "pieces/props/msh_dasri_jezail_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-06 Ardent Cast-Bronze Free-Company Signal Horn",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Gear",
+   "id": "ardent_bronze_horn",
+   "name": "MC-06 Ardent Cast-Bronze Free-Company Signal Horn",
+   "glb": "pieces/props/ardent_bronze_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Stalker White-Alloy Hook-Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.78
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_stalker_salvaged_hook_blade",
+   "name": "Salvaged Stalker White-Alloy Hook-Sabre",
+   "glb": "pieces/props/msh_stalker_salvaged_hook_blade.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-01 Republic Frikompanier Ash-Hafted Jernknekt Pike",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    1.1,
+    1.48
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_jernknekt_pike",
+   "name": "MC-01 Republic Frikompanier Ash-Hafted Jernknekt Pike",
+   "glb": "pieces/props/merc_jernknekt_pike.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-01 Iron Republic Kontor Steel-Breech Rifled Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_republic_rifled_musket",
+   "name": "MC-01 Iron Republic Kontor Steel-Breech Rifled Musket",
+   "glb": "pieces/props/merc_republic_rifled_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-02 Izani Watch Painted Iron-Rimmed Riot Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_watch_riot_shield",
+   "name": "MC-02 Izani Watch Painted Iron-Rimmed Riot Scutum",
+   "glb": "pieces/props/merc_watch_riot_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-03 Yuni Rifle-Banners Copper-and-Walnut Long Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_yuni_long_rifle",
+   "name": "MC-03 Yuni Rifle-Banners Copper-and-Walnut Long Rifle",
+   "glb": "pieces/props/merc_yuni_long_rifle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bourse Sealed Parchment Free-Company Charter Scroll",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_company_charter_scroll",
+   "name": "Bourse Sealed Parchment Free-Company Charter Scroll",
+   "glb": "pieces/props/merc_company_charter_scroll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Quartermaster Brass-Clasped Muster & Retainer Paybook",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_paybook_ledger",
+   "name": "Quartermaster Brass-Clasped Muster & Retainer Paybook",
+   "glb": "pieces/props/merc_paybook_ledger.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Paymaster Bulging Leather & Bronze-Ring Talent Purse",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_talent_purse",
+   "name": "Paymaster Bulging Leather & Bronze-Ring Talent Purse",
+   "glb": "pieces/props/merc_talent_purse.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Marching Hardtack & Glazed Salt-Pork Ration",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.03,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Bite_MercHardtackSaltPork",
+   "name": "Free-Company Marching Hardtack & Glazed Salt-Pork Ration",
+   "glb": "pieces/props/Bite_MercHardtackSaltPork.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-03 Yuni Rifle-Banner Tin-and-Felt Tea-Brick Canteen",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.02,
+    0.102,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Sip_MercTeaBrickCanteen",
+   "name": "MC-03 Yuni Rifle-Banner Tin-and-Felt Tea-Brick Canteen",
+   "glb": "pieces/props/Sip_MercTeaBrickCanteen.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Hammered Pewter & Brass Spirits Hip-Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.018,
+    0.1,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Sip_MercSpiritsFlask",
+   "name": "Free-Company Hammered Pewter & Brass Spirits Hip-Flask",
+   "glb": "pieces/props/Sip_MercSpiritsFlask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Stahlborn Brass & Walnut Octagonal Breech-Loading Pistol",
+   "hand": "R",
+   "kind": "pistol",
+   "grip": "trigger",
+   "subset": "Republic Firearms",
+   "support": [
+    0.04,
+    -0.03,
+    0.02,
+    0.04,
+    -0.03,
+    0.02
+   ],
+   "id": "rep_steampunk_pistol",
+   "name": "Stahlborn Brass & Walnut Octagonal Breech-Loading Pistol",
+   "glb": "pieces/props/rep_steampunk_pistol.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Steel-Breech Rifled Musket w/ Brass Tangent Sight",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "subset": "Republic Firearms",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "id": "msh_rep_roketstad_rifled_musket",
+   "name": "Roketstad Steel-Breech Rifled Musket w/ Brass Tangent Sight",
+   "glb": "pieces/props/msh_rep_roketstad_rifled_musket.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Foundry Guild Spontoon-Halberd w/ Triskelion Pierce",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Republic Arms",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.76,
+    1.36
+   ],
+   "id": "msh_rep_foundry_spontoon_halberd",
+   "name": "Republic Foundry Guild Spontoon-Halberd w/ Triskelion Pierce",
+   "glb": "pieces/props/msh_rep_foundry_spontoon_halberd.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Vented Steel Spin-Rocket Launcher Tube w/ Brass Blast Shield",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "subset": "Republic Ordnance",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "id": "rep_roketstad_spin_rocket_tube",
+   "name": "Roketstad Vented Steel Spin-Rocket Launcher Tube w/ Brass Blast Shield",
+   "glb": "pieces/props/rep_roketstad_spin_rocket_tube.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Roketstad Machined Ogive Spin-Stabilized Rocket Round",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Ordnance",
+   "id": "rep_spin_rocket_round",
+   "name": "Roketstad Machined Ogive Spin-Stabilized Rocket Round",
+   "glb": "pieces/props/rep_spin_rocket_round.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Artillerist Brass Quadrant & Slowmatch Linstock Staff",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "subset": "Republic Ordnance",
+   "blade": [
+    0.8,
+    1.05
+   ],
+   "id": "rep_artillerist_linstock_quadrant",
+   "name": "Republic Artillerist Brass Quadrant & Slowmatch Linstock Staff",
+   "glb": "pieces/props/rep_artillerist_linstock_quadrant.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Karst-Tunnel Sapper T-Handle Spiral Petard Rock Auger",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Engineering",
+   "id": "rep_tunnel_sapper_petard_auger",
+   "name": "Karst-Tunnel Sapper T-Handle Spiral Petard Rock Auger",
+   "glb": "pieces/props/rep_tunnel_sapper_petard_auger.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad Gimbaled Brass Lake-Barge Chronometer in Walnut Box",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_urverkstad_marine_chronometer",
+   "name": "Urverkstad Gimbaled Brass Lake-Barge Chronometer in Walnut Box",
+   "glb": "pieces/props/rep_urverkstad_marine_chronometer.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad 3-Draw Brass Refractor Spyglass w/ Footfall Cyan Objective",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_urverkstad_refractor_spyglass",
+   "name": "Urverkstad 3-Draw Brass Refractor Spyglass w/ Footfall Cyan Objective",
+   "glb": "pieces/props/rep_urverkstad_refractor_spyglass.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Mechanics' Guild Brass Vernier Alidade & Spirit-Level Rule",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_guild_theodolite_alidade",
+   "name": "Mechanics' Guild Brass Vernier Alidade & Spirit-Level Rule",
+   "glb": "pieces/props/rep_guild_theodolite_alidade.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Urverkstad Clockmaker's Deadbeat-Escapement Depthing Caliper",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Urverkstad Horology & Optics",
+   "id": "rep_clockmaker_escapement_caliper",
+   "name": "Urverkstad Clockmaker's Deadbeat-Escapement Depthing Caliper",
+   "glb": "pieces/props/rep_clockmaker_escapement_caliper.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Salvaged Cyan-Tinted Ancient Optical Glass Blank",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Footfall Salvagers",
+   "id": "rep_footfall_ancient_lens_blank",
+   "name": "Footfall Salvaged Cyan-Tinted Ancient Optical Glass Blank",
+   "glb": "pieces/props/rep_footfall_ancient_lens_blank.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Brotherhood Rubber-Insulated Copper Busbar Tongs",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Footfall Salvagers",
+   "id": "rep_salvager_insulated_busbar_tongs",
+   "name": "Footfall Brotherhood Rubber-Insulated Copper Busbar Tongs",
+   "glb": "pieces/props/rep_salvager_insulated_busbar_tongs.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Quiet-Copy Walnut Inspection Slate w/ Gold-Trace Wafer & Brass Loupe",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Footfall Salvagers",
+   "id": "rep_salvager_circuit_assay_slate",
+   "name": "Quiet-Copy Walnut Inspection Slate w/ Gold-Trace Wafer & Brass Loupe",
+   "glb": "pieces/props/rep_salvager_circuit_assay_slate.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Republic Blast-Furnace Smelter's Tapping Bar w/ Glowing Slag Tip",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.95,
+    1.38
+   ],
+   "id": "rep_blast_furnace_tapping_bar",
+   "name": "Republic Blast-Furnace Smelter's Tapping Bar w/ Glowing Slag Tip",
+   "glb": "pieces/props/rep_blast_furnace_tapping_bar.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Cascade Wire-Works Hardened Multi-Hole Swage Die Plate",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "id": "rep_wire_draw_swage_plate",
+   "name": "Cascade Wire-Works Hardened Multi-Hole Swage Die Plate",
+   "glb": "pieces/props/rep_wire_draw_swage_plate.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Snou Bruk T-Bar Forged Iron & Brass Pelton Sluice Ratchet Key",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Hydropower",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "id": "rep_hydro_sluice_ratchet_key",
+   "name": "Snou Bruk T-Bar Forged Iron & Brass Pelton Sluice Ratchet Key",
+   "glb": "pieces/props/rep_hydro_sluice_ratchet_key.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Lipp Customs Lydian Touchstone & Nitric-Acid Assay Case",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_lipp_assay_touchstone_case",
+   "name": "Lipp Customs Lydian Touchstone & Nitric-Acid Assay Case",
+   "glb": "pieces/props/rep_lipp_assay_touchstone_case.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Lipp Anti-Smuggling Heavy Brass & Steel Triskelion Die Stamp",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_ting_embargo_lead_seal_stamp",
+   "name": "Lipp Anti-Smuggling Heavy Brass & Steel Triskelion Die Stamp",
+   "glb": "pieces/props/rep_ting_embargo_lead_seal_stamp.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Ting Clearing Bourse Bearer Bond w/ Lead & Red-Wax Triskelion Seals",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Lipp Customs & Ting",
+   "id": "rep_ting_clearing_bearer_bond",
+   "name": "Ting Clearing Bourse Bearer Bond w/ Lead & Red-Wax Triskelion Seals",
+   "glb": "pieces/props/rep_ting_clearing_bearer_bond.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Kors-Slussen Larch-Pole Nauen Barge Boathook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "subset": "Korsvatn & Canal Craft",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.98,
+    1.34
+   ],
+   "id": "rep_nauen_barge_boathook",
+   "name": "Kors-Slussen Larch-Pole Nauen Barge Boathook",
+   "glb": "pieces/props/rep_nauen_barge_boathook.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Korsvatn Octagonal Tallow-Armed Bronze Sounding Lead & Reel",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Korsvatn & Canal Craft",
+   "id": "rep_korsvatn_sounding_lead",
+   "name": "Korsvatn Octagonal Tallow-Armed Bronze Sounding Lead & Reel",
+   "glb": "pieces/props/rep_korsvatn_sounding_lead.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Jernhorn-Alperna Mountaineer Ash Alpenstock & Serrated Ice-Axe",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "subset": "Alpine & Frontier Gear",
+   "support": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.58,
+    0.72
+   ],
+   "id": "rep_alpine_alpenstock_iceaxe",
+   "name": "Jernhorn-Alperna Mountaineer Ash Alpenstock & Serrated Ice-Axe",
+   "glb": "pieces/props/rep_alpine_alpenstock_iceaxe.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Stahlborn Box-Jointed Crucible Tongs Gripping Cast Brass Ingot",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Republic Metallurgy",
+   "id": "rep_stahlborn_brass_ingot_tongs",
+   "name": "Stahlborn Box-Jointed Crucible Tongs Gripping Cast Brass Ingot",
+   "glb": "pieces/props/rep_stahlborn_brass_ingot_tongs.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Alchemists' Brass-Caged Baum\u00e9 Saltpeter-Brine Hydrometer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Ordnance",
+   "id": "rep_salpeter_leach_hydrometer",
+   "name": "Alchemists' Brass-Caged Baum\u00e9 Saltpeter-Brine Hydrometer",
+   "glb": "pieces/props/rep_salpeter_leach_hydrometer.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Carpathian Rozetka-Carved Maple Wing-Gusli Psaltery w/ Brass Strings",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "subset": "Republic Civic & Folk",
+   "id": "rep_slavic_gusli_zither",
+   "name": "Carpathian Rozetka-Carved Maple Wing-Gusli Psaltery w/ Brass Strings",
+   "glb": "pieces/props/rep_slavic_gusli_zither.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "First Citizen's Fluted Steel & Gilt-Brass Triskelion Canton Mace",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "subset": "Republic Civic & Folk",
+   "blade": [
+    0.42,
+    0.71
+   ],
+   "id": "rep_first_citizen_triskelion_mace",
+   "name": "First Citizen's Fluted Steel & Gilt-Brass Triskelion Canton Mace",
+   "glb": "pieces/props/rep_first_citizen_triskelion_mace.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Frikompani Officer Polished Sabre w/ Pierced Brass Triskelion Basket Hilt",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "subset": "Republic Arms",
+   "blade": [
+    0.09,
+    0.88
+   ],
+   "id": "rep_frikompani_officer_sabre",
+   "name": "Frikompani Officer Polished Sabre w/ Pierced Brass Triskelion Basket Hilt",
+   "glb": "pieces/props/rep_frikompani_officer_sabre.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Aged Alpine Gruy\u00e8re Wheel Wedge on Carved Carpathian Pine Board",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.036,
+    0.048
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepAlpineGruyereWheelWedge",
+   "name": "Aged Alpine Gruy\u00e8re Wheel Wedge on Carved Carpathian Pine Board",
+   "glb": "pieces/props/Bite_RepAlpineGruyereWheelWedge.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Golden-Baked Slavic Crimped Frostoat & Spiced Mutton Pirog",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.032,
+    0.048
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepFrostoatMeatPirog",
+   "name": "Golden-Baked Slavic Crimped Frostoat & Spiced Mutton Pirog",
+   "glb": "pieces/props/Bite_RepFrostoatMeatPirog.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Dark Carpathian Rye-Kvass Bread Topped w/ Amber Cloudberry Jam",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.035,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Bite_RepCloudberryRyeKvassBread",
+   "name": "Dark Carpathian Rye-Kvass Bread Topped w/ Amber Cloudberry Jam",
+   "glb": "pieces/props/Bite_RepCloudberryRyeKvassBread.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Footfall Riveted Pewter & Leather Highland Peat-Spirit Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.11,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepFootfallPeatScotchFlask",
+   "name": "Footfall Riveted Pewter & Leather Highland Peat-Spirit Flask",
+   "glb": "pieces/props/Sip_RepFootfallPeatScotchFlask.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Zsolnay Teal-Glazed Glasklar Terrace Canyon-Wine Flagon",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.028,
+    0.12,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepLavauxCanyonWineFlagon",
+   "name": "Zsolnay Teal-Glazed Glasklar Terrace Canyon-Wine Flagon",
+   "glb": "pieces/props/Sip_RepLavauxCanyonWineFlagon.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Filigree Stahlborn Brass Podstakannik Samovar Cup of Amber Ivan-Chai",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.104,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Republic Provisions & Edibles",
+   "id": "Sip_RepIvanchaiBrassSamovarCup",
+   "name": "Filigree Stahlborn Brass Podstakannik Samovar Cup of Amber Ivan-Chai",
+   "glb": "pieces/props/Sip_RepIvanchaiBrassSamovarCup.glb",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "godot_native": true
+  },
+  {
+   "label": "Historian Delver's Saffron-Whipped Belay Rope Coil & Bronze Carabiners",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_belay_rope_coil",
+   "name": "Historian Delver's Saffron-Whipped Belay Rope Coil & Bronze Carabiners",
+   "glb": "pieces/props/dlv_belay_rope_coil.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Non-Sparking Phosphor-Bronze Delver Piton Hammer & 3 Rock Pitons",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_bronze_piton_hammer_set",
+   "name": "Non-Sparking Phosphor-Bronze Delver Piton Hammer & 3 Rock Pitons",
+   "glb": "pieces/props/dlv_bronze_piton_hammer_set.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bronze Figure-Eight Descender Horn & Knotted Abseil Line Hank",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_knotted_abseil_line",
+   "name": "Bronze Figure-Eight Descender Horn & Knotted Abseil Line Hank",
+   "glb": "pieces/props/dlv_knotted_abseil_line.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Compact Ash-Rung & Braided-Cord Shaft Rope-Ladder Bundle",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_folding_rope_ladder_bundle",
+   "name": "Compact Ash-Rung & Braided-Cord Shaft Rope-Ladder Bundle",
+   "glb": "pieces/props/dlv_folding_rope_ladder_bundle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Parabolic Burnished-Brass Acetylene Delve Lamp & Dripper Tank",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_brass_carbide_brow_lamp",
+   "name": "Parabolic Burnished-Brass Acetylene Delve Lamp & Dripper Tank",
+   "glb": "pieces/props/dlv_brass_carbide_brow_lamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Saffron Leather Waymark Kit (Red-Ochre, White-Chalk & Charcoal Crayons)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ochre_chalk_waymark_kit",
+   "name": "Saffron Leather Waymark Kit (Red-Ochre, White-Chalk & Charcoal Crayons)",
+   "glb": "pieces/props/dlv_ochre_chalk_waymark_kit.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Graduated Brass-and-Ash Ruin-Floor Trap & Void Sounding Probe",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "blade": [
+    0.48,
+    0.77
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ruin_floor_sounding_probe",
+   "name": "Graduated Brass-and-Ash Ruin-Floor Trap & Void Sounding Probe",
+   "glb": "pieces/props/dlv_ruin_floor_sounding_probe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tungang-Code Shuttered Brass & Lead Shaft-Signaling Lantern",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_tungang_code_shutter_lamp",
+   "name": "Tungang-Code Shuttered Brass & Lead Shaft-Signaling Lantern",
+   "glb": "pieces/props/dlv_tungang_code_shutter_lamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Titanium-and-Brass Hex-Socket Bulkhead Override T-Crank",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ancient_override_crank_key",
+   "name": "Salvaged Titanium-and-Brass Hex-Socket Bulkhead Override T-Crank",
+   "glb": "pieces/props/dlv_ancient_override_crank_key.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tarred-Canvas & Cast-Lead Wreck-Diver Weight Belt w/ Brass Quick-Release",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_diver_lead_sole_weight_belt",
+   "name": "Tarred-Canvas & Cast-Lead Wreck-Diver Weight Belt w/ Brass Quick-Release",
+   "glb": "pieces/props/dlv_diver_lead_sole_weight_belt.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-1 Pre-Cataclysm Hexagonal Voltaic Energy Cell (Glowing Cyan Charge)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc1_voltaic_energy_cell",
+   "name": "RC-1 Pre-Cataclysm Hexagonal Voltaic Energy Cell (Glowing Cyan Charge)",
+   "glb": "pieces/props/rel_rc1_voltaic_energy_cell.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-2 Etched Glass-Ceramic Ancient Data Slate (AUX-7 & Cyan Micro-Circuits)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc2_etched_data_slate",
+   "name": "RC-2 Etched Glass-Ceramic Ancient Data Slate (AUX-7 & Cyan Micro-Circuits)",
+   "glb": "pieces/props/rel_rc2_etched_data_slate.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-3 Salvaged Ancient Luminary Strip Shard (Warm-Cyan Glow)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc3_flickering_cyan_strip_shard",
+   "name": "RC-3 Salvaged Ancient Luminary Strip Shard (Warm-Cyan Glow)",
+   "glb": "pieces/props/rel_rc3_flickering_cyan_strip_shard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-4 Riveted Ancient Chassis Spec Plate (SEC-04 Stencil & Saffron Seal)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc4_ancient_chassis_spec_plate",
+   "name": "RC-4 Riveted Ancient Chassis Spec Plate (SEC-04 Stencil & Saffron Seal)",
+   "glb": "pieces/props/rel_rc4_ancient_chassis_spec_plate.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-5 Brass-Caged Frosted Cryo-Biogel Ampoule Cradle (Emerald-Cyan Glow)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc5_cryo_biogel_ampoule_cradle",
+   "name": "RC-5 Brass-Caged Frosted Cryo-Biogel Ampoule Cradle (Emerald-Cyan Glow)",
+   "glb": "pieces/props/rel_rc5_cryo_biogel_ampoule_cradle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-6 Tainted Subcore Resonator in Lead-Wire Quarantine Cage (Violet-Magenta Fissures)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc6_tainted_subcore_resonator",
+   "name": "RC-6 Tainted Subcore Resonator in Lead-Wire Quarantine Cage (Violet-Magenta Fissures)",
+   "glb": "pieces/props/rel_rc6_tainted_subcore_resonator.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Pre-Cataclysm Harmonic-Drive Servo Actuator & Ball-Screw",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_salvaged_servo_actuator",
+   "name": "Salvaged Pre-Cataclysm Harmonic-Drive Servo Actuator & Ball-Screw",
+   "glb": "pieces/props/rel_salvaged_servo_actuator.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Procrastinator Vault Nested Copper-and-Quartz Stasis Chrono-Coil",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_procrastinator_chrono_coil",
+   "name": "Procrastinator Vault Nested Copper-and-Quartz Stasis Chrono-Coil",
+   "glb": "pieces/props/rel_procrastinator_chrono_coil.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Order of Historians Saffron Keepwell Satchel w/ Sheet-Lead Collar & Brass Clasps",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_saffron_keepwell_satchel",
+   "name": "Order of Historians Saffron Keepwell Satchel w/ Sheet-Lead Collar & Brass Clasps",
+   "glb": "pieces/props/hist_saffron_keepwell_satchel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Order of Historians Saffron-Lacquered Containment Register Board (Seen/Said/Inferred Studs)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_scp_containment_register_board",
+   "name": "Order of Historians Saffron-Lacquered Containment Register Board (Seen/Said/Inferred Studs)",
+   "glb": "pieces/props/hist_scp_containment_register_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Turned Brass-and-Lead Quarantine Seal Stamp w/ Saffron Wrist-Cord",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_saffron_lead_seal_stamp",
+   "name": "Turned Brass-and-Lead Quarantine Seal Stamp w/ Saffron Wrist-Cord",
+   "glb": "pieces/props/hist_saffron_lead_seal_stamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Thick Cast-Lead & Brass-Hasped RC-6 Containment Casket w/ Saffron Band",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_lead_lined_rc6_casket",
+   "name": "Thick Cast-Lead & Brass-Hasped RC-6 Containment Casket w/ Saffron Band",
+   "glb": "pieces/props/hist_lead_lined_rc6_casket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Waxed-Paper Delver's Pressed Pemmican & Honey-Oat Hardtack Bar",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.044
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "Bite_DelverHardtackPemmicanBar",
+   "name": "Waxed-Paper Delver's Pressed Pemmican & Honey-Oat Hardtack Bar",
+   "glb": "pieces/props/Bite_DelverHardtackPemmicanBar.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Saffron-Lacquered & Brass-Banded Double-Walled Expedition Thermos Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.118,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "Sip_HistorianSaffronThermosFlask",
+   "name": "Saffron-Lacquered & Brass-Banded Double-Walled Expedition Thermos Flask",
+   "glb": "pieces/props/Sip_HistorianSaffronThermosFlask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Xanadu Gilt-Bronze & Crimson-Lacquer Broken-Wheel Pilgrim Token",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_xanadu_broken_wheel",
+   "name": "Xanadu Gilt-Bronze & Crimson-Lacquer Broken-Wheel Pilgrim Token",
+   "glb": "pieces/props/pil_token_xanadu_broken_wheel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Jimjam Burnished-Brass & Alabaster Double-Dark Eclipse Ring Badge",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_jimjam_double_dark_ecliptic",
+   "name": "Jimjam Burnished-Brass & Alabaster Double-Dark Eclipse Ring Badge",
+   "glb": "pieces/props/pil_token_jimjam_double_dark_ecliptic.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Voth Flaked-Obsidian & Gilt-Bronze Solar Ancestor Urn Medallion",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "voth",
+   "culture_label": "Voth",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_voth_ash_sun_medallion",
+   "name": "Voth Flaked-Obsidian & Gilt-Bronze Solar Ancestor Urn Medallion",
+   "glb": "pieces/props/pil_token_voth_ash_sun_medallion.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dalab Blown Emerald-Glass & Bronze Solar-Eye Reformation Ampoule Token",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "dalab",
+   "culture_label": "Dalab",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_dalab_solar_eye_ampoule",
+   "name": "Dalab Blown Emerald-Glass & Bronze Solar-Eye Reformation Ampoule Token",
+   "glb": "pieces/props/pil_token_dalab_solar_eye_ampoule.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Order of Historians Saffron-Corded Twin Bronze Singing-Gjar Pipe Badge",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_order_singing_gjar_pipe",
+   "name": "Order of Historians Saffron-Corded Twin Bronze Singing-Gjar Pipe Badge",
+   "glb": "pieces/props/pil_token_order_singing_gjar_pipe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Coyote Gods-Road Turquoise-Inlaid Cast-Bronze Trickster Paw Token",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "coyote",
+   "culture_label": "Coyote Road-Runners",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_coyote_gods_road_paw",
+   "name": "Coyote Gods-Road Turquoise-Inlaid Cast-Bronze Trickster Paw Token",
+   "glb": "pieces/props/pil_token_coyote_gods_road_paw.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Iziz Provisional Civic Lararium Orange-Enamel & Bronze Orb Tessera",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "iziz",
+   "culture_label": "Iziz (Provisional Civic Cult)",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_iziz_civic_orb_tessera",
+   "name": "Iziz Provisional Civic Lararium Orange-Enamel & Bronze Orb Tessera",
+   "glb": "pieces/props/pil_token_iziz_civic_orb_tessera.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Yuni Provisional Hammered-Copper & Cobalt-Glass Deep-Aquifer Amulet",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "yuni",
+   "culture_label": "Yuni (Provisional Deep Aquifer)",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_yuni_aquifer_well_drop",
+   "name": "Yuni Provisional Hammered-Copper & Cobalt-Glass Deep-Aquifer Amulet",
+   "glb": "pieces/props/pil_token_yuni_aquifer_well_drop.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Beast-Rider Provisional Hyper-Mahogany & Fossil-Ivory Deep-Root Fang Totem",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "beast-rider",
+   "culture_label": "Beast Riders (Provisional Deep-Root Shrine)",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_beastrider_deeproot_fang",
+   "name": "Beast-Rider Provisional Hyper-Mahogany & Fossil-Ivory Deep-Root Fang Totem",
+   "glb": "pieces/props/pil_token_beastrider_deeproot_fang.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hykkousoi Provisional Giant-Tridacna Nacre & Bronze Amphitriton Scallop",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi League (Provisional Amphitriton Truce)",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_token_hykkousoi_amphitriton_nacre",
+   "name": "Hykkousoi Provisional Giant-Tridacna Nacre & Bronze Amphitriton Scallop",
+   "glb": "pieces/props/pil_token_hykkousoi_amphitriton_nacre.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hinged Boxwood & Ivory Pilgrim Safe-Conduct Passport Diptych (5 Shrine Stamps)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Pan-Continental Pilgrimage",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_passport_stamp_tablet",
+   "name": "Hinged Boxwood & Ivory Pilgrim Safe-Conduct Passport Diptych (5 Shrine Stamps)",
+   "glb": "pieces/props/pil_passport_stamp_tablet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ceremonial Ivory-and-Gold Silk Khata Offering Scarf",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu & Highrift Pilgrimage",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_khata_silk_prayer_scarf",
+   "name": "Ceremonial Ivory-and-Gold Silk Khata Offering Scarf",
+   "glb": "pieces/props/pil_khata_silk_prayer_scarf.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tied Bundle of Saffron, Indigo, Crimson & White Silk Prayer Scarves",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu Pilgrim Circuit",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_prayer_scarf_bundle",
+   "name": "Tied Bundle of Saffron, Indigo, Crimson & White Silk Prayer Scarves",
+   "glb": "pieces/props/pil_prayer_scarf_bundle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hammered Gilt-Copper Chalice Butter Votive Lamp",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "xanadu",
+   "culture_label": "Pan-Shrine Votive",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_butter_votive_lamp",
+   "name": "Hammered Gilt-Copper Chalice Butter Votive Lamp",
+   "glb": "pieces/props/pil_butter_votive_lamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Lidded Woven Bamboo-and-Reed Pilgrim Offering Basket with Lotus & Fruit",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "xanadu",
+   "culture_label": "Pan-Shrine Pilgrimage",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_woven_offering_basket",
+   "name": "Lidded Woven Bamboo-and-Reed Pilgrim Offering Basket with Lotus & Fruit",
+   "glb": "pieces/props/pil_woven_offering_basket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Saffron Marigold & Pink Lotus Temple Garland",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam & Xanadu Shrine Offering",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_marigold_lotus_garland",
+   "name": "Saffron Marigold & Pink Lotus Temple Garland",
+   "glb": "pieces/props/pil_marigold_lotus_garland.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson-and-Gilt Double-Bulb Lacquered Pilgrim Calabash Gourd",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "xanadu",
+   "culture_label": "Xanadu / Jimjam / Order Pilgrimage",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_lacquered_pilgrim_gourd",
+   "name": "Crimson-and-Gilt Double-Bulb Lacquered Pilgrim Calabash Gourd",
+   "glb": "pieces/props/pil_lacquered_pilgrim_gourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bronze-Strapped Iridescent Nacre Ring-Sea Amphitriton Pilgrim Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "hykkousoi",
+   "culture_label": "League of Ys / Ring Sea",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_nacre_amphitriton_flask",
+   "name": "Bronze-Strapped Iridescent Nacre Ring-Sea Amphitriton Pilgrim Flask",
+   "glb": "pieces/props/pil_nacre_amphitriton_flask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Carved Ibex-Horn & Turquoise Sky-Pilgrim Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Skywatch & High-Pass Pilgrims",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_carved_horn_sky_flask",
+   "name": "Carved Ibex-Horn & Turquoise Sky-Pilgrim Flask",
+   "glb": "pieces/props/pil_carved_horn_sky_flask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Brass-Ferruled Cedar Shrine-Warden Pilgrim-Cohort Tally Baton",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "blade": [
+    0.58,
+    0.81
+   ],
+   "people": "eternian",
+   "culture_label": "Eternian & Shrine Cohort Wardens",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_cohort_warden_tally_baton",
+   "name": "Brass-Ferruled Cedar Shrine-Warden Pilgrim-Cohort Tally Baton",
+   "glb": "pieces/props/pil_cohort_warden_tally_baton.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Oiled Crimson-Leather Diplomatic Satchel with Stamped Lead Bull",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "iziz",
+   "culture_label": "Tier-A Diplomatic Courier",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_lead_stamped_pouch",
+   "name": "Oiled Crimson-Leather Diplomatic Satchel with Stamped Lead Bull",
+   "glb": "pieces/props/dip_lead_stamped_pouch.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Gilt-Tooled Leather & Paktong Envoy Lettere-di-Credenza Tube",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "voth",
+   "culture_label": "Legation Chancery",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_envoy_credentials_case",
+   "name": "Gilt-Tooled Leather & Paktong Envoy Lettere-di-Credenza Tube",
+   "glb": "pieces/props/dip_envoy_credentials_case.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Mother-of-Pearl & Lapis Pietra-Dura Diplomatic Gift Casket",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "yuni",
+   "culture_label": "Court Tribute & Embassy Gift",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_inlaid_gift_casket",
+   "name": "Mother-of-Pearl & Lapis Pietra-Dura Diplomatic Gift Casket",
+   "glb": "pieces/props/dip_inlaid_gift_casket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rolled Crimson-and-Gold Imperial Silk Brocade Bolt with Jade Clasp",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Imperial Tribute Silk",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_imperial_brocade_bolt",
+   "name": "Rolled Crimson-and-Gold Imperial Silk Brocade Bolt with Jade Clasp",
+   "glb": "pieces/props/dip_imperial_brocade_bolt.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Vermilion Chancery Sealing-Wax Stick & Heavy Bronze Signet Matrix",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "amber_seal",
+   "culture_label": "Chancery & Treaty Notary",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_chancery_wax_stick_and_matrix",
+   "name": "Vermilion Chancery Sealing-Wax Stick & Heavy Bronze Signet Matrix",
+   "glb": "pieces/props/dip_chancery_wax_stick_and_matrix.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Open Cedar-and-Parchment Witnessed Treaty Diptych with Wax & Amber Seals",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order-Witnessed / Amber-Seal Treaty",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_witnessed_treaty_diptych",
+   "name": "Open Cedar-and-Parchment Witnessed Treaty Diptych with Wax & Amber Seals",
+   "glb": "pieces/props/dip_witnessed_treaty_diptych.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Silvered-Brass Legation Herald Fanfare Trumpet & Brocade Banneret",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "iziz",
+   "culture_label": "Embassy Herald",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_herald_tabard_trumpet",
+   "name": "Silvered-Brass Legation Herald Fanfare Trumpet & Brocade Banneret",
+   "glb": "pieces/props/dip_herald_tabard_trumpet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Brass-Finial Envoy Truce Lance with Split Saffron-and-White Protecting-Power Pennant",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.34,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "blade": [
+    1.18,
+    1.36
+   ],
+   "people": "historians",
+   "culture_label": "Tier-C Caretaker & Truce Envoy",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_protecting_power_pennant",
+   "name": "Brass-Finial Envoy Truce Lance with Split Saffron-and-White Protecting-Power Pennant",
+   "glb": "pieces/props/dip_protecting_power_pennant.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Velvet-Lined Bronze Dish with Royal Hostage-Ward Signet Ring & Ivory Tally",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "voth",
+   "culture_label": "Royal Ward & Treaty Collateral",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "dip_hostage_ward_signet_ring",
+   "name": "Velvet-Lined Bronze Dish with Royal Hostage-Ward Signet Ring & Ivory Tally",
+   "glb": "pieces/props/dip_hostage_ward_signet_ring.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Pilgrim Wooden Phob Bowl with Roasted-Barley Tsampa & Butter Balls",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.014,
+    0.04,
+    0.026
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "xanadu",
+   "culture_label": "Xanadu & Highrift Pilgrim Ration",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "Bite_PilgrimBarleyTsampaBall",
+   "name": "Pilgrim Wooden Phob Bowl with Roasted-Barley Tsampa & Butter Balls",
+   "glb": "pieces/props/Bite_PilgrimBarleyTsampaBall.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Lotus-Leaf Tray of Saffron-Pistachio Temple Prasad Sweets",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.014,
+    0.032,
+    0.028
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Shrine & Festival Offering",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "Bite_PilgrimSaffronPrasadSweet",
+   "name": "Lotus-Leaf Tray of Saffron-Pistachio Temple Prasad Sweets",
+   "glb": "pieces/props/Bite_PilgrimSaffronPrasadSweet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Banana-Leaf Wrapped Black-Sesame & Jaggery Double-Dark Fasting Cake",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam Double-Dark Vigil",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "Bite_JimjamDoubleDarkFastingCake",
+   "name": "Banana-Leaf Wrapped Black-Sesame & Jaggery Double-Dark Fasting Cake",
+   "glb": "pieces/props/Bite_JimjamDoubleDarkFastingCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Carved Alabaster Alph-Ghat Libation Cup of Spiced Honey-Milk",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.018,
+    0.072,
+    0.044
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "xanadu",
+   "culture_label": "Qiblai Alph-Ghat Libation",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "Sip_AlphGhatHoneyMilkCup",
+   "name": "Carved Alabaster Alph-Ghat Libation Cup of Spiced Honey-Milk",
+   "glb": "pieces/props/Sip_AlphGhatHoneyMilkCup.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Stamped Ring-Shaped Truce-Festival Sesame Flatbread",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.01,
+    0.095,
+    0.072
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Skywatch Moot & Truce Festival",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "Bite_FestivalSesameFlatbread",
+   "name": "Stamped Ring-Shaped Truce-Festival Sesame Flatbread",
+   "glb": "pieces/props/Bite_FestivalSesameFlatbread.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Brazen Legionary Cornu Signal Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_legion_cornu_horn",
+   "name": "Brazen Legionary Cornu Signal Horn",
+   "glb": "pieces/props/war_legion_cornu_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson & Gilt-Phalerae Cohort Vexillum Standard",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_cohort_vexillum_standard",
+   "name": "Crimson & Gilt-Phalerae Cohort Vexillum Standard",
+   "glb": "pieces/props/war_cohort_vexillum_standard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Pioneer Sapper's Heavy Fascine & Stake Billhook",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.13,
+    0.49
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Sapper & Siege Tools",
+   "id": "war_sapper_fascine_billhook",
+   "name": "Pioneer Sapper's Heavy Fascine & Stake Billhook",
+   "glb": "pieces/props/war_sapper_fascine_billhook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Camp Chirurgeon's Brass-Bow Bone Saw & Cautery Roll",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Field Triage & Medical",
+   "id": "war_chirurgeon_bone_saw_kit",
+   "name": "Camp Chirurgeon's Brass-Bow Bone Saw & Cautery Roll",
+   "glb": "pieces/props/war_chirurgeon_bone_saw_kit.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Curved Mehter K\u00f6s Kettle-Drum Beater",
+   "hand": "R",
+   "kind": "blunt",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "War-Camp Command & Signals",
+   "id": "war_mehter_kettle_drumstick",
+   "name": "Curved Mehter K\u00f6s Kettle-Drum Beater",
+   "glb": "pieces/props/war_mehter_kettle_drumstick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Artillerist's Copper Powder-Charging Ladle & Bore Sponge",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.5,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Sapper & Siege Tools",
+   "id": "war_artillery_powder_ladle",
+   "name": "Artillerist's Copper Powder-Charging Ladle & Bore Sponge",
+   "glb": "pieces/props/war_artillery_powder_ladle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Twice-Baked Legionary Bucellatum Hardtack & Cured Cheese",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.036
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Campaign Rations",
+   "id": "Bite_LegionBucellatumHardtack",
+   "name": "Twice-Baked Legionary Bucellatum Hardtack & Cured Cheese",
+   "glb": "pieces/props/Bite_LegionBucellatumHardtack.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bronze-Hooped Soldier's Posca Sour-Wine Canteen",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.116,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "War Camps & Free Companies",
+   "subset": "Campaign Rations",
+   "id": "Sip_LegionPoscaVinegarCanteen",
+   "name": "Bronze-Hooped Soldier's Posca Sour-Wine Canteen",
+   "glb": "pieces/props/Sip_LegionPoscaVinegarCanteen.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Gilded Four-Pole Reliquary Procession Palanquin & Censers (Carryable Litter)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "xanadu",
+   "culture_label": "Pan-Shrine Procession",
+   "subset": "Pilgrimage & Diplomacy",
+   "id": "pil_reliquary_procession_litter",
+   "name": "Gilded Four-Pole Reliquary Procession Palanquin & Censers (Carryable Litter)",
+   "glb": "pieces/props/pil_reliquary_procession_litter.glb",
+   "godot_native": true
   }
  ]
 }

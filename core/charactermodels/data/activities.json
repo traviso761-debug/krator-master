@@ -73,7 +73,75 @@
    "clips": [
     "walk",
     "ual_talk"
-   ]
+   ],
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_xanadu_broken_wheel"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_jimjam_double_dark_ecliptic"
+     }
+    },
+    "voth": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "chichani": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_dalab_solar_eye_ampoule"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "Sip_HistorianSaffronThermosFlask",
+      "L": "pil_token_order_singing_gjar_pipe"
+     }
+    },
+    "coyote_men": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_coyote_gods_road_paw"
+     }
+    },
+    "izani": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_iziz_civic_orb_tessera"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_yuni_aquifer_well_drop"
+     }
+    },
+    "beast_riders": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_beastrider_deeproot_fang"
+     }
+    },
+    "hykkousoi": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_hykkousoi_amphitriton_nacre"
+     }
+    }
+   }
   },
   "DEPART": {
    "alias": "MOVE"
@@ -409,6 +477,36 @@
      "prop": {
       "R": "Bite_SailorSaltedSeaLionHardtack"
      }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Bite_ScreamerRoastMillipede",
+      "L": "Bite_ScreamerShadeManiocCake"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "Bite_BanditStolenHardtackJerky",
+      "L": "Bite_BanditRansomSaltCone"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Bite_MercHardtackSaltPork",
+      "L": "Bite_LegionBucellatumHardtack"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepAlpineGruyereWheelWedge"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepCloudberryRyeKvassBread"
+     }
     }
    }
   },
@@ -642,6 +740,33 @@
      ],
      "prop": {
       "R": "Sip_PirateStonewareGrogJug"
+     }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Sip_ScreamerKavaWarBeerGourd"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "qirba_waterskin"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Sip_MercTeaBrickCanteen",
+      "L": "Sip_MercSpiritsFlask"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Sip_RepIvanchaiBrassSamovarCup",
+      "L": "Sip_RepLavauxCanyonWineFlagon"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Sip_RepFootfallPeatScotchFlask"
      }
     }
    }
@@ -3971,7 +4096,14 @@
    "prop": {
     "R": "strongbow_porter_yoke"
    },
-   "about": "a porter under a shoulder pole, loads slung at both ends"
+   "about": "a porter under a shoulder pole, loads slung at both ends",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_reliquary_procession_litter"
+     }
+    }
+   }
   },
   "BURY": {
    "clips": [

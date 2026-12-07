@@ -139,6 +139,31 @@ func _run() -> void:
 	ok("Walker traverses Quetzal High Council Chamber without fall-through",
 		float(res_cc["min_y"]) > float(cc["y"]) - 0.5 and int(res_cc["floored"]) >= 10)
 
+	# Walk inside Ghostwood Hold Level-1 Interior Concourse Hall (proving large platform interiors are solid walkable halls, never hollow!)
+	var gw_p: Dictionary = layout.plat_by_name["Ghostwood Hold"]
+	var gw_lv1: Dictionary = (gw_p["levels"] as Array)[1]
+	var gw_y1: float = float(gw_lv1["y"])
+	var gw_r_conc: float = float(gw_lv1["Rin"]) - 2.6
+	var gw_xz: Vector2 = MavsRefugeLayout.plat_xz(gw_p, gw_r_conc, 0.35)
+	var res_gw_hall: Dictionary = await _walk_sweep(w, Vector3(gw_xz.x, gw_y1 + 1.15, gw_xz.y), Vector3(-sin(0.35) * 3.2, 0.0, cos(0.35) * 3.2), 14)
+	ok("Large platform Interior Concourse Halls & Radial Spoke Corridors built & walkable without hollow fall-through",
+		int(arch.stats.get("interior_halls", 0)) >= 40
+		and float(res_gw_hall["min_y"]) > gw_y1 - 0.5
+		and int(res_gw_hall["floored"]) >= 9,
+		"halls=%d min_y=%.2f lv1=%.2f" % [int(arch.stats.get("interior_halls", 0)), float(res_gw_hall["min_y"]), gw_y1])
+
+	# Verify Hyperjungle Understory Enrichment (grass, decaying logs, low-lying plants & forest rocks)
+	var tt_stats: Dictionary = (mr.get("terrain_trees") as MavsRefugeTerrainTrees).stats
+	ok("Hyperjungle understory enriched with grass sward, decaying logs, low-lying plants & mossy forest rocks",
+		int(tt_stats.get("decaying_logs", 0)) >= 80
+		and int(tt_stats.get("forest_rocks", 0)) >= 200
+		and int(tt_stats.get("low_plants", 0)) >= 1800
+		and int(tt_stats.get("grass_clumps", 0)) >= 20000,
+		"logs=%d rocks=%d low_plants=%d grass=%d" % [
+			int(tt_stats.get("decaying_logs", 0)), int(tt_stats.get("forest_rocks", 0)),
+			int(tt_stats.get("low_plants", 0)), int(tt_stats.get("grass_clumps", 0)),
+		])
+
 	# Fallen Log-Bridge walk check
 	var lb: Dictionary = layout.log_bridge
 	var lb_n2: Vector2 = lb["north"] as Vector2
@@ -194,6 +219,27 @@ func _run() -> void:
 	ok("Night (22:30) disables froxel silhouette fog & maintains readable ring-shine illumination",
 		env_mr != null and shine_mr != null and (not env_mr.volumetric_fog_enabled)
 		and shine_mr.light_energy >= 0.45 and env_mr.fog_light_energy <= 0.12)
+
+	# Verify warm room-occupancy + sleeping window light toggle (19:45 awake vs 23:15 sleeping vs 02:30 deep sleep)
+	sky.set("hour", 19.75)
+	mr.call("_sync_sky_and_eclipse")
+	var mr_sim_occ: MavsRefugeSimLayer = mr.get("sim_layer")
+	var lit_eve: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_eve: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	sky.set("hour", 23.15)
+	mr.call("_sync_sky_and_eclipse")
+	var lit_23: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_23: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	sky.set("hour", 2.5)
+	mr.call("_sync_sky_and_eclipse")
+	var lit_02: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_02: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	ok("Warm occupancy + sleeping window lights toggle ON when rooms are occupied/awake (19:45) and OFF as citizens sleep (23:09 -> 02:30)",
+		int(arch.stats.get("occupancy_windows", 0)) >= 400
+		and lit_eve > dark_eve
+		and dark_23 > lit_23 and lit_23 > 15
+		and dark_02 > lit_02 * 2,
+		"19:45=%d/%d 23:09=%d/%d 02:30=%d/%d" % [lit_eve, dark_eve, lit_23, dark_23, lit_02, dark_02])
 	sky.set("hour", 16.4)
 	mr.call("_sync_sky_and_eclipse")
 	ok("Decal3D stains & uncovered RainRippleSheet pads placed across precincts",
@@ -212,8 +258,38 @@ func _run() -> void:
 		str(mf_counts))
 
 	var ncamp: MavsRefugeNomadCamp = mr.get("nomad_camp")
-	ok("Nomadic Clan-Moot Campground built with 5 caravan slots & populated minimap",
-		ncamp != null and ncamp.slots.size() == 5 and (mr.get("host_ui") as KratorHostUI).pois.size() >= 15)
+	var hui_mr: KratorHostUI = mr.get("host_ui")
+	var flyer_slots: int = 0
+	var rooted_slots: int = 0
+	var inter_hub_slots: int = 0
+	if ncamp != null:
+		for sl_d: Dictionary in ncamp.slots:
+			if str(sl_d.get("berth_kind", "")) == "canopy_flyer":
+				flyer_slots += 1
+			var prof_d: Dictionary = sl_d.get("band", {}) as Dictionary
+			if str(prof_d.get("archetype", "")) == "rooted":
+				rooted_slots += 1
+			elif str(prof_d.get("archetype", "")) == "inter_hub":
+				inter_hub_slots += 1
+	ok("Reconciled 20-berth Nomad System (6 Moot + 4 Clan Grounds + 10 Canopy Accessory-Platform Flyer Camps, rooted + inter-hub mix)",
+		ncamp != null and ncamp.slots.size() == 20
+		and flyer_slots == 10 and rooted_slots >= 6 and inter_hub_slots >= 6
+		and hui_mr != null and hui_mr.pois.size() >= 16,
+		"slots=%d flyer=%d rooted=%d inter_hub=%d" % [
+			ncamp.slots.size() if ncamp != null else 0, flyer_slots, rooted_slots, inter_hub_slots
+		])
+
+	# Verify standardized UI top header bar + Shortcuts ▾ dropdown menu + working shortcut trigger!
+	var map_was_open: bool = hui_mr.minimap_open
+	var trig_ok: bool = hui_mr.trigger_shortcut_by_id("toggle_map")
+	var map_toggled_ok: bool = (hui_mr.minimap_open != map_was_open)
+	hui_mr.trigger_shortcut_by_id("toggle_map")
+	ok("Standardized HostUI header visible with working Shortcuts ▾ dropdown menu & triggers",
+		hui_mr.btn_gallery != null and hui_mr.btn_gallery.is_visible_in_tree()
+		and hui_mr.btn_shortcuts != null and hui_mr.btn_shortcuts.is_visible_in_tree()
+		and hui_mr.btn_shortcuts.get_popup().item_count >= 12
+		and trig_ok and map_toggled_ok,
+		"popup_items=%d" % (hui_mr.btn_shortcuts.get_popup().item_count if hui_mr.btn_shortcuts != null else 0))
 
 	# 8. Coterie Village, Canoe Traffic, 20% Assimilated Izani, Sim Audit Conservation, 1x Pace & Nomad Moot Lift!
 	var c_vil: Node3D = mr.get("coterie_village")
@@ -247,22 +323,47 @@ func _run() -> void:
 	for _ci_step: int in range(30):
 		if c_vil != null:
 			c_vil.call("step_village", 0.5, Vector3(-875.0, 16.0, -55.0), 0.4, false)
+	if ncamp != null:
+		ncamp.step_camp_sim(60.0)
 	sim.step_minutes(180.0)
 	pmode.step_politics(sim.clock_min)
+	# Test War-Muster (`>= 18` Pinnacle Rock bands, accommodating all 20 ground & canopy flyer bands!)
+	ncamp.set_war_muster(true)
+	sim.step_minutes(15.0)
+	var muster_pitched: int = int(ncamp.stats.get("bands_pitched", 0))
+	var muster_flyers: int = int(ncamp.stats.get("flyer_bands_pitched", 0))
+	var nomad_embodied: int = sim.nomad_members.size()
+	var sel_nomad: Dictionary = sim.build_nomad_selection_data(0)
+	ncamp.set_war_muster(false)
 	var lrep: Dictionary = sim.get_ledger_report()
-	ok("Sim Audit 180-min replay: 0.0000 ledger residual (with in-transit cargo), 2-food meals, beast feed, spoilage & wear",
+	ok("Sim Audit 180-min replay + 20-Band War-Muster (>=18 Pinnacle Rock): 80 embodied nomads, 10 flyer bands, 0.0000 ledger residual & 0 off-bed sleepers",
 		float(lrep.get("max_residual", 99.0)) < 0.001
+		and nomad_embodied == 80
+		and muster_pitched >= 18 and muster_pitched == 20
+		and muster_flyers == 10
+		and (sel_nomad.get("need_bars", []) as Array).size() == 7
 		and int(sim.metrics.get("two_food_meals", 0)) > 0
 		and float(sim.metrics.get("beast_feed_kg", 0.0)) > 0.0
 		and float(sim.metrics.get("spoiled_kg", 0.0)) > 0.0
 		and float(sim.metrics.get("wear_kg", 0.0)) > 0.0
 		and int(sim.off_bed_sleepers()) == 0,
-		"res=%.6f two_food=%d spoil=%.2f wear=%.2f" % [
+		"res=%.6f nomads=%d muster=%d flyers=%d two_food=%d" % [
 			float(lrep.get("max_residual", 99.0)),
+			nomad_embodied,
+			muster_pitched,
+			muster_flyers,
 			int(sim.metrics.get("two_food_meals", 0)),
-			float(sim.metrics.get("spoiled_kg", 0.0)),
-			float(sim.metrics.get("wear_kg", 0.0)),
 		])
+
+	# F9 KGameMode Party/Mount double-toggle state digest invariance!
+	var gmode_mr: KGameMode = mr.get("game_mode")
+	var KGameModeMr := preload("res://krator/game_mode.gd")
+	var d0_mr: int = KGameModeMr.digest(mr.call("game_state") as Dictionary)
+	gmode_mr.set_game(true)
+	gmode_mr.set_game(false)
+	var d1_mr: int = KGameModeMr.digest(mr.call("game_state") as Dictionary)
+	ok("F9 KGameMode Party/Mount toggle preserves deterministic game_state digest",
+		d0_mr != 0 and d0_mr == d1_mr, "d0=%d" % d0_mr)
 
 	var crime_cfg: Dictionary = pmode.crime.get("cfg") if (pmode != null and pmode.crime != null) else {}
 	var crime_reach: float = float((crime_cfg.get("arrest", {}) as Dictionary).get("reach", -1.0))
@@ -318,6 +419,64 @@ func _run() -> void:
 	ok("Camera LMB-drag rotates yaw/pitch & scroll-wheel dollies camera in 3D",
 		absf(float(mr.get("yaw")) - yaw0) > 0.05 and cam_mr.global_position.distance_to(pos0) > 1.0,
 		"dyaw=%.3f dpos=%.2f" % [absf(float(mr.get("yaw")) - yaw0), cam_mr.global_position.distance_to(pos0)])
+
+	# 9. Lift Roofs & Live Cables, Ethnic KSimNames (Riders + Izani + Yuni), Staged Flyer Camp Lifecycle & Playable Flying Mounts!
+	var mr_lifts_ok: bool = true
+	for lr_m: Dictionary in arch.lifts_runtime:
+		var cg_m: Node3D = lr_m.get("cage") as Node3D
+		if cg_m == null or cg_m.get_node_or_null("CageRoofCanopy") == null or (lr_m.get("hoist_cables", []) as Array).size() != 2 or lr_m.get("cw_cable") == null:
+			mr_lifts_ok = false
+	ok("All 4 Mav's Refuge trunk/moot lifts have shingled roofs, counterweight guide-rails & live hoist cables", mr_lifts_ok)
+
+	var mr_riders_nm: int = 0
+	var mr_izani_nm: int = 0
+	var mr_yuni_nm: int = 0
+	for cm_d: Dictionary in sim.citizens:
+		var nc_m: String = str(cm_d.get("name_culture", ""))
+		if nc_m == "riders":
+			mr_riders_nm += 1
+		elif nc_m == "izani":
+			mr_izani_nm += 1
+		elif nc_m == "yuni":
+			mr_yuni_nm += 1
+	var mr_first_g: String = str((sim.citizens[0] as Dictionary).get("given_name", ""))
+	ok("Canonical KSimNames ethnic naming across all 4,400 citizens (riders + 880 assimilated izani + yuni geomancers)",
+		mr_riders_nm >= 3400 and mr_izani_nm == 880 and mr_yuni_nm >= 50 and (mr_riders_nm + mr_izani_nm + mr_yuni_nm) == 4400 and not sim.find_actors_by_name(mr_first_g).is_empty(),
+		"riders=%d izani=%d yuni=%d" % [mr_riders_nm, mr_izani_nm, mr_yuni_nm])
+
+	var mr_fslot: Dictionary = ncamp.slots[ncamp.slots.size() - 1]
+	ncamp._set_slot_state(mr_fslot, "arriving")
+	mr_fslot["progress"] = 0.97
+	ncamp._sync_slot_visibility(mr_fslot)
+	var mr_riders_f: Array = mr_fslot.get("rider_nodes", []) as Array
+	var mr_air_vis: bool = (not mr_riders_f.is_empty()) and (mr_riders_f[0] as Node3D).visible
+	ncamp.step_camp_sim(4.0)
+	ok("Canopy flyer band glides in with seated 3D riders, disembarks at Hangar Bay & enters staged camp claim/setup",
+		mr_air_vis and str(mr_fslot["state"]) == "claiming_setup" and (not (mr_riders_f[0] as Node3D).visible),
+		"state=%s" % str(mr_fslot["state"]))
+
+	var mr_km0: KMount = pmode.mounts[0]
+	pmode.toggle_mount_selected()
+	mr_km0.adjust_flight_alt(15.0, 0.1)
+	mr_km0.follow(0.1)
+	var mr_party_agl: float = mr_km0.creature.position.y - pmode.ground_height_at(mr_km0.creature.position.x, mr_km0.creature.position.z)
+	pmode.toggle_mount_selected()
+	var mr_flyer_mb: Dictionary = {}
+	for mb_m: Dictionary in fauna.mountable_beasts:
+		if bool(mb_m.get("flying", false)):
+			mr_flyer_mb = mb_m
+			break
+	var mr_mnt_ok: bool = mr.call("mount_host_beast", mr_flyer_mb)
+	mr.set("pitch", 0.0)
+	var mr_wy0: float = w.global_position.y
+	for _fmi: int in range(24):
+		mr.call("step_host_flight", 0.05, 1.0, 1.0, -0.15)
+		await physics_frame
+	var mr_wy1: float = w.global_position.y
+	var mr_dism_ok: bool = mr.call("dismount_host_beast")
+	ok("Playable flying mounts (Quetzalcoatlus) fly & dismount cleanly in both Mav's Party Mode & Host Mode ([E])",
+		mr_km0.is_flying_mount() and mr_party_agl > 11.0 and mr_mnt_ok and (mr_wy1 > mr_wy0 + 3.0) and mr_dism_ok,
+		"party_agl=%.1f host_dy=%.1f" % [mr_party_agl, mr_wy1 - mr_wy0])
 
 	print("=== mavs_refuge_test: %d passed, %d failed ===" % [passes, fails])
 	mr.queue_free()

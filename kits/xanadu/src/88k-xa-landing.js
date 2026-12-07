@@ -53,7 +53,7 @@ function buildXaGhat(G,o){reseed(34801+(o.v|0));const V=xV(o)%2,stone=xC(xPick(X
  if(V===1){/* the chhatri on the landing's east corner: four posts, a flat slab, a little gilt dome */
   const cx=W/2-4.2,cz=-5.4;for(const a of[-1,1])for(const b of[-1,1])vPst('vPost',cx+a*1.3,0,cz+b*1.3,.12,2.6,cope);
   vB('vStone',cx,2.6,cz,3.3,.25,3.3,0,cope);vBall('xGold',cx,3.05,cz,.75,gold,.55);kput('xConeG',[cx,3.45,cz],null,[.12,.6,.12],gold);}
- xnFolk(0,0,-5,3,4);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_ghat',name:'Landing stair (ghat)',family:'Dockyard',tags:{type:['infrastructure'],wealth:'civic',lit:false},w:24,d:16,h:4,fw:24,fd:16,nv:2,build:buildXaGhat});
 
 /* ---------------------------------------------------------------- the governor's house: 30 x 26, two takes */
@@ -85,7 +85,7 @@ function buildXaGovernor(G,o){reseed(34821+(o.v|0));const V=xV(o)%2,plain=V===1,
  /* the Sultan's flag in the court, the planters, the guard at the gate and the petitioners */
  xnFlagpole(-10.5,0,9.5,9,xC(XPAL.red));
  for(const x of[-6,6])vPst('vClayPot',x,0,zf+4.2,.45,.8,xC(0xb87050));
- xnFolk(0,0,10.6,2,1.2);xnFolk(-4,0,6,3,3);}
+ xnSkipRng((2)*4);xnSkipRng((3)*4);}
 XA.def({key:'xa_governor',name:'Governor\'s house',family:'Public',tags:{type:['civic','dwelling-single'],wealth:'rich',lit:false},w:30,d:26,h:14,fw:28,fd:24,nv:2,build:buildXaGovernor});
 
 /* ---------------------------------------------------------------- the ruins: roofless shells on the ground under them */
@@ -157,7 +157,7 @@ function buildXaNetLoft(G,o){reseed(34891+(o.v|0));const V=xV(o)%2,stone=xC(xPic
  for(let k=0;k<3;k++)vPst('vRope',-6+k*1.1,0,6.6,.38,.3,rope);
  vB('vWood',5,0,7,1.2,.6,.9,0,tim);for(let k=0;k<5;k++)vBall('vBall',4.7+rr(0,.6),.65,6.8+rr(0,.4),.12,float);
  vB('vWood',0,0,7.2,3,.45,.5,0,tim);
- xnFolk(0,0,6,2,2);}
+ xnSkipRng((2)*4);}
 XA.def({key:'xa_net_loft',name:'Net loft',family:'Works',tags:{type:['industry'],wealth:'poor',job:'fishing',lit:false},w:18,d:16,h:7,fw:15,fd:9,nv:2,build:buildXaNetLoft});
 
 /* ---------------------------------------------------------------- the orchard plot: 30 x 24, three takes */

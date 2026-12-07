@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 10 (4%) | 33 (13%) | 0 (0%) | 64 (25%) | 150 (58%) |
+| KB | 85 (23%) | 33 (9%) | 0 (0%) | 65 (18%) | 189 (51%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -41,8 +41,14 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/91n-night.js` | 2.6 | [draw] | 6 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/92-world.js` | 0.2 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | builds the world and names the views; before 93-anim.js, which reads the smoke sources the build records |
 | `src/93-anim.js` | 2.5 | [draw] | 5 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/99-host-take.js` | 7.5 | [web] | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | the page handed to core/host (KHOST.take): views, inspector words, controls, the probe's fields; after core/host's 95-host-probe.js |
+| `src/99-host-take.js` | 7.6 | [web] | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | the page handed to core/host (KHOST.take): views, inspector words, controls, the probe's fields; after core/host's 95-host-probe.js |
 | `src/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
+| `extra/88p-zj-mod-record.js` | 43.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ZJMOD: Zeijani modular buildings record on core/modhouse across wooden, constructed and carved modes; no three.js, no DOM |
+| `extra/88q-zj-mod-parts.js` | 11.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | ZJMOD_DRAW dome, merlon, jali lantern, carved facade and Dasri graft drawers |
+| `extra/88r-zj-mod-houses.js` | 18.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 0 | 0 | 0 | 0 | zjModDraw and 8 zj_mod_* defs (5801..5808) |
+| `extra/88s-zj-catacomb-record.js` | 28.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ZJCATA: procedural catacomb record and validator across 4 funerary topologies; no three.js, no DOM |
+| `extra/88t-zj-catacombs.js` | 8.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 0 | 0 | 0 | 0 | zjCataDraw and 3 zj_mod_catacomb_* defs (5821..5823) |
+| `extra/89m-zj-mod-rows.js` | 4.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase rows and camera views |
 
 ## Notes
 

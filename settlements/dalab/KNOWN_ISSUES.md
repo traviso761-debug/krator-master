@@ -142,22 +142,22 @@ saying what fixed it.
 - [x] **The Voth embassy takes the material library** (2026-10-06): vpTile (roof.tile), vpBanco (earth.banco), vpMosaic (patterns/dalab/mosaic).
       vpBanner stays procedural (banner-hung is plain cloth: the device would go). ?mat=proc shows the old look.
 
-## Voth census trades (2026-10-19)
+## Voth census trades (2026-10-19; closed 2026-12-05 in PLAN-REVAMP.md D-R9)
 
-The table `DALAB_TRADES` in `src/77-dalab-trades.js` sets each of the Voth city's 44 census trades against this build's buildings (20 carried, 3 partly, 9 gaps, 12 na of 44). `tools/check_trades.py` and verify.py's `voth-trades` assert check it. Gaps to fill later:
+The table `DALAB_TRADES` in `kits/dalab/src/77-dalab-trades.js` sets each of the Voth city's 44 census trades against this build's buildings (32 carried, 0 partly, 0 gaps, 12 na of 44). `tools/check_trades.py` and verify.py's `voth-trades` assert check it:
 
-- [ ] bakers: a bake house (clay ovens) in the town types
-- [ ] butchers: a butcher's shop and slaughter yard
-- [ ] brewers: a brewhouse (the tavern pours, nothing brews)
-- [ ] tanners: a tannery pit shed
-- [ ] shipwrights and boatbuilders: a small river boatyard on the river bank
-- [ ] guild officers and clerks: a guild hall (the scribes' hall keeps the clerks, no trade guild has a house) (partly carried: dalab_scribes)
-- [ ] priests and undertakers: a funerary temple or burial court (the ceremonial mounds are not drawn as tombs) (partly carried: dalab_temple)
-- [ ] fishers: a river fishing dock with drying racks
-- [ ] miners: a mine head (the scrap smithy has no ore of its own)
-- [ ] quarrymen and masons: a stone quarry (the earth yard makes only blocks of earth) (partly carried: dalab_earthyard)
-- [ ] dairymen: a dairy
-- [ ] swineherds and duck keepers: a sty and a coop (the ranch keeps lizards only)
+- [x] bakers: `dalab_bakehouse` (`74f-dalab-census-trades.js`, D-R9)
+- [x] butchers: `dalab_butcher` (`74f-dalab-census-trades.js`, D-R9)
+- [x] brewers: `dalab_brewhouse` (`74f-dalab-census-trades.js`, D-R9)
+- [x] tanners: `dalab_tannery` (`74f-dalab-census-trades.js`, D-R9)
+- [x] shipwrights and boatbuilders: `dalab_boatyard` (`74f-dalab-census-trades.js`, D-R9)
+- [x] guild officers and clerks: `dalab_guildhall` + `dalab_scribes` (`74f-dalab-census-trades.js`, D-R9)
+- [x] priests and undertakers: `dalab_funerary_court` (Court of Return) + `dalab_temple` (`74f-dalab-census-trades.js`, D-R9)
+- [x] fishers: `dalab_fishdock` (`74f-dalab-census-trades.js`, D-R9)
+- [x] miners: `dalab_minehead` (`74f-dalab-census-trades.js`, D-R9)
+- [x] quarrymen and masons: `dalab_quarry` + `dalab_capstan_yard` + `dalab_earthyard` (`74f-dalab-census-trades.js`, D-R9)
+- [x] dairymen: `dalab_dairy` (`74f-dalab-census-trades.js`, D-R9)
+- [x] swineherds and duck keepers: `dalab_fowl_yard` (`74f-dalab-census-trades.js`, D-R9)
 
 The `na` rows (sea trades on a landlocked build, trades the lore does not hold) are in the table with their reasons.
 

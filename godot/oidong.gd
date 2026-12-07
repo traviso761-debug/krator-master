@@ -884,7 +884,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
-		if k == KEY_M and monastery_hud != null:
+		if k == KEY_O and monastery_hud != null:
 			monastery_hud.call("toggle_panel")
 		elif k == KEY_E and monastery_interact != null and str(get("mode")) != "fly":
 			var actor_pos := (walker as Node3D).global_position if walker is Node3D else (cam.global_position if cam != null else Vector3.ZERO)

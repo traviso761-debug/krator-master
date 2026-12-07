@@ -212,3 +212,60 @@ static func register_mavs_refuge(w: KSimWorldPolities) -> KSimGovernance:
 
 	w.initial_world_talents = w.total_world_talents()
 	return gov
+
+
+## Additive registration for Godot-Native Girder (`Gördar`, `girder_freeport`), central market & refuge
+## town for the 2,600-resident scrap-iron, hamlet, and ranch vale and hub for local migratory bands.
+static func register_girder_freeport(w: KSimWorldPolities) -> KSimGovernance:
+	register_mavs_refuge(w)
+	if w.governances.has("girder_freeport"):
+		return w.governances["girder_freeport"] as KSimGovernance
+	var girder: KSimFaction = w.factions["girder_freeport"]
+	girder.suzerain_id = "beast_rider_confederacy"
+	var gov := w.attach_governance("girder_freeport", "TRIBAL_CONFEDERACY")
+	if w.factions.has("iziz_republic"):
+		KSimFaction.establish_treaty(girder, w.factions["iziz_republic"] as KSimFaction, "trade_charter", 20.0)
+	if w.factions.has("beast_rider_confederacy"):
+		KSimFaction.establish_treaty(girder, w.factions["beast_rider_confederacy"] as KSimFaction, "pasture_rights", 30.0)
+	if w.factions.has("yuni_geomancers"):
+		KSimFaction.establish_treaty(girder, w.factions["yuni_geomancers"] as KSimFaction, "trade_charter", 14.0)
+	if w.factions.has("shell_goto_tribes"):
+		var sg: KSimFaction = w.factions["shell_goto_tribes"]
+		girder.shift_relation(sg.id, -45.0)
+		sg.shift_relation(girder.id, -45.0)
+	w.initial_world_talents = w.total_world_talents()
+	return gov
+
+
+## Additive registration for Godot-Native Pinnacle Rock (`Tsé-Íí'áh`, `pinnacle_rock`), Northern
+## Beast Rider Confederacy Seat (`3,000` town + `916` clearing hamlets + `18` seasonal nomad & flyer bands).
+static func register_pinnacle_rock(w: KSimWorldPolities) -> KSimGovernance:
+	register_girder_freeport(w)
+	if w.governances.has("pinnacle_rock"):
+		return w.governances["pinnacle_rock"] as KSimGovernance
+
+	var dasri := w._add("dasri_shade_oases", "Shade & Dasri Caravan Oases", "country", "dasri", 14500.0)
+	var painted := w._add("painted_men_bands", "Painted Men (Payntja-Mana)", "tribe", "beast_riders", 3100.0)
+	var pr := w._add("pinnacle_rock", "Pinnacle Rock (Tsé-Íí'áh)", "settlement", "beast_riders", 21500.0)
+	pr.suzerain_id = "beast_rider_confederacy"
+	var gov := w.attach_governance("pinnacle_rock", "TRIBAL_CONFEDERACY")
+
+	if w.factions.has("beast_rider_confederacy"):
+		KSimFaction.establish_treaty(pr, w.factions["beast_rider_confederacy"] as KSimFaction, "pasture_rights", 32.0)
+	if w.factions.has("mavs_refuge"):
+		KSimFaction.establish_treaty(pr, w.factions["mavs_refuge"] as KSimFaction, "escort_pact", 26.0)
+	if w.factions.has("girder_freeport"):
+		KSimFaction.establish_treaty(pr, w.factions["girder_freeport"] as KSimFaction, "trade_charter", 24.0)
+	if w.factions.has("yuni_geomancers"):
+		KSimFaction.establish_treaty(pr, w.factions["yuni_geomancers"] as KSimFaction, "trade_charter", 18.0)
+	KSimFaction.establish_treaty(pr, dasri, "trade_charter", 20.0)
+
+	if w.factions.has("shell_goto_tribes"):
+		var sg2: KSimFaction = w.factions["shell_goto_tribes"]
+		pr.shift_relation(sg2.id, -68.0)
+		sg2.shift_relation(pr.id, -68.0)
+	pr.shift_relation(painted.id, -74.0)
+	painted.shift_relation(pr.id, -74.0)
+
+	w.initial_world_talents = w.total_world_talents()
+	return gov

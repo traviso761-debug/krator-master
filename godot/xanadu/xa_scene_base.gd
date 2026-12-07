@@ -57,6 +57,8 @@ var stats := {
 }
 
 var walk_mode := true
+var first_person := true
+var speed_mult := 1.0
 var yaw := 0.0
 var pitch := -0.04
 var clock_rate := 0.0
@@ -745,12 +747,44 @@ func _setup_standard_hud(pois: Array, cases: Array = [], active_case: String = "
 		if on:
 			_place_walker(cam.global_position.x, cam.global_position.z)
 	)
+	ui.first_person_toggled.connect(func(on: bool) -> void: first_person = on)
+	ui.ground_requested.connect(func() -> void:
+		walk_mode = true
+		_place_walker(cam.global_position.x, cam.global_position.z)
+	)
+	ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
+	ui.layer_toggled.connect(func(lname: String, on: bool) -> void:
+		if lname == "flora" and flora_root != null:
+			flora_root.visible = on
+		elif lname == "buildings":
+			if town_root != null:
+				town_root.visible = on
+			if interiors_root != null:
+				interiors_root.visible = on
+	)
+	ui.gi_toggled.connect(func(on: bool) -> void:
+		if sky != null and sky.env != null:
+			sky.env.sdfgi_enabled = on
+	)
 	ui.hour_changed.connect(func(h: float) -> void:
 		if sky != null:
 			sky.hour = fposmod(h, 24.0)
 			sky._update()
 	)
 	ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv)
+	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
+		var gy_m := height_at(xz.x, xz.y)
+		if shift_p:
+			walk_mode = true
+			_place_walker(xz.x, xz.y)
+		else:
+			walk_mode = false
+			_look_from(Vector3(xz.x - 38.0, gy_m + 34.0, xz.y + 42.0), Vector3(xz.x, gy_m + 2.0, xz.y))
+	)
+	if ui.minimap != null and _h_grid.size() == grid_n * grid_n and grid_half > 10.0:
+		var mm := ui.minimap
+		mm.set_frame(-grid_half, grid_half, -grid_half, grid_half)
+		mm.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), _h_water, 84, _h_water > -90000.0)
 	ui.set_chrome_visible(not _cli_hide_ui)
 
 
@@ -810,14 +844,14 @@ func _physics_step_walker(dt: float) -> void:
 	var run := 1.85 if Input.is_key_pressed(KEY_SHIFT) else 1.0
 
 	if not walk_mode:
-		var fly_spd := 48.0 * run
+		var fly_spd := 48.0 * speed_mult * run
 		var up := (1.0 if Input.is_key_pressed(KEY_E) else 0.0) - (1.0 if Input.is_key_pressed(KEY_Q) else 0.0)
 		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
 		cam.global_position.y = maxf(cam.global_position.y, height_at(cam.global_position.x, cam.global_position.z) + 0.8)
 		return
 
-	var spd := 6.5 * run
+	var spd := 6.5 * speed_mult * run
 	if walker.is_on_floor():
 		_vel_y = -0.5
 		if Input.is_key_pressed(KEY_SPACE):
@@ -828,7 +862,12 @@ func _physics_step_walker(dt: float) -> void:
 	walker.move_and_slide()
 	if walker.global_position.y < height_at(walker.global_position.x, walker.global_position.z) - 6.0:
 		_place_walker(walker.global_position.x, walker.global_position.z)
-	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	var head_p := walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if first_person:
+		cam.global_position = head_p
+	else:
+		var back_d := Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized()
+		cam.global_position = head_p + back_d * 3.8
 
 
 func _on_batch_hook(_job: Dictionary) -> void:
@@ -841,9 +880,22 @@ func _tick_shots_and_cam(dt: float, title_str: String, extra_hud: String) -> voi
 		sky.hour = fposmod(sky.hour + dt * clock_rate / 3600.0, 24.0)
 		sky._update()
 	if ui != null and sky != null:
-		ui.sync_standalone_state(title_str, float(sky.hour), clock_rate, false, false)
+		var gi_now: bool = sky.env.sdfgi_enabled if sky.env != null else false
+		ui.sync_standalone_state(title_str, float(sky.hour), clock_rate, gi_now, false)
+		ui._syncing = true
+		if ui.btn_walk != null:
+			ui.btn_walk.button_pressed = walk_mode
+			ui.btn_walk.text = "Walk (F)" if walk_mode else "Free Fly (F)"
+		if ui.btn_fp != null:
+			ui.btn_fp.disabled = not walk_mode
+			ui.btn_fp.button_pressed = first_person
+			ui.btn_fp.text = "1st Person (V)" if first_person else "3rd Person (V)"
+		ui._syncing = false
 		var p := cam.global_position
 		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, height_at(p.x, p.z), null, extra_hud)
+		if ui.minimap_open and ui.minimap != null:
+			var cf := -cam.global_transform.basis.z
+			ui.minimap.set_viewer(Vector2(p.x, p.z), Vector2(cf.x, cf.z))
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
 		_batch_wait -= 1
 		if _batch_wait <= 0:

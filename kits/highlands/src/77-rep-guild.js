@@ -39,9 +39,7 @@ function buildHlRepGuildMerc(G,o){reseed(21001+(o.v|0));const HX=-4,HZ=-3,W=18,D
  // the sparring yard
  vB('hRBDirt',10,0,-.7,8,.05,11.5,0,hC(0xe0c8a0));for(const z of[-6,-3,0])FURNISH('hl_rep_training_butt',12.6,0,z,0,{v:1});   // the pells
  hnRBRack(7,-4,Math.PI/2,3);FURNISH('hl_rep_door_bench',7.2,0,2.6,Math.PI/2,{v:2});
- for(const [x,z,r] of[[9.4,-1.4,.9],[10.6,-.6,-2.2]]){kput('figB',[x,0,z],qEuler(0,r,0),1,hC(0x7a2a22));kput('figH',[x,0,z],null,1,hC(0xc9a17e));
-  const p=[x+Math.sin(r)*.5,1.2,z+Math.cos(r)*.5];kput('vWood',p,qEuler(Math.PI/2.4,r,0),[.05,1.2,.05],hC(0x9a9a9a));}
- hnRBLamps([[-4.2,12.2],[4.2,12.2],[HX-2.4,FZ+1.6],[HX+2.4,FZ+1.6]],3.2);vnFolk(HX,7,3,3);}
+ hnRBLamps([[-4.2,12.2],[4.2,12.2],[HX-2.4,FZ+1.6],[HX+2.4,FZ+1.6]],3.2);}
 
 // ---------------------------------------------------------------- Alchemists' Guild (high explosives)
 // The laboratory: a long stucco hall with a louvred ridge vent, stone fume stacks and iron flues, lightning rods
@@ -89,7 +87,7 @@ function buildHlRepGuildAlch(G,o){reseed(21011+(o.v|0));const LX=-12,LZ=3,W=20,D
  vB('hRubB',7,0,7,3.4,2.2,3.2,0,rub);vB('hTurfB',7,2.2,7,3.8,.5,3.6,0,turf);hnRoom(8.72,1.3,7,.1,.35,2,0);vPst('vPipe',7.6,2.7,6.2,.06,1.2,hC(hRBIRON));
  for(const s of[-1,1])hnRBPennant(15+s*9,0,10.6,Math.PI/2,5.5,red);hnRBFlag(4,0,11.5,0,6,red,false);
  hnTotem(LX+4.5,0,FZ+2.4,.36,6.5,0,{hat:true,painted:true});
- hnRBLamps([[LX-3,FZ+3],[LX+3,FZ+3],[13,-3.6]],3.4);vnFolk(LX,FZ+4,3,2.5);kput('figB',[7.8,0,9.3],null,1,hC(0x3a4a3a));kput('figH',[7.8,0,9.3],null,1,hC(0xc9a17e));}
+ hnRBLamps([[LX-3,FZ+3],[LX+3,FZ+3],[13,-3.6]],3.4);}
 
 // ---------------------------------------------------------------- Farmers' Guild
 // A guildhall gable-end to the market: ochre render below, pine logs above, a red scale roof with a gilded sheaf
@@ -127,7 +125,7 @@ function buildHlRepGuildFarm(G,o){reseed(21021+(o.v|0));const HX=-6,HZ=-2,W=11,D
  // cart, hay rick
  const CX=8,CZ=4.6;hlRngSkip(20);hnFurn('hl_rep_farm_cart',CX,0,CZ,0,{v:0},0,1.025);   // the loaded cart (its sacks drew 20 numbers)
  rng();FURNISH('hl_rep_haystack',14,0,-6,0,{v:1});   // the hay rick
- hnRBLamps([[HX-3,FZ+5.5],[HX+3,FZ+5.5]],3.2);vnFolk(HX,FZ+4.6,4,3.5);vnFolk(CX,CZ+1,1,1);}
+ hnRBLamps([[HX-3,FZ+5.5],[HX+3,FZ+5.5]],3.2);}
 
 // ---------------------------------------------------------------- Guild of Smiths
 // A heavy stone hall of rubble and ashlar with buttresses and a steep slate roof pierced by three great forge
@@ -154,8 +152,7 @@ function buildHlRepGuildSmith(G,o){reseed(21031+(o.v|0));const HZ=-3,W=18,D=11,H
  const SX=12.2;for(const z of[HZ-4,HZ,HZ+4])vPst('vPost',SX+1.6,0,z,.14,2.9,tar);vnShedRoof(SX,2.9,HZ,9,3.6,1,-Math.PI/2,'vShingleB',hC(vPick(HPAL.shingle)),.3);
  FURNISH('hl_rep_hooded_forge',SX,0,HZ-1.6,0,{v:0});   // the hooded forge, its stack through the shed roof
  FURNISH('hl_rep_anvil',SX,0,HZ+1,0,{v:1});hnBarrel(SX+.6,0,HZ+2.4,.35,.8);vB('vWood',SX-.2,.5,HZ-3.2,.8,.3,1.2,0,hC(0x6a4a30));
- kput('figB',[SX+.8,0,HZ-.2],qEuler(0,-1.2,0),1,hC(0x4a3a30));kput('figH',[SX+.8,0,HZ-.2],null,1,hC(0xc9a17e));
- vnPaving(0,0,FZ+2.4,6,3,0,ash,5);hnRBLamps([[-3.4,FZ+4.2],[3.4,FZ+4.2]],3.4);vnFolk(2.5,AZ+2.5,3,2.5);}
+ vnPaving(0,0,FZ+2.4,6,3,0,ash,5);hnRBLamps([[-3.4,FZ+4.2],[3.4,FZ+4.2]],3.4);}
 
 // ---------------------------------------------------------------- Mechanics' Guild (clockwork)
 // A hall of glazed workshop bays below and half-timber above, its front gable and upper storey hung with great
@@ -186,7 +183,7 @@ function buildHlRepGuildMech(G,o){reseed(21041+(o.v|0));const HX=-1,HZ=-2,W=18,D
  // yard
  vnPaving(HX,0,FZ+2.6,5,3,0,ash,5);hnTotem(HX-4,0,FZ+2.2,.34,6,0,{painted:true,hat:true});
  FURNISH('hl_rep_workbench',HX+5.5,0,FZ+1.6,0,{v:2});hnCrate(HX+7.2,0,FZ+1.4,.8,.3);
- hnRBLamps([[HX-2.6,FZ+4],[HX+2.6,FZ+4],[TX-1.5,TZ+5.6]],3.4);vnFolk(HX,FZ+4,3,3);}
+ hnRBLamps([[HX-2.6,FZ+4],[HX+2.6,FZ+4],[TX-1.5,TZ+5.6]],3.4);}
 
 const HRB_GUILD={wealth:'civic',lit:true};
 HL.def({key:'hl_rep_guild_merc',name:"Mercenary Guild",branch:'republican',family:'Guilds',tags:Object.assign({type:['civic']},HRB_GUILD),w:30,d:24,h:17,build:buildHlRepGuildMerc});

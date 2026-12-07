@@ -37,7 +37,13 @@ const QC_LIX=(function(){const S={lots:[],types:{},nTypes:0,built:0,clones:0,noS
    const parts=p.kind==='market'&&Math.abs(s.x)<.5&&L>30?[-1,1].map(e=>{const c=loc(s.x,s.z,e*(L/4+1.15),0,s.ry);return Object.assign({},s,{x:c[0],z:c[1],w:L/2-2.3});}):[s];
    for(const q of parts){const sh=qnShellOf([q]);if(sh){addLot(p,p.id+'.range'+(i++),sh,p.kind==='monastery'&&QSPOKE[p.o.v%8].hospital?QB_IX_HOSPITAL:RPROG[p.kind]);S.ranges++;}}}   /* the White Lily's ranges: its hospital's wards */
   p.stacks=null;}
- for(const p of QC_PLACE){if(p.kind!=='lot')continue;if(QB_IX_OPEN[p.key]||hosts.has(p)){p.stacks=null;S.open++;continue;}const sh=qnShellOf(p.stacks);p.stacks=null;
+ for(const p of QC_PLACE){if(p.kind!=='lot')continue;if(QB_IX_OPEN[p.key]||hosts.has(p)){p.stacks=null;S.open++;continue;}
+  const modIt=p.G&&p.G.userData&&p.G.userData.xmod&&p.G.userData.xmod.interior;
+  if(modIt){p.stacks=null;const pose={x:p.x,z:p.z,y:qcD(p.o.y,0),ry:p.ry},tk=modIt.key;
+   const d0=(byId.get(p.key+'@'+Math.round(p.x)+','+Math.round(p.z))||[])[0]||null;if(d0)S.doors++;
+   if(!S.types[tk]){S.types[tk]={tk,key:p.key,sh:{x:0,y:0,z:0,w:modIt.lot[0],d:modIt.lot[1],ry:0},modItem:modIt,prog:null,door:d0?{n:[0,1],t:0,w:d0.w,h:d0.h}:null,n:0,T:null,tried:false};S.nTypes++;}
+   S.types[tk].n++;S.lots.push({p,id:p.id,tk,G:null,x:p.x,z:p.z,pose,D:d0});continue;}
+  const sh=qnShellOf(p.stacks);p.stacks=null;
   if(!sh){S.noShell++;continue;}if(!qnIxProgram(p.key)){S.noProgram++;continue;}
   addLot(p,p.id,sh,null);}
  if(S.walk){KDOOR.walk(S.walk);for(const im of IZDOOR.meshes(KIT.meshes||{}))if(!im.material.transparent)im.renderOrder=-2;}   /* a leaf drawn before the doorway's portal (qnIxType), so a shut one stays in front of it */
@@ -45,7 +51,8 @@ const QC_LIX=(function(){const S={lots:[],types:{},nTypes:0,built:0,clones:0,noS
  S.buildType=function(ty){if(ty.tried)return ty.T;ty.tried=true;const t0=performance.now();
   /* a plan whose rooms miss a required piece (the street door where the builder drew it can leave a bedroom too tight for its
      chest) is planned again on the next seed, up to three times; the one with the fewest misses is kept */
-  try{let T=null;for(let k=0;k<3;k++){const U=qnIxType(ty.sh,ty.key,qcHash(ty.tk)+k*7919,ty.door,ty.prog);if(!U||!U.G){if(!T)T=U;break;}
+  try{let T=null;if(ty.modItem){T=qnIxModType(ty.modItem,ty.key,qcHash(ty.tk));}
+   else for(let k=0;k<3;k++){const U=qnIxType(ty.sh,ty.key,qcHash(ty.tk)+k*7919,ty.door,ty.prog);if(!U||!U.G){if(!T)T=U;break;}
     if(!T||!T.G||U.F.fails.length<T.F.fails.length)T=U;if(!T.F.fails.length)break;}
    if(T&&T.G){ty.T=T;S.built++;S.byProgram[T.program]=qcD(S.byProgram[T.program],0)+1;
     if(T.F){S.fails=S.fails.concat(T.F.fails.map(f=>ty.key+': '+f));if(T.F.tex){S.tex.meshes+=T.F.tex.meshes;S.tex.mapped+=T.F.tex.mapped;}}}

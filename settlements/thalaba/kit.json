@@ -7,11 +7,13 @@
   "settlements/thalaba/gen/69t-kcity-bundle.js",
   "settlements/thalaba/gen/69u-tb-ground.js",
   "settlements/thalaba/gen/69v-dalab-pack.js",
-  "settlements/dalab/src/69d-dalab-mat.js",
-  "settlements/dalab/src/69e-dalab-helpers.js",
-  "settlements/dalab/src/70-dalab-dwellings.js",
-  "settlements/dalab/src/71-dalab-trade.js",
-  "settlements/dalab/src/73-dalab-sacred.js"
+  "kits/dalab/src/69d-dalab-mat.js",
+  "kits/dalab/src/69e-dalab-helpers.js",
+  "kits/dalab/src/70-dalab-dwellings.js",
+  "kits/dalab/src/71-dalab-trade.js",
+  "kits/dalab/src/73-dalab-sacred.js",
+  "kits/dalab/src/74b-dalab-grown.js",
+  "kits/dalab/src/74c-dalab-clinics.js"
  ],
  "scoped": [
   "69t-kcity-bundle.js"
@@ -73,6 +75,8 @@
   "51-core-water-kinds.js",
   "69d-dalab-mat.js",
   "69e-dalab-helpers.js",
+  "74b-dalab-grown.js",
+  "74c-dalab-clinics.js",
   "69v-dalab-pack.js",
   "77-sim-0-core.js",
   "77-sim-1-world.js",

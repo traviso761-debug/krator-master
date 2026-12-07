@@ -73,7 +73,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'src
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); import build_sources as BSRC   # --list-sources (tools/dep_graph.py)
 KIT_ID = 'eternian'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+MODULAR = '--modular' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '.html'))
 TEX_DIR = os.path.join(HERE, 'tex')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box', 'script')]
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
@@ -85,7 +86,7 @@ sys.path.insert(0, os.path.join(ROOT, 'core', 'atmos', 'placeholder'))
 import placeholder as psky   # the placeholder sky (KratorSky), read in place: MODULARITY-PLAN.md step 1
 sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine   # the building-kit engine, read in place: MODULARITY-PLAN.md step 2
-CORE_HOST = khost.SHELL + kengine.HOST + kengine.INTERIORS_HOST   # the polygon tool, the one key map, the cut-away storey by storey
+CORE_HOST = list(khost.SHELL + kengine.HOST + kengine.INTERIORS_HOST)   # the polygon tool, the one key map, the cut-away storey by storey
 INTERIOR_SETS = ['eternian']   # kits/interiors/sets/eternian.js: core/engine plans and furnishes them (91i-interiors.js; ?interiors=1, U)
 VENDORED = {}
 # GENERATED fragments, never written to src/
@@ -150,6 +151,26 @@ def sources():
     paths.update(kengine.paths())
     core = dict(paths)
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})   # a src/ copy overrides the core one
+    if MODULAR:   # opt-in modular architecture (ETMOD): core/space, core/modhouse + donors, seed host bar, and extra/88*..92m*
+        sp_js = os.path.join(ROOT, 'core', 'space', '20-core-space.js')
+        if os.path.isfile(sp_js) and '20-core-space.js' not in paths:
+            paths['20-core-space.js'] = sp_js
+            core['20-core-space.js'] = sp_js
+        for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+            paths[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
+            core[mf] = paths[mf]
+        for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
+            paths[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
+            core[hf] = paths[hf]
+            if hf not in CORE_HOST:
+                CORE_HOST.append(hf)
+        extra_dir = os.path.join(HERE, 'extra')
+        if os.path.isdir(extra_dir):
+            for ef in sorted(os.listdir(extra_dir)):
+                if ef[0].isdigit() and ef.endswith('.js'):
+                    paths[ef] = os.path.join(extra_dir, ef)
+            if '89m-et-mod-rows.js' in paths:
+                paths.pop('89-rows.js', None)
     return paths, core
 
 
@@ -181,7 +202,7 @@ def main():
         for s, fs in seeds.items():
             if len(fs) > 1: errs.append('seed %d claimed twice: %s' % (s, ', '.join(fs)))
         for f in files:
-            if not (re.match(r'[4-7]\d[a-z]?-', f) and f.endswith('.js')) or is_core(f) or f in VIRTUAL: continue
+            if not (re.match(r'(?:[4-7]\d|8[0-8])[a-z]?-', f) and f.endswith('.js')) or is_core(f) or f in VIRTUAL: continue
             m = re.match(r'// prefix: (\w+)', bodies[f])
             if not m: errs.append('%s: building fragments start with `// prefix: xx`' % f); continue
             for n in RE_DECL.findall(bodies[f]):
@@ -194,19 +215,20 @@ def main():
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
         import matlib_pack as _mp
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'eternian.tex.js', prune=False)
-    open(OUT, 'w', encoding='utf-8', newline='').write(html)
-    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+    open(OUT, 'w', encoding='utf-8', newline='\n').write(html)
+    if not MODULAR:
+        json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:
-        chk = os.path.join(HERE, '.syntax.js'); open(chk, 'w', encoding='utf-8').write(body)
+        chk = os.path.join(HERE, '.syntax.js'); open(chk, 'w', encoding='utf-8', newline='\n').write(body)
         r = subprocess.run([node, '--check', chk], capture_output=True, text=True)
         os.remove(chk)
         if r.returncode: print(r.stdout + r.stderr); sys.exit(1)
         syn = '  syntax OK'
     else:
         syn = '  syntax NOT CHECKED (no node: verify.py is the check)'
-    print('built dist/' + KIT_ID + '.html (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
+    print('built dist/' + os.path.basename(OUT) + ' (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
     ki = os.path.join(HERE, 'KNOWN_ISSUES.md')
     if os.path.exists(ki):
         op = [l.rstrip() for l in open(ki, encoding='utf-8') if l.startswith('- [ ]')]

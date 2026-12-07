@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""The Dilihan vassal-city kit's own sheet: dist/dilihan.html (README.md; settlements/iziz/VASSAL-KITS.md).
+"""The Dilihan vassal-city kit's own sheet: dist/dilihan.html, plus dist/dilihan-modular.html under --modular
+(README.md; settlements/iziz/VASSAL-KITS.md).
 
-    python3 tools/build.py kits/dilihan   # build dist/dilihan.html, dist/dilihan.tex.dilihan.js & build-inputs.json
-    python3 build.py --list-sources       # the repo files the page is made of (tools/dep_graph.py)
+    python3 tools/build.py kits/dilihan     # build dist/dilihan.html, dist/dilihan.tex.dilihan.js & build-inputs.json
+    python3 build.py --modular              # build dist/dilihan-modular.html (DILMOD modular houses + hollow interiors)
+    python3 build.py --list-sources         # the repo files the page is made of (tools/dep_graph.py)
 
-The page is the kit sheet on the Iziz Vernacular contract (kits/iziz-vernacular/sheet.py: its shell, the Ancients core read in
-place from kits/ancients/src, core/rand, core/tags, core/walk, core/door, core/host, core/atmos/placeholder, core/materials)
-with kits/iziz-vernacular read in place (so Row 4 showcases the Mixed Street alternating dil_* and vern_* across poor, middle,
-trade, rich and civic), this kit's fragments (dilihan.py FILES: 69r..73d), and targets/sheet/ (88y-dlsheet-matlib.js,
-89z-rows.js, 91t-dlsheet-tags.js). Packed PBR brick, terracotta, mortar, wood, stone, canvas and verdigris sets named in
-materials.json are read in place from settlements/jimjam/tex/ and kits/iziz-vernacular/tex/ with zero duplicate binary files.
-Core modules taken: core/rand, core/tags, core/walk, core/door, core/host, core/atmos (placeholder), core/materials."""
+The default page is the kit sheet on the Iziz Vernacular contract (kits/iziz-vernacular/sheet.py) with kits/iziz-vernacular
+read in place, this kit's fragments (dilihan.py FILES: 69r..73d), and targets/sheet/ (88y-dlsheet-matlib.js, 89z-rows.js,
+91t-dlsheet-tags.js). With --modular, it bundles KMODHOUSE (10-core-modhouse.js, 20-modhouse-donors.js, 11-modhouse-seed.js,
+96m-modhouse-host.js), 88g-iziz-graft-draw.js, extra/88p..88r, KratorInteriors + KratorFurniture, and targets/modular/* into
+dist/dilihan-modular.html while keeping dist/dilihan.html intact."""
 import base64, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +30,11 @@ sys.path.insert(0, os.path.join(ROOT, 'kits', 'iziz-vernacular'))
 import sheet as ksheet                             # noqa: E402
 import vernacular as kvern                         # noqa: E402
 CORE_RAND, CORE_TAGS, CORE_WALK = ksheet.CORE_RAND, ksheet.CORE_TAGS, ksheet.CORE_WALK   # tools/check_core_use.py reads these names
+
+FURNISH_DIR = os.path.join(ROOT, 'core', 'furnish')
+FURNISH_FILES = ['50-core-furnish.js', '52-core-furnish-draw.js', '53-core-furnish-host.js']
+FURN_CULTURES = ['iziz', 'generic', 'generic-goods', 'scrap', 'jobs']
+FURN_BUNDLE = '69d-furniture-bundle.js'
 
 
 def pack_fragment(side):
@@ -67,13 +72,41 @@ def pack_fragment(side):
     return matlib_pack.loader('dilihan')
 
 
+def modular_furniture_bundle():
+    """Bundle KratorFurniture + KratorInteriors for hollow DILMOD houses on dist/dilihan-modular.html."""
+    if BSRC.LISTING:
+        return ''
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
+    import furniture_bundle, kit_bundle
+    return furniture_bundle.bundle(FURN_CULTURES) + kit_bundle.bundle(['iziz'])
+
+
 ksheet.port_lint(HERE)
+modular = '--modular' in sys.argv
 paths = kdil.full_paths(include_vern_buildings=True)
-generative = kvern.BUILDINGS + kdil.BUILDINGS
+generative = list(kvern.BUILDINGS + kdil.BUILDINGS)
 side = {}
 virtual = {ksheet.MATLIB_PACK: pack_fragment(side)}
-S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual)
+
+if modular:
+    paths.update({
+        '10-core-modhouse.js': os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+        '11-modhouse-seed.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js'),
+        '20-modhouse-donors.js': os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js'),
+        '88g-iziz-graft-draw.js': os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '88g-iziz-graft-draw.js'),
+        '88p-dil-mod-record.js': os.path.join(HERE, 'extra', '88p-dil-mod-record.js'),
+        '88q-dil-mod-parts.js': os.path.join(HERE, 'extra', '88q-dil-mod-parts.js'),
+        '88r-dil-mod-houses.js': os.path.join(HERE, 'extra', '88r-dil-mod-houses.js'),
+        '95i-iziz-interiors.js': os.path.join(ROOT, 'settlements', 'iziz', 'src', '95i-iziz-interiors.js'),
+        '96m-modhouse-host.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '96m-modhouse-host.js'),
+    })
+    paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
+    generative.append('88r-dil-mod-houses.js')
+    virtual[FURN_BUNDLE] = modular_furniture_bundle()
+
+S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target='modular' if modular else 'sheet')
 S['side'] = side
 S['pack'] = 'dilihan'
 BSRC.report()   # --list-sources: every file read above, then exit
-ksheet.write(S, 'dilihan.html', do_checks='--no-checks' not in sys.argv)
+ksheet.write(S, 'dilihan-modular.html' if modular else 'dilihan.html', do_checks='--no-checks' not in sys.argv)

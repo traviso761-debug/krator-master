@@ -958,6 +958,29 @@ func _setup_ui() -> void:
 		host_ui.status_window.connect("closed", func() -> void: clear_selected_target())
 	if host_ui.status_window != null and host_ui.status_window.has_signal("citizen_selected"):
 		host_ui.status_window.connect("citizen_selected", func(cit_idx: int) -> void: select_citizen(cit_idx))
+
+	host_ui.register_shortcut("sw_interact", "Settlement & Simulation", "Interact / Telescope / Moot Slab / Door", "E", KEY_E, func() -> void:
+		if eyepiece_idx >= 0:
+			exit_eyepiece()
+		elif walk_mode or (not Input.is_key_pressed(KEY_W) and not Input.is_key_pressed(KEY_S)):
+			_execute_best_e_interaction()
+	)
+	host_ui.register_shortcut("sw_telescope", "Settlement & Simulation", "Cycle Telescope / Minaret Eyepiece", "T", KEY_T, func() -> void: cycle_eyepiece(1))
+	host_ui.register_shortcut("sw_telescope_prev", "Settlement & Simulation", "Previous Telescope Eyepiece", "Shift+T", KEY_T, func() -> void: cycle_eyepiece(-1), true)
+	host_ui.register_shortcut("sw_sim_hud", "Settlement & Simulation", "Skywatch Sim 720 & Ledger HUD", "N", KEY_N, func() -> void: set_sim_hud_open(not sim_hud_open))
+	host_ui.register_shortcut("sw_polities", "Settlement & Simulation", "Governance, Trade & Factions", "P", KEY_P, func() -> void:
+		if polity_hud != null:
+			polity_hud.toggle_panel()
+	)
+	host_ui.register_shortcut("sw_sightlines", "World, Layers & UI", "Toggle Celestial Alignment Sightlines", "B", KEY_B, func() -> void:
+		set_sightlines_visible(not celestial.sightlines_visible)
+	)
+	host_ui.register_shortcut("sw_doors", "World, Layers & UI", "Open / Close All Priory Doors", "O", KEY_O, func() -> void:
+		set_all_doors_open(not doors_all_open)
+	)
+	host_ui.register_shortcut("sw_lighting", "World, Layers & UI", "Cycle Priory Lighting Mode", "L", KEY_L, func() -> void: cycle_lighting_mode())
+	host_ui.register_shortcut("sw_day_prev", "World, Layers & UI", "Step Almanac -1 Day", "[", KEY_BRACKETLEFT, func() -> void: step_calendar_days(-1.0))
+	host_ui.register_shortcut("sw_day_next", "World, Layers & UI", "Step Almanac +1 Day", "]", KEY_BRACKETRIGHT, func() -> void: step_calendar_days(1.0))
 	# who or what is selected, pictured live in the status window's corner; a citizen's inventory and equipment
 	_portrait_cam = KPortraitCam.new()
 	add_child(_portrait_cam)
@@ -2443,7 +2466,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_G:
 					_drop_to_ground()
 				KEY_P:
-					if polity_hud != null:
+					if ke.shift_pressed:
+						if host_ui != null:
+							host_ui.set_active_tool("" if host_ui.active_tool == "poly" else "poly")
+							_refresh_detail_panel()
+					elif polity_hud != null:
 						polity_hud.toggle_panel()
 				KEY_T:
 					cycle_eyepiece(-1 if ke.shift_pressed else 1)
@@ -2477,10 +2504,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_C:
 					if host_ui != null:
 						host_ui.set_active_tool("" if host_ui.active_tool == "pin" else "pin")
-				KEY_P:
-					if host_ui != null:
-						host_ui.set_active_tool("" if host_ui.active_tool == "poly" else "poly")
-						_refresh_detail_panel()
 				KEY_M:
 					if host_ui != null:
 						host_ui.toggle_minimap()

@@ -28,10 +28,10 @@ defBuilding({key:'chariot',name:'War chariot',seed:5801,cls:'prop',kind:'chariot
  tags:{role:'war chariot'},note:'a light two-wheeled war chariot, its pole resting on a stand',
  build(o){W(0,0,-1.2,0,()=>cvChariot(2.9,0));beam('wood',[-.3,0,1.7],[0,1.05,1.7],.04,P('woodD'),true,5);beam('wood',[.3,0,1.7],[0,1.05,1.7],.04,P('woodD'),true,5);}});
 defBuilding({key:'chariot-team',name:'Chariot and pair',seed:5802,cls:'prop',kind:'chariot',w:4.8,d:9.2,h:3.8,budget:120000,front:{x:0,z:4.6,yaw:0},
- tags:{role:'war chariot'},note:'the war chariot yoked to a pair of salamanders',
+ tags:{role:'war chariot'},note:'the war chariot with a double yoke and pair of draught salamander sockets',
  build(o){W(0,0,-3.2,0,()=>cvChariot(5.2,1.25));
-  for(const s of [-1,1])place('salamander-riding',s*1.22,1.55,0,{v:s>0?1:0,tack:'none',activity:'WAIT',band:'the chief\'s chariot pair'});
-  for(const s of [-1,1])for(const t of [-1,1]){const x=s*1.22+t*.4;sagRope('hide',[x,1.05,2.7],[s*.15,1.0,-2.6],.15,.02,0x3a2010,6);}}});
+  for(const s of [-1,1])beam('wood',[s*.35,0,1.95],[0,1.05,1.95],.04,P('woodD'),true,5);
+  for(const s of [-1,1])svFaunaSocket('salamander',s*1.22,0,1.55,0,{v:s>0?1:0,role:'chariot',activity:'WAIT'});}});
 defBuilding({key:'cart-supply',name:'Supply cart',seed:5803,cls:'prop',kind:'cart',w:3.0,d:6.4,h:3.2,budget:40000,front:{x:0,z:3.2,yaw:0},
  tags:{role:'supply'},note:'a high two-wheeled cart under an arched felt hood, bales at the tail, shafts for one beast',
  build(o){const by=1.15;for(const s of [-1,1])cvWheel(s*1.2,-.4,1.05,12,P('woodD'));beam('wood',[-1.3,1.05,-.4],[1.3,1.05,-.4],.08,P('woodD'),true,8);
@@ -50,7 +50,7 @@ defBuilding({key:'cart-ger',name:'Ger cart',seed:5804,cls:'prop',kind:'cart',w:6
   for(const z of [zc-1.45,zc+1.45])beam('wood',[-2.35,.9,z],[2.35,.9,z],.09,P('woodD'),true,8);
   box('wood',0,by-.25,zc,4.2,.25,4.6,P('woodD'));for(let i=0;i<9;i++)box('wood',-2.0+i*.5,by,zc,.46,.05,4.6,P('wood'));
   W(0,by+.05,zc,0,()=>tkYurt({r:2.0,wallH:1.3,crownH:2.55,crownR:.38,doorW:.8,doorH:1.15,felt:P('feltW'),band:'patFelt',bandH:.35}));
-  // the pole and the double yoke; two draught salamanders in their collars
+  // the pole and the double yoke; two draught salamander sockets
   beam('wood',[0,.95,zc+2.3],[0,1.15,5.3],.09,P('woodD'),true,8);beam('wood',[-1.8,1.4,4.9],[1.8,1.4,4.9],.08,P('woodD'),true,8);
-  for(const s of [-1,1])place('salamander-draught',s*1.55,3.2,0,{v:s>0?0:1,activity:'WORK',band:'the camp train'});
-  for(const s of [-1,1])for(const t of [-1,1]){const x=s*1.55+t*.62;sagRope('iron',[x,1.05,1.85],[t*.9+s*.6,1.0,zc+2.3],.12,.018,0x3a3632,6);}}});
+  for(const s of [-1,1])beam('wood',[s*.6,0,4.9],[s*.6,1.4,4.9],.05,P('woodD'),true,5);
+  for(const s of [-1,1])svFaunaSocket('salamander',s*1.55,0,3.2,0,{v:s>0?0:1,role:'draught',activity:'WORK'});}});

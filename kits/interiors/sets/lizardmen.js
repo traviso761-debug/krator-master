@@ -46,7 +46,7 @@
     P.lz_seer_hall = {
       require: [
         { need: 'model or shrine', types: ['shrine', 'altar', 'desk'], n: 1 },
-        { need: 'seats', types: IX.SEAT_TYPES, n: 2 }
+        { need: 'seats', types: IX.SEAT_TYPES, roles: ['stool', 'bench'], n: 2 }
       ],
       optional: [
         { types: ['desk', 'shelf'], max: 2 },
@@ -94,7 +94,74 @@
         { types: ['bed'], max: 2 },
         { types: ['rack', 'weapon'], max: 3 },
         { types: ['stove', 'brazier'], max: 1 },
-        { types: IX.SEAT_TYPES, max: 2 }
+        { types: ['bench'], max: 2 }
+      ],
+      extra: 5
+    };
+
+    /* Modular house room kinds (PLAN-MODULAR-HOUSES.md L-M1b; stools allowed per owner ruling #4) */
+    A.lz_bask = ['cottage', 'bedroom', 'living', 'hall'];
+    A.lz_work = ['workshop', 'store'];
+    A.lz_store = ['store', 'larder'];
+    A.lz_eye = ['study', 'shrine', 'hall'];
+    W.lz_bask = 1.8; W.lz_work = 1.6; W.lz_store = 1.3; W.lz_eye = 1.7;
+
+    const LZ_STOOLS = ['stool', 'bench'];
+    P.lz_bask = {
+      require: [
+        { need: 'sleeping troughs', types: ['bed'], n: 2 },
+        { need: 'warming hearth', types: ['stove', 'brazier'], n: 1 },
+        { need: 'stool', types: IX.SEAT_TYPES, roles: LZ_STOOLS, n: 1 },
+        { need: 'chest', types: ['storage'], roles: IX.ITEM_ROLES, n: 1 },
+        { need: 'food', types: ['storage', 'vessel', 'stack'], roles: IX.FOOD_ROLES, anchors: ['floor', 'wall'], n: 1 }
+      ],
+      optional: [
+        { types: ['bed'], max: 3 },
+        { types: ['bench'], max: 2 },
+        { types: ['lamp'], max: 2 },
+        { types: ['rug'], max: 2 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 5
+    };
+
+    P.lz_work = {
+      require: [
+        { need: 'craft bench', types: ['workstation'], n: 1 },
+        { need: 'stool', types: IX.SEAT_TYPES, roles: LZ_STOOLS, n: 1 },
+        { need: 'bins', types: ['storage', 'vessel', 'stack'], n: 1 }
+      ],
+      optional: [
+        { types: ['workstation'], max: 2 },
+        { types: ['bench'], max: 2 },
+        { types: ['rack', 'shelf'], max: 2 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 5
+    };
+
+    P.lz_store = {
+      require: [
+        { need: 'food stores', types: ['storage', 'vessel', 'stack'], roles: IX.FOOD_ROLES, anchors: ['floor', 'wall'], n: 2 },
+        { need: 'item chest', types: ['storage'], roles: IX.ITEM_ROLES, n: 1 }
+      ],
+      optional: [
+        { types: ['storage', 'vessel', 'stack'], max: 3 },
+        { types: ['rack', 'shelf'], max: 2 }
+      ],
+      extra: 4.5
+    };
+
+    P.lz_eye = {
+      require: [
+        { need: 'seal desk or shrine', types: ['shrine', 'altar', 'desk'], n: 1 },
+        { need: 'stools', types: IX.SEAT_TYPES, roles: LZ_STOOLS, n: 2 }
+      ],
+      optional: [
+        { types: ['desk', 'shelf'], max: 2 },
+        { types: ['statue', 'art', 'board'], max: 2 },
+        { types: ['lamp'], max: 2 },
+        IX.SURFACE_GROUP
       ],
       extra: 5
     };

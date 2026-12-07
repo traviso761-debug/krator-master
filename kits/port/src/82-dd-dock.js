@@ -35,7 +35,6 @@ const ddK=(name,dry)=>dry?name+'D':name;
 const DD_BOX=new THREE.BoxGeometry(1,1,1);                  // unit box: kput-scaled, or aimed with beam()
 ddKdef('ddSteel',DD_BOX,'pkSteel');ddKdef('ddPaint',DD_BOX,'pkPaint');ddKdef('ddRustB',DD_BOX,'rust');
 ddKdef('ddConc',DD_BOX,'concrete');ddKdef('ddTimb',DD_BOX,'timber');ddKdef('ddPrim',DD_BOX,'ddPrimer');
-ddKdef('ddFigB',KIT.defs.figB.geo,'fig');ddKdef('ddFigH',KIT.defs.figH.geo,'fig');
 ddKdef('ddLadder',KIT.defs.pkLadder.geo,'pkSteel');
 
 // ---------------------------------------------------------------- small helpers
@@ -44,10 +43,8 @@ function ddBar(P,mat,a,b,w,h,noRep){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2]
  const g=boxUV(w,L,h,8);   // r128 BufferGeometry has no applyQuaternion
  g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(_UP,new THREE.Vector3(dx/L,dy/L,dz/L))));
  g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);pbAdd(g,mat,P,noRep);}
-// People; in a dry pit they must not fade, so they use the twins.
-function ddFigures(x,y,z,n,sx,sz,dry){for(let i=0;i<n;i++){const px=x+rr(-sx,sx),pz=z+rr(-sz,sz);
- const py=y==null?portH(px,pz):y;const c=new THREE.Color().setHSL(rr(0,.12),rr(.2,.55),rr(.22,.5));
- kput(ddK('ddFigB',dry),[px,py,pz],qEuler(0,rng()*TAU,0),1,c);kput(ddK('ddFigH',dry),[px,py,pz],null,1,new THREE.Color(0xc9a17e));}}
+// People: removed (NPCs spawn at runtime; keep RNG draws).
+function ddFigures(x,y,z,n){for(let i=0;i<n*6;i++)rng();}
 // A light: the Ancients' cyan when intact, warm salvage light when reclaimed.
 function ddLight(x,y,z,d,s){if(d===1)return;kput('dot',[x,y,z],null,s||[.9,.5,.9],d===0?CYAN:WARM);}
 // ShapeGeometry UVs are raw metres; the kit's textures want ~8 m a tile.

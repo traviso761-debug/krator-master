@@ -56,6 +56,7 @@ var BR_PORTS = (function(){
       out.built[D.key] = vs;
       var dims = DIMS[D.key] || [], vd = vs.map(function(v, i){ var d = dims[i] || [0, 0, 0]; return { w: d[0], d: d[1], h: d[2] }; });
       ASSET({ key: D.key, name: D.name, culture: 'beast-rider', family: D.family, types: D.types,
+        aerial: D.key === 'br_port_mavs_rain_canopy',
         w: Math.max.apply(null, vd.map(function(d){ return d.w; })), d: Math.max.apply(null, vd.map(function(d){ return d.d; })),
         h: Math.max.apply(null, vd.map(function(d){ return d.h; })),
         variants: vs.length, variantNames: vs.map(function(v){ return v.name; }), variantDims: vd,

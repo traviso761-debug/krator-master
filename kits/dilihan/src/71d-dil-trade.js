@@ -109,7 +109,7 @@ function buildDilBazaarPavilion(G, o) { reseed(9865 + (o.v | 0));
     }
   }
   dlnZeerCluster(-3.4, Y0, 4.6, 3, 0);
-  vnFolk(0, 3.5, 4, 3.2);
+  
 }
 
 /* 10. Courtyard chay & palm-wine tavern with shade pergola & cooling fountain (15 x 15 m, cornice 6.85 m) */

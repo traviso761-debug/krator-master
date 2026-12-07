@@ -99,7 +99,7 @@ function buildXaScrapTankHouse(G,o){reseed(33151+(o.v|0));XS_SEED=33151+(o.v|0);
  vB('vWood',-1.9,.4,R+.4,1.4,.42,.4,.3,tim);vnWaterButt(-R-.4,0,-1.2,.45,1.1);beam('xsCable',[-R+.1,top,-1.2],[-R-.4,1.2,-1.2],.05,.05,xC(XS_PLAIN.steel));
  vnPlanter(1.9,.4,R+.5,.8,.4,0,tim);vnPlanter(-R-.2,0,1.3,.4,.8,0,tim);
  xnPennants([R+.9,top+1.2,1.6],[3.4,1.9,4.0],7,XPAL.cloth);vPst('vPost',3.4,0,4.0,.05,2.0,tim);
- vnReg('Tank House',0,0,4,up+1);vnFolk(0,R+3.2,2,2);}
+ vnReg('Tank House',0,0,4,up+1);}
 XA.def({key:'xa_scrap_tank_house',name:'Tank House',family:'Scrap: poor',tags:XS_TAG('single-family dwelling','poor'),w:10,d:10,h:10,fw:7.2,fd:7.2,nv:3,build:buildXaScrapTankHouse});
 
 /* ---------------------------------------------------------------- 17. Silo Court (four silos round a yard under tarps) */
@@ -121,7 +121,7 @@ function buildXaScrapSilos(G,o){reseed(33161+(o.v|0));XS_SEED=33161+(o.v|0);cons
  xnXSLattice(-3.6,7.4+2.3*.32-.1,-2.4,.7,.25,3.2);vBall('xsBall',-3.6,7.4+2.3*.32+3.3,-2.4,.18,xC(XS.bronze));
  xnPennants([-4.4+1.8,3.6,3.4],[4.8-1.9,3.4,2.8],8,XPAL.cloth);
  vnPlanter(-1.2,0,4.6,1.0,.4,0,tim);vnWaterButt(1.4,0,4.4,.4,1.0);vnSacks(-.6,0,-.9,2);
- vnReg('Silo Court',0,0,8,hi+1);vnFolk(0,1,3,2);}
+ vnReg('Silo Court',0,0,8,hi+1);}
 XA.def({key:'xa_scrap_silos',name:'Silo Court',family:'Scrap: poor',tags:XS_TAG('multi-family dwelling','poor'),w:16,d:16,h:15,fw:15,fd:14,nv:3,eye:[4,15,0,0],build:buildXaScrapSilos});
 
 /* ---------------------------------------------------------------- 18. Hull House (a section of hull laid down as a vault) */
@@ -141,7 +141,7 @@ function buildXaScrapHull(G,o){reseed(33171+(o.v|0));XS_SEED=33171+(o.v|0);const
  const z0=L/2,z1=L/2+3.6;for(const s of[-1,1]){vB('xEarthB',s*3.2,0,(z0+z1)/2,.4,1.1,z1-z0,0,mud);vB('xEarthB',s*2.05,0,z1,2.7,1.1,.4,0,mud);
   xnXSBottles(s*2.05,.15,z1+.2,0,2.4,.8,{arcs:[{cu:0,cv:0,r0:.25}]});}
  xnTree(4.4,z0-1.6,3.6);vnPlanter(-2.2,0,z0+1.2,1.0,.4,0,tim);vnWaterButt(-2.6,0,z0+2.8,.38,.9);
- vnReg('Hull House',0,0,4,Y+R+.4);vnFolk(0,z1+1.6,2,2);}
+ vnReg('Hull House',0,0,4,Y+R+.4);}
 XA.def({key:'xa_scrap_hull',name:'Hull House',family:'Scrap: poor',tags:XS_TAG('single-family dwelling','poor'),w:10,d:16,h:6,fw:6.8,fd:9.6,nv:3,eye:[2,15,0,2],build:buildXaScrapHull});
 
 /* ---------------------------------------------------------------- 19. Glint House (a mud house under two cones clad in glinting lids) */
@@ -158,7 +158,7 @@ function buildXaScrapGlint(G,o){reseed(33181+(o.v|0));XS_SEED=33181+(o.v|0);cons
  for(const s of[-1,1]){beam('xsCable',[s*4.5,1.15,5],[s*1.5,1.15,5],.012,.012,xC(XS.cable));for(let k=0;k<5;k++)kput('xsBottle',[s*(1.8+k*.6),.9,5.02],null,[.16,.16,.03],xC([0xe8ecf0,XS.bronze,0x5a7ad0][(k+V)%3]));}
  vPst('vPost',1.5,0,5.6,.05,2.0,tim);xnXSWheel(1.5,2.5,5.62,0,.4);
  vnPlanter(-2.4,0,3.5,1.2,.4,0,tim);
- vnReg('Glint House',0,0,4.5,12.6);vnFolk(0,6.5,2,2);}
+ vnReg('Glint House',0,0,4.5,12.6);}
 XA.def({key:'xa_scrap_glint',name:'Glint House',family:'Scrap: poor',tags:XS_TAG('single-family dwelling','poor'),w:12,d:13,h:14,fw:7.4,fd:6.4,nv:3,eye:[2,15,0,0],build:buildXaScrapGlint});
 
 /* ---------------------------------------------------------------- 20. Shack Row (four one-room houses of sheets as found) */
@@ -173,7 +173,7 @@ function buildXaScrapShacks(G,o){reseed(33191+(o.v|0));XS_SEED=33191+(o.v|0);con
  beam('xsCable',[-6.8,2.8,D/2+1.3],[6.8,2.8,D/2+1.3],.01,.01,xC(XS.cable));for(let k=0;k<7;k++)kput('xsBulbB',[-6+k*2,2.66,D/2+1.3],qEuler(Math.PI,0,0),[.12,.24,.12],xC(XS.bronze));
  for(const s of[-1,1])vPst('vPost',s*6.9,0,D/2+1.3,.06,2.9,tim);
  vB('vWood',-3.4,0,D/2+1.8,1.6,.45,.4,0,tim);vnWaterButt(3.4,0,D/2+1.9,.36,.9);vnSacks(5.4,0,D/2+1.7,2);
- vnReg('Shack Row',0,0,7.5,4);vnFolk(0,D/2+3,3,5);}
+ vnReg('Shack Row',0,0,7.5,4);}
 XA.def({key:'xa_scrap_shacks',name:'Shack Row',family:'Scrap: poor',tags:XS_TAG(['multi-family dwelling','market/shop'],'poor'),w:15,d:9,h:5,fw:14,fd:4.4,nv:3,eye:[2,12,0,0],build:buildXaScrapShacks});
 
 /* ---------------------------------------------------------------- 21. Tank Farm (a Xanadui farmstead in the reclaimed idiom) */
@@ -199,9 +199,9 @@ function buildXaScrapFarm(G,o){reseed(33201+(o.v|0));XS_SEED=33201+(o.v|0);const
  for(let s=0;s<4;s++){const a=pts[s],b=pts[(s+1)%4],n=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2);
   for(let i=0;i<n;i++){const t=i/n;kput('xsGirder',[a[0]+(b[0]-a[0])*t,.6,a[1]+(b[1]-a[1])*t],null,[.12,1.2,.12],gr);}
   if(s!==0)for(const hh of[.5,1.0])beam('xsCable',[a[0],hh,a[1]],[b[0],hh,b[1]],.012,.012,xC(XS.cable));}
- for(let i=0;i<3;i++)xnYak(PX-3+i*2.8,PZ+(i%2?.8:-.6),.5+i);
+ for(let i=0;i<3;i++)rng();
  kput('xDiscS',[-13,.05,4],null,[2.6,.1,2.6],xC(xPick(XPAL.stone)));for(const z of[1.2,7])kput('xConeP',[-13,0,z],null,[1.4,2.4,1.4],xC(0xd8b860));
  for(let r=0;r<5;r++)for(let i=0;i<22;i++)kput('xLeaf',[-13+i*1.25,.25,-11.5+r*.9],null,[.32,.28,.32],xC(XPAL.leaf[(r+i)%4]));
  if(lit)vnLamp(HX,2.6,HZ+D/2,0);
- vnReg('Tank Farm',HX,HZ,5.5,7.5);vnReg('Tank Farm — barn',BX,BZ,4,4.2);vnReg('Tank Farm — water tower',3.5,-6,2,9.6);vnFolk(HX,HZ+D/2+2,2,2);}
+ vnReg('Tank Farm',HX,HZ,5.5,7.5);vnReg('Tank Farm — barn',BX,BZ,4,4.2);vnReg('Tank Farm — water tower',3.5,-6,2,9.6);}
 XA.def({key:'xa_scrap_farm',name:'Tank Farm',family:'Scrap: farms',tags:XS_TAG(['farm','single-family dwelling'],'common'),w:30,d:26,h:11,fw:28,fd:25,nv:3,eye:[0,22,0,0],build:buildXaScrapFarm});

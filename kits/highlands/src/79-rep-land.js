@@ -20,23 +20,10 @@ function hnRCRailFence(a,b,c,h){h=h||1.2;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.
 // Its sacks drew 20 numbers, its hay 1, its logs 5.
 function hnRCCart(x,z,ry,c,load){const v={sacks:0,hay:1,stone:2,logs:3}[load];hlRngSkip(load==='sacks'?20:load==='hay'?1:load==='logs'?5:0);
  return hnFurn('hl_rep_farm_cart',x,0,z,ry,{v:v==null?4:v},0,1.025);}
-// Livestock from boxes and balls, heading toward +z of ry: 'cow' | 'ox' | 'sheep' | 'pig' | 'hen'.
-function hnRCBeast(x,z,ry,kind){const P=(u,v)=>loc(x,z,u,v,ry);let p;
- if(kind==='cow'||kind==='ox'){const c=hC(vPick(kind==='ox'?[0x6a4a32,0x5a3e2a,0x8a6a4a]:[0x7a5238,0xe8e0d4,0x4a3a30,0x9a6a44,0xd8c8b0]));
-  vB('hPaint',x,.72,z,.72,.78,1.85,ry,c);p=P(0,1.12);vB('hPaint',p[0],.95,p[1],.42,.46,.62,ry,c.clone().multiplyScalar(.85));
-  p=P(0,1.45);vB('hPaint',p[0],.98,p[1],.3,.26,.14,ry,hC(0x3a2a24));
-  for(const s of[-1,1]){const h=P(s*.26,1.02);kput('vConeI',[h[0],1.42,h[1]],vQ(ry,0,-s*1.1),[.05,.24,.05],hC(0xe8e0cc));}
-  for(const sx of[-1,1])for(const sz of[-1,1]){const l=P(sx*.24,sz*.7);vPst('vPost',l[0],0,l[1],.075,.74,c.clone().multiplyScalar(.8));}
-  p=P(0,-.95);kput('hPaint',[p[0],1.0,p[1]],vQ(ry,.25,0),[.06,.7,.06],c);return;}
- if(kind==='sheep'){const c=hC(vPick([0xeae4d6,0xdcd4c2,0xeae4d6,0x4a4038]));kput('hPaintBall',[x,.72,z],qEuler(0,ry,0),[.36,.32,.52],c);p=P(0,.52);vB('hPaint',p[0],.66,p[1],.2,.26,.3,ry,hC(0x2e2a26));
-  for(const sx of[-1,1])for(const sz of[-1,1]){const l=P(sx*.15,sz*.28);vPst('vPost',l[0],0,l[1],.04,.5,hC(0x2e2a26));}return;}
- if(kind==='pig'){const c=hC(vPick([0xe0a898,0xd89888,0xc88a7a]));vB('hPaint',x,.28,z,.48,.46,1.0,ry,c);p=P(0,.56);vB('hPaint',p[0],.36,p[1],.22,.18,.14,ry,c.clone().multiplyScalar(.85));
-  for(const sx of[-1,1])for(const sz of[-1,1]){const l=P(sx*.15,sz*.34);vPst('vPost',l[0],0,l[1],.05,.3,c);}return;}
- if(kind==='hen'){kput('hPaintBall',[x,.22,z],null,[.13,.12,.16],hC(vPick([0xf0ece0,0xa05a30,0x5a4030])));p=P(0,.12);vBall('hPaintBall',p[0],.36,p[1],.06,hC(HPAL.red));}}
 // Water trough: a hollowed log on two blocks (2.4 or 3 m; the blocks drew a colour each).
 function hnRCTrough(x,z,ry,L,c){hlRngSkip(2);return FURNISH('hl_rep_log_trough',x,0,z,ry,{v:L>2.7?1:0});}
-// A fruit tree: trunk and a rounded low-poly crown.
-function hnRCTree(x,z,h){vPst('vPostB',x,0,z,.16,h*.5,hC(0x5a4632));for(let k=0;k<5;k++)kput('hRCLeaf',[x+rr(-.8,.8),h*.62+rr(-.3,.6),z+rr(-.8,.8)],qEuler(rng(),rng(),0),[rr(1,1.5),rr(.9,1.2),rr(1,1.5)],hC(vPick([0x4a7a34,0x5a8a3a,0x3f6a2e])));}
+// A fruit tree: biome-flora orchard socket.
+function hnRCTree(x,z,h){hlRngSkip(45);if(typeof kFloraSocket==='function')kFloraSocket('orchard',x,0,z,0,{h:+h.toFixed(2)});}
 // Haystack: a thatched cone over a rounded base on a centre pole (the stooked stack; its hay drew a colour).
 function hnRCHaystack(x,z,r,h){rng();return FURNISH('hl_rep_haystack',x,0,z,0,{v:0});}
 // Russian crane-well (zhuravl): a stone well, a forked post and a long counterweighted sweep with a bucket. The piece is
@@ -61,7 +48,7 @@ function buildHlRepGranary(G,o){reseed(21501+(o.v|0));const W=7,D=10,F=1.25,H=3.
  hnRCFlight(0,0,D/2+3.0,0,1.4,F-.05,'vStone',rub);vB('vWood',0,F-.02,D/2+.35,1.2,.08,.9,0,aged);
  // threshing floor, sacks, a cart
  vPst('vPostS',-6.5,0,4,2.8,.05,hC(0xa08a6a));hnSacks(-6.5,.05,4,5);hnSacks(2.2,0,D/2+1.6,4);hnRCCart(6,2,-.4,aged,'sacks');
- for(let k=0;k<5;k++)hnRCBeast(rr(-3,3),D/2+rr(2.5,4),rng()*TAU,'hen');vnFolk(-3.5,D/2+4.5,2,1);}
+ hlRngSkip(20);}
 
 // ---------------------------------------------------------------- farmhouse: the Saxon courtyard farmstead
 // A closed yard behind the street line: the house with its gable to the street, the tall roofed gateway beside it
@@ -100,7 +87,7 @@ function buildHlRepFarmhouse(G,o){reseed(21511+(o.v|0));const ZS=15;
   for(const z of[-6,0,6])vnDoor(SX-SW/2,.5,SZ+z,-Math.PI/2,1.3,2.0,'vWood',red,red,false);}
  // ---- the yard: crane-well, dung heap, woodpile, cart, plum tree, hens, a cow at the byre door
  hnRCSweepWell(1,4,.3,aged);hnRCHeap(8,0,-3,1.8,1.1,hC(0x4a3a2a),3);hnWoodpile(-14.8,0,-3,Math.PI/2,4,1.6);hnRCCart(3,8,1.9,aged,'hay');hnRCTree(-3,-2,5);
- hnRCBeast(9.2,5,-Math.PI/2,'cow');for(let k=0;k<6;k++)hnRCBeast(rr(-4,6),rr(-3,10),rng()*TAU,'hen');vnFolk(2,10,2,2);vnFolk(-6,ZS+2.5,1,1);}
+ hlRngSkip(25);}
 
 // ---------------------------------------------------------------- farm: a field plot of strips
 // About 60 x 40 m: wheat (the near end cut and stooked into haystacks), cabbage and beet rows with a scarecrow,
@@ -122,16 +109,16 @@ function buildHlRepFarm(G,o){reseed(21521+(o.v|0));const FW=60,FD=40;
  {const x0=10,x1=30;vB('hPaint',(x0+x1)/2,0,0,x1-x0,.05,FD,0,soil.clone().multiplyScalar(.8));
   for(let x=x0+.35;x<x1;x+=.7){const z0=x>18.8?-8.5:-FD/2+.5,z1=x<19?FD/2-.5:(x<19.7?6.6:z0);if(z1>z0)vB('hPaint',x,.05,(z0+z1)/2,.36,.16,z1-z0,0,soil.clone().multiplyScalar(rr(.95,1.1)));
    else vB('vThatchB',x,.05,(z0+FD/2-.5)/2,.3,.1,FD/2-.5-z0,0,th.clone().multiplyScalar(.75));}
-  hnRCBeast(19.3,9.5,0,'ox');const pz=7.4;hnFurn('hl_rep_plough',19.3,0,pz,0,{},0,-.54);vnFolk(19.3,pz-2.6,1,.1);}
+  rng();const pz=7.4;hnFurn('hl_rep_plough',19.3,0,pz,0,{},0,-.54);}
  // ---- the pole hay barn in the corner
  {const bx=24,bz=-14.5,W=9,D=7;for(const sx of[-1,1])for(const sz of[-1,0,1])vPst('vPostB',bx+sx*W/2,0,bz+sz*D/2,.16,4.2,aged);
   for(const s of[-1,1])vB('vWood',bx,4.0,bz+s*D/2,W+.4,.24,.24,0,aged);hnGable(bx,4.2,bz,W,D,1.1,0,'vShingleB',hC(vPick(HPAL.shingle)),.6,'vGableW',aged);
   vB('vThatchB',bx,0,bz,W-.8,3.2,D-.8,0,th.clone().multiplyScalar(.95));kput('vThatchB',[bx+1,3.35,bz],qEuler(0,.1,.05),[W-2,.5,D-2],th);hnRCCart(bx-8,bz+2,1.2,aged,'hay');}
  // ---- the hedge behind, a split-rail fence in front and down the sides, a gate
- {vB('hRCHedgeB',0,0,-FD/2-1.2,FW+2,1.6,1.4,0,hC(0x4a6a34));for(let x=-FW/2;x<=FW/2;x+=2.2)kput('hRCLeaf',[x+rr(-.4,.4),1.6,-FD/2-1.2+rr(-.2,.2)],qEuler(rng(),rng(),0),[rr(1,1.4),rr(.6,.8),rr(.8,1)],hC(vPick([0x4a7a34,0x3f6a2e,0x5a8a3a])));
+ {if(typeof kFloraSocket==='function')kFloraSocket('hedge',0,0,-FD/2-1.2,0,{w:FW+2,d:1.4,h:1.6});for(let x=-FW/2;x<=FW/2;x+=2.2)hlRngSkip(8);
   hnRCRailFence([-FW/2-1,FD/2+1],[-3,FD/2+1],aged);hnRCRailFence([3,FD/2+1],[FW/2+1,FD/2+1],aged);for(const s of[-1,1])hnRCRailFence([s*(FW/2+1),FD/2+1],[s*(FW/2+1),-FD/2-.4],aged);
   for(const s of[-1,1])vPst('vPostB',s*3,0,FD/2+1,.14,1.6,aged);kput('vWood',[-2.25,.8,FD/2+2.3],qEuler(0,-1.047,0),[3,.8,.08],aged);vB('vWood',1.5,.4,FD/2+1,3,.8,.08,0,aged);}
- vnFolk(-18,4,3,4);}
+ }
 
 // ---------------------------------------------------------------- animal pens
 function buildHlRepPens(G,o){reseed(21531+(o.v|0));
@@ -152,10 +139,7 @@ function buildHlRepPens(G,o){reseed(21531+(o.v|0));
   vB('hPaint',11.5,0,-2.8,6,.06,4.6,0,mud);}
  // troughs, a water butt, feed sacks
  hnRCTrough(-7,1,0,3,aged);hnRCTrough(3,-4,Math.PI/2,2.4,aged);hnRCTrough(11,-5,0,2.4,aged);hnWaterButt(-2.2,0,-9.5,.45,1);hnSacks(-12,0,9,3);
- // the beasts
- for(const [x,z,a] of [[-12,2,.4],[-8,5,2.6],[-5,-1,-1.2],[-11,-3,1.9],[-6.5,7.5,.1]])hnRCBeast(x,z,a,'cow');
- for(let k=0;k<7;k++)hnRCBeast(rr(.5,6.5),rr(-9.5,1.5),rng()*TAU,'sheep');for(let k=0;k<4;k++)hnRCBeast(rr(9,15),rr(-5,1.5),rng()*TAU,'pig');
- for(let k=0;k<6;k++)hnRCBeast(rr(-1,16),rr(5,10),rng()*TAU,'hen');vnFolk(-3,13,2,1.5);}
+ hlRngSkip(5+7*4+4*4+6*4);}
 
 // ---------------------------------------------------------------- windmill: a timber post mill
 // The whole body (the buck) turns on one great post on crossed trestles over brick piers; four lattice sails, two
@@ -184,7 +168,7 @@ function buildHlRepWindmill(G,o){reseed(21541+(o.v|0));const BW=4.4,BD=5.6,BY=5.
    for(const off of[.3,SW]){kput('vWood',[dx*(R+1.8)/2+px*off,hy+dy*(R+1.8)/2+py*off,hz+.18],Q,[R-1.8,.07,.07],aged);}
    for(let r=1.8;r<=R+.01;r+=.8)kput('vWood',[dx*r+px*(SW+.3)/2,hy+dy*r+py*(SW+.3)/2,hz+.18],Q,[.06,SW-.2,.06],aged);
    if(k%2===0)kput('vTarp',[dx*(R+1.8)/2+px*(SW+.3)/2,hy+dy*(R+1.8)/2+py*(SW+.3)/2,hz+.24],Q,[R-1.9,SW-.25,1],cloth);}}
- hnRCCart(5,5,-.6,aged,'sacks');hnSacks(-3,0,-6,4);vnFolk(3,-7,2,2);}
+ hnRCCart(5,5,-.6,aged,'sacks');hnSacks(-3,0,-6,4);}
 
 // ---------------------------------------------------------------- watermill: a log mill on its race
 function buildHlRepWatermill(G,o){reseed(21551+(o.v|0));const W=8,D=11,S=1.2,H=3.6,RX=8.2,RW=3.2;
@@ -208,7 +192,7 @@ function buildHlRepWatermill(G,o){reseed(21551+(o.v|0));const W=8,D=11,S=1.2,H=3
  // footbridge across the race, millstones, sacks, a cart
  vB('vWood',RX,1.1,-5.4,RW+1.6,.14,1.3,0,aged);for(const s of[-1,1])hnDeckRail([RX-RW/2-.8,1.24,-5.4+s*.6],[RX+RW/2+.8,1.24,-5.4+s*.6],1.24,aged,.9);
  FURNISH('hl_rep_millstones',-W/2-.5,0,3.8,Math.PI/2);   // leaning on the wall
- hnSacks(-3,0,D/2+2,5);hnRCCart(-5.5,-1,.5,aged,'sacks');vnFolk(-4.5,D/2+4,2,1);}
+ hnSacks(-3,0,D/2+2,5);hnRCCart(-5.5,-1,.5,aged,'sacks');}
 
 // ================================================================= MINES AND QUARRIES
 // ---------------------------------------------------------------- the mine
@@ -246,7 +230,7 @@ function buildHlRepMine(G,o){reseed(21561+(o.v|0));
   for(let k=0;k<5;k++){const x=sx-2.4+k*1.2,lift=(k%2)*.3;vB('vIron',x,1.0+lift,sz-.4,.14,2.0,.14,0,iron);vB('vIron',x,1.0+lift,sz-.4,.36,.34,.36,0,iron);vB('vIron',x,2.4+lift,sz-.4,.3,.14,.24,0,iron);}
   vB('vWood',sx,1.8,sz-1.6,W-1.4,1.8,.9,0,aged);hnRCHeap(sx+2,1.8+1.8,sz-1.6,.6,.3,ore,0);hnRCHeap(sx-2,0,sz+1.6,1.2,.6,hC(0x9a928a),2);}
  hnWoodpile(16,0,6,0,4,1.4);for(let k=0;k<5;k++)kput('hLogX',[3+k*.1,.2+(k%2)*.25,13+k*.3],qEuler(0,.2,0),[3.4,.14,.14],aged);
- hnBarrel(-4,0,-4,.35,.9);hnCrate(-3,0,-5,.9,.2);vnFolk(-5,0,3,2);vnFolk(8,6,2,2);}
+ hnBarrel(-4,0,-4,.35,.9);hnCrate(-3,0,-5,.9,.2);}
 
 // ---------------------------------------------------------------- the quarry
 // A stepped cut face of pale stone, drill lines on every bench, cut blocks on the floor and the benches, a timber
@@ -278,7 +262,7 @@ function buildHlRepQuarry(G,o){reseed(21571+(o.v|0));
  // the quarrymen's shed
  {const qx=-15,qz=13,W=6,D=4;vB('vWood',qx,0,qz,W,2.6,D,0,aged);vnShedRoof(qx,2.6,qz,W+.4,D+.2,.8,0,'vShingleB',sh,.45);vnDoor(qx+1.2,0,qz+D/2,0,.9,1.9,'vWood',aged,aged,false);
   vnWin(qx-1.4,1.1,qz+D/2,0,.7,.7,'shut','vWood',aged);FURNISH('hl_rep_door_bench',qx+4.2,0,qz+1,Math.PI/2,{v:1});FURNISH('hl_rep_grindstone',qx+4.2,0,qz-.6,0);}
- vnFolk(-4,6,3,3);vnFolk(6,9,2,2);}
+ }
 
 const HTAG_RC_FARM=(wealth,more)=>({type:['farm'].concat(more||[]),wealth,lit:false});
 HL.def({key:'hl_rep_granary',name:'Granary',branch:'republican',family:'Farms and mills',tags:HTAG_RC_FARM('middle'),w:18,d:18,h:11,build:buildHlRepGranary});

@@ -53,7 +53,7 @@ defBuilding({key:'ie-corral',name:'Corral (Kautoa)',seed:6332,cut:true,w:28,d:22
  note:'the ranch\'s corral: a wide paddock of bamboo rails where the buffalo are held for the market and the riders\' mounts are worked, a trough and a hay shelter, a tack shed at the gate',
  build(o){isNoCut(()=>{isPen(-1,-.6,24,18,{gate:3});ieCanopy(-8,-5.5,4,3,{});FURNISH('job_bales',-8,0,-5.5,0,{setting:'outdoor'});
    FURNISH('generic_trade_trough',4,0,-7.6,0,{setting:'outdoor'});});
-  place('buffalo',-3,-1.5,.6,{sub:'east'});place('buffalo',3.2,-3.4,2.4,{sub:'east'});place('buffalo',6,2,4.1,{sub:'east'});
+  svFaunaSocket('water-buffalo',-3,0,-1.5,.6,{sub:'east'});svFaunaSocket('water-buffalo',3.2,0,-3.4,2.4,{sub:'east'});svFaunaSocket('water-buffalo',6,0,2,4.1,{sub:'east'});
   W(9.6,0,8.6,0,()=>{ieShed({w:3.2,d:2.4,postH:2.1,walls:{back:'bamboo'},roof:{skirtH:.8,towerH:1.8,towerS:.42,topSx:.26,patch:.2,finial:'none'}});
    isFurn([['job_pole_rack',-.8,0,-.6,0],['generic_crate',.8,0,-.5,0],['generic_sack',.9,0,.4,.3],['islander_common_stool',-.6,0,.4,0]]);});
   door(9.6,0,9.8,0,2.4);}});

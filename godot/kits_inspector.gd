@@ -18,6 +18,8 @@ var manifest: Dictionary = {}
 var kit_ids: Array = []
 var current_kit_id := "iziz-vernacular"
 var current_variant := 0
+var modular_showcase_mode := false
+var modular_seed: int = 0
 var lighting_mode := KitLighting.MODE_AUTO
 var placards_visible := true
 var buildings_visible := true
@@ -62,6 +64,10 @@ var _inspect_pinned := false
 
 # Extra Kit Inspector UI controls & Kit Browser Drawer
 var kit_summary_lbl: Label = null
+var btn_mod_showcase: Button = null
+var btn_reroll_seed: Button = null
+var btn_copy_seed: Button = null
+var seed_badge_lbl: Label = null
 var mode_btns := {}
 var var_btns := {}
 var drawer_panel: PanelContainer = null
@@ -69,8 +75,28 @@ var drawer_search: LineEdit = null
 var drawer_list: VBoxContainer = null
 var drawer_lineage_filter := ""
 var drawer_light_filter := ""
+var drawer_mod_only := false
+var btn_drawer_mod: Button = null
 var drawer_lin_btns := {}
 var drawer_lit_btns := {}
+
+
+static func _is_modular_piece(key: String, pd: Dictionary = {}) -> bool:
+	if key.contains("_mod_") or key.contains("-mod-") or key.ends_with("_mod") or key.ends_with("-mod") or key.begins_with("zj_catacomb"):
+		return true
+	return str(pd.get("family", "")).to_lower() == "modular"
+
+
+func _kit_modular_count(kit_id: String) -> int:
+	var kits_map: Dictionary = manifest.get("kits", {})
+	var kd: Dictionary = kits_map.get(kit_id, {})
+	var pieces_dict: Dictionary = kd.get("pieces", {}) if kd.get("pieces") is Dictionary else {}
+	var n := 0
+	for pk in pieces_dict:
+		var pd: Dictionary = pieces_dict[pk] if pieces_dict[pk] is Dictionary else {}
+		if _is_modular_piece(str(pk), pd):
+			n += 1
+	return n
 
 # CLI / Screenshot automation
 var _cli_piece := ""
@@ -114,16 +140,25 @@ func _load_manifest_index() -> void:
 
 func _parse_startup_context() -> void:
 	var pe := KratorGalleryNav.pending_entry
-	if not pe.is_empty() and pe.has("kit_id"):
-		var pk := str(pe["kit_id"])
-		if kit_ids.has(pk):
-			current_kit_id = pk
+	if not pe.is_empty():
+		if pe.has("kit_id"):
+			var pk := str(pe["kit_id"])
+			if kit_ids.has(pk):
+				current_kit_id = pk
+		if pe.has("modular_only"):
+			modular_showcase_mode = bool(pe["modular_only"])
 
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg.begins_with("--kit="):
 			var k := arg.trim_prefix("--kit=").strip_edges()
 			if kit_ids.has(k):
 				current_kit_id = k
+		elif arg == "--modular" or arg == "--modular=1" or arg == "--modular=true":
+			modular_showcase_mode = true
+		elif arg == "--modular=0" or arg == "--modular=false":
+			modular_showcase_mode = false
+		elif arg.begins_with("--variant="):
+			current_variant = maxi(0, int(arg.trim_prefix("--variant=").strip_edges()))
 		elif arg.begins_with("--piece="):
 			_cli_piece = arg.trim_prefix("--piece=").strip_edges()
 		elif arg.begins_with("--view="):
@@ -161,6 +196,10 @@ func _parse_startup_context() -> void:
 					var first_s: Dictionary = _shot_batch[0]
 					if first_s.has("kit") and kit_ids.has(str(first_s["kit"])):
 						current_kit_id = str(first_s["kit"])
+					if first_s.has("modular_only"):
+						modular_showcase_mode = bool(first_s["modular_only"])
+					if first_s.has("variant"):
+						current_variant = maxi(0, int(first_s["variant"]))
 
 
 func _setup_sky() -> void:
@@ -170,26 +209,51 @@ func _setup_sky() -> void:
 	sky.running = false
 	add_child(sky)
 	KitLighting.configure_exterior_sun(sky.sun, sky.shine)
-	# Enable surface detail, subtle architectural weathering, crisp near sun shadows, SSAO, and balanced daylight sky fill
-	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.25})
-	KratorDetail.apply({"detail": 0.55, "tangents": true})
+	# Enable surface detail, architectural weathering, crisp near sun shadows, SSAO, SSIL bounce, AgX bloom & 16x aniso
+	KratorWeather.apply({"weather": 0.65, "wet": 0.0, "aridity": 0.22})
+	KratorDetail.apply({"detail": 0.65, "tangents": true})
+	var is_gpu := RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless"
+	var is_discrete := is_gpu and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
+	if is_gpu:
+		var vp := get_viewport()
+		if vp != null:
+			vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if is_discrete else Viewport.ANISOTROPY_8X
+			vp.msaa_3d = Viewport.MSAA_4X if is_discrete else Viewport.MSAA_2X
+			vp.use_debanding = true
+		RenderingServer.directional_shadow_atlas_set_size(8192 if is_discrete else 4096, true)
+		RenderingServer.directional_soft_shadow_filter_set_quality(
+			RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if is_discrete else RenderingServer.SHADOW_QUALITY_SOFT_LOW
+		)
 	if sky.sun != null:
 		sky.sun.directional_shadow_max_distance = 380.0
-		sky.sun.directional_shadow_split_1 = 0.05
-		sky.sun.directional_shadow_split_2 = 0.16
-		sky.sun.directional_shadow_split_3 = 0.42
+		sky.sun.directional_shadow_split_1 = 0.045
+		sky.sun.directional_shadow_split_2 = 0.15
+		sky.sun.directional_shadow_split_3 = 0.40
 		sky.sun.directional_shadow_blend_splits = true
+		if is_discrete:
+			sky.sun.light_angular_distance = 0.35
 	if sky.env != null:
 		sky.env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		sky.env.tonemap_agx_contrast = 1.18
+		sky.env.tonemap_agx_contrast = 1.22
 		sky.env.ambient_light_sky_contribution = 0.88
 		sky.env.ambient_light_color = Color(0.76, 0.70, 0.60)
 		sky.env.ambient_light_energy = 1.32
-		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
+		if is_gpu:
 			sky.env.ssao_enabled = true
-			sky.env.ssao_radius = 0.95
-			sky.env.ssao_intensity = 1.15
-			sky.env.ssao_power = 1.35
+			sky.env.ssao_radius = 1.0
+			sky.env.ssao_intensity = 1.65
+			sky.env.ssao_power = 1.45
+			sky.env.ssao_light_affect = 0.28
+			sky.env.ssao_sharpness = 0.92
+			if is_discrete:
+				sky.env.ssil_enabled = true
+				sky.env.ssil_radius = 3.8
+				sky.env.ssil_intensity = 0.85
+				sky.env.ssil_sharpness = 0.92
+				sky.env.glow_enabled = true
+				sky.env.glow_intensity = 0.28
+				sky.env.glow_bloom = 0.04
+				sky.env.glow_hdr_threshold = 1.12
 
 
 func _setup_walker_and_camera() -> void:
@@ -272,14 +336,16 @@ func _setup_ui() -> void:
 	host_ui.btn_flora.text = "Placards"
 	host_ui.btn_flora.tooltip_text = "Show / hide 3D street building placards"
 
-	# Populate top-bar case switcher with all 51 kits
+	# Populate top-bar case switcher with all ported kits (badging modular showcase kits)
 	var kit_cases: Array = []
 	var kits_map: Dictionary = manifest.get("kits", {})
 	for kid0 in kit_ids:
 		var kid := str(kid0)
 		var kd: Dictionary = kits_map.get(kid, {})
+		var mcnt := _kit_modular_count(kid)
+		var clbl := ("%s (%d ★%d)" % [kid, int(kd.get("pieceCount", 0)), mcnt]) if mcnt > 0 else ("%s (%d)" % [kid, int(kd.get("pieceCount", 0))])
 		kit_cases.append({
-			"label": "%s (%d)" % [kid, int(kd.get("pieceCount", 0))],
+			"label": clbl,
 			"path": kid,
 		})
 	host_ui.set_custom_cases(kit_cases, current_kit_id)
@@ -326,17 +392,46 @@ func _setup_ui() -> void:
 	b_nk.pressed.connect(func(): _step_kit(1))
 	r_kit.add_child(b_nk)
 
-	r_kit.add_child(KratorHostUI._tag_lbl("Var:"))
-	for vi in [0, 1]:
+	btn_mod_showcase = KratorHostUI._make_btn("★ Modular Showcase", "Toggle dedicated Multi-Variant Modular Showcase view (spawns 6 distinct procedural seeds side by side for every modular archetype in this kit)", true)
+	btn_mod_showcase.add_theme_color_override("font_color", Color(1.0, 0.90, 0.44))
+	btn_mod_showcase.button_pressed = modular_showcase_mode
+	btn_mod_showcase.toggled.connect(func(on: bool):
+		modular_showcase_mode = on
+		_load_kit(current_kit_id)
+	)
+	r_kit.add_child(btn_mod_showcase)
+
+	btn_reroll_seed = KratorHostUI._make_btn("Reroll Seed", "Pick a fresh deterministic seed to shuffle modular variants & showcase rows")
+	btn_reroll_seed.add_theme_color_override("font_color", Color(0.76, 0.96, 0.82))
+	btn_reroll_seed.pressed.connect(func(): _reroll_modular_seed())
+	r_kit.add_child(btn_reroll_seed)
+
+	btn_copy_seed = KratorHostUI._make_btn("Copy Seed", "Copy the active modular seed string to the clipboard")
+	btn_copy_seed.add_theme_color_override("font_color", Color(0.84, 0.90, 1.0))
+	btn_copy_seed.pressed.connect(func(): _copy_modular_seed())
+	r_kit.add_child(btn_copy_seed)
+
+	seed_badge_lbl = KratorHostUI._tag_lbl("Seed: 0")
+	seed_badge_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.56))
+	r_kit.add_child(seed_badge_lbl)
+
+	var r_kit2 := HBoxContainer.new()
+	r_kit2.add_theme_constant_override("separation", 4)
+	host_ui.left_body.add_child(r_kit2)
+	host_ui.left_body.move_child(r_kit2, 1)
+
+	r_kit2.add_child(KratorHostUI._tag_lbl("Var:"))
+	for vi in [0, 1, 2, 3, 4, 5]:
 		var v_idx: int = int(vi)
 		var vb := KratorHostUI._make_btn("v%d" % v_idx, "Prototype variant %d" % v_idx, true)
 		vb.button_pressed = (v_idx == current_variant)
+		vb.visible = (v_idx < 2)
 		vb.pressed.connect(func():
 			current_variant = v_idx
 			_load_kit(current_kit_id)
 		)
 		var_btns[v_idx] = vb
-		r_kit.add_child(vb)
+		r_kit2.add_child(vb)
 
 	btn_doors_all = KratorHostUI._make_btn("Doors (O): Shut", "Open or shut all building doors in the active kit (O) — or press E / click any door to toggle one", true)
 	btn_doors_all.button_pressed = doors_open_all
@@ -346,11 +441,11 @@ func _setup_ui() -> void:
 		btn_doors_all.text = "Doors (O): Open All" if on else "Doors (O): Shut"
 		KratorKitDoors.set_all_open(door_rig, 1.0 if on else 0.0, false)
 	)
-	r_kit.add_child(btn_doors_all)
+	r_kit2.add_child(btn_doors_all)
 
 	kit_summary_lbl = KratorHostUI._tag_lbl("")
 	kit_summary_lbl.add_theme_color_override("font_color", Color(0.92, 0.84, 0.64))
-	r_kit.add_child(kit_summary_lbl)
+	r_kit2.add_child(kit_summary_lbl)
 
 	# Lighting Mode & Day/Dusk/Night Quick Presets row
 	var r_lit := HBoxContainer.new()
@@ -451,6 +546,15 @@ func _build_kit_drawer() -> void:
 		drawer_lit_btns[lfk] = lfb
 		frow.add_child(lfb)
 
+	btn_drawer_mod = KratorHostUI._make_btn("★ Modular", "Show only kits with procedural modular showcases", true)
+	btn_drawer_mod.add_theme_color_override("font_color", Color(1.0, 0.90, 0.44))
+	btn_drawer_mod.button_pressed = drawer_mod_only
+	btn_drawer_mod.toggled.connect(func(on: bool):
+		drawer_mod_only = on
+		_refresh_drawer_list()
+	)
+	frow.add_child(btn_drawer_mod)
+
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.custom_minimum_size = Vector2(636, 420)
@@ -480,6 +584,8 @@ func _refresh_drawer_list() -> void:
 		(drawer_lin_btns[k] as Button).button_pressed = (k == drawer_lineage_filter)
 	for k2 in drawer_lit_btns:
 		(drawer_lit_btns[k2] as Button).button_pressed = (k2 == drawer_light_filter)
+	if btn_drawer_mod != null:
+		btn_drawer_mod.set_pressed_no_signal(drawer_mod_only)
 	for ch in drawer_list.get_children():
 		ch.queue_free()
 
@@ -491,14 +597,17 @@ func _refresh_drawer_list() -> void:
 		var lin := str(kd.get("lineage", ""))
 		var cult := str(kd.get("culture", ""))
 		var kname := str(kd.get("name", kid))
+		var mcnt := _kit_modular_count(kid)
 		var prof := KitLighting.kit_profile(kid, cult)
 		var def_m := str(prof["default_mode"])
+		if drawer_mod_only and mcnt <= 0:
+			continue
 		if drawer_lineage_filter != "" and lin != drawer_lineage_filter:
 			continue
 		if drawer_light_filter != "" and def_m != drawer_light_filter:
 			continue
 		if q != "":
-			var hay := ("%s %s %s %s %s %s" % [kid, kname, cult, lin, str(kd.get("pack", "")), def_m]).to_lower()
+			var hay := ("%s %s %s %s %s %s %s" % [kid, kname, cult, lin, str(kd.get("pack", "")), def_m, "modular" if mcnt > 0 else ""]).to_lower()
 			var ok_q := true
 			for w in q.split(" ", false):
 				if not hay.contains(w):
@@ -510,23 +619,34 @@ func _refresh_drawer_list() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		var sel_mark := "● " if kid == current_kit_id else "   "
-		var b_open := KratorHostUI._make_btn("%s%s — %s" % [sel_mark, kid, kname], "Load %s into the walkable 3D Kits Inspector" % kid)
+		var b_open := KratorHostUI._make_btn("%s%s — %s" % [sel_mark, kid, kname], "Load all pieces of %s into the walkable 3D Kits Inspector" % kid)
 		b_open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b_open.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if kid == current_kit_id:
 			b_open.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
 		b_open.pressed.connect(func():
 			drawer_panel.visible = false
+			modular_showcase_mode = false
 			_load_kit(kid)
 		)
 		row.add_child(b_open)
+
+		if mcnt > 0:
+			var b_mod := KratorHostUI._make_btn("★ %d×6 Mod" % mcnt, "Open %s directly in 6-variant Modular Showcase mode" % kid)
+			b_mod.add_theme_color_override("font_color", Color(1.0, 0.90, 0.44))
+			b_mod.pressed.connect(func():
+				drawer_panel.visible = false
+				modular_showcase_mode = true
+				_load_kit(kid)
+			)
+			row.add_child(b_mod)
 
 		var meta_txt := "%3d pcs · %-11s · %-11s" % [
 			int(kd.get("pieceCount", 0)), lin,
 			"Electrified" if def_m == "electrified" else "Flame/Lant."
 		]
 		var ml := KratorHostUI._tag_lbl(meta_txt)
-		ml.custom_minimum_size = Vector2(215, 0)
+		ml.custom_minimum_size = Vector2(205, 0)
 		row.add_child(ml)
 		drawer_list.add_child(row)
 
@@ -619,8 +739,31 @@ func _load_kit(kit_id: String) -> void:
 
 	var order: Array = kmeta.get("order", [])
 	var pieces_dict: Dictionary = kmeta.get("pieces", {})
+	var mod_keys_in_kit: Array = []
+	for mk0 in order:
+		var mks := str(mk0)
+		var mpd: Dictionary = pieces_dict.get(mks, {})
+		if _is_modular_piece(mks, mpd):
+			mod_keys_in_kit.append(mks)
+	var mod_cnt := mod_keys_in_kit.size()
+	var active_mod_mode := modular_showcase_mode and mod_cnt > 0
+	if btn_mod_showcase != null:
+		btn_mod_showcase.visible = (mod_cnt > 0)
+		btn_mod_showcase.set_pressed_no_signal(active_mod_mode)
+		btn_mod_showcase.text = ("★ Modular Showcase (%d×6): ON" % mod_cnt) if active_mod_mode else ("★ Modular Showcase (%d×6)" % mod_cnt)
+	if btn_reroll_seed != null:
+		btn_reroll_seed.visible = (mod_cnt > 0)
+	if btn_copy_seed != null:
+		btn_copy_seed.visible = (mod_cnt > 0)
+	if seed_badge_lbl != null:
+		seed_badge_lbl.visible = (mod_cnt > 0)
+		seed_badge_lbl.text = ("Seed: %d" % modular_seed) if modular_seed != 0 else ("Seed: default (v%d)" % current_variant)
+	for vi2 in var_btns:
+		var vb2: Button = var_btns[vi2]
+		vb2.visible = (not active_mod_mode) and (int(vi2) < (6 if mod_cnt > 0 else 2))
+		vb2.button_pressed = (int(vi2) == current_variant)
 
-	# Sort pieces cleanly by (family, wealth, key) into walkable street rows
+	# Sort pieces cleanly by (family, wealth, key) into walkable street rows (preserving exact All-Pieces coordinates!)
 	var sorted_keys := order.duplicate()
 	sorted_keys.sort_custom(func(a, b) -> bool:
 		var pa: Dictionary = pieces_dict.get(str(a), {})
@@ -636,37 +779,82 @@ func _load_kit(kit_id: String) -> void:
 		return str(a) < str(b)
 	)
 
-	# Compute adaptive row width so both village kits and 300 m arcology kits lay out cleanly
 	var max_piece_w := 12.0
 	var total_w_sum := 0.0
-	for k0 in sorted_keys:
-		var pd0: Dictionary = pieces_dict.get(str(k0), {})
-		var pw := maxf(4.0, float(pd0.get("w", 8.0)))
-		max_piece_w = maxf(max_piece_w, pw)
-		total_w_sum += pw + 8.0
-	var target_row_w := maxf(max_piece_w * 2.2, clampf(sqrt(total_w_sum * 42.0), 85.0, 900.0))
-	var street_gap := clampf(max_piece_w * 0.28, 14.0, 44.0)
-	var lot_gap := clampf(max_piece_w * 0.14, 6.0, 24.0)
-
 	var rows: Array = []
-	var cur_row: Array = []
-	var cur_w := 0.0
-	var cur_max_d := 8.0
-	for k0 in sorted_keys:
-		var key := str(k0)
-		var pd: Dictionary = pieces_dict.get(key, {})
-		var pw := maxf(4.0, float(pd.get("w", 8.0)))
-		var pdepth := maxf(4.0, float(pd.get("d", 8.0)))
-		if not cur_row.is_empty() and (cur_w + pw > target_row_w):
-			rows.append({"keys": cur_row, "width": cur_w - lot_gap, "max_d": cur_max_d})
-			cur_row = []
-			cur_w = 0.0
-			cur_max_d = 8.0
-		cur_row.append(key)
-		cur_w += pw + lot_gap
-		cur_max_d = maxf(cur_max_d, pdepth)
-	if not cur_row.is_empty():
-		rows.append({"keys": cur_row, "width": cur_w - lot_gap, "max_d": cur_max_d})
+	var street_gap := 16.0
+	var lot_gap := 6.0
+
+	if active_mod_mode:
+		# Dedicated Multi-Variant Modular Showcase: 1 avenue row per modular archetype showing all exported seeds (#0..#5) side by side!
+		mod_keys_in_kit.sort_custom(func(a, b) -> bool:
+			var pa: Dictionary = pieces_dict.get(str(a), {})
+			var pb: Dictionary = pieces_dict.get(str(b), {})
+			var wa := float(pa.get("wealth", 0.5)) if (pa.get("wealth") is float or pa.get("wealth") is int) else 0.5
+			var wb := float(pb.get("wealth", 0.5)) if (pb.get("wealth") is float or pb.get("wealth") is int) else 0.5
+			if not is_equal_approx(wa, wb):
+				return wa < wb
+			return str(a) < str(b)
+		)
+		for mk in mod_keys_in_kit:
+			var mpd2: Dictionary = pieces_dict.get(str(mk), {})
+			max_piece_w = maxf(max_piece_w, maxf(4.0, float(mpd2.get("w", 8.0))))
+		street_gap = clampf(max_piece_w * 0.30, 14.0, 36.0)
+		lot_gap = clampf(max_piece_w * 0.14, 5.5, 18.0)
+		for mk2 in mod_keys_in_kit:
+			var key_m := str(mk2)
+			var pd_m: Dictionary = pieces_dict.get(key_m, {})
+			var pw_m := maxf(4.0, float(pd_m.get("w", 8.0)))
+			var pd_depth := maxf(4.0, float(pd_m.get("d", 8.0)))
+			var row_items: Array = []
+			var rw_m := 0.0
+			var avail_vars: Array = []
+			for cand_v in range(6):
+				if ok and builder.protos.has("%s:%s#%d" % [kit_id, key_m, cand_v]):
+					avail_vars.append(cand_v)
+			if avail_vars.is_empty():
+				avail_vars = [0, 1]
+			if modular_seed != 0 and avail_vars.size() > 1:
+				var rng_s := RandomNumberGenerator.new()
+				rng_s.seed = int(abs(modular_seed * 2654435761 + key_m.hash()))
+				for si in range(avail_vars.size() - 1, 0, -1):
+					var sj := rng_s.randi_range(0, si)
+					var tmp_v: Variant = avail_vars[si]
+					avail_vars[si] = avail_vars[sj]
+					avail_vars[sj] = tmp_v
+			for cv in avail_vars:
+				row_items.append({"key": key_m, "v": int(cv)})
+				rw_m += pw_m + lot_gap
+			rows.append({"items": row_items, "width": maxf(pw_m, rw_m - lot_gap), "max_d": pd_depth})
+	else:
+		# Compute adaptive row width so both village kits and 300 m arcology kits lay out cleanly
+		for k0 in sorted_keys:
+			var pd0: Dictionary = pieces_dict.get(str(k0), {})
+			var pw := maxf(4.0, float(pd0.get("w", 8.0)))
+			max_piece_w = maxf(max_piece_w, pw)
+			total_w_sum += pw + 8.0
+		var target_row_w := maxf(max_piece_w * 2.2, clampf(sqrt(total_w_sum * 42.0), 85.0, 900.0))
+		street_gap = clampf(max_piece_w * 0.28, 14.0, 44.0)
+		lot_gap = clampf(max_piece_w * 0.14, 6.0, 24.0)
+
+		var cur_row: Array = []
+		var cur_w := 0.0
+		var cur_max_d := 8.0
+		for k0 in sorted_keys:
+			var key := str(k0)
+			var pd: Dictionary = pieces_dict.get(key, {})
+			var pw := maxf(4.0, float(pd.get("w", 8.0)))
+			var pdepth := maxf(4.0, float(pd.get("d", 8.0)))
+			if not cur_row.is_empty() and (cur_w + pw > target_row_w):
+				rows.append({"items": cur_row, "width": cur_w - lot_gap, "max_d": cur_max_d})
+				cur_row = []
+				cur_w = 0.0
+				cur_max_d = 8.0
+			cur_row.append({"key": key, "v": current_variant})
+			cur_w += pw + lot_gap
+			cur_max_d = maxf(cur_max_d, pdepth)
+		if not cur_row.is_empty():
+			rows.append({"items": cur_row, "width": cur_w - lot_gap, "max_d": cur_max_d})
 
 	var bldg_container := Node3D.new()
 	bldg_container.name = "Buildings"
@@ -681,10 +869,9 @@ func _load_kit(kit_id: String) -> void:
 
 	for ri in rows.size():
 		var rinfo: Dictionary = rows[ri]
-		var rkeys: Array = rinfo["keys"]
+		var ritems: Array = rinfo["items"]
 		var rw := float(rinfo["width"])
 		var rmax_d := float(rinfo["max_d"])
-		var row_center_z := z_cursor + rmax_d * 0.5
 		var road_z := z_cursor + rmax_d + street_gap * 0.5
 		var x_cursor := -rw * 0.5
 		min_x = minf(min_x, x_cursor - 14.0)
@@ -693,9 +880,13 @@ func _load_kit(kit_id: String) -> void:
 		max_z = maxf(max_z, road_z + street_gap * 0.5 + 14.0)
 		avenue_strips.append({"x0": -rw * 0.5 - 10.0, "x1": rw * 0.5 + 10.0, "z": road_z, "w": street_gap * 0.58})
 
-		for k0 in rkeys:
-			var key := str(k0)
+		for it0 in ritems:
+			var itd: Dictionary = it0
+			var key := str(itd["key"])
+			var lot_var := int(itd.get("v", current_variant))
+			var lot_id := ("%s#%d" % [key, lot_var]) if active_mod_mode else key
 			var pd: Dictionary = pieces_dict.get(key, {})
+			var is_mod := _is_modular_piece(key, pd)
 			var pw := maxf(4.0, float(pd.get("w", 8.0)))
 			var pdepth := maxf(4.0, float(pd.get("d", 8.0)))
 			var ph := maxf(2.5, float(pd.get("h", 6.0)))
@@ -708,12 +899,12 @@ func _load_kit(kit_id: String) -> void:
 			var lot_pos := Vector3(lot_x, 0.0, lot_z)
 			var lot_xf := Transform3D(Basis.IDENTITY, lot_pos)
 
-			var pid := "%s:%s#%d" % [kit_id, key, current_variant]
+			var pid := "%s:%s#%d" % [kit_id, key, lot_var]
 			if ok and not builder.protos.has(pid):
 				pid = "%s:%s#0" % [kit_id, key]
 
 			var lot_node := Node3D.new()
-			lot_node.name = ("Lot_" + key).validate_node_name()
+			lot_node.name = ("Lot_" + lot_id).validate_node_name()
 			lot_node.transform = lot_xf
 			bldg_container.add_child(lot_node)
 
@@ -789,7 +980,7 @@ func _load_kit(kit_id: String) -> void:
 			var bset: Dictionary = {}
 			if not lmeta.is_empty() and ((lmeta.get("fixtures", []) as Array).size() > 0 or bool(lmeta.get("enclosed", false))):
 				bset = KitLighting.add_building_lights(light_rig, {
-					"id": key,
+					"id": lot_id,
 					"kit_id": kit_id,
 					"culture": str(kmeta.get("culture", "")),
 					"piece_key": key,
@@ -800,7 +991,7 @@ func _load_kit(kit_id: String) -> void:
 			var lot_doors: Array = []
 			if not lmeta.is_empty():
 				lot_doors = KratorKitDoors.add_building_doors(door_rig, {
-					"id": key,
+					"id": lot_id,
 					"kit_id": kit_id,
 					"culture": str(kmeta.get("culture", "")),
 					"piece_key": key,
@@ -843,7 +1034,9 @@ func _load_kit(kit_id: String) -> void:
 				"lineage": str(kmeta.get("lineage", "")),
 				"pack": str(kmeta.get("pack", "-")),
 				"key": key,
-				"variant": current_variant,
+				"lot_id": lot_id,
+				"variant": lot_var,
+				"is_mod": is_mod,
 				"name": str(pd.get("name", key)),
 				"family": str(pd.get("family", "misc")),
 				"wealth": pd.get("wealth", 0.5),
@@ -868,7 +1061,7 @@ func _load_kit(kit_id: String) -> void:
 					ch.set_meta("krator_piece_record", lot_rec)
 			placed_lots.append(lot_rec)
 
-			_spawn_lot_placard(lot_rec, Vector3(lot_x, 0.0, z_cursor + rmax_d + 1.6))
+			_spawn_lot_placard(lot_rec, Vector3(lot_x - maxf(2.6, pw * 0.38), 0.0, z_cursor + rmax_d + 1.6))
 
 		z_cursor = road_z + street_gap * 0.5
 
@@ -876,9 +1069,10 @@ func _load_kit(kit_id: String) -> void:
 	_populate_pois_and_minimap(kmeta, min_x, max_x, min_z, max_z, max_h_seen, avenue_strips)
 
 	if kit_summary_lbl != null:
-		kit_summary_lbl.text = "  [%s · %s · %d pcs · default: %s]" % [
+		var mode_tag := " · ★ MODULAR SHOWCASE" if active_mod_mode else ((" · ★ %d mod" % mod_cnt) if mod_cnt > 0 else "")
+		kit_summary_lbl.text = "  [%s · %s · %d lots%s · default: %s]" % [
 			str(kmeta.get("lineage", "")), str(kmeta.get("culture", "")),
-			placed_lots.size(), str(prof["default_mode"])
+			placed_lots.size(), mode_tag, str(prof["default_mode"])
 		]
 
 	# Place viewer on the main street facing the first avenue row
@@ -1019,16 +1213,19 @@ func _spawn_lot_placard(rec: Dictionary, pos: Vector3) -> void:
 
 	var lmeta: Dictionary = rec.get("lighting", {})
 	var n_fix := (lmeta.get("fixtures", []) as Array).size()
+	var is_mod := bool(rec.get("is_mod", false))
 	var lbl := Label3D.new()
-	lbl.position = Vector3(0.0, 1.72, 0.0)
-	lbl.pixel_size = 0.0042
+	lbl.position = Vector3(0.0, 1.32, 0.0)
+	lbl.pixel_size = 0.0032
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.modulate = Color(0.96, 0.90, 0.72)
+	lbl.modulate = Color(1.0, 0.89, 0.44) if is_mod else Color(0.96, 0.90, 0.72)
 	lbl.outline_modulate = Color(0.06, 0.05, 0.04, 0.95)
 	lbl.outline_size = 8
 	lbl.font_size = 34
-	lbl.text = "%s [%s]\n%.0f×%.0f×%.1f m · %s · %d lights" % [
-		str(rec["name"]), str(rec["key"]),
+	var pfx := "★ MODULAR · " if is_mod else ""
+	var ktag := str(rec.get("lot_id", rec["key"]))
+	lbl.text = "%s%s [%s]\n%.0f×%.0f×%.1f m · %s · %d lights" % [
+		pfx, str(rec["name"]), ktag,
 		float(rec["w"]), float(rec["d"]), float(rec["h"]),
 		str(rec["family"]), n_fix
 	]
@@ -1056,23 +1253,35 @@ func _populate_pois_and_minimap(kmeta: Dictionary, min_x: float, max_x: float, m
 			"target": Vector3(float(a0["x1"]), 2.2, az - 4.0),
 			"walk": true,
 		})
+	for rec0 in placed_lots:
+		var mr: Dictionary = rec0
+		if bool(mr.get("is_mod", false)):
+			var mdw: Vector3 = mr["door_world"]
+			poi_list.append({
+				"label": "[★ Modular Row] %s — %s" % [str(mr.get("lot_id", mr["key"])), str(mr["name"])],
+				"eye": mdw + Vector3(0.0, 0.0, 4.5),
+				"target": (mr["pos"] as Vector3) + Vector3(0.0, minf(3.5, float(mr["h"]) * 0.4), 0.0),
+				"walk": true,
+			})
+			break
 
 	for rec in placed_lots:
 		var r: Dictionary = rec
-		var rkey := str(r["key"])
+		var rkey := str(r.get("lot_id", r["key"]))
 		var rname := str(r["name"])
+		var mod_badge := "★ " if bool(r.get("is_mod", false)) else ""
 		var dw: Vector3 = r["door_world"]
 		var iw: Vector3 = r["inside_world"]
 		var cpos: Vector3 = r["pos"]
 		poi_list.append({
-			"label": "[Door] %s — %s" % [rkey, rname],
+			"label": "[Door] %s%s — %s" % [mod_badge, rkey, rname],
 			"eye": dw,
 			"target": cpos + Vector3(0.0, minf(2.6, float(r["h"]) * 0.35), 0.0),
 			"walk": true,
 		})
 		if bool((r["lighting"] as Dictionary).get("enclosed", false)):
 			poi_list.append({
-				"label": "[Inside] %s — %s" % [rkey, rname],
+				"label": "[Inside] %s%s — %s" % [mod_badge, rkey, rname],
 				"eye": iw,
 				"target": iw + Vector3(0.4, 0.35, -2.5),
 				"walk": true,
@@ -1084,7 +1293,7 @@ func _populate_pois_and_minimap(kmeta: Dictionary, min_x: float, max_x: float, m
 	if mm != null:
 		mm.clear()
 		mm.set_frame(min_x - 16.0, max_x + 16.0, min_z - 16.0, max_z + 16.0)
-		host_ui.minimap_title.text = "KIT MAP — %s" % current_kit_id.to_upper()
+		host_ui.minimap_title.text = "KIT MAP — %s%s" % [current_kit_id.to_upper(), " (MODULAR 6×)" if modular_showcase_mode else ""]
 		for av in avenues:
 			var ad: Dictionary = av
 			mm.add_strip(Vector2(float(ad["x0"]), float(ad["z"])), Vector2(float(ad["x1"]), float(ad["z"])), float(ad["w"]), {"tag": "road", "name": "Avenue"})
@@ -1095,20 +1304,23 @@ func _populate_pois_and_minimap(kmeta: Dictionary, min_x: float, max_x: float, m
 			var hw := float(r2["w"]) * 0.5
 			var hd := float(r2["d"]) * 0.5
 			var fam := str(r2["family"]).to_lower()
-			var tag := "arcology" if (fam.contains("arcolog") or fam.contains("tower") or fam.contains("civic")) else "building"
+			var is_m2 := bool(r2.get("is_mod", false))
+			var tag := "arcology" if (is_m2 or fam.contains("arcolog") or fam.contains("tower") or fam.contains("civic")) else "building"
+			var lid2 := str(r2.get("lot_id", r2["key"]))
 			mm.add_rect(lp.x - hw, lp.x + hw, lp.z - hd, lp.z + hd, {
 				"tag": tag,
-				"name": "%s (%s)" % [str(r2["name"]), str(r2["key"])],
-				"piece_key": str(r2["key"]),
+				"name": "%s (%s)" % [str(r2["name"]), lid2],
+				"piece_key": lid2,
 			})
-			if li % label_stride == 0:
-				mm.add_label(lp.x, lp.z, str(r2["key"]), {"size": 9, "col": Color(0.95, 0.90, 0.76)})
+			if is_m2 or li % label_stride == 0:
+				mm.add_label(lp.x, lp.z, lid2, {"size": 9, "col": Color(1.0, 0.88, 0.42) if is_m2 else Color(0.95, 0.90, 0.76)})
 		mm.reset_view()
 
 
 func _apply_batch_shot_entry(entry: Dictionary) -> void:
 	var want_kit := str(entry.get("kit", current_kit_id))
 	var want_var := int(entry.get("variant", 0))
+	var want_mod := bool(entry.get("modular_only", modular_showcase_mode)) if entry.has("modular_only") else modular_showcase_mode
 	if entry.has("hour") and sky != null:
 		sky.hour = fposmod(float(entry["hour"]), 24.0)
 		sky._update()
@@ -1121,8 +1333,9 @@ func _apply_batch_shot_entry(entry: Dictionary) -> void:
 			btn_doors_all.text = "Doors (O): Open All" if doors_open_all else "Doors (O): Shut"
 	if host_ui != null and entry.has("hide_ui"):
 		host_ui.set_chrome_visible(not bool(entry["hide_ui"]))
-	if want_kit != current_kit_id or want_var != current_variant:
+	if want_kit != current_kit_id or want_var != current_variant or want_mod != modular_showcase_mode:
 		current_variant = want_var
+		modular_showcase_mode = want_mod
 		_load_kit(want_kit)
 	else:
 		KratorKitDoors.set_all_open(door_rig, 1.0 if doors_open_all else 0.0, true)
@@ -1164,7 +1377,7 @@ func _apply_cli_initial_view_core() -> void:
 	if _cli_piece != "":
 		for rec in placed_lots:
 			var r: Dictionary = rec
-			if str(r["key"]) == _cli_piece:
+			if str(r.get("lot_id", "")) == _cli_piece or str(r["key"]) == _cli_piece:
 				if _cli_rel_eye.size() >= 3:
 					var c0: Vector3 = r["pos"]
 					var eye_v := c0 + Vector3(float(_cli_rel_eye[0]), float(_cli_rel_eye[1]), float(_cli_rel_eye[2]))
@@ -1322,7 +1535,7 @@ func _on_minimap_picked(xz: Vector2, shift_pressed: bool, rec: Dictionary) -> vo
 	if pkey != "":
 		for lot in placed_lots:
 			var lr: Dictionary = lot
-			if str(lr["key"]) == pkey:
+			if str(lr.get("lot_id", "")) == pkey or str(lr["key"]) == pkey:
 				if shift_pressed:
 					_place_viewer(lr["door_world"], lr["pos"] + Vector3(0.0, 2.0, 0.0), true)
 				else:
@@ -1838,3 +2051,51 @@ func _process(dt: float) -> void:
 				print("WROTE_SHOT " + abs_p)
 			_shot_path = ""
 			get_tree().quit(0)
+
+
+func _active_seed_string() -> String:
+	if modular_showcase_mode:
+		return "%s:showcase (seed=%d)" % [current_kit_id, modular_seed]
+	var near_key := ""
+	if walker != null and not placed_lots.is_empty():
+		var best_d := 1e9
+		for lt: Variant in placed_lots:
+			if lt is Dictionary:
+				var p: Vector3 = (lt as Dictionary).get("pos", Vector3.ZERO)
+				var d := walker.global_position.distance_to(p)
+				if d < best_d:
+					best_d = d
+					near_key = str((lt as Dictionary).get("key", ""))
+	if near_key != "":
+		return "%s:%s#v%d (seed=%d)" % [current_kit_id, near_key, current_variant, modular_seed]
+	return "%s#v%d (seed=%d)" % [current_kit_id, current_variant, modular_seed]
+
+
+func _reroll_modular_seed() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var next_seed := rng.randi_range(10000, 99999)
+	if next_seed == modular_seed:
+		next_seed = 10000 + ((next_seed + 7919) % 90000)
+	modular_seed = next_seed
+	if not modular_showcase_mode:
+		var next_v := modular_seed % 6
+		if next_v == current_variant:
+			next_v = (current_variant + 1) % 6
+		current_variant = next_v
+	_load_kit(current_kit_id)
+
+
+func _copy_modular_seed() -> void:
+	var txt := _active_seed_string()
+	DisplayServer.clipboard_set(txt)
+	if btn_copy_seed != null:
+		btn_copy_seed.text = "Copied!"
+	if seed_badge_lbl != null:
+		seed_badge_lbl.text = "Copied seed: " + txt
+	get_tree().create_timer(1.8).timeout.connect(func():
+		if is_instance_valid(btn_copy_seed):
+			btn_copy_seed.text = "Copy Seed"
+		if is_instance_valid(seed_badge_lbl):
+			seed_badge_lbl.text = ("Seed: %d" % modular_seed) if modular_seed != 0 else ("Seed: default (v%d)" % current_variant)
+	)

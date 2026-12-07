@@ -46,19 +46,35 @@ QIBLAI = ['89q0-qb-helpers.js', '89q0x-qb-xanadui.js', '89q0y-qb-script.js', '89
           '89q2-qb-trades.js', '89q3-qb-sacred.js', '89q3m-qb-meditation.js', '89q4-qb-temple.js', '89q5-qb-interiors.js']
 
 
-def files(scrap=False, qiblai=False):
+def files(scrap=False, qiblai=False, modular=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
     import xanadu as kxa
     names = {f: p for f, p in kxa.paths().items() if f not in SKIP and f[:2] < SKIP_FROM}
-    if scrap:   # Scrap Xanadu (PLAN-SCRAP.md), opt-in, and core/rand, whose hash varies its panels
+    if scrap:   # Scrap Xanadu (PLAN-SCRAP.md), opt-in, its modular houses (SCRAP_MOD), and core/rand + core/modhouse
         names.update(kxa.paths(kxa.SCRAP))
+        names.update(kxa.extra_paths(kxa.SCRAP_MOD))
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     if qiblai:   # the Qiblai kit's buildings (QIBLAI above), read in place
         names.update({f: os.path.join(QIBLAI_DIR, f) for f in QIBLAI})
+    if modular:
+        names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        names['20-modhouse-donors.js'] = os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js')
+        if qiblai:
+            for qmf in ('89q6a-qb-mod-record.js', '89q6b-qb-mod-parts.js', '89q6c-qb-mod-houses.js'):
+                qmp = os.path.join(QIBLAI_DIR, qmf)
+                if os.path.isfile(qmp):
+                    names[qmf] = qmp
+        elif not scrap:
+            for xmf in ('88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'):
+                xmp = os.path.join(HERE, 'extra', xmf)
+                if os.path.isfile(xmp):
+                    names[xmf] = xmp
     names.update({f: os.path.join(ROOT, 'kits', 'ancients', 'src', f) for f in kxa.ANCIENTS_CORE})
-    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN})
+    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN + (kxa.HOLLOW_VERN if modular else [])})
     names.update({f: os.path.join(ROOT, 'core', 'door', f) for f in kxa.DOOR})   # core/door's records and glass, as the Vernacular bundle carries them
     for f in os.listdir(MATS):   # core/materials (a src/ copy of the same name would win: none today)
         if f[0].isdigit() and f.endswith('.js') and f not in names:
@@ -102,17 +118,23 @@ var XAK_SHARED = {};
 function xakProto(key, v, o) {
   var D = VERN.defs[key]; if (!D) return null; o = o || {};
   KIT.order.forEach(function (n) { KIT.items[n].length = 0; KIT.meshes[n] = null; }); KDOOR.clear();
-  var G = new THREE.Group(); G.name = key + '#' + (v | 0); var r0 = REG.length;
-  try { withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }); }); kbake(G);
+  if (typeof FLORA_SOCKETS !== 'undefined') FLORA_SOCKETS.length = 0;
+  var G = new THREE.Group(); G.name = key + '#' + (v | 0); var r0 = REG.length, _xFlora = [];
+  try { withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, drop: o.drop || 0, footC: o.footC, rotor: o.rotor }); });
+    if (typeof FLORA_SOCKETS !== 'undefined') _xFlora = FLORA_SOCKETS.slice();
+    kbake(G);
     KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.userData.kdef = n; im.name = n;
       im.material = XAK_SHARED[n] || (XAK_SHARED[n] = im.material); im.material.userData.kdef = n; }); }
   catch (e) { XAK_ERRS.push(key + ': ' + String(e && e.stack || e).slice(0, 600)); return null; }
-  finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); }
-  /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), every one
-     locked: the kit's bodies are solid. A host that keeps the leaves as instances can register them in its own KDOOR */
-  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });
+  finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); if (typeof FLORA_SOCKETS !== 'undefined') FLORA_SOCKETS.length = 0; }
+  /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), each with its
+     own lock: a door on a solid body (nothing behind it) comes locked, one onto a hollow body's room unlocked; a host locks and
+     unlocks them in its own KDOOR (KDOOR.lock). o.carved: the host cuts every doorway through and stands a room behind it (the
+     Godot pack, tools/kit_pack.py), so a solid body's lock is dropped; a lock is otherwise the door's own (the owner, 2026-12-05:
+     doors lock and unlock, never all forced open). A host that keeps the leaves as instances can register them in its own KDOOR */
+  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved ? false : !!R.locked, idx: R.idx }; });
   KDOOR.clear();
-  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors });
+  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors, floraSockets: _xFlora });
   return G;
 }
 function xakDims() { var out = {}; VERN.order.forEach(function (k) { var D = VERN.defs[k]; if (!/^xa_/.test(k)) return;
@@ -137,8 +159,8 @@ RAND_BIND = 'KRAND = XAK_WIN.KRAND;' + NL
 SCRAP_OPEN = ['xa_scrap_house', 'xa_scrap_row', 'xa_scrap_court', 'xa_scrap_bazaar', 'xa_scrap_serai', 'xa_scrap_gate', 'xa_scrap_tower',
               'xa_scrap_shrine', 'xa_scrap_bridge', 'xa_scrap_guild_salvage', 'xa_scrap_guild_hall', 'xa_scrap_store', 'xa_scrap_bath',
               'xa_scrap_tank_house', 'xa_scrap_silos', 'xa_scrap_hull', 'xa_scrap_glint', 'xa_scrap_shacks', 'xa_scrap_farm']
-SCRAP_LOCK_OLD = "w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });"
-SCRAP_LOCK_NEW = ("w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.unlocked && XAK_OPEN.indexOf(key) >= 0 ? false : false, idx: R.idx }; });")
+SCRAP_LOCK_OLD = "w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved ? false : !!R.locked, idx: R.idx }; });"
+SCRAP_LOCK_NEW = ("w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.carved || (o.unlocked && XAK_OPEN.indexOf(key) >= 0) ? false : !!R.locked, idx: R.idx }; });")
 SCRAP_TAIL_HEAD = ('/* the defs whose doors open onto an interior (kits/interiors/sets/xanadu-scrap.js): XAK.proto(key, v, {unlocked: true}) '
                    'returns their door records unlocked; every other door stays locked (a solid body) */' + NL +
                    'var XAK_OPEN = ' + repr(SCRAP_OPEN).replace("'", '"') + ';' + NL)
@@ -151,17 +173,18 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
                    "if (K.packed('qiblai', 'qAshlar')) K.bindMat('qiblai', MAT, { tile: K.ANCIENT_TILES }); return b; }")
 
 
-def bundle(key='XAK', scrap=False, qiblai=False):
+def bundle(key='XAK', scrap=False, qiblai=False, modular=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     Without either the bundle is what it always was."""
-    fs = files(scrap, qiblai)
+    fs = files(scrap, qiblai, modular=modular)
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
                    + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
     tail = TAIL
-    if scrap:
+    if scrap or modular:
         body = 'var KRAND;' + NL + body
+    if scrap:
         assert SCRAP_LOCK_OLD in tail, 'kit_bundle: the proto door line moved; update SCRAP_LOCK_OLD'
         tail = SCRAP_TAIL_HEAD + tail.replace(SCRAP_LOCK_OLD, SCRAP_LOCK_NEW)
     if qiblai:

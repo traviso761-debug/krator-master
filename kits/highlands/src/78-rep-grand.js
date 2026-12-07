@@ -66,9 +66,6 @@ function hnRCArch(x,y,z,ry,R,Hs,T,fillTo,Wo,fillItem,fillC,vC_){const n=11;
   for(const s of[-1,1]){const u0=xin,u1=Wo;if(u1<=u0)continue;const p=loc(x,z,s*(u0+u1)/2,-T/2,ry);vB(fillItem,p[0],y+y0,p[1],u1-u0,y1-y0,T,ry,fillC);}}
  if(fillTo>y+Hs+R){const p=loc(x,z,0,-T/2,ry);vB(fillItem,p[0],y+Hs+R*(m-1)/m,p[1],2*R*.6,fillTo-(y+Hs+R*(m-1)/m),T,ry,fillC);}}
 
-// Townsfolk standing on a floor at height y (vnFolk always stands them on the ground).
-function hnRCFolk(x,y,z,n,spread){for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread),c=hC(vPick([0xe8d9b8,0xc9442a,0x2f8f8a,0x7a3d8a,0xe0a030,0x3b4a8a,0x8a6a3a]));
- kput('figB',[px,y,pz],qEuler(0,rng()*TAU,0),1,c);kput('figH',[px,y,pz],null,1,hC(0xc9a17e));}}
 // Heaps (coal, spoil, gravel, grain), furnace glow, still water — kit items of this package.
 kdef('hRCHeap',VCONE,MAT.rubbleW);MAT.rcGlow=new THREE.MeshBasicMaterial({color:0xd8380a,toneMapped:false});kdef('hRCGlow',VBOX,MAT.rcGlow);
 MAT.rcWater=hStd({color:0xffffff,roughness:.18,metalness:.2});kdef('hRCWater',VBOX,MAT.rcWater);
@@ -294,10 +291,10 @@ function buildHlRepHallRepublic(G,o){reseed(21201+(o.v|0));
  vnDoor(0,FL,rz0,Math.PI,2.2,3.2,'vStone',ash,hC(vPick(HPAL.tar)),false);hnForm('hFormA',0,FL+3.45,rz0-.02,Math.PI,2.6,1.3);
  // ---- parterres either side of the forecourt: lawns in clipped hedges, topiary cones, and clipped balls along the platform
  for(const s of[-1,1]){const gx=s*26.5,gz=44.5;vB('hPaint',gx,0,gz,15,.2,12,0,hC(0x5a8a3e));
-  for(const [u,v,w,d] of [[0,5.6,15,.8],[0,-5.6,15,.8],[7.1,0,.8,10.4],[-7.1,0,.8,10.4],[0,0,9,.6],[0,0,.6,7]])vB('hRCHedgeB',gx+u,0,gz+v,w,.9,d,0,hC(0x3f6a2e));
-  for(const [u,v] of [[-4,-2.6],[4,-2.6],[-4,2.6],[4,2.6]]){kput('hRCLeaf',[gx+u,1.7,gz+v],null,[.85,1.7,.85],hC(0x3a6a2c));}
-  for(let k=0;k<6;k++){const x=s*(20+k*5.6);vB('vStone',x,FL,33.2-2.4,1.2,.6,1.2,0,ash);kput('hRCLeaf',[x,FL+1.3,30.8],null,[.8,.8,.8],hC(0x3f6a2e));}}
- vnFolk(0,45,10,5);hnRCFolk(-22,FL,26,4,3);hnRCFolk(22,FL,26,4,3);hnRCFolk(-22,FL,19.2,3,1.8);hnRCFolk(22,FL,19.2,3,1.8);
+  for(const [u,v,w,d] of [[0,5.6,15,.8],[0,-5.6,15,.8],[7.1,0,.8,10.4],[-7.1,0,.8,10.4],[0,0,9,.6],[0,0,.6,7]])if(typeof kFloraSocket==='function')kFloraSocket('hedge',gx+u,0,gz+v,0,{w,d,h:.9});
+  for(const [u,v] of [[-4,-2.6],[4,-2.6],[-4,2.6],[4,2.6]])if(typeof kFloraSocket==='function')kFloraSocket('shrub',gx+u,0,gz+v,0,{h:1.7,r:.85,hint:'topiary'});
+  for(let k=0;k<6;k++){const x=s*(20+k*5.6);vB('vStone',x,FL,33.2-2.4,1.2,.6,1.2,0,ash);if(typeof kFloraSocket==='function')kFloraSocket('planter',x,FL+.6,30.8,0,{w:1.2,d:1.2});}}
+ hlRngSkip(56);
  if(IX){hnPlan({wallC:cream});hnHallChamber(FL);}}
 
 // the Assembly's chamber (the interiors on: kits/highlands/hall/BLUEPRINT.md, "The chamber"): a horseshoe of five tiers of
@@ -400,22 +397,22 @@ function buildHlRepFortress(G,o){reseed(21211+(o.v|0));const X=36,Z=32,TW=10,TH=
  FURNISH('hl_rep_civic_well',6,0,2,0,{v:1});   // the windlass well
  hnRCPave(0,22,8,14,0,hC(vPick(HPAL.rubble)),2.2);
  for(let k=0;k<4;k++)hnBarrel(20+k*.8,0,-10+(k%2)*.8,.35,.9);hnCrate(18,0,-9,1,.3);
- vnFolk(0,14,8,8);vnFolk(-18,4,4,3);}
+ }
 
 // ================================================================= WALLS AND GATES
 function buildHlRepWall(G,o){reseed(21221+(o.v|0));const len=o.len||40;
  vnReg('Town wall',0,0,Math.min(len/2,26),12);if(len>52)for(const s of[-1,1])vnReg('Town wall',s*len/3,0,len/6+1,12);
- hnRCWallRun(0,0,len,0,{hoard:(o.v|0)%2===0,stair:1,ends:true,lamps:true});vnFolk(0,-5,2,len/4);}
+ hnRCWallRun(0,0,len,0,{hoard:(o.v|0)%2===0,stair:1,ends:true,lamps:true});}
 function buildHlRepWallTower(G,o){reseed(21231+(o.v|0));const W=8.5,H=16;const red=hC(vPick(HPAL.redwood)),slate=hC(vPick(HPAL.slate));
  vnReg('Wall tower',0,0,9,H+26);
  for(const s of[-1,1])hnRCWallRun(s*(W/2+2.6),0,5.6,0,{wood:red,roofC:slate,ends:true});
  hnRCTower(0,0,.6,W,H,0,{roof:(o.v|0)%2?'tent':'spire',clock:(o.v|0)%3===2,lit:vLit(),roofC:slate,beamC:red,flag:true});
- vnDoor(0,0,.6-W/2,Math.PI,1.4,2.3,'vStone',hC(vPick(HPAL.ashlar)),hC(vPick(HPAL.tar)),false);vnFolk(0,-7,1,2);}
+ vnDoor(0,0,.6-W/2,Math.PI,1.4,2.3,'vStone',hC(vPick(HPAL.ashlar)),hC(vPick(HPAL.tar)),false);}
 function buildHlRepGate(G,o){reseed(21241+(o.v|0));
  vnReg('Town gate',0,0,16,44);
  hnRCGate(0,0,0,{stubs:5});
  hnRCPave(0,8.5,12,6,0,hC(vPick(HPAL.rubble)),1.6);hnRCPave(0,-8.5,12,6,0,hC(vPick(HPAL.rubble)),1.6);
- vnFolk(0,10,4,4);for(const s of[-1,1])vnFolk(s*3.2,5.8,1,.2);}
+ for(const s of[-1,1]){}}
 
 // ================================================================= INDUSTRY
 // The glowing hearth seen through a doorway (face at z, facing +z): a stone hearth, its fire, embers, an iron hood.
@@ -487,7 +484,7 @@ function buildHlRepForgehouse(G,o){reseed(21301+(o.v|0));
  // ---- jib cranes, lamps, the smiths
  hnRCJib(-3,12,9,7,.9,red,'vRustB');hnRCJib(25,14,8,6,-.5,red,'vRustB');
  if(vLit()){for(const x of[-40,-20,0,20,40])hnLampPost(x,0,31,4.4);hnLampPost(-8,0,8,4.4);}
- vnFolk(0,8,5,3.5);vnFolk(-18,23,3,2);vnFolk(14,20,3,4);vnFolk(32,16,2,3);}
+ }
 
 // ---------------------------------------------------------------- the generator
 // The Republic's electric house: a stone engine hall with tall arched lit windows, gable to the road, a boiler
@@ -525,7 +522,7 @@ function buildHlRepGenerator(G,o){reseed(21311+(o.v|0));
   let last=[tx+3,7.9,tz+5];for(const [px,pz] of [[18,7],[17,13]]){vPst('vPost',px,0,pz,.14,8.6,aged);vB('vWood',px,8.0,pz,1.8,.14,.14,0,aged);for(const s of[-1,1])vBall('vBallW',px+s*.7,8.25,pz,.09,por,.12);
    vBeam(last,[px-.7,8.25,pz],.025,iron,'vRope');last=[px-.7,8.25,pz];}}
  if(vLit()){hnLampPost(HX+6,0,HZ+HD/2+3,4);hnLampPost(HX-6,0,HZ+HD/2+3,4);hnLampPost(16,0,-5,4);}
- hnCrate(HX-8,0,HZ+8,1,.3);hnBarrel(HX+7,0,HZ-8,.4,1);vnFolk(HX,HZ+HD/2+4,2,2);}
+ hnCrate(HX-8,0,HZ+8,1,.3);hnBarrel(HX+7,0,HZ-8,.4,1);}
 // the stoker's fire-door in the boiler house wall (face toward -x)
 function hnRCStoke(x,z){vB('hRCGlow',x,.5,z,.06,.7,1.2,0);for(let k=0;k<3;k++)vBall('vEmber',x-.15,.6+rr(0,.3),z+rr(-.4,.4),.1);}
 

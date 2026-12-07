@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
 FILES = ['55-mid-example.js', '56-mid.js', '57-poor.js', '58-rich.js',
          '59-civic.js', '59a-civic-park.js', '59b-civic-library.js', '59c-civic-furniture.js']
+MOD = ['59m-yu-mod-record.js', '59n-yu-mod-parts.js', '59o-yu-mod-houses.js']
 
 
 def path(f):

@@ -231,6 +231,39 @@
   /* --- start on the first row */
   if (rows.length) gotoRow(0);
 
+  /* --- library detail maps (tex/*.webp via KF_TEX_META, matching krator-furniture-detail.js) when served over HTTP (?tex=0 disables) */
+  window._texPending = 0;
+  if (location.protocol !== 'file:' && qs.get('tex') !== '0' && typeof KF_TEX_META !== 'undefined' && KF_TEX_META) {
+    const _detCache = {};
+    function _detLookup(name) {
+      if (!name || !KF_TEX_META[name]) return null;
+      if (_detCache[name]) return _detCache[name];
+      const L = KF_TEX_META[name], t = new THREE.Texture(), img = new Image();
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+      window._texPending++;
+      img.onload = function () { t.image = img; t.needsUpdate = true; window._texPending--; };
+      img.onerror = function () { window._texPending--; };
+      img.src = '../tex/' + L.file;
+      const sc = L.scale == null ? 0.5 : L.scale, mn = L.mean == null ? 0.5 : L.mean;
+      return (_detCache[name] = { map: t, tile: 1 / sc, gain: 1 / Math.max(0.05, Math.pow(mn, 2.2)) });
+    }
+    _matCache.forEach(function (mt) {
+      if (!mt || !mt.isMeshStandardMaterial || mt.map) return;
+      const u = mt.userData || {}, D = _detLookup(u.texFamily) || _detLookup(u.family);
+      if (!D) return;
+      mt.map = D.map;
+      mt.onBeforeCompile = function (sh) {
+        sh.uniforms.uDetTile = { value: D.tile }; sh.uniforms.uDetGain = { value: D.gain };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKfP;varying vec3 vKfN;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvKfP=(modelMatrix*vec4(transformed,1.0)).xyz;vKfN=normalize(mat3(modelMatrix)*objectNormal);');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKfP;varying vec3 vKfN;uniform float uDetTile;uniform float uDetGain;')
+          .replace('#include <map_fragment>', '#ifdef USE_MAP\nvec3 kW=pow(abs(normalize(vKfN))+1e-4,vec3(4.0));kW/=(kW.x+kW.y+kW.z);vec3 kP=vKfP*uDetTile;vec4 texelColor=texture2D(map,kP.zy)*kW.x+texture2D(map,kP.xz)*kW.y+texture2D(map,kP.xy)*kW.z;texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=texelColor.rgb*uDetGain;\n#endif');
+      };
+      mt.customProgramCacheKey = function () { return 'kf-sheet-detail'; };
+      mt.needsUpdate = true;
+    });
+  }
+
   window._catalog = { sheet: sheet, page: page, pages: PAGES.map(function (p) { return p[0]; }), pageOf: pageOf,
     /* every page's rows, ignoring ?cultures and ?keys, as { page, title, keys }: verify.py's page-coverage check */
     pageRows: function () { return furnGroups('all', true).map(function (g) { return { page: g.page, title: g.title, keys: g.items.map(function (A) { return A.key; }) }; }); },

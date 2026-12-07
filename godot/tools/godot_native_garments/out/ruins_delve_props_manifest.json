@@ -1,0 +1,435 @@
+{
+ "compiler_version": 2,
+ "culture": "historians",
+ "module": "ruins_delve_props",
+ "compile_seconds": 12.4,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 24,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 25.58,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Historian Delver's Saffron-Whipped Belay Rope Coil & Bronze Carabiners",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_belay_rope_coil",
+   "name": "Historian Delver's Saffron-Whipped Belay Rope Coil & Bronze Carabiners",
+   "glb": "pieces/props/dlv_belay_rope_coil.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Non-Sparking Phosphor-Bronze Delver Piton Hammer & 3 Rock Pitons",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_bronze_piton_hammer_set",
+   "name": "Non-Sparking Phosphor-Bronze Delver Piton Hammer & 3 Rock Pitons",
+   "glb": "pieces/props/dlv_bronze_piton_hammer_set.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bronze Figure-Eight Descender Horn & Knotted Abseil Line Hank",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_knotted_abseil_line",
+   "name": "Bronze Figure-Eight Descender Horn & Knotted Abseil Line Hank",
+   "glb": "pieces/props/dlv_knotted_abseil_line.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Compact Ash-Rung & Braided-Cord Shaft Rope-Ladder Bundle",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_folding_rope_ladder_bundle",
+   "name": "Compact Ash-Rung & Braided-Cord Shaft Rope-Ladder Bundle",
+   "glb": "pieces/props/dlv_folding_rope_ladder_bundle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Parabolic Burnished-Brass Acetylene Delve Lamp & Dripper Tank",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_brass_carbide_brow_lamp",
+   "name": "Parabolic Burnished-Brass Acetylene Delve Lamp & Dripper Tank",
+   "glb": "pieces/props/dlv_brass_carbide_brow_lamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Saffron Leather Waymark Kit (Red-Ochre, White-Chalk & Charcoal Crayons)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ochre_chalk_waymark_kit",
+   "name": "Saffron Leather Waymark Kit (Red-Ochre, White-Chalk & Charcoal Crayons)",
+   "glb": "pieces/props/dlv_ochre_chalk_waymark_kit.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Graduated Brass-and-Ash Ruin-Floor Trap & Void Sounding Probe",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "blade": [
+    0.48,
+    0.77
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ruin_floor_sounding_probe",
+   "name": "Graduated Brass-and-Ash Ruin-Floor Trap & Void Sounding Probe",
+   "glb": "pieces/props/dlv_ruin_floor_sounding_probe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tungang-Code Shuttered Brass & Lead Shaft-Signaling Lantern",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_tungang_code_shutter_lamp",
+   "name": "Tungang-Code Shuttered Brass & Lead Shaft-Signaling Lantern",
+   "glb": "pieces/props/dlv_tungang_code_shutter_lamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Titanium-and-Brass Hex-Socket Bulkhead Override T-Crank",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_ancient_override_crank_key",
+   "name": "Salvaged Titanium-and-Brass Hex-Socket Bulkhead Override T-Crank",
+   "glb": "pieces/props/dlv_ancient_override_crank_key.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tarred-Canvas & Cast-Lead Wreck-Diver Weight Belt w/ Brass Quick-Release",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Delve & Rope Gear",
+   "id": "dlv_diver_lead_sole_weight_belt",
+   "name": "Tarred-Canvas & Cast-Lead Wreck-Diver Weight Belt w/ Brass Quick-Release",
+   "glb": "pieces/props/dlv_diver_lead_sole_weight_belt.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-1 Pre-Cataclysm Hexagonal Voltaic Energy Cell (Glowing Cyan Charge)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc1_voltaic_energy_cell",
+   "name": "RC-1 Pre-Cataclysm Hexagonal Voltaic Energy Cell (Glowing Cyan Charge)",
+   "glb": "pieces/props/rel_rc1_voltaic_energy_cell.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-2 Etched Glass-Ceramic Ancient Data Slate (AUX-7 & Cyan Micro-Circuits)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc2_etched_data_slate",
+   "name": "RC-2 Etched Glass-Ceramic Ancient Data Slate (AUX-7 & Cyan Micro-Circuits)",
+   "glb": "pieces/props/rel_rc2_etched_data_slate.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-3 Salvaged Ancient Luminary Strip Shard (Warm-Cyan Glow)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc3_flickering_cyan_strip_shard",
+   "name": "RC-3 Salvaged Ancient Luminary Strip Shard (Warm-Cyan Glow)",
+   "glb": "pieces/props/rel_rc3_flickering_cyan_strip_shard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-4 Riveted Ancient Chassis Spec Plate (SEC-04 Stencil & Saffron Seal)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc4_ancient_chassis_spec_plate",
+   "name": "RC-4 Riveted Ancient Chassis Spec Plate (SEC-04 Stencil & Saffron Seal)",
+   "glb": "pieces/props/rel_rc4_ancient_chassis_spec_plate.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-5 Brass-Caged Frosted Cryo-Biogel Ampoule Cradle (Emerald-Cyan Glow)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc5_cryo_biogel_ampoule_cradle",
+   "name": "RC-5 Brass-Caged Frosted Cryo-Biogel Ampoule Cradle (Emerald-Cyan Glow)",
+   "glb": "pieces/props/rel_rc5_cryo_biogel_ampoule_cradle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "RC-6 Tainted Subcore Resonator in Lead-Wire Quarantine Cage (Violet-Magenta Fissures)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_rc6_tainted_subcore_resonator",
+   "name": "RC-6 Tainted Subcore Resonator in Lead-Wire Quarantine Cage (Violet-Magenta Fissures)",
+   "glb": "pieces/props/rel_rc6_tainted_subcore_resonator.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Pre-Cataclysm Harmonic-Drive Servo Actuator & Ball-Screw",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_salvaged_servo_actuator",
+   "name": "Salvaged Pre-Cataclysm Harmonic-Drive Servo Actuator & Ball-Screw",
+   "glb": "pieces/props/rel_salvaged_servo_actuator.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Procrastinator Vault Nested Copper-and-Quartz Stasis Chrono-Coil",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Relic Classes RC-1..RC-6",
+   "id": "rel_procrastinator_chrono_coil",
+   "name": "Procrastinator Vault Nested Copper-and-Quartz Stasis Chrono-Coil",
+   "glb": "pieces/props/rel_procrastinator_chrono_coil.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Order of Historians Saffron Keepwell Satchel w/ Sheet-Lead Collar & Brass Clasps",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_saffron_keepwell_satchel",
+   "name": "Order of Historians Saffron Keepwell Satchel w/ Sheet-Lead Collar & Brass Clasps",
+   "glb": "pieces/props/hist_saffron_keepwell_satchel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Order of Historians Saffron-Lacquered Containment Register Board (Seen/Said/Inferred Studs)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_scp_containment_register_board",
+   "name": "Order of Historians Saffron-Lacquered Containment Register Board (Seen/Said/Inferred Studs)",
+   "glb": "pieces/props/hist_scp_containment_register_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Turned Brass-and-Lead Quarantine Seal Stamp w/ Saffron Wrist-Cord",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_saffron_lead_seal_stamp",
+   "name": "Turned Brass-and-Lead Quarantine Seal Stamp w/ Saffron Wrist-Cord",
+   "glb": "pieces/props/hist_saffron_lead_seal_stamp.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Thick Cast-Lead & Brass-Hasped RC-6 Containment Casket w/ Saffron Band",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "hist_lead_lined_rc6_casket",
+   "name": "Thick Cast-Lead & Brass-Hasped RC-6 Containment Casket w/ Saffron Band",
+   "glb": "pieces/props/hist_lead_lined_rc6_casket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Waxed-Paper Delver's Pressed Pemmican & Honey-Oat Hardtack Bar",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.044
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "Bite_DelverHardtackPemmicanBar",
+   "name": "Waxed-Paper Delver's Pressed Pemmican & Honey-Oat Hardtack Bar",
+   "glb": "pieces/props/Bite_DelverHardtackPemmicanBar.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Saffron-Lacquered & Brass-Banded Double-Walled Expedition Thermos Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.118,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Order Containment & Provisions",
+   "id": "Sip_HistorianSaffronThermosFlask",
+   "name": "Saffron-Lacquered & Brass-Banded Double-Walled Expedition Thermos Flask",
+   "glb": "pieces/props/Sip_HistorianSaffronThermosFlask.glb",
+   "godot_native": true
+  }
+ ]
+}

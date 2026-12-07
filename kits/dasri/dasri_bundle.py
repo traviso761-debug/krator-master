@@ -2,18 +2,20 @@
 """The Dasri kit sealed as ONE closure for another world: dasri_bundle.bundle(tex=True) -> JS text (kits/dasri/API.md).
 
     import sys; sys.path.insert(0, '<repo>/kits/dasri'); import dasri_bundle
-    js = dasri_bundle.bundle()                       # defines globals DASRI and DS after three.js
+    js = dasri_bundle.bundle()                       # defines globals DASRI and DS after three.js (28 static defs)
+    js = dasri_bundle.bundle(modular=True)           # also seals KMODHOUSE + DSMOD + 7 ds_mod_* defs (DASRI.MOD = DSMOD)
     js, files = dasri_bundle.bundle(with_files=True) # plus repo-relative files read (for --list-sources)
 
 Seals core/engine (10-core, 27-mat, 30-geo, 36-def, 36o-open, 36s-stair), core/rand (KRAND), core/materials/record (KMAT),
-and kits/dasri's data + builder + host fragments (26k..80-ds-host.js) inside an IIFE so internal globals never collide with
-a settlement's or openworld's scope. Needs only a global THREE (r128).
+and kits/dasri's data + builder + host fragments (26k..80-ds-host.js, plus core/modhouse & extra/88p..88r when modular=True)
+inside an IIFE so internal globals never collide with a settlement's or openworld's scope. Needs only a global THREE (r128).
 """
 import base64, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(HERE, 'src')
+EXTRA = os.path.join(HERE, 'extra')
 TEX = os.path.join(HERE, 'tex')
 NL = '\n'
 
@@ -24,7 +26,12 @@ CORE = [
     ('core/materials/record', '24-tex-def.js'),
     ('core/materials/record', '25-matlib-host.js'),
 ]
+MODHOUSE_CORE = [
+    ('core/modhouse', '10-core-modhouse.js'),
+    ('core/modhouse', '20-modhouse-donors.js'),
+]
 KIT_SKIP = ('00-head.html', '89-rows.js', '91z-ds-sheet.js', '96-ds-views.js', '99-host-tz-ds.js')
+EXTRA_SKIP = ('89m-ds-mod-rows.js', '91zm-ds-mod-cliff.js', '96m-ds-mod-views.js', '99-host-tzm-ds-mod.js')
 LEAN = ('brick', 'banco', 'qadad', 'stucco', 'ashlar', 'basalt', 'rubble', 'cedar', 'timber', 'halite')
 URBAN = ('brick', 'banco', 'qadad', 'stucco', 'ashlar', 'basalt', 'cedar', 'timber', 'halite', 'awning', 'rug', 'bronze', 'iron')
 VILLAGE = ('banco', 'roof', 'floor', 'qadad', 'rubble', 'cedar', 'timber', 'halite', 'rug', 'rope')
@@ -92,6 +99,12 @@ DASRI.DEFS = DEFS;
 DASRI.KIT = KIT;
 DASRI.TRADES = typeof DS_TRADES !== 'undefined' ? DS_TRADES : [];
 DASRI.ANIMU = ANIMU;
+if (typeof DSMOD !== 'undefined') {
+  DASRI.MOD = DSMOD;
+  DASRI.KMODHOUSE = typeof KMODHOUSE !== 'undefined' ? KMODHOUSE : null;
+  DASRI.modDraw = typeof dsModDraw !== 'undefined' ? dsModDraw : null;
+  DASRI.drawGrafts = typeof dsDrawGrafts !== 'undefined' ? dsDrawGrafts : null;
+}
 return DASRI;
 '''
 
@@ -109,10 +122,14 @@ def safe(js):
     return js.replace('</script', '<\\/script').replace('<script', '<\\x73cript')
 
 
-def files():
+def files(modular=False):
     fs = {f: os.path.join(ROOT, 'core', 'engine', f) for f in ENGINE}
     fs.update({f: os.path.join(ROOT, *d.split('/'), f) for d, f in CORE})
     fs.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit() and f.endswith('.js') and f not in KIT_SKIP})
+    if modular:
+        fs.update({f: os.path.join(ROOT, *d.split('/'), f) for d, f in MODHOUSE_CORE})
+        if os.path.isdir(EXTRA):
+            fs.update({f: os.path.join(EXTRA, f) for f in os.listdir(EXTRA) if f[0].isdigit() and f.endswith('.js') and f not in EXTRA_SKIP})
     return fs
 
 
@@ -162,8 +179,8 @@ def pack(tex=True, side=None):
     return "KMAT.pack('dasri', {\n" + ',\n'.join(out) + '\n});\n'
 
 
-def bundle(tex=True, with_files=False, furniture=False, side=None):
-    fs = files()
+def bundle(tex=True, with_files=False, furniture=False, side=None, modular=False):
+    fs = files(modular=modular)
     names = sorted(list(fs) + ['26-matlib-pack.js'])
     body = ''
     for n in names:
@@ -181,7 +198,7 @@ def bundle(tex=True, with_files=False, furniture=False, side=None):
 
 if __name__ == '__main__':
     mode = False if '--no-tex' in sys.argv else ('lean' if '--lean' in sys.argv else ('urban' if '--urban' in sys.argv else ('village' if '--village' in sys.argv else True)))
-    js = bundle(tex=mode, furniture='--furniture' in sys.argv)
+    js = bundle(tex=mode, furniture='--furniture' in sys.argv, modular='--modular' in sys.argv)
     if '--js' in sys.argv:
         sys.stdout.write(js)
     else:

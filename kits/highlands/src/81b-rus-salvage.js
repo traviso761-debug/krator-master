@@ -30,8 +30,8 @@ function buildHlRusTankStue(G,o){reseed(25001+(o.v|0));const R=2.1,L=9,yc=.45+R;
  hnRUTurf(1,2.65,vz,1.9,2.4,.9,Math.PI/2,.3,'hGableLog',log,2);vnStairs(1,0,vz+1.15,0,1.2,.45,2,'vStone',rub);
  hnRUShield(-.35,1.7,vz,-Math.PI/2,.4,hC(HPAL.red),hC(HPAL.white));
  hnWoodpile(-W/2-.4,0,-.5,Math.PI/2,3.6,1.4);hnBarrel(-2.2,0,R+1,.32,.8);
- hnRUHesje(-1,-D/2-2.4,0,6);hnRUBeast(W/2+1.8,1.5,2.2,'goat');hnRUBeast(W/2+1.2,3,1.2,'goat');
- vnFence(0,0,.8,W+5,D+6.5,0,hC(vPick(HPAL.aged)),2,1);vnFolk(-2.5,vz+2,1,1);}
+ hnRUHesje(-1,-D/2-2.4,0,6);hlRngSkip(2);
+ vnFence(0,0,.8,W+5,D+6.5,0,hC(vPick(HPAL.aged)),2,1);}
 
 // ---------------------------------------------------------------- 2. the container chalet
 // Two shipping containers side by side, their paint scrubbed back and the whole length done over in falu red, are the
@@ -53,8 +53,8 @@ function buildHlRusContChalet(G,o){reseed(25011+(o.v|0));const L=12,Y2=2.6,H2=2.
  hnRUBalcony(0,Y2+.2,D/2,0,L-1,1.3,tar,tar,true);
  vnStairs(L/2+1,0,1.2,Math.PI/2,1.1,Y2+.2,9,'vWood',tar);
  vnChimney(3.5,y0,-1.3,top-y0+.6,.12,true);
- hnWoodpile(-L/2-.6,0,-.4,Math.PI/2,4,1.6);hnRUTrough(-3,4.2,0,2.4);hnRUBeast(-3,6,0,'cow');hnRUBeast(2.4,6.2,-.3,'cow');
- vnFence(0,0,1.2,L+6,D+8,0,hC(vPick(HPAL.aged)),2,1);vnFolk(4,4.5,2,1.2);}
+ hnWoodpile(-L/2-.6,0,-.4,Math.PI/2,4,1.6);hnRUTrough(-3,4.2,0,2.4);hlRngSkip(2);
+ vnFence(0,0,1.2,L+6,D+8,0,hC(vPick(HPAL.aged)),2,1);}
 
 // ---------------------------------------------------------------- 3. the hull naust
 // A Norse boathouse: two long fieldstone walls roofed by a curved panel of rocket hull, ribs and all, turf and moss
@@ -79,7 +79,7 @@ function buildHlRusHullNaust(G,o){reseed(25021+(o.v|0));const L=16,R=4.6,arc=Mat
  for(const e of[-1,1]){const a=[0,.4,e*(bl/2-.4)],b=[0,1.7,e*(bl/2+.4)],c=[0,2.6,e*(bl/2+.2)];beam('vWood',a,b,.2,.24,bc);beam('vWood',b,c,.18,.2,bc);
   kput('vConeI',[0,2.75,e*(bl/2+.05)],vQ(e>0?0:Math.PI,Math.PI/2,0),[.1,.4,.14],hC(HPAL.red));}
  beam('vWood',[0,.5,1],[0,6,1],.14,.14,bc);
- for(let k=0;k<4;k++)hnBarrel(hw+.9,0,-L/2+2+k*1.1,.3,.8);hnWoodpile(-hw-.9,0,0,Math.PI/2,6,1.2);vnFolk(2.5,L/2+3,2,1.5);}
+ for(let k=0;k<4;k++)hnBarrel(hw+.9,0,-L/2+2+k*1.1,.3,.8);hnWoodpile(-hw-.9,0,0,Math.PI/2,6,1.2);}
 
 // ---------------------------------------------------------------- 4. the silo stabbur
 // A corrugated grain silo, its roof long gone, stood on a fieldstone ring: the village crowned it with a log loft
@@ -97,7 +97,7 @@ function buildHlRusSiloStabbur(G,o){reseed(25031+(o.v|0));const R=2.3,SH=7.2,W=5
  vnWin(0,SH+1,W/2,0,.6,.6,'shut','vWood',log);vnDoor(-1.6,SH+.22,W/2,0,.8,1.7,'vWood',log,tar,false);
  const pitch=1.15,y0=SH+.22+H,rise=pitch*W/2;hnGable(0,y0,0,W,W,pitch,0,'vShingleB',sh,.6,'vGableW',log);hnRUDragons(0,y0,0,W,W,rise,0,.6,tar,.8);
  vnLadder(-1.6,0,W/2+.6,0,SH+.4,log);
- hnRUHesje(-6,3,Math.PI/2,6);hnRUHesje(6,-1,Math.PI/2,5);hnRUCart(4.5,4,.6);hnBarrel(2.4,0,R+.9,.3,.8);vnFolk(-2.5,R+3,1,1);}
+ hnRUHesje(-6,3,Math.PI/2,6);hnRUHesje(6,-1,Math.PI/2,5);hnRUCart(4.5,4,.6);hnBarrel(2.4,0,R+.9,.3,.8);}
 
 // ---------------------------------------------------------------- 5. the scrap-iron market
 // A long open market hall on log posts under a turf gable, its gable ends boarded with salvaged container doors and
@@ -115,8 +115,8 @@ function buildHlRusScrapMarket(G,o){reseed(25041+(o.v|0));const W=14,D=7,H=3;
  hnRUStall(-4,0,0,3,2.2,'pots');hnRUStall(0,0,0,3,2.2,'goods');hnRUStall(4,0,0,3,2.2,'pots');
  for(let k=0;k<4;k++)kput(vPick(['vPlate','vSheet']),[-5+k*3.3,.5,-2.6],qEuler(-.2,0,rr(-.2,.2)),[1.6,1.1,1],null);
  hnCont(0,0,-D/2-2.4,0,9,hContC(),{shop:true});hnSignBoard(0,3.1,-D/2-1.1,0,3.4,.8,'scales',hC(HPAL.ochre));
- hnRUCart(W/2+2.5,3,.4);hnRUTrough(-W/2-1.8,2,Math.PI/2,2);hnRUBeast(-W/2-2.8,4.2,0,'horse');
- vnFolk(0,D/2+2.5,5,4);}
+ hnRUCart(W/2+2.5,3,.4);hnRUTrough(-W/2-1.8,2,Math.PI/2,2);rng();
+ }
 
 HL.def({key:'hl_rus_tank_stue',name:'Tank stue',branch:'rustic',family:'Salvage',tags:HTAG_SALV('poor',['single-family dwelling']),w:18,d:16,h:11,build:buildHlRusTankStue});
 HL.def({key:'hl_rus_cont_chalet',name:'Container chalet',branch:'rustic',family:'Salvage',tags:HTAG_SALV('middle',['multi-family dwelling','farm']),w:20,d:16,h:10,build:buildHlRusContChalet});

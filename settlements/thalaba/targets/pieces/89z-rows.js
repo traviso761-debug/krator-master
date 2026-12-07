@@ -4,6 +4,6 @@
 // out XA.families(): this target points it at the two rows.
 const TITLE='Thalaba — the Town\'s Own Pieces';
 const XA_VARIANTS=true;
-XA.families=()=>[{family:'Thalaba',keys:['tb_devisers','tb_calcarone','tb_watchhouse']},{family:'The Dalab mission (the Dalab set)',keys:['dalab_healers','dalab_granaries','dalab_compound']}].filter(F=>F.keys.every(k=>VERN.defs[k]));
+XA.families=()=>[{family:'Thalaba',keys:['tb_devisers','tb_calcarone','tb_watchhouse']},{family:'The Dalab mission (the Dalab set)',keys:['dalab_reformation_clinic','dalab_healers','dalab_seed_bank','dalab_granaries','dalab_compound']}].filter(F=>F.keys.every(k=>VERN.defs[k]));
 const XA_EXTRA=[];
 const SITES=[];

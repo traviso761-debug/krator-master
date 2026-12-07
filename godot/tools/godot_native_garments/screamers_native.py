@@ -1066,6 +1066,16 @@ def _build_people_entry() -> Dict[str, Any]:
     })
 
     for sex_key, s in (("male", "m"), ("female", "f")):
+        if "tg_hex_warden" in base_sc["outfits"][sex_key]:
+            base_sc["outfits"][sex_key]["tg_hex_warden"]["hold"] = {
+                "R": "scr_kalor_scrap_spear",
+                "L": "scr_kalor_skull_scrap_shield",
+            }
+        if "rs_rebar_warchief" in base_sc["outfits"][sex_key]:
+            base_sc["outfits"][sex_key]["rs_rebar_warchief"]["hold"] = {
+                "R": "msh_screamer_megaphone_maul",
+                "L": "scr_kalor_skull_scrap_shield",
+            }
         base_sc["outfits"][sex_key].update({
             "hexahedron_echo_cantor": {
                 "head":   f"scn_{s}_cantor_horn_mitre",
@@ -1083,7 +1093,7 @@ def _build_people_entry() -> Dict[str, Any]:
                 "legs":   f"scn_{s}_berserker_dot_tassets",
                 "feet":   f"scn_{s}_berserker_tread_greaves",
                 "back":   f"scn_{s}_berserker_siren_rack",
-                "hold":   {"R": "msh_screamer_megaphone_maul", "L": "msh_voth_drum_panel_shield"},
+                "hold":   {"R": "msh_screamer_megaphone_maul", "L": "scr_kalor_skull_scrap_shield"},
             },
             "fumarole_ash_ambusher": {
                 "head":   f"scn_{s}_ambusher_sulfur_cowl",
@@ -1101,7 +1111,7 @@ def _build_people_entry() -> Dict[str, Any]:
                 "legs":   f"scn_{s}_archwarden_mosaic_tassets",
                 "feet":   f"scn_{s}_archwarden_hull_sabatons",
                 "back":   f"scn_{s}_archwarden_tower_pylon",
-                "hold":   {"R": "msh_screamer_megaphone_maul", "L": "msh_voth_eclipse_carapace_shield"},
+                "hold":   {"R": "msh_screamer_megaphone_maul", "L": "scr_kalor_skull_scrap_shield"},
             },
         })
     base_sc["godot_native"] = True

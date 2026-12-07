@@ -51,7 +51,7 @@ function buildXaPalace(G,o){reseed(31001+(o.v|0));const V=xV(o),CW=52,CD=42,CH=7
  xnPave(0,10,CW-10,14,0,stone,2.4);xnPool(0,.02,10,14,3.2,0,stone);for(const s of[-1,1]){xnCypress(s*10,6,7);xnCypress(s*10,14,7);xnCypress(s*17,10,6);}
  for(const s of[-1,1]){vB('xWashB',s*10,0,cz-5,5,3.2,4,0,wash);xnFlatRoof(s*10,3.2,cz-5,5,4,0,wash,{parapet:.4});vnDoor(s*10,0,cz-3,0,1,2,'vWood',tim,tim,true);}
  if(xLit()){for(const s of[-1,1]){vnLampPost(s*4,0,PZ+D/2+5,3.6);vnLampPost(s*6,0,cz-7,3.6);vnLampPost(s*4,0,cz+5,3.8);}}
- vnFolk(0,10,4,5);vnFolk(0,cz+6,4,3);}
+ }
 // ---------------------------------------------------------------- the Pleasure Dome and its grounds
 // The harem palace of the citadel (settlements/xanadu/citadel/BLUEPRINT.md, E3 and E4), enlarged to the blueprint's 105 x 110 m
 // precinct (the owner, 2026-11-09): the Hall of Feasts under the great dome at the head of the chahar bagh, the wings down
@@ -84,7 +84,7 @@ function buildXaPleasureDome(G,o){reseed(31011+(o.v|0));xdomeShift(G,XPDOME.OZ);
   for(const s of[-1,1])for(let k=0;k<8;k++)xnCypress(s*5.4,11+k*4.8,rr(6,8));}
  xnFountain(0,0,GS-3.2,2.2,stone);xnPave(0,5,9,6,0,stone,2.2);
  if(xLit()){for(const s of[-1,1]){vnLampPost(s*4.5,0,4.5,3.6);vnLampPost(s*4.5,0,47,3.6);vnLampPost(s*3.6,0,GS-4,3.6);}}
- vnFolk(0,49,5,4);vnFolk(0,5,3,2);}
+ }
 
 XA.def({key:'xa_palace',name:"Sultan's Palace",family:'The Sultan',tags:{type:['civic','military','single-family dwelling'],wealth:'civic',lit:true,landmark:true},w:60,d:56,h:40,fw:52,fd:42,build:buildXaPalace});
 XA.def({key:'xa_pleasure_dome',name:'Garden Pleasure Dome',family:'The Sultan',tags:{type:['civic'],wealth:'civic',lit:true,landmark:true},w:106,d:112,h:50,fw:105,fd:110,build:buildXaPleasureDome});

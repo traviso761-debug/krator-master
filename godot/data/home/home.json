@@ -181,7 +181,16 @@
               "id": "native:deep-ward"
             },
             {
-              "id": "native:mavs-refuge"
+              "id": "native:mavs-refuge",
+              "near": [
+                "native:girder"
+              ]
+            },
+            {
+              "id": "native:pinnacle-rock",
+              "near": [
+                "stream:world-pinnacle"
+              ]
             },
             {
               "id": "place:sq80bzd7ep-monastery",
@@ -249,6 +258,12 @@
             "vehicle:plants",
             "vehicle:resources"
           ]
+        },
+        {
+          "title": "Modular building showcases",
+          "kind": "link",
+          "section": "modular",
+          "fold": true
         },
         {
           "title": "Settlement & building kits",

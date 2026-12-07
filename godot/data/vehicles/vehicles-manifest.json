@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 11,
-  "totalPieces": 1437,
-  "totalPrototypes": 1541,
-  "totalTris": 4769536,
+  "totalPieces": 1459,
+  "totalPrototypes": 1459,
+  "totalTris": 4531317,
   "order": [
     "ringsea",
     "port-ships",
@@ -426,7 +426,7 @@
           "blurb": "A sewn-plank dugout with one log float, and a tall bark-brown sail bearing the white island moon.",
           "w": 4.973,
           "d": 10.299,
-          "h": 8.452,
+          "h": 8.451,
           "draft": 0.54,
           "deckY": 0.1,
           "variants": 1,
@@ -434,14 +434,14 @@
             "Standard"
           ],
           "waterline": true,
-          "airH": 7.912,
+          "airH": 7.911,
           "tris": 11148,
           "bounds": [
             -4.13,
             -0.54,
             -5.618,
             0.843,
-            7.912,
+            7.911,
             4.681
           ]
         },
@@ -10954,9 +10954,9 @@
       ],
       "blurb": "All placeable geological resource outcrops, evaporite pans, crystal veins, coal seams, and tar/oil seeps in High (x2.0), Medium (x1.0), and Low (x0.5) grades.",
       "pieceCount": 29,
-      "protoCount": 133,
-      "totalTris": 431033,
-      "bytes": 42986116,
+      "protoCount": 29,
+      "totalTris": 130108,
+      "bytes": 0,
       "cultures": [
         "derrick",
         "mine"
@@ -13349,9 +13349,9 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 1016,
-      "protoCount": 1016,
-      "totalTris": 1445148,
+      "pieceCount": 1038,
+      "protoCount": 1038,
+      "totalTris": 1507854,
       "bytes": 0,
       "cultures": [
         "ancient",
@@ -14187,6 +14187,28 @@
         "tabisti_common_claustra_folding_screen",
         "tabisti_common_breeze_hammock_frame",
         "painted_court_copper_shield",
+        "war_pila_palisade_run",
+        "war_castra_clavicula_gate",
+        "war_wicker_earth_gabion",
+        "war_bound_brush_fascine",
+        "war_wheeled_plank_mantlet",
+        "war_spiked_chevaux_de_frise",
+        "war_iron_caltrop_scatter",
+        "war_pike_and_musket_rack",
+        "war_camp_armour_stand",
+        "war_powder_keg_magazine_tent_rack",
+        "war_cast_shot_pyramid",
+        "war_fletched_arrow_sheaf_stand",
+        "war_janissary_kazan_cauldron",
+        "war_ration_hardtack_crate_stack",
+        "war_contubernium_bedroll_row",
+        "war_chirurgeon_cot_and_stretcher",
+        "war_principia_command_map_table",
+        "war_cohort_vexillum_stand",
+        "war_bronze_field_culverin",
+        "war_wheeled_torsion_scorpio",
+        "war_counterweight_onager_trebuchet",
+        "war_roofed_battering_ram",
         "xanadu_caravan_folding_tea_table",
         "xanadu_caravan_brazier_chuba_chest",
         "xanadu_caravan_silk_bale_rack",
@@ -36047,6 +36069,622 @@
             0.35,
             1.1,
             0.06
+          ]
+        },
+        "war_pila_palisade_run": {
+          "key": "war_pila_palisade_run",
+          "name": "Legionary Vallum Pila-Muralia Palisade Run",
+          "culture": "generic",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Legionary Vallum Pila-Muralia Palisade Run (generic).",
+          "w": 2.52,
+          "d": 0.92,
+          "h": 1.98,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.98,
+          "tris": 2788,
+          "bounds": [
+            -1.26,
+            0,
+            -0.46,
+            1.26,
+            1.98,
+            0.46
+          ]
+        },
+        "war_castra_clavicula_gate": {
+          "key": "war_castra_clavicula_gate",
+          "name": "Castra Clavicula Timber Watch-Gate",
+          "culture": "generic",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Castra Clavicula Timber Watch-Gate (generic).",
+          "w": 3.04,
+          "d": 1.088,
+          "h": 3.08,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 3.08,
+          "tris": 2668,
+          "bounds": [
+            -1.52,
+            0,
+            -0.544,
+            1.52,
+            3.08,
+            0.544
+          ]
+        },
+        "war_wicker_earth_gabion": {
+          "key": "war_wicker_earth_gabion",
+          "name": "Woven-Wicker Sapper Earth Gabion",
+          "culture": "generic",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Woven-Wicker Sapper Earth Gabion (generic).",
+          "w": 0.899,
+          "d": 0.885,
+          "h": 1.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.24,
+          "tris": 1980,
+          "bounds": [
+            -0.449,
+            0,
+            -0.443,
+            0.449,
+            1.24,
+            0.443
+          ]
+        },
+        "war_bound_brush_fascine": {
+          "key": "war_bound_brush_fascine",
+          "name": "Bound Sapper Brushwood Ditch Fascine",
+          "culture": "generic",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Bound Sapper Brushwood Ditch Fascine (generic).",
+          "w": 2.24,
+          "d": 0.73,
+          "h": 0.851,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.851,
+          "tris": 1848,
+          "bounds": [
+            -1.12,
+            0,
+            -0.365,
+            1.12,
+            0.851,
+            0.365
+          ]
+        },
+        "war_wheeled_plank_mantlet": {
+          "key": "war_wheeled_plank_mantlet",
+          "name": "Wheeled Oak Plank Siege Mantlet",
+          "culture": "generic",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Wheeled Oak Plank Siege Mantlet (generic).",
+          "w": 1.76,
+          "d": 1.095,
+          "h": 1.843,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.843,
+          "tris": 1412,
+          "bounds": [
+            -0.88,
+            0,
+            -0.547,
+            0.88,
+            1.843,
+            0.548
+          ]
+        },
+        "war_spiked_chevaux_de_frise": {
+          "key": "war_spiked_chevaux_de_frise",
+          "name": "Spiked Anti-Cavalry Chevaux-de-Frise",
+          "culture": "generic",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Spiked Anti-Cavalry Chevaux-de-Frise (generic).",
+          "w": 2.27,
+          "d": 1.159,
+          "h": 1.101,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.101,
+          "tris": 1520,
+          "bounds": [
+            -1.135,
+            0,
+            -0.579,
+            1.135,
+            1.101,
+            0.579
+          ]
+        },
+        "war_iron_caltrop_scatter": {
+          "key": "war_iron_caltrop_scatter",
+          "name": "Sapper Crate and Spilled Iron Caltrops",
+          "culture": "generic",
+          "family": "supply",
+          "role": "supply",
+          "blurb": "Sapper Crate and Spilled Iron Caltrops (generic).",
+          "w": 1.051,
+          "d": 1.049,
+          "h": 0.373,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.373,
+          "tris": 1998,
+          "bounds": [
+            -0.525,
+            0,
+            -0.525,
+            0.526,
+            0.373,
+            0.524
+          ]
+        },
+        "war_pike_and_musket_rack": {
+          "key": "war_pike_and_musket_rack",
+          "name": "Campaign Pike and Musket A-Frame Rack",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Campaign Pike and Musket A-Frame Rack (generic).",
+          "w": 1.74,
+          "d": 0.72,
+          "h": 2.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.24,
+          "tris": 2576,
+          "bounds": [
+            -0.87,
+            0,
+            -0.36,
+            0.87,
+            2.24,
+            0.36
+          ]
+        },
+        "war_camp_armour_stand": {
+          "key": "war_camp_armour_stand",
+          "name": "Campaign Cuirass, Crested Helm and Shield Stand",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Campaign Cuirass, Crested Helm and Shield Stand (generic).",
+          "w": 0.77,
+          "d": 0.814,
+          "h": 1.87,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.87,
+          "tris": 2552,
+          "bounds": [
+            -0.385,
+            0,
+            -0.407,
+            0.385,
+            1.87,
+            0.407
+          ]
+        },
+        "war_powder_keg_magazine_tent_rack": {
+          "key": "war_powder_keg_magazine_tent_rack",
+          "name": "Copper-Hooped Magazine Powder Keg Rack",
+          "culture": "generic",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Copper-Hooped Magazine Powder Keg Rack (generic).",
+          "w": 1.66,
+          "d": 0.803,
+          "h": 1.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.15,
+          "tris": 5908,
+          "bounds": [
+            -0.83,
+            0,
+            -0.402,
+            0.83,
+            1.15,
+            0.401
+          ]
+        },
+        "war_cast_shot_pyramid": {
+          "key": "war_cast_shot_pyramid",
+          "name": "Brass-Garlanded Cannonball Pyramid and Wadding Tub",
+          "culture": "generic",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Brass-Garlanded Cannonball Pyramid and Wadding Tub (generic).",
+          "w": 1.21,
+          "d": 0.668,
+          "h": 0.567,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.567,
+          "tris": 4084,
+          "bounds": [
+            -0.605,
+            0,
+            -0.334,
+            0.605,
+            0.567,
+            0.334
+          ]
+        },
+        "war_fletched_arrow_sheaf_stand": {
+          "key": "war_fletched_arrow_sheaf_stand",
+          "name": "Campaign Tripod Arrow and Bolt Sheaf Stand",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Campaign Tripod Arrow and Bolt Sheaf Stand (generic).",
+          "w": 0.786,
+          "d": 0.711,
+          "h": 1.279,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.279,
+          "tris": 2022,
+          "bounds": [
+            -0.393,
+            0,
+            -0.356,
+            0.393,
+            1.279,
+            0.355
+          ]
+        },
+        "war_janissary_kazan_cauldron": {
+          "key": "war_janissary_kazan_cauldron",
+          "name": "Regimental Copper Kazan Tripod Cauldron",
+          "culture": "generic",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Regimental Copper Kazan Tripod Cauldron (generic).",
+          "w": 1.152,
+          "d": 1.206,
+          "h": 1.749,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.749,
+          "tris": 2928,
+          "bounds": [
+            -0.576,
+            0,
+            -0.603,
+            0.576,
+            1.749,
+            0.603
+          ]
+        },
+        "war_ration_hardtack_crate_stack": {
+          "key": "war_ration_hardtack_crate_stack",
+          "name": "Campaign Hardtack Crates, Salt-Pork Cask and Grain Sacks",
+          "culture": "generic",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Campaign Hardtack Crates, Salt-Pork Cask and Grain Sacks (generic).",
+          "w": 1.54,
+          "d": 0.94,
+          "h": 0.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.94,
+          "tris": 2878,
+          "bounds": [
+            -0.77,
+            0,
+            -0.47,
+            0.77,
+            0.94,
+            0.47
+          ]
+        },
+        "war_contubernium_bedroll_row": {
+          "key": "war_contubernium_bedroll_row",
+          "name": "Contubernium Twin Campaign Rope-Cots and Kit-Packs",
+          "culture": "generic",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Contubernium Twin Campaign Rope-Cots and Kit-Packs (generic).",
+          "w": 1.828,
+          "d": 1.76,
+          "h": 0.642,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.642,
+          "tris": 7330,
+          "bounds": [
+            -0.914,
+            0,
+            -0.88,
+            0.914,
+            0.642,
+            0.88
+          ]
+        },
+        "war_chirurgeon_cot_and_stretcher": {
+          "key": "war_chirurgeon_cot_and_stretcher",
+          "name": "Chirurgeon Triage Stretcher Cot and Brass Basin Stand",
+          "culture": "generic",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Chirurgeon Triage Stretcher Cot and Brass Basin Stand (generic).",
+          "w": 1.252,
+          "d": 2.04,
+          "h": 0.898,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.898,
+          "tris": 3056,
+          "bounds": [
+            -0.626,
+            0,
+            -1.02,
+            0.626,
+            0.898,
+            1.02
+          ]
+        },
+        "war_principia_command_map_table": {
+          "key": "war_principia_command_map_table",
+          "name": "Principia Tactical Sand-Relief Command Map Table",
+          "culture": "generic",
+          "family": "table",
+          "role": "table",
+          "blurb": "Principia Tactical Sand-Relief Command Map Table (generic).",
+          "w": 2.01,
+          "d": 1.05,
+          "h": 1.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.3,
+          "tris": 2182,
+          "bounds": [
+            -1.005,
+            0,
+            -0.525,
+            1.005,
+            1.3,
+            0.525
+          ]
+        },
+        "war_cohort_vexillum_stand": {
+          "key": "war_cohort_vexillum_stand",
+          "name": "Cohort Vexillum Standard and Bronze Socket Stand",
+          "culture": "generic",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Cohort Vexillum Standard and Bronze Socket Stand (generic).",
+          "w": 0.836,
+          "d": 0.56,
+          "h": 2.501,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.501,
+          "tris": 1284,
+          "bounds": [
+            -0.418,
+            0,
+            -0.28,
+            0.418,
+            2.501,
+            0.28
+          ]
+        },
+        "war_bronze_field_culverin": {
+          "key": "war_bronze_field_culverin",
+          "name": "Cast-Bronze Field Culverin on Spoked Gun-Carriage",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Cast-Bronze Field Culverin on Spoked Gun-Carriage (generic).",
+          "w": 1.46,
+          "d": 2.552,
+          "h": 1.026,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.026,
+          "tris": 2760,
+          "bounds": [
+            -0.73,
+            0,
+            -1.276,
+            0.73,
+            1.026,
+            1.276
+          ]
+        },
+        "war_wheeled_torsion_scorpio": {
+          "key": "war_wheeled_torsion_scorpio",
+          "name": "Bronze-Plated Torsion-Skein Field Scorpio",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Bronze-Plated Torsion-Skein Field Scorpio (generic).",
+          "w": 1.563,
+          "d": 2.016,
+          "h": 1.365,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.365,
+          "tris": 1788,
+          "bounds": [
+            -0.781,
+            0,
+            -1.008,
+            0.781,
+            1.365,
+            1.008
+          ]
+        },
+        "war_counterweight_onager_trebuchet": {
+          "key": "war_counterweight_onager_trebuchet",
+          "name": "Framed Timber Counterweight Siege Trebuchet",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Framed Timber Counterweight Siege Trebuchet (generic).",
+          "w": 2.185,
+          "d": 3.32,
+          "h": 2.928,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.928,
+          "tris": 2912,
+          "bounds": [
+            -1.092,
+            0,
+            -1.66,
+            1.092,
+            2.928,
+            1.66
+          ]
+        },
+        "war_roofed_battering_ram": {
+          "key": "war_roofed_battering_ram",
+          "name": "Roofed Wet-Hide Siege Tortoise and Bronze Battering Ram",
+          "culture": "generic",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Roofed Wet-Hide Siege Tortoise and Bronze Battering Ram (generic).",
+          "w": 2.16,
+          "d": 3.447,
+          "h": 2.532,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.532,
+          "tris": 4232,
+          "bounds": [
+            -1.08,
+            0,
+            -1.724,
+            1.08,
+            2.532,
+            1.724
           ]
         },
         "xanadu_caravan_folding_tea_table": {

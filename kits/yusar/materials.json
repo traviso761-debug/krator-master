@@ -1,0 +1,238 @@
+{
+ "build": "yusar",
+ "note": "Cyberpunk Yusar ('Scrap Eternian') PBR material adapter (kits/yusar). Maps vulcanized acid-proof polymers, anodized gunmetal/titanium arcology plates, corrugated container ribs, Metropolis ferroconcrete, soot-blackened Gothic brick, salvaged celadon eave slices, woven Faraday copper, steatite HV porcelain insulators, stained alabaster, and catenary cables strictly to committed .webp packs in kits/eternian/tex/, kits/post-apoc/tex/, kits/metropolis/tex/, kits/shore-kin/tex/, kits/islanders/tex/, and kits/catalog/tex/ with zero duplicate binary files and zero backwards edges.",
+ "size": 512,
+ "families": {
+  "vulcan": {
+   "lib": "polymer.vulcan_rubber",
+   "srcTex": "kits/shore-kin/tex:bitumen",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.20, "mean": 0.44 },
+   "metal": 0.06
+  },
+  "alloy": {
+   "lib": "metal.anodized_alloy",
+   "srcTex": "kits/post-apoc/tex:sheetP",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.15, "mean": 0.52 },
+   "metal": 0.62
+  },
+  "titanium": {
+   "lib": "metal.arcology_titanium",
+   "srcTex": "kits/eternian/tex:titanium",
+   "scale": [2.8, 2.8],
+   "tint": { "keep": 0.35, "mean": 0.62 },
+   "metal": 0.58
+  },
+  "gunmetal": {
+   "lib": "metal.deco_gunmetal",
+   "srcTex": "kits/eternian/tex:gunmetal",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.15, "mean": 0.44 },
+   "metal": 0.68
+  },
+  "cont": {
+   "lib": "metal.container_rib",
+   "srcTex": "kits/post-apoc/tex:cont",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.30, "mean": 0.56 },
+   "metal": 0.54
+  },
+  "corr": {
+   "lib": "metal.corrugated_shutter",
+   "srcTex": "kits/post-apoc/tex:corr",
+   "scale": [1.3, 1.3],
+   "tint": { "keep": 0.30, "mean": 0.54 },
+   "metal": 0.52
+  },
+  "steel": {
+   "lib": "metal.structural_steel",
+   "srcTex": "kits/post-apoc/tex:steel",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.12, "mean": 0.56 },
+   "metal": 0.72
+  },
+  "iron": {
+   "lib": "metal.forged_iron",
+   "srcTex": "kits/eternian/tex:iron",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.15, "mean": 0.44 },
+   "metal": 0.70
+  },
+  "lead": {
+   "lib": "metal.lead_shield",
+   "srcTex": "kits/eternian/tex:lead",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.15, "mean": 0.46 },
+   "metal": 0.38
+  },
+  "rust": {
+   "lib": "metal.rust_salvage",
+   "srcTex": "kits/shore-kin/tex:salvage",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.40, "mean": 0.52 },
+   "metal": 0.48
+  },
+  "concrete": {
+   "lib": "concrete.metropolis_rib",
+   "srcTex": "kits/metropolis/tex:concrete",
+   "scale": [2.8, 2.8],
+   "tint": { "keep": 0.22, "mean": 0.58 },
+   "metal": 0
+  },
+  "bunker": {
+   "lib": "concrete.bunker_blast",
+   "srcTex": "kits/post-apoc/tex:concB",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.18, "mean": 0.56 },
+   "metal": 0
+  },
+  "slag": {
+   "lib": "rock.vitrified_slag",
+   "srcTex": "kits/shore-kin/tex:pillowbasalt",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.25, "mean": 0.46 },
+   "metal": 0.08
+  },
+  "rubble": {
+   "lib": "ground.arcology_rubble",
+   "srcTex": "kits/metropolis/tex:rubble",
+   "scale": [2.6, 2.6],
+   "tint": { "keep": 0.45, "mean": 0.52 },
+   "metal": 0
+  },
+  "sootBrick": {
+   "lib": "brick.soot_gothic",
+   "srcTex": "kits/eternian/tex:brick",
+   "scale": [1.3, 1.3],
+   "tint": { "keep": 0.12, "mean": 0.56 },
+   "metal": 0
+  },
+  "block": {
+   "lib": "concrete.wright_relief_soot",
+   "srcTex": "kits/eternian/tex:block",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.10, "mean": 0.58 },
+   "metal": 0
+  },
+  "blockB": {
+   "lib": "concrete.wright_relief_b",
+   "srcTex": "kits/eternian/tex:blockB",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.10, "mean": 0.58 },
+   "metal": 0
+  },
+  "maze": {
+   "lib": "patterns/eternian/circuit-maze",
+   "srcTex": "kits/eternian/tex:maze",
+   "scale": [2.4, 0.9],
+   "tint": { "keep": 0.12, "mean": 0.50 },
+   "metal": 0.18
+  },
+  "cutStone": {
+   "lib": "stone.salvage_ashlar",
+   "srcTex": "kits/eternian/tex:stone",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.15, "mean": 0.52 },
+   "metal": 0
+  },
+  "copper": {
+   "lib": "metal.faraday_copper",
+   "srcTex": "kits/eternian/tex:bronze",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.25, "mean": 0.48 },
+   "metal": 0.84
+  },
+  "verdigris": {
+   "lib": "metal.oxidized_verdigris",
+   "srcTex": "kits/eternian/tex:verdigris",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.45, "mean": 0.48 },
+   "metal": 0.42
+  },
+  "steatite": {
+   "lib": "ceramic.steatite_insulator",
+   "srcTex": "kits/eternian/tex:glaze",
+   "scale": [0.7, 0.7],
+   "tint": { "keep": 0.18, "mean": 0.66 },
+   "metal": 0.04
+  },
+  "celadon": {
+   "lib": "roof.tile.salvage_celadon",
+   "srcTex": "kits/eternian/tex:celadon",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.55, "mean": 0.54 },
+   "metal": 0.04
+  },
+  "tile": {
+   "lib": "roof.tile.soot_slate",
+   "srcTex": "kits/eternian/tex:tile",
+   "scale": [1.3, 1.3],
+   "tint": { "keep": 0.15, "mean": 0.54 },
+   "metal": 0
+  },
+  "alabaster": {
+   "lib": "stone.alabaster_lumen",
+   "srcTex": "kits/eternian/tex:alabaster",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.30, "mean": 0.86 },
+   "metal": 0
+  },
+  "onyx": {
+   "lib": "stone.onyx_reliquary",
+   "srcTex": "kits/eternian/tex:onyx",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.45, "mean": 0.62 },
+   "metal": 0.08
+  },
+  "faces": {
+   "lib": "patterns/eternian/talking-heads",
+   "srcTex": "kits/eternian/tex:faces",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.55, "mean": 0.34 },
+   "metal": 0.35
+  },
+  "cable": {
+   "lib": "polymer.hv_cable_bundle",
+   "srcTex": "kits/islanders/tex:rope",
+   "scale": [0.45, 0.45],
+   "tint": { "keep": 0.12, "mean": 0.48 },
+   "metal": 0.08
+  },
+  "tarp": {
+   "lib": "polymer.acid_apron",
+   "srcTex": "kits/islanders/tex:tarp",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.16, "mean": 0.54 },
+   "metal": 0.04
+  },
+  "planks": {
+   "lib": "wood.catwalk_planks",
+   "srcTex": "kits/post-apoc/tex:plank",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.22, "mean": 0.56 },
+   "metal": 0
+  },
+  "timber": {
+   "lib": "wood.framing",
+   "srcTex": "kits/eternian/tex:timber",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.18, "mean": 0.50 },
+   "metal": 0
+  },
+  "pave": {
+   "lib": "paving.shibuya_slab",
+   "srcTex": "kits/metropolis/tex:pave",
+   "scale": [3.2, 3.2],
+   "tint": { "keep": 0.22, "mean": 0.56 },
+   "metal": 0.04
+  },
+  "ground": {
+   "lib": "ground.enclave_flagstone",
+   "srcTex": "kits/eternian/tex:paving",
+   "scale": [4.2, 4.2],
+   "tint": { "keep": 0.20, "mean": 0.56 },
+   "metal": 0
+  }
+ }
+}

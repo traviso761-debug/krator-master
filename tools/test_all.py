@@ -104,9 +104,12 @@ NODE_AFTER_BUILD = ['settlements/isle-demo/tests/test-isle-city.js', 'settlement
                     'settlements/isle-demo/tests/test-isle-crime.js', 'settlements/isle-demo/tests/test-isle-money.js',
                     'settlements/isle-demo/tests/test-isle-unrest.js', 'settlements/isle-demo/tests/test-isle-build.js',
                     'settlements/isle-demo/tests/test-isle-refugees.js',   # dist/isle-city.plan.js
-                    'kits/interiors/tests/test-walk.js',   # dist/interiors-core.js
+                    'kits/interiors/tests/test-walk.js', 'kits/interiors/tests/test-xanadu-scrap.js',   # dist/interiors-core.js
                     'core/simulation/ride/test-ride.js', 'core/simulation/ride/test-ride-cargo.js',
                     'core/simulation/ride/test-ride-r6.js']   # kits/motor-vehicles/dist/krator-vehicles.js (the Line's cars)
+# A node test's own arguments. test-xanadu-scrap.js --xak seals the Scrap Xanadu bundle (kits/xanadu/kit_bundle.py) and
+# checks every door keeps its own lock (the owner, 2026-12-05: doors lock and unlock; 345aaaee8 had forced them open).
+NODE_ARGS = {'kits/interiors/tests/test-xanadu-scrap.js': ['--xak']}
 
 
 def builds():
@@ -297,14 +300,17 @@ def steps(nightly, build):
          # passes, saying so, while the library cards are LFS pointers (CI pulls only tex/)
          ('card cells (ratchet; tools/textures/check_cells.py)', [PY, 'tools/textures/check_cells.py', '--ratchet']),
          # its fences pair up and its count line is right (BUGS-2026-11-15.md T19; item 50)
-         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py'])]
+         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
+         ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
+         ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()
     late = [t for t in node_tests() if build and t.replace(os.sep, '/') in NODE_AFTER_BUILD]
     for t in node_tests():
         if t not in late:
-            s.append(('node ' + t, [n, t] if n else None))
+            s.append(('node ' + t + ''.join(' ' + x for x in NODE_ARGS.get(t.replace(os.sep, '/'), [])), [n, t] + NODE_ARGS.get(t.replace(os.sep, '/'), []) if n else None))
     # read the pages and the manifests, so after the rebuild when there is one (with --no-build: the committed pages; an
     # LFS pointer page counts as NOT BUILT in the first and as its oid in the second)
     pages = [('page assembly: clash, order, missing, needs (tools/check_assembly.py)', [PY, 'tools/check_assembly.py']),
@@ -317,7 +323,7 @@ def steps(nightly, build):
             script = os.path.basename(cmd[1])
             s.append((name, [PY, 'tools/build.py', cwd] + cmd[2:] + ([] if script == 'build.py' else ['--script', script])))
         for t in late:
-            s.append(('node ' + t, [n, t] if n else None))
+            s.append(('node ' + t + ''.join(' ' + x for x in NODE_ARGS.get(t.replace(os.sep, '/'), [])), [n, t] + NODE_ARGS.get(t.replace(os.sep, '/'), []) if n else None))
         s += pages
         s.append(('hash baseline (PORT-BASELINE.json)', [PY, 'tools/port_baseline.py']))
     else:

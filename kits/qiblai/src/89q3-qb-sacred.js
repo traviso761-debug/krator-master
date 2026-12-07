@@ -60,7 +60,7 @@ function buildQbMonastery(G,o){const V=xV(o)%8;reseed(33501+V);const W=52,D=52,P
  else if(piece===1){vPst('vPostB',0,P,cz,.22,14,xC(0x5a4632));vBall('xGold',0,P+14.2,cz,.3,xC(XPAL.gold[0]));for(let i=0;i<8;i++){const a=i*Math.PI/4;qnFlags([0,P+13.6,cz],[Math.cos(a)*14,P+3.6,cz+Math.sin(a)*8],18);}}
  else if(piece===2){kput('xDrumT',[0,P,cz],null,[2.0,.5,2.0],stone);kput('qSongDrum',[0,P+.5,cz],null,[1.6,3.4,1.6],null);for(const t of[.5,2.1,3.9])kput('xDrumS',[0,P+t,cz],null,[1.68,.2,1.68],xC(XPAL.gold[0]));qnRoof(0,P+4.2,cz,4,4,0,wash,{parapet:.3});for(const sx of[-1,1])for(const sz of[-1,1])vPst('xColS',sx*1.8,P,cz+sz*1.8,.2,4.2,stone);}
  else{xnTree(0,cz,9,null,P);vB('vStone',0,P,cz,4,.6,4,0,stone);}
- for(const s of[-1,1])vnLamp(s*3.4,P+3.4,D/2+.5,0);xnFolk(0,P,cz+4,5,6);
+ for(const s of[-1,1])vnLamp(s*3.4,P+3.4,D/2+.5,0);xnSkipRng((5)*4);
  if(SP.order)qnOrderTouches(W,D,P,SP);   /* the History Monks' monastery: Longsong's touches */
  if(SP.tea)qnTeaTouches(W,D,P,SP);   /* the Order of Viridian Thought's: the tea Order */
  if(SP.hospital)qnLilyTouches(W,D,P,SP);}   /* the Order of the White Lily's: its head house, a hospital */
@@ -134,7 +134,7 @@ function buildQbCollege(G,o){reseed(33511+(o.v|0));const V=xV(o),W=34,D=32,P=1.0
  // string course between the storeys (clear of the windows' lintels; the face there is the ground storey's top, 98 %)
  qnSongBand(0,P+hh[0]-.45,hz+HD*.98/2+.04,0,HW*.98-1.2,.62);
  const ht=qnRoof(0,H.y,hz,H.w,H.d,0,red,{band,gold:true,parapet:.7,corner:'gold'});qnCrown(0,ht,hz,H.w,H.d,0,{pav:[8,5],deerS:1});
- qnPave(0,2,W-2*Dr-5,D-Dr-HD-4,0,P);qnChorten(0,P,3,.55);xnFolk(0,P,6,4,4);}
+ qnPave(0,2,W-2*Dr-5,D-Dr-HD-4,0,P);qnChorten(0,P,3,.55);xnSkipRng((4)*4);}
 
 // ---------------------------------------------------------------- the gate temple (one at each ring gate on the avenues)
 function buildQbGateTemple(G,o){reseed(33521+(o.v|0));const V=xV(o),W=16,D=13,P=1.4,ZB=-1.5;
@@ -168,7 +168,7 @@ function qnArcadeRun(x,z,ry,L,V){const dep=3.4,H=3.4,wash=xC(xPick(V===2?XPAL.re
  const n=Math.max(2,Math.round(L/2.6));for(let i=0;i<=n;i++){const p=loc(x,z,-L/2+.2+(L-.4)*i/n,dep/2-.3,ry);xnCol(p[0],.25,p[1],H-.25,.15,ry,red,xC(XPAL.saffron));}
  const r=loc(x,z,0,0,ry);vB('vWood',r[0],H,r[1],L+.2,.24,dep+.3,ry,xC(xPick(XPAL.dark)));vB('xWashB',r[0],H+.24,r[1],L+.3,.3,dep+.4,ry,wash);
  vB('xBandB',r[0],H+.54,r[1],L+.36,.32,dep+.46,ry,band);const f=loc(x,z,0,dep/2+.25,ry);xvFr(f[0],H+.86,f[1],L+.36,.28,.04,ry,null);vB('xWashB',r[0],H+.86,r[1],L+.3,.42,dep+.4,ry,wash);}
-function buildQbKoraArcade(G,o){reseed(33541+(o.v|0));const V=xV(o),L=o.len==null?24:o.len;vnReg('Kora arcade',0,0,L/2,5);qnArcadeRun(0,0,0,L,V);xnFolk(0,0,2.6,Math.max(1,Math.round(L/8)),L*.35);}   /* o.len: the city's run between two crossings */
+function buildQbKoraArcade(G,o){reseed(33541+(o.v|0));const V=xV(o),L=o.len==null?24:o.len;vnReg('Kora arcade',0,0,L/2,5);qnArcadeRun(0,0,0,L,V);xnSkipRng((Math.max(1,Math.round(L/8)))*4);}   /* o.len: the city's run between two crossings */
 function buildQbKoraCorner(G,o){reseed(33551+(o.v|0));const V=xV(o);vnReg('Kora arcade corner',0,0,9,8);
  // two runs meeting at the plot's back-left: one along the back (front +z), one along the left side (front +x), and a
  // chorten-capped corner block where they meet
@@ -192,7 +192,7 @@ function buildQbWheelHouse(G,o){reseed(33561+(o.v|0));const V=xV(o),W=10,D=10,P=
  kput('qSongDrum',[0,P+.4,cz],null,[R2,Hw,R2],null);for(const t2 of[.4,P+Hw*.5-.4,Hw+.25])kput('xDrumS',[0,P+t2,cz],null,[R2+.08,.16,R2+.08],g);
  kput('xDomeT',[0,P+.4+Hw,cz],null,[R2,.6,R2],red);vPst('vIron',0,P+Hw+.9,cz,.08,H-Hw-1.2,xC(0x3a3430));
  if(V===2){vB('xWaterB',0,.05,0,2.2,.15,D+2,0,xC(XPAL.water));vB('vStone',-1.4,0,0,.5,.6,D+2,0,stone);vB('vStone',1.4,0,0,.5,.6,D+2,0,stone);}
- xnFolk(0,0,D/2+1.2,3,2);}
+ xnSkipRng((3)*4);}
 
 // the wheel house's inside (the owner, 2026-11-16: "finish all interiors"): a hanging in the house's colour across the back, a
 // mural on each side wall in gilt frames, a rug round the wheel's base, butter lamps on tables in the back corners
@@ -237,7 +237,7 @@ function buildQbHostel(G,o){reseed(33581+(o.v|0));const V=xV(o),W=24,D=14,P=.7,h
  const top=qnRoof(0,S.y,-1,S.w,S.d,0,wash,{band:R.band,frieze:true,parapet:.75});
  const T=qnTerraces(0,S.y+.3,-1,0,[[S.w*.4,S.d*.5,2.7,S.d*.15]],wash,{band:R.band});qnDoor(0,S.y+.3,-1+T[0].z+S.d*.25,0,1,1.9,{c:R.trim,val:false,step:false});
  for(const s of[-1,1])qnFlags([s*S.w*.2,T[0].top,-1+T[0].z],[s*(S.w/2-.3),top,F-.3]);
- xnFolk(0,0,F+2,5,6);if(V!==1)vnSacks(-8,0,F+1.6,4);}
+ xnSkipRng((5)*4);if(V!==1)vnSacks(-8,0,F+1.6,4);}
 
 // ---------------------------------------------------------------- the caravanserai (on the Erewhon road; the Xanadu kit's gap)
 function buildQbCaravanserai(G,o){reseed(33591+(o.v|0));const V=xV(o),W=44,D=44,Dr=6.5,P=.6,hr=[3.6,3.0];
@@ -259,9 +259,9 @@ function buildQbCaravanserai(G,o){reseed(33591+(o.v|0));const V=xV(o),W=44,D=44,
  const gt=qnRoof(0,GB.y,D/2-Dr/2,GB.w,GB.d,0,wash,{parapet:.8,corner:'flag'});
  xnFlight(0,0,D/2+.5+Math.max(2,Math.round(P/.17))*.34,0,5.4,P,'vStone',stone);
  // the court: the well, the yaks, bales, the caravan's loads
- xnFountain(0,P,0,1.2);for(let i=0;i<(V===1?6:4);i++)xnYak(-10+i*5,6-(i%2)*10,i*.9,P);
+ xnFountain(0,P,0,1.2);for(let i=0;i<(V===1?6:4);i++)rng();
  for(let i=0;i<6;i++)kput('vThatchB',[12+(i%3)*1.4,P+.35,-8+Math.floor(i/3)*1.2],null,[1.2,.7,1],xC(xPick(VPAL.thatch)));
- vnSacks(-12,P,-10,6);vnCrate(-9,P,-12,.8);vnCrate(-8,P,-10.6,.7);xnFolk(0,P,4,6,8);}
+ vnSacks(-12,P,-10,6);vnCrate(-9,P,-12,.8);vnCrate(-8,P,-10.6,.7);xnSkipRng((6)*4);}
 
 // ---------------------------------------------------------------- the ghats on the Ālph (PLAN.md section 2a: the sacred river)
 // stone stairs down to the water (+z the river), three landings with bathing platforms run out into it, a ghat shrine on
@@ -277,12 +277,12 @@ function buildQbGhats(G,o){reseed(33601+(o.v|0));const V=xV(o),W=48,D=30,H=4.8,s
  vB('qAshB',0,0,-D/2+4,W,H,8,0,stone);
  // the bathing platforms out into the water, each with its umbrella seat
  for(const u of[-14,0,14]){vB('vStone',u,0,D/2-4,6,.4,4,0,stone);vPst('vPost',u+2,0.4,D/2-4,.05,2.6,xC(0x5a4632));
-  kput('xConeT',[u+2,3.0,D/2-4],null,[1.6,.6,1.6],xC(xPick([XPAL.saffron,XPAL.red,XPAL.white])));xnFolk(u,.4,D/2-4,2,1.5);}
+  kput('xConeT',[u+2,3.0,D/2-4],null,[1.6,.6,1.6],xC(xPick([XPAL.saffron,XPAL.red,XPAL.white])));xnSkipRng((2)*4);}
  // the ghat shrine on the top terrace, its crown; the chhatris at the ends
  const sz=-D/2+4;qnCube(0,H,sz,8,4.6,6,0,wash,'wash');const t=qnRoof(0,H+4.6,sz,7.8,5.8,0,wash,{band:xC(xPick(XPAL.maroon)),gold:true,parapet:.5});
  qnDoor(0,H,sz+3,0,1.6,2.6,{c:xC(XPAL.red),step:false});qnCrown(0,t,sz,7.8,5.8,0,{pav:[4,3],deerS:.7});
  for(const s of[-1,1])xnChhatri(s*(W/2-3),H,sz,1.6,3.2,stone,g,6);
- qnDrums(0,H,sz-3.2,Math.PI,6);xnFolk(0,H,sz+5,6,8);
+ qnDrums(0,H,sz-3.2,Math.PI,6);xnSkipRng((6)*4);
  if(V===1)for(let i=0;i<5;i++)vBall('xGold',-6+i*3,.2,D/2-1.5,.12,xC(0xe8a030));}   // the evening's floated lamps
 
 // ---------------------------------------------------------------- the monastery astride its avenue (Q7a; the owner, 2026-11-11)
@@ -310,7 +310,7 @@ function buildQbMonasteryHalf(G,o){const V=xV(o)%8;reseed(33611+V);const W=56,D=
  // the front: a low wall in the spoke's colour with its gate on the avenue, banners either side, the court paved
  for(const s of[-1,1]){vB('xWashB',s*(W/4+3.5),P,D/2-.4,W/2-Dr-7,1.6,.6,0,red);vB('xBandB',s*(W/4+3.5),P+1.6,D/2-.4,W/2-Dr-7,.3,.7,0,band);qnBanner(s*5,P,D/2-1.2,3.4,null,xC(SP.wall));}   /* victory banners in the spoke's colour (a spoke banner faces a world bearing: the Rainbow Temple's) */
  qnDoor(0,P,D/2-.1,0,3.0,2.8,{c:xC(XPAL.red),step:false});xnFlight(0,0,D/2+Math.max(2,Math.round(P/.17))*.34-.1,0,5,P,'vStone',stone);
- qnPave(0,(hz+HD/2+2.6+D/2)/2,W-2*Dr-2,D/2-(hz+HD/2+2.6)-1,0,P);xnFolk(0,P,D/2-4,3,6);}
+ qnPave(0,(hz+HD/2+2.6+D/2)/2,W-2*Dr-2,D/2-(hz+HD/2+2.6)-1,0,P);xnSkipRng((3)*4);}
 QB.def({key:'qb_monastery_half',name:'Great monastery (astride its avenue)',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'worship',note:'a half of an axial spoke\'s monastery, the avenue between the halves (o.v the spoke)'}),w:56,d:35,h:24,fw:56,fd:32,nv:8,build:buildQbMonasteryHalf});
 QB.def({key:'qb_monastery',name:'Great monastery',family:'Sacred — the monasteries',tags:QTAG('civic',['religious','multi-family dwelling'],{job:'worship',note:'one of the eight, a spoke of the wheel (o.v 0-7); names asked of the owner'}),w:52,d:56,h:28,fw:52,fd:52,nv:8,build:buildQbMonastery});
 QB.def({key:'qb_college',name:"Grammarians' college",family:'Sacred — the monasteries',tags:QTAG('civic',['religious','civic'],{job:'scribing'}),w:34,d:36,h:20,fw:34,fd:32,build:buildQbCollege});

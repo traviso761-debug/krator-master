@@ -95,7 +95,7 @@ function buildMarNavigatorsGuild(G,o){reseed(10031+(o.v|0));
   if(Math.abs(k)===1)maMirador(s*W/2,Y0+H1+.3,z,s*Math.PI/2,3.2,2.8,.9,wood,st,tile,true);
   else{maBalcony(s*W/2,Y0+H1+.15,z,s*Math.PI/2,2.8,.8,st,iron);
    maArch(s*W/2,Y0+H1+.25,z,s*Math.PI/2,1.5,2.7,{fill:'L',band:st,shutters:wood,bw:.14});}}
- vnFolk(-6.2,ZF+1.2,2,1.4);vnFolk(6.2,ZF+1.2,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- 2. BAROQUE SEA-TEMPLE / CATHEDRAL (civic, lit): Templa de Mar
 function buildMarSeaTemple(G,o){reseed(10041+(o.v|0));
@@ -170,7 +170,7 @@ function buildMarAduana(G,o){reseed(10051+(o.v|0));
  maBaroqueDome(0,Y0+HT+1.0,7.8,2.8,2.4,MA_LIME(),'maDomeAz',az,st,true);
  vnBannerPole(0,Y0+HT+1.0,10.8,0,4.8,or);
  // Bonded cargo chests, brass weigh-beams & crates at the front loggia
- vnCrate(-6.5,Y0,ZF+.9,.85,.1,wood);vnBarrel(6.5,Y0,ZF+.9,.38,.9,wood);vnFolk(-4.8,ZF+1.2,2,1.4);}
+ vnCrate(-6.5,Y0,ZF+.9,.85,.1,wood);vnBarrel(6.5,Y0,ZF+.9,.38,.9,wood);}
 
 VERN.def({key:'mar_navigators_guild',name:'Navigators\' Guild headquarters (Gilda de Navigarz)',family:'civic',tags:{type:['civic','guild'],wealth:'civic',lit:true,role:'guild_officer',job:'administration'},w:50,d:40,h:24.2,build:buildMarNavigatorsGuild});
 VERN.def({key:'mar_sea_temple',name:'Templa de Mar Baroque sea-cathedral',family:'civic',tags:{type:['civic','temple'],wealth:'civic',lit:true,role:'priest',job:'clergy'},w:30,d:44,h:25.5,build:buildMarSeaTemple});

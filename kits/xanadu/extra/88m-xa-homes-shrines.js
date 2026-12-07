@@ -45,7 +45,7 @@ function buildXaPoorD(G,o){reseed(35001+(o.v|0));const V=xV(o)%3,W=5,D=4.4,F=.35
  vB('xRubB',-2.2,0,YZ,1.0+.45,.9,.45,0,rub);vB('xRubB',1.1,0,YZ,3.2+.45,.9,.45,0,rub);   /* the gap of the gate, 1.2 m, before the door */
  for(let j=0;j<3;j++)vPst('vClayPot',1.1+j*.45,0,ZF+.5,.17,.55,xC(xPick([0x9a5a38,0x8a4a30,0xa86a44])));
  kput('vThatchB',[-1.9,.35,ZF+.6],null,[1.0,.7,.7],xC(xPick(VPAL.thatch)));
- if(V===0)xnYak(1.1,3.1,.4);
+ if(V===0)rng();
  else if(V===1){/* the lean-to byre on the east, its rubble wall and a shed roof of earth on poles */
   vB('xRubB',W/2+1.25,0,Z,.4,1.7,D,0,rub);vB('xRubB',W/2+.65,0,Z-D/2+.2,1.2,1.7,.4,0,rub);
   vnShedRoof(W/2+.75,1.75,Z,D+.2,1.7,.4,Math.PI/2,'xEarthB',earth,.2,.2);kput('vThatchB',[W/2+.75,.35,Z+.4],null,[.9,.7,1.4],xC(xPick(VPAL.thatch)));}
@@ -54,7 +54,7 @@ function buildXaPoorD(G,o){reseed(35001+(o.v|0));const V=xV(o)%3,W=5,D=4.4,F=.35
   for(const sx of[-1,1])for(const sz of[0,1])vPst('vPost',sx*1.6,top-.45,Z+.2+sz*1.6,.045,1.9-sz*.2,aged);
   kput('vClothB',[0,top+1.38,Z+1.0],qEuler(.12,0,0),[3.6,.05,2.0],xC(xPick(XPAL.cloth)));}
  vPst('vPost',3.6,0,ZF+1.3,.05,3.3,aged);xnPennants([W*k/2-.2,top+.1,Z+D*k/2-.2],[3.6,3.25,ZF+1.3],7);
- xnFolk(-.6,0,2.8,1,.8);}
+ xnSkipRng((1)*4);}
 
 /* ---------------------------------------------------------------- the roof-court house: 16 x 16 */
 function buildXaMidD(G,o){reseed(35011+(o.v|0));const V=xV(o)%3,W=10,D=9,P=.4,H1=3.1,H2=2.9,Z=-1.2;
@@ -90,7 +90,7 @@ function buildXaMidD(G,o){reseed(35011+(o.v|0));const V=xV(o)%3,W=10,D=9,P=.4,H1
  kput('vThatchB',[KX-1.4,.35,Z+.8],null,[1.4,.7,.8],xC(xPick(VPAL.thatch)));for(let j=0;j<2;j++)vPst('vClayPot',KX-.7,0,Z+2.4+j*.5,.2,.6,xC(0x9a5a38));
  if(V===2)xnTree(KX-1.4,Z+3.4,4.2);
  xnPennants([-UW*k2/2+.2,ut+.1,UF-.2],[TW/2-.2,ct+.1,ZF-.2],9);
- vnFolk(0,ZF+2.6,2,1.5);xnFolk(-1,yd,ZF-2.2,2,1);}
+ xnSkipRng((2)*4);}
 
 /* ---------------------------------------------------------------- the noble's haveli: 30 x 30, the court in the middle */
 /* the ranges are curtain blocks (xWallW, xWallE: battered across their depth only, so the four meet without gaps); the front
@@ -136,7 +136,7 @@ function buildXaRichD(G,o){reseed(35021+(o.v|0));const V=xV(o)%3,S=24,R=6,P=.9,H
  xnPavilion(0,yd,mid-.2,4.2,3,2.8,0,V===2?{c:xC(XPAL.red),tileC:tile,noStair:true}:{gilt:true,rise:1.3,over:.8,noStair:true});
  for(const s of[-1,1])xnFlagpole(s*3.4,yd,-mid,3.4,xC(XPAL.saffron));
  if(xLit())for(const s of[-1,1])vnLampPost(s*3.6,0,half+2.4,3.2);
- vnFolk(0,half+3,3,2.5);xnFolk(0,P,2.4,3,2);}
+ xnSkipRng((3)*4);}
 /* a terracotta pot with a tree of the Vale in it (xaPlant: its crown fitted to r), else the kit's leaf balls */
 function xyPotTree(x,y,z,h,kind,r){xnXPPot(x,y,z,.42,XGP.terracotta,false);const y1=y+.59;
  const got=typeof xaPlant==='function'&&xaPlant(kind,x,y1,z,h,{r});if(got)return;
@@ -173,7 +173,7 @@ function buildXaLhakhang(G,o){reseed(35031+(o.v|0));const V=xV(o)%3,W=10,D=8,P=.
    vB('xWashB',s*1.55,0,FZ,.8,2.9,.9,0,wash);}
   vnGableRoof(0,2.9,FZ,4.2,1.6,.6,0,'xTilesB',cope,.3,'vGableSt',stone);}
  if(xLit())for(const s of[-1,1])vnLampPost(s*2.6,0,pf+1.2,3.0);
- vnFolk(0,pf+3.4,3,2.5);}
+ }
 
 /* ---------------------------------------------------------------- the great chorten: 16 x 16 */
 function buildXaStupa(G,o){reseed(35041+(o.v|0));const V=xV(o)%3,T=V===2?1.4:.6,wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),gold=xC(xPick(XPAL.gold)),timD=xC(0x5a4632);
@@ -204,7 +204,7 @@ function buildXaStupa(G,o){reseed(35041+(o.v|0));const V=xV(o)%3,T=V===2?1.4:.6,
  const lz=V===0?6.0:4.9;vB('vStone',0,T,lz,2.0,.5,.45,0,stone);
  for(let k=0;k<6;k++){const u=-.7+k*.28;kput('xDiscG',[u,T+.525,lz],null,[.07,.05,.07],gold);vBall('vEmber',u,T+.6,lz,.03,null,.05);}
  const pc=TS/2-.5;for(const sx of[-1,1])for(const sz of[-1,1]){vPst('vPost',sx*pc,T,sz*pc,.06,3.4,timD);xwFlags([0,y-1.2,0],[sx*pc,T+3.35,sz*pc],12);}
- xnFolk(0,T,TS/2-1.2,3,2.5);}
+ xnSkipRng((3)*4);}
 
 /* ---------------------------------------------------------------- the prayer-wheel house: 8 x 8 */
 /* the great wheel: a red drum r, h high, banded in gold and turquoise, on its axle, standing on a stone ring at y */
@@ -230,7 +230,7 @@ function buildXaWheelHouse(G,o){reseed(35051+(o.v|0));const V=xV(o)%3,wash=xC(xP
   xnXDDrums(0,.3,-1.25,0,6.4,10);for(const x of[-3.2,0,3.2])vPst('vPost',x,.3,.7,.09,2.4,red);
   vB('vWood',0,2.7,.7,7.0,.2,.22,0,red);vnShedRoof(0,2.65,-.5,7.4,2.6,.5,0,'xTilesB',xC(xPick(XPAL.tile)),.3,.14);
   for(const s of[-1,1])xnShrine(s*3.1,0,2.6,.45);}
- xnFolk(0,0,3.2,1,.8);}
+ xnSkipRng((1)*4);}
 
 const XTAG_XY_SAC={type:['religious'],wealth:'civic',lit:false};
 XA.def({key:'xa_poor_d',name:'One-room house',family:'Housing — poor',tags:XTAG_DW('poor'),w:10,d:10,h:5.5,fw:6,fd:5.4,nv:3,build:buildXaPoorD});

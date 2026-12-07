@@ -487,6 +487,16 @@ ENTRIES = [
     ('biome', 'swhighlands-span', 'biomes/swhighlands/dist/swhighlands-span.html', "The ring folds · Span's tableland", 'Station 3.', 'new'),
     ('biome', 'swhighlands-coast', 'biomes/swhighlands/dist/swhighlands-coast.html', 'The ring folds · the fan coast', "Station 5: wadis' fan deltas, sea arches and flysch platforms on the Ring Sea.", 'new'),
     ('biome', 'swhighlands-caverns', 'biomes/swhighlands/dist/swhighlands-caverns.html', 'The ring folds · the ridge karst', "Station 7: the cave under station 1's limestone ridge.", 'new'),
+    ('kit', 'chichani', 'kits/chichani/dist/chichani.html', 'Archaic Shim & Chichani Homelands',
+     "Monumental moss-grown homeland architecture of Shim and the Chichani: horned pile dwellings, battered basalt courts, tapered clan drums, Deccan kund stepwells, Hoysala turned-stone mandapas, rekha-amalaka sanctuaries, verdigris nymphaea with radial stained-glass oculi, and Blitrit purple dye-works.", 'new'),
+    ('kit', 'ringsea-pirates', 'kits/ringsea-pirates/dist/ringsea-pirates.html', 'Ring Sea Pirate Settlements',
+     "Freebooter coves and syndicate ports built from local coral-rag, basalt, palm thatch and upturned ship hulls, weaving Porta Marr colonial arcades and reja ironwork, Hykkousoi nacre shells and whalebone ribs, and Islander horned gonjong roofs and moon medallions.", 'new'),
+    ('kit', 'shell', 'kits/shell/dist/shell.html', 'Shell — Post-Apoc Arcology Vernacular',
+     "Modular salvaged shell and bulkhead dwellings nested into and around ruined arcology frames, with corrugated canopies, pipework gantries, and walkable multi-tier interiors.", 'new'),
+    ('kit', 'iziz-ancient', 'kits/iziz-ancient/dist/iziz-ancient.html', 'Ancient Iziz Modular',
+     "Procedural Ancient-era Iziz modular blocks and towers in monolithic concrete, ribbon glazing and orange trim, with cross-cultural Vernacular grafts.", 'new'),
+    ('kit', 'lizardmen-modular', 'kits/lizardmen/dist/lizardmen-modular.html', 'Lizardmen · modular warrens & caste halls',
+     "Procedural Lizardmen modular dwellings and caste compounds on KMODHOUSE: leaning basalt walls, nested triangular portals, spiral reliefs and walkable interiors.", 'new'),
 ]
 
 

@@ -2,16 +2,21 @@
 
 Compact salvage-architecture kit for East Abyss hamlets, small marsh villages, and outer suburbs of
 Mungo and Locus. Read in place via `abysssalvage.py` on the Locus/Yuni `ASSET` frame (zero extra draw calls;
-reuses existing `corrugate`, `rust`, `plank`, `timber`, `bark`, `rubble`, and `glowmat` material families).
+reuses existing `corrugate`, `rust`, `plank`, `timber`, `bark`, `rubble`, `canvas`, and `glowmat` material families).
 
-## Pieces (9)
+## Pieces (14)
 
-- `swamp_dome_hall` (`18 x 18`): large patchwork riveted-plate saucer dome on cross-braced stilts, wrap-around catwalk, steep stair, braziers, guyed mast.
-- `swamp_tavern_dome` (`16 x 16`): stilt salvage dome tavern with lit overhead signboard and flanking fire-braziers.
-- `swamp_pod_hut` (`10 x 10`): small circular patchwork stilt pod with gabled entry hood.
-- `swamp_shack_a` (`11 x 10`): elevated plank-deck lean-to salvage shack.
-- `swamp_shack_b` (`13 x 10`): double-bay elevated stilt dwelling with split corrugated roof.
-- `swamp_workshop` (`14 x 11`): elevated iron workshop/smokehouse with conical flue hood and triple exhaust vents.
-- `swamp_storehouse` (`11 x 11`): tall windowless ribbed-iron stronghouse with exterior steel buttresses.
-- `swamp_gatehouse` (`12 x 10`): timber-and-corrugate marsh watch-gate with blast shields and crow's-nest.
-- `swamp_paddy_ring` (`16 x 16`): circular plank-and-corrugate walled marsh sump/paddy ring.
+- `swamp_dome_hall` (`18 x 18`): large patchwork riveted-plate saucer dome on cross-braced stilts, collared gabled airlock, wrap-around catwalk, steep stair, braziers, guyed mast.
+- `swamp_tavern_dome` (`16 x 16`): stilt salvage dome tavern with collared airlock, lit overhead signboard, and flanking fire-braziers.
+- `swamp_pod_hut` (`10 x 10`): small circular patchwork stilt pod with true pitched gable entry hood and stovepipe.
+- `swamp_shack_a` (`11 x 10`): elevated plank-deck lean-to salvage shack with flush trapezoidal shed walls and rafter tails.
+- `swamp_shack_b` (`13 x 10`): double-bay elevated stilt dwelling with interlocking flush shed wings (zero roof-wall gaps).
+- `swamp_workshop` (`14 x 11`): elevated iron workshop/smokehouse with conical flue hood, triple exhaust vents, and deck hoist beam.
+- `swamp_storehouse` (`11 x 11`): tall windowless ribbed-iron stronghouse with exterior steel buttresses and pitched armored ridge roof.
+- `swamp_gatehouse` (`12 x 10`): timber-and-corrugate marsh watch-gate with braced blast shields and tin-canopied crow's-nest.
+- `swamp_paddy_ring` (`18 x 18`): bolted sheet-pile & plank sump-pit cofferdam with 4-face perimeter walkway, radial service bridge, 6-blade wind-rotor dredge derrick, and discharge pipework.
+- `swamp_ribbed_rotunda` (`20 x 20`): Kenshi-style wide armored swamp dome on a sheet-piled mud caisson with 12 curved external arch-ribs, recessed slit-window collar, exhaust cupola, and boarding ramp.
+- `swamp_canopy_platform` (`19 x 22`): elevated circular caisson platform with splayed-pole ochre tarp canopy, ring bar counter, sloped bridge gangway, and lower dockside stage.
+- `swamp_vault_pod` (`10 x 14`): elongated boat-ribbed barrel-vault salvage hull pod on splayed spider-leg stilts with external iron hoop-ribs and gabled porch hood.
+- `swamp_patchwork_outpost` (`14 x 13`): multi-level patchwork stilt outpost with covered front veranda deck, gabled main cabin, and offset upper lookout loft.
+- `swamp_corduroy_dock` (`14 x 12`): bundled corduroy swamp-log boardwalk ramps meeting a stilted skiff-dock landing stage with open-front salvage cargo shelter and crooked lantern mast.

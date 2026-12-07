@@ -176,6 +176,10 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"shore_kin": "shore_kin",
 	"shorekin": "shore_kin",
 	"half_divers": "shore_kin",
+	"mercenaries": "iron_republic",
+	"free_company": "iron_republic",
+	"republican": "iron_republic",
+	"screamers": "fellgangs",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -463,6 +467,14 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 		"label": "Slatted Olive-Amphora Crate w/ Pried False Lower Compartment & BT-10 Phials", "cat_proto": "", "trade_glb": "smuggler_false_bottom_amphora_crate", "culture": "ring_sea_pirates",
 		"size": Vector3(0.50, 0.44, 0.42), "cap_m3": 0.058, "cap_kg": 66.0, "tare_kg": 12.5,
 	},
+	"scr_deaddrop_bloodwood_ghostpipe_bundle": {
+		"label": "Liana-Lashed Screamer Dead-Drop Bloodwood & Ghostpipe Gourd Bundle", "cat_proto": "", "trade_glb": "scr_deaddrop_bloodwood_ghostpipe_bundle", "culture": "screamers",
+		"size": Vector3(0.50, 0.365, 0.38), "cap_m3": 0.048, "cap_kg": 42.0, "tare_kg": 4.5,
+	},
+	"bdt_ol_cache_plunder_sack_and_ransom_crate": {
+		"label": "Iron-Strapped Outlaw Ransom Crate & Corded Plunder Sack", "cat_proto": "", "trade_glb": "bdt_ol_cache_plunder_sack_and_ransom_crate", "culture": "bandits",
+		"size": Vector3(0.52, 0.42, 0.41), "cap_m3": 0.064, "cap_kg": 68.0, "tare_kg": 11.5,
+	},
 }
 
 static var _char_prop_specs_loaded: bool = false
@@ -702,12 +714,13 @@ static func _ensure_char_prop_specs() -> void:
 	if _char_prop_specs_loaded:
 		return
 	_char_prop_specs_loaded = true
-	if FileAccess.file_exists(CHAR_PROPS_JSON):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CHAR_PROPS_JSON))
-		if parsed is Dictionary:
-			for p in parsed.get("props", []):
-				if p is Dictionary and p.has("id"):
-					_char_prop_specs[String(p["id"])] = p
+	for jp: String in [CHAR_PROPS_JSON, "res://data/characters/godot_native_props.json"]:
+		if FileAccess.file_exists(jp):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(jp))
+			if parsed is Dictionary:
+				for p: Variant in (parsed as Dictionary).get("props", []):
+					if p is Dictionary and (p as Dictionary).has("id"):
+						_char_prop_specs[String((p as Dictionary)["id"])] = p
 
 
 static func get_char_prop_spec(prop_id: String) -> Dictionary:

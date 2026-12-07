@@ -402,9 +402,11 @@ function emitMerged(){
     g.setAttribute('color',    new THREE.Float32BufferAttribute(K.col,3));
     g.computeBoundingSphere();
     var fm = FAMMAT[fam] || {};
+    var isTwoSidedFam = !!(fm.alpha || fam === 'corrugate' || fam === 'canvas' || fam === 'cloth' || fam === 'rust' || fam === 'plank');
     var mat = fm.basic ? new THREE.MeshBasicMaterial({ color:0xffffff, vertexColors:true })
             : kitMaterial(fm, { color:0xffffff, vertexColors:true, map:fm.tex||null,
-                  alphaTest: fm.alpha?0.35:0, side: fm.alpha ? THREE.DoubleSide : THREE.FrontSide });
+                  alphaTest: fm.alpha?0.35:0, side: isTwoSidedFam ? THREE.DoubleSide : THREE.FrontSide });
+    mat.userData.fam = fam;
     if(!fm.basic) nlMaterial(mat, 'mb'+fam+(fm.lib ? '|std'+KMAT.libKey(fm.lib) : ''),
       fm.lib ? (function(L){ return function(sh){ KMAT.libHooks(sh, L); }; })(fm.lib) : null);
     var m = new THREE.Mesh(g, mat);

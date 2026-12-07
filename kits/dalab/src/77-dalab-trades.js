@@ -1,0 +1,52 @@
+// ================================================================= DALAB — the Voth census trades [G data]
+/* DALAB_TRADES: every trade of the Voth city's census (tools/trades_census.json, 44 trades) and the Dalab building keys
+   that carry it, or `na` and why Dalab has none (PLAN-REVAMP.md D-R9: all 12 former census gaps closed, 2026-12-05).
+   Plain data, no three.js, no DOM; `python3 tools/check_trades.py kits/dalab` and the `voth-trades` assert in verify.py
+   read it, and every key is a building key defined in kits/dalab/ or settlements/dalab/src/. */
+const DALAB_TRADES = [
+  { trade: 'bakers', keys: ['dalab_bakehouse'], note: 'round earth knead-house and twin beehive clay bread-ovens under slatted sun-pergola' },
+  { trade: 'butchers', keys: ['dalab_butcher'], note: 'walled lizard-butcher\'s shop and glazed dressing slab under cultured-hide shade' },
+  { trade: 'weavers and dyers', keys: ['dalab_weaver', 'dalab_dyer'] },
+  { trade: 'brewers', keys: ['dalab_brewhouse'], note: 'mash hall with ribbed teal-glazed stoneware fermentation tuns and copper kettle' },
+  { trade: 'tanners', keys: ['dalab_tannery'], note: 'walled tannery court with six sunken stone mordant pits and stretched lizard/cultured hides' },
+  { trade: 'shipwrights and boatbuilders', keys: ['dalab_boatyard'], note: 'river boatyard shed with greased skids and flat-bottomed barge in oak ribs' },
+  { trade: 'innkeepers and grooms', keys: ['dalab_inn', 'dalab_road_station'], note: 'the travellers\' inn and imperial circuit relay station with lizard stalls' },
+  { trade: 'town guard', keys: ['dalab_watchtower', 'dalab_barracks', 'dalab_giant_hall'], note: 'watch towers, two-order barracks, and Giant clan longhouses' },
+  { trade: 'coast guard', na: 'landlocked river lowland: no coast; the watch towers and the giant patrols hold the roads' },
+  { trade: 'temple priests and servants', keys: ['dalab_temple', 'dalab_priest_house', 'dalab_priest_compound', 'dalab_cryo_sanctum'] },
+  { trade: 'shrine keepers', keys: ['dalab_shrine'] },
+  { trade: 'shopkeepers and assistants', keys: ['dalab_shops', 'dalab_mod_poor', 'dalab_mod_middle'] },
+  { trade: 'smiths and craftsmen', keys: ['dalab_smithy', 'dalab_workshop', 'dalab_potter'] },
+  { trade: 'innkeepers and servers', keys: ['dalab_tavern'] },
+  { trade: 'porters and warehousemen', keys: ['dalab_warehouse', 'dalab_caravan_yard', 'dalab_tithe_barn'] },
+  { trade: 'industrial workers', keys: ['dalab_earthyard', 'dalab_biogel_vat', 'dalab_capstan_yard'], note: 'rammed-earth block yard, crop-vat biogel hall, and Giant capstan haulage yard' },
+  { trade: 'power-house stokers and engineers', na: 'no power works: the Lab runs on its Ancient geothermal core and settlements burn fire or tend cold biogel vats (PLAN-REVAMP.md ruling #2)' },
+  { trade: 'household service', keys: ['dalab_noble_a', 'dalab_noble_b', 'dalab_noble_c', 'dalab_compound', 'dalab_mod_rich', 'dalab_giant_household'] },
+  { trade: 'soldiers', keys: ['dalab_barracks', 'dalab_giant_hall', 'dalab_specimen_house'] },
+  { trade: 'teachers and scholars', keys: ['dalab_scribes', 'dalab_chapterhouse', 'dalab_seed_bank'], note: 'the scribes\' hall, Historians\' chapterhouse, and seed/specimen archive' },
+  { trade: 'guild officers and clerks', keys: ['dalab_guildhall', 'dalab_scribes'], note: 'the traders\' and caravaneers\' guild hall and the scribes\' hall' },
+  { trade: 'customs officers and clerks', na: 'landlocked: no port to clear; the highway circuit counts tithes at the tithe barn and caravan yard' },
+  { trade: 'healers and nurses', keys: ['dalab_reformation_clinic', 'dalab_healers'], note: 'the flesh-shaper\'s Reformation clinic and the town healers\' hall' },
+  { trade: 'priests and undertakers', keys: ['dalab_funerary_court', 'dalab_temple'], note: 'the Court of Return (biocompost funerary groves) and the priests\' temple' },
+  { trade: 'lighthouse keepers', na: 'landlocked river lowland: no coast to light (inland relay posts use heliograph mirrors)' },
+  { trade: 'dockers and stevedores', na: 'landlocked: no sea harbour; river cargo is carried to the market, not worked at a quay' },
+  { trade: 'river bargemen and quay hands', na: 'the river is shallow and cut through the lowland (84-city-geo.js) and carries no deep-draught barge trade in the lore' },
+  { trade: 'fishers', keys: ['dalab_fishdock'], note: 'river pile-landing with split-fish drying racks, reed creels, and beehive smoker' },
+  { trade: 'market traders', keys: ['dalab_market_small', 'dalab_market_large'] },
+  { trade: 'farmhands and ploughmen', keys: ['dalab_ranch', 'dalab_gene_garden'], note: 'the ranch house and barn plus the priests\' walled gene-breeding gardens' },
+  { trade: 'chinampa growers', na: 'no lake or marsh gardens in the capital lowland: watered by irrigation channels (Nulab\'s lake shore is its own build)' },
+  { trade: 'orchardmen', keys: ['dalab_orchard'] },
+  { trade: 'miners', keys: ['dalab_minehead'], note: 'cyclopean hillside adit, Giant windlass headframe, and malachite/iron ore bins' },
+  { trade: 'quarrymen and masons', keys: ['dalab_quarry', 'dalab_earthyard', 'dalab_capstan_yard'], note: 'stepped andesite quarry, Giant capstan yard, and rammed-earth block yard' },
+  { trade: 'granary keepers and millers', keys: ['dalab_granaries', 'dalab_windmill', 'dalab_tithe_barn', 'dalab_seed_bank'] },
+  { trade: 'beetle herders', na: 'no beetles: the herders keep lizards on the ranch (runtime fauna)' },
+  { trade: 'dairymen', keys: ['dalab_dairy'], note: 'turfed earth spring-house dairy with glazed stoneware churns and cheese presses' },
+  { trade: 'swineherds and duck keepers', keys: ['dalab_fowl_yard'], note: 'walled lowland swine sty and stone-rimmed duck pond with stilt reed coops' },
+  { trade: 'mushroom growers', na: 'Dalab has no mushroom farms: the lowland grows grain, orchards and lizards' },
+  { trade: 'envoys and embassy staff', na: 'tabled until embassies have an in-game purpose' },
+  { trade: 'ferrymen', na: 'the river is bridged (87-city-layout.js bridges); no ferry' },
+  { trade: 'elephant bug handlers and station hands', na: 'no elephant bugs in Dalab: the beasts of burden are lizards' },
+  { trade: 'monks and lay brothers', keys: ['dalab_chapterhouse'], note: 'the Order of Historians\' chapterhouse' },
+  { trade: 'palace and canton staffs', keys: ['dalab_palace_mound', 'dalab_halls'], note: 'the High Priest\'s palace mound; the Halls of Reformation' }
+];
+globalThis.DALAB_TRADES = DALAB_TRADES;

@@ -75,6 +75,7 @@ function mcCisternWell(x,yCourt,z,o){
     }
     box('darkcedar',0,1.84,0,r*2+.16,.12,.22,P('darkcedar'));
     box('terracotta',0,1.96,0,r*2+.28,.1,.48,P('terracotta'));
+    cyl('rope',0,1.46,0,.022,.4,P('rope'),6);
     cyl('bronze',0,1.24,0,.16,.24,P('bronze'),8);
    }
   });
@@ -152,11 +153,14 @@ function mcSteelyardAssay(x,y0,z,yaw,span,o){
    }
    box('darkcedar',0,2.73,0,sp+.28,.2,.28,P('darkcedar'));
    /* Asymmetric bronze steelyard lever & counterweight */
+   beam('iron',[0,2.75,0],[0,2.34,0],.035,P('iron'));
    box('bronze',0,2.32,0,sp*.86,.08,.09,P('bronze'));
+   beam('iron',[-sp*.34,2.34,0],[-sp*.34,2.14,0],.025,P('iron'));
    cyl('nickel',-sp*.34,1.88,0,.16,.28,P('nickel'),8);
    /* Suspended weighing pan on +x and cast-bronze compact gong in center */
    cyl('iron',sp*.32,1.12,0,.38,.06,P('iron'),10);
    beam('iron',[sp*.32,2.3,0],[sp*.32,1.18,0],.03,P('iron'));
+   beam('rope',[0,2.75,.14],[0,1.72,.18],.022,P('rope'));
    cyl('bronze',0,1.68,.18,.28,.06,P('bronze'),12);
   });
  });

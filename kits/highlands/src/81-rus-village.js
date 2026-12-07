@@ -70,7 +70,7 @@ function buildHlRusTemple(G,o){reseed(22201+(o.v|0));const W=8,D=12,F=.5,Y1=6,Y2
  // churchyard: a few carved grave boards, a lychgate fence line
  for(let k=0;k<6;k++){const x=rr(-7,7),z=rr(-9,-4);if(Math.abs(x)<7.2&&z>-8.8)continue;FURNISH('hl_rus_grave_board',x,0,z,rr(-.2,.2));rng();}
  for(const s of[-1,1]){FURNISH('hl_rus_grave_board',s*7.6,0,rr(-6,4),rr(-.2,.2));rng();}   // rng: the motif the board drew
- vnFolk(1,13,3,2);}
+ }
 // Village hall: a Norse longhall on a low stone terrace reached by a wide flight of steps; tarred stave walls,
 // a steep shingle roof with dragon heads and tall horned corner poles, a carved arcaded porch under painted
 // brackets, a totem to each side of it, and a firepit with benches on the forecourt.
@@ -106,7 +106,7 @@ function buildHlRusHall(G,o){reseed(22211+(o.v|0));const TW=20,TD=36,TH=1.2,W=11
  for(const s of[-1,1]){vnBannerPole(s*(TW/2-1),TH,TD/2-1.5,Math.PI/2,6,hC(s<0?HPAL.red:HPAL.teal));}
  for(let k=0;k<4;k++)hnRUShield(-W/2-.1,TH+1.8,ZC+2+k*1.6,-Math.PI/2,.42,hC(vPick([HPAL.red,HPAL.teal,HPAL.white])),hC(HPAL.black));
  hnStoneChimney(W/2+.6,0,ZC-11,TH+H+2,.9);
- hnRUFolk(0,TH,TD/2-3.5,4,3.5);}
+ hlRngSkip(16);}
 
 // ---------------------------------------------------------------- TRADE AND CRAFTS
 // Shop cottage + market stalls: a log cottage with a shutter counter (top leaf propped up as an awning, bottom
@@ -123,7 +123,7 @@ function buildHlRusShops(G,o){reseed(22221+(o.v|0));const W=7.2,D=6,F=.4,H=2.7,Z
  vnWin(-W/2,F+1,Z,-Math.PI/2,.7,.8,'shut','hPaint',trim);hnStoneChimney(1.6,top-1.6,Z-.8,2,.6);
  // stalls
  const kinds=['pots','cloth','cheese','fish'];[[-6.3,1.6,.5],[6.4,1.6,-.5],[3.6,6.4,-.15]].forEach(([x,z,r],i)=>hnRUStall(x,z,r,2.8,1.9,kinds[(i+(o.v|0))%4]));
- hnSacks(5.6,0,-2.4,4);hnBarrel(-4.6,0,-1.6,.35,.9);hnCrate(-4.3,0,4.5,.8,.3);vnFolk(0,4.4,5,3.5);}
+ hnSacks(5.6,0,-2.4,4);hnBarrel(-4.6,0,-1.6,.35,.9);hnCrate(-4.3,0,4.5,.8,.3);}
 // Tavern / inn: a big chalet — whitewashed stone ground storey, two log storeys with balconies, a wide low gable
 // with the crest, a bench-lined porch along the front, a painted sign, barrels, and a stable lean-to with a horse.
 function buildHlRusTavern(G,o){reseed(22231+(o.v|0));const W=14,D=11,H1=3,H2=2.8,H3=2.6;
@@ -150,8 +150,8 @@ function buildHlRusTavern(G,o){reseed(22231+(o.v|0));const W=14,D=11,H1=3,H2=2.8
  // stable lean-to at +x: board back wall, posts, shed roof, a horse and hay
  const sx=W/2+2;vB('hRUBoardV',W/2+.05,0,-1,.1,2.8,D-2,0,dk);for(const z of[-5,-1,3])vPst('vPost',sx+1.4,0,z,.1,2.3,log);
  vnShedRoof(sx,2.3,-1,D-1,3.2,1,Math.PI/2,'vShingleB',sh,.25,.12);vB('vWood',sx+1.4,1.1,-1,.1,.12,8,0,log);
- hnRUBeast(sx,.8,Math.PI/2,'horse');hnRUBeast(sx,-3,-Math.PI/2,'horse');FURNISH('hl_tri_haycock',sx-.2,0,-4.4,0,{v:0});
- hnStoneChimney(-2.5,top-2,-2,2.4,.8);vnFolk(0,D/2+4,4,3);}
+ hlRngSkip(2);FURNISH('hl_tri_haycock',sx-.2,0,-4.4,0,{v:0});
+ hnStoneChimney(-2.5,top-2,-2,2.4,.8);}
 // Scrap smithy: an open-sided forge shed on posts under a shingle gable, a stone hearth with its ember and hood
 // chimney, bellows, anvil on a stump, quench barrel, a tool rack, and outside the heap of salvage it lives on.
 function buildHlRusSmithy(G,o){reseed(22241+(o.v|0));const W=7,D=5,H=2.6;
@@ -168,7 +168,7 @@ function buildHlRusSmithy(G,o){reseed(22241+(o.v|0));const W=7,D=5,H=2.6;
  FURNISH('hl_rus_anvil',0,0,.4,0);FURNISH('hl_rus_quench_barrel',1.3,0,-.6,0);FURNISH('hl_rus_grindstone',2.6,0,.8,0);
  hlRngSkip(6);FURNISH('hl_rus_tool_board',1.475,0,-D/2+.12,0);   // the tools hung on the back boards
  hlRngSkip(193);FURNISH('hl_rep_scrap_heap',6,0,-.1,0,{v:1});   // the salvage heap it lives on (it drew 193 numbers)
- hnWoodpile(-W/2-.8,0,0,Math.PI/2,3.6,1.4);vnFolk(.8,1.4,1,.3);vnFolk(0,D/2+2.5,1,1);}
+ hnWoodpile(-W/2-.8,0,0,Math.PI/2,3.6,1.4);}
 // Mustering ground: a beaten field with a rail fence, weapon racks with spears and shields, pells (training posts),
 // straw target butts, a raised lookout on four posts with a ladder, the horn post and the banners.
 function buildHlRusMuster(G,o){reseed(22251+(o.v|0));const FW=32,FD=24;
@@ -192,7 +192,7 @@ function buildHlRusMuster(G,o){reseed(22251+(o.v|0));const FW=32,FD=24;
  FURNISH('hl_rus_horn_post',7.725,0,4.21,0);
  for(const [x,c] of[[-14,HPAL.red],[14,HPAL.teal]])vnBannerPole(x,0,FD/2-1,Math.PI/2,6.5,hC(c));
  hnRUBench(-8,8,0,3);hnRUBench(-3,8,0,3);hnBarrel(5,0,9,.34,.85);hnBarrel(5.8,0,9.2,.34,.85);
- vnFolk(-8,-.5,4,3);vnFolk(0,4,4,3);}
+ }
 
 // ---------------------------------------------------------------- FARMS AND MILLS
 // Stabbur: the raised storehouse — a log lower storey on posts standing on stone rat-guard slabs, a board upper
@@ -208,7 +208,7 @@ function buildHlRusGranary(G,o){reseed(22261+(o.v|0));const W=4,D=3.6,PH=.9,H1=2
  vnDoor(0,y1,D/2,0,.9,1.8,'vWood',log,log.clone().multiplyScalar(.7),false);hnRUPortal(0,y1,D/2+.03,0,.9,1.8);
  vnWin(0,y2+.8,D/2+OV,0,.5,.4,'open','hPaint',hC(HPAL.white));
  const sz0=D/2+.35+.3;vB('hRubB',0,0,sz0+.7,1.2,y1-.15,1.4,0,st);vnStairs(0,0,sz0+1.9,0,1.1,y1-.15,3,'vStone',st);   // stops short of the door
- hnSacks(2.8,0,1.6,3);vnFolk(2.2,D/2+2.2,1,.8);}
+ hnSacks(2.8,0,1.6,3);}
 // Watermill: a log mill house on a stone undercroft beside a race, an overshot wheel fed by a flume on trestles,
 // millstones leaning at the door, sacks.
 function buildHlRusMill(G,o){reseed(22271+(o.v|0));const W=6,D=5.5,S=1.2,H=2.7,R=2.2;
@@ -231,7 +231,7 @@ function buildHlRusMill(G,o){reseed(22271+(o.v|0));const W=6,D=5.5,S=1.2,H=2.7,R
  for(const z of[-10,-7,-4])for(const s of[-1,1])vPst('vPost',rx+s*.35,0,z,.08,fy,wd);
  // millstones, sacks, a cart
  FURNISH('hl_rus_millstones',-2.45,0,D/2+1.32,0);
- hnSacks(.6,0,D/2+1.4,5);hnRUCart(-W/2-2,1.5,.3);vnFolk(0,D/2+3,2,1.5);}
+ hnSacks(.6,0,D/2+1.4,5);hnRUCart(-W/2-2,1.5,.3);}
 function hnRUDk(c){return c.clone().multiplyScalar(.7);}
 // Einhof farmhouse: dwelling and byre under one long low roof. The house end: whitewashed stone ground storey,
 // log upper storey with a balcony round the gable; the byre end: rubble ground storey (the stalls) under a board
@@ -262,8 +262,8 @@ function buildHlRusFarmhouse(G,o){reseed(22281+(o.v|0));const L=20,D=10,H1=2.8,H
  hnStoneChimney(hx,top-1.3,-.9,1.8,.7);
  // yard
  kput('vRock',[bx+1,.1,D/2+3.5],null,[1.7,.7,1.2],hC(0x4a3a2a));kput('vRock',[bx+1.6,.1,D/2+3.2],null,[1,.55,.8],hC(0x5a4632));vB('vWood',bx+1,0,D/2+2.1,3.6,.35,.12,0,barn);   // dung heap on its curb
- hnRUCart(bx-3,D/2+4.2,-.6);hnRUBeast(bx+5,D/2+3,.7,'cow');hnRUBeast(bx+6.5,D/2+5.2,2.2,'cow');
- hnWoodpile(hx,0,-D/2-.8,0,6,1.6);vnFolk(hx,D/2+3.2,2,1.5);}
+ hnRUCart(bx-3,D/2+4.2,-.6);hlRngSkip(2);
+ hnWoodpile(hx,0,-D/2-.8,0,6,1.6);}
 // Farm fields: strips of grain, greens and fallow in a rail fence, hay-drying racks, a field barn, a scarecrow.
 function buildHlRusFarm(G,o){reseed(22291+(o.v|0));const FW=50,FD=35;
  const wd=hC(vPick(HPAL.aged));
@@ -282,7 +282,7 @@ function buildHlRusFarm(G,o){reseed(22291+(o.v|0));const FW=50,FD=35;
  hnDoorway(bx,0,bz+2,0,1.6,2,{c:wd});
  // scarecrow
  FURNISH('hl_rus_scarecrow',6,0,-2,0);
- vnFolk(-6,6,3,5);}
+ }
 // Animal pens: a rail paddock with cows and a horse, a wattle fold with sheep, a pig pen, a turf-roofed shelter,
 // troughs, a hay rack.
 function buildHlRusPens(G,o){reseed(22301+(o.v|0));
@@ -290,7 +290,7 @@ function buildHlRusPens(G,o){reseed(22301+(o.v|0));
  vnReg('Animal pens (farm)',0,0,13,3.4);
  vB('hPaint',0,-.03,0,26,.06,18,0,hC(0x7a6a4a));
  // rail paddock (-x)
- vnFence(-6.5,0,0,12,16,0,wd,2.5,1.3);for(const [x,z,r,k] of[[-9,-3,.4,'cow'],[-5,2,-1.2,'cow'],[-8,4,2.1,'horse'],[-4,-4,.9,'cow']])hnRUBeast(x,z,r,k);
+ vnFence(-6.5,0,0,12,16,0,wd,2.5,1.3);hlRngSkip(4);
  hnRUTrough(-2,5.5,Math.PI/2,2.2);
  // shelter: board back, posts, turf shed roof, hay rack
  const sx=-6.5,sz=-6.4;vB('hRUBoardV',sx,0,sz-1.4,8,2.4,.12,0,dk);for(const u of[-4,0,4])vPst('vPost',sx+u*.97,0,sz+1.3,.1,2,dk);
@@ -298,15 +298,15 @@ function buildHlRusPens(G,o){reseed(22301+(o.v|0));
  // wattle fold (+x, front) with sheep
  const wx=6.5,wz=3.5,ww=11,wdz=8;const C=[[wx-ww/2,wz-wdz/2],[wx+ww/2,wz-wdz/2],[wx+ww/2,wz+wdz/2],[wx-ww/2,wz+wdz/2]];
  for(let i=0;i<4;i++){const a=C[i],b=C[(i+1)%4];if(i===2){hnRUWattle([a[0],0,a[1]],[wx+1,0,b[1]],1);hnRUWattle([wx-1,0,b[1]],[b[0],0,b[1]],1);}else hnRUWattle([a[0],0,a[1]],[b[0],0,b[1]],1);}
- for(let k=0;k<7;k++)hnRUBeast(wx+rr(-4.2,4.2),wz+rr(-2.8,2.8),rr(0,TAU),k<5?'sheep':'goat');
+ hlRngSkip(28);
  hnRUTrough(wx+3.5,wz-3,0,1.6);
  // pig pen (+x, back): low plank walls, a little turf hut
  const px=6.5,pz=-5,pw=8,pd=5;for(const [a,b] of[[[px-pw/2,pz-pd/2],[px+pw/2,pz-pd/2]],[[px+pw/2,pz-pd/2],[px+pw/2,pz+pd/2]],[[px+pw/2,pz+pd/2],[px-pw/2,pz+pd/2]],[[px-pw/2,pz+pd/2],[px-pw/2,pz-pd/2]]]){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);kput('vWood',[(a[0]+b[0])/2,.45,(a[1]+b[1])/2],qEuler(0,yaw,0),[.08,.9,L],wd);}
  for(const [x,z] of[[px-pw/2,pz-pd/2],[px+pw/2,pz-pd/2],[px+pw/2,pz+pd/2],[px-pw/2,pz+pd/2]])vPst('vPost',x,0,z,.08,1.05,dk);
  vB('hRUBoardV',px+2.5,0,pz-1,2.2,1.3,1.8,0,wd);hnRUTurf(px+2.5,1.3,pz-1,2.2,1.8,.7,0,.2,'vGableW',wd,3);
- for(let k=0;k<3;k++)hnRUBeast(px-2+k*1.5,pz+rr(-1,1),rr(0,TAU),'pig');hnRUTrough(px-2,pz-1.8,0,1.4);
- vnFolk(0,8.5,2,2);}
+ hlRngSkip(9);hnRUTrough(px-2,pz-1.8,0,1.4);
+ }
 
 const HRU_T=(type,wealth)=>({type,wealth,lit:false});
 HL.def({key:'hl_rus_temple',name:'Stave church',branch:'rustic',family:'Temple and hall',tags:Object.assign(HRU_T(['religious'],'civic'),{landmark:true}),w:16,d:26,h:25,build:buildHlRusTemple});

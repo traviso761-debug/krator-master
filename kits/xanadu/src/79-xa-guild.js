@@ -31,8 +31,8 @@ function buildXaGuildFarm(G,o){reseed(31201+(o.v|0));const V=xV(o),W=16,D=11;
  vB('vWood',-10.4,H.S.y-1.2,-2,3.2,.2,1.6,0,aged);for(const s of[-1,1])beam('vWood',[-11.9,H.S.y-1.1,-2+s*.7],[-8.8,H.S.y-1.1,-2+s*.7],.06,.06,aged);vnLadder(-13,0,1.6,0,7.2,aged);
  // the yard: stooks and a stack, sacks on the threshing floor, the yak, a well
  for(let k=0;k<6;k++)kput('vConeT',[8+ (k%3)*1.8,0,D/2+2+Math.floor(k/3)*1.8],null,[.65,1.3,.65],xC(xPick(VPAL.thatch)));
- vPst('xDiscS',-8,0,D/2+4,3,.12,xC(xPick(XPAL.stone)));vnSacks(-8,.12,D/2+4,5);xnYak(3,D/2+4.5,2.2);
- xnPennants([-H.S.w/2+.3,H.top+.2,H.S.d/2-.3],[H.S.w/2-.3,H.top+.2,H.S.d/2-.3],12);vnFolk(-3,D/2+6,3,2);}
+ vPst('xDiscS',-8,0,D/2+4,3,.12,xC(xPick(XPAL.stone)));vnSacks(-8,.12,D/2+4,5);rng();
+ xnPennants([-H.S.w/2+.3,H.top+.2,H.S.d/2-.3],[H.S.w/2-.3,H.top+.2,H.S.d/2-.3],12);}
 // ---------------------------------------------------------------- Miners' Guild
 function buildXaGuildMine(G,o){reseed(31211+(o.v|0));const V=xV(o),W=15,D=11;
  const stone=xC(xPick(XPAL.stone)),aged=xC(xPick(XPAL.aged)),iron=xC(0x2e2a26),gold=xC(xPick(XPAL.gold)),rock=xC(0xa89880);
@@ -51,7 +51,7 @@ function buildXaGuildMine(G,o){reseed(31211+(o.v|0));const V=xV(o),W=15,D=11;
  xnRoom(2,0,-D/2-5,2.2,2.6,3,0);for(const s of[-1,1])vPst('vPostB',2+s*1.2,0,-D/2-3.5,.18,2.7,aged);vB('vWood',2,2.7,-D/2-3.5,3,.3,.4,0,aged);
  for(const s of[-1,1])vB('vIron',W/2+3.6+s*.5,.1,-D/2-1,.08,.1,10,0,iron);for(let k=0;k<12;k++)vB('vWood',W/2+3.6,0,-D/2-5.5+k*.85,1.6,.1,.22,0,aged);
  for(const z of(V===2?[-4.4,-2,1.2,3.6]:[-2,1.2])){vB('vRustB',W/2+3.6,.45,z,1,.8,1.5,0,null);kput('xBoulder',[W/2+3.6,1.1,z],null,[.5,.35,.6],xC(0x7a5a48));}
- vnFolk(-4,D/2+5,3,2);vnFolk(10,3,2,1.5);}
+ }
 // ---------------------------------------------------------------- Goldsmiths' Guild
 function buildXaGuildGold(G,o){reseed(31221+(o.v|0));const V=xV(o),W=14,D=11;
  const wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),gold=xC(xPick(XPAL.gold)),tim=xC(xPick(XPAL.dark));
@@ -67,7 +67,7 @@ function buildXaGuildGold(G,o){reseed(31221+(o.v|0));const V=xV(o),W=14,D=11;
  {const fx=7,fz=D/2+3;vB('xRubB',fx,0,fz,2.2,1.4,2.2,0,xC(xPick(XPAL.rubble)));kput('xDomeS',[fx,1.4,fz],null,[1.1,1.0,1.1],xC(xPick(XPAL.rubble)));vB('vDarkB',fx,.3,fz+1.1,.7,.6,.06,0);vBall('vEmber',fx,.55,fz+1.05,.22,null,.12);vnChimney(fx,2.4,fz-.4,1.6,.14,true);}
  vB('vStone',-5,0,D/2+3.5,3,.9,1.4,0,stone);for(let i=0;i<3;i++)for(let j=0;j<3-i;j++)kput('xGoldB',[-6+j*.7+i*.35,.9+i*.22+.1,D/2+3.5],null,[.6,.2,.3],gold);
  vnAwning(-5,2.8,D/2+2.6,0,3.6,1.8,xC(XPAL.lapis));for(const s of[-1,1])vPst('xColG',-5+s*1.9,0,D/2+4.4,.06,2.4,gold);
- if(xLit())for(const s of[-1,1])vnLampPost(s*3.5,0,D/2+4,3.4);vnFolk(0,D/2+6,3,2);}
+ if(xLit())for(const s of[-1,1])vnLampPost(s*3.5,0,D/2+4,3.4);}
 // ---------------------------------------------------------------- Alchemists' Guild
 function buildXaGuildAlch(G,o){reseed(31231+(o.v|0));const V=xV(o),W=12,D=9,TX=-12,TZ=-1,TH=V===1?17:12;
  const wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),gold=xC(xPick(XPAL.gold)),copper=xC(0xb87333),iron=xC(0x2e2a26);
@@ -85,7 +85,7 @@ function buildXaGuildAlch(G,o){reseed(31231+(o.v|0));const V=xV(o),W=12,D=9,TX=-
  {const yx=8,yz=D/2+2;vB('vStone',yx,0,yz,5,.9,1.6,0,stone);for(let k=0;k<4;k++){const x=yx-1.8+k*1.2;vPst('vIron',x,.9,yz,.05,.6,iron);vBall('vBallW',x,1.75,yz,.28,xC(xPick([0xd8f0e8,0xf0e8c0,0xe8d0f0,0xc8f0f8])));if(k<3)beam('vPipeC',[x,1.95,yz],[x+1.2,1.75,yz],.05,.05,copper);}
   vPst('vTankW',yx-3.6,0,yz-.4,.7,1.8,copper);kput('xDomeS',[yx-3.6,1.8,yz-.4],null,[.72,.6,.72],copper);beam('vPipeC',[yx-3.6,2.3,yz-.4],[yx-2,1.75,yz],.08,.08,copper);vBall('vEmber',yx-3.6,.25,yz+.3,.18,null,.1);}
  vnBarrel(-5,0,D/2+2.6,.34,.9);vnCrate(-6.4,0,D/2+2.2,.7,.2);xnPennants([TX,16.5,TZ],[H.S.w/2,H.top+.2,H.S.d/2],9,[0x2aa5a0,0x1e3f8a,0xf4efe4,0xe8a030]);
- if(xLit())vnLampPost(4,0,D/2+5,3.2);vnFolk(0,D/2+5.5,3,2);}
+ if(xLit())vnLampPost(4,0,D/2+5,3.2);}
 // ---------------------------------------------------------------- Masons' Guild
 function buildXaGuildMason(G,o){reseed(31241+(o.v|0));const V=xV(o),W=16,D=11;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),aged=xC(xPick(XPAL.aged)),gold=xC(xPick(XPAL.gold)),iron=xC(0x2e2a26);
@@ -105,7 +105,7 @@ function buildXaGuildMason(G,o){reseed(31241+(o.v|0));const V=xV(o),W=16,D=11;
  for(let i=0;i<3;i++)for(let j=0;j<3-i;j++)vB('vPlaster',-9+j*1.7+i*.85,i*.82,D/2+3+(i%2)*.1,1.6,.8,1.0,0,stone.clone().multiplyScalar(rr(.95,1.05)));
  kput('xArcW',[3,1.2,D/2+5],qEuler(0,0,0),[4,2.2,.3],aged);for(const s of[-1,1])vB('vWood',3+s*1.6,0,D/2+5,.4,1.2,.9,0,aged);
  vB('vWood',-3,0,D/2+6,1.4,.3,2.6,.3,aged);vB('vPlaster',-3,.3,D/2+6,1.1,.7,1.5,.3,stone);
- vnFolk(0,D/2+8,3,2);xnFolk(tw/2+1,y3+.6,-2,1,.4);}
+ xnSkipRng((1)*4);}
 // ---------------------------------------------------------------- the generator
 function buildXaGenerator(G,o){reseed(31251+(o.v|0));const V=xV(o),W=14,D=10,H=6;
  const rub=xC(xPick(XPAL.rubble)),aged=xC(xPick(XPAL.aged)),iron=xC(0x2e2a26),wash=xC(xPick(XPAL.wash));
@@ -129,7 +129,7 @@ function buildXaGenerator(G,o){reseed(31251+(o.v|0));const V=xV(o),W=14,D=10,H=6
  for(const [x,z] of[[-4,D/2+4],[4,D/2+4],[14,-1]])vnLampPost(x,0,z,4.2);vBeam([-4,4.2,D/2+4],[4,4.2,D/2+4],.02,iron,'vRope');
  for(let k=0;k<7;k++){const a=h3(k,1,2),b=h3(k,3,4);kput(['vPlate','vSheet','vPlateW'][k%3],[13+(a-.5)*3,.3+k*.06,-5+(b-.5)*2.4],qEuler(-Math.PI/2+(a-.5)*.7,a*3,(b-.5)*.5),[rr(1,1.9),rr(.8,1.5),1],null);}
  for(let k=0;k<3;k++)vPst('vTankR',-6+k*1.2,0,D/2+2,.4,1,null);kput('xPaintBall',[7,.7,D/2+3],null,[1.8,.8,1.6],xC(0x2a2622));
- vnFolk(0,D/2+6,3,2);}
+ }
 
 const XTAG_GUILD={type:['civic','industry'],wealth:'civic',lit:true};
 XA.def({key:'xa_guild_farm',name:"Farmers' Guild",family:'Guilds',tags:XTAG_GUILD,w:34,d:26,h:14,fw:17,fd:12,build:buildXaGuildFarm});

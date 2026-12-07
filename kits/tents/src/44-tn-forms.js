@@ -163,14 +163,14 @@ function tnScreen(S){const C=TN_CUR,W2=S.W/2,D2=S.D/2,h=S.h;
 const TN_BUILD={ridge:tnRidge,bell:tnBell,yurt:tnYurt,cone:tnCone,black:tnBlack,marquee:tnMarquee,wedge:tnWedge,fly:tnFly,awning:tnAwning,roundend:tnRoundend,wagon:tnWagon,screen:tnScreen};
 /* ---------------------------------------------------------------- struck pony load: mountain cross-buck pack-saddle carrying rolled
    boiled-felt & stitched ox-hide covers, lashed ridge/shear poles, bundled iron tent stakes and coiled guy-ropes */
-function tnStruckPonyLoad(){const C=TN_CUR,pCol=C.poleCol||0x6b472c,sKey=C.dress.stake.key||'iron',sCol=C.dress.stake.col!=null?C.dress.stake.col:0x3b3835;
+function tnStruckPonyLoad(){const C=TN_CUR,pCol=C.poleCol==null?0x6b472c:C.poleCol,sKey=C.dress.stake.key||'iron',sCol=C.dress.stake.col!=null?C.dress.stake.col:0x3b3835;
  /* grounded oak resting skids & cross-buck Basque pack-saddle (basta) */
  for(const sx of [-.34,.34])box('wood',sx,0,0,.09,.07,1.28,0x4f3824);
  for(const sz of [-.42,.42]){box('wood',0,.07,sz,.78,.06,.08,0x5a402c);
   for(const s of [-1,1])beam('wood',[s*.34,.11,sz],[0,.66,sz],.055,0x6b472c,false),beam('wood',[0,.52,sz],[s*.18,.82,sz],.042,pCol,true,6);}
  for(const s of [-1,1])box('wood',s*.22,.34,0,.06,.045,1.02,pCol);
  /* folded wool-felt sweat pad draped over the pack-saddle tree */
- psurf('felt',(u,v)=>{const x=lerp(-.44,.44,u),y=.50-Math.pow(Math.abs(u-.5)*2,1.6)*.24;return [x,y,lerp(-.56,.56,v)];},8,4,C.alt||0x9e3322);
+ psurf('felt',(u,v)=>{const x=lerp(-.44,.44,u),y=.50-Math.pow(Math.abs(u-.5)*2,1.6)*.24;return [x,y,lerp(-.56,.56,v)];},8,4,C.alt==null?0x9e3322:C.alt);
  /* twin lashed bundles of ridge & shear tent poles protruding fore and aft */
  for(const s of [-1,1]){const px=s*.46;
   for(const [dy,dz,L] of [[.36,0,1.18],[.43,.04,1.06],[.39,-.04,1.02]])tnPole([px,dy,-L+dz],[px,dy,L+dz],.032,6);
@@ -204,7 +204,7 @@ function tnDasriBayt(baseKey,longBayt){const S=tnSpec(baseKey),out=tnBlack(S),w2
 
 /* ---------------------------------------------------------------- struck camel bale: Dasri hawia camel pack-frame with folded
    black goat-hair bayt bales, sadu bands, acacia ridge poles, khurj saddlebags & corded Solta halite slab */
-function tnStruckCamelBale(){const C=TN_CUR,pCol=C.poleCol||0x563824,sCol=C.dress.stake.col!=null?C.dress.stake.col:0x6c462b;
+function tnStruckCamelBale(){const C=TN_CUR,pCol=C.poleCol==null?0x563824:C.poleCol,sCol=C.dress.stake.col!=null?C.dress.stake.col:0x6c462b;
  for(const sx of [-.38,.38])box('wood',sx,0,0,.10,.07,1.36,0x4e2e1b);
  /* arched acacia hawia camel pack-saddle X-trees */
  for(const sz of [-.48,.48]){box('wood',0,.07,sz,.86,.06,.08,pCol);

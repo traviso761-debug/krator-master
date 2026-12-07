@@ -35,11 +35,14 @@ var _minimap_big := false
 var left_panel: PanelContainer
 var left_body: VBoxContainer
 var btn_gallery: Button
+var btn_shortcuts: MenuButton
 var btn_fold_left: Button
 var title_lbl: Label
 var case_opt: OptionButton
 var poi_opt: OptionButton
 var row_cam: HBoxContainer
+var row_tool: HBoxContainer
+var row_layers: HBoxContainer
 var btn_walk: Button
 var btn_fp: Button
 var btn_ride: Button
@@ -71,6 +74,7 @@ var detail_lbl: Label
 var btn_copy_detail: Button
 var poly_bar: HBoxContainer
 var status_window: PanelContainer = null
+var selection_status: PanelContainer = null
 
 var tooltip_panel: PanelContainer
 var tooltip_lbl: Label
@@ -84,6 +88,11 @@ var minimap: KratorMinimap
 var show_pill: Button
 var _syncing := false
 var _copy_flash := 0.0
+var _current_rate := 60.0
+var _saved_clock_rate := 60.0
+var _last_pin_pos: Variant = null
+var _registered_shortcuts: Array[Dictionary] = []
+var _popup_id_to_cb: Dictionary = {}
 
 
 func _ready() -> void:
@@ -91,6 +100,7 @@ func _ready() -> void:
 	_build_ui()
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(_place_minimap)
+	call_deferred("_finalize_capabilities")
 
 
 func _process(dt: float) -> void:
@@ -184,6 +194,28 @@ func _build_ui() -> void:
 	case_opt.item_selected.connect(_on_case_idx)
 	hdr.add_child(case_opt)
 
+	btn_shortcuts = MenuButton.new()
+	btn_shortcuts.name = "ShortcutsMenu"
+	btn_shortcuts.text = "Shortcuts ▾"
+	btn_shortcuts.flat = false
+	btn_shortcuts.tooltip_text = "View & trigger all keyboard shortcuts for this simulation"
+	_style_btn(btn_shortcuts)
+	btn_shortcuts.add_theme_color_override("font_color", Color(1.0, 0.90, 0.60))
+	btn_shortcuts.add_theme_stylebox_override("normal", _box_style(Color(0.20, 0.15, 0.08, 0.96), Color(0.68, 0.50, 0.22, 0.92), 4, 8, 4))
+	var sc_pop := btn_shortcuts.get_popup()
+	sc_pop.max_size = Vector2i(460, 620)
+	sc_pop.add_theme_font_size_override("font_size", 12)
+	sc_pop.add_theme_font_size_override("font_separator_size", 11)
+	sc_pop.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
+	sc_pop.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.88))
+	sc_pop.add_theme_color_override("font_disabled_color", Color(0.68, 0.62, 0.50))
+	sc_pop.add_theme_color_override("font_separator_color", Color(0.96, 0.80, 0.42))
+	sc_pop.add_theme_stylebox_override("panel", _box_style(Color(0.082, 0.071, 0.052, 0.97), Color(0.76, 0.56, 0.24, 0.95), 6, 10, 8))
+	sc_pop.add_theme_stylebox_override("hover", _box_style(Color(0.28, 0.21, 0.11, 0.98), Color(0.86, 0.68, 0.30, 0.95), 4, 6, 3))
+	btn_shortcuts.about_to_popup.connect(_rebuild_shortcuts_popup)
+	sc_pop.id_pressed.connect(_on_shortcut_popup_id)
+	hdr.add_child(btn_shortcuts)
+
 	btn_fold_left = _make_btn("–", "Collapse / expand Host controls")
 	btn_fold_left.pressed.connect(func():
 		left_body.visible = not left_body.visible
@@ -267,6 +299,7 @@ func _build_ui() -> void:
 
 	# Row 3: Cursor Pin, Inspector & Polygon Measure Tools
 	var r_tool := HBoxContainer.new()
+	row_tool = r_tool
 	r_tool.add_theme_constant_override("separation", 4)
 	left_body.add_child(r_tool)
 	r_tool.add_child(_tag_lbl("Cursor:"))
@@ -300,7 +333,7 @@ func _build_ui() -> void:
 	)
 	r_tool.add_child(btn_inspect)
 
-	btn_poly = _make_btn("Poly/Dist (P)", "Click 3D points to measure distance & footprint area and copy JSON (P)", true)
+	btn_poly = _make_btn("Poly/Dist (Shift+P)", "Click 3D points to measure distance & footprint area and copy JSON (Shift+P)", true)
 	btn_poly.toggled.connect(func(on: bool):
 		if not _syncing:
 			_set_tool_ui("poly" if on else "")
@@ -309,6 +342,7 @@ func _build_ui() -> void:
 
 	# Row 4: Layers & SDFGI
 	var r_lay := HBoxContainer.new()
+	row_layers = r_lay
 	r_lay.add_theme_constant_override("separation", 4)
 	left_body.add_child(r_lay)
 	r_lay.add_child(_tag_lbl("Layers:"))
@@ -409,10 +443,18 @@ func _build_ui() -> void:
 	rtitle.add_theme_color_override("font_color", Color(0.90, 0.79, 0.52))
 	rhdr.add_child(rtitle)
 
-	btn_copy_cam = _make_btn("Copy View", "Copy camera & look coordinates JSON to clipboard")
+	btn_copy_cam = _make_btn("Copy View", "Copy camera & look coordinates JSON to clipboard (Ctrl+C)")
+	btn_copy_cam.pressed.connect(func():
+		if btn_copy_cam.get_signal_connection_list("pressed").size() <= 1:
+			_copy_camera_to_clipboard()
+	)
 	rhdr.add_child(btn_copy_cam)
 
 	btn_copy_xz = _make_btn("Copy XZ", "Copy active Pin (or focus) region X, Z metres to clipboard")
+	btn_copy_xz.pressed.connect(func():
+		if btn_copy_xz.get_signal_connection_list("pressed").size() <= 1:
+			_copy_xz_to_clipboard()
+	)
 	rhdr.add_child(btn_copy_xz)
 
 	btn_fold_right = _make_btn("–", "Collapse / expand coordinates readout")
@@ -490,6 +532,7 @@ func _build_ui() -> void:
 
 	# ---------------- Lower-left Selected Object & NPC Status Window
 	status_window = KratorSelectionStatusScript.new()
+	selection_status = status_window
 	add_child(status_window)
 
 	# ---------------- Bottom-right Minimap dock (core/minimap twin)
@@ -677,13 +720,23 @@ func sync_standalone_state(title: String, hour_val: float, rate_val: float, gi_o
 	title_lbl.text = "KRATOR HOST — %s" % title.to_upper()
 	btn_gi.button_pressed = gi_on
 	btn_fly_pin.disabled = not has_pin
+	btn_walk_pin.disabled = not has_pin
 	btn_clr_pin.disabled = not has_pin
 	var hr := fposmod(hour_val, 24.0)
 	if not hour_slider.has_focus():
 		hour_slider.value = hr
 	clock_lbl.text = "%02d:%02d" % [int(hr), int(fmod(hr * 60.0, 60.0))]
+	_current_rate = rate_val
+	if rate_val > 0.0:
+		_saved_clock_rate = rate_val
 	_select_rate_btn(rate_val)
 	_syncing = false
+
+
+func show_selection_status(data: Dictionary) -> void:
+	if status_window != null and status_window.has_method("show_status"):
+		status_window.call("show_status", data, chrome_visible)
+		call_deferred("_place_minimap")
 
 
 static func format_standalone_coords(cam: Camera3D, ground_y: float, pin_pos: Variant, extra_line := "") -> String:
@@ -792,6 +845,7 @@ func populate_cases(current_index_path: String) -> void:
 			sel = i
 	if cases.size() > 0:
 		case_opt.select(sel)
+	case_opt.visible = cases.size() > 1
 	_syncing = false
 
 
@@ -813,6 +867,7 @@ func set_custom_cases(list: Array, current_path: String) -> void:
 			sel = i
 	if cases.size() > 0:
 		case_opt.select(sel)
+	case_opt.visible = cases.size() > 1
 	_syncing = false
 
 
@@ -1334,3 +1389,455 @@ static func format_coords(W: KratorWorldWalk, indoors: bool, pin_reg: Variant, c
 		Engine.get_frames_per_second(), draws, float(prims) / 1000000.0,
 		W.stream.chunks.size(), open_pl, W.stream.rebases, traf])
 	return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Standardized Capabilities, Clipboard Export, `Shortcuts ▾` Dropdown & Universal Hotkeys
+# ---------------------------------------------------------------------------
+func _finalize_capabilities() -> void:
+	if case_opt != null and cases.size() <= 1:
+		case_opt.visible = false
+	if row_tool != null and get_signal_connection_list("tool_changed").is_empty():
+		row_tool.visible = false
+	if minimap != null:
+		var mm_has_data: bool = minimap.relief_tex != null or minimap.relief_img != null or not minimap.records.is_empty()
+		if not mm_has_data and get_signal_connection_list("minimap_picked").is_empty():
+			if btn_map != null:
+				btn_map.visible = false
+			set_minimap_open(false)
+	_rebuild_shortcuts_popup()
+
+
+func register_shortcut(
+	id: String,
+	section: String,
+	label: String,
+	key_text: String,
+	keycode: Key = KEY_NONE,
+	callback: Callable = Callable(),
+	shift: bool = false,
+	handle_key: bool = true
+) -> void:
+	var rec := {
+		"id": id,
+		"section": section,
+		"label": label,
+		"key_text": key_text,
+		"keycode": int(keycode),
+		"callback": callback,
+		"shift": shift,
+		"handle_key": handle_key,
+	}
+	for i: int in range(_registered_shortcuts.size()):
+		if str(_registered_shortcuts[i].get("id", "")) == id:
+			_registered_shortcuts[i] = rec
+			_rebuild_shortcuts_popup()
+			return
+	_registered_shortcuts.append(rec)
+	_rebuild_shortcuts_popup()
+
+
+func _has_registered_key(keycode: Key, shift: bool) -> bool:
+	for sc: Dictionary in _registered_shortcuts:
+		if int(sc.get("keycode", KEY_NONE)) == int(keycode) and bool(sc.get("shift", false)) == shift:
+			return true
+	return false
+
+
+func open_shortcuts_menu() -> void:
+	if btn_shortcuts == null:
+		return
+	_rebuild_shortcuts_popup()
+	btn_shortcuts.show_popup()
+
+
+func trigger_shortcut_by_id(id: String) -> bool:
+	_rebuild_shortcuts_popup()
+	for pid: Variant in _popup_id_to_cb.keys():
+		var ent: Dictionary = _popup_id_to_cb[pid] as Dictionary
+		if str(ent.get("id", "")) == id:
+			var cb: Callable = ent.get("cb", Callable()) as Callable
+			if cb.is_valid():
+				cb.call()
+				return true
+	return false
+
+
+func _on_shortcut_popup_id(item_id: int) -> void:
+	if _popup_id_to_cb.has(item_id):
+		var ent: Dictionary = _popup_id_to_cb[item_id] as Dictionary
+		var cb: Callable = ent.get("cb", Callable()) as Callable
+		if cb.is_valid():
+			cb.call()
+
+
+func _add_popup_entry(pop: PopupMenu, next_id: int, id: String, label: String, key_text: String, cb: Callable, enabled := true) -> int:
+	var txt := "%s   [%s]" % [label, key_text] if key_text != "" else label
+	pop.add_item(txt, next_id)
+	var idx := pop.get_item_index(next_id)
+	pop.set_item_disabled(idx, not enabled or not cb.is_valid())
+	if enabled and cb.is_valid():
+		_popup_id_to_cb[next_id] = {"id": id, "cb": cb}
+	return next_id + 1
+
+
+func _rebuild_shortcuts_popup() -> void:
+	if btn_shortcuts == null:
+		return
+	var pop := btn_shortcuts.get_popup()
+	pop.clear()
+	_popup_id_to_cb.clear()
+	var nid := 100
+
+	# 1. Camera & Navigation
+	pop.add_separator("CAMERA & NAVIGATION")
+	nid = _add_popup_entry(pop, nid, "info_move", "Move / Strafe · Jump / Fly Up-Down · Sprint", "WASD · Space/E/Q · Shift", Callable(), false)
+	if btn_walk != null and btn_walk.visible and not get_signal_connection_list("walk_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "walk_toggle", "Toggle Walk / Free-Fly Camera", "F", func() -> void:
+			var nw := not btn_walk.button_pressed
+			_syncing = true; btn_walk.button_pressed = nw; _syncing = false
+			walk_toggled.emit(nw)
+		)
+	if btn_fp != null and btn_fp.visible and not get_signal_connection_list("first_person_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "fp_toggle", "Toggle 1st / 3rd Person View", "V", func() -> void:
+			if btn_fp.disabled:
+				return
+			var nfp := not btn_fp.button_pressed
+			_syncing = true; btn_fp.button_pressed = nfp; _syncing = false
+			first_person_toggled.emit(nfp)
+		, not btn_fp.disabled)
+	if btn_walk != null and btn_walk.visible and not get_signal_connection_list("ground_requested").is_empty():
+		nid = _add_popup_entry(pop, nid, "drop_ground", "Drop Walker to Ground", "Shift+G", func() -> void:
+			ground_requested.emit()
+		)
+	if btn_ride != null and btn_ride.visible and not get_signal_connection_list("ride_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "ride_road", "Toggle Road Autopilot", "R", func() -> void:
+			_syncing = true; btn_ride.button_pressed = not btn_ride.button_pressed; _syncing = false
+			ride_toggled.emit()
+		)
+	if not pois.is_empty():
+		nid = _add_popup_entry(pop, nid, "poi_prev", "Previous Point of Interest", "< / ,", func() -> void: _step_poi(-1))
+		nid = _add_popup_entry(pop, nid, "poi_next", "Next Point of Interest", "> / .", func() -> void: _step_poi(1))
+	if not get_signal_connection_list("speed_selected").is_empty():
+		nid = _add_popup_entry(pop, nid, "cycle_speed", "Cycle Movement Speed (0.5x–4x)", "1–4", func() -> void:
+			var order := [0.5, 1.0, 2.0, 4.0]
+			var cur_i := 1
+			for oi: int in range(order.size()):
+				var b_sp := speed_btns.get(order[oi]) as Button
+				if b_sp != null and b_sp.button_pressed:
+					cur_i = oi
+					break
+			var nm := float(order[(cur_i + 1) % order.size()])
+			_select_speed_btn(nm)
+			speed_selected.emit(nm)
+		)
+	for sc_cam: Dictionary in _registered_shortcuts:
+		if str(sc_cam.get("section", "")) == "Camera & Navigation":
+			nid = _add_popup_entry(pop, nid, str(sc_cam["id"]), str(sc_cam["label"]), str(sc_cam["key_text"]), sc_cam["callback"] as Callable)
+
+	# 2. Settlement & Simulation (scene-specific + Party/Dev Mode F9)
+	var gm := KGameMode.of(self)
+	var has_sim_sec := (gm != null)
+	for sc_chk: Dictionary in _registered_shortcuts:
+		if str(sc_chk.get("section", "")) == "Settlement & Simulation":
+			has_sim_sec = true
+			break
+	if has_sim_sec:
+		pop.add_separator("SETTLEMENT & SIMULATION")
+		for sc_sim: Dictionary in _registered_shortcuts:
+			if str(sc_sim.get("section", "")) == "Settlement & Simulation":
+				nid = _add_popup_entry(pop, nid, str(sc_sim["id"]), str(sc_sim["label"]), str(sc_sim["key_text"]), sc_sim["callback"] as Callable)
+		if gm != null and not _has_registered_key(KEY_F9, false):
+			nid = _add_popup_entry(pop, nid, "game_mode_f9", "Toggle Party / Dev Mode", "F9", func() -> void:
+				var g := KGameMode.of(self)
+				if g != null:
+					g.toggle()
+			)
+
+	# 3. Cursor & Inspection
+	if row_tool != null and row_tool.visible:
+		pop.add_separator("CURSOR & INSPECTION")
+		nid = _add_popup_entry(pop, nid, "tool_pin", "Cursor Pin Tool (or Double-Click)", "C", func() -> void:
+			_set_tool_ui("" if active_tool == "pin" else "pin")
+		)
+		nid = _add_popup_entry(pop, nid, "fly_pin", "Fly Camera to Active Pin", "G", func() -> void:
+			pin_action.emit("fly")
+		, not btn_fly_pin.disabled)
+		if btn_walk_pin != null and btn_walk_pin.visible:
+			nid = _add_popup_entry(pop, nid, "walk_pin", "Place Walker on Active Pin", "Shift+F", func() -> void:
+				pin_action.emit("walk")
+			, not btn_walk_pin.disabled)
+		nid = _add_popup_entry(pop, nid, "tool_inspect", "Object & Record Inspector", "I", func() -> void:
+			_set_tool_ui("" if active_tool == "inspect" else "inspect")
+		)
+		nid = _add_popup_entry(pop, nid, "tool_poly", "Polygon & Distance Measure", "Shift+P", func() -> void:
+			_set_tool_ui("" if active_tool == "poly" else "poly")
+		)
+
+	# 4. World, Layers & Time
+	pop.add_separator("WORLD, LAYERS & UI")
+	if btn_map != null and btn_map.visible:
+		nid = _add_popup_entry(pop, nid, "toggle_map", "Show / Hide 2D Minimap", "M", func() -> void: toggle_minimap())
+	if btn_flora != null and btn_flora.visible and not get_signal_connection_list("layer_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "toggle_flora", "Toggle Flora Layer", "Shift+1", func() -> void:
+			var nf := not btn_flora.button_pressed
+			_syncing = true; btn_flora.button_pressed = nf; _syncing = false
+			layer_toggled.emit("flora", nf)
+		)
+	if btn_builds != null and btn_builds.visible and not get_signal_connection_list("layer_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "toggle_builds", "Toggle Buildings Layer", "Shift+2", func() -> void:
+			var nb := not btn_builds.button_pressed
+			_syncing = true; btn_builds.button_pressed = nb; _syncing = false
+			layer_toggled.emit("buildings", nb)
+		)
+	if btn_gi != null and btn_gi.visible and not get_signal_connection_list("gi_toggled").is_empty():
+		nid = _add_popup_entry(pop, nid, "toggle_gi", "Toggle Real-Time SDFGI", "Shift+3", func() -> void:
+			var ng := not btn_gi.button_pressed
+			_syncing = true; btn_gi.button_pressed = ng; _syncing = false
+			gi_toggled.emit(ng)
+		)
+	for sc_wld: Dictionary in _registered_shortcuts:
+		if str(sc_wld.get("section", "")) == "World, Layers & UI":
+			nid = _add_popup_entry(pop, nid, str(sc_wld["id"]), str(sc_wld["label"]), str(sc_wld["key_text"]), sc_wld["callback"] as Callable)
+	if not get_signal_connection_list("clock_rate_selected").is_empty():
+		nid = _add_popup_entry(pop, nid, "clock_hold", "Hold / Resume World Clock", "0", func() -> void: _toggle_clock_hold())
+		if not _has_registered_key(KEY_BRACKETLEFT, false) and not _has_registered_key(KEY_BRACKETRIGHT, false):
+			nid = _add_popup_entry(pop, nid, "clock_slower", "Slow Down World Clock", "[", func() -> void: _step_clock_rate(-1))
+			nid = _add_popup_entry(pop, nid, "clock_faster", "Speed Up World Clock", "]", func() -> void: _step_clock_rate(1))
+	nid = _add_popup_entry(pop, nid, "copy_view", "Copy Camera View JSON", "Ctrl+C", func() -> void:
+		btn_copy_cam.pressed.emit()
+	)
+	nid = _add_popup_entry(pop, nid, "toggle_ui", "Hide / Restore All UI Chrome", "H / F1", func() -> void:
+		set_chrome_visible(not chrome_visible)
+	)
+	nid = _add_popup_entry(pop, nid, "return_gallery", "Return to Worlds Gallery", "F2", func() -> void:
+		gallery_requested.emit()
+		if get_signal_connection_list("gallery_requested").is_empty() and get_tree() != null:
+			KratorGalleryNav.return_to_gallery(get_tree())
+	)
+
+
+func _copy_camera_to_clipboard() -> void:
+	if get_viewport() == null:
+		return
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return
+	var p := c.global_position
+	var f := -c.global_transform.basis.z
+	var yaw_deg := fposmod(rad_to_deg(atan2(f.x, -f.z)), 360.0)
+	var pitch_deg := rad_to_deg(asin(clampf(f.y, -1.0, 1.0)))
+	var payload := JSON.stringify({
+		"cam": [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1)],
+		"heading_deg": snappedf(yaw_deg, 0.1),
+		"pitch_deg": snappedf(pitch_deg, 0.1),
+		"cam_arg": "%.1f,%.1f,%.1f,%.1f,%.1f" % [p.x, p.y, p.z, yaw_deg, pitch_deg],
+	})
+	DisplayServer.clipboard_set(payload)
+	flash_copied("Copied!")
+
+
+func _copy_xz_to_clipboard() -> void:
+	if _last_pin_pos is Vector3:
+		var pv: Vector3 = _last_pin_pos
+		DisplayServer.clipboard_set("%.1f, %.1f" % [pv.x, pv.z])
+		flash_copied("Copied XZ!")
+		return
+	if get_viewport() != null and get_viewport().get_camera_3d() != null:
+		var cp := get_viewport().get_camera_3d().global_position
+		DisplayServer.clipboard_set("%.1f, %.1f" % [cp.x, cp.z])
+		flash_copied("Copied XZ!")
+
+
+func _toggle_clock_hold() -> void:
+	var nr := 0.0 if _current_rate > 0.0 else maxf(1.0, _saved_clock_rate)
+	if _current_rate > 0.0:
+		_saved_clock_rate = _current_rate
+	_current_rate = nr
+	_select_rate_btn(nr)
+	clock_rate_selected.emit(nr)
+
+
+func _step_clock_rate(dir: int) -> void:
+	var tiers := [0.0, 1.0, 60.0, 300.0]
+	var cur_i := 0
+	var best_d := INF
+	for i: int in range(tiers.size()):
+		var d := absf(float(tiers[i]) - _current_rate)
+		if d < best_d:
+			best_d = d
+			cur_i = i
+	var nxt_i := clampi(cur_i + dir, 0, tiers.size() - 1)
+	var nr := float(tiers[nxt_i])
+	_current_rate = nr
+	if nr > 0.0:
+		_saved_clock_rate = nr
+	_select_rate_btn(nr)
+	clock_rate_selected.emit(nr)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var gm := KGameMode.of(self)
+	if gm != null and gm.is_game():
+		return
+	if not (ev is InputEventKey):
+		return
+	var ke := ev as InputEventKey
+	if not ke.pressed or ke.echo or ke.alt_pressed or ke.meta_pressed:
+		return
+	if get_viewport() != null:
+		var fo := get_viewport().gui_get_focus_owner()
+		if fo is LineEdit or fo is TextEdit:
+			return
+
+	if ke.ctrl_pressed:
+		if ke.keycode == KEY_C and btn_copy_cam != null:
+			btn_copy_cam.pressed.emit()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		return
+
+	# 1. Host-registered shortcuts take priority (guaranteeing zero double-toggles)
+	for sc: Dictionary in _registered_shortcuts:
+		if not bool(sc.get("handle_key", true)):
+			continue
+		if int(sc.get("keycode", KEY_NONE)) == ke.keycode and bool(sc.get("shift", false)) == ke.shift_pressed:
+			var cb: Callable = sc.get("callback", Callable()) as Callable
+			if cb.is_valid():
+				cb.call()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+				return
+
+	# 2. Universal KratorHostUI keyboard shortcuts
+	match ke.keycode:
+		KEY_H, KEY_F1:
+			set_chrome_visible(not chrome_visible)
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		KEY_F2:
+			gallery_requested.emit()
+			if get_signal_connection_list("gallery_requested").is_empty() and get_tree() != null:
+				KratorGalleryNav.return_to_gallery(get_tree())
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		KEY_M:
+			if btn_map != null and btn_map.visible:
+				toggle_minimap()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_COMMA:
+			if not pois.is_empty():
+				_step_poi(-1)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_PERIOD:
+			if not pois.is_empty():
+				_step_poi(1)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_F:
+			if ke.shift_pressed and row_tool != null and row_tool.visible and not btn_walk_pin.disabled and not get_signal_connection_list("pin_action").is_empty():
+				pin_action.emit("walk")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+			elif not ke.shift_pressed and btn_walk != null and btn_walk.visible and not get_signal_connection_list("walk_toggled").is_empty():
+				var nw := not btn_walk.button_pressed
+				_syncing = true; btn_walk.button_pressed = nw; _syncing = false
+				walk_toggled.emit(nw)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_V:
+			if not ke.shift_pressed and btn_fp != null and btn_fp.visible and not btn_fp.disabled and not get_signal_connection_list("first_person_toggled").is_empty():
+				var nfp := not btn_fp.button_pressed
+				_syncing = true; btn_fp.button_pressed = nfp; _syncing = false
+				first_person_toggled.emit(nfp)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_G:
+			if not ke.shift_pressed and row_tool != null and row_tool.visible and not btn_fly_pin.disabled and not get_signal_connection_list("pin_action").is_empty():
+				pin_action.emit("fly")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+			elif not get_signal_connection_list("ground_requested").is_empty():
+				ground_requested.emit()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_R:
+			if not ke.shift_pressed and btn_ride != null and btn_ride.visible and not get_signal_connection_list("ride_toggled").is_empty():
+				_syncing = true; btn_ride.button_pressed = not btn_ride.button_pressed; _syncing = false
+				ride_toggled.emit()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_1, KEY_2, KEY_3, KEY_4:
+			if ke.shift_pressed:
+				if ke.keycode == KEY_1 and btn_flora != null and btn_flora.visible and not get_signal_connection_list("layer_toggled").is_empty():
+					var nf := not btn_flora.button_pressed
+					_syncing = true; btn_flora.button_pressed = nf; _syncing = false
+					layer_toggled.emit("flora", nf)
+					if get_viewport() != null:
+						get_viewport().set_input_as_handled()
+				elif ke.keycode == KEY_2 and btn_builds != null and btn_builds.visible and not get_signal_connection_list("layer_toggled").is_empty():
+					var nb := not btn_builds.button_pressed
+					_syncing = true; btn_builds.button_pressed = nb; _syncing = false
+					layer_toggled.emit("buildings", nb)
+					if get_viewport() != null:
+						get_viewport().set_input_as_handled()
+				elif ke.keycode == KEY_3 and btn_gi != null and btn_gi.visible and not get_signal_connection_list("gi_toggled").is_empty():
+					var ng := not btn_gi.button_pressed
+					_syncing = true; btn_gi.button_pressed = ng; _syncing = false
+					gi_toggled.emit(ng)
+					if get_viewport() != null:
+						get_viewport().set_input_as_handled()
+			elif not get_signal_connection_list("speed_selected").is_empty():
+				var sp_map := {KEY_1: 0.5, KEY_2: 1.0, KEY_3: 2.0, KEY_4: 4.0}
+				var sm := float(sp_map[ke.keycode])
+				_select_speed_btn(sm)
+				speed_selected.emit(sm)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_C:
+			if not ke.shift_pressed and row_tool != null and row_tool.visible:
+				_set_tool_ui("" if active_tool == "pin" else "pin")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_I:
+			if not ke.shift_pressed and row_tool != null and row_tool.visible:
+				_set_tool_ui("" if active_tool == "inspect" else "inspect")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_P:
+			if row_tool != null and row_tool.visible and (ke.shift_pressed or not _has_registered_key(KEY_P, false)):
+				_set_tool_ui("" if active_tool == "poly" else "poly")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_Z, KEY_BACKSPACE:
+			if row_tool != null and row_tool.visible and active_tool == "poly":
+				poly_action.emit("undo")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_0:
+			if not get_signal_connection_list("clock_rate_selected").is_empty():
+				_toggle_clock_hold()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_BRACKETLEFT:
+			if not get_signal_connection_list("clock_rate_selected").is_empty():
+				_step_clock_rate(-1)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_BRACKETRIGHT:
+			if not get_signal_connection_list("clock_rate_selected").is_empty():
+				_step_clock_rate(1)
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+		KEY_ESCAPE:
+			if active_tool != "":
+				_set_tool_ui("")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
+			elif status_window != null and status_window.visible and bool(status_window.get("has_selection")):
+				status_window.call("clear_selection")
+				status_window.emit_signal("closed")
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
