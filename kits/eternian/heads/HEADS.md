@@ -136,7 +136,7 @@ in the kit.
 cd C:\Users\travi\Documents\krator-heads\kits\eternian\heads
 node dump_et_head.js proto
 & $env:BLENDER_PATH -b --factory-startup --python make_head.py -- "$PWD\proto"
-& $env:BLENDER_PATH -b --factory-startup --python render_heads.py -- "$PWD\proto" "$PWD\shots"
+& $env:BLENDER_PATH -b --factory-startup --python render_heads.py -- "$PWD\proto" "$PWD\sheets"
 ```
 
 About a minute for the six heads and a minute and a half for the two sheets. The sheets come out as PNG; the
