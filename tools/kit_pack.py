@@ -1241,7 +1241,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), modular=True)
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=True)
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1656,11 +1656,11 @@ KITS = [
 
     # Lineage 3: Xanadu + Qiblai
     {'id': 'xanadu', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
-     'pack': 'xanadu', 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'xanadu-scrap', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
-     'pack': 'qiblai', 'qiblai': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
     {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',

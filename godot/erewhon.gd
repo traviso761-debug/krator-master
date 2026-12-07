@@ -110,7 +110,9 @@ func _setup_sim() -> void:
 
 	var t3 := Time.get_ticks_msec()
 	interiors = ErewhonInteriors.new()
-	interiors.build(town_root, ground)
+	# the town's drawn lots (their heights the footings the kit pieces stand on); the sim took its beds from the same
+	# furnishing plan (XaFurnish.plan_lot, cached by lot id)
+	interiors.build(town_root, ground, town.call("_plan_lots"))
 	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
 
 

@@ -79,7 +79,14 @@ skipped with their reasons). Its pages (`settlements/xanadu`: the sheet and Erew
 bodies (`kits/iziz-vernacular/src/69e6-vern-autobody.js`; `xanadu.py` `HOLLOW_VERN`): a battered block (`xnWall`) or
 a plain one that holds a storey of an item's body is four walls cut at the doors and windows, its doors unlocked leaves into
 the rooms. A battered or stepped stack is planned INSET (every storey on the footprint they all share), so its walls'
-lean never reaches a room. `kit_bundle.py`'s `XAK` (Longsong) does not take it.
+lean never reaches a room. `kit_bundle.py`'s `XAK` (Longsong) does not take it, unless asked: `bundle(hollow=True)`
+(2026-12-05) adds the hollow and auto bodies, the interiors core with the `xanadu` set (and `qiblai` with `qiblai=True`)
+and `extra/89yh-xak-hollow.js` (the same wraps as `settlements/xanadu`'s `89y`, and Qiblai's `qnCube`), so the Godot
+kit packs are exported hollow (`tools/kit_pack.py`, the `xanadu` and `qiblai` specs' `hollow`). Their rooms go to Godot
+as records with `tools/kit_rooms.py` (`godot/data/xanadu/rooms/xanadu-rooms.json`, each room probed open or still in a
+solid mass in the pack); `godot/xanadu/xa_rooms.gd` collides and `xa_furnish.gd` furnishes them. Still in a solid mass
+(their builders' blocks match no shell of the item): `xa_caravanserai` 9 of 21 rooms, `xa_house_turk_a` 1, `xa_rich_c` 2,
+`qb_gate_market` 20 of 26, `qb_hall_decree` 6 of 9, `qb_monastery` 5 of 27 (the Godot side fills those rooms solid).
 
 **The citadel: built by the citadel sessions** (2026-11-09; the Pleasure Domes `-pleasuredome`, the rest `-citadel`). The Sultan's Palace (`xa_palace`), both Pleasure Domes (`xa_pleasure_dome`,
 `xa_pleasure_dome_bay`), the Grand Vizier's palace (`xa_vizier`) and the palace gate (`xa_palace_gate`), the citadel of
