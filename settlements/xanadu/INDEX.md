@@ -43,6 +43,8 @@ From `core/minimap/` (shared; see `core/README.md`): `88-core-minimap.js`, `88a-
 | `75-xa-trade.js` | 8 | the bazaar row: three shops under arches, rooms  (15); the workshop: dyer and potter round a yard (32); the scrap smithy (51) |
 | `76-xa-farm.js` | 19 | the terraced farm: four terraces down a slope (13); the farmstead: house, yard wall, byre, hay on th (34); the granary: a stone store on a plinth, slit ven (62); the windmill (asbad): a vertical rotor between t (79); the watermill: a horizontal wheel under a stone  (104); the herders' works (2026-10-20: core/hamlet's ra (130) |
 | `77-xa-sacred.js` | 11 | the temple (31); the monastery on its terrace (47); the Grand Temple of the capital (73) |
+| `77a-xa-statue-cast.js` | 823 **big** | packed data: do not read (statues/pack_prismatic.py writes it) |
+| `77b-xa-shrines.js` | 3 | the roadside shrines of the Prismatic Orders (1) |
 | `78-xa-palace.js` | 11 | the Sultan's Palace (18); the Pleasure Dome and its grounds (55) |
 | `79-xa-guild.js` | 17 | Farmers' Guild (22); Miners' Guild (36); Goldsmiths' Guild (55); Alchemists' Guild (71); Masons' Guild (89); the generator (109) |
 | `80-xa-military.js` | 16 | the barracks (12); a length of the city wall (34); the gate (44); the fortress (dzong) (61); the city watch (86); the mustering ground (105) |

@@ -139,6 +139,7 @@ DETERMINISTIC = {
     '69b-vern-mat.js', '69c-vern-helpers.js',          # vendored from ../iziz/src (Iziz Vernacular helpers)
     '70-xa-tex.js', '71-xa-mat.js', '72-xa-helpers.js',   # the Xanadu vocabulary
     '88-xa-dress.js',                                     # the Palopó paint twins
+    '77a-xa-statue-cast.js',                              # the Prismatic Orders' statues: packed data (statues/pack_prismatic.py)
     '86-bio-45-init.js', '86b-xa-plants.js',              # the biome host binding and the plant shim
     '90-scene.js', '91-probe.js', '92-camera.js', '93-labels.js', '99-tail.html',
     '89z-rows.js', '91z-views.js',        # per-target site table and view list

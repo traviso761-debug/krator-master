@@ -27,7 +27,8 @@ NL = '\n'
 
 # the showcase, the page shell and the kit page's own take; the sky; the vendored biome; the library bind (XAK.bind does
 # it against the page's KMAT instead)
-SKIP = ('81-sky.js', '88y-xanadu-matlib.js')
+SKIP = ('81-sky.js', '88y-xanadu-matlib.js',
+        '77a-xa-statue-cast.js', '77b-xa-shrines.js')   # the Orders' statues and shrines (820 KB): not in the bundle until a world places them
 SKIP_FROM = '90'
 
 

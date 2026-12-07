@@ -709,12 +709,12 @@
    "sha256": "21569ec2ce48816247ffa64b049fc04add09c60fb4ce3ddec8cc02c74f8a3a32"
   },
   "settlements/xanadu/dist/erewhon.html": {
-   "bytes": 6479284,
-   "sha256": "b5b4ca87b0476b22030e1576861f2255520d07b249701b675571726ca266f4e3"
+   "bytes": 2092837,
+   "sha256": "4faa8318483bff5f9fa4cf37e08e930502d0b1235c16461434f977330a3297d5"
   },
   "settlements/xanadu/dist/xanadu.html": {
-   "bytes": 6262060,
-   "sha256": "ec3c26b6f335ec5b7ad70c5d18293210693cfdaf6b5be2d83ef6a4dd15188cb9"
+   "bytes": 1891223,
+   "sha256": "bc7d60baa366ece46d2d33136ad587a6e30522f16ee411b290875b994b8822d4"
   },
   "settlements/ys/dist/kit.html": {
    "bytes": 1585127,

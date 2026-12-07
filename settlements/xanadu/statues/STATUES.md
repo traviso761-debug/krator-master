@@ -1,7 +1,7 @@
 # The Prismatic Orders' statues
 
 One cult image for each of the eight great monasteries of Qiblai (LORE.md 6.13): a first set, made to judge the
-style. Sheets: `sheets/prismatic-a.jpg`, `sheets/prismatic-b.jpg`. Not wired into any page yet.
+style. Sheets: `sheets/prismatic-a.jpg`, `sheets/prismatic-b.jpg`. On the kit page as eight roadside shrines (below).
 
 The style is the owner's brief (2026-12-07): Orientalist, drawing on Hindu, Buddhist and psychedelic images. So:
 a lotus throne under every figure; seated figures in the lotus seat; four arms and three faces where the Order's
@@ -51,6 +51,25 @@ Each statue is `out/<id>.json` (not committed; rebuilt in about half a minute ea
 (`skin`, `robe`, `gold`, `accent`, `gem`, `stone`), metres, z up, the face toward -y, the throne's foot at z 0. 7,300 to
 10,600 triangles (the haloes and jewellery are about half), 1.5 m (seated) to 2.9 m (the Beacon's flame) on a 0.26 m throne: scale them up for a temple image.
 
+## On the page: the roadside shrines
+
+`pack_prismatic.py` packs `out/*.json` into `src/77a-xa-statue-cast.js` (`[G data]`, 823 KB: an indexed mesh a statue,
+int16 at 0.5 mm, triangles and vertices grouped by material; y up, the face toward +z). `src/77b-xa-shrines.js` draws
+them: `xnStatue(G, k, x, y, z, ry, s)` adds one mesh (vertex colours for stone, robe, enamel and stones; the gilt its own
+material group), and `buildXaShrine` is a wayside shrine for each Order, family `Shrines`, keys `xa_shrine_<order>`
+(`xa_shrine_flashing_eye` ... `xa_shrine_white_lily`): the image at 1.7 times life (2.0 seated) on a stepped plinth
+under a gilt canopy, a dark lacquer panel between pilasters in the Order's colour, the pilgrims' drums, an offering
+table, pennants. No figures stand at them (owner, 2026-12-07).
+
+```
+python settlements/xanadu/statues/pack_prismatic.py      # after make_prismatic.py; then build.py
+python verify.py dist/xanadu.html --assert --views "Shrines,Shrine of The Azure Dream — eye level" --out shots
+```
+
+Both fragments are left out of `kit_bundle.py` (`SKIP`), so worlds that take the sealed kit (Longsong) do not carry
+the 823 KB until one places a shrine: take them out of `SKIP` then, and rebuild that world. Erewhon's page carries
+the fragments (it builds from the same `src/`) but places no shrine yet.
+
 ## Known rough spots
 
 - The Violet Storm's bolts are lightning now, but their edges are ragged close up.
@@ -58,4 +77,6 @@ Each statue is `out/<id>.json` (not committed; rebuilt in about half a minute ea
 - The mirrors, the bow and the sword are plain next to the haloes.
 - The render's stones are the library's `stone.alabaster` and `stone.chiselled`; gilt, enamel and the stones are
   flat materials in the render only.
-- Not packed for a page and not exported to Godot.
+- The statue mesh is not registered piece by piece in core/tags: the shrine is one record (`vnReg`), the image a mesh
+  with an inspector label.
+- Not exported to Godot.
