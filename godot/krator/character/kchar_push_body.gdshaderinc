@@ -10,6 +10,7 @@ uniform vec4 albedo : source_color = vec4(1.0);
 uniform bool dye2_on = false;                                  // two-tone dye (a preset's "dye2"): see the albedo pass
 uniform vec3 dye2_ground : source_color = vec3(1.0);
 uniform vec3 dye2_accent : source_color = vec3(1.0);
+uniform bool dye2_solid = false;                               // the whole piece in dye2_ground (a cloak dyed through: no accents read)
 uniform float dye2_norm = 0.72;                                // the texture's mean luminance (its shading is read against it)
 uniform float alpha_cut : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D ntex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -257,7 +258,7 @@ void fragment() {
 	// accents dye2_accent, each keeping the texture's own shading; metal (the ORM's metallic) is left as it is. Off: as before.
 	if (dye2_on) {
 		float lum = dot(c, vec3(0.299, 0.587, 0.114));
-		float blue_w = smoothstep(0.03, 0.12, c.b - max(c.r, c.g));      // a blue accent (the cloth's trim, its sash)
+		float blue_w = dye2_solid ? 0.0 : smoothstep(0.03, 0.12, c.b - max(c.r, c.g));      // a blue accent (the cloth's trim, its sash)
 		float cloth_k = 1.0 - smoothstep(0.35, 0.65, p_metal);
 		vec3 ground = dye2_ground * clamp(lum / max(dye2_norm, 0.04), 0.0, 1.35);
 		vec3 accent = dye2_accent * clamp((lum + 0.18) / 0.40, 0.0, 1.25);

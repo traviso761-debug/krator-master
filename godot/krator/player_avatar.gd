@@ -464,10 +464,10 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
 		"outfit": {"head": "yok_kira_f_veil", "back": "yok_kira_f_cloak", "torso": "yok_kira_f_cuirass",
 			"gloves": "yok_kira_f_gauntlets", "legs": "yok_kira_f_mail_skirt", "feet": "yok_kira_f_greaves"},
-		"dye2": {"ground": "#2c4f9e", "accent": "#efeae0", "swap": ["back"]},    # (blue, white trim, a white cloak)
+		"dye2": {"ground": "#2c4f9e", "accent": "#efeae0", "solid": ["back"]},   # (blue, white trim, a white cloak dyed through)
 		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
 		"seed": 1110,
-		"rev": 2,                              # (load_store: replaces a saved copy of an older Kiri once)
+		"rev": 3,                              # (load_store: replaces a saved copy of an older Kiri once)
 	},
 	{
 		"id": "pc_rigo",
@@ -1297,12 +1297,13 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 	var d2_in: Dictionary = raw.get("dye2", {}) if raw.get("dye2") is Dictionary else {}
 	if str(d2_in.get("ground", "")).strip_edges() != "":
 		out_dict["dye2"] = {"ground": _clean_hex(d2_in["ground"], "#ffffff"), "accent": _clean_hex(d2_in.get("accent", ""), "#ffffff")}
-		var swap_out: Array = []
-		for s_v: Variant in (d2_in.get("swap", []) as Array if d2_in.get("swap") is Array else []):
-			if OUTFIT_SLOTS.has(str(s_v)):
-				swap_out.append(str(s_v))
-		if not swap_out.is_empty():
-			(out_dict["dye2"] as Dictionary)["swap"] = swap_out
+		for list_key: String in ["swap", "solid"]:       # slots dyed the other way round; slots dyed through in the accent
+			var list_out: Array = []
+			for s_v: Variant in (d2_in.get(list_key, []) as Array if d2_in.get(list_key) is Array else []):
+				if OUTFIT_SLOTS.has(str(s_v)):
+					list_out.append(str(s_v))
+			if not list_out.is_empty():
+				(out_dict["dye2"] as Dictionary)[list_key] = list_out
 	# a built-in preset's revision (load_store: a higher one replaces a saved copy once)
 	if int(raw.get("rev", 0)) > 0:
 		out_dict["rev"] = int(raw["rev"])

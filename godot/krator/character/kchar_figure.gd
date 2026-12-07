@@ -1084,9 +1084,11 @@ func _hip_sheath_holder(side: String) -> Node3D:
 		att.bone_idx = maxi(0, hips_idx)
 		var g := Node3D.new()
 		var sgn := 1.0 if side.begins_with("L") else -1.0
-		# Hang diagonally along the outer hip belt, tip angled back & down (never wielded in hand!)
+		# Hang diagonally along the outer hip belt, tip angled back & down (never wielded in hand!). Every sheath hangs
+		# from its mouth down -y, so a turn about x of +54 sends the tip back (-z); -54 had it out in front, the scabbard
+		# reversed (the owner, 2026-12-06; 50-figure.js hipSheathGroup turns it +0.68 rad)
 		g.position = Vector3(sgn * 0.165, -0.055, 0.015)
-		g.rotation_degrees = Vector3(-54.0, sgn * 14.0, -sgn * 14.0)
+		g.rotation_degrees = Vector3(54.0, sgn * 14.0, -sgn * 14.0)
 		att.add_child(g)
 		_holders[key] = g
 	return _holders[key]
@@ -4360,10 +4362,17 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 		var g2 := Color(str(d2["ground"]))
 		var a2 := Color(str((d2 as Dictionary).get("accent", "#ffffff")))
 		# a piece named in "swap" (a cloak, say) is dyed the other way round: its ground the accent's colour
-		if ((d2 as Dictionary).get("swap", []) as Array).has(str(part.get("slot", ""))):
+		var slot2 := str(part.get("slot", ""))
+		if ((d2 as Dictionary).get("swap", []) as Array).has(slot2):
 			var t2 := g2
 			g2 = a2
 			a2 = t2
+		# one named in "solid" is dyed through in the accent's colour, its shading read against its own mean (a deep-dyed
+		# cloth has no light ground and no trim to tell apart: the indigo cloak in white came out a grey of both)
+		var solid := ((d2 as Dictionary).get("solid", []) as Array).has(slot2)
+		if solid:
+			g2 = a2
+		pm.set_shader_parameter("dye2_solid", solid)
 		pm.set_shader_parameter("dye2_on", true)
 		pm.set_shader_parameter("dye2_ground", g2)
 		pm.set_shader_parameter("dye2_accent", a2)
