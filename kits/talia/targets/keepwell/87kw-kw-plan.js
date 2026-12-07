@@ -114,7 +114,7 @@ const KEEPWELL=(function(){
  /* the house's rules: the 800 sleep in their parts; nothing overlaps; all inside the wall; each part's own set-out keeps the plan's
     rules (a core/hall programme's soundness is the chapter's for the core and these counts for the rest) */
  function faults(Pl,spec){const f=[],sl={core:0,school:0,ward:0,gate:0,command:0};
-  const beds=(rooms,k)=>rooms.reduce((t,q)=>t+(q.holds.sleepers||0),0);
+  const beds=(rooms,k)=>rooms.reduce((t,q)=>t+(q.holds.sleepers==null?0:q.holds.sleepers),0);
   sl.core=beds(Pl.parts.core.H.frame.rooms.filter(q=>q.group==='cells'));sl.school=beds(Pl.parts.school.H.frame.rooms);sl.ward=beds(Pl.parts.ward.H.frame.rooms);
   sl.gate=beds(Pl.parts.gate.H.frame.rooms.filter(q=>/^wardens/.test(q.id)));sl.command=beds(Pl.parts.command.C.rooms);
   for(const p of['core','school','ward','gate','command']){const want=PEOPLE.filter(q=>q.sleeps===p).reduce((t,q)=>t+q.n,0);if(sl[p]!==want)f.push(p+': '+sl[p]+' beds slept for '+want+' residents');}

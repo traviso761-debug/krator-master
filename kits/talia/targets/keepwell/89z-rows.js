@@ -11,6 +11,6 @@ const ROWZ=[],ROWNAME=[],SITES=[];
  for(const [name,cut] of KW_ROWS){ROWZ.push(z0);ROWNAME.push(name);const o=cut?{cut}:{};
   if(!cut)SITES.push({key:'tal_kw_wall',x:0,z:z0,ry:0,o:{},row:name,label:'Keepwell precinct'});
   for(const id of['core','gate','school','ward','command']){const p=P.parts[id];
-   SITES.push({key:'tal_kw_'+id,x:p.x,z:z0+p.z,ry:0,o:Object.assign({y:p.y||0},o),row:name,part:id,cut,label:'Keepwell '+id+(cut?' '+cut+' cut':'')});}
+   SITES.push({key:'tal_kw_'+id,x:p.x,z:z0+p.z,ry:0,o:Object.assign({y:p.y==null?0:p.y},o),row:name,part:id,cut,label:'Keepwell '+id+(cut?' '+cut+' cut':'')});}
   z0-=depth;}}
 const GROUND_C=ROWZ[ROWZ.length-1]/2;
