@@ -54,6 +54,7 @@ function build(){if(ROOMS)return;drawTown();ROOMS=[];UNITS=[];
   mine.forEach(room=>{const r=room._r;room.doors=(r.doors||[]).map((d,j)=>{const t=d.to&&d.to!=='street'?byId[d.to]:null;
    return {id:room.id+'>'+(t?String(d.to).split('.').pop():'out')+(j?'#'+j:''),x:R3(ox+d.at[0]),z:R3(oz+d.at[1]),w:d.w,to:t?t.id:'outside',out:!t};});
    delete room._r;});
+  coreLinks(mine);
   // the pieces: KFURN's records, by room
   const by={};(S.recs||[]).forEach(p=>{(by[p.room]=by[p.room]||[]).push({key:p.key,x:R3(p.x),y:R3(p.y),z:R3(p.z),ry:p.ry||0});});
   mine.forEach(room=>{const id=room.id.slice(u.length+1);PIECES[room.id]=room.furnish?(by[id]||by[room.id]||[]):null;});
@@ -61,6 +62,15 @@ function build(){if(ROOMS)return;drawTown();ROOMS=[];UNITS=[];
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ys=[];mine.forEach(r=>{r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});ys.push(r.y);});
   ys.sort((a,b)=>a-b);const lv=[];ys.forEach(y=>{if(!lv.length||y-lv[lv.length-1]>1)lv.push(y);});
   UNITS.push({id:u,name:S.name||u,rect:{x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4},levels:lv.map((y,j)=>({y,name:j?'storey '+(j+1):'ground'}))});});}
+/* kits/ancients-interiors' plates join their storeys through a core (35-ai-plates.js: a room of kind 'core', `<storey>.core`
+   or a bar's end, holding the stair or lift), each storey's core standing over the one below. The plans keep no stairs between
+   them, so each core (and each stair, lift or shaft room) is linked to the nearest such room above it, up to 15 m higher, whose
+   outline overlaps its own by 1 m² or more (bounding boxes): Arcodiga's first run, without them, had 3,280 of 3,319 rooms cut off. */
+function coreLinks(L){const C=L.filter(r=>/^core$/.test(r.use||'')||r.stair),bb=r=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});return [x0,x1,z0,z1];};
+ const B=new Map(C.map(r=>[r,bb(r)]));
+ C.forEach(a=>{const A=B.get(a);let best=null,bd=1e9;C.forEach(b=>{if(b===a)return;const dy=b.y-a.y;if(dy<1||dy>15||dy>=bd)return;const Q=B.get(b);
+   const ov=Math.max(0,Math.min(A[1],Q[1])-Math.max(A[0],Q[0]))*Math.max(0,Math.min(A[3],Q[3])-Math.max(A[2],Q[2]));if(ov<1)return;best=b;bd=dy;});
+  if(!best)return;(a.links=a.links||[]).includes(best.id)||a.links.push(best.id);(best.links=best.links||[]).includes(a.id)||best.links.push(a.id);});}
 function isLeaf(o){try{const K=KIT.meshes||{};if(o===K.anLeaf||o===K.anLeafG)return true;}catch(e){}
  try{if(ANC_LG&&(o.geometry===ANC_LG.frame||o.geometry===ANC_LG.glass))return true;}catch(e){}return false;}
 window.ASBUILT_ADAPTER={name:(typeof document!=='undefined'&&document.title)||'an Ancients page',

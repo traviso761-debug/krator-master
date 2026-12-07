@@ -56,7 +56,28 @@ function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=
   return {id:u,name:(O.unitName&&O.unitName(u,L))||u,rect:{x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4},levels:lv.map((y,j)=>({y,name:j?'storey '+(j+1):'ground'}))};});
  // O.extraRooms(): room records a page keeps outside the interiors sets (Torus's arcology decks), {rooms, pieces by room id};
  // their units come from O.extraUnits
- if(O.extraRooms){const X=O.extraRooms();X.rooms.forEach(r=>ROOMS.push(r));Object.assign(PIECES,X.pieces||{});}}
+ if(O.extraRooms){const X=O.extraRooms();X.rooms.forEach(r=>ROOMS.push(r));Object.assign(PIECES,X.pieces||{});}
+ walkStairs();}
+/* the stairs a page registers in core/walk (KWALK.strip with 'stair' in its tag or name: a = [x, z, y] its foot, b its top) join
+   the room its foot stands in to the room its top lands in: Jimjam's storeys (90-jj-interiors) are joined only so. A room is
+   one whose floor is within 0.6 m of the end's height and whose outline holds the end, or comes within 1 m of it (the
+   smallest such room). O.walkStairs === false turns it off. */
+function walkStairs(){if(O.walkStairs===false||typeof KWALK==='undefined'||!KWALK||!KWALK.floors)return;
+ const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+ const near=(P,x,z)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);z0=Math.min(z0,b);z1=Math.max(z1,b);});return Math.hypot(Math.max(0,x0-x,x-x1),Math.max(0,z0-z,z-z1));};
+ const at=(x,z,y)=>{let best=null,ba=1e18;ROOMS.forEach(r=>{if(!r.poly||!r.poly.length||Math.abs(r.y-y)>.6)return;const d=inPoly(r.poly,x,z)?0:near(r.poly,x,z);if(d>1)return;const a=(r.area||0)+d*1e6;if(a<ba){ba=a;best=r;}});return best;};
+ let n=0;KWALK.floors.forEach(f=>{if(f.kind!=='strip'||!/stair/i.test((f.tag||'')+' '+(f.name||'')))return;const A=at(f.a[0],f.a[1],f.a[2]),B=at(f.b[0],f.b[1],f.b[2]);
+  if(!A||!B||A===B)return;(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);n++;});
+ window.__ASB_WALKSTAIRS=n;}
+/* O.classify === 'generic': a page whose walls are not in Xanadu's chunk groups (Jimjam, the Dalab set, the Highlands kit):
+   every mesh is a wall but furniture (a name or userData saying so, up the parents), door leaves (core/door), glow cards,
+   sprites and points, the ground, people, flora and LOD copies (vassal-palace.js's rule without its kit lookup) */
+const furnUp=o=>{let p=o;while(p){const u=p.userData||{};if(/furnit|ixf|^qiblai-interiors/i.test(p.name||'')||u.furniture||u.kind==='furniture'||u['class']==='furniture'||/^Furniture/.test(u.inspectLabel||''))return true;p=p.parent;}return false;};
+const GENERIC={classify(o,f){if(f.furniture||f.probeSkip||f.biome||f.people||f.lodCopy||furnUp(o))return null;if(f.isGround)return 'ground';
+  if(/^door leaves|doorleaf|door_leaf/i.test(o.name||''))return null;
+  const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&(m.type==='MeshBasicMaterial'||m.type==='SpriteMaterial'||m.type==='PointsMaterial'))return null;return 'arch';},
+ snapKeep(o,f){return !(f.probeSkip||f.biome||f.people||f.lodCopy);}};
+if(O.classify==='generic'){O.classify=GENERIC.classify;if(!O.snapKeep)O.snapKeep=GENERIC.snapKeep;}
 window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  // O.extraUnits(): units with no room records of their own (a page's hand-planned landmarks: their storeys read for the drawn
  // volume alone); O.classify / O.snapKeep: a page whose walls are not in the chunk and interior groups
