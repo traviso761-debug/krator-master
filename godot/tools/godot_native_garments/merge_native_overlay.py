@@ -54,6 +54,9 @@ def build_base_godot_native_gshapes(body_id: str, merged_items: List[Dict[str, A
 
     out_bytes = make_mpfb.godot_shapes(str(base_glb), key_fn, npz, tri_mask.reshape(-1), mat, cover)
     out_gsh.write_bytes(out_bytes)
+    # name the items by id beside their indices (cover_items), so the figure reads them right after the kit moves on
+    import refresh_base_cover
+    refresh_base_cover.refresh(GODOT_CHAR_DIR, body_id, False)
     return out_gsh
 
 

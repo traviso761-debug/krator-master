@@ -563,10 +563,16 @@ def build_rigo_for_sex(s: str) -> List[Dict[str, Any]]:
     belt = lib.proud_waist_belt(f"izr_{s}_cartridge_belt", core.WAIST - 0.024, core.WAIST + 0.032, p_boot, [cui, bandolier])
 
     # 3 black powder-flask spheres along chest bandolier + wooden cartridge tubes & jade charm on belt!
+    # Each flask hangs on the sash: the sash's front point nearest the flask's place (x, height), the flask's
+    # radius in front of it. A fixed depth (y = -0.152) left the middle flask 2 cm off the chest (outfit audit).
     acc_parts: List[Part] = []
+    band_pts = bandolier.P.reshape(-1, 3)
+    band_front = band_pts[band_pts[:, 1] < float(np.median(band_pts[:, 1]))]
     for k_p in range(3):
         u_p = -0.04 + 0.045 * k_p
-        fl = blob(f"izr_{s}_flask_{k_p}", np.array([u_p, -0.152, core.CHEST - 0.025 + 0.032 * k_p]), (0.020, 0.020, 0.022), p_puttee, n=10, rows=5, role="band")
+        z_p = core.CHEST - 0.025 + 0.032 * k_p
+        q_p = band_front[int(np.argmin((band_front[:, 0] - u_p) ** 2 + (band_front[:, 2] - z_p) ** 2))]
+        fl = blob(f"izr_{s}_flask_{k_p}", np.array([q_p[0], q_p[1] - 0.016, q_p[2]]), (0.020, 0.020, 0.022), p_puttee, n=10, rows=5, role="band")
         fl.no_conform = True
         acc_parts.append(fl)
 
