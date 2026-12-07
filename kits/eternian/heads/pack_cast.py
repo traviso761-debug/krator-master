@@ -2,12 +2,12 @@
 # and level an indexed mesh, positions as int16 (q = 20000 per head height) and indices as uint16, both base64; the
 # head's crown seat measured on its planar level. The fragment decodes them back into what etHeadGeo returns.
 #   python kits/eternian/heads/pack_cast.py [<cast dir>] [<out .js>]
-# Not wired: the fragment sits here until the owner moves it into src/ (HEADS.md, "Twelve cast heads").
+# The fragment is the kit's src/42b-et-head-cast.js; 42-et-head.js draws from it (style 'cast').
 import base64, json, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAST = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'cast')
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '42b-et-head-cast.js')
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'src', '42b-et-head-cast.js')
 Q = 20000
 LEVELS = [('planar', 'planar'), ('lo', '400')]   # the fragment's name, make_head.py's
 

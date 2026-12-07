@@ -32,7 +32,8 @@ function etHead(x,y,z,h,o){o=o||{};const metal=ET_METALS[o.metal]||'bronze',col=
  if(o.plinth){box(o.plinthMk||'stone',x,y,z,h*.7,o.plinth,h*.7,o.plinthCol||P('stoneD'),ry);y+=o.plinth;}
  const p=etHeadParams(o.seed==null?etSeedAt(x,y,z,1):o.seed,{eyes:o.eyes,headdress:o.veiled?'none':o.headdress});   /* bare under a veil */
  etEmitGeo(metal,etHeadGeo(p),x,y+h*.16,z,[h*.92,h,h*.92],ry,col);   /* the neck's foot at y */
- if(o.veiled)etEmitGeo('bronze',etVeilGeo({seed:etSeedAt(x,y,z,4)}),x,y+h*.16,z,[h*.95,h,h*.95],ry,new THREE.Color(P('bronze')).multiplyScalar(.62));   /* the veil: cloth in folds over the head */
+ const S=etHeadSeat(p);   /* a cast head's veil hangs over its skull, forward of the neck's axis */
+ if(o.veiled)etEmitGeo('bronze',etVeilGeo({seed:etSeedAt(x,y,z,4),dz:S?(S.zf+S.zb)/2:null}),x,y+h*.16,z,[h*.95,h,h*.95],ry,new THREE.Color(P('bronze')).multiplyScalar(.62));   /* the veil: cloth in folds over the head */
  etNote({kind:'head',metal:metal,eyes:o.veiled?'veiled':p.eyes,veiled:!!o.veiled});}
 
 /* a figure h tall standing at (x, y, z), facing ry: o.pose 'stand' | 'seat' | 'lintel' | 'folded', o.metal, o.eyes,

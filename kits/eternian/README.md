@@ -56,6 +56,12 @@ catalog's `eternian`, `generic`, `generic-goods`, `jobs` and `scrap` furniture a
   silver, bronze, gunmetal; stone for humans' ancestors; terracotta or lead at the canal town's doors; titanium for a
   colossus), each face seeded by a hash of where it stands, and noted on its building's record. The toolkit's stand-in
   mask is gone; the pier bundle's niches carry heads.
+- **The cast heads** (`src/42b-et-head-cast.js`, 2026-12-07; `heads/HEADS.md`): twelve heads cut from MakeHuman (MPFB2)
+  bodies, six men and six women, at two levels (the planar pass, ~1300 triangles, for heads; 400 for the figures').
+  With the fragment loaded every closed-eyed head and figure is one of them (`etHeadParams` `style: 'cast'`, picked
+  by seed; `style: 'faceted'` keeps the old head), its headdress seated on its own crown; masks and open-eyed faces
+  stay faceted. A build that reads `42-et-head.js` alone (the Sanctum, the Podium) draws faceted exactly as before
+  (`heads/faceted-hash.js`).
 - **The sheet's statuary row:** fifty heads by rank (three open-eyed, three veiled), the figures in the four poses, the
   door masks. `verify.py --assert` `closed-eyes`: open-eyed faces under a tenth (3 of 64).
 - **The Sanctum** (`kits/ancients/targets/sanctum`) reads the generator in place: twelve instanced variants, a head's

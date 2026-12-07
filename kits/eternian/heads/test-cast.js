@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const R = path.resolve(__dirname, '../../..');
 eval(fs.readFileSync(path.join(R, 'core/rand/08-core-rand.js'), 'utf8'));
-eval(fs.readFileSync(path.join(__dirname, '42b-et-head-cast.js'), 'utf8'));
+eval(fs.readFileSync(path.join(__dirname, '..', 'src', '42b-et-head-cast.js'), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 ok(ET_CAST_HEADS.length === 12, ET_CAST_HEADS.length + ' heads');

@@ -30,7 +30,8 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `38-et-alt.js` | 2 |  |
 | `40-et-kit.js` | 9 |  |
 | `41-et-profile.js` | 8 |  |
-| `42-et-head.js` | 12 |  |
+| `42-et-head.js` | 15 |  |
+| `42b-et-head-cast.js` | 246 **big** |  |
 | `43-et-statue.js` | 5 |  |
 | `44-et-roof.js` | 11 |  |
 | `45-et-samples.js` | 6 |  |

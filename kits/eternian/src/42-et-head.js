@@ -19,9 +19,32 @@
 /* ---------------------------------------------------------------- the proportions from a seed */
 function etHeadParams(seed,o){o=o||{};const u=k=>KRAND.unit(KRAND.hash(seed>>>0,0x4ead,k));
  const pick=(v,d)=>v==null?d:v;
- return {long:pick(o.long,u(1)),broad:pick(o.broad,u(2)),aged:pick(o.aged,u(3)),soft:pick(o.soft,u(4)),
+ const P={long:pick(o.long,u(1)),broad:pick(o.broad,u(2)),aged:pick(o.aged,u(3)),soft:pick(o.soft,u(4)),
   eyes:o.eyes==='open'?'open':'closed',headdress:pick(o.headdress,['step','fan','ring','none'][Math.floor(u(5)*4)]),mask:!!o.mask,
-  neck:o.neck==null?!o.mask:!!o.neck,seed:seed>>>0};}
+  neck:o.neck==null?!o.mask:!!o.neck,seed:seed>>>0,style:'faceted'};
+ /* the cast style (heads/HEADS.md): one of the twelve MPFB heads of 42b-et-head-cast.js, wherever that fragment is loaded
+    (this kit; a build that reads this file alone draws faceted as before). Closed-eyed whole heads only: a mask or an open
+    eye (the living) stays faceted. o.style 'faceted' | 'cast' overrides; o.cast an index, o.sex 'm' | 'w', o.level
+    'planar' | 'lo' */
+ const castOK=globalThis.ET_CAST_HEADS!=null&&!P.mask&&P.eyes==='closed';
+ if(castOK&&(o.style==null||o.style==='cast')){P.style='cast';P.cast=o.cast==null?etCastPick(seed,{sex:o.sex}):o.cast;P.level=o.level==='lo'?'lo':'planar';}
+ return P;}
+/* where a cast head's headdress sits (its seat: pack_cast.py), or null for a faceted head */
+function etHeadSeat(p){return p&&p.style==='cast'?ET_CAST_HEADS[p.cast].seat:null;}
+
+/* the cast head: the MPFB mesh, a little narrower for `long` and broader for `broad` (a tenth either way, about its own
+   neck's axis), its headdress seated on its own crown (etHeadSeat) */
+function etCastGeo(p){const G=etCastHeadGeo(p.cast,p.level),sx=1+.1*(p.broad-.5)-.1*(p.long-.5);
+ for(let i=0;i<G.pos.length;i+=3)G.pos[i]*=sx;
+ for(let i=0;i<G.uv.length;i+=2)G.uv[i]=G.pos[i/2*3]+.5;
+ const S=etHeadSeat(p),w=S.w*sx,cz=(S.zf+S.zb)/2,d=(S.zf-S.zb)/2,top=S.top,hd=p.headdress;
+ if(hd==='step'){etGBox(G,-w-.025,S.y,cz-d-.02,w+.025,top+.01,cz+d+.02);etGBox(G,-w*.7,top+.01,cz-d*.7,w*.7,top+.13,cz+d*.7);
+  etGBox(G,-w*.36,top+.13,cz-d*.4,w*.36,top+.24,cz+d*.4);}   /* a band round the brow, then the two steps above the crown */
+ else if(hd==='fan'){const R0=Math.max(.34,w+.06);for(let k=0;k<9;k++){const a=-Math.PI*.42+k/8*Math.PI*.84,cx=Math.sin(a)*R0,cy=.74+Math.cos(a)*R0;
+   etGBox(G,cx-.035,cy-.02,S.zb-.1,cx+.035,cy+.3,S.zb,-a);}}   /* the fins behind the skull */
+ else if(hd==='ring'){const n=14,R0=Math.max(.4,w+.12),R1=R0+.06,y0=.66,zz=S.zb-.08;for(let k=0;k<n;k++){const a0=k/n*Math.PI*2,a1=(k+1)/n*Math.PI*2;
+   const P1=(rr,a)=>[Math.sin(a)*rr,y0+Math.cos(a)*rr,zz];etQuad(G,P1(R0,a0),P1(R1,a0),P1(R1,a1),P1(R0,a1));etQuad(G,P1(R0,a1),P1(R1,a1),P1(R1,a0),P1(R0,a0));}}
+ return G;}
 
 /* ---------------------------------------------------------------- triangle-list helpers */
 function etTri(G,a,b,c){G.pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
@@ -47,7 +70,7 @@ function etGFrustum(G,cx,cz,y0,y1,r0,r1,n,sz){sz=sz==null?1:sz;const P=(r,y,i)=>
 /* ---------------------------------------------------------------- the head */
 const ET_HEAD_ROWS=[0,.06,.14,.22,.27,.33,.4,.47,.52,.58,.64,.72,.82,.91,.97,1];
 const ET_HEAD_COLS=[0,.3,.62,1.0,1.5,2.25,Math.PI];   /* the front half's columns, mirrored: few, so each plane is broad */
-function etHeadGeo(p){p=p||etHeadParams(0);const G={pos:[],uv:[],eyes:p.eyes};
+function etHeadGeo(p){p=p||etHeadParams(0);if(p.style==='cast')return etCastGeo(p);const G={pos:[],uv:[],eyes:p.eyes};
  const R=ET_HEAD_ROWS,C=ET_HEAD_COLS.concat(ET_HEAD_COLS.slice(1,-1).reverse().map(a=>Math.PI*2-a)),NC=C.length;
  const L=p.long,B=p.broad,A=p.aged,S=p.soft,wsc=1-.14*L;
  // the outline, row by row: the jaw narrowing to the chin (broader for `broad`), the cranium closing over the top
@@ -101,7 +124,7 @@ function etGHand(G,w,d,a,s){const at=(t,u)=>[w[0]+d[0]*t+a[0]*u,w[1]+d[1]*t+a[1]
  for(let f=0;f<4;f++){const u=(f-1.5)*s*.1;etGBeam(G,at(s*.48,u),at(s*(f===1||f===2?1:.88),u),s*.085);}
  etGBeam(G,at(s*.12,s*.2),at(s*.48,s*.32),s*.09);}
 function etFigureGeo(p){p=p||{};const pose=p.pose||'stand',G={pos:[],uv:[],eyes:'closed'};
- const hp=etHeadParams(p.seed||0,{eyes:p.eyes,headdress:p.headdress||'step',neck:false}),seat=pose==='seat';
+ const hp=etHeadParams(p.seed||0,{eyes:p.eyes,headdress:p.headdress||'step',neck:false,style:p.style,level:'lo'}),seat=pose==='seat';   /* a cast head at its 400 level: its own short neck stands in the neck box */
  const hH=.15,shY=seat?.62:.8,hipY=seat?.36:.45;
  // the robe: a faceted bell to the shoulders (a seated figure: on its block, the knees forward)
  if(seat){etGBox(G,-.2,0,-.18,.2,hipY-.02,.16);etGBox(G,-.15,hipY-.02,-.02,.15,hipY+.07,.3);etGBox(G,-.14,0,.18,.14,hipY-.02,.3);}
@@ -126,13 +149,14 @@ function etFigureGeo(p){p=p||{};const pose=p.pose||'stand',G={pos:[],uv:[],eyes:
 /* ---------------------------------------------------------------- the veil (the owner's quality pass, 2026-10-20): cloth
    over a head of the generator's frame (chin at 0, crown at 1, the neck's foot at -0.16), hugging the crown and falling in
    folds to the foot, the folds deepening as they fall, the brow and nose faintly through it at the front. p.seed turns
-   the folds. Returns {pos, uv} as etHeadGeo does */
-function etVeilGeo(p){p=p||{};const G={pos:[],uv:[]},ph0=KRAND.unit(KRAND.hash((p.seed|0)>>>0,0x7e11,1))*TAU,NF=11,NR=14,NC=33;
+   the folds; p.dz moves it forward (a cast head stands forward of its neck's axis: etHead passes its seat's middle).
+   Returns {pos, uv} as etHeadGeo does */
+function etVeilGeo(p){p=p||{};const dz=p.dz==null?0:p.dz,G={pos:[],uv:[]},ph0=KRAND.unit(KRAND.hash((p.seed|0)>>>0,0x7e11,1))*TAU,NF=11,NR=14,NC=33;
  const Y=i=>1.14-(1.30)*i/(NR-1);
  const R=y=>y>.62?.47*Math.sqrt(Math.max(0,1-Math.pow((y-.56)/.6,2)))+.02:.47+(.62-y)*.07;
  const P=(i,j)=>{const y=Y(i),t=i/(NR-1),a=j/(NC-1)*TAU,fold=t*t*.11*Math.sin(NF*a+ph0)+t*.04*Math.sin(5*a+2*ph0);
   const front=Math.max(0,Math.cos(a)),face=(y>.15&&y<.9?.25*Math.sin((y-.15)/.75*Math.PI):0)*Math.pow(front,2.5);   /* over the brow, nose and chin */
-  const r=R(y)*(1+fold)+face;return [r*Math.sin(a),y,r*Math.cos(a)*.98];};
+  const r=R(y)*(1+fold)+face,z=r*Math.cos(a)*.98;return [r*Math.sin(a),y,dz?z+dz:z];};
  for(let i=0;i<NR-1;i++)for(let j=0;j<NC-1;j++)etQuad(G,P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1));
  return G;}
-globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;
+globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;globalThis.etHeadSeat=etHeadSeat;

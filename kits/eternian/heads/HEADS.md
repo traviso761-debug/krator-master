@@ -183,6 +183,32 @@ into `src/`, then the kit and the `podium` and `sanctum` targets rebuilt, `verif
 and a Godot export check. 246 KB is the page cost; dropping the 400 level for the figures (keeping the faceted head
 there) would save about 70 KB.
 
+## Wired (step 3, 2026-12-07)
+
+On the owner's "Yes, wire them" the fragment moved to `src/42b-et-head-cast.js`, and `42-et-head.js` draws from it:
+
+- `etHeadParams` gains `style`: `'cast'` wherever `ET_CAST_HEADS` is loaded and the head is a closed-eyed whole head;
+  masks and open-eyed faces (the living) stay faceted, so `verify.py`'s `closed-eyes` count does not move.
+  `o.style: 'faceted'` keeps the old head; `o.cast`, `o.sex`, `o.level` choose. The head is `etCastPick(seed)`.
+- `etCastGeo`: the head a tenth narrower or broader with `long` and `broad`, and its headdress (step, fan, ring)
+  placed from its `seat`: the stepped crown a band round the brow under two steps over the real crown, the fan's fins
+  and the ring behind the real skull. `etVeilGeo` takes `dz` so the veil hangs over a cast head's skull.
+- Figures (`etFigureGeo`, the Clock's parade) take the 400 level.
+- **Nothing else moves:** `heads/faceted-hash.js` hashes every faceted head, mask, figure and veil over 64 seeds; it
+  reads the same (`cacfe735…`) before the change, after it without the cast fragment (the Sanctum and the Podium,
+  which read `42-et-head.js` alone and so still draw faceted), and after it with `style: 'faceted'`.
+
+The kit rebuilt (deterministic: the same hash twice), `verify.py --assert` passes every check (318 heads, figures and
+masks; 3 of 205 faces open-eyed), the baseline's entry for `dist/eternian.html` rewritten (1035 KB to 1296 KB). The
+sheet went from 494k to 658k triangles (+164k; heaviest building 69.5k to 87k), the build from 0.9 to 1.2 s.
+
+![The sheet's row of heads, before (faceted) and after (cast)](sheets/page-heads-before-after.jpg)
+
+![The figures with their cast heads at 400](sheets/page-figures.jpg)
+
+Open (also in `KNOWN_ISSUES.md`): hair shells for the women; the Sanctum and the Podium on cast heads (one line in
+`kits/ancients/build.py` `TARGET_READS` each, then their rebuild and verify); the Godot export of the sheet not rerun.
+
 ## Rebuild
 
 ```powershell

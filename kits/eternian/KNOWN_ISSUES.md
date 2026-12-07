@@ -27,6 +27,12 @@
       caps showed through the roofs (every roof is lifted over the wall's outer edge by its own slope: `etRoofLift`;
       cornices 3 cm out); the hexagonal roofs' tiles ran straight across the hexagon (`etOgee` is drawn face by face, each
       face's courses along its own eave, as `etHexHip` and `etHip` already were).
+- [ ] **The cast heads (2026-12-07, `heads/HEADS.md`)**: the women are bald (MakeHuman hair is alpha cards, which a
+      cast statue cannot be: sculpted hair shells are owed); at the 400 level a dark crease stays between some heads' lips
+      (a fold of the decimation, not a hole); they cost the page 246 KB and the sheet about 164k triangles (494k to
+      658k); the Sanctum and the Podium still draw faceted heads (they read `42-et-head.js` alone: add
+      `42b-et-head-cast.js` to their `TARGET_READS` to give them cast heads); the Godot export of the sheet was not rerun
+      (its buckets take whatever the page draws).
 - [ ] **The frontier fort (`et_fort`, 2026-10-22)**: the corner towers and the wall walk are solid (no rooms inside the
       towers; a door from the court on each, no stair up); the keep's three storeys have no stair between them (the
       interiors set does not plan the keep yet). Its gatehouse is the city gate, so the fort carries the gate's colossi.
