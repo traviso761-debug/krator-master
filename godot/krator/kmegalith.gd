@@ -57,6 +57,76 @@ const RELIEF_AGAINST := {"mega_bronze": ["bone", "oxblood"], "mega_iron": ["bone
 	"mega_copper": ["bone", "slate"]}
 
 
+## each kind's own proportions, so no two read alike at a distance: height, width and depth against the seed's roll, then
+## the width it covers (x w), and the footprint its base must carry (x = w * [4]; z = w * [5] + d * [6])
+const SHAPE := {
+	"spomenik_fin": [1.00, 1.10, 1.00, 2.55, 0.70, 0.00, 1.00],
+	"organ_pipes": [0.75, 1.90, 0.75, 1.10, 1.05, 0.00, 0.80],
+	"flared_beacon": [0.95, 1.15, 1.20, 1.70, 1.45, 1.45, 0.00],
+	"winged_totem": [0.92, 1.10, 0.90, 2.75, 0.80, 0.00, 0.75],
+	"louvred_cutout": [0.72, 2.00, 0.75, 1.05, 1.02, 0.00, 1.05],
+	"oculus_dish": [0.78, 1.45, 0.80, 1.10, 0.85, 0.00, 0.95],
+	"stacked_core": [0.68, 1.50, 1.40, 1.40, 1.30, 1.10, 0.00],
+	"cast_pillar": [1.25, 1.00, 1.00, 1.45, 0.90, 0.90, 0.00],
+	"crown_halo": [1.05, 1.40, 0.90, 1.25, 1.05, 0.00, 0.60],
+	"wafer_caged": [0.82, 1.30, 1.20, 1.35, 0.80, 0.00, 0.90],
+	"tuning_fork": [1.15, 1.20, 0.90, 1.95, 0.95, 0.00, 0.70],
+	"circuit_spire": [1.45, 0.80, 0.70, 1.40, 0.65, 0.00, 0.60],
+	"gouged_chevron": [0.68, 2.00, 1.90, 1.15, 1.02, 0.00, 1.02],
+	"helical_shell": [0.95, 1.40, 1.40, 1.45, 1.40, 1.40, 0.00],
+	"cycladic_idol": [0.95, 1.30, 0.80, 1.40, 0.60, 0.00, 0.80],
+	"star_spindle": [0.85, 1.40, 1.40, 2.10, 1.35, 1.35, 0.00],
+	"helical_flute": [1.20, 1.25, 1.20, 1.45, 1.40, 1.40, 0.00],
+	"poem_stack": [0.85, 1.30, 1.20, 2.00, 1.50, 0.00, 0.85],
+	"reliquary_lantern": [0.68, 1.40, 1.40, 1.80, 0.85, 0.85, 0.00],
+	"labyrinth_cubes": [0.62, 2.20, 1.00, 1.10, 1.08, 0.00, 1.00],
+	"kerf_grid": [0.88, 2.10, 0.75, 1.05, 1.02, 0.00, 1.05],
+}
+## which kinds take which of the seed's trim (a flange bar or crown horns would spoil most outlines)
+const FLANGED := ["crown_halo", "kerf_grid", "stacked_core"]
+const SPURRED := ["kerf_grid", "cast_pillar"]
+const NO_PLATE := ["flared_beacon", "star_spindle", "reliquary_lantern", "tuning_fork"]
+const NO_PORTAL := ["labyrinth_cubes", "star_spindle"]
+
+
+static func _footprint(fam: String, w: float, d: float) -> Vector2:
+	var k: Array = SHAPE.get(fam, SHAPE["cast_pillar"])
+	return Vector2(w * float(k[4]), w * float(k[5]) + d * float(k[6]))
+
+
+## the width a megalith covers, m: formations and precincts keep clear of it
+static func span_m(dna: Dictionary, sc: float) -> float:
+	var fam := str(dna["family"])
+	var k: Array = SHAPE.get(fam, SHAPE["cast_pillar"])
+	var out := float(dna["w"]) * sc * float(k[3])
+	if fam == "oculus_dish":
+		out = maxf(out, float(dna["h"]) * sc * 0.98)
+	return out
+
+
+## a bar from a to b in the x-y plane, wa thick across at a and wb at b, deep along z
+static func _blade(B: KBuild, key: String, a: Vector2, b: Vector2, wa: float, wb: float, deep: float, collide: bool) -> void:
+	var v := b - a
+	B.push(Transform3D(Basis(Vector3.BACK, atan2(-v.x, v.y)), Vector3(a.x, a.y, 0.0)))
+	B.frustum(key, 0.0, 0.0, 0.0, v.length(), wa, deep, wb, deep, collide, true, true)
+	B.pop()
+
+
+## a bar of even thickness
+static func _strut(B: KBuild, key: String, a: Vector2, b: Vector2, thick: float, deep: float, collide: bool) -> void:
+	_blade(B, key, a, b, thick, thick, deep, collide)
+
+
+## a ring standing in the x-y plane: n bars round (0, cy) at radius r, thick across the band
+static func _ring(B: KBuild, key: String, cy: float, r: float, thick: float, deep: float, n: int, collide: bool) -> void:
+	var seg := 2.0 * (r + thick * 0.5) * tan(PI / float(n))
+	for k in range(n):
+		var a := TAU * float(k) / float(n)
+		B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * r, cy + sin(a) * r, 0.0)))
+		B.box(key, Vector3.ZERO, Vector3(seg, thick, deep), 0.0, collide)
+		B.pop()
+
+
 static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	var inlay := HtPatterns.megalith_inlay_tex()
 	var rock_alb: Texture2D = null
@@ -231,12 +301,13 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 		var dark := ["mega_bronze", "mega_iron", "mega_copper"]
 		metal = dark[absi(KRand.mix32(h + 37)) % dark.size()]
 	var tints: Array = RELIEF_AGAINST.get(metal, ["bone"])
+	var shape: Array = SHAPE.get(fam, SHAPE["cast_pillar"])
 	return {
 		"seed": design_seed,
 		"family": fam,
-		"h": lerpf(13.0, 23.0, u.call(1)),
-		"w": lerpf(3.2, 6.2, u.call(2)),
-		"d": lerpf(2.0, 4.4, u.call(3)),
+		"h": lerpf(13.0, 23.0, u.call(1)) * float(shape[0]),
+		"w": lerpf(3.2, 6.2, u.call(2)) * float(shape[1]),
+		"d": lerpf(2.0, 4.4, u.call(3)) * float(shape[2]),
 		"taper": lerpf(0.54, 0.94, u.call(4)),
 		"asym": lerpf(-0.9, 0.9, u.call(5)),
 		"cant": lerpf(0.08, 0.22, u.call(6)) if u.call(7) > 0.62 else 0.0,
@@ -290,6 +361,8 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	if formation.begins_with("circle"):
 		formation = "circle"
 	var state := str(rec.get("state", "intact"))
+	if state == "standing":   # worlds say "standing"; it was drawn as a 68% stump with no fallen part
+		state = "intact"
 	var glow := str(rec.get("glow", "none"))
 	var cycle := str(rec.get("cycle", "random"))
 	var sc := clampf(float(rec.get("scale", 1.0)), 0.35, 2.2)
@@ -300,20 +373,26 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	if rec.has("tint"):   # the relief's colour, chosen by whoever places the stone beside others
 		dna["tint"] = str(rec["tint"])
 
+	# a wide kind pushes its neighbours out: the record's spacing or radius, or what its width needs, whichever is more
+	var clear := span_m(dna, sc)
+	var gap := maxf(float(rec.get("spacing", 15.0 if formation == "twins" else 16.0)) * sc, clear * 1.2 + 2.0)
+	var ring_r := float(rec.get("radius", 19.0)) * (1.0 if rec.has("radius") else sc)
+	ring_r = maxf(ring_r, float(maxi(4, int(rec.get("count", 7)))) * clear * 1.15 / TAU)
+
 	var positions: Array = []   # [[local_x, local_z, local_yaw, tilt_roll, member_idx]]
 	if formation == "twins":
-		var sp := float(rec.get("spacing", 15.0)) * sc
+		var sp := gap
 		var cant := float(dna["cant"])
 		positions.append([Vector3(-sp * 0.5, 0.0, 0.0), 0.0, -cant, 0])
 		positions.append([Vector3(sp * 0.5, 0.0, 0.0), 0.0, cant, 1])
 	elif formation == "triplets":
-		var sp := float(rec.get("spacing", 16.0)) * sc
+		var sp := gap
 		positions.append([Vector3(-sp, 0.0, -2.5 * sc), 0.0, 0.0, 0])
 		positions.append([Vector3(0.0, 0.0, 2.0 * sc), 0.0, 0.0, 1])
 		positions.append([Vector3(sp, 0.0, -2.5 * sc), 0.0, 0.0, 2])
 	elif formation == "circle":
 		var cnt := maxi(4, int(rec.get("count", 7)))
-		var rad := float(rec.get("radius", 19.0)) * (1.0 if rec.has("radius") else sc)
+		var rad := ring_r
 		for k in range(cnt):
 			var a := TAU * float(k) / float(cnt)
 			var lx := cos(a) * rad
@@ -340,7 +419,7 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 		var cy := float(ground.call(x, z))
 		var hgt_span := KBuild.ground_span(ground, x, z, yaw, 7.0, 7.0)
 		var foot_c := cy - hgt_span.x + 1.0
-		var p_rad := (float(rec.get("radius", 19.0)) + 4.5) if formation == "circle" else (float(rec.get("spacing", 15.0)) * sc + 5.5 if formation != "solo" else 6.8 * sc)
+		var p_rad := (ring_r + 4.5) if formation == "circle" else (gap + 5.5 if formation != "solo" else maxf(6.8 * sc, clear * 0.6 + 2.5))
 		B.push(Transform3D(rot_root, Vector3(x, cy + 0.05, z) - origin))
 		_keeper_precinct(B, mats, _stone_mat(mats, dna, glow, state, cycle), foot_c, p_rad)
 		B.pop()
@@ -362,7 +441,8 @@ static func _place_member(
 	var gm := bm if str(dna["body_style"]) in ["carved", "relief"] else _metal_mat(mats, "mega_gold")
 	var w := float(dna["w"]) * sc
 	var d := float(dna["d"]) * sc
-	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, w * 1.35 + 1.5, d * 1.35 + 1.5)
+	var fp := _footprint(str(dna["family"]), w, d)
+	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, fp.x * 1.35 + 1.5, fp.y * 1.35 + 1.5)
 	var gy := hgt_span.y + 0.05
 	var foot := gy - hgt_span.x + 1.2
 
@@ -376,12 +456,13 @@ static func _place_member(
 		B.pop()
 		# Spoil mound collar & occasional timber excavation prop frame around emergent shaft
 		B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, gy, wz) - origin))
-		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -foot - 0.6, 0.42, w * 1.25, w * 0.78, 14, true, false, true)
+		var mound := maxf(fp.x, fp.y) * 0.72
+		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -foot - 0.6, 0.42, mound * 1.20, mound * 0.82, 14, true, false, true)
 		if midx % 3 == 0:
 			var tm := "beam" if mats.has("beam") else bm
 			for side: float in [-1.0, 1.0]:
-				B.box(tm, Vector3(side * w * 0.62, 0.85, 0.0), Vector3(0.22, 1.9, 0.22), 0.0, true)
-			B.box(tm, Vector3(0.0, 1.75, 0.0), Vector3(w * 1.35, 0.24, 0.28), 0.0, true)
+				B.box(tm, Vector3(side * mound * 0.68, 0.85, 0.0), Vector3(0.22, 1.9, 0.22), 0.0, true)
+			B.box(tm, Vector3(0.0, 1.75, 0.0), Vector3(mound * 1.46, 0.24, 0.28), 0.0, true)
 		B.pop()
 		return
 
@@ -394,7 +475,7 @@ static func _place_member(
 		B.push(_toppled(B, ground, origin, fall_yaw, 1.32, Vector3(w * 0.6, -0.35, d * 0.4), float(dna["h"]) * sc * 0.54))
 		_build_anatomy(B, dna, sm, bm, gm, mats, "none", "ruined", cycle, sc * 0.72, 0.5, 0.75)
 		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, w * 0.95, sc, ground, origin)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, maxf(w, fp.x) * 0.80, sc, ground, origin)
 		B.pop()
 		return
 
@@ -405,7 +486,7 @@ static func _place_member(
 		B.push(_toppled(B, ground, origin, 0.75, 1.34, Vector3(-w * 0.9, -0.25, d * 0.7), float(dna["h"]) * sc * 0.36))
 		B.frustum(sm, 0.0, 0.0, 0.0, float(dna["h"]) * sc * 0.36, w * 0.55, d * 0.55, w * 0.32, d * 0.32, true, true, false)
 		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, w * 0.85, sc, ground, origin)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, maxf(w, fp.x) * 0.75, sc, ground, origin)
 	B.pop()
 
 
@@ -422,213 +503,230 @@ static func _build_anatomy(
 	var asym := float(dna["asym"])
 
 	if with_base:
-		_add_base(B, dna, sm, bm, sc, foot, w, d)
+		var fp := _footprint(fam, w, d)
+		_add_base(B, dna, sm, bm, sc, foot, fp.x, fp.y)
 	var body0 := _marks(B)
 
 	match fam:
 		"spomenik_fin":
-			# Central recessed dark metallic spine + 4 bold cruciform concrete/stone fins & angled wings (ref 91a9cb0b)
-			B.box(bm, Vector3(0.0, h * 0.5, 0.0), Vector3(w * 0.30, h, d * 0.36), 0.0, true)
+			# two great wedges fanning apart from a narrow root, broadest at the top, a needle between (ref 91a9cb0b)
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.26, w * 0.56, d * 0.66, w * 0.42, d * 0.54, true, true, false)
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.30, 0.0, 0.0, h * 0.82, w * 0.28, d * 0.55, w * 0.16, d * 0.42, true, true, false)
-				B.frustum(sm, 0.0, sgn * d * 0.32, 0.0, h * 0.92, w * 0.34, d * 0.30, w * 0.22, d * 0.18, true, true, false)
-				# Angled upper wing blades
-				B.push(Transform3D(Basis(Vector3.FORWARD, sgn * 0.20), Vector3(sgn * w * 0.32, h * 0.58, 0.0)))
-				B.box(sm, Vector3.ZERO, Vector3(w * 0.22, h * 0.36, d * 0.38), 0.0, false)
-				B.pop()
+				_blade(B, sm, Vector2(sgn * w * 0.12, h * 0.08), Vector2(sgn * w * 0.86, h * 1.02), w * 0.22, w * 0.80, d * 0.40, true)
+				B.frustum(sm, 0.0, sgn * d * 0.30, 0.0, h * 0.44, w * 0.30, d * 0.32, w * 0.18, d * 0.16, true, true, false)
+			B.box(bm, Vector3(0.0, h * 0.40, 0.0), Vector3(w * 0.13, h * 0.80, d * 0.24), 0.0, false)
 		"organ_pipes":
-			# 8-12 closely bundled vertical basalt/iron shafts of varying heights with splayed root struts (ref 618a7f7f)
+			# a broad palisade of 8-12 round shafts stepping up to an off-centre crest (ref 618a7f7f)
 			var np := int(dna["pipes"])
-			var step_w := w * 0.85 / float(np)
+			var step_w := w / float(np)
+			B.box(sm, Vector3(0.0, h * 0.05, 0.0), Vector3(w * 1.02, h * 0.10, d * 0.72), 0.0, true)
 			for i in range(np):
 				var t := float(i) / maxf(1.0, float(np - 1)) - 0.5
 				var u := KRand.unit(KRand.hash_ints(int(dna["seed"]), [i * 19]))
-				var ph := h * (0.62 + 0.38 * (1.0 - absf(t)) + 0.14 * u)
-				var px := t * w * 0.82
-				var pz := (u - 0.5) * d * 0.45
-				B.frustum(sm, px, pz, 0.0, ph, step_w * 0.92, step_w * 0.92, step_w * 0.62, step_w * 0.62, i % 2 == 0, true, false)
-				if i % 2 == 0:
-					var sgn := -1.0 if px < 0.0 else 1.0
-					B.ramp(sm, Vector3(px + sgn * step_w * 2.2, 0.2, pz), Vector3(px, ph * 0.18, pz), step_w * 0.8, 0.55 * sc, 0.0, "", true)
+				var off := clampf(absf(t - asym * 0.22) * 1.7, 0.0, 1.0)
+				var ph := h * (1.0 - 0.66 * off * off + 0.08 * (u - 0.5))
+				var px := t * (w - step_w)
+				B.cone(sm, px, 0.0, 0.0, ph, step_w * 0.52, step_w * 0.46, 10, true, false, true)
+				B.cone(bm, px, 0.0, ph - 0.12 * sc, ph + 0.30 * sc, step_w * 0.56, step_w * 0.56, 10, true, true, false)
+			B.box(bm, Vector3(0.0, h * 0.28, 0.0), Vector3(w * 1.02, 0.55 * sc, d * 0.70), 0.0, false)
 		"flared_beacon":
-			# Four tall separated pylons with deep vertical light-cleft & flared base collar (refs fbdb490f, 28160fd2)
-			for gx: float in [-1.0, 1.0]:
-				for gz: float in [-1.0, 1.0]:
-					B.frustum(sm, gx * w * 0.26, gz * d * 0.24, 0.0, h, w * 0.34, d * 0.34, w * 0.24 * tap, d * 0.24 * tap, true, true, false)
-			B.cone(sm, 0.0, 0.0, -foot * 0.5, h * 0.18, w * 0.98, w * 0.48, 16, true, true, true)
+			# an hourglass: a spreading foot, a tight waist and an open flared bowl (refs fbdb490f, 28160fd2)
+			B.cone(sm, 0.0, 0.0, -foot, h * 0.50, w * 0.84, w * 0.20, 14, true, false, true)
+			B.cone(sm, 0.0, 0.0, h * 0.50, h * 0.88, w * 0.20, w * 0.66, 14, true, false, true)
+			B.cone(gm if bool(dna["gold_inlays"]) else bm, 0.0, 0.0, h * 0.88, h * 0.93, w * 0.72, w * 0.72, 14, true, true, true)
+			B.cone(bm, 0.0, 0.0, h * 0.47, h * 0.53, w * 0.30, w * 0.30, 14, true, true, false)
+			for k in range(4):
+				var a := TAU * float(k) / 4.0 + PI * 0.25
+				B.box(bm, Vector3(cos(a) * w * 0.56, h * 1.00, sin(a) * w * 0.56), Vector3(w * 0.12, h * 0.16, w * 0.12), 0.0, false)
 		"winged_totem":
-			# Central stepped pier + connected cantilevered wing brackets enclosing tall vertical voids + upper portal (ref f429a3d3)
-			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.42, d * 0.65, w * 0.34, d * 0.54, true, true, false)
+			# a tall pier carrying two pairs of broad swept wings, deep at the root and fine at the tip (ref f429a3d3)
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 1.06, w * 0.44, d * 0.68, w * 0.18, d * 0.40, true, true, false)
 			for sgn: float in [-1.0, 1.0]:
-				B.box(sm, Vector3(sgn * w * 0.36, h * 0.22, 0.0), Vector3(w * 0.46, h * 0.14, d * 0.34), 0.0, true)
-				B.box(sm, Vector3(sgn * w * 0.44, h * 0.72, 0.0), Vector3(w * 0.42, h * 0.26, d * 0.38), 0.0, true)
-				B.box(sm, Vector3(sgn * w * 0.54, h * 0.48, 0.0), Vector3(w * 0.16, h * 0.64, d * 0.34), 0.0, true)
-				B.box(bm, Vector3(sgn * w * 0.42, h * 0.85, 0.0), Vector3(w * 0.46, 0.28 * sc, d * 0.42), 0.0, false)
-			# Upper square recessed portal frame
-			B.box(bm, Vector3(0.0, h * 0.86, d * 0.30), Vector3(w * 0.24, w * 0.24, 0.32 * sc), 0.0, false)
+				_blade(B, sm, Vector2(0.0, h * 0.42), Vector2(sgn * w * 1.34, h * 0.76), h * 0.27, h * 0.06, d * 0.30, true)
+				_blade(B, sm, Vector2(0.0, h * 0.72), Vector2(sgn * w * 0.86, h * 0.98), h * 0.16, h * 0.04, d * 0.26, false)
+				B.box(bm, Vector3(sgn * w * 0.62, h * 0.575, 0.0), Vector3(w * 0.10, h * 0.20, d * 0.38), 0.0, false)
+				B.box(bm, Vector3(sgn * w * 0.28, h * 0.20, 0.0), Vector3(w * 0.22, h * 0.05, d * 0.40), 0.0, false)
 		"louvred_cutout":
-			# Stepped asymmetric brutalist monolith with large open bay void & side comb louvers (ref 9481bde6)
-			B.box(sm, Vector3(asym * w * 0.15, h * 0.16, 0.0), Vector3(w * 0.92, h * 0.32, d * 0.75), 0.0, true)
-			B.box(sm, Vector3(w * 0.26, h * 0.58, 0.0), Vector3(w * 0.36, h * 0.68, d * 0.68), 0.0, true)
-			B.box(sm, Vector3(-w * 0.04, h * 0.92, 0.0), Vector3(w * 0.96, h * 0.14, d * 0.68), 0.0, true)
-			# Vertical louvre mullions inside cutout bay
-			for k in range(3):
-				var lx := lerpf(-w * 0.32, w * 0.04, float(k) / 2.0)
-				B.box(bm, Vector3(lx, h * 0.58, 0.0), Vector3(0.24 * sc, h * 0.56, d * 0.54), 0.0, false)
-			for step_i in range(6):
-				var sy := lerpf(h * 0.38, h * 0.84, float(step_i) / 5.0)
-				B.box(sm, Vector3(-w * 0.44, sy, 0.0), Vector3(w * 0.28, 0.42 * sc, d * 0.62), 0.0, false)
+			# a wide open grate: two end piers (one taller), a sill, a lintel and slats between (ref 9481bde6)
+			var tall := 1.0 if asym >= 0.0 else -1.0
+			B.box(sm, Vector3(tall * w * 0.43, h * 0.60, 0.0), Vector3(w * 0.14, h * 1.20, d), 0.0, true)
+			B.box(sm, Vector3(-tall * w * 0.43, h * 0.50, 0.0), Vector3(w * 0.14, h, d), 0.0, true)
+			B.box(sm, Vector3(0.0, h * 0.09, 0.0), Vector3(w * 0.86, h * 0.18, d * 0.90), 0.0, true)
+			B.box(sm, Vector3(0.0, h * 0.92, 0.0), Vector3(w * 0.86, h * 0.16, d * 0.90), 0.0, true)
+			for si in range(6):
+				var sy := h * (0.26 + float(si) * 0.106)
+				B.box(bm if si % 2 == 0 else sm, Vector3(0.0, sy, 0.0), Vector3(w * 0.76, h * 0.036, d * 0.62), 0.0, false)
 		"oculus_dish":
-			# Pierced oculus portal or concentric stepped bronze ring-dish + notched crown spurs (refs ac04542e, 2e344525)
-			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.42, w, d * 0.62, w * 0.90, d * 0.54, true, true, false)
-			var cy := h * 0.64
-			B.box(sm, Vector3(-w * 0.34, cy, 0.0), Vector3(w * 0.24, h * 0.44, d * 0.52), 0.0, true)
-			B.box(sm, Vector3(w * 0.34, cy, 0.0), Vector3(w * 0.24, h * 0.44, d * 0.52), 0.0, true)
-			B.box(sm, Vector3(0.0, h * 0.90, 0.0), Vector3(w * 0.88, h * 0.16, d * 0.52), 0.0, true)
-			for k in range(10):
-				var a := TAU * float(k) / 10.0
-				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * w * 0.24, cy + sin(a) * w * 0.24, 0.0)))
-				B.box(bm, Vector3.ZERO, Vector3(w * 0.16, 0.28 * sc, d * 0.64), 0.0, false)
-				B.pop()
+			# a standing wheel of stone on a stubby pedestal, a bronze ring inside it (refs ac04542e, 2e344525)
+			var rr := h * 0.40
+			var rt := rr * 0.44
+			var cy := h * 0.58
+			B.frustum(sm, 0.0, 0.0, 0.0, cy - rr + rt * 0.4, w * 0.78, d * 0.90, w * 0.58, d * 0.72, true, true, false)
+			_ring(B, sm, cy, rr, rt, d * 0.62, 16, true)
+			_ring(B, bm, cy, rr - rt * 0.55, rt * 0.30, d * 0.74, 16, false)
 		"stacked_core":
-			# Irregular brutalist stacked pillar clusters anchored smoothly around a glowing central split (refs 9b8a830a, d545efe4)
+			# a thick cluster of square shafts of very unequal height (refs 9b8a830a, d545efe4)
 			var cleft := (asym * 0.25 + 0.1) * w * 0.12
-			B.box(bm, Vector3(0.0, h * 0.35, 0.0), Vector3(w * 0.45, h * 0.70, d * 0.45), 0.0, true)
-			for i in range(6):
+			B.box(bm, Vector3(0.0, h * 0.35, 0.0), Vector3(w * 0.45, h * 0.70, w * 0.40), 0.0, true)
+			for i in range(7):
 				var hk := KRand.hash_ints(int(dna["seed"]), [i * 41 + 5])
-				var ang := float(i) * (TAU / 6.0) + KRand.unit(hk) * 0.4
-				var r := w * (0.16 + KRand.unit(KRand.mix32(hk + 1)) * 0.12)
-				var bh := h * (0.58 + KRand.unit(KRand.mix32(hk + 2)) * 0.42)
-				var bw := w * (0.30 + KRand.unit(KRand.mix32(hk + 3)) * 0.14)
-				B.box(sm, Vector3(cos(ang) * r + cleft, bh * 0.5, sin(ang) * r * 0.7), Vector3(bw, bh, bw * 0.85), 0.0, true)
+				var ang := float(i) * (TAU / 7.0) + KRand.unit(hk) * 0.4
+				var r := w * (0.22 + KRand.unit(KRand.mix32(hk + 1)) * 0.16)
+				var bh := h * (1.45 if i == 0 else 0.28 + KRand.unit(KRand.mix32(hk + 2)) * 0.72)
+				var bw := w * (0.34 + KRand.unit(KRand.mix32(hk + 3)) * 0.14)
+				var at := Vector3(cos(ang) * r + cleft, bh * 0.5, sin(ang) * r * 0.75)
+				B.box(sm, at, Vector3(bw, bh, bw * 0.85), 0.0, true)
+				B.box(bm, Vector3(at.x, bh + 0.10 * sc, at.z), Vector3(bw * 1.10, 0.34 * sc, bw * 0.94), 0.0, false)
 		"crown_halo":
-			# Twin bronze-ribbed piers cradling a concentric overhead halo ring + inner sight-bore
+			# twin piers cradling a great ring high overhead
+			var hr := w * 0.54
+			var ht := w * 0.17
+			var halo_cy := h * 0.80
+			var pier := halo_cy - sqrt(maxf(0.0, hr * hr - w * w * 0.1296)) + ht * 0.4
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.34, 0.0, 0.0, maxf(h * 0.66, h * 0.74 - w * 0.19), w * 0.30, d * 0.48, w * 0.24, d * 0.40, true, true, false)
-				B.box(bm, Vector3(sgn * w * 0.34, h * 0.46, 0.0), Vector3(w * 0.34, 0.30 * sc, d * 0.52), 0.0, false)
-			var halo_cy := h * 0.74
-			var hr := w * 0.42
-			for k in range(12):
-				var a := TAU * float(k) / 12.0
-				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * hr, halo_cy + sin(a) * hr, 0.0)))
-				B.box(bm, Vector3.ZERO, Vector3(hr * 0.58, 0.34 * sc, d * 0.42), 0.0, false)
-				B.box(sm, Vector3(0.0, -0.24 * sc, 0.0), Vector3(hr * 0.54, 0.24 * sc, d * 0.34), 0.0, false)
-				B.pop()
+				B.frustum(sm, sgn * w * 0.36, 0.0, 0.0, pier, w * 0.28, d * 0.52, w * 0.18, d * 0.40, true, true, false)
+				B.box(bm, Vector3(sgn * w * 0.36, h * 0.30, 0.0), Vector3(w * 0.32, 0.40 * sc, d * 0.56), 0.0, false)
+			_ring(B, sm, halo_cy, hr, ht, d * 0.46, 18, false)
+			_ring(B, bm, halo_cy, hr - ht * 0.62, ht * 0.28, d * 0.52, 18, false)
 		"wafer_caged":
-			# Stratified notched capacitor wafer stack clamped inside dark flanking piers
+			# a stack of broad thin plates, wide and narrow by turns, on a core between two thin posts
+			B.box(sm, Vector3(0.0, h * 0.50, 0.0), Vector3(w * 0.28, h, d * 0.40), 0.0, true)
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.36, 0.0, 0.0, h, w * 0.26, d * 0.54, w * 0.22, d * 0.46, true, true, false)
-			for wi in range(8):
-				var wy := h * (0.14 + float(wi) * 0.095)
-				var wm := bm if wi % 2 == 0 else sm
-				B.box(wm, Vector3(0.0, wy, 0.0), Vector3(w * 0.54, h * 0.055, d * 0.62), 0.0, wi < 2)
+				B.frustum(sm, sgn * w * 0.20, 0.0, 0.0, h * 1.10, w * 0.08, d * 0.20, w * 0.06, d * 0.14, true, true, false)
+			for wi in range(7):
+				var wy := h * (0.14 + float(wi) * 0.128)
+				var wk := (1.34 if wi % 2 == 0 else 0.60) * lerpf(1.0, 0.76, float(wi) / 6.0)
+				B.box(bm if wi % 2 == 0 else sm, Vector3(0.0, wy, 0.0), Vector3(w * wk, h * 0.052, d * wk), 0.0, wi < 2)
 		"tuning_fork":
-			# Tapered twin alloy-stone blades rising cleanly on splayed root legs around an acoustic cleft
-			B.box(bm, Vector3(0.0, h * 0.16, 0.0), Vector3(w * 0.78, h * 0.28, d * 0.52), 0.0, true)
+			# a lyre: two blades bellying wide of each other and drawing in again at the tips
+			B.frustum(bm, 0.0, 0.0, 0.0, h * 0.18, w * 0.86, d * 0.60, w * 0.56, d * 0.46, true, true, false)
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.24, 0.0, h * 0.24, h * 1.02, w * 0.28, d * 0.46, w * 0.12, d * 0.26, true, true, false)
-				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(sgn * w * 0.16, h * 0.66, 0.0), Vector3(0.14 * sc, h * 0.54, d * 0.30), 0.0, false)
+				_strut(B, sm, Vector2(sgn * w * 0.14, h * 0.12), Vector2(sgn * w * 0.80, h * 0.46), w * 0.25, d * 0.42, true)
+				_strut(B, sm, Vector2(sgn * w * 0.80, h * 0.44), Vector2(sgn * w * 0.56, h * 1.02), w * 0.20, d * 0.32, false)
+				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(sgn * w * 0.79, h * 0.45, 0.0), Vector3(w * 0.30, h * 0.07, d * 0.48), 0.0, false)
 		"circuit_spire":
-			# Planar alloy blade spire with concentric target oculus rings & louver vanes
-			B.frustum(sm, 0.0, 0.0, 0.0, h * 1.06, w * 0.56, d * 0.34, w * 0.22, d * 0.20, true, true, false)
-			for sgn: float in [-1.0, 1.0]:
-				B.box(bm, Vector3(sgn * w * 0.30, h * 0.48, 0.0), Vector3(w * 0.22, h * 0.62, 0.24 * sc), 0.0, false)
-			for k in range(8):
-				var a := TAU * float(k) / 8.0
-				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * w * 0.24, h * 0.62 + sin(a) * w * 0.24, d * 0.16)))
-				B.box(bm, Vector3.ZERO, Vector3(w * 0.22, 0.22 * sc, 0.26 * sc), 0.0, false)
-				B.pop()
+			# a very tall needle with one ring and two offset vanes
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 1.04, w * 0.52, d * 0.46, w * 0.07, d * 0.08, true, true, false)
+			var side := 1.0 if asym >= 0.0 else -1.0
+			for vane: Array in [[side, 0.16, 0.52], [-side, 0.46, 0.84]]:
+				var sx: float = vane[0]
+				var y0: float = h * float(vane[1])
+				var y1: float = h * float(vane[2])
+				B.box(bm, Vector3(sx * w * 0.62, (y0 + y1) * 0.5, 0.0), Vector3(w * 0.12, y1 - y0, d * 0.26), 0.0, false)
+				for yy: float in [y0 + h * 0.03, y1 - h * 0.03]:
+					B.box(bm, Vector3(sx * w * 0.32, yy, 0.0), Vector3(w * 0.56, 0.30 * sc, d * 0.18), 0.0, false)
+			_ring(B, bm, h * 0.66, w * 0.55, w * 0.10, d * 0.30, 14, false)
+			B.box(bm, Vector3(0.0, h * 0.66, 0.0), Vector3(w * 1.10, 0.30 * sc, d * 0.16), 0.0, false)
 		"gouged_chevron":
-			# Dark gouged monolith bitten by diagonal pale structural chevron ribs
-			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.74, d * 0.66, w * 0.48, d * 0.44, true, true, false)
-			for ci in range(4):
-				var cy := h * (0.24 + float(ci) * 0.17)
+			# a broad squat pyramid bitten by chevron ribs
+			B.frustum(sm, 0.0, 0.0, 0.0, h, w, d, w * 0.14, d * 0.14, true, true, false)
+			for ci in range(3):
+				var y := h * (0.30 + float(ci) * 0.22)
+				var k := 1.0 - 0.86 * (y / h)
 				for sgn: float in [-1.0, 1.0]:
-					B.push(Transform3D(Basis(Vector3.BACK, sgn * 0.52), Vector3(sgn * w * 0.18, cy, 0.0)))
-					B.box(bm, Vector3.ZERO, Vector3(w * 0.42, 0.32 * sc, d * 0.72), 0.0, false)
-					B.pop()
+					_strut(B, bm, Vector2(0.0, y - h * 0.09), Vector2(sgn * w * (0.50 * k + 0.04), y + h * 0.02), h * 0.045, d * k * 1.10, false)
 		"helical_shell":
-			# Spiraling twisted double-ribbon shell enclosing an interior luminous helix void
-			for k in range(10):
-				var t := float(k) / 9.0
-				var a := t * TAU * 0.85
-				var ry := t * h * 0.92
-				for arm: float in [0.0, PI]:
-					var pa := a + arm
-					B.push(Transform3D(Basis(Vector3.UP, pa), Vector3(cos(pa) * w * 0.26, ry + h * 0.06, sin(pa) * d * 0.26)))
-					B.box(sm if k % 2 == 0 else bm, Vector3.ZERO, Vector3(w * 0.28, h * 0.14, d * 0.22), 0.0, k < 3)
+			# an open corkscrew: one broad ribbon winding up round a thin axis, daylight between the turns
+			B.box(bm, Vector3(0.0, h * 0.48, 0.0), Vector3(w * 0.12, h * 0.96, w * 0.12), 0.0, true)
+			for k in range(26):
+				var t := float(k) / 25.0
+				var a := t * TAU * 1.75
+				var ry := t * h * 0.90 + h * 0.04
+				B.push(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * w * 0.58, ry, sin(a) * w * 0.58)))
+				B.box(sm, Vector3.ZERO, Vector3(w * 0.22, h * 0.075, w * 0.36), 0.0, k < 6)
+				B.pop()
+				if k % 5 == 0:
+					B.push(Transform3D(Basis(Vector3.UP, -a), Vector3(0.0, ry, 0.0)))
+					B.box(bm, Vector3(w * 0.28, 0.0, 0.0), Vector3(w * 0.58, 0.34 * sc, 0.34 * sc), 0.0, false)
 					B.pop()
 		"cycladic_idol":
-			# Faceted geometric torso + angular shoulder shelf + tall flat Cycladic head crest
-			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.58, w * 0.82, d * 0.58, w * 0.66, d * 0.46, true, true, false)
-			B.box(sm, Vector3(0.0, h * 0.64, 0.0), Vector3(w * 0.28, h * 0.14, d * 0.36), 0.0, true)
-			B.frustum(sm, 0.0, 0.0, h * 0.68, h * 1.02, w * 0.46, d * 0.40, w * 0.36, d * 0.30, true, true, false)
-			B.box(bm, Vector3(0.0, h * 0.86, d * 0.18), Vector3(0.26 * sc, h * 0.20, 0.22 * sc), 0.0, false)
+			# a standing figure: two legs, broad shoulders, arms folded in to the waist, a thin neck and a leaf-shaped head
+			for sgn: float in [-1.0, 1.0]:
+				B.frustum(sm, sgn * w * 0.20, 0.0, 0.0, h * 0.34, w * 0.20, d * 0.62, w * 0.26, d * 0.56, true, true, false)
+				_blade(B, sm, Vector2(sgn * w * 0.60, h * 0.62), Vector2(sgn * w * 0.34, h * 0.30), w * 0.18, w * 0.10, d * 0.38, false)
+			B.box(bm, Vector3(0.0, h * 0.34, 0.0), Vector3(w * 0.76, h * 0.05, d * 0.66), 0.0, true)
+			B.frustum(sm, 0.0, 0.0, h * 0.35, h * 0.62, w * 0.42, d * 0.60, w * 1.10, d * 0.52, true, true, false)
+			B.box(bm, Vector3(0.0, h * 0.625, 0.0), Vector3(w * 1.38, h * 0.035, d * 0.58), 0.0, false)
+			B.box(sm, Vector3(0.0, h * 0.68, 0.0), Vector3(w * 0.18, h * 0.10, d * 0.34), 0.0, true)
+			B.frustum(sm, 0.0, 0.0, h * 0.72, h * 0.89, w * 0.24, d * 0.40, w * 0.56, d * 0.36, true, true, false)
+			B.frustum(sm, 0.0, 0.0, h * 0.89, h * 1.06, w * 0.56, d * 0.36, w * 0.26, d * 0.26, true, true, false)
+			B.box(bm, Vector3(0.0, h * 0.89, d * 0.19), Vector3(0.40 * sc, h * 0.18, 0.40 * sc), 0.0, false)
 		"star_spindle":
-			# 6-fin tapered biconical bronze-core star spindle balanced on slender root struts
-			B.cone(bm, 0.0, 0.0, 0.0, h * 0.48, w * 0.14, w * 0.46, 12, true, true, true)
-			B.cone(sm, 0.0, 0.0, h * 0.48, h * 1.02, w * 0.46, w * 0.10, 12, true, true, true)
+			# a great diamond balanced on its point between root struts, six vanes at the equator
+			B.cone(bm, 0.0, 0.0, 0.0, h * 0.52, w * 0.12, w * 0.74, 12, true, true, true)
+			B.cone(sm, 0.0, 0.0, h * 0.52, h * 1.06, w * 0.74, w * 0.04, 12, true, true, true)
 			for fi in range(6):
-				var fa := TAU * float(fi) / 6.0
-				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(cos(fa) * w * 0.24, h * 0.48, sin(fa) * w * 0.24)))
-				B.box(bm, Vector3.ZERO, Vector3(w * 0.34, h * 0.72, 0.20 * sc), 0.0, fi < 2)
+				B.push(Transform3D(Basis(Vector3.UP, TAU * float(fi) / 6.0), Vector3.ZERO))
+				B.box(bm, Vector3(w * 0.86, h * 0.52, 0.0), Vector3(w * 0.38, h * 0.07, 0.34 * sc), 0.0, false)
+				if fi % 2 == 0:
+					_strut(B, bm, Vector2(w * 0.62, 0.0), Vector2(w * 0.34, h * 0.28), 0.45 * sc, 0.45 * sc, true)
 				B.pop()
 		"helical_flute":
-			# Serrated twisted scalloped column rotating up its full height
-			for fi in range(11):
-				var fy := h * float(fi) / 11.0
-				var fa := float(fi) * 0.42
-				var r_sc := lerpf(1.0, tap, float(fi) / 11.0)
-				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(0.0, fy + h * 0.045, 0.0)))
-				B.box(sm if fi % 3 != 0 else bm, Vector3.ZERO, Vector3(w * 0.54 * r_sc, h * 0.11, d * 0.40 * r_sc), 0.0, fi < 4)
+			# a twisted square tower drawing in to a point, like a drill
+			for fi in range(16):
+				var t := float(fi) / 15.0
+				var side_len := w * lerpf(1.0, 0.20, t)
+				B.push(Transform3D(Basis(Vector3.UP, t * PI * 1.4), Vector3(0.0, h * (float(fi) + 0.5) / 16.0, 0.0)))
+				B.box(bm if fi % 5 == 4 else sm, Vector3.ZERO, Vector3(side_len, h / 16.0 * 1.08, side_len), 0.0, fi < 5)
 				B.pop()
 		"poem_stack":
-			# Interlocking dovetailed stepped blocks pierced by geometric keyhole windows
-			for bi in range(5):
-				var by := h * (0.10 + float(bi) * 0.18)
-				var sx := -w * 0.12 if bi % 2 == 0 else w * 0.12
-				B.box(sm if bi % 2 == 0 else bm, Vector3(sx, by, 0.0), Vector3(w * 0.70, h * 0.19, d * 0.54), 0.0, bi < 2)
+			# interlocking blocks stepping out to one side, a leaning stair of stone
+			var lean := 1.0 if asym >= 0.0 else -1.0
+			for bi in range(6):
+				var by := h * (0.09 + float(bi) * 0.166)
+				var sx := lean * w * (-0.32 + float(bi) * 0.21)
+				B.box(sm if bi % 2 == 0 else bm, Vector3(sx, by, 0.0), Vector3(w * 0.72, h * 0.18, d * (0.80 if bi % 2 == 0 else 0.62)), 0.0, bi < 3)
 		"reliquary_lantern":
-			# Blued-iron lantern housing with bowed bronze eave awning, disc bosses, and roof needle finial
-			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.62, w * 0.68, d * 0.68, w * 0.58, d * 0.58, true, true, false)
-			B.cone(bm, 0.0, 0.0, h * 0.60, h * 0.78, w * 0.96, w * 0.54, 14, true, true, true)
-			B.cone(bm, 0.0, 0.0, h * 0.76, h * 1.04, w * 0.22, w * 0.06, 10, true, true, true)
+			# a squat house under a deep square roof, a second tier and a needle finial
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.54, w * 0.80, w * 0.80, w * 0.70, w * 0.70, true, true, false)
+			B.push(Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3.ZERO))
+			B.cone(gm if bool(dna["gold_inlays"]) else bm, 0.0, 0.0, h * 0.53, h * 0.57, w * 1.26, w * 1.26, 4, true, true, true)
+			B.cone(bm, 0.0, 0.0, h * 0.57, h * 0.80, w * 1.22, w * 0.46, 4, true, true, true)
+			B.cone(sm, 0.0, 0.0, h * 0.80, h * 0.92, w * 0.40, w * 0.40, 4, true, false, true)
+			B.cone(bm, 0.0, 0.0, h * 0.92, h * 1.06, w * 0.66, w * 0.20, 4, true, true, false)
+			B.pop()
+			B.cone(bm, 0.0, 0.0, h * 1.05, h * 1.30, w * 0.10, w * 0.02, 8, true, false, false)
 		"labyrinth_cubes":
-			# Stacked offset brutalist basalt relief cubes joined on a central core
-			B.box(bm, Vector3(0.0, h * 0.45, 0.0), Vector3(w * 0.34, h * 0.88, d * 0.34), 0.0, true)
-			for ci in range(4):
-				var hk := KRand.hash_ints(int(dna["seed"]), [ci * 29 + 3])
-				var ox := (KRand.unit(hk) - 0.5) * w * 0.48
-				var oz := (KRand.unit(KRand.mix32(hk + 1)) - 0.5) * d * 0.42
-				var cw := w * lerpf(0.46, 0.72, KRand.unit(KRand.mix32(hk + 2)))
-				B.box(sm, Vector3(ox, h * (0.18 + float(ci) * 0.21), oz), Vector3(cw, h * 0.22, cw * 0.9), 0.0, ci < 2)
+			# a gate of piled cubes, wider than it is tall, with a way through
+			for leg: float in [-1.0, 1.0]:
+				for ci in range(3):
+					var hk := KRand.hash_ints(int(dna["seed"]), [ci * 29 + 3 + int(leg) * 7])
+					var ox := leg * w * 0.36 + (KRand.unit(hk) - 0.5) * w * 0.08
+					var cw := w * lerpf(0.27, 0.34, KRand.unit(KRand.mix32(hk + 1)))
+					var cd := d * lerpf(0.70, 1.0, KRand.unit(KRand.mix32(hk + 2)))
+					B.box(sm, Vector3(ox, h * (0.13 + float(ci) * 0.25), 0.0), Vector3(cw, h * 0.265, cd), 0.0, true)
+			B.box(sm, Vector3(0.0, h * 0.88, 0.0), Vector3(w * 1.04, h * 0.24, d * 0.90), 0.0, true)
+			B.box(bm, Vector3(0.0, h * 0.75, 0.0), Vector3(w * 1.08, h * 0.035, d * 0.96), 0.0, false)
+			B.box(sm, Vector3(asym * w * 0.2, h * 1.08, 0.0), Vector3(w * 0.36, h * 0.18, d * 0.74), 0.0, true)
 		"kerf_grid":
-			# Massive saw-cut monolith incised with deep horizontal & vertical glowing kerf trenches
-			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.82, d * 0.56, w * 0.68, d * 0.46, true, true, false)
+			# a solid slab nearly as wide as it is tall, cut by a grid of saw kerfs
+			B.frustum(sm, 0.0, 0.0, 0.0, h, w, d, w * 0.96, d * 0.90, true, true, false)
 			for ki in range(4):
-				B.box(bm, Vector3(0.0, h * (0.24 + float(ki) * 0.18), 0.0), Vector3(w * 0.86, 0.22 * sc, d * 0.60), 0.0, false)
-			for kv: float in [-w * 0.18, 0.0, w * 0.18]:
-				B.box(bm, Vector3(kv, h * 0.52, 0.0), Vector3(0.20 * sc, h * 0.76, d * 0.60), 0.0, false)
+				B.box(bm, Vector3(0.0, h * (0.22 + float(ki) * 0.20), 0.0), Vector3(w * 1.03, 0.30 * sc, d * 1.04), 0.0, false)
+			for kv: float in [-w * 0.30, -w * 0.10, w * 0.10, w * 0.30]:
+				B.box(bm, Vector3(kv, h * 0.52, 0.0), Vector3(0.26 * sc, h * 0.76, d * 1.04), 0.0, false)
 		_:
-			# "cast_pillar": Cylindrical/chamfered dark cast column with horizontal flange collars & gold plates (refs 9839473b, 495c0d5f, 39a1e71f)
-			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.31 * tap, 14, true, true, true)
+			# "cast_pillar": a tall round column ringed by broad collars under a disc capital (refs 9839473b, 495c0d5f, 39a1e71f)
+			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.30 * tap, 14, true, true, true)
 			for r_i in range(4):
-				var ry := h * (0.24 + float(r_i) * 0.10)
-				B.cone(bm, 0.0, 0.0, ry, ry + 0.26 * sc, w * 0.42, w * 0.40, 14, false, true, true)
+				var ry := h * (0.18 + float(r_i) * 0.17)
+				B.cone(bm, 0.0, 0.0, ry, ry + 0.60 * sc, w * 0.62, w * 0.58, 14, true, true, true)
+			B.cone(sm, 0.0, 0.0, h * 0.94, h * 0.99, w * 0.34, w * 0.70, 14, false, true, true)
+			B.cone(bm, 0.0, 0.0, h * 0.99, h * 1.02, w * 0.72, w * 0.72, 14, true, true, true)
 			for k in range(3):
-				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(w * 0.18, h * (0.35 + k * 0.22), w * 0.22), Vector3(w * 0.28, h * 0.12, 0.26 * sc), 0.0, false)
+				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(w * 0.18, h * (0.27 + k * 0.17), w * 0.24), Vector3(w * 0.28, h * 0.09, 0.26 * sc), 0.0, false)
 
 	_cleft(B, mats, glow, state, cycle, str(fam), h, w, sc, body0)
 
 	# Modular secondary Ancient embellishments, each seated on the surface the kind actually has (kmegalith_check.gd)
-	if bool(dna["flange_rings"]) and fam != "cast_pillar":
+	if bool(dna["flange_rings"]) and fam in FLANGED:
 		B.box(bm, Vector3(0.0, h * 0.46, 0.0), Vector3(w * 0.98, 0.34 * sc, d * 0.78), 0.0, false)
 	if bool(dna["gold_inlays"]) and fam == "oculus_dish":
-		# across the lintel: a bar up one pier, beside the ring, read as a letter of the Latin alphabet
-		var lz := _face_z(B, body0, _marks(B), 0.0, h * 0.90, 1.0)
+		# across the top of the wheel
+		var lz := _face_z(B, body0, _marks(B), 0.0, h * 0.98, 1.0)
 		if lz != -INF:
-			B.box(gm, Vector3(0.0, h * 0.90, lz + 0.04 * sc), Vector3(w * 0.56, h * 0.07, 0.18 * sc), 0.0, false)
-	elif bool(dna["gold_inlays"]):
+			B.box(gm, Vector3(0.0, h * 0.98, lz + 0.04 * sc), Vector3(h * 0.22, h * 0.08, 0.18 * sc), 0.0, false)
+	elif bool(dna["gold_inlays"]) and not fam in NO_PLATE:
 		var all := _marks(B)
 		# beside the cleft when it glows, so the plate does not cover it
 		var first := w * 0.22 if glow != "none" else 0.0
@@ -659,7 +757,7 @@ static func _build_anatomy(
 				if reach != INF:
 					B.box(bm, Vector3(-w * 3.0 + reach - 0.15 * sc, ty, tz), Vector3(0.45 * sc, 0.28 * sc, 0.45 * sc), 0.0, false)
 					break
-	if bool(dna["crown_spurs"]) and h_frac > 0.85 and fam != "stacked_core" and fam != "organ_pipes":
+	if bool(dna["crown_spurs"]) and h_frac > 0.85 and fam in SPURRED:
 		var all := _marks(B)
 		for sgn: float in [-1.0, 1.0]:
 			var top := -INF
@@ -672,13 +770,13 @@ static func _build_anatomy(
 						at = Vector2(sgn * w * fx, tz)
 			if top >= h * 0.5:
 				B.box(sm, Vector3(at.x, top + 0.75 * sc, at.y), Vector3(0.52 * sc, 1.8 * sc, 0.52 * sc), 0.0, false)
-	if bool(dna["base_portal"]):
+	if bool(dna["base_portal"]) and not fam in NO_PORTAL:
 		var all := _marks(B)
 		var front := -INF
 		for py: float in [0.9, 1.45, 2.2]:
 			front = maxf(front, _face_z(B, body0, all, 0.0, py * sc, 1.0))
-		var pz := front + 0.12 * sc if front > 0.0 else d * 0.40
-		B.box(bm, Vector3(0.0, 1.45 * sc, pz), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
+		if front > 0.0:   # a portal needs stone behind it
+			B.box(bm, Vector3(0.0, 1.45 * sc, front + 0.12 * sc), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
 
 
 ## where each material's triangle list ends now: the bounds of a surface search
@@ -707,24 +805,28 @@ static func _hit(B: KBuild, from_mark: Dictionary, to_mark: Dictionary, from: Ve
 ## the z of the outermost face at (x, y), looking in from the front (side 1) or the back (side -1), as side * z; -INF if none
 static func _face_z(B: KBuild, from_mark: Dictionary, to_mark: Dictionary, x: float, y: float, side: float) -> float:
 	var far := 200.0
-	var reach := _hit(B, from_mark, to_mark, Vector3(x, y, side * far), Vector3(0.0, 0.0, -side))
+	# a hair off the asked height: a ray lying in the plane of a flat top face returns a hit that is not there
+	var reach := _hit(B, from_mark, to_mark, Vector3(x, y + 0.0071, side * far), Vector3(0.0, 0.0, -side))
 	return -INF if reach == INF else far - reach
 
 
 static func _add_base(B: KBuild, dna: Dictionary, sm: String, bm: String, sc: float, foot: float, w: float, d: float) -> void:
 	var bs := str(dna["base_style"])
+	if bs == "saucer" and maxf(w, d) > minf(w, d) * 1.9:
+		bs = "plinth"   # a disc under a long thin kind would be mostly empty ground
 	if bs == "saucer":
-		B.cone(bm, 0.0, 0.0, -foot, 0.55 * sc, w * 1.15, w * 0.92, 16, true, true, true)
+		var r := sqrt(w * w + d * d) * 0.5
+		B.cone(bm, 0.0, 0.0, -foot, 0.55 * sc, r * 1.28, r * 1.06, 16, true, true, true)
 	elif bs == "flared_roots":
-		B.frustum(bm, 0.0, 0.0, -foot, 0.45 * sc, w * 1.35, d * 1.25, w * 1.05, d * 0.98, true, true, false)
+		B.frustum(bm, 0.0, 0.0, -foot, 0.45 * sc, w * 1.35, d * 1.35, w * 1.08, d * 1.08, true, true, false)
 	elif bs == "twin_feet":
-		B.frustum(bm, -w * 0.28, 0.0, -foot, 0.55 * sc, w * 0.42, d * 0.95, w * 0.36, d * 0.85, true, true, false)
-		B.frustum(bm, w * 0.28, 0.0, -foot, 0.55 * sc, w * 0.42, d * 0.95, w * 0.36, d * 0.85, true, true, false)
+		B.frustum(bm, -w * 0.30, 0.0, -foot, 0.55 * sc, w * 0.56, d * 1.20, w * 0.48, d * 1.08, true, true, false)
+		B.frustum(bm, w * 0.30, 0.0, -foot, 0.55 * sc, w * 0.56, d * 1.20, w * 0.48, d * 1.08, true, true, false)
 	elif bs == "stepped":
-		B.frustum(sm, 0.0, 0.0, -foot, 0.35 * sc, w * 1.45, d * 1.35, w * 1.38, d * 1.28, true, true, false)
-		B.frustum(bm, 0.0, 0.0, 0.35 * sc, 0.72 * sc, w * 1.18, d * 1.10, w * 1.12, d * 1.04, true, true, false)
+		B.frustum(sm, 0.0, 0.0, -foot, 0.35 * sc, w * 1.40, d * 1.40, w * 1.32, d * 1.32, true, true, false)
+		B.frustum(bm, 0.0, 0.0, 0.35 * sc, 0.72 * sc, w * 1.16, d * 1.16, w * 1.10, d * 1.10, true, true, false)
 	else:
-		B.frustum(bm, 0.0, 0.0, -foot, 0.4 * sc, w * 1.18, d * 1.12, w * 1.08, d * 1.02, true, true, false)
+		B.frustum(bm, 0.0, 0.0, -foot, 0.4 * sc, w * 1.20, d * 1.20, w * 1.10, d * 1.10, true, true, false)
 
 
 ## the glowing cleft: a core down the middle where the kind has an open split, and strips on both faces wherever stone
@@ -740,7 +842,7 @@ static func _cleft(B: KBuild, mats: Dictionary, glow: String, state: String, cyc
 		slit_k = "mega_slit_ruined_amber" if glow == "amber" else "mega_slit_ruined_cyan"
 	if not mats.has(slit_k):
 		return
-	var split := {"flared_beacon": 0.82, "stacked_core": 0.72, "crown_halo": 0.64, "wafer_caged": 0.88, "tuning_fork": 0.90, "circuit_spire": 0.92, "helical_shell": 0.86, "star_spindle": 0.85, "helical_flute": 0.78, "poem_stack": 0.82, "reliquary_lantern": 0.58, "labyrinth_cubes": 0.78, "kerf_grid": 0.86}
+	var split := {"spomenik_fin": 0.95, "stacked_core": 0.72, "crown_halo": 0.64, "wafer_caged": 0.88, "tuning_fork": 0.90, "circuit_spire": 0.92, "helical_shell": 0.86, "star_spindle": 0.85, "helical_flute": 0.78, "reliquary_lantern": 0.58, "kerf_grid": 0.86}
 	var body := _marks(B)
 	var hc := h * float(split.get(fam, 0.82))
 	if split.has(fam):

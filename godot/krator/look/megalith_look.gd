@@ -103,6 +103,9 @@ func _plan() -> void:
 		r += 1
 	for tint: String in KMega.RELIEF_TINT:
 		_cell("material", "relief tinted %s" % tint, {"sil": "cast_pillar", "design_seed": r, "tint": tint})
+	# J: black outlines, one seed and one camera, to judge the shapes apart
+	for sil: String in KMega.SILHOUETTES:
+		_cell("outline", sil, {"sil": sil, "design_seed": 3779}, {"outline": true, "frame": "outline"})
 
 
 func _initialize() -> void:
@@ -156,6 +159,14 @@ func _run() -> void:
 
 
 func _mats_for(c: Dictionary) -> Dictionary:
+	if bool(c.get("outline", false)):
+		var black := StandardMaterial3D.new()
+		black.albedo_color = Color.BLACK
+		black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var flat := {}
+		for k: String in base_mats.keys():
+			flat[k] = black
+		return flat
 	if not bool(c.get("night", false)):
 		return base_mats
 	var out := base_mats.duplicate()
@@ -286,12 +297,15 @@ func _aim(c: Dictionary, box: AABB) -> void:
 	var fig := Vector3(b.position.x - 1.0, 0.0, b.end.z + 0.8)
 	b = b.expand(fig)
 	if str(c.get("frame", "")) == "size":
-		b = AABB(Vector3(-9.0, -0.5, -7.0), Vector3(18.0, 49.0, 14.0))
+		b = AABB(Vector3(-20.0, -0.5, -7.0), Vector3(40.0, 40.0, 14.0))
 		var s := float(c["rec"].get("scale", 1.0))
 		if s <= 0.0:
-			b.size.y = 49.0
-	var az := deg_to_rad(28.0)
-	var el := deg_to_rad(42.0 if str(c["rec"].get("formation", "")) == "circle" else 9.0)
+			b.size.y = 40.0
+	var outline := str(c.get("frame", "")) == "outline"
+	if outline:
+		b = AABB(Vector3(-15.0, -0.5, -3.0), Vector3(30.0, 36.0, 6.0))
+	var az := deg_to_rad(0.0 if outline else 28.0)
+	var el := deg_to_rad(42.0 if str(c["rec"].get("formation", "")) == "circle" else (24.0 if bool(c.get("slope", false)) else 9.0))
 	var dir := Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el))
 	var centre := b.get_center()
 	var basis := Basis.looking_at(-dir, Vector3.UP)

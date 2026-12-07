@@ -20,6 +20,7 @@ PLAN = [
     ('7-glow-night', 'Night: glow materials held at full activity', 'glow', 0, 99, 5),
     ('8-cycle-night', 'Night: lunar phase, and the shipped flicker cycle', 'cycle', 0, 99, 4),
     ('9-material', 'Body stone x metal (rows); carved and relief bodies take no gold; last row: relief tints', 'material', 0, 99, 4),
+    ('12-outlines', 'Outlines: every kind, design seed 3779, one camera', 'outline', 0, 99, 7),
 ]
 
 
@@ -48,6 +49,9 @@ def main():
         if name.startswith('1-') or name.startswith('2-') or name.startswith('3-'):
             # three seeds of a kind stack in one column
             group = [group[k * 3 + s] for s in range(3) for k in range(len(group) // 3)]
+        if not group or any(not os.path.exists(os.path.join(OUT, 'cells', '%03d.png' % c['n'])) for c in group):
+            print('skip', name)
+            continue
         rows = (len(group) + cols - 1) // cols
         sheet = Image.new('RGB', (cols * CW, 44 + rows * (CH + BAR)), (24, 24, 26))
         draw = ImageDraw.Draw(sheet)
