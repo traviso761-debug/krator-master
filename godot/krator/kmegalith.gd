@@ -89,7 +89,57 @@ const SHAPE := {
 const FLANGED := ["crown_halo", "kerf_grid", "stacked_core"]
 const SPURRED := ["kerf_grid", "cast_pillar"]
 const NO_PLATE := ["flared_beacon", "star_spindle", "reliquary_lantern", "tuning_fork"]
-const NO_PORTAL := ["labyrinth_cubes", "star_spindle"]
+
+
+# sizes in metres that do not grow with scale: what makes a big stone read big
+const FOOT := 1.25        # how far the body and base reach below the floor
+const COURSE := 0.9       # a footing course
+const TREAD := 0.8        # how far each footing course stands out past the one above
+
+
+## the base of a design: its style and its half extents at the ground
+static func _base_dims(dna: Dictionary, fp: Vector2) -> Dictionary:
+	var w := fp.x
+	var d := fp.y
+	var bs := str(dna["base_style"])
+	if bs == "saucer" and maxf(w, d) > minf(w, d) * 1.9:
+		bs = "plinth"   # a disc under a long thin kind would be mostly empty ground
+	if bs == "saucer":
+		var r := sqrt(w * w + d * d) * 0.5
+		return {"style": bs, "half": Vector2(r * 1.28, r * 1.28), "round": true}
+	var of: Array = {"flared_roots": [0.675, 0.675], "twin_feet": [0.58, 0.60], "stepped": [0.70, 0.70], "plinth": [0.60, 0.60]}[bs]
+	return {"style": bs, "half": Vector2(w * float(of[0]), d * float(of[1])), "round": false}
+
+
+## courses stepping down and out under the base until the last one meets the ground; none on the flat. Drawn about the
+## megalith's floor (world y gy), unleaned. Returns how many
+static func _footing(B: KBuild, key: String, ground: Callable, wx: float, wz: float, yaw: float, gy: float, dims: Dictionary) -> int:
+	var half: Vector2 = dims["half"]
+	var low := KBuild.ground_span(ground, wx, wz, yaw, half.x, half.y).x - gy
+	var top := 0.0
+	var n := 0
+	while top - low > COURSE and n < 14:
+		n += 1
+		top = -COURSE * float(n)
+		var h := half + Vector2.ONE * (TREAD * float(n))
+		low = KBuild.ground_span(ground, wx, wz, yaw, h.x, h.y).x - gy
+		var bottom := minf(low, top - COURSE) - 0.4
+		if bool(dims["round"]):
+			B.cone(key, 0.0, 0.0, bottom, top, h.x + 0.1, h.x, 20, true, false, true)
+		else:
+			B.frustum(key, 0.0, 0.0, bottom, top, h.x * 2.0 + 0.2, h.y * 2.0 + 0.2, h.x * 2.0, h.y * 2.0, true, true, false)
+	return n
+
+
+## the footing's top under a point (builder space), or -INF
+static func _footing_y(p: Vector3, flat: Transform3D, dims: Dictionary, courses: int) -> float:
+	var l := flat.affine_inverse() * p
+	for k in range(1, courses + 1):
+		var h: Vector2 = (dims["half"] as Vector2) + Vector2.ONE * (TREAD * float(k))
+		# a round course is drawn with 20 sides: inside its flats, not its corners
+		if (Vector2(l.x, l.z).length() <= h.x * 0.987) if bool(dims["round"]) else (absf(l.x) <= h.x and absf(l.z) <= h.y):
+			return flat.origin.y - COURSE * float(k)
+	return -INF
 
 
 static func _footprint(fam: String, w: float, d: float) -> Vector2:
@@ -191,6 +241,7 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 		carved.set_shader_parameter("rock_albedo", KratorKmat._tex(carved_dir + "albedo.jpg", carved_cache))
 		carved.set_shader_parameter("rock_normal", KratorKmat._tex(carved_dir + "normal.jpg", carved_cache, "normal"))
 		carved.set_shader_parameter("rock_tile_m", Vector2(5.0, 5.0))
+		carved.set_shader_parameter("joint_k", 0.0)
 		into["mega_carved"] = carved
 
 	# the relief body: pale spiral-and-circuit carving, one material per tint
@@ -202,6 +253,7 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 			relief.set_shader_parameter("rock_albedo", KratorKmat._tex(relief_dir + "albedo.jpg", relief_cache))
 			relief.set_shader_parameter("rock_normal", KratorKmat._tex(relief_dir + "normal.jpg", relief_cache, "normal"))
 			relief.set_shader_parameter("rock_tile_m", Vector2(6.0, 6.0))
+			relief.set_shader_parameter("joint_k", 0.0)
 			into["mega_relief_" + tint] = relief
 
 	var br := StandardMaterial3D.new()
@@ -248,6 +300,7 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 		m.set_shader_parameter("rock_tile_m", Vector2(tile, tile))
 		m.set_shader_parameter("normal_k", normal * 0.65)
 		m.set_shader_parameter("crack_k", 0.3)
+		m.set_shader_parameter("joint_k", 0.0)
 		m.set_shader_parameter("oxide_col", oxide)
 		m.set_shader_parameter("oxide_amt", ox_amt)
 		into[key] = m
@@ -347,7 +400,6 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 		"flange_rings": u.call(9) > 0.42,
 		"gold_inlays": u.call(10) > 0.50,
 		"crown_spurs": u.call(11) > 0.45,
-		"base_portal": u.call(12) > 0.35,
 		# the inlay: which pattern, how large, how it is laid out and in what metal (kmega_inlay.gd)
 		"inlay": int(float(u.call(16)) * KInlay.NAMES.size()),
 		"inlay_size": int(float(u.call(17)) * 3.0),
@@ -497,9 +549,11 @@ static func _place_member(
 	var w := float(dna["w"]) * sc
 	var d := float(dna["d"]) * sc
 	var fp := _footprint(str(dna["family"]), w, d)
-	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, fp.x * 1.35 + 1.5, fp.y * 1.35 + 1.5)
+	var dims := _base_dims(dna, fp)
+	var half: Vector2 = dims["half"]
+	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, half.x, half.y)
 	var gy := hgt_span.y + 0.05
-	var foot := gy - hgt_span.x + 1.2
+	var foot := FOOT
 	var height := _height_fn(B, ground, origin)
 	var at := Vector3(wx, gy, wz) - origin
 	var S: KBuild = KSolids.new()
@@ -517,7 +571,7 @@ static func _place_member(
 		# Spoil mound collar & occasional timber excavation prop frame around emergent shaft
 		B.push(Transform3D(Basis(Vector3.UP, yaw), at))
 		var mound := maxf(fp.x, fp.y) * 0.72
-		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -foot - 0.6, 0.42, mound * 1.20, mound * 0.82, 14, true, false, true)
+		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -(gy - hgt_span.x) - 1.8, 0.42, mound * 1.20, mound * 0.82, 14, true, false, true)
 		if midx % 3 == 0:
 			var tm := "beam" if mats.has("beam") else bm
 			for side: float in [-1.0, 1.0]:
@@ -531,6 +585,18 @@ static func _place_member(
 	var nbase: int = S.solids.size()
 	_build_anatomy(S, dna, sm, bm, gm, mats, glow, state, cycle, sc, foot, 1.0, false)
 	var stand := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, cant), at)
+	var flat := Transform3D(Basis(Vector3.UP, yaw), at)
+
+	# what stays put whatever happens to the stone: the footing
+	var F: KBuild = KSolids.new()
+	var courses := _footing(F, sm, ground, wx, wz, yaw, gy, dims)
+	var under: Array = []
+	for s: Dictionary in F.solids:
+		under.append(KSolids.moved(s, flat))
+	for s: Dictionary in under:
+		s["crisp"] = true   # its edges stay whole (the surface still weathers)
+	_emit_all(B, under, wear, sc, height, code)
+
 	if state == "intact":
 		KSolids.keep_joints(S.solids)
 		for s: Dictionary in S.solids:
@@ -542,8 +608,9 @@ static func _place_member(
 	var parts := _break(S.solids, nbase, state, seed, sc, full, span_m(dna, sc))
 	var level := float(parts["level"])
 	var side := 1.0 if KRand.unit(KRand.mix32(seed + 7)) < 0.65 else -1.0
-	var flat := Transform3D(Basis(Vector3.UP, yaw), at)
-	var ground_under := func(p: Vector3) -> float: return p.y - float(height.call(p))
+	var ground_under := func(p: Vector3) -> float:
+		return maxf(p.y - float(height.call(p)), _footing_y(p, flat, dims, courses))
+	var over := func(p: Vector3) -> float: return p.y - float(ground_under.call(p))
 
 	var stump: Array = []
 	for s: Dictionary in parts["stump"]:
@@ -555,11 +622,11 @@ static func _place_member(
 	var heap := {"frame": flat, "ox": 0.0, "oz": side * maxf(fp.y, d) * 0.45,
 		"rx": maxf(fp.x, w) * 0.80 + 1.2 * sc, "rz": maxf(fp.y, d) * 0.70 + (2.6 if state == "ruined" else 1.8) * sc,
 		"h": (1.25 if state == "ruined" else 0.60) * sc, "seed": KRand.mix32(seed + 11)}
-	_heap(B, heap, sm, bm, sc, wear, height, 34 if state == "ruined" else 18, code)
+	_heap(B, heap, sm, bm, sc, wear, over, 34 if state == "ruined" else 18, code)
 
 	# the fallen part, in the shards it broke into
 	var onto := func(p: Vector3) -> float:
-		return p.y - float(height.call(p)) + _heap_y(heap, p)
+		return maxf(float(ground_under.call(p)), _dome_y(heap, p))
 	var shards: Array = parts["fallen"]
 	for k in range(shards.size()):
 		var group: Array = shards[k]
@@ -588,6 +655,7 @@ static func _place_member(
 			laid.append(KSolids.moved(s, t))
 		KSolids.keep_joints(laid)
 		KSolids.settle(laid, onto, wear, sc, 0.22 * sc, true)
+		KSolids.land(laid, heap["core"], ground_under, wear, sc)
 		_emit_all(B, laid, wear, sc, height, code)
 
 
@@ -655,18 +723,27 @@ static func _break(solids: Array, nbase: int, state: String, seed: int, sc: floa
 const HEAP_SIDES := 11
 
 
-## the rubble heap's surface over the ground at a point of the current frame, m (0 off it). A dome of HEAP_SIDES flat sides
-## (the shape of core/terrain's KRUBBLE heap, a talus mound): a shoulder at 0.6 of the footprint, 0.68 of the crest high
-static func _heap_y(heap: Dictionary, p: Vector3) -> float:
+## the height of the heap's dome as drawn (builder y) under a point, or -INF off it: HEAP_SIDES flat sides, a shoulder at 0.6
+## of the footprint (the shape of core/terrain's KRUBBLE heap, a talus mound). Over stepped ground its straight sides do not
+## follow the steps, so what rests on the heap takes the higher of this and what is under it
+static func _dome_y(heap: Dictionary, p: Vector3) -> float:
 	var local: Vector3 = (heap["frame"] as Transform3D).affine_inverse() * p
 	var u := (local.x - float(heap["ox"])) / float(heap["rx"])
 	var v := (local.z - float(heap["oz"])) / float(heap["rz"])
 	var step := TAU / float(HEAP_SIDES)
 	var a := fposmod(atan2(v, u), TAU)
-	var t := sqrt(u * u + v * v) * cos(a - (floorf(a / step) + 0.5) * step) / cos(step * 0.5)
+	var k := int(floorf(a / step)) % HEAP_SIDES
+	var j := (k + 1) % HEAP_SIDES
+	var t := sqrt(u * u + v * v) * cos(a - (float(k) + 0.5) * step) / cos(step * 0.5)
 	if t >= 1.0:
-		return 0.0
-	return float(heap["h"]) * (lerpf(1.0, 0.68, t / 0.6) if t < 0.6 else lerpf(0.68, 0.0, (t - 0.6) / 0.4))
+		return -INF
+	var along := clampf(0.5 + tan(a - (float(k) + 0.5) * step) / (2.0 * tan(step * 0.5)), 0.0, 1.0)
+	var knee: Array = heap["knee"]
+	var shoulder := lerpf((knee[k] as Vector3).y, (knee[j] as Vector3).y, along)
+	if t < 0.6:
+		return lerpf((heap["apex"] as Vector3).y, shoulder, t / 0.6)
+	var foot: Array = heap["foot"]
+	return lerpf(shoulder, lerpf((foot[k] as Vector3).y, (foot[j] as Vector3).y, along), (t - 0.6) / 0.4)
 
 
 ## a point of the heap at fraction q of its footprint, angle a, lift m over the ground
@@ -683,17 +760,27 @@ static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float
 	var seed := int(heap["seed"])
 	var segs := HEAP_SIDES * 2
 	var qs := [0.0, 0.3, 0.6, 0.8, 1.0]
+	var apex := _heap_at(heap, 0.0, 0.0, float(heap["h"]), height)
+	var foot: Array = []
+	var knee: Array = []
+	for k in range(HEAP_SIDES):
+		var a := TAU * float(k) / float(HEAP_SIDES)
+		foot.append(_heap_at(heap, 1.0, a, -0.02, height))
+		knee.append(_heap_at(heap, 0.6, a, 0.68 * float(heap["h"]), height))
+	heap["apex"] = apex
+	heap["foot"] = foot
+	heap["knee"] = knee
 	# the drawn bed: the dome's surface with lumps standing proud of it, never under it
 	var spot := func(ri: int, sj: int) -> Vector3:
 		var a := TAU * float(sj % segs) / float(segs)
 		var q: float = qs[ri]
 		var p := _heap_at(heap, q, a, 0.0, height)
-		var lift := _heap_y(heap, p)
 		if ri == qs.size() - 1:
-			lift = -0.12
-		elif ri > 0:
-			lift += KRand.unit(KRand.hash_ints(seed, [ri, sj % segs])) * 0.22 * float(heap["h"])
-		p.y += lift
+			p.y -= 0.12
+		else:
+			p.y = maxf(p.y, _dome_y(heap, p))
+			if ri > 0:
+				p.y += KRand.unit(KRand.hash_ints(seed, [ri, sj % segs])) * 0.22 * float(heap["h"])
 		return p
 	var tris: Array = []
 	var put := func(a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -712,23 +799,18 @@ static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float
 				put.call(a, b, c)
 			put.call(a, c, d)
 	# what the collider and the check see: the dome itself
-	var apex := _heap_at(heap, 0.0, 0.0, float(heap["h"]), height)
-	var foot: Array = []
-	var knee: Array = []
-	for k in range(HEAP_SIDES):
-		var a := TAU * float(k) / float(HEAP_SIDES)
-		foot.append(_heap_at(heap, 1.0, a, -0.02, height))
-		knee.append(_heap_at(heap, 0.6, a, 0.68 * float(heap["h"]), height))
 	var faces: Array = [KSolids.face(foot)]
 	for k in range(HEAP_SIDES):
 		var j := (k + 1) % HEAP_SIDES
 		faces.append(KSolids.face([foot[k], foot[j], knee[j], knee[k]]))
 		faces.append(KSolids.face([knee[k], knee[j], apex]))
 	var core := {"key": sm, "collide": true, "f": faces}
-	B.hull(sm, tris, PackedVector3Array(KSolids.points(core)), true, KSolids.sat(core))
+	heap["core"] = KSolids.sat(core)
+	B.hull(sm, tris, PackedVector3Array(KSolids.points(core)), true, heap["core"])
 
+	var bare := func(p: Vector3) -> float: return p.y - float(height.call(p))
 	var onto := func(p: Vector3) -> float:
-		return p.y - float(height.call(p)) + _heap_y(heap, p)
+		return maxf(float(bare.call(p)), _dome_y(heap, p))
 	for i in range(count):
 		var h := KRand.hash_ints(seed, [i + 91])
 		var r := func(k: int) -> float: return KRand.unit(KRand.mix32(h + k))
@@ -756,6 +838,7 @@ static func _heap(B: KBuild, heap: Dictionary, sm: String, bm: String, sc: float
 			turn = turn * Basis(Vector3.RIGHT, PI)
 		var lie: Array = [KSolids.moved(chunk, Transform3D(turn, p))]
 		KSolids.settle(lie, onto, wear * 0.5, sc, size.y * 0.35, true)
+		KSolids.land(lie, heap["core"], bare, wear * 0.5, sc)
 		KSolids.emit(B, lie[0], wear * 0.5, sc, height, code)
 
 
@@ -1039,13 +1122,6 @@ static func _build_anatomy(
 						at = Vector2(sgn * w * fx, tz)
 			if top >= h * 0.5:
 				B.box(sm, Vector3(at.x, top + 0.75 * sc, at.y), Vector3(0.52 * sc, 1.8 * sc, 0.52 * sc), 0.0, false)
-	if bool(dna["base_portal"]) and not fam in NO_PORTAL:
-		var all := _marks(B)
-		var front := -INF
-		for py: float in [0.9, 1.45, 2.2]:
-			front = maxf(front, _face_z(B, body0, all, 0.0, py * sc, 1.0))
-		if front > 0.0:   # a portal needs stone behind it
-			B.box(bm, Vector3(0.0, 1.45 * sc, front + 0.12 * sc), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
 
 
 ## where each material's triangle list ends now: the bounds of a surface search
@@ -1080,9 +1156,7 @@ static func _face_z(B: KBuild, from_mark: Dictionary, to_mark: Dictionary, x: fl
 
 
 static func _add_base(B: KBuild, dna: Dictionary, sm: String, bm: String, sc: float, foot: float, w: float, d: float) -> void:
-	var bs := str(dna["base_style"])
-	if bs == "saucer" and maxf(w, d) > minf(w, d) * 1.9:
-		bs = "plinth"   # a disc under a long thin kind would be mostly empty ground
+	var bs := str(_base_dims(dna, Vector2(w, d))["style"])
 	if bs == "saucer":
 		var r := sqrt(w * w + d * d) * 0.5
 		B.cone(bm, 0.0, 0.0, -foot, 0.55 * sc, r * 1.28, r * 1.06, 16, true, true, true)

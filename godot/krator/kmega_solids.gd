@@ -243,8 +243,8 @@ static func keep_joints(list: Array) -> void:
 ## solid, so a solid keeps its wear however it is moved afterwards
 static func worn(sol: Dictionary, wear: float, sc: float) -> Array:
 	var amp := wear * minf(0.36 * sc, thickness(sol) * 0.28)
-	if str(sol["key"]).begins_with("mega_slit"):
-		amp = 0.0
+	if str(sol["key"]).begins_with("mega_slit") or bool(sol.get("crisp", false)):
+		amp = 0.0   # glow slits, and footings: rubble has to rest on them as drawn
 	var mid := centre(points(sol))
 	var held: Dictionary = sol.get("held", {})
 	var sharp := {}
@@ -383,6 +383,25 @@ static func settle(list: Array, under: Callable, wear: float, sc: float, sink :=
 			var t := Transform3D(Basis.IDENTITY, Vector3(0.0, -(gap + sink), 0.0))
 			for i: int in group:
 				list[i] = moved(list[i], t)
+
+
+## after settle() over a surface that is not all solid (a heap's thin rim past a step): any group that touches the support
+## (a sat record) nowhere and still hangs over `under` is dropped on to it
+static func land(list: Array, support: Dictionary, under: Callable, wear: float, sc: float) -> void:
+	var recs: Array = [support]
+	for s: Dictionary in list:
+		recs.append(worn_sat(s, worn(s, wear, sc)))
+	for group: Array in clusters(recs):
+		if group.has(0):
+			continue
+		var gap := INF
+		for i: int in group:
+			for p: Vector3 in recs[i]["pts"]:
+				gap = minf(gap, p.y - float(under.call(p)))
+		if gap > 0.02:
+			var t := Transform3D(Basis.IDENTITY, Vector3(0.0, -gap, 0.0))
+			for i: int in group:
+				list[i - 1] = moved(list[i - 1], t)
 
 
 # ------------------------------------------------------------------------------------------------- wearing and drawing

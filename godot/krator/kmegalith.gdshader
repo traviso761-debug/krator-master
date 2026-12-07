@@ -30,6 +30,7 @@ uniform sampler2D fresh_tex : source_color, filter_linear_mipmap_anisotropic, re
 uniform vec3 fresh_tint = vec3(0.52, 0.49, 0.44);
 uniform float normal_k = 0.65;
 uniform float crack_k = 1.0;
+uniform float joint_k = 1.0;   // block joints: courses 1.25 m high, whatever the stone's size
 uniform vec3 oxide_col = vec3(0.10, 0.26, 0.20);
 uniform float oxide_amt = 0.0;
 
@@ -212,6 +213,20 @@ void fragment() {
 	}
 	float keep = 1.0 - 0.7 * fresh;   // a break is younger than the faces round it
 
+	float joint = 0.0;
+	if (joint_k > 0.0 && fresh < 0.5 && abs(normalize(v_wn).y) < 0.7) {
+		float course = floor(v_wp.y / 1.25);
+		float along = an.x > an.z ? v_wp.z : v_wp.x;
+		float bx = along / 2.8 + hash13(vec3(course, 3.0, 11.0));
+		float dy = abs(fract(v_wp.y / 1.25 + 0.5) - 0.5) * 1.25;
+		float dx = abs(fract(bx + 0.5) - 0.5) * 2.8;
+		float px = max(fwidth(v_wp.y), 0.001);
+		float half_w = max(0.028, px * 0.7);
+		joint = (1.0 - smoothstep(half_w * 0.5, half_w, min(dx, dy))) * min(1.0, 0.045 / half_w) * joint_k;
+		col *= 1.0 + (hash13(vec3(floor(bx), course, 7.0)) - 0.5) * 0.34 * joint_k;   // no two blocks alike
+		col *= 1.0 - 0.65 * joint;
+	}
+
 	// large patches: bleached here, dark there
 	col *= mix(1.0, 0.55 + 0.90 * n_big, wear * 0.85);
 
@@ -262,7 +277,7 @@ void fragment() {
 	col = mix(col, vec3(0.17, 0.13, 0.075), up * smoothstep(0.40, 0.72, n_mid) * 0.55 * wear);
 
 	float covered = clamp(moss + lichen + creep, 0.0, 1.0);
-	float m = metal_m * (1.0 - covered * 0.7) * (1.0 - crack);
+	float m = metal_m * (1.0 - covered * 0.7) * (1.0 - crack) * (1.0 - joint);
 	ALBEDO = mix(col, mcol, m);
 	METALLIC = mix(metal * (1.0 - covered), 0.78 - 0.35 * wear, m);
 	ROUGHNESS = mix(mix(rough, 0.95, max(covered, damp * 0.5)), 0.34 + 0.30 * wear, m);

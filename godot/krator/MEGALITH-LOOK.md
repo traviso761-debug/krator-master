@@ -2,7 +2,8 @@
 
 The generator is [kmegalith.gd](kmegalith.gd), with [kmegalith.gdshader](kmegalith.gdshader) (stone and inlay) and
 [kmegalith_slit.gdshader](kmegalith_slit.gdshader) (the glowing cleft). Its faults are fixed, it has new metals and two
-carved stones, the 21 kinds have bolder shapes, they weather and break, and their inlay varies (all below). The sheets are in
+carved stones, the 21 kinds have bolder shapes, they weather and break, their inlay varies, and their footings
+step down slopes (all below). The sheets are in
 [look/sheets](look/sheets); say "more like #12, less like #31".
 
 ## Parameters
@@ -28,9 +29,9 @@ carved stones, the 21 kinds have bolder shapes, they weather and break, and thei
 then multiplied by the kind's own proportions (`SHAPE` in the generator: height 0.62 to 1.45, width 0.8 to 2.2, depth
 0.7 to 1.9); taper, asymmetry, lean (twins and circles), pipe count, body stone (glyph about 3 in 10, relief about 2 in
 10; else dark, pale or cast, dark twice as likely), metal (bronze, iron, gold; half the bronze rolls are copper; the
-glyph and relief stones never take gold), base (saucer, flared roots, stepped, twin feet, plinth), and five switches:
-comb teeth, flange ring, gold inlay plate, crown spurs, base portal. Flange and spurs now go only on the kinds whose
-outline can carry them, and a few kinds refuse the plate or the portal. A saucer base under a long thin footprint is
+glyph and relief stones never take gold), base (saucer, flared roots, stepped, twin feet, plinth), and four switches:
+comb teeth, flange ring, gold inlay plate, crown spurs. Flange and spurs now go only on the kinds whose outline can
+carry them, and a few kinds refuse the plate. A saucer base under a long thin footprint is
 drawn as a plinth. Cell captions list the seed's switches, whether or not the kind takes them.
 
 ## What the numbers are
@@ -38,9 +39,9 @@ drawn as a plinth. Cell captions list the seed's switches, whether or not the ki
 | cells | sheet | what |
 |---|---|---|
 | 1-63 | `1`, `2`, `3` | 21 kinds x seeds 11, 204, 3779, in the order below |
-| 64-68 | `4` | scale 0.35, 0.7, 1, 1.5, 2.2, one camera |
+| 64-68 | `4` | scale 0.35, 0.7, 1, 1.5, 2.2, one camera ([before footings](look/sheets/4-size-state-before.jpg)) |
 | 69-76 | `4` | intact, semi, ruined, buried: spomenik_fin (69-72), cast_pillar (73-76) |
-| 77-84 | `5` | solo, twins, triplets, circle: flat (77-80), on a slope (81-84) |
+| 77-84 | `5` | solo, twins, triplets, circle: flat (77-80), on a slope (81-84) ([before](look/sheets/5-formation-before.jpg)) |
 | 85-88 | `6` | surface close-ups |
 | 89-108 | `7` | night: inert, cyan, amber, ruined material, lunar, for flared_beacon, stacked_core, wafer_caged, kerf_grid |
 | 109-115 | `8` | night: lunar phase 0.1, 0.5, 1.0 (109-111), the shipped flicker at 12 s steps (112-115) |
@@ -55,6 +56,7 @@ drawn as a plinth. Cell captions list the seed's switches, whether or not the ki
 | 215-222 | `16-inlay` | the eight inlay patterns |
 | 223-228 | `16-inlay` | registers, panels, small, large, copper, pewter |
 | 229-236 | `17-inlay-night` | the eight patterns lit |
+| 237-244 | `18-foot` | close to on flat ground (237-240), footings on a slope (241-244) ([before](look/sheets/18-foot-before.jpg)) |
 
 [12-outlines-before](look/sheets/12-outlines-before.jpg) is the same 21 cells with the old shapes.
 
@@ -66,6 +68,19 @@ reliquary_lantern 55, labyrinth_cubes 58, kerf_grid 61.
 **How the sheet differs from the game.** The ground, light and sky are the harness's own, with no bloom. The red figure
 is 1.8 m. Only the generator's materials are loaded, so the buried state's spoil mound and props (#72, #76) wear
 megalith material instead of the Hill Talei drystone and timber. On 89-108 the pulsing is switched off so the glow shows.
+
+## Footings and scale (2026-12-07)
+
+**Footings.** On a slope the base now stands on courses that step down and out until they meet the ground, in place of
+one tall block ([sheet](look/sheets/18-foot.jpg)). Flat ground gets none. A course is 0.9 m high and 0.8 m deep
+whatever the stone's size. Footings keep sharp edges (their surface still weathers), because the rubble of a ruin rests
+on them: rubble takes whichever is higher under it, the course or the heap as drawn.
+
+**Scale.** The dark, pale, cast and inlaid stone is now laid in courses of blocks (1.25 m by 2.8 m) that do not grow
+with scale. The carved, relief and metal surfaces have none.
+
+**No openings.** Megaliths have no interiors, so they have no doors, windows or stairs to them. The old scaled base
+portal is gone too.
 
 ## Inlay (2026-12-07)
 
@@ -172,13 +187,15 @@ excluded from generation, since nothing fails.
   and relief stones (#128-139) stand apart.
 - **New surfaces.** The black bronze's channels barely read; the electrum is a bit mottled. The glyph carving is crisp
   close to (#131) but pale and busy at a distance, and smears slightly on round shafts.
-- **Ground.** Nothing floats. On a slope the footing becomes a tall block the full drop high (#81-83).
-- **Scale.** Scale only magnifies: no steps, openings or detail that make a 30 m stone read bigger than a 5 m one.
+- **Footings.** Moss on the treads makes a tall footing read striped (#243).
+- **Scale.** The footing courses and block joints are the only things that stay one size; the joints are faint at a
+  distance.
 - **Night.** The stones go nearly black and only the cleft and the inlay's channels show. Lunar at 0.1 is close to off (#109).
 
-## Directions left
+## Open
 
-- **Footing and scale:** footings that step down a slope; detail that makes the big ones read big.
+- **Big flat square and pyramidal kinds.** The owner is not sure about them (2026-12-07; on the foot sheet,
+  `kerf_grid` and `gouged_chevron`). Nothing has been changed.
 
 ## Metals (replaced 2026-12-07)
 

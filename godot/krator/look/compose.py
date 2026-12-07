@@ -27,6 +27,7 @@ PLAN = [
     ('15-wear', 'Weathering, close to: wear 0, 0.55 (intact default), 1', 'wear', 0, 99, 6),
     ('16-inlay', 'Inlay: eight patterns, then layouts, sizes and metals', 'inlay', 0, 99, 7),
     ('17-inlay-night', 'Inlay by night: the eight patterns lit', 'inlaynight', 0, 99, 4),
+    ('18-foot', 'The foot: close to, and footings on a slope', 'foot', 0, 99, 4),
 ]
 
 
@@ -40,7 +41,7 @@ def font(size):
 def describe(c):
     d, r = c['dna'], c['rec']
     extra = [k for k, on in (('comb', d['comb_teeth']), ('flange', d['flange_rings']), ('gold', d['gold_inlays']),
-                             ('spurs', d['crown_spurs']), ('portal', d['base_portal'])) if on]
+                             ('spurs', d['crown_spurs'])) if on]
     a = 'seed %d  %.1f m tall  %s/%s' % (r['design_seed'], c['height_m'], d['body_style'], d['metal_style'][5:])
     b = 'base %s  %s' % (d['base_style'], ' '.join(extra) or 'plain')
     return a, b

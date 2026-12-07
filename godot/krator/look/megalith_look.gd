@@ -18,6 +18,7 @@ var sky_mat: ProceduralSkyMaterial
 var base_mats := {}
 var cells: Array = []
 var night_now := false
+var foot_at := Vector3.INF   # where the figure stands in a close view of the foot
 
 
 func _flat(_x: float, _z: float) -> float:
@@ -127,6 +128,12 @@ func _plan() -> void:
 		var lit := face.duplicate()
 		lit.merge({"inlay": name, "glow": "cyan"}, true)
 		_cell("inlaynight", "lit %s" % name, lit, {"near": true, "night": true, "full": true, "phase": 1.0})
+	# O: the foot, close to: on flat ground, then footings stepping down a slope (front downhill)
+	for spec: Array in [["kerf_grid", 204, 1.0], ["cast_pillar", 3779, 1.0], ["gouged_chevron", 204, 1.0], ["kerf_grid", 204, 2.2]]:
+		_cell("foot", "%s x%.1f" % [spec[0], spec[2]], {"sil": spec[0], "design_seed": spec[1], "scale": spec[2]}, {"foot_m": 40.0 if spec[2] < 2.0 else 62.0})
+	for spec: Array in [["kerf_grid", 204, 1.0], ["cast_pillar", 3779, 1.4], ["gouged_chevron", 204, 1.0], ["labyrinth_cubes", 11, 1.0]]:
+		_cell("foot", "%s on slope" % spec[0], {"sil": spec[0], "design_seed": spec[1], "scale": spec[2],
+			"yaw": -PI * 0.5}, {"slope": true, "foot_m": 44.0, "az": -62.0})
 
 
 func _initialize() -> void:
@@ -160,6 +167,10 @@ func _run() -> void:
 			var switched := night_now != bool(c.get("night", false))
 			_set_night(bool(c.get("night", false)))
 			holder.add_child(_ground_mesh(ground, box))
+			foot_at = Vector3.INF
+			if c.has("foot_m"):
+				var off := float(c["rec"].get("scale", 1.0)) * 5.5 + 2.0
+				foot_at = Basis(Vector3.UP, float(c["rec"].get("yaw", 0.0))) * Vector3(2.4, 0.0, off + (3.0 if bool(c.get("slope", false)) else 0.0))
 			holder.add_child(_figure(ground, box))
 			_aim(c, box)
 			var wait_s := float(c.get("wait_s", 0.0))
@@ -304,6 +315,9 @@ func _figure(ground: Callable, box: AABB) -> Node3D:
 		n.add_child(mi)
 	var x := box.position.x - 0.6
 	var z := box.end.z + 0.6
+	if foot_at != Vector3.INF:
+		x = foot_at.x
+		z = foot_at.z
 	n.position = Vector3(x, float(ground.call(x, z)), z)
 	return n
 
@@ -325,7 +339,7 @@ func _aim(c: Dictionary, box: AABB) -> void:
 	var outline := str(c.get("frame", "")) == "outline"
 	if outline:
 		b = AABB(Vector3(-15.0, -0.5, -3.0), Vector3(30.0, 36.0, 6.0))
-	var az := deg_to_rad(0.0 if outline else 28.0)
+	var az := deg_to_rad(float(c.get("az", 0.0 if outline else 28.0)))
 	var el := deg_to_rad(42.0 if str(c["rec"].get("formation", "")) == "circle" else (24.0 if bool(c.get("slope", false)) else 9.0))
 	var dir := Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el))
 	var centre := b.get_center()
@@ -343,4 +357,7 @@ func _aim(c: Dictionary, box: AABB) -> void:
 	if bool(c.get("near", false)):
 		centre = Vector3(0.0, 4.2, 0.0)
 		dist = 17.0
+	if c.has("foot_m"):
+		dist = float(c["foot_m"])
+		centre = Vector3(0.0, dist * 0.14 - (2.5 if bool(c.get("slope", false)) else 0.0), 0.0)
 	cam.global_transform = Transform3D(basis, centre + dir * dist)
