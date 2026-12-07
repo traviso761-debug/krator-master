@@ -452,14 +452,21 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"show_headgear": true,
 		"idle_clip": "idle_9",
 		"skin": "#b87d56",
-		"hair": "hair_f4_01_voluminous_dark_waves",
+		# Kira's face (the twins are one face), her own look (the owner, 2026-12-06): Kira the Sun-Dyad keeps her veil, gold
+		# panoply and black waves under the veil; Kiri the Moon-Dyad goes bareheaded (the crescent helm hides the hair) in
+		# the Yonni crescent-moon warden's pieces (starry mantle, scale cuirass, cobalt vambraces, slate cuisses, greaves),
+		# with the people's own twin shoulder braids in their palest flaxen (the nearest to silver the Yonni range has)
+		"hair": "hair_f1_03_twin_shoulder_braids",
 		"beard": "",
-		"hair_color": "#1a1514",
+		"hair_color": "#e2cca0",
 		"eye_color": "#3d281c",
 		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
 		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
+		"outfit": {"head": "-", "back": "yon_f_starry_moon_mantle", "torso": "yon_f_crescent_scale_cuirass",
+			"gloves": "yon_f_crescent_cobalt_vambraces", "legs": "yon_f_crescent_slate_cuisses", "feet": "yon_f_crescent_viaduct_greaves"},
 		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
 		"seed": 1110,
+		"rev": 1,                              # (her own look: replaces a saved copy of the old twin once, load_store)
 	},
 	{
 		"id": "pc_rigo",
@@ -1285,6 +1292,9 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 		por_out["light"] = _clean_hex(por_in["light"], "#b3d6ff")
 	if not por_out.is_empty():
 		out_dict["portrait"] = por_out
+	# a built-in preset's revision (load_store: a higher one replaces a saved copy once)
+	if int(raw.get("rev", 0)) > 0:
+		out_dict["rev"] = int(raw["rev"])
 	# a game's character (krator/korigins.gd): the origin it started from, and the origin's stats, which replace the
 	# build's own in build_combat_spec_from_preset (0-100 each). A preset without them is as it was
 	if str(raw.get("origin", "")).strip_edges() != "":
@@ -1330,13 +1340,22 @@ static func load_store() -> Dictionary:
 				deleted_set[String(did)] = true
 			var clean_list: Array[Dictionary] = []
 			var seen_ids := {}
+			# a Recruitable PC whose built-in look was revised ("rev" above the stored copy's) replaces the stored copy once
+			# (2026-12-06: Kiri's own hair and outfit; a saved copy of the old twin would have hidden them)
+			var pc_by_id := {}
+			for pc_r in make_recruitable_pc_presets():
+				pc_by_id[String(pc_r["id"])] = pc_r
+			var added_any := false
 			for item in raw_list:
 				if item is Dictionary:
 					var cp := sanitize_preset(item)
+					var spec_v: Variant = pc_by_id.get(String(cp["id"]))
+					if spec_v is Dictionary and int((spec_v as Dictionary).get("rev", 0)) > int(cp.get("rev", 0)):
+						cp = (spec_v as Dictionary).duplicate(true)
+						added_any = true
 					seen_ids[String(cp["id"])] = true
 					clean_list.append(cp)
 			# Auto-merge any newly added Recruitable PC presets so existing stores receive them automatically!
-			var added_any := false
 			for pc_p in make_recruitable_pc_presets():
 				var pc_id := String(pc_p["id"])
 				if not seen_ids.has(pc_id) and not deleted_set.has(pc_id):
