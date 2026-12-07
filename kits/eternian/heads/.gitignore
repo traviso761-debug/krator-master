@@ -14,3 +14,4 @@ cast/*
 # make_statue.py: the statues are rebuilt in a few minutes; one GLB is kept to look at
 statues/*
 !statues/m70-offer-slabs.glb
+!statues/m70-offer-deco.glb

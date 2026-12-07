@@ -267,3 +267,32 @@ Rebuild (PowerShell):
 ```powershell
 & $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/render_statues.py -- kits/eternian/heads/statues kits/eternian/heads/sheets/statues.png
 ```
+
+### The Deco robe (`--style deco`, the owner's pick over the blocks, 2026-12-07)
+
+The grid read as toy bricks. The `deco` robe is cut as a carver would, in a few large planes with fixed directions:
+
+- **The column** is made of 24-sided rings at the hem, knee, hip, waist, chest and shoulder. Each side's plane passes
+  through the farthest point of the body near that level, plus a stand-off. The rings are lofted straight, so each
+  band is one pane.
+- **The skirt** grows from the hip's ring to cover the legs and flares toward the hem. Pleats fan out from the hip:
+  alternate corners are pushed out, 7 cm at the hem, deeper in front.
+- **The shoulders** have a mantle: the shoulder ring is drawn in toward the neck in a second plane. A low ring collar
+  sits round the neck.
+- **The sleeves** are an eight-sided prism per arm bone, sized by the arm's farthest point from the bone. The cuff
+  flares 1.25 times and stops short of the wrist, so the hand comes out.
+- **Hidden body faces** are cut by a strict test: a point is inside when it lies behind every face of one piece. A
+  nearest-face test cut holes in a face beside a sleeve's edge.
+
+Each statue is about 2800 triangles (the robe 540, the body 2200), against 5800 to 6900 for the grid robes. The sheet
+is `sheets/statues-deco.jpg`; `statues/m70-offer-deco.glb` is kept. Open items:
+
+- The fingers are still splayed.
+- The pleats are faint under a front light.
+- The upper sleeves stand off the shoulders as separate boxes. A sloped cap joining them to the mantle would read
+  better.
+- The two grid styles stay in the script (`blocks`, `slabs`) for comparison.
+
+```powershell
+& $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/make_statue.py -- kits/eternian/heads/statues --style deco
+```

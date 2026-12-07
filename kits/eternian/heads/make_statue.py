@@ -3,7 +3,7 @@
 # the sleeves), with a skirt fused from the hips to a flared hem, sampled on a grid and written as its boundary faces,
 # coplanar faces merged. The head, neck and hands stay the body's own (decimated, the planar pass); everything the robe
 # hides is cut away. A stepped plinth under it. Written in metres, feet on the plinth's top at z = plinth height.
-#   blender -b --factory-startup --python kits/eternian/heads/make_statue.py -- <out dir> [--only m45-stand,...]
+#   blender -b --factory-startup --python kits/eternian/heads/make_statue.py -- <out dir> [--only m45-stand,...] [--style deco]
 # Each statue: <key>-<pose>-<style>.json ({pos, parts: {body, robe, plinth}: triangle counts}) and .glb.
 import bpy, bmesh, addon_utils, os, sys, json, math
 from mathutils import Vector, Matrix
@@ -18,6 +18,7 @@ _src = open(os.path.join(HERE, 'make_head.py'), encoding='utf-8').read()     # t
 exec(_src[_src.index('def _sym'):_src.index('def close_mouth')])
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT = args[0]; os.makedirs(OUT, exist_ok=True)
+ONLY_STYLE = args[args.index('--style') + 1] if '--style' in args else None
 ONLY = set(args[args.index('--only') + 1].split(',')) if '--only' in args else None
 TD = LocationService.get_mpfb_data('targets')
 LID = 0.55
@@ -29,6 +30,15 @@ BODY_TRIS = 4200                      # the visible body (head, neck, hands) aft
 PLANAR = math.radians(25)
 STATUES = [('m45', 'stand', 'blocks'), ('w30', 'fold', 'blocks'), ('m70', 'offer', 'slabs'),
            ('w45', 'fold', 'slabs'), ('m25', 'stand', 'slabs'), ('w65', 'offer', 'blocks')]
+# 'deco': the robe as a few large panes, not a grid: a column of K-sided rings fitted round the body at the hem, knee,
+# hip, waist, chest and shoulder (each side's plane set by the farthest point of the body near that level), lofted
+# straight; pleats fan out from the hip (alternate corners pushed out, deeper toward the hem); a stepped collar; each
+# arm a prism of KS sides, the cuff flared. The planes keep fixed directions, as a carver's would.
+DECO = [(k, kind, 'deco') for k, kind, _ in STATUES]
+STATUES += DECO
+K, KS = 24, 8
+PLEAT = 0.07                          # the pleats' depth at the hem
+CUFF = 1.25                           # the sleeve's flare at the cuff
 HAND = ('wrist', 'finger', 'metacarpal')
 ARM = ('upperarm', 'lowerarm')
 
@@ -87,6 +97,10 @@ def body(key, kind):
     neck = (W @ rig.data.bones['neck01'].head_local).z
     hip = (W @ rig.data.bones['upperleg01.L'].head_local).z
     names = [g.name for g in base.vertex_groups]
+    global JOINTS                                          # the posed joints (world), for the Deco sleeves
+    JOINTS = {n + '.' + s: W @ rig.pose.bones[n + '.' + s].head for n in ('upperarm01', 'lowerarm01', 'wrist') for s in 'LR'}
+    JOINTS['neck'] = W @ rig.pose.bones['neck01'].head; JOINTS['F'] = F
+    JOINTS['shoulder'] = max((W @ rig.pose.bones['shoulder01.L'].head).z, (W @ rig.pose.bones['upperarm01.L'].head).z)
     me = evaluated(base, keep=True); me.transform(base.matrix_world)
     for o in (base, rig): bpy.data.objects.remove(o)
     return me, names, F, neck, hip
@@ -183,17 +197,133 @@ def cells_mesh(occ, cell, name):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     return me
 
+def arm_of(bm, names):
+    """per vertex: (segment, side) of the arm bone that holds it most ('upper' | 'lower', 'L' | 'R'), or None"""
+    dl = bm.verts.layers.deform.active; out = []
+    for v in bm.verts:
+        best, bw = None, 0.3
+        for gi, wt in v[dl].items():
+            n = names[gi]
+            if n.startswith(ARM) and wt > bw: best, bw = ('upper' if n.startswith('upper') else 'lower', n[-1]), wt
+        out.append(best)
+    return out
+
+def support_ring(pts, dirs, pad):
+    """the polygon cut by one plane per direction, each through the farthest point plus pad: corners, in order"""
+    r = [max(p[0] * c + p[1] * s for p in pts) + pad for c, s in dirs]
+    out = []
+    for k in range(len(dirs)):
+        (c0, s0), (c1, s1) = dirs[k], dirs[(k + 1) % len(dirs)]
+        det = c0 * s1 - s0 * c1
+        out.append(((r[k] * s1 - r[(k + 1) % len(dirs)] * s0) / det, (c0 * r[(k + 1) % len(dirs)] - c1 * r[k]) / det))
+    return out
+
+def loft(bm, rings, cap0=True, cap1=True):
+    """rings: lists of 3D corners, the same count each; quads between them, a face across each end"""
+    V = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rings[0])
+    for a, b in zip(V, V[1:]):
+        for k in range(n):
+            q = [a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]]
+            if len({v.co.to_tuple(5) for v in q}) == 4: bm.faces.new(q)
+    if cap0: bm.faces.new(list(reversed(V[0])))
+    if cap1: bm.faces.new(V[-1])
+
+def deco_robe(out, bm, reg, arm, hip):
+    """the Deco robe as a bmesh: the column, the collar and the sleeves"""
+    J = JOINTS; F = J['F']; sh = J['shoulder']; nk = J['neck'].z
+    dirs = [(math.cos(2 * math.pi * (k + .5) / K), math.sin(2 * math.pi * (k + .5) / K)) for k in range(K)]
+    body = [(v.co.x, v.co.y, v.co.z) for i, v in enumerate(bm.verts) if reg[i] == 'body']
+    body += [(-x, y, z) for x, y, z in body]                                 # mirrored: the planes pair up
+    def near(z0, z1): return [(x, y) for x, y, z in body if z0 <= z <= z1]
+    waist, chest = hip + .3 * (sh - hip), hip + .68 * (sh - hip)
+    levels = [hip, waist, chest, sh]
+    rings = []
+    for i, z in enumerate(levels):
+        lo = (levels[i - 1] + z) / 2 if i else z - .08
+        hi = (levels[i + 1] + z) / 2 if i + 1 < len(levels) else z
+        rings.append((z, support_ring(near(lo, hi), dirs, T_BODY)))
+    # the skirt: the hip's ring, grown to cover the legs at the knee and the hem, flared, pleated
+    knee = hip * .5
+    legs = near(0, hip)
+    def skirt(z, grow, pleat):
+        rh = support_ring(rings[0][1] + legs if z < hip else rings[0][1], dirs, grow)
+        cx = 0.0; cy = sum(p[1] for p in rh) / len(rh)
+        out = []
+        for k, (x, y) in enumerate(rh):
+            dx, dy = x - cx, y - cy; L = math.hypot(dx, dy) or 1
+            front = .55 + .45 * max(0.0, (dy * F) / L)                       # deeper in front
+            e = pleat * front if k % 2 else 0.0
+            out.append((x + dx / L * e, y + dy / L * e))
+        return out
+    rings = [(0.0, skirt(0, FLARE, PLEAT)), (knee, skirt(knee, FLARE * .45, PLEAT * .55))] + rings
+    # the collar: a ledge at the shoulder, a short stepped band round the neck
+    neckp = near(nk + .01, nk + .07)
+    col = support_ring(neckp, dirs, .012)
+    R = [[(x, y, z) for x, y in ring] for z, ring in rings]
+    # the mantle: the shoulder ring drawn in toward the collar, so the shoulders slope in two planes
+    top = rings[-1][1]; mant = [(x * .62 + cx * .38, y * .62 + cy * .38) for x, y in top for cx, cy in [(0.0, sum(q[1] for q in top) / len(top))]]
+    R += [[(x, y, sh + .045) for x, y in mant], [(x, y, sh + .045) for x, y in col], [(x, y, nk + .02) for x, y in col]]
+    loft(out, R)
+    # the sleeves: a prism per arm bone, sized by the arm's farthest point from the bone's line
+    for s in 'LR':
+        segs = [('upper', J['upperarm01.' + s], J['lowerarm01.' + s]), ('lower', J['lowerarm01.' + s], J['wrist.' + s])]
+        for seg, a, b in segs:
+            d = (b - a); Lg = d.length; d.normalize()
+            u = d.cross(Vector((0, 0, 1))); u = u.normalized() if u.length > .2 else d.cross(Vector((1, 0, 0))).normalized()
+            w = d.cross(u)
+            pts = []
+            for i, v in enumerate(bm.verts):
+                if arm[i] == (seg, s):
+                    t = (v.co - a).dot(d)
+                    if (.2 * Lg if seg == 'upper' else -.03) <= t <= Lg + .03: q = v.co - a; pts.append((q.dot(u), q.dot(w)))
+            if not pts: continue
+            sd = [(math.cos(2 * math.pi * (k + .5) / KS), math.sin(2 * math.pi * (k + .5) / KS)) for k in range(KS)]
+            ring = support_ring(pts, sd, T_ARM * .45)
+            r0 = max(math.hypot(*p) for p in ring)
+            a2 = a - d * (r0 * .5 if seg == 'lower' else 0); b2 = b + d * (r0 * .5 if seg == 'upper' else -.035)
+            fl = 1.0 if seg == 'upper' else CUFF
+            loft(out, [[a2 + u * x + w * y for x, y in ring], [b2 + (u * x + w * y) * fl for x, y in ring]])
+    out.normal_update()
+
 def statue(key, kind, style):
     clear()
-    cell = STYLES[style]
     me, names, F, neck, hip = body(key, kind)
     bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
     reg = regions(bm, names)
-    occ = robe(bm, reg, neck, hip, cell)
-    # cut the body to what the robe leaves showing: a face goes when all its corners are inside occupied cells
-    sx, sz = cell
-    cellof = lambda co: (math.floor(co.x / sx), math.floor(co.y / sx), math.floor(co.z / sz))
-    gone = [f for f in bm.faces if all(cellof(v.co) in occ for v in f.verts)]
+    if style == 'deco':
+        rb = bmesh.new(); deco_robe(rb, bm, reg, arm_of(bm, names), hip)
+        # each closed piece separately: a point is inside when inside one of them (nearest face's normal faces away)
+        pieces = []; rb.verts.index_update(); rb.normal_update()
+        for f in rb.faces: f.tag = False
+        for f in rb.faces:
+            if f.tag: continue
+            stack, part = [f], []
+            f.tag = True
+            while stack:
+                g = stack.pop(); part.append(g)
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if not h.tag: h.tag = True; stack.append(h)
+            c = sum((v.co for g in part for v in g.verts), Vector()) / sum(len(g.verts) for g in part)
+            planes = []
+            for g in part:
+                gc = g.calc_center_median(); n = g.normal.copy()
+                if (gc - c).dot(n) < 0: n = -n                     # outward, whatever the loft's winding
+                planes.append((gc, n))
+            pieces.append(planes)
+        def inside(co):                                            # behind every face of one piece: strict, so a
+            return any(all((co - gc).dot(n) < 0 for gc, n in P) for P in pieces)   # pleat's hollow keeps the body
+        gone = [f for f in bm.faces if all(inside(v.co) for v in f.verts)]
+        robe_me = bpy.data.meshes.new('robe'); bmesh.ops.triangulate(rb, faces=rb.faces); rb.to_mesh(robe_me); rb.free()
+    else:
+        cell = STYLES[style]
+        occ = robe(bm, reg, neck, hip, cell)
+        # cut the body to what the robe leaves showing: a face goes when all its corners are inside occupied cells
+        sx, sz = cell
+        cellof = lambda co: (math.floor(co.x / sx), math.floor(co.y / sx), math.floor(co.z / sz))
+        gone = [f for f in bm.faces if all(cellof(v.co) in occ for v in f.verts)]
+        robe_me = cells_mesh(occ, cell, 'robe')
     bmesh.ops.delete(bm, geom=gone, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bme = bpy.data.meshes.new('body'); bm.to_mesh(bme); bm.free()
@@ -206,7 +336,7 @@ def statue(key, kind, style):
     m = bo.modifiers.new('p', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = PLANAR
     bpy.ops.object.modifier_apply(modifier='p')
     m = bo.modifiers.new('t', 'TRIANGULATE'); bpy.ops.object.modifier_apply(modifier='t')
-    ro = bpy.data.objects.new('robe', cells_mesh(occ, cell, 'robe')); bpy.context.collection.objects.link(ro)
+    ro = bpy.data.objects.new('robe', robe_me); bpy.context.collection.objects.link(ro)
     # the plinth: two steps round the robe's footprint
     xs = [v.co.x for v in ro.data.vertices]; ys = [v.co.y for v in ro.data.vertices]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -231,7 +361,7 @@ def statue(key, kind, style):
         parts[o.name] = n
     name = '%s-%s-%s' % (key, kind, style)
     json.dump({'pos': pos, 'parts': parts, 'note': CAST[key]['note'], 'pose': kind, 'style': style,
-               'cell': cell, 'units': 'metres, z up, face -y, plinth top z 0'},
+               'cell': STYLES.get(style), 'units': 'metres, z up, face -y, plinth top z 0'},
               open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8'))
     for o in bpy.data.objects: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + '.glb'), use_selection=True, export_apply=True)
@@ -239,4 +369,5 @@ def statue(key, kind, style):
 
 for key, kind, style in STATUES:
     if ONLY and '%s-%s' % (key, kind) not in ONLY and key not in ONLY: continue
+    if ONLY_STYLE and style != ONLY_STYLE: continue
     statue(key, kind, style)
