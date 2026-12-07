@@ -1645,12 +1645,12 @@
    "sha256": "5214f34f6cbec6ef4e06e74947c1cc6d8433b8beeeded2fe25684552d769958b"
   },
   "kits/eternian/dist/eternian-modular.html": {
-   "bytes": 1961564,
-   "sha256": "7f361dead03959d6e7de7392d2495320c99d6e9893bd2f829263d179df7a9325"
+   "bytes": 2804462,
+   "sha256": "6dcd6640732d412e10fdad0c09cc029bcd6bb55613ac8561ce55e9678d8d16b2"
   },
   "kits/eternian/dist/eternian.html": {
-   "bytes": 1774130,
-   "sha256": "fcf2130ff4f0362d86bebbf038afacd62b3ff19fcdc4dface1edea8a79f10706"
+   "bytes": 2620986,
+   "sha256": "d7d559af05edf866abd05f7e51f2ab6a096c9d3f6a266ce0807cd36ac9abe209"
   },
   "kits/extraplanar/dist/extraplanar.html": {
    "bytes": 959638,
@@ -2405,8 +2405,8 @@
    "sha256": "204d75b80eba048a1f6a81fb8f13ae61a31eedcd84f574e7c3168524c2c1539c"
   },
   "settlements/xanadu/dist/erewhon.html": {
-   "bytes": 11271199,
-   "sha256": "194ede6a590bcc5837c0d5bda2db465efa21783ca923a9088360fd81e10768d1"
+   "bytes": 12123043,
+   "sha256": "f77b08d90968e9a657b8ced637ab26a490cdf5b8340bf10e9ea41dc838334809"
   },
   "settlements/xanadu/dist/xanadu-modular.html": {
    "bytes": 16302945,
@@ -2417,8 +2417,8 @@
    "sha256": "52567755b26ba373caa0a06885cff1dc15a02b187f49b77b80e9b018c4356e38"
   },
   "settlements/xanadu/dist/xanadu.html": {
-   "bytes": 10874374,
-   "sha256": "5fe44068e286a86dffceeaccafd5ed7aad60882cc653b99f3dcfd9e9d9bc80ac"
+   "bytes": 11726218,
+   "sha256": "62efd93dbf0f04f5642095741e3ae7cd5fd104d93f8185d78ae222c149ddadd9"
   },
   "settlements/ys/dist/kit.html": {
    "bytes": 1753167,
