@@ -90,7 +90,7 @@ Open items are `- [ ]` lines; build.py prints them.
       to their sources: the committed pages were behind core/water, core/tags' vocabulary, the matlib pack and `99-start.js`
       (build-manifest diffs), and still carried the texture pack inline (6.2 MB; now 1.9 MB beside `xanadu.tex.xanadu.js`).
       `verify.py dist/xanadu.html --assert` passes; Erewhon loads clean (smoke only: its `--assert` was not rerun).
-- [ ] (2026-12-07) The shrines are not in the sealed kit (they live in this world's `src/`, which `kits/xanadu/kit_bundle.py` does not read) and no world places them yet; Erewhon carries
+- [ ] (2026-12-07) The shrines are on the kit sheet and Erewhon only (`build.py` `SHRINE_TARGETS`: not the other targets nor a `--kit` world, which take this `src/` whole; 77a's 823 KB put five of them over the page cap), and not in the sealed kit (`kits/xanadu/kit_bundle.py` does not read this `src/`) and no world places them yet; Erewhon carries
       their data unused.
 
 - [x] (2026-10-15) Xanadu on core/host (ROADMAP.md section 10, step 5; core/host/README.md): the camera, the controls, the walk (F),
