@@ -332,6 +332,12 @@
       range('front_e', 11.5, 20.5, 11, 7, SERAI_HS, [['store'], ['bedroom']]),
       range('front_w', -11.5, 20.5, 11, 7, SERAI_HS, [['store'], ['bedroom']])],
     note: 'five ranges round the court: the common room, its kitchen and the stores below, the travellers\' rooms above; the gate block and the corner towers solid' });
+  /* the caravan stable (88m-xa-beast-stable.js, 2026-12-05): one tall room inside its upright walls (the builder draws them
+     hollow: 15.2 x 17.4 m outside, 0.6 m thick), the 3.4 m gates at both ends of the aisle; its stalls are the catalog's
+     xanadu_trade_glyptodont_stall */
+  add({ key: 'xa_beast_stable', name: 'Caravan stable', wealth: MID, types: ['farm', 'industry'], lot: [20, 23],
+    rooms: [{ id: 'stable', kind: 'stable', poly: rect(14, 16.2), y: 0.07, h: 4.6,
+      doors: [{ at: [0, 8.1], w: 3.4, swing: 'none' }, { at: [0, -8.1], w: 3.4, swing: 'none' }] }] });
 
   /* ================================================================ the Palopó repaints (88-xa-dress.js): the base's rooms */
   ['xa_poor_a', 'xa_poor_b', 'xa_poor_c', 'xa_mid_a', 'xa_mid_b', 'xa_mid_c', 'xa_rich_a', 'xa_rich_b', 'xa_rich_c', 'xa_shops', 'xa_bath', 'xa_temple',

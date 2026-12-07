@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 0,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "vlahos"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.calligonum",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "card.calligonum.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a24f99-8681-75d4-abc9-e1931b7eab50), 2026-12-07, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine sprigs of Calligonum comosum, the leafless desert shrub of the dunes, seen front-on: each a short woody grey-brown twig (#6e5c48) branching into a loose broom of thin jointed green switches (#7a8a48), segmented at their nodes, bending outward; six bare, three carrying small round fruits covered in soft brick-red bristles (#a04428, never pink). Full colour: not tinted. No text, no border, no watermark.",
+  "prompt_sent": "Nine separate cut-outs in a clean 3x3 grid with clear margins, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine sprigs of Calligonum comosum, a leafless dune shrub, front-on: a short woody grey-brown twig (#6e5c48) branching into a loose broom of thin jointed green switches (#7a8a48), segmented at the nodes, bending out; six bare, three with small round fruits in soft brick-red bristles (#a04428, never pink). No text.",
+  "sha1": "4d9cf14128473c71391e21941400d66e9aa85b60"
+ }
+}

@@ -83,7 +83,7 @@ From `core/materials/` (shared; see `core/README.md`): `20-textures.js`, `22-mat
 | `87-launch.js` | 73 **big** |  |
 | `87-mega.js` | 10 |  |
 | `88-factory.js` | 9 |  |
-| `88-plymouth.js` | 61 **big** |  |
+| `88-plymouth.js` | 60 **big** |  |
 | `88y-ancients-matlib.js` | 1 |  |
 | `89-arcbeam.js` | 59 **big** |  |
 | `89-lab.js` | 9 |  |
@@ -97,7 +97,7 @@ From `core/materials/` (shared; see `core/README.md`): `20-textures.js`, `22-mat
 | `89d1-arcube-faces.js` | 26 |  |
 | `89d2-arcube-elevation.js` | 18 |  |
 | `89d3-arcube-ruin.js` | 17 |  |
-| `89e-hill.js` | 65 **big** | materials (64); kit (159); the landform and the route (172) |
+| `89e-hill.js` | 66 **big** | materials (64); kit (159); the landform and the route (172) |
 | `89f-trigon.js` | 52 **big** |  |
 | `89g-monolith.js` | 49 **big** |  |
 | `89h-crescent.js` | 51 **big** | the skins (45) |
@@ -186,7 +186,7 @@ Each target adds its own fragments to `src/` and builds one output.
 | `funicular` | `89z-rows.js`, `91z-views.js` | 5 |
 | `gatearc` | `89z-rows.js`, `8av0-gatearc-plan.js`, `8av1-gatearc-draw.js`, `8av2-gatestacks-plan.js`, `8av3-gatestacks-draw.js`, `91z-views.js` | 61 |
 | `hexahedron` | `89z-rows.js`, `91z-views.js` | 8 |
-| `hill` | `89z-rows.js`, `91z-views.js` | 13 |
+| `hill` | `89z-rows.js`, `8ay0-hill-rooms-plan.js`, `8ay1-hill-rooms-draw.js`, `91z-views.js` | 51 |
 | `hosts` | `89z-rows.js`, `91z-views.js` | 6 |
 | `interiors` | `89z-rows.js`, `91z-views.js` | 3 |
 | `iziz-style` | `89z-rows.js`, `91z-views.js` | 6 |

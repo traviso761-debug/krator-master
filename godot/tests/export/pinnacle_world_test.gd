@@ -129,7 +129,10 @@ func _run() -> void:
 	var plan_path := _repo_path("openworld/pinnacle/plan/sites.json")
 	var build_py := FileAccess.get_file_as_string(_repo_path("openworld/pinnacle/build.py"))
 	var P = KData.read_json(plan_path)
-	ok(P is Dictionary and P.get("region") == "pinnacle" and (P.get("sites", []) as Array).size() == 1,
+	# since the corridor region (2026-11-27) the plan also holds the sites on its roads (Port Goto, Talon, Mav's Refuge
+	# and the rest); Pinnacle Rock stays the first
+	ok(P is Dictionary and P.get("region") == "pinnacle" and not (P.get("sites", []) as Array).is_empty()
+		and str((P["sites"][0] as Dictionary).get("id", "")) == "staiytii0y",
 		"openworld/pinnacle/plan/sites.json loads cleanly (hash %s)" % (P.get("hash", "?") if P is Dictionary else "none"))
 	var S0: Dictionary = P["sites"][0]
 	var camps: Array = S0.get("camps", [])

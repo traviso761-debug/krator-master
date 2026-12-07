@@ -163,7 +163,7 @@
     "core/world/world_data.py": "7307c0789e26902e2df4c2c6b525eb17ce2cec458082ea7bc45cbef20a6a1c9a",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ancients/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
-    "kits/ancients/src/30-kit.js": "8ee3b80e8e193d25f98b21c2c3e75724dba596160e589f43c77df0f2fde7db96",
+    "kits/ancients/src/30-kit.js": "611d8c0f16f092635e7a076be722d81af25df2e4e456c0aaedb2bea324b06b04",
     "kits/ancients/src/32-surfaces.js": "4829f13774011d0f7ba05ae700bb1a382bcad3f9279d3b3a1fb72c117abcb74e",
     "kits/ancients/src/34-kitdefs.js": "b7677c93a688c0605da99252e20602ecb95f85b496cc78c3ba5e31d326f0863f",
     "kits/ancients/src/36-decor.js": "894a933d162070903c8ffd456fa5f69192de30a8ee6e167354b7e01f5ef2de02",
@@ -177,7 +177,7 @@
     "kits/resources/data/geology.json": "6c48a0936d2baa5b7fcb41308d78239d0edbda5cf082c2de8fc4a2cdae869ff6",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
-    "kits/xanadu/kit_bundle.py": "eb01f3b6bfd1be232e022508c469e10a9ceea1dd56f43bf5e7eb0e89d85eaf44",
+    "kits/xanadu/kit_bundle.py": "c907413bf824bca8afda77cb2970aa22c5a86665c1ac17465ccc87f0f811bac4",
     "kits/xanadu/src/70-xa-tex.js": "2efcc6922687bd9e374c03bdc8c3b75d5d2a1f06bf7da6656e4f95d0d32df02f",
     "kits/xanadu/src/71-xa-mat.js": "d08001da45495ca8d49b9df566d56c8c5b2567ee7d49b8e8b60c73deac436d41",
     "kits/xanadu/src/71c-xa-openings.js": "b018f238df3a253e4573734db17edf867545ecdb6978f8ef980b51c25abd8d1f",
@@ -214,6 +214,7 @@
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "6c6cc036398f7b15b91056339eaaf09fc4acc47df62081a191d7a1d1d71e634c",
     "kits/xanadu/src/88l-xa-mine-works.js": "a569a6c9e644acdc7c175026ecd5c631420820db94ead22a8aadacd3c8fca898",
+    "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/tex/cloth.albedo.webp": "5f30b44e60a910aa92157f3a8f748f59b3159057cb0978662e36410cca9be4bb",
     "kits/xanadu/tex/cloth.normal.webp": "7c171ef8f4f77e0951eb1423a5046ac42908f214235bce1447f9af909e2acfaa",
@@ -278,7 +279,7 @@
     "kits/xanadu/tex/xWash.albedo.webp": "c88e3007ec09ff00a5c414a9d9a3007cd7d61aea093a68b001e679c915e0dea4",
     "kits/xanadu/tex/xWash.normal.webp": "57841d092925afa12258b073ca2acf360c9446d3889ed704cb95360cab61f56b",
     "kits/xanadu/tex/xWash.rough.webp": "f35064c19cfa76777eefc2a14a1a56420c5adffa9f9e1d69e951550674808ad7",
-    "kits/xanadu/xanadu.py": "671e5eb89f865dd132caf275cf9770f2ad2df7f8c0d36218c930e15a8ece48e0",
+    "kits/xanadu/xanadu.py": "54623684357a7d55e66b4a6305fb979b363034cea20b89519dbdc9bf111d7f8b",
     "openworld/SITES.json": "809a0c944558f550c73b58fe6fd27c1e4ca48c15daa34bb56d4b4bbf07931e9a",
     "openworld/towns/cocoa/ground.png": "c732f14f3e2d99725b6de6bb8749d36d1e0658377b2a98ef4c5615623ab3b6c2",
     "openworld/towns/cocoa/town.json": "115a9284d434ff89cb6d67f637ebbf6298054638b8f3780ba6f9dacb13a09dec",
@@ -331,21 +332,21 @@
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
     "core/world": "27b688d471dcb26c72b3b480725371956d96a7ad26f3db86a3d748003b509df4",
     "kits/iziz-vernacular/src": "020a8724908810ea05cdf7b6f122ea589825c815c5f8638226827aacd198f3d9",
-    "kits/xanadu/src": "30cd884ee70404dba2b12674f87e138ee9691732e7ef32cdbd90e956f6fb6754",
+    "kits/xanadu/src": "e6035be38dbdef0d6b304d4c30c76643e84f32cd0394b790fc52b93c527e0926",
     "openworld/xanadu-north-shore": "4d243083f2b49d87e9aab854791ca19545d55b13c5a273a60468032d61d583ce",
     "openworld/xanadu-north-shore/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "openworld/xanadu-north-shore/src": "2e1ba23368a2fff2518618fbe4f054ed05e76da539336210bbf0ed8ef07b9296",
-    "tools": "c7d8bd2e44af22f7b74c0d7fd53e59c1f152485a301f09100487967b4e0ccf9f",
+    "tools": "107765ffc4977ef6ffd5f6c4221cd8ca8df536dfcd12d005f2de5c27ae83604c",
     "tools/_inputs": "1dc3332b767b1b60ea953e5dfdd81df90bf3449d9c313c945bbdb29e78f45ff8",
     "tools/textures": "2e8eb92c48263bd58e98c27c2cc74092759734e369f6b3281088ab141d793879"
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": "0d80e623817029b5adef17806a88fb8c9b6b292e0c9d457ab5298619880b8861",
+    "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": "640aa9d47b61bcae0b44abec4ea7e7c29c0d725fd4e20ebde4867a37f6f23e86",
     "openworld/xanadu-north-shore/dist/xanadu-north-shore.tex.xanadu.js": "a7b93b90bc02a1b07c3c70a0d7debc7187b2168e9770b1140fa1ef3adab52787"
    },
    "outputs_raw": {
-    "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": "0d80e623817029b5adef17806a88fb8c9b6b292e0c9d457ab5298619880b8861",
+    "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": "640aa9d47b61bcae0b44abec4ea7e7c29c0d725fd4e20ebde4867a37f6f23e86",
     "openworld/xanadu-north-shore/dist/xanadu-north-shore.tex.xanadu.js": "a7b93b90bc02a1b07c3c70a0d7debc7187b2168e9770b1140fa1ef3adab52787"
    }
   }

@@ -13,14 +13,14 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/00-head.html` | 1.2 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
-| `src/41-verge-layout.js` | 25.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | the terrain, river, falls, trail and ramps as functions; no THREE (tests/test-layout.js runs it in node). The geom hits are names, not calls |
+| `src/41-verge-layout.js` | 25.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | the terrain, river, falls, trail and ramps as functions; no THREE (tests/test-layout.js runs it in node). The geom hits are names, not calls |
 | `src/45-verge-stage.js` | 9.7 | [web] | 9 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/46-verge-ground.js` | 10.8 | [web] | 9 | 2 | 0 | 0 | 2 | 1 | 5 | 0 | 0 | 0 | 0 |  |
 | `src/47-verge-water.js` | 11.9 | [G shader] | 19 | 2 | 0 | 0 | 0 | 4 | 9 | 0 | 0 | 0 | 0 |  |
 | `src/70-verge-place.js` | 32.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | placement: every building, street, plaza and pad as records (core/tags); the raster is core/mask, not a browser canvas |
 | `src/71-verge-furnish.js` | 5.6 | [web] | 0 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | 0 | 0 | 0 | binds core/furnish to the page; interiors are chosen by kits/interiors (data), furnished progressively near the camera |
 | `src/72-verge-buildings.js` | 7.5 | [draw] | 4 | 0 | 0 | 0 | 0 | 4 | 0 | 1 | 0 | 0 | 0 |  |
-| `src/74-verge-sim.js` | 45.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | factions, places and slots, the nav graph, the timetabled groups, the citizens; memberPose is pure (godot/krator/verge_sim.gd is its twin) |
+| `src/74-verge-sim.js` | 46.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | factions, places and slots, the nav graph, the timetabled groups, the citizens; memberPose is pure (godot/krator/verge_sim.gd is its twin) |
 | `src/77-verge-rigs.js` | 29.9 | [draw] | 10 | 0 | 0 | 0 | 0 | 40 | 3 | 7 | 0 | 0 | 0 | the person, camel and lizard rigs; RIGS' API (set, hide, flush) is the contract a Godot rig keeps |
 | `src/78-verge-life.js` | 5.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | poses RIGS each frame from SIM.memberPose and SIM.decide; reads the camera for its range |
 | `src/80-verge-skyhost.js` | 6.2 | [draw] | 7 | 4 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |

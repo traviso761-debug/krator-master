@@ -242,7 +242,7 @@
     "core/world/world_data.py": "7307c0789e26902e2df4c2c6b525eb17ce2cec458082ea7bc45cbef20a6a1c9a",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ancients/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
-    "kits/ancients/src/30-kit.js": "8ee3b80e8e193d25f98b21c2c3e75724dba596160e589f43c77df0f2fde7db96",
+    "kits/ancients/src/30-kit.js": "611d8c0f16f092635e7a076be722d81af25df2e4e456c0aaedb2bea324b06b04",
     "kits/ancients/src/32-surfaces.js": "4829f13774011d0f7ba05ae700bb1a382bcad3f9279d3b3a1fb72c117abcb74e",
     "kits/ancients/src/34-kitdefs.js": "b7677c93a688c0605da99252e20602ecb95f85b496cc78c3ba5e31d326f0863f",
     "kits/ancients/src/38-helpers2.js": "fd9403a2b755542e40e4786c7290e07973c927bc28fe7c8935d142ebcafbbb00",
@@ -802,7 +802,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/iziz-cluster/dist/iziz-cluster.html": "3afa9bf744a5c892eaabd4ffc2efed731e1bd165c63ff085eb15c7b116dc5ead",
+    "openworld/iziz-cluster/dist/iziz-cluster.html": "36ec450045ef043c790b8d27d6e8c040459b6a2dd3aceb89dd7ae37cc987a037",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.abyssal-savannah.js": "c78c73d8dfc4baf9cc4cf1b871a76b5eb299c5b3cd0b9bfc3ecea1704bed87c1",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.brtowns.js": "b12ca256d909e39fcbbb58164e9437b081de65a23b5651d3079814610dddc1c0",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.eastabyss.js": "4c6367ef886bf9020d69b0f40482049c38a4dfb4f80d062b6a8d66f1da4a400d",
@@ -812,7 +812,7 @@
     "openworld/iziz-cluster/dist/iziz-cluster.tex.kftex.js": "1c3a675dc95b236d81de55b2ca750b677aa01c58a7e8514da604dc3e27e5bcbe"
    },
    "outputs_raw": {
-    "openworld/iziz-cluster/dist/iziz-cluster.html": "3afa9bf744a5c892eaabd4ffc2efed731e1bd165c63ff085eb15c7b116dc5ead",
+    "openworld/iziz-cluster/dist/iziz-cluster.html": "36ec450045ef043c790b8d27d6e8c040459b6a2dd3aceb89dd7ae37cc987a037",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.abyssal-savannah.js": "c78c73d8dfc4baf9cc4cf1b871a76b5eb299c5b3cd0b9bfc3ecea1704bed87c1",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.brtowns.js": "b12ca256d909e39fcbbb58164e9437b081de65a23b5651d3079814610dddc1c0",
     "openworld/iziz-cluster/dist/iziz-cluster.tex.eastabyss.js": "4c6367ef886bf9020d69b0f40482049c38a4dfb4f80d062b6a8d66f1da4a400d",
