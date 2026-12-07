@@ -1315,6 +1315,17 @@
       "slave_chaingang_trudge_haul"
      ]
     }
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "walk_bucket"
+     ],
+     "prop": {
+      "R": "xau_kibble_bucket",
+      "L": "xau_tallow_lamp_clay"
+     }
+    }
    }
   },
   "LOAD": {
@@ -1551,6 +1562,27 @@
    ],
    "prop": {
     "R": "pickaxe"
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "quarry_wedge_maul",
+      "quarry_pick_face"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_moil_and_gad"
+     }
+    },
+    "fire_setter": {
+     "clips": [
+      "kiln_rake_ash"
+     ],
+     "prop": {
+      "R": "xau_fire_setting_rake",
+      "both": true
+     }
+    }
    }
   },
   "QUARRY": {
@@ -1771,6 +1803,23 @@
      "clips": [
       "craft_bench"
      ]
+    },
+    "mint_roller": {
+     "clips": [
+      "crank_windlass"
+     ],
+     "prop": {
+      "L": "xau_coin_strip"
+     }
+    },
+    "mint_die_sinker": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xau_coin_die_pair"
+     }
     }
    }
   },
@@ -4940,6 +4989,36 @@
      "prop": {
       "L": "ord_lily_share_ledger"
      }
+    },
+    "koldlod_tallyman": {
+     "prop": {
+      "L": "xau_tally_stick_bundle"
+     }
+    },
+    "assayer_strongwall": {
+     "prop": {
+      "L": "xau_bullion_bar"
+     }
+    },
+    "sealer_strongwall": {
+     "prop": {
+      "L": "xau_seal_matrix_strongwall"
+     }
+    },
+    "mint_assessor": {
+     "prop": {
+      "L": "xau_pyx_box"
+     }
+    },
+    "mint_pyx_keeper": {
+     "prop": {
+      "L": "xau_pyx_box"
+     }
+    },
+    "mint_blank_sorter": {
+     "prop": {
+      "L": "xau_blank_tray"
+     }
     }
    }
   },
@@ -5638,6 +5717,394 @@
       "dig",
       "ual_crouch"
      ]
+    }
+   }
+  },
+  "DRILL_ROCK": {
+   "clips": [
+    "quarry_wedge_maul",
+    "hammer_anvil"
+   ],
+   "prop": {
+    "R": "xau_single_jack",
+    "L": "xau_drill_steel_set"
+   },
+   "about": "hand drilling a shot hole: hammer and steel, one miner holding and turning the steel, one striking with the double jack; single-handed a miner holds the steel and strikes with the single jack (Kold-Lod)",
+   "gap": "the holder turning the steel a quarter between blows, crouched at the face, the pair's blows in time",
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "quarry_wedge_maul"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_drill_steel_set"
+     }
+    },
+    "drill_holder": {
+     "clips": [
+      "ual_crouch",
+      "kneel"
+     ],
+     "prop": {
+      "L": "xau_drill_steel_set"
+     }
+    },
+    "drill_striker": {
+     "clips": [
+      "quarry_wedge_maul",
+      "dig"
+     ],
+     "prop": {
+      "R": "xau_double_jack",
+      "both": true
+     }
+    },
+    "vein_splitter": {
+     "clips": [
+      "quarry_wedge_maul"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_plug_and_feathers"
+     }
+    }
+   }
+  },
+  "TRAM_ORE": {
+   "clips": [
+    "push",
+    "ual_push"
+   ],
+   "prop": null,
+   "about": "pushing a loaded ore car along the adit's rails to the tally house (both hands on the car)",
+   "gap": "the ore car itself is the adit's (xa_mine_head); before the rails a drift hauler drags the ore sledge",
+   "by_furniture": {
+    "ore_car": {
+     "clips": [
+      "push"
+     ]
+    }
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "push",
+      "ual_push"
+     ],
+     "prop": null
+    },
+    "drift_hauler": {
+     "clips": [
+      "pull_handcart",
+      "walk_back"
+     ],
+     "prop": {
+      "R": "xau_ore_hand_sledge"
+     }
+    }
+   }
+  },
+  "PAN_GOLD": {
+   "clips": [
+    "cook_stir",
+    "ual_crouch",
+    "kneel"
+   ],
+   "prop": {
+    "L": "xau_gold_pan_iron"
+   },
+   "about": "panning: the iron pan swirled and dipped at the water's edge, the light gravel washed over the lip (the Golden Tears on the Rift floor)",
+   "gap": "crouched at water, the pan held in both hands and swirled",
+   "by_role": {
+    "house_golden_tears": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    },
+    "tears_escort": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    },
+    "tears_prospector": {
+     "clips": [
+      "kneel",
+      "collect"
+     ],
+     "prop": {
+      "R": "xau_horn_spoon",
+      "L": "xau_prospect_sample_bag"
+     }
+    },
+    "koldlod_miner": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    }
+   }
+  },
+  "ROCK_CRADLE": {
+   "clips": [
+    "ual_push",
+    "ual_water"
+   ],
+   "prop": {
+    "R": "xau_pulp_ladle"
+   },
+   "about": "rocking a cradle by its handle while ladling water over the hopper's gravel",
+   "gap": "one hand rocking the cradle's handle side to side, the other pouring water from a dipper",
+   "by_furniture": {
+    "rocker_cradle": {
+     "clips": [
+      "ual_push",
+      "ual_water"
+     ]
+    }
+   },
+   "by_role": {
+    "house_golden_tears": {
+     "prop": {
+      "R": "xau_pulp_ladle"
+     }
+    },
+    "tears_washer": {
+     "clips": [
+      "collect",
+      "ual_pickup_table"
+     ],
+     "prop": {
+      "L": "xau_grizzly_sieve"
+     }
+    }
+   }
+  },
+  "FEED_STAMPS": {
+   "clips": [
+    "shovel_salt",
+    "dig"
+   ],
+   "prop": {
+    "R": "xau_vanning_shovel",
+    "both": true
+   },
+   "about": "shovelling broken ore from the bin into the stamp battery's mortar (Kold-Lod's mill camp)",
+   "by_furniture": {
+    "stamp_battery": {
+     "clips": [
+      "shovel_salt"
+     ]
+    }
+   },
+   "by_role": {
+    "millman_sampler": {
+     "clips": [
+      "ual_water",
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_pulp_ladle"
+     },
+     "gap": "vanning: a sample of pulp tossed in water on the shovel's blade"
+    }
+   }
+  },
+  "ASSAY_CUPEL": {
+   "clips": [
+    "forge_quench_tongs",
+    "craft_bench"
+   ],
+   "prop": {
+    "R": "xau_cupel_tongs",
+    "L": "xau_cupel"
+   },
+   "about": "setting a cupel in the muffle with the tongs, drawing it out and reading the button (Strongwall)",
+   "gap": "the tongs reaching into a muffle at chest height",
+   "by_furniture": {
+    "assay_furnace": {
+     "clips": [
+      "forge_quench_tongs"
+     ]
+    },
+    "assay_balance": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_assay_button"
+     }
+    }
+   },
+   "by_role": {
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_cupel"
+     }
+    },
+    "refiner_strongwall": {
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_scorifier_dish"
+     }
+    }
+   }
+  },
+  "POUR_INGOT": {
+   "clips": [
+    "forge_quench_tongs",
+    "pour_high_chai"
+   ],
+   "prop": {
+    "R": "xg_crucible_tongs",
+    "L": "xau_ingot_mould_hand"
+   },
+   "about": "pouring the melt from the crucible into the ingot mould",
+   "gap": "the crucible tipped slowly over a mould on the floor",
+   "by_role": {
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xau_ingot_mould_hand"
+     }
+    },
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_crucible_clay",
+      "L": "xau_ingot_mould_hand"
+     }
+    }
+   }
+  },
+  "BEAT_LEAF": {
+   "clips": [
+    "hammer_anvil"
+   ],
+   "prop": {
+    "R": "xau_goldbeaters_hammer",
+    "L": "xau_skin_packet"
+   },
+   "about": "goldbeating: the heavy hammer on the packet of skins on its stone block, the packet turned between blows",
+   "gap": "the beater seated at the block, the heavy hammer swung two-handed",
+   "by_furniture": {
+    "goldbeaters_block": {
+     "clips": [
+      "hammer_anvil"
+     ]
+    }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_goldbeaters_hammer",
+      "L": "xau_skin_packet"
+     }
+    },
+    "goldbeater": {
+     "prop": {
+      "R": "xau_goldbeaters_hammer",
+      "L": "xau_skin_packet"
+     }
+    }
+   }
+  },
+  "DRAW_WIRE": {
+   "clips": [
+    "crank_windlass",
+    "craft_bench"
+   ],
+   "prop": {
+    "L": "xau_draw_plate"
+   },
+   "about": "drawing gold wire through the plate's holes, finer each pass, and winding the thread for the drawloom",
+   "gap": "the wire gripped in tongs and pulled through a plate in a vice",
+   "by_furniture": {
+    "wire_draw_bench": {
+     "clips": [
+      "crank_windlass"
+     ]
+    }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "L": "xau_draw_plate"
+     }
+    },
+    "wire_drawer": {
+     "prop": {
+      "L": "xau_draw_plate"
+     }
+    },
+    "craft_weaver_dyer": {
+     "clips": [
+      "sk_byssus_spindle_twist",
+      "weave"
+     ],
+     "prop": {
+      "L": "xau_gold_thread_spool"
+     }
+    }
+   }
+  },
+  "GILD": {
+   "clips": [
+    "plaster_paint_frieze",
+    "craft_bench"
+   ],
+   "prop": {
+    "R": "xau_gilders_tip",
+    "L": "xau_gilders_cushion"
+   },
+   "about": "gilding: a leaf cut on the cushion, lifted on the tip and laid on the sized surface (no mercury)",
+   "gap": "the tip touched to the cheek, then laid flat on a roof finial",
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_gilders_tip",
+      "L": "xau_gilders_cushion"
+     }
+    },
+    "gilder": {
+     "prop": {
+      "R": "xau_gilders_tip",
+      "L": "xau_gilders_cushion"
+     }
+    },
+    "gilder_cutter": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_gilders_knife",
+      "L": "xau_gilders_cushion"
+     }
+    }
+   }
+  },
+  "SEARCH_WORKER": {
+   "clips": [
+    "ual_interact",
+    "take",
+    "ual_talk"
+   ],
+   "prop": {
+    "R": "xau_searchers_wand"
+   },
+   "about": "the searching house at the adit mouth: the searcher pats down a miner at the shift's end (high-grading)",
+   "gap": "the searcher's hands run down a standing miner; the miner's answering stance, arms out",
+   "by_role": {
+    "koldlod_searcher": {
+     "prop": {
+      "R": "xau_searchers_wand"
+     }
+    },
+    "koldlod_miner": {
+     "clips": [
+      "ual_arms_folded"
+     ],
+     "prop": null
     }
    }
   }
