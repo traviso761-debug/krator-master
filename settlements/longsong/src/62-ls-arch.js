@@ -89,7 +89,9 @@ const ARCH=(function(){
    const nx=Math.cos(am)*(o.inside?-1:1),nz=Math.sin(am)*(o.inside?-1:1);
    if(holes&&holes.length){
     // Map angular sector [a, b] against angular/vertical holes [{a, hw/da, v0, v1}]
-    const segArc=Math.max(.01,(b-a)*(r0+r1)*.5),sh=[];
+    /* in perforatedFace's units: plumb metres along the segment's bottom chord (2026-12-07: the mean radius's arc left a
+       3 cm sliver of wall standing, floor to top, in a door whose middle fell on a segment's corner: the Assembly's) */
+    const segArc=Math.max(.01,2*r0*Math.sin((b-a)/2)),sh=[];
     for(const h0 of holes){
      let dA=((h0.a-am)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
      const ha=h0.da!=null?h0.da:h0.hw/Math.max(1,(r0+r1)*.5);
@@ -113,8 +115,10 @@ const ARCH=(function(){
    }
    if(o.top!==false&&r1>0&&full)tri(k,[x,y+h,z],P(b,r1,y+h),P(a,r1,y+h),o.topCol!=null?col(o.topCol):C);
    if(o.bottom!==false&&r0>0&&full&&!o.inside)tri(k,[x,y,z],P(a,r0,y),P(b,r0,y),o.botCol!=null?col(o.botCol):C);}}
- function ring(k,x,y,z,R,t,h,o){o=o||{};cyl(k,x,y,z,R+t,R+t,h,Object.assign({top:false},o));
-  cyl(k,x,y+h,z,R+t,R,0.001,Object.assign({top:false},o));cyl(k,x,y,z,R,R+t,0.001,Object.assign({top:false},o));}
+ /* a band round a drum: its outer face and two annuli (the zero-height cones); no caps (2026-12-07: each cyl's bottom cap
+    was a full disc across the drum, a brick ceiling 4.2 m over every storey's floor inside it) */
+ function ring(k,x,y,z,R,t,h,o){o=o||{};const q=Object.assign({},o,{top:false,bottom:false});cyl(k,x,y,z,R+t,R+t,h,q);
+  cyl(k,x,y+h,z,R+t,R,0.001,q);cyl(k,x,y,z,R,R+t,0.001,q);}
  function dome(k,x,y,z,r,o){o=o||{};const C=col(o.col==null?WHITE:o.col),n=(o.seg==null?18:o.seg),m=(o.rows==null?7:o.rows),kh=(o.k==null?1:o.k);
   for(let j=0;j<m;j++){const p0=j/m*Math.PI/2,p1=(j+1)/m*Math.PI/2;
    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;const P=(aa,pp)=>[x+Math.cos(aa)*Math.cos(pp)*r,y+Math.sin(pp)*r*kh,z+Math.sin(aa)*Math.cos(pp)*r];
@@ -139,15 +143,25 @@ const ARCH=(function(){
   dark:()=>stdMat('wood',{rough:.84,ns:.45}),cloth:()=>stdMat('rug',{rough:.88,side:THREE.DoubleSide}),
   glow:()=>new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})};
  let done=null;
+ /* CEILINGS APART (2026-12-07): a batch holds a material's walls and roofs with its ceilings, the drum's slab undersides
+    and the eaves' soffits, which face the ground by design; core/biome's inside-out guard read wood (57 %) and brick (53 %)
+    as wound toward the ground. A material's flat triangles wound down (y under -.95) go in a second mesh of the
+    same material, marked `ceiling` (the guard's mark for a face turned down by design); sloped and upright faces stay */
+ function split(S){const C={p:[],n:[],u:[],c:[]},K={p:[],n:[],u:[],c:[]};
+  for(let t=0;t<S.p.length/9;t++){const p=S.p,o=t*9,ex=p[o+3]-p[o],ey=p[o+4]-p[o+1],ez=p[o+5]-p[o+2],fx=p[o+6]-p[o],fy=p[o+7]-p[o+1],fz=p[o+8]-p[o+2];
+   const cx=ey*fz-ez*fy,cy=ez*fx-ex*fz,cz=ex*fy-ey*fx,L=Math.hypot(cx,cy,cz),D=L>0&&cy/L<-.95?C:K;   /* by winding, as the guard and the culling read it */
+   for(let j=0;j<9;j++){D.p.push(S.p[t*9+j]);D.n.push(S.n[t*9+j]);D.c.push(S.c[t*9+j]);}for(let j=0;j<6;j++)D.u.push(S.u[t*6+j]);}
+  return [K,C];}
  function finish(){if(done)return done;done=[];
-  for(const k in A){const S=A[k];if(!S.p.length)continue;const g=new THREE.BufferGeometry();
+  for(const k in A){const S0=A[k];if(!S0.p.length)continue;const mat=(MATS[k]||MATS.wall)(),cut=mat.side===THREE.FrontSide&&!mat.transparent;
+   for(const [S,ceil] of (cut?split(S0).map((s,i)=>[s,i===1]):[[S0,false]])){if(!S.p.length)continue;const g=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.Float32BufferAttribute(S.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(S.n,3));
    g.setAttribute('uv',new THREE.Float32BufferAttribute(S.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(S.c,3));
-   const m=new THREE.Mesh(g,(MATS[k]||MATS.wall)());m.name='longsong:'+k;m.userData.host=true;m.userData.cls='building';
+   const m=new THREE.Mesh(g,mat);m.name='longsong:'+k;m.userData.host=true;m.userData.cls='building';if(ceil)m.userData.ceiling=true;
    if(k.slice(0,2)==='v-')m.userData.vault=true;else m.userData.arch=true;
    m.userData.inspectLabel='Longsong ('+({wall:'lime render over stone',ashlar:'dressed granite',slate:'glazed tile',gilt:'gilding',twig:'the twig band',wood:'lacquered timber',paving:'flagstones',brick:'fired brick (the chapterhouses\' brick)',terra:'terracotta tile',
     glyph:'the carved glyph panels of the Order',valance:'a pleated valance',mosaic:'the Order\'s blue-and-white mosaic',redwash:'red-ochre limewash',mani:'carved mani stones',drystone:'dry stone',slat:'timber slats',glass:'clear window glass',dark:'paint',cloth:'cloth',glow:'lamplight',bronze:'bronze','v-stone':'the Vault\'s chiselled stone','v-bronze':'bronze','v-gilt':'gilding','v-wood':'lacquered timber','v-dark':'paint','v-cloth':'cloth','v-lead':'lead'}[k]||k)+')';
-   scene.add(m);done.push(m);S.p=S.n=S.u=S.c=null;}
+   scene.add(m);done.push(m);}S0.p=S0.n=S0.u=S0.c=null;}
   return done;}
  const has=f=>!!pk(f);
  return {has,box,cyl,ring,dome,quad,quadUV,bandRing,bandBox,bandLine,wedge,slab,face,perforatedFace,tri,finish,col,rot,A,MATS,stdMat};})();
@@ -465,7 +479,9 @@ function lsDrum(x,y,z,R,o){
   }
  }
  ARCH.cyl('ashlar',x,yg,z,R+.6,R+.4,y-yg+1.2,{seg,col:LSP.granite,top:false,holes:plinthHoles});
- ARCH.cyl('brick',x,y+1,z,R,R*.97,H-1,{seg,col:0xf2ece6,top:false,holes:cylHoles});
+ /* no bottom cap: it was a disc over the whole drum 1 m above the hall's floor, wound down (unseen from the floor) but a
+    collider at knee height across the hall and its doors in Godot (2026-12-07) */
+ ARCH.cyl('brick',x,y+1,z,R,R*.97,H-1,{seg,col:0xf2ece6,top:false,bottom:false,holes:cylHoles});
  // Frame doorway reveals through the drum wall
  for(const dh of cylHoles){
   if(!dh.door)continue;

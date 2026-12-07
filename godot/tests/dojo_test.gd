@@ -61,7 +61,7 @@ func _initialize() -> void:
 		if str((p_v as Dictionary).get("id", "")) == "pc_kira":
 			pre = (p_v as Dictionary).duplicate(true)
 	pre["stats"] = {"martial_arts": 30, "melee_def": 30, "dodge": 34, "toughness": 32, "dexterity": 36, "strength": 38, "athletics": 40, "stealth": 30}
-	var me: Node3D = host.party.call("add_member", pre, Vector3(-61.0, 40.0, 31.0), 0.0)
+	var me: Node3D = host.party.call("add_member", pre, Vector3(-57.0, 40.0, 31.6), 0.0)
 	me.set("manual", true)
 
 
@@ -119,7 +119,7 @@ func _checks() -> void:
 	var mc: Array = mat["centre"]
 	var ms: Array = mat["size"]
 	var mat_r := [float(mc[0]) - float(ms[0]) * 0.5, float(mc[2]) - float(ms[1]) * 0.5, float(mc[0]) + float(ms[0]) * 0.5, float(mc[2]) + float(ms[1]) * 0.5]
-	var door_r := [-62.2, 27.6, -59.8, 29.2]
+	var door_r := [-58.2, 27.6, -55.8, 29.2]   # the door into the School's west corridor (x -57, 2 m)
 	var keys := rects.keys()
 	for i: int in keys.size():
 		var r: Array = rects[keys[i]]

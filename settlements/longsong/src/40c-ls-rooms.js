@@ -48,6 +48,11 @@ function gapLink(a,b,u,w){a=typeof a==='string'?byId[a]:a;b=typeof b==='string'?
 function out(a,side,u,to,w,room){a=typeof a==='string'?byId[a]:a;u=u==null?.5:u;w=w==null?1.4:w;
  const at=side==='n'?[a.x0+(a.x1-a.x0)*u,a.z0]:side==='s'?[a.x0+(a.x1-a.x0)*u,a.z1]:side==='w'?[a.x0,a.z0+(a.z1-a.z0)*u]:[a.x1,a.z0+(a.z1-a.z0)*u];
  const d={id:a.id+'>'+to,x:R2(at[0]),z:R2(at[1]),w,to,out:true};if(room)d.room=room;a.doors.push(d);return d;}
+/* a School corridor whose north end meets the front range across the wall between them (2026-12-07: the corridors and the
+   drill hall each had a door into that wall, to "the Debate Court's gallery", which lies east of the inner ranges): one door
+   through the wall into the front-range room it runs into, in place of any way out on its north end; false if none */
+function frontDoor(C,front){const fn=front.find(r=>r&&r.x0<C.x0&&r.x1>C.x1&&r.z1<=C.z0&&C.z0-r.z1<2.6);if(!fn)return false;
+ C.doors=C.doors.filter(d=>!(d.out&&Math.abs(d.z-C.z0)<.01));gapLink(fn,C,.5,2);return true;}
 // rooms side by side along an axis: [[id, name, use, ix, tier, size(m) or null (the rest), extra]], a door between neighbours
 function row(base,x0,x1,z0,z1,axis,specs,o0){o0=o0||{};const o=Object.assign({},o0);delete o.chain;const len=axis==='x'?x1-x0:z1-z0,fixed=specs.reduce((s,q)=>s+(q[5]||0),0),
   free=specs.filter(q=>!q[5]).length,rest=free?(len-fixed)/free:0,rooms=[];let c=axis==='x'?x0:z0;
@@ -123,13 +128,12 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  // the front range: the drill hall west of the Lower Gate; east of it the master of novices, the Hall of Arrival in the
  // middle, the masters of arms, the lay servants' hall
  const dr=add(Object.assign({id:'wp.k0.drill',name:'The drill hall (mats, the wall of forms, staves)',use:'drill hall',ix:'ls-drill',tier:1,x0:FR.x0,x1:GT.x0-.6,z0:FR.z0,z1:FR.z1},o));
- out(dr,'s',.5,'the Debate Court\'s gallery',2);
  const fr=row('wp.k0',GT.x1+.6,FR.x1,FR.z0,FR.z1,'x',[
   ['novices','The master of novices (the record of each trainee)','master\'s room','ls-master',2,7],
   ['arrival','The Hall of Arrival (the novices\' entrance, the shoe racks, the welcome board)','hall of arrival','ls-arrival',2,20],
   ['arms','The masters of arms','master\'s room','ls-master',2,12],
   ['servants','The lay servants\' hall','servants\' hall','ls-servants',1,null]],o);
- out(fr[1],'n',.5,'the Great Stair\'s top landing',2.4);out(fr[1],'s',.5,'the Debate Court\'s gallery',2.4);out(fr[3],'s',.3,'the Debate Court\'s gallery',1.6);
+ out(fr[1],'n',.5,'the Great Stair\'s top landing',2.4);out(fr[1],'s',.5,'the Debate Court\'s gallery',2.4);   /* the servants' hall: its way south is the east corridor (below) */
  // the outer ranges: the trainees' cells (two rows) west; the infirmary of the monks, the bath house, the laundry and the
  // latrines east
  cells('wp.k0.trainees',OW.x0,OW.x1,OW.z0,OW.z1,Object.assign({name:'A trainee\'s cell',use:'trainee\'s cell',ix:'ls-cell',tier:1,ends:['the front range\'s west stair','the back stair'],extra:o},{corrName:'The trainees\' corridor'}));
@@ -142,7 +146,9 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  // east), each off a corridor down the range; the masters' and servants' rooms behind
  for(const [s,S] of [[-1,IW],[1,IE]]){const xm=(S.x0+S.x1)/2,side=s<0?'w':'e';
   const C=add(Object.assign({id:'wp.k0.'+side+'.corridor',name:'The School\'s '+(s<0?'west':'east')+' corridor',use:'corridor',ix:'corridor',tier:1,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1},o));
-  out(C,'n',.5,'the Debate Court\'s gallery',2);
+  /* the corridor's north end meets the front range across the wall between them (the drill hall west): one door
+     through it, where the corridor runs, not a door each way into the wall */
+  if(!frontDoor(C,[dr].concat(fr)))out(C,'n',.5,'the Debate Court\'s gallery',2);
   const subj=s<0?[['cataclysm','The lecture hall of the Cataclysm (its chronology on the wall)'],['peoples','The lecture hall of the Peoples (the map of the peoples)']]
    :[['machines','The lecture hall of the Machines (the drawings of the Ancients\' machines)'],['discipline','The lecture hall of the Discipline of Acting (the case board)']];
   row('wp.k0.'+side+'.out',S.x0,xm-1.3,S.z0,S.z1,'z',[[subj[0][0],subj[0][1],'lecture hall','ls-lecture',2,21,{layout:'lecture',subject:subj[0][0]}],[subj[1][0],subj[1][1],'lecture hall','ls-lecture',2,21,{layout:'lecture',subject:subj[1][0]}],
@@ -182,12 +188,13 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  out(oe[0],'n',.5,'the front range\'s east stair',1.4);
  // the inner east range: the refectory and the kitchen, either side of a corridor
  {const S=IE,xm=(S.x0+S.x1)/2;const C=add(Object.assign({id:'wp.k1.e.corridor',name:'The refectory\'s corridor',use:'corridor',ix:'corridor',tier:1,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1},o));
-  out(C,'n',.5,'the Debate Court\'s upper gallery',2);
+  frontDoor(C,fe);
   const rf=add(Object.assign({id:'wp.k1.refectory',name:'The refectory (long low tables)',use:'refectory',ix:'ls-refectory',tier:1,x0:S.x0,x1:xm-1.3,z0:S.z0,z1:S.z1,layout:'refectory'},o));link(rf,C,.3);link(rf,C,.75);
   row('wp.k1.e',xm+1.3,S.x1,S.z0,S.z1,'z',[['kitchen','The kitchen (the great cauldrons, the tea churns)','kitchen','ls-kitchen',1,36,{layout:'kitchen'}],['scullery','The scullery and the water room','scullery','ls-store',0,null]],Object.assign({chain:true},o));
   link('wp.k1.e.kitchen',C,.3);}
  // the inner west range: the monks' cells of the inner range between two reading rooms (the east one on the court's gallery)
  cells('wp.k1.cells-iw',IW.x0+15.5,IW.x1-15.5,IW.z0,IW.z1,{name:'A monk\'s cell (inner range)',use:'monk\'s cell',ix:'ls-cell',tier:1,ends:['the Debate Court\'s upper gallery','the back stair'],extra:o,corrName:'The monks\' inner corridor'});
+ frontDoor(byId['wp.k1.cells-iw.corridor'],fw);
  for(const [x0,x1,nm] of [[IW.x0,IW.x0+15.5,'west'],[IW.x1-15.5,IW.x1,'east']]){const r=add(Object.assign({id:'wp.k1.iw.study-'+nm,name:'The monks\' reading room ('+nm+')',use:'reading room',ix:'ls-study',tier:2,x0,x1,z0:IW.z0,z1:IW.z1},o));
   out(r,nm==='west'?'w':'e',.5,nm==='west'?'the monks\' west corridor':'the Debate Court\'s upper gallery',1.6);}}
 
