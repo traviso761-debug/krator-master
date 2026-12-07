@@ -195,8 +195,8 @@ storey), each verified with `--assert` and the halls' checks in their chapters m
 - **The Order's lantern** stood at 0.62 of the cone's height, where the cone is wider than the lantern: it now stands where the
   cone has narrowed inside its posts (both drawers).
 
-Questions for the owner: Blakhed's cone is drawn in grey stone slabs (the table's row) although question 3's answer named only
-Kautoa and Roketstad as exceptions; Jimjam's table row asked for a slate ribbed cone and it was kept terracotta for the same answer.
+The cones (the owner, 2026-12-07: "keep current material for both"): Blakhed's cone stays in grey stone slabs (its row), a third
+exception to question 3's answer beside Kautoa's and Roketstad's; Jimjam's stays the Order's terracotta, not the row's slate.
 Not done: none is placed in its town (C5); Lux's chapter stands beside its existing house rather than round it (core/hall has no
 frame that reuses an existing building); Verge's two terraces and the cataract, Ostrukh's Xanadu terraces, and each host's other
 gaps are in its KNOWN_ISSUES.md.
