@@ -14,7 +14,8 @@ const SHEET={title:'Xanadu — Modular Temples',build:'xanadu-temples',ground:'x
    {key:'xa_temple_town',o:{v:4,plan:'tower',crown:'conical'},label:'Conical roof'},
    {key:'xa_temple_town',o:{v:5,plan:'stacked',crown:'gyaphib3'},label:'Stacked plan'},
    {key:'xa_temple_chapel',o:{v:3,plan:'tower',crown:'conical',order:'violet'},label:'Chapel tower'},
-   {key:'xa_temple_chapel',o:{v:4,plan:'domed',order:'blue',site:'qiblai'},label:'Qiblai domed chapel'}]},
+   /* in Qiblai no dome: the Azure Dream's chapel there takes its second choice (the plan asked for is refused) */
+   {key:'xa_temple_chapel',o:{v:4,plan:'domed',order:'blue',site:'qiblai'},label:'Qiblai chapel'}]},
   /* the halls: the nave and the sanctum of each row's first town temple (the same record: o.v 0), closed and furnished, and
      again with the ceilings and the front wall left off; then two chapels' */
   {family:'Halls',keys:[null].concat(XORDER.keys).map(order=>({key:'xa_temple_hall',o:{v:0,order},label:(order?XORDER.get(order).colour:'No Order')+' hall'}))},

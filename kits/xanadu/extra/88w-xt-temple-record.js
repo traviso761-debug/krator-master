@@ -158,10 +158,9 @@ const XTEMPLE=(function(){
  /* estimates until the drawer measures them (T1): the parts' triangles above are guesses, the caps sit over what they add up to */
  const CAP={chapel:20000,temple:40000};
  const PLANS=['axial','tower','domed','stacked'];
- /* the owner, 2026-12-07: "domes only on small one-story shrines". Read as the holy city's rule (the Qiblai kit keeps its domes
-    to the Temple Mountain): in Qiblai a dome goes on a chapel only. The domed plan is one storey in every mass by construction.
-    If the ruling is for every town, set DOMES.town to ['chapel']: nothing else changes. */
- const DOMES={town:['chapel','temple'],qiblai:['chapel']};
+ /* the owner, 2026-12-07: "qiblai will not have domes but other settlements can" (the Qiblai kit keeps its domes to the Temple
+    Mountain). The tiers that may be domed, by site; the domed plan is one storey in every mass by construction. */
+ const DOMES={town:['chapel','temple'],qiblai:[]};
  const domeOK=(tier,site)=>(DOMES[site]||DOMES.town).indexOf(tier)>=0;
  /* the menus the plan, the family and the tier set */
  const FAMILY={axial:[['tibetan',5],['persian',2],['indian',2],['turkish',1]],tower:[['tibetan',7],['indian',2],['persian',1]],

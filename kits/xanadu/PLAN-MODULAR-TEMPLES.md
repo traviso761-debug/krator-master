@@ -14,9 +14,9 @@ and what is this plan's guess is marked: **[owner]** is on record in `LORE.md` 6
 1. *Whose temples:* "ordinary temples in the towns and estate villages. we can maybe do a bigger version to make fancy temples
    later." Two tiers are built, `chapel` and `temple`. The `great` tier and the `court` plan that needed it wait for that
    bigger version; Qiblai's eight great monasteries stay as they are.
-2. *Domes:* "domes only on small one-story shrines." Read as the holy city's rule, since the question was Qiblai's: with
-   `site: 'qiblai'` a dome goes on a `chapel` only, and the domed plan is one storey in every mass. In the Sultanate's towns
-   a town temple may still be domed. **If the ruling was meant for every town, it is one line** (`DOMES.town` in the record).
+2. *Domes:* "qiblai will not have domes but other settlements can" (2026-12-07, settling the earlier "domes only on small
+   one-story shrines"). With `site: 'qiblai'` no temple of any tier is domed (`DOMES.qiblai` is empty); elsewhere a chapel or
+   a town temple may be. The domed plan is one storey in every mass.
 3. *What is on the throne:* "each venerates something appropriate and thematic to their name and role." Section 6 proposes
    the eight; with no Order the throne carries the Damsel's image, the Wheel or the dulcimer shrine.
 4. *How far an Order bends the massing:* "strong but not absolute predisposition." An Order's first choice takes 70% of a
@@ -400,6 +400,5 @@ item, the stair's run in the tower and the door positions are T3, where the plan
 
 ## 11. Still the owner's to say
 
-1. **The dome ruling's reach** (ruling 2 above): the holy city only, as built, or every town?
-2. **The eight things venerated** (section 6) are proposed from each Order's name and role. Strike or change any.
-3. **The predispositions and the rooms** (section 6), likewise.
+Settled 2026-12-07: no domes in Qiblai, domes elsewhere; "i like your choices so far" for the things venerated, the
+predispositions, the rooms and the tiles. Next: the eight grand chapels of Qiblai, `kits/qiblai/PLAN-GRAND-CHAPELS.md`.

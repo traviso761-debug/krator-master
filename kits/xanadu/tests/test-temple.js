@@ -104,7 +104,7 @@ for (const O of XO.list) {
   const g = share('gold', 'beacon'), none = share(null, 'beacon');
   T.ok('the Beacon\'s lamp room crowns most of its temples and almost no one else\'s', g > .55 && none < .02, 'gold ' + g + ', no Order ' + none);
 }
-/* ---- the dome ruling (the owner, 2026-12-07: "domes only on small one-story shrines"), read as the holy city's */
+/* ---- the dome ruling (the owner, 2026-12-07: "qiblai will not have domes but other settlements can") */
 {
   let qTemple = 0, qChapel = 0, storeys = 0, town = 0;
   for (let i = 0; i < 3000; i++) {
@@ -113,8 +113,8 @@ for (const O of XO.list) {
     if (X.PARTS[b.slots.crown].dome) { qChapel++; if (b.frame.masses.some(m => m.levels.length > 1)) storeys++; }
     if (X.PARTS[X.temple({ tier: 'temple', order: 'blue', seed: seedOf(i) }).slots.crown].dome) town++;
   }
-  T.ok('in Qiblai no temple of the town tier has a dome', qTemple === 0, qTemple + ' domed');
-  T.ok('in Qiblai a chapel may have one, and every domed chapel is one storey', qChapel > 1000 && storeys === 0, qChapel + ' domed, ' + storeys + ' over one storey');
+  T.ok('in Qiblai no temple has a dome', qTemple === 0, qTemple + ' domed');
+  T.ok('in Qiblai no chapel has one either', qChapel === 0 && storeys === 0, qChapel + ' domed');
   T.ok('in a town the Azure Dream\'s temples are mostly domed', town > 1500, town + ' of 3000');
   T.ok('a forced plan the ruling forbids is not given', X.temple({ tier: 'temple', site: 'qiblai', plan: 'domed', seed: 9 }).frame.kind !== 'domed');
 }
@@ -146,6 +146,7 @@ const find = (o, pred) => { for (let i = 0; i < 5000; i++) { const t = X.temple(
 const tower = find({ tier: 'temple', order: 'crimson' }, t => t.frame.kind === 'tower');
 const axial = find({ tier: 'temple' }, t => t.frame.kind === 'axial' && t.slots['flank.L'] && t.slots['nave.E.0.0']);
 const domedT = find({ tier: 'temple', order: 'blue' }, t => t.frame.kind === 'domed');
+const domedC = find({ tier: 'chapel', order: 'blue' }, t => t.frame.kind === 'domed');
 const low = find({ tier: 'chapel' }, t => X.massOf(t.frame, 'sanctum').levels[0] < 4.45 && t.slots['sh.throne'] === 'dais2');
 const raise = t => { const c = JSON.parse(JSON.stringify(t)), n = X.massOf(c.frame, 'nave'); n.levels[0] += 40; n.h += 40; return c; };
 const nan = t => { const c = JSON.parse(JSON.stringify(t)); c.lot.w = NaN; return c; };
@@ -154,6 +155,7 @@ T.neg('a crown\'s part in the nave\'s slot is caught', sound, X.edit(axial, { sl
 T.neg('a mass standing above the sanctum is caught', sound, raise(axial), axial);
 T.neg('a dome on a tower is caught', sound, X.edit(tower, { slot: 'crown', part: 'onion' }), tower);
 T.neg('a domed temple moved into Qiblai is caught', sound, X.edit(domedT, { style: 'site', value: 'qiblai' }), domedT);
+T.neg('a domed chapel moved into Qiblai is caught too', sound, X.edit(domedC, { style: 'site', value: 'qiblai' }), domedC);
 T.neg('a flat ceiling under a dome is caught', sound, X.edit(domedT, { slot: 'sh.ceil', part: 'coffers' }), domedT);
 T.neg('a jharokha at ground level is caught', sound, X.edit(axial, { slot: 'nave.E.0.0', part: 'jharokha' }), axial);
 T.neg('one flanker without its pair is caught', sound, X.edit(axial, { slot: 'flank.L', part: null }), axial);
