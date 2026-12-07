@@ -183,6 +183,132 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	return super._tree_species(x, z, y, u, u2)
 
 
+## THE TILES (P5 perf gate, 2026-12-07). The Vale's placer draws each prototype as one MultiMesh over the lattice's whole
+## 3 km disc, so nothing was culled: every tree behind the eye was drawn, the hero ones in every shadow pass (the open meadow
+## 43 fps on the RTX lane, 21 ms with the sward off). Here the far ("mid") prototypes, 260 m to 1.5 km, are cut into the four
+## quadrants round the lattice's centre, each its own MultiMeshInstance3D with a tight box: the camera's frustum and the
+## shadow cascades take only the quadrants they see. The near ones (hero trees to 260 m, the ground's clusters to 190 m) stay
+## one node each. Not finer: every node on the foliage and bark shaders takes 16 slots of the instance-uniform buffer (65536),
+## and 1 km tiles overflowed it in the meadow (some 3,700 flora nodes; an overflowing node draws nothing). The lattice, its
+## hashes and its counts are the Vale's, unchanged
+## --flora-untiled: the Vale's one MultiMesh a prototype, for an A/B in the perf gate
+var UNTILED := OS.get_cmdline_user_args().has("--flora-untiled")
+var tile_pools := {}                # "pkey" (near) or "pkey@q" (far, quadrant q) -> Array of MultiMeshInstance3D (one a part)
+var tile_boxes := {}                # the same keys -> AABB of its instances (padded by the prototype's height)
+
+
+func _tile_pool(tkey: String, pkey: String) -> Array:
+	if tile_pools.has(tkey):
+		return tile_pools[tkey]
+	var nodes := []
+	var hero := pkey.ends_with("|2") or pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones")
+	var pi := 0
+	for pt_v: Variant in ((protos.get(pkey, {}) as Dictionary).get("parts", []) as Array):
+		var pt: Dictionary = pt_v
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = ("Flora_%s_%d" % [tkey.replace("|", "_").replace("@", "_").replace(",", "_"), pi]).validate_node_name()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = bool(pt.get("use_colors", false))
+		mm.mesh = pt["mesh"]
+		mm.instance_count = 0
+		mmi.multimesh = mm
+		mmi.material_override = pt["material"]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if hero else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+		nodes.append(mmi)
+		pi += 1
+	tile_pools[tkey] = nodes
+	return nodes
+
+
+## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
+func _compute(centre: Vector2) -> Dictionary:
+	var R: Dictionary = super._compute(centre)
+	if UNTILED:
+		return R
+	var P: Dictionary = R["pools"]
+	var T := {}
+	for pkey: String in P.keys():
+		var buf: PackedFloat32Array = P[pkey]
+		var H := float((protos.get(pkey, {}) as Dictionary).get("H", 20.0))
+		var reach := H * 1.3 + 4.0
+		# the hero prototypes (to HERO_R) and the ground's clusters (to UG_R) stand round the eye: one node each
+		var near := pkey.ends_with("|2") or pkey.begins_with("ug|")
+		for k in int(buf.size() / 12):
+			var x := buf[k * 12 + 3]
+			var y := buf[k * 12 + 7]
+			var z := buf[k * 12 + 11]
+			var tkey := pkey
+			if not near:
+				tkey = "%s@%d" % [pkey, (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)]
+			if not T.has(tkey):
+				T[tkey] = [pkey, [], AABB(Vector3(x, y, z), Vector3.ZERO), buf]
+			var e: Array = T[tkey]
+			# the instance's index (an Array is shared; a packed array taken out of one is a copy, and appending to it
+			# filled nothing: every tile drew empty, perf8)
+			(e[1] as Array).append(k)
+			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - 2.0, z - reach), Vector3(2.0 * reach, reach + 2.0, 2.0 * reach)))
+	# each tile's buffer filled once from its indices
+	for tkey: String in T.keys():
+		var e: Array = T[tkey]
+		var idx: Array = e[1]
+		var src: PackedFloat32Array = e[3]
+		var out := PackedFloat32Array()
+		out.resize(idx.size() * 12)
+		for n in idx.size():
+			var k := int(idx[n])
+			for q in 12:
+				out[n * 12 + q] = src[k * 12 + q]
+		T[tkey] = [e[0], out, e[2]]
+	R["tiles"] = T
+	return R
+
+
+func _apply(R: Dictionary) -> void:
+	if UNTILED:
+		super._apply(R)
+		return
+	_centre = R["centre"]
+	var T: Dictionary = R["tiles"]
+	# a tile the lattice left is freed, never hidden: a hidden node still holds its 16 slots of the instance-uniform buffer
+	for tkey: String in tile_pools.keys():
+		if not T.has(tkey):
+			for mmi_v: Variant in (tile_pools[tkey] as Array):
+				(mmi_v as MultiMeshInstance3D).queue_free()
+			tile_pools.erase(tkey)
+			tile_boxes.erase(tkey)
+	for tkey: String in T.keys():
+		var e: Array = T[tkey]
+		var buf: PackedFloat32Array = e[1]
+		var cnt := int(buf.size() / 12)
+		tile_boxes[tkey] = e[2]
+		for mmi_v: Variant in _tile_pool(tkey, str(e[0])):
+			var mmi := mmi_v as MultiMeshInstance3D
+			var mm := mmi.multimesh
+			mm.instance_count = cnt
+			if mm.use_colors:
+				var cb := PackedFloat32Array()
+				cb.resize(cnt * 16)
+				for k in cnt:
+					for q in 12:
+						cb[k * 16 + q] = buf[k * 12 + q]
+					cb[k * 16 + 12] = 1.0
+					cb[k * 16 + 13] = 1.0
+					cb[k * 16 + 14] = 1.0
+					cb[k * 16 + 15] = 1.0
+				mm.buffer = cb
+			else:
+				mm.buffer = buf
+			mmi.position = Vector3.ZERO
+			mmi.custom_aabb = e[2]
+			mmi.visible = cnt > 0
+	counts["trees"] = int((R["n"] as Dictionary)["trees"])
+	counts["clusters"] = int((R["n"] as Dictionary)["clusters"])
+	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
+	ready_once = true
+
+
 func _process(_dt: float) -> void:
 	if _lib_task != -1:
 		if WorkerThreadPool.is_task_completed(_lib_task):

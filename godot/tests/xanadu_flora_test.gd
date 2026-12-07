@@ -68,6 +68,52 @@ func _process(_dt: float) -> bool:
 	return true
 
 
+## THE TILES (xa_flora.gd, P5): every instance the lattice placed is in a tile node that is drawn (visible in the tree, its
+## multimesh holding it) and inside the node's box (custom_aabb, the frustum's and the shadows' cull): a box that misses its
+## instances culls them (perf8: the meadow drew no plant)
+func _tile_checks(flora: Node3D) -> void:
+	var R: Dictionary = flora.get("_res")
+	var placed := 0
+	for pk: String in (R.get("pools", {}) as Dictionary).keys():
+		placed += int(((R["pools"] as Dictionary)[pk] as PackedFloat32Array).size() / 12)
+	var held := 0
+	var outside := 0
+	var hidden := 0
+	var nodes := 0
+	var first := ""
+	var tp: Dictionary = flora.get("tile_pools")
+	for tkey: String in tp.keys():
+		var parts: Array = tp[tkey]
+		if parts.is_empty():
+			continue
+		var mmi := parts[0] as MultiMeshInstance3D
+		nodes += parts.size()
+		var mm := mmi.multimesh
+		if not mmi.is_visible_in_tree() or mm.instance_count == 0:
+			hidden += 1
+		held += mm.instance_count
+		var box := mmi.custom_aabb.grow(0.01)
+		# the tile's buffer as the worker cut it (the headless renderer gives no instance transform back)
+		var tb: PackedFloat32Array = ((R.get("tiles", {}) as Dictionary).get(tkey, [null, PackedFloat32Array()]) as Array)[1]
+		for k in int(tb.size() / 12):
+			var o := Vector3(tb[k * 12 + 3], tb[k * 12 + 7], tb[k * 12 + 11])
+			if not box.has_point(o):
+				outside += 1
+				if first == "":
+					first = "%s: %s not in %s" % [tkey, str(o), str(box)]
+	ok("the tiles hold every placed plant (%d of %d, %d nodes)" % [held, placed, nodes], placed > 0 and held == placed)
+	ok("  every tile drawn (%d hidden)" % hidden, hidden == 0)
+	ok("  every plant inside its tile's box (%d outside)" % outside, outside == 0, first)
+	# negative: a box shifted off its instances is caught
+	var tk0: String = tp.keys()[0] if tp.size() > 0 else ""
+	var tb0: PackedFloat32Array = ((R.get("tiles", {}) as Dictionary).get(tk0, [null, PackedFloat32Array()]) as Array)[1] if tk0 != "" else PackedFloat32Array()
+	if tb0.size() >= 12:
+		var m0 := (tp[tk0] as Array)[0] as MultiMeshInstance3D
+		var o0 := Vector3(tb0[3], tb0[7], tb0[11])
+		ok("  the first plant is in its box", m0.custom_aabb.grow(0.01).has_point(o0))
+		ok("  negative: a box 5 km off misses its plant", not m0.custom_aabb.grow(0.01).has_point(o0 + Vector3(5000.0, 0.0, 0.0)))
+
+
 func _checks() -> void:
 	var m: Dictionary = scene.get("metrics")
 	var flora: Node3D = scene.get("flora")
@@ -85,6 +131,7 @@ func _checks() -> void:
 
 	flora.call("settle")
 	ok("the library read on its worker (lib_ok, %d ms)" % int(flora.get("lib_ms")), bool(flora.get("lib_ok")))
+	_tile_checks(flora)
 	# the start (Erehwon's seat): the city's core (ev_flora CITY_R) is the city's own, its ring takes gardens and the country
 	var city_r := 1350.0
 	var near := 0
