@@ -12,10 +12,13 @@ extends "res://erehwon_vale/ev_flora.gd"
 
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const TRAIL_BIN := 4.0
-const TOWN_K := 0.92                # the footprint's share kept clear (its edge grows into the country)
+const TOWN_K := 0.92                # the footprint's reach (its edge grows into the country)
+const CORE_K := 0.45                # the share of it kept clear: the town's core. Between core and edge its gardens and orchards
+                                    # (the kit's XPLANT trees) stand among the country's: no bare 2 km disc round Erehwon
+const GARDEN := 0.45                # the chance a planted cell of the ring is a garden tree
 
 var region: RefCounted = null
-var towns_r: Array = []             # [x, z, r] in the scene frame
+var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
 
 
@@ -49,7 +52,7 @@ func _keep_outs() -> void:
 		var v: Array = tw[id]
 		var s: Vector2 = region.call("sphere_to_scene", float(v[0]), float(v[1]))
 		var r := float(v[3]) if v.size() > 3 else 500.0
-		towns_r.append([s.x, s.y, r * TOWN_K])
+		towns_r.append([s.x, s.y, r * TOWN_K * CORE_K, r * TOWN_K])
 	for tr_v: Variant in (idx.get("trails", []) as Array):
 		var pts: Array = (tr_v as Dictionary)["pts"]
 		for k in range(pts.size() - 1):
@@ -61,7 +64,7 @@ func _keep_outs() -> void:
 				trail_bins[Vector2i(floori(p.x / TRAIL_BIN), floori(p.y / TRAIL_BIN))] = true
 
 
-## in a town's footprint, or on a trail (its tread and TRAIL_CLEAR either side)
+## in a town's core, or on a trail (its tread and TRAIL_CLEAR either side)
 func _in_house(x: float, z: float, pad: float) -> bool:
 	for t_v: Variant in towns_r:
 		var t: Array = t_v
@@ -94,6 +97,29 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	Z["vale"] = maxf(float(Z["vale"]), HILL_VALE * hill)
 	Z["forest"] = maxf(float(Z["forest"]), HILL_WOOD * hill * smoothstep(0.35, 0.8, float(Z["grove"])))
 	return Z
+
+
+## in a town's ring (outside its core, inside its footprint)
+func _in_ring(x: float, z: float) -> bool:
+	for t_v: Variant in towns_r:
+		var t: Array = t_v
+		var d := Vector2(x - float(t[0]), z - float(t[1])).length()
+		if d >= float(t[2]) and d < float(t[3]):
+			return true
+	return false
+
+
+## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees)
+func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
+	if _in_ring(x, z) and not _in_house(x, z, 0.0) and (ground.call("lake_at", x, z) as Dictionary).is_empty() 			and Vector2(x, z).length() >= CITY_R and _slope(x, z, y) < 0.3:
+		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
+		if KRand.unit(h) < GARDEN and u < 0.6:
+			var kinds: Array = ["orchard", "shade", "tree"]
+			var list: Array = XPLANT[kinds[int(KRand.unit(KRand.mix32(h + 1)) * 3.0) % 3]]
+			var sp := str(list[int(u2 * list.size()) % list.size()])
+			if by_species.has(sp):
+				return sp
+	return super._tree_species(x, z, y, u, u2)
 
 
 func _process(_dt: float) -> void:

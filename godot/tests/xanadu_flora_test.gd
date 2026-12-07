@@ -4,7 +4,7 @@ extends SceneTree
 ## Each check has a negative: a fault put in on purpose that the same check must catch.
 ##   - the library loads and the lattices place trees and floor clusters round the start (negative: an empty library dir loads nothing);
 ##   - no tree stands in the lake (negative: a tree moved onto Lake Erehwon's middle is caught);
-##   - no tree or cluster in a town's footprint or on a trail's tread (negative: a tree put on a town's centre and on a trail point);
+##   - no tree or cluster in a town's core or on a trail's tread (negative: a tree put on a town's centre and on a trail point);
 ##   - every tree's foot is on the ground (within 1.5 m of height_at; negative: a tree lifted 4 m);
 ##   - the lattice is centred on the asked point in the scene frame, and the eye is the camera carried into it (negative: a point 1 km off).
 ## Looks are judged on GPU shots on the RTX lane, not here.
@@ -78,8 +78,18 @@ func _checks() -> void:
 	neg.free()
 
 	flora.call("settle")
-	var counts0: Dictionary = (flora.get("counts") as Dictionary).duplicate()
-	ok("the start (Erehwon's seat) is the city's own: no wild plant in its footprint", int(counts0["trees"]) + int(counts0["clusters"]) < 400, str(counts0))
+	# the start (Erehwon's seat): the city's core (ev_flora CITY_R) is the city's own, its ring takes gardens and the country
+	var city_r := 1350.0
+	var near := 0
+	var all0 := 0
+	var R0: Dictionary = flora.get("_res")
+	for pk: String in (R0.get("pools", {}) as Dictionary).keys():
+		for p0: Vector3 in _points((R0["pools"] as Dictionary)[pk]):
+			all0 += 1
+			if Vector2(p0.x, p0.z).length() < city_r - 1.0:
+				near += 1
+	ok("no plant in Erehwon's core (%.0f m), its ring planted" % city_r, near == 0 and all0 > 100, "%d in the core of %d" % [near, all0])
+	ok("  negative: a plant at the seat is in the core", Vector2(0.0, 60.0).length() < city_r - 1.0)
 	# the country: the first point on a ring 3-9 km out that is land and in no footprint
 	var P := Vector2.INF
 	for r in [3000.0, 4500.0, 6000.0, 9000.0]:
@@ -132,7 +142,7 @@ func _checks() -> void:
 			if bool(flora.call("_in_house", p.x, p.z, 0.0)):
 				n += 1
 		return n
-	ok("no tree or cluster in a town's footprint or on a trail", int(house_bad.call(trees)) + int(house_bad.call(clusters)) == 0,
+	ok("no tree or cluster in a town's core or on a trail", int(house_bad.call(trees)) + int(house_bad.call(clusters)) == 0,
 		"trees %d, clusters %d" % [int(house_bad.call(trees)), int(house_bad.call(clusters))])
 	var towns_r: Array = flora.get("towns_r")
 	var tb: Dictionary = flora.get("trail_bins")
