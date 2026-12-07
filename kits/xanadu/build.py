@@ -71,7 +71,7 @@ def interiors_bundle():
 # (its rows and views), with the Orders (88v), the record (88w: XTEMPLE, on core/modhouse), the parts (88x) and the frame and defs
 # (88xb) from extra/, and the sheet's own library bind and tags read in place. The kit's sheet does not take them.
 TEMPLES = '--temples' in sys.argv
-XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js', '88x-xt-temple-parts.js')   # no builders (88xb's and 88xc's defs reseed)
+XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js', '88wd-xt-temple-lights.js', '88x-xt-temple-parts.js')   # no builders (88xb's and 88xc's defs reseed)
 if TEMPLES:
     XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
     # the halls' catalog pieces (altars, images, banners, lamps, prayer wheels): the catalog's furniture as one closure

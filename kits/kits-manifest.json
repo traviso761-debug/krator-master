@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 87,
-  "totalPieces": 3420,
+  "kitCount": 88,
+  "totalPieces": 3425,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -41086,6 +41086,97 @@
           ],
           "fw": 13.0,
           "fd": 16.0
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-temples": {
+      "id": "xanadu-temples",
+      "name": "Xanadu Temples & the Grand Chapels of Qiblai",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 3.0,
+      "access": "ground",
+      "pieceCount": 5,
+      "tradeCount": 0,
+      "order": [
+        "xa_temple_chapel",
+        "xa_temple_grand",
+        "xa_temple_town",
+        "xa_temple_grand_hall",
+        "xa_temple_hall"
+      ],
+      "pieces": {
+        "xa_temple_chapel": {
+          "name": "Modular chapel",
+          "w": 19.0,
+          "d": 38.0,
+          "h": 24.0,
+          "variants": 8,
+          "family": "Modular temples — chapel",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 18.0,
+          "fd": 37.0
+        },
+        "xa_temple_grand": {
+          "name": "Grand chapel",
+          "w": 39.0,
+          "d": 70.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — the grand chapels of Qiblai",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 38.0,
+          "fd": 69.0
+        },
+        "xa_temple_town": {
+          "name": "Modular temple",
+          "w": 29.0,
+          "d": 57.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — town",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 28.0,
+          "fd": 56.0
+        },
+        "xa_temple_grand_hall": {
+          "name": "Grand chapel hall",
+          "w": 24.0,
+          "d": 70.0,
+          "h": 16.0,
+          "variants": 8,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 23.0,
+          "fd": 69.0
+        },
+        "xa_temple_hall": {
+          "name": "Temple hall",
+          "w": 22.0,
+          "d": 44.0,
+          "h": 10.0,
+          "variants": 3,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 21.0,
+          "fd": 43.0
         }
       },
       "trades": {}

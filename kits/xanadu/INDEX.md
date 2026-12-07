@@ -60,6 +60,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `88h-xa-gihon.js` | 9 | the dresses (a wrap of kput, as 88f's white dres (23); the Sultan's Mint (42); the assessors' hall (56); the treasury (67); the two dresses as twins of the kit's own defs (81) |
 | `88k-xa-landing.js` | 19 | XANADU — the lake town's landing stair and its g (1) |
 | `88l-xa-mine-works.js` | 10 | XANADU — the mines' works: the stamp mill and th (1) |
+| `88m-xa-beast-stable.js` | 4 |  |
 | `89-xa-trades.js` | 5 |  |
 
 ## targets/

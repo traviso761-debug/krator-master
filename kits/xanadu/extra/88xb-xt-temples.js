@@ -139,6 +139,9 @@ function xtDraw(T){reseed(36101+(T.seed%97));const F=T.frame,S=T.slots,P=F.plint
  const cf=XT_DRAW[S.crown];if(cf)cf({x:san.cx,z:san.cz,y:san.top,w:san.tw,d:san.td,H:H.crownTip-H.sanctumTop,T,col});else reportErr('xtemple: no crown '+S.crown);
  /* the front, on the face the way in stands on */
  const ff=XT_DRAW[S.front];if(ff)ff({x:0,z:F.entry,y:P+F.entryY,w:E.m.w,h:E.m.h,T,col});else reportErr('xtemple: no front '+S.front);
+ /* the street door's two lanterns, on brackets from the wall, where the record's porch lights burn (88wd) */
+ if(XTEMPLE.porchLamps)for(const p of XTEMPLE.porchLamps(T)){vB('vWood',p[0],p[1]+.22,p[2]-.3,.07,.07,.7,0,col.dark);vB('vWood',p[0],p[1]+.02,p[2],.03,.2,.03,0,col.dark);
+  vPst('xColG',p[0],p[1]-.24,p[2],.11,.26,col.gold);vBall('vBulb',p[0],p[1]-.1,p[2],.08);}
  /* the flankers, a pair */
  const fl=S['flank.L'];if(fl){const fa=XTEMPLE.flankAt(T),fn=XT_DRAW[fl==='chhatri'?'fchhatri':fl];
   for(const s of[-1,1]){if(fa.roof)fn({x:s*(nave.tw/2-1.0),z:nave.cz+nave.td/2-1.0,y:nave.top+.35,top:H.flankTop,roof:true,T,col});

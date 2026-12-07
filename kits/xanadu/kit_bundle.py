@@ -46,7 +46,18 @@ QIBLAI = ['89q0-qb-helpers.js', '89q0x-qb-xanadui.js', '89q0y-qb-script.js', '89
           '89q2-qb-trades.js', '89q3-qb-sacred.js', '89q3m-qb-meditation.js', '89q4-qb-temple.js', '89q5-qb-interiors.js']
 
 
-def files(scrap=False, qiblai=False, modular=False):
+# The modular temples (PLAN-MODULAR-TEMPLES.md) and Qiblai's eight grand chapels, opt-in (temples=True, for the Godot pack
+# 'xanadu-temples': tools/kit_pack.py): the records, the lights, the drawers and their defs, and the Qiblai kit's helpers the
+# Qiblai grammar draws through. The halls' catalog pieces are not here: a host places them from XTEMPLE.hall's layout.
+TEMPLES = ['88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js',
+           '88wd-xt-temple-lights.js', '88x-xt-temple-parts.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+
+
+TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'
+TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open }'
+
+
+def files(scrap=False, qiblai=False, modular=False, temples=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
@@ -59,6 +70,11 @@ def files(scrap=False, qiblai=False, modular=False):
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     if qiblai:   # the Qiblai kit's buildings (QIBLAI above), read in place
         names.update({f: os.path.join(QIBLAI_DIR, f) for f in QIBLAI})
+    if temples:
+        names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        names.update({f: os.path.join(HERE, 'extra', f) for f in TEMPLES})
+        names['89q0-qb-helpers.js'] = os.path.join(QIBLAI_DIR, '89q0-qb-helpers.js')
     if modular:
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
@@ -188,14 +204,15 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
 HOLLOW_EXTRA = os.path.join(HERE, 'extra', '89yh-xak-hollow.js')
 
 
-def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False):
+def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     hollow=True builds every def that has an interior set item with hollow walls round its rooms (HOLLOW_EXTRA above).
     modular=True adds the modular houses (core/modhouse, the kit's or Qiblai's mod records and parts, core/rand and the
-    Vernacular's hollow bodies: PLAN-MODULAR-HOUSES.md). Without any the bundle is what it always was."""
-    fs = files(scrap, qiblai, modular=modular)
+    Vernacular's hollow bodies: PLAN-MODULAR-HOUSES.md). temples=True adds the modular temples and the grand chapels (TEMPLES
+    above). Without any the bundle is what it always was."""
+    fs = files(scrap, qiblai, modular=modular, temples=temples)
     if hollow:
         import xanadu as kxa
         vsrc = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src')
@@ -208,11 +225,14 @@ def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False):
         body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
         fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL
-    if scrap or modular:
+    if scrap or modular or temples:
         body = 'var KRAND;' + NL + body
     if scrap:
         assert SCRAP_LOCK_OLD in tail, 'kit_bundle: the proto door line moved; update SCRAP_LOCK_OLD'
         tail = SCRAP_TAIL_HEAD + tail.replace(SCRAP_LOCK_OLD, SCRAP_LOCK_NEW)
+    if temples:   # XAK.proto(key, v, {lit: true}) reaches the hall's builder (88xc: the host lights the hall itself)
+        assert TEMPLES_PLACE_OLD in tail, 'kit_bundle: the proto place line moved; update TEMPLES_PLACE_OLD'
+        tail = tail.replace(TEMPLES_PLACE_OLD, TEMPLES_PLACE_NEW)
     if qiblai:
         assert QIBLAI_DIMS_OLD in tail and QIBLAI_BIND_OLD in tail, 'kit_bundle: xakDims or xakBind moved; update QIBLAI_*_OLD'
         tail = tail.replace(QIBLAI_DIMS_OLD, QIBLAI_DIMS_NEW).replace(QIBLAI_BIND_OLD, QIBLAI_BIND_NEW)

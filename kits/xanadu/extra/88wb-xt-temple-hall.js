@@ -8,7 +8,7 @@
      back     the wall behind it (kind 'back': the part), the Wheel over it (kind 'wheel')
      offer    the honey altar and the milk altar before the dais (beside it in a narrow room), the seven bowls, lamp racks, censers
      flank    banners, lamp trees, or the hour drum and the gong
-     ceil     the ceiling's part (kind 'ceil'); light: a wheel or rings of lamps (kinds 'lampwheel', 'rings'), or pieces
+     ceil     the ceiling's part (kind 'ceil'); light: a wheel or rings of lamps (kinds 'lampwheel', 'rings'), two lamps on the throne's step ('altarlamp'), lamps on a great nave's columns ('collamp') or hung down a small one's axis ('hanglamp'), or pieces
      floor    the runner on the axis, a carpet (kinds 'runner', 'carpet'), cushions before the throne
    and the nave: its runner, its seats (kind 'seat': exactly XTEMPLE.seats(T) of them, on XTEMPLE.seatSpots), its walls' dress
    (prayer wheels as pieces; kinds 'hanging', 'muralband'), its light.
@@ -70,11 +70,16 @@
    for(let i=0;i<k;i++)for(const s of[-1,1])cols.push({room:'sanctum',x:s*cx,z:R(k===1||z1<=z0?(z0+z1)/2:z0+(z1-z0)*i/(k-1)),h:A.h,r:.34});}
   for(const c of X.naveCols(T))cols.push({room:'nave',x:c.x,z:c.z,h:N.h,r:c.r});
   put('ceil','ceil','sanctum',{part:S['sh.ceil']});
+  /* every throne has its two lamps, on the dais's first step at its front corners (kind 'altarlamp'): whatever else lights the
+     room, what is venerated is never in the dark */
+  for(const s of[-1,1])put('light','altarlamp','sanctum',{x:R(s*(W0/2-.3)),y:R(P[S['sh.throne']].tiers?.4:0),z:R(zf-.22)});
   const li=S['sh.light'],lz=R((zf+A.z1)/2);
   if(li==='lampwheel')put('light','lampwheel','sanctum',{x:0,y:R(A.h-P.lampwheel.drop),z:lz,r:R(Math.max(.8,Math.min(1.6,sw*.2)))});
   else if(li==='rings')put('light','rings','sanctum',{x:0,y:R(A.h-P.rings.drop),z:lz,r:R(Math.max(1,Math.min(2.2,sw*.24)))});
   else if(li==='chandelier')piece('light','sanctum','xanadu_court_great_chandelier',0,lz,0);
   else if(li==='lamps')for(const s of[-1,1])piece('light','sanctum','xanadu_court_lamp_tree',s*(sw/2-.55),A.z1-.55,0);
+  /* daylight alone lights no throne by night: in a great sanctum a lamp tree stands either side of the dais */
+  else if(li==='daylight'&&great)for(const s of[-1,1])piece('light','sanctum','xanadu_court_lamp_tree',s*3.3,zf-.6,0);
   const fo=S['sh.floor'];
   if(fo!=='runner')put('floor','carpet','sanctum',{x:0,z:R((zf+A.z1)/2+.15),w:R(sw-1.0),d:R(A.z1-zf-.5)});
   put('floor','runner','sanctum',{x:0,z:R((zf+.3+A.z1)/2),w:1.4,d:R(A.z1-zf-.3)});
@@ -119,8 +124,15 @@
   const nl=S['nv.light'],nz=R((N.z0+N.z1)/2);
   if(nl==='lampwheel')put('light','lampwheel','nave',{x:0,y:R(N.h-P.lampwheel.drop),z:nz,r:R(Math.max(.8,Math.min(1.6,nw*.16)))});
   else if(nl==='rings')put('light','rings','nave',{x:0,y:R(N.h-P.rings.drop),z:nz,r:R(Math.max(1,Math.min(2.2,nw*.2)))});
-  else for(const s of[-1,1])piece('light','nave','xanadu_court_lamp_tree',s*(nw/2-.6),N.z0+.6,0);
+  else{for(const s of[-1,1])piece('light','nave','xanadu_court_lamp_tree',s*(nw/2-.6),N.z0+.6,0);
+   /* two lamp trees at the sanctum's end leave the far seats dark: lamps hung from the beams down the axis (kind 'hanglamp') */
+   if(!great){const k=Math.max(1,Math.round(nd/3.6)),nc=cols.filter(c=>c.room==='nave');let hx=nw>12?nw/4:0;   /* a wide nave: a row either side */
+    if(hx&&nc.some(c=>Math.abs(Math.abs(c.x)-hx)<.7))hx-=.9;
+    for(let i=0;i<k;i++)for(const s of hx?[-1,1]:[1])put('light','hanglamp','nave',{x:R(s*hx),y:R(Math.max(2.5,N.h-1)),z:R(N.z0+nd*(i+.5)/k)});}}
+  /* a great nave is too wide for what hangs on its axis: a lamp on a bracket on every column, on its aisle side ('collamp') */
+  if(great)for(const c of cols)if(c.room==='nave')put('light','collamp','nave',{x:R(c.x-Math.sign(c.x)*(c.r+.16)),y:2.6,z:c.z});
   return{id:T.id,order:O?O.key:null,floorY:R(T.frame.plinth+N.y),nave:N,sanctum:A,portal,door,cols,items,seats:spots.length,show:show?{part:show,count}:null,shelves};}
+ X.HALL_FLOOR=.3;   /* a hall drawn on its own stands on a podium this high (88xc): its floor, in the drawn hall's frame */
  X.hall=hall;
 })(typeof XTEMPLE!=='undefined'?XTEMPLE:require('./88w-xt-temple-record.js'));
 if(typeof module!=='undefined')module.exports=typeof XTEMPLE!=='undefined'?XTEMPLE:require('./88w-xt-temple-record.js');

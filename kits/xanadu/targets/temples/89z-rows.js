@@ -5,7 +5,7 @@
 const XT_ROW=(order,label)=>({family:label,keys:[0,1].map(v=>({key:'xa_temple_chapel',o:{v,order},label:label+' chapel '+(v+1)}))
  .concat([0,1,2].map(v=>({key:'xa_temple_town',o:{v,order},label:label+' temple '+(v+1)})))});
 const SHEET={title:'Xanadu — Modular Temples',build:'xanadu-temples',ground:'xMeadow',groundRepeat:400,haze:.00042,exposure:1.05,gap:5,
- owns:k=>k==='xa_temple_chapel'||k==='xa_temple_town'||k==='xa_temple_grand'||k==='xa_temple_hall',
+ owns:k=>k==='xa_temple_chapel'||k==='xa_temple_town'||k==='xa_temple_grand'||k==='xa_temple_hall'||k==='xa_temple_grand_hall',
  panes:['vWinClear','vWinLit','xStainedB','xFrostedB','xGlass'],
  budget:{showcase:{tris:3000000,calls:500}},
  rows:[XT_ROW(null,'No Order')].concat(XORDER.list.map(O=>XT_ROW(O.key,O.colour+' Order'))).concat([
@@ -20,8 +20,8 @@ const SHEET={title:'Xanadu — Modular Temples',build:'xanadu-temples',ground:'x
      again with the ceilings and the front wall left off; then two chapels' */
   /* the eight grand chapels of Qiblai (extra/88wc: fixed records of the great tier, in the Qiblai kit's grammar), and their halls */
   {family:'Grand chapels of Qiblai',keys:XORDER.list.map(O=>({key:'xa_temple_grand',o:{v:O.spoke,order:O.key},label:O.colour+' grand chapel'}))},
-  {family:'Grand halls',keys:XORDER.list.map(O=>({key:'xa_temple_hall',o:{v:O.spoke,order:O.key,grand:true},label:O.colour+' grand hall'}))},
-  {family:'Grand halls open',keys:XORDER.list.map(O=>({key:'xa_temple_hall',o:{v:O.spoke,order:O.key,grand:true,open:true},label:O.colour+' grand hall open'}))},
+  {family:'Grand halls',keys:XORDER.list.map(O=>({key:'xa_temple_grand_hall',o:{v:O.spoke},label:O.colour+' grand hall'}))},
+  {family:'Grand halls open',keys:XORDER.list.map(O=>({key:'xa_temple_grand_hall',o:{v:O.spoke,open:true},label:O.colour+' grand hall open'}))},
   {family:'Halls',keys:[null].concat(XORDER.keys).map(order=>({key:'xa_temple_hall',o:{v:0,order},label:(order?XORDER.get(order).colour:'No Order')+' hall'}))},
   {family:'Halls open',keys:[null].concat(XORDER.keys).map(order=>({key:'xa_temple_hall',o:{v:0,order,open:true},label:(order?XORDER.get(order).colour:'No Order')+' hall open'}))},
   {family:'Chapel halls',keys:['crimson','blue','white','green'].map(order=>({key:'xa_temple_hall',o:{v:0,order,tier:'chapel'},label:XORDER.get(order).colour+' chapel hall'}))}])};

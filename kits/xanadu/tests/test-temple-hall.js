@@ -37,7 +37,7 @@ function faults(t, H) {
   }
   /* the axis: 1.4 m clear from the street door to the offerings. Overhead and underfoot do not count; nor does the throne's side */
   for (const i of H.items) {
-    if (['runner', 'carpet', 'ceil', 'lampwheel', 'rings', 'hanging', 'muralband', 'back', 'wheel', 'rill', 'lightbands', 'lightshaft', 'gallery', 'boxwall', 'lamptier', 'bowrack', 'lightwall', 'wheelcover'].indexOf(i.kind) >= 0) continue;
+    if (['runner', 'carpet', 'ceil', 'lampwheel', 'rings', 'hanging', 'muralband', 'back', 'wheel', 'rill', 'lightbands', 'lightshaft', 'gallery', 'boxwall', 'lamptier', 'bowrack', 'lightwall', 'wheelcover', 'hanglamp'].indexOf(i.kind) >= 0) { if (i.kind === 'hanglamp' && i.y < 2.4) bad.push('a lamp hung at head height'); continue; }
     if (i.key === 'xanadu_court_great_chandelier' || i.layer === 'gallery') continue;
     const sz = SIZE[i.key], turned = sz && Math.abs(Math.abs(i.ry) - Math.PI / 2) < .1, hw = sz ? (turned ? sz[1] : sz[0]) / 2 : i.kind === 'seat' ? .3 : .25;
     if (i.room === 'nave' && Math.abs(i.x) - hw < .7 - 1e-6) bad.push(i.kind + ' ' + (i.key || '') + ' in the nave\'s aisle');

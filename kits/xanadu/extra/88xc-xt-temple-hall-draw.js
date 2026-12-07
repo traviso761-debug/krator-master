@@ -61,7 +61,7 @@ function xtVenerate(i,y,col){const x=i.x,z=i.z,w=i.w,h=i.h,g=col.gold;xtReg(i.na
   vBall('xGold',x,y+.58+sh,z,.09,g);kput('xDiscG',[x,y+.06,z+.95],null,[.2,.1,.2],g);}
  else vB('xGoldB',x,y,z,w*.5,h*.6,.5,0,g);}
 
-function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCols(T),O=XORDER.get(T.style.order),N=H.nave,A=H.sanctum,t=N.t,y0=.3,open=!!o.open;
+function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCols(T),O=XORDER.get(T.style.order),N=H.nave,A=H.sanctum,t=N.t,y0=XTEMPLE.HALL_FLOOR,open=!!o.open;
  const fl=XT_FLOOR[T.style.family]||XT_FLOOR.tibetan,flC=xC(fl[1]),plaster=xC(XPAL.wash[2]),C=VERN.cur,oy=C.o.y==null?0:C.o.y,roomH=r=>r==='nave'?N.h:A.h;
  xtReg('Temple hall'+(O?', '+O.order:''),0,(A.z0+N.z1)/2,Math.max(N.x1,(N.z1-A.z0)/2),y0+A.h);
  /* the floor under both rooms and their walls */
@@ -112,7 +112,7 @@ function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCol
   else if(i.kind==='gallery'){xtReg('the gallery',0,i.z,i.w/2,y+1);vB('vWood',0,y-.26,i.z,i.w,.26,i.d,0,col.dark);const ze=i.z-i.d/2;
    vB(XT_MATTE,0,y+.9,ze,i.w,.08,.1,0,col.gold);for(let k=0;k<=Math.round(i.w/1.2);k++)vB(XT_MATTE,-i.w/2+i.w*k/Math.round(i.w/1.2),y,ze,.07,.9,.07,0,col.band);
    for(const s of[-1,1])xtColumn(s*i.w*.28,y0,ze+.2,i.y-.26,.22,T.style.wrap,col);}
-  else if(i.kind==='lightshaft'){xtReg('the shaft of daylight',i.x,i.z,i.r,y0+h);vB('vWinLit',i.x,y0+h-.06,i.z,i.r*2.2,.05,i.r*2.2,0);vB('vWinLit',i.x,y0+2.4,i.z+.4,.16,h-2.5,.16,0);}
+  else if(i.kind==='lightshaft'){xtReg('the shaft of daylight',i.x,i.z,i.r,y0+h);vB('vWinLit',i.x,y0+h-.06,i.z,i.r*2.2,.05,i.r*2.2,0);if(!o.lit)vB('vWinLit',i.x,y0+2.4,i.z+.4,.16,h-2.5,.16,0);}   /* o.lit: the host lights the hall from XTEMPLE.lights, and the beam's stand-in is left out */
   else if(i.kind==='boxwall'){const R=i.room==='nave'?N:A,x=i.face*(R.x1-.2),dz=(i.z1-i.z0)/i.cols;xtReg(i.title?'Shelf: '+i.title+' ('+i.count+' boxes)':'scripture boxes ('+i.count+')',x,(i.z0+i.z1)/2,(i.z1-i.z0)/2,y0+h);
    if(i.title)vB('xGoldB',x-i.face*.24,y0+1.5,(i.z0+i.z1)/2,.02,.16,.7,0,col.gold);   /* the shelf's plate, where its book is named */
    for(let r=0;r<i.rows;r++)for(let q=0;q<i.cols;q++){vB('vWood',x,y0+.5+r*.42,i.z0+dz*(q+.5),.36,.34,dz-.08,0,(r+q)%3===0?col.band:(r+q)%3===1?col.hall:col.dark);vB('xGoldB',x-i.face*.185,y0+.6+r*.42,i.z0+dz*(q+.5),.012,.1,.16,0,col.gold);}
@@ -130,11 +130,14 @@ function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCol
   else if(i.kind==='lightwall'){const x=i.face*(N.x1-.03),dz=(i.z1-i.z0)/i.cols,dy=(i.y1-i.y0)/i.rows,OC=XORDER.list;xtReg('the Light Wall ('+i.count+' lights)',x,(i.z0+i.z1)/2,(i.z1-i.z0)/2,y0+i.y1);
    for(let r=0;r<i.rows;r++)for(let q=0;q<i.cols;q++)vB('xStainedB',x,y0+i.y0+r*dy+.08,i.z0+dz*(q+.5),.04,dy-.16,dz-.16,0,xC(OC[(r*3+q)%8].wall).lerp(col.white,.25));
    for(let q=0;q<=i.cols;q++)vB(XT_MATTE,x-i.face*.03,y0+i.y0,i.z0+dz*q,.08,i.y1-i.y0,.1,0,col.dark);for(let r=0;r<=i.rows;r++)vB(XT_MATTE,x-i.face*.03,y0+i.y0+r*dy-.05,(i.z0+i.z1)/2,.08,.1,i.z1-i.z0,0,col.dark);}
-  else if(i.kind==='lightbands'){const OC=XORDER.list,dz=(i.z1-i.z0)/i.n;for(let k=0;k<i.n;k++)vB(XT_MATTE,i.x1-2.6-k*.25,y0+.006+k*.001,i.z0+dz*(k+.5),5.2,.012,dz*.72,0,xC(OC[k].wall).lerp(col.white,.3));}
+  else if(i.kind==='lightbands'&&!o.lit){const OC=XORDER.list,dz=(i.z1-i.z0)/i.n;for(let k=0;k<i.n;k++)vB(XT_MATTE,i.x1-2.6-k*.25,y0+.006+k*.001,i.z0+dz*(k+.5),5.2,.012,dz*.72,0,xC(OC[k].wall).lerp(col.white,.3));}
   else if(i.kind==='rill'){vB('xWaterB',i.x,y-.01,i.z,i.w,.03,i.d,0,xC(XPAL.water));for(const s of[-1,1])vB('vStone',i.x+s*(i.w/2+.05),y-.01,i.z,.1,.035,i.d,0,col.stone);}
   else if(i.kind==='hearth'){xtReg('tea hearth',i.x,i.z,.8,y+1);vB('vStone',i.x,y,i.z,i.w,.35,i.d,0,col.stone);vB('vDarkB',i.x,y+.35,i.z,i.w-.4,.03,i.d-.4,0);for(const e of[[-.3,-.2],[.3,.15],[0,.35]]){vBall('xGold',i.x+e[0],y+.56,i.z+e[1],.17,col.gold);vPst('xColG',i.x+e[0],y+.36,i.z+e[1],.13,.08,col.gold);}}
   else if(i.kind==='basin'){xtReg('lily basin',i.x,i.z,i.r+.1,y+.7);kput('xDrumS',[i.x,y,i.z],null,[i.r,.45,i.r],col.stone);kput('xDiscWater',[i.x,y+.44,i.z],null,[i.r*.86,.03,i.r*.86],xC(XPAL.water));kput('xConeW',[i.x,y+.46,i.z],null,[.07,.14,.07],col.white);}
   else if(i.kind==='wheelcover')vB('vClothB',i.face*(N.x1-.46),y+.02,i.z,.1,i.h,i.w,0,col.hall);
+  else if(i.kind==='altarlamp'){vPst('xColG',i.x,y,i.z,.09,.22,col.gold);vPst('xColG',i.x,y+.22,i.z,.13,.05,col.gold);vBall('vBulb',i.x,y+.33,i.z,.055);}
+  else if(i.kind==='hanglamp'){vBeam([i.x,y+.25,i.z],[i.x,y0+h,i.z],.015,col.dark);vPst('xColG',i.x,y,i.z,.11,.2,col.gold);vBall('vBulb',i.x,y+.1,i.z,.07);}
+  else if(i.kind==='collamp'){vB('xGoldB',i.x,y-.1,i.z,.2,.05,.2,0,col.gold);vPst('xColG',i.x,y-.05,i.z,.05,.1,col.gold);vBall('vBulb',i.x,y+.1,i.z,.06);}
   else if(i.kind==='lampwheel'){xtReg('wheel of butter lamps',i.x,i.z,i.r,y0+h);xtLampRing(i.x,y,i.z,i.r,y0+h,col,true);}
   else if(i.kind==='rings'){xtReg('rings of lamps',i.x,i.z,i.r,y0+h);xtLampRing(i.x,y,i.z,i.r,y0+h,col,false);xtLampRing(i.x,y+.7,i.z,i.r*.66,y0+h,col,false);xtLampRing(i.x,y+1.3,i.z,i.r*.36,y0+h,col,true);}
   else if(i.kind==='ceil'&&!open){const R=i.room==='nave'?N:A,cx=0,cz=(R.z0+R.z1)/2,w=R.x1-R.x0+2*t,d=R.z1-R.z0+2*t,yc=y0+R.h,p=i.part;
@@ -156,8 +159,12 @@ function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCol
 
 function xtHallBuild(G,o){const tier=o.tier==='chapel'?'chapel':'temple',ti=tier==='temple'?1:0,v=o.v|0;
  /* o.grand: a grand chapel of Qiblai's hall (88wc), o.order its Order */
+ if(o.grand&&!o.order)o=Object.assign({},o,{order:XORDER.keys[((v%8)+8)%8]});
  const T=o.temple||(o.grand?XTEMPLE.grand(o.order,{world:o.world,id:'qb_grand_'+o.order+'.hall'+(o.open?'.open':'')}):null)||XTEMPLE.temple({tier,order:o.order,site:o.site,plan:o.plan,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(36101,ti,v),
   id:o.id!=null?o.id:'xa_temple_hall.'+tier+(o.order?'.'+o.order:'')+'#'+v+(o.open?'.open':''),world:o.world});
  G.userData.xtemple=T;G.userData.xthall=true;xtHall(T,o);}
 function buildXaTempleHall(G,o){reseed(36211+(o.v|0));xtHallBuild(G,o);}
+/* a grand chapel's hall, a variant a spoke (the Godot pack takes it by o.v: tools/kit_pack.py 'xanadu-temples') */
+function buildXaTempleGrandHall(G,o){reseed(36251+(o.v|0));xtHallBuild(G,Object.assign({},o,{grand:true}));}
+XA.def({key:'xa_temple_grand_hall',name:'Grand chapel hall',family:'Modular temples — halls',tags:{type:['religious'],wealth:'civic',lit:false},w:24,d:70,h:16,fw:23,fd:69,nv:8,build:buildXaTempleGrandHall});
 XA.def({key:'xa_temple_hall',name:'Temple hall',family:'Modular temples — halls',tags:{type:['religious'],wealth:'civic',lit:false},w:22,d:44,h:10,fw:21,fd:43,nv:3,build:buildXaTempleHall});

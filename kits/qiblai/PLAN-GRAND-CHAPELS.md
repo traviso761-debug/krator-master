@@ -9,7 +9,8 @@ shiny".
 |---|---|
 | Built | the `great` tier and the `court` plan in the record (`kits/xanadu/extra/88w`); the eight as fixed records, `XGRAND` and `XTEMPLE.grand(order)` (`88wc`, ids `qb_grand_<order>`); the tier's hall layers and the eight showpieces, counted (`88wb`); the Library's shelves and their books (`88wab`, `XLORE`); the Qiblai grammar in the drawer (`88xb` through the Qiblai kit's helpers, read in place); the def `xa_temple_grand` and three rows on `kits/xanadu/dist/xanadu-temples.html` (the chapels, their halls closed, their halls open). Tests: `kits/xanadu/tests/test-temple.js`, `test-temple-hall.js`; the page's `verify.py --assert` |
 | Where they are drawn | on Xanadu's temples page, not the Qiblai kit's sheet: the generator lives in the Xanadu kit and the temples page is its page. Step G2's "on the Qiblai kit's sheet" is dropped |
-| Not built | G3: the chapels' own walls are still solid, and each hall is drawn beside its chapel, not inside it. G4: the eight lots in the clergy ring of `settlements/qiblai`. G5: Godot protos. The gate hall with the four kings, the inner kora's wheels on the sanctum wall and the sacristy are in section 4's list and not yet in the layout |
+| Lit, and in Godot | the owner, 2026-12-07: "now give me fully operational godot lighting on all of these". Section 10: every lamp, wheel, wall of lamps, shaft and beacon as a record (`88wd`, `XTEMPLE.lights`), and the eight standing lit in Godot (`godot/grand_chapels.tscn`), run from the sky's clock |
+| Not built | G3: the chapels' own walls are still solid, and each hall is drawn beside its chapel, not inside it (in Godot too: the halls stand 120 m behind their chapels). G4: the eight lots in the clergy ring of `settlements/qiblai`. The gate hall with the four kings, the inner kora's wheels on the sanctum wall and the sacristy are in section 4's list and not yet in the layout |
 | Stand-ins | every venerated piece and the five showpiece props are simple shapes until the fifteen models are made (section 6) |
 | The matte ruling | Qiblai's walls are a matt wash (`XT_MATTE`), its flat roofs an open earth deck behind the parapet (`xtFlatRoof`), the Orders' colours pulled a little toward earth, the columns lacquer in the Order's colour banded in gilt; lacquer furniture is a satin (roughness .5), gilt .32 |
 
@@ -177,3 +178,52 @@ the layout gives it. The seven things venerated are in `kits/xanadu/PLAN-MODULAR
 | the reading stand | 0.9 x 0.5 x 0.45 | A low Tibetan reading desk for a monk seated on the floor, painted wood in saffron and red with gilt lotus panels on its front, a sloped top holding an open loose-leaf book and its cloth cover, a small electric lamp with a brass shade at one corner |
 | the lily basin | 1.1 x 1.1 x 0.8 | A round white marble basin on a short fluted foot, water to the rim, three white water lilies with their pads floating, a thin band of crimson inlay round the rim, polished stone, still water |
 
+## 10. Lighting, and the eight in Godot (2026-12-07)
+
+**The lights are records** (`kits/xanadu/extra/88wd-xt-temple-lights.js`, `[G data]`): `XTEMPLE.lights(T)` gives every light of a
+temple's hall and of its outside from the hall's own layout, so the page and Godot light the same hall. A light says what
+it burns in (a catalog piece or a layout item: nothing shines without one), what burns (butter, oil, azure, a hearth,
+electric; the sun, the sky), its power in lamps, its reach, how it flickers, and when: always (a lamp), by day (daylight
+let in), at noon, or by night (the outside). `XTEMPLE.lightFaults` are the rules, and they changed the layout:
+
+| Rule | What it made |
+|---|---|
+| every seat is within reach of a lamp that always burns | a third of ordinary temples failed: two lamp trees at the sanctum's end left the far seats dark. Now a great nave has a lamp on a bracket on every column (`collamp`), a small nave lamps hung from its beams, in two rows where it is wide (`hanglamp`) |
+| the throne has light on it | every throne has two lamps on its first step (`altarlamp`); a sanctum lit by daylight alone has lamp trees by the dais |
+| electric light only where the record wires it | the History Monks' and the Beacon's alone |
+| a room's caps | at most 96 lights a hall and four casting shadows |
+| the wall of lamps shows its count | 365 flames, and a pool of light every 3 m of wall standing for them |
+
+| Chapel | Its own light |
+|---|---|
+| the Flashing Eye | the shaft of daylight down the tower onto the Eye, by day; at noon the lens throws it down the nave (the flash, an hour either side of noon) |
+| the Library of the Open Record | an electric lamp at every reading stand, one a shelf (28); an electric wheel and chandelier |
+| the Beacon | the 365 lamps; the first lamp on the throne; by night the lamp room's beacon and its beam turning over the city (16 s a turn) |
+| Viridian Thought | the light well over the Mother Bush, by day; the tea hearth |
+| the Iridescent Order | the Light Wall: seven bands of colour across the floor by day, lying further the lower the sun and creeping along through the day; by night the hall's lamps through the glass, outside |
+| the Azure Dream | the sleepers' lamps: azure, and low |
+| the Violet Storm, the White Lily | butter lamps: rings, column lamps, racks |
+
+Outside, by night: a lantern on a bracket either side of every street door (drawn by the chapel's drawer where the
+record's porch lights burn, `XTEMPLE.porchLamps`), a lantern crown's glow, the windows.
+
+**In Godot** (`godot/grand_chapels.tscn`): the eight in a row, their halls 120 m behind them, from three exports:
+
+    python3 kits/xanadu/tools/godot_chapels.py --packs
+
+| File | What |
+|---|---|
+| `godot/data/qiblai/chapels/kits/xanadu-temples.glb` | the kit pack `xanadu-temples` (`tools/kit_pack.py`; `kits/xanadu/kit_bundle.py` `temples=True`): `xa_temple_grand` and `xa_temple_grand_hall`, a variant a spoke |
+| `godot/data/qiblai/chapels/props/catalog-props.glb` | the 18 catalog pieces the halls take (`tools/vehicles_pack.py --only`) |
+| `godot/data/qiblai/chapels/chapels.json` | each chapel's rooms, pieces (at the catalog's own mounting heights), lights, flames and shelves |
+| `godot/krator/temple_lights.gd` | `KratorTempleLights`: a record's lights as OmniLight3D and SpotLight3D, its flames as glowing points, run by the sun's height and the hour; a building's lights fade as one with distance |
+| `godot/qiblai/qb_grand_chapels.gd` | the scene's builder: a hall's inside faces and furniture on the indoor layer under the interior shader (no sun, no sky), its walls, columns and furniture as colliders; the Library's shelf under the reader (`shelf_near`) |
+| `godot/tests/qiblai/grand_chapels_lighting_test.gd` | headless: every light a node; day, noon and night; the beacon turns; a walker in by the door and stopped by a wall and a column |
+
+The sun and the sky's ambient light reach layer 1 only; indoor lights shine on the indoor layer only, so a lamp without a
+shadow does not light the street through a wall. A record's `bounce` (a room's light off its own walls) is not drawn in
+Godot: the interior shader's room ambience stands for it.
+
+Not done: the shots here were rendered on a software Vulkan driver (llvmpipe), not on the owner's GPU; a piece's spoke
+variant (the spoke banner's colour, the Prismarch's seat) is not in the props pack, which holds variant 0 of each; the
+page (`dist/xanadu-temples.html`) does not yet light its halls from the records.
