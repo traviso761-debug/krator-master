@@ -80,16 +80,26 @@ function qnIxType(shell,key,seed,door,prog){const P=prog||qnIxProgram(key),IX=ty
  /* the storeys: each planner level's clear height is its drawn storey less the slab, so level k's floor lies on storey k's base */
  const Dr=door||{n:[0,1],t:0,w:1.2,h:2.2},side=Dr.n[0]!==0,ext=side?hd:hw,dw=Math.max(.95,Math.min(Dr.w+.1,2*ext-1)),tt=Math.max(-ext+dw/2+.35,Math.min(ext-dw/2-.35,Dr.t));
  const fp=(off,t)=>side?W(Dr.n[0]*off,t):W(t,Dr.n[1]*off);   /* a point off the shell's centre along the door's normal, t along its face */
- const poly=[W(-hw,-hd),W(hw,-hd),W(hw,hd),W(-hw,hd)],y=shell.y+.06,SL=.2,hs=shell.hs||[shell.h],levels=hs.map(v=>({h:Math.max(2.2,v-SL)}));
- let B=null;try{B=IX.planBuilding({id:'qiblai.type.'+key+'.'+IX.hash(shell.sig),poly,y,levels,doors:[{at:fp(side?hw:hd,tt),w:dw}],culture:'xanadu',wealth:P.wealth,
-  wall:.2,partition:.12,slab:.2,roof:'flat',windows:false},P.program,P.stair?{seed:seed|0,stair:P.stair}:{seed:seed|0});}   /* prog.stair: the planner's stair (a tower's steep one) */catch(e){return{error:'plan: '+(e&&e.message||e)};}
+ const poly=[W(-hw,-hd),W(hw,-hd),W(hw,hd),W(-hw,hd)],y=shell.y+.06,SL=.2,hs=shell.hs||[shell.h];
+ /* the batter: the kit's storeys lean in (qnStack: each storey's block its base's qnBatK at its top), so a storey above the ground
+    is planned on its block's top where the lean is more than the walls' inset can take (the as-built review, 2026-12-07: the
+    Azure Dream's 52 m ranges' top rooms ran 0.8 m past their block's ends over no floor); an axis that leans less keeps the base's
+    line, so a stair along it still fits both storeys. The ground storey keeps the base's outline, whose edge the street door is
+    on. A plan that finds no stair that way is planned again on the base (as before). prog.batter false: a shell drawn upright */
+ let KB=[];{let bw=shell.w,bd=shell.d;for(const h of hs){const k=P.batter===false||typeof qnBatK!=='function'?1:qnBatK(bw,h,bd);bw*=k;bd*=k;
+   KB.push([(shell.w-bw)/2>.25?bw:shell.w,(shell.d-bd)/2>.25?bd:shell.d]);}}
+ const lpoly=i=>{const a=KB[i][0]/2-inset,b=KB[i][1]/2-inset;return[W(-a,-b),W(a,-b),W(a,b),W(-a,b)];};
+ const plan=lean=>IX.planBuilding({id:'qiblai.type.'+key+'.'+IX.hash(shell.sig),poly,y,levels:hs.map((v,i)=>i&&lean?{h:Math.max(2.2,v-SL),poly:lpoly(i)}:{h:Math.max(2.2,v-SL)}),
+  doors:[{at:fp(side?hw:hd,tt),w:dw}],culture:'xanadu',wealth:P.wealth,wall:.2,partition:.12,slab:.2,roof:'flat',windows:false},P.program,P.stair?{seed:seed|0,stair:P.stair}:{seed:seed|0});   /* prog.stair: the planner's stair (a tower's steep one) */
+ let B=null;try{const lean=KB.some(q=>q[0]!==shell.w||q[1]!==shell.d);B=plan(lean);
+  if(lean&&(B.stairs||[]).length<hs.length-1){B=plan(false);KB=hs.map(()=>[shell.w,shell.d]);}}catch(e){return{error:'plan: '+(e&&e.message||e)};}
  /* prog.doors: more ways in, each {level, n, t, w, h} in the shell's frame as `door` is (a storey above the ground's: the Flashing
     Eye's Lip Range, entered at the bench two storeys over its rock-cut floors). Each is an opening in that storey's outer wall
     (core/walk gaps it), a fixture in its room that keeps the floor before it clear, and a doorway drawn as the street door's,
     with its portal pane on the face; returned in T.more. prog.bulbs false: no electric light (a house with none). prog.stair
     {w, riser, tread}: kits/interiors' stair for every flight (a tower's steep stair, whose run fits a narrow storey) */
  const more=[],inP=(Q,x,z)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
- for(const E of P.doors||[]){const lv=B.levels[E.level|0],sd=E.n[0]!==0,ex=sd?hd:hw,fo=sd?hw:hd;if(!lv)continue;
+ for(const E of P.doors||[]){const lv=B.levels[E.level|0],sd=E.n[0]!==0,lk=E.level|0,lw=lk&&KB[lk]?KB[lk][0]/2-inset:hw,ld=lk&&KB[lk]?KB[lk][1]/2-inset:hd,ex=sd?ld:lw,fo=sd?lw:ld;if(!lv)continue;   /* the storey's own outline (the batter) */
   const ew=Math.max(.95,Math.min(E.w+.1,2*ex-1)),et=Math.max(-ex+ew/2+.35,Math.min(ex-ew/2-.35,E.t)),eh=Math.max(2,Math.min(E.h==null?2.2:E.h,lv.h-.1));
   const f2=(off,t)=>sd?W(E.n[0]*off,t):W(t,E.n[1]*off),at=f2(fo,et),ins=f2(fo-.55,et);let hit=null;
   for(const Wl of B.walls){if(Wl.kind!=='exterior'||Wl.level!==lv.k)continue;const dx=Wl.b[0]-Wl.a[0],dz=Wl.b[1]-Wl.a[1],L=Math.hypot(dx,dz);if(L<ew)continue;
@@ -97,13 +107,23 @@ function qnIxType(shell,key,seed,door,prog){const P=prog||qnIxProgram(key),IX=ty
   if(!hit)continue;const k=more.length;hit.Wl.openings.push({u:hit.u,w:ew,y0:0,y1:eh,door:'more.'+k});
   const R=B.rooms.find(r=>r.level===lv.k&&inP(r.poly,ins[0],ins[1]));
   if(R)R.fixtures.push({i:R.fixtures.length,id:R.id+'.door.more.'+k,kind:'doorway',x:ins[0],z:ins[1],ry:Math.atan2(ins[0]-at[0],ins[1]-at[1]),w:ew,d:.5,h:eh,clearance:{front:1.2},reach:true,stair:null,end:null,bed:0});
+  /* a door of the room's record too (the as-built review, 2026-12-07): a way out the record holds is one an audit checks and a walker starts from */
+  if(R&&R.doors&&R.walls){let bw=null,bd=1e9,bu=0;for(const Wr of R.walls){const u=(at[0]-Wr.a[0])*Wr.t[0]+(at[1]-Wr.a[1])*Wr.t[1],uc=Math.max(0,Math.min(Wr.len,u)),dd=Math.hypot(Wr.a[0]+Wr.t[0]*uc-at[0],Wr.a[1]+Wr.t[1]*uc-at[1]);if(dd<bd){bd=dd;bw=Wr;bu=uc;}}
+   if(bw&&bd<.8)R.doors.push({i:R.doors.length,id:B.id+'.more.'+k,at:[IX.round(bw.a[0]+bw.t[0]*bu),IX.round(bw.a[1]+bw.t[1]*bu)],w:ew,to:'street',swing:'in',hinge:'left',h:eh,leaf:true,wall:bw.i,u:bu,n:bw.n,ry:bw.ry,more:true});}
   more.push({level:lv.k,y:lv.y,at,w:ew,h:eh,n:E.n.slice(),t:et,room:R?R.id:null});}
+ /* door.shut: the plan's street door is no way out (the Flashing Eye's Lip Range: the planner wants a door on the lowest storey,
+    which is cut into the rock; its houses are entered by prog.doors on a storey above). Its opening, its room's door record and
+    the plan's door are taken out, so the wall is drawn whole and no record or audit counts a way out into the rock */
+ if(door&&door.shut){const sid=d=>/\.street\./.test(String(d&&(d.id||d)));
+  for(const Wl of B.walls)if(Wl.kind==='exterior'&&Wl.openings)Wl.openings=Wl.openings.filter(o=>!(o.door&&sid(o.door)));
+  for(const R of B.rooms)if(R.doors)R.doors=R.doors.filter(d=>!(d.to==='street'&&!d.more&&sid(d)));
+  if(B.doors)B.doors=B.doors.filter(d=>d.kind!=='street');}
  const G=new THREE.Group();G.name='interior-type:'+key;
  // the shell drawn with the kit's items into G (kput's frame is the world's: none is set here, so G's frame is the building's)
  const saveK=KXF;KXF=null;const w0=xC(0xece4d6);   /* fixed colours: this runs on demand, after the page's draws */
  const ceilC=xC(P.program==='temple'?0x2a4a7a:P.name==='monks'?0x6a2a24:0x7a4a32),Lv=B.levels,top=Lv[Lv.length-1];
  vB('qPlankB',shell.x,shell.y,shell.z,shell.w-2*inset,.06,shell.d-2*inset,shell.ry,xC(0xf0e8dc));   /* the ground floor */
- vB('qLacqB',shell.x,top.y+top.h-.12,shell.z,shell.w-2*inset,.1,shell.d-2*inset,shell.ry,ceilC);   /* the top storey's ceiling */
+ vB('qLacqB',shell.x,top.y+top.h-.12,shell.z,(Lv.length>1?KB[Lv.length-1][0]:shell.w)-2*inset,.1,(Lv.length>1?KB[Lv.length-1][1]:shell.d)-2*inset,shell.ry,ceilC);   /* the top storey's ceiling, inside its block's top */
  for(const Wl of B.walls){const n=Wl.kind==='exterior'?[-Wl.out[0],-Wl.out[1]]:[0,0],y1=Wl.y+Wl.h-(Wl.level===Lv.length-1?.12:0);
   qnIxWall(Wl.a,Wl.b,n,Wl.kind==='exterior'?Wl.thick/2:0,Wl.thick,Wl.y,y1,Wl.openings,'xWashB',Wl.kind==='exterior'?w0:w0.clone().multiplyScalar(.94));}
  for(const S of B.stairs||[])if(S.centre)qnIxStair(S,xC(0x7a5a3c));
@@ -111,7 +131,7 @@ function qnIxType(shell,key,seed,door,prog){const P=prog||qnIxProgram(key),IX=ty
  const fw=side?shell.w/2:shell.d/2,dep=fw-(side?hw:hd)+.02,mid=(fw+(side?hw:hd))/2,bry=shell.ry+(side?Math.PI/2:0),dh=Math.max(2,Math.min(Dr.h,hs[0]-.3));
  if(door&&!door.noPortal)for(const e of[-1,1]){const q=fp(mid,tt+e*(dw/2+.06));vB('xWashB',q[0],shell.y,q[1],.12,dh+.05,dep,bry,w0);}
  if(door&&!door.noPortal){const q=fp(mid,tt);vB('xWashB',q[0],shell.y+dh,q[1],dw+.24,.25,dep,bry,w0);vB('qPlankB',q[0],shell.y,q[1],dw,.06,dep,bry,xC(0xf0e8dc));}
- for(const M of more){const sd=M.n[0]!==0,fw2=sd?shell.w/2:shell.d/2,fi=sd?hw:hd,dp=fw2-fi+.02,md=(fw2+fi)/2,yb=M.y-.06,by=shell.ry+(sd?Math.PI/2:0);
+ for(const M of more){const sd=M.n[0]!==0,lk=M.level|0,fw2=lk&&KB[lk-1]?(sd?KB[lk-1][0]:KB[lk-1][1])/2:(sd?shell.w/2:shell.d/2),fi=lk&&KB[lk]?(sd?KB[lk][0]:KB[lk][1])/2-inset:(sd?hw:hd),dp=fw2-fi+.02,md=(fw2+fi)/2,yb=M.y-.06,by=shell.ry+(sd?Math.PI/2:0);
   const f3=(off,t)=>sd?W(M.n[0]*off,t):W(t,M.n[1]*off);for(const e of[-1,1]){const q=f3(md,M.t+e*(M.w/2+.06));vB('xWashB',q[0],yb,q[1],.12,M.h+.05,dp,by,w0);}
   const q=f3(md,M.t);vB('xWashB',q[0],yb+M.h,q[1],M.w+.24,.25,dp,by,w0);vB('qPlankB',q[0],yb,q[1],M.w,.06,dp,by,xC(0xf0e8dc));}
  const bulbs=[];QB_BULB_SINK=bulbs;if(P.wealth>=.5&&P.bulbs!==false)for(const R of B.rooms){const lv=Lv[R.level]||Lv[0];qnIxBulbs(R.poly,lv.y,lv.h);}QB_BULB_SINK=null;   /* electric light, but not in the poor's houses */
@@ -125,9 +145,9 @@ function qnIxType(shell,key,seed,door,prog){const P=prog||qnIxProgram(key),IX=ty
  G.traverse(o=>{if(o.isMesh)o.renderOrder=-2;});
  if(door&&!door.noPortal){const q=fp(fw+.012,tt),m=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),QB_IX_PORTAL);m.position.set(q[0],shell.y+dh/2,q[1]);
   m.rotation.y=shell.ry+Math.atan2(Dr.n[0],Dr.n[1]);m.renderOrder=-1;m.castShadow=m.receiveShadow=false;m.raycast=()=>{};m.userData.probeSkip=true;m.name='portal';G.add(m);}
- for(const M of more){const sd=M.n[0]!==0,off=(sd?shell.w/2:shell.d/2)+.012,q=sd?W(M.n[0]*off,M.t):W(M.t,M.n[1]*off),m=new THREE.Mesh(new THREE.PlaneGeometry(M.w,M.h),QB_IX_PORTAL);
+ for(const M of more){const sd=M.n[0]!==0,lk=M.level|0,off=(lk&&KB[lk-1]?(sd?KB[lk-1][0]:KB[lk-1][1])/2:(sd?shell.w/2:shell.d/2))+.012,q=sd?W(M.n[0]*off,M.t):W(M.t,M.n[1]*off),m=new THREE.Mesh(new THREE.PlaneGeometry(M.w,M.h),QB_IX_PORTAL);
   m.position.set(q[0],M.y-.06+M.h/2,q[1]);m.rotation.y=shell.ry+Math.atan2(M.n[0],M.n[1]);m.renderOrder=-1;m.castShadow=m.receiveShadow=false;m.raycast=()=>{};m.userData.probeSkip=true;m.name='portal.more';G.add(m);}
- return{G,plan:B,F,bulbs,more,program:P.name||P.program,door:{at:fp(side?hw:hd,tt),w:dw,h:dh},ms:Math.round(performance.now()-t0)};}
+ return{G,plan:B,F,bulbs,more,shell:{x:shell.x,y:shell.y,z:shell.z,w:shell.w,d:shell.d,ry:shell.ry},program:P.name||P.program,door:{at:fp(side?hw:hd,tt),w:dw,h:dh},ms:Math.round(performance.now()-t0)};}
 // the Xanadu kit's houses whose way in is no door record (core/door) but an archway: the merchant's konak's arch with its two
 // timber leaves ajar (u 3.2 on its front). door.noPortal: a doorway walked through with no pane drawn in it
 const QB_IX_ARCH={xa_rich_c:{n:[0,1],t:3.2,w:2.4,h:3.2}};
@@ -195,3 +215,144 @@ function qnIxModType(it,key,seed){const IX=typeof KratorInteriors!=='undefined'?
  G.traverse(o=>{if(o.isMesh)o.renderOrder=-2;});
  const d0=(b0.doors||[])[0];
  return{G,plan:B,F,bulbs,more:[],program:'modhouse',door:d0?{at:d0.at,w:d0.w,h:2.1}:null,roofDeck:it.roofDeck||null,steps:it.steps||[],ms:Math.round(performance.now()-t0)};}
+// the kit's mass cut at every door a type plans (the as-built reviews, 2026-12-07: tools/asbuilt/FIX-PLANS.md plan 1, M1). A
+// building's mass is the kit's solid block (qnCube: one instance of an InstancedMesh, kbake) and its interior is planned inside
+// it; where a planned way out met a face the builder had cut no opening in, a walker stepped through the interior's wall into
+// the block's face 0.4-0.5 m beyond it, behind the kit's door plate (the Red Monastery's shrines, towers and ranges, every
+// building of the Azure Dream). qnIxCut(T, g) takes every door of T's plan on an exterior wall (the planner's street doors and
+// prog.doors' more: both are openings of its walls), posed by the placed group g, and in the scene's instanced meshes outside
+// the interiors: an instance lying wholly in a doorway (the kit's door plate, its painted leaf) is hidden; one whose faces cross
+// a doorway (the block, a plinth, a lining) is hidden and redrawn as a mesh of its own beside it, each face parallel to the door
+// within 1.3 m beyond the wall line with the doorway's rectangle cut out (the jambs and threshold qnIxType draws line the cut).
+// core/door's leaves ('door leaves ...') are real doors and stay. o.skip(opening, wall): a door to leave. T.cutDoors: the doors in
+// the world instead of a plan's ({c [x, y, z] the sill's middle on the wall line, n [x, 0, z] out, w, h, id}: a kit interior piece's).
+// Deterministic; a door is cut once whatever calls it again. Returns {doors, hidden, cut}. [web]: three.js.
+const QB_CUT={mats:new Map(),done:new Set(),boxes:new Map(),stats:{doors:0,hidden:0,cut:0}};
+/* K1 (tools/asbuilt/FIX-PLANS.md plan 3; kits/interiors/API.md section 7): every door the cutter handles is counted in
+   globalThis.KDOORCUT.qiblai for the verify harness's `doors-cut` assert. A door is uncut when a face of a kit block still
+   crosses its doorway after the pass (a face not parallel to the door, which the cutter leaves: a block turned across it) */
+QB_CUT.doors={planned:0,cut:0,uncut:0,first:[]};
+if(typeof globalThis!=='undefined')(globalThis.KDOORCUT=globalThis.KDOORCUT||{}).qiblai=QB_CUT.doors;
+function qnIxCutDoors(T,g,o){if(T&&T.cutDoors)return T.cutDoors.map(d=>{const n=new THREE.Vector3(d.n[0],0,d.n[2]).normalize();   /* doors given in the world: {c [x, y, z] the sill's middle on the wall line, n, w, h, id} */
+  return{c:new THREE.Vector3(d.c[0],d.c[1],d.c[2]),n,t:new THREE.Vector3(-n.z,0,n.x),w:d.w,h:d.h,id:String(d.id)};});
+ const P=T&&T.plan,D=[];if(!P||!g)return D;g.updateMatrixWorld(true);const M=g.matrixWorld,skip=o&&o.skip;
+ for(const Wl of P.walls||[]){if(Wl.kind!=='exterior'||!Wl.out)continue;const dx=Wl.b[0]-Wl.a[0],dz=Wl.b[1]-Wl.a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
+  for(const op of Wl.openings||[]){if(!op.door||(skip&&skip(op,Wl)))continue;const x=Wl.a[0]+dx/L*op.u,z=Wl.a[1]+dz/L*op.u,y0=Wl.y+(op.y0||0);
+   const c=new THREE.Vector3(x,y0,z).applyMatrix4(M),n=new THREE.Vector3(Wl.out[0],0,Wl.out[1]).transformDirection(M);n.y=0;n.normalize();
+   D.push({c,n,t:new THREE.Vector3(-n.z,0,n.x),w:op.w,h:(op.y1==null?2.2:op.y1)-(op.y0||0),id:String(op.door)});}}
+ return D;}
+function qnIxCut(T,g,o){const D=qnIxCutDoors(T,g,o).filter(d=>{const k=[d.c.x,d.c.y,d.c.z].map(v=>Math.round(v*100)).join(',');if(QB_CUT.done.has(k))return false;QB_CUT.done.add(k);return true;});
+ const res={doors:D.length,hidden:0,cut:0};if(!D.length)return res;
+ const NEAR=-.02,FAR=1.3,PAR=.8,PAD=.3;
+ /* the doors' world box, for the first rejection */
+ let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9,bz0=1e9,bz1=-1e9;for(const d of D){const r=Math.max(d.w/2,FAR)+PAD+.5;bx0=Math.min(bx0,d.c.x-r);bx1=Math.max(bx1,d.c.x+r);bz0=Math.min(bz0,d.c.z-r);bz1=Math.max(bz1,d.c.z+r);by0=Math.min(by0,d.c.y-PAD);by1=Math.max(by1,d.c.y+d.h+PAD);}
+ const skipObj=m=>{for(let a=m;a;a=a.parent){const u=a.userData||{};if(u.furniture||u.biome||u.lodCopy||u.people||u.isGround||u.probeSkip)return true;
+   if(/^(interior|furniture|qiblai-interiors|door leaves|doorway|portal)/.test(a.name||''))return true;}return false;};
+ const IMs=[];scene.traverse(m=>{if(m.isInstancedMesh&&m.visible!==false&&m.geometry&&m.geometry.attributes.position&&!skipObj(m))IMs.push(m);});
+ const IM=new THREE.Matrix4(),W=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0),p=new THREE.Vector3(),q=new THREE.Vector3();
+ /* each instanced mesh's instance boxes in the world, once (the kit's meshes do not move) */
+ const boxesOf=m=>{let B=QB_CUT.boxes.get(m.uuid);if(B&&B.n===m.count)return B.a;const g0=m.geometry;if(!g0.boundingBox)g0.computeBoundingBox();const bb=g0.boundingBox,a=new Float32Array(m.count*6);
+  m.updateMatrixWorld(true);for(let i=0;i<m.count;i++){m.getMatrixAt(i,IM);W.multiplyMatrices(m.matrixWorld,IM);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
+   for(let k=0;k<8;k++){p.set(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z).applyMatrix4(W);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);}
+   a.set([x0,x1,y0,y1,z0,z1],i*6);}const all=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<m.count;i++)for(let k=0;k<6;k+=2){all[k]=Math.min(all[k],a[i*6+k]);all[k+1]=Math.max(all[k+1],a[i*6+k+1]);}
+  a.all=all;QB_CUT.boxes.set(m.uuid,{n:m.count,a});return a;};
+ /* a door's frame: s along the wall, v up from the sill, e out from the wall line */
+ const fr=(d,x,y,z)=>{const rx=x-d.c.x,rz=z-d.c.z;return[rx*d.t.x+rz*d.t.z,y-d.c.y,rx*d.n.x+rz*d.n.z];};
+ /* a convex polygon of barycentric vertices {s, v, b} clipped to f(s, v) >= 0 */
+ const clip=(Pg,f)=>{const out=[];for(let i=0;i<Pg.length;i++){const A=Pg[i],B=Pg[(i+1)%Pg.length],fa=f(A),fb=f(B);if(fa>=0)out.push(A);
+   if((fa>=0)!==(fb>=0)){const k=fa/(fa-fb);out.push({s:A.s+(B.s-A.s)*k,v:A.v+(B.v-A.v)*k,b:[0,1,2].map(j=>A.b[j]+(B.b[j]-A.b[j])*k)});}}return out;};
+ for(const m of IMs){const box=boxesOf(m),A=box.all;let hit=null;if(!A||A[1]<bx0||A[0]>bx1||A[3]<by0||A[2]>by1||A[5]<bz0||A[4]>bz1)continue;
+  for(let i=0;i<m.count;i++){const b=i*6;if(box[b+1]<bx0||box[b]>bx1||box[b+3]<by0||box[b+2]>by1||box[b+5]<bz0||box[b+4]>bz1)continue;
+   /* the doors this instance's box comes near */
+   const near=D.filter(d=>{let s0=1e9,s1=-1e9,v0=1e9,v1=-1e9,e0=1e9,e1=-1e9;for(let k=0;k<8;k++){const f=fr(d,box[b+(k&1)],box[b+2+(k>>1&1)],box[b+4+(k>>2&1)]);
+     s0=Math.min(s0,f[0]);s1=Math.max(s1,f[0]);v0=Math.min(v0,f[1]);v1=Math.max(v1,f[1]);e0=Math.min(e0,f[2]);e1=Math.max(e1,f[2]);}
+    if(s1<-d.w/2||s0>d.w/2||v1<0||v0>d.h||e1<NEAR||e0>FAR)return false;d._in=s0>-d.w/2-PAD&&s1<d.w/2+PAD&&v0>-PAD&&v1<d.h+PAD&&e0>NEAR-PAD&&e1<FAR;return true;});
+   if(!near.length)continue;(hit=hit||[]).push([i,near.map(d=>({d,inside:d._in}))]);}
+  if(!hit)continue;const g0=m.geometry,Pa=g0.attributes.position,Na=g0.attributes.normal,Ua=g0.attributes.uv,Ix=g0.index,cnt=Ix?Ix.count:Pa.count;
+  const NM=new THREE.Matrix3();let changed=false;
+  for(const [i,near] of hit){m.getMatrixAt(i,IM);W.multiplyMatrices(m.matrixWorld,IM);NM.getNormalMatrix(W);
+   const tris=[],blk=new Set();for(let k=0;k+2<cnt;k+=3){const ids=[0,1,2].map(j=>Ix?Ix.getX(k+j):k+j),P3=ids.map(a=>new THREE.Vector3(Pa.getX(a),Pa.getY(a),Pa.getZ(a)).applyMatrix4(W));
+    const nn=new THREE.Vector3().subVectors(P3[1],P3[0]).cross(q.subVectors(P3[2],P3[0]));const ar=nn.length();if(ar<1e-9){tris.push({ids,P3,cuts:[]});continue;}nn.divideScalar(ar);
+    const cuts=near.filter(({d})=>{const F=P3.map(v=>fr(d,v.x,v.y,v.z));
+     if(Math.abs(nn.x*d.n.x+nn.z*d.n.z)<PAR){   /* left whole: blocking when it crosses the doorway's middle (10 cm in from its edges) */
+      if(Math.max(...F.map(f=>f[2]))>.05&&Math.min(...F.map(f=>f[2]))<FAR&&Math.max(...F.map(f=>f[0]))>-d.w/2+.1&&Math.min(...F.map(f=>f[0]))<d.w/2-.1
+       &&Math.max(...F.map(f=>f[1]))>.1&&Math.min(...F.map(f=>f[1]))<d.h-.1)blk.add(d);
+      return false;}
+     if(Math.max(...F.map(f=>f[2]))<NEAR||Math.min(...F.map(f=>f[2]))>FAR)return false;
+     return !(Math.max(...F.map(f=>f[0]))<=-d.w/2||Math.min(...F.map(f=>f[0]))>=d.w/2||Math.max(...F.map(f=>f[1]))<=0||Math.min(...F.map(f=>f[1]))>=d.h);}).map(x=>x.d);
+    tris.push({ids,P3,cuts});}
+   const block=()=>{for(const d of blk)d._blocked=d._blocked||((m.name||'kit')+' #'+i);};
+   if(!tris.some(t=>t.cuts.length)){block();continue;}changed=true;m.setMatrixAt(i,Z);
+   /* a piece wholly in a doorway (the door plate, the painted leaf): hidden and not redrawn */
+   if(near.every(x=>x.inside)){res.hidden++;continue;}block();
+   const pos=[],nor=[],uv=[];
+   for(const t of tris){let polys=[[0,1,2].map(j=>({s:0,v:0,b:[j===0?1:0,j===1?1:0,j===2?1:0]}))];
+    for(const d of t.cuts){const F=t.P3.map(v=>fr(d,v.x,v.y,v.z)),s0=-d.w/2,s1=d.w/2,v0=0,v1=d.h,next=[];
+     for(const Pg of polys){const Q=Pg.map(V=>{let s=0,v=0;for(let j=0;j<3;j++){s+=V.b[j]*F[j][0];v+=V.b[j]*F[j][1];}return{s,v,b:V.b};});
+      const L=clip(Q,V=>s0-V.s),R=clip(Q,V=>V.s-s1),mid=clip(clip(Q,V=>V.s-s0),V=>s1-V.s),Bo=clip(mid,V=>v0-V.v),To=clip(mid,V=>V.v-v1);
+      for(const r of[L,R,Bo,To])if(r.length>=3)next.push(r);}polys=next;}
+    for(const Pg of polys)for(let k=1;k+1<Pg.length;k++)for(const V of[Pg[0],Pg[k],Pg[k+1]]){
+     const at=(A,get)=>{let s=[0,0,0];for(let j=0;j<3;j++){const g1=get(t.ids[j]);for(let c=0;c<g1.length;c++)s[c]+=V.b[j]*g1[c];}return s;};
+     const w3=at(null,a=>{const v=new THREE.Vector3(Pa.getX(a),Pa.getY(a),Pa.getZ(a)).applyMatrix4(W);return[v.x,v.y,v.z];});pos.push(w3[0],w3[1],w3[2]);
+     if(Na){const n3=at(null,a=>[Na.getX(a),Na.getY(a),Na.getZ(a)]);const nv=new THREE.Vector3(n3[0],n3[1],n3[2]).applyMatrix3(NM).normalize();nor.push(nv.x,nv.y,nv.z);}
+     if(Ua){const u2=at(null,a=>[Ua.getX(a),Ua.getY(a)]);uv.push(u2[0],u2[1]);}}}
+   if(pos.length){const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(Na)G2.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));else G2.computeVertexNormals();
+    if(Ua)G2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    let col=null;if(m.instanceColor){const a=m.instanceColor.array;col=new THREE.Color(a[i*3],a[i*3+1],a[i*3+2]);}
+    const m0=Array.isArray(m.material)?m.material[0]:m.material,mk=m0.uuid+'|'+(col?col.getHexString():'');let mat=QB_CUT.mats.get(mk);
+    if(!mat){mat=m0.clone();if(m0.onBeforeCompile)mat.onBeforeCompile=m0.onBeforeCompile;if(m0.customProgramCacheKey)mat.customProgramCacheKey=m0.customProgramCacheKey;if(col&&mat.color)mat.color.multiply(col);QB_CUT.mats.set(mk,mat);}
+    const me=new THREE.Mesh(G2,mat);me.name=(m.name||'kit')+' cut';me.castShadow=m.castShadow;me.receiveShadow=m.receiveShadow;me.renderOrder=m.renderOrder;me.userData.qbCut=true;
+    /* drawn in the world's frame, under the instanced mesh's parent (its matrix undone) */
+    (m.parent||scene).add(me);(m.parent||scene).updateMatrixWorld(true);const Pi=new THREE.Matrix4().copy((m.parent||scene).matrixWorld).invert();me.applyMatrix4(Pi);res.cut++;}}
+  if(changed){m.instanceMatrix.needsUpdate=true;QB_CUT.boxes.delete(m.uuid);}}
+ const K=QB_CUT.doors;for(const d of D){K.planned++;if(!d._blocked){K.cut++;continue;}K.uncut++;res.uncut=(res.uncut|0)+1;
+  if(K.first.length<12)K.first.push({key:(o&&o.name)||(T&&T.key)||null,room:null,door:d.id,at:[d.c.x,d.c.z].map(v=>Math.round(v*100)/100),why:'a face of '+d._blocked+' crosses the doorway, not parallel to it'});}
+ QB_CUT.stats.doors+=res.doors;QB_CUT.stats.hidden+=res.hidden;QB_CUT.stats.cut+=res.cut;window._qbCut=QB_CUT.stats;return res;}
+// the ground dug out of a planned interior (the as-built reviews, 2026-12-07: plan 1, M3). A building on a slope, or one whose
+// lower storeys are cut into the rock (the Flashing Eye's Lip Range), stands on a heightfield that runs on through its block:
+// inside, the ground came up through the lowest rooms' floors (0.5-1.1 m at the Lip Range, 0.6 m in one of the Azure Dream's
+// cells). qnIxExcavate(T, g) cuts, out of every ground mesh (userData.isGround), the part over the type's shell (its block's
+// outer face, 5 cm in) that stands above the shell's floor: each such triangle is dropped from its mesh and what is left of it
+// (outside the shell, or under the floor) is redrawn in a mesh of its own beside it (the same material, userData and frame,
+// every attribute carried). The block's walls hide the cut's edge and the floor covers what is left under it; terrainH, the
+// walk and the flora are not touched. Deterministic; a triangle is cut once. Returns {tris, meshes}. [web]: three.js.
+/* an attribute's component c of item i, read and written (r128 has no getComponent) */
+const qbGet=(A,i,c)=>c===0?A.getX(i):c===1?A.getY(i):c===2?A.getZ(i):A.getW(i),qbSet=(A,i,c,x)=>c===0?A.setX(i,x):c===1?A.setY(i,x):c===2?A.setZ(i,x):A.setW(i,x);
+function qbClip(Pg,f){const out=[];for(let i=0;i<Pg.length;i++){const A=Pg[i],B=Pg[(i+1)%Pg.length],fa=f(A),fb=f(B);if(fa>=0)out.push(A);
+  if((fa>=0)!==(fb>=0)){const k=fa/(fa-fb);out.push({b:[0,1,2].map(j=>A.b[j]+(B.b[j]-A.b[j])*k)});}}return out;}
+function qnIxExcavate(T,g,o){const S=T&&T.shell,res={tris:0,meshes:0};if(!S||!g)return res;g.updateMatrixWorld(true);const M=g.matrixWorld,e=(o&&o.inset)==null?.05:o.inset;
+ const c=Math.cos(S.ry),s=Math.sin(S.ry),Wf=(u,v)=>[S.x+u*c+v*s,S.z-u*s+v*c];
+ const O=new THREE.Vector3(Wf(0,0)[0],S.y+.02,Wf(0,0)[1]).applyMatrix4(M),U=new THREE.Vector3(Wf(1,0)[0],S.y,Wf(1,0)[1]).applyMatrix4(M),V=new THREE.Vector3(Wf(0,1)[0],S.y,Wf(0,1)[1]).applyMatrix4(M),B0=new THREE.Vector3(Wf(0,0)[0],S.y,Wf(0,0)[1]).applyMatrix4(M);
+ const eu=U.sub(B0).setY(0).normalize(),ev=V.sub(B0).setY(0).normalize(),hw=S.w/2-e,hd=S.d/2-e,cutY=O.y;
+ const R=Math.hypot(hw,hd),bx0=O.x-R,bx1=O.x+R,bz0=O.z-R,bz1=O.z+R;
+ const grounds=[];scene.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.userData&&m.userData.isGround&&m.visible!==false&&m.geometry&&m.geometry.attributes.position)grounds.push(m);});
+ const CS=8;QB_CUT.tgrid=QB_CUT.tgrid||new Map();
+ for(const m of grounds){m.updateMatrixWorld(true);const G0=m.geometry,P=G0.attributes.position,I=G0.index,n=(I?I.count:P.count)/3|0,Mw=m.matrixWorld,v=new THREE.Vector3();
+  if(!G0.boundingBox)G0.computeBoundingBox();const bb=G0.boundingBox.clone().applyMatrix4(Mw);if(bb.max.x<bx0||bb.min.x>bx1||bb.max.z<bz0||bb.min.z>bz1||bb.max.y<cutY)continue;
+  const vi=(t,j)=>I?I.getX(t*3+j):t*3+j,wp=a=>{v.fromBufferAttribute(P,a).applyMatrix4(Mw);return[v.x,v.y,v.z];};
+  /* the mesh's triangles on an 8 m grid of the world, once */
+  let TG=QB_CUT.tgrid.get(m.uuid);if(!TG){TG=new Map();for(let t=0;t<n;t++){const q=[0,1,2].map(j=>wp(vi(t,j)));
+    const i0=Math.floor(Math.min(q[0][0],q[1][0],q[2][0])/CS),i1=Math.floor(Math.max(q[0][0],q[1][0],q[2][0])/CS),j0=Math.floor(Math.min(q[0][2],q[1][2],q[2][2])/CS),j1=Math.floor(Math.max(q[0][2],q[1][2],q[2][2])/CS);
+    for(let a=i0;a<=i1;a++)for(let b=j0;b<=j1;b++){const k=a*131072+b;let L=TG.get(k);if(!L)TG.set(k,L=[]);L.push(t);}}QB_CUT.tgrid.set(m.uuid,TG);}
+  const seen=new Set(),hit=[];
+  for(let a=Math.floor(bx0/CS);a<=Math.floor(bx1/CS);a++)for(let b=Math.floor(bz0/CS);b<=Math.floor(bz1/CS);b++)for(const t of TG.get(a*131072+b)||[]){if(seen.has(t))continue;seen.add(t);
+   const ids=[0,1,2].map(j=>vi(t,j));if(ids[0]===ids[1]&&ids[1]===ids[2])continue;const q=ids.map(wp);
+   const F=q.map(w=>{const dx=w[0]-O.x,dz=w[2]-O.z;return[dx*eu.x+dz*eu.z,dx*ev.x+dz*ev.z,w[1]-cutY];});
+   if(Math.max(F[0][2],F[1][2],F[2][2])<=0)continue;if(F.every(f=>f[0]<-hw)||F.every(f=>f[0]>hw)||F.every(f=>f[1]<-hd)||F.every(f=>f[1]>hd))continue;
+   const lin=k=>V=>V.b[0]*F[0][k]+V.b[1]*F[1][k]+V.b[2]*F[2][k],su=lin(0),sv=lin(1),sy=lin(2),T0=[{b:[1,0,0]},{b:[0,1,0]},{b:[0,0,1]}];
+   const cutP=qbClip(qbClip(qbClip(qbClip(qbClip(T0,V=>su(V)+hw),V=>hw-su(V)),V=>sv(V)+hd),V=>hd-sv(V)),sy);
+   if(cutP.length<3)continue;let ar=0;for(let k=1;k+1<cutP.length;k++){const A=cutP[0],B1=cutP[k],C=cutP[k+1];ar+=Math.abs((su(B1)-su(A))*(sv(C)-sv(A))-(sv(B1)-sv(A))*(su(C)-su(A)))/2;}if(ar<1e-5)continue;
+   const mid=qbClip(qbClip(T0,V=>su(V)+hw),V=>hw-su(V)),keep=[qbClip(T0,V=>-hw-su(V)),qbClip(T0,V=>su(V)-hw),qbClip(mid,V=>-hd-sv(V)),qbClip(mid,V=>sv(V)-hd),
+    qbClip(qbClip(qbClip(mid,V=>sv(V)+hd),V=>hd-sv(V)),V=>-sy(V))].filter(r=>r.length>=3);
+   hit.push({t,ids,keep});}
+  if(!hit.length)continue;
+  /* the triangles dropped from the mesh (collapsed onto their first corner), what is left of them in a mesh beside it */
+  const names=Object.keys(G0.attributes),out={};names.forEach(k=>out[k]=[]);
+  for(const H of hit){if(I){I.setX(H.t*3+1,H.ids[0]);I.setX(H.t*3+2,H.ids[0]);}else for(const k of names){const A=G0.attributes[k];for(const j of[1,2])for(let c2=0;c2<A.itemSize;c2++)qbSet(A,H.t*3+j,c2,qbGet(A,H.t*3,c2));}
+   for(const Pg of H.keep)for(let k=1;k+1<Pg.length;k++)for(const Vx of[Pg[0],Pg[k],Pg[k+1]])for(const nm of names){const A=G0.attributes[nm];
+    for(let c2=0;c2<A.itemSize;c2++){let x=0;for(let j=0;j<3;j++)x+=Vx.b[j]*qbGet(A,H.ids[j],c2);out[nm].push(x);}}}
+  if(I)I.needsUpdate=true;else names.forEach(k=>G0.attributes[k].needsUpdate=true);res.tris+=hit.length;
+  if(out.position.length){const G2=new THREE.BufferGeometry();for(const nm of names){const A=G0.attributes[nm];G2.setAttribute(nm,new THREE.Float32BufferAttribute(out[nm],A.itemSize,A.normalized));}
+   const me=new THREE.Mesh(G2,m.material);me.name=m.name+' (dug round '+((o&&o.name)||'an interior')+')';me.userData=Object.assign({},m.userData);me.receiveShadow=m.receiveShadow;me.castShadow=m.castShadow;me.renderOrder=m.renderOrder;
+   me.position.copy(m.position);me.quaternion.copy(m.quaternion);me.scale.copy(m.scale);(m.parent||scene).add(me);res.meshes++;}}
+ QB_CUT.stats.dug=(QB_CUT.stats.dug|0)+res.tris;window._qbCut=QB_CUT.stats;return res;}
