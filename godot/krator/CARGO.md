@@ -80,7 +80,9 @@ overflow; the Skywatch beds); pictures: `godot/tests/cargo_amount_shots.gd`.
   - A store draws every container of every bay (`storage_grid`: closed ones stacked by the spec's `stack`, open bins
     never). Each container has `sections` (strips of its floor), a good to a section; a place's stock and pantry lie in
     them (`_place_hold`: a section keeps its good while the good needs it, more of a good takes empty sections), and the
-    room for a good is what those sections have left (`get_place_remaining_units_for_good`). An open or opened bay
+    room for a good is what those sections have left (`get_place_remaining_units_for_good`). A works holds back one empty
+    section for each good it makes that has none (`_reserve_out_sections`), so its inputs cannot fill every section and
+    leave its make no room (2026-12-05: Skywatch's day fell to about 500 goods from 738 until it did). An open or opened bay
     draws its goods in their sections (`sync_container_loads`). Anyone living at their work keeps a larder there; a
     shopper whose larder is full carries the rest until there is room.
   - A caravan is six of the carts drawn for it (`CARAVAN_WAGONS`; `WAGON_BED`, two strips each; `CARAVAN_CAP_M3` 5.1,

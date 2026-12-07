@@ -38,7 +38,8 @@ import harness as _harness
 from check_trades import trades_check   # the Voth census table (tools/check_trades.py)
 
 def _voth_trades():
-    ok, detail, _ = trades_check(os.path.dirname(os.path.abspath(__file__)))
+    kit_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'kits', 'dalab')
+    ok, detail, _ = trades_check(kit_dir if os.path.isdir(kit_dir) else os.path.dirname(os.path.abspath(__file__)))
     return {'name': 'voth-trades', 'ok': ok, 'detail': detail}
 from harness import GL_ARGS, LOAD_MS, CHROME_ENV, launch_chromium, parse_views, verify_page, Abort
 local_three = lambda folder: _harness.local_three(folder, os.path.dirname(os.path.abspath(__file__)))
@@ -106,7 +107,8 @@ async def run(a):
     from playwright.async_api import async_playwright
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(a.out, exist_ok=True)
-    async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size) as V:
+    q = a.query or ('?interiors=1' if a.interiors else '')
+    async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size, query=q) as V:
         pg, errs, fails, b, port = V.page, V.errs, V.fails, V.browser, V.port
         if not V.ready:
             print("timed out waiting for the kit to build")
@@ -241,5 +243,7 @@ if __name__ == "__main__":
     ap.add_argument("--cam", action="append", help="custom shot: cx,cy,cz,tx,ty,tz (repeatable)")
     ap.add_argument("--cam-name", default="cam")
     ap.add_argument("--eval", action="append", help="JS arrow function source to evaluate (repeatable)")
+    ap.add_argument("--interiors", action="store_true", help="open with ?interiors=1")
+    ap.add_argument("--query", default="", help="custom query string, e.g. ?modseed=12345")
     ap.add_argument("--size", default="1280x800")
     sys.exit(asyncio.run(run(ap.parse_args())))

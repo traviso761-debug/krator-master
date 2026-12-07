@@ -151,6 +151,13 @@ def main():
     _dt = furniture_bundle.decal_table()
     if _dt:
         parts.insert(len(sources()), ('KF_DECALS (GENERATED)', 'var KF_DECALS = %s;\n' % json.dumps(_dt, sort_keys=True)))
+    _pj = os.path.join(HERE, 'tex', 'pack.json')
+    if os.path.isfile(_pj):
+        _pf = json.load(open(_pj, encoding='utf-8')).get('families', {})
+        _tm = {k: {'file': e['files']['map'], 'scale': e['scale'][0], 'mean': e['tint']['mean']}
+               for k, e in sorted(_pf.items()) if e.get('files', {}).get('map')}
+        if _tm:
+            parts.insert(len(sources()), ('KF_TEX_META (GENERATED)', 'var KF_TEX_META = %s;\n' % json.dumps(_tm, sort_keys=True)))
     if '--no-checks' not in sys.argv:
         errs = check(parts)
         if errs:

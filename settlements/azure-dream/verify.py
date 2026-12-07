@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless verification of Grēṭ-Āil, the Azure Dream's head monastery. The page is built on Xanadu's (build.py), so its probe
+"""Headless verification of Grēt-Āil, the Azure Dream's head monastery. The page is built on Xanadu's (build.py), so its probe
 (window._api), invariants and views are Xanadu's, and settlements/xanadu/verify.py runs it (on tools/harness.py), with the
 page's own:
 

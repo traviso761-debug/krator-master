@@ -7,12 +7,12 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
     "core/door/20-core-glass.js": "17f20fc659de9954d1f0ce5f8dece35834b575ae342a68c66af71c05949b3ea2",
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "kits/ancients-interiors/KNOWN_ISSUES.md": "057f4c622971fdb0783324b65f967f4e6b90fad822bf1294803e3a267eac1a8d",
     "kits/ancients-interiors/PORT.md": "23fa4fc5fa43095dc60825f4312a42d2a07a94601ac0d0aa705b9471823b7d97",
@@ -34,7 +34,7 @@
     "kits/catalog/krator-master-furniture-ashnomad.js": "a1de7072b49bd28778387bb1bb5d7a8fbd53679248133027d948a12723dbd47a",
     "kits/catalog/krator-master-furniture-beast-rider.js": "72f7b740df7f240df88c7ab8662b419fb1463742f5558dc50b30a1b847e598a9",
     "kits/catalog/krator-master-furniture-coyote.js": "bffb2d5c5fc47069086b032ce6f7102845fb6b5774d700299d49f3ea81e7fa91",
-    "kits/catalog/krator-master-furniture-dalab.js": "040235b4cd87185fad2aeca1230947a894426837cb57e651e5e91aad9ae8a142",
+    "kits/catalog/krator-master-furniture-dalab.js": "6a5b35445c5cce1fc69bc8a8316e5dde9fdfa7e3cb3590e35b84c4dbd60ea69a",
     "kits/catalog/krator-master-furniture-dasri.js": "3fa291cf3bddbdaef888d5251a7e298a70d8da297837ed9fccc5a6bec9a6a5c3",
     "kits/catalog/krator-master-furniture-dzagh-vardzi.js": "3e972d875c67cc755089e754f750ccd9507b42ad841e589df87fc0fc717280b5",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
@@ -78,11 +78,13 @@
     "kits/catalog/krator-master-furniture-sw-arcology.js": "02034df2f4e06e5f8d0151453d9c2007084979b2ad4c697fc7d7799b002b7e76",
     "kits/catalog/krator-master-furniture-tabisti.js": "67feb2003f555d2d92cf2a4109778329ca081b9e917d6bd0979b43856cce1f1c",
     "kits/catalog/krator-master-furniture-talia.js": "787d7995661567f6493aca06b2aed05c8973219410bb9b70eeb8825b5437bffe",
-    "kits/catalog/krator-master-furniture-talovolci.js": "162540c7dc09ab89d8a2ba13303d14313cdf74d95cf30b5b58db09c1528f6525",
+    "kits/catalog/krator-master-furniture-talovolci.js": "0609e99e6bc9738240f569835bcd7a7b23e035c3fe16cb09e0cdd2481d08a849",
     "kits/catalog/krator-master-furniture-timpar-kuran.js": "7aa1b80cd743a8ef6c8a57be9c6b7cedf27388a6b23591ff4e1b88c53ebaea94",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
-    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
+    "kits/catalog/krator-master-furniture-vrivolci.js": "6f9a9b436b18e6768ca3817df7799795bd8e4009bd1190b1217702cdd5a48fe3",
+    "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
+    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -92,7 +94,7 @@
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "fc59e44bdfbc1cff42cfce2332fdcfb787c2504464df10a7d1760c61cfa44535",
+    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -109,19 +111,19 @@
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
-    "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",
+    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients-interiors/build-manifest.json": "2398182ae765fb63291df22b983ce5594da3af65605b561caa63c41e247830bf",
+    "kits/ancients-interiors/build-manifest.json": "61b6366abacb14d7dc8676657dd2c6368d79fbe74ea3f9796a4e5f3b17819bfc",
     "kits/ancients-interiors/dist/ancients-interiors-core.js": "48261396bc3742eaa94ee7a24c34fe23fca13eec6cc535fe3ecc9d00e1bc1f88",
-    "kits/ancients-interiors/dist/ancients-interiors.html": "889dc874f8887fd43ef9fb2b19e6892b00253f9ceabf82acf56b4c3af15b3fba"
+    "kits/ancients-interiors/dist/ancients-interiors.html": "0c492c276a5447406ffc9aa62e30101acba7d3fad9f4fc3f0bec2be0f884d214"
    },
    "outputs_raw": {
-    "kits/ancients-interiors/build-manifest.json": "d75b1cfa7431a39490d7af8868dd6adc02cfb265ae2a6f64641494535039ce21",
+    "kits/ancients-interiors/build-manifest.json": "dddd3ff048e79d3630abd2523fffdff57b46645b544653a6c3accf06ab43b14c",
     "kits/ancients-interiors/dist/ancients-interiors-core.js": "48261396bc3742eaa94ee7a24c34fe23fca13eec6cc535fe3ecc9d00e1bc1f88",
-    "kits/ancients-interiors/dist/ancients-interiors.html": "889dc874f8887fd43ef9fb2b19e6892b00253f9ceabf82acf56b4c3af15b3fba"
+    "kits/ancients-interiors/dist/ancients-interiors.html": "0c492c276a5447406ffc9aa62e30101acba7d3fad9f4fc3f0bec2be0f884d214"
    }
   }
  }

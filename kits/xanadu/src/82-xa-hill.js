@@ -23,6 +23,6 @@ function buildXaHillside(G,o){reseed(31801+(o.v|0));const V=xV(o),STEP=V===3?2.4
  xnShrine(0,STEP*3,-20,1.6);vPst('vPost',0,STEP*3,-16,.08,6,aged);vBall('xGold',0,STEP*3+6.1,-16,.12,xC(XPAL.gold[0]));
  for(const s of[-1,1]){xnPennants([0,STEP*3+5.8,-16],[s*12,STEP*3+2.8,-10],9);xnPennants([s*12,STEP*3+2.8,-10],[s*14,STEP*2+2.6,0],8);vPst('vPost',s*12,STEP*3,-10,.05,2.8,aged);vPst('vPost',s*14,STEP*2,0,.05,2.6,aged);}
  for(let k=0;k<4;k++)kput('vThatchB',[-18+k*2.2,STEP*3+.3,-18],qEuler(0,rr(-.2,.2),0),[1.6,.6,1.2],xC(xPick(VPAL.thatch)));
- xnYak(-16,-14,0,STEP*3);xnYak(16,-15,2.4,STEP*3);for(const s of[-1,1])xnTree(s*20,-4,4,null,STEP*2);
- vnFolk(0,19,3,2);xnFolk(3,STEP*2,-3,2,1);}
+ rng();rng();for(const s of[-1,1])xnTree(s*20,-4,4,null,STEP*2);
+ xnSkipRng((2)*4);}
 XA.def({key:'xa_hillside',name:'Hillside quarter',family:'Hillside',tags:{type:['multi-family dwelling','single-family dwelling'],wealth:'poor',lit:false},w:50,d:44,h:22,build:buildXaHillside});

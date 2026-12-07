@@ -36,6 +36,8 @@ CITADEL = ['78l-xa-moorish-data.js', '78m-xa-moorish.js', '78n-xa-citadel.js']
 # cable and bronze. Opt-in: not in FILES, so the pages that take the kit stay as they are. The sheet is settlements/xanadu's
 # `scrap` target; kit_bundle.bundle(scrap=True) seals it into XAK (with core/rand, whose hash varies its panels).
 SCRAP = ['87s-xs-mat.js', '87t-xs-helpers.js', '87u-xs-build.js', '87v-xs-poor.js']
+EXTRA = os.path.join(HERE, 'extra')
+SCRAP_MOD = ['88s-xs-mod-record.js', '88t-xs-mod-parts.js', '88u-xs-mod-houses.js']
 # what the kit draws through, by name, and where each now lives
 ANCIENTS_CORE = ['10-core.js', '12-stats.js', '30-kit.js', '32-surfaces.js', '34-kitdefs.js', '36-decor.js', '38-helpers2.js',
                  '50-registry.js', '54-mat-concrete.js', '69-mat-salvage.js']          # kits/ancients/src
@@ -56,3 +58,7 @@ def path(f):
 
 def paths(names=None):
     return {f: path(f) for f in (FILES if names is None else names)}
+
+
+def extra_paths(names):
+    return {f: os.path.join(EXTRA, f) for f in names}

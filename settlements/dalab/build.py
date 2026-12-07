@@ -91,6 +91,8 @@ RECORD_FILES = ['23-mat-record.js', '25-matlib-host.js', '26-matlib-bind.js']
 MATLIB_PACK = '88x-matlib-pack.js'
 ROOT = os.path.dirname(os.path.dirname(HERE))   # repo root: biomes/, kits/, settlements/
 sys.path.insert(0, os.path.join(ROOT, 'tools')); import build_sources as BSRC   # --list-sources (tools/dep_graph.py)
+sys.path.insert(0, os.path.join(ROOT, 'kits', 'dalab'))
+import dalab as kdal   # the Dalab kit, read in place (PLAN-REVAMP.md D-R0, owner ruling #15)
 SRC = os.path.join(HERE, 'src')
 TARGETS = os.path.join(HERE, 'targets')
 DIST = os.path.join(HERE, 'dist')
@@ -143,6 +145,14 @@ DETERMINISTIC = {
 }
 # core/mask: the placement raster and its transforms (no randomness); every fragment the module ships
 DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
+DETERMINISTIC |= {'10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js',
+                  '10-core-modhouse.js', '11-modhouse-seed.js', '96m-modhouse-host.js',
+                  '69e-vern-hollow.js', '69e5-iziz-openings.js', '69e6-vern-autobody.js',
+                  '69f-furniture-bundle.js',
+                  '88o-dalab-hollow-drum.js', '88p-dalab-mod-record.js', '88q-dalab-mod-parts.js',
+                  '89y-dalab-interiors.js'}
+for _d in ('furnish', 'walk'):
+    DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', _d)) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'mask')) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= set(CORE_HOST) | set(TAGS_FILES) | {'99-start.js', '91t-dalab-tags.js', '77-dalab-trades.js'}   # core/host (no rnd()); core/rand, core/tags; the take; REG into core/tags (reads only)
 
@@ -157,7 +167,7 @@ SEED_COLLISION_EXCEPTIONS = set()
 # reseed rule does not apply either. Matched by filename prefix.
 SCOPED_PREFIXES = ('86-bio-',)   # none yet: the settlement pass vendors a biome the way Iziz's city did
 def scoped(f):
-    return f.startswith(SCOPED_PREFIXES) or f in CORE_HOST   # core/host: each file one IIFE (KHOST)
+    return f.startswith(SCOPED_PREFIXES) or f in CORE_HOST or f in ('10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js', '69f-furniture-bundle.js')   # core/host, core/door & generated bundles: IIFEs
 
 
 RE_BUILDER = re.compile(r'^function\s+(build[A-Za-z0-9_]*)\s*\(([^)]*)\)\s*\{(.{0,80})', re.M)
@@ -251,14 +261,27 @@ def build_one(target, do_checks, assert_origin):
         sys.exit('no such target: %s (expected %s)' % (target, tdir))
 
     src = {f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()}
+    for f, p in kdal.paths().items():   # kits/dalab (a local src/ copy with the same name would win)
+        src.setdefault(f, p)
     for f, p in BIO_PATHS.items():   # the biome, read in place (a src/ copy with the same name would win)
         src.setdefault(f, p)
     src.update({f: os.path.join(CORE, f) for f in CORE_FILES if f not in src})
     src.update({f: os.path.join(LOD_DIR, f) for f in LOD_FILES if f not in src})
     src.update({f: os.path.join(ROOT, 'core', 'materials', 'record', f) for f in RECORD_FILES if f not in src})
+    src.update({f: os.path.join(ROOT, 'core', 'door', f) for f in ('10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js') if f not in src})
+    for _vf in ('69e-vern-hollow.js', '69e5-iziz-openings.js', '69e6-vern-autobody.js'):
+        src.setdefault(_vf, os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', _vf))
     src.update({f: p for f, p in TAGS_FILES.items() if f not in src})
     khost.resolve(src, CORE_HOST)   # a src/ copy with a shell file's name would win (none)
     tgt = {f: os.path.join(tdir, f) for f in os.listdir(tdir) if f[0].isdigit()}
+    if target == 'set':
+        tgt.update(kdal.paths(kdal.MOD))
+        tgt['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        tgt['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
+        tgt['96m-modhouse-host.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '96m-modhouse-host.js')
+        for _d in ('furnish', 'walk'):
+            _dd = os.path.join(ROOT, 'core', _d)
+            tgt.update({f: os.path.join(_dd, f) for f in os.listdir(_dd) if f[0].isdigit() and f.endswith('.js')})
     for mod in TARGET_CORE.get(target, []):
         mdir = os.path.join(ROOT, 'core', mod)
         tgt.update({f: os.path.join(mdir, f) for f in os.listdir(mdir) if f[0].isdigit() and f.endswith('.js')})
@@ -272,6 +295,21 @@ def build_one(target, do_checks, assert_origin):
     for f in order:
         with open(paths[f], encoding='utf-8', newline='') as fh:
             bodies[f] = fh.read()
+    if '36-decor.js' in bodies and '69c-vern-helpers.js' in bodies:
+        bodies['69c-vern-helpers.js'] = re.sub(
+            r"if\(typeof FLORA_SOCKETS==='undefined'\)var FLORA_SOCKETS=\[\];\s*if\(typeof kFloraSocket==='undefined'\)function kFloraSocket\([^)]*\)\{[\s\S]*?FLORA_SOCKETS\.push\(s\);return s;\}\n?",
+            '',
+            bodies['69c-vern-helpers.js'],
+            count=1,
+        )
+    if target == 'set':
+        sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
+        import furniture_bundle, kit_bundle
+        bodies['69f-furniture-bundle.js'] = (
+            furniture_bundle.bundle(['dalab', 'iziz', 'voth', 'yuni', 'yuni-common', 'republican', 'generic', 'generic-goods', 'scrap', 'jobs', 'arms'], tex=True)
+            + kit_bundle.bundle(['dalab', 'highlands'])
+        )
+        order = sorted(order + ['69f-furniture-bundle.js'])
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
     import matlib_pack
     # the pack beside the pages (dalab.tex.dalab.js), one file every page of the build shares; --inline-packs puts it back in
@@ -325,11 +363,16 @@ VENDORED_IZIZ = ['90-scene.js', '91-probe.js',
                  '75-port-embassy.js', '76-port-chapterhouse.js']   # ../iziz/src (the vp* kit, the Voth embassy, the Historians' chapterhouse from the Yuni set)
 VENDORED_SKY = ['81-sky.js']   # ../../core/atmos/placeholder (KratorSky; Iziz's src/ copy moved there 2026-11-02; read in place with MODULARITY-PLAN.md step 4)
 VENDORED_HL = ['70-hl-tex.js', '71-hl-mat.js', '71b-hl-motif.js', '72-hl-helpers.js', '73-hl-carve.js', '74-rep-dwell.js']   # ../highlands/src (the Republican dwellings, for the embassy)
-ADAPTED = {'70-hl-tex.js': 'kept pre-Slavic texture fork locally until Dalab embassy re-vendors kits/highlands'}
+ADAPTED = {
+    '69c-vern-helpers.js': 'disabled static vnFolk scale mannequins across Dalab',
+    '70-hl-tex.js': 'kept pre-Slavic texture fork locally until Dalab embassy re-vendors kits/highlands',
+    '75-port-embassy.js': 'swapped vpDiscDark from MAT.void to MAT.glass so round windows have zero black voids',
+    '76-port-chapterhouse.js': 'swapped vDarkB doors and windows to vnDoor/vnWin so chapterhouse has hollow rooms and zero black voids',
+}
 # The south-west lowlands biome, READ IN PLACE under the names src/86-bio-*.js had (2026-11-03, MODULARITY-PLAN.md step 4's
 # ride-along; the copies had fallen behind core/biome's move, the BIO.kit hooks, the harvest data and the runtime LOD):
 # the biome core from core/biome, the kit's species, trees, floor, dress and assembly from biomes/swlowlands/src.
-BIO_INPLACE = ['10-core-head', '20-core-kit', '30-core-foliage', '40-core-place',
+BIO_INPLACE = ['10-core-head', '20-core-kit', '30-core-foliage', '34-core-impostor', '40-core-place',
                '50-biome-swlowlands-species', '55-biome-swlowlands-trees', '60-biome-swlowlands-floor',
                '65-biome-swlowlands-dress', '70-biome-swlowlands']
 BIO_PATHS = {'86-bio-%s.js' % b: os.path.join(ROOT, *(('core', 'biome') if '-core-' in b else ('biomes', 'swlowlands', 'src')), b + '.js')

@@ -2435,7 +2435,7 @@ FURN({
 });
 
 /* ======================================================================
-   Grēṭ-Āil, the Order of the Azure Dream (settlements/azure-dream FURNITURE.md, 21 pieces; Wave 4).
+   Grēt-Āil, the Order of the Azure Dream (settlements/azure-dream FURNITURE.md, 21 pieces; Wave 4).
    ====================================================================== */
 FURN({
   key: 'xanadu_common_dream_cot', name: 'Dream cot with tul mat and bolster', culture: 'xanadu', tier: 'common', type: 'bed', setting: 'indoor',

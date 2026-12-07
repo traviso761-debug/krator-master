@@ -51,6 +51,7 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --party          -> Party Yard: the twin sisters, inventory, equipment, hauling and carts (`res://party_yard.tscn`)
     Krator.exe --esper          -> Esper, the caravan town (`res://esper.tscn`)
     Krator.exe --mantis         -> Mantis, the oasis town (`res://mantis.tscn`)
+    Krator.exe --mavs-refuge    -> Mav's Refuge — Maabin Erepyuj Canopy City (`res://mavs_refuge.tscn`)
     Krator.exe --wait           -> Wait for the Gallery/World/Lab process to exit and forward its exit code
 """
 import argparse
@@ -80,6 +81,7 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--jobs": ("res://character_lab.tscn", ["--tab=trade"], "Jobs, Hero Stations & Caravan Trade Lab (Tab 5)"),
     "--look": ("res://look_lab.tscn", [], "Material, Bevel & Weathering Look Lab"),
     "--kits": ("res://kits_inspector.tscn", [], "Building Kits & Interior Lighting Inspector"),
+    "--modular": ("res://gallery.tscn", ["--section=modular"], "Modular Building & Catacomb Showcases"),
     "--objects": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--vehicles": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--biomes": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),
@@ -108,6 +110,11 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--party": ("res://party_yard.tscn", [], "Party Yard — the twin sisters, inventory, equipment, hauling & carts"),
     "--esper": ("res://esper.tscn", [], "Esper — caravan town on the reg"),
     "--mantis": ("res://mantis.tscn", [], "Mantis — oasis town on the lake, and the Resinmonger Estates"),
+    "--mavs-refuge": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
+    "--mavs": ("res://mavs_refuge.tscn", [], "Mav's Refuge — Maabin Erepyuj Hyperjungle Canopy Capital"),
+    "--girder": ("res://girder.tscn", [], "Girder — Gördar Cyclopean Steel-Ruin Refuge, Market & Rural Hub"),
+    "--pinnacle-rock": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
+    "--pinnacle": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
 }
 
 BOOT_PROJECT_GODOT = """\

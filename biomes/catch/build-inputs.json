@@ -63,7 +63,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -77,7 +77,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
@@ -105,10 +105,10 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
@@ -142,10 +142,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
+    "biomes/catch/dist/catch.html": "35e831af7dd90fd78aec0fc148de5b0ec3718ee718c4f76f51d76b5c8bc84a64"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch.html": "2ffb718e83a99f6f55fc3f92533b8928de462a0f0b3ca144fcb71002c69a2688"
+    "biomes/catch/dist/catch.html": "35e831af7dd90fd78aec0fc148de5b0ec3718ee718c4f76f51d76b5c8bc84a64"
    }
   },
   "build.py --station fan": {
@@ -214,7 +214,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -228,7 +228,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
@@ -256,10 +256,10 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
@@ -294,10 +294,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
+    "biomes/catch/dist/catch-fan.html": "2ba179a36bce322ded7d88fc5ac64796f3411d4dcdc121b96cb1dc3d3bb2ebb1"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-fan.html": "4031460a307bdf01bff8811e1b8872eef1aee0eb472169ca59ad7b7f83dfe357"
+    "biomes/catch/dist/catch-fan.html": "2ba179a36bce322ded7d88fc5ac64796f3411d4dcdc121b96cb1dc3d3bb2ebb1"
    }
   },
   "build.py --station gills-candles": {
@@ -371,7 +371,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -385,7 +385,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
@@ -414,10 +414,10 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/35b-core-lamina.js": "6bcb3c5bab1c34fe567413c45e32abaf24a62b986f1770a12677cc859c74f5c7",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
+    "biomes/catch/dist/catch-gills-candles.html": "020e46db65a8973954dd89ba8e2a7746fb49802c4bcec02ea78080bd4aca4fa2"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-gills-candles.html": "f4cd5faa2c8d5ece20254b4caab2d11105f2aeecd4e2a2b861c6841600cda465"
+    "biomes/catch/dist/catch-gills-candles.html": "020e46db65a8973954dd89ba8e2a7746fb49802c4bcec02ea78080bd4aca4fa2"
    }
   },
   "build.py --station lake": {
@@ -534,7 +534,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -548,7 +548,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
@@ -576,10 +576,10 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
@@ -614,10 +614,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
+    "biomes/catch/dist/catch-lake.html": "d9a22b82f71eaa19c134ee71a189ec82913dbfe4180e6d13b0ea8a8f1163e54b"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-lake.html": "957164bb18570ca8ab92052cef9fbb9a93dc76c5b563082ecdadad3481acc482"
+    "biomes/catch/dist/catch-lake.html": "d9a22b82f71eaa19c134ee71a189ec82913dbfe4180e6d13b0ea8a8f1163e54b"
    }
   },
   "build.py --station oasis": {
@@ -698,7 +698,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -712,7 +712,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f0460dd36a25b4fff5f3fe8418973d166b766fcb69216a77910b521005e7854d",
+    "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
@@ -740,10 +740,10 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shadow/10-core-shadow.js": "9fe58c9d540efd8bc94c12d0d164ed1f92888dc08df85ac9a9b455e2d346bd0a",
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
-    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
+    "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
+    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
@@ -778,10 +778,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
+    "biomes/catch/dist/catch-oasis.html": "7680905759d4478b1b01896a67119d5cf5ef455a67fa0ef96952f4f30e31c9d7"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "969a15d5e6e4bde6bccfc8587d2b60bca5cde935a4351301d16ee4f227f65f38"
+    "biomes/catch/dist/catch-oasis.html": "7680905759d4478b1b01896a67119d5cf5ef455a67fa0ef96952f4f30e31c9d7"
    }
   }
  }

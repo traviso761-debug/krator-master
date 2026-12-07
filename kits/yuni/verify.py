@@ -13,4 +13,4 @@ sys.path.insert(0, HERE)
 import sheetverify, sheetbuild, yunikit
 
 if __name__ == '__main__':
-    sys.exit(sheetverify.main(HERE, 'yuni.html', yunikit.FILES, sheetbuild.YUNI_ENGINE))
+    sys.exit(sheetverify.main(HERE, 'yuni.html', yunikit.FILES + yunikit.MOD, sheetbuild.YUNI_ENGINE))

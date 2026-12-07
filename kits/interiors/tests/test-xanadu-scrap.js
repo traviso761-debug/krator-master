@@ -14,7 +14,9 @@
       shut; and a door moved 2 m along its wall is caught by the door check.
    5. (optional) --xak: the scrap bundle built here (kits/xanadu/kit_bundle.py bundle(scrap=True)) and run on the local
       three.js: XAK.proto(key, v) door records equal the set's DOORS for every variant, all locked, and XAK.proto(key, v,
-      {unlocked: true}) hands back unlocked doors exactly for the defs with an interior (SCRAP_OPEN).
+      {unlocked: true}) hands back unlocked doors exactly for the defs with an interior (SCRAP_OPEN), and {carved: true} (a host
+      that cuts every doorway through, the Godot pack) every door unlocked. Each door keeps its own lock otherwise (the owner,
+      2026-12-05: doors lock and unlock; 345aaaee8 had forced every one open and this check failed unseen: test_all runs it now).
      node tests/test-xanadu-scrap.js dist/interiors-core.js [--xak]        (run from kits/interiors)   */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -142,7 +144,7 @@ if (process.argv.indexOf('--xak') >= 0) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'kits/ancients/three.min.js'), 'utf8'), ctx);
   vm.runInContext(js, ctx);
   const got = JSON.parse(vm.runInContext('JSON.stringify((function(){var o={};XAK.VERN.order.filter(function(k){return /^xa_scrap_/.test(k);}).forEach(function(k){o[k]=[0,1,2].map(function(v){'
-    + 'var a=XAK.proto(k,v),b=XAK.proto(k,v,{unlocked:true});return {d:a.userData.doors.map(function(R){return [R.at[0],R.at[1],R.at[2],R.yaw,R.w,R.h,R.locked];}),u:b.userData.doors.map(function(R){return R.locked;})};});});return o;})())', ctx));
+    + 'var a=XAK.proto(k,v),b=XAK.proto(k,v,{unlocked:true}),c=XAK.proto(k,v,{carved:true});return {d:a.userData.doors.map(function(R){return [R.at[0],R.at[1],R.at[2],R.yaw,R.w,R.h,R.locked];}),u:b.userData.doors.map(function(R){return R.locked;}),c:c.userData.doors.map(function(R){return R.locked;})};});});return o;})())', ctx));
   const errs = vm.runInContext('XAK.errors.length', ctx);
   ok(!errs, 'XAK: ' + errs + ' build errors');
   ok(Object.keys(got).sort().join() === DEFS.slice().sort().join(), 'XAK: the scrap defs ' + Object.keys(got).join() + ' are not the set\'s DOORS keys');
@@ -153,9 +155,10 @@ if (process.argv.indexOf('--xak') >= 0) {
       'XAK ' + k + ' v' + v + ': the proto\'s doors differ from the set\'s DOORS (or are not locked)');
     const want = open.indexOf(k) >= 0;
     ok(V.u.every(l => l === !want), 'XAK ' + k + ' v' + v + ': {unlocked: true} gives locked ' + JSON.stringify(V.u) + ', want ' + !want);
+    ok(V.c.length === V.d.length && V.c.every(l => l === false), 'XAK ' + k + ' v' + v + ': {carved: true} (a host that cuts every doorway through: the Godot pack) gives locked ' + JSON.stringify(V.c));
     ok(want === !!S.items.find(it => it.def === k && !it.skip), 'XAK ' + k + ': SCRAP_OPEN ' + (want ? 'lists' : 'misses') + ' a def the set ' + (want ? 'skips' : 'furnishes'));
   });
-  console.log('xak: ' + Object.keys(got).length + ' scrap defs x 3 variants: the proto\'s doors are the set\'s, locked, and unlocked on {unlocked: true} for the ' + open.length + ' with an interior');
+  console.log('xak: ' + Object.keys(got).length + ' scrap defs x 3 variants: the proto\'s doors are the set\'s, locked, unlocked on {unlocked: true} for the ' + open.length + ' with an interior, every one unlocked on {carved: true}');
 }
 console.log('checks ' + checks + ', failures ' + fails);
 process.exit(fails ? 1 : 0);

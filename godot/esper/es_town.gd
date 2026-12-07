@@ -239,9 +239,6 @@ func build_buildings(town_root: Node3D) -> void:
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", default_kit)) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
-	if preload_camel_protos:
-		city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
-		city.only_protos["desert-nomads:camel-riding#0"] = true # the raiders' mounts
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -249,7 +246,7 @@ func build_buildings(town_root: Node3D) -> void:
 			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
 	var tk := Time.get_ticks_msec()
 	# the kits the lots name (Esper's four; Solta's Dasri alone; Mantis's three with Yuni's; Erehwon's Xanadu/Citadel)
-	var kits_used := {"desert-nomads": true} if preload_camel_protos else {}
+	var kits_used := {}
 	for L_v: Variant in lots:
 		kits_used[str((L_v as Dictionary).get("kit", default_kit))] = true
 	var ordered_kits: Array = kit_order.filter(func(k: String) -> bool: return kits_used.has(k))

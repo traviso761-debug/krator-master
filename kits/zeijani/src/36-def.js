@@ -54,7 +54,7 @@ function place(key,x,z,ry,o){const d=DEFS[key];if(!d){reportErr('no def '+key);r
  CURKEY=keep.key;CURREC=keep.rec;DOORS_CUR=keep.doors;CUTC=keep.cut;SOCKS=keep.socks;
  rec.bbox=bb;rec.tris=GSTAT.tris-t0;rec.front=zjFront(d,doors,org,wry);rec.doorCount=doors.length;rec.r=Math.hypot(d.w,d.d)/2;rec.h=d.h;
  /* a built def's floors and walls into core/walk, from its interiors item (37-zj-walk.js; a carved def's come from the cavern) */
- if(!PLACE_DRY&&!rec.parent){const it=zjItem(key);if(it)rec.walk=zwItem(it,rec);}
+ if(!PLACE_DRY&&!rec.parent){const it=rec.ix||zjItem(key);if(it)rec.walk=zwItem(it,rec);}
  if(!PLACE_DRY)REG.push(rec);return rec;}
 let PLACE_DRY=0;
 /* the life layer's data for what the kit places alive (README.md, "Life/simulation layer"): a beetle or a cow is a creature
@@ -63,3 +63,11 @@ let PLACE_DRY=0;
 const ZJ_LIFE=[];
 function zjLife(rec,o){const s=Object.assign({id:rec.tid,kind:rec.kind,key:rec.key,faction:'Zeijani',subFaction:o.band||'Herders of the outpost',
  job:o.job||'mount',activity:o.activity||'REST',schedule:new Array(24).fill(o.activity||'REST'),at:[rec.x,rec.y,rec.z]},o.extra||{});ZJ_LIFE.push(s);return s;}
+function svFloraSocket(kind,x,y,z,ry,opts){
+ if(!CURREC)return null;
+ const p=new THREE.Vector3(x||0,y||0,z||0).applyMatrix4(CM);
+ const e=CM.elements,wry=Math.atan2(e[8],e[10])+(ry||0);
+ let top=CURREC;while(top&&top.parent)top=top.parent;
+ const sock=Object.assign({kind:kind||'tree',pos:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
+ (top.floraSockets||(top.floraSockets=[])).push(sock);
+ return sock;}

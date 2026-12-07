@@ -178,13 +178,8 @@ function buildMonolith(scene,gx,gz,d){reseed(9720+d);KOFF=[gx,0,gz];
  const litC=()=>WARMW.clone().multiplyScalar(rr(.55,1));
  const leafC=()=>new THREE.Color().setHSL(rr(.18,.32),rr(.18,.42),dd?rr(.14,.26):rr(.22,.36));
  const mossC=()=>new THREE.Color().setHSL(rr(.22,.32),rr(.3,.5),rr(.05,.12));
- const person=(x,y,z)=>{kput('figB',[x,y,z],qEuler(0,rng()*TAU,0),1,new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5)));
-  kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));};
- const plant=(x,y,z,h)=>{kput('trunk',[x,y,z],qEuler(rr(-.05,.05),rng()*TAU,rr(-.05,.05)),
-   [h*.16,h*.74,h*.16],new THREE.Color().setHSL(rr(.05,.10),rr(.2,.4),rr(.14,.28)));
-  const s0=h*rr(.26,.38);
-  kput('leafCard',[x+rr(-.08,.08)*h,y+h*.72,z+rr(-.08,.08)*h],
-   qEuler(rr(-.07,.07),rng()*TAU,rr(-.07,.07)),[s0,s0*rr(.7,1.05),s0],leafC());};
+ const person=()=>{rng();rng();rng();rng();};
+ const plant=(x,y,z,h)=>{const yaw=rng()*TAU;for(let k=0;k<15;k++)rng();kFloraSocket('tree',x,y,z,yaw,{h:+h.toFixed(2)});};
  const QB=(xx,yy,zz)=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz));
  // a frame on a circle in an elevation: +x along the tangent, +y out along the
  // radius, +z along the slab normal sd — used for every rim, rib and voussoir

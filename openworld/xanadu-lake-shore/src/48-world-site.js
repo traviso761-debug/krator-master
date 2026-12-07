@@ -4,7 +4,7 @@
 // T.provinces, T.lake) on the south and west shore of Erewhon's caldera lake (openworld/SITES.json, xanadu-lake-shore).
 // Seventeen sites: Erehwon (its city is settlements/xanadu's Erewhon page), the thirteen p1 shore towns from Ālph-Hēḍ
 // round to Siṭāq (each a small square, joined in order by corridors along the shore), and the three small isles
-// (Wesṭ-Āil, Lāiṭ-Hāus, Bē-Āil). The long isle (Grēṭ-Āil) is settlements/azure-dream's, not a site here. KSITES
+// (Wesṭ-Āil, Lāiṭ-Hāus, Bē-Āil). The long isle (Grēt-Āil) is settlements/azure-dream's, not a site here. KSITES
 // (core/world/48s-world-sites.js) plans it; core/world/bake_sites.py bakes it to plan/sites.json.
 //   hamlets   {id, focus, near: [dx, dz] from the site | bearing (degrees from north, clockwise) and km, look (m, the
 //             search round that spot), pop (the village's ceiling), name}

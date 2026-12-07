@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 197 (70%) | 0 (0%) | 0 (0%) | 26 (9%) | 59 (21%) |
+| KB | 220 (70%) | 0 (0%) | 0 (0%) | 26 (8%) | 82 (22%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -35,8 +35,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/city/90c-city-atmos.js` | 4.0 | [web] | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `targets/city/91z-views.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/city/93-city-ui.js` | 4.4 | [web] | 2 | 2 | 10 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `targets/kit/89z-rows.js` | 4.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/kit/89z-rows.js` | 6.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/kit/91z-views.js` | 1.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `extra/88p-mar-mod-record.js` | 21.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | MARMOD modular Spanish-Colonial/NOLA/Barcelona/Bruges spec |
+| `extra/88q-mar-mod-parts.js` | 6.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | modular zocalo, gallery, gable & courtyard helpers |
+| `extra/88r-mar-mod-houses.js` | 16.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | marmodDraw & mar_mod_poor/middle/rich defs |
 
 ## Notes
 

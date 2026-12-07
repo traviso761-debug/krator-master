@@ -261,7 +261,7 @@ function buildXaCitPalace(G,o){reseed(33001);const it=xcItem('xa_cit_palace'),C=
  vB('xmMarW',-23,C.TY+3.6,-30,16.6,.4,16.6,0,null);xnChhatri(-23,C.TY+4,-30,2.2,3.2,xC(XPAL.white),tile,8);
  // the forecourt's cypresses and lamps
  for(const s of[-1,1])for(const z of[8,14,20,26]){xnCypress(s*9,z,7,C.FL);if(lit&&z%12===8)vnLampPost(s*6,C.FL,z,3.6);}
- vnFolk(0,24,4,5);}
+ }
 XA.def({key:'xa_cit_palace',name:"Sultan's Palace (the citadel)",family:'The Sultan',nv:1,tags:{type:['civic','military','single-family dwelling'],wealth:'civic',lit:true,landmark:true},
  w:112,d:100,h:30,fw:110,fd:90,eye:[0,60,60,-10],eyes:[['audience',0,2.5,-1,-14],['forecourt',0,2,36,0],['gate',0,3,62,40]],build:buildXaCitPalace});
 
@@ -283,7 +283,7 @@ function buildXaCitVizier(G,o){reseed(33011);const it=xcItem('xa_cit_vizier'),C=
  xmArchHead('horseshoe',0,2.2,46.3,0,3,2.4,.8,'Zel','Gold');vB('xWashB',0,2.2+2.4,46.3,3.4,.4,.8,0,cobalt);
  for(const s of[-1,1]){xnXMBed(s*11,28,8,22,0,.05);for(let k=0;k<6;k++)xnCypress(s*5,14+k*4.8,7,.05);xnXMPalm(s*18,18,6,.05);xnXMPalm(s*18,38,6.5,.05);}
  if(lit)for(const s of[-1,1])vnLampPost(s*4,.05,44,3.4);
- void lemon;vnFolk(0,24,4,3);}
+ void lemon;}
 XA.def({key:'xa_cit_vizier',name:"Grand Vizier's palace (the citadel)",family:'The Sultan',nv:1,tags:{type:['civic','single-family dwelling'],wealth:'civic',lit:true,landmark:true},
  w:46,d:94,h:20,fw:45,fd:93,eye:[0,30,60,-10],eyes:[['divan',-8,2.2,-17,-36],['garden',0,2,44,0]],build:buildXaCitVizier});
 
@@ -303,7 +303,7 @@ function xcDar(key,name,plain){const it=xcItem(key),C=it?it.cit:{W:36,D:40,FL:.4
   for(const s of[-1,1])xnBracket(s*2.2,4.8,hz+.3,0,.9,.6,.25,xC(D.acc),'xArmW');}
  // the court's trees
  if(!plain)for(const [x,z] of[[C.court[0]+1.6,C.court[2]+1.6],[C.court[1]-1.6,C.court[2]+1.6],[C.court[0]+1.6,C.court[3]-1.6],[C.court[1]-1.6,C.court[3]-1.6]])xnCypress(x,z,5,.05);
- vnFolk(0,hz+3,3,2);}
+ }
 function buildXaCitTreasurer(G,o){reseed(33021);xcDar('xa_cit_treasurer','House of the Treasurer');}
 function buildXaCitChancellor(G,o){reseed(33031);xcDar('xa_cit_chancellor','House of the Chancellor');}
 function buildXaCitMines(G,o){reseed(33041);xcDar('xa_cit_mines','House of the Master of Mines');}
@@ -329,7 +329,7 @@ function buildXaCitTemple(G,o){reseed(33071);const it=xcItem('xa_cit_temple'),FL
  xnDome(0,y,-1,9.2,'T',{drum:3.2,drumItem:'xDrumM',drumC:null,c:tile,fin:2.6});
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*29,z=sz*21;vPst('xColS',x,0,z,1.1,FL+16,xC(XPAL.white));vB('xmSand',x,FL+6.3,z,2.6,.5,2.6,0,XM_C.red);
   xnChhatri(x,FL+16,z,1.2,2.4,xC(XPAL.white),tile,8);}
- vnFolk(0,26,4,3);}
+ }
 function buildXaCitKitchens(G,o){reseed(33081);const it=xcItem('xa_cit_kitchens');vnReg('Citadel Kitchens',0,0,14,8);
  if(it)xcPlan(it,{ext:{core:'xWashB',coreC:xC(XPAL.wash[2]),dado:'vStone',dadoC:xC(XPAL.stone[1])},partC:xC(0xe0d4c0)});
  xcParapetRect(-12.8,12.8,-19.3,19.3,5.65,'red',xC(XPAL.stone[1]));for(const x of[-6,6])vB('xRubB',x,5.3,15,1.4,3,1.4,0,xC(XPAL.rubble[0]));}

@@ -128,6 +128,11 @@
    "holds_m3": 0.014,
    "holds_kg": 8.0
   },
+  "bdt_ol_cache_plunder_sack_and_ransom_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.064,
+   "holds_kg": 68.0
+  },
   "blue_agave_tequila_garrafon": {
    "mode": "parcels",
    "holds_m3": 0.02,
@@ -1450,10 +1455,20 @@
    "holds_m3": 0.352,
    "holds_kg": 60.0
   },
+  "lacquer_sap_tapping_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.028,
+   "holds_kg": 40.0
+  },
   "lacquered_cigar_humidor_chest": {
    "mode": "parcels",
    "holds_m3": 0.015,
    "holds_kg": 15.0
+  },
+  "lacquerware_padded_chest": {
+   "mode": "parcels",
+   "holds_m3": 0.048,
+   "holds_kg": 28.0
   },
   "marsh_bird_egg_straw_crate": {
    "mode": "stack",
@@ -1799,6 +1814,11 @@
    "holds_m3": 0.035,
    "holds_kg": 60.0
   },
+  "refined_lacquer_jar_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.024,
+   "holds_kg": 38.0
+  },
   "refractory_fireclay_crucible_crate": {
    "mode": "parcels",
    "holds_m3": 0.014,
@@ -1823,6 +1843,11 @@
    "mode": "parcels",
    "holds_m3": 0.055,
    "holds_kg": 70.0
+  },
+  "scr_deaddrop_bloodwood_ghostpipe_bundle": {
+   "mode": "parcels",
+   "holds_m3": 0.048,
+   "holds_kg": 42.0
   },
   "sealed_dairy_milk_churns": {
    "mode": "parcels",

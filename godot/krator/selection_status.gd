@@ -718,4 +718,10 @@ func place_bottom_left() -> void:
 	if vp != null:
 		var vs: Vector2 = vp.get_visible_rect().size
 		if vs.y > 40.0:
-			position = Vector2(12.0, maxf(12.0, vs.y - eff_sz.y - bottom_margin))
+			var min_top: float = 12.0
+			var par := get_parent()
+			if par != null:
+				var hp := par.get_node_or_null("HostPanel") as Control
+				if hp != null and hp.visible:
+					min_top = maxf(min_top, hp.position.y + hp.size.y + 8.0)
+			position = Vector2(12.0, maxf(min_top, vs.y - eff_sz.y - bottom_margin))

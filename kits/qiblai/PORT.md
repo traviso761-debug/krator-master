@@ -24,6 +24,9 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/89q5-qb-interiors.js` | 26.0 | [G data] | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/89q5f-qb-furnish.js` | 5.4 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/89q5s-qb-shells.js` | 17.7 | [web] | 6 | 0 | 0 | 0 | 2 | 3 | 2 | 0 | 0 | 0 | 0 |  |
+| `src/89q6a-qb-mod-record.js` | 13.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | QMOD record spec on core/modhouse; no three.js, no DOM |
+| `src/89q6b-qb-mod-parts.js` | 4.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | QMOD_DRAW part wrappers |
+| `src/89q6c-qb-mod-houses.js` | 6.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | QMOD drawer and qb_mod_* defs |
 | `src/89q9-qb-street.js` | 5.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `targets/kit/89z-rows.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/kit/90q-qb-furnish.js` | 0.8 | [draw] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |

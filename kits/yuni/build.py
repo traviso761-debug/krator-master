@@ -44,10 +44,13 @@ ENGINE = sheetbuild.YUNI_ENGINE            # the engine's files, read in place f
 # every numbered fragment of each, read in place: KRAND (core/tags' uid is its hash), KTAGS, KMAT and TEX (the material
 # records and the library loader), KDOOR / KGLASS / KDOORHOST (the doors and the glass)
 CORE_MODULES = ['rand', 'tags', 'materials/record', 'door']
-WALK_FILES = {'20-core-walk.js': os.path.join(ROOT, 'core', 'walk', '20-core-walk.js')}   # KWALK: the ground, the footprints, the doors
+WALK_FILES = {'10-core-modhouse.js': os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+              '11-modhouse-seed.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js'),
+              '96m-modhouse-host.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '96m-modhouse-host.js'),
+              '20-core-walk.js': os.path.join(ROOT, 'core', 'walk', '20-core-walk.js')}   # KMODHOUSE + KWALK
 CONFIG = {'YS_KIT': 'yuni', 'YS_SUBKIT': None, 'YS_BUILD': 'yuni-kit', 'YS_GROUND_COL': '#b9a27a', 'YS_LIM': 210,
-          'YS_FAM_ORDER': ['civic', 'rich', 'park', 'mid', 'trade', 'poor', 'prop'],
-          'YS_FAM_NAME': {'civic': 'Civic & neo-African', 'rich': 'Wealthy compounds', 'park': 'Park pieces (Guell)',
+          'YS_FAM_ORDER': ['mod', 'civic', 'rich', 'park', 'mid', 'trade', 'poor', 'prop'],
+          'YS_FAM_NAME': {'mod': 'Modular Yuni houses', 'civic': 'Civic & neo-African', 'rich': 'Wealthy compounds', 'park': 'Park pieces (Guell)',
                           'mid': 'Middle-class houses', 'trade': 'Shops, taverns, workshops, caravanserai',
                           'poor': 'Poor quarters: mud & thatch', 'prop': 'Street furniture', 'furn': "The Order's furniture (FURN)"}}
 HEAD = {'__TITLE__': 'Yuni Building Kit', '__LOADING__': 'Laying out the Yuni kit…', '__TARGET__': 'sheet',
@@ -55,5 +58,5 @@ HEAD = {'__TITLE__': 'Yuni Building Kit', '__LOADING__': 'Laying out the Yuni ki
                     'P marks, F walks, E opens a door within reach. The blue tab on a footprint marks its FRONT.'}
 
 if __name__ == '__main__':
-    sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(), CORE_MODULES, core_files=WALK_FILES,
+    sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FILES + yunikit.MOD), CORE_MODULES, core_files=WALK_FILES,
                      pack_key='yuni', shell_extra=['30-ys-world.js'])

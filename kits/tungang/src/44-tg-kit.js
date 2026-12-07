@@ -84,7 +84,8 @@ function tgU(C,salt){const s=CURKEY&&DEFS[CURKEY]?DEFS[CURKEY].seed:0;return KRA
 /* tgLamp(code, x, y, z, C, o): a lamp of the code (red, green, amber, glow, white, wax) at a local point; o.hood (a hooded white),
    o.on (default: lit unless abandoned; the last stop's lamps burn on), o.wall (a bracket back to -z), o.pole (a lamp pole to the floor) */
 function tgLamp(code,x,y,z,C,o){o=o||{};const L=TG.tg.LAMP[code]||TG.tg.LAMP.wax,on=o.on==null?!C.aband:o.on,dim=C.worn&&!C.aband?.6:1;
- const pc=tgCol('steel',C);if(o.wall)box('iron',x,y+.12,z-.12,.04,.04,.24,pc);if(o.pole)pole('iron',[x,0,z],[x,y+.3,z],.03,pc,6);
+ const pc=tgCol('steel',C);if(o.wall)box('iron',x,y+.12,z-.16,.04,.04,.32,pc);if(o.pole)pole('iron',[x,0,z],[x,y+.3,z],.03,pc,6);
+ if(!o.wall&&!o.pole)pole('iron',[x,y+.18,z],[x,y+1.4,z],.02,pc,6);
  box('plate',x,y-.06,z,.16,.04,.16,pc);box('plate',x,y+.16,z,.18,.05,.18,pc);
  const gc=on?hc(L.hex).clone().multiplyScalar(dim):tgCol('dark',C);box(on?'glow':'glass',x,y-.02,z,.11,.18,.11,gc);
  if(L.hood||o.hood){box('plate',x,y+.2,z+.02,.24,.26,.06,tgCol('plate',C));box('plate',x,y+.2,z-.1,.24,.26,.04,tgCol('plate',C));}

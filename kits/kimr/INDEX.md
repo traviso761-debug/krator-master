@@ -22,5 +22,6 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `00-head.html` | 1 |  |
 | `26k-kit.js` | 3 |  |
 | `44-km-plan.js` | 7 |  |
+| `45-km-kiva.js` | 5 |  |
 | `46-km-draw.js` | 17 |  |
 | `89-rows.js` | <1 |  |

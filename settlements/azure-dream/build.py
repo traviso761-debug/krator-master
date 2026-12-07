@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grēṭ-Āil, the head monastery of the Order of the Azure Dream (PLAN.md; the owner, 2026-11-16: "build the page next").
+"""Grēt-Āil, the head monastery of the Order of the Azure Dream (PLAN.md; the owner, 2026-11-16: "build the page next").
 
 The page is built on Xanadu's page, as Qiblai's city is (settlements/qiblai/build.py): settlements/xanadu/build.py --kit
 takes this folder's kit.json, src/ (the Order's own buildings, qb_ad_*, on the Qiblai kit's helpers: seeds 34000-34199) and

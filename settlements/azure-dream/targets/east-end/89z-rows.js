@@ -1,4 +1,4 @@
-// TARGET: east-end — East End, a fishing village of Grēṭ-Āil (settlements/azure-dream/PLAN.md section 8): the isle's east tip, as the plan has it (on the 11-16 cut the east end was steep and East End stood on the south shore 5.4 km east of the cove; on the current model's isle the tip has a gentle apron). The page
+// TARGET: east-end — East End, a fishing village of Grēt-Āil (settlements/azure-dream/PLAN.md section 8): the isle's east tip, as the plan has it (on the 11-16 cut the east end was steep and East End stood on the south shore 5.4 km east of the cove; on the current model's isle the tip has a gentle apron). The page
 // is Xanadu's, as the isle's is: window.CITY skips the kit sheet's showcase; no sheet rows; the village places itself through
 // core/hamlet (src/89zac-ad-village.js). TITLE is read by build.py for the page <title>.
 window.CITY=true;window.CITY_BUILD='azure-dream-village-east-end';   /* the page's name in core/host and core/tags */

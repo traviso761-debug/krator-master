@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 0 prompts** (-8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 1 prompt** (+1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -644,3 +644,14 @@ wired, and check it on a contact sheet first. No prompts.
 - `organic.sinter.therm` (`biomes/arachnoids`): `ground.mat.thermal`, microbial mats where hot water runs off, for both the
   `ground.therm` and `organic.sinter` families. The plan's mat is terraced and jade-green where this one is flow-streaked and
   olive: if the terraced form is wanted, a prompt is written then.
+
+---
+
+## 94. Lacquer sumac card (`kits/crops`, 2026-12-05)
+
+`vale-lacquer` and `lacquer-tree` (*Toxicodendron vernicifluum*, `kits/crops/src/22-crop-material.js`) have no botanical card in `core/materials/library/` yet, so they render without an image on `kits/crops/dist/crops.html`. **1 prompt.**
+
+`card.tree.lacquer` (botanical silhouette card for the lacquer sumac tree tapped for Xanadui and Eternian lacquerware; full colour, transparent or clean white background for card packing):
+```
+Botanical specimen illustration on a pure flat white background, square, 1024x1024. Front-on orthographic view of a single mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, centered with clear white margin on all sides: slender grey-brown trunk with shallow horizontal tapping scores near the lower bark and dark amber-brown sap beads, spreading crown of pinnate compound leaves with glossy deep-green ovate leaflets and small hanging clusters of pale greenish-white drupes. Flat, even, shadowless lighting, no ground, no cast shadow, no perspective distortion, no text, no border, no watermark. Full colour.
+```

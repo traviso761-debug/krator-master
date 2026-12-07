@@ -145,7 +145,7 @@ func fine_cut() -> void:
 	ok("cut fine (1.25 m), stone spans one hop", KDestructParams.span_hops("stone", 1.25) == 1 and KDestructParams.span_hops("cloth", 1.25) == 0)
 	var c0 := KDestructCut.cut(STONE, city.protos[STONE])
 	var c1 := KDestructCut.cut(STONE, city.protos[STONE], true, FINE)
-	ok("the fine cut is cached apart and the default one is unchanged", (c0["chunks"] as Array).size() == 73 and (c1["chunks"] as Array).size() > 200 and Vector2(c0.get("org", Vector2.ONE)) == Vector2.ZERO and float(c0["cell"]) == KDestructCut.CELL,
+	ok("the fine cut is cached apart and the default one is unchanged", (c0["chunks"] as Array).size() == DEFAULT_CHUNKS and (c1["chunks"] as Array).size() > 200 and Vector2(c0.get("org", Vector2.ONE)) == Vector2.ZERO and float(c0["cell"]) == KDestructCut.CELL,
 		"%d and %d pieces" % [(c0["chunks"] as Array).size(), (c1["chunks"] as Array).size()])
 	# (its triangles too: a finer cut's longest edge must not reach the default cut, which splits to 1.6 m)
 	ok("the default cut's triangles are as they were", int(c0["tris"]) == DEFAULT_TRIS, "%d triangles, %d before" % [int(c0["tris"]), DEFAULT_TRIS])
@@ -160,7 +160,8 @@ func fine_cut() -> void:
 
 
 const FINE := {"cell": 1.25, "band": 1.5}
-const DEFAULT_TRIS := 11735  # the stone house's default cut (MAX_EDGE 1.6), read at 0f2fc9496
+const DEFAULT_TRIS := 19173  # the stone house's default cut (MAX_EDGE 1.6, cut along the cells' sides), read 2026-12-05
+const DEFAULT_CHUNKS := 73
 
 
 ## a fine-cut stone house, a rocket at a ground-floor cell's middle: {blast, above (wall pieces over the hole), above_fell}

@@ -37,7 +37,7 @@ function buildTbDevisers(G,o){reseed(34301+(o.v|0));const V=xV(o),W=52,D=42,wash
  vnSacks(6,0,4,6);vnSacks(-4,0,8,4);vnCrate(10,0,10,1.2,.3);vnCrate(11.2,0,10.4,1.0,.8);vnBarrel(14,0,6,.4,1.0,xC(0x8a6a48));vnBarrel(14.9,0,6.3,.4,1.0,xC(0x8a6a48));
  vB('vWood',2,1.0,12,9,.12,.12,0,timD);for(let k=0;k<4;k++)vB('vWood',-1.4+k*2.3,1.0,12,1.2,.5,.9,0,xC(xPick(XPAL.timber)));for(const x of[-2.6,6.6])vPst('vPost',x,0,12,.1,1.1,timD);
  vPst('vStone',-10,0,6,1.1,.8,stone);vB('vWood',-10,1.9,6,2.6,.12,.12,0,timD);for(const s of[-1,1])vPst('vPost',-10+s*1.2,0,6,.08,2,timD);
- if(V!==1)xnFolk(2,0,6,6,8);}
+ if(V!==1)xnSkipRng((6)*4);}
 XA.def({key:'tb_devisers',name:'The Rare Devisers\' house (Thalaba)',family:'Thalaba',tags:{type:['market/shop','industry'],wealth:'rich',lit:true,role:'devisers'},w:52,d:42,h:13,fw:50,fd:40,nv:3,build:buildTbDevisers});
 
 // ---------------------------------------------------------------- a calcarone: 12 x 12 m, the tapping door to the front (+z)
@@ -75,5 +75,5 @@ function buildTbWatchhouse(G,o){reseed(34321+(o.v|0));const V=xV(o),W=9,D=7,H=5.
  // the hitching rail and the trough on the road side, the warden's bench by the door
  vB('vWood',-W/2-1.5,1.0,D/2+2.4,4.2,.12,.12,0,timD);for(const x of[-W/2-3.4,-W/2+.4])vPst('vPost',x,0,D/2+2.4,.08,1.1,timD);
  vB('vStone',-W/2-1.5,0,D/2+3.4,3,.6,.8,0,stone);vB('vWood',2.6,.4,D/2+.5,2.4,.1,.4,0,tim);
- if(V!==1)xnFolk(1.5,0,D/2+2.5,2,2);}
+ if(V!==1)xnSkipRng((2)*4);}
 XA.def({key:'tb_watchhouse',name:'The road warden\'s watch house (Thalaba)',family:'Thalaba',tags:{type:['civic'],wealth:'civic',lit:true,role:'warden'},w:14,d:14,h:8,fw:12,fd:12,nv:3,build:buildTbWatchhouse});

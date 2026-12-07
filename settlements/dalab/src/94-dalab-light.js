@@ -38,11 +38,11 @@ window._api.setHour=h=>{DSKY.hour=h;dalabSkyTick();dalabHourUI();};window._api.n
 // ---------------------------------------------------------------- the biome (gardens), the mounds, the windmills
 // The builders planted through SWLOW.treeAt / plantAt into BIO's items during the SITES loop (90-scene); the scene
 // is bound and baked here, after kbake, and the wind tick joins the frame loop.
-{BIO.setScene(scene);try{const b=BIO.bake();window._biome=Object.assign(window._biome||{},{calls:b.calls,inst:b.inst});}catch(e){reportErr('biome bake: '+e.stack);}
+{BIO.setScene(scene);try{const b=BIO.bake();window._biome=Object.assign(window._biome||{},{calls:b.calls,inst:b.inst});if(BIO.bakeImpostors)BIO.bakeImpostors(renderer,{wait:180});}catch(e){reportErr('biome bake: '+e.stack);}
  BIO._tickWind&&BIO._tickWind();for(const f of BIO_TICKS)FRAME_HOOKS.push(f);BIO_TICKS.length=0;
  // every mound and ring bank in one mesh
  if(DMOUND_GEOS.length){const m=meshMerged(DMOUND_GEOS,MAT.dTurfMesh,scene,0,0,0);m.name='mounds';window._mounds=DMOUND_GEOS.length;DMOUND_GEOS.length=0;}}
 FRAME_HOOKS.push(dt=>{for(const w of DWIND)w.grp.rotateZ(w.rate*dt);});
 // on foot at 9 m/s (Travis, round 9): core/host's walk is that speed; the wheel still scales it
 // LEVEL OF DETAIL (core/lod): the windmill sails turn (DWIND), so 97-lod-auto.js leaves them out
-window.LOD_OPTIONS=Object.assign(window.LOD_OPTIONS||{},{skipUnder:()=>DWIND.map(w=>w.grp)});
+window.LOD_OPTIONS=Object.assign(window.LOD_OPTIONS||{},{skipUnder:()=>DWIND.map(w=>w.grp).concat(typeof IZDOOR!=='undefined'?IZDOOR.meshes():[])});

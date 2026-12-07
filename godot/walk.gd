@@ -238,6 +238,13 @@ func _wire_ui() -> void:
 	ui.poly_action.connect(_on_poly_action)
 	ui.btn_copy_cam.pressed.connect(_copy_camera_view)
 	ui.btn_copy_xz.pressed.connect(_copy_xz)
+	ui.register_shortcut("wk_interact", "Settlement & Simulation", "Interact / Talk / Spin Shrine / Station", "E", KEY_E, func() -> void:
+		if W != null and W.walk_mode:
+			_interact_at_player()
+	)
+	ui.register_shortcut("wk_door", "World, Layers & UI", "Toggle Nearest World Door", "O", KEY_O, func() -> void:
+		_toggle_nearest_world_door()
+	)
 
 
 func _load_case(index_path: String, use_cmdline_at: bool) -> void:

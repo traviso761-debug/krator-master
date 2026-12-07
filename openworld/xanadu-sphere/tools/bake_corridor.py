@@ -48,7 +48,8 @@ OUT = os.path.join(ROOT, 'godot', 'data', 'xanadu-corridor')
 BASE = BS.BASE                          # Lake Erehwon's level: the heights' base
 STOPS = [('Erehwon', 's57bkv9741'), ('Theodiga', 's4zvgepuru'), ('Qiblai', 'skm4jjo2vl')]
 TARGET_MIN = (20.0, 15.0)               # the owner's first targets, minutes at 6 m/s (--tune)
-SETTLED_MIN = (27.3, 17.5)              # k30 settled (the owner, 2026-12-04: "Keep k30"): the legs as baked
+SETTLED_MIN = (25.2, 17.9)              # k30 settled (the owner, 2026-12-04: "Keep k30"): the legs as baked (27.3 and 17.5 on the
+                                        # box lakes; 25.2 and 17.9 since the lakes follow the model's pixels, 2026-12-05)
 WALK = 6.0                              # esper.gd: the walker, m/s
 MARGIN = 18000.0                        # real metres round the stops' box
 GRADE_CAP, K_G, PEN = 0.15, 14.0, 60.0
@@ -58,6 +59,21 @@ VIEW_R = 2500.0                         # drawn metres
 CASCADE_GRADE = 0.03
 CASCADE_W = 4.0
 THEO_TERR = (np.array([(895.0 - 960.0) * 2000.0, (1546.0 - 1540.0) * 2000.0]), 34 * 2000.0)
+# the search keeps its 20 m steps to 13%: the smoothed line cuts a switchback's corners onto steeper ground, and the bench
+# then cut 7 m into Qiblai's last descent at a 15% search (2026-12-05); the walk's own cap stays 15%
+SEARCH_CAP = 0.13
+LAKE_MIN_DEPTH = 0.5                     # real metres: shallower ground under a lake's level is its shore, not a sliver of water
+LAKE_G = 125.0                          # real metres: the lakes' raster (the model's 2 km pixels, sixteen to a side)
+LAKE_REACH = 2000.0                     # real metres: one model pixel, the raster's margin unit
+LAKE_ROUND = 700.0                      # real metres: the Gaussian that rounds the pixels' corners
+LAKE_WOBBLE = 0.22                      # the shore's waver, in the rounded occupancy's units
+SHORE_CELLS = 3.0                       # drawn cells of land held just above a lake's water
+# THE TERRACES. Their ground's drawn slope is steep (median 0.67 at k30: the heights are compressed less than the plan), so a
+# terrace's tread is a few metres, under the 10 m cell: the bake cannot step the mesh. It writes each cell's terrace weight
+# (the mask feathered, off the trail's bench, the water and the cliffs) and the ground shader draws the steps by height on it
+# (es_ground.gdshader, CUSTOM2: green treads, dry-stone risers TERR_RISER of each TERR_RISE)
+TERR_RISE, TERR_RISER = 2.5, 0.3
+TERR_SLOPE = (0.12, 1.3)                # drawn slope: the terraced range (gentler is a field; steeper is a cliff)
 NEIGH = [(0, 1), (1, 0), (1, 1), (1, -1), (1, 2), (2, 1), (2, -1), (1, -2),
          (1, 3), (3, 1), (3, -1), (1, -3), (2, 3), (3, 2), (3, -2), (2, -3)]   # 32 directions: a switchback 18 degrees off the contour
 
@@ -98,14 +114,25 @@ class Drawn:
         self.X, self.Z = x.reshape(self.S.shape), z.reshape(self.S.shape)
         self.Hr = BS.drawn_real_h(self, self.S, self.T)
         self.level = self._levels()
-        self.wet = self.Hr < self.level - 0.05
+        self.wet = self.Hr < self.level - LAKE_MIN_DEPTH
         H = self.v(self.Hr)
         # the crests rounded on the land (bake_strip.round_crests' rule, with this bake's water)
         G = ndimage.gaussian_filter(H.astype(np.float64), BS.CREST_SIGMA, mode='nearest')
-        L = self.v(self.level)
-        H = np.where(self.wet, np.minimum(G, H), np.maximum(G, np.where(np.isfinite(L), L + 0.31, -1e9)))
+        L = np.full(H.shape, np.nan)
+        L[self.wet] = self.v(self.level[self.wet])
+        if self.wet.any():
+            # the shore: land within SHORE_CELLS of a lake stands just above that lake's water (the nearest wet cell's level);
+            # the water drawn reaches two cells under the shore, so its edge is where the ground meets it, not a cell's side
+            dist, ij = ndimage.distance_transform_edt(~self.wet, return_indices=True)
+            Ln = L[ij[0], ij[1]]
+            shore = ~self.wet & (dist <= SHORE_CELLS)
+            H = np.where(self.wet, np.minimum(G, H), np.where(shore, np.maximum(G, Ln + 0.31), G))
+            self.Ldraw = np.where(dist <= 2.0, Ln, np.nan)
+        else:
+            H = G
+            self.Ldraw = L
         self.H = H
-        self.L = np.where(self.wet, L, np.nan)
+        self.L = L
         self.rivers = self._rivers()
         return self
 
@@ -113,26 +140,46 @@ class Drawn:
         """the height version (c about Lake Erehwon's level)"""
         return BASE + HS.height_version(np.asarray(h, float) - BASE, 'c', self.k)
 
-    def _levels(self):
-        """the water level over each cell's real point (-inf where no lake): the X1 bake's lakes and lagunas, 2 km boxes each"""
+    def _levels(self, boxes=False):
+        """the water level over each cell's real point (-inf where no lake). Each of the X1 bake's lakes and lagunas fills the
+        ground below its level that is joined to its box (the box grown by LAKE_REACH): its shore follows the real contour, not
+        the box's square edge (the square lakes of the first corridor shots, 2026-12-04). BOXES: the old rule, for the negative"""
         idx = json.load(open(os.path.join(XG.OUT, 'index.json'), encoding='utf-8'))
-        X, Z = self.X, self.Z
-        g = 250.0
-        x0, z0 = X.min() - g, Z.min() - g
-        nx, nz = int((X.max() - x0) / g) + 2, int((Z.max() - z0) / g) + 2
+        X, Z, Hr = self.X, self.Z, self.Hr
+        self.lakes_n = len(idx['lakes'])
+        self.river_recs = idx['rivers']
+        # the lakes are the scale model's 2 km pixels, kept as row runs (each record a run's box): rasterized at G
+        G, pad = LAKE_G, LAKE_REACH * 4
+        x0, z0 = X.min() - pad, Z.min() - pad
+        nx, nz = int((X.max() + pad - x0) / G) + 1, int((Z.max() + pad - z0) / G) + 1
         LV = np.full((nz, nx), -np.inf)
         for lk in idx['lakes']:
             b = lk['box']
-            if b[2] < x0 or b[0] > x0 + nx * g or b[3] < z0 or b[1] > z0 + nz * g:
+            if b[2] < x0 or b[0] > x0 + nx * G or b[3] < z0 or b[1] > z0 + nz * G:
                 continue
-            a0, a1 = max(0, int((b[0] - x0) / g)), min(nx, int(math.ceil((b[2] - x0) / g)))
-            c0, c1 = max(0, int((b[1] - z0) / g)), min(nz, int(math.ceil((b[3] - z0) / g)))
+            a0, a1 = max(0, int(round((b[0] - x0) / G))), min(nx, int(round((b[2] - x0) / G)))
+            c0, c1 = max(0, int(round((b[1] - z0) / G))), min(nz, int(round((b[3] - z0) / G)))
             LV[c0:c1, a0:a1] = np.maximum(LV[c0:c1, a0:a1], lk['level'])
-        self.lakes_n = len(idx['lakes'])
-        self.river_recs = idx['rivers']
-        ii = np.clip(((X - x0) / g).astype(int), 0, nx - 1)
-        jj = np.clip(((Z - z0) / g).astype(int), 0, nz - 1)
-        return LV[jj, ii]
+        inside = np.isfinite(LV)
+        self.lake_raster = (inside, x0, z0, G)
+        if not inside.any():
+            return np.full(X.shape, -np.inf)
+        # each point's level: its nearest lake pixel's
+        _d, ij = ndimage.distance_transform_edt(~inside, return_indices=True)
+        lev = LV[ij[0], ij[1]]
+        if boxes:
+            occ = inside.astype(float)
+        else:
+            # the pixels' outline rounded (a Gaussian of a third of a pixel) and wavered (a smooth field a pixel across), so
+            # the shore is a lake's, not a pixel's: its corners round, its sides wander
+            occ = ndimage.gaussian_filter(inside.astype(float), LAKE_ROUND / G)
+            rng = np.random.default_rng(23)
+            wob = ndimage.gaussian_filter(rng.standard_normal(occ.shape), 2000.0 / G * 0.5)
+            occ = occ + LAKE_WOBBLE * wob / max(float(np.abs(wob).max()), 1e-9)
+        fi, fj = (X - x0) / G, (Z - z0) / G
+        o = ndimage.map_coordinates(occ, [fj, fi], order=1, mode='nearest')
+        L = ndimage.map_coordinates(lev, [fj, fi], order=0, mode='nearest')
+        return np.where(o > 0.5, L, -np.inf)
 
     def _rivers(self):
         """each river through the box as a drawn polyline with its drawn bed; the drawn ground carved down to it (a 2-cell
@@ -240,8 +287,9 @@ def view_score(D, targets, step=2):
     return np.clip(full / norm, 0.0, 1.0), seen
 
 
-def trail(D, a, b, view=None, scenic=SCENIC, cap=GRADE_CAP, coarse=None):
+def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
     """the least-cost walk (the docstring) from drawn a to drawn b on D's cells (every COARSE-th)"""
+    cap = SEARCH_CAP if cap is None else cap
     st = coarse or max(1, int(round(20.0 / D.cell)))
     H = D.H[::st, ::st]
     # a search cell is wet if any of the bake's cells round it is (a lagoon's edge between the search's cells kept it dry and
@@ -446,13 +494,18 @@ def tune():
 def bake(k):
     os.makedirs(OUT, exist_ok=True)
     D, legs, paths, view, seen, targets = run(k, 10.0)
+    tw = terrace_weight(D, paths)
     carve_bench(D, paths)
     name = 'k%g' % k
     D.H.astype(np.float32).tofile(os.path.join(OUT, 'corridor-%s.f32' % name))
-    np.where(np.isnan(D.L), -1e6, D.L).astype(np.float32).tofile(os.path.join(OUT, 'corridor-%s-water.f32' % name))
+    np.where(np.isnan(D.Ldraw), -1e6, D.Ldraw).astype(np.float32).tofile(os.path.join(OUT, 'corridor-%s-water.f32' % name))
+    tw.astype(np.float32).tofile(os.path.join(OUT, 'corridor-%s-terraces.f32' % name))
     views = viewpoints(D, paths, view, targets)
+    print('terraces: %d cells weighted over 0.5; views: %s' % (int((tw > 0.5).sum()), ', '.join(v['name'] for v in views)))
     e = {'patch': 'corridor', 'version': name, 'k': k, 'heights': 'c', 'file': 'corridor-%s.f32' % name,
-         'water_file': 'corridor-%s-water.f32' % name, 'nx': int(D.H.shape[1]), 'nz': int(D.H.shape[0]), 's0': D.s0, 't0': D.t0,
+         'water_file': 'corridor-%s-water.f32' % name, 'terrace_file': 'corridor-%s-terraces.f32' % name,
+         'terrace_rise': TERR_RISE, 'terrace_riser': TERR_RISER,
+         'nx': int(D.H.shape[1]), 'nz': int(D.H.shape[0]), 's0': D.s0, 't0': D.t0,
          'footprints': [{'name': n, 's': round(float(p[0]), 1), 't': round(float(p[1]), 1), 'r': 0.0} for n, p, _t in D.stops],
          'legs': legs, 'rivers': D.rivers, 'views': views,
          'trails': [None if p is None else [[round(float(a), 1), round(float(b), 1), round(float(c), 2)] for (a, b), c in zip(p[0], p[1])] for p in paths]}
@@ -466,6 +519,25 @@ def bake(k):
 
 
 BENCH_W, BENCH_EASE = 6.0, 24.0       # drawn metres: the bench's half-width at its profile, and the ease back to the ground
+
+
+def terrace_weight(D, paths, feather=True):
+    """each cell's terrace weight, 0 to 1 (THE TERRACES above): the mask, on the terraced slopes only, feathered by two cells;
+    none on the water and its shore, nor within the trail's bench (the bench is cut through them)"""
+    from scipy.spatial import cKDTree
+    gz, gx = np.gradient(D.H, D.cell)
+    sl = np.hypot(gx, gz)
+    m = D.terraces().astype(float)
+    m *= HS.smoothstep(TERR_SLOPE[0] * 0.6, TERR_SLOPE[0], sl) * (1.0 - HS.smoothstep(TERR_SLOPE[1], TERR_SLOPE[1] * 1.25, sl))
+    if feather:
+        m = ndimage.gaussian_filter(m, 2.0)
+    dist = ndimage.distance_transform_edt(~D.wet) if D.wet.any() else np.full(D.H.shape, 1e9)
+    m *= HS.smoothstep(SHORE_CELLS, SHORE_CELLS + 2.0, dist)
+    P = [p[0] for p in paths if p is not None]
+    if P:
+        d, _ = cKDTree(np.concatenate(P)).query(np.stack([D.S.ravel(), D.T.ravel()], 1), distance_upper_bound=BENCH_W + BENCH_EASE)
+        m *= HS.smoothstep(BENCH_W, BENCH_W + BENCH_EASE, np.where(np.isfinite(d), d, 1e9)).reshape(D.H.shape)
+    return np.clip(m, 0.0, 1.0)
 
 
 def carve_bench(D, paths):
@@ -486,6 +558,38 @@ def carve_bench(D, paths):
     D.H = H.reshape(D.H.shape)
 
 
+VIEW_PITCH = (-30.0, 4.0)       # degrees: a view looks out or down on its sight, not up into a hillside (the first shots)
+VIEW_NEAR = 300.0               # drawn metres: a sight nearer than this fills the frame
+
+
+def sight(D, eye, at):
+    """(the line from EYE to AT clears the drawn ground by half a metre, the pitch in degrees)"""
+    d = math.hypot(at[0] - eye[0], at[1] - eye[1])
+    n = max(2, int(d / (D.cell * 0.5)))
+    f = np.linspace(0.03, 0.97, n)
+    pts = np.stack([eye[0] + (at[0] - eye[0]) * f, eye[1] + (at[1] - eye[1]) * f], 1)
+    gh = h_at(D, pts)
+    clear = bool(np.all(gh < eye[2] + (at[2] - eye[2]) * f - 0.5))
+    return clear, math.degrees(math.atan2(at[2] - eye[2], d))
+
+
+def view_target(D, eye, targets):
+    """the target EYE sees best: in sight, VIEW_NEAR to VIEW_R away, pitched within VIEW_PITCH; a cascade counts CASCADE_W"""
+    best = None
+    for (ts, tt, kind) in targets:
+        d = math.hypot(ts - eye[0], tt - eye[1])
+        if not (VIEW_NEAR < d < VIEW_R):
+            continue
+        th = float(h_at(D, np.array([[ts, tt]]))[0]) + 3.0
+        clear, pitch = sight(D, eye, (ts, tt, th))
+        if not clear or not (VIEW_PITCH[0] <= pitch <= VIEW_PITCH[1]):
+            continue
+        w = (1.0 - d / VIEW_R) ** 2 * (CASCADE_W if kind == 'cascades' else 1.0)
+        if best is None or w > best[4]:
+            best = (ts, tt, th, kind, w)
+    return best
+
+
 def viewpoints(D, paths, view, targets):
     """the shots: on each leg the trail's best-viewed points (the eye 1.7 m up, looking at the nearest seen target), and an
     oblique over each leg"""
@@ -498,25 +602,19 @@ def viewpoints(D, paths, view, targets):
         jj = np.clip(np.round((P[:, 1] - D.t0) / D.cell).astype(int), 0, D.H.shape[0] - 1)
         v = view[jj, ii]
         taken = []
-        for q in np.argsort(-v):
-            if len(taken) == 2:
+        n = 0
+        for q in np.argsort(-v)[:400]:
+            if n == 2:
                 break
             if any(abs(q - t) < len(P) // 5 for t in taken):
                 continue
-            taken.append(int(q))
-        for n, q in enumerate(sorted(taken)):
-            e = P[q]
-            # the nearest target in sight: the one the score counted most
-            best = None
-            for (ts, tt, kind) in targets:
-                d = math.hypot(ts - e[0], tt - e[1])
-                if d < VIEW_R and (best is None or d < best[0]) and d > 150.0:
-                    best = (d, ts, tt, kind)
+            eye = (float(P[q][0]), float(P[q][1]), float(h[q]) + 1.7)
+            best = view_target(D, eye, targets)
             if best is None:
                 continue
-            th = float(h_at(D, np.array([[best[1], best[2]]]))[0])
-            out.append({'name': 'leg%d-view%d-%s' % (li + 1, n + 1, best[3]), 'eye': [float(e[0]), float(e[1]), float(h[q]) + 1.7],
-                        'at': [best[1], best[2], th]})
+            taken.append(int(q))
+            n += 1
+            out.append({'name': 'leg%d-view%d-%s' % (li + 1, n, best[3]), 'eye': list(eye), 'at': [best[0], best[1], best[2]]})
         mid = P[len(P) // 2]
         span = float(np.hypot(*(P[-1] - P[0])))
         hm = float(h[len(P) // 2])
@@ -525,6 +623,21 @@ def viewpoints(D, paths, view, targets):
         eye = mid - side * span * 0.55 - d * span * 0.15
         out.append({'name': 'leg%d-oblique' % (li + 1), 'eye': [float(eye[0]), float(eye[1]), hm + span * 0.35], 'at': [float(mid[0]), float(mid[1]), hm]})
     return out
+
+
+PIXEL_TOL = 120.0      # real metres: a shore this near a model pixel's edge lies on it
+PIXEL_SHARE = 0.08     # the share of a shore on the pixels' edges a lake may have (k30: 3.3%; the box lakes 12.5%)
+
+
+def on_pixels(D, wet):
+    """the share of WET's shore whose real point lies within PIXEL_TOL of the model's lake pixels' outline"""
+    inside, x0, z0, G = D.lake_raster
+    dist = np.where(inside, ndimage.distance_transform_edt(inside), ndimage.distance_transform_edt(~inside)) * G - G * 0.5
+    edge = wet & ~ndimage.binary_erosion(wet, border_value=1)
+    if not edge.any():
+        return 0.0
+    d = ndimage.map_coordinates(dist, [(D.Z[edge] - z0) / G, (D.X[edge] - x0) / G], order=1, mode='nearest')
+    return float(np.mean(d < PIXEL_TOL))
 
 
 def check():
@@ -576,6 +689,45 @@ def check():
         jj = np.clip(np.round((p[0][:, 1] - D.t0) / D.cell).astype(int), 0, D.H.shape[0] - 1)
         dry &= float(D.wet[jj, ii].mean()) < 0.01
     ok('the trails stay out of the lakes (99%)', dry)
+    # 5. the lakes' shores are a lake's, not the model's 2 km pixels (the square lakes of the first shots)
+    st = on_pixels(D, D.wet)
+    Db = Drawn(k, 10.0)
+    Db.X, Db.Z, Db.Hr = D.X, D.Z, D.Hr
+    wb = D.Hr < Db._levels(boxes=True) - LAKE_MIN_DEPTH
+    sb = on_pixels(D, wb)
+    ok('the lakes\' shores are a lake\'s, not the model\'s 2 km pixels (shore within %g m real of a pixel\'s edge)' % PIXEL_TOL, st < PIXEL_SHARE,
+       '%.1f%% of the shore' % (st * 100))
+    ok('negative: the lakes as the index\'s boxes lie on the pixels\' edges (the check catches it)', sb >= PIXEL_SHARE, '%.1f%%' % (sb * 100))
+    # 6. the terraces lie on the terraced slopes, off the water and the trail
+    tw = terrace_weight(D, paths)
+    gz, gx = np.gradient(D.H, D.cell)
+    sl = np.hypot(gx, gz)
+    on = tw > 0.5
+    inr = lambda m: float(np.mean((sl[m] > TERR_SLOPE[0] * 0.6) & (sl[m] < TERR_SLOPE[1] * 1.25)))
+    good = on.sum() > 2000 and not (on & D.wet).any() and inr(on) >= 0.985
+    ok('the terraces lie on the terraced slopes, off the water and the trail\'s bench', good,
+       '%d cells over 0.5, %.1f%% in the terraced range; drawn slope p10/p50/p90 %s' % (int(on.sum()), 100.0 * inr(on), '/'.join('%.2f' % x for x in np.percentile(sl[on], [10, 50, 90]))))
+    raw = D.terraces()
+    ok('negative: the mask unweighted by slope puts terraces off the terraced range (the check catches it)', inr(raw) < 0.985,
+       '%.1f%% in range' % (100.0 * inr(raw)))
+    # 7. every view sees its sight, looking out or down on it, not into a hillside
+    views = viewpoints(D, paths, view, targets)
+    vv = [sight(D, w['eye'], w['at']) for w in views if 'oblique' not in w['name']]
+    ok('every trail view sees its target, pitched %g to %g degrees' % VIEW_PITCH, len(vv) >= 3 and all(c and VIEW_PITCH[0] <= p <= VIEW_PITCH[1] for c, p in vv),
+       '%d views: %s' % (len(vv), ', '.join('%s %.0f deg' % ('clear' if c else 'BLOCKED', p) for c, p in vv)))
+    old = []
+    for P_, h_ in paths:
+        ii = np.clip(np.round((P_[:, 0] - D.s0) / D.cell).astype(int), 0, D.H.shape[1] - 1)
+        jj = np.clip(np.round((P_[:, 1] - D.t0) / D.cell).astype(int), 0, D.H.shape[0] - 1)
+        for q in np.argsort(-view[jj, ii])[:40]:
+            e = (float(P_[q][0]), float(P_[q][1]), float(h_[q]) + 1.7)
+            near = min((t for t in targets if 150.0 < math.hypot(t[0] - e[0], t[1] - e[1]) < VIEW_R),
+                       key=lambda t: math.hypot(t[0] - e[0], t[1] - e[1]), default=None)
+            if near is not None:
+                old.append(sight(D, e, (near[0], near[1], float(h_at(D, np.array([[near[0], near[1]]]))[0]) + 3.0)))
+    bad = sum(1 for c, p in old if not (c and VIEW_PITCH[0] <= p <= VIEW_PITCH[1]))
+    ok('negative: the first rule (the nearest target, from the 40 best-viewed points a leg) looks into the hill or loses its sight (the check catches it)',
+       bad > 0, '%d of %d views fail' % (bad, len(old)))
     print('bake_corridor --check: %s' % ('all pass' if not fails[0] else '%d failed' % fails[0]))
     return not fails[0]
 

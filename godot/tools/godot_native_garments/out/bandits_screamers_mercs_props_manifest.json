@@ -1,0 +1,1222 @@
+{
+ "compiler_version": 2,
+ "culture": "bandits_screamers_mercs",
+ "module": "bandits_screamers_mercs_props",
+ "compile_seconds": 30.34,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 54,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 32.4,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Screamer Hexahedron Megaphone War-Maul",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    0.76
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "id": "msh_screamer_megaphone_maul",
+   "name": "Screamer Hexahedron Megaphone War-Maul",
+   "glb": "pieces/props/msh_screamer_megaphone_maul.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hexahedron Acoustic Tuning-Fork Man-Catcher",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.87,
+    1.25
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "id": "msh_screamer_tuning_fork_man_catcher",
+   "name": "Hexahedron Acoustic Tuning-Fork Man-Catcher",
+   "glb": "pieces/props/msh_screamer_tuning_fork_man_catcher.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Bored-Bamboo & Whistling Gourd Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.65,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.13
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "msh_screamer_whistling_staff_sling",
+   "name": "Screamer Bored-Bamboo & Whistling Gourd Staff-Sling",
+   "glb": "pieces/props/msh_screamer_whistling_staff_sling.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Fort Kalor Tread-Plate, Plastic Mosaic & Skull-Boss Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_skull_scrap_shield",
+   "name": "Screamer Fort Kalor Tread-Plate, Plastic Mosaic & Skull-Boss Shield",
+   "glb": "pieces/props/scr_kalor_skull_scrap_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Weighted Liana & Scrap-Bolt Capture Net",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_weighted_capture_net",
+   "name": "Screamer Weighted Liana & Scrap-Bolt Capture Net",
+   "glb": "pieces/props/scr_weighted_capture_net.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Coiled Braided-Liana & Bone-Honda Capture Lasso",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_liana_lasso",
+   "name": "Screamer Coiled Braided-Liana & Bone-Honda Capture Lasso",
+   "glb": "pieces/props/scr_liana_lasso.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Culm Two-Stage Banded Bamboo Ghostpipe Blowpipe",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_ghostpipe_blowpipe",
+   "name": "Howl-Culm Two-Stage Banded Bamboo Ghostpipe Blowpipe",
+   "glb": "pieces/props/scr_ghostpipe_blowpipe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Culm Bamboo & Gourd Ghostpipe Sedative Dart Quiver",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_ghostpipe_dart_quiver",
+   "name": "Howl-Culm Bamboo & Gourd Ghostpipe Sedative Dart Quiver",
+   "glb": "pieces/props/scr_ghostpipe_dart_quiver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rust-Skull Fort Kalor Rebar & Ground Hull-Plate Machete",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.61
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_rebar_machete",
+   "name": "Rust-Skull Fort Kalor Rebar & Ground Hull-Plate Machete",
+   "glb": "pieces/props/scr_kalor_rebar_machete.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rust-Skull Barbed Hull-Shard & Plastic-Lashed War Spear",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.28
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Arms",
+   "id": "scr_kalor_scrap_spear",
+   "name": "Rust-Skull Barbed Hull-Shard & Plastic-Lashed War Spear",
+   "glb": "pieces/props/scr_kalor_scrap_spear.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Dried Skull-Pod & Cranium Raid Rattle",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_skull_pod_rattle",
+   "name": "Screamer Dried Skull-Pod & Cranium Raid Rattle",
+   "glb": "pieces/props/scr_skull_pod_rattle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Howl-Gate Fire-Hardened Hyperbamboo Punji Stake Bundle",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Raid Gear",
+   "id": "scr_punji_stake_bundle",
+   "name": "Howl-Gate Fire-Hardened Hyperbamboo Punji Stake Bundle",
+   "glb": "pieces/props/scr_punji_stake_bundle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Talk-Good Elders Calabash War-Paint Gourd (Crimson Bloodwood Sap)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Ranch & Rite Gear",
+   "id": "scr_bloodwood_paint_gourd",
+   "name": "Talk-Good Elders Calabash War-Paint Gourd (Crimson Bloodwood Sap)",
+   "glb": "pieces/props/scr_bloodwood_paint_gourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Hooked Chitin & Bamboo Millipede-Ranching Goad",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "blade": [
+    0.74,
+    0.96
+   ],
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Ranch & Rite Gear",
+   "id": "scr_millipede_goad",
+   "name": "Screamer Hooked Chitin & Bamboo Millipede-Ranching Goad",
+   "glb": "pieces/props/scr_millipede_goad.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Skewered Fire-Roasted Orchard Millipede Tail",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.235,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Bite_ScreamerRoastMillipede",
+   "name": "Screamer Skewered Fire-Roasted Orchard Millipede Tail",
+   "glb": "pieces/props/Bite_ScreamerRoastMillipede.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Banana-Leaf Shade-Manioc & Chilli Flatbread",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Bite_ScreamerShadeManiocCake",
+   "name": "Screamer Banana-Leaf Shade-Manioc & Chilli Flatbread",
+   "glb": "pieces/props/Bite_ScreamerShadeManiocCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Screamer Bloodwood-Dotted Calabash of Kava & Cane War-Beer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.07,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Screamer Provisions",
+   "id": "Sip_ScreamerKavaWarBeerGourd",
+   "name": "Screamer Bloodwood-Dotted Calabash of Kava & Cane War-Beer",
+   "glb": "pieces/props/Sip_ScreamerKavaWarBeerGourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Outlaw Brass-Banded Curved-Stock Camel Jezail",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "msh_bandit_camel_jezail",
+   "name": "Outlaw Brass-Banded Curved-Stock Camel Jezail",
+   "glb": "pieces/props/msh_bandit_camel_jezail.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shipbreaker Leaf-Spring Steel Salvage Arbalest",
+   "hand": "R",
+   "kind": "crossbow",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "msh_bandit_salvage_arbalest",
+   "name": "Shipbreaker Leaf-Spring Steel Salvage Arbalest",
+   "glb": "pieces/props/msh_bandit_salvage_arbalest.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-06 Glass-Eaters Glazed Ceramic Naphtha Fire-Pot",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_naphtha_fire_pot",
+   "name": "BF-06 Glass-Eaters Glazed Ceramic Naphtha Fire-Pot",
+   "glb": "pieces/props/bdt_naphtha_fire_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-07 Tin-Skulls Stamped Tin Machine-Wax Lamp Pot",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_tin_skull_wax_pot",
+   "name": "BF-07 Tin-Skulls Stamped Tin Machine-Wax Lamp Pot",
+   "glb": "pieces/props/bdt_tin_skull_wax_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 / MC-06 Turned Cast-Bronze Clan Safe-Passage Disc",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "clan_turned_bronze_disc",
+   "name": "BF-04 / MC-06 Turned Cast-Bronze Clan Safe-Passage Disc",
+   "glb": "pieces/props/clan_turned_bronze_disc.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Stitched Oiled Goatskin Qirba Canteen",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.13,
+    0.12,
+    0.42
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "qirba_waterskin",
+   "name": "Stitched Oiled Goatskin Qirba Canteen",
+   "glb": "pieces/props/qirba_waterskin.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Hook-Backed Lochaber Pole-Axe",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.68,
+    1.26
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_lochaber_axe",
+   "name": "Fellgang Hook-Backed Lochaber Pole-Axe",
+   "glb": "pieces/props/msh_fell_lochaber_axe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Slate-and-Hide Brass-Studded Spiked Targe",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_slate_targe",
+   "name": "Fellgang Slate-and-Hide Brass-Studded Spiked Targe",
+   "glb": "pieces/props/msh_fell_slate_targe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Curved Steel Gorge-Climber Icecutter War-Pick",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "blade": [
+    0.51,
+    0.68
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_icecutter_war_pick",
+   "name": "Fellgang Curved Steel Gorge-Climber Icecutter War-Pick",
+   "glb": "pieces/props/msh_fell_icecutter_war_pick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Blakhed Compact Horn-Prod & Copper Cliff Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "id": "msh_fell_blakhed_cliff_crossbow",
+   "name": "Blakhed Compact Horn-Prod & Copper Cliff Crossbow",
+   "glb": "pieces/props/msh_fell_blakhed_cliff_crossbow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fellgang Griddle-Baked Frostoat & Violet Starberry Bannock",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Fellgang Provisions",
+   "id": "fg_bellseed_starberry_bannock",
+   "name": "Fellgang Griddle-Baked Frostoat & Violet Starberry Bannock",
+   "glb": "pieces/props/fg_bellseed_starberry_bannock.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-08 Wildcat Bronze-Rimmed Aurochs Boast-Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.02,
+    0.118,
+    0.035
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Fellgang Provisions",
+   "id": "fg_wildcat_boast_aurochs_horn",
+   "name": "BF-08 Wildcat Bronze-Rimmed Aurochs Boast-Horn",
+   "glb": "pieces/props/fg_wildcat_boast_aurochs_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-01 Hull-Breakers Barnacle-Pitted Boarding Cutlass",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.74
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_dry_fleet_rusted_cutlass",
+   "name": "BF-01 Hull-Breakers Barnacle-Pitted Boarding Cutlass",
+   "glb": "pieces/props/bdt_dry_fleet_rusted_cutlass.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-01 Boatmurder Stamped Brass Gorge & Dry-Dock Toll Token",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_brass_pass_token",
+   "name": "BF-01 Boatmurder Stamped Brass Gorge & Dry-Dock Toll Token",
+   "glb": "pieces/props/bdt_brass_pass_token.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-02 Eighty-One Fire-Brands Debt-Ledger Bonfire Torch",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.46,
+    0.73
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_tally_firebrand_torch",
+   "name": "BF-02 Eighty-One Fire-Brands Debt-Ledger Bonfire Torch",
+   "glb": "pieces/props/bdt_tally_firebrand_torch.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-03 Chain-Snappers Filed Iron Neck-Ring & Chain Flail",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.38,
+    0.72
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_neck_ring_chain_flail",
+   "name": "BF-03 Chain-Snappers Filed Iron Neck-Ring & Chain Flail",
+   "glb": "pieces/props/bdt_neck_ring_chain_flail.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-04 Red-Chalk Reivers Silk-Caravan Skein-Cutter Sickle",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.14,
+    0.46
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_skein_cutter_sickle",
+   "name": "BF-04 Red-Chalk Reivers Silk-Caravan Skein-Cutter Sickle",
+   "glb": "pieces/props/bdt_skein_cutter_sickle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-09 Ash-Lungs Cthonos Penal Sulfur-Quarry Breaker Maul",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.15,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.56,
+    0.68
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_ash_lung_breaker_pick",
+   "name": "BF-09 Ash-Lungs Cthonos Penal Sulfur-Quarry Breaker Maul",
+   "glb": "pieces/props/bdt_ash_lung_breaker_pick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-10 The Inverted Flaked-Obsidian Dagger & Upside-Down Mask Pommel",
+   "hand": "R",
+   "kind": "dagger",
+   "grip": "fist",
+   "blade": [
+    0.08,
+    0.38
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "id": "bdt_inverted_mask_obsidian_knife",
+   "name": "BF-10 The Inverted Flaked-Obsidian Dagger & Upside-Down Mask Pommel",
+   "glb": "pieces/props/bdt_inverted_mask_obsidian_knife.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Forged Outlaw Safe-Conduct & Bounty Warrant Brass Signet Stamp",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Gear",
+   "id": "bdt_warrant_signet",
+   "name": "Forged Outlaw Safe-Conduct & Bounty Warrant Brass Signet Stamp",
+   "glb": "pieces/props/bdt_warrant_signet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Plundered Caravan Ship-Biscuit & Spiced Smoked Jerky",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "Bite_BanditStolenHardtackJerky",
+   "name": "Plundered Caravan Ship-Biscuit & Spiced Smoked Jerky",
+   "glb": "pieces/props/Bite_BanditStolenHardtackJerky.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-05 Salt-Thirsters Blue-Paper Pink-Halite & Sugar Loaf Cone",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.115,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Provisions",
+   "id": "Bite_BanditRansomSaltCone",
+   "name": "BF-05 Salt-Thirsters Blue-Paper Pink-Halite & Sugar Loaf Cone",
+   "glb": "pieces/props/Bite_BanditRansomSaltCone.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Brass-Studded Caravan Packhook Partisane",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.28
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_caravan_packhook_partisane",
+   "name": "Free-Company Brass-Studded Caravan Packhook Partisane",
+   "glb": "pieces/props/msh_caravan_packhook_partisane.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-02 Izani Aidol Voltigeur Bronze-Mounted Flintlock Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_izani_aidol_voltigeur_musket",
+   "name": "MC-02 Izani Aidol Voltigeur Bronze-Mounted Flintlock Musket",
+   "glb": "pieces/props/msh_izani_aidol_voltigeur_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-08 Dasri Mother-of-Pearl Inlaid Outrider Jezail",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_dasri_jezail_musket",
+   "name": "MC-08 Dasri Mother-of-Pearl Inlaid Outrider Jezail",
+   "glb": "pieces/props/msh_dasri_jezail_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-06 Ardent Cast-Bronze Free-Company Signal Horn",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Gear",
+   "id": "ardent_bronze_horn",
+   "name": "MC-06 Ardent Cast-Bronze Free-Company Signal Horn",
+   "glb": "pieces/props/ardent_bronze_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Salvaged Stalker White-Alloy Hook-Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.78
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "msh_stalker_salvaged_hook_blade",
+   "name": "Salvaged Stalker White-Alloy Hook-Sabre",
+   "glb": "pieces/props/msh_stalker_salvaged_hook_blade.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-01 Republic Frikompanier Ash-Hafted Jernknekt Pike",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    1.1,
+    1.48
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_jernknekt_pike",
+   "name": "MC-01 Republic Frikompanier Ash-Hafted Jernknekt Pike",
+   "glb": "pieces/props/merc_jernknekt_pike.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-01 Iron Republic Kontor Steel-Breech Rifled Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_republic_rifled_musket",
+   "name": "MC-01 Iron Republic Kontor Steel-Breech Rifled Musket",
+   "glb": "pieces/props/merc_republic_rifled_musket.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-02 Izani Watch Painted Iron-Rimmed Riot Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_watch_riot_shield",
+   "name": "MC-02 Izani Watch Painted Iron-Rimmed Riot Scutum",
+   "glb": "pieces/props/merc_watch_riot_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-03 Yuni Rifle-Banners Copper-and-Walnut Long Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Arms",
+   "id": "merc_yuni_long_rifle",
+   "name": "MC-03 Yuni Rifle-Banners Copper-and-Walnut Long Rifle",
+   "glb": "pieces/props/merc_yuni_long_rifle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bourse Sealed Parchment Free-Company Charter Scroll",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_company_charter_scroll",
+   "name": "Bourse Sealed Parchment Free-Company Charter Scroll",
+   "glb": "pieces/props/merc_company_charter_scroll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Quartermaster Brass-Clasped Muster & Retainer Paybook",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_paybook_ledger",
+   "name": "Quartermaster Brass-Clasped Muster & Retainer Paybook",
+   "glb": "pieces/props/merc_paybook_ledger.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Paymaster Bulging Leather & Bronze-Ring Talent Purse",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Chancery",
+   "id": "merc_talent_purse",
+   "name": "Paymaster Bulging Leather & Bronze-Ring Talent Purse",
+   "glb": "pieces/props/merc_talent_purse.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Marching Hardtack & Glazed Salt-Pork Ration",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.03,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Bite_MercHardtackSaltPork",
+   "name": "Free-Company Marching Hardtack & Glazed Salt-Pork Ration",
+   "glb": "pieces/props/Bite_MercHardtackSaltPork.glb",
+   "godot_native": true
+  },
+  {
+   "label": "MC-03 Yuni Rifle-Banner Tin-and-Felt Tea-Brick Canteen",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.02,
+    0.102,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Sip_MercTeaBrickCanteen",
+   "name": "MC-03 Yuni Rifle-Banner Tin-and-Felt Tea-Brick Canteen",
+   "glb": "pieces/props/Sip_MercTeaBrickCanteen.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Free-Company Hammered Pewter & Brass Spirits Hip-Flask",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.018,
+    0.1,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "mercenaries",
+   "culture_label": "Free-Company Mercenaries",
+   "subset": "Mercenary Provisions",
+   "id": "Sip_MercSpiritsFlask",
+   "name": "Free-Company Hammered Pewter & Brass Spirits Hip-Flask",
+   "glb": "pieces/props/Sip_MercSpiritsFlask.glb",
+   "godot_native": true
+  }
+ ]
+}

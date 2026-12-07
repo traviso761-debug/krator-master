@@ -95,7 +95,8 @@ var BUILDING_TAGS = {
   rich_terrace_apartments:['yuni-court',['dwelling-multi']], rich_emir_palace:['yuni-court',['civic','dwelling-single']], rich_tower_house:['yuni-court',['dwelling-single']],
   civic_archive:['order',['civic','religious']], civic_chapter_house:['order',['civic','religious']], civic_hall_records:['order',['civic']],
   civic_sankore_spire:['sahelian',['religious']], civic_bathhouse:['yuni-common',['civic']], civic_bell_tower:['yuni-common',['civic','infrastructure']],
-  civic_library:['order',['civic']], civic_school:['order',['civic']]
+  civic_library:['order',['civic']], civic_school:['order',['civic']],
+  yu_mod_poor:['yuni-poor',['dwelling-single']], yu_mod_middle:['yuni-common',['dwelling-single']], yu_mod_rich:['yuni-court',['dwelling-single']]
 };
 function buildingTags(A){
   var t = BUILDING_TAGS[A.key];

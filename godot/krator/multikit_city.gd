@@ -64,7 +64,7 @@ func ensure_kit(kit_id: String) -> bool:
 	var kmat_report := {}
 	if load_textures:
 		var tex_dirs := _resolve_tex_dirs(kit_id, tex_rel)
-		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs)
+		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
 	var indexed := 0
@@ -91,6 +91,28 @@ func ensure_kit(kit_id: String) -> bool:
 					if mi.material_override != null:
 						mat = mi.material_override
 					var arrays := msh.surface_get_arrays(si)
+					# Synthesize 1:1 world-metre planar UVs for UV-less merged kit surfaces (e.g. `beast-riders` hipRoof shingle/thatch slopes)
+					if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array and (not (arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array) or (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()):
+						var v_arr: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+						var n_arr: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+						var tm := Vector2(2.0, 2.0)
+						if mat is ShaderMaterial:
+							var tmv: Variant = (mat as ShaderMaterial).get_shader_parameter("tile_m")
+							if tmv is Vector2 and (tmv as Vector2).x > 0.05 and (tmv as Vector2).y > 0.05:
+								tm = tmv as Vector2
+							mat = KratorKmat.twosided(mat)
+						var syn_uv := PackedVector2Array()
+						syn_uv.resize(v_arr.size())
+						for uvi: int in range(v_arr.size()):
+							var vp: Vector3 = v_arr[uvi]
+							var vn: Vector3 = n_arr[uvi].abs() if uvi < n_arr.size() else Vector3.UP
+							if vn.y >= vn.x and vn.y >= vn.z:
+								syn_uv[uvi] = Vector2(vp.x / tm.x, vp.z / tm.y)
+							elif vn.x >= vn.z:
+								syn_uv[uvi] = Vector2(vp.z / tm.x, -vp.y / tm.y)
+							else:
+								syn_uv[uvi] = Vector2(vp.x / tm.x, -vp.y / tm.y)
+						arrays[Mesh.ARRAY_TEX_UV] = syn_uv
 					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
 						for ci in cols.size():
@@ -136,6 +158,8 @@ const KIT_TEX_FALLBACKS := {
 	"ancients": ["kits/ancients/tex", "kits/metropolis/tex", "settlements/noahs-regret/tex"],
 	"metropolis": ["kits/metropolis/tex", "kits/ancients/tex"],
 	"kimr": ["kits/coyote/tex", "kits/dasri/tex", "settlements/iziz/tex", "kits/catalog/tex"],
+	"warden-cliff": ["kits/warden-cliff/tex", "kits/coyote/tex", "kits/dasri/tex", "settlements/iziz/tex", "kits/catalog/tex"],
+	"lizardmen": ["kits/lizardmen/tex", "settlements/gila/tex", "settlements/iziz/tex"],
 	"hykkousoi": ["settlements/ys/tex", "settlements/iziz/tex"],
 	"voth": ["kits/catalog/tex", "settlements/voth/tex", "settlements/voth/catalog/tex"],
 	"voth-scrap": ["settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/voth/tex", "kits/post-apoc/tex"],
@@ -171,6 +195,12 @@ const KIT_TEX_FALLBACKS := {
 	"xanadu-citadel": ["settlements/xanadu/tex", "kits/qiblai/tex", "settlements/iziz/tex"],
 	"tabisti-desert": ["kits/tabisti/tex", "kits/desert-nomads/tex"],
 	"pylon-ancients": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex"],
+	"chichani": ["settlements/voth/tex", "settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/iziz/tex"],
+	"ringsea-pirates": ["kits/islanders/tex", "kits/marr/tex", "kits/ringsea/tex", "kits/shore-kin/tex", "kits/catalog/tex", "settlements/iziz/tex"],
+	"shell": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
+	"iziz-ancient": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/metropolis/tex"],
+	"eternian": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/shore-kin/tex", "kits/islanders/tex"],
+	"yusar": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/metropolis/tex", "kits/shore-kin/tex", "kits/islanders/tex", "kits/catalog/tex"],
 }
 
 const FAM_ALIASES := {
@@ -206,6 +236,7 @@ const FAM_ALIASES := {
 	"skull": "bone",
 	"ivory": "bone",
 	"plain": "plaster",
+	"paint": "wood",
 }
 
 
@@ -232,7 +263,10 @@ func _resolve_tex_dirs(kit_id: String, tex_rel: String) -> Array:
 static func _strip_fam_prefix(fam_raw: String) -> String:
 	for pfx in ["mp.", "av.", "tr.", "transit:"]:
 		if fam_raw.begins_with(pfx):
-			return fam_raw.substr(pfx.length())
+			fam_raw = fam_raw.substr(pfx.length())
+			break
+	if fam_raw.begins_with("hk") and fam_raw.ends_with("I") and fam_raw.length() > 3:
+		return fam_raw.substr(0, fam_raw.length() - 1)
 	return fam_raw
 
 
@@ -246,15 +280,34 @@ static func _is_glass_fam(fam_clean: String) -> bool:
 	return fl.contains("glass") or fl == "hklens"
 
 
-static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array) -> Dictionary:
+static func _bevel_for_class(cls: String) -> float:
+	match cls:
+		"plaster", "earth", "brick":
+			return 0.062
+		"stone", "paving":
+			return 0.055
+		"roof", "thatch":
+			return 0.044
+		"wood":
+			return 0.038
+		"metal":
+			return 0.024
+		"glazed", "painted":
+			return 0.028
+	return 0.048
+
+
+static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
 	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
 	var fams := {}        # fam -> [F_dict, tex_dir]
 	var by_lib := {}      # lib -> [F_dict, tex_dir, fam]
+	var pack_cache := {}
 	for td_v in tex_dirs:
 		var td := str(td_v)
 		var pack = KData.read_json(td + "/pack.json")
 		if not (pack is Dictionary) or not (pack.get("families") is Dictionary):
 			continue
+		pack_cache[td] = pack["families"]
 		var pf: Dictionary = pack["families"]
 		for f in pf:
 			var fk := str(f)
@@ -264,6 +317,40 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var lk := str(fd.get("lib", ""))
 			if lk != "" and not by_lib.has(lk):
 				by_lib[lk] = [fd, td, fk]
+
+	# Resolve zero-copy `<kit>/materials.json` `srcTex` ("<tex_dir>:<src_fam>") mappings (e.g. chichani, ringsea-pirates)
+	if p_repo_root != "" and p_kit_id != "":
+		var mat_json_path := p_repo_root + "/kits/" + p_kit_id + "/materials.json"
+		if FileAccess.file_exists(mat_json_path):
+			var mdoc = KData.read_json(mat_json_path)
+			if mdoc is Dictionary and (mdoc as Dictionary).get("families") is Dictionary:
+				var mfams: Dictionary = (mdoc as Dictionary)["families"]
+				for mfk_v in mfams:
+					var mfk := str(mfk_v)
+					var mentry = mfams[mfk_v]
+					if not (mentry is Dictionary):
+						continue
+					var md: Dictionary = mentry
+					var src_tex := str(md.get("srcTex", ""))
+					var colon := src_tex.find(":")
+					if colon <= 0:
+						continue
+					var src_dir := p_repo_root + "/" + src_tex.substr(0, colon)
+					var src_key := src_tex.substr(colon + 1)
+					if not pack_cache.has(src_dir):
+						var spack = KData.read_json(src_dir + "/pack.json")
+						pack_cache[src_dir] = (spack as Dictionary)["families"] if (spack is Dictionary and (spack as Dictionary).get("families") is Dictionary) else {}
+					var spf: Dictionary = pack_cache[src_dir]
+					if not spf.has(src_key):
+						continue
+					var merged_f: Dictionary = (spf[src_key] as Dictionary).duplicate(true)
+					for ovk in ["lib", "scale", "tint", "metal", "specular", "normalScale", "breakup"]:
+						if md.has(ovk):
+							merged_f[ovk] = md[ovk]
+					fams[mfk] = [merged_f, src_dir]
+					var mlk := str(merged_f.get("lib", ""))
+					if mlk != "" and not by_lib.has(mlk):
+						by_lib[mlk] = [merged_f, src_dir, mfk]
 
 	var gmats: Array = state.json.get("materials", [])
 	var imported: Array = state.get_materials()
@@ -330,8 +417,11 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				sm_cat.set_shader_parameter("albedo_tex", bm_cat.albedo_texture)
 			else:
 				sm_cat.set_shader_parameter("has_albedo", false)
+			var cat_cls := KratorWeather.class_of(null, fam_tail)
+			if not fams.has(fc_key) or bm_cat.albedo_texture == null:
+				KratorDetail.set_on(sm_cat, cat_cls, Vector2(1.0, 1.0))
 			sm_cat.set_shader_parameter("crease_uv2", true)
-			sm_cat.set_shader_parameter("edge_bevel", 0.048)
+			sm_cat.set_shader_parameter("edge_bevel", _bevel_for_class(cat_cls))
 			sm_cat.set_meta("srgb_vcol", true)
 			swap[imp] = sm_cat
 			continue
@@ -369,12 +459,29 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
 			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
 			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
+			var apply_col := col_hex != "ffffff" and imp is BaseMaterial3D
+			var col_vec := Vector3.ONE
+			if apply_col:
+				var bm_imp := imp as BaseMaterial3D
+				var mean_c := float((F_entry.get("tint", {}) as Dictionary).get("mean", 0.5))
+				var gain_c := 1.0 if use_tri else pow(1.0 / maxf(mean_c, 0.05), 2.2)
+				# `beast-riders` pre-converted palette hex via `brmLin` before `GLTFExporter` linearized a second time,
+				# so `bm_imp.albedo_color` (decoded back one step by GLTFDocument) already holds the exact linear `BRM` colour!
+				if str(ex.get("krator_pack", "")) == "beast-riders":
+					col_vec = Vector3(bm_imp.albedo_color.r, bm_imp.albedo_color.g, bm_imp.albedo_color.b) * gain_c
+				else:
+					var lc := bm_imp.albedo_color.srgb_to_linear()
+					col_vec = Vector3(lc.r, lc.g, lc.b) * gain_c
 			var built_sm: ShaderMaterial = null
 			if has_uv_xf:
 				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+				if apply_col and built_sm != null:
+					built_sm.set_shader_parameter("colour", col_vec)
 			else:
 				if not cache.has(mat_ckey):
 					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+					if apply_col:
+						cm.set_shader_parameter("colour", col_vec)
 					if use_tri:
 						var sc_t: Array = F_entry.get("scale", [2.0, 2.0])
 						var tile_m := maxf(0.08, float(sc_t[0])) if sc_t.size() >= 1 else 2.0
@@ -387,13 +494,15 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 						var tx_m := maxf(0.05, float(sc_a[0])) if sc_a.size() >= 1 else 2.0
 						var ty_m := maxf(0.05, float(sc_a[1])) if sc_a.size() >= 2 else tx_m
 						cm.set_shader_parameter("uv_scale", Vector3(1.0 / tx_m, 1.0 / ty_m, 1.0))
+					var bev_cls := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 					cm.set_shader_parameter("crease_uv2", true)
-					cm.set_shader_parameter("edge_bevel", 0.048)
+					cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
 					cache[mat_ckey] = cm
 				built_sm = cache[mat_ckey]
 			if has_uv_xf and built_sm != null:
+				var bev_cls_xf := KratorWeather.class_of(F_entry.get("lib"), matched_name)
 				built_sm.set_shader_parameter("crease_uv2", true)
-				built_sm.set_shader_parameter("edge_bevel", 0.048)
+				built_sm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls_xf))
 			swap[imp] = built_sm
 			out["families"][matched_name] = int(out["families"].get(matched_name, 0)) + 1
 		elif imp is BaseMaterial3D:
@@ -422,9 +531,11 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				sm_pl.set_shader_parameter("roughness_k", clampf(bm.roughness, 0.04, 1.0))
 				sm_pl.set_shader_parameter("metal", clampf(bm.metallic, 0.0, 1.0))
 				sm_pl.set_shader_parameter("specular_k", clampf(bm.metallic_specular, 0.0, 1.0))
-				sm_pl.set_shader_parameter("weather_k", KratorWeather.amounts(null, clean_fam))
+				var pl_cls := KratorWeather.class_of(lib_id, clean_fam)
+				sm_pl.set_shader_parameter("weather_k", KratorWeather.amounts(lib_id, clean_fam))
+				KratorDetail.set_on(sm_pl, pl_cls, Vector2(1.0, 1.0) if bool(ex.get("uvMetres", false)) else Vector2(2.0, 2.0))
 				sm_pl.set_shader_parameter("crease_uv2", true)
-				sm_pl.set_shader_parameter("edge_bevel", 0.048)
+				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":

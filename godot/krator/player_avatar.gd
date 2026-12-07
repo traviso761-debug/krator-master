@@ -306,10 +306,11 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_5",
-		"skin": "#cfd5de",
-		"hair": "",
+		"skin": "#d0d8e4",
+		"skin_metallic": 0.80,
+		"hair": "hair_cm_01_sleek_straight_shoulder",
 		"beard": "",
-		"hair_color": "#8b9099",
+		"hair_color": "#dce4ee",
 		"eye_color": "#647282",
 		"ancestry": {"african": 0.04, "asian": 0.72, "caucasian": 0.24},
 		"morph": {"height": 0.14, "muscle": 0.42, "weight": -0.10, "age": -0.16},
@@ -1582,6 +1583,10 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 
 	# 3. Colors, Ancestry & Morphs (strictly human — pointed ears stripped)
 	rec["skin"] = String(p.get("skin", "#c0926b"))
+	if p.has("skin_metallic"):
+		rec["skin_metallic"] = float(p.get("skin_metallic", 0.0))
+	if p.has("tier"):
+		rec["tier"] = String(p.get("tier", ""))
 	rec["hair_color"] = String(p.get("hair_color", "#1f1813"))
 	rec["eye_color"] = String(p.get("eye_color", "#3b2414"))
 	rec["ancestry"] = (p.get("ancestry", {"african": 0.2, "asian": 0.3, "caucasian": 0.5}) as Dictionary).duplicate(true)
@@ -1941,8 +1946,40 @@ class WalkerAvatarRig extends Node3D:
 			resolved_clip = "walk" if (want_clip == "run" and fig.player.has_animation("walk")) else "idle"
 
 		if fig._clip != resolved_clip:
+			fig.seat_legs("")
 			fig.play(resolved_clip)
 			current_clip = resolved_clip
 
 		fig.cloth = true
 		fig._process(clampf(dt, 0.0, 0.05) * anim_speed_scale)
+
+	func sync_mounted(
+		dt: float,
+		is_first_person: bool,
+		beast_yaw_rad: float,
+		saddle_y: float,
+		beast_pitch_rad: float = 0.0,
+		beast_bank_rad: float = 0.0
+	) -> void:
+		if fig == null or not is_instance_valid(fig):
+			visible = false
+			return
+		if fallback_mesh != null and is_instance_valid(fallback_mesh):
+			fallback_mesh.visible = false
+		visible = not is_first_person
+		if not visible:
+			return
+		position = Vector3(0.0, foot_offset_y + saddle_y - 0.48, 0.0)
+		current_yaw = beast_yaw_rad
+		_yaw_initialized = true
+		if is_inside_tree():
+			global_rotation = Vector3(beast_pitch_rad * 0.65, beast_yaw_rad, beast_bank_rad)
+		else:
+			rotation = Vector3(beast_pitch_rad * 0.65, beast_yaw_rad, beast_bank_rad)
+		if current_clip != "sit":
+			if fig.player != null and fig.player.has_animation("sit"):
+				fig.play("sit")
+			fig.seat_legs("sit")
+			current_clip = "sit"
+		fig.cloth = true
+		fig._process(clampf(dt, 0.0, 0.05))

@@ -20,6 +20,9 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/59a-civic-park.js` | 27.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 133 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/59b-civic-library.js` | 28.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 163 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/59c-civic-furniture.js` | 9.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/59m-yu-mod-record.js` | 13.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YMOD record spec on core/modhouse; no three.js, no DOM |
+| `src/59n-yu-mod-parts.js` | 5.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 40 | 0 | 0 | 0 | 0 | 0 | YMOD_DRAW part wrappers |
+| `src/59o-yu-mod-houses.js` | 6.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 30 | 0 | 0 | 0 | 0 | 0 | YMOD drawer, hollow shell, yu_mod_* defs |
 | `targets/sheet/00-head.html` | 2.8 | [web] | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `targets/sheet/20-ys-stage.js` | 2.1 | [web] | 8 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `targets/sheet/30-ys-world.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the one world name the engine's 50-structure.js reads at load (BRIDGES, empty) |

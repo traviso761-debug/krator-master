@@ -12,14 +12,29 @@
   ]
  },
  "deterministic": [
+  "10-core-modhouse.js",
+  "11-modhouse-seed.js",
+  "20-modhouse-donors.js",
   "69t-tal-mat.js",
   "69u-tal-helpers.js",
+  "88g-iziz-graft-draw.js",
+  "88p-tal-mod-record.js",
+  "88q-tal-mod-parts.js",
   "88yt-tal-matlib.js",
   "94-city-export.js",
+  "96m-modhouse-host.js",
   "44-core-stage.js",
   "20-core-walk.js"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
+  "core/modhouse/host/11-modhouse-seed.js",
+  "core/modhouse/20-modhouse-donors.js",
+  "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js",
+  "kits/talia/extra/88p-tal-mod-record.js",
+  "kits/talia/extra/88q-tal-mod-parts.js",
+  "kits/talia/extra/88r-tal-mod-houses.js",
+  "core/modhouse/host/96m-modhouse-host.js",
   "settlements/iziz/targets/city/94-city-export.js",
   "core/biome/44-core-stage.js"
  ],

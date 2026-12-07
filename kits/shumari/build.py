@@ -53,7 +53,8 @@ def find_node():
 
 
 KIT_ID = 'shumari'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+MODULAR = '--modular' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-modular.html' if MODULAR else '.html'))
 TEX_DIR = os.path.join(HERE, 'tex')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in (
     'shader', 'rand', 'drawn', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box', 'space', 'mask')]
@@ -143,6 +144,20 @@ def sources():
     core = dict(paths)
     if os.path.isdir(SRC):
         paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})
+    if MODULAR:   # opt-in modular houses (PLAN-MODULAR-HOUSES.md): core/modhouse + donors, seed host bar, and extra/88p..89m
+        for mf in ('10-core-modhouse.js', '20-modhouse-donors.js'):
+            paths[mf] = os.path.join(ROOT, 'core', 'modhouse', mf)
+            core[mf] = paths[mf]
+        for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
+            paths[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
+            core[hf] = paths[hf]
+            if hf not in CORE_HOST:
+                CORE_HOST.append(hf)
+        extra_dir = os.path.join(HERE, 'extra')
+        if os.path.isdir(extra_dir):
+            for ef in sorted(os.listdir(extra_dir)):
+                if ef[0].isdigit() and ef.endswith('.js'):
+                    paths[ef] = os.path.join(extra_dir, ef)
     return paths, core
 
 
@@ -209,13 +224,14 @@ def main():
     if SIDE:
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
         import matlib_pack as _mp
-        html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), KIT_ID + '.tex.js', prune=True)
+        html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), KIT_ID + '.tex.js', prune=not MODULAR)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(html)
-    manifest = {f.replace(os.sep, '/'): hashlib.sha1(bodies[f].encode('utf-8')).hexdigest()[:12] for f in files}
-    with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
-        json.dump(manifest, fh, indent=1, sort_keys=True)
-        fh.write('\n')
+    if not MODULAR:
+        manifest = {f.replace(os.sep, '/'): hashlib.sha1(bodies[f].encode('utf-8')).hexdigest()[:12] for f in files}
+        with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump(manifest, fh, indent=1, sort_keys=True)
+            fh.write('\n')
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:
@@ -230,7 +246,7 @@ def main():
         syn = '  syntax OK'
     else:
         syn = '  syntax NOT CHECKED (no node: verify.py is the check)'
-    print('built dist/' + KIT_ID + '.html (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
+    print('built dist/' + os.path.basename(OUT) + ' (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
     ki = os.path.join(HERE, 'KNOWN_ISSUES.md')
     if os.path.exists(ki):
         with open(ki, encoding='utf-8') as fh:

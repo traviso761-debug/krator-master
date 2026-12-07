@@ -125,8 +125,8 @@ defBuilding({key:'lz-farm',name:'Farm',seed:7206,caste:3,cut:false,w:26,d:20,h:4
   /* the pen: a drystone wall round the frilled lizards, a gate of bone */
   const px=8,pz=-3;W(px,0,pz,0,()=>{for(const [x,z,ry,L] of [[0,3.5,0,7],[0,-3.5,0,7],[3.5,0,PI/2,7],[-3.5,0,PI/2,7]])W(x,0,z,ry,()=>{for(let i=0;i<Math.floor(L/.55);i++)box('basalt',-L/2+.3+i*.55,0,0,.52,.9+rr(-.15,.15),.5,P(pick(['basalt','basaltD'])),rr(-.1,.1));});
    for(const s of [-1,1])lzHorn(s*.7,.9,3.5,0,1.1,.07,{curl:.6,mk:'horn'});});
-  for(const [x,z,ry] of [[px-1.5,pz-1,0],[px+1.2,pz+1.4,2.2],[px+.2,pz-2.2,4.1]])place('frilled',x,z,ry,{mode:'idle',activity:'REST'});
+  for(const [x,z,ry] of [[px-1.5,pz-1,0],[px+1.2,pz+1.4,2.2],[px+.2,pz-2.2,4.1]])svFaunaSocket('frilled-lizard',x,0,z,ry,{mode:'idle',activity:'REST'});
   /* the plough team at the end of the rows */
-  place('burden',-4,8.2,PI/2,{mode:'idle',activity:'WORK'});W(-1,0,8.2,PI/2,()=>{beam('wood',[0,.2,0],[0,1.2,-1.6],.08,P('reedD'),true,6);box('bronzeC',0,0,0,.14,.6,.5,P('bronze'));});
+  svFaunaSocket('burden-beast',-4,0,8.2,PI/2,{mode:'idle',activity:'WORK'});W(-1,0,8.2,PI/2,()=>{beam('wood',[0,.2,0],[0,1.2,-1.6],.08,P('reedD'),true,6);box('bronzeC',0,0,0,.14,.6,.5,P('bronze'));});
   FURNISH('generic_trade_trough',px+4.6,0,pz+2,PI/2,{setting:'outdoor'});FURNISH('generic_veg_basket',-10,0,8.4,0,{setting:'outdoor'});FURNISH('generic_storage_jar',-8.6,.08,6.2,.4,{setting:'outdoor'});FURNISH('job_winnowing_mat',6,0,7,0,{setting:'outdoor'});
   door(px,0,pz+3.5,0,1.4);}});

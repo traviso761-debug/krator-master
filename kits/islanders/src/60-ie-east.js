@@ -53,7 +53,7 @@ function ieHouse(o){const w=o.w,d=o.d,fy=o.floorY,wh=o.wallH||2.1,ver=o.ver===un
  isNoCut(()=>{if(fy>.35){if(o.stair==='ladder')isLadder(isDoorX(o.stairX,o.front),Dz1+.02,0,fy,{});else if(o.stair==='log')isLogLadder(isDoorX(o.stairX,o.front),Dz1+.02,0,fy);else if(o.stair!=='none')isStair(isDoorX(o.stairX,o.front),Dz1+.02,0,0,fy,o.stairW||1.2,{mk:'stone'===o.stairMk?'stone':'planks'});}
   for(const t of o.tombs||[])isTomb(t[0],t[1],t[2]||0,{s:t[3]||1,figures:t[4]});});
  if(o.tier)isFurnRoom(w-.4,d-.4,fy,o.tier,{ceil:wh+R.skirtH*.6,beds:o.beds,extra:o.furn});
- if(o.underPig&&fy>1.2)place('pig',w*.2,-d*.1,PI*.3,{mode:'idle',sub:'east'});
+ if(o.underPig&&fy>1.2)svFaunaSocket('pig',w*.2,0,-d*.1,PI*.3,{mode:'idle',sub:'east'});
  if(o.extra)o.extra(top,sk,towerTop);
  return {top,sk,towerTop,W2,Dz0,Dz1};}
 /* the village hall's roof at any size (62-ie-civic.js's ie-hall): a horned saddle of golden thatch along x, its gables painted;
@@ -95,7 +95,7 @@ defBuilding({key:'ie-house-shared',name:'Shared house (Kautoa)',seed:6003,cut:tr
  build(o){ieHouse({w:8,d:4.4,floorY:1.2,wallH:1.9,ver:.6,posts:'plain',roof:{over:.5,skirtH:1.4,skirtS:.48,towerH:3.2,towerS:.3,topSx:.22,mk:'thatch',col:P('thatchP'),patch:.45,th:.2},
   wallMkf:s=>s==='front'||s==='back'?'reclaimed':'corrW',wallColf:s=>s==='front'||s==='back'?P('planks'):P('rust'),front:[{x:-2,w:.9,h:1.75,door:true},{x:2,w:.9,h:1.75,door:true}],
   stair:'stair',stairX:-2,stairW:.8,finial:'none',underPig:true,tier:'poor',beds:2});
-  isNoCut(()=>{isLogLadder(2,3.6,0,1.2);place('hen',4.6,3.6,1,{sub:'east'});isScrapHeap(-5.2,0,PI/2);});}});
+  isNoCut(()=>{isLogLadder(2,3.6,0,1.2);svFaunaSocket('hen',4.6,0,3.6,1,{sub:'east'});isScrapHeap(-5.2,0,PI/2);});}});
 /* ---------------------------------------------------------------- the middle */
 defBuilding({key:'ie-house-uma',name:'Uma (Kautoa)',seed:6011,cut:true,w:12.4,d:13.4,h:14.5,budget:120000,
  tags:{types:['dwelling-single'],wealth:'middle',style:'east'},

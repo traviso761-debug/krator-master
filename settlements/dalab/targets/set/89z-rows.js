@@ -26,3 +26,27 @@ const ROWZ=[0,40,90,150,210,270,330,390,450,530,610,690,770,890,1070,1250,1430,1
 const SITES=[];
 ROWDEF.forEach((row,ri)=>{const ws=row.map(k=>VERN.defs[k].w+10);const total=ws.reduce((a,b)=>a+b,0);let x=-total/2;
  row.forEach((k,i)=>{SITES.push({key:k,x:x+ws[i]/2,z:ROWZ[ri],ry:0,o:{v:0}});x+=ws[i];});});
+// Modular Dalab houses (PLAN-REVAMP.md D-R4): 6 examples per tier placed south of ROWZ[0] so no existing row moves
+const MOD_ROWZ={poor:-48,middle:-92,rich:-148};
+for(const [tier,z] of[['poor',MOD_ROWZ.poor],['middle',MOD_ROWZ.middle],['rich',MOD_ROWZ.rich]]){
+ const key='dalab_mod_'+tier;if(!VERN.defs||!VERN.defs[key])continue;
+ const n=6,step=VERN.defs[key].w+6,total=n*step;
+ for(let v=0;v<n;v++){
+  const o={v,region:v===4?'shumar':v===5?'south':'core'};
+  if(v<3)o.quarter=1;
+  SITES.push({key,x:-total/2+step*(v+.5),z,ry:0,o});
+ }
+}
+// Revamp rows (PLAN-REVAMP.md D-R5..D-R9): Grown works, Clinics & Giant order, Realm logistics, and all 12 Census trades + Court of Return
+const REVAMP_ROWS=[
+ {z:-225,keys:['dalab_biogel_vat','dalab_cryo_sanctum','dalab_gene_garden','dalab_seed_bank','dalab_specimen_house']},
+ {z:-310,keys:['dalab_reformation_clinic','dalab_giant_hall','dalab_giant_household','dalab_capstan_yard']},
+ {z:-400,keys:['dalab_caravan_yard','dalab_road_station','dalab_tithe_barn','dalab_causeway']},
+ {z:-485,keys:['dalab_funerary_court','dalab_guildhall','dalab_bakehouse','dalab_butcher','dalab_brewhouse','dalab_tannery']},
+ {z:-565,keys:['dalab_boatyard','dalab_fishdock','dalab_minehead','dalab_quarry','dalab_dairy','dalab_fowl_yard']}
+];
+REVAMP_ROWS.forEach(R=>{
+ const ks=R.keys.filter(k=>VERN.defs&&VERN.defs[k]);if(!ks.length)return;
+ const ws=ks.map(k=>VERN.defs[k].w+10),total=ws.reduce((a,b)=>a+b,0);let x=-total/2;
+ ks.forEach((k,i)=>{SITES.push({key:k,x:x+ws[i]/2,z:R.z,ry:0,o:{v:0}});x+=ws[i];});
+});

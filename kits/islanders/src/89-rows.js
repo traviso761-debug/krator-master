@@ -21,6 +21,6 @@ const FAMILIES=[
  {name:'Kautoa - defence',keys:['ie-wall','ie-gate','ie-watchtower','ie-barracks']},
  {name:'Kautoa - palace',keys:['ip-palace']},
  {name:'Mines and resource nodes (kits/resources)',keys:['iw-mine'].concat(Object.keys(RES_ORE.kinds).flatMap(k=>Object.keys(RES_ORE.grades).map(g=>resNodeKey(k,g))),['ie-mine'])},   /* every node kind the resources kit defines, so a new kind needs no edit here (2026-10-26) */
- {name:'Gardens, groves and stock',keys:['fl-paddy','fl-taro','fl-banana','fl-coconut','fl-breadfruit','pig','hen','duck','buffalo']},
+ {name:'Gardens and groves',keys:['fl-paddy','fl-taro','fl-banana','fl-coconut','fl-breadfruit']},
  {name:'Harbours',shore:true,keys:['iw-fishdock','iw-dockyard','iw-godown','iw-quay','iw-canoeshed','iw-ferry','ie-fishdock','ie-dockyard','ie-quay','ie-canoeshed','ie-ferry']}
 ];

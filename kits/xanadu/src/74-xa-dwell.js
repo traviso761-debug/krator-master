@@ -27,7 +27,7 @@ function buildXaPoorA(G,o){reseed(30101+(o.v|0));const V=xV(o),W=8.4,D=7.2,H1=2.
  const top=xnFlatRoof(0,.5+H1+H2+H3,0,S.w,S.d,0,earth,{parapet:.7,corner:V===1?'pinnacle':'flag'});
  xnFodder(0,top-.7+.05,S.d/2-.3,S.w-1.2,0);xnFodder(-S.w/2+.3,top-.7+.05,0,.6,0);
  xnPennants([S.w/2-.2,top+2.6,S.d/2-.2],[S.w/2+4,2.8,S.d/2+3.5],9);vPst('vPost',S.w/2+4,0,S.d/2+3.5,.06,2.8,aged);
- xnYak(-3.5,D/2+2.6,.6);vnSacks(2.6,0,D/2+1.4,3);vnFolk(0,D/2+3.4,2,1.5);}
+ rng();vnSacks(2.6,0,D/2+1.4,3);}
 // B — the hill tenement: three narrow earth units of different heights, raw-timber cumbas over the lane, one stair
 function buildXaPoorB(G,o){reseed(30111+(o.v|0));const V=xV(o),U=V===3?[[-5,5,6.2,2],[0,5,6.6,2],[5.2,5.4,6.4,2]]:V===4?[[-5,5,6.2,3],[0,5,6.6,3],[5.2,5.4,6.4,3]]:[[-5,5,6.2,V===1?3:2],[0,5,6.6,V===2?2:3],[5.2,5.4,6.4,V===2?3:2]];   // [x, w, d, storeys] — the tall unit moves with the variant
  const aged=xC(xPick(XPAL.aged)),trim=xC(xPick([XPAL.red,XPAL.blue,XPAL.turquoise]));
@@ -46,7 +46,7 @@ function buildXaPoorB(G,o){reseed(30111+(o.v|0));const V=xV(o),U=V===3?[[-5,5,6.
  xnFlight(8.4,0,3.2,Math.PI/2,1.0,2.9,'vStone',xC(xPick(XPAL.rubble)));vnLadder(8.4,2.9,-1,Math.PI/2,4.2,aged);
  vnChimney(1.2,7.9,-1.5,1.6,.12,true);vnPatch(0,.4,3.4,0,4.4,4.5,2);
  vPst('vPost',-2.3,5.4,2.8,.055,2.7,aged);vPst('vPost',2.3,7.9,2.9,.055,2.5,aged);
- xnPennants([-2.3,7.95,2.8],[2.3,10.25,2.9],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);vnFolk(0,5.8,3,2);}
+ xnPennants([-2.3,7.95,2.8],[2.3,10.25,2.9],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);}
 // C — the timber shack on a stone footing: board walls in a pole frame, a lean-to, a cloth awning, a rooftop shelter
 function buildXaPoorC(G,o){reseed(30121+(o.v|0));const V=xV(o),W=6.4,D=5.2,F=V===4?1.6:.6,H=2.5,LS=V===1?-1:1;
  const aged=xC(xPick(XPAL.aged)).multiplyScalar(rr(.9,1.1)),cloth=xC(xPick(XPAL.cloth)),rub=xC(xPick(XPAL.rubble));
@@ -64,7 +64,7 @@ function buildXaPoorC(G,o){reseed(30121+(o.v|0));const V=xV(o),W=6.4,D=5.2,F=V==
  if(V===4)vnStairs(-1.3,0,D/2+1.3,0,1.2,F,6,'vWood',aged);
  // lean-to store on the +x side under a salvage sheet, the poorest note
  vnFrame(LS*(W/2+1.1),0,-.4,2,2.1,D-1,0,aged,.08);vB('vWood',LS*(W/2+2.1),0,-.4,.06,2.0,D-1.2,0,aged);vnShedRoof(LS*(W/2+1.1),2.1,-.4,D-.6,2.2,.5,LS*Math.PI/2,'vCorr',null,.25,.08);
- vnWaterButt(-W/2-.6,0,D/2-.6,.36,.9);vnCrate(2.6,0,D/2+1.3,.8,.3);vnDryingRack(-2,0,D/2+2.6,0,3.2);vnFolk(1,D/2+3,2,1.2);}
+ vnWaterButt(-W/2-.6,0,D/2-.6,.36,.9);vnCrate(2.6,0,D/2+1.3,.8,.3);vnDryingRack(-2,0,D/2+2.6,0,3.2);}
 
 // ---------------------------------------------------------------- MIDDLE
 // A — the whitewashed town house: three battered storeys, painted trapezoid windows, a cumba over the street,
@@ -91,7 +91,7 @@ function buildXaMidA(G,o){reseed(30201+(o.v|0));const V=xV(o),W=9.4,D=8.8,P=.6;
  if(V!==2)xnPavilion(-S.w/2+2.4,top-.6,-S.d/2+2.2,3,2.6,2.4,0,{c:xC(XPAL.red)});else xnFodder(0,top-.6,-S.d/2+.4,S.w-1.4,0);
  vPst('vPost',-S.w/2+.35,top-.55,S.d/2-.35,.055,2.3,tim);vPst('vPost',S.w/2-.35,top-.55,S.d/2-.35,.055,1.0,tim);
  xnPennants([S.w/2-.35,top+.35,S.d/2-.35],[-S.w/2+.35,top+1.65,S.d/2-.35],10);
- vnPlanter(W/2+1,0,D/2-1.2,1.6,.6,0,tim);vnBarrel(-W/2-.7,0,D/2-1,.35,.9,tim);vnFolk(1.5,D/2+3,2,1.6);}
+ vnPlanter(W/2+1,0,D/2-1.2,1.6,.6,0,tim);vnBarrel(-W/2-.7,0,D/2-1,.35,.9,tim);}
 // B — the courtyard house: an ochre-washed house at the back of a walled court, a jharokha over the court, a gate
 // under a little tiled roof, a pool and a fruit tree inside
 function buildXaMidB(G,o){reseed(30211+(o.v|0));const V=xV(o),CW=17,CD=15,HW=11,HD=7,HZ=-CD/2+HD/2+.6,WH=2.7;
@@ -117,7 +117,7 @@ function buildXaMidB(G,o){reseed(30211+(o.v|0));const V=xV(o),CW=17,CD=15,HW=11,
  // the court: paving, a pool, a fruit tree, a bench, pots
  xnPave(0,2,CW-2,CD-HD-2.4,0,stone,2);if(V!==2)xnPool(3.5,.02,3,2.4,2.4,0,stone);else xnFountain(3.5,0,3,1.4,stone);xnTree(-4,2.5,4.5);if(V===1)xnCypress(4.5,-.5,5);
  vB('vWood',-4.5,.4,5.5,2.2,.1,.5,0,tim);for(let k=0;k<4;k++)vPst('vClayPot',-6.2+k*.9,0,-1.5,.28,.5,xC(0x9a5a38));
- xnPennants([-CW/2+.6,WH+.4,-2],[CW/2-.6,WH+.4,-2],12);vnFolk(0,CD/2+2.4,2,1.5);vnFolk(0,3,2,2);}
+ xnPennants([-CW/2+.6,WH+.4,-2],[CW/2-.6,WH+.4,-2],12);}
 // C — the tenement: four battered storeys over an arcade of shops, cumbas out over two streets, a stair turret
 // with a tiled bulb, washing on the roof
 function buildXaMidC(G,o){reseed(30221+(o.v|0));const V=xV(o),W=13,D=10,H1=3.6;
@@ -143,7 +143,7 @@ function buildXaMidC(G,o){reseed(30221+(o.v|0));const V=xV(o),W=13,D=10,H1=3.6;
  kput('xBulbT',[tx,RY+3.2,tz],null,[1.7,1.9,1.7],tile);vBall('xGold',tx,RY+5.2,tz,.14,xC(XPAL.gold[0]));
  vnDryingRack(-2,top-.7,-1,0,5);vnDryingRack(1,top-.7,2,Math.PI/2,4);
  vPst('vPost',-S.w/2+.45,top-.65,S.d/2-.45,.06,2.55,tim);vPst('vPost',S.w/2-.45,top-.65,S.d/2-.45,.06,1.15,tim);
- xnPennants([S.w/2-.45,top+.38,S.d/2-.45],[-S.w/2+.45,top+1.8,S.d/2-.45],12);vnFolk(0,D/2+3.4,4,3);}
+ xnPennants([S.w/2-.45,top+.38,S.d/2-.45],[-S.w/2+.45,top+1.8,S.d/2-.45],12);}
 
 // ---------------------------------------------------------------- RICH
 // A — the manor: a dressed plinth, three storeys of whitewash, the maroon band with gold roundels, a corbel eave,
@@ -171,7 +171,7 @@ function buildXaRichA(G,o){reseed(30301+(o.v|0));const V=xV(o),W=18,D=13,P=1.3,l
  for(const s of[-1,1]){vB('vStone',s*11,0,CZ-1.2,.5,1.1,11.4,0,stone);vB('vStone',s*10,0,D/2+.25,2.5,1.1,.5,0,stone);vB('vStone',s*6.3,0,CZ+4.5,9,1.1,.5,0,stone);vB('vStone',s*1.6,0,CZ+4.5,.8,1.9,.8,0,stone);vBall('xGold',s*1.6,2.15,CZ+4.5,.28,gold);
   xnCypress(s*8.6,CZ-3,6.5);xnCypress(s*8.6,CZ+3,6);xnTree(s*4.5,CZ-2.6,4);}
  if(xLit())for(const s of[-1,1])vnLampPost(s*3.6,0,D/2+2.6,3.4);
- vnFolk(0,CZ+1.5,3,2.5);}
+ }
 // B — the hillside manor: a lower front hall and a taller block behind it raised on a terrace, a loggia of pointed
 // arches, a corner tower under a tiled Persian dome, a terraced garden and the stair between the levels. Electric.
 function buildXaRichB(G,o){reseed(30311+(o.v|0));const V=xV(o),T=3.2,lit=xLit()?'lit':'glass',M=V===4?-1:1;   // M mirrors the plan
@@ -197,7 +197,7 @@ function buildXaRichB(G,o){reseed(30311+(o.v|0));const V=xV(o),T=3.2,lit=xLit()?
  // the terraced garden beside the hall: cypresses along the terrace edge, a pool, a chhatri on the terrace corner
  xnPave(-M*7,6,10,8,0,stone,2);xnPool(-M*7,.02,6,4,3,0,stone);for(const x of[-12.5,-9,-5.5,-2])xnCypress(M*x,2.2,rr(5,7));
  xnChhatri(-M*11,T,-1.5,1.4,3.2,stone,tile,6);for(const x of[-13,-8])xnTree(M*x,-12,4,null,T);
- if(xLit()){vnLampPost(M*1.5,0,7.5,3.2);vnLampPost(-M,T,2.2,3.2);}vnFolk(0,9.5,3,2.5);}
+ if(xLit()){vnLampPost(M*1.5,0,7.5,3.2);vnLampPost(-M,T,2.2,3.2);}}
 // C — the merchant's konak: a stone ground storey with a carriage arch, whitewash above, the top storey wrapped in a
 // dark timber cumba on two sides under a wide-eaved turquoise-tiled hip roof; a jharokha on the third side, a
 // walled garden with a pool. Electric.
@@ -226,7 +226,7 @@ function buildXaRichC(G,o){reseed(30321+(o.v|0));const V=xV(o),W=15,D=11,H1=3.6,
  const GX=W/2+6;for(const s of[-1,1]){vB('xWashB',GX-.5,0,s*6,11.5,2.2,.5,0,wash);vB('xTilesB',GX-.5,2.2,s*6,11.8,.2,.8,0,tile);}   // the wall runs back to the house
  vB('xWashB',GX+5.2,0,0,.5,2.2,12,0,wash);vB('xTilesB',GX+5.2,2.2,0,.8,.2,12.3,0,tile);
  xnPave(GX,0,9,10,0,stone,2);xnPool(GX,.02,0,3.6,5,0,stone);for(const z of[-4,4])xnTree(GX+3,z,4);xnCypress(GX-3,-4,6);xnCypress(GX-3,4,6);
- if(xLit()){vnLampPost(-3,0,D/2+2,3.2);vnLampPost(GX,0,6.8,3.2);}vnFolk(0,D/2+3,3,2.5);}
+ if(xLit()){vnLampPost(-3,0,D/2+2,3.2);vnLampPost(GX,0,6.8,3.2);}}
 
 const XTAG_DW=(wealth,multi)=>({type:[multi?'multi-family dwelling':'single-family dwelling'],wealth,lit:wealth==='rich'});
 // fw/fd: the footprint of the house itself (the footing when sited on a slope); w/d include the yard

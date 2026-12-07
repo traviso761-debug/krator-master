@@ -27,7 +27,8 @@ defBuilding({key:'zj_testblock',name:'Cavern test block: a carved front, rooms, 
   /* down to the tube: a stair from the hall's west side, under the block, to a basalt lava tube with a flow ledge */
   cvStair({id:'down',joins:['hall','tube'],a:[-3.1,0,-10.5],b:[-12.6,-8,-10.5],w:1.5,h:2.5,finish:'hewn'});
   cvTube({id:'tube',joins:['down'],pts:[[-13.6,-8,-10.5],[-13.6,-8.2,4],[0,-8.4,12],[16,-8.7,14]],w:6,h:4.6,ledge:{v:1.6,d:.5},blend:2.5,rock:'basalt'});
-  /* the front's dressing: a stepped lintel in polished tuff over the doorway, two steps of sill */
+  /* the front's dressing: grounded jamb piers + stepped lintel in polished tuff over the doorway */
   const c=P('white');
+  for(const s of [-1,1])box('tuffPol',s*1.05,0,-.1,0.5,2.72,.35,c);
   box('tuffPol',0,2.72,-.1,3.2,.34,.35,c);box('tuffPol',0,3.06,-.12,2.4,.3,.3,c);box('tuffPol',0,3.36,-.14,1.6,.26,.26,c);
   door(0,0,0,0,1.6);}});

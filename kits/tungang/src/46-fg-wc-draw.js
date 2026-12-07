@@ -175,12 +175,16 @@ function fgWcDressDraw(P,D,C,S){
    else if(t.what==='horns')fgWcHorns(0,-.2,.05,0,1.1,C);
    else for(let k=0;k<3;k++)fgWcSkull(0,-.35-k*.42,.08,k*.4,.7,C);});
   cord('cord',[[t.x+.08,t.h-.6,t.z],[t.x+.3,t.h-1.4,t.z+.15]],.012,fgWcPal('rope'));S.trophies++;}
- for(const d of D.deeds){W(d.x,d.y,d.z,d.ry,()=>{fgText('THE DEEDS',0,d.h-.28,.012,0,.24,fgWcPal('white'));const n=d.boasts.length,cw=(d.w-.6)/n;
+ for(const d of D.deeds){W(d.x,d.y,d.z,d.ry,()=>{box('plain',0,d.h-.2,.012,d.w-.7,.055,.01,fgWcPal('white'));
+   for(const sx of [-1,1])fgMark(sx<0?0:2,sx*(d.w/2-.55),d.h-.17,.014,0,.28,0xa8321e);
+   const n=d.boasts.length,cw=(d.w-.6)/n;
    for(let i=0;i<n;i++){const b=d.boasts[i],x=-d.w/2+.3+(i+.5)*cw;fgMark(b.mark,x,d.h-.75,.012,0,Math.min(.34,cw*.9),0xe8e2d4);
     if(b.made)box('plain',x,.3,.012,cw*.5,cw*.5,.01,hc(0xe8e2d4));else for(const a of [PI/4,-PI/4])box('plain',x,.25,.012,.05,cw*.75,.01,hc(0xa8321e),0,0,a);
     for(let k=0;k<1+(i*7%4);k++)box('plain',x-cw*.3+k*cw*.18,.02,.012,.04,.2,.01,hc(0xe8e2d4));}});S.deeds++;}
- for(const s of D.slogans){W(s.x,0,s.z,s.ry,()=>{const w=fgTextW(s.text,s.ch);fgText(s.text,s.aurochs?-1.2:0,s.y,0,0,s.ch,fgWcPal('red'));
-   if(s.aurochs){/* a painted aurochs head beside the words: the brow, the muzzle, the great horns */const x=w/2+.6,y=s.y+s.ch*.4,k=hc(0xe8e2d4);
+ for(const s of D.slogans){W(s.x,0,s.z,s.ry,()=>{const w=s.span||(s.ch*3.6),cx=s.aurochs?-1.05:0,rc=fgWcPal('red');
+   fgMark(s.mark|0,cx-w*.22,s.y+s.ch*.5,.012,0,s.ch*1.08,rc);
+   fgTally(s.bars||4,cx+w*.2,s.y+s.ch*.5,.012,s.ch*.95,rc);
+   if(s.aurochs){/* a painted aurochs head beside the war-mark: the brow, the muzzle, the great horns */const x=cx+w/2+.65,y=s.y+s.ch*.4,k=hc(0xe8e2d4);
     box('plain',x,y-.35,.012,.5,.75,.01,k);box('plain',x,y-.6,.012,.34,.3,.01,k);for(const sx of [-1,1]){box('plain',x+sx*.45,y+.22,.012,.55,.12,.01,k,0,0,sx*.35);box('plain',x+sx*.78,y+.5,.012,.1,.42,.01,k,0,0,-sx*.3);}}});S.slogans++;}
  for(const s of D.shells){W(s.x,s.y,s.z,s.ry,()=>{const r=s.r;ellip('horn',0,.02,0,r,r*.62,r*.82,hc(0x6a5a40),0,10);ring('horn',0,.12,0,r*.95,.07,hc(0x4e4232),0,PI/2,0,14);
    for(let k=0;k<7;k++){const a=k/7*TAU;ellip('horn',Math.cos(a)*r*.55,r*.45,Math.sin(a)*r*.48,r*.2,r*.07,r*.18,hc(0x7a6a4c),a,6);}});S.shells++;}
@@ -193,7 +197,7 @@ function fgWcRegister(P,D,T,parent,at,ry,name){const r=KPUEBLO.register(P,T,{par
  D.crest.forEach(s=>fx(s.kind==='crest'?'crest':'skull',s.kind==='crest'?'the hero\'s horned crest':'an aurochs skull on the parapet',s.x,s.y,s.z,s.kind==='crest'?[s.span,.6,1.2]:[.8,.4,.6],'trophy'));
  D.trophies.forEach(t=>fx('trophy-pole','a trophy pole ('+t.what+')',t.x,0,t.z,[.6,.6,t.h+.4],'trophy'));
  D.deeds.forEach(d=>fx('deeds','the Deeds (every boast, and whether it was made good)',d.x,d.y,d.z,[d.w,.05,d.h],'record'));
- D.slogans.forEach(s=>fx('slogan','a slogan ('+s.text+')',s.x,s.y,s.z,[fgTextW(s.text,s.ch),.02,s.ch],'sign'));
+ D.slogans.forEach(s=>fx('slogan','a painted clan war-mark and tally',s.x,s.y,s.z,[s.span||(s.ch*3.6),.02,s.ch],'sign'));
  D.shells.forEach(s=>fx('cistern','a glyptodont shell as a cistern',s.x,s.y,s.z,[2*s.r,2*s.r,s.r*.7],'water'));
  /* a dress's other fixtures (Barricade's wrecks, gates, lookouts, pickets): {kind, name, x, y, z, size, role} */
  (D.fixtures||[]).forEach(q=>fx(q.kind,q.name,q.x,q.y,q.z,q.size,q.role));

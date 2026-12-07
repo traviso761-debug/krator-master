@@ -1299,7 +1299,7 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_east_scribe_terrace",
-		"name": "Paṭṭi-Eḻuttu Hōlh — East Scarp Folio-Scribes' & Engravers' Lodge",
+		"name": "Patti-Ezhutthu Hōlh — East Scarp Folio-Scribes' & Engravers' Lodge",
 		"kind": "dormitory",
 		"pos": Vector3(20.5, 11.66, 68.4), "door": Vector3(20.5, 11.56, 73.8), "nav_id": "eter1_in",
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
@@ -1729,7 +1729,7 @@ func _register_all_places() -> void:
 
 	# --- E. City Gates, Water-Gates, Watchtower, NW Timber Bunkhouse & *Silent Cairn Meadow* ---
 	var fort_posts: Array = [
-		["sw_wall_gate_north", "Vāṉ-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 174.0), "tw_r175_x-72", 0, 7],
+		["sw_wall_gate_north", "Vān-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 174.0), "tw_r175_x-72", 0, 7],
 		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 0, 9],
 		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-108.0, y0, 276.0), Vector3(-101.5, y0, 273.0), "tw_r276_x-96", 0, 7],
 		["sw_wall_gate_east", "East Orchard Gate", Vector3(108.0, y0, 276.0), Vector3(101.5, y0, 273.0), "tw_r276_x96", 0, 7],
@@ -2971,6 +2971,10 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 		var t: float = minf(q, _sec_cap_units(secs[i] as Dictionary, g))
 		fill[i] = [g, t]
 		left[g] = q - t
+	# 1b. a works holds one empty section back for each good it makes that has none, which no other good may take: its
+	# inputs (restocked first, the goods in name order) would otherwise fill every section and leave its make no room
+	# (the Sim master, 2026-12-05: 9 of 46 works made nothing for most of a day, flatbread 371 short)
+	var reserved: Dictionary = _reserve_out_sections(pl, source, secs, assign)
 	# 2. what is left of each good into the empty sections that take it
 	var goods: Array = left.keys()
 	goods.sort()
@@ -2984,6 +2988,8 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 			var sec: Dictionary = secs[i2] as Dictionary
 			if str(assign[i2]) != "" or not (sec["accepts"] as Array).has(g2):
 				continue
+			if reserved.has(i2) and str(reserved[i2]) != g2:
+				continue
 			var cap: float = _sec_cap_units(sec, g2)
 			if cap <= 0.0:
 				continue
@@ -2993,7 +2999,29 @@ func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 			q2 -= t2
 		if q2 > 1e-3:
 			over[g2] = q2
-	return {"fill": fill, "over": over}
+	return {"fill": fill, "over": over, "reserved": reserved}
+
+
+## the sections a works holds back for its makes (section index -> good): for each output of its recipe that no section
+## holds, the last empty section that takes it. Only a place's stock, and only a place with a recipe
+func _reserve_out_sections(pl: Dictionary, source: String, secs: Array, assign: Array) -> Dictionary:
+	var res: Dictionary = {}
+	if source != "stock":
+		return res
+	var outs: Dictionary = ((pl.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary)
+	if outs.is_empty():
+		return res
+	var names: Array = outs.keys()
+	names.sort()
+	for og_v: Variant in names:
+		var og: String = str(og_v)
+		if assign.has(og):
+			continue
+		for i: int in range(secs.size() - 1, -1, -1):
+			if str(assign[i]) == "" and not res.has(i) and ((secs[i] as Dictionary)["accepts"] as Array).has(og) and _sec_cap_units(secs[i] as Dictionary, og) > 0.0:
+				res[i] = og
+				break
+	return res
 
 
 ## the room a place's hold has for a good, in units: what is left in the sections holding it and the empty ones that
@@ -3004,11 +3032,14 @@ func _hold_room(pid: String, good_id: String, source: String = "stock") -> float
 		return 0.0
 	var secs: Array = (((places[pid] as Dictionary)["sections"] as Dictionary)[source] as Array)
 	var room: float = 0.0
+	var resv: Dictionary = h.get("reserved", {}) as Dictionary
 	for i: int in range(secs.size()):
 		var f: Array = (h["fill"] as Array)[i] as Array
 		var sec: Dictionary = secs[i] as Dictionary
 		if str(f[0]) == good_id:
 			room += _sec_cap_units(sec, good_id) - float(f[1])
+		elif resv.has(i) and str(resv[i]) != good_id:
+			continue
 		elif str(f[0]) == "" and (sec["accepts"] as Array).has(good_id):
 			room += _sec_cap_units(sec, good_id)
 	return maxf(0.0, room)

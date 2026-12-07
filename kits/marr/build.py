@@ -45,6 +45,12 @@ if '--no-checks' not in sys.argv:
         sys.exit('build.py: the port lint failed (tools/check_port.py); fix the fragment or retag it in PORT.md')
 
 args = [a for a in sys.argv[1:]]
+_bio_probe = os.path.join(ROOT, 'biomes', 'hyperjungle', 'tex', 'bark0.albedo.webp')
+if not any(a.startswith('--target') for a in args) and not BSRC.LISTING and os.path.isfile(_bio_probe):
+    with open(_bio_probe, 'rb') as _bf:
+        if _bf.read(40).startswith(b'version https://git-lfs.github.com/'):
+            print('note: biomes/hyperjungle/tex is unpulled Git LFS in this worktree; building --target=kit (marr-kit.html)')
+            args = ['--target=kit'] + args
 _rc = subprocess.call([sys.executable, os.path.join(ROOT, 'settlements', 'iziz', 'build.py'), '--kit', HERE] + args,
                          cwd=os.path.join(ROOT, 'settlements', 'iziz'))
 RINGSEA_VESSELS = [
@@ -84,6 +90,8 @@ if not _rc:
         if os.path.isfile(_dist_html) and not BSRC.LISTING:
             with open(_dist_html, 'r', encoding='utf-8') as _f:
                 _h = _f.read()
+            if _h.startswith('version https://git-lfs.github.com/'):
+                continue
             if _fname == 'marr.html':
                 _sim_marker = '/* ==================== kits/marr/sim/80-marr-sim.js:'
                 _bundle_js = _marr_sim_and_ringsea_bundle()
@@ -96,7 +104,7 @@ if not _rc:
                 " mat.onBeforeCompile=new Function('sh','sh.vertexShader=sh.vertexShader.replace(\"#include <uv_vertex>\",'+JSON.stringify(glsl)+');');",
                 " const _wuvFn=function(sh){sh.vertexShader=sh.vertexShader.replace(\"#include <uv_vertex>\",glsl);};_wuvFn.toString=()=>\"function(sh){/*wuv|\"+k+\"*/}\";mat.onBeforeCompile=_wuvFn;"
             )
-            with open(_dist_html, 'w', encoding='utf-8') as _f:
+            with open(_dist_html, 'w', encoding='utf-8', newline='\n') as _f:   # LF on every OS (Windows text mode wrote CRLF)
                 _f.write(_h)
             if '--no-checks' not in sys.argv and '--list-sources' not in sys.argv:
                 _node = shutil.which('node') or '/usr/local/bin/node'

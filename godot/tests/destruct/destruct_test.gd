@@ -103,22 +103,26 @@ func caps() -> void:
 		for ci in (open["chunks"] as Array).size():
 			var tv: Array = tris_open[ci]
 			var torn := KDestructCut.torn_edges(tv, all)
-			torn_n += torn.size()
-			var cap_edges := _edges_of(_tris_of(capped["chunks"][ci]["mesh"]))
-			var open_edges := _edges_of(tv)
+			var cap_tv := _tris_of(capped["chunks"][ci]["mesh"])
 			for te: Array in torn:
 				var a: Vector3 = tv[int(te[0]) + int(te[1])]
 				var b: Vector3 = tv[int(te[0]) + (int(te[1]) + 1) % 3]
-				if not _covered(a, b, cap_edges):
+				# (slivers under a centimetre, where layers a hair apart were cut, are past this check's 2 mm reach)
+				if a.distance_to(b) < 0.01:
+					continue
+				torn_n += 1
+				var sd := KDestructCut._side(a, b, tv[int(te[0]) + (int(te[1]) + 2) % 3])
+				if not _covered(a, b, sd, cap_tv):
 					cap_left += 1
-				if not _covered(a, b, open_edges):
+				if not _covered(a, b, sd, tv):
 					open_left += 1
 			var rec: Dictionary = capped["chunks"][ci]
 			if int(rec["capped"]) != int(rec["torn"]):
 				by_rec = false
 		ok("%s: every chunk is closed where the cut tore it (%d torn edges capped, %.0f ms)" % [pid, torn_n, ms_cap], torn_n > 0 and cap_left == 0 and by_rec, "%d left open" % cap_left)
-		# (a few torn edges run along a neighbour face of the same chunk, split there: those read as met without a cap)
-		ok("%s: the same chunks cut without caps are open there (negative)" % pid, open_left >= torn_n * 0.95, "%d of %d open" % [open_left, torn_n])
+		# (a few torn edges run along a neighbour face of the same chunk, split there: those read as met without a cap; the
+		# thatch's layers a hair apart, cut along the cells' sides, make more of those: 6 in 100 of the shelter's)
+		ok("%s: the same chunks cut without caps are open there (negative)" % pid, open_left >= torn_n * 0.9, "%d of %d open" % [open_left, torn_n])
 	ok("caps are cached with the cut", KDestructCut.cut(MUD, city.protos[MUD]) == KDestructCut.cut(MUD, city.protos[MUD]))
 
 
@@ -133,30 +137,21 @@ static func _tris_of(mesh: ArrayMesh) -> Array:
 	return out
 
 
-static func _edges_of(tv: Array) -> Array:
-	var out: Array = []
+## another face's edge runs along a..b at its middle, that face lying off it another way than the torn face (side): a
+## break face's. (A layer drawn over the torn face, a render on its backing, lies exactly the same way and does not count;
+## a battered wall's break face in the cut along its thickness lies only a few degrees off it, and does)
+static func _covered(a: Vector3, b: Vector3, side: Vector3, tv: Array) -> bool:
+	var m := (a + b) * 0.5
 	for k in range(0, tv.size(), 3):
 		for e in 3:
-			out.append([tv[k + e], tv[k + (e + 1) % 3]])
-	return out
-
-
-## another face's edge runs along a..b at its middle: two face edges or more pass through it (the torn face's own, and a
-## break face's)
-static func _covered(a: Vector3, b: Vector3, edges: Array) -> bool:
-	var m := (a + b) * 0.5
-	var through := 0
-	for ed: Array in edges:
-		var u: Vector3 = ed[0]
-		var v: Vector3 = ed[1]
-		var uv := v - u
-		var L2 := uv.length_squared()
-		if L2 < 1e-10:
-			continue
-		var t := clampf((m - u).dot(uv) / L2, 0.0, 1.0)
-		if (u + uv * t).distance_to(m) < 0.002:
-			through += 1
-			if through >= 2:
+			var u: Vector3 = tv[k + e]
+			var v: Vector3 = tv[k + (e + 1) % 3]
+			var uv := v - u
+			var L2 := uv.length_squared()
+			if L2 < 1e-10:
+				continue
+			var t := clampf((m - u).dot(uv) / L2, 0.0, 1.0)
+			if (u + uv * t).distance_to(m) < 0.002 and KDestructCut._side(u, v, tv[k + (e + 2) % 3]).dot(side) < 0.999:
 				return true
 	return false
 
@@ -615,7 +610,10 @@ func posts() -> void:
 		guard += 1
 	_run(w, 1.0, 0.05)
 	var pv := (b.st[i]["node"] as Node3D).get_parent() as Node3D
+	# (against what it landed on: the heap its own rubble made after it lies over its feet, as it should)
+	b.heap_on = false
 	var wo3 := _weight_off(b, pv.basis, pv.position, V, rp2["com"], V)
+	b.heap_on = true
 	ok("fallen for real it lies on its feet: its weight over them, nothing of it in the ground", b._grids.has(i) and wo3.x == 0.0 and wo3.y > -0.05,
 		"%.2f m off, its lowest point %.3f m over the ground" % [wo3.x, wo3.y])
 	w.queue_free()
@@ -649,6 +647,8 @@ func door_step() -> void:
 	var gmin := INF
 	var step_hi := 0.0
 	var old_min := INF
+	# (against the ground and the footing: the heap of what fell after it may lie over it)
+	b.heap_on = false
 	# (laid flat on the ground as before: its broadest face down, at its own place and heading)
 	var yaw := atan2(-xf.basis.x.z, xf.basis.x.x)
 	var old := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3(1.0, 0.0, 0.0), -PI * 0.5), Vector3(xf.origin.x, b.lo_y + size.z * 0.5, xf.origin.z))
@@ -674,13 +674,17 @@ func door_step() -> void:
 func nav_debris() -> void:
 	var w := _world()
 	var b := _make(w, MUD, Vector3.ZERO, "mud", w.hazards)
+	# (the ground storey's largest wall piece: an outer wall's, which falls out of the house)
 	var it := -1
+	var big := 0.0
 	for i in b.chunks.size():
-		if String(b.chunks[i]["key"]) == "wall:0:0:0":
+		var kk := String(b.chunks[i]["key"])
+		if kk.begins_with("wall:") and kk.ends_with(":0") and float(b.chunks[i]["area"]) > big:
+			big = float(b.chunks[i]["area"])
 			it = i
 	var tc := (b.chunks[it]["aabb"] as AABB).get_center()
 	var dir := Vector3(tc.x, 0.0, tc.z).normalized()
-	b._break(it, "test", dir * 4.0)
+	b._break(it, "test", dir * 7.0)
 	_run(w, 5.0)
 	ok("a fallen piece taller than a step is an obstacle (in the nav's blocks)", b._blocks.has(it), "it lies %.2f m high" % ((b._rest[it] as AABB).end.y - b.lo_y) if b._rest.has(it) else "not landed")
 	if not b._blocks.has(it):
@@ -717,9 +721,16 @@ func nav_debris() -> void:
 	ok("from the ground a walker does not step onto it", tall != Vector3.INF and b.floor_at(tall.x, tall.z, b.support_at(tall.x, tall.z)) < tall.y - 0.01)
 	# a low piece: a strip of wall's crown, thrown out of another house
 	var b2 := _make(w, MUD, Vector3(60.0, 0.0, 0.0), "mud2", w.hazards)
+	# (whole: the strip thrown at 4 m/s would break up on landing, heap_test's shatter checks that)
+	b2.shatter_on = false
+	# (the upper storey's lowest strip of the wall's whole thickness that is no corner: a crown, which falls flat)
 	var il := -1
+	var low := INF
 	for i2 in b2.chunks.size():
-		if String(b2.chunks[i2]["key"]) == "wall:-1:-2:1":
+		var k2 := String(b2.chunks[i2]["key"])
+		var bx2 := b2.chunks[i2]["aabb"] as AABB
+		if k2.begins_with("wall:") and k2.ends_with(":1") and minf(bx2.size.x, bx2.size.z) > 0.25 and minf(bx2.size.x, bx2.size.z) < 0.8 and bx2.size.y > 0.25 and bx2.size.y < low:
+			low = bx2.size.y
 			il = i2
 	var lc := (b2.chunks[il]["aabb"] as AABB).get_center()
 	var ldir := Vector3(lc.x, 0.0, lc.z).normalized()

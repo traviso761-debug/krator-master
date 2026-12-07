@@ -114,6 +114,27 @@
           ]
         },
         {
+          "title": "West Rift & Depths",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:high-eave",
+              "near": [
+                "native:warden-cliff-town"
+              ]
+            },
+            {
+              "id": "native:lizardman-town",
+              "near": [
+                "native:the-tubes"
+              ]
+            },
+            {
+              "id": "native:the-pile"
+            }
+          ]
+        },
+        {
           "title": "Major settlements",
           "kind": "major",
           "entries": [
@@ -158,6 +179,18 @@
             },
             {
               "id": "native:deep-ward"
+            },
+            {
+              "id": "native:mavs-refuge",
+              "near": [
+                "native:girder"
+              ]
+            },
+            {
+              "id": "native:pinnacle-rock",
+              "near": [
+                "stream:world-pinnacle"
+              ]
             },
             {
               "id": "place:sq80bzd7ep-monastery",
@@ -225,6 +258,12 @@
             "vehicle:plants",
             "vehicle:resources"
           ]
+        },
+        {
+          "title": "Modular building showcases",
+          "kind": "link",
+          "section": "modular",
+          "fold": true
         },
         {
           "title": "Settlement & building kits",

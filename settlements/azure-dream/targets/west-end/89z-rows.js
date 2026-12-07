@@ -1,4 +1,4 @@
-// TARGET: west-end — West End, a fishing village of Grēṭ-Āil (settlements/azure-dream/PLAN.md section 8): the south-west coast below the isle's west tip (the tip itself is high ground at 1:1), the fishers who work the west water. The page
+// TARGET: west-end — West End, a fishing village of Grēt-Āil (settlements/azure-dream/PLAN.md section 8): the south-west coast below the isle's west tip (the tip itself is high ground at 1:1), the fishers who work the west water. The page
 // is Xanadu's, as the isle's is: window.CITY skips the kit sheet's showcase; no sheet rows; the village places itself through
 // core/hamlet (src/89zac-ad-village.js). TITLE is read by build.py for the page <title>.
 window.CITY=true;window.CITY_BUILD='azure-dream-village-west-end';   /* the page's name in core/host and core/tags */

@@ -21,6 +21,8 @@ const DALAB_REG_ID = new Map();
  for (const r of REG) {
    const t = Object.assign({}, r.tags || {}), note = t.note, ty = [].concat(t.type || []);
    delete t.note; delete t.kit;
+   if (t.fitter) { t.role = t.fitter; delete t.fitter; }
+   if (t.caste) { t.role = t.role || t.caste; delete t.caste; }
    if (t.culture in CULTURE) t.culture = CULTURE[t.culture];
    if (t.wealth in WEALTH) { t.role = t.role || t.wealth; t.wealth = WEALTH[t.wealth]; }
    if (t.guest != null) { t.role = (t.role || 'embassy') + ':' + t.guest; delete t.guest; }

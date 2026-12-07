@@ -35,6 +35,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/66-lk-planters.js` | 12.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/89-rows.js` | 1.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/91g-lz-interior-lod.js` | 8.8 | [G native] | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
+| `extra/88p-lz-mod-record.js` | 18.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | LMOD: Lizardmen modular record on core/modhouse; no three.js, no DOM |
+| `extra/88q-lz-mod-parts.js` | 9.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | LMOD_DRAW parts & lmodOpenTuskVault |
+| `extra/88r-lz-mod-houses.js` | 10.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | lmodDraw & 6 caste lz-mod-* defs |
+| `extra/89m-lz-mod-rows.js` | 0.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | opt-in --modular showcase rows |
 
 ## Notes
 

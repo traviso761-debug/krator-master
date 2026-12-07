@@ -1,0 +1,205 @@
+{
+ "build": "vrivolci",
+ "note": "Free Giants (Vrivolci) kit library families (kits/vrivolci/PLAN.md): Dalab cyclopean/rammed-earth & Shumari flood-basalt/travertine/ironstone ablaq substrates overlaid with Gaulish tier-cedar, endgrain murus headers, reed/fern thatch, slate, checked tartan, Ogham hem, clockwise triskele, cork bark, millipede chitin, and rille-forged bronze/iron. Run python tools/textures/pack.py kits/vrivolci after any change.",
+ "size": 512,
+ "families": {
+  "basalt": {
+   "lib": "stone.basalt.polished",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.34 },
+   "metal": 0.04
+  },
+  "rubble": {
+   "lib": "rock.basalt.polygonal",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.3, "mean": 0.36 },
+   "metal": 0
+  },
+  "travertine": {
+   "lib": "stone.travertine",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.25, "mean": 0.78 },
+   "metal": 0
+  },
+  "ironstone": {
+   "lib": "rock.limestone.ironstained",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.35, "mean": 0.48 },
+   "metal": 0
+  },
+  "tuff": {
+   "lib": "stone.tuff.hewn",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.2, "mean": 0.56 },
+   "metal": 0
+  },
+  "chiselled": {
+   "lib": "stone.chiselled",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.2, "mean": 0.68 },
+   "metal": 0
+  },
+  "rammed": {
+   "lib": "earth.rammed",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.35, "mean": 0.54 },
+   "metal": 0
+  },
+  "dalabFret": {
+   "lib": "patterns/dalab/relief-chevron",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.35, "mean": 0.58 },
+   "metal": 0
+  },
+  "cedar": {
+   "lib": "wood.cedar.moorish",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.25, "mean": 0.46 },
+   "metal": 0
+  },
+  "timber": {
+   "lib": "wood.timber",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.48 },
+   "metal": 0
+  },
+  "carvedWood": {
+   "lib": "wood.carved",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.25, "mean": 0.5 },
+   "metal": 0
+  },
+  "endgrain": {
+   "lib": "wood.endgrain",
+   "scale": [0.8, 0.8],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0
+  },
+  "tarred": {
+   "lib": "wood.tarred",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.3 },
+   "metal": 0
+  },
+  "cork": {
+   "lib": "bark.cork",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0
+  },
+  "wicker": {
+   "lib": "fibre.wicker",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.3, "mean": 0.58 },
+   "metal": 0
+  },
+  "daub": {
+   "lib": "plaster.patterned_clay_plaster",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.68 },
+   "metal": 0
+  },
+  "thatch": {
+   "lib": "roof.thatch.reed",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.3, "mean": 0.54 },
+   "metal": 0
+  },
+  "slate": {
+   "lib": "roof.scale.slate",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.25, "mean": 0.42 },
+   "metal": 0
+  },
+  "turf": {
+   "lib": "roof.turf",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.4, "mean": 0.44 },
+   "metal": 0
+  },
+  "paving": {
+   "lib": "paving.flagstone",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.2, "mean": 0.58 },
+   "metal": 0
+  },
+  "cobble": {
+   "lib": "paving.cobblestone_01",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.25, "mean": 0.48 },
+   "metal": 0
+  },
+  "tartan": {
+   "lib": "patterns/talovolci/gaulish-tartan",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.88, "mean": 0.52 },
+   "metal": 0
+  },
+  "triskele": {
+   "lib": "patterns/talovolci/right-spiral-triskele",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.85, "mean": 0.54 },
+   "metal": 0.2
+  },
+  "ogham": {
+   "lib": "patterns/talovolci/ogham-stave-hem",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.8, "mean": 0.52 },
+   "metal": 0
+  },
+  "chitin": {
+   "lib": "chitin.millipede",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.45, "mean": 0.36 },
+   "metal": 0.1
+  },
+  "bronze": {
+   "lib": "metal.bronze",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.55, "mean": 0.52 },
+   "metal": 0.75
+  },
+  "bronzeCast": {
+   "lib": "metal.bronze.cast",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.55, "mean": 0.48 },
+   "metal": 0.7
+  },
+  "gold": {
+   "lib": "metal.gold",
+   "scale": [0.8, 0.8],
+   "tint": { "keep": 0.65, "mean": 0.62 },
+   "metal": 0.88
+  },
+  "iron": {
+   "lib": "metal.iron",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.35, "mean": 0.38 },
+   "metal": 0.65
+  },
+  "earth": {
+   "lib": "earth.floor.packed",
+   "scale": [3.2, 3.2],
+   "tint": { "keep": 0.25, "mean": 0.5 },
+   "metal": 0
+  },
+  "bone": {
+   "lib": "bone.antler",
+   "scale": [0.6, 0.6],
+   "tint": { "keep": 0.25, "mean": 0.76 },
+   "metal": 0
+  },
+  "f_plant": {
+   "lib": "card.treefern",
+   "scale": [0.6, 0.6],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0
+  },
+  "f_fruitSkin": {
+   "lib": "fruit.skin.amber",
+   "scale": [0.2, 0.2],
+   "tint": { "keep": 0.35, "mean": 0.58 },
+   "metal": 0
+  }
+ }
+}
