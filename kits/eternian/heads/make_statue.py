@@ -37,7 +37,7 @@ STATUES = [('m45', 'stand', 'blocks'), ('w30', 'fold', 'blocks'), ('m70', 'offer
 DECO = [(k, kind, 'deco') for k, kind, _ in STATUES]
 STATUES += DECO
 K, KS = 24, 8
-PLEAT = 0.07                          # the pleats' depth at the hem
+PLEAT = 0.10                          # the pleats' depth at the hem
 CUFF = 1.25                           # the sleeve's flare at the cuff
 HAND = ('wrist', 'finger', 'metacarpal')
 ARM = ('upperarm', 'lowerarm')
@@ -67,6 +67,33 @@ def pose(rig, kind, F):
                   'offer': ((.12 * sx, .42 * F, -1), (-.12 * sx, 1 * F, .3))}[kind]
         for b in ('upperarm01', 'upperarm02'): aim(rig, b + '.' + s, Vector(up))
         for b in ('lowerarm01', 'lowerarm02', 'wrist'): aim(rig, b + '.' + s, Vector(lo))
+        curl(rig, s, {'stand': .75, 'fold': 1.0, 'offer': .45}[kind])
+
+CURL = (.55, .75, .5)                 # radians per finger joint at amount 1 (base, middle, tip)
+
+def curl(rig, s, amount):
+    """bend the fingers toward the palm (MPFB's rest hand is splayed flat, which reads as spidery in stone). The palm
+    is the side of the hand's plane the thumb lies on; each finger takes the bend that moves its tip that way"""
+    W = rig.matrix_world; P = rig.pose.bones
+    at = lambda n, tail=False: W @ (P[n].tail if tail else P[n].head)
+    wr = at('wrist.' + s)
+    n = (at('finger2-1.' + s) - wr).cross(at('finger5-1.' + s) - wr).normalized()
+    if (at('finger1-3.' + s, True) - wr).dot(n) < 0: n = -n
+    for f in range(2, 6):
+        tip = 'finger%d-3.%s' % (f, s); sign = 1.0
+        b0 = P['finger%d-1.%s' % (f, s)]; b0.rotation_mode = 'XYZ'
+        t0 = at(tip, True); b0.rotation_euler = (.3, 0, 0); bpy.context.view_layer.update()
+        if (at(tip, True) - t0).dot(n) < 0: sign = -1.0
+        for j, a in enumerate(CURL):
+            pb = P['finger%d-%d.%s' % (f, j + 1, s)]; pb.rotation_mode = 'XYZ'
+            pb.rotation_euler = (sign * a * amount * (1 + .08 * (f - 2)), 0, 0)   # the little finger curls most
+    bpy.context.view_layer.update()
+    t = P['finger1-2.' + s]; t.rotation_mode = 'XYZ'; t0 = at('finger1-3.' + s, True)
+    t.rotation_euler = (.3, 0, 0); bpy.context.view_layer.update()
+    tgt = at('finger2-1.' + s)                       # the thumb closes toward the index's root
+    if (at('finger1-3.' + s, True) - tgt).length > (t0 - tgt).length: t.rotation_euler = (-.3 * amount, 0, 0)
+    else: t.rotation_euler = (.3 * amount, 0, 0)
+    bpy.context.view_layer.update()
 
 def body(key, kind):
     V = CAST[key]
@@ -256,7 +283,7 @@ def deco_robe(out, bm, reg, arm, hip):
             e = pleat * front if k % 2 else 0.0
             out.append((x + dx / L * e, y + dy / L * e))
         return out
-    rings = [(0.0, skirt(0, FLARE, PLEAT)), (knee, skirt(knee, FLARE * .45, PLEAT * .55))] + rings
+    rings = [(0.0, skirt(0, FLARE, PLEAT)), (knee, skirt(knee, FLARE * .45, PLEAT * .6))] + rings
     # the collar: a ledge at the shoulder, a short stepped band round the neck
     neckp = near(nk + .01, nk + .07)
     col = support_ring(neckp, dirs, .012)
@@ -283,7 +310,11 @@ def deco_robe(out, bm, reg, arm, hip):
             r0 = max(math.hypot(*p) for p in ring)
             a2 = a - d * (r0 * .5 if seg == 'lower' else 0); b2 = b + d * (r0 * .5 if seg == 'upper' else -.035)
             fl = 1.0 if seg == 'upper' else CUFF
-            loft(out, [[a2 + u * x + w * y for x, y in ring], [b2 + (u * x + w * y) * fl for x, y in ring]])
+            s0 = 1.0
+            if seg == 'upper':                     # the cap: starts narrower, in under the mantle, so the sleeve
+                inward = Vector((-a.x, 0, 0)).normalized()     # grows out of the shoulder instead of standing beside it
+                a2 = a + inward * r0 * .75; s0 = .45
+            loft(out, [[a2 + (u * x + w * y) * s0 for x, y in ring], [b2 + (u * x + w * y) * fl for x, y in ring]])
     out.normal_update()
 
 def statue(key, kind, style):

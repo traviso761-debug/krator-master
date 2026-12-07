@@ -285,12 +285,22 @@ The grid read as toy bricks. The `deco` robe is cut as a carver would, in a few 
   nearest-face test cut holes in a face beside a sleeve's edge.
 
 Each statue is about 2800 triangles (the robe 540, the body 2200), against 5800 to 6900 for the grid robes. The sheet
-is `sheets/statues-deco.jpg`; `statues/m70-offer-deco.glb` is kept. Open items:
+is `sheets/statues-deco.jpg`; `statues/m70-offer-deco.glb` is kept.
 
-- The fingers are still splayed.
-- The pleats are faint under a front light.
-- The upper sleeves stand off the shoulders as separate boxes. A sloped cap joining them to the mantle would read
-  better.
+Polish, 2026-12-07:
+
+- **Fingers** curl toward the palm: the clasp at 1.0, hands at the sides 0.75, the offering hands 0.45. The palm is
+  the side of the hand's plane the thumb lies on. Each finger tries a bend and keeps the sign that moves its tip that
+  way, because the rig's rolls differ by side. The thumb closes toward the index's root.
+- **Pleats** are 10 cm deep at the hem.
+- **The upper sleeves** start at 0.45 of their size, set in under the mantle, so the sleeve grows out of the shoulder
+  slope instead of standing beside it as a box.
+- With the curled hands, a statue is about 2850 to 3100 triangles.
+
+Still open:
+
+- The pleats are subtle in a straight front view; a raking light shows them.
+- The neck ring is thin, and a heavier stepped collar might suit the kit's crowns.
 - The two grid styles stay in the script (`blocks`, `slabs`) for comparison.
 
 ```powershell
