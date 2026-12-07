@@ -2292,6 +2292,8 @@ static func _build_fan_banana_mesh() -> ArrayMesh:
 # 4. Rainforest Sub-Canopy Mushroom Trees, Fallen Nurse Logs, Palms, Ferns, Fungi & Grass
 # ---------------------------------------------------------------------------
 static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_extra: float = 0.0) -> bool:
+	if layout.has_method("is_site_flora_keepout") and bool(layout.call("is_site_flora_keepout", x, z, pad_extra)):
+		return true
 	if layout.river_dist(x, z) < 2.5 + pad_extra:
 		return true
 	if road_and_yard_mask(layout, x, z) > (0.24 if pad_extra > 2.0 else 0.44):

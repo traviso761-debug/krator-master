@@ -135,21 +135,29 @@ const ROOST_MESH={},ROOST_CAGES=[];
  // ---------------------------------------------------------------- the lifts: a trussed boom over the edge, the cage, the capstan
  ROOST.lifts.forEach(Lf=>{const ca=Math.cos(Lf.a),sa=Math.sin(Lf.a),tx=-sa,tz=ca,R=Lf.root,T=Lf.tip,yb=T.y,yt=yb+2.2;
   const at=(t,s,y)=>[R.x+ca*t+tx*s,y,R.z+sa*t+tz*s],len=Lf.len;
-  // the chords and the web: two trusses 1.6 m apart
+  // the chords, planked mesa-to-cage boarding walk, and the web: two trusses 1.6 m apart
+  const cwS=2.35,cwT=len-2.0,F=Lf.foot,fy=F.y+.6;
   [-.8,.8].forEach(s=>{beam('timber',at(0,s,yb),at(len,s,yb),.34,.42,COL.tar);beam('timber',at(0,s,yt),at(len-2,s,yt-.6),.28,.34,COL.tar);
+   beam('rope',at(0,s*1.55,R.y+1.05),at(len-1.9,s*1.55,R.y+1.05),.06,.06,COL.rope);
    for(let t=0;t+4<=len;t+=4){beam('timber',at(t,s,yb),at(t,s,yt-.6*t/len),.2,.2,COL.post);beam('timber',at(t,s,yb),at(t+4,s,yt-.6*(t+4)/len),.18,.18,COL.post);}});
-  for(let t=0;t<=len;t+=4)beam('timber',at(t,-.8,yb),at(t,.8,yb),.2,.2,COL.post);
+  quad('plank',at(-1,-1.25,R.y+.05),at(len-1.9,-1.25,R.y+.05),at(len-1.9,1.25,R.y+.05),at(-1,1.25,R.y+.05),COL.plank);
+  for(let t=0;t<=len;t+=4)beam('timber',at(t,-.8,yb),at(t,cwS+.55,yb),.2,.2,COL.post);
+  // full-height braced 2-rail Counterweight Guide Track anchored from boom head down to the talus stage!
+  [-.46,.46].forEach(gs=>post('timber',at(cwT,cwS+gs,0)[0],fy-.4,at(cwT,cwS+gs,0)[2],(yb+.2)-(fy-.4),.18,COL.tar));
+  for(let gy=fy+6;gy<yb-2;gy+=14){beam('timber',at(cwT,cwS-.58,gy),at(cwT,cwS+.58,gy),.15,.15,COL.post);beam('timber',at(cwT,.8,gy),at(cwT,cwS+.52,gy),.16,.16,COL.post);}
   // the A-frame at the root and the king post with its stays to the tip and back to the anchor
   [-2.6,2.6].forEach(s=>beam('timber',at(-1,s,R.y),at(0,s*.3,yt+6),.4,.4,COL.tar));const kp=at(0,0,yt+6);
   beam('rope',kp,at(len,0,yb),.08,.08,COL.rope);beam('rope',kp,at(-14,0,K0(R.x-ca*14,R.z-sa*14)),.08,.08,COL.rope);
   {const an=at(-14,0,0);post('timber',an[0],K0(an[0],an[2])-.4,an[2],1.4,.5,COL.tar);}
-  // the pulley head at the tip, the cable to the capstan's drum
-  beam('timber',at(len,-.9,yb-.5),at(len,.9,yb-.5),.6,.6,COL.iron);const cp=Lf.capstan;beam('rope',at(0,0,yb),[cp.x,cp.y+1,cp.z],.06,.06,COL.rope);
+  // the pulley head at the tip + counterweight sheave, overhead tie cable, and cable to the capstan's drum
+  beam('timber',at(len,-.9,yb-.5),at(len,.9,yb-.5),.6,.6,COL.iron);beam('timber',at(cwT,cwS-.45,yb-.45),at(cwT,cwS+.45,yb-.45),.48,.48,COL.iron);
+  beam('rope',at(len,0,yb+.08),at(cwT,cwS,yb+.08),.07,.07,COL.rope);
+  const cp=Lf.capstan;beam('rope',at(0,0,yb),[cp.x,cp.y+1,cp.z],.06,.06,COL.rope);
   // the capstan: an eight-sided drum, four bars, a ring of stones
   for(let i=0;i<8;i++){const a0=i/8*TAU,a1=(i+1)/8*TAU,r=1.1;quad('timber',[cp.x+Math.cos(a0)*r,cp.y,cp.z+Math.sin(a0)*r],[cp.x+Math.cos(a1)*r,cp.y,cp.z+Math.sin(a1)*r],[cp.x+Math.cos(a1)*r,cp.y+1.6,cp.z+Math.sin(a1)*r],[cp.x+Math.cos(a0)*r,cp.y+1.6,cp.z+Math.sin(a0)*r],COL.tar);}
   for(let i=0;i<4;i++){const a=i/4*TAU+.3;beam('timber',[cp.x-Math.cos(a)*cp.r,cp.y+1.05,cp.z-Math.sin(a)*cp.r],[cp.x+Math.cos(a)*cp.r,cp.y+1.05,cp.z+Math.sin(a)*cp.r],.18,.18,COL.post);}
   // the landing at the foot: a timber stage on posts, levelled on the debris slope
-  const F=Lf.foot,fy=F.y+.6;for(let i=0;i<4;i++){const s=[[-4,-4],[4,-4],[4,4],[-4,4]][i],p=[F.x+ca*s[0]+tx*s[1],0,F.z+sa*s[0]+tz*s[1]];post('timber',p[0],K0(p[0],p[2])-1,p[2],fy-K0(p[0],p[2])+1,.36,COL.tar);}
+  for(let i=0;i<4;i++){const s=[[-4,-4],[4,-4],[4,4],[-4,4]][i],p=[F.x+ca*s[0]+tx*s[1],0,F.z+sa*s[0]+tz*s[1]];post('timber',p[0],K0(p[0],p[2])-1,p[2],fy-K0(p[0],p[2])+1,.36,COL.tar);}
   const cr=(a,b)=>[F.x+ca*a+tx*b,fy,F.z+sa*a+tz*b];quad('plank',cr(-4.4,-4.4),cr(4.4,-4.4),cr(4.4,4.4),cr(-4.4,4.4),COL.plank);
   reg({name:Lf.name,key:'roost.lift',x:(R.x+T.x)/2,z:(R.z+T.z)/2,y:F.y-1,r:len/2+16,h:yt+8-F.y});});
  function K0(x,z){return terrainH(x,z);}
@@ -224,14 +232,21 @@ const ROOST_MESH={},ROOST_CAGES=[];
  {const An=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({visible:false}),Math.max(1,REGS.length)),M4=new THREE.Matrix4();
   REGS.forEach((r,i)=>{M4.makeTranslation(r.x,r.y+Math.min(r.h/2,4),r.z);An.setMatrixAt(i,M4);});An.count=REGS.length;An.userData.host=true;An.userData.roost=true;An.userData.inspectLabel='roost anchors';An.frustumCulled=false;scene.add(An);}
 
- // ---------------------------------------------------------------- the cages: up and down their cables, a load every few minutes
- ROOST.lifts.forEach((Lf,i)=>{const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x56402e).convertSRGBToLinear(),roughness:.9}),bx=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);};
-  bx(3.2,.25,3.2,0,0,0);bx(3.4,.2,3.4,0,2.9,0);[[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]].forEach(p=>bx(.2,2.9,.2,p[0],1.45,p[1]));bx(3.2,.12,.12,0,1.1,-1.55);bx(3.2,.12,.12,0,1.1,1.55);
-  const cab=new THREE.Mesh(new THREE.BoxGeometry(.06,1,.06),new THREE.MeshStandardMaterial({color:new THREE.Color(0xa48a5e).convertSRGBToLinear(),roughness:1}));g.add(cab);
-  g.rotation.y=-Lf.a;g.userData.roost=true;g.userData.inspectLabel='The lift\'s cage';g.traverse(o=>{o.userData.roost=true;o.userData.inspectLabel='The lift\'s cage';});scene.add(g);
-  const top=Lf.tip.y-4.5,bot=Lf.foot.y+.85,C={g,cab,top,bot,period:240+60*i,ph:i*.37};ROOST_CAGES.push(C);
-  const place=t=>{const u=.5-.5*Math.cos(TAU*((t/C.period+C.ph)%1)),y=bot+(top-bot)*Math.min(1,Math.max(0,u*1.25-.125));g.position.set(Lf.tip.x,y,Lf.tip.z);
-   const L=Lf.tip.y-.5-(y+2.9);cab.scale.y=Math.max(.1,L);cab.position.set(0,2.9+L/2,0);};
+ // ---------------------------------------------------------------- the cages & guided counterweights: roofed, cable-linked, riding rails
+ ROOST.lifts.forEach((Lf,i)=>{const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x56402e).convertSRGBToLinear(),roughness:.9}),shMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x6b4b32).convertSRGBToLinear(),roughness:.88}),rkMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x7c4632).convertSRGBToLinear(),roughness:.95}),rpMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0xa48a5e).convertSRGBToLinear(),roughness:1}),bx=(w,h,d,x,y,z,mt,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt||mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;g.add(m);};
+  bx(3.2,.25,3.2,0,0,0);bx(3.4,.18,.18,0,2.9,-1.55);bx(3.4,.18,.18,0,2.9,1.55);bx(.18,.18,3.4,-1.55,2.9,0);bx(.18,.18,3.4,1.55,2.9,0);
+  [[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]].forEach(p=>bx(.2,2.9,.2,p[0],1.45,p[1]));bx(3.2,.12,.12,0,1.1,-1.55);bx(3.2,.12,.12,0,1.1,1.55);
+  [-1,1].forEach(s=>bx(3.62,.12,1.92,0,3.18,s*.90,shMat,s*.30));bx(3.45,.20,.30,0,3.50,0);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(.06,1,.06),rpMat);g.add(cab);
+  g.rotation.y=-Lf.a;g.userData.roost=true;g.userData.inspectLabel='The lift\'s roofed cage';g.traverse(o=>{o.userData.roost=true;o.userData.inspectLabel='The lift\'s roofed cage';});scene.add(g);
+  const cwg=new THREE.Group(),cwx=Lf.root.x+Math.cos(Lf.a)*(Lf.len-2.0)-Math.sin(Lf.a)*2.35,cwz=Lf.root.z+Math.sin(Lf.a)*(Lf.len-2.0)+Math.cos(Lf.a)*2.35;
+  {const b=new THREE.Mesh(new THREE.BoxGeometry(.38,2.0,.82),rkMat);cwg.add(b);[-.86,.86].forEach(sy=>{const sh=new THREE.Mesh(new THREE.BoxGeometry(.48,.24,1.18),mat);sh.position.set(0,sy,0);cwg.add(sh);});}
+  const cwCab=new THREE.Mesh(new THREE.BoxGeometry(.055,1,.055),rpMat);cwg.add(cwCab);
+  cwg.rotation.y=-Lf.a;cwg.userData.roost=true;cwg.userData.inspectLabel='The lift\'s counterweight';cwg.traverse(o=>{o.userData.roost=true;o.userData.inspectLabel='The lift\'s counterweight';});scene.add(cwg);
+  const top=Lf.tip.y-4.5,bot=Lf.foot.y+.85,C={g,cab,cwg,cwCab,top,bot,period:240+60*i,ph:i*.37};ROOST_CAGES.push(C);
+  const place=t=>{const u=.5-.5*Math.cos(TAU*((t/C.period+C.ph)%1)),k=Math.min(1,Math.max(0,u*1.25-.125)),y=bot+(top-bot)*k,cwy=top-(top-bot)*k+1.2;
+   g.position.set(Lf.tip.x,y,Lf.tip.z);const L=Lf.tip.y-.5-(y+3.52);cab.scale.y=Math.max(.1,L);cab.position.set(0,3.52+L/2,0);
+   cwg.position.set(cwx,cwy,cwz);const CL=Lf.tip.y-.5-(cwy+1.0);cwCab.scale.y=Math.max(.1,CL);cwCab.position.set(0,1.0+CL/2,0);};
   C.place=place;place(0);});
  tick((dt,t)=>{for(const C of ROOST_CAGES)C.place(t||0);});
 })();

@@ -382,6 +382,15 @@ const CURATED := {
 		"data_dir": "res://data/girder",
 		"blurb": "Central fortified refuge & scrap-iron market town (600 residents inside R = 210 m palisade, 4 cyclopean 30-storey rusted steel-frame towers, +180 m Sky-Roost flyer decks, 4 working capstan lifts & Round Tajug Hall) serving 4 rural hamlets & 6 beast-ranches (2,000 pop) plus the Migratory Band Moot [N]."
 	},
+	"native:pinnacle-rock": {
+		"name": "Pinnacle Rock (Tsé-Íí'áh) — 3-Tier Sandstone Mesa, Flyer Roosts & 18-Band Seat",
+		"section": "world",
+		"source": "godot/pinnacle_rock",
+		"tag": "Godot Native · 3,916-Citizen Sim",
+		"scene": "res://pinnacle_rock.tscn",
+		"data_dir": "res://data/pinnacle_rock",
+		"blurb": "Northern Beast Rider Confederacy seat (-1,287 m ASL, 1.88 atm): 3-tier red sandstone mesa (+250/+305/+415 m) & 26 fins/spires, Deep Root cavern, 4 roofed counterweight lifts, Great South Stair, 6-terrace farms, 4 clearing hamlets (916 pop), 18 seasonal nomad/flyer bands [N/U], & playable flying mounts."
+	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
 		"section": "world",
@@ -759,6 +768,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://the_pile.tscn") and res_exists("res://data/west-rift-arcologies/arcpile.glb") and not is_lfs_pointer("res://data/west-rift-arcologies/arcpile.glb") and res_exists("res://data/kits/tungang.glb") and not is_lfs_pointer("res://data/kits/tungang.glb")
 	if id == "native:mavs-refuge":
 		return res_exists("res://mavs_refuge.tscn")
+	if id == "native:pinnacle-rock":
+		return res_exists("res://pinnacle_rock.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true

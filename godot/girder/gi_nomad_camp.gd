@@ -576,8 +576,9 @@ func _rebuild_slot_tents_and_cargo(slot_d: Dictionary) -> void:
 
 	var right_v := Vector3(cos(p_yaw), 0.0, -sin(p_yaw))
 	var back_v := Vector3(-sin(p_yaw), 0.0, -cos(p_yaw))
+	var surf_fn: String = "mesa_surface_y" if (layout != null and layout.has_method("mesa_surface_y")) else "terrain_h"
 	var side_p: Vector3 = p_pos - right_v * (3.6 if bkind == "canopy_flyer" else 5.8) + back_v * 1.2
-	side_p.y = p_pos.y if bkind == "canopy_flyer" else float(layout.call("terrain_h", side_p.x, side_p.z))
+	side_p.y = p_pos.y if bkind == "canopy_flyer" else float(layout.call(surf_fn, side_p.x, side_p.z))
 
 	var main_lots: Array = [
 		{"id": "pad_main", "key": str(b["tent_main"]), "v": 0, "x": p_pos.x, "y": p_pos.y, "z": p_pos.z, "ry": p_yaw},
@@ -836,7 +837,8 @@ func _update_band_positions_and_poses(dt: float) -> void:
 				var broot: Node3D = b_roots[0] as Node3D
 				var frec_g: Dictionary = b_recs[0] if not b_recs.is_empty() else {}
 				if broot != null and is_instance_valid(broot):
-					broot.position = Vector3(cur_xz.x, float(layout.call("terrain_h", cur_xz.x, cur_xz.y)), cur_xz.y)
+					var g_fn: String = "mesa_surface_y" if (layout != null and layout.has_method("mesa_surface_y")) else "terrain_h"
+					broot.position = Vector3(cur_xz.x, float(layout.call(g_fn, cur_xz.x, cur_xz.y)), cur_xz.y)
 					broot.rotation.y = cur_yaw
 					if fauna_stations != null and not frec_g.is_empty():
 						fauna_stations.call("animate_external_beast", frec_g, dt, 1.15 if moving else 0.0)

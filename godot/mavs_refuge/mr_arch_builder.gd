@@ -1790,7 +1790,7 @@ func _build_spirals_and_working_lifts(
 		var head_center_z: float = 0.5 * (cw_lat + 0.45 - (half_cage + 0.45))
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lx, y_sheave, lz) + tan_d * head_center_z, tan_d, out_d, head_span_z, 0.48, 6.2)
 		for sh_s: float in [-1.0, 1.0]:
-			var sh_slp := (Vector3.UP * 0.52 + out_d * sh_s * 3.0).normalized()
+			var sh_slp := (-Vector3.UP * 0.68 + out_d * sh_s * 3.0).normalized()
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, Vector3(lx, y_sheave + 0.86, lz) + tan_d * head_center_z + out_d * (sh_s * 1.52), sh_slp, tan_d, 3.25, 0.14, head_span_z + 0.5)
 		var top_tie_len: float = cw_lat - (-0.85)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, Vector3(lx, y_sheave + 0.58, lz) + tan_d * ((-0.85 + cw_lat) * 0.5), tan_d, out_d, top_tie_len, 0.09, 0.09)
@@ -1896,12 +1896,13 @@ func _build_spirals_and_working_lifts(
 		cage_mi.material_override = mat_lib.get_mat("plank_warm")
 		cage.add_child(cage_mi)
 
-		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `5.12 × 5.12 m`)
+		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `5.12 × 5.12 m`, central ridge `y = 4.02 m` sloping down to eaves `y = 3.20 m`)
 		var croof_st := SurfaceTool.new()
 		croof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for rf_s: float in [-1.0, 1.0]:
-			var r_slp := Vector3(0.0, 0.56, rf_s * 2.56).normalized()
-			MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.56, rf_s * 1.28), r_slp, Vector3.RIGHT, 2.66, 0.12, 5.12)
+			var r_slp := Vector3(0.0, -0.78, rf_s * 2.56).normalized()
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.60, rf_s * 1.28), r_slp, Vector3.RIGHT, 2.70, 0.13, 5.16)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(0.0, 4.02, 0.0), Vector3.RIGHT, Vector3.BACK, 5.20, 0.16, 0.24)
 		for gx_g: float in [-2.46, 2.46]:
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(croof_st, Vector3(gx_g, 3.46, 0.0), Vector3.BACK, Vector3.RIGHT, 3.2, 0.34, 0.10)
 		var cage_roof_mi := MeshInstance3D.new()
@@ -1922,21 +1923,23 @@ func _build_spirals_and_working_lifts(
 		cargo_slot.position = Vector3(-1.1, 0.02, 0.0)
 		cage.add_child(cargo_slot)
 
-		# Moving Counterweight Block w/ Guide Shoes riding inside the 2-rail Counterweight Guide Track!
+		# Moving Counterweight Block w/ Top & Bottom Guide Shoes clasping the `±out_d * 0.64` Counterweight Guide Rails!
 		var cw_root := Node3D.new()
 		cw_root.name = "BaobabLiftCounterweight_%d" % int(lf["id"])
 		lifts_grp.add_child(cw_root)
+		var cw_ry: float = atan2(tan_d.x, tan_d.z)
 		var cw_mi := MeshInstance3D.new()
-		cw_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.12, 2.2, 0.92), 0.065)
+		cw_mi.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.10, 2.2, 0.44), 0.055)
 		cw_mi.material_override = mat_lib.get_mat("rock_gorge")
-		cw_mi.rotation.y = atan2(out_d.x, out_d.z)
+		cw_mi.rotation.y = cw_ry
 		cw_root.add_child(cw_mi)
-		var cw_shoe := MeshInstance3D.new()
-		cw_shoe.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.42, 0.28, 1.04), 0.03)
-		cw_shoe.material_override = mat_lib.get_mat("timber_dark")
-		cw_shoe.position = Vector3(0.0, 0.96, 0.0)
-		cw_shoe.rotation.y = atan2(out_d.x, out_d.z)
-		cw_root.add_child(cw_shoe)
+		for sh_y: float in [-0.94, 0.94]:
+			var cw_shoe := MeshInstance3D.new()
+			cw_shoe.mesh = MavsRefugeMaterials.make_chamfered_box_mesh(Vector3(1.56, 0.26, 0.56), 0.03)
+			cw_shoe.material_override = mat_lib.get_mat("timber_dark")
+			cw_shoe.position = Vector3(0.0, sh_y, 0.0)
+			cw_shoe.rotation.y = cw_ry
+			cw_root.add_child(cw_shoe)
 
 		# Live Dynamic Hoist & Counterweight Cables
 		var cable_unit := CylinderMesh.new()

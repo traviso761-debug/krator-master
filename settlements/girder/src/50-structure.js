@@ -183,20 +183,29 @@ function buildBridge(br){
 
 /* ------------------------------------------------------------------ lifts */
 function buildLift(Lf){
-  var ox=Lf.ox, px=0, pz=1, top=Lf.y1+7.5;
+  var ox=Lf.ox, top=Lf.y1+7.5, cwZ=Lf.z+3.55;
   [-1,1].forEach(function(sg){
-    BOX(Lf.x-ox*2.9, Lf.y1, Lf.z+sg*2.9, 0.45, 7.8, 0.45, 0, TIMBERC[0], 'timber');
-    BOX(Lf.x+ox*2.9, Lf.y1, Lf.z+sg*2.9, 0.45, 7.8, 0.45, 0, TIMBERC[0], 'timber');
+    BOX(Lf.x-ox*2.9, Lf.y0, Lf.z+sg*2.9, 0.36, top+0.3-Lf.y0, 0.36, 0, TIMBERC[0], 'timber');
+    BOX(Lf.x+ox*2.9, Lf.y0, Lf.z+sg*2.9, 0.36, top+0.3-Lf.y0, 0.36, 0, TIMBERC[0], 'timber');
     BEAM(Lf.x-ox*3.2, top, Lf.z+sg*2.9, Lf.x+ox*3.2, top, Lf.z+sg*2.9, 0.4, 0.4, TIMBERC[2], 'timber');
-    ROD(Lf.x+sg*0, Lf.y0, Lf.z+sg*1.9, Lf.x, top, Lf.z+sg*1.9, 0.05, ROPEC[1], 'rope');             /* guide ropes */
+    ROD(Lf.x, Lf.y0, Lf.z+sg*1.9, Lf.x, top, Lf.z+sg*1.9, 0.05, ROPEC[1], 'rope');             /* guide ropes */
+    /* Dedicated 2-rail Counterweight Guide Track attached to the +z guide-mast face */
+    BOX(Lf.x+sg*0.52, Lf.y0, cwZ, 0.18, top+0.3-Lf.y0, 0.18, 0, TIMBERC[1], 'timber');
   });
-  BEAM(Lf.x, top+0.2, Lf.z-3.2, Lf.x, top+0.2, Lf.z+3.2, 0.5, 0.5, TIMBERC[1], 'timber');
+  for(var by=Lf.y0+6; by<top-1; by+=12){
+    [-1,1].forEach(function(sg){ BEAM(Lf.x+sg*0.52, by, Lf.z+2.9, Lf.x+sg*0.52, by, cwZ+0.08, 0.16, 0.16, TIMBERC[2], 'timber'); });
+    BEAM(Lf.x-0.65, by, cwZ+0.12, Lf.x+0.65, by, cwZ+0.12, 0.14, 0.14, TIMBERC[2], 'timber');
+  }
+  BEAM(Lf.x, top+0.2, Lf.z-3.2, Lf.x, top+0.2, cwZ+0.45, 0.5, 0.5, TIMBERC[1], 'timber');
+  PYR(Lf.x, top+1.35, Lf.z+0.35, 6.8, 1.15, 8.2, 0, SHINGLEC[0], 'shingle');
   CYL(Lf.x, top-0.8, Lf.z, 0.7, 0.5, 0, TIMBERC[3], 'timber');
+  CYL(Lf.x, top-0.8, cwZ, 0.55, 0.36, 0, TIMBERC[3], 'timber');
+  ROD(Lf.x, top+0.55, Lf.z, Lf.x, top+0.55, cwZ, 0.06, ROPEC[0], 'rope');
   var C=Lf.capstan; CYL(C.x, C.y, C.z, 1.1, 2.2, 0, TIMBERC[0], 'timber');
   BEAM(C.x, C.y+1.6, C.z-5, C.x, C.y+1.6, C.z+5, 0.3, 0.3, TIMBERC[2], 'timber');
   ROD(C.x, C.y+2.0, C.z, Lf.x+ox*0.5, top-0.5, Lf.z, 0.06, ROPEC[0], 'rope');
   BOX(Lf.x, Lf.y0-0.25, Lf.z, 5, 0.3, 5, 0, PLANKC[1], 'plank');
-  REGISTER({ name:Lf.tower.name, kind:'lift', label:'Beast-drawn lift', x:Lf.x, z:Lf.z, y:Lf.y0, h:top-Lf.y0, r:3.4 });
+  REGISTER({ name:Lf.tower.name, kind:'lift', label:'Beast-drawn lift', x:Lf.x, z:Lf.z, y:Lf.y0, h:top-Lf.y0, r:3.8 });
   REGISTER({ name:Lf.tower.name, kind:'capstan', label:'Lift capstan', x:C.x, z:C.z, y:C.y, h:4, r:6 });
 }
 

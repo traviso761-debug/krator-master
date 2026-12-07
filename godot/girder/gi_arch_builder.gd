@@ -1124,7 +1124,7 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		var head_center_z: float = 0.5 * (cw_lat + 0.45 - (half_cage + 0.45))
 		MRTerrain._add_oriented_box_mesh(timber_st, Vector3(lx, y_sheave, lz) + tan_d * head_center_z, tan_d, out_d, head_span_z, 0.48, 5.8)
 		for sh_s: float in [-1.0, 1.0]:
-			var sh_slp := (Vector3.UP * 0.52 + out_d * sh_s * 2.9).normalized()
+			var sh_slp := (-Vector3.UP * 0.68 + out_d * sh_s * 2.9).normalized()
 			MRTerrain._add_oriented_box_mesh(shingle_st, Vector3(lx, y_sheave + 0.85, lz) + tan_d * head_center_z + out_d * (sh_s * 1.48), sh_slp, tan_d, 3.15, 0.14, head_span_z + 0.5)
 		# Overhead horizontal tie cable bridging the cage sheaves (`-0.82`, `+0.82`) over to the counterweight sheave (`cw_lat`)
 		var top_tie_len: float = cw_lat - (-0.82)
@@ -1187,12 +1187,13 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		cage_mi.material_override = mat_lib.get_mat("plank_warm")
 		cage.add_child(cage_mi)
 
-		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `4.85 × 4.85 m`, `y = 3.28..3.82 m`)
+		# Pitched Shingled Overhead Cage Roof Canopy (`CageRoofCanopy`, `4.88 × 4.88 m`, central ridge `y = 4.00 m` sloping down to eaves `y = 3.22 m`)
 		var croof_st := SurfaceTool.new()
 		croof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for rf_s: float in [-1.0, 1.0]:
-			var r_slp := Vector3(0.0, 0.54, rf_s * 2.42).normalized()
-			MRTerrain._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.55, rf_s * 1.22), r_slp, Vector3.RIGHT, 2.52, 0.12, 4.82)
+			var r_slp := Vector3(0.0, -0.76, rf_s * 2.42).normalized()
+			MRTerrain._add_oriented_box_mesh(croof_st, Vector3(0.0, 3.60, rf_s * 1.22), r_slp, Vector3.RIGHT, 2.58, 0.13, 4.88)
+		MRTerrain._add_oriented_box_mesh(croof_st, Vector3(0.0, 4.00, 0.0), Vector3.RIGHT, Vector3.BACK, 4.92, 0.16, 0.24)
 		# Gable barge-boards closing East/West roof ends
 		for gx_g: float in [-2.32, 2.32]:
 			MRTerrain._add_oriented_box_mesh(croof_st, Vector3(gx_g, 3.46, 0.0), Vector3.BACK, Vector3.RIGHT, 3.1, 0.34, 0.10)
@@ -1214,21 +1215,23 @@ func _build_sky_roost_decks_bridges_and_lifts(
 		cargo_slot.position = Vector3(-1.0, 0.02, 0.0)
 		cage.add_child(cargo_slot)
 
-		# Counterweight Block w/ Iron Guide Shoes & Hoist Eye riding inside the 2-rail Counterweight Guide Track!
+		# Counterweight Block w/ Top & Bottom Iron Guide Shoes clasping the `±out_d * 0.64` Counterweight Guide Rails!
 		var cw_root := Node3D.new()
 		cw_root.name = "GirderLiftCounterweight_%d" % lid
 		lifts_grp.add_child(cw_root)
+		var cw_ry: float = atan2(tan_d.x, tan_d.z)
 		var cw_mi := MeshInstance3D.new()
-		cw_mi.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.12, 2.2, 0.92), 0.065)
+		cw_mi.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.10, 2.2, 0.44), 0.055)
 		cw_mi.material_override = mat_lib.get_mat("concrete_plinth")
-		cw_mi.rotation.y = atan2(out_d.x, out_d.z)
+		cw_mi.rotation.y = cw_ry
 		cw_root.add_child(cw_mi)
-		var cw_shoe := MeshInstance3D.new()
-		cw_shoe.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.42, 0.28, 1.04), 0.03)
-		cw_shoe.material_override = mat_lib.get_mat("rust_dark")
-		cw_shoe.position = Vector3(0.0, 0.96, 0.0)
-		cw_shoe.rotation.y = atan2(out_d.x, out_d.z)
-		cw_root.add_child(cw_shoe)
+		for sh_y: float in [-0.94, 0.94]:
+			var cw_shoe := MeshInstance3D.new()
+			cw_shoe.mesh = MRMaterials.make_chamfered_box_mesh(Vector3(1.56, 0.26, 0.56), 0.03)
+			cw_shoe.material_override = mat_lib.get_mat("rust_dark")
+			cw_shoe.position = Vector3(0.0, sh_y, 0.0)
+			cw_shoe.rotation.y = cw_ry
+			cw_root.add_child(cw_shoe)
 
 		# Live Dynamic Hoist Cables (`2` to Cage Roof Crosshead + `1` to Counterweight Top Eye)
 		var cable_unit := CylinderMesh.new()
