@@ -424,7 +424,7 @@ def build_one(target, do_checks, assert_origin):
         clash = set(src) & set(kf)
         if clash:
             sys.exit('kit %s shadows a fragment of settlements/iziz: %s' % (KIT['dir'], ', '.join(sorted(clash))))
-        for rel in KIT.get('external', []):   # fragments read in place from elsewhere in the repo (no copy)
+        for rel in KIT.get('external', []) + KIT.get('targetExternal', {}).get(target, []):   # fragments read in place from elsewhere in the repo (no copy); targetExternal: one target's own
             f = os.path.basename(rel)
             if f in src or f in kf:
                 sys.exit('kit %s: external fragment %s clashes with a fragment already in the order' % (KIT['dir'], f))

@@ -97,9 +97,9 @@
   /* a room's length along its range: its programme's floor, and an eighth and a door's width more for its walls and its way in */
   const len=r=>r2(Math.max(3,r.area/D*1.12+.6)),G={f0:[],f1:[],s0:[],s1:[],shed:[],apart:[]};
   for(const r of P.rooms){if(!(r.area>0))continue;const e={r,len:len(r)};
-   if(r.apart)G.apart.push(e);else if(FRONT0[r.id])G.f0.push(e);
-   else if(UPPER[r.id])(two?G.f1:(r.id==='hall'||r.id==='wardens'?G.f0:G.s0)).push(e);
-   else if(SHED[r.id])G.shed.push(e);else G.s0.push(e);}
+   if(r.apart)G.apart.push(e);else if(FRONT0[r.id]||r.place==='front')G.f0.push(e);
+   else if(UPPER[r.id]||r.place==='upper')(two?G.f1:(r.id==='hall'||r.id==='wardens'?G.f0:G.s0)).push(e);
+   else if(SHED[r.id]||r.place==='shed')G.shed.push(e);else G.s0.push(e);}   /* r.place: a programme outside the halls' own ids says where a room goes */
   const sum=L=>L.reduce((a,e)=>a+e.len,0),desc=L=>L.slice().sort((a,b)=>b.len-a.len||(a.r.id<b.r.id?-1:1));
   /* the front range: on the ground the gate through its middle (a court) or beside it (a hall and yard) */
   const binsF=[[],[]];if(court)for(const e of desc(G.f0))(sum(binsF[0])<=sum(binsF[1])?binsF[0]:binsF[1]).push(e);else binsF[0]=G.f0.slice();

@@ -133,3 +133,31 @@ the 800 are 664 of the Order and 136 lay, living there; Keepwell stands inside T
 the east; a roll of about 260 operatives (150 at home) and 90 candidates; Talei outside and in the lay ward, the Order's forms at
 the thresholds and halls, Oidong for the Command on the hill; built by Talei masons for the Order; known in the city as the
 Order's house of letters with a strict gate, the command role unspoken.
+
+## 8. As built (2026-12-07): K0-K3
+
+On the Talia kit's page as a target of its own (`kits/talia`, `build.py --target keepwell` -> `dist/keepwell.html`), not yet in a
+`settlements/keepwell` of its own: Talia has no city page to place it in, and the kit's page already carries the Talei and Vernacular
+pieces. The plan is `kits/talia/targets/keepwell/87kw-kw-plan.js` (`KEEPWELL`), the drawing `87kx-kw-draw.js`.
+
+- **K0, the plan**: the 800 by role (section 2) and where each sleeps; six parts: the Order's core (a chapter of the common form from
+  `core/hall`: 320 monks and novices, the Assembly Drum seating 700, the scriptorium, the library and the secondary archive), the
+  School of Operatives (the Hall of Forms, two lecture halls, the candidates' dormitories and the operatives' ranges round the drill
+  court), the lay ward (the lay quarters, the ward refectory, kitchens, the infirmary, the bath house, four workshops, the mule
+  stable, the expedition store, the granary round the mule yard), the Gate Court (the gatehouse, the wardens, the hospice of sixty,
+  the public reading room, the tea room), the Command (the map hall, the dispatch, the relic store, the cipher watch room and the
+  cipher brothers', masters' and elders' cells, the council hall and the Prior's rooms in the Red House), the precinct wall. Every
+  part set out by `core/hall` keeps the plan's rules, holds what it counts and is lit; the house's own rules (every resident a bed,
+  nothing overlapping, all inside the wall) hold: `node kits/talia/tests/test-keepwell.js`.
+- **K1-K3, the three registers**: Talei (white lime, orange reveals and string courses, terracotta hip roofs, the precinct wall's
+  orange-capped merlons, corner drum towers, the street gate's two drum towers, parabolic arch and gilt sunburst), the Order (the
+  core's gate, pool, galleries, blue band and the Assembly Drum under its terracotta cone and lantern), Oidong (the Command on an
+  8 m granite terrace behind the core: battered white storeys, black trapezoid windows under corbelled lintels, the maroon twig band
+  with gold roundels, the Red House under a gilt roof and a chorten finial; the switchboard's tower beside it, the core's whisper
+  cell sealed at its foot, the Order's bell and the aerial's finial over it). The page shows the house whole and its two storeys
+  opened.
+
+Not done: K4 (the furniture: the Order's pieces are the Yuni engine's, not the catalog's, so the rooms hold stand-ins; the cisterns
+and gardens are in the plan's text only), K5 (the 800 on `core/simulation`), K6 (Talia's city and Godot). The galleries' arches
+are straight-headed; the Talei domes over the hospice and the refectory are not drawn (hip roofs stand in); the Command's walls
+step in by storey rather than batter.

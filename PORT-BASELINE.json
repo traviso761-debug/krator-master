@@ -1665,8 +1665,8 @@
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
   "kits/highlands/dist/highlands-halls.html": {
-   "bytes": 2454709,
-   "sha256": "d259dd4600e0da62cb9b03535ef4d4bbfdeb7f3b78ac1e9e479f503c01d15452"
+   "bytes": 2454844,
+   "sha256": "53ea06121c5006598389667187c2ce4c8736b8a5b3456fa9ab7b57cd4917b7f0"
   },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2333738,
@@ -1701,8 +1701,8 @@
    "sha256": "f8915400c35a6601f3a5a4de034bb5dc7f1016adb9a5f285ee82855706ff6b90"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
-   "bytes": 1361998,
-   "sha256": "bed2ff7683b3d5d609bf0bc63f18247d9634ad84be3fa3db10f2daded816e592"
+   "bytes": 1362133,
+   "sha256": "d9c1dd9a011d6313fe3b32323c60293301b27105d3f0bf90ddde8d6e97c1b551"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-modular.html": {
    "bytes": 1866864,
@@ -1960,6 +1960,10 @@
    "bytes": 1407918,
    "sha256": "6bf3549b5b285ac5c4fabdd9eb86e586ee958bbaafe9988887dbc79322d38d40"
   },
+  "kits/talia/dist/keepwell.html": {
+   "bytes": 2063025,
+   "sha256": "9620324694aeb591c94c95735e020b8a46bc367040dacb77f628e0ff1ca57523"
+  },
   "kits/talia/dist/talia.html": {
    "bytes": 2914524,
    "sha256": "70c94894afa70238a8010a4962368177797f49bb9949a67495dfed5b10680d39"
@@ -1997,8 +2001,8 @@
    "sha256": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
-   "bytes": 5020349,
-   "sha256": "caab33f01a994fb7a897acf877444f416dff4451c8d5ce057059d9d6a9f4b984"
+   "bytes": 5020484,
+   "sha256": "b470e5d2a2845c69b12d3adb041435398aeb4fd2d9f318d5edbbe83048dd325e"
   },
   "kits/xanadu/dist/xanadu-temples.html": {
    "bytes": 5771545,

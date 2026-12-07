@@ -316,7 +316,7 @@
     "core/door/30-core-door-leaf.js": "4d232b38441aa15f649bb9589721b71b8f30d9e05748dc190a30a6796836a94e",
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/hall/10-core-hall.js": "5f0576f8cfe723be83b8fc8d6d3e070e58e15f8b1dcf6b746f45ff3a2d8d72bb",
-    "core/hall/20-core-hall-plan.js": "efd20a054d631f8c7df4ba82424b9314ae33018f3cbabab972cd4715cb124688",
+    "core/hall/20-core-hall-plan.js": "7673819fcda76b2d1e99149b4bec7ab84caa08fce857f607cccd379f3ab8d7d8",
     "core/hall/30-core-hall-layout.js": "da75e94e4624f61e3ba26e9225ac22834178cbf1b6ba4e1457e1913c3bd12297",
     "core/hall/40-core-hall-spec.js": "beda71e29df066aa9c88f6312e94d61a87be08688d95a870669f56648ccca1d7",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
@@ -730,16 +730,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest-halls.json": "ab75cde4436f167ea95252e874d81896d99b943955936a6a8d1c5d90481f74cb",
+    "kits/xanadu/build-manifest-halls.json": "c1a15ae2ad265923e57968ec28219dfa064382f226c00651f27b5037d26d6fda",
     "kits/xanadu/build-manifest.json": "1aecfecce58cccfccade2575194e213efe0efb14887f742ec530ecce823e3e0d",
-    "kits/xanadu/dist/xanadu-halls.html": "caab33f01a994fb7a897acf877444f416dff4451c8d5ce057059d9d6a9f4b984",
+    "kits/xanadu/dist/xanadu-halls.html": "b470e5d2a2845c69b12d3adb041435398aeb4fd2d9f318d5edbbe83048dd325e",
     "kits/xanadu/dist/xanadu-halls.tex.xanadu-2.js": "63765d9574cfe9058e1cc35f16c3897509e9c2d0ded08c6160f408ed3be2ba7e",
     "kits/xanadu/dist/xanadu-halls.tex.xanadu.js": "bcdaecff98c31f251a33f1fd9cb0aa7056cb65317ee2ced9467a61267dce2faf"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest-halls.json": "ab75cde4436f167ea95252e874d81896d99b943955936a6a8d1c5d90481f74cb",
+    "kits/xanadu/build-manifest-halls.json": "c1a15ae2ad265923e57968ec28219dfa064382f226c00651f27b5037d26d6fda",
     "kits/xanadu/build-manifest.json": "1aecfecce58cccfccade2575194e213efe0efb14887f742ec530ecce823e3e0d",
-    "kits/xanadu/dist/xanadu-halls.html": "caab33f01a994fb7a897acf877444f416dff4451c8d5ce057059d9d6a9f4b984",
+    "kits/xanadu/dist/xanadu-halls.html": "b470e5d2a2845c69b12d3adb041435398aeb4fd2d9f318d5edbbe83048dd325e",
     "kits/xanadu/dist/xanadu-halls.tex.xanadu-2.js": "63765d9574cfe9058e1cc35f16c3897509e9c2d0ded08c6160f408ed3be2ba7e",
     "kits/xanadu/dist/xanadu-halls.tex.xanadu.js": "bcdaecff98c31f251a33f1fd9cb0aa7056cb65317ee2ced9467a61267dce2faf"
    }

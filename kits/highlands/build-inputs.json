@@ -320,7 +320,7 @@
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/hall/10-core-hall.js": "5f0576f8cfe723be83b8fc8d6d3e070e58e15f8b1dcf6b746f45ff3a2d8d72bb",
-    "core/hall/20-core-hall-plan.js": "efd20a054d631f8c7df4ba82424b9314ae33018f3cbabab972cd4715cb124688",
+    "core/hall/20-core-hall-plan.js": "7673819fcda76b2d1e99149b4bec7ab84caa08fce857f607cccd379f3ab8d7d8",
     "core/hall/30-core-hall-layout.js": "da75e94e4624f61e3ba26e9225ac22834178cbf1b6ba4e1457e1913c3bd12297",
     "core/hall/40-core-hall-spec.js": "beda71e29df066aa9c88f6312e94d61a87be08688d95a870669f56648ccca1d7",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
@@ -598,16 +598,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest-halls.json": "2c973e8225a0321ad82d36a2a35cf1a7d659857d8be9de523912c1294e1f1909",
+    "kits/highlands/build-manifest-halls.json": "e3037460143ddf3c3242621913930d0b379893eba5b60afdb03bb6638658eb76",
     "kits/highlands/build-manifest.json": "64b34d4a6aea51e6cb0bc89d15c7120275c99d824e436525a0b1e12b8161f858",
-    "kits/highlands/dist/highlands-halls.html": "d259dd4600e0da62cb9b03535ef4d4bbfdeb7f3b78ac1e9e479f503c01d15452",
+    "kits/highlands/dist/highlands-halls.html": "53ea06121c5006598389667187c2ce4c8736b8a5b3456fa9ab7b57cd4917b7f0",
     "kits/highlands/dist/highlands-halls.tex.highlands-2.js": "671e801d6ed1ef491a8c61b1fb7c1ad475569d4004a66c8fce64f4bdafacddf5",
     "kits/highlands/dist/highlands-halls.tex.highlands.js": "98086d34ba45df6e0a87a3aad507af409af06e4ce603ca317eb93db3d9c19b55"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest-halls.json": "2c973e8225a0321ad82d36a2a35cf1a7d659857d8be9de523912c1294e1f1909",
+    "kits/highlands/build-manifest-halls.json": "e3037460143ddf3c3242621913930d0b379893eba5b60afdb03bb6638658eb76",
     "kits/highlands/build-manifest.json": "64b34d4a6aea51e6cb0bc89d15c7120275c99d824e436525a0b1e12b8161f858",
-    "kits/highlands/dist/highlands-halls.html": "d259dd4600e0da62cb9b03535ef4d4bbfdeb7f3b78ac1e9e479f503c01d15452",
+    "kits/highlands/dist/highlands-halls.html": "53ea06121c5006598389667187c2ce4c8736b8a5b3456fa9ab7b57cd4917b7f0",
     "kits/highlands/dist/highlands-halls.tex.highlands-2.js": "671e801d6ed1ef491a8c61b1fb7c1ad475569d4004a66c8fce64f4bdafacddf5",
     "kits/highlands/dist/highlands-halls.tex.highlands.js": "98086d34ba45df6e0a87a3aad507af409af06e4ce603ca317eb93db3d9c19b55"
    }
