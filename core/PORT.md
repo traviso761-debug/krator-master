@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 4196 (57%) | 588 (8%) | 128 (2%) | 1416 (19%) | 1069 (14%) |
+| KB | 4222 (57%) | 588 (8%) | 128 (2%) | 1416 (19%) | 1069 (14%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -220,9 +220,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `furnish/scale/54-core-furnish-scale.js` | 5.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `hall/10-core-hall.js` | 31.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL: guild halls and mercenary halls as programmes (rooms and yards by trade and rank or tradition, the ten bourses), the rules; no three.js, no DOM |
 | `hall/20-core-hall-plan.js` | 26.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | KHALL.setOut: a programme set out as ranges round a yard or into an Ancient shell (SHELLS: the Watch's police station, the Reliquary's laboratory), PLAN_RULES; no three.js, no DOM |
-| `hall/30-core-hall-layout.js` | 10.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.layout, lights: every counted thing set down in its room, a lamp in every room, their rules; no three.js, no DOM |
-| `hall/40-core-hall-spec.js` | 6.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.spec: a kit's halls as a spec on core/modhouse (emblems, catalog pieces, reuse); no three.js, no DOM |
+| `hall/30-core-hall-layout.js` | 10.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.layout, lights: every counted thing set down in its room, a lamp in every room, their rules; no three.js, no DOM |
+| `hall/40-core-hall-spec.js` | 7.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.spec: a kit's halls as a spec on core/modhouse (emblems, catalog pieces, reuse); no three.js, no DOM |
 | `hall/50-core-hall-town.js` | 7.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the groundwork for H4: a town's halls from its census, halls as a city's kit pieces, a band lodging at its hall, a board of notices; nothing runs in a page yet |
+| `hall/60-core-hall-chapter.js` | 16.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.chapter, CHAPTERS: the Order of Historians' chapterhouses as programmes (the nineteen nodes of the network scope); no three.js, no DOM |
+| `hall/70-core-hall-chapter-plan.js` | 8.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KHALL.setOut frame chapter: the Order's common form set out (forecourt, gate, round court, drum, tower over the whisper cell, the ward); no three.js, no DOM |
 | `hall/index.js` | 0.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the node loader (core/rand, core/modhouse, 10-50) |
 | `hall/tools/hall.js` | 2.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node: print a programme |
 | `hamlet/10-hamlet-wood.js` | 4.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |

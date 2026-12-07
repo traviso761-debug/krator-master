@@ -33,6 +33,7 @@
   mounts:s=>B('stall',R(2.4*Math.max(1,s)),3.2,1.4,1,{gap:0,aisle:1.6}),mules:()=>B('stall',1.6,2.2,1.2,1,{gap:0,aisle:1.2}),flyers:()=>B('perch',3.4,3.4,3,1,{gap:.6}),
   guns:()=>B('gun',1.6,3.4,1.2,1,{gap:1,aisle:1.2}),wains:()=>B('wain',2.6,6,2.4,1,{gap:.8,aisle:1}),walkers:()=>B('walker',5,6,5.2,1),hulls:()=>B('hull',3.4,12,2,1,{gap:1}),
   booths:()=>B('booth',2.6,2.6,2.2,1,{gap:.4,aisle:1.4}),cells:()=>B('cell',1.8,2.6,2.4,1,{gap:0,aisle:1}),tents:()=>B('tent',3.2,3.2,2.4,1,{gap:.6}),
+  cots:()=>B('bed',.9,2,.5,1,{gap:.6,aisle:1.1}),volumes:()=>B('shelf',1.2,.45,2.2,250,{aisle:.9,gap:.05}),consoles:()=>B('feature',1.6,.8,1.8,1),   /* the Order's chapters (60) */
   kg:()=>B('shelf',1.2,.45,1.8,400,{aisle:.8,gap:.05}),drawers:()=>B('shelf',1.2,.45,2,60,{aisle:.8,gap:.05}),lamps:()=>B('shelf',1.2,.45,1.8,60,{aisle:.8,gap:.05}),
   marks:()=>B('shelf',1.2,.45,2,200,{gap:.05}),charts:()=>B('shelf',1.2,.45,1.2,120,{gap:.05}),trophies:()=>B('shelf',1.2,.45,1.6,6,{gap:.05}),shelves:()=>B('shelf',1.2,.45,1.8,1,{gap:.05}),
   kits:()=>B('shelf',1.2,.45,1.6,4,{gap:.05}),baulks:()=>B('stack',1.2,4,1.2,24,{gap:.4}),pays:()=>P('paychest',1.5,.6,2400),
