@@ -59,14 +59,14 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/post-apoc/apoc_bundle.py": "c0fba07034e26d700d92165fb498f5433fe686d8fd7767ef452e5697d457d35d",
@@ -267,15 +267,15 @@
    "listed_by": "code",
    "outputs": {
     "settlements/screamers/build-manifest-furniture.json": "edeaf0e4da6e2b0af0a20f6dd6e57cd726ccf43d23c02ab5e76dcf65dab1b56a",
-    "settlements/screamers/build-manifest-screamers.json": "bd94121c93e7fc6225ddc4f17bc2589766779bb79a7142a65708699e89304852",
+    "settlements/screamers/build-manifest-screamers.json": "f0b5fd0e60ca87536d456194d904500384560305eae41667d6906e0c6d587b38",
     "settlements/screamers/dist/furniture.html": "7001b9a0aff8aaa6a1d2652793a950e9b614c9606c874098334e906af0d6742f",
-    "settlements/screamers/dist/screamers.html": "0340014b487578b224d592cd81ecb71a1f32d013517ea63f4d6a693c3988a4f5"
+    "settlements/screamers/dist/screamers.html": "f92c41d04d95f46d2e97c2f4bf08bdc30d92b0c5cf5b2fe269d78383bb41542f"
    },
    "outputs_raw": {
     "settlements/screamers/build-manifest-furniture.json": "e5b1976cc68caf8c3e4f6e343657a5754e16bd0883972ac6a25b399acbef7710",
-    "settlements/screamers/build-manifest-screamers.json": "62a0b561953e8e98648acb3ef1587d3c0f01e9542f40736cc52132066659e212",
+    "settlements/screamers/build-manifest-screamers.json": "ae84ed44cfe7caeccee0d28340e56b914282349625a8e80eeb21774c26fc5bf6",
     "settlements/screamers/dist/furniture.html": "7001b9a0aff8aaa6a1d2652793a950e9b614c9606c874098334e906af0d6742f",
-    "settlements/screamers/dist/screamers.html": "0340014b487578b224d592cd81ecb71a1f32d013517ea63f4d6a693c3988a4f5"
+    "settlements/screamers/dist/screamers.html": "f92c41d04d95f46d2e97c2f4bf08bdc30d92b0c5cf5b2fe269d78383bb41542f"
    }
   }
  }

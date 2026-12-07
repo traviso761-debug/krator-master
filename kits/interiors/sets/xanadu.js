@@ -230,7 +230,7 @@
     require: [], optional: [{ types: ['seating', 'bench'], max: 6 }, { types: ['planter'], max: 4 }, { types: ['lamp'], anchor: 'floor', max: 4 }, { types: ['brazier'], max: 2 }],
     extra: 4
   }, ['xc_bath', 'xc_court'], 1);
-  xaKind('xc_dome_stair', { require: [], optional: [], extra: 0 }, [], 1);   /* the gallery stairs and the rotunda: the flights fill them; nothing is placed */
+  xaKind('xc_dome_pass', { require: [], optional: [], extra: 0 }, [], 1);   /* the gallery stairs and the rotunda (the flights fill them) and the vestibule's two alcoves (passages from the music room and the kitchen to the North Door, closed off by the barrel: the builder draws no floor there): nothing is placed */
   add({ key: 'xa_pleasure_dome', name: 'Garden Pleasure Dome', wealth: 0.9, types: ['civic'], lot: [106, 112],
     rooms: [
       /* ---- ground (E3) */
@@ -248,18 +248,18 @@
          each reached only by the music room's or the kitchen's door (a dead end: the review, C2) */
       { id: 'vest', kind: 'xc_lobby', poly: [[-2, -57 + PD.I], [2, -57 + PD.I], [2, -45.3], [5.5, -40 - PD.I], [-5.5, -40 - PD.I], [-2, -45.3]], y: 0.3, h: 14.5, level: 0,
         doors: [PD.dr(0, -57 + PD.I, 3.4), PD.dr(0, -40 - PD.I, 4, 'hall')] },
-      { id: 'alcoveW', kind: 'xc_lobby', poly: [[-7 + PD.I, -57 + PD.I], [-2.4, -57 + PD.I], [-2.4, -45.3], [-6, -40 - PD.I], [-7 + PD.I, -40 - PD.I]], y: 0.3, h: 14.5, level: 0,
+      { id: 'alcoveW', kind: 'xc_dome_pass', poly: [[-7 + PD.I, -57 + PD.I], [-2.4, -57 + PD.I], [-2.4, -45.3], [-6, -40 - PD.I], [-7 + PD.I, -40 - PD.I]], y: 0.3, h: 14.5, level: 0,
         doors: [PD.dr(-7 + PD.I, -50, 1.3, 'music')] },
-      { id: 'alcoveE', kind: 'xc_lobby', poly: [[2.4, -57 + PD.I], [7 - PD.I, -57 + PD.I], [7 - PD.I, -40 - PD.I], [6, -40 - PD.I], [2.4, -45.3]], y: 0.3, h: 14.5, level: 0,
+      { id: 'alcoveE', kind: 'xc_dome_pass', poly: [[2.4, -57 + PD.I], [7 - PD.I, -57 + PD.I], [7 - PD.I, -40 - PD.I], [6, -40 - PD.I], [2.4, -45.3]], y: 0.3, h: 14.5, level: 0,
         doors: [PD.dr(7 - PD.I, -50, 1.3, 'kitchen')] },
       { id: 'music', kind: 'xc_music', poly: PD.L(-20 + PD.I, -7 - PD.I, -53 + PD.I, -46 - PD.I, -14 + PD.I, -7 - PD.I, -46 - PD.I, -40 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.5 Hall of the Musicians
         doors: [PD.dr(-7 - PD.I, -50, 1.3, 'alcoveW'), PD.dr(-15, -53 + PD.I, 1.1, 'treasury'), PD.dr(-10.5, -40 - PD.I, 1.8, 'hall'), PD.dr(-14 + PD.I, -40.75, 1.0, 'stairW')] },
       { id: 'kitchen', kind: 'kitchen', poly: PD.L(7 + PD.I, 20 - PD.I, -53 + PD.I, -46 - PD.I, 7 + PD.I, 14 - PD.I, -46 - PD.I, -40 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.6 Harem Kitchens and Confectionery
         doors: [PD.dr(20 - PD.I, -50, 1.3), PD.dr(7 + PD.I, -50, 1.3, 'alcoveE'), PD.dr(10.5, -40 - PD.I, 1.5, 'hall'), PD.dr(14 - PD.I, -40.75, 1.0, 'stairK')] },
-      { id: 'stairW', kind: 'xc_dome_stair', poly: PD.B(-20 + PD.I, -14 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.19 Gallery Stair (west), both storeys
+      { id: 'stairW', kind: 'xc_dome_pass', poly: PD.B(-20 + PD.I, -14 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.19 Gallery Stair (west), both storeys
         doors: [PD.dr(-14 - PD.I, -40.75, 1.0, 'music')],   /* its upper doors (the gallery, the box) are the upper rooms' records: a door has no height */
         },
-      { id: 'stairK', kind: 'xc_dome_stair', poly: PD.B(14 + PD.I, 20 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.18 Gallery Stair (east), both storeys
+      { id: 'stairK', kind: 'xc_dome_pass', poly: PD.B(14 + PD.I, 20 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.18 Gallery Stair (east), both storeys
         doors: [PD.dr(14 + PD.I, -40.75, 1.0, 'kitchen')],
         },
       { id: 'treasury', kind: 'xc_treasury', poly: PD.B(-20 + PD.I, -10 - PD.I, -57 + PD.I, -53 - PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(-15, -53 - PD.I, 1.1, 'music')] },   // E3.20 Harem Treasury and Wardrobe
@@ -267,7 +267,7 @@
       { id: 'valide', kind: 'xc_harem', poly: PD.B(-28 + PD.I, -20 - PD.I, -28 + PD.I, -PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(-20 - PD.I, -14, 2.4, 'arcade'), PD.dr(-28 + PD.I, -14, 2.4)] },   // E3.10 Valide's Apartments
       { id: 'consorts', kind: 'xc_harem', poly: [[-51 + PD.I, PD.I], [-20 - PD.I, PD.I], [-20 - PD.I, 25 - PD.I], [-37 + PD.I, 25 - PD.I], [-37 + PD.I, 18 - PD.I], [-51 + PD.I, 18 - PD.I]], y: 0.3, h: 7.5, level: 0,   // E3.8 Consorts' Apartments
         doors: [PD.dr(-20 - PD.I, 10, 1.7), PD.dr(-38, PD.I, 1.5), PD.dr(-44, 18 - PD.I, 2.4, 'stairR')] },
-      { id: 'stairR', kind: 'xc_dome_stair', poly: PD.B(-51 + PD.I, -37 - PD.I, 18 + PD.I, 32 - PD.I), y: 0.3, h: 14.5, level: 0,   // the Stair Rotunda: the grand spiral stair, both storeys
+      { id: 'stairR', kind: 'xc_dome_pass', poly: PD.B(-51 + PD.I, -37 - PD.I, 18 + PD.I, 32 - PD.I), y: 0.3, h: 14.5, level: 0,   // the Stair Rotunda: the grand spiral stair, both storeys
         doors: [PD.dr(-44, 18 + PD.I, 2.4, 'consorts'), PD.dr(-44, 32 - PD.I, 2.4, 'hospital')],
         },
       { id: 'hospital', kind: 'dormitory', poly: [[-37 + PD.I, 25 + PD.I], [-20 - PD.I, 25 + PD.I], [-20 - PD.I, 50 - PD.I], [-51 + PD.I, 50 - PD.I], [-51 + PD.I, 32 + PD.I], [-37 + PD.I, 32 + PD.I]], y: 0.3, h: 7.5, level: 0,   // E3.7 Hospital of the Harem

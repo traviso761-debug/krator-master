@@ -187,14 +187,14 @@
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
@@ -304,7 +304,7 @@
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
-    "settlements/xanadu/src/30-kit.js": "611d8c0f16f092635e7a076be722d81af25df2e4e456c0aaedb2bea324b06b04",
+    "settlements/xanadu/src/30-kit.js": "8d371574786b61fc2fa21f98e9ad9070813860c702ee5977b6c22ae67e9880e6",
     "settlements/xanadu/src/32-surfaces.js": "4829f13774011d0f7ba05ae700bb1a382bcad3f9279d3b3a1fb72c117abcb74e",
     "settlements/xanadu/src/34-kitdefs.js": "b7677c93a688c0605da99252e20602ecb95f85b496cc78c3ba5e31d326f0863f",
     "settlements/xanadu/src/36-decor.js": "894a933d162070903c8ffd456fa5f69192de30a8ee6e167354b7e01f5ef2de02",
@@ -327,7 +327,7 @@
     "settlements/xanadu/src/86-bio-65-biome-xanadu-dress.js": "9d26b71661f92c2186232382c4d5656175ce167f36372a8822a86e1976abf74e",
     "settlements/xanadu/src/86-bio-70-biome-xanadu.js": "bb76d4a2c3db780a34cf084129f0da64fed5850f76147a3bf8c331ce641e8bfa",
     "settlements/xanadu/src/88y-xanadu-matlib.js": "def46ea3e96373834fdf99663ae9a6b62a4420bfe2c82f96bae604468e80d859",
-    "settlements/xanadu/src/89y-xa-interiors.js": "9b2c42690cee2552a0645328401430f1c239ba71ea8d85dcc80a768291bf0c91",
+    "settlements/xanadu/src/89y-xa-interiors.js": "c95b1541e2917a241d06fa3ecffd210651b4736b7f511fa20fa4771373b2533f",
     "settlements/xanadu/src/90-scene.js": "b3bd20be12761896116f8519140896ab7fcecba75cef52ec094b43efc5aa485d",
     "settlements/xanadu/src/90-xa-doors.js": "9d5812f86b8148047e01a1729253fcd05f84828d02d908d50c3a9008532bfc18",
     "settlements/xanadu/src/91-probe.js": "5f1b9c2fa2b6ccf64b386bce87cd521b977f402a38c9bd36b81e60506755781a",
@@ -442,6 +442,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -468,14 +469,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/qiblai/build-manifest-kit.json": "b490621b31538556279cbee3ab5c0541095939f72277b9fe4c145e77b98520b7",
-    "kits/qiblai/dist/qiblai.html": "9022e6c7157d50749080f6968e5c049981323301562704c0ce8538be193fd56a",
+    "kits/qiblai/build-manifest-kit.json": "814840a8f9378634cca8f4e2007842dde9a7be90544611b3f62bc7f3806b2e38",
+    "kits/qiblai/dist/qiblai.html": "13abf528db8ab627292ce20dc2913ae7b559bb4ca9f008d75919c5180a54a333",
     "kits/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
     "kits/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    },
    "outputs_raw": {
-    "kits/qiblai/build-manifest-kit.json": "b490621b31538556279cbee3ab5c0541095939f72277b9fe4c145e77b98520b7",
-    "kits/qiblai/dist/qiblai.html": "9022e6c7157d50749080f6968e5c049981323301562704c0ce8538be193fd56a",
+    "kits/qiblai/build-manifest-kit.json": "814840a8f9378634cca8f4e2007842dde9a7be90544611b3f62bc7f3806b2e38",
+    "kits/qiblai/dist/qiblai.html": "13abf528db8ab627292ce20dc2913ae7b559bb4ca9f008d75919c5180a54a333",
     "kits/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
     "kits/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    }

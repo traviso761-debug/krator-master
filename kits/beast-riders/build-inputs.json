@@ -79,6 +79,7 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
+    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -211,14 +212,14 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "settlements/girder/src/05-palette.js": "d22613e62761dd7234e355a6efd516e114a44c57dd8f31c94b10e0e7e1f8820c",
@@ -352,7 +353,8 @@
     "settlements/mavs-refuge/tex/wall.rough.webp": "7b7d15580f9a3172b41867c437c4414b07578e2c381a2a1b19c0c60f65d9d201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/beast-riders": "f78ab58712105979407856b2ef6f0da0fb1983992707f7d6f33bc3322fcfce42",
@@ -364,14 +366,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/beast-riders/build-manifest.json": "064b68e3251199c7ed181130a55ee06a269605bedc2b1e429939770af5a04067",
-    "kits/beast-riders/dist/beast-riders.html": "7fb0b245a123f19f17a9884cf7d6a5ba671c4f34979b26cd8d7efc5d4825652c",
+    "kits/beast-riders/build-manifest.json": "68903666217e5186060512a48d474b01578ae0edff8d76984422c573bf2c2a1a",
+    "kits/beast-riders/dist/beast-riders.html": "6add7294031643a309ffee22f8444cfa535bfcefe2b21d3b3fddbfdfd4eff3e6",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
     "kits/beast-riders/dist/beast-riders.tex.kftex.js": "07c6a2c8906310a22f9179b70313b8633a89f2ad285685a0e707ba14b2816f4a"
    },
    "outputs_raw": {
-    "kits/beast-riders/build-manifest.json": "064b68e3251199c7ed181130a55ee06a269605bedc2b1e429939770af5a04067",
-    "kits/beast-riders/dist/beast-riders.html": "7fb0b245a123f19f17a9884cf7d6a5ba671c4f34979b26cd8d7efc5d4825652c",
+    "kits/beast-riders/build-manifest.json": "68903666217e5186060512a48d474b01578ae0edff8d76984422c573bf2c2a1a",
+    "kits/beast-riders/dist/beast-riders.html": "6add7294031643a309ffee22f8444cfa535bfcefe2b21d3b3fddbfdfd4eff3e6",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
     "kits/beast-riders/dist/beast-riders.tex.kftex.js": "07c6a2c8906310a22f9179b70313b8633a89f2ad285685a0e707ba14b2816f4a"
    }

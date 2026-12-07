@@ -48,14 +48,14 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/post-apoc/src/00-head.html": "6a18fdf88270b1213f9b7387f839dbdf73486577d3d860f4872c706e1aa28a70",
@@ -132,7 +132,8 @@
     "kits/sw-arcology/src/89-rows.js": "64759d1aca221cd563932fc7e97e89ed7bdb960b366c09621102409923697958",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
@@ -150,12 +151,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/sw-arcology/build-manifest.json": "d8ae81d3b4e85ed346d11b10a426349b8f2ee4044785a50318d998f211118ff1",
-    "kits/sw-arcology/dist/sw-arcology.html": "75ec05a2fd49dd0725431c5e1b17de607849d1d8664a4ef45cd50554a3c936fe"
+    "kits/sw-arcology/build-manifest.json": "51664f4f2ad6289f0c80cc0f12212f2b6b0a19a5028846c1f76d71b576f18bff",
+    "kits/sw-arcology/dist/sw-arcology.html": "677bb95a2b5f44f416bf2affa321f3bed299f20b4be3db929be574ab6d4dcbae"
    },
    "outputs_raw": {
-    "kits/sw-arcology/build-manifest.json": "d8ae81d3b4e85ed346d11b10a426349b8f2ee4044785a50318d998f211118ff1",
-    "kits/sw-arcology/dist/sw-arcology.html": "75ec05a2fd49dd0725431c5e1b17de607849d1d8664a4ef45cd50554a3c936fe"
+    "kits/sw-arcology/build-manifest.json": "51664f4f2ad6289f0c80cc0f12212f2b6b0a19a5028846c1f76d71b576f18bff",
+    "kits/sw-arcology/dist/sw-arcology.html": "677bb95a2b5f44f416bf2affa321f3bed299f20b4be3db929be574ab6d4dcbae"
    }
   }
  }
