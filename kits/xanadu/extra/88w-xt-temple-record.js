@@ -10,7 +10,9 @@
      XTEMPLE.flankAt(T)      {x, z, on, roof}: where the pair of flankers stands (at +x and -x)
      XTEMPLE.program(T)      the rooms resolved: [{id, name, kind (a kits/interiors room kind), mass, level, rect, y, h, area, access}]
      XTEMPLE.shrine(T)       the sanctum's layers resolved: {focus, throne, back, offer, flank, cols, ceil, light, floor, pieces}
-     XTEMPLE.capacity(T), .seats(T)   the nave's seats: counted from its floor, its aisle and its columns
+     XTEMPLE.capacity(T), .seats(T)   the nave's seats: counted from its floor, its aisle and its columns (.seatSpots(T): where)
+     XTEMPLE.inner(T, mass)  a room's inner faces {x0, x1, z0, z1, y, h, t}; .naveCols(T) the nave's columns
+     XTEMPLE.hall(T)         the nave and the sanctum laid out: every piece of furniture and dress, placed (88wb)
      XTEMPLE.PARTS, .TIER, .CAP, .PLANS, .DOMES
    frame: {kind (the plan), plinth, storeys, masses [{id, cx, cz, w, d, y, h, levels}], rooms [{id, role, mass, level, rect, y, h,
    access}], front (z of the front face), entry and entryY (the face the front's part stands on, and its floor above the plinth),
@@ -85,10 +87,10 @@ const XTEMPLE=(function(){
   garden:{slot:'approach',wealth:ALL,tris:500,name:'garden in the forecourt'},
   banners:{slot:'approach',wealth:ALL,tris:200,name:'banner poles'},
   /* the sanctum's layers (section 5): furniture and dress, counted in the temple's triangles */
-  veneration:{slot:'focus',wealth:ALL,tris:900,name:'what the Order venerates'},
-  damsel:{slot:'focus',wealth:ALL,tris:900,piece:'xanadu_court_damsel_image',name:'the Damsel\'s image'},
-  wheel:{slot:'focus',wealth:ALL,tris:700,piece:'xanadu_court_great_wheel',name:'the Wheel'},
-  dulcimer:{slot:'focus',wealth:ALL,tris:600,piece:'xanadu_court_dulcimer_shrine',name:'the dulcimer shrine'},
+  veneration:{slot:'focus',wealth:ALL,tris:900,fh:0,name:'what the Order venerates'},   /* fh: the piece's height; the Order's is made to fit */
+  damsel:{slot:'focus',wealth:ALL,tris:900,fh:2.9,piece:'xanadu_court_damsel_image',name:'the Damsel\'s image'},
+  wheel:{slot:'focus',wealth:ALL,tris:700,fh:5.4,piece:'xanadu_court_great_wheel',name:'the Wheel'},
+  dulcimer:{slot:'focus',wealth:ALL,tris:600,fh:2.85,piece:'xanadu_court_dulcimer_shrine',name:'the dulcimer shrine'},
   dais2:{slot:'throne',wealth:ALL,tris:120,tiers:2,name:'throne of two steps'},
   dais3:{slot:'throne',wealth:ALL,tris:200,tiers:3,name:'throne of three steps'},
   dais4:{slot:'throne',wealth:TM,tris:300,tiers:4,name:'throne of four steps'},
@@ -105,7 +107,7 @@ const XTEMPLE=(function(){
   orderbanners:{slot:'shflank',wealth:ALL,tris:300,name:'the banners in pairs'},
   drumgong:{slot:'shflank',wealth:ALL,tris:500,pieces:['xanadu_common_hour_drum','xanadu_common_alarm_gong'],name:'the hour drum and the gong'},
   four:{slot:'cols',wealth:ALL,tris:480,n:4,name:'four great columns'},
-  eight:{slot:'cols',wealth:TM,tris:960,n:8,name:'eight great columns'},
+  /* eight great columns want a sanctum deeper than a town temple's: the great tier's, when it comes */
   rows:{slot:'navecols',wealth:ALL,tris:0,name:'two rows of columns'},
   beams:{slot:'ceil',wealth:ALL,tris:200,name:'painted beams'},
   coffers:{slot:'ceil',wealth:ALL,tris:600,name:'coffered ceiling'},
@@ -122,9 +124,9 @@ const XTEMPLE=(function(){
   carpet:{slot:'floor',wealth:ALL,tris:20,name:'carpet field'},
   cushionring:{slot:'floor',wealth:ALL,tris:300,pieces:['xanadu_court_floor_cushions'],name:'carpet and a ring of cushions'},
   /* the nave */
-  cushions:{slot:'seats',wealth:ALL,tris:0,pitch:.83,name:'cushions in rows'},
-  saf:{slot:'seats',wealth:ALL,tris:20,pitch:.72,name:'carpet of row niches'},
-  mats:{slot:'seats',wealth:['chapel'],tris:0,pitch:.9,name:'reed mats'},
+  cushions:{slot:'seats',wealth:ALL,tris:0,pitch:.75,name:'cushions in rows'},   /* pitch: a seat's width along its row; rows are 1.1 m apart */
+  saf:{slot:'seats',wealth:ALL,tris:20,pitch:.68,name:'carpet of row niches'},
+  mats:{slot:'seats',wealth:['chapel'],tris:0,pitch:.82,name:'reed mats'},
   wheels:{slot:'navewall',wealth:ALL,tris:800,pieces:['xanadu_common_prayer_wheels'],name:'prayer wheels down the walls'},
   hangings:{slot:'navewall',wealth:ALL,tris:120,name:'hangings'},
   muralband:{slot:'navewall',wealth:ALL,tris:20,name:'mural band'}
@@ -145,13 +147,13 @@ const XTEMPLE=(function(){
     and the estate villages; "a bigger version to make fancy temples later": a third tier, great, is left for then) */
  const TIER={
   chapel:{front:3,back:1,margin:1.2,reach:1.3,plinth:[.4,.9],sanctum:{w:[5.6,7.2],h:[4.4,5.6]},dome:{h:[4.0,4.8]},
-   nave:{over:[0,1.6],dk:[1.1,1.5],h:[3.3,4.0]},sides:1,side:{w:[3.0,3.8],d:[3.4,4.6],h:[2.9,3.2]},porch:null,
+   nave:{over:[.4,1.8],dk:[1.25,1.7],h:[3.3,4.0]},sides:1,side:{w:[3.0,3.8],d:[3.4,4.6],h:[2.9,3.2]},porch:null,
    tower:{w:[5.4,6.4],levels:[3,4],h0:[4.4,5.2],lh:[2.9,3.2]},flight:[1.8,2.2],
-   frame:[['axial',5],['tower',2],['domed',2],['stacked',1.5]],lavish:[.2,.5],minSeats:8},
+   frame:[['axial',5],['tower',2],['domed',2],['stacked',1.5]],lavish:[.2,.5],minSeats:6},
   temple:{front:5,back:1.5,margin:2,reach:1.8,plinth:[.9,1.6],sanctum:{w:[8,10.5],h:[6.2,8.4]},dome:{h:[5.5,7]},
    nave:{over:[1,4],dk:[1.4,2.0],h:[4.6,5.8]},sides:2,side:{w:[4.2,5.4],d:[5,7],h:[3.3,3.7]},porch:{d:[3.4,4.6],h:[3.6,4.2]},
    tower:{w:[7.6,9.4],levels:[4,5],h0:[5.8,7],lh:[3.2,3.6]},flight:[2.6,3.4],
-   frame:[['axial',4],['tower',2.5],['domed',2],['stacked',2.5]],lavish:[.5,.85],minSeats:30}
+   frame:[['axial',4],['tower',2.5],['domed',2],['stacked',2.5]],lavish:[.5,.85],minSeats:24}
  };
  /* estimates until the drawer measures them (T1): the parts' triangles above are guesses, the caps sit over what they add up to */
  const CAP={chapel:20000,temple:40000};
@@ -173,19 +175,19 @@ const XTEMPLE=(function(){
   tibetan:{crown:{chhatri:.3},front:[['portico',5],['keyhole',3]],flank:[['none',5],['drum',3],['pavilion',2]],
    skin:[['wash',6],['earth',2]],win:[['tib',6],['niche',1]],band:[['kemar',6],['paint',2]],
    back:[['mural',4],['aedicule',3],['hanging',3]],ceil:[['beams',3],['coffers',3],['roundels',3]],seats:[['cushions',5],['mats',2]],
-   navecrown:[['banded',5],['parapet',3],['giltlow',2]],wrap:[['lacquer',5],['diaper',3]]},
+   navecrown:[['banded',5],['parapet',3],['giltlow',2]],wrap:[['lacquer',5],['diaper',3]],tile:[['mosC',3],['mosD',3],['pietra',2],['gilt',2]]},
   persian:{crown:{},front:[['pishtaq',7],['arcade',2]],flank:[['minaret',5],['none',4]],
    skin:[['tile',5],['wave',2],['wash',3]],win:[['jali',4],['glass',3],['niche',2]],band:[['script',6],['paint',2]],
    back:[['muqarnas',4],['tileniche',4],['mural',1]],ceil:[['muqvault',3],['coffers',2],['roundels',2]],seats:[['saf',6],['cushions',2]],
-   navecrown:[['parapet',5],['banded',2]],wrap:[['tile',5],['spiral',3]]},
+   navecrown:[['parapet',5],['banded',2]],wrap:[['tile',5],['spiral',3]],tile:[['zel',4],['haft',4],['mosA',2],['mosB',2]]},
   indian:{crown:{chhatri:4},front:[['portico',4],['pishtaq',3],['arcade',2]],flank:[['fchhatri',5],['none',3]],
    skin:[['sandstone',5],['marble',3],['wash',2]],win:[['jali',5],['win',2]],band:[['paint',4],['kemar',2]],
    back:[['aedicule',3],['jaliscreen',3],['mural',2]],ceil:[['coffers',3],['roundels',3],['beams',1]],seats:[['cushions',4],['mats',2]],
-   navecrown:[['chhatris',4],['parapet',3],['banded',2]],wrap:[['spiral',4],['diaper',3],['lacquer',1]]},
+   navecrown:[['chhatris',4],['parapet',3],['banded',2]],wrap:[['spiral',4],['diaper',3],['lacquer',1]],tile:[['pietra',4],['leaf',3],['mosD',2]]},
   turkish:{crown:{},front:[['portico',5],['pishtaq',3]],flank:[['minaret',5],['none',3]],
    skin:[['wash',4],['tile',3],['marble',2]],win:[['win',4],['glass',3]],band:[['script',4],['paint',3]],
    back:[['tileniche',4],['muqarnas',2],['mural',2]],ceil:[['coffers',3],['roundels',3]],seats:[['saf',6],['cushions',1]],
-   navecrown:[['parapet',5],['banded',2]],wrap:[['diaper',3],['tile',3],['spiral',2]]}
+   navecrown:[['parapet',5],['banded',2]],wrap:[['diaper',3],['tile',3],['spiral',2]],tile:[['btile',4],['haft',3],['mosB',2]]}
  };
  /* a predisposition (the owner, 2026-12-07: "strong but not absolute"): the first group of the Order's with a member on the menu
     takes XORDER.LEAN of the menu's weight; the rest keep their own weights between them */
@@ -273,8 +275,10 @@ const XTEMPLE=(function(){
   S.skin=skins.length?pickW(seed,'skin',leaned(skins,L.skin)):O&&O.only&&O.only.skin?O.only.skin[0]:pickW(seed,'skin',leaned(Fm.skin,L.skin));
   S.win=pickW(seed,'win',leaned(Fm.win,L.win));
   S.wrap=pickW(seed,'wrap',Fm.wrap);
+  /* the glazed tile of the wall behind the throne and of the nave's mural band: the family's, bent by the Order */
+  S.tile=pickW(seed,'tile',leaned(Fm.tile,L.tile));
   S.lavish=r2(Math.max(.1,Math.min(1,rng(seed,'lavish',M.lavish[0],M.lavish[1])+(O?O.lavish:0))));
-  S.flankF=r2(u(seed,'flankF',7));S.seatFill=r2(rng(seed,'seatFill',.6,.9));
+  S.flankF=r2(u(seed,'flankF',7));S.seatFill=r2(rng(seed,'seatFill',.7,.95));
   S.affairs=pickW(seed,'affairs',[['sacristy',4],['office',3],['scripture',3]]);
   S.lit=!!(O&&O.electric&&tier==='temple');   /* electric lamps: on record for two Orders only */
   return S;}
@@ -320,14 +324,16 @@ const XTEMPLE=(function(){
   else if(S.family==='persian'&&u(seed,'pool',10)<.5)slots['approach.pool']='pool';
   /* ---- the sanctum's layers (section 5) */
   const domed=!!PARTS[slots.crown].dome,sh=san.levels[0];
-  slots['sh.focus']=O?'veneration':pk('focus',[['damsel',5],['wheel',4],['dulcimer',2]]);
-  /* the throne: as many steps as the dial asks, as few as the room's height allows (its top at most 0.6 of the height) */
-  const want=Math.round(2+S.lavish*2.4),fit=Math.floor((.6*sh-focusH(tier))/.4),n=Math.max(2,Math.min(want,fit,tier==='temple'?4:3));
+  /* the throne: as many steps as the dial asks, at most a quarter of the room's height; then what stands on it, if it clears the
+     ceiling by 0.3 m (the Wheel is 5.4 m: a tall sanctum's) */
+  const want=Math.round(2+S.lavish*2.4),fit=Math.floor(.25*sh/.4+1e-9),n=Math.max(2,Math.min(want,fit,tier==='temple'?4:3));
   slots['sh.throne']='dais'+n;
+  slots['sh.focus']=O?'veneration':pk('focus',[['damsel',5],['wheel',4],['dulcimer',2]].filter(e=>PARTS[e[0]].fh<=sh-n*.4-.3+1e-9));
   slots['sh.back']=pk('back',S.lavish<.4?Fm.back.filter(e=>e[0]!=='aedicule'&&e[0]!=='muqarnas').concat([['hanging',2]]):Fm.back);
   slots['sh.offer']=S.lavish<.4?'altars':S.lavish<.65||tier==='chapel'?'bowls':'full';
   if(S.lavish>=.3)slots['sh.flank']=pk('shflank',leaned([['lamptrees',3],['orderbanners',3],['drumgong',2]],O?[['orderbanners']]:null));
-  if(!domed&&san.w>=7.6)slots['sh.cols']=san.w>=10&&u(seed,'cols8',11)<.5?'eight':'four';
+  /* great columns where the room is wide and deep enough to stand them behind the altars (colRoom: the depth before the dais) */
+  const free=colRoom(tier,san);if(!domed&&san.w>=7.6&&free>=4.95)slots['sh.cols']='four';
   const lw=!domed&&F.kind!=='tower'&&PARTS[slots.crown].daylight;
   slots['sh.ceil']=domed?'domeceil':lw?'lanternwell':pk('ceil',S.lavish<.35?[['beams',1]]:Fm.ceil);
   const lights=[['lamps',2]];if(sh-PARTS.lampwheel.drop>=3.2)lights.push(['lampwheel',5]);if(sh-PARTS.rings.drop>=3.6)lights.push(['rings',3]);
@@ -335,13 +341,12 @@ const XTEMPLE=(function(){
   slots['sh.light']=pk('light',S.lavish<.3?[['lamps',1]]:lights);
   slots['sh.floor']=S.lavish<.35?'runner':S.lavish<.6?'carpet':'cushionring';
   /* ---- the nave */
-  if(nave.w>=6.4)slots['nv.cols']='rows';
+  if(nave.w>=8.4)slots['nv.cols']='rows';   /* a narrower nave is spanned by its beams: columns there would stand in the seats */
   slots['nv.seats']=pk('seats',S.lavish<.3&&tier==='chapel'?[['mats',1]]:Fm.seats);
   if(S.lavish>=.3)slots['nv.walls']=pk('navewall',[['wheels',5],['hangings',3],['muralband',2]]);
   const nl=[['lamps',3]];if(nave.h-PARTS.lampwheel.drop>=3.0)nl.push(['lampwheel',4]);if(nave.h-PARTS.rings.drop>=3.0)nl.push(['rings',2]);
   slots['nv.light']=pk('navelight',nl);
   return slots;}
- const focusH=tier=>tier==='temple'?2.2:1.5;
 
  /* ---------------------------------------------------------------- what the record says about itself */
  function heights(T){const F=T.frame,P=F.plinth,top=m=>P+m.y+m.h,san=massOf(F,'sanctum'),nave=massOf(F,'nave'),c=PARTS[T.slots.crown];
@@ -354,10 +359,24 @@ const XTEMPLE=(function(){
     a roof flanker sits on the nave's roof corners */
  function flankAt(T){const F=T.frame,p=PARTS[T.slots['flank.L']],nave=massOf(F,'nave'),lo=massOf(F,'lower'),m=lo&&p&&!p.roof?lo:nave;
   return{x:r2(m.w/2),z:r2(m.cz+m.d/2),on:m.id,roof:!!(p&&p.roof)};}
- const navecolsN=T=>T.slots['nv.cols']==='rows'?2*Math.max(1,Math.floor(massOf(T.frame,'nave').d/3.4)):0;
- /* the nave's seats, counted: its floor inside the walls, less the axis (1.4 m, kept clear) and its columns, at the seats' pitch */
- function capacity(T){const n=massOf(T.frame,'nave'),w=n.w-.9,d=n.d-.9-1.2,p=PARTS[T.slots['nv.seats']];
-  const area=Math.max(0,(w-1.4)*d-navecolsN(T)*.6);return p?Math.floor(area/p.pitch):0;}
+ /* a room's inner faces: its mass's plan less its walls (y its floor above the plinth, h its own level's height) */
+ const WALL_T={chapel:.4,temple:.5};
+ /* the sanctum's dais: its depth D0 (88wb lays it against the back wall, 0.3 m off it), and the floor left before it */
+ const daisD=sdI=>r2(Math.max(1.9,Math.min(sdI*.4,3.2)));
+ function colRoom(tier,san){const sdI=san.d-2*WALL_T[tier];return r2(sdI-.3-daisD(sdI));}
+ function inner(T,id){const m=massOf(T.frame,id),t=WALL_T[T.wealth];return{x0:r2(m.cx-m.w/2+t),x1:r2(m.cx+m.w/2-t),z0:r2(m.cz-m.d/2+t),z1:r2(m.cz+m.d/2-t),y:m.y,h:m.levels[0],t};}
+ /* the nave's columns: two rows, clear of the axis */
+ function naveCols(T){if(T.slots['nv.cols']!=='rows')return[];const N=inner(T,'nave'),n=Math.max(1,Math.floor(massOf(T.frame,'nave').d/3.4)),cx=r2(Math.max(1.5,(N.x1-N.x0)*.27)),out=[];
+  for(let i=0;i<n;i++)for(const s of[-1,1])out.push({x:s*cx,z:r2(N.z0+(N.z1-N.z0)*(i+.5)/n),r:.28});return out;}
+ const navecolsN=T=>naveCols(T).length;
+ /* the nave's seats, counted: every place a singer can sit, in rows across both sides of the axis (1.4 m of it kept clear) from the
+    sanctum's end back, clear of the walls, the columns and the door; the seats' part sets how close they sit. The first seats(T)
+    of these are taken: the hall's layout (88wb) draws exactly them */
+ function seatSpots(T){const N=inner(T,'nave'),p=PARTS[T.slots['nv.seats']],sp=p?p.pitch:.75,cols=naveCols(T),out=[];
+  for(let z=N.z0+1.0;z<=N.z1-1.4+1e-9;z+=1.1)for(let x=1.0;x<=N.x1-.4+1e-9;x+=sp)for(const s of[-1,1]){
+   if(cols.some(c=>Math.abs(c.x-s*x)<.55&&Math.abs(c.z-z)<.55))continue;out.push({x:r2(s*x),z:r2(z)});}
+  return out;}
+ const capacity=T=>T.slots['nv.seats']?seatSpots(T).length:0;
  const seats=T=>Math.floor(capacity(T)*T.style.seatFill);
  const AFFAIRS={sacristy:{kind:'store',name:'sacristy'},office:{kind:'study',name:'keeper\'s office'},scripture:{kind:'library',name:'scripture room'}};
  function program(T){const O=orderOf(T);return T.frame.rooms.map(r=>{let kind,name;
@@ -426,9 +445,10 @@ const XTEMPLE=(function(){
    if(T.slots['sanctum.F.stack']&&F.kind!=='tower')bad.push('a window column on a '+F.kind+' plan');return bad;},
   'the sanctum':T=>{const bad=[],S=T.slots,san=massOf(T.frame,'sanctum'),h=san.levels[0],th=PARTS[S['sh.throne']],li=PARTS[S['sh.light']],co=PARTS[S['sh.cols']],ce=S['sh.ceil'];
    for(const k of['sh.focus','sh.throne','sh.back','sh.offer','sh.ceil','sh.light','sh.floor'])if(!S[k])bad.push('no '+k);
-   if(th&&th.tiers*.4+focusH(T.wealth)>.6*h+1e-6)bad.push('the throne ('+r2(th.tiers*.4+focusH(T.wealth))+') over 0.6 of the room ('+h+')');
+   if(th&&th.tiers>2&&th.tiers*.4>.25*h+1e-6)bad.push('the throne ('+r2(th.tiers*.4)+') over a quarter of the room ('+h+')');
+   const fo=PARTS[S['sh.focus']];if(th&&fo&&fo.fh&&fo.fh>h-th.tiers*.4-.3+1e-6)bad.push(S['sh.focus']+' ('+fo.fh+' m) does not clear the ceiling ('+h+')');
    if(li&&li.drop&&h-li.drop<2.4)bad.push('the light hangs to '+r2(h-li.drop));
-   if(co&&san.w<(co.n===8?10:7.6))bad.push(co.n+' columns in a '+san.w+' m room');
+   if(co&&(san.w<7.6||colRoom(T.wealth,san)<4.95-1e-6))bad.push(co.n+' columns in a '+san.w+' x '+san.d+' m room');
    const domed=!!(PARTS[S.crown]&&PARTS[S.crown].dome);if((ce==='domeceil')!==domed)bad.push('ceiling '+ce+' under '+S.crown);
    if(ce==='lanternwell'&&!(PARTS[S.crown]&&PARTS[S.crown].daylight&&T.frame.kind!=='tower'))bad.push('a light well under '+S.crown);
    if(S['sh.light']==='daylight'&&!(domed||ce==='lanternwell'))bad.push('daylight alone under a closed ceiling');return bad;},
@@ -451,6 +471,6 @@ const XTEMPLE=(function(){
   /* the mass is the kit's: battered walls, flat roofs, the crown on the sanctum. Never grafted from another kit */
   lockedSlots:['crown','crown.nave','front','flank.*','sh.*','nv.*']});
  const temple=o=>{o=o||{};return E.house(Object.assign({},o,{wealth:o.tier||o.wealth}));};
- return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,domeOK,heights,flankAt,program,shrine,capacity,seats,massOf,slotKind,leaned});
+ return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,WALL_T,daisD,colRoom,domeOK,heights,flankAt,program,shrine,inner,naveCols,seatSpots,capacity,seats,massOf,slotKind,leaned,orderOf});
 })();
 if(typeof module!=='undefined')module.exports=XTEMPLE;

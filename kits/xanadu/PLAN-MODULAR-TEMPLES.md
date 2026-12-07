@@ -22,9 +22,10 @@ and what is this plan's guess is marked: **[owner]** is on record in `LORE.md` 6
 4. *How far an Order bends the massing:* "strong but not absolute predisposition." An Order's first choice takes 70% of a
    menu (`XORDER.LEAN`); every Order can still draw every plan.
 
-**Status: T0, T1 and T2 are done** (the record, the Orders as data, the test, the text tool; the drawer and every part; a
-page of their own, `dist/xanadu-temples.html`). The temples are solid: the hollow walls and the furnished sanctum are T3.
-Section 10.
+**Status: T0, T1 and T2 are done, and T3's halls** (the record, the Orders as data, the tests, the text tool; the drawer and
+every part; a page of their own, `dist/xanadu-temples.html`; each temple's nave and sanctum laid out as data and drawn
+furnished as a hall on its own). The temples' own walls are still solid: marrying the furnished hall into them is what is
+left of T3. Section 10.
 
 ## 1. The script in one line
 
@@ -201,7 +202,7 @@ own slots, drawn by the same engine rules (seeded by slot id, edited by delta):
 | 3. Backdrop | `sh.back` | a painted wall (picture 16), a gilt aedicule (17), a muqarnas niche (19), a tiled iwan niche | `xMuqT`, `xMosC`/`xMosD`, `wall.mural.temple` |
 | 4. Offerings | `sh.offer` | the honey altar and the milk altar either side of the axis, the seven bowls, lamp racks, censers | `xanadu_court_honey_altar`, `xanadu_court_milk_altar`, `qiblai_common_seven_offering_bowls`, `xanadu_common_butter_lamp_rack`, `xanadu_court_censer`, `xanadu_court_incense_burner` |
 | 5. Flank | `sh.flank` | the Order's banners in pairs, lamp trees, the hour drum and the gong, attendant figures | the Orders' banners (four of eight exist), `xanadu_court_lamp_tree`, `xanadu_common_hour_drum`, `qiblai_court_spoke_banner` |
-| 6. Columns | `sh.cols` | 0, 4 or 8 great columns; the wrap: red lacquer with gilt bands, diaper pattern (15), spiral-cut stone (19), tile | the columns are the frame's; the wrap is dress |
+| 6. Columns | `sh.cols` | 0 or 4 great columns (8 with the great tier); the wrap: red lacquer with gilt bands, diaper pattern (15), spiral-cut stone (19), tile | the columns are the frame's; the wrap is dress |
 | 7. Canopy | `sh.ceil` | coffers (17), painted roundels (15), the dome's underside with a ring of windows (18), a muqarnas vault (3) | by the crown: a `tiledome` or `onion` gives the dome ceiling |
 | 8. Light | `sh.light` | a wheel of butter lamps hung low (an eight-spoked ring: the faith's own picture), tiered rings (20), a crystal chandelier (15), the crown's lantern alone | `xanadu_court_great_chandelier`, `xanadu_court_relic_lamp` |
 | 9. Floor | `sh.floor` | the axis runner, a carpet field, a ring of floor cushions before the throne | `cloth.rug.temple`, `xanadu_court_floor_cushions` |
@@ -316,7 +317,7 @@ eight colours are tints on shared sets, not eight packs.
 | T0 | the record: tiers, plans `axial` and `tower`, masses, slots, style, rules; `XORDER` as data; the text plan tool | the node test passes over 10,000 seeds; the owner reads a page of text plans |
 | T1 (done) | the drawer and the parts that wrap existing helpers | a row of unaffiliated temples draws and verifies; the tri caps are set from measurement (owed: a GPU run) |
 | T2 | the new parts (minaret, drum tower, onion, keyhole, kiosk, glass) and plans `domed`, `stacked`, `court`; the textures checked | each part and plan in the block; gaps listed in `PROMPTS-NEEDED.md` |
-| T3 | the interior item, the three room kinds, `auditTemple`, and the shrine record with its nine layers | every temple hollow and furnished; the audit passes over 2,000 seeds |
+| T3 (half done) | the hall laid out and drawn furnished (done); then the hall inside the temple's hollow walls, the three room kinds, `auditTemple` | every temple hollow and furnished; the audit passes over 2,000 seeds |
 | T4 | the eight Orders: weights, rooms, sanctums, touches; the missing banners and focus pieces in the catalog | the eight-by-N block; the owner looks at eight sanctums |
 | T5 | `XAK` bundles the defs; `core/city` and `core/hamlet` pick a tier by the settlement's size and an Order by its estate sector | a town lot and an estate village each draw their temple |
 | T6 | Godot protos | the same seeds draw in Godot |
@@ -346,6 +347,52 @@ ones; marble and red sandstone are the citadel's materials (`xMarW`, `xSandR`) o
 to tinted dressed stone on a page without the citadel's files; the White Lily keeps to marble and wash outright
 (`XORDER` `only`), since an orange White temple read wrong. Not yet drawn: the onion's ribs, a wave mosaic of its own
 (the kit's chevron tile stands in), roof life on the naves' flat roofs.
+
+**The halls (T3, the first half; 2026-12-07).** `extra/88wb-xt-temple-hall.js` (`XTEMPLE.hall(T)`, `[G data]`): the nave
+and the sanctum laid out from the record, every piece placed: the dais's steps, what stands on it, the wall behind it and the
+Wheel over it, the honey and milk altars (before the dais, or beside it in a narrow room), bowls, lamp racks, censers,
+banners, the columns, carpets, the lamp wheels, and **exactly the seats the record counts**. The count is no longer an area
+divided by a pitch: `XTEMPLE.seatSpots` lists the places a singer can sit (rows 1.1 m apart either side of a 1.4 m aisle,
+clear of walls, columns and the door) and the hall draws the first `seats(T)` of them. Measured that way a chapel seats 7-89
+and a town temple 28-245. `extra/88xc-xt-temple-hall-draw.js` draws it (the def `xa_temple_hall`: the same `o.v` and
+`o.order` as a temple on the page gives that temple's hall) and hands the catalog's pieces to the page's furnishing pass
+(`targets/temples/94t`), which builds them with `KratorFurniture` and its library detail maps. `tests/test-temple-hall.js`:
+every hall sound over 3,000 seeds a tier and 750 an Order (seats drawn are seats counted, every item inside its room, the
+aisle clear, nothing standing in a column), four negatives. It caught three real faults on the way: cushions, drums and
+altars standing in the sanctum's columns, a nave whose columns stood in its seats, and two halls sharing one id.
+`verify.py` adds `temple-halls`. On the page: 22 halls, 336 catalog pieces.
+
+What changed in the record for it: the throne is at most a quarter of the room's height and what stands on it must clear
+the ceiling by 0.3 m (the proposal's 0.6 rule assumed a 1.5 m image; the catalog's are 2.9 m, and the Wheel 5.4 m, so it
+goes only in a tall sanctum); the sanctum's columns stand only where the floor before the dais is 4.95 m deep, and eight
+columns wait for the great tier; a nave narrower than 8.4 m has no columns; `style.tile` chooses the glazed tile of the wall
+behind the throne (the kit's mosaics and the citadel's zellige, haft-rangi, pietra dura and gilt; each Order has its own
+first choice), after the owner asked for more tile kinds there (2026-12-07).
+
+**Gloss** (the owner, 2026-12-07: "some tables may be too shiny"). The catalog draws lacquer at roughness 0.22, which flashes
+like plastic on an altar's flat top. The halls' furnishing pass sets lacquer to a satin 0.5 and gold to 0.32 on this page
+only, and takes the catalog's library detail maps (`furniture_bundle.bundle(..., tex=True)`). The catalog's own table
+(`core/catalog/krator-furniture-core.js` `MAT_FAMILY_LOOK`) is unchanged: changing it there moves every furnished page, which
+is the owner's call.
+
+**Still to do in T3:** the hall inside the temple's own walls (hollow bodies through the Vernacular's `vnBody`, the street
+door opening onto the nave), the side rooms furnished by `kits/interiors` (the three room kinds), `auditTemple`.
+
+**Owed for the halls.** Seven textures, each with its prompt and the gloss it should be wired with:
+`core/materials/PROMPTS-NEEDED.md` section 95 (a tintable temple tile for all eight Orders, the wave mosaic, the column
+diaper, a carpet of row niches, the Damsel's mural, stained glass, a painted coffer). And the seven things venerated that
+the catalog lacks, which the halls draw as plain stand-ins. They are models, not textures; prompts for a text-to-3D
+generator (Meshy), one piece each, all on a plain ground, no base plate, real-world scale noted:
+
+| Piece | Prompt |
+|---|---|
+| the Eye (crimson), 1.1 m wide | A temple relic on a short gilt stem: a large almond-shaped eye of gilded bronze holding a polished rock-crystal lens as its iris, a ring of small rubies round the lens, engraved lashes of fine gold wire, a stepped lotus foot. Ornate Tibetan-Persian metalwork, gold and clear crystal. |
+| the Record (saffron), 1.2 m wide | A sealed archive casket on a low stand: a long lacquered chest in saffron orange bound with three riveted bronze straps and wax seals, corner mounts of dark bronze, a round blue enamelled medallion on its lid, no keyhole. Plain, heavy, old. |
+| the Mother Bush (green), 1.4 m tall | A living tea bush in a wide gilded bronze tub: a gnarled old trunk and a dense rounded crown of small glossy dark-green leaves with pale new shoots at the tips, the tub chased with leaf scrolls, a ring of moss at the soil. |
+| the Prism (turquoise), 1.6 m tall | A reliquary case: a large rough-cut precious opal the size of a melon held on a turquoise enamelled claw mount inside an open frame of four slender gilt posts under a small pierced canopy, the opal showing flashes of green, blue and orange. |
+| the Sleeper (blue), 2.0 m long | A gilt bronze figure of a robed person lying asleep on their side on a low couch, head on a bolster, one hand under the cheek, long robes in soft folds, serene face, eyes closed; the couch draped in deep blue cloth with a gold fringe. Calm, simple, stylised like a reclining temple image. |
+| the Unstrung Bow (violet), 1.6 m wide | A ceremonial weapon rack of gilt wood: a great recurve war bow hung unstrung across the top between two posts, its limbs lacquered violet with gold tips, and below it a long straight sword resting horizontal in a violet lacquer scabbard with gold fittings, tied shut with a silk cord. |
+| the Lily (white), 1.5 m tall | A wide shallow basin of white marble on a lotus foot, filled with clear water, with a single tall white lily growing from its centre in full bloom, two long green leaves, and a small plain gold bowl standing on the rim. |
 
 Not in T0, and where it goes: the windows are one family a temple and placed by bay but not yet sized (T1); the interiors
 item, the stair's run in the tower and the door positions are T3, where the planner judges them; the `great` tier, the

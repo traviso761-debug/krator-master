@@ -63,12 +63,15 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `extra/88s-xs-mod-record.js` | 15.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XSMOD: Scrap Xanadu modular record on core/modhouse; no three.js, no DOM |
 | `extra/88t-xs-mod-parts.js` | 8.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | XSMOD_DRAW parts & xsTankBody hollow tank shell |
 | `extra/88u-xs-mod-houses.js` | 10.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | xsmodDraw & xa_scrap_mod_poor/middle/rich defs |
-| `extra/88v-xt-orders.js` | 8.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XORDER: the eight Prismatic Orders as data (PLAN-MODULAR-TEMPLES.md); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
-| `extra/88w-xt-temple-record.js` | 41.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE: the modular temples' record on core/modhouse (T0); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
+| `extra/88v-xt-orders.js` | 9.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XORDER: the eight Prismatic Orders as data (PLAN-MODULAR-TEMPLES.md); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
+| `extra/88w-xt-temple-record.js` | 43.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE: the modular temples' record on core/modhouse (T0); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
+| `extra/88wb-xt-temple-hall.js` | 8.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE.hall: a temple's nave and sanctum laid out, every piece placed; no three.js, no DOM |
 | `extra/88x-xt-temple-parts.js` | 15.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XT_DRAW: the temples' crowns, fronts, flankers and windows on the kit's helpers |
 | `extra/88xb-xt-temples.js` | 14.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtDraw: a temple record's masses, roofs and approach; the defs xa_temple_chapel, xa_temple_town |
-| `targets/temples/89z-rows.js` | 1.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the temples page's rows (SHEET): a row an Order, a column a seed |
-| `targets/temples/91v-xatemples-views.js` | 1.6 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the temples page's camera views |
+| `extra/88xc-xt-temple-hall-draw.js` | 16.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | xtHall: a hall drawn from its layout; the def xa_temple_hall; the catalog's pieces handed to XT_FURN |
+| `targets/temples/89z-rows.js` | 2.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the temples page's rows (SHEET): a row an Order, a column a seed |
+| `targets/temples/91v-xatemples-views.js` | 2.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the temples page's camera views |
+| `targets/temples/94t-xatemples-furnish.js` | 2.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls' furnishing pass: KratorFurniture builds XT_FURN, core/tags records them, the gloss set |
 | `targets/sheet/88y-xasheet-matlib.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-xasheet-tags.js` | 2.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |

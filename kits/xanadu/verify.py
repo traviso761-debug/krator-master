@@ -19,7 +19,9 @@ The modular temples' page (build.py --temples; PLAN-MODULAR-TEMPLES.md) has its 
   temple-records  every temple on the page carries its record (G.userData.xtemple) and the record keeps every rule
                   (XTEMPLE.validate); the nine rows are there (no Order and the eight); with a negative: a crown's part in
                   the nave's slot is caught
-  temple-plans    every plan (axial, tower, domed, stacked) and every crown part is drawn somewhere on the page, or named"""
+  temple-plans    every plan (axial, tower, domed, stacked) and every crown part is drawn somewhere on the page
+  temple-halls    every hall's catalog pieces were built (none missing from the bundle, none failed), the seats drawn are the
+                  seats its record counts, and no piece stands in a nave's aisle"""
 import os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'iziz-vernacular'))
@@ -46,6 +48,14 @@ TEMPLE_JS = r"""()=>{const R=[],Ts=[];if(typeof XTEMPLE==='undefined')return [{n
    :Ts.length+' temples, '+orders.size+' of 9 rows, every rule kept; the negative '+(neg?'catches a crown in the nave\'s slot':'FAILED')});}
  {const plans={},crowns={};for(const T of Ts){plans[T.frame.kind]=(plans[T.frame.kind]||0)+1;crowns[T.slots.crown]=(crowns[T.slots.crown]||0)+1;}
   const noPlan=XTEMPLE.PLANS.filter(p=>!plans[p]),noCrown=Object.keys(XTEMPLE.PARTS).filter(p=>XTEMPLE.PARTS[p].slot==='crown'&&!crowns[p]);
+  /* the halls: every catalog piece the layouts place was built (none missing from the bundle, none failed), each hall's seats
+     drawn are the seats its record counts, and no hall's layout puts a piece on the axis (a negative: one set down there is caught) */
+  {const F=window._templeFurn||{},Hs=(typeof XT_HALLS!=='undefined')?XT_HALLS:[],off=[];let want=0;
+   for(const h of Hs){const T=Ts.find(t=>t.id===h.id);if(!T){off.push(h.id+': no record');continue;}if(h.seats!==XTEMPLE.seats(T))off.push(h.id+': '+h.seats+' seats drawn, '+XTEMPLE.seats(T)+' counted');
+    want+=h.hall.items.filter(i=>i.kind==='piece').length;
+    for(const i of h.hall.items)if(i.kind==='piece'&&i.room==='nave'&&Math.abs(i.x)<.7)off.push(h.id+': '+i.key+' in the aisle');}
+   const ok=Hs.length>0&&F.on&&!(F.missing||[]).length&&!(F.errors||[]).length&&F.pieces===want&&!off.length;
+   R.push({name:'temple-halls',ok,detail:off.length?off.slice(0,4).join(' | '):Hs.length+' halls, '+F.pieces+' of '+want+' catalog pieces built'+((F.missing||[]).length?'; not in the bundle: '+F.missing.join(', '):'')+((F.errors||[]).length?'; failed: '+F.errors.slice(0,3).join(' | '):'')});}
   R.push({name:'temple-plans',ok:!noPlan.length&&!noCrown.length,detail:'plans '+JSON.stringify(plans)+'; crowns '+JSON.stringify(crowns)+(noCrown.length?'; not drawn on this page: '+noCrown.join(', '):'')});}
  return R;}"""
 

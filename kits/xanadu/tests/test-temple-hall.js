@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/* kits/xanadu/tests/test-temple-hall.js: the modular temples' halls laid out (extra/88wb-xt-temple-hall.js, XTEMPLE.hall;
+   PLAN-MODULAR-TEMPLES.md section 5). Over N seeds a tier (default 3000) and N/4 an Order: the layout is plain data and the same
+   for the same record; the seats drawn are exactly the seats counted; every item stands inside its room; the axis is clear from
+   the street door to the offerings; one thing stands on the throne and the throne has its steps; no seat or altar stands in a
+   column; every catalog key exists; each Order's sanctum carries what it venerates. Negatives, each a fault and its fix.
+     node kits/xanadu/tests/test-temple-hall.js [N]  */
+'use strict';
+const fs = require('fs'), path = require('path');
+const T = require('../../../tools/ktest.js')(__filename);
+const ROOT = path.join(__dirname, '..', '..', '..');
+require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
+global.KRAND = globalThis.KRAND;
+const X = require(path.join(__dirname, '..', 'extra', '88wb-xt-temple-hall.js'));
+const XO = require(path.join(__dirname, '..', 'extra', '88v-xt-orders.js'));
+const N = +process.argv[2] || 3000, NO = Math.max(150, Math.round(N / 4));
+const seedOf = i => 1000003 * i + 17;
+const SIZE = { xanadu_court_honey_altar: [2.1, .95], xanadu_court_milk_altar: [2.1, .95], xanadu_court_lamp_tree: [.9, .9], xanadu_court_censer: [.6, .6],
+  xanadu_common_hour_drum: [1.4, 1.4], xanadu_common_alarm_gong: [1.55, .72], xanadu_court_floor_cushions: [1.3, .9] };
+
+/* what is wrong with a hall: [] when it is sound */
+function faults(t, H) {
+  const bad = [], S = H.sanctum, Nv = H.nave, room = r => r === 'nave' ? Nv : S, zf = Math.max(...H.items.filter(i => i.kind === 'dais').map(i => i.z + i.d / 2));
+  const seats = H.items.filter(i => i.kind === 'seat');
+  if (seats.length !== X.seats(t) || H.seats !== seats.length) bad.push('seats drawn ' + seats.length + ', counted ' + X.seats(t));
+  const foc = H.items.filter(i => i.layer === 'focus'), dais = H.items.filter(i => i.kind === 'dais');
+  if (foc.length !== 1) bad.push('on the throne: ' + foc.length);
+  if (dais.length !== X.PARTS[t.slots['sh.throne']].tiers) bad.push('dais steps ' + dais.length);
+  for (const i of H.items) {
+    if (i.x == null) continue;
+    const r = room(i.room), hw = i.kind === 'piece' ? 0 : (i.w || 0) / 2, hd = i.kind === 'piece' ? 0 : (i.d || 0) / 2;
+    if (i.x - hw < r.x0 - .02 || i.x + hw > r.x1 + .02 || (i.z != null && (i.z - hd < r.z0 - .02 || i.z + hd > r.z1 + .02))) bad.push(i.kind + ' ' + (i.key || i.part || '') + ' outside the ' + i.room);
+    if (!isFinite(i.x) || (i.z != null && !isFinite(i.z)) || (i.y != null && !isFinite(i.y))) bad.push(i.kind + ' not a number');
+  }
+  /* the axis: 1.4 m clear from the street door to the offerings. Overhead and underfoot do not count; nor does the throne's side */
+  for (const i of H.items) {
+    if (['runner', 'carpet', 'ceil', 'lampwheel', 'rings', 'hanging', 'muralband', 'back', 'wheel'].indexOf(i.kind) >= 0) continue;
+    if (i.key === 'xanadu_court_great_chandelier') continue;
+    const sz = SIZE[i.key], turned = sz && Math.abs(Math.abs(i.ry) - Math.PI / 2) < .1, hw = sz ? (turned ? sz[1] : sz[0]) / 2 : i.kind === 'seat' ? .3 : .25;
+    if (i.room === 'nave' && Math.abs(i.x) - hw < .7 - 1e-6) bad.push(i.kind + ' ' + (i.key || '') + ' in the nave\'s aisle');
+    if (i.room === 'sanctum' && i.z > zf + 1.35 && Math.abs(i.x) - hw < .7 - 1e-6) bad.push(i.kind + ' ' + (i.key || '') + ' on the sanctum\'s axis');
+  }
+  for (const c of H.cols) {
+    if (Math.abs(c.x) < 1.2) bad.push('a column on the axis');
+    for (const s of seats) if (c.room === 'nave' && Math.abs(c.x - s.x) < .5 && Math.abs(c.z - s.z) < .5) bad.push('a seat in a column');
+    for (const i of H.items) { const sz = SIZE[i.key]; if (!sz || i.room !== c.room) continue; const turned = Math.abs(Math.abs(i.ry) - Math.PI / 2) < .1;
+      if (Math.abs(c.x - i.x) < (turned ? sz[1] : sz[0]) / 2 + c.r - .02 && Math.abs(c.z - i.z) < (turned ? sz[0] : sz[1]) / 2 + c.r - .02) bad.push(i.key + ' in a column'); }
+  }
+  if (H.portal.w > S.x1 - S.x0 || H.portal.h > Math.min(S.h, Nv.h)) bad.push('the portal is wider or taller than the rooms');
+  return bad;
+}
+const sound = p => faults(p[0], p[1]).length === 0;
+
+const keys = new Set(), kinds = {};
+for (const tier of ['chapel', 'temple']) for (const order of [null].concat(XO.keys)) {
+  const n = order ? NO : N, bad = []; let smin = 1e9, smax = 0, imax = 0;
+  for (let i = 0; i < n; i++) {
+    const t = X.temple({ tier, order, seed: seedOf(i) }), H = X.hall(t), f = faults(t, H);
+    if (f.length) bad.push(bad.length < 4 ? i + ' (' + t.frame.kind + '): ' + f.slice(0, 2).join('; ') : null);
+    for (const it of H.items) { if (it.key) keys.add(it.key); kinds[it.kind] = (kinds[it.kind] || 0) + 1; }
+    smin = Math.min(smin, H.seats); smax = Math.max(smax, H.seats); imax = Math.max(imax, H.items.length);
+  }
+  T.ok(tier + (order ? ' / ' + order : '') + ': every hall is sound (' + n + ' seeds)', bad.length === 0, bad.filter(Boolean).join(' | ') + (bad.length > 4 ? ' ... ' + bad.length + ' in all' : ''));
+  if (!order) console.log('  ' + tier + ': seats ' + smin + '-' + smax + '; most items in a hall ' + imax);
+}
+console.log('  kinds: ' + Object.keys(kinds).sort().map(k => k + ' ' + kinds[k]).join(', '));
+{
+  let cat = ''; for (const f of ['xanadu', 'qiblai']) cat += fs.readFileSync(path.join(ROOT, 'kits', 'catalog', 'krator-master-furniture-' + f + '.js'), 'utf8');
+  const gone = [...keys].filter(k => cat.indexOf("key: '" + k + "'") < 0);
+  T.ok('every catalog piece a hall places exists (' + keys.size + ' keys)', gone.length === 0 && keys.size > 10, 'missing: ' + gone.join(', '));
+}
+{
+  const t = X.temple({ tier: 'temple', order: 'blue', seed: seedOf(4) }), H = X.hall(t);
+  T.ok('the layout is plain data', JSON.stringify(H) === JSON.stringify(JSON.parse(JSON.stringify(H))));
+  T.ok('the same record gives the same hall', JSON.stringify(H) === JSON.stringify(X.hall(X.temple({ tier: 'temple', order: 'blue', seed: seedOf(4) }))));
+  const e = X.hall(X.edit(t, { style: 'order', value: 'gold' })), fa = H.items.find(i => i.layer === 'focus'), fb = e.items.find(i => i.layer === 'focus');
+  T.ok('changing the Order by edit changes what stands on the throne and moves no wall', fa.id === 'sleeper' && fb.key === 'xanadu_court_relic_lamp' && JSON.stringify(H.sanctum) === JSON.stringify(e.sanctum) && JSON.stringify(H.nave) === JSON.stringify(e.nave), JSON.stringify([fa, fb]));
+}
+for (const O of XO.list) {
+  let hit = 0; for (let i = 0; i < 60; i++) { const f = X.hall(X.temple({ tier: i % 2 ? 'temple' : 'chapel', order: O.key, seed: seedOf(i) })).items.find(q => q.layer === 'focus'); if (O.venerate.piece ? f.key === O.venerate.piece : f.id === O.venerate.id) hit++; }
+  T.ok(O.key + ': ' + O.venerate.name + ' stands on its throne', hit === 60, hit + ' of 60');
+}
+/* ---- negatives */
+const t1 = X.temple({ tier: 'temple', seed: seedOf(2) }), H1 = X.hall(t1), clone = h => JSON.parse(JSON.stringify(h));
+const withItem = it => { const h = clone(H1); h.items.push(it); return [t1, h]; };
+const fewer = () => { const h = clone(H1); h.items.splice(h.items.findIndex(i => i.kind === 'seat'), 1); return [t1, h]; };
+const noFocus = () => { const h = clone(H1); h.items = h.items.filter(i => i.layer !== 'focus'); return [t1, h]; };
+T.neg('a piece set down in the nave\'s aisle is caught', sound, withItem({ layer: 'offer', kind: 'piece', room: 'nave', key: 'xanadu_court_censer', x: 0, y: 0, z: H1.nave.z0 + 3, ry: 0 }), [t1, H1]);
+T.neg('a seat that was counted and not drawn is caught', sound, fewer(), [t1, H1]);
+T.neg('an empty throne is caught', sound, noFocus(), [t1, H1]);
+T.neg('a piece outside its room is caught', sound, withItem({ layer: 'flank', kind: 'piece', room: 'sanctum', key: 'xanadu_court_lamp_tree', x: H1.sanctum.x1 + 2, y: 0, z: H1.sanctum.z0 + 1, ry: 0 }), [t1, H1]);
+T.done();

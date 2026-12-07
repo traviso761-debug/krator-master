@@ -71,13 +71,18 @@ def interiors_bundle():
 # (its rows and views), with the Orders (88v), the record (88w: XTEMPLE, on core/modhouse), the parts (88x) and the frame and defs
 # (88xb) from extra/, and the sheet's own library bind and tags read in place. The kit's sheet does not take them.
 TEMPLES = '--temples' in sys.argv
-XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88x-xt-temple-parts.js')   # no builders (88xb's defs reseed)
+XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88wb-xt-temple-hall.js', '88x-xt-temple-parts.js')   # no builders (88xb's and 88xc's defs reseed)
 if TEMPLES:
-    XT = list(XT_DATA) + ['88xb-xt-temples.js']
+    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+    # the halls' catalog pieces (altars, images, banners, lamps, prayer wheels): the catalog's furniture as one closure
+    # (KratorFurniture; targets/temples/94t places what 88xc hands it)
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    import furniture_bundle
     paths.update({f: os.path.join(HERE, 'extra', f) for f in XT})
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
-    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js'], pack='xanadu',
-                       virtual={'69d-interiors-bundle.js': interiors_bundle()}, target='temples')
+    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'], pack='xanadu',
+                       virtual={'69d-interiors-bundle.js': interiors_bundle(),
+                                '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu', 'qiblai'], tex=True)}, target='temples')
     BSRC.report()
     mf = os.path.join(HERE, 'build-manifest.json')
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None

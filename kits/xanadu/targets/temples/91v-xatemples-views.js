@@ -11,4 +11,11 @@
   over(S.filter(s=>s.key==='xa_temple_chapel'),row.family+' chapels',[.5,.55,.2,.8]);}
  /* one temple, from its front corner and above the door: '<label> portrait' */
  for(const s of SITES){const T=VERN.defs[s.key],H=T.h,W=s.key==='xa_temple_town'?24:15;if(s.label)VIEWS[s.label+' portrait']=[s.x-W*1.05,H*.42,s.z+W*1.5,s.x+W*.05,H*.26,s.z-W*.25];}
+ /* a hall from inside: at the street door at eye height, looking down the axis at the throne ('<label> inside'); from the
+    portal ('<label> sanctum'); and an open hall from above its front ('<label> above') */
+ if(typeof XT_HALLS!=='undefined')for(const h of XT_HALLS){const s=SITES.find(q=>Math.abs(q.x-h.x)<.5&&Math.abs(q.z-h.z)<.5);if(!s||!s.label)continue;
+  const H=h.hall,N=H.nave,A=H.sanctum,ty=h.y+Math.min(A.h*.42,2.6);
+  if(h.open)VIEWS[s.label+' above']=[h.x+N.x1*.9,h.y+A.h+N.z1-A.z0-4,h.z+N.z1+6,h.x,h.y+1,h.z+(A.z0+N.z1)/2-1];
+  else{VIEWS[s.label+' inside']=[h.x+.25,h.y+1.65,h.z+N.z1-.9,h.x,ty,h.z+A.z0+1];
+   VIEWS[s.label+' sanctum']=[h.x+.2,h.y+1.6,h.z+H.portal.z+1.6,h.x,ty,h.z+A.z0+1];}}
  const cx=(X0+X1)/2,cz=(Z0+Z1)/2,span=Math.max(X1-X0,Z1-Z0);VIEWS['All Orders']=[cx+span*.42,span*.42,Z1+span*.12,cx,0,cz+span*.04];})();
