@@ -159,7 +159,7 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  add(Object.assign({id:'wp.court',name:'The Debate Court (the examiner\'s seat, the clapping ground)',use:'debate court',ix:'ls-court',tier:4,outdoor:true,
   x0:WP.court.x0+6.8,x1:WP.court.x1-6.8,z0:WP.court.z0+6.8,z1:Math.min(WP.court.z1-6.5,A.z-A.r-6.5),h:30,layout:'debate'},o));
  const ah=add({id:'wp.assembly',name:'The Great Assembly Hall (the skylight columns, the cushions and low tables for 300, the abbot\'s throne)',sheet:'L3',building:'assembly',storey:0,
-  use:'assembly hall',ix:'ls-assembly',tier:4,circle:{x:A.x,z:A.z,r:A.r-.8,n:32},h:H2,layout:'assembly'});
+  use:'assembly hall',ix:'ls-assembly',tier:4,circle:{x:A.x,z:A.z,r:A.r-.8,n:32},h:2*ST,layout:'assembly'});   // its ceiling on the skylight columns' capitals (9 m); the drum's storeys over it are rooms (the upper storeys, below)
  ah.doors.push({id:'wp.assembly>porch',x:A.x,z:R2(A.z-A.r+.8),w:3.2,to:'the Assembly\'s porch (the Debate Court)',out:true});
  // the south door to the Red Vestibule, east of the throne and the altar (they stand on the hall's axis)
  {const zd=A.z+Math.sqrt((A.r-.8)*(A.r-.8)-25);ah.doors.push({id:'wp.assembly>red',x:A.x+5,z:R2(zd),w:2.2,to:'the Red Vestibule',out:true});}}
@@ -326,7 +326,24 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  gapLink('wp.k2.cells-w.b01','wp.k2.testimony',.5,1.2);gapLink('wp.k2.cells-e.a01','wp.k2.scriptorium',.5,1.2);
  gapLink('wp.k3.stair-west','wp.k3.w.in.stacks-w',.8,1.4);gapLink('wp.k3.stair-east','wp.k3.e.out.stacks-e',.8,1.4);
  gapLink('wp.k3.w.corridor','wp.k3.copyists',.2,1.6);gapLink('wp.k3.e.corridor','wp.k3.records',.8,1.6);
- gapLink('wp.k3.cells-w.b01','wp.k3.letters',.5,1.2);gapLink('wp.k3.cells-e.a01','wp.k3.secretary',.5,1.2);}
+ gapLink('wp.k3.cells-w.b01','wp.k3.letters',.5,1.2);gapLink('wp.k3.cells-e.a01','wp.k3.secretary',.5,1.2);
+ // the Assembly drum over the hall (2026-12-06, the owner: "this whole portion of Longsong is empty, unfilled space"): the
+ // hall is two storeys (BLUEPRINT.md R(6)) and the drum six, so the drum's storeys 2-3 and 4-5 are two double-height
+ // rooms under the cone, the round windows (storeys 4 and 5) lighting the upper one. The Upper Hall opens on the East
+ // Service Stair at storey 2 (a tunnel through the gap between the drum and the back range, on the drum's east point; the
+ // west stair's flight climbs past that point); a flight along its south side rises to the Top Hall's floor
+ {const A=P.building('assembly'),rk=k=>R2(A.r*(1-.03*k/A.floors)-.8);   // the brick's taper at the room's floor
+  const up=add({id:'wp.assembly.upper',name:'The Assembly\'s thangka hall (the drum over the hall: the great thangkas hung and stored, the long horns and the drums between the services)',
+   sheet:'L4',building:'assembly',storey:2,h:H2,use:'thangka hall',ix:'ls-gallery',tier:3,circle:{x:A.x,z:A.z,r:rk(2),n:32}});
+  const top=add({id:'wp.assembly.top',name:'The Register\'s reading room under the lantern (the great book\'s past volumes; the round windows over the valley)',
+   sheet:'L4',building:'assembly',storey:4,h:H2,use:'reading room',ix:'ls-library',tier:3,circle:{x:A.x,z:A.z,r:rk(4),n:32}});
+  gapLink('wp.k2.stair-east',up,(A.z-73.7)/(Math.min(94.2,up.z1)-72.8-1.8),1.4);
+  const zf=R2(A.z+9.8),rise=R2(top.y-up.y);
+  up.flight={a:[R2(A.x-7),zf],b:[R2(A.x+7),zf],w:1.4,n:Math.ceil(rise/.18),rise,to:top.id};
+  // the walkers' way up it (40d joins a door that names its room), and what the placer keeps clear round its head above
+  up.doors.push({id:up.id+'>flight',x:R2(A.x-7),z:zf,w:1.4,to:'the drum\'s wall stair (up to the reading room)',out:true,room:top.id,inner:true});
+  top.doors.push({id:top.id+'>flight',x:R2(A.x+7),z:zf,w:1.4,to:'the drum\'s wall stair (down to the thangka hall)',out:true,room:up.id,inner:true});
+  top.fixtures=[{id:top.id+'.stairhead',kind:'stair',x:R2(A.x+3.9),z:zf,ry:0,w:7.4,d:2.2,h:1.1,clearance:{front:.4}}];}}
 // the Red Palace's second storey: round the Founders' hall (rising through it), the upper kora, the treasury and the seals
 {const k=1,i=rpIn(k+1),o={sheet:'R1',building:'red-palace',storey:k},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=96,z1=RP.z+RP.d/2-i;
  const fr=row('rp.k1.front',x0,x1,z0,104,'x',[
@@ -582,6 +599,7 @@ const NAMED=[
  ['L3','The Great Assembly Hall'],['L3','The Hall of Welcome'],['L3','A monk\'s cell'],['L3','The refectory'],['L3','The kitchen'],['L3','The tea hall'],
  ['L4','The Hall of Testimony'],['L4','The Restoration Hall: Instruments'],['L4','The Restoration Hall: Machines'],['L4','The Cold Room of the Ancients'],
  ['L4','The Library\'s reading rooms'],['L4','The scriptorium'],['L4','The bindery'],['L4','The Loggia of the Court'],
+ ['L4','The Assembly\'s thangka hall'],['L4','The Register\'s reading room under the lantern'],
  ['R1','The Red Vestibule'],['R1','The inner kora'],['R1','The Hall of the Founders'],['R1','The Chapel of the Lost Monastery'],['R1','The Lamp Hall'],['R1','The Catalogue of the Archive'],
  ['R1','The Archivist and the Keepers\' Door'],['R2','Archive Stacks I: the Peoples'],['R2','Archive Stacks II: the Ancients'],['R2','The Conservators'],['R2','The Map Room'],
  ['R3','The Hall of Stillness'],['R3','The Chronicle Hall'],['R3','The Abbot\'s antechamber'],['R3','The Abbot\'s study'],['R3','The Abbot\'s bedchamber'],['R3','The Council of the Order'],['R3','The Council\'s clerks'],

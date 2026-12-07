@@ -187,6 +187,23 @@ function exportMetadata(){
  [['Through the Warden\'s gate into the open vault','lv.wardens-gate'],['The open vault (the forbidden depths)','lv.open-vault'],
   ['Down the Long Stair\'s foot into the hall','lv.procrastinator'],['The Procrastinator','lv.procrastinator'],
   ['The Procrastinator from below','lv.procrastinator']].forEach(([k,rm])=>addV(k,'vault',V[k],rm));
+ // every other place of interest (2026-12-06, the owner: "set new camera presets for all areas of interest that dont have
+ // one yet"): the drum's storeys over the Assembly; the page's other views (the festival's two need ?festival=1, which
+ // the export does not draw); then every rich room (tier 3 and 4) with no view yet, its eye in the corner on its door's
+ // side at eye height, looking across it
+ [['The Assembly thangka hall (over the hall)','wp.assembly.upper'],['The Register reading room (the lower round windows)','wp.assembly.top'],
+  ['The Register reading room (the upper round windows)','wp.assembly.top']].forEach(([k,rm])=>addV(k,'interior',V[k],rm));
+ {const done=new Set(views.map(v=>v.label));
+  Object.keys(V).forEach(k=>{if(done.has(k)||/festival/i.test(k))return;addV(k,'monastery_ext',V[k]);done.add(k);});
+  const seen=new Set(views.map(v=>v.room).filter(Boolean)),names=new Set(views.map(v=>v.label));
+  LS.ROOMS.list.forEach(r=>{if(seen.has(r.id)||r.tier<3||r.outdoor||r.roof||r.furnish==='vault'||r.furnish===false||r.stair||/corridor|stair|gallery_void/.test(r.use||''))return;
+   let nm=r.name.replace(/\s*\(.*$/,'').trim();if(names.has(nm))nm=r.name.length<90?r.name:nm+' ('+r.id+')';if(names.has(nm))return;names.add(nm);
+   const eh=Math.min(2.4,r.h*.55),th=Math.min(1.2,r.h*.3);
+   if(r.circle){const C=r.circle,d=r.doors.find(q=>!q.inner)||{x:C.x,z:C.z-C.r},a=Math.atan2(d.z-C.z,d.x-C.x)+.5,rr=C.r-1.4;
+    addV(nm,'interior',[C.x+Math.cos(a)*rr,r.y+eh,C.z+Math.sin(a)*rr,C.x-Math.cos(a)*C.r*.5,r.y+th,C.z-Math.sin(a)*C.r*.5],r.id);return;}
+   const d=r.doors[0],near=d?[d.x<(r.x0+r.x1)/2?r.x0:r.x1,d.z<(r.z0+r.z1)/2?r.z0:r.z1]:[r.x0,r.z0],
+    ex=near[0]===r.x0?r.x0+.7:r.x1-.7,ez=near[1]===r.z0?r.z0+.7:r.z1-.7,tx=near[0]===r.x0?r.x1-.8:r.x0+.8,tz=near[1]===r.z0?r.z1-.8:r.z0+.8;
+   addV(nm,'interior',[ex,r.y+eh,ez,tx,r.y+th,tz],r.id);});}
  const rooms=[],tableRooms=[];
  LS.ROOMS.list.forEach(r=>{if(r.roof||r.furnish==='vault')return;
   tableRooms.push(r);
