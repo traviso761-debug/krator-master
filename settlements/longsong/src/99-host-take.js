@@ -48,6 +48,10 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['The refectory']=I('wp.k1.refectory',(r,x,z)=>[r.x1-1,r.y+3,r.z0+1,x-3,r.y+.4,r.z0+22]);
   V['The Council of the Order']=I('rp.k5.council.council',(r,x,z)=>[r.x1-2,r.y+3.4,r.z0+2,x,r.y+.8,z]);
   V['The Chronicle Hall']=I('rp.k7.chronicle',(r,x,z)=>[x+8,r.y+4,r.z1-1.5,x,r.y+1.2,r.z0+4]);
+  // the Assembly drum's storeys over the hall (2026-12-06): its thangka hall, and its reading room at each ring of windows
+  V['The Assembly thangka hall (over the hall)']=I('wp.assembly.upper',(r,x,z)=>[r.circle.x-3,r.y+3.2,r.circle.z-r.circle.r+1.6,r.circle.x+2,r.y+2.2,r.circle.z+9]);
+  V['The Register reading room (the lower round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x-3,r.y+1.9,r.circle.z-5,r.circle.x+12,r.y+2,r.circle.z+3]);
+  V['The Register reading room (the upper round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x+2,r.y+5.4,r.circle.z-6,r.circle.x-12.5,r.y+6.4,r.circle.z+2]);
   V['The Hall of Hours (the clocks)']=I('lr.hours',(r,x,z)=>[r.circle.x,r.y+2.4,r.circle.z-r.circle.r+1,r.circle.x,r.y+1.4,r.circle.z+2]);}
  return V;})();
 

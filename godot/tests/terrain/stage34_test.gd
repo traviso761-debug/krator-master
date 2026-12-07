@@ -205,8 +205,9 @@ func _run() -> void:
 			"Longsong outer meadow grows dense 3D grass sward underfoot",
 			"grass_near=%d  grass_mid=%d" % [int(fl_mead.get("grass_near", 0)), int(fl_mead.get("grass_mid", 0))])
 
-		# Inside Great Assembly Hall (local 0, 44.5, 42): StreamGrass must cull to 0!
-		var hall_w := m_orig + m_rot * Vector3(0.0, 44.5, 42.0)
+		# Inside Great Assembly Hall (local 0, 44.5, 80: the drum's centre, 4.5 m over its floor, under its 9 m ceiling; the
+		# point was z 42 until 2026-12-06, the open Debate Court, where no room is): StreamGrass must cull to 0!
+		var hall_w := m_orig + m_rot * Vector3(0.0, 44.5, 80.0)
 		var fl_hall := S.refresh_flora_at(hall_w)
 		_ok(int(fl_hall.get("grass_near", -1)) == 0 and int(fl_hall.get("grass_mid", -1)) == 0,
 			"StreamGrass culls to 0 instances when camera is inside a Longsong indoor hall")

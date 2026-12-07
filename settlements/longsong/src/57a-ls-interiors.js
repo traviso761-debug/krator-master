@@ -264,7 +264,7 @@ function compute(r){const t0=performance.now(),seed=parseInt(hash(r.id),16)%1000
   if(r.feature==='slowwater'){const xm=(r.x0+r.x1)*.5,zm=(r.z0+r.z1)*.5,bw=Math.min(3.5,(r.x1-r.x0)-2.8)+.8,bd=Math.min(3.5,(r.z1-r.z0)-2.8)+.9;
    fixtures.push({id:r.id+'.slowwater',kind:'fountain',x:xm,z:zm,ry:0,w:bw,d:bd,h:3.4});}
   (r.fixtures||[]).forEach(f=>fixtures.push(Object.assign({},f)));   // what the room's builder puts in it first (the depths': 40c)
-  const doors=r.doors.map(d=>({id:d.id,at:[d.x,d.z],w:Math.min(d.w,1.6),to:d.to,swing:'none',leaf:false}));
+  const doors=r.doors.filter(d=>!d.inner).map(d=>({id:d.id,   /* (an inner door is a flight's foot or head in mid-room, 40c: the walkers' way, not a wall's) */at:[d.x,d.z],w:Math.min(d.w,1.6),to:d.to,swing:'none',leaf:false}));
   try{IX.clearRooms();
    const R=ROOM({building:r.building,kind:r.ix,poly:r.poly,y:r.y,h:r.h,doors,windows:[],culture:r.culture,wealth:r.wealth,id:r.id,seed,level:r.storey||0,fixtures});
    const big=r.area>260,plan=furnishRoom(R,AD,{seed:7,cell:big?.25:.12,agent:.25,passes:big?1:3,backtrack:big?0:24,optional:!full});

@@ -1,0 +1,294 @@
+{
+	"_note": "Camera views of what the Godot valley scene (godot/oidong.gd) adds to Longsong and the case's own views do not show: the dojo (krator/kdojo.gd), the Radio Room and its mast (oidong/ov_monastery_ops.gd), the sealed things in the Procrastinator's niches (oidong/ov_monastery_vault.gd), the woodblock press hero station, the econ and affairs dressing (oidong/ov_monastery_props.gd) and the Shingkha lodge. Keyed by the monastery case's folder; eye and target in the case's page frame (metres; ov_monastery.gd to_world seats them; where `ground` is true, eye and target y are heights over the valley's ground, which oidong.gd puts under them). ov_monastery.gd views() appends them to the case's views. If a piece moves, move its view here.",
+	"sq80bzd7ep-monastery": [
+		{
+			"label": "The dojo: the sparring floor",
+			"kind": "interior",
+			"room": "wp.k0.drill",
+			"eye": [
+				-51.2,
+				42.5,
+				28.7
+			],
+			"target": [
+				-62.5,
+				40.5,
+				24.4
+			],
+			"what": "kdojo floor, master, fighters"
+		},
+		{
+			"label": "The dojo: the gym (the training stations)",
+			"kind": "interior",
+			"room": "wp.k0.drill",
+			"eye": [
+				-78.6,
+				42.4,
+				28.8
+			],
+			"target": [
+				-66.5,
+				40.6,
+				22.7
+			],
+			"what": "dojo.json gym"
+		},
+		{
+			"label": "The Radio Room: the shortwave consoles",
+			"kind": "interior",
+			"room": "rw.k2.map-room",
+			"eye": [
+				62.0,
+				51.6,
+				111.0
+			],
+			"target": [
+				81.0,
+				50.3,
+				126.0
+			],
+			"what": "RadioConsole_0..3 on the east wall"
+		},
+		{
+			"label": "The Radio Room: the world-map table",
+			"kind": "interior",
+			"room": "rw.k2.map-room",
+			"eye": [
+				63.0,
+				52.6,
+				136.5
+			],
+			"target": [
+				72.0,
+				49.6,
+				124.5
+			],
+			"what": "KratorWorldMapTable"
+		},
+		{
+			"label": "The Radio Room's aerial mast (over the roof)",
+			"kind": "monastery_ext",
+			"room": null,
+			"eye": [
+				118.0,
+				80.0,
+				150.0
+			],
+			"target": [
+				80.0,
+				66.0,
+				124.0
+			],
+			"what": "RadioAerialMast at page (80, 69, 124)"
+		},
+		{
+			"label": "The sealed things: LS-001 The Hungry Hour",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				10.44,
+				-59.5,
+				141.59
+			],
+			"target": [
+				11.51,
+				-59.4,
+				132.21
+			],
+			"what": "Seal_LS_001"
+		},
+		{
+			"label": "The sealed things: LS-002 The Bell That Rings Backward",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				20.4,
+				-59.5,
+				154.37
+			],
+			"target": [
+				27.79,
+				-59.4,
+				148.49
+			],
+			"what": "Seal_LS_002"
+		},
+		{
+			"label": "The sealed things: LS-003 The Unfinished Fire",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				18.41,
+				-59.5,
+				170.44
+			],
+			"target": [
+				27.79,
+				-59.4,
+				171.51
+			],
+			"what": "Seal_LS_003"
+		},
+		{
+			"label": "The sealed things: LS-004 The Moth of Many Eyes",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				5.63,
+				-59.5,
+				180.4
+			],
+			"target": [
+				11.51,
+				-59.4,
+				187.79
+			],
+			"what": "Seal_LS_004"
+		},
+		{
+			"label": "The sealed things: LS-005 The Falling Drop",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				-10.44,
+				-59.5,
+				178.41
+			],
+			"target": [
+				-11.51,
+				-59.4,
+				187.79
+			],
+			"what": "Seal_LS_005"
+		},
+		{
+			"label": "The sealed things: LS-006 The Second Sun",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				-20.4,
+				-59.5,
+				165.63
+			],
+			"target": [
+				-27.79,
+				-59.4,
+				171.51
+			],
+			"what": "Seal_LS_006"
+		},
+		{
+			"label": "The sealed things: LS-007 The Smiling Door",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				-18.41,
+				-59.5,
+				149.56
+			],
+			"target": [
+				-27.79,
+				-59.4,
+				148.49
+			],
+			"what": "Seal_LS_007"
+		},
+		{
+			"label": "The sealed things: LS-008 (left blank)",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				-5.63,
+				-59.5,
+				139.6
+			],
+			"target": [
+				-11.51,
+				-59.4,
+				132.21
+			],
+			"what": "Seal_LS_008"
+		},
+		{
+			"label": "The sealed things: the ring of niches round the Procrastinator",
+			"kind": "vault",
+			"room": "lv.procrastinator",
+			"eye": [
+				15.56,
+				-55.0,
+				144.44
+			],
+			"target": [
+				24.0,
+				-59.0,
+				169.95
+			],
+			"what": "the eight niches"
+		},
+		{
+			"label": "The Printing House: the woodblock press",
+			"kind": "interior",
+			"room": "ward.printing-house.k0.press-hall",
+			"eye": [
+				-151.2,
+				-5.6,
+				-131.6
+			],
+			"target": [
+				-157.5,
+				-6.6,
+				-138.4
+			],
+			"what": "longsong_woodblock_press"
+		},
+		{
+			"label": "The Diplomatic Pavilion (the tribute chests and banners)",
+			"kind": "monastery_ext",
+			"room": null,
+			"eye": [
+				36.0,
+				-5.3,
+				-149.0
+			],
+			"target": [
+				36.0,
+				-6.4,
+				-161.0
+			],
+			"what": "Banner_Gifts*, Chest_*Tribute"
+		},
+		{
+			"label": "The caravanserai courtyard: the customs desk",
+			"kind": "monastery_ext",
+			"room": null,
+			"eye": [
+				134.0,
+				-5.0,
+				-172.0
+			],
+			"target": [
+				144.0,
+				-6.8,
+				-160.0
+			],
+			"what": "CartYard_CustomsTallyDesk"
+		},
+		{
+			"label": "Shingkha: the Yuni Geomancers' lodge (outside the walls)",
+			"kind": "monastery_ext",
+			"room": null,
+			"eye": [
+				528.0,
+				6.5,
+				726.0
+			],
+			"target": [
+				513.5,
+				2.5,
+				740.5
+			],
+			"what": "ShingkhaGeomancersLodge",
+			"ground": true
+		}
+	]
+}

@@ -626,15 +626,28 @@ func room_at(p: Vector3, slack: float = 0.55) -> Dictionary:
 	return {}
 
 
-## the case's named views in the world: [{label, kind, eye, target, room}]
+## the case's named views in the world: [{label, kind, eye, target, room}]; then the views of what this scene adds to the
+## case (the dojo, the Radio Room, the sealed things, the hero stations, the lodge: data/game/monastery_views.json, keyed by
+## the case's folder, in the page frame). A view with `ground` stands on the valley's ground, not the case's: its eye and
+## target y are heights over that ground, given back as `ground_dy` [eye, target] for the scene to put its height under
+const EXTRA_VIEWS := "res://data/game/monastery_views.json"
+
+
 func views() -> Array:
 	var out: Array = []
-	for v_v: Variant in (imeta.get("views", []) as Array):
+	var extra: Variant = KData.read_json(EXTRA_VIEWS) if FileAccess.file_exists(EXTRA_VIEWS) else null
+	var ev: Array = []
+	if extra is Dictionary and M.has("case"):
+		ev = (extra as Dictionary).get(str(M["case"]).get_file(), [])
+	for v_v: Variant in (imeta.get("views", []) as Array) + ev:
 		var v: Dictionary = v_v
 		var e: Array = v["eye"]
 		var t: Array = v["target"]
-		out.append({"label": str(v.get("label", "")), "kind": str(v.get("kind", "")), "room": v.get("room"),
-			"eye": to_world(Vector3(float(e[0]), float(e[1]), float(e[2]))), "target": to_world(Vector3(float(t[0]), float(t[1]), float(t[2])))})
+		var V := {"label": str(v.get("label", "")), "kind": str(v.get("kind", "")), "room": v.get("room"),
+			"eye": to_world(Vector3(float(e[0]), float(e[1]), float(e[2]))), "target": to_world(Vector3(float(t[0]), float(t[1]), float(t[2])))}
+		if bool(v.get("ground", false)):
+			V["ground_dy"] = [float(e[1]), float(t[1])]
+		out.append(V)
 	return out
 
 

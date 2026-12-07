@@ -9,6 +9,7 @@
   "kits/qiblai/src"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "settlements/beacon/gen/69wb-bc-ground.js",
   "kits/xanadu/src/80f-xa-fort-data.js",
   "kits/xanadu/src/80g-xa-fort.js",
@@ -22,6 +23,7 @@
  "packSide": true,
  "packFrom": "kits/qiblai",
  "deterministic": [
+  "10-core-modhouse.js",
   "69wb-bc-ground.js",
   "80f-xa-fort-data.js",
   "89p-anc-beacon-lamp.js",

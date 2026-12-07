@@ -440,12 +440,14 @@ function lsDrum(x,y,z,R,o){
  const cylHoles=[],plinthHoles=[];
  if(typeof LS!=='undefined'&&LS.ROOMS&&LS.ROOMS.list){
   for(const r of LS.ROOMS.list){
-   if(!r.circle||Math.hypot(r.circle.x-x,r.circle.z-z)>1.5||Math.abs(r.y-y)>1.5)continue;
+   // the rooms in the drum: its base room's doors out, and an upper storey's tunnel doors (the Assembly's thangka hall)
+   if(!r.circle||Math.hypot(r.circle.x-x,r.circle.z-z)>1.5||r.y<y-1.5||r.y>y+H-1)continue;
+   const atBase=Math.abs(r.y-y)<=1.5;
    for(const d of (r.doors||[])){
-    if(!d.out)continue;
-    const ang=Math.atan2(d.z-z,d.x-x),dw=d.w||2.0,dh=Math.min(3.4,r.h-.3);
-    cylHoles.push({a:ang,hw:dw*.52,v0:y,v1:y+dh,door:true,ry:r.y});
-    plinthHoles.push({a:ang,hw:dw*.54,v0:r.y,v1:yg+(y-yg+1.2)});
+    if(d.inner||!(atBase?d.out:d.gap))continue;
+    const ang=Math.atan2(d.z-z,d.x-x),dw=d.w||2.0,dh=Math.min(3.4,r.h-.3),v0=atBase?y:r.y;
+    cylHoles.push({a:ang,hw:dw*.52,v0,v1:v0+dh,door:true,ry:r.y});
+    if(atBase)plinthHoles.push({a:ang,hw:dw*.54,v0:r.y,v1:yg+(y-yg+1.2)});
    }
   }
  }

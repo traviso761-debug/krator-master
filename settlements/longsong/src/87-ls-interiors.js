@@ -101,7 +101,7 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
  // room's below the painted band. windowsOf(r) -> [{edge, u0, u1, v0, v1, dd (the depth to the face), x, y, z, nx, nz, round}]
  const WIN_OF={};
  function windowsOf(r){if(WIN_OF[r.id])return WIN_OF[r.id];const out=[];if(r.outdoor||!r.poly)return (WIN_OF[r.id]=out);
-  const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,y0=r.y,y1=r.id==='wp.assembly'?66.8:r.y+r.h;
+  const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,y0=r.y,y1=r.y+r.h;
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;
    let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}
    for(const w of LS_WINS){if(w[3]*-nx+w[4]*-nz<.9||w[1]<y0+.25||w[1]+w[6]>y1-.55)continue;
@@ -132,6 +132,25 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
    const xm=(xa+xb)/2,zm=(za+zb)/2;
    if(holes&&holes.some(h=>xm>h.x0&&xm<h.x1&&zm>h.z0&&zm<h.z1))continue;
    quad(B,f,[xa,y,za],[xb,y,za],[xb,y,zb],[xa,y,zb],[0,ny,0],C);}}
+ // the same for a round room (a convex outline P [[x, z]]): the cells round the holes, each clipped to the outline
+ // (Sutherland-Hodgman on a convex polygon) and fanned (the Assembly drum's storeys, where its flight comes through)
+ function cSlab(B,f,P,y,ny,holes,C){
+  const n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n;
+  const X=P.map(p=>p[0]),Z=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),z0=Math.min(...Z),z1=Math.max(...Z);
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const xs=[...new Set([x0,x1].concat(...holes.map(h=>[cl(h.x0,x0,x1),cl(h.x1,x0,x1)])))].sort((a,b)=>a-b);
+  const zs=[...new Set([z0,z1].concat(...holes.map(h=>[cl(h.z0,z0,z1),cl(h.z1,z0,z1)])))].sort((a,b)=>a-b);
+  // the outline's edges as inside half-planes (the side its centre is on)
+  const E=P.map((p,i)=>{const q=P[(i+1)%n],ex=q[0]-p[0],ez=q[1]-p[1],s=Math.sign(ex*(cz-p[1])-ez*(cx-p[0]))||1;return [p,ex,ez,s];});
+  const clip=poly=>{for(const [p,ex,ez,s] of E){const side=v=>s*(ex*(v[1]-p[1])-ez*(v[0]-p[0])),out=[];
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],sa=side(a),sb=side(b);
+     if(sa>=0)out.push(a);if((sa>=0)!==(sb>=0)){const t=sa/(sa-sb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
+    poly=out;if(poly.length<3)return poly;}return poly;};
+  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
+   const xa=xs[i-1],xb=xs[i],za=zs[j-1],zb=zs[j];if(xb-xa<.008||zb-za<.008)continue;
+   const xm=(xa+xb)/2,zm=(za+zb)/2;if(holes.some(h=>xm>h.x0&&xm<h.x1&&zm>h.z0&&zm<h.z1))continue;
+   const q=clip([[xa,za],[xb,za],[xb,zb],[xa,zb]]);
+   for(let k=1;k<q.length-1;k++)tri(B,f,[q[0][0],y,q[0][1]],[q[k][0],y,q[k][1]],[q[k+1][0],y,q[k+1][1]],[0,ny,0],C);}}
  // Analytic smooth per-vertex-normal 3D water droplet / meniscus mesh emitter into bucket `still`
  function addDrop(B,cx,cy,cz,rx,ry,taper,C){
   const NA=28,NR=18;
@@ -210,8 +229,10 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   for(let j=1;j<pts.length;j++){const v0=pts[j-1],v1=pts[j];if(v1-v0<.005)continue;
    const vm=(v0+v1)*.5,col=(friezeCol&&vm>fb0-.002&&vm<fb1+.002)?friezeCol:wc;
    quad(B,f,at(s0,v0),at(s1,v0),at(s1,v1),at(s0,v1),N,col);}}
- function roomShell(B,r){const y0=r.y,y1=r.y+r.h,isAsm=r.id==='wp.assembly',yWall1=isAsm?66.8:y1;
-  const openCone=isAsm||r.id==='lr.hours'||r.id==='lr.observatory'||r.id==='lr.watch';
+ function roomShell(B,r){const y0=r.y,y1=r.y+r.h,isAsm=r.id==='wp.assembly',yWall1=y1;
+  // (the Assembly was drawn open to its cone until 2026-12-06: its walls ran to the drum's top round 18 m of empty drum; it
+  // is now ceiled on its columns' capitals, the drum's upper storeys rooms of their own, 40c)
+  const openCone=r.id==='lr.hours'||r.id==='lr.observatory'||r.id==='lr.watch';
   const sacred=r.tier>=4||r.building==='red-palace'&&r.tier>=3,wc=sacred?RED:r.tier>=3?OCHRE:WHITE,friezeCol=sacred?BLUE:LAC;
   const P0=r.poly,n=P0.length,cx=P0.reduce((s,p)=>s+p[0],0)/n,cz=P0.reduce((s,p)=>s+p[1],0)/n;
   CUR_BOX=r.outdoor?null:[r.x0,y0+.02,r.z0,r.x1,yWall1,r.z1];
@@ -233,6 +254,20 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
     quad(B,'wood',[hx0,y0-.33,hz1],[hx0,y0-.33,hz0],[hx0,y0+.02,hz0],[hx0,y0+.02,hz1],[1,0,0],DARK);
     quad(B,'wood',[hx1,y0-.33,hz0],[hx1,y0-.33,hz1],[hx1,y0+.02,hz1],[hx1,y0+.02,hz0],[-1,0,0],DARK);
    });
+  }else if(r.circle&&(fHoles||cHoles)){
+   // a round room a flight comes through (the Assembly drum's storeys): the slabs round the opening, its rim kerbed
+   cSlab(B,ff,P,y0+.02,1,fHoles||[],fc);
+   if(!openCone)cSlab(B,'wood',P,y1,-1,cHoles||[],CEIL);
+   if(fHoles)fHoles.forEach(h=>{const hx0=h.x0,hx1=h.x1,hz0=h.z0,hz1=h.z1;
+    quad(B,'wood',[hx0,y0-.33,hz0],[hx1,y0-.33,hz0],[hx1,y0+.02,hz0],[hx0,y0+.02,hz0],[0,0,1],DARK);
+    quad(B,'wood',[hx1,y0-.33,hz1],[hx0,y0-.33,hz1],[hx0,y0+.02,hz1],[hx1,y0+.02,hz1],[0,0,-1],DARK);
+    quad(B,'wood',[hx0,y0-.33,hz1],[hx0,y0-.33,hz0],[hx0,y0+.02,hz0],[hx0,y0+.02,hz1],[1,0,0],DARK);
+    quad(B,'wood',[hx1,y0-.33,hz0],[hx1,y0-.33,hz1],[hx1,y0+.02,hz1],[hx1,y0+.02,hz0],[-1,0,0],DARK);
+    // the rail round the opening's long sides and its far end (the flight arrives at its near end)
+    const head=h.head||[hx1,hz1],far=Math.abs(head[0]-hx0)<Math.abs(head[0]-hx1)?hx1:hx0;
+    for(const zr of [hz0,hz1])box(B,'wood',hx0,hx1,y0+.95,y0+1.05,zr-.04,zr+.04,DARK);
+    box(B,'wood',far-.04,far+.04,y0+.95,y0+1.05,hz0,hz1,DARK);
+    for(let k=0;k<=6;k++){const xx=hx0+(hx1-hx0)*k/6;for(const zr of [hz0,hz1])box(B,'wood',xx-.035,xx+.035,y0+.02,y0+.95,zr-.035,zr+.035,DARK);}});
   }else{
    const Q=P.map(p=>{const dx=cx-p[0],dz=cz-p[1],d=Math.hypot(dx,dz),t=d>.05?Math.min(.42,.85/d):0;return [p[0]+dx*t,p[1]+dz*t];});
    for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],pi=Q[i],qi=Q[(i+1)%n];
@@ -241,15 +276,16 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
     if(!openCone){
      quad(B,'wood',[p[0],y1,p[1]],[q[0],y1,q[1]],[qi[0],y1,qi[1]],[pi[0],y1,pi[1]],[0,-1,0],CEIL);
      tri(B,'wood',[cx,y1,cz],[pi[0],y1,pi[1]],[qi[0],y1,qi[1]],[0,-1,0],CEIL);}}
-   // Great Assembly Hall: coffered lacquered lantern collar resting cleanly ABOVE the 12 skylight column capitals (y = 49.04..49.42), open in the center to the roof lantern!
+   // Great Assembly Hall: the lacquered ring beam the twelve skylight columns' capitals carry (r 7.4, their tops at the
+   // ceiling, y1), and inside it the lantern well's gilded mandala ceiling, 2 cm under the boards
    if(isAsm&&r.circle){
-    const rIn=6.55,rOut=r.circle.r-.35,yc0=y1+.04,yc1=y1+.42;
-    for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2,ca0=Math.cos(a0),sa0=Math.sin(a0),ca1=Math.cos(a1),sa1=Math.sin(a1);
-     const i0=[cx+ca0*rIn,yc0,cz+sa0*rIn],i1=[cx+ca1*rIn,yc0,cz+sa1*rIn],o0=[cx+ca0*rOut,yc0,cz+sa0*rOut],o1=[cx+ca1*rOut,yc0,cz+sa1*rOut];
-     const it0=[cx+ca0*rIn,yc1,cz+sa0*rIn],it1=[cx+ca1*rIn,yc1,cz+sa1*rIn],ot0=[cx+ca0*rOut,yc1,cz+sa0*rOut],ot1=[cx+ca1*rOut,yc1,cz+sa1*rOut];
-     quad(B,'wood',o0,o1,i1,i0,[0,-1,0],CEIL);
-     quad(B,'wood',i0,i1,o1,o0,[0,1,0],DARK);
-     quad(B,'wood',i1,i0,it0,it1,[-(ca0+ca1)*.5,0,-(sa0+sa1)*.5],LAC);}
+    const rIn=6.55,rOut=8.25,yb0=y1-.38,yb1=y1-.01,yg=y1-.02,NS=48;
+    for(let i=0;i<NS;i++){const a0=i/NS*Math.PI*2,a1=(i+1)/NS*Math.PI*2,ca0=Math.cos(a0),sa0=Math.sin(a0),ca1=Math.cos(a1),sa1=Math.sin(a1);
+     const pt=(rr,yy,c,s)=>[cx+c*rr,yy,cz+s*rr];
+     quad(B,'wood',pt(rOut,yb0,ca0,sa0),pt(rOut,yb0,ca1,sa1),pt(rIn,yb0,ca1,sa1),pt(rIn,yb0,ca0,sa0),[0,-1,0],LAC);
+     quad(B,'wood',pt(rIn,yb0,ca0,sa0),pt(rIn,yb0,ca1,sa1),pt(rIn,yb1,ca1,sa1),pt(rIn,yb1,ca0,sa0),[-(ca0+ca1)*.5,0,-(sa0+sa1)*.5],LAC);
+     quad(B,'wood',pt(rOut,yb0,ca1,sa1),pt(rOut,yb0,ca0,sa0),pt(rOut,yb1,ca0,sa0),pt(rOut,yb1,ca1,sa1),[(ca0+ca1)*.5,0,(sa0+sa1)*.5],LAC);
+     tri(B,'wood',[cx,yg,cz],pt(rIn,yg,ca0,sa0),pt(rIn,yg,ca1,sa1),[0,-1,0],(i%2)?OCHRE:BLUE);}
    }
   }
   // the walls' inner faces (inset by WALL_IN = 4.5 cm so back-to-back partitions have 9 cm thickness and zero Z-fighting!)

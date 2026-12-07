@@ -2228,6 +2228,1071 @@
               -38,
               160
             ]
+          },
+          {
+            "eye": [
+              -3,
+              52.2,
+              68.54
+            ],
+            "kind": "interior",
+            "label": "The Assembly thangka hall (over the hall)",
+            "room": "wp.assembly.upper",
+            "target": [
+              2,
+              51.2,
+              89
+            ]
+          },
+          {
+            "eye": [
+              -3,
+              59.9,
+              75
+            ],
+            "kind": "interior",
+            "label": "The Register reading room (the lower round windows)",
+            "room": "wp.assembly.top",
+            "target": [
+              12,
+              60,
+              83
+            ]
+          },
+          {
+            "eye": [
+              2,
+              63.4,
+              74
+            ],
+            "kind": "interior",
+            "label": "The Register reading room (the upper round windows)",
+            "room": "wp.assembly.top",
+            "target": [
+              -12.5,
+              64.4,
+              82
+            ]
+          },
+          {
+            "eye": [
+              -160,
+              62,
+              -640
+            ],
+            "kind": "monastery_ext",
+            "label": "Longsong from across the stream (north)",
+            "room": null,
+            "target": [
+              0,
+              52,
+              40
+            ]
+          },
+          {
+            "eye": [
+              70,
+              -12.65,
+              -330
+            ],
+            "kind": "monastery_ext",
+            "label": "The Great Gate and the bridge",
+            "room": null,
+            "target": [
+              0,
+              0.5,
+              -200
+            ]
+          },
+          {
+            "eye": [
+              96,
+              94.5,
+              112
+            ],
+            "kind": "monastery_ext",
+            "label": "Over the ward from the Eastern Watch",
+            "room": null,
+            "target": [
+              -40,
+              -4,
+              -120
+            ]
+          },
+          {
+            "eye": [
+              -24,
+              4.5,
+              -58
+            ],
+            "kind": "monastery_ext",
+            "label": "The drill ground (lightning hands)",
+            "room": null,
+            "target": [
+              -50,
+              -0.5,
+              -30
+            ]
+          },
+          {
+            "eye": [
+              290,
+              30,
+              60
+            ],
+            "kind": "monastery_ext",
+            "label": "The hermits' cliff (east face)",
+            "room": null,
+            "target": [
+              150,
+              20,
+              90
+            ]
+          },
+          {
+            "eye": [
+              -220,
+              -0.4,
+              -305
+            ],
+            "kind": "monastery_ext",
+            "label": "The lotus pond and the valley road",
+            "room": null,
+            "target": [
+              -290,
+              -8.4,
+              -235
+            ]
+          },
+          {
+            "eye": [
+              -1400,
+              260,
+              -2600
+            ],
+            "kind": "monastery_ext",
+            "label": "From afar (the valley and its walls)",
+            "room": null,
+            "target": [
+              0,
+              40,
+              0
+            ]
+          },
+          {
+            "eye": [
+              26,
+              1.5,
+              -198
+            ],
+            "kind": "monastery_ext",
+            "label": "The Chapterhouse Court (inside the gate)",
+            "room": null,
+            "target": [
+              0,
+              -6.5,
+              -170
+            ]
+          },
+          {
+            "eye": [
+              0,
+              70,
+              -30
+            ],
+            "kind": "monastery_ext",
+            "label": "The Assembly drum and the Debate Court's arcades",
+            "room": null,
+            "target": [
+              0,
+              54,
+              70
+            ]
+          },
+          {
+            "eye": [
+              150,
+              80,
+              40
+            ],
+            "kind": "monastery_ext",
+            "label": "The Eastern Watch (the louvre tower)",
+            "room": null,
+            "target": [
+              96,
+              80,
+              118
+            ]
+          },
+          {
+            "eye": [
+              230,
+              35.82,
+              -170
+            ],
+            "kind": "monastery_ext",
+            "label": "The east fields and the chorten garden",
+            "room": null,
+            "target": [
+              420,
+              4.83,
+              60
+            ]
+          },
+          {
+            "eye": [
+              0,
+              68.86,
+              220
+            ],
+            "kind": "monastery_ext",
+            "label": "The south terraces and the tea garden",
+            "room": null,
+            "target": [
+              -60,
+              12.19,
+              560
+            ]
+          },
+          {
+            "eye": [
+              -60,
+              1.33,
+              -262
+            ],
+            "kind": "monastery_ext",
+            "label": "The rice pools and the tsampa mill",
+            "room": null,
+            "target": [
+              -150,
+              -10.53,
+              -252
+            ]
+          },
+          {
+            "eye": [
+              -130,
+              -1.5,
+              -184
+            ],
+            "kind": "monastery_ext",
+            "label": "The paper mill's wheel and its race",
+            "room": null,
+            "target": [
+              -150,
+              -6.5,
+              -193.5
+            ]
+          },
+          {
+            "eye": [
+              0,
+              -13.03,
+              -365.69
+            ],
+            "kind": "monastery_ext",
+            "label": "The stream from the bridge",
+            "room": null,
+            "target": [
+              -320,
+              -21.63,
+              -280
+            ]
+          },
+          {
+            "eye": [
+              -600,
+              15.98,
+              876
+            ],
+            "kind": "monastery_ext",
+            "label": "The yak pastures",
+            "room": null,
+            "target": [
+              -626,
+              13.83,
+              904
+            ]
+          },
+          {
+            "eye": [
+              -34.5,
+              42.28,
+              29.5
+            ],
+            "kind": "interior",
+            "label": "The Lower Gate: the threshold desk",
+            "room": "gate.k0.hall",
+            "target": [
+              -25.6,
+              41.2,
+              20.6
+            ]
+          },
+          {
+            "eye": [
+              -43.5,
+              46.78,
+              28.5
+            ],
+            "kind": "interior",
+            "label": "The guest rooms of the Hall of Welcome",
+            "room": "wp.k1.front-w.guests",
+            "target": [
+              -78.4,
+              45.7,
+              22.6
+            ]
+          },
+          {
+            "eye": [
+              16.1,
+              46.78,
+              28.5
+            ],
+            "kind": "interior",
+            "label": "The Hall of Welcome",
+            "room": "wp.k1.welcome",
+            "target": [
+              -16.4,
+              45.7,
+              22.6
+            ]
+          },
+          {
+            "eye": [
+              -33.9,
+              51.28,
+              28.5
+            ],
+            "kind": "interior",
+            "label": "The Hall of Testimony",
+            "room": "wp.k2.testimony",
+            "target": [
+              -78.4,
+              50.2,
+              22.6
+            ]
+          },
+          {
+            "eye": [
+              55,
+              51.28,
+              93.5
+            ],
+            "kind": "interior",
+            "label": "The Library's second reading room",
+            "room": "wp.k2.e.out.library-2",
+            "target": [
+              35.6,
+              50.2,
+              31.6
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              42.28,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "The Red Vestibule",
+            "room": "rp.k0.vestibule",
+            "target": [
+              -11.2,
+              41.2,
+              103.2
+            ]
+          },
+          {
+            "eye": [
+              27.3,
+              42.28,
+              104.7
+            ],
+            "kind": "interior",
+            "label": "The inner kora",
+            "room": "rp.k0.kora-n",
+            "target": [
+              -27.2,
+              41.2,
+              107.2
+            ]
+          },
+          {
+            "eye": [
+              -27.3,
+              42.28,
+              140.7
+            ],
+            "kind": "interior",
+            "label": "The inner kora (south)",
+            "room": "rp.k0.kora-s",
+            "target": [
+              27.2,
+              41.2,
+              143.2
+            ]
+          },
+          {
+            "eye": [
+              -24.7,
+              42.28,
+              108.7
+            ],
+            "kind": "interior",
+            "label": "The inner kora (west)",
+            "room": "rp.k0.kora-w",
+            "target": [
+              -27.2,
+              41.2,
+              139.2
+            ]
+          },
+          {
+            "eye": [
+              27.3,
+              42.28,
+              108.7
+            ],
+            "kind": "interior",
+            "label": "The inner kora (east)",
+            "room": "rp.k0.kora-e",
+            "target": [
+              24.8,
+              41.2,
+              139.2
+            ]
+          },
+          {
+            "eye": [
+              -28.7,
+              42.28,
+              118.7
+            ],
+            "kind": "interior",
+            "label": "The Lamp Hall",
+            "room": "rp.k0.lamp-hall",
+            "target": [
+              -57.95,
+              41.2,
+              147.95
+            ]
+          },
+          {
+            "eye": [
+              48.7,
+              42.28,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "The Archivist and the Keepers' Door",
+            "room": "rp.k0.archivist",
+            "target": [
+              57.95,
+              41.2,
+              125.2
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              51.28,
+              105.3
+            ],
+            "kind": "interior",
+            "label": "The Archive Lobby",
+            "room": "rp.k2.lobby",
+            "target": [
+              -11.2,
+              50.2,
+              96.8
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              51.28,
+              106.7
+            ],
+            "kind": "interior",
+            "label": "The Gallery of the Hall",
+            "room": "rp.k2.gallery",
+            "target": [
+              -11.2,
+              50.2,
+              135.2
+            ]
+          },
+          {
+            "eye": [
+              12.7,
+              51.28,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "Archive Stacks II: the Ancients",
+            "room": "rp.k2.stacks-ancients",
+            "target": [
+              57.73,
+              50.2,
+              147.73
+            ]
+          },
+          {
+            "eye": [
+              -61.3,
+              51.28,
+              138.83
+            ],
+            "kind": "interior",
+            "label": "The Conservators",
+            "room": "rw.k2.conservators",
+            "target": [
+              -82.72,
+              50.2,
+              110.28
+            ]
+          },
+          {
+            "eye": [
+              82.83,
+              51.28,
+              138.83
+            ],
+            "kind": "interior",
+            "label": "The Map Room",
+            "room": "rw.k2.map-room",
+            "target": [
+              61.4,
+              50.2,
+              110.28
+            ]
+          },
+          {
+            "eye": [
+              19.3,
+              64.9,
+              120.3
+            ],
+            "kind": "interior",
+            "label": "The Hall of Stillness",
+            "room": "rp.k5.stillness",
+            "target": [
+              -19.2,
+              63.7,
+              97.18
+            ]
+          },
+          {
+            "eye": [
+              -20.7,
+              64.9,
+              111.68
+            ],
+            "kind": "interior",
+            "label": "The Abbot's antechamber",
+            "room": "rp.k5.abbot.antechamber",
+            "target": [
+              -56.82,
+              63.7,
+              97.18
+            ]
+          },
+          {
+            "eye": [
+              -20.7,
+              64.9,
+              113.08
+            ],
+            "kind": "interior",
+            "label": "The Abbot's study",
+            "room": "rp.k5.abbot.study",
+            "target": [
+              -56.82,
+              63.7,
+              129.58
+            ]
+          },
+          {
+            "eye": [
+              -20.7,
+              64.9,
+              131.08
+            ],
+            "kind": "interior",
+            "label": "The Abbot's bedchamber",
+            "room": "rp.k5.abbot.bedchamber",
+            "target": [
+              -56.82,
+              63.7,
+              146.83
+            ]
+          },
+          {
+            "eye": [
+              57.9,
+              55.78,
+              28.5
+            ],
+            "kind": "interior",
+            "label": "The Secretary of the Order",
+            "room": "wp.k3.secretary",
+            "target": [
+              78.4,
+              54.7,
+              22.6
+            ]
+          },
+          {
+            "eye": [
+              59.9,
+              55.78,
+              56.1
+            ],
+            "kind": "interior",
+            "label": "The guest scholars' rooms",
+            "room": "wp.k3.e.in.guests",
+            "target": [
+              78.4,
+              54.7,
+              31.6
+            ]
+          },
+          {
+            "eye": [
+              -11.3,
+              46.78,
+              103.3
+            ],
+            "kind": "interior",
+            "label": "The guardians' gallery",
+            "room": "rp.k1.front.guardians",
+            "target": [
+              11.2,
+              45.7,
+              96.8
+            ]
+          },
+          {
+            "eye": [
+              27.3,
+              46.78,
+              104.7
+            ],
+            "kind": "interior",
+            "label": "The upper kora",
+            "room": "rp.k1.kora-n",
+            "target": [
+              -27.2,
+              45.7,
+              107.2
+            ]
+          },
+          {
+            "eye": [
+              -27.3,
+              46.78,
+              140.7
+            ],
+            "kind": "interior",
+            "label": "The upper kora (south)",
+            "room": "rp.k1.kora-s",
+            "target": [
+              27.2,
+              45.7,
+              143.2
+            ]
+          },
+          {
+            "eye": [
+              -24.7,
+              46.78,
+              108.7
+            ],
+            "kind": "interior",
+            "label": "The upper kora (west)",
+            "room": "rp.k1.kora-w",
+            "target": [
+              -27.2,
+              45.7,
+              139.2
+            ]
+          },
+          {
+            "eye": [
+              27.3,
+              46.78,
+              108.7
+            ],
+            "kind": "interior",
+            "label": "The upper kora (east)",
+            "room": "rp.k1.kora-e",
+            "target": [
+              24.8,
+              45.7,
+              139.2
+            ]
+          },
+          {
+            "eye": [
+              -28.7,
+              46.78,
+              123.3
+            ],
+            "kind": "interior",
+            "label": "The Treasury of offerings",
+            "room": "rp.k1.w.treasury",
+            "target": [
+              -57.72,
+              45.7,
+              104.8
+            ]
+          },
+          {
+            "eye": [
+              57.83,
+              46.78,
+              123.3
+            ],
+            "kind": "interior",
+            "label": "The seal makers",
+            "room": "rp.k1.e.seals",
+            "target": [
+              28.8,
+              45.7,
+              104.8
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              55.78,
+              105.3
+            ],
+            "kind": "interior",
+            "label": "The Archive's lobby",
+            "room": "rp.k3.lobby",
+            "target": [
+              -11.2,
+              54.7,
+              96.8
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              55.78,
+              106.7
+            ],
+            "kind": "interior",
+            "label": "The reading hall of the Archive",
+            "room": "rp.k3.reading",
+            "target": [
+              -11.2,
+              54.7,
+              135.2
+            ]
+          },
+          {
+            "eye": [
+              -12.7,
+              55.78,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "Archive Stacks III: the Order's own",
+            "room": "rp.k3.stacks-own",
+            "target": [
+              -57.27,
+              54.7,
+              147.27
+            ]
+          },
+          {
+            "eye": [
+              12.7,
+              55.78,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "Archive Stacks IV: the strange",
+            "room": "rp.k3.stacks-strange",
+            "target": [
+              57.28,
+              54.7,
+              147.27
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              60.28,
+              105.3
+            ],
+            "kind": "interior",
+            "label": "The Archive's lobby (storey 5)",
+            "room": "rp.k4.lobby",
+            "target": [
+              -11.2,
+              59.2,
+              96.8
+            ]
+          },
+          {
+            "eye": [
+              11.3,
+              60.28,
+              106.7
+            ],
+            "kind": "interior",
+            "label": "The illuminators' hall",
+            "room": "rp.k4.illuminators",
+            "target": [
+              -11.2,
+              59.2,
+              135.2
+            ]
+          },
+          {
+            "eye": [
+              12.7,
+              60.28,
+              96.7
+            ],
+            "kind": "interior",
+            "label": "The Archive's cold store",
+            "room": "rp.k4.cold",
+            "target": [
+              57.05,
+              59.2,
+              147.05
+            ]
+          },
+          {
+            "eye": [
+              -61.3,
+              55.78,
+              138.6
+            ],
+            "kind": "interior",
+            "label": "The map makers' drawing room",
+            "room": "rw.k3.drawing",
+            "target": [
+              -82.5,
+              54.7,
+              110.5
+            ]
+          },
+          {
+            "eye": [
+              -61.3,
+              60.28,
+              138.37
+            ],
+            "kind": "interior",
+            "label": "The guest scholars' rooms (the Red Palace's)",
+            "room": "rw.k4.scholars",
+            "target": [
+              -82.27,
+              59.2,
+              110.73
+            ]
+          },
+          {
+            "eye": [
+              141.35,
+              -2.38,
+              -125.75
+            ],
+            "kind": "interior",
+            "label": "The Geomancers' shrine",
+            "room": "ward.geomancers.k0.n.shrine",
+            "target": [
+              122.85,
+              -3.34,
+              -132.15
+            ]
+          },
+          {
+            "eye": [
+              142.75,
+              -2.38,
+              -125.75
+            ],
+            "kind": "interior",
+            "label": "The lodge's hall",
+            "room": "ward.geomancers.k0.n.hall",
+            "target": [
+              181.15,
+              -3.34,
+              -132.15
+            ]
+          },
+          {
+            "eye": [
+              135.35,
+              -2.38,
+              -91.75
+            ],
+            "kind": "interior",
+            "label": "The lodge's bath",
+            "room": "ward.geomancers.k0.s.bath",
+            "target": [
+              122.85,
+              -3.34,
+              -98.15
+            ]
+          },
+          {
+            "eye": [
+              129.25,
+              -2.38,
+              -114.3
+            ],
+            "kind": "interior",
+            "label": "The lodge's gate",
+            "room": "ward.geomancers.k0.w.gate",
+            "target": [
+              122.85,
+              -3.34,
+              -109.8
+            ]
+          },
+          {
+            "eye": [
+              181,
+              1.82,
+              -126
+            ],
+            "kind": "interior",
+            "label": "The Geomancers' rooms",
+            "room": "ward.geomancers.k1.n.rooms-n",
+            "target": [
+              123.1,
+              0.86,
+              -131.9
+            ]
+          },
+          {
+            "eye": [
+              181,
+              1.82,
+              -98
+            ],
+            "kind": "interior",
+            "label": "The Geomancers' rooms (south)",
+            "room": "ward.geomancers.k1.s.rooms-s",
+            "target": [
+              123.1,
+              0.86,
+              -92.1
+            ]
+          },
+          {
+            "eye": [
+              129,
+              1.82,
+              -112
+            ],
+            "kind": "interior",
+            "label": "The eldest Geomancer's room",
+            "room": "ward.geomancers.k1.w.elder",
+            "target": [
+              123.1,
+              0.86,
+              -121.9
+            ]
+          },
+          {
+            "eye": [
+              175,
+              1.82,
+              -102
+            ],
+            "kind": "interior",
+            "label": "The Geomancers' study",
+            "room": "ward.geomancers.k1.e.study",
+            "target": [
+              180.9,
+              0.86,
+              -121.9
+            ]
+          },
+          {
+            "eye": [
+              -126.25,
+              42.12,
+              127.25
+            ],
+            "kind": "interior",
+            "label": "The specimen hall",
+            "room": "rock.specimen-hall.k0.cases",
+            "target": [
+              -113.85,
+              41.16,
+              112.85
+            ]
+          },
+          {
+            "eye": [
+              -128,
+              46.32,
+              127
+            ],
+            "kind": "interior",
+            "label": "The naturalists' examination room",
+            "room": "rock.specimen-hall.k1.study",
+            "target": [
+              -114.1,
+              45.36,
+              113.1
+            ]
+          },
+          {
+            "eye": [
+              53.37,
+              42.28,
+              175.23
+            ],
+            "kind": "interior",
+            "label": "The rear shrine of the mountain spring",
+            "room": "rock.rear-shrine.shrine",
+            "target": [
+              41.87,
+              41.2,
+              164.87
+            ]
+          },
+          {
+            "eye": [
+              74.06,
+              69.4,
+              116.23
+            ],
+            "kind": "interior",
+            "label": "The Observatory",
+            "room": "lr.observatory",
+            "target": [
+              70.63,
+              68.2,
+              122.5
+            ]
+          },
+          {
+            "eye": [
+              93.51,
+              71.22,
+              116.64
+            ],
+            "kind": "interior",
+            "label": "The Eastern Watch",
+            "room": "lr.watch",
+            "target": [
+              97.86,
+              70.06,
+              119.02
+            ]
           }
         ]
       },
