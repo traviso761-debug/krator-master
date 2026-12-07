@@ -411,9 +411,25 @@ function etModHexButtresses(cx,cz,R,y0,h,H){
  });
 }
 
-/* Doorway lintel ornament: strict separation between Eternal State closed-eye masks/heads vs Unpainted Exile lintels */
-function etModPortalTrim(x,doorTopY,z,doorW,H){
+/* The clear height over a door's head for its ornament under a one-storey eave: the wall above the door less the roof's
+   drop .42 m out from the face, where the mask's front stands (drop: the caller's, from its roof's pitch). null on an upper
+   storey's wall, where the windows above leave room enough */
+function etModTrimRoom(wallTopY,doorTopY,storeys,drop){
+ return storeys>1?null:wallTopY-doorTopY-drop;
+}
+function etModEaveDrop(rise,run){return Math.max(.18,.42*rise/Math.max(run,.5));}
+/* scale what fn draws by f about the door's head (the trim's origin) */
+function etModTrimFit(f,fn){
+ if(f>=1){fn();return;}
+ pushM(new THREE.Matrix4().makeScale(f,f,f));try{fn();}finally{popM();}
+}
+
+/* Doorway lintel ornament: strict separation between Eternal State closed-eye masks/heads vs Unpainted Exile lintels.
+   room (etModTrimRoom): the clear height over the door's head; the mask, head or figurehead shrinks into it rather than
+   standing into the eave (a one-storey hex house leaves about .45 m) */
+function etModPortalTrim(x,doorTopY,z,doorW,H,room){
  const anc=H.slots.ancestor;
+ const fit=need=>room==null?1:Math.max(.5,Math.min(1,(room-.04)/need));
  W(x,doorTopY,z,0,()=>{
   svNoWalk(()=>{
    /* ---- EXILES: 0% masks, 0% closed eyes, 0% gold ---- */
@@ -432,18 +448,20 @@ function etModPortalTrim(x,doorTopY,z,doorW,H){
      /* Defiant carved sea-prow figurehead bust with WIDE-OPEN inlaid white shell & obsidian/amber eyes! */
      const ok=new THREE.Color(0x8e5c34),br=P('bronze'),wh=new THREE.Color(0xf4f2ec),dk=new THREE.Color(0x18181c);
      box('stone',0,.02,.06,doorW+.54,.20,.24,new THREE.Color(ETMOD_COL.basalt));
-     beam('timber',[0,.18,.04],[0,.78,.28],.26,P('timber'));
-     box('bronze',0,.24,.14,.32,.10,.26,br);
-     box('timber',0,.44,.22,.34,.34,.28,ok);
-     box('timber',0,.76,.26,.28,.30,.26,ok);
-     box('timber',0,.86,.40,.06,.11,.06,ok);
-     /* Explicitly wide-open staring eyes */
-     for(const ex of[-.075,.075]){
-      ellip('alabaster',ex,.93,.39,.042,.030,.020,wh,0,10);
-      sph('bronze',ex,.93,.406,.018,br,1,8);
-      sph('stone',ex,.93,.414,.010,dk,1,6);
-     }
-     box('bronze',0,1.06,.25,.32,.07,.28,br);
+     etModTrimFit(fit(1.13),()=>{
+      beam('timber',[0,.18,.04],[0,.78,.28],.26,P('timber'));
+      box('bronze',0,.24,.14,.32,.10,.26,br);
+      box('timber',0,.44,.22,.34,.34,.28,ok);
+      box('timber',0,.76,.26,.28,.30,.26,ok);
+      box('timber',0,.86,.40,.06,.11,.06,ok);
+      /* Explicitly wide-open staring eyes */
+      for(const ex of[-.075,.075]){
+       ellip('alabaster',ex,.93,.39,.042,.030,.020,wh,0,10);
+       sph('bronze',ex,.93,.406,.018,br,1,8);
+       sph('stone',ex,.93,.414,.010,dk,1,6);
+      }
+      box('bronze',0,1.06,.25,.32,.07,.28,br);
+     });
      if(typeof CURREC!=='undefined'&&CURREC&&!PLACE_DRY){
       (CURREC.heads=CURREC.heads||[]).push({kind:'head',metal:'bronze',eyes:'open',veiled:false,figurehead:true});
      }
@@ -472,11 +490,15 @@ function etModPortalTrim(x,doorTopY,z,doorW,H){
     }
    }else if(anc==='gilt_corbel_head'){
     const mKey=H.style.forbidGold?'bronze':'gold';
-    box('stone',0,.14,.14,.68,.14,.38,P('stoneD'));
-    etHead(0,.28,.16,.72,{metal:mKey,eyes:'closed'});
+    etModTrimFit(fit(1.15),()=>{
+     box('stone',0,.14,.14,.68,.14,.38,P('stoneD'));
+     etHead(0,.28,.16,.72,{metal:mKey,eyes:'closed'});
+    });
    }else{
+    /* .46 tall centred .52 over the door's head; under a low eave smaller and lower, its foot kept clear of the door's head */
     const mKey=anc==='lead_door_mask'?'lead':'terracotta';
-    etMask(0,.52,.10,.46,mKey);
+    const s=room==null?.46:Math.max(.24,Math.min(.46,room-.14)),yc=room==null?.52:Math.min(.52,room-.04-s/2);
+    etMask(0,yc,.10,s,mKey);
    }
   });
  });
@@ -586,9 +608,21 @@ function etModSignage(ctx,H){
    return;
   }
   if(sg==='cobalt_shop_banner'){
-   W(ctx.sideX,ctx.y0+2.65,ctx.frontZ,0,()=>{
-    box('iron',0,.05,.38,.05,.05,.76,P('iron'));
-    etBanner(0,0,.72,.54,1.02,{look:'shop',items:['house:boat','~mèse']});
+   /* a blade sign: an iron plate on the wall (frontZ stands .16 proud of the face), an arm out .84 with its brace, the
+      cloth hung edge-on under the arm, read both ways along the street. Its foot on the flat front face (a hex's
+      sideX runs past the face's corner, where the wall turns back), clear of the door, and low enough that the arm's
+      end clears the eave (eaveK: the eave's drop per metre out; never under the door's head) */
+   const cx=ctx.cx||0,half=(ctx.spanW||4)*.5-.30,sgn=Math.sign(ctx.sideX-cx)||1;
+   let x=cx+sgn*Math.min(Math.abs(ctx.sideX-cx),half);
+   if(ctx.doorX!=null&&Math.abs(x-ctx.doorX)<(ctx.doorW||1.2)*.5+.30)x=ctx.doorX+sgn*((ctx.doorW||1.2)*.5+.30);
+   const reach=1.0,yTop=Math.max(ctx.y0+(ctx.doorH||2.3)+.05,Math.min(ctx.y0+2.65,(ctx.roofY||99)-.14-(ctx.eaveK||0)*reach));
+   W(x,yTop,ctx.frontZ-.16,0,()=>{
+    const ir=P('iron');
+    box('iron',0,-.42,.03,.16,.52,.06,ir);                                        /* the wall plate */
+    box('iron',0,.02,.48,.06,.06,.84,ir);                                         /* the arm */
+    beam('iron',[0,-.38,.06],[0,.03,.20],.04,ir);                                 /* its brace, inside the cloth's edge */
+    for(const z of[.30,.74])box('iron',0,-.03,z,.025,.06,.025,ir);              /* the hangers, arm to the cloth's bar */
+    W(0,-.10,.52,Math.PI/2,()=>etBanner(0,0,0,.46,.92,{look:'shop',items:['house:boat','~mèse']}));   /* bar -.10..-.02 */
    });
   }else if(sg==='state_porcelain_plaque'){
    if(!etPlaque(ctx.doorX-(ctx.doorW*.5+.48),ctx.y0+1.18,ctx.frontZ+.03,.46,.46,{look:'state',items:['office:paper']})){
