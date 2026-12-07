@@ -85,6 +85,14 @@ Open items are `- [ ]` lines; build.py prints them.
       the sheet as before (6 pass, the biome's triangle budget OVER as before), 88 -> 90 draw calls, 5.42 M -> 5.48 M scene
       triangles; Erewhon 7 of 7 (2,547 doors, 26,780 panes, vDarkB 38 left), 1,042 -> 1,045 calls, 21.12 M -> 21.39 M; Longsong
       (XAK) the same 72 passes, its draw-call OVER and its one FAIL as before (the stale interiors bake), 522 -> 527 calls.
+- [x] (2026-12-07) The roadside shrines of the Prismatic Orders (`77a-xa-statue-cast.js`, `77b-xa-shrines.js`; statues/STATUES.md):
+      eight defs in a new family `Shrines`. Both pages grew 823 KB (the packed statues). The rebuild also brought both pages up
+      to their sources: the committed pages were behind core/water, core/tags' vocabulary, the matlib pack and `99-start.js`
+      (build-manifest diffs), and still carried the texture pack inline (6.2 MB; now 1.9 MB beside `xanadu.tex.xanadu.js`).
+      `verify.py dist/xanadu.html --assert` passes; Erewhon loads clean (smoke only: its `--assert` was not rerun).
+- [ ] (2026-12-07) The shrines are on the kit sheet and Erewhon only (`build.py` `SHRINE_TARGETS`: not the other targets nor a `--kit` world, which take this `src/` whole; 77a's 823 KB put five of them over the page cap), and not in the sealed kit (`kits/xanadu/kit_bundle.py` does not read this `src/`) and no world places them yet; Erewhon carries
+      their data unused.
+
 - [x] (2026-10-15) Xanadu on core/host (ROADMAP.md section 10, step 5; core/host/README.md): the camera, the controls, the walk (F),
       the frame loop, the panel, the probe's frame, the inspector (I hover, a click: core/tags records), marks (P, they replace the
       polygon tool) and the minimap (M) are core/host's on the kit page and Erewhon, as on Iziz and Highlands (host.FULL without

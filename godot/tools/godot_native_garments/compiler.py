@@ -18,6 +18,7 @@ v2 Upgrades (`GODOT-LOOK-PLAN` C5, M2, M7–M10, R1/R4):
 """
 from __future__ import annotations
 
+import base64
 import copy
 import io
 import json
@@ -1232,6 +1233,144 @@ def _auto_solidify_legacy_open_armor(parts: Sequence[Any], slot: str, culture: s
     return out, n_solidified
 
 
+# ---- small ornaments seated on the garment (the hero outfit audit, 2026-12-07) ----
+# A builder places a clasp, button, medallion or plaque at the garment's most forward point measured BEFORE the
+# assembly conforms the garment to the body (`fy = coat.P[:, :, 1].min()`), or at a fixed radius; the conformed surface
+# then lies 1-4 cm behind it, and the ornament floats (core/charactermodels/tools/outfit_audit.py: Kamal's nazar 3.4 cm,
+# the diver's buttons 3 cm, Yuri's shoulder boss 3.3 cm off the coat). After the assembly, each small part that stands
+# SEAT_MIN..SEAT_MAX (6 cm) off every other part's surface is moved straight onto it, SEAT_KEEP proud. A part meant to hang
+# free (a tassel, a ribbon's tail) is left by its name, or by `p.seat = False`; a part nearer the skin than the rest of
+# the piece (face paint, a lace round the shin) is left where it is.
+DEGENERATE_M2 = 1e-9           # 0.001 mm2: under it a triangle is dropped (compact_and_slim_v2_glb)
+SEAT_MIN = 0.005
+SEAT_MAX = 0.060
+SEAT_KEEP = 0.0015
+SEAT_EXTENT = 0.18
+SEAT_FREE_WORDS = ("tassel", "tail", "ribbon", "fringe", "dangle", "chain", "cord", "lace_end", "aiglet", "lens", "glass", "visor")
+
+
+def _grid_samples(G: np.ndarray, closed: bool) -> np.ndarray:
+    """Points over a part's grid surface: its vertices and 3 x 3 inside each quad (an ornament's nearest point to a
+    coarse coat lies inside a quad, not on its corners)."""
+    if G.ndim != 3 or G.shape[0] < 2 or G.shape[1] < 2:
+        return G.reshape(-1, 3)
+    H = np.concatenate([G, G[:, :1]], 1) if closed else G
+    a, b_, c, d = H[:-1, :-1], H[1:, :-1], H[1:, 1:], H[:-1, 1:]
+    out = [G.reshape(-1, 3)]
+    for s in (0.2, 0.5, 0.8):
+        for t in (0.2, 0.5, 0.8):
+            out.append(((1 - s) * (1 - t) * a + s * (1 - t) * b_ + s * t * c + (1 - s) * t * d).reshape(-1, 3))
+    return np.concatenate(out, 0)
+
+
+def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.ndarray, gid: str, hide: Optional[str] = None) -> Tuple[np.ndarray, List[str]]:
+    """Move small parts that float off the garment onto its surface; the moved parts' names (with how far)."""
+    from scipy.spatial import cKDTree
+
+    sizes = [int(np.prod(p.P.shape[:-1])) for p in full_parts]
+    if len(VI) != len(P_glb) or int(VI.max()) + 1 != sum(sizes):
+        print(f"  [seat] {gid}: skipped ({sum(sizes)} part vertices, _VIDX up to {int(VI.max()) + 1})")
+        return P_glb, []
+    # the GLB repeats a closed part's seam column (its UVs): _VIDX names each vertex's grid vertex, parts in order
+    P = P_glb.astype(np.float64).copy()
+    starts = np.concatenate([[0], np.cumsum(sizes)])
+    G_all = np.zeros((sum(sizes), 3))
+    G_all[VI] = P
+    part_of = np.searchsorted(starts, VI, side="right") - 1
+    grids = [G_all[starts[k]:starts[k + 1]].reshape(p.P.shape) for k, p in enumerate(full_parts)]
+    samp = [_grid_samples(g, bool(getattr(p, "closed", False))) for g, p in zip(grids, full_parts)]
+    ext = [float(np.linalg.norm(g.reshape(-1, 3).max(0) - g.reshape(-1, 3).min(0))) for g in grids]
+    order = sorted(range(len(full_parts)), key=lambda k: -ext[k])
+    moved: List[str] = []
+    for k in order:
+        p = full_parts[k]
+        nm = (getattr(p, "name", "") or "").lower()
+        if ext[k] > SEAT_EXTENT or getattr(p, "seat", True) is False or any(w in nm for w in SEAT_FREE_WORDS):
+            continue
+        rest = [samp[i] for i in range(len(full_parts)) if i != k]
+        if not rest:
+            continue
+        tree = cKDTree(np.concatenate(rest, 0))
+        V = grids[k].reshape(-1, 3)
+        dist, idx = tree.query(V)
+        j = int(np.argmin(dist))
+        gap = float(dist[j])
+        if gap < SEAT_MIN or gap > SEAT_MAX:
+            continue
+        # a part on the skin (a face's warpaint, a sandal's lace round the shin) is nearer the body than the rest of
+        # the piece: it is seated already (the trapper's warpaint was pulled 3.3 cm onto his hat before this)
+        if gcore.BASE_TREE_GL is not None and float(gcore.BASE_TREE_GL.query(V)[0].min()) < gap:
+            continue
+        q = tree.data[idx[j]]
+        t = (q - V[j]) * (1.0 - SEAT_KEEP / gap)
+        P[part_of == k] += t
+        grids[k] = grids[k] + t
+        samp[k] = samp[k] + t
+        moved.append(f"{getattr(p, 'name', '?')} {gap * 100:.1f} cm")
+    if moved:
+        print(f"  [seat] {gid}: " + "; ".join(moved))
+    _check_ornaments(full_parts, grids, samp, ext, gid, hide)
+    return P.astype(P_glb.dtype), moved
+
+
+# ---- the geometry check after the seat (outfit audit, during the build) ----
+# What the seat could not mend is reported, not silently written: a small part still standing more than CHECK_FLOAT
+# off both the rest of its piece and the skin (it was more than SEAT_MAX off), or sunk under the skin (most of its
+# vertices more than CHECK_SUNK inside the body: Ogadei's headband studs were drawn inside his forehead). The lines read
+# "[check] piece: part ..."; write_culture_manifest repeats them as a summary and, with KRATOR_GARMENT_CHECK=fail,
+# fails the build. A part that hangs free by design is left out as in the seat (its name, or `p.seat = False`).
+CHECK_FLOAT = 0.010
+CHECK_SUNK = 0.005
+CHECK_SUNK_SHARE = 0.6
+CHECK_FLAGS: List[str] = []
+
+
+def _check_ornaments(full_parts: List[Any], grids: List[np.ndarray], samp: List[np.ndarray], ext: List[float], gid: str,
+                     hide: Optional[str] = None) -> List[str]:
+    from scipy.spatial import cKDTree
+
+    bvh = getattr(gcore, "BVH", None)
+    # the skin the piece hides is not drawn: a part sunk under it is out of sight (the diver's shoulder bulbs, a knot
+    # at the waist), as the audit reads it. bvh.T is the body's triangles in order (BT), the bits' order
+    hidden = None
+    if bvh is not None and hide:
+        bits = np.unpackbits(np.frombuffer(base64.b64decode(hide), np.uint8), bitorder="little").astype(bool)
+        hidden = np.zeros(len(bvh.T), bool)
+        hidden[:min(len(bits), len(hidden))] = bits[:len(hidden)]
+        if getattr(bvh, "_ctr_tree", None) is None:
+            bvh._ctr_tree = cKDTree(bvh.ctr)
+    flags: List[str] = []
+    for k, p in enumerate(full_parts):
+        nm = getattr(p, "name", "?") or "?"
+        if ext[k] > SEAT_EXTENT or getattr(p, "seat", True) is False or any(w in nm.lower() for w in SEAT_FREE_WORDS):
+            continue
+        V = grids[k].reshape(-1, 3)
+        if len(V) < 8:
+            continue
+        if bvh is not None:
+            Vco = arms2.from_gl(V)
+            _, idx = bvh.vtree.query(Vco)
+            vi = bvh.used[idx]
+            sgn = ((Vco - bvh.V[vi]) * bvh.vn[vi]).sum(1)
+            deep = sgn < -CHECK_SUNK
+            if hidden is not None and deep.any():
+                deep &= ~hidden[bvh._ctr_tree.query(Vco)[1]]
+            if deep.mean() >= CHECK_SUNK_SHARE:
+                flags.append(f"{nm} sunk {-100 * float(np.median(sgn[deep])):.1f} cm into the body")
+                continue
+        rest = [samp[i] for i in range(len(full_parts)) if i != k]
+        if not rest:
+            continue
+        gap = float(cKDTree(np.concatenate(rest, 0)).query(V)[0].min())
+        skin = float(gcore.BASE_TREE_GL.query(V)[0].min()) if gcore.BASE_TREE_GL is not None else np.inf
+        if min(gap, skin) > CHECK_FLOAT:
+            flags.append(f"{nm} floats {100 * min(gap, skin):.1f} cm off the piece and the skin")
+    if flags:
+        print(f"  [check] {gid}: " + "; ".join(flags))
+        CHECK_FLAGS.extend(f"{gid}: {f}" for f in flags)
+    return flags
+
+
 def _flatten_parts(parts: Sequence[Any]) -> List[Any]:
     flat: List[Any] = []
     for item in parts:
@@ -1343,6 +1482,12 @@ def compile_godot_garment(
             except Exception:
                 pass
 
+    VI_tmp = np.rint(glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["_VIDX"]).reshape(-1)).astype(np.int64) if "_VIDX" in prim_tmp["attributes"] else np.zeros(0, np.int64)
+    P_seat, seated = _seat_floating_ornaments(full_parts, P_glb, VI_tmp, gid, entry.get("hide")) if len(VI_tmp) else (P_glb, [])
+    if seated:
+        P_glb = P_seat
+        override_PN = (P_glb, N_glb)
+
     im0 = j_tmp["images"][0]
     bv0 = j_tmp["bufferViews"][im0["bufferView"]]
     raw_im0 = bytes(b_tmp[bv0.get("byteOffset", 0):bv0.get("byteOffset", 0) + bv0["byteLength"]])
@@ -1449,6 +1594,22 @@ def compact_and_slim_v2_glb(glb_path: Path, recompress_bloated_jpegs: bool = Fal
                 uv_bv = uv_acc["bufferView"]
                 j["bufferViews"][uv_bv].pop("byteStride", None)
                 bv_blobs[uv_bv] = np.ascontiguousarray(UV_u16).tobytes()
+
+    # Drop zero-area triangles (a cone's apex ring, a strip's collapsed end): they draw nothing, and the outfit audit
+    # (core/charactermodels/tools/outfit_audit.py) reports them as degenerate. Vertices stay: only the index list shrinks
+    if "indices" in prim:
+        i_acc = j["accessors"][prim["indices"]]
+        T_i = glbio.accessor(j, b, prim["indices"]).reshape(-1, 3).astype(np.int64)
+        P_i = glbio.accessor(j, b, at["POSITION"]).astype(np.float64)
+        area = 0.5 * np.linalg.norm(np.cross(P_i[T_i[:, 1]] - P_i[T_i[:, 0]], P_i[T_i[:, 2]] - P_i[T_i[:, 0]]), axis=1)
+        keep = (area >= DEGENERATE_M2) & (T_i[:, 0] != T_i[:, 1]) & (T_i[:, 1] != T_i[:, 2]) & (T_i[:, 0] != T_i[:, 2])
+        if not keep.all() and keep.any():
+            dt = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32}[int(i_acc["componentType"])]
+            i_acc["count"] = int(keep.sum() * 3)
+            i_acc.pop("byteOffset", None)
+            i_bv = i_acc["bufferView"]
+            j["bufferViews"][i_bv].pop("byteStride", None)
+            bv_blobs[i_bv] = np.ascontiguousarray(T_i[keep].reshape(-1).astype(dt)).tobytes()
 
     if recompress_bloated_jpegs:
         is_small_acc = slot in ("head", "gloves", "feet") or (slot == "back" and n_verts < 1600)
@@ -1972,4 +2133,10 @@ def write_culture_manifest(
         f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
         f"({payload['total_glb_mb']} MiB) compiled in {elapsed_sec:.2f}s -> {out_path}"
     )
+    if CHECK_FLAGS:
+        print(f"[GODOT-NATIVE v2 CHECK] {stem}: {len(CHECK_FLAGS)} part(s) the seat could not mend:")
+        for f in CHECK_FLAGS:
+            print(f"  {f}")
+        if os.environ.get("KRATOR_GARMENT_CHECK", "") == "fail":
+            raise SystemExit(f"{stem}: {len(CHECK_FLAGS)} floating or sunk part(s) (KRATOR_GARMENT_CHECK=fail)")
     return out_path

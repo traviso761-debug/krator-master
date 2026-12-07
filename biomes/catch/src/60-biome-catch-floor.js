@@ -19,7 +19,7 @@ CATCH.buildFloor=function(R,q){q=q==null?1:q;R=R==null?3000:R;const L=BIO.radii(
  const thin=(x,z)=>{const d=BIO.lodD(x,z);return d<near?1:d<mid?.45:d<L.far?.15:0;};
  // THE DUNE SHRUB: sand, not too steep, not on the crests' slip faces; a little more where the water table is near
  CATCH.place(9,201,(x,z)=>F('sand',x,z)*smooth(.55,.3,F('slope',x,z))*(.05+.25*smooth(.15,.45,F('wet',x,z)))*(1-F('crust',x,z))*thin(x,z)*q*CATCH.bias('broom',x,z),
-  (x,y,z)=>{if(blocked(x,z,1.2))return;const h=rr(1.2,2.8);BIO.put('broom',[x,y-.05,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*rr(.8,1.2),h,h*rr(.8,1.2)],C(0xffffff));st.brooms++;},{R});
+  (x,y,z)=>{if(blocked(x,z,1.2))return;const h=rr(1.2,2.8);BIO.put('broom'+(KRAND.hash(Math.round(x*10),Math.round(z*10),91)>>>0)%4,[x,y-.05,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*rr(.8,1.2),h,h*rr(.8,1.2)],CATCH.col('broom',0xffffff));st.brooms++;},{R});
  // REEDS: standing water and the wettest ground (the pool's margin, a seep's runnel)
  CATCH.place(3.2,202,(x,z)=>smooth(.8,.95,F('wet',x,z))*(1-F('trod',x,z)*.7)*thin(x,z)*q*.85*CATCH.bias('reed',x,z),
   (x,y,z)=>{if(blocked(x,z,.4))return;const wy=BIO.waterH(x,z),h=rr(1.6,3.2),yy=wy>y?Math.min(wy-.3,y+.6):y-.05;if(wy-y>1.1)return;

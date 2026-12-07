@@ -29,8 +29,9 @@ func _run() -> void:
 	await process_frame
 
 	var sim: MavsRefugeSimLayer = mr.get("sim_layer")
-	ok("Sim layer initialized with 4,000 Confederacy citizens & 42 named leaders/envoys",
-		sim != null and int(sim.metrics["population"]) == 4000 and int(sim.metrics["named_npcs"]) == 42,
+	ok("Sim layer initialized with 4,400 Confederacy citizens & 44 named leaders/envoys",
+		sim != null and int(sim.metrics["population"]) == MavsRefugeSimLayer.POPULATION_TARGET
+		and int(sim.metrics["population"]) == 4400 and int(sim.metrics["named_npcs"]) == 44,
 		"pop=%d named=%d" % [int(sim.metrics["population"]), int(sim.metrics["named_npcs"])])
 	ok("Zero box placeholder NPCs (box_npcs_vis == 0)", int(sim.metrics["box_npcs_vis"]) == 0)
 
@@ -50,9 +51,22 @@ func _run() -> void:
 
 	# Complete 2 full days (total 2,880 simulated minutes) + exercise player market barter!
 	sim.step_minutes(1320.0)
+	# Lamp oil is priced at the 20% Yuni Concession discount (1.50 -> 1.20 T/kg) and then scaled by the same
+	# 72h-EMA scarcity multiplier as every good (and a 1.06 bad-news bias when one is fresh), so 2 kg costs
+	# 2.40 T only at equilibrium stock. Rebuild the expected discounted price from the sim's own stock figures.
+	var oil_tgt: float = maxf(20.0, float(sim.target_stock.get("lamp_oil", 100.0)))
+	var oil_ema: float = maxf(10.0, float(sim.stock_ema_72h.get("lamp_oil", oil_tgt)))
+	var oil_scarcity: float = clampf(pow(oil_tgt / oil_ema, 0.55), 0.70, 1.65)
+	var oil_disc_base: float = float(MavsRefugeSimLayer.BASE_PRICES["lamp_oil"]) * 0.80
 	var barter: Dictionary = sim.player_buy_from_market("lamp_oil", 2.0)
-	ok("Player market barter applies 20% Yuni Concession lamp-oil discount (2.40 T for 2 kg)",
-		bool(barter.get("ok", false)) and absf(float(barter.get("cost_talents", 0.0)) - 2.40) < 0.01,
+	var oil_unit: float = float(barter.get("unit_price", 0.0))
+	var oil_disc_ok := false
+	for bias: float in [1.0, 1.06]:
+		if absf(oil_unit - snappedf(oil_disc_base * oil_scarcity * bias, 0.01)) < 0.011:
+			oil_disc_ok = true
+	ok("Player market barter applies 20%% Yuni Concession lamp-oil discount (1.20 T/kg x %.3f scarcity)" % oil_scarcity,
+		bool(barter.get("ok", false)) and oil_disc_ok
+		and absf(float(barter.get("cost_talents", 0.0)) - snappedf(2.0 * oil_unit, 0.01)) < 0.001,
 		str(barter))
 
 	# Step visual convoys & crowd pool across multiple frames at Mav's Crown Market to verify sticky non-teleporting slots!
@@ -103,9 +117,11 @@ func _run() -> void:
 	var m: Dictionary = sim.metrics
 	ok("Workshops & bough-farms produced goods over 2 days",
 		float(m["produced_kg"]) > 100.0, "produced_kg=%.1f" % float(m["produced_kg"]))
-	ok("Low-g 2/3 appetite citizens ate meals & bought market provisions",
-		int(m["meals_eaten"]) >= 1500 and int(m["market_sales"]) >= 1500,
-		"meals=%d sales=%d" % [int(m["meals_eaten"]), int(m["market_sales"])])
+	# Since the household overhaul a market sale is one 1.2 kg pantry restock for a ~4-kin household, not one meal,
+	# so sales are counted against households rather than against the 1,500-meal floor.
+	ok("Low-g 2/3 appetite citizens ate meals & households restocked pantries from market provisions",
+		int(m["meals_eaten"]) >= 1500 and int(m["households"]) > 0 and int(m["market_sales"]) >= int(m["households"]) / 2,
+		"meals=%d sales=%d households=%d" % [int(m["meals_eaten"]), int(m["market_sales"]), int(m["households"])])
 	ok("End-to-end vertical logistics hauled cargo (convoys -> Baobab lifts -> canopy porters)",
 		int(m["convoy_deliveries"]) > 0 and int(m["lift_loads_hauled"]) > 0 and int(m["porter_deliveries"]) > 0,
 		"convoys=%d lifts=%d porters=%d" % [int(m["convoy_deliveries"]), int(m["lift_loads_hauled"]), int(m["porter_deliveries"])])

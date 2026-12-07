@@ -6,7 +6,8 @@
 const KIT={defs:{},items:{},order:[],meshes:{}};
 function kdef(name,geo,mat){KIT.defs[name]={geo,mat};KIT.items[name]=[];KIT.order.push(name);}
 let KOFF=[0,0,0],KXF=null; // builder offset; optional {m,q} transform (leaning spire)
-function kput(name,p,q,s,c){let P=p,Q=q;if(KXF){const v=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(KXF.m);P=[v.x,v.y,v.z];Q=(q?q.clone():new THREE.Quaternion()).premultiply(KXF.q);}
+function kput(name,p,q,s,c){if(name==='figB'||name==='figH')return;   /* the peg townsfolk, retired by 9280ab8dd (its callers keep their rng() draws) */
+ let P=p,Q=q;if(KXF){const v=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(KXF.m);P=[v.x,v.y,v.z];Q=(q?q.clone():new THREE.Quaternion()).premultiply(KXF.q);}
  const w=[P[0]+KOFF[0],P[1]+KOFF[1],P[2]+KOFF[2]];
  const t=tcur();if(t){t.inst++;t.tris+=ktri(name);}
  // A NaN here is invisible: the instance renders nowhere and takes the whole

@@ -3,7 +3,9 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|heap|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats|train> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+## The actions panel (top right, krator/party/yard_actions_panel.gd) has every key below as a button and every demo in a
+## list: Run opens the yard again with it staged live (no picture, no quitting).
+##   ... -- --demo=<select|inventory|haul|cart|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|houses|heap|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats|train> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -86,6 +88,14 @@ var launcher: KDestructLauncherArm = null  # the rocket launcher as a carried we
 var house_doors: Dictionary = {}           # their kit doors (KratorKitDoors), which fall with their walls
 var _focus_fixed := Vector3.INF            # a demo's camera focus, held (INF: the leader's)
 var _heap: Dictionary = {}                 # the heap demo's raider, his trail and its drawing
+## every staged view (--demo=<name>), as the actions panel's list offers them ("select" is the default one)
+const DEMOS := ["select", "inventory", "haul", "cart", "heavy", "first", "body", "fight", "aim", "guard", "spawn", "loot",
+	"blast", "hazards", "storm", "ruin", "houses", "heap", "valley", "cracks", "artifacts", "reach", "abilities", "uses",
+	"ko", "wounds", "stealth", "wizard", "morale", "needs", "wave", "carry", "pair", "captive", "seats", "train"]
+static var _live_next := ""                # a demo asked for from the actions panel: the yard reloads and stages it live
+var _live := false                         # this demo runs live (from the panel): no picture, no quitting, the yard stays
+var houses_missing: Array = []             # the houses' prototypes not found in the packs (the HUD says so)
+var actions_ui: CanvasLayer                # the actions panel (krator/party/yard_actions_panel.gd): every key as a button, the demos
 
 
 func _ready() -> void:
@@ -97,6 +107,11 @@ func _ready() -> void:
 			_blast_t = float(a.trim_prefix("--blast-t="))
 		elif a.begins_with("--shot="):
 			_shot = a.trim_prefix("--shot=").trim_prefix("\"").trim_suffix("\"")
+	if _live_next != "":
+		_demo = _live_next
+		_live = true
+		_shot = ""
+		_live_next = ""
 	_build_yard()
 	party = KParty.new()
 	party.name = "Party"
@@ -215,6 +230,13 @@ func _ready() -> void:
 	# builds the yard as its fixture gets the open yard its raids were timed in, and calls houses() when it wants them
 	if get_tree().current_scene == self:
 		houses()
+	# every key's action as a button and every staged view in a list (the owner, 2026-12-06: nothing behind a hidden key)
+	actions_ui = preload("res://krator/party/yard_actions_panel.gd").new()
+	actions_ui.name = "ActionsPanel"
+	actions_ui.set("yard", self)
+	add_child(actions_ui)
+	if _live:
+		hud.call("say", "Demo: %s" % _demo)
 
 
 ## the rocket launcher (krator/destruct: KDestructLauncherArm): an item in Kira's and the Bus Wizard's kit, equipped in
@@ -690,6 +712,7 @@ func houses() -> KDestructWorld:
 			{"collide": true, "ground_fn": g if g is Callable else Callable()})
 		if b == null:
 			push_warning("party_yard: %s not in the packs (link godot/data/kits)" % pid)
+			houses_missing.append(pid)
 			continue
 		combat.call("add_ruin", b)
 		var meta: Dictionary = b.cut["meta"]
@@ -697,7 +720,20 @@ func houses() -> KDestructWorld:
 			"kit_id": String(L["kit"])}, true)
 		b.attach_doors(house_doors, doors)
 		ids["house_" + b.id] = b
+	if not houses_missing.is_empty() and hud != null:
+		hud.call("say", "No house for %s: not in the packs (link godot/data/kits)" % ", ".join(houses_missing))
+	if actions_ui != null:
+		actions_ui.call("refresh")
 	return houses_dw
+
+
+## why the yard has fewer houses than HOUSES, for the HUD ("" when all three stand or none were asked for)
+func houses_note() -> String:
+	if houses_dw == null:
+		return ""
+	if houses_missing.is_empty():
+		return "%d houses stand" % HOUSES.size()
+	return "Missing from the packs: %s\n(link or export godot/data/kits/<kit>.glb)" % ", ".join(houses_missing)
 
 
 ## the heap demo's drawing on the ground: the raider's trail (yellow) and every house's nav blocks (red), flat ribbons
@@ -1104,46 +1140,126 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE:
-			if captive_ui.visible:
-				captive_ui.visible = false
-			elif str(spawn_ui.get("armed")) != "":
-				spawn_ui.call("disarm")
-			elif fp:
-				_first_person(false)
-			elif not bool(hud.call("close_all")):
-				KratorGalleryNav.return_to_gallery(get_tree())
+			act_back()
 		KEY_F:
-			_first_person(not fp)
+			act_first_person()
 		KEY_H:
 			raid()
 		KEY_X:
-			if launcher != null:
-				hud.call("say", "Warhead: %s" % launcher.next_warhead())
+			act_next_warhead()
 		KEY_Q:
-			if fp:
-				combat.call("defend", party.call("leader"), "parry")
+			if fp:                                   # (third person, Q turns the camera: the panel's Parry acts anywhere)
+				act_defend("parry")
 		KEY_C:
 			if fp:
-				combat.call("defend", party.call("leader"), "dodge")
+				act_defend("dodge")
 		KEY_Z:
-			_aim_i = (_aim_i + 1) % AIM_CYCLE.size()
-			combat.call("order_aim", party.get("selected"), AIM_CYCLE[_aim_i])
-			hud.call("say", "Go for the %s" % str(AIM_CYCLE[_aim_i]).replace("_", " ") if AIM_CYCLE[_aim_i] != "" else "Strike where you can")
+			act_cycle_aim()
 		KEY_I:
-			hud.call("toggle_inventory")
+			act_inventory()
 		KEY_E:
-			hud.call("toggle_equipment")
+			act_equipment()
 		KEY_TAB:
-			var ms: Array = party.get("members")
-			var at_i := ms.find(party.call("leader"))
-			party.call("select_index", (at_i + 1) % maxi(1, ms.size()))
+			act_next_member()
 		KEY_G:
-			for h_v: Variant in (party.get("hauls") as Array).duplicate():
-				if ((h_v as Dictionary)["members"] as Array).has(party.call("leader")):
-					party.call("put_down", str((h_v as Dictionary)["thing"]))
+			act_put_down()
 		_:
 			if k.keycode >= KEY_1 and k.keycode <= KEY_9:
 				party.call("select_index", int(k.keycode - KEY_1), k.shift_pressed)
+
+
+# ---------------------------------------------------------------------------
+# the keys' actions, each one function the key and the actions panel's button both call
+# ---------------------------------------------------------------------------
+
+## Esc: close what is open (a captive's panel, an armed spawn, first person, a window), else back to the gallery
+func act_back() -> void:
+	if captive_ui.visible:
+		captive_ui.visible = false
+	elif str(spawn_ui.get("armed")) != "":
+		spawn_ui.call("disarm")
+	elif bool(party.get("first_person")):
+		_first_person(false)
+	elif not bool(hud.call("close_all")):
+		KratorGalleryNav.return_to_gallery(get_tree())
+
+
+## F: walk the selected by hand, from her own eyes (and back)
+func act_first_person() -> void:
+	_first_person(not bool(party.get("first_person")))
+
+
+## X: the launcher's next warhead
+func act_next_warhead() -> void:
+	if launcher != null:
+		hud.call("say", "Warhead: %s" % launcher.next_warhead())
+	else:
+		hud.call("say", "No launcher in the yard")
+
+
+## Q / C: the leader parries or dodges the blow coming
+func act_defend(kind: String) -> void:
+	combat.call("defend", party.call("leader"), kind)
+
+
+## Z: what part the selected go for, the next in the cycle
+func act_cycle_aim() -> void:
+	_aim_i = (_aim_i + 1) % AIM_CYCLE.size()
+	combat.call("order_aim", party.get("selected"), AIM_CYCLE[_aim_i])
+	hud.call("say", "Go for the %s" % str(AIM_CYCLE[_aim_i]).replace("_", " ") if AIM_CYCLE[_aim_i] != "" else "Strike where you can")
+
+
+## I: the leader's inventory
+func act_inventory() -> void:
+	hud.call("toggle_inventory")
+
+
+## E: the leader's equipment
+func act_equipment() -> void:
+	hud.call("toggle_equipment")
+
+
+## Tab: the next member
+func act_next_member() -> void:
+	var ms: Array = party.get("members")
+	var at_i := ms.find(party.call("leader"))
+	party.call("select_index", (at_i + 1) % maxi(1, ms.size()))
+
+
+## G: the leader puts down what she hauls or carries
+func act_put_down() -> void:
+	for h_v: Variant in (party.get("hauls") as Array).duplicate():
+		if ((h_v as Dictionary)["members"] as Array).has(party.call("leader")):
+			party.call("put_down", str((h_v as Dictionary)["thing"]))
+
+
+## the staged views' names, for the actions panel's list
+func demo_names() -> Array:
+	return DEMOS
+
+
+## a staged view (DEMOS) run live: the yard is opened again with it, as --demo=<name> would open it, and stays open
+func run_demo_live(name_: String) -> void:
+	if not DEMOS.has(name_):
+		return
+	_live_next = name_
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+	else:
+		_live_next = ""
+		hud.call("say", "Demos run only when the yard is the scene opened")
+
+
+## a staged view's end: from the command line the program quits with `code` (1: it could not be staged); live, the
+## yard stays as the demo left it
+func _demo_end(code: int) -> void:
+	if not _live:
+		get_tree().quit(code)
+		return
+	hud.call("say", ("Demo %s staged" % _demo) if code == 0 else ("Demo %s could not be staged" % _demo))
+	_demo = ""
+	_shot_at = -1.0
 
 
 ## the one walked by hand strikes at what a look is on: true if it was on a foe (struck or not: the HUD says why not)
@@ -1242,7 +1358,7 @@ func _run_demo(dt: float) -> void:
 	if ms.size() < 2:
 		if _t > 2.0:
 			print("party_yard: the sisters are not here (no character pieces in this checkout)")
-			get_tree().quit(1)
+			_demo_end(1)
 		return
 	var kira: Node3D = ms[0]
 	var kiri: Node3D = ms[1]
@@ -1402,7 +1518,7 @@ func _run_demo(dt: float) -> void:
 					party.call("order_interact", str(ids["cage"]), [kira], false)
 				elif _t > 30.0:
 					print("party_yard: Kira never took him up")
-					get_tree().quit(1)
+					_demo_end(1)
 			if _step == 4 and _demo != "captive" and _t > 1.6:
 				_step = 5
 				cam_dist = 5.0
@@ -1434,7 +1550,7 @@ func _run_demo(dt: float) -> void:
 				_shot_at = _t + 0.2
 			if _step == 1 and _t > 40.0:
 				print("party_yard: the sisters never sat down")
-				get_tree().quit(1)
+				_demo_end(1)
 		"loot":
 			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
 			if _step == 0 and _t > 0.5:
@@ -1454,7 +1570,7 @@ func _run_demo(dt: float) -> void:
 				var bodies_d: Dictionary = law.get("bodies")
 				if bodies_d.is_empty():
 					print("party_yard: the raider never fell")
-					get_tree().quit(1)
+					_demo_end(1)
 					return
 				var bid := str(bodies_d.values()[0])
 				var bt: Dictionary = (party.get("things") as Dictionary)[bid]
@@ -1485,7 +1601,7 @@ func _run_demo(dt: float) -> void:
 				_shot_at = _t + 0.45
 			if _step == 1 and _t > 40.0:
 				print("party_yard: no exchange in 40 s")
-				get_tree().quit(1)
+				_demo_end(1)
 		"blast":
 			# an incendiary among the raiders as they come on: the fireball, the near thrown down, the rest burning
 			if _step == 0 and _t > 0.5:
@@ -1524,7 +1640,7 @@ func _run_demo(dt: float) -> void:
 				cam_pitch = -0.36
 			if _step == 1 and _t > 40.0:
 				print("party_yard: no mine went off in 40 s")
-				get_tree().quit(1)
+				_demo_end(1)
 		"storm":
 			# a hot dust storm over the yard (core/hazard's ambient air): the fog by the sight it leaves, the dust blowing,
 			# and the fighters short of breath and overheating as they close
@@ -1960,7 +2076,7 @@ func _run_demo(dt: float) -> void:
 				party.call("select", kira)
 				var came: Array = raid(1, 5.2, 0.5)
 				if came.is_empty():
-					get_tree().quit(1)
+					_demo_end(1)
 					return
 				ids["aim_foe"] = came[0]
 				_first_person(true)
@@ -1981,7 +2097,7 @@ func _run_demo(dt: float) -> void:
 						_shot_at = _t + 0.34
 				if _step == 1 and _t > 30.0:
 					print("party_yard: the raider never came within reach")
-					get_tree().quit(1)
+					_demo_end(1)
 		"first":
 			if _step == 0 and _t > 0.5:
 				_step = 1
@@ -2008,7 +2124,7 @@ func _run_demo(dt: float) -> void:
 				party.call("select", kira)
 				var came2: Array = raid(1, 5.2, 0.5)
 				if came2.is_empty():
-					get_tree().quit(1)
+					_demo_end(1)
 					return
 				ids["aim_foe"] = came2[0]
 				_first_person(true)
@@ -2023,7 +2139,7 @@ func _run_demo(dt: float) -> void:
 					_step = 2
 					_shot_at = _t + 0.5
 				if _step == 1 and _t > 30.0:
-					get_tree().quit(1)
+					_demo_end(1)
 		"train":
 			# the training ground worked: Kira at the wooden man, Kiri dodging the swinging bags, the wizard on the
 			# running lane, each sent as the player sends them (a click on the station)
@@ -2057,4 +2173,4 @@ func _run_demo(dt: float) -> void:
 	if _shot_at > 0.0 and _t >= _shot_at:
 		if _shot != "":
 			get_viewport().get_texture().get_image().save_png(_shot)
-		get_tree().quit(0)
+		_demo_end(0)

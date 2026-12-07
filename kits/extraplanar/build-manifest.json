@@ -1,6 +1,6 @@
 {
-"bundle:core/catalog/krator-furniture-core.js": "18071f1fb3dabe064f793da9e87cdee0946a7878",
-"bundle:core/sockets/38-symbols.js": "3f597f4bb2f6c9076369ecf3e48edb0351bc537a",
+"bundle:core/catalog/krator-furniture-core.js": "2f359543969aad99e21aa679d2db96063eee1a98",
+"bundle:core/sockets/38-symbols.js": "cb3b8af2c45b541f5ba27c2f367df21a1d9d315a",
 "bundle:kits/extraplanar/krator-extraplanar-crawler.js": "5a26b871aa4c3b3ec0432708ef946c9699ed40cf",
 "bundle:kits/extraplanar/krator-extraplanar-haloed.js": "8e579b44a08e5e871cb8313375dd59ce00ec4c26",
 "bundle:kits/extraplanar/krator-extraplanar-stilter.js": "f6a36a295352aa9e22817ccc9faa850a0de83a2e",
@@ -42,7 +42,7 @@
 "core/shader/06b-core-kcolor.js": "839444135298d8fc9cd83c1d6d1c0635132de6ca",
 "core/space/20-core-space.js": "30e465e74c5132cbfa4852a0971b57dcc6b37e6d",
 "core/tags/50-core-tags.js": "351884caf5b4c7ea1be4df7be05835d3f78f5e49",
-"core/tags/52-core-tags-vocab.js": "839ed4e54ebbae16dfe7a3490824cae5a50b00eb",
+"core/tags/52-core-tags-vocab.js": "081a7b50363c73488d4f817e52bdf8c8968d723f",
 "core/tags/53-core-tags-host.js": "c658e29efb69e3bf12329142712be97bd7032c47",
 "kits/extraplanar/src/00-head.html": "2f3545480297fbf896ee11ef9b34dd0fdc3eb70c",
 "kits/extraplanar/src/45-host-stage.js": "8b3d0e409954c20273bbaf822af588bcb8ecfec1",

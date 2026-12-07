@@ -215,6 +215,11 @@ function hillNat(r,th){const C=HILLC;
  const gul=-22*clamp(fbm(Math.cos(th)*9.4+2.2,Math.sin(th)*9.4+7.7,9676,2)*1.7-.72,0,1)
              *Math.pow(env,.5)*(.35+.65*t);
  return Math.max(.3,C.SUMY*(1-t)+bul+Math.max(0,nz)*Math.pow(env,.6)+gul);}
+// The summit's paving at a radius: level with the rim (SUMY) and rising 0.8 m to the axis. Until 2026-12-07 the 3 m crown was
+// written the wrong way round, 3 m up at the RIM: the rim parapet (SUMY+1.3, 2.6 m tall) and the head of the grand stair were
+// buried in it, which core/ruins on Stair's page found (the parapet's blocks lying 2.9 m under the paving). 0.8 m, not 3: the
+// roof city's twelve buildings stand at SUMY, and the Wheel at the axis would sink into a taller crown.
+function hillPaveY(r){const v=Math.pow(Math.max(0,1-r/HILLC.RSUM),1.25);return HILLC.SUMY+.8*v*v;}
 // The floor of the excavated corridor at a radius: the terrace staircase under
 // the city, the court floor across the forecourt, then the approach ramp.
 function hillFloorR(r){const C=HILLC;
@@ -361,9 +366,9 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
                              :new THREE.Color(0x070a0f).multiplyScalar(rr(.5,1.8)))
                  :(rng()<.34?WARMLIT.clone().multiplyScalar(rr(.28,.72))
                              :new THREE.Color(0x0a1018).multiplyScalar(rr(.6,1.8)));
- const person=(x,y,z)=>{kput('figB',[x,y,z],qEuler(0,rng()*TAU,0),1,
-   new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5)));
-  kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));};
+ /* the stand-in figures (figB, figH) went with the kit's proxies (9280ab8dd, 2026-12-06) and this call was left: it threw, and the
+    intact Hill stopped building there. Its four draws are kept so the stream after it is unmoved; people come from core/charactermodels */
+ const person=(x,y,z)=>{rng();rr(0,.1);rr(.2,.5);rr(.25,.5);};
  // TANGENT, not radial. qEuler(0,-th,0) points a kit item's local +X straight
  // out along the radius; -th-PI/2 lays it along the contour. stripRing() has
  // this right now but only draws whole rings, and every band here is an arc.
@@ -482,9 +487,9 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
   // the seam is a crisp intersection, not a fight.
   GR.push(gridSurface((u,v)=>{const th=u*TAU,r=lerp(C.RTOE,C.RTOE+260,v);
     return pol(r,th,hillNat(C.RTOE,th)-3.3*v);},NU,6,{uS:490,vS:11}));
-  // the flattened summit, with a 3 m crown on it so it is not dead level
+  // the flattened summit, with a crown on it so it is not dead level (hillPaveY)
   PV.push(gridSurface((u,v)=>{const th=u*TAU,r=C.RSUM*(1-Math.pow(v,.8));
-    return pol(r,th,C.SUMY+3*(1-v)*(1-v));},112,12,{uS:260,vS:80}));}
+    return pol(r,th,hillPaveY(r));},112,12,{uS:260,vS:80}));}
  // ---- the flanks of the cut -------------------------------------------------
  // A rock wall rising out of the end of every terrace, then the shoulder of
  // ground between its top and the hill surface. Its inner edge sits 2 m under
@@ -591,13 +596,15 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
   // and droops up to 4.7, so a wall built from hillDeckY floats over the deck in
   // one bay and is buried to the sill in the next — which is why the first cut of
   // this city had a dwelling front with no windows in it.
-  WL.push(gridSurface((u,v)=>{const s=(u-.5)*TW,r=faceR(s);
+  /* The rooms draw the facade now (targets/hill/8ay1, 2026-12-07): a glazed front to each room, set back behind an
+     open gallery. This one-storey wall stood out at the face with panes painted on it, in front of the real fronts.
+     It is still built and dropped, so its hole test draws from rng() as before and nothing else on the Hill moves. */
+  gridSurface((u,v)=>{const s=(u-.5)*TW,r=faceR(s);
     return pol(r+.3*Math.sin(v*Math.PI),thOf(s),fy(s)+v*(RISE-1.1));},nu,2,
    {uS:TW/8,vS:.6,hole:(u,v)=>{const s=(u-.5)*TW;
-     return gone(s,faceR(s),yl+v*RISE)||(dd&&rng()<.09);}}));
-  if(dd)VD.push(gridSurface((u,v)=>{const s=(u-.5)*TW;
-    return pol(faceR(s)-5,thOf(s),fy(s)+v*(RISE-1.2));},20,1,
-   {uS:TW/10,vS:.5,hole:u=>{const s=(u-.5)*TW;return gone(s,faceR(s),yl+2);}}));
+     return gone(s,faceR(s),yl+v*RISE)||(dd&&rng()<.09);}}).dispose();
+  /* The ruin's dark backdrop 5 m behind this front is gone (2026-12-07): the rooms behind it are drawn now
+     (targets/hill/8ay1-hill-rooms-draw.js), and the backdrop stood inside the front rooms. */
   // ---- the ends, so the sandwich between two plates is closed ---------------
   // Every enclosed space in this kit that was left open was left open at an end
   // like this one; the two here butt straight into the rock wall of the cut.
@@ -620,18 +627,10 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
   const nb=Math.round(TW/7);                          // a 7 m bay: one dwelling
   for(let j=0;j<nb;j++){const u=(j+.5)/nb,s=(u-.5)*TW;
    const th=thOf(s),fr=faceR(s),lp=lipR(s),open=lp-fr;
-   const fx=fr*Math.cos(th),fz=fr*Math.sin(th),by=fy(s);
    if(gone(s,fr,yl+2))continue;
-   const tq=FACE(th);
-   // dwelling front: a window, a door on some bays, an awning over some
-   if(!(dd&&rng()<.18)){
-    kput('plyPane',[fx+Math.cos(th)*.52,by+1.95,fz+Math.sin(th)*.52],tq,[3.6,2.1,1],winC());
-    if(rng()<.5)kput('plyPane',[fx+Math.cos(th)*.52-Math.sin(th)*2.5,by+1.5,
-      fz+Math.sin(th)*.52+Math.cos(th)*2.5],tq,[1.5,2.4,1],winC());
-    if(rng()<(dd?.10:.30))kput('plyAwn',[fx+Math.cos(th)*.62,by+3.05,fz+Math.sin(th)*.62],
-      tq,[3.8,1.3,1.9],tone());}
-   if(dd&&rng()<.30){const Ls=rr(4,12);
-    kput('stain',[fx+Math.cos(th)*.58,by+RISE-Ls*.5,fz+Math.sin(th)*.58],tq,[rr(2,5),Ls,1],null);}
+   /* the painted window, door and awning went with the dwelling front (above); their draws stay */
+   if(!(dd&&rng()<.18)){winC();if(rng()<.5)winC();if(rng()<(dd?.10:.30))tone();}
+   if(dd&&rng()<.30){rr(4,12);rr(2,5);}   /* the streak down the dwelling front went with it; its draws stay */
    // the planting trough at the lip: this is the parapet, the planter and the
    // thing that makes a 0.25 m knife edge read as a terrace, all at 6 triangles
    // The trough is PALE, not soil-coloured. Continuous along every lip, it draws
@@ -645,10 +644,10 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
     for(let q=0;q<2;q++)if(rng()<.78){const p=pol(tr+rr(-1,1),th+rr(-2,2)/tr,ty+1.4);
      kput('leafCard',[p[0],p[1]+1.1,p[2]],qEuler(rr(-.2,.2),rng()*TAU,rr(-.2,.2)),
       [rr(1.6,3.2),rr(1.1,2.2),rr(1.6,3.2)],leafC());nplant++;}}
-   // planting spilling OVER the lip
-   if(!(dd&&rng()<.15)){const p=pol(lp-.6,th,hillAwnY(l,s,1)-.3);
-    kput('vine',[p[0],p[1],p[2]],qEuler(rr(-.16,.16),rng()*TAU,rr(-.16,.16)),
-     [rr(.9,1.8),rr(4,dd?16:11),rr(.9,1.8)],null);nplant++;}
+   // planting spilling OVER the lip: not drawn (2026-12-07). The vines hung through the levels below (4 to 16 m), then into
+   // the rooms behind the lip, and even one riser long, outside it, a hanging cylinder read as a green spike under every
+   // lip. Their draws stay, in their order, so nothing else on the Hill moves.
+   if(!(dd&&rng()<.15)){rr(-.16,.16);rng();rr(-.16,.16);rr(.9,1.8);rr(4,dd?16:11);rr(.9,1.8);}
    // TREES AND SCRUB, counted off the OPEN AREA rather than off the bay. A fixed
    // count a bay gave a 90 m terrace the same dozen trees as a 10 m one, so the
    // deep terraces — which are the ones you can see into from anywhere — came
@@ -659,7 +658,9 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
      if(!clearOf(p[0],p[2]))continue;
      if(rng()<.34){VEG.tree(p[0],p[1],p[2],(l+j+q)%3,rr(6,dd?15:11));nplant++;}
      else{const sc=rr(1.3,3.6);
-      kput('leafCard',[p[0],p[1]+sc*.5,p[2]],qEuler(rng()*3,rng()*TAU,rng()*3),
+      /* upright within a quarter turn, as the same draws: tumbled at random, a card reached down through the deck
+         into the rooms under this terrace */
+      kput('leafCard',[p[0],p[1]+sc*.5,p[2]],qEuler((rng()-.5)*.5,rng()*TAU,(rng()-.5)*.5),
        [sc*rr(.9,1.6),sc*rr(.55,1.1),sc*rr(.9,1.6)],leafC());nplant++;}}}
    if(open>9&&j%7===3&&!dd&&rng()<.7){const r=fr+open*rr(.2,.5),p=pol(r,th,hillAwnY(l,s,(r-rl)/dep(s)));
     person(p[0],p[1],p[2]);}
@@ -912,7 +913,9 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
  for(let k=0;k<3;k++){const a=Math.PI/2+k*TAU/3;
   const tx=Math.cos(a)*C.TWR,tz=Math.sin(a)*C.TWR,hc=[.55,.78,.66][k];
   PLOT.push([tx,tz,52]);
-  roof.push(['skyF',tx,tz,0,()=>buildSkyF(scene,X+tx,Z+tz,d,SMY,true,hc,C.SLIM),true]);}
+  /* gy SMY-10: with noPlinth the tower's body still starts at its Y0 (10 m, the plinth's top), so passing the roof's height
+     stood all three 10 m clear of the plaza (core/ruins on Stair's page, 2026-12-07: two whole towers floating) */
+  roof.push(['skyF',tx,tz,0,()=>buildSkyF(scene,X+tx,Z+tz,d,SMY-10,true,hc,C.SLIM),true]);}
  const rowAt=(a,rad,mid,key,fn,plots)=>{const P=[Math.cos(a)*rad,Math.sin(a)*rad],t=tg(a);
   const O=[P[0]-t[0]*mid,P[1]-t[1]*mid];
   for(const p of plots)PLOT.push([O[0]+t[0]*p[0],O[1]+t[1]*p[0],p[1]]);
@@ -959,7 +962,7 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
    let bad=Math.abs(hillCorr(RS,th))<1.3&&r>RS-70;
    for(const P of PLOT)if(Math.hypot(x-P[0],z-P[1])<P[2])bad=true;
    if(bad)continue;
-   const y=SY+3*Math.pow(1-r/RS,2);
+   const y=hillPaveY(r);
    if(rng()<.42)VEG.tree(x,y,z,k%3,rr(7,dd?18:13));
    else{const sz=rr(1.6,4);
     kput('leafCard',[x,y+sz*.5,z],qEuler(rng()*3,rng()*TAU,rng()*3),
@@ -998,4 +1001,9 @@ function buildHill(scene,gx,gz,d){reseed(9660+d);KOFF=[gx,0,gz];
    tw:[0,1,2].map(k=>{const a=Math.PI/2+k*TAU/3;
     return[Math.cos(a)*C.TWR,Math.sin(a)*C.TWR];})},
   toe:C.RTOE};
+ /* the plate's own tests, for the rooms behind the dwelling fronts (targets/hill/8ay0-hill-rooms-plan.js): where the ruin took the
+    deck (the court cut through the foot, the landslip and the plates it tore, a core's drum, the rot), and the court itself */
+ HILL_SITE[d].lost=(l,s,r,y)=>{const th=hillAng(l)+s/hillRad(l);
+  return inCourt(l,s)||inSlip(l,th)||slipTorn(l,th,r)||inCore(r*Math.cos(th),r*Math.sin(th),3)||(dd&&rot(s,y));};
+ HILL_SITE[d].court=inCourt;
  KOFF=[0,0,0];return G;}
