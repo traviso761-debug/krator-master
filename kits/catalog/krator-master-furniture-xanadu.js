@@ -40,7 +40,9 @@ FURN_CULTURE('xanadu', { name: 'Xanadu', pack: 'xanadu', influences: 'Mughal; Yu
     /* the guild and merchant-house pieces and the Prismatic Orders' (settlements/xanadu/GUILDS-FITS-PROPS-SCOPE.md 4 and 8,
        2026-12-07): leather, saffron threads, raw latex and poppy pods, mosquito gauze, raw lacquer, felt pads, dun wool */
     leatherTan: 0x8a5a33, saffronThread: 0xb8321b, latexDark: 0x3e2617, linenGauze: 0xeeeadd, lacquerAmber: 0x9a5419,
-    felt: 0x5e4a3d, woolDun: 0xa08a6b, poppyPod: 0x9c8861
+    felt: 0x5e4a3d, woolDun: 0xa08a6b, poppyPod: 0x9c8861,
+    /* the Rift war (RIFT-WAR-PROPS-SCOPE.md 3.4, 2026-12-07): taken Lizardman bronze and a Bulwark's horn */
+    bronzeVerdigris: 0x3d826c, hornGrey: 0x6e665c
   } });
 /* END PALETTE */
 const XAN_COMMON = {
@@ -6197,5 +6199,239 @@ FURN({
       xgLily(g, H * 0.6, H * 0.35, H * 0.6, F.css(F.col('limeWhite')), F.css(F.col('limeWhite')));
       for (let k = 0; k < 7; k++) xwAksara(g, W * 0.16 + k * W * 0.115, H * 0.08, H * 0.84, k + 1, F.css(F.col('limeWhite')));
     }, 'stone');
+  }
+});
+
+/* ================================================================ THE RIFT WAR'S PIECES (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.4, 2026-12-07)
+   The frontier's war furniture: the Marches' posts, Strongwall's magazine and the House of the Tempest. Steel, bronze guns'
+   shot, brass, lacquer and silk; no English; marks in the Sultanate's aksara and the eight-spoked wheel. Keyed xanadu_war_<name>. */
+
+/* a coopered keg lying along z at (x, y, z): staves bellied, copper hoops (no iron near the powder), the head branded with the wheel */
+function xwKeg(F, x, y, z, L, R, head) {
+  const pts = [];
+  for (let i = 0; i <= 8; i++) pts.push([x, y, z - L / 2 + L * i / 8]);
+  F.tube(pts, function (t) { return R * (0.88 + 0.12 * Math.sin(t * Math.PI)); }, F.col('timberRose'), 'wood', { seg: 14 });
+  for (const s of [-1, 1]) xwDisc(F, x, y, z + s * (L / 2 - 0.012), R * 0.86, 0.02, F.col('timberRoseLight'), 'wood');
+  for (const t of [0.12, 0.34, 0.66, 0.88]) xwRing(F, x, y, z - L / 2 + L * t, R * (0.88 + 0.12 * Math.sin(t * Math.PI)) + 0.004, 0.007, XW_X, XW_Y, F.col('copperWarm'), 'metal', 18, 5);
+  if (head) F.decal(x, y - R * 0.45, z + L / 2 - 0.001, R * 0.9, R * 0.9, 0, 'xanadu_war_keg_brand', function (g, W, H) {
+    g.fillStyle = F.css(F.col('timberRoseLight')); g.fillRect(0, 0, W, H);
+    xwWheel8(g, W / 2, H / 2, W * 0.32, F.css(F.col('soot')), W * 0.05);
+  }, 'wood');
+}
+
+FURN({
+  key: 'xanadu_war_powder_keg_rack', name: 'Magazine cradle of copper-hooped powder kegs', culture: 'xanadu', tier: 'common',
+  type: 'rack', role: 'powder_rack', setting: 'indoor',
+  rooms: ['magazine', 'armoury', 'store', 'guard'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['timber', 'metal', 'hide', 'stone'], w: 1.62, d: 0.66, h: 1.06, variants: 1,
+  build: function (F) {
+    /* a two-tier rosewood cradle on a slate sill, six kegs lying head-out on shaped saddles; the copper scoop and a powder horn
+       hang at the end post (no iron in a magazine) */
+    const dk = F.col('timberRoseDark');
+    F.box(0, 0, 0, 1.62, 0.05, 0.62, 0, F.col('stoneSlate'), 'stone');
+    for (const x of [-0.78, 0.78]) {
+      for (const z of [-0.26, 0.26]) F.box(x, 0.05, z, 0.06, 0.98, 0.06, 0, dk, 'wood');
+      F.box(x, 1.0, 0, 0.08, 0.06, 0.62, 0, dk, 'wood');
+    }
+    for (const y of [0.10, 0.56]) for (const z of [-0.20, 0.20]) F.box(0, y, z, 1.50, 0.06, 0.06, 0, dk, 'wood');
+    const R = 0.19, L = 0.56, xs = [-0.50, 0, 0.50];
+    for (let t = 0; t < 2; t++) {
+      const y = (t ? 0.62 : 0.16) + R;
+      for (let i = 0; i < 3; i++) {
+        for (const z of [-0.20, 0.20]) F.box(xs[i], y - R - 0.005, z, 0.30, 0.05, 0.06, 0, F.col('timberRose'), 'wood');
+        xwKeg(F, xs[i], y + 0.01, 0, L, R, true);
+      }
+    }
+    F.rod(0.81, 0.9, 0.29, 0.81, 0.9, 0.33, 0.008, dk, 'wood');
+    F.tube([[0.83, 0.88, 0.33], [0.84, 0.70, 0.33], [0.86, 0.62, 0.33]], function (t) { return 0.03 - 0.02 * t; }, F.col('hornDark'), 'hide', { seg: 8 });
+    F.lathe(-0.70, 0.05, 0.27, [[0.0, 0], [0.05, 0.005], [0.06, 0.05], [0.055, 0.06]], 0, F.col('copperWarm'), 'metal', { nu: 12 });
+  }
+});
+
+FURN({
+  key: 'xanadu_war_shot_pyramid', name: 'Square pyramid of 55 iron round-shot in a rosewood garland (about 150 kg)', culture: 'xanadu', tier: 'common',
+  type: 'stack', role: 'shot_stack', setting: 'both',
+  rooms: ['magazine', 'armoury', 'store', 'yard', 'guard'], anchor: 'floor', clearance: { front: 0.5 }, surface: false,
+  materials: ['timber', 'metal'], w: 0.62, d: 0.62, h: 0.42, variants: 1,
+  build: function (F) {
+    /* the field gun's shot at its real size: 9 cm iron balls (2.7 kg each), five courses of 25, 16, 9, 4 and 1 on a garland
+       board with a raised rim, so the stack is what it weighs */
+    const r = 0.045, dk = F.col('timberRoseDark');
+    F.box(0, 0, 0, 0.60, 0.04, 0.60, 0, F.col('timberRose'), 'wood');
+    for (const s of [-1, 1]) {
+      F.box(s * 0.285, 0.04, 0, 0.03, 0.03, 0.60, 0, dk, 'wood');
+      F.box(0, 0.04, s * 0.285, 0.54, 0.03, 0.03, 0, dk, 'wood');
+    }
+    const ir = F.col('iron');
+    for (let c = 0; c < 5; c++) {
+      const n = 5 - c, y = 0.04 + r + c * r * Math.SQRT2;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+        F.ball((i - (n - 1) / 2) * 2 * r, y, (j - (n - 1) / 2) * 2 * r, r, F.shade(ir, ((i * 7 + j * 3 + c) % 5) * 0.03 - 0.06), 'metal');
+    }
+  }
+});
+
+FURN({
+  key: 'xanadu_war_hakim_cot', name: "Hakim's rope-strung cot for the wounded, with his basin stool", culture: 'xanadu', tier: 'common',
+  type: 'bed', role: 'sickbed', job: 'healing', setting: 'indoor',
+  rooms: ['clinic', 'barracks', 'guard'], anchor: 'floor', clearance: { front: 0.6, left: 0.4 },
+  materials: ['timber', 'rope', 'cloth', 'metal', 'glass'], w: 1.46, d: 2.08, h: 0.92, variants: 1,
+  build: function (F) {
+    /* a charpai on turned legs, its bed strung in a diagonal weave, a linen sheet and bolster, a raised head-board for a man
+       who cannot lie flat; beside it the hakim's stool with a brass basin, a lancet roll and a stoppered glass of tincture */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), cx = -0.24;
+    for (const sx of [-0.43, 0.43]) for (const sz of [-0.96, 0.96]) F.lathe(cx + sx, 0, sz, [[0.035, 0], [0.045, 0.08], [0.03, 0.2], [0.04, 0.32], [0.032, 0.44]], 0, dk, 'wood', { nu: 10 });
+    for (const sx of [-0.43, 0.43]) F.box(cx + sx, 0.40, 0, 0.06, 0.06, 2.0, 0, wd, 'wood');
+    for (const sz of [-0.96, 0.96]) F.box(cx, 0.40, sz, 0.92, 0.06, 0.06, 0, wd, 'wood');
+    for (let i = 0; i < 9; i++) {
+      const t = -0.9 + i * 0.225;
+      F.rod(cx - 0.40, 0.43, t, cx + 0.40, 0.43, t + 0.2, 0.006, F.col('sinewTan'), 'rope');
+      F.rod(cx + 0.40, 0.43, t, cx - 0.40, 0.43, t + 0.2, 0.006, F.col('sinewTan'), 'rope');
+    }
+    F.pillow(cx, 0.47, 0.06, 0.80, 0.04, 1.70, 0, F.col('linenGauze'), 'cloth', { round: 4, puff: 0.3 });
+    F.box(cx, 0.46, -0.93, 0.86, 0.42, 0.04, 0, wd, 'wood');
+    F.bolster(cx, 0.56, -0.78, 0.70, 0.07, 0, F.col('clothIvory'), 'cloth');
+    /* the stool and its things */
+    const sx = 0.52;
+    F.lathe(sx, 0, 0.3, [[0.17, 0], [0.12, 0.05], [0.10, 0.36], [0.17, 0.42]], 0, wd, 'wood', { nu: 12 });
+    F.lathe(sx, 0.42, 0.3, [[0.04, 0], [0.12, 0.02], [0.15, 0.07], [0.16, 0.08]], 0, F.col('brass'), 'metal', { nu: 14 });
+    F.cyl(sx, 0.43, 0.3, 0.11, 0.03, 0, F.col('water'), 'glass');
+    F.bolster(sx, 0.44, 0.0, 0.18, 0.025, Math.PI / 2, F.col('leatherTan'), 'cloth');
+    F.lathe(sx - 0.04, 0.42, 0.52, [[0.03, 0], [0.035, 0.06], [0.012, 0.11], [0.014, 0.14]], 0, F.col('glassClear'), 'glass', { nu: 10 });
+  }
+});
+
+FURN({
+  key: 'xanadu_war_march_map_table', name: "March post's sector table, the map turned to the Rift", culture: 'xanadu', tier: 'common',
+  type: 'table', role: 'map_table', setting: 'indoor',
+  rooms: ['war_room', 'guard', 'study', 'hall'], anchor: 'floor', clearance: { front: 0.9, back: 0.9, left: 0.6, right: 0.6 },
+  materials: ['timber', 'lacquer', 'metal', 'cloth'], w: 2.04, d: 1.34, h: 1.22, variants: 1,
+  build: function (F) {
+    /* a rosewood trestle table, its top a painted sector map under a brass rim: the post's ridge, its watch towers, the Rift as
+       a dark fissure across the far edge (the map is turned so the Rift lies where it lies from the post), the beacon line, the
+       patrol paths dotted; brass pins and violet markers on it, a brass alidade and a ruler */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), br = F.col('brass');
+    for (const sx of [-0.80, 0.80]) {
+      F.box(sx, 0, 0, 0.12, 0.06, 1.10, 0, dk, 'wood');
+      F.beam(sx, 0.06, -0.40, sx, 0.84, -0.10, 0.08, 0.07, wd, 'wood');
+      F.beam(sx, 0.06, 0.40, sx, 0.84, 0.10, 0.08, 0.07, wd, 'wood');
+      F.box(sx, 0.84, 0, 0.10, 0.06, 1.0, 0, dk, 'wood');
+    }
+    F.box(0, 0.40, 0, 1.56, 0.07, 0.08, 0, dk, 'wood');
+    F.box(0, 0.90, 0, 2.0, 0.05, 1.30, 0, wd, 'wood');
+    for (const s of [-1, 1]) {
+      F.box(0, 0.95, s * 0.64, 2.0, 0.02, 0.02, 0, br, 'metal');
+      F.box(s * 0.99, 0.95, 0, 0.02, 0.02, 1.26, 0, br, 'metal');
+    }
+    /* the map, inlaid flat in the top: ochre ground, the ridge's contours, a river, the Rift's dark fissure across the far (-z)
+       edge, the red beacon line and its four towers, the post's brass wheel; violet patrol paths */
+    const y0 = 0.95, ink = F.col('soot');
+    F.box(0, y0, 0, 1.94, 0.004, 1.24, 0, F.col('mapOchre'), 'cloth');
+    for (let k = 0; k < 4; k++) {
+      let px = -0.95, pz = 0.48 - k * 0.2;
+      for (let i = 1; i <= 8; i++) { const nx = -0.95 + i * 0.2375, nz = 0.48 - k * 0.2 + Math.sin(i * 0.9 + k) * 0.04; F.beam(px, y0 + 0.006, pz, nx, y0 + 0.006, nz, 0.004, 0.012, F.col(k % 2 ? 'mapLand' : 'clothGoldBand'), 'cloth'); px = nx; pz = nz; }
+    }
+    let rx = -0.95, rz = -0.47;
+    for (let i = 1; i <= 12; i++) { const nx = -0.95 + i * 0.1583, nz = -0.47 - ((i * 37) % 7) * 0.012; F.beam(rx, y0 + 0.004, rz, nx, y0 + 0.004, nz, 0.006, 0.10, ink, 'cloth'); rx = nx; rz = nz; }
+    F.tube([[-0.80, y0 + 0.007, 0.60], [-0.62, y0 + 0.007, 0.25], [-0.78, y0 + 0.007, -0.05], [-0.66, y0 + 0.007, -0.40]], 0.008, F.col('mapWater'), 'cloth', { seg: 4 });
+    const tw = [[-0.88, -0.15], [-0.30, -0.10], [0.25, -0.18], [0.88, -0.12]];
+    for (let i = 0; i < 3; i++) F.beam(tw[i][0], y0 + 0.008, tw[i][1], tw[i + 1][0], y0 + 0.008, tw[i + 1][1], 0.004, 0.012, F.col('lacquerRed'), 'lacquer');
+    for (const t of tw) F.box(t[0], y0 + 0.004, t[1], 0.05, 0.03, 0.05, 0, F.col('timberRoseDark'), 'wood');
+    for (const q of [[-0.40, -0.30], [0.50, -0.28]]) for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 0.5) / 6; F.beam(a * q[0], y0 + 0.007, 0.25 + a * (q[1] - 0.25), b * q[0], y0 + 0.007, 0.25 + b * (q[1] - 0.25), 0.004, 0.01, F.col('violetStorm'), 'cloth'); }
+    xwRing(F, 0, y0 + 0.012, 0.25, 0.07, 0.006, XW_X, XW_Z, br, 'metal', 20, 5);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; F.beam(0, y0 + 0.012, 0.25, Math.cos(a) * 0.07, y0 + 0.012, 0.25 + Math.sin(a) * 0.07, 0.006, 0.006, br, 'metal'); }
+    /* the sector tablet clipped upright at the far rim: the post's wheel and its towers' names in aksara */
+    F.box(0.70, 0.95, -0.62, 0.44, 0.03, 0.04, 0, br, 'metal');
+    F.box(0.70, 0.98, -0.63, 0.40, 0.24, 0.02, 0, F.col('lacquerRed'), 'lacquer');
+    F.decal(0.70, 0.99, -0.619, 0.36, 0.22, 0, 'xanadu_war_sector_tablet', function (g, W, H) {
+      g.fillStyle = F.css(F.col('lacquerRed')); g.fillRect(0, 0, W, H);
+      xwWheel8(g, W * 0.18, H * 0.5, H * 0.3, F.css(F.col('clothGoldBand')), 2);
+      for (let k = 0; k < 4; k++) xwAksara(g, W * (0.38 + k * 0.15), H * 0.2, H * 0.6, k + 2, F.css(F.col('clothGoldBand')));
+    }, 'lacquer');
+    /* pins, markers, the alidade and the ruler */
+    for (const p of [[-0.84, 0.10], [-0.30, 0.13], [0.24, 0.06], [0.84, 0.11]]) { F.rod(p[0], 0.954, -p[1] * 2.4, p[0], 1.0, -p[1] * 2.4, 0.004, br, 'metal'); F.ball(p[0], 1.0, -p[1] * 2.4, 0.012, br, 'metal'); }
+    for (const p of [[-0.14, -0.10], [0.30, -0.18], [0.10, 0.05]]) F.cone(p[0], 0.956, p[1], 0.03, 0.06, 0, F.col('violetStorm'), 'lacquer');
+    F.box(0.3, 0.956, 0.40, 0.40, 0.012, 0.04, 0.6, br, 'metal');
+    F.rod(0.3, 0.968, 0.40, 0.3, 0.99, 0.40, 0.01, br, 'metal');
+    F.box(-0.6, 0.956, 0.40, 0.50, 0.01, 0.05, -0.2, F.col('timberRoseLight'), 'wood');
+  }
+});
+
+FURN({
+  key: 'xanadu_war_trophy_wall', name: 'Trophy board of taken Lizardman bronze and a Bulwark\'s horn', culture: 'xanadu', tier: 'common',
+  type: 'art', role: 'trophy_wall', setting: 'indoor',
+  rooms: ['hall', 'war_room', 'guard', 'barracks', 'armoury'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'lacquer', 'bronze', 'bone', 'metal', 'cloth'], w: 1.84, d: 0.30, h: 1.24, variants: 1,
+  build: function (F) {
+    /* a lacquered board on the wall: at its heart the great horn of a Bulwark (the sixth caste), its root bound in violet silk;
+       crossed under it two bronze ge dagger-axes, either side a bronze ji and three short bronze blades on brass pegs, each with
+       a red tally slip; verdigris on all of it. The Sultanate keeps what it takes; the Lizardmen keep nothing of ours they can mend */
+    const lac = F.col('lacquerBlack'), rd = F.col('lacquerRed'), br = F.col('brass'), bz = F.col('bronzeVerdigris'), bo = F.col('bronzeOld');
+    F.box(0, 0, -0.13, 1.84, 1.24, 0.04, 0, lac, 'lacquer');
+    for (const y of [0, 1.20]) F.box(0, y, -0.10, 1.84, 0.04, 0.03, 0, rd, 'lacquer');
+    for (const x of [-0.905, 0.905]) F.box(x, 0, -0.10, 0.03, 1.24, 0.03, 0, rd, 'lacquer');
+    /* the Bulwark's horn: a tapering curve from a thick root at the left */
+    F.tube([[-0.55, 0.78, -0.02], [-0.25, 0.92, 0.04], [0.10, 0.96, 0.06], [0.40, 0.88, 0.05], [0.58, 0.72, 0.02]],
+      function (t) { return 0.085 * (1 - 0.85 * t) + 0.008; }, F.col('hornGrey'), 'bone', { seg: 10 });
+    xwRing(F, -0.50, 0.80, -0.01, 0.083, 0.012, XW_Y, XW_Z, F.col('violetStorm'), 'cloth', 14, 6);
+    for (const x of [-0.52, 0.56]) F.rod(x, 0.75, -0.11, x, 0.75, -0.02, 0.01, br, 'metal');
+    /* two ge crossed below it */
+    for (const s of [-1, 1]) {
+      F.rod(-s * 0.42, 0.10, -0.07, s * 0.42, 0.62, -0.07, 0.014, F.col('timberRoseDark'), 'wood');
+      F.beam(s * 0.40, 0.60, -0.07, s * 0.40 + s * 0.20, 0.62, -0.07, 0.05, 0.012, bz, 'bronze');
+    }
+    /* a ji either side, upright */
+    for (const s of [-1, 1]) {
+      F.rod(s * 0.80, 0.06, -0.08, s * 0.80, 1.10, -0.08, 0.012, F.col('timberRoseDark'), 'wood');
+      F.cone(s * 0.80, 1.06, -0.08, 0.02, 0.12, 0, bz, 'bronze');
+      F.beam(s * 0.80, 0.98, -0.08, s * 0.80 - s * 0.16, 0.99, -0.08, 0.04, 0.012, bo, 'bronze');
+    }
+    /* three short bronze blades on pegs, and their tally slips */
+    for (let i = 0; i < 3; i++) {
+      const x = -0.24 + i * 0.24;
+      F.rod(x, 0.40, -0.11, x, 0.40, -0.06, 0.008, br, 'metal');
+      F.beam(x, 0.42, -0.06, x + 0.02, 0.72 - (i % 2) * 0.06, -0.06, 0.04, 0.012, i % 2 ? bo : bz, 'bronze');
+      F.box(x, 0.36, -0.06, 0.06, 0.06, 0.012, 0, F.col('clothGoldBand'), 'bronze');
+      F.box(x + 0.05, 0.28, -0.103, 0.04, 0.10, 0.006, 0, rd, 'cloth');
+    }
+  }
+});
+
+FURN({
+  key: 'xanadu_war_barding_stand', name: "Cataphract's round lamellar barding on a horse-form stand", culture: 'xanadu', tier: 'common',
+  type: 'rack', role: 'barding_stand', setting: 'indoor',
+  rooms: ['stable', 'armoury', 'barracks', 'store'], anchor: 'floor', clearance: { left: 0.6, right: 0.6, front: 0.4, back: 0.4 },
+  materials: ['timber', 'metal', 'lacquer', 'cloth', 'hide'], w: 1.02, d: 2.62, h: 2.06, variants: 1,
+  build: function (F) {
+    /* a rosewood horse-form (a barrel on four splayed legs, a neck post and a head board) carrying the round cataphract's
+       barding: the crinet down the neck, the chanfron on the head, the peytral across the chest and the crupper over the
+       quarters, all in lacquered steel lamellae laced with violet silk, a silk fringe at every hem */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark');
+    for (const sx of [-0.26, 0.26]) for (const sz of [-0.70, 0.62]) F.rod(sx * 1.2, 0, sz * 1.1, sx * 0.6, 0.98, sz, 0.035, dk, 'wood');
+    F.box(0, 0, 0, 0.16, 0.05, 1.8, 0, dk, 'wood');
+    F.ell(0, 1.18, -0.04, 0.24, 0.24, 0.78, 0, wd, 'wood');
+    F.beam(0, 1.18, 0.60, 0, 1.72, 0.92, 0.16, 0.20, wd, 'wood');
+    F.beam(0, 1.70, 0.84, 0, 1.52, 1.22, 0.14, 0.20, wd, 'wood');
+    /* the crupper and flanks: a lamellar shell over the barrel, rows of plates down each side */
+    F.ell(0, 1.20, -0.06, 0.33, 0.30, 0.86, 0, F.col('iron'), 'metal');
+    const pl = [F.col('iron'), F.col('lacquerBlack'), F.col('iron')];
+    for (const s of [-1, 1]) {
+      for (let r = 0; r < 4; r++) {
+        const y = 1.12 - r * 0.13, xo = s * (0.33 - r * 0.005 + 0.012 + r * 0.004);
+        for (let i = 0; i < 13; i++) {
+          const z = -0.84 + i * 0.13;
+          F.box(xo, y - 0.12, z, 0.02, 0.12, 0.11, 0, pl[(i + r) % 3], (i + r) % 3 === 1 ? 'lacquer' : 'metal');
+        }
+        F.box(s * (0.345 + r * 0.004), y - 0.005, -0.06, 0.02, 0.012, 1.68, 0, F.col('violetStorm'), 'cloth');
+      }
+      for (let i = 0; i < 17; i++) F.rod(s * 0.355, 0.60, -0.84 + i * 0.1, s * 0.355, 0.50, -0.84 + i * 0.1, 0.006, F.col('violet'), 'cloth');
+    }
+    /* the peytral across the chest */
+    for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3; F.box(Math.sin(a) * 0.30, 0.86, 0.72 + Math.cos(a) * 0.08, 0.11, 0.28, 0.02, a, pl[i % 3], i % 3 === 1 ? 'lacquer' : 'metal'); }
+    /* the crinet down the neck and the chanfron on the head board */
+    for (let i = 0; i < 5; i++) { const t = i / 4; F.box(0, 1.24 + t * 0.44, 0.66 + t * 0.22, 0.22, 0.10, 0.06, 0, pl[i % 3], i % 3 === 1 ? 'lacquer' : 'metal'); }
+    F.beam(0, 1.70, 0.90, 0, 1.53, 1.25, 0.18, 0.04, F.col('iron'), 'metal');
+    F.ball(0, 1.66, 0.93, 0.03, F.col('brass'), 'metal');
+    F.cone(0, 1.74, 0.86, 0.025, 0.14, 0, F.col('brass'), 'metal');
   }
 });

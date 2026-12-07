@@ -39,7 +39,7 @@
   "22-core-water-flow.js",
   "50-core-water-draw.js",
   "51-core-water-kinds.js",
-  "56-core-water-breakup.js"
+  "56-core-water-breakup.js", "89q6a-qb-mod-record.js", "89q6b-qb-mod-parts.js"
  ],
  "interiors": [
   "town"

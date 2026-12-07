@@ -54,7 +54,7 @@
   }, ['still-room', 'apothecary', 'treasury', 'vault', 'workshop', 'study'], 1.4);
   xaKind('xa_fort_guard', {
     require: [{ need: 'arms', types: ['rack', 'weapon'], n: 1 }, { need: 'garrison monument', types: ['monument'], n: 1 }],
-    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: ['stack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner', 'art'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
     extra: 5
   }, ['gatehouse deep', 'gatehouse', 'muster', 'watch', 'drill court', 'bowyers', 'guard', 'barracks', 'armoury', 'vault', 'school'], 1.4);
   /* the kit's batter (72-xa-helpers.js xnBatterK): the top of a w x h x d block is k times its base */
