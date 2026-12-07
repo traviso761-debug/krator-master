@@ -1,5 +1,7 @@
 # Blakhed, the Fellgangs' market town at the Blak Riba head: a site plan (proposal, 2026-11-16)
 
+> **2026-12-06 Modular Rebuild & Standalone `core/engine` Graduation:** Graduated off `settlements/xanadu/build.py --kit` onto standalone `settlements/blakhed/build.py` + `verify.py` (`core/engine` + `core/host`), scaled core population from `5,000` -> **`8,500`** (`8,217` laid across 4-ring town + 5 river steadings + Stairhead; `16,740` Fellgangs across West Rift), wired tri-kit `KMODHOUSE` (`FGMOD` + `DMOD` + `XMOD`) with default-ON hollow interiors across all three cultures (Fellgang, Dalab, Xanadui), opened `xa_serai` courtyard gallery arches, removed all stand-in citizens/fauna/flora, and wired real `biomes/riftrim` biome flora, `KHAZ` hazards, and `EXPORT.world`.
+
 The owner, 2026-11-16: **"upscale a bit to 5k"**. The lore and the Tungang kit's plan gave Blakhed 1,000-2,000; this plan
 sizes it for **5,000 people**, the figure `core/region/WEST-RIFT-SCOPE.md` section 3b already counts.
 

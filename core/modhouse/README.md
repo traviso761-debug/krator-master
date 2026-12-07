@@ -54,7 +54,7 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 | Scrap Xanadu | `kits/xanadu/extra/88s-xs-mod-record.js` (`XSMOD`) | Live on `xanadu-scrap.html` & `XAK` (`kits/xanadu/PLAN-SCRAP.md` §6) |
 | Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 live on `kits/qiblai` sheet & `settlements/qiblai` (`kits/qiblai/PLAN-MODULAR-HOUSES.md`) |
 | Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
-| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet |
+| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet & `settlements/blakhed` |
 | The Lizardmen | `kits/lizardmen/extra/88p-lz-mod-record.js` (`LMOD`) | L-M0 to L-M3 live on `lizardmen-modular.html` (`kits/lizardmen/PLAN-MODULAR-HOUSES.md`); `rec.ix` in `core/engine/91i-interiors.js` |
 | The Kimr | `kits/kimr/extra/88p-km-mod-record.js` (`KMMOD`) | Hollow furnished `KPUEBLO` pueblos (`lesser`, `haws`, `greidhaws` & plinth-free mesa-bench blocks) live on `kimr-modular.html` (`kits/kimr/PLAN-MODULAR-HOUSES.md`) |
 | Warden Cliff | `kits/warden-cliff/extra/88p-wd-mod-record.js` (`WDMOD`) | Hollow furnished South Rim cliff-pueblos (`ledge`, `alcove`, `civic` & world-riser blocks) live on `warden-cliff-modular.html` (`kits/warden-cliff/PLAN-MODULAR-HOUSES.md`) |
@@ -71,7 +71,9 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 | Archaic Shim & Chichani | `kits/chichani/src/88p-ch-mod-record.js` (`CHICMOD`) | Hollow furnished archaic monumental houses (`o.moss` dial `0..1`) + Shim *Blïtrit* blood-reed plantation works on `chichani.html` |
 | Zeijani | `kits/zeijani/extra/88p-zj-mod-record.js` (`ZJMOD`) & `88s-zj-catacomb-record.js` (`ZJCATA`) | Wooden kipuka, constructed tuff/basalt dome & ziggurat houses, carved Cappadocian / oxidised-basalt rock estates, and 4-topology procedural `KCAVERN` catacombs on `zeijani-modular.html` |
 | Dasri | `kits/dasri/extra/88p-ds-mod-record.js` (`DSMOD`) | Urban `Jabal` (Sana'a brick, Shibam `qadad`, Haraz stone, `4–7 st`) & Village/Oasis (`zabur`, beehive granary, `qasr`, `1–3 st`) standalone + `o.cliff` houses on `dasri-modular.html` |
-| Dalab | planned: `settlements/dalab/PLAN-REVAMP.md` | not started |
+| Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
+| Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
+| Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.

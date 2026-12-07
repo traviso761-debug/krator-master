@@ -10,32 +10,42 @@
 //   xa_fermentary   the cacao fermentary: an open shed of sweat boxes, the drying floors beside it
 //   xa_fish_racks   the fishing village's racks and smokehouse (core/hamlet's fishing works on the Xanadu row: settlements/kirstabal)
 // ---------------------------------------------------------------- the caravanserai
-function buildXaSerai(G,o){reseed(34101+(o.v|0));const V=xV(o),W=40,D=40,R=7,H1=3.4,H2=3.0;
+function buildXaSerai(G,o){reseed(34101+(o.v|0));const V=xV(o),W=40,D=40,R=7,G_DEP=1.8,R1=R-G_DEP,H1=3.4,H2=3.0;
  const earth=xC(xPick(XPAL.ochre)),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),trim=xC(xPick(XPAL.trim)),tim=xC(xPick(XPAL.timber)),timD=xC(0x5a4632);
  vnReg('Caravanserai',0,0,W/2,H1+H2+4);vnReg('Caravanserai — court',0,0,W/2-R,4);
  vB('vStone',0,0,0,W+.6,.35,D+.6,0,stone);
- /* the four ranges: two storeys of rooms, battered outer walls overlapped cleanly into the corner towers so zero wall gaps or coplanar faces */
- const ranges=[[0,-D/2+R/2,0,W-3.2,R],[0,D/2-R/2,0,W-3.2,R],[-W/2+R/2,0,Math.PI/2,D-3.6,R-.08],[W/2-R/2,0,Math.PI/2,D-3.6,R-.08]];
- for(const [x,z,ry,L, Rd] of ranges){const S=xnStack(x,.35,z,ry?Rd:L,ry?L:Rd,0,[H1,H2],earth,'earth');
-  const inward=ry?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI),ip=loc(x,z,0,Rd/2+.22,inward);
-  xnArcade(ip[0],.35,ip[1],inward,Math.min(L-2,D-2*R-1.6),H1-.2,Math.max(3,Math.round((D-2*R)/4.2)),'xArchS',stone,.5);
-  xnFlatRoof(x,.35+H1+(ry?H2-.04:H2),z,S.w,S.d,0,earth,{parapet:.6});}
+ /* the four ranges: two-storey rooms (Rd1 = 5.2 m) behind a 1.8 m open stone-arched courtyard gallery (riwaq) carrying an upper gallery walkway */
+ const ranges=[
+  [0,-D/2+R1/2,0,-D/2+R/2,0,W-3.2,R1,R],
+  [0,D/2-R1/2,0,D/2-R/2,0,W-3.2,R1,R],
+  [-W/2+R1/2,0,-W/2+R/2,0,Math.PI/2,D-3.6,R1-.08,R-.08],
+  [W/2-R1/2,0,W/2-R/2,0,Math.PI/2,D-3.6,R1-.08,R-.08]
+ ];
+ for(const [x1,z1,x2,z2,ry,L,Rd1,Rd2] of ranges){
+  const S=xnStack(x1,.35,z1,ry?Rd1:L,ry?L:Rd1,0,[H1,H2],earth,'earth');
+  const inward=ry?(x2<0?Math.PI/2:-Math.PI/2):(z2<0?0:Math.PI),ip=loc(x2,z2,0,Rd2/2+.22,inward);
+  const galL=Math.min(L-2,D-2*R-1.6),gp=loc(x1,z1,0,Rd1/2+G_DEP/2+.12,inward),rp=loc(x2,z2,0,Rd2/2+.18,inward);
+  vB('vStone',gp[0],.35+H1-.18,gp[1],ry?G_DEP+.3:galL+.4,.18,ry?galL+.4:G_DEP+.3,0,stone.clone().multiplyScalar(.94));
+  vB('vWood',rp[0],.35+H1+.88,rp[1],ry?.12:galL+.2,.10,ry?galL+.2:.12,0,tim);
+  vB('vWood',rp[0],.35+H1+.44,rp[1],ry?.08:galL+.2,.07,ry?galL+.2:.08,0,timD);
+  const nP=Math.max(4,Math.round(galL/2.6));
+  for(let k=0;k<=nP;k++){const u=-galL/2+galL*k/nP,pp=loc(rp[0],rp[1],u,0,inward);vPst('vPost',pp[0],.35+H1,pp[1],.06,.92,timD);}
+  xnArcade(ip[0],.35,ip[1],inward,galL,H1-.2,Math.max(3,Math.round((D-2*R)/4.2)),'xArchS',stone,.5,{open:true});
+  xnFlatRoof(x1,.35+H1+(ry?H2-.04:H2),z1,S.w,S.d,0,earth,{parapet:.6});}
  /* the corner towers */
  for(const sx of[-1,1])for(const sz of[-1,1]){const T=xnStack(sx*(W/2-2.5),.35,sz*(D/2-2.5),5.2,5.2,0,[H1,H2,2.6],earth,'earth');xnFlatRoof(sx*(W/2-2.5),T.y,sz*(D/2-2.5),T.w,T.d,0,earth,{parapet:.7,corner:'pinnacle'});}
- /* the gate: an iwan in the front range, its doors open; windows on the outer faces */
- xnIwan(0,.35,D/2+.3,0,7,H1+H2+1.8,2.2,wash);vnDoor(0,.35,D/2-R,Math.PI,3.2,4.0,'vWood',tim,timD,true);
- /* the ranges' doors onto the court (each faces the court, on its range's court face: the interiors' hollow walls cut them,
-    87k1): the common room and kitchen either side of the gate hall, the stores and shops at the back, the stables' wide doors */
- for(const x of[-8,8])vnDoor(x,.35,D/2-R,Math.PI,1.2,2.3,'vWood',tim,timD,false);
- for(const x of[-8,0,8])vnDoor(x,.35,-D/2+R,0,1.6,2.4,'vWood',tim,timD,false);
- for(const sx of[-1,1])for(const z of[-5,5])vnDoor(sx*(W/2-R),.35,z,-sx*Math.PI/2,2.4,2.6,'vWood',tim,timD,false);
+ /* the gate: an iwan in the front range, its passage opening cleanly through to the court */
+ xnIwan(0,.35,D/2+.3,0,7,H1+H2+1.8,2.2,wash);vnDoor(0,.35,D/2-R1,Math.PI,3.2,3.1,'vWood',tim,timD,true);
+ /* the ranges' doors onto the shaded gallery (recessed on the ground-floor range face at ±(D/2 - R1)) */
+ for(const x of[-8,8])vnDoor(x,.35,D/2-R1,Math.PI,1.2,2.3,'vWood',tim,timD,false);
+ for(const x of[-8,0,8])vnDoor(x,.35,-D/2+R1,0,1.6,2.4,'vWood',tim,timD,false);
+ for(const sx of[-1,1])for(const z of[-5,5])vnDoor(sx*(W/2-R1),.35,z,-sx*Math.PI/2,2.4,2.6,'vWood',tim,timD,false);
  for(const sx of[-1,1])for(let k=1;k<4;k++){xnTibWin(sx*(4+k*4.2),.35+H1+1.0,D/2+.05,0,.8,1.0,'glass',trim,{noVal:true});xnTibWin(sx*(4+k*4.2),.35+H1+H2*.45,-D/2-.05,Math.PI,.8,1.0,'glass',trim,{noVal:true});}
- /* the court: the well, the stalls' troughs and fodder, beasts and drovers, the caravan's bales */
+ /* the court: the central octagonal fountain, fodder racks under the side arcades, and caravan bales */
  xnFountain(0,.35,0,1.6,stone);
- for(let k=0;k<5;k++){const z=-D/2+R+3+k*5;xnFodder(-W/2+R+1.4,.35,z,3.2,Math.PI/2);xnFodder(W/2-R-1.4,.35,z,3.2,Math.PI/2);}
+ for(let k=0;k<5;k++){const z=-D/2+R+3+k*5;xnFodder(-W/2+R1+.7,.35,z,2.8,Math.PI/2);xnFodder(W/2-R1-.7,.35,z,2.8,Math.PI/2);}
  for(let k=0;k<(V===2?6:4);k++)rng();
- vnSacks(-6,.35,6,6);vnSacks(5,.35,-5,5);vnCrate(7,.35+.45,6,1.1,.3);vnBarrel(-7,.35,-6,.36,.9,xC(0x8a6a48));
- }
+ vnSacks(-6,.35,6,6);vnSacks(5,.35,-5,5);vnCrate(7,.35+.45,6,1.1,.3);vnBarrel(-7,.35,-6,.36,.9,xC(0x8a6a48));}
 XA.def({key:'xa_serai',name:'Caravanserai',family:'Lake trades',tags:{type:['tavern/inn','market/shop'],wealth:'middle',lit:true},w:46,d:46,h:12,fw:41,fd:41,nv:3,build:buildXaSerai});
 // ---------------------------------------------------------------- the latex house
 function buildXaLatexHouse(G,o){reseed(34111+(o.v|0));const W=38,D=34,WH=3.2;

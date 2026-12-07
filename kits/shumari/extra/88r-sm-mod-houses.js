@@ -63,11 +63,36 @@ function smModDrawStackedBody(M,y0,H,o){
  const opt=o||{};
  const F=H.frame,t=F.giant?.50:.46;
  const mode=smModWallMode(H.slots.masonry);
+ let SC=null;
+ if(M.levels.length>1){
+  const ys=[y0];
+  for(let lv=0;lv<M.levels.length-1;lv++)ys.push(ys[lv]+M.levels[lv]);
+  const inW=M.w-2*t,inD=M.d-2*t;
+  const sw=Math.min(1.04,Math.max(.84,Math.min(inW,inD)*.26));
+  const alongX=inW>=inD;
+  const stRect=alongX
+   ?{x0:-M.w*.5+t+.10,x1:M.w*.5-t-.10,z0:-M.d*.5+t+.06,z1:-M.d*.5+t+.06+sw+.08}
+   :{x0:-M.w*.5+t+.06,x1:-M.w*.5+t+.06+sw+.08,z0:-M.d*.5+t+.10,z1:M.d*.5-t-.10};
+  W(M.cx,0,M.cz,0,()=>{
+   SC=svStairCase(stRect,ys,{w:sw,mk:'cedar',col:P('cedar'),scol:P('timber'),rail:'right'});
+   svNoWalk(()=>{
+    const xm=(stRect.x0+stRect.x1)*.5,zm=(stRect.z0+stRect.z1)*.5;
+    for(let lv=0;lv+1<ys.length;lv++){
+     const wll=SC.wells[lv]||stRect;
+     const a=alongX?[wll.x0+.06,ys[lv]+.04,zm]:[xm,ys[lv]+.04,wll.z0+.06];
+     const b=alongX?[wll.x1-.06,ys[lv+1]-.10,zm]:[xm,ys[lv+1]-.10,wll.z1-.06];
+     beam('timber',a,b,sw-.06,P('timber'),false,0,.10);
+    }
+   });
+  });
+ }
  let curY=y0;
  for(let lv=0;lv<M.levels.length;lv++){
   const lh=M.levels[lv];
   if(lv>0){
-   svNoWalk(()=>box('paving',M.cx,curY-.18,M.cz,M.w-.24,.18,M.d-.24,P('paving')));
+   W(M.cx,0,M.cz,0,()=>{
+    svWell('paving',0,curY-.18,0,M.w-.24,.18,M.d-.24,P('paving'),SC&&SC.wells[lv-1]);
+   });
   }
   const frontOps=[];
   const winY=curY+(lv===0&&F.giant?1.75:1.02);

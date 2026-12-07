@@ -800,6 +800,12 @@ def _seal_vernacular(spec):
                 base_map[f] = khl.path(f)
         if branch == 'rustic':
             base_map['79b-rep-salvage.js'] = khl.path('79b-rep-salvage.js')
+        hedir = os.path.join(hdir, 'extra')
+        if os.path.isdir(hedir):
+            tag = '-hl-rep-mod-' if branch == 'republican' else '-hl-rus-mod-'
+            for f in sorted(os.listdir(hedir)):
+                if f.startswith('88') and f.endswith('.js') and (tag in f or '-hl-graft-' in f):
+                    base_map[f] = os.path.join(hedir, f)
     elif mode == 'painted-men':
         hdir = os.path.join(ROOT, 'kits', 'highlands')
         pdir = os.path.join(ROOT, 'kits', 'painted-men')
@@ -1591,6 +1597,10 @@ KITS = [
      'dir': 'kits/timpar-kuran', 'pack': 'timpar-kuran', 'trades_dir': 'kits/timpar-kuran', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'hush-kin', 'name': 'Hush-Kin Silent Vales Milky-Quartz Spire & Handspeak', 'culture': 'hush-kin', 'lineage': 'core_engine',
      'dir': 'kits/hush-kin', 'pack': 'hush-kin', 'trades_dir': 'kits/hush-kin', 'kit_bundle': True, 'defaultDoorH': 2.4, 'access': 'ground'},
+    {'id': 'talovolci', 'name': 'Talovolci Gaulish-Izani & Spiral Dunon', 'culture': 'talovolci', 'lineage': 'core_engine',
+     'dir': 'kits/talovolci', 'pack': 'talovolci', 'trades_dir': 'kits/talovolci', 'kit_bundle': True, 'defaultDoorH': 3.25, 'access': 'ground'},
+    {'id': 'vrivolci', 'name': 'Free Giants / Vrivolci Gaulish-over-Dalab/Shumari', 'culture': 'vrivolci', 'lineage': 'core_engine',
+     'dir': 'kits/vrivolci', 'pack': 'vrivolci', 'trades_dir': 'kits/vrivolci', 'kit_bundle': True, 'defaultDoorH': 4.45, 'access': 'ground'},
     {'id': 'dzagh-vardzi', 'name': 'Dzagh-Vardzi Gorge Watchtower & Cliff-Cut', 'culture': 'dzagh-vardzi', 'lineage': 'core_engine',
      'dir': 'kits/dzagh-vardzi', 'pack': 'dzagh-vardzi', 'trades_dir': 'kits/dzagh-vardzi',
      'resources': ('42r-res-ore.js', '44r-res-nodes.js'), 'needs_door_tags': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.4, 'access': 'ground'},

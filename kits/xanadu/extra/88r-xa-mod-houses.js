@@ -92,6 +92,13 @@ function xmodDrawFallbackStairs(H,ST,col){
    const stY=s0.y+(k+1)*rh,stZ=sz1-(k+.5)*tread;
    vB('vWood',sx,s0.y,stZ,sw,stY-s0.y,tread+.03,0,col.tim);
   }
+  for(const sg of[-1,1]){
+   const ox=sx+sg*(sw*.5+.04);
+   vBeam([ox,s0.y+.12,sz1],[ox,s1.y-.06,sz0],.14,col.tim,'vWood');
+   vBeam([ox,s0.y+.96,sz1],[ox,s1.y+.88,sz0],.06,col.trim||col.tim,'vWood');
+   vB('vWood',ox,s0.y,sz1,.07,.96,.07,0,col.tim);
+   vB('vWood',ox,s1.y,sz0,.07,.88,.07,0,col.tim);
+  }
   vB('vWood',wx1+.04,s1.y,(wz0+wz1)*.5,.08,.92,wz1-wz0,0,col.tim);
  }
 }
@@ -133,9 +140,35 @@ function xmodDraw(H){reseed(35201+(H.seed%9973));const F=H.frame,S=H.style,col=x
  xmodTops(H,R,col);
  /* hollow: the walls now, cut round every part's opening, then the record's rooms planned inside them; fallback draws walkable upper floor slabs with stairwells + solid timber stairs when KratorInteriors is absent */
  const C=VERN.cur;
- if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);if(typeof KratorInteriors!=='undefined'&&KratorInteriors&&KratorInteriors.sets)vnIxStructure(C,H.interior);else xmodDrawFallbackStairs(H,ST,col);C.hollow.length=0;}
+ if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);if(typeof KratorInteriors!=='undefined'&&KratorInteriors&&KratorInteriors.sets){vnIxStructure(C,H.interior);xmodDressIxStairs(H,col);}else xmodDrawFallbackStairs(H,ST,col);C.hollow.length=0;}
  else{xmodDrawFallbackStairs(H,ST,col);}
  if(ownHollow&&C0)C0.hollow=null;}
+
+function xmodDressIxStairs(H,col){
+ if(!H.interior||typeof VHOLLOW==='undefined'||!VHOLLOW.plans)return;
+ const inst=VHOLLOW.plans[H.interior.key];if(!inst||!inst.buildings)return;
+ const stC=col.tim,rlC=col.trim||col.tim;
+ for(const Bd of inst.buildings){
+  for(const S of Bd.stairs||[]){
+   if(!S.foot||!S.top||!S.dir)continue;
+   const d=S.dir,side=[-d[1],d[0]],hw=S.w*.5+.04;
+   for(const sg of[-1,1]){
+    const ox=side[0]*sg*hw,oz=side[1]*sg*hw;
+    vBeam([S.foot[0]+ox,S.y0+.12,S.foot[1]+oz],[S.top[0]+ox,S.y1-.06,S.top[1]+oz],.14,stC,'vWood');
+    vBeam([S.foot[0]+ox,S.y0+.96,S.foot[1]+oz],[S.top[0]+ox,S.y1+.88,S.top[1]+oz],.06,rlC,'vWood');
+    vB('vWood',S.foot[0]+ox,S.y0,S.foot[1]+oz,.07,.96,.07,0,stC);
+    vB('vWood',S.top[0]+ox,S.y1,S.top[1]+oz,.07,.88,.07,0,stC);
+   }
+   if(S.kind!=='stair'){
+    const rise=S.y1-S.y0,n=Math.max(10,Math.round(rise/.22));
+    for(let i=1;i<n;i++){
+     const f=i/n;
+     vB('vWood',S.foot[0]+(S.top[0]-S.foot[0])*f,S.y0+rise*f-.04,S.foot[1]+(S.top[1]-S.foot[1])*f,S.w,.05,.18,S.ry,stC);
+    }
+   }
+  }
+ }
+}
 
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
  const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world});

@@ -59,6 +59,7 @@ NOT_APPLICABLE = {
 # that CHECKS the page; a texture edit on a canvas before upload). Placement reads stay on core/mask.
 OWN_OK = {
     'biomes/ancientsvalley': {('getImageData', 'src/99-host-take.js'): 'the cards-cut audit (HCHK.cardsCut, the owner 2026-11-09) reads a 32 x 32 downsample of each map for its alpha share at verify time; nothing is placed from it'},
+    'kits/dalab': {('getImageData', 'src/69d-dalab-mat.js'): 'procedural 2D canvas bump/relief and mural texture generation before WebGL upload (lifted from settlements/dalab/src/69d-dalab-mat.js); nothing is placed from it'},
     'kits/marr': {('getImageData', 'targets/city/90a-city-world.js'): 'cityTerrainMesh stamps the cobble pattern into the painted ground albedo (gcv, a DOM canvas uploaded as a texture) before upload: a texture edit, nothing is placed from it; placement reads the KMASK rasters (85-city-paint.js)'},
 }
 

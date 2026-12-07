@@ -58,6 +58,75 @@ function dsModFurnishVillage(x0,z0,x1,z1,doorX,H){
  }
 }
 
+/* Yemeni / Hadrami central-stairwell switchback timber/adobe stairs + upper floor slabs with open stairwell cutouts */
+function dsModTowerStairs(x0,z0,x1,z1,ys,H,o){
+ o=o||{};
+ if(!ys||ys.length<2)return null;
+ const wt=DS_CFG.WALL_URB+.08;
+ const ix0=x0+wt,ix1=x1-wt,iz0=z0+wt,iz1=z1-wt;
+ const inW=ix1-ix0,inD=iz1-iz0;
+ if(inW<1.1||inD<1.4)return null;
+ const cx=(ix0+ix1)*.5,cz=(iz0+iz1)*.5;
+ const sw=Math.min(.90,Math.max(.70,Math.min(inW,inD)*.26));
+ const dogW=2*sw+.16;
+ let stRect,dog=false;
+ if(inW>=dogW+.16&&inD>=2.35){
+  /* Authentic Yemeni dog-leg switchback climbing along Z around a central qadad pier */
+  dog=true;
+  const runZ=Math.min(inD-.24,3.45);
+  const sz0=iz0+.10,sz1=sz0+runZ;
+  stRect={x0:cx-dogW*.5,x1:cx+dogW*.5,z0:sz0,z1:sz1};
+ }else if(inD>=dogW+.16&&inW>=2.35){
+  /* Dog-leg switchback along X */
+  dog=true;
+  const runX=Math.min(inW-.24,3.45);
+  const sx0=ix0+.10,sx1=sx0+runX;
+  stRect={x0:sx0,x1:sx1,z0:cz-dogW*.5,z1:cz+dogW*.5};
+ }else if(inD>=inW){
+  stRect={x0:ix0+.08,x1:Math.min(ix1-.08,ix0+.08+sw+.08),z0:iz0+.10,z1:iz1-.10};
+ }else{
+  stRect={x0:ix0+.10,x1:ix1-.10,z0:iz0+.08,z1:Math.min(iz1-.08,iz0+.08+sw+.08)};
+ }
+ const SC=svStairCase(stRect,ys,{w:sw,mk:'cedar',col:P('cedar'),scol:P('timber'),rail:'right'});
+ /* Central Yemeni whitewashed qadad/adobe stair core pier + sloped timber stair carriages */
+ svNoWalk(()=>{
+  const smx=(stRect.x0+stRect.x1)*.5,smz=(stRect.z0+stRect.z1)*.5;
+  const alongX=(stRect.x1-stRect.x0)>(stRect.z1-stRect.z0);
+  if(dog){
+   const coreH=ys[ys.length-1]-ys[0];
+   const coreW=alongX?Math.max(.26,(stRect.x1-stRect.x0)-(sw+.35)):.16;
+   const coreD=alongX?.16:Math.max(.26,(stRect.z1-stRect.z0)-(sw+.35));
+   box('qadad',smx,ys[0],smz,coreW,coreH,coreD,P('qadadWarm'));
+  }
+  for(let i=0;i+1<ys.length;i++){
+   const ya=ys[i],yb=ys[i+1];
+   if(dog){
+    const ym=(ya+yb)*.5;
+    if(alongX){
+     const zA=stRect.z0+sw*.5+.02,zB=stRect.z1-sw*.5-.02;
+     beam('timber',[stRect.x0+.06,ya+.04,zA],[stRect.x1-sw-.12,ym-.08,zA],sw-.06,P('timber'),false,0,.10);
+     beam('timber',[stRect.x1-sw-.12,ym+.04,zB],[stRect.x0+.06,yb-.08,zB],sw-.06,P('timber'),false,0,.10);
+    }else{
+     const xA=stRect.x0+sw*.5+.02,xB=stRect.x1-sw*.5-.02;
+     beam('timber',[xA,ya+.04,stRect.z0+.06],[xA,ym-.08,stRect.z1-sw-.12],sw-.06,P('timber'),false,0,.10);
+     beam('timber',[xB,ym+.04,stRect.z1-sw-.12],[xB,yb-.08,stRect.z0+.06],sw-.06,P('timber'),false,0,.10);
+    }
+   }else{
+    const a=alongX?[stRect.x0+.06,ya+.04,smz]:[smx,ya+.04,stRect.z0+.06];
+    const b=alongX?[stRect.x1-.06,yb-.08,smz]:[smx,yb-.08,stRect.z1-.06];
+    beam('timber',a,b,sw-.06,P('timber'),false,0,.10);
+   }
+  }
+ });
+ /* Upper floor slabs with open stairwell cutouts */
+ const slEnd=o.includeTopSlab?ys.length:(ys.length-1);
+ for(let i=1;i<slEnd;i++){
+  const sb=o.slabFor?o.slabFor(i):{x0:ix0-.06,x1:ix1+.06,z0:iz0-.06,z1:iz1+.06};
+  svWell('roof',(sb.x0+sb.x1)*.5,ys[i]-.18,(sb.z0+sb.z1)*.5,sb.x1-sb.x0,.18,sb.z1-sb.z0,P('qadadWarm'),SC.wells[i-1]);
+ }
+ return SC;
+}
+
 /* ================================================================ 1. URBAN JABAL DRAWER (6 procedural archetypes) */
 function dsModDrawUrban(H,o,declD){
  const frm=H.frame,cliff=!!o.cliff,shibam=!!H.style.shibam;
@@ -143,6 +212,15 @@ function dsModDrawUrban(H,o,declD){
     skipSides:'w',vertBands:false
    });
    yL+=fh;yR+=fh;
+  }
+
+  /* Yemeni central-stairwell switchback stairs & upper floor slabs inside the primary tall shaft */
+  {
+   const px0=tallLeft?x0:xCourtR,px1=tallLeft?xCourtL:x1;
+   const ys=[.08,gh];
+   let cy=gh;
+   for(let f=0;f<nShaft;f++){cy+=frm.levels[f+1];ys.push(cy);}
+   dsModTowerStairs(px0,z0,px1,z1,ys,H,{});
   }
 
   /* High arched skybridge linking left & right shafts across the entry court */
@@ -233,6 +311,17 @@ function dsModDrawUrban(H,o,declD){
    });
   }
   const t2Top=dsRoof(T2.x0,cliff?Z(T2.z0):Z(T2.z0)+.12,T2.x1,Z(T2.z1),t1Top+T2.h,{style:'urban',walk:false});
+  /* Continuous Yemeni switchback stair climbing through all 3 stepped tiers (ground -> 2F -> T1 -> T2 roof) */
+  {
+   const wt=DS_CFG.WALL_URB;
+   const ys=[.08,gh,t0Top,t0Top+f1h,t1Top,t1Top+f2h,t2Top];
+   dsModTowerStairs(T2.x0,Z(T2.z0),T2.x1,Z(T2.z1),ys,H,{
+    slabFor(i){
+     const T=i<=1?T0:(i<=3?T1:T2);
+     return{x0:T.x0+wt,x1:T.x1-wt,z0:Z(T.z0)+wt,z1:Z(T.z1)-wt};
+    }
+   });
+  }
   dsParapet(T2.x0,cliff?Z(T2.z0):Z(T2.z0)+.12,T2.x1,Z(T2.z1),t2Top,{style:'urban',h:frm.paraH,shibam,screen:screenOn,cliffRear:cliff});
   dsMafraj(T2.x0+.42,cliff?Z(T2.z0):Z(T2.z0)+.22,T2.x1-.42,Z(T2.z1)-.95,t2Top,{
    h:frm.mafraj.h,shibam,cliffRear:cliff,hollow:false
@@ -335,6 +424,14 @@ function dsModDrawUrban(H,o,declD){
    dsVertBand(cx,y+.05,y+fh-.38,zFrontUpper-ins,0,{w:.20});
   }
   y+=fh;
+ }
+
+ /* Yemeni central-stairwell switchback stairs & upper floor slabs climbing through every tower storey */
+ {
+  const ys=[.08,gh];
+  let cy=gh;
+  for(let f=0;f<nUpper;f++){cy+=frm.levels[f+1];ys.push(cy);}
+  dsModTowerStairs(x0,z0,x1,z1,ys,H,{});
  }
 
  /* Two-storey corner cedar mashrabiya oriel on corner_oriel_tower */

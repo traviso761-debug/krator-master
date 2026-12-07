@@ -148,7 +148,8 @@ const TBL=(function(){const O={inited:false,problems:[],CELL:12};
    if(p.kind==='horns'){if(p.key==='xa_warehouse')add('C:horns-store','The Two Horns\' warehouse','horns',x,z,{WORK:12},{spots:spotsAt(x,z,ry,12,10),wander:1.2});
     else add(id,nm,'horns',x,z,{SLEEP:TB_HOUSE.horns,EAT:TB_HOUSE.horns,REST:TB_HOUSE.horns,WORK:8},{indoor:{SLEEP:true,EAT:true,REST:true},spots:spotsAt(x,z,ry,8,8)});continue;}
    if(p.kind==='dalab'){if(p.key==='dalab_healers')add(id,nm,'healers',x,z,{SLEEP:12,EAT:12,REST:12,HEAL:20,PRAY:12},{indoor:{SLEEP:true,EAT:true,REST:true,HEAL:true},spots:spotsAt(x,z,ry,12,10)});
-    else if(p.key==='dalab_granaries')add(id,nm,'seed-stores',x,z,{TEND:16,UNLOAD:40},{spots:spotsAt(x,z,ry,16,12),wander:1.4});
+    else if(p.key==='dalab_reformation_clinic')add(id,nm,'flesh_shaper',x,z,{HEAL:24,WORK:8,PRAY:8},{indoor:{HEAL:true,WORK:true},spots:spotsAt(x,z,ry,14,10)});
+    else if(p.key==='dalab_granaries'||p.key==='dalab_seed_bank')add(id,nm,'seed-stores',x,z,{TEND:16,UNLOAD:40},{spots:spotsAt(x,z,ry,12,10),wander:1.4});
     else add(id,nm,'mission',x,z,{SLEEP:18,EAT:18,REST:18,WORK:10},{indoor:{SLEEP:true,EAT:true,REST:true},spots:spotsAt(x,z,ry,10,10)});continue;}
    if(p.kind==='warden'){add(id,nm,'watch',x,z,{SLEEP:6,EAT:6,REST:6,WATCH:3},{indoor:{SLEEP:true,EAT:true,REST:true},spots:spotsAt(x,z,ry,3,4),wander:2});continue;}
    const k=KIND[p.kind];if(!k)continue;

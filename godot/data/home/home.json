@@ -187,6 +187,12 @@
               ]
             },
             {
+              "id": "native:pinnacle-rock",
+              "near": [
+                "stream:world-pinnacle"
+              ]
+            },
+            {
               "id": "place:sq80bzd7ep-monastery",
               "near": [
                 "place:ssinggjar01",

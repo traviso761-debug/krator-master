@@ -20,9 +20,17 @@ const VIEWS={
  "Chapterhouse and priests' compound":RV(12,80,44,8),"Historians' chapterhouse — gate":EYE('dalab_chapterhouse',30,4),"Priests' compound — gate":EYE('dalab_priest_compound',30,3),"Priests' compound — court":EYE('dalab_priest_compound',-4,8),
  'Ranch':RV(13,150,80,10),'Ranch — gate':EYE('dalab_ranch',66,3),'Ranch — paddock':EYE('dalab_ranch',20,30),'Ranch — monster pen':[SITES.find(s=>s.key==='dalab_ranch').x+38,6,ROWZ[13]+20,SITES.find(s=>s.key==='dalab_ranch').x+38,2,ROWZ[13]-2],
  'Halls of Reformation':RV(14,190,110,12),'Halls — gate':EYE('dalab_halls',80,4),'Halls — court':EYE('dalab_halls',34,-14),'Halls — great hall':[SITES.find(s=>s.key==='dalab_halls').x+40,26,ROWZ[14]+50,SITES.find(s=>s.key==='dalab_halls').x,16,ROWZ[14]],'Halls — entrance':EYE('dalab_halls',46,9),'Halls — cells':EYE('dalab_halls',-10,-36),
- 'Ceremonial mound':RV(15,120,60,12),'Mound — foot of the stair':EYE('dalab_mound',44,4),'Mound — on the stair':[6,7.5,ROWZ[15]+27,0,14,ROWZ[15]],'Mound — top':[-14,13+1.7,ROWZ[15]+18,0,13+4,ROWZ[15]-4],
+ 'Ceremonial mound':RV(15,120,60,13),'Mound — foot of the stair':EYE('dalab_mound',46,4),'Mound — on the stair':[6,8.5,ROWZ[15]+28,0,16,ROWZ[15]],'Mound — top':[-14,15+1.7,ROWZ[15]+18,0,15+4,ROWZ[15]-4],
  'Palace mound':RV(16,150,70,14),'Palace mound — gate':EYE('dalab_palace_mound',56,6),'Palace mound — terraces':[22,12,ROWZ[16]+62,0,14,ROWZ[16]+10],'Palace mound — top':[-9,17+1.7,ROWZ[16]+13,0,17+5,ROWZ[16]-7],'Palace mound — back gardens':[SITES.find(s=>s.key==='dalab_palace_mound').x-10,14,ROWZ[16]-60,SITES.find(s=>s.key==='dalab_palace_mound').x,12,ROWZ[16]-20],'Palace mound — gardens':[SITES.find(s=>s.key==='dalab_palace_mound').x+52,9,ROWZ[16]+18,SITES.find(s=>s.key==='dalab_palace_mound').x+20,11,ROWZ[16]-4],
- "High Priest's mound":RV(17,200,100,18),'High mound — entrance':EYE('dalab_high_mound',82,5),'High mound — top':[-20,20+1.7,ROWZ[17]+22,0,20+5,ROWZ[17]-6],
- 'Night — noble houses':RV(2,70,36,6,21.5),'Night — temple (eye level)':EYE('dalab_temple',26,7,22),'Night — Halls of Reformation':RV(14,190,110,12,22.5),'Night — palace mound':RV(16,150,70,14,22),'Night — peasant huts':EYE('dalab_hut_a',14,5,21),'Dusk — mound':RV(15,120,60,12,18.4),
- 'Marks of a hold — gate and banners':RV(18,60,22,6)
+ "High Priest's mound":RV(17,210,110,22),'High mound — entrance':EYE('dalab_high_mound',84,5),'High mound — top':[-20,26+1.7,ROWZ[17]+22,0,26+5,ROWZ[17]-6],
+ 'Night — noble houses':RV(2,70,36,6,21.5),'Night — temple (eye level)':EYE('dalab_temple',26,7,22),'Night — Halls of Reformation':RV(14,190,110,12,22.5),'Night — palace mound':RV(16,150,70,14,22),'Night — peasant huts':EYE('dalab_hut_a',14,5,21),'Dusk — mound':RV(15,120,60,13,18.4),
+ 'Marks of a hold — gate and banners':RV(18,60,22,6),
+ 'Modular houses — poor':[0,18,MOD_ROWZ.poor+36,0,3,MOD_ROWZ.poor],
+ 'Modular houses — middle':[0,22,MOD_ROWZ.middle+42,0,4,MOD_ROWZ.middle],
+ 'Modular houses — rich':[0,28,MOD_ROWZ.rich+52,0,5,MOD_ROWZ.rich],
+ 'Grown works — vats, cryo, garden, seed bank, holding':[8,48,-225+108,0,6,-225],
+ 'Clinics and Giant order':[8,46,-310+104,0,6,-310],
+ 'Realm logistics — caravan, relay, tithe barn, causeway':[8,48,-400+108,0,6,-400],
+ 'Court of Return, guild hall, and food trades':[8,46,-485+106,0,5,-485],
+ 'River works, mine, quarry, dairy, and yards':[8,44,-565+102,0,4,-565]
 };

@@ -374,7 +374,7 @@ function ancmDraw(H,G){
     if(collarH>0&&yBase+segH+collarH<cutY){
      const rc=rThis*.78,yc=yBase+segH;
      if(mode!=='ruined')mesh(lathe({rFn:()=>rc,H:collarH,nu:36,nv:2}),col.glassMat,G,0,yc,0);
-     mullions(0,yc,0,rc+.06,collarH,14,mode==='intact'?0:1);
+     ancmMullions(0,yc,0,rc+.06,collarH,14,mode==='intact'?0:1);
      if(mode==='intact')stripRing(0,yc+collarH*.5,0,rc*.92,0,14);
     }
    }
@@ -406,7 +406,7 @@ function ancmDraw(H,G){
     const rad=lerp(rr0+1.4,cr+1.3,Math.pow(t,.65))+.8*Math.sin(t*Math.PI);
     pts.push([rad*Math.cos(a),y,rad*Math.sin(a)]);
    }
-   trimGeos.push(altSweep(pts,v=>.55+.52*Math.pow(1-v,2),8));
+   trimGeos.push(ancmSweep(pts,v=>.55+.52*Math.pow(1-v,2),8));
    kput(col.worn?'boxCR':'boxC',[pts[0][0],.45,pts[0][2]],qEuler(0,-a0,0),[2.4,.9,1.8],null);
   }
 
@@ -551,7 +551,7 @@ function ancmDraw(H,G){
     const t=j/12,y=t*(jY+1.6),rr=lerp(lfR,shR*.52,Math.pow(t,.82));
     pts.push([Math.cos(th)*rr,y,Math.sin(th)*rr]);
    }
-   trimGeos.push(altSweep(pts,v=>1.35-.38*v,10));
+   trimGeos.push(ancmSweep(pts,v=>1.35-.38*v,10));
    kput(col.worn?'boxCR':'boxC',[pts[0][0],.42,pts[0][2]],qEuler(0,-th,0),[2.8,.84,2.4],null);
   }
   /* Collector collar slab at joinY + upper fluted residential tower */
@@ -598,6 +598,7 @@ function ancmDraw(H,G){
   if(C._stoops&&typeof vnStoopsDraw==='function')vnStoopsDraw(C);
   vnHollowFlush(C);
   vnIxStructure(C,H.interior);
+  ancmDressIxStairs(H,col);
   C.hollow.length=0;
  }
 }

@@ -119,13 +119,43 @@ function dsModTowerStorey(x0,z0,x1,z1,y0,fh,flIdx,H,o){
  const mk=dsModUpperWallMk(H,flIdx,whiteFrom);
  const ablaqTier=haraz&&flIdx===0;
 
- dsSolidTier(x0,z0,x1,z1,y0,fh,{
-  mk,
-  ablaq:ablaqTier,
-  cliffRear:cliff,
-  quoins:!shibam&&(haraz||flIdx===0),
-  quoinMk:haraz?'qadad':'ashlar'
- });
+ if(o.hollow===false){
+  dsSolidTier(x0,z0,x1,z1,y0,fh,{
+   mk,
+   ablaq:ablaqTier,
+   cliffRear:cliff,
+   quoins:!shibam&&(haraz||flIdx===0),
+   quoinMk:haraz?'qadad':'ashlar'
+  });
+ }else{
+  /* Hollow perimeter tower walls so Yemeni central-stairwell stairs & upper floor slabs sit cleanly inside */
+  dsRing(x0,z0,x1,z1,y0,fh,{
+   t:DS_CFG.WALL_URB,
+   mk:ablaqTier?'ashlar':mk,
+   cliffRear:cliff,
+   plaster:true
+  });
+  svNoWalk(()=>{
+   if(ablaqTier){
+    const ch=.38,n=Math.max(2,Math.round(fh/ch)),step=fh/n;
+    const cw=w+.024,cd=cliff?d:d+.024,cz=(z0+z1)*.5+(cliff?.012:0);
+    for(let i=0;i<n;i+=2){
+     box('basalt',(x0+x1)*.5,y0+i*step,cz,cw,step*.52,cd,P('basalt'));
+    }
+   }
+   if(!shibam&&(haraz||flIdx===0)){
+    const qmk=haraz?'qadad':'ashlar',qcol=P(qmk),ch=.44,n=Math.floor(fh/ch);
+    for(let i=0;i<n;i++){
+     const longX=i%2===0,qw=longX?.38:.24,qd=longX?.24:.38;
+     for(const sx of[-1,1])for(const sz of[-1,1]){
+      if(cliff&&sz<0)continue;
+      const qx=sx>0?x1-qw*.5+.015:x0+qw*.5-.015,qz=sz>0?z1-qd*.5+.015:z0+qd*.5-.015;
+      box(qmk,qx,y0+i*ch+.02,qz,qw,ch-.04,qd,qcol);
+     }
+    }
+   }
+  });
+ }
 
  /* Highland Haraz dark basalt binder course at sill level */
  if(haraz&&!ablaqTier){

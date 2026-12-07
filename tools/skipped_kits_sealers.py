@@ -254,20 +254,36 @@ def _seal_jimjam(spec):
 
 
 # ==============================================================================
-# 2. DALAB (settlements/dalab/src — 47 pure dalab_* pieces, excluding hl_rep_*)
+# 2. DALAB (kits/dalab + settlements/dalab/src — fixed landmarks + modular houses)
 # ==============================================================================
 def _seal_dalab(spec):
     kit_id = spec['id']
+    dl_kit = os.path.join(ROOT, 'kits', 'dalab')
     dl_src = os.path.join(ROOT, 'settlements', 'dalab', 'src')
 
     ordered = _ancients_foundation_files(include_vern=True, include_hl=True) + [
-        os.path.join(dl_src, fn) for fn in (
+        os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+    ] + [
+        os.path.join(dl_kit, 'src', fn) for fn in (
             '69d-dalab-mat.js', '69e-dalab-helpers.js',
             '70-dalab-dwellings.js', '71-dalab-trade.js', '71c-dalab-town.js',
             '72-dalab-civic.js', '72b-dalab-marks.js', '73-dalab-sacred.js',
-            '74-dalab-ranch.js', '74-rep-dwell.js', '75-port-embassy.js', '76-port-chapterhouse.js',
-            '77-dalab-trades.js', '88y-dalab-matlib.js'
+            '74-dalab-ranch.js', '74b-dalab-grown.js', '74c-dalab-clinics.js',
+            '74d-dalab-giants.js', '74e-dalab-logistics.js', '74f-dalab-census-trades.js',
         )
+    ] + [
+        os.path.join(dl_src, fn) for fn in (
+            '74-rep-dwell.js', '75-port-embassy.js', '76-port-chapterhouse.js',
+        )
+    ] + [
+        os.path.join(dl_kit, 'src', '77-dalab-trades.js'),
+    ] + [
+        os.path.join(dl_kit, 'extra', fn) for fn in (
+            '88o-dalab-hollow-drum.js', '88p-dalab-mod-record.js',
+            '88q-dalab-mod-parts.js', '88r-dalab-mod-houses.js',
+        )
+    ] + [
+        os.path.join(dl_src, '88y-dalab-matlib.js'),
     ]
     sources = [rel(p) for p in ordered]
     trades = load_skipped_trades_map(spec)
@@ -302,18 +318,19 @@ def _seal_dalab(spec):
         '  var D = VERN.defs[key]; if (!D) return null;' + NL +
         '  var G = new THREE.Group(); G.name = key + "#" + (v | 0); var r0 = REG.length;' + NL +
         '  _dlClear(); if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
+        '  var prevIx = VERN.interiors; VERN.interiors = !!(o && o.carved && /^dalab_mod_/.test(key));' + NL +
         '  try {' + NL +
-        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1 }); });' + NL +
+        '    withFlatGround(function () { VERN.place(G, key, 0, 0, 0, { y: 0, v: v | 0, w: (o && o.w != null) ? o.w : 1, seed: o && o.seed, id: o && o.id, region: o && o.region, quarter: o && o.quarter }); });' + NL +
         '    if (typeof DMOUND_GEOS !== "undefined" && DMOUND_GEOS.length) { meshMerged(DMOUND_GEOS, MAT.dTurfMesh, G, 0, 0, 0); DMOUND_GEOS.length = 0; }' + NL +
         '    kbake(G);' + NL +
         '    KIT.order.forEach(function (n) { var im = KIT.meshes[n]; if (!im) return; im.name = n; im.userData.kdef = n; if (/^vDoor(Leaf|Glass|Hw)/.test(n)) im.userData.doorLeaves = true; im.material = _DL_SHARED[n] || (_DL_SHARED[n] = im.material); });' + NL +
         '  } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
-        '  finally { REG.length = r0; _dlClear(); }' + NL +
+        '  finally { VERN.interiors = prevIx; REG.length = r0; _dlClear(); }' + NL +
         '  var doors = (typeof KDOOR !== "undefined" && KDOOR && KDOOR.list) ? KDOOR.list.map(function (R) {' + NL +
-        '    return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null, locked: false };' + NL +
+        '    return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null, locked: !!R.locked };' + NL +
         '  }) : [];' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
-        '  G.userData = { key: key, v: v | 0, w: +(D.w || 8), d: +(D.d || 8), h: +(D.h || 8), doors: doors };' + NL +
+        '  G.userData = { key: key, v: v | 0, w: +(D.w || 8), d: +(D.d || 8), h: +(D.h || 8), doors: doors, xmod: G.userData && G.userData.xmod };' + NL +
         '  return G;' + NL +
         '}' + NL +
         'function _dlBind(K) { return (K && K.bindMat) ? K.bindMat("dalab", MAT, { tile: K.ANCIENT_TILES }) : null; }' + NL +
@@ -2157,7 +2174,7 @@ NEW_KITS = [
         'lineage': 'vernacular',
         'sealer': 'dalab',
         'pack': 'dalab',
-        'trades_file': 'settlements/dalab/src/77-dalab-trades.js',
+        'trades_file': 'kits/dalab/src/77-dalab-trades.js',
         'defaultDoorH': 2.4,
         'access': 'ground',
     },

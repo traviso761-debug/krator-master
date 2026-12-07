@@ -344,14 +344,14 @@
 
     K.ladder = function (x, z, y0, y1, alongZ) {
       walkRec(F, 'ladder', x, y0, z, x, y1, z, 0.52);
-      const sx = alongZ ? 0 : 0.23, sz = alongZ ? 0.23 : 0, top = y1 + 0.72;
+      const sx = alongZ ? 0 : 0.23, sz = alongZ ? 0.23 : 0, top = y1 + 0.52;
       [-1, 1].forEach(function (k) {
         F.rod(x + k * sx, y0, z + k * sz, x + k * sx, top, z + k * sz, 0.038, STEEL, FT);
       });
-      const n = Math.max(3, Math.floor((top - 0.2 - y0) / 0.33));
+      const n = Math.max(3, Math.floor((y1 - 0.08 - y0) / 0.30));
       for (let i = 1; i <= n; i++) {
-        const yy = y0 + i * 0.32;
-        F.rod(x - sx, yy, z - sz, x + sx, yy, z + sz, 0.024, BRONZE, FZ);
+        const yy = y0 + i * ((y1 - 0.08 - y0) / n);
+        F.box(x, yy - 0.02, z, alongZ ? 0.06 : 0.46, 0.04, alongZ ? 0.46 : 0.06, 0, BRONZE, FZ);
       }
     };
 
@@ -616,7 +616,7 @@
       K.canopy(-1.1, rz, M.rearH, 2.9, M.rearD - 0.65, 2.05);
       K.jar(1.6, rz + 0.4, M.rearH, 0.88);
       K.crate(2.4, rz - 0.3, M.rearH, 0.82);
-      K.ladder(sgn * (M.W / 2 + 0.28), rz, 0, M.rearH, true);
+      K.stair(sgn * (M.W / 2 + 0.58), M.D / 2 - 0.35, sgn * (M.W / 2 + 0.58), rz + 0.35, 0, M.rearH, 1.05);
       K.yardDress(-3.3, M.D / 2 + 0.58, 0);
       return;
     }
@@ -674,7 +674,7 @@
       K.canopy(-sgn * 0.6, 0.2, yR, 3.2, 2.8, 2.15);
       K.jar(sgn * 1.9, 1.4, yR, 0.9);
       K.crate(sgn * 1.8, -1.5, yR, 0.85);
-      K.ladder(sgn * (M.W / 2 + 0.28), -1.1, y0, yR, true);
+      K.stair(sgn * (M.W / 2 + 0.58), M.D / 2 - 0.3, sgn * (M.W / 2 + 0.58), -M.D / 2 + 0.4, y0, yR, 0.95);
       K.yardDress(sgn * (dW / 2 - 0.48), dZ1 - 0.48, y0);
       return;
     }

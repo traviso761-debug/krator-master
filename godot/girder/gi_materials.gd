@@ -37,7 +37,7 @@ func build_all(repo_root: String) -> void:
 	mats["paddy_mud"]        = _make_world_pbr(gi_dir, gi_fams, "rock",     Vector2(2.40, 2.40), Vector3(0.18, 0.16, 0.12), true,  0.04, 0.42, 0.10, 0.020)
 
 	# 3. Non-Clipping Tower Hanging Liana Materials (root-pinned at `UV.y = 0`, gentle outward-biased breeze!)
-	var hj_dir: String = repo_root + "/kits/hyperjungle/tex"
+	var hj_dir: String = repo_root + "/biomes/hyperjungle/tex"
 	if not FileAccess.file_exists(hj_dir + "/pack.json"):
 		hj_dir = repo_root + "/godot/data/mavs_refuge/hyperjungle_tex"
 	var mr_dir: String = repo_root + "/settlements/mavs-refuge/tex"

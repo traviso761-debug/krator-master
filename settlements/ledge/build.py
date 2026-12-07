@@ -75,10 +75,12 @@ for f in ('23-mat-record.js', '25-matlib-host.js', '26-matlib-bind.js'):
 # THE DALAB SET, read in place (settlements/dalab/src), as Span takes it: the Vernacular helpers, its items and helpers, the
 # dwellings, trade, town types, civic and sacred buildings, and its binding of its library pack
 DALAB = os.path.join(ROOT, 'settlements', 'dalab')
+DALAB_KIT = os.path.join(ROOT, 'kits', 'dalab', 'src')
 DALAB_SET = ['69b-vern-mat.js', '69c-vern-helpers.js', '69d-dalab-mat.js', '69e-dalab-helpers.js', '70-dalab-dwellings.js',
              '71-dalab-trade.js', '71c-dalab-town.js', '72-dalab-civic.js', '72b-dalab-marks.js', '73-dalab-sacred.js', '88y-dalab-matlib.js']
 for f in DALAB_SET:
-    PATH[f] = os.path.join(DALAB, 'src', f)
+    kp = os.path.join(DALAB_KIT, f)
+    PATH[f] = kp if os.path.isfile(kp) else os.path.join(DALAB, 'src', f)
 SUBST = {'88y-dalab-matlib.js': [(r'\bMATLIB_BOUND\b', 'MATLIB_BOUND_DALAB')]}
 
 # THE ANCIENTS' CLIFF CITY (kits/ancients/cliff, KCLIFF), read in place: the stack's records before the layout (29k), its builder after

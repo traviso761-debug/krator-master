@@ -16,6 +16,7 @@ const DALAB_HOST=KHOST.take({
  inspect:(hit,hits,rec)=>{if(rec)return null;const o=hit.object,p=hit.point;
   return(o===groundM||(o.userData&&o.userData.isGround)?'ground':'unregistered '+(o.isInstancedMesh?'instance':'mesh'))+'\n'+p.x.toFixed(1)+', '+p.y.toFixed(1)+', '+p.z.toFixed(1);},
  minimap:{title:TITLE},
+ cutaway:typeof DAF_UNITS!=='undefined'&&DAF_UNITS.length?{units:DAF_UNITS}:undefined,
  exporters:{tags:()=>KTAGS.page.export()},
  budget:BUDGET,api:window._api,
 });
