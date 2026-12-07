@@ -91,7 +91,7 @@ function buildDalabNobleB(G,o){reseed(8211+(o.v|0));const R=8,H=5,Y0=.9;const st
  dnRoundHouse(0,Y0,0,R,H,{wall:'dStoneDrum',wallC:st,roof:'shingle',rise:7,roofC:sh,door:0,doorW:1.6,doorH:2.7,frame:'vStone',win:[.7,-.7,Math.PI/2,-Math.PI/2,Math.PI*.75,-Math.PI*.75],lit:true,band:'mural',wood,leafC:vC(0x4a2e1c)});
  dnDrum('dReliefDrum',0,Y0+.3,0,R+.08,1.0,st);
  // Thracian peripteral ring veranda: tapered Doric echinus columns carrying a shingle skirt + pedimented entry porch
- {const n=18;for(let k=0;k<n;k++){const a=k/n*TAU;const p=dnOnRing(0,0,R+2.2,a);dnThracianCol(p[0],Y0,p[1],.22,2.95,st,false);}
+ {const n=18;for(let k=0;k<n;k++){const a=(k+.5)/n*TAU;const p=dnOnRing(0,0,R+2.2,a);dnThracianCol(p[0],Y0,p[1],.22,2.95,st,false);}
   kput('dConeSh',[0,Y0+2.95,0],null,[R+3.0,3.4,R+3.0],sh.clone().multiplyScalar(.9));dnDrum('vWood',0,Y0+2.8,0,R+2.5,.22,wood);
   dnThracianPediment(0,Y0+2.85,R+2.55,4.2,.95,.65,0,st,st.clone().multiplyScalar(1.08),{device:'pelta'});}
  for(const a of[.35,-.35]){const p=dnOnRing(0,0,R,a);dnGodLamp(p[0],Y0+3.4,p[1],a);}
@@ -111,7 +111,7 @@ function buildDalabNobleC(G,o){reseed(8221+(o.v|0));const CW=26,CD=22;const st=d
   dnMuralBand(0,Y0+H-1.5,hz+D/2-.02,0,W-2,1.3);
   vnGableRoof(0,Y0+H,hz,W,D,3.0,0,'vGableS',sh,1.1,'vGableW',wood,.3);
   for(const sx of[-1,1])kput('dAkroterionCu',[sx*(W/2+.9),Y0+H+3.1,hz],vQ(sx*Math.PI/2,0,0),[.38,.66,.38],null);
-  dnThracianPortico(0,Y0,hz+D/2+1.05,4.6,1.95,2.25,0,st,st.clone().multiplyScalar(1.06),{cols:4,colR:.19,woodCols:true,rise:.68,device:'pelta',copper:true});
+  dnThracianPortico(0,Y0,hz+D/2+1.05,4.8,1.95,2.25,0,st,st.clone().multiplyScalar(1.06),{cols:4,colR:.19,doorW:1.4,woodCols:true,rise:.68,device:'pelta',copper:true});
   vnDoor(0,Y0,hz+D/2,0,1.4,2.4,'vWood',wood,vC(0x4a2e1c));vnStairs(0,0,hz+D/2+2.3,0,2.8,Y0,3,'vStone',st);
   for(const x of[-4.2,-2.2,2.2,4.2])dnGodWin(x,Y0+1.3,hz+D/2,0,1.0,1.2,'vWood',wood);for(const s of[-1,1])dnGodWin(s*W/2,Y0+1.3,hz,s*Math.PI/2,1.0,1.2,'vWood',wood);
   for(const x of[-3.4,3.4])dnGodLamp(x,Y0+3.0,hz+D/2,0);}

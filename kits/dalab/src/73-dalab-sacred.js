@@ -178,19 +178,24 @@ function buildDalabHealers(G,o){reseed(8671+(o.v|0));const W=20,D=9,H=4.4,Y0=.6;
  vB('vStone',0,Y0,0,W,H,D,0,st);dnReliefBand(0,Y0+.3,D/2,0,W-1.5,.9,st);dnMuralBand(0,Y0+H-1.9,D/2,0,W-4,1.5);
  const c=dnCornice(0,Y0+H,0,W,D,0,st,2);vnHipRoof('vHipS',0,c,0,W,D,2.8,0,sh,.4);
  dnEyeStandard(0,c+2.7,0,0,.58,.9);
- dnThracianPortico(0,Y0,D/2+1.15,5.2,2.1,3.15,0,st,st.clone().multiplyScalar(1.08),{cols:4,colR:.21,rise:1.0,device:'eye'});
+ dnThracianPortico(0,Y0,D/2+1.15,5.8,2.1,3.15,0,st,st.clone().multiplyScalar(1.08),{cols:4,colR:.21,doorW:1.9,rise:1.0,device:'eye'});
  vnDoor(0,Y0,D/2,0,1.8,3.0,'vStone',st,vC(0x2a2a30),false);
  for(const x of[-8,-5.6,-3.2,3.2,5.6,8])dnGodWin(x,Y0+1.6,D/2,0,1.1,1.6,'vStone',st);for(const s of[-1,1])for(const z of[-2.5,2.5])dnGodWin(s*W/2,Y0+1.6,z,s*Math.PI/2,1.0,1.5,'vStone',st);
- for(const x of[-2.6,2.6])dnGodLamp(x,Y0+3.6,D/2,0);
+ for(const x of[-3.1,3.1])dnGodLamp(x,Y0+3.6,D/2,0);
  // the dispensary drum at one end (glazed stoneware collar), the herb garden at the other
  dnDrum('dStoneDrumB',W/2+3.2,Y0,-1,2.8,4.0,st);dnDrum('dGlazeDrum',W/2+3.2,Y0+.3,-1,2.85,.65,dCol(DPAL.glazeTeal));
  kput('dConeSh',[W/2+3.2,Y0+3.7,-1],null,[3.4,2.8,3.4],sh);const dp=dnOnRing(W/2+3.2,-1,2.8,.9);vnDoor(dp[0],Y0,dp[1],.9,1.0,2.0,'vStone',st,vC(0x2a2a30),false);
  for(let k=0;k<4;k++)vnPlanter(-W/2-3.2,Y0,-3+k*2.2,2.6,1.2,0,wood);
- // slatted sun-recovery pergola over benches for the sick (#12), a brazier, the healers in white
- for(let k=0;k<3;k++)vB('vWood',-4+k*4,Y0+.4,D/2+2.4,2.8,.1,.4,0,wood);
- for(const sx of[-5.8,0,5.8])for(const sz of[1.6,3.2])vPst('vPost',sx,Y0,D/2+sz,.06,2.15,wood);
- for(let i=-3;i<=3;i++)vB('vWood',0,Y0+2.15,D/2+2.4+i*.24,12.2,.05,.08,0,wood);
- dnFolk(-4,D/2+2.6,2,1.2,Y0);dnFolk(4,D/2+2.6,2,1.2,Y0);dnFirePit(-8,Y0,D/2+3,.6);
+ // twin flanking slatted sun-recovery pergolas & benches either side of the central stone portico (#12), leaving the stair-to-door axis completely clear
+ for(const sd of[-1,1]){
+  const px=sd*6.5;
+  vB('vWood',px,Y0+.4,D/2+2.3,3.8,.1,.42,0,wood);
+  for(const lx of[-1.5,1.5])vB('vWood',px+lx,Y0,D/2+2.3,.12,.4,.36,0,wood);
+  for(const sx of[px-2.5,px+2.5])for(const sz of[1.45,3.15])vPst('vPost',sx,Y0,D/2+sz,.065,2.2,wood);
+  for(const sz of[1.45,3.15])vB('vWood',px,Y0+2.14,D/2+sz,5.2,.08,.08,0,wood);
+  for(let i=-3;i<=3;i++)vB('vWood',px,Y0+2.22,D/2+2.3+i*.25,5.3,.05,.08,0,wood);
+ }
+ dnFolk(-6.5,D/2+2.6,2,1.2,Y0);dnFolk(6.5,D/2+2.6,2,1.2,Y0);dnFirePit(-10.2,Y0,D/2+2.6,.6);
  dnPriest(1.2,Y0,D/2+1.6,Math.PI);dnPriest(-6,Y0,D/2+.8,-.6);dnGodPost(-6,0,D/2+6,3.6);dnGodPost(6,0,D/2+6,3.6);dnFolk(0,D/2+9,3,2);}
 
 dDef({key:'dalab_temple',name:"Priests' temple",family:'sacred',tags:{type:['religious','civic'],wealth:'priest',lit:true},w:26,d:30,h:14,build:buildDalabTemple});

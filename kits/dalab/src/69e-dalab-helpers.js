@@ -544,11 +544,12 @@ function dnThracianPortico(x,y,z,w,d,h,ry,stoneC,trimC,o){
  o=o||{};const st=stoneC||dCol(DPAL.stone),tr=trimC||dCol(DPAL.trim),nCols=o.cols||4,rise=o.rise==null?Math.max(1.05,w*.19):o.rise;
  vB('vStone',x,y-.18,z,w+.44,.22,d+.36,ry,st.clone().multiplyScalar(.9));
  if(o.checker!==false)dnChecker(x,y+.03,z,w-.2,d-.2,ry);
- const colZ=d/2-.28,sp=(w-.6)/(nCols-1);
+ const colZ=d/2-.28,colR=o.colR==null?.24:o.colR,half=(w-.6)/2,sp=(w-.6)/Math.max(1,nCols-1);
+ const inner4=nCols===4?Math.min(half-(colR*2+.34),Math.max(half/3,(o.doorW==null?1.85:o.doorW)/2+colR+.18)):0;
  for(let i=0;i<nCols;i++){
-  const u=-(w-.6)/2+i*sp,cp=loc(x,z,u,colZ,ry);
+  const u=nCols===4?(i===0?-half:i===1?-inner4:i===2?inner4:half):(-half+i*sp),cp=loc(x,z,u,colZ,ry);
   if(o.telamon&&(i===1||i===nCols-2)&&nCols>=4)dnTelamonPier(cp[0],y,cp[1],ry,h,st,tr);
-  else dnThracianCol(cp[0],y,cp[1],o.colR||.24,h,tr,!!o.woodCols);
+  else dnThracianCol(cp[0],y,cp[1],colR,h,tr,!!o.woodCols);
  }
  /* rear antae pilasters against wall */
  for(const s of[-1,1]){const ap=loc(x,z,s*(w/2-.22),-d/2+.22,ry);vB('vStone',ap[0],y,ap[1],.38,h,.38,ry,st);}

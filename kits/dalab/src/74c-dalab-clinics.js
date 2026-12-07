@@ -38,7 +38,7 @@ function buildDalabReformationClinic(G,o){reseed(46361+((o&&o.v)|0));const V=(o&
   /* grand radiating All-Seeing Eye sun-standard over the clinic dome — Dagod's Token device (#11) */
   dnEyeStandard(gx,Y0+gh+3.0,gz,0,.86,1.1);
   /* Thracian Doric prostas portico with Solar-Eye tympanum, Relic letter lintel & flanking Eye token plaques */
-  dnThracianPortico(gx,Y0,gz+gr+1.15,5.2,2.1,3.15,0,st,tr,{cols:4,colR:.21,rise:.98,device:'eye'});
+  dnThracianPortico(gx,Y0,gz+gr+1.15,5.6,2.1,3.15,0,st,tr,{cols:4,colR:.21,doorW:1.85,rise:.98,device:'eye'});
   vnDoor(gx,Y0,gz+gr,0,1.75,2.9,'vStone',tr,vC(0x243230),false);
   dnRelicLetters(gx,Y0+3.05,gz+gr+.14,0,3.4,.42,46361+V*7);
   for(const s of[-1,1]){
