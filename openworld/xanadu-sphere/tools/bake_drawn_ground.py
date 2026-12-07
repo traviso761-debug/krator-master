@@ -53,6 +53,16 @@ RIVER_HALF = 16.0                       # drawn metres: the river's flat bed eit
                                         # xanadu_open_test's rivers, 2026-12-05)
 BANK_GRADE = 0.45                       # a river's bank rises this steeply off its bed (24 degrees)
 SHORE_NEAR = 48.0                       # drawn metres of beach at BANK_GRADE round a lake
+SHORE_RUN = 400.0                       # drawn metres: the longest stretch of steep shore kept (a lakeside hill; the owner, 2026-12-06)
+SHORE_GENTLE = 0.5                      # the grade a longer stretch takes past its beach (27 degrees)
+CALDERA_LEVEL = -520.0                  # Lake Erehwon's level: its rim is cut by valleys (the owner, 2026-12-06: Atitlan)
+VALLEY_GAP = 700.0                      # drawn metres: every stretch of the rim this near a valley's mouth (valleys 0.7-1.4 km apart)
+VALLEY_LEN = (1300.0, 2400.0)           # drawn metres up from the mouth to the valley's head, by the valley's hash
+VALLEY_HALF = (70.0, 140.0)             # drawn metres: the floor's half-width at the mouth (the fan a lake town sits on)
+VALLEY_WALL = (0.55, 0.85)              # the valley's sides (29 to 40 degrees: the ridges between stand rough over them)
+TRAIL_KEEP = 120.0                      # drawn metres: a rim valley ends this near a trail (the road runs above the towns)
+VALLEY_FAN = 0.04                       # the floor's grade over the fan (its first 300 m), rising to 0.3 at the head
+SHORE_STEEP = 1.0                     # a shore is steep where its land within 300 m holds a face over this slope (p75, 45 degrees)
 BANK_NEAR, BANK_FAR = 64.0, 1.5         # drawn metres from the line, and the grade past it
 RIVER_CUT = 8.0                         # drawn metres: the most a river's bed lies under the drawn ground along it
 BANK_REACH = 600.0                      # drawn metres: the first banks' cap (a cliff where the cut ran past it; now the cones run to the ground)
@@ -209,6 +219,27 @@ def inverse_blocks(W, S, Tt):
 
 
 # ------------------------------------------------------------------------------------------------------- the drawn world
+def _h01(*v):
+    """a hash of integers in [0, 1) (splitmix64 steps): a valley's shape keyed by its mouth, not by draw order"""
+    x = 0x9E3779B97F4A7C15
+    for a in v:
+        x = (x ^ (int(a) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF
+        x = (x + 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF
+        x = ((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9) & 0xFFFFFFFFFFFFFFFF
+        x = ((x ^ (x >> 27)) * 0x94D049BB133111EB) & 0xFFFFFFFFFFFFFFFF
+        x ^= x >> 31
+    return (x >> 11) / float(1 << 53)
+
+
+def drawn_towns(W):
+    """every place's drawn point (s, t), by id"""
+    out = []
+    for tid, t in BC.towns().items():
+        d = W.forward(np.array([t['x']]), np.array([t['z']]))[:, 0]
+        out.append((tid, (float(d[0]), float(d[1]))))
+    return out
+
+
 class World(BC.Drawn):
     """bake_corridor.Drawn over a given drawn box, with the lenses' own heights (Abora at 1:4 under version d) and graded
     river banks in place of the corridor's stamp"""
@@ -314,14 +345,287 @@ class World(BC.Drawn):
         land = ~self.wet
         self.H[land] = np.minimum(self.H[land], E[land])
 
-    def cone_envelope(self, P, dist, near):
+    def _gentle_shores(self, floor=None):
+        """no long stretch of steep shore (the owner, 2026-12-06: a lakeside hill or mountain may have a steep shore, a long
+        stretch may not). Graded at 1.5 past its beach, a lake lying a hundred metres and more under its land stood in faces
+        steeper than 45 degrees along 17% of its shore, for up to 1.6 km. Each steep stretch longer than SHORE_RUN is
+        graded again from its water at SHORE_GENTLE, except SHORE_RUN of it round each summit within 300 m of the water
+        (the hill keeps its face); the regrading fades out over 200 m toward a kept hill, and never cuts under FLOOR"""
+        if not self.wet.any():
+            return
+        c = self.cell
+        edge, steep, lab, length, near, d = steep_shores(self.H, self.wet, c)
+        long_ = steep & (length[lab] > SHORE_RUN)
+        if not long_.any():
+            return
+        nl = self.L[near[0], near[1]]
+        r = int(round(200.0 / c))
+        peak = (self.H >= ndimage.maximum_filter(self.H, size=2 * r + 1) - 1e-6) & ~self.wet & (d < 300.0) & (self.H - nl > 60.0)
+        pj, pi = np.nonzero(peak)
+        ej, ei = near[0][pj, pi], near[1][pj, pi]
+        at = long_[ej, ei]
+        keep = np.zeros(self.H.shape, bool)
+        if at.any():
+            seed = np.zeros(self.H.shape, bool)
+            seed[ej[at], ei[at]] = True
+            keep = long_ & (ndimage.distance_transform_edt(~seed) * c < SHORE_RUN * 0.4)
+        gentle = long_ & ~keep
+        if not gentle.any():
+            return
+        P = np.where(gentle, self.L + 0.31, np.inf).astype(np.float32)
+        dg = ndimage.distance_transform_edt(~gentle) * c
+        E = self.cone_envelope(P, dg, SHORE_NEAR, far=SHORE_GENTLE)
+        if floor is not None:
+            E = np.maximum(E, floor)
+        dk = ndimage.distance_transform_edt(~keep) * c if keep.any() else np.full(self.H.shape, 1e9)
+        w = np.clip((dk - dg) / 200.0 + 0.5, 0.0, 1.0)
+        w = w * w * (3.0 - 2.0 * w)
+        # the cut taken down from the ground, not the cone put in its place: the cone alone drew a plane faceted every 22.5
+        # degrees through the hillside; smoothed over 48 m the cut keeps the hill's own small relief, and it fades out from
+        # 300 m to 800 m from the water, so the hill above stands as it stood (the cone kept cutting a kilometre in)
+        u = np.clip((dg - 300.0) / 500.0, 0.0, 1.0)
+        cut = w * (1.0 - u * u * (3.0 - 2.0 * u)) * np.maximum(self.H - E, 0.0)
+        cut = np.maximum(ndimage.gaussian_filter(cut, 48.0 / c), 0.0)
+        Hn = self.H - cut
+        if floor is not None:
+            Hn = np.maximum(Hn, np.minimum(floor, self.H))
+        land = ~self.wet
+        self.H[land] = Hn[land]
+        print('  the shores: %.0f m of steep shore in stretches over %.0f m graded at %.2f, %.0f m kept round %d summits' % (
+            gentle.sum() * c * 1.1, SHORE_RUN, SHORE_GENTLE, keep.sum() * c * 1.1, int(at.sum())), flush=True)
+
+    def caldera_mask(self):
+        """Lake Erehwon's water (the largest wet body near CALDERA_LEVEL) and the land outside it that is not an island: the
+        rim. None when the box holds no such lake"""
+        lab, n = ndimage.label(self.wet)
+        if n == 0:
+            return None, None
+        sz = ndimage.sum(np.ones(lab.shape), lab, index=np.arange(1, n + 1))
+        lv = ndimage.median(self.L, lab, index=np.arange(1, n + 1))
+        ok_ = np.abs(np.asarray(lv) - CALDERA_LEVEL) < 2.0
+        if not ok_.any():
+            return None, None
+        q = 1 + int(np.argmax(np.where(ok_, sz, -1)))
+        lake = lab == q
+        land, nl = ndimage.label(~lake)
+        border = np.unique(np.concatenate([land[0], land[-1], land[:, 0], land[:, -1]]))
+        rim = np.isin(land, border[border > 0])
+        return lake, rim
+
+    def _caldera_valleys(self, towns=(), floor=None, paths=(), extra=None):
+        """Lake Erehwon's rim as Atitlan's (the owner, 2026-12-06): the caldera's volcanic flows cut by rain into valleys
+        that come down to the water one beside another, the lake towns in their mouths, higher and rougher ground between
+        them. A valley runs up from the shore through each lake town within 1.2 km of the water (TOWNS: drawn points), and
+        others fill the rim until every stretch of it lies within VALLEY_GAP of a mouth (the farthest point first: the
+        same rim draws the same valleys). Each valley's length, width, sides and wander come from a hash of its mouth; its
+        floor rises from the water at VALLEY_FAN over the fan and steepens toward its head, never over the ground and never
+        falling upstream; the cut only lowers the ground, fades out at the head, away from the rivers' banks (they are
+        valleys already) and never under FLOOR. The island in the lake keeps its shore. A valley ends where it comes within
+        TRAIL_KEEP of a trail (PATHS, laid first on the rim as it stood), and the cut fades out off the trail's shoulders: cut
+        first, the rim's valleys stood across the Erehwon-Theodiga trail, which crossed each on a 50 m fill (its cut and fill p95
+        44 m); so the road runs above the towns, the valleys come down from under it to the water"""
+        lake, rim = self.caldera_mask()
+        if lake is None:
+            return
+        c = self.cell
+        ny, nx = self.H.shape
+        rim_edge = rim & ndimage.binary_dilation(lake, structure=np.ones((3, 3), bool))
+        dl, nr = ndimage.distance_transform_edt(~lake, return_indices=True)
+        dl = dl * c
+        gl = ndimage.gaussian_filter(dl, 20.0)      # the fall line off the rim, smoothed over 320 m (at 96 m the NE rim's lines crossed)
+        gz, gx = np.gradient(gl)
+        ej, ei = np.nonzero(rim_edge)
+        if ej.size == 0:
+            return
+        tmask = np.zeros(self.H.shape, bool)
+        for P_, _h in paths:
+            tmask[np.clip(np.round((P_[:, 1] - self.t0) / c).astype(int), 0, ny - 1),
+                  np.clip(np.round((P_[:, 0] - self.s0) / c).astype(int), 0, nx - 1)] = True
+        td = ndimage.distance_transform_edt(~tmask) * c if tmask.any() else np.full(self.H.shape, 1e9)
+        # other water on the rim (ponds a kilometre up it): a valley ends at it, and the cut fades out round it (cut past a
+        # pond, the valley left it perched over its floor in walls, slope 3.14 at -239.0, -63.3 km)
+        other = self.wet & ~lake
+        do = ndimage.distance_transform_edt(~other) * c if other.any() else np.full(self.H.shape, 1e9)
+        # the mouths: each lake town's nearest rim edge, then the farthest rim edge from every mouth so far (EXTRA: these
+        # mouths alone, the second round's)
+        mouths = [] if extra is None else [(int(a), int(b), None) for a, b in extra]
+        if extra is not None:
+            towns = ()
+        for tid, (ts, tt) in sorted(towns):
+            fi, fj = (ts - self.s0) / c, (tt - self.t0) / c
+            if not (0 <= fi < nx - 1 and 0 <= fj < ny - 1):
+                continue
+            ti, tj = int(round(fi)), int(round(fj))
+            if dl[tj, ti] > 1200.0 or not (rim[tj, ti] or lake[tj, ti]):
+                continue
+            k = int(np.argmin((ei - fi) ** 2 + (ej - fj) ** 2))
+            mouths.append((ej[k], ei[k], (fj, fi) if not lake[tj, ti] else None))
+        seed = np.ones(self.H.shape, bool)
+        for mj, mi, _t in mouths:
+            seed[mj, mi] = False
+        for r in self.rivers:          # a river's mouth is a valley already
+            p = np.array(r['pts'], float)
+            fi, fj = np.round((p[:, 0] - self.s0) / c).astype(int), np.round((p[:, 1] - self.t0) / c).astype(int)
+            m = (fi >= 0) & (fi < nx) & (fj >= 0) & (fj < ny)
+            hit = np.zeros(m.shape, bool)
+            hit[m] = rim_edge[fj[m], fi[m]] | (lake[fj[m], fi[m]] & (dl[fj[m], fi[m]] < 2 * c))
+            if hit.any():
+                q = int(np.argmax(hit))
+                seed[fj[q], fi[q]] = False
+        n_town, n_river = len(mouths), int((~seed).sum()) - len(mouths)
+        while extra is None:
+            dm = ndimage.distance_transform_edt(seed) * c if not seed.all() else np.full(seed.shape, 1e9)
+            k = int(np.argmax(dm[ej, ei]))
+            if dm[ej[k], ei[k]] < VALLEY_GAP:
+                break
+            mouths.append((ej[k], ei[k], None))
+            seed[ej[k], ei[k]] = False
+        # each valley's line, up the smoothed distance from the water (through its town), and its floor along it
+        ps, pt, pf, ph, pw, pa = [], [], [], [], [], []
+        occ = np.zeros(self.H.shape, bool)                 # within JOIN of a valley already drawn
+        rj = int(round(150.0 / c))
+        disk = np.hypot(*np.mgrid[-rj:rj + 1, -rj:rj + 1]) <= rj
+        for mj, mi, town in mouths:
+            hsh = [_h01(int(mi), int(mj), q) for q in range(7)]
+            Lv = VALLEY_LEN[0] + (VALLEY_LEN[1] - VALLEY_LEN[0]) * hsh[0]
+            hw0 = VALLEY_HALF[0] + (VALLEY_HALF[1] - VALLEY_HALF[0]) * hsh[1]
+            wall = VALLEY_WALL[0] + (VALLEY_WALL[1] - VALLEY_WALL[0]) * hsh[2]
+            # the wander: the heading turned off the fall line by two waves of their own lengths (one sine drew worms)
+            amp = 0.2 + 0.3 * hsh[3]
+            l1, l2 = 1100.0 + 700.0 * hsh[5], 420.0 + 300.0 * hsh[6]
+            p1, p2 = 2.0 * math.pi * hsh[4], 2.0 * math.pi * hsh[6]
+            fj, fi = float(mj), float(mi)
+            pts = [(fj, fi)]
+            s = 0.0
+            step = 0.5
+            while s < Lv:
+                jj, ii = min(max(int(round(fj)), 0), ny - 1), min(max(int(round(fi)), 0), nx - 1)
+                if td[jj, ii] < TRAIL_KEEP or do[jj, ii] < 60.0:
+                    break                                  # the trail above: the valley's head
+                if town is not None and math.hypot(town[0] - fj, town[1] - fi) > 2 * step:
+                    dj, di = town[0] - fj, town[1] - fi
+                else:
+                    town = None
+                    if s > 150.0 and occ[jj, ii]:
+                        break                              # it joins the valley it ran into (one valley, two heads)
+                    a = amp * (0.65 * math.sin(2 * math.pi * s / l1 + p1) + 0.35 * math.sin(2 * math.pi * s / l2 + p2))
+                    a *= min(s / 400.0, 1.0)
+                    g0, g1 = gz[jj, ii], gx[jj, ii]
+                    dj, di = g0 * math.cos(a) - g1 * math.sin(a), g0 * math.sin(a) + g1 * math.cos(a)
+                nn = math.hypot(dj, di)
+                if nn < 1e-9:
+                    break
+                fj, fi = fj + step * dj / nn, fi + step * di / nn
+                if not (0 <= fi <= nx - 1 and 0 <= fj <= ny - 1) or lake[int(round(fj)), int(round(fi))] and s > 100.0:
+                    break
+                pts.append((fj, fi))
+                s += step * c
+            P = np.array(pts)
+            if len(P) < 8:
+                continue
+            sv = np.arange(len(P)) * step * c
+            j0, j1 = max(int(P[:, 0].min()) - rj - 1, 0), min(int(P[:, 0].max()) + rj + 2, ny)
+            i0, i1 = max(int(P[:, 1].min()) - rj - 1, 0), min(int(P[:, 1].max()) + rj + 2, nx)
+            ln = np.zeros((j1 - j0, i1 - i0), bool)
+            ln[np.round(P[:, 0]).astype(int) - j0, np.round(P[:, 1]).astype(int) - i0] = True
+            occ[j0:j1, i0:i1] |= ndimage.binary_dilation(ln, structure=disk)
+            gH = ndimage.map_coordinates(self.H, [P[:, 0], P[:, 1]], order=1, mode='nearest')
+            u = np.clip((sv - 300.0) / max(Lv - 300.0, 1.0), 0.0, 1.0)
+            grade = VALLEY_FAN + (0.3 - VALLEY_FAN) * u * u * (3.0 - 2.0 * u)
+            lv = float(self.L[mj, mi]) if np.isfinite(self.L[mj, mi]) else CALDERA_LEVEL
+            fl = lv + 1.0 + np.concatenate([[0.0], np.cumsum(grade[1:] * np.diff(sv))])
+            fl = np.minimum(fl, gH - 0.5)
+            fl = np.minimum.accumulate(fl[::-1])[::-1]         # never falling upstream: no pit in a valley's floor
+            ps.append(P[:, 1]); pt.append(P[:, 0]); pf.append(fl)
+            ph.append(hw0 * (1.0 - 0.7 * sv / Lv))
+            pw.append(np.full(len(P), wall))
+            Le = sv[-1]                                    # the traced length (a trail ends a valley short of LV: no wall at its head)
+            v = np.clip((sv - 0.7 * Le) / (0.3 * Le), 0.0, 1.0)
+            pa.append(1.0 - v * v * (3.0 - 2.0 * v))
+        if not ps:
+            return
+        ps, pt, pf, ph, pw, pa = (np.concatenate(a) for a in (ps, pt, pf, ph, pw, pa))
+        idx = np.full(self.H.shape, -1, np.int64)
+        ii, jj = np.round(ps).astype(int), np.round(pt).astype(int)
+        # the lowest floor wins a cell two lines share
+        order = np.argsort(-pf)
+        idx[jj[order], ii[order]] = order
+        dv, near = ndimage.distance_transform_edt(idx < 0, return_indices=True)
+        dv = dv * c
+        q = idx[near[0], near[1]]
+        T = pf[q] + pw[q] * np.maximum(dv - ph[q], 0.0)
+        rv = getattr(self, 'river_d', None)
+        fade = pa[q]
+        if rv is not None:
+            u = np.clip((rv - 60.0) / 90.0, 0.0, 1.0)
+            fade = fade * u * u * (3.0 - 2.0 * u)
+        u = np.clip((td - BC.BENCH_W - 20.0) / 80.0, 0.0, 1.0)
+        fade = fade * u * u * (3.0 - 2.0 * u)
+        u = np.clip((do - 24.0) / 120.0, 0.0, 1.0)
+        fade = fade * u * u * (3.0 - 2.0 * u)
+        cut = np.maximum(self.H - T, 0.0) * fade
+        cut[lake] = 0.0
+        cut = np.maximum(ndimage.gaussian_filter(cut, 3.0), 0.0)     # rounded rims (at 24 m a trench's crisp edge)
+        # smoothed, a deep cut spread under its neighbours' floors (towns 15 m under the lake): never under the valley's
+        # own section, never under the lake's level beside it
+        lvl = np.where(np.isfinite(self.L), self.L, CALDERA_LEVEL)[nr[0], nr[1]]
+        # the section smoothed first: each line point (8 m apart) owns a flat patch of floor at its own height, a staircase of
+        # up to 2.4 m a step near the head, which the clamp put back as a row of teeth along the valley (the RTX shots)
+        Ts = ndimage.gaussian_filter(np.minimum(T, self.H + 50.0), 3.0)
+        Hn = np.maximum(self.H - cut, np.minimum(self.H, np.maximum(Ts, lvl + 0.5)))
+        if floor is not None:
+            Hn = np.maximum(Hn, np.minimum(floor, self.H))
+        land = ~self.wet
+        self.H[land] = Hn[land]
+        self.valleys = len(mouths)
+        if extra is not None:
+            print('  Lake Erehwon\'s rim, the second round: %d valleys at steep stretches still over %.0f m, cut up to %.0f m' % (
+                len(mouths), SHORE_RUN, float(cut.max())), flush=True)
+        else:
+            print('  Lake Erehwon\'s rim: %d valleys (%d through lake towns, %d more besides %d river mouths), cut up to %.0f m' % (
+                len(mouths), n_town, len(mouths) - n_town, n_river, float(cut.max())), flush=True)
+
+    def _caldera_second(self, floor=None, paths=()):
+        """the second round of Lake Erehwon's valleys: a valley at the middle of each steep stretch of its rim still longer
+        than SHORE_RUN after the gentle pass (the first round spaces its mouths by the straight distance, and one mouth served
+        both sides of the narrow arm at the lake's west tip: 669 m of steep shore along it), then the shores graded again.
+        The shore within 150 m of a trail is left out, as in check 12b"""
+        lake, rim = self.caldera_mask()
+        if lake is None:
+            return
+        c = self.cell
+        tm = np.zeros(self.H.shape, bool)
+        for P_, _h in paths:
+            tm[np.clip(np.round((P_[:, 1] - self.t0) / c).astype(int), 0, self.H.shape[0] - 1),
+               np.clip(np.round((P_[:, 0] - self.s0) / c).astype(int), 0, self.H.shape[1] - 1)] = True
+        under = (ndimage.distance_transform_edt(~tm) * c < 150.0) if tm.any() else None
+        _e, st, lab, ln, _n, _d = steep_shores(self.H, self.wet, c, exempt=under)
+        rim_edge = rim & ndimage.binary_dilation(lake, structure=np.ones((3, 3), bool))
+        extra = []
+        for q in np.flatnonzero(ln > SHORE_RUN):
+            jj, ii = np.nonzero(lab == q)
+            if jj.size == 0 or not lake[jj, ii].any():
+                continue
+            k = int(np.argmin((jj - jj.mean()) ** 2 + (ii - ii.mean()) ** 2))
+            # the water edge cell's land neighbour on the rim
+            ring = np.zeros(self.H.shape, bool)
+            ring[max(jj[k] - 2, 0):jj[k] + 3, max(ii[k] - 2, 0):ii[k] + 3] = True
+            cand = np.argwhere(ring & rim_edge)
+            if len(cand):
+                extra.append(tuple(cand[np.argmin(((cand - [jj[k], ii[k]]) ** 2).sum(1))]))
+        if not extra:
+            return
+        self._caldera_valleys(floor=floor, paths=paths, extra=extra)
+        self._shores(floor=floor)
+
+    def cone_envelope(self, P, dist, near, far=BANK_FAR):
         """a min-plus propagation over 16 neighbours (the cone's facets 22.5 degrees apart) from P (finite where the cones
         stand): the grade BANK_GRADE within NEAR metres of them (DIST), easing to BANK_FAR over the next NEAR (one switch
         drew a scallop where the two met), each cone stopped where it passes over the ground (it cuts nothing past it)"""
         steps = [(dj, di) for dj in (-2, -1, 0, 1, 2) for di in (-2, -1, 0, 1, 2)
                  if (dj, di) != (0, 0) and math.gcd(abs(dj), abs(di)) == 1]
         u = np.clip((dist - near) / near, 0.0, 1.0)
-        gr = (BANK_GRADE + (BANK_FAR - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(self.cell)
+        gr = (BANK_GRADE + (far - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(self.cell)
         ny, nx = P.shape
         G = self.H.astype(np.float32)
         seed = np.isfinite(P)     # the cones' own cells are never dropped (a deep lake's water stands far over its bed: its
@@ -561,6 +865,36 @@ def lay_trails(D, k):
     return recs, paths
 
 
+def steep_shores(H, wet, cell, exempt=None):
+    """the steep stretches of the lakes' shores: each water-edge cell's land (the cells 24 to 300 m out that are nearest it),
+    steep where its slope p75 passes SHORE_STEEP; stretches are 8-connected steep edge cells, LENGTH their metres along the
+    shore (cells x cell x 1.1). Returns the edge, the steep edge, the stretches' labels, their lengths (by label), the
+    nearest water cell's indices and the distance from the water. EXEMPT: edge cells left out of the stretches (12b: the shore
+    under a trail, which the trail's route sets)"""
+    d, near = ndimage.distance_transform_edt(~wet, return_indices=True)
+    d = d * cell
+    edge = wet & ndimage.binary_dilation(~wet)
+    gz, gx = np.gradient(H, cell)
+    g = np.hypot(gx, gz)
+    band = (d > 24.0) & (d < 300.0) & ~wet
+    kb = (near[0] * H.shape[1] + near[1])[band]
+    vb = g[band]
+    o = np.argsort(kb, kind='stable')
+    kb, vb = kb[o], vb[o]
+    u, st = np.unique(kb, return_index=True)
+    G = np.full(H.size, -1.0)
+    if u.size:
+        G[u] = [np.percentile(p, 75) for p in np.split(vb, st[1:])]
+    G = ndimage.maximum_filter(G.reshape(H.shape), size=5)
+    steep = edge & (G > SHORE_STEEP)
+    if exempt is not None:
+        steep &= ~exempt
+    lab, n = ndimage.label(steep, structure=np.ones((3, 3)))
+    length = np.bincount(lab.ravel(), minlength=n + 1).astype(float) * cell * 1.1
+    length[0] = 0.0
+    return edge, steep, lab, length, near, d
+
+
 def trail_floor(D, paths):
     """the ground a shore's grading may not cut under: each trail's bench (its profile, BENCH_W either side) and its spur, falling
     at BANK_FAR from the bench's edge. Graded before the trails, a lake's shore dug a hollow 100 m deep across the head of
@@ -575,9 +909,43 @@ def trail_floor(D, paths):
         jj = np.clip(np.round((P[:, 1] - D.t0) / D.cell).astype(int), 0, D.H.shape[0] - 1)
         mask[jj, ii] = True
         np.maximum.at(hv, (jj, ii), h)
-    d, near = ndimage.distance_transform_edt(~mask, return_indices=True)
-    d *= D.cell
-    return hv[near[0], near[1]] - BANK_FAR * np.maximum(d - BC.BENCH_W, 0.0)
+    # the highest of every bench point's spur, not the nearest point's: between a switchback's two legs the nearest point
+    # changed from one leg to the other, and the floor stepped by their difference (a wall 4 to 1 under the
+    # Erehwon-Theodiga trail's switchback on Lake Erehwon's north-east shore). A max-plus walk over 8 neighbours in the
+    # trails' box
+    c = D.cell
+    jj, ii = np.nonzero(mask)
+    m = int(math.ceil((BC.BENCH_W + 600.0) / c))
+    j0, j1 = max(jj.min() - m, 0), min(jj.max() + m + 1, D.H.shape[0])
+    i0, i1 = max(ii.min() - m, 0), min(ii.max() + m + 1, D.H.shape[1])
+    F = hv[j0:j1, i0:i1]
+    # a shoulder: the spur falls at 0.3 for 16 m past the bench, easing to BANK_FAR over the next 32 m (a flat bench a cell and
+    # a half wide breaking straight into 1.5 overshot 2 to 4 m under the scene's bicubic sampling, the trail sunk in its
+    # ground: xanadu_open_test's bench check, p95 1.44 m, once the shores and valleys cut down to the spur beside it)
+    dt = ndimage.distance_transform_edt(~mask[j0:j1, i0:i1]) * c
+    # across the bench itself 0.15, just over the trails' grade (0.143), so each point's floor is its nearest stretch of trail:
+    # the bench flattened to the highest point within BENCH_W stepped 1.7 m a cell along a climbing trail, and the shores
+    # and valleys cut down to it drew a row of teeth beside the trail (the RTX shots, 2026-12-06)
+    u = np.clip((dt - BC.BENCH_W - 16.0) / 32.0, 0.0, 1.0)
+    gr = np.where(dt <= BC.BENCH_W, 0.15, 0.3 + (BANK_FAR - 0.3) * u * u * (3.0 - 2.0 * u)) * c
+    steps = [(dj, di, math.hypot(dj, di)) for dj in (-1, 0, 1) for di in (-1, 0, 1) if (dj, di) != (0, 0)]
+    for _ in range(4 * m):
+        G = F.copy()
+        for dj, di, ln_ in steps:
+            src = F[max(-dj, 0):F.shape[0] - max(dj, 0), max(-di, 0):F.shape[1] - max(di, 0)]
+            dst = G[max(dj, 0):G.shape[0] - max(-dj, 0), max(di, 0):G.shape[1] - max(-di, 0)]
+            gd = gr[max(dj, 0):gr.shape[0] - max(-dj, 0), max(di, 0):gr.shape[1] - max(-di, 0)]
+            np.maximum(dst, src - gd * ln_, out=dst)
+        if np.array_equal(G, F):
+            break
+        F = G
+    # the trails' heights held per cell step 2.2 m a cell along a climbing trail, and each step's cone rippled the spur beside it
+    # (stripes a cell apart between the trail and the water): smoothed over a cell
+    fin = np.isfinite(F)
+    F = np.where(fin, ndimage.gaussian_filter(np.where(fin, F, -1.0e4), 1.0), -np.inf)
+    out = np.full(D.H.shape, -np.inf)
+    out[j0:j1, i0:i1] = F
+    return out
 
 
 def sample_grid(G, s0, t0, cell, S, Tt):
@@ -612,7 +980,12 @@ def bake(k):
         D._banks()
         D.H = np.where((H1 > H0 + 0.01) & (D.river_d < RIVER_HALF + TCELL), D.H, H1)
         del H0, H1
-    D._shores(floor=trail_floor(D, paths))
+    TF = trail_floor(D, paths)
+    D._caldera_valleys(drawn_towns(W), floor=TF, paths=paths)     # after the trails: each valley ends under the road
+    D._shores(floor=TF)
+    D._gentle_shores(floor=TF)
+    D._caldera_second(floor=TF, paths=paths)
+    del TF
     if paths:
         _hb = [BC.bench(D, P)[1] for P, _h in paths]
         print('  the shores graded under the trails: the benches\' cut and fill after them p95 %.1f m' % np.percentile(np.abs(np.concatenate(_hb)), 95), flush=True)
@@ -1025,6 +1398,80 @@ def check():
     ok('the lakes\' shores are graded: the land within 100 m of the water (slope p99) no steeper than the world\'s own ground', ring.any() and sh < rim_lim,
        '(grade %.2f; the limit %.2f; %d lakes, %d cells)' % (sh, rim_lim, n_sh, int(ring.sum())))
     ok('negative: the water in a 60 m pit stands in walls (the check catches it)', sh_neg > rim_lim, '(grade %.2f)' % sh_neg)
+    # 12b. no long stretch of steep shore (the owner, 2026-12-06: a lakeside hill may stand steep, a long stretch may not):
+    # the longest stretch whose land within 300 m holds a face over SHORE_STEEP under SHORE_RUN and a quarter (the measure
+    # is 8-connected edge cells, rough at a corner); the negative, the same lakes in walls 100 m tall from 60 m out
+    # the shore within 150 m of a trail (and 48 m of a river's line, below) is left out and reported: under a trail on a caldera wall (the Erehwon-Theodiga
+    # trail 150 m over Lake Erehwon's north-east shore, 90 m back) the shore can be no gentler, and the route is the corridor's
+    tm = np.zeros(M.shape, bool)
+    for tr in idx['trails']:
+        Pt = np.array(tr['pts'], float)
+        a_, b_ = np.round((Pt[:, 0] - s0) / TCELL).astype(int), np.round((Pt[:, 1] - t0) / TCELL).astype(int)
+        k_ = (a_ >= 0) & (a_ < M.shape[1]) & (b_ >= 0) & (b_ < M.shape[0])
+        tm[b_[k_], a_[k_]] = True
+    under = (ndimage.distance_transform_edt(~tm) * TCELL < 150.0) if tm.any() else np.zeros(M.shape, bool)
+    # and a river's channel where a lake's row reaches into it (the ground under the lake's level along an outlet): its banks
+    # are a river's, graded as the banks (546 m of "shore" down the outlet of the lake at -224.9, -59.2 km)
+    rm = np.zeros(M.shape, bool)
+    for rv in idx['rivers']:
+        Pr = resample(np.array(rv['pts'], float)[:, :2])
+        a_, b_ = np.round((Pr[:, 0] - s0) / TCELL).astype(int), np.round((Pr[:, 1] - t0) / TCELL).astype(int)
+        k_ = (a_ >= 0) & (a_ < M.shape[1]) & (b_ >= 0) & (b_ < M.shape[0])
+        rm[b_[k_], a_[k_]] = True
+    if rm.any():
+        under |= ndimage.distance_transform_edt(~rm) * TCELL < 48.0
+    del rm
+    _e, st_, lab_, len_, _n, _d = steep_shores(M, wet16, TCELL, exempt=under)
+    longest = float(len_.max()) if len_.size else 0.0
+    share = 100.0 * st_.sum() / max(_e.sum(), 1)
+    st_all = steep_shores(M, wet16, TCELL)[1]
+    under_m = float((st_all & under).sum()) * TCELL * 1.1
+    del _e, st_, lab_, _n, _d, st_all, tm
+    len_neg = steep_shores(M + 100.0 * np.clip((dw - 60.0) / 40.0, 0.0, 1.0), wet16, TCELL)[3].max()
+    ok('no long stretch of steep shore (the longest under %.0f m)' % (SHORE_RUN * 1.25), longest < SHORE_RUN * 1.25,
+       '(%.0f m; %.1f%% of the shore steep; %.0f m more under the trails and down rivers, left out)' % (longest, share, under_m))
+    ok('negative: the lakes in walls 100 m tall stand in long steep stretches (the check catches it)', len_neg > SHORE_RUN * 1.25, '(%.0f m)' % len_neg)
+    # 12c. Lake Erehwon's towns nestle in valleys (the owner, 2026-12-06: Atitlan): each lake town on land within 60 m over
+    # the lake, and 150 m up its fall line a ridge on either side (the highest land 100 to 400 m off it) 15 m over the
+    # valley's floor there (the next valley lies 300 m off in a close row); four in five of them. The negative, the rim a plain ramp at 0.3 from the water: no valley anywhere
+    def nestled(G):
+        gl = ndimage.gaussian_filter(dw, 20.0)
+        gz_, gx_ = np.gradient(gl)
+        n_in, n_all, low = 0, 0, 0
+        for tid, v in idx['towns'].items():
+            if not tid.startswith('xl.'):
+                continue
+            fi, fj = (v[0] - s0) / TCELL, (v[1] - t0) / TCELL
+            if not (0 <= fi < M.shape[1] - 1 and 0 <= fj < M.shape[0] - 1):
+                continue
+            j, i = int(round(fj)), int(round(fi))
+            if wet16[j, i] or dw[j, i] > 1200.0:
+                continue
+            n_all += 1
+            h = G[j, i] - CALDERA_LEVEL
+            low += h <= 60.0
+            a, b = gz_[j, i], gx_[j, i]
+            nn = math.hypot(a, b) or 1.0
+            a, b = a / nn, b / nn
+            uj, ui = fj + a * 150.0 / TCELL, fi + b * 150.0 / TCELL
+            fl = ndimage.map_coordinates(G, [[uj], [ui]], order=1)[0]
+            sides = []
+            for sg in (-1.0, 1.0):
+                ds = np.arange(100.0, 401.0, 25.0) / TCELL
+                sj, si = uj + sg * b * ds, ui - sg * a * ds
+                m = (sj >= 0) & (sj < M.shape[0] - 1) & (si >= 0) & (si < M.shape[1] - 1)
+                m[m] = ~wet16[np.round(sj[m]).astype(int), np.round(si[m]).astype(int)]
+                if m.any():
+                    sides.append(float(ndimage.map_coordinates(G, [sj[m], si[m]], order=1).max()) - fl)
+            n_in += (h <= 60.0) and bool(sides) and min(sides) >= 15.0
+        return n_in, n_all, low
+    n_in, n_all, n_low = nestled(M)
+    ramp = np.where(wet16, M, CALDERA_LEVEL + 0.5 + 0.3 * dw)
+    neg_in, _a, _l = nestled(ramp)
+    ok('Lake Erehwon\'s towns nestle in valleys (within 60 m over the lake, ridges 15 m over the floor either side; 4 in 5)',
+       n_all > 0 and n_in >= 0.8 * n_all, '(%d of %d; %d within 60 m)' % (n_in, n_all, n_low))
+    ok('negative: on a plain ramp no town nestles (the check catches it)', neg_in < 0.8 * max(n_all, 1), '(%d of %d)' % (neg_in, n_all))
+    del ramp
     del dw, ring, wet16
     # 13. past the scale model's edge no profile is extruded: the real ground under the tiles' last band (z past 364 km), its
     # roughness along the edge (the second difference every 2 km of x, p95) 76 km past the edge under a fifth of the edge

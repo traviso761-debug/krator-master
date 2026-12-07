@@ -82,7 +82,10 @@ func _seam_metric(h: Callable, xe: float, z0: float, z1: float) -> Vector2:
 	var z := z0
 	while z < z1:
 		seam = maxf(seam, absf(float(h.call(xe - 2.0, z)) - 2.0 * float(h.call(xe, z)) + float(h.call(xe + 2.0, z))))
-		for d: float in [101.0, 333.0, 777.0, -555.0]:
+		# lines 6 and 12 m off the edge too: a step lives on the edge alone, while a valley floor's crease running along an
+		# edge (Lake Erehwon's rim valleys, 2026-12-06) bends the ground there as much as at the edge (0.35 m against 0.20 m
+		# at the far lines alone)
+		for d: float in [-12.0, -6.0, 6.0, 12.0, 101.0, 333.0, 777.0, -555.0]:
 			inner = maxf(inner, absf(float(h.call(xe + d - 2.0, z)) - 2.0 * float(h.call(xe + d, z)) + float(h.call(xe + d + 2.0, z))))
 		z += 8.0
 	return Vector2(seam, inner)

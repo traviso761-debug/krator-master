@@ -235,9 +235,44 @@ massif went through as a 1,218 m flat with 700 m walls); check 12 takes the draw
   200 m 2.63 before, 2.43 after. The narrower band tells a walled shore from a graded one three times more sharply.
   Every lake with 20 cells of shore counts (351): at the 200-cell minimum the ponds fell out of the 100 m band (23
   measured), which was looser, and is fixed. The check took the X1 lagunas for lakes at first (no water drawn).
-- **Still to look at:** the shores read as steep pale faces above a narrow beach where a lake lies 100 m and more under
-  its land (the 1.5 grade past the beach is 56 degrees; the pass lowers land up to 310 m); a gentler shore is the
-  owner's choice. The grey bowls in `terraces-far` are the drawn ground's own steep slopes (unchanged by the pass).- The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
+- **The third round (2026-12-06, the owner): no long steep shore, and Lake Erehwon's rim as Atitlan's.** "It's ok for a
+  lakeside hill or mountain to have steep shores but we shouldn't have long stretches of steep shore"; "the coast of the
+  lake should read as Atitlan-like: a base volcanic flows in a caldera, eroded by rain into demi-discrete valleys
+  descending to the coast; the lake towns will be nestled in these valleys and higher/rougher terrain lies between them".
+  - *Measured first:* a shore edge cell is steep where its land 24-300 m out holds a face over 1.0 (p75); stretches are
+    8-connected (`steep_shores`). Before: 17% of the shore steep, 71 stretches, the longest 1.6 km, most round Lake Erehwon.
+  - *Lake Erehwon's rim* (`World._caldera_valleys`; the lake at -520 m, the largest wet body near it, the island left as it
+    is): a valley through each lake town within 1.2 km of the water (22), then more wherever the rim lies over 700 m from a
+    mouth (10), besides the rivers' mouths. Each valley's length (1.3-2.4 km), floor width at the mouth (70-140 m half),
+    sides (0.55-0.85) and wander come from a hash of its mouth (`_h01`, not draw order); the floor rises from the lake at
+    0.04 over a 300 m fan to 0.3 at the head, never over the ground, never falling upstream; the cut only lowers, fades at
+    the head over the traced length, off the rivers' banks, round other ponds (a valley cut past a pond left it perched in
+    walls), and never under a trail's floor. A valley that meets another joins it; one that comes within 120 m of a trail
+    ends there (cut first, the valleys stood across the Erehwon-Theodiga trail, which crossed each on a 50 m fill: so the
+    valleys come after the trails, and the road runs above the towns). Towns sit 0.5-9 m over the lake in their valleys'
+    mouths (xl.net stood 175 m up the south wall, xl.cocoa 118 m).
+  - *Every other lake* (`World._gentle_shores`): a steep stretch longer than SHORE_RUN (400 m) is graded again from its
+    water at 0.5, except 320 m round each summit within 300 m of the water (a lakeside hill keeps its face); the cut is
+    taken down from the ground and smoothed over 48 m, fading out 300-800 m from the water (the cone put in its place drew
+    planes faceted every 22.5 degrees). Then a second round of the rim's valleys (`_caldera_second`) at the middle of each
+    rim stretch still over 400 m (the lake's narrow west arm, where one mouth served both sides).
+  - *The trails' floor* (`trail_floor`) is now the highest of every bench point's spur (the nearest point's stepped
+    between a switchback's two legs: a 4-to-1 wall), falling at 0.15 across the bench, 0.3 for 16 m past it, easing to
+    1.5 (a flat bench breaking straight into 1.5 overshot 2-4 m under the scene's bicubic sampling), smoothed over a cell.
+  - *Checks:* 12b, the longest steep stretch under 500 m (the shore within 150 m of a trail and 48 m of a river's line left
+    out and reported: under the Erehwon-Theodiga trail, 150 m over Lake Erehwon's north-east shore and 90 m back, the shore
+    can be no gentler, and a lake's row reaching into its outlet counted the river's banks); its negative, the lakes in
+    100 m walls. 12c, the lake towns nestle (within 60 m over the lake, a ridge 15 m over the floor on either side 150 m up;
+    4 in 5); its negative, a plain ramp. `xanadu_open_test`'s seam check takes lines 6 and 12 m off each edge as well (a
+    valley's crease along an edge bent the ground there as much as at it; a step lives on the edge alone).
+  - *Result (bake 14):* 32 rim valleys, 22 through towns; 16 of 18 shore towns nestled; the longest steep stretch 387 m
+    (3661 m under trails and down rivers left out); check 12 at 1.55 against 2.48; the trails' bicubic p95 0.83 m;
+    `xanadu_open_test` 25/0, X1 18/0; perf on the RTX lane 12 of 12 at 135 fps or more. Shots inspected on the RTX lane.
+  - *Open:* the shore under the Erehwon-Theodiga trail on Lake Erehwon's north-east side stays steep for about 700 m:
+    the corridor routes the trail along the caldera wall 150 m over the water. Re-routing it (down to the shore, or back
+    from the wall) is a corridor bake and the owner's call. The rim near the water is low on the west and south, so the
+    valleys read most where the rim stands high (north-east, south).
+- The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
   `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
   world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.
 - The bank scallop: the cones' grade eases from 0.45 to 1.5 between 64 and 128 m (smoothstep), not at one distance.
