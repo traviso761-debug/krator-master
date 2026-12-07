@@ -41,8 +41,9 @@ if HALLS:
     paths = kvern.paths()
     paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     paths.update({'11-core-hall.js': os.path.join(ROOT, 'core', 'hall', '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(ROOT, 'core', 'hall', '20-core-hall-plan.js'),
-                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js')})
-    for ef in ('87ha-vnh-hall-draw.js', '87hr-iz-hall-record.js', '87hs-iz-halls.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js'):
+                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(ROOT, 'core', 'hall', '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(ROOT, 'core', 'hall', '70-core-hall-chapter-plan.js')})
+    for ef in ('87hc-vnc-chapter-draw.js', '87ha-vnh-hall-draw.js', '87hr-iz-hall-record.js', '87hs-iz-halls.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js'):
         paths[ef] = os.path.join(HERE, 'extra', ef)
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js')})
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))

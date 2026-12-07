@@ -34,17 +34,18 @@
   for(const k in(def.parts||{}))PARTS[k]=Object.assign({},PARTS[k]||{},def.parts[k]);
   const WEALTH={lodge:{frame:[['hallyard',1]]},hall:{frame:[['hallyard',1],['court',1]]},great:{frame:[['court',1]]}};
   const CAP=def.cap||{lodge:14000,hall:30000,great:60000},EMBLEM=def.emblem||{};
-  function programme(o){if(o.prog)return o.prog;const kind=o.kind||(o.tradition?'company':o.bourse?'bourse':'guild');
+  function programme(o){if(o.prog)return o.prog;const kind=o.kind||(o.tradition?'company':o.bourse?'bourse':o.node?'chapter':'guild');
+   if(kind==='chapter'){if(!K.chapter)throw new Error('KHALL.spec: core/hall 60 (the chapters) first');return K.chapter({node:o.node,monks:o.monks,lay:o.lay,rank:o.rank,seed:o.seed,culture:o.culture==null?(o.node?undefined:def.culture):o.culture,tower:o.tower});}
    if(kind==='bourse')return K.bourse(o.bourse);
    if(kind==='company')return K.company({tradition:o.tradition,kind:o.rank==='lodge'?'lodge':'hall',seed:o.seed,host:o.host==null?def.culture:o.host,atm:o.atm,reuse:def.reuse?o.reuse:null});
    return K.guild({trade:o.trade,rank:o.rank,masters:o.masters,seed:o.seed,culture:o.culture==null?def.culture:o.culture,patron:o.patron});}
-  const wealthOf=P=>P.kind==='bourse'?'great':P.rank==='lodge'?'lodge':P.rank==='great'?'great':'hall';
+  const wealthOf=P=>P.kind==='chapter'?(P.rank==='regional'?'great':P.rank==='chapter'?'hall':'lodge'):P.kind==='bourse'?'great':P.rank==='lodge'?'lodge':P.rank==='great'?'great':'hall';
   function frameOf(seed,wealth,_kind,o){o=o||{};const P=programme(Object.assign({},o,{seed}));
    return K.setOut(P,{shell:def.reuse&&o.reuse!==false?K.shellFor(P):null});}
-  function styleOf(seed,wealth,F){const P=F.prog,key=P.kind==='guild'?P.trade:P.kind==='company'?P.tradition:'bourse';
+  function styleOf(seed,wealth,F){const P=F.prog,key=P.kind==='guild'?P.trade:P.kind==='company'?P.tradition:P.kind==='chapter'?'order':'bourse';
    return{owner:key,kind:P.kind,emblem:EMBLEM[key]==null?0xc8a23a:EMBLEM[key],skin:'wash',lavish:r2(wealth==='great'?.9:wealth==='hall'?.6:.3)};}
   function fill(seed,wealth,F){const slots={},W=(a)=>a.map(q=>[ID(q[0]),q[1]]);
-   slots.gate=pickW(seed,'gate',W(wealth==='lodge'?[['gate.beam',3],['gate.arch',1]]:[['gate.arch',3],['gate.beam',1]]));
+   slots.gate=F.prog.kind==='chapter'?ID('gate.arch'):pickW(seed,'gate',W(wealth==='lodge'?[['gate.beam',3],['gate.arch',1]]:[['gate.arch',3],['gate.beam',1]]));
    slots.gatecrown=wealth==='lodge'?ID('crown.parapet'):pickW(seed,'gatecrown',W(wealth==='great'?[['crown.roof',1]]:[['crown.roof',1],['crown.parapet',1]]));
    slots.band=pickW(seed,'band',W(wealth==='lodge'?[['band.paint',1]]:[['band.rich',2],['band.paint',1]]));
    slots.sign=pickW(seed,'sign',W([['sign.roundel',3],['sign.board',1]]));

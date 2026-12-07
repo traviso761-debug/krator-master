@@ -103,7 +103,7 @@ abbot attends. The names are proposed.
 
 In the wall behind each throne: the Order's tile, as chosen (crimson the roundel mosaic, saffron and white pietra dura, gold
 the gilt brocade, green the leaf tile, turquoise zellige, blue the blue tile, violet haft-rangi), until the tintable temple
-tile and the Damsel's mural arrive (`core/materials/PROMPTS-NEEDED.md` section 95).
+tile and the Damsel's mural arrive (`core/materials/PROMPTS-NEEDED.md` section 96).
 
 ## 5. Furnishing: what the grand tier adds to the halls
 
@@ -298,3 +298,8 @@ Not built, and the owner's to say:
    side rooms are.
 3. The Order's sigil (a wheel of eight spokes round an hourglass) over the gate is not drawn.
 
+## 12. The Orders' cult images (2026-12-07)
+
+Each grand chapel seats its Order's statue (`settlements/xanadu/statues/STATUES.md`) on the throne, behind what the Order
+venerates (`kits/xanadu/PLAN-MODULAR-TEMPLES.md` section 10c), on the temples page and in Godot (`godot/data/qiblai/chapels/kits/`,
+the hall's GLB: the statue painted stone with its gilt). The Grand Library and the Gjar chapterhouse seat the History Monks'.

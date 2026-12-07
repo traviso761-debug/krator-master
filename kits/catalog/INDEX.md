@@ -23,7 +23,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-master-furniture-ashnomad.js` | 120 **big** | Seating (390); Tables and vessels (514); Storage (658); Light (840); Textiles and screens (934); Fire (1009); Riders and herders (1090); Work: the chitin-cutters (1226); Tanning: the hide and chitin worker (job tanning (1325); Smithy (1419) |
 | `krator-master-furniture-beast-rider.js` | 102 **big** | Harvested from kits/catalog/krator-master-buildi (152) |
 | `krator-master-furniture-coyote.js` | 50 **big** |  |
-| `krator-master-furniture-dalab.js` | 48 **big** |  |
+| `krator-master-furniture-dalab.js` | 58 **big** |  |
 | `krator-master-furniture-dasri.js` | 100 **big** |  |
 | `krator-master-furniture-dzagh-vardzi.js` | 23 |  |
 | `krator-master-furniture-eastabyss.js` | 57 **big** | Harvested from settlements/locus/src/65-abyss-*. (112); Harvested from settlements/locus/src/64-locus-dw (767); The builders' yard (2026-10): building stock for (811) |
@@ -52,6 +52,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-master-furniture-lizardmen.js` | 30 | 8 NEW DESIGN.MD §4–6 MASTERWORK PIECES (183) |
 | `krator-master-furniture-mantis-bowl.js` | 46 **big** |  |
 | `krator-master-furniture-nomad.js` | 113 **big** | Seating (268); Tables and vessels (401); Storage (590); Light (800); Textiles (873); Fire (982); Riders' gear (1073); Work (1268); Tanning: the hidemaker's tent (job tanning) (1361); The smithy (1452) |
+| `krator-master-furniture-oidong.js` | 91 **big** | the operations wing (208); the affairs of the house (417); the economy of the house (674); the trade goods (905); the centrepieces (972); the trailside (outdoor) (1098) |
 | `krator-master-furniture-painted.js` | 36 **big** | 15 PROMOTED PLATEAU PIECES (upgraded from 39-pm- (136); 6 NEW PLATEAU COURT & CRAFT PIECES (461) |
 | `krator-master-furniture-pirates.js` | 22 |  |
 | `krator-master-furniture-post-apoc.js` | 9 | Harvested from kits/post-apoc (3 pieces) (75) |
@@ -67,11 +68,13 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-master-furniture-sw-arcology.js` | 19 |  |
 | `krator-master-furniture-tabisti.js` | 35 **big** |  |
 | `krator-master-furniture-talia.js` | 24 |  |
-| `krator-master-furniture-talovolci.js` | 33 **big** |  |
+| `krator-master-furniture-talovolci.js` | 44 **big** |  |
 | `krator-master-furniture-timpar-kuran.js` | 51 **big** | Harvested from settlements/highlands (tribal bra (79) |
 | `krator-master-furniture-tungang.js` | 114 **big** |  |
 | `krator-master-furniture-voth.js` | 68 **big** |  |
-| `krator-master-furniture-xanadu.js` | 337 **big** |  |
+| `krator-master-furniture-vrivolci.js` | 26 |  |
+| `krator-master-furniture-warcamp.js` | 68 **big** |  |
+| `krator-master-furniture-xanadu.js` | 354 **big** |  |
 | `krator-master-furniture-yuni-common.js` | 1 |  |
 | `krator-master-furniture-yuni.js` | 63 **big** | YUNI COURT (8) (150); YUNI COMMON (7) (572); SAHELIAN (4) (847); YUNI POOR (5) (979) |
 | `krator-master-furniture-yusar-wheel.js` | 26 | YUSAR / WHEEL CATALOG PIECES (14) (108) |
@@ -84,7 +87,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 4 |  |
-| `90-sheet.js` | 13 | Catalog contact sheet (1) |
+| `90-sheet.js` | 16 | Catalog contact sheet (1) |
 | `92-hover.js` | 3 | Hover inspector (1) |
 | `93-polygon.js` | 5 | Polygon tool (1) |
 | `99-tail.html` | <1 |  |

@@ -24,6 +24,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/88yt-tal-matlib.js` | 0.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/kit/89z-rows.js` | 5.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/kit/91z-views.js` | 1.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/keepwell/87kw-kw-plan.js` | 14.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KEEPWELL: the 800 by role, the house as six parts set out by core/hall, the precinct, the house's rules; no three.js, no DOM |
+| `targets/keepwell/87kx-kw-draw.js` | 10.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Keepwell drawn: the Talei dress for vnhDraw/vncDraw, the Oidong Command and tower, the precinct wall; the defs tal_kw_* |
+| `targets/keepwell/89z-rows.js` | 1.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Keepwell's page: the house whole, then its ground and upper storeys opened |
+| `targets/keepwell/91z-views.js` | 1.1 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: Keepwell's views |
+| `tests/test-keepwell.js` | 2.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node test: the 800, the parts, the switchboard, three negatives |
 
 ## Notes
 

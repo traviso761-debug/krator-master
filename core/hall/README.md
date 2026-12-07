@@ -105,4 +105,6 @@ A kit that cannot reuse (`reuse: false`) sets the same programme out new-built, 
 | `KHALL.lodging(P, bands)`, `seatsOf(code)` | a band lodges at a hall of its tradition, a bed a soldier, whole or not at all | `core/camp`'s bands (`{id, tribe, people, warriors}`) |
 | `KHALL.board(P)`, `post`, `take`, `noticeFromWarrant(w)` | a hall's board as a record: notices of the kinds the hall carries, up to its capacity; a bounty warrant of the simulation as a notice | `core/simulation` (`SIM.bountyPost`'s warrants; `SIM.contract` is not written yet) |
 
+The Order of Historians' chapterhouses are designed as a `chapter` kind of this module (`PLAN-CHAPTERHOUSES.md`, not built).
+
 What H4 itself still has to do is in the plan (`core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, section 10).

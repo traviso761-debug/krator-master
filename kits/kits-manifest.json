@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 88,
-  "totalPieces": 3427,
+  "totalPieces": 3428,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2670,7 +2670,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 102,
+      "pieceCount": 103,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2679,6 +2679,7 @@
         "et_sample_block",
         "et_sample_heads",
         "et_sample_figures",
+        "et_sample_statue_poses",
         "et_sample_masks",
         "et_canal_house",
         "et_reed_house",
@@ -2835,6 +2836,17 @@
         "et_sample_figures": {
           "name": "Statuary: figures in the four poses",
           "w": 18.0,
+          "d": 3.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [],
+          "cls": "feature"
+        },
+        "et_sample_statue_poses": {
+          "name": "Statuary: the cast statues, nine poses",
+          "w": 22.0,
           "d": 3.0,
           "h": 4.4,
           "variants": 2,

@@ -27,3 +27,4 @@ Each target adds its own fragments to `src/` and builds one output.
 | Target | Fragments | KB |
 |---|---|---|
 | `sheet` | `88y-dlsheet-matlib.js`, `89z-rows.js`, `91t-dlsheet-tags.js` | 7 |
+| `halls` | `89z-rows.js` (with `extra/87hr-dil-hall-record.js`, `extra/87hs-dil-halls.js`, core/hall and the Vernacular's 87ha, 87hc, 91v, 94h) | 1 |

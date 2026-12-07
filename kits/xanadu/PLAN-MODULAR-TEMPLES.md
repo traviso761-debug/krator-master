@@ -379,7 +379,7 @@ is the owner's call.
 door opening onto the nave), the side rooms furnished by `kits/interiors` (the three room kinds), `auditTemple`.
 
 **Owed for the halls.** Seven textures, each with its prompt and the gloss it should be wired with:
-`core/materials/PROMPTS-NEEDED.md` section 95 (a tintable temple tile for all eight Orders, the wave mosaic, the column
+`core/materials/PROMPTS-NEEDED.md` section 96 (a tintable temple tile for all eight Orders, the wave mosaic, the column
 diaper, a carpet of row niches, the Damsel's mural, stained glass, a painted coffer). And the seven things venerated that
 the catalog lacks, which the halls draw as plain stand-ins. They are models, not textures; prompts for a text-to-3D
 generator (Meshy), one piece each, all on a plain ground, no base plate, real-world scale noted:
@@ -424,3 +424,17 @@ Built for `kits/qiblai/PLAN-GRAND-CHAPELS.md`, and the generator's for any seed:
 
 Settled 2026-12-07: no domes in Qiblai, domes elsewhere; "i like your choices so far" for the things venerated, the
 predispositions, the rooms and the tiles. Next: the eight grand chapels of Qiblai, `kits/qiblai/PLAN-GRAND-CHAPELS.md`.
+
+## 10c. The Orders' cult images (2026-12-07)
+
+The owner: "incorporate some statue work that's on main too". The Prismatic Orders' statues (`settlements/xanadu/statues/STATUES.md`:
+one cult image for each Order, on the Eternian statue pipeline) are the images the great sanctums were owed. `XTEMPLE.imageOf(T)`:
+a great sanctum of an Order whose focus is what it venerates seats its Order's statue (`88v` `image`). The throne takes 1 m of the
+2.4 m kora behind it (`IMAGE_D`; the kora is 1.4 m there), so its top step is 3.2 m deep and nothing before the throne moves; the
+image (hall item kind `image`: `{id, s, w, d, h, plinth}`) stands at the back of the top step on a pedestal (1.1 m seated, 0.6 m
+standing), at the shrines' scale (1.7 standing, 2.0 seated) where the step and the ceiling allow (1.5 to 1.7 in the ten great
+sanctums), and what is venerated stands before it on the step's front metre, kept to 1.6 m so it does not hide the image. The
+lights still fall on what is venerated (`88wd`). Towns' temples and chapels have no image.
+
+Not done: the statues are not registered piece by piece in core/tags (the image is one volume); the stand-ins before them are still
+the owed pieces of section 6.

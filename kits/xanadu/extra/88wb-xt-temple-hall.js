@@ -5,6 +5,8 @@
    the catalog pieces. The sanctum is layered on the axis (the sanctum's back wall is its -z end, the nave lies +z of it):
      throne   the stepped dais against the back wall (kind 'dais', a step each)
      focus    what stands on it: a catalog piece, or the Order's venerated thing (kind 'venerate': a piece the catalog owes)
+              and in a great sanctum of an Order its cult image (kind 'image': {id, s, w, d, h, plinth}, a statue of
+              kits/xanadu/extra/77a, behind the venerated thing on a top step 1 m deeper: XTEMPLE.imageOf, IMAGE_D)
      back     the wall behind it (kind 'back': the part), the Wheel over it (kind 'wheel')
      offer    the honey altar and the milk altar before the dais (beside it in a narrow room), the seven bowls, lamp racks, censers
      flank    banners, lamp trees, or the hour drum and the gong
@@ -34,12 +36,20 @@
   const door={w:T.wealth==='temple'?2.2:1.6,h:R(Math.min(3,N.h-.6)),z:R(N.z1+N.t/2)};
   /* ---- the sanctum: the dais against the back wall, each step 0.4 m, narrower and shallower than the one below */
   const great=T.wealth==='great',show=S.show||null;
-  const n=P[S['sh.throne']].tiers,W0=R(Math.min(sw*.6,5.2)),D0=X.daisD(sd),zb=R(A.z0+X.daisBack(T.wealth)),zf=R(zb+D0);
+  const I=X.imageOf(T),n=P[S['sh.throne']].tiers,W0=R(Math.min(sw*.6,5.2)),D0=R(X.daisD(sd)+(I?X.IMAGE_D:0)),zb=R(A.z0+X.daisBack(T.wealth,!!I)),zf=R(zb+D0);
   for(let i=0;i<n;i++)put('throne','dais','sanctum',{x:0,y:R(i*.4),z:R(zb+(D0-i*.25)/2),w:R(W0-i*.5),d:R(D0-i*.25),h:.4,step:i});
-  const ty=R(n*.4),fz=R(zb+(D0-(n-1)*.25)/2),room=R(A.h-ty-.3),foc=S['sh.focus'];
+  const ty=R(n*.4),topD=R(D0-(n-1)*.25),topW=R(W0-(n-1)*.5),room=R(A.h-ty-.3),foc=S['sh.focus'];
+  /* the Order's image (kind 'image', a statue of kits/xanadu/extra/77a) seated at the back of the top step, the venerated thing
+     before it on its front IMAGE_D + 0.1 m: as large as the shrines' (1.7 times life standing, 2.0 seated) where it fits the
+     step and clears the ceiling */
+  let fz=R(zb+topD/2);
+  /* the image on a pedestal (1.1 m seated, 0.6 m standing) so it rises over what stands before it, which is kept to 1.6 m */
+  if(I){const back=R(topD-X.IMAGE_D-.1),ped=I.seated?1.1:.6,sc=R(Math.min(I.seated?2:1.7,(back-.2)/I.d,(topW-.3)/I.w,(room-ped-.2)/I.h));
+   put('focus','image','sanctum',{id:I.id,name:I.name,x:0,y:ty,z:R(zb+.1+I.d*sc/2),s:sc,w:R(I.w*sc),d:R(I.d*sc),h:R(I.h*sc),plinth:ped,seated:I.seated});
+   fz=R(zb+topD-(X.IMAGE_D+.1)/2);}
   const V=X.venerated(T);
   if(foc==='veneration'&&V&&!V.piece)put('focus','venerate','sanctum',{id:V.id,name:V.name,x:0,y:ty,z:fz,
-   w:R(Math.min(W0-(n-1)*.5-.4,2.2)),h:R(Math.min(room,2.6)),owed:true});
+   w:R(Math.min(topW-.4,2.2)),h:R(Math.min(room,I?1.6:2.6)),owed:true});
   else piece('focus','sanctum',foc==='veneration'&&V?V.piece:P[foc==='veneration'?'damsel':foc].piece,0,fz,0,ty);
   /* the wall behind the throne, and the Wheel over it, whole, under the ceiling (not where the Wheel itself is on the throne) */
   const wr=foc==='wheel'?0:R(Math.max(.35,Math.min(.7,sw*.075))),bw=R(Math.min(sw-.6,W0+1.2)),bh=R(Math.min(A.h-.4-(wr?2*wr+.25:0),Math.max(3,ty+Math.min(room,3.2)+.4)));

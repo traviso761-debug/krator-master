@@ -26,8 +26,20 @@ function faults(t, H) {
   const bad = [], S = H.sanctum, Nv = H.nave, room = r => r === 'nave' ? Nv : S, zf = Math.max(...H.items.filter(i => i.kind === 'dais').map(i => i.z + i.d / 2));
   const seats = H.items.filter(i => i.kind === 'seat' || i.seat);
   if (seats.length !== X.seats(t) || H.seats !== seats.length) bad.push('seats drawn ' + seats.length + ', counted ' + X.seats(t));
-  const foc = H.items.filter(i => i.layer === 'focus'), dais = H.items.filter(i => i.kind === 'dais');
+  const foc = H.items.filter(i => i.layer === 'focus' && i.kind !== 'image'), dais = H.items.filter(i => i.kind === 'dais');
   if (foc.length !== 1) bad.push('on the throne: ' + foc.length);
+  /* the Order's image: in a great sanctum of an Order (XTEMPLE.imageOf), on the top step behind what is venerated, under the
+     ceiling, the kora behind the throne at least 1.4 m */
+  const img = H.items.filter(i => i.kind === 'image'), I = X.imageOf(t), top = dais[dais.length - 1];
+  if (img.length !== (I ? 1 : 0)) bad.push('images ' + img.length + ', ' + (I ? 'one' : 'none') + ' owed');
+  for (const m of img) {
+    if (!top || Math.abs(m.y - (top.y + top.h)) > .01 || m.z - m.d / 2 < top.z - top.d / 2 - .01 || Math.abs(m.x) + m.w / 2 > top.w / 2 + .01) bad.push('the image off its step');
+    if (foc[0] && foc[0].z <= m.z + m.d / 2 - .01) bad.push('the image not behind ' + (foc[0].id || foc[0].key));
+    if (m.y + m.plinth + m.h > S.h - .1) bad.push('the image through the ceiling');
+    if (foc[0] && foc[0].kind === 'venerate' && foc[0].h > m.plinth + m.h * .5) bad.push('what is venerated hides the image');
+    if (top && top.z - top.d / 2 - S.z0 < 1.4 - .01) bad.push('the kora behind the throne under 1.4 m');
+    if (!(m.s > .8)) bad.push('the image at ' + m.s + ' of life');
+  }
   if (dais.length !== X.PARTS[t.slots['sh.throne']].tiers) bad.push('dais steps ' + dais.length);
   for (const i of H.items) {
     if (i.x == null) continue;
@@ -96,7 +108,7 @@ for (const O of XO.list) {
   const L = X.hall(X.grand('saffron')), ids = new Set(L.shelves.map(s => s.id)), books = new Set(L.shelves.map(s => s.book));
   T.ok('the Library of the Open Record: every shelf has its id, its reading stand and its own book of lore (' + L.shelves.length + ' shelves)',
     L.shelves.length >= 20 && ids.size === L.shelves.length && books.size === Math.min(L.shelves.length, XL.books.length) && L.shelves.every(s => s.book && s.title && s.read) &&
-    L.items.filter(i => i.kind === 'readstand').length === L.shelves.length && L.items.find(i => i.layer === 'focus').id === 'openrecord' && L.shelves[0].ref === '6.15',
+    L.items.filter(i => i.kind === 'readstand').length === L.shelves.length && L.items.find(i => i.layer === 'focus' && i.kind !== 'image').id === 'openrecord' && L.shelves[0].ref === '6.15',
     L.shelves.length + ' shelves, ' + books.size + ' books');
   T.ok('in a town the History Monks still keep the Record sealed', X.hall(X.temple({ tier: 'temple', order: 'saffron', seed: seedOf(3) })).items.find(i => i.layer === 'focus').id === 'record');
 }
@@ -126,7 +138,21 @@ T.neg('a piece outside its room is caught', sound, withItem({ layer: 'flank', ki
     && HL.show.count === HL.shelves.reduce((n, q) => n + q.count, 0), HL.shelves.length + ' shelves, ' + HL.show.count + ' boxes');
   const horns = HG.items.filter(i => i.kind === 'horn'), desks = HG.items.filter(i => i.kind === 'readstand');
   T.ok('the Gjar chapterhouse: eight horns in the east wall, a watch desk before each, the Record sealed on the throne', horns.length === 8 && desks.length === 8 && HG.show.count === 8
-    && horns.every(h => h.face === 1 && desks.some(d => Math.abs(d.z - h.z) < .01 && d.x < h.x)) && HG.items.find(i => i.layer === 'focus').id === 'record');
+    && horns.every(h => h.face === 1 && desks.some(d => Math.abs(d.z - h.z) < .01 && d.x < h.x)) && HG.items.find(i => i.layer === 'focus' && i.kind !== 'image').id === 'record');
   T.ok('neither house carries the Prismarch\'s seat, which is Qiblai\'s', !HL.items.concat(HG.items).some(i => i.key === 'qiblai_court_prismarch_seat'));
 }
+/* the Orders' images: each Order names a statue of kits/xanadu/extra/77a, and its size there is the mesh's */
+{ global.atob = global.atob || (b => Buffer.from(b, 'base64').toString('binary'));
+  require(path.join(__dirname, '..', 'extra', '77a-xa-statue-cast.js'));
+  const bad = [], ids = new Set();
+  for (const k of XO.keys) { const I = XO.get(k).image; if (!I) { bad.push(k + ': no image'); continue; } ids.add(I.id);
+    const n = XA_STATUES.findIndex(q => q.id === I.id); if (n < 0) { bad.push(k + ': no statue ' + I.id); continue; }
+    const P = xaStatueGeo(n).pos, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+    for (let i = 0; i < P.length; i += 3) for (let a = 0; a < 3; a++) { b[a] = Math.min(b[a], P[i + a]); b[a + 3] = Math.max(b[a + 3], P[i + a]); }
+    const m = { w: b[3] - b[0], d: b[5] - b[2], h: b[4] };
+    for (const q of ['w', 'd', 'h']) if (Math.abs(m[q] - I[q]) > .011) bad.push(k + ': ' + q + ' ' + I[q] + ', the mesh ' + m[q].toFixed(3));
+    if (I.seated !== XA_STATUES[n].seated) bad.push(k + ': seated ' + I.seated); }
+  T.ok('every Order names its statue, and the size it gives is the mesh\'s (77a)', bad.length === 0 && ids.size === XO.keys.length, bad.join(' | '));
+  const G = X.grands(), ok = G.every(t => { const m = X.hall(t).items.find(i => i.kind === 'image'); return m && m.id === XO.get(t.style.order).image.id && m.s >= 1.5; });
+  T.ok('each grand chapel seats its Order\'s image, at one and a half times life or more', ok, G.map(t => { const m = X.hall(t).items.find(i => i.kind === 'image'); return t.style.order + ' ' + (m ? m.s + ' x, ' + m.h + ' m' : 'none'); }).join(', ')); }
 T.done();

@@ -9,7 +9,7 @@ VERN.interiors=false;
 const IZH_ROW=(trade,label)=>({family:label,keys:[{key:'vern_hall_lodge',o:{kind:'guild',trade,rank:'lodge',v:1},label:label+' lodge'},
  {key:'vern_hall_town',o:{kind:'guild',trade,rank:'hall',v:1},label:label+' hall'},{key:'vern_hall_great',o:{kind:'guild',trade,rank:'great',v:1},label:label+' great hall'},
  {key:'vern_hall_town',o:{kind:'guild',trade,rank:'hall',v:1,cut:'ground'},label:label+' hall ground cut'},{key:'vern_hall_town',o:{kind:'guild',trade,rank:'hall',v:1,cut:'upper'},label:label+' hall upper cut'}]});
-const SHEET={title:'Iziz Vernacular — Guild and Mercenary Halls',build:'iziz-vernacular-halls',ground:'dirt',groundRepeat:150,haze:.00045,gap:6,
+const SHEET={title:'Iziz Vernacular — Guild and Mercenary Halls, and the Order\'s Chapterhouse',build:'iziz-vernacular-halls',ground:'dirt',groundRepeat:150,haze:.00045,gap:6,
  owns:k=>/^vern_hall_/.test(k),
  panes:['vWinClear','vWinLit'],
  budget:{showcase:{tris:3000000,calls:500}},
@@ -21,5 +21,7 @@ const SHEET={title:'Iziz Vernacular — Guild and Mercenary Halls',build:'iziz-v
   {family:'The Watch',keys:[{key:'vern_hall_watch',o:{kind:'bourse'},label:'Watch bourse'},{key:'vern_hall_watch',o:{kind:'bourse',cut:'ground'},label:'Watch bourse ground cut'},
    {key:'vern_hall_watch',o:{kind:'bourse',cut:'upper'},label:'Watch bourse upper cut'},{key:'vern_hall_watch',o:{kind:'company',v:1},label:'Watch company hall'},
    {key:'vern_hall_watch',o:{kind:'company',v:1,cut:'ground'},label:'Watch company hall ground cut'},{key:'vern_hall_watch',o:{kind:'company',v:1,cut:'upper'},label:'Watch company hall upper cut'}]},
+  {family:'The Order of Historians',keys:[{key:'vern_hall_chapter',o:{v:0},label:'Order chapterhouse'},{key:'vern_hall_chapter',o:{v:0,cut:'ground'},label:'Order chapterhouse ground cut'},
+   {key:'vern_hall_chapter',o:{v:0,cut:'upper'},label:'Order chapterhouse upper cut'}]},
   {family:'The Reliquary',keys:[{key:'vern_hall_reliquary',o:{v:1},label:'Reliquary'},{key:'vern_hall_reliquary',o:{v:1,cut:'ground'},label:'Reliquary ground cut'},
    {key:'vern_hall_reliquary',o:{v:1,cut:'upper'},label:'Reliquary first floor cut'},{key:'vern_hall_reliquary',o:{v:1,cut:'top'},label:'Reliquary second floor cut'}]}]};

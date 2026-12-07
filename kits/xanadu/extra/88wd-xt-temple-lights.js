@@ -50,7 +50,7 @@
    const L=Object.assign({id:T.id+'/light/'+kind+'.'+(k-1),kind,src,room:rm,x:R(x),y:R(y),z:R(z),colour:s.colour,power:1,range:6,flicker:s.flicker,when:'always',shadow:false,from:kind,n:1},o);
    L.power=R(L.power);L.range=R(L.range);hall.push(L);return L;};
   const dim=H.show&&H.show.part==='cotshall';   /* the Hall of Dreaming: the sleepers' lamps are low and blue */
-  const ven=H.items.find(i=>i.layer==='focus')||{x:0,y:2,z:(A.z0+A.z1)/2};
+  const ven=H.items.find(i=>i.layer==='focus'&&i.kind!=='image')||{x:0,y:2,z:(A.z0+A.z1)/2};
   for(const i of H.items){const rm=room(i.room),y=i.y==null?0:i.y;
    if(i.kind==='piece'&&PIECE[i.key]){const P=PIECE[i.key],el=wired&&P.wire,out=P.out||0;
     put(P.kind,el?'electric':P.src,i.room,i.x+Math.sin(i.ry)*out,P.hang!=null?rm.h-P.hang:y+P.dy,i.z+Math.cos(i.ry)*out,
@@ -122,7 +122,7 @@
   for(const i of H.items)if(i.kind==='seat'||(i.kind==='piece'&&i.seat)){let lit=false;for(const l of lamps)if(Math.hypot(l.x-i.x,l.z-i.z,l.y-.6)<=l.range){lit=true;break;}if(!lit)dark++;}
   if(dark)f.push('the nave: '+dark+' seats beyond the reach of any lamp');
   /* the throne has light on it */
-  const ven=H.items.find(i=>i.layer==='focus');
+  const ven=H.items.find(i=>i.layer==='focus'&&i.kind!=='image');
   if(ven&&!lamps.some(l=>l.room==='sanctum'&&Math.hypot(l.x-ven.x,l.z-ven.z)<=l.range*.8))f.push('the throne: no lamp within reach of what is venerated');
   /* the wall of lamps shows its count */
   const tiers=H.items.filter(i=>i.kind==='lamptier');
