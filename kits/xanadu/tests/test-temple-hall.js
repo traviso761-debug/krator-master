@@ -109,4 +109,24 @@ T.neg('a piece set down in the nave\'s aisle is caught', sound, withItem({ layer
 T.neg('a seat that was counted and not drawn is caught', sound, fewer(), [t1, H1]);
 T.neg('an empty throne is caught', sound, noFocus(), [t1, H1]);
 T.neg('a piece outside its room is caught', sound, withItem({ layer: 'flank', kind: 'piece', room: 'sanctum', key: 'xanadu_court_lamp_tree', x: H1.sanctum.x1 + 2, y: 0, z: H1.sanctum.z0 + 1, ry: 0 }), [t1, H1]);
+/* ---- the Order's houses (extra/88we): the Grand Library's gallery, the Gjar chapterhouse's eight horns */
+{
+  require(path.join(__dirname, '..', 'extra', '88we-xt-order-houses.js'));
+  const lib = X.orderHouse('library'), HL = X.hall(lib), gj = X.orderHouse('gjar'), HG = X.hall(gj);
+  const walks = HL.items.filter(i => i.kind === 'stackwalk'), stairs = HL.items.filter(i => i.kind === 'stackstair'), up = HL.shelves.filter(q => q.level), low = HL.shelves.filter(q => !q.level);
+  T.ok('the Grand Library: a walk down each wall of the nave and a flight up to each, joined at the door gallery', walks.length === 2 && stairs.length === 2
+    && walks.every(w => stairs.some(q => q.face === w.face && Math.abs(q.z1 - w.z0) < .01 && Math.abs(q.y1 - w.y) < .01))
+    && walks.every(w => { const g = HL.items.find(i => i.kind === 'gallery'); return g && Math.abs(g.y - w.y) < .01 && Math.abs(w.z1 - (g.z - g.d / 2)) < .05; }), JSON.stringify(walks));
+  T.ok('the gallery has headroom under it and over it, and its flight is a stair not a ladder', walks.every(w => w.y - .26 >= 2.2 && HL.nave.h - w.y >= 2.2 && w.w >= 1.1)
+    && stairs.every(q => { const pitch = Math.atan(q.y1 / (q.z1 - q.z0)) * 180 / Math.PI; return pitch > 25 && pitch < 40 && q.w >= 1; }), JSON.stringify(stairs));
+  T.ok('every upper shelf is read standing on the walk, and no lower shelf stands behind a flight', up.length >= 8
+    && up.every(q => walks.some(w => w.face === q.face && q.read.z >= w.z0 && q.read.z <= w.z1 && Math.abs(q.read.y - w.y) < .01 && Math.abs(q.read.x) > HL.nave.x1 - w.w))
+    && low.filter(q => q.room === 'nave').every(q => stairs.every(st => q.face !== st.face || q.z0 >= st.z1)), up.length + ' upper shelves');
+  T.ok('every shelf of the library has an id and a book of its own place, on both levels', new Set(HL.shelves.map(q => q.id)).size === HL.shelves.length && HL.shelves.every(q => q.book && q.title && q.ref)
+    && HL.show.count === HL.shelves.reduce((n, q) => n + q.count, 0), HL.shelves.length + ' shelves, ' + HL.show.count + ' boxes');
+  const horns = HG.items.filter(i => i.kind === 'horn'), desks = HG.items.filter(i => i.kind === 'readstand');
+  T.ok('the Gjar chapterhouse: eight horns in the east wall, a watch desk before each, the Record sealed on the throne', horns.length === 8 && desks.length === 8 && HG.show.count === 8
+    && horns.every(h => h.face === 1 && desks.some(d => Math.abs(d.z - h.z) < .01 && d.x < h.x)) && HG.items.find(i => i.layer === 'focus').id === 'record');
+  T.ok('neither house carries the Prismarch\'s seat, which is Qiblai\'s', !HL.items.concat(HG.items).some(i => i.key === 'qiblai_court_prismarch_seat'));
+}
 T.done();

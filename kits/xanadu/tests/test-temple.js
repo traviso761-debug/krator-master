@@ -71,6 +71,31 @@ for (const order of XO.keys) {
       !X.PARTS[t.slots.crown].dome && H.crownTip <= 34 && t.id === 'qb_grand_' + O.key && JSON.stringify(t) === JSON.stringify(X.grand(O.key)), X.validate(t).slice(0, 2).join('; ') + ' tip ' + H.crownTip);
   }
 }
+/* ---- the Order's own grammar (site 'order') and its two houses (extra/88we): the Grand Library of Longsong, the Singing Gjar's chapterhouse */
+{
+  const XH = require(path.join(__dirname, '..', 'extra', '88we-xt-order-houses.js')), NOT = ['chhatri', 'onion', 'tiledome', 'pishtaq', 'minaret', 'fchhatri', 'chhatris', 'bastion', 'beacon', 'keyhole'];
+  for (const tier of ['chapel', 'temple', 'great']) {
+    const bad = [];
+    for (let i = 0; i < NO; i++) {
+      const t = X.temple({ seed: seedOf(i), tier, order: 'saffron', site: 'order' }), v = X.validate(t);
+      if (v.length && bad.length < 5) bad.push(i + ': ' + v[0]);
+      for (const k of ['crown', 'crown.nave', 'front', 'flank.L', 'flank.R']) if (NOT.indexOf(t.slots[k]) >= 0 && bad.length < 5) bad.push(i + ': ' + k + ' ' + t.slots[k]);
+      if ((t.style.family !== 'tibetan' || t.style.skin !== 'wash') && bad.length < 5) bad.push(i + ': ' + t.style.family + ' ' + t.style.skin);
+    }
+    T.ok(tier + ' / the Order\'s own houses: every one keeps every rule and the Order\'s grammar (' + NO + ' seeds)', bad.length === 0, bad.join(' | '));
+  }
+  const lib = X.orderHouse('library'), gj = X.orderHouse('gjar');
+  for (const t of [lib, gj]) for (const k in t.slots) used[t.slots[k]] = (used[t.slots[k]] || 0) + 1;
+  T.ok('the Grand Library of Longsong keeps every rule: a tower of five under a blue cone, the parabolic gate, drum halls, a galleried library', X.validate(lib).length === 0 && lib.id === 'ls_grand_library' && lib.style.site === 'order'
+    && lib.frame.kind === 'tower' && lib.slots.crown === 'conical' && lib.slots.front === 'pargate' && lib.slots['flank.L'] === 'drum' && lib.slots.show === 'library' && lib.style.stacks === 2 && lib.style.lit === true
+    && X.venerated(lib).id === 'openrecord' && JSON.stringify(lib) === JSON.stringify(X.orderHouse('library')), X.validate(lib).slice(0, 2).join('; '));
+  T.ok('the Singing Gjar\'s chapterhouse keeps every rule: a court house, a lookout lantern, the eight horns, the Record sealed', X.validate(gj).length === 0 && gj.id === 'gj_chapterhouse' && gj.style.site === 'order'
+    && gj.frame.kind === 'court' && gj.slots.crown === 'lantern' && gj.slots.show === 'horns' && X.venerated(gj).id === 'record' && !!gj.frame.court, X.validate(gj).slice(0, 2).join('; '));
+  T.ok('every room a house names stands on a mass of its record', ['library', 'gjar'].every(k => X.orderRooms(X.orderHouse(k), k).every(r => r.stands)));
+  const fresh = () => X.orderHouse('library');
+  T.neg('a beacon on a house of the Order is caught', t => X.validate(t).length === 0, (() => { const t = fresh(); t.slots.crown = 'beacon'; return t; })(), fresh());
+  T.neg('the horns in another Order\'s hall are caught', t => X.validate(t).length === 0, (() => { const t = X.grand('crimson'); t.slots.show = 'horns'; return t; })(), X.grand('crimson'));
+}
 const never = Object.keys(X.PARTS).filter(p => !used[p]);
 T.ok('every part in the catalogue is used by some temple', never.length === 0, 'never used: ' + never.join(', '));
 

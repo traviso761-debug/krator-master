@@ -1665,7 +1665,7 @@ KITS = [
     # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
     {'id': 'xanadu-temples', 'name': 'Xanadu Temples & the Grand Chapels of Qiblai', 'culture': 'xanadu', 'lineage': 'xanadu',
-     'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_temple_(chapel|town|grand|hall|grand_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
+     'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_(temple_(chapel|town|grand|hall|grand_hall)|order_house|order_house_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
     {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',

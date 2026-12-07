@@ -92,7 +92,7 @@
   const spots=X.seatSpots(T).slice(0,X.seats(T));
   for(const s of spots){if(S['nv.seats']==='cots')put('seats','piece','nave',{key:'xanadu_common_dream_cot',x:s.x,y:0,z:s.z,ry:0,seat:true});else put('seats','seat','nave',{part:S['nv.seats'],x:s.x,z:s.z});}
   /* a grand chapel's showpiece (88w slot 'show'), what it holds counted; where it takes the nave's walls, their own dress gives way */
-  let count=null;const z0n=N.z0+.8,z1n=N.z1-1.6,wallShow=show==='lampwall'||show==='bowwall'||show==='lightwall'||show==='basins'||show==='library';
+  let count=null;const z0n=N.z0+.8,z1n=N.z1-1.6,wallShow=show==='lampwall'||show==='bowwall'||show==='lightwall'||show==='basins'||show==='library'||show==='horns';
   if(show==='lampwall'||show==='bowwall'){const total=T.style.showN,tiers=show==='lampwall'?4:3;count=0;
    for(const s of[-1,1]){const c=s<0?Math.ceil(total/2):Math.floor(total/2);count+=c;put('show',show==='lampwall'?'lamptier':'bowrack','nave',{face:s,z0:R(z0n),z1:R(z1n),tiers,per:Math.ceil(c/tiers),count:c});}}
   else if(show==='lightwall'){const cols=Math.max(3,Math.floor((z1n-z0n)/1.5)),rows=Math.max(2,Math.floor((N.h-2.2)/1.5));count=rows*cols;
@@ -102,18 +102,31 @@
   else if(show==='library'){   /* shelves of scripture boxes down both walls of the sanctum and of the nave, floor to ceiling, every box counted.
       A shelf is a bay of them about 2.2 m long with a reading stand before it, and carries one book of lore (88wab, XLORE): the
       owner, 2026-12-07, "players will be able to read a book of lore at each shelf". Shelf ids are stable: <hall>/shelf/<room>.<E|W>.<n> */
-   count=0;for(const rm of[['sanctum',A,A.z0+.6,A.z1-.6],['nave',N,z0n,z1n]]){const bays=Math.max(1,Math.round((rm[3]-rm[2])/2.2)),bl=(rm[3]-rm[2])/bays;
-    const cols=Math.max(2,Math.floor((bl-.12)/.55)),rows=Math.max(3,Math.floor((rm[1].h-1.4)/.42));
+   /* style.stacks 2 (the great tier): a gallery round the nave at the door gallery's height, a walk 1.3 m wide on brackets down each
+      wall ('stackwalk') reached by a flight at the sanctum's end ('stackstair'), a second level of shelves along it. An upper shelf
+      is read standing at it (read.y its floor); it has a lamp of its own (88wd) and no stand */
+   const gal=great&&T.style.stacks>=2,gyl=gal?R(Math.max(3.4,N.h*.5)):0,run=gal?R(gyl/Math.tan(.61)):0;
+   count=0;for(const rm of[['sanctum',A,A.z0+.6,A.z1-.6],['nave',N,z0n+(gal?run+.3:0),z1n]]){const bays=Math.max(1,Math.round((rm[3]-rm[2])/2.2)),bl=(rm[3]-rm[2])/bays;
+    const cols=Math.max(2,Math.floor((bl-.12)/.55)),rows=gal&&rm[0]==='nave'?Math.max(3,Math.floor((gyl-1.2)/.42)):Math.max(3,Math.floor((rm[1].h-1.4)/.42));
+    if(gal&&rm[0]==='nave'){const w0=z0n+run,w1=N.z1-3.2,ub=Math.max(1,Math.round((w1-w0)/2.2)),ul=(w1-w0)/ub,uc=Math.max(2,Math.floor((ul-.12)/.55)),ur=Math.max(2,Math.floor((N.h-gyl-1.5)/.42));
+     for(const s of[-1,1]){put('show','stackstair','nave',{face:s,z0:R(z0n),z1:R(w0),y1:gyl,w:1.1});put('show','stackwalk','nave',{face:s,z0:R(w0),z1:R(w1),y:gyl,w:1.3});
+      for(let b=0;b<ub;b++){const n=shelves.length,bk=LORE?LORE.at(n):null,z0=w0+ul*b,x=s*(N.x1-.2);
+       const sh={id:T.id+'/shelf/nave.'+(s>0?'E':'W')+'.g'+b,room:'nave',face:s,level:1,y:gyl,z0:R(z0+.06),z1:R(z0+ul-.06),rows:ur,cols:uc,count:ur*uc,book:bk?bk.id:null,title:bk?bk.title:null,ref:bk?bk.ref:null,
+        read:{x:R(x-s*.75),z:R(z0+ul/2),y:gyl}};shelves.push(sh);put('show','boxwall','nave',sh);count+=ur*uc;}}}
     for(const s of[-1,1])for(let b=0;b<bays;b++){const n=shelves.length,bk=LORE?LORE.at(n):null,z0=rm[2]+bl*b,x=s*(rm[1].x1-.2);
      const sh={id:T.id+'/shelf/'+rm[0]+'.'+(s>0?'E':'W')+'.'+b,room:rm[0],face:s,z0:R(z0+.06),z1:R(z0+bl-.06),rows,cols,count:rows*cols,book:bk?bk.id:null,title:bk?bk.title:null,ref:bk?bk.ref:null,
       read:{x:R(x-s*1.0),z:R(z0+bl/2)}};
      shelves.push(sh);put('show','boxwall',rm[0],sh);put('show','readstand',rm[0],{x:R(x-s*.62),z:R(z0+bl/2),ry:R(-s*PI/2),shelf:sh.id});count+=rows*cols;}}}
   else if(show==='lightshaft'){count=1;put('show','lightshaft','sanctum',{x:0,z:fz,r:.9,y:R(A.h)});}
+  /* the watch on the Singing Gjár: eight listening horns through the east wall, one a fissure, and a watch desk before each */
+  else if(show==='horns'){count=8;for(let i=0;i<count;i++){const z=R(z0n+(z1n-z0n)*(i+.5)/count);put('show','horn','nave',{face:1,x:R(N.x1-.45),y:1.5,z,n:i});
+    put('show','readstand','nave',{x:R(N.x1-1.2),z,ry:R(-PI/2),watch:i});}}
   else if(show==='cotshall')count=spots.length;
   else if(show==='rill')count=1;
   /* the gallery over the nave's door, the Prismarch's seat on it, facing the throne */
   if(great){const gy=R(Math.max(3.4,N.h*.5)),gd=3.2;put('gallery','gallery','nave',{z:R(N.z1-gd/2),d:gd,y:gy,w:R(nw)});
-   put('gallery','piece','nave',{key:'qiblai_court_prismarch_seat',x:0,y:gy,z:R(N.z1-1.3),ry:R(PI),spoke:O?O.spoke:null});}
+   /* the Prismarch's seat is Qiblai's: an Order's house elsewhere keeps the gallery without it */
+   if(T.style.site==='qiblai')put('gallery','piece','nave',{key:'qiblai_court_prismarch_seat',x:0,y:gy,z:R(N.z1-1.3),ry:R(PI),spoke:O?O.spoke:null});}
   const wl=wallShow?null:S['nv.walls'];
   if(wl==='wheels'&&show==='cotshall'){const k=Math.max(1,Math.floor((nd-1.4)/2.4));for(let i=0;i<k;i++)for(const s of[-1,1]){const z=N.z0+.7+(nd-1.4)*(i+.5)/k;
     piece('walls','nave','xanadu_common_prayer_wheels',s*(nw/2-.21),z,-s*PI/2);put('show','wheelcover','nave',{face:s,z:R(z),w:1.9,h:1.35});}}

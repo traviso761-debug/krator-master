@@ -1,5 +1,6 @@
 extends RefCounted
-## Qiblai's eight grand chapels, lit (`res://grand_chapels.tscn`; kits/qiblai/PLAN-GRAND-CHAPELS.md section 10).
+## Qiblai's eight grand chapels and the History Monks' two houses, lit (`res://grand_chapels.tscn`;
+## kits/qiblai/PLAN-GRAND-CHAPELS.md sections 10 and 11).
 ##
 ## The eight stand in a row, a spoke a place, their doors to the south (+z); behind each, 120 m north, stands its hall:
 ## the chapels' own walls are still solid (the plan's step G3), so a hall is entered on its own, as the kit's page draws it.
@@ -31,8 +32,9 @@ var window_mats: Array = []   # the chapels' window panes from the street: dark 
 var stats := {"chapels": 0, "halls": 0, "pieces": 0, "missing": [], "lights": 0, "flames": 0, "indoor_tris": 0, "colliders": 0, "error": ""}
 
 
-static func row_x(spoke: int) -> float:
-	return (float(spoke) - 3.5) * PITCH
+## a building's place in the row: the eight chapels by spoke, then the Order's two houses (kits/xanadu/extra/88we)
+static func row_x(slot: int, count := 10) -> float:
+	return (float(slot) - float(count - 1) * 0.5) * PITCH
 
 
 func build(host: Node3D) -> void:
@@ -45,6 +47,7 @@ func build(host: Node3D) -> void:
 	var interiors_root: Node3D = host.get("interiors_root")
 	var body: StaticBody3D = host.get("static_body")
 	var floor_y := float(doc.get("hallFloor", 0.3))
+	var n_all := (doc["chapels"] as Array).size()
 
 	# ---- the chapels, as kit lots (their doors, their generic window glow and their colliders are the kit's)
 	var lots: Array = []
@@ -52,8 +55,8 @@ func build(host: Node3D) -> void:
 		var c: Dictionary = c_v
 		var ch: Dictionary = c["chapel"]
 		var lot: Dictionary = ch["lot"]
-		var x := row_x(int(c["spoke"]))
-		lots.append({"id": "qb_grand_%s" % str(c["order"]), "kit": KIT, "key": str(ch["key"]), "v": int(ch["v"]),
+		var x := row_x(int(c["slot"]), n_all)
+		lots.append({"id": "qb_grand_%s" % str(c["key"]), "kit": KIT, "key": str(ch["key"]), "v": int(ch["v"]),
 			"x": x, "y": 0.0, "z": 0.0, "ry": 0.0, "w": float(lot["w"]), "d": float(lot["d"]), "h": float(ch["top"])})
 	host.call("place_multidir_kit_lots", {KIT: DATA + "/kits"}, lots, "GrandChapels")
 	# the chapels are solid, so the kit's generic room lights would burn inside stone: the records' own lights stand outside
@@ -79,7 +82,8 @@ func build(host: Node3D) -> void:
 	var city := KratorMultikitCity.new(DATA + "/kits", KIT)
 	city.enable_lighting = false
 	for c_v: Variant in (doc["chapels"] as Array):
-		city.only_protos["%s:xa_temple_grand_hall#%d" % [KIT, int((c_v as Dictionary)["spoke"])]] = true
+		var hd: Dictionary = (c_v as Dictionary)["hall"]
+		city.only_protos["%s:%s#%d" % [KIT, str(hd["key"]), int(hd["v"])]] = true
 	if not city.ensure_kit(KIT):
 		stats["error"] = "the kit pack did not load: " + DATA + "/kits/" + KIT + ".glb"
 		return
@@ -93,15 +97,14 @@ func build(host: Node3D) -> void:
 
 	for c_v: Variant in (doc["chapels"] as Array):
 		var c: Dictionary = c_v
-		var spoke := int(c["spoke"])
-		var x := row_x(spoke)
+		var x := row_x(int(c["slot"]), n_all)
 		var origin := Vector3(x, 0.0, HALL_Z)
 		var hall: Dictionary = c["hall"]
 		var node := Node3D.new()
-		node.name = "Hall_%s" % str(c["order"])
+		node.name = "Hall_%s" % str(c["key"])
 		node.position = origin
 		interiors_root.add_child(node)
-		var pid := "%s:xa_temple_grand_hall#%d" % [KIT, spoke]
+		var pid := "%s:%s#%d" % [KIT, str(hall["key"]), int(hall["v"])]
 		var bounds := AABB(Vector3(-11.0, 0.0, -34.0), Vector3(22.0, 15.0, 52.0))
 		if city.protos.has(pid):
 			var P: Dictionary = city.protos[pid]
@@ -121,14 +124,14 @@ func build(host: Node3D) -> void:
 		var ch: Dictionary = c["chapel"]
 		var lot: Dictionary = ch["lot"]
 		var out_holder := Node3D.new()
-		out_holder.name = "ChapelLights_%s" % str(c["order"])
+		out_holder.name = "ChapelLights_%s" % str(c["key"])
 		out_holder.position = Vector3(x, 0.0, 0.0)
 		town_root.add_child(out_holder)
 		var rig_out := TempleLights.build(out_holder, {"outside": L.get("outside", [])}, Transform3D.IDENTITY,
 			{"name": "Lights", "bounds": AABB(Vector3(-float(lot["w"]) * 0.5, 0.0, -float(lot["d"]) * 0.5), Vector3(float(lot["w"]), float(ch["top"]), float(lot["d"])))})
 		stats["lights"] += (rig_hall["lights"] as Array).size() + (rig_out["lights"] as Array).size()
 		stats["flames"] += int(rig_hall["flames"])
-		chapels.append({"order": str(c["order"]), "colour": str(c["colour"]), "name": str(c["name"]), "monks": str(c["monks"]), "x": x,
+		chapels.append({"order": str(c["key"]), "colour": str(c["colour"]), "name": str(c["name"]), "monks": str(c["monks"]), "x": x,
 			"hall": origin, "chapel": Vector3(x, 0.0, 0.0), "rig_hall": rig_hall, "rig_out": rig_out, "rec": c, "floor_y": floor_y})
 		stats["chapels"] += 1
 
@@ -337,6 +340,29 @@ func _add_colliders(host: Node3D, o: Vector3, hall: Dictionary, floor_y: float, 
 		cs.position = o + Vector3(float(c[0]), fy + float(c[3]) * 0.5, float(c[1]))
 		body.add_child(cs)
 		stats["colliders"] += 1
+	# a library's gallery: each walk a deck with a rail at its open edge, each flight a ramp up to it
+	for w_v: Variant in (hall.get("walks", []) as Array):
+		var w: Array = w_v
+		var wx0 := float(w[0]); var wx1 := float(w[1]); var wy := fy + float(w[2]); var wz0 := float(w[3]); var wz1 := float(w[4])
+		host.call("add_box_collider", o + Vector3((wx0 + wx1) * 0.5, wy - 0.12, (wz0 + wz1) * 0.5), Vector3(wx1 - wx0, 0.24, wz1 - wz0), 0.0, body)
+		stats["colliders"] += 1
+		if wx1 - wx0 < 3.0:   # a side walk: the rail on the side away from its wall
+			var rx := wx0 if absf(wx0) < absf(wx1) else wx1
+			host.call("add_box_collider", o + Vector3(rx, wy + 0.5, (wz0 + wz1) * 0.5), Vector3(0.08, 1.0, wz1 - wz0), 0.0, body)
+			stats["colliders"] += 1
+	for s_v: Variant in (hall.get("stairs", []) as Array):
+		var st: Array = s_v
+		var sx0 := float(st[0]); var sx1 := float(st[1]); var sz0 := float(st[2]); var sz1 := float(st[3]); var sy1 := float(st[4])
+		var srun := sz1 - sz0
+		var sl := atan2(sy1, srun)
+		var sc := CollisionShape3D.new()
+		var sb := BoxShape3D.new()
+		sb.size = Vector3(sx1 - sx0, 0.24, Vector2(srun, sy1).length() + 0.3)
+		sc.shape = sb
+		# rising toward +z: the box's +z end is the higher one
+		sc.transform = Transform3D(Basis(Vector3.RIGHT, -sl), o + Vector3((sx0 + sx1) * 0.5, fy + sy1 * 0.5 - 0.12 * cos(sl), (sz0 + sz1) * 0.5))
+		body.add_child(sc)
+		stats["colliders"] += 1
 	# a ramp from the street to the door's sill
 	var ramp := CollisionShape3D.new()
 	var rb := BoxShape3D.new()
@@ -388,6 +414,6 @@ func shelf_near(p: Vector3, reach := 1.4) -> Dictionary:
 		for s_v: Variant in (((e["rec"] as Dictionary)["hall"] as Dictionary).get("shelves", []) as Array):
 			var s: Dictionary = s_v
 			var rd: Array = s["read"]
-			if Vector2(p.x - o.x - float(rd[0]), p.z - o.z - float(rd[1])).length() <= reach and absf(p.y - float(e["floor_y"])) < 2.5:
+			if Vector2(p.x - o.x - float(rd[0]), p.z - o.z - float(rd[1])).length() <= reach and absf(p.y - float(e["floor_y"]) - float(s.get("y", 0.0))) < 1.7:
 				return s
 	return {}

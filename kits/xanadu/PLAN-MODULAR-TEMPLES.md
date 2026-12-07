@@ -415,6 +415,8 @@ Built for `kits/qiblai/PLAN-GRAND-CHAPELS.md`, and the generator's for any seed:
   behind its parapet (`xtFlatRoof`) and not the kit's painted lid, an Order's colour is pulled toward earth.
 - **Seats are counted from real spots** (`seatSpots`): a seat's footprint clear of the columns and a 1 m band at the walls;
   each tier's least number is measured, not guessed (chapel 4, temple 18, great 90; cots 32, desks 24).
+- **The Order's grammar** (`site:'order'`, the History Monks' own houses: `88we`, `XTEMPLE.orderHouse`): the same crisp cubes
+  whitewashed, the Order's forms only (a rule); a library may be galleried (`style.stacks 2`); the showpiece `horns`.
 - `XTEMPLE.grand(order)` and `XGRAND` (`88wc`): the eight chapels as a seed and a few edits each. `XLORE` (`88wab`): the
   Library's books.
 

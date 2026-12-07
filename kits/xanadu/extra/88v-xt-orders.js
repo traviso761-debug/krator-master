@@ -37,7 +37,7 @@ const XORDER=(function(){
    venerate:{id:'record',name:'the Record',what:'a sealed casket of the Ancients\' own record, never opened in the hall, under the Order\'s device',piece:null},
    room:{kind:'library',name:'archive',what:'scripture boxes, lecterns, a reading desk under a lamp',pieces:['xanadu_book_lectern']},
    lean:{plan:[['axial'],['stacked']],crown:[['toron']],flank:[['drum'],['none']],skin:[['wash']],family:[['tibetan']],tile:[['pietra']]},
-   grand:'the Library of the Open Record',show:{part:'library'},
+   grand:'the Library of the Open Record',show:{part:'library'},alsoShow:['horns'],
    /* the owner, 2026-12-07: "make the History Monks Order's into a library of the Open Record": in Qiblai the Record is not sealed */
    grandVenerate:{id:'openrecord',name:'the Open Record',what:'the Ancients\' own record lying open on a great lectern, one leaf turned each day and read aloud to whoever comes',piece:null},lavish:0,electric:true,banner:null,touches:['the parabolic gate','blue-banded pylons']},
   {key:'gold',spoke:2,colour:'Gold',order:'the Yellow Monastery, the Order of the Beacon',wall:0xd4b040,band:0x6e4a1a,trim:'red',

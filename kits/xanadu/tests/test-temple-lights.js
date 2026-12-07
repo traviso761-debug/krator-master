@@ -46,6 +46,15 @@ T.ok('the Azure Dream: the sleepers\' lamps are azure and low', kinds(G.blue.L, 
 T.ok('every throne has its two lamps', XO.keys.every(o => kinds(G[o].L, 'altar').length === 2));
 T.ok('a porch lamp either side of every street door', XO.keys.every(o => kinds(G[o].L, 'porch').length === 2 && kinds(G[o].L, 'porch').every(l => l.when === 'night')));
 
+/* the Order's houses (extra/88we) */
+{
+  require(path.join(__dirname, '..', 'extra', '88we-xt-order-houses.js'));
+  const lib = X.orderHouse('library'), HL = X.hall(lib), LL = X.lights(lib, HL), gj = X.orderHouse('gjar'), HG = X.hall(gj), LG = X.lights(gj, HG);
+  T.ok('the Grand Library and the Gjar chapterhouse keep the lights\' rules', !X.lightFaults(lib, LL, HL).length && !X.lightFaults(gj, LG, HG).length, X.lightFaults(lib, LL, HL).concat(X.lightFaults(gj, LG, HG)).join('; '));
+  T.ok('the Grand Library: an electric lamp at every shelf, on the gallery too', LL.hall.filter(l => l.kind === 'reading').length === HL.shelves.length && LL.hall.filter(l => l.kind === 'reading').every(l => l.src === 'electric')
+    && LL.hall.filter(l => l.kind === 'reading' && l.y > 4).length === HL.shelves.filter(q => q.level).length);
+  T.ok('the Gjar chapterhouse: a lamp at each watch desk, the lookout lantern lit by night', LG.hall.filter(l => l.kind === 'reading').length === 8 && LG.outside.some(l => l.kind === 'crown' && l.when === 'night'));
+}
 /* negatives: the check is "the lights are sound"; each fault breaks one rule, and the fix is the record's own lights */
 const fresh = o => { const R = X.grand(o), H = X.hall(R); return { R, H, L: X.lights(R, H) }; };
 const sound = q => !X.lightFaults(q.R, q.L, q.H).length;

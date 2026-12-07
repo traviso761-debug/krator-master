@@ -51,9 +51,9 @@ func _run() -> void:
 	for i in 4:
 		await process_frame
 	var gc: RefCounted = scene.chapels
-	var st: Dictionary = gc.stats
 	var doc: Dictionary = gc.doc
-	ok("the scene built from its exports", str(st["error"]) == "" and int(st["chapels"]) == 8 and int(st["halls"]) == 8, str(st))
+	var st: Dictionary = gc.stats
+	ok("the scene built from its exports", str(st["error"]) == "" and int(st["chapels"]) == (doc["chapels"] as Array).size() and int(st["halls"]) == int(st["chapels"]) and int(st["chapels"]) >= 10, str(st))
 	var want_pieces := 0
 	var want_lights := 0
 	var want_flames := 0
@@ -188,6 +188,37 @@ func _run() -> void:
 	w.global_position = o + Vector3(float(col[0]), float(crimson["floor_y"]) + 0.1, float(col[1]) + 3.0)
 	await _walk(w, Vector3(0.0, 0.0, -1.0), 200)
 	ok("a column stops the walker", w.global_position.z - o.z > float(col[1]) + float(col[2]), "z %.2f (column %.2f)" % [w.global_position.z - o.z, float(col[1])])
+
+	# the Grand Library of Longsong: up the flight to the gallery, along the walk, and a book at an upper shelf
+	var lib: Dictionary = {}
+	var gjar: Dictionary = {}
+	for e_v: Variant in (gc.chapels as Array):
+		if str((e_v as Dictionary)["order"]) == "library":
+			lib = e_v
+		elif str((e_v as Dictionary)["order"]) == "gjar":
+			gjar = e_v
+	ok("the Order's two houses stand in the row", not lib.is_empty() and not gjar.is_empty())
+	var lh: Dictionary = (lib["rec"] as Dictionary)["hall"]
+	var lib_o: Vector3 = lib["hall"]
+	var stair: Array = (lh["stairs"] as Array)[1]
+	var walk: Array = (lh["walks"] as Array)[1]
+	var gy := float(lib["floor_y"]) + float(walk[2])
+	w.global_position = lib_o + Vector3((float(stair[0]) + float(stair[1])) * 0.5, float(lib["floor_y"]) + 0.15, float(stair[2]) - 0.8)
+	await _walk(w, Vector3(0.0, 0.0, 1.0), 170)
+	ok("the walker climbs the library's flight to the gallery", absf(w.global_position.y - gy) < 0.3 and w.global_position.z - lib_o.z > float(stair[3]), "y %.2f (gallery %.2f), z %.2f" % [w.global_position.y, gy, w.global_position.z - lib_o.z])
+	await _walk(w, Vector3(-1.0, 0.0, 0.0), 120)
+	ok("the gallery's rail keeps the walker on the walk", absf(w.global_position.y - gy) < 0.3 and w.global_position.x - lib_o.x >= float(walk[0]) - 0.1, "x %.2f (rail %.2f), y %.2f" % [w.global_position.x - lib_o.x, float(walk[0]), w.global_position.y])
+	var up_shelf: Dictionary = {}
+	for s_v: Variant in (lh["shelves"] as Array):
+		if float((s_v as Dictionary).get("y", 0.0)) > 1.0 and float(((s_v as Dictionary)["read"] as Array)[0]) > 0.0:
+			up_shelf = s_v
+			break
+	var urd: Array = up_shelf["read"]
+	var at_up: Dictionary = gc.shelf_near(lib_o + Vector3(float(urd[0]), gy + 0.1, float(urd[1])))
+	var under: Dictionary = gc.shelf_near(lib_o + Vector3(float(urd[0]), float(lib["floor_y"]) + 0.1, float(urd[1])))
+	ok("a reader on the gallery is offered the upper shelf's book, and one below it is not", str(at_up.get("id", "")) == str(up_shelf["id"]) and str(under.get("id", "")) != str(up_shelf["id"]), str(at_up.get("title", "")))
+	set_hour(scene, 23.0, (gjar["hall"] as Vector3) + Vector3(0.0, 2.0, 0.0))
+	ok("the Gjar chapterhouse: a lamp at each of the eight watch desks, its lookout lit by night", by_kind(gjar["rig_hall"], "reading").size() == 8 and by_kind(gjar["rig_out"], "crown").size() == 1 and ((by_kind(gjar["rig_out"], "crown")[0] as Dictionary)["node"] as Light3D).visible)
 
 	print("grand_chapels_lighting_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

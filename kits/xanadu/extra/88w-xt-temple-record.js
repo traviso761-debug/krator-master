@@ -142,7 +142,9 @@ const XTEMPLE=(function(){
   lightwall:{slot:'show',wealth:GR,tris:2500,name:'the Light Wall: a wall of coloured glass'},
   cotshall:{slot:'show',wealth:GR,tris:800,name:'cots in place of seats, the wheels bound and stilled'},
   bowwall:{slot:'show',wealth:GR,tris:7000,name:'a wall of unstrung bows'},
-  basins:{slot:'show',wealth:GR,tris:900,name:'seven basins, the side aisles a ward'}
+  basins:{slot:'show',wealth:GR,tris:900,name:'seven basins, the side aisles a ward'},
+  /* a field chapterhouse's (88we): the History Monks' watch on the Singing Gjár, eight fissures (biomes/highrift/PLAN.md station 5) */
+  horns:{slot:'show',wealth:GR,tris:1400,name:'eight listening horns through the wall, one trained on each fissure, a watch desk at each'}
  };
  /* which slot kind an id takes */
  function slotKind(k){
@@ -179,7 +181,12 @@ const XTEMPLE=(function(){
  const PLANS=['axial','tower','domed','stacked','court'];   /* court: the great tier's (a tier's TIER.court) */
  /* the owner, 2026-12-07: "qiblai will not have domes but other settlements can" (the Qiblai kit keeps its domes to the Temple
     Mountain). The tiers that may be domed, by site; the domed plan is one storey in every mass by construction. */
- const DOMES={town:['chapel','temple'],qiblai:[]};
+ const DOMES={town:['chapel','temple'],qiblai:[],order:[]};
+ /* a site's grammar: the parts it never takes. Qiblai's is the Qiblai kit's (kits/qiblai/README.md, "The style"); 'order' is the
+    History Monks' own houses outside Qiblai (LORE.md 6.15: Longsong and the chapterhouses: battered whitewashed walls, the parabolic
+    gate, the toron spire, drum halls under tile cones, the Order's blue), so a cone is theirs and a beacon is not */
+ const SITE_NO={qiblai:{chhatri:1,conical:1,onion:1,tiledome:1,pishtaq:1,minaret:1,fchhatri:1,chhatris:1},
+  order:{chhatri:1,onion:1,tiledome:1,pishtaq:1,minaret:1,fchhatri:1,chhatris:1,bastion:1,beacon:1,keyhole:1}};
  const domeOK=(tier,site)=>(DOMES[site]||DOMES.town).indexOf(tier)>=0;
  /* the menus the plan, the family and the tier set */
  const FAMILY={axial:[['tibetan',5],['persian',2],['indian',2],['turkish',1]],tower:[['tibetan',7],['indian',2],['persian',1]],
@@ -293,7 +300,7 @@ const XTEMPLE=(function(){
  function styleOf(seed,tier,F,o){o=o||{};const M=TIER[tier],O=XO.get(o.order),L=O?O.lean:{},S={};
   S.order=O?O.key:null;S.site=o.site||'town';
   /* in Qiblai the kit's own grammar: Tibetan detail, the walls washed in the Order's colour (kits/qiblai/README.md, "The style") */
-  const qib=S.site==='qiblai';
+  const qib=S.site==='qiblai'||S.site==='order';   /* the Order's houses keep the same discipline: Tibetan detail, a wash, lacquer */
   S.family=qib?'tibetan':pickW(seed,'family',leaned(FAMILY[F.kind],L.family));const Fm=FAM[S.family];
   /* an Order may keep to some skins outright (O.only: the White Lily's temples are white) */
   const skins=O&&O.only&&O.only.skin?Fm.skin.filter(e=>O.only.skin.indexOf(e[0])>=0):[];
@@ -308,6 +315,7 @@ const XTEMPLE=(function(){
   S.lit=!!(O&&O.electric&&tier!=='chapel');   /* electric lamps: on record for two Orders only */
   /* a grand chapel's showpiece: what it counts (lamps, bows, cots, basins), and the band kept clear of seats along the nave's walls */
   const show=tier==='great'&&O&&O.show?O.show:null;if(show&&show.n!=null)S.showN=show.n;
+  S.stacks=1;   /* a library's levels of shelves: 2 is a gallery round the nave (an edit: 88we's Grand Library) */
   S.sideBand=show&&show.part==='basins'?3.0:show&&(show.part==='lampwall'||show.part==='bowwall'||show.part==='library')?1.5:1;
   return S;}
 
@@ -321,7 +329,7 @@ const XTEMPLE=(function(){
   const pk=(name,list)=>pickW(seed,name,allowed(list,tier));
   const san=massOf(F,'sanctum'),nave=massOf(F,'nave');
   /* the crown: the plan's menu, bent by the family and the Order; a dome only on the domed plan */
-  const qib=S.site==='qiblai',QNO={chhatri:1,conical:1,onion:1,tiledome:1,pishtaq:1,minaret:1,fchhatri:1,chhatris:1},ok=l=>qib?l.filter(e=>!QNO[e[0]]):l;
+  const qib=S.site==='qiblai',QNO=SITE_NO[S.site],ok=l=>QNO?l.filter(e=>!QNO[e[0]]):l;
   slots.crown=pk('crown',leaned(ok(CROWN[F.kind].map(e=>[e[0],e[1]*(Fm.crown[e[0]]==null?1:Fm.crown[e[0]])])),L.crown));
   /* the flankers, a pair; the nave's roof edge after them (corner chhatris not under roof-corner flankers) */
   /* a fortress's corner towers are square in Qiblai (the crisp cube): the Violet Storm's bastions */
@@ -420,7 +428,7 @@ const XTEMPLE=(function(){
    else if(O){kind=O.room.kind;name=O.room.name;}else{kind='xt_meditation';name='meditation room';}
    return{id:r.id,name,kind,role:r.role,mass:r.mass,level:r.level,rect:r.rect,y:r.y,h:r.h,area:r2(r.rect.w*r.rect.d),access:r.access};});}
  /* what an Order venerates in this temple: its own, or what its grand chapel carries in its place (XORDER grandVenerate) */
- const venerated=T=>{const O=orderOf(T);return O?(T.wealth==='great'&&O.grandVenerate?O.grandVenerate:O.venerate):null;};
+ const venerated=T=>{const O=orderOf(T);return O?(T.wealth==='great'&&O.grandVenerate&&O.show&&T.slots.show===O.show.part?O.grandVenerate:O.venerate):null;};   /* the Open Record where the hall is a library; a field house keeps the Record sealed */
  function shrine(T){const O=orderOf(T),V=venerated(T),S=T.slots,nm=k=>S[k]&&PARTS[S[k]]?PARTS[S[k]].name:null,pieces=[];
   const foc=S['sh.focus']==='veneration'&&O?{id:V.id,name:V.name,what:V.what,piece:V.piece}
    :(p=>({id:S['sh.focus']==='veneration'?'damsel':S['sh.focus'],name:p.name,what:null,piece:p.piece}))(PARTS[S['sh.focus']==='veneration'?'damsel':S['sh.focus']]);
@@ -492,9 +500,12 @@ const XTEMPLE=(function(){
     if(p&&p.electric&&!(O&&O.electric&&T.wealth!=='chapel'))bad.push(k+' '+T.slots[k]);}
    if(T.style.lit&&!(O&&O.electric&&T.wealth!=='chapel'))bad.push('lit');return bad;},
   'a showpiece is its Order\'s, in the great tier':T=>{const s=T.slots.show,O=orderOf(T),bad=[];if(!s)return T.wealth==='great'&&O&&O.show?['a grand chapel with no showpiece']:bad;
-   if(T.wealth!=='great')bad.push('a showpiece in a '+T.wealth);if(!O||!O.show||O.show.part!==s)bad.push(s+' is not '+(O?O.order+'\'s':'any Order\'s'));
+   if(T.wealth!=='great')bad.push('a showpiece in a '+T.wealth);if(!O||!O.show||(O.show.part!==s&&(O.alsoShow||[]).indexOf(s)<0))bad.push(s+' is not '+(O?O.order+'\'s':'any Order\'s'));
    if(s==='cotshall'&&T.slots['nv.seats']!=='cots')bad.push('a hall of cots seated on '+T.slots['nv.seats']);
    if(s==='library'&&T.slots['nv.seats']!=='desks')bad.push('a library seated on '+T.slots['nv.seats']);return bad;},
+  'the Order\'s grammar':T=>{if(T.style.site!=='order')return[];const bad=[],NO=SITE_NO.order;
+   for(const k of['crown','crown.nave','front','flank.L','flank.R'])if(NO[T.slots[k]])bad.push(k+' '+T.slots[k]);
+   if(T.style.family!=='tibetan'||T.style.skin!=='wash')bad.push(T.style.family+' detail, '+T.style.skin+' skin');return bad;},
   'Qiblai\'s grammar':T=>{if(T.style.site!=='qiblai')return[];const bad=[],QNO=['chhatri','conical','onion','tiledome','pishtaq','minaret','fchhatri','chhatris'];
    for(const k of['crown','crown.nave','front','flank.L','flank.R'])if(QNO.indexOf(T.slots[k])>=0)bad.push(k+' '+T.slots[k]);
    if(T.style.family!=='tibetan'||T.style.skin!=='wash')bad.push(T.style.family+' detail, '+T.style.skin+' skin');return bad;},

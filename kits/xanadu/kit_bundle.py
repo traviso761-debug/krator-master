@@ -50,7 +50,7 @@ QIBLAI = ['89q0-qb-helpers.js', '89q0x-qb-xanadui.js', '89q0y-qb-script.js', '89
 # 'xanadu-temples': tools/kit_pack.py): the records, the lights, the drawers and their defs, and the Qiblai kit's helpers the
 # Qiblai grammar draws through. The halls' catalog pieces are not here: a host places them from XTEMPLE.hall's layout.
 TEMPLES = ['88v-xt-orders.js', '88w-xt-temple-record.js', '88wab-xt-lore-books.js', '88wb-xt-temple-hall.js', '88wc-xt-grand.js',
-           '88wd-xt-temple-lights.js', '88x-xt-temple-parts.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+           '88wd-xt-temple-lights.js', '88we-xt-order-houses.js', '88x-xt-temple-parts.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
 
 
 TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'

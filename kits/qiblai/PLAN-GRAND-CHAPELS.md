@@ -227,3 +227,43 @@ Godot: the interior shader's room ambience stands for it.
 Not done: the shots here were rendered on a software Vulkan driver (llvmpipe), not on the owner's GPU; a piece's spoke
 variant (the spoke banner's colour, the Prismarch's seat) is not in the props pack, which holds variant 0 of each; the
 page (`dist/xanadu-temples.html`) does not yet light its halls from the records.
+
+## 11. The Order's own houses: the Grand Library of Longsong and the Singing Gjár's chapterhouse (2026-12-07)
+
+The owner, 2026-12-07: "build 1. a new Grand Library building for the order at Longsong and 2 a combination temple and
+field chapterhouse for singing gjar". Both are the same record in **the Order's own grammar** (`site: 'order'`), fixed as the
+eight chapels are (`kits/xanadu/extra/88we-xt-order-houses.js`: `XHOUSE`, `XTEMPLE.orderHouse(key)`).
+
+**The grammar** [owner, `LORE.md` 6.15: Longsong is "in the Xanadu style with the chapterhouses' own forms (drum halls under
+tile cones, the parabolic gate, the toron spire, the Order's blue)"; "stone and lime only"]: the Qiblai kit's crisp battered
+cubes, whitewashed, on a granite plinth; the Order's saffron kept for the inside and the top storey, its blue for the bands
+and the cones; the parabolic gate between banded pylons; drum halls at the corners. It never takes a dome, a pishtaq, a
+minaret, a chhatri, a bastion or a beacon (a rule, "the Order's grammar"), and the wheel and deer is Qiblai's alone.
+
+| | The Grand Library of Longsong (`library`, id `ls_grand_library`) | The Singing Gjár's temple and field chapterhouse (`gjar`, id `gj_chapterhouse`) |
+|---|---|---|
+| Massing | a tower: five storeys of stacks over the room of the Open Record, under a blue tile cone, 35.6 m to its tip; the reading hall before it; two drum halls; the parabolic gate | a court house: the gate hall, a court between two ranges, the temple at its head, a lookout lantern over the sanctum, 19 m; two drum halls |
+| The hall | a **galleried reading hall**: shelves down both walls on two levels, a walk 1.3 m wide on brackets at 3.65 m, a flight up to it at each wall, joined at the door gallery; 81 reading desks; shelves down the sanctum's walls round the Open Record | 231 seats before the Record, sealed on its throne; in the east wall **eight listening horns**, one trained on each of the gjár's eight fissures [owner's biome: `biomes/highrift/PLAN.md` station 5], a watch desk and its log before each |
+| Lore | **36 shelves, each a book of lore** (`XLORE`), 12 of them on the gallery, read standing on the walk; 960 boxes | none: a field house |
+| Light | electric [owner: the Order has it]: a lamp at every shelf on both levels, the chandelier, the wheel | butter lamps, and a lamp at each watch desk; the lookout lit by night |
+| Rooms (`XTEMPLE.orderRooms`) | the reading hall, the room of the Open Record, the stacks, the binders' room, the porter | the temple, the watch, the lookout, the chapter room and field archive (west range), the watch's cells and refectory (east range), the gate hall (porter, stores, field office) |
+
+Proposed, not on record: the horns and their count as the form the Order's watch takes [owner: "monks keep watch on its
+singing crystal fissures"], the ranges' uses, the gallery, and that the Grand Library holds the Open Record (a library's
+Record lies open; the chapterhouse keeps it sealed, as the towns do).
+
+Built: the records and their rules (`tests/test-temple.js`), the halls' layouts with the gallery and the horns
+(`tests/test-temple-hall.js`), their lights (`tests/test-temple-lights.js`), the row "Houses of the Order" on
+`dist/xanadu-temples.html` (the defs `xa_order_house`, `xa_order_house_hall`, a variant a house), and both in Godot beside
+the eight (`godot/grand_chapels.tscn`: the gallery is walked, its upper shelves read).
+
+Not built, and the owner's to say:
+
+1. **Where the Grand Library stands at Longsong.** `settlements/longsong`'s plan (30 buildings, `src/40-ls-plan.js`) does
+   not hold it, and its page is not rebuilt. The White Palace already has a library and the Red Palace the Great Archive:
+   is this a third, public one in the lower ward (my guess: by the printing house), or does it replace the White Palace's?
+2. **The Gjár's house** is 350 monks [owner's site list]; this building is its temple and chapter, not its dormitories.
+   It is not yet placed on `openworld/oidong-highrift`'s site, and its ranges and gate hall are solid, as every temple's
+   side rooms are.
+3. The Order's sigil (a wheel of eight spokes round an hourglass) over the gate is not drawn.
+

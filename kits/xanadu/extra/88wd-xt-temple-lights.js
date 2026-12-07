@@ -66,7 +66,8 @@
     const x0=i.face*(N.x1-.2);for(let k=0;k<i.count;k++){const t=k%i.tiers,q=Math.floor(k/i.tiers);flames.push([R(x0-i.face*(i.tiers-1-t)*.3),R(.5+t*.42+.13),R(i.z0+(i.z1-i.z0)*(q+.5)/i.per),.035]);}
     const m=Math.max(2,Math.ceil((i.z1-i.z0)/3.2));for(let k=0;k<m;k++)put('tier','butter',i.room,i.face*(N.x1-1.15),1.3,i.z0+(i.z1-i.z0)*(k+.5)/m,
      {power:.95,range:6.5,n:Math.round(i.count/m),from:'lamptier',flicker:.2});}
-   else if(i.kind==='readstand'){put('reading','electric',i.room,i.x+Math.sin(i.ry)*.2,1.3,i.z+Math.cos(i.ry)*.2,{power:.45,range:3.4,from:'readstand'});flames.push([R(i.x),1.28,R(i.z),.04]);}
+   else if(i.kind==='boxwall'&&i.level){put('reading',wired?'electric':'butter',i.room,i.face*(rm.x1-.6),i.y+2,(i.z0+i.z1)/2,{power:.45,range:3.4,from:'boxwall'});flames.push([R(i.face*(rm.x1-.45)),R(i.y+1.95),R((i.z0+i.z1)/2),.04]);}
+   else if(i.kind==='readstand'){put('reading',wired?'electric':'butter',i.room,i.x+Math.sin(i.ry)*.2,1.3,i.z+Math.cos(i.ry)*.2,{power:.45,range:3.4,from:'readstand'});flames.push([R(i.x),1.28,R(i.z),.04]);}
    else if(i.kind==='hearth')put('hearth','hearth',i.room,i.x,.62,i.z,{power:1.6,range:7.5,from:'hearth'});
    else if(i.kind==='lightshaft'){   /* daylight down the tower onto the Eye; at noon the lens throws it down the nave */
     const ty=ven.y+1.3,fall=Math.max(1,A.h-.15-ty);

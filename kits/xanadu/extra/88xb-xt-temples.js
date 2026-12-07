@@ -14,15 +14,17 @@ const XT_TRIM={saffron:XPAL.saffron,orderblue:0x2e5a9c,red:XPAL.red,white:XPAL.w
 if(typeof MAT!=='undefined'&&MAT.xMarW&&MAT.xSandR&&!KIT.items.xBatM96)for(const e of[[96,XBAT96],[92,XBAT92],[86,XBAT86],[80,XBAT80]]){kdef('xBatM'+e[0],e[1],MAT.xMarW);kdef('xBatR'+e[0],e[1],MAT.xSandR);}
 const XT_SKIN={wash:{kind:'wash',c:XPAL.wash},earth:{kind:'earth',c:XPAL.earth},sandstone:{kind:'dressed',pre:'xBatR',c:[0xf0b890,0xe8a880,0xf4c09a],c0:[0xdc8a5c,0xd27c4e,0xe29a6a]},
  marble:{kind:'dressed',pre:'xBatM',c:[0xffffff,0xf6f2ea],c0:[0xfaf7f0,0xf4f0e6]},tile:{kind:'box',item:'xMosBB',lift:.8},wave:{kind:'box',item:'xChevronB',lift:.4}};
-function xtCols(T){const S=T.style,O=XORDER.get(S.order),qib=S.site==='qiblai'&&typeof qnCube==='function',sk=XT_SKIN[S.skin]||XT_SKIN.wash,W=xC(XPAL.white);
+function xtCols(T){const S=T.style,O=XORDER.get(S.order),ord=S.site==='order',qib=(S.site==='qiblai'||ord)&&typeof qnCube==='function',sk=XT_SKIN[S.skin]||XT_SKIN.wash,W=xC(XPAL.white);
  const hallHex=O?O.wall:xPick(XPAL.redwall),bandHex=O?O.band:xPick(XPAL.maroon),trimHex=O?XT_TRIM[O.trim]:xPick([XPAL.blue,XPAL.saffron,XPAL.turquoise]);
  const pre=sk.pre&&KIT.items[sk.pre+'96']?sk.pre:null;
  /* in Qiblai the kit's grammar (kits/qiblai 89q0, read in place): crisp cubes washed in the Order's colour, white string courses */
  /* the Orders' colours are pigments on plaster, not enamel: a fifth of an earth grey in the walls, a tenth in the sanctum */
  const EARTH=xC(0x8c7c6a);
- return{qib,pre,wall:qib?xC(hallHex).lerp(EARTH,.2):sk.c?xC(xPick(pre?sk.c:sk.c0||sk.c)):xC(hallHex).lerp(W,sk.lift),hall:xC(hallHex).lerp(EARTH,.1),band:xC(bandHex),trim:xC(trimHex),gold:xC(xPick(XPAL.gold)),
+ /* the Order's own houses (site 'order': Longsong, the chapterhouses) are the same crisp cubes whitewashed, on a granite plinth, the
+    Order's colour kept for the inside and its blue for the bands and the cone; the wheel and deer is Qiblai's alone */
+ return{qib,ord,emblem:S.site==='qiblai',pre,wall:ord?xC(0xf1ece0).lerp(EARTH,.06):qib?xC(hallHex).lerp(EARTH,.2):sk.c?xC(xPick(pre?sk.c:sk.c0||sk.c)):xC(hallHex).lerp(W,sk.lift),hall:xC(hallHex).lerp(EARTH,.1),band:xC(bandHex),trim:xC(trimHex),gold:xC(xPick(XPAL.gold)),
   stone:xC(xPick(XPAL.stone)),tim:xC(xPick(XPAL.timber)),dark:xC(xPick(XPAL.dark)),cloth:xC(O?O.wall:xPick(XPAL.cloth)),roof:xC(bandHex),
-  dome:xC(O?O.wall:xPick(XPAL.tile)),white:W,cone:xC(0x6a7886),kind:sk.kind,item:sk.item||null,hallKind:sk.kind==='box'?'box':'wash',
+  dome:xC(O?O.wall:xPick(XPAL.tile)),white:W,cone:ord?xC(0x2e5a9c):xC(0x6a7886),kind:sk.kind,item:sk.item||null,hallKind:sk.kind==='box'?'box':'wash',
   drumItem:sk.kind==='earth'?'xDrumE':sk.kind==='dressed'?'xDrumS':sk.kind==='box'?'xDrumT':'xDrumW'};}
 /* a mass as stages bottom up: [{y0, h, w, d, k}]; its plan [w, d] at a height above its foot */
 function xtStages(w,d,levels,batter){const out=[];let y=0,ww=w,dd=d;for(const h of levels){const k=batter==='qib'?qnBatK(ww,h,dd):batter?xnBatterK(ww,h,dd):1;out.push({y0:y,h,w:ww,d:dd,k});y+=h;ww*=k;dd*=k;}return out;}
@@ -148,7 +150,7 @@ function xtDraw(T){reseed(36101+(T.seed%97));const F=T.frame,S=T.slots,P=F.plint
    else fn({x:s*(fa.x+(fl==='minaret'?.25:0)),z:fa.z-(fl==='minaret'?.45:0),y:fa.on==='lower'||fl==='bastion'?0:P,top:H.flankTop,T,col});}}
  xtWindows(T,Q,col);
  /* Qiblai's crown on a holy building: the wheel and the two deer over the way in, victory banners at the nave's roof corners */
- if(col.qib){const R=E,ry=R.top+.35+.45;xtReg('the wheel and deer',R.cx,R.cz+R.td/2-.6,1.2,ry+2);qnWheelDeer(R.cx,ry,R.cz+R.td/2-.6,0,Math.min(1.5,Math.max(.9,R.tw/10)),col.gold);
+ if(col.qib&&col.emblem){const R=E,ry=R.top+.35+.45;xtReg('the wheel and deer',R.cx,R.cz+R.td/2-.6,1.2,ry+2);qnWheelDeer(R.cx,ry,R.cz+R.td/2-.6,0,Math.min(1.5,Math.max(.9,R.tw/10)),col.gold);
   if(S['crown.nave']!=='crenel')for(const sx of[-1,1])for(const sz of[-1,1])qnBanner(nave.cx+sx*(nave.tw/2-.4),nave.top+.95,nave.cz+sz*(nave.td/2-.4),2.4,col.gold);}}
 
 function xtBuild(tier,G,o){const ti=tier==='temple'?1:0,v=o.v|0;
@@ -162,5 +164,8 @@ function buildXaTempleGrand(G,o){reseed(36171+(o.v|0));const order=o.order||XORD
 function buildXaTempleChapel(G,o){reseed(36111+(o.v|0));xtBuild('chapel',G,o);}
 function buildXaTempleTown(G,o){reseed(36151+(o.v|0));xtBuild('temple',G,o);}
 XA.def({key:'xa_temple_chapel',name:'Modular chapel',family:'Modular temples — chapel',tags:{type:['religious'],wealth:'civic',lit:false},w:19,d:38,h:24,fw:18,fd:37,nv:8,build:buildXaTempleChapel});
+/* the History Monks' own houses (88we): a variant a house (0 the Grand Library of Longsong, 1 the Singing Gjár's chapterhouse) */
+function buildXaOrderHouse(G,o){reseed(36181+(o.v|0));const ks=Object.keys(XHOUSE),key=o.house||ks[((o.v|0)%ks.length+ks.length)%ks.length],T=o.temple||XTEMPLE.orderHouse(key,{world:o.world,id:o.id});G.userData.xtemple=T;xtDraw(T);}
+XA.def({key:'xa_order_house',name:'House of the Order',family:'Houses of the Order of Historians',tags:{type:['religious','civic'],wealth:'civic',lit:true},w:41,d:74,h:38,fw:40,fd:73,nv:2,build:buildXaOrderHouse});
 XA.def({key:'xa_temple_grand',name:'Grand chapel',family:'Modular temples — the grand chapels of Qiblai',tags:{type:['religious'],wealth:'civic',lit:true},w:39,d:70,h:34,fw:38,fd:69,nv:8,build:buildXaTempleGrand});
 XA.def({key:'xa_temple_town',name:'Modular temple',family:'Modular temples — town',tags:{type:['religious'],wealth:'civic',lit:false},w:29,d:57,h:34,fw:28,fd:56,nv:8,build:buildXaTempleTown});

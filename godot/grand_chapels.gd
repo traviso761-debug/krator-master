@@ -1,6 +1,7 @@
 extends "res://xanadu/xa_scene_base.gd"
-## Qiblai's eight grand chapels, lit (`res://grand_chapels.tscn`; kits/qiblai/PLAN-GRAND-CHAPELS.md section 10).
-## The eight in a row with their halls behind them, every lamp, wheel, wall of lamps, shaft of daylight and beacon lit from the
+## Qiblai's eight grand chapels and the History Monks' two houses (the Grand Library of Longsong, the Singing Gjar's
+## chapterhouse), lit (`res://grand_chapels.tscn`; kits/qiblai/PLAN-GRAND-CHAPELS.md sections 10 and 11).
+## The ten in a row with their halls behind them, every lamp, wheel, wall of lamps, shaft of daylight and beacon lit from the
 ## hall's own record and run from the sky's clock: move the hour (the HUD's slider, or `--hour=`) and the daylight, the noon
 ## flash, the porch lamps and the beacon follow. Built by `res://qiblai/qb_grand_chapels.gd`.
 ##   godot --path godot res://grand_chapels.tscn -- --hour=21 --at=gold-hall
@@ -37,13 +38,14 @@ func _ready() -> void:
 		var x := float(e["x"])
 		var hall: Dictionary = ((e["rec"] as Dictionary)["hall"] as Dictionary)
 		var nz1 := float((hall["nave"] as Dictionary)["z1"])
-		pois.append({"label": "%s: %s" % [str(e["colour"]), str(e["name"])], "eye": Vector3(x - 26.0, 16.0, 62.0), "target": Vector3(x, 9.0, -2.0)})
-		pois.append({"label": "%s hall (walk in)" % str(e["colour"]), "walk": true,
+		var tag := str(e["colour"]) if str(e["order"]) == str((e["rec"] as Dictionary)["order"]) else str(e["order"]).capitalize()
+		pois.append({"label": "%s: %s" % [tag, str(e["name"])], "eye": Vector3(x - 26.0, 16.0, 62.0), "target": Vector3(x, 9.0, -2.0)})
+		pois.append({"label": "%s hall (walk in)" % tag, "walk": true,
 			"walk_pos": Vector3(x, float(e["floor_y"]) + 0.1, QbGrandChapels.HALL_Z + nz1 - 1.6), "yaw_deg": 0.0})
-	pois.append({"label": "The eight, from the kora", "eye": Vector3(0.0, 60.0, 230.0), "target": Vector3(0.0, 8.0, -10.0)})
+	pois.append({"label": "The row, from the kora", "eye": Vector3(0.0, 70.0, 280.0), "target": Vector3(0.0, 8.0, -10.0)})
 	_setup_standard_hud(pois)
 	_apply_named_view()
-	_apply_cli_view_or_batch(Vector2(QbGrandChapels.row_x(0), 60.0), 0.0)
+	_apply_cli_view_or_batch(Vector2(QbGrandChapels.row_x(0, (chapels.get("chapels") as Array).size()), 60.0), 0.0)
 	_update_lights(0.0)
 
 
