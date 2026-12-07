@@ -365,7 +365,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
 			e["idle_clip"] = "attack"
 		else:
-			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "STUDY", "SLEEP"] else "idle"
+			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "READ_IN", "STUDY", "SLEEP"] else "idle"
 		bound[i] = str(p["id"])
 	crowd.call("step_external_pool", dt, viewer_world, bound)
 

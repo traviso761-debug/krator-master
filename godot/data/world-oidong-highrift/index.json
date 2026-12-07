@@ -2056,7 +2056,7 @@
               22.8
             ],
             "kind": "interior",
-            "label": "The Library's reading rooms",
+            "label": "The Order's archives (the reading rooms)",
             "room": "wp.k2.library",
             "target": [
               8.8,
@@ -2396,6 +2396,21 @@
           },
           {
             "eye": [
+              -37.6,
+              4.5,
+              -145
+            ],
+            "kind": "monastery_ext",
+            "label": "The Grand Library of Longsong (its door east, the tower of stacks)",
+            "room": null,
+            "target": [
+              -89.6,
+              6.5,
+              -175
+            ]
+          },
+          {
+            "eye": [
               0,
               70,
               -30
@@ -2581,7 +2596,7 @@
               93.5
             ],
             "kind": "interior",
-            "label": "The Library's second reading room",
+            "label": "The Order's archives: the second reading room",
             "room": "wp.k2.e.out.library-2",
             "target": [
               35.6,

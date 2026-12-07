@@ -2,8 +2,8 @@
  "format": "krator-monastery-nav",
  "frame": "the monastery case's own (page) frame: the regions are children of the case's node",
  "from": "godot/tools/bake_monastery_nav.gd (oidong/ov_monastery.gd bake_nav)",
- "ms": 54164,
- "polygons": 202403,
+ "ms": 51041,
+ "polygons": 202783,
  "settings": {
   "border": 1.0,
   "cell": 0.1,
@@ -47,19 +47,19 @@
   },
   {
    "file": "tile_-0240_-0332.res",
-   "polygons": 8271,
+   "polygons": 8392,
    "x": -240.0,
    "z": -332.0
   },
   {
    "file": "tile_-0240_-0172.res",
-   "polygons": 7232,
+   "polygons": 7292,
    "x": -240.0,
    "z": -172.0
   },
   {
    "file": "tile_-0240_-0012.res",
-   "polygons": 16457,
+   "polygons": 16280,
    "x": -240.0,
    "z": -12.0
   },
@@ -71,25 +71,25 @@
   },
   {
    "file": "tile_-0080_-0332.res",
-   "polygons": 4349,
+   "polygons": 4499,
    "x": -80.0,
    "z": -332.0
   },
   {
    "file": "tile_-0080_-0172.res",
-   "polygons": 10082,
+   "polygons": 10179,
    "x": -80.0,
    "z": -172.0
   },
   {
    "file": "tile_-0080_-0012.res",
-   "polygons": 21839,
+   "polygons": 21844,
    "x": -80.0,
    "z": -12.0
   },
   {
    "file": "tile_-0080_+0148.res",
-   "polygons": 5847,
+   "polygons": 5963,
    "x": -80.0,
    "z": 148.0
   },
@@ -101,7 +101,7 @@
   },
   {
    "file": "tile_+0080_-0172.res",
-   "polygons": 13314,
+   "polygons": 13322,
    "x": 80.0,
    "z": -172.0
   },

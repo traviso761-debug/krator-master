@@ -203,16 +203,16 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  const fr=row('wp.k2',FR.x0,FR.x1,FR.z0,FR.z1,'x',[
   ['testimony','The Hall of Testimony (the witness\'s chair, the three scribes\' desks: seen, said, inferred; the evidence table)','hall of testimony','ls-testimony',3,46,{layout:'testimony'}],
   ['gallery','The Court Gallery (north)','gallery','ls-gallery',2,22],
-  ['library','The Library\'s reading rooms (the Order\'s bookcases, reading tables, ladders)','reading room','ls-library',3,null,{culture:'order',layout:'reading'}],
+  ['library','The Order\'s archives: the reading rooms (its bookcases, reading tables, ladders; the library moved to the Grand Library)','reading room','ls-library',3,null,{culture:'order',layout:'reading'}],
   ['scriptorium','The scriptorium','scriptorium','ls-scriptorium',2,40,{layout:'scriptorium'}]],o);
  out(fr[1],'s',.5,'the Debate Court\'s upper gallery',2);
  // the Restoration Halls west (Instruments, Machines; the Cold Room of the Ancients), the bindery and the library's
  // second reading room east
  for(const [s,S] of [[-1,IW],[1,IE]]){const xm=(S.x0+S.x1)/2,side=s<0?'w':'e';
-  const C=add(Object.assign({id:'wp.k2.'+side+'.corridor',name:s<0?'The Restorers\' corridor':'The library\'s corridor',use:'corridor',ix:'corridor',tier:2,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1},o));
+  const C=add(Object.assign({id:'wp.k2.'+side+'.corridor',name:s<0?'The Restorers\' corridor':'The archives\' corridor',use:'corridor',ix:'corridor',tier:2,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1},o));
   out(C,'n',.5,'the front range',2);
   const A=s<0?[['instruments','The Restoration Hall: Instruments (benches under the generator\'s lights)','restoration hall','ls-restoration',2,32],['machines','The Restoration Hall: Machines (the salvaged devices in their cradles)','restoration hall','ls-restoration',2,null]]
-   :[['library-2','The Library\'s second reading room','reading room','ls-library',3,null,{culture:'order',layout:'reading'}]];
+   :[['library-2','The Order\'s archives: the second reading room','reading room','ls-library',3,null,{culture:'order',layout:'reading'}]];
   const B=s<0?[['cold','The Cold Room of the Ancients (the insulated chests)','cold room','ls-cold',2,26],['salvage','The Restorers\' store of salvage','store','ls-store',1,null]]
    :[['bindery','The bindery (the presses)','bindery','ls-bindery',1,32,{layout:'bindery'}],['paper','The bindery\'s paper store','store','ls-store',0,null,{layout:'paperstore'}]];
   row('wp.k2.'+side+'.out',S.x0,xm-1.3,S.z0,S.z1,'z',A,Object.assign({chain:false},o)).forEach(r=>link(r,C));
@@ -605,7 +605,7 @@ const NAMED=[
  ['L2','The laundry and the latrines'],['L2','The lay servants\' hall'],['L2','The masters of arms'],['L2','The master of novices'],
  ['L3','The Great Assembly Hall'],['L3','The Hall of Welcome'],['L3','A monk\'s cell'],['L3','The refectory'],['L3','The kitchen'],['L3','The tea hall'],
  ['L4','The Hall of Testimony'],['L4','The Restoration Hall: Instruments'],['L4','The Restoration Hall: Machines'],['L4','The Cold Room of the Ancients'],
- ['L4','The Library\'s reading rooms'],['L4','The scriptorium'],['L4','The bindery'],['L4','The Loggia of the Court'],
+ ['L4','The Order\'s archives: the reading rooms'],['L4','The scriptorium'],['L4','The bindery'],['L4','The Loggia of the Court'],
  ['L4','The Assembly\'s thangka hall'],['L4','The Register\'s reading room under the lantern'],
  ['R1','The Red Vestibule'],['R1','The inner kora'],['R1','The Hall of the Founders'],['R1','The Chapel of the Lost Monastery'],['R1','The Lamp Hall'],['R1','The Catalogue of the Archive'],
  ['R1','The Archivist and the Keepers\' Door'],['R2','Archive Stacks I: the Peoples'],['R2','Archive Stacks II: the Ancients'],['R2','The Conservators'],['R2','The Map Room'],

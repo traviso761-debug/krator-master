@@ -144,6 +144,16 @@ const B=[];
 const b=(o)=>{o.storey=o.storey==null?4.2:o.storey;o.floors=o.floors==null?2:o.floors;B.push(o);return o;};
 // --- the ward, west rows (L0): the presses, the stores, the workshops, the wardens
 b({id:'paper-mill',name:'The paper mill',kind:'house',x:-150,z:-178,w:62,d:22,floors:2,base:'ward',types:['industry'],sheet:'L0',note:'the Order\'s copies go to the chapterhouses on this paper'});
+// the Grand Library (PLAN.md P7; the owner, 2026-12-07): the Order's new library, the Xanadu kit's temple record in the
+// Order's grammar (XTEMPLE.orderHouse('library'): a tower of stacks under a blue cone, the reading hall galleried), drawn
+// by 85i. Its lot (the kit's drawing, 41 x 73.3 m with the approach, the door at its +z) is turned so the door faces east:
+// x is its depth here, z its width. The plot (x -81.5, z -175) is moved 2 m east so its back keeps 2.6 m off the paper mill;
+// w is its body, back to the door (x -63); apron the approach before it east (its steps and wheel rows, 20.2 m), which runs
+// 5 m into the pilgrims' square (x0 -48). The drawing spans x -116.15 to -42.85.
+// The kit's temples are still solid (its step T3 marries a temple to its hall), so it stands closed: the lay scholars
+// go in at its door (the place 'grand-library'). floors x storey is the reading hall; cone the tower over it (35.6 m)
+b({id:'grand-library',name:'The Grand Library of Longsong (the Order\'s library: a tower of stacks under a blue cone)',kind:'orderhouse',house:'library',x:-89.6,z:-175,w:53.1,d:41,apron:20.2,ry:Math.PI/2,
+ floors:1,storey:7.3,cone:28.3,base:'ward',types:['civic','religious'],sheet:'L0',note:'kits/xanadu XTEMPLE.orderHouse(\'library\'); the White Palace\'s library is now the Order\'s archives'});
 b({id:'printing-house',name:'The printing house (the Order\'s press: a small Archive, brick fins under a wavy roof)',kind:'archive',x:-150,z:-138,w:70,d:34,a:31,b:14,floors:2,base:'ward',types:['industry','civic'],sheet:'L0',
  note:'ROOMS.md 2.2: the press hall, the woodblock store, the composing room, the drying loft, the bindery, the dispatch room'});
 b({id:'granary-w',name:'The granaries',kind:'house',x:-160,z:-98,w:46,d:24,floors:3,base:'ward',types:['infrastructure','farm'],sheet:'L0'});
@@ -333,7 +343,11 @@ P.PLACES=[
  {id:'vault',activity:'KEEP',x:-16,z:88,y:-14,r:12,cap:12,name:'The open vault'},
  {id:'assembly',activity:'PRAY',x:0,z:82,y:'rock',r:15,cap:1100,indoor:true,name:'The Great Assembly Hall'},
  {id:'cells',activity:'SLEEP',x:-60,z:58,y:'rock',r:30,cap:1000,indoor:true,name:'The cells'},
- {id:'library',activity:'STUDY_IN',x:60,z:58,y:'rock',r:20,cap:700,indoor:true,name:'The library and the scriptorium'},
+ // the 700 split (the owner, 2026-12-07; PLAN.md P7): the monks study in the palaces, in the Order's own archives and the
+ // scriptorium; the lay scholars (and whoever comes to read) in the Grand Library, at its 81 desks (READ_IN): its walls are
+ // solid until the kit marries the temple to its hall, so they go in at its door, on the east face
+ {id:'library',activity:'STUDY_IN',x:60,z:58,y:'rock',r:20,cap:700,indoor:true,name:'The Order\'s archives and the scriptorium'},
+ {id:'grand-library',activity:'READ_IN',x:-61.5,z:-175,y:'ward',r:6,cap:81,indoor:true,name:'The Grand Library (the reading hall)'},
  {id:'refectory',activity:'EAT',x:40,z:40,y:'rock',r:20,cap:1000,indoor:true,name:'The refectory'},
  {id:'workshops',activity:'WORK',x:-150,z:-100,y:'ward',r:30,cap:200,indoor:true,name:'The workshops'},
  {id:'hostel',activity:'LODGE',x:82,z:-178,y:'ward',r:15,cap:80,indoor:true,name:"The pilgrims' hostel"},
@@ -367,7 +381,7 @@ P.SCHEDULES={
  warden:S({0:'GUARD',6:'REST_W',12:'GUARD',18:'EAT',19:'REST_W',22:'GUARD'}),
  servant:[S({0:'REST',5:'WORK',8:'FARM',11:'TRADE',14:'WORK',18:'TEA',19:'REST'}),S({0:'REST',5:'FARM',11:'WORK',14:'FARM',17:'TRADE',18:'TEA',19:'REST'})],
  // the town: lay scholars in the library, the artisans of the presses, smithies and mill, the market's keepers
- scholar:S({0:'REST',7:'TEA',8:'STUDY_IN',12:'TEA',13:'STUDY_IN',18:'TEA',20:'REST'}),
+ scholar:S({0:'REST',7:'TEA',8:'READ_IN',12:'TEA',13:'READ_IN',18:'TEA',20:'REST'}),   // in the Grand Library (P7)
  artisan:S({0:'REST',6:'TEA',7:'WORK',12:'TEA',13:'WORK',18:'TRADE',20:'REST'}),
  trader:S({0:'REST',6:'TRADE',12:'TEA',13:'TRADE',19:'TEA',21:'REST'}),
  // the caravan from Xanadu at the caravanserai: its goods to the market, its evenings in the tea houses

@@ -22,7 +22,8 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
  V['From afar (the valley and its walls)']=[-1400,260,-2600,0,40,0];
  // the exterior revision and the farms (ROOMS.md sections 1, 2, 5)
  {const C=LS.COURT;V['The Chapterhouse Court (inside the gate)']=[C.x+26,gh(C.x,C.z,9),C.z-22,C.x,gh(C.x,C.z,1),C.z+6];}
- {const P=LS.building('printing-house'),H=LS.building('hall-of-forms');
+ {const L=LS.building('grand-library');if(L)V['The Grand Library of Longsong (its door east, the tower of stacks)']=[L.x+52,LS.baseY(L)+12,L.z+30,L.x,LS.baseY(L)+14,L.z];}
+{const P=LS.building('printing-house'),H=LS.building('hall-of-forms');
   V['The Printing House (a small Archive)']=[P.x+48,LS.baseY(P)+16,P.z-34,P.x,LS.baseY(P)+5,P.z];
   V['The Hall of Forms (the School)']=[H.x-30,LS.baseY(H)+9,H.z-26,H.x,LS.baseY(H)+4,H.z];}
  V['The Assembly drum and the Debate Court\'s arcades']=[0,T+30,-30,0,T+14,70];
@@ -43,7 +44,7 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['Archive Stacks I: the Peoples']=I('rp.k2.stacks-peoples',(r,x,z)=>[r.x1-1.2,r.y+2.6,r.z0+1.2,r.x0+10,r.y+.8,r.z1-12]);
   V['The Catalogue of the Archive']=I('rp.k0.catalogue',(r,x,z)=>[x,r.y+2.4,r.z0+1,x,r.y+1,r.z1-6]);
   V['A monk\'s cell']=I('wp.k1.cells-w.a06',(r,x,z)=>[r.x1-.5,r.y+1.7,z+1.2,r.x0,r.y+.6,z-.6]);
-  V['The Library\'s reading rooms']=I('wp.k2.library',(r,x,z)=>[r.x0+1,r.y+2.6,r.z0+1,r.x0+20,r.y+1,r.z1-1]);
+  V['The Order\'s archives (the reading rooms)']=I('wp.k2.library',(r,x,z)=>[r.x0+1,r.y+2.6,r.z0+1,r.x0+20,r.y+1,r.z1-1]);
   V['The refectory']=I('wp.k1.refectory',(r,x,z)=>[r.x1-1,r.y+3,r.z0+1,x-3,r.y+.4,r.z0+22]);
   V['The Council of the Order']=I('rp.k5.council.council',(r,x,z)=>[r.x1-2,r.y+3.4,r.z0+2,x,r.y+.8,z]);
   V['The Chronicle Hall']=I('rp.k7.chronicle',(r,x,z)=>[x+8,r.y+4,r.z1-1.5,x,r.y+1.2,r.z0+4]);

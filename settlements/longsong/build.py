@@ -259,7 +259,8 @@ def _xak():   # by path: kits/interiors/kit_bundle.py is already imported as kit
     spec = importlib.util.spec_from_file_location('xanadu_kit_bundle', os.path.join(ROOT, 'kits', 'xanadu', 'kit_bundle.py'))   # the kit's (MODULARITY-PLAN.md step 4)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    js, _ = mod.bundle('XAK')
+    # temples=True: the temple record and its drawer, for the Grand Library (85i; PLAN.md P7: XTEMPLE.orderHouse('library'))
+    js, _ = mod.bundle('XAK', temples=True)
     return js
 PATH.setdefault('58-isle-protos.js', os.path.join(ROOT, 'settlements', 'isle-demo', 'src', '58-isle-protos.js'))
 # GENERATED fragment 40r: LS.RING, Longsong's ring of villages and the Order's houses as the open world plans them
