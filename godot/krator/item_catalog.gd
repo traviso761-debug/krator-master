@@ -621,9 +621,9 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"processor-cores": {"prop": "assembled_processor_core_case", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 0.5},
 	"genecraft": {"prop": "dalab_genecraft_coldchain_chest", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 1.0},
 	# T5 (godot/tools/trade_goods_t5.py): the Xanadu sphere's region-sim goods (core/region/data/xan-tune.js T.goods).
-	# coin is the qud: the Mint strikes 250 from a kilo of gold (T.chain.mint), 4 g a coin, in bags in a chest
+	# coin is the qud, 1 g a coin (the owner, 2026-12-07), in bags in a chest
 	"brocade": {"prop": "brocade_bolt_stack", "fallback": "container_corded_bale", "kg_m3": 450},
-	"coin": {"prop": "coin_bag_strongchest", "fallback": "container_treasury_coffer", "kg_m3": 8000, "unit_kg": 0.004},
+	"coin": {"prop": "coin_bag_strongchest", "fallback": "container_treasury_coffer", "kg_m3": 8000, "unit_kg": 0.001},
 	"saffron": {"prop": "saffron_thread_casket", "fallback": "container_treasury_coffer", "kg_m3": 200},
 	"opal": {"prop": "rough_opal_padded_crate", "fallback": "container_optic_strongbox", "kg_m3": 700},
 	"moonglass": {"prop": "moonglass_pane_crate", "fallback": "container_slatted_crate", "kg_m3": 500},

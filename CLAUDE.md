@@ -232,10 +232,8 @@ the browser. New browser-side code goes in the host fragments, not in data or bu
 
 ## Publishing
 
-Update and republish the Krator Worlds gallery automatically only when a brand new
-settlement, kit or biome goes to `main` (see the end of `README.md` and `gallery/README.md`).
-A fix to one settlement or biome republishes only that build's files. A wider change
-(several builds, shared `core/`): ask the user whether to update the gallery.
+Godot is the canonical version of Krator (owner, 2026-12-07): do not update or republish the Krator Worlds
+gallery any more, and do not ask whether to. The HTML builds are still rebuilt and checked as the rules above say.
 
 ## Shared and vendored code
 
