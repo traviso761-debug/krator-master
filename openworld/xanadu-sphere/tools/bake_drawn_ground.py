@@ -1739,7 +1739,8 @@ def bake(k):
             hg = float(sample_grid(H, box[0], box[1], TCELL, np.array([d[0]]), np.array([d[1]]))[0])
         else:
             hg = float(Wd.v(real_h(np.array([t['x']]), np.array([t['z']])), np.array([t['x']]), np.array([t['z']]))[0])
-        towns[tid] = [round(float(d[0]), 1), round(float(d[1]), 1), round(hg, 2)]
+        # [x, z, ground, footprint radius]: the radius for the flora's keep-out (Godot: xanadu/xa_flora.gd) and the like
+        towns[tid] = [round(float(d[0]), 1), round(float(d[1]), 1), round(hg, 2), foot_r(tid, t['kind'])]
     index = {'format': 'krator-ehighlands-ground', 'version': 1, 'region': 'xanadu-sphere-drawn',
              'from': 'openworld/xanadu-sphere/tools/bake_drawn_ground.py',
              'frame': 'drawn metres east (x) and south (z) of scale-model px %g,%g (world_map: Erehwon drawn where it is); '

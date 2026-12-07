@@ -19,8 +19,32 @@ extends "res://esper.gd"
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const XaLook := preload("res://xanadu/xa_look.gd")
+const XaFlora := preload("res://xanadu/xa_flora.gd")
+const WxHost := preload("res://krator/atmos_wx_host.gd")
+const WeatherFx := preload("res://krator/weather_fx.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
+const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
+const LAKE_Y := -520.0                 # Lake Erehwon's level: where the dawn's mist lies in the basin
+## the Lake basin's weather axes (kits/crops' scales, as wxcells.json's biomes): warm, humid, the basin's 1.7 atm
+const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
+
+## THE AIR AND THE WEATHER (01-FLORA-AIR-PLAN.md P1, P3): the sphere's look (xanadu/xa_look.gd), the air's layers
+## (krator/kair.gd: aerial perspective, the dawn's mist, the volumetric veil), the weather cells (krator/atmos_wx_host.gd,
+## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
+##   --weather=clear|live (clear: the eye's weather held clear, the cells still shape the clouds), --clouds=volumes|layers|off,
+##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life
+var weather_mode := "clear"
+var cloud_quality := ""
+var look_region := "lake-erehwon"
+var look: Dictionary = {}
+var xlook: RefCounted = null
+var wx: Node = null
+var weather_fx: Node3D = null
+var air: Node = null
+var flora: Node3D = null
+var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
 
 var region: RefCounted = null
 var anchor: Node3D = null              # the scene frame's content, at -origin
@@ -60,7 +84,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, water)", _setup_world],
-			["walker and camera", _setup_walker_and_camera], ["host", _setup_hud], ["polities", _setup_polity_governance],
+			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["polities", _setup_polity_governance],
 			["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
@@ -81,6 +105,54 @@ func _parse_cli_args() -> void:
 			_cli_start = a.get_slice("=", 1)
 		elif a == "--drawn":
 			drawn = true
+		elif a.begins_with("--weather="):
+			weather_mode = a.get_slice("=", 1)
+		elif a.begins_with("--clouds="):
+			cloud_quality = a.get_slice("=", 1)
+		elif a.begins_with("--look-region="):
+			look_region = a.get_slice("=", 1)
+
+
+## the sky (esper.gd's) dressed in the sphere's look
+func _setup_sky() -> void:
+	super._setup_sky()
+	look = KratorLook.from_args(OS.get_cmdline_user_args())
+	xlook = XaLook.new()
+	look = xlook.call("setup", sky, look, get_viewport(), look_region, LAKE_Y, cloud_quality)
+	metrics["look"] = {"tier": str(look.get("tier", "")), "region": look_region, "clouds": str(sky.cloud_quality)}
+
+
+## the weather cells round the eye, their rain and lightning, and the air's layers. --no-life leaves them out
+func _setup_life() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-life"):
+		return
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WXCELLS))
+	if doc is Dictionary:
+		var D: Dictionary = doc
+		wx = WxHost.new()
+		wx.name = "WeatherCells"
+		add_child(wx)
+		wx.set("mode", weather_mode)
+		wx.set("frame_offset", region.get("origin"))
+		var p := _site_px()
+		wx.call("setup", D["preset"], {"seed": int(p.x) * 10000 + int(p.y), "climate": {"cold": false}, "axes": WX_AXES}, D.get("wind_base", [0.8, 0.35]), sky)
+		var o: Vector2 = region.get("origin")
+		wx.call("redraw_now", o.x, o.y)
+		metrics["wx_cells"] = true
+	weather_fx = WeatherFx.new()
+	weather_fx.name = "WeatherFx"
+	weather_fx.set("cam", cam)
+	add_child(weather_fx)
+	air = KratorAir.make(look)
+	add_child(air)
+	# THE PLANTS (xanadu/xa_flora.gd): under the anchor, in the scene's frame, so a rebase moves none of them. --no-flora
+	if drawn and not OS.get_cmdline_user_args().has("--no-flora"):
+		var t0 := Time.get_ticks_msec()
+		flora = XaFlora.new()
+		flora.name = "XanaduFlora"
+		anchor.add_child(flora)
+		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
+		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 
 
 func _setup_world() -> void:
@@ -411,9 +483,41 @@ func _process(dt: float) -> void:
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
+	_update_air(dt)
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+## the weather cells in the world's frame, the air's layers, the look's shafts: each frame, before the children's own
+## (the cells' host reads its frame_offset in its _process). The dawn's mist lies on the lowest ground round the eye: the
+## lake in the basin, else the ground under the eye
+func _update_air(dt: float) -> void:
+	if wx != null:
+		wx.set("frame_offset", region.get("origin"))
+	if air == null or sky == null:
+		return
+	var A := get_node_or_null("/root/Atmos")
+	var W: Dictionary = A.get("W") if A != null else {}
+	var wx_d: Dictionary = W if A != null and bool(A.get("weather_on")) else sky.weather
+	var cp := cam.global_position
+	var floor_y := height_at(cp.x, cp.z)
+	var under := floor_y
+	var cs: Vector3 = region.call("local_to_scene", cp)
+	if Vector2(cs.x, cs.z).length() < 30000.0:
+		floor_y = minf(floor_y, LAKE_Y)
+	if xlook != null and look.has("mist"):
+		var asp: Dictionary = air.get("spec")
+		if mist_base < 0.0:
+			mist_base = float(look["mist"])
+		asp["mist"] = xlook.call("mist_at", float(sky.hour), mist_base)
+	air.call("update", sky.env, sky.sun, sky.state, float(sky.hour), wx_d, null, cp, dt, floor_y)
+	if xlook != null:
+		# the eye's height over what is under it (the lake's water where there is a lake)
+		var L: Dictionary = region.call("lake_at", cs.x, cs.z)
+		if not L.is_empty():
+			under = maxf(under, float(L["level"]))
+		xlook.call("frame", sky, cp.y - under)
 
 
 ## a shot job's points are in the scene frame (or name a town): the origin moves there first, the ground round it is built
@@ -457,6 +561,11 @@ func _next_batch_job() -> void:
 		return
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
+	if flora != null:
+		# the plants round the new eye stand before the frames are counted
+		flora.call("settle")
+		flora.call("_request", flora.call("_eye"))
+		flora.call("settle")
 	region.call("collide_now", region.call("local_to_scene", walker.global_position if walk_mode else cam.global_position))
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)

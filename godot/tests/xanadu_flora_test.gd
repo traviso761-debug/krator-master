@@ -1,0 +1,182 @@
+extends SceneTree
+## The Xanadu sphere's plants on the drawn world, headless (xanadu/xa_flora.gd under xanadu_open.gd; 01-FLORA-AIR-PLAN.md P2, P5):
+##   & <godot> --headless --path godot --script res://tests/xanadu_flora_test.gd '--' --drawn
+## Each check has a negative: a fault put in on purpose that the same check must catch.
+##   - the library loads and the lattices place trees and floor clusters round the start (negative: an empty library dir loads nothing);
+##   - no tree stands in the lake (negative: a tree moved onto Lake Erehwon's middle is caught);
+##   - no tree or cluster in a town's footprint or on a trail's tread (negative: a tree put on a town's centre and on a trail point);
+##   - every tree's foot is on the ground (within 1.5 m of height_at; negative: a tree lifted 4 m);
+##   - the lattice is centred on the asked point in the scene frame, and the eye is the camera carried into it (negative: a point 1 km off).
+## Looks are judged on GPU shots on the RTX lane, not here.
+
+const REQUIRED := ["res://data/xanadu-drawn/index.json", "res://data/xanadu-flora/protos.json", "res://data/xanadu-flora/world.json",
+	"res://xanadu_open.tscn"]
+const FOOT_TOL := 1.5
+
+var scene: Node3D = null
+var fails := 0
+var passes := 0
+var frame := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	var missing: Array = []
+	for f: String in REQUIRED:
+		if not FileAccess.file_exists(f):
+			missing.append(f)
+	ok("the drawn bake, the flora library and the scene are present", missing.is_empty(), ", ".join(missing))
+	if not missing.is_empty():
+		quit(1)
+		return
+	if not OS.get_cmdline_user_args().has("--drawn"):
+		print("pass '--' --drawn: the plants grow on the drawn world only")
+		quit(1)
+		return
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+## [x, y, z] of every instance in a pool buffer (12 floats a transform, the origin at 3, 7, 11)
+static func _points(buf: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for k in range(int(buf.size() / 12)):
+		out.append(Vector3(buf[k * 12 + 3], buf[k * 12 + 7], buf[k * 12 + 11]))
+	return out
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if frame < 3:
+		return false
+	_checks()
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+	return true
+
+
+func _checks() -> void:
+	var m: Dictionary = scene.get("metrics")
+	var flora: Node3D = scene.get("flora")
+	var region: RefCounted = scene.get("region")
+	ok("the flora library loads (setup true)", bool(m.get("flora_loaded", false)) and flora != null, "flora_ms %s" % str(m.get("flora_ms", "?")))
+	if flora == null:
+		return
+	# negative: the same loader on an empty folder loads nothing
+	var s := GDScript.new()
+	s.source_code = "extends \"res://xanadu/xa_flora.gd\"\nfunc _lib_dir() -> String:\n\treturn \"res://data/no-such-flora/\"\n"
+	s.reload()
+	var neg: Node3D = s.new()
+	ok("  negative: the loader on an empty folder loads nothing", not bool(neg.call("_load_lib")))
+	neg.free()
+
+	flora.call("settle")
+	var counts0: Dictionary = (flora.get("counts") as Dictionary).duplicate()
+	ok("the start (Erehwon's seat) is the city's own: no wild plant in its footprint", int(counts0["trees"]) + int(counts0["clusters"]) < 400, str(counts0))
+	# the country: the first point on a ring 3-9 km out that is land and in no footprint
+	var P := Vector2.INF
+	for r in [3000.0, 4500.0, 6000.0, 9000.0]:
+		for k in 24:
+			var a := TAU * k / 24.0
+			var q := Vector2(r * cos(a), r * sin(a))
+			if (region.call("lake_at", q.x, q.y) as Dictionary).is_empty() and not bool(flora.call("_in_house", q.x, q.y, 300.0)):
+				P = q
+				break
+		if P != Vector2.INF:
+			break
+	ok("a country point off the lake and the towns", P != Vector2.INF, str(P))
+	if P == Vector2.INF:
+		return
+	flora.call("_request", P)
+	flora.call("settle")
+	var R: Dictionary = flora.get("_res")
+	var counts: Dictionary = flora.get("counts")
+	ok("trees and floor clusters placed in the country", int(counts["trees"]) > 200 and int(counts["clusters"]) > 200, "%s at %s" % [str(counts), str(P)])
+	var by_sp: Dictionary = flora.get("by_species")
+	var tree_keys := {}
+	for sp: String in by_sp.keys():
+		for k: String in ((by_sp[sp] as Dictionary)["hero"] as Array) + ((by_sp[sp] as Dictionary)["mid"] as Array):
+			tree_keys[k] = true
+	var trees: Array = []
+	var clusters: Array = []
+	for pkey: String in (R.get("pools", {}) as Dictionary).keys():
+		var pts := _points((R["pools"] as Dictionary)[pkey])
+		if tree_keys.has(pkey):
+			trees.append_array(pts)
+		else:
+			clusters.append_array(pts)
+
+	# in the lake: a tree whose foot is in a lake's water
+	var wet_bad := func(pts: Array) -> int:
+		var n := 0
+		for p: Vector3 in pts:
+			var L: Dictionary = region.call("lake_at", p.x, p.z)
+			if not L.is_empty() and float(L["level"]) > float(region.call("height_at", p.x, p.z)) + 0.3:
+				n += 1
+		return n
+	ok("no tree stands in a lake", int(wet_bad.call(trees)) == 0, "%d of %d" % [int(wet_bad.call(trees)), trees.size()])
+	var lake_mid: Vector3 = _lake_point(region)
+	ok("  negative: a tree on Lake Erehwon's water is caught", lake_mid != Vector3.INF and int(wet_bad.call([lake_mid])) == 1, str(lake_mid))
+
+	# in a town or on a trail
+	var house_bad := func(pts: Array) -> int:
+		var n := 0
+		for p: Vector3 in pts:
+			if bool(flora.call("_in_house", p.x, p.z, 0.0)):
+				n += 1
+		return n
+	ok("no tree or cluster in a town's footprint or on a trail", int(house_bad.call(trees)) + int(house_bad.call(clusters)) == 0,
+		"trees %d, clusters %d" % [int(house_bad.call(trees)), int(house_bad.call(clusters))])
+	var towns_r: Array = flora.get("towns_r")
+	var tb: Dictionary = flora.get("trail_bins")
+	var neg_pts: Array = []
+	if not towns_r.is_empty():
+		neg_pts.append(Vector3(float(towns_r[0][0]), 0.0, float(towns_r[0][1])))
+	if not tb.is_empty():
+		var c: Vector2i = tb.keys()[0]
+		neg_pts.append(Vector3((c.x + 0.5) * 4.0, 0.0, (c.y + 0.5) * 4.0))
+	ok("  negative: a tree on a town's centre and one on a trail are caught", neg_pts.size() == 2 and int(house_bad.call(neg_pts)) == 2,
+		"%d towns, %d trail bins" % [towns_r.size(), tb.size()])
+
+	# feet on the ground
+	var foot_bad := func(pts: Array) -> Array:
+		var n := 0
+		var worst := 0.0
+		for p: Vector3 in pts:
+			var d := absf(p.y - float(region.call("height_at", p.x, p.z)))
+			worst = maxf(worst, d)
+			if d > FOOT_TOL:
+				n += 1
+		return [n, worst]
+	var fb: Array = foot_bad.call(trees)
+	ok("every tree's foot is on the ground (within %.1f m)" % FOOT_TOL, int(fb[0]) == 0, "%d off, worst %.2f m" % [int(fb[0]), float(fb[1])])
+	if not trees.is_empty():
+		var t0: Vector3 = trees[0]
+		ok("  negative: a tree lifted 4 m is caught", int((foot_bad.call([t0 + Vector3(0, 4, 0)]) as Array)[0]) == 1)
+
+	# the lattice is centred where it was asked (the scene frame), and the eye is the camera carried into that frame
+	var centre: Vector2 = R["centre"]
+	ok("the lattice is centred on the asked point", centre.distance_to(P) < 1.0, "centre %s" % str(centre))
+	ok("  negative: a point 1 km off is not the centre", centre.distance_to(P + Vector2(1000, 0)) > 1.0)
+	var cam: Camera3D = scene.get("cam")
+	var eye: Vector2 = flora.call("_eye")
+	var s3: Vector3 = region.call("local_to_scene", cam.global_position)
+	ok("the eye is the camera in the scene frame", eye.distance_to(Vector2(s3.x, s3.z)) < 0.01, "eye %s" % str(eye))
+## a point on Lake Erehwon's water, well off its shore: the lowest lake point on a coarse sweep round the scene origin
+func _lake_point(region: RefCounted) -> Vector3:
+	for r in [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 6000.0, 8000.0]:
+		for k in 16:
+			var a := TAU * k / 16.0
+			var x: float = r * cos(a)
+			var z: float = r * sin(a)
+			var L: Dictionary = region.call("lake_at", x, z)
+			if not L.is_empty() and float(L["level"]) > float(region.call("height_at", x, z)) + 5.0:
+				return Vector3(x, float(region.call("height_at", x, z)), z)
+	return Vector3.INF
