@@ -173,6 +173,7 @@ async def run(a):
             if os.path.basename(a.html).startswith('keepwell'):   # Keepwell (kits/talia, the Order's house on core/hall): the halls' checks,
                 import hall_verify                                 # chapters-only mode (kits/iziz-vernacular/hall_verify.py)
                 rs += await pg.evaluate(hall_verify.hall_js('TKW', chapters=True))
+                rs += await pg.evaluate("()=>{const f=KEEPWELL.faults(KW_PLAN,TKW);return [{name:'keepwell-plan',ok:!f.length,detail:f.length?f.slice(0,3).join(' | '):'the house keeps its own rules: every resident a bed, no part over another, all inside the wall, every part laid out and lit'}];}")
             for r in rs:
                 # Budget ceilings (the showcase's, or the city's) are a
                 # target to optimise toward, not a gate: over-budget is reported loudly but

@@ -1625,8 +1625,8 @@
    "sha256": "0cc466e35481e3fc3ab6787a5b2bc063dc3527868c1a5a12e255cc7567e22732"
   },
   "kits/dilihan/dist/dilihan-halls.html": {
-   "bytes": 2021124,
-   "sha256": "337c2fbb0f3fc7f9b2492289ac3b615f879e96f218829ffeb6bd58843fa5d894"
+   "bytes": 2116601,
+   "sha256": "6f5def64fcb86aa8675a1379c181a91dea6871b5a28feb8b9b601290196cd8dc"
   },
   "kits/dilihan/dist/dilihan-modular.html": {
    "bytes": 1959080,
@@ -1669,8 +1669,8 @@
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
   "kits/highlands/dist/highlands-halls.html": {
-   "bytes": 2497788,
-   "sha256": "112647ca341cb34563e2188c2137cb363e1fa8abc0f02bfd5106070c285ebd66"
+   "bytes": 2592965,
+   "sha256": "ed57a66f34367669dceb6adabc5980384c3aebb9dfeda7f1aea410341bc731e4"
   },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2333738,
@@ -1705,8 +1705,8 @@
    "sha256": "f8915400c35a6601f3a5a4de034bb5dc7f1016adb9a5f285ee82855706ff6b90"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
-   "bytes": 1362824,
-   "sha256": "3c23ee2298400e7c2cd77f0342c75c838e61071c0ab34749a0299a60d5e26ea7"
+   "bytes": 1458001,
+   "sha256": "836fd700be492b752451e94c5d9b9e45590592737e15aeb8011b64e811136927"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-modular.html": {
    "bytes": 1866864,
@@ -1965,8 +1965,8 @@
    "sha256": "6bf3549b5b285ac5c4fabdd9eb86e586ee958bbaafe9988887dbc79322d38d40"
   },
   "kits/talia/dist/keepwell.html": {
-   "bytes": 2063716,
-   "sha256": "a5d609c8cb0e864681f96e83444bac197d75843848eb3a3e6f4d2916441605b4"
+   "bytes": 3090734,
+   "sha256": "af15a4d416b1107f5b877142435734c8fe0ec7c380feccfd809169361f88123e"
   },
   "kits/talia/dist/talia.html": {
    "bytes": 2914524,
@@ -2005,8 +2005,8 @@
    "sha256": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
-   "bytes": 5020484,
-   "sha256": "b470e5d2a2845c69b12d3adb041435398aeb4fd2d9f318d5edbbe83048dd325e"
+   "bytes": 5023541,
+   "sha256": "d6c39afc822dae52c34994d88ae1e2ea643ea6028574a27463a5d758f27ae304"
   },
   "kits/xanadu/dist/xanadu-temples.html": {
    "bytes": 5771545,
@@ -2125,8 +2125,8 @@
    "sha256": "12180d74d7ecceb68a74fcbdcd79ef27ae9fe4377f14d724fac1e1d845aab576"
   },
   "settlements/dalab/dist/dalab-set.html": {
-   "bytes": 5325679,
-   "sha256": "b48e3c11966401425925030df21169ec7551ea9c8fd92d17dbab0759f207dc34"
+   "bytes": 5420856,
+   "sha256": "92a2534babe246c192fb9b2ce69d6d38de8f0a18e83fc8723660b6000f21359d"
   },
   "settlements/dalab/dist/dalab.html": {
    "bytes": 1522031,

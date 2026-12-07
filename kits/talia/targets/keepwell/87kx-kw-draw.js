@@ -45,7 +45,7 @@ const TKW_DRESS={seed:39101,
 function kwCommand(G,o){const C=KW_PLAN.parts.command.C,cut=o.cut||null,cutLv=cut==='ground'?0:cut==='upper'?1:null,h=C.h,W=C.w,Dd=C.d,col=TKW_DRESS.cols({});
  vnReg('Keepwell: the Command',0,0,Math.max(W,Dd)/2,4*h+4);
  const pseudo={id:'kw.command'+(cut?'.'+cut:''),frame:{rooms:C.rooms.map(q=>Object.assign({},q,{face:q.z0<0?'S':'N',door:[r2c((q.x0+q.x1)/2),q.z0<0?q.z1:q.z0],range:'command'})),scale:1}};
- const L=KHALL.layout(pseudo,{}),site={id:pseudo.id,H:{id:pseudo.id,frame:{kind:'command',rooms:pseudo.frame.rooms}},cut,pieces:0,layout:L};
+ const L=TKW.layout(pseudo),site={id:pseudo.id,H:{id:pseudo.id,frame:{kind:'command',rooms:pseudo.frame.rooms}},cut,pieces:0,layout:L};
  const white=vC(KW_OID.white),red=vC(KW_OID.red);
  /* the terrace it stands on, granite faced, down to the ground (the site is placed at the terrace's height), and its stair */
  {const T=KW_PLAN.terrace,p=KW_PLAN.parts.command,x0=T.x0-p.x,x1=T.x1-p.x,z0=T.z0-p.z,z1=T.z1-p.z,ty=T.y,gr=vC(KW_OID.granite);
