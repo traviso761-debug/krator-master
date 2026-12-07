@@ -314,6 +314,47 @@
   ]
  });
 
+ /* 16. Highlands Republican & Highlands Rustic — Slavic/Carpathian + East Highland dougong + Alpine/Norse/Baronial/Caucasus */
+ KMH.registerDonor('highlands-republican',{
+  awning:[
+   {id:'prichelina_lace_eave',wealth:ALL,tris:105,tags:['wood','highlands','slavic'],name:'pierced prichelina lace bargeboard & shingled rain-hood'},
+   {id:'dougong_bracket_eave',wealth:MR,tris:130,tags:['wood','highlands','dougong'],name:'East Highland stepped dougong bracket & caihua lintel canopy'}
+  ],
+  door_trim:[
+   {id:'nalichnik_surround',wealth:ALL,tris:110,tags:['wood','highlands','slavic'],name:'painted Slavic nalichnik carved portal surround'}
+  ],
+  window_grill:[
+   {id:'carpathian_iron_grille',wealth:MR,tris:105,tags:['iron','highlands'],name:'wrought Carpathian diamond-scroll window grille'}
+  ],
+  parapet_accent:[
+   {id:'gilded_shatior_finial',wealth:MR,tris:95,tags:['gold','highlands'],name:'gilded iron spire & solar rozetka finial'}
+  ],
+  fixture_light:[
+   {id:'republican_carriage_lamp',wealth:MR,tris:85,tags:['iron','lantern','highlands'],name:'wrought-iron Republican bracket carriage lantern'}
+  ],
+  yard_dress:[
+   {id:'republican_trade_casks',wealth:ALL,tris:115,tags:['wood','yard','highlands'],name:'iron-hooped highland cider casks & timber bench'}
+  ]
+ });
+ KMH.registerDonor('highlands-rustic',{
+  awning:[
+   {id:'aivani_fret_canopy',wealth:MR,tris:130,tags:['wood','highlands','caucasus'],name:'Tbilisi-carved overhanging aivani fretwork hood'},
+   {id:'horn_barge_hood',wealth:ALL,tris:95,tags:['wood','highlands','norse'],name:'crossed-horn carved timber porch hood'}
+  ],
+  door_trim:[
+   {id:'carved_rosette_portal',wealth:ALL,tris:105,tags:['wood','highlands','alpine'],name:'notched timber portal with solar rosette lintel & painted shield'}
+  ],
+  window_grill:[
+   {id:'geranium_flowerbox',wealth:ALL,tris:95,tags:['wood','floral','highlands','alpine'],name:'fretwork alpine window sill & red geranium flowerbox'}
+  ],
+  parapet_accent:[
+   {id:'crow_step_finial',wealth:MR,tris:95,tags:['stone','highlands','baronial'],name:'granite crow-stepped gable finial & slate weathervane'}
+  ],
+  yard_dress:[
+   {id:'stacked_woodpile_butt',wealth:ALL,tris:115,tags:['wood','yard','highlands'],name:'eave-sheltered split birch woodpile & coopered water butt'}
+  ]
+ });
+
  /* Canonical opt-in settlement/ward two-axis mixing presets (default anywhere unconfigured is 100% native, 0% detailMix) */
  KMH.PRESET_POLICIES={
   pure:fk=>KMH.mixPolicy({foundingKit:fk}),
@@ -342,7 +383,10 @@
   veil_quarantine_frontier:KMH.mixPolicy({foundingKit:'eternian',buildingMix:{eternian:.90,yusar:.10},detailMix:{rate:.35,donors:{yusar:1.0}}}),
   stil_wok_cordon:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:.55,eternian:.45},detailMix:{rate:.50,donors:{eternian:.55,yusar:.45}}}),
   carcosa_core:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:1.0},detailMix:{rate:.28,donors:{eternian:1.0}}}),
-  henge_core:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:1.0},detailMix:{rate:.24,donors:{eternian:.7,pylon:.3}}})
+  henge_core:KMH.mixPolicy({foundingKit:'yusar',buildingMix:{yusar:1.0},detailMix:{rate:.24,donors:{eternian:.7,pylon:.3}}}),
+  highlands_roketstad:KMH.mixPolicy({foundingKit:'highlands-republican',buildingMix:{'highlands-republican':.82,'highlands-rustic':.18},detailMix:{rate:.22,donors:{'highlands-rustic':.7,'iziz-vernacular':.3}}}),
+  highlands_canton_border:KMH.mixPolicy({foundingKit:'highlands-rustic',buildingMix:{'highlands-rustic':.72,'highlands-republican':.28},detailMix:{rate:.24,donors:{'highlands-republican':.75,dalab:.25}}}),
+  highlands_ardent_burgh:KMH.mixPolicy({foundingKit:'highlands-rustic',buildingMix:{'highlands-rustic':.90,'highlands-republican':.10},detailMix:{rate:.18,donors:{'highlands-republican':1.0}}})
  };
 })();
 if(typeof module!=='undefined')module.exports=typeof KMODHOUSE!=='undefined'?KMODHOUSE:require('./10-core-modhouse.js');

@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 85,
-  "totalPieces": 3277,
+  "totalPieces": 3283,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -29638,7 +29638,7 @@
       "pack": "highlands",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 111,
+      "pieceCount": 114,
       "tradeCount": 34,
       "order": [
         "hl_rep_house_poor_a",
@@ -29751,7 +29751,10 @@
         "hl_rep_farm_reclaimed",
         "hl_rep_pens_reclaimed",
         "hl_rep_windmill_reclaimed",
-        "hl_rep_watermill_reclaimed"
+        "hl_rep_watermill_reclaimed",
+        "hl_rep_mod_poor",
+        "hl_rep_mod_middle",
+        "hl_rep_mod_rich"
       ],
       "pieces": {
         "hl_rep_house_poor_a": {
@@ -31118,6 +31121,42 @@
             "farm",
             "industry"
           ]
+        },
+        "hl_rep_mod_poor": {
+          "name": "Modular house (poor)",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0,
+          "variants": 6,
+          "family": "Modular dwellings — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rep_mod_middle": {
+          "name": "Modular house (middle)",
+          "w": 18.0,
+          "d": 18.0,
+          "h": 13.0,
+          "variants": 6,
+          "family": "Modular dwellings — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rep_mod_rich": {
+          "name": "Modular house (rich)",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 18.0,
+          "variants": 6,
+          "family": "Modular dwellings — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
         }
       },
       "trades": {
@@ -31270,7 +31309,7 @@
       "pack": "highlands",
       "defaultDoorH": 2.2,
       "access": "ground",
-      "pieceCount": 106,
+      "pieceCount": 109,
       "tradeCount": 41,
       "order": [
         "hl_rus_house_poor_a",
@@ -31378,7 +31417,10 @@
         "hl_rus_close_row_reclaimed",
         "hl_rus_pend_tenement_reclaimed",
         "hl_rus_tower_house_reclaimed",
-        "hl_rus_clan_koshki_reclaimed"
+        "hl_rus_clan_koshki_reclaimed",
+        "hl_rus_mod_poor",
+        "hl_rus_mod_middle",
+        "hl_rus_mod_rich"
       ],
       "pieces": {
         "hl_rus_house_poor_a": {
@@ -32689,6 +32731,42 @@
           "wealth": "rich",
           "types": [
             "civic",
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_mod_poor": {
+          "name": "Highlands Rustic modular house (poor)",
+          "w": 11.0,
+          "d": 11.0,
+          "h": 7.0,
+          "variants": 6,
+          "family": "Modular dwellings — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_mod_middle": {
+          "name": "Highlands Rustic modular house (middle)",
+          "w": 15.0,
+          "d": 16.0,
+          "h": 11.0,
+          "variants": 6,
+          "family": "Modular dwellings — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_mod_rich": {
+          "name": "Highlands Rustic modular house (rich)",
+          "w": 22.0,
+          "d": 22.0,
+          "h": 16.0,
+          "variants": 6,
+          "family": "Modular dwellings — rich",
+          "wealth": "rich",
+          "types": [
             "single-family dwelling"
           ]
         }

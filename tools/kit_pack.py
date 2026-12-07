@@ -800,6 +800,12 @@ def _seal_vernacular(spec):
                 base_map[f] = khl.path(f)
         if branch == 'rustic':
             base_map['79b-rep-salvage.js'] = khl.path('79b-rep-salvage.js')
+        hedir = os.path.join(hdir, 'extra')
+        if os.path.isdir(hedir):
+            tag = '-hl-rep-mod-' if branch == 'republican' else '-hl-rus-mod-'
+            for f in sorted(os.listdir(hedir)):
+                if f.startswith('88') and f.endswith('.js') and (tag in f or '-hl-graft-' in f):
+                    base_map[f] = os.path.join(hedir, f)
     elif mode == 'painted-men':
         hdir = os.path.join(ROOT, 'kits', 'highlands')
         pdir = os.path.join(ROOT, 'kits', 'painted-men')

@@ -76,7 +76,24 @@ function pylmodDraw(H) {
     for (const s of [-1, 1]) vBeam([ux + s * 1.25, uy - 1.1, ZW + 0.4], [ux + s * 1.25, uy + 0.02, uz + ud * 0.35], 0.15, col.gunmetal, 'vIron');
     pynPorthole(ux, uy + 1.2, uz + ud / 2, 0, 0.48, col.orange, 'G', 3, col.gunmetal);
     pynHexPod(-2.3, uy + 1.25, uz + 1.2, 0, 1.25, 3.2, 0, col.white, 'G', 'pyHex');
-    vnLadder(bp.cx - bp.w / 2 + 0.65, F.plinth, zf + 0.25, 0, bp.h + 0.25, vC(VPAL.woodPoor[0]));
+    /* walkable exterior steel stair flight with solid treads, stringers & orange handrail to upper pod deck */
+    {
+      const rise = bp.h + 0.22, n = Math.max(11, Math.round(rise / 0.22)), run = 2.6, sw = 0.92;
+      const sx0 = bp.cx - bp.w / 2 - 0.55, sz0 = zf + 0.45, sz1 = sz0 - run;
+      const tread = run / n, rh = rise / n;
+      for (let k = 0; k < n; k++) {
+        const stY = F.plinth + (k + 1) * rh, stZ = sz0 - (k + 0.5) * tread;
+        vB('vIron', sx0, stY - 0.05, stZ, sw, 0.05, tread + 0.04, 0, col.gunmetal);
+      }
+      for (const sg of [-1, 1]) {
+        const ox = sx0 + sg * (sw * 0.5 + 0.04);
+        vBeam([ox, F.plinth + 0.10, sz0], [ox, F.plinth + rise - 0.04, sz1], 0.14, col.gunmetal, 'vIron');
+        vBeam([ox, F.plinth + 0.95, sz0], [ox, F.plinth + rise + 0.88, sz1], 0.06, col.orange, 'vIron');
+        vB('vIron', ox, F.plinth, sz0, 0.07, 0.95, 0.07, 0, col.gunmetal);
+        vB('vIron', ox, F.plinth + rise, sz1, 0.07, 0.88, 0.07, 0, col.gunmetal);
+      }
+      vB('vIron', sx0, F.plinth + rise - 0.06, sz1 - 0.35, sw + 0.12, 0.08, 0.72, 0, col.gunmetal);
+    }
     PYLMOD_DRAW.drawIndustrialRig(H, bp.cx, F.plinth, F.plinth + bp.h + 0.16, zf, bp.w, bp.d, col);
     graftCtx.door = { x: bp.cx, y: F.plinth, z: zf, ry: 0, w: 1.0, h: 2.15 };
     graftCtx.wins.push({ x: bp.cx + 1.75, y: F.plinth + 0.85, z: zf, ry: 0, w: 1.05, h: 1.25 });
@@ -425,8 +442,36 @@ function pylmodDraw(H) {
     vnHollowFlush(C);
     if (H.interior && H.interior.bodies && H.interior.bodies.length && typeof KratorInteriors !== 'undefined') {
       vnIxStructure(C, H.interior);
+      pylmodDressIxStairs(H, col);
     }
     C.hollow.length = 0;
+  }
+}
+
+function pylmodDressIxStairs(H, col) {
+  if (!H.interior || typeof VHOLLOW === 'undefined' || !VHOLLOW.plans) return;
+  const inst = VHOLLOW.plans[H.interior.key];
+  if (!inst || !inst.buildings) return;
+  const stC = col.gunmetal, rlC = col.orange;
+  for (const Bd of inst.buildings) {
+    for (const S of Bd.stairs || []) {
+      if (!S.foot || !S.top || !S.dir) continue;
+      const d = S.dir, side = [-d[1], d[0]], hw = S.w * 0.5 + 0.04;
+      for (const sg of [-1, 1]) {
+        const ox = side[0] * sg * hw, oz = side[1] * sg * hw;
+        vBeam([S.foot[0] + ox, S.y0 + 0.12, S.foot[1] + oz], [S.top[0] + ox, S.y1 - 0.06, S.top[1] + oz], 0.14, stC, 'vIron');
+        vBeam([S.foot[0] + ox, S.y0 + 0.96, S.foot[1] + oz], [S.top[0] + ox, S.y1 + 0.88, S.top[1] + oz], 0.06, rlC, 'vIron');
+        vB('vIron', S.foot[0] + ox, S.y0, S.foot[1] + oz, 0.07, 0.96, 0.07, 0, stC);
+        vB('vIron', S.top[0] + ox, S.y1, S.top[1] + oz, 0.07, 0.88, 0.07, 0, stC);
+      }
+      if (S.kind !== 'stair') {
+        const rise = S.y1 - S.y0, n = Math.max(10, Math.round(rise / 0.22));
+        for (let i = 1; i < n; i++) {
+          const f = i / n;
+          vB('vIron', S.foot[0] + (S.top[0] - S.foot[0]) * f, S.y0 + rise * f - 0.04, S.foot[1] + (S.top[1] - S.foot[1]) * f, S.w, 0.05, 0.18, S.ry, stC);
+        }
+      }
+    }
   }
 }
 

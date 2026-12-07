@@ -467,19 +467,30 @@ function etModDraw(H){
      }
     }
 
+    let roofWell=null;
     if(F.storeys>1){
      const ys=[];
      for(let s=0;s<F.storeys;s++)ys.push(y0+s*F.sh);
-     const SC=svStairCase({x0:-W0*.5+.32,x1:-W0*.5+1.36,z0:Math.max(-D0*.5+.36,D0*.5-4.6),z1:D0*.5-.36},ys,{w:.92,mk:'timber',col:P('timberL'),scol:P('timber'),rail:'right'});
+     if(H.slots['F.roof']==='canal_deco_parapet')ys.push(wy+.20);
+     const stRect={x0:-W0*.5+.32,x1:-W0*.5+1.36,z0:Math.max(-D0*.5+.36,D0*.5-4.6),z1:D0*.5-.36};
+     const SC=svStairCase(stRect,ys,{w:.92,mk:'timber',col:P('timberL'),scol:P('timber'),rail:'right'});
+     /* Sloped timber stair carriage under each flight for structural backing */
+     const sxm=(stRect.x0+stRect.x1)*.5;
+     svNoWalk(()=>{
+      for(let s=0;s+1<ys.length;s++){
+       beam('timber',[sxm,ys[s]+.04,stRect.z0+.06],[sxm,ys[s+1]-.10,stRect.z1-.06],.86,P('timber'),false,0,.10);
+      }
+     });
      for(let s=1;s<F.storeys;s++){
       svWell('timber',0,y0+s*F.sh-.18,0,W0-.56,.18,D0-.56,P('timber'),SC.wells[s-1]);
      }
+     if(H.slots['F.roof']==='canal_deco_parapet')roofWell=SC.wells[F.storeys-1];
     }
 
     const rs=etModRoofSpec(H);
     if(H.slots['F.roof']==='canal_deco_parapet'){
      const upMk=etModWallMk(H,true),upCol=etModWallCol(upMk,H,true);
-     box(upMk,0,wy,0,W0,.20,D0,P('limeShade'));
+     svWell(upMk,0,wy,0,W0,.20,D0,P('limeShade'),roofWell);
      etParapet(W0,D0,wy+.20,.75,{crown:true,crownX:F.door.x,crownW:Math.min(2.6,W0*.55),steps:3,col:upCol,cope:P('limeShade')});
      etOculus(F.door.x,wy+1.15,D0*.5+.02,.36,{mk:H.region==='exiles'?'stone':'lime',col:H.region==='exiles'?new THREE.Color(ETMOD_COL.basalt):P('limeShade'),lit:true});
      etModVerticalFinial(0,wy+1.85,0,H.lot.h-.35,H);

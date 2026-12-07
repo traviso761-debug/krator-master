@@ -55,6 +55,21 @@ function wdmodDraw(H, o) {
       for (const r of P.rooms) if (r.face) WDMOD_DRAW.drawOpening(H, P, r, S);
       for (const Ht of P.hatches) WDMOD_DRAW.drawHatch(P, Ht, S);
       for (const L of P.ladders) wdLadder(L, S);
+      /* Walkable stepped sandstone & cedar cliff-terrace stair climbing from forecourt ledge to 2F terrace */
+      {
+        const stH = P.storey + 0.11, stN = 12, stW = 1.05, stTr = 0.27, stRs = stH / stN;
+        const stX = P.bounds.x0 - 0.72, stZ0 = P.bounds.z1 + 0.40;
+        for (let i = 0; i < stN; i++) {
+          const sy = (i + 1) * stRs, sz = stZ0 - (i + 0.5) * stTr;
+          box('sand', stX, 0, sz, stW, sy, stTr + 0.02, wdPal('sand'));
+        }
+        /* Top landing slab bridging cleanly onto the 2F terrace + sloped cedar stringers */
+        const topZ = stZ0 - stN * stTr - 0.45;
+        box('sand', stX + 0.25, stH - 0.16, topZ, stW + 0.55, 0.16, 0.92, wdPal('sand'));
+        for (const sx of [-stW * 0.5 - 0.08, stW * 0.5 + 0.08]) {
+          beam('pole', [stX + sx, 0.10, stZ0], [stX + sx, stH + 0.10, stZ0 - stN * stTr], 0.16, wdPal('pole'), false);
+        }
+      }
       WDMOD_DRAW.drawSideChaitya(St.chaitya, S);
       for (const gv of St.gavaksas) { wdGav(gv.x, gv.y, gv.z, gv.s); S.gavaksas++; }
       if (St.kiva) {
