@@ -12,6 +12,7 @@ https://claude.ai/artifact/H8dwc8PQetUMZBHo5NkJUY (`gallery/README.md`, "Longson
 ```
 python3 build.py                                   # dist/longsong.html (+ its three texture sidecars: the library pack splits at its size cap)
 python3 verify.py dist/longsong.html --assert [--views "Longsong from across the stream (north),The Procrastinator"] [--out shots]
+python3 ../../tools/harness.py lock --lane arc -- python3 ../../tools/asbuilt/asbuilt.py dist/longsong.html --adapter longsong --out asbuilt   # the as-built sheets (KRATOR_GL=gpu)
 ```
 
 Query switches: `?noflora=1` (no Oidong kit: a quick look at the architecture, ~50 s headless), `?q=0.5` (the kit at
@@ -250,3 +251,14 @@ chortens, the name walls, the card cabinets, the map table, the council's table,
 room; the interiors come from the bake. Negatives: a room ROOMS.md names that is not recorded, a room through the Red
 Palace's wall, two rooms on one floor, a door on one room's wall only, a room with no way in, a room lacking what it
 must hold, a piece outside its room.
+
+
+## As built (`tools/asbuilt`)
+
+`asbuilt/` is the page read back into plans (`tools/asbuilt/README.md`): a sheet per storey of every unit the cutaway
+knows (SVG and PNG, the rooms from `LS.ROOMS` coloured by use over a top-down picture of the drawn storey, the cut walls,
+the doors), sheets for heights no storey is recorded at where the drawing encloses space, and `FINDINGS.md`: enclosed
+space no room claims, rooms whose drawn floor or ceiling is off their record, doors into walls or onto no room, pieces
+over voids, overlaps, unfurnished rooms. `asbuilt/REVIEW.md` is the first run's findings read by hand (2026-12-07, the
+drum branch's page): which are faults and which the tool's reading. Rerun it after a change to the ranges, the rooms or
+the interiors; it only reads the page.
