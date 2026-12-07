@@ -79,7 +79,7 @@ func _plan() -> void:
 			{"night": true, "wait_s": 0.0 if k == 0 else 12.0})
 	# H: body stone x metal. The seed is the first that rolls the pair (neither can be asked for in the record)
 	for body: String in ["dark", "pale", "cast"]:
-		for metal: String in ["mega_bronze", "mega_iron", "mega_gold"]:
+		for metal: String in ["mega_bronze", "mega_copper", "mega_iron", "mega_gold"]:
 			var s := 1
 			while true:
 				var dna: Dictionary = KMega.design_dna(s, "winged_totem")
@@ -87,6 +87,22 @@ func _plan() -> void:
 					break
 				s += 1
 			_cell("material", "%s stone, %s" % [body, metal.trim_prefix("mega_")], {"sil": "winged_totem", "design_seed": s})
+	# I: the two carved bodies (never with gold) on each dark metal and close to; then the relief's four tints
+	for body: String in ["carved", "relief"]:
+		for metal: String in ["mega_bronze", "mega_copper", "mega_iron"]:
+			var s := 1
+			while KMega.design_dna(s, "winged_totem")["body_style"] != body or KMega.design_dna(s, "winged_totem")["metal_style"] != metal:
+				s += 1
+			_cell("material", "%s stone, %s" % [body, metal.trim_prefix("mega_")], {"sil": "winged_totem", "design_seed": s})
+		var c := 1
+		while KMega.design_dna(c, "gouged_chevron")["body_style"] != body:
+			c += 1
+		_cell("material", "close %s" % body, {"sil": "gouged_chevron", "design_seed": c}, {"near": true})
+	var r := 1
+	while KMega.design_dna(r, "cast_pillar")["body_style"] != "relief" or KMega.design_dna(r, "cast_pillar")["metal_style"] != "mega_iron":
+		r += 1
+	for tint: String in KMega.RELIEF_TINT:
+		_cell("material", "relief tinted %s" % tint, {"sil": "cast_pillar", "design_seed": r, "tint": tint})
 
 
 func _initialize() -> void:

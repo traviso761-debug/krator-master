@@ -50,6 +50,13 @@ const SILHOUETTES := [
 ]
 
 
+## the spiral relief's tints (linear), and which of them stand off each metal trim
+const RELIEF_TINT := {"bone": Vector3(0.74, 0.70, 0.62), "slate": Vector3(0.15, 0.23, 0.36), "oxblood": Vector3(0.36, 0.09, 0.07),
+	"jade": Vector3(0.12, 0.30, 0.22)}
+const RELIEF_AGAINST := {"mega_bronze": ["bone", "oxblood"], "mega_iron": ["bone", "slate", "oxblood", "jade"],
+	"mega_copper": ["bone", "slate"]}
+
+
 static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	var inlay := HtPatterns.megalith_inlay_tex()
 	var rock_alb: Texture2D = null
@@ -101,6 +108,27 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	into["mega_ruined_amber"] = make_mega.call(Vector3(0.18, 0.17, 0.16), 0.66, 0.10, Vector3(0.96, 0.52, 0.14), 0.52, 0.66, 0.14, 0.86, 0.0)
 	into["mega_lunar_cyan"] = make_mega.call(Vector3(0.18, 0.20, 0.23), 0.78, 0.14, Vector3(0.26, 0.94, 0.90), 0.88, 0.0, 0.05, 0.18, 1.0)
 
+	# the carved body: pale glyph-cut sandstone, no inlay of its own (the carving is the ornament)
+	var carved_dir := repo_root + "/core/materials/library/stone.carved.glyph.sandstone/"
+	if FileAccess.file_exists(carved_dir + "albedo.jpg"):
+		var carved: ShaderMaterial = make_mega.call(Vector3(0.72, 0.70, 0.66), 0.0, 0.0, Vector3(0.18, 0.90, 0.84), 0.0)
+		var carved_cache := {}
+		carved.set_shader_parameter("rock_albedo", KratorKmat._tex(carved_dir + "albedo.jpg", carved_cache))
+		carved.set_shader_parameter("rock_normal", KratorKmat._tex(carved_dir + "normal.jpg", carved_cache, "normal"))
+		carved.set_shader_parameter("rock_tile_m", Vector2(5.0, 5.0))
+		into["mega_carved"] = carved
+
+	# the relief body: pale spiral-and-circuit carving, one material per tint
+	var relief_dir := repo_root + "/core/materials/library/stone.carved.spiral.circuit/"
+	if FileAccess.file_exists(relief_dir + "albedo.jpg"):
+		var relief_cache := {}
+		for tint: String in RELIEF_TINT:
+			var relief: ShaderMaterial = make_mega.call(RELIEF_TINT[tint], 0.0, 0.0, Vector3(0.18, 0.90, 0.84), 0.0)
+			relief.set_shader_parameter("rock_albedo", KratorKmat._tex(relief_dir + "albedo.jpg", relief_cache))
+			relief.set_shader_parameter("rock_normal", KratorKmat._tex(relief_dir + "normal.jpg", relief_cache, "normal"))
+			relief.set_shader_parameter("rock_tile_m", Vector2(6.0, 6.0))
+			into["mega_relief_" + tint] = relief
+
 	var br := StandardMaterial3D.new()
 	br.albedo_color = Color(0.14, 0.25, 0.21)
 	br.metallic = 0.72
@@ -118,11 +146,18 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	gd.metallic = 0.88
 	gd.roughness = 0.30
 	into["mega_gold"] = gd
-	# texture wiring (tests/texture_wiring_audit.gd): the bands, crowns and caps on real metal PBR sets (patinated bronze sheet,
-	# beaten iron, fish-scale gilt) instead of flat colours; the flat ones above stay only if a pack is missing
-	KTexWire.put(into, "mega_bronze", repo_root, "settlements/jimjam/tex", "verdigris", Vector3(0.36, 0.58, 0.50), false, {"tile": Vector2(1.4, 1.4), "metal": 0.72, "normal": 0.9})
-	KTexWire.put(into, "mega_iron", repo_root, "settlements/longsong/tex", "lead", Vector3(0.12, 0.12, 0.13), true, {"tile": Vector2(1.2, 1.2), "metal": 0.82, "rough_lift": 0.10})
-	KTexWire.put(into, "mega_gold", repo_root, "settlements/longsong/tex", "gilt", Vector3(0.80, 0.62, 0.30), false, {"tile": Vector2(0.9, 0.9), "metal": 0.88, "normal": 0.8})
+	var cu := StandardMaterial3D.new()
+	cu.albedo_color = Color(0.30, 0.15, 0.09)
+	cu.metallic = 0.70
+	cu.roughness = 0.48
+	into["mega_copper"] = cu
+	# texture wiring (tests/texture_wiring_audit.gd): the bands, crowns and caps on the megaliths' own metal sets (material
+	# library: black inlaid bronze, meteoric iron, tarnished electrum, streaked copper); the flat colours above stay only if
+	# a set is missing
+	KTexWire.put_library(into, "mega_bronze", repo_root, "metal.bronze.black.inlaid", Vector3.ONE, {"tile": Vector2(2.4, 2.4), "metal": 0.60, "normal": 0.9})
+	KTexWire.put_library(into, "mega_iron", repo_root, "metal.iron.meteoric", Vector3.ONE, {"tile": Vector2(1.8, 1.8), "metal": 0.60, "normal": 1.0})
+	KTexWire.put_library(into, "mega_gold", repo_root, "metal.electrum.tarnished", Vector3.ONE, {"tile": Vector2(1.6, 1.6), "metal": 0.82, "normal": 0.8})
+	KTexWire.put_library(into, "mega_copper", repo_root, "metal.copper.weathered.streaked", Vector3.ONE, {"tile": Vector2(2.6, 2.6), "metal": 0.55, "normal": 0.8})
 
 	var make_slit := func(bcol: Vector3, gcol: Vector3, gstr: float, duty: float, rate: float, flk: float, lunar := 0.0) -> ShaderMaterial:
 		var sm := ShaderMaterial.new()
@@ -182,6 +217,20 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 	var body_styles := ["dark", "pale", "cast", "dark"]
 	var metal_styles := ["mega_bronze", "mega_iron", "mega_gold"]
 	var base_styles := ["saucer", "flared_roots", "stepped", "twin_feet", "plinth"]
+	var metal: String = metal_styles[absi(KRand.mix32(h + 29)) % metal_styles.size()]
+	# half the bronze designs are copper (a second roll, so no other design changes)
+	if metal == "mega_bronze" and u.call(13) > 0.5:
+		metal = "mega_copper"
+	var body: String = body_styles[absi(KRand.mix32(h + 23)) % body_styles.size()]
+	if u.call(14) > 0.7:
+		body = "carved"
+	elif u.call(15) > 0.7:
+		body = "relief"
+	# gold, glyph stone and spiral relief are never side by side: the two carved bodies take a darker metal
+	if (body == "carved" or body == "relief") and metal == "mega_gold":
+		var dark := ["mega_bronze", "mega_iron", "mega_copper"]
+		metal = dark[absi(KRand.mix32(h + 37)) % dark.size()]
+	var tints: Array = RELIEF_AGAINST.get(metal, ["bone"])
 	return {
 		"seed": design_seed,
 		"family": fam,
@@ -192,8 +241,9 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 		"asym": lerpf(-0.9, 0.9, u.call(5)),
 		"cant": lerpf(0.08, 0.22, u.call(6)) if u.call(7) > 0.62 else 0.0,
 		"pipes": 8 + (absi(KRand.mix32(h + 19)) % 5),
-		"body_style": body_styles[absi(KRand.mix32(h + 23)) % body_styles.size()],
-		"metal_style": metal_styles[absi(KRand.mix32(h + 29)) % metal_styles.size()],
+		"body_style": body,
+		"metal_style": metal,
+		"tint": tints[absi(KRand.mix32(h + 41)) % tints.size()],
 		"base_style": base_styles[absi(KRand.mix32(h + 31)) % base_styles.size()],
 		"comb_teeth": u.call(8) > 0.45,
 		"flange_rings": u.call(9) > 0.42,
@@ -219,6 +269,8 @@ static func _stone_mat(mats: Dictionary, dna: Dictionary, glow: String, state :=
 		return "mega_glow_amber"
 	var bs := str(dna.get("body_style", "dark"))
 	var k := "mega_" + bs
+	if bs == "relief":
+		k += "_" + str(dna.get("tint", "bone"))
 	if mats.has(k):
 		return k
 	return "mega_inert" if mats.has("mega_inert") else "cyclopean"
@@ -245,6 +297,8 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	var dseed := int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
 	var sil := str(rec.get("sil", rec.get("arch", "")))
 	var dna := design_dna(dseed, sil)
+	if rec.has("tint"):   # the relief's colour, chosen by whoever places the stone beside others
+		dna["tint"] = str(rec["tint"])
 
 	var positions: Array = []   # [[local_x, local_z, local_yaw, tilt_roll, member_idx]]
 	if formation == "twins":
@@ -305,7 +359,7 @@ static func _place_member(
 ) -> void:
 	var sm := _stone_mat(mats, dna, glow, state, cycle)
 	var bm := _metal_mat(mats, str(dna["metal_style"]))
-	var gm := _metal_mat(mats, "mega_gold")
+	var gm := bm if str(dna["body_style"]) in ["carved", "relief"] else _metal_mat(mats, "mega_gold")
 	var w := float(dna["w"]) * sc
 	var d := float(dna["d"]) * sc
 	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, w * 1.35 + 1.5, d * 1.35 + 1.5)
@@ -337,10 +391,10 @@ static func _place_member(
 		B.frustum(sm, 0.0, 0.0, -foot, h_stub, w, d, w * 0.8, d * 0.8, true, true, false, bm)
 		# Fallen fractured upper monolith half-buried in the soil
 		var fall_yaw := 0.35 + float(midx) * 1.1
-		B.push(Transform3D(Basis(Vector3.UP, fall_yaw) * Basis(Vector3.BACK, 1.32), Vector3(w * 0.6, -0.35, d * 0.4)))
+		B.push(_toppled(B, ground, origin, fall_yaw, 1.32, Vector3(w * 0.6, -0.35, d * 0.4), float(dna["h"]) * sc * 0.54))
 		_build_anatomy(B, dna, sm, bm, gm, mats, "none", "ruined", cycle, sc * 0.72, 0.5, 0.75)
 		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, w * 0.95, sc)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, w * 0.95, sc, ground, origin)
 		B.pop()
 		return
 
@@ -348,10 +402,10 @@ static func _place_member(
 	B.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, cant), Vector3(wx, gy, wz) - origin))
 	_build_anatomy(B, dna, sm, bm, gm, mats, glow, state, cycle, sc, foot, h_frac)
 	if state == "semi":
-		B.push(Transform3D(Basis(Vector3.UP, 0.75) * Basis(Vector3.BACK, 1.34), Vector3(-w * 0.9, -0.25, d * 0.7)))
+		B.push(_toppled(B, ground, origin, 0.75, 1.34, Vector3(-w * 0.9, -0.25, d * 0.7), float(dna["h"]) * sc * 0.36))
 		B.frustum(sm, 0.0, 0.0, 0.0, float(dna["h"]) * sc * 0.36, w * 0.55, d * 0.55, w * 0.32, d * 0.32, true, true, false)
 		B.pop()
-		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, w * 0.85, sc)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, w * 0.85, sc, ground, origin)
 	B.pop()
 
 
@@ -369,6 +423,7 @@ static func _build_anatomy(
 
 	if with_base:
 		_add_base(B, dna, sm, bm, sc, foot, w, d)
+	var body0 := _marks(B)
 
 	match fam:
 		"spomenik_fin":
@@ -401,7 +456,6 @@ static func _build_anatomy(
 				for gz: float in [-1.0, 1.0]:
 					B.frustum(sm, gx * w * 0.26, gz * d * 0.24, 0.0, h, w * 0.34, d * 0.34, w * 0.24 * tap, d * 0.24 * tap, true, true, false)
 			B.cone(sm, 0.0, 0.0, -foot * 0.5, h * 0.18, w * 0.98, w * 0.48, 16, true, true, true)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.82, sc)
 		"winged_totem":
 			# Central stepped pier + connected cantilevered wing brackets enclosing tall vertical voids + upper portal (ref f429a3d3)
 			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.42, d * 0.65, w * 0.34, d * 0.54, true, true, false)
@@ -409,7 +463,7 @@ static func _build_anatomy(
 				B.box(sm, Vector3(sgn * w * 0.36, h * 0.22, 0.0), Vector3(w * 0.46, h * 0.14, d * 0.34), 0.0, true)
 				B.box(sm, Vector3(sgn * w * 0.44, h * 0.72, 0.0), Vector3(w * 0.42, h * 0.26, d * 0.38), 0.0, true)
 				B.box(sm, Vector3(sgn * w * 0.54, h * 0.48, 0.0), Vector3(w * 0.16, h * 0.64, d * 0.34), 0.0, true)
-				B.box(bm, Vector3(sgn * w * 0.42, h * 0.86, 0.0), Vector3(w * 0.46, 0.28 * sc, d * 0.42), 0.0, false)
+				B.box(bm, Vector3(sgn * w * 0.42, h * 0.85, 0.0), Vector3(w * 0.46, 0.28 * sc, d * 0.42), 0.0, false)
 			# Upper square recessed portal frame
 			B.box(bm, Vector3(0.0, h * 0.86, d * 0.30), Vector3(w * 0.24, w * 0.24, 0.32 * sc), 0.0, false)
 		"louvred_cutout":
@@ -447,11 +501,10 @@ static func _build_anatomy(
 				var bh := h * (0.58 + KRand.unit(KRand.mix32(hk + 2)) * 0.42)
 				var bw := w * (0.30 + KRand.unit(KRand.mix32(hk + 3)) * 0.14)
 				B.box(sm, Vector3(cos(ang) * r + cleft, bh * 0.5, sin(ang) * r * 0.7), Vector3(bw, bh, bw * 0.85), 0.0, true)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.72, sc)
 		"crown_halo":
 			# Twin bronze-ribbed piers cradling a concentric overhead halo ring + inner sight-bore
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.34, 0.0, 0.0, h * 0.66, w * 0.30, d * 0.48, w * 0.24, d * 0.40, true, true, false)
+				B.frustum(sm, sgn * w * 0.34, 0.0, 0.0, maxf(h * 0.66, h * 0.74 - w * 0.19), w * 0.30, d * 0.48, w * 0.24, d * 0.40, true, true, false)
 				B.box(bm, Vector3(sgn * w * 0.34, h * 0.46, 0.0), Vector3(w * 0.34, 0.30 * sc, d * 0.52), 0.0, false)
 			var halo_cy := h * 0.74
 			var hr := w * 0.42
@@ -461,7 +514,6 @@ static func _build_anatomy(
 				B.box(bm, Vector3.ZERO, Vector3(hr * 0.58, 0.34 * sc, d * 0.42), 0.0, false)
 				B.box(sm, Vector3(0.0, -0.24 * sc, 0.0), Vector3(hr * 0.54, 0.24 * sc, d * 0.34), 0.0, false)
 				B.pop()
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.64, sc)
 		"wafer_caged":
 			# Stratified notched capacitor wafer stack clamped inside dark flanking piers
 			for sgn: float in [-1.0, 1.0]:
@@ -470,14 +522,12 @@ static func _build_anatomy(
 				var wy := h * (0.14 + float(wi) * 0.095)
 				var wm := bm if wi % 2 == 0 else sm
 				B.box(wm, Vector3(0.0, wy, 0.0), Vector3(w * 0.54, h * 0.055, d * 0.62), 0.0, wi < 2)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.88, sc)
 		"tuning_fork":
 			# Tapered twin alloy-stone blades rising cleanly on splayed root legs around an acoustic cleft
 			B.box(bm, Vector3(0.0, h * 0.16, 0.0), Vector3(w * 0.78, h * 0.28, d * 0.52), 0.0, true)
 			for sgn: float in [-1.0, 1.0]:
-				B.frustum(sm, sgn * w * 0.24, 0.0, h * 0.24, h * 0.78, w * 0.28, d * 0.46, w * 0.12, d * 0.26, true, true, false)
+				B.frustum(sm, sgn * w * 0.24, 0.0, h * 0.24, h * 1.02, w * 0.28, d * 0.46, w * 0.12, d * 0.26, true, true, false)
 				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(sgn * w * 0.16, h * 0.66, 0.0), Vector3(0.14 * sc, h * 0.54, d * 0.30), 0.0, false)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.90, sc)
 		"circuit_spire":
 			# Planar alloy blade spire with concentric target oculus rings & louver vanes
 			B.frustum(sm, 0.0, 0.0, 0.0, h * 1.06, w * 0.56, d * 0.34, w * 0.22, d * 0.20, true, true, false)
@@ -488,7 +538,6 @@ static func _build_anatomy(
 				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * w * 0.24, h * 0.62 + sin(a) * w * 0.24, d * 0.16)))
 				B.box(bm, Vector3.ZERO, Vector3(w * 0.22, 0.22 * sc, 0.26 * sc), 0.0, false)
 				B.pop()
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.92, sc)
 		"gouged_chevron":
 			# Dark gouged monolith bitten by diagonal pale structural chevron ribs
 			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.74, d * 0.66, w * 0.48, d * 0.44, true, true, false)
@@ -509,23 +558,21 @@ static func _build_anatomy(
 					B.push(Transform3D(Basis(Vector3.UP, pa), Vector3(cos(pa) * w * 0.26, ry + h * 0.06, sin(pa) * d * 0.26)))
 					B.box(sm if k % 2 == 0 else bm, Vector3.ZERO, Vector3(w * 0.28, h * 0.14, d * 0.22), 0.0, k < 3)
 					B.pop()
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.86, sc)
 		"cycladic_idol":
 			# Faceted geometric torso + angular shoulder shelf + tall flat Cycladic head crest
 			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.58, w * 0.82, d * 0.58, w * 0.66, d * 0.46, true, true, false)
 			B.box(sm, Vector3(0.0, h * 0.64, 0.0), Vector3(w * 0.28, h * 0.14, d * 0.36), 0.0, true)
-			B.frustum(sm, 0.0, 0.0, h * 0.68, h * 0.34, w * 0.46, d * 0.40, w * 0.36, d * 0.30, true, true, false)
+			B.frustum(sm, 0.0, 0.0, h * 0.68, h * 1.02, w * 0.46, d * 0.40, w * 0.36, d * 0.30, true, true, false)
 			B.box(bm, Vector3(0.0, h * 0.86, d * 0.18), Vector3(0.26 * sc, h * 0.20, 0.22 * sc), 0.0, false)
 		"star_spindle":
 			# 6-fin tapered biconical bronze-core star spindle balanced on slender root struts
 			B.cone(bm, 0.0, 0.0, 0.0, h * 0.48, w * 0.14, w * 0.46, 12, true, true, true)
-			B.cone(sm, 0.0, 0.0, h * 0.48, h * 0.54, w * 0.46, w * 0.10, 12, true, true, true)
+			B.cone(sm, 0.0, 0.0, h * 0.48, h * 1.02, w * 0.46, w * 0.10, 12, true, true, true)
 			for fi in range(6):
 				var fa := TAU * float(fi) / 6.0
 				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(cos(fa) * w * 0.24, h * 0.48, sin(fa) * w * 0.24)))
 				B.box(bm, Vector3.ZERO, Vector3(w * 0.34, h * 0.72, 0.20 * sc), 0.0, fi < 2)
 				B.pop()
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.85, sc)
 		"helical_flute":
 			# Serrated twisted scalloped column rotating up its full height
 			for fi in range(11):
@@ -535,20 +582,17 @@ static func _build_anatomy(
 				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(0.0, fy + h * 0.045, 0.0)))
 				B.box(sm if fi % 3 != 0 else bm, Vector3.ZERO, Vector3(w * 0.54 * r_sc, h * 0.11, d * 0.40 * r_sc), 0.0, fi < 4)
 				B.pop()
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.78, sc)
 		"poem_stack":
 			# Interlocking dovetailed stepped blocks pierced by geometric keyhole windows
 			for bi in range(5):
 				var by := h * (0.10 + float(bi) * 0.18)
 				var sx := -w * 0.12 if bi % 2 == 0 else w * 0.12
-				B.box(sm if bi % 2 == 0 else bm, Vector3(sx, by, 0.0), Vector3(w * 0.70, h * 0.17, d * 0.54), 0.0, bi < 2)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.82, sc)
+				B.box(sm if bi % 2 == 0 else bm, Vector3(sx, by, 0.0), Vector3(w * 0.70, h * 0.19, d * 0.54), 0.0, bi < 2)
 		"reliquary_lantern":
 			# Blued-iron lantern housing with bowed bronze eave awning, disc bosses, and roof needle finial
 			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.62, w * 0.68, d * 0.68, w * 0.58, d * 0.58, true, true, false)
-			B.cone(bm, 0.0, 0.0, h * 0.60, h * 0.18, w * 0.96, w * 0.54, 14, true, true, true)
-			B.cone(bm, 0.0, 0.0, h * 0.76, h * 0.28, w * 0.22, w * 0.06, 10, true, true, true)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.58, sc)
+			B.cone(bm, 0.0, 0.0, h * 0.60, h * 0.78, w * 0.96, w * 0.54, 14, true, true, true)
+			B.cone(bm, 0.0, 0.0, h * 0.76, h * 1.04, w * 0.22, w * 0.06, 10, true, true, true)
 		"labyrinth_cubes":
 			# Stacked offset brutalist basalt relief cubes joined on a central core
 			B.box(bm, Vector3(0.0, h * 0.45, 0.0), Vector3(w * 0.34, h * 0.88, d * 0.34), 0.0, true)
@@ -558,7 +602,6 @@ static func _build_anatomy(
 				var oz := (KRand.unit(KRand.mix32(hk + 1)) - 0.5) * d * 0.42
 				var cw := w * lerpf(0.46, 0.72, KRand.unit(KRand.mix32(hk + 2)))
 				B.box(sm, Vector3(ox, h * (0.18 + float(ci) * 0.21), oz), Vector3(cw, h * 0.22, cw * 0.9), 0.0, ci < 2)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.78, sc)
 		"kerf_grid":
 			# Massive saw-cut monolith incised with deep horizontal & vertical glowing kerf trenches
 			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.82, d * 0.56, w * 0.68, d * 0.46, true, true, false)
@@ -566,7 +609,6 @@ static func _build_anatomy(
 				B.box(bm, Vector3(0.0, h * (0.24 + float(ki) * 0.18), 0.0), Vector3(w * 0.86, 0.22 * sc, d * 0.60), 0.0, false)
 			for kv: float in [-w * 0.18, 0.0, w * 0.18]:
 				B.box(bm, Vector3(kv, h * 0.52, 0.0), Vector3(0.20 * sc, h * 0.76, d * 0.60), 0.0, false)
-			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.86, sc)
 		_:
 			# "cast_pillar": Cylindrical/chamfered dark cast column with horizontal flange collars & gold plates (refs 9839473b, 495c0d5f, 39a1e71f)
 			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.31 * tap, 14, true, true, true)
@@ -576,20 +618,97 @@ static func _build_anatomy(
 			for k in range(3):
 				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(w * 0.18, h * (0.35 + k * 0.22), w * 0.22), Vector3(w * 0.28, h * 0.12, 0.26 * sc), 0.0, false)
 
-	# Modular secondary Ancient embellishments
-	if bool(dna["comb_teeth"]):
-		for ti in range(5):
-			var ty := h * (0.32 + float(ti) * 0.12)
-			B.box(bm, Vector3(-w * 0.48, ty, 0.0), Vector3(0.45 * sc, 0.28 * sc, 0.45 * sc), 0.0, false)
+	_cleft(B, mats, glow, state, cycle, str(fam), h, w, sc, body0)
+
+	# Modular secondary Ancient embellishments, each seated on the surface the kind actually has (kmegalith_check.gd)
 	if bool(dna["flange_rings"]) and fam != "cast_pillar":
 		B.box(bm, Vector3(0.0, h * 0.46, 0.0), Vector3(w * 0.98, 0.34 * sc, d * 0.78), 0.0, false)
-	if bool(dna["gold_inlays"]):
-		B.box(gm, Vector3(0.0, h * 0.74, d * 0.34), Vector3(w * 0.16, h * 0.28, 0.18 * sc), 0.0, false)
+	if bool(dna["gold_inlays"]) and fam == "oculus_dish":
+		# across the lintel: a bar up one pier, beside the ring, read as a letter of the Latin alphabet
+		var lz := _face_z(B, body0, _marks(B), 0.0, h * 0.90, 1.0)
+		if lz != -INF:
+			B.box(gm, Vector3(0.0, h * 0.90, lz + 0.04 * sc), Vector3(w * 0.56, h * 0.07, 0.18 * sc), 0.0, false)
+	elif bool(dna["gold_inlays"]):
+		var all := _marks(B)
+		# beside the cleft when it glows, so the plate does not cover it
+		var first := w * 0.22 if glow != "none" else 0.0
+		for px: float in [first, w * 0.26, -w * 0.26, w * 0.12, -w * 0.12]:
+			var front := -INF
+			var hits := 0
+			var low := 4
+			var high := 0
+			for k in range(5):
+				var z := _face_z(B, body0, all, px, h * (0.62 + 0.06 * float(k)), 1.0)
+				if z != -INF:
+					hits += 1
+					front = maxf(front, z)
+					low = mini(low, k)
+					high = maxi(high, k)
+			if hits >= 3:
+				# only as tall as the stone behind it, so it does not stand up past a shorter pillar
+				var y0 := h * (0.60 + 0.06 * float(low))
+				var y1 := h * (0.64 + 0.06 * float(high))
+				B.box(gm, Vector3(px, (y0 + y1) * 0.5, front + 0.04 * sc), Vector3(w * 0.16, y1 - y0, 0.18 * sc), 0.0, false)
+				break
+	if bool(dna["comb_teeth"]):
+		var all := _marks(B)
+		for ti in range(5):
+			var ty := h * (0.32 + float(ti) * 0.12)
+			for tz: float in [0.0, d * 0.24, -d * 0.24, d * 0.12]:
+				var reach := _hit(B, body0, all, Vector3(-w * 3.0, ty, tz), Vector3.RIGHT)
+				if reach != INF:
+					B.box(bm, Vector3(-w * 3.0 + reach - 0.15 * sc, ty, tz), Vector3(0.45 * sc, 0.28 * sc, 0.45 * sc), 0.0, false)
+					break
 	if bool(dna["crown_spurs"]) and h_frac > 0.85 and fam != "stacked_core" and fam != "organ_pipes":
-		for sx: float in [-w * 0.24, w * 0.24]:
-			B.box(sm, Vector3(sx, h + 0.75 * sc, 0.0), Vector3(0.52 * sc, 1.8 * sc, 0.52 * sc), 0.0, false)
+		var all := _marks(B)
+		for sgn: float in [-1.0, 1.0]:
+			var top := -INF
+			var at := Vector2.ZERO
+			for fx: float in [0.24, 0.34, 0.14, 0.42, 0.06]:
+				for tz: float in [0.0, d * 0.24, -d * 0.24]:
+					var reach := _hit(B, body0, all, Vector3(sgn * w * fx, h * 2.0, tz), Vector3.DOWN)
+					if reach != INF and h * 2.0 - reach > top + 0.05:
+						top = h * 2.0 - reach
+						at = Vector2(sgn * w * fx, tz)
+			if top >= h * 0.5:
+				B.box(sm, Vector3(at.x, top + 0.75 * sc, at.y), Vector3(0.52 * sc, 1.8 * sc, 0.52 * sc), 0.0, false)
 	if bool(dna["base_portal"]):
-		B.box(bm, Vector3(0.0, 1.45 * sc, d * 0.40), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
+		var all := _marks(B)
+		var front := -INF
+		for py: float in [0.9, 1.45, 2.2]:
+			front = maxf(front, _face_z(B, body0, all, 0.0, py * sc, 1.0))
+		var pz := front + 0.12 * sc if front > 0.0 else d * 0.40
+		B.box(bm, Vector3(0.0, 1.45 * sc, pz), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
+
+
+## where each material's triangle list ends now: the bounds of a surface search
+static func _marks(B: KBuild) -> Dictionary:
+	var out := {}
+	for k: String in B.parts.keys():
+		out[k] = (B.parts[k]["v"] as Array).size()
+	return out
+
+
+## distance along a ray (current frame) to the first triangle added between two marks, or INF
+static func _hit(B: KBuild, from_mark: Dictionary, to_mark: Dictionary, from: Vector3, dir: Vector3) -> float:
+	var t := B.xf()
+	var o := t * from
+	var u := (t.basis * dir).normalized()
+	var best := INF
+	for k: String in to_mark.keys():
+		var v: Array = B.parts[k]["v"]
+		for i in range(int(from_mark.get(k, 0)), int(to_mark[k]), 3):
+			var p: Variant = Geometry3D.ray_intersects_triangle(o, u, v[i], v[i + 1], v[i + 2])
+			if p != null:
+				best = minf(best, o.distance_to(p))
+	return best
+
+
+## the z of the outermost face at (x, y), looking in from the front (side 1) or the back (side -1), as side * z; -INF if none
+static func _face_z(B: KBuild, from_mark: Dictionary, to_mark: Dictionary, x: float, y: float, side: float) -> float:
+	var far := 200.0
+	var reach := _hit(B, from_mark, to_mark, Vector3(x, y, side * far), Vector3(0.0, 0.0, -side))
+	return -INF if reach == INF else far - reach
 
 
 static func _add_base(B: KBuild, dna: Dictionary, sm: String, bm: String, sc: float, foot: float, w: float, d: float) -> void:
@@ -608,7 +727,10 @@ static func _add_base(B: KBuild, dna: Dictionary, sm: String, bm: String, sc: fl
 		B.frustum(bm, 0.0, 0.0, -foot, 0.4 * sc, w * 1.18, d * 1.12, w * 1.08, d * 1.02, true, true, false)
 
 
-static func _vertical_cleft_glow(B: KBuild, mats: Dictionary, glow: String, state: String, cycle: String, h: float, sc: float) -> void:
+## the glowing cleft: a core down the middle where the kind has an open split, and strips on both faces wherever stone
+## closes over it (or the kind has no split), so every glowing megalith shows it
+static func _cleft(B: KBuild, mats: Dictionary, glow: String, state: String, cycle: String, fam: String, h: float, w: float,
+		sc: float, body0: Dictionary) -> void:
 	if glow == "none":
 		return
 	var slit_k := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
@@ -616,8 +738,22 @@ static func _vertical_cleft_glow(B: KBuild, mats: Dictionary, glow: String, stat
 		slit_k = "mega_slit_lunar"
 	elif state == "ruined" or state == "semi":
 		slit_k = "mega_slit_ruined_amber" if glow == "amber" else "mega_slit_ruined_cyan"
-	if mats.has(slit_k):
-		B.box(slit_k, Vector3(0.0, h * 0.52, 0.0), Vector3(0.28 * sc, h * 0.72, 0.42 * sc), 0.0, false)
+	if not mats.has(slit_k):
+		return
+	var split := {"flared_beacon": 0.82, "stacked_core": 0.72, "crown_halo": 0.64, "wafer_caged": 0.88, "tuning_fork": 0.90, "circuit_spire": 0.92, "helical_shell": 0.86, "star_spindle": 0.85, "helical_flute": 0.78, "poem_stack": 0.82, "reliquary_lantern": 0.58, "labyrinth_cubes": 0.78, "kerf_grid": 0.86}
+	var body := _marks(B)
+	var hc := h * float(split.get(fam, 0.82))
+	if split.has(fam):
+		B.box(slit_k, Vector3(0.0, hc * 0.44 - 0.1, 0.0), Vector3(0.28 * sc, hc * 0.88 + 0.2, 0.42 * sc), 0.0, false)
+	var seg := hc * 0.72 / 10.0
+	for i in range(10):
+		var y0 := hc * 0.16 + seg * float(i)
+		for side: float in [-1.0, 1.0]:
+			var face := -INF
+			for f: float in [0.15, 0.5, 0.85]:
+				face = maxf(face, _face_z(B, body0, body, 0.0, y0 + seg * f, side))
+			if face > 0.23 * sc:
+				B.box(slit_k, Vector3(0.0, y0 + seg * 0.5, side * (face - 0.07 * sc)), Vector3(0.28 * sc, seg, 0.22 * sc), 0.0, false)
 
 
 ## Draws a Wayside Eye-Stone milestone (standing carved basalt stele, concentric eye-boss, glowing pupil slit,
@@ -654,14 +790,28 @@ static func draw_eye_stone(rec: Dictionary, mats: Dictionary, ground: Callable, 
 	B.pop()
 
 
-static func _fallen_blocks(B: KBuild, sm: String, bm: String, seed: int, count: int, rad: float, sc: float) -> void:
+## how far the ground under a point of the current frame lies from where the flat-ground layout assumes it
+static func _drop(B: KBuild, ground: Callable, origin: Vector3, at: Vector3) -> float:
+	var wp := B.xf() * Vector3(at.x, 0.0, at.z) + origin
+	return float(ground.call(wp.x, wp.z)) + 0.05 - wp.y
+
+
+## the frame of a toppled shaft of length len: yawed, laid over by roll, set on the ground and tipped with its slope
+static func _toppled(B: KBuild, ground: Callable, origin: Vector3, yaw: float, roll: float, at: Vector3, length: float) -> Transform3D:
+	var y0 := _drop(B, ground, origin, at)
+	var y1 := _drop(B, ground, origin, at + Basis(Vector3.UP, yaw) * Vector3(-length, 0.0, 0.0))
+	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll - atan2(y1 - y0, length)), at + Vector3(0.0, y0, 0.0))
+
+
+static func _fallen_blocks(B: KBuild, sm: String, bm: String, seed: int, count: int, rad: float, sc: float,
+		ground: Callable, origin: Vector3) -> void:
 	for k in range(count):
 		var hk := KRand.hash_ints(seed, [k + 91])
 		var a := float(k) * (TAU / maxf(1.0, float(count))) + KRand.unit(hk) * 0.5
 		var r := rad + KRand.unit(KRand.mix32(hk + 1)) * 2.5 * sc
 		var sz := (1.0 + KRand.unit(KRand.mix32(hk + 2)) * 1.3) * sc
 		var yaw2 := KRand.unit(KRand.mix32(hk + 3)) * TAU
-		B.push(Transform3D(Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, 0.35), Vector3(cos(a) * r, -0.18, sin(a) * r)))
+		B.push(Transform3D(Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, 0.35), Vector3(cos(a) * r, -0.18 + _drop(B, ground, origin, Vector3(cos(a) * r, 0.0, sin(a) * r)), sin(a) * r)))
 		B.box(sm, Vector3(0.0, sz * 0.35, 0.0), Vector3(sz * 1.4, sz * 0.8, sz), 0.0, true)
 		if k % 2 == 0:
 			B.box(bm, Vector3(0.0, sz * 0.76, 0.0), Vector3(sz * 0.9, 0.25 * sc, sz * 0.9), 0.0, false)

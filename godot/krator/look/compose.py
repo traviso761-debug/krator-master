@@ -19,7 +19,7 @@ PLAN = [
     ('6-surface', 'Surface close-ups', 'surface', 0, 99, 4),
     ('7-glow-night', 'Night: glow materials held at full activity', 'glow', 0, 99, 5),
     ('8-cycle-night', 'Night: lunar phase, and the shipped flicker cycle', 'cycle', 0, 99, 4),
-    ('9-material', 'Body stone (rows) x metal (columns), one kind', 'material', 0, 99, 3),
+    ('9-material', 'Body stone x metal (rows); carved and relief bodies take no gold; last row: relief tints', 'material', 0, 99, 4),
 ]
 
 
