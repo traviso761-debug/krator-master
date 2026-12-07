@@ -53,8 +53,8 @@ Each statue is `out/<id>.json` (not committed; rebuilt in about half a minute ea
 
 ## On the page: the roadside shrines
 
-`pack_prismatic.py` packs `out/*.json` into `src/77a-xa-statue-cast.js` (`[G data]`, 823 KB: an indexed mesh a statue,
-int16 at 0.5 mm, triangles and vertices grouped by material; y up, the face toward +z). `src/77b-xa-shrines.js` draws
+`pack_prismatic.py` packs `out/*.json` into `kits/xanadu/extra/77a-xa-statue-cast.js` (`[G data]`, 823 KB: an indexed mesh a statue,
+int16 at 0.5 mm, triangles and vertices grouped by material; y up, the face toward +z). `kits/xanadu/extra/77b-xa-shrines.js` draws
 them: `xnStatue(G, k, x, y, z, ry, s)` adds one mesh (vertex colours for stone, robe, enamel and stones; the gilt its own
 material group), and `buildXaShrine` is a wayside shrine for each Order, family `Shrines`, keys `xa_shrine_<order>`
 (`xa_shrine_flashing_eye` ... `xa_shrine_white_lily`): the image at 1.7 times life (2.0 seated) on a stepped plinth
@@ -66,9 +66,20 @@ python settlements/xanadu/statues/pack_prismatic.py      # after make_prismatic.
 python verify.py dist/xanadu.html --assert --views "Shrines,Shrine of The Azure Dream — eye level" --out shots
 ```
 
-Both fragments are left out of `kit_bundle.py` (`SKIP`), so worlds that take the sealed kit (Longsong) do not carry
-the 823 KB until one places a shrine: take them out of `SKIP` then, and rebuild that world. Erewhon's page carries
-the fragments (it builds from the same `src/`) but places no shrine yet.
+**Where they live** (2026-12-07): both fragments are the Xanadu kit's opt-in files, `kits/xanadu/extra/77a` and `77b`
+(`kits/xanadu/xanadu.py` `STATUES`), moved from `settlements/xanadu/src/` so the kit's own pages may read them (a kit may not
+read a settlement: `tools/dep_graph.py`). Neither is in the kit's sheet nor in `kit_bundle.py`'s default bundle, so worlds that
+take the sealed kit (Longsong) do not carry the 823 KB until one names them. `settlements/xanadu/build.py` reads them in place
+for its `xanadu` and `erewhon` pages (`SHRINE_TARGETS`); Erewhon places no shrine yet. The move left both pages' bytes as they were.
+
+## In the temples: the Orders' cult images
+
+A great sanctum of an Order (the eight grand chapels of Qiblai, the Grand Library of Longsong, the Gjar chapterhouse) seats
+its Order's statue on the throne, behind what the Order venerates (`kits/xanadu/PLAN-MODULAR-TEMPLES.md` section 10c). Each
+Order names its statue in `kits/xanadu/extra/88v-xt-orders.js` (`image: {id, seated, w, d, h}`; the sizes are the mesh's,
+and `kits/xanadu/tests/test-temple-hall.js` holds them to it). The temples page (`kits/xanadu/build.py --temples`) and the
+Godot pack of the grand chapels (`kit_bundle.bundle(temples=True)`, `kits/xanadu/tools/godot_chapels.py --packs`) carry both
+fragments; the image is drawn by `xnStatue`, split into a mesh a material so the pack keeps the gilt.
 
 ## Known rough spots
 

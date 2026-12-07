@@ -105,7 +105,7 @@ if HALLS:
             os.remove(mf)
     sys.exit(0)
 if TEMPLES:
-    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
+    XT = list(XT_DATA) + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'] + kxa.STATUES   # the statues: the great sanctums' cult images (88wb kind 'image')
     # the halls' catalog pieces (altars, images, banners, lamps, prayer wheels): the catalog's furniture as one closure
     # (KratorFurniture; targets/temples/94t places what 88xc hands it)
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
@@ -115,7 +115,7 @@ if TEMPLES:
     # the grand chapels of Qiblai are drawn in the Qiblai kit's grammar: its helpers (qnCube, qnBatK, qnWheelDeer, qnBanner,
     # qnChorten), read in place; none of its buildings
     paths['89q0-qb-helpers.js'] = os.path.join(ROOT, 'kits', 'qiblai', 'src', '89q0-qb-helpers.js')
-    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'], pack='xanadu',
+    S = ksheet.compose(HERE, paths, generative=generative + ['77b-xa-shrines.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js'], pack='xanadu',
                        virtual={'69d-interiors-bundle.js': interiors_bundle(),
                                 '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu', 'qiblai'], tex=True)}, target='temples')
     BSRC.report()

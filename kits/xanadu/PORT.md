@@ -63,6 +63,8 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `extra/88s-xs-mod-record.js` | 15.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XSMOD: Scrap Xanadu modular record on core/modhouse; no three.js, no DOM |
 | `extra/88t-xs-mod-parts.js` | 8.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | XSMOD_DRAW parts & xsTankBody hollow tank shell |
 | `extra/88u-xs-mod-houses.js` | 10.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | xsmodDraw & xa_scrap_mod_poor/middle/rich defs |
+| `extra/77a-xa-statue-cast.js` | 822.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Prismatic Orders' statues, packed (settlements/xanadu/statues/pack_prismatic.py; there until 2026-12-07): arrays of numbers, xaStatueGeo |
+| `extra/77b-xa-shrines.js` | 3.4 | [draw] | 5 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | xnStatue: an Order's image as a mesh; the roadside shrines (xa_shrine_*). The temples' great sanctums draw the image through it |
 | `extra/88v-xt-orders.js` | 10.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XORDER: the eight Prismatic Orders as data (PLAN-MODULAR-TEMPLES.md); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
 | `extra/88w-xt-temple-record.js` | 51.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XTEMPLE: the modular temples' record on core/modhouse (T0); no three.js, no DOM; on dist/xanadu-temples.html (build.py --temples) |
 | `extra/88wab-xt-lore-books.js` | 2.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | XLORE: the Library of the Open Record's books, a title and a LORE.md section each; plain data |

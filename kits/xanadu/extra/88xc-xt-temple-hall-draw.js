@@ -34,6 +34,14 @@ function xtLampRing(x,y,z,r,top,col,spokes){const n=16;
  for(let k=0;k<8;k++){const a=k/8*TAU,px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;if(spokes)vBeam([x,y,z],[px,y,pz],.05,col.gold,'xGoldB');
   vPst('xColG',px,y+.03,pz,.05,.1,col.gold);vBall('vBulb',px,y+.2,pz,.08);}
  for(let k=0;k<3;k++){const a=k/3*TAU+.3;vBeam([x+Math.sin(a)*r,y,z+Math.cos(a)*r],[x,top,z],.025,col.dark);}}
+/* a mesh of several materials as one mesh a material, the geometry's attributes shared, the index cut by its groups: a pack's
+   flattening (KCITY.flattenProto) keeps a mesh's first material only, and the Order's image is painted stone with gilt */
+const XT_SPLIT={};
+function xtSplitGroups(m){if(!m||!Array.isArray(m.material)||!m.geometry.groups.length)return;const G=m.geometry,P=m.parent;
+ const parts=XT_SPLIT[G.uuid]||(XT_SPLIT[G.uuid]=G.groups.map(g=>{const q=new THREE.BufferGeometry();for(const a in G.attributes)q.setAttribute(a,G.attributes[a]);
+  q.setIndex(new THREE.BufferAttribute(G.index.array.subarray(g.start,g.start+g.count),1));q.computeBoundingSphere();return[q,g.materialIndex];}));
+ for(const e of parts){const n=new THREE.Mesh(e[0],m.material[e[1]]);n.position.copy(m.position);n.rotation.copy(m.rotation);n.scale.copy(m.scale);n.userData=Object.assign({},m.userData);P.add(n);}
+ P.remove(m);}
 /* what an Order venerates, where the catalog has no piece for it yet: a plain stand-in on the throne (i: the hall's item) */
 function xtVenerate(i,y,col){const x=i.x,z=i.z,w=i.w,h=i.h,g=col.gold;xtReg(i.name+' (stand-in: the piece is owed)',x,z,w/2,y+h);
  if(i.id==='eye'){vPst('xColG',x,y,z,.09,h*.4,g);const cy=y+h*.62,r=Math.min(w*.42,h*.34);
@@ -43,11 +51,11 @@ function xtVenerate(i,y,col){const x=i.x,z=i.z,w=i.w,h=i.h,g=col.gold;xtReg(i.na
  if(i.id==='openrecord'){   /* the Open Record: a great book lying open on a lectern, its two leaves, the Order's device over it */
   vB(XT_MATTE,x,y,z,.7,h*.34,.6,0,col.dark);kput(XT_MATTE,[x,y+h*.34+.16,z+.05],qEuler(-.5,0,0),[w*.9,.08,.9],col.dark);
   for(const s of[-1,1])kput(XT_MATTE,[x+s*w*.21,y+h*.34+.23,z+.09],qEuler(-.5,0,s*.06),[w*.4,.06,.74],col.white);kput('xGoldB',[x,y+h*.34+.25,z+.1],qEuler(-.5,0,0),[.04,.07,.76],g);
-  for(const u of[-1,1])vPst('xColG',x+u*w*.5,y,z-.1,.04,h*.9,g);kput('xDisc',[x,y+h*.86,z-.1],qEuler(Math.PI/2,0,0),[.4,.05,.4],col.trim);vB('xGoldB',x,y+h*.9,z-.1,w+.1,.05,.06,0,g);}
+  if(h>=2){for(const u of[-1,1])vPst('xColG',x+u*w*.5,y,z-.1,.04,h*.9,g);kput('xDisc',[x,y+h*.86,z-.1],qEuler(Math.PI/2,0,0),[.4,.05,.4],col.trim);vB('xGoldB',x,y+h*.9,z-.1,w+.1,.05,.06,0,g);}}   /* low (an image behind): no frame over the book */
  else if(i.id==='record'){vB(XT_MATTE,x,y,z,w*.8,.5,.7,0,col.dark);vB(XT_MATTE,x,y+.5,z,w*.62,.5,.5,0,col.hall);
-  for(const u of[-.22,.22])vB('xGoldB',x+u*w,y+.48,z,.07,.56,.54,0,g);vB('xGoldB',x,y+1.0,z,w*.66,.06,.54,0,g);kput('xDisc',[x,y+1.7,z],qEuler(Math.PI/2,0,0),[.42,.05,.42],col.trim);}
- else if(i.id==='bush'){kput('xDrumW',[x,y,z],null,[.55,.6,.55],g);for(const e of[[0,.95,0,.6],[-.3,.85,.1,.42],[.32,.8,-.08,.42],[.05,1.25,.05,.4],[-.1,.78,-.28,.36]])
-   kput('xLeaf',[x+e[0],y+e[1],z+e[2]],null,[e[3],e[3]*.85,e[3]],xC(0x2f6a34));}
+  for(const u of[-.22,.22])vB('xGoldB',x+u*w,y+.48,z,.07,.56,.54,0,g);vB('xGoldB',x,y+1.0,z,w*.66,.06,.54,0,g);if(h>=2)kput('xDisc',[x,y+1.7,z],qEuler(Math.PI/2,0,0),[.42,.05,.42],col.trim);else kput('xDisc',[x,y+1.07,z+.28],null,[.3,.03,.3],col.trim);}   /* low (an image behind): the device on the lid */
+ else if(i.id==='bush'){const k=Math.min(1,h/2.2);kput('xDrumW',[x,y,z],null,[.55*k,.6*k,.55*k],g);for(const e of[[0,.95,0,.6],[-.3,.85,.1,.42],[.32,.8,-.08,.42],[.05,1.25,.05,.4],[-.1,.78,-.28,.36]])
+   kput('xLeaf',[x+e[0]*k,y+e[1]*k,z+e[2]*k],null,[e[3]*k,e[3]*.85*k,e[3]*k],xC(0x2f6a34));}   /* k: smaller under an image */
  else if(i.id==='prism'){vB(XT_MATTE,x,y,z,.9,.7,.9,0,col.hall);for(const sx of[-1,1])for(const sz of[-1,1])vPst('xColG',x+sx*.36,y+.7,z+sz*.36,.03,1.1,g);
   vB('xGoldB',x,y+1.8,z,.82,.06,.82,0,g);kput('xOpalB',[x,y+1.25,z],qEuler(.6,.7,.3),[.42,.42,.42],null);}
  else if(i.id==='sleeper'){vB(XT_MATTE,x,y,z,w,.5,.9,0,col.hall);vB('xGoldB',x,y+.5,z,w+.06,.06,.96,0,g);
@@ -89,6 +97,10 @@ function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCol
   else if(i.kind==='dais'){if(i.step===0)xtReg('the throne\'s dais',i.x,i.z,i.w/2,y0+1.6);vB(XT_MATTE,i.x,y,i.z,i.w,i.h,i.d,0,i.step%2?col.band:col.hall);vB('xGoldB',i.x,y+i.h-.07,i.z+i.d/2+.01,i.w+.02,.07,.03,0,col.gold);
    for(const s of[-1,1])vB('xGoldB',i.x+s*(i.w/2+.01),y+i.h-.07,i.z,.03,.07,i.d,0,col.gold);}
   else if(i.kind==='venerate')xtVenerate(i,y,col);
+  else if(i.kind==='image'){   /* the Order's cult image: the statue (77a, drawn by 77b's xnStatue) where the page carries them, else its block */
+   const k=typeof XA_STATUES!=='undefined'?XA_STATUES.findIndex(q=>q.id===i.id):-1;xtReg(i.name+(k<0?' (the statue is not on this page)':''),i.x,i.z,Math.max(i.w,i.d)/2,y+(i.plinth==null?0:i.plinth)+i.h);
+   const p=i.plinth==null?0:i.plinth;if(p){vB(XT_MATTE,i.x,y,i.z,i.w*.92,p,i.d*.92,0,col.band);vB('xGoldB',i.x,y+p-.07,i.z,i.w*.92+.04,.07,i.d*.92+.04,0,col.gold);}
+   if(k>=0&&typeof xnStatue==='function')xtSplitGroups(xnStatue(C.G,k,i.x,y+p,i.z,0,i.s));else vB(XT_MATTE,i.x,y+p,i.z,i.w,i.h,i.d,0,col.stone);}
   else if(i.kind==='back'){xtReg(XTEMPLE.PARTS[i.part].name+' (behind the throne)',i.x,i.z,i.w/2,y+i.h);
    if(i.part==='mural'){kput(xtTile(i.tile),[i.x,y+i.h/2,i.z],null,[i.w,i.h,1],null);for(const s of[-1,1])vB('xGoldB',i.x+s*(i.w/2+.04),y,i.z+.02,.09,i.h,.05,0,col.gold);vB('xGoldB',i.x,y+i.h,i.z+.02,i.w+.18,.1,.06,0,col.gold);}
    else if(i.part==='hanging'){vB('vClothB',i.x,y+.4,i.z+.02,i.w*.8,i.h-.5,.04,0,col.band);for(const s of[-1,1])vB('xGoldB',i.x+s*i.w*.4,y+.4,i.z+.03,.08,i.h-.5,.05,0,col.gold);vB('xGoldB',i.x,y+i.h-.15,i.z+.03,i.w*.86,.1,.07,0,col.gold);}

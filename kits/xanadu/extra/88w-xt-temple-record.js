@@ -403,7 +403,10 @@ const XTEMPLE=(function(){
  /* the sanctum's dais: its depth D0 (88wb lays it against the back wall, 0.3 m off it), and the floor left before it */
  const daisD=sdI=>r2(Math.max(1.9,Math.min(sdI*.4,3.2)));
  /* how far off the back wall the dais stands: against it, or free of it in the great tier (the inner kora passes behind) */
- const daisBack=tier=>tier==='great'?2.4:.3;
+ /* behind the dais: the great tier's inner kora, 2.4 m; where an Order's image is seated on the throne (a great sanctum of an
+    Order, 88wb), 1.0 m of it goes to the throne's top step (IMAGE_D) and the kora behind is 1.4 m. Nothing before the throne moves */
+ const IMAGE_D=1;
+ const daisBack=(tier,img)=>tier==='great'?(img?2.4-IMAGE_D:2.4):.3;
  function colRoom(tier,san){const sdI=san.d-2*WALL_T[tier];return r2(sdI-daisBack(tier)-daisD(sdI));}
  function inner(T,id){const m=massOf(T.frame,id),t=WALL_T[T.wealth];return{x0:r2(m.cx-m.w/2+t),x1:r2(m.cx+m.w/2-t),z0:r2(m.cz-m.d/2+t),z1:r2(m.cz+m.d/2-t),y:m.y,h:m.levels[0],t};}
  /* the nave's columns: two rows, clear of the axis */
@@ -428,6 +431,8 @@ const XTEMPLE=(function(){
    else if(O){kind=O.room.kind;name=O.room.name;}else{kind='xt_meditation';name='meditation room';}
    return{id:r.id,name,kind,role:r.role,mass:r.mass,level:r.level,rect:r.rect,y:r.y,h:r.h,area:r2(r.rect.w*r.rect.d),access:r.access};});}
  /* what an Order venerates in this temple: its own, or what its grand chapel carries in its place (XORDER grandVenerate) */
+ /* the Order's cult image where a temple seats one: a great sanctum of an Order whose focus is what it venerates */
+ const imageOf=T=>{const O=orderOf(T);return O&&O.image&&T.wealth==='great'&&T.slots['sh.focus']==='veneration'?O.image:null;};
  const venerated=T=>{const O=orderOf(T);return O?(T.wealth==='great'&&O.grandVenerate&&O.show&&T.slots.show===O.show.part?O.grandVenerate:O.venerate):null;};   /* the Open Record where the hall is a library; a field house keeps the Record sealed */
  function shrine(T){const O=orderOf(T),V=venerated(T),S=T.slots,nm=k=>S[k]&&PARTS[S[k]]?PARTS[S[k]].name:null,pieces=[];
   const foc=S['sh.focus']==='veneration'&&O?{id:V.id,name:V.name,what:V.what,piece:V.piece}
@@ -525,6 +530,6 @@ const XTEMPLE=(function(){
   /* the mass is the kit's: battered walls, flat roofs, the crown on the sanctum. Never grafted from another kit */
   lockedSlots:['crown','crown.nave','front','flank.*','sh.*','nv.*','show']});
  const temple=o=>{o=o||{};return E.house(Object.assign({},o,{wealth:o.tier||o.wealth}));};
- return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,WALL_T,daisD,daisBack,colRoom,domeOK,heights,flankAt,program,shrine,venerated,inner,naveCols,seatSpots,capacity,seats,massOf,slotKind,leaned,orderOf});
+ return Object.assign(E,{temple,TIER,PLANS,DOMES,FAMILY,CROWN,FAM,WALL_T,daisD,daisBack,IMAGE_D,imageOf,colRoom,domeOK,heights,flankAt,program,shrine,venerated,inner,naveCols,seatSpots,capacity,seats,massOf,slotKind,leaned,orderOf});
 })();
 if(typeof module!=='undefined')module.exports=XTEMPLE;

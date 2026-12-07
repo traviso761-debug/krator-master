@@ -1997,12 +1997,12 @@
    "sha256": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
-   "bytes": 5014783,
-   "sha256": "46940a5b278f834b6b4e760a22717ec097511685951d6d794c89671316387846"
+   "bytes": 5019737,
+   "sha256": "e9a5573ad04231c41a3b7423e4d6514859c29d151fa930d256b619af76ae948a"
   },
   "kits/xanadu/dist/xanadu-temples.html": {
-   "bytes": 4920861,
-   "sha256": "aea8090d6ca03b53d2c9aa379e61c28105814c64ec6f545163adb34c2594e40f"
+   "bytes": 5771545,
+   "sha256": "59a5ce60976522911a8a228f33b97fd0a9fa875ea44afdf443990f09803dfa35"
   },
   "kits/xanadu/dist/xanadu.html": {
    "bytes": 1670474,

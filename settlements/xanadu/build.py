@@ -182,10 +182,10 @@ TARGET_OUT = {
 # the kit files a target takes when not all of them (kxa.FILES): the scrap sheet shows the opt-in scrap package on the
 # kit's foundation alone (86b-xa-plants: the plant shim xnTree routes through)
 TARGET_KIT = {'scrap': kxa.FOUNDATION + ['86b-xa-plants.js'] + kxa.SCRAP}
-# the Prismatic Orders' roadside shrines (src/77a, 77b; statues/STATUES.md): the kit sheet's Shrines row and Erewhon only,
+# the Prismatic Orders' roadside shrines (kits/xanadu/extra/77a, 77b, read in place: kxa.STATUES; statues/STATUES.md): the kit sheet's Shrines row and Erewhon only,
 # as their branch built them. Not the other targets nor a --kit world (Qiblai's, Azure Dream's, Gihon's ...), which take
 # this src/ whole: 77a's 823 KB of packed statues put five of them over the 16 MB page cap (2026-12-07)
-SHRINES = ('77a-xa-statue-cast.js', '77b-xa-shrines.js')
+SHRINES = tuple(kxa.STATUES)
 SHRINE_TARGETS = ('xanadu', 'erewhon')
 
 # --kit <folder>: build a vassal kit written on the Xanadu kit's contract (XA.def on VERN.def, the xn* helpers; kits/qiblai,
@@ -359,9 +359,8 @@ def build_one(target, do_checks):
         sys.exit('no such target: %s (expected %s)' % (target, tdir))
 
     src = {f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()}
-    if KIT is not None or target not in SHRINE_TARGETS:
-        for f in SHRINES:
-            src.pop(f, None)
+    if KIT is None and target in SHRINE_TARGETS:
+        src.update({f: os.path.join(ROOT, 'kits', 'xanadu', 'extra', f) for f in SHRINES})
     src.update({f: p for f, p in kxa.paths(TARGET_KIT.get(target)).items() if f not in src})   # the Xanadu kit (a src/ copy would win: none)
     if KIT is None and target not in TARGET_KIT:   # the scrap sheet takes the foundation and the scrap package alone; a --kit page (Qiblai) no citadel
         src.update({f: p for f, p in kxa.paths(kxa.CITADEL).items() if f not in src})   # the citadel's vocabulary and buildings (kits/xanadu/xanadu.py CITADEL)
