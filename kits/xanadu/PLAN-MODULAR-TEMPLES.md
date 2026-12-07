@@ -6,16 +6,33 @@ the pictures here, designate a main shrine room with a lavish, procedurally furn
 two rooms intended for temple affairs, meditation, etc. we can develop a version of these for each of the 8 prismatic
 orders".
 
-Nothing is built. This says what the script is, what it draws on, how the eight Orders ride on it, and the steps (T0-T6).
-Section 11 has the questions whose answers change the design. What is the owner's and what is this plan's guess is marked:
-**[owner]** is on record in `LORE.md` 6.13, **[proposed]** is mine.
+This says what the script is, what it draws on, how the eight Orders ride on it, and the steps (T0-T6). What is the owner's
+and what is this plan's guess is marked: **[owner]** is on record in `LORE.md` 6.13 or ruled below, **[proposed]** is mine.
+
+**The owner's rulings (2026-12-07), and what they changed.**
+
+1. *Whose temples:* "ordinary temples in the towns and estate villages. we can maybe do a bigger version to make fancy temples
+   later." Two tiers are built, `chapel` and `temple`. The `great` tier and the `court` plan that needed it wait for that
+   bigger version; Qiblai's eight great monasteries stay as they are.
+2. *Domes:* "domes only on small one-story shrines." Read as the holy city's rule, since the question was Qiblai's: with
+   `site: 'qiblai'` a dome goes on a `chapel` only, and the domed plan is one storey in every mass. In the Sultanate's towns
+   a town temple may still be domed. **If the ruling was meant for every town, it is one line** (`DOMES.town` in the record).
+3. *What is on the throne:* "each venerates something appropriate and thematic to their name and role." Section 6 proposes
+   the eight; with no Order the throne carries the Damsel's image, the Wheel or the dulcimer shrine.
+4. *How far an Order bends the massing:* "strong but not absolute predisposition." An Order's first choice takes 70% of a
+   menu (`XORDER.LEAN`); every Order can still draw every plan.
+
+**Status: T0 is done** (the record, the Orders as data, the test, the text tool; on no page). Section 10.
 
 ## 1. The script in one line
 
 ```js
-const T = XTEMPLE.temple({ id, world, seed, tier: 'chapel'|'temple'|'great', order: 'crimson'|...|'white'|null, site: 'town'|'qiblai' });
-// -> { id, world, tier, seed, lot, frame, style, slots, need, tris, interior, shrine }
+const T = XTEMPLE.temple({ id, world, seed, tier: 'chapel'|'temple', order: 'crimson'|...|'white'|null, site: 'town'|'qiblai' });
+// -> { id, world, wealth (the tier), seed, lot, frame, style, slots, need, tris }
 XTEMPLE.validate(T); XTEMPLE.edit(T, { slot, part }); XTEMPLE.edit(T, { style: 'order', value: 'blue' }); XTEMPLE.signature(T);
+XTEMPLE.program(T);   // the rooms, resolved to kits/interiors kinds
+XTEMPLE.shrine(T);    // the sanctum's layers, resolved: what is on the throne, the catalog pieces
+XTEMPLE.heights(T); XTEMPLE.seats(T);
 ```
 
 `XTEMPLE` is a spec on `core/modhouse` (`KMODHOUSE.create`), as `XMOD` is for the houses: a `[G data]` record, order-free
@@ -68,9 +85,12 @@ down the walls, inscription bands in the grammarians' sound-grid syllabary (`kit
 |---|---|---|---|---|
 | `chapel` | an estate village, a town ward | 9-12 x 14-18 m | sanctum, nave, 1 side room | 14k |
 | `temple` | a town | 14-18 x 22-30 m | sanctum, nave, porch, 2 side rooms | 40k |
-| `great` | a city, an Order's daughter house | 24-32 x 36-52 m | sanctum with ambulatory, nave, gate hall, 2 side rooms, a court where the plan has one | 95k |
+| `great` (later: the owner's "bigger version") | a city, an Order's daughter house | 24-32 x 36-52 m | sanctum with ambulatory, nave, gate hall, 2 side rooms, a court where the plan has one | 95k |
 
-**Plans** (the engine's `frame` pick, weighted by tier and Order). The entrance is on +z, the sanctum at the back or centre.
+The sizes above were the proposal's. As built, the footprints the record draws are 10-17 x 11-22 m for a chapel and 14-25 x
+20-40 m for a town temple; the caps are 20k and 40k until the drawer measures them (the parts' triangles are estimates).
+
+**Plans** (drawn by tier and Order; `court` waits for the `great` tier). The entrance is on +z, the sanctum at the back.
 
 ```
  axial          tower           domed            stacked               court (great only)
@@ -111,6 +131,9 @@ proportion before any part is chosen.
 | `skin` | `wash` (white, red upper), `earth`, `tile` (the whole wall in mosaic), `wave` (two-colour mosaic), `sandstone`, `marble` | tile and wave as wall dress |
 | `court.kiosk`, `court.pool`, `court.walk` | the kiosk (picture 7), a pool or lotus tank, the arcade | the kiosk as a part |
 | `approach` | drum-wheel rows at the base (`xnXDDrums`), flanking wayside shrines, pennant lines from the crown, banner poles | none |
+
+As built, the slot ids are in the record's header (`extra/88w-xt-temple-record.js`): the flankers are a pair (`flank.L`,
+`flank.R`) at the nave's front corners, or the lower tier's in the `stacked` plan; the skin is a style, not a slot.
 
 Almost every part wraps a helper the kit has (`xnStack`, `xnWall`, `xnDome` with its drum, `xnGiltRoof`, `xnPavilion`,
 `xnChhatri`, `xnIwan`, `xnPortico`, `xnArcade`, `xnJharokha`, `xnTibWin`, `xnBand`, `xnXDDrums`, `xnShrine`, `xnFlight`,
@@ -193,53 +216,64 @@ column rows never close the axis); the throne's top is at most 0.6 of the room's
 cushion is reached; with an ambulatory, 1.2 m clear all round the throne. **Seats are counted, not scattered:** the nave's
 cushions are the temple's congregation, a number the settlement's census can read, as a store's containers are its capacity.
 
-**Electric light** keeps the kit's rule: the `great` tier may have it (`xLit()`); the others burn butter.
+**Electric light** is kept to where it is on record: the History Monks' and the Beacon's town temples may hang an electric
+chandelier; every other temple burns butter, in standing lamps, an eight-spoked wheel of lamps or tiered rings.
 
 ## 6. The eight Orders
 
-One generator, eight tables. An Order supplies: its colours (the wall, trim and band of `QSPOKE`, `kits/qiblai/src/
-89q0-qb-helpers.js:43`), **weights** on the plan, crown, flanker, skin and family menus, one side room's kind, the sanctum's
-focus and flank, and its touches outside. Changing the Order by edit re-dresses a temple; drawing a temple for an Order
-from the start also lets its weights shape the massing.
+One generator, eight tables (`XORDER`, `extra/88v-xt-orders.js`). An Order supplies: its colours (the wall and band of
+`QSPOKE`, `kits/qiblai/src/89q0-qb-helpers.js:43`), its **predisposition** on the plan, crown, flanker, skin, family and
+window menus, its side room, what it venerates, its banner, and its touches outside. Changing the Order by edit re-dresses
+a temple and moves no mass; drawing a temple for an Order from the start lets its predisposition shape the massing.
 
-The Order column and the "On record" column are the owner's. **Every leaning in the last three columns is proposed**, for
-the owner to strike or change.
+A predisposition is what an Order's temples usually look like: the Flashing Eye's are usually towers. It is a weight, not
+a rule: the Order's first choice takes 70% of the menu and the rest keep their own weights between them, so about three in
+ten of an Order's temples are some other shape in the Order's dress (measured: 62-72% over 2,000 seeds an Order).
 
-| Spoke, colour | Order | On record **[owner]** | Massing leaning | Its room | Its sanctum |
+The Order and the "On record" column are the owner's. **The other three columns are proposed**, for the owner to strike or
+change; each is one line in the table.
+
+| Spoke, colour | Order | On record **[owner]** | Predisposition | Its room | It venerates |
 |---|---|---|---|---|---|
-| 0 crimson | the Flashing Eye | the Sultanate's scouts on the Rift, watching the Lizardmen from the east volcano | `tower`; crown `lantern` (a lookout gallery); few windows low, a ring of them high | the watch room: a map table, the signal lectern (`xanadu_signal_lectern`), a spyglass at the gallery | an eye roundel over the image; `xanadu_crimson_banner` |
-| 1 saffron | the History Monks (Longsong) | the Order's blue trim, the parabolic gate, the toron spire, drum halls with electric lanterns | `axial` or `stacked`; crown `toron`; front the parabolic gate (`qnOrderTouches`' pieces, lifted to Xanadu) | the archive: scripture boxes, lecterns, a reading desk (`library`) | the Order's device; furniture culture `order` |
-| 2 gold | the Beacon (the Yellow Monastery) | head house the refurbished Ancient beacon fort over the Rift | `tower`; crown `beacon` (a lamp room, lit at night) | the lamp room's works: `xanadu_common_keeper_lamp`, the engine and dynamo, `xanadu_lamp_switchboard` | `xanadu_court_relic_lamp` as the focus's light; gold on gold |
-| 3 green | Viridian Thought | the tea Order; its court grows tea | `court`; low and wide, the arcade (picture 3), a tea garden in the court (`qnTeaTouches`) | the tea hall: meditation is tea taken in silence | a plain image, green hangings, tea among the offerings |
-| 4 turquoise | the Iridescent Order | Laitwal, the Light Wall; Opal Valley and the opal road | `domed`; crown `tiledome`; skin `tile` whole (picture 2); `glass` windows (picture 19) | the lens room: `xanadu_common_lens_grinding_wheel`, glass and opal on the bench | coloured light across the floor by day; opal in the throne's risers |
-| 5 blue | the Azure Dream | the Hall of Dreaming: cots, honey, milk and blue lotus; its wheels stop at night; the fishermonks | `domed`, low; crown `onion` or a plain blue dome ("the dome in air"); skin `wave` (picture 7); a pool before the door | the dreaming room: cots in place of cushions, the dream-cup table, `xanadu_common_azure_lamp` | no wheels in the sanctum; a lotus tank at the throne's foot |
-| 6 violet | the Violet Storm | a martial Order of sword and bow; the House of the Tempest; it keeps the Vale and makes no war | `stacked`, fortress-like (picture 4); flankers `drum`; a crenel in place of the parapet | the practice hall: a racked armoury, a butt for the bow | `xanadu_court_bow_banner`, `xanadu_court_storm_banner` |
-| 7 white | the White Lily | medicine and healing; its house in Qiblai is a hospital | `axial` with long side ranges; skin `marble` or plain wash; a lily pool and an herb bed | the dispensary and a ward (`qb_hospital`, which exists) | white hangings, a gold lily on green; little gilt |
+| 0 crimson | the Flashing Eye | the Sultanate's scouts on the Rift, watching the Lizardmen from the east volcano | `tower`, a lantern gallery (a lookout) on top | the watch room: a map table of the Rift, the signal lectern, a spyglass | **the Eye**: a lens of rock crystal the size of a shield in a gilt eye, set where the lantern's light strikes it, so it flashes as the sun moves |
+| 1 saffron | the History Monks (Longsong) | the Order's blue trim, the parabolic gate, the toron spire, drum halls with electric lanterns | `axial`, the toron spire, the parabolic gate, drum towers; electric light | the archive: scripture boxes, lecterns, a reading desk | **the Record**: a sealed casket of the Ancients' own record, never opened in the hall |
+| 2 gold | the Beacon (the Yellow Monastery) | head house the refurbished Ancient beacon fort over the Rift | `tower`, a lamp room on top, lit at night; electric light | the lamp room: the keeper's lamp, the engine and dynamo, the switchboard | **the Lamp**: a flame never let go out; every other lamp in the hall is lit from it (`xanadu_court_relic_lamp`) |
+| 3 green | Viridian Thought | the tea Order; its court grows tea | `axial`, low; an arcade across the front, a tea garden in the forecourt | the tea hall: a hearth and kettles, low tables; meditation is tea taken in silence | **the Mother Bush**: a living tea bush in a gilt tub under the crown's daylight; the first leaves of each flush are laid before it |
+| 4 turquoise | the Iridescent Order | Laitwal, the Light Wall; Opal Valley and the opal road | `domed`, a tiled dome, minarets, the whole wall in tile, coloured glass | the lens room: the lens-grinding wheel, glass and opal on the bench | **the Prism**: a great opal in a crystal case; the coloured windows are set so the light crosses it and breaks over the floor |
+| 5 blue | the Azure Dream | the Hall of Dreaming: cots, honey, milk and blue lotus; its wheels stop at night; the fishermonks | `domed`, an onion dome, two-colour wave mosaic, a pool before the door | the dreaming room: cots in place of cushions, the dream-cup table, an azure lamp turned low | **the Sleeper**: an image lying asleep on a couch, a lotus tank at the throne's foot: the Song was dreamed |
+| 6 violet | the Violet Storm | a martial Order of sword and bow; the House of the Tempest; it keeps the Vale and makes no war | `stacked`, fortress-like: drum towers at the lower tier's corners, a crenel for a parapet | the practice hall: racked bows and swords, a straw butt, a bare floor | **the Unstrung Bow**: a great bow hung unstrung above a sword in its scabbard: the storm withheld |
+| 7 white | the White Lily | medicine and healing; its house in Qiblai is a hospital | `axial`, marble or plain wash, a lily pool, an herb bed; little gilt | the dispensary and a ward (`qb_hospital`, which exists) | **the Lily**: a white lily growing in a basin of clear water, the healer's bowl before it |
 
-With `order: null` the same script gives a temple of the Decree that belongs to no Order, on the kit's palette: the village
-and town temple.
+In every sanctum the Decree stays one faith: the honey altar and the milk altar stand before the throne whatever is on it.
+In Qiblai the two domed Orders fall to their second choice (an `axial` temple under a gilt roof or a crest of chhatris), and
+their chapels keep the dome.
 
-**The Orders' table lives in the Xanadu kit** as data (`XORDER`). Qiblai is Xanadu's vassal kit and cannot be depended on
-from here. The colours are copied from `QSPOKE` and a node test holds the two equal; `QSPOKE` is not re-pointed in this
-work (that would rebuild Qiblai's pages for no visible change).
+With `order: null` the same script gives a temple of the Decree that belongs to no Order, on the kit's palette.
 
-**Two things the catalog lacks.** Banners: the Xanadu catalog has the Flashing Eye's, the Beacon's, the Iridescent Order's
-and the Violet Storm's; Viridian Thought's, the Azure Dream's and the White Lily's are missing, and the History Monks' is
-the Order's own (culture `order`, to check at T4). `qiblai_court_spoke_banner` hangs in any spoke's colour meanwhile. And
-the order-specific focus pieces that are not there (the eye roundel, the opal throne risers). They are furniture pieces in
-`kits/catalog` on the `SPEC` shape, a step of their own (T4).
+**The Orders' table lives in the Xanadu kit.** Qiblai is Xanadu's vassal kit and cannot be depended on from here. The colours
+are copied from `QSPOKE` and `tests/test-temple.js` holds the two equal; `QSPOKE` is not re-pointed in this work (that would
+rebuild Qiblai's pages for no visible change).
+
+**What the catalog lacks** (step T4, pieces in `kits/catalog` on the `SPEC` shape):
+
+- Seven of the eight things venerated: the Eye, the Record, the Mother Bush, the Prism, the Sleeper, the Unstrung Bow, the
+  Lily. Only the Lamp exists. Until then the text tool marks them `[piece owed]`.
+- Four banners. The catalog has the Flashing Eye's (`xanadu_crimson_banner`), the Beacon's (`xanadu_court_gold_banner`),
+  the Violet Storm's (`xanadu_court_storm_banner`) and the Iridescent Order's (`xanadu_court_bow_banner`). Viridian
+  Thought's, the Azure Dream's and the White Lily's are missing, and the History Monks' is the Order's own (culture `order`,
+  to check). `qiblai_court_spoke_banner` hangs in any spoke's colour meanwhile.
 
 ## 7. Where it lives
 
 | File (names provisional; checked against `check_assembly` at T0) | Tag | What |
 |---|---|---|
-| `kits/xanadu/extra/88v-xt-orders.js` | `[G data]` | `XORDER`: the eight tables |
-| `kits/xanadu/extra/88w-xt-temple-record.js` | `[G data]` | `XTEMPLE`: the spec (tiers, plans, masses, parts' metadata, style, fill, rules, interior, shrine, signature) |
+| `kits/xanadu/extra/88v-xt-orders.js` (**written**) | `[G data]` | `XORDER`: the eight tables |
+| `kits/xanadu/extra/88w-xt-temple-record.js` (**written**) | `[G data]` | `XTEMPLE`: the spec (tiers, plans, masses, parts' metadata, style, fill, rules, the rooms, the shrine's layers, signature); the interiors item is T3 |
 | `kits/xanadu/extra/88x-xt-temple-parts.js` | builder | `XTEMPLE_DRAW[id]`: the parts on the `xn` helpers, the new ones |
 | `kits/xanadu/extra/88xb-xt-temples.js` | builder | the mass drawer (hollow through `vnBody` when the interiors are on) and the defs `xa_temple_chapel`, `xa_temple_town`, `xa_temple_great` (`o.seed`, `o.order`, `o.v` mapped to a seed) |
 | `kits/interiors/src/30-programs.js`, `sets/xanadu.js` | shared | the three room kinds; `auditTemple` |
-| `kits/xanadu/tests/test-temple*.js` | node, `tools/ktest.js` | section 9 |
-| `kits/xanadu/tools/temple.js` | node | `--seed --tier --order`: prints the record, its signature and a plan in text, so a temple can be looked at with no GPU |
+| `kits/xanadu/tests/test-temple.js` (**written**), `test-temple-interiors.js` (T3) | node, `tools/ktest.js` | section 9 |
+| `kits/xanadu/tools/temple.js` (**written**) | node | `--seed --tier --order --site --plan`, `--orders` (one seed across the eight), `--brief`, `--json`: a temple as text (a side elevation, a plan, its rooms, its parts, its sanctum), so it can be read with no GPU |
 
 On the sheet: a "Modular temples" block, **eight columns (the Orders) by N rows (seeds)** per tier, plus one unaffiliated
 row. A row with the Orders' weights off shows one massing in eight dresses; with them on, eight siblings.
@@ -285,19 +319,22 @@ eight colours are tints on shared sets, not eight packs.
 | T5 | `XAK` bundles the defs; `core/city` and `core/hamlet` pick a tier by the settlement's size and an Order by its estate sector | a town lot and an estate village each draw their temple |
 | T6 | Godot protos | the same seeds draw in Godot |
 
-T0 is a day's work and touches no built page. T1 onward rebuilds the Xanadu sheet and what bundles it.
+T1 onward rebuilds the Xanadu sheet and what bundles it.
 
-## 11. Questions for the owner
+**Status (2026-12-07). T0 done**, with all four ordinary plans rather than two. `node kits/xanadu/tests/test-temple.js`:
+over 10,000 seeds a tier with no Order and 2,500 for each Order, every temple keeps every rule (the crown on the sanctum
+and highest, the rooms, a wall for every door, the dome ruling, the flankers, the sanctum's layers, the seats, the lot, the
+cap); 9,959 of 10,000 chapels and all 10,000 town temples are distinct; an edit by slot id moves that slot alone; changing
+the Order by edit moves no mass and no slot; thirteen negatives, each a fault and its fix. No page is built from it and
+`build.py` does not list the two fragments yet (T1 does). Measured: a chapel seats 8-81 and stands up to 23 m to the tip of
+its crown (a tower); a town temple seats 31-271 and stands up to 34 m.
 
-1. **Whose temples are these?** I have assumed they are the Decree's ordinary temples in the Sultanate's towns and the
-   Orders' estate villages (128 villages, sixteen a sector), each sector's in its Order's dress, with Qiblai's eight great
-   monasteries left as they are. If they should instead replace or extend `qb_monastery`, the `great` tier grows cell ranges.
-2. **Domes in Qiblai.** The Qiblai kit's rule is "domes only on the Temple Mountain". I would keep it: `site: 'qiblai'`
-   strikes `onion` and `tiledome` from the crown menu, so the Azure Dream's and the Iridescent Order's temples are domed in
-   the towns and gilt-roofed inside the holy city. Or is an Order's dome the exception?
-3. **What is on the throne?** I have put the Damsel's image or the Wheel there, never a Buddha, and given each Order a
-   leaning rather than a doctrine. If an Order venerates something of its own (the Beacon its lamp, the Azure Dream the
-   sleeper), say so and it becomes that Order's focus.
-4. **The leanings in section 6** are guesses from each Order's lore. Which are wrong?
-5. **How far may an Order bend the massing?** Weights only (any Order can still draw any plan, less often), or hard
-   signatures (the Flashing Eye is always a tower)?
+Not in T0, and where it goes: the windows are one family a temple and placed by bay but not yet sized (T1); the interiors
+item, the stair's run in the tower and the door positions are T3, where the planner judges them; the `great` tier, the
+`court` plan and the ambulatory wait for the owner's bigger version.
+
+## 11. Still the owner's to say
+
+1. **The dome ruling's reach** (ruling 2 above): the holy city only, as built, or every town?
+2. **The eight things venerated** (section 6) are proposed from each Order's name and role. Strike or change any.
+3. **The predispositions and the rooms** (section 6), likewise.
