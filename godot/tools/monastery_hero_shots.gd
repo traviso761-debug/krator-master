@@ -70,6 +70,8 @@ func _initialize() -> void:
 	cham = MonasteryCham.new()
 	town.add_child(cham)
 	cham.call("setup", mo, null, affairs, OS.get_cmdline_user_args().has("--cham-festival"))
+	if OS.get_cmdline_user_args().has("--dojo"):
+		_build_dojo()
 	cam = Camera3D.new()
 	cam.fov = 62.0
 	cam.near = 0.08
@@ -77,6 +79,31 @@ func _initialize() -> void:
 	cam.current = true
 	root.add_child(cam)
 	print("HERO_BUILD props=", mo.get("stats").get("props"), " vault=", vault_obj.get("stats") if vault_obj != null else {})
+
+
+## --dojo: the dojo (krator/kdojo.gd) as a game session stands it, on a stand-in host with an empty party (no player):
+## the floor, its signs, the master and the monks, the gym's stations
+class DojoHost extends Node3D:
+	var party: Node3D = null
+	var party_hud: Node = null
+	var yaw := 0.0
+	var floor_y := 0.0
+
+	func height_at(_x: float, _z: float) -> float:
+		return floor_y
+
+
+func _build_dojo() -> void:
+	var h := DojoHost.new()
+	h.floor_y = (mo.call("to_world", Vector3(0.0, 40.0, 0.0)) as Vector3).y
+	town.add_child(h)
+	h.party = (load("res://krator/party/kparty.gd") as GDScript).new()
+	h.party.set("ground_y", Callable(h, "height_at"))
+	h.party.set_meta("stepped_by_host", true)
+	h.add_child(h.party)
+	var dj: CanvasLayer = (load("res://krator/kdojo.gd") as GDScript).new()
+	h.add_child(dj)
+	print("HERO_DOJO ", dj.call("setup", h, null, mo, "longsong"))
 
 
 func _height_at(x: float, z: float) -> float:
@@ -152,6 +179,9 @@ func _next() -> void:
 	var t: Array = j["at"]
 	var ew: Vector3 = mo.call("to_world", Vector3(float(e[0]), float(e[1]), float(e[2])))
 	var tw: Vector3 = mo.call("to_world", Vector3(float(t[0]), float(t[1]), float(t[2])))
+	if bool(j.get("ground", false)):   # heights over the ground (here the case's, or the fallback past it)
+		ew.y = _height_at(ew.x, ew.z) + float(e[1])
+		tw.y = _height_at(tw.x, tw.z) + float(t[1])
 	cam.fov = float(j.get("fov", 62.0))
 	cam.look_at_from_position(ew, tw, Vector3.UP)
 	_wait = int(j.get("wait", 10))
