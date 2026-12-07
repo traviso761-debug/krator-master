@@ -53,10 +53,9 @@ Each statue is `out/<id>.json` (not committed; rebuilt in about half a minute ea
 
 ## Known rough spots
 
-- The Violet Storm's halo bolts read as arrows more than lightning.
-- Viridian Thought's leaf veins and stones crowd the space behind the head.
-- The robe's top edge stands a little proud of the body on the slimmer figures.
-- The extra arms spring from the same shoulders as the first pair and pass through the robe's top edge.
+- The Violet Storm's bolts are lightning now, but their edges are ragged close up.
+- The extra arms are set 5 cm back and 3.5 cm down from the first pair; they still share its shoulders.
+- The mirrors, the bow and the sword are plain next to the haloes.
 - The render's stones are the library's `stone.alabaster` and `stone.chiselled`; gilt, enamel and the stones are
   flat materials in the render only.
 - Not packed for a page and not exported to Godot.

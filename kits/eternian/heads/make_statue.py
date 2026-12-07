@@ -348,7 +348,7 @@ def deco_robe(out, bm, reg, arm, hip, parts=('column', 'sleeves'), seat=None, ba
     R += [[(x, y, sh + .045) for x, y in mant], [(x, y, sh + .045) for x, y in col], [(x, y, nk + .02) for x, y in col]]
     DECO.update({'rings': rings, 'col': col, 'mant': mant, 'sh': sh, 'nk': nk})
     btop = hip + .8 * (sh - hip); DECO['btop'] = btop
-    if bare: R = R[:len(rings) - 1] + [[(x, y, btop) for x, y in rings[-1][1]]]
+    if bare: R = R[:len(rings) - 1] + [[(x, y, btop) for x, y in rings[-2][1]]]
     if 'column' in parts: loft(out, R)
     # the sleeves: one bent tube per arm, a prism on the upper arm and one on the forearm, mitred at the elbow (their
     # shared ring lies in the plane that halves the bend), each a closed convex piece; the section is one shape, the

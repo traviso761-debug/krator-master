@@ -151,6 +151,8 @@ def crown(kind, hf, gold, accent, bvh):
             t = dl.cross(hf['U'] if abs(dl.dot(hf['U'])) < .9 else hf['X']).normalized(); L = (.5 + .35 * (k % 2)) * H
             lathe(accent if k % 2 else gold, P(0, .7, cz) + dl * .3 * H, dl, t * .028, dl.cross(t) * .028, [(1, 0), (.9, L * .6), (.05, L)], 3, k)
 
+BOLT = [(-.05, 1.30), (.0, 1.60), (-.034, 1.56), (.008, 1.85), (-.022, 1.81), (.012, 2.15), (.006, 1.81), (.052, 1.85), (.01, 1.56), (.06, 1.60), (.01, 1.30)]
+
 def halo(kind, hf, J, gold, accent, gem, top):
     """behind the head, upright whatever the head does, standing on a stem from the shoulders: an enamel field worked
     with rays, set stones and a bead course in a raised gilt rim edged with flame tips, the Order's sign round it;
@@ -235,8 +237,7 @@ def halo(kind, hf, J, gold, accent, gem, top):
             for sg in (-1, 1):
                 an = math.radians(52) * sg; e = Frame(lay(.022).at(0, r * y0), fr.R * math.cos(an) - fr.U * math.sin(an), fr.R * math.sin(an) + fr.U * math.cos(an), fw)
                 box(gold, e, -.004, .004, 0, r * L, -.004, .004)
-                for t in (.45, .85): stone(Frame(e.at(0, r * L * t) + (fr.U * r * .13), fr.R, fr.U, fw), .011 if t > .5 else .014)
-        stone(Frame(lay(.03).at(0, r * 1.0), fr.R, fr.U, fw), .018)
+                stone(Frame(e.at(0, r * L) + fw * .004, fr.R, fr.U, fw), .012)
     elif kind == 'prism':        # light split: two triangles turned against each other, a hexagon, a stone at each corner
         tri = lambda ph, d: Frame(c + fw * d, fr.R * math.cos(ph) + fr.U * math.sin(ph), fr.U * math.cos(ph) - fr.R * math.sin(ph), fw)
         annulus(gold, tri(math.radians(90), -.024), r * 1.3, r * 1.52, 3, th)
@@ -265,9 +266,7 @@ def halo(kind, hf, J, gold, accent, gem, top):
         stones(r * 1.2, 12, .012, .014, TAU / 24)
         for k in range(8):
             g = 1.0 if k % 2 == 0 else .62; y = lambda v: r * (1.34 + (v - 1.3) * g)
-            plate(accent, [(-.065 * g, y(1.3)), (.026 * g, y(1.3)), (-.006 * g, y(1.62)), (.052 * g, y(1.62)), (0, y(2.05)),
-                           (-.078 * g, y(1.55)), (-.026 * g, y(1.55))], spoke(TAU * k / 8, .012), th)
-            plate(gold, [(-.03 * g, y(1.34)), (.008 * g, y(1.34)), (-.012 * g, y(1.58)), (.018 * g, y(1.66)), (0, y(1.9)), (-.04 * g, y(1.58))], spoke(TAU * k / 8, .024), th * .5)
+            plate(accent, [(q * 1.5 * g, y(v)) for q, v in BOLT], spoke(TAU * k / 8, .012), th)
     elif kind == 'petals':       # the lily opened behind the head: two rows of petals, a stone at each petal's foot
         disc(r * .6, .12, nr=12, lap=False)
         for row, (o_, L, w, d) in enumerate(((gold, .95, .06, -.008), (accent, .74, .075, .008))):
@@ -329,7 +328,7 @@ def held(kind, p, J, gold, accent, ground):
         box(accent, fr, pts[0][0] - .012, pts[0][0] - .006, pts[0][1], pts[-1][1], -.003, .003)
     elif kind == 'bolt':         # the thunderbolt
         fr = Frame(p + Z3 * .04, X3, Z3, fw)
-        plate(accent, [(-.05, -.12), (.02, -.12), (-.005, .12), (.04, .12), (0, .44), (-.06, .07), (-.02, .07)], fr, .02)
+        plate(accent, [(q * 1.6, (v - 1.3) * .68 - .12) for q, v in BOLT], fr, .02)
 
 def eye(out_gold, out_acc, o, R, U, N, s):
     fr = Frame(o + N * .004, R, U, N)
@@ -370,13 +369,16 @@ def build(o):
     global POSE_HOOK
     clear(); seated = bool(o.get('seated')); POSE_HOOK = lotus_seat if seated else None
     rb, gold, accent, stone, gem = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-    extra_hands, Js, BV = [], {}, {}; bare = o.get('bare', True)
+    extra_hands, Js, BV, OFF = [], {}, {}, {0: Vector()}; bare = o.get('bare', True)
     for i in range(len(o['arms']) - 1, -1, -1):            # the body's own pair last: its joints stay in JOINTS
         me, names, F, neck, hip = body(o['person'], o['arms'][i])
         bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
         reg = regions(bm, names); Js[i] = dict(JOINTS); BV[i] = BVHTree.FromBMesh(bm)
         if i:
-            if bare: extra_hands += [[v.co.copy() for v in f.verts] for f in bm.faces if all(reg[v.index] != 'body' for v in f.verts)]
+            OFF[i] = Vector((0, -F * .05, -.035)) if bare else Vector()
+            for k_, v_ in list(Js[i].items()):
+                if isinstance(v_, Vector): Js[i][k_] = v_ + OFF[i]
+            if bare: extra_hands += [[v.co + OFF[i] for v in f.verts] for f in bm.faces if all(reg[v.index] != 'body' for v in f.verts)]
             else:
                 deco_robe(rb, bm, reg, arm_of(bm, names), hip, parts=('sleeves',))
                 extra_hands += [[v.co.copy() for v in f.verts] for f in bm.faces if any(reg[v.index] == 'hand' for v in f.verts)]
@@ -441,7 +443,7 @@ def build(o):
         loft(accent, [cr(.68, .008), cr(.68, .02), cr(.38, .02), cr(.38, .008)], False, False)
         h = bvh.ray_cast(Vector((0, cc[1] + F * .5, D['sh'] - .075)), Vector((0, -F, 0)), 1.0)
         if h[0] is not None: eye(gold, accent, h[0], X3, Z3, Vector((0, F, 0)), .045)
-        bt = D['rings'][-1][1]; bc = sum(q[1] for q in bt) / len(bt); bs = [(x * 1.035, bc + (y - bc) * 1.035) for x, y in bt]
+        bt = D['rings'][-2][1]; bc = sum(q[1] for q in bt) / len(bt); bs = [(x * 1.035, bc + (y - bc) * 1.035) for x, y in bt]
         loft(gold, [[(x, y, D['btop'] - .045) for x, y in bs], [(x, y, D['btop'] + .006) for x, y in bs]])
         for i, Ji in Js.items():
             for s in 'LR':
@@ -449,7 +451,7 @@ def build(o):
                 for org, d, wd in ((a + (e - a) * .5, (e - a).normalized(), .05), (b - (b - e).normalized() * .07, (b - e).normalized(), .035)):
                     u = d.cross(Z3); u = u.normalized() if u.length > .2 else d.cross(X3).normalized(); w = d.cross(u); rr = []
                     for k in range(8):
-                        h = BV[i].ray_cast(org, u * math.cos(TAU * k / 8) + w * math.sin(TAU * k / 8), .12)
+                        h = BV[i].ray_cast(org - OFF[i], u * math.cos(TAU * k / 8) + w * math.sin(TAU * k / 8), .12)
                         if h[0] is not None: rr.append(h[3])
                     rad = (sorted(rr)[len(rr) // 2] * 1.12 if rr else .045) + .006
                     lathe(gold, org, d, u * rad, w * rad, [(.98, 0), (1.1, .008), (1.1, wd - .008), (.98, wd)], 8)
