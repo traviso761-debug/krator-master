@@ -62,6 +62,7 @@ var money := {"crown_chest": 3400.0, "garrison_pay": 1200.0, "assay_fees": 650.0
 var initial_sum := 0.0
 var signals_sent := 0
 var _sim_acc := 0.0
+var raid_party: KratorRaidParty = null
 
 
 func _compute_post_height(x: float, z: float) -> float:
@@ -270,6 +271,13 @@ func load_post(key: String) -> bool:
 		})
 	spawn_xanadu_crowd(cits, "MP_" + key)
 
+	# a Lizardmen raid of the sim, drawn (godot/krator/raid_party.gd): core/region/52-region-raid.js's record of a raid on the
+	# Marches' villages (res://data/sim/marches_raid_demo.json): the herd it drove off crossing the slope under the west fort,
+	# its plunder on the stolen yaks and horses, the Violet Storm's riders on the Tempest's horses behind
+	raid_party = null
+	if key == "march-west":
+		_place_raid_demo()
+
 	if walker != null:
 		_place_walker(0.0, 32.0)
 	if ui != null:
@@ -278,8 +286,31 @@ func load_post(key: String) -> bool:
 			{"label": "Garrison Watch Hall Interior (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 24.0) + 0.45, 24.0), "yaw_deg": 0.0},
 			{"label": "Watch Gate Courtyard (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 38.0) + 0.45, 38.0), "yaw_deg": 180.0},
 			{"label": "Fort & Scarp Overview", "eye": Vector3(115.0, e_y + 62.0, 130.0), "target": Vector3(0.0, e_y + 4.0, -8.0)},
-		])
+		] + ([{"label": "Lizardmen Raid Driving the Vale's Herd (sim record)", "eye": Vector3(48.0, height_at(48.0, 160.0) + 14.0, 168.0),
+			"target": Vector3(10.0, height_at(10.0, 132.0) + 1.5, 132.0)}] if raid_party != null else []))
 	return true
+
+
+## the raid's road: across the slope under the gate, west to east (the raiders' way home to the Rift)
+func _place_raid_demo() -> void:
+	var doc := KratorRaidParty.load_demo()
+	if doc.is_empty():
+		return
+	var pts := PackedVector3Array()
+	var chase := PackedVector3Array()
+	for i in 14:
+		var x := -110.0 + 20.0 * float(i)
+		var z := 128.0 + 10.0 * sin(float(i) * 0.6)
+		pts.append(Vector3(x, height_at(x, z), z))
+		chase.append(Vector3(x, height_at(x, z + 9.0), z + 9.0))
+	raid_party = KratorRaidParty.new()
+	raid_party.name = "LizardmenRaid_" + str((doc["raid"] as Dictionary).get("id", ""))
+	town_root.add_child(raid_party)
+	var st: Dictionary = raid_party.build(doc, pts, chase, {"max_beasts": 27, "max_raiders": 12, "max_riders": 8,
+		"ground": Callable(self, "height_at"), "speed": 0.9, "start": 120.0, "chase_start": 76.0, "chase_speed": 2.4})
+	stats["raid_beasts"] = int(st["beasts"])
+	stats["raid_cargo_kg"] = float(st["cargo_kg"])
+	stats["raid_overflow_kg"] = float(st["overflow_kg"])
 
 
 func _on_batch_hook(job: Dictionary) -> void:

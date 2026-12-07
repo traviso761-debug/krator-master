@@ -22,7 +22,7 @@ function run(days, o) {
 }
 const t = n => (n / 1000).toFixed(1) + ' t';
 const fedCheck = Bk => { const bad = []; Object.keys(Bk).forEach(s => { const x = Bk[s]; if (!x.people) return; Object.keys(x.eaten).concat(Object.keys(x.hungry)).forEach(g => { const e = x.eaten[g] || 0, h = x.hungry[g] || 0; if (h > (e + h) * .01 && bad.indexOf(s + ' ' + g) < 0) bad.push(s + ' ' + g); }); }); return { ok: !bad.length, bad }; };
-const t0 = Date.now(), Y = run(730, { allot: true, raids: true }), N = run(730, { allot: true, raids: { caps: false } }),
+const t0 = Date.now(), Y = run(730, { allot: true, raids: true }), N = run(730, { allot: true, raids: { caps: false, carry: null } }),   /* the caps off, and the carrying limit off with them (a brake of its own: section 9) */
   NF = run(730, { allot: true, raids: { punitive: Object.assign({}, LZ_TUNE.raids.punitive, { forces: {} }) } });
 console.log('two years of the Lizardmen with raids, and again with the caps off, in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
 const done = Y.R.raids.filter(r => r.band);
@@ -82,5 +82,26 @@ T.neg('Z4: with the caps off a target falls under 0.7', balanced, N.rep, Y.rep);
   const P = LZ_TUNE.raids.parties, forts = done.filter(r => /^march\./.test(r.target));
   T.ok('stronger: the war bands ' + P.map(p => p.warriors + ' at ' + p.arms + ' x ' + p.morale).join(', ') + '; the forts ' + forts.filter(r => r.band === 'skirmish').length + ' skirmishes, ' + forts.filter(r => r.band === 'repulsed').length + ' repulsed, none taken',
     P[0].warriors === 170 && P[1].warriors === 140 && P.every(p => p.arms === 3.4 && p.morale === 1.2) && forts.some(r => r.band === 'skirmish') && !forts.some(r => r.band === 'success' || r.band === 'sack'));
+}
+// 9. the livestock, the carrying and the chase (2026-12-07, settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.5; LORE 6.20 and 6.5):
+//    a raid that takes drives off part of the herd (never the last head of a kind), carries home no more than its warriors'
+//    backs and the driven beasts' packs hold (the valuables loaded first), and the Violet Storm rides out after a raid on
+//    the Sultan's or the Tears' ground; a repulsed raid drives nothing and draws no chase
+{
+  const C = LZ_TUNE.raids.carry, uk = g => (C.unitKg || {})[g] || 1;
+  const kg = r => Object.keys(r.take).reduce((s, g) => s + r.take[g] * uk(g), 0);
+  const room = r => (r.warriors - r.lost) * C.back + Object.keys(r.driven || {}).reduce((s, k) => s + r.driven[k] * (KCAMP.RAID.pack[k] || 0), 0);
+  const carried = R => R.raids.filter(r => r.band).every(r => kg(r) <= room(r) + 1e-6 && (!r.carry || Math.abs(r.carry.room - room(r)) < 1e-6));
+  const took = done.filter(r => r.band !== 'repulsed'), drove = took.filter(r => Object.keys(r.driven || {}).length);
+  const herdOK = done.every(r => Object.keys(r.driven || {}).every(k => r.driven[k] <= (r.before.herd[k] || 0) * 0.2 + 1e-9 && r.before.herd[k] - r.driven[k] >= 2)) &&
+    done.filter(r => r.band === 'repulsed').every(r => !Object.keys(r.driven || {}).length && !r.chase);
+  const ch = Y.R.events.filter(e => e.kind === 'chase');
+  T.ok('herds: ' + drove.length + ' of ' + took.length + ' raids that took drove beasts off (' + drove.slice(0, 2).map(r => r.target + ' ' + JSON.stringify(r.driven)).join('; ') + '); a fifth at most, never the last two, none on a repulse',
+    drove.length > 0 && herdOK);
+  T.ok('carried: every take within its party\'s backs and packs (' + took.slice(0, 2).map(r => Math.round(kg(r)) + ' of ' + r.carry.room + ' kg').join(', ') + '), the valuables first', took.length > 0 && carried(Y.R) &&
+    took.every(r => !r.carry.left.goldwork && !r.carry.left.goldore || !r.take.grain), took.filter(r => Object.keys(r.carry.left).length).length + ' raids left some of their take');
+  T.neg('carried: without the carrying limit a village\'s take outweighs its raiders', carried, N.R, Y.R);
+  T.ok('chase: ' + ch.length + ' chases by the Violet Storm from the House of the Tempest (' + ch.filter(e => e.catch).length + ' caught the column), each after a raid that took something',
+    ch.length > 0 && ch.every(e => e.order === 'violet_storm' && e.riders > 0) && ch.length === took.filter(r => r.chase).length);
 }
 T.done();

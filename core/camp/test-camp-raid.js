@@ -54,4 +54,26 @@ const K = KCAMP;
   T.ok('the war band takes the nearest target in reach that it did not raid a month ago', pick(60) === 'near', 'picked ' + pick(60));
   T.neg('without a cooldown it goes back to the one it just raided', cd => pick(cd) === 'near', 0, 60);
 }
+// 9. the livestock and the carrying (2026-12-07, settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.5): a fifth of a herd at most, never
+//    the last two head; the take loaded carrier by carrier, one good to a carrier, never past the backs and packs
+{
+  const herd = { yak: 900, sheep: 2400, horse: 3 }, dr = K.raidDrive(herd, { take: 1 });
+  const herdOK = d => Object.keys(d).every(k => d[k] <= herd[k] * 0.2 && herd[k] - d[k] >= 2);
+  T.ok('a full raid drives a fifth of the yaks and sheep, and none of three horses (a fifth of three is not one)', herdOK(dr) && dr.yak === 180 && dr.sheep === 480 && !dr.horse, JSON.stringify(dr));
+  T.neg('a raid that drives the whole herd breaks the rule', herdOK, { yak: 900 }, dr);
+  T.ok('a repulsed raid (take 0) drives nothing', Object.keys(K.raidDrive(herd, { take: 0 })).length === 0);
+  const o = { warriors: 10, driven: { yak: 2, sheep: 50 }, order: ['goldwork', 'arms', 'grain'], unitKg: { arms: 2.5 } };
+  const c = K.raidCarry({ grain: 1000, goldwork: 30, arms: 9 }, o);
+  const kg = L => L.reduce((s, l) => s + l[2] * l[3] * (l[1] === 'arms' ? 2.5 : 1), 0);
+  const fits = (c, o) => c.loads.every(l => l[2] * (l[1] === 'arms' ? 2.5 : 1) <= (l[0] === 'back' ? 25 : K.RAID.pack[l[0]]) + 1e-9) &&
+    ['back', 'yak'].every(k => c.loads.filter(l => l[0] === k).reduce((s, l) => s + l[3], 0) <= (k === 'back' ? o.warriors : o.driven.yak));
+  T.ok('ten warriors and two yaks carry 390 kg of room: the goldwork and the arms loaded first, the grain cut to what is left', c.room === 390 && c.carried.goldwork === 30 &&
+    c.carried.arms === 9 && fits(c, o) && Math.abs(kg(c.loads) - c.used) < 1e-6 && c.left.grain > 0 && !c.carried.sheep, JSON.stringify(c.loads));
+  T.neg('a load past its carrier fails the check', x => fits(x, o), { loads: [['back', 'grain', 40, 1]] }, c);
+  const r = { band: 'success', take: { tools: 10 }, driven: {}, faction: 'xanadu', at: { x: 0, z: 0 }, warriors: 100, lost: 5, arrive: 0, back: 20000, km: 50 };
+  const ch = K.raidChase(r, { from: { x: 30000, z: 0 }, factions: ['xanadu'], riders: 60, reachKm: 240, alarmKmH: 200, kmH: 2.5, raidKmH: 1.04 });
+  T.ok('the Violet Storm rides after a raid that took something, 30 km from its house', ch && ch.riders === 60 && ch.km === 30 && ch.meet > ch.leave, JSON.stringify(ch));
+  T.ok('no chase after a repulse, nor on another faction\'s ground', K.raidChase(Object.assign({}, r, { band: 'repulsed' }), { from: { x: 0, z: 0 }, factions: ['xanadu'] }) === null &&
+    K.raidChase(Object.assign({}, r, { faction: 'shumar' }), { from: { x: 0, z: 0 }, factions: ['xanadu'] }) === null);
+}
 T.done();

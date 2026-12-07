@@ -1,0 +1,101 @@
+{
+ "about": "One raid of the Lizardmen on the Marches as core/region/52-region-raid.js records it (core/region/tools/export-raid-demo.js, 400 days of core/region/data/lz-tune.js): take {good: n} (arms in pieces, the rest kg), driven {beast: head}, carry.loads [[carrier, good, n a carrier, count]] (raidCarry: back = a warrior's back, else a driven beast's pack; one good to a carrier), chase (the Violet Storm, raidChase). godot/krator/raid_party.gd draws it.",
+ "raid": {
+  "id": "raid.1",
+  "party": "tuatara.warband",
+  "from": "tuatara",
+  "target": "prov.p8",
+  "target_name": "The Marches' villages (the Vale's southern countryside)",
+  "faction": "xanadu",
+  "band": "success",
+  "ratio": 3.211,
+  "warriors": 170,
+  "lost": 7,
+  "dead": 72,
+  "km": 29.5,
+  "leave": 60,
+  "arrive": 1760,
+  "back": 3459,
+  "take": {
+   "tools": 81,
+   "grain": 18435
+  },
+  "driven": {
+   "goat": 320,
+   "horse": 24,
+   "sheep": 480,
+   "yak": 180
+  },
+  "carry": {
+   "room": 18595,
+   "used": 18516,
+   "left": {
+    "grain": 44565
+   },
+   "loads": [
+    [
+     "horse",
+     "tools",
+     75,
+     1
+    ],
+    [
+     "horse",
+     "tools",
+     6,
+     1
+    ],
+    [
+     "horse",
+     "grain",
+     80,
+     22
+    ],
+    [
+     "yak",
+     "grain",
+     70,
+     180
+    ],
+    [
+     "back",
+     "grain",
+     25,
+     163
+    ]
+   ]
+  },
+  "chase": {
+   "order": "violet_storm",
+   "from": "xan.tempest",
+   "riders": 60,
+   "km": 198,
+   "leave": 1820,
+   "meet": 10002,
+   "catch": false
+  }
+ },
+ "unit_kg": {
+  "arms": 2.5
+ },
+ "back_kg": 25,
+ "pack_kg": {
+  "yak": 70,
+  "horse": 80,
+  "mule": 75,
+  "donkey": 50,
+  "bactrian-camel": 150,
+  "dromedary": 130,
+  "water-buffalo": 90
+ },
+ "bed_kg": {
+  "back": {
+   "goldwork": 15
+  },
+  "pack": {
+   "tools": 75,
+   "arms": 55,
+   "goldwork": 30
+  }
+ }
+}

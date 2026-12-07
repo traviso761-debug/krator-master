@@ -2483,6 +2483,12 @@
    "holds_m3": 0.0005,
    "holds_kg": 5.0
   },
+  "plunder_iron_tools_bundle": {
+   "mode": "parcels",
+   "holds_m3": 0.01,
+   "holds_kg": 25.0,
+   "good": "tools"
+  },
   "poppy_latex_pot_crate": {
    "mode": "parcels",
    "holds_m3": 0.0066,
@@ -2936,6 +2942,129 @@
    "mode": "parcels",
    "holds_m3": 0.0185,
    "holds_kg": 40.0
+  },
+  "xw_arrow_sheaf": {
+   "mode": "parcels",
+   "holds_m3": 0.006,
+   "holds_kg": 2.5,
+   "good": "weapons"
+  },
+  "xw_powder_keg": {
+   "mode": "parcels",
+   "holds_m3": 0.021,
+   "holds_kg": 25.0,
+   "good": "powder"
+  },
+  "xw_round_shot_stack": {
+   "mode": "stack",
+   "pieces": [
+    "xw_round_shot_stack__piece"
+   ],
+   "slots": [
+    [
+     -0.092,
+     0.022,
+     -0.092,
+     0.0,
+     0
+    ],
+    [
+     -0.092,
+     0.022,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     -0.092,
+     0.022,
+     0.092,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.022,
+     -0.092,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.022,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.022,
+     0.092,
+     0.0,
+     0
+    ],
+    [
+     0.092,
+     0.022,
+     -0.092,
+     0.0,
+     0
+    ],
+    [
+     0.092,
+     0.022,
+     0.0,
+     0.0,
+     0
+    ],
+    [
+     0.092,
+     0.022,
+     0.092,
+     0.0,
+     0
+    ],
+    [
+     -0.046,
+     0.08705,
+     -0.046,
+     0.0,
+     0
+    ],
+    [
+     -0.046,
+     0.08705,
+     0.046,
+     0.0,
+     0
+    ],
+    [
+     0.046,
+     0.08705,
+     -0.046,
+     0.0,
+     0
+    ],
+    [
+     0.046,
+     0.08705,
+     0.046,
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0.15211,
+     0.0,
+     0.0,
+     0
+    ]
+   ],
+   "piece_kg": [
+    2.207
+   ],
+   "base": "xw_round_shot_stack__base",
+   "good": "iron"
   },
   "zinc_brass_spelter_bar_crate": {
    "mode": "parcels",

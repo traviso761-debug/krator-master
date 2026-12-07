@@ -73,7 +73,7 @@ GOODS: Dict[str, str] = {
 }
 
 
-BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4", "trade_goods_t5")
+BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4", "trade_goods_t5", "trade_goods_t6")
 
 
 ONLY = ""   # --only T<N>: that batch alone is read (the others may be half-written by their builders)

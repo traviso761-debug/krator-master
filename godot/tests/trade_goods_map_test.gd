@@ -6,9 +6,10 @@ extends SceneTree
 ## goods godot/tools/build_trade_goods_wave.py builds must have their own, on the ground with their sockets; and the oils
 ## stay two goods: petroleum (and the table's `oil`) the naphtha drum, cooking oil the jar crate. Negatives must fail.
 const WAVE_PY := "tools/build_trade_goods_wave.py"
-const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py", "tools/trade_goods_t5.py"]
-## goods of core/region/data/xan-tune.js that the continental table does not list (godot/tools/trade_goods_t5.py)
-const REGION_GOODS := ["brocade", "coin", "saffron", "opal", "moonglass", "cacaocake", "wheels", "goldore", "honey", "wax", "latex"]
+const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py", "tools/trade_goods_t5.py", "tools/trade_goods_t6.py"]
+## goods of core/region/data/xan-tune.js that the continental table does not list (godot/tools/trade_goods_t5.py; tools and
+## powder: trade_goods_t6.py, the Rift war's cargo)
+const REGION_GOODS := ["brocade", "coin", "saffron", "opal", "moonglass", "cacaocake", "wheels", "goldore", "honey", "wax", "latex", "tools", "powder"]
 const SOCKETS := ["Socket_Emblem_Front", "Socket_Seal_Top", "Socket_Flourish_Tie"]
 var fails := 0
 var passes := 0

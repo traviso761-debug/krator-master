@@ -21,6 +21,22 @@
      KCAMP.raidChoose(o)             the best target for a raiding party: hostile, within the column's supply (days of food), not
                                      in its cooldown, by wealth x weakness / distance; null when none (o: {from {x, z}, targets
                                      [{id, x, z, wealth, standing, last}], now (minutes), cooldown (days), kmDay, supplyDays})
+     KCAMP.raidDrive(herd, o)        the beasts a raid drives off: {kind: head}, each kind at most `drive` (20 %) x the band's
+                                     take share of the target's herd, never the last `keep` (2) head of a kind (the Lizardmen
+                                     raid for livestock: LORE.md 6.20; the herd walks, it is never cargo)
+     KCAMP.raidCarry(take, o)        what the party can carry home: the take loaded in `order` (the valuables first, grain
+                                     last) onto the warriors' backs (`back` kg each: 25) and the driven beasts' packs
+                                     (`pack` {kind: kg}: a yak 70, a horse 80; a sheep or goat carries nothing):
+                                     one good to a carrier, no more of a good than its carrier's bed takes (o.bedKg {back,
+                                     pack: {good: kg}}: the cargo props' own, godot/krator/CARGO.md): {carried {good: n}, left {good: n}, room, used, loads [[carrier,
+                                     good, n, count]]}; o.unitKg {good: kg} for a good counted in pieces (arms: 2.5 kg).
+                                     Nothing is carried that the backs and packs cannot hold
+     KCAMP.raidChase(r, o)           the chase a raid draws (the Violet Storm makes no war and rides out only to chase a raid:
+                                     LORE.md 6.5): null unless the raid took something from a target the chasers keep
+                                     (o.factions) within o.reachKm of their house (o.from {x, z}); else {order, from, riders
+                                     (o.riders, at most twice the raiders left), km, leave (minute: the alarm reaches the
+                                     house at o.alarmKmH), catch (true when the riders reach the column before it is home:
+                                     o.kmH riders, the column at o.raidKmH; meet the minute they would)}
    The balance (rules 1-3): caps per raid and a recovering standing keep a raided town above about 0.7; only something else
    (the player, a war, a famine) brings it to the broken threshold 0.4, and only then can it be sacked. */
 (function () {
@@ -73,6 +89,56 @@
     if (t.base) { t.people = Math.min(t.base.people, D(t.people, 0) + (t.base.people - D(t.people, 0)) * Math.min(1, k)); }
     t.standing = K.raidStanding(t);
     return t.standing;
+  };
+  R.drive = 0.2; R.keepHead = 2; R.back = 25; R.pack = { yak: 70, horse: 80, mule: 75, donkey: 50, 'bactrian-camel': 150, dromedary: 130, 'water-buffalo': 90 };
+  K.raidDrive = function (herd, o) {
+    o = o || {};
+    var out = {}, share = D(o.drive, R.drive) * Math.min(1, D(o.take, 1)), keep = D(o.keep, R.keepHead);
+    Object.keys(herd || {}).sort().forEach(function (k) {
+      var have = Math.floor(D(herd[k], 0)), n = Math.min(Math.floor(have * share), Math.max(0, have - keep));
+      if (n > 0) out[k] = n;
+    });
+    return out;
+  };
+  K.raidCarry = function (take, o) {
+    /* the carriers: the driven beasts that bear a pack (the heaviest first), then the warriors' backs; a good is loaded
+       carrier by carrier in `order`, one good to a carrier (a sack of grain is not lashed over a chest of goldwork), whole
+       pieces for a good counted in pieces. loads: runs of identical carriers [kind ('back' or the beast), good, n a carrier,
+       count], what a host draws */
+    o = o || {};
+    var pack = o.pack || R.pack, uk = o.unitKg || {}, back = D(o.back, R.back), cs = [], carried = {}, left = {}, loads = [], used = 0, room = 0;
+    Object.keys(o.driven || {}).filter(function (k) { return D(pack[k], 0) > 0; }).sort(function (a, b) { return pack[b] - pack[a] || (a < b ? -1 : 1); })
+      .forEach(function (k) { cs.push([k, pack[k], D(o.driven[k], 0)]); });
+    cs.push(['back', back, Math.max(0, D(o.warriors, 0))]);
+    cs.forEach(function (c) { room += c[1] * c[2]; });
+    var order = (o.order || []).filter(function (g) { return take[g] != null; });
+    Object.keys(take).sort().forEach(function (g) { if (order.indexOf(g) < 0) order.push(g); });
+    var ci = 0, taken = 0;   /* the carrier kind in use, and how many of it are loaded */
+    var put = function (kind, g, n, c) { var L = loads[loads.length - 1]; if (L && L[0] === kind && L[1] === g && L[2] === n) L[3] += c; else loads.push([kind, g, n, c]); };
+    order.forEach(function (g) {
+      var u = D(uk[g], 1), need = Math.max(0, Math.floor(take[g]));
+      while (need > 0 && ci < cs.length) {
+        var c = cs[ci], bk = ((o.bedKg || {})[c[0] === 'back' ? 'back' : 'pack'] || {})[g], per = Math.floor(Math.min(c[1], bk == null ? Infinity : bk) / u + 1e-9), free = c[2] - taken;
+        if (per <= 0 || free <= 0) { ci++; taken = 0; continue; }
+        var full = Math.min(free, Math.floor(need / per));
+        if (full > 0) { put(c[0], g, per, full); need -= full * per; taken += full; used += full * per * u; carried[g] = D(carried[g], 0) + full * per; continue; }
+        put(c[0], g, need, 1); taken += 1; used += need * u; carried[g] = D(carried[g], 0) + need; need = 0;
+      }
+      if (take[g] - D(carried[g], 0) > 0) left[g] = take[g] - D(carried[g], 0);
+    });
+    return { carried: carried, left: left, room: room, used: +used.toFixed(3), loads: loads };
+  };
+  K.raidChase = function (r, o) {
+    if (!o || !r || !r.band || r.band === 'repulsed') return null;
+    var took = Object.keys(r.take || {}).some(function (g) { return r.take[g] > 0; }) || Object.keys(r.driven || {}).some(function (k) { return r.driven[k] > 0; });
+    if (!took || (o.factions || []).indexOf(r.faction) < 0 || !r.at) return null;
+    var km = Math.hypot(r.at.x - o.from.x, r.at.z - o.from.z) / 1000; if (km > D(o.reachKm, 60)) return null;
+    var left = Math.max(0, D(r.warriors, 0) - D(r.lost, 0)), riders = Math.min(D(o.riders, 60), Math.max(1, 2 * left));
+    var leave = D(r.arrive, 0) + Math.ceil(km / D(o.alarmKmH, 12) * 60), home = D(r.back, Infinity);
+    /* the riders reach the raided place, then close on the column homeward: its head start at their closing speed */
+    var kmH = D(o.kmH, 14), rk = D(o.raidKmH, 3), there = leave + Math.ceil(km / kmH * 60), head = (there - D(r.arrive, 0)) / 60 * rk;
+    var meet = there + Math.ceil(head / Math.max(0.5, kmH - rk) * 60);
+    return { order: D(o.order, 'violet_storm'), from: D(o.house, null), riders: riders, km: +km.toFixed(1), leave: leave, meet: meet, catch: meet < home };
   };
   K.raidChoose = function (o) {
     var best = null, now = D(o.now, 0), cd = D(o.cooldown, R.cooldown) * 1440, reach = D(o.kmDay, 25) * D(o.supplyDays, 20) / 2;

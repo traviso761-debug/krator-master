@@ -633,6 +633,12 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"honey": {"prop": "honey_jar_crate", "fallback": "stone_honey_jar_crate", "kg_m3": 1400},
 	"wax": {"prop": "beeswax_cake_stack", "fallback": "container_slatted_crate", "kg_m3": 700},
 	"latex": {"prop": "poppy_latex_pot_crate", "fallback": "container_larder_chest", "kg_m3": 1250},
+	# T6 (godot/tools/trade_goods_t6.py): the Rift war's cargo (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.5, 3.6). tools and
+	# powder are xan-tune's goods: iron tools rolled in rawhide (a raid's plunder, any parcel of tools), and the forts' field
+	# powder keg (the big corned_gunpowder_hazard_keg stays the trade's gunpowder). Round shot (xw_round_shot_stack, iron) and
+	# arrow sheaves (xw_arrow_sheaf, weapons) are twins: drawn by their own id with instantiate_cargo
+	"tools": {"prop": "plunder_iron_tools_bundle", "fallback": "guild_tool_chest", "kg_m3": 2500},
+	"powder": {"prop": "xw_powder_keg", "fallback": "corned_gunpowder_hazard_keg", "kg_m3": 950},
 }
 
 var vehicles_loader: RefCounted = null
