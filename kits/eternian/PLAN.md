@@ -195,6 +195,8 @@ generator can make in a hundred variants where a smooth portrait is not.
   the terrain where the model's breach channels and the Farside gorge are (`DATA.floods`, the outlets), placed by the
   page, not the kit.
 - **Poses:** standing, seated, arms spread holding a lintel, hands folded. Never striding, never armed.
+- **MPFB heads (a study, 2026-12-07, not wired):** `heads/HEADS.md` cuts MakeHuman heads in Blender to the generator's
+  frame and budgets and recommends a `cast` style beside the faceted one; it waits for the owner's go-ahead.
 
 ## 6. The machine layer
 
