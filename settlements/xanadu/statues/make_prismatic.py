@@ -4,7 +4,7 @@
 # and from the psychedelic: the lotus seat, more arms and faces than a body has, the snail curls and the crown bump,
 # tall tiered crowns, haloes, a lotus throne, the Order's attribute in the hands, eyes where eyes are not.
 #   blender -b --factory-startup --python settlements/xanadu/statues/make_prismatic.py -- <out dir> [--only id,id]
-# Each statue: <id>.json, {parts: {skin, robe, gold, accent, stone: triangle lists}, colour, ...}: metres, z up, the
+# Each statue: <id>.json, {parts: {skin, robe, gold, accent, gem, stone: triangle lists}, colour, ...}: metres, z up, the
 # face toward -y, the throne's foot at z 0. Stone skin, the robe painted the Order's colour, gilt ornaments, enamel.
 import os, sys
 XHERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,21 +42,21 @@ def lotus_seat(rig, F):
 # colour: the Order's (linear rgb). person: make_head.py's cast. arms: the pairs, the first the body's own. held: per
 # pair and side, the attribute over that hand. crown, halo: below.
 ORDERS = [
- dict(id='flashing-eye', name='The Flashing Eye', colour=(.62, .02, .03), person='m45', arms=['x_palms', 'x_raise'],
+ dict(id='flashing-eye', gem=(0.02, 0.45, 0.5), name='The Flashing Eye', colour=(.62, .02, .03), person='m45', arms=['x_palms', 'x_raise'],
       crown='mukuta', halo='eyes', third_eye=True, palm_eyes=[0], held={(1, 'right'): 'mirror', (1, 'left'): 'mirror'}),
- dict(id='history-monks', name='The History Monks', colour=(.9, .42, .02), person='m70', seated=True, arms=['x_monk'],
+ dict(id='history-monks', gem=(0.03, 0.08, 0.5), name='The History Monks', colour=(.9, .42, .02), person='m70', seated=True, sash=True, arms=['x_monk'],
       faces=3, crown=None, halo='wheel', tablets=True, held={(0, 'right'): 'wheel', (0, 'left'): 'tablet'}),
- dict(id='beacon', name='The Beacon', colour=(.95, .68, .05), person='m25', arms=['x_flame'], crown='ushnisha',
+ dict(id='beacon', gem=(0.9, 0.88, 0.8), name='The Beacon', colour=(.95, .68, .05), accent=(.8, .16, .02), person='m25', arms=['x_flame'], crown='ushnisha',
       halo='flame', held={(0, 'right'): 'flame'}),
- dict(id='viridian-thought', name='Viridian Thought', colour=(.03, .32, .1), person='w45', seated=True, arms=['x_dhyana'],
+ dict(id='viridian-thought', gem=(0.6, 0.03, 0.05), name='Viridian Thought', colour=(.03, .32, .1), person='w45', seated=True, sash=True, arms=['x_dhyana'],
       crown='curls', halo='leaf', held={(0, 'both'): 'bowl'}),
- dict(id='iridescent', name='The Iridescent Order', colour=(.02, .5, .48), person='w30', arms=['x_between'],
+ dict(id='iridescent', gem=(0.6, 0.03, 0.4), name='The Iridescent Order', colour=(.02, .5, .48), person='w30', arms=['x_between'],
       crown='shards', halo='prism', held={(0, 'both'): 'prism'}),
- dict(id='azure-dream', name='The Azure Dream', colour=(.03, .1, .6), person='w20', seated=True, arms=['x_sleep'],
+ dict(id='azure-dream', gem=(0.9, 0.45, 0.04), name='The Azure Dream', colour=(.03, .1, .6), person='w20', seated=True, sash=True, arms=['x_sleep'],
       crown='fan', halo='moon', held={(0, 'both'): 'lotus'}),
- dict(id='violet-storm', name='The Violet Storm', colour=(.25, .03, .5), person='m35', arms=['x_hilt', 'x_raise'],
+ dict(id='violet-storm', gem=(0.8, 0.75, 0.08), name='The Violet Storm', colour=(.25, .03, .5), person='m35', arms=['x_hilt', 'x_raise'],
       crown='mukuta', halo='bolt', held={(0, 'both'): 'sword', (1, 'left'): 'bow', (1, 'right'): 'bolt'}),
- dict(id='white-lily', name='The White Lily', colour=(.85, .85, .8), person='w65', arms=['x_gift', 'x_raise'],
+ dict(id='white-lily', gem=(0.8, 0.2, 0.32), name='The White Lily', colour=(.85, .85, .8), person='w65', arms=['x_gift', 'x_raise'],
       crown='ushnisha', halo='petals', held={(1, 'right'): 'lily', (1, 'left'): 'jar'}),
 ]
 BASE_H = .26                          # the lotus throne's height
@@ -151,65 +151,131 @@ def crown(kind, hf, gold, accent, bvh):
             t = dl.cross(hf['U'] if abs(dl.dot(hf['U'])) < .9 else hf['X']).normalized(); L = (.5 + .35 * (k % 2)) * H
             lathe(accent if k % 2 else gold, P(0, .7, cz) + dl * .3 * H, dl, t * .028, dl.cross(t) * .028, [(1, 0), (.9, L * .6), (.05, L)], 3, k)
 
-def halo(kind, hf, J, gold, accent, top):
-    """behind the head, upright whatever the head does; flame: behind the whole figure. top: the figure's height"""
+def halo(kind, hf, J, gold, accent, gem, top):
+    """behind the head, upright whatever the head does, standing on a stem from the shoulders: an enamel field worked
+    with rays, set stones and a bead course in a raised gilt rim edged with flame tips, the Order's sign round it;
+    flame: behind the whole figure. gem: the stones (the Order's second colour). top: the figure's height"""
     F = J['F']; fw = Vector((0, F, 0)); H = hf['H']; S = hf['seat']
     c = hf['O'] + hf['U'] * (.55 * H) + hf['Fw'] * ((S['zb'] - .3) * H); c.x = 0
-    fr = Frame(c, X3 * (1 if F < 0 else -1), Z3, fw); r = 1.45 * H; th = .018
-    if kind == 'eyes':           # a ring of open eyes
-        annulus(gold, fr, r * .78, r * .86, 24, th)
+    fr = Frame(c, X3 * (1 if F < 0 else -1), Z3, fw); r = 1.45 * H; th = .02
+    lay = lambda d: Frame(c + fw * d, fr.R, fr.U, fw)                  # a layer nearer the head
+    def spoke(a, d=0.0, rad=0.0):                                      # y along the radius at angle a, from rad out
+        e = Frame(c + fw * d, fr.R * -math.sin(a) + fr.U * math.cos(a), fr.R * math.cos(a) + fr.U * math.sin(a), fw)
+        e.org = e.at(0, rad); return e
+    def stone(e, s, o_=None):                                          # a lozenge stone in a gilt setting
+        plate(gold, [(-s * 1.5, 0), (0, s * 2.1), (s * 1.5, 0), (0, -s * 2.1)], e, th * .6)
+        plate(o_ or gem, [(-s, 0), (0, s * 1.5), (s, 0), (0, -s * 1.5)], Frame(e.org + fw * .008, e.R, e.U, fw), .012)
+    def rays(r0, r1, n, w, d, ph=0.0, o_=None):
+        for k in range(n): plate(o_ or gold, [(-w, r0), (0, r1), (w, r0)], spoke(TAU * k / n + ph, d), th * .5)
+    def stones(rad, n, s, d, ph=0.0, o_=None):
+        for k in range(n): stone(spoke(TAU * k / n + ph, d, rad), s, o_)
+    def beads(rad, n, s, d):
+        for k in range(n):
+            e = spoke(TAU * (k + .5) / n, d, rad); lathe(gold, e.org, fw, e.R * s, e.U * s, [(1, 0), (.15, s)], 4)
+    def disc(r1, rim=.1, n=32, nr=16, lap=True):
+        annulus(accent, lay(0), 0, r1, n, th * .6)
+        annulus(gold, lay(.004), r1, r1 * (1 + rim), n, th * 1.5)
+        annulus(gold, lay(.008), r1 * .6, r1 * .65, n, th * .6); annulus(gold, lay(.006), r1 * .79, r1 * .815, n, th * .5)
+        rays(r1 * .65, r1 * .79, nr, r1 * .04, .008)
+        rays(r1 * .99, r1 * .83, nr, r1 * .035, .008, TAU / nr / 2)
+        stones(r1 * .9, nr, r1 * .026, .01)
+        beads(r1 * (1 + rim / 2), 24, r1 * .02, .004 + th * .75)
+        if lap: rays(r1 * (1 + rim) - .004, r1 * (1 + rim) + r1 * .11, 24, r1 * .07, 0)
+    box(gold, fr, -.022, .022, J['shoulder'] - c.z - .02, 0, -th * .6, th * .1)
+    if kind == 'eyes':           # a ring of open eyes, rays between them
+        disc(r * .8); annulus(gold, lay(0), r * 1.2, r * 1.25, 32, th)
         for k in range(8):
-            a = TAU * k / 8 + TAU / 16; o = fr.at(math.cos(a) * r * 1.08, math.sin(a) * r * 1.08)
-            e = Frame(o, (fr.R * -math.sin(a) + fr.U * math.cos(a)), (fr.R * math.cos(a) + fr.U * math.sin(a)), fw)
-            plate(gold, [(-.075, 0), (-.03, .034), (.03, .034), (.075, 0), (.03, -.034), (-.03, -.034)], e, th)
-            annulus(accent, Frame(o + fw * .012, e.R, e.U, fw), 0, .024, 8, .012)
+            plate(gold, [(-.014, r * .97), (0, r * 1.2), (.014, r * .97)], spoke(TAU * k / 8), th)
+            e = spoke(TAU * k / 8 + TAU / 16, .006, r * 1.225)
+            plate(gold, [(-.09, 0), (-.035, .042), (.035, .042), (.09, 0), (.035, -.042), (-.035, -.042)], e, th)
+            annulus(accent, Frame(e.org + fw * .011, e.R, e.U, fw), 0, .03, 8, .012); annulus(gem, Frame(e.org + fw * .018, e.R, e.U, fw), 0, .014, 6, .012)
+            stone(spoke(TAU * k / 8, .006, r * 1.225), .012)
     elif kind == 'wheel':        # the Broken Wheel: eight spokes, an eighth of the rim gone
-        gap = math.radians(22.5)
-        annulus(gold, fr, r * .98, r * 1.14, 28, th, math.radians(90) + gap, math.radians(90) + TAU - gap)
-        annulus(gold, fr, 0, r * .2, 8, th * 1.6)
+        gap = math.radians(22.5); a0, a1 = math.radians(90) + gap, math.radians(90) + TAU - gap
+        annulus(gold, fr, r * .98, r * 1.14, 30, th * 1.5, a0, a1); annulus(accent, lay(.004), r * .88, r * .98, 30, th, a0, a1)
+        annulus(gold, fr, 0, r * .24, 8, th * 2); annulus(accent, lay(.016), 0, r * .16, 8, th); stone(spoke(0, .024), .016)
         for k in range(8):
-            a = TAU * k / 8 + math.radians(90); L = r * (.6 if k == 0 else 1.0)       # the spoke under the gap, broken
-            e = Frame(c, fr.R * -math.sin(a) + fr.U * math.cos(a), fr.R * math.cos(a) + fr.U * math.sin(a), fw)
-            box(accent if k % 2 else gold, e, -.014, .014, r * .18, L, -th / 2, th / 2)
-    elif kind == 'flame':        # the flame mandorla, the whole figure in it
-        cy = top * .56; fb = Frame(Vector((0, c.y, cy)), fr.R, Z3, fw); a_, b_ = top * .3, top * .47
-        for layer, (sc, o_) in enumerate(((1.0, gold), (.86, accent))):
-            pts = []; n = 44
+            a = TAU * k / 8 + math.radians(90); e = spoke(a)
+            plate(gold, [(-.02, r * .2), (-.011, r * (.62 if k == 0 else .92)), (.011, r * (.62 if k == 0 else .92)), (.02, r * .2)], e, th)   # the spoke under the gap, broken
+            if k:
+                box(gold, e, -.022, .022, r * 1.14, r * 1.26, -th / 2, th / 2); stone(spoke(a, .012, r * 1.06), .014)
+                stone(spoke(a, .012, r * .56), .011, accent)
+            if k not in (0, 7):
+                for j in (1, 2, 3):
+                    b = spoke(a + TAU / 8 * j / 4, .012, r * 1.06); lathe(gold, b.org, fw, b.R * .012, b.U * .012, [(1, 0), (.15, .012)], 4)
+                stone(spoke(a + TAU / 16, .01, r * .93), .009)
+    elif kind == 'flame':        # the flame mandorla, the whole figure in it: band on band, rays, a stone on every tongue
+        cy = top * .56; a_, b_ = top * .3, top * .47; n = 44
+        fb = lambda d: Frame(Vector((0, c.y, cy)) + fw * d, fr.R, Z3, fw)
+        E = lambda a, s: (math.cos(a) * a_ * s, math.sin(a) * b_ * s)
+        for layer, (sc, o_) in enumerate(((1.0, gold), (.86, accent), (.7, gold), (.65, accent))):
+            pts = []
             for k in range(n):
                 a = TAU * k / n; tip = 1.0 + (.12 if k % 2 else 0) + .16 * max(0, math.sin(a)) ** 6
-                pts.append((math.cos(a) * a_ * sc * tip, math.sin(a) * b_ * sc * tip))
-            plate(o_, pts, Frame(fb.org + fw * (.012 * layer), fb.R, fb.U, fw), th)
-    elif kind == 'leaf':         # the fig leaf: a heart with a long drip tip
+                pts.append(E(a, sc * tip))
+            plate(o_, pts, fb(.01 * layer), th)
+        for k in range(22):
+            a = TAU * (k + .5) / 22; plate(gold, [E(a - .05, .72), E(a, .84), E(a + .05, .72)], fb(.028), th * .5)
+            a = TAU * (2 * k + 1) / n; x, y = E(a, 1.0 + .16 * max(0, math.sin(a)) ** 6)
+            stone(Frame(fb(.012).at(x, y), fr.R, Z3, fw), .016)
+        for k in range(12):
+            a = TAU * k / 12; x, y = E(a, .5); stone(Frame(fb(.04).at(x, y), fr.R, Z3, fw), .02)
+        annulus(gold, lay(.045), r * .82, r * .92, 32, th); beads(r * .87, 20, .012, .045 + th / 2)
+    elif kind == 'leaf':         # the fig leaf: a heart with a long drip tip, veined, dew set between the veins
         pts = []; n = 30
         for k in range(n):
             a = TAU * k / n + math.radians(90); s = math.sin(a); cx = math.cos(a)
             rr = r * (1.05 + .25 * max(0, s) ** 3 * (1 if abs(cx) < .35 else 0) - .12 * max(0, -s))
             pts.append((cx * rr * 1.05, s * rr + r * .12))
-        plate(gold, pts, fr, th); plate(accent, [(x * .78, y * .78 + r * .02) for x, y in pts], Frame(c + fw * .012, fr.R, fr.U, fw), th)
-        box(gold, Frame(c + fw * .022, fr.R, fr.U, fw), -.006, .006, -r * .7, r * .95, -.004, .004)
-    elif kind == 'prism':        # light split: a hexagram of two triangles in a hexagon, turned against each other
-        tri = lambda ph: Frame(c, fr.R * math.cos(ph) + fr.U * math.sin(ph), fr.U * math.cos(ph) - fr.R * math.sin(ph), fw)
-        annulus(gold, tri(math.radians(90)), r * 1.25, r * 1.45, 3, th)
-        annulus(accent, Frame(c + fw * .012, tri(math.radians(-90)).R, tri(math.radians(-90)).U, fw), r * 1.25, r * 1.45, 3, th)
-        annulus(gold, tri(0), r * .82, r * .92, 6, th)
-        annulus(accent, Frame(c + fw * .02, fr.R, fr.U, fw), r * .5, r * .56, 12, th)
-    elif kind == 'moon':         # the crescent holding the head, rings of sleep round it
+        plate(gold, pts, fr, th * 1.5); plate(accent, [(x * .8, y * .8 + r * .02) for x, y in pts], lay(.014), th * .6)
+        for k, (x, y) in enumerate(pts):
+            if k % 2 == 0: b = lay(.016).at(x * .9, y * .9 + r * .01); lathe(gold, b, fw, fr.R * .011, fr.U * .011, [(1, 0), (.15, .011)], 4)
+        box(gold, lay(.022), -.007, .007, -r * .7, r * .95, -.004, .004)
+        for y0, L in ((-.35, .62), (.0, .58), (.35, .42)):
+            for sg in (-1, 1):
+                an = math.radians(52) * sg; e = Frame(lay(.022).at(0, r * y0), fr.R * math.cos(an) - fr.U * math.sin(an), fr.R * math.sin(an) + fr.U * math.cos(an), fw)
+                box(gold, e, -.004, .004, 0, r * L, -.004, .004)
+                for t in (.45, .85): stone(Frame(e.at(0, r * L * t) + (fr.U * r * .13), fr.R, fr.U, fw), .011 if t > .5 else .014)
+        stone(Frame(lay(.03).at(0, r * 1.0), fr.R, fr.U, fw), .018)
+    elif kind == 'prism':        # light split: two triangles turned against each other, a hexagon, a stone at each corner
+        tri = lambda ph, d: Frame(c + fw * d, fr.R * math.cos(ph) + fr.U * math.sin(ph), fr.U * math.cos(ph) - fr.R * math.sin(ph), fw)
+        annulus(gold, tri(math.radians(90), -.024), r * 1.3, r * 1.52, 3, th)
+        annulus(accent, tri(math.radians(-90), -.012), r * 1.3, r * 1.52, 3, th)
+        disc(r * .72, .08, nr=12, lap=False); annulus(gold, tri(0, .002), r * .98, r * 1.08, 6, th * 1.4)
+        rays(r * .78, r * .98, 12, r * .05, 0, 0, accent)
+        for k in range(6):
+            stone(spoke(TAU * k / 6 - TAU / 4, .014, r * 1.03), .022); stone(spoke(TAU * k / 6 - TAU / 4, -.004, r * 1.42), .016)
+            for j in (1, 2): stone(spoke(TAU * (k + j / 3) / 6 - TAU / 4, .014, r * (.94 + .0 * j)), .008, accent)
+    elif kind == 'moon':         # the crescent holding the head, rings of sleep round it, stars on the outer ring
+        disc(r * .8)
         pts = [(math.cos(a) * r * 1.2, math.sin(a) * r * 1.2) for a in [math.radians(200 + 140 * k / 14) for k in range(15)]]
         pts += [(math.cos(a) * r * 1.05, math.sin(a) * r * 1.05 + r * .42) for a in [math.radians(338 - 136 * k / 14) for k in range(15)]]
-        plate(gold, pts, fr, th)
-        for i, rr in enumerate((1.5, 1.72, 1.94)): annulus(accent if i % 2 == 0 else gold, Frame(c - fw * .01 * i, fr.R, fr.U, fw), r * rr, r * (rr + .07), 28, th)
-    elif kind == 'bolt':         # the storm: a ring of chevrons, four bolts through it
-        annulus(gold, fr, lambda k: r * (.92 if k % 2 else 1.08), lambda k: r * (1.1 if k % 2 else 1.26), 24, th)
-        for k in range(4):
-            a = TAU * k / 4 + TAU / 8
-            e = Frame(c + fw * .012, fr.R * -math.sin(a) + fr.U * math.cos(a), fr.R * math.cos(a) + fr.U * math.sin(a), fw)
-            plate(accent, [(-.03, r * .6), (.025, r * 1.0), (-.045, r * 1.08), (.03, r * 1.7), (.015, r * 1.16), (.085, r * 1.08), (.03, r * .6)], e, th)
-    elif kind == 'petals':       # the lily opened behind the head
-        annulus(gold, fr, r * .55, r * .68, 20, th)
-        for k in range(12):
-            a = TAU * k / 12; o = fr.R * math.cos(a) + fr.U * math.sin(a)
-            e = Frame(c + o * r * .66 + fw * (.006 if k % 2 else 0), fr.R * -math.sin(a) + fr.U * math.cos(a), o, fw)
-            plate(accent if k % 2 else gold, [(-.045, 0), (-.07, r * .4), (0, r * .78), (.07, r * .4), (.045, 0)], e, th)
+        plate(gold, pts, lay(.014), th)
+        for k in range(7): stone(spoke(math.radians(210 + 20 * k), .022, r * 1.1), .012 + .006 * (3 - abs(k - 3)) / 3)
+        for i, rr in enumerate((1.5, 1.72, 1.94)): annulus(accent if i % 2 == 0 else gold, lay(-.008 * i), r * rr, r * (rr + .07), 36, th)
+        beads(r * 1.755, 36, .011, th / 2 - .008)
+        for k in range(9):
+            e = spoke(math.radians(-80 + 20 * k), .012, r * 1.975); q, t = .05, .014
+            plate(gold, [(0, q), (t, t), (q, 0), (t, -t), (0, -q), (-t, -t), (-q, 0), (-t, t)], e, th)
+            plate(gem, [(0, t), (t, 0), (0, -t), (-t, 0)], Frame(e.org + fw * .012, e.R, e.U, fw), .012)
+            if k < 8: stone(spoke(math.radians(-70 + 20 * k), .006, r * 1.535), .01)
+    elif kind == 'bolt':         # the storm: a ring of chevrons, bolts thrown out all round
+        disc(r * .8, lap=False)
+        annulus(gold, lay(.002), lambda k: r * (1.0 if k % 2 else 1.14), lambda k: r * (1.12 if k % 2 else 1.26), 24, th)
+        stones(r * 1.2, 12, .012, .014, TAU / 24)
+        for k in range(8):
+            g = 1.0 if k % 2 == 0 else .62; y = lambda v: r * (1.34 + (v - 1.3) * g)
+            plate(accent, [(-.065 * g, y(1.3)), (.026 * g, y(1.3)), (-.006 * g, y(1.62)), (.052 * g, y(1.62)), (0, y(2.05)),
+                           (-.078 * g, y(1.55)), (-.026 * g, y(1.55))], spoke(TAU * k / 8, .012), th)
+            plate(gold, [(-.03 * g, y(1.34)), (.008 * g, y(1.34)), (-.012 * g, y(1.58)), (.018 * g, y(1.66)), (0, y(1.9)), (-.04 * g, y(1.58))], spoke(TAU * k / 8, .024), th * .5)
+    elif kind == 'petals':       # the lily opened behind the head: two rows of petals, a stone at each petal's foot
+        disc(r * .6, .12, nr=12, lap=False)
+        for row, (o_, L, w, d) in enumerate(((gold, .95, .06, -.008), (accent, .74, .075, .008))):
+            for k in range(12):
+                a = TAU * (k + .5 * (1 - row)) / 12; e = spoke(a, d, r * .66)
+                plate(o_, [(-w * .6, 0), (-w, r * L * .5), (0, r * L), (w, r * L * .5), (w * .6, 0)], e, th)
+                if row: plate(gold, [(-.006, r * .08), (0, r * L * .8), (.006, r * .08)], spoke(a, d + .012, r * .66), th * .4); stone(spoke(a, d + .014, r * .74), .011)
+                else: stone(spoke(a, d + .012, r * 1.5), .01)
 
 def tablets_ring(hf, J, gold):
     """the chronicle: tablets hung in the air round the head"""
@@ -226,9 +292,9 @@ def held(kind, p, J, gold, accent, ground):
         o = p + Z3 * .2; lathe(gold, p - Z3 * .06, Z3, X3 * .012, Y3 * .012, [(1, 0), (1, .14)], 6)
         fr = Frame(o, X3, Z3, fw); annulus(gold, fr, .085, .12, 14, .02); annulus(accent, fr, 0, .085, 14, .008)
     elif kind == 'flame':
-        lathe(gold, p - Z3 * .05, Z3, X3 * .03, Y3 * .03, [(.6, 0), (1, .1), (1.5, .13), (1.5, .15)], 8)
-        for i, (o_, sc) in enumerate(((accent, 1.0), (gold, .6))):
-            lathe(o_, p + Z3 * .15, Z3, X3 * .07 * sc, Y3 * .07 * sc, [(.5, 0), (1, .05), (.7, .12), (.25, .2), (.02, .3 * (1 if i == 0 else .7))], 5, i * .6)
+        lathe(gold, p - Z3 * .14, Z3, X3 * .016, Y3 * .016, [(.6, 0), (1, .02), (1, .2), (2.2, .24), (4.6, .3), (4.8, .33), (4.2, .33)], 8)
+        for i, (o_, sc) in enumerate(((accent, 1.0), (gold, .55))):
+            lathe(o_, p + Z3 * .17, Z3, X3 * .07 * sc, Y3 * .07 * sc, [(.7, 0), (1, .05), (.75, .13), (.3, .22), (.02, .36 * (1 if i == 0 else .75))], 5, i * .6)
     elif kind == 'wheel':        # the prayer wheel: a drum on a staff, turned as it is carried
         lathe(gold, p - Z3 * .12, Z3, X3 * .011, Y3 * .011, [(1, 0), (1, .42)], 6)
         lathe(accent, p + Z3 * .12, Z3, X3 * .055, Y3 * .055, [(.85, 0), (1, .015), (1, .105), (.85, .12)], 10)
@@ -263,7 +329,7 @@ def held(kind, p, J, gold, accent, ground):
         box(accent, fr, pts[0][0] - .012, pts[0][0] - .006, pts[0][1], pts[-1][1], -.003, .003)
     elif kind == 'bolt':         # the thunderbolt
         fr = Frame(p + Z3 * .04, X3, Z3, fw)
-        plate(accent, [(-.03, -.12), (.02, .1), (-.04, .13), (.03, .42), (.015, .17), (.075, .13), (.03, -.12)], fr, .02)
+        plate(accent, [(-.05, -.12), (.02, -.12), (-.005, .12), (.04, .12), (0, .44), (-.06, .07), (-.02, .07)], fr, .02)
 
 def eye(out_gold, out_acc, o, R, U, N, s):
     fr = Frame(o + N * .004, R, U, N)
@@ -303,23 +369,26 @@ def pieces_inside(rb):
 def build(o):
     global POSE_HOOK
     clear(); seated = bool(o.get('seated')); POSE_HOOK = lotus_seat if seated else None
-    rb, gold, accent, stone = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-    extra_hands, Js = [], {}
+    rb, gold, accent, stone, gem = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    extra_hands, Js, BV = [], {}, {}; bare = o.get('bare', True)
     for i in range(len(o['arms']) - 1, -1, -1):            # the body's own pair last: its joints stay in JOINTS
         me, names, F, neck, hip = body(o['person'], o['arms'][i])
         bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
-        reg = regions(bm, names); Js[i] = dict(JOINTS)
+        reg = regions(bm, names); Js[i] = dict(JOINTS); BV[i] = BVHTree.FromBMesh(bm)
         if i:
-            deco_robe(rb, bm, reg, arm_of(bm, names), hip, parts=('sleeves',))
-            extra_hands += [[v.co.copy() for v in f.verts] for f in bm.faces if any(reg[v.index] == 'hand' for v in f.verts)]
+            if bare: extra_hands += [[v.co.copy() for v in f.verts] for f in bm.faces if all(reg[v.index] != 'body' for v in f.verts)]
+            else:
+                deco_robe(rb, bm, reg, arm_of(bm, names), hip, parts=('sleeves',))
+                extra_hands += [[v.co.copy() for v in f.verts] for f in bm.faces if any(reg[v.index] == 'hand' for v in f.verts)]
             bm.free()
     J = Js[0]; seat = None
     if seated:
         leg_split(reg, bm, names); legs = [v.co.copy() for v in bm.verts if reg[v.index] == 'leg']
-        seat = min(c.z for c in legs)
+        seat = min(c.z for c in legs); legv = [v for v in bm.verts if reg[v.index] == 'leg']
     hf = head_frame(bm, F); bvh = BVHTree.FromBMesh(bm)
-    deco_robe(rb, bm, reg, arm_of(bm, names), hip, seat=seat)
+    deco_robe(rb, bm, reg, arm_of(bm, names), hip, seat=seat, parts=('column',) if bare else ('column', 'sleeves'), bare=bare)
     D = dict(DECO)
+    if seated: bmesh.ops.delete(bm, geom=legv, context='VERTS')          # the lap covers them
     if seated:                    # the lap: the crossed legs under one drape, cut in planes
         cm = sum(legs, Vector()) / len(legs); hb = bmesh.new()
         for c in legs[::3]: hb.verts.new(cm + (c - cm) * 1.12 + Vector((0, 0, .02)))
@@ -350,16 +419,62 @@ def build(o):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     sme = bpy.data.meshes.new('skin'); bm.to_mesh(sme); bm.free()
     so = bpy.data.objects.new('skin', sme); bpy.context.collection.objects.link(so); bpy.context.view_layer.objects.active = so
-    n0 = sum(len(p.vertices) - 2 for p in sme.polygons); budget = 4200 + 900 * (len(o['arms']) - 1) + 1400 * (o.get('faces', 1) - 1)
+    n0 = sum(len(p.vertices) - 2 for p in sme.polygons); budget = (5200 if bare else 4200) + (1500 if bare else 900) * (len(o['arms']) - 1) + 1400 * (o.get('faces', 1) - 1)
     m = so.modifiers.new('d', 'DECIMATE'); m.ratio = min(1.0, budget / max(1, n0)); bpy.ops.object.modifier_apply(modifier='d')
     m = so.modifiers.new('p', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = PLANAR; bpy.ops.object.modifier_apply(modifier='p')
     # the dress: a stepped gold collar on the mantle's ledge, a sash in the Order's colour
     cc = (0.0, sum(q[1] for q in D['col']) / len(D['col'])); sc = lambda ring, f: [(cc[0] + (x - cc[0]) * f, cc[1] + (y - cc[1]) * f) for x, y in ring]
     z = D['sh'] + .045; mid = [((a[0] + b[0] * 3) / 4, (a[1] + b[1] * 3) / 4) for a, b in zip(D['col'], D['mant'])]
-    loft(gold, [[(x, y, z - .004) for x, y in mid], [(x, y, z + .012) for x, y in mid], [(x, y, z + .03) for x, y in sc(D['col'], 1.12)]])
+    if not bare: loft(gold, [[(x, y, z - .004) for x, y in mid], [(x, y, z + .012) for x, y in mid], [(x, y, z + .03) for x, y in sc(D['col'], 1.12)]])
+    else:                         # bare shoulders: a broad gilt collar laid on them, a pendant, a gilt edge to the robe, a ring on each arm and wrist
+        P0 = Vector((0, cc[1], D['sh'] - .06))                     # from inside the chest out through the shoulders
+        def drape(ring, z, lift):
+            o_ = []
+            for x, y in ring:
+                d = (Vector((x, y, z)) - P0).normalized(); h = bvh.ray_cast(P0, d, .6)
+                o_.append((h[0] if h[0] is not None else Vector((x, y, z))) + d * lift)
+            return o_
+        mix = lambda A, B, t: [(a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t) for a, b in zip(A, B)]
+        c0, c2 = sc(D['col'], 1.3), sc(D['mant'], 1.0); zc = lambda t: D['nk'] + .03 + (D['sh'] + .03 - D['nk'] - .03) * t + .03 * math.sin(math.pi * t)
+        cr = lambda t, lift: drape(mix(c0, c2, t), zc(t), lift)
+        loft(gold, [cr(1, -.012), cr(1, .012), cr(.5, .014), cr(0, .014), cr(0, -.012)], False, False)
+        loft(accent, [cr(.68, .008), cr(.68, .02), cr(.38, .02), cr(.38, .008)], False, False)
+        h = bvh.ray_cast(Vector((0, cc[1] + F * .5, D['sh'] - .075)), Vector((0, -F, 0)), 1.0)
+        if h[0] is not None: eye(gold, accent, h[0], X3, Z3, Vector((0, F, 0)), .045)
+        bt = D['rings'][-1][1]; bc = sum(q[1] for q in bt) / len(bt); bs = [(x * 1.035, bc + (y - bc) * 1.035) for x, y in bt]
+        loft(gold, [[(x, y, D['btop'] - .045) for x, y in bs], [(x, y, D['btop'] + .006) for x, y in bs]])
+        for i, Ji in Js.items():
+            for s in 'LR':
+                a, e, b = Ji['upperarm01.' + s], Ji['lowerarm01.' + s], Ji['wrist.' + s]
+                for org, d, wd in ((a + (e - a) * .5, (e - a).normalized(), .05), (b - (b - e).normalized() * .07, (b - e).normalized(), .035)):
+                    u = d.cross(Z3); u = u.normalized() if u.length > .2 else d.cross(X3).normalized(); w = d.cross(u); rr = []
+                    for k in range(8):
+                        h = BV[i].ray_cast(org, u * math.cos(TAU * k / 8) + w * math.sin(TAU * k / 8), .12)
+                        if h[0] is not None: rr.append(h[3])
+                    rad = (sorted(rr)[len(rr) // 2] * 1.12 if rr else .045) + .006
+                    lathe(gold, org, d, u * rad, w * rad, [(.98, 0), (1.1, .008), (1.1, wd - .008), (.98, wd)], 8)
+    if bare and o.get('sash'):    # the monk's cloth: over one shoulder, tucked into the robe under the other arm
+        S_ = Vector((.11, cc[1], D['sh'] + .06)); Q = Vector((-.17, cc[1], D['btop'] - .03))
+        dA = (S_ - Q).normalized(); nn = dA.cross(Y3).normalized(); C = (S_ + Q) / 2; secs = []
+        for k in range(17):
+            t = math.radians(-125 + 250 * k / 16); dl = dA * math.cos(t) + Y3 * math.sin(t); h = bvh.ray_cast(C, dl, .6)
+            if h[0] is not None: secs.append([h[0] - nn * .065 - dl * .025, h[0] + nn * .065 - dl * .025, h[0] + nn * .065 + dl * .016, h[0] - nn * .065 + dl * .016])
+        if len(secs) > 2: loft(rb, secs)
     wz = [r for r in D['rings'] if r[0] > (seat if seated else hip) + .02][0]
     loft(accent, [[(x, y, wz[0] - .05) for x, y in sc(wz[1], 1.05)], [(x, y, wz[0] + .03) for x, y in sc(wz[1], 1.05)]])
     loft(gold, [[(x, y, wz[0] - .012) for x, y in sc(wz[1], 1.08)], [(x, y, wz[0] + .0) for x, y in sc(wz[1], 1.08)]])
+    if not seated:               # a hem in the Order's colour edged gilt; a gilt panel down the front on an enamel ground
+        z0, r0 = D['rings'][0]; hc = (sum(q[0] for q in r0) / len(r0), sum(q[1] for q in r0) / len(r0))
+        hs_ = lambda f: [(hc[0] + (x - hc[0]) * f, hc[1] + (y - hc[1]) * f) for x, y in r0]
+        loft(accent, [[(x, y, z0) for x, y in hs_(1.035)], [(x, y, z0 + .09) for x, y in hs_(1.035)]])
+        loft(gold, [[(x, y, z0 + .09) for x, y in hs_(1.045)], [(x, y, z0 + .11) for x, y in hs_(1.045)]])
+        low = [r for r in D['rings'] if r[0] < wz[0] - .06] + [(wz[0] - .05, wz[1])]
+        for w_, off, o_, zz in ((.11, .008, accent, .11), (.055, .018, gold, .13)):
+            sec = []
+            for z, ring in low:
+                fy = max(q[1] * F for q in ring if abs(q[0]) < .2)
+                sec.append([(-w_, (fy - .04) * F, max(z, zz)), (w_, (fy - .04) * F, max(z, zz)), (w_, (fy + off) * F, max(z, zz)), (-w_, (fy + off) * F, max(z, zz))])
+            loft(o_, sec)
     # the head: crown, third eye; the halo; the hands' attributes and eyes
     if o.get('crown'): crown(o['crown'], hf, gold, accent, bvh)
     P = head_point(hf)
@@ -367,7 +482,7 @@ def build(o):
         hit = bvh.ray_cast(P(0, .7, 0), hf['Fw'], .3)
         if hit[0] is not None: eye(gold, accent, hit[0], hf['U'] * -1, hf['X'], hf['Fw'], .034)       # upright on the brow
     top = P(0, 1, 0).z
-    halo(o['halo'], hf, J, gold, accent, top + (0 if not seated else 0))
+    halo(o['halo'], hf, J, gold, accent, gem, top)
     if o.get('tablets'): tablets_ring(hf, J, gold)
     ground = seat + .035 if seated else 0.0          # the lap sunk a little into the throne
     for (i, side), kind in o.get('held', {}).items():
@@ -383,13 +498,13 @@ def build(o):
     lotus_throne(stone, gold, Vector((0, cy, ground - BASE_H)), r)
     Tm = (Matrix.Rotation(math.pi, 4, 'Z') if F > 0 else Matrix()) @ Matrix.Translation((0, -cy, BASE_H - ground))
     parts = {}
-    for name, b in (('robe', rb), ('gold', gold), ('accent', accent), ('stone', stone)):
+    for name, b in (('robe', rb), ('gold', gold), ('accent', accent), ('stone', stone), ('gem', gem)):
         bmesh.ops.recalc_face_normals(b, faces=b.faces); bmesh.ops.triangulate(b, faces=b.faces)
         parts[name] = [round(c, 5) for f in b.faces for v in f.verts for c in (Tm @ v.co)]; b.free()
     bpy.ops.object.modifier_apply(modifier=so.modifiers.new('t', 'TRIANGULATE').name)
     parts['skin'] = [round(c, 5) for p in so.data.polygons for vi in p.vertices for c in (Tm @ so.data.vertices[vi].co)]
     tris = {k: len(v) // 9 for k, v in parts.items()}
-    json.dump({'id': o['id'], 'name': o['name'], 'colour': o['colour'], 'parts': parts, 'tris': tris, 'seated': seated,
+    json.dump({'id': o['id'], 'name': o['name'], 'colour': o['colour'], 'accent': o.get('accent', o['colour']), 'gem': o['gem'], 'parts': parts, 'tris': tris, 'seated': seated,
                'height': max(parts['gold'][2::3] + parts['skin'][2::3]), 'units': 'metres, z up, face -y, the throne\'s foot at z 0'},
               open(os.path.join(OUT, o['id'] + '.json'), 'w', encoding='utf-8'))
     print('PRISMATIC', o['id'], tris, 'total', sum(tris.values()))

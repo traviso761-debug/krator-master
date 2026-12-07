@@ -308,9 +308,10 @@ def loft(bm, rings, cap0=True, cap1=True):
     if cap0: bm.faces.new(list(reversed(V[0])))
     if cap1: bm.faces.new(V[-1])
 
-def deco_robe(out, bm, reg, arm, hip, parts=('column', 'sleeves'), seat=None):
+def deco_robe(out, bm, reg, arm, hip, parts=('column', 'sleeves'), seat=None, bare=False):
     """the Deco robe as a bmesh: the column, the collar and the sleeves. parts: which of them to draw; seat: a seated
-    figure's seat height (the column stops there on the hip's ring grown a little, no skirt)"""
+    figure's seat height (the column stops there on the hip's ring grown a little, no skirt); bare: the column stops
+    under the arms, the shoulders bare (no mantle, no collar)"""
     J = JOINTS; F = J['F']; sh = J['shoulder']; nk = J['neck'].z
     dirs = [(math.cos(2 * math.pi * (k + .5) / K), math.sin(2 * math.pi * (k + .5) / K)) for k in range(K)]
     body = [(v.co.x, v.co.y, v.co.z) for i, v in enumerate(bm.verts) if reg[i] == 'body']
@@ -346,6 +347,8 @@ def deco_robe(out, bm, reg, arm, hip, parts=('column', 'sleeves'), seat=None):
     top = rings[-1][1]; mant = [(x * .62 + cx * .38, y * .62 + cy * .38) for x, y in top for cx, cy in [(0.0, sum(q[1] for q in top) / len(top))]]
     R += [[(x, y, sh + .045) for x, y in mant], [(x, y, sh + .045) for x, y in col], [(x, y, nk + .02) for x, y in col]]
     DECO.update({'rings': rings, 'col': col, 'mant': mant, 'sh': sh, 'nk': nk})
+    btop = hip + .8 * (sh - hip); DECO['btop'] = btop
+    if bare: R = R[:len(rings) - 1] + [[(x, y, btop) for x, y in rings[-1][1]]]
     if 'column' in parts: loft(out, R)
     # the sleeves: one bent tube per arm, a prism on the upper arm and one on the forearm, mitred at the elbow (their
     # shared ring lies in the plane that halves the bend), each a closed convex piece; the section is one shape, the

@@ -57,7 +57,7 @@ GOLD = flat('gold', (.95, .62, .16), 1.0, .32); S = 1.75; top = 0
 for n, name in enumerate(NAMES):
     D = json.load(open(os.path.join(SRC, name + '.json'), encoding='utf-8')); c = D['colour']; top = max(top, D['height'])
     mats = {'skin': stone(name + '-skin', 'stone.alabaster'), 'robe': stone(name + '-robe', 'stone.alabaster', c, .0),
-            'stone': stone(name + '-base', 'stone.chiselled'), 'gold': GOLD, 'accent': flat(name + '-enamel', c, 0.0, .22)}
+            'stone': stone(name + '-base', 'stone.chiselled'), 'gold': GOLD, 'accent': flat(name + '-enamel', D.get('accent', c), 0.0, .22), 'gem': flat(name + '-gem', D.get('gem', c), 0.0, .1)}
     for part, P in D['parts'].items():
         vs = [tuple(P[i:i + 3]) for i in range(0, len(P), 3)]
         me = bpy.data.meshes.new(name + part); me.from_pydata(vs, [], [(i, i + 1, i + 2) for i in range(0, len(vs), 3)]); me.update()
