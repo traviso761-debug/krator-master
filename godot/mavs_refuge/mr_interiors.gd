@@ -92,7 +92,7 @@ var stats: Dictionary = {
 }
 
 
-func load_catalog(repo_root: String) -> void:
+func load_catalog(_repo_root: String) -> void:
 	if seats_reg == null:
 		seats_reg = KSeatsScript.new()
 	if not _loaded_protos.is_empty():
@@ -100,58 +100,22 @@ func load_catalog(repo_root: String) -> void:
 	if not FileAccess.file_exists(CATALOG_GLB) or not FileAccess.file_exists(CATALOG_META):
 		return
 
-	var meta_v: Variant = KData.read_json(CATALOG_META)
-	if not (meta_v is Dictionary):
-		return
-	var meta_doc: Dictionary = meta_v
-
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_file(CATALOG_GLB, state) != OK:
-		return
-	var scene: Node = doc.generate_scene(state)
-
-	var tex_dirs: Array = [
-		repo_root + "/kits/catalog/tex",
-		repo_root + "/kits/beast-riders/tex",
-		repo_root + "/settlements/mavs-refuge/tex",
-	]
-	KratorMultikitCity._upgrade_kit_scene_materials(scene, state, tex_dirs)
-
-	var proto_table: Dictionary = meta_doc.get("prototypes", {})
-	var wanted := {}
+	var loader := KratorVehiclesLoader.new("res://data/vehicles")
+	loader.bevel = false
 	for k: String in NEEDED_PROPS:
-		wanted[k] = true
+		loader.only_protos["catalog-props:" + k] = true
+	if not loader.ensure_collection("catalog-props"):
+		return
 
-	for pkey_v: Variant in proto_table.keys():
-		var pkey: String = str(pkey_v)
-		if not wanted.has(pkey):
-			continue
-		var pmeta: Dictionary = proto_table[pkey]
-		var node_name: String = str(pmeta.get("node", ""))
-		var pnode: Node = scene.find_child(node_name.validate_node_name(), true, false)
-		if pnode == null:
-			pnode = scene.find_child(node_name, true, false)
-		if pnode == null:
+	for pkey: String in NEEDED_PROPS:
+		var clean_key := pkey.split("#")[0]
+		var P := loader.get_proto("catalog-props", clean_key, 0)
+		if P.is_empty():
 			continue
 		var surfs: Array = []
-		for ch: Node in pnode.get_children():
-			if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
-				var mi := ch as MeshInstance3D
-				var msh: Mesh = mi.mesh
-				for si: int in range(msh.get_surface_count()):
-					var mat: Material = mi.material_override if mi.material_override != null else msh.surface_get_material(si)
-					var arr: Array = msh.surface_get_arrays(si)
-					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arr[Mesh.ARRAY_COLOR] is PackedColorArray:
-						var cols: PackedColorArray = (arr[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
-						for ci: int in range(cols.size()):
-							cols[ci] = cols[ci].srgb_to_linear()
-						arr[Mesh.ARRAY_COLOR] = cols
-					# Bake zero-triangle UV2 procedural edge bevels onto catalog furniture & workshop stations!
-					if mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader):
-						if KratorKmat.bake_crease_uv2(arr):
-							mat = KratorKmat.beveled(mat, 0.028)
-					surfs.append({"arrays": arr, "material": mat})
+		for sf_v: Variant in (P.get("surfaces", []) as Array):
+			var sd: Dictionary = sf_v
+			surfs.append({"arrays": sd["arrays"], "material": sd["material"]})
 		if not surfs.is_empty():
 			_loaded_protos[pkey] = surfs
 			var bmin := Vector3(1e9, 1e9, 1e9)
@@ -163,7 +127,6 @@ func load_catalog(repo_root: String) -> void:
 					bmax = bmax.max(vp)
 			_proto_dims[pkey] = (bmax - bmin).max(Vector3(0.55, 0.48, 0.55))
 
-	scene.free()
 	stats["catalog_protos_loaded"] = _loaded_protos.size()
 
 
