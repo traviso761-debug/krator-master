@@ -11,3 +11,6 @@ sheets/*.png
 # make_head.py --set cast: the twelve heads' meshes live packed in 42b-et-head-cast.js; only the report is kept
 cast/*
 !cast/heads.json
+# make_statue.py: the statues are rebuilt in a few minutes; one GLB is kept to look at
+statues/*
+!statues/m70-offer-slabs.glb

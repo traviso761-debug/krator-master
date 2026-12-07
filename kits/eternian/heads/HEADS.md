@@ -225,3 +225,45 @@ node test-cast.js
 
 About a minute for the six heads, a minute for the twelve, and a minute and a half for each pair of sheets. The sheets come out as PNG; the
 committed ones are JPEG copies. `.gitignore` keeps the A head's levels and the reports and leaves the rest out.
+
+## Statues (prototype, 2026-12-07)
+
+Whole statues from the same MPFB bodies, in a robe that is meant to be blocky: `make_statue.py` (Blender, headless) and
+`render_statues.py` (the sheet, `sheets/statues.jpg`). Not wired into the kit.
+
+- **The body.** A cast person (make_head.py's `CAST`, read from that script), on the default rig, eyes closed as the
+  heads are. Arms posed by aiming the arm bones in world space: `stand` (at the sides), `fold` (crossed at the waist),
+  `offer` (forearms held out).
+- **The robe** is a grid, not a cloth: a cell is filled when it lies inside the posed body or within 2.2 cm of the torso
+  and legs (4.2 cm of the arms: the sleeves). Below the hips, the hips' section is filled across and flared 9 cm to the
+  hem. The grid is mirrored in x, then closed (2 cells) and opened (1 cell) in plan, so it reads as cut rather than as
+  noise. Cells near a hand are left empty, so the hands come out of the sleeves. Only the boundary faces are written,
+  with coplanar faces merged. There are two grids: `blocks` (3.5 cm cubes) and `slabs` (2.6 cm in plan by 7 cm high,
+  which reads as stacked courses).
+- **What shows of the body** is the head, the neck and the hands. A body face goes when all its corners fall in filled
+  cells. The rest is decimated to about 4200 triangles, then planar-dissolved at 25 degrees, which leaves about 2100.
+- **The plinth** has two steps around the robe's footprint.
+- **The sheet** uses `stone.alabaster` and `stone.chiselled`, box-projected. Do not use `stone.cut.b`: its ashlar
+  courses read as masonry on a figure.
+
+Six statues come to 5800 to 6900 triangles: robe 3800 to 4700, body about 2100, plinth 24. Open items:
+
+- The robe's merged faces triangulate into slivers. A greedy-quad mesher (rectangles per face plane) would roughly
+  halve the robe.
+- The hands keep MPFB's rest pose: the fingers are splayed, which looks spidery on the folded arms. They need a curl
+  pose (the finger bones) or a mitten cut.
+- The shoulders come out square, and the neck rises straight from a flat collar. A stepped collar, or a mantle course,
+  would suit the kit's Deco crowns. The cast heads' headdresses could sit on the body's head through the same
+  `etHeadSeat`.
+- To wire them, pack them as the cast heads were packed, or build the grid in JS from a packed posed body. The grid
+  pass is plain arithmetic on records, so it could run at load time in the kit or in Godot.
+
+Rebuild (PowerShell):
+
+```powershell
+& $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/make_statue.py -- kits/eternian/heads/statues
+```
+
+```powershell
+& $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/render_statues.py -- kits/eternian/heads/statues kits/eternian/heads/sheets/statues.png
+```
