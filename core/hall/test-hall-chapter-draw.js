@@ -4,7 +4,7 @@
      node core/hall/test-hall-chapter-draw.js  */
 'use strict';
 const path = require('path');
-const T = require(path.join(__dirname, '..', '..', 'tools', 'ktest.js'))('test-hall-chapter-draw.js');
+const T = require(path.join(__dirname, '..', '..', 'tools', 'ktest.js'))(__filename);
 const K = require('./index.js');
 /* a recording adapter: every call kept with its numbers, the extent of everything drawn */
 function recorder() {
