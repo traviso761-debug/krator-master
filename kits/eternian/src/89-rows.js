@@ -18,5 +18,5 @@ const FAMILIES=[
  {name:'The land (P6)',keys:['et_farmstead','et_paddy','et_tea_garden','et_mine','et_quarry','et_stock_pens']},
  {name:'Hydraulics and harbour (P6)',keys:['et_lock','et_reservoir_wall','et_spillway','et_canal_landing','et_ferry_landing','et_fish_landing','et_quay','et_dock','et_lighthouse','et_factory_quarter']},
  {name:'Profile helpers (P1)',keys:['et_sample_piers','et_sample_lancets',{key:'et_sample_screens',o:{v:0}},{key:'et_sample_screens',o:{v:1}},{key:'et_sample_screens',o:{v:2}},'et_sample_block']},
- {name:'Statuary (P2): the head generator',keys:['et_sample_heads','et_sample_figures','et_sample_masks']}
+ {name:'Statuary (P2): the head generator',keys:['et_sample_heads','et_sample_figures','et_sample_statue_poses','et_sample_masks']}
 ];

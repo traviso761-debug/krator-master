@@ -194,10 +194,14 @@ generator can make in a hundred variants where a smooth portrait is not.
   gallery bay and pier-top niche; a figure at every civic door; a colossus per host and per city gate; the dam faces on
   the terrain where the model's breach channels and the Farside gorge are (`DATA.floods`, the outlets), placed by the
   page, not the kit.
-- **Poses:** standing, seated, arms spread holding a lintel, hands folded. Never striding, never armed.
+- **Poses:** standing, seated, arms spread holding a lintel, hands folded; the cast statues add offering, praying,
+  arms raised (orans), arms crossed on the breast with the head bowed, hand on heart, blessing and holding a tablet.
+  Never striding, never armed.
 - **MPFB heads (2026-12-07, wired on the owner's go-ahead):** `heads/HEADS.md` cuts MakeHuman heads in Blender to the
   generator's frame; twelve of them are `src/42b-et-head-cast.js`, the `cast` style every closed-eyed head and figure
   now takes (masks and the living stay faceted).
+- **MPFB statues (2026-12-07, wired on the owner's go-ahead):** whole posed bodies in the Deco robe,
+  `src/43b-et-statue-cast.js`: every closed-eyed standing, folded or new-pose figure is one (`heads/HEADS.md`, "Statues").
 
 ## 6. The machine layer
 

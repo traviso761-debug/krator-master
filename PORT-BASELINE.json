@@ -281,16 +281,16 @@
    "sha256": "0439351de028ea6a1edcc0d02dcd4e98aa2c89e145fa4d6dfd10e8e070e31326"
   },
   "kits/ancients/dist/podium.html": {
-   "bytes": 2635648,
-   "sha256": "283d234fbd7411c4784af0bba0dc94d350f1895ee6adceaa23d40fa8593ad8fe"
+   "bytes": 2639668,
+   "sha256": "7ce82ce70db0d4329987ac4092fcdedb275d3c79df91c56aa645aaa5b17141fe"
   },
   "kits/ancients/dist/ring.html": {
    "bytes": 2519648,
    "sha256": "88a3064cac31691950e4dee62caf9c0e925b4a19328f2de25f75dcfb69566d61"
   },
   "kits/ancients/dist/sanctum.html": {
-   "bytes": 2611123,
-   "sha256": "c45ff01081656e8566e325939855215dee7b5148a9ba031dbe076e2bcc5b1809"
+   "bytes": 2615143,
+   "sha256": "08586dd8e149d93a0e8dcc806e0c01fc8729ef78fd67822774b78e5eda052597"
   },
   "kits/ancients/dist/skyi.html": {
    "bytes": 2513589,
@@ -361,8 +361,8 @@
    "sha256": "4e1983c2d0cac19e77829bf6022df019df76565d2ec7d42de26cef0091e07e03"
   },
   "kits/eternian/dist/eternian.html": {
-   "bytes": 1296450,
-   "sha256": "576c600573af691f195c88c19b001437ecb81366a3853bcbfcc24a3c3245c694"
+   "bytes": 1881284,
+   "sha256": "fe1b268a023157fad4cd11b75184473b00056aecd2c3bb9ef01d66abb70edcf7"
   },
   "kits/fauna/dist/fauna.html": {
    "bytes": 1191838,

@@ -62,6 +62,14 @@ catalog's `eternian`, `generic`, `generic-goods`, `jobs` and `scrap` furniture a
   by seed; `style: 'faceted'` keeps the old head), its headdress seated on its own crown; masks and open-eyed faces
   stay faceted. A build that reads `42-et-head.js` alone (the Sanctum, the Podium) draws faceted exactly as before
   (`heads/faceted-hash.js`).
+- **The cast statues** (`src/43b-et-statue-cast.js`, 2026-12-07; `heads/HEADS.md`, "Statues"): the cast people posed on
+  the MakeHuman rig, eyes closed, in a robe cut in large planes (the Deco robe: a 24-sided column with pleats fanning
+  from the hip, a mantle and ring collar, sleeves mitred at the elbow); 26 statues in nine poses: `stand` and `folded`
+  on six people each, `offer`, `pray`, `orans` (arms raised), `cross` (arms crossed on the breast, the head bowed),
+  `heart`, `bless` and `tablet` on a man and a woman each, about 1800 triangles a statue. With the fragment loaded,
+  `etFigure` draws a closed-eyed `stand`, `folded` or any of those poses as a statue (picked by seed, `o.sex` to hold
+  to one), its headdress set on its own head (`etHeaddressGeo` in the statue's head frame); `seat`, `lintel`, open
+  eyes and `style: 'faceted'` stay the generator's figure. The sample `et_sample_statue_poses` stands the nine poses.
 - **The sheet's statuary row:** fifty heads by rank (three open-eyed, three veiled), the figures in the four poses, the
   door masks. `verify.py --assert` `closed-eyes`: open-eyed faces under a tenth (3 of 64).
 - **The Sanctum** (`kits/ancients/targets/sanctum`) reads the generator in place: twelve instanced variants, a head's

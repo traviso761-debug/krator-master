@@ -3,10 +3,10 @@
 # the sleeves), with a skirt fused from the hips to a flared hem, sampled on a grid and written as its boundary faces,
 # coplanar faces merged. The head, neck and hands stay the body's own (decimated, the planar pass); everything the robe
 # hides is cut away. A stepped plinth under it. Written in metres, feet on the plinth's top at z = plinth height.
-#   blender -b --factory-startup --python kits/eternian/heads/make_statue.py -- <out dir> [--only m45-stand,...] [--style deco]
+#   blender -b --factory-startup --python kits/eternian/heads/make_statue.py -- <out dir> [--only m45-stand,...] [--style deco] [--poses] [--kit] [--body 1600]
 # Each statue: <key>-<pose>-<style>.json ({pos, parts: {body, robe, plinth}: triangle counts}) and .glb.
 import bpy, bmesh, addon_utils, os, sys, json, math
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
 from bl_ext.user_default.mpfb.services.humanservice import HumanService
@@ -26,7 +26,7 @@ LID = 0.55
 STYLES = {'blocks': (0.035, 0.035), 'slabs': (0.026, 0.07)}
 T_BODY, T_ARM = 0.022, 0.042          # how far the robe stands off the torso and legs, and the sleeves off the arms
 FLARE = 0.09                          # the hem's flare beyond the hips' section, metres
-BODY_TRIS = 4200                      # the visible body (head, neck, hands) after the cut, before the planar pass
+BODY_TRIS = int(args[args.index('--body') + 1]) if '--body' in args else 4200                     # the visible body (head, neck, hands) after the cut, before the planar pass
 PLANAR = math.radians(25)
 STATUES = [('m45', 'stand', 'blocks'), ('w30', 'fold', 'blocks'), ('m70', 'offer', 'slabs'),
            ('w45', 'fold', 'slabs'), ('m25', 'stand', 'slabs'), ('w65', 'offer', 'blocks')]
@@ -58,16 +58,63 @@ def aim(rig, name, d):
     pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ M
     bpy.context.view_layer.update()
 
+# the poses (the kit's rule: never striding, never armed). Per side: the upper arm's and forearm's directions, the
+# palm's, as (outward, forward, up), and the fingers' curl; 'right' and 'left' when the sides differ. bow: the head
+# bowed (radians); prop: a stone held in the hands.
+ARMS = {
+ 'stand':  {'up': (.13, .03, -1), 'lo': (.06, .12, -1), 'palm': (-1, 0, 0), 'curl': .75},
+ 'fold':   {'up': (.2, .3, -1), 'lo': (-.8, .62, .12), 'palm': (0, -1, 0), 'curl': 1.0},
+ 'offer':  {'up': (.12, .42, -1), 'lo': (-.12, 1, .3), 'palm': (0, 0, 1), 'curl': .45},
+ 'pray':   {'up': (.2, .4, -1), 'lo': (-.6, .6, .42), 'palm': (-1, 0, 0), 'curl': .05},
+ 'orans':  {'up': (.85, .2, -.55), 'lo': (.1, .3, 1), 'palm': (0, 1, 0), 'curl': .3},
+ 'cross':  {'up': (.12, .45, -1), 'lo': (-.8, .22, .58), 'palm': (0, -1, 0), 'curl': .7},
+ 'tablet': {'up': (.12, .3, -1), 'lo': (-.22, 1, .2), 'palm': (-1, 0, 0), 'curl': .6},
+}
+ARMS['heart'] = {'right': {'up': (.15, .38, -1), 'lo': (-.85, .3, .6), 'palm': (0, -1, 0), 'curl': .45}, 'left': ARMS['stand']}
+ARMS['bless'] = {'right': {'up': (.45, .25, -1), 'lo': (.05, .2, 1), 'palm': (0, 1, 0), 'curl': .3}, 'left': ARMS['stand']}
+BOW = {'cross': .45, 'pray': .25, 'heart': .15}
+POSES = ['stand', 'fold', 'offer', 'pray', 'orans', 'cross', 'heart', 'bless', 'tablet']
+
+def turn_bone(rig, name, axis, ang):
+    """turn a pose bone (about its head) by ang about a world axis"""
+    pb = rig.pose.bones[name]; M = pb.matrix.copy(); h = M.translation
+    q = Quaternion((rig.matrix_world.inverted().to_3x3() @ axis).normalized(), ang)
+    pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ M
+    bpy.context.view_layer.update()
+
+def palm_normal(rig, s):
+    W = rig.matrix_world; P = rig.pose.bones
+    at = lambda n, tail=False: W @ (P[n].tail if tail else P[n].head)
+    wr = at('wrist.' + s)
+    n = (at('finger2-1.' + s) - wr).cross(at('finger5-1.' + s) - wr).normalized()
+    return n if (at('finger1-3.' + s, True) - wr).dot(n) >= 0 else -n
+
+def roll(rig, s, target):
+    """turn the hand about its own axis until the palm faces target (as near as the axis lets it)"""
+    W = rig.matrix_world; P = rig.pose.bones
+    ax = (W @ P['finger3-1.' + s].head - W @ P['wrist.' + s].head).normalized()
+    t = target - ax * target.dot(ax); n = palm_normal(rig, s); n = n - ax * n.dot(ax)
+    if t.length < 1e-3 or n.length < 1e-3: return
+    t.normalize(); n.normalize()
+    ang = math.atan2(n.cross(t).dot(ax), n.dot(t))
+    turn_bone(rig, 'wrist.' + s, ax, ang)
+
 def pose(rig, kind, F):
-    """F: the way the face looks along y. Arms down at the sides; folded at the waist; held out to offer"""
+    """F: the way the face looks along y; the body's right hand is on the +x side when F is +1"""
+    A = ARMS[kind]
     for s, sx in (('L', 1), ('R', -1)):
         if rig.data.bones['upperarm01.' + s].head_local.x * sx < 0: sx = -sx     # the rig's L is the body's +x or -x
-        up, lo = {'stand': ((.13 * sx, .03 * F, -1), (.06 * sx, .12 * F, -1)),
-                  'fold': ((.2 * sx, .3 * F, -1), (-.8 * sx, .62 * F, .12)),
-                  'offer': ((.12 * sx, .42 * F, -1), (-.12 * sx, 1 * F, .3))}[kind]
-        for b in ('upperarm01', 'upperarm02'): aim(rig, b + '.' + s, Vector(up))
-        for b in ('lowerarm01', 'lowerarm02', 'wrist'): aim(rig, b + '.' + s, Vector(lo))
-        curl(rig, s, {'stand': .75, 'fold': 1.0, 'offer': .45}[kind])
+        a = A.get('right' if sx == F else 'left', A)
+        D = lambda v: Vector((v[0] * sx, v[1] * F, v[2]))
+        for b in ('upperarm01', 'upperarm02'): aim(rig, b + '.' + s, D(a['up']))
+        for b in ('lowerarm01', 'lowerarm02', 'wrist'): aim(rig, b + '.' + s, D(a['lo']))
+        roll(rig, s, D(a['palm']))
+        curl(rig, s, a['curl'])
+    if kind in BOW:                                       # the head bowed: the sign that lowers the jaw's tip
+        W = rig.matrix_world; jt = lambda: (W @ rig.pose.bones['jaw'].tail).z
+        for b, f in (('neck02', .4), ('head', .6)):
+            z0 = jt(); turn_bone(rig, b, Vector((1, 0, 0)), BOW[kind] * f)
+            if jt() > z0: turn_bone(rig, b, Vector((1, 0, 0)), -2 * BOW[kind] * f)
 
 CURL = (.55, .75, .5)                 # radians per finger joint at amount 1 (base, middle, tip)
 
@@ -126,7 +173,9 @@ def body(key, kind):
     names = [g.name for g in base.vertex_groups]
     global JOINTS                                          # the posed joints (world), for the Deco sleeves
     JOINTS = {n + '.' + s: W @ rig.pose.bones[n + '.' + s].head for n in ('upperarm01', 'lowerarm01', 'wrist') for s in 'LR'}
-    JOINTS['neck'] = W @ rig.pose.bones['neck01'].head; JOINTS['F'] = F
+    JOINTS['neck'] = W @ rig.pose.bones['neck01'].head; JOINTS['F'] = F; JOINTS['kind'] = kind
+    JOINTS['head0'] = W @ rig.pose.bones['head'].head; JOINTS['head1'] = W @ rig.pose.bones['head'].tail
+    for s in 'LR': JOINTS['palm.' + s] = (W @ rig.pose.bones['finger3-1.' + s].head + W @ rig.pose.bones['wrist.' + s].head) / 2
     JOINTS['shoulder'] = max((W @ rig.pose.bones['shoulder01.L'].head).z, (W @ rig.pose.bones['upperarm01.L'].head).z)
     me = evaluated(base, keep=True); me.transform(base.matrix_world)
     for o in (base, rig): bpy.data.objects.remove(o)
@@ -292,36 +341,73 @@ def deco_robe(out, bm, reg, arm, hip):
     top = rings[-1][1]; mant = [(x * .62 + cx * .38, y * .62 + cy * .38) for x, y in top for cx, cy in [(0.0, sum(q[1] for q in top) / len(top))]]
     R += [[(x, y, sh + .045) for x, y in mant], [(x, y, sh + .045) for x, y in col], [(x, y, nk + .02) for x, y in col]]
     loft(out, R)
-    # the sleeves: a prism per arm bone, sized by the arm's farthest point from the bone's line
+    # the sleeves: one bent tube per arm, a prism on the upper arm and one on the forearm, mitred at the elbow (their
+    # shared ring lies in the plane that halves the bend), each a closed convex piece; the section is one shape, the
+    # farthest the arm reaches round both bones, carried from the upper arm's frame to the forearm's by the bend
+    sd = [(math.cos(2 * math.pi * (k + .5) / KS), math.sin(2 * math.pi * (k + .5) / KS)) for k in range(KS)]
     for s in 'LR':
-        segs = [('upper', J['upperarm01.' + s], J['lowerarm01.' + s]), ('lower', J['lowerarm01.' + s], J['wrist.' + s])]
-        for seg, a, b in segs:
-            d = (b - a); Lg = d.length; d.normalize()
-            u = d.cross(Vector((0, 0, 1))); u = u.normalized() if u.length > .2 else d.cross(Vector((1, 0, 0))).normalized()
-            w = d.cross(u)
-            pts = []
-            for i, v in enumerate(bm.verts):
-                if arm[i] == (seg, s):
-                    t = (v.co - a).dot(d)
-                    if (.2 * Lg if seg == 'upper' else -.03) <= t <= Lg + .03: q = v.co - a; pts.append((q.dot(u), q.dot(w)))
-            if not pts: continue
-            sd = [(math.cos(2 * math.pi * (k + .5) / KS), math.sin(2 * math.pi * (k + .5) / KS)) for k in range(KS)]
-            ring = support_ring(pts, sd, T_ARM * .45)
-            r0 = max(math.hypot(*p) for p in ring)
-            a2 = a - d * (r0 * .5 if seg == 'lower' else 0); b2 = b + d * (r0 * .5 if seg == 'upper' else -.035)
-            fl = 1.0 if seg == 'upper' else CUFF
-            s0 = 1.0
-            if seg == 'upper':                     # the cap: starts narrower, in under the mantle, so the sleeve
-                inward = Vector((-a.x, 0, 0)).normalized()     # grows out of the shoulder instead of standing beside it
-                a2 = a + inward * r0 * .75; s0 = .45
-            loft(out, [[a2 + (u * x + w * y) * s0 for x, y in ring], [b2 + (u * x + w * y) * fl for x, y in ring]])
+        a, e, b = J['upperarm01.' + s], J['lowerarm01.' + s], J['wrist.' + s]
+        d1 = (e - a).normalized(); d2 = (b - e).normalized(); L1, L2 = (e - a).length, (b - e).length
+        u1 = d1.cross(Vector((0, 0, 1))); u1 = u1.normalized() if u1.length > .2 else d1.cross(Vector((1, 0, 0))).normalized()
+        w1 = d1.cross(u1); q = d1.rotation_difference(d2); u2, w2 = q @ u1, q @ w1
+        pts = []
+        for i, v in enumerate(bm.verts):
+            if arm[i] == ('upper', s):
+                t = (v.co - a).dot(d1)
+                if .2 * L1 <= t <= L1: r = v.co - a; pts.append((r.dot(u1), r.dot(w1)))
+            elif arm[i] == ('lower', s):
+                t = (v.co - e).dot(d2)
+                if 0 <= t <= L2 + .03: r = v.co - e; pts.append((r.dot(u2), r.dot(w2)))
+        if not pts: continue
+        ring = support_ring(pts, sd, T_ARM * .45)
+        r0 = max(math.hypot(*p) for p in ring)
+        nb = (d1 + d2); nb = nb.normalized() if nb.length > 1e-3 else d1
+        def mitre(x, y):                                  # where the upper prism's edge meets the halving plane
+            P1 = e + u1 * x + w1 * y; c = d1.dot(nb)
+            t = -(P1 - e).dot(nb) / c if abs(c) > .15 else 0.0
+            return P1 + d1 * max(-2 * r0, min(2 * r0, t))
+        inward = Vector((-a.x, 0, 0)).normalized()
+        a2 = a + inward * r0 * .75                        # the cap: narrower, in under the mantle
+        cap = [a2 + (u1 * x + w1 * y) * .45 for x, y in ring]
+        elbow = [mitre(x, y) for x, y in ring]
+        b2 = b - d2 * .035
+        cuff = [b2 + (u2 * x + w2 * y) * CUFF for x, y in ring]
+        loft(out, [cap, elbow]); loft(out, [elbow, cuff])
+    # the tablet: a slab of stone held upright between the palms
+    if J['kind'] == 'tablet':
+        pl, pr = J['palm.L'], J['palm.R']; c = (pl + pr) / 2; hw = max(.1, abs(pl.x - pr.x) / 2 - .012)
+        box = [c + Vector((x * hw, y * .025, z * .17)) for x, y, z in
+               ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1))]
+        loft(out, [box[:4], box[4:]])
     out.normal_update()
+
+def head_frame(bm, F):
+    """the head as the generator's frame sees it (a cast head's: chin at y 0, crown at 1, face +z): its origin on the
+    head bone's axis at the chin, its axes (x, up, face) and height, and the headdress's seat measured on it (the
+    outline at y .84: half-width, front, back), so the kit can set its crowns on a statue's own head, bowed or not"""
+    J = JOINTS; h0 = J['head0']; U = (J['head1'] - h0).normalized()
+    Fw = Vector((0, F, 0)); Fw = (Fw - U * Fw.dot(U)).normalized(); X = U.cross(Fw)
+    hv = [v for v in bm.verts if (v.co - h0).dot(U) > -.03 and (v.co - h0).length < .3]
+    mid = [v.co for v in hv if abs((v.co - h0).dot(X)) < .006 and (v.co - h0).dot(Fw) > .03]
+    c0 = min((c - h0).dot(U) for c in mid); c1 = max((v.co - h0).dot(U) for v in hv)
+    O = h0 + U * c0; H = c1 - c0
+    loc = lambda co: ((co - O).dot(X) / H, (co - O).dot(U) / H, (co - O).dot(Fw) / H)
+    hs = set(hv); band = []
+    for f in bm.faces:
+        if not all(v in hs for v in f.verts): continue
+        P = [loc(v.co) for v in f.verts]
+        for a, b in zip(P, P[1:] + P[:1]):
+            if (a[1] - .84) * (b[1] - .84) < 0:
+                t = (.84 - a[1]) / (b[1] - a[1]); band.append([a[k] + (b[k] - a[k]) * t for k in range(3)])
+    seat = {'y': .84, 'w': max(abs(p[0]) for p in band), 'zf': max(p[2] for p in band), 'zb': min(p[2] for p in band), 'top': 1.0}
+    return {'O': O, 'X': X, 'U': U, 'Fw': Fw, 'H': H, 'seat': seat}
 
 def statue(key, kind, style):
     clear()
     me, names, F, neck, hip = body(key, kind)
     bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
     reg = regions(bm, names)
+    hf = head_frame(bm, F)
     if style == 'deco':
         rb = bmesh.new(); deco_robe(rb, bm, reg, arm_of(bm, names), hip)
         # each closed piece separately: a point is inside when inside one of them (nearest face's normal faces away)
@@ -391,13 +477,24 @@ def statue(key, kind, style):
             n += 1
         parts[o.name] = n
     name = '%s-%s-%s' % (key, kind, style)
-    json.dump({'pos': pos, 'parts': parts, 'note': CAST[key]['note'], 'pose': kind, 'style': style,
+    Tm = turn @ Matrix.Translation((-cx, -cy, 0)); T3 = turn.to_3x3()
+    head = {'O': list(Tm @ hf['O']), 'X': list(T3 @ hf['X']), 'U': list(T3 @ hf['U']), 'Fw': list(T3 @ hf['Fw']),
+            'H': hf['H'], 'seat': hf['seat']}
+    json.dump({'pos': pos, 'parts': parts, 'head': head, 'note': CAST[key]['note'], 'pose': kind, 'style': style,
                'cell': STYLES.get(style), 'units': 'metres, z up, face -y, plinth top z 0'},
               open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8'))
     for o in bpy.data.objects: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + '.glb'), use_selection=True, export_apply=True)
     print('STATUE', name, parts, 'tris', len(pos) // 9, 'height %.2f' % max(pos[2::3]))
 
+# --kit: what the kit packs (pack_statues.py): the two poses the kit's buildings ask for on six people, the
+# others on a man and a woman each
+KIT = [(k, p) for p in ('stand', 'fold') for k in ('m25', 'm45', 'm70', 'w20', 'w45', 'w65')]
+_pairs = [('m35', 'w30'), ('m55', 'w40'), ('m20', 'w25'), ('m70', 'w45'), ('m35', 'w65'), ('m25', 'w20'), ('m45', 'w30')]
+KIT += [(k, p) for p, pr in zip(['offer', 'pray', 'orans', 'cross', 'heart', 'bless', 'tablet'], _pairs) for k in pr]
+if '--kit' in args: STATUES = [(k, p, 'deco') for k, p in KIT]
+if '--poses' in args:                                     # the pose sheet: every pose once, on nine people, Deco
+    STATUES = [(k, kind, 'deco') for k, kind in zip(['m45', 'w30', 'm70', 'w45', 'm25', 'w65', 'm55', 'w20', 'm35'], POSES)]
 for key, kind, style in STATUES:
     if ONLY and '%s-%s' % (key, kind) not in ONLY and key not in ONLY: continue
     if ONLY_STYLE and style != ONLY_STYLE: continue

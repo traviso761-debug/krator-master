@@ -33,6 +33,11 @@
       658k); the Sanctum and the Podium still draw faceted heads (they read `42-et-head.js` alone: add
       `42b-et-head-cast.js` to their `TARGET_READS` to give them cast heads); the Godot export of the sheet was not rerun
       (its buckets take whatever the page draws).
+- [ ] **The cast statues (2026-12-07, `heads/HEADS.md`, "Statues")**: they cost the page 569 KB (1296 to 1881 KB) and
+      the sheet about 34k triangles; trim by packing fewer people per pose or a lower `--body` budget. Each pose but
+      `stand` and `folded` is on two people only. Statues in `stone` take the kit's stone record (`stone.cut.b`), whose
+      ashlar courses read as masonry on a robe: a statuary stone (`stone.alabaster` or `stone.chiselled`) would suit it.
+      The Sanctum and the Podium draw the generator's figures (they do not read `43b`). The Godot export was not rerun.
 - [ ] **The frontier fort (`et_fort`, 2026-10-22)**: the corner towers and the wall walk are solid (no rooms inside the
       towers; a door from the court on each, no stair up); the keep's three storeys have no stair between them (the
       interiors set does not plan the keep yet). Its gatehouse is the city gate, so the fort carries the gate's colossi.

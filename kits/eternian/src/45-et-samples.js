@@ -61,6 +61,14 @@ defBuilding({key:'et_sample_figures',name:'Statuary: figures in the four poses',
   for(let i=0;i<8;i++)etFigure(-7.7+i*2.2,0,0,3.2,{pose:poses[i%4],metal:i<4?'gold':'bronze',plinth:.6});
   for(const lx of [-3.3,5.5])box('stone',lx,.6+3.2*1.18,0,3.2*.9,.28,.6,P('stoneD'));}});   /* the lintels the hands hold up (shY .8 + .38) */
 
+/* the cast statues' poses (heads/HEADS.md, "Statues"): MakeHuman bodies in the Deco robe, one of each pose, in the ranks'
+   metals and stone; the stepped crown on every head */
+defBuilding({key:'et_sample_statue_poses',name:'Statuary: the cast statues, nine poses',seed:7998,cls:'feature',kind:'sample',w:22,d:3,h:4.4,budget:90000,
+ front:{x:0,z:1.5,yaw:0},tags:{style:'court'},
+ note:'nine cast statues (MPFB bodies in the Deco robe): standing, folded, offering, praying, arms raised, arms crossed, hand on heart, blessing, holding a tablet',
+ build(o){const poses=['stand','folded','offer','pray','orans','cross','heart','bless','tablet'],M=['gold','silver','bronze','gunmetal','stone'];
+  for(let i=0;i<9;i++)etFigure(-9.6+i*2.4,0,0,3.0,{pose:poses[i],metal:M[i%5],plinth:.5});}});
+
 /* the masks over the canal town's doors: the household's dead in terracotta and in lead, eyes closed */
 defBuilding({key:'et_sample_masks',name:'Statuary: door masks',seed:7997,cls:'feature',kind:'sample',w:9,d:1.2,h:2.6,budget:40000,
  front:{x:0,z:.6,yaw:0},tags:{style:'common'},

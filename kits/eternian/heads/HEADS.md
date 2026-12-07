@@ -306,3 +306,40 @@ Still open:
 ```powershell
 & $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/make_statue.py -- kits/eternian/heads/statues --style deco
 ```
+
+### Elbows, poses, and the wiring (2026-12-07)
+
+- **Elbows.** Each sleeve is a prism on the upper arm and one on the forearm, now with one section carried from the
+  upper arm's frame into the forearm's by the bend. The two meet on a shared ring in the plane that halves the bend,
+  so a bent arm reads as one sleeve folded at the elbow. A sharp bend is clamped to two radii.
+- **Poses** (`ARMS` in make_statue.py; `--poses` builds the sheet `sheets/statues-poses.jpg`, one pose each on nine
+  people):
+  - `stand`, `fold`, `offer`, `pray`.
+  - `orans`: arms raised, palms out.
+  - `cross`: forearms crossed on the breast, the head bowed.
+  - `heart`: the right hand on the breast.
+  - `bless`: the right forearm raised.
+  - `tablet`: a slab of stone held upright between the palms.
+- **Palms and heads.** Each palm is turned to face its pose's direction: the wrist is rolled about the hand's axis.
+  `BOW` bows the head on the neck and the head bone, with the sign that lowers the jaw.
+- **The wiring.** `--kit --body 1600` builds 26 statues at a lighter body level, about 1800 triangles each:
+  `stand` and `fold` on six people, the other seven poses on a man and a woman each.
+  - `pack_statues.py` packs them, without plinths, into `src/43b-et-statue-cast.js` (569 KB).
+  - Each statue keeps its head frame: chin origin, axes, height, and the seat at y .84 measured on the head. This lets
+    `etHeaddressGeo` (split out of `etCastGeo`) set the kit's step, fan or ring on a statue's own head, bowed or not.
+  - `etFigureGeo` draws a statue for every closed-eyed pose the pack has. `seat` and `lintel` stay the generator's.
+  - `test-statues.js` (67 checks) tests the decode, the frame, the head frames, the picks and the generator's choice.
+  - The page shot is `sheets/page-statues.jpg`.
+
+```powershell
+& $env:BLENDER_PATH -b --factory-startup --python kits/eternian/heads/make_statue.py -- kits/eternian/heads/statues/kit --kit --body 1600
+```
+
+```powershell
+python kits/eternian/heads/pack_statues.py
+```
+
+```powershell
+node kits/eternian/heads/test-statues.js
+```
+

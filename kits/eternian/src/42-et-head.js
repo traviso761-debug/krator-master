@@ -37,7 +37,11 @@ function etHeadSeat(p){return p&&p.style==='cast'?ET_CAST_HEADS[p.cast].seat:nul
 function etCastGeo(p){const G=etCastHeadGeo(p.cast,p.level),sx=1+.1*(p.broad-.5)-.1*(p.long-.5);
  for(let i=0;i<G.pos.length;i+=3)G.pos[i]*=sx;
  for(let i=0;i<G.uv.length;i+=2)G.uv[i]=G.pos[i/2*3]+.5;
- const S=etHeadSeat(p),w=S.w*sx,cz=(S.zf+S.zb)/2,d=(S.zf-S.zb)/2,top=S.top,hd=p.headdress;
+ etHeaddressGeo(G,etHeadSeat(p),sx,p.headdress);
+ return G;}
+/* a headdress on a seat (where it sits on a head, in head heights: etHeadSeat, or a cast statue's head.seat), its width
+   times sx: 'step' (a band round the brow, two steps above the crown), 'fan' (fins behind the skull), 'ring', 'none' */
+function etHeaddressGeo(G,S,sx,hd){const w=S.w*sx,cz=(S.zf+S.zb)/2,d=(S.zf-S.zb)/2,top=S.top;
  if(hd==='step'){etGBox(G,-w-.025,S.y,cz-d-.02,w+.025,top+.01,cz+d+.02);etGBox(G,-w*.7,top+.01,cz-d*.7,w*.7,top+.13,cz+d*.7);
   etGBox(G,-w*.36,top+.13,cz-d*.4,w*.36,top+.24,cz+d*.4);}   /* a band round the brow, then the two steps above the crown */
  else if(hd==='fan'){const R0=Math.max(.34,w+.06);for(let k=0;k<9;k++){const a=-Math.PI*.42+k/8*Math.PI*.84,cx=Math.sin(a)*R0,cy=.74+Math.cos(a)*R0;
@@ -124,6 +128,11 @@ function etGHand(G,w,d,a,s){const at=(t,u)=>[w[0]+d[0]*t+a[0]*u,w[1]+d[1]*t+a[1]
  for(let f=0;f<4;f++){const u=(f-1.5)*s*.1;etGBeam(G,at(s*.48,u),at(s*(f===1||f===2?1:.88),u),s*.085);}
  etGBeam(G,at(s*.12,s*.2),at(s*.48,s*.32),s*.09);}
 function etFigureGeo(p){p=p||{};const pose=p.pose||'stand',G={pos:[],uv:[],eyes:'closed'};
+ /* a cast statue (43b-et-statue-cast.js, where it is loaded) for every pose it has: the closed-eyed only; p.style
+    'faceted' keeps the generator's figure. 'folded' is the statues' 'fold' */
+ const sp=pose==='folded'?'fold':pose;
+ if(globalThis.ET_STATUES!=null&&p.eyes!=='open'&&p.style!=='faceted'&&ET_STATUE_POSES.indexOf(sp)>=0){
+  const k=etStatuePick(p.seed||0,{pose:sp,sex:p.sex});if(k>=0)return etStatueFigure(k,p.headdress||'step');}
  const hp=etHeadParams(p.seed||0,{eyes:p.eyes,headdress:p.headdress||'step',neck:false,style:p.style,level:'lo'}),seat=pose==='seat';   /* a cast head at its 400 level: its own short neck stands in the neck box */
  const hH=.15,shY=seat?.62:.8,hipY=seat?.36:.45;
  // the robe: a faceted bell to the shoulders (a seated figure: on its block, the knees forward)
@@ -146,6 +155,12 @@ function etFigureGeo(p){p=p||{};const pose=p.pose||'stand',G={pos:[],uv:[],eyes:
  for(let i=0;i<H.pos.length;i+=3){G.pos.push(H.pos[i]*w,shY+.05+H.pos[i+1]*hH,H.pos[i+2]*w);}
  for(let i=0;i<H.uv.length;i+=2)G.uv.push(H.uv[i],H.uv[i+1]);
  return G;}
+/* a cast statue as a figure (the kit's frame, 1 to the crown), its headdress set in its own head's frame */
+function etStatueFigure(k,hd){const G=etStatueGeo(k),h=ET_STATUES[k].head;
+ if(hd&&hd!=='none'){const HG={pos:[],uv:[]};etHeaddressGeo(HG,h.seat,1,hd);
+  for(let i=0;i<HG.pos.length;i+=3){const x=HG.pos[i],y=HG.pos[i+1],z=HG.pos[i+2];
+   const q=[0,1,2].map(c=>h.O[c]+(h.X[c]*x+h.U[c]*y+h.F[c]*z)*h.H);G.pos.push(q[0],q[1],q[2]);G.uv.push(q[0]+.5,q[1]);}}
+ return G;}
 /* ---------------------------------------------------------------- the veil (the owner's quality pass, 2026-10-20): cloth
    over a head of the generator's frame (chin at 0, crown at 1, the neck's foot at -0.16), hugging the crown and falling in
    folds to the foot, the folds deepening as they fall, the brow and nose faintly through it at the front. p.seed turns
@@ -159,4 +174,4 @@ function etVeilGeo(p){p=p||{};const dz=p.dz==null?0:p.dz,G={pos:[],uv:[]},ph0=KR
   const r=R(y)*(1+fold)+face,z=r*Math.cos(a)*.98;return [r*Math.sin(a),y,dz?z+dz:z];};
  for(let i=0;i<NR-1;i++)for(let j=0;j<NC-1;j++)etQuad(G,P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1));
  return G;}
-globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;globalThis.etHeadSeat=etHeadSeat;
+globalThis.etHeadParams=etHeadParams;globalThis.etHeadGeo=etHeadGeo;globalThis.etFigureGeo=etFigureGeo;globalThis.etVeilGeo=etVeilGeo;globalThis.etHeadSeat=etHeadSeat;globalThis.etHeaddressGeo=etHeaddressGeo;globalThis.etStatueFigure=etStatueFigure;
