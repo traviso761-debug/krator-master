@@ -98,7 +98,7 @@ const FAUNA := {
 	"br_jungle_mammoth": ["giant", [2.45, 4.77, 6.40]],
 	"br_draught_millipede": ["armoured", [1.35, 1.71, 4.80]],
 	"br_hardshell_glyptodont": ["armoured", [2.05, 1.88, 3.10]],
-	"br_jungle_tiger": ["cat", [0.95, 1.84, 2.65]],
+	"br_arena_tiger": ["cat", [0.95, 1.84, 2.65]],   # the Beast Riders' jungle tiger (its rig: caravan_spawner.gd)
 }
 
 ## each strike: damage and kind, poise, its line (zone; "legs" is the legs of one standing), how its body throws it

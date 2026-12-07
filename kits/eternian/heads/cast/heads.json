@@ -1,0 +1,278 @@
+{
+ "m25": {
+  "key": "m25",
+  "mouth": {
+   "faces": 132,
+   "rim": 36,
+   "open_after_seam": 4,
+   "open_after_cap": 4,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 53,
+  "faces": "-y",
+  "note": "man, 25, lowlands, square jaw",
+  "tris_full": 8584,
+  "chin_to_crown_m": 0.2194,
+  "lid_fall_mm": {
+   "L": -7.77,
+   "R": -7.77
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1290
+  }
+ },
+ "m35": {
+  "key": "m35",
+  "mouth": {
+   "faces": 132,
+   "rim": 36,
+   "open_after_seam": 4,
+   "open_after_cap": 4,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 78,
+  "faces": "-y",
+  "note": "man, 35, broad and heavy",
+  "tris_full": 8618,
+  "chin_to_crown_m": 0.2252,
+  "lid_fall_mm": {
+   "L": -7.77,
+   "R": -7.77
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1310
+  }
+ },
+ "m55": {
+  "key": "m55",
+  "mouth": {
+   "faces": 132,
+   "rim": 36,
+   "open_after_seam": 4,
+   "open_after_cap": 4,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 84,
+  "faces": "-y",
+  "note": "man, 55, lean, hooked nose",
+  "tris_full": 8650,
+  "chin_to_crown_m": 0.2319,
+  "lid_fall_mm": {
+   "L": -7.71,
+   "R": -7.71
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1358
+  }
+ },
+ "m70": {
+  "key": "m70",
+  "mouth": {
+   "faces": 134,
+   "rim": 36,
+   "open_after_seam": 4,
+   "open_after_cap": 4,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 81,
+  "faces": "-y",
+  "note": "man, 70, gaunt",
+  "tris_full": 8640,
+  "chin_to_crown_m": 0.2226,
+  "lid_fall_mm": {
+   "L": -7.18,
+   "R": -7.18
+  },
+  "lods": {
+   "400": 398,
+   "planar": 1308
+  }
+ },
+ "m20": {
+  "key": "m20",
+  "mouth": {
+   "faces": 154,
+   "rim": 34,
+   "open_after_seam": 34,
+   "open_after_cap": 34,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 60,
+  "faces": "-y",
+  "note": "man, 20, asian, round-faced",
+  "tris_full": 8544,
+  "chin_to_crown_m": 0.2115,
+  "lid_fall_mm": {
+   "L": -7.3,
+   "R": -7.3
+  },
+  "lods": {
+   "400": 399,
+   "planar": 1314
+  }
+ },
+ "m45": {
+  "key": "m45",
+  "mouth": {
+   "faces": 132,
+   "rim": 36,
+   "open_after_seam": 4,
+   "open_after_cap": 4,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 64,
+  "faces": "-y",
+  "note": "man, 45, african, broad nose",
+  "tris_full": 8598,
+  "chin_to_crown_m": 0.2279,
+  "lid_fall_mm": {
+   "L": -7.68,
+   "R": -7.68
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1316
+  }
+ },
+ "w20": {
+  "key": "w20",
+  "mouth": {
+   "faces": 216,
+   "rim": 12,
+   "open_after_seam": 12,
+   "open_after_cap": 12,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 68,
+  "faces": "-y",
+  "note": "woman, 20, lowlands",
+  "tris_full": 8482,
+  "chin_to_crown_m": 0.2014,
+  "lid_fall_mm": {
+   "L": -7.67,
+   "R": -7.67
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1231
+  }
+ },
+ "w30": {
+  "key": "w30",
+  "mouth": {
+   "faces": 182,
+   "rim": 24,
+   "open_after_seam": 36,
+   "open_after_cap": 36,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 44,
+  "faces": "-y",
+  "note": "woman, 30, asian, oval",
+  "tris_full": 8522,
+  "chin_to_crown_m": 0.2081,
+  "lid_fall_mm": {
+   "L": -7.73,
+   "R": -7.73
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1276
+  }
+ },
+ "w45": {
+  "key": "w45",
+  "mouth": {
+   "faces": 184,
+   "rim": 24,
+   "open_after_seam": 44,
+   "open_after_cap": 44,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 60,
+  "faces": "-y",
+  "note": "woman, 45, heavy, round",
+  "tris_full": 8550,
+  "chin_to_crown_m": 0.2034,
+  "lid_fall_mm": {
+   "L": -7.8,
+   "R": -7.8
+  },
+  "lods": {
+   "400": 398,
+   "planar": 1286
+  }
+ },
+ "w65": {
+  "key": "w65",
+  "mouth": {
+   "faces": 192,
+   "rim": 16,
+   "open_after_seam": 26,
+   "open_after_cap": 26,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 45,
+  "faces": "-y",
+  "note": "woman, 65, aged",
+  "tris_full": 8514,
+  "chin_to_crown_m": 0.2069,
+  "lid_fall_mm": {
+   "L": -7.78,
+   "R": -7.78
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1254
+  }
+ },
+ "w25": {
+  "key": "w25",
+  "mouth": {
+   "faces": 176,
+   "rim": 29,
+   "open_after_seam": 28,
+   "open_after_cap": 28,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 36,
+  "faces": "-y",
+  "note": "woman, 25, african",
+  "tris_full": 8456,
+  "chin_to_crown_m": 0.2105,
+  "lid_fall_mm": {
+   "L": -7.77,
+   "R": -7.77
+  },
+  "lods": {
+   "400": 400,
+   "planar": 1280
+  }
+ },
+ "w40": {
+  "key": "w40",
+  "mouth": {
+   "faces": 182,
+   "rim": 26,
+   "open_after_seam": 48,
+   "open_after_cap": 48,
+   "loose_verts": 0
+  },
+  "neck_verts_moved": 40,
+  "faces": "-y",
+  "note": "woman, 40, lean, high cheekbones",
+  "tris_full": 8522,
+  "chin_to_crown_m": 0.2039,
+  "lid_fall_mm": {
+   "L": -7.8,
+   "R": -7.8
+  },
+  "lods": {
+   "400": 398,
+   "planar": 1304
+  }
+ }
+}

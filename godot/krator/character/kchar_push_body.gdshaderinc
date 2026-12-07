@@ -7,6 +7,11 @@
 
 uniform sampler2D tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
+uniform bool dye2_on = false;                                  // two-tone dye (a preset's "dye2"): see the albedo pass
+uniform vec3 dye2_ground : source_color = vec3(1.0);
+uniform vec3 dye2_accent : source_color = vec3(1.0);
+uniform bool dye2_solid = false;                               // the whole piece in dye2_ground (a cloak dyed through: no accents read)
+uniform float dye2_norm = 0.72;                                // the texture's mean luminance (its shading is read against it)
 uniform float alpha_cut : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D ntex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float nscale = 0.0;
@@ -192,6 +197,12 @@ void fragment() {
 	// 2. Albedo & Tangent-space Normal + Arm's-Length Micro-Detail (M9/M10)
 	vec4 c_samp = texture(tex, uv) * albedo;
 	vec3 c = c_samp.rgb;
+	// The inside is a lining: the cloth's own colour there (a high mip: the texture's colour round this spot), not the
+	// outside's print. Drawn with the outside's stars and trim, the Bus Wizard's bell sleeves showed the far wall's
+	// pattern through the cuff and read as see-through (the hero outfit audit, 2026-12-07). Alpha stays the texel's
+	if (!FRONT_FACING) {
+		c = textureLod(tex, uv, 7.0).rgb * albedo.rgb;
+	}
 
 	vec3 n_ts = vec3(0.0, 0.0, 1.0);
 	bool has_n = false;
@@ -247,6 +258,17 @@ void fragment() {
 		r_w = clamp(r_w + (crease_uv2 ? 0.0 : edge_curv * 0.14), 0.06, 1.0);
 		rim_v = (1.0 - p_metal) * mix(0.12, 0.26, smoothstep(0.05, 0.32, edge_curv));
 		rim_tint_v = 0.68;
+	}
+
+	// Two-tone dye (a preset's "dye2", KCharFigure._garment): the cloth's light ground becomes dye2_ground, its blue
+	// accents dye2_accent, each keeping the texture's own shading; metal (the ORM's metallic) is left as it is. Off: as before.
+	if (dye2_on) {
+		float lum = dot(c, vec3(0.299, 0.587, 0.114));
+		float blue_w = dye2_solid ? 0.0 : smoothstep(0.03, 0.12, c.b - max(c.r, c.g));      // a blue accent (the cloth's trim, its sash)
+		float cloth_k = 1.0 - smoothstep(0.35, 0.65, p_metal);
+		vec3 ground = dye2_ground * clamp(lum / max(dye2_norm, 0.04), 0.0, 1.35);
+		vec3 accent = dye2_accent * clamp((lum + 0.18) / 0.40, 0.0, 1.25);
+		c = mix(c, mix(ground, accent, blue_w), cloth_k);
 	}
 
 	// Physically plausible arris edge wear: polished glint on metal/leather vs soft fuzzy highlight on matte cloth

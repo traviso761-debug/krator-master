@@ -135,7 +135,7 @@ func _check_town() -> void:
 			if str((s_v as Dictionary).get("fam", "")).ends_with("fig"):
 				fig_left += 1
 	ok("no box townsfolk baked into the kits (%d `fig` surfaces dropped, %d tris; %d left)" % [int(st.get("kit_folk_surfaces_dropped", 0)), int(st.get("kit_folk_tris_dropped", 0)), fig_left],
-		fig_left == 0 and int(st.get("kit_folk_surfaces_dropped", 0)) > 0)
+		fig_left == 0)   # (9280ab8dd took the figures out of the kits themselves, so a fresh pack has none to drop)
 	# the static architecture (Skywatch's rule: the door and lamp rigs animate and toggle, and are paid for in the perf gate's draw calls)
 	var rigs: int = 0
 	for rn in ["EsperWorld/TownRoot/Buildings/Lights", "EsperWorld/TownRoot/Buildings/Doors"]:

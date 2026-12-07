@@ -1600,10 +1600,19 @@ func _sync_controls_from_preset() -> void:
 	_btn_female.set_pressed_no_signal(is_fem)
 
 	var cid := String(current_preset.get("culture", "jimjam"))
+	# a hero's own people outside the list (the Coyote Men, the Korona tribes) is shown as itself at the list's end,
+	# not left on whatever was picked before (it read Jimjam for Coyote); picking it again changes nothing
+	while _culture_opt.item_count > cultures.size():
+		_culture_opt.remove_item(_culture_opt.item_count - 1)
+	var c_found := false
 	for i in cultures.size():
 		if String(cultures[i]["id"]) == cid:
 			_culture_opt.select(i)
+			c_found = true
 			break
+	if not c_found:
+		_culture_opt.add_item(String(PlayerAvatar.get_culture_meta(cid).get("label", cid)))
+		_culture_opt.select(_culture_opt.item_count - 1)
 
 	var cmeta := PlayerAvatar.get_culture_meta(cid)
 	var pdict := PlayerAvatar.get_people_dict(cid)

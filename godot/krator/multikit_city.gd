@@ -474,12 +474,12 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					col_vec = Vector3(lc.r, lc.g, lc.b) * gain_c
 			var built_sm: ShaderMaterial = null
 			if has_uv_xf:
-				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds, not uv_in_m and not use_tri)
 				if apply_col and built_sm != null:
 					built_sm.set_shader_parameter("colour", col_vec)
 			else:
 				if not cache.has(mat_ckey):
-					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds, not uv_in_m and not use_tri)
 					if apply_col:
 						cm.set_shader_parameter("colour", col_vec)
 					if use_tri:

@@ -29,4 +29,4 @@ const ROWS={
 // hill, the debris fan and the plain below it greener than the working city's.
 const RUINS=[[-ROWS.hill.s,0,ROWS.hill.r*.62],
              [ROWS.hill.s,0,ROWS.hill.r*1.15]];
-const EXTRA_BUILDERS={hill:buildHill};
+const EXTRA_BUILDERS={hill:hillAndRooms};   /* the Hill and the rooms behind its dwelling fronts (8ay1) */

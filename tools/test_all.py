@@ -290,6 +290,9 @@ def steps(nightly, build):
          ('botany census in step (tools/check_botany.py)', [PY, 'tools/check_botany.py', '--check']),
          ('godot vendored core in step', [PY, 'godot/tools/sync_core.py', '--check']),
          ('godot export hygiene (tools/check_godot_exports.py)', [PY, 'tools/check_godot_exports.py']),
+         # the skin's cover table (pieces/<body>/base_godot_native.gshapes.bin, git-ignored) agrees with the kit: a stale
+         # one hid the Bus Wizard's hands (2026-12-07); passes, saying so, where the bin is absent (CI)
+         ('character skin cover in step with the kit (refresh_base_cover.py --check)', [PY, 'godot/tools/godot_native_garments/refresh_base_cover.py', '--check']),
          ('core/rand GDScript transliteration', [PY, 'core/rand/test_rand.py']),
          # tools/check_source.py: trailing // that swallow statements, `|| <number>` option reads, cameraPosition, bare GLSL splices
          # and raw texture2D in hooks (CORE-IMPROVEMENTS.md 17, 14, 8b, 9b); a ratchet
