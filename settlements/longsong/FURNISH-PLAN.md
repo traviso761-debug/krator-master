@@ -1,7 +1,7 @@
 # Longsong: furnishing the bare rooms (plan, 2026-12-07)
 
 The owner, 2026-12-07, looking at the as-built sheets (`asbuilt/`): "a lot of these rooms just seem empty and bare. make a
-cohesive plan for furnishing them further". This is that plan. Nothing in it is built yet.
+cohesive plan for furnishing them further". This is that plan. **Built 2026-12-07: section 8 says what is in and what waits.**
 
 ## 1. Why the rooms read bare (measured)
 
@@ -142,3 +142,43 @@ rebuild every build that vendors the catalog (`CLAUDE.md`, "Rebuild what a share
 - The as-built **piece** check (over a void, outside its room) and **door** check run on the new pieces too: stations must
   not stand in a stair's opening (as-built P1 on four ward stairs) or in a door's walk.
 - One look per storey in the inside views (arc lane) for the rooms in step 3.
+
+## 8. What is built (2026-12-07, with the as-built fixes)
+
+The owner: "integrate furnish-plan into this rebuild". In `src/57a-ls-interiors.js` ("the bays") and `src/87-ls-interiors.js`:
+
+- **Columns** (section 2.1): `bays(r)` gives every furnished box room whose short span is over 9 m its grid (3.2 m in the
+  palaces, 4 m in the ward, the lines 2.4 m in from the walls); `LSIX.columns(r)` sets `r.columns`, 87 draws them (the
+  painted column in the palaces, a plain timber post on a stone pad in the ward's houses) and the placer takes them as
+  fixtures. A column gives way to what a hand layout set (the map table, the council's table) and to a stair's opening.
+  Not given columns: the rooms whose own layout fills them (the Chronicle Hall, the refectory, the stacks, the lecture
+  rooms, the Lamp Hall, the drying rooms), the drill halls, the baths, round rooms, courts and roofs (`NOBAY_K`, `NOBAY_L`).
+- **Stations** (2.2, section 3): `STATION` holds one per group of room kinds (clerks, study, library, bench, store, cold,
+  guard, mess, sleep, master, receive, gallery, kitchen, shrine, stair, shop) and `STATION_OF` maps the kinds to them and
+  says how thick they are set (every bay, every other bay, every other row). A bay in a door's lane, over a stair's
+  opening or by a hand-laid piece takes none. Every piece is one the catalog has; where the table names a piece that is
+  not there yet the station takes the nearest (`first(...)`).
+- **Caps** (2.3): the placer's optional maxima grow with the room (`scaled(r)`: area over the kind's reference area,
+  160 m² unless `CAP_REF` says otherwise, at most twice: at five times the first bake held 28,400 pieces, twice the
+  budget of section 4).
+- **Overhead** (2.4): `decor()` hangs lanterns on the 8 m grid in every furnished room over 150 m²; hangings down the long
+  walls stay with the rooms a layout fills and are added to the shrines and the receiving rooms.
+- **Runners** (2.5): `runners()` lays a rug every length along the straight walks from each door to the room's hub in the
+  receiving rooms, the shrines, the galleries, the masters' rooms and the stairs.
+- **Tops** (2.6): a station's table carries one thing (a book, a scroll, a bowl, a jug, a candle).
+- **Nothing over a stair's opening**: the flights that come up into a room are fixtures to the placer and voids to the
+  layouts (as-built P findings).
+- **The Room of Slow Water**: a ring of cushions round the basin (`LAYOUTS.slowwater`).
+- **The check** (section 7): `tools/asbuilt` reports `sparse` (S): a furnished room of 60 m² or more over its kind's
+  target (`adapters/longsong.js`, `sparseTarget`: section 4's table).
+
+**Waiting:**
+
+- **The record splits** (section 6.1: the Chroniclers' cells, the masters' common room, the service stairs, the stair
+  hall). They rename rooms the sim, the Godot case's views and the tests name, and the drum branch is still changing
+  40c. With the bays those rooms are pillared halls of desks and seats, not bare floors; split them when 40c is quiet.
+- **The new pieces** (section 5): none added; the stations use what the catalog holds. The *choktse*, the *den*, the
+  pecha cabinet, thangkas on stands, *ka-dar* column banners, the torma shelf, the repair table and the manger are still
+  owed, and a catalog change rebuilds every build that takes the catalog.
+- **Column banners** (2.4): they need the *ka-dar* piece.
+

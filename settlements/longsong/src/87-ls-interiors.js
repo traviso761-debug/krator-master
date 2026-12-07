@@ -362,7 +362,11 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
     bar(um-.022,um+.022,v0,v1);bar(u0,u1,vm-.022,vm+.022);
     for(const e of [u0,u1])bar(e-.035,e+.035,v0,v1);bar(u0,u1,v0,v0+.055);bar(u0,u1,v1-.055,v1);});}
   const SH=[.43,.6,0,.67],BR=[.33,.69,.67,1],BRs=[.42,.61,.67,1];
-  (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0+.025,y0+.3,z-.42,z+.42,FLAG,false);
+  /* the ward's houses: a plain timber post on a stone pad, a bracket under the beam (FURNISH-PLAN.md) */
+  const plainCol=r.id.indexOf('ward.')===0;
+  if(plainCol)(r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.3,x+.3,y0+.025,y0+.2,z-.3,z+.3,FLAG,false);
+   box(B,'wood',x-.15,x+.15,y0+.2,y1-.36,z-.15,z+.15,DARK);box(B,'wood',x-.5,x+.5,y1-.36,y1-.02,z-.17,z+.17,DARK);});
+  else (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0+.025,y0+.3,z-.42,z+.42,FLAG,false);
    obox(B,'colpaint',x,y0+.3,z,0,-.26,.26,0,y1-.55-y0-.3,-.26,.26,PAINT,{'+z':SH,'-z':SH,'+x':SH,'-x':SH});
    obox(B,'colpaint',x,y1-.55,z,0,-.55,.55,0,.54,-.3,.3,PAINT,{'+z':BR,'-z':BR,'+x':BRs,'-x':BRs});});
   if(r.subject==='cataclysm'){let best=null;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -484,7 +488,7 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   DOOR_SEEN=new Set();
   const rooms=RM.list.filter(r=>drawn(r)&&(open?r.outdoor:!r.outdoor&&UNIT_OF[r.building]===uid&&Math.abs(r.y-y)<.05));
   const grp=new THREE.Group();grp.name='interiors:'+key;grp.userData.interiors=true;
-  const B={};if(!open)rooms.forEach(r=>{if(r.layout==='pillars'&&!r.columns)LSIX.record(r.id);roomShell(B,r);});
+  const B={};if(!open)rooms.forEach(r=>{LSIX.columns(r);roomShell(B,r);});
   let pieces=0;
   if(LSIX.on){const bt=shellsOnly?null:KratorFurniture.batch({indexed:true});
    rooms.forEach(r=>{const R=LSIX.record(r.id),yLift=r.outdoor?.10:.02;if(!R)return;R.pieces.forEach(p=>{pieces++;if(RUGS[p.key]||CASES[p.key]){if(!open)ownPiece(B,p);return;}

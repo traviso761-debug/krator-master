@@ -19,6 +19,7 @@
 //              west corridor, 2026-12-06), or that comes out on no room or on another room than the record says
 //   piece      a piece of furniture over no drawn floor, or outside its room
 //   unfurnished  a room that should be furnished and holds no piece
+//   sparse       a furnished room with more floor per piece than the adapter's target for its kind (sparseTarget)
 //   overlap    two room records that share volume
 // Plain JS on THREE r128 and the page's `scene` and `renderer`; no pixels are read for the checks (the snapshots are
 // pictures only).
@@ -204,6 +205,8 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   else if(!r.outdoor&&!inRoom(r,p.x,p.z)&&!r.P.some(([qx,qz])=>Math.hypot(qx-p.x,qz-p.z)<.3)){const ins=[[.25,0],[-.25,0],[0,.25],[0,-.25]].some(([a,b])=>inRoom(r,p.x+a,p.z+b));
    if(!ins)F.push({kind:'piece',sub:'outside its room',x:p.x,y:p.y,z:p.z,key:p.key,text:p.key+' stands outside its room\'s outline'});}});
  if(A.shouldFurnish(r)&&P&&!P.length)F.push({kind:'unfurnished',sub:r.use||'',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'furnished by the record ('+(r.use||'?')+', '+R2(r.area||0)+' m²) but holds no piece'});
+ {const tg=A.sparseTarget&&P&&P.length&&A.shouldFurnish(r)?A.sparseTarget(r):null,per=tg?(r.area||0)/P.length:0;
+  if(tg&&(r.area||0)>=60&&per>tg)F.push({kind:'sparse',sub:r.use||'',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:R2(r.area)+' m² holds '+P.length+' pieces: one per '+R2(per)+' m² (the target for '+(r.use||'its kind')+': '+tg+')'});}
  if(A.shouldFurnish(r)&&!P)F.push({kind:'unfurnished',sub:'no record',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'the furnisher has no record for it'});
  F.forEach(f=>{f.room=r.id;if(f.x==null){f.x=R2(r.cx);f.z=R2(r.cz);}});out.findings=F;return out;}
 

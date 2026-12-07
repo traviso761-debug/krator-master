@@ -49,6 +49,7 @@ against the drawn floors. No check reads a pixel (the pictures are only pictures
 | door | D | per doorway (not the in-room wall stairs): a ray from 0.6 m inside, through the door at floor + 1 m: the room's own wall must be open (`not opened`), nothing may stand within the gap and 0.6 m beyond it (1.2 m for a way out) (`into a wall`); a door between rooms must come out in the room its record names (`onto no room`, `wrong room`); a way out must not come out in enclosed space no room claims (`onto unclaimed`) |
 | piece | P | per piece the furnisher placed: a drawn floor under it (within its height over the room's floor + 0.7 m), and inside its room's outline |
 | overlap | O | records only: two rooms that share more than 0.3 m of height and 0.3 m² of plan |
+| sparse | S | a furnished room of 60 m² or more with more floor per piece than the adapter's `sparseTarget(room)` gives for its kind (m² per piece; null: kept empty on purpose). No adapter target, no check |
 | unfurnished | F | a room its record furnishes (the adapter's `shouldFurnish`) that holds no piece, or that the furnisher has no record for |
 
 What it cannot see: a space with a window or an open door straight along one of its four rays reads as open, not

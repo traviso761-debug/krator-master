@@ -17,7 +17,10 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
 
 // ---------------------------------------------------------------- the outer wall, its towers and gates
 (function(){const W=LS.WALL,G=LS.GROUNDS,h=W.h,t=W.t,gaps=[],waterGates=[];
- W.gates.forEach(g=>{if(g.side==='n')gaps.push(['n',g.x-g.w/2,g.x+g.w/2]);if(g.side==='s')gaps.push(['s',g.x-g.w/2,g.x+g.w/2]);
+ /* the Great Gate's gap is its pylons' (they stand 15.7 to 16.1 m out; the gate's own width is the arch's): the wall ends in
+    each pylon's outer face (2026-12-07, the as-built run: at the arch's 14 m the wall ran on through both pylons, a 3 m
+    slab of lime render across the guard room and the stair) */
+ W.gates.forEach(g=>{if(g.side==='n'){const hw=g.id==='gate-great'?15.3:g.w/2;gaps.push(['n',g.x-hw,g.x+hw]);}if(g.side==='s')gaps.push(['s',g.x-g.w/2,g.x+g.w/2]);
   if(g.side==='w')gaps.push(['w',g.z-g.w/2,g.z+g.w/2]);if(g.side==='e')gaps.push(['e',g.z-g.w/2,g.z+g.w/2]);});
  // Real open dressed-granite water-gate portals where the leat and tail race pass through the north outer wall (no black void boxes!)
  if(typeof CANAL!=='undefined'){
@@ -153,9 +156,13 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
  // the pylons: battered granite & carved glyph towers banded in the Order's blue, with walkable south court portals & upper bridge doorway
  for(const s of [-1,1]){const px=s*(span/2+5.2),Hp=y-yg+30,wAt=k=>9.6-2*1.4*(y-yg+k)/Hp,dAt=k=>th+2-2*1.4*(y-yg+k)/Hp;
   const w0=9.8,w2=wAt(2),sDoorAsh=[{u0:w0/2-.9,u1:w0/2+.9,v0:y-.05,v1:y+2.6}],sDoorGly=[{u0:w2/2-.85,u1:w2/2+.85,v0:y+2,v1:y+2.85}];
-  const wDoorGly=s>0?[{u0:dAt(2)/2-.8,u1:dAt(2)/2+.8,v0:y+19.15,v1:y+21.85}]:[];
+  /* the gatehouse hall runs into both pylons (its block is 20 m wide, the arch 12): each pylon's face toward the arch is
+     open where the hall passes through it (2026-12-07, the as-built run: 404 m2 of glyph panels stood across the hall,
+     2 m from each end, the west one with no doorway) */
+  const hallGly=[{u0:dAt(2)/2-th/2+.45,u1:dAt(2)/2+th/2-.45,v0:y+H+3.22,v1:y+H+3.2+4.4}];
   ARCH.box('ashlar',px,yg,z,w0,y-yg+2.2,th+2.2,{col:LSP.granite,batter:.2,top:false,faceHoles:{s:sDoorAsh}});
-  ARCH.box('glyph',px,y+2,z,w2,28,dAt(2),{col:0xffffff,batter:1.4*(28/Hp),topCol:0xe0d4cc,faceHoles:{s:sDoorGly,w:wDoorGly}});
+  /* no bottom cap (2026-12-07: it was a ceiling of glyph panels 2 m over the guard room's floor, 2.45 m under its own) */
+  ARCH.box('glyph',px,y+2,z,w2,28,dAt(2),{col:0xffffff,batter:1.4*(28/Hp),topCol:0xe0d4cc,bottom:false,faceHoles:s>0?{s:sDoorGly,w:hallGly}:{s:sDoorGly,e:hallGly}});
   lsDoorReveal(px-w0/2,z+(th+2.2)/2,px+w0/2,z+(th+2.2)/2,0,1,{u0:w0/2-.85,u1:w0/2+.85,v0:y,v1:y+2.65,ry:y,depth:1.9},'ashlar',LSP.granite);
   lsDoor(px,y,z+(th+2.2)/2+.04,0,1,1.7,2.65,{curtain:LSP.saffron});
   for(const k of [9,17,27])ARCH.bandBox('mosaic',px,y+k,z,wAt(k)+.3,.7,dAt(k)+.3,{});
@@ -267,7 +274,9 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
   ARCH.box('paving',0,35.12,9.2,4.4,.22,1.6,{col:LSP.granite2});
   ARCH.box('paving',0,35.30,10.9,4.0,.22,2.2,{col:LSP.granite});
   lsWindows(ax,B0.z0,B0.x0+3.2,B0.z0,0,-1,B0.y0+1,8,st,winOpts,pw);}
- ARCH.box('twig',0,B0.y1-1.6,(B0.z0+B0.z1)/2-.2,B0.x1-B0.x0-6,1.4,B0.z1-B0.z0-5.8,{col:LSP.maroon,top:false,sides:'n'});
+ /* the twig band is the face's (its north side only): no caps (2026-12-07: its bottom cap was a 1325 m2 plane at y 38.4
+    across the whole base, 1.25 m under the Hall of Pillars' ceiling, cutting its columns) */
+ ARCH.box('twig',0,B0.y1-1.6,(B0.z0+B0.z1)/2-.2,B0.x1-B0.x0-6,1.4,B0.z1-B0.z0-5.8,{col:LSP.maroon,top:false,bottom:false,sides:'n'});
  // Paved granite deck & north parapet across the top of the White Palace's base (y = 40, open at Flight 3's head x = -43..-25)
  ARCH.box('paving',0,T-.35,14.8,B0.x1-B0.x0-6.4,.36,12.8,{col:LSP.granite,topCol:LSP.granite2});
  for(const [px0,px1] of [[-91.5,-43],[-25,91.5]])ARCH.box('wall',(px0+px1)/2,T,8.75,px1-px0,1,.5,{col:LSP.white,topCol:LSP.red2});
@@ -316,9 +325,15 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
  const blk=(x0,x1,za,zb,floors,o)=>lsBlock((x0+x1)/2,(za+zb)/2,x1-x0,zb-za,T-.5,T,floors,st,Object.assign({batter:.6,lit:true},o||{}));
  // the north range: lower 2 storeys split cleanly on either side of the Lower Gate (-42..-18), upper 2 storeys bridging over it
  const RG=B.ranges;
- blk(-80,-42,z0,C.z0,2,{batter:.3,winSides:'ns',band:false});
- blk(-18,80,z0,C.z0,2,{batter:.3,winSides:'ns',band:false});
- lsBlock(0,(z0+C.z0)/2,159.4,C.z0-z0-.6,T+2*st,T+2*st,RG.front-2,st,{batter:.3,lit:true,winSides:'ns',blueCourse:true});
+ /* (2026-12-07: no roof on the lower halves, the upper block stands on them: their cap was a slab 0.8 m over the third
+    storey's floor; and no end wall toward the gate, which stood inside the Lower Gate's guard rooms) */
+ blk(-80,-42,z0,C.z0,2,{batter:.3,winSides:'ns',band:false,cap:false,sides:'nsw'});
+ blk(-18,80,z0,C.z0,2,{batter:.3,winSides:'ns',band:false,cap:false,sides:'nse'});
+ /* the loggia's stair comes up through the roof from the copyists' hall: the opening, and a hood with its door south
+    onto the loggia (2026-12-07) */
+ const Rc=LS.ROOMS.byId['wp.k3.copyists'],lgHole=Rc&&Rc.flight?lsFlightHole(Rc):null;
+ const yFR=lsBlock(0,(z0+C.z0)/2,159.4,C.z0-z0-.6,T+2*st,T+2*st,RG.front-2,st,{batter:.3,lit:true,winSides:'ns',blueCourse:true,roofHoles:lgHole?[lgHole]:null});
+ if(lgHole)lsStairHood(lgHole,yFR,'s',Rc.flight.b[0]-.7);
  ARCH.face('wood',[-43,T+2*st-.02,z0],[-17,T+2*st-.02,z0],[-17,T+2*st-.02,C.z0],[-43,T+2*st-.02,C.z0],[0,-1,0],LSP.woodDark);
  for(const s of [-1,1]){const xo0=s<0?-95:80,xo1=s<0?-80:95,xi0=s<0?-80:C.x1,xi1=s<0?C.x0:80;
   blk(xo0,xo1,z0,z1,RG.outer,{winSides:s<0?'nws':'nes'});blk(xi0,xi1,C.z0,z1,RG.inner,{winSides:'nsew',rich:false});}
@@ -326,7 +341,8 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
  // drum's hall inside; the drum now stands between them)
  {const A=LS.building('assembly'),xa=A.r+.6;blk(C.x0,-xa,C.z1,z1,RG.back,{winSides:'nw'});blk(xa,C.x1,C.z1,z1,RG.back,{winSides:'ne'});}
  // the loggia over the court (L4): a row of lacquered columns along the front range's roof
- const yL=T+RG.front*st+1.2;for(let x=-30;x<=30;x+=4)ARCH.cyl('wood',x,yL,z0+2,.2,.18,3.2,{seg:6,col:LSP.wood});
+ /* (on the roof as drawn; no column where the stair's hood stands) */
+ const yL=yFR;for(let x=-30;x<=30;x+=4){if(lgHole&&x>lgHole.x0-.7&&x<lgHole.x1+.7)continue;ARCH.cyl('wood',x,yL,z0+2,.2,.18,3.2,{seg:6,col:LSP.wood});}
  ARCH.box('wood',0,yL+3.2,z0+2,64,.35,3,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
  // the Debate Court: paved, open to the sky; its curved arcaded galleries round the court on two levels (the
  // chapterhouses' curved gallery wings), the Assembly Hall's porch at its head
@@ -377,20 +393,20 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
 (function(){const T=LS.ROCK.top;
  // the wings are two blocks either side of the palace
  {const P=LS.building('red-palace'),W=LS.building('red-wings'),y=LS.baseY(W),ww=(W.w-P.w)/2;
-  for(const s of [-1,1])lsBlock(W.x+s*(P.w/2+ww/2),W.z,ww,W.d,T-.5,y,W.floors,W.storey,{col:LSP.red,rich:true,roundels:true,blueCourse:true,batter:W.floors*W.storey*.05,
-   winFrom:2,win:{spacing:4.4},winSides:s<0?'nws':'nes'});
-  // Roof stair-houses on the wings' roofs (y = 67) at the heads of the west and east wing stairs, opening toward the Hall of Hours and Observatory
+  /* (2026-12-07, the as-built run) each wing's top stair comes up through its roof: an opening through the roof's
+     build-up over the flight's head (lsBlock roofHoles), a stair hood over it with its door toward the drum (the Hall of
+     Hours west, the Observatory east). The roof is where it is drawn, 2.24 m over the top storey's ceiling line; the
+     drums stand on it (40: their base) */
   const yWR=LS.topY(W)+2.24;
-  for(const [id,doorSide] of [['rw.k5.horns-stair',1],['rw.k5.upper-store-stair',-1]]){
-   const Rw=LS.ROOMS.byId[id];if(!Rw||!Rw.flight)continue;
-   const hx=Rw.flight.b[0],hz=Rw.flight.b[1],hw=4.2,hd=3.6;
-   ARCH.box('wall',hx,yWR-.9,hz,hw,3.7,hd,{col:LSP.white,topCol:LSP.granite,faceHoles:{n:[{u0:hw/2-.7,u1:hw/2+.7,v0:yWR-.9,v1:yWR+1.8}]}});
-   ARCH.box('twig',hx,yWR+2.1,hz,hw+.14,.5,hd+.14,{col:LSP.maroon,top:false,bottom:false});
-   lsDoor(hx,yWR-.8,hz-hd/2-.04,0,-1,1.3,2.3,{curtain:LSP.saffron});
-   ARCH.box('paving',hx,yWR-.95,hz-5.5,3.2,.18,11,{col:LSP.granite});}}
+  for(const s of [-1,1]){const Rw=LS.ROOMS.byId[s<0?'rw.k5.horns-stair':'rw.k5.upper-store-stair'],hole=Rw&&Rw.flight?lsFlightHole(Rw):null;
+   lsBlock(W.x+s*(P.w/2+ww/2),W.z,ww,W.d,T-.5,y,W.floors,W.storey,{col:LSP.red,rich:true,roundels:true,blueCourse:true,batter:W.floors*W.storey*.05,
+    winFrom:2,win:{spacing:4.4},winSides:s<0?'nws':'nes',roofHoles:hole?[hole]:null});
+   if(hole){const hx=Rw.flight.b[0]-s*.7;lsStairHood(hole,yWR,'n',hx);ARCH.box('paving',hx,yWR-.16,hole.z0-5.8,3.2,.18,11,{col:LSP.granite,bottom:false});}}}
  {const B=LS.building('red-palace'),y=LS.baseY(B);
+  /* the roof walk's stair comes up through the roof under its stair house (below) */
+  const Rs=LS.ROOMS.byId['rp.k7.cells-e.a'];
   lsBlock(B.x,B.z,B.w,B.d,T-.5,y,B.floors,B.storey,{col:LSP.red,rich:true,roundels:true,blueCourse:true,batter:B.floors*B.storey*.05,
-   round:!!B.roundWindows,roundFrom:4,winFrom:3,win:{spacing:4.4}});}
+   round:!!B.roundWindows,roundFrom:4,winFrom:3,win:{spacing:4.4},roofHoles:Rs&&Rs.flight?[lsFlightHole(Rs)]:null});}
  // the white lower storeys of the Red Palace's front (cut cleanly for transparent windows AND the Red Vestibule north portal at x = 5)
  {const B=LS.building('red-palace'),vw=B.w-.2,vh=3*B.storey,vz=B.z-B.d/2+.4,ax=B.x+B.w/2-2,bx=B.x-B.w/2+2;
   const vestDoor=[{u0:(B.x+vw/2)-(5+1.2),u1:(B.x+vw/2)-(5-1.2),v0:T,v1:T+3.2,ry:T,depth:.9}];
@@ -407,13 +423,12 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
   ARCH.cyl('dark',x,yT-2,z,.07,.07,2,{seg:5,col:LSP.dark,top:false});}
  // the stair house at the roof walk's east end: the stair's head out of the palace's top storey, a whitewashed box with
  // the maroon band and a flat roof, its curtained door on the walk (the roof walk's record ends at it: 40c)
- {const W=LS.ROOMS.byId['lr.roof-walk'],y=W.y,x0=W.x1,x1=x0+4.2,z0=W.z0,z1=W.z0+4,cx=(x0+x1)/2,cz=(z0+z1)/2,dz=W.doors[0].z;
-  ARCH.box('wall',cx,y-.3,cz,x1-x0,3.5,z1-z0,{col:LSP.white,top:false});
-  ARCH.box('twig',cx,y+2.4,cz,x1-x0+.1,.6,z1-z0+.1,{col:LSP.maroon,top:false,bottom:false});
-  ARCH.box('wall',cx,y+3.2,cz,x1-x0+.5,.22,z1-z0+.5,{col:LSP.white,topCol:LSP.granite});
-  lsDoor(x0-.05,y,dz,-1,0,1.2,2.2,{curtain:LSP.saffron});
+ /* (2026-12-07: the hood stands over the flight's opening in the roof, its door on the walk's east end; the box it
+    replaces stood 1.5 m west of the stair's head, floored, on an unbroken roof) */
+ {const W=LS.ROOMS.byId['lr.roof-walk'],y=W.y,Rs=LS.ROOMS.byId['rp.k7.cells-e.a'],hole=lsFlightHole(Rs),cx=(hole.x0+hole.x1)/2,cz=(hole.z0+hole.z1)/2,dz=W.doors[0].z;
+  lsStairHood(hole,y,'w',dz);
   REGISTER({name:'The stair house on the Red Palace\'s roof (the stair up from the top storey to the roof walk)',cls:'part',kind:'stair',key:'longsong_roof_stair_house',
-   x:cx,z:cz,y:y-.3,r:3,h:3.8,tags:{culture:'order',types:['infrastructure']}});}})();
+   x:cx,z:cz,y:y-.3,r:Math.hypot(hole.x1-hole.x0,hole.z1-hole.z0)/2+.8,h:3.8,tags:{culture:'order',types:['infrastructure']}});}})();
 
 // ---------------------------------------------------------------- the Eastern Watch: the Archive's louvre tower
 (function(){const B=LS.building('eastern-watch'),T=LS.ROCK.top,H=B.floors*B.storey,R=B.r,x=B.x,z=B.z;
@@ -453,26 +468,20 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
  ARCH.cyl('terra',x,yb+4,z,rc+.9,.12,3.2,{seg:16,col:0xffffff,bottom:true});
  ARCH.cyl('gilt',x,yb+7.2,z,.35,.05,2.6,{seg:8,col:LSP.gold});ARCH.dome('bronze',x,yb+7.5,z,.42,{seg:10,rows:4,col:0xb08a48});})();
 
-// ---------------------------------------------------------------- the Lower Gate and its paired drums (L1)
+// ---------------------------------------------------------------- the Lower Gate (L1)
 (function(){const B=LS.building('lower-gate'),y=LS.baseY(B),st=B.storey;
- lsBlock(B.x,B.z,B.w-14,B.d,y-.5,y,B.floors,st,{rich:true,roundels:true,winSides:'ns'});
- // the paired drums of the chapter house's gate (ROOMS.md L1: "the paired drums' stairs"): inward guardroom doors & helical stone stairs!
- for(const s of [-1,1]){
-  const dx=B.x+s*(B.w/2-3.4),R=3.6,ia=s<0?0:Math.PI;
-  lsDrum(dx,y,B.z,R,{yg:y-.5,floors:B.floors,storey:st,cone:4.4,seg:24,winFrom:1,
-   doors:[{a:ia,hw:.62,v0:y,v1:y+2.5},{a:ia,hw:.62,v0:y+st,v1:y+st+2.4}]});
-  const rIn=R-.62;
-  ARCH.cyl('paving',dx,y-.18,B.z,rIn+.1,rIn+.1,.2,{seg:20,col:LSP.granite});
-  ARCH.cyl('wall',dx,y,B.z,rIn,rIn*.97,2*st-.05,{seg:20,col:0xebe4d6,inside:true,top:false,
-   holes:[{a:ia,da:.68/rIn,v0:y-.05,v1:y+2.55},{a:ia,da:.68/rIn,v0:y+st-.05,v1:y+st+2.45}]});
-  ARCH.cyl('ashlar',dx,y-.1,B.z,.72,.72,2*st,{seg:12,col:LSP.granite2});
-  const nSt=24;
-  for(let k=0;k<nSt;k++){const t0=k/nSt,t1=(k+1.2)/nSt,a0=ia+.28+s*t0*(Math.PI*2-.56),a1=ia+.28+s*t1*(Math.PI*2-.56);
-   const am=(a0+a1)/2,yy=y+(k+1)*st/nSt;
-   ARCH.box('paving',dx+Math.cos(am)*(.74+rIn)/2,yy-.16,B.z+Math.sin(am)*(.74+rIn)/2,rIn-.72,.16,Math.max(.34,Math.abs(a1-a0)*(.74+rIn)/2),{ry:-am,col:LSP.granite});}
-  ARCH.box('paving',dx+Math.cos(ia)*(rIn-.7),y+st-.18,B.z,1.5,.2,1.6,{col:LSP.granite2,bottom:true});
-  ARCH.cyl('glow',dx+Math.cos(ia+Math.PI)*(rIn-.35),y+1.8,B.z+Math.sin(ia+Math.PI)*(rIn-.35),.09,.09,.22,{seg:8,col:0xffe8b0});
- }
+ /* (2026-12-07, the as-built run) the gate stands under the front range's upper storeys (they bridge it at y 49) and 2 m
+    proud of them: its roof is flush under them (its parapet, band and roof slab stood inside the Court Gallery, a painted
+    ceiling 2 m low), and only the strip before the range's face keeps the maroon band and the parapet.
+    The paired drums are gone from the drawing: they stood wholly inside the front range's lower blocks (in the drill
+    hall and the guest rooms; their cones in the Hall of Testimony and the Library, slivers of tile through the facade),
+    and no door reached their stairs. The rooms either side now open on the guard rooms and the wardens' room (40c) */
+ {const H=B.floors*st,bt=H*.06,yT=y+H,w=B.w-14,tw=w-2*bt,zf0=B.z-B.d/2+bt-.15,zf1=21,zc=(zf0+zf1)/2,dp=zf1-zf0;
+  lsBlock(B.x,B.z,w,B.d,y-.5,y,B.floors,st,{rich:true,roundels:true,winSides:'ns',flush:true});
+  ARCH.box('twig',B.x,yT,zc,tw+.3,1.4,dp,{col:LSP.maroon,top:false,bottom:false,sides:'new'});
+  {const n=Math.floor(tw/3.2);for(let i=0;i<n;i++){const u=-tw/2+(i+.5)*tw/n;ARCH.cyl('gilt',B.x+u,yT+.7,zf0-.05,.36,.36,.08,{seg:10,col:LSP.gold,bottom:true});}}
+  ARCH.box('wall',B.x,yT+1.4,zc,tw+.4,.7,dp+.1,{col:LSP.white,topCol:LSP.roof,bottom:true,botCol:LSP.white,sides:'new'});
+  ARCH.box('dark',B.x,yT+2.1,zc,tw+.5,.14,dp+.2,{col:LSP.dark,topCol:LSP.dark,bottom:true,botCol:LSP.dark,sides:'new'});}
  lsDoor(B.x,y,B.z-B.d/2-.05,0,-1,3,4,{curtain:LSP.saffron});
  lsDoor(B.x,y,B.z+B.d/2+.05,0,1,2.4,3.4,{curtain:LSP.saffron});
  // the wardens' plaque: the Lower Gate is the first threshold
@@ -546,7 +555,8 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
  ARCH.box('paving',B.x,y-.22,B.z,2*a,.2,2*b,{col:LSP.granite,sides:''});
  const per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),n=Math.round(per/2.2),E=t=>[B.x+Math.cos(t)*a,B.z+Math.sin(t)*b];
  for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2,tm=(t0+t1)/2,p=E(t0),q=E(t1),nrm=Math.atan2(Math.sin(t0)*a,Math.cos(t0)*b);
-  ARCH.box('brick',p[0]+Math.cos(nrm)*.5,y,p[1]+Math.sin(nrm)*.5,1.5,H+.6,.42,{ry:-nrm,col:0xf2ece6});
+  /* (no fin at i 0: it stood in the middle of the east doorway, the as-built run 2026-12-07) */
+  if(i)ARCH.box('brick',p[0]+Math.cos(nrm)*.5,y,p[1]+Math.sin(nrm)*.5,1.5,H+.6,.42,{ry:-nrm,col:0xf2ece6});
   // Leave the east entrance bays (|z - B.z| < 1.5 on +x side) open from y..y+3.2 so walkers pass freely through the door!
   const isEastDoor=Math.cos(tm)>.92&&Math.abs((p[1]+q[1])/2-B.z)<1.65;
   if(isEastDoor){

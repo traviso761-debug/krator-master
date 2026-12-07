@@ -374,7 +374,7 @@ const VCHK={
   return{ok:!bad.length&&deep===LS.PROCRASTINATOR.y0,detail:rooms.length+' rooms under the rock'+(bad.length?'; not under it: '+bad.map(R=>R.id).join(', '):'')+'; the deepest floor '+deep+' m (the Procrastinator\'s '+LS.PROCRASTINATOR.y0+')'};},
  turning(P,S){const ok=P.turn>0&&P.slow>0&&P.slow<=1e-3&&S.length===8&&S.filter(e=>e.cls!=='UNWRITTEN').length===7;
   return{ok,detail:'one turn in '+(2*Math.PI/P.turn/60).toFixed(1)+' min; the seals at '+P.slow+' of the keepers\' time; '+S.length+' seals ('+S.map(e=>e.cls[0]).join('')+')'};},
- oneWay(V){const st=V.filter(R=>R.shaft);return{ok:st.length===2&&st[0].y0+st[0].h>LS.ROCK.top,detail:st.length+' stairs: '+st.map(R=>R.id+' to '+(R.y0+R.h).toFixed(0)+' m').join(', ')};}};
+ oneWay(V){const st=V.filter(R=>R.shaft);return{ok:st.length===2&&st[0].y0+st[0].h>=LS.ROCK.top-.01   /* (to the rock top, where its head room's floor is: 2026-12-07, 40's deep-stair) */,detail:st.length+' stairs: '+st.map(R=>R.id+' to '+(R.y0+R.h).toFixed(0)+' m').join(', ')};}};
 VCHK.lit=(n,cap,shown)=>({ok:n>0&&n<=cap&&shown===n,detail:n+' lamps in the depths, '+shown+' in the shader (its ceiling '+cap+')'});
 VCHK.joined=(rooms,doors)=>{const ids=rooms.map(R=>R.id),seen=new Set(['deep-stair']),q=['deep-stair'];
  while(q.length){const r=q.pop();for(const D of doors){const o=D.a===r?D.b:D.b===r?D.a:null;if(o&&!seen.has(o)){seen.add(o);q.push(o);}}}

@@ -33,8 +33,8 @@ CATS = [(r'stair', '#c3b2e0'), (r'corridor|passage|gallery|kora|loggia|landing|p
         (r'office|master|clerk|study|secretary|seal|council|abbot|antechamber|vestibule', '#d3e5a6'),
         (r'workshop|restoration|lab|forge|smith|press|mill|carpent|dye|model|drawing', '#ebc3a3'),
         (r'hall|assembly|lecture|court|testimony|drill|pillars|chronicle', '#f2d88f')]
-KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'unfurnished': 'F', 'overlap': 'O'}
-KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'unfurnished': '#555555', 'overlap': '#0050d0'}
+KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'unfurnished': 'F', 'overlap': 'O', 'sparse': 'S'}
+KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'unfurnished': '#555555', 'overlap': '#0050d0', 'sparse': '#7a7a3a'}
 
 
 def colour(r):
@@ -200,7 +200,7 @@ def write(out, info, results, overlaps, snaps, prep, a, page):
                 per[id(P)].append(o2)
         for n, P in enumerate(planes):
             F = per[id(P)]
-            order = ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']
+            order = ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished', 'sparse']
             F.sort(key=lambda f: (order.index(f['kind']), f.get('room', ''), f['x'], f['z']))
             cnt = {}
             for f in F:
@@ -245,7 +245,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
     lvl = P['name'] or ''
     o.append('<text x="%d" y="34" font-size="24" font-weight="bold">%s, as built: y %.2f%s</text>' % (ML, e(u['name']), P['y'], (' and ' + ', '.join('%.2f' % q for q in P['also'])) if P['also'] else ''))
     o.append('<text x="%d" y="60" font-size="14" fill="#444">%s%s. Plan cut at y %.2f (walls black, the outer shells grey); rooms from the records, coloured by use; '
-             'findings numbered (U unclaimed volume, H height, D door, P piece, O overlap, F unfurnished). Page metres, north up (-z).</text>'
+             'findings numbered (U unclaimed volume, H height, D door, P piece, O overlap, F unfurnished, S sparse). Page metres, north up (-z).</text>'
              % (ML, e(lvl), '' if P['real'] else ' (no storey recorded here)', P['y'] + 1.2))
     o.append('<text x="%d" y="80" font-size="12" fill="#777">tools/asbuilt/asbuilt.py, adapter %s; x %.0f..%.0f, z %.0f..%.0f</text>' % (ML, e(a.adapter), r['x0'], r['x1'], r['z0'], r['z1']))
     o.append('<g clip-path="url(#plan)"><clipPath id="plan"><rect x="%d" y="%d" width="%.1f" height="%.1f"/></clipPath>' % (ML, MT, w * s, d * s))
@@ -391,13 +391,14 @@ def report(out, info, results, sheets, allf, prep, a, page):
              'height': 'a room whose drawn floor or ceiling is not where its record puts it, or whose walls run on above its top',
              'door': 'a doorway not cut in the drawn wall, running into a wall, or coming out on no room (or another room)',
              'piece': 'a piece over no drawn floor, or outside its room', 'overlap': 'two room records sharing volume',
-             'unfurnished': 'a room the record furnishes that holds no piece'}
-    for k in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']:
+             'unfurnished': 'a room the record furnishes that holds no piece',
+             'sparse': 'a furnished room with more floor per piece than its kind\'s target (the adapter\'s sparseTarget)'}
+    for k in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished', 'sparse']:
         L.append('| %s | %d | %s |' % (k, tot.get(k, 0), means[k]))
     L += ['', '## Sheets', '']
     for u, R in results:
         L.append('- **%s** (`%s`): ' % (u['name'], u['id']) + ', '.join('[%s%s](%s/%s)' % ('y %.2f' % P['y'], '' if P['real'] else ' (unrecorded)', u['id'], nm) for (uu, P, nm, F) in sheets if uu is u))
-    for kind in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished']:
+    for kind in ['unclaimed', 'height', 'door', 'piece', 'overlap', 'unfurnished', 'sparse']:
         F = [f for f in allf if f['kind'] == kind]
         if not F:
             continue

@@ -296,6 +296,41 @@ function lsDoorReveal(ax,az,bx,bz,nx,nz,dh,fam,wallCol){
 }
 
 // A battered Tibetan block with real cut-through windows and walkable exterior doorways
+/* a level rectangle at y facing up (ny 1) or down (-1), less the rectangles `holes` [{x0, x1, z0, z1}] */
+function lsHoledPlane(k,x0,x1,z0,z1,y,ny,holes,C){
+ const xs=[x0,x1],zs=[z0,z1];holes.forEach(h=>{[h.x0,h.x1].forEach(v=>{if(v>x0+.01&&v<x1-.01)xs.push(v);});[h.z0,h.z1].forEach(v=>{if(v>z0+.01&&v<z1-.01)zs.push(v);});});
+ xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b);
+ for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const a=xs[i-1],b=xs[i],c=zs[j-1],d=zs[j],mx=(a+b)/2,mz=(c+d)/2;if(b-a<.005||d-c<.005)continue;
+  if(holes.some(h=>mx>h.x0&&mx<h.x1&&mz>h.z0&&mz<h.z1))continue;
+  ARCH.face(k,[a,y,c],[b,y,c],[b,y,d],[a,y,d],[0,ny,0],C);}}
+/* the opening a stair room's flight needs over its head: the part of its run where a walker's head is above the
+   room's ceiling (87 cuts the same box in the rooms' own ceilings and floors: its CEIL_HOLES) */
+function lsFlightHole(r){const F=r.flight,dx=F.b[0]-F.a[0],dz=F.b[1]-F.a[1],hw=F.w/2+.08,t0=Math.max(0,Math.min(.55,(r.h-3.05)/Math.max(1,F.rise)));
+ const sx0=F.a[0]+dx*t0,sz0=F.a[1]+dz*t0,sx1=F.b[0],sz1=F.b[1];
+ return Math.abs(dz)>Math.abs(dx)?{x0:Math.min(sx0,sx1)-hw,x1:Math.max(sx0,sx1)+hw,z0:Math.min(sz0,sz1)-.15,z1:Math.max(sz0,sz1)+.25}
+  :{x0:Math.min(sx0,sx1)-.15,x1:Math.max(sx0,sx1)+.25,z0:Math.min(sz0,sz1)-hw,z1:Math.max(sz0,sz1)+hw};}
+/* the hood over a stair's opening in a roof (yR: the roof's top): whitewashed walls 0.3 m thick round the opening,
+   the maroon band, a flat roof; its doorway (1.2 x 2.1) in the side `exit` ('n' 's' 'e' 'w') at `at` (x or z along
+   that side), a curtain over it. Drawn inside and out (a walker comes up inside it) */
+function lsStairHood(h,yR,exit,at,o){o=o||{};const t=.3,H=o.h||2.6,x0=h.x0-t,x1=h.x1+t,z0=h.z0-t,z1=h.z1+t,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,dw=.6;
+ const u=exit==='n'?x1-at:exit==='s'?at-x0:exit==='w'?at-z0:z1-at,fh={};fh[exit]=[{u0:u-dw,u1:u+dw,v0:yR-.05,v1:yR+2.1}];
+ ARCH.box('wall',cx,yR-.05,cz,w,H+.05,d,{col:LSP.white,topCol:LSP.granite,bottom:false,faceHoles:fh});
+ ARCH.box('twig',cx,yR+H-.55,cz,w+.12,.45,d+.12,{col:LSP.maroon,top:false,bottom:false});
+ /* inside: the four walls and the ceiling, seen from the stair */
+ const C=0xeae4d8,y0=yR-.05,y1=yR+H-.02,door=(a,b,fx,fz,N,side)=>{if(side!==exit){ARCH.face('wall',a(y0),b(y0),b(y1),a(y1),N,C);return;}
+   const L=Math.hypot(b(0)[0]-a(0)[0],b(0)[2]-a(0)[2]),ua=exit==='n'||exit==='s'?at-h.x0:at-h.z0,P=(q,y)=>{const A=a(y),B=b(y);return [A[0]+(B[0]-A[0])*q/L,y,A[2]+(B[2]-A[2])*q/L];};
+   if(ua-dw>.02)ARCH.face('wall',P(0,y0),P(ua-dw,y0),P(ua-dw,y1),P(0,y1),N,C);if(ua+dw<L-.02)ARCH.face('wall',P(ua+dw,y0),P(L,y0),P(L,y1),P(ua+dw,y1),N,C);
+   ARCH.face('wall',P(ua-dw,yR+2.1),P(ua+dw,yR+2.1),P(ua+dw,y1),P(ua-dw,y1),N,C);
+   /* the doorway's reveal through the wall */
+   const nx=-N[0],nz=-N[2],Q=(q,y,e)=>{const p=P(q,y);return [p[0]+nx*e,y,p[2]+nz*e];},tx=(b(0)[0]-a(0)[0])/L,tz=(b(0)[2]-a(0)[2])/L;
+   ARCH.face('wall',Q(ua-dw,yR,0),Q(ua-dw,yR,t),Q(ua-dw,yR+2.1,t),Q(ua-dw,yR+2.1,0),[tx,0,tz],C);ARCH.face('wall',Q(ua+dw,yR,0),Q(ua+dw,yR,t),Q(ua+dw,yR+2.1,t),Q(ua+dw,yR+2.1,0),[-tx,0,-tz],C);
+   ARCH.face('wall',Q(ua-dw,yR+2.1,0),Q(ua+dw,yR+2.1,0),Q(ua+dw,yR+2.1,t),Q(ua-dw,yR+2.1,t),[0,-1,0],C);
+   ARCH.face('paving',Q(ua-dw,yR+.01,0),Q(ua+dw,yR+.01,0),Q(ua+dw,yR+.01,t),Q(ua-dw,yR+.01,t),[0,1,0],LSP.granite);};
+ door(y=>[h.x0,y,h.z0],y=>[h.x1,y,h.z0],0,0,[0,0,1],'n');door(y=>[h.x0,y,h.z1],y=>[h.x1,y,h.z1],0,0,[0,0,-1],'s');
+ door(y=>[h.x0,y,h.z0],y=>[h.x0,y,h.z1],0,0,[1,0,0],'w');door(y=>[h.x1,y,h.z0],y=>[h.x1,y,h.z1],0,0,[-1,0,0],'e');
+ ARCH.face('wood',[h.x0,y1,h.z0],[h.x1,y1,h.z0],[h.x1,y1,h.z1],[h.x0,y1,h.z1],[0,-1,0],LSP.woodDark);
+ const dx=exit==='w'?x0-.04:exit==='e'?x1+.04:at,dz=exit==='n'?z0-.04:exit==='s'?z1+.04:at;
+ lsDoor(dx,yR,dz,exit==='w'?-1:exit==='e'?1:0,exit==='n'?-1:exit==='s'?1:0,1.2,2.1,{curtain:LSP.saffron});}
 function lsBlock(x,z,w,d,yG,y0,floors,storey,o){
  o=o||{};const H=floors*storey,bt=o.batter==null?H*.06:o.batter;
  const fam=o.col===LSP.red?'redwash':'wall',body=fam==='redwash'?0xf4ece6:(o.col||LSP.white);
@@ -309,7 +344,10 @@ function lsBlock(x,z,w,d,yG,y0,floors,storey,o){
  const faceHoles={n:[],s:[],e:[],w:[]},plinthHoles={n:[],s:[],e:[],w:[]},plannedWins={},doorLists={};
  const winSides=o.windows===false?'':(o.winSides||'nesw');
  const woBase=Object.assign({batter:bt,valance:o.rich,lit:o.lit,round:o.round,roundFrom:o.roundFrom,from:o.winFrom||0,wallFam:fam,wallCol:body},o.win||{});
- for(const sd of ['n','s','e','w']){
+ /* SIDES (2026-12-07, the as-built run): a face the block does not draw (o.sides: it stands inside the next block) plans
+    no doors, windows or reveals either */
+ const SD=['n','s','e','w'].filter(sd=>(o.sides||'nesw').indexOf(sd)>=0);
+ for(const sd of SD){
   const [ax,az,bx,bz,nx,nz]=faceSpec[sd];
   const drs=(o.noAutoDoors?[]:lsFindOutDoorsOnFace(ax,az,bx,bz,nx,nz,y0,H)).concat((o.extraDoors&&o.extraDoors[sd])||[]);
   doorLists[sd]=drs;
@@ -324,14 +362,39 @@ function lsBlock(x,z,w,d,yG,y0,floors,storey,o){
    for(const it of pw)faceHoles[sd].push({u0:it.u0,u1:it.u1,v0:it.v0,v1:it.v1});
   }
  }
- ARCH.box('ashlar',x,yG-1,z,w+.6,plinth+1,d+.6,{col:LSP.granite,batter:.15,top:false,faceHoles:plinthHoles,sides:o.sides||'nesw'});
+ /* the plinth has no bottom cap (2026-12-07: under a block that stands on another, the front range's upper storeys, it was
+    a granite ceiling 0.65 m under the rooms' own, across the whole storey below) */
+ ARCH.box('ashlar',x,yG-1,z,w+.6,plinth+1,d+.6,{col:LSP.granite,batter:.15,top:false,bottom:false,faceHoles:plinthHoles,sides:o.sides||'nesw'});
  ARCH.box(fam,x,y0,z,w,H,d,{col:body,batter:bt,top:false,faceHoles,sides:o.sides||'nesw'});
- for(const sd of ['n','s','e','w']){
+ for(const sd of SD){
   const [ax,az,bx,bz,nx,nz]=faceSpec[sd];
   for(const dh of doorLists[sd])lsDoorReveal(ax,az,bx,bz,nx,nz,dh,fam,body);
   if(plannedWins[sd]&&plannedWins[sd].length)lsWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,woBase,plannedWins[sd]);
  }
  const tw=w-2*bt,td=d-2*bt,yT=y0+H;
+ /* ROOFS UNDER ANOTHER BLOCK (2026-12-07, the as-built run: a lime slab 0.8 m over the floor of the front range's third
+    storey, the Lower Gate's parapet and band inside the Court Gallery): `cap:false` draws no roof (the block above closes
+    it); `flush:true` a thin roof inside the floor's own thickness (yT - 0.35 .. yT - 0.04), for a block that carries
+    another and stands proud of it */
+ if(o.cap===false)return yT;
+ if(o.flush){ARCH.box(fam,x,yT-.35,z,tw+.2,.31,td+.2,{col:body,topCol:LSP.roof,bottom:true,botCol:LSP.woodDark});return yT;}
+ /* A STAIR THROUGH THE ROOF (2026-12-07): `roofHoles` [{x0, x1, z0, z1}] are cut through the whole roof build-up (the
+    soffit at yT, the slab's top 0.84 m over the band), each lined with a shaft; the caller draws the hood over it
+    (lsStairHood). With holes the build-up is its sides, one soffit and one top (the hidden inner faces are not drawn) */
+ if(o.band!==false&&o.roofHoles&&o.roofHoles.length){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.maroon:LSP.red2,yR=yT+bh+.84,HS=o.roofHoles;
+  ARCH.box(o.rich?'twig':'wall',x,yT,z,tw+.3,bh,td+.3,{col:bc,top:false,bottom:false});
+  ARCH.box(fam,x,yT+bh,z,tw+.4,.7,td+.4,{col:body,top:false,bottom:false});
+  ARCH.box('dark',x,yT+bh+.7,z,tw+.5,.14,td+.5,{col:LSP.dark,top:false,bottom:false});
+  lsHoledPlane(o.rich?'wood':'wall',x-(tw+.3)/2,x+(tw+.3)/2,z-(td+.3)/2,z+(td+.3)/2,yT,-1,HS,LSP.woodDark);
+  lsHoledPlane('dark',x-(tw+.5)/2,x+(tw+.5)/2,z-(td+.5)/2,z+(td+.5)/2,yR,1,HS,LSP.dark);
+  for(const h of HS){const C=LSP.white;
+   ARCH.face('wall',[h.x0,yT,h.z0],[h.x1,yT,h.z0],[h.x1,yR,h.z0],[h.x0,yR,h.z0],[0,0,1],C);ARCH.face('wall',[h.x0,yT,h.z1],[h.x1,yT,h.z1],[h.x1,yR,h.z1],[h.x0,yR,h.z1],[0,0,-1],C);
+   ARCH.face('wall',[h.x0,yT,h.z0],[h.x0,yT,h.z1],[h.x0,yR,h.z1],[h.x0,yR,h.z0],[1,0,0],C);ARCH.face('wall',[h.x1,yT,h.z0],[h.x1,yT,h.z1],[h.x1,yR,h.z1],[h.x1,yR,h.z0],[-1,0,0],C);}
+  if(o.roundels){const n=Math.floor(tw/3.2);for(let i=0;i<n;i++){const u=-tw/2+(i+.5)*tw/n;
+    for(const s of [-1,1]){ARCH.cyl('gilt',x+u,yT+bh*.5,z+s*(td/2+.2),.36,.36,.08,{seg:10,col:LSP.gold,bottom:true});}}
+   const m=Math.floor(td/3.2);for(let i=0;i<m;i++){const u=-td/2+(i+.5)*td/m;for(const s of [-1,1])ARCH.cyl('gilt',x+s*(tw/2+.2),yT+bh*.5,z+u,.36,.36,.08,{seg:10,col:LSP.gold,bottom:true});}}
+  if(o.blueCourse)ARCH.bandBox('mosaic',x,yT-.62,z,tw+.36,.62,td+.36,{});
+  return yR;}
  if(o.band!==false){const bh=o.bandH||(o.rich?1.4:.9),bc=o.rich?LSP.maroon:LSP.red2;
   ARCH.box(o.rich?'twig':'wall',x,yT,z,tw+.3,bh,td+.3,{col:bc,top:false,bottom:!o.rich,botCol:LSP.woodDark});
   if(o.rich)ARCH.box('wood',x,yT,z,tw+.3,.04,td+.3,{col:LSP.woodDark,sides:'',top:false,bottom:true});

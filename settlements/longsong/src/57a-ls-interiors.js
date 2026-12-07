@@ -173,6 +173,10 @@ const LAYOUTS={
   return out.filter(p=>!r.doors.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<3));},
  // the Map Room: the great map table of Krator in the middle
  map(r){return [P('xanadu_court_map_table',0,(r.x0+r.x1)/2,(r.z0+r.z1)/2,0)];},
+ // the Room of Slow Water: the basin (87 draws it) and a ring of cushions round it, each facing the held water; no more
+ slowwater(r){const xm=(r.x0+r.x1)/2,zm=(r.z0+r.z1)/2,rad=Math.min(3.5,Math.min(r.x1-r.x0,r.z1-r.z0)-2.8)/2+1.5,out=[];
+  for(let k=0;k<8;k++){const a=(k+.5)*PI/4,x=xm+Math.cos(a)*rad,z=zm+Math.sin(a)*rad;out.push(P('xanadu_common_meditation_cushion',2,x,z,Math.atan2(xm-x,zm-z)+PI));}
+  return out.filter(p=>!r.doors.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.6));},
  // the Hall of Stillness: an empty floor, one cushion
  stillness(r){return [P('xanadu_common_meditation_cushion',2,(r.x0+r.x1)/2,(r.z0+r.z1)/2+2,PI)];},
  // the Council: the round table, eleven chairs and the twelfth place left empty
@@ -223,17 +227,130 @@ function hash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)
 // a room's fingerprint: what decides its plan
 LSIX.fingerprint=r=>hash(JSON.stringify([r.poly,r.y,r.h,r.doors.map(d=>[d.x,d.z,d.w,d.to]),r.ix,r.tier,r.culture,r.layout||'',(r.fixtures||[]).map(f=>[f.x,f.z,f.w,f.d,f.ry])]));
 const AD=LSIX.adapter;
-function layoutOf(r){const f=r.layout&&LAYOUTS[r.layout];if(!f)return [];
- return f(r).filter(p=>{if(!KF.has(p.key)){LSIX.fails.push(r.id+': no piece '+p.key);return false;}return true;});}
+function layoutOf(r){if(r._lay)return r._lay;const f=r.feature==='slowwater'?LAYOUTS.slowwater:r.layout&&LAYOUTS[r.layout];if(!f)return r._lay=[];
+ return r._lay=f(r).filter(p=>{if(!KF.has(p.key)){LSIX.fails.push(r.id+': no piece '+p.key);return false;}return true;});}
+// ---------------------------------------------------------------- the bays (FURNISH-PLAN.md, 2026-12-07): a big room is a grid of columns, a station in each bay
+// The owner, on the as-built sheets: "a lot of these rooms just seem empty and bare". The placer furnishes walls and its
+// caps did not grow with the room, so a 30 m hall held 28 pieces round an empty floor. Now a box room whose short span
+// is over 9 m gets a column grid (pitch 3.2 m in the palaces, 4 m in the ward's houses, the lines 2.4 m in from the
+// walls: the wall band stays the placer's), and each bay between four columns holds its room kind's STATION: the few
+// pieces one person or one task uses. Columns give way to what the Order set by hand (the map table, the council's
+// round table) and to a stair's opening; stations keep out of a door's lane. All of it is layout: fixtures to the placer.
+const WARD=r=>/^ward\./.test(r.id);
+const NOBAY_K=new Set(['corridor','ls-cell','ls-court','ls-loggia','ls-roofwalk','ls-assembly','ls-pillars','ls-stillness','ls-kora','ls-drill','ls-bath','ls-lamps','ls-chronicle','ls-refectory','ls-stacks','ls-lecture','ls-hours','ls-observatory','ls-watch','stable','smithy']);
+const NOBAY_L=new Set(['laundry','drying','paperloft','paperstore','debate','roofwalk','stillness','chronicle','refectory','stacks','lecture','lamps','assembly','pillars']);
+// the openings in a room's floor: the flights that come up into it (87 cuts the same boxes: its FLOOR_HOLES), and the
+// Deep Stair's slot. Nothing is set over one (2026-12-07, the as-built run: a bench, planters and a lathe stood over them)
+let FHOLES=null;
+function floorHoles(r){if(!FHOLES){FHOLES={};const ds0=LS.VAULT&&LS.VAULT[0];if(ds0)FHOLES['rp.k0.deep-stair']=[{x0:ds0.x0+.12,x1:ds0.x1-.12,z0:ds0.z0+.12,z1:ds0.z0+12.8}];
+  RM.list.forEach(q=>{if(q.flight&&q.flight.to&&typeof lsFlightHole==='function')(FHOLES[q.flight.to]=FHOLES[q.flight.to]||[]).push(lsFlightHole(q));});}
+ return FHOLES[r.id]||[];}
+LSIX.floorHoles=floorHoles;
+function flightBox(r){const F=r.flight,fx=(F.a[0]+F.b[0])*.5,fz=(F.a[1]+F.b[1])*.5,fL=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),alongZ=Math.abs(F.b[1]-F.a[1])>Math.abs(F.b[0]-F.a[0]),w=alongZ?F.w+.6:fL+.8,d=alongZ?fL+.8:F.w+.6;
+ return{x0:fx-w/2,x1:fx+w/2,z0:fz-d/2,z1:fz+d/2};}
+const voids=r=>floorHoles(r).concat(r.flight?[flightBox(r)]:[]);
+const inBox=(B,x,z,m)=>B.some(h=>x>h.x0-m&&x<h.x1+m&&z>h.z0-m&&z<h.z1+m);
+// a piece's plan box (its footprint turned by the quarter)
+function pbox(p){const d=AD.dims(p.key,p.v),q=Math.abs(Math.sin(p.ry))>.7,hw=(q?d.d:d.w)/2,hd=(q?d.w:d.d)/2;return{x0:p.x-hw,x1:p.x+hw,z0:p.z-hd,z1:p.z+hd};}
+const hit=(a,b,m)=>a.x0<b.x1+m&&a.x1>b.x0-m&&a.z0<b.z1+m&&a.z1>b.z0-m;
+// station pieces are written in the bay's own frame: [key, variant, x, z, ry]; +z is the sitter's side (a desk's front)
+const has=k=>KF.has(k),first=(...ks)=>ks.find(has)||ks[0];
+const b2b=(key,v)=>{const d=AD.dims(key,v).d/2+.02;return [[key,v,0,-d,PI],[key,v,0,d,0]];};          // two, back to back
+const heap=(key,v,nx,nz)=>{const d=AD.dims(key,v),sx=d.w+.08,sz=d.d+.08,o=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)o.push([key,(v+i+j)%2,(i-(nx-1)/2)*sx,(j-(nz-1)/2)*sz,0]);return o;};
+const seated=(tab,seat,top)=>{const d=AD.dims(tab,0),o=[[tab,0,0,0,0,top]],zs=d.d/2+.42;
+ (d.w>=1.5?[-d.w/4,d.w/4]:[0]).forEach(x=>o.push([seat,0,x,zs,PI],[seat,0,x,-zs,0]));return o;};
+const TOPS=['xanadu_common_books','xanadu_common_scroll','xanadu_common_bowl','xanadu_common_jug','xanadu_common_candle'];
+const STATION={
+ // the clerks and the Chroniclers: a desk and its chair, the book on a lectern beside it; every fourth bay the cards
+ clerks(k,r){return k%4===3?b2b('xanadu_court_card_cabinet',r.tier>=3?1:0):[[k%2?first('xanadu_works_scribe_desk','xanadu_common_desk'):'xanadu_common_desk',0,-.35,-.35,0],['xanadu_common_chair',0,-.35,.7,PI],[first('xanadu_book_lectern','yuni_order_lectern'),0,1,-.3,0]];},
+ // the reading rooms: the Order's reading table and its readers' seats; every third bay a low table to read cross-legged at
+ study(k){return k%3===2?seated('xanadu_common_low_table','xanadu_common_stool',1):seated('yuni_order_reading_table',first('xanadu_common_reader_seat','xanadu_common_chair'),1);},
+ library(k){return k%2?b2b('xanadu_common_bookcase',k%4>>1):seated('yuni_order_reading_table',first('xanadu_common_reader_seat','xanadu_common_chair'),1);},
+ // the restorers, the binders, the ward's workshops: a bench and its stool, a press or a sorting table, the cases between
+ bench(k,r){const m=k%3;return m===0?[[first('xanadu_common_workbench','xanadu_common_table'),0,0,-.35,0],['xanadu_common_stool',0,0,.75,PI]]
+  :m===1?(r.ix==='ls-bindery'?[['xanadu_common_press',k%2,0,0,0]]:seated(first('xanadu_common_table','xanadu_common_low_table'),'xanadu_common_stool',1))
+  :b2b(r.ix==='ls-workshop'?first('xanadu_trade_bin','xanadu_common_rack'):'xanadu_common_relic_case',1);},
+ // the stores: sacks, jars, crates and barrels stacked in each bay, shelving back to back in every fifth
+ store(k){const m=k%5;return m===0?heap('generic_sack',0,2,2):m===1?heap('generic_storage_jar',0,2,2):m===2?heap('generic_crate',0,2,2):m===3?heap(first('xanadu_trade_barrel','generic_barrel'),0,2,2):b2b(first('generic_pantry_shelf','xanadu_common_wall_shelves'),0);},
+ cold(k){const m=k%4;return m===0?heap('xanadu_common_relic_crate',0,2,2):m===1?heap('xanadu_common_lead_case',0,2,1):m===2?heap('xanadu_common_chest',0,2,1):heap('generic_crate',0,2,2);},
+ // the guards and the keepers: racks back to back, armour on its stands, a table to sit at
+ guard(k){const m=k%3;return m===0?b2b(first('xanadu_trade_weapon_rack','xanadu_common_rack'),0):m===1?[[first('xanadu_trade_armour_stand','xanadu_common_rack'),0,-.6,0,0],[first('xanadu_trade_armour_stand','xanadu_common_rack'),1,.6,0,0]]:seated('xanadu_common_low_table','xanadu_common_stool',1);},
+ mess(k){return seated(k%2?first('xanadu_common_table','xanadu_common_low_table'):'xanadu_common_low_table','xanadu_common_stool',1);},
+ // the guests, the dormitories, the sick: a bed, a chest beside its head, a screen behind every other
+ sleep(k,r){const bed=r.ix==='ls-infirmary'?first('xanadu_works_sickbed','xanadu_common_bed'):r.ix==='dormitory'?first('xanadu_trade_bunk','xanadu_common_bed'):'xanadu_common_bed',d=AD.dims(bed,0),o=[[bed,0,-.3,0,0],['xanadu_common_chest',0,-.3+d.w/2+.5,-d.d/2+.4,0]];
+  if(k%2)o.push([first('xanadu_common_turning_screen','xanadu_common_screen'),0,-.3,-d.d/2-.22,0]);return o;},
+ master(k){const m=k%3;return m===0?seated('xanadu_common_low_table','xanadu_common_stool',1):m===1?[[first('xanadu_court_divan','xanadu_common_bench'),0,0,-.55,0],['xanadu_common_low_table',0,0,.6,0,1]]:seated(first('xanadu_trade_tea_tasting_table','xanadu_common_low_table'),'xanadu_common_stool',1);},
+ // the Abbot's and the Council's rooms, the antechambers: a divan and its table, cabinets, an instrument on its stand
+ receive(k,r){const m=k%3,rich=r.tier>=3;return m===0?[[first(rich?'xanadu_court_divan':'xanadu_common_bench','xanadu_common_bench'),0,0,-.55,0],[first(rich?'xanadu_court_low_table':'xanadu_common_low_table','xanadu_common_low_table'),0,0,.6,0,1]]
+  :m===1?b2b(first(rich?'xanadu_court_cabinet':'xanadu_common_chest','xanadu_common_chest'),0):[[first('yuni_order_globe_stand','xanadu_common_planter'),0,0,-.3,0],['xanadu_common_bench',0,0,.9,PI]];},
+ gallery(k){return [[first('xanadu_expat_sample_vitrine_cabinet','xanadu_common_relic_case'),0,0,-.5,0],['xanadu_common_bench',0,0,.95,PI]];},
+ kitchen(k){const m=k%3;return m===0?[[first('xanadu_works_butcher_block','xanadu_common_table'),0,0,0,0]]:m===1?heap('generic_storage_jar',0,2,1):seated(first('xanadu_common_table','xanadu_common_low_table'),'xanadu_common_stool',1);},
+ // the shrines: rows of cushions facing the altar, bay after bay
+ shrine(k,r,i,j){return [['xanadu_common_meditation_cushion',j%2,0,0,0]];},
+ // the stairs' landings: a row of prayer wheels, a bench and a planter, the butter lamps
+ stair(k){const m=k%3;return m===0?[['xanadu_common_prayer_wheels',0,0,0,0]]:m===1?[['xanadu_common_bench',0,-.3,0,0],['xanadu_common_planter',k%2,1,0,0]]:b2b('xanadu_common_butter_lamp_rack',k%2);},
+ shop(k){return b2b(first('xanadu_trade_display','generic_trade_display'),0);}};
+// a room kind's station, and how thick it is set: 1 every bay (the work rooms and the stores), 2 every other bay
+// (the living and receiving rooms, the stairs), 3 every other row (the shrines)
+const STATION_OF={'ls-clerks':['clerks',1],'ls-catalogue':['clerks',1],'ls-archivist':['clerks',2],'ls-scriptorium':['clerks',1],'ls-study':['study',1],'ls-testimony':['study',2],'ls-library':['library',1],
+ 'ls-restoration':['bench',2],'ls-bindery':['bench',1],'ls-workshop':['bench',1],'ls-store':['store',1],'ls-cistern':['store',1],'ls-cold':['cold',1],'ls-guard':['guard',2],'ls-gate':['guard',2],
+ 'ls-servants':['mess',2],'tavern':['mess',2],'hall':['mess',2],'cottage':['mess',2],'ls-guests':['sleep',2],'dormitory':['sleep',1],'ls-infirmary':['sleep',2],'ls-master':['master',2],
+ 'ls-council':['receive',2],'ls-abbot-study':['receive',2],'ls-maproom':['receive',2],'ls-antechamber':['receive',2],'ls-welcome':['receive',2],'ls-vestibule':['receive',2],'ls-abbot-bed':['receive',2],'ls-arrival':['receive',2],
+ 'ls-gallery':['gallery',2],'ls-kitchen':['kitchen',1],'ls-tea':['kitchen',1],'ls-laundry':['store',2],'ls-founders':['shrine',3],'ls-chapel':['shrine',3],'shrine':['shrine',3],'ls-stair':['stair',2],'shop':['shop',2]};
+function bays(r){if(r._bays!==undefined)return r._bays;r._bays=null;
+ if(r.furnish!==true||r.circle||!r.poly||r.poly.length!==4||r.feature||r.outdoor||NOBAY_K.has(r.ix)||NOBAY_L.has(r.layout||''))return null;
+ const W=r.x1-r.x0,D=r.z1-r.z0;if(Math.min(W,D)<=9)return null;
+ const pitch=WARD(r)?4:3.2,SB=2.4,line=(a0,L)=>{const n=Math.max(1,Math.round((L-2*SB)/pitch)),o=[];for(let i=0;i<=n;i++)o.push(R2(a0+SB+i*(L-2*SB)/n));return o;};
+ const xs=line(r.x0,W),zs=line(r.z0,D),hand=layoutOf(r),hb=hand.map(pbox),V=voids(r),cols=[],st=[];
+ xs.forEach(x=>zs.forEach(z=>{if(inBox(V,x,z,.7)||inBox(hb,x,z,.6))return;cols.push([x,z]);}));
+ const S=STATION_OF[r.ix],gen=S&&STATION[S[0]],doors=r.doors.filter(d=>!d.inner);
+ if(gen&&doors.length){
+  // the bay's frame: the sitter looks at the wall opposite the room's first door (the room's head)
+  const d0=doors[0],e=[Math.abs(d0.z-r.z1),Math.abs(d0.z-r.z0),Math.abs(d0.x-r.x0),Math.abs(d0.x-r.x1)],m=e.indexOf(Math.min(...e)),R=[0,PI,-PI/2,PI/2][m],c=Math.cos(R),sn=Math.sin(R);
+  // a door's lane: the bays before it, to the room's middle (the shrines: to the far wall, the way to the altar)
+  const lane=(x,z,bw,bd)=>doors.some(d=>{const ns=Math.min(Math.abs(d.z-r.z0),Math.abs(d.z-r.z1))<Math.min(Math.abs(d.x-r.x0),Math.abs(d.x-r.x1)),deep=S[1]===3?1e9:(ns?D:W)/2+.1;
+   return ns?Math.abs(x-d.x)<bw/2&&Math.abs(z-d.z)<deep:Math.abs(z-d.z)<bd/2&&Math.abs(x-d.x)<deep;});
+  const cb=cols.map(q=>({x0:q[0]-.45,x1:q[0]+.45,z0:q[1]-.45,z1:q[1]+.45}));
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2,bw=xs[i+1]-xs[i],bd=zs[j+1]-zs[j];
+   if(S[1]===2&&(i+j)%2||S[1]===3&&(m<2?j:i)%2)continue;
+   if(lane(x,z,bw,bd)||inBox(V,x,z,pitch*.5)||inBox(hb,x,z,pitch*.55))continue;
+   const base=st.length;let k0=-1;
+   gen(i*7+j*3,r,i,j).forEach(q=>{if(!has(q[0]))return;const p=P(q[0],q[1],R3(x+q[2]*c+q[3]*sn),R3(z-q[2]*sn+q[3]*c),R+q[4]),b=pbox(p);
+    if(b.x0<r.x0+.15||b.x1>r.x1-.15||b.z0<r.z0+.15||b.z1>r.z1-.15||cb.some(q2=>hit(b,q2,0))||st.slice(base).some(o=>hit(b,pbox(o),-.04)))return;
+    st.push(p);if(q[5]&&k0<0)k0=st.length-1;});
+   // something on the table: a book, a scroll, a bowl, a jug, a candle on every fifth
+   if(k0>=0){const t=TOPS[(i*5+j*3)%TOPS.length];if(has(t))st.push(Object.assign(P(t,0,st[k0].x,st[k0].z,R+(i+j)*.7),{on:k0}));}}}
+ return r._bays={cols,st};}
+// the room's columns (87 draws them as the room's own; the placer takes them as fixtures)
+LSIX.columns=function(r){if(r.layout==='pillars'){if(!r.columns)LAYOUTS.pillars(r);return r.columns;}
+ if(!r.columns){const B=bays(r);if(B&&B.cols.length)r.columns=B.cols;}return r.columns||null;};
+// the placer's caps grow with the room: a kind's optional maxima were tuned for a room of `ref` m2
+const CAP_REF={'ls-cell':32,'ls-store':90,'ls-cold':90,'ls-stair':100,'corridor':120};
+function scaled(r){const pr=IX.PROGRAMS[r.ix],s=Math.min(2,r.area/(CAP_REF[r.ix]||160));if(!pr||!(s>1.15))return null;
+ return Object.assign({},pr,{optional:pr.optional.map(o=>o&&o.max!=null&&o!==SURF?Object.assign({},o,{max:Math.round(o.max*s)}):o)});}
+// runners down the kept walks of the halls, the shrines and the Abbot's rooms: a rug every length of it along each
+// straight walk from a door to the room's hub, clear of the rugs already there
+const RUNNER=new Set(['receive','shrine','gallery','master','stair']);
+function runners(r,walk,pieces){const S=STATION_OF[r.ix];if(!walk||!walk.d||!S||!RUNNER.has(S[0])||r.area<150)return [];
+ const key=first(r.tier>=3?'xanadu_court_carpet':'xanadu_common_rug','xanadu_common_rug');if(!has(key))return [];
+ const d=AD.dims(key,0),L=Math.max(d.w,d.d),turn=d.w>=d.d?PI/2:0,out=[],V=voids(r);
+ const rugs=pieces.filter(p=>/rug|carpet|mat\b/.test(p.key)).map(p=>[p.x,p.z]);
+ walk.d.forEach(path=>{if(!path)return;for(let i=0;i+1<path.length;i++){const a=path[i],b=path[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+   if(len<L+.6||Math.abs(dx)>.2&&Math.abs(dz)>.2)continue;const n=Math.floor((len-.4)/(L+.25)),az=Math.abs(dz)>Math.abs(dx);
+   for(let q=0;q<n;q++){const t=(q+.5)/n,x=R3(a[0]+dx*t),z=R3(a[1]+dz*t);
+    if(rugs.some(g=>Math.hypot(g[0]-x,g[1]-z)<L*.9)||inBox(V,x,z,L/2)||x-L/2<r.x0+.2||x+L/2>r.x1-.2||z-L/2<r.z0+.2||z+L/2>r.z1-.2)continue;
+    rugs.push([x,z]);out.push(P(key,0,x,z,az?turn+PI/2:turn));}}});
+ return out;}
+
 // a FULL room (its layout fills it: the Chronicle Hall's desks, the refectory's tables, the stacks, Testimony's long
 // table) is not handed to the placer's optional fill, whose walk-grid search over a big room crowded with fixtures takes
 // minutes; its hangings and lamps come from this decor instead: hangings down the long walls every 6 m clear of the
 // layout and the doors, lanterns hung in a grid every 8 m
 const FULL=new Set(['chronicle','refectory','stacks','testimony','scriptorium']);
-function decor(r,lay){if(r.circle)return [];const rich=r.tier>=3,out=[],long=(r.x1-r.x0)>=(r.z1-r.z0)?['n','s']:['w','e'];
- alongWalls(r,rich?'xanadu_court_tapestry':'xanadu_common_banner',0,6,long,2,.06).forEach(p=>{if(lay.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>2.2))out.push(p);});
+function decor(r,lay,walls){if(r.circle)return [];const rich=r.tier>=3,out=[],long=(r.x1-r.x0)>=(r.z1-r.z0)?['n','s']:['w','e'],V=voids(r);
+ if(walls!==false)alongWalls(r,rich?'xanadu_court_tapestry':'xanadu_common_banner',0,6,long,2,.06).forEach(p=>{if(!inBox(V,p.x,p.z,.6)&&lay.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>2.2))out.push(p);});
  const nx=Math.max(1,Math.round((r.x1-r.x0)/8)),nz=Math.max(1,Math.round((r.z1-r.z0)/8));
- for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push(P(rich?'xanadu_court_hanging':'xanadu_common_hanging',0,r.x0+(i+.5)*(r.x1-r.x0)/nx,r.z0+(j+.5)*(r.z1-r.z0)/nz,0));
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=r.x0+(i+.5)*(r.x1-r.x0)/nx,z=r.z0+(j+.5)*(r.z1-r.z0)/nz;if(!inBox(V,x,z,.3))out.push(P(rich?'xanadu_court_hanging':'xanadu_common_hanging',0,x,z,0));}
  return out;}
 // the room's walks, on the placer's grid (the cells it kept every door connected on): a hub (the free cell nearest the
 // room's middle that the doors reach), from each door the path to the hub round the pieces (smoothed: the corners a
@@ -251,37 +368,45 @@ function walks(R,plan,r){const g=plan.grid;if(!g||!R.doors.length)return null;
    if(taken.some(t=>Math.abs(t[0]-c[0])<step&&Math.abs(t[1]-c[1])<step))continue;taken.push(c);sp.push(P(c));}}
  return{h:P(g.centre(hub)),d,s:sp};}
 function compute(r){const t0=performance.now(),seed=parseInt(hash(r.id),16)%100000,lay0=layoutOf(r),full=FULL.has(r.layout);
- const lay=full?lay0.concat(decor(r,lay0)):lay0;
- const pieces=lay.map((p,i)=>{const dm=AD.dims(p.key,p.v),y=AD.anchorY(p.key,p.v,{floorY:r.y,ceilingY:r.y+r.h,surfaceY:r.y});
-  return{id:r.id+'.L'+i,key:p.key,v:p.v,seed:seed+i,x:R3(p.x),y:R3(y),z:R3(p.z),ry:R3(p.ry),need:'layout',by:'layout',w:dm.w,d:dm.d,h:dm.h};});
+ LSIX.columns(r);
+ // the stations of the room's bays after what the Order set by hand; a thing on a table (`on`) sits on its top
+ const B=bays(r),n0=lay0.length,lay1=B?lay0.concat(B.st.map(p=>p.on==null?p:Object.assign({},p,{on:p.on+n0}))):lay0,S=STATION_OF[r.ix];
+ const dec=full||r.area>150&&!r.circle&&r.furnish===true&&!r.outdoor&&r.ix!=='ls-court'&&r.ix!=='ls-roofwalk'&&r.ix!=='ls-loggia'&&r.ix!=='ls-stillness';
+ const lay=dec?lay1.concat(decor(r,lay1,full||!!S&&(S[0]==='shrine'||S[0]==='receive'||S[0]==='gallery'))):lay1;
+ const pieces=lay.map((p,i)=>{const dm=AD.dims(p.key,p.v),top=p.on==null?r.y:r.y+AD.dims(lay[p.on].key,lay[p.on].v).h,y=AD.anchorY(p.key,p.v,{floorY:r.y,ceilingY:r.y+r.h,surfaceY:top});
+  return{id:r.id+'.L'+i,key:p.key,v:p.v,seed:seed+i,x:R3(p.x),y:R3(y),z:R3(p.z),ry:R3(p.ry),need:'layout',by:'layout',w:dm.w,d:dm.d,h:dm.h,on:p.on!=null};});
  let report=null,lights=[],walk=null;
  if(r.ix&&r.ix!=='none'&&IX.PROGRAMS[r.ix]){
-  const fixtures=pieces.filter(p=>p.y<r.y+2.4).map(p=>({id:p.id,kind:'piece',x:p.x,z:p.z,ry:p.ry,w:p.w,d:p.d,h:p.h,clearance:{front:p.key.indexOf('cushion')>=0?.35:.5}}));
+  const fixtures=pieces.filter(p=>p.y<r.y+2.4&&!p.on).map(p=>({id:p.id,kind:'piece',x:p.x,z:p.z,ry:p.ry,w:p.w,d:p.d,h:p.h,clearance:{front:p.key.indexOf('cushion')>=0?.35:.5}}));
   // the columns of a hall (the Hall of Pillars), any room stairwell flight, and the slow-water central basin stand before anything is placed
   (r.columns||[]).forEach((c,i)=>fixtures.push({id:r.id+'.col'+i,kind:'column',x:c[0],z:c[1],ry:0,w:.7,d:.7,h:r.h}));
   if(r.flight){const F=r.flight,fx=(F.a[0]+F.b[0])*.5,fz=(F.a[1]+F.b[1])*.5,fL=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),alongZ=Math.abs(F.b[1]-F.a[1])>Math.abs(F.b[0]-F.a[0]);
    fixtures.push({id:r.id+'.flight',kind:'stair',x:fx,z:fz,ry:0,w:alongZ?F.w+.6:fL+.8,d:alongZ?fL+.8:F.w+.6,h:r.h});}
   if(r.feature==='slowwater'){const xm=(r.x0+r.x1)*.5,zm=(r.z0+r.z1)*.5,bw=Math.min(3.5,(r.x1-r.x0)-2.8)+.8,bd=Math.min(3.5,(r.z1-r.z0)-2.8)+.9;
    fixtures.push({id:r.id+'.slowwater',kind:'fountain',x:xm,z:zm,ry:0,w:bw,d:bd,h:3.4});}
+  floorHoles(r).forEach((h,i)=>fixtures.push({id:r.id+'.hole'+i,kind:'stair',x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2,ry:0,w:Math.max(.3,h.x1-h.x0-.5),d:Math.max(.3,h.z1-h.z0-.5),h:1.1}));   /* (a quarter metre inside the opening's rim: a door beside it keeps its walkable cells) */
   (r.fixtures||[]).forEach(f=>fixtures.push(Object.assign({},f)));   // what the room's builder puts in it first (the depths': 40c)
   const doors=r.doors.filter(d=>!d.inner).map(d=>({id:d.id,   /* (an inner door is a flight's foot or head in mid-room, 40c: the walkers' way, not a wall's) */at:[d.x,d.z],w:Math.min(d.w,1.6),to:d.to,swing:'none',leaf:false}));
-  try{IX.clearRooms();
+  const prog0=IX.PROGRAMS[r.ix],prog1=scaled(r);
+  try{IX.clearRooms();if(prog1)IX.PROGRAMS[r.ix]=prog1;
    const R=ROOM({building:r.building,kind:r.ix,poly:r.poly,y:r.y,h:r.h,doors,windows:[],culture:r.culture,wealth:r.wealth,id:r.id,seed,level:r.storey||0,fixtures});
    const big=r.area>260,plan=furnishRoom(R,AD,{seed:7,cell:big?.25:.12,agent:.25,passes:big?1:3,backtrack:big?0:24,optional:!full});
    report={missing:plan.report.missing.map(m=>m.need+':'+m.reason),placed:plan.report.placed,fallbacks:plan.report.fallbacks.length};
    try{walk=walks(R,plan,r);}catch(e){LSIX.fails.push(r.id+': walks: '+(e.message||e));}
    plan.placements.forEach((q,i)=>{pieces.push({id:r.id+'.p'+i,key:q.key,v:q.variant,seed:q.seed,x:R3(q.x),y:R3(q.y),z:R3(q.z),ry:R3(q.ry),need:q.need||null,by:'placer'});});
-  }catch(e){LSIX.fails.push(r.id+': '+(e.message||e));}}
+   runners(r,walk,pieces).forEach((p,i)=>{pieces.push({id:r.id+'.R'+i,key:p.key,v:p.v,seed:seed+900+i,x:p.x,y:R3(AD.anchorY(p.key,p.v,{floorY:r.y,ceilingY:r.y+r.h,surfaceY:r.y})),z:p.z,ry:R3(p.ry),need:'layout',by:'layout'});});
+  }catch(e){LSIX.fails.push(r.id+': '+(e.message||e));}
+  finally{IX.PROGRAMS[r.ix]=prog0;}}
  // the lights every piece carries (lamps, the altar's butter lamps, the coppers' fires), in world space
  pieces.forEach(p=>{const L=AD.lights(p.key,p.v)||[],c=Math.cos(p.ry),s=Math.sin(p.ry);L.forEach(l=>lights.push([R2(p.x+l.lx*c+l.lz*s),R2(p.y+l.ly),R2(p.z-l.lx*s+l.lz*c),l.intensity,l.distance]));});
- pieces.forEach(p=>{delete p.w;delete p.d;delete p.h;});
+ pieces.forEach(p=>{delete p.w;delete p.d;delete p.h;delete p.on;});
  LSIX.ms+=performance.now()-t0;LSIX.computed++;
  return{fp:LSIX.fingerprint(r),pieces,lights,report,walk};}
 // the record of a room: the bake's when it holds the room unchanged, else computed now (and kept)
 // the rooms the placer furnishes: every furnished room, and the depths' that have a kind (66 draws those)
 const placed=r=>r.furnish===true||r.furnish==='vault'&&!!r.ix&&r.ix!=='none';LSIX.placed=placed;
 LSIX.record=function(id){if(LSIX.rec[id])return LSIX.rec[id];const r=RM.byId[id];if(!r||!placed(r))return null;
- if(r.layout==='pillars'&&!r.columns)LAYOUTS.pillars(r);
+ LSIX.columns(r);
  const B=LSIX.bake&&LSIX.bake.rooms[id];
  if(B&&B.fp===LSIX.fingerprint(r)){LSIX.fromBake++;return LSIX.rec[id]={fp:B.fp,pieces:B.p.map((a,i)=>({id:id+'.'+i,key:a[0],v:a[1],seed:a[2],x:a[3],y:a[4],z:a[5],ry:a[6],need:a[7]||null,by:a[8]?'layout':'placer'})),
   lights:B.l||[],report:B.r||null,walk:B.w||null,baked:true};}

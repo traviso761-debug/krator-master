@@ -187,9 +187,11 @@ b({id:'gilt-chronicle',name:'The gilded roof over the Chronicle Hall',kind:'roof
 b({id:'gilt-founders-w',name:"The gilded roof over the West Founders' hall",kind:'roofhall',x:-36,z:126,w:14,d:12,floors:1,storey:4.5,base:40+9*4.5,types:['funerary','religious'],sheet:'LR',gilt:true});
 b({id:'gilt-founders-e',name:"The gilded roof over the East Founders' hall",kind:'roofhall',x:36,z:126,w:14,d:12,floors:1,storey:4.5,base:40+9*4.5,types:['funerary','religious'],sheet:'LR',gilt:true});
 // (x -71: at -62 its drum stood 3 m into the Red Palace's west wall; on the wing's roof now, 2026-10-19)
-b({id:'hall-of-hours',name:'The Hall of Hours (the water, sand and Ancient clocks; its dial faces the valley)',kind:'drum',x:-71,z:118,r:8,floors:2,storey:4.5,base:40+6*4.5,types:['civic'],sheet:'LR',cone:7,lantern:false,clock:true});
+// (2026-12-07, the as-built run: the roof drums stand on the wings' roof as it is drawn, 2.24 m over the top storey's
+// ceiling line: the band, the parapet and the roof slab; at 40+6*4.5 their rooms' floors lay inside that roof)
+b({id:'hall-of-hours',name:'The Hall of Hours (the water, sand and Ancient clocks; its dial faces the valley)',kind:'drum',x:-71,z:118,r:8,floors:2,storey:4.5,base:40+6*4.5+2.24,types:['civic'],sheet:'LR',cone:7,lantern:false,clock:true});
 // (x 72: at 66 its drum stood in the Red Palace's east wall; on the wing's roof now, 2026-10-19)
-b({id:'observatory',name:'The Observatory',kind:'drum',x:72,z:120,r:6.5,floors:2,storey:4.5,base:40+6*4.5,types:['civic'],sheet:'LR',cone:0,dome:true});
+b({id:'observatory',name:'The Observatory',kind:'drum',x:72,z:120,r:6.5,floors:2,storey:4.5,base:40+6*4.5+2.24,types:['civic'],sheet:'LR',cone:0,dome:true});
 b({id:'eastern-watch',name:"The Eastern Watch (the Order's bell; instruments that read the Lizardmen's strangeness)",kind:'louvre',r:5.4,x:96,z:118,w:11,d:11,floors:11,storey:4.5,base:'rock',types:['civic','religious'],sheet:'LR'});
 b({id:'meditation',name:"The masters' meditation cells (the rear terrace)",kind:'house',x:-70,z:168,w:44,d:12,floors:1,storey:3.6,base:'rock',types:['religious','dwelling-single'],sheet:'LR'});
 b({id:'rear-shrine',name:'The rear shrine and the spring house',kind:'house',x:52,z:170,w:24,d:14,floors:1,storey:4.5,base:'rock',types:['religious'],sheet:'R1'});
@@ -240,7 +242,7 @@ P.DRILL={x:-50,z:-30,w:44,d:30,name:"The wardens' and operatives' drill ground"}
 // the rock. y is page metres. The rooms are boxes (x0,x1,z0,z1,y0,h); the Procrastinator's hall is a drum far under them.
 P.VAULT_Y=-14;
 P.VAULT=[
- {id:'deep-stair',name:'The Deep Stair (one stair down, no other way)',x0:40,x1:48,z0:96,z1:150,y0:-14,h:58,shaft:true,cls:'bare'},
+ {id:'deep-stair',name:'The Deep Stair (one stair down, no other way)',x0:40,x1:48,z0:96,z1:150,y0:-14,h:54,shaft:true,cls:'bare'},   // (to the rock top: its head is the Red Palace's room rp.k0.deep-stair; at 58 the shaft's walls stood across that room's doors)
  {id:'wardens-gate',name:"The Warden's gate and the keepers' vestibule (the register)",x0:24,x1:56,z0:80,z1:96,y0:-14,h:7,cls:'plain'},
  {id:'open-vault',name:'The open vault (the relics on their shelves, each under its card)',x0:-56,x1:24,z0:74,z1:102,y0:-14,h:9,cls:'plain',shelves:true},
  {id:'closed-vault',name:'The closed vault (the cells behind the seals)',x0:-56,x1:-8,z0:102,z1:126,y0:-14,h:7,cls:'plain',cells:8},
