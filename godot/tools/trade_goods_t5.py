@@ -219,7 +219,7 @@ def _brocade(stacks) -> None:
 
 def _coin(props) -> None:
     # coin_bag_strongchest: an iron-strapped hardwood chest, its lid stood open; tied leather coin bags inside, two paper
-    # rolls of coin and a few loose gold coins on top. Parcels: 40 kg of coin (40,000 qud at 1 g)
+    # rolls of coin and a few loose gold coins on top. Parcels: 40 kg of coin (10,000 qud at 4 g)
     m = PMB("coin_bag_strongchest")
     w, d, h, t = 0.42, 0.30, 0.20, 0.02
     _open_box(m, "t5_chest_wood", w, d, h, t)
