@@ -4479,11 +4479,95 @@
    "tiers": [
     [
      "town",
-     0.1365
+     0.0765
     ],
     [
      "guild",
-     0.0777
+     0.0194
+    ],
+    [
+     "guild_goldsmith",
+     0.007
+    ],
+    [
+     "guild_spicer",
+     0.007
+    ],
+    [
+     "guild_alchemist",
+     0.007
+    ],
+    [
+     "guild_mason",
+     0.007
+    ],
+    [
+     "craft_weaver_dyer",
+     0.0053
+    ],
+    [
+     "craft_silk_grower",
+     0.0053
+    ],
+    [
+     "craft_wheelwright_qiblai",
+     0.0053
+    ],
+    [
+     "craft_lacquerer",
+     0.0053
+    ],
+    [
+     "craft_cacao_tea_hand",
+     0.0053
+    ],
+    [
+     "salvager_xanadui",
+     0.0053
+    ],
+    [
+     "merchant_guild",
+     0.0055
+    ],
+    [
+     "money_changer",
+     0.0053
+    ],
+    [
+     "warehouseman",
+     0.0053
+    ],
+    [
+     "sultan_factor",
+     0.0053
+    ],
+    [
+     "toll_officer",
+     0.0053
+    ],
+    [
+     "assayer_strongwall",
+     0.0053
+    ],
+    [
+     "tears_clerk",
+     0.0053
+    ],
+    [
+     "tears_escort",
+     0.0053
+    ],
+    [
+     "deviser_licence_keeper",
+     0.0053
+    ],
+    [
+     "twohorns_factor",
+     0.0053
+    ],
+    [
+     "serai_keeper",
+     0.0053
     ],
     [
      "rich",
@@ -4608,7 +4692,28 @@
     "hired_musketeer": "Hired Northern Musketeer & Cannoneer (Gihon & Strongwall)",
     "glazier_mara": "Laitwal Glazier & Opal-Cutter (Half-Tungang Mara Artisan)",
     "lake_boatman": "Lake Atitlan Cayuco Boatman & Net-Fisher",
-    "koldlod_miner": "Kold-Lod High-Tundra Gold & Opal Miner (4,812 m)"
+    "koldlod_miner": "Kold-Lod High-Tundra Gold & Opal Miner (4,812 m)",
+    "guild_goldsmith": "Goldsmiths' Guild Master & Journeyman (Erehwon, Qiblai, Gihon)",
+    "guild_spicer": "Spicers' Guild Merchant & Grinder (Xanadu, Qiblai)",
+    "guild_alchemist": "Alchemists' Guild Adept",
+    "guild_mason": "Masons' Guild Mason (Xanadu, Qiblai)",
+    "craft_weaver_dyer": "Silk Weaver & Dyer (Erehwon, Daiyar, Wibhar)",
+    "craft_silk_grower": "Terrace Silk Grower (Malbari, Strongbow)",
+    "craft_wheelwright_qiblai": "Qiblai Prayer-Wheel Maker",
+    "craft_lacquerer": "Lacquerer",
+    "craft_cacao_tea_hand": "Cacao Presser & Tea Hand (Pher, Kirstabal)",
+    "salvager_xanadui": "Salvagers' Guild Hull Cutter & Glass Puller (Theodiga, Strongbow)",
+    "merchant_guild": "Strongbow Merchants' Guild Merchant",
+    "money_changer": "Money Changer & Fair Broker (Strongbow, Pher)",
+    "warehouseman": "Pher Warehouseman & Porter",
+    "sultan_factor": "The Sultan's Factor (Toll House & Landing)",
+    "toll_officer": "Customs & Toll Officer (Opal Ford, Strongbow Lift)",
+    "assayer_strongwall": "Strongwall Assayer & Smelter",
+    "tears_clerk": "Golden Tears Counting-Room Clerk (Gihon)",
+    "tears_escort": "Golden Tears Caravan Escort",
+    "deviser_licence_keeper": "Rare Devisers' Licence Keeper & Factor (Theodiga, Thalaba)",
+    "twohorns_factor": "Brotherhood of the Two Horns Factor",
+    "serai_keeper": "Caravanserai Keeper & Groom"
    },
    "outfits": {
     "male": {
@@ -4628,7 +4733,7 @@
       "feet": "xan_m_guild_boots",
       "head": "xan_m_guild_hat",
       "hold": {
-       "R": "strongbow_porter_yoke"
+       "L": "xg_factor_fifth_ledger"
       }
      },
      "rich": {
@@ -4886,6 +4991,203 @@
        "R": "glazier_potch_wire_saw",
        "L": "xan_batea_gold_pan"
       }
+     },
+     "guild_goldsmith": {
+      "head": "xan_m_guild_hat",
+      "torso": "xan_m_guild_coat",
+      "legs": "xan_m_guild_trousers",
+      "feet": "xan_m_guild_boots",
+      "hold": {
+       "R": "xg_chasing_hammer"
+      }
+     },
+     "guild_spicer": {
+      "head": "xan_m_rich_turban",
+      "torso": "xan_m_town_tunic",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "R": "xg_spice_scoop",
+       "L": "xg_saffron_casket"
+      }
+     },
+     "guild_alchemist": {
+      "head": "xan_m_guild_hat",
+      "torso": "xan_m_deviser_coat",
+      "legs": "xan_m_deviser_trousers",
+      "feet": "xan_m_deviser_boots",
+      "hold": {
+       "R": "xg_crucible_tongs",
+       "L": "xg_alembic_flask"
+      }
+     },
+     "guild_mason": {
+      "head": "xan_m_town_cap",
+      "torso": "xan_m_miner_chuba",
+      "legs": "xan_m_icewarden_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "R": "xg_mason_mallet",
+       "L": "xg_bolster_chisel"
+      }
+     },
+     "craft_weaver_dyer": {
+      "head": "xan_m_town_cap",
+      "torso": "xan_m_town_tunic",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "R": "xg_dye_stick",
+       "L": "xg_silk_skein"
+      }
+     },
+     "craft_silk_grower": {
+      "head": "xan_m_boatman_hat",
+      "torso": "xan_m_boatman_vest",
+      "legs": "xan_m_boatman_breeches",
+      "feet": "xan_m_boatman_sandals",
+      "hold": {
+       "L": "xg_silk_skein"
+      }
+     },
+     "craft_wheelwright_qiblai": {
+      "head": "xan_m_beacon_cap",
+      "torso": "xan_m_glazier_jacket",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "R": "xg_chasing_hammer",
+       "L": "xg_repousse_punch"
+      }
+     },
+     "craft_lacquerer": {
+      "head": "xan_m_town_cap",
+      "torso": "xan_m_town_tunic",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "R": "xg_lacquer_brush"
+      }
+     },
+     "craft_cacao_tea_hand": {
+      "head": "xan_m_viridian_hat",
+      "torso": "xan_m_boatman_vest",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_viridian_sandals",
+      "back": "xan_m_viridian_creel",
+      "hold": {
+       "R": "xg_cacao_paddle"
+      }
+     },
+     "salvager_xanadui": {
+      "head": "xan_m_deviser_hat",
+      "torso": "xan_m_deviser_coat",
+      "legs": "xan_m_deviser_trousers",
+      "feet": "xan_m_deviser_boots",
+      "hold": {
+       "R": "xg_salvage_cutting_bar"
+      }
+     },
+     "merchant_guild": {
+      "head": "xan_m_mint_kavuk",
+      "torso": "xan_m_magnate_pelisse",
+      "legs": "xan_m_rich_trousers",
+      "feet": "xan_m_magnate_boots",
+      "hold": {
+       "L": "xg_qud_purse"
+      }
+     },
+     "money_changer": {
+      "head": "xan_m_rich_turban",
+      "torso": "xan_m_rich_jama",
+      "legs": "xan_m_rich_trousers",
+      "feet": "xan_m_rich_slippers",
+      "hold": {
+       "L": "xg_changers_tray"
+      }
+     },
+     "warehouseman": {
+      "head": "xan_m_town_cap",
+      "torso": "xan_m_town_tunic",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "back": "xan_m_guild_pack",
+      "hold": {
+       "R": "strongbow_porter_yoke"
+      }
+     },
+     "sultan_factor": {
+      "head": "xan_m_vizier_kavuk",
+      "torso": "xan_m_mint_robe",
+      "legs": "xan_m_rich_trousers",
+      "feet": "xan_m_vizier_slippers",
+      "hold": {
+       "R": "xg_toll_seal",
+       "L": "xg_factor_fifth_ledger"
+      }
+     },
+     "toll_officer": {
+      "head": "xan_m_askari_helm",
+      "torso": "xan_m_askari_cuirass",
+      "legs": "xan_m_askari_trousers",
+      "feet": "xan_m_askari_greaves",
+      "hold": {
+       "R": "xg_toll_seal"
+      }
+     },
+     "assayer_strongwall": {
+      "head": "xan_m_miner_hood",
+      "torso": "xan_m_miner_chuba",
+      "legs": "xan_m_icewarden_trousers",
+      "feet": "xan_m_icewarden_boots",
+      "hold": {
+       "R": "xg_crucible_tongs"
+      }
+     },
+     "tears_clerk": {
+      "head": "xan_m_magnate_kufi",
+      "torso": "xan_m_mint_robe",
+      "legs": "xan_m_rich_trousers",
+      "feet": "xan_m_rich_slippers",
+      "hold": {
+       "L": "xg_tears_counting_ledger"
+      }
+     },
+     "tears_escort": {
+      "head": "xan_m_tears_helm",
+      "torso": "xan_m_tears_coat",
+      "legs": "xan_m_tears_trousers",
+      "feet": "xan_m_tears_boots",
+      "hold": {
+       "R": "msh_xanadu_shamshir"
+      }
+     },
+     "deviser_licence_keeper": {
+      "head": "xan_m_deviser_hat",
+      "torso": "xan_m_mint_robe",
+      "legs": "xan_m_deviser_trousers",
+      "feet": "xan_m_deviser_boots",
+      "hold": {
+       "L": "xg_deviser_licence_plaque"
+      }
+     },
+     "twohorns_factor": {
+      "head": "xan_m_twohorns_hat",
+      "torso": "xan_m_twohorns_coat",
+      "legs": "xan_m_guild_trousers",
+      "feet": "xan_m_twohorns_boots",
+      "hold": {
+       "R": "xg_twohorns_badge_tally"
+      }
+     },
+     "serai_keeper": {
+      "head": "xan_m_rich_turban",
+      "torso": "xan_m_guild_coat",
+      "legs": "xan_m_town_trousers",
+      "feet": "xan_m_town_boots",
+      "hold": {
+       "L": "xg_qud_purse"
+      }
      }
     },
     "female": {
@@ -4905,7 +5207,7 @@
       "feet": "xan_f_guild_boots",
       "head": "xan_f_guild_hat",
       "hold": {
-       "R": "strongbow_porter_yoke"
+       "L": "xg_factor_fifth_ledger"
       }
      },
      "rich": {
@@ -5162,6 +5464,203 @@
       "hold": {
        "R": "glazier_potch_wire_saw",
        "L": "xan_batea_gold_pan"
+      }
+     },
+     "guild_goldsmith": {
+      "head": "xan_f_guild_hat",
+      "torso": "xan_f_guild_coat",
+      "legs": "xan_f_guild_trousers",
+      "feet": "xan_f_guild_boots",
+      "hold": {
+       "R": "xg_chasing_hammer"
+      }
+     },
+     "guild_spicer": {
+      "head": "xan_f_rich_turban",
+      "torso": "xan_f_town_tunic",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "R": "xg_spice_scoop",
+       "L": "xg_saffron_casket"
+      }
+     },
+     "guild_alchemist": {
+      "head": "xan_f_guild_hat",
+      "torso": "xan_f_deviser_coat",
+      "legs": "xan_f_deviser_trousers",
+      "feet": "xan_f_deviser_boots",
+      "hold": {
+       "R": "xg_crucible_tongs",
+       "L": "xg_alembic_flask"
+      }
+     },
+     "guild_mason": {
+      "head": "xan_f_town_cap",
+      "torso": "xan_f_miner_chuba",
+      "legs": "xan_f_icewarden_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "R": "xg_mason_mallet",
+       "L": "xg_bolster_chisel"
+      }
+     },
+     "craft_weaver_dyer": {
+      "head": "xan_f_town_cap",
+      "torso": "xan_f_town_tunic",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "R": "xg_dye_stick",
+       "L": "xg_silk_skein"
+      }
+     },
+     "craft_silk_grower": {
+      "head": "xan_f_boatman_hat",
+      "torso": "xan_f_boatman_vest",
+      "legs": "xan_f_boatman_breeches",
+      "feet": "xan_f_boatman_sandals",
+      "hold": {
+       "L": "xg_silk_skein"
+      }
+     },
+     "craft_wheelwright_qiblai": {
+      "head": "xan_f_beacon_cap",
+      "torso": "xan_f_glazier_jacket",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "R": "xg_chasing_hammer",
+       "L": "xg_repousse_punch"
+      }
+     },
+     "craft_lacquerer": {
+      "head": "xan_f_town_cap",
+      "torso": "xan_f_town_tunic",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "R": "xg_lacquer_brush"
+      }
+     },
+     "craft_cacao_tea_hand": {
+      "head": "xan_f_viridian_hat",
+      "torso": "xan_f_boatman_vest",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_viridian_sandals",
+      "back": "xan_f_viridian_creel",
+      "hold": {
+       "L": "xg_tea_picking_basket"
+      }
+     },
+     "salvager_xanadui": {
+      "head": "xan_f_deviser_hat",
+      "torso": "xan_f_deviser_coat",
+      "legs": "xan_f_deviser_trousers",
+      "feet": "xan_f_deviser_boots",
+      "hold": {
+       "R": "xg_salvage_cutting_bar"
+      }
+     },
+     "merchant_guild": {
+      "head": "xan_f_mint_kavuk",
+      "torso": "xan_f_magnate_pelisse",
+      "legs": "xan_f_rich_trousers",
+      "feet": "xan_f_magnate_boots",
+      "hold": {
+       "L": "xg_qud_purse"
+      }
+     },
+     "money_changer": {
+      "head": "xan_f_rich_turban",
+      "torso": "xan_f_rich_jama",
+      "legs": "xan_f_rich_trousers",
+      "feet": "xan_f_rich_slippers",
+      "hold": {
+       "L": "xg_changers_tray"
+      }
+     },
+     "warehouseman": {
+      "head": "xan_f_town_cap",
+      "torso": "xan_f_town_tunic",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "back": "xan_f_guild_pack",
+      "hold": {
+       "R": "strongbow_porter_yoke"
+      }
+     },
+     "sultan_factor": {
+      "head": "xan_f_vizier_kavuk",
+      "torso": "xan_f_mint_robe",
+      "legs": "xan_f_rich_trousers",
+      "feet": "xan_f_vizier_slippers",
+      "hold": {
+       "R": "xg_toll_seal",
+       "L": "xg_factor_fifth_ledger"
+      }
+     },
+     "toll_officer": {
+      "head": "xan_f_askari_helm",
+      "torso": "xan_f_askari_cuirass",
+      "legs": "xan_f_askari_trousers",
+      "feet": "xan_f_askari_greaves",
+      "hold": {
+       "R": "xg_toll_seal"
+      }
+     },
+     "assayer_strongwall": {
+      "head": "xan_f_miner_hood",
+      "torso": "xan_f_miner_chuba",
+      "legs": "xan_f_icewarden_trousers",
+      "feet": "xan_f_icewarden_boots",
+      "hold": {
+       "R": "xg_crucible_tongs"
+      }
+     },
+     "tears_clerk": {
+      "head": "xan_f_magnate_kufi",
+      "torso": "xan_f_mint_robe",
+      "legs": "xan_f_rich_trousers",
+      "feet": "xan_f_rich_slippers",
+      "hold": {
+       "L": "xg_tears_counting_ledger"
+      }
+     },
+     "tears_escort": {
+      "head": "xan_f_tears_helm",
+      "torso": "xan_f_tears_coat",
+      "legs": "xan_f_tears_trousers",
+      "feet": "xan_f_tears_boots",
+      "hold": {
+       "R": "msh_xanadu_shamshir"
+      }
+     },
+     "deviser_licence_keeper": {
+      "head": "xan_f_deviser_hat",
+      "torso": "xan_f_mint_robe",
+      "legs": "xan_f_deviser_trousers",
+      "feet": "xan_f_deviser_boots",
+      "hold": {
+       "L": "xg_deviser_licence_plaque"
+      }
+     },
+     "twohorns_factor": {
+      "head": "xan_f_twohorns_hat",
+      "torso": "xan_f_twohorns_coat",
+      "legs": "xan_f_guild_trousers",
+      "feet": "xan_f_twohorns_boots",
+      "hold": {
+       "R": "xg_twohorns_badge_tally"
+      }
+     },
+     "serai_keeper": {
+      "head": "xan_f_rich_turban",
+      "torso": "xan_f_guild_coat",
+      "legs": "xan_f_town_trousers",
+      "feet": "xan_f_town_boots",
+      "hold": {
+       "L": "xg_qud_purse"
       }
      }
     }
