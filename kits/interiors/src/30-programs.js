@@ -95,6 +95,9 @@
     dv_darbazi_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
     dv_supra_hall: ['hall', 'audience', 'court', 'tavern', 'living'],
     kl_karum_counting: ['study', 'shop', 'hall', 'court', 'store'],
+    /* a merchant house's or guild's counting room (2026-12-07, settlements/xanadu/GUILDS-FITS-PROPS-SCOPE.md 4): the money
+       changer's counter, the Golden Tears' desk and arms, the Rare Devisers' register and vitrine, the goldsmith's case */
+    counting_house: ['study', 'treasury'],
     kl_suurgild_hall: ['hall', 'court', 'audience', 'study', 'tavern'],
     voth_throne_hall: ['audience', 'court', 'hall', 'shrine', 'antechamber'],
     voth_judgment_hall: ['court', 'hall', 'audience', 'study', 'war_room'],
@@ -369,6 +372,9 @@
     dv_supra_hall:   { require: [{ need: 'supra feast table', types: ['table'], n: 1 }, { need: 'feast seats', types: SEATS, n: 2 }],
                        optional: [{ types: ['stove', 'brazier'], max: 1 }, { types: ['rack', 'vessel', 'monument', 'shrine'], max: 3 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 3 }, SURFACE],
                        extra: 5.5 },
+    counting_house: { require: [{ need: 'counter or counting desk', types: ['counter', 'desk'], n: 1 }, { need: 'strongbox, vitrine or case', types: ['storage'], n: 1 }],
+                      optional: [{ types: ['desk', 'counter'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['weapon', 'rack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['art', 'banner', 'screen'], max: 1 }, SURFACE],
+                      extra: 5 },
     kl_karum_counting: { require: [{ need: 'counting table or desk', types: ['table', 'desk', 'counter'], n: 1 }, { need: 'ampala pigeonholes or chest', types: ['shelf', 'storage'], n: 1 }],
                          optional: [{ types: SEATS, max: 2 }, { types: ['shelf', 'storage', 'board', 'screen'], max: 3 }, { types: ['lamp', 'brazier', 'banner', 'art'], max: 2 }, SURFACE],
                          extra: 5.5 },
@@ -603,7 +609,7 @@
     gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5,
     geo_assay: 1.6, geo_chapter: 2.0, qb_dukhang: 2.0, qb_hospital: 1.9,
     cy_catal_cell: 1.5, cy_megaron: 2.0, tb_ayvan: 1.8, pm_maloca: 2.0, kor_tepui_cottage: 1.4, sh_assay: 1.7,
-    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1,
+    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, counting_house: 1.7, kl_suurgild_hall: 2.1,
     voth_throne_hall: 2.4, voth_judgment_hall: 2.0, voth_hammam: 1.7, voth_oubliette: 1.2, voth_crypt: 1.6, voth_kitchen: 1.5, voth_blitrit_dyeworks: 1.7,
     swa_drum_bunkhouse: 1.5, swa_cauldron_guard: 1.6, swa_torus_cottage: 1.5, swa_torus_orchard_press: 1.7, swa_torus_seed_vault: 1.5,
     et_withdrawn_cell: 1.8, et_exam_cell: 0.9, et_farside_works: 1.5,

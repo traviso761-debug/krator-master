@@ -231,7 +231,7 @@
   skip('xa_generator', 'Generator', ['industry', 'infrastructure'], 'the turbine hall is open at the front round the machine (three rubble walls): no enclosed room');
   add({ key: 'xa_guild_spicer', name: "Spicers' Guild", wealth: CIVIC, types: ['civic', 'industry'], lot: [54, 40],
     bodies: [blocks(-9, 0, [[20, 14, 3.3, -9, 0], [17.6, 12.8, 3.3, -9, -0.6], [15.2, 11.6, 3.3, -9, -1.2], [12.8, 10.4, 3.3, -9, -1.8]], { id: 'tower', y: 1.3, flat: true,
-      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['study', 'store'], ['library', 'study'], ['study']] })],
+      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['counting_house', 'store'], ['library', 'study'], ['study']] })],
     note: 'the stepped guild tower (each storey set back toward the back); its top stage and the spice market\'s open hall are left out' });
 
   /* ================================================================ military (80-xa-military.js, 87c-xa-erewhon.js) */
@@ -304,8 +304,8 @@
   skip('xa_quay', 'Quay', ['infrastructure', 'industry'], 'a stone quay');
   skip('xa_boatshed', 'Boat shed', ['industry'], 'an open shed on posts over the slip');
   add({ key: 'xa_warehouse', name: 'Warehouse', wealth: POOR, types: ['industry', 'market/shop'], lot: [30, 20],
-    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'study'], windows: false })],
-    note: 'one 6 m storey: two bays of goods and the factor\'s counting room' });
+    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'counting_house'], windows: false })],
+    note: 'one 6 m storey: two bays of goods and the factor\'s counting room (30-programs.js counting_house, 2026-12-07)' });
   skip('xa_lighthouse', 'Lighthouse', ['infrastructure', 'civic'], 'an octagonal tower drawn as one lathe body (xOctS), not a block the auto bodies hollow; its stair would be a newel in a 2.8 m shaft');
   skip('xa_teahouse', 'Teahouse', ['tavern/inn'], 'an open garden pavilion');
   skip('xa_ice_cave', 'The Caves of Ice', ['religious', 'infrastructure'], 'a cave');
