@@ -2153,8 +2153,8 @@
    "sha256": "12180d74d7ecceb68a74fcbdcd79ef27ae9fe4377f14d724fac1e1d845aab576"
   },
   "settlements/dalab/dist/dalab-set.html": {
-   "bytes": 5420856,
-   "sha256": "92a2534babe246c192fb9b2ce69d6d38de8f0a18e83fc8723660b6000f21359d"
+   "bytes": 5420956,
+   "sha256": "964e527071ee065397125a676219e9985d0ae446155de845ad360098003e43b9"
   },
   "settlements/dalab/dist/dalab.html": {
    "bytes": 1522031,
@@ -2257,12 +2257,12 @@
    "sha256": "4d0ffe1da7445d533e56a322fd7e841204f8eabe828d59956486f9dbf04b374b"
   },
   "settlements/jimjam/dist/jimjam-kit.html": {
-   "bytes": 9265804,
-   "sha256": "48e3d71bda7c740603dfedc49acfa2d885fc057a0d251780999844705e6b1ab5"
+   "bytes": 9949738,
+   "sha256": "8edbe18433d988a1eaeb80b701356d5c89e603deeb1f1758472a259530acd4de"
   },
   "settlements/jimjam/dist/jimjam.html": {
-   "bytes": 7929463,
-   "sha256": "70600f109c27389f03b4e041522e36ede2317560a17fb5cc9fa83c987878902f"
+   "bytes": 7932065,
+   "sha256": "260b4c8dfbe9da387ecd329b203a228765ee55e963b712a9e4760bec51c4a764"
   },
   "settlements/kirstabal/dist/kirstabal.html": {
    "bytes": 16122753,
