@@ -25,8 +25,13 @@ Batches written so far:
   T2-T5 in their own modules beside this one (trade_goods_t2.py, _t3, _t4, _t5), each with GOODS, SOLIDS, HOLDS, LONG,
        tiles(surf, noise) and build(props, stacks, storages); this file assembles and exports them. A module may also
        have TWINS {prop: good}: a cargo prop that carries a good another prop draws (T5's lamp-oil ewer for `oil`).
-  T5   the Xanadu sphere's goods (silk, brocade, coin, saffron, opal, moonglass, cacaocake, wheels, goldore, honey, wax,
-       latex), tea as pressed bricks, and the Beacon's lamp-oil ewer (a twin of `oil`).
+  T5   the Xanadu sphere's goods (silk, brocade, coin, saffron, opal, moonglass, cacaocake, wheels, honey, wax, latex),
+       tea as pressed bricks, and the Beacon's lamp-oil ewer (a twin of `oil`).
+  T6   the Rift war's cargo (tools, powder; round shot and arrow sheaves as twins).
+  T7   the Sultanate's gold (settlements/xanadu/GOLD-PROPS-SCOPE.md 8): gold as 1 kg bars on a tray (a stack), goldore as
+       the mill's sealed concentrate sack, the bullion road's sealed chest (a twin of `gold`), and two drawn props that hold
+       no stock (PROPS: the gold leaf crate and the gold thread case).
+  A module may also have PROPS [name]: props it draws and exports that are not cargo (no good, no amount rule).
 
 Every rule written to cargo_amounts.json names the good its prop carries (`good`), so the catalog knows the density of a
 prop drawn by its own id.
@@ -73,7 +78,7 @@ GOODS: Dict[str, str] = {
 }
 
 
-BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4", "trade_goods_t5", "trade_goods_t6")
+BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4", "trade_goods_t5", "trade_goods_t6", "trade_goods_t7")
 
 
 ONLY = ""   # --only T<N>: that batch alone is read (the others may be half-written by their builders)
@@ -96,6 +101,14 @@ def all_goods() -> Dict[str, str]:
     for mod in batches().values():
         g.update(mod.GOODS)
     return g
+
+
+def all_plain() -> List[str]:
+    """props a batch draws that are not cargo: no good, no amount rule (instantiate_cargo refuses them)"""
+    out: List[str] = []
+    for mod in batches().values():
+        out += list(getattr(mod, "PROPS", []))
+    return out
 
 
 def all_twins() -> Dict[str, str]:
@@ -734,13 +747,13 @@ def main() -> None:
     register_wave_tiles(tile_lib)
     specs, parts, rules = build_props()
     names = [s[0] for s in specs]
-    want = set(goods.values()) | set(all_twins())
+    want = set(goods.values()) | set(all_twins()) | set(all_plain())
     assert sorted(names) == sorted(want), f"the props and GOODS (and TWINS) differ: {sorted(set(names) ^ want)}"
     long_ok: Dict[str, Tuple[float, float]] = {}
     for mod in batches().values():
         long_ok.update(getattr(mod, "LONG", {}))
     if only:
-        keep = set(batches()[only].GOODS.values()) | set(getattr(batches()[only], "TWINS", {}))
+        keep = set(batches()[only].GOODS.values()) | set(getattr(batches()[only], "TWINS", {})) | set(getattr(batches()[only], "PROPS", []))
         specs = [s for s in specs if s[0] in keep]
         parts = [p for p in parts if p[0].split("__")[0] in keep]
         rules = {k: v for k, v in rules.items() if k in keep}

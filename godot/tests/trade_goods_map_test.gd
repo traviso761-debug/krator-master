@@ -6,7 +6,7 @@ extends SceneTree
 ## goods godot/tools/build_trade_goods_wave.py builds must have their own, on the ground with their sockets; and the oils
 ## stay two goods: petroleum (and the table's `oil`) the naphtha drum, cooking oil the jar crate. Negatives must fail.
 const WAVE_PY := "tools/build_trade_goods_wave.py"
-const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py", "tools/trade_goods_t5.py", "tools/trade_goods_t6.py"]
+const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py", "tools/trade_goods_t5.py", "tools/trade_goods_t6.py", "tools/trade_goods_t7.py"]
 ## goods of core/region/data/xan-tune.js that the continental table does not list (godot/tools/trade_goods_t5.py; tools and
 ## powder: trade_goods_t6.py, the Rift war's cargo)
 const REGION_GOODS := ["brocade", "coin", "saffron", "opal", "moonglass", "cacaocake", "wheels", "goldore", "honey", "wax", "latex", "tools", "powder"]
@@ -97,6 +97,20 @@ func _initialize() -> void:
 	ok("cooking oil is its own prop, not the petroleum's", _oils_apart(KratorItemCatalog.good_prop_id("cookingoil"), KratorItemCatalog.good_prop_id("petroleum")), KratorItemCatalog.good_prop_id("cookingoil"))
 	ok("NEG cooking oil drawn as the naphtha drum fails the oil check", not _oils_apart("petroleum_naphtha_drum", "petroleum_naphtha_drum"))
 	ok("NEG cooking oil left on a fallback container fails the oil check", not _oils_apart("container_banded_barrel", "petroleum_naphtha_drum"))
+	# 5. the gold (trade_goods_t7.py; settlements/xanadu/GOLD-PROPS-SCOPE.md 8 and the owner's answers): gold is bullion bars on
+	# a tray, goldore the mill's sealed concentrate; the placer pouch and the raw ore sack stay drawn, each by its own id;
+	# the gold leaf crate and the gold thread case are props, not goods: no good maps to them and they hold nothing
+	ok("gold is the assay court's bars on a tray, a stack", _gold_ok(KratorItemCatalog.good_prop_id("gold"), cat.cargo_mode("gold")), "%s, %s" % [KratorItemCatalog.good_prop_id("gold"), cat.cargo_mode("gold")])
+	ok("NEG gold drawn as the placer pouch fails the bullion check", not _gold_ok("placer_gold_pouch", "parcels"))
+	var bar := cat.cargo_holds("gold")
+	ok("a bar is 1 kg of fine gold (its volume x 19,300), 36 on a full tray", absf(float((bar["piece_kg"] as Array)[0]) - 1.0) < 0.01 and (bar["piece_kg"] as Array).size() == 36, "%s" % str(bar["unit_kg"]))
+	ok("goldore is the mill's sealed concentrate sack", KratorItemCatalog.good_prop_id("goldore") == "xau_concentrate_sack_sealed", KratorItemCatalog.good_prop_id("goldore"))
+	for tw: String in ["placer_gold_pouch", "gold_ore_sack", "xau_bullion_chest_sealed"]:
+		var hk := float(cat.cargo_holds(tw)["unit_kg"])
+		ok("%s drawn by its own id holds a real mass (%s)" % [tw, KratorItemCatalog.prop_good(tw)], KratorItemCatalog.has_trade_glb(tw) and hk > 0.0, "%.1f kg" % hk)
+	ok("the sealed bullion chest holds its rated 40 bars", absf(float(cat.cargo_holds("xau_bullion_chest_sealed")["unit_kg"]) - 40.0) < 0.01)
+	for pp: String in ["xau_gold_leaf_packet_crate", "xau_gold_thread_spool_case"]:
+		ok("%s: drawn, but not cargo (no good maps it, it holds nothing)" % pp, KratorItemCatalog.has_trade_glb(pp) and KratorItemCatalog.prop_good(pp) == "" and float(cat.cargo_holds(pp)["unit_kg"]) <= 0.0)
 	# negatives
 	ok("NEG an id that is not a trade good resolves to nothing", KratorItemCatalog.good_prop_id("no_such_good") == "" and cat.instantiate_good("no_such_good") == null)
 	var fb := ""
@@ -108,6 +122,11 @@ func _initialize() -> void:
 	KratorItemCatalog.clear_static_caches()
 	print("trade_goods_map_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## gold's prop is the bullion stack, drawn as a stack (not dust in a pouch)
+func _gold_ok(prop: String, mode: String) -> bool:
+	return prop == "xau_bullion_bar_stack" and mode == "stack"
 
 
 ## cooking oil's prop is its own (built, not a container) and not the petroleum's

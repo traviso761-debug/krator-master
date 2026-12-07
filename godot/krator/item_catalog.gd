@@ -532,7 +532,11 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"potash": {"prop": "farside_kelp_potash_coral_lime_barrel", "kg_m3": 1000},
 	"machine-wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 900},
 	"silver": {"prop": "zeijani_silbaru_silver_tuff_coffer", "kg_m3": 5000},
-	"gold": {"prop": "placer_gold_pouch", "kg_m3": 9000},
+	# gold is bullion (T7, godot/tools/trade_goods_t7.py; settlements/xanadu/GOLD-PROPS-SCOPE.md 8): the assay court's 1 kg bars
+	# on a tray (a stack: each bar its own 1 kg of fine gold), and the bullion road's sealed chest (a twin, 40 bars). kg_m3 is
+	# bars packed in a chest's felt well, about 70 % of solid gold's 19,300. placer_gold_pouch stays the placer dust's prop
+	# (Skywatch's placer_gold item draws it; its rule names gold, so it is drawn by its own id too)
+	"gold": {"prop": "xau_bullion_bar_stack", "fallback": "placer_gold_pouch", "kg_m3": 13500},
 	"gems": {"prop": "emerald_turquoise_ore_box", "kg_m3": 1800},
 	"scrap": {"prop": "ancient_salvage_crate", "kg_m3": 900},
 	"isle-spice": {"prop": "throne_wild_ranj_resin_fardel", "kg_m3": 450, "unit_kg": 20.0},
@@ -629,7 +633,10 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"moonglass": {"prop": "moonglass_pane_crate", "fallback": "container_slatted_crate", "kg_m3": 500},
 	"cacaocake": {"prop": "cacao_cake_stack", "fallback": "container_larder_chest", "kg_m3": 700},
 	"wheels": {"prop": "prayer_wheel_crate", "fallback": "container_slatted_crate", "kg_m3": 430, "unit_kg": 6.0},
-	"goldore": {"prop": "gold_ore_sack", "fallback": "container_grain_bin", "kg_m3": 1600},
+	# goldore keeps its id but is the stamp mill's sorted concentrate (the owner, 2026-12-07: GOLD-PROPS-SCOPE.md answer 1),
+	# the small guarded load down mine.gold to Strongwall's assay, in a sealed hide-lined sack (T7): heavy sulphide and
+	# black-sand concentrate packs at about 2,800 kg/m3. gold_ore_sack (raw quartz ore) is its twin, the ore at the adit
+	"goldore": {"prop": "xau_concentrate_sack_sealed", "fallback": "gold_ore_sack", "kg_m3": 2800},
 	"honey": {"prop": "honey_jar_crate", "fallback": "stone_honey_jar_crate", "kg_m3": 1400},
 	"wax": {"prop": "beeswax_cake_stack", "fallback": "container_slatted_crate", "kg_m3": 700},
 	"latex": {"prop": "poppy_latex_pot_crate", "fallback": "container_larder_chest", "kg_m3": 1250},

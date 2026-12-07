@@ -13,13 +13,15 @@ anywhere: the prayer wheels carry raised bands and bosses, not the syllabary.
 The goods (their ids are xan-tune's): silk (bolts rolled on a board: silk was drawn as a Beast Riders' spider-silk hawser
 reel until now), brocade (folded bolts), coin (the qud: a strong chest of coin bags), saffron (a tin-lined casket), opal
 (rough nodules in wadding), moonglass (potch cut to lamp panes, on edge in straw), cacaocake (pressed cakes in a tray),
-wheels (prayer-wheel drums crated), goldore (a sack of quartz ore), honey (sealed jars in a rattan carrier), wax (beeswax
+wheels (prayer-wheel drums crated), honey (sealed jars in a rattan carrier), wax (beeswax
 cakes), latex (the sky-poppy's raw latex in sealed pots); and tea as pressed bricks in bamboo leaf (the Order of Viridian
 Thought's brick, a stack by the brick's own mass).
 
 TWINS are cargo props that carry a good another prop already draws: the Order of the Beacon's lamp-oil ewer is a parcel of
 `oil` (about 18 L) beside the naphtha drum, drawn by its own id (instantiate_cargo("ord_beacon_oil_ewer", kg)); its rule in
-cargo_amounts.json names the good, so the catalog knows its density.
+cargo_amounts.json names the good, so the catalog knows its density. gold_ore_sack (a sack of raw quartz ore) is a twin
+of `goldore` since 2026-12-07: the good is the mill's sealed concentrate (trade_goods_t7.py, xau_concentrate_sack_sealed;
+the owner's answer 1 in settlements/xanadu/GOLD-PROPS-SCOPE.md), and the ore sack stays for the ore at the adit.
 """
 
 from __future__ import annotations
@@ -44,7 +46,6 @@ GOODS = {
     "moonglass": "moonglass_pane_crate",
     "cacaocake": "cacao_cake_stack",
     "wheels": "prayer_wheel_crate",
-    "goldore": "gold_ore_sack",
     "honey": "honey_jar_crate",
     "wax": "beeswax_cake_stack",
     "latex": "poppy_latex_pot_crate",
@@ -54,6 +55,7 @@ GOODS = {
 # prop -> the good it carries, for cargo props that are not a good's drawing (the map draws `oil` as the naphtha drum)
 TWINS = {
     "ord_beacon_oil_ewer": "oil",
+    "gold_ore_sack": "goldore",
 }
 
 # the stacks' solids, kg/m3: a piece's mass is its mesh volume x this
