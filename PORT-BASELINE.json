@@ -1748,6 +1748,10 @@
    "bytes": 1980015,
    "sha256": "89de511590b3b3b1a8d7ae87916319ecdcbc5a82f7af2935da90fb4a1406269a"
   },
+  "kits/marr/dist/marr-halls.html": {
+   "bytes": 3126189,
+   "sha256": "d0ef8e7360e3e0be7d09c2eed21fecd3ec5e26d898cbd72e65ba01d43c181d49"
+  },
   "kits/marr/dist/marr-kit.html": {
    "bytes": 2946938,
    "sha256": "5e0489ecbc45ec7eb0d19beee7011b8f8dff8f820e4396b9b1cd56a9a7f0e366"
@@ -2287,6 +2291,10 @@
   "settlements/marches/dist/marches.html": {
    "bytes": 10872421,
    "sha256": "b202c66cc70bdd27b2c7e793573090b9ff9ee7332a60b984f38f92c4fc829ddb"
+  },
+  "settlements/marr/dist/marr-halls.html": {
+   "bytes": 3126189,
+   "sha256": "d0ef8e7360e3e0be7d09c2eed21fecd3ec5e26d898cbd72e65ba01d43c181d49"
   },
   "settlements/marr/dist/marr-kit.html": {
    "bytes": 2946938,

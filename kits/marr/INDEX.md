@@ -33,4 +33,5 @@ Each target adds its own fragments to `src/` and builds one output.
 | Target | Fragments | KB |
 |---|---|---|
 | `city` | `84-city-geo.js`, `85-city-paint.js`, `86-bio-45-init.js`, `87-city-layout.js`, `88-city-place.js`, `89z-rows.js`, `90a-city-world.js`, `90b-city-build.js`, `90c-city-atmos.js`, `91z-views.js`, `93-city-ui.js` | 119 |
+| `halls` | `89z-rows.js`, `91z-views.js` (the Order's chapterhouse, HM-11b; it reads `extra/87hr-marr-hall-record.js`, `extra/87hs-marr-halls.js` and the Vernacular's `87ha`, `87hc`, `94h` through kit.json `targetExternal`) | 2 |
 | `kit` | `89z-rows.js`, `91z-views.js` | 6 |
