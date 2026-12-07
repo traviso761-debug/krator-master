@@ -308,8 +308,9 @@ def view_score(D, targets, step=2):
     return np.clip(full / norm, 0.0, 1.0), seen
 
 
-def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
-    """the least-cost walk (the docstring) from drawn a to drawn b on D's cells (every COARSE-th)"""
+def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None, avoid=None):
+    """the least-cost walk (the docstring) from drawn a to drawn b on D's cells (every COARSE-th). AVOID (D's grid, >= 1, or
+    None): a cost factor on each move, the mean of its ends' (bake_drawn_ground.leave_wall: a caldera wall's face)"""
     cap = SEARCH_CAP if cap is None else cap
     st = coarse or max(1, int(round(20.0 / D.cell)))
     H = D.H[::st, ::st]
@@ -317,6 +318,7 @@ def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
     # the trail walked 8 m under Theodiga's lagoon, 2026-12-04)
     wet = ndimage.maximum_filter(D.wet, size=st + 1)[::st, ::st]   # one bake cell's margin: a shore path stays a shore path
     V = None if view is None else view[::st, ::st]
+    AV = None if avoid is None else avoid[::st, ::st]
     c = D.cell * st
     nz, nx = H.shape
     # rivers: the cells their lines cross (a ford's cost)
@@ -346,7 +348,9 @@ def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
         if V is not None and scenic > 0:
             vv = 0.5 * (V[j0:j1, i0:i1] + V[j0 + dj:j1 + dj, i0 + di:i1 + di])
             w = w * (1.0 - scenic * vv)
-        rv = riv[j0 + dj:j1 + dj, i0 + di:i1 + di] & ~riv[j0:j1, i0:i1]
+        if AV is not None:
+            w = w * 0.5 * (AV[j0:j1, i0:i1] + AV[j0 + dj:j1 + dj, i0 + di:i1 + di])
+        rv =riv[j0 + dj:j1 + dj, i0 + di:i1 + di] & ~riv[j0:j1, i0:i1]
         w = w + rv * FORD
         ok = ~wet[j0:j1, i0:i1] & ~wet[j0 + dj:j1 + dj, i0 + di:i1 + di]
         ia, ib = idx[j0:j1, i0:i1][ok], idx[j0 + dj:j1 + dj, i0 + di:i1 + di][ok]

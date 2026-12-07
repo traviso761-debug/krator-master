@@ -268,10 +268,18 @@ massif went through as a 1,218 m flat with 700 m walls); check 12 takes the draw
   - *Result (bake 14):* 32 rim valleys, 22 through towns; 16 of 18 shore towns nestled; the longest steep stretch 387 m
     (3661 m under trails and down rivers left out); check 12 at 1.55 against 2.48; the trails' bicubic p95 0.83 m;
     `xanadu_open_test` 25/0, X1 18/0; perf on the RTX lane 12 of 12 at 135 fps or more. Shots inspected on the RTX lane.
-  - *Open:* the shore under the Erehwon-Theodiga trail on Lake Erehwon's north-east side stays steep for about 700 m:
-    the corridor routes the trail along the caldera wall 150 m over the water. Re-routing it (down to the shore, or back
-    from the wall) is a corridor bake and the owner's call. The rim near the water is low on the west and south, so the
-    valleys read most where the rim stands high (north-east, south).
+  - *The trail off the wall (the owner: "re-route the trail"):* the corridor took the Erehwon-Theodiga trail over a
+    headland on Lake Erehwon's north-east shore, 170 m up and 70 m from the water for 700 m, and its bench held that shore
+    steep. `leave_wall` searches each run on the wall again (`wall_cost`: within WALL_R 300 m of the water, the ground
+    over the lake steeper than 0.6 to 1.2 of its distance down to it, a cost factor up to 1 + WALL_PEN) from WALL_PAD 900 m
+    before to 900 m after, with `bake_corridor.trail`'s new AVOID factor, and splices it in smoothed, before
+    `clear_rivers`. The trail now climbs behind the headland, 300-400 m from the water: the leg 9.9 km
+    (was 9.0), 27.5 minutes at 6 m/s (24.9), climb 285 m (248), the bench's cut and fill p95 5.3 m before the shores are
+    graded, 0.9 after; the shore left out under the trails and down rivers 2781 m (3661), the longest steep stretch still
+    the west's 387 m; checks, strip, corridor and Godot (25/0, 18/0) pass; RTX shots `xs01-shots/drawn8/headland`. The corridor's own
+    routes and bake are unchanged (AVOID None).
+  - *Open:* the rim near the water is low on the west and south, so the valleys read most where the rim stands high
+    (north-east, south).
 - The lake shores: `World._shores`, the land under cones from every wet cell (level + 0.31 m, 0.45 for 48 m, then 1.5) on
   `World.cone_envelope`, which the banks now share. Check 12 (each lake's own shore, its slope p99, the worst lake under the
   world's 1.25x p99): the old bake fails it at 4.22 against 2.52; the 60 m pit negative 5.49.

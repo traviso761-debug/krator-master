@@ -832,6 +832,73 @@ def trail_river_runs(D, P, r):
     return (max(runs) if runs else 0.0), len(runs)
 
 
+WALL_R = 300.0          # drawn metres from Lake Erehwon's water: the caldera wall's face a trail keeps off
+WALL_FACE = (0.6, 1.2)  # the ground's height over the lake over its distance from the water: a face from 0.6, a wall by 1.2
+WALL_PEN = 8.0          # the search's cost factor on a wall (1 + WALL_PEN)
+WALL_PAD = 900.0        # drawn metres of trail re-routed either side of a run on the wall
+
+
+def wall_cost(D):
+    """the search's cost factor (>= 1) on Lake Erehwon's wall: a cell within WALL_R of its water standing over it steeper than
+    WALL_FACE on average down to the water. None when the box holds no caldera lake"""
+    lake, _rim = D.caldera_mask()
+    if not lake.any():
+        return None
+    dl = ndimage.distance_transform_edt(~lake) * D.cell
+    r = (D.H - CALDERA_LEVEL) / np.maximum(dl, D.cell)
+    f = _ss((r - WALL_FACE[0]) / (WALL_FACE[1] - WALL_FACE[0])) * (1.0 - _ss((dl - (WALL_R - 100.0)) / 100.0))
+    return 1.0 + WALL_PEN * np.where(D.wet, 0.0, f)
+
+
+def _ss(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def leave_wall(D, P, AV=None):
+    """the corridor routed the Erehwon-Theodiga trail over a headland on Lake Erehwon's north-east shore, 170 m up and 70 m
+    from the water for 700 m, and the bench under it held the shore steep (the owner, 2026-12-06: re-route it). Each run of
+    trail on the wall (wall_cost over half its pen) is searched again from WALL_PAD before it to WALL_PAD after it (the ends'
+    TRAIL_END kept) on the drawn ground with the wall's cost (bake_corridor.trail, AVOID), and spliced in smoothed. Returns
+    the trail and the re-routed runs' (start, end) arcs"""
+    AV = wall_cost(D) if AV is None else AV
+    P = resample(P)
+    if AV is None:
+        return P, []
+    c = D.cell
+    nz, nx = D.H.shape
+    on = ndimage.map_coordinates(AV, [(P[:, 1] - D.t0) / c, (P[:, 0] - D.s0) / c], order=1, mode='nearest') > 1.0 + 0.5 * WALL_PEN
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    ed = np.flatnonzero(np.diff(np.concatenate([[0], on.astype(int), [0]])))
+    wins = []
+    for a, b in zip(ed[::2], ed[1::2]):
+        lo, hi = max(arc[a] - WALL_PAD, TRAIL_END), min(arc[b - 1] + WALL_PAD, arc[-1] - TRAIL_END)
+        if wins and lo <= wins[-1][1]:
+            wins[-1] = (wins[-1][0], hi)
+        elif hi > lo:
+            wins.append((lo, hi))
+    for lo, hi in wins[::-1]:
+        a, b = int(np.searchsorted(arc, lo)), int(np.searchsorted(arc, hi))
+        seg = P[a:b + 1]
+        m = 1500.0
+        i0 = max(int((seg[:, 0].min() - m - D.s0) / c), 0)
+        i1 = min(int((seg[:, 0].max() + m - D.s0) / c) + 1, nx)
+        j0 = max(int((seg[:, 1].min() - m - D.t0) / c), 0)
+        j1 = min(int((seg[:, 1].max() + m - D.t0) / c) + 1, nz)
+        sub = type('Sub', (), {})()
+        sub.H, sub.wet, sub.rivers, sub.cell = D.H[j0:j1, i0:i1], D.wet[j0:j1, i0:i1], D.rivers, c
+        sub.s0, sub.t0 = D.s0 + i0 * c, D.t0 + j0 * c
+        R = BC.trail(sub, P[a], P[b], coarse=1, avoid=AV[j0:j1, i0:i1])
+        if R is None:
+            print('  leave_wall: no route %.0f-%.0f m; kept' % (lo, hi))
+            continue
+        R = np.vstack([P[a], R[1:-1], P[b]])
+        R = BC.smooth(R, step=5.0, passes=2)
+        P = resample(np.vstack([P[:a], R, P[b + 1:]]))
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    return P, wins
+
+
 def lay_trails(D, k):
     """the corridor's trails (bake_corridor's routes, Erehwon to Theodiga to Qiblai, chosen there for the views at the same k
     and in the same drawn frame) benched on this world's ground: each graded to the cap along its length (bake_corridor.bench)
@@ -845,10 +912,14 @@ def lay_trails(D, k):
         print('  the corridor is baked at k %g, not %g: no trails' % (e['k'], k))
         return [], []
     recs, paths = [], []
+    AV = wall_cost(D)
     for q, (leg, tr) in enumerate(zip(e['legs'], e['trails'])):
         if not tr:
             continue
-        P = clear_rivers(D, np.array(tr, float)[:, :2])
+        P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
+        for lo, hi in wins:
+            print('  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon\'s wall' % (leg['from'], leg['to'], lo, hi), flush=True)
+        P = clear_rivers(D, P)
         nums, h = BC.walk_numbers(D, P)
         paths.append((P, h))
         recs.append({'id': 'xd.trail.%d' % q, 'from': leg['from'], 'to': leg['to'], 'w': 2.0 * BC.BENCH_W,
@@ -1401,8 +1472,9 @@ def check():
     # 12b. no long stretch of steep shore (the owner, 2026-12-06: a lakeside hill may stand steep, a long stretch may not):
     # the longest stretch whose land within 300 m holds a face over SHORE_STEEP under SHORE_RUN and a quarter (the measure
     # is 8-connected edge cells, rough at a corner); the negative, the same lakes in walls 100 m tall from 60 m out
-    # the shore within 150 m of a trail (and 48 m of a river's line, below) is left out and reported: under a trail on a caldera wall (the Erehwon-Theodiga
-    # trail 150 m over Lake Erehwon's north-east shore, 90 m back) the shore can be no gentler, and the route is the corridor's
+    # the shore within 150 m of a trail (and 48 m of a river's line, below) is left out and reported: a trail's bench holds the ground
+    # under it (the Erehwon-Theodiga trail stood 170 m over Lake Erehwon's north-east shore, 70 m back, until leave_wall took it
+    # off the wall; a shore path between lake towns stays by the water)
     tm = np.zeros(M.shape, bool)
     for tr in idx['trails']:
         Pt = np.array(tr['pts'], float)
