@@ -6,6 +6,8 @@
                           square tower with a stepped cornice
      D.drumWall           the drum hall's wall colour where the host's differs from its walls (default col.wall)
      D.cone               the cone's colour where the host cannot have terracotta (Roketstad's slate: PLAN-CHAPTERHOUSES.md question 3)
+     D.pool(p, col, H)    the forecourt's pool in the host's form (p: {x, z, r}; Dilihan's turquoise impluvium); without it the blue pool
+     D.court(F, col, H, cutLv)  the host's accents in the court and the forecourt, drawn last (Dilihan's shade sails and zeer jars)
    THE ORDER'S PARTS are drawn the same in every host (PLAN-CHAPTERHOUSES.md section 1): the parabolic gate between two pylons with
    glyph panels and saffron banners, the street wall, the forecourt with the blue pool and the stele of the vow, the court's round
    walk, the arcaded galleries on the court's faces with the blue-and-white band over them, the drum hall under its terracotta cone
@@ -102,7 +104,8 @@ function vncDraw(G,E,H,D,o){o=o||{};reseed(D.seed+50+(H.seed%97));const F=H.fram
   vncParabola(g.x0,g.x1,0,z-.3,g.h,.38,1.2,col.wall,W);vB('vPlaster',gx,g.h+.05,z+.32,1.1,1.1,.05,0,blue);vBall('vBall',gx,g.h+.6,z+.36,.32,brass,.25);
   for(let i=0;i<Math.floor((c.x1-c.x0)/2.4);i++){const x=c.x0+1.2+i*2.4;if(Math.abs(x-gx)<g.w/2+1.6)continue;vB('vPlaster',x,1.2,z+.01,.9,.9,.04,0,i%3?glyph:blue);}}
  /* the forecourt: the blue pool, the stele of the vow, a tree and a bench */
- if(cutLv==null||cutLv===0){const p=Cp.pool,s=Cp.stele;kput('vncDisc',[p.x,0,p.z],null,[p.r+.35,.4,p.r+.35],blue);kput('vncDisc',[p.x,.02,p.z],null,[p.r,.4,p.r],vC(VNC.water));
+ if(cutLv==null||cutLv===0){const p=Cp.pool,s=Cp.stele;if(D.pool)D.pool(p,col,H);else{kput('vncDisc',[p.x,0,p.z],null,[p.r+.35,.4,p.r+.35],blue);kput('vncDisc',[p.x,.02,p.z],null,[p.r,.4,p.r],vC(VNC.water));}
   vB('vStone',s.x,0,s.z,1.1,.4,.7,0,col.stone);vB('vStone',s.x,.4,s.z,.8,2.3,.24,0,col.stone);vB('vPlaster',s.x,1.4,s.z+.13,.5,.5,.02,0,blue);
   const tx=-s.x;vPst('vPost',tx,0,s.z,.18,2.4,col.dark);vBall('vBallW',tx,2.8,s.z,1.4,vC(0x4a6a3a),.8);vB('vWood',tx+1.6,0,s.z,1.8,.45,.45,0,col.tim);}
+ if(D.court)D.court(F,col,H,cutLv);
  return site;}

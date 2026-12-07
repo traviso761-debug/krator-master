@@ -1624,6 +1624,10 @@
    "bytes": 1225856,
    "sha256": "0cc466e35481e3fc3ab6787a5b2bc063dc3527868c1a5a12e255cc7567e22732"
   },
+  "kits/dilihan/dist/dilihan-halls.html": {
+   "bytes": 2018333,
+   "sha256": "8117b2f90076880b284cabd68950bae5de2c687a1eb4259cc917f30c398ca3da"
+  },
   "kits/dilihan/dist/dilihan-modular.html": {
    "bytes": 1959080,
    "sha256": "08c5fec55fac9f109ccd2c2b4f8f1e02e29974d0844102567db13ac9c4c50579"
@@ -1665,8 +1669,8 @@
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
   "kits/highlands/dist/highlands-halls.html": {
-   "bytes": 2494659,
-   "sha256": "8a185884b62dd9e5f10d2687c7c5f4a80c9ecb13ef9b0cddc616a445d4398989"
+   "bytes": 2494997,
+   "sha256": "c06d7ed917d88cceb290f336db3a576825351a155d203c835852eb7c1f28a4cf"
   },
   "kits/highlands/dist/highlands.html": {
    "bytes": 2333738,
@@ -1701,8 +1705,8 @@
    "sha256": "f8915400c35a6601f3a5a4de034bb5dc7f1016adb9a5f285ee82855706ff6b90"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
-   "bytes": 1362133,
-   "sha256": "d9c1dd9a011d6313fe3b32323c60293301b27105d3f0bf90ddde8d6e97c1b551"
+   "bytes": 1362635,
+   "sha256": "3b7d88cdb48a6ff8437d5689f89eb0d4dd5d85826fb54e88bed8788ade14784e"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-modular.html": {
    "bytes": 1866864,
@@ -1961,8 +1965,8 @@
    "sha256": "6bf3549b5b285ac5c4fabdd9eb86e586ee958bbaafe9988887dbc79322d38d40"
   },
   "kits/talia/dist/keepwell.html": {
-   "bytes": 2063025,
-   "sha256": "9620324694aeb591c94c95735e020b8a46bc367040dacb77f628e0ff1ca57523"
+   "bytes": 2063527,
+   "sha256": "ac18bbddcaee21ca7dbd21d5a642e4f8707ce913dddb1129d31a20333d3c3f48"
   },
   "kits/talia/dist/talia.html": {
    "bytes": 2914524,

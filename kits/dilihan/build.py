@@ -4,13 +4,17 @@
 
     python3 tools/build.py kits/dilihan     # build dist/dilihan.html, dist/dilihan.tex.dilihan.js & build-inputs.json
     python3 build.py --modular              # build dist/dilihan-modular.html (DILMOD modular houses + hollow interiors)
+    python3 build.py --halls                # build dist/dilihan-halls.html (the Order's chapterhouse, HM-13b, on core/hall)
     python3 build.py --list-sources         # the repo files the page is made of (tools/dep_graph.py)
 
 The default page is the kit sheet on the Iziz Vernacular contract (kits/iziz-vernacular/sheet.py) with kits/iziz-vernacular
 read in place, this kit's fragments (dilihan.py FILES: 69r..73d), and targets/sheet/ (88y-dlsheet-matlib.js, 89z-rows.js,
 91t-dlsheet-tags.js). With --modular, it bundles KMODHOUSE (10-core-modhouse.js, 20-modhouse-donors.js, 11-modhouse-seed.js,
 96m-modhouse-host.js), 88g-iziz-graft-draw.js, extra/88p..88r, KratorInteriors + KratorFurniture, and targets/modular/* into
-dist/dilihan-modular.html while keeping dist/dilihan.html intact."""
+dist/dilihan-modular.html while keeping dist/dilihan.html intact. With --halls, it takes core/hall (KHALL, the chapters 60/70)
+and core/modhouse under it, the kit's record and dress (extra/87hr, 87hs), the Vernacular helper layer's hall and chapter
+drawers, views and furnishing pass read in place (kits/iziz-vernacular/extra/87ha, 87hc, 91v, 94h) and targets/halls/ into
+dist/dilihan-halls.html (core/hall/PLAN-CHAPTERHOUSES.md, C2)."""
 import base64, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,6 +88,7 @@ def modular_furniture_bundle():
 
 ksheet.port_lint(HERE)
 modular = '--modular' in sys.argv
+halls = '--halls' in sys.argv
 paths = kdil.full_paths(include_vern_buildings=True)
 generative = list(kvern.BUILDINGS + kdil.BUILDINGS)
 side = {}
@@ -105,8 +110,32 @@ if modular:
     generative.append('88r-dil-mod-houses.js')
     virtual[FURN_BUNDLE] = modular_furniture_bundle()
 
-S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target='modular' if modular else 'sheet')
+if halls:
+    # the Order's chapterhouse at Dilihan (core/hall PLAN-CHAPTERHOUSES.md, HM-13b; 2026-12-07)
+    VEX = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+    HALL = os.path.join(ROOT, 'core', 'hall')
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    paths.update({'11-core-hall.js': os.path.join(HALL, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(HALL, '20-core-hall-plan.js'),
+                  '13-core-hall-layout.js': os.path.join(HALL, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(HALL, '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(HALL, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(HALL, '70-core-hall-chapter-plan.js')})
+    paths.update({f: os.path.join(VEX, f) for f in ('87hc-vnc-chapter-draw.js', '87ha-vnh-hall-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('87hr-dil-hall-record.js', '87hs-dil-halls.js')})
+    paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-dlsheet-matlib.js', '91t-dlsheet-tags.js')})
+    paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
+    generative.append('87hs-dil-halls.js')
+    virtual[FURN_BUNDLE] = modular_furniture_bundle()
+
+S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target='modular' if modular else 'halls' if halls else 'sheet')
 S['side'] = side
 S['pack'] = 'dilihan'
 BSRC.report()   # --list-sources: every file read above, then exit
-ksheet.write(S, 'dilihan-modular.html' if modular else 'dilihan.html', do_checks='--no-checks' not in sys.argv)
+out = 'dilihan-modular.html' if modular else 'dilihan-halls.html' if halls else 'dilihan.html'
+mf = os.path.join(HERE, 'build-manifest.json')
+prev_mf = open(mf, 'rb').read() if halls and os.path.isfile(mf) else None
+ksheet.write(S, out, do_checks='--no-checks' not in sys.argv)
+if halls and os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
+    with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+        fh.write(open(mf, 'rb').read())
+    if prev_mf is not None:
+        with open(mf, 'wb') as fh:
+            fh.write(prev_mf)
