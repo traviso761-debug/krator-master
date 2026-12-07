@@ -428,8 +428,13 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		# Kira white on blue, Kiri blue on white ("dye2": the cloth's light ground and its blue accents; metal stays metal).
 		# Their portraits mirrored, each in her own light (the Sun-Dyad gold, the Moon-Dyad silver-blue; krator/kportrait.gd)
 		"portrait": {"yaw": 26.0, "chest": 0.38, "lift": 0.03, "light": "#ffc35a"},
-		"dye2": {"ground": "#efeae0", "accent": "#2c4f9e", "swap": ["back"]},    # (white, blue trim, a blue cloak)
-		"rev": 1,                              # (load_store: replaces a saved copy of the old twin once)
+		# Their cloak (the owner, 2026-12-06): the Xanadu envoy cape, not the tier's yok_kira_f_cloak. That one is modelled as
+		# a train (its hem 0.93 m behind her, its chains 1.2 m from a top 1.0 m up: it cannot hang) and its indigo is even,
+		# with no folds to dye. No Yonni or neighbouring back piece both hangs and reaches the ankle (the long ones are the
+		# same train, the mantles stop at the hip); the envoy cape hangs to 0.16 m and clears the mail skirt's flare
+		"outfit": {"back": "xan_f_pc_envoy_cape"},
+		"dye2": {"ground": "#efeae0", "accent": "#2c4f9e", "solid": ["back"]},   # (white, blue trim, a blue cloak dyed through)
+		"rev": 2,                              # (load_store: replaces a saved copy of an older Kira once)
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_8",
@@ -455,19 +460,19 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"show_headgear": true,
 		"idle_clip": "idle_9",
 		"skin": "#b87d56",
-		# Kira's outfit and hair colour, blue on white (see Kira); her own style of hair, the people's twin shoulder braids
+		# Kira's outfit, cloak and hair colour, blue on white (see Kira); her own style of hair, the people's twin shoulder braids
 		"hair": "hair_f1_03_twin_shoulder_braids",
 		"beard": "",
 		"hair_color": "#1a1514",
 		"eye_color": "#3d281c",
 		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
 		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
-		"outfit": {"head": "yok_kira_f_veil", "back": "yok_kira_f_cloak", "torso": "yok_kira_f_cuirass",
+		"outfit": {"head": "yok_kira_f_veil", "back": "xan_f_pc_envoy_cape", "torso": "yok_kira_f_cuirass",
 			"gloves": "yok_kira_f_gauntlets", "legs": "yok_kira_f_mail_skirt", "feet": "yok_kira_f_greaves"},
 		"dye2": {"ground": "#2c4f9e", "accent": "#efeae0", "solid": ["back"]},   # (blue, white trim, a white cloak dyed through)
 		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
 		"seed": 1110,
-		"rev": 3,                              # (load_store: replaces a saved copy of an older Kiri once)
+		"rev": 4,                              # (load_store: replaces a saved copy of an older Kiri once)
 	},
 	{
 		"id": "pc_rigo",
