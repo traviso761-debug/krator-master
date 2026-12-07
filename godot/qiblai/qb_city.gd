@@ -153,6 +153,13 @@ func build(host: Node3D) -> void:
 			_add_pbr_box(oil_root, static_body, "PitchCistern_%d" % di, Vector3(dx - 11.0, dy + 0.9, dz + 10.0), Vector3(6.2, 2.2, 6.2), m_sand)
 			metrics["oil_seeps"] += 1
 
+	# Walking-beam pump & bitumen still between the two derrick rows (ASSETS-NEEDED A)
+	var still_y := float(host.call("height_at", -490.0, -12.0))
+	var pump: Node3D = KratorHeroStationRig.make("qiblai_oilfield_pump_and_still",
+		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-490.0, still_y, -12.0)))
+	if pump != null:
+		oil_root.add_child(pump)
+
 	# 5. Gap-Free World-PBR Interiors (Hall of Decree with 8 Prismarchy Pillar Colors + Pilgrim Hospice)
 	var ibody := StaticBody3D.new()
 	ibody.name = "QiblaiInteriorColliders"

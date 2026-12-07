@@ -76,8 +76,8 @@ const FAUNA_SPECS: Dictionary = {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "pack-glyptodont",
 		"tack_slots": ["Slot_Tack_TwoHorns", "Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage", "Slot_Tack_QiblaiTithe", "Slot_Tack_XanaduHeavyVault"],
-		"move_clip": "walk",
-		"idle_clip": "idle_graze",
+		"move_clip": "m2m/walk",
+		"idle_clip": "m2m/idle_graze",
 		"flying": false,
 		"stride_mps": 1.05,
 	},
@@ -1538,6 +1538,7 @@ static var _fauna_clip_libs := {}
 
 ## the animal's clips more (godot/tools/fauna_clips.py: data/vehicles/fauna_clips/<node>.glb, retargeted from Mesh2Motion's
 ## CC0 horse) as the library "m2m": m2m/eat, m2m/sleep, m2m/idle_stand, m2m/couch, m2m/couched, m2m/rise. Absent: nothing
+## The pack-glyptodont also has m2m/walk, m2m/trot, m2m/idle, m2m/idle_graze and m2m/halt_kneel (its own heavy gait)
 func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
 	var path := "res://data/vehicles/fauna_clips/%s.glb" % node_name
 	if ap.has_animation_library("m2m") or not FileAccess.file_exists(path):
@@ -1569,7 +1570,7 @@ func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
 						var tp := String(b.track_get_path(ti))
 						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
 						b.track_set_path(ti, NodePath(prefix + ":" + bone))
-					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched"] else Animation.LOOP_NONE
+					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched", "walk", "trot", "idle", "idle_graze"] else Animation.LOOP_NONE
 					lib.add_animation(nm, b)
 		scene.free()
 		_fauna_clip_libs[key] = lib

@@ -42,10 +42,12 @@ def classify_pivot_mode(nm: str) -> str:
         return "striker_z"
     if "striker" in low or "clapper" in low:
         return "striker_x"
-    if "bellyoke" in low:
+    if "bellyoke" in low or "basketsway" in low:
         return "bell_yoke_x"
     if "beamtilt" in low or "balancebeam" in low:
         return "lever_osc_z"
+    if "floatbucket" in low or "burnerflame" in low:
+        return "hoist_tiny_y"
     if any(k in low for k in ("divercage", "bosunchair", "bucketrope", "counterweightblock", "pullrope")):
         return "hoist_y"
     if "panpivot" in low:
@@ -75,7 +77,7 @@ def _non_joint_mask(mode: str, lpts: np.ndarray) -> np.ndarray:
         return (np.hypot(x, z) > 0.095) & (np.abs(y) > 0.055)
     if mode == "spin_z":
         return np.hypot(x, y) > 0.095
-    if mode in ("hoist_y", "platen_drop_y", "screw_press_y", "scale_pan_y"):
+    if mode in ("hoist_y", "hoist_tiny_y", "platen_drop_y", "screw_press_y", "scale_pan_y"):
         # Central vertical hoist rope/chain/guide-screw (`hypot(x, z) <= 0.065`) or top shackle (`y > y_max - 0.12`) engages overhead sheave/arch
         return (np.hypot(x, z) > 0.065) & (y < float(y.max()) - 0.10)
     if mode in ("slide_x", "slide_z"):
@@ -212,6 +214,8 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
                 rmat = rot_z(abs(math.sin(clock_sec * 2.2)) * 0.16)
             elif mode == "bell_yoke_x":
                 rmat = rot_x(math.sin(clock_sec * 2.6) * 0.14)
+            elif mode == "hoist_tiny_y":
+                pos[1] += math.sin(clock_sec * 1.4 + idx * 0.5) * 0.025
             elif mode == "hoist_y":
                 pos[1] += math.sin(clock_sec * 1.4 + idx * 0.5) * 0.14
             elif mode == "scale_pan_y":

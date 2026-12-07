@@ -223,12 +223,15 @@ func load_post(key: String) -> bool:
 		"WatchArmorersChest", Vector3(-5.2, hy + 0.03, 17.2), 0.1, 1.0, Vector3(1.0, 0.8, 0.8), ibody)
 	place_runtime_glb(interiors_root, "res://data/props/trade/birch_tar_cask.glb",
 		"WatchPitchCask", Vector3(5.2, hy + 0.03, 17.2), -0.3, 1.0, Vector3(0.8, 0.9, 0.8), ibody)
+	# the hired musketeers' matchlock rack on the watch hall's back wall (ASSETS-NEEDED B)
+	place_runtime_glb_node(interiors_root, "res://data/props/world/xanadu_frontier_props_kit.glb",
+		"Marches_MatchlockArmoryRack", "WatchMatchlockRack", Vector3(3.0, hy + 0.03, 9.2), 0.0, 1.0, Vector3(2.2, 1.5, 0.7), ibody)
 	if key == "strongwall":
 		place_runtime_glb(interiors_root, "res://data/xanadu/gihon_fifth_bullion_scale.glb",
 			"StrongwallAssayScale", Vector3(4.2, hy + 0.03, 13.5), 0.0, 1.0, Vector3(2.0, 2.0, 1.6), ibody)
 	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
 	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
-	var taken := [[0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
+	var taken := [[3.0, 9.2, 1.2, 0.4], [0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
 		[5.4, 14.8, 0.9, 0.4], [0.0, 16.5, 0.9, 0.9], [-5.2, 17.2, 0.6, 0.5], [5.2, 17.2, 0.5, 0.5]]
 	if key == "strongwall":
 		taken.append([4.2, 13.5, 1.1, 0.9])

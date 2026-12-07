@@ -2257,6 +2257,84 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.40,
 		"audio_kind": "bell",
 	},
+	"strongbow_nock_balloon_rig": {
+		"glb_path": "res://data/stations/xanadu_frontier/strongbow_nock_balloon_rig.glb",
+		"culture": "xanadu",
+		"title": "Nock Landing Pad Moored Signal Balloon",
+		"prompt": "Fire the Brass Oil-Burner & Check the Mooring Lines",
+		"lore": "Saffron and azure oiled-silk gores over a wicker basket, tethered to bronze cleats on the Nock pad, signal the lift towns of the scarp below.",
+		"npc_clip": "inspect_device",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 2.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.45,
+		"audio_kind": "flame",
+	},
+	"qiblai_oilfield_pump_and_still": {
+		"glb_path": "res://data/stations/xanadu_frontier/qiblai_oilfield_pump_and_still.glb",
+		"culture": "qiblai",
+		"title": "West Gate Walking-Beam Oil Pump & Bitumen Still",
+		"prompt": "Set the Walking Beam Nodding & Stoke the Pitch Still",
+		"lore": "A timber samson post nods the pump beam over the seep well while the brick firebox boils crude in a copper vat and the coil drips pitch for the Decree's roofs.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.4, 0.0, 1.75),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
+	"lightwall_moonglass_kiln": {
+		"glb_path": "res://data/stations/xanadu_frontier/lightwall_moonglass_kiln.glb",
+		"culture": "xanadu",
+		"title": "Glazier Moonglass Annealing Kiln",
+		"prompt": "Open the Kiln Door & Turn the Annealing Batch",
+		"lore": "An alabaster and basalt oven keeps moonglass panes at a slow amber glow so they cool without cracking; the blowpipes rest racked on its flank.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.2, 0.0, 2.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "flame",
+	},
+	"frontier_barricade_toll_gate": {
+		"glb_path": "res://data/stations/xanadu_frontier/frontier_barricade_toll_gate.glb",
+		"culture": "dalab",
+		"title": "Frontier Basalt-and-Log Toll Gate",
+		"prompt": "Raise the Customs Boom & Collect the Road Toll",
+		"lore": "Twin basalt pillars cribbed in logs carry a split portcullis over the road; a counterweighted boom and a customs table take the toll from every caravan.",
+		"npc_clip": "inspect_device",
+		"npc_prop": "",
+		"operator_offset": Vector3(3.0, 0.0, 2.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"gihon_opal_barge_wharf_crane": {
+		"glb_path": "res://data/stations/xanadu_frontier/gihon_opal_barge_wharf_crane.glb",
+		"culture": "xanadu",
+		"title": "Lake Gate Treadwheel Wharf Crane",
+		"prompt": "Walk the Treadwheel & Swing the Jib over the Barge",
+		"lore": "Men walk the oak treadwheel to wind the hoist while the bronze-collared mast slews its jib over the Opal River barges at the Lower Lake quays.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.1, 0.0, 2.05),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
+	"lightwall_lapidary_wheel": {
+		"glb_path": "res://data/stations/xanadu_frontier/lightwall_lapidary_wheel.glb",
+		"culture": "xanadu",
+		"title": "Glazier Treadle Lapidary Wheel",
+		"prompt": "Pump the Treadle & Polish Black Opal",
+		"lore": "A seated cutter rocks the treadle to spin the flywheel and the horizontal lap while a gourd drips water on the opal.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.1, 0.0, 0.75),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -2370,6 +2448,7 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "dalab_hall_of_reformation_vat_couch_rig", "landmark": "Hall of Reformation", "pos": Vector3(22.0, 0.0, -18.0), "yaw": -PI * 0.5, "use_terrain_y": true},
 		{"station_id": "dalab_ledge_cable_lift_winch_rig", "landmark": "Ledge Scarp Freight Headframe", "pos": Vector3(-32.0, 0.0, 28.0), "yaw": PI, "use_terrain_y": true},
 		{"station_id": "dalab_span_pillar_signal_watch_rig", "landmark": "Great Span Bridge Semaphore Pier", "pos": Vector3(38.0, 0.0, 30.0), "yaw": 0.3, "use_terrain_y": true},
+		{"station_id": "frontier_barricade_toll_gate", "landmark": "Frontier Road Toll Gate & Customs Boom", "pos": Vector3(0.0, 0.0, 44.0), "yaw": 0.0, "use_terrain_y": true},
 	],
 	"fellgangs": [
 		{"station_id": "fg_barricade_rail_portcullis_rig", "landmark": "Barricade Pass Defile Gate", "pos": Vector3(0.0, 0.0, 20.0), "yaw": 0.0, "use_terrain_y": true},
@@ -3156,13 +3235,13 @@ static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 		return "striker_z"
 	if low.contains("striker") or low.contains("clapper"):
 		return "striker_x"
-	if low.contains("bellyoke"):
+	if low.contains("bellyoke") or low.contains("basketsway"):
 		return "bell_yoke_x"
 	if low.contains("pdoomneedle"):
 		return "pdoom_needle_z"
 	if low.contains("beamtilt") or low.contains("balancebeam"):
 		return "lever_osc_z"
-	if low.contains("floatbucket"):
+	if low.contains("floatbucket") or low.contains("burnerflame"):
 		return "hoist_tiny_y"
 	if low.contains("decksettle"):
 		return "hoist_small_y"
