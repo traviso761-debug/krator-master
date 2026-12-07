@@ -27,7 +27,7 @@ step down slopes (all below). The sheets are in
 
 **Rolled by the seed** (cannot be set in the record): height 13 to 23 m, width 3.2 to 6.2 m, depth 2.0 to 4.4 m, each
 then multiplied by the kind's own proportions (`SHAPE` in the generator: height 0.62 to 1.45, width 0.8 to 2.2, depth
-0.7 to 1.9); taper, asymmetry, lean (twins and circles), pipe count, body stone (glyph about 3 in 10, relief about 2 in
+0.7 to 1.4); taper, asymmetry, lean (twins and circles), pipe count, body stone (glyph about 3 in 10, relief about 2 in
 10; else dark, pale or cast, dark twice as likely), metal (bronze, iron, gold; half the bronze rolls are copper; the
 glyph and relief stones never take gold), base (saucer, flared roots, stepped, twin feet, plinth), and four switches:
 comb teeth, flange ring, gold inlay plate, crown spurs. Flange and spurs now go only on the kinds whose outline can
@@ -132,7 +132,7 @@ Each kind now has its own outline ([before](look/sheets/12-outlines-before.jpg),
 | 149 | wafer_caged | stack of broad and narrow plates |
 | 150 | tuning_fork | lyre |
 | 151 | circuit_spire | needle with a ring and offset vanes |
-| 152 | gouged_chevron | squat pyramid |
+| 152 | gouged_chevron | column folded in a zigzag of chevrons |
 | 153 | helical_shell | open corkscrew ribbon |
 | 154 | cycladic_idol | standing figure |
 | 155 | star_spindle | diamond held on struts |
@@ -140,9 +140,14 @@ Each kind now has its own outline ([before](look/sheets/12-outlines-before.jpg),
 | 157 | poem_stack | leaning stair |
 | 158 | reliquary_lantern | stacked deep roofs and a finial |
 | 159 | labyrinth_cubes | gate you can walk through |
-| 160 | kerf_grid | broad solid slab |
+| 160 | kerf_grid | sawn meander: four beds joined at alternate ends |
 
 Twins, triplets, circles and keeper precincts widen to clear the broader kinds.
+
+**The slab and the pyramid are gone** ([before and after](look/sheets/19-reshape.jpg)): the owner disliked the big flat
+square and pyramidal kinds, so `kerf_grid` and `gouged_chevron` were reshaped. Their names and seeds are unchanged, so a
+record that asked for one now gets the new shape. Neither takes the seed's flange bar, and each carries its own gold
+plate. The sheets marked "before" still show the old two.
 
 **Worlds that already place megaliths will look different**: the Pile's twin circuit_spires, the Lizardman town's
 helical_flute and labyrinth_cubes (the one at the Caiman reliquary is about 17 m wide), and the Tiguantin vault's
@@ -174,7 +179,7 @@ excluded from generation, since nothing fails.
 ### Judgement calls
 
 - **Outlines.** The kinds read apart standing and semi-ruined. The weakest: `winged_totem` still looks something like a
-  leafless tree, and `spomenik_fin` and `tuning_fork` are the closest pair.
+  leafless tree, and `spomenik_fin` and `tuning_fork` are the closest pair. The new `kerf_grid` is a third kind built of blocks, nearest to `poem_stack`.
 - **Ruined.** Slender and open kinds still read (crown_halo, circuit_spire, tuning_fork, organ_pipes); the wide solid
   ones (louvred, kerf_grid, labyrinth, poem_stack) end as much the same pile of blocks. `reliquary_lantern`'s fallen
   roof is one big slab on its edge (#179).
@@ -191,11 +196,6 @@ excluded from generation, since nothing fails.
 - **Scale.** The footing courses and block joints are the only things that stay one size; the joints are faint at a
   distance.
 - **Night.** The stones go nearly black and only the cleft and the inlay's channels show. Lunar at 0.1 is close to off (#109).
-
-## Open
-
-- **Big flat square and pyramidal kinds.** The owner is not sure about them (2026-12-07; on the foot sheet,
-  `kerf_grid` and `gouged_chevron`). Nothing has been changed.
 
 ## Metals (replaced 2026-12-07)
 

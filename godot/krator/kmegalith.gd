@@ -75,7 +75,7 @@ const SHAPE := {
 	"wafer_caged": [0.82, 1.30, 1.20, 1.35, 0.80, 0.00, 0.90],
 	"tuning_fork": [1.15, 1.20, 0.90, 1.95, 0.95, 0.00, 0.70],
 	"circuit_spire": [1.45, 0.80, 0.70, 1.40, 0.65, 0.00, 0.60],
-	"gouged_chevron": [0.68, 2.00, 1.90, 1.15, 1.02, 0.00, 1.02],
+	"gouged_chevron": [1.05, 1.30, 1.00, 1.50, 0.92, 0.00, 1.10],
 	"helical_shell": [0.95, 1.40, 1.40, 1.45, 1.40, 1.40, 0.00],
 	"cycladic_idol": [0.95, 1.30, 0.80, 1.40, 0.60, 0.00, 0.80],
 	"star_spindle": [0.85, 1.40, 1.40, 2.10, 1.35, 1.35, 0.00],
@@ -83,12 +83,12 @@ const SHAPE := {
 	"poem_stack": [0.85, 1.30, 1.20, 2.00, 1.50, 0.00, 0.85],
 	"reliquary_lantern": [0.68, 1.40, 1.40, 1.80, 0.85, 0.85, 0.00],
 	"labyrinth_cubes": [0.62, 2.20, 1.00, 1.10, 1.08, 0.00, 1.00],
-	"kerf_grid": [0.88, 2.10, 0.75, 1.05, 1.02, 0.00, 1.05],
+	"kerf_grid": [0.94, 1.95, 0.95, 1.10, 1.08, 0.00, 1.05],
 }
 ## which kinds take which of the seed's trim (a flange bar or crown horns would spoil most outlines)
-const FLANGED := ["crown_halo", "kerf_grid", "stacked_core"]
+const FLANGED := ["crown_halo", "stacked_core"]
 const SPURRED := ["kerf_grid", "cast_pillar"]
-const NO_PLATE := ["flared_beacon", "star_spindle", "reliquary_lantern", "tuning_fork"]
+const NO_PLATE := ["flared_beacon", "star_spindle", "reliquary_lantern", "tuning_fork", "kerf_grid", "gouged_chevron"]
 
 
 # sizes in metres that do not grow with scale: what makes a big stone read big
@@ -970,13 +970,28 @@ static func _build_anatomy(
 			_ring(B, bm, h * 0.66, w * 0.55, w * 0.10, d * 0.30, 14, false)
 			B.box(bm, Vector3(0.0, h * 0.66, 0.0), Vector3(w * 1.10, 0.30 * sc, d * 0.16), 0.0, false)
 		"gouged_chevron":
-			# a broad squat pyramid bitten by chevron ribs
-			B.frustum(sm, 0.0, 0.0, 0.0, h, w, d, w * 0.14, d * 0.14, true, true, false)
-			for ci in range(3):
-				var y := h * (0.30 + float(ci) * 0.22)
-				var k := 1.0 - 0.86 * (y / h)
-				for sgn: float in [-1.0, 1.0]:
-					_strut(B, bm, Vector2(0.0, y - h * 0.09), Vector2(sgn * w * (0.50 * k + 0.04), y + h * 0.02), h * 0.045, d * k * 1.10, false)
+			# a tall column folded left and right in chevrons, each elbow gouged and banded
+			var kink := w * (0.34 if asym >= 0.0 else -0.34)
+			var nodes := [Vector2(0.0, 0.0), Vector2(kink, h * 0.27), Vector2(-kink, h * 0.55), Vector2(kink, h * 0.80),
+				Vector2(0.0, h * 1.02)]
+			var wide := [0.70, 0.62, 0.54, 0.44, 0.16]
+			var thick := [1.00, 0.78, 0.92, 0.68]
+			for i in range(4):
+				var a: Vector2 = nodes[i]
+				var b: Vector2 = nodes[i + 1]
+				var wa := w * float(wide[i])
+				var wb := w * float(wide[i + 1])
+				var half := d * float(thick[i]) * 0.5
+				# sheared, so each segment's ends stay level and meet the next in a clean mitre
+				B.push(Transform3D(Basis(Vector3.RIGHT, Vector3((b.x - a.x) / (b.y - a.y), 1.0, 0.0), Vector3.BACK), Vector3(a.x, a.y, 0.0)))
+				B.frustum(sm, 0.0, 0.0, 0.0, b.y - a.y, wa, half * 2.0, wb, half * 2.0, true, true, true)
+				B.pop()
+				if i > 0:
+					B.box(bm, Vector3(a.x, a.y, 0.0), Vector3(wa * 1.10, 0.42 * sc, d * 1.06), 0.0, false)
+				var mid := a.lerp(b, 0.5)
+				_strut(B, bm, a.lerp(b, 0.18), a.lerp(b, 0.82), w * 0.07, half * 2.0 + 0.16 * sc, false)
+				if i == 2 and bool(dna["gold_inlays"]):
+					B.box(gm, Vector3(mid.x, mid.y, half + 0.06 * sc), Vector3(w * 0.22, h * 0.07, 0.18 * sc), 0.0, false)
 		"helical_shell":
 			# an open corkscrew: one broad ribbon winding up round a thin axis, daylight between the turns
 			B.box(bm, Vector3(0.0, h * 0.48, 0.0), Vector3(w * 0.12, h * 0.96, w * 0.12), 0.0, true)
@@ -1051,12 +1066,29 @@ static func _build_anatomy(
 			B.box(bm, Vector3(0.0, h * 0.75, 0.0), Vector3(w * 1.08, h * 0.035, d * 0.96), 0.0, false)
 			B.box(sm, Vector3(asym * w * 0.2, h * 1.08, 0.0), Vector3(w * 0.36, h * 0.18, d * 0.74), 0.0, true)
 		"kerf_grid":
-			# a solid slab nearly as wide as it is tall, cut by a grid of saw kerfs
-			B.frustum(sm, 0.0, 0.0, 0.0, h, w, d, w * 0.96, d * 0.90, true, true, false)
-			for ki in range(4):
-				B.box(bm, Vector3(0.0, h * (0.22 + float(ki) * 0.20), 0.0), Vector3(w * 1.03, 0.30 * sc, d * 1.04), 0.0, false)
-			for kv: float in [-w * 0.30, -w * 0.10, w * 0.10, w * 0.30]:
-				B.box(bm, Vector3(kv, h * 0.52, 0.0), Vector3(0.26 * sc, h * 0.76, d * 1.04), 0.0, false)
+			# a sawn meander: four heavy beds, each joined to the next at alternate ends, with deep kerfs between them
+			var way := 1.0 if asym >= 0.0 else -1.0
+			# [bottom, top, left, right, depth] as parts of h, w, w, w, d
+			var beds := [[0.00, 0.17, -0.54, 0.46, 1.00], [0.27, 0.44, -0.40, 0.52, 0.86], [0.54, 0.71, -0.50, 0.30, 0.96],
+				[0.81, 1.00, -0.24, 0.40, 0.74]]
+			var joins := [[0.16, 0.28, 0.16, 0.42], [0.43, 0.55, -0.37, -0.10], [0.70, 0.82, 0.02, 0.28]]
+			for i in range(4):
+				var bed: Array = beds[i]
+				var x0 := way * w * float(bed[2])
+				var x1 := way * w * float(bed[3])
+				var cy := h * (float(bed[0]) + float(bed[1])) * 0.5
+				var bh := h * (float(bed[1]) - float(bed[0]))
+				var bd := d * float(bed[4])
+				B.box(sm, Vector3((x0 + x1) * 0.5, cy, 0.0), Vector3(absf(x1 - x0), bh, bd), 0.0, true)
+				for f: float in [0.28, 0.72]:
+					B.box(bm, Vector3(lerpf(x0, x1, f), cy, 0.0), Vector3(0.26 * sc, bh * 0.72, bd + 0.14 * sc), 0.0, false)
+			for join: Array in joins:
+				var x0 := way * w * float(join[2])
+				var x1 := way * w * float(join[3])
+				B.box(sm, Vector3((x0 + x1) * 0.5, h * (float(join[0]) + float(join[1])) * 0.5, 0.0),
+					Vector3(absf(x1 - x0), h * (float(join[1]) - float(join[0])), d * 0.56), 0.0, true)
+			if bool(dna["gold_inlays"]):
+				B.box(gm, Vector3(way * w * 0.08, h * 0.905, d * 0.37 + 0.04 * sc), Vector3(w * 0.16, h * 0.13, 0.18 * sc), 0.0, false)
 		_:
 			# "cast_pillar": a tall round column ringed by broad collars under a disc capital (refs 9839473b, 495c0d5f, 39a1e71f)
 			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.30 * tap, 14, true, true, true)
@@ -1185,7 +1217,7 @@ static func _cleft(B: KBuild, mats: Dictionary, glow: String, state: String, cyc
 		slit_k = "mega_slit_ruined_amber" if glow == "amber" else "mega_slit_ruined_cyan"
 	if not mats.has(slit_k):
 		return
-	var split := {"spomenik_fin": 0.95, "stacked_core": 0.72, "crown_halo": 0.64, "wafer_caged": 0.88, "tuning_fork": 0.90, "circuit_spire": 0.92, "helical_shell": 0.86, "star_spindle": 0.85, "helical_flute": 0.78, "reliquary_lantern": 0.58, "kerf_grid": 0.86}
+	var split := {"spomenik_fin": 0.95, "stacked_core": 0.72, "crown_halo": 0.64, "wafer_caged": 0.88, "tuning_fork": 0.90, "circuit_spire": 0.92, "helical_shell": 0.86, "star_spindle": 0.85, "helical_flute": 0.78, "reliquary_lantern": 0.58}
 	var body := _marks(B)
 	var hc := h * float(split.get(fam, 0.82))
 	if split.has(fam):
@@ -1196,7 +1228,11 @@ static func _cleft(B: KBuild, mats: Dictionary, glow: String, state: String, cyc
 		for side: float in [-1.0, 1.0]:
 			var face := -INF
 			for f: float in [0.15, 0.5, 0.85]:
-				face = maxf(face, _face_z(B, body0, body, 0.0, y0 + seg * f, side))
+				var z := _face_z(B, body0, body, 0.0, y0 + seg * f, side)
+				if z == -INF and fam == "kerf_grid":
+					face = -INF   # no stub of light hanging into a kerf
+					break
+				face = maxf(face, z)
 			if face > 0.23 * sc:
 				B.box(slit_k, Vector3(0.0, y0 + seg * 0.5, side * (face - 0.07 * sc)), Vector3(0.28 * sc, seg, 0.22 * sc), 0.0, false)
 
