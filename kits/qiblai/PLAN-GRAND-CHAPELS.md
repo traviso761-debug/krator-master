@@ -260,8 +260,10 @@ the eight (`godot/grand_chapels.tscn`: the gallery is walked, its upper shelves 
 Not built, and the owner's to say:
 
 1. **Where the Grand Library stands at Longsong.** `settlements/longsong`'s plan (30 buildings, `src/40-ls-plan.js`) does
-   not hold it, and its page is not rebuilt. The White Palace already has a library and the Red Palace the Great Archive:
-   is this a third, public one in the lower ward (my guess: by the printing house), or does it replace the White Palace's?
+   not hold it, and its page is not rebuilt. **[owner, 2026-12-07: it "replaces white palace's"]**: the White Palace's
+   library moves into it (the plan's `library` place, STUDY_IN, 700; the White Palace's record names the library among its
+   rooms); the Red Palace keeps the Great Archive and the depths the Sealed Library. Still to say: where on the grounds
+   it stands, and what the White Palace's emptied room becomes.
 2. **The Gjár's house** is 350 monks [owner's site list]; this building is its temple and chapter, not its dormitories.
    It is not yet placed on `openworld/oidong-highrift`'s site, and its ranges and gate hall are solid, as every temple's
    side rooms are.

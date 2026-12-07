@@ -11,7 +11,8 @@
    The Grand Library of Longsong (key 'library'): a tower of five storeys of stacks over the room of the Open Record, under a blue
      tile cone; a reading hall for a nave, galleried: shelves down both walls on two levels (style.stacks 2), a walk on brackets
      reached by a flight at each wall, a book of lore at every shelf on both (88wab, XLORE), reading desks for seats, electric
-     lamps (the Order has them). Where it stands at Longsong is the owner's to say: settlements/longsong's plan does not hold it yet.
+     lamps (the Order has them). It replaces the White Palace's library (the owner, 2026-12-07); settlements/longsong's plan does
+     not hold it yet, and where on the grounds it stands is still the owner's to say.
    The Singing Gjár's temple and field chapterhouse (key 'gjar'; openworld/oidong-highrift: the Order's house, 350): the Order
      "keep watch on its singing crystal fissures" (LORE.md 6.15). A court house: the gate hall, a court between two ranges, the
      temple at its head, a lookout lantern over the sanctum. In the nave's east wall eight listening horns, one trained on each

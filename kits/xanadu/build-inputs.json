@@ -513,7 +513,7 @@
     "kits/xanadu/extra/88wb-xt-temple-hall.js": "6cf81527ec3237c2f3ef80a73e665a45da14e986d5693ac9275b9ce907f43961",
     "kits/xanadu/extra/88wc-xt-grand.js": "d6861c9b4c60f931e9a2ae3b05171815dd3034c46c6e74e1ed742944e9192427",
     "kits/xanadu/extra/88wd-xt-temple-lights.js": "ae7194cd57792e8ad6b4fa714d6424b180b43b8bfacd80e4fff7525fc06b6264",
-    "kits/xanadu/extra/88we-xt-order-houses.js": "6f7146c0518acce923421b76eb183f2f25c0f16359f13a374f2542f14db894f7",
+    "kits/xanadu/extra/88we-xt-order-houses.js": "0fb6b619a811d8b1b29dbb4f722ee29e3ce73010b453a63d8f7d1a68b8ef85e1",
     "kits/xanadu/extra/88x-xt-temple-parts.js": "2d25b64336f4a8a381dfcbab81911b5faf7e0f7c9ddc050407f67be3b68c0d08",
     "kits/xanadu/extra/88xb-xt-temples.js": "62577c0d9cad3e4c6425a74de63138cf480979e1ff60bc92d9c614f62cc8f716",
     "kits/xanadu/extra/88xc-xt-temple-hall-draw.js": "025d12639f31834bf9649c6d005135c23972a0dd2ac38e78306c6191e7fa8459",
@@ -723,16 +723,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest-temples.json": "ec45b08ad82b8ffb562a73ad45ed00f367b56fccad87ea4e90597b3bbacb20fa",
+    "kits/xanadu/build-manifest-temples.json": "96e0b52db44f39bdb8c67008224a65c9ed08edbae08f144027196bef669c0d07",
     "kits/xanadu/build-manifest.json": "44edcb835e8609fbc26e3e94ba8e951d1224740847266c9091ce1f9aac8c5a28",
-    "kits/xanadu/dist/xanadu-temples.html": "669163b398126260e3222599abfcacc80713c8b4c9bcbf5ec41aadedaa800b3c",
+    "kits/xanadu/dist/xanadu-temples.html": "e510318a6c4294fd7f99fbe9664cc95c384815ff31df8e7eb159af5deb97db37",
     "kits/xanadu/dist/xanadu-temples.tex.xanadu-2.js": "8482e7db1a033baac796c1f65ba10312e4b2c3ea2c592fdedc5d3f1c0f86df78",
     "kits/xanadu/dist/xanadu-temples.tex.xanadu.js": "1131d046efe5f832d36a77197ff88146878cd8bd520804c05baa0b7ebcff2200"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest-temples.json": "ec45b08ad82b8ffb562a73ad45ed00f367b56fccad87ea4e90597b3bbacb20fa",
+    "kits/xanadu/build-manifest-temples.json": "96e0b52db44f39bdb8c67008224a65c9ed08edbae08f144027196bef669c0d07",
     "kits/xanadu/build-manifest.json": "44edcb835e8609fbc26e3e94ba8e951d1224740847266c9091ce1f9aac8c5a28",
-    "kits/xanadu/dist/xanadu-temples.html": "669163b398126260e3222599abfcacc80713c8b4c9bcbf5ec41aadedaa800b3c",
+    "kits/xanadu/dist/xanadu-temples.html": "e510318a6c4294fd7f99fbe9664cc95c384815ff31df8e7eb159af5deb97db37",
     "kits/xanadu/dist/xanadu-temples.tex.xanadu-2.js": "8482e7db1a033baac796c1f65ba10312e4b2c3ea2c592fdedc5d3f1c0f86df78",
     "kits/xanadu/dist/xanadu-temples.tex.xanadu.js": "1131d046efe5f832d36a77197ff88146878cd8bd520804c05baa0b7ebcff2200"
    }
