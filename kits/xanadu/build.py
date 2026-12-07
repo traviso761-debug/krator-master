@@ -2,6 +2,7 @@
 """The Xanadu kit's own sheet: dist/xanadu.html (README.md, "Its own sheet"; MODULARITY-PLAN.md step 4).
 
     python3 build.py                    # build the sheet (python3 tools/build.py kits/xanadu records its inputs)
+    python3 build.py --temples          # build dist/xanadu-temples.html: the modular temples (PLAN-MODULAR-TEMPLES.md)
     python3 build.py --no-checks        # skip the port lint and the shared-scope and seed checks
     python3 build.py --list-sources     # the repo files the page is made of (tools/dep_graph.py)
 
@@ -65,6 +66,29 @@ def interiors_bundle():
     import kit_bundle
     return kit_bundle.bundle(['xanadu-citadel'])
 
+
+# the modular temples (PLAN-MODULAR-TEMPLES.md; 2026-12-07): a page of their own, dist/xanadu-temples.html, from targets/temples/
+# (its rows and views), with the Orders (88v), the record (88w: XTEMPLE, on core/modhouse), the parts (88x) and the frame and defs
+# (88xb) from extra/, and the sheet's own library bind and tags read in place. The kit's sheet does not take them.
+TEMPLES = '--temples' in sys.argv
+XT_DATA = ('88v-xt-orders.js', '88w-xt-temple-record.js', '88x-xt-temple-parts.js')   # no builders (88xb's defs reseed)
+if TEMPLES:
+    XT = list(XT_DATA) + ['88xb-xt-temples.js']
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in XT})
+    paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
+    S = ksheet.compose(HERE, paths, generative=generative + ['88xb-xt-temples.js'], pack='xanadu',
+                       virtual={'69d-interiors-bundle.js': interiors_bundle()}, target='temples')
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'xanadu-temples.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-temples.json
+        with open(os.path.join(HERE, 'build-manifest-temples.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
 
 S = ksheet.compose(HERE, paths, generative=generative, pack='xanadu', virtual={'69d-interiors-bundle.js': interiors_bundle()})
 BSRC.report()   # --list-sources: every file read above, then exit

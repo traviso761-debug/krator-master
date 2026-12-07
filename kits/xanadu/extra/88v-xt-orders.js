@@ -12,6 +12,7 @@
      room       {kind (a kits/interiors room kind; xt_* are new), name, what, pieces [catalog keys]}: its side room
      lean       {plan, crown, flank, skin, family, win}: for each menu a list of groups, most wanted first; the first group with a
                 member the temple may have takes XORDER.LEAN of the menu's weight. The rest keep their own weights between them.
+     only       {skin: [...]}: the skins it keeps to outright, where a predisposition is not enough (the White Lily's temples are white)
      lavish     a nudge on the sanctum's dial; electric: its lamps may be electric (on record for two Orders only)
      banner     a kits/catalog key, or null: owed
      touches    what stands outside
@@ -67,7 +68,7 @@ const XORDER=(function(){
    record:'medicine and healing: its house in Qiblai is its head house and the city\'s hospital; it runs the latex house at Kirstabal',
    venerate:{id:'lily',name:'the Lily',what:'a white lily growing in a basin of clear water on the throne, the healer\'s bowl before it',piece:null},
    room:{kind:'qb_hospital',name:'dispensary and ward',what:'ward beds, the apothecary\'s rack, a washing basin',pieces:[]},
-   lean:{plan:[['axial']],crown:[['gyaphib1'],['chhatri']],flank:[['none']],skin:[['marble'],['wash']],family:[['indian'],['tibetan']]},
+   lean:{plan:[['axial']],crown:[['gyaphib1'],['chhatri']],flank:[['none']],skin:[['marble'],['wash']],family:[['indian'],['tibetan']]},only:{skin:['marble','wash']},
    lavish:-.15,electric:false,banner:null,touches:['a lily pool','an herb bed against the south wall']}
  ];
  const byKey={};for(const O of list)byKey[O.key]=O;

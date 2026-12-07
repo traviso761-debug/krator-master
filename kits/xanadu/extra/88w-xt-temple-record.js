@@ -13,7 +13,8 @@
      XTEMPLE.capacity(T), .seats(T)   the nave's seats: counted from its floor, its aisle and its columns
      XTEMPLE.PARTS, .TIER, .CAP, .PLANS, .DOMES
    frame: {kind (the plan), plinth, storeys, masses [{id, cx, cz, w, d, y, h, levels}], rooms [{id, role, mass, level, rect, y, h,
-   access}], front (z of the front face), span, depth, sidesAt, side, flight}. The local frame is the kit's: origin at the lot's
+   access}], front (z of the front face), entry and entryY (the face the front's part stands on, and its floor above the plinth),
+   span, depth, sidesAt, side, flight {w, run, rise: out in front, from the ground to the terrace}, stepsRun. The local frame is the kit's: origin at the lot's
    centre on the ground, +x right, +z front, metres; a mass's y is above the plinth's top. Mass ids: sanctum (the crown stands on
    it; in the tower plan it is the whole shaft), nave, porch, side.a, side.b, stair, lower.
    Slot ids: crown, crown.nave, front, flank.L, flank.R, <mass>.band, <mass>.<face>.<level>.<bay> (faces F E W O: O a side
@@ -59,7 +60,7 @@ const XTEMPLE=(function(){
   pargate:{slot:'front',wealth:ALL,tris:700,proj:1.2,name:'parabolic gate between pylons'},
   /* the flankers, a pair at the nave's front corners */
   minaret:{slot:'flank',wealth:ALL,tris:900,f:[.6,.85],r:.7,name:'minaret'},
-  drum:{slot:'flank',wealth:ALL,tris:700,f:[.12,.4],r:1.5,name:'drum tower'},
+  drum:{slot:'flank',wealth:ALL,tris:700,f:[.12,.4],r:1.5,name:'drum tower'},   /* r: a town temple's; a chapel's is 1.05 */
   fchhatri:{slot:'flank',wealth:ALL,tris:500,roof:2.3,r:.9,name:'chhatri'},
   pavilion:{slot:'flank',wealth:TM,tris:600,roof:2.7,r:1.1,name:'gilt pavilion'},
   /* the windows */
@@ -239,25 +240,27 @@ const XTEMPLE=(function(){
    room('nave','nave',mass('nave',0,tw,nw,nd,0,[nh]),0,M.porch?'porch':'street');
    if(M.sides>1){const D=sideDims(1);D.d=r2(Math.min(D.d,tw));room('side.b','devotion',mass('side.b',-side*(tw/2+D.w/2),tw-D.d,D.w,D.d,0,[D.h]),0,'nave');}
    F.sidesAt='shaft';frontZ=porch(nw,nh,tw+nd);
-  }else{   /* stacked: a lower tier with the side rooms at ground level, the nave and the sanctum on it, a flight up through its front */
+  }else{   /* stacked: a lower tier with the side rooms at ground level, the nave and the sanctum on it, a flight up its front from the ground */
    const sw=r2(R('s.w',M.sanctum.w)),sd=r2(sw*rng(seed,'s.dk',.85,1.05)),sh=r2(R('s.h',M.sanctum.h));
    const nw=r2(sw+R('n.over',M.nave.over)),nd=r2(sd*R('n.dk',M.nave.dk)),nh=r2(Math.min(R('n.h',M.nave.h),sh-.8));
-   const lh=r2(rng(seed,'l.h',3.0,3.6)),fw=r2(R('flight.w',M.flight)),run=r2(Math.ceil(lh/.17)*.3),T=r2(run+1.4);
-   const D0=sideDims(0);let walk=rng(seed,'l.walk',1.0,1.8);walk=r2(Math.max(walk,(fw+2*(D0.w+.4)-nw)/2));   /* the terrace all round: the temple's kora */
+   const lh=r2(rng(seed,'l.h',3.0,3.6)),fw=r2(R('flight.w',M.flight)),run=r2(Math.round((plinth+lh)/.17)*.34);   /* the kit's flight: 0.17 m risers, 0.34 m treads (xnFlight) */
+   const D0=sideDims(0),rd=r2(Math.max(D0.d,3.4)),T=r2(rd+.4);let walk=rng(seed,'l.walk',1.0,1.8);walk=r2(Math.max(walk,(fw+2*(D0.w+.4)-nw)/2));   /* the terrace all round: the temple's kora */
    const LW=r2(nw+2*walk),LD=r2(walk+sd+nd+T);
    const Lo=mass('lower',0,0,LW,LD,0,[lh]);
    room('sanctum','sanctum',mass('sanctum',0,walk,sw,sd,lh,[sh]),0,'nave');
    room('nave','nave',mass('nave',0,walk+sd,nw,nd,lh,[nh]),0,'terrace');
-   const rw=r2((LW-fw)/2),rd=r2(Math.min(T,Math.max(D0.d,3.4)));
+   const rw=r2((LW-fw)/2);
    for(let i=0;i<M.sides;i++){const sx=i===0?side:-side;room(sideIds[i],roles[i],Lo,0,'forecourt',{cx:r2(sx*(fw/2+rw/2)),cz:r2(LD-rd/2),w:rw,d:rd});}
-   F.sidesAt='lower';F.flight={w:fw,run,rise:lh};F.walk=walk;frontZ=LD;
+   F.sidesAt='lower';F.flight={w:fw,run,rise:r2(plinth+lh)};F.walk=walk;F.terrace=T;frontZ=LD;
   }
   /* onto the lot: the axis on its centre line, the back wall a margin off the back */
   let xm=0;for(const m of masses)xm=Math.max(xm,Math.abs(m.cx)+m.w/2);
-  const stepsRun=r2(Math.ceil(plinth/.17)*.3),yard=M.front+stepsRun;
+  /* the way up: steps up the plinth, or the stacked plan's flight from the ground to its terrace; both stand out in front */
+  const stepsRun=F.flight?0:r2(Math.max(2,Math.round(plinth/.17))*.34),yard=M.front+stepsRun+(F.flight?F.flight.run:0);
   const lot={w:Math.ceil(2*xm+2*M.margin),d:Math.ceil(frontZ+yard+M.back)},dz=r2(-lot.d/2+M.back);
   for(const m of masses)m.cz=r2(m.cz+dz);for(const r of rooms)r.rect.cz=r2(r.rect.cz+dz);
-  F.masses=masses;F.rooms=rooms;F.front=r2(frontZ+dz);F.span=r2(2*xm);F.depth=r2(frontZ);F.stepsRun=stepsRun;
+  const nv=masses.find(m=>m.id==='nave');
+  F.masses=masses;F.rooms=rooms;F.front=r2(frontZ+dz);F.entry=F.flight?r2(nv.cz+nv.d/2):F.front;F.entryY=F.flight?nv.y:0;F.span=r2(2*xm);F.depth=r2(frontZ);F.stepsRun=stepsRun;
   F.storeys=Math.max.apply(null,masses.map(m=>m.levels.length))+(plan==='stacked'?1:0);
   return{lot,frame:F};}
 
@@ -265,7 +268,9 @@ const XTEMPLE=(function(){
  function styleOf(seed,tier,F,o){o=o||{};const M=TIER[tier],O=XO.get(o.order),L=O?O.lean:{},S={};
   S.order=O?O.key:null;S.site=o.site||'town';
   S.family=pickW(seed,'family',leaned(FAMILY[F.kind],L.family));const Fm=FAM[S.family];
-  S.skin=pickW(seed,'skin',leaned(Fm.skin,L.skin));
+  /* an Order may keep to some skins outright (O.only: the White Lily's temples are white) */
+  const skins=O&&O.only&&O.only.skin?Fm.skin.filter(e=>O.only.skin.indexOf(e[0])>=0):[];
+  S.skin=skins.length?pickW(seed,'skin',leaned(skins,L.skin)):O&&O.only&&O.only.skin?O.only.skin[0]:pickW(seed,'skin',leaned(Fm.skin,L.skin));
   S.win=pickW(seed,'win',leaned(Fm.win,L.win));
   S.wrap=pickW(seed,'wrap',Fm.wrap);
   S.lavish=r2(Math.max(.1,Math.min(1,rng(seed,'lavish',M.lavish[0],M.lavish[1])+(O?O.lavish:0))));
@@ -372,7 +377,7 @@ const XTEMPLE=(function(){
    cols:cols?cols.n:0,wrap:cols||S['nv.cols']?T.style.wrap:null,ceil:nm('sh.ceil'),light:nm('sh.light'),floor:nm('sh.floor'),
    nave:{cols:navecolsN(T),seats:seats(T),seating:nm('nv.seats'),walls:nm('nv.walls'),light:nm('nv.light')},lavish:T.style.lavish,pieces};}
 
- function needOf(T){const F=T.frame,p=PARTS[T.slots.front];return{front:r2(F.stepsRun+(p?p.proj:0)),w:F.span,d:F.depth};}
+ function needOf(T){const F=T.frame,p=PARTS[T.slots.front];return{front:r2(F.flight?F.flight.run:F.stepsRun+(p?p.proj:0)),w:F.span,d:F.depth};}
  /* the triangles beyond the parts': the masses (hollow, a level each), the flight, the columns of the nave */
  const extraTris=T=>{let t=0;for(const m of T.frame.masses)t+=520*m.levels.length;if(T.frame.flight)t+=300;return t+navecolsN(T)*120+900;};
 

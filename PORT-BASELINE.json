@@ -1988,6 +1988,10 @@
    "bytes": 910088,
    "sha256": "d6b7bfeea246479d87859f3528b360c50fb266327917994164f9d6245be5bab1"
   },
+  "kits/xanadu/dist/xanadu-temples.html": {
+   "bytes": 1747846,
+   "sha256": "78c2084d9439ce40930298bfc282a702eb009086c7d60bc1bdfc76361bce5a74"
+  },
   "kits/xanadu/dist/xanadu.html": {
    "bytes": 1661585,
    "sha256": "3b023e4e42f4a3c017138142057fc71aa30c02ef5647302dc4b7d51e26374aa6"

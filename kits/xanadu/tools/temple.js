@@ -47,7 +47,7 @@ function elevation(T) {
     for (const id of order) { const m = X.massOf(F, id); if (!m) continue; if (z >= m.cz - m.d / 2 && z <= m.cz + m.d / 2 && y - P >= m.y && y - P < m.y + m.h) put(z, y, GLYPH[id]); }
   }
   /* the flight up through the lower tier's front */
-  if (F.flight) for (let z = F.front - F.flight.run; z <= F.front; z += .5) { const top = P + F.flight.rise * (F.front - z) / F.flight.run; for (let y = P + .5; y < top; y++) put(z, y, '='); }
+  if (F.flight) for (let z = F.front; z <= F.front + F.flight.run; z += .5) { const top = F.flight.rise * (1 - (z - F.front) / F.flight.run); for (let y = .5; y < top; y++) put(z, y, '='); }
   const san = X.massOf(F, 'sanctum'), cid = T.slots.crown, cp = X.PARTS[cid], rise = H.crownTip - H.sanctumTop;
   for (let y = Math.floor(H.sanctumTop) + .5; y < H.crownTip; y++) { const t = Math.min(.999, (y - H.sanctumTop) / rise), hw = Math.max(.25, crownHalf(cid, t, cp.over, san.d / 2));
     for (let z = san.cz - hw; z <= san.cz + hw; z += .5) put(z, y, CROWN_GLYPH[cid] || '^'); }
@@ -66,9 +66,9 @@ function plan(T) {
   const lo = X.massOf(F, 'lower');
   for (let z = back + .5; z < zmax; z++) for (let x = -xm; x <= xm; x += .5) {
     if (lo && inR(lo, x, z)) put(x, z, ',');
-    for (const id of ['stair', 'porch', 'side.a', 'side.b', 'nave', 'sanctum']) { const m = X.massOf(F, id); if (m && inR(m, x, z)) put(x, z, GLYPH[id]); }
     for (const r of F.rooms) if (r.mass === 'lower' && inR(r.rect, x, z)) put(x, z, GLYPH[r.id]);
-    if (F.flight && Math.abs(x) <= F.flight.w / 2 && z >= F.front - F.flight.run && z < F.front) put(x, z, '=');
+    for (const id of ['stair', 'porch', 'side.a', 'side.b', 'nave', 'sanctum']) { const m = X.massOf(F, id); if (m && inR(m, x, z)) put(x, z, GLYPH[id]); }
+    if (F.flight && Math.abs(x) <= F.flight.w / 2 && z >= F.front && z < F.front + F.flight.run) put(x, z, '=');
     if (!F.flight && z >= F.front && z < F.front + F.stepsRun && Math.abs(x) <= 1.6) put(x, z, '=');
   }
   const fl = T.slots['flank.L'], nave = X.massOf(F, 'nave');

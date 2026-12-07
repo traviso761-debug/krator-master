@@ -22,7 +22,9 @@ and what is this plan's guess is marked: **[owner]** is on record in `LORE.md` 6
 4. *How far an Order bends the massing:* "strong but not absolute predisposition." An Order's first choice takes 70% of a
    menu (`XORDER.LEAN`); every Order can still draw every plan.
 
-**Status: T0 is done** (the record, the Orders as data, the test, the text tool; on no page). Section 10.
+**Status: T0, T1 and T2 are done** (the record, the Orders as data, the test, the text tool; the drawer and every part; a
+page of their own, `dist/xanadu-temples.html`). The temples are solid: the hollow walls and the furnished sanctum are T3.
+Section 10.
 
 ## 1. The script in one line
 
@@ -312,7 +314,7 @@ eight colours are tints on shared sets, not eight packs.
 | Step | What | Done when |
 |---|---|---|
 | T0 | the record: tiers, plans `axial` and `tower`, masses, slots, style, rules; `XORDER` as data; the text plan tool | the node test passes over 10,000 seeds; the owner reads a page of text plans |
-| T1 | the drawer and the parts that wrap existing helpers; `order: null` only | a row of 12 unaffiliated temples draws and verifies; the tri caps are set from measurement |
+| T1 (done) | the drawer and the parts that wrap existing helpers | a row of unaffiliated temples draws and verifies; the tri caps are set from measurement (owed: a GPU run) |
 | T2 | the new parts (minaret, drum tower, onion, keyhole, kiosk, glass) and plans `domed`, `stacked`, `court`; the textures checked | each part and plan in the block; gaps listed in `PROMPTS-NEEDED.md` |
 | T3 | the interior item, the three room kinds, `auditTemple`, and the shrine record with its nine layers | every temple hollow and furnished; the audit passes over 2,000 seeds |
 | T4 | the eight Orders: weights, rooms, sanctums, touches; the missing banners and focus pieces in the catalog | the eight-by-N block; the owner looks at eight sanctums |
@@ -328,6 +330,22 @@ cap); 9,959 of 10,000 chapels and all 10,000 town temples are distinct; an edit 
 the Order by edit moves no mass and no slot; thirteen negatives, each a fault and its fix. No page is built from it and
 `build.py` does not list the two fragments yet (T1 does). Measured: a chapel seats 8-81 and stands up to 23 m to the tip of
 its crown (a tower); a town temple seats 31-271 and stands up to 34 m.
+
+**T1 and T2 done (2026-12-07).** `extra/88x-xt-temple-parts.js` (`XT_DRAW`: ten crowns, five fronts, four flankers, eight
+windows) and `extra/88xb-xt-temples.js` (`xtDraw`: the platform and the way up, the masses, their roofs, the approach; the
+defs `xa_temple_chapel` and `xa_temple_town`). A lower mass is run into its taller neighbour by what the two batters open,
+so no gap shows between battered blocks. The stacked plan's flight stands out in front, from the ground to the terrace (the
+record moved it out of the lower tier: a notch cannot be cut in a battered block). The page: `python3 build.py --temples`
+(`targets/temples/`: a row an Order and one for none, two chapels and three town temples a row, a column one seed; a last
+row forces the plans and crowns the others do not draw). `python3 verify.py dist/xanadu-temples.html --assert` passes on
+software GL: 50 temples, every record keeping every rule, every plan and every crown drawn, 0.37 M triangles (the record's
+estimates run two to three times high; the caps stay until a GPU run measures them). The kit's own sheet is unchanged.
+
+Where the drawing departs from the proposal: a tiled or wave skin draws plumb walls (the kit's mosaic boxes), not battered
+ones; marble and red sandstone are the citadel's materials (`xMarW`, `xSandR`) on the kit's battered blocks, and fall back
+to tinted dressed stone on a page without the citadel's files; the White Lily keeps to marble and wash outright
+(`XORDER` `only`), since an orange White temple read wrong. Not yet drawn: the onion's ribs, a wave mosaic of its own
+(the kit's chevron tile stands in), roof life on the naves' flat roofs.
 
 Not in T0, and where it goes: the windows are one family a temple and placed by bay but not yet sized (T1); the interiors
 item, the stair's run in the tower and the door positions are T3, where the planner judges them; the `great` tier, the
