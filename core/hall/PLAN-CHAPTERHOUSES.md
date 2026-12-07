@@ -160,5 +160,6 @@ the saffron spoke's monastery is the Order's seat on the Prismatic Council, not 
 Not yet: the round windows' relief rings are flat rings; the galleries' arches are straight-headed piers under a band, not parabolic;
 Roketstad's chapter (HM-15) is `hl_rep_hall_chapter` on the Republic's halls page (`vncDraw`'s `cone` option gives it
 slate); Dilihan's (HM-13b) is `dil_hall_chapter` on its own halls page (`kits/dilihan` `build.py --halls`), taking `vncDraw`'s two
-new hooks, `D.pool` (the turquoise impluvium) and `D.court` (shade sails, zeer jars, the jali parapet); the other hosts' dresses (Dalab on this layer; Yuni's engine, Jimjam, Ys, Kautoa, Lux) are C2-C4's next steps;
+new hooks, `D.pool` (the turquoise impluvium) and `D.court` (shade sails, zeer jars, the jali parapet); Dalab's (HM-17, the regional chapter) is `dalab_hall_chapter` on Dalab's set page (`kits/dalab/extra/87hr`, `87hs`; `vncDraw`'s
+`D.pylon` gives it andesite pylons; no red and no teal; its old `dalab_chapterhouse` stays until C5); the rest of C2 on this layer is done; Yuni's engine (C3: Yuni, Locus, Verge) and Jimjam, Ys, Kautoa, Lux (C4) are next;
 nothing is placed in a town (C5).

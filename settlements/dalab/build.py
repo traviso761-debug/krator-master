@@ -151,6 +151,8 @@ DETERMINISTIC |= {'10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js',
                   '69f-furniture-bundle.js',
                   '88o-dalab-hollow-drum.js', '88p-dalab-mod-record.js', '88q-dalab-mod-parts.js',
                   '89y-dalab-interiors.js'}
+DETERMINISTIC |= {'11-core-hall.js', '12-core-hall-plan.js', '13-core-hall-layout.js', '14-core-hall-spec.js', '15-core-hall-chapter.js',
+                  '16-core-hall-chapter-plan.js', '87hr-dal-hall-record.js', '94h-vnh-hall-furnish.js'}   # core/hall (records: seeded by KRAND, no rnd()); the halls' furnishing pass
 for _d in ('furnish', 'walk'):
     DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', _d)) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'mask')) if f[0].isdigit() and f.endswith('.js')}
@@ -279,6 +281,15 @@ def build_one(target, do_checks, assert_origin):
         tgt['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
         tgt['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
         tgt['96m-modhouse-host.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '96m-modhouse-host.js')
+        # the Order's chapterhouse (core/hall PLAN-CHAPTERHOUSES.md, HM-17; 2026-12-07): core/hall, the Vernacular helper layer's hall
+        # and chapter drawers and its halls' furnishing pass read in place, the kit's record and dress (kits/dalab/extra 87hr, 87hs)
+        _hall = os.path.join(ROOT, 'core', 'hall')
+        tgt.update({'11-core-hall.js': os.path.join(_hall, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(_hall, '20-core-hall-plan.js'),
+                    '13-core-hall-layout.js': os.path.join(_hall, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(_hall, '40-core-hall-spec.js'),
+                    '15-core-hall-chapter.js': os.path.join(_hall, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(_hall, '70-core-hall-chapter-plan.js')})
+        _vex = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+        tgt.update({f: os.path.join(_vex, f) for f in ('87ha-vnh-hall-draw.js', '87hc-vnc-chapter-draw.js', '94h-vnh-hall-furnish.js')})
+        tgt.update(kdal.paths(kdal.HALLS))
         for _d in ('furnish', 'walk'):
             _dd = os.path.join(ROOT, 'core', _d)
             tgt.update({f: os.path.join(_dd, f) for f in os.listdir(_dd) if f[0].isdigit() and f.endswith('.js')})

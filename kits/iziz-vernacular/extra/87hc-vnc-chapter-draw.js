@@ -6,6 +6,7 @@
                           square tower with a stepped cornice
      D.drumWall           the drum hall's wall colour where the host's differs from its walls (default col.wall)
      D.cone               the cone's colour where the host cannot have terracotta (Roketstad's slate: PLAN-CHAPTERHOUSES.md question 3)
+     D.pylon              the gate pylons' colour, in stone, where the host's differ from its walls (Dalab's grey andesite)
      D.pool(p, col, H)    the forecourt's pool in the host's form (p: {x, z, r}; Dilihan's turquoise impluvium); without it the blue pool
      D.court(F, col, H, cutLv)  the host's accents in the court and the forecourt, drawn last (Dilihan's shade sails and zeer jars)
    THE ORDER'S PARTS are drawn the same in every host (PLAN-CHAPTERHOUSES.md section 1): the parabolic gate between two pylons with
@@ -98,7 +99,8 @@ function vncDraw(G,E,H,D,o){o=o||{};reseed(D.seed+50+(H.seed%97));const F=H.fram
  if(cutLv==null||cutLv===0){const g=F.gate,gx=(g.x0+g.x1)/2,z=g.z,wh=3.2,t=.5;
   const wall=(x0,x1,z0,z1)=>{if(x1-x0<.05&&z1-z0<.05)return;vB(W,(x0+x1)/2,0,(z0+z1)/2,Math.max(t,x1-x0),wh,Math.max(t,z1-z0),0,col.wall);};
   wall(c.x0,g.x0-1.4,z-t,z);wall(g.x1+1.4,c.x1,z-t,z);wall(c.x0,c.x0+t,c.z0,c.z1);wall(c.x1-t,c.x1,c.z0,c.z1);
-  for(const sx of[-1,1]){const px=gx+sx*(g.w/2+.7),ph=g.h+1.6;vB(W,px,0,z-.3,1.4,ph,1.2,0,col.wall);vB(W,px,ph,z-.3,1.1,.35,.9,0,col.wall);
+  const PW=D.pylon!=null?'vStone':W,pc=D.pylon!=null?vC(D.pylon):col.wall;
+  for(const sx of[-1,1]){const px=gx+sx*(g.w/2+.7),ph=g.h+1.6;vB(PW,px,0,z-.3,1.4,ph,1.2,0,pc);vB(PW,px,ph,z-.3,1.1,.35,.9,0,pc);
    for(let k=0;k<3;k++)vB('vPlaster',px,.8+k*((ph-1.4)/3),z+.31,.8,.5,.04,0,k%2?glyph:blue);
    vB('vClothB',px,ph-2.6,z+.34,.7,2.1,.03,0,saffron);}
   vncParabola(g.x0,g.x1,0,z-.3,g.h,.38,1.2,col.wall,W);vB('vPlaster',gx,g.h+.05,z+.32,1.1,1.1,.05,0,blue);vBall('vBall',gx,g.h+.6,z+.36,.32,brass,.25);
