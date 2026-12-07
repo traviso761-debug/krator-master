@@ -286,6 +286,13 @@ Not built, and the owner's to say:
    library (the `library` place's cap); the Grand Library as built seats **81** at its reading desks. Either the building
    grows (a longer reading hall, a second floor of desks on the gallery, reading rooms in the stack tower), or the 700
    stays split and only the public reading moves here while the Order's scholars keep rooms in the palaces.
+
+   **[owner, 2026-12-07: "split the 700"]**. Longsong's people are 600 monks whose work is study and 50 lay scholars
+   (`src/40-ls-plan.js`, the people's roles): the `library` place and its cap of 700 stay in the White and Red Palaces,
+   renamed the Order's own archives and scriptorium, for the monks; the lay scholars' study (`scholar`: STUDY_IN) moves to
+   a new place in the Grand Library, cap 81, its reading desks, which also takes pilgrims and caravan clerks who come to
+   read. (An earlier note of mine to the owner said "400 lay scholars": the plan counts 50.) Recorded as stage P7 in
+   `settlements/longsong/PLAN.md`.
 2. **The Gjár's house** is 350 monks [owner's site list]; this building is its temple and chapter, not its dormitories.
    It is not yet placed on `openworld/oidong-highrift`'s site, and its ranges and gate hall are solid, as every temple's
    side rooms are.
