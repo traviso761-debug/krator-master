@@ -295,6 +295,13 @@ def build_one(target, do_checks, assert_origin):
     for f in order:
         with open(paths[f], encoding='utf-8', newline='') as fh:
             bodies[f] = fh.read()
+    if '36-decor.js' in bodies and '69c-vern-helpers.js' in bodies:
+        bodies['69c-vern-helpers.js'] = re.sub(
+            r"if\(typeof FLORA_SOCKETS==='undefined'\)var FLORA_SOCKETS=\[\];\s*if\(typeof kFloraSocket==='undefined'\)function kFloraSocket\([^)]*\)\{[\s\S]*?FLORA_SOCKETS\.push\(s\);return s;\}\n?",
+            '',
+            bodies['69c-vern-helpers.js'],
+            count=1,
+        )
     if target == 'set':
         sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
         import furniture_bundle, kit_bundle

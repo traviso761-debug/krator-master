@@ -7,7 +7,7 @@ Covers all 6 contiguous biome polygons:
   3. Oidong Valley   (Longsong Monastery, Strongbow Great Cataract)
   4. twins           (Twins Pass & high caravan junction)
   5. godshearth      (Prismatic hot springs, travertine terraces, Rare Devisers' camp)
-  6. the catch       (Catch basin, oasis stops, Ṣalṭ al-Bān)
+  6. the catch       (Catch basin, oasis stops, Salt al-Bān)
 
 Usage:
   python openworld/xanadu-sphere/tools/export_godot.py [--step 1]
@@ -185,7 +185,7 @@ WEATHER = [
 SCENE_LINKS = {
     "erewhon": "res://erewhon.tscn",
     "phēr": "res://xanadu_lake_town.tscn",
-    "grēṭ-āil": "res://xanadu_lake_town.tscn",
+    "grēt-āil": "res://xanadu_lake_town.tscn",
     "qiblai": "res://qiblai.tscn",
     "strongbow": "res://strongbow.tscn",
     "lāitwāl": "res://lightwall.tscn",
@@ -375,7 +375,7 @@ def main() -> int:
     # Ensure key canonical landmarks are always present even if pin naming differs
     extras = [
         ("xan_theodiga_cascades", "Theodiga (Cascade Terraces)", "city", "Theodiga Conclave", 895.0, 1546.0, ""),
-        ("xan_great_isle", "Grēṭ-Āil (Great Isle)", "monastery", "Xanadu Sultanate", 852.0, 1492.0, "res://xanadu_lake_town.tscn"),
+        ("xan_great_isle", "Grēt-Āil (Great Isle)", "monastery", "Xanadu Sultanate", 852.0, 1492.0, "res://xanadu_lake_town.tscn"),
         ("xan_laitwal", "Lāitwāl (The Light Wall)", "town", "Xanadu Sultanate", 1028.0, 1653.0, "res://lightwall.tscn"),
     ]
     existing_names = {s["name"].lower() for s in sites}

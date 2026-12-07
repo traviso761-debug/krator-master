@@ -133,7 +133,12 @@ for (const id of ['maar-yam', 'fumewort'])
  const nwlWild = ['murnong', 'ironplum', 'rice', 'tea', 'mulberry', 'lotus-root', 'bamboo', 'pandan', 'cotton', 'willow', 'wine-grape', 'lacquer-tree'];
  ok('nwlowlands: native wild staples, orchards, fibres, lotus, wine-grape and lacquer-tree, and a 3-colour plaid palette',
    nwlWild.every(id => how(nwl, id) === 'wild') && C.canPlaid('nwlowlands') && ['blue', 'red', 'yellow'].every(k => nwlPal.colours.includes(k)),
-   how(C.forBiome('swlowlands'), 'lacquer-tree') === 'no' && how(C.forBiome('xanadu'), 'lacquer-tree') === 'wild');}
+   how(C.forBiome('swlowlands'), 'lacquer-tree') === 'no' && how(C.forBiome('xanadu'), 'lacquer-tree') === 'no');}
+{const xa = C.forBiome('xanadu'), nwl2 = C.forBiome('nwlowlands'), ea = C.forBiome('eastabyss');
+ const vt = C.BY_ID['vale-lacquer'], et = C.BY_ID['lacquer-tree'], al = C.BY_ID['abyss-lac'];
+ ok('lacquer trees: one per culture — vale-lacquer native to xanadu only, lacquer-tree to nwlowlands only, distinct from eastabyss abyss-lac',
+   how(xa, 'vale-lacquer') === 'wild' && how(nwl2, 'lacquer-tree') === 'wild' && !!vt.hazard && !!et.hazard && how(ea, 'abyss-lac') === 'wild',
+   how(nwl2, 'vale-lacquer') === 'no' && how(xa, 'lacquer-tree') === 'no' && how(ea, 'vale-lacquer') === 'no' && how(ea, 'lacquer-tree') === 'no' && how(xa, 'abyss-lac') === 'no' && !!al);}
 {const plaid3 = cols => ['orange', 'purple', 'brown'].every(k => cols.includes(k));
  ok('the Tiers make a plaid from their own (saffron, the band lichen\'s orchil, the shelf oak\'s tannin)', C.canPlaid('tiers') && plaid3(C.palette('tiers').colours),
    !plaid3(C.palette('tiers').colours.filter(k => k !== 'purple')));}

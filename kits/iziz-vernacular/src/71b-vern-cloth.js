@@ -79,7 +79,7 @@ function buildVernWeaver(G,o){reseed(8201+(o.v|0));const W=10,D=7.6,H1=3.7,H2=2.
   for(let k=0;k<9;k++){const x=-5.9+k*1.45+rr(-.1,.1);vclHang(x,2.68,pz,0,rr(.9,1.2),rr(1.4,2.1),vC(VCL_DYE[(k+(pz<zb-6?3:0))%VCL_DYE.length]));}}
  vnFence(0,0,zb-4.3,W+4,7.6,0,vC(vPick(VPAL.woodPoor)),W+3.98,1.1);
  vnWaterButt(W/2+.7,0,zb+1.0,.42,1.1);vnBarrel(-W/2-.7,0,zb-1.2,.4,1.0,wood);vnBarrel(-W/2-.7,0,zb-2.1,.36,.9,wood);
- vnFolk(1,zf+3.6,3,1.6);vnFolk(0,zb-3,1,.6);}
+ }
 
 // ---------------------------------------------------------------- tannery: an open thatch shed over the pits, hide frames, bark store, a board store
 function buildVernTannery(G,o){reseed(8211+(o.v|0));const SX=-3,SW=10.6,SD=7.4,H=3.0;const wood=vC(vPick(VPAL.woodPoor)),th=vC(vPick(VPAL.thatch));
@@ -126,7 +126,7 @@ function buildVernTannery(G,o){reseed(8211+(o.v|0));const SX=-3,SW=10.6,SD=7.4,H
  {const cx=1.2,cz=5.6;vB('vWood',cx,.55,cz,1.6,.12,1.0,0,wood);for(const s of[-1,1])vB('vWood',cx+s*.75,.67,cz,.08,.3,1.0,0,wood);
   for(const s of[-1,1])vBq('vStave',cx,.4,cz+s*.56,.4,.06,.4,qEuler(Math.PI/2,0,0),vC(0x5a4632));vBeam([cx-.8,.6,cz],[cx-2.0,.25,cz],.06,wood);
   for(let k=0;k<4;k++)vB('vTarpB',cx,.67+k*.07,cz,1.4,.06,.85,rr(-.12,.12),vC(vPick(VCL_HIDE),1.1));}
- vnFolk(SX,1,2,2.5);vnFolk(6.4,4,1,.4);}
+ }
 
 // ---------------------------------------------------------------- tailor and clothier: a narrow two-storey shop, its gable to the street
 function buildVernTailor(G,o){reseed(8221+(o.v|0));const W=7.2,D=9.6,H1=3.4,H2=3.0,Y0=.4,zf=D/2,zb=-D/2;
@@ -164,7 +164,7 @@ function buildVernTailor(G,o){reseed(8221+(o.v|0));const W=7.2,D=9.6,H1=3.4,H2=3
  for(const x of[-3,3])vPst('vPost',x,0,zb-1.6,.05,2.2,wood);vBeam([-3,2.1,zb-1.6],[3,2.1,zb-1.6],.02,vC(0xb8a888),'vRope');
  for(let k=0;k<5;k++)kput('vCloth',[-2.2+k*1.1,1.65,zb-1.6],vQ(0,0,rr(-.05,.05)),[.6,.9,1],vC(VCL_DYE[(k*2+1)%VCL_DYE.length]));
  vPst('vStave',1.8,0,zb-.8,.4,.5,vC(0x7a5a3a));vnWaterButt(-W/2+.6,0,zb-.6,.4,1.0);vnCrate(2.9,0,zb-.7,.7,.3,wood);
- vnPaving(0,.02,zf+1.0,W+1,1.6,0,vC(vPick(VPAL.stoneDark)),6);vnFolk(-2.2,zf+3.6,2,1.0);}
+ vnPaving(0,.02,zf+1.0,W+1,1.6,0,vC(vPick(VPAL.stoneDark)),6);}
 
 // ---------------------------------------------------------------- scribe and bookseller: a stone ground storey, a book stall under the awning, the press shed
 function buildVernScribe(G,o){reseed(8231+(o.v|0));const W=9.2,D=8.4,H1=3.6,H2=3.0,Y0=.55,zf=D/2,zb=-D/2;
@@ -207,7 +207,7 @@ function buildVernScribe(G,o){reseed(8231+(o.v|0));const W=9.2,D=8.4,H1=3.6,H2=3
  // the back: a yard of crates of salvaged manuscripts under a ghost-panel lid, the water butt
  vnCrate(-2.6,0,zb-.9,.8,.2,wood);vB('vPanelB',-2.6,.66,zb-.9,.9,.05,.8,.25,vC(0xe0e0d8));vnCrate(-1.5,0,zb-1.0,.7,-.3,wood);
  vnWaterButt(2.8,0,zb-.7,.42,1.1);vnBarrel(3.8,0,zb-.6,.36,.9,wood);
- vnPaving(-1,.02,zf+2.0,W+1,1.6,0,sd,8);vnFolk(-1.5,zf+3.4,3,1.5);}
+ vnPaving(-1,.02,zf+2.0,W+1,1.6,0,sd,8);}
 
 VERN.def({key:'vern_weaver',name:'Weaver and dyer\'s house',family:'trade',tags:{type:['industry','market/shop','single-family dwelling'],wealth:'middle',lit:false,role:'weaver',job:'weaving'},w:15,d:19,h:12,build:buildVernWeaver});
 VERN.def({key:'vern_tannery',name:'Tannery',family:'trade',tags:{type:['industry'],wealth:'poor',lit:false,role:'tannery',job:'tanning'},w:21,d:16,h:7,build:buildVernTannery});

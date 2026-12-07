@@ -63,8 +63,7 @@ function buildDalabReformationClinic(G,o){reseed(46361+((o&&o.v)|0));const V=(o&
   vPst('vPipeC',rx,Y0+rh+2.3,rz,.24,1.2,null);
   const dp=dnOnRing(rx,rz,rr0,-.55);vnDoor(dp[0],Y0,dp[1],-.55,1.1,2.1,'vStone',tr,wood,false);
   dnBiogelTun(rx+1.2,Y0,2.1,.92,1.85,{flueH:1.0});}
- for(const s of[-1,1])dnGodPost(s*4.2,0,D/2+2.0,3.8);
- dnPriest(0,Y0,3.8,0);dnPriest(-5.2,Y0,4.6,.4);dnFolk(4.5,6.2,3,1.8,Y0);}
+ for(const s of[-1,1])dnGodPost(s*4.2,0,D/2+2.0,3.8);}
 
 dDef({key:'dalab_reformation_clinic',name:"Flesh-shaper's clinic",family:'civic',
  tags:{type:['civic','religious'],wealth:'civic',lit:true,role:'flesh_shaper',fitter:'flesh_shaper'},

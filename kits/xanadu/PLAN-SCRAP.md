@@ -114,3 +114,11 @@ No own PRNG, noise, `getImageData`, sky or water shader. `tools/check_core_use.p
 
 `python3 settlements/xanadu/build.py --target scrap` writes `dist/xanadu-scrap.html`: the kit's foundation and the
 scrap package only, in rows by family, every variant. `verify.py dist/xanadu-scrap.html --assert` is the check (GPU lane).
+
+## 6. Modular houses (`XSMOD`, 2026-12-05)
+
+Owner rulings (2026-12-05):
+1. **Register split:** Keep `poor` as tasteful as-found salvage (stood-up tanks/silos, unpainted/copper lapped sheets, mud walls with rainbow bottle-end arcs, glinting lid cones, ordered tarps, zero electric light) and `middle`/`rich` as dressed masonry salvage (whitewash battered ground + coursed painted whole panels, bronze bands, dressed girder columns/quoins, cholet/bronze-jali glazing, cable balustrades, glazed/verdigris lanterns).
+2. **Hollow tanks:** `poor` modular houses include hollow stood-up tanks/silos (`xsTankBody`) alongside lapped-sheet and bottle-arc shacks.
+3. **Shops & workshops:** Street-front salvage shops and artisan/tinker workshops are supported on `middle` and `poor` (always paired with residential rooms).
+4. **Procedural massing & bundle:** Massing varies procedurally per seed (proportions, stepbacks, asymmetric L-wings, corner verdigris turret drums, tank pairs, U-courts); packaged in `kits/xanadu/extra/88s..88u-xs-mod-*.js`, wired to `xanadu-scrap.html` (`?interiors=1`, `Randomize seed` / `Copy seed`), and sealed into `XAK` under `bundle(scrap=True)`.

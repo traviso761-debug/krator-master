@@ -917,7 +917,7 @@ def _seal_noahs_regret(spec):
         '  if (typeof halosReset === "function") halosReset();' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  var dry = PLACE_DRY; PLACE_DRY = 1;' + NL +
-        '  var yOff = (key === "nr-pirate-steps") ? 8.0 : (key === "nr-pirate-float") ? 4.4 : 0;' + NL +
+        '  var yOff = (key === "nr-pirate-steps") ? 4.25 : (key === "nr-pirate-float") ? 4.4 : 0;' + NL +
         '  var rec = null;' + NL +
         '  try { rec = place(key, 0, 0, 0, { y: yOff, v: v | 0 }); }' + NL +
         '  catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
@@ -1473,7 +1473,7 @@ def _seal_xanadu_settlement(spec):
     extra_pre = ''
     if spec.get('interior_sets'):
         ix_mod = _load_mod('_sk_xa_ix', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
-        extra_pre += ix_mod.bundle(spec['interior_sets']) + NL + 'var KratorInteriors = XAK_WIN.KratorInteriors || _KP_WIN.KratorInteriors;' + NL
+        extra_pre += ix_mod.bundle(spec['interior_sets']) + NL + 'var KratorInteriors = (typeof KratorInteriors !== "undefined" && KratorInteriors) || XAK_WIN.KratorInteriors || _KP_WIN.KratorInteriors;' + NL
         sources.append('kits/interiors/kit_bundle.py')
 
     body_chunks = []
@@ -1544,7 +1544,6 @@ def _seal_gila(spec):
         'lineage': 'core_engine',
         'dir': 'kits/lizardmen',
         'pack': 'lizardmen',
-        'fauna': ['abyss', 'hyperjungle', 'wild'],
     }
     raw_js, sources = _kp._seal_core_engine(lz_spec)
     gl_file = os.path.join(ROOT, 'settlements', 'gila', 'src', '66-gl-works.js')
@@ -1685,7 +1684,7 @@ def _seal_beast_town(spec):
         '    out[D.key] = {' + NL +
         '      w: Math.max.apply(null, ws), d: Math.max.apply(null, ds), h: Math.max.apply(null, hs),' + NL +
         '      name: D.name || D.key, family: D.family || "beast-rider", types: (D.types || []).slice(),' + NL +
-        '      wealth: 0.5, variants: vs.length' + NL +
+        '      wealth: 0.5, variants: vs.length, aerial: !!(D.aerial || D.key === "br_port_mavs_rain_canopy")' + NL +
         '    };' + NL +
         '  });' + NL +
         '  return out;' + NL +

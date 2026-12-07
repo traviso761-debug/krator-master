@@ -76,7 +76,7 @@ function buildXaTempleOrtakoy(G,o){reseed(32001+(o.v|0));const V=xV(o),W=19,H=15
   vB('vStone',X,8.3,Z,PW+.5,.4,PD+.5,0,stone.clone().multiplyScalar(1.05));xnParapet(X,8.7,Z,PW,PD,0,.7,stone);vnDoor(X+3.2,0,Z+PD/2,0,1.6,3,'vStone',stone,xC(XTURK.timberD),true);}
  // the door: a great arch on the front, a flight, lamps, folk
  vnDoor(0,0,-2+W/2+.62,0,2.6,4.2,'xPaint',maroon,xC(XTURK.timberD),false);vB('xGoldB',0,H+3.4,-2,9,.4,9,0,gold);xnFlight(0,0,-2+W/2+.7+1.4,0,6,.5,'vStone',stone);
- if(lit)for(const s of[-1,1]){vnLampPost(s*5,0,-2+W/2+5,3.4);vnLampPost(s*14,0,15,3.4);}vnFolk(0,10,5,4);}
+ if(lit)for(const s of[-1,1]){vnLampPost(s*5,0,-2+W/2+5,3.4);vnLampPost(s*14,0,15,3.4);}}
 
 // ---------------------------------------------------------------- Turkish houses
 // A — the konak: a stone ground storey with arched windows and a raised door, a rendered upper storey with two
@@ -99,7 +99,7 @@ function buildXaHouseTurkA(G,o){reseed(32021+(o.v|0));const V=xV(o),W=13,D=10,H1
  else{xnXTRoof(0,Y+H2,0,W+.4,D+.4,0,tile,1.5);vB('vStone',3.5,Y+H2+1.4,-2,.8,2.6,.8,0,stone);vB('vStone',3.5,Y+H2+4,-2,1.1,.2,1.1,0,stone);}
  // the garden: a low wall, a tree, planters, a bench
  for(const s of[-1,1])vB('vStone',s*(W/2+2.5),0,D/2+2,.4,1.0,7,0,stone);vB('vStone',0,0,D/2+5.5,W+5,1.0,.4,0,stone);xnDoorway(-1.4,0,D/2+5.7,0,1.8,1.0);   /* the garden gate in the low wall */
- xnTree(W/2+.6,D/2+3.5,4.2);vnPlanter(2.6,0,D/2+1.2,2,.6,0,tim);vB('vWood',-W/2-.8,.45,D/2+3,.5,.08,1.8,0,tim);vnFolk(0,D/2+7,2,1.5);}
+ xnTree(W/2+.6,D/2+3.5,4.2);vnPlanter(2.6,0,D/2+1.2,2,.6,0,tim);vB('vWood',-W/2-.8,.45,D/2+3,.5,.08,1.8,0,tim);}
 // B — the timber corner house: a brick ground storey with big arched windows, two timber storeys above with an
 // octagonal bay on the street corner, glazed-tile bands between the storeys and beside the windows, a wide timber
 // eave, a flat roof. Rich.
@@ -123,7 +123,7 @@ function buildXaHouseTurkB(G,o){reseed(32031+(o.v|0));const V=xV(o),W=12,D=11,H1
   xnMember('vWood',[bx+.6,yb-1.7,bz+.6],[bx+.6,yb-.2,bz+.6],.2,.2,[1,0,0],timD);}
  // the eave and the flat roof (v1: a tiled hip)
  const YT=Y+H2+H3;if(V===1)xnXTRoof(0,YT,0,W,D,0,xC(XTURK.tile),1.4);else{xnEave(0,YT-.65,0,W,D,0,timD,1.1);xnFlatRoof(0,YT,0,W,D,0,tim,{parapet:.5,corner:'pinnacle'});}
- for(let k=0;k<3;k++)vPst('vClayPot',-W/2-.9,0,D/2-1-k*1.1,.32,.6,xC(0x9a5a38));xnTree(-W/2-2.4,D/2+1,3.8);vnFolk(2,D/2+3,2,1.5);}
+ for(let k=0;k<3;k++)vPst('vClayPot',-W/2-.9,0,D/2-1-k*1.1,.32,.6,xC(0x9a5a38));xnTree(-W/2-2.4,D/2+1,3.8);}
 
 // ---------------------------------------------------------------- Turkish shops
 // A — the shop row: three arched shopfronts in stone with timber-and-glass fronts and awnings, café tables under
@@ -145,7 +145,7 @@ function buildXaShopTurkA(G,o){reseed(32041+(o.v|0));const V=xV(o),N=V===3?4:3,W
   else xnXTBay(x,Y+.15,D/2,0,bw-1.4,H2-.3,1.0,wall,win,'xMosA');}
  for(const s of[-1,1])xnXTArchWin(s*W/2,Y+.8,-1,s*Math.PI/2,1.2,2.0,wall,'vWood',false);
  if(V===1)xnFlatRoof(0,Y+H2,0,W,D,0,wall,{eave:true,eaveC:tim,parapet:.6,corner:'flag'});else xnXTRoof(0,Y+H2,0,W+.4,D+.4,0,tile,1.4);
- vnFolk(0,D/2+3.5,4,3);}
+ }
 // B — the corner café: two storeys on a street corner, an arched shopfront on both faces, an octagonal timber
 // bay on the upper corner, tables with umbrellas outside, a lantern line to a pole across the lane
 function buildXaShopTurkB(G,o){reseed(32051+(o.v|0));const V=xV(o),W=10,D=9,H1=3.4,H2=3.2;
@@ -167,7 +167,7 @@ function buildXaShopTurkB(G,o){reseed(32051+(o.v|0));const V=xV(o),W=10,D=9,H1=3
  for(const [tx,tz] of[[-2.8,D/2+2.2],[.4,D/2+2.6],[W/2+2.4,-1.5],[W/2+2.6,1.6]]){vPst('vPipe',tx,0,tz,.03,.72,iron);vPst('xDisc',tx,.72,tz,.36,.03,xC(0xf4efe4));for(const s of[-1,1])vB('vWood',tx+s*.55,.42,tz,.36,.04,.36,0,xC(0x3f7a34));
   vPst('vPipe',tx,.75,tz,.02,1.9,iron);kput('xConeP',[tx,2.55,tz],null,[1.2,.4,1.2],xC(xPick([0xa8382a,0xe8a030,0x2a5aa8,0xf4efe4])));}
  vPst('vPost',W/2+4,0,D/2+4.5,.08,5.2,xC(0x5a4632));xnBasketLights([W/2+.2,Y+H2+.2,D/2+.2],[W/2+4,5.1,D/2+4.5],5);
- vnFolk(1,D/2+4.6,3,2);}
+ }
 
 // ---------------------------------------------------------------- the street lights (between buildings)
 // A wire from a (local [x,y,z]) to b with n wicker basket lanterns hung on it, each with a warm bulb inside, the wire
@@ -190,7 +190,7 @@ function buildXaLane(G,o){reseed(32071+(o.v|0));const V=xV(o),LW=7;
  const yl=V===2?5.2:6.6;for(let k=0;k<6;k++){const z=-14+k*5.2;const A=[-LW/2,yl+(k%2)*.6,z],B=[LW/2,yl+((k+1)%2)*.6,z];
   if(V===1?k%2===0:(V===2?true:k%2===1))xnUmbrellaLights(A,B,4);else xnBasketLights(A,B,4);}
  xnBasketLights([-LW/2,yl+.4,-14],[-LW/2,yl+.4,12],9);xnUmbrellaLights([LW/2,yl+.4,-14],[LW/2,yl+.4,12],9);
- vnFolk(0,2,4,3);}
+ }
 
 XA.def({key:'xa_temple_ortakoy',name:'Temple after Ortaköy',family:'Sacred',tags:{type:['religious'],wealth:'civic',lit:true,landmark:true},w:60,d:44,h:26,fw:22,fd:22,build:buildXaTempleOrtakoy});
 XA.def({key:'xa_house_turk_a',name:'Konak',family:'Housing — middle',tags:{type:['single-family dwelling'],wealth:'middle',lit:false},w:22,d:20,h:12,fw:13.4,fd:10.4,build:buildXaHouseTurkA});

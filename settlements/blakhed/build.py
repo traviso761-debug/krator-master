@@ -36,7 +36,7 @@ buildlib.through_tools_build(__file__)
 import build_sources as BSRC  # noqa: E402
 
 _cp = os.path.join(ROOT, 'tools', 'check_port.py')
-if os.path.isfile(_cp) and not any(a in ('--no-checks', '--vendor-check', '--list-sources', '--help', '-h') for a in sys.argv[1:]):
+if os.path.isfile(_cp) and not any(a in ('--no-checks', '--list-sources', '--help', '-h') for a in sys.argv[1:]):
     if subprocess.call([sys.executable, _cp, '--quiet', HERE]) != 0:
         sys.exit('build.py: the port lint failed (tools/check_port.py); fix the fragment or retag it in PORT.md')
 
@@ -325,16 +325,6 @@ reportErr = function (m) { BKV_ERRS.push(String(m).slice(0, 600)); if (typeof co
 /* Eliminate ALL stand-in citizens & fauna across Xanadu, Dalab, Vernacular & Ancients */
 var XA_NO_FOLK = true;
 XAK_WIN.XA_NO_FOLK = true;
-vnFolk = function () {};
-dnFolk = function () {};
-dnPriest = function () {};
-dnGiant = function () {};
-if (typeof xhFolk === 'function') xhFolk = function () {};
-if (typeof xnFolk === 'function') xnFolk = function (x, y, z, n, spread) {
-  for (var i = 0; i < n; i++) { rr(-spread, spread); rr(-spread, spread); rng(); xPick([0, 1, 2, 3, 4, 5, 6]); }
-};
-if (typeof xnYak === 'function') xnYak = function () { xPick([0, 1, 2, 3]); };
-if (typeof dnAnimal === 'function') dnAnimal = function () {};
 
 /* Capture ALL courtyard/garden/planter flora sites into world space for real core/biome (biomes/riftrim) placement */
 function bkvRecordPlant(kind, lx, ly, lz, h, extra) {
@@ -354,6 +344,11 @@ function bkvRecordPlant(kind, lx, ly, lz, h, extra) {
     ry: (C.ry || 0) + (extra && extra.ry ? extra.ry : 0)
   });
 }
+kFloraSocket = function (kind, x, y, z, ry, opts) {
+  bkvRecordPlant(kind || 'tree', x || 0, y || 0, z || 0, (opts && opts.h) || 4.2, Object.assign({ ry: ry || 0 }, opts || {}));
+  return opts || {};
+};
+XAK_WIN.kFloraSocket = kFloraSocket;
 var xaPlant = function (kind, x, y, z, h) {
   bkvRecordPlant(kind === 'cypress' ? 'cypress' : (kind === 'shrub' || kind === 'wisteria' ? 'shrub' : 'tree'), x, y || 0, z, h || 4.2);
   return true;

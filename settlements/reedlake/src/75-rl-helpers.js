@@ -51,7 +51,7 @@ function hnRLReeds(x,z,rf,o){o=o||{};const n=o.n||Math.round(rf(0)*3.2),gaps=o.g
   const s=rr(.7,1.3);kput('hRLReed',[px,RL.WATER-.1,pz],qEuler(0,rng()*TAU,0),[s*1.2,rr(1.6,2.6),s*1.2],hC(vPick(RPAL.reedGreen)));
   if(rng()<.4)kput('hRLReed',[px+rr(-.8,.8),RL.WATER-.1,pz+rr(-.8,.8)],qEuler(0,rng()*TAU,0),[s,rr(1.2,2),s],hC(vPick(RPAL.reedGreen)));}}
 // A free-standing clump of reeds (in the lagoon, beside a raft)
-function hnRLReedClump(x,z,n,spread){for(let k=0;k<n;k++){const s=rr(.7,1.3);kput('hRLReed',[x+rr(-spread,spread),RL.WATER-.1,z+rr(-spread,spread)],qEuler(0,rng()*TAU,0),[s*1.2,rr(1.5,2.5),s*1.2],hC(vPick(RPAL.reedGreen)));}}
+function hnRLReedClump(x,z,n,spread){rlSkipRng(n*6);if(typeof kFloraSocket==='function')kFloraSocket('reed',x,RL.WATER,z,0,{n,r:+(spread||1).toFixed(2)});}
 // An anchor: a eucalyptus pole driven into the lake bed just off the edge, leaning out, a rope to a stake on the top.
 function hnRLAnchor(x,z,rf,a){const r=rf(a);const px=x+Math.cos(a)*(r+.9),pz=z+Math.sin(a)*(r+.9);const c=hC(vPick(RPAL.pole));
  kput('vPost',[px,RL.WATER-.6,pz],qEuler(0,-a,0).multiply(qEuler(0,0,-.18)),[.09,3.2,.09],c);
@@ -150,7 +150,7 @@ function hnRLBoat(G,x,z,ry,L,W,o){o=o||{};const c=o.c||hC(vPick(RPAL.straw)),D=W
  if(o.cabin){const cw=W*.7,cl=L*.32;vB('hRLMatB',x,deck-.05,z,cw,.12,cl,ry,c);for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*cw/2,sz*cl/2,ry);vPst('hRLBundle',p[0],deck,p[1],.05,1.5,c);}
   vB('hRLMatB',x,deck+.05,z-0,cw*.9,1.2,cl*.9,ry,c.clone().multiplyScalar(.95));vnGableRoof(x,deck+1.3,z,cl,cw,.6,ry+Math.PI/2,'hRLGableT',c,.25,'hRLGableM',c,.2);
   const d=loc(x,z,0,cl/2*.9,ry);vB('vDarkB',d[0],deck+.1,d[1],.6,1,.1,ry);}
- if(o.folk){for(let k=0;k<o.folk;k++){const p=loc(x,z,rr(-W*.15,W*.15),rr(-L*.28,L*.28),ry);kput('figB',[p[0],deck-.15,p[1]],qEuler(0,ry+rr(-.6,.6),0),.9,hC(vPick([0xe8d9b8,0xc9442a,0x2f8f8a,0xe0a030,0x8a6a3a])));kput('figH',[p[0],deck-.15,p[1]],null,.9,hC(0xc9a17e));}}
+ if(o.folk){for(let k=0;k<o.folk*4;k++)rng();}
  if(o.paddle!==false){const p=loc(x,z,W*.42,L*.1,ry);kput('vWood',[p[0],deck+.2,p[1]],qEuler(0,ry,0).multiply(qEuler(.5,0,.9)),[.05,2.2,.14],hC(vPick(RPAL.pole)));}
  return deck;}
 // A flat reed raft: bundles side by side under a mat deck, cross-bundles lashed over, on the water at (x,z).
@@ -209,19 +209,8 @@ function hnRLFishRail(a,b,y,n){const c=hC(vPick(RPAL.pole));for(const p of[a,b])
  for(let k=0;k<n;k++){const t=(k+.5)/n;kput('hPaintBall',[lerp(a[0],b[0],t),y-.22,lerp(a[1],b[1],t)],qEuler(0,rng()*.5,0),[.05,.2,.11],hC(vPick([0xb8bcb0,0xa0a898,0xc8c8b8])));}}
 // A conical basket fish-trap (lying or standing)
 function hnRLTrap(x,y,z,ry,L){kput('hRLLattice',[x,y+.25,z],qEuler(0,ry,0).multiply(qEuler(0,0,Math.PI/2)),[L,.5,1],null);kput('hRLMatCyl',[x,y,z],qEuler(0,ry,0).multiply(qEuler(0,0,Math.PI/2)),[.24,L,.24],hC(vPick(RPAL.strawOld)));}
-// Beasts of the lake: 'buffalo' (water buffalo — big, dark, sweeping horns), 'duck', 'goat'
-function hnRLBeast(x,y,z,ry,kind){const K={buffalo:[2.3,1.1,.9,.72],goat:[.9,.42,.32,.5],duck:[.4,.22,.22,.14]}[kind]||[1,.5,.4,.5];const [L,Hb,Wb,Lg]=K;
- const c=kind==='buffalo'?hC(vPick([0x4a4038,0x3e3630,0x56483e])):kind==='goat'?hC(vPick([0xd8d0c0,0x6a5a4a])):hC(vPick([0xe8e0d0,0x6a5a44,0x9a8a70,0xf0ece0]));
- const item=kind==='buffalo'?'hRLHide':'vWood';const P=(u,yy,v)=>{const p=loc(x,z,v,u,ry);return[p[0],y+yy,p[1]];};const q=qEuler(0,ry,0);
- if(kind==='duck'){kput('hRLHideBall',P(0,Lg+Hb/2,0),q,[Wb*.5,Hb*.5,L*.5],c);kput('hRLHideBall',P(L*.4,Lg+Hb*1.1,0),q,[.08,.08,.08],c);kput('vConeI',P(L*.55,Lg+Hb*1.1,0),q.clone().multiply(qEuler(Math.PI/2,0,0)),[.03,.1,.03],hC(0xd88a2a));return;}
- kput(item,P(0,Lg+Hb/2,0),q,[Wb,Hb,L],c);
- for(const a of[-1,1])for(const b of[-1,1])kput(item,P(a*L*.36,Lg/2,b*Wb*.32),q,[.12,Lg,.12],c.clone().multiplyScalar(.85));
- const hy=Lg+Hb*(kind==='buffalo'?.55:.9),hz=L/2+.15;kput(item,P(hz,hy,0),q.clone().multiply(qEuler(kind==='buffalo'?.25:.5,0,0)),[Wb*.7,Hb*.55,Hb*.9],c);
- if(kind==='buffalo')for(const s of[-1,1]){let p=P(hz-.05,hy+Hb*.32,s*Wb*.3);let d=[s*1,.3,-.2];for(let k=0;k<4;k++){d=[d[0]*.75,d[1]+.35,d[2]+.25];const r=hRot(ry,hNorm(d));const qn=[p[0]+r[0]*.28,p[1]+r[1]*.28,p[2]+r[2]*.28];beam('hPaint',p,qn,.09-k*.015,.09-k*.015,hC(0x3a3230));p=qn;}}
- else for(const s of[-1,1]){const h=P(hz-.05,hy+Hb*.3,s*Wb*.3);beam('hPaint',h,[h[0]+s*Math.cos(ry)*.2,h[1]+.16,h[2]-s*Math.sin(ry)*.2],.04,.04,hC(0xd8ccb0));}
- kput(item,P(-L/2-.05,Lg+Hb*.7,0),q.clone().multiply(qEuler(-.6,0,0)),[.06,.06,.3],c);}
-// People standing at a height (a deck, a boat) — vnFolk always stands them on y = 0
-function hnRLFolk(x,y,z,n,spread){for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread);kput('figB',[px,y,pz],qEuler(0,rng()*TAU,0),1,hC(vPick([0xe8d9b8,0xc9442a,0x2f8f8a,0xe0a030,0x3b4a8a,0x8a6a3a])));kput('figH',[px,y,pz],null,1,hC(0xc9a17e));}}
+// RNG skip helper (replaces removed baked lake beasts/folk)
+function rlSkipRng(n){for(let i=0;i<n;i++)rng();}
 // A hanging fire-cage (bamboo cage with a fire pot — the tribes' night light; nothing electric on the lake)
 function hnRLCage(x,y,z){vPst('vRope',x,y-.3,z,.01,.3,hC(0x9a8a6a));const bm=hC(vPick(RPAL.strawOld));vB('hPaint',x,y-.34,z,.3,.05,.3,0,hC(HPAL.black));vB('hPaint',x,y-.8,z,.3,.05,.3,0,hC(HPAL.black));
  for(const [a,b] of[[-1,-1],[1,-1],[1,1],[-1,1]])vPst('hBamboo',x+a*.13,y-.78,z+b*.13,.016,.44,bm);vBall('vEmber',x,y-.62,z,.08,null,.1);}

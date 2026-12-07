@@ -21,9 +21,11 @@ const FGMOD=(function(){
 
  const ALL=['small','common','welloff','hero'],CH=['common','welloff'],WH=['welloff','hero'];
  const PLACES=['fowlers','icecutters','blakhed','wildcat','raider','drovers','passkeepers','coppersmiths','chimes'];
+ const PUEBLO_TOWNS=['wildcat','skalphorn','kraghoul'];
  const BOXES={
   'fg-hut':{w:6,d:5,h:4.2},'fg-house':{w:9,d:6,h:4.8},'fg-longhouse':{w:15,d:6.5,h:5.2},
-  'fg-headhouse':{w:13,d:8,h:5.8},'fg-wc-block':{w:12,d:6.5,h:9.6}
+  'fg-headhouse':{w:13,d:8,h:5.8},'fg-wc-block':{w:26.4,d:20.2,h:10.2},
+  'fg-mod-pueblo-ell':{w:22.8,d:24.8,h:8.9},'fg-mod-pueblo-court':{w:33.2,d:29.8,h:11.2}
  };
  const PARTS={
   /* doors */
@@ -80,15 +82,19 @@ const FGMOD=(function(){
   rustPatch:    {slot:'dress',wealth:ALL,tris:60,name:'rusted salvage patches'},
   copperPatch:  {slot:'dress',wealth:ALL,tris:70,name:'verdigris copper patches'},
   trophy:       {slot:'dress',wealth:ALL,tris:130,raider:true,name:'raider skull/helmet trophy'},
-  /* pueblo slots (Wildcat) */
+  /* pueblo slots (Wildcat, Skalphorn & Kraghoul Fellgang-Kimr raider pueblos) */
   faceStone:    {slot:'pfacing',wealth:ALL,tris:200,pueblo:true,name:'drystone pueblo facing'},
   faceEarth:    {slot:'pfacing',wealth:ALL,tris:180,pueblo:true,name:'rammed-earth pueblo facing'},
+  faceBasalt:   {slot:'pfacing',wealth:ALL,tris:210,pueblo:true,name:'Kraghoul dark basalt-and-scrap facing'},
   faceTin:      {slot:'pfacing',wealth:ALL,tris:210,pueblo:true,name:'corrugated tin facing'},
   facePlate:    {slot:'pfacing',wealth:ALL,tris:220,pueblo:true,name:'white Ancient plate facing'},
+  faceCar:      {slot:'pfacing',wealth:ALL,tris:240,pueblo:true,name:'cut-open car shell & container facing'},
   vigaFir:      {slot:'pviga',wealth:ALL,tris:90,pueblo:true,name:'bell-fir vigas'},
   vigaRail:     {slot:'pviga',wealth:ALL,tris:100,pueblo:true,name:'scrap rail vigas'},
+  vigaBone:     {slot:'pviga',wealth:ALL,tris:130,pueblo:true,name:'Kimr-kin mammoth bone vigas'},
   paraPlain:    {slot:'ppara',wealth:ALL,tris:120,pueblo:true,name:'plain stone parapet'},
   paraSheet:    {slot:'ppara',wealth:ALL,tris:140,pueblo:true,name:'sheet-capped parapet'},
+  paraRibs:     {slot:'ppara',wealth:ALL,tris:190,pueblo:true,raider:true,name:'upright mammoth-rib parapet'},
   paraSkull:    {slot:'ppara',wealth:['hero'],tris:220,pueblo:true,raider:true,name:'horned skull parapet crest'},
   tdoorPlank:   {slot:'ptdoor',wealth:ALL,tris:110,pueblo:true,name:'plank T-door'},
   tdoorPlate:   {slot:'ptdoor',wealth:ALL,tris:130,pueblo:true,name:'plate T-door'},
@@ -128,21 +134,33 @@ const FGMOD=(function(){
    top:[['skull',6],['spiked',4]],gable:[['plateFaced',1]],add:[['addNone',1]],front:[['frontNone',1]],
    dress:[['trophy',5],['slogan',4],['mark',3]]}
  };
- const CAP={small:5000,common:11000,welloff:13000,hero:9000};
+ const CAP={small:5000,common:11000,welloff:13000,hero:9500};
  const FRAME_TRIS={small:1200,common:2600,welloff:3400,hero:2100};
 
  /* ---------------------------------------------------------------- frame */
  function frameOf(seed,standing,kind,o){o=o||{};const M=WEALTH[standing];
-  const place=o.place&&PLACES.indexOf(o.place)>=0?o.place:(standing==='hero'?'wildcat':'fowlers');
+  const rawPlace=o.place;
+  const town=o.town&&PUEBLO_TOWNS.indexOf(o.town)>=0?o.town:(rawPlace==='skalphorn'||rawPlace==='kraghoul'?rawPlace:'wildcat');
+  const place=(rawPlace==='skalphorn'||rawPlace==='kraghoul')?'wildcat':(rawPlace&&PLACES.indexOf(rawPlace)>=0?rawPlace:(standing==='hero'?'wildcat':'fowlers'));
   if(place==='wildcat')kind='pueblo';
   else if(kind==='pueblo')kind=standing==='small'?'hut':'house';
   const boxKey=o.box&&BOXES[o.box]?o.box:(kind==='pueblo'?'fg-wc-block':kind==='long'?'fg-longhouse':kind==='house'?'fg-house':M.box);
   const box=BOXES[boxKey];
   const fall=o.fall==null?(u(seed,'fall',1)<.5?-1:1):(o.fall<0?-1:1);
   if(kind==='pueblo'){
-   const cols=standing==='small'?1:standing==='common'?irng(seed,'pcols',1,2):irng(seed,'pcols',2,3);
-   const storeys=standing==='small'?2:standing==='hero'?3:irng(seed,'pst',2,3);
-   return{lot:{w:box.w,d:box.d},frame:{kind:'pueblo',place,boxKey,box,w:r2(cols*3.8),d:r2(Math.min(box.d,5.8)),H:r2(storeys*2.9+.6),
+   const pShape=o.pShape||(boxKey==='fg-mod-pueblo-ell'?'L':boxKey==='fg-mod-pueblo-court'?(u(seed,'pshape',1)<.55?'U':'rect'):
+    (standing==='small'?'line':standing==='common'?pickW(seed,'pshape',[['line',6],['L',4]]):standing==='welloff'?pickW(seed,'pshape',[['L',5],['U',5]]):pickW(seed,'pshape',[['line',5],['U',3],['rect',2]])));
+   const storeys=boxKey==='fg-mod-pueblo-court'?(standing==='hero'?4:irng(seed,'pst',3,4)):boxKey==='fg-mod-pueblo-ell'?3:(standing==='small'?2:standing==='hero'?3:irng(seed,'pst',2,3));
+   const cols=pShape==='line'?(boxKey==='fg-wc-block'?irng(seed,'pcols',5,6):standing==='small'?2:irng(seed,'pcols',3,5)):irng(seed,'pcols',2,3);
+   const world=((seed^0x3a91c5)>>>0)||1,pid='fgp-'+town+'-'+standing+'-'+(seed>>>0);
+   const sp={id:pid,world,shape:pShape,maxStoreys:storeys,ragged:.12,people:2.4,popMax:600,hero:standing==='hero',kivas:{great:[],small:0}};
+   if(pShape==='line'){sp.segs=cols;sp.rows=standing==='small'?2:3;sp.yard=5;}
+   else if(pShape==='L'){sp.pw=irng(seed,'ppw',10,12);sp.pd=irng(seed,'ppd',9,11);sp.rows=3;sp.sideRows=2;if(u(seed,'pkv',2)<.45)sp.kivas={great:[],small:1,smallR:2.5};}
+   else if(pShape==='U'){sp.pw=irng(seed,'ppw',12,14);sp.pd=irng(seed,'ppd',10,12);sp.rows=3;sp.sideRows=2;sp.kivas={great:[],small:1,smallR:2.6};}
+   else{sp.pw=irng(seed,'ppw',12,14);sp.pd=irng(seed,'ppd',10,12);sp.rows=3;sp.sideRows=2;sp.frontRows=1;sp.kivas={great:[],small:1,smallR:2.6};}
+   const giantGate=(town==='kraghoul'||town==='skalphorn')&&(standing==='welloff'||standing==='hero')&&u(seed,'giant',3)<.6;
+   return{lot:{w:box.w,d:box.d},frame:{kind:'pueblo',place,town,pShape,puebloSpec:sp,giantGate,boxKey,box,
+    w:r2(box.w*.88),d:r2(box.d*.88),H:r2(storeys*2.3+1.4),
     wh:2.6,th:.5,storeys,cols,fall,rooms:['pueblo'],xwalls:[],loft:null,byre:null,trade:false}};}
   const wf=rng(seed,'wf',.74,.96),df=rng(seed,'df',.76,.96),hf=rng(seed,'hf',.8,.96);
   const w=r2(box.w*wf),d=r2(box.d*df),H=r2(box.h*hf),th=kind==='hut'?.6:.7;
@@ -195,11 +213,21 @@ const FGMOD=(function(){
   const dpool=raider?M.dress.concat([['trophy',4]]):pl==='coppersmiths'?M.dress.concat([['copperPatch',5]]):M.dress;
   S.dress=[pickW(seed,'dress.0',dpool)];
   if(standing!=='small'){const d2=pickW(seed,'dress.1',dpool.filter(e=>e[0]!==S.dress[0]));if(d2)S.dress.push(d2);}
-  /* pueblo slots */
+  /* pueblo slots (Wildcat, Skalphorn, Kraghoul) */
   if(F.kind==='pueblo'){
-   S.pfacing=pickW(seed,'pfacing',[['faceStone',3],['faceEarth',3],['faceTin',2],['facePlate',2]]);
-   S.pviga=pickW(seed,'pviga',[['vigaFir',5],['vigaRail',5]]);
-   S.ppara=standing==='hero'?'paraSkull':pickW(seed,'ppara',[['paraPlain',5],['paraSheet',5]]);
+   const tw=F.town||'wildcat';
+   const fMenu=tw==='kraghoul'?[['faceBasalt',5],['faceStone',2],['faceTin',1],['facePlate',2]]:
+    tw==='skalphorn'?[['faceStone',4],['facePlate',3],['faceBasalt',2],['faceTin',1]]:
+    [['faceStone',2],['faceEarth',2],['faceTin',2],['facePlate',2],['faceCar',2]];
+   const vMenu=tw==='kraghoul'?[['vigaBone',6],['vigaFir',2],['vigaRail',2]]:
+    tw==='skalphorn'?[['vigaFir',4],['vigaRail',3],['vigaBone',3]]:
+    [['vigaFir',4],['vigaRail',4],['vigaBone',2]];
+   const pMenu=tw==='kraghoul'?[['paraRibs',6],['paraPlain',2],['paraSheet',2]]:
+    [['paraPlain',4],['paraSheet',4],['paraRibs',2]];
+   S.town=tw;
+   S.pfacing=pickW(seed,'pfacing',fMenu);
+   S.pviga=pickW(seed,'pviga',vMenu);
+   S.ppara=standing==='hero'?'paraSkull':pickW(seed,'ppara',pMenu);
    S.ptdoor=standing==='hero'?'tdoorIvory':pickW(seed,'ptdoor',[['tdoorPlank',5],['tdoorPlate',5]]);}
   return S;}
 
@@ -228,9 +256,10 @@ const FGMOD=(function(){
  const IXW={small:.2,common:.5,welloff:.8,hero:.85};
  function interior(H){const F=H.frame,S=H.style,key='fg-mod-'+H.wealth+'@'+H.seed;
   if(F.kind==='pueblo'){
-   return{key,set:'fellgang-mod',name:'Wildcat pueblo ('+H.wealth+')',culture:'fellgang',wealth:IXW[H.wealth],
-    types:['single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies:[],rooms:[],pueblo:{shape:'line',cols:F.cols,storeys:F.storeys},
-    units:1,residence:true,house:H.id,note:'Wildcat pueblo: furnished by KPUEBLO.furnish'};}
+   return{key,set:'fellgang-mod',name:'Raider pueblo ('+(F.town||'wildcat')+', '+H.wealth+')',culture:'fellgang',wealth:IXW[H.wealth],
+    types:['dwelling-multi'],lot:[H.lot.w,H.lot.d],bodies:[],rooms:[],
+    pueblo:{town:F.town||'wildcat',shape:F.pShape||'line',cols:F.cols,storeys:F.storeys,giantGate:!!F.giantGate},
+    units:1,residence:true,house:H.id,note:'Fellgang-Kimr raider pueblo ('+(F.town||'wildcat')+'): furnished by KPUEBLO.furnish'};}
   const iw=r2(F.w-2*F.th),id=r2(F.d-2*F.th),x0=r3(-iw/2),x1=r3(iw/2),z0=r3(-id/2),z1=r3(id/2);
   const xs=[x0].concat(F.xwalls.map(x=>r3(Math.max(x0+1.4,Math.min(x1-1.4,x))))).concat([x1]);
   const rooms=[],rh=r2(Math.min(2.4,F.upper?2.2:F.wh));
@@ -285,11 +314,11 @@ const FGMOD=(function(){
   'under its cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' over '+CAP[H.wealth]]:[]
  };
 
- function signature(H){const F=H.frame,S=H.style,ks=Object.keys(H.slots).sort();
-  return[H.wealth,F.place,F.kind,F.storeys,F.byre||'',F.trade?'T':'',S.turf].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
+ function signature(H){const F=H.frame,S=H['style'],ks=Object.keys(H.slots).sort();
+  return[H.wealth,F.town||F.place,F.kind,F.pShape||'',F.storeys,F.byre||'',F.trade?'T':'',F.giantGate?'G':'',S.turf].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
  const E=KMH.create({name:'FGMOD',idPrefix:'fgmod-',defaultWealth:'common',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
- return Object.assign(E,{PLACES,BOXES,interior});
+ return Object.assign(E,{PLACES,PUEBLO_TOWNS,BOXES,interior});
 })();
 if(typeof module!=='undefined')module.exports=FGMOD;

@@ -88,6 +88,52 @@ const s1 = KMH.seedFor(35201, 1, 2);
 KMH.setBatchSeed(0);
 T.ok('seedFor matches KRAND.hash at batchSeed 0 and shifts cleanly on reroll', s0 === KRAND.hash(35201, 1, 2) && s1 !== s0 && KMH.seedFor(35201, 1, 2) === s0 && !!KMH.seeds()[a.id]);
 
+/* two-axis opt-in cross-kit mixing (buildingMix + detailMix) & architectural guardrails */
+require('./20-modhouse-donors.js');
+const GHost = KMH.create({
+  name: 'GHOST', idPrefix: 'gh-', kitId: 'pylon',
+  lockedSlots: ['frame', 'F.roof', 'profile'],
+  graftSlots: {
+    'G.awning': { category: 'awning', allowDonors: ['iziz-vernacular', 'shell'], forbidTags: ['colonial', 'floral', 'thatch'] },
+    'G.yard': { category: 'yard_dress', allowDonors: ['iziz-vernacular', 'shell', 'dilihan'], forbidTags: ['floral'] }
+  },
+  parts: { flatRoof: { slot: 'roof', tris: 100 }, door: { slot: 'door', tris: 30 } },
+  wealth: { poor: { frame: [['vault', 1]] }, rich: { frame: [['slab', 1]] } },
+  cap: { poor: 900, rich: 1400 }, frameTris: { poor: 120, rich: 200 },
+  frameOf: (seed, wealth, kind) => ({ lot: { w: 12, d: 12 }, frame: { kind, storeys: wealth === 'rich' ? 2 : 1 } }),
+  styleOf: () => ({ profile: 'stadium' }),
+  fill: () => ({ 'F.0.0': 'door', 'F.roof': 'flatRoof' }),
+  needOf: () => ({ w: 8, d: 8 })
+});
+const purePol = KMH.mixPolicy({ foundingKit: 'pylon' });
+T.ok('mixPolicy defaults strictly to 100% foundingKit and 0% detailMix', purePol.buildingMix.pylon === 1 && purePol.detailMix.rate === 0);
+const hPure = GHost.house({ wealth: 'poor', seed: 19 });
+T.ok('without detailMix, H.grafts is empty {}', Object.keys(hPure.grafts).length === 0 && GHost.validate(hPure).length === 0);
+
+const mixPol = KMH.mixPolicy({
+  foundingKit: 'pylon',
+  buildingMix: { pylon: 75, 'iziz-vernacular': 25 },
+  detailMix: { rate: 0.4, donors: { 'iziz-vernacular': 0.6, shell: 0.4, marr: 0.5 } } /* marr ignored by allowDonors */
+});
+let pylLots = 0, graftHits = 0, orderOk = 0, graftBad = 0;
+for (let i = 0; i < 1000; i++) {
+  if (KMH.pickBuildingKit(777, i, mixPol) === 'pylon') pylLots++;
+  const hm = GHost.house({ wealth: 'poor', seed: i, detailMix: mixPol.detailMix });
+  const hp = GHost.house({ wealth: 'poor', seed: i });
+  if (JSON.stringify(hm.frame) === JSON.stringify(hp.frame) && JSON.stringify(hm.slots) === JSON.stringify(hp.slots)) orderOk++;
+  graftHits += Object.keys(hm.grafts).length;
+  graftBad += GHost.validate(hm).length;
+}
+T.ok('pickBuildingKit follows buildingMix 75/25 within 5%', Math.abs(pylLots / 1000 - 0.75) < 0.05, (pylLots / 1000).toFixed(3));
+T.ok('detailMix rolls accents at ~40% per graftSlot without moving frame or native slots',
+  orderOk === 1000 && graftBad === 0 && Math.abs(graftHits / 2000 - 0.4) < 0.06, 'hits=' + graftHits + '/2000');
+
+const badLocked = GHost.edit(hPure, { graft: 'F.roof', part: 'iziz-vernacular:orange_awning' });
+const badDonor = GHost.edit(hPure, { graft: 'G.awning', part: 'marr:ceramic_urn' });
+const goodGraft = GHost.edit(hPure, { graft: 'G.awning', part: 'shell:blast_visor' });
+T.neg('grafting a locked architectural slot (F.roof) is caught by validate', H => GHost.validate(H).length === 0, badLocked, goodGraft);
+T.neg('grafting a disallowed donor/category is caught by validate', H => GHost.validate(H).length === 0, badDonor, goodGraft);
+
 /* negatives: a fault and its fix */
 const two = E.edit(a, { slot: 'F.0.1', part: 'door' });
 T.neg('an edit that breaks a rule is caught by validate', H => E.validate(H).length === 0, two, a);

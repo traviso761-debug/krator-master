@@ -300,7 +300,10 @@ def steps(nightly, build):
          # passes, saying so, while the library cards are LFS pointers (CI pulls only tex/)
          ('card cells (ratchet; tools/textures/check_cells.py)', [PY, 'tools/textures/check_cells.py', '--ratchet']),
          # its fences pair up and its count line is right (BUGS-2026-11-15.md T19; item 50)
-         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py'])]
+         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
+         ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
+         ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()

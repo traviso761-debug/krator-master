@@ -33,6 +33,14 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
   for(const k of Object.keys(RES_ORE.kinds))for(const g of Object.keys(RES_ORE.grades)){const r=N.find(x=>x.key===resNodeKey(k,g));
    ok(r,'no node '+resNodeKey(k,g));if(r){const K=RES_ORE.kinds[k],h=r.tags.harvest||{};ok(r.tags.rock===k&&r.tags.level===g,r.key+' tags');
     ok(h.item===K.item&&h.efficiency===RES_ORE.grades[g].yield&&h.works===K.works,r.key+' harvest');ok(r.tags.culture==='generic',r.key+' culture');}}
+  let srcTotal=0;
+  for(const k of Object.keys(RES_ORE.kinds)){
+   const srcs=typeof RES_SOURCES!=='undefined'&&RES_SOURCES[k];
+   ok(Array.isArray(srcs)&&srcs.length>=2,'missing >=2 natural sources for '+k);
+   if(srcs){srcTotal+=srcs.length;for(let v=0;v<srcs.length;v++){ok(N.some(x=>x.tags.rock===k&&x.v===v),'missing showcase variant v='+v+' for '+k);}}}
+  ok(resSourceVariant('gold',{placer:true})===1&&resSourceVariant('tin',{placer:true})===1,'placer variant resolves to alluvial bar');
+  ok(resSourceVariant('copper',{province:'basalt'})===1&&resSourceVariant('copper',{province:'rift'})===2,'copper province variants');
+  ok(resSourceVariant('silica',{ruin:true})===2,'silica ruin trinitite variant');
   const n=(id,kind,grade,x,z)=>({id,kind,grade,x,z}),M={x:0,z:0,works:'mine'},D={x:0,z:0,works:'derrick'};
   ok((resSource(M,[n('a','iron','low',50,0),n('b','copper','high',100,0)])||{}).node==='a','nearest first');
   ok((resSource(M,[n('a','coal','low',80,0),n('b','gold','medium',0,80)])||{}).node==='b','a tie goes to the higher grade');
@@ -43,7 +51,14 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
   ok(resWorksOf({key:'ind_pumpjack'})==='derrick'&&resWorksOf({tags:{role:'mine'}})==='mine'&&resWorksOf({key:'iw-house-rumah',tags:{}})===null,'which works a building is');
   ok(resRate('low','mine')*2===resRate('medium','mine')&&resRate('medium','mine')*2===resRate('high','mine'),'yield x0.5, x1, x2');
   const nk=Object.keys(RES_ORE.kinds).length*Object.keys(RES_ORE.grades).length;
-  R.push({name:'resource-nodes',ok:N.length===nk&&!E.length,detail:E.length?E.join(', '):N.length+' nodes ('+Object.keys(RES_ORE.kinds).join(', ')+' x low, medium, high), tagged rock, level, harvest; the rule checked (mines and derricks)'});}
+  const wantSites=nk+(srcTotal-Object.keys(RES_ORE.kinds).length);
+  R.push({name:'resource-nodes',ok:N.length===wantSites&&!E.length,detail:E.length?E.join(', '):N.length+' placed sites across '+Object.keys(RES_ORE.kinds).length+' kinds ('+nk+' grade defs, '+srcTotal+' natural geological sources), tagged rock, level, harvest; rules checked'});}
+ {const bare=[],sampled=new Set(['ground']);let meshes=0;
+  WORLD.traverse(m=>{if(!m.isMesh||!m.visible||!m.material)return;const mt=m.material,mk=m.userData&&m.userData.mk||'';
+   if(mt.isMeshBasicMaterial||mt.transparent||mk==='glow'||mk==='glass'||mk==='water')return;
+   meshes++;if(mt.map&&mt.map.image){if(SV_LIB[mk])sampled.add(SV_LIB[mk]);}else bare.push(mk||m.name||'mesh');});
+  const packed=Object.keys((typeof KMAT_SIDE!=='undefined'&&KMAT_SIDE.resources)||{}),unsampled=packed.filter(f=>!sampled.has(f));
+  R.push({name:'pbr-textures-and-pack',ok:meshes>=35&&!bare.length&&!unsampled.length,detail:bare.length||unsampled.length?'bare: '+bare.join(',')+' | unsampled: '+unsampled.join(','):meshes+' opaque meshes, 0 bare; '+sampled.size+'/'+packed.length+' packed PBR families sampled'});}
  {const E=[];const ok=(c,t)=>{if(!c)E.push(t);};const G=window.RES_GEO,D=G&&G.data();ok(D&&D.format==='krator-geology','no geology data');
   let st=null;if(D){const dx=D.grid.fullW===1549?0:272,dz=D.grid.fullW===1549?0:330,t={x0:(662+dx)*2000,z0:(365+dz)*2000,x1:(722+dx)*2000,z1:(425+dz)*2000},a=G.nodesIn(t),b=G.nodesIn(t);
    ok(a.length>50&&JSON.stringify(a.map(n=>n.id))===JSON.stringify(b.map(n=>n.id)),'the field is not deterministic or is empty');

@@ -6,6 +6,13 @@
 // Built on first open (G, or the panel's button), so the page loads as before. window._geomap: {open(), close(), at(px, py),
 // family(f), stats()} for verify.py.
 (function(){
+ if(typeof groundM!=='undefined'){
+  groundM.name='ground';
+  groundM.scale.set(1.8,1.8,1);
+  groundM.position.z=-520;
+  const gm=groundM.material;
+  if(gm){for(const t of [gm.map,gm.normalMap,gm.roughnessMap])if(t)t.repeat.multiplyScalar(1.8);}
+ }
  if(typeof RES_GEO==='undefined'||!RES_GEO.data())return;
  const D=RES_GEO.data(),W=D.grid.w,H=D.grid.h,PM=D.grid.px_m,su=(W-1)/(D.grid.fullW-1),sv=(H-1)/(D.grid.fullH-1);
  const COL={iron:'#b5532a',copper:'#2fb08c',gold:'#e8b830',tin:'#8a96a8',silver:'#dfe3ea',lead:'#666','rare-earth':'#c15fb0',coal:'#1c1c1c',

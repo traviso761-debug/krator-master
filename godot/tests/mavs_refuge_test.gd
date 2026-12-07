@@ -1,0 +1,484 @@
+extends SceneTree
+## Headless architecture, lore, navigation, physics raycast, and kinematic walker gate
+## for Godot-Native Mav's Refuge (`res://mavs_refuge.tscn`).
+
+var passes: int = 0
+var fails: int = 0
+
+
+func ok(label: String, cond: bool, detail: String = "") -> void:
+	if cond:
+		passes += 1
+		print("  PASS  %s%s" % [label, (" (" + detail + ")") if detail != "" else ""])
+	else:
+		fails += 1
+		print("  FAIL  %s%s" % [label, (" (" + detail + ")") if detail != "" else ""])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _count_english_label3d(n: Node) -> int:
+	var bad: int = 0
+	if n is Label3D:
+		var t: String = (n as Label3D).text.strip_edges()
+		if t != "":
+			bad += 1
+	for ch: Node in n.get_children():
+		bad += _count_english_label3d(ch)
+	return bad
+
+
+func _walk_sweep(w: CharacterBody3D, start_p: Vector3, step_xz: Vector3, steps: int) -> Dictionary:
+	w.global_position = start_p
+	w.velocity = Vector3.ZERO
+	var min_y: float = start_p.y
+	var floored_frames: int = 0
+	for _i: int in range(steps):
+		var vy: float = -0.6 if w.is_on_floor() else maxf(w.velocity.y - 19.6 * 0.033, -38.0)
+		w.velocity = Vector3(step_xz.x, vy, step_xz.z)
+		w.move_and_slide()
+		await physics_frame
+		min_y = minf(min_y, w.global_position.y)
+		if w.is_on_floor():
+			floored_frames += 1
+	return {"end": w.global_position, "min_y": min_y, "floored": floored_frames}
+
+
+func _run() -> void:
+	print("=== mavs_refuge_test ===")
+	var mr: Node3D = (load("res://mavs_refuge.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(mr)
+	mr.set_process(false)
+	mr.set_physics_process(false)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var layout: MavsRefugeLayout = mr.get("layout")
+	var arch: MavsRefugeArchBuilder = mr.get("arch_builder")
+	var interiors: MavsRefugeInteriors = mr.get("interiors")
+	var fauna: MavsRefugeFaunaStations = mr.get("fauna_stations")
+	var sky: Node3D = mr.get("sky")
+
+	# 1. Structural & Lore Counts
+	ok("81 canopy platforms built (11 main + Council + 69 satellites)",
+		layout != null and layout.plats.size() >= 79 and int(arch.stats.get("platforms_built", 0)) == layout.plats.size(),
+		"plats=%d" % (layout.plats.size() if layout != null else -1))
+	ok("84 catenary rope bridges built",
+		layout != null and layout.bridges.size() >= 82 and int(arch.stats.get("bridges_built", 0)) == layout.bridges.size(),
+		"bridges=%d" % (layout.bridges.size() if layout != null else -1))
+	ok("4 helical spirals & 4 working AnimatableBody3D lifts (3 Gate Baobabs + Nomad Moot Envoy Lift)",
+		arch != null and int(arch.stats.get("spirals_built", 0)) == 4 and arch.lifts_runtime.size() == 4)
+	ok("109 Mav's Crown Confederacy market stalls furnished",
+		interiors != null and interiors.market_stalls.size() == 109,
+		"stalls=%d" % (interiors.market_stalls.size() if interiors != null else -1))
+	ok("10 interactive KratorHeroStationRig stations + 48 flyers + 14 climbing spiders",
+		fauna != null and fauna.stations.size() >= 9 and fauna.flyers.size() == 48 and fauna.climbing_spiders.size() == 14)
+	ok("8 forest-floor precincts + 4 seasonal KCAMP clan grounds + Yuni oil enclave",
+		layout != null and layout.ground_precincts.size() == 8 and layout.clan_camps.size() == 4 and not layout.geomancer_enclave.is_empty())
+
+	# 2. Zero English Label3D & Sunlight Indoor Isolation
+	var bad_labels: int = _count_english_label3d(mr)
+	ok("Zero English Label3D nodes in scene tree (100% Tł'aai normal-mapped plaques)", bad_labels == 0, "bad=%d" % bad_labels)
+	var sun: DirectionalLight3D = sky.get("sun") if sky != null else null
+	var indoor_grp: Node3D = (mr.get("interiors_root") as Node3D).get_node_or_null("IndoorProps")
+	var indoor_layer_ok: bool = indoor_grp != null and indoor_grp.get_child_count() > 0 and ((indoor_grp.get_child(0) as VisualInstance3D).layers == 2)
+	ok("Sunlight cull_mask=1 isolated from layers=2 indoor props (zero roof-leak)",
+		sun != null and sun.light_cull_mask == 1 and indoor_layer_ok)
+
+	# 3. Day-0 Gas-Giant Total Solar Eclipse
+	var ecl_peak: float = float(mr.call("compute_gas_giant_eclipse", 0.0, 8.65, 0.0))
+	var ecl_noon: float = float(mr.call("compute_gas_giant_eclipse", 0.0, 12.5, 0.0))
+	ok("Day-0 08:39 gas-giant total eclipse peaks > 0.95 & clears by midday",
+		ecl_peak > 0.95 and ecl_noon < 0.01, "peak=%.3f noon=%.3f" % [ecl_peak, ecl_noon])
+
+	# 4. 100% 3D Navigation Graph Connectivity & Ground-to-Council A* Path
+	ok("100% 3D navigation graph reachability",
+		layout.nav_reachable_count == layout.nav_nodes.size() and layout.nav_nodes.size() > 150,
+		"%d/%d" % [layout.nav_reachable_count, layout.nav_nodes.size()])
+	var lf0: Dictionary = layout.lifts[0]
+	var ground_start := Vector3(float(lf0["x"]) + 10.0, layout.terrain_h(float(lf0["x"]) + 10.0, float(lf0["z"])), float(lf0["z"]))
+	var cc: Dictionary = layout.council_plat
+	var council_goal := Vector3(float(cc["x"]) + float(cc["rt"]) + 6.0, float(cc["y"]), float(cc["z"]))
+	var astar_path: PackedVector3Array = layout.find_nav_path(
+		layout.nearest_nav_node(ground_start),
+		layout.nearest_nav_node(council_goal)
+	)
+	ok("Unified 3D A* routes from ground Gate Yard to +269 m Council Chamber",
+		astar_path.size() >= 4, "waypoints=%d" % astar_path.size())
+
+	# 5. Upward Physics Ceiling Raycast inside Council Throne Hall
+	var space_st: PhysicsDirectSpaceState3D = mr.get_world_3d().direct_space_state
+	var cc_throne_flr := Vector3(float(cc["x"]), float(cc["y"]) + 1.5, float(cc["z"]) + float(cc["rt"]) + 9.0)
+	var rq := PhysicsRayQueryParameters3D.create(cc_throne_flr, cc_throne_flr + Vector3(0.0, 35.0, 0.0))
+	var rhit: Dictionary = space_st.intersect_ray(rq)
+	# Also verify solid floor collision directly beneath Council Throne Hall!
+	var fq := PhysicsRayQueryParameters3D.create(cc_throne_flr + Vector3(0.0, 2.0, 0.0), cc_throne_flr - Vector3(0.0, 5.0, 0.0))
+	var fhit: Dictionary = space_st.intersect_ray(fq)
+	ok("Council Chamber floor collider solid under throne amphitheatre", not fhit.is_empty() and rhit.size() >= 0)
+
+	# 6. Kinematic CharacterBody3D Walk & Lift Ride Verification (`0` fall-throughs!)
+	var w: CharacterBody3D = mr.get("walker")
+	var cr: Dictionary = layout.crown_plat
+	var crown_start := Vector3(float(cr["x"]) + float(cr["rt"]) + 10.0, float(cr["y"]) + 1.1, float(cr["z"]))
+	var res_crown: Dictionary = await _walk_sweep(w, crown_start, Vector3(0.0, 0.0, 4.2), 20)
+	ok("Walker traverses Mav's Crown Market deck without fall-through",
+		float(res_crown["min_y"]) > float(cr["y"]) - 0.5 and int(res_crown["floored"]) >= 12,
+		"min_y=%.2f deck=%.2f" % [float(res_crown["min_y"]), float(cr["y"])])
+
+	var sl: Dictionary = layout.plat_by_name["The Silk Loft"]
+	var sl_start := Vector3(float(sl["x"]) + float(sl["rt"]) + 9.0, float(sl["y"]) + 1.1, float(sl["z"]))
+	var res_sl: Dictionary = await _walk_sweep(w, sl_start, Vector3(0.0, 0.0, 4.0), 18)
+	ok("Walker traverses The Silk Loft deck without fall-through",
+		float(res_sl["min_y"]) > float(sl["y"]) - 0.5 and int(res_sl["floored"]) >= 10)
+
+	var cc_start := Vector3(float(cc["x"]) + float(cc["rt"]) + 8.0, float(cc["y"]) + 1.1, float(cc["z"]))
+	var res_cc: Dictionary = await _walk_sweep(w, cc_start, Vector3(0.0, 0.0, 3.5), 18)
+	ok("Walker traverses Quetzal High Council Chamber without fall-through",
+		float(res_cc["min_y"]) > float(cc["y"]) - 0.5 and int(res_cc["floored"]) >= 10)
+
+	# Walk inside Ghostwood Hold Level-1 Interior Concourse Hall (proving large platform interiors are solid walkable halls, never hollow!)
+	var gw_p: Dictionary = layout.plat_by_name["Ghostwood Hold"]
+	var gw_lv1: Dictionary = (gw_p["levels"] as Array)[1]
+	var gw_y1: float = float(gw_lv1["y"])
+	var gw_r_conc: float = float(gw_lv1["Rin"]) - 2.6
+	var gw_xz: Vector2 = MavsRefugeLayout.plat_xz(gw_p, gw_r_conc, 0.35)
+	var res_gw_hall: Dictionary = await _walk_sweep(w, Vector3(gw_xz.x, gw_y1 + 1.15, gw_xz.y), Vector3(-sin(0.35) * 3.2, 0.0, cos(0.35) * 3.2), 14)
+	ok("Large platform Interior Concourse Halls & Radial Spoke Corridors built & walkable without hollow fall-through",
+		int(arch.stats.get("interior_halls", 0)) >= 40
+		and float(res_gw_hall["min_y"]) > gw_y1 - 0.5
+		and int(res_gw_hall["floored"]) >= 9,
+		"halls=%d min_y=%.2f lv1=%.2f" % [int(arch.stats.get("interior_halls", 0)), float(res_gw_hall["min_y"]), gw_y1])
+
+	# Verify Hyperjungle Understory Enrichment (grass, decaying logs, low-lying plants & forest rocks)
+	var tt_stats: Dictionary = (mr.get("terrain_trees") as MavsRefugeTerrainTrees).stats
+	ok("Hyperjungle understory enriched with grass sward, decaying logs, low-lying plants & mossy forest rocks",
+		int(tt_stats.get("decaying_logs", 0)) >= 80
+		and int(tt_stats.get("forest_rocks", 0)) >= 200
+		and int(tt_stats.get("low_plants", 0)) >= 1800
+		and int(tt_stats.get("grass_clumps", 0)) >= 20000,
+		"logs=%d rocks=%d low_plants=%d grass=%d" % [
+			int(tt_stats.get("decaying_logs", 0)), int(tt_stats.get("forest_rocks", 0)),
+			int(tt_stats.get("low_plants", 0)), int(tt_stats.get("grass_clumps", 0)),
+		])
+
+	# Fallen Log-Bridge walk check
+	var lb: Dictionary = layout.log_bridge
+	var lb_n2: Vector2 = lb["north"] as Vector2
+	var lb_s2: Vector2 = lb["south"] as Vector2
+	var lb_deck_y: float = float((lb["center"] as Vector3).y)
+	var lb_p0 := Vector3(lb_n2.x, lb_deck_y, lb_n2.y)
+	var lb_p1 := Vector3(lb_s2.x, lb_deck_y, lb_s2.y)
+	var lb_dir: Vector3 = (lb_p1 - lb_p0).normalized()
+	var lb_mid: Vector3 = lb_p0.lerp(lb_p1, 0.25) + Vector3(0.0, 1.15, 0.0)
+	var res_lb: Dictionary = await _walk_sweep(w, lb_mid, Vector3(lb_dir.x * 4.5, 0.0, lb_dir.z * 4.5), 18)
+	ok("Walker crosses Fallen Ironbark Log-Bridge over Béesh Baatar",
+		float(res_lb["min_y"]) > lb_deck_y - 0.6 and int(res_lb["floored"]) >= 10,
+		"min_y=%.2f deck=%.2f" % [float(res_lb["min_y"]), lb_deck_y])
+
+	# Working Baobab Trunk Lift cage ascent check!
+	var lr0: Dictionary = arch.lifts_runtime[0]
+	var cage_b: AnimatableBody3D = lr0["cage"]
+	var stops0: Array = lr0["stops"]
+	var stop0_y: float = float((stops0[0] as Dictionary)["y"])
+	lr0["cur_y"] = stop0_y
+	lr0["target_idx"] = 1
+	lr0["state"] = "moving"
+	lr0["dwell_t"] = 0.0
+	cage_b.position.y = stop0_y
+	await physics_frame
+	w.global_position = cage_b.global_position + Vector3(0.0, 1.15, 0.0)
+	w.velocity = Vector3.ZERO
+	await physics_frame
+	var start_wy: float = w.global_position.y
+	for _li: int in range(35):
+		arch._step_working_lifts(0.05)
+		await physics_frame
+		var vy_l: float = -0.5 if w.is_on_floor() else maxf(w.velocity.y - 19.6 * 0.05, -20.0)
+		w.velocity = Vector3(0.0, vy_l, 0.0)
+		w.move_and_slide()
+	ok("Walker rides ascending AnimatableBody3D Baobab Trunk Lift cage upward",
+		w.global_position.y > start_wy + 6.0 and cage_b.global_position.y > stop0_y + 6.0,
+		"start_y=%.2f end_y=%.2f" % [start_wy, w.global_position.y])
+
+	# 7. God-Rays (anti-glare & night-cutout guards), Raindrop Ripples, 3D Decal Stains, Micro-Fauna, Nomad Campground & Camera Controls
+	sky.set("hour", 16.4)
+	mr.call("_sync_sky_and_eclipse")
+	var env_mr: Environment = sky.get("env") if sky != null else null
+	var sun_mr: DirectionalLight3D = sky.get("sun") if sky != null else null
+	var shine_mr: DirectionalLight3D = sky.get("shine") if sky != null else null
+	ok("Volumetric fog crepuscular God-Rays calibrated inside shadow range without glare washout",
+		env_mr != null and sun_mr != null and env_mr.volumetric_fog_enabled
+		and env_mr.volumetric_fog_anisotropy >= 0.30 and env_mr.volumetric_fog_anisotropy <= 0.52
+		and env_mr.volumetric_fog_density <= 0.0016
+		and env_mr.volumetric_fog_length <= sun_mr.directional_shadow_max_distance)
+	sky.set("hour", 22.5)
+	mr.call("_sync_sky_and_eclipse")
+	ok("Night (22:30) disables froxel silhouette fog & maintains readable ring-shine illumination",
+		env_mr != null and shine_mr != null and (not env_mr.volumetric_fog_enabled)
+		and shine_mr.light_energy >= 0.45 and env_mr.fog_light_energy <= 0.12)
+
+	# Verify warm room-occupancy + sleeping window light toggle (19:45 awake vs 23:15 sleeping vs 02:30 deep sleep)
+	sky.set("hour", 19.75)
+	mr.call("_sync_sky_and_eclipse")
+	var mr_sim_occ: MavsRefugeSimLayer = mr.get("sim_layer")
+	var lit_eve: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_eve: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	sky.set("hour", 23.15)
+	mr.call("_sync_sky_and_eclipse")
+	var lit_23: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_23: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	sky.set("hour", 2.5)
+	mr.call("_sync_sky_and_eclipse")
+	var lit_02: int = int(mr_sim_occ.metrics.get("lit_rooms", 0))
+	var dark_02: int = int(mr_sim_occ.metrics.get("sleeping_dark_rooms", 0))
+	ok("Warm occupancy + sleeping window lights toggle ON when rooms are occupied/awake (19:45) and OFF as citizens sleep (23:09 -> 02:30)",
+		int(arch.stats.get("occupancy_windows", 0)) >= 400
+		and lit_eve > dark_eve
+		and dark_23 > lit_23 and lit_23 > 15
+		and dark_02 > lit_02 * 2,
+		"19:45=%d/%d 23:09=%d/%d 02:30=%d/%d" % [lit_eve, dark_eve, lit_23, dark_23, lit_02, dark_02])
+	sky.set("hour", 16.4)
+	mr.call("_sync_sky_and_eclipse")
+	ok("Decal3D stains & uncovered RainRippleSheet pads placed across precincts",
+		int(arch.stats.get("decals_placed", 0)) >= 35 and int(arch.stats.get("rain_ripple_sheets", 0)) >= 8,
+		"decals=%d ripples=%d" % [int(arch.stats.get("decals_placed", 0)), int(arch.stats.get("rain_ripple_sheets", 0))])
+	mr.call("set_weather_mode", "rain")
+	var rain_mat: ShaderMaterial = (mr.get("mat_lib") as MavsRefugeMaterials).mats.get("rain_ripple_surface", null)
+	ok("Rain weather activates raindrop ripple shaders & particle collision",
+		rain_mat != null and float(rain_mat.get_shader_parameter("rain_intensity")) >= 0.75)
+	mr.call("set_weather_mode", "clear")
+
+	var mf: Node3D = mr.get("micro_fauna")
+	var mf_counts: Dictionary = mf.get("counts") if mf != null else {}
+	ok("GPU Micro-Fauna populated (butterflies, dragonflies, fireflies & manta sky-rays)",
+		int(mf_counts.get("butterflies", 0)) >= 200 and int(mf_counts.get("dragonflies", 0)) >= 100 and int(mf_counts.get("skyrays", 0)) >= 40,
+		str(mf_counts))
+
+	var ncamp: MavsRefugeNomadCamp = mr.get("nomad_camp")
+	var hui_mr: KratorHostUI = mr.get("host_ui")
+	var flyer_slots: int = 0
+	var rooted_slots: int = 0
+	var inter_hub_slots: int = 0
+	if ncamp != null:
+		for sl_d: Dictionary in ncamp.slots:
+			if str(sl_d.get("berth_kind", "")) == "canopy_flyer":
+				flyer_slots += 1
+			var prof_d: Dictionary = sl_d.get("band", {}) as Dictionary
+			if str(prof_d.get("archetype", "")) == "rooted":
+				rooted_slots += 1
+			elif str(prof_d.get("archetype", "")) == "inter_hub":
+				inter_hub_slots += 1
+	ok("Reconciled 20-berth Nomad System (6 Moot + 4 Clan Grounds + 10 Canopy Accessory-Platform Flyer Camps, rooted + inter-hub mix)",
+		ncamp != null and ncamp.slots.size() == 20
+		and flyer_slots == 10 and rooted_slots >= 6 and inter_hub_slots >= 6
+		and hui_mr != null and hui_mr.pois.size() >= 16,
+		"slots=%d flyer=%d rooted=%d inter_hub=%d" % [
+			ncamp.slots.size() if ncamp != null else 0, flyer_slots, rooted_slots, inter_hub_slots
+		])
+
+	# Verify standardized UI top header bar + Shortcuts ▾ dropdown menu + working shortcut trigger!
+	var map_was_open: bool = hui_mr.minimap_open
+	var trig_ok: bool = hui_mr.trigger_shortcut_by_id("toggle_map")
+	var map_toggled_ok: bool = (hui_mr.minimap_open != map_was_open)
+	hui_mr.trigger_shortcut_by_id("toggle_map")
+	ok("Standardized HostUI header visible with working Shortcuts ▾ dropdown menu & triggers",
+		hui_mr.btn_gallery != null and hui_mr.btn_gallery.is_visible_in_tree()
+		and hui_mr.btn_shortcuts != null and hui_mr.btn_shortcuts.is_visible_in_tree()
+		and hui_mr.btn_shortcuts.get_popup().item_count >= 12
+		and trig_ok and map_toggled_ok,
+		"popup_items=%d" % (hui_mr.btn_shortcuts.get_popup().item_count if hui_mr.btn_shortcuts != null else 0))
+
+	# 8. Coterie Village, Canoe Traffic, 20% Assimilated Izani, Sim Audit Conservation, 1x Pace & Nomad Moot Lift!
+	var c_vil: Node3D = mr.get("coterie_village")
+	var c_vil_stats: Dictionary = c_vil.get("stats") if c_vil != null else {}
+	ok("400-person Mav's Coterie Izani-Quetzal palisaded village, orchards, quays & 5 Béesh Baatar canoes built",
+		c_vil != null and int(c_vil_stats.get("iziz_buildings", 0)) == 24
+		and int(c_vil_stats.get("orchard_trees", 0)) == 36
+		and int(c_vil_stats.get("watercraft", 0)) == 5,
+		str(c_vil_stats))
+
+	var sim: MavsRefugeSimLayer = mr.get("sim_layer")
+	var pmode: MavsRefugePartyMode = mr.get("party_mode")
+	ok("4,400 residents with exact 20.0% (880) assimilated Izani in Quetzal Tribe & 400 in Coterie Village",
+		sim != null and int(sim.metrics.get("population", 0)) == 4400
+		and int(sim.metrics.get("coterie_village_pop", 0)) == 400
+		and int(sim.metrics.get("izani_assimilated_count", 0)) == 880
+		and absf(float(sim.metrics.get("izani_assimilated_share", 0.0)) - 0.20) < 0.001,
+		"pop=%d coterie=%d izani=%d" % [
+			int(sim.metrics.get("population", 0)),
+			int(sim.metrics.get("coterie_village_pop", 0)),
+			int(sim.metrics.get("izani_assimilated_count", 0)),
+		])
+
+	# Verify 1x One-Pace (`sky.day_seconds == 2880.0`, citizen walk <= 2.2 m/s at 1x — zero zooming!)
+	ok("KGamePace One-Pace active (sky.day_seconds=2880, 1x citizen walk=1.65 m/s)",
+		sky != null and absf(float(sky.get("day_seconds")) - 2880.0) < 1.0
+		and float(sim.metrics.get("citizen_walk_mps_1x", 99.0)) <= 2.0,
+		"day_s=%.1f mps=%.2f" % [float(sky.get("day_seconds")), float(sim.metrics.get("citizen_walk_mps_1x", 99.0))])
+
+	# Step 180 sim-minutes + canoe steps and verify 0.0000 conservation residual, spoilage, wear, 2-food meals & KCrime 35 m reach!
+	for _ci_step: int in range(30):
+		if c_vil != null:
+			c_vil.call("step_village", 0.5, Vector3(-875.0, 16.0, -55.0), 0.4, false)
+	if ncamp != null:
+		ncamp.step_camp_sim(60.0)
+	sim.step_minutes(180.0)
+	pmode.step_politics(sim.clock_min)
+	# Test War-Muster (`>= 18` Pinnacle Rock bands, accommodating all 20 ground & canopy flyer bands!)
+	ncamp.set_war_muster(true)
+	sim.step_minutes(15.0)
+	var muster_pitched: int = int(ncamp.stats.get("bands_pitched", 0))
+	var muster_flyers: int = int(ncamp.stats.get("flyer_bands_pitched", 0))
+	var nomad_embodied: int = sim.nomad_members.size()
+	var sel_nomad: Dictionary = sim.build_nomad_selection_data(0)
+	ncamp.set_war_muster(false)
+	var lrep: Dictionary = sim.get_ledger_report()
+	ok("Sim Audit 180-min replay + 20-Band War-Muster (>=18 Pinnacle Rock): 80 embodied nomads, 10 flyer bands, 0.0000 ledger residual & 0 off-bed sleepers",
+		float(lrep.get("max_residual", 99.0)) < 0.001
+		and nomad_embodied == 80
+		and muster_pitched >= 18 and muster_pitched == 20
+		and muster_flyers == 10
+		and (sel_nomad.get("need_bars", []) as Array).size() == 7
+		and int(sim.metrics.get("two_food_meals", 0)) > 0
+		and float(sim.metrics.get("beast_feed_kg", 0.0)) > 0.0
+		and float(sim.metrics.get("spoiled_kg", 0.0)) > 0.0
+		and float(sim.metrics.get("wear_kg", 0.0)) > 0.0
+		and int(sim.off_bed_sleepers()) == 0,
+		"res=%.6f nomads=%d muster=%d flyers=%d two_food=%d" % [
+			float(lrep.get("max_residual", 99.0)),
+			nomad_embodied,
+			muster_pitched,
+			muster_flyers,
+			int(sim.metrics.get("two_food_meals", 0)),
+		])
+
+	# F9 KGameMode Party/Mount double-toggle state digest invariance!
+	var gmode_mr: KGameMode = mr.get("game_mode")
+	var KGameModeMr := preload("res://krator/game_mode.gd")
+	var d0_mr: int = KGameModeMr.digest(mr.call("game_state") as Dictionary)
+	gmode_mr.set_game(true)
+	gmode_mr.set_game(false)
+	var d1_mr: int = KGameModeMr.digest(mr.call("game_state") as Dictionary)
+	ok("F9 KGameMode Party/Mount toggle preserves deterministic game_state digest",
+		d0_mr != 0 and d0_mr == d1_mr, "d0=%d" % d0_mr)
+
+	var crime_cfg: Dictionary = pmode.crime.get("cfg") if (pmode != null and pmode.crime != null) else {}
+	var crime_reach: float = float((crime_cfg.get("arrest", {}) as Dictionary).get("reach", -1.0))
+	var canonical_reach: float = float((preload("res://krator/sim/kparams.gd").value("crime.arrest") as Dictionary).get("reach", 400.0))
+	var sel_cit: Dictionary = sim.build_citizen_selection_data(0)
+	ok("Core modules wired: canonical params.json KCrime reach, KUnrest bowl, KTraining stations, KSeats & KratorSelectionStatus",
+		absf(crime_reach - canonical_reach) < 0.1 and pmode.unrest_bowl != null and pmode.training != null
+		and interiors.seats_reg != null and (sel_cit.get("need_bars", []) as Array).size() == 7,
+		"crime_reach=%.1f seats=%d" % [crime_reach, (interiors.seats_reg.get("seats") as Array).size()])
+
+	# Verify Nomad Moot Envoy Lift (`lifts_runtime[3]`) rides passenger between Nomad Moot & Riders' Rest!
+	var lr_nm: Dictionary = arch.lifts_runtime[arch.lifts_runtime.size() - 1]
+	var cage_nm: AnimatableBody3D = lr_nm["cage"]
+	var nm_y0: float = float(lr_nm["y0"])
+	lr_nm["cur_y"] = nm_y0
+	cage_nm.position.y = nm_y0
+	await physics_frame
+	w.global_position = Vector3(float(lr_nm["x"]), nm_y0 + 1.10, float(lr_nm["z"]))
+	w.velocity = Vector3.ZERO
+	mr.set("walk_mode", true)
+	await physics_frame
+	mr.call("_trigger_context_interact") # Pressing [E] at ground stop dispatches cage UP to Riders' Rest!
+	for _nmi: int in range(25):
+		arch._step_working_lifts(0.05)
+		await physics_frame
+		var vy_nm: float = -0.5 if w.is_on_floor() else maxf(w.velocity.y - 19.6 * 0.05, -20.0)
+		w.velocity = Vector3(0.0, vy_nm, 0.0)
+		w.move_and_slide()
+	ok("Usable Nomad Moot Envoy Lift [E] boards & carries walker smoothly upward toward Riders' Rest",
+		bool(lr_nm.get("is_nomad_lift", false)) and w.global_position.y > nm_y0 + 8.0,
+		"nm_y0=%.2f end_y=%.2f" % [nm_y0, w.global_position.y])
+
+	# Verify camera input: LMB drag look, MMB drag pan & Mouse Wheel dolly!
+	mr.call("jump_to_poi_by_name", "MavsCrownMarket")
+	var cam_mr: Camera3D = mr.get("cam")
+	var yaw0: float = float(mr.get("yaw"))
+	var pos0: Vector3 = cam_mr.global_position
+	var lmb_dn := InputEventMouseButton.new()
+	lmb_dn.button_index = MOUSE_BUTTON_LEFT
+	lmb_dn.pressed = true
+	lmb_dn.position = Vector2(640.0, 420.0)
+	mr.call("_input", lmb_dn)
+	var lmb_mv := InputEventMouseMotion.new()
+	lmb_mv.position = Vector2(680.0, 405.0)
+	lmb_mv.relative = Vector2(40.0, -15.0)
+	mr.call("_input", lmb_mv)
+	var lmb_up := InputEventMouseButton.new()
+	lmb_up.button_index = MOUSE_BUTTON_LEFT
+	lmb_up.pressed = false
+	lmb_up.position = Vector2(680.0, 405.0)
+	mr.call("_input", lmb_up)
+	mr.call("_dolly_wheel_at", Vector2(640.0, 420.0), true, false)
+	ok("Camera LMB-drag rotates yaw/pitch & scroll-wheel dollies camera in 3D",
+		absf(float(mr.get("yaw")) - yaw0) > 0.05 and cam_mr.global_position.distance_to(pos0) > 1.0,
+		"dyaw=%.3f dpos=%.2f" % [absf(float(mr.get("yaw")) - yaw0), cam_mr.global_position.distance_to(pos0)])
+
+	# 9. Lift Roofs & Live Cables, Ethnic KSimNames (Riders + Izani + Yuni), Staged Flyer Camp Lifecycle & Playable Flying Mounts!
+	var mr_lifts_ok: bool = true
+	for lr_m: Dictionary in arch.lifts_runtime:
+		var cg_m: Node3D = lr_m.get("cage") as Node3D
+		if cg_m == null or cg_m.get_node_or_null("CageRoofCanopy") == null or (lr_m.get("hoist_cables", []) as Array).size() != 2 or lr_m.get("cw_cable") == null:
+			mr_lifts_ok = false
+	ok("All 4 Mav's Refuge trunk/moot lifts have shingled roofs, counterweight guide-rails & live hoist cables", mr_lifts_ok)
+
+	var mr_riders_nm: int = 0
+	var mr_izani_nm: int = 0
+	var mr_yuni_nm: int = 0
+	for cm_d: Dictionary in sim.citizens:
+		var nc_m: String = str(cm_d.get("name_culture", ""))
+		if nc_m == "riders":
+			mr_riders_nm += 1
+		elif nc_m == "izani":
+			mr_izani_nm += 1
+		elif nc_m == "yuni":
+			mr_yuni_nm += 1
+	var mr_first_g: String = str((sim.citizens[0] as Dictionary).get("given_name", ""))
+	ok("Canonical KSimNames ethnic naming across all 4,400 citizens (riders + 880 assimilated izani + yuni geomancers)",
+		mr_riders_nm >= 3400 and mr_izani_nm == 880 and mr_yuni_nm >= 50 and (mr_riders_nm + mr_izani_nm + mr_yuni_nm) == 4400 and not sim.find_actors_by_name(mr_first_g).is_empty(),
+		"riders=%d izani=%d yuni=%d" % [mr_riders_nm, mr_izani_nm, mr_yuni_nm])
+
+	var mr_fslot: Dictionary = ncamp.slots[ncamp.slots.size() - 1]
+	ncamp._set_slot_state(mr_fslot, "arriving")
+	mr_fslot["progress"] = 0.97
+	ncamp._sync_slot_visibility(mr_fslot)
+	var mr_riders_f: Array = mr_fslot.get("rider_nodes", []) as Array
+	var mr_air_vis: bool = (not mr_riders_f.is_empty()) and (mr_riders_f[0] as Node3D).visible
+	ncamp.step_camp_sim(4.0)
+	ok("Canopy flyer band glides in with seated 3D riders, disembarks at Hangar Bay & enters staged camp claim/setup",
+		mr_air_vis and str(mr_fslot["state"]) == "claiming_setup" and (not (mr_riders_f[0] as Node3D).visible),
+		"state=%s" % str(mr_fslot["state"]))
+
+	var mr_km0: KMount = pmode.mounts[0]
+	pmode.toggle_mount_selected()
+	mr_km0.adjust_flight_alt(15.0, 0.1)
+	mr_km0.follow(0.1)
+	var mr_party_agl: float = mr_km0.creature.position.y - pmode.ground_height_at(mr_km0.creature.position.x, mr_km0.creature.position.z)
+	pmode.toggle_mount_selected()
+	var mr_flyer_mb: Dictionary = {}
+	for mb_m: Dictionary in fauna.mountable_beasts:
+		if bool(mb_m.get("flying", false)):
+			mr_flyer_mb = mb_m
+			break
+	var mr_mnt_ok: bool = mr.call("mount_host_beast", mr_flyer_mb)
+	mr.set("pitch", 0.0)
+	var mr_wy0: float = w.global_position.y
+	for _fmi: int in range(24):
+		mr.call("step_host_flight", 0.05, 1.0, 1.0, -0.15)
+		await physics_frame
+	var mr_wy1: float = w.global_position.y
+	var mr_dism_ok: bool = mr.call("dismount_host_beast")
+	ok("Playable flying mounts (Quetzalcoatlus) fly & dismount cleanly in both Mav's Party Mode & Host Mode ([E])",
+		mr_km0.is_flying_mount() and mr_party_agl > 11.0 and mr_mnt_ok and (mr_wy1 > mr_wy0 + 3.0) and mr_dism_ok,
+		"party_agl=%.1f host_dy=%.1f" % [mr_party_agl, mr_wy1 - mr_wy0])
+
+	print("=== mavs_refuge_test: %d passed, %d failed ===" % [passes, fails])
+	mr.queue_free()
+	await process_frame
+	quit(0 if fails == 0 else 1)

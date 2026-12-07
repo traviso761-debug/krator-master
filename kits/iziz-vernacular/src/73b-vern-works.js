@@ -113,7 +113,7 @@ function buildVernMine(G,o){reseed(8401+(o.v|0));const wood=vC(vPick(VPAL.woodPo
  for(let k=0;k<4;k++){const x=HX+2.6-k*.45;vBeam([x,0,HZ+HD/2+.35],[x+.1,1.5,HZ+HD/2+.1],.05,dark);vB('vIron',x+.1,1.45,HZ+HD/2+.1,.5,.07,.07,0,iron);}   // picks against the hut
  kput('vPanelB',[5.3,1.65,-4.2],vQ(-.25,-.22,.08),[2.4,3.3,.14],vC(0xd8d4cc));
  vwkCyl('vTankW',[-12.2,.45,9.4],[-8.6,.45,8.4],.5,vC(0xd0ccc4));vB('vDarkB',-12.2,0,9.4,.1,.85,.85,-.27);
- vnFolk(-2.2,6.8,3,2.2);}
+ }
 
 // ---------------------------------------------------------------- quarry: a stepped cut in a block of orange stone, shear legs, sledge ramp, block stacks, masons' lodge
 function buildVernQuarry(G,o){reseed(8411+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),dark=vC(vPick(VPAL.woodPoor)).multiplyScalar(.85),pl=vC(vPick(VPAL.sand)),trim=vC(vPick(VPAL.trim));
@@ -173,7 +173,7 @@ function buildVernQuarry(G,o){reseed(8411+(o.v|0));const wood=vC(vPick(VPAL.wood
    vB('vIron',x+.3,1.2,z0+1.25,.05,.22,.05,0,iron);vB('vWood',x-.3,1.2,z0+1.1,.24,.12,.12,.4,dark);}
   vB('vWood',LX-.6,0,z0+1.9,1.6,.42,.4,0,dark);}                                                    // a bench for the masons
  vnSign(LX+LW/2,LY+2.4,LZ+LD/2-.6,Math.PI/2,trim);vnWaterButt(LX-LW/2-.7,0,LZ+LD/2-.5,.42,1.1);vnBarrel(LX-LW/2-.8,0,LZ-1.4,.38,.95,wood);
- vnCrate(LX+LW/2+.7,0,LZ-1.6,.8,.2,wood);vB('vStone',LX+LW/2+.8,0,LZ+1.6,.7,.5,.5,.3,st);vnFolk(0,7.5,4,3);}
+ vnCrate(LX+LW/2+.7,0,LZ-1.6,.8,.2,wood);vB('vStone',LX+LW/2+.8,0,LZ+1.6,.7,.5,.5,.3,st);}
 
 // ---------------------------------------------------------------- watermill: mill house on a stone plinth, overshot wheel on its +x side fed by a flume off the hill, sack hoist, grain bins
 function buildVernMill(G,o){reseed(8421+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),dark=wood.clone().multiplyScalar(.72),pl=vC(vPick(VPAL.sand)),trim=vC(vPick(VPAL.trim)),th=vC(vPick(VPAL.thatch));
@@ -234,7 +234,7 @@ function buildVernMill(G,o){reseed(8421+(o.v|0));const wood=vC(vPick(VPAL.woodMi
   vBeam([cx-.4,.6,cz+1.2],[cx-.4,.35,cz+3.0],.07,dark);vBeam([cx+.4,.6,cz+1.2],[cx+.4,.35,cz+3.0],.07,dark);vnSacks(cx,.67,cz,5);}
  for(const [x,a] of[[BX+3.6,.12],[BX+4.6,-.1]])vwkCyl('vPostS',[x,.72,D/2+.5],[x+Math.sin(a)*.1,.72+.05,D/2+.78],.7,stl.clone().multiplyScalar(.9));
  vnWaterButt(BX-W/2+.2,0,D/2+1.1,.42,1.1);vnBarrel(BX-1,0,-D/2-1,.4,1.0,wood);vwkLogs(BX-1.5,-D/2-2.2,0,3.2,4,3,.16,dark);
- vnPaving(BX-1,.03,D/2+2.8,9,3,0,stn,10);vnFolk(BX-1,D/2+4.6,3,1.6);}
+ vnPaving(BX-1,.03,D/2+2.8,9,3,0,stn,10);}
 
 // ---------------------------------------------------------------- fungus house: a long windowless shed banked with earth under heavy thatch, vents on the ridge, inoculated logs and racks
 function buildVernFungusShed(G,o){reseed(8431+(o.v|0));const wood=vC(vPick(VPAL.woodPoor)).multiplyScalar(.82),th=vC(vPick(VPAL.thatch)).multiplyScalar(.85),earth=vC(vPick([0x5e4632,0x6a5038,0x544030]));
@@ -272,7 +272,7 @@ function buildVernFungusShed(G,o){reseed(8431+(o.v|0));const wood=vC(vPick(VPAL.
  {const tx=-1.4,tz=5.0;vB('vWood',tx,0,tz,2.6,.6,.8,0,wood);vB('vWinGlass',tx,.5,tz,2.4,.08,.6,0,water);for(let k=0;k<3;k++)vwkCyl('vPost',[tx-1.1,.55,tz-.2+k*.2],[tx+1.1,.55,tz-.2+k*.2],.07,bark);}
  for(const [x,z] of[[-9.8,1.6],[-9.6,2.5],[6.2,4.0]]){vPst('vClayPot',x,0,z,.28,.42,vC(vPick([0x9a7a50,0xa8885a])));vwkFungi(x,.48,z,6,.14);}
  vwkLogs(0,Z-D/2-2.6,0,6,4,2,.13,bark);vwkLogs(-7.5,Z-D/2-2.5,0,3,3,2,.12,bark);
- vnFolk(-8.5,6,2,1.2);}
+ }
 
 VERN.def({key:'vern_mine',name:'Mine head',family:'industry',tags:{type:['industry'],wealth:'poor',lit:false,role:'mine',job:'mining'},w:26,d:22,h:11,build:buildVernMine});
 VERN.def({key:'vern_quarry',name:'Quarry and mason\'s lodge',family:'industry',tags:{type:['industry'],wealth:'middle',lit:false,role:'quarry',job:'masonry'},w:28,d:24,h:10,build:buildVernQuarry});

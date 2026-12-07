@@ -41,7 +41,7 @@ function buildVernPoorA(G,o){reseed(7101+(o.v|0));const W=5.6,D=6.2,FL=1.7,H=2.5
  vnWin(W/2-.15,FL+1.2,-.6,Math.PI/2,.85,.7,'open','vWood',wood);
  for(let k=0;k<4;k++)vBall('vGourd',-W/2+.6+k*1.2,FL+H-.35,D/2+.9,.17,vC(vPick([0xb08a4a,0x8a9a3a,0xc09a5a])),.24);   // gourds under the eave
  vnWaterButt(W/2+1.0,0,D/2-.9,.42,1.1);vnDryingRack(-W/2-1.6,0,.8,Math.PI/2,3.2);vnCrate(W/2+1.1,0,-1.4,.9,.3);
- vnFolk(2.2,D/2+3.4,2,1.2);}
+ }
 // B — corrugate shack: a salvage box on a rubble pad under a shed roof weighted with stones, lean-to on one side
 function buildVernPoorB(G,o){reseed(7111+(o.v|0));const W=6,D=5,H=2.6;const wood=vC(vPick(VPAL.woodPoor));
  vnReg('Corrugate shack (poor)',0,0,5.6,H+2.2);
@@ -58,7 +58,7 @@ function buildVernPoorB(G,o){reseed(7111+(o.v|0));const W=6,D=5,H=2.6;const wood
  for(const z of[-D/2+.2,D/2-.2])vPst('vPost',W/2+2.4,0,z,.07,2.1,wood);
  kput('vTarpB',[W/2+1.25,.35+H-.5,0],vQ(0,0,.28),[2.7,.06,D-.2],vC(0xb0a080));
  vnBarrel(W/2+1.6,0,-1.2,.42,1.0,wood);vnCrate(W/2+1.9,0,.6,.8,.2,wood);vnSacks(W/2+1.1,0,1.4,4);
- vnFolk(-2.5,D/2+3,2,1);}
+ }
 // C — panel house: timber frame filled with cut Ancient panels, ghost-white and rust, under a thatch hip roof; low veranda
 function buildVernPoorC(G,o){reseed(7121+(o.v|0));const W=6.6,D=6.4,FL=.6,H=2.7;const wood=vC(vPick(VPAL.woodPoor)),th=vC(vPick(VPAL.thatch));
  vnReg('Panel house (poor)',0,0,6.2,FL+H+3.4);
@@ -81,7 +81,7 @@ function buildVernPoorC(G,o){reseed(7121+(o.v|0));const W=6.6,D=6.4,FL=.6,H=2.7;
  vnDoor(-.6,FL,D/2-.1,0,.95,1.9,'vWood',wood,vC(0x6a5a4a),false);
  vnWin(1.9,FL+1.3,D/2-.1,0,.9,.8,'open','vWood',wood,true);vnWin(-W/2+.1,FL+1.4,.4,-Math.PI/2,.9,.7,'shut','vWood',wood);
  vnWaterButt(-W/2-.9,0,D/2-1.2,.4,1.0);vnPlanter(W/2+.9,0,D/2-.5,1.6,.7,0,wood);vnCrate(-W/2-1.1,0,-1.6,.8,.5,wood);
- vnFolk(-2.4,D/2+3.6,2,1.1);}
+ }
 
 // ---------------------------------------------------------------- MIDDLE
 // A — plaster townhouse: two storeys, exposed corner posts and string course, shutter strips above, salvaged-sheet gable roof
@@ -104,7 +104,7 @@ function buildVernMidA(G,o){reseed(7201+(o.v|0));const W=8.4,D=8.8,H1=3.3,H2=3.0
  vnVeranda(-1.6,Y0,D/2+1.1,3.6,2.2,0,.04,2.7,wood);vnShedRoof(-1.6,Y0+2.7,D/2+1.1,3.6,2.2,.7,0,'vPanelB',null,.4,.1);
  vnAwning(2.1,Y0+2.6,D/2,0,2.0,1.2,vC(vPick(VPAL.awning)));
  vnPlanter(3.6,Y0-.1,D/2+.9,1.4,.6,0,wood);vnPlanter(-4.0,Y0-.1,D/2+.9,1.2,.6,0,wood);vnBarrel(W/2+.8,0,-D/2+1.2,.4,1.0,wood);
- vnPaving(0,.02,D/2+2.6,W,2.2,0,vC(vPick(VPAL.stoneDark)),10);vnFolk(1.5,D/2+4,3,1.4);}
+ vnPaving(0,.02,D/2+2.6,W,2.2,0,vC(vPick(VPAL.stoneDark)),10);}
 // B — setback house: a big plaster ground storey, a smaller upper storey set back behind a roof terrace; two households, outside stair
 function buildVernMidB(G,o){reseed(7211+(o.v|0));const W=9.4,D=9,H1=3.4,W2=6.2,D2=5.6,H2=2.9,Y0=.35;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.sand)),pl2=vC(vPick(VPAL.adobe));const Z2=-(D-D2)/2+.25;
  vnReg('Setback house (middle, two households)',0,0,8.2,Y0+H1+H2+3.2);
@@ -129,7 +129,7 @@ function buildVernMidB(G,o){reseed(7211+(o.v|0));const W=9.4,D=9,H1=3.4,W2=6.2,D
  {const steps=11,run=steps*.32;vnStairs(W/2+.7,Y0,D/2-run/2-.4,0,1.1,t1-Y0,steps,'vWood',wood);
   vB('vWood',W/2+.7,t1-.05,-D/2+1.1,1.2,.15,2.2,0,wood);for(let k=0;k<=3;k++)vPst('vPostB',W/2+.7+(k%2?.5:-.5),0,D/2-run*(k/3)-.4,.12,Y0+(t1-Y0)*(k/3)+.4,wood);}
  vnPlanter(-3.8,t1+.2,D/2-.5,1.4,.6,0,wood);vnPlanter(3.8,t1+.2,D/2-.5,1.4,.6,0,wood);vnBarrel(-W/2-.8,0,D/2-1,.4,1.0,wood);vnCrate(-W/2-1,0,-1.5,.9,.4,wood);
- vnDryingRack(0,t1+.2,Z2-D2/2-1.2,0,3.6);vnFolk(0,D/2+3.6,3,1.6);}
+ vnDryingRack(0,t1+.2,Z2-D2/2-1.2,0,3.6);}
 // C — long house: timber frame and plaster under a broad shingle hip roof, full-width veranda, fenced front yard
 function buildVernMidC(G,o){reseed(7221+(o.v|0));const W=11,D=7.2,H=3.7,FL=.5;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.adobe)),sh=vC(vPick([0x8a6a4a,0x7a5a3e,0x9a7a56]));
  vnReg('Long house (middle)',0,0,9.5,FL+H+3.6);
@@ -146,7 +146,7 @@ function buildVernMidC(G,o){reseed(7221+(o.v|0));const W=11,D=7.2,H=3.7,FL=.5;co
  vnFence(0,0,D/2+3.6,W+3,3.4,0,wood,1.6,1.1);vnPaving(0,.02,D/2+3.5,1.6,3.2,0,vC(vPick(VPAL.stoneDark)),6);
  vnPlanter(-W/2+1.2,0,D/2+2.5,1.6,.7,0,wood);vnPlanter(W/2-1.2,0,D/2+2.5,1.6,.7,0,wood);vnWaterButt(W/2+.9,0,-1.5,.42,1.1);vnDryingRack(-W/2-1.6,0,0,Math.PI/2,3.4);
  for(let k=0;k<3;k++)vBall('vGourd',-W/2+1.4+k*1.1,FL+H-.2,D/2+2.2,.16,vC(vPick([0xb08a4a,0x8a9a3a])),.22);
- vnFolk(2,D/2+5.6,3,1.4);}
+ }
 
 // ---------------------------------------------------------------- RICH
 // battered face helper: half-width of a batter wedge (taper .86) at height y above its base
@@ -194,7 +194,7 @@ function buildVernRichA(G,o){reseed(7301+(o.v|0));const W=14,D=12,H1=4.6,W2=11,D
   for(let k=0;k<4;k++){const a=k*Math.PI/2;const p=loc(tx,tz,0,1.9,a);vnWin(p[0],TH-2.6,p[1],a,.8,1.4,'lit','vStone',st);}
   kput('vPyrCu',[tx,TH+.9,tz],null,[4.4,2.6,4.4],cu);vBall('vFinial',tx,TH+3.7,tz,.3);}
  for(const x of[-2.4,2.4])vnLamp(x,Y0+3.4,HX?DH/2:vBatHalf(D,H1,2.8),0);
- vnFolk(0,D/2+6,3,1.6);}
+ }
 // B — domed house: two storeys of ashlar under a copper dome, stone loggia across the front, corner pyramids, garden wall
 function buildVernRichB(G,o){reseed(7311+(o.v|0));const W=12.4,D=11.6,H1=4.0,H2=3.5,Y0=.5;const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodRich)),cu=vC(0xffffff);
  vnReg('Domed house (rich)',0,0,13,Y0+H1+H2+6);vnReg('Garden wall',0,0,13.5,2.4,{part:'wall'});
@@ -220,7 +220,7 @@ function buildVernRichB(G,o){reseed(7311+(o.v|0));const W=12.4,D=11.6,H1=4.0,H2=
  for(const s of[-1,1]){for(const z of[-3.5,-1.2,1.2,3.5])vnWin(s*W/2,Y0+1.3,z,s*Math.PI/2,1.1,1.7,'lit','vStone',st);for(const z of[-2.8,0,2.8])vnWin(s*(W/2-.3),c1+1.0,z,s*Math.PI/2,1.0,1.5,'lit','vStone',st);
   vnStrip(s*(W/2-.3),c1+.5,-4.4,s*Math.PI/2,.6,2.6,'vStone',stD);vnStrip(s*(W/2-.3),c1+.5,4.4,s*Math.PI/2,.6,2.6,'vStone',stD);}
  for(const x of[-4.8,-2.4,0,2.4,4.8])vnStrip(x,c1+.4,D/2-.28,0,.6,2.8,'vStone',stD);for(const x of[-3,0,3])vnWin(x,Y0+1.3,-D/2,Math.PI,1.1,1.7,'glass','vStone',st);
- vnFolk(0,D/2+7,3,1.8);}
+ }
 
 VERN.def({key:'vern_house_poor_a',name:'Stilt hut',family:'dwelling',tags:Object.assign({wealth:'poor',lit:false},VTAG_SF),w:8,d:10,h:8,build:buildVernPoorA});
 VERN.def({key:'vern_house_poor_b',name:'Corrugate shack',family:'dwelling',tags:Object.assign({wealth:'poor',lit:false},VTAG_SF),w:10,d:8,h:5,build:buildVernPoorB});

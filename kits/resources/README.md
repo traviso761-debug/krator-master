@@ -21,51 +21,52 @@ python3 ../../tools/textures/pack.py kits/resources       # (from the repo root)
 
 ## What is in it
 
-| Kind | Item | Worked by | Looks like |
+| Kind | Item | Worked by | Natural geological sources (`RES_SOURCES`, `v = 0, 1, 2`) |
 |---|---|---|---|
-| iron | `iron_ore` | mine | an outcrop of angular dark rock, a rust-red gossan crust on its veins |
-| copper | `copper_ore` | mine | the same outcrop with green malachite and blue azurite stains |
-| gold | `gold_ore` | mine | the same outcrop with a white quartz reef flecked with gold |
-| tin | `tin_ore` | mine | pale granite blocks with white quartz stringers studded with dark cassiterite grains |
-| silver | `silver_ore` | mine | the dark outcrop with bright metallic galena streaks in white veins, black tarnish |
-| rare-earth | `rare_earth_ore` | mine | dark rock speckled with pink, violet and red-brown grains |
-| coal | `coal` | mine | a cut bank in a low rise: pale sandstone beds stepping back, black coal seams between them |
-| sulfur | `sulfur` | mine | a low stained mound crusted yellow, a fuming vent ringed with crystals on top |
-| saltpeter | `saltpeter` | mine | a weathered outcrop of dark earth, white saltpeter blooming on its faces and crusting the ground |
-| potash | `potash` | mine | a salt pan's crust broken open: a pit through the white halite skin into pink-red potash beds, the slabs stacked, ochre salt polygons round it |
-| alkali | `alkali_salts` | mine | a soda pan: peach plates of soda crust curling round a cut brine pit, white trona nodules heaped by it |
-| oil | `crude_oil` | derrick | a seep: black pools with a sheen in a tar-crusted stain, tar humps, bubbles |
-| emerald | `emerald` | mine | Muzo's: dark green-black schist (`rock.schist.emerald`) crossed by white calcite veins holding six-sided green crystals (2026-11-16) |
-| turquoise | `turquoise` | mine | Nishapur's: pale bleached altered rock netted with blue-green veinlets (`rock.turquoise.vein`), nodules where they swell (2026-11-16) |
+| iron | `iron_ore` | mine | gossan-capped magnetite lode; tilted crimson/hematite banded iron formation (BIF); nodular bog-iron & laterite ferricrete pan |
+| copper | `copper_ore` | mine | malachite-azurite oxidized porphyry gossan; native metallic copper in polygonal flood basalt; hydrothermal massive sulfide vent chimneys |
+| gold | `gold_ore` | mine | auriferous milky-quartz hogback reef; braided alluvial river placer bar with magnetite pay-streak; hot-spring silica sinter breccia |
+| tin | `tin_ore` | mine | exfoliated greisen granite cassiterite tor; stream-tin alluvial placer bar; coarse pegmatite dyke shedding cassiterite shoad |
+| silver | `silver_ore` | mine | argentiferous cubic galena-quartz gneiss lode; wire-silver manganese-black vuggy gossan; epithermal rose rhodochrosite-silver reef |
+| rare-earth | `rare_earth_ore` | mine | monazite-bastnaesite smoky-quartz pegmatite; rift ferrocarbonatite ring-ledge; botryoidal ferromanganese & regolith clay crust |
+| coal | `coal` | mine | stream-eroded sandstone & cleated bituminous bluff; steeply dipping tectonic anthracite hogback; floodplain lignite & petrified-trunk bank |
+| sulfur | `sulfur` | mine | steaming volcanic fumarole solfatara cone; boiling acid-sulfate brimstone sinter pool; fractured evaporite cap-rock sulfur dome |
+| saltpeter | `saltpeter` | mine | blistered arid desert caliche nitratine hardpan; dry cliff-overhang nitrocalcite & guano crust; siltstone badland capillary needle-blooms |
+| potash | `potash` | mine | buckled polygonal sylvite-carnallite salt-pan thrust plates; domed pink-orange carnallite diapir oozing crimson bittern brine |
+| alkali | `alkali_salts` | mine | curled peach-white trona teepee plates round a pink-teal natron pool; alkaline borate tufa chimneys & white ulexite concretions |
+| oil | `crude_oil` | derrick | bubbling asphaltic crude-oil seep pools; oil-gas mud-volcano gryphon cones weeping crude; bleeding tar-sandstone bluff |
+| gypsum | `gypsum` | mine | tilted basin-rim bedded gypsum ledges with satin-spar; fractured hollow of giant selenite swords & desert-rose rosettes |
+| halite | `salt` | mine | heaved polygonal rock-salt pressure ridges with hoppered cubes; rain-fluted crystalline salt-dome karst pinnacles |
+| nickel | `nickel_ore` | mine | melt-sheet norite pentlandite under gossan; tropical brick-red limonite & green garnierite laterite; komatiite spinifex sulfide flow |
+| marble | `marble` | mine | solution-fluted white Calacatta karst bluff; folded green skarn-contact cipollino marble; charcoal-black marble slashed by white calcite veins |
+| zinc | `zinc_ore` | mine | resinous blackjack/honey sphalerite gossan lode; pearly blue-green botryoidal smithsonite karst; rift sulfide sphalerite-barite mound |
+| emerald | `emerald` | mine | Muzo carbonaceous dark shale with white calcite & emerald prisms; biotite-gneiss pegmatite pocket with green beryl & smoky quartz |
+| turquoise | `turquoise` | mine | bleached arid porphyry netted with sky-blue spiderweb veinlets; desert-varnished dark ironstone fracture with robin-egg nodules |
 
-**The mined goods of Gemini's trade model** (2026-11-16, the owner: "build nodes for mineable resources from the Gemini trade
-docs, that do not already have one"): ten more kinds, in `42s-res-ore-mined.js` (the kinds, [G data]) and three drawing
-fragments, `44s` (metals), `44t` (gems) and `44u` (dug from the ground). Each kind names the Gemini good it feeds (`good`).
-Emeralds and turquoise are the Coyote Men kit's (`kits/coyote`). Zinc already had its node on the rift battery's branch
-(`origin/claude/rift-battery-biome` 79d3a4500, the owner, 2026-11-12: `42r`/`44r`, `node-zinc-*`, with its geology layer), so it is not
-here. All are dug by a mine.
+**The mined goods of Gemini's trade model** (2026-11-16; upgraded 2026-12-06 to purely natural unworked geological deposits): ten more kinds, in `42s-res-ore-mined.js` (`[G data]`) and three drawing fragments (`44s`, `44t`, `44u`). All are dug by a mine.
 
-| Kind | Item | Gemini good | Looks like |
+| Kind | Item | Gemini good | Natural geological sources (`RES_SOURCES`, `v = 0, 1, 2`) |
 |---|---|---|---|
-| lodestone | `lodestone` | `magnets` | a crest of rounded black magnetite boulders, iron filings bristling in tufts, a fulgurite where the lightning struck |
-| peat | `peat` | `peat` | a bog cut: the sphagnum top over a dark bank cut in spade-deep steps, black water below, turves stacked to dry |
-| silica | `silica_sand` | `silica-sand` | a sand pit in a white quartz-sand rise, the washed sand heaped, a washing trough |
-| quartz | `quartz_crystal` | `gems` (optical quartz) | a white vein-quartz reef, druzy pockets with clear hexagonal points, a cluster at the foot |
-| alabaster | `alabaster` | `alabaster` | a quarry of honey-white alabaster benches, cut blocks, thin sawn panes leaning on a frame |
-| bitumen | `bitumen` | `pitch-tar` (its mineral leg) | a pitch lake: a dark skin crept into folds, a square cut with rain in it, blocks stacked |
-| opal | `opal` | `gems`, `photonic-opals` | Opal Valley's boulder opal: rust ironstone and a dark dike, milky potch seams flashing colour, a pale mullock heap |
-| diamond | `diamond` | `gems` (Korona's diamonds, garnets) | a stepped bench of tepui quartzite conglomerate, washed gravel with garnets and glints, a rocker cradle |
-| jade | `jade` | `frost-coral` (Verdigris Jade) | a serpentinite contact, a stream below with water-rounded jade boulders, one sawn open |
-| amber | `amber` | `ria-amber`, `abyss-lac` (swamp amber) | a cut bank of blue-grey clay under lignite and sand, amber nodules in the face, the dug clay heaped |
+| lodestone | `lodestone` | `magnets` | lightning-struck fulgurite magnetite tor with iron-filing tufts; wind-rippled black titanomagnetite sand bar with bearded boulders |
+| peat | `peat` | `peat` | wind-eroded blanket-bog sphagnum hag overhanging a dark humic pool with bog-oak roots; waterlogged lowland sedge-fen peat terrace |
+| silica | `silica_sand` | `silica-sand` | wind-sculpted white silica-sand blowout crescent; disaggregating tepui orthoquartzite grus ledges; vitrified blast-rim trinitite silica glass |
+| quartz | `quartz_crystal` | `gems` (optical quartz) | stepped milky-quartz druzy geode reef; diverging cathedral smoky & clear rock-crystal pegmatite; split flood-basalt amethyst geode pillows |
+| alabaster | `alabaster` | `alabaster` | water-sculpted rounded honey-cream karstic gypsum-alabaster domes; cascading banded onyx-alabaster cave-rim flowstone |
+| bitumen | `bitumen` | `pitch-tar` (its mineral leg) | viscous ropy pahoehoe-folded natural pitch-lake sheet with rainwater hollows; conchoidal jet-black gilsonite fault-dyke |
+| opal | `opal` | `gems`, `photonic-opals` | rust ironstone concretions & basalt dyke split by precious fire/black opal; pearlescent opaline geothermal sinter; opalized ammolite fossil-shell bed |
+| diamond | `diamond` | `gems` (Korona's diamonds, garnets) | eroded tepui quartzite puddingstone paleoplacer with pyrope garnets & octahedra; weathered kimberlite blue-ground pipe; scoured river-pothole trap |
+| jade | `jade` | `frost-coral` (Verdigris Jade) | mountain cobble stream with water-polished pounamu nephrite boulders & russet cortex; sheared serpentinite-contact nephrite lens |
+| amber | `amber` | `ria-amber`, `abyss-lac` (swamp amber) | undercut glauconitic blue-earth clay & lignite clifflet studded with golden resin nodules; tangled swamp-forest bog-wood & resin bank |
 
 Their geology layers are baked into `data/geology.json` (2026-11-16; `tools/scale-model/geology.py` `mined()`, the `--mined`
 pass), so the node field places them on a page that loads `42s` (`GEOLOGY.md`, "The mined goods' kinds"). Building kits that read `42r` and `44r` in place do not see them unless they also read `42s` and `44s`-`44u`.
 
 Each kind has a def per grade:
-- **Keys:** `node-<kind>-<grade>`, for example `node-coal-high` or `node-rare-earth-low`.
+- **Keys:** `node-<kind>-<grade>`, for example `node-coal-high` or `node-rare-earth-low` (87 defs across 29 kinds).
+- **Natural deposit sources:** 2–3 unworked geological formations per kind (`42t-res-sources.js`, 75 total), selected automatically from world `{placer, province, ruin, x, z}` or explicitly via `{v: 0|1|2}` / `{source: '<id>'}`.
 - **Yield:** x0.5, x1 or x2.
 - **Size:** 3.2, 5.2 or 8 m.
-- **Richness:** a richer node has loose stuff round its foot.
+- **Richness:** a richer node exposes richer mineral veins, larger crystal pockets, and denser talus or cobble fans.
 - **Class:** `prop`, kind `res-node`, culture `generic`.
 - **Tags:** `rock` (the kind), `level` (the grade) and `harvest` `{item, efficiency, works}`.
 
@@ -79,25 +80,21 @@ Each kind has a def per grade:
 
 ## Who uses it
 
-- **kits/islanders** reads `42r-res-ore.js` and `44r-res-nodes.js` in place (its `build.py` `RESOURCES`). Its mines
-  (`iw-mine`, `ie-mine`) take their product by `resSource`, and its sheet places every node beside them.
-- **Any kit on the Scyvoi engine** can read them the same way.
-- **The isle demo** (`settlements/isle-demo/PLAN.md`) will place nodes on its islands.
+- **kits/islanders**, **kits/construction**, **kits/dzagh-vardzi**, **kits/spider-lake** and six sibling Kuran/Rift kits, plus **settlements/isle-demo**, **settlements/lightwall**, **settlements/mirabilis** and **openworld/isle-demo** read `42r-res-ore.js` and `44r-res-nodes.js` in place (with `resK` falling back cleanly where a host build packs fewer mineral families).
+- **Godot** imports `godot/data/vehicles/resources.glb` (`tools/vehicles_pack.py --export-glb resources --variants 5`).
 
 ## How it is made
 
-The engine is the Scyvoi kit's, **read in place** from `kits/scyvoi/src`. It is not vendored, so nothing here drifts. The
-standard sky comes from `settlements/iziz/src`.
+The engine is `core/engine`, **read in place**, with the standard placeholder sky (`core/atmos/placeholder`).
 
 The kit's own files:
-- `26k-kit.js`: the identity and the palette;
-- `42r-res-ore.js`: the kinds and the rule;
-- `44r-res-nodes.js`: the nodes;
-- `42s-res-ore-mined.js`, `44s-res-nodes-metal.js`, `44t-res-nodes-gem.js`, `44u-res-nodes-ground.js`: the mined goods' kinds and nodes (2026-11-16);
-- `89-rows.js`: the sheet, a row per kind.
+- `26k-kit.js`, `27z-res-mat.js`: the identity, 63 packed PBR mineral/ore/evaporite/rock/ground sets (`materials.json`), and surface roughness/metalness calibration;
+- `42r-res-ore.js`, `42s-res-ore-mined.js`: the 29 kinds and the works rule (`[G data]`);
+- `42t-res-sources.js`: the 75 natural geological deposit sources and deterministic world-geology resolver (`[G data]`);
+- `44r-res-nodes.js`, `44s-res-nodes-metal.js`, `44t-res-nodes-gem.js`, `44u-res-nodes-ground.js`: sculpted 3D geological node builders (`resTor`, `resStrataLedge`, `resColumn`, `resCrystalCluster`, `resBotryoid`, `resPlacerBar`, `resApron`, `resTalus`);
+- `89-rows.js`: the showcase sheet, one row per kind showing `low`, `medium`, `high` (`v=0`) alongside the `high` alternative natural sources (`v=1`, `v=2`) — 133 placed sites.
 
-The rock, earth, sand, ground and the sulfur crust (`ground.sulphur`) are library sets (`materials.json`). The other
-veins, seams, pools and grains are vertex colours until their sets arrive (`core/materials/PROMPTS-NEEDED.md`). See `API.md` and `KNOWN_ISSUES.md`.
+All 63 mineral, ore, rock and ground families are packed from `core/materials/library` (`materials.json`, `tex/`), leaving 0 bare opaque meshes on the page. See `API.md` and `KNOWN_ISSUES.md`.
 
 ## Where the nodes are: the geology, the node field and the ledger (2026-10-26)
 

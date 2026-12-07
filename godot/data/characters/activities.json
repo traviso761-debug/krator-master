@@ -73,7 +73,75 @@
    "clips": [
     "walk",
     "ual_talk"
-   ]
+   ],
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_xanadu_broken_wheel"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_jimjam_double_dark_ecliptic"
+     }
+    },
+    "voth": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "chichani": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_dalab_solar_eye_ampoule"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "Sip_HistorianSaffronThermosFlask",
+      "L": "pil_token_order_singing_gjar_pipe"
+     }
+    },
+    "coyote_men": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_coyote_gods_road_paw"
+     }
+    },
+    "izani": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_iziz_civic_orb_tessera"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_yuni_aquifer_well_drop"
+     }
+    },
+    "beast_riders": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_beastrider_deeproot_fang"
+     }
+    },
+    "hykkousoi": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_hykkousoi_amphitriton_nacre"
+     }
+    }
+   }
   },
   "DEPART": {
    "alias": "MOVE"
@@ -409,6 +477,36 @@
      "prop": {
       "R": "Bite_SailorSaltedSeaLionHardtack"
      }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Bite_ScreamerRoastMillipede",
+      "L": "Bite_ScreamerShadeManiocCake"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "Bite_BanditStolenHardtackJerky",
+      "L": "Bite_BanditRansomSaltCone"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Bite_MercHardtackSaltPork",
+      "L": "Bite_LegionBucellatumHardtack"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepAlpineGruyereWheelWedge"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepCloudberryRyeKvassBread"
+     }
     }
    }
   },
@@ -643,6 +741,33 @@
      "prop": {
       "R": "Sip_PirateStonewareGrogJug"
      }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Sip_ScreamerKavaWarBeerGourd"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "qirba_waterskin"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Sip_MercTeaBrickCanteen",
+      "L": "Sip_MercSpiritsFlask"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Sip_RepIvanchaiBrassSamovarCup",
+      "L": "Sip_RepLavauxCanyonWineFlagon"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Sip_RepFootfallPeatScotchFlask"
+     }
     }
    }
   },
@@ -846,7 +971,8 @@
     "nod",
     "ual_arms_folded",
     "idle_6",
-    "lean_rail"
+    "lean_rail",
+    "laugh_stand"
    ],
    "by_furniture": {
     "bench": {
@@ -864,7 +990,7 @@
      "exit": "stand_up"
     }
    },
-   "gap": "laughing, a handshake, an embrace",
+   "gap": "a handshake, an embrace",
    "enter": "wave"
   },
   "VISIT": {
@@ -987,14 +1113,17 @@
     "walk_sack",
     "walk_carry",
     "push",
-    "ual_push"
+    "ual_push",
+    "pull_handcart"
    ],
-   "gap": "pulling a handcart",
    "by_people": {
     "xanadu": {
      "prop": {
       "R": "strongbow_porter_yoke"
-     }
+     },
+     "clips": [
+      "walk_yoke"
+     ]
     },
     "historians": {
      "prop": {
@@ -1990,10 +2119,11 @@
     "kneel_pray",
     "kneel_pray",
     "sit_floor",
-    "idle_5"
+    "idle_5",
+    "pilgrim_prostrate",
+    "invoke_arms_raised"
    ],
    "enter": "bow_formal",
-   "gap": "prostration; raised arms",
    "by_people": {
     "xanadu": {
      "prop": {
@@ -2109,7 +2239,8 @@
     "orate",
     "orate",
     "talk_open",
-    "idle_5"
+    "idle_5",
+    "invoke_arms_raised"
    ],
    "enter": "bow_formal",
    "gap": "leading a rite",
@@ -2305,7 +2436,9 @@
     "cheer",
     "cheer_hands_up",
     "fist_pump",
-    "ual_talk"
+    "ual_talk",
+    "applaud_stand",
+    "applaud_stand"
    ],
    "by_furniture": {
     "bench": {
@@ -2323,7 +2456,7 @@
      "exit": "stand_up"
     }
    },
-   "gap": "standing applause; each culture's own folk dances"
+   "gap": "each culture's own folk dances"
   },
   "GUARD": {
    "clips": [
@@ -2332,7 +2465,7 @@
    "by_role": {
     "operative": "combat_idle"
    },
-   "gap": "standing to attention; leaning on a spear",
+   "gap": "standing to attention",
    "by_people": {
     "chichani": {
      "clips": [
@@ -2438,6 +2571,14 @@
      ],
      "prop": {
       "R": "sk_kauri_peavey_cant_hook"
+     }
+    },
+    "xanadu": {
+     "clips": [
+      "guard_spear_rest"
+     ],
+     "prop": {
+      "R": "msh_xanadu_spear"
      }
     }
    }
@@ -2949,7 +3090,8 @@
    "clips": [
     "cast_net",
     "row",
-    "idle_5"
+    "idle_5",
+    "net_haul"
    ],
    "gap": "line fishing",
    "by_people": {
@@ -2969,6 +3111,23 @@
      "prop": {
       "R": "fb_paktong_toggle_harpoon"
      }
+    }
+   },
+   "by_furniture": {
+    "net_haul": {
+     "clips": [
+      "net_haul"
+     ]
+    },
+    "net_heap": {
+     "clips": [
+      "net_stack"
+     ]
+    },
+    "net_heap_l": {
+     "clips": [
+      "net_stack_l"
+     ]
     }
    }
   },
@@ -3016,10 +3175,22 @@
   },
   "MEND_NETS": {
    "clips": [
-    "sit_floor",
-    "ual_repair"
+    "mend_net",
+    "mend_net",
+    "sit_floor"
    ],
-   "gap": "mending a net seated"
+   "by_furniture": {
+    "stool": {
+     "clips": [
+      "mend_net"
+     ]
+    },
+    "bench": {
+     "clips": [
+      "mend_net"
+     ]
+    }
+   }
   },
   "BOARD_FERRY": {
    "clips": [
@@ -3872,6 +4043,106 @@
     "R": "xan_vizier_decree_seal"
    },
    "about": "diplomatic envoy presenting a rolled charter scroll in both hands with formal court bow"
+  },
+  "MEND": {
+   "alias": "MEND_NETS"
+  },
+  "COUNT": {
+   "clips": [
+    "count_coins",
+    "count_coins",
+    "write"
+   ],
+   "about": "an official or a merchant at his accounts: coin counted at a table, a ledger written",
+   "by_furniture": {
+    "chair": {
+     "clips": [
+      "count_coins",
+      "write"
+     ],
+     "enter": "sit_down",
+     "exit": "stand_up"
+    }
+   }
+  },
+  "MARKET": {
+   "alias": "BUY"
+  },
+  "FAIR": {
+   "alias": "FESTIVAL"
+  },
+  "WATER": {
+   "clips": [
+    "pick_up_side",
+    "ual_carry"
+   ],
+   "about": "fetching water at a ghat or a well",
+   "gap": "filling a jar at the ghat; a jar carried on the head",
+   "by_furniture": {
+    "well": {
+     "clips": [
+      "well_draw_water"
+     ]
+    }
+   }
+  },
+  "CARRY": {
+   "alias": "HAUL"
+  },
+  "PORTER": {
+   "clips": [
+    "walk_yoke"
+   ],
+   "prop": {
+    "R": "strongbow_porter_yoke"
+   },
+   "about": "a porter under a shoulder pole, loads slung at both ends",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_reliquary_procession_litter"
+     }
+    }
+   }
+  },
+  "BURY": {
+   "clips": [
+    "shovel_salt"
+   ],
+   "prop": {
+    "R": "salt_shovel"
+   },
+   "about": "filling a grave: earth shovelled in",
+   "gap": "a spade of its own (the salt shovel stands in)"
+  },
+  "THROW": {
+   "clips": [
+    "ual_throw",
+    "throw"
+   ],
+   "about": "a thrown pot, stone or bottle"
+  },
+  "CARRY_BODY": {
+   "clips": [
+    "carry_body_shoulder"
+   ],
+   "about": "a body carried over the shoulder: the fallen fetched, a captive taken"
+  },
+  "SENTRY": {
+   "clips": [
+    "guard_spear_rest"
+   ],
+   "prop": {
+    "R": "spear"
+   },
+   "about": "a sentry at ease with a spear at a gate or a post",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "msh_xanadu_spear"
+     }
+    }
+   }
   }
  }
 }

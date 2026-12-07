@@ -44,9 +44,7 @@ function buildDalabGiantHall(G,o){reseed(46401+((o&&o.v)|0));const W=30,D=13.5,H
   kput('dConeTile',[rx,rh-.2,rz],null,[rr0*1.16,2.3,rr0*1.16],null);
   dnEyeStandard(rx,rh+2.0,rz,0,.52,.85);
   const dp=dnOnRing(rx,rz,rr0,-Math.PI*.45);vnDoor(dp[0],0,dp[1],-Math.PI*.45,1.0,2.1,'vStone',tr,wood,false);
-  dnBiogelTun(rx-3.6,0,rz+1.2,.82,1.65,{flueH:.9});
-  dnPriest(rx-3.2,0,rz+2.9,-.4);}
- dnGiant(-5.4,0,9.0,.25,2,{shield:true});dnGiant(2.8,0,9.2,-.3,4,{spear:true});}
+  dnBiogelTun(rx-3.6,0,rz+1.2,.82,1.65,{flueH:.9});}}
 
 // 2. FOUR-ARMED GIANT LINEAGE COMPOUND (ruling #6)
 function buildDalabGiantHousehold(G,o){reseed(46411+((o&&o.v)|0));const CW=34,CD=30;
@@ -80,9 +78,7 @@ function buildDalabGiantHousehold(G,o){reseed(46411+((o&&o.v)|0));const CW=34,CD
  /* Giant spear/arm rack, lifting stones & hearth in the clan yard */
  dnFirePit(-2.2,0,3.8,1.1);
  vB('vWood',-10.5,0,5.5,4.2,2.2,.38,Math.PI/2,wood);
- for(let k=0;k<6;k++)vPst('vPost',-10.5,.2,3.8+k*.68,.055,4.8,vC(0x463626));
- dnGiant(-3.8,0,6.8,.3,4,{spear:true});dnGiant(3.2,0,5.4,-.5,4,{spear:true,shield:true});
- dnPriest(6.8,0,7.2,-.8);}
+ for(let k=0;k<6;k++)vPst('vPost',-10.5,.2,3.8+k*.68,.055,4.8,vC(0x463626));}
 
 // 3. GIANT CAPSTAN & MEGALITH HAULAGE YARD
 function buildDalabCapstanYard(G,o){reseed(46421+((o&&o.v)|0));const W=30,D=26;
@@ -99,9 +95,6 @@ function buildDalabCapstanYard(G,o){reseed(46421+((o&&o.v)|0));const W=30,D=26;
    const a=k*Math.PI/2+.32;
    vB('vWood',cx,1.95,cz,9.2,.28,.28,a,wood);
   }
-  /* Giants leaning into the capstan bars */
-  dnGiant(cx+3.4,0,cz+1.1,Math.PI-.32,4,{spear:false});
-  dnGiant(cx-3.4,0,cz-1.1,-.32,2,{spear:false});
   /* taut haulage cable running from capstan drum to the sledge block (+x) */
   dnCable([cx+1.1,1.3,cz],[6.8,1.1,1.5],.08,.09,rope);}
  /* 2. Greased timber sledge-way (+x) carrying a 20-ton polygonal cyclopean monolith under a Giant shear-legs hoist */
@@ -122,8 +115,7 @@ function buildDalabCapstanYard(G,o){reseed(46421+((o&&o.v)|0));const W=30,D=26;
   for(const dx of[-3.2,3.2])for(const dz of[-1.8,1.8])vPst('vPostB',bx+dx,0,bz+dz,.13,2.9,wood);
   vnShedRoof(bx,2.85,bz,7.2,4.2,.55,0,'vThatchB',dCol(DPAL.thatch),.35,.22);
   vB('vStone',bx+8.2,0,-8.8,2.4,1.5,3.0,.12,cyc);
-  vB('vStone',bx+11.2,0,-8.2,2.1,1.3,2.6,-.08,st);}
- dnFolk(-6.5,-7.5,3,1.8);}
+  vB('vStone',bx+11.2,0,-8.2,2.1,1.3,2.6,-.08,st);}}
 
 dDef({key:'dalab_giant_hall',name:'Giant clan longhouse',family:'giants',tags:{type:['multi-family dwelling','military'],wealth:'civic',lit:true,caste:'giant'},w:36,d:24,h:12,build:buildDalabGiantHall});
 dDef({key:'dalab_giant_household',name:'Giant lineage compound',family:'giants',tags:{type:['multi-family dwelling','military'],wealth:'civic',lit:true,caste:'giant'},w:38,d:34,h:12,build:buildDalabGiantHousehold});

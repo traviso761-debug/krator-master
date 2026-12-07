@@ -19,8 +19,8 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 
 const TEX_DIR := "res://data/catch-bowl/tex/"
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
-const GUILDS := ["broadleaf", "conifer", "acacia", "palm", "subalpine_gnarled"]
-const UNDER_TYPES := ["fern", "shrub", "bamboo", "cushion", "log", "forb"]
+const GUILDS := ["broadleaf", "rainforest", "conifer", "acacia", "palm", "subalpine_gnarled"]
+const UNDER_TYPES := ["fern", "shrub", "bamboo", "cushion", "log", "forb", "banana", "bromeliad"]
 
 const GUILD_CFG := {
 	"broadleaf": {
@@ -28,6 +28,12 @@ const GUILD_CFG := {
 		"bcol": Color(0.46, 0.40, 0.33), "lcol": Color(0.32, 0.50, 0.25),
 		"heights": {"seedling": [0.45, 0.92], "sapling": [1.4, 2.9], "juvenile": [3.8, 7.6], "mature": [9.5, 16.8], "veteran": [16.5, 25.5]},
 		"crowns":  {"seedling": [0.35, 0.70], "sapling": [0.9, 1.8], "juvenile": [2.0, 3.8], "mature": [7.0, 12.5], "veteran": [12.0, 19.5]},
+	},
+	"rainforest": {
+		"bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",
+		"bcol": Color(0.44, 0.38, 0.31), "lcol": Color(0.26, 0.52, 0.22),
+		"heights": {"seedling": [0.55, 1.15], "sapling": [1.8, 3.6], "juvenile": [4.8, 9.8], "mature": [12.5, 22.0], "veteran": [21.0, 34.0]},
+		"crowns":  {"seedling": [0.45, 0.85], "sapling": [1.2, 2.4], "juvenile": [2.8, 5.2], "mature": [9.5, 16.5], "veteran": [15.5, 25.0]},
 	},
 	"conifer": {
 		"bark": "bark_incense.webp", "leaf": "leaf_needle.webp",
@@ -72,7 +78,7 @@ var _under_task_id := -1
 var _under_pending := {}
 var _under_mutex := Mutex.new()
 var cohort_counts := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0, "total": 0, "young_ratio": 0.0, "far": 0}
-var understory_counts := {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "total": 0}
+var understory_counts := {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "banana": 0, "bromeliad": 0, "total": 0}
 
 
 func _ready() -> void:
@@ -164,6 +170,9 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 		return
 	var stand: String = str(sampler.get("stand_mode"))
 	var guild: String = str(sampler.get("tree_guild"))
+	var bid_c: String = str(sampler.get("biome_id"))
+	if guild == "broadleaf" and bid_c in ["hyperjungle", "eastabyss", "ringisles", "throne"]:
+		guild = "rainforest"
 	if stand == "treeless" or guild == "none" or not GUILD_CFG.has(guild):
 		return
 
@@ -447,7 +456,7 @@ func _apply_understory_result(res: Dictionary) -> void:
 
 
 static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
-	var counts := {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "total": 0}
+	var counts := {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "banana": 0, "bromeliad": 0, "total": 0}
 	var dens: float = float(smp.get("understory_density"))
 	var bufs := {}
 	for ut0: String in UNDER_TYPES:
@@ -528,19 +537,28 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 						col = Color(0.72, 0.76, 0.60, 1.0)
 					sc_xz = lerpf(0.65, 1.35, u_sz); sc_y = lerpf(0.50, 1.05, u_sz)
 			elif stand == "climax":
-				if roll < 0.36:
+				var is_trop := bid in ["hyperjungle", "eastabyss", "ringisles", "throne", "catch"]
+				if is_trop and roll < 0.14:
+					ut = "banana"
+					col = Color(0.46, 0.78, 0.34, 1.0)
+					sc_xz = lerpf(1.4, 2.8, u_sz); sc_y = lerpf(1.6, 3.4, u_sz)
+				elif is_trop and roll < 0.24:
+					ut = "bromeliad"
+					col = Color(0.92, 0.32, 0.28, 1.0) if u_sz < 0.55 else Color(0.88, 0.56, 0.20, 1.0)
+					sc_xz = lerpf(0.85, 1.65, u_sz); sc_y = lerpf(0.75, 1.45, u_sz)
+				elif roll < 0.44:
 					ut = "fern"
 					col = Color(0.48, 0.76, 0.36, 1.0)
 					sc_xz = lerpf(1.1, 2.3, u_sz); sc_y = lerpf(0.95, 1.95, u_sz)
-				elif roll < 0.60:
+				elif roll < 0.64:
 					ut = "shrub"
 					col = Color(0.46, 0.70, 0.36, 1.0)
 					sc_xz = lerpf(1.3, 2.8, u_sz); sc_y = lerpf(1.2, 2.6, u_sz)
-				elif roll < 0.78:
+				elif roll < 0.80:
 					ut = "bamboo"
 					col = Color(0.48, 0.74, 0.36, 1.0)
 					sc_xz = lerpf(1.2, 2.4, u_sz); sc_y = lerpf(1.8, 3.8, u_sz)
-				elif roll < 0.90:
+				elif roll < 0.91:
 					ut = "log"
 					col = Color(0.46, 0.42, 0.34, 1.0)
 					sc_xz = lerpf(2.8, 5.4, u_sz); sc_y = lerpf(0.75, 1.35, u_sz)
@@ -738,9 +756,11 @@ func _ensure_prototypes() -> void:
 		"fern":    {"bark": "",                  "leaf": "leaf_fern.webp",   "bcol": Color.WHITE,               "lcol": Color(0.42, 0.66, 0.32)},
 		"shrub":   {"bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",    "bcol": Color(0.46, 0.40, 0.32),   "lcol": Color(0.40, 0.60, 0.30)},
 		"bamboo":  {"bark": "bark_palm.webp",    "leaf": "leaf_strap.webp",  "bcol": Color(0.42, 0.56, 0.30),   "lcol": Color(0.42, 0.66, 0.32)},
-		"cushion": {"bark": "bark_ribbed.webp",  "leaf": "",                 "bcol": Color(0.50, 0.60, 0.38),   "lcol": Color.WHITE},
-		"log":     {"bark": "bark_monsoon.webp", "leaf": "leaf_fern.webp",   "bcol": Color(0.42, 0.36, 0.28),   "lcol": Color(0.42, 0.64, 0.32)},
-		"forb":    {"bark": "",                  "leaf": "leaf_puya.webp",   "bcol": Color.WHITE,               "lcol": Color(0.62, 0.70, 0.46)},
+		"cushion":   {"bark": "bark_ribbed.webp",  "leaf": "",                 "bcol": Color(0.50, 0.60, 0.38),   "lcol": Color.WHITE},
+		"log":       {"bark": "bark_monsoon.webp", "leaf": "leaf_fern.webp",   "bcol": Color(0.42, 0.36, 0.28),   "lcol": Color(0.42, 0.64, 0.32)},
+		"forb":      {"bark": "",                  "leaf": "leaf_puya.webp",   "bcol": Color.WHITE,               "lcol": Color(0.62, 0.70, 0.46)},
+		"banana":    {"bark": "bark_palm.webp",    "leaf": "leaf_palm.webp",   "bcol": Color(0.42, 0.54, 0.30),   "lcol": Color(0.38, 0.66, 0.28)},
+		"bromeliad": {"bark": "",                  "leaf": "leaf_puya.webp",   "bcol": Color.WHITE,               "lcol": Color(0.82, 0.44, 0.32)},
 	}
 	for ut: String in UNDER_TYPES:
 		var sp: Dictionary = u_specs[ut]
@@ -861,6 +881,32 @@ static func _build_tree_stage_mesh(guild: String, stage: String, hero: bool) -> 
 					_add_leaf_spray(sl, sp, Vector3(cos(sa) * 0.85, 0.44, sin(sa) * 0.85).normalized(), 0.42, 0.32, 3 if hero else 2, 0.62, 0.12, b * 23 + s)
 			_add_leaf_spray(sl, Vector3(lean.x, 0.86, lean.z), Vector3(0.0, 1.0, 0.0), 0.44, 0.30, 3 if hero else 2, 0.58, 0.06, 409)
 
+		elif guild == "rainforest":
+			# Multi-tier Rainforest Emergent / Strangler Banyan: buttressed bole, two tiers of spreading horizontal boughs,
+			# descending aerial prop-roots anchoring into soil on veteran banyans, and layered umbrella foliage pads!
+			var fork_rf := 0.52 if is_vet else 0.56
+			var p_fork_rf := Vector3(lean.x, fork_rf, lean.z)
+			_add_limb(sb, Vector3(0, -0.04, 0), p_fork_rf, r_base * 1.15, r_base * 0.68, 8 if hero else 5, 4, lean * 0.5, 1.0, 0.88, -1.0, 0.62 if is_vet else 0.36)
+			var n_rf := (7 if is_vet else 6) if hero else 4
+			for b: int in n_rf:
+				var tier_y := fork_rf * 0.78 if b < 2 else fork_rf
+				var a_rf := float(b) * 2.39996 + 0.18
+				var span_rf: float = rng.range_f(0.28, 0.44) * (1.10 if b < 2 else 0.94)
+				var elev_rf: float = tier_y + rng.range_f(0.18, 0.34)
+				var p0_rf := Vector3(lean.x * (tier_y / fork_rf), tier_y, lean.z * (tier_y / fork_rf))
+				var p1_rf := Vector3(cos(a_rf) * span_rf + lean.x, elev_rf, sin(a_rf) * span_rf + lean.z)
+				_add_limb(sb, p0_rf, p1_rf, r_base * 0.48, 0.006, 5 if hero else 4, 3, Vector3(cos(a_rf) * 0.04, 0.05, sin(a_rf) * 0.04), 0.88, 0.40, -1.0)
+				if is_vet and hero and b < 3:
+					# Strangler Banyan descending aerial prop-roots from lower primary boughs down to soil!
+					var pr_p := p0_rf.lerp(p1_rf, 0.56)
+					_add_limb(sb, pr_p, Vector3(pr_p.x * 0.92, -0.03, pr_p.z * 0.92), 0.014, 0.020, 4, 2, Vector3.ZERO, 1.0, 1.0, -1.0)
+				var sp_cnt := 3 if hero else 2
+				for s: int in sp_cnt:
+					var sa_rf := a_rf + float(s - 1) * 0.40
+					var sp_rf := p0_rf.lerp(p1_rf, 0.68 + 0.16 * float(s)) + Vector3(cos(sa_rf) * 0.06, 0.02 * float(s), sin(sa_rf) * 0.06)
+					_add_leaf_spray(sl, sp_rf, Vector3(cos(sa_rf) * 0.82, 0.48, sin(sa_rf) * 0.82).normalized(), 0.44, 0.34, 3 if hero else 2, 0.62, 0.14, b * 31 + s)
+			_add_leaf_spray(sl, Vector3(lean.x, 0.90, lean.z), Vector3(0.0, 1.0, 0.0), 0.46, 0.32, 3 if hero else 2, 0.58, 0.08, 607)
+
 		else:
 			# Broadleaf & Subalpine Gnarled: forked primary boughs tucked inside rounded / multi-tier leafy canopy
 			var is_gnarled := guild == "subalpine_gnarled"
@@ -954,6 +1000,24 @@ static func _build_understory_mesh(ut: String) -> Array:
 		for f: int in 3:
 			var x := -0.22 + 0.22 * float(f)
 			_add_leaf_spray(sl, Vector3(x, 0.15, 0.0), Vector3(0.15 * float(f - 1), 0.85, 0.35).normalized(), 0.20, 0.26, 2, 0.42, 0.22, f * 11)
+	elif ut == "banana":
+		# Traveler's Fan-Banana (Ravenala): short pseudostem + planar fan of arching paddle fronds!
+		has_b = true; has_l = true
+		_add_limb(sb, Vector3(0, -0.03, 0), Vector3(0, 0.36, 0), 0.048, 0.034, 6, 2, Vector3.ZERO, 1.0, 0.85, 0.0)
+		for f: int in 7:
+			var u_f := float(f) / 6.0 - 0.5
+			var side_x := u_f * 1.65
+			var up_y := 0.32 + (1.0 - absf(u_f) * 1.2) * 0.68
+			_add_leaf_spray(sl, Vector3(0, 0.35, 0), Vector3(side_x, maxf(0.18, up_y), 0.08 * float(f % 2 - 1)).normalized(), 0.32, 0.64, 1, 0.12, 0.24, f * 17)
+	elif ut == "bromeliad":
+		# Tropical Tank-Bromeliad Rosette: stiff radiating outer strap leaves + upright scarlet floral heart!
+		has_l = true
+		for f: int in 10:
+			var a := TAU * float(f) / 10.0 + (0.14 if (f & 1) == 1 else 0.0)
+			var pitch := 0.30 if f < 6 else 0.78
+			var cw := 0.24 if f < 6 else 0.18
+			var ch := 0.52 if f < 6 else 0.40
+			_add_leaf_spray(sl, Vector3(0, 0.03, 0), Vector3(cos(a), pitch, sin(a)).normalized(), cw, ch, 1, 0.16, 0.18 if f < 6 else 0.04, f * 11)
 	else: # forb / rosette / puya
 		has_l = true
 		for f: int in 8:

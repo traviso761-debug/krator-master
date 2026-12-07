@@ -11241,7 +11241,7 @@
       "people": "zeijani",
       "culture_label": "Zeijani (Dhelv & Zey'danin)",
       "subset": "Zeijani Arms & Liturgical Gear",
-      "label": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff",
+      "label": "Zeijani Raufarhólshellir Basalt & Silbaru Kiva Staff",
       "slot": "hand",
       "hand": "R",
       "grip": "fist",
@@ -11260,7 +11260,7 @@
       ],
       "id": "msh_zeijani_kiva_basalt_staff",
       "glb": "pieces/props/msh_zeijani_kiva_basalt_staff.glb",
-      "name": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff"
+      "name": "Zeijani Raufarhólshellir Basalt & Silbaru Kiva Staff"
     },
     {
       "people": "zeijani",

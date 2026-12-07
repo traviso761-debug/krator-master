@@ -11,16 +11,18 @@ KHAMLET.WOOD_USES = ['timber', 'fuel', 'poles', 'thatch', 'fibre', 'craft', 'oth
 
 /* each rule: a use and the words that mean it (matched as whole-word stems, lower case). First match wins per phrase. */
 KHAMLET.WOOD_RULES = [
-  ['fuel',   ['fuel', 'firewood', 'charcoal', 'torch resin', 'dead spike', 'tinder', 'pith stalk']],
-  ['timber', ['timber', 'beam', 'ship knee', 'knees', 'boat rib', 'canoe', 'dugout', 'trunks', 'hollow', 'piles', 'hull']],
+  ['fuel',   ['fuel', 'firewood', 'charcoal', 'torch resin', 'dead spike', 'tinder', 'pith stalk', 'kindling']],
+  ['timber', ['timber', 'beam', 'ship knee', 'knees', 'boat rib', 'canoe', 'dugout', 'trunks', 'hollow', 'piles', 'hull', 'planking']],
   ['poles',  ['pole', 'post', 'fenc', 'fence', 'culm', 'cane', 'withies', 'withes', 'ribs', 'walls', 'hedg', 'scaffold', 'flower-stalk']],
   ['thatch', ['thatch', 'straw', 'frond', 'roofing', 'bark sheet', 'mats', 'matting', 'reed', 'shingle']],
   ['fibre',  ['fibre', 'fiber', 'bast', 'padding', 'spinning', 'textile', 'coir', 'awns', 'stuffing', 'the down', 'cordage', 'cord', 'rope', 'basketry', 'weaving', 'wrapping',
-              'wicker', 'woven', 'thread', 'runners']],
+              'wicker', 'woven', 'thread', 'runners', 'chinking', 'packing', 'caulking', 'lashing', 'wick', 'sponge']],
   ['craft',  ['carving', 'turnery', 'tool handle', 'arrow shaft', 'furniture', 'chest', 'cogs', 'pipes', 'whetstone', 'cork', 'incense', 'instrument',
               'dye', 'gum', 'pitch', 'resin', 'silicified', 'wood', 'paper', 'tanbark', 'tannin', 'tar', 'sawdust', 'shavings',
-              'haft', 'shuttle', 'bow-stave', 'bark', 'reagent', 'lime-ash', 'plant ash']],
-  ['other',  ['shade', 'fodder', 'hay', 'grazing', 'fertilis', 'fertiliz', 'mulch', 'bitter', 'berries', 'water reservoir', 'insulation', 'bedding', 'leaves']]
+              'haft', 'shuttle', 'bow-stave', 'bark', 'reagent', 'lime-ash', 'plant ash', 'soda-ash', 'potash', 'flux', 'pigment', 'soap',
+              'leather', 'spores', 'vessels', 'polish']],
+  ['other',  ['shade', 'fodder', 'hay', 'grazing', 'fertilis', 'fertiliz', 'mulch', 'bitter', 'berries', 'water reservoir', 'water-reservoir', 'insulation', 'bedding', 'leaves',
+              'seasoning', 'smudge', 'dressing', 'wash', 'marker', 'indicator', 'scouring', 'repellent']]
 ];
 
 /* A tag reads 'use (note), use (note)' (a ';' parts uses as a ',' does: 'hay; grazing'): the bracketed words are notes on the use before them ('poles (light,

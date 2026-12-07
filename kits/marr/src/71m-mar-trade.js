@@ -49,7 +49,7 @@ function buildMarCantina(G,o){reseed(9956+(o.v|0));
   maArch(X0+dx,Y0+H1+.15,ZF,0,1.45,2.45,{fill:'G',band:st,shutters:wood,bw:.12});}
  maArch(X0,Y0+H1+.15,ZF,0,1.5,2.45,{fill:'L',band:or,shutters:wood,bw:.14});
  for(let k=0;k<4;k++)vnBarrel(XF+.9,Y0,Z0-3.2+k*1.1,.36,.88,wood);
- vnSign(XF+1.8,Y0+2.9,ZF+1.8,Math.PI/4,or);vnFolk(X0-2.2,ZF+1.1,2,1.2);}
+ vnSign(XF+1.8,Y0+2.9,ZF+1.8,Math.PI/4,or);}
 
 // ---------------------------------------------------------------- 3. LANTERN HOUSE & GAMBLING DEN (middle/trade, lit): Casa de los Faroles
 function buildMarLanternHouse(G,o){reseed(9961+(o.v|0));
@@ -72,7 +72,7 @@ function buildMarLanternHouse(G,o){reseed(9961+(o.v|0));
  for(const x of[-5.2,-2.6,2.6,5.2]){
   maArch(x,Y0+.2,ZF,0,1.5,2.75,{fill:'L',band:or,shutters:wood,bw:.15});
   for(const yy of[Y0+H1+.15,Y0+H1+H2+.15])maArch(x,yy,ZF,0,1.45,2.55,{fill:'L',band:st,shutters:wood,bw:.12});}
- vnFolk(0,ZF+1.4,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- 4. SHIP'S CHANDLERY & COMPASS SHOP (middle/trade): mirador display windows
 function buildMarChandlery(G,o){reseed(9966+(o.v|0));
@@ -156,7 +156,7 @@ function buildMarMercadoHall(G,o){reseed(9976+(o.v|0));
   vB('vPlaster',0,Y0+H1,s*(ZF-.25),6.4,1.6,.45,0,wash);
   maBand(0,Y0+H1+1.6,s*(ZF-.25),6.6,.55,0,st,.1,.18,'maCantera');}
  for(const x of[-6.4,-3.2,3.2,6.4])vnAwning(x,Y0+2.8,ZF+.2,0,2.8,1.5,x<0?or:vC(0x2c6e8a));
- vnCrate(-4.2,Y0,ZF+.8,.75,.1,wood);vnSacks(4.2,Y0,ZF+.8,5);vnFolk(0,ZF+1.2,3,1.5);}
+ vnCrate(-4.2,Y0,ZF+.8,.75,.1,wood);vnSacks(4.2,Y0,ZF+.8,5);}
 
 // ---------------------------------------------------------------- 7. PORTAL DE LOS MERCADERES (middle/trade): Antiguan 2-storey stone arcade & shops
 function buildMarPortalArcade(G,o){reseed(9981+(o.v|0));
@@ -179,7 +179,7 @@ function buildMarPortalArcade(G,o){reseed(9981+(o.v|0));
   maArch(x,Y0+H1+.2,ZF,0,1.5,2.65,{fill:'G',band:st,shutters:wood,bw:.14});}
  maParapet(0,Y0+HT,Z0,W,D,0,wash,st,.8,true);
  vnHipRoof('maHipTile',0,Y0+HT+.15,Z0,W-.6,D-.6,2.1,0,tile,.15);
- vnFolk(-3.5,AZ-.8,2,1.4);vnFolk(3.5,AZ-.8,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- 8. RING SEA BOATYARD & CARAVEL SLIP (middle/industry): vaulted brick atarazana & hull in frame
 function buildMarBoatyardSlip(G,o){reseed(9986+(o.v|0));
@@ -207,7 +207,7 @@ function buildMarBoatyardSlip(G,o){reseed(9986+(o.v|0));
  vBeam([.8,1.0,2.2],[2.2,6.4,3.4],.16,wood);vBeam([2.4,1.0,2.2],[2.2,6.4,3.4],.16,wood);
  vBeam([1.6,1.0,1.0],[2.2,6.4,3.4],.14,wood);vPst('vIron',2.2,3.4,3.4,.03,3.0,iron);
  for(let k=0;k<4;k++)vB('vWood',8.8,1.0+.22*k,-2.4,1.2,.2,4.6,0,wood);
- vnBarrel(1.4,1.0,-1.2,.36,.88,wood);vnFolk(3.2,1.8,2,1.2);}
+ vnBarrel(1.4,1.0,-1.2,.36,.88,wood);}
 
 VERN.def({key:'mar_smuggler_warehouse',name:'Smuggler\'s canal warehouse',family:'trade',tags:{type:['trade','warehouse'],wealth:'poor',lit:false,role:'warehouseman',job:'hauling'},w:20,d:15,h:12.0,build:buildMarSmugglerWarehouse});
 VERN.def({key:'mar_cantina',name:'Smuggler\'s cantina',family:'trade',tags:{type:['tavern/inn','trade'],wealth:'poor',lit:false,role:'innkeeper',job:'hospitality'},w:16,d:14,h:10.5,build:buildMarCantina});

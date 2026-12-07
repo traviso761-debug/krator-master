@@ -27,6 +27,11 @@ const KIT_GLBS := [
 	"res://data/props/eternia_nw_valley_trailside_kit.glb",
 	"res://data/props/fleetborn_drownlands_trailside_kit.glb",
 	"res://data/props/world/ringsea_throne_trailside_kit.glb",
+	"res://data/props/world/seers_amber_trailside_kit.glb",
+	"res://data/props/world/iron_republic_trailside_kit.glb",
+	"res://data/props/world/ruins_delve_setpieces_kit.glb",
+	"res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+	"res://data/props/world/war_camps_fortification_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -1074,6 +1079,167 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Corsair Broken-Bowsprit False-Lantern Wrecker Crag",
 		"lore": "A tarred bowsprit sparlashed to coastal basalt dangles a hooded sulfur decoy lamp to mimic safe anchorage lights on foul nights.",
 	},
+	# --- Visionary Order of the Needle / Seers (3 — STRICT 0% FERROUS IRON) & Court of the Amber Seal (1) ---
+	"Seer_ExtraplanarAnomalyMonolith": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.38, 0.94, 0.90), "prompt": "Inspect Phase-Ward Anomaly Monolith",
+		"title": "Seer Extraplanar Phase-Anomaly Monolith",
+		"lore": "A tilted dark-basalt stele collared in nephrite and floating bismuth rings that dampens extraplanar phase shear along the boundary ridge.",
+	},
+	"Seer_CompassHillsFluxCairn": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "slope", "prompt": "Check Non-Ferrous Flux Declination Cairn",
+		"title": "Compass Hills Zero-Iron Flux Declination Cairn",
+		"lore": "Dry-stacked slate topped with a bronze-and-nephrite needle prism; caravans check their lodestone drift here before entering the Needle marches.",
+	},
+	"Seer_WayfinderPlumbBench": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "prompt": "Sight Bismuth Wayfinder Plumb Bench",
+		"title": "Seer Wayfinder Bismuth Plumb & Declination Bench",
+		"lore": "A nephrite-slab wayside rest beneath a bronze plumb arch where traveling Visionaries recalibrate hand plumbs and declination scrolls.",
+	},
+	"AmberSeal_CustomsLienPlaque": {
+		"glb": "res://data/props/world/seers_amber_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.92, 0.62, 0.16), "prompt": "Inspect Amber Seal Customs Lien Plaque",
+		"title": "Court of the Amber Seal Paktong Customs Lien Plaque",
+		"lore": "A fluted paktong-and-nephrite boundary post stamped with the hexagonal honey-amber chancery seal marking bonded escrow jurisdiction.",
+	},
+	# --- Wave #5: The Iron Republic (4) ---
+	"Rep_StolbtsyPitchedShrinePost": {
+		"glb": "res://data/props/world/iron_republic_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.78, 0.42), "prompt": "Inspect Carpathian Rozetka Wayside Post",
+		"title": "Iron Republic Stolbtsy Rozetka Wayside Lantern Post",
+		"lore": "Carved Carpathian six-petal rozetka compass-rosettes and a Zsolnay teal-glazed shingle hood shelter a burnished Stahlborn brass road lamp.",
+	},
+	"Rep_CantonTriskelionMilestone": {
+		"glb": "res://data/props/world/iron_republic_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Canton Triskelion Milestone",
+		"title": "Iron Republic Three-Arm Sword Triskelion Milestone",
+		"lore": "Dressed Alpine granite obelisk bearing the cast-bronze three-arm sword triskelion of the Republic Cantons and league graduations toward Roketstad.",
+	},
+	"Rep_SnouBrukSluiceGaugePost": {
+		"glb": "res://data/props/world/iron_republic_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Hydro-Penstock Sluice Gauge",
+		"title": "Snou-Bruk Riveted Penstock Pressure & Headwater Gauge",
+		"lore": "Riveted steel standpipe and Zsolnay-collared brass vernier dial monitoring Alpine glacial headwater pressure feeding the Snou-Bruk Pelton turbines.",
+	},
+	"Rep_LippEmbargoWarningStele": {
+		"glb": "res://data/props/world/iron_republic_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Lipp Embargo Customs Stele",
+		"title": "Lipp Quiet-Copy & Relic Embargo Checkpoint Stele",
+		"lore": "Falu-red timber and riveted iron notice post hung with lead-stamped triskelion embargo seals — unlicensed Footfall wafers forfeit at the Ting.",
+	},
+	# --- Wave #6: Ruins & Dungeon Exploration (6) ---
+	"Ruin_AncientDoorSealed": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "plumb", "prompt": "Inspect Historian-Sealed Bulkhead (SEC-04)",
+		"title": "Quarantined Pre-Cataclysm Blast Bulkhead (SEC-04)",
+		"lore": "Seamed white-alloy bulkhead stenciled SEC-04, crossed with saffron Order of Historians quarantine ribbons and stamped sheet-lead containment bulls.",
+	},
+	"Ruin_AncientDoorJammed": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "plumb", "prompt": "Peer Through Jacked Bulkhead Gap",
+		"title": "Pried Pre-Cataclysm Blast Bulkhead & Delver Shore",
+		"lore": "Parted alloy blast leaves held open by a buckled steel screw-jack and heavy timber shore; cold stale air drafts up from the flooded sub-levels.",
+	},
+	"Ruin_AncientDoorPoweredCyan": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "plumb", "light": Color(0.32, 0.92, 1.0), "prompt": "Inspect Live RC-1 Bulkhead Socket",
+		"title": "Powered Ancient Bulkhead & Active RC-1 Cell Socket",
+		"lore": "Intact pre-Cataclysm corridor bulkhead humming softly under live cyan luminary strips as a seated RC-1 voltaic cell energizes its locking bus.",
+	},
+	"Ruin_TrapPressurePlateDartWall": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "plumb", "prompt": "Sound Sunken Flagstone & Dart Slits",
+		"title": "Ruin Sunken Pressure Flagstone & Ten-Slit Dart Wall",
+		"lore": "A bronze-shimmed floor slab sits three millimetres proud before ten Counterweight dart-apertures — ochre delver chalk marks the safe skirting ledge.",
+	},
+	"Ruin_TrapDormantAutoTurret": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "plumb", "prompt": "Inspect Dormant Pre-Cataclysm Sentry Pod",
+		"title": "Dormant White-Alloy Rotary Auto-Turret Pod",
+		"lore": "Low-profile white-alloy and dark-titanium defense gimbal with a crazed amber sensor lens; its capacitor bus still clicks in damp weather.",
+	},
+	"Ruin_TiguantinHalfBuriedMegalith": {
+		"glb": "res://data/props/world/ruins_delve_setpieces_kit.glb",
+		"align": "slope", "prompt": "Examine Saffron-Staked Megalith Lintel",
+		"title": "Half-Buried Tiguantin Stepped Andesite Trilithon",
+		"lore": "Cyclopean stepped andesite lintel tilted in mossy scree, gridded with saffron Order of Historians survey cords and a brass plumb-bob.",
+	},
+	# --- Wave #7: Pilgrimages & Diplomacy (6) ---
+	"Pilgrim_WaysideCisternRestShelter": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Draw Cool Cistern Water & Rest",
+		"title": "Pilgrim Wayside Sabil Cistern & Shaded Porch",
+		"lore": "Endowed stone cistern hung withchained bronze drinking ladles where foot-pilgrims refill lacquered gourds along the sacred circuit.",
+	},
+	"Pilgrim_XanaduCircuitChortenPillar": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Circumambulate Broken-Wheel Chorten",
+		"title": "Whitewashed Broken-Wheel Circuit Chorten",
+		"lore": "Stepped limewashed stupa crowned with gilt parasols, marigold garlands, and an eight-spoke Broken-Wheel relief.",
+	},
+	"Pilgrim_SafeConductTollPost": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Verify Safe-Conduct Shrine Icons",
+		"title": "Five-Faith Pilgrim Safe-Conduct Checkpoint Post",
+		"lore": "Carved cedar and brass boundary post displaying emblem shields of recognized pilgrim cohorts exempt from war-toll seizure.",
+	},
+	"Pilgrim_FestivalBannerPavilion": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Truce-Festival Offering Pavilion",
+		"title": "Polychrome Silk Festival Canopy & Prasad Table",
+		"lore": "Four-post silk pavilion draped in marigold swags and prayer scarves where truce-feast flatbreads and butter lamps are laid out.",
+	},
+	"Diplomacy_TierB_FondacoLimitStele": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Fondaco Treaty-Quarter Boundary",
+		"title": "Tier-B Merchant Fondaco Extraterritorial Limit Stele",
+		"lore": "Carved stone boundary obelisk marking the curfew perimeter of a bonded foreign merchant quarter under witnessed consular charter.",
+	},
+	"Diplomacy_EnvoyParleyCampRing": {
+		"glb": "res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
+		"align": "plumb", "prompt": "Enter Neutral Envoy Parley Ring",
+		"title": "Protecting-Power Neutral Envoy Parley Ring",
+		"lore": "Four dressed stone seats round a cold truce hearth beneath a split saffron-and-white protecting-power lance where envoys meet unarmed.",
+	},
+	# --- Wave #8: War & War Camps (6) ---
+	"WarCamp_CastraPalisadeAndGate": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.20), "prompt": "Inspect Marching-Camp Vallum & Clavicula Gate",
+		"title": "Fortified Marching-Camp Palisade & Clavicula Watch-Gate",
+		"lore": "Sharpened legionary vallum stakes entrenched atop a ditch-and-earth berm beside an iron-strapped double gate and watch cresset.",
+	},
+	"WarCamp_GabionArtilleryRedoubt": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "slope", "prompt": "Inspect Wicker-Gabion Gun Redoubt",
+		"title": "Earth-Packed Wicker Gabion & Fascine Artillery Redoubt",
+		"lore": "Sapper-woven wicker cylinders rammed full of earth and braced with choked brushwood fascines to absorb counter-battery roundshot.",
+	},
+	"WarCamp_ChevauxAndMantletLine": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "slope", "prompt": "Inspect Chevaux-de-Frise & Wheeled Mantlet",
+		"title": "Anti-Cavalry Chevaux-de-Frise & Sapper Mantlet Line",
+		"lore": "Iron-shod timber spikes paired with a sloped oak wheeled mantlet shielding crossbowmen and sappers advancing on the ditch.",
+	},
+	"WarCamp_WheeledFieldBattery": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "slope", "prompt": "Inspect Cast-Bronze Field Culverin",
+		"title": "Emplaced Cast-Bronze Field Culverin & Carriage",
+		"lore": "Long-chased cast-bronze field piece mounted on iron-tyred oak trails with elevation quoin ready to sweep the approach.",
+	},
+	"WarCamp_RoofedBatteringRam": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "plumb", "prompt": "Inspect Wet-Hide Siege Tortoise & Ram",
+		"title": "Wet-Hide Armoured Siege Penthouse & Bronze Ram",
+		"lore": "Wheeled oak frame clad in vinegar-soaked hides to shed fire-pots while a chain-slung beam drives its cast-bronze ram-head against gates.",
+	},
+	"WarCamp_CounterweightTrebuchet": {
+		"glb": "res://data/props/world/war_camps_fortification_kit.glb",
+		"align": "plumb", "prompt": "Inspect Framed Counterweight Siege Engine",
+		"title": "Timber-Framed Counterweight Trebuchet & Ballast Box",
+		"lore": "Twin braced oak A-frames carry a stone-ballasted caisson and long tapered throwing spar capable of lobbing masonry shot over curtain walls.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1532,6 +1698,14 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "shrine" or role == "altar" or fid.contains("screamer"):
 			return "BoilingBay_ScreamerDeadDropAltar"
 		return "NoahsRegret_HookedSunPrizeCacheCove"
+	if culture.contains("amber") or reg.contains("amber-seal") or reg.contains("amber_seal") or fid.contains("lien"):
+		return "AmberSeal_CustomsLienPlaque"
+	if culture.contains("seer") or culture.contains("needle") or reg.contains("seer") or reg.contains("needle") or reg.contains("compass"):
+		if kind == "shrine" or role == "monolith" or fid.contains("anomaly"):
+			return "Seer_ExtraplanarAnomalyMonolith"
+		if role == "bench" or kind == "bench" or fid.contains("plumb"):
+			return "Seer_WayfinderPlumbBench"
+		return "Seer_CompassHillsFluxCairn"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1643,7 +1817,24 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 		elif rlow.contains("fell") or rlow.contains("kimr") or rlow.contains("blakhed"):
 			pool = ["Fell_HighwayChokePicketBarricade", "Fell_KradzHiddenShaftWaymark", "Kimr_CausewayHawrogSkullPole"]
 		elif rlow.contains("compass"):
-			pool = ["Compass_NoIronThirdStoneStele", "Compass_BronzePlugFeatherSplitTor"]
+			pool = [
+				"Compass_NoIronThirdStoneStele",
+				"Compass_BronzePlugFeatherSplitTor",
+				"Seer_CompassHillsFluxCairn",
+				"Seer_WayfinderPlumbBench",
+				"Seer_ExtraplanarAnomalyMonolith",
+			]
+		elif rlow.contains("seer") or rlow.contains("needle"):
+			pool = [
+				"Seer_ExtraplanarAnomalyMonolith",
+				"Seer_CompassHillsFluxCairn",
+				"Seer_WayfinderPlumbBench",
+			]
+		elif rlow.contains("amber"):
+			pool = [
+				"AmberSeal_CustomsLienPlaque",
+				"Seer_WayfinderPlumbBench",
+			]
 		elif rlow.contains("qiblai"):
 			pool = ["Qiblai_KoraPrayerWheelChorten", "Qiblai_AlphGhatHoneyMilkShrine"]
 		elif rlow.contains("locus") or rlow.contains("geomancer") or rlow.contains("siphon") or rlow.contains("loom"):
@@ -1756,8 +1947,37 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 				"BoilingBay_ScreamerDeadDropAltar",
 				"Corsair_FalseLanternWreckerCrag",
 			]
+		elif rlow.contains("republic") or rlow.contains("roketstad") or rlow.contains("urverkstad") or rlow.contains("footfall") or rlow.contains("highland"):
+			pool = [
+				"Rep_StolbtsyPitchedShrinePost",
+				"Rep_CantonTriskelionMilestone",
+				"Rep_SnouBrukSluiceGaugePost",
+				"Rep_LippEmbargoWarningStele",
+			]
+		elif rlow.contains("ruin") or rlow.contains("delve") or rlow.contains("ancients"):
+			pool = [
+				"Ruin_AncientDoorSealed",
+				"Ruin_AncientDoorJammed",
+				"Ruin_TrapDormantAutoTurret",
+				"Ruin_TiguantinHalfBuriedMegalith",
+			]
+		elif rlow.contains("xanadu") or rlow.contains("erewhon") or rlow.contains("pilgrim"):
+			pool = [
+				"Pilgrim_WaysideCisternRestShelter",
+				"Pilgrim_XanaduCircuitChortenPillar",
+				"Pilgrim_SafeConductTollPost",
+				"Pilgrim_FestivalBannerPavilion",
+				"Diplomacy_TierB_FondacoLimitStele",
+			]
+		elif rlow.contains("warcamp") or rlow.contains("war-camp") or rlow.contains("siege"):
+			pool = [
+				"WarCamp_CastraPalisadeAndGate",
+				"WarCamp_GabionArtilleryRedoubt",
+				"WarCamp_ChevauxAndMantletLine",
+				"WarCamp_WheeledFieldBattery",
+			]
 		else:
-			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]
+			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones", "Pilgrim_WaysideCisternRestShelter", "Diplomacy_EnvoyParleyCampRing"]
 
 		var r_idx := 0
 		for rd_v in roads:

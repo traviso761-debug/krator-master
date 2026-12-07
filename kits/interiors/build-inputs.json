@@ -69,7 +69,8 @@
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
     "kits/catalog/krator-master-furniture-vrivolci.js": "6f9a9b436b18e6768ca3817df7799795bd8e4009bd1190b1217702cdd5a48fe3",
-    "kits/catalog/krator-master-furniture-xanadu.js": "6de2a0e8fcb0a6a8794954808dc5dc16e4bf34506044b1ed26abe5a31fde288a",
+    "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
+    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -77,7 +78,7 @@
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/catalog/three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
     "kits/interiors/KNOWN_ISSUES.md": "4c59ebe2940928611b67098133813d4e61e41c3bf3e0f3553ba8527abe328e32",
-    "kits/interiors/PORT.md": "1c1d2de740dbeed410c8203fe5dc8602a2bab7edbf10d013bf964fbae5115d4a",
+    "kits/interiors/PORT.md": "aa93311f2d8488dc2e3637983eddc7b8ba18a619e68604e605a02315b627ae23",
     "kits/interiors/adapters/catalog-adapter.js": "877ad31385671b68f8b7384e18f0bb7e29ecf397cd5e4f415b5e82a55dc7a052",
     "kits/interiors/build.py": "bbd0f2599b0cd37f954da24f35e54b72873578ad68b4d8ed404eb170d2f28eb2",
     "kits/interiors/sets/abyss.js": "a8d19339cfd224d9e1aaf74dc6ab3488b512f4a0ab47aa2725d0e4e64daf7eb0",
@@ -104,7 +105,7 @@
     "kits/interiors/sets/kimr.js": "eef7c508cba3196374f781a69d2e0a95d7fee2860dcc3081197f25f1254d3821",
     "kits/interiors/sets/korona.js": "ba40c4a8ecdb93ab05214a024fbd379e0874b7155cde8405f241c7fed590e7b1",
     "kits/interiors/sets/kulanewa.js": "680bad0c991c651b06ec1ad4d8b06f178549c224259693435e1008f910568c8c",
-    "kits/interiors/sets/lizardmen.js": "5fb072cc1d07157ac0843247c74aae70c335f4cee6e4e5756b45431f7fd0b583",
+    "kits/interiors/sets/lizardmen.js": "1dec544435ac9757566e4ba03635ee9a596f2c3e935422aebc8e103415c8ed02",
     "kits/interiors/sets/locus.js": "474e52111809011fbfda92523466d858aa6cac37ec237949b916de3dd6047060",
     "kits/interiors/sets/marr.js": "291d5e9925a64f5f735cbb56f34419a3ebe2093b7e0a8ef269eb2c48431fdd63",
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
@@ -141,7 +142,7 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "d475ff643fffe2fd913b738235d0b79033636e6128b0e9c93e7e416a12afc267",
+    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -167,7 +168,7 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "5771803e4b060a2a7ca04305803d46fed8c5b6626aa4d4ac9e4eb3421a9d816d",
+    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
     "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/interiors/src-sets": "07ffc3d747d249f686768e05e4c7f7ed41986959a0650856faba817ca2a1c8d1",
@@ -176,18 +177,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "df5f8bbaadc02c89032c8fb4714d5214a256c3d250db2db638833248c909acd8",
-    "kits/interiors/dist/interiors-core.js": "661e9dc60ab8bf5155dc4ddaae71541383fc56939ba6fc14953185715a61a81a",
-    "kits/interiors/dist/interiors-sets.html": "9594d456907365c028231a7e1a15d7718b290ad474d9cdd075570fee23998bdf",
-    "kits/interiors/dist/interiors-walk.html": "910ab8e23cd48ff12ddb512940ffb459fcbfede3083c8aabbe4672bc4f85043f",
-    "kits/interiors/dist/interiors.html": "e18cfb5721107b3ece88fabde08268701aa779dc1002b084fb7eefa88b677996"
+    "kits/interiors/build-manifest.json": "9db815bab678af0a76f73c73d2e268b95abd00bab5f87b512a6abafac40feb9f",
+    "kits/interiors/dist/interiors-core.js": "03b76b32fc0978dde399c43a71b0637c63038b3592a102a40849e465dfc18788",
+    "kits/interiors/dist/interiors-sets.html": "c25de42d4f5141e6002a5757876b1e1c38ea28acf6ac37cd25df81c74973a9d8",
+    "kits/interiors/dist/interiors-walk.html": "1877bf9803fda039e02d0972179e8e36eeb6ed7c8d87dad580f53d26edc59dd2",
+    "kits/interiors/dist/interiors.html": "84fabb2664e44c87c9a68e65e86baa3d641ca604267e8e3f6ee9605a7dc475e2"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "bbb40729cf99e475f9e7d300f6dd17045ab809d3e3a652d2c4007bfa6e273c5e",
-    "kits/interiors/dist/interiors-core.js": "661e9dc60ab8bf5155dc4ddaae71541383fc56939ba6fc14953185715a61a81a",
-    "kits/interiors/dist/interiors-sets.html": "9594d456907365c028231a7e1a15d7718b290ad474d9cdd075570fee23998bdf",
-    "kits/interiors/dist/interiors-walk.html": "910ab8e23cd48ff12ddb512940ffb459fcbfede3083c8aabbe4672bc4f85043f",
-    "kits/interiors/dist/interiors.html": "e18cfb5721107b3ece88fabde08268701aa779dc1002b084fb7eefa88b677996"
+    "kits/interiors/build-manifest.json": "07c456354d6358e24cd49248f341c016941c0f3e2e10d2b515ed93c850d9bab5",
+    "kits/interiors/dist/interiors-core.js": "03b76b32fc0978dde399c43a71b0637c63038b3592a102a40849e465dfc18788",
+    "kits/interiors/dist/interiors-sets.html": "c25de42d4f5141e6002a5757876b1e1c38ea28acf6ac37cd25df81c74973a9d8",
+    "kits/interiors/dist/interiors-walk.html": "1877bf9803fda039e02d0972179e8e36eeb6ed7c8d87dad580f53d26edc59dd2",
+    "kits/interiors/dist/interiors.html": "84fabb2664e44c87c9a68e65e86baa3d641ca604267e8e3f6ee9605a7dc475e2"
    }
   }
  }

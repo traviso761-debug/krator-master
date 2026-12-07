@@ -81,11 +81,14 @@ OUT = os.path.join(DIST, KIT_ID + '.html')
 # order (a src/ file with a kit file's name wins), its tex/ pack is bound as KMAT.pack('<its key>'). The page, the manifest
 # and the open issues are the settlement's. Without --settlement nothing below changes: the kit's page comes out byte-identical.
 SETTLE = None
+MODULAR = '--modular' in sys.argv
 if '--settlement' in sys.argv:
     SETTLE = os.path.abspath(sys.argv[sys.argv.index('--settlement') + 1])
     SET_CFG = json.load(open(os.path.join(SETTLE, 'settlement.json'), encoding='utf-8'))
     SET_KEY = SET_CFG['key']
     OUT = os.path.join(SETTLE, 'dist', SET_CFG['out'])
+elif MODULAR:
+    OUT = os.path.join(DIST, KIT_ID + '-modular.html')
 TEX_DIR = os.path.join(HERE, 'tex')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')]
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
@@ -97,13 +100,12 @@ sys.path.insert(0, os.path.join(ROOT, 'core', 'atmos', 'placeholder'))
 import placeholder as psky   # the placeholder sky (KratorSky), read in place: MODULARITY-PLAN.md step 1
 sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
 import engine as kengine   # the building-kit engine, read in place: MODULARITY-PLAN.md step 2
-CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map (core/host/92k-host-keys.js)
+CORE_HOST = khost.SHELL + kengine.HOST + (kengine.INTERIORS_HOST if MODULAR else [])   # the polygon tool, key map, and cutaway under --modular
 VENDORED = {}
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['lizardmen', 'generic', 'generic-goods', 'jobs']   # the Lizardmen's pieces, the shared goods, the trades
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna')
-FAUNA_GROUPS = ['abyss', 'hyperjungle', 'wild']   # kits/fauna: the frilled lizard (abyss); the burden beast and the Rift's hexapods (wild, which needs the hyperjungle file's helpers)
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'} | ({kengine.INTERIORS_FRAGMENT} if MODULAR else set())
+BUNDLE_GLOBALS = ('KratorFurniture',) + (kengine.INTERIORS_GLOBALS if MODULAR else ())
 
 
 # the library pack beside the page (<build>.tex.<key>.js); --inline-packs puts it back in the page (2026-10-14: the
@@ -141,10 +143,10 @@ def matlib_pack():
 
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import furniture_bundle, fauna_bundle
-    out = {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES),
-           '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS)}
+    import furniture_bundle
+    out = {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
+    if MODULAR:
+        out.update(kengine.interiors(['lizardmen']))
     if SETTLE:   # the settlement's own pack (its materials.json, tools/textures/pack.py), beside the kit's in the sidecar
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
         import matlib_pack as _mp
@@ -174,6 +176,17 @@ def sources():
     core = dict(paths)
     gen_files = set()
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})   # a src/ copy overrides the core one
+    if MODULAR:   # opt-in modular houses (PLAN-MODULAR-HOUSES.md): core/modhouse, seed host bar, and extra/88p..89m
+        paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        core['10-core-modhouse.js'] = paths['10-core-modhouse.js']
+        for hf in ('11-modhouse-seed.js', '96m-modhouse-host.js'):
+            paths[hf] = os.path.join(ROOT, 'core', 'modhouse', 'host', hf)
+            core[hf] = paths[hf]
+            CORE_HOST.append(hf)
+        extra_dir = os.path.join(HERE, 'extra')
+        for ef in sorted(os.listdir(extra_dir)):
+            if ef[0].isdigit() and ef.endswith('.js'):
+                paths[ef] = os.path.join(extra_dir, ef)
     if SETTLE:   # then the settlement's generated fragments and its src/ (a file with a kit file's name wins)
         for sub in (SET_CFG.get('gen', 'gen'), 'src'):
             d = os.path.join(SETTLE, sub)

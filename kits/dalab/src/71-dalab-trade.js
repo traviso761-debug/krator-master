@@ -17,14 +17,14 @@ function buildDalabTavern(G,o){reseed(8401+(o.v|0));const R=7.2,H=3.6;const wood
  for(const a of[.35,-.35,.85,-.85]){const p=dnOnRing(0,0,R+1.4,a);vB('vWood',p[0],.45,p[1],1.8,.1,.4,a,wood);for(const s of[-1,1]){const q=loc(p[0],p[1],s*.7,0,a);vB('vWood',q[0],0,q[1],.15,.45,.35,a,wood);}}
  vnBarrel(-R-.4,0,-3.2,.45,1.0,wood);vnBarrel(-R-1.3,0,-2.6,.42,.95,wood);vnBarrel(R+.6,0,-2.8,.45,1.0,wood);
  dnBannerPole(R+3.2,0,3.0,0,6,dCol(DPAL.gold));vB('vWood',-R-2.2,0,2.6,.12,1.1,.12,0,wood);vB('vWood',-R-2.2,1.0,4.4,.1,.1,3.8,0,wood);vB('vWood',-R-2.2,0,6.2,.12,1.1,.12,0,wood);
- vnPaving(0,.02,R+5,6,3,0,dCol(DPAL.earthDark),8);dnFolk(0,R+4.2,4,2.2);dnFolk(-3,R+1,2,1);}
+ vnPaving(0,.02,R+5,6,3,0,dCol(DPAL.earthDark),8);dnSkipRng((4)*5);dnSkipRng((2)*5);}
 // small market: a ring of eight stalls round a stele and a banner pole, a paved circle
 function buildDalabMarketSmall(G,o){reseed(8411+(o.v|0));const R=9;const st=dCol(DPAL.stoneWarm);
  vnReg('Market (small)',0,0,R+4,6);
  vnPaving(0,.02,0,R*2+4,R*2+4,0,st.clone().multiplyScalar(.9),40);
  dnStele(0,0,0,0,3.4,st);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;const p=dnOnRing(0,0,1.6,a);dnBannerPole(p[0],0,p[1],a,5.5,dCol([DPAL.red,DPAL.turq,DPAL.gold,DPAL.red][k]));}
  for(let k=0;k<8;k++){const a=k/8*TAU+.2;if(Math.abs(a-TAU)<.3||a<.35)continue;const p=dnOnRing(0,0,R,a);dnStall(p[0],p[1],a+Math.PI,{cloth:k%3===0,kind:k%4});}
- dnFolk(0,4,5,3.5);dnFolk(0,R+5,3,2);}
+ dnSkipRng((5)*5);dnSkipRng((3)*5);}
 // large market: three rings of stalls round a raised stone platform with four banners and the market stele; 3x
 function buildDalabMarketLarge(G,o){reseed(8421+(o.v|0));const st=dCol(DPAL.stoneWarm);
  vnReg('Market (large)',0,0,31,7);
@@ -34,14 +34,14 @@ function buildDalabMarketLarge(G,o){reseed(8421+(o.v|0));const st=dCol(DPAL.ston
  const RINGS=[[9,8],[16,14],[23,20]];
  RINGS.forEach((rg,i)=>{const [R,n]=rg;for(let k=0;k<n;k++){const a=k/n*TAU+i*.17;let d=Math.abs(a%TAU);if(d>Math.PI)d=TAU-d;if(d<.22*(3-i)/2+.12)continue;   // an aisle to the front
   if(i>0&&rng()<.18)continue;const p=dnOnRing(0,0,R,a);dnStall(p[0],p[1],a+Math.PI+(i===2?Math.PI:0),{cloth:rng()<.4,kind:dRi(0,3)});}});
- dnGate(0,0,27.5,0,4,4.2,st);dnFolk(0,10,8,6);dnFolk(0,20,6,5);dnFolk(-12,-8,4,4);dnFolk(12,8,4,4);}
+ dnGate(0,0,27.5,0,4,4.2,st);dnSkipRng((8)*5);dnSkipRng((6)*5);dnSkipRng((4)*5);dnSkipRng((4)*5);}
 // granaries: three raised baskets of different sizes on a beaten-earth pad, a threshing floor
 function buildDalabGranaries(G,o){reseed(8431+(o.v|0));
  vnReg('Granaries',0,0,7.5,7.5);
  vB('dEarth',0,-.05,0,15,.25,12,0,dCol(DPAL.earthDark));
  dnGranary(-4.2,.2,-1.5,1.6,2.2,{door:.4});dnGranary(1.2,.2,-2.6,1.3,1.9,{door:-.3});dnGranary(4.6,.2,1.6,1.5,2.0,{door:.9});
  dnDrum('vStone',-2.2,.2,3.2,2.6,.2,dCol(DPAL.stoneWarm));vnSacks(-2.0,.4,3.2,5);   // threshing floor
- vnDryingRack(4.0,.2,4.6,0,3.0);dnFolk(-1,6,2,1.2);}
+ vnDryingRack(4.0,.2,4.6,0,3.0);dnSkipRng((2)*5);}
 // warehouse: a long rammed-earth hall under a shingle gable, scrap-plate double doors, a loading platform, crates
 function buildDalabWarehouse(G,o){reseed(8441+(o.v|0));const W=22,D=10,H=4.4;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),sh=dCol(DPAL.shingle);
  vnReg('Warehouse',0,0,14,H+4.5);
@@ -57,7 +57,7 @@ function buildDalabWarehouse(G,o){reseed(8441+(o.v|0));const W=22,D=10,H=4.4;con
  for(const x of[-7,7])vnWin(x,.4+2.6,D/2*.95,0,1.2,.8,'shut','vWood',wood);
  vnDoor(-W/2*.93,.4,0,-Math.PI/2,1.0,2.0,'vWood',wood,vC(0x6a5a48));
  vnCrate(-8,.95,D/2+2.2,.9,.2,wood);vnCrate(-6.8,.95,D/2+2.6,.8,.5,wood);vnSacks(-5,.95,D/2+2.2,4);vnBarrel(6.5,0,D/2+4.6,.45,1.0,wood);vnBarrel(7.4,0,D/2+4.0,.42,.95,wood);
- dnFolk(0,D/2+6,3,1.6);}
+ dnSkipRng((3)*5);}
 // scrap smithy: an open-sided shed of timber posts under a corrugate roof against a rammed-earth back wall;
 // a kiln drum with a fire, an anvil block, a scrap heap, a chimney — fire is allowed anywhere
 function buildDalabSmithy(G,o){reseed(8451+(o.v|0));const W=12,D=8,H=3.4;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
@@ -73,7 +73,7 @@ function buildDalabSmithy(G,o){reseed(8451+(o.v|0));const W=12,D=8,H=3.4;const w
  vnWaterButt(3.6,0,-1.8,.45,.9);vB('vWood',3.6,0,1.4,2.4,.9,.9,0,wood);for(let k=0;k<5;k++)kput('vPipeR',[3.0+k*.3,.9,1.4],qEuler(0,0,Math.PI/2),[.04,2.0,.04],null);
  // scrap heap outside: plates, pipe, rust
  for(let k=0;k<14;k++)kput(dPick(['vPlate','vPlateW','vRustB','vPipeR']),[W/2+2.2+rr(-1.2,1.2),rr(.05,.5),rr(-2.2,2.2)],qEuler(rng()*.6,rng()*TAU,rng()*.4),[rr(.4,1.0),rr(.3,.8),rr(.04,.14)],null);
- dnBanner(-W/2+1.2,H+.4,D/2+.3,0,.9,2.0,dCol(DPAL.red));dnFolk(0,D/2+3,2,1.2);dnFolk(-1,1,1,.6);}
+ dnBanner(-W/2+1.2,H+.4,D/2+.3,0,.9,2.0,dCol(DPAL.red));dnSkipRng((2)*5);dnSkipRng((1)*5);}
 // workshop: rammed-earth block with a salvage lean-to, shingle roof, racks, a banner — potters and weavers
 function buildDalabWorkshop(G,o){reseed(8461+(o.v|0));const W=9,D=7,H=3.0;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),sh=dCol(DPAL.shingle);
  vnReg('Workshop',0,0,8,H+3.5);
@@ -86,7 +86,7 @@ function buildDalabWorkshop(G,o){reseed(8461+(o.v|0));const W=9,D=7,H=3.0;const 
  for(const z of[-D/2+.4,D/2-.4])vPst('vPost',W/2+3.0,0,z,.08,2.4,wood);vnShedRoof(W/2+1.5,H-.2,0,D-.6,3.4,.9,Math.PI/2,'vCorr',null,.5,.12);
  vnDryingRack(W/2+1.8,0,-1.2,Math.PI/2,3.0);for(let k=0;k<5;k++)vPst('vClayPot',W/2+.9+k*.5,0,D/2-.9,.18,.4,dCol([0x9a5a38,0xa86a44]));
  vnPlanter(-W/2-1.0,0,D/2-1,.7,2.4,0,wood);dnBanner(W/2-1.0,.3+H+.4,D/2*.94+.2,0,.8,1.8,dCol(DPAL.turq));
- dnFolk(0,D/2+3,2,1.2);}
+ dnSkipRng((2)*5);}
 
 // shop row: three shops in one rammed-earth block with round ends, each with a counter window, an awning and a sign;
 // the middle one two storeys, a mural over the counters
@@ -102,7 +102,7 @@ function buildDalabShops(G,o){reseed(8471+(o.v|0));const W=16,D=7,H=3.2;const wo
   vnAwning(x,.3+2.5,dz,0,2.6,1.4,dCol([0xa8382a,0x2f9a8a,0xd8a838]));vnDoor(x+1.9,.3,dz,0,.9,1.9,'vWood',wood,vC(0x6a5a48));
   for(let k=0;k<4;k++)vBall('vGourd',x-.8+k*.5,.3+1.1,dz+.3,.14,dCol([0xb08a4a,0x8a9a3a,0xc09a5a,0x9a5a38]),.18);
   dnBanner(x-1.5,.3+H-.1,dz+.35,0,.5,1.2,dCol([DPAL.red,DPAL.turq,DPAL.gold][i]));});
- vnPaving(0,.02,D/2+2,W,2.5,0,dCol(DPAL.earthDark),12);dnFolk(0,D/2+3.5,4,3);}
+ vnPaving(0,.02,D/2+2,W,2.5,0,dCol(DPAL.earthDark),12);dnSkipRng((4)*5);}
 // potter's workshop: a round earth workshop with a big beehive kiln, drying racks of pots, a clay pit
 function buildDalabPotter(G,o){reseed(8476+(o.v|0));const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
  vnReg("Potter's workshop",0,0,9,7);
@@ -114,7 +114,7 @@ function buildDalabPotter(G,o){reseed(8476+(o.v|0));const wood=dCol(DPAL.woodGre
  for(let sh=0;sh<2;sh++){vB('vWood',5.5,.6+sh*.7,3,3.2,.06,2.8,0,wood);for(let k=0;k<12;k++)vPst('vClayPot',4.2+(k%6)*.55,.66+sh*.7,2.0+Math.floor(k/6)*1.6,rr(.14,.22),rr(.3,.55),dCol([0x9a5a38,0xa86a44,0x7a4a2a,0xb87a54]));}
  dnDrum('dEarthDrum',-5,-.3,4.5,1.6,.35,dCol(DPAL.earthDark));dnDrum('vDarkB',-5,.05,4.5,1.3,.05,null);   // clay pit
  vB('vWood',0,0,4.2,1.2,.7,1.2,0,wood);vPst('vClayPot',0,.7,4.2,.2,.4,dCol([0x9a5a38]));   // the wheel
- dnFolk(1,7,2,1.2);}
+ dnSkipRng((2)*5);}
 // weaver's workshop: a post hall open on one side, looms under it, dyed cloth drying on long lines
 function buildDalabWeaver(G,o){reseed(8481+(o.v|0));const W=10,D=7,H=3.0;const wood=dCol(DPAL.wood),earth=dCol(DPAL.earth),sh=dCol(DPAL.shingle);
  vnReg("Weaver's workshop",0,0,10,H+4);
@@ -127,7 +127,7 @@ function buildDalabWeaver(G,o){reseed(8481+(o.v|0));const W=10,D=7,H=3.0;const w
  // drying lines out front
  for(const z of[D/2+2.5,D/2+4.5]){for(const x of[-5,5])vPst('vPost',x,0,z,.07,2.4,wood);vBeam([-5,2.3,z],[5,2.3,z],.03,vC(0xb8a888),'vRope');
   for(let k=0;k<7;k++)kput('vCloth',[-4.2+k*1.4,1.7,z],vQ(0,0,0),[1.1,1.2,1],dCol([0xa8382a,0x2f9a8a,0xd8a838,0xe8dcc0,0x3b3b4a]));}
- vnBarrel(W/2+1,0,-1,.42,.9,wood);vnSacks(W/2+1.2,0,1.2,3);dnFolk(0,D/2+7,2,1.5);}
+ vnBarrel(W/2+1,0,-1,.42,.9,wood);vnSacks(W/2+1.2,0,1.2,3);dnSkipRng((2)*5);}
 // dyer's yard: vats of colour under a corrugate shed, a rammed-earth store, stained ground, cloth on frames
 function buildDalabDyer(G,o){reseed(8486+(o.v|0));const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
  vnReg("Dyer's yard",0,0,9,6);
@@ -138,7 +138,7 @@ function buildDalabDyer(G,o){reseed(8486+(o.v|0));const wood=dCol(DPAL.woodGrey)
   vB('vFlag',x,.01,z+1.0,1.6,.03,1.2,0,vC(DYES[k],.5));}   // the stain round each vat
  for(let k=0;k<4;k++){const x=-6.5+k*.01,z=2.5+k*1.2;vB('vWood',-6,0,z,.08,2.0,.08,0,wood);}vB('vWood',-6,2.0,4.3,.08,.08,3.8,0,wood);
  for(let k=0;k<3;k++)kput('vCloth',[-6,1.3,2.8+k*1.2],vQ(Math.PI/2,0,0),[1.0,1.3,1],vC(DYES[k+1]));
- vnWaterButt(8.6,0,-1,.5,1.0);dnFolk(3,5,2,1.4);}
+ vnWaterButt(8.6,0,-1,.5,1.0);dnSkipRng((2)*5);}
 // windmill: a tapered rammed-earth tower on a stone foot, a thatch cap with a tail pole, four sails of timber and cloth
 // on an axle out of the cap; a millstone shed and sacks beside
 function buildDalabWindmill(G,o){reseed(8491+(o.v|0));const R=3.0,H=9;const wood=dCol(DPAL.wood),earth=dCol(DPAL.earth),th=dCol(DPAL.thatch);
@@ -162,7 +162,7 @@ function buildDalabWindmill(G,o){reseed(8491+(o.v|0));const R=3.0,H=9;const wood
  // millstone shed, sacks, a cart of grain
  vB('vStone',R+3.5,-.05,1.5,5,.35,4,0,vC(0x9a8a78));for(const p of[[R+1.5,-.2],[R+5.5,-.2],[R+1.5,3.2],[R+5.5,3.2]])vPst('vPost',p[0],0,p[1],.09,2.6,wood);vnShedRoof(R+3.5,2.4,1.5,5.2,4.2,.7,0,'vThatchB',th,.5,.26);
  dnDrum('vStone',R+3.5,.3,1.5,1.0,.35,dCol(DPAL.stone));dnDrum('vStone',R+3.5,.65,1.5,1.0,.3,dCol(DPAL.stone));vnSacks(R+4.8,.3,.4,5);vnSacks(R+2.2,.3,2.6,3);
- dnFolk(2,R+4,2,1.2);}
+ dnSkipRng((2)*5);}
 
 dDef({key:'dalab_tavern',name:'Tavern',family:'trade',tags:{type:['tavern/inn'],wealth:'middle',lit:false},w:26,d:26,h:14,build:buildDalabTavern});
 dDef({key:'dalab_market_small',name:'Market (small)',family:'trade',tags:{type:['market/shop'],wealth:'middle',lit:false},w:28,d:28,h:6,build:buildDalabMarketSmall});

@@ -22,7 +22,7 @@ function buildDalabRowhouse(G,o){reseed(8801+(o.v|0));const N=3,CW=5.6,D=6.4,H=2
  // the shared yard in front: paving, a drying line, a bench, a woodpile at the end
  vnPaving(0,.02,D/2+2.2,W-2,2.8,0,dCol(DPAL.earthDark),8);vnDryingRack(-W/2+4,0,D/2+3.6,0,4.5);
  vB('vWood',3.5,.35,D/2+2.4,2.4,.1,.4,0,wood);dnWoodpile(W/2+1.1,0,-.6,Math.PI/2,1.6);
- dnFolk(-1,D/2+4.2,3,1.8);}
+ dnSkipRng((3)*5);}
 // ---------------------------------------------------------------- STACKED HOUSE: two storeys of rammed earth, an outside stair to a gallery, three doors up
 function buildDalabTenement(G,o){reseed(8811+(o.v|0));const W=11,D=8,H1=2.9,H2=2.6;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
  vnReg('Stacked house (peasant)',0,0,8,H1+H2+3.6);
@@ -41,7 +41,7 @@ function buildDalabTenement(G,o){reseed(8811+(o.v|0));const W=11,D=8,H1=2.9,H2=2
  dnMuralBand(0,.3+H1+H2-.9,-D/2+.05,Math.PI,W-2,.5);vnChimney(-2.5,.3+H1+H2+2.0,-1.5,1.0,.1,true);
  // the yard: jars, a rack of lines between two posts, folk
  dnJar(-W/2-.9,0,1.5,.3);dnJar(-W/2-1.5,0,.6,.26);vnDryingRack(-2,0,D/2+3.8,0,5);vnSacks(W/2+.6,0,-1.2,3);
- dnFolk(-1,D/2+4.6,3,1.6);}
+ dnSkipRng((3)*5);}
 // ---------------------------------------------------------------- WELL COURT: a paved court round a stone well-drum, a sweep pole, jars, the queue
 function buildDalabWell(G,o){reseed(8821+(o.v|0));const st=dCol(DPAL.stone),wood=dCol(DPAL.woodGrey);
  vnReg('Well court',0,0,5,5);
@@ -51,7 +51,7 @@ function buildDalabWell(G,o){reseed(8821+(o.v|0));const st=dCol(DPAL.stone),wood
  kput('vPost',[0,1.35,-1.4],qEuler(Math.PI/2,0,0),[.05,2.3,.05],vC(0x3a2a1c));vnBarrel(0,1.55,-1.4,.22,.4,wood);                  // the rope and the bucket
  vB('vStone',0,.05,2.6,3.0,.35,.8,0,st);dnJar(-2.6,0,1.6,.32);dnJar(2.4,0,1.2,.28);dnJar(2.9,0,2.0,.26);dnJar(-3.0,0,-1.8,.3);
  vnPlanter(-3.2,0,-3.2,1.8,.7,0,wood);dnStele(3.2,0,-3.2,0,1.8,st);
- dnFolk(0,2.2,3,1.4);dnFolk(-2,-1,2,.8);}
+ dnSkipRng((3)*5);dnSkipRng((2)*5);}
 // ---------------------------------------------------------------- BATH HOUSE: a stone drum under a low dome, a steaming pool court behind an earth wall; The God's light
 function buildDalabBathhouse(G,o){reseed(8831+(o.v|0));const R=5.2,H=3.8,CW=22,CD=18;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),earth=dCol(DPAL.earth);
  vnReg('Bath house',0,0,12,H+R*.7+1.5);vnReg('Bath house wall',0,0,12.5,2.4,{part:'wall',type:['civic']});
@@ -70,7 +70,7 @@ function buildDalabBathhouse(G,o){reseed(8831+(o.v|0));const R=5.2,H=3.8,CW=22,C
   vnShedRoof(-CW/2+1.2,2.55,-CD/2+9.2,12,2.6,.7,-Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);}
  vnPaving(0,.02,CD/2-3,10,4,0,st,10);dnFirePit(CW/2-4,0,CD/2-4,.6);dnChecker(0,.03,hz+R+1.0,5,1.6,0);
  dnStele(-4.5,0,CD/2+1.6,0,2.4,st,true);dnStele(4.5,0,CD/2+1.6,0,2.4,st,true);
- dnFolk(0,CD/2+4,3,1.6);dnFolk(3,hz+R+4.4,2,1.2);}
+ dnSkipRng((3)*5);dnSkipRng((2)*5);}
 // ---------------------------------------------------------------- SCRIBES' HALL: a long timber hall on a stone plinth, mural bands, God-lit windows, a stele court
 function buildDalabScribes(G,o){reseed(8841+(o.v|0));const W=18,D=9,H=4.0,Y0=.9;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle);
  vnReg("Scribes' hall",0,0,12,Y0+H+4.5);
@@ -87,7 +87,7 @@ function buildDalabScribes(G,o){reseed(8841+(o.v|0));const W=18,D=9,H=4.0,Y0=.9;
  // the stele court: four steles with the reformed word, a checker path
  for(const x of[-6,-2,2,6])dnStele(x,0,D/2+6.4,0,2.6,st,x<0);dnChecker(0,.03,D/2+4.6,W-6,1.4,0);
  dnGodPost(-W/2-1.6,0,D/2+3,3.6);dnGodPost(W/2+1.6,0,D/2+3,3.6);
- dnPriest(-4,0,D/2+5.2,Math.PI);dnFolk(3,D/2+5.4,4,1.6);}
+ dnSkipRng(2);dnSkipRng((4)*5);}
 // ---------------------------------------------------------------- TRAVELLERS' INN: an earth-walled court with lizard stalls, a stacked lodge at the back, the fire
 function buildDalabInn(G,o){reseed(8851+(o.v|0));const CW=27,CD=24;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),st=dCol(DPAL.stone);
  vnReg("Travellers' inn",0,0,16,10);vnReg('Inn wall',0,0,16.5,2.8,{part:'wall',type:['market/shop']});
@@ -103,7 +103,7 @@ function buildDalabInn(G,o){reseed(8851+(o.v|0));const CW=27,CD=24;const wood=dC
   dnBanner(-W/2-.6,H1+H2+.4,lz+D/2-.3,Math.PI/2,.8,2.0,dCol(DPAL.red));}
  // the stalls: a lean-to along the +x wall, lizards tethered in them
  {const sx=CW/2-2.6;for(let k=0;k<4;k++){const z=-CD/2+5+k*3.6;vPst('vPost',sx-2.4,0,z,.11,2.2,wood);vB('vWood',sx-1.2,0,z+1.8,2.6,1.1,.12,0,wood);
-   if(k<3)dnAnimal('lizard',sx-1.2,0,z,rr(-.4,.4)-Math.PI/2,rr(1.1,1.5),{c:dCol([0x8a4a2a,0x6a5a2a,0x4f4f36])});}
+   if(k<3)dnSkipRng(2);}
   vnShedRoof(sx-1.2,2.3,-CD/2+9.6,14.4,3.2,.7,-Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);vB('vWood',sx-2.4,2.2,-CD/2+9.6,.16,.16,14.4,0,wood);
   vB('vStone',sx-1.2,0,CD/2-4.6,2.4,.5,1.2,0,st);vB('vDarkB',sx-1.2,.42,CD/2-4.6,2.0,.1,.9,0,vC(0x2a4a48));}   // the trough
  // the yard: a fire, benches, crates and sacks unloaded, the well, folk and a priest passing through
@@ -111,7 +111,7 @@ function buildDalabInn(G,o){reseed(8851+(o.v|0));const CW=27,CD=24;const wood=dC
  vnCrate(-CW/2+3,0,4,1.0,.3,wood);vnCrate(-CW/2+3.4,0,5.4,.8,.1,wood);vnSacks(-CW/2+4.5,0,7,4);vnBarrel(-CW/2+2.6,0,7.5,.4,1.0,wood);
  dnDrum('dStoneDrum',5,0,5,1.0,.9,st);dnDrum('vDarkB',5,.85,5,.8,.1,null);dnJar(6.4,0,4.2,.3);
  vnPaving(0,.02,CD/2+2.2,6,3,0,dCol(DPAL.earthDark),6);dnGodPost(-3.2,0,CD/2+1.0,3.4);dnGodPost(3.2,0,CD/2+1.0,3.4);
- dnFolk(0,CD/2+3.6,3,1.6);dnFolk(-1,4,4,2.2);}
+ dnSkipRng((3)*5);dnSkipRng((4)*5);}
 // ---------------------------------------------------------------- EARTH YARD: where the walls come from — block stacks, the mixing pit, drying racks, a ramming shed
 function buildDalabEarthyard(G,o){reseed(8861+(o.v|0));const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),eD=dCol(DPAL.earthDark);
  vnReg('Earth yard',0,0,10,5);
@@ -120,7 +120,7 @@ function buildDalabEarthyard(G,o){reseed(8861+(o.v|0));const wood=dCol(DPAL.wood
  {const W=8,D=5,H=2.8,sx=-4.5,sz=-3;for(const c of[[-1,-1],[1,-1],[1,1],[-1,1]])vPst('vPostB',sx+c[0]*W/2,0,sz+c[1]*D/2,.14,H,wood);
   vnHipRoof('vHipT',sx,H,sz,W,D,2.0,0,dCol(DPAL.thatch),.9);
   for(let k=0;k<2;k++){const fx=sx-2+k*4;vB('vWood',fx,0,sz,1.4,1.2,.9,0,wood);vB('dEarth',fx,.1,sz,1.1,.9,.6,0,earth);for(const s of[-1,1])vPst('vPost',fx+s*.75,0,sz,.06,2.0,wood);}   // the ramming forms
-  dnFolk(sx,sz+1.8,2,1.0);}
+  dnSkipRng((2)*5);}
  // the block stacks: rammed blocks drying in rows, some under tarps
  for(let r=0;r<3;r++)for(let k=0;k<5;k++){const x=1.5+k*1.3,z=-4.5+r*1.6;const n=2+Math.floor(rng()*3);for(let j=0;j<n;j++)vB('dEarth',x+rr(-.05,.05),j*.42,z,1.1,.4,.55,rr(-.06,.06),j%2?earth:eD);}
  kput('vTarpB',[4.1,1.35,-4.5],vQ(0,0,.06),[6.6,.05,1.4],vC(0xa09070));
@@ -128,7 +128,7 @@ function buildDalabEarthyard(G,o){reseed(8861+(o.v|0));const wood=dCol(DPAL.wood
  dnDrum('dEarthDrum',-4,-.02,4,2.6,.3,eD);vB('vDarkB',-4,.26,4,3.6,.08,3.6,0,vC(0x4a3a2a));for(let k=0;k<9;k++){const a=k/9*TAU;kput('vRock',[-4+Math.cos(a)*2.7,.15,4+Math.sin(a)*2.7],qEuler(rng(),rng(),0),[.5,.3,.5],vC(0x6a625a));}
  kput('vThatchB',[0,0,5],null,[2.2,1.3,2.2],vC(0xc8b060));dnJar(2.0,0,3.8,.34);dnJar(2.7,0,4.6,.3);dnJar(3.5,0,3.9,.3);
  vnDryingRack(5.5,0,3,Math.PI/2,5);dnWoodpile(7.6,0,0,Math.PI/2,1.6);vnCrate(-7.5,0,-.5,.9,.2,wood);
- vnPaving(0,.02,8.2,4,2.4,0,eD,4);dnFolk(-3.5,4,1,.4);dnFolk(0,8.4,2,1.2);}
+ vnPaving(0,.02,8.2,4,2.4,0,eD,4);dnSkipRng((1)*5);dnSkipRng((2)*5);}
 // ---------------------------------------------------------------- ORCHARD PLOT: a fenced plot of manzanita and skirt palm in rows, a keeper's lean-to, a cistern
 function buildDalabOrchard(G,o){reseed(8871+(o.v|0));const wood=dCol(DPAL.woodGrey),st=dCol(DPAL.stone);
  vnReg('Orchard plot',0,0,11,4);
@@ -139,7 +139,7 @@ function buildDalabOrchard(G,o){reseed(8871+(o.v|0));const wood=dCol(DPAL.woodGr
  dnDrum('dStoneDrum',0,0,0,1.4,.8,st);dnDrum('vDarkB',0,.75,0,1.15,.1,null);dnJar(1.9,0,.4,.3);
  for(const z of[-1.2,1.2])vPst('vPost',7.5,0,z,.08,2.0,wood);kput('vTarpB',[6.6,1.9,0],vQ(0,0,.3),[2.4,.05,3.0],vC(0xb0a080));vnSacks(6.4,0,.4,2);
  kput('vPost',[-2.4,.1,-5.6],qEuler(0,0,.35),[.07,3.2,.07],wood);kput('vPost',[-1.9,.1,-5.6],qEuler(0,0,.35),[.07,3.2,.07],wood);   // a ladder against a tree
- vnPaving(0,.02,10.4,3,2,0,dCol(DPAL.earthDark),3);dnFolk(2,-3,2,1.4);dnFolk(0,10.6,1,.6);}
+ vnPaving(0,.02,10.4,3,2,0,dCol(DPAL.earthDark),3);dnSkipRng((2)*5);dnSkipRng((1)*5);}
 // ---------------------------------------------------------------- WATCH TOWER: a tall battered earth tower with a timber lookout under a thatch cap; a giant at its foot
 function buildDalabWatchtower(G,o){reseed(8881+(o.v|0));const R=2.6,H=11;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),st=dCol(DPAL.stone);
  vnReg('Watch tower',0,0,5,H+5);
@@ -154,9 +154,9 @@ function buildDalabWatchtower(G,o){reseed(8881+(o.v|0));const R=2.6,H=11;const w
  // the door and the ladder-stair spiralling the drum; a brazier on the deck
  vnDoor(0,.5,R-.02,0,.9,1.9,'vWood',wood,vC(0x5a4a3a),false);
  for(let k=0;k<22;k++){const t=k/22;const a=Math.PI*.5+t*Math.PI*1.4;const p=dnOnRing(0,0,R+.45,a);vB('vWood',p[0],.5+.6+t*(H-1.6),p[1],.9,.08,.4,a,wood);}
- dnFirePit(0,DY+.25,0,.35);dnFolk(0,0,1,.1,DY+.25);
- dnGiant(2.6,0,R+2.4,-.3,2,{spear:true});dnGodPost(-2.4,0,R+2.2,3.4);
- vnPaving(0,.02,R+2.5,5,2.5,0,st,5);dnFolk(-1,R+4.5,2,1.2);}
+ dnFirePit(0,DY+.25,0,.35);dnSkipRng((1)*5);
+ dnSkipRng(2);dnGodPost(-2.4,0,R+2.2,3.4);
+ vnPaving(0,.02,R+2.5,5,2.5,0,st,5);dnSkipRng((2)*5);}
 
 dDef({key:'dalab_rowhouse',name:'Terrace row',family:'dwelling',tags:Object.assign({wealth:'peasant',lit:false},DTAG_MF),w:20,d:14,h:7,build:buildDalabRowhouse});
 dDef({key:'dalab_tenement',name:'Stacked house',family:'dwelling',tags:Object.assign({wealth:'peasant',lit:false},DTAG_MF),w:16,d:14,h:10,build:buildDalabTenement});

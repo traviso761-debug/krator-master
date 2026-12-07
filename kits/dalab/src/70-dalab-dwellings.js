@@ -13,7 +13,7 @@ function buildDalabHutA(G,o){reseed(8101+(o.v|0));const R=3.2,H=2.5;const wood=d
  vnPaving(0,.02,R+1.6,3,2.4,0,dCol(DPAL.earthDark),4);
  dnJar(R+.9,0,1.2,.32);dnJar(R+1.5,0,.6,.26);dnWoodpile(-R-1.0,0,-.4,Math.PI/2,1.4);vnDryingRack(-1.2,0,R+2.6,0,3.0);
  for(let k=0;k<3;k++)vBall('vGourd',-R*.5+k*.9,H-.35,R+.55,.16,dCol([0xb08a4a,0x8a9a3a,0xc09a5a]),.22);
- dnFolk(2.2,R+3.2,2,1.0);}
+ dnSkipRng((2)*5);}
 // B — scrap hut: a corrugate drum patched with Ancient plate, a corrugate cone weighted with stones, tarp lean-to
 function buildDalabHutB(G,o){reseed(8111+(o.v|0));const R=3.0,H=2.4;const wood=dCol(DPAL.woodGrey);
  vnReg('Scrap hut (peasant)',0,0,5.2,H+R*.9+1);
@@ -27,7 +27,7 @@ function buildDalabHutB(G,o){reseed(8111+(o.v|0));const R=3.0,H=2.4;const wood=d
  // lean-to on the +x side
  for(const z of[-1.6,1.6])vPst('vPost',R+2.4,0,z,.07,2.0,wood);kput('vTarpB',[R+1.2,.25+H-.3,0],vQ(0,0,.3),[2.6,.05,3.6],vC(0xb0a080));
  vnBarrel(R+1.6,0,-1.0,.4,.95,wood);vnCrate(R+1.9,0,.7,.8,.2,wood);vnSacks(R+1.0,0,1.5,3);
- dnFolk(-2.6,R+3,2,1.0);}
+ dnSkipRng((2)*5);}
 // C — post house: an oval-ish timber post hall, board walls, shingle hip roof, veranda, a painted gable banner
 function buildDalabHutC(G,o){reseed(8121+(o.v|0));const W=7.2,D=5.6,H=2.6,FL=.35;const wood=dCol(DPAL.woodGrey),sh=dCol(DPAL.shingle);
  vnReg('Post house (peasant)',0,0,6.2,FL+H+3.4);
@@ -41,7 +41,7 @@ function buildDalabHutC(G,o){reseed(8121+(o.v|0));const W=7.2,D=5.6,H=2.6,FL=.35
  vnWin(-W/2+.05,FL+1.2,.2,-Math.PI/2,.8,.7,'shut','vWood',wood);
  dnMuralBand(0,FL+H-.45,-D/2+.05,Math.PI,W-1.6,.4);dnBanner(-W/2-.9,FL+H+.6,D/2-.6,Math.PI/2,.8,2.2,dCol(DPAL.turq));
  dnJar(W/2+1.0,0,.8,.3);dnWoodpile(W/2+1.1,0,-1.4,0,1.2);vnPlanter(-W/2+1.4,0,D/2+2.6,1.6,.7,0,wood);
- dnFolk(1.5,D/2+4,2,1.2);}
+ dnSkipRng((2)*5);}
 // D — family compound: a low earth wall round two huts and a granary, a shared hearth in the yard
 function buildDalabCompound(G,o){reseed(8131+(o.v|0));const CW=17,CD=15;const wood=dCol(DPAL.woodGrey);
  vnReg('Family compound (peasant)',0,0,11.5,7);vnReg('Compound wall',0,0,11.8,1.8,Object.assign({part:'wall'},DTAG_MF));
@@ -51,7 +51,7 @@ function buildDalabCompound(G,o){reseed(8131+(o.v|0));const CW=17,CD=15;const wo
  dnGranary(3.8,0,3.6,1.3,1.8,{door:Math.PI*.9});
  dnFirePit(-1.6,0,3.0,.7);for(let k=0;k<3;k++)vB('vWood',-3.4+k*1.6,.35,4.8,1.3,.1,.35,0,wood);   // benches
  dnJar(-6.2,0,3.8,.3);dnJar(-5.6,0,4.6,.26);dnWoodpile(6.6,0,-.5,Math.PI/2,1.3);vnDryingRack(-5.0,0,6.0,0,2.6);
- vnPaving(0,.02,CD/2+1.8,3.2,3,0,dCol(DPAL.earthDark),5);dnFolk(0,1.2,3,1.6);dnFolk(1.5,CD/2+3.4,2,1.2);}
+ vnPaving(0,.02,CD/2+1.8,3.2,3,0,dCol(DPAL.earthDark),5);dnSkipRng((3)*5);dnSkipRng((2)*5);}
 
 // ---------------------------------------------------------------- NOBLE
 // A — stone hall: two storeys of grey ashlar on a rammed-earth platform; relief plinth band, Tiwanaku cornices,
@@ -80,7 +80,7 @@ function buildDalabNobleA(G,o){reseed(8201+(o.v|0));const W=14,D=11,H1=4.2,H2=3.
  for(const s of[-1,1])dnBannerPole(s*(W/2+2.2),Y0,D/2+2.6,0,7,dCol(s<0?DPAL.red:DPAL.turq));
  dnStele(-5.5,Y0,D/2+5.0,0,2.8,st);dnStele(5.5,Y0,D/2+5.0,0,2.8,st);
  vnPlanter(-3.2,Y0,D/2+4.2,2.2,.8,0,wood);vnPlanter(3.2,Y0,D/2+4.2,2.2,.8,0,wood);
- dnFolk(0,D/2+9,3,1.6);}
+ dnSkipRng((3)*5);}
 // B — great roundhouse: a stone drum on a turfed earth platform, ring veranda, shingle cone with a gilt finial,
 //     mural frieze, The God's light at the door and in the windows; a round kitchen hut beside it
 function buildDalabNobleB(G,o){reseed(8211+(o.v|0));const R=8,H=5,Y0=.9;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle);
@@ -99,7 +99,7 @@ function buildDalabNobleB(G,o){reseed(8211+(o.v|0));const R=8,H=5,Y0=.9;const st
  dnRoundHouse(R+5.6,0,-3.5,2.4,2.3,{roof:'thatch',rise:2.6,door:-.9,band:'paint',wood:dCol(DPAL.woodGrey)});   // the kitchen
  dnFirePit(R+5.2,0,1.8,.6);dnJar(R+3.2,0,3.2,.3);
  dnStele(-2.8,0,R+9.5,0,3.0,st);dnStele(2.8,0,R+9.5,0,3.0,st);vnPaving(0,.02,R+9.4,3,3.6,0,st,6);
- dnFolk(0,R+12,3,1.6);}
+ dnSkipRng((3)*5);}
 // C — earth-walled manor: a rammed-earth compound with a relief gate; inside, a timber hall on a stone plinth
 //     under a shingle gable, a stone drum tower, a shrine stele and a garden; The God's light on the hall
 function buildDalabNobleC(G,o){reseed(8221+(o.v|0));const CW=26,CD=22;const st=dCol(DPAL.stone),wood=dCol(DPAL.wood),sh=dCol(DPAL.shingle),earth=dCol(DPAL.earth);
@@ -125,7 +125,7 @@ function buildDalabNobleC(G,o){reseed(8221+(o.v|0));const CW=26,CD=22;const st=d
  dnStele(-4.5,0,CD/2-3,0,2.6,st);dnDrum('dStoneDrum',3.5,0,CD/2-4,1.1,.9,st);dnDrum('vDarkB',3.5,.9,CD/2-4,.85,.1,null);
  vnPaving(0,.02,CD/2-6,3,8,0,st,10);vnPaving(0,.02,CD/2+2,3.4,3,0,st,5);
  dnGodPost(-2.8,0,CD/2+1.2,3.4);dnGodPost(2.8,0,CD/2+1.2,3.4);
- dnFolk(0,CD/2+4.5,3,1.6);dnFolk(0,-2,2,2);}
+ dnSkipRng((3)*5);dnSkipRng((2)*5);}
 
 dDef({key:'dalab_hut_a',name:'Round earth hut',family:'dwelling',tags:Object.assign({wealth:'peasant',lit:false},DTAG_SF),w:10,d:10,h:8,build:buildDalabHutA});
 dDef({key:'dalab_hut_b',name:'Scrap hut',family:'dwelling',tags:Object.assign({wealth:'peasant',lit:false},DTAG_SF),w:12,d:10,h:6,build:buildDalabHutB});

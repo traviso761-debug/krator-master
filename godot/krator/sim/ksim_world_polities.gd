@@ -181,3 +181,57 @@ func total_world_talents() -> float:
 
 func conservation_residual() -> float:
 	return absf(total_world_talents() - initial_world_talents)
+
+
+## Additive registration for Mav's Refuge (`Maabin Erepyuj`), the Beast Rider Confederacy,
+## Girder Freeport, Iziz Republic, Kautoa Isles, Shell/Goto Rivals, and the Yuni Geomancer Oil Lease IV treaty.
+static func register_mavs_refuge(w: KSimWorldPolities) -> KSimGovernance:
+	if w.governances.has("mavs_refuge"):
+		return w.governances["mavs_refuge"] as KSimGovernance
+
+	var br_conf := w._add("beast_rider_confederacy", "Beast Rider Confederacy (Quetzal Council)", "country", "beast_riders", 34000.0)
+	var girder := w._add("girder_freeport", "Girder Scrap-Iron Freeport", "city_state", "girder", 19000.0)
+	var iziz := w._add("iziz_republic", "Iziz Canal Republic", "country", "izani", 52000.0)
+	var kautoa := w._add("kautoa_isles", "Kautoa Voyaging Chiefdoms", "tribe", "islanders", 8400.0)
+	var shell_goto := w._add("shell_goto_tribes", "Shell & Goto Hostile Bands", "tribe", "beast_riders", 5200.0)
+
+	var mavs := w._add("mavs_refuge", "Mav's Refuge (Maabin Erepyuj)", "settlement", "beast_riders", 18500.0)
+	mavs.suzerain_id = "beast_rider_confederacy"
+	var gov := w.attach_governance("mavs_refuge", "TRIBAL_CONFEDERACY")
+
+	if w.factions.has("yuni_geomancers"):
+		var yuni_geo: KSimFaction = w.factions["yuni_geomancers"]
+		KSimFaction.establish_treaty(mavs, yuni_geo, "trade_charter", 24.0) # Lease IV 10% oil royalty + 20% lamp-oil discount
+	KSimFaction.establish_treaty(mavs, girder, "trade_charter", 22.0)
+	KSimFaction.establish_treaty(mavs, iziz, "trade_charter", 16.0)
+	KSimFaction.establish_treaty(mavs, kautoa, "escort_pact", 18.0)
+	KSimFaction.establish_treaty(mavs, br_conf, "pasture_rights", 28.0)
+
+	mavs.shift_relation(shell_goto.id, -62.0)
+	shell_goto.shift_relation(mavs.id, -62.0)
+
+	w.initial_world_talents = w.total_world_talents()
+	return gov
+
+
+## Additive registration for Godot-Native Girder (`Gördar`, `girder_freeport`), central market & refuge
+## town for the 2,600-resident scrap-iron, hamlet, and ranch vale and hub for local migratory bands.
+static func register_girder_freeport(w: KSimWorldPolities) -> KSimGovernance:
+	register_mavs_refuge(w)
+	if w.governances.has("girder_freeport"):
+		return w.governances["girder_freeport"] as KSimGovernance
+	var girder: KSimFaction = w.factions["girder_freeport"]
+	girder.suzerain_id = "beast_rider_confederacy"
+	var gov := w.attach_governance("girder_freeport", "TRIBAL_CONFEDERACY")
+	if w.factions.has("iziz_republic"):
+		KSimFaction.establish_treaty(girder, w.factions["iziz_republic"] as KSimFaction, "trade_charter", 20.0)
+	if w.factions.has("beast_rider_confederacy"):
+		KSimFaction.establish_treaty(girder, w.factions["beast_rider_confederacy"] as KSimFaction, "pasture_rights", 30.0)
+	if w.factions.has("yuni_geomancers"):
+		KSimFaction.establish_treaty(girder, w.factions["yuni_geomancers"] as KSimFaction, "trade_charter", 14.0)
+	if w.factions.has("shell_goto_tribes"):
+		var sg: KSimFaction = w.factions["shell_goto_tribes"]
+		girder.shift_relation(sg.id, -45.0)
+		sg.shift_relation(girder.id, -45.0)
+	w.initial_world_talents = w.total_world_talents()
+	return gov

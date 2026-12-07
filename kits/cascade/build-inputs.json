@@ -21,7 +21,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
-    "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
+    "core/biome/30-core-foliage.js": "62f169032057f7e6e7528926ac20e0910f9bff384954e9ff08821c0ffc38e0cb",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -280,7 +280,7 @@
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
-    "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
+    "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -312,11 +312,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/cascade/dist/cascade.html": "ac83878f1a08c5ac5b2971b8bec085a717240a7113d8b2e281465a9cfb24a4d4",
+    "kits/cascade/dist/cascade.html": "7e0c3f5728a21c1051f3a0e3c44193228ecb708f47de88f1362499645b22d17f",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    },
    "outputs_raw": {
-    "kits/cascade/dist/cascade.html": "ac83878f1a08c5ac5b2971b8bec085a717240a7113d8b2e281465a9cfb24a4d4",
+    "kits/cascade/dist/cascade.html": "7e0c3f5728a21c1051f3a0e3c44193228ecb708f47de88f1362499645b22d17f",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    }
   }

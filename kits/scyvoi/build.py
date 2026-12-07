@@ -87,9 +87,8 @@ CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map 
 VENDORED = {}
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['scyvoi', 'nomad', 'generic', 'generic-goods']   # the Scyvoi pieces, the Eastern Nomads' for fallbacks, the shared goods
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna')
-FAUNA_GROUPS = ['livestock', 'mounts', 'farm']   # kits/fauna: the goats, the salamanders, the bison and the cattle
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
+BUNDLE_GLOBALS = ('KratorFurniture',)
 
 
 # the library pack beside the page (<build>.tex.<key>.js); --inline-packs puts it back in the page (2026-10-14: the
@@ -127,10 +126,8 @@ def matlib_pack():
 
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import furniture_bundle, fauna_bundle
-    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES),
-            '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS)}
+    import furniture_bundle
+    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
 
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)

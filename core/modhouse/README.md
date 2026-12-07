@@ -35,22 +35,45 @@ stair hut: which spot leaves room for the ladder), the spec tries them in order 
 A page that carries the interiors core sets the hook to the planner, planning as its hollow walls do; a page without it (a
 kit sheet with no interiors) gets the first candidate. The record stays plain data.
 
+## Two-axis opt-in cross-kit mixing (`10-core-modhouse.js`, `20-modhouse-donors.js`)
+
+Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
+
+1. **`buildingMix` (whole-building placement ratio per settlement or ward):** `KMODHOUSE.mixPolicy({ foundingKit, buildingMix, detailMix })` normalises `{ kitId: weight }` (defaulting to `100 %` `foundingKit`), and `KMODHOUSE.pickBuildingKit(seed, lotId, policy)` picks each lot's kit order-free through `KRAND`.
+2. **`detailMix` (slot-level accent grafting ratio, default `rate: 0` / off):** donor kits register accent-safe parts (`awning`, `window_grill`, `door_trim`, `fixture_light`, `parapet_accent`, `yard_dress`) via `KMODHOUSE.registerDonor(kitId, cats)`. Each host kit declares `lockedSlots` (identity-defining massing, street-wall, roof form, profile, caste/Giant clearance — never grafted, enforced by `validate`) and `graftSlots` (`{ category, allowDonors, forbidTags }`). When `detailMix.rate > 0`, `E.house({ ..., detailMix })` rolls `H.grafts[slot]` order-free without moving `frame`, `style` or native `slots`.
+
 ## Loading
 
-One file, `10-core-modhouse.js`; it sorts before every kit fragment. A build lists it by path (`kits/xanadu/build.py`
-`paths`, `settlements/xanadu/build.py` `TARGET_FILES['modular']`); in node a kit's record `require`s it when the global is
-absent. It draws nothing, so a build lists it as deterministic.
+`10-core-modhouse.js` (and `20-modhouse-donors.js` when cross-kit donor accents or preset policies are used) sorts before every kit fragment. A build lists them by path (`kits/xanadu/build.py` `paths`, `settlements/xanadu/build.py` `TARGET_FILES['modular']`, `kit.json` `"external"`); in node a kit's record `require`s them when the global is absent. Both draw nothing, so builds list them as deterministic.
 
 ## Kits on it
 
 | Kit | Spec | Status |
 |---|---|---|
 | Xanadu | `kits/xanadu/extra/88p-xa-mod-record.js` (`XMOD`) | M0-M4 (`kits/xanadu/PLAN-MODULAR-HOUSES.md`) |
+| Scrap Xanadu | `kits/xanadu/extra/88s-xs-mod-record.js` (`XSMOD`) | Live on `xanadu-scrap.html` & `XAK` (`kits/xanadu/PLAN-SCRAP.md` §6) |
 | Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 live on `kits/qiblai` sheet & `settlements/qiblai` (`kits/qiblai/PLAN-MODULAR-HOUSES.md`) |
 | Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
-| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 live on `kits/tungang` sheet (`kits/tungang/PLAN-MODULAR-HOUSES.md`); `91i` ride-along parked |
-| The Lizardmen | planned: `kits/lizardmen/PLAN-MODULAR-HOUSES.md` | not started; the owner answers canon questions when it starts |
-| Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R4 live on `dalab-set.html` (`settlements/dalab/PLAN-REVAMP.md`); D-R5 to D-R11 non-house revamp pieces next |
+| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet & `settlements/blakhed` |
+| The Lizardmen | `kits/lizardmen/extra/88p-lz-mod-record.js` (`LMOD`) | L-M0 to L-M3 live on `lizardmen-modular.html` (`kits/lizardmen/PLAN-MODULAR-HOUSES.md`); `rec.ix` in `core/engine/91i-interiors.js` |
+| The Kimr | `kits/kimr/extra/88p-km-mod-record.js` (`KMMOD`) | Hollow furnished `KPUEBLO` pueblos (`lesser`, `haws`, `greidhaws` & plinth-free mesa-bench blocks) live on `kimr-modular.html` (`kits/kimr/PLAN-MODULAR-HOUSES.md`) |
+| Warden Cliff | `kits/warden-cliff/extra/88p-wd-mod-record.js` (`WDMOD`) | Hollow furnished South Rim cliff-pueblos (`ledge`, `alcove`, `civic` & world-riser blocks) live on `warden-cliff-modular.html` (`kits/warden-cliff/PLAN-MODULAR-HOUSES.md`) |
+| Iziz Vernacular | `kits/iziz-vernacular/extra/88p-iz-mod-record.js` (`IZMOD`) | Hollow furnished settler houses (`poor`, `middle`, `rich`) & `detailMix` showcase on `iziz-vernacular-modular.html` |
+| Shell (`kits/shell`) | `kits/shell/src/88p-shl-mod-record.js` (`SHLMOD`) | Brutalist "scrap Uruk-hai" ferrocrete & slab-iron houses + salvaged/vaulted clamshell carapace (`shl_clamshell_arcology`) on `shell.html` |
+| Porta Marr | `kits/marr/extra/88p-mar-mod-record.js` (`MARMOD`) | Street-facing Spanish Colonial, NOLA iron galleries, Barcelona *xamfrà* & inhabited patios on `marr-kit.html` |
+| Pylon | `kits/pylon/extra/88p-pyl-mod-record.js` (`PYLMOD`) | Futuristic neo-Ancient & heavy industrial salvage (`tombstone` / `stadium` / `pointed_hex` locked profiles) on `pylon.html` |
+| Talia | `kits/talia/extra/88p-tal-mod-record.js` (`TALMOD`) | Byzantine domes, classical orders & Indo-Baroque `jharokha` / `jali` houses on `talia.html` |
+| Dilihan | `kits/dilihan/extra/88p-dil-mod-record.js` (`DILMOD`) | Dense-air monsoon kiln-brick houses with mandatory passive cooling on `dilihan-modular.html` |
+| Ancient Iziz | `kits/iziz-ancient/src/88p-anc-mod-record.js` (`IZANC_MOD`) | Procedural Ancient Iziz low-rises (`2–3 st`), mid-rises (`4–8 st`) & small skyscrapers (`9–18 st`) across `intact` / `ruined` / `reclaimed` / `rehab` on `iziz-ancient.html` |
+| Shumari | `kits/shumari/extra/88p-sm-mod-record.js` (`SMMOD`) | Highland basalt/*ablaq* Mamluk houses (`cadet` `-ko`, `hearth` `-ra`, Giant-cleared `sword` `-šu`, and lowland *Dōriyan* / south-Dalab) on `shumari-modular.html` |
+| Imperial Voth | `settlements/voth/catalog/mod/voth-mod-record.js` (`VMOD`) | Procedural Hlaalu/Velothi/Mournhold dwellings with mandatory `roof_life` & Chichani ancestry `detailMix` in `settlements/voth/catalog` (`voth-modular`) |
+| Scrap Voth | `settlements/voth/catalog/mod/voth-scrap-mod-record.js` (`VSMOD`) | Dunmer body + homologous Ancient tank/hull/carapace/girder salvage & Hook Sun Canton `detailMix` in `settlements/voth/catalog` (`voth-scrap-modular`) |
+| Archaic Shim & Chichani | `kits/chichani/src/88p-ch-mod-record.js` (`CHICMOD`) | Hollow furnished archaic monumental houses (`o.moss` dial `0..1`) + Shim *Blïtrit* blood-reed plantation works on `chichani.html` |
+| Zeijani | `kits/zeijani/extra/88p-zj-mod-record.js` (`ZJMOD`) & `88s-zj-catacomb-record.js` (`ZJCATA`) | Wooden kipuka, constructed tuff/basalt dome & ziggurat houses, carved Cappadocian / oxidised-basalt rock estates, and 4-topology procedural `KCAVERN` catacombs on `zeijani-modular.html` |
+| Dasri | `kits/dasri/extra/88p-ds-mod-record.js` (`DSMOD`) | Urban `Jabal` (Sana'a brick, Shibam `qadad`, Haraz stone, `4–7 st`) & Village/Oasis (`zabur`, beehive granary, `qasr`, `1–3 st`) standalone + `o.cliff` houses on `dasri-modular.html` |
+| Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
+| Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
+| Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.

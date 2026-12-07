@@ -95,7 +95,7 @@ function dnRoundHouse(x,y,z,r,h,o){o=o||{};const wall=o.wall||'dEarthDrum',wc=o.
  if(o.band==='mural')dnMuralRing(x,y+h-1.55,z,r,1.2);
  else if(o.band==='relief'){dnDrum('dReliefDrum',x,y+h-1.25,z,r+.06,.9,wc);}
  else if(o.band==='paint'){dnDrum('dEarthDrum',x,y+h-.5,z,r+.03,.22,dCol(DPAL.turq));dnDrum('dEarthDrum',x,y+.4,z,r+.03,.5,dCol(DPAL.red));}
- const dr=o.door!==undefined?o.door:0;const dp=dnOnRing(x,z,r+.06,dr);vnDoor(dp[0],y,dp[1],dr,o.doorW||.95,o.doorH||1.9,o.frame||'vWood',wood,o.leafC||vC(0x6a5a48),false);
+ const dr=o.door!==undefined?o.door:0;const dp=dnOnRing(x,z,r+.06,dr);vnDoor(dp[0],y,dp[1],dr,o.doorW==null?.95:o.doorW,o.doorH==null?1.9:o.doorH,o.frame||'vWood',wood,o.leafC||vC(0x6a5a48),false);
  (o.win||[]).forEach((wr,i)=>{const p=dnOnRing(x,z,r+.06,wr);if(o.lit)dnGodWin(p[0],y+1.25,p[1],wr,.8,.7,o.frame||'vWood',wood);else vnWin(p[0],y+1.25,p[1],wr,.8,.7,o.winKind||'open',o.frame||'vWood',wood);
   if(o.hearth&&i===0)dnHearth(p[0],y+1.25,p[1],wr,.8,.7);});
  return y+h+rise;}
@@ -174,7 +174,7 @@ function dnPlatform(x,y,z,w,d,h,ry,c){kput('dEarthBat',[x,y,z],ry?qEuler(0,ry,0)
 // Rectangular rammed-earth compound wall, battered, with a cap, drum buttresses at the corners, a gate in the front
 // (+z) of width `gate` flanked by pylons; o.relief carves a band on the outer front; o.mural paints one instead.
 // o.item, o.capItem, o.capC: another wall and coping (a dressed-stone wall: 'vStone'; settlements/span's watch post).
-function dnEarthWall(x,y,z,w,d,ry,h,gate,o){o=o||{};const c=o.c||dCol(DPAL.earth),t=o.t||1.1;
+function dnEarthWall(x,y,z,w,d,ry,h,gate,o){o=o||{};const c=o.c||dCol(DPAL.earth),t=o.t==null?1.1:o.t;
  const seg=(lx,lz,L,a)=>{const p=loc(x,z,lx,lz,ry);kput(o.item||'dEarthBat',[p[0],y,p[1]],qEuler(0,ry+a,0),[L,h,t],c);vB(o.capItem||'dEarth',p[0],y+h-.05,p[1],L+.1,.25,t*.86+.2,ry+a,o.capC||dCol(DPAL.earthDark));};
  seg(0,-d/2,w,0);seg(-w/2,0,d,Math.PI/2);seg(w/2,0,d,Math.PI/2);
  if(gate){const L=(w-gate)/2-1.2;seg(-(gate/2+1.2+L/2),d/2,L,0);seg(gate/2+1.2+L/2,d/2,L,0);
@@ -191,12 +191,8 @@ function dnRingWall(x,y,z,r,h,gapRy,gapW,item,c,t){t=t||1.0;const n=Math.round(T
   if(k%Math.round(n/8)===0)dnDrum(item==='vStone'?'dStoneDrumB':'dEarthDrumB',p[0],y,p[1],t*1.3,h+.4,c);}
  for(const s of[-1,1]){const p=dnOnRing(x,z,r,gapRy+s*ga);vB(item,p[0],y,p[1],1.6,h+1.2,t+.9,gapRy+s*ga,c);}}
 
-// ---------------------------------------------------------------- people
-// Static cylinder/box stick-mannequins (figB/figH, peg Giants) removed across all Dalab buildings:
-// rigged Dalabite & Giant characters spawn via runtime KActors / dalabites_native.py.
-function dnFolk(){}
-function dnPriest(){}
-function dnGiant(){}
+// ---------------------------------------------------------------- RNG skip helper (replaces removed baked folk/fauna)
+function dnSkipRng(n){for(let i=0;i<n;i++)rng();}
 
 // ---------------------------------------------------------------- furniture
 // Market stall: counter, four posts, a thatch or cloth shed roof, goods.
@@ -210,9 +206,9 @@ function dnStall(x,z,ry,o){o=o||{};const wood=dCol(DPAL.woodGrey);const W=3.2,D=
  else if(kind===1)for(let k=0;k<4;k++)vPst('vClayPot',g[0]-1.1+k*.72,.92,g[1],.2,.45,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));
  else if(kind===2)vnSacks(g[0],.92,g[1],3);
  else for(let k=0;k<3;k++)kput('vClothB',[g[0]-.8+k*.8,1.0,g[1]],null,[.6,.25,.5],dCol(DPAL.robe));
- if(o.folk!==false)dnFolk(x,z,1,.4);}
+ if(o.folk!==false)dnSkipRng(5);}
 // Raised granary basket on stilts: a stave drum under a thatch cone, a ladder.
-function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=o.fl||1.6;
+function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=o.fl==null?1.6:o.fl;
  for(let k=0;k<6;k++){const a=k/6*TAU;vPst('vPostB',x+Math.cos(a)*r*.8,y-.2,z+Math.sin(a)*r*.8,.14,FL+.2,wood);vB('vStone',x+Math.cos(a)*r*.8,y+FL-.1,z+Math.sin(a)*r*.8,.6,.1,.6,0,vC(0x9a8a78));}   // rat guards
  vB('vWood',x,y+FL,z,r*2.2,.16,r*2.2,0,wood);dnDrum('dStaveDrum',x,y+FL+.16,z,r,h,dCol(DPAL.wood));
  for(const yy of[.3,h*.5,h-.3])kput('dRopeRing',[x,y+FL+.16+yy,z],qEuler(Math.PI/2,0,0),[r*1.03,r*1.03,1],vC(0xb8a888));
@@ -222,25 +218,7 @@ function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=
 // A drying rack of maize / a stack of firewood / a water jar: peasant-yard clutter.
 function dnJar(x,y,z,r){vPst('vClayPot',x,y,z,r,r*2.2,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));vBall('vGourd',x,y+r*2.2,z,r*.7,vC(0x6a4a30),r*.3);}
 function dnWoodpile(x,y,z,ry,L){for(let k=0;k<3;k++)for(let j=0;j<4-k;j++){const p=loc(x,z,0,-.45+j*.3+k*.15,ry);kput('vPost',[p[0],y+.15+k*.28,p[1]],vQ(ry,0,Math.PI/2),[.14,L,.14],dCol(DPAL.wood));}}
-// Live-oak vault trees are the biome's job; the kit has none.
-
-// ---------------------------------------------------------------- fauna (round 6)
-// A registry of animal builders so a ranch, a farm or the life layer can ask for a kind by name and get whatever
-// model the kit has for it today: DFAUNA.def('lizard',fn). fn(x,y,z,ry,s,opt) builds in the local frame, standing
-// on y, facing ry, at scale s (1 = the species' normal size). Monsters register the same way when they exist.
-const DFAUNA={defs:{},def(k,fn,meta){DFAUNA.defs[k]={fn,meta:meta||{}};},kinds:()=>Object.keys(DFAUNA.defs)};
-function dnAnimal(kind,x,y,z,ry,s,opt){const D=DFAUNA.defs[kind];if(!D){reportErr('dnAnimal: no such kind '+kind);return;}D.fn(x,y,z,ry||0,s==null?1:s,opt||{});}
-// the Dalab lizard: a fat-bodied, striped ground lizard the farms keep for meat and hide — 2.4 m nose to tail at s=1
-DFAUNA.def('lizard',function(x,y,z,ry,s,opt){const hide=opt.c||dCol([0x6a8a3a,0x7a9a44,0x8a8a3a,0x5f7f36,0x9a8a4a]),st=dCol([0xd8a838,0xa8382a,0x3f9a88]);const L=(lx,lz)=>loc(x,z,lx,lz,ry);
- const B=.62*s;const b=L(0,0);kput('dHideBall',[b[0],y+B*.55,b[1]],vQ(ry,0,0),[B*.75,B*.55,B*1.2],hide);                                  // body
- for(let k=0;k<4;k++){const p=L(0,-B*.6+k*B*.4);kput('dHideBox',[p[0],y+B*1.05,p[1]],vQ(ry,0,0),[B*.7,B*.08,B*.14],st);}          // stripes
- const t1=L(0,-B*1.4),t2=L(0,-B*2.6);kput('dHideCone',[t1[0],y+B*.5,t1[1]],vQ(ry+Math.PI,Math.PI/2,0),[B*.4,B*1.3,B*.4],hide);   // tail
- kput('dHideCone',[t2[0],y+B*.4,t2[1]],vQ(ry+Math.PI,Math.PI/2,0),[B*.2,B*1.2,B*.2],hide.clone().multiplyScalar(.9));
- const hd=L(0,B*1.35);kput('dHideBall',[hd[0],y+B*.62,hd[1]],vQ(ry,0,0),[B*.42,B*.34,B*.6],hide);                                 // head
- for(const sd of[-1,1]){const e=L(sd*B*.3,B*1.5);vBall('vBall',e[0],y+B*.78,e[1],B*.07,vC(0x1a1a10));}                          // eyes
- for(const sd of[-1,1])for(const lz of[-B*.7,B*.7]){const p=L(sd*B*.85,lz);kput('dHideBox',[p[0],y+B*.28,p[1]],vQ(ry,0,sd*.9),[B*.16,B*.7,B*.16],hide);const f=L(sd*B*1.1,lz+B*.1);kput('dHideBox',[f[0],y+B*.05,f[1]],vQ(ry,0,0),[B*.34,B*.1,B*.3],hide.clone().multiplyScalar(.85));}   // legs, feet
- if(opt.frill){for(let k=0;k<5;k++){const p=L(0,B*.9-k*B*.12);kput('dHideCone',[p[0],y+B*.9,p[1]],null,[B*.06,B*.35,B*.06],st);}}},
- {name:'Dalab lizard',size:2.4,tags:{type:['livestock']}});
+// Live-oak vault trees and fauna are runtime biome/fauna responsibilities; the kit bakes neither.
 
 // ---------------------------------------------------------------- revamp language helpers (PLAN-REVAMP.md D-R1, D-R5..D-R9)
 // 1. Sculpted Tiwanaku / Cahokian gilded All-Seeing Eye sun-medallion & standard (ruling #11)
@@ -541,7 +519,7 @@ function dnThracianPediment(x,y,z,w,rise,d,ry,stoneC,trimC,o){
 }
 // 14. Odrysian / Seuthopolis Thracian prostas portico (stylobate, Doric echinus columns / Sveshtari telamones, tile roof, pediment)
 function dnThracianPortico(x,y,z,w,d,h,ry,stoneC,trimC,o){
- o=o||{};const st=stoneC||dCol(DPAL.stone),tr=trimC||dCol(DPAL.trim),nCols=o.cols||4,rise=o.rise==null?Math.max(1.05,w*.19):o.rise;
+ o=o||{};const st=stoneC||dCol(DPAL.stone),tr=trimC||dCol(DPAL.trim),nCols=o.cols==null?4:o.cols,rise=o.rise==null?Math.max(1.05,w*.19):o.rise;
  vB('vStone',x,y-.18,z,w+.44,.22,d+.36,ry,st.clone().multiplyScalar(.9));
  if(o.checker!==false)dnChecker(x,y+.03,z,w-.2,d-.2,ry);
  const colZ=d/2-.28,colR=o.colR==null?.24:o.colR,half=(w-.6)/2,sp=(w-.6)/Math.max(1,nCols-1);

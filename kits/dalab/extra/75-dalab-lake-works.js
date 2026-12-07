@@ -29,8 +29,7 @@ function buildNlBoatshed(G,o){reseed(44501+(o.v|0));const V=(o&&o.v)|0,W=14.4,D=
   else{vnBarrel(ex-1.2,0,-2.2,.42,.95,oak);vnCrate(ex+1.1,0,-1.8,.85,.2,wood);
    for(let k=0;k<5;k++)kput('vPost',[ex-.8+k*.42,.16,.8],qEuler(Math.PI/2,0,.08),[.045,4.2,.045],oak);}}
  for(let k=0;k<4;k++)vBall('vGourd',W/2-1.4,.22,1.2+k*.55,.16,vC(0xc49452),.18);
- vPst('vClayPot',-W/2+1.3,0,D/2-1.1,.28,.55,vC(0x2a2420));   /* pitch pot */
- dnFolk(0,D/2+1.8,2,1.5);}
+ vPst('vClayPot',-W/2+1.3,0,D/2-1.1,.28,.55,vC(0x2a2420));   /* pitch pot */}
 dDef({key:'nl_boatshed',name:'Boat shed',family:'harbour',tags:{type:['industry'],wealth:'peasant',lit:false},w:16,d:9,h:5.5,fw:15,fd:8.6,nv:3,build:buildNlBoatshed});
 
 // ---------------------------------------------------------------- 2. FISH RACKS: split-fish A-frame racks, salt casks, gutting shade & small smoker
@@ -50,8 +49,7 @@ function buildNlFishracks(G,o){reseed(44511+(o.v|0));const V=(o&&o.v)|0,W=15,D=9
   const bx=V===1?4.6:-5.2,bz=2.6;for(const dx of[-1.6,1.6])for(const dz of[-.9,.9])vPst('vPost',bx+dx,0,bz+dz,.07,2.2,wood);
   vnShedRoof(bx,2.1,bz,3.6,2.2,.35,0,'vThatchB',dCol(DPAL.thatch),.3,.2);
   vB('vWood',bx,.82,bz,2.8,.1,1.1,0,wood);for(const dx of[-1.1,1.1])vB('vWood',bx+dx,0,bz,.16,.82,.9,0,wood);
-  vnBarrel(sx-1.4,0,2.2,.42,.92,wood);vB('vStone',sx-1.4,.93,2.2,.68,.08,.68,0,saltC);vnBarrel(sx-.4,0,2.6,.4,.88,wood);}
- dnFolk(0,3.2,3,2.2);}
+  vnBarrel(sx-1.4,0,2.2,.42,.92,wood);vB('vStone',sx-1.4,.93,2.2,.68,.08,.68,0,saltC);vnBarrel(sx-.4,0,2.6,.4,.88,wood);}}
 dDef({key:'nl_fishracks',name:'Fish racks',family:'harbour',tags:{type:['industry'],wealth:'peasant',lit:false},w:16,d:10,h:4.2,fw:15,fd:9.2,nv:3,build:buildNlFishracks});
 
 // ---------------------------------------------------------------- 3. SMOKEHOUSE: battered earth curing hall, turf/thatch roof, three smoke louvres
@@ -72,8 +70,7 @@ function buildNlSmokehouse(G,o){reseed(44521+(o.v|0));const W=12.6,D=8.4,H=3.8,d
  for(const z of[-2.2,2.2])vPst('vPost',W/2+2.2,0,z,.09,2.5,wood);
  vnShedRoof(W/2+1.2,2.4,0,5.4,2.6,.5,Math.PI/2,'vThatchB',th,.35,.2);
  for(let k=0;k<8;k++)vB('vWood',W/2+1.2,1.45,-2.0+k*.56,.18,.6,.05,Math.PI/2,vC(0x9e6c3c));
- dnWoodpile(-W/2-1.2,0,-.8,Math.PI/2,2.4);vnBarrel(-W/2-1.1,0,2.4,.44,.96,wood);vnBarrel(3.2,0,D/2+1.6,.42,.92,wood);
- dnFolk(0,D/2+2.4,2,1.6);}
+ dnWoodpile(-W/2-1.2,0,-.8,Math.PI/2,2.4);vnBarrel(-W/2-1.1,0,2.4,.44,.96,wood);vnBarrel(3.2,0,D/2+1.6,.42,.92,wood);}
 dDef({key:'nl_smokehouse',name:'Smokehouse',family:'harbour',tags:{type:['industry'],wealth:'peasant',lit:false},w:14,d:10,h:6.5,fw:13.4,fd:9.2,build:buildNlSmokehouse});
 
 // ---------------------------------------------------------------- 4. SHIPWRIGHT'S SLIP: inclined slipway ways into the water, boatyard hall & hull in ribs
@@ -105,7 +102,7 @@ function buildNlSlip(G,o){reseed(44531+(o.v|0));const W=14.6,D=38,H=5.0,dr=nlOpt
  for(let k=0;k<4;k++)vB('vWood',W/2-2.0,.3+k*.22,3.5,1.4,.16,5.2,0,oak);
  vBeam([-2.8,.25,2.4],[0,5.2,3.8],.14,wood,'vPost');vBeam([2.8,.25,2.4],[0,5.2,3.8],.14,wood,'vPost');
  kput('vRope',[0,3.2,3.8],null,[.035,3.8,.035],vC(0xb8a888));
- dnBannerPole(W/2-.8,.25,2.2,0,6,dCol(DPAL.turq));dnFolk(0,2.8,3,2.4);}
+ dnBannerPole(W/2-.8,.25,2.2,0,6,dCol(DPAL.turq));}
 dDef({key:'nl_slip',name:"Shipwright's slip",family:'harbour',tags:{type:['industry'],wealth:'middle',lit:false},w:16,d:40,h:7.5,fw:15,fd:38,build:buildNlSlip});
 
 // ---------------------------------------------------------------- 5. FERRY STAGE: piled pier (+z) + stone-and-timber civic waiting pavilion (-z)
@@ -129,8 +126,7 @@ function buildNlFerry(G,o){reseed(44541+(o.v|0));const W=12,D=25,dr=nlOptDrop(o)
  /* stepped landing brow at the outer end (+z) */
  vnStairs(0,-.35,12.8,0,3.6,.82,4,'vWood',wood);
  for(const s of[-1,1])dnBannerPole(s*4.2,.48,11.4,0,5.8,dCol(s<0?DPAL.red:DPAL.turq));
- dnGodPost(-4.6,.4,-2.4,3.8);vnSacks(-2.6,.48,2.2,5);vnCrate(2.8,.48,3.0,.9,.2,wood);vnBarrel(3.0,.48,4.4,.42,.95,wood);
- dnFolk(0,4.5,5,2.8,.48);}
+ dnGodPost(-4.6,.4,-2.4,3.8);vnSacks(-2.6,.48,2.2,5);vnCrate(2.8,.48,3.0,.9,.2,wood);vnBarrel(3.0,.48,4.4,.42,.95,wood);}
 dDef({key:'nl_ferry',name:'Ferry stage',family:'harbour',tags:{type:['civic'],wealth:'civic',lit:true},w:14,d:26,h:5.8,fw:12.6,fd:25,build:buildNlFerry});
 
 // ---------------------------------------------------------------- 6. TIMBER JETTY: driven piles, cross-braced bents, plank walk, bollards & creels
@@ -146,8 +142,7 @@ function buildNlJetty(G,o){reseed(44551+(o.v|0));const W=5.6,D=29,dr=nlOptDrop(o
  for(const s of[-1,1]){vB('vWood',s*(W/2-.18),.42,1.2,.2,.16,D-2.4,0,grey);
   for(const z of[-4,3.5,10.5,D/2-1.4]){vPst('vPostB',s*(W/2-.42),.42,z,.18,.78,wood);kput('dRopeRing',[s*(W/2-.42),.76,z],qEuler(Math.PI/2,0,0),[.28,.28,1],rope);}}
  dnBannerPole(W/2-.5,.42,D/2-1.6,0,4.8,dCol(DPAL.turq));
- vnBarrel(-1.4,.42,8.2,.4,.9,wood);vnCrate(1.3,.42,6.4,.8,.25,grey);vnSacks(-1.2,.42,-2.5,3);
- dnFolk(0,5.5,2,2.2,.42);}
+ vnBarrel(-1.4,.42,8.2,.4,.9,wood);vnCrate(1.3,.42,6.4,.8,.25,grey);vnSacks(-1.2,.42,-2.5,3);}
 dDef({key:'nl_jetty',name:'Timber jetty',family:'harbour',tags:{type:['industry'],wealth:'peasant',lit:false},w:8,d:30,h:3.5,fw:6.6,fd:29,nv:2,build:buildNlJetty});
 
 // ---------------------------------------------------------------- 7. ORE YARD: stone-and-earth walled sorting floor, four green-ore bins, cobbing shed
@@ -172,7 +167,7 @@ function buildNlOreyard(G,o){reseed(44561+(o.v|0));const W=28,D=28,dr=nlOptDrop(
  vPst('vPostB',7.5,.18,3.5,.16,3.1,wood);vB('vWood',7.5,2.95,3.5,3.2,.12,.12,.2,wood);
  for(const s of[-1.4,1.4])kput('vRope',[7.5+s,2.1,3.5],null,[.025,1.6,.025],vC(0xb8a888));
  vnSacks(7.2,.18,-1.2,7);vnSacks(9.4,.18,1.0,5);vnCrate(9.2,.18,5.2,1.0,.3,wood);
- dnBannerPole(W/2-1.8,.18,D/2-1.8,0,5.6,dCol(DPAL.turq));dnFolk(0,4.5,5,4.5,.2);}
+ dnBannerPole(W/2-1.8,.18,D/2-1.8,0,5.6,dCol(DPAL.turq));}
 dDef({key:'nl_oreyard',name:'Copper ore yard',family:'works',tags:{type:['industry'],wealth:'peasant',lit:false},w:30,d:30,h:4.8,fw:28.5,fd:28.5,build:buildNlOreyard});
 
 // ---------------------------------------------------------------- 8. ORE ROASTING BED: three stone-walled roasting stalls, cordwood & glowing heaps
@@ -191,8 +186,7 @@ function buildNlRoastbed(G,o){reseed(44571+(o.v|0));const W=22,D=14,dr=nlOptDrop
   dnHearth(bx,.32,bz+2.1,0,1.4,.55);vnChimney(bx,1.55,bz-.4,1.2,.2,true);}
  /* quench trough and cordwood ricks out front (+z) */
  vB('vStone',-6.5,.18,4.4,3.4,.65,1.2,0,st);vB('vDarkB',-6.5,.76,4.4,3.0,.1,.85,0,vC(0x2d504e));
- dnWoodpile(5.8,.18,4.2,0,3.4);dnWoodpile(9.2,.18,4.2,0,2.8);
- dnFolk(-1,4.6,3,3.2,.2);}
+ dnWoodpile(5.8,.18,4.2,0,3.4);dnWoodpile(9.2,.18,4.2,0,2.8);}
 dDef({key:'nl_roastbed',name:'Ore roasting bed',family:'works',tags:{type:['industry'],wealth:'peasant',lit:false},w:24,d:16,h:3.8,fw:22.5,fd:14.5,nv:2,build:buildNlRoastbed});
 
 // ---------------------------------------------------------------- 9. COPPER SMELTER: twin iron-strapped shaft furnaces, bellows lean-to, slag & matte
@@ -218,8 +212,7 @@ function buildNlSmelter(G,o){reseed(44581+(o.v|0));const W=16,D=12,H=4.4,dr=nlOp
    vBeam([bx-.8,.85,z],[1.4,.95,-1.2],.09,iron,'vPipe');}}
  /* stacked copper matte cakes & charcoal sacks out front */
  for(let k=0;k<6;k++)vB('vIron',-5.2+(k%3)*.75,.34+Math.floor(k/3)*.18,3.6,.62,.16,.42,0,cop);
- vnSacks(4.4,.3,3.6,6);dnBanner(-5.8,.3+H+.2,D/2-1.2,0,.85,2.0,dCol(DPAL.red));
- dnFolk(-.5,4.2,3,2.2,.3);}
+ vnSacks(4.4,.3,3.6,6);dnBanner(-5.8,.3+H+.2,D/2-1.2,0,.85,2.0,dCol(DPAL.red));}
 dDef({key:'nl_smelter',name:'Copper smelter',family:'works',tags:{type:['industry'],wealth:'peasant',lit:false},w:18,d:14,h:9.5,fw:17,fd:13,nv:2,build:buildNlSmelter});
 
 // ---------------------------------------------------------------- 10. BRONZE FOUNDRY: long clerestory hall, three crucible furnaces, casting pit & ingots
@@ -248,8 +241,7 @@ function buildNlFoundry(G,o){reseed(44591+(o.v|0));const W=28,D=20,H=4.8,dr=nlOp
  for(let r=0;r<3;r++)for(let c=0;c<4;c++)vB('vIron',-10.7+c*.6,.55+r*.18,7.5+(r%2)*.35,.48,.16,.9,0,bronze);
  vB('vWood',9.8,.35,8.0,2.4,.18,1.8,0,grey);
  for(let r=0;r<2;r++)for(let c=0;c<3;c++)vB('vIron',9.1+c*.65,.55+r*.18,8.0,.52,.16,.8,0,tin);
- for(const s of[-1,1])dnBannerPole(s*(W/2-1.2),.35,8.8,0,6.5,dCol(s<0?DPAL.gold:DPAL.turq));
- dnFolk(0,6.4,5,4.2,.36);}
+ for(const s of[-1,1])dnBannerPole(s*(W/2-1.2),.35,8.8,0,6.5,dCol(s<0?DPAL.gold:DPAL.turq));}
 dDef({key:'nl_foundry',name:'Bronze foundry',family:'works',tags:{type:['industry'],wealth:'middle',lit:false},w:30,d:22,h:10.8,fw:28.5,fd:20.5,build:buildNlFoundry});
 
 // ---------------------------------------------------------------- 11. CHARCOAL & PEAT YARD: smoking earth clamps, cordwood ricks, peat & sack shed
@@ -267,8 +259,7 @@ function buildNlCharcoal(G,o){reseed(44601+(o.v|0));const V=(o&&o.v)|0,W=18.5,D=
   vnHipRoof('vHipT',sx,2.7,sz,4.8,4.0,1.5,0,th,.9);vnSacks(sx-.6,.12,sz,6);
   for(let k=0;k<4;k++)vB('vDarkB',sx+1.1,.2+k*.24,sz-.4,1.1,.22,.9,0,charC);}
  dnWoodpile(-5.2,.1,3.8,0,3.6);dnWoodpile(-5.2,.1,5.3,0,3.2);
- if(V===0)for(let r=0;r<3;r++)vB('dEarth',.2,.2+r*.32,4.4,2.8-r*.3,.3,1.4,0,peatC);
- dnFolk(-.8,2.5,3,2.4,.12);}
+ if(V===0)for(let r=0;r<3;r++)vB('dEarth',.2,.2+r*.32,4.4,2.8-r*.3,.3,1.4,0,peatC);}
 dDef({key:'nl_charcoal',name:'Charcoal yard',family:'works',tags:{type:['industry'],wealth:'peasant',lit:false},w:20,d:16,h:4.8,fw:19,fd:15,nv:2,build:buildNlCharcoal});
 
 // ---------------------------------------------------------------- 12. MINE ADIT: stone-and-earth cut bank, heavy timber portal sets, cart rails & spoil
@@ -285,8 +276,7 @@ function buildNlAdit(G,o){reseed(44611+(o.v|0));const W=9,D=7.4,dr=nlOptDrop(o);
  for(const s of[-.42,.42])vB('vIron',s,.16,1.9,.07,.08,3.6,0,iron);
  for(let k=0;k<6;k++)vB('vWood',0,.13,.5+k*.62,1.2,.06,.14,0,grey);
  vB('vWood',0,.52,2.3,.95,.62,1.35,0,wood);kput('dEarthDome',[0,.82,2.3],null,[.45,.32,.6],oreG);
- for(let r=0;r<8;r++)kput('vRock',[2.4+rr(-1.1,1.1),.22+rr(0,.45),1.8+rr(-1.1,1.1)],qEuler(rng(),rng(),0),[.38,.26,.34],r%2?oreG:st);
- dnFolk(-1.8,2.2,2,1.0,.15);}
+ for(let r=0;r<8;r++)kput('vRock',[2.4+rr(-1.1,1.1),.22+rr(0,.45),1.8+rr(-1.1,1.1)],qEuler(rng(),rng(),0),[.38,.26,.34],r%2?oreG:st);}
 dDef({key:'nl_adit',name:'Mine adit',family:'works',tags:{type:['industry'],wealth:'peasant',lit:false},w:10,d:8,h:4.8,fw:9,fd:7.4,build:buildNlAdit});
 
 // ---------------------------------------------------------------- 13. DAUGHTER HALLS OF REFORMATION: r=21 stone ring, panel-domed drum, wing vats & Giants
@@ -299,7 +289,7 @@ function buildNlHalls(G,o){reseed(44621+(o.v|0));const R=21,dr=nlOptDrop(o);
  dnRingWall(0,.15,0,R,3.6,0,5.6,'vStone',st,1.0);
  /* twin-drum stone gatehouse at +z with carved relief lintel and four-armed Giant guards */
  for(const s of[-1,1]){dnDrum('dStoneDrumB',s*3.6,.15,R,1.8,5.8,st);dnDrum('dReliefDrum',s*3.6,4.6,R,1.84,.75,st);
-  kput('dConeSh',[s*3.6,5.65,R],null,[2.2,1.9,2.2],sh);dnGiant(s*2.4,.16,R+2.2,s*.2,4,{spear:true});}
+  kput('dConeSh',[s*3.6,5.65,R],null,[2.2,1.9,2.2],sh);}
  vB('vStone',0,4.2,R,6.2,1.05,1.8,0,st);dnReliefBand(0,4.35,R+.92,0,5.2,.75,st);
  /* central Reformation drum (r 7.8) on stepped plinth, God windows & teal light ring, Ancient panel dome on iron ribs */
  {const HR=7.8,HH=5.8,CR=5.6,CH=2.4,Y0=.95;
@@ -321,8 +311,7 @@ function buildNlHalls(G,o){reseed(44621+(o.v|0));const R=21,dr=nlOptDrop(o);
   const toC=Math.atan2(-wx,-wz),dp=dnOnRing(wx,wz,WR,toC);vnDoor(dp[0],.15,dp[1],toC,1.1,2.2,'vStone',st,vC(0x2a2a30),false);
   vBeam([wx-s*WR*.8,3.4,wz],[s*7.2,4.8,-2.2],.24,null,'vPipeR');vBeam([wx-s*WR*.8,2.6,wz],[s*7.2,3.8,-2.2],.15,null,'vPipe');
   for(let t=0;t<2;t++){const tx=s*(10.5+t*3.2),tz=6.8;vPst('vTankW',tx,.15,tz,1.05,2.2,null);vBall('dGodBall',tx,2.55,tz,.18);vBall('dGlassBall',tx,2.55,tz,.18);}}
- for(const s of[-1,1]){dnGodPost(s*3.8,.16,12.5,3.8);dnStele(s*8.5,.16,10.5,Math.PI,2.8,st);}
- dnPriest(-2.2,.16,11.5,.3);dnPriest(2.4,.16,10.2,-.4);dnFolk(0,14,3,2.4,.16);}
+ for(const s of[-1,1]){dnGodPost(s*3.8,.16,12.5,3.8);dnStele(s*8.5,.16,10.5,Math.PI,2.8,st);}}
 dDef({key:'nl_halls',name:'Daughter House of the Halls of Reformation',family:'civic',tags:{type:['civic','religious'],wealth:'priest',lit:true},w:48,d:48,h:21,fw:45,fd:45,build:buildNlHalls});
 
 // ---------------------------------------------------------------- 14. GENE-HOUSES' VATS: grey-stone civic hall over six glowing breeding vats
@@ -346,8 +335,7 @@ function buildNlVats(G,o){reseed(44631+(o.v|0));const W=22,D=16,H=4.4,dr=nlOptDr
   for(let k=0;k<6;k++){const vx=-7.5+k*3.0;if(Math.abs(vx)<1.2)continue;
    vPst('vTankW',vx,.55,vz,1.05,2.3,null);vBeam([vx,2.85,vz],[vx,3.2,vz],.1,iron,'vPipe');
    vBall('dGodBall',vx,2.95,vz,.2);vBall('dGlassBall',vx,2.95,vz,.2);}}
- for(const s of[-1,1])dnGodPost(s*(W/2-.6),.55,D/2-.4,3.6);
- dnPriest(-2.2,.55,5.8,0);dnPriest(2.6,.55,5.4,Math.PI);dnFolk(0,D/2+2.2,2,1.6);}
+ for(const s of[-1,1])dnGodPost(s*(W/2-.6),.55,D/2-.4,3.6);}
 dDef({key:'nl_vats',name:"Gene-houses' vats",family:'civic',tags:{type:['civic'],wealth:'priest',lit:true},w:24,d:18,h:8.2,fw:22.8,fd:16.8,build:buildNlVats});
 
 // ---------------------------------------------------------------- 15. GENE BEDS: stone-walled trial beds under shade cloth, cistern & genepriest
@@ -366,8 +354,7 @@ function buildNlGenebeds(G,o){reseed(44641+(o.v|0));const V=(o&&o.v)|0,W=28,D=20
   kput('vClothB',[bx,2.66,bz],vQ(0,.05,0),[bw+.2,.05,bd+.2],(r+c+V)%3===0?clothB:clothA);}
  /* stone irrigation tank and seed-jar bench at the back, God-posts flanking the gate */
  vPst('vTankW',0,.12,-D/2+2.2,1.15,2.2,null);vBeam([-8.4,.55,-D/2+2.2],[8.4,.55,-D/2+2.2],.09,vC(0x2e2a26),'vPipe');
- for(const s of[-1,1]){dnGodPost(s*3.0,.12,D/2+.9,3.4);dnJar(s*11.5,.12,D/2-2.2,.28);}
- dnPriest(-1.5,.14,.2,.4);dnFolk(3.5,1.2,3,4.5,.14);}
+ for(const s of[-1,1]){dnGodPost(s*3.0,.12,D/2+.9,3.4);dnJar(s*11.5,.12,D/2-2.2,.28);}}
 dDef({key:'nl_genebeds',name:'Gene beds',family:'farm',tags:{type:['farm','civic'],wealth:'priest',lit:true},w:30,d:22,h:4.2,fw:28.5,fd:20.5,nv:2,build:buildNlGenebeds});
 
 // ---------------------------------------------------------------- 16. TITHE BARN & COUNTING HOUSE: 36m aisled earth-and-stone barn + 2-storey counting hall
@@ -400,9 +387,6 @@ function buildNlTithebarn(G,o){reseed(44651+(o.v|0));const W=42,D=22,dr=nlOptDro
   vnStairs(cx,0,-.5+CD/2+1.6,0,3.8,.62,3,'vStone',st);
   for(const dx of[-3.4,3.4]){dnGodWin(cx+dx,.6+1.4,-.5+CD/2,0,.95,1.3,'vStone',tr);dnGodWin(cx+dx,.6+H1+1.1,-.5+(CD-.8)/2,0,.9,1.2,'vStone',tr);}
   dnGodWin(cx,.6+H1+1.1,-.5+(CD-.8)/2,0,1.1,1.3,'vStone',tr);
-  for(const s of[-1,1])dnGodLamp(cx+s*2.4,.6+3.3,-.5+CD/2,0);
-  dnGiant(cx-3.2,.02,CD/2+2.0,.2,2,{shield:true});dnGiant(cx+3.2,.02,CD/2+2.0,-.2,2,{shield:true});
-  dnPriest(cx,.62,CD/2-.8,0);}
- for(const s of[-1,1])dnBannerPole(s*18.5,.02,D/2-.4,0,7.0,dCol(s<0?DPAL.red:DPAL.gold));
- dnFolk(-4,D/2+.8,6,5.5,.02);}
+  for(const s of[-1,1])dnGodLamp(cx+s*2.4,.6+3.3,-.5+CD/2,0);}
+ for(const s of[-1,1])dnBannerPole(s*18.5,.02,D/2-.4,0,7.0,dCol(s<0?DPAL.red:DPAL.gold));}
 dDef({key:'nl_tithebarn',name:'Tithe barn and counting house',family:'civic',tags:{type:['civic','industry'],wealth:'civic',lit:true},w:44,d:24,h:11.8,fw:42.5,fd:22.5,build:buildNlTithebarn});

@@ -16,15 +16,14 @@ function buildDalabBakehouse(G,o){reseed(46601+((o&&o.v)|0));const W=18,D=15;
  for(const dz of[-1.3,1.3]){
   kput('dEarthDome',[4.6,.52,-1.8+dz],null,[1.95,1.9,1.95],earthD);
   dnHearth(3.0,.68,-1.8+dz,-Math.PI/2,.68,.58);
-  vnChimney(4.8,2.2,-1.8+dz,1.2,.14,true);
- }
+  vnChimney(4.8,2.2,-1.8+dz,1.2,.14,true);}
  /* slatted sun-pergola over the front bread-cooling tables & glazed flour ollas (#12) */
  for(const sx of[-1.2,5.6])for(const sz of[2.2,5.4])vPst('vPost',sx,0,sz,.075,2.4,wood);
  for(let i=-3;i<=3;i++)vB('vWood',2.2,2.4,3.8+i*.26,7.4,.05,.09,0,wood);
  vB('vWood',2.2,.82,3.8,4.6,.1,1.1,0,wood);
  for(const lx of[-1.6,-.8,0,.8,1.6])vBall('dEarth',2.2+lx,.98,3.8,.18,vC(0xc8964c),.12);
  for(let j=0;j<3;j++)dnDrum('dGlazeDrum',-7.8,0,2.2+j*1.1,.32,.68,crm);
- dnWoodpile(7.2,0,3.4,Math.PI/2,1.8);dnFolk(0,4.8,2,1.8);}
+ dnWoodpile(7.2,0,3.4,Math.PI/2,1.8);}
 
 // 2. LIZARD-BUTCHER'S SHOP & SLAUGHTER YARD (butchers)
 function buildDalabButcher(G,o){reseed(46611+((o&&o.v)|0));const W=18,D=16;
@@ -45,9 +44,7 @@ function buildDalabButcher(G,o){reseed(46611+((o&&o.v)|0));const W=18,D=16;
  vBeam([1.6,2.3,-2.6],[6.0,2.3,-2.6],.07,wood,'vWood');
  for(let k=0;k<4;k++)vBall('dHideBall',2.3+k*1.0,1.75,-2.6,.22,vC(0x8e4230),.48);
  /* holding pen with one fat lizard (-x, -z) */
- vnFence(-4.4,0,-4.2,6.2,4.6,0,wood,2.2,1.0);
- dnAnimal('lizard',-4.4,0,-4.2,.5,.95,{});
- dnFolk(-2,6.6,2,1.4);}
+ vnFence(-4.4,0,-4.2,6.2,4.6,0,wood,2.2,1.0);}
 
 // 3. BREWHOUSE (brewers): earth mash hall, 4 glazed fermentation tuns & copper mash kettle
 function buildDalabBrewhouse(G,o){reseed(46621+((o&&o.v)|0));const W=22,D=16,H=4.0;
@@ -66,7 +63,7 @@ function buildDalabBrewhouse(G,o){reseed(46621+((o&&o.v)|0));const W=22,D=16,H=4
  for(let s=-3;s<=3;s++)vB('vWood',0,3.45,4.2+s*.42,W-2,.06,.1,0,wood);
  for(let k=0;k<4;k++)dnBiogelTun(-6.6+k*4.4,.38,4.4,.92,1.75,{glaze:teal,glow:false,flueH:.8});
  for(let b=0;b<4;b++)vnBarrel(-8.2+b*1.1,.38,6.8,.42,.95,wood);
- vnSacks(7.5,.38,6.4,5);dnFolk(0,8.2,3,2.0);}
+ vnSacks(7.5,.38,6.4,5);}
 
 // 4. TANNERY PIT SHED (tanners): 6 sunken stone lime/bark pits, stretched lizard/cultured hides & scraping shed
 function buildDalabTannery(G,o){reseed(46631+((o&&o.v)|0));const W=22,D=18;
@@ -79,8 +76,7 @@ function buildDalabTannery(G,o){reseed(46631+((o&&o.v)|0));const W=22,D=18;
  for(let r=0;r<2;r++)for(let c=0;c<3;c++){
   const px=-5.6+c*5.6,pz=1.2+r*3.8;
   vB('vStone',px,0,pz,3.8,.44,2.6,0,st);
-  vB('vPanelB',px,.34,pz,3.2,.08,2.0,0,vC(liq[r*3+c]));
- }
+  vB('vPanelB',px,.34,pz,3.2,.08,2.0,0,vC(liq[r*3+c]));}
  /* open-sided fleshing & bark-mill shed (-z) */
  for(let i=-2;i<=2;i++)for(const sz of[-7.2,-3.2])vPst('vPostB',i*4.2,0,sz,.12,3.0,wood);
  vnGableRoof(0,3.0,-5.2,18,4.8,1.9,0,'vGableT',dCol(DPAL.thatch),1.0,'vGableW',grey,.28);
@@ -89,9 +85,7 @@ function buildDalabTannery(G,o){reseed(46631+((o&&o.v)|0));const W=22,D=18;
   const fx=-6.2+f*6.2,fz=-5.2;
   for(const sx of[-1.1,1.1])vPst('vPost',fx+sx,0,fz,.06,2.2,grey);
   vB('vWood',fx,2.1,fz,2.3,.07,.07,0,grey);
-  kput('dHideBox',[fx,1.15,fz],null,[1.95,1.65,.04],f===1?vC(0x6e8844):hideC);
- }
- dnFolk(0,7.2,2,1.8);}
+  kput('dHideBox',[fx,1.15,fz],null,[1.95,1.65,.04],f===1?vC(0x6e8844):hideC);}}
 
 // 5. RIVER BOATYARD (shipwrights and boatbuilders)
 function buildDalabBoatyard(G,o){reseed(46641+((o&&o.v)|0));const W=18,D=24,H=4.4;
@@ -110,13 +104,11 @@ function buildDalabBoatyard(G,o){reseed(46641+((o&&o.v)|0));const W=18,D=24,H=4.
  for(let k=0;k<9;k++){
   const u=k/8,z=-8.8+u*10.6,bm=1.9*Math.sin(Math.PI*(.14+.72*u));
   vB('vWood',0,.86,z,bm*1.6,.14,.14,0,wood);
-  for(const s of[-1,1])kput('vWood',[s*bm,.86+.55,z],qEuler(0,0,-s*.34),[.12,1.25,.14],wood);
- }
+  for(const s of[-1,1])kput('vWood',[s*bm,.86+.55,z],qEuler(0,0,-s*.34),[.12,1.25,.14],wood);}
  /* steam-bending box, hearth & pitch cauldron */
  vB('dEarth',-6.2,.28,5.6,1.6,.85,1.4,0,earth);dnHearth(-6.2,.38,6.32,0,.58,.48);
  vB('vWood',-6.2,1.18,7.4,.5,.42,4.2,0,wood);
- vPst('vClayPot',6.2,.28,5.8,.34,.68,vC(0x24201c));
- dnFolk(2,7.5,2,1.6);}
+ vPst('vClayPot',6.2,.28,5.8,.34,.68,vC(0x24201c));}
 
 // 6. TRADERS' & CARAVANEERS' GUILD HALL (guild officers and clerks)
 function buildDalabGuildhall(G,o){reseed(46651+((o&&o.v)|0));const W=22,D=14,H1=4.0,H2=3.2,Y0=.85;
@@ -142,10 +134,8 @@ function buildDalabGuildhall(G,o){reseed(46651+((o&&o.v)|0));const W=22,D=14,H1=
  dnFolkSign(0,Y0+2.85,D/2+.08,0,3.6,.38,46651);
  for(const dx of[-7.2,-4.2,4.2,7.2]){
   vnWin(dx,Y0+1.35,D/2,0,1.0,1.25,'glass','vStone',tr,true);
-  vnWin(dx*.92,Y0+H1+1.0,(D-1.2)/2,0,.95,1.15,'glass','vWood',wood,true);
- }
- for(const s of[-1,1])dnBannerPole(s*(W/2+.6),0,D/2+2.6,0,6.2,dCol(s<0?DPAL.turq:DPAL.gold));
- dnFolk(0,D/2+4.4,4,2.2);}
+  vnWin(dx*.92,Y0+H1+1.0,(D-1.2)/2,0,.95,1.15,'glass','vWood',wood,true);}
+ for(const s of[-1,1])dnBannerPole(s*(W/2+.6),0,D/2+2.6,0,6.2,dCol(s<0?DPAL.turq:DPAL.gold));}
 
 // 7. COURT OF RETURN (priests and undertakers — PLAN-REVAMP.md line 191: funerary biocompost grove court)
 function buildDalabFuneraryCourt(G,o){reseed(46661+((o&&o.v)|0));const CW=30,CD=28;
@@ -184,11 +174,9 @@ function buildDalabFuneraryCourt(G,o){reseed(46661+((o&&o.v)|0));const CW=30,CD=
   vB('dEarth',bx,.54,bz,6.0,.18,4.6,0,hm);
   dnLatticeCanopy(bx,.68,bz,0,4.8,2.95);
   for(const [dx,dz] of[[-1.8,-1.2],[1.8,-1.2],[-1.6,1.2],[1.6,1.2],[0,0]]){
-   dnBioPlant(bx+dx,.72,bz+dz,.95);
-  }
+   dnBioPlant(bx+dx,.72,bz+dz,.95);}
  }
- for(const s of[-1,1])dnGodPost(s*3.6,0,CD/2+1.5,3.8);
- dnPriest(-2.2,0,4.5,.4);dnPriest(2.2,0,3.2,-.6);dnFolk(0,9.5,3,1.8);}
+ for(const s of[-1,1])dnGodPost(s*3.6,0,CD/2+1.5,3.8);}
 
 // 8. RIVER FISHING DOCK & DRYING RACKS (fishers)
 function buildDalabFishdock(G,o){reseed(46671+((o&&o.v)|0));const W=16,D=22;
@@ -199,8 +187,7 @@ function buildDalabFishdock(G,o){reseed(46671+((o&&o.v)|0));const W=16,D=22;
  for(let k=0;k<5;k++){
   const z=1.5+k*2.3;
   for(const sx of[-2.6,2.6])vPst('vPostB',sx,-1.6,z,.16,2.05,grey);
-  vB('vWood',0,.24,z,5.8,.18,.24,0,grey);
- }
+  vB('vWood',0,.24,z,5.8,.18,.24,0,grey);}
  vB('vWood',0,.42,6.1,5.4,.14,10.2,0,wood);
  for(const s of[-1,1])vPst('vPostB',s*2.4,.56,10.4,.18,.75,wood);
  /* two A-frame split-fish drying racks (-x) + beehive clay smoker & slatted gutting shade (+x) */
@@ -208,13 +195,11 @@ function buildDalabFishdock(G,o){reseed(46671+((o&&o.v)|0));const W=16,D=22;
   const rz=-6.8+r*3.4,rx=-3.6;
   for(let k=0;k<3;k++){const x=rx-3.0+k*3.0;vBeam([x,.32,rz-.75],[x,2.45,rz],.06,grey,'vPost');vBeam([x,.32,rz+.75],[x,2.45,rz],.06,grey,'vPost');}
   vBeam([rx-3.2,2.45,rz],[rx+3.2,2.45,rz],.055,wood,'vPost');
-  for(let c=0;c<9;c++)vB('vWood',rx-2.8+c*.7,1.35,rz,.16,.52,.04,0,vC(c%2?0xb8aea0:0x927454));
- }
+  for(let c=0;c<9;c++)vB('vWood',rx-2.8+c*.7,1.35,rz,.16,.52,.04,0,vC(c%2?0xb8aea0:0x927454));}
  kput('dEarthDome',[5.0,.32,-6.6],null,[1.9,2.1,1.9],earthD);dnHearth(5.0,.48,-4.75,0,.68,.58);vnChimney(5.0,2.2,-6.6,1.0,.14,true);
  for(const dx of[-1.6,1.6])for(const dz of[-1.0,1.0])vPst('vPost',4.8+dx,.32,-1.6+dz,.065,2.2,wood);
  for(let i=-2;i<=2;i++)vB('vWood',4.8,2.52,-1.6+i*.34,3.6,.05,.08,0,wood);
- vB('vWood',4.8,1.1,-1.6,2.6,.1,.95,0,wood);
- dnFolk(0,4.5,2,1.8,.56);}
+ vB('vWood',4.8,1.1,-1.6,2.6,.1,.95,0,wood);}
 
 // 9. MINE HEAD & ORE WINDLASS (miners)
 function buildDalabMinehead(G,o){reseed(46681+((o&&o.v)|0));const W=22,D=20;
@@ -237,9 +222,7 @@ function buildDalabMinehead(G,o){reseed(46681+((o&&o.v)|0));const W=22,D=20;
  for(let b=0;b<3;b++){
   const bx=-6.0+b*6.0,bz=5.6;
   vB('vStone',bx,0,bz,4.4,1.05,3.2,0,st);
-  for(let r=0;r<5;r++)kput('vRock',[bx+rr(-1.4,1.4),.65+rr(0,.45),bz+rr(-.9,.9)],qEuler(rng(),rng(),0),[.52,.38,.48],b===1?vC(0x6e4a32):oreG);
- }
- dnGiant(6.8,0,1.2,-.4,2,{spear:false});dnFolk(-2,2.8,3,2.0);}
+  for(let r=0;r<5;r++)kput('vRock',[bx+rr(-1.4,1.4),.65+rr(0,.45),bz+rr(-.9,.9)],qEuler(rng(),rng(),0),[.52,.38,.48],b===1?vC(0x6e4a32):oreG);}}
 
 // 10. CYCLOPAEAN STONE QUARRY & MASONS' SHED (quarrymen and masons)
 function buildDalabQuarry(G,o){reseed(46691+((o&&o.v)|0));const W=26,D=22;
@@ -250,8 +233,7 @@ function buildDalabQuarry(G,o){reseed(46691+((o&&o.v)|0));const W=26,D=22;
  for(let step=0;step<3;step++){
   const bw=22-step*3.2,bh=1.75,bz=-6.8+step*2.2,by=step*1.65;
   vB('vStone',0,by,bz,bw,bh,3.2,0,step%2?cyc:st);
-  for(let w=0;w<4;w++)vB('vWood',-6+w*4,by+bh-.12,bz+1.45,.18,.26,.22,0,wood);
- }
+  for(let w=0;w<4;w++)vB('vWood',-6+w*4,by+bh-.12,bz+1.45,.18,.26,.22,0,wood);}
  /* greased roller ramp down to dressing yard + half-carved stepped-fret monoliths */
  for(const dx of[-1.4,1.4])kput('vWood',[dx,.95,-.4],vQ(0,.28,0),[.28,.24,6.8],grey);
  vB('vStone',0,1.35,.2,2.4,1.6,3.2,0,cyc);
@@ -260,8 +242,7 @@ function buildDalabQuarry(G,o){reseed(46691+((o&&o.v)|0));const W=26,D=22;
   for(const sx of[-3.4,3.4])for(const sz of[-2.2,2.2])vPst('vPostB',mx+sx,0,mz+sz,.12,2.8,wood);
   vnShedRoof(mx,2.75,mz,7.4,5.0,.5,0,'vThatchB',dCol(DPAL.thatch),.35,.2);
   vB('vStone',mx-1.4,0,mz,1.1,.85,2.4,0,cyc);dnReliefBand(mx-1.4,.9,mz,Math.PI/2,2.0,.2,cyc);
-  dnStele(mx+1.8,0,mz,.2,2.2,cyc,false);}
- dnGiant(-5.2,0,3.8,.4,4,{spear:false});dnFolk(5.8,5.2,3,1.8);}
+  dnStele(mx+1.8,0,mz,.2,2.2,cyc,false);}}
 
 // 11. EARTH SPRING-HOUSE DAIRY (dairymen)
 function buildDalabDairy(G,o){reseed(46701+((o&&o.v)|0));const W=18,D=16;
@@ -281,8 +262,7 @@ function buildDalabDairy(G,o){reseed(46701+((o&&o.v)|0));const W=18,D=16;
  for(let c=0;c<4;c++)vBall('dEarth',3.0+c*.85,1.08,-1.8,.22,vC(0xe6d496),.45); /* aging cheese wheels */
  for(let j=0;j<3;j++)dnDrum('dGlazeDrum',2.6+j*1.2,0,1.6,.36,.82,j===1?teal:crm);
  /* fenced milking & fodder paddock (+z) */
- vnFence(0,0,5.2,15,4.2,0,wood,2.5,.95);
- dnFolk(1.5,2.2,2,1.6);}
+ vnFence(0,0,5.2,15,4.2,0,wood,2.5,.95);}
 
 // 12. SWINE STY & POND-DUCK COOP YARD (swineherds and duck keepers)
 function buildDalabFowlYard(G,o){reseed(46711+((o&&o.v)|0));const W=20,D=18;
@@ -298,15 +278,13 @@ function buildDalabFowlYard(G,o){reseed(46711+((o&&o.v)|0));const W=20,D=18;
   const cx=4.4+dx,cz=-6.6;
   for(const px of[-.6,.6])for(const pz of[-.6,.6])vPst('vPost',cx+px,0,cz+pz,.06,1.1,wood);
   dnDrum('dStaveDrum',cx,1.05,cz,.82,.95,th);kput('dConeT',[cx,1.95,cz],null,[1.05,.75,1.05],th);
-  kput('vWood',[cx,.68,cz+1.1],vQ(0,.48,0),[.38,.06,1.6],wood);
- }
+  kput('vWood',[cx,.68,cz+1.1],vQ(0,.48,0),[.38,.06,1.6],wood);}
  /* shaded mud-wallow swine sty (-x, +z) with gourd mash troughs */
  vB('dEarth',-4.6,.02,3.8,6.4,.14,4.6,0,earthD);
  for(const sx of[-7.6,-1.6])for(const sz of[1.6,6.0])vPst('vPostB',sx,0,sz,.09,2.1,wood);
  vnShedRoof(-4.6,2.05,3.8,6.6,4.8,.4,0,'vThatchB',th,.3,.18);
  vB('vStone',-4.6,0,5.6,3.2,.36,.65,0,st);
- for(let g=0;g<4;g++)vBall('vGourd',1.8+g*.6,.2,4.8,.18,vC(0xc09248),.2);
- dnFolk(0,5.2,2,1.6);}
+ for(let g=0;g<4;g++)vBall('vGourd',1.8+g*.6,.2,4.8,.18,vC(0xc09248),.2);}
 
 dDef({key:'dalab_bakehouse',name:'Bake house',family:'trade',tags:{type:['market/shop','industry'],wealth:'peasant',lit:false},w:20,d:18,h:7,build:buildDalabBakehouse});
 dDef({key:'dalab_butcher',name:"Butcher's shop and yard",family:'trade',tags:{type:['market/shop','industry'],wealth:'peasant',lit:false},w:20,d:18,h:6.5,build:buildDalabButcher});

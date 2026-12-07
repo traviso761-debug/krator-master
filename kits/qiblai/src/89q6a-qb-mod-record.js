@@ -218,9 +218,9 @@ const QMOD=(function(){
  /* roof step candidates along the back wall (z-): centre, back-left, back-right, each flush with z0 */
  function stepSpecs(H,g){const w=g.w,d=g.d,S=H.style;
   if(S.step==='hut')return[{w:r2(Math.min(w-.4,4.2)),d:r2(Math.min(d*.42,3.0)),h:2.3,prog:['store']}];
-  if(S.step==='room2')return[
-   {w:r2(Math.min(w-.6,Math.max(4.8,w*.58))),d:r2(Math.min(d*.46,4.8)),h:2.7,prog:['bedroom']},
-   {w:r2(Math.min(w-1.0,Math.max(4.2,w*.42))),d:r2(Math.min(d*.34,3.4)),h:2.5,prog:['shrine']}];
+  if(S.step==='room2'&&H.frame.storeys<=3)return[
+   {w:r2(Math.min(w-.6,Math.max(4.8,w*.58))),d:r2(Math.min(d*.48,4.8)),h:2.7,prog:['bedroom']},
+   {w:r2(Math.min(w-1.0,Math.max(4.4,w*.46))),d:r2(Math.min(d*.42,4.2)),h:2.5,prog:['shrine']}];
   return[{w:r2(Math.min(w-.5,Math.max(4.4,w*.56))),d:r2(Math.min(d*.44,4.4)),h:2.5,prog:['shrine']}];}
 
  function placeStep(g,sp,mode){const x0=g.cx-g.w/2,x1=g.cx+g.w/2,z0=g.cz-g.d/2;

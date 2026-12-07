@@ -70,13 +70,13 @@ if(typeof KratorFurniture!=='undefined'&&typeof KratorInteriors!=='undefined'&&t
      G.userData.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};
      /* cutaway levels for X key */
      const ys=[];
-     for(const b of(it.bodies||[])){let yy=b.y||0;const L=Array.isArray(b.levels)?b.levels:[{h:3}];for(const l of L){ys.push([yy,l.h||2.8]);yy+=l.h||2.8;}}
-     for(const rm of(it.rooms||[]))ys.push([rm.y||0,rm.h||2.7]);
+     for(const b of(it.bodies||[])){let yy=b.y==null?0:b.y;const L=Array.isArray(b.levels)?b.levels:[{h:3}];for(const l of L){const lh=l.h==null?2.8:l.h;ys.push([yy,lh]);yy+=lh;}}
+     for(const rm of(it.rooms||[]))ys.push([rm.y==null?0:rm.y,rm.h==null?2.7:rm.h]);
      ys.sort((a,b)=>a[0]-b[0]);
      const lv=[];
      for(const [yy,hh] of ys)if(!lv.length||yy-lv[lv.length-1].y0>1)lv.push({y:y0+yy,y0:yy,h:hh,name:lv.length?'storey '+(lv.length+1):'ground'});
      const D=VERN.defs[key];
-     DAF_UNITS.push({id:'ix.'+DAF_UNITS.length,name:(G.userData&&G.userData.xmod&&G.userData.xmod.id)||(D&&D.name)||key,x,z,ry:ry||0,w:(D&&D.w)||20,d:(D&&D.d)||20,levels:lv});
+     DAF_UNITS.push({id:'ix.'+DAF_UNITS.length,name:(G.userData&&G.userData.xmod&&G.userData.xmod.id)||(D&&D.name)||key,x,z,ry:ry||0,w:(D&&D.w!=null)?D.w:20,d:(D&&D.d!=null)?D.d:20,levels:lv});
     }catch(e){reportErr('interior '+key+': '+((e&&e.message)||e));}
    }
   }

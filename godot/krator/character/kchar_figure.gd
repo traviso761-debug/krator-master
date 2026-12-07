@@ -927,6 +927,21 @@ static func _is_cflit_qbon(rec: Dictionary) -> bool:
 	return false
 
 
+static func _is_true_heir(rec: Dictionary) -> bool:
+	if float(rec.get("skin_metallic", 0.0)) > 0.05:
+		return true
+	var tid := str(rec.get("tier", "")).to_lower()
+	if tid.contains("heir") or tid == "hero_warden_elder_of_sanctum" or tid == "hero_restorer_archon_of_veil":
+		return true
+	var arm: Variant = rec.get("armour", {})
+	if arm is Dictionary:
+		for v in (arm as Dictionary).values():
+			var s := str(v).to_lower()
+			if s.begins_with("stf_") or s.begins_with("s3j01_") or s.contains("_heir_") or s.contains("hero_warden_elder") or s.contains("hero_restorer_archon") or s.contains("silver_cuirass") or s.contains("archon_lorica"):
+				return true
+	return false
+
+
 func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
 	if mat == null:
 		return null
@@ -982,8 +997,18 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 	if role == "skin":
 		var sk = _pattern_colours(rec)["skin"] if not _pattern_of(rec).is_empty() else (rec.get("skin") if rec.get("skin") != null else "#d6ad8f")
 		m2.albedo_color = _lin(sk, float(gain.get("skin", 1.0)))
+		if _is_true_heir(rec):
+			var sm := float(rec.get("skin_metallic", 0.78))
+			m2.metallic = clampf(sm if sm > 0.05 else 0.78, 0.55, 0.92)
+			m2.roughness = 0.28
+			m2.clearcoat_enabled = true
+			m2.clearcoat = 0.30
+			m2.clearcoat_roughness = 0.22
 	elif role == "hair":
 		m2.albedo_color = _lin(rec.get("hair_color") if rec.get("hair_color") != null else "#4a3424", float(gain.get("hair", 1.0)))
+		if _is_true_heir(rec):
+			m2.metallic = 0.55
+			m2.roughness = 0.32
 	elif role == "coat":                 # a therian's head (tools/heads.py): its shades times the coat's colour
 		m2.albedo_color = _lin(rec.get("hair_color") if rec.get("hair_color") != null else "#4a3424", float(gain.get("coat", gain.get("hair", 1.0))))
 	else:
@@ -1047,6 +1072,67 @@ func _holder(side: String) -> Node3D:
 	return _holders[side]
 
 
+func _hip_sheath_holder(side: String) -> Node3D:
+	var key := "HipSheath_" + side
+	if not _holders.has(key):
+		var att := BoneAttachment3D.new()
+		att.name = key
+		skeleton.add_child(att)
+		var hips_idx := skeleton.find_bone("mixamorig:Hips")
+		if hips_idx < 0:
+			hips_idx = skeleton.find_bone("Hips")
+		att.bone_idx = maxi(0, hips_idx)
+		var g := Node3D.new()
+		var sgn := 1.0 if side.begins_with("L") else -1.0
+		# Hang diagonally along the outer hip belt, tip angled back & down (never wielded in hand!)
+		g.position = Vector3(sgn * 0.165, -0.055, 0.015)
+		g.rotation_degrees = Vector3(-54.0, sgn * 14.0, -sgn * 14.0)
+		att.add_child(g)
+		_holders[key] = g
+	return _holders[key]
+
+
+func _slim_thick_weapon_handle(m: Node3D, prop_id: String, p_kind: String) -> void:
+	if p_kind not in ["spear", "staff", "polearm", "sword", "axe", "mace"]:
+		return
+	var is_shaft := p_kind in ["spear", "staff", "polearm"]
+	var is_msh := prop_id.to_lower().begins_with("msh_")
+	if not is_shaft and not is_msh:
+		return
+	var mn := Vector3(1e9, 1e9, 1e9)
+	var mx := Vector3(-1e9, -1e9, -1e9)
+	var found := false
+	for pmi in m.find_children("*", "MeshInstance3D", true, false):
+		var gmi := pmi as MeshInstance3D
+		if gmi == null or gmi.mesh == null:
+			continue
+		var ab := gmi.mesh.get_aabb()
+		mn = Vector3(minf(mn.x, ab.position.x), minf(mn.y, ab.position.y), minf(mn.z, ab.position.z))
+		mx = Vector3(maxf(mx.x, ab.end.x), maxf(mx.y, ab.end.y), maxf(mx.z, ab.end.z))
+		found = true
+	if not found:
+		return
+	var sz := mx - mn
+	# Find the primary length axis and slim the two transverse cross-section axes if chunky
+	var long_ax := 1
+	if sz.x >= sz.y and sz.x >= sz.z:
+		long_ax = 0
+	elif sz.z >= sz.x and sz.z >= sz.y:
+		long_ax = 2
+	var cross_min := minf(sz.x, sz.z) if long_ax == 1 else (minf(sz.y, sz.z) if long_ax == 0 else minf(sz.x, sz.y))
+	var target_cross := 0.032 if is_shaft else 0.038
+	if cross_min <= target_cross * 1.15:
+		return
+	var radial_s := clampf(target_cross / maxf(cross_min, 0.001), 0.56 if is_shaft else 0.72, 0.88)
+	var sc := m.scale
+	if long_ax == 0:
+		m.scale = Vector3(sc.x, sc.y * radial_s, sc.z * radial_s)
+	elif long_ax == 1:
+		m.scale = Vector3(sc.x * radial_s, sc.y, sc.z * radial_s)
+	else:
+		m.scale = Vector3(sc.x * radial_s, sc.y * radial_s, sc.z)
+
+
 func _grip_t(side: String) -> Transform3D:
 	var gr: Array = skel["hands"][side]["grip"]
 	return Transform3D(Basis(Quaternion(gr[3], gr[4], gr[5], gr[6])), Vector3(gr[0], gr[1], gr[2]))
@@ -1065,6 +1151,11 @@ func hold(want: Dictionary) -> void:
 		for ch in holder.get_children():
 			holder.remove_child(ch)
 			ch.queue_free()
+		var hip_key: String = "HipSheath_" + String(side)
+		if _holders.has(hip_key):
+			for hch in (_holders[hip_key] as Node3D).get_children():
+				(_holders[hip_key] as Node3D).remove_child(hch)
+				hch.queue_free()
 		if side == "L":
 			if not _bow.is_empty() and _bow.get("hand_arrow") != null and (_bow["hand_arrow"] as Node3D).get_parent() != null:
 				(_bow["hand_arrow"] as Node3D).get_parent().remove_child(_bow["hand_arrow"])
@@ -1073,6 +1164,9 @@ func hold(want: Dictionary) -> void:
 		_tassel_map.erase(side)
 		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
+			var p_kind := String(props.get(id, {}).get("kind", "")).to_lower()
+			var id_low := String(id).to_lower()
+			var is_sheath := (p_kind == "sheath") or id_low.contains("scabbard") or id_low.contains("sheath")
 			var rel_glb := String(props.get(id, {}).get("glb", "pieces/props/%s.glb" % id))
 			var prop_path := "%s/%s" % [dir, rel_glb]
 			if not _prop_cache.has(prop_path):
@@ -1084,7 +1178,15 @@ func hold(want: Dictionary) -> void:
 					gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					gmi.visibility_range_end = 58.0
 					gmi.visibility_range_end_margin = 6.0
+			if is_sheath:
+				var hip_holder := _hip_sheath_holder(side)
+				hip_holder.add_child(m)
+				if m is Node3D:
+					(m as Node3D).scale *= 0.85
+				continue
 			holder.add_child(m)
+			if m is Node3D:
+				_slim_thick_weapon_handle(m as Node3D, String(id), p_kind)
 			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
 			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
 			if ts_root != null:
@@ -1421,12 +1523,65 @@ func _posture(force := false) -> void:
 	_shift_joint("Head", float(p["uHead"]), true, true)
 
 
+# ---- a rider's seat (krator/party/kmount.gd; Godot only, off unless a game asks): the hips and the legs held as a seated
+# clip has them, whatever clip plays, so a rider strikes, flinches and turns from the waist up in the saddle. The thighs
+# keep their way in the world as the clip turns the hips (they are turned back by the hips' turn from the seat's)
+const SEAT_BONES := ["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]
+var _seat: Dictionary = {}               # {hips_q, hips_p (or null), bones: {bone index: Quaternion}}
+
+
+## hold the legs as `clip` has them at its middle ("" lets them go). -> false if the clip is not the figure's
+func seat_legs(clip: String) -> bool:
+	_seat = {}
+	if clip == "" or skeleton == null or player == null or not player.has_animation(clip) or _hips < 0:
+		return clip == ""
+	var a := player.get_animation(clip)
+	var t := a.length * 0.5
+	var bones := {}
+	var hips_q: Variant = null
+	var hips_p: Variant = null
+	for k in a.get_track_count():
+		var bi := skeleton.find_bone(String(a.track_get_path(k).get_concatenated_subnames()))
+		if bi < 0:
+			continue
+		match a.track_get_type(k):
+			Animation.TYPE_ROTATION_3D:
+				if bi == _hips:
+					hips_q = a.rotation_track_interpolate(k, t)
+				elif skeleton.get_bone_name(bi) in SEAT_BONES:
+					bones[bi] = a.rotation_track_interpolate(k, t)
+			Animation.TYPE_POSITION_3D:
+				if bi == _hips:
+					hips_p = a.position_track_interpolate(k, t)
+	if bones.is_empty():
+		return false
+	_seat = {"hips_q": hips_q if hips_q != null else skeleton.get_bone_pose_rotation(_hips), "hips_p": hips_p, "bones": bones}
+	return true
+
+
+func seated_legs() -> bool:
+	return not _seat.is_empty()
+
+
+func _hold_seat() -> void:
+	if _seat.is_empty():
+		return
+	var back := skeleton.get_bone_pose_rotation(_hips).inverse() * (_seat["hips_q"] as Quaternion)
+	var bones: Dictionary = _seat["bones"]
+	for bi: int in bones:
+		var q := bones[bi] as Quaternion
+		skeleton.set_bone_pose_rotation(bi, (back * q).normalized() if skeleton.get_bone_parent(bi) == _hips else q)
+	if _seat["hips_p"] != null:
+		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
+
+
 func _after_clip(dt: float) -> void:
 	_posture()
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
+	_hold_seat()
 	_toes_flat()
 	_grip()
 	_blade_clear(dt)

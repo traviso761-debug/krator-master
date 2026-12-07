@@ -62,7 +62,7 @@ function buildMarShadesTenement(G,o){reseed(9826+(o.v|0));
  maArch(0,Y0,6.35,0,3.2,2.7,{fill:'O',band:st,bw:.16});
  // populate the inner 8.4 x 7.2 m courtyard with the working tenement yard (summer kitchen, beehive bread oven, laundry lines!)
  maPatioWorking(0,Y0,2.5,8.2,7.0,0,{});
- vnChimney(-6.2,Y0+HT+.6,-4.2,2.2,.22,true);vnFolk(0,5.8,2,1.2);}
+ vnChimney(-6.2,Y0+HT+.6,-4.2,2.2,.22,true);}
 
 // ---------------------------------------------------------------- 3. CANAL LOFT (poor): Bruges stepped gable, boat arch, net racks
 function buildMarCanalLoft(G,o){reseed(9831+(o.v|0));

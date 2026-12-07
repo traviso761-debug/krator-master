@@ -39,7 +39,7 @@ const DALAB_TRADES = [
   { trade: 'miners', keys: ['dalab_minehead'], note: 'cyclopean hillside adit, Giant windlass headframe, and malachite/iron ore bins' },
   { trade: 'quarrymen and masons', keys: ['dalab_quarry', 'dalab_earthyard', 'dalab_capstan_yard'], note: 'stepped andesite quarry, Giant capstan yard, and rammed-earth block yard' },
   { trade: 'granary keepers and millers', keys: ['dalab_granaries', 'dalab_windmill', 'dalab_tithe_barn', 'dalab_seed_bank'] },
-  { trade: 'beetle herders', na: 'no beetles: the herders keep lizards on the ranch (DFAUNA)' },
+  { trade: 'beetle herders', na: 'no beetles: the herders keep lizards on the ranch (runtime fauna)' },
   { trade: 'dairymen', keys: ['dalab_dairy'], note: 'turfed earth spring-house dairy with glazed stoneware churns and cheese presses' },
   { trade: 'swineherds and duck keepers', keys: ['dalab_fowl_yard'], note: 'walled lowland swine sty and stone-rimmed duck pond with stilt reed coops' },
   { trade: 'mushroom growers', na: 'Dalab has no mushroom farms: the lowland grows grain, orchards and lizards' },

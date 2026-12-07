@@ -26,7 +26,7 @@ function buildHlRepArsenal(G,o){reseed(22001+(o.v|0));const W=46,D=34,S=.5,H1=4.
  kput('hBatterRub',[0,S,-D/2+5],null,[W-18,5.5,9],hC(0x6a7a4a));vB('vStone',0,S,-D/2+9.6,8,4.2,1.2,0,stone);hnDoorway(0,S,-D/2+10.2,0,3,3,{c:rust});vB('vIron',0,S+3,-D/2+10.3,3.4,.2,.1,0,rust);
  // the drill court: rocket racks on trestles
  for(let r=0;r<3;r++){hlRngSkip(6);hnFurn('hl_rep_rocket_rack',0,S,-2+r*4,0,{},.25,0);}   // (the trestles and rockets drew 6 colours)
- vnFolk(0,D/2+6,4,3);}
+ {}}
 // ---------------------------------------------------------------- 2. the Mint and Treasury
 // Rusticated stone below (the coin must feel safe), a piano nobile of lattice curtain wall and caihua on bracketed
 // posts, a Dutch-inclined gable with a gilded cupola and the Republic's emblem in the pediment; the strongroom annex

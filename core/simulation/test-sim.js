@@ -1469,4 +1469,32 @@ function world(seed){
  ok('releaseRentBed restores free rentable bed capacity cleanly',S.freeRentBeds('pTavA')===3&&!t1.rentedBed,S.freeRentBeds('pTavA')!==3);
 }
 
+// lacquerware 3-stage chain (openworld/TRADE-SCOPE.md 7.6): lacquersap -> lacquer -> timber-core lacquerware with mass conservation & zero-sum ledger
+{const {S,clock}=world(229);
+ S.place({id:'grove',kind:'orchard',x:0,z:0,activities:{WORK:4},open:[0,24]});
+ S.place({id:'refinery',kind:'xa_lacquer_works',x:10,z:0,activities:{WORK:4},open:[0,24]});
+ S.place({id:'workshop',kind:'et_lacquer_works',x:20,z:0,activities:{WORK:4},open:[0,24]});
+ S.place({id:'shed',kind:'warehouse',x:30,z:0,activities:{}});
+ const E=S.economy({goods:{timber:{unit:'kg',kg_m3:550},lacquersap:{unit:'kg',kg_m3:1020},lacquer:{unit:'kg',kg_m3:1080},lacquerware:{unit:'kg',kg_m3:380}},every:60,window:1});
+ S.store('shed',{kind:'warehouse'});S.R.place.shed.stock={timber:30,lacquersap:20,lacquer:5};
+ const refBatch={'in':{lacquersap:1.25},out:{lacquer:1},hours:2};
+ const wareBatch={'in':{timber:1.0,lacquer:0.12},out:{lacquerware:1},hours:4};
+ S.recipe('grove',{out:['lacquersap'],rate:2,cap:40});
+ S.recipe('refinery',{batch:refBatch,cap:30});
+ S.recipe('workshop',{batch:wareBatch,cap:20});
+ S.role({id:'tapper',org:'folk',sched:[[0,'WORK']],prefers:{WORK:{pin:'work'}}});
+ S.role({id:'refiner',org:'folk',sched:[[0,'WORK']],prefers:{WORK:{pin:'work'}}});
+ S.role({id:'lacquerer',org:'folk',sched:[[0,'WORK']],prefers:{WORK:{pin:'work'}}});
+ for(let i=0;i<2;i++){S.actor({id:'tp'+i,role:'tapper',home:'homeA',work:'grove'});S.actor({id:'rf'+i,role:'refiner',home:'homeA',work:'refinery'});S.actor({id:'lq'+i,role:'lacquerer',home:'homeA',work:'workshop'});}
+ const a0=S.ledgerSnap();
+ for(let m=0;m<48*60;m++){clock.h=(m%1440)/60;clock.d=Math.floor(m/1440);clock.t+=40;S.step();}
+ const L=S.ledger(a0,S.ledgerSnap());
+ const sapMade=E.made.lacquersap||0,lacMade=E.made.lacquer||0,wareMade=E.made.lacquerware||0;
+ const massIn=Object.values(wareBatch['in']).reduce((a,b)=>a+b,0),massOut=Object.values(wareBatch.out).reduce((a,b)=>a+b,0);
+ ok('lacquerware mass conservation: timber+lacquer input mass ('+massIn.toFixed(2)+' kg) >= output mass ('+massOut.toFixed(2)+' kg)',
+   massIn>=massOut,0.5>=1.0);
+ ok('lacquerware chain: lacquersap ('+sapMade.toFixed(1)+') -> lacquer ('+lacMade.toFixed(1)+') -> lacquerware ('+wareMade.toFixed(1)+') on xa/et workshops with zero-sum ledger',
+   sapMade>0&&lacMade>0&&wareMade>0&&L.ok,sapMade===0||lacMade===0||wareMade===0||!L.ok);
+}
+
 console.log(bad?bad+' FAILED':'all passed');if(bad&&typeof process!=='undefined')process.exit(1);

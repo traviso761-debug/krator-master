@@ -17,8 +17,7 @@ function dnFolkSign(x,y,z,ry,w,h,seed){
   if(g===0||g===1||g===3)vB('dEarth',R0[0],y+h*.18,R0[1],.06,h*.64,.04,ry,ink);
   if(g===0||g===1||g===3)vB('dEarth',p[0],y+h*.74,p[1],gw*.78,.06,.04,ry,ink);
   if(g===0||g===2||g===3)vB('dEarth',p[0],y+h*.18,p[1],gw*.78,.06,.04,ry,ink);
-  if(g===1||g===4)vB('dEarth',p[0],y+h*.46,p[1],gw*.72,.06,.04,ry,ink);
- }
+  if(g===1||g===4)vB('dEarth',p[0],y+h*.46,p[1],gw*.72,.06,.04,ry,ink);}
 }
 
 // 1. GREAT CARAVAN STAGING YARD
@@ -41,8 +40,7 @@ function buildDalabCaravanYard(G,o){reseed(46501+((o&&o.v)|0));const CW=38,CD=32
  /* slatted sun-roof pack-lizard picket lines (+x range, 5 stalls with pack lizards & stone water trough) */
  {const sx=CW/2-4.2;
   for(let k=0;k<6;k++){const z=-10+k*4.0;vPst('vPostB',sx-2.6,0,z,.12,2.6,wood);vPst('vPostB',sx+2.2,0,z,.12,2.8,wood);
-   if(k<5){vB('vWood',sx-.2,0,z+2.0,4.6,1.1,.12,0,grey);
-    if(k%2===0)dnAnimal('lizard',sx-.2,0,z,rr(-.25,.25)-Math.PI/2,1.25,{});}}
+   if(k<5){vB('vWood',sx-.2,0,z+2.0,4.6,1.1,.12,0,grey);}}
   for(let i=-12;i<=12;i++)vB('vWood',sx-.2,2.75,i*.92,5.4,.06,.14,0,wood);
   vB('vStone',sx-3.2,0,8.2,1.4,.58,4.6,0,st);vB('vPanelB',sx-3.2,.48,8.2,1.05,.08,4.2,0,vC(0x2f7d74));}
  /* numbered cargo bale stacks on stone skids in the staging court */
@@ -50,10 +48,8 @@ function buildDalabCaravanYard(G,o){reseed(46501+((o&&o.v)|0));const CW=38,CD=32
   const bx=-9.5+b*6.2,bz=3.5;
   vB('vStone',bx,0,bz,3.8,.28,2.8,0,st);
   vnSacks(bx-.8,.28,bz,5);vnCrate(bx+1.0,.28,bz-.4,1.0,.15,wood);vnBarrel(bx+1.1,.28,bz+.7,.42,.95,wood);
-  vPst('vPost',bx-1.6,.28,bz+1.2,.05,1.4,wood);dnFolkSign(bx-1.6,1.45,bz+1.2,0,.95,.32,46501+b*19);
- }
- for(const s of[-1,1])dnBannerPole(s*4.2,0,CD/2+1.4,0,5.8,dCol(s<0?DPAL.turq:DPAL.gold));
- dnFolk(-2,7,5,3.5);}
+  vPst('vPost',bx-1.6,.28,bz+1.2,.05,1.4,wood);dnFolkSign(bx-1.6,1.45,bz+1.2,0,.95,.32,46501+b*19);}
+ for(const s of[-1,1])dnBannerPole(s*4.2,0,CD/2+1.4,0,5.8,dCol(s<0?DPAL.turq:DPAL.gold));}
 
 // 2. IMPERIAL CIRCUIT ROAD STATION & HELIOGRAPH RELAY
 function buildDalabRoadStation(G,o){reseed(46511+((o&&o.v)|0));const W=26,D=22;
@@ -71,8 +67,7 @@ function buildDalabRoadStation(G,o){reseed(46511+((o&&o.v)|0));const W=26,D=22;
   for(const dx of[-3.4,3.4])vnWin(-4.8+dx,1.25,lz+3.4,0,.85,.85,'open','vWood',wood,true);
   /* 2 relay lizard stalls on +x of lodge */
   for(const sx of[2.6,6.8])for(const sz of[lz-2.6,lz+2.6])vPst('vPostB',sx,0,sz,.12,2.6,wood);
-  vnShedRoof(4.7,2.55,lz,5.2,6.2,.5,0,'vThatchB',dCol(DPAL.thatch),.35,.2);
-  dnAnimal('lizard',4.7,0,lz,-.2,1.2,{frill:true});}
+  vnShedRoof(4.7,2.55,lz,5.2,6.2,.5,0,'vThatchB',dCol(DPAL.thatch),.35,.2);}
  /* sunken stone-rimmed emergency granary pit (-x front) */
  dnDrum('dStoneDrum',-7.2,0,4.6,2.4,.65,cyc);kput('dConeTile',[-7.2,.55,4.6],null,[2.75,1.6,2.75],null);
  /* towering 13.5 m timber-and-stone Heliograph Signal-Mirror Mast (+x front) + God's post */
@@ -84,7 +79,7 @@ function buildDalabRoadStation(G,o){reseed(46511+((o&&o.v)|0));const W=26,D=22;
   /* gimballed polished gilt heliograph mirror disc */
   kput('dGiltDisc',[mx,13.3,mz],vQ(.35,-.18,0),[1.05,1.05,.12],null);
   kput('dRing',[mx,13.3,mz],vQ(.35,-.18,0),[1.18,1.18,.8],null);}
- dnGodPost(-2.8,0,D/2+1.2,3.8);dnFolk(-1,5.5,2,1.8);}
+ dnGodPost(-2.8,0,D/2+1.2,3.8);}
 
 // 3. PROMOTED REALM TITHE BARN & COUNTING HOUSE (from nl_tithebarn, upgraded with cyclopean base, Giant haul bays & Eye standard)
 function buildDalabTitheBarn(G,o){reseed(46521+((o&&o.v)|0));const W=42,D=22;
@@ -118,10 +113,8 @@ function buildDalabTitheBarn(G,o){reseed(46521+((o&&o.v)|0));const W=42,D=22;
   vnDoor(cx,.6,-.5+CD2/2,0,1.8,2.9,'vStone',tr,vC(0x2a2a30),false);
   vnStairs(cx,0,-.5+CD2/2+1.6,0,3.8,.62,3,'vStone',st);
   for(const dx of[-3.4,3.4]){dnGodWin(cx+dx,.6+1.4,-.5+CD2/2,0,.95,1.3,'vStone',tr);dnGodWin(cx+dx,.6+H1+1.1,-.5+(CD2-.8)/2,0,.9,1.2,'vStone',tr);}
-  for(const s of[-1,1])dnGodLamp(cx+s*2.4,.6+3.3,-.5+CD2/2,0);
-  dnGiant(cx-3.2,.02,CD2/2+2.0,.2,2,{shield:true});dnPriest(cx,.62,CD2/2-.8,0);}
- for(const s of[-1,1])dnBannerPole(s*18.5,.02,D/2-.4,0,7.0,dCol(s<0?DPAL.turq:DPAL.gold));
- dnFolk(-4,D/2+.8,5,5.0,.02);}
+  for(const s of[-1,1])dnGodLamp(cx+s*2.4,.6+3.3,-.5+CD2/2,0);}
+ for(const s of[-1,1])dnBannerPole(s*18.5,.02,D/2-.4,0,7.0,dCol(s<0?DPAL.turq:DPAL.gold));}
 
 // 4. RAISED CEREMONIAL & CARAVAN CAUSEWAY
 function buildDalabCauseway(G,o){reseed(46531+((o&&o.v)|0));const W=13,D=34,H=2.4;
@@ -133,24 +126,20 @@ function buildDalabCauseway(G,o){reseed(46531+((o&&o.v)|0));const W=13,D=34,H=2.
  dnChecker(0,H+.03,0,2.8,D-7,0);
  for(const sx of[-1,1]){
   dnLivingHedge(sx*(W/2-.95),H,0,Math.PI/2,D-7.2,.95);
-  for(let z=-11;z<=11;z+=4.4)vPst('vPost',sx*(W/2-.95),H,z,.055,.9,lw);
- }
+  for(let z=-11;z<=11;z+=4.4)vPst('vPost',sx*(W/2-.95),H,z,.055,.9,lw);}
  /* twin stone box-culverts piercing the embankment so lowland floodwaters pass beneath */
  for(const cz of[-6.5,6.5]){
   for(const sx of[-1,1]){
    vB('vStone',sx*(W/2-.2),0,cz,.8,1.75,2.8,0,cyc);
    vB('vDarkB',sx*(W/2-.15),.05,cz,.55,1.25,1.6,0);
-   vB('vStone',sx*(W/2-.1),1.3,cz,.9,.42,2.4,0,tr);
-  }
+   vB('vStone',sx*(W/2-.1),1.3,cz,.9,.42,2.4,0,tr);}
  }
  /* stepped approach ramps at both +z and -z ends + boundary steles & God-posts */
  dnFlight(0,0,D/2,0,H,D/2-3.2,5.6,cyc,0);
  dnFlight(0,0,-D/2,0,H,-D/2+3.2,5.6,cyc,0);
  for(const sz of[-1,1])for(const sx of[-1,1]){
-  dnStele(sx*4.2,0,sz*(D/2-.8),sz>0?0:Math.PI,2.8,cyc,true);
- }
- dnGodPost(-3.6,H,0,3.6);dnGodPost(3.6,H,0,3.6);
- dnFolk(0,2,3,4,H);}
+  dnStele(sx*4.2,0,sz*(D/2-.8),sz>0?0:Math.PI,2.8,cyc,true);}
+ dnGodPost(-3.6,H,0,3.6);dnGodPost(3.6,H,0,3.6);}
 
 dDef({key:'dalab_caravan_yard',name:'Great Caravan staging yard',family:'logistics',tags:{type:['market/shop','infrastructure'],wealth:'middle',lit:false},w:42,d:36,h:11,build:buildDalabCaravanYard});
 dDef({key:'dalab_road_station',name:'Road relay station',family:'logistics',tags:{type:['civic','infrastructure'],wealth:'civic',lit:true},w:30,d:26,h:15,build:buildDalabRoadStation});

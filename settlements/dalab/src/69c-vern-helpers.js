@@ -7,6 +7,18 @@
 // showcase row and a city lot.
 //
 // o = {w: 0 poor | 1 middle | 2 rich, v: variant index, lit: override}
+if(typeof FLORA_SOCKETS==='undefined')var FLORA_SOCKETS=[];
+if(typeof kFloraSocket==='undefined')function kFloraSocket(kind,x,y,z,ry,opts){
+ let px=x||0,py=y||0,pz=z||0,wry=ry||0;
+ if(typeof KXF!=='undefined'&&KXF&&KXF.m){
+  const v=new THREE.Vector3(px,py,pz).applyMatrix4(KXF.m);
+  px=v.x;py=v.y;pz=v.z;
+  if(KXF.q){const e=new THREE.Euler().setFromQuaternion(KXF.q,'YXZ');wry+=e.y;}
+ }else if(typeof KOFF!=='undefined'&&KOFF){
+  px+=KOFF[0];py+=KOFF[1];pz+=KOFF[2];
+ }
+ const s=Object.assign({kind:kind||'tree',pos:[+px.toFixed(3),+py.toFixed(3),+pz.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
+ FLORA_SOCKETS.push(s);return s;}
 const VERN={defs:{},order:[],cur:null,
  def(D){if(!D.key||!D.build)throw new Error('VERN.def needs key+build');D.tags=Object.assign({culture:'iziz-vernacular'},D.tags||{});D.cls=D.cls||'building';VERN.defs[D.key]=D;VERN.order.push(D.key);return D;},
  // key, world x/z, yaw, options. Returns the group. Registers nothing itself:
@@ -147,7 +159,7 @@ function vnBarrel(x,y,z,r,h,c){vPst('vBarrel',x,y,z,r,h,c);vBq('vHoop',x,y+h*.25
 function vnWaterButt(x,y,z,r,h){vPst('vTank',x,y,z,r,h,null);vB('vIron',x,y+h,z,r*1.9,.08,r*1.9,0,vC(0x2e2a26));}
 function vnCrate(x,y,z,s,ry,c){vB('vWood',x,y,z,s,s*.8,s*.9,ry,c||vC(vPick(VPAL.woodMid)));}
 function vnSacks(x,y,z,n){for(let i=0;i<n;i++)kput('vSack',[x+rr(-.6,.6),y+.32+((i>2)?.45:0),z+rr(-.5,.5)],qEuler(0,rng()*TAU,0),[.42,.32,.36],vC(vPick([0xb8a080,0xa89070,0xc8b898])));}
-function vnPlanter(x,y,z,w,d,ry,c){vB('vWood',x,y,z,w,.55,d,ry,c);for(let k=0;k<Math.max(1,Math.round(w*d/1.2));k++)kput('vLeaf',[x+rr(-w*.35,w*.35),y+.62,z+rr(-d*.3,d*.3)],null,[rr(.28,.5),rr(.22,.42),rr(.28,.5)],vC(vPick([0x3f7a34,0x4f9a3a,0x2f6a2a,0x6aa04a])));}
+function vnPlanter(x,y,z,w,d,ry,c){vB('vWood',x,y,z,w,.55,d,ry,c);const n=Math.max(1,Math.round(w*d/1.2));for(let k=0;k<n*6;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('planter',x,y+.55,z,ry||0,{w:+w.toFixed(2),d:+d.toFixed(2)});}
 function vnDryingRack(x,y,z,ry,L){for(const s of[-1,1]){const p=loc(x,z,s*L/2,0,ry);vPst('vPost',p[0],y,p[1],.06,2.2,vC(0x8a7a66));}
  const a=loc(x,z,-L/2,0,ry),b=loc(x,z,L/2,0,ry);vBeam([a[0],y+2.1,a[1]],[b[0],y+2.1,b[1]],.03,vC(0xb8a888),'vRope');
  for(let k=0;k<Math.round(L/.9);k++){const p=loc(x,z,-L/2+.5+k*.9,0,ry);kput('vCloth',[p[0],y+1.55,p[1]],vQ(ry,0,0),[.6,1.05,1],vC(vPick(VPAL.awning)));}}
@@ -169,7 +181,5 @@ function vnPalisade(x,y,z,w,d,ry,h,gate){const c=vC(0x7a5a3e);const segs=[[[-w/2
  for(const s of segs){const L=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]);const n=Math.round(L/.42);
   for(let i=0;i<=n;i++){const p=loc(x,z,s[0][0]+(s[1][0]-s[0][0])*i/n,s[0][1]+(s[1][1]-s[0][1])*i/n,ry);vPst('vPostB',p[0],y-.2,p[1],.2,h+rr(-.25,.25),c.clone().multiplyScalar(rr(.85,1.1)));kput('vConeI',[p[0],y+h-.15,p[1]],null,[.2,.5,.2],c);}
   const a=loc(x,z,s[0][0],s[0][1],ry),b=loc(x,z,s[1][0],s[1][1],ry);vBeam([a[0],y+h*.55,a[1]],[b[0],y+h*.55,b[1]],.14,c);}}
-// Static scale mannequins disabled across Dalab (characters spawn at runtime).
-function vnFolk(){}
 // paved yard / threshold slabs
 function vnPaving(x,y,z,w,d,ry,c,n){n=n||Math.round(w*d/4);for(let i=0;i<n;i++){const p=loc(x,z,rr(-w/2,w/2),rr(-d/2,d/2),ry);vB('vFlag',p[0],y-.06,p[1],rr(1.1,2.2),.1,rr(.9,1.8),ry+rr(-.1,.1),c||vC(vPick(VPAL.stoneDark)));}}

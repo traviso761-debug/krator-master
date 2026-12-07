@@ -42,7 +42,6 @@ function xhCourses(x0,L,zf,s,y0,y1,stone,wet){const ch=.6,n=Math.max(1,Math.roun
 function xhBollard(x,y,z){const ir=xC(0x2a2826);vPst('vIron',x,y,z,.17,.5,ir);vBall('vBall',x,y+.55,z,.22,ir,.14);}
 function xhLamp(x,y,z,lit){const ir=xC(0x2a2826);vPst('vIron',x,y,z,.07,3.6,ir);vB('vIron',x,y+3.6,z,.36,.08,.36,0,ir);
  vB('vIron',x,y+3.7,z,.3,.45,.3,0,ir);vBall('vBulb',x,y+3.92,z,.13);kput('xConeP',[x,y+4.25,z],null,[.26,.3,.26],ir);if(lit)vBall('vBulb',x,y+3.92,z,.16);}
-function xhFolk(x,z,n,s){if(typeof vnFolk==='function')vnFolk(x,z,n,s);}
 
 // ---------------------------------------------------------------- the quay: 34 m along x, its face at z = +5 over the water
 function buildXaHarbourQuay(G,o){reseed(34301+(o.v|0));const V=xV(o),L=34,F=5,stone=xC(xPick(XPAL.stone)),cope=stone.clone().multiplyScalar(1.14),tim=xC(0x5a4632),lit=xLit();
@@ -70,7 +69,7 @@ function buildXaHarbourQuay(G,o){reseed(34301+(o.v|0));const V=xV(o),L=34,F=5,st
  else{/* the harbour master's tally shed: a lime-washed room, a flat roof, an awning, the tally table */
   xnWall(-8,0,-2.4,5,3,4,0,xC(xPick(XPAL.wash)),'wash');xnFlatRoof(-8,3,-2.4,5,4,0,xC(xPick(XPAL.wash)),{parapet:.4});vnDoor(-8,0,-.4,0,1.1,2.2,'vWood',tim,tim,false);
   vnAwning(-8,2.6,.6,0,5,2.2,xC(xPick([0xa8382a,0x2f7a4a,0xe8a030])));vB('vWood',-6.2,.8,1.2,1.6,.1,.8,0,tim);vnSacks(2,0,-1.4,4);}
- xhFolk(0,0,4,6);}
+ }
 XA.def({key:'xa_harbour_quay',name:'Harbour quay',family:'Dockyard',tags:{type:['infrastructure','industry'],wealth:'poor',lit:true},w:34,d:14,h:9,fw:34,fd:11,build:buildXaHarbourQuay});
 
 // ---------------------------------------------------------------- the mole: o.len along x, the harbour's quay face at z = -8, the lake at +z
@@ -89,7 +88,7 @@ function buildXaMoleRun(G,o){reseed(34311+(o.v|0));const L=o.len==null?34:o.len,
  for(let r=0;r<3;r++){const z=P+2.1+r*1.1,y=-1.0-r*1.1;for(let x=-L/2+1.2+rr(0,.5);x<L/2-1.2;x+=rr(1.4,2.1))
   kput('xBoulder',[x,y,Math.min(z+rr(-.3,.3),6.85)],qEuler(rng()*3,rng()*3,0),[rr(.7,1.1),rr(.6,.9),rr(.7,1.0)],xC(xPick([0x8a8070,0x7a7266,0x948a78])).multiplyScalar(r>0?.8:1));}
  const nl=Math.max(1,Math.round(L/17));for(let k=0;k<nl;k++)xhLamp(-L/2+(k+.5)*L/nl,0,P-.6,lit);
- xhFolk(0,-2,Math.max(1,Math.round(L/12)),L/3);}
+ }
 XA.def({key:'xa_mole_run',name:'Mole',family:'Dockyard',tags:{type:['infrastructure'],wealth:'civic',lit:true},w:34,d:16,h:4,fw:34,fd:16,build:buildXaMoleRun});
 
 // ---------------------------------------------------------------- the river bridge: a segmental arch, 26 m a piece along z
@@ -125,7 +124,7 @@ function buildXaRiverSpan(G,o){reseed(34321);const V=(o.v|0)%2,W=8,L=26,T=1.6,ys
    const x=s*(W/2-.25);vB('vStone',x,0,(L/2-T)/2,.5,1.05,L/2+T,0,stone);vB('vStone',x,1.05,(L/2-T)/2,.64,.14,L/2+T,0,cope);
    vB('vStone',x,0,-T,.9,1.6,.9,0,stone);kput('xConeP',[x,1.6,-T],null,[.5,.5,.5],cope);}
   vB('vStone',0,-.9,-L/2+(L/2-T)/2,W,.9,L/2-T,0,stone);}
- xhFolk(0,0,2,L/3);}
+ }
 XA.def({key:'xa_river_span',name:'River bridge span',family:'Public',tags:{type:['infrastructure'],wealth:'civic',lit:true},w:13,d:26,h:4,fw:13,fd:26,nv:2,build:buildXaRiverSpan});
 
 // ---------------------------------------------------------------- the slip: its head at z = -15 (y 0), its toe in the lake at +z
@@ -145,7 +144,7 @@ function buildXaSlip(G,o){reseed(34331+(o.v|0));const stone=xC(xPick(XPAL.stone)
  vBeam([0,.9,-13.4],[0,Y(z0-L/2)+.9,z0-L/2],.04,xC(0x8a7a58),'vRope');
  for(let k=0;k<4;k++)vB('vWood',4.2,0+k*.3,-11.5,.9,.28,6,0,tim.clone().multiplyScalar(rr(.9,1.1)));
  vPst('vIron',-3.8,0,-12,.4,.6,xC(0x2a2826));vB('vStone',-3.8,-.05,-12,1.2,.1,1.2,0,xC(0x3a3430));
- xhFolk(0,-10,3,3);}
+ }
 XA.def({key:'xa_slip',name:'Barge slip',family:'Dockyard',tags:{type:['industry'],wealth:'poor',lit:false},w:12,d:32,h:6,fw:11,fd:31,build:buildXaSlip});
 
 // ---------------------------------------------------------------- the waterfront warehouse: its front (+z) to the quay
@@ -175,7 +174,7 @@ function buildXaHarbourWarehouse(G,o){reseed(34361+(o.v|0));const V=xV(o),W=30,D
  if(V===2){for(let k=0;k<7;k++)vPst('vPost',-W/2+1+k*(W-2)/6,.95,D/2+2.5,.16,3.2,timD);vnAwning(0,4.1,D/2,0,W-.6,3,tile);}
  vnSacks(-9,.95,D/2+1.4,6);for(let k=0;k<3;k++)vnBarrel(6+k*1.0,.95,D/2+1.6,.36,.9,xC(0x8a6a48));vnCrate(10.5,.95,D/2+1.4,1.1,.2);vnCrate(10.5,1.95,D/2+1.4,.9,.5);
  if(lit)for(const x of[-9,9])vBall('vBulb',x,3.8,D/2+.25,.12);
- xhFolk(0,D/2+4,3,6);}
+ }
 XA.def({key:'xa_harbour_warehouse',name:'Harbour warehouse',family:'Dockyard',tags:{type:['industry','market/shop'],wealth:'middle',job:'warehousing',lit:true},w:33,d:24,h:15,fw:31,fd:20,build:buildXaHarbourWarehouse});
 
 // ---------------------------------------------------------------- the drydock: 48 m along z, its gate at +z on the lake
@@ -205,7 +204,7 @@ function buildXaDrydock(G,o){reseed(34371+(o.v|0));const L=48,B=14,T=4,WL=-2.4,s
  for(const s of[-1,1])xnMember('vWood',[s*(B/2+1.2),0,-L/2+2],[0,9,-L/2+5.5],.3,.3,[1,0,0],timD);vBeam([0,9,-L/2+5.5],[0,1,-L/2+5.5],.04,xC(0x8a7a58),'vRope');
  for(const s of[-1,1])for(let k=0;k<4;k++)xhBollard(s*(B/2+.6),0,-L/2+8+k*10);
  for(const s of[-1,1])xhLamp(s*(B/2+T-.6),0,0,lit);
- xhFolk(B/2+2,0,3,6);xhFolk(-B/2-2,-8,2,4);}
+ }
 XA.def({key:'xa_drydock',name:'Drydock',family:'Dockyard',tags:{type:['industry','infrastructure'],wealth:'civic',job:'shipwrighting',lit:true},w:23,d:49,h:10,fw:22,fd:48,build:buildXaDrydock});
 
 // ---------------------------------------------------------------- a garden square's wall: along x, its outside +z

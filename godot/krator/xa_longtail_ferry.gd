@@ -192,6 +192,7 @@ static var _mats := {}
 static var _tex := {}
 static var _mean := {}
 static var _built := {}
+static var _extra := {}
 
 
 class Surf:
@@ -983,10 +984,17 @@ static func _mean_of(set_name: String) -> float:
 	return float(_mean[set_name])
 
 
+## another Xanadu craft's own materials (xa_fishing_boat.gd), in MATS's shape, under names MATS does not use
+static func add_mats(d: Dictionary) -> void:
+	for k: String in d.keys():
+		assert(not MATS.has(k), "xa_longtail_ferry.add_mats: " + k + " is one of the ferry's")
+		_extra[k] = d[k]
+
+
 static func material(name: String) -> ShaderMaterial:
 	if _mats.has(name):
 		return _mats[name]
-	var M: Array = MATS[name]
+	var M: Array = MATS[name] if MATS.has(name) else _extra[name]
 	var set_name := str(M[0])
 	var m := ShaderMaterial.new()
 	m.shader = SHADER_2S if bool(M[5]) else SHADER

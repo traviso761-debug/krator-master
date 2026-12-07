@@ -44,8 +44,7 @@ function buildDalabBiogelVat(G,o){reseed(46301+((o&&o.v)|0));const W=26,D=18,H=5
   vB('vStone',W/2+2.2,0,tz,2.2,.58,3.4,0,st);
   vB('dTurf',W/2+2.2,.48,tz,1.8,.14,3.0,0,vC(0x5c7a3e));
  }
- dnEyeStandard(0,.38,gz+3.2,0,.52,1.4);
- dnFolk(-3,gz+4.2,3,2.2);}
+ dnEyeStandard(0,.38,gz+3.2,0,.52,1.4);}
 
 // 2. CYCLOPEAN CRYO-SANCTUM
 function buildDalabCryoSanctum(G,o){reseed(46311+((o&&o.v)|0));const R=11.5,H=6.6,Y0=1.1;
@@ -79,10 +78,8 @@ function buildDalabCryoSanctum(G,o){reseed(46311+((o&&o.v)|0));const R=11.5,H=6.
   dnDrum('dGlazeDrum',s*6.4,Y0+.25,R-.6,.96,.48,dCol(DPAL.glazeTeal));
   kput('dConeCu',[s*6.4,Y0+2.95,R-.6],null,[1.08,.65,1.08],null);
   vBall('dGodBall',s*6.4,Y0+3.65,R-.6,.20);vBall('dGlassBall',s*6.4,Y0+3.65,R-.6,.20);
-  dnGiant(s*4.2,0,R+4.0,s*.2,4,{spear:true});
   dnGodPost(s*5.8,0,R+4.8,4.0);
- }
- dnPriest(0,Y0,R+1.6,0);}
+ }}
 
 // 3. WALLED GENE GARDEN & LIVING ROOT BRIDGE
 function buildDalabGeneGarden(G,o){reseed(46321+((o&&o.v)|0));const W=30,D=24;
@@ -115,8 +112,7 @@ function buildDalabGeneGarden(G,o){reseed(46321+((o&&o.v)|0));const W=30,D=24;
   const dp=dnOnRing(sx,sz,sr,-.6);vnDoor(dp[0],0,dp[1],-.6,1.1,2.1,'vStone',st,vC(0x3a2a1c),false);
   for(const a of[.6,2.1,-2.2]){const wp=dnOnRing(sx,sz,sr,a);vnWin(wp[0],1.3,wp[1],a,.85,.95,'glass','vStone',st,false);}
   dnEyeMedallion(sx,6.4,sz,0,.48);}
- for(const s of[-1,1])dnGodPost(s*3.2,0,D/2+1.2,3.6);
- dnPriest(-1.8,0,4.8,.3);dnFolk(4.2,5.5,3,2.4);}
+ for(const s of[-1,1])dnGodPost(s*3.2,0,D/2+1.2,3.6);}
 
 // 4. SEED & SPECIMEN COLD-VAULT
 function buildDalabSeedBank(G,o){reseed(46331+((o&&o.v)|0));const R=5.6,H=4.8,Y0=.65;
@@ -151,8 +147,7 @@ function buildDalabSeedBank(G,o){reseed(46331+((o&&o.v)|0));const R=5.6,H=4.8,Y0
  for(const s of[-1,1]){
   dnBiogelTun(s*(R+1.5),0,1.8,.78,1.55,{hood:false,glaze:crm});
   dnGodLamp(s*1.9,Y0+2.6,R+1.2,0);
- }
- dnPriest(1.6,0,R+3.4,Math.PI);}
+ }}
 
 // 5. EXPERIMENTAL DETENTION & SHOCK-TROOP COMPOUND (rulings #7, #8, #13)
 function buildDalabSpecimenHouse(G,o){reseed(46341+((o&&o.v)|0));const CW=34,CD=28;
@@ -181,8 +176,7 @@ function buildDalabSpecimenHouse(G,o){reseed(46341+((o&&o.v)|0));const CW=34,CD=
  vBeam([-4.8,2.2,3.2+3.1],[4.8,2.2,3.2+3.1],.09,iron,'vIron');
  /* discreet side postern door in -x wall where skinchangers acquire fresh skins (#13) */
  vnDoor(-CW/2-.6,0,-2.5,-Math.PI/2,.95,2.0,'vStone',cyc,wood,false);
- for(const s of[-1,1]){dnGiant(s*3.4,0,CD/2+1.8,s*.18,4,{spear:true,shield:true});dnGodPost(s*4.8,0,CD/2+1.4,4.2);}
- dnPriest(0,.55,-2.2,0);}
+ for(const s of[-1,1])dnGodPost(s*4.8,0,CD/2+1.4,4.2);}
 
 dDef({key:'dalab_biogel_vat',name:'Crop-vat biogel hall',family:'grown',tags:{type:['industry','civic'],wealth:'middle',lit:false,role:'biogel'},w:30,d:28,h:10,build:buildDalabBiogelVat});
 dDef({key:'dalab_cryo_sanctum',name:'Cryo-sanctum',family:'grown',tags:{type:['religious','civic'],wealth:'priest',lit:true,landmark:true,role:'cryo'},w:30,d:32,h:15,build:buildDalabCryoSanctum});

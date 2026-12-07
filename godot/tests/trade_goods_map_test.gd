@@ -6,6 +6,7 @@ extends SceneTree
 ## goods godot/tools/build_trade_goods_wave.py builds must have their own, on the ground with their sockets; and the oils
 ## stay two goods: petroleum (and the table's `oil`) the naphtha drum, cooking oil the jar crate. Negatives must fail.
 const WAVE_PY := "tools/build_trade_goods_wave.py"
+const BATCH_PY := ["tools/trade_goods_t2.py", "tools/trade_goods_t3.py", "tools/trade_goods_t4.py"]
 const SOCKETS := ["Socket_Emblem_Front", "Socket_Seal_Top", "Socket_Flourish_Tie"]
 var fails := 0
 var passes := 0
@@ -37,7 +38,8 @@ func _initialize() -> void:
 	ok("every canonical good and the two oils is in the map", unmapped.is_empty(), ", ".join(unmapped))
 	var stray: Array = []
 	for g: String in M:
-		if not per.has(g) and not (g in ["cookingoil", "petroleum"]):
+		# the oils and the lacquer chain (lacquersap, lacquer, lacquerware: gemini/lacquerware, xan-tune) are region-sim goods
+		if not per.has(g) and not (g in ["cookingoil", "petroleum", "lacquersap", "lacquer", "lacquerware"]):
 			stray.append(g)
 	ok("the map names no good the table does not", stray.is_empty(), ", ".join(stray))
 	# 2. each draws a trade .glb, own or fallback; none the placeholder
@@ -60,9 +62,11 @@ func _initialize() -> void:
 			falling.append(g)
 	ok("every good draws a trade .glb (none the compound placeholder)", placeholder.is_empty(), "; ".join(placeholder.slice(0, 6)))
 	print("  %d goods have their own prop; %d still drawn by a container: %s" % [own, falling.size(), ", ".join(falling)])
+	ok("every good has its own prop: none falls back to a generic container", falling.is_empty(), ", ".join(falling))
 	# 3. the wave's goods have their own prop, on the ground, centred, socketed
 	var wave := _wave_goods()
-	ok("the wave builder's goods read (%s)" % WAVE_PY, wave.size() >= 14, "%d" % wave.size())
+	ok("the wave builder's goods read (%s and the batch modules)" % WAVE_PY, wave.size() >= 65, "%d" % wave.size())
+	var long := _long_props()
 	for g: String in wave:
 		var want: String = wave[g]
 		var e: Dictionary = M.get(g, {})
@@ -73,7 +77,11 @@ func _initialize() -> void:
 			continue
 		var b := KAncientLauncher.bounds(n)
 		ok("%s: min y = 0 within 1 mm, centred within 2 mm" % g, absf(b.position.y) <= 0.001 and absf(b.get_center().x) <= 0.002 and absf(b.get_center().z) <= 0.002, "%s %s" % [b.position, b.get_center()])
-		ok("%s: within the cart-bed grid (0.32-0.62 x 0.22-0.52 m)" % g, maxf(b.size.x, b.size.z) <= 0.625 and maxf(b.size.x, b.size.z) >= 0.315 and b.size.y >= 0.215 and b.size.y <= 0.525, str(b.size))
+		if long.has(want):
+			var lim: Vector2 = long[want]
+			ok("%s: a long good, within its own limits (%.2f m long, %.2f m tall)" % [g, lim.x, lim.y], maxf(b.size.x, b.size.z) <= lim.x + 0.005 and b.size.y <= lim.y + 0.005, str(b.size))
+		else:
+			ok("%s: within the cart-bed grid (0.32-0.62 x 0.22-0.52 m)" % g, maxf(b.size.x, b.size.z) <= 0.625 and maxf(b.size.x, b.size.z) >= 0.315 and b.size.y >= 0.215 and b.size.y <= 0.525, str(b.size))
 		var miss: Array = []
 		for s: String in SOCKETS:
 			if n.get_node_or_null(s) == null:
@@ -103,16 +111,36 @@ func _oils_apart(cooking: String, petrol: String) -> bool:
 	return cooking != "" and cooking != petrol and not cooking.begins_with("container_") and KratorItemCatalog.has_trade_glb(cooking)
 
 
-## the wave builder's GOODS table: {good: prop}
+## the wave builder's GOODS table and each batch module's: {good: prop}
 func _wave_goods() -> Dictionary:
-	var src := FileAccess.get_file_as_string("res://" + WAVE_PY)
 	var out := {}
-	var at := src.find("GOODS: Dict[str, str] = {")
-	if at < 0:
-		return out
-	var body := src.substr(at, src.find("}", at) - at)
 	var re := RegEx.new()
 	re.compile("\"([a-z0-9-]+)\": \"([a-z0-9_]+)\"")
-	for mt: RegExMatch in re.search_all(body):
-		out[mt.get_string(1)] = mt.get_string(2)
+	for path: String in [WAVE_PY] + BATCH_PY:
+		var body := _table(path, "GOODS")
+		for mt: RegExMatch in re.search_all(body):
+			out[mt.get_string(1)] = mt.get_string(2)
 	return out
+
+
+## the batch modules' LONG tables: {prop: Vector2(longest side, height)}
+func _long_props() -> Dictionary:
+	var out := {}
+	var re := RegEx.new()
+	re.compile("\"([a-z0-9_]+)\": \\(([0-9.]+), ([0-9.]+)\\)")
+	for path: String in BATCH_PY:
+		for mt: RegExMatch in re.search_all(_table(path, "LONG")):
+			out[mt.get_string(1)] = Vector2(float(mt.get_string(2)), float(mt.get_string(3)))
+	return out
+
+
+## the text of a top-level `NAME... = {...}` table in a builder's source ("" if there is none)
+func _table(path: String, name: String) -> String:
+	var src := FileAccess.get_file_as_string("res://" + path)
+	var re := RegEx.new()
+	re.compile("(?m)^" + name + "\\b[^=\\n]*= \\{")
+	var m := re.search(src)
+	if m == null:
+		return ""
+	return src.substr(m.get_start(), src.find("
+}", m.get_start()) - m.get_start())

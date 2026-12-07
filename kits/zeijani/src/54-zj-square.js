@@ -3,17 +3,14 @@
 // house, the market hall, the public fountain. Built to fill Dhelv's square: homes in streets round it, green under the well.
 // The row house's rooms are a planned body (its interiors item); the others are open (drawn, no interior).
 
-/* a tree that grows in the well's light: a leaning trunk, a few limbs, clumps of leaves (felt, tinted greens); s scales it */
-function zqTree(x,z,s,seed){const wd=P('woodD');let q=seed*9301+49297;const R=()=>{q=(q*16807)%2147483647;return q/2147483647;};
- const lean=(R()-.5)*.5,h=(3.6+R()*1.6)*s,tx=x+Math.sin(lean)*.6*s,tz=z+Math.cos(lean)*.3*s;
- beam('log',[x,0,z],[tx,h*.7,tz],.22*s,wd,true,8);
- for(let i=0;i<4;i++){const a=i*TAU/4+R(),L=(1.2+R())*s,ex=tx+Math.cos(a)*L,ez=tz+Math.sin(a)*L,ey=h*(.75+R()*.25);beam('log',[tx,h*.65,tz],[ex,ey,ez],.09*s,wd,true,6);
-  ellip('felt',ex,ey+.35*s,ez,(1.3+R()*.5)*s,(.85+R()*.3)*s,(1.3+R()*.5)*s,P(R()<.5?'leaf':'leafD'),R()*TAU,12);}
- ellip('felt',tx,h+.5*s,tz,1.7*s,1.1*s,1.7*s,P('leaf'),0,14);}
+/* a tree that grows in the well's light: biome-flora socket */
+function zqTree(x,z,s,seed){let q=seed*9301+49297;const R=()=>{q=(q*16807)%2147483647;return q/2147483647;};
+ R();const h=(3.6+R()*1.6)*s;
+ if(typeof svFloraSocket==='function')svFloraSocket('tree',x,0,z,R()*TAU,{h:+h.toFixed(2)});}
 /* a giant alecap (the cultivated purple cap, grown huge in the shade): a stem, a domed cap, paler gills */
 function zqCap(x,z,h,r){cyl('hide',x,0,z,r*.16,h,P('lilac'),10);ellip('felt',x,h,z,r,r*.42,r,P('alecap'),0,18);cyl('felt',x,h-.1,z,r*.9,.06,P('lilac'),18);}
-/* a shrub: three overlapping clumps */
-function zqShrub(x,z,s,col){for(let i=0;i<3;i++){const a=i*2.1;ellip('felt',x+Math.cos(a)*.45*s,.45*s,z+Math.sin(a)*.45*s,.7*s,.55*s,.7*s,P(col||'leafD'),a,10);}}
+/* a shrub: biome-flora socket */
+function zqShrub(x,z,s){if(typeof svFloraSocket==='function')svFloraSocket('shrub',x,0,z,0,{r:+(0.8*s).toFixed(2)});}
 
 /* the park under the light well: a round lawn in a kerb, four paths along the square's lanes and a ring path, a pool in the
    middle under the well with a fountain, beds of flowers and crops, trees round the ring, giant alecaps in the shade at the

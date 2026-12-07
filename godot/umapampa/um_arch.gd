@@ -398,7 +398,7 @@ static func jj_vigil_hall(rec: Dictionary, mats: Dictionary, parent: Node3D, gro
 		B.box("ashlar", Vector3(px, 1.9, d * 0.5 - 0.35), Vector3(0.68, 3.8, 0.68), 0.0, true)
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 3.4)
 
-	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Velhi Viĵil Hōlh.")), "oxblood")
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Iru-Velhi Vijil Hōlh.")), "oxblood")
 	var panels: Array = [[pmat, Vector3(0.0, 3.7, (d - 2.4) * 0.5 + 0.12), 3.8, 0.0]]
 	if into != null:
 		_end(into, parent, rec, y, origin, panels)

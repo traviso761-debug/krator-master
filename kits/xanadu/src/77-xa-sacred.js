@@ -43,7 +43,7 @@ function buildXaTemple(G,o){reseed(30801+(o.v|0));const V=xV(o),W=19,D=14,P=1.2;
  for(const s of[-1,1])xnShrine(s*8.5,0,D/2+5,1.1);
  for(const s of[-1,1]){xnPennants([s*(K.base.w/2-.5),K.top+.4,K.base.d/2-.5],[s*(W/2+7),3,D/2+8],11);vPst('vPost',s*(W/2+7),0,D/2+8,.06,3,xC(0x5a4632));}
  if(xLit())for(const s of[-1,1])vnLampPost(s*4.5,0,D/2+6.5,3.4);
- vnFolk(0,D/2+8,4,3);}
+ }
 // ---------------------------------------------------------------- the monastery on its terrace
 function buildXaMonastery(G,o){reseed(30811+(o.v|0));const V=xV(o),T=4.5,TW=44,TD=26,TZ=-8;
  const rub=xC(xPick(XPAL.rubble)),stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),red=xC(xPick(XPAL.redwall)),trim=xC(xPick(XPAL.trim)),tim=xC(xPick(XPAL.dark)),lit=xLit()?'lit':'glass';
@@ -69,7 +69,7 @@ function buildXaMonastery(G,o){reseed(30811+(o.v|0));const V=xV(o),T=4.5,TW=44,T
   xnPennants([s*20,T+3,TZ+TD/2-.5],[s*17,7,10-3.5],9);}
  xnXDDrums(-11,0,TZ+TD/2+.02,0,14,7);xnXDDrums(11,0,TZ+TD/2+.02,0,14,7);
  if(xLit()){for(const s of[-1,1])vnLampPost(s*4.2,T,TZ+TD/2-1.5,3.2);}
- vnFolk(0,17,3,2.5);xnFolk(0,T,TZ+8,3,3);}
+ xnSkipRng((3)*4);}
 // ---------------------------------------------------------------- the Grand Temple of the capital
 // A podium (the lower town's height) carries a forecourt; the great stair climbs its front; the tiered white
 // sanctum with the red palace and the gold dome stands at the back of the podium.
@@ -98,7 +98,7 @@ function buildXaGrandTemple(G,o){reseed(30821+(o.v|0));const V=xV(o),W=44,D=26,S
  for(const s of[-1,1]){xnFlagpole(s*7,PH,CZ+3,7,xC(XPAL.saffron));xnShrine(s*16,PH,CZ,1.2);}
  for(const s of[-1,1]){xnPennants([s*(K.base.w/2-.5),K.top+.4,SZ+K.base.d/2],[s*13,PH+4.5,CZ+3.5],14);vPst('vPost',s*13,PH,CZ+3.5,.07,4.5,xC(0x5a4632));}
  if(xLit())for(const s of[-1,1]){vnLampPost(s*4,PH,CZ+3.6,3.6);vnLampPost(s*5.4,0,pf+13.5,3.6);}
- xnFolk(0,PH,CZ+2,5,4);vnFolk(0,pf+14.5,4,3);}
+ xnSkipRng((5)*4);}
 
 const XTAG_SAC=(more)=>({type:['religious'].concat(more||[]),wealth:'civic',lit:true});
 XA.def({key:'xa_temple',name:'Temple',family:'Sacred',tags:XTAG_SAC(),w:34,d:32,h:19,build:buildXaTemple});

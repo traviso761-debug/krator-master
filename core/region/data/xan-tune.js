@@ -26,7 +26,8 @@ T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{un
  timber:{unit:'kg'},charcoal:{unit:'kg'},copper:{unit:'kg'},goldore:{unit:'kg'},gold:{unit:'kg'},goldwork:{unit:'piece'},wheels:{unit:'wheel'},
  coin:{unit:'qud'},opal:{unit:'kg'},moonglass:{unit:'kg'},scrap:{unit:'kg'},iron:{unit:'kg'},tools:{unit:'kg'},arms:{unit:'piece'},pearls:{unit:'kg'},wine:{unit:'kg'},cookingoil:{unit:'kg'},petroleum:{unit:'kg'},
  sulfur:{unit:'kg'},pottery:{unit:'kg'},mats:{unit:'kg'},wax:{unit:'kg'},rarities:{unit:'piece'},hearthseed:{unit:'kg'},power:{unit:'kWh'},powder:{unit:'kg'},
- latex:{unit:'kg',crop:'sky-poppy'}};   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
+ latex:{unit:'kg',crop:'sky-poppy'},   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
+ lacquersap:{unit:'kg',crop:'vale-lacquer',kg_m3:1020},lacquer:{unit:'kg',kg_m3:1080},lacquerware:{unit:'kg',kg_m3:380}};   /* true lacquer chain (openworld/TRADE-SCOPE.md 7.6): raw vale-lacquer sap -> strained lacquer -> timber-core damp-cured bowls, boxes & trays */
 
 /* the lake's and the capital's households also buy the market's wares (X1: what the market boats carry between the towns): the pots of Pāṭari, the mats of Lōṭas, the honey of Hāibh */
 T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,tools:.4*D,pottery:2*D,mats:1*D,honey:.3*D},
@@ -47,9 +48,9 @@ T.netKgHH=y=>T.farm.inCropHa*y*1000*(1-T.farm.seed);
 /* THE PROVINCES (section 2). rural: the province's countryside people (the bulk district holds what the named places do
    not); y: grain t/ha; extra: what the land makes besides grain, kg a year, sent to the seat as a share */
 T.provinces=[
- {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000}},
- {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000}},
- {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000}},
+ {id:'p1',name:'Lēk-Shor (the Lake Shore)',seat:'s57bkv9741',rural:70000,y:1.6,px:[841,1526],extra:{fruit:900000,silk:9000,lacquersap:420}},
+ {id:'p2',name:'Bhēl (the Vale)',seat:'s4zvgepuru',rural:75000,y:2.2,px:[870,1530],extra:{cacao:180000,saffron:2200,tea:60000,opium:150000,silk:30000,fruit:600000,lacquersap:450}},
+ {id:'p3',name:'Qātarāq (the Cataracts)',seat:'skm4jjo2vl',rural:80000,y:1.9,px:[930,1585],extra:{cacao:260000,timber:4000000,charcoal:600000,honey:30000,dairy:400000,fruit:800000,cookingoil:1800}},   /* cookingoil: the whorl olive's presses (kits/crops), for the Dome (the Sim master, 2026-12-05) */
  {id:'p4',name:'Gōld-Mārch (the Gold March)',seat:'sxan7r1sln',rural:10000,y:1.1,px:[912,1652],extra:{copper:240000}},
  {id:'p5',name:'Siqārp (the Scarp)',seat:'sl758m2396',rural:25000,y:1.3,px:[992,1606],extra:{tea:200000,cacao:90000,latex:150000,saffron:600}},   /* K1: the poppy's latex (150 t, 120 t of opium dried), to the White Monastery's latex house at Kirstabal (the owner, 2026-11-16) */
  {id:'p6',name:'Ōpal-Bhālī (Opal Valley)',seat:'slaitwal0001',rural:7500,y:.9,px:[1036,1668],extra:{}},
@@ -91,16 +92,16 @@ T.lake=[
  ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
  ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
-/* the isles: Grēṭ-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
+/* the isles: Grēt-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
    oblong island in the middle of the lake"), the small isles moved with the lake */
 /* the long isle's 900 (the owner, 2026-11-16; settlements/azure-dream/PLAN.md, 5e5d46b88): the monastery with its Station Watch
    (304, at the isle's middle), and its three villages as records of their own (the owner, 2026-11-16: "give economy Sim
    records"), where the Azure Dream session laid them on core/hamlet: the best of the 15 spots on the isle that are dry and
    gentle 120 m round with the water within 450 m at 1:1 (most of its coast is steep). West End (250) on the west coast,
    North Shore (200) on the north-east coast, East End (150) on the south shore 5.4 km east of the cove */
-T.islands=[['great-isle','Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
+T.islands=[['great-isle','Grēt-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai\'s blue monastery)',845.075,1502.493,304],   /* at the cove's head on the vale ring's isle (the Sim master, 2026-12-03: the model's pin; was 846.075,1508.493, the 11-16 isle, now in the lake: openworld/xanadu-sphere/handoffs/notes/abora-d8-2026-12-03.md); the Station Watch on the summit (845.05,1504.35) */
  ['great-isle-west','West-Ēn (West End: the long isle\'s fishing village, on the west coast below the tip)',834.5,1503.5,250],
- ['great-isle-north','Nōṛ-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
+ ['great-isle-north','Nōr-Shōr (the long isle\'s north shore village, on the north-east coast facing Phēr)',849.7,1501.3,200],
  ['great-isle-east','Īst-Ēn (East End: the long isle\'s fishing and herding village, on the south shore east of the cove)',851.5,1508.8,150],
  ['bay-isle','Bē-Āil (the Sultan\'s fishponds)',844.1,1511.5,300],
  ['west-isle','West-Āil (the fishermen\'s isle)',831,1495,400],['east-isle','Lāit-Hāus (the light and the customs)',864,1501,200]]   /* west and east isles: the vale ring's warp moved them north 4 and 2 cells (2026-11-23 re-run) */
@@ -117,7 +118,7 @@ T.pherRing=[['farm-1',839.37,1489.31],['farm-2',839.85,1486.49],['farm-3',844.29
    here for the page that draws Phēr at 1:1 (its step P6). The valley runs its towns at the abstract level with no water
    layer, so it does not run them: they move people, and the lake's goods already move by its rounds and the cross-lake run.
    The fair: two days a week the north shore's launches loop from their towns to Phēr's landing and back. The pilgrims' launch:
-   Phēr's landing to Grēṭ-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
+   Phēr's landing to Grēt-Āil's cove and back, 26 km, for the Azure Dream's pilgrims (they wait in its house at Phēr) */
 T.loops=[{id:'loop.pher.fair-west',layer:'water',vehicle:'launch',stops:['xan.pher','lk.cocoa','lk.net','lk.mulberry','lk.hive','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.fair-east',layer:'water',vehicle:'launch',stops:['xan.pher','lk.mouth','lk.old-thalaba','lk.dyer','xan.pher'],days:'fair',faction:'xanadu'},
  {id:'loop.pher.pilgrims',layer:'water',vehicle:'launch',stops:['xan.pher','lk.great-isle','xan.pher'],km:26,faction:'xanadu',org:'qb.azure'}];
@@ -232,13 +233,13 @@ T.startDays=T.clockDay(T.calendar.windows.harvest[1])+30;
    exports, Shelf holds the goods Dalab sends. (A round buys at each stop only what the next one wants, and a town that
    eats a good keeps it, so the exports load at the capital, where the roads gather them, as the old gateway did) */
 T.gateways=[
- {id:'gate.iziz',name:'Iziz (by the Catch, the Twins and Strongbow)',entry:'sfgtxw10kr',side:'south',days:64,carriers:8,cap:40000,out:['goldwork','cacao','opium','tea','silk','wheels'],in:['salt','iron','arms','pearls','cookingoil','powder']},
+ {id:'gate.iziz',name:'Iziz (by the Catch, the Twins and Strongbow)',entry:'sfgtxw10kr',side:'south',days:64,carriers:8,cap:40000,out:['goldwork','cacao','opium','tea','silk','wheels','lacquerware'],in:['salt','iron','arms','pearls','cookingoil','powder']},
  {id:'gate.dasri',name:'The Dasri (by the Catch oases and Stair)',entry:'sfgtxw10kr',side:'south',days:22,carriers:6,cap:30000,out:['cacao','tea','silk','opium'],in:['salt']},
- {id:'gate.yuni',name:'Yuni (from the north-east by the Geomancers\' road, to Qiblai)',entry:'skm4jjo2vl',side:'south',days:48,carriers:10,cap:20000,out:['goldwork','saffron','brocade','opal','moonglass','silk'],in:['salt','iron','arms','wine','cookingoil','powder']},
+ {id:'gate.yuni',name:'Yuni (from the north-east by the Geomancers\' road, to Qiblai)',entry:'skm4jjo2vl',side:'south',days:48,carriers:10,cap:20000,out:['goldwork','saffron','brocade','opal','moonglass','silk','lacquerware'],in:['salt','iron','arms','wine','cookingoil','powder']},
  {id:'gate.dalab',name:'Dalab (the Annual Great Caravan: south Dalab in summer, Xanadu in winter)',entry:'s57bkv9741',side:'north',round:true,days:52,carriers:1,cap:900000,
   dalab:[['gate.dalab.blakhed','Blakhed (south Dalab: the rim\'s market town)'],['gate.dalab.nulab','Nulab (south Dalab)'],['gate.dalab.shelf','Shelf (south Dalab)']],
   winter:['s57bkv9741','s4zvgepuru','skm4jjo2vl'],
-  out:['cacao','cacaocake','saffron','opium','tea','brocade','silk','sulfur','wax','rarities','hearthseed'],in:['salt','iron','wine','pearls']},
+  out:['cacao','cacaocake','saffron','opium','tea','brocade','silk','lacquerware','sulfur','wax','rarities','hearthseed'],in:['salt','iron','wine','pearls']},
  {id:'gate.geomancers',name:'The Geomancers (their oil caravans from Locus, stopping at Qiblai)',entry:'skm4jjo2vl',side:'oil',days:40,carriers:4,cap:30000,out:['petroleum','wheels','cacao'],in:['iron','tools']}];
 /* X2: the Geomancers' concession on Qiblai's oil field (about 6 km from the city; the region's oil marker within its reach) */
 T.oil={px:[925,1598],people:300,kgYr:400000,licence:.2,council:.1};
@@ -347,7 +348,7 @@ T.horns={tally:.04,margin:.03,houses:[
  ['horns.pher','The Two Horns\' factor house, Phēr','xan.pher',843,1488,20],['horns.thalaba','The Two Horns\' factor house, Thalaba','xan.thalaba',839,1463,20]]};
 T.toll=.05;   /* the Sultan's toll at the Strongbow lift, on what the Catch caravans land there */
 T.gatePool={salt:1e7,iron:1e6,arms:1e5,pearls:1e4,wine:1e6,cookingoil:1e6,tools:1e5,powder:1e5};
-T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
+T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,lacquerware:14,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
 /* THE DUES: a fixed yearly bill each province's seat sends the Treasury after the harvest (the Chancellor's assessment,
    bound by tradition, never answering a bad year); Qiblai's grant of fealty and the Sultan's grants of esteem */
 T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800},s4zvgepuru:{grain:90000,saffron:60,tea:1500,silk:600},
@@ -362,7 +363,9 @@ T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's ca
  wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2},out:{brocade:1},hours:110},
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
  dynamo:{in:{petroleum:1},out:{power:3}},
- latex:{in:{latex:1.25},out:{opium:1},hours:2}};   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
+ latex:{in:{latex:1.25},out:{opium:1},hours:2},   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */
+ lacquerRefine:{in:{lacquersap:1.25},out:{lacquer:1},hours:6},   /* raw vale-lacquer sap strained and stirred to refined lacquer (0.25 kg water/dross lost) */
+ lacquerWork:{in:{timber:1.0,lacquer:.12},out:{lacquerware:1},hours:32}};   /* turned/joined timber core + multi-coat damp-cured lacquer (1.12 kg in -> 1.0 kg out; 0.12 kg turning shavings/offcuts) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
 T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' ore (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
 T.lodeYears=40;    /* X1: the March's copper band's ore in the ground, in years of its make */
@@ -392,21 +395,23 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   {id:'er.goldsmiths',kind:'goldsmiths',name:'the Goldsmiths\' quarter',crew:300,batch:T.chain.goldsmith},
   {id:'er.weavers',kind:'weavers',name:'the weavers and dyers of the industry quarters',crew:200,batch:T.chain.weave},
   {id:'er.smithy',kind:'smithy',name:'the smiths (tools from the iron)',crew:120,batch:T.chain.smith},
+  {id:'er.lacquer_refine',kind:'xa_lacquer_works',name:'the lacquer sap-refiners (tapping pots to strained lacquer)',crew:10,batch:T.chain.lacquerRefine},
+  {id:'er.lacquer_works',kind:'xa_lacquer_works',name:'the Lacquerers\' quarter (damp-cured bowls, boxes and trays)',crew:50,batch:T.chain.lacquerWork},
   {id:'er.dockyard',kind:'dockyard',name:'the dockyard and the waterfront',crew:150,out:[],rate:0},
   {id:'er.caves',kind:'ice-caves',name:'the Caves of Ice',crew:20,out:[],rate:0}]);
- E.start.gold=40;E.start.iron=3000;
+ E.start.gold=40;E.start.iron=3000;E.start.timber=600;E.start.lacquersap=20;E.start.lacquer=15;E.start.lacquerware=950;
  town('xan.citadel','The Citadel (the Sultan\'s Treasury, the court and the gate company)',840,1518,1200,'court',[
   {id:'cit.mint',kind:'mint',name:'the court mint (the court\'s own qud, beside the Treasury; the Sultan\'s Mint is at Gihon: the owner, 2026-11-22, "Keeps a court mint")',crew:20,batch:T.chain.mint}],{parent:'s57bkv9741',feeder:'s57bkv9741'});
  town('xan.dome','The Pleasure Dome (the harem and the Dome of the Bay)',840.9,1516.8,260,'dome',[],{parent:'s57bkv9741',feeder:'s57bkv9741'});
  town('skm4jjo2vl','Qiblai',922,1595,15000-T.orderHouse.house[5],'city',[
   {id:'qb.wheels',kind:'wheel-works',name:'the kora\'s prayer-wheel works',crew:200,batch:T.chain.wheel},
   {id:'qb.goldsmiths',kind:'goldsmiths',name:'the Goldsmiths\' hall of Qiblai',crew:120,batch:T.chain.goldsmith},
-  {id:'qb.smithy',kind:'smithy',name:'the smiths',crew:80,batch:T.chain.smith}]);
+  {id:'qb.smithy',kind:'smithy',name:'the smiths',crew:80,batch:T.chain.smith}]).start.lacquerware=350;
  town('s4zvgepuru','Theodiga',908,1535,6000,'town',[
   {id:'th.salvage',kind:'salvage-floor',name:'the Salvagers\' guild: the breakers\' floor (only what the Dome has let fall)',crew:400,out:['scrap'],rate:rate(T.mine.scrap,400),site:{kind:'dome-fall',amount:Math.round(T.mine.scrap/12),regen:Math.round(T.mine.scrap/365)}},   /* X1: only what the Dome lets fall: a month's fall on the floor at most, a day's more each night */
   {id:'th.smelter',kind:'smelter',name:'the Salvagers\' smelter (scrap and charcoal to iron)',crew:60,batch:T.chain.smelt}]);
  town('sfgtxw10kr','Strongbow (the Royal Opal Gate)',1001,1596,4000,'town',[
-  {id:'sb.terraces',kind:'tea-terraces',name:'the lift town\'s tea and silk terraces',crew:300,out:['tea','silk'],rate:rate(30000,300)}],{parent:'sl758m2396',feeder:'sl758m2396'});
+  {id:'sb.terraces',kind:'tea-terraces',name:'the lift town\'s tea and silk terraces',crew:300,out:['tea','silk'],rate:rate(30000,300)}],{parent:'sl758m2396',feeder:'sl758m2396'}).start.lacquerware=350;
  /* Kirstabal (settlements/kirstabal/PLAN.md, K1): the barge port at the lake's head, the Scarp's seat; its dugouts feed it and
     Strongbow, its boatyard and serai are stores the sim counts; the seat's chest pays the White Monastery's fee */
  town('sl758m2396','Kirstabal',989,1600,3000,'town',[
@@ -566,15 +571,15 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  ringOf(T.alph,null,'on the Alph',1.3);
  /* ---- THE INTERNAL ROADS (net51's xanadu class and Gemini's barge links; minutes at 25 km a day by road, 60 by barge) */
  const road=(id,a,b,km,mode,goods,o3)=>R.push(Object.assign({id,from:a,to:b,minutes:Math.round(km/(mode==='barge'?60:25)*1440),cap:mode==='barge'?60000:30000,carriers:o3&&o3.carriers!=null?o3.carriers:3,stagger:Math.round(km/25*1440/3),want:o3&&o3.want!=null?o3.want:30,goods},o3&&o3.expect?{expect:o3.expect}:{}));
- road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4}}});   /* opal: in from Gihon by the Landing; G1: the gold too (the capital's goldsmiths and its court mint), no longer by Strongwall's road */
- road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330}}});   /* rarities: the bore's, for the Great Caravan */
+ road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
+ road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330},s57bkv9741:{lacquersap:1.2}}});   /* rarities: the bore's, for the Great Caravan; lacquersap from p2 (Vale) */
  road('road.qb-th','skm4jjo2vl','s4zvgepuru',155,'barge',{skm4jjo2vl:['charcoal','grain','salt'],s4zvgepuru:['iron','tools']},{carriers:3,expect:{s4zvgepuru:{charcoal:330},skm4jjo2vl:{iron:40}}});
  road('road.qb-sw','skm4jjo2vl','sxan7r1sln',83,'road',{skm4jjo2vl:['grain','salt','tea','tools','dairy','arms','powder'],sxan7r1sln:['copper']},{carriers:3,expect:{skm4jjo2vl:{copper:20}}});   /* G1: the gold goes to Gihon now (road.sw-gh) */
  /* K1: the barges down the lake to the Landing (T.portage.lake km), then the portage road past the cataracts to Qiblai
     (T.portage.km); the road to Strongbow's foot over the bridge (15 km), then the lift to the lip (T.lift minutes) */
- road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3});
+ road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools','lacquerware'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3,expect:{sl758m2396:{lacquerware:4.7}}});
  R[R.length-1].minutes+=Math.round(T.portage.km/25*1440);   /* through the Landing (ll.landing): one road, timed by both legs */
- road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish'],sfgtxw10kr:['tea','silk']},{carriers:2});
+ road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish','lacquerware'],sfgtxw10kr:['tea','silk']},{carriers:2,expect:{sfgtxw10kr:{lacquerware:4.7}}});
  R[R.length-1].minutes+=T.lift;
  road('road.sw-gold','sxan7r1sln','smgxtultfq',50,'road',{sxan7r1sln:['grain','salt','tea','tools']},{carriers:2});
  road('road.sw-tempest','sxan7r1sln',T.tempest.id,T.tempest.km,'road',{sxan7r1sln:['grain','salt','tea','tools','arms']},{carriers:2});
@@ -616,7 +621,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   const id='prov.'+Pv.id,p=at(Pv.px[0],Pv.px[1]),crew=Math.min(2000,Math.round(people*.45));
   const works=[{id:id+'.fields',kind:'farmstead',name:'the province\'s fields (its villages, in bulk)',crew,out:['grain'],rate:rate(made,crew,win('harvest'),T.scaleBulk),season:'harvest'}],sh={};
   Object.keys(Pv.extra).forEach(g=>{const c=Math.min(600,Math.round(crew*.3)),w=g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':g==='opium'||g==='latex'?'lancing':null;
-   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
+   works.push(Object.assign({id:id+'.'+g,kind:g+'-works',name:g==='cookingoil'?'the province\'s whorl-olive presses':'the province\'s '+g,crew:c,out:[g],rate:rate(Pv.extra[g],c,w?win(w):null,T.scaleBulk),season:w||undefined},g==='copper'?{site:{kind:'lode',grade:'rich',amount:Pv.extra[g]*T.lodeYears}}:{}));sh[g]=g==='timber'?.3:g==='dairy'?.5:.85;});
   add({id,name:Pv.name+': its countryside',faction:'xanadu',parent:Pv.seat,scale:T.scaleBulk,people,x:p.x,z:p.z,eats:eats('rural'),keepDays:30,start:{grain:Math.round(own*T.startDays/yr),salt:people*2,tea:people*.2,tools:people*.15},works});
   const surplus=made-own;Pv._made=made;Pv._own=own;Pv._people=people;Pv._id=id;Pv._sh=sh;Pv._surplus=surplus;});
  /* the grain tithe: each seat's need (its own table, the lake towns and camps it feeds, the dues it owes) covered with a
@@ -650,12 +655,12 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  T.gateways.forEach(G=>{const exp={};G.out.forEach(g=>{if(T.gateWant[g])exp[g]=T.gateWant[g]/carriedBy[g];});G._exp=exp;
   if(G.round){   /* the Great Caravan: Shelf first (the clock opens in the fall), the winter towns, back to the capital in the
                     spring to load the exports its market has gathered, then Blakhed and Nulab */
-   G.dalab.forEach(([id,name],i)=>offMap(id,name,i===G.dalab.length-1?pool(G):{}));
+   G.dalab.forEach(([id,name],i)=>{const s=offMap(id,name,i===G.dalab.length-1?pool(G):{});if(i===0&&exp.lacquerware)s.feeds={lacquerware:exp.lacquerware};});
    const [bl,nu,sh]=G.dalab.map(d=>d[0]),stops=[sh].concat(G.winter,[G.winter[0],bl,nu]),goods={},expect={};
    G.winter.forEach(w=>{goods[w]=[];});goods[G.winter[0]]=G.out.slice();goods[bl]=[];goods[nu]=[];goods[sh]=G.in.slice();
    expect[G.winter[0]]={iron:30,wine:3,pearls:.06};expect[bl]=Object.assign({},exp);
    R.push({id:'caravan.great',stops,minutes:G.days*1440,carriers:G.carriers,cap:G.cap,keep:20,want:365,goods,expect});G._stops=stops;return;}
-  offMap(G.id,G.name,pool(G));
+  {const s=offMap(G.id,G.name,pool(G));if(exp.lacquerware)s.feeds={lacquerware:exp.lacquerware};}
   R.push({id:'trade.'+G.id,from:G.id,to:G.entry,minutes:G.days*1440,carriers:G.carriers,stagger:Math.round(G.days*1440/G.carriers),cap:G.cap,keep:20,want:Math.max(60,G.days*2),
    goods:{[G.entry]:G.out,[G.id]:G.in},expect:{[G.id]:exp,[G.entry]:{iron:30,arms:.5,pearls:.06,wine:3,cookingoil:2,powder:.5}}});});
  /* the staging towns gather their gateways' goods from behind them: Strongbow from Kirstabal from Qiblai, Thalaba from Phēr
@@ -722,7 +727,22 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   /* cooking oil (`cookingoil`, the gates' imports landed at Qiblai) up the road to the capital for the Dome; the wells'
      crude is `petroleum` (one good, `oil`, was both until 2026-12-04, and the capital's generator burned the Dome's oil;
      the owner: split into petroleum and cooking oil, for disambiguation) */
-  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});}
+  addExpect(addGoods('road.er-qb','skm4jjo2vl',['cookingoil']),'s57bkv9741',{cookingoil:6});
+  /* the Sim master, 2026-12-05: the Dome was 46% short of cooking oil (the gates' caravans land about 150 kg a year
+     each). The Cataracts' whorl-olive presses now make most of it (T.provinces p3, tithed to Qiblai); the oil Iziz's
+     caravans land at Strongbow, which went no further, comes in by Kirstabal to Qiblai as the salt does (relay floors:
+     nothing on the way eats it) */
+  addExpect(addGoods('road.ks-sb','sfgtxw10kr',['cookingoil']),'sl758m2396',{cookingoil:1});
+  addExpect(addGoods('road.qb-ks','sl758m2396',['cookingoil']),'skm4jjo2vl',{cookingoil:1});
+  /* honey (the same day): the region makes twice what it eats, but the capital, the hub of the Dome and both of its lake
+     rounds, asked Phēr's crossing only for its own table, and Qiblai's honey is long on the road; the isles were on no
+     round, and no road brought Lāitwāl any. The crossing now carries the capital's whole draw; the isles' boats bring
+     the market's wares from the capital; Gihon passes Qiblai's honey on to Lāitwāl */
+  {const use=id=>{const s=S.find(q=>q.id===id);return s?((s.eats||{}).honey||0)*s.people:0;};
+   const drawn=['s57bkv9741','xan.dome'].concat(T.islands.map(I=>'lk.'+I.key),...T.rounds.filter(r=>r[1]==='s57bkv9741').map(r=>r[2].map(k=>'lk.'+k)));
+   addExpect(R.find(r=>r.id==='lake.cross'),'s57bkv9741',{honey:drawn.reduce((n,id)=>n+use(id),0)});
+   T.islands.forEach(I=>addGoods('lake.'+I.key,'s57bkv9741',['pottery','mats','honey']));
+   const lw=use('slaitwal0001');addExpect(addGoods('road.gh-qb','skm4jjo2vl',['honey']),'xan.gihon',{honey:lw});addGoods('road.lw-gh','xan.gihon',['honey']);}}
  /* ---- X2: THE MERCHANT HOUSES: a house is a settlement of its faction beside its town, a counting house with no make,
     that sells what it holds back into its town by want (the road's expect names what the town takes from it) */
  const house=faction=>([id,name,parent,px,py,people],expect)=>{const p=at(px,py);add({id,name,faction,parent,people,x:p.x,z:p.z,eats:eats('town'),keepDays:10,

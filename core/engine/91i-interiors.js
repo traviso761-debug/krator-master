@@ -17,7 +17,7 @@
 const SVIX=(typeof KratorInteriors!=='undefined'&&typeof KIT_INTERIORS!=='undefined')?{sets:KIT_INTERIORS.sets.slice(),
  on:/[?&]interiors=0\b/.test(location.search)?false:(/[?&]interiors=1\b/.test(location.search)||!!(typeof KIT!=='undefined'&&KIT.interiorsDefaultOn)),
  units:[],buildings:0,rooms:0,pieces:0,replaced:0,missing:0,errors:[],group:null,ms:0}:null;
-/* the item a placed record takes: its modular H.interior (`rec.ix`), else its variant's or key's in the named sets; none for a skip */
+/* the item a placed record takes: its own modular item (rec.ix), else its variant's, else the key's; none for a skip */
 function svixItem(rec){if(!SVIX||!rec)return null;if(rec.ix)return rec.ix.skip?null:rec.ix;const IXS=KratorInteriors.sets;
  for(const n of SVIX.sets){const S=IXS.byName[n];if(!S)continue;const it=(rec.v?S.byKey[rec.key+'#'+rec.v]:null)||S.byKey[rec.key];if(it)return it.skip?null:it;}return null;}
 /* the item's footprints in the building's frame: each body's outer face, each explicit room's outline */

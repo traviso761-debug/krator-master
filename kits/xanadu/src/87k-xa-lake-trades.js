@@ -44,6 +44,7 @@ function buildXaSerai(G,o){reseed(34101+(o.v|0));const V=xV(o),W=40,D=40,R=7,G_D
  /* the court: the central octagonal fountain, fodder racks under the side arcades, and caravan bales */
  xnFountain(0,.35,0,1.6,stone);
  for(let k=0;k<5;k++){const z=-D/2+R+3+k*5;xnFodder(-W/2+R1+.7,.35,z,2.8,Math.PI/2);xnFodder(W/2-R1-.7,.35,z,2.8,Math.PI/2);}
+ for(let k=0;k<(V===2?6:4);k++)rng();
  vnSacks(-6,.35,6,6);vnSacks(5,.35,-5,5);vnCrate(7,.35+.45,6,1.1,.3);vnBarrel(-7,.35,-6,.36,.9,xC(0x8a6a48));}
 XA.def({key:'xa_serai',name:'Caravanserai',family:'Lake trades',tags:{type:['tavern/inn','market/shop'],wealth:'middle',lit:true},w:46,d:46,h:12,fw:41,fd:41,nv:3,build:buildXaSerai});
 // ---------------------------------------------------------------- the latex house
@@ -65,7 +66,7 @@ function buildXaLatexHouse(G,o){reseed(34111+(o.v|0));const W=38,D=34,WH=3.2;
  const S=xnStack(0,.3,-D/2+4.2,12,6.6,0,[3.4],white,'wash');xnFlatRoof(0,.3+3.4,-D/2+4.2,12,6.6,0,whiteD,{parapet:.5});
  vnDoor(0,.3,-D/2+7.55,0,1.3,2.3,'vWood',tim,timD,false);for(const s of[-1,1])xnTibWin(s*3.6,1.5,-D/2+7.56,0,.8,.9,'glass',xC(XPAL.trim[0]),{noVal:true});
  vB('vWood',0,.3,-D/2+9.4,3.4,.8,1.2,0,tim);for(let k=0;k<12;k++)vB('vWood',-1.4+(k%6)*.55,1.15+Math.floor(k/6)*.2,-D/2+9.4,.36,.18,.36,0,latex);
- vnSacks(-4,.3,-D/2+10,4);vnCrate(4,.3+.45,-D/2+10,1.0,.2);vnFolk(0,2,4,6);}
+ vnSacks(-4,.3,-D/2+10,4);vnCrate(4,.3+.45,-D/2+10,1.0,.2);}
 XA.def({key:'xa_latex_house',name:'Latex house',family:'Lake trades',tags:{type:['industry','religious'],wealth:'middle',lit:false},w:42,d:38,h:9,fw:38.4,fd:34.4,build:buildXaLatexHouse});
 // ---------------------------------------------------------------- the tea factory
 function buildXaTeaFactory(G,o){reseed(34121+(o.v|0));const W=26,D=11,H=[3.2,2.8,2.8];
@@ -87,7 +88,7 @@ function buildXaTeaFactory(G,o){reseed(34121+(o.v|0));const W=26,D=11,H=[3.2,2.8
  for(const s of[-1,1])for(const t of[-1,1])vPst('vPost',s*6,.35,5.2+t*2.2,.14,2.8,tim);vnGableRoof(0,.35+2.8,5.2,13,5.6,1.2,0,'xTilesB',xC(xPick(XPAL.tile)),.4);
  for(let k=0;k<4;k++){vB('vWood',-4.5+k*3,.35+.8,5.2,2.2,.12,1.4,0,timD);vB('vWood',-4.5+k*3,.35+.93,5.2,1.8,.06,1.1,0,tea);}
  for(let r=0;r<2;r++)for(let k=0;k<6;k++){const x=-W/2+2+k*4.4,z=9.2+r*2.2;vB('vWood',x,.35+.7,z,3.6,.08,1.6,0,timD);vB('vWood',x,.35+.79,z,3.4,.05,1.4,0,k%2?tea:teaD);}
- vnSacks(W/2-3,.35,5.2,5);vnFolk(0,8,4,6);}
+ vnSacks(W/2-3,.35,5.2,5);}
 XA.def({key:'xa_tea_factory',name:'Tea factory',family:'Lake trades',tags:{type:['industry'],wealth:'poor',lit:false},w:30,d:28,h:13,fw:27,fd:24,build:buildXaTeaFactory});
 // ---------------------------------------------------------------- the cacao fermentary
 function buildXaFermentary(G,o){reseed(34131+(o.v|0));const W=16,D=8;
@@ -101,7 +102,7 @@ function buildXaFermentary(G,o){reseed(34131+(o.v|0));const W=16,D=8;
  for(let k=0;k<5;k++){const x=-W/2+1.8+k*3.1,y=.3+(4-k)*.35;vB('vWood',x,y,-3,2.6,1.1,2.4,0,timD);vB('vWood',x,y+1.12,-3,2.3,.08,2.1,0,k%2?pulp:xC(0x5a6a2a));}
  /* the drying floors before it: raised tables of beans, raked by the drying hands */
  for(let r=0;r<2;r++)for(let k=0;k<3;k++){const x=-5+k*5,z=4+r*3;vB('vWood',x,.3+.7,z,4,.1,2.2,0,timD);vB('vWood',x,.3+.82,z,3.8,.06,2,0,(k+r)%2?bean:beanL);}
- vnSacks(W/2-1.6,.3,3,4);vnFolk(0,5,3,5);}
+ vnSacks(W/2-1.6,.3,3,4);}
 XA.def({key:'xa_fermentary',name:'Cacao fermentary',family:'Lake trades',tags:{type:['industry'],wealth:'poor',lit:false},w:20,d:18,h:7,fw:17,fd:16,build:buildXaFermentary});
 // ---------------------------------------------------------------- the fish racks and smokehouse
 function buildXaFishRacks(G,o){reseed(34141+(o.v|0));const V=xV(o);
@@ -112,5 +113,5 @@ function buildXaFishRacks(G,o){reseed(34141+(o.v|0));const V=xV(o);
   vBeam([-4.5,2.4,z],[4.5,2.4,z],.05,timD,'vPost');for(const dz of[-.5,.5])vBeam([-4.5,1.7,z+dz],[4.5,1.7,z+dz],.035,timD,'vPost');
   for(let c=0;c<16;c++){const x=-4.3+c*.57;for(const dz of[-.5,.5])vB('vWood',x,1.05,z+dz,.16,.62,.04,0,c%3?fish:fishD);}}
  const hx=V===1?-6:5.6;xnWall(hx,0,0,3,2.2,3,0,earth,'earth');vnGableRoof(hx,2.2,0,3.6,3.6,1.2,0,'vThatchB',thatch,.3);
- vnFolk(0,3.5,2,3);}
+ }
 XA.def({key:'xa_fish_racks',name:'Fish racks and smokehouse',family:'Lake trades',tags:{type:['industry'],wealth:'poor',lit:false},w:16,d:11,h:3.6,fw:14,fd:9,nv:2,build:buildXaFishRacks});

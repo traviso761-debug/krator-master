@@ -296,8 +296,8 @@ function jjFurnishRoom(jjX0,jjX1,jjZ0,jjZ1,jjY,jjRole,jjAvoidBox,jjSeed){const w
    if(clear(ax,az,rx,rz,.18)){jjAlmirah(ax,jjY,az,ary,s%2===0);mark(ax,az,rx,rz);break;}
   }
  }
- // Warm glowing brass oil lamp fixture in room ceiling
- jjBox(cx,jjY+2.35,cz,.18,.24,.18,'glow');jjBox(cx,jjY+2.5,cz,.26,.06,.26,'gold');jjRegFixture(cx,jjY+2.25,cz,'lantern',1.15,8.5);}
+ // Warm glowing brass oil lamp fixture suspended from room ceiling
+ jjCylinder(cx,jjY+2.95,cz,.025,.9,'gold',undefined,8);jjBox(cx,jjY+2.35,cz,.18,.24,.18,'glow');jjBox(cx,jjY+2.5,cz,.26,.06,.26,'gold');jjRegFixture(cx,jjY+2.25,cz,'lantern',1.15,8.5);}
 function jjCrenel(jjX,jjY,jjZ,jjW,jjD,jjH,jjOptions){jjOptions=jjOptions||{};jjBox(jjX,jjY+jjH*.28,jjZ,jjW,jjH*.56,jjD,'brick');const jjN=Math.max(2,Math.round(jjW/1.1));for(let jjI=0;jjI<jjN;jjI+=2)jjBox(jjX-jjW/2+jjW*(jjI+.5)/jjN,jjY+jjH*.78,jjZ,jjW/jjN*.74,jjH*.44,jjD+.08,'brickYellow');}
 function jjCornice(jjX,jjY,jjZ,jjW,jjD,jjRy,jjOptions){jjOptions=jjOptions||{};jjWithYaw(jjX,jjY,jjZ,jjRy,()=>{for(let jjI=0;jjI<3;jjI++)jjBox(jjX,jjY+jjI*.34,jjZ,jjW+jjI*.22,.3,jjD+jjI*.22,jjI===1?'brickYellow':'brick');jjBox(jjX,jjY+1.05,jjZ,jjW+.8,.32,jjD+.8,'marble');});}
 function jjRoundPlaza(jjX,jjY,jjZ,jjR,jjOptions){jjOptions=jjOptions||{};const jjRaised=jjOptions.raised?1:0;if(jjRaised){jjCylinder(jjX,jjY+.32,jjZ,jjR*1.04,.64,'brickDeep',undefined,32);jjCylinder(jjX,jjY+.72,jjZ,jjR,.22,'brickYellow',undefined,32);}const jjFloorGeo=new THREE.CylinderGeometry(1,1,.14,64);jjPut('jj_round_plaza_floor',jjFloorGeo,JMAT[jjOptions.inlay?'sunray':'marble'],jjX,jjY+.84+jjRaised*.0,jjZ,jjR,.14,jjR);jjCylinder(jjX,jjY+.99,jjZ,jjR*.17,.14,'gold',undefined,32);}

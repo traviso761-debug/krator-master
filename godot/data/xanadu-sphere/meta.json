@@ -355,7 +355,7 @@
   },
   {
    "id": "sgretail0001",
-   "name": "Grēṭ-Āil",
+   "name": "Grēt-Āil",
    "type": "village",
    "polity": "Xanadu Sultanate",
    "px": 845.075,
@@ -365,7 +365,7 @@
    "z": -75014.0,
    "m": -318.2,
    "scene": "res://xanadu_lake_town.tscn",
-   "notes": "The head monastery of the Order of the Azure Dream (Qiblai's blue monastery, about 300 monks) and its three fishing villages (about 600), on Grēṭ-Āil, the long isle in the middle of Erehwon's lake (LORE.md 6.13; settleme"
+   "notes": "The head monastery of the Order of the Azure Dream (Qiblai's blue monastery, about 300 monks) and its three fishing villages (about 600), on Grēt-Āil, the long isle in the middle of Erehwon's lake (LORE.md 6.13; settleme"
   },
   {
    "id": "sl758m2396",
@@ -788,6 +788,20 @@
    "notes": "An oasis of the Catch's crossing: the last water before the southern passes, toward Strongbow. Izani Last'a Guat'ar, Dasrī al-Lāst, Xanadui Lāsṭu; caravaneers say whichever their master's tongue is. A spring and seep at "
   },
   {
+   "id": "svhmyhf33w",
+   "name": "Salt al-Bān",
+   "type": "outpost",
+   "polity": "Jabal Shiekdom",
+   "px": 1080.0,
+   "py": 1428.0,
+   "poly_idx": 6,
+   "x": 240000.0,
+   "z": -224000.0,
+   "m": 457.8,
+   "scene": "",
+   "notes": "The Catch's salt works at 458 m on the floor's flattest ground (9 m/km), a pan 11 km off: the Train of Jabal's, worked in the cool months by 100-150 seasonal hands. The map's richest unclaimed evaporites lie within 20 km"
+  },
+  {
    "id": "s2o8f4p123",
    "name": "Stair",
    "type": "inhabited ruin",
@@ -814,20 +828,6 @@
    "m": 3745.9,
    "scene": "",
    "notes": "Order of Historians glass-and-fungal scriptorium hermitage on the NW Catch / Twins margin. Moved 2026-11-22 (Wave 0 hygiene, edit_521_wave0_hygiene.py; CONTINENTAL-SCOPE.md section 3.9 #3) from 1035,1535 to 1015,1430 (+3"
-  },
-  {
-   "id": "svhmyhf33w",
-   "name": "Ṣalṭ al-Bān",
-   "type": "outpost",
-   "polity": "Jabal Shiekdom",
-   "px": 1080.0,
-   "py": 1428.0,
-   "poly_idx": 6,
-   "x": 240000.0,
-   "z": -224000.0,
-   "m": 457.8,
-   "scene": "",
-   "notes": "The Catch's salt works at 458 m on the floor's flattest ground (9 m/km), a pan 11 km off: the Train of Jabal's, worked in the cool months by 100-150 seasonal hands. The map's richest unclaimed evaporites lie within 20 km"
   },
   {
    "id": "s57rejd9iv",

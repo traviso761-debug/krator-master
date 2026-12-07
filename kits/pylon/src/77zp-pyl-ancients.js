@@ -142,7 +142,8 @@ izsFamily('pyl_temple','Temple of the Ancients',96,true,(P,x,z)=>{const wh=vC(PY
 // (77z's 'rehab' caps a broken top with a flat round scrap roof at its bounding box's height and drapes tarps: right for
 // Iziz's drums and boxes, a floating disc over these blades and vaults (the owner, 2026-10-18), so it is taken as 'repaired')
 function pyaPlace(fam,label,seed,o){const C=VERN.cur,r0=REG.length,mode=o.mode==='rehab'?'repaired':(o.mode||'intact'),sv=KXF;KXF=null;
- try{izsPlace(scene,fam,mode==='repaired'?'intact':mode,C.x,C.z,C.ry,o.scale||1,seed,o.y||0);if(mode==='repaired')pyaRepair(C,seed+7);}finally{KXF=sv;}
+ const localProto=!!(C&&C.G&&C.x===0&&C.z===0&&!C.ry&&!(o.y));
+ try{izsPlace(localProto?C.G:scene,fam,mode==='repaired'?'intact':mode,localProto?0:C.x,localProto?0:C.z,localProto?0:C.ry,o.scale||1,seed,localProto?0:(o.y||0));if(mode==='repaired')pyaRepair(C,seed+7);}finally{KXF=sv;}
  const re=mode==='rehab'||mode==='repaired',tags=Object.assign({},C.D.tags,{culture:re?'ancients-reclaimed':'ancients',state:mode},mode==='repaired'?{lit:true}:{});
  for(let i=r0;i<REG.length;i++){const r=REG[i];r.name=label+' ('+(mode==='ruin'?'ruined':mode==='repaired'?'repaired':'intact')+')';r.cls=C.D.cls;r.key=C.D.key;r.tags=tags;}}
 // Pylon's repaired state: a reoccupied Ancient building. Round the foot of the plot (its def's w x d about the site):

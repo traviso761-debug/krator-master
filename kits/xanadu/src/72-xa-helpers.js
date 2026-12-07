@@ -18,7 +18,7 @@ const XA={
  // families in definition order: [{family, keys:[…]}]
  families(){const out=[],idx={};for(const k of XA.keys()){const f=VERN.defs[k].family;if(idx[f]===undefined){idx[f]=out.length;out.push({family:f,keys:[]});}out[idx[f]].keys.push(k);}return out;},
 };
-const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','figB','figH','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
+const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
 const _xnGeoBB=new Map();
 function xnItemBB(name){
  if(_xnGeoBB.has(name))return _xnGeoBB.get(name);
@@ -428,12 +428,12 @@ function xnTerrace(x,y,z,w,d,ry,h,c,topC){kput('xBatS92',[x,y,z],ry?qEuler(0,ry,
 function xaRoom(x,z){const c=VERN.cur;if(!c||!c.D||!(c.D.w>0)||!(c.D.d>0))return Infinity;return Math.max(.3,Math.min(c.D.w/2-Math.abs(x),c.D.d/2-Math.abs(z)));}
 // trees and cypresses stand on the ground unless a y is given (terraces, roof gardens); without the Vale biome a tree's five
 // leaf balls reach 2.1 m from its trunk and a cypress's cones h*.2, both shrunk to the crown room
-function xnTree(x,z,h,c,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('tree',x,y,z,h))return;const k=Math.min(1,xaRoom(x,z)/2.1);vPst('vPostB',x,y,z,.14,h*.5,xC(0x5a4632));c=c||xC(xPick(XPAL.leaf));for(let i=0;i<5;i++)kput('xLeaf',[x+rr(-.7,.7)*k,y+h*.62+rr(-.3,.5),z+rr(-.7,.7)*k],qEuler(rng(),rng(),0),[rr(.9,1.4)*k,rr(.8,1.1)*k,rr(.9,1.4)*k],c.clone().multiplyScalar(rr(.85,1.1)));}
-function xnCypress(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('cypress',x,y,z,h))return;const k=Math.min(1,xaRoom(x,z)/(h*.2)),c=xC(xPick(XPAL.cypress));vPst('vPostB',x,y,z,.08,.6,xC(0x3a2a20));kput('xConeL',[x,y+.4,z],null,[h*.16*k,h,h*.16*k],c);kput('xConeL',[x,y+.3,z],null,[h*.2*k,h*.5,h*.2*k],c.clone().multiplyScalar(.9));}
+function xnTree(x,z,h,c,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('tree',x,y,z,h))return;xnSkipRng((c?0:1)+45);if(typeof kFloraSocket==='function')kFloraSocket('tree',x,y,z,0,{h:+(h||5).toFixed(2)});}
+function xnCypress(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('cypress',x,y,z,h))return;rng();if(typeof kFloraSocket==='function')kFloraSocket('cypress',x,y,z,0,{h:+(h||6).toFixed(2)});}
 // townsfolk at a given height (vnFolk stands them on y=0). A page whose life layer draws the people sets XA_NO_FOLK = true
 // (a global, before the kit draws; Stage 8 D19, S3-79a): the static figures stand down. Their draws are made all the same,
-// so every builder's stream, and every other piece it draws, stays as it was
-function xnFolk(x,y,z,n,spread){const off=typeof XA_NO_FOLK!=='undefined'&&XA_NO_FOLK===true;for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread),ry=rng()*TAU,c=xPick([0xe8d9b8,0xa8382a,0x2aa5a0,0x6e2a2a,0xe8a030,0x1e3f8a,0xf4efe4]);if(off)continue;kput('figB',[px,y,pz],qEuler(0,ry,0),1,xC(c));kput('figH',[px,y,pz],null,1,xC(0xc9a17e));}}
+// consume n rng() draws where removed ambient folk/yak helpers previously drew, so every builder's stream stays as it was
+function xnSkipRng(n){for(let i=0;i<n;i++)rng();}
 // a stone-edged pool of water (y = ground); the rim sits proud, the water a little below the rim
 function xnPool(x,y,z,w,d,ry,c){c=c||xC(xPick(XPAL.stone));vB('vStone',x,y,z,w+.6,.35,d+.6,ry,c);vB('xWaterB',x,y+.08,z,w,.2,d,ry,xC(XPAL.water));}
 // a water channel from a to b (local [x,z]), w wide, stone edges (the chahar bagh rill)
@@ -457,11 +457,6 @@ function xnCharBagh(x,y,z,w,d,ry,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);const
 // paving: a bed with flags on a grid (no overlaps)
 function xnPave(x,z,w,d,ry,c,cell,y){cell=cell||2.2;y=y||0;c=c||xC(xPick(XPAL.stone));const nx=Math.max(1,Math.round(w/cell)),nz=Math.max(1,Math.round(d/cell));vB('vStone',x,y,z,w,.03,d,ry,c.clone().multiplyScalar(.6));
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const p=loc(x,z,-w/2+(i+.5)*w/nx,-d/2+(j+.5)*d/nz,ry);vB('vFlag',p[0],y+.03,p[1],w/nx-.08,.04+rng()*.012,d/nz-.08,ry,c.clone().multiplyScalar(rr(.9,1.06)));}}
-// a yak (the valley's beast): a shaggy box, a low head with wide horns
-function xnYak(x,z,ry,y){y=y||0;const c=xC(xPick([0x2a221c,0x3a2c22,0x4a3a2c,0x6a5040]));const P=(u,v)=>loc(x,z,u,v,ry);
- vB('xPaint',x,y+.55,z,.9,.9,1.9,ry,c);let p=P(0,1.15);vB('xPaint',p[0],y+.6,p[1],.5,.5,.6,ry,c);p=P(0,1.5);vB('xPaint',p[0],y+.55,p[1],.34,.3,.2,ry,c.clone().multiplyScalar(.8));
- for(const s of[-1,1]){const h=P(s*.3,1.05);kput('vConeI',[h[0],y+1.15,h[1]],vQ(ry,0,-s*1.3),[.05,.5,.05],xC(0xd8d0c0));}
- for(const sx of[-1,1])for(const sz of[-1,1]){const l=P(sx*.3,sz*.7);vPst('vPost',l[0],y,l[1],.08,.6,c);}}
 // a stack of firewood / fodder on a parapet or a roof edge (the Tibetan roofline)
 function xnFodder(x,y,z,w,ry,c){const q=ry?qEuler(0,ry,0):null;kput('vThatchB',[x,y+.35,z],q,[w,.7,.6],c||xC(xPick(VPAL.thatch)));}
 // a wall-hung mosaic panel (item xMosA | xMosB) on a face, a thin painted frame round it

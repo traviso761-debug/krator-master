@@ -66,7 +66,7 @@ QB.def({key:'qb_ad_boathouse',name:'Boathouse',family:'The Azure Dream — the w
 // ---------------------------------------------------------------- the racks: nets (o.v 0) and fish (o.v 1)
 // a field o.w x o.d (64 x 30): nets on pole frames, rows 4 m apart, posts every 3 m, the nets hung over the top rail (the port
 // kit's hbNetRack is the form); or the fish racks, A-frames with two rails and split fish hung by the tail
-function buildAdRacks(G,o){reseed(34081+(o.v|0));const V=xV(o)%2,W=o.w==null?64:o.w,D=o.d==null?30:o.d,tim=xC(xPick(XPAL.aged)),dark=xC(0x3a2c22);
+function buildAdRacks(G,o){reseed(34081+(o.v|0));const V=xV(o)%2,W=(o.w==null||o.w<=2.5)?64:o.w,D=o.d==null?30:o.d,tim=xC(xPick(XPAL.aged)),dark=xC(0x3a2c22);
  vnReg(V?'Fish-drying racks':'Net racks',0,0,Math.hypot(W,D)/2,3);
  if(!V){const net=[0x3a4a3a,0x4a4030,0x2e3a40];
   for(let z=-D/2+2;z<=D/2-2;z+=4){for(let x=-W/2+1;x<=W/2-1;x+=3)vPst('vPost',x,0,z,.06,2.4,dark);vB('vWood',0,2.3,z,W-1.6,.06,.06,0,tim);
@@ -85,7 +85,7 @@ QB.def({key:'qb_ad_racks',name:'Net and fish racks',family:'The Azure Dream — 
 // qb_ad_hives: a bee wall against a terrace's face, o.w long: whitewashed, two rows of niches, a clay hive lying in each
 //   (the honey of the sacrament), a slate hood over them
 const AD_FRUIT={apricot:{leaf:[0x4f7c38,0x5a8a40],fruit:0xf2a43a,bark:0x6a5040,crown:1.5},persimmon:{leaf:[0x3a6a2c,0x2f5c26],fruit:0xe8641e,bark:0x4a3a30,crown:1.7}};
-function buildAdOrchard(G,o){reseed(34181+(o.v|0));const W=o.w==null?40:o.w,D=o.d==null?10:o.d,id=o.crop||'apricot',F=AD_FRUIT[id]||AD_FRUIT.apricot,
+function buildAdOrchard(G,o){reseed(34181+(o.v|0));const W=(o.w==null||o.w<=2.5)?40:o.w,D=o.d==null?10:o.d,id=o.crop||'apricot',F=AD_FRUIT[id]||AD_FRUIT.apricot,
   R=typeof CROPS!=='undefined'&&CROPS.BY_ID?CROPS.BY_ID[id]:null,stone=xC(xPick(QSTONE)),bark=xC(F.bark);
  vnReg((R?R.name:id)+' orchard',0,0,Math.hypot(W,D)/2,4);
  for(const s of[-1,1]){vB('vStone',0,0,s*(D/2-.2),W,.35,.4,0,stone);vB('vStone',s*(W/2-.2),0,0,.4,.35,D,0,stone);}
@@ -93,7 +93,7 @@ function buildAdOrchard(G,o){reseed(34181+(o.v|0));const W=o.w==null?40:o.w,D=o.
   vPst('vPostB',jx,0,jz,.11,h+.4,bark);vBall('xPaintBall',jx,h+c*.55,jz,c,xC(xPick(F.leaf)));vBall('xPaintBall',jx+rr(-.5,.5),h+c*.95,jz+rr(-.5,.5),c*.7,xC(xPick(F.leaf)));
   for(let k=0;k<6;k++){const a=rr(0,6.28),r=c*rr(.7,.95);vBall('xPaintBall',jx+Math.cos(a)*r,h+c*rr(.3,.8),jz+Math.sin(a)*r,.09,xC(F.fruit));}}}
 QB.def({key:'qb_ad_orchard',name:'Terrace orchard',family:'The Azure Dream — the slopes',tags:QTAG('poor',['industry'],{job:'farming'}),w:40,d:10,h:4,fw:40,fd:10,nv:2,build:buildAdOrchard});
-function buildAdHives(G,o){reseed(34191+(o.v|0));const W=o.w==null?10:o.w,wash=xC(xPick(XPAL.wash)),clay=xC(0xb07850),dark=xC(0x2a221c),slate=xC(0x4a4a50);
+function buildAdHives(G,o){reseed(34191+(o.v|0));const W=(o.w==null||o.w<=2.5)?10:o.w,wash=xC(xPick(XPAL.wash)),clay=xC(0xb07850),dark=xC(0x2a221c),slate=xC(0x4a4a50);
  vnReg('Bee wall',0,0,W/2+.5,2.8);
  vB('xWashB',0,0,0,W,2.5,.9,0,wash);vB('vStone',0,2.5,.15,W+.3,.14,1.3,0,slate);
  for(const y of[.55,1.45])for(let x=-W/2+.8;x<=W/2-.8;x+=1.1){vB('vDarkB',x,y,.44,.72,.6,.04,0,dark);
@@ -139,7 +139,7 @@ function buildAdFishermonks(G,o){reseed(34111);const W=70,D=44,Dr=8,P=.8,hs=[3.4
  for(const s of[-1,1])vB('xWashB',s*(W/4+2),P,D/2-.4,W/2-4,2.2,.6,0,wash);qnDoor(0,P,D/2-.1,0,3,2.6,{c:red,valC:blue,step:false});
  qnPave(0,D/2-Dr-4,W-2*Dr-2,D-Dr-10,0,P);vB('vStone',0,P,2,4.4,.5,4.4,0,stone);vB('xWaterB',0,P+.45,2,3.8,.04,3.8,0,xC(XPAL.water));
  kput('qSongDrum',[0,P+.5,2],null,[.6,1.6,.6],null);kput('xDomeT',[0,P+2.1,2],null,[.62,.3,.62],red);
- xnFolk(0,P,6,5,8);}
+ xnSkipRng((5)*4);}
 QB.def({key:'qb_ad_fishermonks',name:'The fishermonks\' house',family:'The Azure Dream — the wharf',tags:QTAG('civic',['religious','multi-family dwelling']),w:72,d:46,h:12,fw:70,fd:44,nv:1,build:buildAdFishermonks});
 
 // ---------------------------------------------------------------- the Order's barge
@@ -154,5 +154,5 @@ function buildAdBarge(G,o){reseed(34121);const L=22,W=6.2,blue=xC(AD_BLUE),tim=x
  vPst('vPostB',0,.7,-L/6,.18,9.5,dark);kput('vWood',[0,7.2,-L/6],qEuler(-.85,0,0),[.16,.16,15],dark);
  kput('vClothB',[.15,5.4,-L/6+1.6],qEuler(-.85,0,0),[.04,6.4,9],sail);kput('vClothB',[.17,6.2,-L/6+1.6],qEuler(-.85,0,0),[.05,.5,9],blue);
  for(const s of[-1,1])vPst('vPost',s*1.6,.7,L/2-4,.05,2.2,dark);vB('vClothB',0,2.9,L/2-4.6,3.6,.06,2.2,0,sail);
- xnFolk(0,.7,0,6,2.2);}
+ xnSkipRng((6)*4);}
 QB.def({key:'qb_ad_barge',name:'The Order\'s barge',family:'The Azure Dream — the wharf',tags:QTAG('civic',['infrastructure'],{note:'the ferry from Erehwon: 40 pilgrims, sail and oar'}),w:12,d:24,h:12,fw:7,fd:22,nv:1,build:buildAdBarge});

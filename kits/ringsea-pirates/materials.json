@@ -1,0 +1,259 @@
+{
+ "build": "ringsea-pirates",
+ "note": "Ring Sea Pirate Settlements PBR material adapter (kits/ringsea-pirates). Maps local Ring Sea coral-rag, basalt, palm thatch, bamboo, nautical hull salvage, patched sails, Marr colonial cantera/azulejo/tile, Hykkousoi grown shell/barnacle/bone-rib/nacre, and Islander carved timber/moon medallions in place to committed real .webp packs in kits/islanders/tex/, kits/marr/tex/, kits/ringsea/tex/, kits/shore-kin/tex/, and kits/catalog/tex/ with zero duplicate binary files.",
+ "size": 512,
+ "families": {
+  "coral": {
+   "lib": "rock.coral",
+   "srcTex": "kits/islanders/tex:coral",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.25, "mean": 0.62 },
+   "metal": 0
+  },
+  "stone": {
+   "lib": "rock.stone",
+   "srcTex": "kits/islanders/tex:stone",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.25, "mean": 0.55 },
+   "metal": 0
+  },
+  "crust": {
+   "lib": "rock.pillow_basalt",
+   "srcTex": "kits/shore-kin/tex:pillowbasalt",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.25, "mean": 0.48 },
+   "metal": 0.02
+  },
+  "cantera": {
+   "lib": "stone.sandstone.ashlar",
+   "srcTex": "kits/marr/tex:maCantera",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.25, "mean": 0.56 },
+   "metal": 0
+  },
+  "plaster": {
+   "lib": "plaster.limewash",
+   "srcTex": "kits/shore-kin/tex:limewash",
+   "scale": [2.4, 2.4],
+   "tint": { "keep": 0.12, "mean": 0.64 },
+   "metal": 0
+  },
+  "azulejo": {
+   "lib": "mosaic.trencadis",
+   "srcTex": "kits/marr/tex:maAzulejo",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.85, "mean": 0.62 },
+   "metal": 0.05
+  },
+  "zellige": {
+   "lib": "patterns/marr/zellige",
+   "srcTex": "kits/marr/tex:maZellige",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.82, "mean": 0.58 },
+   "metal": 0.04
+  },
+  "marrTile": {
+   "lib": "roof.barrel_tile",
+   "srcTex": "kits/marr/tex:maTile",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.35, "mean": 0.56 },
+   "metal": 0
+  },
+  "hkShell": {
+   "lib": "organic.shell",
+   "srcTex": "kits/shore-kin/tex:shellchime",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.64 },
+   "metal": 0.04
+  },
+  "hkBarn": {
+   "lib": "organic.barnacle",
+   "srcTex": "kits/shore-kin/tex:pumice",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.30, "mean": 0.58 },
+   "metal": 0.02
+  },
+  "hkBone": {
+   "lib": "organic.whalebone",
+   "srcTex": "kits/shore-kin/tex:whalebone",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.25, "mean": 0.64 },
+   "metal": 0.03
+  },
+  "hkNacre": {
+   "lib": "organic.nacre",
+   "srcTex": "kits/ringsea/tex:glaze",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.45, "mean": 0.62 },
+   "metal": 0.28
+  },
+  "hkAbalone": {
+   "lib": "organic.abalone",
+   "srcTex": "kits/shore-kin/tex:paktong",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.40, "mean": 0.60 },
+   "metal": 0.32
+  },
+  "hull": {
+   "lib": "wood.hull_strakes",
+   "srcTex": "kits/islanders/tex:hull",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.22, "mean": 0.54 },
+   "metal": 0
+  },
+  "tarred": {
+   "lib": "wood.tarred",
+   "srcTex": "kits/ringsea/tex:tarwood",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.22, "mean": 0.50 },
+   "metal": 0.02
+  },
+  "deck": {
+   "lib": "wood.ship_deck",
+   "srcTex": "kits/islanders/tex:planks",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.58 },
+   "metal": 0
+  },
+  "planks": {
+   "lib": "wood.reclaimed_planks",
+   "srcTex": "kits/islanders/tex:reclaimed",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.30, "mean": 0.56 },
+   "metal": 0
+  },
+  "wood": {
+   "lib": "wood.weathered",
+   "srcTex": "kits/islanders/tex:wood",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.22, "mean": 0.54 },
+   "metal": 0
+  },
+  "paintFlake": {
+   "lib": "wood.hullpaint",
+   "srcTex": "kits/ringsea/tex:hullpaint",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.20, "mean": 0.58 },
+   "metal": 0
+  },
+  "bamboo": {
+   "lib": "wood.bamboo_wall",
+   "srcTex": "kits/islanders/tex:bamboo",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.35, "mean": 0.60 },
+   "metal": 0
+  },
+  "patMat": {
+   "lib": "fibre.plaited_mat",
+   "srcTex": "kits/islanders/tex:patMat",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.65, "mean": 0.58 },
+   "metal": 0
+  },
+  "carved": {
+   "lib": "wood.carved_islander",
+   "srcTex": "kits/islanders/tex:carvedR",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.55, "mean": 0.54 },
+   "metal": 0
+  },
+  "patGableW": {
+   "lib": "patterns/islanders/gable-west",
+   "srcTex": "kits/islanders/tex:patGableW",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.85, "mean": 0.54 },
+   "metal": 0
+  },
+  "medMoon": {
+   "lib": "patterns/islanders/moon",
+   "srcTex": "kits/islanders/tex:medMoon",
+   "scale": [1.0, 1.0],
+   "tint": { "keep": 0.85, "mean": 0.60 },
+   "metal": 0
+  },
+  "thatch": {
+   "lib": "thatch.palm_ijuk",
+   "srcTex": "kits/islanders/tex:thatch",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.22, "mean": 0.52 },
+   "metal": 0
+  },
+  "palm": {
+   "lib": "thatch.pandanus",
+   "srcTex": "kits/islanders/tex:palm",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.25, "mean": 0.56 },
+   "metal": 0
+  },
+  "sail": {
+   "lib": "cloth.sail_canvas",
+   "srcTex": "kits/ringsea/tex:cloth",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.14, "mean": 0.62 },
+   "metal": 0
+  },
+  "tarp": {
+   "lib": "cloth.tarpaulin",
+   "srcTex": "kits/islanders/tex:tarp",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.18, "mean": 0.56 },
+   "metal": 0
+  },
+  "rope": {
+   "lib": "fibre.rope_hawser",
+   "srcTex": "kits/islanders/tex:rope",
+   "scale": [0.45, 0.45],
+   "tint": { "keep": 0.30, "mean": 0.56 },
+   "metal": 0
+  },
+  "corr": {
+   "lib": "metal.corrugated_rust",
+   "srcTex": "kits/islanders/tex:corr",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.45, "mean": 0.54 },
+   "metal": 0.48
+  },
+  "rust": {
+   "lib": "metal.rust_salvage",
+   "srcTex": "kits/shore-kin/tex:salvage",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0.52
+  },
+  "iron": {
+   "lib": "metal.forged_iron",
+   "srcTex": "kits/islanders/tex:iron",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.20, "mean": 0.48 },
+   "metal": 0.72
+  },
+  "bronze": {
+   "lib": "metal.bronze_cast",
+   "srcTex": "kits/ringsea/tex:bronze",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.25, "mean": 0.56 },
+   "metal": 0.80
+  },
+  "verdigris": {
+   "lib": "metal.bronze_verdigris",
+   "srcTex": "kits/shore-kin/tex:verdigris",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.45, "mean": 0.54 },
+   "metal": 0.46
+  },
+  "sand": {
+   "lib": "ground.beach_sand",
+   "srcTex": "kits/islanders/tex:sand",
+   "scale": [3.6, 3.6],
+   "tint": { "keep": 0.30, "mean": 0.62 },
+   "metal": 0
+  },
+  "ground": {
+   "lib": "ground.coastal_sand",
+   "srcTex": "kits/islanders/tex:sand",
+   "scale": [4.8, 4.8],
+   "tint": { "keep": 0.30, "mean": 0.60 },
+   "metal": 0
+  }
+ }
+}

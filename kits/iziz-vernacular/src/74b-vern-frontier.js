@@ -93,7 +93,7 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
   vnPlanter(s*18.9,0,-3,1.0,3.4,0,wood);}
  {const lx=-15.5,lz=12.6;vnBody('vStone',lx,0,lz,4.0,3.0,3.6,0,st,{t:.32});vnCornice('vStone',lx,3.0,lz,4.0,3.6,0,st,1);kput('vPyrCu',[lx,3.5,lz],null,[4.6,1.6,4.2],cu);
   vnDoor(lx+2.0,0,lz,Math.PI/2,1.0,2.2,'vStone',st,trim,false);vnWin(lx,1.2,lz+1.8,0,.9,1.0,'lit','vStone',st);vnWin(lx,1.2,lz-1.8,Math.PI,.9,1.0,'glass','vStone',st);}
- vnFolk(0,10,5,3.2);vnFolk(0,ZF+.8,2,.4);}
+ }
 
 // ---------------------------------------------------------------- the guard tower and barracks: a square stone tower of three storeys with a crenellated roof platform and a beacon, a two-storey barrack block beside it
 function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.sand)),cu=vC(0xffffff),iron=vC(0x2e2a26),org=vC(0xe07a2a),leaf=vC(0x5a3a24);
@@ -135,7 +135,7 @@ function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.st
  vnPaving(-1,.02,6.4,22,6.0,0,stD,40);
  vgSpearRack(-11.6,6.2,Math.PI/2,6,wood);vgSpearRack(11.8,5.4,Math.PI/2,5,wood);vnWaterButt(11.6,0,8.6,.48,1.1);vnCrate(-11.4,0,9.0,.9,.2,wood);vnBarrel(-10.3,0,9.2,.42,1.0,wood);
  for(const x of[-2.6,8.8])vnLampPost(x,0,8.6,3.6);
- vfFormation(3.2,7.2,2,3,0);vnFolk(-6.5,7.6,2,1.4);}
+ vfFormation(3.2,7.2,2,3,0);}
 
 // ---------------------------------------------------------------- the watch house: a two-storey city-watch post, stone below and timber-framed plaster above, a copper pyramid roof, a lantern, a notice board, an alarm bell
 function buildVernWatchHouse(G,o){reseed(8021+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.sand)),cu=vC(0xffffff),iron=vC(0x2e2a26);
@@ -155,7 +155,7 @@ function buildVernWatchHouse(G,o){reseed(8021+(o.v|0));const st=vC(vPick(VPAL.st
  // the lantern on its post at the corner, the alarm bell on a bracket, a bench along the east wall
  vnLampPost(-4.2,0,3.4,3.6);
  {const bx=W/2+.05,by=c1+H2-.4,bz=FZ-.6;vBeam([bx,by,bz],[bx+.7,by,bz],.06,iron,'vIron');vBq('vBall',bx+.62,by-.32,bz,.24,.3,.24,null,vC(0x7a6a2a));vPst('vRope',bx+.62,Y0+1.6,bz,.015,by-.6-(Y0+1.6),vC(0xa89878));}
- vB('vWood',W/2+.38,0,ZC-.6,.45,.45,2.0,0,wood);vnFolk(.6,FZ+1.3,2,.7);}
+ vB('vWood',W/2+.38,0,ZC-.6,.45,.45,2.0,0,wood);}
 
 // ---------------------------------------------------------------- the toll house: at the trailhead, a toll window and counter facing the road on its +x side under a canopy, a covered bench, a stone strongroom, the toll bar
 function buildVernTollHouse(G,o){reseed(8031+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.adobe)),cu=vC(0xffffff),iron=vC(0x2e2a26),cream=vC(0xf0e6cc);
@@ -188,7 +188,7 @@ function buildVernTollHouse(G,o){reseed(8031+(o.v|0));const st=vC(vPick(VPAL.sto
   for(let k=0;k<5;k++){const t=(k+.5)/5*L;kput('vWood',[px-t*Math.sin(a),py+t*Math.cos(a),pz],qEuler(0,0,a),[.16,L/5+.01,.16],k%2?cream:vC(0xe07a2a));}
   kput('vWood',[px+.35*Math.sin(a),py-.35*Math.cos(a),pz],qEuler(0,0,a),[.14,.7,.14],wood);vB('vStone',px+.12,py-.95,pz,.36,.4,.4,0,stD);}
  vnLampPost(6.3,0,-3.6,3.4);vnBarrel(-4.6,0,3.9,.4,1.0,wood);vnCrate(-5.6,0,3.6,.8,.2,wood);
- vnFolk(EX+1.4,-.4,1,.3);vnFolk(-1,4.3,2,.5);}
+ }
 
 // ---------------------------------------------------------------- the palisade: ONE modular segment, o.len metres (default 6) along local x, every part inside x = ±len/2
 // Sharpened stakes on a low stone footing, two rails and raking braces behind (-z); +z is the outer face. The stake pitch
@@ -297,7 +297,7 @@ function buildVernRestStop(G,o){reseed(8071+(o.v|0));const wood=vC(vPick(VPAL.wo
   for(const s of[-1,1]){vPst('vPost',s*4.8,0,z1,.07,y1+.05,wood);vBeam([s*4.8,y1,z1],[s*5.6,0,5.6],.025,vC(0xa89878),'vRope');vB('vWood',s*5.6,0,5.6,.12,.25,.12,0,wood);}
   for(let k=0;k<5;k++)vB('vIron',-4.8+k*2.4,y0-.05,FZ+.08,.1,.1,.16,0,vC(0x2e2a26));}
  vfHitch(-5.8,4.4,5.0,0,wood);vnSacks(-2.6,0,2.4,4);kput('vThatchB',[-7.6,.35,2.2],qEuler(0,.3,0),[1.4,.7,1.0],vC(vPick(VPAL.thatch)));for(let k=0;k<3;k++)vPst('vClayPot',2.4+k*.5,0,1.1,.2,.6,vC(vPick([0x9a5a38,0xb87a4a])));
- vnPaving(0,.02,1.6,10,3.4,0,fl,14);vnFolk(-1,2.8,3,1.6);}
+ vnPaving(0,.02,1.6,10,3.4,0,fl,14);}
 // variant 1: the platform built out on the cliff edge (+z is the drop)
 function vfRestStopCliff(o,wood,trim,org,rock,rockD,rockL,fl){const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),sh=vC(vPick([0x8a6a4a,0x7a5a3e,0x9a7a56]));
  vnReg('Rest stop (cliff platform)',0,0,9.5,6,{type:['infrastructure'],part:'cliff platform'});
@@ -321,7 +321,7 @@ function vfRestStopCliff(o,wood,trim,org,rock,rockD,rockL,fl){const st=vC(vPick(
  vfHitch(2.4,-2.4,7.0,0,wood);
  {for(const x of[.4,5.8])for(const z of[1.8,4.6])vPst('vPost',x,0,z,.08,2.8,wood);for(const z of[1.8,4.6])vB('vWood',3.1,2.7,z,5.6,.14,.14,0,wood);
   kput('vClothB',[3.1,2.95,3.2],vQ(0,-.08,0),[6.0,.05,3.4],org);vB('vStone',3.1,0,4.75,5.4,.45,.5,0,rockL);vB('vWood',3.1,0,3.2,1.6,.75,.9,0,wood);}
- vnBarrel(-1.6,0,1.2,.4,.95,wood);vnSacks(-1.0,0,-.4,3);vnFolk(2.6,.6,3,1.6);}
+ vnBarrel(-1.6,0,1.2,.4,.95,wood);vnSacks(-1.0,0,-.4,3);}
 
 VERN.def({key:'vern_governor_palace',name:"Governor's House",family:'civic',tags:{type:['civic','single-family dwelling'],wealth:'civic',lit:true},w:42,d:36,h:24,build:buildVernGovernorPalace});
 VERN.def({key:'vern_guard_tower',name:'Guard tower and barracks',family:'civic',tags:{type:['military','civic'],wealth:'civic',lit:true},w:26,d:20,h:19,build:buildVernGuardTower});

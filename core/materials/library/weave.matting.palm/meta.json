@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.983,
+    0.965
+   ],
+   "seam_before": [
+    1.313,
+    1.078
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.4,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.08,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.9,
+   "rough_var": 0.15,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "weave",
+  "id": "weave.matting.palm",
+  "metal": 0,
+  "roughness": 0.9,
+  "scale": [
+   0.9,
+   0.9
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "weave.matting.palm.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a247c8-774f-75a4-8880-6a0ef63aebaa), 2026-12-05, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour.",
+  "reuse": "split date-palm khus matting: Solta's salt baskets, bale wraps and rick covers; any palm-leaf mat, screen or basket",
+  "sha1": "97b37c041e69c0f32d4ec95af7cc481cd5e7fd82"
+ }
+}

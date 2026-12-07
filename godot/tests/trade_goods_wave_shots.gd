@@ -6,8 +6,19 @@ extends SceneTree
 ## row_a, row_b   the wave's goods in two rows of seven, three-quarters front, a 1.75 m post at the row's end for scale
 ## oils           cooking oil and petroleum side by side: the jar crate and the naphtha drum
 ## close_<n>      each good alone, close, three-quarters front
+## --batch=T2|T3|T4 draws that batch instead (rows of up to nine, laid by their own widths; no oils):
+##   <batch>_row_<r>, <batch>_close_<n>
 const ROW_A := ["cookingoil", "ship-timber", "coal", "fireclay", "alkali", "timber", "peat"]
 const ROW_B := ["copper", "zinc", "gunpowder", "silica-sand", "clay", "brick", "tin"]
+const BATCHES := {
+	"T2": ["sugar", "whiskey", "coffee", "rum", "wool", "tobacco", "scotch", "hashish", "beer", "tequila", "fruit", "sake",
+		"cigars", "rubber", "mezcal", "eggs", "milk", "medicine"],
+	"T3": ["almanacs", "fine-ceramics", "cheese", "wormwick", "goldwork", "furniture", "glass", "plaid", "weapons", "clothes",
+		"opium", "armor", "cushion-wool", "ivory", "abyss-lac", "ship-hulls", "oversea-luxuries"],
+	"T4": ["firearms", "scrapgoods", "relics", "ancient-alloys", "servomotors", "power-relays", "circuits", "ancient-biogel",
+		"photonic-opals", "mech-parts", "ancient-sensors", "microchips", "rockets", "inferior-biogel", "processor-cores", "genecraft"],
+}
+var batch := ""
 const STEP := 0.85
 var out_dir := "user://trade_goods_wave_shots"
 var cam: Camera3D
@@ -19,6 +30,8 @@ func _initialize() -> void:
 	for raw: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if raw.begins_with("--out="):
 			out_dir = raw.trim_prefix("--out=").trim_prefix("\"").trim_suffix("\"")
+		if raw.begins_with("--batch="):
+			batch = raw.trim_prefix("--batch=").to_upper()
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var w := Node3D.new()
 	root.add_child(w)
@@ -63,6 +76,9 @@ func _initialize() -> void:
 	g.material_override = gm
 	w.add_child(g)
 	var cat := KratorItemCatalog.shared()
+	if batch != "":
+		_lay_batch(w, cat)
+		return
 	var rows := [ROW_A, ROW_B]
 	for r in rows.size():
 		var row: Array = rows[r]
@@ -105,6 +121,61 @@ func _initialize() -> void:
 		var k2 := i if i < ROW_A.size() else i - ROW_A.size()
 		var at := Vector3((float(k2) - 3.0) * STEP, 0.17, float(r2) * 3.0)
 		views.append(["close_%02d_%s" % [i + 1, String(all[i])], at + Vector3(0.55, 0.55, 0.85), at])
+
+
+## a batch's goods in rows of nine, each laid by its own width (a long good takes its length), a 1.75 m post at each row's end
+func _lay_batch(w: Node3D, cat: KratorItemCatalog) -> void:
+	var goods: Array = BATCHES[batch]
+	cam = Camera3D.new()
+	cam.fov = 38.0
+	w.add_child(cam)
+	cam.current = true
+	var z := 0.0
+	var row_i := 0
+	for r0 in range(0, goods.size(), 9):
+		var row: Array = goods.slice(r0, r0 + 9)
+		var x := 0.0
+		var deep := 0.0
+		var placed: Array = []
+		for g: String in row:
+			var n := cat.instantiate_good(g)
+			if n == null:
+				push_error("no prop for " + g)
+				continue
+			w.add_child(n)
+			var bb := _aabb(n)
+			n.position = Vector3(x - bb.position.x, 0.0, z)
+			placed.append([g, n.position + Vector3(bb.position.x + bb.size.x * 0.5, 0.0, 0.0), bb.size])
+			print("%s: %s  %.2f x %.2f x %.2f m" % [g, KratorItemCatalog.good_prop_id(g), bb.size.x, bb.size.z, bb.size.y])
+			x += bb.size.x + 0.25
+			deep = maxf(deep, bb.size.z)
+		var post := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.16
+		cm.height = 1.75
+		post.mesh = cm
+		post.position = Vector3(x + 0.2, 0.875, z)
+		w.add_child(post)
+		var mid := Vector3(x * 0.5, 0.25, z)
+		views.append(["%s_row_%d" % [batch.to_lower(), row_i], mid + Vector3(0.0, 0.35 * x + 0.8, 0.55 * x + 1.2), mid])
+		for pl: Array in placed:
+			var sz: Vector3 = pl[2]
+			var at: Vector3 = (pl[1] as Vector3) + Vector3(0.0, sz.y * 0.45, 0.0)
+			var d := maxf(0.9, 1.6 * maxf(sz.x, maxf(sz.y, sz.z)))
+			views.append(["%s_close_%02d_%s" % [batch.to_lower(), r0 + placed.find(pl) + 1, str(pl[0])], at + Vector3(0.45, 0.5, 0.75).normalized() * d, at])
+		z += deep + 2.5
+		row_i += 1
+
+
+func _aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var b: AABB = (n.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
 
 
 func _process(_dt: float) -> bool:

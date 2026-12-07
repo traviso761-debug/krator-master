@@ -14,6 +14,5 @@ const FAMILIES=[
  {name:'Capital statuary and planters',keys:['lk-colossus-watcher','lk-statue-phalanx','lk-statue-conclave','lk-statue-rebirth','lk-colossus-coil','lk-statue-ouroboros','lk-statue-gyre','lk-statue-chronicle','lk-statue-manifold','lk-statue-paradox','lk-statue-tesseract','lk-statue-chorus','lk-planter-helix','lk-shrubbery-coil','lk-planter-urn']},
  {name:'The capital works',keys:['lk-bronzehall','lk-dockstore','lk-boil']},
  {name:'Vessels',keys:['lz-barge']},
- {name:'Beasts',keys:['frilled','burden']},
  {name:'The reliquary',keys:['lz-reliquary']}
 ];
