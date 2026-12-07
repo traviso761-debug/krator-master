@@ -39,6 +39,8 @@ STATUES += DECO
 K, KS = 24, 8
 PLEAT = 0.10                          # the pleats' depth at the hem
 CUFF = 1.25                           # the sleeve's flare at the cuff
+POSE_HOOK = None
+DECO = {}                              # the last Deco robe's rings, for a caller that dresses it further (--lib)
 HAND = ('wrist', 'finger', 'metacarpal')
 ARM = ('upperarm', 'lowerarm')
 
@@ -167,6 +169,7 @@ def body(key, kind):
         z0 = lid_z(s); pb.rotation_euler = (LID, 0, 0); bpy.context.view_layer.update()
         if lid_z(s) > z0: pb.rotation_euler = (-LID, 0, 0)
     pose(rig, kind, F)
+    if POSE_HOOK: POSE_HOOK(rig, F)                        # a caller's own posing (legs, more bows): --lib
     W = rig.matrix_world
     neck = (W @ rig.data.bones['neck01'].head_local).z
     hip = (W @ rig.data.bones['upperleg01.L'].head_local).z
@@ -305,8 +308,9 @@ def loft(bm, rings, cap0=True, cap1=True):
     if cap0: bm.faces.new(list(reversed(V[0])))
     if cap1: bm.faces.new(V[-1])
 
-def deco_robe(out, bm, reg, arm, hip):
-    """the Deco robe as a bmesh: the column, the collar and the sleeves"""
+def deco_robe(out, bm, reg, arm, hip, parts=('column', 'sleeves'), seat=None):
+    """the Deco robe as a bmesh: the column, the collar and the sleeves. parts: which of them to draw; seat: a seated
+    figure's seat height (the column stops there on the hip's ring grown a little, no skirt)"""
     J = JOINTS; F = J['F']; sh = J['shoulder']; nk = J['neck'].z
     dirs = [(math.cos(2 * math.pi * (k + .5) / K), math.sin(2 * math.pi * (k + .5) / K)) for k in range(K)]
     body = [(v.co.x, v.co.y, v.co.z) for i, v in enumerate(bm.verts) if reg[i] == 'body']
@@ -332,7 +336,8 @@ def deco_robe(out, bm, reg, arm, hip):
             e = pleat * front if k % 2 else 0.0
             out.append((x + dx / L * e, y + dy / L * e))
         return out
-    rings = [(0.0, skirt(0, FLARE, PLEAT)), (knee, skirt(knee, FLARE * .45, PLEAT * .6))] + rings
+    if seat is None: rings = [(0.0, skirt(0, FLARE, PLEAT)), (knee, skirt(knee, FLARE * .45, PLEAT * .6))] + rings
+    else: rings = [(seat, support_ring(rings[0][1], dirs, .03))] + rings
     # the collar: a ledge at the shoulder, a short stepped band round the neck
     neckp = near(nk + .01, nk + .07)
     col = support_ring(neckp, dirs, .012)
@@ -340,12 +345,13 @@ def deco_robe(out, bm, reg, arm, hip):
     # the mantle: the shoulder ring drawn in toward the collar, so the shoulders slope in two planes
     top = rings[-1][1]; mant = [(x * .62 + cx * .38, y * .62 + cy * .38) for x, y in top for cx, cy in [(0.0, sum(q[1] for q in top) / len(top))]]
     R += [[(x, y, sh + .045) for x, y in mant], [(x, y, sh + .045) for x, y in col], [(x, y, nk + .02) for x, y in col]]
-    loft(out, R)
+    DECO.update({'rings': rings, 'col': col, 'mant': mant, 'sh': sh, 'nk': nk})
+    if 'column' in parts: loft(out, R)
     # the sleeves: one bent tube per arm, a prism on the upper arm and one on the forearm, mitred at the elbow (their
     # shared ring lies in the plane that halves the bend), each a closed convex piece; the section is one shape, the
     # farthest the arm reaches round both bones, carried from the upper arm's frame to the forearm's by the bend
     sd = [(math.cos(2 * math.pi * (k + .5) / KS), math.sin(2 * math.pi * (k + .5) / KS)) for k in range(KS)]
-    for s in 'LR':
+    for s in ('LR' if 'sleeves' in parts else ''):
         a, e, b = J['upperarm01.' + s], J['lowerarm01.' + s], J['wrist.' + s]
         d1 = (e - a).normalized(); d2 = (b - e).normalized(); L1, L2 = (e - a).length, (b - e).length
         u1 = d1.cross(Vector((0, 0, 1))); u1 = u1.normalized() if u1.length > .2 else d1.cross(Vector((1, 0, 0))).normalized()
@@ -495,7 +501,7 @@ KIT += [(k, p) for p, pr in zip(['offer', 'pray', 'orans', 'cross', 'heart', 'bl
 if '--kit' in args: STATUES = [(k, p, 'deco') for k, p in KIT]
 if '--poses' in args:                                     # the pose sheet: every pose once, on nine people, Deco
     STATUES = [(k, kind, 'deco') for k, kind in zip(['m45', 'w30', 'm70', 'w45', 'm25', 'w65', 'm55', 'w20', 'm35'], POSES)]
-for key, kind, style in STATUES:
+for key, kind, style in ([] if '--lib' in args else STATUES):   # --lib: another script runs this one for its functions
     if ONLY and '%s-%s' % (key, kind) not in ONLY and key not in ONLY: continue
     if ONLY_STYLE and style != ONLY_STYLE: continue
     statue(key, kind, style)
