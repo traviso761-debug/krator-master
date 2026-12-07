@@ -31,7 +31,13 @@
                           PLAN-CHAPTERHOUSES.md question 3); dr the drum {x, z, r, h, cone}, y its wall's top
      D.noTower            the Order's forms muted where the host cannot have a tower (Lux): the whisper cell stays sealed in a
                           plain block, no bell frame
-     D.noBand             no blue-and-white band (Lux) */
+     D.noBand             no blue-and-white band (Lux): none on the galleries, none round the drum
+     D.noGlyphs           no glyph panels, banners or blue plaques on the gate, the street wall and the stele (Lux: the gate's curve
+                          kept, its bronze boss the only mark)
+     D.storey(g, lv, col, H)   optional: {m, c}, the material and colour of range g's storey lv (Silkhead: an ashlar ground storey
+                          under a timber one); else 'wall' and col.wall
+     D.galMat, D.galCol   optional: the galleries' piers, arches and the beam over them in another material and colour (Silkhead's
+                          timber galleries); else 'wall' and col.wall */
 (function(root){
  'use strict';
  const K=root.KHALL||(typeof KHALL!=='undefined'?KHALL:null);if(!K)throw new Error('core/hall: 10-core-hall.js first');
@@ -69,11 +75,12 @@
   const yTop=g=>pl+g.levels.reduce((a,b)=>a+b,0);
   for(const g of F.ranges){if(g.id==='drum'||g.id==='tower')continue;const w=g.x1-g.x0,d=g.z1-g.z0,cx=(g.x0+g.x1)/2,gz=(g.z0+g.z1)/2;
    box('plinth',cx,0,gz,w+.3,pl,d+.3,0,col.stone);
-   const block=(y,h)=>{if(g.id==='front'){box('wall',(g.x0+pas.x0)/2,y,gz,pas.x0-g.x0,h,d,0,col.wall);box('wall',(pas.x1+g.x1)/2,y,gz,g.x1-pas.x1,h,d,0,col.wall);
-     if(y>pl+.01)box('wall',0,y,gz,pas.x1-pas.x0,h,d,0,col.wall);else box('wall',0,y+3.2,gz,pas.x1-pas.x0,h-3.2,d,0,col.wall);}else box('wall',cx,y,gz,w,h,d,0,col.wall);};
+   const block=(y,h,lv)=>{const sm=D.storey?D.storey(g,lv,col,H)||{}:{},bm=sm.m||'wall',bc=sm.c==null?col.wall:sm.c;
+    if(g.id==='front'){box(bm,(g.x0+pas.x0)/2,y,gz,pas.x0-g.x0,h,d,0,bc);box(bm,(pas.x1+g.x1)/2,y,gz,g.x1-pas.x1,h,d,0,bc);
+     if(y>pl+.01)box(bm,0,y,gz,pas.x1-pas.x0,h,d,0,bc);else box(bm,0,y+3.2,gz,pas.x1-pas.x0,h-3.2,d,0,bc);}else box(bm,cx,y,gz,w,h,d,0,bc);};
    let y=pl,roofed=true;
    for(let lv=0;lv<g.levels.length;lv++){const h=g.levels[lv];
-    if(cutLv==null||lv<cutLv)block(y,h);else if(lv===cutLv){for(const q of F.rooms.filter(r=>r.range===g.id&&r.level===lv))room(q);roofed=false;}
+    if(cutLv==null||lv<cutLv)block(y,h,lv);else if(lv===cutLv){for(const q of F.rooms.filter(r=>r.range===g.id&&r.level===lv))room(q);roofed=false;}
     y+=h;}
    if(cutLv!=null&&cutLv>=g.levels.length)roofed=true;if(!roofed)continue;
    if(D.roof)D.roof(g,yTop(g),P,col,H);else{const lx=w>=d;hip('roof',cx,yTop(g),gz,lx?w+1.2:d+1.2,lx?d+1.2:w+1.2,Math.max(1.4,Math.min(w,d)*.3),lx?0:Math.PI/2,col.roof);}
@@ -94,16 +101,17 @@
    items(q);}
   function items(q){for(const i of L.items){if(i.room!==q.id)continue;
    if(i.kind==='piece'){out.pieces.push({key:i.key,x:i.x,y:i.y,z:i.z,ry:i.ry,room:q.id,ceiling:i.y+q.h});continue;}
+   if(i.block==='hanglamp')continue;   /* a cut opens the ceiling it hangs from: not drawn, floating (its record and light stay in the layout) */
    const b=BLOCK[i.block]||[1,'wood'],h=i.block==='bed'||i.block==='seat'||i.block==='desk'||i.block==='workbench'?b[0]:Math.min(b[0],i.h||b[0]);
    box(b[1],i.x,i.y,i.z,i.w,h,i.d,0,i.block==='seat'||i.block==='bed'?col.tim:b[1]==='cloth'?VNC.saffron:b[1]==='metal'?0x4a4a4e:b[1]==='stone'?col.stone:col.dark);out.blocks++;}}
   /* the galleries: parabolic arches on piers round the court, a deck over them where the ranges have two storeys, the Order's band */
-  const gal=F.gallery?F.gallery.w:2.2,two=F.storeys>1,gy=pl+ht.h0;
+  const gal=F.gallery?F.gallery.w:2.2,two=F.storeys>1,gy=pl+ht.h0,gm=D.galMat||'wall',gc=D.galCol==null?col.wall:D.galCol;
   if(cutLv!==0)for(const s of[['N',I.z0],['S',I.z1],['W',I.x0],['E',I.x1]]){const f=s[0],ax=f==='N'||f==='S',a0=ax?I.x0:I.z0,a1=ax?I.x1:I.z1,l=a1-a0,nb=Math.max(2,Math.round(l/3.2));
    const inn=f==='N'||f==='W'?gal:-gal,line=s[1]+inn,bw=l/nb;
-   for(let k=0;k<=nb;k++){const a=a0+l*k/nb;if(f==='S'&&Math.abs(a)<pas.x1)continue;box('wall',ax?a:line,pl*.6,ax?line:a,.42,ht.h0-.25,.42,0,col.wall);}
-   for(let k=0;k<nb;k++){const b0=a0+bw*k+.21,b1=a0+bw*(k+1)-.21;if(f==='S'&&Math.abs((b0+b1)/2)<pas.x1)continue;parab(ax?'x':'z',b0,b1,pl*.6+ht.h0*.42,line,ht.h0*.5-.5,.2,col.wall,'wall');}
+   for(let k=0;k<=nb;k++){const a=a0+l*k/nb;if(f==='S'&&Math.abs(a)<pas.x1)continue;box(gm,ax?a:line,pl*.6,ax?line:a,.42,ht.h0-.25,.42,0,gc);}
+   for(let k=0;k<nb;k++){const b0=a0+bw*k+.21,b1=a0+bw*(k+1)-.21;if(f==='S'&&Math.abs((b0+b1)/2)<pas.x1)continue;parab(ax?'x':'z',b0,b1,pl*.6+ht.h0*.42,line,ht.h0*.5-.5,.2,gc,gm);}
    const cx=ax?(a0+a1)/2:line,cz=ax?line:(a0+a1)/2;
-   box('wall',cx,pl+ht.h0-.45,cz,ax?l:.5,.45,ax?.5:l,0,col.wall);
+   box(gm,cx,pl+ht.h0-.45,cz,ax?l:.5,.45,ax?.5:l,0,gc);
    if(!D.noBand){const off=f==='N'||f==='W'?.26:-.26;box('plaster',cx+(ax?0:off),pl+ht.h0-.38,cz+(ax?off:0),ax?l:.04,.16,ax?.04:l,0,VNC.blue);box('plaster',cx+(ax?0:off),pl+ht.h0-.22,cz+(ax?off:0),ax?l:.04,.08,ax?.04:l,0,VNC.white);}
    if(two){box('timber',ax?cx:(s[1]+line)/2,gy-.18,ax?(s[1]+line)/2:cz,ax?l:gal,.18,ax?gal:l,0,col.dark);box('timber',cx,gy+.9,cz,ax?l:.06,.06,ax?.06:l,0,col.tim);}
    else hip('roof',ax?cx:(s[1]+line)/2,gy,ax?(s[1]+line)/2:cz,ax?l:gal+.4,ax?gal+.4:l,.5,0,col.roof);}
@@ -115,13 +123,13 @@
    if(cutLv===0){cyl('wood',dr.x,pl*.6,dr.z,R-.1,pl*.4+.02,col.inner);cyl(dm,dr.x,pl,dr.z,R,1,dw,{open:true,seg:36});items(dq);}
    else{cyl('stone',dr.x,pl*.6,dr.z,R+.25,pl*.4,col.stone);cyl(dm,dr.x,pl,dr.z,R,h,dw,{seg:36});
     for(const y of[pl+h*.42,pl+h-.6])cyl('plaster',dr.x,y,dr.z,R+.06,.12,VNC.white,{open:true,seg:36});
-    cyl('plaster',dr.x,pl+h-.55,dr.z,R+.03,.22,VNC.blue,{open:true,seg:36});
+    if(!D.noBand)cyl('plaster',dr.x,pl+h-.55,dr.z,R+.03,.22,VNC.blue,{open:true,seg:36});
     const nw=Math.max(6,Math.round(R*1.4));for(let k=0;k<nw;k++){const a=(k+.5)/nw*Math.PI*2;if(Math.abs(Math.sin(a)-1)<.05)continue;
      disc('plaster',dr.x+Math.sin(a)*(R+.06),pl+h*.62,dr.z+Math.cos(a)*(R+.06),a,.55,.08,VNC.white);disc('glass',dr.x+Math.sin(a)*(R+.1),pl+h*.62,dr.z+Math.cos(a)*(R+.1),a,.42,.04,VNC.dark);}
     door(dr.x,pl,dr.z+R+.04,0,1.6,2.6);
     if(D.drumRoof)D.drumRoof(dr,pl+h,P,col,H);else{
     const cn=dr.cone,ct=D.cone==null?VNC.tile:D.cone;cone('tile',dr.x,pl+h,dr.z,R+.7,cn,ct);
-    const ly=pl+h+cn*.62,lr=Math.max(.9,R*.16);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box('timber',dr.x+Math.sin(a)*lr,ly,dr.z+Math.cos(a)*lr,.14,1.4,.14,0,col.dark);}
+    const lr=Math.max(.9,R*.16),ly=pl+h+cn*Math.max(.62,1-(lr+.25)/(R+.7));   /* the lantern stands where the cone has narrowed inside its posts */for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box('timber',dr.x+Math.sin(a)*lr,ly,dr.z+Math.cos(a)*lr,.14,1.4,.14,0,col.dark);}
     cyl('timber',dr.x,ly,dr.z,lr+.1,.12,col.dark);cone('tile',dr.x,ly+1.4,dr.z,lr+.35,1.1,ct);ball('bronze',dr.x,ly+2.65,dr.z,.22,VNC.brass);}}}
   /* the tower over the whisper cell: the host's form, the Order's bell, the finial that is the aerial; the sealed cell is not opened */
   {const t=Cp.tower,tx=(t.x0+t.x1)/2,tz=(t.z0+t.z1)/2,tw=t.x1-t.x0;reg('the tower ('+(t.form||'the chapter\'s')+')',tx,tz,tw/2,t.h+2);
@@ -136,15 +144,15 @@
    const wall=(x0,x1,z0,z1)=>{if(x1-x0<.05&&z1-z0<.05)return;box('wall',(x0+x1)/2,0,(z0+z1)/2,Math.max(t,x1-x0),wh,Math.max(t,z1-z0),0,col.wall);};
    wall(c.x0,g.x0-1.4,z-t,z);wall(g.x1+1.4,c.x1,z-t,z);wall(c.x0,c.x0+t,c.z0,c.z1);wall(c.x1-t,c.x1,c.z0,c.z1);
    for(const sx of[-1,1]){const px=gx+sx*(g.w/2+.7),ph=g.h+1.6;box(pm,px,0,z-.3,1.4,ph,1.2,0,pc);box(pm,px,ph,z-.3,1.1,.35,.9,0,pc);
-    for(let k=0;k<3;k++)box('plaster',px,.8+k*((ph-1.4)/3),z+.31,.8,.5,.04,0,k%2?VNC.glyph:VNC.blue);
-    box('cloth',px,ph-2.6,z+.34,.7,2.1,.03,0,VNC.saffron);}
+    if(!D.noGlyphs){for(let k=0;k<3;k++)box('plaster',px,.8+k*((ph-1.4)/3),z+.31,.8,.5,.04,0,k%2?VNC.glyph:VNC.blue);
+     box('cloth',px,ph-2.6,z+.34,.7,2.1,.03,0,VNC.saffron);}}
    parab('x',g.x0,g.x1,0,z-.3,g.h,.38,col.wall,'wall');box('wall',g.x0-.19,0,z-.3,.38,.05,1.2,0,col.wall);
-   box('plaster',gx,g.h+.05,z+.32,1.1,1.1,.05,0,VNC.blue);ball('bronze',gx,g.h+.6,z+.36,.32,VNC.brass);
-   for(let i=0;i<Math.floor((c.x1-c.x0)/2.4);i++){const x=c.x0+1.2+i*2.4;if(Math.abs(x-gx)<g.w/2+1.6)continue;box('plaster',x,1.2,z+.01,.9,.9,.04,0,i%3?VNC.glyph:VNC.blue);}}
+   if(!D.noGlyphs)box('plaster',gx,g.h+.05,z+.32,1.1,1.1,.05,0,VNC.blue);ball('bronze',gx,g.h+.6,z+.36,.32,VNC.brass);
+   if(!D.noGlyphs)for(let i=0;i<Math.floor((c.x1-c.x0)/2.4);i++){const x=c.x0+1.2+i*2.4;if(Math.abs(x-gx)<g.w/2+1.6)continue;box('plaster',x,1.2,z+.01,.9,.9,.04,0,i%3?VNC.glyph:VNC.blue);}}
   /* the forecourt: the blue pool, the stele of the vow, a tree and a bench */
   if(cutLv==null||cutLv===0){const p=Cp.pool,s=Cp.stele;
    if(D.pool)D.pool(p,P,col,H);else{cyl('plaster',p.x,0,p.z,p.r+.35,.4,VNC.blue,{seg:40});cyl('water',p.x,.02,p.z,p.r,.4,VNC.water,{seg:40});}
-   box('stone',s.x,0,s.z,1.1,.4,.7,0,col.stone);box('stone',s.x,.4,s.z,.8,2.3,.24,0,col.stone);box('plaster',s.x,1.4,s.z+.13,.5,.5,.02,0,VNC.blue);
+   box('stone',s.x,0,s.z,1.1,.4,.7,0,col.stone);box('stone',s.x,.4,s.z,.8,2.3,.24,0,col.stone);if(!D.noGlyphs)box('plaster',s.x,1.4,s.z+.13,.5,.5,.02,0,VNC.blue);
    const tx=-s.x;cyl('timber',tx,0,s.z,.18,2.4,col.dark,{seg:8});ball('wood',tx,2.8,s.z,1.4,VNC.tree);box('timber',tx+1.6,0,s.z,1.8,.45,.45,0,col.tim);}
   if(D.court)D.court(F,P,col,H,cutLv);
   return out;}

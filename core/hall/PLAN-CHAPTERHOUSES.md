@@ -166,5 +166,37 @@ Not yet: the round windows' relief rings are flat rings; the galleries' arches a
 Roketstad's chapter (HM-15) is `hl_rep_hall_chapter` on the Republic's halls page (`vncDraw`'s `cone` option gives it
 slate); Dilihan's (HM-13b) is `dil_hall_chapter` on its own halls page (`kits/dilihan` `build.py --halls`), taking `vncDraw`'s two
 new hooks, `D.pool` (the turquoise impluvium) and `D.court` (shade sails, zeer jars, the jali parapet); Dalab's (HM-17, the regional chapter) is `dalab_hall_chapter` on Dalab's set page (`kits/dalab/extra/87hr`, `87hs`; `vncDraw`'s
-`D.pylon` gives it andesite pylons; no red and no teal; its old `dalab_chapterhouse` stays until C5); the rest of C2 on this layer is done; Yuni's engine (C3: Yuni, Locus, Verge) and Jimjam, Ys, Kautoa, Lux (C4) are next;
-nothing is placed in a town (C5).
+`D.pylon` gives it andesite pylons; no red and no teal; its old `dalab_chapterhouse` stays until C5); the rest of C2 on this layer is done. Nothing is placed in a town (C5).
+
+### C3-C4 as built (2026-12-07, the owner: "do yuni engine chapters and other remaining chapters")
+
+Every chapter the table marks to be built is drawn now, each on a page of its host's (whole, cut at the ground, cut at the upper
+storey), each verified with `--assert` and the halls' checks in their chapters mode (`kits/iziz-vernacular/hall_verify.py`).
+
+- **The engine-neutral drawer**: `core/hall/80-core-hall-chapter-draw.js` (`KHALL.drawChapter`, `KHALL.chapterFoot`; `[G data]`)
+  draws the Order's chapter through an adapter, so one drawing serves every engine; adapters `core/hall/host/90` (core/engine,
+  `hceDraw`), `core/hall/host/91` (the catalog's asset engine, `hccDraw`) and `kits/yuni/extra/59w` (the Yuni engine and Locus's
+  fork, `ychDraw`). Its hooks beyond vncDraw's: `drumRoof`, `noTower`, `noBand`, `noGlyphs`, `storey`, `galMat`/`galCol`. Test
+  `node core/hall/test-hall-chapter-draw.js`.
+- **On the Vernacular layer (vncDraw)**: Verge (HM-09: Yuni earth on a terrace below a laterite scarp, `settlements/verge`
+  `build.py --chapter`), Blakhed (HM-18: rubble, slab roofs, a wind-break forecourt, the ice store, `settlements/blakhed
+  --chapter`), Jimjam (HM-13: banded brick, a cobalt course, a jharokha, the clustered-chimney tower, on the Jimjam kit page beside
+  the older `jj_order_chapterhouse`), Ys (HM-17b: shell vaults with lipped round windows, a conch drum, nacre pylons, a scallop fan,
+  the tide pool, the urchin spire, on Ys's kit page) and Porta Marr (HM-11b: ochre lime, barrel tile, cantera, iron galleries, a
+  merchant's watch tower with the signal mast, `kits/marr` target halls).
+- **On the Yuni engine (C3)**: Yuni (HM-08, the original) and Ostrukh (HM-07) on `kits/yuni` `--chapters`; Locus's cell (HM-08b,
+  on piles, tin spire) on `kits/locus` `--chapters`.
+- **On core/engine (C4)**: Kautoa (HM-12, on piles, bamboo and thatch, the Sumba spire as the drum's roof and mast, carved posts)
+  on `kits/islanders` `--chapters`; Lux (HM-16, muted: no tower, no band, no glyphs, Eternian stone and grey tile, beside the
+  unchanged `et_historians_house`) on `kits/eternian` `--chapters`.
+- **On the catalog's asset engine**: Silkhead (HM-14, the regional house: stone and cedar framing, a palisaded court, the timber
+  watch tower, the press house and the expedition yard) on `kits/korona` `--chapters` (the Korona kit's Silkhead set is the kit
+  the table said was owed).
+- **The Order's lantern** stood at 0.62 of the cone's height, where the cone is wider than the lantern: it now stands where the
+  cone has narrowed inside its posts (both drawers).
+
+Questions for the owner: Blakhed's cone is drawn in grey stone slabs (the table's row) although question 3's answer named only
+Kautoa and Roketstad as exceptions; Jimjam's table row asked for a slate ribbed cone and it was kept terracotta for the same answer.
+Not done: none is placed in its town (C5); Lux's chapter stands beside its existing house rather than round it (core/hall has no
+frame that reuses an existing building); Verge's two terraces and the cataract, Ostrukh's Xanadu terraces, and each host's other
+gaps are in its KNOWN_ISSUES.md.

@@ -2,6 +2,7 @@
 """Headless check for the Eternian kit.
 
   python3 verify.py dist/eternian.html [--views "Opening|Small tents"] [--cut] [--night] [--cam cx,cy,cz,tx,ty,tz]
+  python3 verify.py dist/eternian-chapters.html --assert   (build.py --chapters: the Order's chapterhouse at Lux, the halls' checks)
                                      [--assert] [--eval "()=>..."] [--out shots] [--size 1280x800] [--only key1,key2] [--all-views]
 
 Serves dist/ over HTTP, routes three.min.js to a local r128 (offline), loads in headless Chromium (SwiftShader), waits for
@@ -42,6 +43,14 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
   R.push({name:'statue-poses',ok:FG.length>0&&!bp.length,detail:bp.length?'figures in a pose outside '+POSES.join('|')+': '+bp.map(h=>h.pose).join(', '):FG.length+' figures, none striding: '+Object.keys(PC).sort().map(k=>k+' '+PC[k]).join(', ')});}
  const M=A.materials();R.push({name:'material-records',ok:!!(M&&M.records&&M.records.length>15),detail:M?M.records.length+' records, '+M.records.filter(r=>r.lib).length+' from the library':'none'});
  return R;}"""
+# build.py --chapters (dist/eternian-chapters.html): the Order's chapterhouse at Lux and the Historians' house; the checks that need
+# the whole sheet (every def placed, the statues' eyes and poses) are left to dist/eternian.html, and the halls' checks run
+# (kits/iziz-vernacular/hall_verify.py, chapters mode: hall-records, hall-layouts, chapterhouses)
+CHAPTERS = any(os.path.basename(x).startswith('eternian-chapters') for x in sys.argv[1:])
+CHAPTER_SKIP = {'kit-coverage', 'closed-eyes', 'statue-poses'}
+if CHAPTERS:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'iziz-vernacular'))
+    import hall_verify
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False
     q = ['t=4']
@@ -59,7 +68,13 @@ async def run(a):
         if e.strip() or errs: bad = True
         for x in errs[:8]: print('pageerror:', x)
         if a.assert_:
-            for r in await pg.evaluate(ASSERT_JS):
+            res = await pg.evaluate(ASSERT_JS)
+            if CHAPTERS:   # build.py --chapters: the page lays out the chapter only, so the whole-sheet checks give way to the halls' own
+                res = [r for r in res if r['name'] not in CHAPTER_SKIP]
+                miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/chapter|historians/.test(k))")
+                res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'the chapter and the Historians\' house placed (the chapters page lays out only those; the sheet is dist/eternian.html)'})
+                res += await pg.evaluate(hall_verify.hall_js('ETHALL', chapters=True))
+            for r in res:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
             from check_trades import trades_check   # the Voth census table (src/68-et-trades.js), checked against the source

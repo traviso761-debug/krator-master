@@ -38,6 +38,7 @@
   "50-core-hall-town.js",
   "60-core-hall-chapter.js",
   "70-core-hall-chapter-plan.js",
+  "80-core-hall-chapter-draw.js",
   "94h-vnh-hall-furnish.js"
  ],
  "external": [

@@ -41,6 +41,30 @@
       fixed repeats (`JJ_DOME_REPEAT`), judged from a distance only; wood, canvas and iron are still flat colour (the
       library has `wood.timber`, `cloth.canvas`, `metal.iron` if they should be textured). Judge the scales at eye level.
 
+## The Order's chapterhouse on core/hall (jj_hall_chapter, 2026-12-07)
+
+- [ ] **The cone is the Order's terracotta, not slate.** PLAN-CHAPTERHOUSES.md's row HM-13a lists "the drum under a slate ribbed
+      cone"; the owner's answer to question 3 keeps the cone terracotta everywhere but Kautoa and Roketstad, so `JJH_DRESS` gives no
+      `cone`. One line (`cone: 0x2f3440`) if the owner wants Jimjam's slate after all.
+- [ ] **The jharokha stands over the inner passage, not over the street gate.** The drawer's street wall is 3.2 m and the gate is a
+      free-standing arch between two pylons: nothing would bear an oriel over it. It is on the front range's forecourt face, in line
+      with the gate (whole view only).
+- [ ] **The gate's arch and pylons are banded brick.** `vncDraw` builds the parabolic arch and the pylons in the wall's item
+      (`D.pylon` only gives them a stone colour); the existing chapterhouse's yellow-brick frustum pylons are not reproduced. The
+      pylons take Cut-marble caps (the `court` hook).
+- [ ] **The galleries' arcades are straight piers under a band** (the drawer's, PLAN-CHAPTERHOUSES.md "Not yet"), not the brick
+      ogee arches of Jimjam's own loggias.
+- [ ] **The Long Count copy room** is the record's own room (core/hall's `own`), furnished like the others (benches, shelves,
+      lamps); the day-keepers' tables, the Raja's Eye log and the solstice sightline through the lantern are not drawn.
+- [ ] **The kit page bundles the catalog without its detail maps** (`furniture_bundle.bundle(['jimjam', 'oidong'])`, tex off):
+      the cuts' seven Oidong pieces are plain-coloured. `tex=True` adds the maps (about 2 MB) if wanted.
+- [ ] **69c's group-transform stack, kept off the sheet; the city page may need the same.** The Vernacular's helpers (69c) turn
+      `useGroupXF`/`endGroupXF` into a stack and wrap `kput`. Jimjam's accessories (`jjPlaceAccessory`, e.g. the Library's two oil
+      braziers) open a group in the world's frame inside a building's group, which the stack composes twice: on the first build
+      with 69c the braziers were drawn far off their place (`registered-volumes-non-empty` failed on them). `src/69a5-jj-xf-keep.js`
+      and `69c5-jj-xf-restore.js` keep the sheet's own three round 69c. The city page (`dist/jimjam.html`) loads 69c with the same
+      accessories and no restore: its accessories may be misplaced the same way (not checked here).
+
 ## Level of detail (core/lod)
 
 - [x] No LOD: `core/lod` now takes over the kit sheet (README, "Level of detail"): 1.78 M to 0.56 M triangles at the

@@ -68,3 +68,20 @@ the prompts are in `core/materials/PLAN.md` (Islanders).
 The owner: "remove all dark voids and make all windows, doors and portals actual doors or windows that have transparency". The page loads `core/door` (KDOOR, KGLASS, KDOORHOST) and the engine draws it (`core/engine/36o-open.js`: `svLeaf`, `svDoorway`, `svPane`, `svRoom`). A door leaf is a KDOOR record with a stable id (`<def key>.<placement>.d<n>`), shut unless the builder drew it standing open; **E** opens or shuts the one within reach (walking or flying), and `KDOOR.open(id, {by: 'npc'})` does the same for a quest or an NPC. A door on a body with nothing behind it is locked. `_api.openings()`, `_api.doorExport()` and `_api.doorState()` are on the probe. Where the page has `core/walk`, each door's doorway is blocked while it is shut and clear while open (`KDOOR.walk`), and any wall box standing in an unlocked doorway is switched off (`svOpenWalk`).
 
 What it changed here: every door `isWall` cuts has its plank leaf (shut, it opens into the room); the Kautoa corner towers', the palace wall towers' doors and the granary's hatch are locked leaves (solid bodies); the windmill tower's dark window is the room card. Windows stay clear unglazed openings with their shutters: the Islanders glaze nothing. The isle demo's city page builds the kit dry (`bundles.py` ISK), so there the leaves are drawn shut into the buckets with no records.
+
+## The Order of Historians at Kautoa (HM-12; core/hall, 2026-12-07)
+
+`python3 tools/build.py kits/islanders --chapters` writes `dist/islanders-chapters.html` (manifest `build-manifest-chapters.json`;
+the kit's sheet `dist/islanders.html` is unchanged): the Order's chapterhouse at Kautoa (`core/hall/PLAN-CHAPTERHOUSES.md`, the
+row HM-12), core/hall's record (`KHALL.chapter`, node HM-12, seed 39211) drawn by `KHALL.drawChapter` through the core/engine
+adapter (`core/hall/host/90-hall-engine-chapter.js`, `hceDraw`) in Kautoa's dress (`extra/71-is-hall-chapter.js`: `ISHALL`, the
+kit's spec on core/hall; `isHcDress`; the def `ie-order-chapter`, seed 39201). The whole house stands on a plank deck on a grid
+of piles (lift 1.8 m), a flight up to the gate between two carved posts with no ancestor on them (painted rings, lozenges, the
+white moon: `isHcPost`); bamboo walls, golden thatch hips (`isHip`) on the ranges; the drum under a Sumba spire (`isSpire`: the
+skirt dropping past the wall head, the tower of thatch, the short ridge) with the mast out of its ridge, which is the aerial; the
+tower over the whisper cell a timber tower with a thatch skirt and a thatch cap over the Order's bell; woven panels (`patWeave`)
+on the upper galleries. Variants: whole, ground cut, upper cut (the cut storey's rooms opened, the Order's Oidong pieces placed
+with FURNISH: the page bundles the catalog's `oidong` culture). The page's one row is `extra/89-is-chapter-rows.js`, in place
+of `src/89-rows.js`. `python3 verify.py dist/islanders-chapters.html --assert` runs the kit's checks less those that need the
+whole sheet (every def placed, the mines on their nodes, the fauna) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
+chapters mode: hall-records, hall-layouts, chapterhouses).

@@ -86,7 +86,7 @@ function vncDraw(G,E,H,D,o){o=o||{};reseed(D.seed+50+(H.seed%97));const F=H.fram
     kput('vncRing',[x,pl+h*.62,z],vQ(a,Math.PI/2,0),[.55,1,.55],white);kput('vncDisc',[x,pl+h*.62,z],vQ(a,Math.PI/2,0),[.48,.06,.48],vC(0x1c2a3a));}
    vnDoor(dr.x,pl,dr.z+R+.04,0,1.6,2.6,'vStone',white,col.dark,false);
    const cone=dr.cone,ct=D.cone==null?tile:vC(D.cone);kput('vncCone',[dr.x,pl+h,dr.z],null,[R+.7,cone,R+.7],ct);
-   const ly=pl+h+cone*.62,lr=Math.max(.9,R*.16);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;vPst('vPost',dr.x+Math.sin(a)*lr,ly,dr.z+Math.cos(a)*lr,.07,1.4,col.dark);}
+   const lr=Math.max(.9,R*.16),ly=pl+h+cone*Math.max(.62,1-(lr+.25)/(R+.7));   /* the lantern stands where the cone has narrowed inside its posts */for(let k=0;k<8;k++){const a=k/8*Math.PI*2;vPst('vPost',dr.x+Math.sin(a)*lr,ly,dr.z+Math.cos(a)*lr,.07,1.4,col.dark);}
    kput('vncDisc',[dr.x,ly,dr.z],null,[lr+.1,.12,lr+.1],col.dark);kput('vncCone',[dr.x,ly+1.4,dr.z],null,[lr+.35,1.1,lr+.35],ct);vBall('vBall',dr.x,ly+2.65,dr.z,.22,brass);
    if(vLit())vBall('vBulb',dr.x,ly+.7,dr.z,.3);}}
  /* the tower over the whisper cell: the host's form, the Order's bell, the finial that is the aerial; the sealed cell is not opened */

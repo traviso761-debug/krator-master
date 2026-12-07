@@ -19,6 +19,21 @@ two warehouses), plus the helper gallery, 9 furniture pieces and 2 placeholder p
 front view and an eye-level view in the view menu, every row has an aerial, and several have their own
 (courts, the wall joints, the solstice sightline).
 
+**The Order's chapterhouse on core/hall** (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, HM-13, step C4): `jj_hall_chapter`
+(`src/87hr-jj-hall-record.js`, `JJHALL`, a `KHALL.spec`; `src/87hs-jj-halls.js`, the dress) is the Long Count chapter of forty-five
+monks in the Order's common form, drawn by the Iziz Vernacular's chapter drawer (`kits/iziz-vernacular/extra/87hc`, `vncDraw`, read
+in place with its helpers 69b/69c, the hall drawer 87ha and the halls' furnishing pass 94h) in Jimjam's dress: banded red and yellow
+brick, Cut-marble sills, jambs and copings, a cobalt mosaic string course, flat roofs behind banded parapets, the drum in banded
+brick under the Order's terracotta cone, a marble jharokha over the inner passage, and the tower a Tudor clustered chimney stack (six
+shafts in the six reliefs under one cap, the tallest at the outer corner carrying the aerial). The sheet stands it whole, cut at
+the ground and cut at the upper storey east of the Civic row's end (`targets/kit/89z-rows.js`: a def marked `apart` is not laid in
+a row, so no site moved), beside the older `jj_order_chapterhouse` (CH_G, `74b-jj-celestial.js`, untouched). The cuts' Oidong
+benches and radio console come from the catalog (the kit page bundles `jimjam` and `oidong`). Views: `Order chapterhouse on
+core-hall — whole and cuts`, `— gate`, `— three quarter`, `— tower`, `— ground cut above`, `— upper cut above`, `— beside the older
+one`. Checks: `verify.py dist/jimjam-kit.html --assert` runs `hall-records`, `hall-layouts` and `chapterhouses`
+(`kits/iziz-vernacular/hall_verify.py`). `src/69a5-jj-xf-keep.js` and `69c5-jj-xf-restore.js` keep the sheet's own group transform
+round the Vernacular's helpers (KNOWN_ISSUES.md).
+
 * `DESIGN.md`: the style brief as built (palette, materials, wealth tiers, lighting, the solstice rule).
 * `API.md`: the contract: registry, layout, helpers, constants, how to add a building.
 * `AGENT-BRIEF.md`: the brief the building agents worked from (helper conventions, materials, verification).

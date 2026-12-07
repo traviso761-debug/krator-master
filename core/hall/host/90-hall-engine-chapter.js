@@ -11,7 +11,8 @@
      hceP(mk, oz, lift)    the adapter itself
    The cut's catalog pieces (the Order's Oidong pieces: the page must bundle the catalog's oidong culture) are placed with FURNISH;
    the record goes to VNH_SITES and the count to window._hallFurn, the names the halls' checks read
-   (kits/iziz-vernacular/hall_verify.py, chapters mode). */
+   (kits/iziz-vernacular/hall_verify.py, chapters mode). A placed Oidong piece is retagged culture 'order', style 'oidong' in
+   core/tags (hceTagOrder), as the Vernacular's halls tag them. */
 var VNH_SITES = (typeof VNH_SITES !== 'undefined' && VNH_SITES) ? VNH_SITES : [];
 if (typeof window !== 'undefined') window.VNH_SITES = VNH_SITES;
 function hceP(mk, oz, lift) {
@@ -31,6 +32,12 @@ function hceP(mk, oz, lift) {
       box(k('wood'), x + s * .05, y + lift, z + oz + q * .05, Math.abs(q) * w + .04, h, Math.abs(s) * w + .04, c, 0); door(x, y + lift, z + oz, ry, w, h); }
   };
 }
+/* the Order's Oidong pieces are tagged culture 'order', style 'oidong' in core/tags until the oidong culture joins its vocabulary
+   (as kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js tags them); the record's tags are read again at every audit */
+function hceTagOrder(r) {
+  const T = (typeof SVTAGS !== 'undefined' && SVTAGS) ? SVTAGS : null, q = T && r.id != null && T.get ? T.get(String(r.id)) : null;
+  if (q && q.tags && q.tags.culture === 'oidong') { q.tags.culture = 'order'; if (q.tags.style == null) q.tags.style = 'oidong'; }
+}
 function hceDraw(E, H, D, o) {
   o = o || {}; const ft = KHALL.chapterFoot(H), lift = o.lift == null ? 0 : o.lift, cut = o.cut || null, Hc = cut ? Object.assign({}, H, { id: H.id + '.' + cut }) : H;
   const L = E.layout(H), out = KHALL.drawChapter(H, L, hceP(D.mk || {}, ft.oz, lift), D, { cut });
@@ -39,6 +46,6 @@ function hceDraw(E, H, D, o) {
   for (const p of out.pieces) { site.pieces++;
     if (typeof KratorFurniture === 'undefined' || !KratorFurniture.FURN_BY_KEY[p.key]) { if (S.missing.indexOf(p.key) < 0) S.missing.push(p.key); continue; }
     const r = FURNISH(p.key, p.x, p.y + lift, p.z + ft.oz, p.ry);
-    if (r && !r.error) S.pieces++; else S.errors.push(p.key + ': ' + (r && r.error || 'not placed')); }
+    if (r && !r.error) { S.pieces++; hceTagOrder(r); } else S.errors.push(p.key + ': ' + (r && r.error || 'not placed')); }
   VNH_SITES.push(site); return out;
 }
