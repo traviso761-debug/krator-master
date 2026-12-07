@@ -662,6 +662,20 @@ func _build_azure_dream_monastery() -> void:
 						stats["azure_cots"] += 1
 				proto.free()
 
+	# the dreamers' gear round the cots (XaFurnish's hall program): censer, turning screen, keeper's lamp, tablets,
+	# the waking booth; the cots' two rows kept clear
+	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
+	var taken: Array = []
+	for row in range(2):
+		taken.append([hx, hz - 4.2 + float(row) * 8.4, 9.2, 1.1])
+	var dp: Dictionary = xa_furnish.call("plan_hall", "dream", {"name": "AzureDreamHall", "origin": Vector3(hx, hy, hz),
+		"w": w, "d": d, "h": h, "back_wall": "south"}, taken)
+	for r_v: Variant in (dp["records"] as Array):
+		(r_v as Dictionary)["y"] = hy + 0.03
+	var dfz: RefCounted = xa_furnish.new()
+	dfz.call("draw", hroot, dp["records"], "DreamGear", false, 60.0)
+	stats["dream_gear"] = int((dfz.get("stats") as Dictionary)["pieces"])
+
 	# Relay Lamp Prayer Wheel on a solid world-PBR stone plinth beside the Dream Road approach
 	var pw_x := hx + 16.5
 	var pw_z := hz - 12.0

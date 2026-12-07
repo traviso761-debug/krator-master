@@ -226,6 +226,19 @@ func load_post(key: String) -> bool:
 	if key == "strongwall":
 		place_runtime_glb(interiors_root, "res://data/xanadu/gihon_fifth_bullion_scale.glb",
 			"StrongwallAssayScale", Vector3(4.2, hy + 0.03, 13.5), 0.0, 1.0, Vector3(2.0, 2.0, 1.6), ibody)
+	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
+	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
+	var taken := [[0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
+		[5.4, 14.8, 0.9, 0.4], [0.0, 16.5, 0.9, 0.9], [-5.2, 17.2, 0.6, 0.5], [5.2, 17.2, 0.5, 0.5]]
+	if key == "strongwall":
+		taken.append([4.2, 13.5, 1.1, 0.9])
+	var gp: Dictionary = xa_furnish.call("plan_hall", "garrison", {"name": "GarrisonWatchHall", "origin": Vector3(0.0, hy, 14.0),
+		"w": 16.0, "d": 12.0, "h": 5.2, "back_wall": "north"}, taken)
+	for r_v: Variant in (gp["records"] as Array):
+		(r_v as Dictionary)["y"] = hy + 0.03
+	var gfz: RefCounted = xa_furnish.new()
+	gfz.call("draw", interiors_root, gp["records"], "GarrisonGear", false, 60.0)
+	stats["garrison_gear"] = int((gfz.get("stats") as Dictionary)["pieces"])
 
 	# Sparse hardy scrub trees around post outside perimeter
 	var tree_pts := []

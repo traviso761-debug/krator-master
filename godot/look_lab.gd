@@ -92,6 +92,19 @@ func _ready() -> void:
 				_tip_panel.visible = false
 		)
 		layer.add_child(_btn_insp)
+		# the look's keys as buttons too, under Inspect (look_key: the same code the keys run)
+		var keys_row := HBoxContainer.new()
+		keys_row.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		keys_row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		keys_row.position = Vector2(-12, 46)
+		keys_row.add_theme_constant_override("separation", 3)
+		for kb: Array in [["Tier", "T", KEY_T], ["Hour -", "H", KEY_H], ["Hour +", "J", KEY_J], ["Weather", "W", KEY_W], ["Detail", "D", KEY_D],
+				["Tangents", "N", KEY_N], ["Wet", "R", KEY_R], ["Aridity", "A", KEY_A], ["View", "V", KEY_V]]:
+			var b := KratorHostUI._make_btn("%s (%s)" % [kb[0], kb[1]], "%s (%s)" % [kb[0], kb[1]])
+			var code: int = kb[2]
+			b.pressed.connect(func(): look_key(code))
+			keys_row.add_child(b)
+		layer.add_child(keys_row)
 		_tip_panel = PanelContainer.new()
 		_tip_panel.visible = false
 		_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -325,6 +338,18 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		KEY_F2:
 			KratorGalleryNav.return_to_gallery(get_tree())
 			return
+		KEY_I:
+			_inspect_on = not _inspect_on
+			if _btn_insp != null:
+				_btn_insp.set_pressed_no_signal(_inspect_on)
+			return
+		_:
+			look_key(k.keycode)
+
+
+## T H J W D N R A V: the look's settings (the keys, and the buttons under Inspect)
+func look_key(code: int) -> void:
+	match code:
 		KEY_T:
 			var names: Array = KratorLook.TIER_NAMES
 			var keep_w := float(look["wet"])
@@ -349,11 +374,6 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 			look["aridity"] = 0.5 if ar < 0.25 else (1.0 if ar < 0.75 else 0.0)
 		KEY_V:
 			_debug = (_debug + 1) % DEBUG_VIEWS.size()
-		KEY_I:
-			_inspect_on = not _inspect_on
-			if _btn_insp != null:
-				_btn_insp.set_pressed_no_signal(_inspect_on)
-			return
 		_:
 			return
 	_apply()

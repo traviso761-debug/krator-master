@@ -1,6 +1,7 @@
 extends SceneTree
 ## Unit test for the unified, interchangeable Settlement Governance & Faction System
-## (denominated in canonical Izani Talents across all 8 Godot-native settlements)
+## (denominated in canonical Izani Talents across the 8 core Godot-native settlements and the 7 Xanadu Sphere polities;
+## Mav's Refuge joins only through the additive KSimWorldPolities.register_mavs_refuge)
 
 var passes := 0
 var fails := 0
@@ -19,7 +20,7 @@ func _initialize() -> void:
 	print("=== ksim_governance_test ===")
 	var world := KSimWorldPolities.build_canonical_world()
 	ok("Canonical world built (factions=%d, settlements=%d)" % [world.factions.size(), world.governances.size()],
-		world.factions.size() == 20 and world.governances.size() == 8)
+		world.factions.size() == 27 and world.governances.size() == 15)
 
 	# Verify all 8 Godot-native settlements have active interchangeable KSimGovernance
 	var all_8 := ["longsong_monastery", "skywatch", "esper", "guari", "airuna", "tiguantin_viejo", "solta", "mantis"]
@@ -28,6 +29,15 @@ func _initialize() -> void:
 		if not world.governances.has(sid):
 			have_all = false
 	ok("All 8 Godot-native settlements wired into KSimWorldPolities", have_all)
+
+	# The Xanadu Sphere open-world polities are part of the canonical world; Mav's Refuge is not
+	var sphere_7 := ["erewhon", "theodiga_city", "gihon", "strongbow", "lightwall", "godshearth_camp", "twins_pass"]
+	var have_sphere := true
+	for sid: String in sphere_7:
+		if not world.governances.has(sid):
+			have_sphere = false
+	ok("All 7 Xanadu Sphere settlements wired into KSimWorldPolities", have_sphere)
+	ok("Mav's Refuge stays out of the canonical world (registered additively)", not world.factions.has("mavs_refuge"))
 
 	var longsong: KSimFaction = world.factions["longsong_monastery"]
 	var qiblai: KSimFaction = world.factions["qiblai_prismarchy"]
@@ -66,7 +76,7 @@ func _initialize() -> void:
 		xanadu.treasury_talents - xanadu_before],
 		swapped and xanadu.treasury_talents > xanadu_before and int(esper_gov.metrics["archetype_swaps"]) == 1)
 
-	# Strict global double-entry Talent conservation across ALL 20 polities
+	# Strict global double-entry Talent conservation across ALL 27 polities
 	var res := world.conservation_residual()
 	ok("Global faction Talents strictly conserved (residual=%.6f T)" % res, res < 1e-4)
 

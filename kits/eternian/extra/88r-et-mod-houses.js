@@ -286,9 +286,12 @@ function etModDrawHexBody(spec,H,o){
 
  if(hasDoor){
   const frontZ=cz+R0*ET_HEX_AP+(opt.qilou?-.52:.16);
-  etModPortalTrim(cx,y0+doorH,frontZ,doorW,H);
+  /* an ogee's tambour starts .06 under the wall's top; a qilou's door stands back under its arcade */
+  const drop=(spec.ogee||rs.ogee)?.10:etModEaveDrop(spec.roofH,topR*ET_HEX_AP);
+  etModPortalTrim(cx,y0+doorH,frontZ,doorW,H,opt.qilou?null:etModTrimRoom(wallTopY,y0+doorH,storeys,drop));
  }
- return{wallTopY,apexY,topR,frontZ:cz+R0*ET_HEX_AP};
+ /* eaveK: the eave's drop per metre out from the wall (the hip's pitch; an ogee's tambour leaves the wall's top clear) */
+ return{wallTopY,apexY,topR,frontZ:cz+R0*ET_HEX_AP,eaveK:(spec.ogee||rs.ogee)?0:spec.roofH/(topR*ET_HEX_AP)};
 }
 
 /* Spire / pennant mast extension so every building reaches a crisp vertical silhouette matched to its tier declaration */
@@ -370,12 +373,13 @@ function etModDraw(H){
    etModVerticalFinial(0,wy+F.roofH,0,H.lot.h-.35,H);
   });
 
-  etModPortalTrim(Lz.cx,y0+F.door.h,Lz.cz+Lz.hd+.16,F.door.w,H);
+  etModPortalTrim(Lz.cx,y0+F.door.h,Lz.cz+Lz.hd+.16,F.door.w,H,
+   etModTrimRoom(y0+F.storeys*F.sh,y0+F.door.h,F.storeys,etModEaveDrop(F.roofH,Lz.hd)));
   etModApproachStair(Lz.cx,Lz.cz+Lz.hd+.32,y0,F.door.w,H);
   const ctx={
    cx:Lz.cx,cz:Lz.cz,y0,sh:F.sh,wallH:F.storeys*F.sh,roofY:y0+F.storeys*F.sh,
    frontZ:Lz.cz+Lz.hd+.16,doorX:Lz.cx,doorW:F.door.w,doorH:F.door.h,
-   sideX:F.chir*(Lz.fw*.5-.35),winX:F.chir*1.2,yardX:-F.chir*3.2,yardZ:Lz.cz+Lz.hd+.95,spanW:Lz.fw
+   sideX:F.chir*(Lz.fw*.5-.35),winX:F.chir*1.2,yardX:-F.chir*3.2,yardZ:Lz.cz+Lz.hd+.95,spanW:Lz.fw,eaveK:F.roofH/Lz.hd
   };
   etModCyberDress(ctx,H);
   etModSignage(ctx,H);
@@ -519,13 +523,15 @@ function etModDraw(H){
   });
 
   const frontZ=Rc.cz+D0*.5+.16;
-  etModPortalTrim(Rc.cx+F.door.x,y0+F.door.h,frontZ,F.door.w,H);
+  /* a deco parapet has no eave (the wall's top is the limit); a hip's eave drops with its pitch over the half-depth */
+  const drop=H.slots['F.roof']==='canal_deco_parapet'?.05:etModEaveDrop(F.roofH,D0*.5);
+  etModPortalTrim(Rc.cx+F.door.x,y0+F.door.h,frontZ,F.door.w,H,etModTrimRoom(y0+F.storeys*F.sh,y0+F.door.h,F.storeys,drop));
   etModApproachStair(Rc.cx+F.door.x,Rc.cz+D0*.5+.18,y0,F.door.w,H);
   const ctx={
    cx:Rc.cx,cz:Rc.cz,y0,sh:F.sh,wallH:F.storeys*F.sh,roofY:wy,
    frontZ,doorX:Rc.cx+F.door.x,doorW:F.door.w,doorH:F.door.h,
    sideX:Rc.cx+F.chir*(W0*.5-.42),winX:Rc.cx-F.door.x*.6,
-   yardX:Rc.cx+F.chir*(W0*.5+1.35),yardZ:Rc.cz+D0*.32,spanW:W0
+   yardX:Rc.cx+F.chir*(W0*.5+1.35),yardZ:Rc.cz+D0*.32,spanW:W0,eaveK:H.slots['F.roof']==='canal_deco_parapet'?0:F.roofH/(D0*.5)
   };
   etModCyberDress(ctx,H);
   etModSignage(ctx,H);
@@ -564,7 +570,7 @@ function etModDraw(H){
   const ctx={
    cx:Hx.cx,cz:Hx.cz,y0,sh:F.sh,wallH:2*F.sh,roofY:mainRes.wallTopY,
    frontZ:GH.cz+GH.ap+.16,doorX:GH.cx,doorW:F.door.w,doorH:F.door.h,
-   sideX:F.chir*(GH.R*.72),winX:F.chir*1.8,yardX:-F.chir*2.4,yardZ:GH.cz+GH.ap+.65,spanW:GH.R
+   sideX:F.chir*(GH.R*.72),winX:F.chir*1.8,yardX:-F.chir*2.4,yardZ:GH.cz+GH.ap+.65,spanW:GH.R,eaveK:mainRes.eaveK
   };
   etModCyberDress(ctx,H);
   etModSignage(ctx,H);
@@ -615,7 +621,7 @@ function etModDraw(H){
   const ctx={
    cx:Hx.cx,cz:Hx.cz,y0,sh:F.sh,wallH:2*F.sh,roofY:mainRes.wallTopY,
    frontZ:Hx.cz+Hx.ap+.16,doorX:Hx.cx,doorW:F.door.w,doorH:F.door.h,
-   sideX:F.chir*(Hx.R*.78),winX:WL.cx,yardX:F.chir*3.8,yardZ:5.6,spanW:Hx.R
+   sideX:F.chir*(Hx.R*.78),winX:WL.cx,yardX:F.chir*3.8,yardZ:5.6,spanW:Hx.R,eaveK:mainRes.eaveK
   };
   etModCyberDress(ctx,H);
   etModSignage(ctx,H);
@@ -655,7 +661,7 @@ function etModDraw(H){
   cx:Hx.cx,cz:Hx.cz,y0,sh:F.sh,wallH:F.storeys*F.sh,roofY:res.wallTopY,
   frontZ:Hx.cz+Hx.ap+.16,doorX:Hx.cx,doorW:F.door.w,doorH:F.door.h,
   sideX:F.chir*(Hx.R*.52),winX:F.chir*(Hx.R*.42),
-  yardX:-F.chir*(Hx.R*.85),yardZ:Hx.cz+Hx.ap+1.15,spanW:Hx.R
+  yardX:-F.chir*(Hx.R*.85),yardZ:Hx.cz+Hx.ap+1.15,spanW:Hx.R,eaveK:res.eaveK
  };
  etModCyberDress(ctx,H);
  etModSignage(ctx,H);

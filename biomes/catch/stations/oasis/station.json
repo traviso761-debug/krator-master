@@ -1,1 +1,20 @@
-{"name":"Stair's oasis (station 2): the spring hollow through the interior hills, the tugai, the caravans' campground, the Hill's empty slope, the Theodiga tunnel's Stair mouth","out":"catch-oasis.html"}
+{
+ "name": "Stair's oasis (station 2): the spring hollow through the interior hills, the tugai, the caravans' campground with its halts, the merchants' row and the spring's watering line, Stair itself (the Ancients' Hill arcology, ruined), the Theodiga tunnel's Stair mouth and the divers' camp",
+ "out": "catch-oasis.html",
+ "reads": {
+  "24-tex-def.js": "core/materials/record/24-tex-def.js",
+  "41a-core-door.js": "core/door/10-core-door.js",
+  "41b-core-glass.js": "core/door/20-core-glass.js",
+  "41c-core-door-leaf.js": "core/door/30-core-door-leaf.js",
+  "41d-core-ruins.js": "core/ruins/20-core-ruins.js",
+  "41e-core-ruins-host.js": "core/ruins/21-core-ruins-host.js"
+ },
+ "packs": [
+  "biomes/catch/caravan/tents",
+  "biomes/catch/caravan"
+ ],
+ "bundles": {
+  "79b-host-tents.js": "tents",
+  "79c-host-hill.js": "ancients:hill"
+ }
+}
