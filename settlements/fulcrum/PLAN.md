@@ -219,7 +219,7 @@ its water axis):
 
 | Ground | Character | Grammars | Height |
 |---|---|---|---|
-| **The Suites** (east, between Call and Household) | The quarter of the Favored, the Dutiful, the Preceptors: suite towers in threes and sevens over gardens and a basin promenade. The skyline of the city after the Sanctum | `tower`, `garden`, `void` | to 16 storeys |
+| **The Suites** (east, between Call and Household) | The quarter of the Favored, the Dutiful, the Preceptors: suite towers singly and in threes (a comb holds no more: section 6, the packing correction) over gardens and a basin promenade. The skyline of the city after the Sanctum | `tower`, `garden`, `void` | to 16 storeys |
 | **The Offices** (south-south-east, between Household and Petitions) | Accessory government: bureau towers for what the six ministries cannot hold, the Canal Intendancy with its table model of the State's eight canals, the granary board, the customs court | `tower`, `hall` | to 12 storeys |
 | **The Examination Close** (south-south-west, between Petitions and Brush) | The examination hall, a thousand candidates' cells in combs, and the Registry's stack towers: windowless shafts of paper with alabaster seams | `hall`, `dense`, `tower` | stacks to 10 storeys |
 | **The Sealed Close** (west, between Brush and Wardens) | Strangers by leave: the two delegations, the Censorate's house, the bonded basin, the strangers' lodge (section 9) | `sealed`, `hall`, `store` | 3 storeys |
@@ -493,7 +493,7 @@ The owner ruled on this plan's forks on 2026-12-08 (thirty-nine questions; an an
 | 6 | The city was decreed larger than it was built: the Third Water dug in parts, lots staked, gardens on them |
 | 7 | The river passes on the south-west (*tentative*, until F0) |
 | 8 | 4,400 in the core, 13,600 in the Close, 52,000 in the Belt, 5,000 beyond |
-| 9 | The favoured human caste: **the Favored, the Dutiful, the Preceptors** (recorded as given; read here as the caste's three names, in use together, until the owner says they are three grades) |
+| 9 | The favoured human caste: **the Favored, the Dutiful, the Preceptors** (recorded as given). **One caste under three names, not three grades** [the owner, 2026-12-08]: a suite's grade is its floor, not its name |
 | 10 | Their suites are ranked by floor: the higher, the higher the grade |
 | 11 | A few Heirs live in the city itself |
 | 12 | The Hayrant raftsmen have a quarter at the Timber Basin in their own style |

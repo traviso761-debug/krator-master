@@ -844,8 +844,8 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
     varied. **The Geomancers and the Seers keep sealed resident delegations** there (no state keeps an embassy in
     Fulcrum; these are orders the State buys from). **The Order of Historians has no house in Fulcrum**: its only
     chapterhouse in the State is at Lux, **but it runs an intelligence network in the city.**
-    **The favoured caste is the Favored, the Dutiful, the Preceptors** [the owner, 2026-12-08; whether that is one
-    caste under three names or three grades is open]; their suites are ranked by floor. **The Cataclysm destroyed the
+    **The favoured caste is the Favored, the Dutiful, the Preceptors** [the owner, 2026-12-08]: **one
+    caste under three names**, not three grades [the owner, 2026-12-08]; their suites are ranked by floor. **The Cataclysm destroyed the
     Ancient city.** A few Heirs live in the city itself.
     **Ruled from the plan's proposals** [the owner, 2026-12-08]: a lot of 12 m, a block (a comb) of 84 m and a ward of
     420 m, each a hexagon, every ward an island; three straight hexagonal ring canals (the Waters), the third decreed
