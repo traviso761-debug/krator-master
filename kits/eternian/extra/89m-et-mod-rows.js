@@ -69,6 +69,18 @@ const FAMILIES=(function(){
     {key:'et_mod_exile_rich',o:{v:1,frame:'ogee_scale_sanctuary',detailMix:exileMix}}
    ]
   },
+  {
+   name:'The towers of Fulcrum',
+   keys:[
+    {key:'et_tower_suite',o:{v:0}},
+    {key:'et_tower_suite',o:{v:1}},
+    {key:'et_tower_suite',o:{v:2}},
+    {key:'et_tower_bureau',o:{v:0}},
+    {key:'et_tower_bureau',o:{v:1}},
+    {key:'et_tower_stack',o:{v:0}},
+    {key:'et_tower_stack',o:{v:1}}
+   ]
+  },
   /* Canonical Eternal State kit rows (kept intact so kitCoverage() and sheet checks remain 100% green) */
   {name:'Dwellings - poor (P3)',keys:['et_reed_house','et_block_hut','et_canal_row']},
   {name:'Dwellings - middle',keys:['et_canal_house',{key:'et_canal_house',o:{v:1}},'et_court_house','et_corner_turret']},

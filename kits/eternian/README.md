@@ -194,6 +194,36 @@ The owner: "remove all dark voids and make all windows, doors and portals actual
 
 What it changed here: `etWall` hangs each door as a leaf in the wall's middle that opens into the room (locked on a facade over a solid pier bundle: `o.solid`), its glass is KGLASS (`clear`, `lit`, the Deco steel grid over `smoked`), an unglazed poor window is a clear hole (a room card on a solid facade); glazed lancets and the oculus are glass over the room card; the civic doors are bronze double leaves (locked on the pier bundles; the Registry's opens, its front wall now cut for it); the fort's tower doors are locked and their slits room cards. The onyx and alabaster lights stay stone (they are the State's lights, not voids).
 
+## The towers of Fulcrum (ETTOWER on core/modhouse, 2026-12-08)
+
+The owner, scoping Fulcrum (`settlements/fulcrum/PLAN.md` sections 6 and 8): "a few lower rise skyscrapers ... accessory govt
+buildings or suites of the favored human caste - we may want to make some additional modular models for this". Three programmes
+on one hexagonal shaft, on the modular page (`python3 tools/build.py kits/eternian --modular`, the row "The towers of Fulcrum"):
+
+| Def | Programme | Storeys | Roof | What |
+|---|---|---|---|---|
+| `et_tower_suite` | `suite` | 9 to 16 (variants 9, 12, 16) | 36 to 60 m | suites of the favoured caste: a podium hall, the shaft stepping back twice behind ledges (planted or lamped), one suite a floor or three, the grade rising with the floor; a crown stepped in alabaster, a lantern, an ogee or a roof garden |
+| `et_tower_bureau` | `bureau` | 8 to 12 (variants 8, 12) | 31 to 44 m | accessory government: two shafts of offices back to back on a solid record bar, a door on each street |
+| `et_tower_stack` | `stack` | 8 to 10 (variants 8, 10) | 29 to 35 m | the Registry's paper: a windowless shaft, an alabaster seam up each face, a reading room over the hall |
+
+- **The record** is `extra/88t-et-tower-record.js` (`ETTOWER`, `[G data]`): `ETTOWER.house({seed, wealth: 'suite' | 'bureau' |
+  'stack', storeys, capH})` on `KMODHOUSE.create`, the wealth axis carrying the programme (as `kits/iziz-ancient` carries its
+  scale tier on it). A frame (plinth, a podium of two storeys, the shaft's bands and their radii, the crown), a style, a part a
+  slot (`podium`, `door`, `flutes`, `band.<i>`, `terrace.<i>`, `crown`, `bridge`); an edit is a delta by slot id.
+  `ETTOWER.floorsOf(H)` is the floors as data (level, radius, use, suites, grade): what a city's census and the sim's beds and
+  desks read. `H.need` gives suites, people, jobs and the stack's floor area.
+- **The rules** (`ETTOWER.validate`): the roof under the cap (`ETTOWER.CAP_H`, 62 m until the Sanctum podium's parapet is read:
+  the Fulcrum plan's rule is a storey under it), the storeys in the programme's range, the shaft stepping back and never out, the
+  podium on a flower of seven 12 m lots (`FLOWER_R` 16 m), every slot holding a part of its own slot and programme, a suite's
+  grade rising with its floor, no window on a stack.
+- **The drawer** is `extra/88u-et-tower-draw.js` (`etTowerDraw(H)`, `[draw]`): `etWall` faces on `etHexFaces`, window strips with
+  verdigris spandrels between lime pilasters, a hollow floor a storey (`svFloor`), a straight flight a storey along the back face
+  in one well through the setbacks, `FURNISH` by a floor's use. It draws a record and decides nothing; a city passes
+  `{house: H}` or `{storeys, seed}` to the def.
+- **Test:** `node kits/eternian/tests/test-tower.js` (24 checks: the sweep, the floors, determinism, an edit, six negatives).
+- **Measured** (the modular page, 2026-12-08): the 16-storey suite tower about 61,000 triangles and 79 pieces of furniture, the
+  12-storey bureau about 83,000 and 98, the 10-storey stack about 6,300 and 41.
+
 ## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
 
 `python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;

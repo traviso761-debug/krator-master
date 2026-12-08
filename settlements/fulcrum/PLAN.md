@@ -281,9 +281,9 @@ oculus in the stepped crown).
 
 | Model | Shape | Parts (one per slot) | Where |
 |---|---|---|---|
-| **Suite tower** (`et_mod_tower`) | a hexagonal shaft of radius 9 to 12 m, 9 to 16 storeys | podium (two storeys, arcade); suite storey (one suite, or three); setback; crown (stepped, lantern, roof garden); bridge (to a neighbour at a setback) | The Suites. A suite by rank, as the Heirs' are in the Sanctum: the higher floor is the higher grade |
-| **Bureau tower** (`et_mod_bureau`) | two shafts and a link bar, 8 to 12 storeys | podium with a public hall; office storey (rooms off a ring corridor); record storey; crown with a clock or a tube head | The Offices |
-| **Stack tower** (`et_mod_stack`) | a windowless shaft of radius 8 m, 10 storeys, alabaster seams | plinth with a reading room; stack storey; crown | The Examination Close. Its stock is paper by the tonne in drawn presses (section 12) |
+| **Suite tower** (`et_tower_suite`, **built**) | a hexagonal shaft of radius 9 to 12 m, 9 to 16 storeys | podium (two storeys, arcade); suite storey (one suite, or three); setback; crown (stepped, lantern, roof garden); bridge (to a neighbour at a setback) | The Suites. A suite by rank, as the Heirs' are in the Sanctum: the higher floor is the higher grade |
+| **Bureau tower** (`et_tower_bureau`, **built**) | two shafts and a link bar, 8 to 12 storeys | podium with a public hall; office storey (rooms off a ring corridor); record storey; crown with a clock or a tube head | The Offices |
+| **Stack tower** (`et_tower_stack`, **built**) | a windowless shaft of radius 8 m, 8 to 10 storeys, alabaster seams | plinth with a reading room; stack storey; crown | The Examination Close. Its stock is paper by the tonne in drawn presses (section 12) |
 | **Comb house** (`et_mod_comb`) | six dwellings round a light court on seven lots, three storeys, party walls | ground (shop or workroom); dwelling storey; roof (loft, drying rack, garden) | `dense` combs |
 | **Comb granary** (`et_mod_granary`) | seven or nineteen hexagonal bins of radius 5 m under one roof, a crane and a quay | bin; head house; crane bay | `store` combs. 2,100 t of grain in seven bins |
 | **Frame house** (`et_mod_frame`) | a stripped Ancient frame (a kept builder's skeleton) with timber dwellings hung in its bays | bay dwelling; stair; walkway | The Frame Ward |
@@ -293,6 +293,15 @@ oculus in the stepped crown).
 
 *Height cap, proposed:* no human roof stands higher than the Sanctum podium's parapet ("height is rank"); the number
 is read from the Sanctum's records in F2, and the tallest suite tower is set a storey under it.
+
+**Built so far (2026-12-08): the three towers.** They are one record engine of their own, `ETTOWER`
+(`kits/eternian/extra/88t-et-tower-record.js`, on `KMODHOUSE.create`), not frames inside `ETMOD`: `ETMOD`'s 130 KB of records
+and their digests stay as they were. `ETTOWER.house({seed, wealth: 'suite' | 'bureau' | 'stack', storeys})` gives the frame, the
+slots and the floors as data (`floorsOf`: level, radius, use, suites, grade), and `H.need` the suites, people, desks and stack
+area the census and the sim read. Measured on the kit's modular page: a 16-storey suite tower stands 59.7 m (20 suites, 113
+people), a 12-storey bureau 44.1 m (312 desks), a 10-storey stack 34.5 m (1,400 m2 of presses). The cap is held at 62 m until
+the Sanctum's parapet is read (F0). What the first cut leaves out is in `kits/eternian/KNOWN_ISSUES.md`: rooms inside a
+floor, the ring corridor, the clock or tube head on a bureau's crown, the bridge joined to a neighbour.
 
 ## 9. The sealed delegations
 
@@ -446,7 +455,7 @@ settles the unit before anything is tuned.
 |---|---|---|
 | **F0** | The site at 1:1: ground, river, the two State canals, the old city's bearing. The river's side settled | a site sheet; the city pound's level and the lock drops known |
 | **F1** | `KCITY.hex` as records, and `core/city/hex/test-city-hex.js` (`tools/ktest.js`). **The records half is done** (2026-12-08): 28 checks. The laying half (the steps on a bound instance, the infill by grammar) comes with F3 | 49 cells inside the Second Water; no two lots overlap; no lot on a canal, a Way or the core; every ward a landing and a bridge; the six ramp feet met within 0.5 m; one plan, one hash |
-| **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each | `kits/eternian` `verify.py --assert`; the height cap read and held |
+| **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each. **Done: the suite, bureau and stack towers (`ETTOWER`).** Owed: the comb house, comb granary, frame house, canal fork, seal wall and gate | `kits/eternian` `verify.py --assert`; the height cap read and held |
 | **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance | budgets set from it; `tools/asbuilt` clean |
 | **F4** | The grammars: one comb of each on a district sheet, then one ward of each district | each district told apart in a plain render at 400 m |
 | **F5** | The Close: the towers, the Sealed Close and both houses, the eight kept buildings in their sunken forecourts | the seal's two exits only; no iron in the cordon; every kept building on the old bearing |

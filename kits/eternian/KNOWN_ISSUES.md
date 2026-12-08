@@ -109,3 +109,19 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
   has no cellar storey. The own room "the bricked cellar" is a ground-floor room of the front range.
 - [ ] **The chapter is on its own page only** (`dist/eternian-chapters.html`), not on the kit's sheet or the modular page.
 - [ ] **`extra/chapter/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only); both files are `[draw]`.
+
+## The towers of Fulcrum (ETTOWER, 2026-12-08)
+
+- [ ] **A floor is one room.** A suite's floor has no walls inside it (a suite of three a floor is three beds in one hexagon), an
+  office floor no ring corridor: the record's floors carry the use and the count, the drawer furnishes the hexagon. Rooms as
+  `kits/interiors` items from the record are owed (`core/modhouse` `interior`), as ETMOD's houses have them.
+- [ ] **No way out onto a garden crown.** The last flight ends at the top storey; the roof garden is seen from outside only.
+- [ ] **The bridge is a stub.** `bridge_stub` is a railed deck shut by a bronze gate at the first setback; joining two towers
+  of a comb is the city's (`settlements/fulcrum/PLAN.md` step F3), which will need the two ledges at one level.
+- [ ] **The height cap is a placeholder.** `ETTOWER.CAP_H` is 62 m; the rule is a storey under the Sanctum podium's parapet,
+  to be read from `kits/ancients/targets/sanctum` when Fulcrum's site is laid (step F0).
+- [ ] **No level of detail.** A suite tower draws every storey's glass, floor, flight and furniture at any distance; a ward of
+  towers needs `FC.LOD` lifted into `core/lod` first (ruled, step F3).
+- [ ] **The record bar is solid.** The bureau's bar is a block of record store with no rooms and no way through between the
+  two shafts above the ground.
+- [ ] **`extra/88t` and `extra/88u` are not in PORT.md** (`tools/audit_port.py` reads `src/` only): `88t` is `[G data]`, `88u` `[draw]`.
