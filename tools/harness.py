@@ -1283,6 +1283,8 @@ UNIVERSAL_JS = "(cap)=>{" + FIND_JS + """
  lap('regOccupancy');
  R.ruins=(typeof KRUINS!=='undefined'&&typeof KRUINS.report==='function'&&KRUINS.watched&&KRUINS.watched.length)?(()=>{ try{ return {rep:KRUINS.report(), neg:KRUINS.selfTest()}; }catch(e){ return {error:String(e)}; } })():null;
  lap('ruins');
+ R.doorcut=(typeof globalThis.KDOORCUT==='object'&&globalThis.KDOORCUT)?(()=>{ const o={}; for(const k in globalThis.KDOORCUT){ const T=globalThis.KDOORCUT[k]||{};
+   if(T.planned) o[k]={planned:T.planned, cut:T.cut||0, uncut:T.uncut||0, first:JSON.stringify((T.first||[]).slice(0,3)).slice(0,400)}; } return o; })():null;
  const over=[]; let src=null; const B=(typeof BIO!=='undefined')?BIO:(window.BIO||null);
  if(B&&typeof B.capReport==='function'){ src='BIO.capReport'; try{ for(const r of (B.capReport()||[])) over.push((r.kit?r.kit+'/':'')+(r.item||'?')+' '+r.count+' > '+r.cap+(r.why?' ('+r.why+')':' (no capWhy)')); }catch(e){ over.push('capReport threw: '+e); } }
  else if(sc){ src='scene scan, cap '+cap; sc.traverse(o=>{ if(o.isInstancedMesh&&o.count>cap&&!(o.userData&&o.userData.capOk))
@@ -1593,6 +1595,22 @@ def load_budget(here, html):
     return None, "BUDGETS.json has no entry for %s" % base
 
 
+DOORS_EXPECTED = "tools/asbuilt/doors_expected.json"
+
+
+def doors_expected(html):
+    """K1's expected failures: {builder: uncut doors accepted} for a page (by its file name, as BUDGETS.json keys pages), from
+    tools/asbuilt/doors_expected.json. A count may only fall: a page over its count fails `doors-cut`."""
+    try:
+        with open(os.path.join(ROOT, DOORS_EXPECTED), encoding="utf-8") as fh:
+            pages = json.load(fh).get("pages", {})
+    except (OSError, ValueError):
+        return {}
+    base = os.path.basename(str(html).split("?")[0])
+    got = pages.get(base) or pages.get(os.path.splitext(base)[0]) or {}
+    return {k: v["uncut"] if isinstance(v, dict) else v for k, v in got.items() if not k.startswith("_")}
+
+
 def survey_checks(here, checks=None):
     """The survey's opt-in checks (SURVEY + OPTIN_CHECKS) this verify runs: `checks` (SURVEY, a name, or names), plus those
     the build is listed for in tools/checks_optin.json, plus KRATOR_CHECKS."""
@@ -1801,6 +1819,16 @@ class VerifyPage:
                     for r in ru["rep"]:
                         U.append(("ruins: " + r["name"], r["ok"], r["detail"][:400]))
                     U.append(("ruins: negative (core/ruins selfTest)", ru["neg"]["ok"], ru["neg"]["detail"]))
+            if R.get("doorcut"):   # K1 (tools/asbuilt/FIX-PLANS.md plan 3): every door a hollow-wall builder planned is cut
+                exp = doors_expected(self.html)
+                for k, T in sorted(R["doorcut"].items()):
+                    n, lim = T["uncut"], exp.get(k)
+                    msg = "%d planned, %d cut, %d uncut" % (T["planned"], T["cut"], n)
+                    if n and lim is not None and n <= lim:
+                        U.append(("doors-cut: " + k, True, "EXPECTED FAILURE (%d recorded in %s): %s; first %s" % (lim, DOORS_EXPECTED, msg, T["first"])))
+                    else:
+                        U.append(("doors-cut: " + k, not n, msg + ("; first " + T["first"] if n else "")
+                                  + (" (over the %d recorded in %s)" % (lim, DOORS_EXPECTED) if n and lim is not None else "")))
             if R["seat"] is not None:   # core-seat's sweeps (core/host/95b-host-seat.js, core/terrain/SEAT.md), when the page takes them
                 st = R["seat"]
                 bad = [k for k in ("contact", "clear", "doors", "stairs") if not st.get("error") and st[k]["nFails"]]

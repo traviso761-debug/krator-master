@@ -43,6 +43,13 @@ everywhere"). In a fresh worktree run `python3 tools/lfs_needs.py <build> --pull
 (`T.ok`, `T.neg` with a fault and a fix, `T.done()`), never a local `ok`. Commit with `python3 tools/commit.py -F msg.txt`
 (a message file, the staged text checked for a BOM, mojibake and CRLF). No apostrophe or colon in a view or check name.
 
+**Interiors are read back as built (2026-12-07; `tools/asbuilt/FIX-PLANS.md` plan 3).** A build with interiors runs `tools/asbuilt`
+on its page before it is called done, keeps `<build>/asbuilt/REVIEW.md` current, and joins `ASBUILT_NIGHTLY` in `test_all.py` with
+its counts in `tools/asbuilt/budgets.json` (a count may only fall). A builder that draws walls round planned rooms cuts every
+planned door and counts them in `globalThis.KDOORCUT` (`kits/interiors/API.md` section 7): `verify.py --assert` fails an uncut
+door (`doors-cut`) unless `tools/asbuilt/doors_expected.json` records it. The set records pass `kits/interiors/tests/test-asbuilt-records.js`
+and `test-furnish-floor.js` (both in `test_all`; their expected lists may only shrink). `README.md` has the rule.
+
 **Merging and committing (the 2026-12-03 sweep; `HANDOFF-SESSION-ARCHITECTURE.md` section 9).** Merge with `git merge
 --no-commit`, then `commit.py -F` (`--no-edit` skips it, and the merge loses its Co-Authored-By line). Generated files
 (dist pages, tex packs, `build-inputs.json`, `page-packs.json`) take either side and are rebuilt, never hand-merged. After a

@@ -174,6 +174,9 @@ async def run(a):
                 if errs:
                     print('  page errors:', errs[:3])
                 await pg.wait_for_timeout(1500)
+                # K3: the furnishing floor's targets (furnish_targets.json), for an adapter with no sparseTarget of its own
+                with open(os.path.join(HERE, 'furnish_targets.json'), encoding='utf-8') as fh:
+                    await pg.add_script_tag(content='window.ASBUILT_TARGETS=' + json.dumps(json.load(fh)) + ';')
                 await pg.add_script_tag(content=adapter)
                 await pg.add_script_tag(content=probe)
                 info = await pg.evaluate('()=>ASBUILT.begin()')
@@ -349,7 +352,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
     lvl = P['name'] or ''
     o.append('<text x="%d" y="34" font-size="24" font-weight="bold">%s, as built: y %.2f%s</text>' % (ML, e(u['name']), P['y'], (' and ' + ', '.join('%.2f' % q for q in P['also'])) if P['also'] else ''))
     o.append('<text x="%d" y="60" font-size="14" fill="#444">%s%s. Plan cut at y %.2f (walls black, the outer shells grey); rooms from the records, coloured by use; '
-             'findings numbered (U unclaimed volume, H height, D door, P piece, O overlap, F unfurnished, S sparse). Page metres, north up (-z).</text>'
+             'findings numbered (U unclaimed volume, H height, D door, P piece, R reach, O overlap, F unfurnished, S sparse). Page metres, north up (-z).</text>'
              % (ML, e(lvl), '' if P['real'] else ' (no storey recorded here)', P['y'] + 1.2))
     o.append('<text x="%d" y="80" font-size="12" fill="#777">tools/asbuilt/asbuilt.py, adapter %s; x %.0f..%.0f, z %.0f..%.0f</text>' % (ML, e(a.adapter), r['x0'], r['x1'], r['z0'], r['z1']))
     o.append('<g clip-path="url(#plan)"><clipPath id="plan"><rect x="%d" y="%d" width="%.1f" height="%.1f"/></clipPath>' % (ML, MT, w * s, d * s))
@@ -515,6 +518,66 @@ def report(out, info, results, sheets, allf, prep, a, page):
         fh.write('\n'.join(L) + '\n')
 
 
+# ---------------------------------------------------------------- K4 (FIX-PLANS.md plan 3): the tool as a nightly gate
+# The real-fault kinds, counted per page: a door not cut or running into a wall, a piece over a void, a floor not where its
+# record is, a room no entrance reaches, an unfurnished or a sparse room. The noisier readings (shell inside, taller, shorter,
+# unclaimed volume, overlap) are reported, never gated.
+GATED = {('door', 'not opened'), ('door', 'into a wall'), ('door', 'onto no room'), ('door', 'wrong room'), ('piece', 'over a void'),
+         ('height', 'floor'), ('reach', None), ('unfurnished', None), ('sparse', None)}
+
+
+def gate_counts(findings):
+    """{'kind:sub': n} over the gated kinds (a kind gated whole is counted under its kind alone)."""
+    c = {}
+    for f in findings:
+        k, sub = f.get('kind'), f.get('sub')
+        if (k, sub) == ('height', 'no floor'):
+            sub = 'floor'   # one count: K5's back-face floors move a pod from "no floor" to "floor", which is not a rise
+        key = k + ':' + sub if (k, sub) in GATED else k if (k, None) in GATED else None
+        if key:
+            c[key] = c.get(key, 0) + 1
+    return dict(sorted(c.items()))
+
+
+def assert_budgets(out, budgets, page_key, accept=False):
+    """The page's gated counts (out/findings.json) against budgets[page_key]: a count over its budget fails (exit 1), one
+    under is reported (lower it: --accept). accept: write this run's counts as the page's budget. -> exit code"""
+    with open(os.path.join(out, 'findings.json'), encoding='utf-8') as fh:
+        got = gate_counts(json.load(fh)['findings'])
+    try:
+        with open(budgets, encoding='utf-8') as fh:
+            B = json.load(fh)
+    except (OSError, ValueError):
+        B = {}
+    pages = B.setdefault('pages', {})
+    keys = sorted(k + ':' + sub if sub else k for k, sub in GATED)
+    if accept:
+        pages[page_key] = {k: got.get(k, 0) for k in keys}   # every gated kind, 0 too: a kind missing from a budget only warns
+        B.setdefault('what', 'K4 (tools/asbuilt/FIX-PLANS.md plan 3): per page (its path and adapter), the gated as-built '
+                     'counts of the last accepted run (tools/asbuilt/asbuilt.py --assert <this file> --accept). A count may '
+                     'only fall: a run over any one fails the nightly.')
+        with open(budgets, 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump(B, fh, indent=1, sort_keys=True)
+            fh.write('\n')
+        print('asbuilt: accepted %s as the budget of %s in %s' % (json.dumps(got), page_key, budgets))
+        return 0
+    lim = pages.get(page_key)
+    if lim is None:
+        print('asbuilt: FAIL no budget for %s in %s (accept a first run: --accept): %s' % (page_key, budgets, json.dumps(got)))
+        return 1
+    loose = sorted(k for k in keys if k not in lim)   # a kind the budget predates (sparse, in budgets seeded from older runs)
+    for k in loose:
+        print('asbuilt: note %s: %d, not budgeted yet (accept a run: --accept)' % (k, got.get(k, 0)))
+    over = {k: (n, lim[k]) for k, n in got.items() if k in lim and n > lim[k]}
+    under = {k: (got.get(k, 0), n) for k, n in lim.items() if got.get(k, 0) < n}
+    for k, (n, m) in sorted(over.items()):
+        print('asbuilt: FAIL %s: %d, over its budget of %d' % (k, n, m))
+    for k, (n, m) in sorted(under.items()):
+        print('asbuilt: note %s: %d, under its budget of %d (lower it: --accept)' % (k, n, m))
+    print('asbuilt: %s %s against %s' % ('FAIL' if over else 'ok', page_key, budgets))
+    return 1 if over else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('page')
@@ -527,8 +590,19 @@ def main():
     ap.add_argument('--ppm', type=float, default=12)
     ap.add_argument('--no-png', action='store_true', help='write the sheets as SVG only')
     ap.add_argument('--png-only', action='store_true', help='only redraw the PNGs of the sheets already in --out')
+    ap.add_argument('--assert', dest='budgets', help='K4: a budgets JSON (tools/asbuilt/budgets.json): fail when a gated count rises over the page budget')
+    ap.add_argument('--accept', action='store_true', help='with --assert: write the counts of this run as the page budget')
+    ap.add_argument('--gate-only', action='store_true', help='with --assert: read findings.json in --out, open no page')
     a = ap.parse_args()
-    asyncio.run(png_only(a) if a.png_only else run(a))
+    if not (a.budgets and a.gate_only):
+        asyncio.run(png_only(a) if a.png_only else run(a))
+    if a.budgets:
+        page = os.path.abspath(a.page)
+        folder = os.path.dirname(page)
+        build = os.path.dirname(folder) if os.path.basename(folder) == 'dist' else folder
+        out = os.path.abspath(a.out or os.path.join(build, 'asbuilt'))
+        key = os.path.relpath(page, H.ROOT).replace(os.sep, '/') + ' ' + a.adapter + (' --units ' + a.units if a.units else '') + (' --skip-units ' + a.skip_units if a.skip_units else '')
+        sys.exit(assert_budgets(out, a.budgets, key, a.accept))
 
 
 if __name__ == '__main__':

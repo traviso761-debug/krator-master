@@ -43,7 +43,18 @@ function roomsSetup(){ROOMS=A.rooms();const byId={};
   r.bb=[x0,x1,z0,z1];r.cx=(x0+x1)/2;r.cz=(z0+z1)/2;if(r.circle){r.cx=r.circle.x;r.cz=r.circle.z;}byId[r.id]=r;});
  const cs=4,G=new Map();ROOMS.forEach(r=>{for(let ix=Math.floor(r.bb[0]/cs);ix<=Math.floor(r.bb[1]/cs);ix++)for(let iz=Math.floor(r.bb[2]/cs);iz<=Math.floor(r.bb[3]/cs);iz++){
   const k=ix+','+iz;let L=G.get(k);if(!L)G.set(k,L=[]);L.push(r);}});
- RG={cs,G,byId};}
+ RG={cs,G,byId};
+ // the stairs standing in rooms (K5, FIX-PLANS.md plan 3): the adapter's stairs() gives [{poly:[[x,z]..], y0, y1}] in world
+ // metres; a stair is the room's own way up, not outer architecture standing in it, so "shell inside" leaves its faces out
+ STAIRS=(A.stairs&&A.stairs()||[]).map(s=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;s.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
+  return {P:s.poly,y0:s.y0,y1:s.y1,bb:[x0,x1,z0,z1]};});}
+let STAIRS=[];
+// is (x, y, z) on a stair's footprint (0.3 m round it), between its foot and its head + 0.5 m?
+function onStair(x,y,z){for(const s of STAIRS){if(y<s.y0-.2||y>s.y1+.5||x<s.bb[0]-.3||x>s.bb[1]+.3||z<s.bb[2]-.3||z>s.bb[3]+.3)continue;
+  if(inPoly(s.P,x,z)||distOutline(s.P,x,z)<=.3)return true;}return false;}
+// the distance from (x, z) to an outline's nearest edge
+function distOutline(P,x,z){let best=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ex=b[0]-a[0],ez=b[1]-a[1],L=ex*ex+ez*ez||1;
+  const s=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L));best=Math.min(best,Math.hypot(a[0]+ex*s-x,a[1]+ez*s-z));}return best;}
 // the rooms that hold (x, y, z): y within [floor, floor + h]
 function claims(x,y,z){const L=RG.G.get(Math.floor(x/RG.cs)+','+Math.floor(z/RG.cs));if(!L)return [];
  return L.filter(r=>y>=r.y-.05&&y<=r.y+r.h+.05&&inRoom(r,x,z));}
@@ -51,12 +62,27 @@ function claims(x,y,z){const L=RG.G.get(Math.floor(x/RG.cs)+','+Math.floor(z/RG.
 // ---------------------------------------------------------------- the drawn structure: triangles on an XZ grid
 function flags(o){let a=o;const f={};while(a){Object.assign(f,Object.fromEntries(Object.keys(a.userData||{}).map(k=>[k,a.userData[k]])));if(a.visible===false)f._hidden=true;a=a.parent;}return f;}
 AB.flags=flags;
+// K5: a door leaf is a closed door, never a wall. A shut leaf stands in its cut gap; read as structure, the probe's door
+// cast hits it and calls the doorway "into a wall" (Talia's 80 palace doors, the Tempest's 90: shut, not uncut). Leaves are
+// known by name ('door leaves|glass|hardware ...': core/door 30, core/engine 36o, post-apoc 35, Xanadu's kbake), by
+// userData.doorLeaves, or by being the kit's leaf items (KIT.defs vDoorLeaf / vDoorGlass / vDoorHw by a geometry no other item shares: the
+// Vernacular's unnamed instanced leaves, 0.08 m thick; the meshes KIT.meshes anLeaf / anLeafG: the Ancients'). Leaving them out of the index keeps
+// a leaf in a cut gap from reading as a wall, and a leaf hung on an uncut wall still hits the wall behind it.
+let LEAFG=null,LEAFM=null;
+// a geometry is a leaf's only when no other item of the kit shares it: the kit bakes many items on one unit box, and a slab
+// on the leaf's box is a floor, not a door (Erewhon's floors went missing to a match on the geometry alone)
+function leafGeos(){if(LEAFG)return LEAFG;LEAFG=new Set();LEAFM=new Set();try{const K=typeof KIT!=='undefined'?KIT:null;
+ if(K&&K.defs){const other=new Set();for(const k in K.defs){const g=K.defs[k]&&K.defs[k].geo;if(!g)continue;
+   if(/^vDoor(Leaf|Glass|Hw)/.test(k))LEAFG.add(g);else other.add(g);}other.forEach(g=>LEAFG.delete(g));}
+ if(K&&K.meshes)['anLeaf','anLeafG'].forEach(k=>{if(K.meshes[k])LEAFM.add(K.meshes[k]);});}catch(e){}return LEAFG;}
+function isLeaf(o,f){if(/^door (leaves|glass|hardware)/.test(o.name||'')||!!f.doorLeaves)return true;const G=leafGeos();return G.has(o.geometry)||LEAFM.has(o);}
+AB.isLeaf=isLeaf;
 /* DIAG: what the index held when an allocation failed (Voth's cantons), thrown with the error */
 let DIAG=null;AB.index=function(roi,cs){try{return index0(roi,cs);}catch(e){const d=DIAG||{};throw new Error('index: '+e.message+' kept '+d.m+' triangles (room for '+d.cap+'), cells '+d.cells+', items '+d.items+'; the most: '+JSON.stringify((d.tops||[]).sort((a,b)=>b[1]-a[1]).slice(0,10)));}};
-function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};const t0=performance.now();scene.updateMatrixWorld(true);
+function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};AB.leafMeshes=0;const t0=performance.now();scene.updateMatrixWorld(true);
  const box=new THREE.Box3(new THREE.Vector3(roi.x0,-1e5,roi.z0),new THREE.Vector3(roi.x1,1e5,roi.z1)),meshes=[],byKind={};
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;const f=flags(o);if(f._hidden&&!A.indexHidden)return;
-  const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+  if(isLeaf(o,f)){AB.leafMeshes++;return;}const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
    if(!o.isInstancedMesh){const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(!bb.intersectsBox(box))return;meshes.push([o,KIND[k],null]);return;}
    /* an instanced mesh: only its instances whose bounds meet the region (a city's instanced kit, all of it, ran Voth's index out of memory) */
    const L=[],IM0=new THREE.Matrix4(),W=new THREE.Matrix4(),bb=new THREE.Box3();for(let q=0;q<o.count;q++){o.getMatrixAt(q,IM0);W.multiplyMatrices(o.matrixWorld,IM0);
@@ -82,7 +108,7 @@ function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};const t0=performance.n
  for(let i=0;i<m;i++)cell(i,c=>cnt[c+1]++);for(let c=0;c<nx*nz;c++)cnt[c+1]+=cnt[c];DIAG.cells=nx*nz;DIAG.items=cnt[nx*nz];
  const items=new Uint32Array(cnt[nx*nz]),fill=cnt.slice(0,nx*nz);for(let i=0;i<m;i++)cell(i,c=>{items[fill[c]++]=i;});
  T={tri,kind,mesh,side,labels,n:m,x0:roi.x0,z0:roi.z0,cs,nx,nz,start:cnt,items,stamp:new Uint32Array(m),st:1,roi};
- return {meshes:meshes.length,tris:m,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};}
+ return {meshes:meshes.length,leaves:AB.leafMeshes||0,tris:m,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};}
 
 // a double-sided ray-triangle test: t or -1
 function hit(i,ox,oy,oz,dx,dy,dz){const b=i*9,t=T.tri,ax=t[b],ay=t[b+1],az=t[b+2],e1x=t[b+3]-ax,e1y=t[b+4]-ay,e1z=t[b+5]-az,e2x=t[b+6]-ax,e2y=t[b+7]-ay,e2z=t[b+8]-az;
@@ -160,29 +186,43 @@ function outward(r,x,z){if(r.circle){const dx=x-r.circle.x,dz=z-r.circle.z,l=Mat
   const s=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/(L*L))),px=a[0]+ex*s,pz=a[1]+ez*s,d=Math.hypot(x-px,z-pz);
   if(d<best){best=d;let nx=ez/L,nz=-ex/L;if(inRoom(r,px-nx*.3,pz-nz*.3)===false&&inRoom(r,px+nx*.3,pz+nz*.3)){nx=-nx;nz=-nz;}n=[nx,nz];}}
  return n;}
+// K3: the furnishing floor's table (tools/asbuilt/furnish_targets.json, set by asbuilt.py as window.ASBUILT_TARGETS): m2 of
+// floor per piece by the room's kind (its use), null: not checked; used when the adapter has no sparseTarget of its own
+let TGT=null;
+function tableTarget(r){const J=window.ASBUILT_TARGETS;if(!J)return null;if(!TGT)TGT=J.rules.map(q=>[new RegExp(q.kinds,'i'),q.m2]);
+ const k=String(r.use||r.name||'');for(const [rx,m2] of TGT)if(rx.test(k))return m2;return null;}
+const minArea=()=>{const J=window.ASBUILT_TARGETS;return J&&J.minArea!=null?J.minArea:60;};
 function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
  // the drawn floor and ceiling over the sample points
  const triOf=i=>Array.from(T.tri.subarray(i*9,i*9+9)).map(R2);
  // from 1.6 m up (over a slab drawn across the room just above its floor), the faces the eye there sees
  const ey=y0+Math.min(1.6,r.h*.45);
- const fl=S.map(([x,z])=>{const h=cast(x,ey,z,0,-1,0,7,ALL,true);return h?{y:ey-h.t,w:what(h),tri:triOf(h.i)}:null;});
+ // a floor met from behind (a pod's one-sided skin seen from inside its own room: Drum's and Torus's dw-tank, K5) is still
+ // the floor under the room: taken when no seen face is there, and marked back
+ const fl=S.map(([x,z])=>{let h=cast(x,ey,z,0,-1,0,7,ALL,true),back=false;if(!h){h=cast(x,ey,z,0,-1,0,7,ALL);back=!!h;}
+  return h?{y:ey-h.t,w:what(h)+(back?' (from behind)':''),tri:triOf(h.i),ny:Math.abs(h.ny),back}:null;});
  const ce=S.map(([x,z])=>{const h=cast(x,ey,z,0,1,0,80,WALLS,true);return h?{y:ey+h.t,w:what(h),tri:triOf(h.i),at:[R2(x),R2(z)]}:null;});
  const pick=v=>{const a=v.filter(q=>q).sort((p,q)=>p.y-q.y);return a.length?a[a.length>>1]:null;},F0=pick(fl),C0=pick(ce);
  const yf=F0&&F0.y,yc=C0&&C0.y,out={id:r.id,floor:yf==null?null:R2(yf),ceiling:yc==null?null:R2(yc),floorWhat:F0&&F0.w,ceilWhat:C0&&C0.w,floorTri:F0&&F0.tri,ceilTri:C0&&C0.tri,ceilAt:C0&&C0.at};
  if(!r.stair&&!r.outdoor){
   if(yf==null)F.push({kind:'height',sub:'no floor',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'no drawn floor seen within '+R2(7-(ey-y0))+' m under the room\'s floor (record floor '+R2(y0)+')'});
-  else if(Math.abs(yf-y0)>.35)F.push({kind:'height',sub:'floor',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'drawn floor at '+R2(yf)+' ('+F0.w+'), the record\'s at '+R2(y0)+' ('+(yf>y0?'+':'')+R2(yf-y0)+' m)'});
+  // a curved floor (a pod's belly, K5): the faces under the samples slope (|ny| under 0.95 at half of them or more); the
+  // record's floor is right when it lies within the drawn floor's own range of heights, 0.35 m either way
+  else if(Math.abs(yf-y0)>.35&&!(()=>{const v=fl.filter(q=>q);if(v.filter(q=>q.ny<.95).length*2<v.length)return false;
+   const lo=Math.min(...v.map(q=>q.y)),hi=Math.max(...v.map(q=>q.y));out.curvedFloor=[R2(lo),R2(hi)];return y0>=lo-.35&&y0<=hi+.35;})())F.push({kind:'height',sub:'floor',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'drawn floor at '+R2(yf)+' ('+F0.w+'), the record\'s at '+R2(y0)+' ('+(yf>y0?'+':'')+R2(yf-y0)+' m)'});
   if(r.noCeil){}else if(yc==null)F.push({kind:'height',sub:'no ceiling',x:R2(r.cx),y:R2(top),z:R2(r.cz),text:'nothing drawn over the room within 80 m (record top '+R2(top)+')'});
   else if(Math.abs(yc-top)>.5)F.push({kind:'height',sub:yc>top?'taller':'shorter',x:R2(r.cx),y:R2(top),z:R2(r.cz),
    text:'drawn ceiling at '+R2(yc)+' ('+C0.w+'), the record\'s top at '+R2(top)+' ('+(yc>top?'+':'')+R2(yc-top)+' m'+(yc>top&&!claims(r.cx,top+.6,r.cz).filter(q=>q!==r).length?', the space over the record no room claims':'')+')'});}
  // the outer shells standing inside the room (Testimony's roof slab and hip roof, 2026-12-07): arch triangles whose centre lies in
  // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more
+ let stairSkip=0;
  if(!r.outdoor&&!r.noCeil){const st=++T.st,acc={};let tot=0,sx=0,sy=0,sz=0;
   const i0=Math.max(0,Math.floor((r.bb[0]-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((r.bb[1]-T.x0)/T.cs)),j0=Math.max(0,Math.floor((r.bb[2]-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((r.bb[3]-T.z0)/T.cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.stamp[i]===st)continue;T.stamp[i]=st;if(T.kind[i]!==KIND.arch)continue;
    const b=i*9,t=T.tri,cx=(t[b]+t[b+3]+t[b+6])/3,cy=(t[b+1]+t[b+4]+t[b+7])/3,cz=(t[b+2]+t[b+5]+t[b+8])/3;
    if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;if(!r.circle&&(cx<r.bb[0]+.3||cx>r.bb[1]-.3||cz<r.bb[2]+.3||cz>r.bb[3]-.3))continue;
    if(r.circle&&Math.hypot(cx-r.circle.x,cz-r.circle.z)>r.circle.r-.3)continue;
+   if(STAIRS.length&&onStair(cx,cy,cz)){stairSkip++;continue;}
    const e1x=t[b+3]-t[b],e1y=t[b+4]-t[b+1],e1z=t[b+5]-t[b+2],e2x=t[b+6]-t[b],e2y=t[b+7]-t[b+1],e2z=t[b+8]-t[b+2];
    const a=Math.hypot(e1y*e2z-e1z*e2y,e1z*e2x-e1x*e2z,e1x*e2y-e1y*e2x)/2,L=T.labels[T.mesh[i]];acc[L]=(acc[L]||0)+a;tot+=a;sx+=cx*a;sy+=cy*a;sz+=cz*a;}}
   if(tot>=.5)F.push({kind:'height',sub:'shell inside',x:R2(sx/tot),y:R2(sy/tot),z:R2(sz/tot),text:'the outer architecture stands inside the room: '+R2(tot)+' m² of faces at about y '+R2(sy/tot)+' ('+
@@ -197,7 +237,13 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
    if(n>=Math.max(2,dirs.length/2)){hiY=yy;where=w;}else if(dy>2.6)break;}
   if(hiY!=null)F.push({kind:'height',sub:'walls above',x:R2(r.cx),y:R2(top),z:R2(r.cz),text:'the room\'s drawn walls run on to about y '+R2(hiY)+' ('+R2(hiY-top)+' m over its top, '+R2(top)+'), round space no room claims'});}
  // the doors
- (r.doors||[]).forEach(d=>{if(d.inner)return;const [nx,nz]=outward(r,d.x,d.z),yy=y0+1,gap=d.gap||0,o={x:d.x,z:d.z,id:d.id,to:d.to};
+ // a door standing well inside its room's outline (more than 0.6 m from every edge: Torus's portals in the middle of a slab,
+ // K5) is not in the room's wall: no wall ray is cast for it; it is counted in out.midDoors (K2 checks doors against
+ // outlines on the records)
+ out.midDoors=0;
+ (r.doors||[]).forEach(d=>{if(d.inner)return;if(!r.circle&&inRoom(r,d.x,d.z)&&distOutline(r.P,d.x,d.z)>.6){out.midDoors++;return;}
+  if(r.circle&&Math.hypot(d.x-r.circle.x,d.z-r.circle.z)<r.circle.r-.6){out.midDoors++;return;}
+  const [nx,nz]=outward(r,d.x,d.z),yy=y0+1,gap=d.gap||0,o={x:d.x,z:d.z,id:d.id,to:d.to};
   const sx=d.x-nx*.6,sz=d.z-nz*.6,want=.6+gap+(d.out?1.2:.6),h=cast(sx,yy,sz,nx,0,nz,want+.01,WALLS);
   if(h&&h.t<.75){F.push(Object.assign({kind:'door',sub:'not opened',y:R2(y0),text:'the doorway '+d.id+' is not cut in the drawn wall ('+what(h)+', '+R2(h.t-.6)+' m from the record\'s door line)'},o));return;}
   if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
@@ -213,9 +259,10 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   else if(!r.outdoor&&!inRoom(r,p.x,p.z)&&!r.P.some(([qx,qz])=>Math.hypot(qx-p.x,qz-p.z)<.3)){const ins=[[.25,0],[-.25,0],[0,.25],[0,-.25]].some(([a,b])=>inRoom(r,p.x+a,p.z+b));
    if(!ins)F.push({kind:'piece',sub:'outside its room',x:p.x,y:p.y,z:p.z,key:p.key,text:p.key+' stands outside its room\'s outline'});}});
  if(A.shouldFurnish(r)&&P&&!P.length)F.push({kind:'unfurnished',sub:r.use||'',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'furnished by the record ('+(r.use||'?')+', '+R2(r.area||0)+' m²) but holds no piece'});
- {const tg=A.sparseTarget&&P&&P.length&&A.shouldFurnish(r)?A.sparseTarget(r):null,per=tg?(r.area||0)/P.length:0;
-  if(tg&&(r.area||0)>=60&&per>tg)F.push({kind:'sparse',sub:r.use||'',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:R2(r.area)+' m² holds '+P.length+' pieces: one per '+R2(per)+' m² (the target for '+(r.use||'its kind')+': '+tg+')'});}
+ {const tf=A.sparseTarget?A.sparseTarget.bind(A):tableTarget,tg=P&&P.length&&A.shouldFurnish(r)?tf(r):null,per=tg?(r.area||0)/P.length:0;
+  if(tg&&(r.area||0)>=minArea()&&per>tg)F.push({kind:'sparse',sub:r.use||'',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:R2(r.area)+' m² holds '+P.length+' pieces: one per '+R2(per)+' m² (the target for '+(r.use||'its kind')+': '+tg+')'});}
  if(A.shouldFurnish(r)&&!P)F.push({kind:'unfurnished',sub:'no record',x:R2(r.cx),y:R2(y0),z:R2(r.cz),text:'the furnisher has no record for it'});
+ if(stairSkip)out.stairFaces=stairSkip;
  F.forEach(f=>{f.room=r.id;if(f.x==null){f.x=R2(r.cx);f.z=R2(r.cz);}});out.findings=F;return out;}
 
 // ---------------------------------------------------------------- the steps asbuilt.py calls

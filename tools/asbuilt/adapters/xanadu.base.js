@@ -10,8 +10,21 @@
 // never their LOD copies; glow cards, decals and the doorway portals (MeshBasicMaterial) are not walls.
 (function(){'use strict';
 const O=window.ASBUILT_XA||{},R3=v=>Math.round(v*1000)/1000;
-let ROOMS=null,UNITS=null;const PIECES={};
+let ROOMS=null,UNITS=null;const PIECES={},STAIRS=[];
+// a planned stair's footprint in the world (K5: the probe leaves a room's own stair out of "shell inside"): centre +- run/2
+// along dir, +- w/2 across, through xf (the lot's pose)
+function addStair(S,xf){if(!S||!S.centre)return;const d=S.dir||[1,0],l=Math.hypot(d[0],d[1])||1,u=[d[0]/l,d[1]/l],v=[-u[1],u[0]],hr=(S.run||0)/2,hw=(S.w||1)/2;
+ const poly=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=xf(S.centre[0]+u[0]*hr*a+v[0]*hw*b,S.y0,S.centre[1]+u[1]*hr*a+v[1]*hw*b);return [R3(q[0]),R3(q[2])];});
+ const y0=xf(S.centre[0],S.y0,S.centre[1])[1],y1=xf(S.centre[0],S.y1==null?S.y0+3:S.y1,S.centre[1])[1];STAIRS.push({poly,y0:R3(Math.min(y0,y1)),y1:R3(Math.max(y0,y1))});}
 const OUT=/court|garden|yard|terrace|roof|pool|precinct|parterre|orchard|cloister|kora|bench|balcony|loggia_open/i,STAIR=/stair|ramp|ladder/i;
+let LEAFG=null;
+function leafGeos(){if(LEAFG)return LEAFG;LEAFG=new Set();const K=typeof KIT!=='undefined'?KIT:null,other=new Set();
+ if(K&&K.defs)for(const k in K.defs){const g=K.defs[k]&&K.defs[k].geo;if(!g)continue;if(/^vDoor(Leaf|Glass|Hw)/.test(k))LEAFG.add(g);else other.add(g);}
+ other.forEach(g=>LEAFG.delete(g));return LEAFG;}   /* a geometry other items share (the kit's unit box) is no leaf's */
+// the wall between two rooms: a door's distance to its target room's outline (rooms on their inner wall faces: the Pleasure
+// Dome's 0.64 m walls; rooms sharing a wall line read 0). probe.js steps d.gap past the door before it asks who claims it
+function edgeDist(P,x,z){let b=1e9;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ex=c[0]-a[0],ez=c[1]-a[1],l=ex*ex+ez*ez||1;
+ const s=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/l));b=Math.min(b,Math.hypot(a[0]+ex*s-x,a[1]+ez*s-z));}return b;}
 function poseOf(o){let p=o;while(p){if(/^(chunk:|interior)/.test(p.name||''))return p.name;p=p.parent;}return null;}
 // a room's id: its unit and the planner id's last two parts; a set whose wards repeat a building (Tempest's mirrored
 // wards: e.stable north and south) gives the same id twice, so a repeat is numbered (~2, ~3), the sheets and pieces kept apart
@@ -31,20 +44,21 @@ function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=
  const push=(b,list)=>{(byBuilding[b]=byBuilding[b]||[]).push(...list);};
  // the sets' buildings (world)
  const nth={};(window.__ASB_SETS||[]).forEach(S=>{if(!keep(S.key))return;const i=nth[S.key]=(nth[S.key]==null?0:nth[S.key]+1),b=S.key+(i?'.'+i:'');const u=b.replace(/^xa_(cit_)?/,'');const L=[];
-  S.rooms.forEach(r=>{used.add(r.id);add(L,u,S.key,r,ident,S.plans[r.id]||pz[r.id]||null);});push(u,L);});
+  S.rooms.forEach(r=>{used.add(r.id);add(L,u,S.key,r,ident,S.plans[r.id]||pz[r.id]||null);});(S.stairs||[]).forEach(st=>addStair(st,ident));push(u,L);});
  // the Qiblai kit's building types on their lots (89q5s qnIxType): O.lots() gives each placed one as {unit, key, plan (its
  // planBuilding result, in the type's frame), G (the group the page placed: its world matrix is the lot's pose)}
  scene.updateMatrixWorld(true);
  (O.lots?O.lots():[]).forEach(Lt=>{if(!Lt||!Lt.plan||!Lt.G||!keep(Lt.key))return;Lt.G.updateMatrixWorld(true);
   const M=Lt.G.matrixWorld.clone(),v=new THREE.Vector3(),xf=(x,y,z)=>{v.set(x,y,z).applyMatrix4(M);return [v.x,v.y,v.z];},L=[];
   Lt.plan.rooms.forEach(r=>{used.add(r.id);add(L,Lt.unit,Lt.key,{id:r.id,kind:r.kind,name:r.name,y:r.y,h:r.h,level:r.level,poly:r.poly,
-   doors:(r.doors||[]).map(d=>({at:d.at,w:d.w,to:d.to}))},xf,pz[r.id]||null);});push(Lt.unit,L);});
+   doors:(r.doors||[]).map(d=>({at:d.at,w:d.w,to:d.to}))},xf,pz[r.id]||null);});(Lt.plan.stairs||[]).forEach(st=>addStair(st,xf));push(Lt.unit,L);});
  // the world rooms no set and no type holds (a sheet's recorded rooms)
  rooms.forEach(e=>{const r=e.room;if(used.has(r.id)||/^qiblai\.type\./.test(r.id)||!keep(r.building))return;used.add(r.id);
   const u=String(r.building||'rooms').replace(/^qiblai\.|^xa\.\d+\./,'').replace(/^qb_|^xa_/,'');push(u,[]);add(byBuilding[u],u,r.building,r,ident,e.pieces);});
  // doors: a door to another room of the same building by its planner id, a street door out
  Object.keys(byBuilding).forEach(u=>{const L=byBuilding[u],bySrc={};L.forEach(r=>{bySrc[r._src]=r;});
-  L.forEach(r=>{r.doors=r._doors.map((d,i)=>{const t=bySrc[d.to],out=!t;return {id:r.id+'>'+(out?'out':t.id.split(':').pop())+(i?'#'+i:''),x:d.x,z:d.z,w:d.w,to:out?'outside':t.id,out};});delete r._doors;});
+  L.forEach(r=>{r.doors=r._doors.map((d,i)=>{const t=bySrc[d.to],out=!t,e={id:r.id+'>'+(out?'out':t.id.split(':').pop())+(i?'#'+i:''),x:d.x,z:d.z,w:d.w,to:out?'outside':t.id,out};
+   if(t){const g=edgeDist(t.poly,d.x,d.z);if(g>.05&&g<1.5)e.gap=R3(g);}return e;});delete r._doors;});
   // the plan's stairs (xanadu.init.js __ASB_STAIRS: [lower, upper] planner ids) as links, both rooms of this building
   // planBuilding names a type's rooms 'local.<type>.<building>.<room>'; an instance prefixes them ('iziz.<key>.<n>.'): matched by the id's end
   const srcs=Object.keys(bySrc),find=x=>{if(bySrc[x])return bySrc[x];const t='.'+String(x).replace(/^local\./,''),k=srcs.find(s=>s.endsWith(t));return k?bySrc[k]:null;};
@@ -84,6 +98,7 @@ window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  units(){if(O.trigger&&!O._t){O._t=1;O.trigger();}build();if(O.extraUnits&&!O._x){O._x=1;UNITS.push(...O.extraUnits());}return UNITS;},
  rooms(){build();return ROOMS;},
  pieces(id){build();return PIECES[id]||null;},
+ stairs(){build();return STAIRS.concat(O.extraStairs?O.extraStairs():[]);},
  shouldFurnish(r){return r.furnish!==false&&!r.outdoor&&!r.stair;},
  showFloor(){},   // these pages have no cutaway: the picture's camera stands at the storey and sees what is under it
  prepare(){return null;},
@@ -93,6 +108,9 @@ window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  // core/door's leaves ('door leaves <style>', 30-core-door-leaf.js) are unlocked doors: shut in the picture, open to a walker
  classify(o,f){if(O.classify)return O.classify(o,f);if(f.furniture||f.biome||f.lodCopy||f.people)return null;if(f.isGround)return 'ground';if(f.probeSkip)return null;
   if(/^door leaves/.test(o.name||''))return null;
+  // the kit's own leaves (69e5 IZDOOR: the items vDoorLeaf, vDoorGlass, vDoorHw and their styles), drawn shut in their
+  // doorways and unlocked: unnamed InstancedMeshes, known by their item's geometry (the Tempest's 90 back doors, K5)
+  if(leafGeos().has(o.geometry))return null;
   const g=poseOf(o);if(!g)return null;let p=o;while(p){if(/^furniture|qiblai-interiors/.test(p.name||'')||/^Furniture/.test((p.userData&&p.userData.inspectLabel)||''))return null;p=p.parent;}
   const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m.type==='MeshBasicMaterial')return null;return 'arch';},
  snapKeep(o,f){if(O.snapKeep)return O.snapKeep(o,f);if(f.lodCopy||f.biome||f.people)return false;if(f.isGround||f.furniture)return true;let p=o;while(p){if(/^(chunk:|interior|furniture|qiblai-interiors)/.test(p.name||''))return true;p=p.parent;}return false;}};

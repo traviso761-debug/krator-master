@@ -1,0 +1,45 @@
+{
+ "what": "K1's expected failures (tools/asbuilt/FIX-PLANS.md plan 3): per page (its file name), per hollow-wall builder (the key it publishes in globalThis.KDOORCUT), the uncut planned doors accepted for now. The verify harness's universal assert `doors-cut` (tools/harness.py) passes such a page as EXPECTED FAILURE while its count is at or under this one, and fails it over it. A count may only fall: lower it (or drop the entry) when a fix cuts doors. The doors are counted only when the page plans its interiors (Drum and Torus: verify.py --assert --query interiors=1).",
+ "pages": {
+  "drum.html": {
+   "_why": "the merged Post-Apoc/SW-Arcology shell (src/8bi-drum-vernacular.js through kits/post-apoc 91f) is drawn whole; the interiors plan a street door the kit cut no opening at. The hook's own count (verify.py --assert --query interiors=1, 2026-12-07): 1,466 planned, 60 cut, 1,406 uncut, every one 'no opening of the kit at it'. The as-built review read 1,193 (743 not opened + 450 into a wall): the probe sees a door into another room's gap as opened, the hook does not. Shut leaves (K5) do not move the hook's count: it reads the kit's openings, not the drawing.",
+   "post-apoc": 1406
+  },
+  "torus.html": {
+   "_why": "Drum's kit and cause (src/8bh-torus-vernacular.js). The hook's own count (verify.py --assert --query interiors=1, 2026-12-07): 715 planned, 25 cut, 690 uncut, every one 'no opening of the kit at it'. The review read 604 (363 not opened + 241 into a wall). Shut leaves do not move it.",
+   "post-apoc": 690
+  },
+  "screamers.html": {
+   "_why": "Drum's kit and cause (kits/post-apoc 91f): 26 planned, 1 cut, 25 uncut, 'no opening of the kit at it' (the 44-page verify, 2026-12-07).",
+   "post-apoc": 25
+  },
+  "pylon.html": {
+   "_why": "the post-apoc set on Pylon's page (kits/post-apoc 91f): 43 planned, 4 cut, 39 uncut, 'no opening of the kit at it' (2026-12-07).",
+   "post-apoc": 39
+  },
+  "erewhon.html": {
+   "_why": "the Vernacular's autobody (kits/iziz-vernacular 69e6) on Erewhon: 1,901 planned, 1,761 cut, 140 uncut, mostly 'on no hollow face (the block it stands on was drawn solid)': xa_grand_temple, xa_monastery (2026-12-07). The citadel session cuts them.",
+   "vauto": 140
+  },
+  "roketstad.html": {
+   "_why": "69e6 on the Highlands' Roketstad: 2,899 planned, 1,916 cut, 983 uncut, mostly 'on no hollow face' (hl_rep_wall_tower_reclaimed and its kin, drawn solid) (2026-12-07).",
+   "vauto": 983
+  },
+  "dalab-set.html": {
+   "_why": "69e6 on the Dalab set: 62 planned, 56 cut, 6 uncut (dalab_warehouse: its face holds no opening; dalab_palace_mound terraces: on no hollow face) (2026-12-07).",
+   "vauto": 6
+  },
+  "blakhed.html": {
+   "_why": "69e6: 45 planned, 44 cut, 1 uncut: xa_temple, on no hollow face (2026-12-07).",
+   "vauto": 1
+  },
+  "strongwall.html": {
+   "_why": "69e6: 23 planned, 22 cut, 1 uncut: xa_fort_march's keep, on no hollow face (2026-12-07).",
+   "vauto": 1
+  },
+  "tempest.html": {
+   "_why": "69e6: 93 planned, 92 cut, 1 uncut: xa_tempest_outer's utse, on no hollow face (2026-12-07).",
+   "vauto": 1
+  }
+ }
+}

@@ -285,6 +285,21 @@ level, ref }], edges[{ a, b, kind: door|room|stair|ladder, len }] }` (Yuni's nav
 `report{ dropped, warnings, unreached }`. `IX.exportBuilding(B)` is it as plain JSON;
 `IX.auditBuilding(B, plansByRoomId?)` checks it (README "verify"). Furnish its rooms as any other.
 
+**A builder that draws walls cuts every planned door** (tools/asbuilt/FIX-PLANS.md plan 3, K1 and K6; 2026-12-07). The plan's
+doors (`B.doors`, a set item's `bodies[].doors`, an explicit room's `doors`) are only records: a page whose own builder draws
+the walls round them (a kit's mass block, a merged shell, a citadel's partitions) must cut an opening at each one and stand a
+core/door leaf in it, as the plan drawer does for its own walls. The as-built reviews found 208 inner doors in Erewhon's
+citadel, about 120 in the Qiblai monasteries and about 1,800 in Drum's and Torus's vernacular planned but never cut. So such
+a builder **counts** them: `(globalThis.KDOORCUT = globalThis.KDOORCUT || {})[<builder>] = {planned, cut, uncut, first:
+[{key, room, door, at, why}]}` (12 at most in `first`), one `planned++` for each planned door it handles and either `cut++`
+or `uncut++`. The verify harness's universal assert `doors-cut` (tools/harness.py) fails a page with an uncut door, unless
+`tools/asbuilt/doors_expected.json` records the page's count as an expected failure (a count that may only fall). Done so
+far: `kits/iziz-vernacular` 69e6 (`vauto`: the hollow bodies' planned doors), `kits/post-apoc` 91f (`post-apoc`: the
+street doors the interiors plan in the kit's whole shell; Drum's and Torus's merge). The records themselves are checked
+without a page by `tests/test-asbuilt-records.js` (a door on its room's outline and leading to a room or out, every room
+reached, a planned building's floor claimed by its rooms) and the furnishing by `tests/test-furnish-floor.js` (pieces per
+room against `tools/asbuilt/furnish_targets.json`); both run in `tools/test_all.py`.
+
 ## 8. The life layer
 
 ```js
