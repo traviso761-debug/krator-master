@@ -178,6 +178,15 @@ const CURATED := {
 		"data_dir": "res://data/lightwall",
 		"blurb": "Opal Valley's two-halves town (1,290..1,650 m): glowing Glazier moonglass scarp facades over a Xanadui lakeshore bench, Great Potch opal adit, Assay Hall, and sinter-lake ferries.",
 	},
+	"native:koldlod": {
+		"name": "Kōlḍ-Lōḍ — The Cold Lode Gold Mines",
+		"section": "world",
+		"source": "settlements/xanadu/WORKS-PLAN.md",
+		"tag": "Godot Native · Work Camp",
+		"scene": "res://koldlod.tscn",
+		"data_dir": "res://data/koldlod",
+		"blurb": "The Sultanate's gold mines on the high tundra (~4,800 m): the adit camp on the lode's outcrop (mine heads, ore shed, tally and searching houses, bunkhouses) and the mill camp at the melt stream (stamp mill, ore yard, placer sluice, Golden Tears' watch), with the concentrate's mule train leaving for Strongwall.",
+	},
 	"native:gihon": {
 		"name": "Gihon — Sultan's Mint & Forbidden City",
 		"section": "world",

@@ -108,7 +108,8 @@
             {
               "id": "native:gihon",
               "near": [
-                "native:xanadu-march-post"
+                "native:xanadu-march-post",
+                "native:koldlod"
               ]
             }
           ]
