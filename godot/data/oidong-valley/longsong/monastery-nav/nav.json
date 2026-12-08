@@ -2,8 +2,8 @@
  "format": "krator-monastery-nav",
  "frame": "the monastery case's own (page) frame: the regions are children of the case's node",
  "from": "godot/tools/bake_monastery_nav.gd (oidong/ov_monastery.gd bake_nav)",
- "ms": 45684,
- "polygons": 287139,
+ "ms": 48253,
+ "polygons": 287137,
  "settings": {
   "border": 1.0,
   "cell": 0.1,
@@ -251,7 +251,7 @@
   },
   {
    "file": "tile_-0070_+0148.res",
-   "polygons": 2814,
+   "polygons": 2812,
    "x": -70.0,
    "z": 148.0
   },

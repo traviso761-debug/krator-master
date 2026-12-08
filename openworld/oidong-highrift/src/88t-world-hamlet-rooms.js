@@ -12,6 +12,33 @@
 var WHROOMS={on:!/[?&]hamletrooms=0\b/.test(location.search),seated:0,raised:0,built:0,rooms:0,pieces:0,errors:[],
  checks:()=>[{name:'hamlet-rooms',ok:false,detail:'not started: '+(WHROOMS.why||'LATE never ran')}]};
 window._hamletRooms=WHROOMS;
+/* THE NOTABLE ROOMS' VIEWS (2026-12-07, the owner: "camera views for all landmarks and notable rooms"): a Go to entry
+   (WORLD_CONFIG.goViews, which 90 reads after this) for each set's rooms (the Order's chapels and chapter houses: KHROOMS's
+   set form) and one of each trade's house in each village, in from its door. Where a room stands is known only once 88s
+   has seated it (LATE), so each entry's eye is worked out when it is picked: the room's seated lot if its village is drawn,
+   else the record's own ground; 88s draws the village as the eye comes near. No apostrophe or colon in a label (a view name
+   is spliced into single-quoted JS). */
+(function(){const P=typeof WORLD_DATA!=='undefined'?WORLD_DATA.sites:null;
+ if(!WHROOMS.on||!P||typeof WORLD_CONFIG==='undefined'||!WORLD_CONFIG.goViews||typeof KHROOMS==='undefined'||!KHROOMS.doc())return;
+ const safe=s=>String(s).split(' (')[0].replace(/[’':]/g,'').replace(/[\\/*?"<>|]/g,' ').replace(/\s+/g,' ').trim(),
+  nice=k=>String(k).replace(/^(xa|qb)_/,'').replace(/_/g,' '),homes=/^xa_(poor|mid|rich)_|^xa_farmhouse$|^qb_row_/,dull=/^(store|antechamber|bedroom\d*|kitchen|dormitory|study)$/,
+  SIDE={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]};
+ function lotOf(r){const VIL=window._sites&&window._sites.vil;
+  if(VIL)for(const W of VIL)for(const b of W.B)if(b.room&&b.room.lot.id===r.id)return b.room.lot;
+  const H=(x,z)=>WORLD.H(x,z),S=KHROOMS.seat({id:r.id,key:r.key,x:r.x,y:H(r.x,r.z),z:r.z,ry:r.ry},H);return {id:r.id,key:r.key,x:r.x,y:S.y,z:r.z,ry:r.ry};}
+ function add(label,r,f){const E={label};let c=null;
+  Object.defineProperty(E,'pos',{get(){c=f(lotOf(r));return c[0];}});Object.defineProperty(E,'look',{get(){return (c||f(lotOf(r)))[1];}});
+  WORLD_CONFIG.goViews.push(E);WHROOMS.views=(WHROOMS.views||0)+1;}
+ const seen=new Set();
+ for(const St of P.sites||[])for(const V of St.hamlets||[]){const vn=safe(V.name||V.id);
+  for(const r of V.records||[]){const R=KHROOMS.room(r.key);if(!R||R.open||homes.test(r.key))continue;
+   if(KHROOMS.isSet(r.key)){for(const rm of R.rooms){const k=rm.kind||rm.id.split('.').pop(),key=V.id+'|'+r.key+'|'+k;if(dull.test(k)||seen.has(key))continue;seen.add(key);
+     add(vn+' - the '+nice(R.kind||r.key)+', its '+nice(k)+' ('+safe(St.name)+')',r,lot=>{const b=rm.box,cu=(b[0]+b[2])/2,cv=(b[1]+b[3])/2;
+      return [KHROOMS.toWorld(lot,b[0]+.6,rm.floor+1.6,b[1]+.6),KHROOMS.toWorld(lot,cu+(cu-b[0])*.4,rm.floor+1,cv+(cv-b[1])*.4)];});}
+    continue;}
+   const key=V.id+'|'+r.key;if(seen.has(key))continue;seen.add(key);
+   add(vn+' - the '+nice(R.kind||r.key)+' (inside, '+safe(St.name)+')',r,lot=>{const D=R.door,n=SIDE[D.side],bx=R.box,c=[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2];
+    return [KHROOMS.toWorld(lot,D.x-n[0]*.5,R.floor+1.55,D.z-n[1]*.5),KHROOMS.toWorld(lot,c[0]-n[0]*2,R.floor+.6,c[1]-n[1]*2)];});}}})();
 LATE.push(()=>{(function(O){
  const VIL=window._sites&&window._sites.vil,H=(x,z)=>WORLD.H(x,z);
  if(!O.on){O.why='off (?hamletrooms=0)';return;}

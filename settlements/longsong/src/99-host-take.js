@@ -36,6 +36,29 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
  V['The paper mill\'s wheel and its race']=[-130,gh(-130,-184,6),-184,-150,gh(-150,-193.5,1),-193.5];
  V['The stream from the bridge']=[0,BRIDGE.deck+5,BRIDGE.z,-320,BRIDGE.water,-280];
  V['The yak pastures']=[-600,gh(-600,876,2.6),876,-626,gh(-626,904,.8),904];
+ /* EVERY LANDMARK (2026-12-07, the owner: "camera views for all landmarks and notable rooms"): each building of the plan
+    no view above names yet, from outside: the eye out from the rock's middle, over its eaves, on its middle. Then the
+    villages (85h): each from above its square, and its notable rooms (85i: a set's rooms, the chapel's and the chapter
+    house's, and one of each trade's house), in from its door. A view name is a screenshot's file name and is spliced into
+    single-quoted JS (tools/check_views.py), so no apostrophe or colon. */
+ {const safe=s=>String(s).split(' (')[0].replace(/[’':]/g,'').replace(/[\\/*?"<>|]/g,' ').replace(/\s+/g,' ').trim(),
+   have=Object.keys(V).map(k=>k.toLowerCase());
+  for(const B of LS.BUILDINGS){const nm=safe(B.name||B.id),low=nm.toLowerCase();if(!nm||/^the gilded roof/i.test(nm)||have.some(k=>k.indexOf(low)>=0))continue;
+   const y=LS.baseY(B),h=(B.floors||1)*(B.storey||4.5)+(B.cone||0),R=B.r?B.r:Math.hypot(B.w||10,B.d||10)/2,l=Math.hypot(B.x,B.z);
+   const dx=l>5?B.x/l:0,dz=l>5?B.z/l:1,e=R*1.5+18,ex=B.x+dx*e,ez=B.z+dz*e;
+   V[nm+' (outside)']=[ex,Math.max(gh(ex,ez,1.7),y+h*.6+6),ez,B.x,y+h*.4,B.z];have.push(low);}
+  if(typeof LSHAMLETS!=='undefined'){const vname={};
+   for(const Vl of LSHAMLETS.villages){vname[Vl.id]=safe(Vl.name.split(',')[0]);const s=Vl.site;V['The village of '+vname[Vl.id]+' from above']=[s.x+70,gh(s.x+70,s.z+95,45),s.z+95,s.x,gh(s.x,s.z,2),s.z];}
+   if(typeof LSHROOMS!=='undefined'&&typeof KHROOMS!=='undefined'){const nice=k=>String(k).replace(/^(xa|qb)_/,'').replace(/_/g,' '),homes=/^xa_(poor|mid|rich)_|^xa_farmhouse$|^qb_row_/,seen=new Set(),dull=/^(store|antechamber|bedroom\d*|kitchen|dormitory|study)$/;
+    for(const E of LSHAMLETS.rooms){const lot=E.lot,R=KHROOMS.room(lot.key);if(!R||R.open||homes.test(lot.key))continue;const vn=vname[E.village]||safe(E.village);
+     if(KHROOMS.isSet(lot.key)){for(const r of R.rooms){const k=r.kind||r.id.split('.').pop();if(dull.test(k)||seen.has(E.village+'|'+lot.key+'|'+k))continue;seen.add(E.village+'|'+lot.key+'|'+k);
+       const b=r.box,cu=(b[0]+b[2])/2,cv=(b[1]+b[3])/2,a=KHROOMS.toWorld(lot,b[0]+.6,r.floor+1.6,b[1]+.6),t=KHROOMS.toWorld(lot,cu+(cu-b[0])*.4,r.floor+1,cv+(cv-b[1])*.4);
+       V[vn+' - the '+nice(R.kind||lot.key)+', its '+nice(k)]=[a[0],a[1],a[2],t[0],t[1],t[2]];}
+      continue;}
+     if(seen.has(E.village+'|'+lot.key))continue;seen.add(E.village+'|'+lot.key);
+     const D=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[D.side],bx=R.box,c=[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2];
+     const a=KHROOMS.toWorld(lot,D.x-n[0]*.5,R.floor+1.55,D.z-n[1]*.5),t=KHROOMS.toWorld(lot,c[0]-n[0]*2,R.floor+.6,c[1]-n[1]*2);
+     V[vn+' - the '+nice(R.kind||lot.key)+' (inside)']=[a[0],a[1],a[2],t[0],t[1],t[2]];}}}}
  // the interiors (P4, 2026-10-19): the eye in a room draws its floor (87); the cutaway (X) opens a palace storey by storey
  {const R=LS.ROOMS.byId,I=(id,f)=>{const r=R[id];return f(r,(r.x0+r.x1)/2,(r.z0+r.z1)/2);};
   V['Inside the Great Assembly Hall (the skylight columns)']=I('wp.assembly',(r,x,z)=>[r.circle.x-3,r.y+3.4,r.circle.z-r.circle.r+1.6,r.circle.x+1,r.y+2.2,r.circle.z+8]);

@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 30 (88%) | 0 (0%) | 0 (0%) | 0 (0%) | 4 (12%) |
+| KB | 30 (62%) | 0 (0%) | 0 (0%) | 0 (0%) | 18 (38%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -14,11 +14,11 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/43-world-ohr.js` | 5.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/46-world-config.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/47-world-kits.js` | 3.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/48-world-site.js` | 17.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/47-world-kits.js` | 3.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/48-world-site.js` | 16.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/49-world-highrift.js` | 2.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/83c-world-cataract.js` | 3.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | splits Rifar al-Jadwal into upper flow, 1,166 m fall + cauldron, and canyon flow |
-| `src/88t-world-hamlet-rooms.js` | 6.0 | [draw] | 9 | 0 | 0 | 0 | 0 | 3 | 0 | 1 | 0 | 0 | 0 | seats 88s's houses with a room (KHROOMS, data) and draws their rooms into each village group; Godot: krator/hamlet_rooms.gd |
+| `src/88t-world-hamlet-rooms.js` | 14.5 | [draw] | 11 | 0 | 0 | 0 | 1 | 5 | 0 | 2 | 0 | 0 | 0 | seats 88s's houses with a room (KHROOMS, data) and draws their rooms into each village group; Godot: krator/hamlet_rooms.gd |
 
 ## Notes
 

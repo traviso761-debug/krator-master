@@ -74,6 +74,22 @@
       (`has_tex`), the drawn ground through every sample including the last row and column, the stage, the 196 glows and
       the two still waters, each with a negative; all 46 pass. Godot's glTF import compresses the buckets' vertices to 16
       bits, which moves them by up to 7 mm (every case: `krator/world_import.gd` could turn it off if seams show).
+- [ ] **verify's "no mesh drawn inside out" fails on the village rooms' ceramic** (2026-12-07, after the village rooms
+      were merged): the village houses' furniture batch (85i) holds no ceramic but the three celadon bowls of the catalog's
+      `xanadu_caravan_folding_tea_table`, each an OPEN lathe (`krator-master-furniture-xanadu.js`, its profile only the
+      outside up to the rim), so every face of that mesh faces out and down (2.1 of 3.5 m2) and from above its culled
+      inside lets the eye through. In the monastery's batch the same bowls are outweighed by other ceramics, which is why
+      it passed there. The fix is in the catalog (a closed profile: the foot, the outside, the inside back down to a
+      floor), but 31 builds read that file and several inline interiors bakes that it would make stale (a stale bake is
+      left out of the page), so it waits for its own round: the fix, every bake that takes the catalog, the rebuilds, the
+      baseline.
+- [ ] **Godot's oidong_test: the walker stops in the Hall of Pillars** (2026-12-07): "a walker walks from the Great
+      Gate up the avenue and the Great Stair into the hall of pillars" stops on the link `W:base.k-1.pillars#0#2 -> #0#3`,
+      at (2.4, 35.8, 13.2) of the page, short of (2.9, 35.5, 16.7): the sim graph's straight link runs through the
+      furnished middle of the hall (the planter at (2.05, 15.25) and its neighbours, 57a's layout round the hour drum).
+      The pieces and the graph are the same as on `claude/longsong-asbuilt-fixes-769473` (e68191cea), whose runs did not
+      include this test, so it is likely older than the 12-07 merge. The other 100 checks pass; the monastery's own
+      navmesh test (oidong_monastery_nav_test) reaches the hall and 684 of 702 rooms.
 
 ## The as-built run's open findings (2026-12-07)
 
