@@ -35,6 +35,7 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --skywatch       -> Skywatch Priory & Karavan-Pet (`res://skywatch.tscn`)
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
     Krator.exe --ehighlands     -> Eastern Highlands Plateau Open World (`res://ehighlands.tscn`)
+    Krator.exe --xanadu-01      -> Xanadu Sphere 01, the drawn world (`res://xanadu_open.tscn -- --drawn`; the git-ignored bake)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --guari          -> Guari Silver-Assay Capital (`res://guari.tscn`)
     Krator.exe --viejo          -> Tiguantin Viejo Archive Monastery (`res://tiguantin_viejo.tscn`)
@@ -92,6 +93,7 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
     "--xanadu": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
     "--xanadu-sphere": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
+    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Xanadu Sphere 01: the drawn world (needs the git-ignored bake)"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
     "--viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),

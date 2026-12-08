@@ -61,6 +61,20 @@ const ALIASES := {
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
+	# Xanadu sphere 01's drawn world (openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md: the drawn ground, Theodiga's dam in the
+	# Alph's gorge, the lakes in their banks, the station flora and the maquis): xanadu_open.tscn with --drawn, which it reads from
+	# this entry's "args" as from the command line. Its data is the git-ignored bake (bake_drawn_ground.py), so the row shows only
+	# where that has been baked (the owner, 2026-12-08: "the xanadu sphere page in the exe pulls up the old uninterated version")
+	"native:xanadu-sphere-01": {
+		"name": "Xanadu Sphere 01 — the drawn world: Erehwon, Theodiga's dam, Lake Qiblai & Abora",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "New",
+		"scene": "res://xanadu_open.tscn",
+		"args": ["--drawn"],
+		"data_dir": "res://data/xanadu-drawn",
+		"blurb": "Sphere 01's drawn world at 1:30 with Abora's lens: the drawn ground and its gorges, Theodiga's dam spanning the Alph's cut, the lakes held in their banks, the station flora, the uplands' maquis, the trails and the towns at their drawn points.",
+	},
 	"native:xanadu-sphere": {
 		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
 		"section": "openworld",
@@ -645,6 +659,10 @@ const SKIP_DIRS := {
 	"strongbow": true,
 	"vehicles": true,
 	"west-rift-sphere": true,
+	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
+	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); sphere 01's row is curated
+	"xanadu-ground": true,
+	"xanadu-strip": true,
 	"world-lod": true,
 }
 
