@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 87,
-  "totalPieces": 3420,
+  "totalPieces": 3421,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -37166,7 +37166,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 168,
+      "pieceCount": 169,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -37333,6 +37333,7 @@
         "xa_orchard_plot",
         "xa_stamp_mill",
         "xa_sorting_shed",
+        "xa_mine_bunkhouse",
         "xa_beast_stable",
         "xa_mod_poor",
         "xa_mod_middle",
@@ -39712,6 +39713,20 @@
           ],
           "fw": 28.0,
           "fd": 9.0
+        },
+        "xa_mine_bunkhouse": {
+          "name": "Mine bunkhouse",
+          "w": 22.0,
+          "d": 9.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.0,
+          "fd": 8.0
         },
         "xa_beast_stable": {
           "name": "Caravan stable",

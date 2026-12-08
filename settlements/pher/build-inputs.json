@@ -247,7 +247,7 @@
     "kits/xanadu/src/88g-xa-works.js": "59bcbc4b2fe36b6e24c091ced46e3c37863ecd1590a3b0a29dddbaa87d3362a0",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "6c6cc036398f7b15b91056339eaaf09fc4acc47df62081a191d7a1d1d71e634c",
-    "kits/xanadu/src/88l-xa-mine-works.js": "a569a6c9e644acdc7c175026ecd5c631420820db94ead22a8aadacd3c8fca898",
+    "kits/xanadu/src/88l-xa-mine-works.js": "1104fc774653144082d784ba15b9ed9d70d79886e6e4c10e6ae6baf50fe372d5",
     "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "settlements/pher/KNOWN_ISSUES.md": "53988b2b294a8ac98661d5e10f195aaa41d2bf68bcf328c7799c8ceea159d745",
@@ -463,14 +463,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pher/build-manifest-town.json": "ea44d33d90eae7ac1ed69c8c624950dcc5bf84da32dd9fc157ebb120bc0ec4e7",
-    "settlements/pher/dist/pher.html": "19ff2351244ffdd66ca05afd8ab0c8d85e78ec5d0a05ac99ff925c957bbb12b6",
+    "settlements/pher/build-manifest-town.json": "ca665eae50f03fcfe9e22bcb4eed7bbc26f595c18ddf9cf435d58e932d4725d6",
+    "settlements/pher/dist/pher.html": "67326a04f654563daa05b019f7716827bfbb506d84f57b361ab73e102fa046fc",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    },
    "outputs_raw": {
-    "settlements/pher/build-manifest-town.json": "ea44d33d90eae7ac1ed69c8c624950dcc5bf84da32dd9fc157ebb120bc0ec4e7",
-    "settlements/pher/dist/pher.html": "19ff2351244ffdd66ca05afd8ab0c8d85e78ec5d0a05ac99ff925c957bbb12b6",
+    "settlements/pher/build-manifest-town.json": "ca665eae50f03fcfe9e22bcb4eed7bbc26f595c18ddf9cf435d58e932d4725d6",
+    "settlements/pher/dist/pher.html": "67326a04f654563daa05b019f7716827bfbb506d84f57b361ab73e102fa046fc",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
     "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
    }

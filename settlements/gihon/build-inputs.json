@@ -264,7 +264,7 @@
     "kits/xanadu/src/79-xa-guild.js": "c3b4f59f211f89bf4771a4a04f9e6460f94a4337729dcb405bd3d7b9acb72edc",
     "kits/xanadu/src/80-xa-military.js": "4f040bd3ab2d8548c4932dc1d1daafda2d1e71dfa6c34f1610b5e2cc796b318a",
     "kits/xanadu/src/80f-xa-fort-data.js": "fb2658c1a6c3dcebebdb8b456690dce0629ccf2aa24e35cfc40db06bc9363295",
-    "kits/xanadu/src/80g-xa-fort.js": "0b53de1476b568a9a4d91c76a0d0302901240528000db138af67d5e1b7fe61cc",
+    "kits/xanadu/src/80g-xa-fort.js": "11fffb424ff2c3a7e96276ec32a153a5f8ec66fe60cd29aa563d19b576099a36",
     "kits/xanadu/src/81-xa-public.js": "6648a50a81419d9cc5e3a3f0ac27a5e82251e89ab2148fcd09da1e0d6ac9b09e",
     "kits/xanadu/src/82-xa-hill.js": "32ddd04a087617d631974a30f00fd55a778d59a2472337c5772ed00c26d1ee84",
     "kits/xanadu/src/83-xa-turk.js": "0b04eb8f6975a53efa1d2b64a7993e4497f2be8c14db2fd6fc40f29a3c69da61",
@@ -286,7 +286,7 @@
     "kits/xanadu/src/88g-xa-works.js": "59bcbc4b2fe36b6e24c091ced46e3c37863ecd1590a3b0a29dddbaa87d3362a0",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "6c6cc036398f7b15b91056339eaaf09fc4acc47df62081a191d7a1d1d71e634c",
-    "kits/xanadu/src/88l-xa-mine-works.js": "a569a6c9e644acdc7c175026ecd5c631420820db94ead22a8aadacd3c8fca898",
+    "kits/xanadu/src/88l-xa-mine-works.js": "1104fc774653144082d784ba15b9ed9d70d79886e6e4c10e6ae6baf50fe372d5",
     "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "settlements/gihon/KNOWN_ISSUES.md": "d89c042f3c0863021446d7b87a722a58c647c176ef44284ab98b0bfa913f15c2",
@@ -497,13 +497,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gihon/build-manifest-town.json": "dda3018dbb206a6e358048627245cee1fcdb7571abee65055ca29361228213e0",
-    "settlements/gihon/dist/gihon.html": "87ac8f2a99e061a7e4a92f7d85faaefbab2af21d49bc029ad787fe15452e6ff4",
+    "settlements/gihon/build-manifest-town.json": "c4d2200b91ed1a59140a2f9e78bcf54b7d0e5cdbf913f1d1d3f3f010866d3414",
+    "settlements/gihon/dist/gihon.html": "11b92a2147085c5e2418b61c8bcd1d86576e7560185567c5774bd57bb90a8a11",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
    },
    "outputs_raw": {
-    "settlements/gihon/build-manifest-town.json": "dda3018dbb206a6e358048627245cee1fcdb7571abee65055ca29361228213e0",
-    "settlements/gihon/dist/gihon.html": "87ac8f2a99e061a7e4a92f7d85faaefbab2af21d49bc029ad787fe15452e6ff4",
+    "settlements/gihon/build-manifest-town.json": "c4d2200b91ed1a59140a2f9e78bcf54b7d0e5cdbf913f1d1d3f3f010866d3414",
+    "settlements/gihon/dist/gihon.html": "11b92a2147085c5e2418b61c8bcd1d86576e7560185567c5774bd57bb90a8a11",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b"
    }
   }
