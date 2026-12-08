@@ -25,7 +25,9 @@
 // pictures only).
 (function(){'use strict';
 const AB=window.ASBUILT={};
-const KIND={arch:1,shell:2,ground:4},ALL=7,WALLS=3;
+/* decor (N1): wall-run decoration (dados, skirting, panels: a mesh with userData.decor, or an adapter's 'decor'), never a wall
+   and never a floor; a doorway it crosses reads "barred by decoration" (Voth's dado band, never gapped at its 5,083 doors) */
+const KIND={arch:1,shell:2,ground:4,decor:8},ALL=7,WALLS=3;
 let T=null;          // the index: {tri Float32Array (9 a triangle), kind Uint8Array, n, x0, z0, cs, nx, nz, start, items, stamp}
 let ROOMS=null,RG=null,UNITS=null,A=null;
 const R2=v=>Math.round(v*100)/100;
@@ -74,7 +76,10 @@ let LEAFG=null,LEAFM=null;
 function leafGeos(){if(LEAFG)return LEAFG;LEAFG=new Set();LEAFM=new Set();try{const K=typeof KIT!=='undefined'?KIT:null;
  if(K&&K.defs){const other=new Set();for(const k in K.defs){const g=K.defs[k]&&K.defs[k].geo;if(!g)continue;
    if(/^vDoor(Leaf|Glass|Hw)/.test(k))LEAFG.add(g);else other.add(g);}other.forEach(g=>LEAFG.delete(g));}
- if(K&&K.meshes)['anLeaf','anLeafG'].forEach(k=>{if(K.meshes[k])LEAFM.add(K.meshes[k]);});}catch(e){}return LEAFG;}
+ if(K&&K.meshes)['anLeaf','anLeafG'].forEach(k=>{if(K.meshes[k])LEAFM.add(K.meshes[k]);});
+ // kbake makes one InstancedMesh per item (KIT.meshes[name]): the leaf items' own meshes are leaves even when their geometry is
+ // the kit's shared unit box (Dalab's and the Highlands' Vernacular copies: every street door read "into a wall", 2026-12-08)
+ if(K&&K.meshes)for(const k in K.meshes)if(/^vDoor(Leaf|Glass|Hw)/.test(k)&&K.meshes[k])LEAFM.add(K.meshes[k]);}catch(e){}return LEAFG;}
 function isLeaf(o,f){if(/^door (leaves|glass|hardware)/.test(o.name||'')||!!f.doorLeaves)return true;const G=leafGeos();return G.has(o.geometry)||LEAFM.has(o);}
 AB.isLeaf=isLeaf;
 /* DIAG: what the index held when an allocation failed (Voth's cantons), thrown with the error */
@@ -82,7 +87,7 @@ let DIAG=null;AB.index=function(roi,cs){try{return index0(roi,cs);}catch(e){cons
 function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};AB.leafMeshes=0;const t0=performance.now();scene.updateMatrixWorld(true);
  const box=new THREE.Box3(new THREE.Vector3(roi.x0,-1e5,roi.z0),new THREE.Vector3(roi.x1,1e5,roi.z1)),meshes=[],byKind={};
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;const f=flags(o);if(f._hidden&&!A.indexHidden)return;
-  if(isLeaf(o,f)){AB.leafMeshes++;return;}const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+  if(isLeaf(o,f)){AB.leafMeshes++;return;}const k=f.decor?'decor':A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
    if(!o.isInstancedMesh){const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(!bb.intersectsBox(box))return;meshes.push([o,KIND[k],null]);return;}
    /* an instanced mesh: only its instances whose bounds meet the region (a city's instanced kit, all of it, ran Voth's index out of memory) */
    const L=[],IM0=new THREE.Matrix4(),W=new THREE.Matrix4(),bb=new THREE.Box3();for(let q=0;q<o.count;q++){o.getMatrixAt(q,IM0);W.multiplyMatrices(o.matrixWorld,IM0);
@@ -214,13 +219,20 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   else if(Math.abs(yc-top)>.5)F.push({kind:'height',sub:yc>top?'taller':'shorter',x:R2(r.cx),y:R2(top),z:R2(r.cz),
    text:'drawn ceiling at '+R2(yc)+' ('+C0.w+'), the record\'s top at '+R2(top)+' ('+(yc>top?'+':'')+R2(yc-top)+' m'+(yc>top&&!claims(r.cx,top+.6,r.cz).filter(q=>q!==r).length?', the space over the record no room claims':'')+')'});}
  // the outer shells standing inside the room (Testimony's roof slab and hip roof, 2026-12-07): arch triangles whose centre lies in
- // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more
+ // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more.
+ // A room whose drawn floor or ceiling is not flat (the Hill's deck, drooping and waving a metre and more across a deep room,
+ // 2026-12-08) gives its heights through the adapter's optional floorAt(room, x, z) / ceilAt(room, x, z) (null: the record's
+ // flat y / top), and the band follows them
+ const FLOORAT=!!(A.floorAt||A.ceilAt);
  let stairSkip=0;
  if(!r.outdoor&&!r.noCeil){const st=++T.st,acc={};let tot=0,sx=0,sy=0,sz=0;
   const i0=Math.max(0,Math.floor((r.bb[0]-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((r.bb[1]-T.x0)/T.cs)),j0=Math.max(0,Math.floor((r.bb[2]-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((r.bb[3]-T.z0)/T.cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.stamp[i]===st)continue;T.stamp[i]=st;if(T.kind[i]!==KIND.arch)continue;
    const b=i*9,t=T.tri,cx=(t[b]+t[b+3]+t[b+6])/3,cy=(t[b+1]+t[b+4]+t[b+7])/3,cz=(t[b+2]+t[b+5]+t[b+8])/3;
-   if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;if(!r.circle&&(cx<r.bb[0]+.3||cx>r.bb[1]-.3||cz<r.bb[2]+.3||cz>r.bb[3]-.3))continue;
+   if(FLOORAT){if(!inRoom(r,cx,cz))continue;const fa=A.floorAt?A.floorAt(r,cx,cz):null,ca=A.ceilAt?A.ceilAt(r,cx,cz):null;
+    if(cy<(fa==null?y0:fa)+.15||cy>(ca==null?top:ca)-.15)continue;}
+   else if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;
+   if(!r.circle&&distOutline(r.P,cx,cz)<.3)continue;   /* inset on the outline, not the bounding box: a turned room's own walls (the Hill's sectors, 2026-12-08) */
    if(r.circle&&Math.hypot(cx-r.circle.x,cz-r.circle.z)>r.circle.r-.3)continue;
    if(STAIRS.length&&onStair(cx,cy,cz)){stairSkip++;continue;}
    const e1x=t[b+3]-t[b],e1y=t[b+4]-t[b+1],e1z=t[b+5]-t[b+2],e2x=t[b+6]-t[b],e2y=t[b+7]-t[b+1],e2z=t[b+8]-t[b+2];
@@ -246,7 +258,9 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   const [nx,nz]=outward(r,d.x,d.z),yy=y0+1,gap=d.gap||0,o={x:d.x,z:d.z,id:d.id,to:d.to};
   const sx=d.x-nx*.6,sz=d.z-nz*.6,want=.6+gap+(d.out?1.2:.6),h=cast(sx,yy,sz,nx,0,nz,want+.01,WALLS);
   if(h&&h.t<.75){F.push(Object.assign({kind:'door',sub:'not opened',y:R2(y0),text:'the doorway '+d.id+' is not cut in the drawn wall ('+what(h)+', '+R2(h.t-.6)+' m from the record\'s door line)'},o));return;}
-  if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
+  if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),hitTri:triOf(h.i),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
+  {const hd=cast(sx,yy,sz,nx,0,nz,want+.01,KIND.decor);
+   if(hd){F.push(Object.assign({kind:'door',sub:'barred by decoration',y:R2(y0),text:'the doorway '+d.id+' is cut, but '+what(hd)+' runs across it '+R2(hd.t-.6)+' m from the record\'s door line'},o));return;}}
   const fx=d.x+nx*(gap+.6),fz=d.z+nz*(gap+.6),cl=claims(fx,yy,fz).filter(q=>q!==r);
   if(!d.out){if(!cl.length)F.push(Object.assign({kind:'door',sub:'onto no room',y:R2(y0),text:'the doorway '+d.id+' comes out on no room (the record says '+d.to+')'},o));
    else if(!cl.some(q=>q.id===d.to))F.push(Object.assign({kind:'door',sub:'wrong room',y:R2(y0),text:'the doorway '+d.id+' comes out in '+cl[0].id+', not '+d.to},o));}

@@ -53,10 +53,11 @@ function probe(S, opt) {
   delete globalThis.ASBUILT;
   globalThis.ASBUILT_ADAPTER = {
     name: 'fixture', units: () => [{id: 'u', rect: {x0: -2, x1: 6, z0: -2, z1: 6}, levels: [{y: 0, name: 'ground'}]}],
-    rooms: () => [{id: 'r', unit: 'u', y: 0, h: 3, box: [0, 4, 0, 4], drawn: true, area: 16, use: 'hall',
+    rooms: () => opt.rooms || [{id: 'r', unit: 'u', y: 0, h: 3, box: [0, 4, 0, 4], drawn: true, area: 16, use: 'hall',
       doors: [{id: 'r>out', x: 4, z: 2, w: 1, to: 'outside', out: true}]}],
     pieces: () => opt.pieces || [], shouldFurnish: () => false, snapKeep: () => true,
     classify: opt.classify || ((o, f) => f.isGround ? 'ground' : 'arch')};
+  if (opt.floorAt) globalThis.ASBUILT_ADAPTER.floorAt = opt.floorAt;
   vm.runInThisContext(PROBE, {filename: 'probe.js'});
   const AB = globalThis.ASBUILT; AB.begin();
   const prep = AB.prepare(false), U = AB.unit('u');
@@ -102,6 +103,50 @@ T.neg('a named door leaf in its gap is a closed door, not a wall (K5)',
   const L = box(4, 4.08, 0, 2.2, 1.5, 2.5, ''), S = room({leaf: L});
   T.neg('the Ancients\' anLeaf mesh is a closed door (K5)',
     KIT => doorFindings(probe(S, {KIT})).length === 0, {meshes: {}}, {meshes: {anLeaf: L}});
+}
+
+/* 3b: "shell inside" insets a turned room on its outline, not its bounding box (the Hill's sectors, 2026-12-08: all 8,546 rooms
+   flagged by their own walls); a slab standing in the room is still caught */
+{
+  const turned = extra => { const S = new THREE.Scene(), G = new THREE.Group(), R = room();
+    R.children.slice().forEach(c => G.add(c)); if (extra) G.add(extra);
+    G.children.forEach(c => c.position.sub(new THREE.Vector3(2, 0, 2))); G.position.set(2, 0, 2); G.rotation.y = Math.PI / 4; S.add(G); return S; };
+  const c = Math.cos(Math.PI / 4), poly = [[0, 0], [4, 0], [4, 4], [0, 4]].map(([x, z]) => { const dx = x - 2, dz = z - 2; return [2 + dx * c + dz * c, 2 - dx * c + dz * c]; });
+  const rooms = [{id: 'r', unit: 'u', y: 0, h: 3, poly, drawn: true, area: 16, use: 'hall', doors: []}];
+  const shell = S => probe(S, {rooms}).findings.filter(f => f.sub === 'shell inside');
+  T.neg('a turned room\'s own walls are not "shell inside"; a slab across it is', S => shell(S).length === 0,
+    turned(box(.5, 3.5, 1.4, 1.6, .5, 3.5, 'slab')), turned());
+}
+
+/* 3c: a floor that is not flat (the Hill's deck rising and drooping across a deep room): with the adapter's floorAt(room, x, z),
+   the "shell inside" band follows the drawn deck and the deck is no shell; without it the deck reads as one */
+{
+  const deck = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+    [.4, .1, .4, .4, .1, 3.6, 3.6, .9, 3.6, .4, .1, .4, 3.6, .9, 3.6, 3.6, .9, .4], 3)), MAT);
+  deck.name = 'deck';
+  const S = room(); S.add(deck);
+  T.neg('a sloped deck under the adapter\'s floorAt is no "shell inside"',
+    floorAt => probe(S, {floorAt}).findings.filter(f => f.sub === 'shell inside').length === 0,
+    null, (r, x, z) => .1 + .8 * (x - .4) / 3.2);
+}
+
+/* 4a: a kbake kit's leaf item on the kit's shared unit box (Dalab's and the Highlands' Vernacular copies, 2026-12-08: every street
+   door "into a wall"): the geometry cannot say it, the item's own InstancedMesh (KIT.meshes.vDoorLeaf) does */
+{
+  const U = new THREE.BoxGeometry(1, 1, 1), I = new THREE.InstancedMesh(U, MAT, 1);
+  I.setMatrixAt(0, boxMatrix(4, 4.08, 0, 2.2, 1.5, 2.5));
+  const shared = {'vDoorLeaf': {geo: U}, 'vPlaster': {geo: U}};
+  T.neg('a kit leaf on the shared unit box is a closed door, by its KIT.meshes item',
+    KIT => doorFindings(probe(room({leaf: I}), {KIT})).length === 0,
+    {defs: shared, meshes: {'vPlaster': I}}, {defs: shared, meshes: {'vDoorLeaf': I}});
+}
+
+/* 4b: N1: a dado band (userData.decor) run across a cut doorway is decoration barring it, not an uncut wall */
+{
+  const dado = decor => { const m = box(3.9, 3.96, .61, 1.05, -.2, 4.2, 'panels'); if (decor) m.userData.decor = true; return m; };
+  T.neg('a dado across a doorway reads barred by decoration, not "not opened" (N1)',
+    decor => { const S = room(); S.add(dado(decor)); const D = doorFindings(probe(S)); return D.length === 1 && D[0].sub === 'barred by decoration'; },
+    false, true);
 }
 
 /* 5: Voth: furniture known only by its own userData.kind under an interior group (the tag flags read parent last) */

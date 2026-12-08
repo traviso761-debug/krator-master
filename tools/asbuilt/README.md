@@ -77,6 +77,14 @@ something the adapter does not call structure (a flag line over a court does not
   `door leaves|glass|hardware ...`, one with `userData.doorLeaves`, or the kit's leaf items by geometry (`KIT.defs`
   `vDoorLeaf`/`vDoorGlass`/`vDoorHw`, the Vernacular's unnamed 0.08 m leaves; `KIT.meshes` `anLeaf`/`anLeafG`). A shut
   leaf in a cut gap then reads as opened; a leaf hung on an uncut wall still hits the wall. `index()` reports `leaves`.
+- **N1-N3, N6, the builders' own checks.** A builder that draws from a plan checks what it drew against the plan as it draws,
+  and publishes `globalThis.KBUILDCHECK[check][builder] = {checked, bad, first: [...]}`; the verify harness asserts each as
+  `planned-<check> <builder>` (no colon in the name), its expected failures in `checks_expected.json` (a count may only fall).
+  The checks: `decor-gaps` (N1: wall-run decoration, a dado, skirting or panel, crossing a planned door's interval), `storey-y`
+  (N2: a drawn storey slab more than 0.35 m off its plan level), `slabs-drawn` (N3: a walkable slab of the plan with no drawn
+  face within 0.1 m of its height), `floor-undersides` (N6: a storey floor over a room with no underside). In the tool, a
+  mesh with `userData.decor` (or an adapter's `'decor'`) is decoration: never a wall or floor, and a doorway it crosses
+  reads `door: barred by decoration` (gated, and no way through for reach) instead of "not opened".
 - **N7, the tool's own fixtures.** `kits/interiors/tests/test-asbuilt-probe.js` (in `test_all`, a few seconds) runs `probe.js`
   in node on three.js r128 over scenes built for each false reading the tool once made: a shut leaf (by name, the kit's
   instanced `vDoorLeaf`, the Ancients' `anLeaf`) read as a wall; a slab on the leaf's shared unit box taken for a leaf;
@@ -98,7 +106,9 @@ something the adapter does not call structure (a flag line over a court does not
   rooms a walker reaches from it without a door; `entry`: a way in from outside without a door record);
 - `pieces(id)`: the furnisher's pieces of a room `[{key, x, y, z, ry}]`, or null; `shouldFurnish(room)`; `sparseTarget(room)` (optional:
   m² of floor per piece, null not checked; else `furnish_targets.json`); `stairs()` (optional: `[{poly: [[x, z]..], y0, y1}]`, the planned
-  stairs' footprints in world metres, left out of `shell inside`; `xanadu.base.js` gives the plans' stairs);
+  stairs' footprints in world metres, left out of `shell inside`; `xanadu.base.js` gives the plans' stairs); `floorAt(room, x, z)` and
+  `ceilAt(room, x, z)` (optional: the drawn floor's and ceiling's height at a point, null for the record's flat `y` and top): a room whose
+  deck is not flat (the Hill's, rising and drooping across a deep room) gives them, and `shell inside` takes its band from them;
 - `showFloor(unit, y)`: draw that storey's interiors (for the picture); `prepare()`: build every floor's interior shells
   at once (for the probe; it may leave the page in an export state);
 - `classify(mesh, flags)` -> `'arch' | 'shell' | 'ground' | null` (flags: the userData of the mesh and its parents);
