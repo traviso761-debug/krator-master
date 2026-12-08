@@ -355,9 +355,9 @@ func trail_near(x: float, z: float) -> Vector2:
 
 ## THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE (the owner, 2026-12-08: "a formerly functional dam now broken with water pouring
 ## through, ... visible from qiblai"; "we can shrink it plus rework the alph with model work"; scale-model edit 52, 5.1e52): the
-## ruin of kits/ancients' theodiga page at half scale (godot/data/theodiga-dam, a stand-in for massing and staging until the
+## ruin of kits/ancients' theodiga page at 0.7 (DAM_S) (godot/data/theodiga-dam, a stand-in for massing and staging until the
 ## Theodiga session's model lands: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its
-## foot where its lake is Lake Erehwon's level (the Notch's sill, 273 m on the page, 136.5 here). The drawn gorge is a V (the bake's
+## foot where its lake is Lake Erehwon's level (the Notch's sill, 273 m on the page, 191 here). The drawn gorge is a V (the bake's
 ## 480 m averaging holds no 290 m floor): the ground is CUT to take the page's canyon block (its floor and the feet of its faces),
 ## and raised only under its plateau's sheets; the faces, the plateau's sheets and the dam are the page's meshes. The frame: u across the canyon from the axis
 ## (the page's +x turned with it), w down it (the river's way at the axis, the page's +z).
@@ -366,10 +366,15 @@ func trail_near(x: float, z: float) -> Vector2:
 ##   - THE PLATEAU (|u| DAM_UI to DAM_UO): where the drawn walls stand under the page's rim the ground is raised to hold its sheets,
 ##     eased out over DAM_EASE (the one fill: nothing of the page floats);
 ##   - its ends eased over DAM_RAMP (upstream under the lake, downstream into the drawn gorge, whose floor is the foot's +-5 m)
-const DAM_S := 0.5                    # the page's scale here
-const DAM_W0 := -350.0                # the page's canyon, upstream end (w; the page's z -700)
-const DAM_W1 := 300.0                 # its downstream end (the page's 600)
-const DAM_UI := 215.0                 # |u| inside which the floor stands (the page's 430: its faces at 290 to 415)
+## THE DAM AT 0.7 (the owner, 2026-12-08: "deleted the cliff walls that came in the original model and upsized the dam portion until
+## it fits the open world cliff opening"; chosen: x1.4, the foot lowered): the page's faces and plateau and floor sheets are gone
+## (xa_dam.strip_rock), the ground's cut is the canyon, and the dam (the page's 640 across) spans the cut's floor with its ends
+## 9 m into the walls. Its sill keeps the lake at Lake Erehwon's level, so the foot is 191 m under it, 55 m lower than at 0.5; the
+## floor below the dam rises back to the drawn bed (about 50 m) as the cut eases out past the block
+const DAM_S := 0.7                    # the page's scale here
+const DAM_W0 := -700.0 * DAM_S        # the page's canyon, upstream end (w; the page's z -700)
+const DAM_W1 := 600.0 * DAM_S         # its downstream end (the page's 600)
+const DAM_UI := 215.0                 # |u| inside which the floor stands (the dam's half-width 224: its ends in the walls)
 const DAM_WALL := 8.0                 # the cut's rise past DAM_UI (behind the faces: the rim within 28 m of them)
 const DAM_UO := 385.0                 # |u| to which the page's plateau sheets run (its XEND 770): the ground held under them
 const DAM_EASE := 420.0               # past DAM_UO the plateau's fill eases into the drawn ground (a shoulder, never a cliff: at 140 m
@@ -377,11 +382,11 @@ const DAM_EASE := 420.0               # past DAM_UO the plateau's fill eases int
 const DAM_FILL_RAMP := 360.0          # past the block's ends the fill eases out along the gorge over this
 const DAM_CH := 440.0                 # the page's canyon depth (77-dam.js CH): its rim the foot + DAM_CH x DAM_S
 const DAM_RAMP := 160.0               # the block's ends eased into the drawn ground over this
-const DAM_SILL := 136.5               # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
+const DAM_SILL := 273.0 * DAM_S       # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
 const DAM_OPEN := 600.0               # past the block's ends the cut eases out into the drawn V over this
 const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the drawn V's sides run about 1.2 to 1.5)
 const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
-const DAM_FILL_IN := 120.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
+const DAM_FILL_IN := 200.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
 const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 

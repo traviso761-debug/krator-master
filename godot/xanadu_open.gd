@@ -259,7 +259,7 @@ func _setup_world() -> void:
 			if not OS.get_cmdline_user_args().has("--no-gullies"):
 				region.call("set_carve", ac, ABORA_CARVE_R)
 				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
-		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at half scale, the ground cut to
+		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
 		# take it, its reservoir at Lake Erehwon's level). --no-dam
 		if not OS.get_cmdline_user_args().has("--no-dam"):
 			var t_dam := Time.get_ticks_msec()

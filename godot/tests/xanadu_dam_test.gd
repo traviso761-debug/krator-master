@@ -13,8 +13,8 @@ extends SceneTree
 ##   - the page's lake stands over the reservoir's laguna, which is Lake Erehwon's level up the arm, and no reservoir below the
 ##     dam (negative: the floor below the dam lies under the reservoir's level, so a box reaching it would drown it);
 ##   - the region's Ālph stops in the block, runs again below it;
-##   - the page's faces and plateau sheets drawn in the ground's material with its rock colour where they stand (negative: the
-##     page's own brown is off it)
+##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
+##     short of them)
 
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -230,38 +230,37 @@ func _process(_dt: float) -> bool:
 	var below := c + d * 600.0
 	ok("  and run again 600 m below the axis", not bool(region.call("_stream_cut", below.x, below.y)))
 
-	# the page's rock drawn as the ground: its faces' and sheets' buckets in the ground's material, each vertex's rock colour the
-	# ground's where it stands (within 40 of 255 a channel: an 8 m cell's read against the vertex's own); the negative, the
-	# page's own brown against the same colours
-	var dressed: Array = W.get_meta("dam_ground_dressed", [])
-	var off_n := 0
-	var off_page := 0
-	var nv_all := 0
-	var mat_ok := not dressed.is_empty()
-	var page_rock := Color("#8a5a42")
+	# the page's rock removed, the dam spanning the cut: its faces' and sheets' buckets gone; the dam's wall (bucket_1, its
+	# concrete) reaches past the floor's edge on both sides, and none of it past the edge stands over the ground (its ends in the
+	# walls); the negative, the dam at the old 0.5 stops short of the walls
+	var removed: Array = W.get_meta("dam_rock_removed", [])
+	var left_over := 0
+	for nm_r: Variant in removed:
+		if W.find_child(str(nm_r), true, false) != null:
+			left_over += 1
 	var groot: Node3D = region.get("root")
-	for nm_v: Variant in dressed:
-		var mi := W.find_child(str(nm_v), true, false) as MeshInstance3D
-		if mi == null or mi.material_override != region.get("mat_ground"):
-			mat_ok = false
-			continue
-		var A: Array = mi.mesh.surface_get_arrays(0)
-		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
-		var LC: PackedByteArray = A[Mesh.ARRAY_CUSTOM0]
-		var xf: Transform3D = groot.global_transform.affine_inverse() * mi.global_transform
-		for k in range(0, V.size(), maxi(1, V.size() / 400)):
-			var p := xf * V[k]
-			var cl: Vector3 = region.call("clim_at", p.x, p.z)
-			var rc: Color = region.call("rock_colour_at", p.x, p.z, cl)
-			nv_all += 1
-			var dv := maxf(maxf(absf(LC[k * 4] / 255.0 - rc.r), absf(LC[k * 4 + 1] / 255.0 - rc.g)), absf(LC[k * 4 + 2] / 255.0 - rc.b))
-			if dv > 40.0 / 255.0:
-				off_n += 1
-			if maxf(maxf(absf(page_rock.r - rc.r), absf(page_rock.g - rc.g)), absf(page_rock.b - rc.b)) > 40.0 / 255.0:
-				off_page += 1
-	ok("the page's faces and plateau sheets drawn as the ground: its material, the ground's rock colour where they stand", mat_ok and off_n * 20 <= nv_all,
-		"%s; %d of %d vertices off" % [str(dressed), off_n, nv_all])
-	ok("  negative: the page's own brown is off the ground's colour there", off_page * 2 > nv_all, "%d of %d" % [off_page, nv_all])
+	var wall_mi := W.find_child("bucket_1", true, false) as MeshInstance3D
+	var umin := INF
+	var umax := -INF
+	var hang := 0
+	var nend := 0
+	if wall_mi != null:
+		var Vw: PackedVector3Array = wall_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var xw: Transform3D = groot.global_transform.affine_inverse() * wall_mi.global_transform
+		for k in range(Vw.size()):
+			var pw := xw * Vw[k]
+			var qw: Vector2 = region.call("dam_uw", pw.x, pw.z)
+			umin = minf(umin, qw.x)
+			umax = maxf(umax, qw.x)
+			if absf(qw.x) > XaRegion.DAM_UI + 1.0:
+				nend += 1
+				if pw.y > float(region.call("height_at", pw.x, pw.z)) + 1.0:
+					hang += 1
+	ok("the page's faces and sheets removed, the dam spanning the cut: its wall past the floor's edge both sides, none of that over the ground",
+		removed.size() >= 2 and left_over == 0 and umin < -XaRegion.DAM_UI and umax > XaRegion.DAM_UI and hang == 0,
+		"removed %s; the wall u %.0f..%.0f (floor to %.0f); %d of %d end vertices over the ground" % [str(removed), umin, umax, XaRegion.DAM_UI, hang, nend])
+	var half_old := maxf(-umin, umax) * 0.5 / XaRegion.DAM_S
+	ok("  negative: at the old 0.5 the dam stops short of the walls", half_old < XaRegion.DAM_UI, "half-width %.0f m" % half_old)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true
