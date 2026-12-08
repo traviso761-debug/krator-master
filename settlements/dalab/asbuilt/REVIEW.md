@@ -1,0 +1,66 @@
+# The Dalab set, as built: review (2026-12-08)
+
+`tools/asbuilt` (adapter `dalab`, the Xanadu base with `classify: 'generic'`) on `settlements/dalab/dist/dalab-set.html`
+(origin/main e28e98461): every building of the set and the rooms core/furnish's `interior()` furnishes (kept through
+`sets.furnish`), the modular houses (`dalab_mod_*@<seed>`) included. `FINDINGS.md` lists every finding; the sheets (133)
+are not committed. Nothing in the build was changed.
+
+The run (rerun on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt, which takes the kit's closed door leaves, `vDoorLeaf`,
+`vDoorGlass`, `vDoorHw`, as leaves by mesh): page ready in 9 s, no page errors (the `dist/dalab-set.tex.*.js` bundles pulled
+from LFS first); 73 units, 227 rooms; the index read 170 meshes, 1.08 M triangles, as architecture, and the leaves apart;
+635 findings; 28 s.
+
+## 0. Read first: the first run's blocked street doors were the tool's; 24 doors are blocked in the build
+
+The first run (the tool before 80d7744ac) read every closed door leaf as wall: the leaves share the kit's unit box, so the
+probe's geometry match for leaves missed them, and 84 street doors read "into a wall" with 221 of 227 rooms cut off. With
+the leaves read as leaves: reach 171 of 227 rooms from 101 entrances; 56 cut off in 24 groups. 38 ways out now come out in
+enclosed space no room claims (porches, courts and walled yards the plans do not record).
+
+The 24 doors still "into a wall" are the build's: something of the kit stands across the doorway, 0.2 to 1.2 m outside it
+(each finding gives the triangle hit, `hitTri`):
+- relief panels (`dRelief`, `dReliefCh`, `dReliefTq`, `dReliefRd`): the halls' east and west cells (five dormitory doors
+  onto one 34 m panel), the noble house A's living room, the healers' ward, the tithe barn's counting house, the guildhall,
+  the temple's and the palace's and the high mound's sanctums (`dalab_prompt`); a mural (`dMural2`) on the priest compound's
+  chapel door;
+- earth walls (`dEarth`, `dEarthDrumB`): the shops' third shop, the warehouse's second store, the tithe barn's store, the
+  windmill's base;
+- stone and timber (`vStone`, `vWood`, `vPost`): the Voth embassy's audience hall (1.18 m out), the palace mound's middle
+  hall and upper living room, the scribes' prompt room;
+- a tank (`vTank`) before hut B's door, rust plate (`vRustB`) at the specimen house's guard room, a glazed tun (`dGlazeTun`)
+  at the giant hall's hormone dispensary.
+
+The cut-off rooms are the rooms behind these doors: the palace mound (10), the halls (7), the tithe barn (7), noble house A
+(6), the guildhall (6), the Voth embassy (4), the scribes, the specimen house, the healers. Move the panels and tanks off
+the doorways (or the doors off them) and these open.
+
+## 1. Doors not cut (9 "not opened"; the first run's 45 were mostly leaves)
+
+The rowhouse's party walls (`dEarth`: both doors between cottage and cottage 2, and between 2 and 3, 0.04 to 0.42 m off),
+the halls' west third dormitory (`vStone`, on the line) and the great rotunda (`dRelief`), the palace mound's audience hall
+and library, the cryo sanctum's rotunda: the drawn wall has no opening on the record's door line.
+## 2. The palace mound: every terrace's floor drawn over its records (38 pieces over a void)
+
+`dalab_palace_mound`'s three terraces stand 1.0 to 1.46 m over their rooms' records (lower terrace 4.59 against 3.2, mid
+9.26 against 7.8, upper 13.21 against 12.2), and 38 of the 41 "over a void" pieces are there (the upper living room 10,
+the mid hall 8, the study 7 ...): placed at the record's floor, inside the terrace's fill. The noble house A's upper
+storey is the same (+1.37 m, bedroom, second bedroom and study), and the priest compound, the chapterhouse, the high mound
+and the clinic (+0.85 m in noble house B's bed alcove). Set the rooms' `y` to the drawn floor, or the drawing to the
+records. The smithy's metate and forge stand over no floor at all (2 pieces).
+
+## 3. Ceilings and shells (53 "shorter", 142 "shell inside", 17 "taller")
+
+- The huts and the compound's huts read their drawn ceiling 0.55 to 0.62 m under the record's top (1.65 to 2.33 m from
+  the floor), and 142 rooms have the outer architecture inside them (122 to 225 m² of faces in a single hut): the thatch
+  cone or dome reaching down into the room. A tall piece goes through it. Either the record's top is set for a box room
+  under a sloped roof (harmless if no piece is tall), or the roof sits low.
+- The tower of noble house C, the windmill's base and the watchtower's foot (5 to 8 m over the record), the smithy (1 m):
+  the space above no room claims. Expected for towers and mills.
+
+## 4. The rest
+
+- 214 "enclosed": volume no room claims, most in the halls (`dalab_halls`): the halls' inner courts and aisles.
+- 38 ways out onto unclaimed space (section 0): the smithy (2.28 m up), the weaver's loom hall, the biogel vat hall among them.
+- 16 rooms furnished more sparsely than their kind's target (the tool's new "sparse" check): the flesh clinic (3), two
+  studies, a living room, a bath, the library, the vat hall, the cryo room, the tholos ...
+- 1 overlap: the giant hall's kitchen and hormone dispensary share 5.4 m².

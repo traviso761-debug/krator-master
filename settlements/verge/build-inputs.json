@@ -327,7 +327,7 @@
     "settlements/locus/tex/tinmirror.normal.webp": "7546ebd86205682e39987e2599cd18343deff47117e0a5854e0927cc172f3792",
     "settlements/locus/tex/tinmirror.rough.webp": "9702d367cc4bcfd50ae07f76f3ce21660c59520b0044f52d30a83ea3cf4cbc04",
     "settlements/verge/KNOWN_ISSUES.md": "6883e417f8c9151e42fe03b337443772ca6b5af08e99b42a0573d0f5d311ebad",
-    "settlements/verge/PORT.md": "f95b7f0dcad65cb75029372e7d0ae6fbe603dec42752d7c870fc85b3f6c7ebc6",
+    "settlements/verge/PORT.md": "79ce2c899e452145c900ebb68cc66f8750c058b6788d3f3bdca617b483d9e445",
     "settlements/verge/build.py": "3e2775bb456e23c898c6d9084d30c9fef60cd24cc2261fba7ece7c5458322306",
     "settlements/verge/page-packs.json": "8f8f9dba35e5fc7094bb3893a4c94cc3e5b319a18054a983700ae4a0dc435c2f",
     "settlements/verge/src/00-head.html": "f6d135baf46cad26848cfe3ec062bbc8b0a75565f484a3c0b725c6b4952d05d1",
@@ -356,7 +356,7 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/ancients/src": "f1ee7008fa42acb08c5518a3bf28213673c813a68692f543b29b3607ea519bc0",
+    "kits/ancients/src": "e24f9965b7d131d3edfe4c72a6d390edcf4fed158ce0a64b01fd54ed9558c1ad",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/eastern-abyssal/src": "e9391cb31c0fa8eb98ec34023270a9b992c2830f94fc2ff95bec44eadd7663e4",
     "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",

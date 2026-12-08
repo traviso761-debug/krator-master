@@ -43,6 +43,8 @@ global.vB = (item, x, y, z, w, h, d) => { items.push({ item, x, y, z, w, h, d })
 global.vPst = (item, x, y, z, r, h) => { items.push({ item, x, y, z, w: r * 2, h, d: r * 2 }); };
 global.vBall = (item, x, y, z, r) => { items.push({ item, x, y, z, w: r * 2, d: r * 2 }); };
 global.beam = (item, a, b, w) => { items.push({ item, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, w, d: w }); };
+/* the Vernacular's vBeam (69c: a beam of one width, item last), which 88u's fallback stairs draw their stringers with */
+global.vBeam = (a, b, w, c, item) => global.beam(item || 'vWood', a, b, w, w, c);
 global.xnBatterK = (w, h, d) => 0.92;
 global.xnWall = (x, y, z, w, h, d) => { items.push({ item: 'xnWall', x, y, z, w, h, d }); return 0.92; };
 global.xnBand = (x, y, z, w, d, ry, h) => { items.push({ item: 'xnBand', x, y, z, w, h, d }); };

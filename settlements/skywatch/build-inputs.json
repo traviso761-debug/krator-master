@@ -304,7 +304,7 @@
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
-    "kits/iziz-vernacular/src/69e6-vern-autobody.js": "ba991e7c043acb9565a598b88ad117f685b367c01579477236e87042d5a17d86",
+    "kits/iziz-vernacular/src/69e6-vern-autobody.js": "fc18b40ba7af67c103a7c22e3d4248bf4cb186690d433b5608c9ff2d2554ffb3",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/42s-res-ore-mined.js": "f71bc12e2b75628f0f27414f88b122965c1d8cce019603394f0b051d9b2a396a",
     "settlements/highlands/src/88y-highlands-matlib.js": "2e238ee3a767c7fd70e05baf8fb1b304d15a646b3b7eae2ea51bc4aef7232f61",
@@ -535,7 +535,7 @@
     "settlements/jimjam/tex/white.albedo.webp": "e592bdec67ae2049e7e4b64efb3598272182c4b02ba98611af2398a55714e0fa",
     "settlements/jimjam/tex/white.normal.webp": "993b50129d72da67df9db097ae3d313ae2a5082f5920541dc9fde9abc7946d15",
     "settlements/jimjam/tex/white.rough.webp": "f37b360b881a590c030870f69a1da83031e7aaa8301284ff6e239357bd3e6299",
-    "settlements/skywatch/PORT.md": "9ce0cdc89fe5e0e8be3090952af54b3eda2c648e8199ece50302b78195936bc3",
+    "settlements/skywatch/PORT.md": "9a869ea6d885ac7911d22de427fcdbef165d53bc0f2ef2c76e3b75852644ffd6",
     "settlements/skywatch/build.py": "2970bc4a4cbfc6c7d47ac9de7be2f12a510a5fae644cad55a90a569a9c2d6b99",
     "settlements/skywatch/src/00-head.html": "19d2d23a1b547bd3bac250e12c658151b9a7d0bbd3ca990fdd0687f6b981a9cd",
     "settlements/skywatch/src/28-sw-model.js": "7c50455b16dd986387da1f614ad29124db5926a8fb9021f903b378a97ee6214e",
@@ -563,13 +563,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/skywatch/dist/skywatch.html": "decd609ed3374148325f17dd4bfb1cb347e9c1941e32248c17f916febebbd6c2",
+    "settlements/skywatch/dist/skywatch.html": "c3e877b868d497606226361f1d5b6e986715355656732747641cf2daef790e6b",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"
    },
    "outputs_raw": {
-    "settlements/skywatch/dist/skywatch.html": "decd609ed3374148325f17dd4bfb1cb347e9c1941e32248c17f916febebbd6c2",
+    "settlements/skywatch/dist/skywatch.html": "c3e877b868d497606226361f1d5b6e986715355656732747641cf2daef790e6b",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"

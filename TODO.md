@@ -265,6 +265,30 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 
 ## Ride along with the next all-builds rebuild
 
+- **Two baked box townsfolk left after the folk helpers came out** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks'
+  verify, 2026-12-07): `kits/xanadu/src/88m-xa-beast-stable.js:40` still calls `vnFolk(0,D/2+2.4,1,1)` in the caravan stable,
+  and `settlements/nulab/targets/town/90o-nl-build.js:32` calls `dnFolk`. Replace each with `xnSkipRng(n)` (n = the `rng()`
+  draws the helper made; `kits/xanadu/src/72-xa-helpers.js` says why) so every builder's stream stays as it was. 88m reaches
+  every page that takes kits/xanadu (about 213), so it goes in with this rebuild.
+- **The haze sky's black band under the horizon** (2026-12-07; seen on `settlements/xanadu/dist/xanadu-modular.html`, where the
+  3.2 km ground ends short of the horizon): the sky dome's fragment shader clamps `h` down to -0.05 and then takes `pow(h, .5)`
+  or `pow(h, .6)`, and a negative base is NaN, drawn black. Make it `pow(max(h,0.),...)`, as `kits/ancients/src/90-scene.js` and
+  `kits/port/src/90-scene.js` already have, in `settlements/xanadu/src/90-scene.js` (reaches 23 builds, 110 pages),
+  `settlements/dalab/src/90-scene.js`, `settlements/highlands/src/90-scene.js`, `settlements/iziz/src/90-scene.js` and
+  `settlements/reedlake/src/90-rl-scene.js`.
+- **Xanadu ranges and Qiblai blocks still solid in the Godot packs** (2026-12-07; `kits/xanadu/KNOWN_ISSUES.md`, "Modular houses
+  in Godot"): the caravanserai's ground storeys are 6.4 m longer a side than their inset plan (69e6 `VAUTO.match` allows 5 m)
+  and its front ranges stand 1.75 m off the plan's centre, so the nine ground rooms stay in solid blocks; its drawer cuts no
+  ground-floor doorway either, so making them hollow needs `xnDoorway`s under the arcade in `kits/xanadu/src/88c` (reaches
+  217 pages) or the match widened in `kits/iziz-vernacular/src/69e6` (253 pages). Qiblai's `qb_gate_market`, `qb_hall_decree`
+  and `qb_monastery` have rooms in solid blocks the same way. Re-export the packs and `tools/kit_rooms.py` after.
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
   scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
   `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)

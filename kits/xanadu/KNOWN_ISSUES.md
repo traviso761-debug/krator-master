@@ -169,4 +169,48 @@ skips it (`BUILD_FAILS`); measured on the page it is unchecked.
   the same.
 - **Open, pre-existing**: `tests/test-scrap-modular-draw.js` fails (`vBeam` not defined in 88u); a dark horizon line shows in
   `xanadu-modular.html` shots; Godot's `XaFurnish` fits no bed in some small upper bedrooms by the stairwell (5 of 72 modular
-  entries, 42 of Erewhon's laid lots).
+  entries, 42 of Erewhon's laid lots; the 5 modular entries are fixed, see below).
+
+## Modular estimates (2026-12-07, `extra/88p`-`88r`)
+
+The record's triangle estimate (`XMOD.PARTS[*].tris` plus the frame's, `H.tris`) is a rough guide, not a count: over 360 menu
+houses (120 a wealth) it runs from 0.45 x to 1.4 x of what `xmodDraw` makes (median 1.09 poor, 0.92 middle, 0.82 rich).
+`tests/test-modular-draw.js` measures the drawn count since 2026-12-07 and holds it under the cap plus 10 % (`CAPD`). The worst so
+far is a middle house at 12,170 against its 12,000 cap.
+
+**Re-estimating the parts does not pay** (measured 2026-12-07, a least-squares fit of the drawn count on each part's count, the
+storeys a wealth and the perimeter by storeys): the fitted estimates still range 0.69 x to 1.94 x. Most of the error is the
+frame's own geometry (bays, returns, battered walls), not the parts' numbers. The cap is only a check (`RULES['under its cap']`);
+the fill drops nothing by it. So new estimates would change `H.tris` and the pinned digest but move no house. If the cap is
+ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack meta already holds each menu house's real `tris`.
+
+## Modular houses in Godot (2026-12-07, MC9's first half)
+
+- **Fixed: every menu entry sleeps someone.** The upper bedrooms beside the stairwell are 2.2 m deep, less than a bed's
+  length, so `godot/xanadu/xa_furnish.gd` laid no bed in them (`xa_mod_middle#8`, `#9`, `#19`, `xa_mod_rich#10`, `#23`). The
+  placer now turns a bed a quarter, along the back wall, when the room is too shallow for it head to the wall, and retries a
+  bed a crowded room could not take turned the other way. `godot/tests/xa_furnish_test.gd` now holds every entry to a bed.
+- **Erewhon's laid lots: 42 still short of beds** (of 573 sleepers, 608 bed places in all). The test prints the shortfall by
+  key: `xa_poor_a` 18, `xa_grand_temple` 14, `xa_poor_c` 13, `xa_mid_a` 12, `xa_temple` 6, `xa_house_turk_a` 6. These are the
+  older houses' single furnished room (capped at `MAX_ROOM`) and the temples' monks, not the stairwell case: a poor family
+  of five in one room has two pallets. Whether the rest sleep on floor mats or the lot's head-count is too high is a call
+  for the sim (`core/simulation`), not the placer.
+- **The probe reads facing as well as count** (2026-12-07). Two causes kept rooms shut:
+  - **A plane inside a wall** (fixed in `tools/kit_rooms.py`): a blind window's plaster back, a single plane between the
+    wall's two faces, made the count odd in `xa_rich_c`'s and `xa_house_turk_a`'s upper rooms. A room is now open also when
+    no more than one ray's first crossing is a back face (the ray leaving a mass it started in). Over both packs the facing
+    test agreed with every room the count called open; `xa_rich_c` and `xa_house_turk_a` are hollow in Godot now.
+  - **Rooms in solid blocks** (not fixed): `xa_caravanserai` 18/21 rooms open, Qiblai's `qb_gate_market` 6/26,
+    `qb_hall_decree` 4/9, `qb_monastery` 22/27. The caravanserai's ground storeys are 6.4 m longer a side than their inset
+    plan (69e6 `VAUTO.match` allows 5 m) and its front ranges stand 1.75 m off the plan's centre, so they are drawn solid; its
+    drawer cuts no ground-floor doorway either. The fix reaches 217 to 253 pages: `TODO.md`, "Ride along with the next
+    all-builds rebuild".
+- **Option entries in the seed menu.** `kits/xanadu/mod-menu.json` lists the town options (frame, trade, small) packed as
+  their own entries, `<key>~<tag>#v`. The pack runner sets `XMOD_PROTO_OPTS` in its sandbox around an option's proto call,
+  and 88r's `xmodBuild` takes frame, trade, small and mix from it (`XAK.proto` passes no options, and `kit_bundle.py` reaches
+  99 pages, so it is not edited); the proto is renamed to its menu key, since `KCITY.flattenProto` caches by name. Tested
+  with a two-option menu (the fisher's yard and the ghat frame came out with their own triangles, every room hollow). The
+  lists are empty until MC3 names the lake towns' combinations; until then a lot with options draws its plain entry.
+- **The probe skips screens.** `tools/kit_rooms.py` no longer counts a jali or a pane (a material matching `jali|glass|glaze`)
+  as a crossing: a ray out through a jali window crossed one plane and called seven open houses solid. No earlier item's
+  result moved.

@@ -53,6 +53,37 @@ NIGHTLY_VERIFY = [
     ('settlements/verge', 'dist/verge.html', ['--assert']),
     ('settlements/yuni', 'yuni.html', ['--assert']),   # its export profile (registry, fixtures, interiors) since 2026-10-18
 ]
+# K4 (tools/asbuilt/FIX-PLANS.md plan 3): the as-built tool as a nightly gate, one page at a time (under the GPU lane lock
+# when KRATOR_GL=gpu): every page with an adapter whose gated counts (doors not cut or into a wall, pieces over a void,
+# floors, reach, unfurnished, sparse) may not rise over tools/asbuilt/budgets.json. The pictures are skipped (--no-snap
+# --no-png) and the run writes to shots/asbuilt/<adapter>, never over a build's committed review. (page, adapter, args)
+ASBUILT_NIGHTLY = [
+    ('settlements/longsong/dist/longsong.html', 'longsong', []),
+    ('settlements/flashing-eye/dist/flashing-eye.html', 'flashing-eye', []),
+    ('settlements/azure-dream/dist/azure-dream.html', 'azure-dream', []),
+    ('settlements/beacon/dist/beacon.html', 'beacon', []),
+    ('settlements/tempest/dist/tempest.html', 'tempest', []),
+    ('settlements/iziz/dist/iziz-palace.html', 'iziz-palace', []),
+    ('settlements/xanadu/dist/erewhon.html', 'erewhon', []),   # about nine minutes to load
+    # the arcology units have no rooms (unclaimed volume only, never gated) and outrun the stall watchdog alone
+    ('settlements/drum/dist/drum.html', 'drum', ['--skip-units', '^(arcology|forest_ring_arcology)$']),
+    ('kits/cascade/dist/cascade.html', 'cascade', []),
+    # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
+    # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
+    ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
+    ('kits/pylon/dist/pylon.html', 'vassal-palace', []),
+    ('kits/talia/dist/talia.html', 'vassal-palace', []),
+    ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
+    ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+]
+
+
+def asbuilt_step(page, adapter, args):
+    cmd = [PY, 'tools/asbuilt/asbuilt.py', page, '--adapter', adapter, '--out', 'shots/asbuilt/' + adapter, '--no-snap', '--no-png'] + args +           ['--assert', 'tools/asbuilt/budgets.json']
+    gpu = os.environ.get('KRATOR_GL', '').lower() == 'gpu'
+    return [PY, 'tools/harness.py', 'lock', '--lane', 'auto', '--'] + cmd if gpu else cmd
+
+
 GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.gd', 'res://tests/clock/kseason_test.gd', 'res://tests/clock/kseason_flush_test.gd', 'res://tests/fire/kfire_test.gd', 'res://tests/tags/ktags_test.gd', 'res://tests/tags/ksound_test.gd',
                'res://tests/mask/kmask_test.gd', 'res://tests/mask/kmask_distance_test.gd', 'res://tests/atmos/atmos_test.gd',
                'res://tests/verge/verge_sim_test.gd', 'res://tests/dhelv/dhelv_sim_test.gd', 'res://tests/ride/kride_test.gd', 'res://tests/ride/ride_cars_test.gd', 'res://tests/isle/isle_books_test.gd', 'res://tests/export/isle_test.gd', ('res://tests/export/isle_test.gd', '--case=world-isle-valapo', '--town=valapo'),
@@ -342,6 +373,11 @@ def steps(nightly, build):
                 s.append(('verify ' + b, [PY, 'verify.py', page] + args if ok else None, b))
             else:
                 s.append(('verify ' + b, [PY, 'tools/verify_cache.py', b, page] + args if ok else None))
+        for page, adapter, args in ASBUILT_NIGHTLY:
+            ok = pw and os.path.isfile(os.path.join(ROOT, page))
+            s.append(('as-built gate ' + adapter + ' (tools/asbuilt --assert budgets.json)', asbuilt_step(page, adapter, args) if ok else None))
+        # the K3 furnishing floor on every room (the default test_all run takes a fixed sample: kits/interiors/tests/test-furnish-floor.js)
+        s.append(('furnishing floor, every room (test-furnish-floor.js --all)', [n, 'kits/interiors/tests/test-furnish-floor.js', '--all'] if n else None))
         # the scripted walk (ROADMAP.md stage 0j): real keys held for 20 frames from open ground; the walker must
         # cover 2 m forward, stay up, and leave the console clean
         s.append(('walk settlements/girder', [PY, 'tools/harness.py', 'walk', 'settlements/girder/girder.html', '--route', 'KeyW:20f',

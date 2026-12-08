@@ -583,6 +583,37 @@ the joints until a mod is worn:
   Marked `test` in the kit: no people draws them. `python3 tools/nonhuman.py` puts them on the bodies from the published
   pieces; a whole rebuild makes them too (`mods.nonhuman`). The Cosmetic Lab's "Lizardman" chip (or `?lizard`) and the
   Animation Lab's Body mods menu put them on.
+- **Hub 01's worker robot** (`tools/robot.py`, 2026-12-07): a machine of the Ancients' mad AI that works the robot
+  mining hamlets of Hub 01 (`kits/ancients/targets/hub01`) and docks in their charging racks. It is a mod that replaces
+  the whole body (kit item `replaces_body`, group `frame`, kind `machine`): its `hide` is every skin triangle, its
+  `hide_parts` every other base material (lips, ears, nails, eyes, brows, lashes, teeth), and `KCHAR.fits` (and
+  `kchar.gd`'s `fits`) refuses every worn item while it is on, so no clothes, hair or headgear are drawn and the wardrobe
+  offers none; the figure's mouth (the ball, teeth and tongue behind the lips) is left out with it. Being the man's (or woman's, or giant's) skeleton underneath, it takes every clip, grip, prop and the
+  lower-arm controller as they are, and wears any lower pair: "Hub 01 worker robot, loader arms below" is the frame with
+  `mod_arms_loader`. The frame: a hip block, a bellows waist round a spine column, an abdomen plate, a chest shell with a
+  raised breast plate, a lamp strip and a back pack with the charging socket the racks plug into; a jointed neck and
+  collar; an octagonal helm with a dark visor band, two lit eye slits, a jaw grille, a crown crest and sensor pods with
+  whip antennae at the ears; pauldrons, plated arm segments with a ram along each forearm, ball joints, a palm and five
+  jointed fingers; plated thighs and shins with knee caps and a ram behind each calf, sole blocks and toe caps. Two
+  finishes of the same frame: `mod_robot_hub`, intact (pale grey industrial paint over steel in bolted panels, chipped to
+  bare steel; gunmetal trim; warm white eye slits) and `mod_robot_hub_ruin` (rust over flaking grey paint, dark rust
+  trim, the oil gone to grit; cold cyan eye slits), as Hub 01's palette has them. The textures are made from the
+  library (`metal.painted.chipped`, `metal.steel.brushed`, `metal.rust.heavy`, `metal.rust.plate`, `metal.joint.greasy`:
+  their grain, chips and rust, laid into panels with seams and bolts), each 512 px with a normal and a
+  metallic-roughness map; the eyes are an emissive material (`emissiveFactor`), which both runtimes draw as a glow.
+  *It follows the skeleton, not the skin.* Each vertex's morph delta is a joint's (`Recipe` with f = 1): the bone the
+  part is on, or, for a segment's far half, the child joint, so the plates stay the size they are under weight and
+  muscle (a robot does not get fat) and stretch with the limbs under height and proportions. The trunk and the helm are
+  sized from the body's own skin (an octagon fitted round each band of it), so on every body the frame stands where the
+  skin did and the clips' hands land where they did (the belly, the face, a hip). `python3 tools/robot.py [male female
+  giant]` makes the pieces (`.glb`, `.morph.bin`, `.gshapes.bin`) from each body's `base.glb` and writes their kit
+  entries in place (a whole `make_mpfb.py` build calls it after writing the kit). The Cosmetic Lab shows them as Body
+  mods chips (or `?robot`, `?robot=ruin`, `?robot=four`); the Animation Lab's Body mods menu has all three.
+  *For a settlement's page* (Hub 01's crawlers): `tools/kchar_page.py fragment(..., mods=('mod_robot_hub',
+  'mod_robot_hub_ruin'), bodies=('mpfb_male',))` carries the robot and the man's base and clips with no people; a record
+  is `{body: 'mpfb_male', mods: ['mod_robot_hub']}` (`'mod_arms_loader'` added for four arms). `KCharCrowd.bake` gives
+  the docked and working poses as instanced stills; its bake keeps texture colour, not the eyes' glow, so a page draws
+  the slits' light itself (Hub 01's `hbEyeW` / `hbEyeC`).
 
 A mod's vertices name the MakeHuman vertex whose deltas move them (`_VIDX`), so the sliders reshape them with the body;
 the flesh arms and the gills take the skin tint. A mod says what it grants (`grants.arms` 4, `grants.gills`) and its

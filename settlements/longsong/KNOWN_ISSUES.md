@@ -74,7 +74,9 @@
       (`has_tex`), the drawn ground through every sample including the last row and column, the stage, the 196 glows and
       the two still waters, each with a negative; all 46 pass. Godot's glTF import compresses the buckets' vertices to 16
       bits, which moves them by up to 7 mm (every case: `krator/world_import.gd` could turn it off if seams show).
-- [ ] **verify's "no mesh drawn inside out" fails on the village rooms' ceramic** (2026-12-07, after the village rooms
+- [x] **Fixed 2026-12-08** (`claude/longsong-pillars-bowls`): the bowls are a closed profile now and verify passes; the
+      pages that carry the table are rebuilt. The issue as it was:
+      **verify's "no mesh drawn inside out" fails on the village rooms' ceramic** (2026-12-07, after the village rooms
       were merged): the village houses' furniture batch (85i) holds no ceramic but the three celadon bowls of the catalog's
       `xanadu_caravan_folding_tea_table`, each an OPEN lathe (`krator-master-furniture-xanadu.js`, its profile only the
       outside up to the rim), so every face of that mesh faces out and down (2.1 of 3.5 m2) and from above its culled
@@ -83,7 +85,11 @@
       floor), but 31 builds read that file and several inline interiors bakes that it would make stale (a stale bake is
       left out of the page), so it waits for its own round: the fix, every bake that takes the catalog, the rebuilds, the
       baseline.
-- [ ] **Godot's oidong_test: the walker stops in the Hall of Pillars** (2026-12-07): "a walker walks from the Great
+- [x] **Fixed 2026-12-08** (`claude/longsong-pillars-bowls`; oidong_test 101/101, the walk 87 links, 475 m): the cause was
+      not the planter but the columns. 57a gave each a 0.7 m fixture where 87 draws a 0.84 m plinth 0.3 m high; with the
+      placer's 0.25 m agent the baked walk passed 0.28 m from the plinth, and the walker (0.30 m) stepped onto it and caught
+      on the shaft. A column's fixture is now the plinth and 0.1 m round it (1.04 m; the ward's posts keep 0.7). The issue as
+      it was: **Godot's oidong_test: the walker stops in the Hall of Pillars** (2026-12-07): "a walker walks from the Great
       Gate up the avenue and the Great Stair into the hall of pillars" stops on the link `W:base.k-1.pillars#0#2 -> #0#3`,
       at (2.4, 35.8, 13.2) of the page, short of (2.9, 35.5, 16.7): the sim graph's straight link runs through the
       furnished middle of the hall (the planter at (2.05, 15.25) and its neighbours, 57a's layout round the hour drum).
@@ -113,12 +119,8 @@ lsBlock's, so the Order's houses in the ward have it too. The Red Palace's red-o
       - **Verify fails two checks after the 12-06/07 merges**: wood and brick faces wound downward (57 % and 53 %), and
         `colpaint` and `mural` packed but never sampled. Re-check after the Longsong merge (73fd04ab5) and its rebuild.
       - **Seven rooms log "door has no walkable cell"** in the bake, the same on the fixer's branch, so older than the merges.
-      - **The Hall of Pillars' walker stops** (Godot `oidong_test` 100/101, link `W:base.k-1.pillars#0#2→#0#3`): 57a's 0.7 m
-        column fixture is smaller than 87's 0.84 m plinth, and the walker steps onto it. The fix makes a column's fixture 1.04 m
-        everywhere but the ward's posts (57a `colW`); rebuilding, not committed.
-      - **Inside-out ceramic**: the caravan folding tea table's bowls (`kits/catalog/krator-master-furniture-xanadu.js`) were open
-        lathe profiles and failed "no mesh drawn inside out" on the village rooms; closed profiles are rebuilding into 43 pages,
-        not committed.
+        (2026-12-08: Longsong's verify passes every check on `claude/longsong-pillars-bowls`.)
+      - **The Hall of Pillars' walker stops** and **the inside-out ceramic**: fixed 2026-12-08, see the two entries above.
       - **Still open from the fixer**: the gatehouse pylons, the Eastern Watch's roof storeys and the drum's cone are space no
         room record claims; two stair rooms have their exit under the low end of the flight; the navmesh misses `base.k-2.*` and
         the keepers' cells, and must bake on 80 m tiles (a 160 m tile over the palaces passes Recast's vertex limit and bakes

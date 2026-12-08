@@ -96,6 +96,12 @@ Modular kit sheets include `host/11-modhouse-seed.js` (`?modseed=<uint32>`) and 
 `Copy seed` in `#bar`), paired with `KMODHOUSE.seedFor(base, a, b)` (identical to `KRAND.hash` when `batchSeed === 0`, shifted
 deterministically on reroll, and preserving camera pose via `&modcam=`).
 
+## Proposals
+
+`PROPOSALS.md` (2026-12-07) ranks ways to grow the system: the core/city bridge, stable ids for the sim, Godot export and
+drawing, batching, a shared interior helper, states (ruin, construction), the player builder, library materials, facade
+helpers, stacking. Xanadu's cities on it: `settlements/xanadu/PLAN-MODULAR-CITIES.md`.
+
 ## Test
 
 `node core/modhouse/test-modhouse.js`: a toy kit on the engine (determinism, order-free draws, weights, edit as a delta,

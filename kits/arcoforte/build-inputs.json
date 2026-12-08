@@ -150,7 +150,7 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
+    "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -169,7 +169,8 @@
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
@@ -182,11 +183,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/arcoforte/dist/arcoforte.html": "5383edb418826c913a5bcc42554de4d765f2ec7c06617f3117ff57429f3f3496",
+    "kits/arcoforte/dist/arcoforte.html": "905b53a6b55f694fc63abbf2ebe1be3cef8dda5d776c71800884039e211f383d",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    },
    "outputs_raw": {
-    "kits/arcoforte/dist/arcoforte.html": "5383edb418826c913a5bcc42554de4d765f2ec7c06617f3117ff57429f3f3496",
+    "kits/arcoforte/dist/arcoforte.html": "905b53a6b55f694fc63abbf2ebe1be3cef8dda5d776c71800884039e211f383d",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    }
   }
