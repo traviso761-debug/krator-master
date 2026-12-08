@@ -45,7 +45,14 @@ function qnFurnishRooms(rooms,parent,o){o=o||{};const S={on:false,rooms:0,pieces
    runs (the furnishing, its build and its audit, whose determinism check furnishes the room again), the kind's programme is a
    copy whose caps are max x min(3, area / ref) (ref: o.capRef, 30 m² by default; 0 or false keeps the kind's own caps); then it
    is put back. kits/interiors' placer is unchanged: its budget already grows with the area */
-function qnWithCaps(IX,R,ref,fn){ref=ref==null?30:ref;const P=IX.PROGRAMS,k=R.kind,P0=P[k],m=ref&&R.area?Math.min(3,R.area/ref):1;
- if(!P0||!P0.optional||m<=1.05)return fn();
- P[k]=Object.assign({},P0,{optional:P0.optional.map(O=>O.max==null?O:Object.assign({},O,{max:Math.round(O.max*m)}))});
+/* a bath room in the kit's types is a communal bath house (a monastery's, a hospital's): the interiors kit's `bath` asks for a
+   bathtub, a toilet and a washbasin (vessels with those roles), which no Xanadu or Qiblai piece is, so the room stood empty (the
+   Red Monastery's Bath House, as built 2026-12-07). Here it asks for a pool or a basin (Xanadu's sunken pool, stone basin and
+   wall fountain, Qiblai's ablution urn), the robe racks, a stove for the steam, benches and lamps as there is room */
+const QB_BATHHOUSE={require:[{need:'pool or basin',types:['fountain','vessel'],n:1}],
+ optional:[{types:['fountain','vessel'],max:3},{types:['rack'],max:2},{types:['stove','brazier'],max:1},{types:['bench'],max:2},{types:['lamp','art'],max:2}],extra:3};
+function qnWithCaps(IX,R,ref,fn){ref=ref==null?30:ref;const P=IX.PROGRAMS,k=R.kind,m=ref&&R.area?Math.min(3,R.area/ref):1;
+ const own=k==='bath'?QB_BATHHOUSE:null,P0=P[k],Pk=own||P0;
+ if(!Pk||((!Pk.optional||m<=1.05)&&!own))return fn();
+ P[k]=Pk.optional&&m>1.05?Object.assign({},Pk,{optional:Pk.optional.map(O=>O.max==null?O:Object.assign({},O,{max:Math.round(O.max*m)}))}):Pk;
  try{return fn();}finally{P[k]=P0;}}

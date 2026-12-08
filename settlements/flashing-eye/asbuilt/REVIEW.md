@@ -1,15 +1,15 @@
 # The Red Monastery (the Order of the Flashing Eye), as built: review (2026-12-07, rerun after the fixes)
 
 **Rerun on `claude/monastery-asbuilt-fixes-8f96c0` (tools/asbuilt/FIX-PLANS.md plan 1), after the fixes below.** The first
-run's text follows, each section marked **fixed** or **still open**. The rerun: 48 buildings, 185 rooms, 3,121 pieces (16.9 a
-room; 1,643 before); 430 findings.
+run's text follows, each section marked **fixed** or **still open**. The rerun: 48 buildings, 185 rooms, 3,130 pieces (16.9 a
+room; 1,643 before); 429 findings.
 
 | finding | first run | rerun |
 |---|---|---|
 | door into a wall | 38 | 0 |
 | door not opened | 4 | 0 |
 | floor (the cone through the lip houses) | 6 | 0 |
-| unfurnished | 1 | 1 (the bath) |
+| unfurnished | 1 | 0 (the bath: 9 pieces) |
 | door onto unclaimed | 0 | 14 (new: section 7) |
 | reach cut off | (no check) | 101 (the tool's: section 7) |
 
@@ -21,6 +21,9 @@ The fixes (kits/qiblai/src/89q5s-qb-shells.js, 89q5f-qb-furnish.js; targets/cone
 - `door.shut`: the lip houses' rock door is no way out: the wall is drawn whole and the record holds no door there.
 - `qnIxExcavate`: the ground meshes inside a building's shell above its floor are dug out (the cone's coarse mesh).
 - caps by area: a room over 30 m2 gets its kind's optional caps times area / 30 (at most 3).
+- a `bath` room in the kit's types is a communal bath house (`QB_BATHHOUSE` in 89q5f): a pool or basin (Xanadu's sunken pool,
+  stone basin, wall fountain; Qiblai's ablution urn), robe racks, a stove, benches, lamps. The interiors kit's `bath` asks for a
+  bathtub, a toilet and a washbasin, which no Xanadu or Qiblai piece is.
 
 
 `tools/asbuilt` (adapter `flashing-eye`) on `settlements/flashing-eye/dist/flashing-eye.html` (origin/main 9280ab8dd): every
@@ -59,7 +62,7 @@ the record (the Book House's second and third libraries, the Guest House's two d
 the Labrang's dormitory; `lip.books/01-ym4_14.png`). A walker on the record's floor is inside the hill; furniture at the
 record's height is buried. Raise those rooms onto the rock or carve the cone under the houses.
 
-## 3. The bath holds no piece (1 "unfurnished"): still open
+## 3. The bath holds no piece (1 "unfurnished"): fixed (a bath-house programme for the kit's types; 9 pieces)
 
 The bath house's bath (83.8 m²) is furnished by its record but the furnisher placed nothing: a bath programme with no piece
 that fits, probably. The bath house has 5 pieces in 2 rooms.

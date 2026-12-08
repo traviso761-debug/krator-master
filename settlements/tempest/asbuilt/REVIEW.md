@@ -10,6 +10,13 @@ source was changed; the counts are those of the first run. The reach check, new 
   leaf's front for each range depth (0.73, 0.8, 0.94, 0.88, 1.12 m read against 0.71, 0.79, 0.94, 0.86, 1.10 predicted). The "slot" is
   VAUTO's inset band, floored and walkable. `xanadu.base.js` classify now skips IZDOOR leaves on the checks session's branch.
 - Section 2 (`utse`: 2 inner doors not cut, 1 door into a wall, 7 pieces over a void, the guard's way out): **still open.**
+  Read from the sheets (not yet probed on the page): on storey 4 (y 524.95) a strip of outer architecture about 4 m wide runs
+  north-south through the whole keep and on past both faces. It is the inner ward's front curtain: fort plans draw each curtain
+  whole, tower centre to tower centre (kits/xanadu 80g `xfDrawPlan`, cut only at breaches), and the towers stand solid over it.
+  The `utse` is the one tower drawn hollow, so the curtain runs through its storey 4, and the war room and study door meets its
+  face (0.26 and 0.44 m off). The fix: a gap in a curtain under a hollow tower, in the shared fort drawing or in the Tempest's
+  plan (its walks and rules read the curtain whole). Storey 5's study-bedroom wall and the bedroom pieces along the north wall
+  over no floor are a separate reading, still to probe.
 - Section 3 (minor): unchanged.
 - The 166 "cut off" are mostly the tool's (no stair links in the Xanadu adapters; as-built plan 3).
 

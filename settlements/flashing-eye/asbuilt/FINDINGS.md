@@ -12,7 +12,7 @@ Index: 629924 triangles (548328 outer shell, 0 interior shell, 81596 ground) fro
 | piece | 0 | a piece over no drawn floor, or outside its room |
 | reach | 101 | a room no entrance reaches through doors that are cut and open, and the adapter's links (stairs, open deck edges) |
 | overlap | 0 | two room records sharing volume |
-| unfurnished | 1 | a room the record furnishes that holds no piece |
+| unfurnished | 0 | a room the record furnishes that holds no piece |
 
 ## Sheets
 
@@ -513,9 +513,3 @@ Index: 629924 triangles (548328 outer shell, 0 interior shell, 81596 ground) fro
 | tw.sw/01-y6_56.svg | R2 | tw.sw:2126257622.store | -87.9 | 6.6 | -3.0 | no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links |
 | tw.se/01-y6_56.svg | R1 | tw.se:2126257622.guard2 | 91.5 | 6.6 | -3.0 | no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links |
 | tw.se/01-y6_56.svg | R2 | tw.se:2126257622.store | 87.9 | 6.6 | -3.0 | no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links |
-
-## unfurnished (1)
-
-| sheet | code | room | x | y | z | finding |
-|---|---|---|---|---|---|---|
-| bath/00-y4_56.svg | F1 | bath:1791305307.bath | -77.0 | 4.6 | -51.4 | furnished by the record (bath, 83.76 m²) but holds no piece |

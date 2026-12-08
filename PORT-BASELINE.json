@@ -1901,8 +1901,8 @@
    "sha256": "2fec30dc1bc8f9e34db0ddcb8ad971015befa305ed7340b8017141560c97660e"
   },
   "kits/qiblai/dist/qiblai.html": {
-   "bytes": 5242875,
-   "sha256": "35f1a56256afad3896f14ed1b66bb54bc65346d57a1317e5fcd8cd48bf1942f6"
+   "bytes": 5243718,
+   "sha256": "22397bbff9d4f02211ce1ae996f308347503f5cabc11bcdceaf155e3bd5efbca"
   },
   "kits/resources/dist/resources.html": {
    "bytes": 6953747,
@@ -2065,24 +2065,24 @@
    "sha256": "c73dcb247e481151e0944615f0c48356af480e7e9437e57746ca6a70479ac8b0"
   },
   "settlements/azure-dream/dist/azure-dream-east-end.html": {
-   "bytes": 15511490,
-   "sha256": "ee0e8fa1ac5ef6f68e29be412b5790b7e09f21ab481416aa2480b412c5caaf03"
+   "bytes": 15512333,
+   "sha256": "d34fc36ba249945ecd68b8829e861b36c2a1fe81205c4ae2f51e42c200665592"
   },
   "settlements/azure-dream/dist/azure-dream-north-shore.html": {
-   "bytes": 15511336,
-   "sha256": "b7efdc67f401757e4413c9ffc629e58db64418c3efa2e314dfa2dc7c739cf9bf"
+   "bytes": 15512179,
+   "sha256": "61ab4735f93cff97d70563b04264652ee64cf17f88416d07d38ade09dd08bad2"
   },
   "settlements/azure-dream/dist/azure-dream-summit.html": {
-   "bytes": 15515429,
-   "sha256": "f96098c389038ec4cc63bb50cb1fee01465d42878adb353065775036097660aa"
+   "bytes": 15516272,
+   "sha256": "f810848f43408621327d7a4bc3764ec02c3cf808d9b6d2079177062ac43a0965"
   },
   "settlements/azure-dream/dist/azure-dream-west-end.html": {
-   "bytes": 15511347,
-   "sha256": "e5fdcb8c9ed208d8f9f2a850854c0e10b93bf582155a3f96304b2bca6a0dc4c7"
+   "bytes": 15512190,
+   "sha256": "e4f1b8e3ce847f0d74bafa0b437cbe898644c0e628628dae3c3ceed61d49da3c"
   },
   "settlements/azure-dream/dist/azure-dream.html": {
-   "bytes": 9801287,
-   "sha256": "9ee6ed855eb78006817245652f284df9e9d14367b1c9cc9dce9fbe51ee06048c"
+   "bytes": 9802130,
+   "sha256": "37d0f942f513fc2d0c51149d75ce113e38f93a4aeba466c3539d4d8f30d81e82"
   },
   "settlements/basilisk/dist/basilisk.html": {
    "bytes": 3159817,
@@ -2093,8 +2093,8 @@
    "sha256": "80a53b2030eee60140e4812d5473c541bc195421b49f3eff1549c221cddae2ef"
   },
   "settlements/beacon/dist/beacon.html": {
-   "bytes": 11493683,
-   "sha256": "4d7c66307d13800645c580ad3f0f2273d4180be2e45b99568d232f6d0e06e79e"
+   "bytes": 11494526,
+   "sha256": "1e1b2b1cbe0c8e6c097c973ab3ec0fe8e31bff93ba53d122f2d0246edac0f87a"
   },
   "settlements/blakhed/dist/blakhed.html": {
    "bytes": 6299106,
@@ -2125,8 +2125,8 @@
    "sha256": "564a4ef617484ec9b01f325b0e2c8b29663f35855bf4def07db7b59b665b68b3"
   },
   "settlements/flashing-eye/dist/flashing-eye.html": {
-   "bytes": 16734864,
-   "sha256": "1ac5dd942b48627319a84caa8b53628d291e3b9472f378f930e6596f818cbf2c"
+   "bytes": 16735707,
+   "sha256": "5c748004e7acd076d2692647157087931a11527fae5728a55c3a3fb00e31d661"
   },
   "settlements/fleetborn-cove/dist/fleetborn-cove.html": {
    "bytes": 5353230,
@@ -2225,8 +2225,8 @@
    "sha256": "31b6b7a3ac2f31b07f780df4d9bd0de5396849256c5fcd61cd8691a4106e22f2"
   },
   "settlements/lightwall/dist/lightwall.html": {
-   "bytes": 7409358,
-   "sha256": "0fc9e0a430d3a9eced72cab04ece23c28cb4a3c829bd10fada865104c844de77"
+   "bytes": 7410201,
+   "sha256": "b633293910956ad4c0828ace220d5e12af44d8bf9dec466a0ff81f9c8e8ca802"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10819316,
@@ -2285,8 +2285,8 @@
    "sha256": "cf9bc0ec8bafba8a97a3d712b7de3f2fe0cb8790387c2dd2c44ac03af8b7d8e8"
   },
   "settlements/opal-ford/dist/opal-ford.html": {
-   "bytes": 3466597,
-   "sha256": "21712f52a513e9f9d767dceed25fdbd026a70cf4bf628d2c9e1f03c7d4c1c037"
+   "bytes": 3467440,
+   "sha256": "1151e8e41459cf3c4ca5994e84255d84afab333e398c638341e3647725e6b9f0"
   },
   "settlements/pher/dist/pher.html": {
    "bytes": 5559095,
@@ -2297,8 +2297,8 @@
    "sha256": "182240291f74e08bf4b241a03543dca76300bf6b2313522f61d4b1f3a6d51123"
   },
   "settlements/qiblai/dist/qiblai.html": {
-   "bytes": 7125220,
-   "sha256": "9ac5c781a5c17d5b0cc138242084265ac6d8c0f7db8f9ef07f20b2d21be232c6"
+   "bytes": 7126063,
+   "sha256": "4cdc2a78cdc9e96a1d0d05a1eb9e6813c7e7c41db74e83b5890f8dbd61a6e210"
   },
   "settlements/reedlake/dist/reedlake-village.html": {
    "bytes": 883718,
@@ -2381,12 +2381,12 @@
    "sha256": "b0fa4e13e72260da2743d4ae8354f5e6756e622a59cf6cbfdeb7aeb731289da1"
   },
   "settlements/viridian/dist/viridian-sheet.html": {
-   "bytes": 11119924,
-   "sha256": "a29eb954caa64eddb571aee12eba6cec823614070a06786bb5b4150f39306886"
+   "bytes": 11120767,
+   "sha256": "7b97aba03eb8835cd0abb5f68af079ca8c4f395e76442ba6d1c6b0d5dd31e2e9"
   },
   "settlements/viridian/dist/viridian.html": {
-   "bytes": 12504655,
-   "sha256": "e60b962c80b12a9a2a598c7b787ef9877276d593be7a98d5696a62391c075e85"
+   "bytes": 12505498,
+   "sha256": "2b72bc9c30107e6a8286330fd005d256c65cebe2700ab3a572fd52f1f4460d40"
   },
   "settlements/voth/dist/voth-city.html": {
    "bytes": 10282124,
