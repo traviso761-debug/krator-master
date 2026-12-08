@@ -7,11 +7,16 @@
    Every draw here comes from core/rand, one stream per record and state (KRAND.hash of the record's id), never from
    the kit's rng(): the hamlets move nothing else on the page, and the intact and present sites share one layout.
    Ruined (d = 1), the nodes still run, as the hub does: rusted, drifted, some docks and sheds fallen in, but the
-   relay masts stand, the eyes burn cold cyan, and the haulers still carry ore. */
-const HB_LIVE={};   /* d -> the present site's live robots (liveMeshes): 91y-hub01-sim-page.js drives them */
+   relay masts stand, the eyes burn cold cyan, and the haulers still carry ore.
+   Burnt out (C.bd: Hub 02 and the Ancient Mines, targets/hub02), nothing runs: most buildings fell in, the masts and
+   the overseers' domes among them, every eye is dark, and the robots are charred husks where they stopped, drawn
+   once into the kit's merged sets (no live slots). C.dk keys the streams (a page with two burnt sites gives each its
+   own), C.pre and C.tag name its records and its core/tags set, C.NM its labels. */
+const HB_LIVE={};   /* dk (d) -> the present site's live robots (liveMeshes): 91y-hub01-sim-page.js drives them */
 function hbHamlets(C){
  if(typeof KHAMLET==='undefined'||typeof HB_HAMLETS==='undefined'||typeof KRAND==='undefined')return [];
  const {d,dd,ST,gx,gz,Y0,Q,FLAT,NG,BOX,BEAM,LG,put,mark,H,RAYS,KEEP}=C;
+ const bd=!!C.bd,dk=C.dk!=null?C.dk:d,TK=C.tag||'hub01',NMP=C.NM&&C.NM!=='Hub 01'?C.NM+', ':'';
  // ---- where a node may build: the valley floor's flat ring outside the collar, off every arm, road and kept work
  const ok=(x,z)=>{const r=Math.hypot(x,z);if(r<640||r>1660||Math.abs(H(x,z))>.3)return false;
   for(const k of KEEP)if(Math.hypot(x-k[0],z-k[1])<k[2])return false;
@@ -21,35 +26,35 @@ function hbHamlets(C){
  const NODES=HB_HAMLETS.make(ok);
 
  // ---- core/tags, before anything is drawn
- const T=typeof KTAGS!=='undefined'?(KTAGS.hub01||(KTAGS.hub01=KTAGS.create({build:'ancients-hub01'}))):null;
- const W=(x,z,y)=>[x+gx,Y0+(y||0),z+gz],pre=dd?'now/':'built/';
+ const T=typeof KTAGS!=='undefined'?(KTAGS[TK]||(KTAGS[TK]=KTAGS.create({build:'ancients-'+TK}))):null;
+ const W=(x,z,y)=>[x+gx,Y0+(y||0),z+gz],pre=(C.pre||'')+(bd?'burnt/':dd?'now/':'built/'),STT=bd?'burnt':dd?'ruined':'intact';
  const TYPES={works:['industry'],warehouse:['industry'],general:['industry'],civic:['civic'],religious:['religious'],
   food:['infrastructure'],house:['infrastructure']};
  const SEED=KRAND.child(12300,'hub01-hamlets');
- const SR=(id,salt)=>KRAND.stream(KRAND.hash(SEED,KHAMLET.idHash(id),salt|0,d));
+ const SR=(id,salt)=>KRAND.stream(KRAND.hash(SEED,KHAMLET.idHash(id),salt|0,dk));
 
  // ---- colours
  const hsl=(h,s,l)=>new THREE.Color().setHSL(h,s,l);
- const STEEL=st=>dd?hsl(st.range(.02,.08),st.range(.15,.28),st.range(.22,.32)):hsl(st.range(.55,.6),st.range(.05,.12),st.range(.34,.46));
- const HULL=st=>dd?hsl(st.range(.07,.1),st.range(.06,.14),st.range(.56,.68)):hsl(.1,.04,st.range(.8,.88));
- const PALE=st=>hsl(st.range(.08,.12),st.range(.04,.1),dd?st.range(.36,.46):st.range(.7,.8));
- const DUST=st=>hsl(st.range(.07,.1),st.range(.12,.22),st.range(.6,.7));
+ const STEEL=st=>bd?hsl(st.range(.03,.07),st.range(.1,.25),st.range(.025,.055)):dd?hsl(st.range(.02,.08),st.range(.15,.28),st.range(.22,.32)):hsl(st.range(.55,.6),st.range(.05,.12),st.range(.34,.46));
+ const HULL=st=>bd?hsl(st.range(.05,.09),st.range(.05,.12),st.range(.015,.035)):dd?hsl(st.range(.07,.1),st.range(.06,.14),st.range(.56,.68)):hsl(.1,.04,st.range(.8,.88));
+ const PALE=st=>hsl(st.range(.08,.12),st.range(.04,.1),bd?st.range(.05,.09):dd?st.range(.36,.46):st.range(.7,.8));
+ const DUST=st=>bd?hsl(st.range(.06,.1),st.range(.03,.08),st.range(.07,.13)):hsl(st.range(.07,.1),st.range(.12,.22),st.range(.6,.7));
  const DARK=new THREE.Color(0x1d1f22),ORE=hsl(.06,.12,.2),EARTH=st=>hsl(.07,.14,st.range(.28,.36));
  const DEPC={'rare-earth':hsl(.04,.32,.4),copper:hsl(.43,.38,.36),tin:hsl(.08,.14,.2),iron:hsl(.03,.5,.3),
   gold:hsl(.13,.55,.5),silver:hsl(.6,.04,.6),coal:hsl(0,0,.1),sulfur:hsl(.15,.7,.55),saltpeter:hsl(.1,.05,.82)};
- const EYE=dd?'hbEyeC':'hbEyeW',SLIT=dd?'hbAI':'hbLamp',RINGC=dd?new THREE.Color(0x8ff0ff):new THREE.Color(0xffd49a);
+ const EYE=bd?null:dd?'hbEyeC':'hbEyeW',SLIT=bd?null:dd?'hbAI':'hbLamp',RINGC=bd?new THREE.Color(0x2a2622):dd?new THREE.Color(0x8ff0ff):new THREE.Color(0xffd49a);
 
  // ---- a record's frame: a across its front, b toward its front, y up; L(a,y,b) is a site point
  const frame=(x,z,ry,pf)=>{const c=Math.cos(ry),s=Math.sin(ry),L=(a,y,b)=>[x+a*c+b*s,y,z-a*s+b*c],q=qEuler(0,ry,0),PUT=pf||put;
   return {L,q,ry,F:[s,0,c],Rt:[c,0,-s],
    B:(k,top,a,y0,b,sx,sy,sz,bot)=>{const p=L(a,0,b);BOX(k,top,p[0],y0,p[2],sx,sy,sz,-ry,bot);},
-   P:(n,a,y,b,sc,col,qq)=>PUT(n,L(a,y,b),qq||q,sc,col),
+   P:(n,a,y,b,sc,col,qq)=>{if(n)PUT(n,L(a,y,b),qq||q,sc,col);},   /* n null: a dark eye or slit (burnt) */
    S:(a0,y0,b0,a1,y1,b1,t,col)=>{const p0=L(a0,y0,b0),p1=L(a1,y1,b1),dx=p1[0]-p0[0],dy=p1[1]-p0[1],dz=p1[2]-p0[2];
     PUT('hbBox',[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(p0[2]+p1[2])/2],qFacing([dx,dy,dz]),[t,t,Math.hypot(dx,dy,dz)],col);},
    V:(a0,a1,y0,y1,b)=>Q('VOID',[L(a0,y0,b),L(a1,y0,b),L(a1,y1,b),L(a0,y1,b)],[[0,0],[1,0],[1,1],[0,1]])};};
  const heap=(f,st,a,b,r,n,sz)=>{for(let i=0;i<n;i++){const t=st.next()*TAU,q=Math.pow(st.next(),1.8);
   f.P('rubble',a+Math.cos(t)*r*q,(1-q)*sz*.4+sz*.3,b+Math.sin(t)*r*q,[sz*st.range(.7,1.5),sz*st.range(.5,1),sz*st.range(.7,1.5)],
-   hsl(st.range(.05,.1),st.range(.04,.12),st.range(.18,.3)),qEuler(st.next()*3,st.next()*3,st.next()*3));}};
+   hsl(st.range(.05,.1),st.range(.04,.12),bd?st.range(.04,.09):st.range(.18,.3)),qEuler(st.next()*3,st.next()*3,st.next()*3));}};
  const drift=(f,st,a,b,l,w,h)=>{if(dd)f.P('hbDrift',a,-.3,b,[l,h,w],DUST(st));};
 
  // ---- the robots
@@ -58,23 +63,29 @@ function hbHamlets(C){
  // it counts and drive the haulers, and the worker robots (91x: core/charactermodels's mod_robot_hub, baked still) can stand
  // in for the box crawlers. A crawler's boxes are its stand-in until the figures are baked; a worker slot has none.
  let nbots=0,curNode=null;const LIVE=[];
- const bot=(kind,x,z,yaw,st,par,lane)=>{const parts=[],f=frame(0,0,0,(n,p,q,s,c)=>parts.push({n,p,q,s,c}));
-  LIVE.push({node:curNode,kind,x,z,yaw,lane:lane||null,pose:kind==='crawler'?'idle':null,parts});
+ const bot=(kind,x,z,yaw,st,par,lane)=>{const parts=[],f=bd?frame(x,z,yaw,(n,p,q,s,c)=>put(n,[p[0],p[1]-.2,p[2]],q,s,c)):frame(0,0,0,(n,p,q,s,c)=>parts.push({n,p,q,s,c}));
+  if(!bd)LIVE.push({node:curNode,kind,x,z,yaw,lane:lane||null,pose:kind==='crawler'?'idle':null,parts});
   const hc=HULL(st);
   if(kind==='hauler'){for(const a of [-1.3,1.3])f.P('hbBox',a,.7,0,[1,1.4,6],DARK);
    f.P('hbBox',0,1.9,-.2,[2.4,1.2,5.2],hc);f.P('hbBox',0,3.1,-1,[2.8,1.3,3.4],hc.clone().offsetHSL(0,0,-.12));
    f.P('hbBox',0,3,2,[1.7,1.1,1.3],hc);
-   if(st.chance(dd?.5:.7))f.P('hbDrift',0,3.7,-1,[1.2,.6,1.5],ORE);
+   if(st.chance(bd?0:dd?.5:.7))f.P('hbDrift',0,3.7,-1,[1.2,.6,1.5],ORE);
    for(const a of [-.45,.45])f.P(EYE,a,3.1,2.68,[.16,.16,.08]);}
   else{f.P('hbBox',0,1.05,0,[1.1,.6,1.5],hc);f.P('hbBox',0,1.35,.85,[.6,.42,.45],hc);
    for(const a of [-1,1])for(const b of [-1,1])f.S(a*.5,1,b*.45,a*1.1,0,b*1.2,.14,DARK);
    f.P(EYE,0,1.4,1.09,[.18,.1,.05]);}
   if(T&&par)T.child(par,{'class':'life',kind:kind==='hauler'?'robot-hauler':'robot-worker',key:'hub01:'+(kind==='hauler'?kind:'worker'),at:W(x,z),ry:yaw,
-   tags:{culture:'ancient',state:'intact'}});
+   tags:{culture:'ancient',state:bd?'burnt':'intact'}});
   nbots++;};
  // a worker robot at its work: no stand-in, only the figure (91x), posed for the work (dig at the face, hammer at the plant)
- const worker=(x,z,yaw,pose,par)=>{LIVE.push({node:curNode,kind:'worker',x,z,yaw,lane:null,pose,parts:[]});
-  if(T&&par)T.child(par,{'class':'life',kind:'robot-worker',key:'hub01:worker',at:W(x,z),ry:yaw,tags:{culture:'ancient',state:'intact'}});
+ const DEAD=[];
+ const worker=(x,z,yaw,pose,par)=>{
+  if(bd){DEAD.push({x,z,yaw});if(typeof HB_KCHAR!=='undefined')return;   /* the robot itself is drawn lying dead (targets/hub02/91x) */
+   const st=SR(curNode+':dead:'+DEAD.length,7),c=HULL(st),q=qEuler(Math.PI/2*st.range(.8,1),yaw+st.range(-.6,.6),st.range(-.3,.3));
+   put('hbPod',[x,.42,z],q,[.42,.5,1.05],c);put('hbPod',[x+st.range(-1,1),.2,z+st.range(-1,1)],qEuler(st.next()*3,st.next()*3,0),[.26,.2,.3],c);
+   for(let k=0;k<2;k++)put('hbBox',[x+st.range(-1.4,1.4),.08,z+st.range(-1.4,1.4)],qEuler(0,st.next()*TAU,Math.PI/2),[.13,1.5,.13],DARK);}
+  else LIVE.push({node:curNode,kind:'worker',x,z,yaw,lane:null,pose,parts:[]});
+  if(T&&par)T.child(par,{'class':'life',kind:'robot-worker',key:'hub01:worker',at:W(x,z),ry:yaw,tags:{culture:'ancient',state:bd?'burnt':'intact'}});
   nbots++;};
  const WORKPOSE={'hb-headframe':'dig','hb-adit':'dig','hb-drill':'dig','hb-crusher':'hammer','hb-loadout':'hammer','hb-fab':'hammer'};
 
@@ -186,7 +197,7 @@ function hbHamlets(C){
   if(v.error){console.warn('Hub 01: '+S.id+' not placed: '+v.error);continue;}
   const recs=v.records.filter(Boolean),stN=SR(S.id,1);
   const HID=T?T.add({id:pre+S.id,'class':'infrastructure',kind:'hamlet',key:'hub01:node',name:S.name,at:W(v.site.x,v.site.z),r:360,h:50,
-   tags:{culture:'ancient',types:['industry'],state:dd?'ruined':'intact'}}).id:null;
+   tags:{culture:'ancient',types:['industry'],state:STT}}).id:null;
   // the marshalling yard (the green) and the lanes
   {const g=v.green,f=frame(g.x,g.z,g.ry);FLAT('CONC',[f.L(-g.w/2,.3,-g.d/2),f.L(g.w/2,.3,-g.d/2),f.L(g.w/2,.3,g.d/2),f.L(-g.w/2,.3,g.d/2)]);}
   const lane=(p0,p1,w,id)=>{const dx=p1[0]-p0[0],dz=p1[1]-p0[1],L=Math.hypot(dx,dz);if(L<1)return;const nx=-dz/L*w/2,nz=dx/L*w/2;
@@ -208,19 +219,19 @@ function hbHamlets(C){
   // the buildings
   let n=0;const RECS=[];
   for(const r of recs){const st=SR(r.id,3),f=frame(r.x,r.z,r.ry),dr=PIECE[r.key];
-   const wk=dd&&!r.head&&st.chance(r.role==='house'?.3:r.role==='works'?.12:r.role==='religious'?0:.15);   /* the AI's own (relay, overseer) never fall */
+   const wk=bd?st.chance(r.head?.5:r.role==='religious'?.3:.65):dd&&!r.head&&st.chance(r.role==='house'?.3:r.role==='works'?.12:r.role==='religious'?0:.15);   /* the AI's own (relay, overseer) never fall */
    const BID=T?T.child(HID,{'class':'building',kind:r.role==='works'?'mine-works':r.role==='house'?'robot-dock':r.role,key:'hub01:'+r.key,
     name:HB_MINESET[r.key].what.split(/[:,]/)[0],at:W(r.x,r.z),ry:r.ry,size:[r.w,r.d,r.h],
-    tags:{culture:'ancient',types:TYPES[r.role]||['industry'],state:wk?'ruined':'intact'}}).id:null;
+    tags:{culture:'ancient',types:TYPES[r.role]||['industry'],state:bd?'burnt':wk?'ruined':'intact'}}).id:null;
    RECS.push({id:r.id,key:r.key,role:r.role,x:r.x,z:r.z,ry:r.ry,wk:!!wk});
    if(dr)dr(f,st,wk,BID);
    if(r.role==='works'&&r.key!=='hb-drill'&&st.chance(.7)){const p=f.L(r.w/2+4,0,st.range(-r.d/3,r.d/3));bot('hauler',p[0],p[2],f.ry+st.range(-.4,.4),st,BID);}
    // the workers at a works that stands, in a row across its front, facing it (a stream of their own: nothing above moves)
-   if(WORKPOSE[r.key]&&!wk){const sw=SR(r.id,6),k=r.key==='hb-drill'?2:3+Math.floor(sw.next()*2);
+   if(WORKPOSE[r.key]&&(!wk||bd)){const sw=SR(r.id,6),k=r.key==='hb-drill'?2:3+Math.floor(sw.next()*2);
     for(let i=0;i<k;i++){const a=(i-(k-1)/2)*2.4+sw.range(-.4,.4),p=f.L(a,0,r.d/2+sw.range(2.2,3.4));
      worker(p[0],p[2],f.ry+Math.PI+sw.range(-.35,.35),WORKPOSE[r.key],BID);}}
    if(dd){drift(f,st,r.w/2+1,0,st.range(4,8),r.d*.6,st.range(1,2.5));if(st.chance(.5))drift(f,st,-r.w/2-1,st.range(-2,2),st.range(3,6),r.d*.4,st.range(1,2));}
-   REGISTER({name:S.name+': '+HB_MINESET[r.key].what.split(/[:,]/)[0]+' ('+ST+')',x:r.x,z:r.z,y:Y0,r:Math.hypot(r.w,r.d)/2,h:r.h});n++;}
+   REGISTER({name:NMP+S.name+': '+HB_MINESET[r.key].what.split(/[:,]/)[0]+' ('+ST+')',x:r.x,z:r.z,y:Y0,r:Math.hypot(r.w,r.d)/2,h:r.h});n++;}
   // the ore deposits (kits/resources nodes, placed by the plan): an outcrop each, the kind's colour, the grade's size
   for(const D of N.deposits||[]){const st=SR(D.id,5),g=typeof RES_ORE!=='undefined'&&RES_ORE.grades[D.grade]||{size:5,rank:1},sz=g.size;
    const col=DEPC[D.kind]||DEPC.iron,f=frame(D.x,D.z,st.next()*TAU);
@@ -230,11 +241,11 @@ function hbHamlets(C){
    for(let i=0,k=6+g.rank*5;i<k;i++){const t=st.next()*TAU,q=Math.sqrt(st.next())*sz*.8,s=sz*st.range(.12,.26);
     f.P('rubble',Math.cos(t)*q,s*.4+sz*.1*(1-q/sz),Math.sin(t)*q,[s*st.range(.8,1.4),s*st.range(.6,1),s*st.range(.8,1.4)],
      col.clone().offsetHSL(0,0,st.range(-.06,.08)),qEuler(st.next()*3,st.next()*3,st.next()*3));}
-   REGISTER({name:S.name+': the '+D.kind+' deposit ('+D.grade+' grade)',x:D.x,z:D.z,y:Y0,r:sz,h:sz*.6});}
+   REGISTER({name:NMP+S.name+': the '+D.kind+' deposit ('+D.grade+' grade)',x:D.x,z:D.z,y:Y0,r:sz,h:sz*.6});}
   out.push({id:S.id,name:S.name,x:v.site.x,z:v.site.z,pop:v.census.pop,buildings:n,recs:RECS,deposits:(N.deposits||[]).map(D=>Object.assign({},D)),
    works:recs.filter(r=>r.role==='works').map(r=>({key:r.key,x:r.x,z:r.z,ry:r.ry}))});}
- out.bots=nbots;
- if(LIVE.length&&C.G)HB_LIVE[d]=liveMeshes(C.G,H);
+ out.bots=nbots;out.dead=DEAD;
+ if(LIVE.length&&C.G)HB_LIVE[dk]=liveMeshes(C.G,H);
  return out;
 
  // ---- the live robots: one instanced set per part kind, its own (LOD leaves it alone: lodSkip), in the site group's

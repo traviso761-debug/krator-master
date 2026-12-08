@@ -1441,8 +1441,12 @@
    "sha256": "1c0b746ff34ca883918d0807a6587bc201df6de686437c3deca4a277a3636d56"
   },
   "kits/ancients/dist/hub01.html": {
-   "bytes": 2148165,
-   "sha256": "7d052f03c5641c907d34af8a87af8844e2d5c61f9d485a264aecbf2c5a4c5e56"
+   "bytes": 2163255,
+   "sha256": "50c7540f50135388e5ea4268bc5e79368625098301e2da546d4b1f9f6dd9004c"
+  },
+  "kits/ancients/dist/hub02.html": {
+   "bytes": 1411307,
+   "sha256": "4668e54708e60f689bfa0e1295d7c760e3d1c5e1bd1b417a47b2531d28713d9d"
   },
   "kits/ancients/dist/interiors.html": {
    "bytes": 1642905,

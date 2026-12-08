@@ -119,7 +119,7 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01'}
+TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02'}
 TAGS_CORE = INTERIOR_CORE[:4]
 _WATER_RUINS_READS = ([(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')]
                       + [(os.path.join(ROOT, 'core', 'atmos'), f) for f in ('89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js')]
@@ -255,6 +255,12 @@ TARGET_READS['hub01'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.j
                          + [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')]
                          + [(os.path.join(ROOT, 'core', 'simulation'), f) for f in HB_SIM_FILES]
                          + [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')])
+# HUB 02 AND THE ANCIENT MINES (targets/hub02, 2026-12-08): Hub 01's builder at d = 2 (burnt out), twice, with Hub 01's robot
+# hamlets read in place from targets/hub01 (burnt: no live robots, no economy, so no core/simulation and no figures)
+TARGET_READS['hub02'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path.join(ROOT, 'core', 'city'), '33-city-strategies.js')]
+                         + [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')]
+                         + [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')]
+                         + [(os.path.join(TARGETS, 'hub01'), f) for f in ('8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js')])
 # MECHS (kits/mechs): a target listed here gets the GENERATED 8ap9-mechs-bundle.js, the Mechs kit as one closure
 # (KratorMechs, mech_bundle.bundle(cultures)), built from the kit's files at build time. Hub 01 takes the Stalkers: its
 # hangar apron stands them in rows.
@@ -267,7 +273,10 @@ MECH_BUNDLE = '8ap9-mechs-bundle.js'
 # (build core/charactermodels: python3 tools/robot.py, then its build.py).
 CM_DIR = os.path.join(ROOT, 'core', 'charactermodels')
 KCHAR_TARGETS = {'hub01': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub', 'mod_robot_hub_ruin'), 'bodies': ('mpfb_male',),
-                           'props': ('pickaxe', 'hammer'), 'clips': ('idle', 'quarry_pick_face', 'ual_repair')}}
+                           'props': ('pickaxe', 'hammer'), 'clips': ('idle', 'quarry_pick_face', 'ual_repair')},
+                  # Hub 02 and the Ancient Mines (burnt): the rusted frame only, lying dead (targets/hub02/91x-hub02-dead.js)
+                  'hub02': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub_ruin',), 'bodies': ('mpfb_male',),
+                            'props': (), 'clips': ('idle', 'dead', 'die', 'ual_death', 'knock_down')}}
 KCHAR_FILES = [('8ap4-kchar-gltf.js', ('tools', 'vendor', 'GLTFLoader.r128.js')), ('8ap5-kchar-rig.js', ('src', '10-rig.js')),
                ('8ap6-kchar-figure.js', ('src', '50-figure.js')), ('8ap7-kchar-crowd.js', ('src', '60-crowd.js'))]
 KCHAR_DATA = '8ap8-kchar-data.js'
@@ -401,7 +410,8 @@ TARGET_OUT = {
     'tethis': 'tethis.html',                   # the pelagic saucer arcology in the shallow sea (targets/tethis)
     'arcodiga': 'arcodiga.html',               # Soleri's Arcodiga dam arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arcodiga)
     'arckibuz': 'arckibuz.html',               # Soleri's Arckibuz desert arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arckibuz)
-    'hub01': 'hub01.html',                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
+    'hub01': 'hub01.html',
+    'hub02': 'hub02.html',                     # Hub 02 and the Ancient Mines, burnt out (targets/hub02)                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
 }
 
 # Fragments with no builder in them: helpers, materials, the scene, the shell.
@@ -464,7 +474,7 @@ DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no 
 DETERMINISTIC |= set(TH_SIM_FILES)   # core/simulation (its own seeded stream, SIM.rng)
 DETERMINISTIC |= set(PB_ATMOS) | set(PB_WATER)   # core/atmos and core/water, read by targets/parabola: nothing placed
 DETERMINISTIC |= {'8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # targets/hub01: core/hamlet records, KRAND-hashed, no rng()
-                  '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js',   # the machines' economy and the worker robots, no rng()
+                  '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js', '91x-hub02-dead.js',   # the machines' economy and the worker robots, no rng()
                   '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
                   '42r-res-ore.js'} | set(HB_SIM_FILES)   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
 
