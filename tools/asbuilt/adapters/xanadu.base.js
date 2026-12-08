@@ -10,6 +10,11 @@
 // never their LOD copies; glow cards, decals and the doorway portals (MeshBasicMaterial) are not walls.
 (function(){'use strict';
 const O=window.ASBUILT_XA||{},R3=v=>Math.round(v*1000)/1000;
+/* a stair's planner id against the rooms' ids (N7's fixture, kits/interiors/tests/test-asbuilt-probe.js): planBuilding names a type's
+   rooms 'local.<type>.<building>.<room>' and an instance prefixes them ('iziz.<key>.<n>.'), so the id is matched exactly, else by
+   its end after a dot (never mid-word: '.hall.b1' is not the end of 'xhall.b1') */
+const idEnd=(ids,x)=>{if(ids.includes(x))return x;const t='.'+String(x).replace(/^local\./,'');return ids.find(s=>s.endsWith(t))||null;};
+window.ASBUILT_IDEND=idEnd;
 let ROOMS=null,UNITS=null;const PIECES={},STAIRS=[];
 // a planned stair's footprint in the world (K5: the probe leaves a room's own stair out of "shell inside"): centre +- run/2
 // along dir, +- w/2 across, through xf (the lot's pose)
@@ -61,7 +66,7 @@ function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=
    if(t){const g=edgeDist(t.poly,d.x,d.z);if(g>.05&&g<1.5)e.gap=R3(g);}return e;});delete r._doors;});
   // the plan's stairs (xanadu.init.js __ASB_STAIRS: [lower, upper] planner ids) as links, both rooms of this building
   // planBuilding names a type's rooms 'local.<type>.<building>.<room>'; an instance prefixes them ('iziz.<key>.<n>.'): matched by the id's end
-  const srcs=Object.keys(bySrc),find=x=>{if(bySrc[x])return bySrc[x];const t='.'+String(x).replace(/^local\./,''),k=srcs.find(s=>s.endsWith(t));return k?bySrc[k]:null;};
+  const srcs=Object.keys(bySrc),find=x=>{const k=idEnd(srcs,x);return k?bySrc[k]:null;};
   (window.__ASB_STAIRS||[]).forEach(([a,b])=>{const A=find(a),B=find(b);if(!A||!B)return;(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);});
   ROOMS.push(...L);});
  UNITS=Object.keys(byBuilding).filter(u=>byBuilding[u].length).map(u=>{const L=byBuilding[u];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ys=[];

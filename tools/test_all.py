@@ -68,6 +68,13 @@ ASBUILT_NIGHTLY = [
     # the arcology units have no rooms (unclaimed volume only, never gated) and outrun the stall watchdog alone
     ('settlements/drum/dist/drum.html', 'drum', ['--skip-units', '^(arcology|forest_ring_arcology)$']),
     ('kits/cascade/dist/cascade.html', 'cascade', []),
+    # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
+    # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
+    ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
+    ('kits/pylon/dist/pylon.html', 'vassal-palace', []),
+    ('kits/talia/dist/talia.html', 'vassal-palace', []),
+    ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
+    ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
 ]
 
 

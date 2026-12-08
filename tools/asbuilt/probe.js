@@ -108,7 +108,7 @@ function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};AB.leafMeshes=0;const 
  for(let i=0;i<m;i++)cell(i,c=>cnt[c+1]++);for(let c=0;c<nx*nz;c++)cnt[c+1]+=cnt[c];DIAG.cells=nx*nz;DIAG.items=cnt[nx*nz];
  const items=new Uint32Array(cnt[nx*nz]),fill=cnt.slice(0,nx*nz);for(let i=0;i<m;i++)cell(i,c=>{items[fill[c]++]=i;});
  T={tri,kind,mesh,side,labels,n:m,x0:roi.x0,z0:roi.z0,cs,nx,nz,start:cnt,items,stamp:new Uint32Array(m),st:1,roi};
- return {meshes:meshes.length,leaves:AB.leafMeshes||0,tris:m,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};}
+ return {meshes:meshes.length,leaves:AB.leafMeshes||0,tris:m,cap,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};}
 
 // a double-sided ray-triangle test: t or -1
 function hit(i,ox,oy,oz,dx,dy,dz){const b=i*9,t=T.tri,ax=t[b],ay=t[b+1],az=t[b+2],e1x=t[b+3]-ax,e1y=t[b+4]-ay,e1z=t[b+5]-az,e2x=t[b+6]-ax,e2y=t[b+7]-ay,e2z=t[b+8]-az;
