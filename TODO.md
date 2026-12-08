@@ -265,6 +265,17 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 
 ## Ride along with the next all-builds rebuild
 
+- **The vassal palaces' interior sets** (2026-12-08, the as-built fixes on `claude/iziz-palaces-asbuilt-83a1b1`, the commit
+  "Iziz vassal palaces: the as-built review's faults fixed"): `kits/interiors/sets/talia.js`, `marr.js` and `pylon.js` changed
+  (the pavilion doors moved, the stairwells stair rooms, the stair top a `stair_landing`, Talia's loggia a room, Pylon's stair
+  doors and bath), and the kits/interiors bundle carries them into 107 builds (579 pages). Rebuilt and verified in that commit:
+  kits/interiors, kits/talia (with keepwell), kits/marr (with its halls page and settlements/marr's pages it writes),
+  kits/pylon, settlements/iziz, and the halls pages 74b reaches (kits/iziz-vernacular `--halls`, kits/dilihan `--halls`).
+  Every other page that bundles the sets is behind its sources until this rebuild (check_stale already lists those builds as
+  STALE). What proves the palace pages: `verify.py --assert` on each, the kits' node tests (`kits/{talia,marr,pylon,
+  iziz-vernacular}/tests/test-modular*.js`, `kits/interiors/tests/*`), `tools/asbuilt/asbuilt.py <page> --adapter
+  vassal-palace` (each `palace/asbuilt/REVIEW.md`), and Marr's hook `KBUILDCHECK['storey-y'].marr` (0 bad).
+
 - **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
   warehouse with the least of its good and unloads all of its load there, however full the warehouse is
   (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:

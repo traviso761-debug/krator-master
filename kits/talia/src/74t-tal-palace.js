@@ -112,7 +112,7 @@ function talpInterior(PL,C){const {wh,mb,or,gi}=C,P=TPP,LV=PL.LV,PT=PL.PT,box=ta
   seg(s,b,y,h);}
  // the upper floor: a marble slab under every upper room (the wells, the light courts and the stairwells open), and its walk floor
  // over the cell to the partitions' middles (and to the block's faces, where a door goes on into a pavilion)
- for(const K of PL.cells){if(K[1]!==1||!K[7])continue;const x0=-K[5],x1=-K[4],z0=1-K[3],z1=1-K[2];
+ for(const K of PL.cells){if(K[1]!==1||!K[7]||K[7]==='stair')continue;const x0=-K[5],x1=-K[4],z0=1-K[3],z1=1-K[2];
   const X0=Math.max(x0,box[0]+PL.T-.02),X1=Math.min(x1,box[1]-PL.T+.02),Z0=Math.max(z0,box[2]+PL.T-.02),Z1=Math.min(z1,box[3]-PL.T+.02);
   vB('taMarble',(X0+X1)/2,LV[1].y-.25,(Z0+Z1)/2,X1-X0,.25,Z1-Z0,0,mb);talpWalk(x0,x1,z0,z1,LV[1].y,'upper floor '+K[0]);}
  // the two stairs (the plan's cells pstG and serv hold them; pstV and bstV are their wells above): orange treads on a marble
@@ -167,12 +167,25 @@ function buildTalGovernorPalace(G,o){reseed(9691+(o.v|0));const T=1.2,G1=5.5,U1=
  {const [x,z]=P(-8.5,0),w=6.4,reach=tanImperialStair(x,0,z,0,w,T,mb,or,{gilt:gi});
   for(const s of[-1,1]){const p=loc(x,z,s*(w/2+1.1),reach-.4,0);vB('taMarble',p[0],0,p[1],.8,.6,1.3,0,mb);talpLion(p[0],.6,p[1],0,1.1,mb);}}
  // ---- the hall block: two storeys behind the front loggia, a flat roof behind a balustrade (front) and a coped parapet
- vnBody('vPlaster',0,T,-9,36,G1+U1,28,0,wh,PL?{t:.4,floor:'taMarble',floorC:mb}:{t:.4});tanDoor(0,T,5,0,2.4,4.2,'taMarble',mb,wal,false);{const [x,z]=P(10,0);tanString(x,T+G1-.1,z,36,28,0,wh,.12,.2);}
+ // with the rooms the block is two hollow bodies, a storey each (the upper first: vnFaceOf takes the first body whose height
+ // holds a door's foot, and the upper floor's doors stand at the ground body's top): one body's wall is cut round each opening
+ // up to the body's top, so a ground door and the upper door over it (the pavilions', the rear range's) shut each other's way
+ // in a body two storeys tall (2026-12-08, the as-built review: the four upper pavilions shut in)
+ if(PL){vnBody('vPlaster',0,R1,-9,36,U1,28,0,wh,{t:.4,floor:'taMarble',floorC:mb});const LB=vnBody('vPlaster',0,T,-9,36,G1,28,0,wh,{t:.4,floor:'taMarble',floorC:mb});if(LB)LB.noCeil=true;}
+ else vnBody('vPlaster',0,T,-9,36,G1+U1,28,0,wh,{t:.4});
+ tanDoor(0,T,5,0,2.4,4.2,'taMarble',mb,wal,false);{const [x,z]=P(10,0);tanString(x,T+G1-.1,z,36,28,0,wh,.12,.2);}
  // the front loggia: a screen at u -8.9 across v -11.7..11.7, Corinthian columns on an arcade of six below with an
  // entablature and a gilt frieze; a balustraded gallery and a slimmer Ionic arcade of ten (lit) above
- blk('vPlaster',-8.9,-8.3,-11.7,11.7,T,G1+U1,wh);blk('vPlaster',-8.3,-4,-11.7,11.7,R1-.3,.3,mb);
+ // with the rooms the screen's six ground arches are open to the loggia (a room of the plan: kits/interiors/sets/talia.js), its
+ // piers and the wall over the arches' springing drawn round them, the leaves unlocked (gate); the solid screen shut the
+ // vestibule's front door in a box (2026-12-08, the as-built review). Without the rooms the screen is the solid block it was
+ const AW=2.85,AP=.9,AH=G1-1.1,AHB=AH-AW/2,AU=k=>-11.7+AP+AW/2+k*(AW+AP);
+ if(PL){for(let k=0;k<=6;k++){const v0=k?AU(k-1)+AW/2:-11.7,v1=k<6?AU(k)-AW/2:11.7;blk('vPlaster',-8.9,-8.3,v0,v1,T,AHB,wh);}
+  blk('vPlaster',-8.9,-8.3,-11.7,11.7,T+AHB,G1+U1-AHB,wh);}
+ else blk('vPlaster',-8.9,-8.3,-11.7,11.7,T,G1+U1,wh);
+ blk('vPlaster',-8.3,-4,-11.7,11.7,R1-.3,.3,mb);
  {const [x,z]=P(-8.9,0);
-  tanArcade(x,T,z,0,6,2.85,G1-1.1,.9,{fill:'D',band:or,bw:.16,col:'corinthian',cc:mb,capC:gi,colOut:.42});
+  tanArcade(x,T,z,0,6,AW,AH,AP,{fill:'D',band:or,bw:.16,col:'corinthian',cc:mb,capC:gi,colOut:.42,gate:!!PL});
   vB('taMarble',x,T+G1-1.1,z+.3,23.6,.36,.7,0,mb);vB('vPlaster',x,T+G1-.74,z+.32,23.6,.3,.66,0,gi);vB('taMarble',x,T+G1-.44,z+.3,23.9,.24,.8,0,wh);
   tanBalustrade(x,R1,z+.5,0,23.4,mb,1.0,{ball:gi,gilt:gi});
   tanArcade(x,R1+.1,z,0,10,1.79,U1-1.0,.5,{fill:'L',band:or,bw:.12,col:'ionic',cc:mb,capC:gi,colOut:.25});

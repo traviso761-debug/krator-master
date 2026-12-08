@@ -1,33 +1,30 @@
-# The Iziz Vernacular's governor's palace (`vern_governor_palace`), as built: review (2026-12-07)
+# The Iziz Vernacular's governor's palace (`vern_governor_palace`), as built: review (2026-12-08, after the fixes)
 
-`tools/asbuilt` (adapter `vassal-palace`) on `settlements/iziz/dist/iziz-vernacular.html` (origin/main dfee8f43c): the palace
-and its lodge as the page plans and furnishes them (69e's hollow job, `IX.sets.instantiate`, 95i's `IX.furnishRoom`), on the
-shared vassal palace blueprint (`settlements/iziz/VASSAL-KITS.md` section 3). `FINDINGS.md` lists every finding;
-`<unit>/NN-y<level>.svg` are the sheets. Nothing in the build was changed.
+`tools/asbuilt` (adapter `vassal-palace`, the tool as on `claude/asbuilt-checks-2`) on `settlements/iziz/dist/iziz-vernacular.html`,
+rebuilt on `claude/iziz-palaces-asbuilt-83a1b1` (from origin/main 8d0f8b7eb): the palace and its lodge as the page plans and
+furnishes them (69e's hollow job, `IX.sets.instantiate`, 95i's `IX.furnishRoom`), on the shared vassal palace blueprint
+(`settlements/iziz/VASSAL-KITS.md` section 3). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
-The run: 15 rooms (7 on the ground storey at y 1.63, 7 on the upper at y 7.1, the lodge's antechamber), every one furnished;
-15,782 triangles; 29 findings. Two earlier runs were the tool's errors and are superseded: the first read the kit's door leaves
-(`vDoorLeaf.*`, unnamed instanced items) as walls, the second did not climb the plan's stairs and counted the whole upper
-storey cut off.
+The run: 15 rooms, every one furnished; 16,046 triangles; 15 findings (29 before the fixes): no door, reach or ceiling finding.
 
-## 1. Two inner doors are not cut: real
+## What was fixed (2026-12-08)
 
-- **The kitchen's only door**, to the signals room (`iz_vassal_kitchen > iz_vassal_signals`), is not cut in the stone wall
-  (`vStone`), and from the signals side it runs into stone 0.17 m beyond the wall line. The reach check reaches the kitchen
-  only by the plan's stair (a stair link, not a door), so on the ground storey a walker cannot get from the signals room
-  into the kitchen.
-- **The study's only door**, to the second bedroom (`study > bedroom2`), is not cut either: the study, on the upper storey,
-  **cannot be reached** (R1 on the y 7.1 sheet).
+- **The kitchen's and the study's doors were not cut**: both stood inside the front pavilion's back wall. The pavilion's hollow
+  bodies overlapped the main block by 3.6 m, so its back wall ran through the T-plan's rooms. With the rooms on (`74b`), the
+  pavilion's two planned storeys are drawn from the block's face out, and the faces between the block and the pavilion are
+  open between the pavilion's side walls. Solid (no rooms), the house is drawn as it was.
+- **The ground storey's ceilings were 0.65 m low** (6.2 against 6.85): the cornice between the storeys was a solid slab across
+  the block. With the rooms on it is a ring on the wall (the block's open where the pavilion meets it, the pavilion's a U), so
+  the ground rooms' ceiling is the plan's upper floor.
 
-## 2. The ground storey's ceilings are drawn 0.65 m low
+## Left for the owner
 
-All six ground rooms' drawn ceiling is at 6.2 against the record's 6.85; the upper floor's slab sits in the top 0.65 m of the
-record. Harmless to a walker, but the furnisher reads the record's height for tall pieces.
+Nothing in the doors, reach or storeys.
 
-## 3. Smaller
+## Smaller (unchanged)
 
-- **11 "shell inside"**: the stone and timber of the outer mass inside the rooms (89 to 448 m² of faces at y 4.4 to 9.3): the
-  battered walls' inner faces and the upper floor's beams standing inside the records. Read with the sheets before acting.
-- **323 m² unclaimed** in 7 pockets: three strips of 34 to 46 m² round the ground storey (118 m², between the rooms and the
-  battered outer wall), 196 m² in the roof space over the upper storey (y 11.6 and 16.1, under the copper hip roof), and a
-  9 m² closet in the lodge. The roof space is by design; the ground strips are wall thickness the plan does not allow for.
+- **8 "shell inside"**: the plan's own partitions (`vPlaster`, 38 to 129 m² of faces at y 9.2) and the hall's stair (`vWood`,
+  178 m² at 3.5), drawn by 69e's `vnIxStructure`, which the tool reads as outer architecture. The battered walls' and the
+  pavilion's stone, inside the rooms before, are gone.
+- **7 unclaimed pockets**: the strips between the rooms and the battered outer wall on the ground storey, the roof space under
+  the copper hip roof (by design), a closet in the lodge.

@@ -354,6 +354,10 @@
     const PX = function (u, v) { return [-v, 1 - u]; };
     const BLK = [-4, 24, -18, 18], T = 0.4, PT = 0.16;
     const LV = [{ y: 1.2, h: 5.25 }, { y: 6.7, h: 4.25 }];
+    /* kind null: a void (the hall's well, a light court); 'stair': the stairwell over a flight, 'stair_landing': the step off it,
+       rooms with no slab and a fixture over the whole (2026-12-08, the as-built review: as voids the doors onto them were ways out
+       into space no room claims). The front pavilions' doors (EXT) stand at v -+16.6, inside the drum's room for their whole
+       width (at -+15 they straddled the drum's wall where it meets the block's face) */
     const CELLS = [
       ['vest', 0, -4, 3, -5, 5, 'Vestibule (the second threshold)', 'antechamber'],
       ['guardR', 0, -4, 3, -12, -5, 'Guard room (the chancery side)', 'barracks'],
@@ -393,10 +397,10 @@
       ['map', 1, 9.5, 17, 12, 18, 'Hydrographic map room', 'library'],
       ['ant', 1, 17, 24, -2, 2, 'The Governor\'s antechamber', 'antechamber'],
       ['wardU', 1, 17, 24, -6.2, -2, 'The Governor\'s wardrobe', 'store'],
-      ['pstTop', 1, 17, 18, -7.6, -6.2, 'Private stair head', 'antechamber'],
-      ['pstV', 1, 18, 24, -7.6, -6.2, 'Private stair', null],
+      ['pstTop', 1, 17, 18, -7.6, -6.2, 'Private stair head', 'stair_landing'],
+      ['pstV', 1, 18, 24, -7.6, -6.2, 'Private stair', 'stair'],
       ['bath', 1, 17, 24, -12, -7.6, 'The Governor\'s bath (the back stair\'s landing)', 'antechamber'],
-      ['bstV', 1, 17, 18.3, -18, -12, 'Back stair', null],
+      ['bstV', 1, 17, 18.3, -18, -12, 'Back stair', 'stair'],
       ['dress', 1, 18.3, 24, -18, -12, 'The Governor\'s dressing room', 'antechamber'],
       ['child', 1, 17, 24, 2, 12, 'Children\'s rooms and tutor', 'dormitory'],
       ['spoA', 1, 17, 24, 12, 18, 'The spouse\'s antechamber', 'antechamber']
@@ -437,7 +441,7 @@
     const yaw = function (P, k) { return (P.drum ? k : k + 0.5) / P.n * Math.PI * 2; };
     const EXT = [
       [0, 'vest', 'terrace', -4, 0, 2.4, true], [1, 'petH', 'terrace', 1.35, -18, 1.6, true],
-      [0, 'chanP', 'pavCh', -4, -15, 1.2], [0, 'cityP', 'pavCo', -4, 15, 1.2], [1, 'recP', 'pavCh', -4, -15, 1.2], [1, 'envP', 'pavCo', -4, 15, 1.2],
+      [0, 'chanP', 'pavCh', -4, -16.6, 1.2], [0, 'cityP', 'pavCo', -4, 16.6, 1.2], [1, 'recP', 'pavCh', -4, -16.6, 1.2], [1, 'envP', 'pavCo', -4, 16.6, 1.2],
       [0, 'serv', 'pavDi', 24, -15.5, 1.2], [0, 'famH', 'pavFa', 24, 15.5, 1.2], [1, 'dress', 'pavDi', 24, -15.5, 1.2], [1, 'spoA', 'pavFa', 24, 15.5, 1.2],
       [0, 'shrA', 'terrace', 11, 18, 1.2], [0, 'serv', 'terrace', 24, -9.3, 1.1]
     ];
@@ -510,6 +514,7 @@
       if (C[0] === 'hall') fx.push({ id: 'dais', kind: 'dais', x: 0, z: -13.35, w: 6, d: 1.5, ry: 0, reach: false });
       if (C[0] === 'pstG') fx.push({ id: 'stair', kind: 'stair', x: 6.85, z: -19.25, w: 1.3, d: 4.5, ry: 0, reach: false });
       if (C[0] === 'serv') fx.push({ id: 'stair', kind: 'stair', x: 14.25, z: -16.7, w: 4.5, d: 1.1, ry: 0, reach: false });
+      if (C[7] === 'stair' || C[7] === 'stair_landing') fx.push({ id: 'well', kind: 'stairwell', x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2, w: b[1] - b[0], d: b[3] - b[2], ry: 0, reach: false });
       rooms.push({ id: C[0], name: C[6], kind: C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
         doors: doorsOf[C[0]] || [], fixtures: fx });
     });

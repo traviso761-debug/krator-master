@@ -254,7 +254,10 @@
     const PX = function (u, v) { return [-v, 1 - u]; };
     const BLK = [-4, 24, -18, 18], T = 0.4, PT = 0.16;            /* the hollow body (u0, u1, v0, v1), its wall, a partition */
     const LV = [{ y: 1.2, h: 5.25 }, { y: 6.7, h: 4.25 }];          /* the storeys' floors and clear heights (slab .25, ceiling .22) */
-    /* [id, level, u0, u1, v0, v1, name, kind]: kind null is a void (the hall's well, a light court, a stairwell) */
+    /* [id, level, u0, u1, v0, v1, name, kind]: kind null is a void (the hall's well, a light court); 'stair' is the stairwell over a
+       flight, and 'stair_landing' the step off it (2026-12-08, the as-built review: as voids the doors onto them read as ways out
+       into space no room claims, and the 1 m2 stair head was furnished as an antechamber): rooms with no floor slab drawn, a fixture
+       over the whole of each so the furnisher stands nothing there (74t draws no slab under a 'stair' cell) */
     const CELLS = [
       /* ground: ceremony on the axis, government on the right (v < 0), the city's door on the left, the household behind */
       ['vest', 0, -4, 3, -5, 5, 'Vestibule (the second threshold)', 'antechamber'],
@@ -296,10 +299,10 @@
       ['map', 1, 9.5, 17, 12, 18, 'Map room', 'library'],
       ['ant', 1, 17, 24, -2, 2, 'The Governor\'s antechamber', 'antechamber'],
       ['wardU', 1, 17, 24, -6.2, -2, 'The Governor\'s wardrobe', 'store'],
-      ['pstTop', 1, 17, 18, -7.6, -6.2, 'Private stair head', 'antechamber'],
-      ['pstV', 1, 18, 24, -7.6, -6.2, 'Private stair', null],
+      ['pstTop', 1, 17, 18, -7.6, -6.2, 'Private stair head', 'stair_landing'],
+      ['pstV', 1, 18, 24, -7.6, -6.2, 'Private stair', 'stair'],
       ['bath', 1, 17, 24, -12, -7.6, 'The Governor\'s bath (the back stair\'s landing)', 'antechamber'],
-      ['bstV', 1, 17, 18.3, -18, -12, 'Back stair', null],
+      ['bstV', 1, 17, 18.3, -18, -12, 'Back stair', 'stair'],
       ['dress', 1, 18.3, 24, -18, -12, 'The Governor\'s dressing room', 'antechamber'],
       ['child', 1, 17, 24, 2, 12, 'Children\'s rooms and tutor', 'dormitory'],
       ['spoA', 1, 17, 24, 12, 18, 'The spouse\'s antechamber', 'antechamber']
@@ -344,10 +347,12 @@
     /* an arch's yaw (as the drums place theirs: the point at yaw a is (x + sin a r, z + cos a r)): the chhatri's arches stand between
        its columns, the kitchen's windows on its quarters */
     const yaw = function (P, k) { return (P.drum ? k : k + 0.5) / P.n * Math.PI * 2; };
-    /* through the block's faces: [level, cell, to (a pavilion, or 'terrace'), u, v, w, drawn (the builder drew it already)] */
+    /* through the block's faces: [level, cell, to (a pavilion, 'loggia' or 'terrace'), u, v, w, drawn (the builder drew it already)].
+       The front pavilions' doors stand at v -+16.6, where the drum's room overlaps the block's face for the door's whole width
+       (at -+15 the door straddled the drum's wall where it meets the face: 2026-12-08, the as-built review) */
     const EXT = [
-      [0, 'vest', 'terrace', -4, 0, 2.4, true], [1, 'petH', 'terrace', 1.35, -18, 1.6, true],
-      [0, 'chanP', 'pavCh', -4, -15, 1.2], [0, 'cityP', 'pavCo', -4, 15, 1.2], [1, 'recP', 'pavCh', -4, -15, 1.2], [1, 'envP', 'pavCo', -4, 15, 1.2],
+      [0, 'vest', 'loggia', -4, 0, 2.4, true], [1, 'petH', 'terrace', 1.35, -18, 1.6, true],
+      [0, 'chanP', 'pavCh', -4, -16.6, 1.2], [0, 'cityP', 'pavCo', -4, 16.6, 1.2], [1, 'recP', 'pavCh', -4, -16.6, 1.2], [1, 'envP', 'pavCo', -4, 16.6, 1.2],
       [0, 'serv', 'pavDi', 24, -15.5, 1.2], [0, 'famH', 'pavFa', 24, 15.5, 1.2], [1, 'dress', 'pavDi', 24, -15.5, 1.2], [1, 'spoA', 'pavFa', 24, 15.5, 1.2],
       [0, 'shrA', 'terrace', 11, 18, 1.2], [0, 'serv', 'terrace', 24, -9.3, 1.1]
     ];
@@ -414,9 +419,16 @@
     };
     EXT.forEach(function (D) {
       const p = PX(D[3], D[4]), axis = Math.abs(D[3] - BLK[0]) < 1e-6 || Math.abs(D[3] - BLK[1]) < 1e-6 ? 'u' : 'v';
-      addDoor(D[1], { at: snap(D[1], axis, p[0], p[1]), w: D[5], to: D[2] === 'terrace' ? 'terrace' : '.' + D[2] + D[0] });
-      if (D[2] !== 'terrace') addDoor(D[2] + D[0], { at: p, w: D[5], to: '.' + D[1] });
+      const to = D[2] === 'terrace' ? 'terrace' : D[2] === 'loggia' ? '.loggia' : '.' + D[2] + D[0];
+      addDoor(D[1], { at: snap(D[1], axis, p[0], p[1]), w: D[5], to: to });
+      if (D[2] !== 'terrace') addDoor(D[2] === 'loggia' ? 'loggia' : D[2] + D[0], { at: p, w: D[5], to: '.' + D[1] });
     });
+    /* the front loggia behind the arcade screen (74t: the screen u -8.9 .. -8.3 across v -11.7 .. 11.7, its six arches open with
+       the rooms): its floor the terrace, its ceiling the gallery's floor over it (R1 - 0.3); the two middle arches its ways out to
+       the imperial stair. A room since 2026-12-08: the vestibule's front door opened into it and the as-built read it as space no
+       room claims */
+    const LOG = { u0: -8.3, u1: -4, v0: -11.7, v1: 11.7, arches: [-1.875, 1.875], aw: 2.4 };
+    LOG.arches.forEach(function (v) { addDoor('loggia', { at: PX(LOG.u0, v), w: LOG.aw, to: 'terrace' }); });
     PAV.forEach(function (P) {
       P.arch.forEach(function (A) { const a = yaw(P, A[1]); addDoor(P.id + A[0], { at: [P.c[0] + Math.sin(a) * P.ri, P.c[1] + Math.cos(a) * P.ri], w: P.ww, to: 'terrace' }); });
     });
@@ -427,9 +439,15 @@
       if (C[0] === 'hall') fx.push({ id: 'dais', kind: 'dais', x: 0, z: -13.35, w: 6, d: 1.5, ry: 0, reach: false });   /* the cabinet's door behind it */
       if (C[0] === 'pstG') fx.push({ id: 'stair', kind: 'stair', x: 6.85, z: -19.73, w: 1.3, d: 5.5, ry: 0, reach: false });
       if (C[0] === 'serv') fx.push({ id: 'stair', kind: 'stair', x: 14.73, z: -16.7, w: 5.5, d: 1.1, ry: 0, reach: false });
+      if (C[7] === 'stair' || C[7] === 'stair_landing') fx.push({ id: 'well', kind: 'stairwell', x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2, w: b[1] - b[0], d: b[3] - b[2], ry: 0, reach: false });
       rooms.push({ id: C[0], name: C[6], kind: VASSAL_KINDS[C[0]] || C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
         doors: doorsOf[C[0]] || [], fixtures: fx });
     });
+    {
+      const a = PX(LOG.u1, LOG.v1), c = PX(LOG.u0, LOG.v0), x0 = Math.min(a[0], c[0]), x1 = Math.max(a[0], c[0]), z0 = Math.min(a[1], c[1]), z1 = Math.max(a[1], c[1]);
+      rooms.push({ id: 'loggia', name: 'Front loggia', kind: 'antechamber', level: 0, y: LV[0].y, h: LV[1].y - 0.3 - LV[0].y,
+        poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], doors: doorsOf.loggia || [], fixtures: [] });
+    }
     PAV.forEach(function (P) {
       P.st.forEach(function (S, lv) {
         if (!S) return;

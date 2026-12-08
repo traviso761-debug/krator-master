@@ -9,3 +9,8 @@
   record-drawn`, be1e6c0e0 on the integration line). The record clash is open, the halls target's owner's to fix. Check every
   kit given a `--target` or `--halls` page that round (kits/xanadu `--halls`/`--temples`, kits/highlands `--halls`,
   kits/iziz-vernacular `--halls`, kits/talia `--target keepwell`): its record must survive the plain build.
+- **The governor's palace's storeys (2026-12-08, the as-built review, `palace/asbuilt/REVIEW.md`):** `maHollowTidy` (69n) no
+  longer guesses storeys for a body whose item plans them: it took the plan's levels and drew no whole-block decks (they put
+  the upper floor 1.19 m high and the ground ceilings 2.08 m low). The palace publishes `KBUILDCHECK['storey-y'].marr` (every
+  slab, pavilion disc and roof ceiling within 0.35 m of the plan): 31 checked, 0 bad. Open, for the owner: the audience hall
+  is drawn through both storeys (ceiling 10.98) over a one-storey record (top 6.45), as at Talia's.

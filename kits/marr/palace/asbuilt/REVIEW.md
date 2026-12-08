@@ -1,44 +1,38 @@
-# Marr's governor's palace (`mar_governor_palace`), as built: review (2026-12-07)
+# Marr's governor's palace (`mar_governor_palace`), as built: review (2026-12-08, after the fixes)
 
-`tools/asbuilt` (adapter `vassal-palace`) on `kits/marr/dist/marr-kit.html` (origin/main dfee8f43c): Marr's palace as the page
-plans and furnishes it (`IX.sets.instantiate`, 95i's `IX.furnishRoom`), on the shared vassal palace blueprint
-(`settlements/iziz/VASSAL-KITS.md` section 3), the same plan as Talia's (`kits/talia/palace/asbuilt/REVIEW.md`).
-`FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets. Nothing in the build was changed.
+`tools/asbuilt` (adapter `vassal-palace`, the tool as on `claude/asbuilt-checks-2`) on `kits/marr/dist/marr-kit.html`, rebuilt
+on `claude/iziz-palaces-asbuilt-83a1b1` (from origin/main 8d0f8b7eb): Marr's palace as the page plans and furnishes it, on the
+shared vassal palace blueprint (`settlements/iziz/VASSAL-KITS.md` section 3), the same plan as Talia's
+(`kits/talia/palace/asbuilt/REVIEW.md`). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
-The run: 49 rooms on two storeys (y 1.2 and 6.7); 141,810 triangles; 103 findings. The kit's door leaves are left out and the
-plan's stairs climbed (earlier runs did neither).
+The run: 51 rooms (the 49 of 2026-12-07 and the two stair wells now recorded as stair rooms); 140,346 triangles; 52 findings,
+down from 101 on the same tool before the fixes: no reach finding, no unfurnished room, no planned door uncut, and the storeys
+on the plan.
 
-## 1. The storeys are drawn off the plan: real
+## What was fixed (2026-12-08)
 
-- **The upper floor is drawn 1.19 m high**: every one of the 20 upper rooms has its drawn floor at 7.89 against the record's
-  6.7. A walker on the plan's floor is over a metre under the boards; the furniture stands on the record.
-- **The ground rooms' ceilings are drawn 2.08 m low**: 18 rooms have a timber ceiling (`vWood`) at 4.37 against the record's
-  6.45. The hall holds 1,938 m² of that timber inside its record ("shell inside").
+- **The storeys were drawn off the plan** (the upper floor 1.19 m high at 7.89, the ground ceilings 2.08 m low at 4.37). Neither
+  was Marr's design: 69n's `maHollowTidy` guessed storeys for every hollow body and laid a whole-block timber deck at each
+  (959 m² each, tops 4.55 and 7.89), over the plan's own upper floor at 6.7. For a body whose item plans its storeys the tidy
+  now takes the plan's levels and draws no deck. **The N2 hook**: the palace publishes `KBUILDCHECK['storey-y'].marr` on the
+  page's default load (every storey slab, pavilion disc and the roof's ceiling, each within 0.35 m of a planned floor or
+  storey top): 31 checked, **0 bad**. `verify.py --assert` fails it as `planned-storey-y marr`.
+- **The upper pavilions `pavCh1` and `pavCo1` were cut off, and the ground ones had a second wall behind the door**: the doors
+  stood where the block's face meets the drum's ring wall. The four pavilion doors on both storeys moved to v = ±16.6
+  (`kits/interiors/sets/marr.js`), inside the drum's disc. (Marr's own column-cut flush never had Talia's stacking fault.)
+- **The stair top's way out led into a stairwell**: the wells `pstV`, `bstV` are stair rooms (a full `stairwell` fixture), and
+  `pstTop` is a `stair_landing`, not a 1 m² antechamber left unfurnished.
 
-Between the ground ceiling at 4.37 and the upper floor at 7.89 is a 3.5 m layer that no room claims. Marr's drawing has a
-low ground storey and a timber deck where the blueprint has one tall storey; one of the two needs to move.
+## Left for the owner
 
-## 2. The upper pavilions cannot be reached: real
+- **The hall is drawn double height** (ceiling 10.98, the record's top 6.45: +4.53 m), as at Talia's: the decks hid it before.
+  The record says one storey; the builder draws the audience hall through both.
+- **Three ways out "into enclosed space"**, inside the walled grounds: the kitchen's (`kitch0 > out`, under the kitchen dome's
+  rim 4.4 m up), the service room's and the A shrine's (`serv > out#2`, `shrA > out#1`, under the balcony and the mirador,
+  1.0 to 1.2 m deep, 4 m up). Read as by design: covered doors onto the yard.
 
-As at Talia's: the upper corner pavilions on the chancellery and city sides (`pavCh1`, `pavCo1`) have one door each, from the
-reception rooms (`recP`, `envP`), and it runs into the cantera (`maCantera`) 0.2 m beyond the pavilion's wall and 0.32 m
-beyond the reception room's (R1, R2). Unlike Talia's, the other two upper pavilions are reached.
+## Smaller (unchanged)
 
-## 3. The ground pavilions: a second wall behind the door
-
-The ground doors from the chancellery and city wings into their pavilions (`chanP > pavCh0`, `cityP > pavCo0`) run into cantera
-0.32 m beyond (0.2 m from the pavilion side): the pavilion's own wall standing outside the palace's, the doorway cut in one.
-Not checked by ray in this run.
-
-## 4. Ways out onto enclosed space
-
-The kitchen's, the service room's and the A shrine's ways out (`kitch0 > out`, `serv > out#2`, `shrA > out#1`) come out
-under the dome tiles or the cantera 4 to 4.4 m up, and the stair top's (`pstTop > out#1`) under plaster 2.8 m up: enclosed
-space no room claims, where the plan expects a yard or a gallery.
-
-## 5. Smaller
-
-- **The stair top** (`pstTop`, an "antechamber" of 1.04 m²) holds no piece, as at Talia's.
-- **39 unclaimed pockets, 728 m²**: 15 on the ground storey (closets between the pavilions and the main block), 15 in the layer
-  of section 1, 9 in the roofs and the towers' tops.
-- **10 more "shell inside"** (4 to 35 m²): the pavilions' second walls and the partitions round the stair and the service room.
+- 39 unclaimed pockets: closets between the pavilions and the block, the roofs and the towers' tops.
+- "Shell inside" in the hall (the dais and the ring) and the two stair rooms (the plan's own stairs).
+- 6 sparse rooms.

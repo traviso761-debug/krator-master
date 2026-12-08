@@ -1,48 +1,43 @@
-# Talia's governor's palace (`tal_governor_palace`), as built: review (2026-12-07)
+# Talia's governor's palace (`tal_governor_palace`), as built: review (2026-12-08, after the fixes)
 
-`tools/asbuilt` (adapter `vassal-palace`) on `kits/talia/dist/talia.html` (origin/main dfee8f43c): Talia's palace as the page
-plans and furnishes it (`IX.sets.instantiate`, 95i's `IX.furnishRoom`), on the shared vassal palace blueprint
-(`settlements/iziz/VASSAL-KITS.md` section 3). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
-Nothing in the build was changed.
+`tools/asbuilt` (adapter `vassal-palace`, the tool as on `claude/asbuilt-checks-2`) on `kits/talia/dist/talia.html`, rebuilt
+on `claude/iziz-palaces-asbuilt-83a1b1` (from origin/main 8d0f8b7eb): Talia's palace as the page plans and furnishes it
+(`IX.sets.instantiate`, 95i's `IX.furnishRoom`), on the shared vassal palace blueprint (`settlements/iziz/VASSAL-KITS.md`
+section 3). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
-The run: 49 rooms on two storeys (y 1.2 and 6.7); 250,468 triangles; 65 findings. Earlier runs read the kit's door leaves
-(`vDoorLeaf.*`, unnamed instanced items) as walls (80 false "not opened") and did not climb the plan's stairs; this one leaves
-the leaves out and climbs the stairs. Marr's palace is the same blueprint and has the same pavilion faults
-(`kits/marr/palace/asbuilt/REVIEW.md`).
+The run: 52 rooms (the 49 of 2026-12-07, the loggia, and the two stair wells now recorded as stair rooms); 248,896 triangles;
+41 findings, down from 61 on the same tool before the fixes: no reach finding, no unfurnished room, no planned door uncut.
 
-## 1. The four upper pavilions cannot be reached: real
+## What was fixed (2026-12-08)
 
-Each corner pavilion's upper room has one door, and none is open:
-- **`pavCh1`** (chancellery side) and **`pavCo1`** (city side): the doors from the reception rooms (`recP`, `envP`) are not
-  cut in the plaster wall (`vPlaster`), and from the pavilion side they run into plaster 0.42 m beyond the wall line.
-- **`pavDi1`** and **`pavFa1`**: the doors from the dressing room and the spouse's apartment (`dress`, `spoA`) are not cut on
-  either side.
+- **The upper corner pavilions were shut in, and the ground ones had a second wall behind the door.** Two causes. The hollow
+  block was one two-storey body, and 69e's `vnHollowFlush` cannot cut two openings stacked on one face (the first's wall
+  over it runs to the body's top), so the upper doors over the ground ones were never cut: the block is now drawn as one
+  body per storey (`74t`, with the rooms on). And the pavilion doors stood where the block's face meets the drum's ring
+  wall, so the doorway ran into the ring's jamb 0.3 to 0.46 m beyond: the four pavilion doors on both storeys moved to
+  v = ±16.6 (`kits/interiors/sets/talia.js`), where the way through lies inside the drum's disc.
+- **The service room's and the A shrine's ways out** were not cut (the same stacking): cut now.
+- **The vestibule's third way out came out in a sealed box**: the loggia's front screen was a solid plaster block. With the
+  rooms on, the screen is six arches on piers with the wall above their springing, the arcade's leaves unlocked, and the
+  loggia is a room of the set (an antechamber, furnished), its three arches the terrace doors.
+- **The bath's and the stair top's ways out led into the stairwells** (`bstV`, `pstV`), which no room claimed: the wells are
+  now stair rooms (with a full `stairwell` fixture, so nothing is furnished in them), and the stair top `pstTop` is a
+  `stair_landing`, not a 1 m² antechamber left unfurnished.
+- With the block split, Talia's tidy (`69u`'s `tanHollowTidy`) would have closed the ground storey's body with a ceiling at
+  6.48 across the hall's well and the stairwells: a body with its storey drawn on it (`noCeil`) gets none.
 
-So four of the palace's best rooms upstairs are shut in (R1 to R4 on the y 6.7 sheet).
+## Left for the owner
 
-## 2. The ground pavilions: a second wall behind the door
+- **The hall is drawn double height** (its coffered ceiling at 10.63, the record's top 6.45: +4.18 m no room claims). The
+  builder means it (the audience hall rises through both storeys under an orange coffered ceiling over the well); the record
+  is the plan's one-storey hall. Either the record says the hall is double height, or this stays a known finding.
+- **The service room's and the A shrine's ways out** (`serv > out#2`, `shrA > out#1`) come out "in enclosed space": under the
+  roof cornice's 0.37 m lip 10.7 m up, between the pavilions' drums and the terrace walls. Read as by design (they are open
+  doors onto the grounds); the tool takes a cornice lip that high for a roof.
 
-The ground doors from the chancellery and city wings into their pavilions (`chanP > pavCh0`, `cityP > pavCo0`) are cut, then
-run into plaster 0.3 m beyond (0.46 m from the pavilion side). The pavilion appears to stand its own wall 0.3 to 0.46 m outside
-the palace's, with the doorway cut in only one of them. Not checked by ray in this run; the sheet for y 1.2 shows the two wall
-lines. The reach check still reaches the ground pavilions by their other doors.
+## Smaller (unchanged)
 
-## 3. Ways out that are not
-
-- The service room's and the A shrine's ways out (`serv > out#2`, `shrA > out#1`) are not cut in the outer wall.
-- The vestibule's third way out (`vest > out#3`) and, upstairs, the bath's and the stair top's (`bath > out#1`,
-  `pstTop > out#1`) come out under marble or plaster 2.8 m up, in enclosed space no room claims: a loggia or a gallery the
-  plan expects is not drawn open, or the room there is missing.
-
-## 4. Heights and furnishing
-
-- **The hall** is drawn double height (ceiling at 10.63) over a one-storey record (top 6.45): 4.2 m over it that no room
-  claims. If the hall is meant to rise through both storeys, its record should say so.
-- **The stair top** (`pstTop`, an "antechamber" of 1.04 m²) holds no piece: a landing given a room's kind. Marr's has the same.
-
-## 5. Smaller
-
-- **31 unclaimed pockets, 905 m²**: 13 on the ground storey (small closets of 4 to 10 m² between the pavilions and the main
-  block, under the marble), 10 upstairs, 8 in the roofs and the towers' tops.
-- **11 "shell inside"**, 4 to 30 m² each: the pavilions' second walls (section 2) and the stair's and the service room's
-  partitions inside the records.
+- 30 unclaimed pockets: closets between the pavilions and the main block, the roofs and the towers' tops.
+- "Shell inside" in the hall (the dais, 13.6 m²) and in the two stair rooms (the stairs' stringers and treads): the tool reads
+  the plan's own stairs as outer architecture.
+- 5 sparse rooms (the loggia among them: an open arcade with a few benches).

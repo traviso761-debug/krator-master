@@ -391,7 +391,7 @@ function tanHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
     L.splice(i,1);
     const strip=(a0,a1,b0,b1)=>{if(a1-a0<.01||b1-b0<.01)return;const p=loc(B.x,B.z,(a0+a1)/2,(b0+b1)/2,B.ry);vB(name,p[0],y0,p[1],a1-a0,s[1],b1-b0,B.ry,r.c);};
     strip(x0,x1,id,z1);strip(x0,x1,z0,-id);strip(x0,-iw,-id,id);strip(iw,x1,-id,id);break;}}}
- for(const B of H)vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);}
+ for(const B of H)if(!B.noCeil)vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);}   /* noCeil: a storey with its own storey on it (the palace's block, split per storey), whose wells the plan's floor leaves open */
 // every Talia def's builder runs the tidy inside 69e's wrapper (wrapped before 69e wraps it, so the hollow list is open)
 (function(){const prev=VERN.def;
  VERN.def=function(D){if(D&&typeof D.key==='string'&&D.key.indexOf('tal_')===0&&typeof D.build==='function'){const b=D.build;
