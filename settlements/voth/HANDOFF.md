@@ -697,7 +697,8 @@ are provisional). 18 types read a fallback shell (listed in the report): name ov
   embassies and Voth's own stone rails at the deck's corners (kept by the strip, rightly). A design call: smaller embassy
   plots (`TUNE.decks.embassySize`), letting them turn, or another deck.
 - The Arena interior walk ("ledge" at 28.7 m) and the Fortress walk ("blocked interior:Fortress" at -357, -776) fail as
-  they did before this session.
+  they did before this session. (Both pass since 2026-12-08: the Fortress's with the as-built fixes, the Arena's was
+  `verify.py`'s own route. `asbuilt/REVIEW.md`, "The rerun".)
 
 **Left of phase A (session 2):** interiors for the buildings that are not lots (the chinampa huts, the monastery's
 dormitories, the shrines, the lighthouse, the funerary temple, the House of Healing: they are Voth builders' prims, so

@@ -223,6 +223,13 @@ CITY_CHECK = r"""() => {
       wp.push(wld(-A, -B)); }
     wp.push([P.core.x - P.axis[0] * (TUNE.interiors.well[1] + 1.2) - P.perp[0] * TUNE.interiors.well[0] / 2, P.core.z - P.axis[1] * (TUNE.interiors.well[1] + 1.2) - P.perp[1] * TUNE.interiors.well[0] / 2]);
     P.flights.filter(f => f.kind === 'core' && !(P.storeys[f.storey] || {}).dungeon).forEach((f, i) => {   /* the core stair only: the suites' grand and inner stairs (40b) are not on the way up */ wp.push(f.a, f.b); if (i % 2 === 0) { const L = P.floors.filter(q => q.kind === 'landing' && q.storey === f.storey)[0]; if (L) wp.push([(L.x0 + L.x1) / 2, (L.z0 + L.z1) / 2]); } });
+    /* from the last flight's head to the stair house's door: round the well when the door is across it (the Arena's house
+       opens on the far side: the straight line ran back down the flight and off its landing, the "ledge" at 28.7 m) */
+    { const W2 = VC.intWell(P), wa = Math.abs(P.axis[0]) > 0.5 ? W2[0] : W2[1], wpp = Math.abs(P.axis[0]) > 0.5 ? W2[1] : W2[0], A = wa + 1.2, B = wpp + 1.2;
+      const loc = q => [(q[0] - P.core.x) * P.axis[0] + (q[1] - P.core.z) * P.axis[1], (q[0] - P.core.x) * P.perp[0] + (q[1] - P.core.z) * P.perp[1]];
+      const wld = (u, v) => [P.core.x + P.axis[0] * u + P.perp[0] * v, P.core.z + P.axis[1] * u + P.perp[1] * v];
+      const h = loc(wp[wp.length - 1]), d = loc(P.house.door);
+      if (h[0] * d[0] < 0 && Math.abs(d[0]) > wa && Math.abs(h[0]) > wa) { const s = h[1] >= 0 ? 1 : -1, e = h[0] < 0 ? -1 : 1; wp.push(wld(e * A, s * B), wld(-e * A, s * B)); } }
     wp.push(P.house.door, [P.house.door[0] + P.house.n[0] * 4, P.house.door[1] + P.house.n[1] * 4]);
     const r = walk([dock.a[0], dock.a[1], dock.y0], wp);
     out[cn] = r.ok ? 'OK, top at ' + r.end[2] + ' (deck ' + P.M.top.y.toFixed(1) + ')' : JSON.stringify(r);

@@ -433,6 +433,7 @@ VC.intTex = function (fam) {
   return (VC.INTD.tex[fam] = t ? { tex: t, scale: T.scale[0] } : null);
 };
 VC.intSetMat = function (set, o) {
+  if (VC.intDry) return VC.intDry;   /* a dry lay of the decoration (VC.intBuildCheck): no materials, no textures */
   o = o || {}; var colour = !!(o.colour || VC.INT_COLOUR[set]), key = 'set|' + set + '|' + (o.metal || 0) + '|' + (o.rough || 0.9) + '|' + (o.emissive || 0) + '|' + colour, M = VC.INTD.mats = VC.INTD.mats || {};
   if (M[key]) return M[key];
   var m = new THREE.MeshStandardMaterial({ roughness: o.rough == null ? 0.9 : o.rough, metalness: o.metal || 0, emissive: new THREE.Color(o.emissive == null ? 0x1c160e : o.emissive), emissiveIntensity: 1 }), D = VC.intTex(set);
@@ -461,6 +462,7 @@ VC.INT_COLOUR = { pal_stucco: 1, pal_tile: 1, pal_inlay: 1, column_inlaid: 1, fi
 /* how much of the sky's light (the hemisphere's) reaches a room: the rest is the lamps' (VC.intLightPool) */
 VC.INT_INDOOR = 0.42;
 VC.intSheetMat = function (set, o) {
+  if (VC.intDry) return VC.intDry;
   o = o || {}; var key = 'sheet|' + set + '|' + (o.tile || 0) + '|' + (o.emissive || 0) + '|' + (o.rough || 0.85), M = VC.INTD.mats = VC.INTD.mats || {};
   if (M[key]) return M[key];
   var D = VC.intTex(set), m = new THREE.MeshStandardMaterial({ roughness: o.rough == null ? 0.85 : o.rough, metalness: 0, map: D ? D.tex : null, emissive: new THREE.Color(o.emissive || 0x120d08), emissiveIntensity: 1 });
@@ -476,7 +478,7 @@ VC.intSheetMat = function (set, o) {
   return (M[key] = m);
 };
 /* the plain, unlit material of a flame or a lit candle, by colour */
-VC.intGlowMat = function (col) { var M = VC.INTD.mats = VC.INTD.mats || {}, k = 'glow|' + col; return M[k] || (M[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(col) })); };
+VC.intGlowMat = function (col) { if (VC.intDry) return VC.intDry; var M = VC.INTD.mats = VC.INTD.mats || {}, k = 'glow|' + col; return M[k] || (M[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(col) })); };
 VC.intLook = function (cn) { var L = TUNE.interiors.look; return Object.assign({}, L.default, L[cn] || {}); };
 /* the geometries: a unit box with its corner at the origin (axis-aligned shells), a unit box about its centre (turned
    panels), an eight-sided drum, a cone, a ring (a chandelier's hoop) */
@@ -548,9 +550,45 @@ VC.intMergeGeo = function (geos) {
    - the fittings (owner, 2026-10-15: "sufficient interior light sources, be they candles, lanterns, chandeliers"): a
      paper lantern under every room's ceiling (a candle sconce in a cell, a store, a dormitory), lanterns every
      TUNE.interiors.lamps.hallEvery m down the halls and tunnels, torch brackets between them, a chandelier in a great
-     hall and over an atrium; every fitting is drawn lit and listed for the light pool (VC.intLightPool). */
-VC.intDecor = function (P, look, add, lamps) {
+     hall and over an atrium; every fitting is drawn lit and listed for the light pool (VC.intLightPool).
+   Whatever is fixed to a wall (a dado band, a tapestry, a banner, a nook, a bracket) is laid on the wall's face, and only
+   where a wall stands (VC.intWallCover): the as-built review of 2026-12-07 found the Palace's and the Temple's dado band
+   drawn along all four sides of every room and hall, straight across 5,083 doorways, and every hanging set inside the
+   wall's body (a wall is TUNE.interiors.wallT thick about its line; the hangings stood 0.08 to 0.14 m from the line),
+   so it showed only in the door gaps. `runs`, when given, takes each wall-fixed piece as { s: storey, x: along x,
+   L: the wall's line, a0, a1, y0, y1, k: kind } (VC.intBuildCheck reads them against the doors). */
+VC.intWallCover = function (P) {
+  var C = VC.INTD.cover = VC.INTD.cover || {}; if (C[P.n]) return C[P.n];
+  var t = TUNE.interiors.wallT, idx = {};
+  var put = function (si, ax, L, a0, a1, y0, y1) { var k = si + ax + Math.round(L * 2); (idx[k] = idx[k] || []).push([L, a0, a1, y0, y1]); };
+  P.boxes.forEach(function (b) {
+    if (b.kind !== 'wall') return;
+    /* a wall along x stands on the line z = its middle, one along z on x = its middle (a square stub counts for both) */
+    if (b.z1 - b.z0 <= t + 0.01) put(b.storey, 'x', (b.z0 + b.z1) / 2, b.x0, b.x1, b.y0, b.y1);
+    if (b.x1 - b.x0 <= t + 0.01) put(b.storey, 'z', (b.x0 + b.x1) / 2, b.z0, b.z1, b.y0, b.y1);
+  });
+  /* the stretches of [a0, a1] along the line L (z = L when alongX, else x = L) on storey si where a wall stands from y0 to y1 */
+  return (C[P.n] = function (si, alongX, L, a0, a1, y0, y1) {
+    var iv = [], k0 = Math.round(L * 2), ax = alongX ? 'x' : 'z';
+    for (var k = k0 - 1; k <= k0 + 1; k++) (idx[si + ax + k] || []).forEach(function (w) {
+      if (Math.abs(w[0] - L) > 0.06 || w[3] > y0 + 0.02 || w[4] < y1 - 0.02) return;
+      var lo = Math.max(a0, w[1]), hi = Math.min(a1, w[2]); if (hi - lo > 0.01) iv.push([lo, hi]);
+    });
+    iv.sort(function (p, q) { return p[0] - q[0]; });
+    var out = []; iv.forEach(function (s) { var p = out[out.length - 1]; if (p && s[0] <= p[1] + 0.06) p[1] = Math.max(p[1], s[1]); else out.push(s.slice()); });
+    return out;
+  });
+};
+VC.intDecor = function (P, look, add0, lamps, runs) {
   var T = TUNE.interiors, DC = T.decor, LT = T.lamps, cn = P.n, G = VC.intGeo(), col = function (h) { return new THREE.Color(h); };
+  /* decoration is marked as such on its batches (userData.decor: the as-built probe reads a ray it stops as "barred by
+     decoration", not as a wall); DEC is off round what stands as structure (the suites' pillars, daises, diagonal walls) */
+  var DEC = true, add = function (si, geo, mat, m, c) { add0(si, geo, mat, m, c, DEC); };
+  /* the wall's face stands FACE in from its line; a piece on the wall at `a` along the line L of storey si needs wall
+     behind it from a - hw to a + hw, from y0 to y1 */
+  var FACE = T.wallT / 2, cover = VC.intWallCover(P);
+  var onWall = function (si, alongX, L, a, hw, y0, y1) { var c = cover(si, alongX, L, a - hw, a + hw, y0, y1); return c.length === 1 && c[0][0] <= a - hw + 0.02 && c[0][1] >= a + hw - 0.02; };
+  var run = function (si, alongX, L, a0, a1, y0, y1, k) { if (runs) runs.push({ s: si, x: alongX, L: L, a0: a0, a1: a1, y0: y0, y1: y1, k: k }); };
   var taps = [].concat(look.tapestry).map(function (s) { return VC.intSheetMat(s); }), tap = taps[0], tapAt = function (x, z) { return taps[Math.floor(VC.intU(cn, Math.round(x), Math.round(z), 9) * taps.length) % taps.length]; }, paper = VC.intSheetMat('lantern_paper', { emissive: 0xffb060 }), trim = VC.intSetMat(look.trimSet, look.trimSet === 'int_gilt' ? { metal: 0.85, rough: 0.32 } : {}), iron = VC.intSetMat('int_wall', { rough: 0.6, metal: 0.4 });
   var flame = VC.intGlowMat(0xffc46a), ember = VC.intGlowMat(0xff8a2c), wax = VC.intSetMat('int_wall', { emissive: 0x6a5030 });
   var cIron = col(0x2a2622), cTrim = col(look.trim), cTimber = col(look.timber), cWhite = col(0xffffff), cWax = col(0xe8dcc0), cDark = col(0x1c1814);
@@ -606,10 +644,14 @@ VC.intDecor = function (P, look, add, lamps) {
         for (var i = 0; i < k; i++) {
           var t = (i + 0.5) / k, bx = wx ? w[0] + len * t : w[0], bz = wx ? w[1] : w[1] + len * t, m = P.great && P.great.door, nearDoor = m && Math.hypot(m.x - bx, m.z - bz) < 4;
           if (nearDoor) continue;
-          var by = o.tall ? o.y + o.h * 0.62 : top - DC.tapDrop - DC.banner[1] / 2;
-          panel(G.panel, tapAt(bx, bz), si, bx + n[0] * 0.08, by, bz + n[1] * 0.08, dd, DC.banner[0], DC.banner[1], 0.05, cWhite);
-          aabb(iron, si, [bx + n[0] * 0.08 - (wx ? DC.banner[0] / 2 + 0.1 : 0.04), bx + n[0] * 0.08 + (wx ? DC.banner[0] / 2 + 0.1 : 0.04), bz + n[1] * 0.08 - (wx ? 0.04 : DC.banner[0] / 2 + 0.1), bz + n[1] * 0.08 + (wx ? 0.04 : DC.banner[0] / 2 + 0.1), by + DC.banner[1] / 2, by + DC.banner[1] / 2 + 0.06], cIron);
-          if (i % 2 === 0) torch(si, bx + (wx ? DC.bannerEvery * 0.5 : 0), o.y + 2.4, bz + (wx ? 0 : DC.bannerEvery * 0.5), n);
+          var by = o.tall ? o.y + o.h * 0.62 : top - DC.tapDrop - DC.banner[1] / 2, wl = wx ? w[1] : w[0], ba = wx ? bx : bz, px = bx + n[0] * (FACE + 0.03), pz = bz + n[1] * (FACE + 0.03);
+          if (onWall(si, wx, wl, ba, DC.banner[0] / 2 + 0.3, by - DC.banner[1] / 2, by + DC.banner[1] / 2 + 0.06)) {
+            panel(G.panel, tapAt(bx, bz), si, px, by, pz, dd, DC.banner[0], DC.banner[1], 0.05, cWhite);
+            aabb(iron, si, [px - (wx ? DC.banner[0] / 2 + 0.1 : 0.04), px + (wx ? DC.banner[0] / 2 + 0.1 : 0.04), pz - (wx ? 0.04 : DC.banner[0] / 2 + 0.1), pz + (wx ? 0.04 : DC.banner[0] / 2 + 0.1), by + DC.banner[1] / 2, by + DC.banner[1] / 2 + 0.06], cIron);
+            run(si, wx, wl, ba - DC.banner[0] / 2 - 0.1, ba + DC.banner[0] / 2 + 0.1, by - DC.banner[1] / 2, by + DC.banner[1] / 2 + 0.06, 'banner');
+          }
+          var ta0 = ba + DC.bannerEvery * 0.5;
+          if (i % 2 === 0 && onWall(si, wx, wl, ta0, 0.3, o.y + 2.2, o.y + 3.0)) { torch(si, bx + (wx ? DC.bannerEvery * 0.5 : 0) + n[0] * FACE, o.y + 2.4, bz + (wx ? 0 : DC.bannerEvery * 0.5) + n[1] * FACE, n); run(si, wx, wl, ta0 - 0.15, ta0 + 0.15, o.y + 2.2, o.y + 3.0, 'torch'); }
         }
       });
       chandelier(si, cx, top - 0.2, cz, Math.min(2.4, W * 0.12));
@@ -618,6 +660,7 @@ VC.intDecor = function (P, look, add, lamps) {
       if (GH && GH.posts && P.great && P.great.kind === 'traininghall') {
         /* training posts: a stout post with a crossbar, a rope between neighbours; a sand square under them */
         var n = GH.posts, pts = [];
+        DEC = false;
         for (var i = 0; i < n; i++) { var u = VC.intU(cn, 77, i, 1), v = VC.intU(cn, 77, i, 2); pts.push([o.x0 + W * (0.25 + 0.5 * u), o.z0 + L * (0.25 + 0.5 * v)]); }
         aabb(VC.intSetMat('int_stone'), si, [cx - W * 0.34, cx + W * 0.34, cz - L * 0.34, cz + L * 0.34, o.y + 0.02, o.y + 0.06], col(0xa89470));
         pts.forEach(function (p, i) {
@@ -626,6 +669,7 @@ VC.intDecor = function (P, look, add, lamps) {
           aabb(iron, si, [p[0] - 0.2, p[0] + 0.2, p[1] - 0.2, p[1] + 0.2, o.y + 3.2, o.y + 3.3], cIron);
           if (i) { var r = pts[i - 1]; aabb(iron, si, [Math.min(p[0], r[0]), Math.max(p[0], r[0]) + 0.03, Math.min(p[1], r[1]), Math.max(p[1], r[1]) + 0.03, o.y + 3.0, o.y + 3.04], col(0x8a7a5a)); }
         });
+        DEC = true;
       }
       return;
     }
@@ -638,25 +682,40 @@ VC.intDecor = function (P, look, add, lamps) {
     }
     if (o.kind === 'hall' || o.kind === 'tunnel' || o.kind === 'passage') {
       var kt = Math.max(1, Math.round(L / LT.torchEvery));
-      for (var j = 0; j < kt; j++) { var tt = (j + 0.25) / kt, ax = alongX ? o.x0 + L * tt : o.x0 + (j % 2 ? W : 0), az = alongX ? o.z0 + (j % 2 ? W : 0) : o.z0 + L * tt, nn = alongX ? [0, j % 2 ? -1 : 1] : [j % 2 ? -1 : 1, 0]; torch(si, ax, o.y + 2.3, az, nn); }
+      for (var j = 0; j < kt; j++) { var tt = (j + 0.25) / kt, ax = alongX ? o.x0 + L * tt : o.x0 + (j % 2 ? W : 0), az = alongX ? o.z0 + (j % 2 ? W : 0) : o.z0 + L * tt, nn = alongX ? [0, j % 2 ? -1 : 1] : [j % 2 ? -1 : 1, 0];
+        var tl = alongX ? az : ax, tq = alongX ? ax : az;   /* the wall's line, and where along it */
+        if (!onWall(si, alongX, tl, tq, 0.3, o.y + 2.1, o.y + 2.9)) continue;
+        torch(si, ax + nn[0] * FACE, o.y + 2.3, az + nn[1] * FACE, nn); run(si, alongX, tl, tq - 0.15, tq + 0.15, o.y + 2.1, o.y + 2.9, 'torch'); }
     }
     if (o.kind !== 'hall' || L < DC.tapEvery) return;
     var nt = Math.max(1, Math.floor((L - 4) / DC.tapEvery)), ty = top - DC.tapDrop - DC.tap[1] / 2;
     if (atrium) ty = o.y + Math.min(o.h, storeyH(si)) - DC.tapDrop - DC.tap[1] / 2;
     for (var s = -1; s <= 1; s += 2) for (var i2 = 0; i2 < nt; i2++) {
-      var ta = a0 + 2 + (i2 + 0.5) * (L - 4) / nt; if (!clear(ta)) continue;
-      var tx = alongX ? ta : (s < 0 ? o.x0 : o.x1) - s * 0.08, tz = alongX ? (s < 0 ? o.z0 : o.z1) - s * 0.08 : ta, nk = alongX ? [0, -s] : [-s, 0];
-      panel(G.panel, tapAt(tx, tz), si, tx, ty, tz, d, DC.tap[0], DC.tap[1], 0.05, cWhite);
-      aabb(trim, si, [tx - (alongX ? DC.tap[0] / 2 + 0.12 : 0.05), tx + (alongX ? DC.tap[0] / 2 + 0.12 : 0.05), tz - (alongX ? 0.05 : DC.tap[0] / 2 + 0.12), tz + (alongX ? 0.05 : DC.tap[0] / 2 + 0.12), ty + DC.tap[1] / 2, ty + DC.tap[1] / 2 + 0.07], cTrim);
+      var ta = a0 + 2 + (i2 + 0.5) * (L - 4) / nt;
+      /* the side's wall line, the hanging 3 cm proud of the wall's face (a nook's dark back let into it) */
+      var wl = alongX ? (s < 0 ? o.z0 : o.z1) : (s < 0 ? o.x0 : o.x1), off = wl - s * (FACE + 0.03), tx = alongX ? ta : off, tz = alongX ? off : ta, nk = alongX ? [0, -s] : [-s, 0];
+      if (clear(ta) && onWall(si, alongX, wl, ta, DC.tap[0] / 2 + 0.3, ty - DC.tap[1] / 2, ty + DC.tap[1] / 2 + 0.07)) {
+        panel(G.panel, tapAt(tx, tz), si, tx, ty, tz, d, DC.tap[0], DC.tap[1], 0.05, cWhite);
+        aabb(trim, si, [tx - (alongX ? DC.tap[0] / 2 + 0.12 : 0.05), tx + (alongX ? DC.tap[0] / 2 + 0.12 : 0.05), tz - (alongX ? 0.05 : DC.tap[0] / 2 + 0.12), tz + (alongX ? 0.05 : DC.tap[0] / 2 + 0.12), ty + DC.tap[1] / 2, ty + DC.tap[1] / 2 + 0.07], cTrim);
+        run(si, alongX, wl, ta - DC.tap[0] / 2 - 0.12, ta + DC.tap[0] / 2 + 0.12, ty - DC.tap[1] / 2, ty + DC.tap[1] / 2 + 0.07, 'tapestry');
+      }
       /* a candle nook between the tapestries where the look has them */
-      if (look.nooks && i2 < nt - 1) { var na = ta + (L - 4) / nt / 2, nx = alongX ? na : tx, nz = alongX ? tz : na; if (clear(na)) { aabb(VC.intSetMat('int_wall'), si, [nx - (alongX ? DC.nook[0] / 2 : 0.1), nx + (alongX ? DC.nook[0] / 2 : 0.1), nz - (alongX ? 0.1 : DC.nook[0] / 2), nz + (alongX ? 0.1 : DC.nook[0] / 2), o.y + 1.1, o.y + 1.1 + DC.nook[1]], col(0x2a2420)); sconce(si, nx + nk[0] * 0.1, o.y + 1.3, nz + nk[1] * 0.1, nk); } }
+      if (look.nooks && i2 < nt - 1) { var na = ta + (L - 4) / nt / 2, nf = wl - s * (FACE - 0.015), nx = alongX ? na : nf, nz = alongX ? nf : na;
+        if (clear(na) && onWall(si, alongX, wl, na, DC.nook[0] / 2 + 0.2, o.y + 1.1, o.y + 1.1 + DC.nook[1])) {
+          aabb(VC.intSetMat('int_wall'), si, [nx - (alongX ? DC.nook[0] / 2 : 0.035), nx + (alongX ? DC.nook[0] / 2 : 0.035), nz - (alongX ? 0.035 : DC.nook[0] / 2), nz + (alongX ? 0.035 : DC.nook[0] / 2), o.y + 1.1, o.y + 1.1 + DC.nook[1]], col(0x2a2420));
+          sconce(si, (alongX ? na : wl) + nk[0] * FACE, o.y + 1.3, (alongX ? wl : na) + nk[1] * FACE, nk);
+          run(si, alongX, wl, na - DC.nook[0] / 2, na + DC.nook[0] / 2, o.y + 1.1, o.y + 1.1 + DC.nook[1], 'nook'); } }
     }
   });
   /* the rooms: a lantern under the ceiling, or a candle sconce beside the door in a cell, a store, a dormitory */
   P.rooms.forEach(function (r) {
     if (r.open) return;
     var cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, top = r.y + (r.h || 4);
-    if (LT.candleKinds.indexOf(r.kind) >= 0 && r.door) { var n = r.door.n; sconce(r.storey, r.door.x - n[0] * 0.3 + n[1] * 1.3, r.y + 1.7, r.door.z - n[1] * 0.3 - n[0] * 1.3, [-n[0], -n[1]]); return; }
+    if (LT.candleKinds.indexOf(r.kind) >= 0 && r.door && r.door.n) {
+      /* beside the door, on the door wall's face inside the room, where that wall stands (else a lantern, below) */
+      var n = r.door.n, dx = Math.abs(n[1]) > 0.5, dl = dx ? r.door.z : r.door.x, sx = r.door.x + n[1] * 1.3, sz = r.door.z - n[0] * 1.3, sa = dx ? sx : sz;
+      if (onWall(r.storey, dx, dl, sa, 0.2, r.y + 1.6, r.y + 2.1)) { sconce(r.storey, sx - n[0] * FACE, r.y + 1.7, sz - n[1] * FACE, [-n[0], -n[1]]); run(r.storey, dx, dl, sa - 0.12, sa + 0.12, r.y + 1.6, r.y + 2.1, 'sconce'); return; }
+    }
     hang(r.storey, cx, top - 0.05, cz);
     if ((r.x1 - r.x0) * (r.z1 - r.z0) > 150) hang(r.storey, cx + (r.x1 - r.x0) * 0.3, top - 0.05, cz);
   });
@@ -665,12 +724,21 @@ VC.intDecor = function (P, look, add, lamps) {
     /* the Voth inlay has a second take (patterns/voth/inlay-b): a room takes one or the other by a parity of where it stands */
     var dados = (look.dado === 'inlay_voth' ? [look.dado, 'inlay_voth_b'] : [look.dado]).map(function (s) { return VC.intSheetMat(s, { tile: 2 }); });
     P.rooms.concat(P.halls).forEach(function (r) {
-      if (r.nowalls || r.nofloor) return;
+      if (r.nowalls || r.nofloor || r.open) return;   /* (an open room's walls are its hall record's) */
       var dado = dados[(Math.abs(Math.round(r.x0 * 3 + r.z0 * 5))) % dados.length];
       var si = r.storey == null ? 0 : r.storey, y = r.y + DC.dado;
-      [[r.x0 + 0.1, r.z0 + 0.1, r.x1 - 0.1, r.z0 + 0.1, [1, 0]], [r.x0 + 0.1, r.z1 - 0.1, r.x1 - 0.1, r.z1 - 0.1, [1, 0]], [r.x0 + 0.1, r.z0 + 0.1, r.x0 + 0.1, r.z1 - 0.1, [0, 1]], [r.x1 - 0.1, r.z0 + 0.1, r.x1 - 0.1, r.z1 - 0.1, [0, 1]]].forEach(function (w) {
-        var len = Math.hypot(w[2] - w[0], w[3] - w[1]); if (len < 1) return;
-        panel(G.panel, dado, si, (w[0] + w[2]) / 2, look.dadoH ? r.y + 0.25 + look.dadoH / 2 : y - 0.22, (w[1] + w[3]) / 2, w[4], len, look.dadoH || 0.44, 0.04, cWhite);
+      var dh = look.dadoH || 0.44, dy = look.dadoH ? r.y + 0.25 + look.dadoH / 2 : y - 0.22;
+      /* each side: [along x, the wall's line, from, to (between the side walls' faces), the inward normal]. The band lies
+         on the wall's face, over each stretch where the wall stands behind it; an end at a doorway or at an opening onto
+         another space stops 0.1 m short of the jamb, an end in a corner runs into it */
+      [[true, r.z0, r.x0 + FACE, r.x1 - FACE, 1], [true, r.z1, r.x0 + FACE, r.x1 - FACE, -1], [false, r.x0, r.z0 + FACE, r.z1 - FACE, 1], [false, r.x1, r.z0 + FACE, r.z1 - FACE, -1]].forEach(function (w) {
+        if (w[3] - w[2] < 1) return;
+        cover(si, w[0], w[1], w[2], w[3], dy - dh / 2, dy + dh / 2).forEach(function (s) {
+          var a = s[0] > w[2] + 0.02 ? s[0] + 0.1 : s[0], b = s[1] < w[3] - 0.02 ? s[1] - 0.1 : s[1]; if (b - a < 0.3) return;
+          var f = w[1] + w[4] * (FACE + 0.009), m = (a + b) / 2;
+          panel(G.panel, dado, si, w[0] ? m : f, dy, w[0] ? f : m, w[0] ? [1, 0] : [0, 1], b - a, dh, 0.016, cWhite);
+          run(si, w[0], w[1], a, b, dy - dh / 2, dy + dh / 2, 'dado');
+        });
       });
     });
   }
@@ -684,7 +752,7 @@ VC.intDecor = function (P, look, add, lamps) {
     for (var i = 0; i < n; i++) { var t = n > 1 ? i / (n - 1) : 0.5, px = alongX ? b.x0 + len * t : (b.x0 + b.x1) / 2, pz = alongX ? (b.z0 + b.z1) / 2 : b.z0 + len * t; aabb(trim, b.storey, [px - 0.07, px + 0.07, pz - 0.07, pz + 0.07, b.y0, b.y1], cTimber); }
   });
   /* a light well's mouth on the deck: the dark slot */
-  (P.wells || []).forEach(function (w) { aabb(VC.intSetMat('int_wall'), w.storey, [w.x0, w.x1, w.z0, w.z1, w.y1 - 0.08, w.y1], cDark); });
+  DEC = false; (P.wells || []).forEach(function (w) { aabb(VC.intSetMat('int_wall'), w.storey, [w.x0, w.x1, w.z0, w.z1, w.y1 - 0.08, w.y1], cDark); }); DEC = true;
   /* the suites' decor (40b-vc-suites.js VC.suiteFinish): the pillars' bases and capitals, the ancestors' statues, the
      octagon's diagonal walls and its corbelled dome, the sun chandelier (the sun, the giant and Krator on a jewelled
      hoop), daises with the throne or the altar, the atrium's basin, braziers, tapestries hung flat or at 45 degrees
@@ -703,8 +771,10 @@ VC.intDecor = function (P, look, add, lamps) {
     var ball = function (si, mat, x, y, z, r, c) { var m = new THREE.Matrix4(); m.makeScale(r * 2, r * 2, r * 2); m.setPosition(x, y, z); add(si, G.ball, mat, m, c); };
     var chain = function (si, x0, y0, z0, x1, y1, z1) { var dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 0.01, m = new THREE.Matrix4(); qy.setFromAxisAngle(Y, Math.atan2(-dz, dx)); qx.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(y1 - y0, L)); q.copy(qy).multiply(qx); pos.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); sc.set(Math.hypot(L, y1 - y0), 0.04, 0.04); m.compose(pos, q, sc); add(si, G.panel, iron, m, cIron); };
     var candle = function (si, x, y, z, s) { s = s || 1; aabb(wax, si, [x - 0.05 * s, x + 0.05 * s, z - 0.05 * s, z + 0.05 * s, y, y + 0.32 * s], cWax); aabb(flame, si, [x - 0.035 * s, x + 0.035 * s, z - 0.035 * s, z + 0.035 * s, y + 0.32 * s, y + 0.44 * s], cWhite); };
+    var SOLID = { pillar: 1, statue: 1, diag: 1, dome: 1, dais: 1, basin: 1, brazier: 1, screens: 1 };   /* what stands as structure or furniture, not as decoration */
     SU.decor.forEach(function (it) {
       var si = it.storey, y = it.y;
+      DEC = !SOLID[it.kind];
       switch (it.kind) {
         case 'pillar':
           aabb(look.column ? VC.intSetMat(look.column) : wallM2, si, [it.x - it.w / 2, it.x + it.w / 2, it.z - it.w / 2, it.z + it.w / 2, y + 0.7, y + it.h - 1.1], look.column ? cWhite : cWall);
@@ -780,10 +850,12 @@ VC.intDecor = function (P, look, add, lamps) {
         case 'carpet': if (look.carpet) panel(G.panel, VC.intSheetMat(look.carpet), si, it.x, y + 0.012, it.z, it.d, it.len, 0.02, it.w, cWhite); break;
         case 'fresco': {
           /* a fresco over a door on an end wall, framed: the three brothers (the Chichani, the Zeijani and the Andaru) */
-          panel(G.panel, VC.intSheetMat(it.sheet), si, it.x, it.y, it.z, it.d, it.s, it.s, 0.08, cWhite);
-          panel(G.panel, trim, si, it.x + it.n[0] * 0.02, it.y + it.s / 2 + 0.15, it.z + it.n[1] * 0.02, it.d, it.s + 0.6, 0.3, 0.16, cTrim);
-          panel(G.panel, trim, si, it.x + it.n[0] * 0.02, it.y - it.s / 2 - 0.15, it.z + it.n[1] * 0.02, it.d, it.s + 0.6, 0.3, 0.16, cTrim);
-          [-1, 1].forEach(function (sd) { panel(G.panel, trim, si, it.x + it.d[0] * sd * (it.s / 2 + 0.15) + it.n[0] * 0.02, it.y, it.z + it.d[1] * sd * (it.s / 2 + 0.15) + it.n[1] * 0.02, it.d, 0.3, it.s, 0.16, cTrim); });
+          /* (the suite sets it 0.12 m inside the room's line: brought out onto the wall's face) */
+          var fx = it.x + it.n[0] * (FACE - 0.07), fz = it.z + it.n[1] * (FACE - 0.07);
+          panel(G.panel, VC.intSheetMat(it.sheet), si, fx, it.y, fz, it.d, it.s, it.s, 0.08, cWhite);
+          panel(G.panel, trim, si, fx + it.n[0] * 0.02, it.y + it.s / 2 + 0.15, fz + it.n[1] * 0.02, it.d, it.s + 0.6, 0.3, 0.16, cTrim);
+          panel(G.panel, trim, si, fx + it.n[0] * 0.02, it.y - it.s / 2 - 0.15, fz + it.n[1] * 0.02, it.d, it.s + 0.6, 0.3, 0.16, cTrim);
+          [-1, 1].forEach(function (sd) { panel(G.panel, trim, si, fx + it.d[0] * sd * (it.s / 2 + 0.15) + it.n[0] * 0.02, it.y, fz + it.d[1] * sd * (it.s / 2 + 0.15) + it.n[1] * 0.02, it.d, 0.3, it.s, 0.16, cTrim); });
           lamps.push({ x: it.x + it.n[0] * 2, z: it.z + it.n[1] * 2, y: it.y - it.s / 2, s: si, kind: 'candle' });
           break; }
         case 'tilted': {
@@ -792,7 +864,7 @@ VC.intDecor = function (P, look, add, lamps) {
           ws.slice(0, 2).forEach(function (w) {
             var n = w[4], dir = w[5], ry = Math.atan2(-dir[1], dir[0]), sgn = (-dir[1] * n[0] + dir[0] * n[1]) > 0 ? 1 : -1, tilt = sgn * Math.PI / 4, inset = h6 * Math.SQRT1_2 / 2;
             for (var i6 = 0; i6 < n6; i6++) {
-              var t6 = (i6 + 0.5) / n6, bx6 = w[0] + (w[2] - w[0]) * t6, bz6 = w[1] + (w[3] - w[1]) * t6;
+              var t6 = (i6 + 0.5) / n6, bx6 = w[0] + (w[2] - w[0]) * t6 + n[0] * FACE, bz6 = w[1] + (w[3] - w[1]) * t6 + n[1] * FACE;   /* (from the wall's face) */
               var mq = new THREE.Matrix4(); qy.setFromAxisAngle(Y, ry); qx.setFromAxisAngle(X, tilt); q.copy(qy).multiply(qx); pos.set(bx6 + n[0] * inset, it.y + it.h - 0.3 - inset, bz6 + n[1] * inset); sc.set(w6, h6, 0.06); mq.compose(pos, q, sc); add(si, G.panel, tapAt(bx6, bz6), mq, cWhite);
               aabb(trim, si, [bx6 + n[0] * inset * 2 - (dir[0] ? w6 / 2 + 0.1 : 0.06), bx6 + n[0] * inset * 2 + (dir[0] ? w6 / 2 + 0.1 : 0.06), bz6 + n[1] * inset * 2 - (dir[0] ? 0.06 : w6 / 2 + 0.1), bz6 + n[1] * inset * 2 + (dir[0] ? 0.06 : w6 / 2 + 0.1), it.y + it.h - 0.42, it.y + it.h - 0.3], cTrim);   /* the rod at the top */
             }
@@ -803,8 +875,11 @@ VC.intDecor = function (P, look, add, lamps) {
           ws2.forEach(function (w) {
             var n = w[4], dir = w[5], len = Math.hypot(w[2] - w[0], w[3] - w[1]), k7 = Math.max(1, Math.floor(len / it.every));
             for (var i7 = 0; i7 < k7; i7++) { var t7 = (i7 + 0.5) / k7, bx7 = w[0] + (w[2] - w[0]) * t7, bz7 = w[1] + (w[3] - w[1]) * t7; if (doorsNear(bx7, bz7, DC.tap[0] / 2 + 1.5)) continue;
-              panel(G.panel, tapAt(bx7, bz7), si, bx7 + n[0] * 0.08, ty2, bz7 + n[1] * 0.08, dir, DC.tap[0], DC.tap[1], 0.05, cWhite);
-              panel(G.panel, trim, si, bx7 + n[0] * 0.1, ty2 + DC.tap[1] / 2 + 0.04, bz7 + n[1] * 0.1, dir, DC.tap[0] + 0.24, 0.07, 0.1, cTrim); }
+              var wx7 = !!dir[0], wl7 = wx7 ? w[1] : w[0], a7 = wx7 ? bx7 : bz7;
+              if (!onWall(si, wx7, wl7, a7, DC.tap[0] / 2 + 0.3, ty2 - DC.tap[1] / 2, ty2 + DC.tap[1] / 2 + 0.07)) continue;
+              panel(G.panel, tapAt(bx7, bz7), si, bx7 + n[0] * (FACE + 0.03), ty2, bz7 + n[1] * (FACE + 0.03), dir, DC.tap[0], DC.tap[1], 0.05, cWhite);
+              panel(G.panel, trim, si, bx7 + n[0] * (FACE + 0.05), ty2 + DC.tap[1] / 2 + 0.04, bz7 + n[1] * (FACE + 0.05), dir, DC.tap[0] + 0.24, 0.07, 0.1, cTrim);
+              run(si, wx7, wl7, a7 - DC.tap[0] / 2 - 0.12, a7 + DC.tap[0] / 2 + 0.12, ty2 - DC.tap[1] / 2, ty2 + DC.tap[1] / 2 + 0.07, 'tapestry'); }
           });
           break; }
         case 'screens': {
@@ -816,10 +891,14 @@ VC.intDecor = function (P, look, add, lamps) {
         case 'nooks': {
           wallsOfUV(it.u, it.v).forEach(function (w) { var n = w[4], dir = w[5], len = Math.hypot(w[2] - w[0], w[3] - w[1]), k9 = Math.max(1, Math.floor(len / it.every));
             for (var i9 = 0; i9 < k9; i9++) { var t9 = (i9 + 0.5) / k9, bx9 = w[0] + (w[2] - w[0]) * t9, bz9 = w[1] + (w[3] - w[1]) * t9; if (doorsNear(bx9, bz9, 2.2)) continue;
-              panel(G.panel, wallM2, si, bx9 + n[0] * 0.12, it.y + 1.1 + DC.nook[1] / 2, bz9 + n[1] * 0.12, dir, DC.nook[0], DC.nook[1], 0.2, col(0x2a2420)); sconce(si, bx9 + n[0] * 0.2, it.y + 1.3, bz9 + n[1] * 0.2, n); } });
+              var wx9 = !!dir[0], wl9 = wx9 ? w[1] : w[0], a9 = wx9 ? bx9 : bz9;
+              if (!onWall(si, wx9, wl9, a9, DC.nook[0] / 2 + 0.2, it.y + 1.1, it.y + 1.1 + DC.nook[1])) continue;
+              panel(G.panel, wallM2, si, bx9 + n[0] * (FACE - 0.015), it.y + 1.1 + DC.nook[1] / 2, bz9 + n[1] * (FACE - 0.015), dir, DC.nook[0], DC.nook[1], 0.07, col(0x2a2420)); sconce(si, bx9 + n[0] * FACE, it.y + 1.3, bz9 + n[1] * FACE, n);
+              run(si, wx9, wl9, a9 - DC.nook[0] / 2, a9 + DC.nook[0] / 2, it.y + 1.1, it.y + 1.1 + DC.nook[1], 'nook'); } });
           break; }
       }
     });
+    DEC = true;
     /* torches round every state room's walls; lanterns in the two-floor rooms' upper floors */
     P.halls.forEach(function (o) {
       if (!o.suite || !o.great || o.nowalls) return;
@@ -827,10 +906,13 @@ VC.intDecor = function (P, look, add, lamps) {
       if (o.upper) { hang(si2, cx, o.y + o.h - 0.05, cz); hang(si2, cx + (o.x1 - o.x0) * 0.3, o.y + o.h - 0.05, cz); hang(si2, cx - (o.x1 - o.x0) * 0.3, o.y + o.h - 0.05, cz); }
       [[o.x0, o.z0, o.x1, o.z0, [0, 1]], [o.x0, o.z1, o.x1, o.z1, [0, -1]], [o.x0, o.z0, o.x0, o.z1, [1, 0]], [o.x1, o.z0, o.x1, o.z1, [-1, 0]]].forEach(function (w) {
         var len = Math.hypot(w[2] - w[0], w[3] - w[1]), k = Math.max(1, Math.round(len / 14));
-        for (var i = 0; i < k; i++) { var t = (i + 0.5) / k, bx = w[0] + (w[2] - w[0]) * t, bz = w[1] + (w[3] - w[1]) * t; if (doorsNear(bx, bz, 2.5)) continue; torch(si2, bx, o.y + 2.6, bz, w[4]); }
+        var wxs = Math.abs(w[1] - w[3]) < 1e-6, wls = wxs ? w[1] : w[0];
+        for (var i = 0; i < k; i++) { var t = (i + 0.5) / k, bx = w[0] + (w[2] - w[0]) * t, bz = w[1] + (w[3] - w[1]) * t, as = wxs ? bx : bz; if (doorsNear(bx, bz, 2.5) || !onWall(si2, wxs, wls, as, 0.3, o.y + 2.4, o.y + 3.2)) continue;
+          torch(si2, bx + w[4][0] * FACE, o.y + 2.6, bz + w[4][1] * FACE, w[4]); run(si2, wxs, wls, as - 0.15, as + 0.15, o.y + 2.4, o.y + 3.2, 'torch'); }
       });
     });
   }
+  DEC = true;
 };
 VC.drawInterior = function (cn) {
   if (VC.INTD.groups[cn]) return VC.INTD.groups[cn];
@@ -848,7 +930,8 @@ VC.drawInterior = function (cn) {
   var wallM = VC.intSetMat(look.wallSet), floorM = VC.intSetMat(look.floorSet), ceilM = VC.intSetMat(look.ceilSet, { emissive: 0x3a2e20 }), trimM = VC.intSetMat(look.trimSet, look.trimSet === 'int_gilt' ? { metal: 0.85, rough: 0.32 } : {});
   var wall = col(look.wall), floor = col(look.floor), ceil = col(look.ceil), step = col(look.step), hallF = floor.clone().multiplyScalar(1.12), galF = floor.clone().multiplyScalar(1.06), trimC = col(look.trim);
   var groups = {};
-  var add = function (si, geo, mat, m, c) { var k = si + '|' + geo.uuid + '|' + mat.uuid, e = groups[k] || (groups[k] = { si: si, geo: geo, mat: mat, L: [] }); e.L.push([m, dark(c, si)]); };
+  /* (dec: a piece of decoration, batched apart from the shell and marked userData.decor; VC.intDecor says which) */
+  var add = function (si, geo, mat, m, c, dec) { var k = si + '|' + geo.uuid + '|' + mat.uuid + (dec ? '|d' : ''), e = groups[k] || (groups[k] = { si: si, geo: geo, mat: mat, dec: !!dec, L: [] }); e.L.push([m, dark(c, si)]); };
   var aabb = function (si, mat, b, c) { var m = new THREE.Matrix4(); m.makeScale(Math.max(0.01, b[1] - b[0]), Math.max(0.01, b[5] - b[4]), Math.max(0.01, b[3] - b[2])); m.setPosition(b[0], b[4], b[2]); add(si, G.box, mat, m, c); };
   P.boxes.forEach(function (b) { if (b.kind === 'rail' || b.kind === 'diagblock' || b.kind === 'pillar') return; aabb(b.storey, wallM, [b.x0, b.x1, b.z0, b.z1, b.y0, b.y1], b.kind === 'well' ? wall.clone().multiplyScalar(0.85) : wall); });   /* the railings are the decoration's (VC.intDecor); the octagons' stepped blocks are the walker's only */
   var GW = TUNE.interiors.gateway && TUNE.interiors.gateway[cn], wingOf = function (f) { var h = P.halls.filter(function (q) { return q.wing && q.storey === f.storey && q.x0 === f.x0 && q.z0 === f.z0 && q.x1 === f.x1 && q.z1 === f.z1; })[0]; return h && h.wing; };
@@ -888,6 +971,7 @@ VC.drawInterior = function (cn) {
     e.L.forEach(function (it, i) { IM.setMatrixAt(i, it[0]); IM.setColorAt(i, it[1]); });
     IM.castShadow = !!(e.mat.userData && e.mat.userData.set) && !e.mat.map; IM.receiveShadow = true; IM.frustumCulled = false;   /* never culled: three r128 tests an InstancedMesh's geometry (a unit box at the world's origin), not its instances, so a canton far from the origin lost its interior */
     IM.userData = { kind: 'interior', canton: cn, storey: e.si, probeSkip: true };
+    if (e.dec) IM.userData.decor = true;
     g.add(IM); (g.userData.storeys[e.si] = g.userData.storeys[e.si] || []).push(IM); nBox += e.L.length;
   });
   g.userData.lamps = lamps;
@@ -1060,7 +1144,90 @@ VC.cutPick = function () {
   Object.keys(VC.INT.cantons).forEach(function (cn) { var M = VC.INT.cantons[cn].M, d = Math.hypot(M.x - t.x, M.z - t.z); if (d < bd) { bd = d; best = cn; } });
   return best;
 };
+/* ---------------------------------------------------------------- the builder's own checks (tools/asbuilt: N1, N2)
+   What the as-built review of 2026-12-07 found with rays, checked here from the records the drawing is made of (no
+   pixel is read, no ray is cast) and published as KBUILDCHECK[check].voth = { checked, bad, first } for the verify
+   harness (tools/harness.py asserts each as `planned-<check> voth`):
+   - decor-gaps: every doorway (a room's, the blueprint's, the suites', the exits') in a wall that carries decoration,
+     against the wall-fixed pieces the decoration lays (VC.intDecor's runs, laid dry: no material is made, nothing is
+     drawn); bad is a doorway a piece crosses below the door's head;
+   - storey-y: every floor slab against its storey's level and every ceiling against the top of the space it roofs
+     (0.35 m); and every storey and tunnel against the canton's own stone: a tier or a slab of the captured stack left
+     hanging under a storey's ceiling, a raised band left standing across a tunnel. */
+VC.intBuildCheck = function (all) {   /* all: list every one that is bad, not the first five (a session looking into them) */
+  var T = TUNE.interiors, t = T.wallT, K = (globalThis.KBUILDCHECK = globalThis.KBUILDCHECK || {});
+  var mk = function () { return { checked: 0, bad: 0, first: [] }; }, dg = mk(), sy = mk();
+  var note = function (o, id, x, z, why) { o.bad++; if (all || o.first.length < 5) o.first.push({ id: id, at: [+x.toFixed(2), +z.toFixed(2)], why: why }); };
+  var doorH = (T.blueprintDoor && T.blueprintDoor[1]) || 2.4;
+  VC.intDry = { dry: true };
+  try {
+    Object.keys(VC.INT.cantons).forEach(function (cn) {
+      var P = VC.INT.cantons[cn], runs = [], idx = {}, cut = CANT.cuts[cn] || {};
+      VC.intDecor(P, VC.intLook(cn), function () {}, [], runs);
+      runs.forEach(function (r) { var k = r.s + (r.x ? 'x' : 'z') + Math.round(r.L); (idx[k] = idx[k] || []).push(r); });
+      /* the runs on a wall line within a wall's thickness of L */
+      var near = function (s, ax, L) { var out = []; for (var k = Math.round(L) - 1; k <= Math.round(L) + 1; k++) (idx[s + (ax ? 'x' : 'z') + k] || []).forEach(function (r) { if (Math.abs(r.L - L) <= t) out.push(r); }); return out; };
+      var doors = [];
+      P.rooms.forEach(function (r) { if (r.door) doors.push({ id: r.id, x: r.door.x, z: r.door.z, w: r.door.w, s: r.storey, n: r.door.n, y: r.y, h: doorH }); });
+      (P.bpDoors || []).forEach(function (d, i) { doors.push({ id: cn + '.bpDoor' + i, x: d.x, z: d.z, w: d.w, s: d.storey, h: doorH }); });
+      (P.suiteDoors || []).forEach(function (d, i) { doors.push({ id: cn + '.suiteDoor' + i, x: d.x, z: d.z, w: d.w, s: d.storey, h: d.h == null ? doorH : d.h }); });
+      ((P.suite && P.suite.exits) || []).forEach(function (d) { doors.push({ id: d.id, x: d.x, z: d.z, w: d.w, s: d.storey, n: d.n, y: d.y, h: d.h == null ? doorH : d.h }); });
+      doors.forEach(function (d) {
+        var si = d.s == null ? 0 : d.s, S = P.storeys[si] || P.storeys[0], y = d.y == null ? (S ? S.y : 0) : d.y, on = false, hit = null;
+        /* a door without a normal (the blueprint's, the suites') is tried on both of the walls it could stand in */
+        (d.n ? [Math.abs(d.n[1]) > 0.5] : [true, false]).forEach(function (ax) {
+          var L = ax ? d.z : d.x, c = ax ? d.x : d.z;
+          near(si, ax, L).forEach(function (r) {
+            if (r.a1 < c - d.w / 2 - 8 || r.a0 > c + d.w / 2 + 8) return;
+            on = true;
+            if (r.a1 > c - d.w / 2 + 0.02 && r.a0 < c + d.w / 2 - 0.02 && r.y0 < y + d.h - 0.02) hit = hit || r;
+          });
+        });
+        if (!on) return;
+        dg.checked++;
+        if (hit) note(dg, d.id, d.x, d.z, 'a ' + hit.k + ' from ' + hit.a0.toFixed(2) + ' to ' + hit.a1.toFixed(2) + ' m along its wall crosses the doorway (' + d.w.toFixed(2) + ' m wide)');
+      });
+      /* the slabs against the plan */
+      var spaces = P.rooms.concat(P.halls, P.tunnels);
+      P.floors.forEach(function (f) {
+        if (f.kind === 'landing' || f.kind === 'keep') return;
+        var S = P.storeys[f.storey == null ? 0 : f.storey]; if (!S) return;
+        sy.checked++;
+        if (Math.abs(f.y - S.y) > 0.35) note(sy, cn + ' floor (' + f.kind + ') on storey ' + S.i, (f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2, 'the slab\'s top at ' + f.y.toFixed(2) + ' m, the storey\'s level at ' + S.y.toFixed(2) + ' m');
+      });
+      (P.ceilings || []).forEach(function (c) {
+        var cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, best = Infinity, top = 0, S = P.storeys[c.storey == null ? 0 : c.storey];
+        /* the spaces of the ceiling's own storey, and the tall ones standing up into it from below */
+        spaces.forEach(function (r) { if (cx < r.x0 || cx > r.x1 || cz < r.z0 || cz > r.z1 || r.y > c.y - 0.5 || r.h == null) return;
+          if (S && (r.storey == null ? 0 : r.storey) !== S.i && r.y + r.h < S.y + 0.5) return;
+          var d = Math.abs(r.y + r.h - c.y); if (d < best) { best = d; top = r.y + r.h; } });
+        if (best === Infinity) { if (!S || P.catacombs) return; top = S.y + S.h; best = Math.abs(top - c.y); }   /* the core's ring has no record of its own: its storey's top */
+        sy.checked++;
+        if (best > 0.35) note(sy, cn + ' ceiling on storey ' + c.storey, cx, cz, 'the ceiling\'s underside at ' + c.y.toFixed(2) + ' m, the space under it stands to ' + top.toFixed(2) + ' m');
+      });
+      /* the canton's own stone: its centred stack over each storey, its raised bands over each tunnel */
+      var sts = P.catacombs ? (P.rooms.length ? [{ i: 0, y: P.rooms[0].y, h: P.rooms[0].h }] : []) : P.storeys;
+      sts.forEach(function (S) {
+        var top = S.y + S.h, low = null;
+        (P.M.stack || []).forEach(function (s) { if (cut[s.k] || s.y0 <= S.y + 2 || s.y0 >= top - 0.05) return; if (!low || s.y0 < low.y0) low = s; });
+        sy.checked++;
+        if (low && top - low.y0 > 0.35) note(sy, cn + ' storey ' + S.i, P.M.x, P.M.z, 'the canton\'s stone (its stack\'s ' + (low.sh === 'fr8' ? 'tier' : 'slab') + ' ' + low.k + ') comes down to ' + low.y0.toFixed(2) + ' m, ' + (top - low.y0).toFixed(2) + ' m under the storey\'s ceiling at ' + top.toFixed(2) + ' m');
+      });
+      P.tunnels.forEach(function (tu, i) {
+        var over = (P.M.bands || []).filter(function (b) { return !cut[b.k] && b.x1 > tu.x0 && b.x0 < tu.x1 && b.z1 > tu.z0 && b.z0 < tu.z1 && b.y > tu.y + 0.35 && b.y < tu.y + tu.h; })[0];
+        sy.checked++;
+        if (over) note(sy, cn + ' tunnel ' + (tu.door || i), Math.max(tu.x0, Math.min(tu.x1, (over.x0 + over.x1) / 2)), Math.max(tu.z0, Math.min(tu.z1, (over.z0 + over.z1) / 2)), 'a raised band (' + over.k + ') stands across it to ' + over.y.toFixed(2) + ' m, ' + (over.y - tu.y).toFixed(2) + ' m over its floor');
+      });
+    });
+  } catch (e) {
+    note(dg, 'error', 0, 0, String(e)); note(sy, 'error', 0, 0, String(e));
+  }
+  VC.intDry = null;
+  (K['decor-gaps'] = K['decor-gaps'] || {}).voth = dg; (K['storey-y'] = K['storey-y'] || {}).voth = sy;
+  return { 'decor-gaps': dg, 'storey-y': sy };
+};
 VC.cutUI = function () {
+  VC.intBuildCheck();
   VC.intLightPool();
   /* walking into a canton shows its interior (and walking out hides it) */
   (window._frameHooks = window._frameHooks || []).push(function () {
