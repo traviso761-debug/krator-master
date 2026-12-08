@@ -247,7 +247,7 @@
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
+    "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -949,7 +949,7 @@
    "listed_by": "code",
    "outputs": {
     "settlements/blakhed/build-manifest.json": "5574012ddfa092460d9f89378e304c244f4ede88fc835bea57e20e50157c0370",
-    "settlements/blakhed/dist/blakhed.html": "250e955dcc0bb261c7df7bd82a1816ecf29a67c50719b73fa9f9bae22d322379",
+    "settlements/blakhed/dist/blakhed.html": "cc0d9a28dbcb5718b45fc9a64254f460b0fc40d9e5a5646a09a74da70e2cee28",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "88c955bb6b6d42d4a1f53f92efbcdd142e0429c1eee85a924da40a848f7b77c1",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",
@@ -962,7 +962,7 @@
    },
    "outputs_raw": {
     "settlements/blakhed/build-manifest.json": "5574012ddfa092460d9f89378e304c244f4ede88fc835bea57e20e50157c0370",
-    "settlements/blakhed/dist/blakhed.html": "250e955dcc0bb261c7df7bd82a1816ecf29a67c50719b73fa9f9bae22d322379",
+    "settlements/blakhed/dist/blakhed.html": "cc0d9a28dbcb5718b45fc9a64254f460b0fc40d9e5a5646a09a74da70e2cee28",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "88c955bb6b6d42d4a1f53f92efbcdd142e0429c1eee85a924da40a848f7b77c1",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",

@@ -59,7 +59,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
+    "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -257,7 +257,7 @@
     "settlements/marches/targets/forts/91v-mr-drawn.js": "9f2ec7a3636120a88ce7177f36a537ef632f48c770c9623229ed62ec40852db1",
     "settlements/marches/targets/forts/91z-views.js": "a9597a6349d21897cf4941d2051ddfa9624ea1e87b398b71b97a806908a351c4",
     "settlements/xanadu/PORT.md": "fd2c866e1279d435144a7ff701e1d6b4cefb8f8610002adddcefced4f2f48dee",
-    "settlements/xanadu/build.py": "8896ce257e4dcc76cc1f59b24d95265c04ddefdb9a08d21b5d70bc9068f9c7ab",
+    "settlements/xanadu/build.py": "07eb665ffa868f032e10d0c64fe6f4ce77a2db6ca71127aaee1db14d00698e8c",
     "settlements/xanadu/page-packs.json": "6985b72d2e3ff97eff060427620426ce2daadc01600bfd0f0c29fd4bf1f55b69",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
@@ -424,13 +424,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "4865da8ef02819479a59daed115f3adf9e4ef32462c268c1481b708b64398ee4",
-    "settlements/marches/dist/marches.html": "bb2d321732c450906b9955eac0e56423f3b35fdaf7eaca2d75a7ac7e3c8b3b24",
+    "settlements/marches/build-manifest-forts.json": "342099de1d3a629bd19a986c53530a17903d7e17a616d36a0022b6299bf59cdc",
+    "settlements/marches/dist/marches.html": "9d5571f47a8ef97a1a8aeeaaf556602de494a200752457d77df9feae73f43b28",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "4865da8ef02819479a59daed115f3adf9e4ef32462c268c1481b708b64398ee4",
-    "settlements/marches/dist/marches.html": "bb2d321732c450906b9955eac0e56423f3b35fdaf7eaca2d75a7ac7e3c8b3b24",
+    "settlements/marches/build-manifest-forts.json": "342099de1d3a629bd19a986c53530a17903d7e17a616d36a0022b6299bf59cdc",
+    "settlements/marches/dist/marches.html": "9d5571f47a8ef97a1a8aeeaaf556602de494a200752457d77df9feae73f43b28",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    }
   }
