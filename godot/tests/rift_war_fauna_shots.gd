@@ -3,7 +3,7 @@ extends SceneTree
 ## the cataphract horse in its walk at three frames, the riding set, the head, the draught hexapod, the limber and
 ## the war sledge, each drawn through KratorCaravanSpawner (trailers with their colliders converted, the two presets
 ## posed on a track as the corridors pose them).
-##   godot --path godot --rendering-driver opengl3 -s res://tests/rift_war_fauna_shots.gd -- --out=<dir>
+##   godot --path godot --rendering-driver opengl3 -s res://tests/rift_war_fauna_shots.gd -- --out=<dir> [--only=<name>[,<name>...]]
 
 const Spawner := preload("res://krator/caravan_spawner.gd")
 
@@ -23,6 +23,7 @@ const SHOTS := [
 	["limber_rear", "cart", "xw_gun_limber", ["Slot_Draught_Shafts"], "", 0.0, Vector3(-2.6, 1.9, -3.2), Vector3(0, 0.7, 0.4)],
 	["sledge", "cart", "lzw_war_sledge", [], "", 0.0, Vector3(3.6, 2.6, 3.6), Vector3(0, 0.6, 0.0)],
 	["sledge_team", "rig", "lizardmen_war_sledge", [], "walk", 0.3, Vector3(6.5, 3.6, 7.0), Vector3(0, 0.8, 4.2)],
+	# the preset: the spawner hitches the pair on the pole (caravan_spawner.gd _hitch_pair)
 	["limber_horse", "rig", "xanadu_gun_limber", [], "walk", 0.3, Vector3(6.0, 3.0, 8.0), Vector3(0, 1.0, 5.0)],
 	["limber_pair", "pair", "", [], "walk", 0.3, Vector3(6.0, 3.2, 5.5), Vector3(0, 1.0, 1.4)],
 ]
@@ -34,12 +35,15 @@ var _holder: Node3D
 var _cam: Camera3D
 var _sp: Node3D
 var _rig: Dictionary = {}
+var _only := ""
 
 
 func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.trim_prefix("--out=")
+		elif a.begins_with("--only="):
+			_only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(_out)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -67,7 +71,13 @@ func _initialize() -> void:
 	root.add_child(_cam)
 	_sp = Spawner.make()
 	root.add_child(_sp)
+	_skip()
 	_show()
+
+
+func _skip() -> void:
+	while _only != "" and _i < SHOTS.size() and not (str(SHOTS[_i][0]) in _only.split(",")):
+		_i += 1
 
 
 func _beast(key: String, slots: Array, clip: String, t: float) -> Node3D:
@@ -130,6 +140,7 @@ func _process(_dt: float) -> bool:
 		img.save_png("%s/%s.png" % [_out, str(SHOTS[_i][0])])
 		print("shot ", SHOTS[_i][0])
 		_i += 1
+		_skip()
 		if _i >= SHOTS.size():
 			return true
 		_show()

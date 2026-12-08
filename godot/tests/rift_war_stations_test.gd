@@ -2,7 +2,7 @@ extends SceneTree
 ## Rift war stations (settlements/marches/RIFT-WAR-PROPS-SCOPE.md section 3.3, 2026-12-07): every station builds from its
 ## .glb with its pivots driven in the right modes, its colliders and sockets, steps without error, and the placed field guns
 ## stand in the Marches' forts and Strongwall on their floor (no wheel or trail shoe floating) and clear of every other
-## collider.
+## collider; each post's barded cataphracts stand on their picket line, on the ground and clear of every collider.
 ##   godot --headless --path godot -s res://tests/rift_war_stations_test.gd
 
 ## sid: {pivot name: expected mode}
@@ -14,6 +14,11 @@ const SOCKETS := {"xw_bronze_field_gun_carriage": ["Socket_Limber", "Socket_Muzz
 const GUN_FEET := [Vector3(-0.80, 0.0, 0.0), Vector3(0.80, 0.0, 0.0), Vector3(0.0, 0.0, -2.62)]
 ## how many guns each post carries: Strongwall three (the gorge wall's platform and the Qiblai Gate), the two watch forts one
 const GUNS_PER_POST := {"march-west": 1, "march-south": 1, "strongwall": 3}
+## the barded cataphracts on each post's picket line (xanadu_march_post.gd CATAPHRACTS)
+const CATAPHRACTS_PER_POST := {"march-west": 4, "march-south": 4, "strongwall": 6}
+## a horse's body in its root frame (fauna_rigged.glb's horse with the barding: 0.72 x 2.04 x 2.46 m), and its hooves
+const HORSE_BOX := [Vector3(0.0, 1.15, 0.11), Vector3(0.62, 1.5, 2.3)]
+const HOOVES := [Vector3(-0.2, 0.0, -0.85), Vector3(0.2, 0.0, -0.85), Vector3(-0.2, 0.0, 0.95), Vector3(0.2, 0.0, 0.95)]
 
 var fails := 0
 var frame := 0
@@ -147,6 +152,51 @@ func _check_post(key: String) -> void:
 			var co: Object = (h_v as Dictionary).get("collider")
 			names.append(str((co as Node).name) if co is Node else "?")
 		_check(hits.is_empty(), "%s: %s clear of other colliders %s" % [key, rig.name, str(names)])
+	_check_cataphracts(key)
+
+
+func _check_cataphracts(key: String) -> void:
+	var horses: Array = scene.find_children("Cataphract_*", "Node3D", true, false)
+	var want := int(CATAPHRACTS_PER_POST[key])
+	_check(horses.size() == want, "%s: %d barded cataphracts on the picket line (want %d)" % [key, horses.size(), want])
+	var ss := scene.get_world_3d().direct_space_state
+	var prev: Array = []
+	for h_v: Variant in horses:
+		var h := h_v as Node3D
+		var slot := h.find_child("Slot_Tack_XanaduCataphract", true, false) as Node3D
+		var others := 0
+		for n: Node in h.find_children("Slot_*", "Node3D", true, false):
+			if n != slot and (n as Node3D).visible:
+				others += 1
+		_check(slot != null and slot.is_visible_in_tree() and others == 0, "%s: %s wears the cataphract's barding, and only it" % [key, h.name])
+		var xf := h.global_transform
+		var lo := 1e9
+		var hi := -1e9
+		for f: Vector3 in HOOVES:
+			var wp := xf * f
+			var d := float(scene.call("height_at", wp.x, wp.z)) - wp.y
+			lo = minf(lo, d)
+			hi = maxf(hi, d)
+		_check(lo >= -0.05 and hi <= 0.10, "%s: %s stands on the ground (ground-to-hooves %.2f .. %.2f m)" % [key, h.name, lo, hi])
+		var q := PhysicsShapeQueryParameters3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = HORSE_BOX[1] as Vector3
+		q.shape = bs
+		q.transform = Transform3D(xf.basis, xf * (HORSE_BOX[0] as Vector3))
+		q.collide_with_areas = false
+		var hits: Array = ss.intersect_shape(q, 8)
+		var names: Array = []
+		for hh: Variant in hits:
+			var co: Object = (hh as Dictionary).get("collider")
+			names.append(str((co as Node).name) if co is Node else "?")
+		_check(hits.is_empty(), "%s: %s clear of every collider %s" % [key, h.name, str(names)])
+		for p_v: Variant in prev:
+			var pp := p_v as Vector3
+			_check(Vector2(pp.x - xf.origin.x, pp.z - xf.origin.z).length() >= 1.4, "%s: %s keeps its room on the line" % [key, h.name])
+		prev.append(xf.origin)
+	var line := scene.find_child("CataphractPicketLine", true, false)
+	_check(line != null and line.find_child("PicketRope", true, false) != null and line.find_children("PicketPost*", "", true, false).size() == 2,
+		"%s: the picket line has its two posts and its rope" % key)
 
 
 func _physics_process(_dt: float) -> bool:

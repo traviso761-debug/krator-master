@@ -3,7 +3,8 @@
 #                                              Slot_Tack_LizWarSledgeDraught and HitchSocket_SledgeTrace on the hexapod)
 #   godot/tools/build_rift_war_carts.py       (xw_gun_limber, lzw_war_sledge in rift_war_carts.glb)
 # Each tack slot is a skinned mesh bound to its species' skeleton; each cart rests at min_y = 0 with its wheels,
-# hitch, sockets and colliders; the presets draw them; the manifest and the vehicles loader list them.
+# hitch, sockets and colliders; the presets draw them (the gun limber by a pair on its pole); the manifest and the
+# vehicles loader list them.
 #   godot --headless --path godot --script res://tests/rift_war_fauna_test.gd
 extends SceneTree
 
@@ -140,7 +141,9 @@ func _check_rigs(sp: Node) -> void:
 		for k in 120:
 			sp.pose_along_polyline(rig, track, 20.0 + k * 0.03, 1.8, 1.0 / 60.0)
 		var trl: Dictionary = rig["trailer"]
-		if not trl.is_empty():
+		if rig.has("beast2"):
+			_check_pair(sp, rig, track)
+		elif not trl.is_empty():
 			var bh := (rig["beast"] as Dictionary)["hitch_socket"] as Node3D
 			var th := trl["hitch_node"] as Node3D
 			var gap := Vector2(bh.global_position.x - th.global_position.x, bh.global_position.z - th.global_position.z).length()
@@ -149,6 +152,46 @@ func _check_rigs(sp: Node) -> void:
 			ok("war sledge draws from the harness's spreader", str(((rig["beast"] as Dictionary)["hitch_socket"] as Node).name) == "HitchSocket_SledgeTrace")
 		(rig["container"] as Node).free()
 		sp.active_rigs.erase(rig)
+
+
+## the limber's pole pair (caravan_spawner.gd _hitch_pair): two horses, one on each of the pole's beast-root sockets, the pole's
+## tip between them; on the straight each stands on its socket, through the turn they stay abreast and the tip stays between
+func _check_pair(sp: Node, rig: Dictionary, track: PackedVector3Array) -> void:
+	var trl: Dictionary = rig["trailer"]
+	var tr := rig["trailer_root"] as Node3D
+	var a := rig["beast_root"] as Node3D
+	var b := rig["beast2_root"] as Node3D
+	ok("xanadu_gun_limber is drawn by a pair on the pole", b != null and str((trl["hitch_node"] as Node).name) == "HitchSocket_PoleTip"
+		and (tr.find_child("Slot_Draught_Pole", true, false) as Node3D).visible and not (tr.find_child("Slot_Draught_Shafts", true, false) as Node3D).visible)
+	ok("both pair horses wear the riding tack", _slot_on(a, "Slot_Tack_XanaduRiding") and _slot_on(b, "Slot_Tack_XanaduRiding"))
+	# on the straight (the first leg runs +z): settle there, then each horse stands on its socket
+	for k in 240:
+		sp.pose_along_polyline(rig, track, 10.0 + k * 0.03, 1.8, 1.0 / 60.0)
+	var worst := 0.0
+	for pr: Array in [[a, "Socket_DraughtPair_L"], [b, "Socket_DraughtPair_R"]]:
+		var sock := tr.find_child(str(pr[1]), true, false) as Node3D
+		var h := pr[0] as Node3D
+		worst = maxf(worst, Vector2(h.global_position.x - sock.global_position.x, h.global_position.z - sock.global_position.z).length())
+	ok("on the straight each pair horse stands on its pole socket", worst < 0.15, "worst %.3f m" % worst)
+	var sep := Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
+	ok("the pair stands abreast, 1.24 m apart (no overlap: a horse is 0.72 m wide)", absf(sep - 1.24) < 0.02, "%.3f m" % sep)
+	# through the bend: the pole's tip stays between the horses' heads' line, the limber behind
+	var worst_tip := 0.0
+	for k in 600:
+		sp.pose_along_polyline(rig, track, 17.2 + k * 0.11, 6.6, 1.0 / 60.0)
+		var mid := (a.global_position + b.global_position) * 0.5
+		var fwd := a.global_transform.basis.z
+		var tip := (trl["hitch_node"] as Node3D).global_position
+		var want: Vector3 = mid + a.global_transform.basis * (rig["pair_hitch"] as Vector3)
+		worst_tip = maxf(worst_tip, Vector2(tip.x - want.x, tip.z - want.z).length())
+		if fwd.dot(Vector3.UP) > 0.5:
+			worst_tip = 99.0
+	ok("through the bend the pole's tip follows the point between the pair", worst_tip < 0.35, "worst %.3f m" % worst_tip)
+
+
+func _slot_on(r: Node3D, slot: String) -> bool:
+	var n := r.find_child(slot, true, false) as Node3D
+	return n != null and n.visible and _others_hidden(r, slot)
 
 
 func _check_manifest() -> void:

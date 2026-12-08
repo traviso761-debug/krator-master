@@ -63,6 +63,7 @@ var initial_sum := 0.0
 var signals_sent := 0
 var _sim_acc := 0.0
 var raid_party: KratorRaidParty = null
+var cataphract_aps: Array = []    # the picketed cataphracts' AnimationPlayers, stepped by hand (their idle)
 
 
 func _compute_post_height(x: float, z: float) -> float:
@@ -236,6 +237,7 @@ func load_post(key: String) -> bool:
 		if assay != null:
 			town_root.add_child(assay)
 	_place_field_guns(key)
+	_place_cataphracts(key)
 	_place_gold_stations(key, hy)
 	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
 	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
@@ -319,9 +321,12 @@ func _place_raid_demo() -> void:
 ## the bronze field guns on their carriages (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.3, godot/tools/build_rift_war_stations.py):
 ## each on a real deck of the main fort kit (lot at (-28, -24), ry 0), [kit-local x, deck y, axle z, yaw]; the decks measured
 ## from the kit's mesh: xa_fort_watch's west gate tower (deck 11.0, parapets z 20.75 / 24.75), xa_fort_march's gorge-wall
-## gatehouse flanks (deck 14.0, laid down the gorge road, -z) and its Qiblai Gate flank (deck 14.0, +z); each barrel in a crenel
+## gatehouse flanks (deck 14.0, laid down the gorge road, -z) and its Qiblai Gate flank (deck 14.0, +z); each barrel in a crenel.
+## march-west's tower deck is x -7.75 .. -3.75 inside its parapets, its crenels centred at x -7.4, -6.3, -5.2 and -4.1, the gate
+## pavilion's gilt roof east of x -3.5: the gun stands in the -6.3 crenel, clear of the roof's eave (at -5.0 its east wheel sat
+## under it)
 const FIELD_GUNS := {
-	"march-west": [[-5.0, 11.0, 24.0, 0.0]],
+	"march-west": [[-6.3, 11.0, 24.0, 0.0]],
 	"march-south": [[-7.5, 14.0, -81.3, PI]],
 	"strongwall": [[-7.5, 14.0, -81.3, PI], [7.5, 14.0, -81.3, PI], [-7.5, 14.0, 75.4, 0.0]],
 }
@@ -342,6 +347,91 @@ func _place_field_guns(key: String) -> void:
 		# the kit's deck has no collider of its own: a slab under the gun's footprint, its top the deck
 		add_box_collider(p + b * Vector3(0.0, -0.15, -1.2), Vector3(2.4, 0.3, 4.0), float(g[3]))
 		i += 1
+
+
+## the post's heavy horse (settlements/marches/PLAN.md section 3: the mounted men with their horses in the yard;
+## RIFT-WAR-PROPS-SCOPE.md 3.5: the round cataphract's lamellar barding, Slot_Tack_XanaduCataphract): barded horses on a picket
+## line along the east curtain's inner foot, heads to the rope, the hay racks against the wall behind it, a trough at its end and
+## the barding stand for the spare harness. [count, first z]; the line runs north (+z) at 2 m a horse
+const CATAPHRACTS := {"march-west": [4, 9.0], "march-south": [4, 9.0], "strongwall": [6, 9.0]}
+const PICKET_X := 41.6          # the picket rope (the curtain's inner face is at x 44)
+const CATAPHRACT_ROOT_X := 39.8 # each horse's root: its head (1.34 m forward of the root) short of the rope
+const CATAPHRACT_STEP := 2.0
+
+
+func _place_cataphracts(key: String) -> void:
+	cataphract_aps.clear()
+	stats["cataphracts"] = 0
+	if not CATAPHRACTS.has(key):
+		return
+	var n := int((CATAPHRACTS[key] as Array)[0])
+	var z0 := float((CATAPHRACTS[key] as Array)[1])
+	var z1 := z0 + CATAPHRACT_STEP * float(n - 1)
+	var line := Node3D.new()
+	line.name = "CataphractPicketLine"
+	town_root.add_child(line)
+	var sp := KratorCaravanSpawner.make() as KratorCaravanSpawner
+	sp.name = "CataphractHorses"
+	line.add_child(sp)
+	for i in n:
+		var z := z0 + CATAPHRACT_STEP * float(i)
+		var x := CATAPHRACT_ROOT_X
+		var rec := sp.spawn_hitched_rig("xanadu_cataphract_horse")
+		if rec.is_empty():
+			continue
+		var root := rec["beast_root"] as Node3D
+		root.name = "Cataphract_%d" % i
+		# grounded on the lowest ground under its four hooves (none floats; on the yard's flat it is the same)
+		var y := height_at(x, z)
+		for o: Vector2 in [Vector2(-0.2, -0.85), Vector2(0.2, -0.85), Vector2(-0.2, 0.95), Vector2(0.2, 0.95)]:
+			y = minf(y, height_at(x + o.y, z + o.x))
+		var yaw := PI * 0.5 + (0.07 if i % 2 == 0 else -0.05)
+		root.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(x, y, z))
+		var ap := (rec["beast"] as Dictionary).get("anim_player") as AnimationPlayer
+		if ap != null:
+			var clip := "m2m/idle_stand" if ap.has_animation("m2m/idle_stand") else str((rec["beast"] as Dictionary)["idle_clip"])
+			if ap.has_animation(clip):
+				ap.play(clip)
+				ap.advance(0.37 * float(i))
+			cataphract_aps.append(ap)
+		stats["cataphracts"] = int(stats["cataphracts"]) + 1
+	# the picket: two posts and the rope between them, at the horses' heads
+	var mats: Dictionary = XaPbrMaterials.get_palette()
+	var pz := [z0 - 1.3, z1 + 1.3]
+	for pi in 2:
+		var zp := float(pz[pi])
+		var py := height_at(PICKET_X, zp)
+		var post := MeshInstance3D.new()
+		post.name = "PicketPost_%d" % pi
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.08
+		cm.bottom_radius = 0.10
+		cm.height = 1.75
+		post.mesh = cm
+		post.material_override = mats["raw_beam"] as Material
+		post.position = Vector3(PICKET_X, py + 0.85, zp)
+		line.add_child(post)
+		add_box_collider(Vector3(PICKET_X, py + 0.85, zp), Vector3(0.2, 1.75, 0.2))
+	var rope := MeshInstance3D.new()
+	rope.name = "PicketRope"
+	var rm := CylinderMesh.new()
+	rm.top_radius = 0.018
+	rm.bottom_radius = 0.018
+	rm.height = pz[1] - pz[0]
+	rm.radial_segments = 6
+	rope.mesh = rm
+	rope.material_override = mats["raw_beam"] as Material
+	rope.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PICKET_X, height_at(PICKET_X, (z0 + z1) * 0.5) + 1.45, (z0 + z1) * 0.5))
+	line.add_child(rope)
+	# hay racks against the curtain behind the rope (one to two horses), a trough past the line's north post, the barding stand
+	var precs: Array = []
+	var hz := z0 + 1.0
+	while hz < z1:
+		precs.append({"key": "generic_trade_hayrack", "x": 43.15, "y": height_at(43.15, hz), "z": hz, "ry": PI * 0.5})
+		hz += 4.0
+	precs.append({"key": "generic_trade_trough", "x": 40.0, "y": height_at(40.0, z1 + 2.6), "z": z1 + 2.6, "ry": 0.0})
+	precs.append({"key": "xanadu_war_barding_stand", "x": 35.2, "y": height_at(35.2, z0 + 3.0), "z": z0 + 3.0, "ry": 0.0})
+	place_catalog_props(line, precs, ["generic_trade_hayrack", "generic_trade_trough", "xanadu_war_barding_stand"])
 
 
 ## the gold stations (settlements/xanadu/GOLD-PROPS-SCOPE.md 4.1 and 5.1; godot/tools/build_xanadu_gold_stations.py):
@@ -411,6 +501,9 @@ func get_ledger_report() -> Dictionary:
 func _physics_process(dt: float) -> void:
 	_physics_step_walker(dt)
 	step_post_sim(dt)
+	for ap_v: Variant in cataphract_aps:
+		if is_instance_valid(ap_v):
+			(ap_v as AnimationPlayer).advance(dt)
 	step_crowd_safe(dt)
 
 
