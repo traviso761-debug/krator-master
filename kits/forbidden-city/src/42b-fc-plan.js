@@ -325,7 +325,7 @@
       for (var s = 0; s < 6; s++) {
         var a = hex[s], b = hex[(s + 1) % 6], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         var era = pg.range.sides[s] || pg.range.era, base = { depth: RG.depth, h: RG.h, storeys: RG.storeys, era: era, use: pg.range.use, fn: pg.range.fn, point: k,
-          off: (s === 1 || s === 3) ? wallD.t / 2 + 0.3 : 0 };
+          off: (s === 1 || s === 3) ? wallD.t / 2 + 0.3 + (pg.wall === 'e1' ? 1.2 : 0) : 0 };     // clear of a Founding wall's battered foot
         var gw = s === 2 ? D.GATE.court.w : (s === 5 ? D.GATE.inner.w : 0);
         if (gw) {
           range('fc.' + code + '.range.' + s + 'a', pg.range.name + ' ' + (s + 1) + ' west', a, b, cc, Object.assign({ t0: RG.inset, t1: L / 2 - gw / 2 - 1 }, base));

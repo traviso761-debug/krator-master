@@ -12,12 +12,13 @@ const VIEWS = {
   'Court of the Brush': { v: [-740, 140, 640, -520, 18, 300], mode: 'day' },
   'Mirror Moat and the Island of the Four Metals': { v: [318, 24, 492, 215, 10, 380], mode: 'day' },
   'Night over the Forbidden City': { v: [560, 330, 1560, 0, 110, 0], mode: 'night' },
-  // roofs off: `rooms` names the court whose ground floor is drawn (57-fc-interiors.js)
+  // roofs off: `rooms` names the court whose rooms are drawn, `storey` the storey it is cut at (57-fc-interiors.js)
   'Roofs off over the Court of Petitions': { v: [165, 150, 790, 40, 6, 640], mode: 'day', rooms: 's' },
   'Roofs off in the Hall of Supreme Accord': { v: [24, 42, 642, 0, 9.5, 600], mode: 'day', rooms: 's' },
   'Roofs off in the candidates cells of the Brush': { v: [-502, 24, 378, -520, 5, 409], mode: 'day', rooms: 'sw' },
   'Roofs off in the Household': { v: [538, 26, 192, 520, 5, 157], mode: 'day', rooms: 'se' },
-  'Roofs off in the Hall of Ancestors': { v: [22, 36, -528, 0, 5, -564], mode: 'day', rooms: 'n' }
+  'Roofs off in the Hall of Ancestors': { v: [22, 36, -528, 0, 5, -564], mode: 'day', rooms: 'n' },
+  'Roofs off at the upper storey of the Court of Petitions': { v: [150, 150, 780, 30, 12, 640], mode: 'day', rooms: 's', storey: 1 }
 };
 const HOST_VIEWS = {};
 for (const k in VIEWS) HOST_VIEWS[k] = VIEWS[k].v;
@@ -27,8 +28,9 @@ function applyViewState(name) {
   if (V) setLightMode(V.mode || 'day');
   // a preset pins its court's rooms (or puts the roofs back); a free camera unpins them (the Interiors control)
   FC.INT.pinned = !!(V && V.rooms);
-  FC.setInteriors(!!(V && V.rooms), V && V.rooms);
+  FC.setInteriors(!!(V && V.rooms), V && V.rooms, V && V.rooms ? V.storey | 0 : null);
   if (ICTL.el) ICTL.el.classList.toggle('on', FC.INT.on);
+  storeyLabel();
 }
 
 function describeHit(h0, hits) {
@@ -37,8 +39,8 @@ function describeHit(h0, hits) {
   const p = vis[0].point, o = vis[0].object, P = FC.STAGE.plan;
   let lab = (o.userData && o.userData.inspectLabel) || o.name || 'structure';
   if (o.userData && o.userData.interior) {
-    const R = FC.roomAt(p.x, p.z), f = R ? FC.furnish(R) : null;
-    lab = R ? R.kind.replace(/^(et|fc)_/, '').replace(/_/g, ' ') + ' [room, culture eternian]\n in ' + R.building + ', ' + Math.round(SA.polyArea(R.poly)) + ' m2, ' + R.h.toFixed(1) + ' m clear' +
+    const R = FC.roomAt(p.x, p.z, null, p.y), f = R ? FC.furnish(R) : null;
+    lab = R ? R.name + ' [room, culture eternian]\n in ' + R.building + ', storey ' + (R.level + 1) + ', ' + Math.round(SA.polyArea(R.poly)) + ' m2, ' + R.h.toFixed(1) + ' m clear' +
       (f && f.plan ? '\n ' + f.plan.placements.length + ' pieces, every one reachable: ' + (f.audit.ok ? 'yes' : 'NO') : '') : 'a room';
   } else if (o.userData && o.userData.sanctum) lab = 'The Sanctum [landmark, culture ancient]\n a proxy from its own plan (kits/ancients/targets/sanctum)';
   else {
@@ -58,11 +60,20 @@ function describeHit(h0, hits) {
 const LCTL = ['day', 'dawn', 'night'].map(function (m) {
   return { button: m[0].toUpperCase() + m.slice(1), title: m === 'night' ? 'Night (N): lit alabaster, the electric quarter, the kept gems' : '', on: function () { setLightMode(m); }, m: m };
 });
-const ICTL = { button: 'Interiors', title: 'Roofs off (I): the ground-floor rooms and their furniture, for the court the camera looks at', on: function () {
+const ICTL = { button: 'Interiors', title: 'Roofs off (I): the rooms and their furniture, cut at one storey, for the court the camera looks at', on: function () {
   FC.INT.pinned = false;
   FC.setInteriors(!FC.INT.on);
   if (ICTL.el) ICTL.el.classList.toggle('on', FC.INT.on);
+  storeyLabel();
 } };
+// the storey the roofs-off cut is made at: the next one up, and round to the ground again
+const SCTL = { button: 'Storey 1', title: 'The storey the rooms are cut at (U): the next one up; a building lower than it stays open at its own top storey', on: function () {
+  FC.INT.pinned = false;
+  FC.setInteriors(true, FC.INT.key, (FC.INT.storey + 1) % FC.INT.levels);
+  if (ICTL.el) ICTL.el.classList.toggle('on', FC.INT.on);
+  storeyLabel();
+} };
+function storeyLabel() { if (SCTL.el) { SCTL.el.textContent = 'Storey ' + (FC.INT.storey + 1); SCTL.el.classList.toggle('on', FC.INT.on && FC.INT.storey > 0); } }
 LIGHT_HOOKS.push(function (m) { for (let i = 0; i < LCTL.length; i++) if (LCTL[i].el) LCTL[i].el.classList.toggle('on', LCTL[i].m === m); });
 
 const BUDGET = { showcase: { tris: 1800000, calls: 220, rendered: 1600000 }, cls: { pass: 900000, host: 1300000 }, type: { host: 'host' } };
@@ -98,21 +109,44 @@ function hostChecks() {
     CS.heads + ' heads (' + CS.level.planar + ' planar, ' + CS.level.lo + ' at 400), ' + CS.statues + ' statues, ' + CS.tris + ' tris');
   // the rooms and their furniture
   const I = FC.INT, RA = FC.auditRooms(P, I.rooms);
-  add('every star and range has ground-floor rooms: inside its building, doors and windows on its walls, none overlapping', I.ready && RA.ok && RA.rooms >= 480, RA.ok ? RA.rooms + ' rooms in ' + RA.buildings + ' buildings ' + JSON.stringify(RA.kinds) : RA.fails.slice(0, 3).join('; '));
-  add('the furnisher has a programme for every kind of room', I.rooms.every(function (R) { return !!KratorInteriors.PROGRAMS[R.kind]; }), Object.keys(RA.kinds).join(', '));
+  add('every storey of every star and range is rooms: inside its tier, doors and windows on its walls, none overlapping, a roof space over each', I.ready && RA.ok && RA.rooms >= 2600 && RA.levels >= 4 && RA.lofts >= 100,
+    RA.ok ? RA.rooms + ' rooms (' + RA.lofts + ' roof spaces) on ' + RA.levels + ' storeys in ' + RA.buildings + ' buildings, ' + RA.floor + ' m2 ' + JSON.stringify(RA.kinds) : RA.fails.slice(0, 3).join('; '));
+  add('every room is reached from a way out: doors given in both rooms they join, a stair between every two storeys', RA.ok && RA.exits >= 900 && RA.stairs >= 80, RA.exits + ' rooms with a way out, ' + RA.stairs + ' stairs');
+  const OP = FC.STAGE.doors, nOp = Object.keys(OP).reduce(function (n, k) { return n + OP[k].length; }, 0), leaves = FC.STAGE.styles.reduce(function (n, k) {
+    FC.STAGE.groups[k].children.forEach(function (m) { if (m.userData.door) n += m.geometry.index.count / 6; });
+    return n;
+  }, 0);
+  add('the shells are cut for every way out: a doorway, its frame and its leaf in the wall of its star or range', nOp >= RA.exits && leaves === nOp, nOp + ' doorways from ' + RA.exits + ' rooms with a way out, ' + leaves + ' leaves');
+  add('the furnisher has a programme for every kind of room it furnishes', I.rooms.every(function (R) { return R.furnish === false || !!KratorInteriors.PROGRAMS[R.kind]; }), Object.keys(RA.kinds).join(', '));
   const FS = FC.furnishAll(), KS = I.pass.summary();
-  add('every room is furnished: no room throws, no required piece is missing, every piece reachable from its door (IX.audit)', FS.furnished === I.rooms.length && FS.errors.length === 0 && FS.missing === 0 && FS.auditFails === 0,
+  add('every room is furnished: no room throws, no required piece is missing, every piece reachable from its door (IX.audit)', FS.furnished === I.rooms.filter(function (R) { return R.furnish !== false; }).length && FS.errors.length === 0 && FS.missing === 0 && FS.auditFails === 0,
     FS.furnished + ' rooms, ' + FS.pieces + ' pieces, ' + FS.auditFails + ' audits failed, ' + FS.missing + ' missing, ' + FS.fallbacks + ' fallbacks' + (FS.errors.length ? '; ' + FS.errors.slice(0, 2).join('; ') : ''));
-  add('the furniture is the Eternians\' own: at least seven pieces in ten from the catalogue\'s Eternian culture', FS.pieces >= 4500 && FS.own / FS.pieces >= 0.7, FS.own + ' of ' + FS.pieces + ' (' + Math.round(100 * FS.own / FS.pieces) + '%)');
+  add('the furniture is the Eternians\' own: at least seven pieces in ten from the catalogue\'s Eternian culture', FS.pieces >= 30000 && FS.own / FS.pieces >= 0.7, FS.own + ' of ' + FS.pieces + ' (' + Math.round(100 * FS.own / FS.pieces) + '%)');
   add('every piece is a core/furnish record and a core/tags record before it is drawn', KS.placed === FS.pieces && Object.keys(KS.missing || {}).length === 0 && TAGS.audit().byClass.furniture >= FS.pieces,
     KS.placed + ' records, ' + TAGS.audit().byClass.furniture + ' furniture tags');
-  const was = { on: I.on, key: I.key };
-  const GI = FC.drawInteriors('s');
-  add('a court\'s rooms draw within budget (a plan cut of each building, the furniture in one catalogue batch)', !!GI && GI.userData.rooms >= 60 && GI.userData.pieces >= 600 && GI.userData.furn && GI.userData.furnTris <= 650000,
-    GI ? GI.userData.rooms + ' rooms, ' + GI.userData.pieces + ' pieces, ' + GI.userData.furnTris + ' furniture tris, ' + GI.userData.shellTris + ' shell tris' : 'none');
-  FC.setInteriors(true, 's');
-  const off = FC.STAGE.styles.every(function (k) { return !FC.STAGE.groups[k].visible; }) && I.root.visible;
-  FC.setInteriors(was.on, was.key);
+  const was = { on: I.on, key: I.key, storey: I.storey, pinned: I.pinned };
+  const cS = I.plan.points.filter(function (pt) { return pt.code === 's'; })[0].court.c;
+  I.pinned = true;
+  FC.setInteriors(true, 's', 0);
+  FC.interiorsLod(null, null, { all: true });
+  const G0 = FC.interiorStats('s'), off = FC.STAGE.styles.every(function (k) { return !FC.STAGE.groups[k].visible; }) && I.root.visible;
+  // the same storey as a walker in the court sees it, as a camera over the court does, and from across the precinct
+  FC.interiorsLod([cS[0], FC.DIM.Y.plat + 1.7, cS[1]], null, { fresh: true });
+  const GE = FC.interiorStats('s');
+  FC.interiorsLod([cS[0], FC.DIM.Y.plat + 200, cS[1] + 120], null, { fresh: true });
+  const GA = FC.interiorStats('s');
+  FC.interiorsLod([-cS[0], FC.DIM.Y.plat + 300, -cS[1]], null, { fresh: true });
+  const GF = FC.interiorStats('s');
+  FC.setInteriors(true, 's', 1);
+  FC.interiorsLod(null, null, { all: true });
+  const G1 = FC.interiorStats('s');
+  add('a court\'s storey is furnished whole when asked (a plan cut of each building, a batch of furniture and one of dress for each)', G0.rooms >= 150 && G0.pieces >= 2000 && G0.whole === G0.cells && G1.rooms >= 100 && G1.pieces >= 1500,
+    'ground: ' + G0.rooms + ' rooms in ' + G0.cells + ' cells, ' + G0.pieces + ' pieces, ' + G0.furnTris + ' furniture tris; storey 2: ' + G1.rooms + ' rooms, ' + G1.pieces + ' pieces, ' + G1.furnTris + ' furniture tris; ' + G0.shellTris + ' shell tris');
+  add('furniture is drawn by distance: a walker in the court is shown the nearest cells, a camera over it the large pieces of the rest, the far side of the precinct none',
+    GE.whole > 0 && GE.shown < GE.cells && GE.furnTris <= 0.5 * G0.furnTris && GA.shown > GE.shown && GA.whole === 0 && GA.furnTris <= 0.5 * G0.furnTris && GF.pieces === 0 && GF.shown === 0,
+    'from the court floor ' + GE.shown + ' of ' + GE.cells + ' cells (' + GE.whole + ' whole), ' + GE.pieces + ' pieces, ' + GE.furnTris + ' tris; from 200 m over it ' + GA.shown + ' cells (' + GA.whole + ' whole), ' + GA.pieces + ' pieces, ' + GA.furnTris + ' tris; from the far court ' + GF.pieces + ' pieces');
+  I.pinned = was.pinned;
+  FC.setInteriors(was.on, was.key, was.storey);
   add('roofs off hides the shells and shows the rooms; roofs on puts them back', off && (was.on || FC.STAGE.styles.every(function (k) { return FC.STAGE.groups[k].visible; })), '');
   const po = FC.portals(P);
   add('six causeway portals ready for the host city', po.length === 6 && po.filter(function (p) { return p.traffic === 'out'; }).length === 1, po.length + ' portals');
@@ -152,6 +186,17 @@ function hostNegatives() {
     R.push({ name: 'a door off its room\'s walls fails the rooms audit', failed: !FC.auditRooms(p, rooms).ok });
   }
   {
+    const p = FC.plan({ seed: 1206 }), rooms = FC.rooms(p);
+    rooms.forEach(function (q) { if (q.level === 1) q.links = []; });
+    R.push({ name: 'an upper storey with its stairs taken away fails the rooms audit', failed: !FC.auditRooms(p, rooms).ok });
+  }
+  {
+    const p = FC.plan({ seed: 1206 }), rooms = FC.rooms(p), A = rooms.filter(function (q) { return q.doors.some(function (d) { return d.to !== 'street'; }); })[0];
+    const d = A.doors.filter(function (q) { return q.to !== 'street'; })[0], T = rooms.filter(function (q) { return q.id === d.to; })[0];
+    T.doors = T.doors.filter(function (q) { return q.to !== A.id; });
+    R.push({ name: 'a door only one of its two rooms has fails the rooms audit', failed: !FC.auditRooms(p, rooms).ok });
+  }
+  {
     const p = FC.plan({ seed: 1206, edits: { set: { 'fc.no.such.star': { cx: 3 } } } });
     R.push({ name: 'an edit for an unknown id is skipped', failed: p.edits.skipped === 1 && p.edits.applied === 0 });
   }
@@ -169,8 +214,8 @@ const HOSTED = KHOST.take({
   scene: scene, camera: camera, renderer: renderer, ground: terrainH, walk: KWALK,
   clear: 1.6, minR: 3, maxR: 9000, registry: REG, views: HOST_VIEWS, start: 'Vista from the south', ticks: TICKS,
   onView: applyViewState,
-  controls: LCTL.concat([ICTL]),
-  keys: { n: function () { setLightMode(LIGHT_MODE === 'night' ? 'day' : 'night'); }, i: function () { ICTL.on(); } },
+  controls: LCTL.concat([ICTL, SCTL]),
+  keys: { n: function () { setLightMode(LIGHT_MODE === 'night' ? 'day' : 'night'); }, i: function () { ICTL.on(); }, u: function () { SCTL.on(); } },
   clock: { hour: HOURS.day },
   draw: location.search.indexOf('nosky') >= 0 ? undefined : SKY.draw,
   inspect: describeHit,

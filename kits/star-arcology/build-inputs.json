@@ -76,7 +76,7 @@
     "kits/star-arcology/src/43-sa-audit.js": "365dbd5d9039a7b9e80e0e837bdb6231df734fb2375e42ff3ec8fea258ba5d5c",
     "kits/star-arcology/src/45-host-stage.js": "0932cc2f0d2a90672c80c099176cfbd23ff2464222ff3ff3ecb1294d0cef3b8e",
     "kits/star-arcology/src/50-sa-kit.js": "014788912f8c576284518f388cdae009be2143ad509413764abe6ea9f3cfc3df",
-    "kits/star-arcology/src/52-sa-star.js": "aea484a477a9b357668afc7197a6307c26d6c69b5b5b7f15bbb15b99b36e7900",
+    "kits/star-arcology/src/52-sa-star.js": "3b2ac704a6922851c340868c1e38ba9150f61c3f4c7fc4f8fec68ec6886dee6f",
     "kits/star-arcology/src/55-sa-site.js": "cd9f427f38e2bd1ed1f1b30f1cf34cf8f4992360f2eb8f5cc5bcff64cf9f5e9d",
     "kits/star-arcology/src/70-sa-stage.js": "8635a195d514c0647a3f290b80818f7ba5a707456dfe38838a7fe8279835c7d5",
     "kits/star-arcology/src/89-host-sky.js": "99c9d2d264e99062477df5359d84a4a4cc7435384f20b3e00be341143d635d01",
@@ -114,11 +114,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/star-arcology/dist/star-arcology.html": "b4879f7c9fc3dff670f590d92156f83f24b13d7da51d48139cff6bcb207ab729",
+    "kits/star-arcology/dist/star-arcology.html": "1ba6e045adf19821ae65afca7fb82993626100248fcd65c15b5f987215bc5c81",
     "kits/star-arcology/dist/star-arcology.tex.star-arcology.js": "dc12fd81fd13637603f0dc65a5e09fa96155a1a6a3eb8960874c4199f5760b0a"
    },
    "outputs_raw": {
-    "kits/star-arcology/dist/star-arcology.html": "b4879f7c9fc3dff670f590d92156f83f24b13d7da51d48139cff6bcb207ab729",
+    "kits/star-arcology/dist/star-arcology.html": "1ba6e045adf19821ae65afca7fb82993626100248fcd65c15b5f987215bc5c81",
     "kits/star-arcology/dist/star-arcology.tex.star-arcology.js": "dc12fd81fd13637603f0dc65a5e09fa96155a1a6a3eb8960874c4199f5760b0a"
    }
   }

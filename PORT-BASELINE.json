@@ -1669,8 +1669,8 @@
    "sha256": "7343d2b152ef9976e558e1022caa949b018f74fa3ce9ecf3de667fb80b7a4ad8"
   },
   "kits/forbidden-city/dist/forbidden-city.html": {
-   "bytes": 3400569,
-   "sha256": "7deb6f018833467e33be99c054855fd308a542badbf82f4d451e855e33b8606b"
+   "bytes": 3452069,
+   "sha256": "e3d8d2aa70a427bb76455191e132f82ea6c7fa9cda6d80c9541e426abcdd2ebc"
   },
   "kits/hayrant/dist/hayrant.html": {
    "bytes": 1775884,
@@ -1985,8 +1985,8 @@
    "sha256": "5dfc40cef5b703b5aa36621a7a1d52a02dfd1ae3503f771fbb75d59147ce4928"
   },
   "kits/star-arcology/dist/star-arcology.html": {
-   "bytes": 1327523,
-   "sha256": "b4879f7c9fc3dff670f590d92156f83f24b13d7da51d48139cff6bcb207ab729"
+   "bytes": 1331521,
+   "sha256": "1ba6e045adf19821ae65afca7fb82993626100248fcd65c15b5f987215bc5c81"
   },
   "kits/sw-arcology/dist/sw-arcology.html": {
    "bytes": 8199571,

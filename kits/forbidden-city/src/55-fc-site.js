@@ -106,7 +106,7 @@
       // the Clock looks into its court: drawn in the gate's frame on the side away from the gate's own front
       if (g.clock) FC.xf(Bg, g.th - Math.PI / 2, g.x, g.y0, g.z, function () { FC.drawClock(Bg, g); });
     });
-    plan.ranges.forEach(function (r) { FC.drawRange(styleB(r.style), r, seed); });
+    plan.ranges.forEach(function (r) { FC.drawRange(styleB(r.style), r, seed, FC.STAGE.doors[r.id]); });
 
     // 5. bridges, heads, lamps, arches, scaffolds
     plan.bridges.forEach(function (b) { FC.drawBridge(B, b); });

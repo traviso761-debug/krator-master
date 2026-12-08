@@ -24,7 +24,7 @@ After changing `materials.json`: `python3 tools/textures/pack.py kits/star-arcol
 | `43-sa-audit.js` | `[G data]` | `SA.audit(plan)` |
 | `45-host-stage.js` | `[web]` | renderer, lights, `BIO.init` |
 | `50-sa-kit.js` | `[draw]` | materials (library families) and the merged-bucket builder |
-| `52-sa-star.js` | `[draw]` | `SA.drawStar`, `SA.drawGate`, `SA.drawTurret` |
+| `52-sa-star.js` | `[draw]` | `SA.drawStar`, `SA.drawGate`, `SA.drawTurret`; `SA.wallWithDoors`, `SA.doorsOn`, `SA.span`: a wall cut for doorways (jambs, lintel, a leaf), which `SA.drawStar(st, B, seed, doors)` uses on a star's ground tier when a host gives it doors (the Forbidden City does; this page gives none and is unchanged) |
 | `55-sa-site.js` | `[draw]` | the ground, terraces, paved ways, parapet, stairs, pools' copings, lamps, beds, the gardens' trees, the walk records |
 | `70-sa-stage.js` | `[web]` | registers every star in core/tags, then draws |
 | `89-host-sky.js`, `89w-host-water.js` | `[G native]`, `[draw]` | the sky; the pools on core/water |

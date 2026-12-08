@@ -8,24 +8,34 @@
   var PI = Math.PI;
 
   // a range's look by stratum: roof pitch (rise per depth), eave, bay width, glazed share of a bay, piers past the eave
+  // (the bay and the pitch are the records': FC.RANGE_BAY and FC.RANGE_PITCH in 42c-fc-rooms.js, which the rooms stand on)
   var RANGE = {
-    e0: { pitch: 0.50, eave: 0.6, bay: 7.0, win: 0.60, pier: 0 },
-    e1: { pitch: 0.28, eave: 0.5, bay: 8.0, win: 0.20, pier: 0 },
-    e2: { pitch: 0.42, eave: 1.0, bay: 6.5, win: 0.60, pier: 0 },
-    e3: { pitch: 0.52, eave: 0.8, bay: 5.5, win: 0.50, pier: 1.5 },
-    e4: { pitch: 0.07, eave: 0.3, bay: 6.0, win: 0.86, pier: 0 }
+    e0: { eave: 0.6, win: 0.60, pier: 0 },
+    e1: { eave: 0.5, win: 0.20, pier: 0 },
+    e2: { eave: 1.0, win: 0.60, pier: 0 },
+    e3: { eave: 0.8, win: 0.50, pier: 1.5 },
+    e4: { eave: 0.3, win: 0.86, pier: 0 }
   };
+  Object.keys(RANGE).forEach(function (k) { RANGE[k].bay = FC.RANGE_BAY[k]; RANGE[k].pitch = FC.RANGE_PITCH[k]; });
 
-  FC.drawRange = function (B, r, seed) {
+  // `doors`: the range's ways out on its court side (FC.openings), each cut through the wall and the base course
+  FC.drawRange = function (B, r, seed, doors) {
     var p0 = r.rect[0], p1 = r.rect[1], p3 = r.rect[3], L = r.len, dp = r.depth, y0 = r.y0, h = r.h, E = RANGE[r.era];
     var u = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L], n = [(p3[0] - p0[0]) / dp, (p3[1] - p0[1]) / dp];
     function P(t, e, y) { return [p0[0] + u[0] * t + n[0] * e, y, p0[1] + u[1] * t + n[1] * e]; }
     var Nf = [n[0], 0, n[1]], Nb = [-n[0], 0, -n[1]], yr = y0 + h;
     B.face('hull', [P(0, 0, y0), P(L, 0, y0), P(L, 0, yr), P(0, 0, yr)], Nb, { uv: 6 });
-    B.face('hull', [P(0, dp, y0), P(L, dp, y0), P(L, dp, yr), P(0, dp, yr)], Nf, { uv: 6 });
+    var fa = [P(0, dp, 0)[0], P(0, dp, 0)[2]], fb = [P(L, dp, 0)[0], P(L, dp, 0)[2]], cuts = doors && doors.length ? SA.doorsOn(doors, fa, fb, n) : [];
+    if (cuts.length) SA.wallWithDoors(B, 'hull', fa, fb, n, y0, yr, cuts, { uv: 6 });
+    else B.face('hull', [P(0, dp, y0), P(L, dp, y0), P(L, dp, yr), P(0, dp, yr)], Nf, { uv: 6 });
     B.face('hull', [P(0, 0, y0), P(0, dp, y0), P(0, dp, yr), P(0, 0, yr)], [-u[0], 0, -u[1]], { uv: 6 });
     B.face('hull', [P(L, 0, y0), P(L, dp, y0), P(L, dp, yr), P(L, 0, yr)], [u[0], 0, u[1]], { uv: 6 });
-    B.beam('stone', P(0, dp + 0.2, y0 + 0.4), P(L, dp + 0.2, y0 + 0.4), 0.7, 0.8, { ends: false });
+    if (!cuts.length) B.beam('stone', P(0, dp + 0.2, y0 + 0.4), P(L, dp + 0.2, y0 + 0.4), 0.7, 0.8, { ends: false });
+    else {
+      var bt = 0;
+      cuts.forEach(function (c) { if (c.t - c.w / 2 - 0.3 - bt > 0.05) B.beam('stone', P(bt, dp + 0.2, y0 + 0.4), P(c.t - c.w / 2 - 0.3, dp + 0.2, y0 + 0.4), 0.7, 0.8); bt = c.t + c.w / 2 + 0.3; });
+      if (L - bt > 0.05) B.beam('stone', P(bt, dp + 0.2, y0 + 0.4), P(L, dp + 0.2, y0 + 0.4), 0.7, 0.8);
+    }
     // the hipped roof (near flat in the latter days), a ridge line, a soffit
     var o = E.eave, rr = yr + dp * E.pitch, hip = Math.min(L / 2 - 0.2, dp / 2);
     var A0 = P(-o, -o, yr), A1 = P(L + o, -o, yr), A2 = P(L + o, dp + o, yr), A3 = P(-o, dp + o, yr), R0 = P(hip, dp / 2, rr), R1 = P(L - hip, dp / 2, rr);
@@ -44,7 +54,18 @@
       var t0 = b * bw + bw * (1 - E.win) / 2, t1 = (b + 1) * bw - bw * (1 - E.win) / 2;
       for (var s = 0; s < r.storeys; s++) {
         var lit = KRAND.unit(KRAND.hash(seed, 72, KRAND.child(seed, r.id), b * 4 + s)) < 0.5;
-        B.face(lit ? 'glassLit' : 'glass', [P(t0, e, y0 + s * hs + 1.0), P(t1, e, y0 + s * hs + 1.0), P(t1, e, y0 + (s + 1) * hs - 0.7), P(t0, e, y0 + (s + 1) * hs - 0.7)], Nf);
+        var gn = lit ? 'glassLit' : 'glass', ya = y0 + s * hs + 1.0, yb = y0 + (s + 1) * hs - 0.7, dc = s ? [] : cuts.filter(function (c) { return c.t + c.w / 2 + 0.5 > t0 && c.t - c.w / 2 - 0.5 < t1; });
+        if (!dc.length) B.face(gn, [P(t0, e, ya), P(t1, e, ya), P(t1, e, yb), P(t0, e, yb)], Nf);
+        else {
+          // the pane, broken at the doorway (a light over the door where the storey has the height)
+          var g0 = t0;
+          dc.forEach(function (c) {
+            SA.span(B, gn, fa, fb, n, 0.1, g0, Math.min(t1, c.t - c.w / 2 - 0.5), ya, yb);
+            SA.span(B, gn, fa, fb, n, 0.1, Math.max(t0, c.t - c.w / 2), Math.min(t1, c.t + c.w / 2), c.y1 + 0.45, yb);
+            g0 = Math.max(g0, c.t + c.w / 2 + 0.5);
+          });
+          SA.span(B, gn, fa, fb, n, 0.1, g0, t1, ya, yb);
+        }
       }
     }
     for (var c = 1; c < r.storeys; c++) B.beam('gold', P(0, e + 0.12, y0 + c * hs), P(L, e + 0.12, y0 + c * hs), 0.3, 0.3, { ends: false });

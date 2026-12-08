@@ -21,7 +21,7 @@ ctx.globalThis = ctx;
   path.join(HERE, 'src', '42c-fc-rooms.js'),
   path.join(HERE, 'src', '43-fc-audit.js')
 ].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
-const FC = vm.runInContext('FC', ctx), SANCTUM = vm.runInContext('SANCTUM', ctx);
+const FC = vm.runInContext('FC', ctx), SANCTUM = vm.runInContext('SANCTUM', ctx), SA = vm.runInContext('SA', ctx);
 const audit = p => FC.audit(p).ok;
 const plan = edits => FC.plan({ seed: 1206, edits: edits });
 
@@ -71,12 +71,31 @@ T.ok('four keepers stand in every court: cast statues with closed eyes, the outw
     p1.statues.filter(t => t.point === k && /\.out\./.test(t.id)).every(t => t.pose === FC.STATUE_POSE[pt.fn])) &&
     p1.statues.every(t => t.eyes === 'closed'), p1.statues.length + ' statues');
 const rooms = FC.rooms(p1), RA = FC.auditRooms(p1, rooms);
-T.ok('every star and range has ground-floor rooms inside it, doors and windows on their walls, none overlapping',
-  RA.ok && RA.rooms >= 480, RA.ok ? RA.rooms + ' rooms in ' + RA.buildings + ' buildings' : RA.fails.slice(0, 3).join('; '));
+T.ok('every storey of every star and range is rooms inside its tier, doors and windows on their walls, none overlapping',
+  RA.ok && RA.rooms >= 2600 && RA.levels >= 4, RA.ok ? RA.rooms + ' rooms on ' + RA.levels + ' storeys in ' + RA.buildings + ' buildings, ' + RA.floor + ' m2' : RA.fails.slice(0, 3).join('; '));
+T.ok('every room is reached from a way out by doors and stairs, and a roof space lies over every tier and pitched range',
+  RA.ok && RA.exits >= 900 && RA.stairs >= 80 && RA.lofts >= 100 && rooms.filter(R => R.roof).every(R => R.furnish === false && !R.doors.length),
+  RA.exits + ' rooms with a way out, ' + RA.stairs + ' stairs, ' + RA.lofts + ' roof spaces');
+{
+  // the rooms fill a storey: on the ground floor of the Hall of Supreme Accord, nine tenths of the tier inside its outer walls
+  const st = p1.stars.find(q => q.id === 'fc.s.hall'), g = rooms.filter(R => R.building === st.id && R.level === 0 && !R.roof);
+  const a = g.reduce((s, R) => s + Math.abs(SA.polyArea(R.poly)), 0), whole = Math.abs(SA.polyArea(SA.outline(st, 0, false)));
+  T.ok('the rooms of a storey fill it: what is left is the depth of its walls', a / whole > 0.8 && a / whole < 1, Math.round(a) + ' of ' + Math.round(whole) + ' m2 (' + Math.round(100 * a / whole) + '%)');
+  const D = FC.openings(p1, rooms), n = Object.keys(D).reduce((s, k) => s + D[k].length, 0);
+  T.ok('every way out is a doorway on the wall line of its building', n >= RA.exits && Object.keys(D).every(k => D[k].every(o => {
+    const s2 = p1.stars.find(q => q.id === k), r2 = p1.ranges.find(q => q.id === k), P = s2 ? SA.outline(s2, 0, false) : r2.rect;
+    return P.some((a2, i) => { const b = P[(i + 1) % P.length], ex = b[0] - a2[0], ez = b[1] - a2[1], l = Math.hypot(ex, ez); return Math.abs((o.x - a2[0]) * -ez / l + (o.z - a2[1]) * ex / l) < 0.05; });
+  })), n + ' doorways');
+}
 T.ok('the rooms are the same on a second run', JSON.stringify(FC.rooms(plan())) === JSON.stringify(rooms));
 T.ok('the audience halls, archives, shrines and offices take the precinct\'s own programmes',
   ['fc_audience', 'fc_archive', 'fc_shrine', 'fc_office'].every(k => FC.PROGRAMS[k] && RA.kinds[k] > 0), JSON.stringify(RA.kinds));
-const GH = rooms.filter(R => R.fixtures);
+const GH = rooms.filter(R => R.fixtures.some(f => f.kind === 'column'));
+{
+  const cells = rooms.filter(R => /_cell$/.test(R.kind)), big = rooms.filter(R => !R.roof && R.furnish !== false && !R.tall && Math.abs(SA.polyArea(R.poly)) > 800);
+  T.ok('a cell is a cell (36 m2 at most), and no room but a court\'s great hall is over 800 m2', cells.length >= 150 && cells.every(R => Math.abs(SA.polyArea(R.poly)) <= 36) && big.length === 0,
+    cells.length + ' cells; ' + big.map(R => R.id + ' ' + Math.round(Math.abs(SA.polyArea(R.poly)))).slice(0, 4).join(', '));
+}
 T.ok('each court\'s great hall has two rows of columns, and an audience hall a dais dressed with the Heir\'s screen and seat',
   GH.length === 6 && GH.every(R => R.fixtures.filter(f => f.kind === 'column').length === 10) &&
     GH.filter(R => R.dress).length === GH.filter(R => R.kind === 'fc_audience').length && GH.some(R => R.dress) && GH.filter(R => R.dress).every(R => R.kind === 'fc_audience' && R.dress.some(p => p.key === 'et_court_censorate_chair')),
@@ -95,8 +114,18 @@ T.neg('a room moved out of its building fails the rooms audit',
   dx => { const p = plan(), L = FC.rooms(p); L[5].poly = L[5].poly.map(q => [q[0] + dx, q[1]]); return FC.auditRooms(p, L).ok; },
   400, 0);
 T.neg('a column in a doorway fails the rooms audit',
-  on => { const p = plan(), L = FC.rooms(p), R = L.find(q => q.fixtures); if (on) { R.fixtures[0].x = R.doors[0].at[0]; R.fixtures[0].z = R.doors[0].at[1]; } return FC.auditRooms(p, L).ok; },
+  on => { const p = plan(), L = FC.rooms(p), R = L.find(q => q.fixtures.some(f => f.kind === 'column')); if (on) { R.fixtures[0].x = R.doors[0].at[0]; R.fixtures[0].z = R.doors[0].at[1]; } return FC.auditRooms(p, L).ok; },
   true, false);
+T.neg('an upper storey with its stairs taken away fails the rooms audit',
+  cut => { const p = plan(), L = FC.rooms(p); if (cut) L.forEach(q => { if (q.level === 1) q.links = []; }); return FC.auditRooms(p, L).ok; },
+  true, false);
+T.neg('a door only one of its two rooms has fails the rooms audit',
+  cut => { const p = plan(), L = FC.rooms(p), A = L.find(q => q.doors.some(d => d.to !== 'street')), d = A.doors.find(q => q.to !== 'street'), B = L.find(q => q.id === d.to);
+    if (cut) B.doors = B.doors.filter(q => q.to !== A.id); return FC.auditRooms(p, L).ok; },
+  true, false);
+T.neg('a stair standing outside its room fails the rooms audit',
+  dx => { const p = plan(), L = FC.rooms(p), R = L.find(q => q.fixtures.some(f => f.kind === 'stair')), f = R.fixtures.find(q => q.kind === 'stair'); f.x += dx; return FC.auditRooms(p, L).ok; },
+  300, 0);
 T.neg('a door off its room\'s walls fails the rooms audit',
   d => { const p = plan(), L = FC.rooms(p); L[9].doors[0].at = [L[9].doors[0].at[0] + d, L[9].doors[0].at[1] + d]; return FC.auditRooms(p, L).ok; },
   3, 0);

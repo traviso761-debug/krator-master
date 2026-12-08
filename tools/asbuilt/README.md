@@ -119,6 +119,7 @@ core/furnish places (`KFURN` `interior()`) go through `KratorInteriors.sets.furn
 | `jimjam` | `settlements/jimjam/dist/jimjam.html` (`--index-per-unit`) | the palace's, temples' and landmarks' rooms from `furnishRoom` (90-jj-interiors), the storeys joined by core/walk's stairs; generic walls |
 | `dalab` | `settlements/dalab/dist/dalab-set.html` | the sets core/furnish places (`DAF.interior`); generic walls |
 | `highlands` | `kits/highlands/dist/highlands.html` | the sets core/furnish places (`HLF.interior`: the fortress, the hall and the rest); generic walls |
+| `forbidden-city` | `kits/forbidden-city/dist/forbidden-city.html` | `FC.asbuilt()`: `FC.rooms`' records (every storey of every star and range, the stairs as links, a `roof` record under every ring roof, crown and hipped roof); `FC.asbuiltPrepare()` furnishes every room and draws every storey's shells whole with the roofs on; the walls: the style groups (door leaves left out) and the rooms' own |
 
 ### Other pages
 

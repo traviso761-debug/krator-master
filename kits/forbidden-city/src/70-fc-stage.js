@@ -49,7 +49,9 @@
   plan.lamps.forEach(function (l) { TAGS.add({ 'class': 'furniture', key: l.id, name: 'Electric standard', at: [l.x, l.y, l.z], size: [0.9, 0.9, l.h + 1.2], tags: { culture: 'eternian', types: ['infrastructure'], setting: 'outdoor', kind: 'lamp', stratum: 'e4' }, frag: F }); });
   plan.masts.forEach(function (m) { TAGS.add({ 'class': 'infrastructure', key: m.id, name: m.name, at: [(m.a[0] + m.b[0]) / 2, m.y0, (m.a[1] + m.b[1]) / 2], size: [Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]), 5, m.h], tags: tg(m, ['infrastructure', 'military'], { fn: m.fn }), frag: F }); });
 
-  // 2. the ground, the site, and one builder per style
+  // 2. the ground, the site, and one builder per style. The rooms' records come first: the shells are cut for their ways out
+  FC.STAGE.rooms = FC.rooms(plan);
+  FC.STAGE.doors = FC.openings(plan, FC.STAGE.rooms);
   scene.add(FC.buildGround());
   var BS = {};
   function styleB(k) { if (!BS[k]) BS[k] = { B: SA.builder(), pp: [] }; return BS[k].B; }
@@ -58,7 +60,7 @@
   scene.add(site);
   FC.STAGE.groups.site = site;
   plan.stars.forEach(function (st) {
-    SA.drawStar(st, styleB(st.style), plan.seed);
+    SA.drawStar(st, styleB(st.style), plan.seed, FC.STAGE.doors[st.id]);
     BS[st.style].pp.push(st.cx, (st.tiers[0].y0 + st.tiers[0].y1) / 2, st.cz);   // one probe point a star: the merged mesh holds many
   });
   Object.keys(FC.STYLES).forEach(function (k) {

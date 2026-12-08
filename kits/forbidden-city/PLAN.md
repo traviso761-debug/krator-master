@@ -67,7 +67,7 @@ Not taken, one line each:
 | `kits/ancients/targets/sanctum` (built) | Corner radius 400 m; gates on the faces at 30° + 60°k; the Six Ministries on the corners at 60°k: Works, Revenue, Rites, Justice, War, Offices |
 | `kits/eternian/palace/BLUEPRINT.md` | Written for an earlier form of the palace; its principles hold and are kept: height is rank; emptiness is the display; the State is run from small rooms; every gate has a meaning; the ancestors live inside the palace; moat, wall and corner pavilions; the yearly first furrow |
 | `kits/eternian` (built) and its PLAN | The style: Gothic verticality, Deco setbacks, Soviet monumental mass; stepped pier bundles; alabaster and onyx in bronze tracery; "the Heirs' roofs are their skin" (metal fish-scale); celadon tile and pale buff brick for the bureaucracy; cyan only on Ancient hosts; no red, no sun rays |
-| Lore on the Heirs | 1,000 to 1,500 of them; skin of gold, silver, bronze or gunmetal; the Call; withdrawal instead of death; the dead leave by the north; carved heads have closed eyes, their metal is the dead Heir's rank, stone is a human, some are veiled |
+| Lore on the Heirs | 5,000 of them (the owner, 2026-12-08; 1,000 to 1,500 before), many living in Lux's arcology or elsewhere; skin of gold, silver, bronze or gunmetal; the Call; withdrawal instead of death; the dead leave by the north; carved heads have closed eyes, their metal is the dead Heir's rank, stone is a human, some are veiled |
 
 Not found in the lore, so proposed here: how the palace grew era by era; nursery, tutors and betrothal; which bureau sits
 under which ministry; a Censorate keep; the islands. `kits/eternian/PLAN.md`'s text on the capital is stale, and
@@ -191,7 +191,7 @@ Seven drawn styles (`FC.STYLES`) map the Star Arcology's material buckets onto f
 
 ## 7. Buildings and props: what exists, what is new
 
-The kit draws massing, and (2026-12-08) the ground floor's rooms and their furniture (section 7b). Each room kind
+The kit draws massing, and (2026-12-08) every storey's rooms and their furniture (section 7b). Each room kind
 takes these existing pieces (culture `eternian`):
 
 | Place | Existing building in `kits/eternian` it is a great version of | Existing furniture (`kits/catalog`) |
@@ -220,28 +220,37 @@ crosses its arms, the Ancestors pray, the Call stands orans), closed eyes as the
 
 ### 7b. Rooms and furniture (`src/42c-fc-rooms.js` `[G data]`, `src/57-fc-interiors.js`)
 
-`FC.rooms(plan)` gives the ground floor as plain records in the `kits/interiors` `ROOM` shape, keyed by stable ids
-(`<building>.room.<n>`), 512 of them in 104 buildings:
+`FC.rooms(plan)` gives every storey as plain records in the `kits/interiors` `ROOM` shape, keyed by stable ids
+(`<building>.room.<n>`): 2,830 rooms in 104 buildings on five storeys (1,441 on the ground, 1,195 on the second, 194
+above), 240,000 m2.
 
-| Building | Its rooms |
+| Building | Its rooms, on each storey of each tier |
 |---|---|
-| A star (hall, bureau, house, pavilion) | a hexagonal chamber set in the star's valleys (15 m to a corner; 26 m in a court's great hall), doors on the star's axis |
-| A hall or bureau also | a room in each of its six points, a door on the ambulatory, a window in each side wall |
-| A court's great hall also | in its chamber two rows of five columns along the hall's axis; in an audience hall (Supreme Accord, the Censorate's keep) a dais toward the Sanctum, dressed with three onyx screens, the seat before them and four alabaster lamps: the Heir sits withdrawn, the Sanctum at their back. Columns and dais are the room's `fixtures` (the furnisher keeps off them), the pieces on the dais its `dress` (`FC.HALL`) |
-| A range | bays along it (up to 8), a door on the court, a window on the back wall |
-| The candidates' cells, the Withdrawn's cells | cells along the range (up to 14), a door each |
+| A star (hall, bureau, house, pavilion) | a hexagonal chamber set in the star's valleys (15 m to a corner; in a court's great hall as wide as leaves a ring of rooms, to 26 m, and two storeys tall); an aisle between each two points and each point itself cut across into rooms of about 9 m, a tip room at each point; ways out on the points its kind opens. A tier too small for that is one star-shaped room |
+| A court's great hall also | in its chamber two rows of five columns along the hall's axis; in an audience hall (Supreme Accord, the Censorate's keep) a dais toward the Sanctum, dressed with three onyx screens, the seat before them and four alabaster lamps. Columns and dais are the room's `fixtures` (the furnisher keeps off them), the pieces on the dais its `dress` (`FC.HALL`) |
+| A range | a room to a bay, a door on the court; on an upper storey a gallery along the court side and a room to a bay off it |
+| The candidates' cells, the Withdrawn's cells | two cells to a bay, a door each, none over 36 m2 |
+| Stairs | 88 flights and one ladder, each a `stair` fixture in the room below and a `stairwell` in the room above, the two rooms in each other's `links`; a range's is a steep flight along its back wall |
+| Roof spaces | 129 `loft` records (`roof: true`, not furnished): the void under each ring roof, crown and pitched roof |
 
 The chamber's kind follows the building's function (`FC.ROOM_KINDS`): `fc_audience` (the Hall of Supreme Accord, the
 Hall of Petitions, the Keep of the Censorate), `fc_shrine`, `fc_archive`, `fc_office`, and the furnisher's own
 `living`, `bedroom`, `kitchen`, `store`, `workshop`, `barracks`, `dormitory`, `school`, `antechamber`,
-`et_exam_cell`, `et_withdrawn_cell`. `FC.auditRooms` checks, on the records alone, that every room lies inside its
-building, every door and window on a wall of its room, and no two rooms of a building overlap.
+`et_exam_cell`, `et_withdrawn_cell`; the rooms round it cycle through the building's list. `FC.auditRooms` checks, on
+the records alone, that every room lies inside its tier, every door is given in both rooms it joins and lies on a wall
+of each, no two rooms of a storey overlap, every stair stands in its rooms clear of their doors, and every room is
+reached from a way out through doors and stairs. `FC.openings` gives the doorways the shells are cut for (1,062); the
+star and range drawers cut them (`SA.wallWithDoors`: jambs, lintel, a bronze leaf).
 
-The page furnishes a room when its court is first shown (512 rooms take ten seconds in software GL) and draws one
-court at a time, roofs off, as a plan cut: each building's footprint solid from the court to 2.4 m above its floor,
-the rooms carved into it. 5,384 pieces, 4,407 of them Eternian, none unreachable from its door (`IX.audit`), no
-required piece missing; a court is 900 pieces and 400 k triangles. The Interiors control (key I) follows the camera;
-five views pin a court.
+The page draws a court's rooms whole (floor, walls with their door gaps, doorways through the walls' depth, ceilings,
+stairs) and shows them roofs off, cut 2 m over one storey's floor (the Interiors control, key I; Storey, key U); a
+building lower than the storey stays open at its own top. A room over 75 m2 takes its kind's programme scaled by its
+floor (`FC.FURN`). Furnished whole: 2,653 rooms, 45,067 pieces, 36,793 of them Eternian (82%), none unreachable from
+its door (`IX.audit`), no required piece missing. A court's storey is 190 rooms, 4,400 pieces and 1.8 M triangles, so
+the furniture comes by distance (`FC.LOD`): batched in 36 m cells, every piece of a cell within 140 m of the camera,
+its large pieces to 360 m, nothing beyond (55 and 110 m for an eye under the cut).
+
+**The as-built tool** (`tools/asbuilt`, adapter `forbidden-city`; `asbuilt/REVIEW.md`): 2,472 findings on the first run, 6 on the last.
 
 New pieces this scope would need (not made): a dynamo and switchboard set, a printing press, an examination cell, a
 carver's scaffold and half-cut colossus, a wash house, a kitchen range at palace scale, a quarantine cage for relics, a
@@ -263,8 +272,8 @@ household 20, works 28, archive 70, shrine 90, store 120, ceremony 400).
 | Gates | 18 |
 | Carved heads | 241 (7 veiled), beside the Sanctum's own |
 
-About 15% of an 85,000 capital working inside the wall: a court city, not a residence. The 1,000 to 1,500 Heirs live in
-the Sanctum; those living in here are bondservants, guards and the watch. `AREAS.md` has the tables by use, stratum and
+About 15% of an 85,000 capital working inside the wall: a court city, not a residence. The Heirs (5,000 in the State, each with a suite in the Sanctum,
+many of them living elsewhere) live in the Sanctum; those living in here are bondservants, guards and the watch. `AREAS.md` has the tables by use, stratum and
 court, and every named building.
 
 The audit's rules (each a plain function on the records; the node test holds a fault and a fix for ten of them): on the
@@ -294,10 +303,12 @@ people and floor inside the brief.
 ## 10. Next steps (not done)
 
 1. The owner's rulings on section 9, then names into `LORE.md` 6.19 as fact.
-2. Interiors, further: the upper floors and the rest of each ground floor (the plan cut shows what has no room yet as
-   solid); the bureaus as `core/hall` programmes; a throne of the Heirs' own (the dais takes the catalogue's Censorate chair
-   today) and the other new pieces of section 7.
-3. The Sanctum in full in place of its stand-in (the target's own fragments read in place). The stand-in is now drawn
+2. Interiors, further: rooms laid out for their office (the bureaus as `core/hall` programmes, in place of kinds
+   cycled round a chamber); stairwells cut through their slabs; rooms in the gatehouses and corner towers; the plan cut
+   in `core/walk`; a cheaper far form of a piece (today a piece past its range is not drawn); a throne of the Heirs' own
+   (the dais takes the catalogue's Censorate chair today) and the other new pieces of section 7.
+3. The Sanctum in full in place of its stand-in (the target's own fragments read in place), and its interiors:
+   `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` (2026-12-08), written from what this kit's as-built runs taught. The stand-in is now drawn
    from the target's star records (tiers, faces, terraces, bands, windows), so it follows the target as it changes.
 4. Fulcrum itself: a `core/city` plan round the outer moat joined at `FC.portals()` (six ramp feet, one of them out only), on ground cut from the scale model.
 5. A Godot exporter for the plan records (they are engine-neutral already).

@@ -4,20 +4,57 @@
 // the points, a cyan gem on each facet), the paved terrace the next tier stands on; on the top tier the faceted crown
 // and the spire with its gold bands and cyan crystal; gold-capped finial pillars on the terrace tips (the owner's
 // reference: the Ancient gate's pillar clusters). Draws what the record says; decides nothing.
+// A caller with room records may pass the doorways of the lowest tier (`doors`: [{x, z, n: [nx, nz], w, h, y}], each on
+// the tier's wall line): the wall, the base course and the glazed ribbon are cut for each, no fin stands in one, and it
+// gets a gold frame and a leaf (bucket `bronze.door`). With no doors the star is drawn exactly as before.
 (function () {
   'use strict';
 
   function lerp2(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
   function tone(seed, a, b, lo, hi) { return lo + (hi - lo) * KRAND.unit(KRAND.hash(seed, a, b)); }
 
-  SA.drawStar = function (st, B, seed) {
+  // the doorways that stand on the wall from a to b (N out of it): [{t along it, w, y0, y1}], in order
+  SA.doorsOn = function (doors, a, b, N) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, out = [];
+    (doors || []).forEach(function (o) {
+      var t = (o.x - a[0]) * ux + (o.z - a[1]) * uz, off = Math.abs((o.x - a[0]) * N[0] + (o.z - a[1]) * N[1]);
+      if (off < 0.35 && o.n[0] * N[0] + o.n[1] * N[1] > 0.7 && t - o.w / 2 > 0.3 && t + o.w / 2 < L - 0.3) out.push({ t: t, w: o.w, y0: o.y, y1: o.y + o.h });
+    });
+    return out.sort(function (p, q) { return p.t - q.t; });
+  };
+  // a wall's face from a toward b between t0 and t1, off the line by `off` along N
+  SA.span = function (B, name, a, b, N, off, t0, t1, y0, y1, opt) {
+    if (t1 - t0 < 0.02 || y1 - y0 < 0.02) return;
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, x = a[0] + N[0] * off, z = a[1] + N[1] * off;
+    B.face(name, [[x + ux * t0, y0, z + uz * t0], [x + ux * t1, y0, z + uz * t1], [x + ux * t1, y1, z + uz * t1], [x + ux * t0, y1, z + uz * t0]], [N[0], 0, N[1]], opt);
+  };
+  // a wall with its doorways cut, and each doorway's frame, leaf and step
+  SA.wallWithDoors = function (B, name, a, b, N, y0, y1, cuts, opt) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, tt = 0;
+    function at(t, off, y) { return [a[0] + ux * t + N[0] * off, y, a[1] + uz * t + N[1] * off]; }
+    cuts.forEach(function (c) {
+      SA.span(B, name, a, b, N, 0, tt, c.t - c.w / 2, y0, y1, opt);
+      SA.span(B, name, a, b, N, 0, c.t - c.w / 2, c.t + c.w / 2, c.y1, y1, opt);
+      SA.span(B, name, a, b, N, 0, c.t - c.w / 2, c.t + c.w / 2, y0, c.y0, opt);
+      tt = c.t + c.w / 2;
+      B.beam('gold', at(c.t - c.w / 2 - 0.15, 0.16, c.y0), at(c.t - c.w / 2 - 0.15, 0.16, c.y1 + 0.3), 0.3, 0.36);
+      B.beam('gold', at(c.t + c.w / 2 + 0.15, 0.16, c.y0), at(c.t + c.w / 2 + 0.15, 0.16, c.y1 + 0.3), 0.3, 0.36);
+      B.beam('gold', at(c.t - c.w / 2 - 0.3, 0.16, c.y1 + 0.15), at(c.t + c.w / 2 + 0.3, 0.16, c.y1 + 0.15), 0.36, 0.3);
+      SA.span(B, 'bronze.door', a, b, N, -0.2, c.t - c.w / 2, c.t + c.w / 2, c.y0, c.y1, { uv: 1.6 });
+    });
+    SA.span(B, name, a, b, N, 0, tt, L, y0, y1, opt);
+  };
+
+  SA.drawStar = function (st, B, seed, doors) {
     var cx = st.cx, cz = st.cz, big = st.tiers[0].R > 60;
     st.tiers.forEach(function (t, k) {
-      var P = SA.outline(st, k, false), n2 = P.length;
+      var P = SA.outline(st, k, false), n2 = P.length, open = k === 0 && doors && doors.length ? doors : null;
       // 1. walls, decks: glazed ribbons, string courses, fins
-      B.walls('hull', P, t.y0, t.y1, { uv: 6 });
+      if (!open) B.walls('hull', P, t.y0, t.y1, { uv: 6 });
       for (var i = 0; i < n2; i++) {
         var a = P[i], b = P[(i + 1) % n2], N = SA.edgeOut(P, i), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        var cuts = open ? SA.doorsOn(open, a, b, N) : [];
+        if (open) SA.wallWithDoors(B, 'hull', a, b, N, t.y0, t.y1, cuts, { uv: 6 });
         var o = 0.10, ax = a[0] + N[0] * o, az = a[1] + N[1] * o, bx = b[0] + N[0] * o, bz = b[1] + N[1] * o;
         var inset = Math.min(2.2, L * 0.2) / L;
         t.decks.forEach(function (d, di) {
@@ -26,20 +63,34 @@
           var lit = KRAND.unit(KRAND.hash(seed, KRAND.child(seed, d.id), i)) < 0.55;
           var gy0 = d.y + Math.min(1.0, d.h * 0.22), gy1 = d.y + d.h - Math.min(0.9, d.h * 0.2);
           var p0 = lerp2([ax, az], [bx, bz], inset), p1 = lerp2([ax, az], [bx, bz], 1 - inset);
-          B.face(lit ? 'glassLit' : 'glass', [[p0[0], gy0, p0[1]], [p1[0], gy0, p1[1]], [p1[0], gy1, p1[1]], [p0[0], gy1, p0[1]]], [N[0], 0, N[1]]);
+          if (cuts.length && di === 0) {
+            // the ribbon, broken at each doorway
+            var g0 = inset * L;
+            cuts.forEach(function (c) { SA.span(B, lit ? 'glassLit' : 'glass', a, b, N, o, g0, Math.min(c.t - c.w / 2 - 0.5, L - inset * L), gy0, gy1); g0 = Math.max(g0, c.t + c.w / 2 + 0.5); });
+            SA.span(B, lit ? 'glassLit' : 'glass', a, b, N, o, g0, L - inset * L, gy0, gy1);
+          } else B.face(lit ? 'glassLit' : 'glass', [[p0[0], gy0, p0[1]], [p1[0], gy0, p1[1]], [p1[0], gy1, p1[1]], [p0[0], gy1, p0[1]]], [N[0], 0, N[1]]);
           if (di > 0) B.beam('gold', [a[0] + N[0] * 0.18, d.y, a[1] + N[1] * 0.18], [b[0] + N[0] * 0.18, d.y, b[1] + N[1] * 0.18], 0.32, 0.32, { ends: false });
         });
         // mullion fins every ~7 m (only on the big halls: the small ones read better plain)
         if (big || st.kind === 'satellite') {
           var nf = Math.max(1, Math.floor(L / 7));
           for (var f = 1; f < nf; f++) {
-            var q = lerp2(a, b, f / nf);
+            var q = lerp2(a, b, f / nf), ft = f / nf * L;
+            if (cuts.some(function (c) { return Math.abs(ft - c.t) < c.w / 2 + 0.6; })) continue;
             B.beam('gold', [q[0] + N[0] * 0.22, t.y0 + 0.6, q[1] + N[1] * 0.22], [q[0] + N[0] * 0.22, t.y1 - 0.4, q[1] + N[1] * 0.22], 0.22, 0.42, { ends: false });
           }
         }
         // eave and base courses
         B.beam('gold', [a[0] + N[0] * 0.3, t.y1, a[1] + N[1] * 0.3], [b[0] + N[0] * 0.3, t.y1, b[1] + N[1] * 0.3], 0.6, 0.6, { ends: false });
-        if (k === 0) B.beam('stone', [a[0] + N[0] * 0.35, t.y0 + 0.45, a[1] + N[1] * 0.35], [b[0] + N[0] * 0.35, t.y0 + 0.45, b[1] + N[1] * 0.35], 0.9, 0.9, { ends: false });
+        if (k === 0 && !cuts.length) B.beam('stone', [a[0] + N[0] * 0.35, t.y0 + 0.45, a[1] + N[1] * 0.35], [b[0] + N[0] * 0.35, t.y0 + 0.45, b[1] + N[1] * 0.35], 0.9, 0.9, { ends: false });
+        else if (k === 0) {
+          // the base course, stopped each side of a doorway
+          var bt = 0, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, seg = function (t0, t1, e0, e1) {
+            if (t1 - t0 > 0.05) B.beam('stone', [a[0] + ux * t0 + N[0] * 0.35, t.y0 + 0.45, a[1] + uz * t0 + N[1] * 0.35], [a[0] + ux * t1 + N[0] * 0.35, t.y0 + 0.45, a[1] + uz * t1 + N[1] * 0.35], 0.9, 0.9, { ends: true });
+          };
+          cuts.forEach(function (c) { seg(bt, c.t - c.w / 2 - 0.3); bt = c.t + c.w / 2 + 0.3; });
+          seg(bt, L);
+        }
       }
       // 2. the folded ring roof and its terrace, or the crown. The ring folds once: a steep lower skirt with stepped
       // seams (the references' chevron steps) up to a gold fold line, then a shallower upper slope to the terrace.
