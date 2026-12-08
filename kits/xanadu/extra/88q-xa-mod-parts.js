@@ -138,3 +138,40 @@ XMOD_DRAW.mat=c=>{const w=Math.min(c.bw-.3,2.8),d=1.2,y=c.y+2.45;xmodReg(c,w/2,y
 XMOD_DRAW.hood=c=>{const w=Math.min(c.bw-.4,2.6),d=.85,y=c.y+2.7;xmodReg(c,w/2,y+.3);const m=xmodAt(c,0,d/2,c.zb);
  kput('vWood',[m[0],y,m[1]],vQ(c.ry,.32,0),[w,.06,d+.1],c.col.tim);
  for(const s of[-1,1]){const b=xmodAt(c,s*(w/2-.15),0,c.zb);xnBracket(b[0],y-.05,b[1],c.ry,d-.1,.45,.12,c.col.tim,'xArm');}};
+
+/* ---------------------------------------------------------------- the context frames' doors and the arcade (MC2) */
+/* a ghat house's boat store: a wide plank door under a beam, a mooring post before it */
+XMOD_DRAW.boat=c=>{const wv=xmodWoodV();xmodReg(c,1.2,c.y+2.7);vnDoor(c.x,c.y,c.zb,c.ry,2.0,2.25,wv,c.col.tim,c.col.tim,false);
+ const l=xmodAt(c,0,.12,c.zb);vB('vWood',l[0],c.y+2.3,l[1],2.6,.22,.26,c.ry,c.col.tim);
+ const m=xmodAt(c,.9,.9,c.zb);vPst('vPost',m[0],0,m[1],.12,1.0,c.col.tim);};
+/* a byre's door: a low wide plank door, a manger trough beside it */
+XMOD_DRAW.byre=c=>{const wv=xmodWoodV();xmodReg(c,1.0,c.y+2.5);vnDoor(c.x,c.y,c.zb,c.ry,1.5,2.0,wv,c.col.tim,c.col.tim,false);
+ const l=xmodAt(c,0,.12,c.zb);vB('vWood',l[0],c.y+2.05,l[1],2.0,.2,.24,c.ry,c.col.tim);
+ const t=xmodAt(c,-1.15,.35,c.zb);vB('vWood',t[0],c.y,t[1],.7,.45,.4,c.ry,c.col.tim);xmodFlight(c,1.6);};
+/* the arcade: pointed arches c.d out from the shop fronts, their slab roofing the walk, the walk paved at the plinth's height */
+XMOD_DRAW.arcade=c=>{const d=c.d||2.2,h=Math.min(c.h-.15,2.95),dep=.45;vnReg('pointed arcade ('+c.slot+')',c.x,c.zb+d/2,c.wt/2,c.y+h+.4);
+ xnArcade(c.x,c.y,c.zb+d-dep,0,c.wt,h,c.n,'xArchW',c.col.wall,dep,{open:true});
+ vB('xWashB',c.x,c.y+h,c.zb+(d-dep)/2,c.wt,.3,d-dep,0,c.col.wall);
+ if(c.P>.05)vB('vStone',c.x,0,c.zb+d/2,c.wt,c.P,d,0,c.col.stone);};
+
+/* ---------------------------------------------------------------- a trade's yard (yard.<n>: c.x, c.z the patch's centre, c.w x c.d) */
+const xmodYardPosts=(c,x0,x1,z,h)=>{for(const x of[x0,x1])vPst('vPost',x,0,z,.09,h,c.col.tim);vBeam([x0,h-.05,z],[x1,h-.05,z],.06,c.col.tim,'vWood');};
+XMOD_DRAW.netrack=c=>{const w=Math.min(c.w,3.2);xmodReg(c,w/2,2);xmodYardPosts(c,c.x-w/2+.2,c.x+w/2-.2,c.z,1.9);
+ vB('vClothB',c.x,.5,c.z,w-.6,1.3,.04,0,xC(0x8a7a5a));};
+XMOD_DRAW.vats=c=>{const n=Math.max(2,Math.min(3,Math.floor(c.w/1.1))),dy=[0x2a3a8a,0xa8302a,0xc89a28];xmodReg(c,c.w/2,1);
+ for(let i=0;i<n;i++){const x=c.x-(n-1)*.55+i*1.1;vPst('vClayPot',x,0,c.z,.42,.75,xC(0x9a5a38));vB('vClothB',x,.74,c.z,.6,.03,.6,0,xC(dy[i%3]));}};
+XMOD_DRAW.frames=c=>{const w=Math.min(c.w,3.0);xmodReg(c,w/2,2);xmodYardPosts(c,c.x-w/2+.15,c.x+w/2-.15,c.z,1.8);
+ vBeam([c.x-w/2+.15,.35,c.z],[c.x+w/2-.15,.35,c.z],.05,c.col.tim,'vWood');vB('vClothB',c.x,.45,c.z,w-.5,1.25,.03,0,c.col.cloth);};
+XMOD_DRAW.kiln=c=>{const s=Math.min(1.5,c.d,c.w-.3);xmodReg(c,s/2+.2,2.2);vB('xWashB',c.x,0,c.z,s,1.1,s,0,xC(0x9a6a48));
+ vPst('vClayPot',c.x,1.1,c.z,s*.32,.9,xC(0x7a4a30));for(let i=0;i<3;i++)vPst('vClayPot',c.x+s/2+.25,0,c.z-.4+i*.4,.14,.35,xC(0xa86a40));};
+XMOD_DRAW.hives=c=>{const n=Math.max(2,Math.min(4,Math.floor(c.w/.8)));xmodReg(c,c.w/2,1);vB('vWood',c.x,0,c.z,n*.75,.4,.55,0,c.col.tim);
+ for(let i=0;i<n;i++)vB('vWood',c.x-(n-1)*.375+i*.75,.4,c.z,.5,.5,.45,0,xC(0xb08a50));};
+XMOD_DRAW.threshing=c=>{const s=Math.min(c.w-.2,c.d+.2,2.6);xmodReg(c,s/2,1);vB('vStone',c.x,0,c.z,s,.08,Math.min(s,c.d),0,c.col.stone);
+ kput('vThatchB',[c.x+s*.2,.3,c.z],null,[.9,.5,.8],xC(0xc8a858));};
+XMOD_DRAW.stall=c=>{const w=Math.min(c.w,2.8),d=Math.min(c.d,1.8);xmodReg(c,w/2,2);
+ for(const s of[-1,1])vPst('vPost',c.x+s*(w/2-.15),0,c.z-d/2+.2,.08,1.7,c.col.tim);
+ kput('vThatchB',[c.x,1.85,c.z],qEuler(-.25,0,0),[w,.1,d],xC(0xb09a58));vB('vWood',c.x,0,c.z+.1,w*.6,.45,.35,0,c.col.tim);};
+XMOD_DRAW.mani=c=>{xmodReg(c,.6,3.2);vB('vStone',c.x,0,c.z,.9,.3,.9,0,c.col.stone);vPst('vPost',c.x,.3,c.z,.32,.85,c.col.gold||xC(0xc8a040));
+ xnFlagpole(c.x+.6,0,c.z,3.0,c.col.cloth);};
+XMOD_DRAW.rill=c=>{const w=c.w-.2;xmodReg(c,w/2,.5);vB('vStone',c.x,0,c.z,w,.12,.3,0,c.col.stone);
+ for(const s of[-1,1])vB('vWood',c.x,0,c.z+s*(c.d/4+.15),w,.22,Math.max(.4,c.d/2-.4),0,xC(0x5a4a30));};

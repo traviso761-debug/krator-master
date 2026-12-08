@@ -140,3 +140,11 @@ skips it (`BUILD_FAILS`); measured on the page it is unchecked.
 - **`xa_ghat`'s wet steps are a stand-in** (`extra/88k-xa-landing.js`, 2026-11-23): the library's `stone.cut` (the kit's `vStone`)
   darkened to 55 % until `stone.ghat.wet` is delivered (`core/materials/PROMPTS-NEEDED.md` section 59); then the wet steps,
   the weed line and the washing slabs take it.
+
+## Modular estimates (2026-12-07, `extra/88p`-`88r`)
+
+The record's triangle estimate (`XMOD.PARTS[*].tris`, summed into `H.tris` and held under `XMOD.CAP`) runs up to 1.4 x low
+against what `xmodDraw` makes: a middle house at seed 21 draws 12,170 against its 12,000 cap, a poor fisher's 5,064 against 5,000.
+`tests/test-modular-draw.js` never measured this before 2026-12-07 (it read the record off the wrong group), and now holds the
+drawn count under the cap plus 10 %. Raising the estimates would move every default record (the cap rule drops other parts), so
+it waits for a pass that is allowed to move the menu.

@@ -207,7 +207,7 @@ The trade decides each town's `place` input, so a dyer town's yards carry vats a
 - **The check.** Every lot lies inside the town's drawn radius, at most half the gap to the next town (xs01's drawn town points). A town that still does not fit is reported to the owner, not moved or merged by this plan.
 
 **Pieces needed:**
-- a `stilt`/`ghat` frame: a boat-store ground storey on piles or a ghat step, the home above;
+- a `ghat` frame (built in MC2; the stilt is this frame): a boat-store ground storey on a low plinth at the water's step, the home above;
 - the `yard` slot, with trade dress (nets, vats, kilns, hives, drying racks);
 - a smaller poor lot (10x10).
 
@@ -269,7 +269,7 @@ window grids, every house with a shrine room, the spoke colour of its Order's qu
 
 **Pieces needed:**
 - a `farm` place style: fodder roof, a stable or byre ground storey for the glyptodont, a threshing yard in the `yard` slot;
-- a small 8x10 hut frame for the poorest.
+- a hut frame for the poorest (built in MC1: one storey, two bays, on the poor lot or the 10 m small lot).
 
 **Kept:** the works (`88g`, `88l`), shrines, mills and fixed farm pieces.
 
@@ -288,12 +288,12 @@ Every city above needs the same five pieces first. They are stage MC0.
      - **high:** `xa_andean_*` (cholet paint, Andean massing), `xa_house_turk_*` (the Turkish timber house), the `_palopo` twins (painted), `xa_rich_d` (the haveli round its court), `xa_rich_a/b/c` (the hand-composed rich houses);
      - **low:** fixed houses that a modular frame imitates: `xa_mid_d` (a roof court with a rabsel), the `_badgir` twins (modular houses take the `badgir` top), and the plain blocks among `xa_poor_a/b/c` and `xa_mid_a/b/c`.
      
-     MC0 measures this rather than guessing it. For each fixed def, the test finds the nearest modular signature class (frame, storeys, roof kind, footprint within 2 m) over 10,000 seeds. A def with a near twin gets the low weight. The owner looks at the list once.
+     **As built (MC0, 2026-12-07): a hand table, `XMODCITY.DISTINCT` in `88v`,** not a measured one: the fixed defs draw from many builders and carry no signature to compare, so a measure would only restate this list. High (3): the Andean houses, the Turkish houses, the Palopó twins, `xa_rich_a`-`d`; plain (1): `xa_poor_a`-`d`, `xa_mid_a`-`c`; low (0.5): `xa_mid_d` and the `_badgir` twins. `test-modular-city.js` holds the order (a high def is drawn more often than a plain one, a plain one more than a low one). The owner looks at the table once.
 4. **The district mix** (the owner, 2026-12-07: each house draws its own style; a district may favour some mixes).
    - A district record `{id, wealth mix, frame weights, part weights, fixedShare, fixed weights}` passes through `E.house({..., mix})` to `frameOf`, `styleOf` and `fill`, which already receive `o`.
    - The weights multiply the menus' own weights, for example:
      - Kirstabal: `badgir` up;
-     - the lake shore: `row` and `stilt` up;
+     - the lake shore: `row` and `ghat` up;
      - Erehwon's market streets: `arcade` up.
    - Every house still draws its own palette, windows, roof and tops. There is no shared district style.
    - This is a change in Xanadu's spec, not the engine. It must not move any record that has no mix: the 30,000-record digest stays.
@@ -375,6 +375,14 @@ Every stage:
 | **MC8** | **Erehwon, Godot-native**, inside the grand-capital plan's E3 (section 2.1): `lay_erewhon.js` picks fixed or modular per lot from the district mixes and writes `key` and the menu entry `v`; the capital's larger menu (48 a wealth) | `godot/data/erewhon/erewhon-laid.json` (git-ignored, regenerated); the Erehwon kit pack; no page | a node test of `lay_erewhon.js` (every modular lot's record passes its rules on its lot; the 25 % fixed share; no overlap); headless Godot: the city mounts, every modular house's street door opens and its rooms are free; E4's five viewpoint shots |
 | **MC9** | **Godot: the seed menu** (M5; the owner, 2026-12-07): a menu of seeds per wealth (`xa_mod_<wealth>#0..23`, the same for XSMOD and QMOD; 48 for Erehwon) packed as protos with `userData.rooms`/`userData.walk` in the proto meta; towns write the menu entry `v` per lot, so Godot draws exactly the page's house | kit packs (`tools/kit_pack.py`), `xanadu_lake_town.gd` first | headless Godot test: every lake town mounts, every modular house's street door opens and its rooms are free (`xa_rooms.gd`); `xanadu_open_test.gd` unchanged |
 
+**Stages MC-1 to MC2, as built (2026-12-07, branch `claude/xanadu-modular-plan-982fd6`).**
+- **MC-1:** `xanadu-modular.html` rebuilt and verified with its interiors on the arc lane.
+- **MC0:** `kits/xanadu/extra/88v-xa-mod-city.js` (`XMODCITY`: `lotSeed`, `lotPick`, `dims`, `houseId`, `house`, `check`, `DISTINCT`) and `kits/xanadu/tests/test-modular-city.js` (the 30,000-record digest pinned, the 25 % share, the distinct order, a district's frame and part factors, the menu seeds, every option under the rules, three `T.neg`s). XMOD takes the town's options as `o.frame`, `o.mix` (`{frame, part}` factors), `o.trade` and `o.small`; a record with none is unchanged. 88v is read in place by the tests and goes on a page with the first town that uses it (MC3): the modular page carries no town.
+- **MC1:** the frames `terrace` (a storey stepping back over the one below on each floor, depth only, so the stairs run up a shared side wall), `rowend` (a party wall to the west), `hut` (one storey, two bays), and the small poor lot (10 x 10, `o.small`).
+- **MC2:** the `yard` slots behind the house (`yard.<n>`, from the trade's table `XMOD.TRADES`: fisher, dyer, weaver, potter, beekeeper, farmer, herder, gardener, silk, devout), a back door `B.0.0` onto the yard (on a ground big enough to keep the planner's stair clear of it; a small house reaches its yard by the side passage), a workshop room on the ground for the trades that work indoors, a byre door in an ell's wing for farmers and herders; the frames `ghat` (a boat store under the home) and `arcade` (a shop row behind a pointed arcade). The sheet shows one row of each (`targets/modular/89z-rows.js`).
+- **Not done in MC2:** the yards hold no goods yet, so no `cargo_amounts.json` entries (the vats, hives and kiln are drawn empty: a town that stocks them declares them); the trades are XMOD's own table, not mapped from Xanadu's `XA_TRADES` (MC3 maps the lake towns' trades on to it).
+- **Found on the way:** `test-modular-draw.js` never measured the drawn triangles (it read the record off the wrong group). It does now, and the record's estimates run up to 1.4 x low against the drawn count (`kits/xanadu/KNOWN_ISSUES.md`, "Modular estimates").
+
 MC3 needs only MC0. MC1 and MC2 can run in parallel with MC3 because the lake towns start on the existing frames. MC4 and MC5 can run side by side once MC3 lands. MC9 can start after MC3. MC8 needs MC9 and the grand-capital plan's E1-E2.
 
 A native Godot drawer for every record (`KBuild`; it was MC10) is not planned: the owner chose the seed menu (2026-12-07). It stays a proposal (`core/modhouse/PROPOSALS.md` P7) for the player settlement builder.
@@ -410,4 +418,4 @@ A native Godot drawer for every record (`KBuild`; it was MC10) is not planned: t
 
 ## 8. Questions
 
-The first draft's seven questions are answered (the owner, 2026-12-07; the top of this file). One is left, for the owner's look, not a decision now: after MC0, the list of fixed defs that the test finds to have a near modular twin, and so get the low weight.
+The first draft's seven questions are answered (the owner, 2026-12-07; the top of this file). One is left, for the owner's look, not a decision now: the `distinct` table (section 3, item 3, as built in `88v`), which fixed defs get the low weight.
