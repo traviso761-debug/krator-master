@@ -18,4 +18,4 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `40-fu-plan.js` | 8 |  |
 | `89-rows.js` | 2 |  |
 | `90z-fu-world.js` | 14 |  |
-| `99-host-z-fu-api.js` | 4 |  |
+| `99-host-z-fu-api.js` | 5 |  |

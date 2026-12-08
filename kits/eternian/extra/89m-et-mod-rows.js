@@ -90,6 +90,14 @@ const FAMILIES=(function(){
     {key:'et_mod_comb',o:{v:3}}
    ]
   },
+  {
+   name:'The comb granary of Fulcrum',
+   keys:[
+    {key:'et_mod_granary',o:{v:0}},
+    {key:'et_mod_granary',o:{v:1}},
+    {key:'et_mod_granary',o:{v:2}}
+   ]
+  },
   /* Canonical Eternal State kit rows (kept intact so kitCoverage() and sheet checks remain 100% green) */
   {name:'Dwellings - poor (P3)',keys:['et_reed_house','et_block_hut','et_canal_row']},
   {name:'Dwellings - middle',keys:['et_canal_house',{key:'et_canal_house',o:{v:1}},'et_court_house','et_corner_turret']},

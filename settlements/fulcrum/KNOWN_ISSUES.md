@@ -4,7 +4,7 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
 
 1. **One ward of 127.** Only `fu:w.n1.3.b.s` is filled and drawn. Its neighbours are bare ground past the canals. The
    city is drawn in cells by distance (`PLAN.md` section 13) from step F4 on.
-2. **No far forms.** Every building is drawn at full detail with its furniture: 1.71 M triangles for 7.6 ha. The whole
+2. **No far forms.** Every building is drawn at full detail with its furniture: 1.67 M triangles for 7.6 ha. The whole
    city cannot be drawn this way. `FC.LOD` (the Forbidden City's cells) is to be lifted into `core/lod` before F3 is
    called done; it is not lifted yet.
 3. **The ground is a plain vertex-coloured heightfield** on a 1.5 m grid: flagged pads, grey streets, green yards, a
@@ -23,8 +23,10 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
    taken yet.
 8. **No people, no sim.** `core/simulation`, `core/region` and `core/charactermodels` are not on the page. The people
    and jobs of a piece are planning figures in `src/40-fu-plan.js`, not the kit's `needOf`.
-9. **Goods have no stores yet.** The market hall and the landing are drawn; no stock is laid in them
-   (`godot/krator/CARGO.md`). The warehouse piece is declared and no grammar of this ward places it.
+9. **The store is a number, not a stock.** The comb granary by the landing holds 2,031 t by its record (`ETGRAN`,
+   bins of real volume), but no heap is laid in its bins, nothing is in the market hall, and no barge unloads: the sim's
+   stocks and `KratorItemCatalog.instantiate_cargo` are owed (`godot/krator/CARGO.md`). The granary's leg faces where
+   the seed turned it, not the landing. The warehouse piece is declared and no grammar of this ward places it.
 10. **The suite tower's cap is a placeholder** (62 m), until the Sanctum podium's parapet is measured (step F0).
 11. **No as-built run** (`tools/asbuilt`) has been made of the ward.
 12. **No `BUDGETS.json`**: the page is under every default ceiling. Write one with the measured numbers when the second

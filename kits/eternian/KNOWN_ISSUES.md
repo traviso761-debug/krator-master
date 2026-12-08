@@ -127,6 +127,18 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] **`extra/88t` and `extra/88u` are not in PORT.md** (`tools/audit_port.py` reads `src/` only): `88t` is `[G data]`, `88u` `[draw]`.
   The same holds for the comb house: `88v` is `[G data]`, `88w` `[draw]`.
 
+### The comb granary (`ETGRAN`, `et_mod_granary`, 2026-12-08)
+
+- [ ] **The bins are solid as drawn.** A bin is a shut prism: the grain in it is the record's number, not a heap. The sim
+  is to lay the heap (`godot/krator/CARGO.md`, the "storage" kind) and the gauge is to show its level.
+- [ ] **The grain's density is a default** (`ETGRAN.GRAIN_KG_M3`, 770): `ETGRAN.holds(H, kgM3)` takes the good's own
+  `kg_m3` from `CANONICAL_TRADE_GOOD_MAP`, which has no bulk grain row yet.
+- [ ] **No way up.** No stair or ladder to the head house; the leg and the chutes are shapes, with no buckets or belt.
+- [ ] **Seven bins only.** The plan's nineteen-bin granary (on a comb's middle nineteen lots) is not drawn.
+- [ ] **The leg faces +z**, a piece's front: a city must turn the granary so the leg meets its quay. `KCITY.hex.infill`
+  turns a flower by the seed, not toward the water.
+- [ ] `extra/88x` is `[G data]`, `88y` `[draw]`; neither is in PORT.md (as the towers').
+
 ### The comb house (`ETCOMB`, `et_mod_comb`, 2026-12-08)
 
 - [ ] **A household's floor is one room.** A wing's storey is a single trapezoid of about 75 m2 with a stove, two beds, a

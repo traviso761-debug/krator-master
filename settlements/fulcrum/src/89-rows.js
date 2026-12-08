@@ -29,6 +29,9 @@ const FU_VIEWS = (function () {
   };
   var D = null; for (i = 0; i < FU.F.sites.length; i++) if (FU.F.sites[i].kind === 'block') { if (!D || FU.F.sites[i].z < D.z) D = FU.F.sites[i]; }
   if (D) V['A dense comb'] = [D.x + 30, 30, D.z - 62, D.x - 6, 4, D.z + 12];
+  var Gr = null; for (i = 0; i < FU.F.sites.length; i++) if (FU.F.sites[i].key === 'et_mod_granary') Gr = FU.F.sites[i];
+  if (Gr) { var gd = Math.hypot(L.x - Gr.x, L.z - Gr.z) || 1, gx = (L.x - Gr.x) / gd, gz = (L.z - Gr.z) / gd;
+    V['The granary from the landing'] = [Gr.x + gx * 46 + gz * 14, 15, Gr.z + gz * 46 - gx * 14, Gr.x, 7, Gr.z]; }
   if (T) V['The suite tower'] = [T.x + 58, 26, T.z + 64, T.x, 22, T.z];
   return V;
 })();

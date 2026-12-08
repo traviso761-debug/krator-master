@@ -242,6 +242,22 @@ Files: `extra/88v-et-comb-record.js` (`[G data]`), `extra/88w-et-comb-draw.js` (
 (21 checks, six paired with a fault). A city lays it with `KCITY.hex.infill`'s `blocks` (three a comb). What it leaves out
 is in `KNOWN_ISSUES.md`.
 
+## The comb granary of Fulcrum (ETGRAN on core/modhouse, 2026-12-08)
+
+Fulcrum's bulk store (`settlements/fulcrum/PLAN.md` sections 8 and 12): seven hexagonal bins in a honeycomb on a flower of
+seven lots, on the modular page (the row "The comb granary of Fulcrum").
+
+| | |
+|---|---|
+| Def | `et_mod_granary`: variants 0 and 1 the Granary Office's (`state`), 2 a ward's own (`ward`, lower bins, plain head, timber leg); `o.owner` overrides |
+| Shape | seven bins of 4.4 to 5.0 m to the corner, face to face (their walls are one wall), on piers over a paved discharge floor 3.2 to 3.5 m clear; a hopper and a spout under each bin; a head house over the middle bin; the elevator leg, its boot and a jib crane on the quay side (+z); a chute from the head house to each outer bin's cap |
+| The holding | real (`godot/krator/CARGO.md`): a bin's inner hexagon times its fill height (0.6 m of freeboard), and its hopper. `ETGRAN.binsOf(H)` gives each bin's place and cubic metres; `ETGRAN.holds(H, kgM3)` the tonnes of a good of that bulk density. At 770 kg/m3 the State's holds 1,950 to 2,350 t of grain, a ward's 1,250 to 1,650 t |
+| The record | `ETGRAN.house({seed, wealth: 'state' \| 'ward'})`: slots `bins`, `head`, `leg`, `floor`; `H.need` gives `binM3`, `storeM3`, `grainT`, jobs |
+| Size | 5,500 to 7,000 triangles |
+
+Files: `extra/88x-et-granary-record.js` (`[G data]`), `extra/88y-et-granary-draw.js` (the drawer and the def),
+`tests/test-granary.js` (19 checks, five paired with a fault). What it leaves out is in `KNOWN_ISSUES.md`.
+
 ## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
 
 `python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;

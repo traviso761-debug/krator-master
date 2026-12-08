@@ -16,12 +16,13 @@ node settlements/fulcrum/tests/test-fulcrum.js            # the records, no page
 | | |
 |---|---|
 | The ward | `fu:w.n1.3.b.s`, a quay ward of the belt: 7.64 ha, 7 combs, 259 lots of 12 m pitch |
-| The fill | 159 buildings and 46 yards. Two `dense` combs (three comb houses each round a court, shops and cells on the lots left), two common combs, one `store` comb (the market hall on a flower, nearest the landing), one `tower` comb (a suite tower of the Favored on a flower), one `garden` comb (a villa or a tea house) |
-| The pieces | `et_hex_house` 82, `et_shophouse` 29, `et_hex_hut` 13, `et_mod_poor` (the silt cell) 11, `et_mod_comb` (the comb house) 6, 4 bakehouses, 3 printers, 2 each of brewhouse, weaver and tube station, a smithy, a shrine, a tea house, the market hall, the suite tower. Every trade is its hexagonal variant |
-| The people | 1,307 residents and 251 jobs: 187 a comb (the belt needs 148 a comb to hold its 52,000). A dense comb holds about 250 |
+| The fill | 149 buildings and 50 yards. Two `dense` combs (three comb houses each round a court, shops and cells on the lots left), one common comb, one `store` comb (a comb granary on its middle flower, nearest the landing), one `market` comb (the market hall, the next nearest), one `tower` comb (a suite tower of the Favored on a flower), one `garden` comb (a villa or a tea house) |
+| The pieces | `et_hex_house` 68, `et_shophouse` 36, `et_hex_hut` 14, `et_mod_poor` (the silt cell) 7, `et_mod_comb` (the comb house) 6, 4 bakehouses, 3 printers, 2 each of brewhouse and tube station, a weaver, a smithy, a shrine, a villa, the market hall, the comb granary (`et_mod_granary`), the suite tower. Every trade is its hexagonal variant |
+| The people | 1,213 residents and 269 jobs: 173 a comb (the belt needs 148 a comb to hold its 52,000). A dense comb holds about 250 |
+| The store | 2,031 t of grain in the granary's seven bins: ten years of this ward's bread at 165 kg a head a year, or about 60 days for a city of 75,000 (which needs six such for a year's reserve) |
 | The waters | the First Water (a trunk) and the ward canals round the ward: 11 reaches, 4 basins, at -1.4 m under the quay, bed at -3.6 m |
 | The works | quay walls to the bed, 4 bridges (`KCANAL.draw.bridge`), the landing's quay with an `et_canal_barge` and an `et_tow_scow` moored |
-| The size | about 1.71 M triangles in 119 calls, 1,464 pieces of furniture, a 3.3 MB page; every building at full detail |
+| The size | about 1.67 M triangles in 122 calls, 1,414 pieces of furniture, a 3.4 MB page; every building at full detail |
 
 ## Files
 
@@ -32,21 +33,21 @@ node settlements/fulcrum/tests/test-fulcrum.js            # the records, no page
 | `src/89-rows.js` | `[G data]` | the ground hook and the views (the street view finds the widest gap between combs) |
 | `src/90z-fu-world.js` | `[draw]` | the ground, the water sheets, the quay walls, the bridges, the landing and its craft, the yards' trees; `SITES` from `FU.F.sites` |
 | `src/99-host-z-fu-api.js` | `[web]` | the page's checks (`_api.fuChecks()`) and the camera's reach |
-| `tests/test-fulcrum.js` | | 25 checks on the records, three of them paired with a fault |
+| `tests/test-fulcrum.js` | | 26 checks on the records, three of them paired with a fault |
 
 ## The grammars
 
 A comb grammar says what stands where in a comb of 37 lots (`core/city/hex/README.md`, "The fill"): a `flower` piece on
 the seven centre lots, a `court` piece on the centre lot, `quota` pieces a comb must have, then weighted draws for the
 `rim` (which faces the street) and the `inner` lots (which face the court). A `null` in a draw is a yard. `PLAN.md`
-section 6 names eleven grammars; this ward uses five. `dense` lays `blocks`: three comb houses (`et_mod_comb`, six houses
+section 6 names eleven grammars; this ward uses six. `dense` lays `blocks`: three comb houses (`et_mod_comb`, six houses
 in a ring round a court on seven lots) on alternate corners of the comb's second ring, which is all a comb of 37 lots
 holds beside its middle lot.
 
 ## Checks
 
-`verify.py --assert` runs the harness's universal and survey asserts and the page's own ten: `fill-rules` (the fill
-against the kit's declared footprints), `every-site-drawn`, `no-site-on-water`, `ward-grammars`, `dense-combs` (six comb houses, each a valid record), `suite-tower` (under the
+`verify.py --assert` runs the harness's universal and survey asserts and the page's own eleven: `fill-rules` (the fill
+against the kit's declared footprints), `every-site-drawn`, `no-site-on-water`, `ward-grammars`, `granary` (one, a valid record, 1,800 t or more), `dense-combs` (six comb houses, each a valid record), `suite-tower` (under the
 62 m cap), `waters-drawn`, `bridges-and-landing` (the craft lie in the water), `landing-reach` (no building farther than
 300 m from the landing), `people`.
 

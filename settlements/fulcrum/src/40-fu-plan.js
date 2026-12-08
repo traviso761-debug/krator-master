@@ -34,6 +34,7 @@ var FU = (function () {
     comb:    { key: 'et_mod_comb', v: [0, 1, 3], use: 'dwelling', people: 65, jobs: 10 },
     combP:   { key: 'et_mod_comb', v: 2, use: 'dwelling', people: 85, jobs: 8 },
     market:  { key: 'et_market_hall', use: 'market', jobs: 40 },
+    granary: { key: 'et_mod_granary', v: [0, 1], use: 'store', jobs: 14 },
     store:   { key: 'et_warehouse', use: 'store', jobs: 12 }
   };
   /* the comb grammars this ward uses (PLAN.md section 6 names eleven) */
@@ -64,14 +65,21 @@ var FU = (function () {
       rim:   [[P.house, 70], [P.shop, 10], [null, 20]],
       inner: [[null, 50], [P.house, 50]]
     },
+    /* the bulk store on the landing's comb: a comb granary of the Granary Office on the middle flower */
     store: {
+      flower: [[P.granary, 1]],
+      quota: [{ piece: P.brew, n: 1, ring: 'rim' }, { piece: P.bake, n: 1, ring: 'rim' }],
+      rim:   [[P.shop, 40], [P.house, 45], [null, 15]],
+      inner: [[null, 60], [P.hut, 25], [P.cell, 15]]
+    },
+    market: {
       flower: [[P.market, 1]],
       quota: [{ piece: P.smith, n: 1, ring: 'rim' }, { piece: P.tube, n: 1, ring: 'rim' }],
       rim:   [[P.shop, 45], [P.house, 40], [null, 15]],
       inner: [[null, 45], [P.house, 35], [P.hut, 20]]
     }
   };
-  /* which grammar a comb of this ward takes: the comb nearest the landing is the store (the market on its quay), the
+  /* which grammar a comb of this ward takes: the comb nearest the landing is the store (the granary by its quay), the next the market, the
      comb the seed ranks first of the rest holds the suite tower, the next a garden; the others are common */
   var landings = S.landings.filter(function (l) { return l.ward === WARD; });
   var combs = S.combs.filter(function (c) { return c.ward === WARD; });
@@ -80,7 +88,8 @@ var FU = (function () {
     var L = landings[0], near = combs.slice().sort(function (a, b) {
       return Math.hypot(a.c[0] - L.x, a.c[1] - L.z) - Math.hypot(b.c[0] - L.x, b.c[1] - L.z) || (a.id < b.id ? -1 : 1); });
     gmap[near[0].id] = 'store';
-    var rest = near.slice(1).filter(function (c) { return c.whole; }).sort(function (a, b) {
+    gmap[near[1].id] = 'market';
+    var rest = near.slice(2).filter(function (c) { return c.whole; }).sort(function (a, b) {
       return KRAND.hash(WORLD, 31, a.a, a.b) - KRAND.hash(WORLD, 31, b.a, b.b) || (a.id < b.id ? -1 : 1); });
     if (rest[0]) gmap[rest[0].id] = 'tower';
     if (rest[1]) gmap[rest[1].id] = 'garden';

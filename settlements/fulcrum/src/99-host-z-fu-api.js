@@ -14,9 +14,14 @@ function fuChecks() {
   var wetS = F.sites.filter(function (s) { var d = dims(s.key); return FU.edge(s.x, s.z) < Math.max(d.w, d.d) / 2 + (s.kind === 'lot' ? 0 : 1); });
   R.push({ name: 'no-site-on-water', ok: wetS.length === 0, detail: wetS.length ? wetS.slice(0, 5).map(function (s) { return s.id + ' ' + s.key; }).join(', ') : 'every building stands clear of the water’s edge; the nearest ' + Math.min.apply(null, F.sites.map(function (s) { return FU.edge(s.x, s.z); })).toFixed(1) + ' m from it' });
   var g = {}; F.combs.forEach(function (c) { g[c.grammar] = (g[c.grammar] || 0) + 1; });
-  R.push({ name: 'ward-grammars', ok: g.store === 1 && g.tower === 1 && g.garden === 1 && g.dense === 2 && (g.comb || 0) >= 2, detail: Object.keys(g).sort().map(function (k) { return k + ' ' + g[k]; }).join(', ') });
+  R.push({ name: 'ward-grammars', ok: g.store === 1 && g.market === 1 && g.tower === 1 && g.garden === 1 && g.dense === 2 && (g.comb || 0) >= 1, detail: Object.keys(g).sort().map(function (k) { return k + ' ' + g[k]; }).join(', ') });
   var rings = F.sites.filter(function (s) { return s.kind === 'block'; }), rr = REG.filter(function (r) { return r.key === 'et_mod_comb'; });
   var rbad = rr.filter(function (r) { return !r.etcomb || ETCOMB.validate(r.etcomb).length; }), hh = 0; rr.forEach(function (r) { if (r.etcomb) hh += r.etcomb.need.households; });
+  var gs = REG.filter(function (r) { return r.key === 'et_mod_granary'; }), gt = 0, gbad = 0;
+  gs.forEach(function (r) { if (!r.etgran || ETGRAN.validate(r.etgran).length) gbad++; else gt += r.etgran.need.grainT; });
+  /* a head eats 165 kg of grain-equivalent a year (godot/krator/sim/params.json, the rural base): what the store is to the ward */
+  R.push({ name: 'granary', ok: gs.length === 1 && !gbad && gt >= 1800, detail: gs.length + ' comb granary by the landing, ' + gt + ' t of grain in seven bins: ' +
+    (gt * 1000 / 165 / Math.max(1, F.count.people)).toFixed(1) + ' years of the ward’s ' + F.count.people + ' at 165 kg a head a year' });
   R.push({ name: 'dense-combs', ok: rings.length === 6 && rr.length === 6 && !rbad.length, detail: rings.length + ' comb houses laid, ' + rr.length + ' drawn, each a valid ETCOMB record: ' + hh + ' households in their rings' });
   var towers = F.sites.filter(function (s) { return s.key === 'et_tower_suite'; }), tr = REG.filter(function (r) { return r.key === 'et_tower_suite'; });
   R.push({ name: 'suite-tower', ok: towers.length === 1 && tr.length === 1 && tr[0].bbox.mx[1] - tr[0].bbox.mn[1] > 30 && tr[0].bbox.mx[1] <= ETTOWER.CAP_H + 6,
