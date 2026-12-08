@@ -22,12 +22,17 @@ The source library's own known issues are in `README.md`, "The source library (`
 What the rerun still finds, all in the Palace's plan and all older than the fixes. Each is a gap in the plan (the
 blueprint's sheets or the suites), not a drawing fault, and each wants a design call before code:
 
-- [ ] **Eight terrace exits are barred by raised garden bands** (the Palace's `exit_Palace_0`, `1`, `2`, `7` and `8` on storey 8 and `exit_Palace_9` on
-  storey 11, and the Temple's two): each tunnel runs 40 m and more out across its terrace through bands standing 1.52 m
-  over its floor (55.71 m against 54.19 m; 83.43 m against 81.91 m; 71.58 m against 70.06 m), and the bands are not cut for it, so their stone stands in the tunnel: a step no walker takes. This is
-  the review's "upper rooms drawn 1.5 m over the record". Counted as expected (`tools/asbuilt/checks_expected.json`,
-  `storey-y voth`: 8). Owner's word wanted: shorten the exits to the tier's face, cut a path through the bands, or step
-  them up.
+- [x] **Eight terrace exits ran on through raised garden bands** (the Palace's `exit_Palace_0`, `1`, `2`, `7`, `8` and `9`,
+  the Temple's `exit_Temple_0` and `1`): 40 m and more out across the terrace, the bands' stone 1.52 m deep in the
+  tunnels (the review's "upper rooms drawn 1.5 m over the record"). **Shortened to the tier's face** (owner, 2026-12-08;
+  `VC.faceOut`): the portals stand in the tier's wall. The Temple's north entrance (`exit_Temple_2`), which had stopped
+  20 m inside the stone, comes out at the face the same way, under the mass on that face (3.3 m over the terrace).
+- [ ] **A door at a tier's face opens onto a closed walk.** Each garden band is a platform 1.52 m high and 30 to 37 m
+  wide that rings its tier a step out from the face; the walk between face and band is 1.2 to 1.4 m wide and the band
+  closes it all the way round. A walker takes a step of 0.7 m and a drop of 1.4 m, so
+  from these nine doors there is no way up onto the band, and none from the band down to the promenade beyond it. The
+  old tunnels were barred at the same line. Wanted: steps from the walk up onto the band at each door, and steps or a
+  ramp from the band down to the promenade (the garden's paths): a look the owner should choose.
 - [ ] **Islands with no way in** (28 records the as-built walk cannot reach):
   - the "Loggia of the Ruler" ([-380..-332] x [680..720]) and the gallery of the "Hall of the Ancestors" beside it on
     storeys 12, 13, 15 and 17 (14 records): nothing adjoins them and no stair reaches them;

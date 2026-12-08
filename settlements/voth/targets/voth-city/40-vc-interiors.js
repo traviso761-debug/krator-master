@@ -73,7 +73,8 @@ VC.intTunnelUnder = function (P, M, tu) {
     if (q.M !== M || q.rail || (CANT.cuts[M.n] && CANT.cuts[M.n][q.k]) || (q.x1 - q.x0) * (q.z1 - q.z0) < VC.INT_STONE_MIN) return;
     take(q.y0);
   });
-  if (low != null && low - tu.y - VC.INT_UNDER >= T.wall) tu.h = low - tu.y - VC.INT_UNDER;
+  /* (down to 2.4 m of headroom: the Temple's north entrance comes out under the mass on its face, 3.3 m over the terrace) */
+  if (low != null && low - tu.y - VC.INT_UNDER >= 2.4) tu.h = low - tu.y - VC.INT_UNDER;
   return tu;
 };
 

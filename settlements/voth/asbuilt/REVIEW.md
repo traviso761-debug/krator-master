@@ -16,7 +16,8 @@ the open spaces and counted 5,378 records cut off.
 
 The faults below were fixed in the interiors' fragments (`targets/voth-city` 40, 40b, 40d, 40e, 56; `README.md`, "Decoration
 stands on a wall's face" and the bullets after it), the page rebuilt, and the tool run again on it (the same command;
-`FINDINGS.md` and `findings.json` are this rerun's). 5,611 records, 4,362 findings (13,581 before), 21 minutes on the arc lane.
+`FINDINGS.md` and `findings.json` are this rerun's). 5,611 records, 4,312 findings (13,581 before), 27 minutes on the arc lane.
+The 12-08 column is the page after the terrace exits were shortened to their tiers' faces (below, section 2).
 
 | Finding | 12-07 | 12-08 | What is left |
 |---|---|---|---|
@@ -25,11 +26,11 @@ stands on a wall's face" and the bullets after it), the page rebuilt, and the to
 | reach: cut off | 3,179 | 28 | the Palace's islands (below) |
 | ceiling under the record | 907 | 1 | a foyer gallery strip under the second grand flight: true to the plan |
 | ceiling over the record | 31 | 1 | a Temple tunnel where a taller hall crosses it |
-| floor off the record | 8 | 8 | the terrace exits across their garden bands (7: not fixed), the Arena's ground (1) |
+| floor off the record | 8 | 1 | the Arena's ground (0.39 m); the seven were the terrace exits across their garden bands |
 | overlap | 706 | 486 | the core records (the tool's), and a gallery's strips inside the tall room they hang in |
 | shell inside the record | 130 | 32 | |
 | walls above the record | 64 | 57 | |
-| unclaimed, enclosed | 3,420 | 3,449 | the stone masses: by design |
+| unclaimed, enclosed | 3,420 | 3,406 | the stone masses: by design |
 
 `sparse/*` findings (294) are a kind the tool has gained since 12-07: rooms it reads as thinly furnished. Not compared.
 
@@ -46,17 +47,21 @@ stands on a wall's face" and the bullets after it), the page rebuilt, and the to
   its storey's height; the stone of the tier above standing about 1 m into each tier's top storey, the Ancestry's steps
   2.6 m into its galleries). A tier's top storey now stops 0.37 m under the stone over it, and the Ancestry's two steps are
   framed outside the catacombs (the galleries stand their full 4.6 m). **"The Palace's upper storeys, floor 1.5 m over
-  the record" was not the suites' storeys**: it is the terrace exits (y 55.71 against 54.19), whose tunnels run out
-  across raised garden bands that are not cut for them. Not fixed: see "Left". `KBUILDCHECK['storey-y'].voth`: 12,297
-  checked, 8 bad, those exits.
+  the record" was not the suites' storeys**: it was the terrace exits (y 55.71 against 54.19), whose tunnels ran out
+  across raised garden bands that are not cut for them. **Shortened to the tier's face** (owner, 2026-12-08:
+  `VC.faceOut`): an exit whose way out meets a garden band at the tier's foot stops in the tier's wall, its portal
+  there. The Temple's north entrance, which had stopped 20 m inside the stone, comes out at the face the same way.
+  `KBUILDCHECK['storey-y'].voth`: 12,297 checked, 0 bad (8 before the exits were shortened).
 - **Section 3, overlaps**: a gallery is recorded as its ring of strips (the Temple's sanctuary and its three storeys'
   halls no longer claim the same 4,160 m²: a strip overlaps the tall room it hangs in by its own 208 m²), and the
   blueprint's rooms give way to the halls, stairs and tall rooms laid before them.
 
 **Left, each a gap in the plan that wants a design call** (`KNOWN_ISSUES.md`, "The cantons' interiors"):
-- the eight terrace exits (the Palace's five on storey 8 and one on storey 11, the Temple's two) run 40 m and more out across raised garden bands that
-  stand 1.52 m over their floors: the band's stone stands in the tunnel, a step no walker takes, so these exits are
-  barred. Shorten them to the tier's face, cut a path through the bands, or step them up: the owner's call;
+- a door at a tier's face (the nine shortened exits: the Palace's five on storey 8 and one on storey 11, the Temple's
+  three) opens onto a closed walk: the garden band, a platform 1.52 m high and 30 to 37 m wide, rings the tier 1.2 to
+  1.4 m out from its face, and a walker takes a step of 0.7 m and a drop of 1.4 m. The old tunnels were barred at the
+  same line. Steps from the walk up onto the band, and from the band down to the promenade, want the owner's choice of
+  look;
 - 28 Palace records with no way in: the "Loggia of the Ruler" and the gallery beside it on storeys 12, 13, 15 and 17
   (14), the throne room's two long balconies on storeys 9 and 10 with the four rooms whose only door is onto them (8),
   the judgment hall's far gallery strip and `Palace.bp9.44` (2), three corridor slivers on storeys 5 to 7 and the "Secret

@@ -26,6 +26,20 @@ VC.faceOut = function (M, at, r0, y, k) {
     if ((M.stack || []).some(function (s) { if (s.y0 > y1 || s.y1 < y0) return false; var f = s.y1 > s.y0 ? Math.max(0, Math.min(1, (ym - s.y0) / (s.y1 - s.y0))) : 0; return sq <= s.hb + ((s.ht != null ? s.ht : s.hb) - s.hb) * f; })) return true;
     return (M.bands || []).some(function (b) { return x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && b.y > y0; });
   };
+  /* a raised garden band at the door's feet (a platform 1.5 m over the terrace, 30 m and more wide, ringing the tier a
+     step out from its face): the door comes out at the tier's own face, in the walk between the face and the band
+     (owner, 2026-12-08: "shorten to tier face". Until then the tunnel ran on through the bands to the open terrace beyond
+     them, 40 m and more, and the bands were never cut for it: their stone stood 1.52 m deep in eight tunnels, the as-built
+     review's "floors 1.5 m over the record"). The face at the door's sill is the foot of the tier's batter (the stack at
+     the floor's level, 1.6 m out from where it stands at the door's middle); the porch's opening stands at that foot */
+  var feet = function (x, z) { return (M.bands || []).some(function (b) { return x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && b.y > y0 && b.y < y + 4; }); };
+  var tierAt = function (x, z, yq) { var sq = CANT.sq(M, x, z); return (M.stack || []).some(function (s) { if (s.y0 > yq || s.y1 < yq) return false; var f = s.y1 > s.y0 ? (yq - s.y0) / (s.y1 - s.y0) : 0; return sq <= s.hb + ((s.ht != null ? s.ht : s.hb) - s.hb) * f; }); };
+  for (var rb = r0; rb < r0 + 96; rb += 0.25) {
+    var qb = at(rb); if (!feet(qb[0], qb[1])) continue;
+    var foot = null; for (var rf = rb; rf >= r0 - 2; rf -= 0.05) { var qf = at(rf); if (tierAt(qf[0], qf[1], y + 0.1)) { foot = rf; break; } }
+    if (foot == null || rb - foot > 6) break;                                   /* (no tier behind it: not a band at this tier's foot) */
+    return Math.max(r0, foot - 1.5);
+  }
   /* past the last stone with 6 m clear beyond it (a gap between a tier and the plinths on its terrace is not the face), and
      3 m on, so the porch stands proud of the drawn face (the merged mesh runs a little outside the records) */
   var last = r0 - 0.5;
