@@ -23,10 +23,11 @@ for (const py of ['python3', 'python']) {
       'qb_dir = sys.argv[2]',
       'root = os.path.dirname(os.path.dirname(qb_dir))',
       'extra = [os.path.join(root, "core", "modhouse", "10-core-modhouse.js")] + [os.path.join(qb_dir, "src", f) for f in ' + JSON.stringify(QB_FILES) + ']',
-      'kit_bundle.files = lambda *a, **k: f0(*a, **k) + extra',
+      /* the Xanadu scrap sealing carries core/modhouse already (its modular houses): append only what it lacks */
+      'kit_bundle.files = lambda *a, **k: (lambda fs: fs + [e for e in extra if os.path.basename(e) not in {os.path.basename(f) for f in fs}])(f0(*a, **k))',
       'src, _ = kit_bundle.bundle(scrap=True)',
-      /* headless shim for Qiblai matlib items (qAshB, qLacqB, qCubeA98, qCubeA96) that 89q0z defines on the full Qiblai page */
-      'shim = "kdef(\'qAshB\',KIT.defs.vStone.geo,MAT.stone);kdef(\'qLacqB\',KIT.defs.vWood.geo,MAT.wood);kdef(\'qCubeA98\',QBAT98,MAT.stone);kdef(\'qCubeA96\',vnWedgeGeo(.96,.96),MAT.stone);"',
+      /* headless shim for Qiblai matlib items (qAshB, qLacqB, qCubeA98, qCubeA96, qPlankB: the floors) that 89q0z defines on the full Qiblai page */
+      'shim = "kdef(\'qAshB\',KIT.defs.vStone.geo,MAT.stone);kdef(\'qLacqB\',KIT.defs.vWood.geo,MAT.wood);kdef(\'qCubeA98\',QBAT98,MAT.stone);kdef(\'qCubeA96\',vnWedgeGeo(.96,.96),MAT.stone);kdef(\'qPlankB\',KIT.defs.vWood.geo,MAT.wood);"',
       'src = src.replace("function qnCube(", shim + "\\nfunction qnCube(", 1)',
       'src = src.replace("if (!/^xa_/.test(k)) return;", "if (!/^(xa|qb)_/.test(k)) return;", 1)',
       'sys.stdout.buffer.write(src.encode("utf-8"))'

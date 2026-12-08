@@ -122,7 +122,7 @@
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
-    "core/export/10-core-export-scene.js": "9a3354a8965260d73f50a1ce792a5a84237c353f947682140d006c9e5097fe48",
+    "core/export/10-core-export-scene.js": "980a9a35cf2b00b619b0442e46503ba26b7fa3de35955bfb7b5a7ee33bad0c6a",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
@@ -383,7 +383,7 @@
     "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "abfd9f9b10471ab00e9ec1b92cad8d19c78ada7bbd12571fa44967b5824ed597",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/70-vern-dwellings.js": "b74c970628c7f5407c1292b4fab1b4cb6331293fda5d048296b35e9d38451579",
@@ -615,18 +615,18 @@
    "listed_by": "code",
    "outputs": {
     "settlements/jimjam/VENDOR.json": "d6d4c988bff92fc17aa6097b36632aa6a94108dbf0264f1e01781f412985a360",
-    "settlements/jimjam/build-manifest.json": "51cae8a9105c79303cffec664750873ec747c277d7ad6b629106a40620dce1c1",
-    "settlements/jimjam/dist/jimjam-kit.html": "8edbe18433d988a1eaeb80b701356d5c89e603deeb1f1758472a259530acd4de",
-    "settlements/jimjam/dist/jimjam.html": "bee26b12920590428b90d623c56f347517810acffcd002b18918403c2d29eea3",
+    "settlements/jimjam/build-manifest.json": "68a28f78f29ecaba5ba70d6aece81b77292a9d1e5370af9c6eb65906bf8e6a9f",
+    "settlements/jimjam/dist/jimjam-kit.html": "0ad82487c8cb5e0aba6046757be814f396139fe9d904441bbda85bc5854f1882",
+    "settlements/jimjam/dist/jimjam.html": "f431870a7af5960dda4887f372661f52ca007443afd9a94e36c402ec9e2cfed8",
     "settlements/jimjam/dist/jimjam.tex.iziz-vernacular.js": "c386324b2e1fabd1541a4ecb3214413675cec39cfc636c342ddc8f540517e814",
     "settlements/jimjam/dist/jimjam.tex.jimjam.js": "383d245803671a7a143ecc5454d3fe68203e8d60ad7e6098441632e6820b4026",
     "settlements/jimjam/dist/jimjam.tex.nwlowlands.js": "51f967f1d5fa7e6fd4b262f7edebe8a603c400bfed144fcbf025dc62992f4218"
    },
    "outputs_raw": {
     "settlements/jimjam/VENDOR.json": "d6d4c988bff92fc17aa6097b36632aa6a94108dbf0264f1e01781f412985a360",
-    "settlements/jimjam/build-manifest.json": "51cae8a9105c79303cffec664750873ec747c277d7ad6b629106a40620dce1c1",
-    "settlements/jimjam/dist/jimjam-kit.html": "8edbe18433d988a1eaeb80b701356d5c89e603deeb1f1758472a259530acd4de",
-    "settlements/jimjam/dist/jimjam.html": "bee26b12920590428b90d623c56f347517810acffcd002b18918403c2d29eea3",
+    "settlements/jimjam/build-manifest.json": "68a28f78f29ecaba5ba70d6aece81b77292a9d1e5370af9c6eb65906bf8e6a9f",
+    "settlements/jimjam/dist/jimjam-kit.html": "0ad82487c8cb5e0aba6046757be814f396139fe9d904441bbda85bc5854f1882",
+    "settlements/jimjam/dist/jimjam.html": "f431870a7af5960dda4887f372661f52ca007443afd9a94e36c402ec9e2cfed8",
     "settlements/jimjam/dist/jimjam.tex.iziz-vernacular.js": "c386324b2e1fabd1541a4ecb3214413675cec39cfc636c342ddc8f540517e814",
     "settlements/jimjam/dist/jimjam.tex.jimjam.js": "383d245803671a7a143ecc5454d3fe68203e8d60ad7e6098441632e6820b4026",
     "settlements/jimjam/dist/jimjam.tex.nwlowlands.js": "51f967f1d5fa7e6fd4b262f7edebe8a603c400bfed144fcbf025dc62992f4218"
@@ -753,7 +753,7 @@
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
-    "core/export/10-core-export-scene.js": "9a3354a8965260d73f50a1ce792a5a84237c353f947682140d006c9e5097fe48",
+    "core/export/10-core-export-scene.js": "980a9a35cf2b00b619b0442e46503ba26b7fa3de35955bfb7b5a7ee33bad0c6a",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
@@ -1003,7 +1003,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/70-vern-dwellings.js": "b74c970628c7f5407c1292b4fab1b4cb6331293fda5d048296b35e9d38451579",
@@ -1211,13 +1211,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/jimjam/dist/jimjam.html": "bee26b12920590428b90d623c56f347517810acffcd002b18918403c2d29eea3",
+    "settlements/jimjam/dist/jimjam.html": "f431870a7af5960dda4887f372661f52ca007443afd9a94e36c402ec9e2cfed8",
     "settlements/jimjam/dist/jimjam.tex.iziz-vernacular.js": "c386324b2e1fabd1541a4ecb3214413675cec39cfc636c342ddc8f540517e814",
     "settlements/jimjam/dist/jimjam.tex.jimjam.js": "383d245803671a7a143ecc5454d3fe68203e8d60ad7e6098441632e6820b4026",
     "settlements/jimjam/dist/jimjam.tex.nwlowlands.js": "51f967f1d5fa7e6fd4b262f7edebe8a603c400bfed144fcbf025dc62992f4218"
    },
    "outputs_raw": {
-    "settlements/jimjam/dist/jimjam.html": "bee26b12920590428b90d623c56f347517810acffcd002b18918403c2d29eea3",
+    "settlements/jimjam/dist/jimjam.html": "f431870a7af5960dda4887f372661f52ca007443afd9a94e36c402ec9e2cfed8",
     "settlements/jimjam/dist/jimjam.tex.iziz-vernacular.js": "c386324b2e1fabd1541a4ecb3214413675cec39cfc636c342ddc8f540517e814",
     "settlements/jimjam/dist/jimjam.tex.jimjam.js": "383d245803671a7a143ecc5454d3fe68203e8d60ad7e6098441632e6820b4026",
     "settlements/jimjam/dist/jimjam.tex.nwlowlands.js": "51f967f1d5fa7e6fd4b262f7edebe8a603c400bfed144fcbf025dc62992f4218"
@@ -1278,8 +1278,8 @@
     "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "abfd9f9b10471ab00e9ec1b92cad8d19c78ada7bbd12571fa44967b5824ed597",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
-    "settlements/jimjam/PORT.md": "b384d4196ebbdbf2139e7f92d5bafa36a1db372fd64a71830bd62b893f11620e",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "settlements/jimjam/PORT.md": "cdf82c9250e5240811e57e763f61a510a5934d7007952b20d501669f7e191774",
     "settlements/jimjam/build.py": "e27a9b94f15320d9b7b4a1037637049681637a836f1181df38c046724ace0e97",
     "settlements/jimjam/src/00-head.html": "0451fecaa606f8b8bf0e05eecdc54213c947dc43658f921494286d4785d77e0e",
     "settlements/jimjam/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
@@ -1417,13 +1417,13 @@
    "listed_by": "code",
    "outputs": {
     "settlements/jimjam/VENDOR.json": "d6d4c988bff92fc17aa6097b36632aa6a94108dbf0264f1e01781f412985a360",
-    "settlements/jimjam/build-manifest.json": "51cae8a9105c79303cffec664750873ec747c277d7ad6b629106a40620dce1c1",
-    "settlements/jimjam/dist/jimjam-kit.html": "8edbe18433d988a1eaeb80b701356d5c89e603deeb1f1758472a259530acd4de"
+    "settlements/jimjam/build-manifest.json": "68a28f78f29ecaba5ba70d6aece81b77292a9d1e5370af9c6eb65906bf8e6a9f",
+    "settlements/jimjam/dist/jimjam-kit.html": "0ad82487c8cb5e0aba6046757be814f396139fe9d904441bbda85bc5854f1882"
    },
    "outputs_raw": {
     "settlements/jimjam/VENDOR.json": "d6d4c988bff92fc17aa6097b36632aa6a94108dbf0264f1e01781f412985a360",
-    "settlements/jimjam/build-manifest.json": "51cae8a9105c79303cffec664750873ec747c277d7ad6b629106a40620dce1c1",
-    "settlements/jimjam/dist/jimjam-kit.html": "8edbe18433d988a1eaeb80b701356d5c89e603deeb1f1758472a259530acd4de"
+    "settlements/jimjam/build-manifest.json": "68a28f78f29ecaba5ba70d6aece81b77292a9d1e5370af9c6eb65906bf8e6a9f",
+    "settlements/jimjam/dist/jimjam-kit.html": "0ad82487c8cb5e0aba6046757be814f396139fe9d904441bbda85bc5854f1882"
    }
   }
  }

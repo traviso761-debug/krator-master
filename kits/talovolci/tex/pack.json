@@ -395,6 +395,12 @@
    "anchor": "center",
    "breakup": null,
    "card": true,
+   "cell": [
+    0.421,
+    0.335,
+    0.501,
+    0.667
+   ],
    "files": {
     "map": "f_plant.albedo.webp"
    },

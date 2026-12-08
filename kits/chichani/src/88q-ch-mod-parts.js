@@ -11,20 +11,20 @@ const CHICMOD_DRAW={};
 
  /* Masonry dressers */
  CHICMOD_DRAW.battered_tuff=c=>{
-  svNoWalk(()=>box('tuff',c.x||0,(c.y||0)+.08,c.z||0,(c.w||6)+.04,.18,(c.d||6)+.04,P('tuff')));
+  svNoWalk(()=>box('tuff',c.x||0,(c.y||0)+.08,c.z||0,((c.w == null ? 6 : c.w))+.04,.18,((c.d == null ? 6 : c.d))+.04,P('tuff')));
  };
  CHICMOD_DRAW.moss_basalt=c=>{
-  svNoWalk(()=>box('basalt',c.x||0,(c.y||0)+.08,c.z||0,(c.w||6)+.04,.20,(c.d||6)+.04,P('basaltWet')));
+  svNoWalk(()=>box('basalt',c.x||0,(c.y||0)+.08,c.z||0,((c.w == null ? 6 : c.w))+.04,.20,((c.d == null ? 6 : c.d))+.04,P('basaltWet')));
  };
  CHICMOD_DRAW.ashlar_travertine=c=>{
   svNoWalk(()=>{
-   const y=c.y||0,w=c.w||6,d=c.d||6,h=c.h||3.2;
+   const y=c.y||0,w=(c.w == null ? 6 : c.w),d=(c.d == null ? 6 : c.d),h=(c.h == null ? 3.2 : c.h);
    box('travertine',c.x||0,y+h*.48,c.z||0,w+.06,.14,d+.06,P('travertine'));
   });
  };
  CHICMOD_DRAW.sandstone_carved=c=>{
   svNoWalk(()=>{
-   const y=c.y||0,w=c.w||8,d=c.d||8,h=c.h||4.2;
+   const y=c.y||0,w=(c.w == null ? 8 : c.w),d=(c.d == null ? 8 : c.d),h=(c.h == null ? 4.2 : c.h);
    box('jade',c.x||0,y+.42,c.z||0,w+.07,.16,d+.07,0xffffff);
    box('sandstone',c.x||0,y+h*.54,c.z||0,w+.06,.16,d+.06,P('sandstone'));
   });
@@ -32,10 +32,10 @@ const CHICMOD_DRAW={};
 
  /* Primary roof drawers (also callable standalone for part unit tests) */
  CHICMOD_DRAW.horned_reed_roof=c=>{
-  chHornedRoof(c.w||7.6,c.d||7.6,c.y||3.2,c.rise||2.2,{mk:'thatch',hornLift:c.hornLift||.95});
+  chHornedRoof((c.w == null ? 7.6 : c.w),(c.d == null ? 7.6 : c.d),(c.y == null ? 3.2 : c.y),(c.rise == null ? 2.2 : c.rise),{mk:'thatch',hornLift:(c.hornLift == null ? .95 : c.hornLift)});
  };
  CHICMOD_DRAW.corbel_tuff_parapet=c=>{
-  const w=c.w||8.2,d=c.d||8.0,y=c.y||4.0,topH=c.topH||2.4;
+  const w=(c.w == null ? 8.2 : c.w),d=(c.d == null ? 8.0 : c.d),y=(c.y == null ? 4.0 : c.y),topH=(c.topH == null ? 2.4 : c.topH);
   svNoWalk(()=>{
    W(c.x||0,0,c.z||0,0,()=>{
     box('tuff',0,y-.18,0,w-.2,.20,d-.2,P('tuff'));
@@ -50,7 +50,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.stepped_basalt_slab=c=>{
-  const w=c.w||8.0,d=c.d||7.8,y=c.y||3.5,rise=c.rise||2.95;
+  const w=(c.w == null ? 8.0 : c.w),d=(c.d == null ? 7.8 : c.d),y=(c.y == null ? 3.5 : c.y),rise=(c.rise == null ? 2.95 : c.rise);
   const steps=5,sh=(rise-.68)/steps;
   svNoWalk(()=>{
    W(c.x||0,0,c.z||0,0,()=>{
@@ -69,7 +69,7 @@ const CHICMOD_DRAW={};
  };
 
  CHICMOD_DRAW.chevron_drum_cone=c=>{
-  const r=c.r||3.2,y=c.y||6.2,capH=c.capH||3.2;
+  const r=(c.r == null ? 3.2 : c.r),y=(c.y == null ? 6.2 : c.y),capH=(c.capH == null ? 3.2 : c.capH);
   svNoWalk(()=>{
    W(c.x||0,y,c.z||0,0,()=>{
     cyl('basalt',0,-.12,0,r+.20,.14,P('basalt'),12);
@@ -78,7 +78,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.stepped_kund_eave=c=>{
-  const w=c.w||8,d=c.d||5.6,y=c.y||4.2;
+  const w=(c.w == null ? 8 : c.w),d=(c.d == null ? 5.6 : c.d),y=(c.y == null ? 4.2 : c.y);
   svNoWalk(()=>{
    W(c.x||0,0,c.z||0,0,()=>{
     for(let i=0;i<3;i++){
@@ -88,7 +88,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.buttress_stone_vault=c=>{
-  const w=c.w||9.8,d=c.d||11.4,y=c.y||4.4,rise=c.rise||4.2,ribs=c.ribs||5;
+  const w=(c.w == null ? 9.8 : c.w),d=(c.d == null ? 11.4 : c.d),y=(c.y == null ? 4.4 : c.y),rise=(c.rise == null ? 4.2 : c.rise),ribs=(c.ribs == null ? 5 : c.ribs);
   const hw=w*.5,hd=d*.5;
   const archY=v=>y+rise*Math.pow(Math.max(0,Math.min(1,v)),.76);
   svNoWalk(()=>{
@@ -142,7 +142,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.shaded_terrace_deck=c=>{
-  const w=c.w||4.8,d=c.d||4.6,y=c.y||4.2,h=c.pergH||2.45;
+  const w=(c.w == null ? 4.8 : c.w),d=(c.d == null ? 4.6 : c.d),y=(c.y == null ? 4.2 : c.y),h=(c.pergH == null ? 2.45 : c.pergH);
   svNoWalk(()=>{
    W(c.x||0,y,c.z||0,0,()=>{
     for(const sx of[-w*.42,w*.42])for(const sz of[-d*.40,d*.40]){
@@ -158,10 +158,10 @@ const CHICMOD_DRAW={};
  };
 
  CHICMOD_DRAW.scallop_verdigris_vault=c=>{
-  chScallopVault(c.w||13.8,c.d||13.0,c.y||6.6,c.rise||5.8,{oculusR:c.oculusR||0});
+  chScallopVault((c.w == null ? 13.8 : c.w),(c.d == null ? 13.0 : c.d),(c.y == null ? 6.6 : c.y),(c.rise == null ? 5.8 : c.rise),{oculusR:c.oculusR||0});
  };
  CHICMOD_DRAW.mandapa_oculus_roof=c=>{
-  const w=c.w||10.8,d=c.d||10.8,y=c.y||5.5,ocR=c.oculusR||2.15;
+  const w=(c.w == null ? 10.8 : c.w),d=(c.d == null ? 10.8 : c.d),y=(c.y == null ? 5.5 : c.y),ocR=(c.oculusR == null ? 2.15 : c.oculusR);
   const hole={x0:-ocR,x1:ocR,z0:-ocR,z1:ocR};
   W(c.x||0,0,c.z||0,0,()=>{
    svWell('basalt',0,y,0,w+.6,.34,d+.6,P('basalt'),hole,{walk:false});
@@ -172,10 +172,10 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.rekha_amalaka_spire=c=>{
-  chRekhaSpire(c.x||0,c.y||5.4,c.z||0,c.w||6.8,c.spireH||8.4,{});
+  chRekhaSpire(c.x||0,(c.y == null ? 5.4 : c.y),c.z||0,(c.w == null ? 6.8 : c.w),(c.spireH == null ? 8.4 : c.spireH),{});
  };
  CHICMOD_DRAW.lotus_belvedere_dome=c=>{
-  const r=c.r||2.4,y=c.y||8.4,h=c.domeH||3.8;
+  const r=(c.r == null ? 2.4 : c.r),y=(c.y == null ? 8.4 : c.y),h=(c.domeH == null ? 3.8 : c.domeH);
   svNoWalk(()=>{
    W(c.x||0,y,c.z||0,0,()=>{
     cyl('sandstone',0,0,0,r,.95,P('sandstone'),14,r*.94);
@@ -189,33 +189,33 @@ const CHICMOD_DRAW={};
  /* Entrance portal drawers */
  CHICMOD_DRAW.keyhole_basalt_collar=c=>{
   chKeyholePortal(c.x||0,c.y||0,c.z||0,c.ry||0,{
-   doorW:c.dw||1.42,doorH:c.dh||2.35,collarMk:'basalt',lit:false,
+   doorW:(c.dw == null ? 1.42 : c.dw),doorH:(c.dh == null ? 2.35 : c.dh),collarMk:'basalt',lit:false,
    banner:c.H?c.H.slots.banner!=='banner_none':true,
    openOnly:!!c.openOnly,registerDoor:c.registerDoor!==false,name:c.name
   });
  };
  CHICMOD_DRAW.keyhole_bronze_collar=c=>{
   chKeyholePortal(c.x||0,c.y||0,c.z||0,c.ry||0,{
-   doorW:c.dw||1.82,doorH:c.dh||2.88,collarMk:'bronze',lit:c.H?!!c.H.style.lit:true,
+   doorW:(c.dw == null ? 1.82 : c.dw),doorH:(c.dh == null ? 2.88 : c.dh),collarMk:'bronze',lit:c.H?!!c.H.style.lit:true,
    banner:true,openOnly:!!c.openOnly,registerDoor:c.registerDoor!==false,name:c.name
   });
  };
  CHICMOD_DRAW.chaitya_timber_arch=c=>{
-  chChaityaArch(c.x||0,c.y||0,c.z||0,c.ry||0,c.dw||1.35,c.dh||2.28,{
+  chChaityaArch(c.x||0,c.y||0,c.z||0,c.ry||0,(c.dw == null ? 1.35 : c.dw),(c.dh == null ? 2.28 : c.dh),{
    mk:'tuff',leaf:!c.openOnly,registerDoor:c.registerDoor!==false,name:c.name
   });
  };
  CHICMOD_DRAW.cusped_deccan_arch=c=>{
-  chCuspedArch(c.x||0,c.y||0,c.z||0,c.ry||0,c.dw||1.48,c.dh||2.45,{
+  chCuspedArch(c.x||0,c.y||0,c.z||0,c.ry||0,(c.dw == null ? 1.48 : c.dw),(c.dh == null ? 2.45 : c.dh),{
    mk:'basalt',leaf:!c.openOnly,registerDoor:c.registerDoor!==false,name:c.name
   });
  };
  CHICMOD_DRAW.kala_makara_gate=c=>{
-  chCuspedArch(c.x||0,c.y||0,c.z||0,c.ry||0,c.dw||1.85,c.dh||2.90,{
+  chCuspedArch(c.x||0,c.y||0,c.z||0,c.ry||0,(c.dw == null ? 1.85 : c.dw),(c.dh == null ? 2.90 : c.dh),{
    mk:'sandstone',col:P('sandstone'),leaf:!c.openOnly,registerDoor:c.registerDoor!==false,name:c.name
   });
   svNoWalk(()=>{
-   W(c.x||0,(c.y||0)+(c.dh||2.90)+.52,c.z||0,c.ry||0,()=>{
+   W(c.x||0,(c.y||0)+((c.dh == null ? 2.90 : c.dh))+.52,c.z||0,c.ry||0,()=>{
     box('carved',0,0,.10,1.45,.52,.28,P('sandstoneRed'));
     WX(0,.26,.25,0,PI*.5,0,()=>medallion('sun_medallion',0,0,0,.48,{round:true,seg:18}));
    });
@@ -225,10 +225,10 @@ const CHICMOD_DRAW={};
  /* Frieze drawers */
  CHICMOD_DRAW.frieze_none=()=>{};
  CHICMOD_DRAW.blitrit_key_fret=c=>{
-  chKeyFretWrap(c.w||8,c.d||8,c.y||2.6,c.fh||.62,{frontGapW:c.gapW||0,frontGapX:c.gapX||0});
+  chKeyFretWrap((c.w == null ? 8 : c.w),(c.d == null ? 8 : c.d),(c.y == null ? 2.6 : c.y),(c.fh == null ? .62 : c.fh),{frontGapW:c.gapW||0,frontGapX:c.gapX||0});
  };
  CHICMOD_DRAW.chevron_brass_slate=c=>{
-  const w=c.w||8,d=c.d||8,y=c.y||2.6,fh=c.fh||.44;
+  const w=(c.w == null ? 8 : c.w),d=(c.d == null ? 8 : c.d),y=(c.y == null ? 2.6 : c.y),fh=(c.fh == null ? .44 : c.fh);
   svNoWalk(()=>{
    W(c.x||0,0,c.z||0,0,()=>{
     box('basalt',0,y,0,w+.08,fh,d+.08,P('slate'));
@@ -238,7 +238,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.zigzag_sun_relief=c=>{
-  const w=c.w||8,d=c.d||8,y=c.y||2.6,fh=c.fh||.46;
+  const w=(c.w == null ? 8 : c.w),d=(c.d == null ? 8 : c.d),y=(c.y == null ? 2.6 : c.y),fh=(c.fh == null ? .46 : c.fh);
   svNoWalk(()=>{
    W(c.x||0,0,c.z||0,0,()=>{
     box('relief',0,y,0,w+.07,fh,d+.07,P('ochre'));
@@ -249,19 +249,19 @@ const CHICMOD_DRAW={};
 
  /* Window drawers (for turret/gable accents & standalone slot tests) */
  CHICMOD_DRAW.slit_stone_vent=c=>{
-  svNoWalk(()=>W(c.x||0,c.y||1.4,c.z||0,c.ry||0,()=>box('basalt',0,0,0,.38,.95,.12,P('basaltDark'))));
+  svNoWalk(()=>W(c.x||0,(c.y == null ? 1.4 : c.y),c.z||0,c.ry||0,()=>box('basalt',0,0,0,.38,.95,.12,P('basaltDark'))));
  };
  CHICMOD_DRAW.hoysala_jali_win=c=>{
-  svNoWalk(()=>W(c.x||0,c.y||1.2,c.z||0,c.ry||0,()=>box('jali',0,0,0,.95,1.25,.08,P('travertine'))));
+  svNoWalk(()=>W(c.x||0,(c.y == null ? 1.2 : c.y),c.z||0,c.ry||0,()=>box('jali',0,0,0,.95,1.25,.08,P('travertine'))));
  };
  CHICMOD_DRAW.cusped_arch_win=c=>{
-  chCuspedArch(c.x||0,c.y||1.2,c.z||0,c.ry||0,.92,1.32,{mk:'basalt',depth:.18});
+  chCuspedArch(c.x||0,(c.y == null ? 1.2 : c.y),c.z||0,c.ry||0,.92,1.32,{mk:'basalt',depth:.18});
  };
  CHICMOD_DRAW.radial_stained_oculus=c=>{
-  chRadialOculus(c.x||0,c.y||4.5,c.z||0,c.ry||0,c.r||2.4,{semicircle:!!c.semicircle});
+  chRadialOculus(c.x||0,(c.y == null ? 4.5 : c.y),c.z||0,c.ry||0,(c.r == null ? 2.4 : c.r),{semicircle:!!c.semicircle});
  };
  CHICMOD_DRAW.triple_belvedere_win=c=>{
-  W(c.x||0,c.y||1.2,c.z||0,c.ry||0,()=>{
+  W(c.x||0,(c.y == null ? 1.2 : c.y),c.z||0,c.ry||0,()=>{
    for(const sx of[-.72,0,.72]){
     const h=sx===0?1.68:1.38;
     svPane(sx,0,0,0,.46,h,{kind:'stained',color:sx===0?0xd89e3a:0x3c8c96,solid:false});
@@ -273,19 +273,19 @@ const CHICMOD_DRAW={};
  /* Pillar drawers */
  CHICMOD_DRAW.pillar_none=()=>{};
  CHICMOD_DRAW.basalt_pier=c=>{
-  svNoWalk(()=>W(c.x||0,c.y||0,c.z||0,0,()=>boxBevel('basalt',0,0,0,.42,c.h||2.8,.42,.04,P('basalt'))));
+  svNoWalk(()=>W(c.x||0,c.y||0,c.z||0,0,()=>boxBevel('basalt',0,0,0,.42,(c.h == null ? 2.8 : c.h),.42,.04,P('basalt'))));
  };
  CHICMOD_DRAW.hoysala_turned_basalt=c=>{
-  chHoysalaPillar(c.x||0,c.y||0,c.z||0,c.h||3.0,{mk:'basaltPol',r:c.r||.24});
+  chHoysalaPillar(c.x||0,c.y||0,c.z||0,(c.h == null ? 3.0 : c.h),{mk:'basaltPol',r:(c.r == null ? .24 : c.r)});
  };
  CHICMOD_DRAW.hoysala_sandstone_ring=c=>{
-  chHoysalaPillar(c.x||0,c.y||0,c.z||0,c.h||3.2,{mk:'sandstone',r:c.r||.25});
+  chHoysalaPillar(c.x||0,c.y||0,c.z||0,(c.h == null ? 3.2 : c.h),{mk:'sandstone',r:(c.r == null ? .25 : c.r)});
  };
 
  /* Banner drawers */
  CHICMOD_DRAW.banner_none=()=>{};
  CHICMOD_DRAW.clan_tristrip_banner=c=>{
-  chClanTriBanner(c.x||0,c.y||2.4,c.z||0,c.ry||0,c.spanW||1.15,c.dropH||.88);
+  chClanTriBanner(c.x||0,(c.y == null ? 2.4 : c.y),c.z||0,c.ry||0,(c.spanW == null ? 1.15 : c.spanW),(c.dropH == null ? .88 : c.dropH));
  };
  CHICMOD_DRAW.blitrit_sun_pennant=c=>{
   svNoWalk(()=>{
@@ -319,7 +319,7 @@ const CHICMOD_DRAW={};
  };
  CHICMOD_DRAW.winged_bull_acroteria=c=>{
   for(const sx of[-1,1]){
-   chAcroterion((c.x||0)+sx*(c.spanX||2.6),c.y||0,c.z||0,(c.ry||0)+sx*.18,{scale:c.scale||1});
+   chAcroterion((c.x||0)+sx*((c.spanX == null ? 2.6 : c.spanX)),c.y||0,c.z||0,(c.ry||0)+sx*.18,{scale:(c.scale == null ? 1 : c.scale)});
   }
  };
  CHICMOD_DRAW.amalaka_sun_trident=c=>{
@@ -334,7 +334,7 @@ const CHICMOD_DRAW={};
 
  /* Yard dressing drawers */
  CHICMOD_DRAW.pithoi_urn_pair=c=>{
-  const sp=c.spanX||1.65;
+  const sp=(c.spanX == null ? 1.65 : c.spanX);
   chPithosUrn((c.x||0)-sp,c.y||0,c.z||0,1.02,{bloodReed:false});
   chPithosUrn((c.x||0)+sp,c.y||0,c.z||0,.96,{bloodReed:true});
  };
@@ -352,7 +352,7 @@ const CHICMOD_DRAW={};
   });
  };
  CHICMOD_DRAW.sun_pedestal_urns=c=>{
-  const sp=c.spanX||2.15;
+  const sp=(c.spanX == null ? 2.15 : c.spanX);
   chSunUrn((c.x||0)-sp,c.y||0,c.z||0,1.18);
   chSunUrn((c.x||0)+sp,c.y||0,c.z||0,1.18);
  };
@@ -385,8 +385,8 @@ function chDrawGrafts(H,ctx){
   /* 1. G.awning (e.g. voth:canton_frame_canopy) */
   if(G['G.awning']&&C.door){
    const D=C.door,id=G['G.awning'];
-   W(D.x,D.y+(D.h||2.4)+.18,D.z+.24,D.ry||0,()=>{
-    const aw=Math.max(2.1,(D.w||1.4)+.85),ad=1.05;
+   W(D.x,D.y+((D.h == null ? 2.4 : D.h))+.18,D.z+.24,D.ry||0,()=>{
+    const aw=Math.max(2.1,((D.w == null ? 1.4 : D.w))+.85),ad=1.05;
     if(id==='voth:canton_frame_canopy'){
      for(const sx of[-aw*.46,aw*.46]){
       beam('beam',[sx,-.52,-.12],[sx,0,ad],.06,P('woodDark'),false);
@@ -405,7 +405,7 @@ function chDrawGrafts(H,ctx){
   /* 2. G.door_trim (e.g. voth:ash_diamond_crest) */
   if(G['G.door_trim']&&C.door){
    const D=C.door;
-   W(D.x,D.y+(D.h||2.4)+.48,D.z+.18,D.ry||0,()=>{
+   W(D.x,D.y+((D.h == null ? 2.4 : D.h))+.48,D.z+.18,D.ry||0,()=>{
     /* Ash-white & Blitrit porphyry Vothic diamond lintel crest */
     WX(0,0,0,0,0,PI*.25,()=>{
      box('travertine',0,0,0,.56,.56,.08,P('stucco'));
@@ -417,8 +417,8 @@ function chDrawGrafts(H,ctx){
   }
   /* 3. G.parapet (e.g. voth:capped_pylon_finial) */
   if(G['G.parapet']&&C.parapet){
-   const P0=C.parapet,hw=(P0.w||8)*.5-.26,hd=(P0.d||8)*.5-.26;
-   W(P0.x||0,P0.y||4.0,P0.z||0,0,()=>{
+   const P0=C.parapet,hw=((P0.w == null ? 8 : P0.w))*.5-.26,hd=((P0.d == null ? 8 : P0.d))*.5-.26;
+   W(P0.x||0,(P0.y == null ? 4.0 : P0.y),P0.z||0,0,()=>{
     for(const sx of[-1,1])for(const sz of[-1,1]){
      box('basalt',sx*hw,0,sz*hd,.48,.82,.48,P('basalt'));
      cone('bronze',sx*hw,.82,sz*hd,.34,.34,P('brassWorn'),4);

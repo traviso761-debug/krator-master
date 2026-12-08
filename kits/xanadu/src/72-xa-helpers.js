@@ -403,7 +403,8 @@ function xnShrine(x,y,z,s,c){s=s||1;c=c||xC(XPAL.white);const st=xC(xPick(XPAL.s
  vB('xWashB',x,b,z,1.7*s,.5*s,1.7*s,0,c);kput('xDomeW',[x,b+.5*s,z],null,[.95*s,1.0*s,.95*s],c);
  vB('xPaint',x,b+1.45*s,z,.6*s,.45*s,.6*s,0,xC(XPAL.red));vB('xPaint',x,b+1.9*s,z,.72*s,.1*s,.72*s,0,xC(XPAL.saffron));
  for(let k=0;k<7;k++)vB('xGoldB',x,b+2.0*s+k*.17*s,z,(.62-k*.07)*s,.12*s,(.62-k*.07)*s,0,xC(xPick(XPAL.gold)));
- vBall('xGold',x,b+3.3*s,z,.14*s,xC(XPAL.gold[0]));xnRoundel(x,b+3.62*s,z+.3*s,0,.4*s);}
+ /* the sun-and-moon on the spire's axis, through the gold ball (xnRoundel stands it .08 out: take that back) */
+ vBall('xGold',x,b+3.3*s,z,.14*s,xC(XPAL.gold[0]));xnRoundel(x,b+3.62*s,z-.08,0,.4*s);}
 // a stair of solid stone steps rising toward -z of ry from (x,z) (the foot of the flight); returns the run
 function xnFlight(x,y,z,ry,w,rise,item,c){const n=Math.max(2,Math.round(rise/.17)),tr=.34;for(let k=0;k<n;k++){const p=loc(x,z,0,-(k+.5)*tr,ry);vB(item||'vStone',p[0],y,p[1],w,rise*(k+1)/n,tr+.01,ry,c);}return n*tr;}
 // crenellated parapet round a roof or a wall top: a low wall with merlons every ~1.3 m (o.pointed: arched caps)

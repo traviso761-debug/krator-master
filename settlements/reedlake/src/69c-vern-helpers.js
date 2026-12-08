@@ -7,8 +7,11 @@
 // showcase row and a city lot.
 //
 // o = {w: 0 poor | 1 middle | 2 rich, v: variant index, lit: override}
-if(typeof FLORA_SOCKETS==='undefined')var FLORA_SOCKETS=[];
-if(typeof kFloraSocket==='undefined')function kFloraSocket(kind,x,y,z,ry,opts){
+// the decor fragment (36-decor.js) declares these too: extend, so a page holding both keeps one (tools/check_assembly CLASH;
+// the build rules' shared-scope check counts a column-0 var or function, so the function goes on globalThis, where a
+// call finds it when no 36-decor declaration is nearer)
+var FLORA_SOCKETS=FLORA_SOCKETS||[];
+globalThis.kFloraSocket=globalThis.kFloraSocket||function(kind,x,y,z,ry,opts){
  let px=x||0,py=y||0,pz=z||0,wry=ry||0;
  if(typeof KXF!=='undefined'&&KXF&&KXF.m){
   const v=new THREE.Vector3(px,py,pz).applyMatrix4(KXF.m);
@@ -18,7 +21,7 @@ if(typeof kFloraSocket==='undefined')function kFloraSocket(kind,x,y,z,ry,opts){
   px+=KOFF[0];py+=KOFF[1];pz+=KOFF[2];
  }
  const s=Object.assign({kind:kind||'tree',pos:[+px.toFixed(3),+py.toFixed(3),+pz.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
- FLORA_SOCKETS.push(s);return s;}
+ FLORA_SOCKETS.push(s);return s;};
 const VERN={defs:{},order:[],cur:null,
  def(D){if(!D.key||!D.build)throw new Error('VERN.def needs key+build');D.tags=Object.assign({culture:'iziz-vernacular'},D.tags||{});D.cls=D.cls||'building';VERN.defs[D.key]=D;VERN.order.push(D.key);return D;},
  // key, world x/z, yaw, options. Returns the group. Registers nothing itself:

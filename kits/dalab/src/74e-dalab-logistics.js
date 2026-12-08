@@ -41,6 +41,7 @@ function buildDalabCaravanYard(G,o){reseed(46501+((o&&o.v)|0));const CW=38,CD=32
  {const sx=CW/2-4.2;
   for(let k=0;k<6;k++){const z=-10+k*4.0;vPst('vPostB',sx-2.6,0,z,.12,2.6,wood);vPst('vPostB',sx+2.2,0,z,.12,2.8,wood);
    if(k<5){vB('vWood',sx-.2,0,z+2.0,4.6,1.1,.12,0,grey);}}
+  for(const px of[-2.6,2.2])vB('vWood',sx+px,2.6,0,.18,.15,22.4,0,wood);   /* plates along the post heads carry the slats */
   for(let i=-12;i<=12;i++)vB('vWood',sx-.2,2.75,i*.92,5.4,.06,.14,0,wood);
   vB('vStone',sx-3.2,0,8.2,1.4,.58,4.6,0,st);vB('vPanelB',sx-3.2,.48,8.2,1.05,.08,4.2,0,vC(0x2f7d74));}
  /* numbered cargo bale stacks on stone skids in the staging court */
@@ -73,8 +74,8 @@ function buildDalabRoadStation(G,o){reseed(46511+((o&&o.v)|0));const W=26,D=22;
  /* towering 13.5 m timber-and-stone Heliograph Signal-Mirror Mast (+x front) + God's post */
  {const mx=6.8,mz=4.4;
   vB('vStone',mx,0,mz,3.4,1.2,3.4,0,cyc);
-  for(const sx of[-1,1])for(const sz of[-1,1])vBeam([mx+sx*1.2,1.1,mz+sz*1.2],[mx+sx*.35,12.2,mz+sz*.35],.14,wood,'vPost');
-  for(let y=3.5;y<12;y+=2.8){const sp=1.2-.8*(y/12);vB('vWood',mx,y,mz,sp*2+.2,.1,.1,0,wood);vB('vWood',mx,y,mz,.1,.1,sp*2+.2,0,wood);}
+  for(const sx of[-1,1])for(const sz of[-1,1])vBeam([mx+sx*1.2,1.1,mz+sz*1.2],[mx+sx*.35,12.2,mz+sz*.35],.14,wood,'vWood');   /* vWood: beam() centres its item (a base-anchored vPost rode 5 m high) */
+  for(let y=3.5;y<12;y+=2.8){const sp=1.2-.85*(y-1.1)/11.1;for(const s of[-1,1]){vB('vWood',mx,y,mz+s*sp,sp*2+.2,.1,.1,0,wood);vB('vWood',mx+s*sp,y,mz,.1,.1,sp*2+.2,0,wood);}}   /* ring braces on the four legs */
   vB('vWood',mx,12.2,mz,2.2,.18,2.2,0,wood);
   /* gimballed polished gilt heliograph mirror disc */
   kput('dGiltDisc',[mx,13.3,mz],vQ(.35,-.18,0),[1.05,1.05,.12],null);

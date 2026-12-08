@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "4453b87f68e482f35a8027b17e38425518c5e6ffb35ceb1368e067a5f8d4765b",
+    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-overlook.json": "e8dce9536af165c67b4fbae3b4f21e825e46a57f1c1de052a3646446d2304715",
@@ -333,8 +333,8 @@
     "kits/mechs/krator-mechs-ancient.js": "15a20b4046e2c033cecade494f9f2e8eb1a0b826df4c66c3f08e0869dd4e7e3b",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/metropolis/src/40-mp-records.js": "51e7904e81ddb4fccdd7e6e155a40e2ab42b4c7985f9d29e1b34c2e55d6b5d4e",
     "kits/metropolis/src/41-mp-plans.js": "6925c123f7f1e739eafd5824c77883a15a117d2cefb97f0eee5a36b3e18bc082",
     "kits/metropolis/src/42-mp-facade.js": "4b10eddb18aab346280fef83bbcfc16f21a65abb45dc908b1b1fd61b3493db1d",
@@ -441,7 +441,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley.html": "0d28fca6d0e13796de28665f13cb44bf339fb161928bca7d49e2d65e01bdf4a2",
+    "biomes/ancientsvalley/dist/ancientsvalley.html": "737353be48090828590f6b23cb337831cc5b8466b75d5b4543b30783a9d2ed5b",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "b6d06f6710d18413c7398dd5870ff51aa40489622cb6104ff7cc9ebc70ae365f",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -450,7 +450,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley.tex.swlowlands.js": "f27992e71cfcf7561038c6f0d13e7fa5d07dbb81ae787f863fa1b22303c64cf5"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley.html": "0d28fca6d0e13796de28665f13cb44bf339fb161928bca7d49e2d65e01bdf4a2",
+    "biomes/ancientsvalley/dist/ancientsvalley.html": "737353be48090828590f6b23cb337831cc5b8466b75d5b4543b30783a9d2ed5b",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "b6d06f6710d18413c7398dd5870ff51aa40489622cb6104ff7cc9ebc70ae365f",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -462,7 +462,7 @@
   "build.py --station stilled": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "4453b87f68e482f35a8027b17e38425518c5e6ffb35ceb1368e067a5f8d4765b",
+    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-stilled.json": "46d788d808cfb3ad09d609e39bab9c135e17af12c4d623c3da1668ca36fcab07",
@@ -770,8 +770,8 @@
     "kits/mechs/krator-mechs-ancient.js": "15a20b4046e2c033cecade494f9f2e8eb1a0b826df4c66c3f08e0869dd4e7e3b",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/metropolis/src/40-mp-records.js": "51e7904e81ddb4fccdd7e6e155a40e2ab42b4c7985f9d29e1b34c2e55d6b5d4e",
     "kits/metropolis/src/41-mp-plans.js": "6925c123f7f1e739eafd5824c77883a15a117d2cefb97f0eee5a36b3e18bc082",
     "kits/metropolis/src/42-mp-facade.js": "4b10eddb18aab346280fef83bbcfc16f21a65abb45dc908b1b1fd61b3493db1d",
@@ -880,7 +880,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "1da951ee43040b5459dbe8d3cdf22959fa24fb6005e9befae6d78fe7eca0de3a",
+    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "0ed0a1952cafc27fb5ae91f0602a2df5c6591d59558167a82f3917b30198ff3f",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancient-transit.js": "8641054d6b05320dca0cc3e23525dc089d43f2cd4479b6c696b73a9e33f7e954",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancients.js": "167fd719564ea6e2753b745eb8fcec4ccaa0092343b8f02c2eafd41b1c27eb58",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancientsvalley.js": "8650030cb5819323644a4c6bfede067ff071d26908d9e4146767f710a479cab3",
@@ -889,7 +889,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.swlowlands.js": "4829348c799728991b6cbee1928983e4e015f94ca54edadc39484149ab01d438"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "1da951ee43040b5459dbe8d3cdf22959fa24fb6005e9befae6d78fe7eca0de3a",
+    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "0ed0a1952cafc27fb5ae91f0602a2df5c6591d59558167a82f3917b30198ff3f",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancient-transit.js": "8641054d6b05320dca0cc3e23525dc089d43f2cd4479b6c696b73a9e33f7e954",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancients.js": "167fd719564ea6e2753b745eb8fcec4ccaa0092343b8f02c2eafd41b1c27eb58",
     "biomes/ancientsvalley/dist/ancientsvalley-stilled.tex.ancientsvalley.js": "8650030cb5819323644a4c6bfede067ff071d26908d9e4146767f710a479cab3",
@@ -901,7 +901,7 @@
   "build.py --station terraces": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "4453b87f68e482f35a8027b17e38425518c5e6ffb35ceb1368e067a5f8d4765b",
+    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-terraces.json": "2093548870cd773348ca913c6d0544332893da3f8468c9c467af361632423fad",
@@ -1235,8 +1235,8 @@
     "kits/mechs/krator-mechs-ancient.js": "15a20b4046e2c033cecade494f9f2e8eb1a0b826df4c66c3f08e0869dd4e7e3b",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/metropolis/src/40-mp-records.js": "51e7904e81ddb4fccdd7e6e155a40e2ab42b4c7985f9d29e1b34c2e55d6b5d4e",
     "kits/metropolis/src/41-mp-plans.js": "6925c123f7f1e739eafd5824c77883a15a117d2cefb97f0eee5a36b3e18bc082",
     "kits/metropolis/src/42-mp-facade.js": "4b10eddb18aab346280fef83bbcfc16f21a65abb45dc908b1b1fd61b3493db1d",
@@ -1338,7 +1338,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "3fc32abd7ffcbb59254b44171bee0607e9757a21148c4125e757c23076224991",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "58392f9d2d9fcc4b77660bf6f42fc26c22bffc1d30ee0c680f310a4ec20980b4",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancient-transit.js": "ac2266239926018877f94b9832d65543857bbdc4cc35fbbd043e6ea7124416b1",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancients.js": "d8185a3f644648407e1591d4a39ccc1d40a7f1652e040ffef0dd3f97ee4304f9",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancientsvalley.js": "e2aab05428ca3f93aa6b773508b4ed8e11f3bd162fc64296a90b97f47ed4d05f",
@@ -1348,7 +1348,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.swlowlands.js": "aa765c47889544240c4c7d6099811a8112e9338addc27c95e759211d120da4bb"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "3fc32abd7ffcbb59254b44171bee0607e9757a21148c4125e757c23076224991",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "58392f9d2d9fcc4b77660bf6f42fc26c22bffc1d30ee0c680f310a4ec20980b4",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancient-transit.js": "ac2266239926018877f94b9832d65543857bbdc4cc35fbbd043e6ea7124416b1",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancients.js": "d8185a3f644648407e1591d4a39ccc1d40a7f1652e040ffef0dd3f97ee4304f9",
     "biomes/ancientsvalley/dist/ancientsvalley-terraces.tex.ancientsvalley.js": "e2aab05428ca3f93aa6b773508b4ed8e11f3bd162fc64296a90b97f47ed4d05f",
@@ -1361,7 +1361,7 @@
   "build.py --station yards": {
    "inputs": {
     "biomes/ancientsvalley/KNOWN_ISSUES.md": "c823b764a2485fd1f69a3c3aa558c6faed60de7898d968c18c4082a76898231f",
-    "biomes/ancientsvalley/PORT.md": "4453b87f68e482f35a8027b17e38425518c5e6ffb35ceb1368e067a5f8d4765b",
+    "biomes/ancientsvalley/PORT.md": "a647547ad2b36cfb3229fbaf68752fbe3f5c6da028281c3c952125dd50168fa2",
     "biomes/ancientsvalley/build.py": "95e727e21e64d826e0627471b78e3a4d5aacfc1b6baf28dd778561fba013f59b",
     "biomes/ancientsvalley/page-packs.json": "edf6b7fb7b578c127b728ab3132279a1e8d9f558e915224fcbadb3de09c3e083",
     "biomes/ancientsvalley/region/station-yards.json": "8b39595ec640f3b057d3405d7fcb5891a5008e9138c586f92331bc2e7d1f49fd",
@@ -1704,8 +1704,8 @@
     "kits/mechs/krator-mechs-ancient.js": "15a20b4046e2c033cecade494f9f2e8eb1a0b826df4c66c3f08e0869dd4e7e3b",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/metropolis/src/40-mp-records.js": "51e7904e81ddb4fccdd7e6e155a40e2ab42b4c7985f9d29e1b34c2e55d6b5d4e",
     "kits/metropolis/src/41-mp-plans.js": "6925c123f7f1e739eafd5824c77883a15a117d2cefb97f0eee5a36b3e18bc082",
     "kits/metropolis/src/42-mp-facade.js": "4b10eddb18aab346280fef83bbcfc16f21a65abb45dc908b1b1fd61b3493db1d",
@@ -1811,7 +1811,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "70b6830b42fa9e4c9a0e4d7bdacabf52281dc8d51f2a96a5c21d6df822f292d0",
+    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "4479b20b3abbaf8cd80949df6cb5d3a8496c0af21d452870d6f54d366ea0a2cb",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancient-transit.js": "fc2bbc2481392b3193ac9e5b63c5b3e28588abecbe4a0dd7f88ed22f1d54e013",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancients.js": "aa4df39aa36cfec7ee5b45018a8cc6174a2549f3598c68b581815d27a74fb726",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancientsvalley.js": "cb2be83ac1343be72693cdb48aa8d3bfe4bda862297498e731c658fa8595421f",
@@ -1820,7 +1820,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.swlowlands.js": "de45f3abe210d741ec27e7ef7838e9e01aabfd7470cec23daaa5173e92041900"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "70b6830b42fa9e4c9a0e4d7bdacabf52281dc8d51f2a96a5c21d6df822f292d0",
+    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "4479b20b3abbaf8cd80949df6cb5d3a8496c0af21d452870d6f54d366ea0a2cb",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancient-transit.js": "fc2bbc2481392b3193ac9e5b63c5b3e28588abecbe4a0dd7f88ed22f1d54e013",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancients.js": "aa4df39aa36cfec7ee5b45018a8cc6174a2549f3598c68b581815d27a74fb726",
     "biomes/ancientsvalley/dist/ancientsvalley-yards.tex.ancientsvalley.js": "cb2be83ac1343be72693cdb48aa8d3bfe4bda862297498e731c658fa8595421f",

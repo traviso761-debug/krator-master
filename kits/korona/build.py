@@ -41,6 +41,11 @@ CHAPTERS = '--chapters' in sys.argv
 OUT = 'korona-chapters' if CHAPTERS else 'korona'
 CORE_JS = [
     'core/rand/08-core-rand.js',
+    # core/tags (README.md, "Core modules are not optional"): KTAGS, its vocabulary and the inspector's label, as
+    # kits/ancient-transit reads them; the catalog engine does not tag its pieces yet
+    'core/tags/50-core-tags.js',
+    'core/tags/52-core-tags-vocab.js',
+    'core/tags/53-core-tags-host.js',
     'core/door/10-core-door.js',
     'core/door/90-core-door-host.js',
 ]

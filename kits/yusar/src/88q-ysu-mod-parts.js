@@ -17,7 +17,7 @@ const YSUMOD_DRAW=(function(){
 
  /* 1. Faraday & grounding systems (locked slot faraday) */
  D.grounding_braid=ctx=>{
-  const w=ctx.w||7,d=ctx.d||7,y=ctx.y||.5,h=ctx.h||3.2;
+  const w=(ctx.w == null ? 7 : ctx.w),d=(ctx.d == null ? 7 : ctx.d),y=(ctx.y == null ? .5 : ctx.y),h=(ctx.h == null ? 3.2 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     for(const sx of[-1,1]){
@@ -28,13 +28,13 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.partial_faraday_hood=ctx=>{
-  const w=ctx.w||7,d=ctx.d||7,y=ctx.y||3.2,h=ctx.h||2.4;
+  const w=(ctx.w == null ? 7 : ctx.w),d=(ctx.d == null ? 7 : ctx.d),y=(ctx.y == null ? 3.2 : ctx.y),h=(ctx.h == null ? 2.4 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFaradayExocage(w,d,y,h,{pad:.20,doorGapW:ctx.doorGapW==null?1.8:ctx.doorGapW,doorGapH:2.25,doorX:ctx.doorX||0});
   });
  };
  D.decon_scrubber_seal=ctx=>{
-  const w=ctx.w||8,d=ctx.d||7,y=ctx.y||.5,h=ctx.h||3.5;
+  const w=(ctx.w == null ? 8 : ctx.w),d=(ctx.d == null ? 7 : ctx.d),y=(ctx.y == null ? .5 : ctx.y),h=(ctx.h == null ? 3.5 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     box('lead',0,y+.04,0,w+.12,.22,d+.12,P('leadApron'));
@@ -43,16 +43,16 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.full_faraday_exocage=ctx=>{
-  const w=ctx.w||11,d=ctx.d||10,y=ctx.y||.6,h=ctx.h||9.5;
+  const w=(ctx.w == null ? 11 : ctx.w),d=(ctx.d == null ? 10 : ctx.d),y=(ctx.y == null ? .6 : ctx.y),h=(ctx.h == null ? 9.5 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   ysuFaradayExocage(w,d,y,h,{pad:.24,doorGapW:ctx.doorGapW||2.3,doorGapH:2.85,doorX:ctx.doorX||0,roofGrid:true});
+   ysuFaradayExocage(w,d,y,h,{pad:.24,doorGapW:(ctx.doorGapW == null ? 2.3 : ctx.doorGapW),doorGapH:2.85,doorX:ctx.doorX||0,roofGrid:true});
   });
  };
 
  /* 2. Wall cladding modes */
  function makeWallDrawer(mk,opts){
   return ctx=>{
-   const w=ctx.w||6,d=ctx.d||6,h=ctx.h||3.2,y=ctx.y||0;
+   const w=(ctx.w == null ? 6 : ctx.w),d=(ctx.d == null ? 6 : ctx.d),h=(ctx.h == null ? 3.2 : ctx.h),y=ctx.y||0;
    const enclave=ctx.H?ctx.H.style.enclave:'carcosa';
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     ysuHollowBlock(w,d,y,h,{
@@ -85,20 +85,20 @@ const YSUMOD_DRAW=(function(){
 
  /* 3. Primary roofs & crowns (locked slot F.roof — 100% solid soffits & closed gables) */
  D.stacked_container_deck=ctx=>{
-  const w=ctx.w||5.2,d=ctx.d||5.4,y=ctx.y||5.8;
+  const w=(ctx.w == null ? 5.2 : ctx.w),d=(ctx.d == null ? 5.4 : ctx.d),y=(ctx.y == null ? 5.8 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'cont',parapetH:.32});
    ysuScrubberCage(-w*.24,y+.12,0,-PI*.5,.78);
   });
  };
  D.corrugated_hydro_shed=ctx=>{
-  const w=ctx.w||6.8,d=ctx.d||6.4,y=ctx.y||3.8,h=ctx.h||1.25;
+  const w=(ctx.w == null ? 6.8 : ctx.w),d=(ctx.d == null ? 6.4 : ctx.d),y=(ctx.y == null ? 3.8 : ctx.y),h=(ctx.h == null ? 1.25 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuMonoPitchRoof(w,d,y,h,{mk:'corr',highFront:true,clerestory:true,lumenHex:0x58e88c});
   });
  };
  D.kiosk_insulator_deck=ctx=>{
-  const w=ctx.w||5.8,d=ctx.d||8.2,y=ctx.y||3.9;
+  const w=(ctx.w == null ? 5.8 : ctx.w),d=(ctx.d == null ? 8.2 : ctx.d),y=(ctx.y == null ? 3.9 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'vulcan',parapetH:.40});
    ysuSteatiteHVRack(0,y+.12,d*.28,0,3,{span:1.4,h:.86,corona:'amber'});
@@ -106,7 +106,7 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.shibuya_scrubber_crown=ctx=>{
-  const w=ctx.w||9.8,d=ctx.d||8.8,y=ctx.y||6.8;
+  const w=(ctx.w == null ? 9.8 : ctx.w),d=(ctx.d == null ? 8.8 : ctx.d),y=(ctx.y == null ? 6.8 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'alloy',parapetH:.44});
    /* Stepped rooftop condenser monitor box (3rd-tier Dark-Shibuya silhouette!) */
@@ -119,14 +119,14 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.arcology_pod_splice=ctx=>{
-  const w=ctx.w||7.2,d=ctx.d||7.0,y=ctx.y||6.8;
+  const w=(ctx.w == null ? 7.2 : ctx.w),d=(ctx.d == null ? 7.0 : ctx.d),y=(ctx.y == null ? 6.8 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuMonoPitchRoof(w,d,y,1.15,{mk:'titanium',highFront:false,clerestory:true,lumenHex:0x1ad4c6});
    ysuSteatiteHVRack(-w*.26,y+.45,d*.22,0,2,{span:.85,h:.78,corona:'amber'});
   });
  };
  D.airlock_scrubber_stack=ctx=>{
-  const w=ctx.w||9.8,d=ctx.d||7.0,y=ctx.y||4.3;
+  const w=(ctx.w == null ? 9.8 : ctx.w),d=(ctx.d == null ? 7.0 : ctx.d),y=(ctx.y == null ? 4.3 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuMonoPitchRoof(w,d,y,1.28,{mk:'titanium',highFront:true,clerestory:true,lumenHex:0x58e88c});
    ysuScrubberStack(w*.24,y+.55,-d*.18,2.65,{lumen:'alkali'});
@@ -134,7 +134,7 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.faraday_corona_crown=ctx=>{
-  const w=ctx.w||7.8,d=ctx.d||7.2,y=ctx.y||10.2;
+  const w=(ctx.w == null ? 7.8 : ctx.w),d=(ctx.d == null ? 7.2 : ctx.d),y=(ctx.y == null ? 10.2 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'alloy',parapetH:.48});
    ysuSteatiteHVRack(-w*.26,y+.12,0,PI*.5,3,{span:1.5,h:.95,corona:'violet'});
@@ -142,14 +142,14 @@ const YSUMOD_DRAW=(function(){
   });
  };
  D.skybridge_celadon_crown=ctx=>{
-  const w=ctx.w||5.0,d=ctx.d||11.4,y=ctx.y||4.2;
+  const w=(ctx.w == null ? 5.0 : ctx.w),d=(ctx.d == null ? 11.4 : ctx.d),y=(ctx.y == null ? 4.2 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'concrete',parapetH:.46});
    ysuScrubberStack(0,y+.10,-d*.24,2.05,{lumen:'teal'});
   });
  };
  D.hv_substation_crown=ctx=>{
-  const w=ctx.w||8.4,d=ctx.d||8.2,y=ctx.y||7.2;
+  const w=(ctx.w == null ? 8.4 : ctx.w),d=(ctx.d == null ? 8.2 : ctx.d),y=(ctx.y == null ? 7.2 : ctx.y);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    ysuFlatTechRoof(w,d,y,{mk:'sootBrick',parapetH:.52});
    /* Twin 44kV steatite substation bus-racks linked by heavy copper overhead busbars */
@@ -164,28 +164,28 @@ const YSUMOD_DRAW=(function(){
  };
 
  /* 4. Entrance portals */
- D.arcology_collar=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'arcology_collar',ctx);
- D.shutter_counter=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'shutter_counter',ctx);
- D.salvaged_lancet_portal=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'salvaged_lancet_portal',ctx);
- D.decon_bulkhead=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'decon_bulkhead',ctx);
- D.blast_gate=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.6,ctx.h||2.4,'blast_gate',ctx);
+ D.arcology_collar=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'arcology_collar',ctx);
+ D.shutter_counter=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'shutter_counter',ctx);
+ D.salvaged_lancet_portal=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'salvaged_lancet_portal',ctx);
+ D.decon_bulkhead=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'decon_bulkhead',ctx);
+ D.blast_gate=ctx=>ysuDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.6 : ctx.w),(ctx.h == null ? 2.4 : ctx.h),'blast_gate',ctx);
 
  /* 5. Standalone window dressings */
  D.wired_bulkhead_slit=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||1.2,ctx.z||0,ctx.ry||0,()=>{
-    const w=ctx.w||.90,h=ctx.h||.92;
+   W(ctx.x||0,(ctx.y == null ? 1.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
+    const w=(ctx.w == null ? .90 : ctx.w),h=(ctx.h == null ? .92 : ctx.h);
     box('gunmetal',0,-.05,.03,w+.16,.06,.09,P('anodizedGunmetal'));
     box('gunmetal',0,h,.03,w+.16,.07,.09,P('anodizedGunmetal'));
    });
   });
  };
- D.alkali_hydro_window=ctx=>ysuHydroVatUnit(ctx.x||0,ctx.y||1.0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||1.2,{d:.42,lit:true});
- D.soot_lancet_arch=ctx=>ysuLancetSurround(ctx.x||0,ctx.y||1.0,ctx.z||0,ctx.ry||0,ctx.w||.95,ctx.h||1.25,ctx.H?ctx.H.style.lumen:'alkali');
+ D.alkali_hydro_window=ctx=>ysuHydroVatUnit(ctx.x||0,(ctx.y == null ? 1.0 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 1.2 : ctx.h),{d:.42,lit:true});
+ D.soot_lancet_arch=ctx=>ysuLancetSurround(ctx.x||0,(ctx.y == null ? 1.0 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? .95 : ctx.w),(ctx.h == null ? 1.25 : ctx.h),ctx.H?ctx.H.style.lumen:'alkali');
  D.faraday_mesh_bay=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||1.0,ctx.z||0,ctx.ry||0,()=>{
-    const w=ctx.w||.95,h=ctx.h||1.10;
+   W(ctx.x||0,(ctx.y == null ? 1.0 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
+    const w=(ctx.w == null ? .95 : ctx.w),h=(ctx.h == null ? 1.10 : ctx.h);
     for(let k=0;k<=4;k++)box('copper',lerp(-w*.5,w*.5,k/4),0,.07,.022,h,.022,P('faradayCopper'));
     box('copper',0,0,.07,w+.08,.04,.08,P('faradayCopper'));
     box('copper',0,h-.03,.07,w+.08,.04,.08,P('faradayCopper'));
@@ -196,13 +196,13 @@ const YSUMOD_DRAW=(function(){
  /* 6. Doorway hoods & acid-rain canopies */
  D.chopped_celadon_slice=ctx=>{
   const chir=ctx.H?ctx.H.frame.chir:1;
-  ysuChoppedCeladonHood(ctx.x||0,ctx.y||2.8,ctx.z||0,ctx.ry||0,ctx.w||3.0,ctx.d||1.25,{chir});
+  ysuChoppedCeladonHood(ctx.x||0,(ctx.y == null ? 2.8 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 3.0 : ctx.w),(ctx.d == null ? 1.25 : ctx.d),{chir});
  };
- D.acid_rubber_apron=ctx=>ysuAcidRainApron(ctx.x||0,ctx.y||2.7,ctx.z||0,ctx.ry||0,ctx.w||2.8,ctx.d||1.15);
+ D.acid_rubber_apron=ctx=>ysuAcidRainApron(ctx.x||0,(ctx.y == null ? 2.7 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 2.8 : ctx.w),(ctx.d == null ? 1.15 : ctx.d));
  D.steel_i_beam_hood=ctx=>{
-  const w=ctx.w||3.0,d=ctx.d||1.15;
+  const w=(ctx.w == null ? 3.0 : ctx.w),d=(ctx.d == null ? 1.15 : ctx.d);
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||2.8,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? 2.8 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     box('alloy',0,-.06,d*.5,w,.10,d,P('vulcanBlack'));
     box('copper',0,-.05,d+.02,w+.06,.08,.06,P('faradayCopper'));
     for(const sx of[-w*.40,w*.40]){
@@ -214,17 +214,17 @@ const YSUMOD_DRAW=(function(){
  };
 
  /* 7. Forbidden Latin stencils & vertical Shibuya light-box totems */
- D.latin_spek_fascia=ctx=>ysuLatinFascia(ctx.x||0,ctx.y||2.6,ctx.z||0,ctx.ry||0,ctx.w||2.6,.38,'SPEK STAK',ctx.H?ctx.H.style.lumen:'amber');
- D.latin_hv_fascia=ctx=>ysuLatinFascia(ctx.x||0,ctx.y||2.6,ctx.z||0,ctx.ry||0,ctx.w||2.8,.38,'HV-BUS 44KV','amber');
- D.latin_stilsta_fascia=ctx=>ysuLatinFascia(ctx.x||0,ctx.y||2.6,ctx.z||0,ctx.ry||0,ctx.w||2.8,.38,'ISNESLAY','teal');
- D.shibuya_amber_totem=ctx=>ysuShibuyaTotem(ctx.x||0,ctx.y||1.4,ctx.z||0,ctx.ry||0,ctx.h||2.45,'amber');
- D.shibuya_violet_totem=ctx=>ysuShibuyaTotem(ctx.x||0,ctx.y||1.4,ctx.z||0,ctx.ry||0,ctx.h||2.55,'violet');
+ D.latin_spek_fascia=ctx=>ysuLatinFascia(ctx.x||0,(ctx.y == null ? 2.6 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 2.6 : ctx.w),.38,'SPEK STAK',ctx.H?ctx.H.style.lumen:'amber');
+ D.latin_hv_fascia=ctx=>ysuLatinFascia(ctx.x||0,(ctx.y == null ? 2.6 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 2.8 : ctx.w),.38,'HV-BUS 44KV','amber');
+ D.latin_stilsta_fascia=ctx=>ysuLatinFascia(ctx.x||0,(ctx.y == null ? 2.6 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 2.8 : ctx.w),.38,'ISNESLAY','teal');
+ D.shibuya_amber_totem=ctx=>ysuShibuyaTotem(ctx.x||0,(ctx.y == null ? 1.4 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.h == null ? 2.45 : ctx.h),'amber');
+ D.shibuya_violet_totem=ctx=>ysuShibuyaTotem(ctx.x||0,(ctx.y == null ? 1.4 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.h == null ? 2.55 : ctx.h),'violet');
 
  /* 8. Street/yard cyber-salvage & decon gear */
- D.alkali_sump_vat=ctx=>ysuHydroVatUnit(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,1.55,1.35,{d:.62,lit:true});
+ D.alkali_sump_vat=ctx=>ysuHydroVatUnit(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,1.55,1.35,{d:.62,lit:true});
  D.steatite_transformer=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     box('bunker',0,0,0,1.35,.22,.92,P('bunkerConcrete'));
     box('alloy',-.24,.22,0,.72,.86,.68,P('petrolSlate'));
     ysuSteatiteInsulator(-.42,1.08,0,.58,{r:.10});
@@ -238,7 +238,7 @@ const YSUMOD_DRAW=(function(){
  };
  D.optic_mask_shrine=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     box('cutStone',0,0,0,.92,1.48,.48,P('sootStone'));
     box('copper',0,1.48,0,.98,.08,.54,P('faradayCopper'));
     ysuSensorMask(0,1.02,.24,0,.46,ctx.H?ctx.H.style.maskMode:'faraday');
@@ -247,7 +247,7 @@ const YSUMOD_DRAW=(function(){
  };
  D.decon_lime_sluice=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     box('bunker',-.22,0,0,1.08,.34,.78,P('bunkerConcrete'));
     box('glow',-.22,.30,0,.88,.05,.58,P('alkaliGreen'));
     cyl('lead',.52,0,0,.24,.88,P('leadApron'),12);

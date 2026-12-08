@@ -502,6 +502,10 @@ VENDORED = ['10-core.js', '12-stats.js', '20-textures.js', '22-materials.js', '3
             '32-surfaces.js', '34-kitdefs.js', '36-decor.js', '38-helpers2.js', '50-registry.js',
             '54-mat-concrete.js', '68-mat-v5.js', '69-mat-salvage.js']          # ../ancients/src (via ../highlands)
 IZIZ_VENDORED = ['69b-vern-mat.js', '69c-vern-helpers.js', '91-probe.js', '92-camera.js', '93-labels.js', '81-sky.js']   # ../iziz/src (via ../highlands)
+# vendored fragments changed here on purpose, with the reason (tools/check_vendor.py reads it as adapted, not drift)
+ADAPTED = {'30-kit.js': "kbake names a door's leaf, glass and hardware meshes 'door leaves <item>' (420d838ed, the citadel's "
+                        "as-built fixes) so a reader of the drawn walls tells a shut leaf from a wall; the Ancients' own copy "
+                        "does not need it (tools/asbuilt reads kbake leaves by mesh since 80d7744ac)"}
 
 
 def vendor_manifest():
@@ -529,10 +533,14 @@ def vendor_check():
         if not os.path.isdir(up):
             print('vendor-check: %s not found; skipped' % os.path.relpath(up, ROOT).replace(os.sep, '/'))
             continue
-        drift = [f for f in files if not os.path.exists(srcpath(f, up))
-                 or open(srcpath(f, up), 'rb').read() != open(srcpath(f), 'rb').read()]
-        print('vendor-check %s: %s' % (up_name, 'all %d identical' % len(files) if not drift
-                                       else 'DRIFT in ' + ', '.join(drift)))
+        diff = [f for f in files if not os.path.exists(srcpath(f, up))
+                or open(srcpath(f, up), 'rb').read() != open(srcpath(f), 'rb').read()]
+        adapted = [f for f in diff if f in ADAPTED and os.path.exists(srcpath(f, up))]
+        drift = [f for f in diff if f not in adapted]
+        same = '%d identical' % (len(files) - len(diff)) + (', %d adapted on purpose (%s)' % (len(adapted), ', '.join(adapted))
+                                                             if adapted else '')
+        print('vendor-check %s: %s' % (up_name, ('all ' + same) if not diff else same + ('; DRIFT in ' + ', '.join(drift)
+                                       if drift else '')))
 
 
 def main():

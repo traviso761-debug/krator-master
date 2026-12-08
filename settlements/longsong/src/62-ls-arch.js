@@ -132,7 +132,7 @@ const ARCH=(function(){
  const pk=n=>(typeof KMAT!=='undefined'&&KMAT.mode==='lib')?KMAT.packed('longsong',n):null;
  function stdMat(fam,o){o=o||{};const L=pk(fam),T=L?KMAT.textures(L,{aniso:8}):{};
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:o.rough==null?.92:o.rough,metalness:o.metal||0,map:T.map||null,normalMap:T.normalMap||null,roughnessMap:T.roughnessMap||null,side:o.side||THREE.FrontSide});
-  if(T.normalMap)m.normalScale.set(o.ns||.8,o.ns||.8);
+  if(T.normalMap)m.normalScale.set((o.ns == null ? .8 : o.ns),(o.ns == null ? .8 : o.ns));
   if(L){m.onBeforeCompile=sh=>KMAT.libHooks(sh,L);m.customProgramCacheKey=()=>'ls-'+fam+KMAT.libKey(L);}
   return m;}
  const MATS={brick:()=>stdMat('brick',{rough:.85}),terra:()=>stdMat('terra',{rough:.6}),glyph:()=>stdMat('glyph',{rough:.85,ns:1}),
@@ -197,7 +197,7 @@ function lsFindOutDoorsOnFace(ax,az,bx,bz,nx,nz,y0,H){
    if(dnx*nx+dnz*nz<.75)continue;
    const u=(d.x-ax)*tx+(d.z-az)*tz;
    const depth=(ax-d.x)*nx+(az-d.z)*nz; // positive when outer wall stands in front of room inner wall
-   const dw=d.w||1.6;
+   const dw=(d.w == null ? 1.6 : d.w);
    if(u<dw*.35||u>L-dw*.35||depth<-.35||depth>2.6)continue;
    const dh=Math.min(2.6,r.h-.3);
    out.push({u0:Math.max(.08,u-dw/2),u1:Math.min(L-.08,u+dw/2),v0:Math.max(y0,r.y-.05),v1:Math.min(y0+H,r.y+dh),ry:r.y,dh,depth:Math.max(.12,depth),u,w:dw});
@@ -208,10 +208,10 @@ function lsFindOutDoorsOnFace(ax,az,bx,bz,nx,nz,y0,H){
 
 // Compute window apertures along face `(ax,az)->(bx,bz)` BEFORE cutting the wall, returning holes for `perforatedFace`
 function lsPlanWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,o,doorHoles){
- o=o||{};const L=Math.hypot(bx-ax,bz-az),sp=o.spacing||4.2,bt=o.batter||0;
+ o=o||{};const L=Math.hypot(bx-ax,bz-az),sp=(o.spacing == null ? 4.2 : o.spacing),bt=o.batter||0;
  const n=Math.max(1,Math.floor((L-2)/sp)),H=floors*storey,items=[];
  for(let f=(o.from||0);f<floors;f++){
-  const yb=y0+f*storey+storey*.32,ww=(o.w||1.3)*(f===floors-1&&o.topWide?1.4:1),wh=storey*.42;
+  const yb=y0+f*storey+storey*.32,ww=((o.w == null ? 1.3 : o.w))*(f===floors-1&&o.topWide?1.4:1),wh=storey*.42;
   for(let i=0;i<n;i++){
    const s=(i+.5)*L/n;
    if(o.skip&&o.skip(s,f))continue;
@@ -328,7 +328,7 @@ function lsFlightHole(r){const F=r.flight,dx=F.b[0]-F.a[0],dz=F.b[1]-F.a[1],hw=F
 /* the hood over a stair's opening in a roof (yR: the roof's top): whitewashed walls 0.3 m thick round the opening,
    the maroon band, a flat roof; its doorway (1.2 x 2.1) in the side `exit` ('n' 's' 'e' 'w') at `at` (x or z along
    that side), a curtain over it. Drawn inside and out (a walker comes up inside it) */
-function lsStairHood(h,yR,exit,at,o){o=o||{};const t=.3,H=o.h||2.6,x0=h.x0-t,x1=h.x1+t,z0=h.z0-t,z1=h.z1+t,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,dw=.6;
+function lsStairHood(h,yR,exit,at,o){o=o||{};const t=.3,H=(o.h == null ? 2.6 : o.h),x0=h.x0-t,x1=h.x1+t,z0=h.z0-t,z1=h.z1+t,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,dw=.6;
  const u=exit==='n'?x1-at:exit==='s'?at-x0:exit==='w'?at-z0:z1-at,fh={};fh[exit]=[{u0:u-dw,u1:u+dw,v0:yR-.05,v1:yR+2.1}];
  ARCH.box('wall',cx,yR-.05,cz,w,H+.05,d,{col:LSP.white,topCol:LSP.granite,bottom:false,faceHoles:fh});
  ARCH.box('twig',cx,yR+H-.55,cz,w+.12,.45,d+.12,{col:LSP.order,top:false,bottom:false});
@@ -524,7 +524,7 @@ function lsDrum(x,y,z,R,o){
    const atBase=Math.abs(r.y-y)<=1.5;
    for(const d of (r.doors||[])){
     if(d.inner||!(atBase?d.out:d.gap))continue;
-    const ang=Math.atan2(d.z-z,d.x-x),dw=d.w||2.0,dh=Math.min(3.4,r.h-.3),v0=atBase?y:r.y;
+    const ang=Math.atan2(d.z-z,d.x-x),dw=(d.w == null ? 2.0 : d.w),dh=Math.min(3.4,r.h-.3),v0=atBase?y:r.y;
     cylHoles.push({a:ang,hw:dw*.52,v0,v1:v0+dh,door:true,ry:r.y});
     if(atBase)plinthHoles.push({a:ang,hw:dw*.54,v0:r.y,v1:yg+(y-yg+1.2)});
    }

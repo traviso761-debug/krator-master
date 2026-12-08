@@ -30,6 +30,7 @@ function buildDalabBiogelVat(G,o){reseed(46301+((o&&o.v)|0));const W=26,D=18,H=5
  const gz=D/2+3.2;
  vB('vStone',0,0,gz,W-2,.38,5.6,0,st);
  for(let i=-3;i<=3;i++)vPst('vPostB',i*3.6,.38,gz+2.5,.14,3.6,wood);
+ for(let i=-3;i<=3;i++)vB('vWood',i*3.6,3.81,(D/2+gz+2.64)/2,.14,.14,gz+2.64-D/2,0,wood);   /* rafters from the hall wall to each post head carry the slats */
  for(let s=-4;s<=4;s++)vB('vWood',0,3.95,gz+.3+s*.52,W-1.6,.07,.12,0,wood); /* slatted sun/vapour roof */
  vB('vWood',0,2.45,gz-.2,W-4,.14,1.3,0,wood); /* inspection catwalk */
  vnStairs(-W/2+2.4,.38,gz-.2,-Math.PI/2,1.1,2.07,7,'vWood',wood);
@@ -146,7 +147,7 @@ function buildDalabSeedBank(G,o){reseed(46331+((o&&o.v)|0));const R=5.6,H=4.8,Y0
  vnDoor(0,Y0,R+1.42,0,1.25,2.2,'vStone',st,vC(0x283230),false);
  for(const s of[-1,1]){
   dnBiogelTun(s*(R+1.5),0,1.8,.78,1.55,{hood:false,glaze:crm});
-  dnGodLamp(s*1.9,Y0+2.6,R+1.2,0);
+  dnGodLamp(s*1.5,Y0+2.6,R+1.2,0);   /* on the vestibule face (its jambs end at |x|=1.7) */
  }}
 
 // 5. EXPERIMENTAL DETENTION & SHOCK-TROOP COMPOUND (rulings #7, #8, #13)
@@ -165,7 +166,7 @@ function buildDalabSpecimenHouse(G,o){reseed(46341+((o&&o.v)|0));const CW=34,CD=
   vnShedRoof(0,.5+H,wz,W+.6,D+.6,.9,0,'vPanelB',null,.45,.18);
   dnTwoOrderPortal(0,.5,wz+D/2,0,cyc,st);
   for(const s of[-1,1]){
-   vBeam([s*(W/2-.8),.5+H-.6,wz+D/2],[s*9.5,3.2,2.5],.24,iron,'vPipeR');
+   dnBeamB([s*(W/2-.8),.5+H-.6,wz+D/2],[s*9.5,3.2,2.5],.24,iron,'vPipeR');
    dnBiogelTun(s*9.5,0,2.5,1.25,2.5,{flueH:1.2});
   }}
  /* sunken iron-barred conditioning pit in centre court for Vat-Brutes & Graft-Servitors (#8) */

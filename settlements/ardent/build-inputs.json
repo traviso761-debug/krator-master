@@ -277,7 +277,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "80275a6a3f7f6764e6b093882ec259a1e7b11eea942aaa3ec67959f4c6afc4fd",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
     "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69e6-vern-autobody.js": "fc18b40ba7af67c103a7c22e3d4248bf4cb186690d433b5608c9ff2d2554ffb3",
@@ -460,12 +460,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ardent/dist/ardent.html": "d5951310d1d8d0e20ee7fc1f2965ea365575d88e96d58ff70c365c2dc6bd331c",
+    "settlements/ardent/dist/ardent.html": "945d0531ef7f538a0c16963e303bee8ae444df54cbdfd344a813c99031207345",
     "settlements/ardent/dist/ardent.tex.highlands-2.js": "a7c92bcb392a3c65bdfeebe980c9b9f82ba29a8e240e5d1f6477dbbf58fcccf6",
     "settlements/ardent/dist/ardent.tex.highlands.js": "c75aee1e1800288329d404f96e605fb13db2ac2d0ae0763c191607d56e083c7f"
    },
    "outputs_raw": {
-    "settlements/ardent/dist/ardent.html": "d5951310d1d8d0e20ee7fc1f2965ea365575d88e96d58ff70c365c2dc6bd331c",
+    "settlements/ardent/dist/ardent.html": "945d0531ef7f538a0c16963e303bee8ae444df54cbdfd344a813c99031207345",
     "settlements/ardent/dist/ardent.tex.highlands-2.js": "a7c92bcb392a3c65bdfeebe980c9b9f82ba29a8e240e5d1f6477dbbf58fcccf6",
     "settlements/ardent/dist/ardent.tex.highlands.js": "c75aee1e1800288329d404f96e605fb13db2ac2d0ae0763c191607d56e083c7f"
    }

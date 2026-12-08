@@ -238,7 +238,7 @@ defBuilding({
     box('oak',0,py+3.42,0,3.3,.16,7.2,P('oakDark'));
     tvPitchedRoof(3.5,7.4,py+3.55,1.35,{mk:'thatch',col:P('thatch'),overhang:.35});
    });
-   cyl('oak',5.4,py+.45,-.45,.52,1.65,P('oak'),12,.52,false);
+   cyl('oak',5.4,py,-.45,.52,2.10,P('oak'),12,.52,false);   // the capstan's drum stands on the granite block (top at py+2.10, as before)
    for(let k=0;k<4;k++){
     const a=k*PI*.5;
     pole('oak',[5.4,py+1.45,-.45],[5.4+Math.cos(a)*1.35,py+1.45,-.45+Math.sin(a)*1.35],.05,P('oakPale'),6);

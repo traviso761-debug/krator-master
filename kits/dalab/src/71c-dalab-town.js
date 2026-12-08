@@ -15,13 +15,13 @@ function buildDalabRowhouse(G,o){reseed(8801+(o.v|0));const N=3,CW=5.6,D=6.4,H=2
   vnDoor(x-1.2,.3,D/2,0,.9,1.9,'vWood',wood,vC(0x5a4a3a),false);
   vnWin(x+1.3,.3+1.2,D/2,0,.8,.7,'open','vWood',wood,true);dnHearth(x+1.3,.3+1.2,D/2,0,.8,.7);
   vB('dEarth',x,.3+.1,D/2+.06,CW-.9,.5,.12,0,dCol(c));                                                 // each cell its own painted foot
-  dnJar(x+2.2,.3,D/2+1.2,.28);}
+  dnJar(x+2.2,0,D/2+1.2,.28);}   // in the yard, past the plinth's edge
  // one long thatch: a hip over the whole run, a timber ring beam, a smoke hole at each cell
  vnHipRoof('vHipT',0,.3+H,0,W,D,3.0,0,dCol(DPAL.thatch),1.0);vB('vWood',0,.3+H-.15,0,W+.6,.22,D+.6,0,wood);
  for(let k=0;k<N;k++)vnChimney(-W/2+CW/2+k*CW+1.0,.3+H+2.3,-1.2,1.0,.1,true);
  // the shared yard in front: paving, a drying line, a bench, a woodpile at the end
- vnPaving(0,.02,D/2+2.2,W-2,2.8,0,dCol(DPAL.earthDark),8);vnDryingRack(-W/2+4,0,D/2+3.6,0,4.5);
- vB('vWood',3.5,.35,D/2+2.4,2.4,.1,.4,0,wood);dnWoodpile(W/2+1.1,0,-.6,Math.PI/2,1.6);
+ vnPaving(0,.02,D/2+2.2,W-2,2.8,0,dCol(DPAL.earthDark),8);dnDryingRack(-W/2+4,0,D/2+3.6,0,4.5);
+ vB('vWood',3.5,.35,D/2+2.4,2.4,.1,.4,0,wood);for(const s of[-1,1])vB('vWood',3.5+s*1.0,0,D/2+2.4,.12,.35,.34,0,wood);dnWoodpile(W/2+1.1,0,-.6,Math.PI/2,1.6);
  dnSkipRng((3)*5);}
 // ---------------------------------------------------------------- STACKED HOUSE: two storeys of rammed earth, an outside stair to a gallery, three doors up
 function buildDalabTenement(G,o){reseed(8811+(o.v|0));const W=11,D=8,H1=2.9,H2=2.6;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth);
@@ -40,15 +40,15 @@ function buildDalabTenement(G,o){reseed(8811+(o.v|0));const W=11,D=8,H1=2.9,H2=2
  vnHipRoof('vHipT',0,.3+H1+H2-.1,0,W-.2,D-.2,2.6,0,dCol(DPAL.thatch),1.1);vB('vWood',0,.3+H1+H2-.25,0,W+.4,.22,D+.4,0,wood);
  dnMuralBand(0,.3+H1+H2-.9,-D/2+.05,Math.PI,W-2,.5);vnChimney(-2.5,.3+H1+H2+2.0,-1.5,1.0,.1,true);
  // the yard: jars, a rack of lines between two posts, folk
- dnJar(-W/2-.9,0,1.5,.3);dnJar(-W/2-1.5,0,.6,.26);vnDryingRack(-2,0,D/2+3.8,0,5);vnSacks(W/2+.6,0,-1.2,3);
+ dnJar(-W/2-.9,0,1.5,.3);dnJar(-W/2-1.5,0,.6,.26);dnDryingRack(-2,0,D/2+3.8,0,5);vnSacks(W/2+.6,0,-1.2,3);
  dnSkipRng((3)*5);}
 // ---------------------------------------------------------------- WELL COURT: a paved court round a stone well-drum, a sweep pole, jars, the queue
 function buildDalabWell(G,o){reseed(8821+(o.v|0));const st=dCol(DPAL.stone),wood=dCol(DPAL.woodGrey);
  vnReg('Well court',0,0,5,5);
  vnPaving(0,.02,0,8,8,0,st,14);dnDrum('dStoneDrum',0,0,0,1.3,1.1,st);dnDrum('dReliefDrum',0,.35,0,1.34,.5,st);dnDrum('vDarkB',0,1.05,0,1.05,.1,null);
  for(const s of[-1,1])vPst('vPostB',s*1.1,0,-1.4,.12,2.6,wood);vB('vWood',0,2.5,-1.4,2.6,.14,.14,0,wood);                 // the frame over the well
- kput('vPost',[1.6,2.0,-1.2],qEuler(0,.4,-.55),[.09,4.6,.09],wood);vB('vWood',2.9,3.3,-.7,.6,.6,.6,0,vC(0x4a3a2c));      // the sweep and its counterweight
- kput('vPost',[0,1.35,-1.4],qEuler(Math.PI/2,0,0),[.05,2.3,.05],vC(0x3a2a1c));vnBarrel(0,1.55,-1.4,.22,.4,wood);                  // the rope and the bucket
+ kput('vPost',[1.6,2.0,-1.2],qEuler(0,.4,-.55),[.09,4.6,.09],wood);vPst('vPostB',2.18,0,-1.45,.1,3.0,wood);vB('vWood',1.6,1.7,-1.2,.6,.6,.6,0,vC(0x4a3a2c));      // the sweep on its pivot post, the counterweight on its short end
+ vPst('vRope',0,1.95,-1.4,.025,.55,vC(0x3a2a1c));vnBarrel(0,1.55,-1.4,.22,.4,wood);                  // the rope from the frame and the bucket
  vB('vStone',0,.05,2.6,3.0,.35,.8,0,st);dnJar(-2.6,0,1.6,.32);dnJar(2.4,0,1.2,.28);dnJar(2.9,0,2.0,.26);dnJar(-3.0,0,-1.8,.3);
  vnPlanter(-3.2,0,-3.2,1.8,.7,0,wood);dnStele(3.2,0,-3.2,0,1.8,st);
  dnSkipRng((3)*5);dnSkipRng((2)*5);}
@@ -97,7 +97,7 @@ function buildDalabInn(G,o){reseed(8851+(o.v|0));const CW=27,CD=24;const wood=dC
   vB('dEarth',0,H1-.1,lz+D/2-.05,W,.3,.16,0,dCol(DPAL.turq));vnDoor(0,0,lz+D/2,0,1.6,2.2,'vWood',wood,vC(0x5a4a3a),false);
   for(const x of[-5,5]){vnWin(x,1.3,lz+D/2,0,.9,.8,'open','vWood',wood,true);dnHearth(x,1.3,lz+D/2,0,.9,.8);}
   const GY=H1-.1;vB('vWood',0,GY,lz+D/2+1.0,W,.18,2.0,0,wood);for(const x of[-W/2+.3,-W/4,0,W/4,W/2-.3])vPst('vPost',x,0,lz+D/2+1.9,.11,GY,wood);
-  vB('vWood',0,GY+1.0,lz+D/2+1.95,W,.08,.08,0,wood);vnStairs(-W/2-.9,0,lz+D/2+1.0,-Math.PI/2,1.0,GY,9,'vWood',wood);
+  vB('vWood',0,GY+1.0,lz+D/2+1.95,W,.08,.08,0,wood);for(const x of[-W/2+.3,-W/4,0,W/4,W/2-.3])vB('vWood',x,GY+.18,lz+D/2+1.95,.08,.85,.08,0,wood);vnStairs(-W/2-.9,0,lz+D/2+1.0,-Math.PI/2,1.0,GY,9,'vWood',wood);
   for(const x of[-5,-1.7,1.7,5])vnDoor(x,GY,lz+D/2-.1,0,.9,1.9,'vWood',wood,vC(0x5a4a3a),false);
   vnHipRoof('vHipT',0,H1+H2-.1,lz,W-.2,D-.2,2.8,0,dCol(DPAL.thatch),1.1);vB('vWood',0,H1+H2-.25,lz,W+.4,.22,D+.4,0,wood);vnChimney(4,H1+H2+2.2,lz-1.5,1.0,.1,true);
   dnBanner(-W/2-.6,H1+H2+.4,lz+D/2-.3,Math.PI/2,.8,2.0,dCol(DPAL.red));}
@@ -127,7 +127,7 @@ function buildDalabEarthyard(G,o){reseed(8861+(o.v|0));const wood=dCol(DPAL.wood
  // the mixing pit: a dark wet disc kerbed with stones, a pile of straw, water jars, a treading figure
  dnDrum('dEarthDrum',-4,-.02,4,2.6,.3,eD);vB('vDarkB',-4,.26,4,3.6,.08,3.6,0,vC(0x4a3a2a));for(let k=0;k<9;k++){const a=k/9*TAU;kput('vRock',[-4+Math.cos(a)*2.7,.15,4+Math.sin(a)*2.7],qEuler(rng(),rng(),0),[.5,.3,.5],vC(0x6a625a));}
  kput('vThatchB',[0,0,5],null,[2.2,1.3,2.2],vC(0xc8b060));dnJar(2.0,0,3.8,.34);dnJar(2.7,0,4.6,.3);dnJar(3.5,0,3.9,.3);
- vnDryingRack(5.5,0,3,Math.PI/2,5);dnWoodpile(7.6,0,0,Math.PI/2,1.6);vnCrate(-7.5,0,-.5,.9,.2,wood);
+ dnDryingRack(5.5,0,3,Math.PI/2,5);dnWoodpile(7.6,0,0,Math.PI/2,1.6);vnCrate(-7.5,0,-.5,.9,.2,wood);
  vnPaving(0,.02,8.2,4,2.4,0,eD,4);dnSkipRng((1)*5);dnSkipRng((2)*5);}
 // ---------------------------------------------------------------- ORCHARD PLOT: a fenced plot of manzanita and skirt palm in rows, a keeper's lean-to, a cistern
 function buildDalabOrchard(G,o){reseed(8871+(o.v|0));const wood=dCol(DPAL.woodGrey),st=dCol(DPAL.stone);
@@ -153,7 +153,7 @@ function buildDalabWatchtower(G,o){reseed(8881+(o.v|0));const R=2.6,H=11;const w
  kput('vPlate',[0,DY+1.6,-R-.2],vQ(0,0,0),[.7,.9,1],null);
  // the door and the ladder-stair spiralling the drum; a brazier on the deck
  vnDoor(0,.5,R-.02,0,.9,1.9,'vWood',wood,vC(0x5a4a3a),false);
- for(let k=0;k<22;k++){const t=k/22;const a=Math.PI*.5+t*Math.PI*1.4;const p=dnOnRing(0,0,R+.45,a);vB('vWood',p[0],.5+.6+t*(H-1.6),p[1],.9,.08,.4,a,wood);}
+ for(let k=0;k<22;k++){const t=k/22;const a=Math.PI*.5+t*Math.PI*1.4;const p=dnOnRing(0,0,R+.25,a);vB('vWood',p[0],.5+.6+t*(H-1.6),p[1],.9,.08,.4,a,wood);}   // treads let into the drum
  dnFirePit(0,DY+.25,0,.35);dnSkipRng((1)*5);
  dnSkipRng(2);dnGodPost(-2.4,0,R+2.2,3.4);
  vnPaving(0,.02,R+2.5,5,2.5,0,st,5);dnSkipRng((2)*5);}

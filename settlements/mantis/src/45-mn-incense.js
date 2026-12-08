@@ -78,10 +78,10 @@ var MN_INCENSE=(function(){
   specs.forEach((spec,pi)=>{
    const village=KHAMLET.village(spec);
    if(village.error)throw new Error(NAME+', '+spec.name+': '+village.error);
-   const C=village.census,houses=village.records.filter(r=>r.role==='house'),hh=houses.reduce((s,r)=>s+(r.households||1),0);
+   const C=village.census,houses=village.records.filter(r=>r.role==='house'),hh=houses.reduce((s,r)=>s+((r.households==null?1:r.households)),0);
    /* the people by house: the census's people over the households, the remainder to the first houses */
    const per=Math.floor(C.pop/hh);let extra=C.pop-per*hh;
-   const mine=village.records.map(r=>{let people=0;if(r.role==='house'){const n=r.households||1;people=per*n+Math.min(extra,n);extra-=Math.min(extra,n);}
+   const mine=village.records.map(r=>{let people=0;if(r.role==='house'){const n=(r.households==null?1:r.households);people=per*n+Math.min(extra,n);extra-=Math.min(extra,n);}
     return {id:r.id,key:r.key,v:0,cls:r.role,civic:r.role!=='house',x:r.x,z:r.z,y:o.ground(r.x,r.z),ry:r.ry,w:r.w,d:r.d,h:r.h,people,district:'village',
      role:r.head?(pi===0?'factor':'headman'):r.role==='works'?WORK[r.key]:r.role==='house'?undefined:pi===0&&r.role==='warehouse'?'estate-store':ROLE[r.role],
      village:spec.id};});

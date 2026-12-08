@@ -29,7 +29,7 @@ function hnRBOrrery(x,y,z,R){const M=hlOrreryMats(),P=VERN.cur.G;const O=new THR
  const ball=(r,mat,par,px,py,pz)=>mesh(new THREE.SphereGeometry(r,20,14),mat,par,px||0,py||0,pz||0);
  const hoop=(r,par)=>mesh(new THREE.TorusGeometry(r,.035,6,48),M.brass,par);
  const rod=(len,par,r)=>{const m=mesh(new THREE.CylinderGeometry(r||.035,r||.035,len,6).rotateZ(Math.PI/2).translate(len/2,0,0),M.brass,par);return m;};
- mesh(new THREE.CylinderGeometry(.08,.08,1.5,8).translate(0,-1.15,0),M.brass,O);                      // the column
+ mesh(new THREE.CylinderGeometry(.08,.08,1.8,8).translate(0,-1.3,0),M.brass,O);                       // the column, down to the deck 2.2 below the sun (it stopped 0.3 short)
  const sun=ball(.45,M.sun,O);HLANIM.push({o:sun,w:.25,axis:'y'});
  // the great ring and the giant's arm
  const plane=new THREE.Group();plane.quaternion.copy(qEuler(Math.PI/2+.08,0,.05));O.add(plane);hoop(R,plane);
@@ -76,7 +76,7 @@ function buildHlRepGuildAstro(G,o){reseed(21101+(o.v|0));const HX=-4,HZ=-1,W=16,
  hnRBOrrery(TX,BY+2.2,TZ,2.35);
  kput('hOctW',[TX,BY+PH,TZ],qEuler(0,Math.PI/8,0),[5.5,.4,5.5],tar);
  for(let k=0;k<8;k++){const a=k*Math.PI/4;const p=loc(TX,TZ,0,5.05,a);hnFrieze(p[0],BY+PH+.05,p[1],a,4.1,.3);}
- kput('hBulbSc',[TX,BY+PH+.4,TZ],null,[4.6,4.4,4.6],cu);const tp=BY+PH+4.8;vPst('vIron',TX,tp-.3,TZ,.05,1.6,iron);hnRBGear(TX,tp+1.5,TZ,0,.4,.07,false,0,hC(HPAL.gold[0]));
+ kput('hBulbSc',[TX,BY+PH+.4,TZ],null,[4.6,4.4,4.6],cu);const tp=BY+PH+4.8;vB('vIron',TX,tp-.3,TZ,.05,1.6,.05,0,iron);/* centred box: stood on tp-.3 so the gilt gear sits on its tip */hnRBGear(TX,tp+1.5,TZ,0,.4,.07,false,0,hC(HPAL.gold[0]));
  // the court: a sundial and an armillary sphere
  vnPaving(HX+4,0,FZ+3,12,4,0,ash,10);
  FURNISH('hl_rep_sundial',HX+5,0,FZ+3,0,{v:0});FURNISH('hl_rep_sundial',HX-1.5,0,FZ+3,0,{v:1});   // the sundial, the armillary sphere

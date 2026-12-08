@@ -38,7 +38,7 @@ function buildDalabEmbassyIziz(G,o){reseed(8511+(o.v|0));const CW=30,CD=26;const
  vB('vStone',0,-.05,hz,W+.6,Y0+.02,D+.6,0,vC(vPick(VPAL.stoneDark)));
  vB('vPlaster',0,Y0,hz,W,H1,D,0,pl);vB('vWood',0,Y0+H1,hz,W+.34,.3,D+.34,0,wood);vB('vPlaster',0,Y0+H1+.3,hz,W-1.6,H2,D-1.6,0,pl.clone().multiplyScalar(1.04));
  for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*(W/2-.02),Y0,hz+sz*(D/2-.02),.18,H1+.32,wood);
- const top=vnCornice('vWood',0,Y0+H1+.3+H2,hz,W-1.6,D-1.6,0,wood,2);kput('vPyrCu',[0,top+.3,hz],null,[W-.4,3.2,D-.4],cu);vBall('vFinial',0,top+3.6,hz,.3);
+ const top=vnCornice('vWood',0,Y0+H1+.3+H2,hz,W-1.6,D-1.6,0,wood,2);kput('vPyrCu',[0,top,hz],null,[W-.4,3.2,D-.4],cu);vBall('vFinial',0,top+3.3,hz,.3);   // the copper pyramid sits on the cornice cap
  vnDoor(0,Y0,hz+D/2,0,1.5,2.5,'vWood',wood,vC(0x6a4a30));vnStairs(0,0,hz+D/2+1.1,0,3,Y0,3,'vStone',st);
  for(const x of[-4.4,-2.4,2.4,4.4])vnWin(x,Y0+1.2,hz+D/2,0,1.2,1.4,'lit','vWood',wood);for(const s of[-1,1])for(const z of[-3,0,3])vnWin(s*W/2,Y0+1.2,hz+z,s*Math.PI/2,1.1,1.3,'lit','vWood',wood);
  for(const x of[-4,-1.4,1.4,4])vnStrip(x,Y0+H1+.9,hz+(D-1.6)/2,0,.75,2.0,'vWood',wood);
@@ -63,7 +63,7 @@ function buildDalabEmbassyVoth(G,o){reseed(8521+(o.v|0));const CW=30,CD=26;const
  dnGate(0,Y0,hz+D/2+.1,0,1.8,2.9,st);vnDoor(0,Y0,hz+D/2,0,1.6,2.8,'vStone',st,vC(0x3a2a1c),false);vnStairs(0,0,hz+D/2+1.3,0,3.2,Y0,3,'vStone',st);
  for(const x of[-4.4,-2.4,2.4,4.4])dnGodWin(x,Y0+1.4,hz+D/2,0,1.0,1.6,'vStone',st);for(const s of[-1,1])for(const z of[-3,0,3])dnGodWin(s*W/2,Y0+1.4,hz+z,s*Math.PI/2,1.0,1.5,'vStone',st);
  for(const x of[-3.6,0,3.6])dnGodWin(x,Y0+H1+1.2,hz+(D-1.6)/2,0,1.0,1.3,'vStone',st);
- for(const x of[-W/2-1.4,W/2+1.4])dnBanner(x,Y0+H1+.5,hz+D/2+.6,0,.9,3.0,vC(0x7a1e22));
+ for(const x of[-W/2+.4,W/2-.4])dnBanner(x,Y0+H1-.05,hz+D/2+.08,0,.9,3.0,vC(0x7a1e22));   // hung from the string course at the facade corners (at W/2+1.4 they hung beside the hall from nothing)
  vB('vStone',-5.5,0,hz+D/2+4.5,1.0,3.2,1.0,0,st);kput('dStonePyr',[-5.5,3.2,hz+D/2+4.5],null,[1.2,.9,1.2],stL);   // shrine obelisk
  dnDrum('dStoneDrum',5.2,0,hz+D/2+4.2,1.2,.9,st);dnDrum('vDarkB',5.2,.9,hz+D/2+4.2,.9,.1,null);}                      // well
 // Yuni embassy: the Yuni set's manners as the Iziz chapterhouse port describes them — laterite drum halls under tile
@@ -80,7 +80,9 @@ function buildDalabEmbassyYuni(G,o){reseed(8531+(o.v|0));const CW=30,CD=26;const
  // the arcade: a curved gallery of banco arches on a plinth, from drum to drum behind the court
  {const n=7;for(let k=0;k<=n;k++){const t=k/n;const x=-9.5+19*t,z=hz+6-Math.sin(t*Math.PI)*2.6;vPst('vpBancoPost',x,0,z,.32,3.2,lat);if(k<n){const x2=-9.5+19*(t+1/n),z2=hz+6-Math.sin((t+1/n)*Math.PI)*2.6;
    const mx=(x+x2)/2,mz=(z+z2)/2,ry=Math.atan2(x2-x,z2-z)+Math.PI/2;kput('vpBayArchB',[mx,0,mz],qEuler(0,ry,0),[1,1,1],lat);vB('vpTileB',mx,3.4,mz,Math.hypot(x2-x,z2-z)+.3,.3,1.6,ry,tile);}}
-  vpTorons(-8,hz+6.3,8,hz+6.3,2.9,9,0,1,.8);}
+  /* torons from each pier, square to the curved arcade (a straight row at hz+6.3 only met it at the two ends) */
+  for(let k=0;k<=n;k++){const t=k/n;const x=-9.5+19*t,z=hz+6-Math.sin(t*Math.PI)*2.6;const tz=-2.6*Math.PI*Math.cos(t*Math.PI)/19,nl=Math.hypot(tz,1),nx=-tz/nl,nz=1/nl;
+   vBeam([x-nx*.3,2.9,z-nz*.3],[x+nx*.8,2.84,z+nz*.8],.17,vC(0x4a3624));}}
  // relief-ringed forecourt: a mosaic dais, gilt finials on the wall corners, banners
  vB('dEarth',0,0,CD/2-5,3.4,.9,3.4,0,lat);vB('dMosaic',0,.9,CD/2-5,3.6,.3,3.6,0,null);
  for(const sd of[-1,1])vpBannerPole(sd*(CW/2-3),0,CD/2-3,0,6.5,vC(0x7a1e22));}
@@ -157,7 +159,7 @@ function buildDalabHalls(G,o){reseed(8541+(o.v|0));const R=68;const st=dCol(DPAL
   kput(w[2],[wx,WH+.5,wz],null,[WR-.3,WR*.6,WR-.3],null);const toC=Math.atan2(-wx,-wz);
   for(let k=0;k<7;k++){const a=k/7*TAU+.2;const p=dnOnRing(wx,wz,WR,a);let d=Math.abs(((a-toC)%TAU+TAU)%TAU);if(d>Math.PI)d=TAU-d;if(d<.5)continue;dnGodWin(p[0],2.4,p[1],a,.9,1.4,'vStone',st);}
   const dp=dnOnRing(wx,wz,WR,toC);vnDoor(dp[0],0,dp[1],toC,1.5,2.8,'vStone',st,vC(0x2a2a30),false);const lp=dnOnRing(wx,wz,WR,toC);dnGodLamp(lp[0],3.4,lp[1],toC);
-  const ep=dnOnRing(wx,wz,WR-.2,toC);const cp=dnOnRing(0,0,17.6,Math.atan2(wx,wz));vBeam([ep[0],WH-.5,ep[1]],[cp[0],7.5,cp[1]],.35,null,'vPipeR');vBeam([ep[0],WH-1.6,ep[1]],[cp[0],5.8,cp[1]],.22,null,'vPipe');
+  const ep=dnOnRing(wx,wz,WR-.2,toC);const cp=dnOnRing(0,0,17.6,Math.atan2(wx,wz));dnBeamB([ep[0],WH-.5,ep[1]],[cp[0],7.5,cp[1]],.35,null,'vPipeR');dnBeamB([ep[0],WH-1.6,ep[1]],[cp[0],5.8,cp[1]],.22,null,'vPipe');
   for(const t of[.3,.62]){const px=ep[0]+(cp[0]-ep[0])*t,pz=ep[1]+(cp[1]-ep[1])*t,py=(WH-.5)+(7.5-(WH-.5))*t;vPst('vPipe',px,0,pz,.12,py-.1,iron);vB('vIron',px,py-.35,pz,.7,.12,.7,0,iron);}   // pipe trestles
   vPst(i%2?'vTankW':'vTankR',wx+w[0]*4,0,wz+w[1]*10,2.0,4.6,null);vB('vIron',wx+w[0]*4,4.6,wz+w[1]*10,4.4,.1,4.4,0,iron);vPst('vTankR',wx+w[0]*9,0,wz+w[1]*8,1.4,3.2,null);
   for(let k=0;k<3;k++)kput('vPipe',[wx+w[0]*(6-k*.7),0,wz+w[1]*(9+k*.5)],null,[.12,rr(2,4),.12],iron);});
@@ -176,9 +178,9 @@ function buildDalabHalls(G,o){reseed(8541+(o.v|0));const R=68;const st=dCol(DPAL
   for(let k=0;k<6;k++)dnBiogelTun(vx-4+(k%3)*4,0,vz-2.2+Math.floor(k/3)*4.4,1.15,2.3,{flueH:.9});}
  // two pylons with cables to the centre dome, the wings and the wall
  for(const s of[-1,1]){const px=s*40,pz=40;for(const sx of[-1,1])for(const sz of[-1,1])vBeam([px+sx*1.6,0,pz+sz*1.6],[px+sx*.3,26,pz+sz*.3],.18,iron,'vIron');
-  for(let y=3;y<26;y+=3.5){const w=1.6-(1.3*y/26);vB('vIron',px,y,pz,w*2+.3,.12,.12,0,iron);vB('vIron',px,y,pz,.12,.12,w*2+.3,0,iron);}
+  for(let y=3;y<26;y+=3.5){const w=1.6-(1.3*y/26);for(const e of[-1,1]){vB('vIron',px,y,pz+e*w,w*2+.3,.12,.12,0,iron);vB('vIron',px+e*w,y,pz,.12,.12,w*2+.3,0,iron);}}   // ring braces on the four legs
   vB('vIron',px,26,pz,2.4,.2,2.4,0,iron);vBall('dGodBall',px,27,pz,.4);vBall('dGlassBall',px,27,pz,.4);kput('dGodHalo',[px,27,pz],vQ(0,0,0),[3,3,1],null);
-  dnCable([px,25.5,pz],[0,_dHallsApex,0],2.6);dnCable([px,25.5,pz],[s*30,6,26],3.2);dnCable([px,25.5,pz],[s*30,6,-26],4.5);
+  dnCable([px,26,pz],[0,_dHallsApex,0],2.6);dnCable([px,26,pz],[s*30,6,26],3.2);dnCable([px,26,pz],[s*30,6,-26],4.5);   // from under the pylon's top plate
   vB('vStone',px,0,pz,4.4,1.2,4.4,0,stD);}
  // steles round the court, God-posts along the axis, priests, supplicants
  for(let k=0;k<12;k++){const a=k/12*TAU+Math.PI/12;const p=dnOnRing(0,0,R-5,a);dnStele(p[0],0,p[1],a+Math.PI,3.6,st);}

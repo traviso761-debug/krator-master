@@ -164,7 +164,7 @@ function ancmAddCrown(H,col,shellGeos,trimGeos,G,cx,topY,cz,rCrown,crownH){
   const gl=lathe({rFn:yy=>rr*.92*Math.pow(clamp(1-Math.pow(yy/Math.max(1.1,crownH*.65),2),0,1),.55),H:Math.max(1.1,crownH*.65),nu:24,nv:5});
   mesh(gl,col.glassMat,G,cx,topY+.1,cz);
  }else if(crId==='crown_cowls'){
-  const nc=H.frame.cowls||4,ch=Math.max(1.6,crownH*.82);
+  const nc=(H.frame.cowls == null ? 4 : H.frame.cowls),ch=Math.max(1.6,crownH*.82);
   for(let i=0;i<nc;i++){
    const th=i/nc*TAU+.4,rr=rCrown*.52;
    const cg=lathe({rFn:yy=>.55*(.45+.55*Math.pow(clamp(1-yy/ch,0,1),.7))+.12*Math.sin(yy*2.4),H:ch,flutes:5,amp:.24,twist:1.1,sharp:1.4,nu:16,nv:6});

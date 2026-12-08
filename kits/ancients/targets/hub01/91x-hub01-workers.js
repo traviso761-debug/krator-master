@@ -102,7 +102,7 @@
  function take(s,i){const sl=s.W.L.slots[i],P=POSES[sl.pose]||POSES.idle,g=++s.gen;s.who=i;s.on=false;s.fig.group.visible=false;
   const go=()=>{if(s.gen!==g)return;s.pose=sl.pose;const c=s.fig.clips[P.clip]?P.clip:'idle';s.fig.mixer.stopAllAction();s.fig.action=null;
    Promise.resolve(s.fig.play(c)).then(()=>{if(s.gen!==g)return;const d=s.fig.clips[c]?s.fig.clips[c].duration:1;
-    s.fig.update(1e-4);s.fig.update(((performance.now()/1000/d+phase(i))%1)*d/(s.fig.cadence||1));tag(s.fig);s.on=true;});};
+    s.fig.update(1e-4);s.fig.update(((performance.now()/1000/d+phase(i))%1)*d/((s.fig.cadence == null ? 1 : s.fig.cadence)));tag(s.fig);s.on=true;});};
   if(s.pose===sl.pose)go();else s.fig.hold(P.hold||{}).then(go,go);}
  const V2=new THREE.Vector3();let lastAssign=-1e9;
  function assign(){const cam=camera.position,near=[];

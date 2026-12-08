@@ -227,6 +227,8 @@ func _check_erewhon_town_and_interiors() -> void:
 					on_bed += 1
 				elif not XaFurnish.ROOMS.has(str(p.get("key", ""))):
 					pass   # a lot the pass does not furnish keeps the sim's grid
+				elif (XaFurnish.plan_lot(p["lot"])["beds"] as Array).is_empty():
+					pass   # nor does one it furnishes with no bed (a workplace: the smithy, the teahouse, the baths)
 				else:
 					off_bed += 1
 	ok("Sim beds in furnished houses lie on drawn beds", on_bed >= 300 and off_bed == 0, "on=%d off=%d" % [on_bed, off_bed])

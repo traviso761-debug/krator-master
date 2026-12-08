@@ -129,8 +129,8 @@
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -142,10 +142,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch.html": "17ccbf3efd5b58631e6fe3014990439b84cbcecb2eba8bcc76b50882d98f75e6"
+    "biomes/catch/dist/catch.html": "4d17048459097e7ac5baf501124b784eafc191c82f77f4975a341fed60ffa322"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch.html": "17ccbf3efd5b58631e6fe3014990439b84cbcecb2eba8bcc76b50882d98f75e6"
+    "biomes/catch/dist/catch.html": "4d17048459097e7ac5baf501124b784eafc191c82f77f4975a341fed60ffa322"
    }
   },
   "build.py --station fan": {
@@ -280,8 +280,8 @@
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -294,10 +294,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-fan.html": "27754ef20ddf09376fea37d3320a70464f4d2840529be3df540e6d47c934e1a3"
+    "biomes/catch/dist/catch-fan.html": "c9bb2cae0ebd3d580dc2e4a04445dafbbe69a4ef9db25c765e2d1af41ae222a2"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-fan.html": "27754ef20ddf09376fea37d3320a70464f4d2840529be3df540e6d47c934e1a3"
+    "biomes/catch/dist/catch-fan.html": "c9bb2cae0ebd3d580dc2e4a04445dafbbe69a4ef9db25c765e2d1af41ae222a2"
    }
   },
   "build.py --station gills-candles": {
@@ -441,8 +441,8 @@
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-gills-candles.html": "e0af1d1df79fa304285adb80bfdb7955f13378906166cf3d47bf7b5414fde404"
+    "biomes/catch/dist/catch-gills-candles.html": "baa6aeb02509c45ee2799807061cd2720aab4714022c21910d7b655ce91deee0"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-gills-candles.html": "e0af1d1df79fa304285adb80bfdb7955f13378906166cf3d47bf7b5414fde404"
+    "biomes/catch/dist/catch-gills-candles.html": "baa6aeb02509c45ee2799807061cd2720aab4714022c21910d7b655ce91deee0"
    }
   },
   "build.py --station lake": {
@@ -600,8 +600,8 @@
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -614,10 +614,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-lake.html": "31a5ec69dfad1c5c27b81b702b1181356e4c9785e65840c2a6ef4375bed255df"
+    "biomes/catch/dist/catch-lake.html": "609638304896de996bcfbd24b9e40c56839779c9b66495ff256b63ddc185f483"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-lake.html": "31a5ec69dfad1c5c27b81b702b1181356e4c9785e65840c2a6ef4375bed255df"
+    "biomes/catch/dist/catch-lake.html": "609638304896de996bcfbd24b9e40c56839779c9b66495ff256b63ddc185f483"
    }
   },
   "build.py --station oasis": {
@@ -1169,8 +1169,8 @@
     "kits/mechs/krator-mechs-stalker.js": "afbb1b5de9812e8338c192bf8a3ac2308d56f5346f822c1ba7ede55c109f6ed2",
     "kits/mechs/mech_bundle.py": "4aa5d2262f452e8d667a928e187a11dcdfa11d4f09d912a01921f750aa05d39d",
     "kits/mechs/mechs-core.js": "99665da80cf2f3adccea643af14d8f249ab2e821b80edfd978fa5411719df0d3",
-    "kits/mechs/mechs-parts.js": "68bdaba4fc412d6d6bd67fb3d2b9d392ca6f3550623fbd71a27f22ab59b7549b",
-    "kits/mechs/mechs-runtime.js": "c71d24f05c6dadd1910dbd3cd3a9cd4988900f35b24fcbd2588fbf1c68298046",
+    "kits/mechs/mechs-parts.js": "2588f26ddc9964d3ef678078477998ec7c96d9859f9172dfd0124d66a5999c35",
+    "kits/mechs/mechs-runtime.js": "5fb7e62ea25cf0df75908ddf2074b6555ab87a6497c47c46f00087759c26307f",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "kits/scyvoi/src/40-tk-tentkit.js": "3e889f0a53217c64ee1c6b23711c32ddb140dfd9593f1babd5a29a74b57750ee",
     "kits/tents/src/26k-kit.js": "d595faa452318625946476d2f63b0cfc0ce9e89b119469ab954c1469ef01c8d2",
@@ -1287,10 +1287,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "ab4458bb7a3aa0ec8cc59b3ea63e9ae34cb8dde6149ffe1f887d43d5ed97e108"
+    "biomes/catch/dist/catch-oasis.html": "694b69329ec29b059540d1088d78b1e31b5e53063e5ea82d1cdd571efa936f50"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "ab4458bb7a3aa0ec8cc59b3ea63e9ae34cb8dde6149ffe1f887d43d5ed97e108"
+    "biomes/catch/dist/catch-oasis.html": "694b69329ec29b059540d1088d78b1e31b5e53063e5ea82d1cdd571efa936f50"
    }
   }
  }

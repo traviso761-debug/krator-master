@@ -77,12 +77,12 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/kimr/src/45-km-kiva.js": "9166d298c7b7285b9ff5631f125b8e43353cd40e92017795ed6ff5df78056126",
     "kits/warden-cliff/KNOWN_ISSUES.md": "883429b7f6e625a3056ef763a3cb15029efd19b27af2e6aa323f759266246316",
-    "kits/warden-cliff/PORT.md": "ccb20122aec544af485b340b1df3a1a27ec1cbd93cac3c438782bc1bd2e19e00",
+    "kits/warden-cliff/PORT.md": "1aeed55a6fb08101a63266f193fa049f6857618cd0142b68bb093890070bd207",
     "kits/warden-cliff/build.py": "3d217dcfdd2e980451d9a14104ed2ec00f0ec5103101d690fa13c46ccac81cdc",
     "kits/warden-cliff/src/00-head.html": "a8487e1234c6542b652047f7808b765a2a976e5ab66c2a03a6360b463660e946",
     "kits/warden-cliff/src/26k-kit.js": "18638befc627deb10d8bd1e64c07da6129f1018fe6dc26646e62b268abb8ab44",
     "kits/warden-cliff/src/44-wd-plan.js": "0685cc135522735089959c9c585602e384e66ebb2a3f528dd465ea240a5a3a1f",
-    "kits/warden-cliff/src/46-wd-common.js": "7a455aedb3676a4c29350c6884fcc45f56b8e23cd756a1a34806e411744094b9",
+    "kits/warden-cliff/src/46-wd-common.js": "e673f95a5d01cbd687da572073ede7cc9df82e59155559d154cb1fe778cb0707",
     "kits/warden-cliff/src/47-wd-octagon.js": "694fe39052dac8408f98f7bbc26139695f9ff899120034143e87d6ab440bd612",
     "kits/warden-cliff/src/48-wd-chaitya.js": "9cf5d7fb2b32379a491ec85bec1109dd77f68fb982abd58f6de4f01c29df1d0c",
     "kits/warden-cliff/src/49-wd-alcove.js": "f00abd09d560a1ba7b80848fd7df10f9006a293eab41bd61f633657fc9582cbe",
@@ -145,13 +145,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/warden-cliff/build-manifest.json": "cc728184287f0d27eb3dace4efc2c62290ba38c67a4c17d54dfcfdc05e155699",
-    "kits/warden-cliff/dist/warden-cliff.html": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4",
+    "kits/warden-cliff/build-manifest.json": "1d7b054906d524d10a11130aa65603b96d0294688f1e7227957b6582060dc942",
+    "kits/warden-cliff/dist/warden-cliff.html": "dc6ba422e053f23f85705d5017e1bd0493e198eb0499c4c71bc7e9737592ceb2",
     "kits/warden-cliff/dist/warden-cliff.tex.warden-cliff.js": "e29a5e0b04da909cfd4ce0189d54cee3bb9c9feda43c1d6401fcbf07af3183af"
    },
    "outputs_raw": {
-    "kits/warden-cliff/build-manifest.json": "cc728184287f0d27eb3dace4efc2c62290ba38c67a4c17d54dfcfdc05e155699",
-    "kits/warden-cliff/dist/warden-cliff.html": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4",
+    "kits/warden-cliff/build-manifest.json": "1d7b054906d524d10a11130aa65603b96d0294688f1e7227957b6582060dc942",
+    "kits/warden-cliff/dist/warden-cliff.html": "dc6ba422e053f23f85705d5017e1bd0493e198eb0499c4c71bc7e9737592ceb2",
     "kits/warden-cliff/dist/warden-cliff.tex.warden-cliff.js": "e29a5e0b04da909cfd4ce0189d54cee3bb9c9feda43c1d6401fcbf07af3183af"
    }
   }

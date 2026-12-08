@@ -19,7 +19,9 @@ function buildDalabBakehouse(G,o){reseed(46601+((o&&o.v)|0));const W=18,D=15;
   vnChimney(4.8,2.2,-1.8+dz,1.2,.14,true);}
  /* slatted sun-pergola over the front bread-cooling tables & glazed flour ollas (#12) */
  for(const sx of[-1.2,5.6])for(const sz of[2.2,5.4])vPst('vPost',sx,0,sz,.075,2.4,wood);
+ for(const sx of[-1.2,5.6])vB('vWood',sx,2.28,3.8,.14,.12,3.5,0,wood);   /* plates on the post heads carry the slats */
  for(let i=-3;i<=3;i++)vB('vWood',2.2,2.4,3.8+i*.26,7.4,.05,.09,0,wood);
+ for(const lx of[-2.1,2.1])for(const lz of[-.42,.42])vPst('vPost',2.2+lx,0,3.8+lz,.05,.82,wood);   /* cooling-table legs */
  vB('vWood',2.2,.82,3.8,4.6,.1,1.1,0,wood);
  for(const lx of[-1.6,-.8,0,.8,1.6])vBall('dEarth',2.2+lx,.98,3.8,.18,vC(0xc8964c),.12);
  for(let j=0;j<3;j++)dnDrum('dGlazeDrum',-7.8,0,2.2+j*1.1,.32,.68,crm);
@@ -41,7 +43,7 @@ function buildDalabButcher(G,o){reseed(46611+((o&&o.v)|0));const W=18,D=16;
  vB('dGlazeBox',3.8,0,-2.6,4.2,.88,1.8,0,crm);vB('dGlazeBox',3.8,0,-2.6,4.3,.22,1.9,0,teal);
  for(const dx of[-2.6,2.6])for(const dz of[-1.8,1.8])vPst('vPostB',3.8+dx,0,-2.6+dz,.09,2.65,wood);
  kput('dHideBox',[3.8,2.7,-2.6],vQ(0,.06,0),[5.6,.06,4.0],hideC);
- vBeam([1.6,2.3,-2.6],[6.0,2.3,-2.6],.07,wood,'vWood');
+ vBeam([1.6,2.3,-2.6],[6.0,2.3,-2.6],.07,wood,'vWood');for(const hx of[1.8,5.8])vPst('vRope',hx,2.3,-2.6,.015,.34,vC(0xa89878));   /* the smoking rail lashed up to the hide shade */
  for(let k=0;k<4;k++)vBall('dHideBall',2.3+k*1.0,1.75,-2.6,.22,vC(0x8e4230),.48);
  /* holding pen with one fat lizard (-x, -z) */
  vnFence(-4.4,0,-4.2,6.2,4.6,0,wood,2.2,1.0);}
@@ -99,16 +101,17 @@ function buildDalabBoatyard(G,o){reseed(46641+((o&&o.v)|0));const W=18,D=24,H=4.
  vnGableRoof(0,.28+H,-4,W+.6,15,2.5,0,'vGableT',th,1.1,'vGableW',wood,.34);
  /* greased launch skids sloping out +z + flat-bottomed river barge hull in curved oak ribs */
  for(const bx of[-2.4,2.4])vB('vWood',bx,.08,5.2,.24,.22,13.5,0,grey);
- for(let r=0;r<8;r++)kput('vPost',[0,.26,-1+r*1.8],qEuler(0,0,Math.PI/2),[.09,5.6,.09],grey);
+ for(let r=0;r<8;r++)kput('vPost',[2.8,.26,-1+r*1.8],qEuler(0,0,Math.PI/2),[.09,5.6,.09],grey);   /* vPost is base-anchored: x=2.8 centres the roller across both skids */
+ for(const kz of[-8.2,-5.2,-2.2])vB('vWood',0,.3,kz,.5,.38,.42,0,grey);   /* keel blocks under the hull */
  vB('vWood',0,.68,-3.5,.28,.32,12.2,0,wood);
  for(let k=0;k<9;k++){
   const u=k/8,z=-8.8+u*10.6,bm=1.9*Math.sin(Math.PI*(.14+.72*u));
-  vB('vWood',0,.86,z,bm*1.6,.14,.14,0,wood);
+  vB('vWood',0,.86,z,bm*2,.14,.14,0,wood);
   for(const s of[-1,1])kput('vWood',[s*bm,.86+.55,z],qEuler(0,0,-s*.34),[.12,1.25,.14],wood);}
  /* steam-bending box, hearth & pitch cauldron */
  vB('dEarth',-6.2,.28,5.6,1.6,.85,1.4,0,earth);dnHearth(-6.2,.38,6.32,0,.58,.48);
  vB('vWood',-6.2,1.18,7.4,.5,.42,4.2,0,wood);
- vPst('vClayPot',6.2,.28,5.8,.34,.68,vC(0x24201c));}
+ vPst('vClayPot',6.2,0,5.8,.34,.68,vC(0x24201c));}
 
 // 6. TRADERS' & CARAVANEERS' GUILD HALL (guild officers and clerks)
 function buildDalabGuildhall(G,o){reseed(46651+((o&&o.v)|0));const W=22,D=14,H1=4.0,H2=3.2,Y0=.85;
@@ -193,12 +196,14 @@ function buildDalabFishdock(G,o){reseed(46671+((o&&o.v)|0));const W=16,D=22;
  /* two A-frame split-fish drying racks (-x) + beehive clay smoker & slatted gutting shade (+x) */
  for(let r=0;r<2;r++){
   const rz=-6.8+r*3.4,rx=-3.6;
-  for(let k=0;k<3;k++){const x=rx-3.0+k*3.0;vBeam([x,.32,rz-.75],[x,2.45,rz],.06,grey,'vPost');vBeam([x,.32,rz+.75],[x,2.45,rz],.06,grey,'vPost');}
-  vBeam([rx-3.2,2.45,rz],[rx+3.2,2.45,rz],.055,wood,'vPost');
-  for(let c=0;c<9;c++)vB('vWood',rx-2.8+c*.7,1.35,rz,.16,.52,.04,0,vC(c%2?0xb8aea0:0x927454));}
+  for(let k=0;k<3;k++){const x=rx-3.0+k*3.0;vBeam([x,.32,rz-.75],[x,2.45,rz],.06,grey,'vWood');vBeam([x,.32,rz+.75],[x,2.45,rz],.06,grey,'vWood');}   /* vWood: beam() centres its item, a base-anchored vPost rode 1 m high */
+  vBeam([rx-3.2,2.45,rz],[rx+3.2,2.45,rz],.055,wood,'vWood');
+  for(let c=0;c<9;c++){vB('vWood',rx-2.8+c*.7,1.35,rz,.16,.52,.04,0,vC(c%2?0xb8aea0:0x927454));vPst('vRope',rx-2.8+c*.7,1.85,rz,.012,.6,vC(0xa89878));}}   /* split fish tied to the ridge pole */
  kput('dEarthDome',[5.0,.32,-6.6],null,[1.9,2.1,1.9],earthD);dnHearth(5.0,.48,-4.75,0,.68,.58);vnChimney(5.0,2.2,-6.6,1.0,.14,true);
  for(const dx of[-1.6,1.6])for(const dz of[-1.0,1.0])vPst('vPost',4.8+dx,.32,-1.6+dz,.065,2.2,wood);
+ for(const dx of[-1.6,1.6])vB('vWood',4.8+dx,2.4,-1.6,.12,.12,2.2,0,wood);   /* plates on the post heads carry the slats */
  for(let i=-2;i<=2;i++)vB('vWood',4.8,2.52,-1.6+i*.34,3.6,.05,.08,0,wood);
+ for(const lx of[-1.15,1.15])for(const lz of[-.36,.36])vPst('vPost',4.8+lx,.32,-1.6+lz,.05,.78,wood);   /* gutting-table legs */
  vB('vWood',4.8,1.1,-1.6,2.6,.1,.95,0,wood);}
 
 // 9. MINE HEAD & ORE WINDLASS (miners)
@@ -216,7 +221,7 @@ function buildDalabMinehead(G,o){reseed(46681+((o&&o.v)|0));const W=22,D=20;
  vB('vWood',-3.6,3.0,-1.2,3.2,.32,.42,0,wood);
  /* timber shaft collar & Giant-turned windlass headframe (+x, -z) */
  vB('vStone',4.6,0,-1.8,4.2,.68,4.2,0,cyc);vB('vDarkB',4.6,.62,-1.8,2.8,.1,2.8,0);
- for(const sx of[-1.6,1.6])for(const sz of[-1.6,1.6])vBeam([4.6+sx,.65,-1.8+sz],[4.6+sx*.35,5.8,-1.8+sz*.35],.16,wood,'vPost');
+ for(const sx of[-1.6,1.6])for(const sz of[-1.6,1.6])dnBeamB([4.6+sx,.65,-1.8+sz],[4.6+sx*.35,5.8,-1.8+sz*.35],.16,wood,'vPost');
  dnDrum('dWoodDrum',4.6,2.1,-1.8,.42,2.8,wood); /* horizontal windlass barrel via vertical capstan beside shaft */
  /* 3 stone-walled malachite/copper & iron ore sorting bins (+z) + timber ore sledge */
  for(let b=0;b<3;b++){
@@ -257,7 +262,9 @@ function buildDalabDairy(G,o){reseed(46701+((o&&o.v)|0));const W=18,D=16;
  dnFolkSign(-3.6,2.65,2.25,0,2.0,.34,46701);
  /* slatted cheese-ripening & butter-churn porch (+x) with glazed cream churns & screw press */
  for(const sx of[1.8,6.8])for(const sz of[-4.2,2.4])vPst('vPostB',sx,0,sz,.1,2.55,wood);
+ for(const sx of[1.8,6.8])vB('vWood',sx,2.43,-.9,.14,.12,6.9,0,wood);   /* plates on the post heads carry the slats */
  for(let i=-4;i<=4;i++)vB('vWood',4.3,2.55,-.9+i*.78,5.6,.06,.12,0,wood);
+ for(const lx of[-1.6,1.6])for(const lz of[-.48,.48])vPst('vPost',4.3+lx,0,-1.8+lz,.05,.82,wood);   /* ripening-table legs */
  vB('vWood',4.3,.82,-1.8,3.6,.12,1.2,0,wood);
  for(let c=0;c<4;c++)vBall('dEarth',3.0+c*.85,1.08,-1.8,.22,vC(0xe6d496),.45); /* aging cheese wheels */
  for(let j=0;j<3;j++)dnDrum('dGlazeDrum',2.6+j*1.2,0,1.6,.36,.82,j===1?teal:crm);

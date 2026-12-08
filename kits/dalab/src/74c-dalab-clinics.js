@@ -21,6 +21,7 @@ function buildDalabReformationClinic(G,o){reseed(46361+((o&&o.v)|0));const V=(o&
   const bx=sx*9.2,bz=5.8;
   vB('dGlazeBox',bx,Y0,bz,3.4,.46,.85,0,crm);
   for(const px of[-1,1])for(const pz of[-1,1])vPst('vPost',bx+px*1.6,Y0,bz+pz*.7,.065,2.25,wood);
+  for(const px of[-1,1])vB('vWood',bx+px*1.6,Y0+2.13,bz,.1,.12,1.6,0,wood);   /* plates on the post heads carry the slats */
   for(let i=-3;i<=3;i++)vB('vWood',bx,Y0+2.25,bz+i*.22,3.6,.05,.08,0,wood);
  }
  /* 1. Central Grafting & Surgical Rotunda (-z centre): cream & teal glazed stoneware, glass clerestory, radiating Eye */

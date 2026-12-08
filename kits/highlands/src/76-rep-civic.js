@@ -60,7 +60,7 @@ function hnRBIronDoor(x,y,z,ry,w,h,frame,c,leafC){frame=frame||'vStone';const f=
  if(window.DOORS&&VERN.cur){const C=VERN.cur,sc=C.o.scale||1;const wp=loc(C.x,C.z,x*sc,z*sc,C.ry);DOORS.push({x:wp[0],z:wp[1],ry:ry+C.ry,y:(C.o.y||0)+y*sc,key:C.D.key});}}
 // a bell hung from (x,y,z): headstock beam, bronze bell below
 function hnRBBell(x,y,z,r,ry,c){kput('hRBBell',[x,y-.1-r*1.25,z],null,[r,r*1.25,r],c||hC(0xa0783a));vB('vWood',x,y-.12,z,r*1.8,.2,.22,ry||0,hC(0x3a2a20));
- vBall('vBall',x,y-.1-r*1.25-.12,z,r*.14,hC(hRBIRON));}
+ vBall('vBall',x,y-.1-r*1.25-.12,z,r*.14,hC(hRBIRON));vB('vIron',x,y-.22-r*1.25,z,r*.06,r*1.25+.12,r*.06,0,hC(hRBIRON));}   // the clapper on its iron stem from the crown
 // gear wheel on a face: (x,y,z) centre, facing ry, radius r, thickness t
 function hnRBGear(x,y,z,ry,r,t,iron,spin,c){kput(iron?'hRBGearI':'hRBGear',[x,y,z],vQ(ry,0,spin||0),[r,r,t],c||(iron?null:hC(0xb8903a)));
  const p=loc(x,z,0,t*.5,ry);kput('hRBDisc',[p[0],y,p[1]],qEuler(0,ry,0),[r*.2,r*.2,t*1.2],hC(hRBIRON));}
@@ -418,7 +418,7 @@ function buildHlRepMuster(G,o){reseed(20771+(o.v|0));const FX=25.5,FZ0=-15.6,FZ1
  for(const z of[-7,-2.5,2,6.5,11])hnFurn('hl_rep_training_butt',21.2,0,z,-Math.PI/2,{v:0},0,.05);   // straw butts with their targets
  for(const z of[-7,-2.5,2,6.5,11])vB('vWood',8,.22,z,.3,.03,1.2,0,white);
  // two field guns (the Republic's trade)
- for(const x of[12,17]){const z=13;kput('vPipe',[x,1,z-.3],qEuler(-Math.PI/2+.12,0,0),[.2,2.4,.2],hC(0x3a3834));vB('vWood',x,.5,z+.6,.5,.35,1.8,0,tar);
+ for(const x of[12,17]){const z=13;kput('vPipe',[x,1,z-.3],qEuler(-Math.PI/2+.12,0,0),[.2,2.4,.2],hC(0x3a3834));vB('vWood',x,.5,z+.6,.5,.35,1.8,0,tar);vB('vIron',x,.6,z,1.2,.1,.1,0,hC(0x3a3834));   // the axle under the trail
   for(const s of[-1,1])kput('hRBDiscW',[x+s*.55,.65,z],qEuler(0,Math.PI/2,0),[.65,.65,.08],tar);}
  hnRBLamps([[-FX+1,FZ0+1],[FX-1,FZ0+1],[-FX+1,FZ1-1],[FX-1,FZ1-1],[-5.5,FZ1-.8],[5.5,FZ1-.8]],3.6);}
 

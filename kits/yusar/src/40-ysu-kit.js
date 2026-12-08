@@ -391,7 +391,7 @@ function ysuLancetSurround(x,y0,z,ry,w,h,lumenKind){
 /* Ribbed steatite high-voltage porcelain insulator stack (lathed petticoat sheds + copper busbar cap) */
 function ysuSteatiteInsulator(x,y,z,h,o){
  const opt=o||{};
- const sh=h||.92,r=opt.r||.13;
+ const sh=h||.92,r=(opt.r == null ? .13 : opt.r);
  const pts=[[.08*r/.13,0]];
  const nSheds=Math.max(3,Math.round(sh/.18));
  for(let i=0;i<nSheds;i++){
@@ -414,7 +414,7 @@ function ysuSteatiteInsulator(x,y,z,h,o){
 /* Rooftop / parapet steatite HV substation rack with copper busbars & optional corona rings */
 function ysuSteatiteHVRack(x,y,z,ry,nStacks,o){
  const opt=o||{};
- const n=nStacks||3,span=opt.span||(n-1)*.62,ih=opt.h||.88;
+ const n=nStacks||3,span=opt.span||(n-1)*.62,ih=(opt.h == null ? .88 : opt.h);
  svNoWalk(()=>{
   W(x,y,z,ry||0,()=>{
    box('steel',0,0,0,span+.52,.10,.38,P('anodizedGunmetal'));
@@ -516,7 +516,7 @@ function ysuFaradayExocage(w,d,y0,h,o){
 /* Glowing alkaliGreen hydroponic spore/carp tank & glass pH-scrubber sump */
 function ysuHydroVatUnit(x,y,z,ry,w,h,o){
  const opt=o||{};
- const vw=w||2.1,vh=h||1.65,vd=opt.d||.72;
+ const vw=w||2.1,vh=h||1.65,vd=(opt.d == null ? .72 : opt.d);
  svNoWalk(()=>{
   W(x,y,z,ry||0,()=>{
    box('steel',0,0,0,vw+.12,.18,vd+.10,P('anodizedGunmetal'));
@@ -779,7 +779,7 @@ function ysuDoorPortal(x,y0,z,ry,dw,dh,style,o){
 /* Cylindrical / octagonal pressurized steel decon airlock vestibule aligned directly on entry axis! */
 function ysuDeconAirlock(x,y0,z,ry,w,d,h,o){
  const opt=o||{};
- const dw=opt.doorW||1.36,dh=opt.doorH||2.20;
+ const dw=(opt.doorW == null ? 1.36 : opt.doorW),dh=(opt.doorH == null ? 2.20 : opt.doorH);
  W(x,0,z,ry||0,()=>{
   /* Walkable vestibule floor + side steel curved shell cheeks leaving a wide clear central portal passage */
   box('steel',0,y0-.10,0,w+.16,.10,d+.12,P('anodizedGunmetal'));
@@ -855,7 +855,7 @@ function ysuMonoPitchRoof(w,d,y0,rise,o){
     box('alloy',0,0,zHigh,w,.14,.22,P('vulcanBlack'));
     box('steel',0,rise-.20,zHigh,w+.08,.20,.26,P('anodizedGunmetal'));
     box('copper',0,rise-.04,zHigh+(highFront?.13:-.13),w+.10,.05,.06,P('faradayCopper'));
-    svPane(0,.14,zHigh,0,w-.32,Math.max(.16,rise-.34),{kind:'stained',color:opt.lumenHex||0x58e88c,solid:false,t:.03});
+    svPane(0,.14,zHigh,0,w-.32,Math.max(.16,rise-.34),{kind:'stained',color:(opt.lumenHex == null ? 0x58e88c : opt.lumenHex),solid:false,t:.03});
     const nMul=Math.max(3,Math.round(w/1.85));
     for(let m=0;m<=nMul;m++){
      const mx=lerp(-w*.5+.08,w*.5-.08,m/nMul);

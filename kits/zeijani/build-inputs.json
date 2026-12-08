@@ -80,7 +80,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/zeijani/KNOWN_ISSUES.md": "3bd4c5bf28b08bcd9024e77cc3cc700d34b5c5db2f9da4f038f3a784fdb31d4f",
-    "kits/zeijani/PORT.md": "d76a2587a2fc5f0342b6a4410b86d8e15eacc1188de640597661a1b13fd02308",
+    "kits/zeijani/PORT.md": "224f837fa80bbf169e2d387838a79c8da315aac4fbf640064301443a4e12101e",
     "kits/zeijani/build.py": "52dd2a86ec8e62f625f14abdddc8bae660ba96c88648c479a683b3d9befd42df",
     "kits/zeijani/src/00-head.html": "5268e0b63177174d48a2c70eb58b0a307bea377ffcfd10686baee614a03088f4",
     "kits/zeijani/src/10-core.js": "308e798db574d2dd109ee77b445ac7ed6d2ba41be3cfe7526a1ad1949ad1ab3e",
@@ -111,7 +111,7 @@
     "kits/zeijani/src/91n-night.js": "24f1292762a803e703efa0e09ecc5ff89dd79622e777a894e0274051ee3db19f",
     "kits/zeijani/src/92-world.js": "4eef4a2cfc61a81e442f6729b351fcd6dce0ec3663dc9f2c4980d0476b0e1be2",
     "kits/zeijani/src/93-anim.js": "865a48067a9777ba81cc714a0e672669c42d04d7dbb4ca0dd3d5cab15d4e3d2f",
-    "kits/zeijani/src/99-host-take.js": "6e60cc76d313c243660e2c2858e76b1c69810964afed34b5d2db587683b71789",
+    "kits/zeijani/src/99-host-take.js": "1f5109070a066fe2c5aff035faed0338021a440c7b5d19547a7ba03c05d240f2",
     "kits/zeijani/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "kits/zeijani/tex/ashlar.albedo.webp": "6a6f0823d9188a4eea1cd2e75d778e14e2ddaf5fead140ef2dff322021a4fd1c",
     "kits/zeijani/tex/ashlar.normal.webp": "24d6acbbc0d7ad3dcdccb25ef876c34cc4219975425890d3381e8e7e0b11c4d1",
@@ -300,14 +300,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/build-manifest.json": "5bbf9897beebe795470816211c3ce015044e60b8bac2e2e77a7b942e17a3156c",
-    "kits/zeijani/dist/zeijani.html": "52ec556f0c2767289969c05a8fd6d07b5780c9f6e7d6f9deb3e9ac3047ecfed3",
+    "kits/zeijani/build-manifest.json": "8ecfb00dc440d51b61cf649be74bcb9a1b3bd5fd79e3940a327f5367ff332b5a",
+    "kits/zeijani/dist/zeijani.html": "1ba8ae41b9dde36363e95785a006291521cddbb109c85e994bc1ea3b5070a379",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/build-manifest.json": "5bbf9897beebe795470816211c3ce015044e60b8bac2e2e77a7b942e17a3156c",
-    "kits/zeijani/dist/zeijani.html": "52ec556f0c2767289969c05a8fd6d07b5780c9f6e7d6f9deb3e9ac3047ecfed3",
+    "kits/zeijani/build-manifest.json": "8ecfb00dc440d51b61cf649be74bcb9a1b3bd5fd79e3940a327f5367ff332b5a",
+    "kits/zeijani/dist/zeijani.html": "1ba8ae41b9dde36363e95785a006291521cddbb109c85e994bc1ea3b5070a379",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }
@@ -395,7 +395,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/zeijani/KNOWN_ISSUES.md": "3bd4c5bf28b08bcd9024e77cc3cc700d34b5c5db2f9da4f038f3a784fdb31d4f",
-    "kits/zeijani/PORT.md": "d76a2587a2fc5f0342b6a4410b86d8e15eacc1188de640597661a1b13fd02308",
+    "kits/zeijani/PORT.md": "224f837fa80bbf169e2d387838a79c8da315aac4fbf640064301443a4e12101e",
     "kits/zeijani/build.py": "52dd2a86ec8e62f625f14abdddc8bae660ba96c88648c479a683b3d9befd42df",
     "kits/zeijani/extra/88p-zj-mod-record.js": "17a189db5bcaf4f64fa913b9d4dd393189ba73805a202bbe303fbfd365f66927",
     "kits/zeijani/extra/88q-zj-mod-parts.js": "ae01ce78b3ef8728316c5ede98aac266696233cdeeb8520b3c617d565221ad6e",
@@ -432,7 +432,7 @@
     "kits/zeijani/src/91n-night.js": "24f1292762a803e703efa0e09ecc5ff89dd79622e777a894e0274051ee3db19f",
     "kits/zeijani/src/92-world.js": "4eef4a2cfc61a81e442f6729b351fcd6dce0ec3663dc9f2c4980d0476b0e1be2",
     "kits/zeijani/src/93-anim.js": "865a48067a9777ba81cc714a0e672669c42d04d7dbb4ca0dd3d5cab15d4e3d2f",
-    "kits/zeijani/src/99-host-take.js": "6e60cc76d313c243660e2c2858e76b1c69810964afed34b5d2db587683b71789",
+    "kits/zeijani/src/99-host-take.js": "1f5109070a066fe2c5aff035faed0338021a440c7b5d19547a7ba03c05d240f2",
     "kits/zeijani/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "kits/zeijani/tex/ashlar.albedo.webp": "6a6f0823d9188a4eea1cd2e75d778e14e2ddaf5fead140ef2dff322021a4fd1c",
     "kits/zeijani/tex/ashlar.normal.webp": "24d6acbbc0d7ad3dcdccb25ef876c34cc4219975425890d3381e8e7e0b11c4d1",
@@ -622,12 +622,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/zeijani/dist/zeijani-modular.html": "40647efb1fb1da4051d7194a7e579798e76e7c56f7878a1c21a97f715e0bdf16",
+    "kits/zeijani/dist/zeijani-modular.html": "8e5ada2ca3e00d9792a25976e9238a51f946531836942653e0687887428cd5ca",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    },
    "outputs_raw": {
-    "kits/zeijani/dist/zeijani-modular.html": "40647efb1fb1da4051d7194a7e579798e76e7c56f7878a1c21a97f715e0bdf16",
+    "kits/zeijani/dist/zeijani-modular.html": "8e5ada2ca3e00d9792a25976e9238a51f946531836942653e0687887428cd5ca",
     "kits/zeijani/dist/zeijani.tex.zeijani-2.js": "881e7a27f42349b5d442de90ce86cd9f4aa7fea57978a41474b1bca8c0ac7b05",
     "kits/zeijani/dist/zeijani.tex.zeijani.js": "0dc86061bed335851815799d84c9e7e5644f2fdab44311df7fc9d652f5c25816"
    }

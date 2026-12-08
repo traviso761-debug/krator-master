@@ -133,7 +133,7 @@ function dnMound(x,z,r,rt,h,ry,o){o=o||{};const prof=dnMoundProfile(r,rt,h);
    kput('vStone',[p[0],(ya+yb)/2-.12,p[1]],q,[W,.4,L+.08],stC);
    for(const sd of(dual?[-1,.12,1]:[-1,1])){const lx=sd===.12?sd*W/2:sd*(W/2+.2);const kp=loc(x,z,lx,(ra+rb)/2,ry);kput('vStone',[kp[0],(ya+yb)/2+.18,kp[1]],q,[sd===.12?.32:.42,.6,L+.08],stC.clone().multiplyScalar(.9));}}
   // treads: human lane (or full width) every 0.3 m of rise; Giant lane every 0.6 m of rise when dualOrder
-  {let yy=.3,rho=r0,stepIdx=1;while(yy<h-.05&&rho>r1){while(rho>r1&&pf(rho)<yy)rho-=.05;
+  {let yy=Math.max(.3,Math.ceil((pf(r0)-.05)/.3)*.3),rho=r0,stepIdx=Math.round(yy/.3);while(yy<h-.05&&rho>r1){while(rho>r1&&pf(rho)<yy)rho-=.05;
    if(dual){
     const ph=loc(x,z,W*.28,rho,ry);vB('vStone',ph[0],yy-.08,ph[1],W*.40,.12,.48,ry,stC.clone().multiplyScalar(1.05));
     if(stepIdx%2===0){const pg=loc(x,z,-W*.22,rho,ry);vB('vStone',pg[0],yy-.12,pg[1],W*.52,.22,.72,ry,stC.clone().multiplyScalar(1.07));}
@@ -157,7 +157,12 @@ function dnFlight(ax,ay,az,bx,by,bz,W,c,floorY){c=c||dCol(DPAL.stone);const dx=b
 // A balustrade of stone posts and a rail along a local line from A to B.
 function dnBalustrade(ax,ay,az,bx,by,bz,c){const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/1.6));for(let k=0;k<=n;k++){const t=k/n;vPst('vPostS',ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t,.12,1.0,c);}vBeam([ax,ay+1.0,az],[bx,by+1.0,bz],.16,c,'vStone');}
 // A cable with sag between two points (six segments of a parabola).
-function dnCable(a,b,sag,w,c){const n=6;let prev=a;for(let k=1;k<=n;k++){const t=k/n;const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];vBeam(prev,p,w||.05,c||vC(0x3a3a3a),'vRope');prev=p;}}
+/* dnBeamB(a,b,r,c,item): a round member from a to b for a BASE-anchored item (vRope, vPost, vPipe...). beam()/vBeam() centre
+   their item on the midpoint, which is right for a centred box (vWood, vIron, vStone) but slides a base-anchored one half
+   its length past b. */
+function dnBeamB(a,b,r,c,item){const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const L=d.length();if(L<1e-6)return;
+ kput(item||'vRope',[a[0],a[1],a[2]],new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.divideScalar(L)),[r,L,r],c||null);}
+function dnCable(a,b,sag,w,c){const n=6;let prev=a;for(let k=1;k<=n;k++){const t=k/n;const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];dnBeamB(prev,p,w||.05,c||vC(0x3a3a3a),'vRope');prev=p;}}
 // Windmill sails live in their own small group (two merged meshes) so 94-dalab-light can turn them: DWIND holds {grp,rate}.
 const DWIND=[];
 // A ring earthwork (the High Priest's wall): a turf bank of width w and height h at radius r, open for gapW at gapRy;
@@ -175,7 +180,8 @@ function dnPlatform(x,y,z,w,d,h,ry,c){kput('dEarthBat',[x,y,z],ry?qEuler(0,ry,0)
 // (+z) of width `gate` flanked by pylons; o.relief carves a band on the outer front; o.mural paints one instead.
 // o.item, o.capItem, o.capC: another wall and coping (a dressed-stone wall: 'vStone'; settlements/span's watch post).
 function dnEarthWall(x,y,z,w,d,ry,h,gate,o){o=o||{};const c=o.c||dCol(DPAL.earth),t=o.t==null?1.1:o.t;
- const seg=(lx,lz,L,a)=>{const p=loc(x,z,lx,lz,ry);kput(o.item||'dEarthBat',[p[0],y,p[1]],qEuler(0,ry+a,0),[L,h,t],c);vB(o.capItem||'dEarth',p[0],y+h-.05,p[1],L+.1,.25,t*.86+.2,ry+a,o.capC||dCol(DPAL.earthDark));};
+ const yo=o.item==='vStone'?h/2:0;   /* dEarthBat stands on its base; a vStone box is centred, so lift it by h/2 (it sank half its height and left the coping hanging) */
+ const seg=(lx,lz,L,a)=>{const p=loc(x,z,lx,lz,ry);kput(o.item||'dEarthBat',[p[0],y+yo,p[1]],qEuler(0,ry+a,0),[L,h,t],c);vB(o.capItem||'dEarth',p[0],y+h-.05,p[1],L+.1,.25,t*.86+.2,ry+a,o.capC||dCol(DPAL.earthDark));};
  seg(0,-d/2,w,0);seg(-w/2,0,d,Math.PI/2);seg(w/2,0,d,Math.PI/2);
  if(gate){const L=(w-gate)/2-1.2;seg(-(gate/2+1.2+L/2),d/2,L,0);seg(gate/2+1.2+L/2,d/2,L,0);
   for(const s of[-1,1]){const p=loc(x,z,s*(gate/2+.7),d/2,ry);vB(o.stoneGate?'vStone':'dEarth',p[0],y,p[1],1.4,h+1.3,t+.8,ry,o.stoneGate?dCol(DPAL.stone):c);
@@ -202,10 +208,11 @@ function dnStall(x,z,ry,o){o=o||{};const wood=dCol(DPAL.woodGrey);const W=3.2,D=
  if(o.cloth){kput('vClothB',[...(()=>{const p=loc(x,z,0,0,ry);return[p[0],2.55,p[1]];})()],vQ(ry,.2,0),[W+.5,.05,D+.6],dCol([0xa8382a,0x2f9a8a,0xd8a838,0xe8dcc0]));}
  else vnShedRoof(x,2.3,z,W,D,.5,ry,'vThatchB',dCol(DPAL.thatch),.45,.28);
  const g=loc(x,z,0,-.2,ry);const kind=o.kind!==undefined?o.kind:dRi(0,3);
- if(kind===0)for(let k=0;k<5;k++)vBall('vGourd',g[0]+rr(-1.2,1.2),1.05,g[1]+rr(-.25,.25),.17,dCol([0xb08a4a,0x8a9a3a,0xc09a5a,0x6a9a4a]),.2);
- else if(kind===1)for(let k=0;k<4;k++)vPst('vClayPot',g[0]-1.1+k*.72,.92,g[1],.2,.45,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));
+ /* goods laid along the counter in the stall's own frame (they spread along world x and fell off a turned counter) */
+ if(kind===0)for(let k=0;k<5;k++){const lx=rr(-1.2,1.2),lz=rr(-.25,.25),p=loc(x,z,lx,-.2+lz,ry);vBall('vGourd',p[0],1.05,p[1],.17,dCol([0xb08a4a,0x8a9a3a,0xc09a5a,0x6a9a4a]),.2);}
+ else if(kind===1)for(let k=0;k<4;k++){const p=loc(x,z,-1.1+k*.72,-.2,ry);vPst('vClayPot',p[0],.92,p[1],.2,.45,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));}
  else if(kind===2)vnSacks(g[0],.92,g[1],3);
- else for(let k=0;k<3;k++)kput('vClothB',[g[0]-.8+k*.8,1.0,g[1]],null,[.6,.25,.5],dCol(DPAL.robe));
+ else for(let k=0;k<3;k++){const p=loc(x,z,-.8+k*.8,-.2,ry);kput('vClothB',[p[0],1.0,p[1]],vQ(ry,0,0),[.6,.25,.5],dCol(DPAL.robe));}
  if(o.folk!==false)dnSkipRng(5);}
 // Raised granary basket on stilts: a stave drum under a thatch cone, a ladder.
 function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=o.fl==null?1.6:o.fl;
@@ -216,6 +223,11 @@ function dnGranary(x,y,z,r,h,o){o=o||{};const wood=dCol(DPAL.woodGrey);const FL=
  const dp=dnOnRing(x,z,r,o.door||0);vB('vWood',dp[0],y+FL+.56,dp[1],.84,.88,.12,o.door||0,wood);vB('vWood',dp[0],y+FL+.6,dp[1],.72,.78,.16,o.door||0,wood.clone().multiplyScalar(.78));
  const lp=dnOnRing(x,z,r+.9,o.door||0);vnLadder(lp[0],y,lp[1],(o.door||0)+Math.PI,FL+.9,wood);}
 // A drying rack of maize / a stack of firewood / a water jar: peasant-yard clutter.
+/* dnDryingRack: vnDryingRack (69c) with its line on the post heads; vnDryingRack's vBeam slides the base-anchored vRope
+   half a rack sideways and leaves the cloths hanging from nothing. Same draws, same rng order. */
+function dnDryingRack(x,y,z,ry,L){for(const s of[-1,1]){const p=loc(x,z,s*L/2,0,ry);vPst('vPost',p[0],y,p[1],.06,2.2,vC(0x8a7a66));}
+ const a=loc(x,z,-L/2,0,ry),b=loc(x,z,L/2,0,ry);dnBeamB([a[0],y+2.1,a[1]],[b[0],y+2.1,b[1]],.03,vC(0xb8a888),'vRope');
+ for(let k=0;k<Math.round(L/.9);k++){const p=loc(x,z,-L/2+.5+k*.9,0,ry);kput('vCloth',[p[0],y+1.55,p[1]],vQ(ry,0,0),[.6,1.05,1],vC(vPick(VPAL.awning)));}}
 function dnJar(x,y,z,r){vPst('vClayPot',x,y,z,r,r*2.2,dCol([0x9a5a38,0xa86a44,0x7a4a2a]));vBall('vGourd',x,y+r*2.2,z,r*.7,vC(0x6a4a30),r*.3);}
 function dnWoodpile(x,y,z,ry,L){for(let k=0;k<3;k++)for(let j=0;j<4-k;j++){const p=loc(x,z,0,-.45+j*.3+k*.15,ry);kput('vPost',[p[0],y+.15+k*.28,p[1]],vQ(ry,0,Math.PI/2),[.14,L,.14],dCol(DPAL.wood));}}
 // Live-oak vault trees and fauna are runtime biome/fauna responsibilities; the kit bakes neither.

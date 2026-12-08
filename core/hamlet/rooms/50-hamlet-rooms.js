@@ -107,7 +107,7 @@ const KHROOMS=(function(){'use strict';
       if(!(along?clear(c[0],c[1],c[2],c[3],(v1-v0)*k/2+.005,th):clear(c[0],c[1],c[2],c[3],th,(u1-u0)*k/2+.005))){C.length=0;break;}C.push(c);}
      if(C.length===n){for(const c of C)cellsUV(lot,c[0],c[2],c[1],c[3],y0,y1,c[2]-c[0],c[3]-c[1],out);return true;}}return false;};
    fill(S[0],S[1],S[2],S[3],1);}}
- function walkBoxes(lot,o){o=o||{};const R=room(lot.key),out=[];if(!R)return out;const cell=o.cell||.1,pcell=o.pcell||.1,far=o.far||1,band=o.band==null?.4:o.band,foot=o.foot==null?1:o.foot;
+ function walkBoxes(lot,o){o=o||{};const R=room(lot.key),out=[];if(!R)return out;const cell=(o.cell == null ? .1 : o.cell),pcell=(o.pcell == null ? .1 : o.pcell),far=(o.far == null ? 1 : o.far),band=o.band==null?.4:o.band,foot=o.foot==null?1:o.foot;
   if(isSet(R))setSolids(lot,R,foot,out);else{
   const [x0,z0,x1,z1]=R.box,fy=R.floor,top=R.ceil+.3,T=.3,O=R.outer,ox0=Math.min(O[0],x0-T),oz0=Math.min(O[1],z0-T),ox1=Math.max(O[2],x1+T),oz1=Math.max(O[3],z1+T);
   // A cell of side a turned by the lot reaches a/2 ((|cos|+|sin|)^2 - 1) past its own face in the room's frame (up to a/2):

@@ -28,7 +28,7 @@ function hnRCTier(x,y,z,ow,od,tw,td,rise,ry,c,o){o=o||{};const K=.3,KR=.15;const
  return y+rise;}
 // A slender pyramidal spire with an iron finial, gold ball and a pennant; returns the tip.
 function hnRCSpire(x,y,z,b,h,ry,c,o){o=o||{};kput(o.tile?'hPyrTile':'hPyrSc',[x,y,z],qEuler(0,ry,0),[b,h,b],o.tile?null:c||null);const gold=hC(HPAL.gold[0]);
- const t=y+h*.97,fh=Math.max(1.2,h*.1);vPst('vIron',x,t-.4,z,.05+b*.006,fh+.6,hC(0x2e2a26));vBall('hGold',x,t+.15,z,.16+b*.025,gold);vBall('hGold',x,t+fh*.75,z,.1+b*.01,gold);
+ const t=y+h*.97,fh=Math.max(1.2,h*.1);vB('vIron',x,t-.4,z,.05+b*.006,fh+.6,.05+b*.006,0,hC(0x2e2a26));   /* vIron is a centred box: vB stands the finial rod on t-.4 (vPst sank half of it into the spire) */vBall('hGold',x,t+.15,z,.16+b*.025,gold);vBall('hGold',x,t+fh*.75,z,.1+b*.01,gold);
  if(o.flag){const p=loc(x,z,.75,0,ry);kput('vCloth',[p[0],t+fh-.25,p[1]],qEuler(0,ry,0),[1.5,.8,1],o.flagC||hC(HPAL.red));}
  return t+fh+.2;}
 // Dormers (lucarnes) on the four faces of a pyramid of base b, height h standing at y: plaster cheeks, a little
@@ -82,10 +82,13 @@ function hnRCWheel(x,y,z,r,wd,ry,c,ns,np,rimC){const q0=qEuler(0,ry+Math.PI/2,0)
  for(let k=0;k<(np||0);k++){const th=k*TAU/np;const R=r*.9;kput('vWood',[x+xa[0]*Math.cos(th)*R,y+Math.sin(th)*R,z+xa[2]*Math.cos(th)*R],q0.clone().multiply(qEuler(0,0,th)),[r*.24,.07,wd],c);}
  const a=loc(x,z,-wd/2-.5,0,ry),b=loc(x,z,wd/2+.5,0,ry);vBeam([a[0],y,a[1]],[b[0],y,b[1]],Math.max(.12,r*.06),hC(0x2e2a26),'vIron');}
 // A jib crane: timber mast on a stone foot, a jib at `jy` swung to yaw a, a tie from the mast head, a chain and a load.
+/* a rope from a to b: vRope is base-anchored (beam()/vBeam() centre their item and slid it half its length past b) */
+function hnRCRope(a,b,w,c){const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length();if(L<1e-6)return;
+ kput('vRope',[a[0],a[1],a[2]],new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.divideScalar(L)),[w,L,w],c||null);}
 function hnRCJib(x,z,h,L,a,c,load){const iron=hC(0x2e2a26);vB('vStone',x,0,z,1.4,.5,1.4,0,hC(vPick(HPAL.rubble)));vPst('vPost',x,.5,z,.26,h,c);const jy=h*.78;
- const e=[x+Math.sin(a)*L,jy,z+Math.cos(a)*L];vBeam([x,jy,z],e,.26,c);vBeam([x,h+.4,z],[e[0],e[1]+.1,e[2]],.05,iron,'vRope');vBeam([x+Math.sin(a)*L*.5,jy-1.6,z+Math.cos(a)*L*.5],[x,jy-3.2,z],.2,c);
- vB('vIron',e[0],jy-.4,e[2],.4,.4,.4,a,iron);const hy=Math.max(1.4,jy*.35);vBeam([e[0],jy-.4,e[2]],[e[0],hy+.5,e[2]],.04,iron,'vRope');vB('vIron',e[0],hy+.2,e[2],.3,.3,.3,a,iron);
- if(load)kput(load,[e[0],hy-.4,e[2]],qEuler(0,a,0),[1.8,.7,.9],null);}
+ const e=[x+Math.sin(a)*L,jy,z+Math.cos(a)*L];vBeam([x,jy,z],e,.26,c);hnRCRope([x,h+.4,z],[e[0],e[1]+.1,e[2]],.05,iron);vBeam([x+Math.sin(a)*L*.5,jy-1.6,z+Math.cos(a)*L*.5],[x,jy-3.2,z],.2,c);
+ vB('vIron',e[0],jy-.4,e[2],.4,.4,.4,a,iron);const hy=Math.max(1.4,jy*.35);hnRCRope([e[0],jy-.4,e[2]],[e[0],hy+.5,e[2]],.04,iron);vB('vIron',e[0],hy+.2,e[2],.3,.3,.3,a,iron);
+ if(load)kput(load,[e[0],hy-.15,e[2]],qEuler(0,a,0),[1.8,.7,.9],null);}   // the load slung right under the hook block
 // Scattered salvage (the Iziz note): heaps of Ancient salvage from the catalog, one per ~20 scraps asked for, spread
 // along the area's long side. Each scrap drew 10 numbers (9 for a pipe).
 function hnRCScrap(x,z,rx,rz,n){for(let i=0;i<n;i++){hlRngSkip(2);const r=rng();hlRngSkip(r<.5?7:r<.75?6:7);}
@@ -128,7 +131,7 @@ function hnRCTower(x,y,z,w,h,ry,o){o=o||{};const rub=hC(vPick(HPAL.rubble)),ash=
   return hnRCSpire(x,top-.1,z,b,hh,ry,roofC,{flag:o.flag,flagC:o.flagC,tile:o.tile});}
  if(roof==='tent'){const r=(L+1.2)*.62,hh=o.spireH||w*1.8;kput(o.tile?'hTentTileW':'hTentSc',[x,top-.15,z],qEuler(0,ry,0),[r,hh,r],o.tile?null:roofC);
   for(let k=0;k<4;k++){const a=ry+k*Math.PI/2;const p=loc(x,z,0,r*.62,a);vB('vPlaster',p[0],top+hh*.16,p[1],.8,.9,1.0,a,cream);vnGableRoof(p[0],top+hh*.16+.9,p[1],1.0,.8,.5,a+Math.PI/2,'hGableSc',roofC,.1);}
-  const t=top-.15+hh;vPst('vIron',x,t-.4,z,.06,2,hC(0x2e2a26));vBall('hGold',x,t+.2,z,.2,hC(HPAL.gold[0]));
+  const t=top-.15+hh;vB('vIron',x,t-.4,z,.06,2,.06,0,hC(0x2e2a26));   /* centred box: stand it on t-.4 so the ball and flag reach it */vBall('hGold',x,t+.2,z,.2,hC(HPAL.gold[0]));
   if(o.flag){const p=loc(x,z,.75,0,ry);kput('vCloth',[p[0],t+1.2,p[1]],qEuler(0,ry,0),[1.5,.8,1],o.flagC||hC(HPAL.red));}return t+1.7;}
  return hnRCPagoda(x,top,z,L,ry,o.tiers||2,roofC,{cream,wood});}
 // Tiered pagoda-spire crown on a square body of side w whose top is y (the Hall's pavilions and central tower):
@@ -192,7 +195,7 @@ function hnRCGate(x,z,ry,o){o=o||{};const TW=o.tw||8.5,TH=o.th||17,BW=10,BD=10,R
   for(const t of[-1,1]){const j=P(t*(R+.25),s*(BD/2+.06));vB('vStone',j[0],0,j[1],.5,Hs,.14,ry,ash);}}
  p=P(0,0);hnRoom(p[0],Hs+R-.2,p[1],2*R-.2,.8,BD-1.7,ry);                                      // vault shadow
  // portcullis (raised), gate leaves swung back against the passage walls, cobbles
- {const zq=BD/2-1.2;for(let i=0;i<=10;i++){const q=P(-R+.1+(2*R-.2)*i/10,zq);vB('vIron',q[0],Hs-.2,q[1],.09,R+1.0,.09,ry,iron);kput('vConeI',[q[0],Hs-.45,q[1]],qEuler(Math.PI,0,0),[.07,.3,.07],iron);}
+ {const zq=BD/2-1.2;for(let i=0;i<=10;i++){const q=P(-R+.1+(2*R-.2)*i/10,zq);vB('vIron',q[0],Hs-.2,q[1],.09,R+1.0,.09,ry,iron);kput('vConeI',[q[0],Hs-.2,q[1]],qEuler(Math.PI,0,0),[.07,.3,.07],iron);}
   for(let j=0;j<4;j++){const q=P(0,zq);vB('vIron',q[0],Hs+j*.8,q[1],2*R-.1,.08,.1,ry,iron);}
   for(const s of[-1,1]){const q=P(s*(R-.12),zq-2.0);vB('vWood',q[0],0,q[1],.14,Hs+.6,2.4,ry,tar);for(const yy of[.8,2.4,4.0])vB('vIron',q[0]-s*.02,yy,q[1],.16,.12,2.3,ry,iron);}
   p=P(0,0);vB('vStone',p[0],0,p[1],2*R,.04,BD+2,ry,hC(vPick(HPAL.rubble)).multiplyScalar(.8));}
@@ -380,8 +383,8 @@ function buildHlRepFortress(G,o){reseed(21211+(o.v|0));const X=36,Z=32,TW=10,TH=
  {const sx=27.5,sz=6,SL=22,wood=hC(vPick(HPAL.aged));for(let k=0;k<=5;k++)vPst('vPostB',sx-2.6,0,sz-SL/2+k*SL/5,.14,3.1,wood);vB('vWood',sx+2.8,0,sz,.2,4.4,SL,0,wood);
   vnShedRoof(sx,3.1,sz,SL,5.6,1.4,-Math.PI/2,'vShingleB',hC(vPick(HPAL.shingle)),.4);
   for(let k=0;k<4;k++){vB('vWood',sx,0,sz-SL/2+2.8+k*4.6,5,1.3,.12,0,wood);}
-  for(let k=0;k<3;k++){const z=sz-SL/2+5+k*4.6;vB('vWood',sx+.4,.9,z,1.9,.9,.8,Math.PI/2,hC(vPick([0x5a3a28,0x3a2a22,0x7a5a3a])));vB('vWood',sx-.7,1.4,z,.7,.55,.4,Math.PI/2,hC(0x4a3224));
-   for(const dx of[-.6,1.2])for(const dz of[-.25,.25])vPst('vPost',sx+dx,0,z+dz,.07,.95,hC(0x3a2a20));}
+  for(let k=0;k<3;k++){const z=sz-SL/2+5+k*4.6;vB('vWood',sx+.4,.9,z,1.9,.9,.8,0,hC(vPick([0x5a3a28,0x3a2a22,0x7a5a3a])));vB('vWood',sx-.7,1.4,z,.7,.55,.4,0,hC(0x4a3224));   // body and head along x, over the legs (turned a quarter they stood beside them)
+   for(const dx of[-.4,1.1])for(const dz of[-.25,.25])vPst('vPost',sx+dx,0,z+dz,.07,.95,hC(0x3a2a20));}
   // the smithy: the bailey forge and an iron block anvil from the catalog (the embers drew 12 numbers); its stack on
   // up through the lean-to roof is the lean-to's own
   const fz=sz+SL/2-2.4;hlRngSkip(12);FURNISH('hl_rep_hooded_forge',sx+.8,0,fz,0,{v:1});FURNISH('hl_rep_anvil',sx-.8,0,fz,0,{v:1});
@@ -474,7 +477,7 @@ function buildHlRepForgehouse(G,o){reseed(21301+(o.v|0));
   hnRCStack(fx,7.4,fz,3.4,sh);
   for(let k=0;k<4;k++){const a=k*Math.PI/2;const p=loc(fx,fz,0,3.95,a);vB('vIron',p[0],1.4,p[1],3.8,.18,.12,a,iron);}
   const mz=fz+4.3;vB('vStone',fx,0,mz-.3,3.2,3.2,.6,0,ash);vB('vDarkB',fx,.3,mz+.01,1.8,2.0,.06,0);vB('hRCGlow',fx,.3,mz+.05,1.4,1.0,.06,0);
-  for(let k=0;k<5;k++)vBall('vEmber',fx+rr(-.6,.6),.25+rr(0,.3),mz+.3+rr(0,.8),rr(.1,.2));kput('vRustB',[fx,3.5,mz+.5],vQ(0,-.3,0),[2.6,.2,1.6],null);}
+  for(let k=0;k<5;k++)vBall('vEmber',fx+rr(-.6,.6),.12+0*rr(0,.3),mz+.3+rr(0,.8),rr(.1,.2));/* embers spilled on the ground before the tap (same draws) */kput('vRustB',[fx,3.5,mz+.5],vQ(0,-.3,0),[2.6,.2,1.6],null);}
  {const a=[-46,0,12],b=[-34.2,7.0,12];for(let k=1;k<=5;k++){const t=k/5,x=lerp(a[0],b[0],t),y=lerp(a[1],b[1],t);for(const s of[-1,1])vPst('vPost',x,0,12+s*.9,.12,y,aged);}
   kput('vWood',[(a[0]+b[0])/2,(a[1]+b[1])/2+.08,12],qEuler(0,0,Math.atan2(b[1]-a[1],b[0]-a[0])),[Math.hypot(b[0]-a[0],b[1]-a[1]),.16,2.2],aged);vB('vWood',-24.5,7.4,12,14,.16,2.4,0,aged);}
  // ---- the coal yard with its tub line, the scrap yard

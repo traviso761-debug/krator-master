@@ -160,7 +160,7 @@ defBuilding({
    /* Stretched lung-skin cable strands along the interior ceiling */
    svNoWalk(()=>{
     for(const dz of [-1.4,1.4]){
-     pole('wicker',[-8.4,py+2.85,dz],[8.4,py+2.85,dz],.035,P('wicker'),6);
+     pole('wicker',[-9.5,py+2.85,dz],[9.5,py+2.85,dz],.035,P('wicker'),6);   // wall to wall: the walls' inner faces are at +-9.46
     }
    });
    FURNISH('talovolci_trade_lathe',-7.2,py+.02,0,PI*.5);

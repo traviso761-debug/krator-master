@@ -11,7 +11,7 @@ function buildDalabHutA(G,o){reseed(8101+(o.v|0));const R=3.2,H=2.5;const wood=d
  vnReg('Round earth hut (peasant)',0,0,4.8,H+R*1.1+1.4);
  dnRoundHouse(0,0,0,R,H,{roof:'thatch',rise:R*1.15,door:0,win:[.95,-Math.PI*.75],band:'paint',hearth:true,wood});
  vnPaving(0,.02,R+1.6,3,2.4,0,dCol(DPAL.earthDark),4);
- dnJar(R+.9,0,1.2,.32);dnJar(R+1.5,0,.6,.26);dnWoodpile(-R-1.0,0,-.4,Math.PI/2,1.4);vnDryingRack(-1.2,0,R+2.6,0,3.0);
+ dnJar(R+.9,0,1.2,.32);dnJar(R+1.5,0,.6,.26);dnWoodpile(-R-1.0,0,-.4,Math.PI/2,1.4);dnDryingRack(-1.2,0,R+2.6,0,3.0);
  for(let k=0;k<3;k++)vBall('vGourd',-R*.5+k*.9,H-.35,R+.55,.16,dCol([0xb08a4a,0x8a9a3a,0xc09a5a]),.22);
  dnSkipRng((2)*5);}
 // B — scrap hut: a corrugate drum patched with Ancient plate, a corrugate cone weighted with stones, tarp lean-to
@@ -49,8 +49,8 @@ function buildDalabCompound(G,o){reseed(8131+(o.v|0));const CW=17,CD=15;const wo
  dnRoundHouse(-4.2,0,-2.6,2.8,2.3,{roof:'thatch',rise:3.0,door:.5,win:[1.5],band:'paint',hearth:true,wood});
  dnRoundHouse(4.0,0,-3.2,2.4,2.2,{roof:'thatch',rise:2.6,door:-.6,win:[Math.PI*1.3],band:'paint',wood});
  dnGranary(3.8,0,3.6,1.3,1.8,{door:Math.PI*.9});
- dnFirePit(-1.6,0,3.0,.7);for(let k=0;k<3;k++)vB('vWood',-3.4+k*1.6,.35,4.8,1.3,.1,.35,0,wood);   // benches
- dnJar(-6.2,0,3.8,.3);dnJar(-5.6,0,4.6,.26);dnWoodpile(6.6,0,-.5,Math.PI/2,1.3);vnDryingRack(-5.0,0,6.0,0,2.6);
+ dnFirePit(-1.6,0,3.0,.7);for(let k=0;k<3;k++){vB('vWood',-3.4+k*1.6,.35,4.8,1.3,.1,.35,0,wood);for(const s of[-1,1])vB('vWood',-3.4+k*1.6+s*.5,0,4.8,.12,.35,.3,0,wood);}   // benches on their legs
+ dnJar(-6.2,0,3.8,.3);dnJar(-5.6,0,4.6,.26);dnWoodpile(6.6,0,-.5,Math.PI/2,1.3);dnDryingRack(-5.0,0,6.0,0,2.6);
  vnPaving(0,.02,CD/2+1.8,3.2,3,0,dCol(DPAL.earthDark),5);dnSkipRng((3)*5);dnSkipRng((2)*5);}
 
 // ---------------------------------------------------------------- NOBLE
@@ -78,7 +78,7 @@ function buildDalabNobleA(G,o){reseed(8201+(o.v|0));const W=14,D=11,H1=4.2,H2=3.
   for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;const p=dnOnRing(tx,tz,2.6,a);dnGodWin(p[0],TH-4.4,p[1],a,.7,1.2,'vStone',st);}
   kput('dConeSh',[tx,TH-.3,tz],null,[3.3,3.6,3.3],sh);vBall('dGiltBall',tx,TH+3.4,tz,.25);}
  for(const s of[-1,1])dnBannerPole(s*(W/2+2.2),Y0,D/2+2.6,0,7,dCol(s<0?DPAL.red:DPAL.turq));
- dnStele(-5.5,Y0,D/2+5.0,0,2.8,st);dnStele(5.5,Y0,D/2+5.0,0,2.8,st);
+ dnStele(-5.5,0,D/2+5.0,0,Y0+2.8,st);dnStele(5.5,0,D/2+5.0,0,Y0+2.8,st);   // off the platform's front (z<=D/2+3.5), so they stand on the ground
  vnPlanter(-3.2,Y0,D/2+4.2,2.2,.8,0,wood);vnPlanter(3.2,Y0,D/2+4.2,2.2,.8,0,wood);
  dnSkipRng((3)*5);}
 // B — great roundhouse: a stone drum on a turfed earth platform, ring veranda, shingle cone with a gilt finial,

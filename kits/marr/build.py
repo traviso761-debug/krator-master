@@ -95,7 +95,8 @@ if not _rc:
             if _fname == 'marr.html':
                 _sim_marker = '/* ==================== kits/marr/sim/80-marr-sim.js:'
                 _bundle_js = _marr_sim_and_ringsea_bundle()
-                if _sim_marker in _h:
+                # once: a --target build (halls, kit) passes over marr.html again, and the marker stays after the bundle
+                if _sim_marker in _h and '/* ==== GENERATED BUNDLE: core/space' not in _h:
                     _h = _h.replace(_sim_marker, _bundle_js + _sim_marker, 1)
             _h = _h.replace(
                 "      m.onBeforeCompile = new Function('sh', 'r', 'var b = KMAT.bound[' + JSON.stringify(id) + '];\\n' +\n        'if(b.prev) b.prev.call(this, sh, r); KMAT.libHooks(sh, b.lib);');",

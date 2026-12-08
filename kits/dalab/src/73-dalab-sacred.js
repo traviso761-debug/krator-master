@@ -163,7 +163,7 @@ function buildDalabPriestCompound(G,o){reseed(8661+(o.v|0));const R=22;const st=
  // the chapel: a stone drum with a relief band, a shingle cone, an altar before it
  dnDrum('dStoneDrumB',0,0,2,4.6,5,sc);dnDrum('dStoneDrum',0,3.3,2,4.42,1.2,tr);for(let k=0;k<10;k++){const a=k/10*TAU+.3;const p=dnOnRing(0,2,4.44,a);dnFretBand(p[0],3.45,p[1],a,.9,.9);}dnMuralRing(0,1.0,2,4.6,1.3);dnDrum('dStoneDrum',0,.4,2,4.62,.3,tr);
  kput('dConeSh',[0,4.7,2],null,[5.6,4.6,5.6],sh);vBall('dGiltBall',0,9.2,2,.3);for(const sd of[-1,1]){const p=dnOnRing(0,2,4.62,sd*.55);dnDecoPanel(p[0],.8,p[1],sd*.55,.8,2.2);}
- vnDoor(0,0,6.6,0,1.4,2.6,'vStone',st,vC(0x2a2a30),false);dnGodLamp(-1.6,3.2,6.6,0);dnGodLamp(1.6,3.2,6.6,0);for(const a of[Math.PI*.5,-Math.PI*.5]){const p=dnOnRing(0,2,4.6,a);dnGodWin(p[0],2.2,p[1],a,.9,1.4,'vStone',st);}
+ vnDoor(0,0,6.6,0,1.4,2.6,'vStone',st,vC(0x2a2a30),false);dnGodLamp(-1.6,3.2,6.25,0);dnGodLamp(1.6,3.2,6.25,0);for(const a of[Math.PI*.5,-Math.PI*.5]){const p=dnOnRing(0,2,4.6,a);dnGodWin(p[0],2.2,p[1],a,.9,1.4,'vStone',st);}
  dnAltar(0,0,11,0,st);
  for(let k=0;k<6;k++){const a=k/6*TAU+.52;const p=dnOnRing(0,0,R-4,a);if(p[1]>R-8)continue;dnStele(p[0],0,p[1],a+Math.PI,3.0,sc,true);}
  vnPlanter(-12,0,6,5,1.4,0,wood);vnPlanter(12,0,6,5,1.4,0,wood);vnPlanter(-12,0,9.5,5,1.4,0,wood);vnPlanter(12,0,9.5,5,1.4,0,wood);
@@ -192,6 +192,7 @@ function buildDalabHealers(G,o){reseed(8671+(o.v|0));const W=20,D=9,H=4.4,Y0=.6;
   for(const lx of[-1.5,1.5])vB('vWood',px+lx,Y0,D/2+2.3,.12,.4,.36,0,wood);
   for(const sx of[px-2.5,px+2.5])for(const sz of[1.45,3.15])vPst('vPost',sx,Y0,D/2+sz,.065,2.2,wood);
   for(const sz of[1.45,3.15])vB('vWood',px,Y0+2.14,D/2+sz,5.2,.08,.08,0,wood);
+  for(const sx of[px-2.5,px+2.5])vB('vWood',sx,Y0+2.14,D/2+2.3,.08,.08,1.86,0,wood);   /* cross plates the slats rest on */
   for(let i=-3;i<=3;i++)vB('vWood',px,Y0+2.22,D/2+2.3+i*.25,5.3,.05,.08,0,wood);
  }
  dnFirePit(-10.2,Y0,D/2+2.6,.6);

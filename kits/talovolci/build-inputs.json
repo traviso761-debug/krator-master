@@ -254,7 +254,7 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/talovolci/PORT.md": "e4026ee576e3e02cf9480ac6ac7dc0520e4e062bfcd49ebd8c33d543226101f6",
+    "kits/talovolci/PORT.md": "4d454048e494b2339ac07f41af6622c5e11baadf4ab592398cafa6cd49b8148b",
     "kits/talovolci/build.py": "a73055ef3e3de37b67e69e4bc7ce79461ba401f869371872dedbc519ff41b246",
     "kits/talovolci/src/00-head.html": "92a5e034ccef6107712d4f7ae90e6785f74fb459c898e0fa138ed2d7e77045da",
     "kits/talovolci/src/26k-kit.js": "fb51083de551573805fd1058b6db979277bdcdd688ac7478f1013734dfd65ab0",
@@ -269,8 +269,8 @@
     "kits/talovolci/src/56-tv-spiral-village.js": "0c57fdeed567cbb60c68f464234409df83ef3fcd82134b61409ba2af6e130b91",
     "kits/talovolci/src/60-tv-cult.js": "78a39862210a70a5fad02321dd6a4cbf2ad9d9f7742e12003609cd84d8a42b49",
     "kits/talovolci/src/61-tv-civic.js": "952838faa10d0bbbf8e7050b7049a4dd1aa30802c38ad9ca50300134e390394c",
-    "kits/talovolci/src/62-tv-defence.js": "e040daf4bacb7e992763abbcf4b7de99ad981faf82056f3a0caf478d3e6443e1",
-    "kits/talovolci/src/64-tv-works.js": "7b3cc19167219bf27e5103aa57022a025274c2ab72448ad14eb1fbedd1898546",
+    "kits/talovolci/src/62-tv-defence.js": "1cc0dfc84e02df1055e955f7c2829aa61aede4925b9d544ada4292ef01b9eefe",
+    "kits/talovolci/src/64-tv-works.js": "a7283260e06117fe3c5ddf6db9ab00b8fb108bc2402f043fe8b2447baa661342",
     "kits/talovolci/src/65-tv-trades.js": "096efa6683be024f193b03fb735ff94f7390814624bc5a946ae0939408a4c291",
     "kits/talovolci/src/66-tv-farms.js": "999be6c0f9efb32217c33b63df6584bb5e022ce0791afb6dc86bc689c20286e0",
     "kits/talovolci/src/68-tv-trades.js": "8606f92d2ea5611ec20b7108416e5ea7f37f281b78b5ecb011cd997c7deb0875",
@@ -341,7 +341,7 @@
     "kits/talovolci/tex/ogham.albedo.webp": "e63f1494abec884d112004964129bfe51bd015b2a52f16db9cab3b753d46b079",
     "kits/talovolci/tex/ogham.normal.webp": "4aa247aa7648da496892282c89a8b37edd3c25d7a659a6a870762239b0c236bc",
     "kits/talovolci/tex/ogham.rough.webp": "46d191213231b1bc76d85c9f9563ac459ffeaf2330ddb519fc6075680ab7829f",
-    "kits/talovolci/tex/pack.json": "ef6702ff73d49a154b391e76122f6cccf9b90095ef8596efbc0d5e4894b41d4a",
+    "kits/talovolci/tex/pack.json": "f303dc994ab3f8386ea8d0b1e49cdff889bc4a1be5f1d12fee40809eacb50100",
     "kits/talovolci/tex/pantile.albedo.webp": "8ce4e1e3ecabbec13e84ae93269e12c996ede24dac6fdc18b08e61b47aad69cc",
     "kits/talovolci/tex/pantile.normal.webp": "88ed88f0b58fc9ccdd8595e9e2021e3361a1e9c07dd49a2651f48a52c63d7e7a",
     "kits/talovolci/tex/pantile.rough.webp": "f4085ab20b2f54f4042783f89d16f7b99028809e47a58842a14cd631753de775",
@@ -402,20 +402,20 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/talovolci/build-manifest.json": "f1e54c9988abf9973fe1d8e0b3863c8fb6f68668493842df105a049fc9a3f978",
-    "kits/talovolci/dist/talovolci.html": "2d0a9f42d01a1c0c6ee452f38657399140c1d111ea09f3b33ab072f351ddf0ea",
+    "kits/talovolci/build-manifest.json": "c53029cb011792d09dc1be8d243871f7a21cfd56a1a1f9bea2cecd9c6d53ba68",
+    "kits/talovolci/dist/talovolci.html": "084c3f2d789382602c0127f6b06fb4e6d7ea819d5db15a67017c10aaeca99cbe",
     "kits/talovolci/dist/talovolci.tex.catalog-furniture.js": "672627726fec4f56800856d16359f91fa56ebf361a355082f722c0165aebb117",
     "kits/talovolci/dist/talovolci.tex.shigh.js": "eaeb4a9e6c17d1d49523dc50deb6b5f18b083d646215db12a77a5c704a05bd47",
     "kits/talovolci/dist/talovolci.tex.talovolci-2.js": "0a1dfef95a57c1ff89b36a43fc7fad39e4da94aa9e13a1483e5d217166bef823",
-    "kits/talovolci/dist/talovolci.tex.talovolci.js": "30448038e9f5273eb22286737ec2ec376e046efa1533cf58869cc67a648a184c"
+    "kits/talovolci/dist/talovolci.tex.talovolci.js": "657a8cf130d5d47d7fee4ad55be495567f455204a9c4c93adb23ee761a0c2f77"
    },
    "outputs_raw": {
-    "kits/talovolci/build-manifest.json": "f1e54c9988abf9973fe1d8e0b3863c8fb6f68668493842df105a049fc9a3f978",
-    "kits/talovolci/dist/talovolci.html": "2d0a9f42d01a1c0c6ee452f38657399140c1d111ea09f3b33ab072f351ddf0ea",
+    "kits/talovolci/build-manifest.json": "c53029cb011792d09dc1be8d243871f7a21cfd56a1a1f9bea2cecd9c6d53ba68",
+    "kits/talovolci/dist/talovolci.html": "084c3f2d789382602c0127f6b06fb4e6d7ea819d5db15a67017c10aaeca99cbe",
     "kits/talovolci/dist/talovolci.tex.catalog-furniture.js": "672627726fec4f56800856d16359f91fa56ebf361a355082f722c0165aebb117",
     "kits/talovolci/dist/talovolci.tex.shigh.js": "eaeb4a9e6c17d1d49523dc50deb6b5f18b083d646215db12a77a5c704a05bd47",
     "kits/talovolci/dist/talovolci.tex.talovolci-2.js": "0a1dfef95a57c1ff89b36a43fc7fad39e4da94aa9e13a1483e5d217166bef823",
-    "kits/talovolci/dist/talovolci.tex.talovolci.js": "30448038e9f5273eb22286737ec2ec376e046efa1533cf58869cc67a648a184c"
+    "kits/talovolci/dist/talovolci.tex.talovolci.js": "657a8cf130d5d47d7fee4ad55be495567f455204a9c4c93adb23ee761a0c2f77"
    }
   }
  }

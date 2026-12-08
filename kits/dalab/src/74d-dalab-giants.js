@@ -100,15 +100,15 @@ function buildDalabCapstanYard(G,o){reseed(46421+((o&&o.v)|0));const W=30,D=26;
  /* 2. Greased timber sledge-way (+x) carrying a 20-ton polygonal cyclopean monolith under a Giant shear-legs hoist */
  {const sx=7.2;
   for(const dx of[-1.6,1.6])vB('vWood',sx+dx,0,0,.36,.28,21,0,grey);
-  for(let r=0;r<11;r++)kput('vPost',[sx,.26,-9+r*1.85],qEuler(0,0,Math.PI/2),[.14,4.0,.14],wood);
+  for(let r=0;r<11;r++)kput('vPost',[sx+2.0,.26,-9+r*1.85],qEuler(0,0,Math.PI/2),[.14,4.0,.14],wood);   /* base-anchored: +2.0 centres the roller across both skids */
   /* timber sledge & massive cyclopean block */
   vB('vWood',sx,.38,1.5,3.4,.32,5.2,0,wood);
   vB('vStone',sx,.70,1.5,2.9,2.3,4.4,0,cyc);
   dnReliefBand(sx,1.1,3.72,0,2.3,1.2,cyc);
   /* towering 9.5 m timber shear-legs A-frame over the sledge */
-  vBeam([sx-3.2,0,-2.8],[sx,9.2,-1.2],.22,wood,'vPost');
-  vBeam([sx+3.2,0,-2.8],[sx,9.2,-1.2],.22,wood,'vPost');
-  vBeam([sx,0,-5.8],[sx,9.2,-1.2],.20,grey,'vPost');
+  dnBeamB([sx-3.2,0,-2.8],[sx,9.2,-1.2],.22,wood,'vPost');
+  dnBeamB([sx+3.2,0,-2.8],[sx,9.2,-1.2],.22,wood,'vPost');
+  dnBeamB([sx,0,-5.8],[sx,9.2,-1.2],.20,grey,'vPost');
   dnCable([sx,9.1,-1.2],[sx,2.95,1.5],.02,.08,rope);}
  /* 3. Stonecutters' & riggers' slatted shade shed (-x back) + stacked rough blocks */
  {const bx=-6.8,bz=-8.6;

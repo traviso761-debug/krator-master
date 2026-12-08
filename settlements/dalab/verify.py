@@ -139,7 +139,9 @@ async def run(a):
 
         if a.assert_:
             print("\n--- invariants ---")
-            for r in (await pg.evaluate(ASSERT_JS)) + (await pg.evaluate(HALL_JS)) + [_voth_trades()]:
+            # the chapterhouse's record is built into the set page only (build.py's 'set' target, HM-17): the city page has no halls
+            halls = (await pg.evaluate(HALL_JS)) if os.path.basename(a.html).startswith('dalab-set') else []
+            for r in (await pg.evaluate(ASSERT_JS)) + halls + [_voth_trades()]:
                 # Budget ceilings are a target to optimise toward on this
                 # showcase, not a gate: over-budget is reported loudly but
                 # only fails the run under --strict-budget. Correctness

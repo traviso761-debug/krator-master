@@ -185,6 +185,7 @@
   },
   "f_plant": {
    "lib": "card.strap.pandan",
+   "cell": [0.421, 0.335, 0.501, 0.667],
    "scale": [0.6, 0.6],
    "tint": { "keep": 0.35, "mean": 0.52 },
    "metal": 0

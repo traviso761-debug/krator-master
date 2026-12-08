@@ -267,7 +267,7 @@ function buildHlRepHydroSawmill(G,o){reseed(21411+(o.v|0));
  hnSocle(0,0,0,W,S,D,0,rub,ash);
  /* Enclosed log sawyer's cabin at -x/-z quarter; open colonnaded sawing gallery along the carriage run */
  hnLogBox(-2.4,S,-4.2,4.8,H,6.6,0,log,.25);
- hnNal(-W/2,S+1.1,-4.2,-Math.PI/2,.8,1.05,'lit',trim,{shutters:true});
+ hnNal(-4.8,S+1.1,-4.2,-Math.PI/2,.8,1.05,'lit',trim,{shutters:true});   /* on the cabin's -x log wall (x=-2.4-4.8/2), not the socle edge */
  vnDoor(-2.4,S,-.9,0,1.05,2.05,'vWood',log,aged,false);
  for(const sx of[-W/2+.22,W/2-.22]){
   for(let z=-D/2+.4;z<=D/2-.3;z+=3.1){

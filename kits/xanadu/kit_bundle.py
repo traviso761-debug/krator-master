@@ -91,7 +91,8 @@ def files(scrap=False, qiblai=False, modular=False, temples=False):
                 if os.path.isfile(xmp):
                     names[xmf] = xmp
     names.update({f: os.path.join(ROOT, 'kits', 'ancients', 'src', f) for f in kxa.ANCIENTS_CORE})
-    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN + (kxa.HOLLOW_VERN if modular else [])})
+    # the Vernacular's hollow bodies with the modular houses: the scrap set's (SCRAP_MOD, 88u) draw their walls through vnBody too
+    names.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', f) for f in kxa.VERNACULAR + kxa.OPENINGS_VERN + (kxa.HOLLOW_VERN if (modular or scrap) else [])})
     names.update({f: os.path.join(ROOT, 'core', 'door', f) for f in kxa.DOOR})   # core/door's records and glass, as the Vernacular bundle carries them
     for f in os.listdir(MATS):   # core/materials (a src/ copy of the same name would win: none today)
         if f[0].isdigit() and f.endswith('.js') and f not in names:

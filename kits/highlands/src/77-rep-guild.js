@@ -151,7 +151,7 @@ function buildHlRepGuildSmith(G,o){reseed(21031+(o.v|0));const HZ=-3,W=18,D=11,H
  // the forge shed
  const SX=12.2;for(const z of[HZ-4,HZ,HZ+4])vPst('vPost',SX+1.6,0,z,.14,2.9,tar);vnShedRoof(SX,2.9,HZ,9,3.6,1,-Math.PI/2,'vShingleB',hC(vPick(HPAL.shingle)),.3);
  FURNISH('hl_rep_hooded_forge',SX,0,HZ-1.6,0,{v:0});   // the hooded forge, its stack through the shed roof
- FURNISH('hl_rep_anvil',SX,0,HZ+1,0,{v:1});hnBarrel(SX+.6,0,HZ+2.4,.35,.8);vB('vWood',SX-.2,.5,HZ-3.2,.8,.3,1.2,0,hC(0x6a4a30));
+ FURNISH('hl_rep_anvil',SX,0,HZ+1,0,{v:1});hnBarrel(SX+.6,0,HZ+2.4,.35,.8);vB('vWood',SX-.2,.5,HZ-3.2,.8,.3,1.2,0,hC(0x6a4a30));for(const s of[-1,1])vB('vWood',SX-.2,0,HZ-3.2+s*.45,.7,.5,.12,0,hC(0x6a4a30));   // the bench on two trestles
  vnPaving(0,0,FZ+2.4,6,3,0,ash,5);hnRBLamps([[-3.4,FZ+4.2],[3.4,FZ+4.2]],3.4);}
 
 // ---------------------------------------------------------------- Mechanics' Guild (clockwork)

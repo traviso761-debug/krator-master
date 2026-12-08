@@ -117,7 +117,7 @@ var KM_TOWN = (function () {
     };
     const inLake = (x, z) => (lakes || []).some(L => x > L.box[0] - 32 && x < L.box[2] + 32 && z > L.box[1] - 32 && z < L.box[3] + 32);
     const nearStream = (x, z) => (streams || []).some(S => (S.pts || []).some(p => hypot(x - p[0], z - p[1]) < 36));
-    const nearTaken = (x, z) => taken.some(t => hypot(x - t.x, z - t.z) < (t.r || 32));
+    const nearTaken = (x, z) => taken.some(t => hypot(x - t.x, z - t.z) < ((t.r == null ? 32 : t.r)));
     let best = [cx, cz, 1e9];
     for (let dx = -120; dx <= 120; dx += 18) {
       for (let dz = -120; dz <= 120; dz += 18) {
@@ -400,7 +400,7 @@ var KM_TOWN = (function () {
       const t = Math.max(0, Math.min(1, ((x - e[0]) * dx + (z - e[1]) * dz) / l2));
       return hypot(x - e[0] - t * dx, z - e[1] - t * dz) < r;
     });
-    const nearObstacle = (x, z, r) => fixedAll.some(f => hypot(x - f.x, z - f.z) < r + Math.max(f.hx || 8, f.hz || 8));
+    const nearObstacle = (x, z, r) => fixedAll.some(f => hypot(x - f.x, z - f.z) < r + Math.max((f.hx == null ? 8 : f.hx), (f.hz == null ? 8 : f.hz)));
 
     let spring = null;
     const sp = (o.springs || [])[0];

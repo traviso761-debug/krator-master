@@ -477,7 +477,7 @@
     "kits/tungang/src/44-fg-wc-plan.js": "bb2b8295eb8c8db3b0d5d729e5eeb21f32841d75f4a67d3d2fdeac2247179b24",
     "kits/tungang/src/44-tg-kit.js": "4e9bb6e66968cf548d63cfc6a8e41e85bb6eb0e8a9fc17371b676fb5ab528077",
     "kits/tungang/src/45-fg-wc-furn.js": "6d1aebdb57b50c0792886206fee4742e85865f78f9d66384338f5f0981df2bb9",
-    "kits/tungang/src/46-fg-wc-draw.js": "d730979674f7ab03fa464cec71e0c664d36619e4db37e83daf330663bb193a82",
+    "kits/tungang/src/46-fg-wc-draw.js": "af74e2f39cce1e5ef281938f7ebe261aeede854759853ec871e0cf49effb8cf6",
     "kits/tungang/src/46-tg-homes.js": "40821d01dd26ad8054f1eb2f49a6fd3323e7124196c766a4303d6672d096e087",
     "kits/tungang/src/47-fg-bc-plan.js": "5ee66d31970829dcce0f357be099b59a3b24a6668bc7df68b248fd2535e2d920",
     "kits/tungang/src/48-fg-bc-draw.js": "cb6e92a3292431646128f0feb6d7e77c3f51b812169beb91dba27ad52f75f4cb",
@@ -534,10 +534,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim-fowlers.html": "554f7b20aad2b4104b121cb35a5dfc2d2e664a03cf92e432138095cfda421896"
+    "biomes/riftrim/dist/riftrim-fowlers.html": "dc1e98d0d46d8adb129b6113eb14c202e9e0f080dae56c9f22789f44a90d3f34"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim-fowlers.html": "554f7b20aad2b4104b121cb35a5dfc2d2e664a03cf92e432138095cfda421896"
+    "biomes/riftrim/dist/riftrim-fowlers.html": "dc1e98d0d46d8adb129b6113eb14c202e9e0f080dae56c9f22789f44a90d3f34"
    }
   },
   "build.py --station gorge": {
@@ -1161,7 +1161,7 @@
     "kits/tungang/src/44-fg-wc-plan.js": "bb2b8295eb8c8db3b0d5d729e5eeb21f32841d75f4a67d3d2fdeac2247179b24",
     "kits/tungang/src/44-tg-kit.js": "4e9bb6e66968cf548d63cfc6a8e41e85bb6eb0e8a9fc17371b676fb5ab528077",
     "kits/tungang/src/45-fg-wc-furn.js": "6d1aebdb57b50c0792886206fee4742e85865f78f9d66384338f5f0981df2bb9",
-    "kits/tungang/src/46-fg-wc-draw.js": "d730979674f7ab03fa464cec71e0c664d36619e4db37e83daf330663bb193a82",
+    "kits/tungang/src/46-fg-wc-draw.js": "af74e2f39cce1e5ef281938f7ebe261aeede854759853ec871e0cf49effb8cf6",
     "kits/tungang/src/46-tg-homes.js": "40821d01dd26ad8054f1eb2f49a6fd3323e7124196c766a4303d6672d096e087",
     "kits/tungang/src/47-fg-bc-plan.js": "5ee66d31970829dcce0f357be099b59a3b24a6668bc7df68b248fd2535e2d920",
     "kits/tungang/src/48-fg-bc-draw.js": "cb6e92a3292431646128f0feb6d7e77c3f51b812169beb91dba27ad52f75f4cb",
@@ -1218,10 +1218,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim-icecut.html": "91664985ea3f47b67fc1155d8b8c63c6eb42774328768f68d7e46ffbff343b65"
+    "biomes/riftrim/dist/riftrim-icecut.html": "6bb5bfb7e423c2b6d1ab61f8179d80700cd97288eec1cb62dcaf1f672928378d"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim-icecut.html": "91664985ea3f47b67fc1155d8b8c63c6eb42774328768f68d7e46ffbff343b65"
+    "biomes/riftrim/dist/riftrim-icecut.html": "6bb5bfb7e423c2b6d1ab61f8179d80700cd97288eec1cb62dcaf1f672928378d"
    }
   },
   "build.py --station lakes": {

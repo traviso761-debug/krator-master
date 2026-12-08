@@ -168,7 +168,7 @@ function prPileDeck(w,d,h,o){
   const sx=opt.stairX==null?0:opt.stairX;
   const run=Math.max(.85,Math.ceil(h/.18)*.28);
   const zEdge=d*.5;
-  prNavStair(sx,0,zEdge+run,sx,h,zEdge-.04,opt.stairW||1.45,{rail:true});
+  prNavStair(sx,0,zEdge+run,sx,h,zEdge-.04,(opt.stairW == null ? 1.45 : opt.stairW),{rail:true});
  }
 }
 

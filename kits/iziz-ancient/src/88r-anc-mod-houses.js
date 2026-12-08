@@ -381,6 +381,8 @@ function ancmDraw(H,G){
    yBase+=segH+collarH;
    rCur*=.74;
   }
+  /* the top drum's roof deck, as the other forms close theirs (the rooftop dress stands on it) */
+  if(!broken){const rT=rCur/.74*.93;shellGeos.push(gridSurface((u,v)=>{const th=u*TAU,rr=rT*v;return[rr*Math.cos(th),F.shaftH,rr*Math.sin(th)];},40,2,{uS:rT,vS:rT}));}
   ancmAddCrown(H,col,shellGeos,trimGeos,G,0,F.shaftH,0,rCur/.74*.9,F.crownH);
   dressR=rCur/.74*.88;
  }
@@ -436,6 +438,8 @@ function ancmDraw(H,G){
     ancmPutWin(H,col,wx,wy,wz,Math.cos(th),Math.sin(th),1.05,1.5,s*17+k);
    }
   }
+  /* the core's roof deck (the rooftop dress stands on it) */
+  if(!broken){const rT=cr*.86*.94;shellGeos.push(gridSurface((u,v)=>{const th=u*TAU,rr=rT*v;return[rr*Math.cos(th),F.shaftH,rr*Math.sin(th)];},40,2,{uS:rT,vS:rT}));}
   ancmAddCrown(H,col,shellGeos,trimGeos,G,0,F.shaftH,0,cr*.86,F.crownH);
   dressR=cr*.9;
  }

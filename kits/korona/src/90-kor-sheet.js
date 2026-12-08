@@ -30,7 +30,7 @@
   rows.forEach(function (R) {
     let x = 0, depth = 0;
     R.list.forEach(function (A) {
-      const nv = Math.min(3, A.variants || 1);
+      const nv = Math.min(3, (A.variants == null ? 1 : A.variants));
       for (let v = 0; v < nv; v++) {
         const dm = entryDims(A, v);
         const w = Math.max(dm.w, 4), d = Math.max(dm.d, 4);

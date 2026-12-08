@@ -923,8 +923,16 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	if loader == null:
 		loader = KratorVehiclesLoader.new(PACK_DIR if FileAccess.file_exists(PACK_DIR + "/catalog-props.glb") else "res://data/vehicles")
 		stats["pack"] = loader.data_dir
+	# the loader prepares only the pieces named before its load: a later draw on this furnisher (Erewhon's street props after
+	# its rooms) that names new pieces drops the loaded collection, so it loads again with them
+	var added := false
 	for r_v: Variant in records:
-		loader.only_protos["%s:%s#0" % [COL, str((r_v as Dictionary)["key"])]] = true
+		var pk := "%s:%s#0" % [COL, str((r_v as Dictionary)["key"])]
+		if not loader.only_protos.has(pk):
+			loader.only_protos[pk] = true
+			added = true
+	if added and loader.loaded_collections.has(COL):
+		loader.loaded_collections.erase(COL)
 	if not loader.ensure_collection(COL):
 		stats["error"] = "catalog-props not loaded"
 		return null

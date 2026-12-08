@@ -238,7 +238,7 @@ function buildHlRepMarketHall(G,o){reseed(20451+(o.v|0));const W=18,D=11,H1=4.2,
  const top=hnGable(0,y3,0,W+.2,DU+.2,P,0,'hGableSc',roof,.7,'vGablePl',cream);for(const s of[-1,1])hnForm('hFormT',s*(W/2+.12),y3+1,0,s*Math.PI/2,2.6,1.3);
  // the bell turret on the ridge: a timber belfry, an octagonal tent, a gold spike
  {const by=top-.9;vB('vWood',0,by,0,2.2,1.4,2.2,0,beamC);for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*.9,by+1.4,sz*.9,.1,1.8,log);
-  vB('vWood',0,by+1.4,0,2.3,.14,2.3,0,log);vB('vWood',0,by+3.1,0,2.4,.2,2.4,0,beamC);kput('vConeC',[0,by+2.05,0],null,[.45,.8,.45],hC(0xb88a4a));kput('hLaceB',[0,by+1.95,1.1],null,[1.8,.7,1],trim);
+  vB('vWood',0,by+1.4,0,2.3,.14,2.3,0,log);vB('vWood',0,by+3.1,0,2.4,.2,2.4,0,beamC);kput('vConeC',[0,by+2.05,0],null,[.45,.8,.45],hC(0xb88a4a));vB('vIron',0,by+2.8,0,.08,.32,.08,0,hC(0x2e2a26));/* the bell's hanger to the head beam */kput('hLaceB',[0,by+1.95,1.1],null,[1.8,.7,1],trim);
   const t=hnTent(0,by+3.3,0,1.75,4.2,'hTentSc',roof);vPst('vIron',0,t-.3,0,.05,1.4,hC(0x2e2a26));vBall('hGold',0,t+.35,0,.17,hC(HPAL.gold[0]));}
  // external stair to the hall at the −x end, its landing and door
  vnStairs(-W/2-1,0,1.2,0,1.3,H1+.2,22,'vStone',ash);vB('vStone',-W/2-1,0,-4.4,1.6,H1+.2,1.6,0,ash);vnDoor(-W/2,H1+.2,-4.4,-Math.PI/2,1.1,2.1,'hPaint',trim,beamC,false);
@@ -341,7 +341,7 @@ function buildHlRepSmithyLarge(G,o){reseed(20491+(o.v|0));const W=16,D=10,H=4.4,
   hnRoom(bx,.4,-1.5+2.21,2.4,2.2,.04,0);kput('vTarpB',[bx,1.2,.9],qEuler(-.25,0,0),[1.8,.35,1.3],hC(0x6a4a30));vB('vWood',bx,.8,.9,1.9,.12,1.4,0,log);
   beam('vWood',[bx+1.8,2.6,-1.2],[bx-.6,2.2,.6],.14,.14,log);vPst('vRope',bx-.6,1.2,.6,.03,1,hC(0xa89878));kput('vStone',[bx-.6,1.05,.6],null,[.4,.3,.4],rub);}
  // jib crane over the yard, hoisting a salvaged panel
- hnRACrane(HX+4,D/2+2.2,Math.PI/2,5.2,3.4,log,true);kput('vPanelB',[HX+4,1.9,D/2+2.2+3.4],null,[1.4,.06,1],null);
+ hnRACrane(HX+4,D/2+2.2,Math.PI/2,5.2,3.4,log,true);kput('vPanelB',[HX+4+3.4,2.17,D/2+2.2],null,[1.4,.06,1],null);   // the plate slung under the hook (the jib runs +x at ry=pi/2)
  FURNISH('hl_rep_cartwheels',HX-1.85,0,D/2+1.6,.2,{v:0});   // wheels in the yard
  // the scrap yard: posts and corrugated sheet, heaps inside, a stack of white Ancient panels
  {const yx=HX+W/2+4.6,yw=8,yd=10;const pts=[[yx-yw/2,-yd/2],[yx+yw/2,-yd/2],[yx+yw/2,yd/2],[yx+1.2,yd/2]];

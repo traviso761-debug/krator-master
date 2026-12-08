@@ -41,7 +41,7 @@ function buildDalabGranaries(G,o){reseed(8431+(o.v|0));
  vB('dEarth',0,-.05,0,15,.25,12,0,dCol(DPAL.earthDark));
  dnGranary(-4.2,.2,-1.5,1.6,2.2,{door:.4});dnGranary(1.2,.2,-2.6,1.3,1.9,{door:-.3});dnGranary(4.6,.2,1.6,1.5,2.0,{door:.9});
  dnDrum('vStone',-2.2,.2,3.2,2.6,.2,dCol(DPAL.stoneWarm));vnSacks(-2.0,.4,3.2,5);   // threshing floor
- vnDryingRack(4.0,.2,4.6,0,3.0);dnSkipRng((2)*5);}
+ dnDryingRack(4.0,.2,4.6,0,3.0);dnSkipRng((2)*5);}
 // warehouse: a long rammed-earth hall under a shingle gable, scrap-plate double doors, a loading platform, crates
 function buildDalabWarehouse(G,o){reseed(8441+(o.v|0));const W=22,D=10,H=4.4;const wood=dCol(DPAL.woodGrey),earth=dCol(DPAL.earth),sh=dCol(DPAL.shingle);
  vnReg('Warehouse',0,0,14,H+4.5);
@@ -53,10 +53,11 @@ function buildDalabWarehouse(G,o){reseed(8441+(o.v|0));const W=22,D=10,H=4.4;con
  {const dz=D/2*.94;vnDoor(0,.4,dz,0,2.2,3.2,'vWood',wood,vC(0x5a4a3a),false);
   for(const s of[-1,1])kput(s<0?'vPlateW':'vPlate',[s*1.25,.4+1.65,dz+.14],vQ(0,0,0),[1.1,3.2,1],null);
   vB('vWood',0,.4+3.4,dz+.1,4.4,.3,.5,0,wood);vB('vWood',0,-.05,dz+1.9,7,.95,3.4,0,wood);vnStairs(-4.4,0,dz+1.9,Math.PI/2,1.2,.9,3,'vWood',wood);
-  vPst('vPost',3.2,.4+H-1,dz+1.2,.1,3.4,wood);vB('vWood',3.2,.4+H+2.2,dz+1.9,.14,.14,2.6,0,wood);kput('vRope',[3.2,.4+H+.6,dz+2.8],null,[.03,1.6,.03],vC(0xb8a888));vnCrate(3.2,.4+H-.2,dz+2.8,.8,0,wood);}
+  vPst('vPost',3.2,.4+H-1,dz+1.2,.1,3.4,wood);vB('vWood',3.2,.4+H+2.2,dz+1.9,.14,.14,2.6,0,wood);kput('vRope',[3.2,.4+H+.4,dz+2.8],null,[.03,1.8,.03],vC(0xb8a888));vnCrate(3.2,.4+H-.2,dz+2.8,.8,0,wood);}
  for(const x of[-7,7])vnWin(x,.4+2.6,D/2*.95,0,1.2,.8,'shut','vWood',wood);
  vnDoor(-W/2*.93,.4,0,-Math.PI/2,1.0,2.0,'vWood',wood,vC(0x6a5a48));
- vnCrate(-8,.95,D/2+2.2,.9,.2,wood);vnCrate(-6.8,.95,D/2+2.6,.8,.5,wood);vnSacks(-5,.95,D/2+2.2,4);vnBarrel(6.5,0,D/2+4.6,.45,1.0,wood);vnBarrel(7.4,0,D/2+4.0,.42,.95,wood);
+ vnCrate(-8,0,D/2+2.2,.9,.2,wood);vnCrate(-6.8,0,D/2+2.6,.8,.5,wood);   // on the yard floor beside the steps (the platform ends at x=-3.5)
+ vnSacks(-5,.95,D/2+2.2,4);vnBarrel(6.5,0,D/2+4.6,.45,1.0,wood);vnBarrel(7.4,0,D/2+4.0,.42,.95,wood);
  dnSkipRng((3)*5);}
 // scrap smithy: an open-sided shed of timber posts under a corrugate roof against a rammed-earth back wall;
 // a kiln drum with a fire, an anvil block, a scrap heap, a chimney — fire is allowed anywhere
@@ -84,7 +85,7 @@ function buildDalabWorkshop(G,o){reseed(8461+(o.v|0));const W=9,D=7,H=3.0;const 
  dnMuralBand(0,.3+H-.7,D/2*.94,0,W-2,.55);
  // salvage lean-to on the +x side: corrugate on poles, the drying racks under it
  for(const z of[-D/2+.4,D/2-.4])vPst('vPost',W/2+3.0,0,z,.08,2.4,wood);vnShedRoof(W/2+1.5,H-.2,0,D-.6,3.4,.9,Math.PI/2,'vCorr',null,.5,.12);
- vnDryingRack(W/2+1.8,0,-1.2,Math.PI/2,3.0);for(let k=0;k<5;k++)vPst('vClayPot',W/2+.9+k*.5,0,D/2-.9,.18,.4,dCol([0x9a5a38,0xa86a44]));
+ dnDryingRack(W/2+1.8,0,-1.2,Math.PI/2,3.0);for(let k=0;k<5;k++)vPst('vClayPot',W/2+.9+k*.5,0,D/2-.9,.18,.4,dCol([0x9a5a38,0xa86a44]));
  vnPlanter(-W/2-1.0,0,D/2-1,.7,2.4,0,wood);dnBanner(W/2-1.0,.3+H+.4,D/2*.94+.2,0,.8,1.8,dCol(DPAL.turq));
  dnSkipRng((2)*5);}
 
@@ -125,7 +126,7 @@ function buildDalabWeaver(G,o){reseed(8481+(o.v|0));const W=10,D=7,H=3.0;const w
  for(const x of[-2.8,0.6]){vB('vWood',x,.3,-1,2.2,.15,.9,0,wood);for(const s of[-1,1])vPst('vPost',x+s*1.0,.3,-1,.06,2.2,wood);vB('vWood',x,2.3,-1,2.2,.1,.1,0,wood);
   for(let k=0;k<12;k++)kput('vRope',[x-.9+k*.16,.5,-1],null,[.012,1.8,.012],vC(0xd8c8a8));kput('vClothB',[x,1.0,-1],null,[2.0,.9,.05],dCol([0xa8382a,0x2f9a8a,0xd8a838]));}
  // drying lines out front
- for(const z of[D/2+2.5,D/2+4.5]){for(const x of[-5,5])vPst('vPost',x,0,z,.07,2.4,wood);vBeam([-5,2.3,z],[5,2.3,z],.03,vC(0xb8a888),'vRope');
+ for(const z of[D/2+2.5,D/2+4.5]){for(const x of[-5,5])vPst('vPost',x,0,z,.07,2.4,wood);dnBeamB([-5,2.3,z],[5,2.3,z],.03,vC(0xb8a888),'vRope');
   for(let k=0;k<7;k++)kput('vCloth',[-4.2+k*1.4,1.7,z],vQ(0,0,0),[1.1,1.2,1],dCol([0xa8382a,0x2f9a8a,0xd8a838,0xe8dcc0,0x3b3b4a]));}
  vnBarrel(W/2+1,0,-1,.42,.9,wood);vnSacks(W/2+1.2,0,1.2,3);dnSkipRng((2)*5);}
 // dyer's yard: vats of colour under a corrugate shed, a rammed-earth store, stained ground, cloth on frames

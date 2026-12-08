@@ -143,7 +143,8 @@ if (process.argv.indexOf('--xak') >= 0) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'kits/ancients/three.min.js'), 'utf8'), ctx);
   vm.runInContext(js, ctx);
-  const got = JSON.parse(vm.runInContext('JSON.stringify((function(){var o={};XAK.VERN.order.filter(function(k){return /^xa_scrap_/.test(k);}).forEach(function(k){o[k]=[0,1,2].map(function(v){'
+  /* the set's defs: the modular houses (xa_scrap_mod_*, SCRAP_MOD) carry core/modhouse's own door records, not the set's DOORS */
+  const got = JSON.parse(vm.runInContext('JSON.stringify((function(){var o={};XAK.VERN.order.filter(function(k){return /^xa_scrap_(?!mod_)/.test(k);}).forEach(function(k){o[k]=[0,1,2].map(function(v){'
     + 'var a=XAK.proto(k,v),b=XAK.proto(k,v,{unlocked:true}),c=XAK.proto(k,v,{carved:true});return {d:a.userData.doors.map(function(R){return [R.at[0],R.at[1],R.at[2],R.yaw,R.w,R.h,R.locked];}),u:b.userData.doors.map(function(R){return R.locked;}),c:c.userData.doors.map(function(R){return R.locked;})};});});return o;})())', ctx));
   const errs = vm.runInContext('XAK.errors.length', ctx);
   ok(!errs, 'XAK: ' + errs + ' build errors');

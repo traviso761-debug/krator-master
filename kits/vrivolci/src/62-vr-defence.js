@@ -243,7 +243,7 @@ defBuilding({
   });
   svNoWalk(()=>{
    box('basalt',6.0,0,-.6,4.0,py,9.2,P('basalt'));
-   cyl('cedar',6.0,py+.35,-.6,.65,2.05,P('cedar'),12,.65,false);
+   cyl('cedar',6.0,py,-.6,.65,2.40,P('cedar'),12,.65,false);   // the capstan's drum stands on the basalt block (top at py+2.40, as before)
    for(let k=0;k<4;k++){
     const a=k*PI*.5;
     pole('cedar',[6.0,py+1.65,-.6],[6.0+Math.cos(a)*1.65,py+1.65,-.6+Math.sin(a)*1.65],.06,P('cedarPale'),6);

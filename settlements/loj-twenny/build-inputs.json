@@ -317,7 +317,7 @@
     "kits/tungang/src/44-fg-wc-plan.js": "bb2b8295eb8c8db3b0d5d729e5eeb21f32841d75f4a67d3d2fdeac2247179b24",
     "kits/tungang/src/44-tg-kit.js": "4e9bb6e66968cf548d63cfc6a8e41e85bb6eb0e8a9fc17371b676fb5ab528077",
     "kits/tungang/src/45-fg-wc-furn.js": "6d1aebdb57b50c0792886206fee4742e85865f78f9d66384338f5f0981df2bb9",
-    "kits/tungang/src/46-fg-wc-draw.js": "d730979674f7ab03fa464cec71e0c664d36619e4db37e83daf330663bb193a82",
+    "kits/tungang/src/46-fg-wc-draw.js": "af74e2f39cce1e5ef281938f7ebe261aeede854759853ec871e0cf49effb8cf6",
     "kits/tungang/src/46-tg-homes.js": "40821d01dd26ad8054f1eb2f49a6fd3323e7124196c766a4303d6672d096e087",
     "kits/tungang/src/47-fg-bc-plan.js": "5ee66d31970829dcce0f357be099b59a3b24a6668bc7df68b248fd2535e2d920",
     "kits/tungang/src/48-fg-bc-draw.js": "cb6e92a3292431646128f0feb6d7e77c3f51b812169beb91dba27ad52f75f4cb",
@@ -364,7 +364,7 @@
     "kits/tungang/tex/wood.normal.webp": "795ef401ec856aa70ef2659626f11e433e6bf0e39a3a4c2b4e21d7366950005b",
     "kits/tungang/tex/wood.rough.webp": "a0aaf35beedc4ad83f8ab4cd611e6a65ebd332b1fcfab7c33f2ad886bd0a7e17",
     "kits/tungang/tungang_bundle.py": "6670a05b31b02959ffbe3b1809ef2be5b5bae3fb23f3dd8671cdb3ec0288b751",
-    "settlements/loj-twenny/PORT.md": "97226f3927accf47f6ec980bd40643a49c7fb13d21943f062f683c1d98bb2a0e",
+    "settlements/loj-twenny/PORT.md": "14ef35dcc1e91c7c61ac1787ecf00949fe873fd6882b2c7842f081a8e4acc546",
     "settlements/loj-twenny/build.py": "5a492c3517f1d7f0fd1896af92c9573f791ceae6ea081d40a80a6197054f046f",
     "settlements/loj-twenny/src/00-head.html": "cdfb923480c49219a95ee38d24e2c88448d1a2f92835f0708e8b31c0ebf8d49f",
     "settlements/loj-twenny/src/20-lt-plan.js": "5d5d5191f80b8b2e3796bfe73842a90640120e448c1a4a31687dd5e44e594ded",
@@ -393,10 +393,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "861911a210061452f366958269c827fa149bb11be04bb6f24c555d9e6b7a1857"
+    "settlements/loj-twenny/dist/loj-twenny.html": "a2275c614707b0112e9941c73376d6488cff9423ac06d7206cfd6bc4a8464a7a"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "861911a210061452f366958269c827fa149bb11be04bb6f24c555d9e6b7a1857"
+    "settlements/loj-twenny/dist/loj-twenny.html": "a2275c614707b0112e9941c73376d6488cff9423ac06d7206cfd6bc4a8464a7a"
    }
   }
  }

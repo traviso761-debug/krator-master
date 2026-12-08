@@ -341,11 +341,11 @@
     "kits/yusar/src/00-head.html": "2c174df090b55f3db9b2ea9fd5a1a7cfbf04ec989dd7a7fae8de29c399ae9ca2",
     "kits/yusar/src/26k-kit.js": "8d28c7b5aa88b69620dadeb00bb6a99a182f379fa9991710dbd2e70180bf00d3",
     "kits/yusar/src/28-ysu-mat.js": "a8f46ef47569e2f2183eeeb06e873c3f6a5c35b65500878851b6ba82565ef2ee",
-    "kits/yusar/src/40-ysu-kit.js": "11bc9f8324010a9003f27f231b7cee5ae29a1f80c54a54cc57aa494f0aa537f7",
+    "kits/yusar/src/40-ysu-kit.js": "59100cde93176223045f8aa2dd861f3716b218a8c37537a713d82aefbe3579d7",
     "kits/yusar/src/50-ysu-landmarks.js": "ddac6adc51badc10294884f1e96aee3d831ecc1771e75ad17f297b685a8a53fc",
     "kits/yusar/src/68-ysu-trades.js": "49db23174169f5d0776f42931c8547b8a18cec73464bd848b533e576ae94cf45",
     "kits/yusar/src/88p-ysu-mod-record.js": "2c19e10832ce76bf3d5a18065b0fef28c92fd947e8f16bfd9f109c7fba6c2a76",
-    "kits/yusar/src/88q-ysu-mod-parts.js": "b6a6670d0066a054b0b5c47dbe9bfe4d6a6303e6f7dea34ebee43bd362024c96",
+    "kits/yusar/src/88q-ysu-mod-parts.js": "3a97e5225f36c2945f673d10d9d27d21a2e79dec7a015dc0c3844df6f0f4c3b6",
     "kits/yusar/src/88r-ysu-mod-houses.js": "13f5c0e2d9f5bdecead1a44688dc630ccd72fd6e5ee911c866293b3c9969aec1",
     "kits/yusar/src/89-rows.js": "16190eec5e643e0c5153eb9eb468849c2b39c5c891786bb3c374f5e6cd7755ca",
     "kits/yusar/src/90s-ysu-ground.js": "5e9a932e8cfd2a5b1f14576556388b74a8b5ab4073da1f9c765c22118d819fb5",
@@ -376,14 +376,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yusar/build-manifest.json": "77c86eb407d16eb4f80b1e6e74cec16dcb62b7433b7eee592c1c6ffd9e3356b2",
-    "kits/yusar/dist/yusar.html": "1755666978ac01cca2806227282f94bba768c5c0cdc93229e830052a3e356bbe",
+    "kits/yusar/build-manifest.json": "f3866ca42206bb86147c11ae3b042f7fd84d80d580217ed0953dc0915d49b9ed",
+    "kits/yusar/dist/yusar.html": "0f4b10642ad2b79278435dac45cdf49c901bde362bf8ad9a2afe86a4e38ba0aa",
     "kits/yusar/dist/yusar.tex.yusar-2.js": "d76e7cfd2ec25c829ddf78279dbdf9d1c6bba1c73798b0c430115d746ec954d5",
     "kits/yusar/dist/yusar.tex.yusar.js": "f7c88bc69e6cc12c9f2f5d7429d5afbd08ef5e34f025296cfb976c99826b4cf5"
    },
    "outputs_raw": {
-    "kits/yusar/build-manifest.json": "77c86eb407d16eb4f80b1e6e74cec16dcb62b7433b7eee592c1c6ffd9e3356b2",
-    "kits/yusar/dist/yusar.html": "1755666978ac01cca2806227282f94bba768c5c0cdc93229e830052a3e356bbe",
+    "kits/yusar/build-manifest.json": "f3866ca42206bb86147c11ae3b042f7fd84d80d580217ed0953dc0915d49b9ed",
+    "kits/yusar/dist/yusar.html": "0f4b10642ad2b79278435dac45cdf49c901bde362bf8ad9a2afe86a4e38ba0aa",
     "kits/yusar/dist/yusar.tex.yusar-2.js": "d76e7cfd2ec25c829ddf78279dbdf9d1c6bba1c73798b0c430115d746ec954d5",
     "kits/yusar/dist/yusar.tex.yusar.js": "f7c88bc69e6cc12c9f2f5d7429d5afbd08ef5e34f025296cfb976c99826b4cf5"
    }

@@ -169,7 +169,8 @@ function xtHall(T,o){reseed(36201+(T.seed%97));const H=XTEMPLE.hall(T),col=xtCol
     /* the square the dome stands on, closed above it */
     for(const s of[-1,1]){vB(XT_MATTE,cx,yc,cz+s*(r+.06),2*r+.24,dh,.12,0,col.dome);vB(XT_MATTE,cx+s*(r+.06),yc,cz,.12,dh,2*r,0,col.dome);}vB(XT_MATTE,cx,yc+dh,cz,2*r+.24,.1,2*r+.24,0,col.dome);
     /* the dome from below: rings stepping in and up, a ring of lit windows at its foot, the Order's colour and gold */
-    for(let k=0;k<7;k++){const rr=r*(1.04-k*.14),yy=yc+.3+k*r*.16;kput(k%2?'xDiscG':'xDisc',[cx,yy,cz],null,[rr,.08,rr],k%2?col.gold:col.dome);
+    /* each ring's disc reaches out to the ring below it (k-1's radius): the step's ledge, so the rings stand on each other */
+    for(let k=0;k<7;k++){const rr=r*(1.04-k*.14),rd=k?rr+r*.14:rr,yy=yc+.3+k*r*.16;kput(k%2?'xDiscG':'xDisc',[cx,yy,cz],null,[rd,.08,rd],k%2?col.gold:col.dome);
      if(k<6)for(let q=0;q<12;q++){const a=q/12*TAU,r2=rr-.02;vB(k===0?'vWinLit':XT_MATTE,cx+Math.sin(a)*r2,yy,cz+Math.cos(a)*r2,k===0?.5:.4,r*.16,.05,a,k===0?null:(q%2?col.dome:col.white));}}}
    else if(p==='lanternwell'){const r=Math.min(R.x1-R.x0,R.z1-R.z0)*.24;xnSlab('xWashB',cx,yc,cz,w,.3,d,0,plaster,[-r,r,-r,r]);
     for(const s of[-1,1]){vB('vWinLit',cx,yc+.3,cz+s*r,2*r,2.2,.05,0);vB('vWinLit',cx+s*r,yc+.3,cz,.05,2.2,2*r,0);}vB(XT_MATTE,cx,yc+2.5,cz,2*r+.2,.1,2*r+.2,0,col.hall);}

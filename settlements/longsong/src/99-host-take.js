@@ -44,7 +44,7 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
  {const safe=s=>String(s).split(' (')[0].replace(/[’':]/g,'').replace(/[\\/*?"<>|]/g,' ').replace(/\s+/g,' ').trim(),
    have=Object.keys(V).map(k=>k.toLowerCase());
   for(const B of LS.BUILDINGS){const nm=safe(B.name||B.id),low=nm.toLowerCase();if(!nm||/^the gilded roof/i.test(nm)||have.some(k=>k.indexOf(low)>=0))continue;
-   const y=LS.baseY(B),h=(B.floors||1)*(B.storey||4.5)+(B.cone||0),R=B.r?B.r:Math.hypot(B.w||10,B.d||10)/2,l=Math.hypot(B.x,B.z);
+   const y=LS.baseY(B),h=((B.floors == null ? 1 : B.floors))*((B.storey == null ? 4.5 : B.storey))+(B.cone||0),R=B.r?B.r:Math.hypot((B.w == null ? 10 : B.w),(B.d == null ? 10 : B.d))/2,l=Math.hypot(B.x,B.z);
    const dx=l>5?B.x/l:0,dz=l>5?B.z/l:1,e=R*1.5+18,ex=B.x+dx*e,ez=B.z+dz*e;
    V[nm+' (outside)']=[ex,Math.max(gh(ex,ez,1.7),y+h*.6+6),ez,B.x,y+h*.4,B.z];have.push(low);}
   if(typeof LSHAMLETS!=='undefined'){const vname={};
