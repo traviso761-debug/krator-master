@@ -13,13 +13,13 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/00-head.html` | 1.2 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
-| `src/26k-kit.js` | 7.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KIT identity, 5 clan crests, SV_LIB, SV_CLOTH & palette |
+| `src/26k-kit.js` | 8.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KIT identity, 5 clan crests, SV_LIB, SV_CLOTH & palette |
 | `src/27v-tk-vstack.js` | 9.0 | [G shader] | 4 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | K1 uniform dedup, M2 specular AA, M3 POM, M4 base AO |
 | `src/27z-tk-matfix.js` | 2.3 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | library fallback keys, tempera sheen, jade glow & metals |
 | `src/34-tk-trades.js` | 11.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | TK_TRADES and tkRigMath pure functions |
 | `src/39-tk-furn.js` | 15.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 105 | 0 | 0 | 0 | 0 | 0 | 14 bespoke timpar_* furniture defs on KratorFurniture |
-| `src/40-tk-kit.js` | 25.4 | [draw] | 3 | 0 | 0 | 0 | 0 | 84 | 0 | 0 | 0 | 0 | 0 | Jomon pit, cise thatch, kaen crown, pu stilts, Kanopi rib, visors & loot heads |
-| `src/41-tk-formline.js` | 12.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | z-stepped Tlingit formlines, stacked totems & pivoting totem-mouth portals |
+| `src/40-tk-kit.js` | 25.5 | [draw] | 3 | 0 | 0 | 0 | 0 | 85 | 0 | 0 | 0 | 0 | 0 | Jomon pit, cise thatch, kaen crown, pu stilts, Kanopi rib, visors & loot heads |
+| `src/41-tk-formline.js` | 12.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | z-stepped Tlingit formlines, stacked totems & pivoting totem-mouth portals |
 | `src/50-tk-dwell.js` | 23.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 10 poor, middle & rich dwellings (35001-35010, 6/6 matrix) |
 | `src/52z-tk-vocab.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | registers timpar-kuran onto KTAGS.VOCAB at load |
 | `src/54-tk-sacred.js` | 15.0 | [draw] | 2 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | Kanopi shrine, iomante bear court, nusa mortuary, potlatch, sweat & truce lodges |

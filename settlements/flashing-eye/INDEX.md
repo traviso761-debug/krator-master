@@ -31,7 +31,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `41-fe-people.js` | 36 **big** | THE FLASHING EYE: its people, as data  [G data] (1) |
 | `89q0w-fe-mats.js` | 1 |  |
 | `89qe-fe-roofs.js` | 10 | the hip roof with upturned eaves: a unit shape p (10); the towers (47) |
-| `89qf-fe-buildings.js` | 19 | a range sized to its layout box (the bench's les (28); a court: four ranges round a yard (the novices'  (47); the Lip Range (sheet L) (58); the Red Monastery: the Order's temple on the kit (76); the Ember Tower (sheet H): the Hall of the Ember (99); the towers (the references): o.style 'round' (th (116); the Eye Post (sheet P): the first reference's to (125); the Watch's hut, a gate, a shrine (131); the Rest House (sheet F): on the Stair of the Ey (150) |
+| `89qf-fe-buildings.js` | 19 | a range sized to its layout box (the bench's les (29); a court: four ranges round a yard (the novices'  (48); the Lip Range (sheet L) (62); the Red Monastery: the Order's temple on the kit (80); the Ember Tower (sheet H): the Hall of the Ember (103); the towers (the references): o.style 'round' (th (120); the Eye Post (sheet P): the first reference's to (129); the Watch's hut, a gate, a shrine (135); the Rest House (sheet F): on the Stair of the Ey (154) |
 
 ## targets/
 
@@ -39,4 +39,4 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `cone` | `89z-rows.js`, `89zfe-site.js`, `90fe-world.js`, `90fg-build.js`, `90fh-vent.js`, `90fi-bridges.js`, `90fj-face.js`, `90fk-fe-interiors.js`, `90fl-stair.js`, `90fm-fe-people.js`, `91z-views.js` | 119 |
+| `cone` | `89z-rows.js`, `89zfe-site.js`, `90fe-world.js`, `90fg-build.js`, `90fh-vent.js`, `90fi-bridges.js`, `90fj-face.js`, `90fk-fe-interiors.js`, `90fl-stair.js`, `90fm-fe-people.js`, `91z-views.js` | 120 |

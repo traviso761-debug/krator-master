@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 108 (38%) | 12 (4%) | 6 (2%) | 110 (39%) | 49 (17%) |
+| KB | 109 (38%) | 12 (4%) | 6 (2%) | 112 (39%) | 49 (17%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -32,9 +32,16 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/95-verge-doors.js` | 3.7 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Vernacular's doors hosted (KDOORHOST: posed, the tick, E); the records and walk blocks are core/door's |
 | `src/99-start.js` | 8.1 | [web] | 0 | 0 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | the take: KHOST.take (core/host; replaced 90-verge-camera.js); CLOCK reads the host's clock |
 | `src/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
+| `targets/chapter/88y-vgch-matlib.js` | 0.9 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KMAT.bindMat for the chapter sheet: the Locus pack's banco on MAT.vgBanco, the Vernacular pack's rock on MAT.vgRock |
+| `targets/chapter/89z-rows.js` | 1.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the chapter page's rows (SHEET): the Order's chapterhouse (HM-09) on its terrace, solid, ground cut, upper cut |
+| `targets/chapter/91w-vgch-views.js` | 0.7 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the chapter page's scarp views (from the street, over the scarp, from the east) |
 
 ## Notes
 
 - 41 and 70 are overridden to `[G data]`: the audit's geometry hits are identifiers, and 70's raster is core/mask's (`KMASK.canvas(...).getContext()`, no browser canvas).
 - 72 draws through the kits (IZV.VERN, IZV.FUNICULAR, YKIT.buildAsset): a Godot port draws the same records with the kits' own ports.
 - The page's export (`verify.py --export godot/data/verge`) is the crossing: terrain, place, tags, walk, sim, golden.
+- The Order's chapterhouse (`build.py --chapter`: `dist/verge-chapter.html`, core/hall PLAN-CHAPTERHOUSES.md HM-09), in `extra/`
+  (the audit scans `src/` and `targets/`):
+  - `extra/87hr-vg-hall-record.js`: `[G data]` — `VGHALL`, Verge's spec on core/hall (`KHALL.spec`): the chapter's record, its rooms, layout and lights; plain records, no three.js.
+  - `extra/87hs-vg-halls.js`: `[draw]` — Verge's dress for the Vernacular helper layer's chapter drawer (`vncDraw`, kits/iziz-vernacular/extra/87hc): Yuni banco, torons, pinnacle-buttresses, the Sankore spire, the terraces and the scarp; `VERN.def('vg_hall_chapter')`, seeds 38651-38799.

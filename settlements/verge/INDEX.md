@@ -6,7 +6,7 @@ Verge: twin cities at the top and foot of an 860 m descent into the eastern abys
 
 Docs: `API.md`, `DESIGN.md`, `KNOWN_ISSUES.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/verge.html`
+Built output (never open it; edit `src/` and rebuild): `dist/verge-chapter.html`, `dist/verge.html`
 
 Build: `cd settlements/verge && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -41,3 +41,11 @@ From `core/minimap/` (shared; see `core/README.md`): `88-core-minimap.js`, `88a-
 | `95-verge-doors.js` | 4 |  |
 | `99-start.js` | 8 | the inspector's words where no record holds the  (23); the ticks, after the camera (as 90-verge-camera. (38); the sky and the light, on the one clock, after t (43); the page, handed to the host (53) |
 | `99-tail.html` | <1 |  |
+
+## targets/
+
+Each target adds its own fragments to `src/` and builds one output.
+
+| Target | Fragments | KB |
+|---|---|---|
+| `chapter` | `88y-vgch-matlib.js`, `89z-rows.js`, `91w-vgch-views.js` | 3 |

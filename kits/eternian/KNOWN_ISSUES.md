@@ -97,3 +97,13 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] 16 doors are locked: the facades on the pier bundles (`etWall` `o.solid`: the gate fronts, the harbour's), the ministry's and
       the faith house's civic doors on their bundles, the fort's six tower doors (solid towers). The onyx and alabaster lights stay
       stone; the mine shaft's and the reservoir mouth's dark boxes are not openings into a room and stay.
+
+## The Order's chapterhouse at Lux (HM-16, `--chapters`, 2026-12-07)
+
+- [ ] **The plan's "keep `et_historians_house` and give it the walled court" is drawn as core/hall's full chapter record, muted**
+  (no tower, band or glyphs; Eternian stone): the house itself is not inside the court. Fitting the existing hall and its archive
+  tower into the record (a reuse frame, as core/hall 20's Ancient shells) would need a frame core/hall does not have.
+- [ ] **The whisper cell is the record's sealed block at the back corner**, not a cellar behind a false wall: core/hall's chapter
+  has no cellar storey. The own room "the bricked cellar" is a ground-floor room of the front range.
+- [ ] **The chapter is on its own page only** (`dist/eternian-chapters.html`), not on the kit's sheet or the modular page.
+- [ ] **`extra/chapter/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only); both files are `[draw]`.

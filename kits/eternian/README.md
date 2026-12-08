@@ -193,3 +193,21 @@ Next: the capital's page (PLAN.md section 8) as its own plan; the second pass (K
 The owner: "remove all dark voids and make all windows, doors and portals actual doors or windows that have transparency". The page loads `core/door` (KDOOR, KGLASS, KDOORHOST) and the engine draws it (`core/engine/36o-open.js`: `svLeaf`, `svDoorway`, `svPane`, `svRoom`). A door leaf is a KDOOR record with a stable id (`<def key>.<placement>.d<n>`), shut unless the builder drew it standing open; **E** opens or shuts the one within reach (walking or flying), and `KDOOR.open(id, {by: 'npc'})` does the same for a quest or an NPC. A door on a body with nothing behind it is locked. `_api.openings()`, `_api.doorExport()` and `_api.doorState()` are on the probe. Where the page has `core/walk`, each door's doorway is blocked while it is shut and clear while open (`KDOOR.walk`), and any wall box standing in an unlocked doorway is switched off (`svOpenWalk`).
 
 What it changed here: `etWall` hangs each door as a leaf in the wall's middle that opens into the room (locked on a facade over a solid pier bundle: `o.solid`), its glass is KGLASS (`clear`, `lit`, the Deco steel grid over `smoked`), an unglazed poor window is a clear hole (a room card on a solid facade); glazed lancets and the oculus are glass over the room card; the civic doors are bronze double leaves (locked on the pier bundles; the Registry's opens, its front wall now cut for it); the fort's tower doors are locked and their slits room cards. The onyx and alabaster lights stay stone (they are the State's lights, not voids).
+
+## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
+
+`python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;
+the kit's sheet `dist/eternian.html` and the modular page are unchanged): the Order's chapterhouse at Lux
+(`core/hall/PLAN-CHAPTERHOUSES.md`, the row HM-16), core/hall's record (`KHALL.chapter`, node HM-16, seed 39311) drawn by
+`KHALL.drawChapter` through the core/engine adapter (`core/hall/host/90-hall-engine-chapter.js`, `hceDraw`) in Lux's dress
+(`extra/chapter/73-et-hall-chapter.js`: `ETHALL`, the kit's spec on core/hall; `etHcDress`; the def `et_hall_chapter`, seed
+39301). Muted, as the plan asks: no tower (the whisper cell sealed in a plain block, no bell frame: `D.noTower`), no band
+(`D.noBand`), no glyph panels, banners or blue plaques (`D.noGlyphs`): the gate keeps its parabolic curve between dark stone
+pylons, and the drum, in the Historians' house's pale brick under a grey tile cone and lantern. Dressed block walls on dark
+stone plinths, grey tile hips with their rolls (`etHip`), lancets (`etLancet`) for windows, the pool a grey stone basin, the
+Censorate's sentry box outside the gate. `et_historians_house` (`src/63-et-faith.js`) is unchanged; the chapters page lays it
+out beside the chapter. The files are in `extra/chapter/`, not `extra/`, because `--modular` reads every `extra/*.js`. Variants:
+whole, ground cut, upper cut (the Order's Oidong pieces placed with FURNISH; the page bundles `oidong`). The page's one row is
+`extra/chapter/89-et-chapter-rows.js`. `python3 verify.py dist/eternian-chapters.html --assert` runs the kit's checks less those
+that need the whole sheet (every def placed, the statues' eyes and poses) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
+chapters mode).

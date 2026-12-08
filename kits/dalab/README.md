@@ -8,6 +8,7 @@ The Realm of Dalab's building kit, extracted from `settlements/dalab/src` (`PLAN
 - `extra/`:
   - `75-dalab-lake-works.js` (`dalab.LAKE`, Nulab's lakefront and breeding-vat pieces).
   - `88o-dalab-hollow-drum.js`, `88p-dalab-mod-record.js` (`DMOD` on `core/modhouse`), `88q-dalab-mod-parts.js` (`DMOD_DRAW`), `88r-dalab-mod-houses.js` (`dalab_mod_poor`, `dalab_mod_middle`, `dalab_mod_rich`).
+  - `87hr-dal-hall-record.js` (`DAHALL` on `core/hall`, `[G data]`) and `87hs-dal-halls.js` (Dalab's dress for `vncDraw`, `kits/iziz-vernacular/extra/87hc`, and the def `dalab_hall_chapter`): the Order's regional chapter (HM-17; `core/hall/PLAN-CHAPTERHOUSES.md`, C2), cream render on andesite, shingle hips, the gate's pylons in grey andesite with relief, a Thracian crepis round the drum, the tower a plain stone stele-tower; no red and no teal. `dalab.HALLS`; settlements/dalab's `set` target shows it whole and cut (row at z -660) and `verify.py --assert` runs the halls' checks on it. The old `dalab_chapterhouse` (the port's drifted copy) stays until C5.
 - `tests/`: `test-modular.js`, `test-modular-draw.js`, `test-modular-interiors.js`.
 
 ## Sheet & Consumers

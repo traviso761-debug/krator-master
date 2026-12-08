@@ -240,7 +240,7 @@
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
-    "core/hamlet": "89c7f907e5f4ecc60b1ad63e7500c62ff9d6969de360aefc860a65a2762a8aa3",
+    "core/hamlet": "57bc41f10b5511fdd0ff4590a4b4fc907fb046f8c7e13253e9c8fe566b35e46e",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/ruins": "ece82a2f3942938edfabb988114454450cc179556609b5ea9af7783375bb1766",
@@ -248,7 +248,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/coyote": "63eb0e5554e6d98319848a12227686327f62072bcfdd697fd98691a02672b5fb",
     "kits/coyote/src": "f598f0da52a04f53881c9eed828975a953371838fd42d948e4c0cfeba95e992a"
    },

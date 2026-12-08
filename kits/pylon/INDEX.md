@@ -32,4 +32,4 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `kit` | `89z-rows.js`, `90zp-apoc-row.js`, `91z-views.js`, `91zp-apoc-views.js` | 8 |
+| `kit` | `89z-rows.js`, `90zp-apoc-row.js`, `91z-views.js`, `91zp-apoc-views.js` | 10 |

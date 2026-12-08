@@ -32,5 +32,10 @@ const VIEWS={
  'Clinics and Giant order':[8,46,-310+104,0,6,-310],
  'Realm logistics — caravan, relay, tithe barn, causeway':[8,48,-400+108,0,6,-400],
  'Court of Return, guild hall, and food trades':[8,46,-485+106,0,5,-485],
- 'River works, mine, quarry, dairy, and yards':[8,44,-565+102,0,4,-565]
+ 'River works, mine, quarry, dairy, and yards':[8,44,-565+102,0,4,-565],
+ 'Order chapterhouse — whole and cuts':[0,110,CHAPTER_Z+170,0,4,CHAPTER_Z],
+ 'Order chapterhouse — gate':[-90+6,1.7,CHAPTER_Z+48,-90,5,CHAPTER_Z],
+ 'Order chapterhouse — three quarter':[-90-58,38,CHAPTER_Z+62,-90,6,CHAPTER_Z-6],
+ 'Order chapterhouse — ground cut above':[0,52,CHAPTER_Z+46,0,0,CHAPTER_Z-4],
+ 'Order chapterhouse — upper cut above':[90,52,CHAPTER_Z+46,90,3,CHAPTER_Z-4]
 };

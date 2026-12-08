@@ -1,0 +1,558 @@
+{
+  "format": "krator-vehicles-manifest",
+  "version": 1,
+  "collectionCount": 1,
+  "totalPieces": 18,
+  "totalPrototypes": 18,
+  "totalTris": 49338,
+  "order": [
+    "catalog-props"
+  ],
+  "collections": {
+    "catalog-props": {
+      "id": "catalog-props",
+      "name": "Master Catalog — Furniture, Goods, Arms & Trade Props",
+      "category": "prop",
+      "waterline": false,
+      "source": "kits/catalog",
+      "texDirs": [
+        "kits/catalog/tex"
+      ],
+      "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
+      "pieceCount": 18,
+      "protoCount": 18,
+      "totalTris": 49338,
+      "bytes": 2119196,
+      "cultures": [
+        "qiblai",
+        "xanadu"
+      ],
+      "order": [
+        "qiblai_court_prismarch_seat",
+        "qiblai_common_seven_offering_bowls",
+        "qiblai_court_hospital_chirurgy_bed",
+        "qiblai_court_spoke_banner",
+        "xanadu_common_prayer_wheels",
+        "xanadu_common_butter_lamp_rack",
+        "xanadu_crimson_banner",
+        "xanadu_court_floor_cushions",
+        "xanadu_court_censer",
+        "xanadu_court_great_chandelier",
+        "xanadu_court_lamp_tree",
+        "xanadu_common_hour_drum",
+        "xanadu_court_gold_banner",
+        "xanadu_court_relic_lamp",
+        "xanadu_common_dream_cot",
+        "xanadu_court_honey_altar",
+        "xanadu_court_milk_altar",
+        "xanadu_common_alarm_gong"
+      ],
+      "pieces": {
+        "qiblai_court_prismarch_seat": {
+          "key": "qiblai_court_prismarch_seat",
+          "name": "Lotus-carved lacquer & gilt Prismarch spoke-throne",
+          "culture": "qiblai",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Lotus-carved lacquer & gilt Prismarch spoke-throne (qiblai).",
+          "w": 1.24,
+          "d": 0.938,
+          "h": 1.659,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.659,
+          "tris": 2572,
+          "bounds": [
+            -0.62,
+            0,
+            -0.469,
+            0.62,
+            1.659,
+            0.469
+          ]
+        },
+        "qiblai_common_seven_offering_bowls": {
+          "key": "qiblai_common_seven_offering_bowls",
+          "name": "Carved red-lacquer chosham altar with seven offering bowls",
+          "culture": "qiblai",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Carved red-lacquer chosham altar with seven offering bowls (qiblai).",
+          "w": 1.42,
+          "d": 0.54,
+          "h": 0.975,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.975,
+          "tris": 2964,
+          "bounds": [
+            -0.71,
+            0,
+            -0.27,
+            0.71,
+            0.975,
+            0.27
+          ]
+        },
+        "qiblai_court_hospital_chirurgy_bed": {
+          "key": "qiblai_court_hospital_chirurgy_bed",
+          "name": "Order of the White Lily chirurgy & infusion ward bed",
+          "culture": "qiblai",
+          "family": "bed",
+          "role": "trade: healing",
+          "blurb": "Order of the White Lily chirurgy & infusion ward bed (qiblai, healing).",
+          "w": 1.964,
+          "d": 0.92,
+          "h": 1.379,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.379,
+          "tris": 3678,
+          "bounds": [
+            -0.982,
+            0,
+            -0.46,
+            0.982,
+            1.379,
+            0.46
+          ]
+        },
+        "qiblai_court_spoke_banner": {
+          "key": "qiblai_court_spoke_banner",
+          "name": "Prismarchy silk spoke-monastery thangka banner",
+          "culture": "qiblai",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Prismarchy silk spoke-monastery thangka banner (qiblai).",
+          "w": 0.996,
+          "d": 0.2,
+          "h": 1.31,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.31,
+          "tris": 414,
+          "bounds": [
+            -0.498,
+            0,
+            -0.029,
+            0.498,
+            1.31,
+            0.03
+          ]
+        },
+        "xanadu_common_prayer_wheels": {
+          "key": "xanadu_common_prayer_wheels",
+          "name": "Row of prayer wheels",
+          "culture": "xanadu",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Row of prayer wheels (xanadu).",
+          "w": 1.8,
+          "d": 0.38,
+          "h": 1.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.3,
+          "tris": 6718,
+          "bounds": [
+            -0.9,
+            0,
+            -0.19,
+            0.9,
+            1.3,
+            0.19
+          ]
+        },
+        "xanadu_common_butter_lamp_rack": {
+          "key": "xanadu_common_butter_lamp_rack",
+          "name": "Rack of butter lamps",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Rack of butter lamps (xanadu).",
+          "w": 1.8,
+          "d": 0.425,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 5924,
+          "bounds": [
+            -0.9,
+            0,
+            -0.213,
+            0.9,
+            1.8,
+            0.212
+          ]
+        },
+        "xanadu_crimson_banner": {
+          "key": "xanadu_crimson_banner",
+          "name": "Banner of the Order of the Flashing Eye",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Banner of the Order of the Flashing Eye (xanadu).",
+          "w": 1.2,
+          "d": 0.2,
+          "h": 1.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.86,
+          "tris": 1368,
+          "bounds": [
+            -0.6,
+            0,
+            -0.046,
+            0.6,
+            1.86,
+            0.046
+          ]
+        },
+        "xanadu_court_floor_cushions": {
+          "key": "xanadu_court_floor_cushions",
+          "name": "Floor cushions and a bolster",
+          "culture": "xanadu",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Floor cushions and a bolster (xanadu).",
+          "w": 1.264,
+          "d": 0.814,
+          "h": 0.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.45,
+          "tris": 2016,
+          "bounds": [
+            -0.632,
+            0,
+            -0.407,
+            0.632,
+            0.45,
+            0.407
+          ]
+        },
+        "xanadu_court_censer": {
+          "key": "xanadu_court_censer",
+          "name": "Standing censer of pierced gold",
+          "culture": "xanadu",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Standing censer of pierced gold (xanadu).",
+          "w": 0.55,
+          "d": 0.55,
+          "h": 1.65,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.65,
+          "tris": 1740,
+          "bounds": [
+            -0.275,
+            0,
+            -0.275,
+            0.275,
+            1.65,
+            0.275
+          ]
+        },
+        "xanadu_court_great_chandelier": {
+          "key": "xanadu_court_great_chandelier",
+          "name": "Great chandelier of pierced lanterns",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Great chandelier of pierced lanterns (xanadu).",
+          "w": 2.38,
+          "d": 2.38,
+          "h": 2.205,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.205,
+          "tris": 3128,
+          "bounds": [
+            -1.19,
+            0,
+            -1.19,
+            1.19,
+            2.205,
+            1.19
+          ]
+        },
+        "xanadu_court_lamp_tree": {
+          "key": "xanadu_court_lamp_tree",
+          "name": "Lamp tree of oil cups",
+          "culture": "xanadu",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Lamp tree of oil cups (xanadu).",
+          "w": 0.889,
+          "d": 0.889,
+          "h": 2.28,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.28,
+          "tris": 2206,
+          "bounds": [
+            -0.445,
+            0,
+            -0.445,
+            0.445,
+            2.28,
+            0.445
+          ]
+        },
+        "xanadu_common_hour_drum": {
+          "key": "xanadu_common_hour_drum",
+          "name": "Drum of the hours",
+          "culture": "xanadu",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Drum of the hours (xanadu).",
+          "w": 1.35,
+          "d": 1.35,
+          "h": 1.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.88,
+          "tris": 1128,
+          "bounds": [
+            -0.675,
+            0,
+            -0.675,
+            0.675,
+            1.88,
+            0.675
+          ]
+        },
+        "xanadu_court_gold_banner": {
+          "key": "xanadu_court_gold_banner",
+          "name": "Banner of the Order of the Beacon",
+          "culture": "xanadu",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Banner of the Order of the Beacon (xanadu).",
+          "w": 1.2,
+          "d": 0.2,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 332,
+          "bounds": [
+            -0.6,
+            0,
+            -0.04,
+            0.6,
+            1.9,
+            0.04
+          ]
+        },
+        "xanadu_court_relic_lamp": {
+          "key": "xanadu_court_relic_lamp",
+          "name": "The order's first lamp under its silk",
+          "culture": "xanadu",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "The order's first lamp under its silk (xanadu).",
+          "w": 0.68,
+          "d": 0.68,
+          "h": 1.34,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.34,
+          "tris": 192,
+          "bounds": [
+            -0.34,
+            0,
+            -0.34,
+            0.34,
+            1.34,
+            0.34
+          ]
+        },
+        "xanadu_common_dream_cot": {
+          "key": "xanadu_common_dream_cot",
+          "name": "Dream cot with tul mat and bolster",
+          "culture": "xanadu",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Dream cot with tul mat and bolster (xanadu).",
+          "w": 0.886,
+          "d": 1.951,
+          "h": 0.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.54,
+          "tris": 2898,
+          "bounds": [
+            -0.443,
+            0,
+            -0.976,
+            0.443,
+            0.54,
+            0.975
+          ]
+        },
+        "xanadu_court_honey_altar": {
+          "key": "xanadu_court_honey_altar",
+          "name": "Offering altar of honey jars and comb",
+          "culture": "xanadu",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Offering altar of honey jars and comb (xanadu).",
+          "w": 2.118,
+          "d": 0.942,
+          "h": 1.375,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.375,
+          "tris": 4414,
+          "bounds": [
+            -1.059,
+            0,
+            -0.471,
+            1.059,
+            1.375,
+            0.471
+          ]
+        },
+        "xanadu_court_milk_altar": {
+          "key": "xanadu_court_milk_altar",
+          "name": "Offering altar of milk bowls and churn",
+          "culture": "xanadu",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Offering altar of milk bowls and churn (xanadu).",
+          "w": 2.118,
+          "d": 0.942,
+          "h": 1.445,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.445,
+          "tris": 3758,
+          "bounds": [
+            -1.059,
+            0,
+            -0.471,
+            1.059,
+            1.445,
+            0.471
+          ]
+        },
+        "xanadu_common_alarm_gong": {
+          "key": "xanadu_common_alarm_gong",
+          "name": "Great bronze alarm gong in its timber frame",
+          "culture": "xanadu",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "Great bronze alarm gong in its timber frame (xanadu).",
+          "w": 1.517,
+          "d": 0.707,
+          "h": 2.03,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.03,
+          "tris": 3888,
+          "bounds": [
+            -0.758,
+            0,
+            -0.354,
+            0.758,
+            2.03,
+            0.354
+          ]
+        }
+      }
+    }
+  }
+}

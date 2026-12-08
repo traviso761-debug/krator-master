@@ -4,7 +4,7 @@
 
 Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/korona.html`
+Built output (never open it; edit `src/` and rebuild): `dist/korona-chapters.html`, `dist/korona.html`
 
 Build: `cd kits/korona && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.

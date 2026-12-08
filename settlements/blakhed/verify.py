@@ -19,6 +19,10 @@ Built directly on `tools/harness.py` (`verify_page`, graduated off `settlements/
 
 Usage:
   KRATOR_GL=gpu python3 settlements/blakhed/verify.py --assert --all-views
+  python3 settlements/blakhed/verify.py settlements/blakhed/dist/blakhed-chapter.html --assert [--views "..."] [--out shots]
+      the Order's chapterhouse (build.py --chapter): the Vernacular's kit sheet checks (kits/iziz-vernacular/sheet_verify.py)
+      and the halls' checks in their chapters-only mode (kits/iziz-vernacular/hall_verify.py: hall-records, hall-layouts,
+      chapterhouses)
 """
 import argparse, asyncio, datetime, json, os, sys
 
@@ -382,6 +386,11 @@ async def run(a):
 
 
 if __name__ == '__main__':
+    if any(os.path.basename(x).startswith('blakhed-chapter') for x in sys.argv[1:]):   # build.py --chapter
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'iziz-vernacular'))
+        import sheet_verify, hall_verify
+        sheet_verify.run('iziz-vernacular', extra=hall_verify.hall_js('BKHALL', chapters=True))
+        sys.exit(0)
     ap = argparse.ArgumentParser()
     ap.add_argument('html', nargs='?', default=os.path.join(HERE, 'dist', 'blakhed.html'))
     ap.add_argument('--views', default='Overview,The Market,The Dalab mission,Dalab healers and biogel court,The Golden Tears,Inside the caravanserai court,Inside the double hall,The Winterings,The Icegarth,The Stairhead,The toll post')

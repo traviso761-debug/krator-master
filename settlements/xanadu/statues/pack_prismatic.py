@@ -1,5 +1,5 @@
 # Packs the Prismatic Orders' statues (make_prismatic.py's out/*.json) into one [G data] fragment,
-# src/77a-xa-statue-cast.js: per statue an indexed mesh, positions int16 (q = 2000 per metre) and indices uint16, both
+# kits/xanadu/extra/77a-xa-statue-cast.js (settlements/xanadu/src/ until 2026-12-07): per statue an indexed mesh, positions int16 (q = 2000 per metre) and indices uint16, both
 # base64, the triangles grouped by material in a fixed order. The kit's frame: y up, the face toward +z, the throne's
 # foot at y 0, metres.
 #   python settlements/xanadu/statues/pack_prismatic.py [<statue dir>] [<out .js>]
@@ -7,7 +7,7 @@ import base64, json, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out')
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'src', '77a-xa-statue-cast.js')
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', '..', '..', 'kits', 'xanadu', 'extra', '77a-xa-statue-cast.js')
 Q = 2000
 ORDER = ['flashing-eye', 'history-monks', 'beacon', 'viridian-thought', 'iridescent', 'azure-dream', 'violet-storm', 'white-lily']
 PARTS = ['skin', 'robe', 'stone', 'accent', 'gem', 'gold']

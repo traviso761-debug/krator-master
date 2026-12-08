@@ -22,6 +22,8 @@ the kit and every build that reads it:
 
   python3 build.py                 build, port lint, syntax check
   python3 build.py --no-checks     skip the port lint and the biome-dependency check
+  python3 build.py --chapter       build dist/verge-chapter.html: the Order's chapterhouse (core/hall, HM-09) on the
+                                   Vernacular's kit sheet (build_chapter below)
 """
 import glob, hashlib, json, os, re, subprocess, sys
 
@@ -212,7 +214,58 @@ def catalog_bundle():
     return furniture_bundle.bundle(FURN_CULTURES, harvested=True) + kit_bundle.bundle(have), have
 
 
+def build_chapter():
+    """--chapter: dist/verge-chapter.html, the Order's chapterhouse at Verge (core/hall PLAN-CHAPTERHOUSES.md, HM-09; 2026-12-07)
+    on the Vernacular's kit sheet (kits/iziz-vernacular/sheet.py), as Dilihan's halls page is: the Vernacular's foundation
+    read in place, core/hall (10..40, 60, 70) and core/modhouse under it, the helper layer's hall and chapter drawers, views and
+    furnishing pass (kits/iziz-vernacular/extra 87ha, 87hc, 91v, 94h) read in place, Verge's record and dress (extra/87hr,
+    87hs) and targets/chapter/ (the rows, the banco's bind, the scarp's views). The Vernacular's pack and its bind
+    (targets/sheet/88y-vsheet-matlib.js, 91t-vsheet-tags.js) read in place; the Locus pack's banco alone beside it. The page
+    keeps its own manifest (build-manifest-chapter.json): verge.html's build-manifest.json is left as it was."""
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'iziz-vernacular'))
+    import sheet as ksheet
+    ksheet.port_lint(HERE)
+    vex = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+    hall = os.path.join(ROOT, 'core', 'hall')
+    paths = kvern.paths(kvern.BASE)
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    paths.update({'11-core-hall.js': os.path.join(hall, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(hall, '20-core-hall-plan.js'),
+                  '13-core-hall-layout.js': os.path.join(hall, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(hall, '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(hall, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(hall, '70-core-hall-chapter-plan.js')})
+    paths.update({f: os.path.join(vex, f) for f in ('87ha-vnh-hall-draw.js', '87hc-vnc-chapter-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('87hr-vg-hall-record.js', '87hs-vg-halls.js')})
+    paths.update({f: os.path.join(ROOT, 'kits', 'iziz-vernacular', 'targets', 'sheet', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js')})
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import furniture_bundle, matlib_pack
+    side = {}
+    locus = os.path.join(ROOT, 'settlements', 'locus')
+    with open(os.path.join(locus, 'tex', 'pack.json'), encoding='utf-8') as fh:
+        lfams = json.load(fh).get('families', {})
+    virtual = {
+        ksheet.MATLIB_PACK: matlib_pack.fragment(os.path.join(ROOT, 'kits', 'iziz-vernacular'), 'iziz-vernacular', side=side),
+        '88x-matlib-pack-locus.js': matlib_pack.fragment(locus, 'locus', exclude=[k for k in lfams if k != 'adobe'], side=side),
+        # the strongroom's chest is the Yuni kit's (yuni); the Order's furniture in the chapter (oidong: KHALL.ORDER_PIECES)
+        '69d-furniture-bundle.js': furniture_bundle.bundle(['yuni', 'generic', 'oidong']),
+    }
+    S = ksheet.compose(HERE, paths, generative=['87hs-vg-halls.js'], pack=None, virtual=virtual, target='chapter')
+    S['side'] = side
+    BSRC.report()   # --list-sources: every file read above, then exit
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'verge-chapter.html', do_checks=CHECKS)
+    if os.path.isfile(mf):   # sheet.py writes build-manifest.json; this page's is build-manifest-chapter.json
+        with open(os.path.join(HERE, 'build-manifest-chapter.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    return 0
+
+
 def main():
+    if '--chapter' in sys.argv:
+        return build_chapter()
     frags = {}            # slot name -> (text, where it came from)
     for f in os.listdir(SRC):
         if f[0].isdigit():

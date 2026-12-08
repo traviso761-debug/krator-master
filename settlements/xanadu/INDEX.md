@@ -36,8 +36,6 @@ From `core/minimap/` (shared; see `core/README.md`): `88-core-minimap.js`, `88a-
 | `69-mat-salvage.js` | 17 | salvage (decay level 3) (1); FIRELIGHT (54) |
 | `69b-vern-mat.js` | 14 | textures (world units: a 128px tile = 2 m) (30); world-unit UVs (93); materials (97); geometry (116); kit items (141) |
 | `69c-vern-helpers.js` | 23 | primitives (local frame; y = BASE of the piece) (63); walls, frames, plinths (72); roofs (ridge along local x unless noted) (100); openings (140); porches, stairs, yards (166) |
-| `77a-xa-statue-cast.js` | 823 **big** |  |
-| `77b-xa-shrines.js` | 3 |  |
 | `81-sky.js` | 10 |  |
 | `86-bio-10-core-head.js` | 6 | PRNG (14); noise (24); host binding (41); accounting (83) |
 | `86-bio-20-core-kit.js` | 19 | merged buckets (46); runtime LOD (xanadu-1, additive) (140); indexed buckets (164); bake (187) |

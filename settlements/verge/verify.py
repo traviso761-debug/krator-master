@@ -13,6 +13,11 @@ What it does:
      broken input cannot fail, and fails the run).
   5. Screenshots each named preset view (and --cam shots), at --hour if given.
 
+  python3 verify.py dist/verge-chapter.html --assert [--views "Order chapterhouse portrait|..."] [--out shots]
+       the Order's chapterhouse (build.py --chapter): the Vernacular's kit sheet checks (kits/iziz-vernacular/sheet_verify.py)
+       and the halls' checks in their chapters-only mode (kits/iziz-vernacular/hall_verify.py: hall-records, hall-layouts,
+       chapterhouses)
+
 Exit code is non-zero when the error panel is dirty, a page error fires or an assertion fails.
 Software GL is slow: ~20-60 s a screenshot on this map. Keep a run to a handful of views and background it.
 """
@@ -117,6 +122,11 @@ async def run(a):
         print("\nBUILD CHECKS:", "PASS" if not fails else "FAIL (%s)" % ", ".join(fails))
     return V.exit()
 if __name__ == '__main__':
+    if any(os.path.basename(x).startswith('verge-chapter') for x in sys.argv[1:]):   # build.py --chapter
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'iziz-vernacular'))
+        import sheet_verify, hall_verify
+        sheet_verify.run('iziz-vernacular', extra=hall_verify.hall_js('VGHALL', chapters=True))
+        sys.exit(0)
     ap = argparse.ArgumentParser()
     ap.add_argument('html')
     ap.add_argument('--views', default='')

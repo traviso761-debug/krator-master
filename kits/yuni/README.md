@@ -22,6 +22,17 @@ windows and openings) and `53-assets.js` (`ASSET`, `FURN`, the frame `F`: `F.doo
 planner). The engine is not a kit or a core module: each world that runs it has forked it with its own constants inside
 `10-core.js` (MODULARITY-PLAN.md step 4b says why).
 
+**The Order's chapterhouses (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, C3).** `python3 tools/build.py kits/yuni --chapters` writes
+`dist/yuni-chapters.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-chapters.html --assert` checks it (the sheet's checks and the
+halls' in their chapters mode, `kits/iziz-vernacular/hall_verify.py`). The chapter at Yuni (HM-08, the original) and the priory at
+Ostrukh-on-Water (HM-07) are core/hall's records (`KHALL.chapter`) drawn by core/hall's engine-neutral drawer (`KHALL.drawChapter`,
+`core/hall/80-core-hall-chapter-draw.js`) through the engine's frame: `extra/59w-yu-chapter-adapter.js` is the adapter (`ychDraw`,
+`ychP`; Yuni's spec `YUHALL`), which Locus's chapters page reads in place too; `extra/59x-yu-chapters.js` is Yuni's dress (battered
+banco, flat roofs behind parapets, pinnacle-buttresses with gilt balls, toron rows, trencadis on the gate's pylons, Gaudi iron rails on
+the gallery deck, the Sankore spire) and the two assets, each whole and cut (`variantNames`). The cuts' Order pieces (the catalog's
+`oidong`) are built by the halls' furnishing pass (`kits/iziz-vernacular/extra/94h`, read in place). Only the chapters are on that page;
+the kit's sheet does not take them. Not done: Ostrukh's Xanadu terraces (its site's, C5).
+
 **Openings (core/door, 2026-11-03).** No black plates: a builder draws an opening through the frame, which both forks
 (Yuni's and Locus's `53-assets.js`, helpers in `45-kit.js`) carry. `F.door` is a working door (a KDOOR record,
 `<key>.<n>.d<i>`); `F.window` a pane of glass (`81-glow.js`, KGLASS) over the room card (`ROOMC`, KGLASS's `room`

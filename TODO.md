@@ -247,6 +247,22 @@ Applied with that merge (the rebuild after it left check_stale at 0): the Sim ma
 `WATER.audit` (opt-in; calibration data in `C:\Users\travi\Documents\krator-water-junctions\`), the nine linked names' renames
 with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with Phēr re-laid at 843,1489, and the Eternian signage.
 
+## Open after the 2026-12-07 rounds *(the integration session `claude/merge-1205` and the as-built sessions; `SWEEP-2026-12-07.md`)*
+
+Pre-existing reds carried through every merge, each left to its owner (besides those listed for 12-04 above, still red):
+- `kchar_test`: "activities: 2 of 3560 differ".
+- `godot_native_kits_test`: "scyvoi defines 13 tiers (expected 12)".
+- `kits/qiblai/tests/test-modular-draw.js` fails three ways (`kits/qiblai/KNOWN_ISSUES.md`); the kits/qiblai sheet's
+  `qnMedPlant` "c is not defined" (89q3m), which reaches kits/ancients.
+- `kits/xanadu/tests/test-scrap-modular-draw.js` (`vBeam` not defined in 88u); `godot/tests/erewhon_test.gd`, two lake towns.
+- From the as-built checks' stopped `test_all`: stale entries in the dep allowlist and its flashing-eye to longsong edge; the Godot
+  copy of `peoples.json` out of step; ORNUM in umapampa and others; talovolci's card cells; FOLK_HELPER (88m); kits-manifest
+  (an Eternal statue); floating kit geometry (Dalab, Highlands, iziz-ancient, talovolci, vrivolci).
+- `core/region/tests/test-east-rift.js`'s four-minute limit (375 s under load; `core/region/README.md`).
+- Voth left stale on purpose: its rebuilt page fails verify (`settlements/voth/KNOWN_ISSUES.md`).
+- `kits/shumari --modular --inline-packs` at 22.2 MB; Marr's halls target and plain build clobber each other's record
+  (each kit's `KNOWN_ISSUES.md`).
+
 ## Ride along with the next all-builds rebuild
 
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
@@ -258,6 +274,14 @@ with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with P
   style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
   `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
   `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
+- **An `oidong` culture in core/tags** (2026-12-07; the Order's furniture, `kits/catalog/krator-master-furniture-oidong.js`): the
+  catalog culture is `oidong`, but core/tags does not know it, so the halls' furnishing pass
+  (`kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js`) tags those pieces culture `order`, style `oidong`. Add `'oidong'` to
+  `FURN_CULTURES` in `core/catalog/krator-furniture-core.js` and to its copy in `core/tags/52-core-tags-vocab.js`, with the name
+  `'Oidong (the Order of Historians at Longsong)'` in `CULTURE_NAMES`. In `core/tags/test-tags.js`, change 58 to 59 cultures and set
+  `DIGEST` to `f1b53c53`. Then drop the mapping in 94h. The new catalog culture and the interiors core's Oidong room kinds also
+  leave the builds that bundle the whole catalog or the interiors core stale (about 130: `python3 tools/reach.py
+  kits/catalog/krator-master-furniture-oidong.js`) until this rebuild.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems

@@ -1,0 +1,3099 @@
+{
+"page": "settlements/beacon/dist/beacon.html",
+"adapter": "beacon",
+"index": {
+"meshes": 168,
+"tris": 49323,
+"arch": 48516,
+"shell": 0,
+"ground": 807,
+"cells": 32637,
+"items": 399580,
+"ms": 95
+},
+"findings": [
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 3.85,
+"y": 865.83,
+"z": -0.36,
+"text": "the outer architecture stands inside the room: 74.02 m² of faces at about y 865.83 (mesh in interior:plinth 74.02 m²)",
+"room": "plinth:40999582.store",
+"unit": "plinth",
+"plane": 864.66,
+"code": "H1",
+"sheet": "plinth/00-y864_66.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -3.84,
+"y": 869.53,
+"z": 1.39,
+"text": "the outer architecture stands inside the room: 131.98 m² of faces at about y 869.53 (mesh in interior:plinth 131.98 m²)",
+"room": "plinth:40999582.study",
+"unit": "plinth",
+"plane": 867.96,
+"code": "H1",
+"sheet": "plinth/01-y867_96.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.signals",
+"x": 2.13,
+"y": 867.96,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 867.96,
+"code": "R1",
+"sheet": "plinth/01-y867_96.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.study",
+"x": -2.36,
+"y": 867.96,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 867.96,
+"code": "R2",
+"sheet": "plinth/01-y867_96.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 3.84,
+"y": 874.03,
+"z": 0.64,
+"text": "the outer architecture stands inside the room: 131.98 m² of faces at about y 874.03 (mesh in interior:plinth 131.98 m²)",
+"room": "plinth:40999582.store2",
+"unit": "plinth",
+"plane": 872.46,
+"code": "H1",
+"sheet": "plinth/02-y872_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.dormitory",
+"x": -1.27,
+"y": 872.46,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 872.46,
+"code": "R1",
+"sheet": "plinth/02-y872_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.store2",
+"x": 3.22,
+"y": 872.46,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 872.46,
+"code": "R2",
+"sheet": "plinth/02-y872_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.shrine",
+"x": 1.51,
+"y": 876.96,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 876.96,
+"code": "R1",
+"sheet": "plinth/03-y876_96.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "plinth:40999582.store3",
+"x": -2.98,
+"y": 876.96,
+"z": 0,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "plinth",
+"plane": 876.96,
+"code": "R2",
+"sheet": "plinth/03-y876_96.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 1727.46,
+"z": -4.93,
+"unit": "plinth",
+"plane": 1727.46,
+"text": "about 77 m² enclosed and claimed by no room (x -5.4..5.6, z -8.4..-1.4); under mesh in interior:plinth 2.3 m over the probe, over mesh in interior:plinth 1.0 m under it; beside no room",
+"code": "U1",
+"sheet": "plinth/192-y1727_46.svg",
+"area": 77,
+"bbox": [
+-5.43,
+5.57,
+-8.43,
+-1.43
+],
+"beside": [],
+"up": 2.26,
+"down": 0.96
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 1731.96,
+"z": -4.93,
+"unit": "plinth",
+"plane": 1731.96,
+"text": "about 77 m² enclosed and claimed by no room (x -5.4..5.6, z -8.4..-1.4); under mesh in interior:plinth 2.3 m over the probe, over mesh in interior:plinth 2.1 m under it; beside no room",
+"code": "U1",
+"sheet": "plinth/193-y1731_96.svg",
+"area": 77,
+"bbox": [
+-5.43,
+5.57,
+-8.43,
+-1.43
+],
+"beside": [],
+"up": 2.26,
+"down": 2.14
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 1736.46,
+"z": -4.93,
+"unit": "plinth",
+"plane": 1736.46,
+"text": "about 63 m² enclosed and claimed by no room (x -4.4..4.6, z -8.4..-1.4); under mesh in interior:plinth 1.6 m over the probe, over mesh in interior:plinth 2.1 m under it; beside no room",
+"code": "U1",
+"sheet": "plinth/194-y1736_46.svg",
+"area": 63,
+"bbox": [
+-4.43,
+4.57,
+-8.43,
+-1.43
+],
+"beside": [],
+"up": 1.64,
+"down": 2.14
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 1740.96,
+"z": -5.43,
+"unit": "plinth",
+"plane": 1740.96,
+"text": "about 54 m² enclosed and claimed by no room (x -4.4..4.6, z -8.4..-2.4); under mesh in interior:plinth 1.5 m over the probe, over mesh in interior:plinth 2.2 m under it; beside no room",
+"code": "U1",
+"sheet": "plinth/195-y1740_96.svg",
+"area": 54,
+"bbox": [
+-4.43,
+4.57,
+-8.43,
+-2.43
+],
+"beside": [],
+"up": 1.53,
+"down": 2.16
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 29.29,
+"y": 853.53,
+"z": -212.66,
+"text": "the outer architecture stands inside the room: 118.62 m² of faces at about y 853.53 (mesh in interior:guests 118.62 m²)",
+"room": "guests:3020556087.hall",
+"unit": "guests",
+"plane": 852.06,
+"code": "H1",
+"sheet": "guests/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "guests:3020556087.bedroom",
+"x": 35.86,
+"y": 856.26,
+"z": -212.82,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 2 doors, 0 links",
+"unit": "guests",
+"plane": 856.26,
+"code": "R1",
+"sheet": "guests/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "guests:3020556087.bedroom2",
+"x": 35.86,
+"y": 856.26,
+"z": -225.18,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 1 door, 0 links",
+"unit": "guests",
+"plane": 856.26,
+"code": "R2",
+"sheet": "guests/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "guests:3020556087.bedroom3",
+"x": 49.22,
+"y": 856.26,
+"z": -213.91,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 2 doors, 0 links",
+"unit": "guests",
+"plane": 856.26,
+"code": "R3",
+"sheet": "guests/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "guests:3020556087.store2",
+"x": 49.22,
+"y": 856.26,
+"z": -226.27,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 1 door, 0 links",
+"unit": "guests",
+"plane": 856.26,
+"code": "R4",
+"sheet": "guests/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -29.29,
+"y": 853.53,
+"z": -212.66,
+"text": "the outer architecture stands inside the room: 118.57 m² of faces at about y 853.53 (mesh in interior:granary 118.57 m²)",
+"room": "granary:3020556087.store",
+"unit": "granary",
+"plane": 852.06,
+"code": "H1",
+"sheet": "granary/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "granary:3020556087.dormitory",
+"x": -38.25,
+"y": 856.26,
+"z": -219,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "granary",
+"plane": 856.26,
+"code": "R1",
+"sheet": "granary/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "granary:3020556087.store4",
+"x": -51.61,
+"y": 856.26,
+"z": -219,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "granary",
+"plane": 856.26,
+"code": "R2",
+"sheet": "granary/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 6.6,
+"y": 853.53,
+"z": -165.29,
+"text": "the outer architecture stands inside the room: 118.55 m² of faces at about y 853.53 (mesh in interior:labrang 118.55 m²)",
+"room": "labrang:2485363007.lobby",
+"unit": "labrang",
+"plane": 852.06,
+"code": "H1",
+"sheet": "labrang/00-y852_06.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -3.35,
+"y": 857.73,
+"z": -165.3,
+"text": "the outer architecture stands inside the room: 118.62 m² of faces at about y 857.73 (mesh in interior:labrang 118.62 m²)",
+"room": "labrang:2485363007.committee",
+"unit": "labrang",
+"plane": 856.26,
+"code": "H1",
+"sheet": "labrang/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.audience",
+"x": 9.37,
+"y": 856.26,
+"z": -175.74,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 2 doors, 0 links",
+"unit": "labrang",
+"plane": 856.26,
+"code": "R1",
+"sheet": "labrang/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.committee",
+"x": -7.99,
+"y": 856.26,
+"z": -173.62,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 2 doors, 0 links",
+"unit": "labrang",
+"plane": 856.26,
+"code": "R2",
+"sheet": "labrang/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.library",
+"x": -7.99,
+"y": 856.26,
+"z": -190.98,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 856.26,
+"code": "R3",
+"sheet": "labrang/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.study2",
+"x": 9.37,
+"y": 856.26,
+"z": -193.1,
+"text": "no way in from any entrance: one of 4 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 856.26,
+"code": "R4",
+"sheet": "labrang/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 6.6,
+"y": 861.93,
+"z": -165.29,
+"text": "the outer architecture stands inside the room: 118.5 m² of faces at about y 861.93 (mesh in interior:labrang 118.5 m²)",
+"room": "labrang:2485363007.cell2",
+"unit": "labrang",
+"plane": 860.46,
+"code": "H1",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.bedroom",
+"x": -11.86,
+"y": 860.46,
+"z": -179.38,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 2 doors, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R1",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.cell",
+"x": -2.24,
+"y": 860.46,
+"z": -168.13,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 3 doors, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R2",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.cell2",
+"x": 9.62,
+"y": 860.46,
+"z": -168.13,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R3",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.chamber",
+"x": 5.5,
+"y": 860.46,
+"z": -185.49,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R4",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.shrine",
+"x": -11.86,
+"y": 860.46,
+"z": -191.99,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R5",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.study3",
+"x": -11.86,
+"y": 860.46,
+"z": -169.39,
+"text": "no way in from any entrance: one of 6 rooms cut off together; 2 doors, 0 links",
+"unit": "labrang",
+"plane": 860.46,
+"code": "R6",
+"sheet": "labrang/02-y860_46.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.gallery",
+"x": -9.35,
+"y": 864.66,
+"z": -182,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 864.66,
+"code": "R1",
+"sheet": "labrang/03-y864_66.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "labrang:2485363007.shrine2",
+"x": 8.01,
+"y": 864.66,
+"z": -182,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "labrang",
+"plane": 864.66,
+"code": "R2",
+"sheet": "labrang/03-y864_66.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 30.71,
+"y": 853.53,
+"z": -195.85,
+"text": "the outer architecture stands inside the room: 118.51 m² of faces at about y 853.53 (mesh in interior:household 118.51 m²)",
+"room": "household:3150502879.kitchen",
+"unit": "household",
+"plane": 852.06,
+"code": "H1",
+"sheet": "household/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "household:3150502879.store2",
+"x": 26,
+"y": 856.26,
+"z": -192,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 0 doors, 0 links",
+"unit": "household",
+"plane": 856.26,
+"code": "R1",
+"sheet": "household/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -50.29,
+"y": 853.53,
+"z": -174.35,
+"text": "the outer architecture stands inside the room: 118.51 m² of faces at about y 853.53 (mesh in interior:novrange 118.51 m²)",
+"room": "novrange:4025124541.school2",
+"unit": "novrange",
+"plane": 852.06,
+"code": "H1",
+"sheet": "novrange/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "novrange:4025124541.dormitory",
+"x": -53,
+"y": 856.26,
+"z": -183.05,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "novrange",
+"plane": 856.26,
+"code": "R1",
+"sheet": "novrange/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "novrange:4025124541.dormitory2",
+"x": -53,
+"y": 856.26,
+"z": -152.95,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "novrange",
+"plane": 856.26,
+"code": "R2",
+"sheet": "novrange/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -36.35,
+"y": 853.53,
+"z": -131.29,
+"text": "the outer architecture stands inside the room: 118.5 m² of faces at about y 853.53 (mesh in interior:novmaster 118.5 m²)",
+"room": "novmaster:2760158794.study",
+"unit": "novmaster",
+"plane": 852.06,
+"code": "H1",
+"sheet": "novmaster/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "novmaster:2760158794.bedroom",
+"x": -39,
+"y": 856.26,
+"z": -134,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 0 doors, 0 links",
+"unit": "novmaster",
+"plane": 856.26,
+"code": "R1",
+"sheet": "novmaster/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 39.29,
+"y": 853.53,
+"z": -194.6,
+"text": "the outer architecture stands inside the room: 118.51 m² of faces at about y 853.53 (mesh in interior:infirmary 118.51 m²)",
+"room": "infirmary:2320577752.kitchen",
+"unit": "infirmary",
+"plane": 852.06,
+"code": "H1",
+"sheet": "infirmary/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "infirmary:2320577752.dormitory2",
+"x": 47,
+"y": 856.26,
+"z": -191.8,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "infirmary",
+"plane": 856.26,
+"code": "R1",
+"sheet": "infirmary/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "infirmary:2320577752.study",
+"x": 47,
+"y": 856.26,
+"z": -180.44,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "infirmary",
+"plane": 856.26,
+"code": "R2",
+"sheet": "infirmary/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 35.29,
+"y": 853.53,
+"z": -159.35,
+"text": "the outer architecture stands inside the room: 118.53 m² of faces at about y 853.53 (mesh in interior:school 118.53 m²)",
+"room": "school:717865770.school2",
+"unit": "school",
+"plane": 852.06,
+"code": "H1",
+"sheet": "school/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "school:717865770.dormitory",
+"x": 45,
+"y": 856.26,
+"z": -148.5,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "school",
+"plane": 856.26,
+"code": "R1",
+"sheet": "school/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "school:717865770.study",
+"x": 45,
+"y": 856.26,
+"z": -166.86,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "school",
+"plane": 856.26,
+"code": "R2",
+"sheet": "school/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -35.29,
+"y": 853.53,
+"z": -123.6,
+"text": "the outer architecture stands inside the room: 118.55 m² of faces at about y 853.53 (mesh in interior:kitchen 118.55 m²)",
+"room": "kitchen:4250707449.kitchen",
+"unit": "kitchen",
+"plane": 852.06,
+"code": "H1",
+"sheet": "kitchen/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "kitchen:4250707449.store2",
+"x": -45,
+"y": 856.26,
+"z": -117,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 0 doors, 0 links",
+"unit": "kitchen",
+"plane": 856.26,
+"code": "R1",
+"sheet": "kitchen/01-y856_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 35.3,
+"y": 853.53,
+"z": -122.34,
+"text": "the outer architecture stands inside the room: 118.66 m² of faces at about y 853.53 (mesh in interior:lights 118.66 m²)",
+"room": "lights:2357295299.shrine",
+"unit": "lights",
+"plane": 852.06,
+"code": "H1",
+"sheet": "lights/00-y852_06.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "lights:2357295299.library",
+"x": 45,
+"y": 856.26,
+"z": -121.68,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "lights",
+"plane": 856.26,
+"code": "R1",
+"sheet": "lights/01-y856_26.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "lights:2357295299.library2",
+"x": 45,
+"y": 856.26,
+"z": -110.32,
+"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
+"unit": "lights",
+"plane": 856.26,
+"code": "R2",
+"sheet": "lights/01-y856_26.svg"
+}
+],
+"rooms": {
+"plinth:40999582.workshop": {
+"floor": 864.66,
+"ceiling": 867.76,
+"pieces": 9,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+864.66,
+-4.63,
+-4.63,
+864.66,
+-4.63,
+-4.63,
+864.66,
+4.63
+],
+"ceilTri": [
+-4.63,
+867.76,
+4.63,
+-4.63,
+867.76,
+-4.63,
+4.63,
+867.76,
+-4.63
+],
+"ceilAt": [
+0.03,
+-2.04
+]
+},
+"plinth:40999582.store": {
+"floor": 864.66,
+"ceiling": 867.76,
+"pieces": 5,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+864.66,
+4.63,
+4.63,
+864.66,
+-4.63,
+-4.63,
+864.66,
+4.63
+],
+"ceilTri": [
+4.4,
+867.76,
+1.12,
+4.63,
+867.76,
+4.63,
+-4.63,
+867.76,
+4.63
+],
+"ceilAt": [
+2.5,
+2.04
+]
+},
+"plinth:40999582.signals": {
+"floor": 867.96,
+"ceiling": 872.26,
+"pieces": 6,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+3.4,
+867.96,
+1.12,
+3.4,
+867.96,
+-3.13,
+-4.63,
+867.96,
+4.63
+],
+"ceilTri": [
+-3.4,
+872.26,
+-2.38,
+4.63,
+872.26,
+-4.63,
+4.63,
+872.26,
+4.63
+],
+"ceilAt": [
+3.19,
+-2.04
+]
+},
+"plinth:40999582.study": {
+"floor": 867.96,
+"ceiling": 872.26,
+"pieces": 7,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+867.96,
+-4.63,
+-4.63,
+867.96,
+-4.63,
+-4.63,
+867.96,
+4.63
+],
+"ceilTri": [
+-3.4,
+872.26,
+-2.38,
+4.63,
+872.26,
+-4.63,
+4.63,
+872.26,
+4.63
+],
+"ceilAt": [
+-1.41,
+-2.04
+]
+},
+"plinth:40999582.dormitory": {
+"floor": 872.46,
+"ceiling": 876.76,
+"pieces": 15,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+872.46,
+4.63,
+4.63,
+872.46,
+-4.63,
+-3.4,
+872.46,
+-2.38
+],
+"ceilTri": [
+-4.63,
+876.76,
+4.63,
+-4.63,
+876.76,
+-4.63,
+4.63,
+876.76,
+-4.63
+],
+"ceilAt": [
+0.18,
+-2.04
+]
+},
+"plinth:40999582.store2": {
+"floor": 872.46,
+"ceiling": 876.76,
+"pieces": 5,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+872.46,
+4.63,
+4.63,
+872.46,
+-4.63,
+-3.4,
+872.46,
+-2.38
+],
+"ceilTri": [
+-4.63,
+876.76,
+4.63,
+3.4,
+876.76,
+-3.13,
+3.4,
+876.76,
+2.62
+],
+"ceilAt": [
+2.66,
+-2.04
+]
+},
+"plinth:40999582.shrine": {
+"floor": 876.96,
+"ceiling": 881.14,
+"pieces": 8,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+3.4,
+876.96,
+2.62,
+3.4,
+876.96,
+-3.13,
+-4.63,
+876.96,
+4.63
+],
+"ceilTri": [
+4.63,
+881.14,
+-4.63,
+4.63,
+881.14,
+4.63,
+-4.63,
+881.14,
+-4.63
+],
+"ceilAt": [
+2.85,
+-2.04
+]
+},
+"plinth:40999582.store3": {
+"floor": 876.96,
+"ceiling": 881.14,
+"pieces": 5,
+"floorWhat": "mesh in interior:plinth",
+"ceilWhat": "mesh in interior:plinth",
+"floorTri": [
+4.63,
+876.96,
+-4.63,
+-4.63,
+876.96,
+-4.63,
+-4.63,
+876.96,
+4.63
+],
+"ceilTri": [
+4.63,
+881.14,
+4.63,
+-4.63,
+881.14,
+4.63,
+-4.63,
+881.14,
+-4.63
+],
+"ceilAt": [
+-2.32,
+-2.04
+]
+},
+"guests:3020556087.hall": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 30,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+28.5,
+852.06,
+-231.5,
+28.5,
+852.06,
+-206.5,
+55.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+28.73,
+856.06,
+-216.25,
+28.5,
+856.06,
+-231.5,
+55.5,
+856.06,
+-231.5
+],
+"ceilAt": [
+38.07,
+-224.66
+]
+},
+"guests:3020556087.kitchen": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+28.5,
+852.06,
+-206.5,
+55.5,
+852.06,
+-206.5,
+55.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-231.5,
+55.5,
+856.06,
+-206.5,
+28.5,
+856.06,
+-206.5
+],
+"ceilAt": [
+51.62,
+-217.22
+]
+},
+"guests:3020556087.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+28.5,
+852.06,
+-231.5,
+28.5,
+852.06,
+-206.5,
+55.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-231.5,
+29.73,
+856.06,
+-210.75,
+29.73,
+856.06,
+-216.25
+],
+"ceilAt": [
+51.62,
+-228.58
+]
+},
+"guests:3020556087.bedroom": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 26,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+28.5,
+856.26,
+-206.5,
+55.5,
+856.26,
+-206.5,
+55.5,
+856.26,
+-231.5
+],
+"ceilTri": [
+28.5,
+860.14,
+-206.5,
+28.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+39.15,
+-215.64
+]
+},
+"guests:3020556087.bedroom2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 26,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+55.5,
+856.26,
+-231.5,
+28.5,
+856.26,
+-231.5,
+28.73,
+856.26,
+-216.25
+],
+"ceilTri": [
+28.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+39.15,
+-228
+]
+},
+"guests:3020556087.bedroom3": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 26,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+28.5,
+856.26,
+-206.5,
+55.5,
+856.26,
+-206.5,
+55.5,
+856.26,
+-231.5
+],
+"ceilTri": [
+28.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+52.02,
+-217.22
+]
+},
+"guests:3020556087.store2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 11,
+"floorWhat": "mesh in interior:guests",
+"ceilWhat": "mesh in interior:guests",
+"floorTri": [
+29.73,
+856.26,
+-210.75,
+28.5,
+856.26,
+-206.5,
+55.5,
+856.26,
+-231.5
+],
+"ceilTri": [
+28.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-231.5,
+55.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+52.02,
+-228.58
+]
+},
+"granary:3020556087.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:granary",
+"ceilWhat": "mesh in interior:granary",
+"floorTri": [
+-55.5,
+852.06,
+-206.5,
+-28.5,
+852.06,
+-206.5,
+-28.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+-29.73,
+856.06,
+-216.25,
+-55.5,
+856.06,
+-231.5,
+-28.5,
+856.06,
+-231.5
+],
+"ceilAt": [
+-31.08,
+-224.66
+]
+},
+"granary:3020556087.store2": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:granary",
+"ceilWhat": "mesh in interior:granary",
+"floorTri": [
+-55.5,
+852.06,
+-231.5,
+-55.5,
+852.06,
+-206.5,
+-28.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+-29.73,
+856.06,
+-216.25,
+-55.5,
+856.06,
+-231.5,
+-28.5,
+856.06,
+-231.5
+],
+"ceilAt": [
+-42.4,
+-227.81
+]
+},
+"granary:3020556087.store3": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:granary",
+"ceilWhat": "mesh in interior:granary",
+"floorTri": [
+-55.5,
+852.06,
+-206.5,
+-28.5,
+852.06,
+-206.5,
+-28.5,
+852.06,
+-231.5
+],
+"ceilTri": [
+-29.73,
+856.06,
+-210.75,
+-55.5,
+856.06,
+-206.5,
+-55.5,
+856.06,
+-231.5
+],
+"ceilAt": [
+-42.4,
+-215.12
+]
+},
+"granary:3020556087.dormitory": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 36,
+"floorWhat": "mesh in interior:granary",
+"ceilWhat": "mesh in interior:granary",
+"floorTri": [
+-28.5,
+856.26,
+-231.5,
+-55.5,
+856.26,
+-231.5,
+-29.73,
+856.26,
+-216.25
+],
+"ceilTri": [
+-55.5,
+860.14,
+-231.5,
+-28.5,
+860.14,
+-231.5,
+-28.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+-33.85,
+-224.66
+]
+},
+"granary:3020556087.store4": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 11,
+"floorWhat": "mesh in interior:granary",
+"ceilWhat": "mesh in interior:granary",
+"floorTri": [
+-55.5,
+856.26,
+-231.5,
+-55.5,
+856.26,
+-206.5,
+-29.73,
+856.26,
+-210.75
+],
+"ceilTri": [
+-55.5,
+860.14,
+-206.5,
+-55.5,
+860.14,
+-231.5,
+-28.5,
+860.14,
+-206.5
+],
+"ceilAt": [
+-49.91,
+-224.66
+]
+},
+"labrang:2485363007.lobby": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 21,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-164.5
+],
+"ceilAt": [
+12.35,
+-172.74
+]
+},
+"labrang:2485363007.guard": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 14,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-164.5
+],
+"ceilAt": [
+12.35,
+-185.85
+]
+},
+"labrang:2485363007.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+852.06,
+-199.5,
+-17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-164.5
+],
+"ceilAt": [
+12.35,
+-196.7
+]
+},
+"labrang:2485363007.study": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+852.06,
+-199.5,
+-17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-164.5
+],
+"ceilAt": [
+-2.7,
+-189.96
+]
+},
+"labrang:2485363007.hall": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 33,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+852.06,
+-199.5,
+-17.5,
+852.06,
+-164.5,
+17.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+8.5,
+856.06,
+-165.73,
+-17.5,
+856.06,
+-199.5,
+17.5,
+856.06,
+-164.5
+],
+"ceilAt": [
+-9.78,
+-189.96
+]
+},
+"labrang:2485363007.audience": {
+"floor": 856.26,
+"ceiling": 860.26,
+"pieces": 61,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+856.26,
+-164.5,
+17.5,
+856.26,
+-199.5,
+-17.5,
+856.26,
+-199.5
+],
+"ceilTri": [
+-17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-164.5
+],
+"ceilAt": [
+13.02,
+-180.82
+]
+},
+"labrang:2485363007.study2": {
+"floor": 856.26,
+"ceiling": 860.26,
+"pieces": 16,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+856.26,
+-164.5,
+17.5,
+856.26,
+-199.5,
+-17.5,
+856.26,
+-199.5
+],
+"ceilTri": [
+-17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-164.5
+],
+"ceilAt": [
+13.02,
+-195.95
+]
+},
+"labrang:2485363007.committee": {
+"floor": 856.26,
+"ceiling": 860.26,
+"pieces": 23,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+856.26,
+-199.5,
+3,
+856.26,
+-165.73,
+8.5,
+856.26,
+-165.73
+],
+"ceilTri": [
+0.25,
+860.26,
+-165.73,
+-17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-164.5
+],
+"ceilAt": [
+-3.71,
+-177.73
+]
+},
+"labrang:2485363007.library": {
+"floor": 856.26,
+"ceiling": 860.26,
+"pieces": 30,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+856.26,
+-164.5,
+17.5,
+856.26,
+-199.5,
+-17.5,
+856.26,
+-199.5
+],
+"ceilTri": [
+-17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-199.5,
+17.5,
+860.26,
+-164.5
+],
+"ceilAt": [
+-3.71,
+-194.81
+]
+},
+"labrang:2485363007.cell": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 3,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+860.46,
+-164.5,
+-17.5,
+860.46,
+-199.5,
+0.25,
+860.46,
+-165.73
+],
+"ceilTri": [
+3,
+864.46,
+-164.73,
+-17.5,
+864.46,
+-164.5,
+-17.5,
+864.46,
+-199.5
+],
+"ceilAt": [
+-0.38,
+-169.71
+]
+},
+"labrang:2485363007.cell2": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 4,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+860.46,
+-164.5,
+17.5,
+860.46,
+-199.5,
+-17.5,
+860.46,
+-199.5
+],
+"ceilTri": [
+-17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-164.5
+],
+"ceilAt": [
+13.15,
+-169.71
+]
+},
+"labrang:2485363007.chamber": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 21,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+860.46,
+-164.5,
+17.5,
+860.46,
+-199.5,
+-17.5,
+860.46,
+-199.5
+],
+"ceilTri": [
+-17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-164.5
+],
+"ceilAt": [
+10.93,
+-191.84
+]
+},
+"labrang:2485363007.bedroom": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 26,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+860.46,
+-199.5,
+-5.25,
+860.46,
+-165.73,
+0.25,
+860.46,
+-165.73
+],
+"ceilTri": [
+3,
+864.46,
+-164.73,
+-17.5,
+864.46,
+-164.5,
+-17.5,
+864.46,
+-199.5
+],
+"ceilAt": [
+-9.36,
+-181.76
+]
+},
+"labrang:2485363007.study3": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 13,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+-17.5,
+860.46,
+-199.5,
+-17.5,
+860.46,
+-164.5,
+-5.25,
+860.46,
+-164.73
+],
+"ceilTri": [
+3,
+864.46,
+-164.73,
+-17.5,
+864.46,
+-164.5,
+-17.5,
+864.46,
+-199.5
+],
+"ceilAt": [
+-9.36,
+-171.54
+]
+},
+"labrang:2485363007.shrine": {
+"floor": 860.46,
+"ceiling": 864.46,
+"pieces": 29,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+860.46,
+-164.5,
+17.5,
+860.46,
+-199.5,
+-17.5,
+860.46,
+-199.5
+],
+"ceilTri": [
+-17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-199.5,
+17.5,
+864.46,
+-164.5
+],
+"ceilAt": [
+-9.36,
+-195.35
+]
+},
+"labrang:2485363007.shrine2": {
+"floor": 864.66,
+"ceiling": 868.54,
+"pieces": 31,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+864.66,
+-164.5,
+17.5,
+864.66,
+-199.5,
+-17.5,
+864.66,
+-199.5
+],
+"ceilTri": [
+-17.5,
+868.54,
+-199.5,
+17.5,
+868.54,
+-199.5,
+17.5,
+868.54,
+-164.5
+],
+"ceilAt": [
+12.29,
+-189.96
+]
+},
+"labrang:2485363007.gallery": {
+"floor": 864.66,
+"ceiling": 868.54,
+"pieces": 27,
+"floorWhat": "mesh in interior:labrang",
+"ceilWhat": "mesh in interior:labrang",
+"floorTri": [
+17.5,
+864.66,
+-164.5,
+17.5,
+864.66,
+-199.5,
+-17.5,
+864.66,
+-199.5
+],
+"ceilTri": [
+-17.5,
+868.54,
+-199.5,
+17.5,
+868.54,
+-199.5,
+17.5,
+868.54,
+-164.5
+],
+"ceilAt": [
+-5.69,
+-189.96
+]
+},
+"household:3150502879.kitchen": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:household",
+"ceilWhat": "mesh in interior:household",
+"floorTri": [
+20.5,
+852.06,
+-199.5,
+20.5,
+852.06,
+-184.5,
+31.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+30.27,
+856.06,
+-197.75,
+30.27,
+856.06,
+-192.25,
+20.5,
+856.06,
+-199.19
+],
+"ceilAt": [
+28.44,
+-197
+]
+},
+"household:3150502879.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 8,
+"floorWhat": "mesh in interior:household",
+"ceilWhat": "mesh in interior:household",
+"floorTri": [
+20.5,
+852.06,
+-184.5,
+31.5,
+852.06,
+-184.5,
+31.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+31.5,
+856.06,
+-184.81,
+20.5,
+856.06,
+-184.81,
+31.27,
+856.06,
+-192.25
+],
+"ceilAt": [
+28.44,
+-189.04
+]
+},
+"household:3150502879.store2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 11,
+"floorWhat": "mesh in interior:household",
+"ceilWhat": "mesh in interior:household",
+"floorTri": [
+20.5,
+856.26,
+-199.19,
+30.27,
+856.26,
+-192.25,
+30.27,
+856.26,
+-197.75
+],
+"ceilTri": [
+20.5,
+860.14,
+-199.19,
+31.5,
+860.14,
+-199.19,
+31.5,
+860.14,
+-184.81
+],
+"ceilAt": [
+28.44,
+-195.22
+]
+},
+"novrange:4025124541.school": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 33,
+"floorWhat": "mesh in interior:novrange",
+"ceilWhat": "mesh in interior:novrange",
+"floorTri": [
+-56.5,
+852.06,
+-136.5,
+-49.5,
+852.06,
+-136.5,
+-49.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-49.5,
+856.06,
+-137.76,
+-56.5,
+856.06,
+-137.76,
+-49.73,
+856.06,
+-170.75
+],
+"ceilAt": [
+-51.48,
+-160.7
+]
+},
+"novrange:4025124541.school2": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 33,
+"floorWhat": "mesh in interior:novrange",
+"ceilWhat": "mesh in interior:novrange",
+"floorTri": [
+-56.5,
+852.06,
+-199.5,
+-56.5,
+852.06,
+-136.5,
+-49.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-50.73,
+856.06,
+-176.25,
+-56.5,
+856.06,
+-198.24,
+-49.5,
+856.06,
+-198.24
+],
+"ceilAt": [
+-51.48,
+-184.67
+]
+},
+"novrange:4025124541.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 8,
+"floorWhat": "mesh in interior:novrange",
+"ceilWhat": "mesh in interior:novrange",
+"floorTri": [
+-56.5,
+852.06,
+-199.5,
+-56.5,
+852.06,
+-136.5,
+-49.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+-50.73,
+856.06,
+-176.25,
+-56.5,
+856.06,
+-198.24,
+-49.5,
+856.06,
+-198.24
+],
+"ceilAt": [
+-51.48,
+-196.88
+]
+},
+"novrange:4025124541.dormitory": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 36,
+"floorWhat": "mesh in interior:novrange",
+"ceilWhat": "mesh in interior:novrange",
+"floorTri": [
+-49.5,
+856.26,
+-198.24,
+-56.5,
+856.26,
+-198.24,
+-50.73,
+856.26,
+-176.25
+],
+"ceilTri": [
+-56.5,
+860.14,
+-198.24,
+-49.5,
+860.14,
+-198.24,
+-49.5,
+860.14,
+-137.76
+],
+"ceilAt": [
+-51.48,
+-189.95
+]
+},
+"novrange:4025124541.dormitory2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 36,
+"floorWhat": "mesh in interior:novrange",
+"ceilWhat": "mesh in interior:novrange",
+"floorTri": [
+-49.73,
+856.26,
+-170.75,
+-56.5,
+856.26,
+-137.76,
+-49.5,
+856.26,
+-137.76
+],
+"ceilTri": [
+-56.5,
+860.14,
+-198.24,
+-49.5,
+860.14,
+-198.24,
+-49.5,
+860.14,
+-137.76
+],
+"ceilAt": [
+-51.48,
+-159.85
+]
+},
+"novmaster:2760158794.study": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:novmaster",
+"ceilWhat": "mesh in interior:novmaster",
+"floorTri": [
+-46.5,
+852.06,
+-130.5,
+-31.5,
+852.06,
+-130.5,
+-31.5,
+852.06,
+-137.5
+],
+"ceilTri": [
+-38.25,
+856.06,
+-131.73,
+-46.19,
+856.06,
+-137.5,
+-31.81,
+856.06,
+-137.5
+],
+"ceilAt": [
+-35.64,
+-135.52
+]
+},
+"novmaster:2760158794.bedroom": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 24,
+"floorWhat": "mesh in interior:novmaster",
+"ceilWhat": "mesh in interior:novmaster",
+"floorTri": [
+-31.81,
+856.26,
+-137.5,
+-46.19,
+856.26,
+-137.5,
+-38.25,
+856.26,
+-131.73
+],
+"ceilTri": [
+-46.19,
+860.14,
+-137.5,
+-31.81,
+860.14,
+-137.5,
+-31.81,
+860.14,
+-130.5
+],
+"ceilAt": [
+-35.78,
+-135.52
+]
+},
+"infirmary:2320577752.dormitory": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 36,
+"floorWhat": "mesh in interior:infirmary",
+"ceilWhat": "mesh in interior:infirmary",
+"floorTri": [
+38.5,
+852.06,
+-176.5,
+55.5,
+852.06,
+-176.5,
+55.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-199.5,
+55.5,
+856.06,
+-176.5,
+38.5,
+856.06,
+-176.5
+],
+"ceilAt": [
+50.82,
+-185.65
+]
+},
+"infirmary:2320577752.kitchen": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:infirmary",
+"ceilWhat": "mesh in interior:infirmary",
+"floorTri": [
+38.5,
+852.06,
+-199.5,
+38.5,
+852.06,
+-176.5,
+55.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-199.5,
+39.73,
+856.06,
+-191,
+39.73,
+856.06,
+-196.5
+],
+"ceilAt": [
+45.78,
+-196.54
+]
+},
+"infirmary:2320577752.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 9,
+"floorWhat": "mesh in interior:infirmary",
+"ceilWhat": "mesh in interior:infirmary",
+"floorTri": [
+38.5,
+852.06,
+-176.5,
+55.5,
+852.06,
+-176.5,
+55.5,
+852.06,
+-199.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-199.5,
+55.5,
+856.06,
+-176.5,
+38.5,
+856.06,
+-176.5
+],
+"ceilAt": [
+53.47,
+-196.54
+]
+},
+"infirmary:2320577752.dormitory2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 36,
+"floorWhat": "mesh in interior:infirmary",
+"ceilWhat": "mesh in interior:infirmary",
+"floorTri": [
+39.73,
+856.26,
+-191,
+38.5,
+856.26,
+-176.5,
+55.5,
+856.26,
+-199.5
+],
+"ceilTri": [
+38.5,
+860.14,
+-199.5,
+55.5,
+860.14,
+-199.5,
+55.5,
+860.14,
+-176.5
+],
+"ceilAt": [
+50.82,
+-195.25
+]
+},
+"infirmary:2320577752.study": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 13,
+"floorWhat": "mesh in interior:infirmary",
+"ceilWhat": "mesh in interior:infirmary",
+"floorTri": [
+38.5,
+856.26,
+-176.5,
+55.5,
+856.26,
+-176.5,
+55.5,
+856.26,
+-199.5
+],
+"ceilTri": [
+38.5,
+860.14,
+-176.5,
+38.5,
+860.14,
+-199.5,
+55.5,
+860.14,
+-176.5
+],
+"ceilAt": [
+50.82,
+-182.16
+]
+},
+"school:717865770.school": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 28,
+"floorWhat": "mesh in interior:school",
+"ceilWhat": "mesh in interior:school",
+"floorTri": [
+34.5,
+852.06,
+-134.5,
+55.5,
+852.06,
+-134.5,
+55.5,
+852.06,
+-171.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-171.5,
+55.5,
+856.06,
+-134.5,
+34.5,
+856.06,
+-134.5
+],
+"ceilAt": [
+49.74,
+-149.21
+]
+},
+"school:717865770.school2": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 28,
+"floorWhat": "mesh in interior:school",
+"ceilWhat": "mesh in interior:school",
+"floorTri": [
+34.5,
+852.06,
+-171.5,
+34.5,
+852.06,
+-134.5,
+55.5,
+852.06,
+-171.5
+],
+"ceilTri": [
+34.73,
+856.06,
+-161.25,
+34.5,
+856.06,
+-171.5,
+55.5,
+856.06,
+-171.5
+],
+"ceilAt": [
+42.64,
+-166.82
+]
+},
+"school:717865770.library": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 29,
+"floorWhat": "mesh in interior:school",
+"ceilWhat": "mesh in interior:school",
+"floorTri": [
+34.5,
+852.06,
+-171.5,
+34.5,
+852.06,
+-134.5,
+55.5,
+852.06,
+-171.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-171.5,
+34.5,
+856.06,
+-134.5,
+35.73,
+856.06,
+-155.75
+],
+"ceilAt": [
+52.71,
+-166.82
+]
+},
+"school:717865770.dormitory": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 36,
+"floorWhat": "mesh in interior:school",
+"ceilWhat": "mesh in interior:school",
+"floorTri": [
+34.5,
+856.26,
+-134.5,
+55.5,
+856.26,
+-134.5,
+55.5,
+856.26,
+-171.5
+],
+"ceilTri": [
+34.5,
+860.14,
+-171.5,
+55.5,
+860.14,
+-171.5,
+55.5,
+860.14,
+-134.5
+],
+"ceilAt": [
+49.74,
+-154.86
+]
+},
+"school:717865770.study": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 13,
+"floorWhat": "mesh in interior:school",
+"ceilWhat": "mesh in interior:school",
+"floorTri": [
+55.5,
+856.26,
+-171.5,
+34.5,
+856.26,
+-171.5,
+34.73,
+856.26,
+-161.25
+],
+"ceilTri": [
+34.5,
+860.14,
+-171.5,
+55.5,
+860.14,
+-171.5,
+55.5,
+860.14,
+-134.5
+],
+"ceilAt": [
+49.74,
+-168.91
+]
+},
+"kitchen:4250707449.kitchen": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 17,
+"floorWhat": "mesh in interior:kitchen",
+"ceilWhat": "mesh in interior:kitchen",
+"floorTri": [
+-55.5,
+852.06,
+-127.5,
+-55.5,
+852.06,
+-106.5,
+-34.5,
+852.06,
+-127.5
+],
+"ceilTri": [
+-35.73,
+856.06,
+-125.5,
+-35.73,
+856.06,
+-120,
+-55.5,
+856.06,
+-127.5
+],
+"ceilAt": [
+-40.26,
+-124.04
+]
+},
+"kitchen:4250707449.store": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 11,
+"floorWhat": "mesh in interior:kitchen",
+"ceilWhat": "mesh in interior:kitchen",
+"floorTri": [
+-55.5,
+852.06,
+-106.5,
+-34.5,
+852.06,
+-106.5,
+-34.5,
+852.06,
+-127.5
+],
+"ceilTri": [
+-34.5,
+856.06,
+-106.5,
+-55.5,
+856.06,
+-106.5,
+-34.73,
+856.06,
+-120
+],
+"ceilAt": [
+-40.26,
+-112.85
+]
+},
+"kitchen:4250707449.store2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 11,
+"floorWhat": "mesh in interior:kitchen",
+"ceilWhat": "mesh in interior:kitchen",
+"floorTri": [
+-55.5,
+856.26,
+-127.5,
+-35.73,
+856.26,
+-120,
+-35.73,
+856.26,
+-125.5
+],
+"ceilTri": [
+-55.5,
+860.14,
+-127.5,
+-34.5,
+860.14,
+-127.5,
+-34.5,
+860.14,
+-106.5
+],
+"ceilAt": [
+-40.26,
+-121.74
+]
+},
+"refectory:40826203.hall": {
+"floor": 852.06,
+"ceiling": 855.94,
+"pieces": 33,
+"floorWhat": "mesh in interior:refectory",
+"ceilWhat": "mesh in interior:refectory",
+"floorTri": [
+-55.5,
+852.06,
+-103.5,
+-55.5,
+852.06,
+-76.5,
+-34.5,
+852.06,
+-103.5
+],
+"ceilTri": [
+-55.5,
+855.94,
+-103.5,
+-34.5,
+855.94,
+-103.5,
+-34.5,
+855.94,
+-76.5
+],
+"ceilAt": [
+-40.26,
+-98.9
+]
+},
+"refectory:40826203.kitchen": {
+"floor": 852.06,
+"ceiling": 855.94,
+"pieces": 17,
+"floorWhat": "mesh in interior:refectory",
+"ceilWhat": "mesh in interior:refectory",
+"floorTri": [
+-55.5,
+852.06,
+-76.5,
+-34.5,
+852.06,
+-76.5,
+-34.5,
+852.06,
+-103.5
+],
+"ceilTri": [
+-55.5,
+855.94,
+-103.5,
+-34.5,
+855.94,
+-103.5,
+-34.5,
+855.94,
+-76.5
+],
+"ceilAt": [
+-40.26,
+-84.12
+]
+},
+"lights:2357295299.shrine": {
+"floor": 852.06,
+"ceiling": 856.06,
+"pieces": 31,
+"floorWhat": "mesh in interior:lights",
+"ceilWhat": "mesh in interior:lights",
+"floorTri": [
+34.5,
+852.06,
+-127.5,
+34.5,
+852.06,
+-104.5,
+55.5,
+852.06,
+-127.5
+],
+"ceilTri": [
+55.5,
+856.06,
+-127.5,
+34.5,
+856.06,
+-104.5,
+35.73,
+856.06,
+-118.75
+],
+"ceilAt": [
+49.74,
+-121.2
+]
+},
+"lights:2357295299.library": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 29,
+"floorWhat": "mesh in interior:lights",
+"ceilWhat": "mesh in interior:lights",
+"floorTri": [
+35.73,
+856.26,
+-118.75,
+34.5,
+856.26,
+-104.5,
+55.5,
+856.26,
+-127.5
+],
+"ceilTri": [
+34.5,
+860.14,
+-127.5,
+55.5,
+860.14,
+-127.5,
+55.5,
+860.14,
+-104.5
+],
+"ceilAt": [
+49.74,
+-124.27
+]
+},
+"lights:2357295299.library2": {
+"floor": 856.26,
+"ceiling": 860.14,
+"pieces": 30,
+"floorWhat": "mesh in interior:lights",
+"ceilWhat": "mesh in interior:lights",
+"floorTri": [
+34.5,
+856.26,
+-104.5,
+55.5,
+856.26,
+-104.5,
+55.5,
+856.26,
+-127.5
+],
+"ceilTri": [
+34.5,
+860.14,
+-127.5,
+55.5,
+860.14,
+-127.5,
+55.5,
+860.14,
+-104.5
+],
+"ceilAt": [
+49.74,
+-112.91
+]
+},
+"butter:4079705380.shrine": {
+"floor": 852.06,
+"ceiling": 855.94,
+"pieces": 31,
+"floorWhat": "mesh in interior:butter",
+"ceilWhat": "mesh in interior:butter",
+"floorTri": [
+36.5,
+852.06,
+-78.5,
+55.5,
+852.06,
+-78.5,
+55.5,
+852.06,
+-99.5
+],
+"ceilTri": [
+36.5,
+855.94,
+-99.5,
+55.5,
+855.94,
+-99.5,
+55.5,
+855.94,
+-78.5
+],
+"ceilAt": [
+50.28,
+-88.68
+]
+},
+"butter:4079705380.store": {
+"floor": 852.06,
+"ceiling": 855.94,
+"pieces": 11,
+"floorWhat": "mesh in interior:butter",
+"ceilWhat": "mesh in interior:butter",
+"floorTri": [
+36.5,
+852.06,
+-99.5,
+36.5,
+852.06,
+-78.5,
+55.5,
+852.06,
+-99.5
+],
+"ceilTri": [
+36.5,
+855.94,
+-99.5,
+55.5,
+855.94,
+-99.5,
+55.5,
+855.94,
+-78.5
+],
+"ceilAt": [
+50.28,
+-97.46
+]
+},
+"generator:50499909.workshop": {
+"floor": 857.89,
+"ceiling": 861.77,
+"pieces": 16,
+"floorWhat": "mesh in interior:generator",
+"ceilWhat": "mesh in interior:generator",
+"floorTri": [
+-23.5,
+857.89,
+-42.5,
+-8.5,
+857.89,
+-42.5,
+-8.5,
+857.89,
+-59.5
+],
+"ceilTri": [
+-23.5,
+861.77,
+-59.5,
+-8.5,
+861.77,
+-59.5,
+-8.5,
+861.77,
+-42.5
+],
+"ceilAt": [
+-12.64,
+-51.09
+]
+},
+"generator:50499909.store": {
+"floor": 857.89,
+"ceiling": 861.77,
+"pieces": 9,
+"floorWhat": "mesh in interior:generator",
+"ceilWhat": "mesh in interior:generator",
+"floorTri": [
+-23.5,
+857.89,
+-59.5,
+-23.5,
+857.89,
+-42.5,
+-8.5,
+857.89,
+-59.5
+],
+"ceilTri": [
+-23.5,
+861.77,
+-59.5,
+-8.5,
+861.77,
+-59.5,
+-8.5,
+861.77,
+-42.5
+],
+"ceilAt": [
+-12.64,
+-57.95
+]
+},
+"workshop:2464912947.workshop": {
+"floor": 857.2,
+"ceiling": 861.08,
+"pieces": 13,
+"floorWhat": "mesh in interior:workshop",
+"ceilWhat": "mesh in interior:workshop",
+"floorTri": [
+8.5,
+857.2,
+-46.5,
+21.5,
+857.2,
+-46.5,
+21.5,
+857.2,
+-59.5
+],
+"ceilTri": [
+8.5,
+861.08,
+-59.5,
+21.5,
+861.08,
+-59.5,
+21.5,
+861.08,
+-46.5
+],
+"ceilAt": [
+18.95,
+-55.9
+]
+},
+"workshop:2464912947.store": {
+"floor": 857.2,
+"ceiling": 861.08,
+"pieces": 7,
+"floorWhat": "mesh in interior:workshop",
+"ceilWhat": "mesh in interior:workshop",
+"floorTri": [
+8.5,
+857.2,
+-59.5,
+8.5,
+857.2,
+-46.5,
+21.5,
+857.2,
+-59.5
+],
+"ceilTri": [
+8.5,
+861.08,
+-46.5,
+8.5,
+861.08,
+-59.5,
+21.5,
+861.08,
+-46.5
+],
+"ceilAt": [
+11.46,
+-55.9
+]
+}
+}
+}

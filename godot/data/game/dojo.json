@@ -1,16 +1,16 @@
 {
-	"_note": "The dojo (krator/kdojo.gd; the owner, 2026-12-04: a dojo room in Longsong's main monastery, close to an exterior entrance and marked with a sign; a sparring floor with an ongoing sparring contest the player can take part in, and a nearby gym with the training equipment). Longsong's is the White Palace's drill hall (the case's room wp.k0.drill, 'the drill hall (mats, the wall of forms, staves)', 36.4 x 7.4 m on the front range's ground storey, y 40), whose door opens straight onto the Debate Court's gallery. Points are in the case's page frame (metres; KGameSession.npc_world / the monastery's to_world). Station yaw: the trainee stands on the station's +z side; 0 puts her south of it (+z, toward the court), PI north, PI/2 east, -PI/2 west. The east end of the hall holds the Lower Gate's west drum (centre about (-46.6, 25), R 3.6, inside the room's box): nothing stands east of x -50.5. The bout: first to `to_win` points; an exchange every `exchange_s` (the player's choice waits `choose_s`); `base` the points a use is worth before the Kenshi rule (KCombatStats.skill_gain: more against the stronger). Read through the registry as growth.dojo (the Sim master cd64f8077, the owner's ruling 2026-12-04: sparring is training, base 0.000402 an exchange, tapered and capped at 50 like a dummy; the bout's rules kept).",
+	"_note": "The dojo (krator/kdojo.gd; the owner, 2026-12-04: a dojo room in Longsong's main monastery, close to an exterior entrance and marked with a sign; a sparring floor with an ongoing sparring contest the player can take part in, and a nearby gym with the training equipment). Longsong's is the White Palace's drill hall (the case's room wp.k0.drill, 'the drill hall (mats, the wall of forms, staves)', 36.4 x 7.4 m on the front range's ground storey, y 40), whose door (x -57, the sign over it on both faces) opens straight into the School's west corridor (2026-12-07: it was drawn at x -61 into the wall between them, the sign over no door). Points are in the case's page frame (metres; KGameSession.npc_world / the monastery's to_world). Station yaw: the trainee stands on the station's +z side; 0 puts her south of it (+z, toward the court), PI north, PI/2 east, -PI/2 west. The east end of the hall holds the Lower Gate's west drum (centre about (-46.6, 25), R 3.6, inside the room's box): nothing stands east of x -50.5. The bout: first to `to_win` points; an exchange every `exchange_s` (the player's choice waits `choose_s`); `base` the points a use is worth before the Kenshi rule (KCombatStats.skill_gain: more against the stronger). Read through the registry as growth.dojo (the Sim master cd64f8077, the owner's ruling 2026-12-04: sparring is training, base 0.000402 an exchange, tapered and capped at 50 like a dummy; the bout's rules kept).",
 	"longsong": {
 		"room": "wp.k0.drill",
 		"name": "The dojo of the School (the drill hall)",
 		"floor_y": 40.0,
-		"door": [-61.0, 40.0, 29.2],
-		"sign": {"at": [-61.0, 42.75, 30.87], "yaw": 0.0, "size": [1.6, 0.8], "title": "The dojo of the School", "line": "The floor teaches what the wood cannot"},
-		"sign_in": {"at": [-61.0, 42.75, 29.06], "yaw": 3.14159, "size": [1.6, 0.8], "title": "The dojo of the School", "line": "Bow on, bow off"},
+		"door": [-57.0, 40.0, 29.2],
+		"sign": {"at": [-57.0, 43.3, 30.87], "yaw": 0.0, "size": [1.6, 0.8], "title": "The dojo of the School", "line": "The floor teaches what the wood cannot"},
+		"sign_in": {"at": [-57.0, 43.3, 29.06], "yaw": 3.14159, "size": [1.6, 0.8], "title": "The dojo of the School", "line": "Bow on, bow off"},
 		"mat": {"centre": [-61.0, 40.0, 25.4], "size": [6.4, 5.2]},
 		"master": {"id": "mat_master", "name": "Sister Pema", "spot": [-61.0, 40.0, 28.35], "face": [-61.0, 40.0, 25.4],
 			"preset": {"id": "npc_pema", "name": "Sister Pema", "culture": "historians", "gender": "female", "tier": "skywatch_visiting_scholar", "preset_kind": "pc", "seed": 311, "morph": {"height": 0.05, "muscle": 0.45, "weight": -0.1, "age": 0.4}, "subtitle": "Master of the Floor"}},
-		"bench": [[-64.6, 40.0, 22.6], [-63.6, 40.0, 22.6], [-58.4, 40.0, 22.6], [-57.4, 40.0, 22.6], [-64.6, 40.0, 28.2], [-57.4, 40.0, 28.2]],
+		"bench": [[-64.6, 40.0, 22.6], [-63.6, 40.0, 22.6], [-58.4, 40.0, 22.6], [-57.4, 40.0, 22.6], [-64.6, 40.0, 28.2], [-63.6, 40.0, 28.2]],
 		"fighters": [
 			{"id": "dorje", "name": "Novice Dorje", "preset": {"id": "npc_dorje", "name": "Novice Dorje", "culture": "historians", "gender": "male", "preset_kind": "pc", "seed": 501, "morph": {"height": 0.2, "muscle": 0.5, "weight": 0.1, "age": -0.3}, "subtitle": "Novice of the Order",
 				"outfit": {"head": "-", "torso": "order_m_novice_shirt", "gloves": "-", "legs": "order_m_novice_skirt", "feet": "order_m_sandals", "back": "-"},
@@ -37,7 +37,7 @@
 			["drill_gong", [-51.9, 40.0, 22.8], 0.0],
 			["sand_table", [-55.4, 40.0, 25.0], 0.0],
 			["mechanism_bench", [-52.3, 40.0, 25.0], 0.0],
-			["gravel_walk", [-54.1, 40.0, 27.95], 0.0],
+			["gravel_walk", [-53.3, 40.0, 27.95], 0.0],
 			["practice_cot", [-66.9, 40.0, 28.45], 3.14159],
 			["archery_butt", [-78.3, 40.0, 28.2], 1.5708]
 		],

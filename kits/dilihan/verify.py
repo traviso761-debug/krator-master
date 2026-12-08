@@ -3,6 +3,7 @@
 and tools/harness.py):
 
     python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan.html --assert --size 960x600 --out kits/dilihan/shots
+    python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan-halls.html --assert   # the Order's chapterhouse (build.py --halls)
 """
 import os, sys
 
@@ -70,6 +71,10 @@ EXTRA_JS = r"""() => {
 }"""
 
 if __name__ == '__main__':
+    if any(os.path.basename(a).startswith('dilihan-halls') for a in sys.argv[1:]):   # build.py --halls (kits/iziz-vernacular/hall_verify.py)
+        import hall_verify
+        sheet_verify.run('dilihan', extra=hall_verify.hall_js('DLHALL', chapters=True))
+        sys.exit(0)
     is_mod_arg = any('dilihan-modular' in a for a in sys.argv[1:])
     mod_views = (
         'Overview|Poor — Dogtrot Cottages & Jali Pergola Workyards|'

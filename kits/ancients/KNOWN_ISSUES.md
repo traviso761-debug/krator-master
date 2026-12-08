@@ -1259,3 +1259,22 @@ Iris, the Hive, the Star, the Abacus), north of the first ten on the engines she
   from the face's normal); the earlier engines' plates are untouched.
 - The Coil's sails are plates, not the reference's triangles; the Vigil's eyes are lit squares behind a round port; the Procession's
   inner machinery is boxes. Detail passes to come with the owner's eye.
+
+## As built (the 2026-12-07 sweep: the as-built tool's runs on `claude/longsong-asbuilt` and `claude/asbuilt-checks-d324df`)
+
+- [ ] **The plates keep no stairs, and their cores are not stacked** (`kits/ancients-interiors` `35-ai-plates.js`): a bar plate ends
+  in a `core` room, but no stair is recorded between storeys. The as-built adapters link each core to the nearest core over it
+  (within 15 m, overlapping: `coreLinks`), and still Arcodiga has 3,280 of 3,319 rooms cut off (groups 439 to 400) and Stonebow
+  5,808 of 5,912 (the bow's bars shrink from 220 to 92 m half-length, cores at the ends): successive storeys' cores do not stand
+  over each other, and no stack reaches a storey with a street door. The plans need stairs (`B.stairs[].rooms`) or stacked cores;
+  kits/interiors' life nav needs them too. Every target on the plates: Arckibuz, Theodiga, Arcoforte, the interiors row.
+- [ ] **The ruin pass closes doorways**: `8zz-interiors.js` `interiorPass` draws a broken partition's stub with `door: null`
+  (Arckibuz 66, Arcodiga 259, Stonebow 374 "not opened"). A build fix, not made.
+- [ ] **Arcoforte draws a cutaway unit's partitions only when the unit is opened** (`ensureUnitView`) and marks them probeSkip: a
+  probe must open every unit (`ARCOFORTE_HOST.showUnit(cu, top)`) and read `af:storey:*` despite probeSkip.
+- [x] **`kput` threw on the retired `figB`/`figH`**: 9280ab8dd removed the `kdef`s but about 85 `kput` callers remained across 28
+  fragments and their vendored copies (the Podium among them). Fixed in 9691a2eb8: a guard in `kput` in the 10 copies of
+  `30-kit.js`, each caller keeping its `rng()` draws (`check_vendor`: 0 over baseline).
+- [ ] **Theodiga today: the scrap houses' interiors were planned inside solid battered blocks** (the leaf stood on the face): the
+  XAK bundle was built without hollow walls. `th_xak()` in `build.py` asks `hollow=True` on `claude/asbuilt-arcologies-f98e9e`,
+  not on `main` yet.

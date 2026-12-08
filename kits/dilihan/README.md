@@ -15,6 +15,15 @@ python3 tools/build.py kits/dilihan
 KRATOR_CHROME=/usr/bin/chromium python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan.html --assert --no-cache --size 960x600 --out kits/dilihan/shots
 ```
 
+**The Order's chapterhouse at Dilihan** (HM-13b; `core/hall/PLAN-CHAPTERHOUSES.md`, C2; 2026-12-07): `python3 tools/build.py kits/dilihan --halls`
+writes `dist/dilihan-halls.html`; `python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan-halls.html --assert` checks it (the halls'
+checks, `kits/iziz-vernacular/hall_verify.py`, in its chapters-only mode). `extra/87hr-dil-hall-record.js` is `DLHALL`, the kit's spec on
+`core/hall` (`[G data]`: `DLHALL.hall({node, seed})`, `validate`, `layout`, `lights`); `extra/87hs-dil-halls.js` is its dress and the def
+`dil_hall_chapter` (`o.cut` `ground` or `upper` opens a storey), drawn by the Vernacular layer's `vncDraw` (`kits/iziz-vernacular/extra/87hc`,
+read in place): oxblood brick on laterite, cream lime stringcourses and orange fascias, hipped terracotta with louvered monitors, a brick
+jali parapet on the upper gallery, the turquoise impluvium in the forecourt, zeer jars, orange shade sails over the court, and the tower a
+malqaf under the Order's bell frame. The sheet does not take it.
+
 ## Taking the Kit in Another Build (`dilihan.py`)
 
 ```python

@@ -24,6 +24,7 @@ FILES = sorted(FOUNDATION + BUILDINGS)
 
 LAKE = ['75-dalab-lake-works.js']
 MOD = ['88o-dalab-hollow-drum.js', '88p-dalab-mod-record.js', '88q-dalab-mod-parts.js', '88r-dalab-mod-houses.js']
+HALLS = ['87hr-dal-hall-record.js', '87hs-dal-halls.js']   # the Order's chapterhouse on core/hall (settlements/dalab's set target)
 
 OPENINGS_VERN = ['69e5-iziz-openings.js']
 HOLLOW_VERN = ['69e-vern-hollow.js', '69e6-vern-autobody.js']

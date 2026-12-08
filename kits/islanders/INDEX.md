@@ -6,7 +6,7 @@ The Islanders kit (catalog culture islander): the Ring Sea Islanders in two rela
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/islanders.html`
+Built output (never open it; edit `src/` and rebuild): `dist/islanders-chapters.html`, `dist/islanders.html`
 
 Build: `cd kits/islanders && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -32,7 +32,6 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `53-iw-trade.js` | 30 |  |
 | `54-iw-harbour.js` | 16 |  |
 | `55-iw-defence.js` | 10 |  |
-| `56-sa-beasts.js` | 3 |  |
 | `57-fl-flora.js` | 4 |  |
 | `58-iw-trades.js` | 21 |  |
 | `60-ie-east.js` | 19 |  |

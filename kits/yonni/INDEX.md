@@ -35,7 +35,6 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `41-yn-roof.js` | 6 |  |
 | `42-yn-dress.js` | 7 |  |
 | `54-yn-dwell.js` | 13 |  |
-| `55-sa-beasts.js` | 3 |  |
 | `56-yn-civic.js` | 14 |  |
 | `56p-yn-palace.js` | 24 | 1. MONUMENTAL TWIN-QUEEN PALACE COMPLEX (yn-pala (167); 2. MODULAR ROYAL COURT ROTUNDA (yn-court-rotunda (373) |
 | `57-yn-forts.js` | 20 | 1. FORMLINE CURTAIN WALL (yn-wall-curtain) (125); 2. FORMLINE PORTAL GATEHOUSE (yn-gatehouse-porta (166); 3. FORMLINE HIGH WATCH-TOWER (yn-tower-formline, (258) |

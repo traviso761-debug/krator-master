@@ -159,7 +159,7 @@ func _process(dt: float) -> bool:
 			var V := [["9a-dojo", Vector3(-61.0, 42.3, 28.6), Vector3(-61.0, 40.7, 22.4)],
 				["9b-gym-west", Vector3(-62.0, 42.6, 27.8), Vector3(-75.0, 40.4, 23.8)],
 				["9c-gym-east", Vector3(-59.6, 42.6, 28.4), Vector3(-50.5, 40.4, 23.6)],
-				["9d-sign", Vector3(-61.0, 41.5, 35.6), Vector3(-61.0, 41.9, 30.8)],
+				["9d-sign", Vector3(-57.0, 41.5, 35.6), Vector3(-57.0, 41.9, 30.8)],
 				["9e-bout", Vector3(-57.6, 41.9, 28.2), Vector3(-61.0, 41.0, 25.0)]]
 			var gs2: Node = place.get("game_session")
 			var mo: RefCounted = place.get("monastery")
@@ -172,9 +172,9 @@ func _process(dt: float) -> bool:
 				var m2: Node3D = gs2.get("member")
 				m2.call("place", mo.call("to_world", Vector3(-62.4, 40.0, 28.2)))
 			if first and phase == 11:
-				# where the hall's south wall is, measured: rays in from the gallery and out from the hall, at the door and beside it
+				# where the hall's south wall is, measured: rays in from the west corridor and out from the hall, at the door and beside it
 				var ss := root.get_world_3d().direct_space_state
-				for xy: Vector2 in [Vector2(-61.0, 41.0), Vector2(-61.0, 42.75), Vector2(-62.6, 41.0), Vector2(-61.0, 43.6)]:
+				for xy: Vector2 in [Vector2(-57.0, 41.0), Vector2(-57.0, 42.75), Vector2(-58.6, 41.0), Vector2(-57.0, 43.6)]:
 					for dir: float in [1.0, -1.0]:
 						var a: Vector3 = mo.call("to_world", Vector3(xy.x, xy.y, 28.9 if dir > 0.0 else 36.0))
 						var b: Vector3 = mo.call("to_world", Vector3(xy.x, xy.y, 36.0 if dir > 0.0 else 28.9))

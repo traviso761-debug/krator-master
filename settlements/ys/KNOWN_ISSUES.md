@@ -409,6 +409,27 @@ remind him of this list first. Tick `[x]` and date an item when it is fixed.
 - [x] **The Port kit takes the material library** (2026-10-06): containers (pkCont, metal.container) and paving (pkPave, concrete.slab), at
       their metre UVs (tiles 3 and 16 in the bind). The paving set's joints read fainter than the procedural 4 m grid; pkContR and pkPaveR stay procedural.
 
+## The Order's chapterhouse on core/hall (ys_hall_chapter, kit sheet, 2026-12-07)
+
+- [ ] **The conch is a ribbed drum, not a spiral body.** `vncDraw` sets the relief rings, the round windows, the door and the cone at
+      the drum's radius and height, so the conch (`D.drum`, `yshConchGeo`) can only press grooves in (two helical ribs, 3 percent
+      deep): no whorled apex, no flared lip. A conch's lip round the door would need a drawer hook for the drum's door.
+- [ ] **The urchin spire is short.** The record's tower is 15.65 m (the host's tallest civic roof plus a storey), about 6 m over the
+      shell vaults: the urchin test sits low and reads squat from the street. A taller spire would need the record's height.
+- [ ] **Doors and rooms in Ys's registries.** Ys's `every-building-has-a-door` reads `MARKS`: the chapter's volumes take a building
+      id of their own (`ys_hall_chapter#i`, not an `HYK_PLACED` index) and the street gate is marked as its one door. The doors
+      `vncDraw` draws are not marks, its rooms are not `ROOMS` and its pieces are not `SPOTS` (the interiors pass and the life layer
+      do not see them); the cuts' pieces are the catalog's (94h).
+- [ ] **The world-UV clones drop the library's hooks.** The shell, barnacle, mosaic and concrete items are clones of Ys's instanced
+      materials with `vWorldUV` (the drawer stretches one box over a wall); `vWorldUV` replaces their `onBeforeCompile`, so the
+      library's specular and tiling break-up (79z) and the underwater tint are not on them (the chapter stands on land).
+- [ ] **The gate's arch is shell.** `vncDraw` builds the parabolic arch in the wall's item; the scallop fan stands on its crown
+      between the pylons, its flat foot above the arch's haunches (the arch is not hidden, but the fan's foot is open air at the
+      sides).
+- [ ] **The labels name every room** (the drawer registers each room with `vnReg`), so the sheet's labels crowd the chapter.
+- [ ] **On the kit sheet only.** The city still draws the vendored `port_order_chapterhouse` in the foreign quarter; placing the
+      reef-scriptorium in the city is core/hall's C5.
+
 ## Voth census trades (2026-10-19)
 
 The table `YS_TRADES` (`src/89x-ys-trades.js`) says which building carries each of the Voth city's 44 trades (`tools/trades_census.json`); `verify.py --assert` checks it (`voth-trades`). 25 carried, 2 partly, 10 gaps, 7 na of 44.

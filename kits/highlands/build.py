@@ -39,12 +39,12 @@ FURN_CULTURES = ['republican', 'rustic', 'painted', 'iziz', 'generic', 'scrap', 
 FURN_BUNDLE = '69d-furniture-bundle.js'
 
 
-def furniture_bundle():
+def furniture_bundle(extra=()):
     """GENERATED: the catalog (KratorFurniture) and the interiors core with the Highlands set (KratorInteriors), two closures."""
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
-    return furniture_bundle.bundle(FURN_CULTURES) + kit_bundle.bundle(['highlands'])
+    return furniture_bundle.bundle(FURN_CULTURES + list(extra)) + kit_bundle.bundle(['highlands'])
 
 
 ksheet.port_lint(HERE)
@@ -52,6 +52,30 @@ paths = khl.paths()
 paths.update({f: os.path.join(VERN, f) for f in VERNACULAR})
 paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
 generative = [f for s in khl.SETS.values() for f in s]
+if '--halls' in sys.argv:
+    # the Republic's guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H3; 2026-12-07): dist/highlands-halls.html,
+    # from targets/halls/, with core/hall (KHALL), core/modhouse under it, the kit's record and dress (extra/87hr, 87hs) and the
+    # Vernacular helper layer's hall drawer, views and furnishing pass, read in place (kits/iziz-vernacular/extra/87ha, 91v, 94h)
+    VEX = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    paths.update({'11-core-hall.js': os.path.join(ROOT, 'core', 'hall', '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(ROOT, 'core', 'hall', '20-core-hall-plan.js'),
+                  '13-core-hall-layout.js': os.path.join(ROOT, 'core', 'hall', '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(ROOT, 'core', 'hall', '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(ROOT, 'core', 'hall', '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(ROOT, 'core', 'hall', '70-core-hall-chapter-plan.js')})
+    paths.update({f: os.path.join(VEX, f) for f in ('87hc-vnc-chapter-draw.js', '87ha-vnh-hall-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('87hr-rep-hall-record.js', '87hs-rep-halls.js')})
+    paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-hlsheet-matlib.js', '91t-hlsheet-tags.js')})
+    S = ksheet.compose(HERE, paths, generative=generative + ['87hs-rep-halls.js'], pack='highlands', virtual={FURN_BUNDLE: furniture_bundle(['oidong'])}, target='halls')   # oidong: the chapter's Order furniture
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'highlands-halls.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
+        with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
 S = ksheet.compose(HERE, paths, generative=generative, pack='highlands', virtual={FURN_BUNDLE: furniture_bundle()})
 BSRC.report()   # --list-sources: every file read above, then exit
 ksheet.write(S, 'highlands.html', do_checks='--no-checks' not in sys.argv)

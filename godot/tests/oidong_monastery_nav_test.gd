@@ -67,10 +67,14 @@ func _physics_process(_dt: float) -> bool:
 		var d_gate := NavigationServer3D.map_get_closest_point(map, gate_w).distance_to(gate_w)
 		var d_debate := NavigationServer3D.map_get_closest_point(map, debate_w).distance_to(debate_w)
 		var d_proc := NavigationServer3D.map_get_closest_point(map, proc_w).distance_to(proc_w)
-		if iter_id > 0 and d_gate < 3.0 and d_debate < 3.0 and d_proc < 3.0 and elapsed_s >= 5.0:
+		# the Deep Stair's head too: the map syncs in steps, and a step that has the three points above can still lack the Red
+		# Palace (2026-12-07: "synced" at iteration 2 with the head 30 m from any polygon, 494 rooms reached; 665 at iteration 3)
+		var deep_w: Vector3 = m.call("to_world", Vector3(44.0, 40.0, 98.2))
+		var d_deep := NavigationServer3D.map_get_closest_point(map, deep_w).distance_to(deep_w)
+		if iter_id > 0 and d_gate < 3.0 and d_debate < 3.0 and d_proc < 3.0 and d_deep < 3.0 and elapsed_s >= 5.0:
 			print("  map synced in %.1f s (iteration %d, gate=%.2fm, debate=%.2fm, proc=%.2fm)" % [elapsed_s, iter_id, d_gate, d_debate, d_proc])
 			phase = 8
-		elif elapsed_s > 240.0:
+		elif elapsed_s > 900.0:
 			print("  map sync timeout at %.1f s (iter=%d, gate=%.2fm, debate=%.2fm, proc=%.2fm)" % [elapsed_s, iter_id, d_gate, d_debate, d_proc])
 			phase = 8
 		else:
