@@ -3,7 +3,7 @@
 `tools/asbuilt` (new adapter `hill`, `--index-per-unit`) on `kits/ancients/dist/hill.html` (origin/main e28e98461, which
 holds the Hill's rooms from 61ceefed4, the latest version of the target): the rooms `HILLROOMS.plan` lays behind the
 dwelling fronts (targets/hill/8ay0) as `8ay1` draws them, at both sites: the intact Hill (decay 0) and the ruin (decay 1).
-Run on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt with the adapter added. `FINDINGS.md` lists every finding; the
+Run on `claude/asbuilt-checks-2` 5ce62efcb's tools/asbuilt with the adapter added. `FINDINGS.md` lists every finding; the
 sheets (218) are not committed. Nothing in the build was changed.
 
 How the adapter reads the Hill (tools/asbuilt/adapters/hill.js):
@@ -19,7 +19,7 @@ How the adapter reads the Hill (tools/asbuilt/adapters/hill.js):
 
 The run: page ready in 5 s, no page errors (`dist/ancients.tex.ancients.js` pulled from LFS first; the first run, without
 it, was void); 22 units (ten levels each, a site at a time); 8,616 records: 3,589 rooms and 1,267 streets in the intact
-Hill, 2,592 standing rooms and 1,168 streets in the ruin; 209,900 pieces; 18,617 findings; 291 s.
+Hill, 2,592 standing rooms and 1,168 streets in the ruin; 209,900 pieces; 13,743 findings; 246 s (on 5ce62efcb's tools/asbuilt).
 
 ## 1. Rooms laid where the Hill has no deck (about 137 rooms; 1,901 pieces over a void)
 
@@ -56,9 +56,12 @@ The intact Hill's six cut off are `L108.B11d3` and `d4` (behind a blocked door b
 
 ## 4. Read with care
 
-- **"shell inside" (8,546: every room) is the tool's.** probe.js insets a room by 0.3 m on its bounding box, not its
-  outline; a Hill room is a turned sector, so its own boundary walls (`Stair rooms (walls)`, 6,017) and the deck's droop
-  (2,439) count as inside. Ignore it here until the inset follows the outline.
+- **"shell inside" (3,672) is the deck, not a fault.** The first run's 8,546 counted every room's own walls (probe.js inset a
+  room on its bounding box; `claude/asbuilt-checks-2` 5ce62efcb insets on the outline, and this run takes it). What is left
+  is unnamed deck and soffit mesh (382 k m² of the faces; the kit's rubble, plaza stairs and props about 9 k m² each): a
+  room is read as a flat band from its record's floor to its top, but the Hill's deck falls a metre and more from a deep
+  room's front to its back (`hillAwnY`'s droop and wave), so the deck and the soffit cross the band. Only the props, rubble
+  and stairs among them are worth a look.
 - **Sparse (2,526).** The fittings are kit boxes, about one per 10 to 21 m² against the catalog targets of 7 to 12: the
   Hill has no catalog furniture yet (ROOMS.md, "Open").
 - **"enclosed" (5,034) and 241 ways out onto unclaimed space:** the gallery (the open, double-height street under the plates
