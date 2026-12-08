@@ -9,3 +9,4 @@
   record-drawn`, be1e6c0e0 on the integration line). The record clash is open, the halls target's owner's to fix. Check every
   kit given a `--target` or `--halls` page that round (kits/xanadu `--halls`/`--temples`, kits/highlands `--halls`,
   kits/iziz-vernacular `--halls`, kits/talia `--target keepwell`): its record must survive the plain build.
+- **Storeys drawn off their plan levels** (the as-built review, 2026-12-07): the upper floor stands 1.19 m high and the ground ceilings 2.08 m low. When it is fixed, add the as-built checks' N2 hook in the builder: `KBUILDCHECK['storey-y'].marr = {checked: slabs drawn, bad: slab tops (and ceiling undersides) more than 0.35 m off the plan's y, first: [...]}`, which `verify.py --assert` fails as `planned-storey-y marr` (contract: `tools/asbuilt` on `claude/asbuilt-checks-2`, its `KBUILDCHECK` and `checks_expected.json`). No session owns this yet.
