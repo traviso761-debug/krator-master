@@ -11,7 +11,15 @@
        punitive expedition: recorded),
        parties: [{id, from (a settlement), warriors, arms, mounts, morale, store (the work its plunder lands in)}],
        targets: [{id, name, faction, people, garrison, militia, walls, x?, z?, stock? {good: kg} (an off-map target's movable
-         stock, restocked toward it each day by `restock` of the gap), restock}]}
+         stock, restocked toward it each day by `restock` of the gap), restock, herd? {beast: head} (its livestock, which a
+         raid drives off: KCAMP.raidDrive; restocked like the stock)}],
+       drive (the share of a herd a full raid drives: 0.2), carry {back (kg a warrior: 25), pack {beast: kg}, order [goods,
+         loaded first to last], unitKg {good: kg a piece}, bedKg {back, pack: {good: kg}}} (the take is cut to what the party carries home: KCAMP.raidCarry),
+       lingerH (hours a raid that took spends at the target before it turns home: 6), paceDay {beast: km a day} (a driven
+         kind's pace: KCAMP.RAID.paceDay; the column walks home at its slowest kind's, KCAMP.raidPace, and its `back` moves),
+       chase {order, house, from {x, z}, factions, riders, reachKm, alarmKmH, musterH, kmDay, days, raidKmDay} (a raid that
+         took something from those factions near the house draws a chase: the riders ride to cut the column off on its road
+         home, KCAMP.raidChase; recorded, the outcome unchanged)}
      A target that is a settlement of the valley (its id in V.settlements: the joint run, Z5) is raided in its own books:
      the take comes out of its warehouses (booked exported), its stock is what it holds. An off-map target (the Lizardmen's run
      alone) is a record: its take is booked imported where it lands, from abroad (the ledger's abroadIn).
@@ -23,7 +31,8 @@
    store. A target's standing falls with its losses and recovers each day (KCAMP.raidRecover); a fort's `state` goes damaged on a
    success and ruined on a sack, and is repaired after a season. RECORDS by id (in S.raiding: S.roadRaids is a road's cargo raids, 50's W5): S.raiding.expeditions [{id, faction, from, target, warriors, km, leave, arrive, back, band, before, take, dead, lost,
    bands {party: {morale, next}}}], S.raiding.raids [{id, party, from, target, turn,
-   leave, arrive, back, warriors, band, ratio, before {stock, people, floor}, take, dead, lost, landed}], S.raiding.events [{minute, kind, raid, target, faction,
+   leave, arrive, back, warriors, band, ratio, before {stock, people, floor, herd}, take, driven {beast: head}, carry {room, used,
+   left, loads [[carrier, good, n, count]]}, chase {order, from, riders, km, leave, homeKm, paceDay, home, catch, meet, atKm}, paceDay, home {x, z}, homeKm, dead, lost, landed}], S.raiding.events [{minute, kind, raid, target, faction,
    ...}], S.raiding.targets {id: {standing, people, base, state, last, hits, aid}}; H.raidReport(). */
 KREGION.part('52-region-raid', function (H) {
 var base = H.simValley;
@@ -45,8 +54,9 @@ H.raidInit = function (V, S) {
     var Sd = spec[T0.id], p = Sd ? { x: Sd.x, z: Sd.z } : { x: T0.x, z: T0.z };
     var t = RS.targets[T0.id] = { id: T0.id, name: T0.name || (Sd && Sd.name), faction: T0.faction || (Sd && Sd.faction), x: p.x, z: p.z, inValley: !!Sd,
       people: D(T0.people, Sd ? Sd.people : 0), garrison: D(T0.garrison, 0), militia: T0.militia, walls: T0.walls, state: D(T0.state, Sd ? Sd.state : null),
-      stock: Sd ? null : Object.assign({}, T0.stock || {}), restock: D(T0.restock, 0.02), hits: [], aid: 0, aidUntil: 0, last: null, stance: 'hostile' };
-    t.base = { people: t.people, stock: sum(stockOf(t)) || 1, stocks: t.stock ? Object.assign({}, t.stock) : null };
+      stock: Sd ? null : Object.assign({}, T0.stock || {}), restock: D(T0.restock, 0.02), hits: [], aid: 0, aidUntil: 0, last: null, stance: 'hostile',
+      herd: T0.herd ? Object.assign({}, T0.herd) : null };
+    t.base = { people: t.people, stock: sum(stockOf(t)) || 1, stocks: t.stock ? Object.assign({}, t.stock) : null, herd: T0.herd ? Object.assign({}, T0.herd) : null };
     t.standing = KCAMP.raidStanding({ people: t.people, base: t.base, stock: t.base.stock });
   });
   (RV.parties || []).forEach(function (Pt) { RS.parties[Pt.id] = Object.assign({ next: m0, raids: 0, lost: 0 }, Pt); });
@@ -77,6 +87,7 @@ H.raidInit = function (V, S) {
     while (minute >= dayNext) { dayNext += 1440;
       Object.keys(RS.targets).forEach(function (id) { var t = RS.targets[id];
         if (t.stock && t.base.stocks) Object.keys(t.base.stocks).forEach(function (g) { t.stock[g] = (t.stock[g] || 0) + (t.base.stocks[g] - (t.stock[g] || 0)) * t.restock; });
+        if (t.herd && t.base.herd) Object.keys(t.base.herd).forEach(function (k) { var h0 = t.herd[k] == null ? 0 : t.herd[k]; t.herd[k] = h0 + (t.base.herd[k] - h0) * t.restock; });
         var st = { people: t.people, base: t.base, stock: sum(stockOf(t)), recover: t.recover }; KCAMP.raidRecover(st, 1); t.people = st.people; t.standing = st.standing;
         if (t.state && t.state !== 'kept' && t.last != null && minute - t.last > D(RV.season, 91.25) * 1440) { t.state = t.state === 'ruined' ? 'damaged' : 'kept'; if (spec[id]) spec[id].state = t.state; event('repaired', { target: id, state: t.state }); }
         if (t.aid && minute > t.aidUntil) { t.aid = 0; event('aid ends', { target: id }); } });
@@ -101,7 +112,20 @@ H.raidInit = function (V, S) {
       var t = RS.targets[r.target], Pt = RS.parties[r.party];
       var out = KCAMP.raidOutcome({ warriors: r.warriors, arms: Pt.arms, mounts: Pt.mounts, morale: Pt.morale }, { people: t.people, garrison: t.garrison, aid: t.aid, militia: t.militia, walls: t.walls, standing: t.standing }, hash(r.id + '|' + r.target));
       var st = stockOf(t); r.before = { stock: Object.assign({}, st), people: t.people, floor: floorOf(t) }; var loot = KCAMP.raidTake(st, { take: out.take, want: want, floor: floorOf(t), cap: RV.caps === false ? false : undefined });
+      /* the herd driven off (KCAMP.raidDrive), and what the warriors' backs and the driven beasts' packs can carry home
+         (RV.carry, KCAMP.raidCarry: the rest of the take stays where it was) */
+      r.driven = {}; if (t.herd) { r.before.herd = Object.assign({}, t.herd); r.driven = KCAMP.raidDrive(t.herd, { take: out.take, drive: RV.drive }); Object.keys(r.driven).forEach(function (k) { t.herd[k] -= r.driven[k]; }); }
+      if (RV.carry) { var C = RV.carry, cr = KCAMP.raidCarry(loot, { warriors: r.warriors - Math.round(r.warriors * out.raidLoss), driven: r.driven, back: C.back, pack: C.pack, order: C.order, unitKg: C.unitKg, bedKg: C.bedKg });
+        loot = cr.carried; r.carry = { room: cr.room, used: cr.used, left: cr.left, loads: cr.loads }; }
       Object.keys(loot).forEach(function (g) { var n = loot[g]; if (t.inValley) n = take(t.id, g, n, 'exported'); else { n = Math.min(n, t.stock[g] || 0); t.stock[g] -= n; } r.take[g] = n; });
+      if (r.carry && Object.keys(loot).some(function (g) { return r.take[g] !== loot[g]; })) {   /* the warehouses gave less: load what came */
+        var cr2 = KCAMP.raidCarry(r.take, { warriors: r.warriors - Math.round(r.warriors * out.raidLoss), driven: r.driven, back: RV.carry.back, pack: RV.carry.pack, order: RV.carry.order, unitKg: RV.carry.unitKg, bedKg: RV.carry.bedKg });
+        r.carry.used = cr2.used; r.carry.loads = cr2.loads; }
+      /* the way home (KCAMP.raidPace): a raid that took leaves lingerH (6) after the assault, rounding up the herd and loading,
+         and walks home at the pace of the slowest kind it drives; its homecoming, and its band's next muster, move with it */
+      if (out.band !== 'repulsed') { var pace = KCAMP.raidPace(r.driven, { kmDay: D(RV.kmDay, 25), paceDay: RV.paceDay }), back0 = r.back, hm = spec[r.from];
+        r.paceDay = pace; r.home = hm ? { x: hm.x, z: hm.z } : null; r.homeKm = r.km;
+        r.back = r.arrive + Math.ceil((D(RV.lingerH, 6) / 24 + r.km / pace) * 1440); if (r.back > back0) Pt.next += r.back - back0; }
       r.band = out.band; r.ratio = out.ratio; r.dead = KCAMP.raidDead(t.people, out.band, { cap: RV.caps === false ? false : undefined }); r.lost = Math.round(r.warriors * out.raidLoss);
       t.people = Math.max(0, t.people - r.dead); t.last = minute; t.hits.push(minute);
       if (out.band === 'success' && t.state === 'kept') t.state = 'damaged'; if (out.band === 'sack' && t.state) t.state = 'ruined';
@@ -109,7 +133,10 @@ H.raidInit = function (V, S) {
       t.standing = KCAMP.raidStanding({ people: t.people, base: t.base, stock: sum(stockOf(t)) }); t.minStanding = Math.min(t.minStanding == null ? 1 : t.minStanding, t.standing);
       if (out.band === 'repulsed') Pt.next = Math.max(Pt.next, r.back + D(RV.fatigue, 45) * 1440);
       Pt.lost += r.lost;
-      event('assault', { raid: r.id, from: r.from, target: t.id, faction: t.faction, band: out.band, ratio: out.ratio, take: Object.assign({}, r.take), dead: r.dead, lost: r.lost, state: t.state, standing: +t.standing.toFixed(3) });
+      event('assault', { raid: r.id, from: r.from, target: t.id, faction: t.faction, band: out.band, ratio: out.ratio, take: Object.assign({}, r.take), driven: Object.assign({}, r.driven), dead: r.dead, lost: r.lost, state: t.state, standing: +t.standing.toFixed(3) });
+      /* the chase (RV.chase, KCAMP.raidChase): the Violet Storm rides out only after a raid that took something */
+      if (RV.chase) { r.chase = KCAMP.raidChase(Object.assign({}, r, { faction: t.faction, at: { x: t.x, z: t.z } }), Object.assign({ lingerH: D(RV.lingerH, 6) }, RV.chase));
+        if (r.chase) event('chase', { raid: r.id, target: t.id, order: r.chase.order, from: r.chase.from, riders: r.chase.riders, km: r.chase.km, catch: r.chase.catch }); }
       /* the polity's answer: a garrison grant for a town hit often; a punitive expedition for a polity hit too often (recorded) */
       var A = RV.aid; if (A) { var recent = t.hits.filter(function (m) { return minute - m < 365 * 1440; }).length;
         if (recent >= A.after && !t.aid) { t.aid = A.garrison; t.aidUntil = minute + A.days * 1440; event('aid', { target: t.id, faction: t.faction, garrison: A.garrison, days: A.days }); } }
@@ -151,7 +178,7 @@ H.raidInit = function (V, S) {
     RS.raids.forEach(function (r) { if (r.landed || !r.band || minute < r.back) return; r.landed = true; var Pt = RS.parties[r.party];
       Object.keys(r.take).forEach(function (g) { land(r.from, g, r.take[g], Pt.store); });
       Object.keys(RV.dead || {}).forEach(function (g) { land(r.from, g, (r.dead + r.lost) * RV.dead[g], Pt.store); });
-      event('home', { raid: r.id, from: r.from, take: Object.assign({}, r.take), bodies: r.dead + r.lost }); });
+      event('home', { raid: r.id, from: r.from, take: Object.assign({}, r.take), driven: Object.assign({}, r.driven || {}), bodies: r.dead + r.lost }); });
   });
 };
 H.raidReport = function () {

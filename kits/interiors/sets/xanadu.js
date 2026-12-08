@@ -54,7 +54,7 @@
   }, ['still-room', 'apothecary', 'treasury', 'vault', 'workshop', 'study'], 1.4);
   xaKind('xa_fort_guard', {
     require: [{ need: 'arms', types: ['rack', 'weapon'], n: 1 }, { need: 'garrison monument', types: ['monument'], n: 1 }],
-    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: ['stack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner', 'art'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
     extra: 5
   }, ['gatehouse deep', 'gatehouse', 'muster', 'watch', 'drill court', 'bowyers', 'guard', 'barracks', 'armoury', 'vault', 'school'], 1.4);
   /* the kit's batter (72-xa-helpers.js xnBatterK): the top of a w x h x d block is k times its base */
@@ -321,17 +321,35 @@
     add(Object.assign({ key: key, name: name, wealth: CIVIC, types: ['civic', 'industry'], bodies: [stack(0, 0, w, d, hs, { y: 0.8, doors: [{ at: door, w: 1.8 }], program: prog })], note: note }, extra || {}));
   };
   guild('xa_guild_farm', "Farmers' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
-  guild('xa_guild_mine', "Miners' Guild", 15, 11, [3.8, 3.4], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
-  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'xa_assay', 'store'], ['study', 'xa_prism_work']],
-    'the hall and the workshop of the guild\'s masters; the dressed strong tower beside it (5 x 5 x 12) is left solid');
+  guild('xa_guild_mine', "Miners' Guild", 15, 11, [3.8, 3.4], [0, 5.5], [['hall', 'mine_tally_house', 'store'], ['library', 'study']],
+    'the hall, the tally room where the camps\' ore and gold are booked (GOLD-PROPS-SCOPE.md 2), the store; the library and study above');
+  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'xa_assay', 'store'], ['goldbeaters_shop', 'xa_prism_work']],
+    'the hall and the workshop of the guild\'s masters, the goldbeaters\' shop over them (GOLD-PROPS-SCOPE.md 7); the dressed strong tower beside it (5 x 5 x 12) is left solid');
   guild('xa_guild_alch', "Alchemists' Guild", 12, 9, [3.6, 3.2], [0, 4.5], [['hall', 'xa_apothecary'], ['study', 'library']],
     'the guild house; the laboratory shed at -12 is left out');
   guild('xa_guild_mason', "Masons' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'workshop'], ['study', 'library']]);
   skip('xa_generator', 'Generator', ['industry', 'infrastructure'], 'the turbine hall is open at the front round the machine (three rubble walls): no enclosed room');
   add({ key: 'xa_guild_spicer', name: "Spicers' Guild", wealth: CIVIC, types: ['civic', 'industry'], lot: [54, 40],
     bodies: [blocks(-9, 0, [[20, 14, 3.3, -9, 0], [17.6, 12.8, 3.3, -9, -0.6], [15.2, 11.6, 3.3, -9, -1.2], [12.8, 10.4, 3.3, -9, -1.8]], { id: 'tower', y: 1.3, flat: true,
-      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['study', 'store'], ['library', 'study'], ['study']] })],
+      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['counting_house', 'store'], ['library', 'study'], ['study']] })],
     note: 'the stepped guild tower (each storey set back toward the back); its top stage and the spice market\'s open hall are left out' });
+
+  /* ================================================================ Gihon's gold (88h-xa-gihon.js; 2026-12-07, settlements/xanadu/
+     GOLD-PROPS-SCOPE.md 6): the Sultan's Mint, the treasury and the assessors' hall, each the builder's xnStack on its dressed
+     plinth (the plinth under 2.2 m, so not a body); their doors the builder's (the Mint's iwan door, the treasury's iron door,
+     the assessors' portico door), moved in onto the stack's top footprint */
+  add({ key: 'xa_mint_hall', name: "The Sultan's Mint", wealth: CIVIC, types: ['industry', 'civic'], lot: [36, 28],
+    bodies: [stack(0, 0, 30, 20, [4.8, 4.2], { y: 1.2, doors: [{ at: [0, 10], w: 2.6 }],
+      program: [['mint_workshop', 'assay_furnace_hall', 'strongroom'], ['assay_weighing_hall', 'counting_house', 'store']] })],
+    note: 'the striking floor, the furnaces under the stacks along the back, the die room; above, the pyx and the clerks; the stacks and the gilt lantern stay solid' });
+  add({ key: 'xa_treasury', name: 'The treasury', wealth: CIVIC, types: ['civic'], lot: [26, 24],
+    bodies: [stack(0, 0, 20, 16, [4.4, 3.8], { y: 1.6, doors: [{ at: [0, 8], w: 2.2 }],
+      program: [['assay_weighing_hall', 'strongroom', 'strongroom'], ['counting_house', 'strongroom']] })],
+    note: 'the weighing room by the iron door, the strongrooms behind it; the gilt kiosk on the roof stays solid' });
+  add({ key: 'xa_assessors_hall', name: "The assessors' hall", wealth: CIVIC, types: ['civic'], lot: [32, 32],
+    bodies: [stack(0, -2, 26, 22, [5.2, 4.4], { y: 1.2, doors: [{ at: [0, 9], w: 2.4 }],
+      program: [['assay_weighing_hall', 'counting_house', 'strongroom'], ['counting_house', 'study']] })],
+    note: 'the weighing hall under the dome, the assessors\' counting rooms; the dome, its drum and the portico stay solid' });
 
   /* ================================================================ military (80-xa-military.js, 87c-xa-erewhon.js) */
   add({ key: 'xa_barracks', name: 'Barracks', wealth: CIVIC, types: ['military', 'multi-family dwelling'], units: 1, lot: [36, 34],
@@ -403,8 +421,8 @@
   skip('xa_quay', 'Quay', ['infrastructure', 'industry'], 'a stone quay');
   skip('xa_boatshed', 'Boat shed', ['industry'], 'an open shed on posts over the slip');
   add({ key: 'xa_warehouse', name: 'Warehouse', wealth: POOR, types: ['industry', 'market/shop'], lot: [30, 20],
-    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'study'], windows: false })],
-    note: 'one 6 m storey: two bays of goods and the factor\'s counting room' });
+    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'counting_house'], windows: false })],
+    note: 'one 6 m storey: two bays of goods and the factor\'s counting room (30-programs.js counting_house, 2026-12-07)' });
   skip('xa_lighthouse', 'Lighthouse', ['infrastructure', 'civic'], 'an octagonal tower drawn as one lathe body (xOctS), not a block the auto bodies hollow; its stair would be a newel in a 2.8 m shaft');
   skip('xa_teahouse', 'Teahouse', ['tavern/inn'], 'an open garden pavilion');
   skip('xa_ice_cave', 'The Caves of Ice', ['religious', 'infrastructure'], 'a cave');

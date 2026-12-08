@@ -202,7 +202,7 @@ Each target adds its own fragments to `src/` and builds one output.
 | `podium` | `89z-rows.js`, `8aq0-podium-plan.js`, `8aq1-podium-kept.js`, `8aq2-podium-skins.js`, `8aq3-podium-draw.js`, `91z-views.js` | 75 |
 | `quintagon` | `89z-rows.js`, `91z-views.js` | 3 |
 | `ring` | `89z-rows.js`, `91z-views.js` | 10 |
-| `sanctum` | `89z-rows.js`, `8ar0-sanctum-plan.js`, `8ar3-sanctum-draw.js`, `91z-views.js` | 36 |
+| `sanctum` | `89z-rows.js`, `8ar0-sanctum-plan.js`, `8ar3-sanctum-draw.js`, `91z-views.js` | 45 |
 | `shelf` | `89z-rows.js`, `91z-views.js` | 5 |
 | `skyi` | `89z-rows.js`, `91z-views.js` | 4 |
 | `skyj` | `89z-rows.js`, `91z-views.js` | 3 |

@@ -33,7 +33,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `79-xa-guild.js` | 17 | Farmers' Guild (22); Miners' Guild (36); Goldsmiths' Guild (55); Alchemists' Guild (71); Masons' Guild (89); the generator (109) |
 | `80-xa-military.js` | 17 | the barracks (12); a length of the city wall (34); the gate (44); the fortress (dzong) (72); the city watch (97); the mustering ground (116) |
 | `80f-xa-fort-data.js` | 31 **big** |  |
-| `80g-xa-fort.js` | 51 **big** | a stretch of curtain (u0..u1 of c), h high; o.me (28); a tower: keep the fraction of its height; fallen (71); a gate: the gatehouse over the curtain, its iwan (91); the keep: white storeys, the red chapel with the (117); a range (barracks, quarters, the Tears' house):  (189); the small buildings (208); a gun: a bronze piece on its carriage, laid out  (235); the whole fort, from its plan, in its state (239); the watch post: a square tower, its fire basket, (334) |
+| `80g-xa-fort.js` | 52 **big** | a stretch of curtain (u0..u1 of c), h high; o.me (28); a tower: keep the fraction of its height; fallen (71); a gate: the gatehouse over the curtain, its iwan (91); the keep: white storeys, the red chapel with the (117); a range (barracks, quarters, the Tears' house):  (189); the small buildings (208); a gun: a bronze piece on its carriage, laid out  (235); the whole fort, from its plan, in its state (239); the watch post: a square tower, its fire basket, (334) |
 | `81-xa-public.js` | 11 | the arena (11); the amphitheatre (36); the public baths (55); the public garden (76) |
 | `82-xa-hill.js` | 3 |  |
 | `83-xa-turk.js` | 24 | shared bits of the Turkish houses (prefix xnXT) (7); the temple after Ortaköy (43); Turkish houses (81); Turkish shops (128); the street lights (between buildings) (172) |
@@ -59,7 +59,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `88g-xa-works.js` | 58 **big** | XANADU — the works: the lake towns' trades, the  (1) |
 | `88h-xa-gihon.js` | 9 | the dresses (a wrap of kput, as 88f's white dres (23); the Sultan's Mint (42); the assessors' hall (56); the treasury (67); the two dresses as twins of the kit's own defs (81) |
 | `88k-xa-landing.js` | 19 | XANADU — the lake town's landing stair and its g (1) |
-| `88l-xa-mine-works.js` | 10 | XANADU — the mines' works: the stamp mill and th (1) |
+| `88l-xa-mine-works.js` | 18 | XANADU — the mines' works: the stamp mill, the s (1) |
 | `88m-xa-beast-stable.js` | 4 |  |
 | `89-xa-trades.js` | 5 |  |
 

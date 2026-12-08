@@ -411,7 +411,7 @@
     0.8
    ],
    "tint": {
-    "keep": 0.25,
+    "keep": 0.0,
     "mean": 0.5
    },
    "roughLift": 0.3,

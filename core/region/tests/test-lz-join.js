@@ -57,7 +57,7 @@ const inBooks = R => { const d = R.R ? R.R.raids.filter(r => r.band && Object.ke
 {
   const f = fed(Y.B, targets);
   T.ok('Z5: every raided place stays fed (the forts, the Marches\' villages, the Tears\' camp)', f.ok, f.bad.join('; ') || 'none short');
-  const C = run(30, { raids: true }, V => { V.raids.caps = false; });
+  const C = run(30, { raids: true }, V => { V.raids.caps = false; V.raids.carry = null; });
   T.neg('Z5: with the caps off a raided place goes hungry', B => fed(B, targets).ok, C.B, Y.B);
 }
 // 6. the Lizardmen fed in the joint run, the Allotment at work beside the Sultanate

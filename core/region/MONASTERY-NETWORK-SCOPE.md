@@ -18,6 +18,7 @@
   2. **`Jimjam` / `Dilihan` Chapter (`745, 546` & `744, 663`):** Paired chapterhouses covering `Jimjam` (and `Skywatch` `776, 470` *Long Count* astronomers), `Dilihan`, and `The Cut`.
   3. **`Iron Republic` Chapter (`Roketstad` `632, 716`):** Alpine burgh chapterhouse covering the `Iron Republic` cantons (`Cascade`, `Urverkstad`, `Lipp`) and `Footfall` relic preservation.
   4. **`Lux` Chapterhouse (`498, 644` in `Eternal State`):** Eternia gives the Order a **cool, Censorate-watched reception (`TOLERATED`)**, forbidding unsanctioned rural houses, **but tolerates a single official chapterhouse in `Lux`** maintaining all operations across the `Eternal State`.
+     *[2026-12-08, the owner: there is no Order house in Fulcrum; the Order runs an intelligence network in the capital, reporting to Lux by paper on the barges. `settlements/fulcrum/PLAN.md` section 10.]*
   5. **`Verge` Chapter (`1268, 949`):** Straddles the `Verge` scarp as regional chapterhouse covering **both the Eastern Deserts (`Imperial Bowl`, `Jabal`, `Dasri`) and the `East Abyss` (`Mungo`, `Liikofi`, `Reed`, `Sfenops`)**.
   6. **`Kautoa` Chapterhouse (`964, 725`):** Island-court chapterhouse covering **both `Kautoa` / eastern `Ring Isles` and the `Beast Rider` lands (`Region 87` — `Mav's Refuge`, `Pinnacle Rock`, `Sleeping City`)**.
   7. **`Blakhed` Chapterhouse (`441, 1400`):** High rim-head chapterhouse overseeing Order operations across the **`West Rift` (`Nulab`, `Ledge`, ruined `Cthonos`), `The Labyrinth` (`c=259, 1510`), and up the western passes into `The Crook` (`c=120, 813`)**.

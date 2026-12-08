@@ -23,7 +23,9 @@ FURN_CULTURE('qiblai', { name: 'Qiblai', pack: 'xanadu', influences: 'Tibetan Lh
     woolMaroon: 0x6e2424, woolYak: 0x8a7458, linen: 0xebe5d6,
     wickerStraw: 0xc4a866, ropeYak: 0x6a543c,
     waxHoney: 0xdca030, milkCream: 0xf5f0df, poppyCake: 0x6c4830, poppyPod: 0x9c8860,
-    springWater: 0x4694a4, porcelain: 0xf0ece2, flame: 0xffbe4a, whiteHot: 0xfff4d2
+    springWater: 0x4694a4, porcelain: 0xf0ece2, flame: 0xffbe4a, whiteHot: 0xfff4d2,
+    /* the eight spokes' silks the council chairs need beyond crimson, saffron, gold, turquoise and white (2026-12-07) */
+    silkGreen: 0x2e7a3f, silkAzure: 0x2a5cb1, silkViolet: 0x5e3481
   } });
 /* END PALETTE */
 
@@ -691,3 +693,67 @@ FURN({
     }
   }
 });
+
+/* ================================================================ THE COUNCIL OF THE SPOKES (GUILDS-FITS-PROPS-SCOPE.md 8.1, 2026-12-07) */
+
+/* The eight councillors' chairs, one per Order, set round the council table: the backrest a colour panel on its spoke */
+FURN({
+  key: 'qiblai_court_council_spoke_chair', name: 'Prismarchy council chair, its back the Order\'s spoke of the wheel', culture: 'qiblai', tier: 'court',
+  type: 'chair', role: 'chair', setting: 'indoor',
+  rooms: ['committee', 'hall', 'audience', 'qb_dukhang'], anchor: 'floor', clearance: { front: 0.6, back: 0.2 },
+  materials: ['lacquer', 'gold', 'cloth'], w: 0.72, d: 0.7, h: 1.42, variants: 8,
+  variantNames: ['crimson', 'saffron', 'gold', 'green', 'turquoise', 'blue', 'violet', 'white'],
+  build: function (F) {
+    /* a square Tibetan council chair in maroon lacquer: turned front legs, back posts rising into a crimson crest rail with gilt
+       finials and a small gilt wheel; a seat box with its carved apron, a silk cushion of the Order's colour, scrolled arms
+       capped in gilt; the backrest a panel of the Order's colour carrying its spoke of the wheel in gilt and its name in the
+       Sound-Grid syllabary */
+    const maroon = F.col('lacquerMaroon'), crim = F.col('lacquerCrimson'), gilt = F.col('gilt');
+    const keys = ['silkCrimson', 'silkSaffron', 'gilt', 'silkGreen', 'turquoise', 'silkAzure', 'silkViolet', 'silkIvory'];
+    const v = F.variant % 8, spoke = F.col(keys[v]);
+    for (const sx of [-0.3, 0.3]) {
+      F.lathe(sx, 0, 0.28, [[0.035, 0], [0.028, 0.05], [0.024, 0.2], [0.033, 0.28], [0.024, 0.36], [0.028, 0.42], [0.034, 0.44]], 0, maroon, 'lacquer', { nu: 10 });
+      F.box(sx, 0, -0.29, 0.05, 1.25, 0.05, 0, maroon, 'lacquer');
+      F.lathe(sx, 1.25, -0.29, [[0.03, 0], [0.036, 0.02], [0.012, 0.09], [0.0, 0.12]], 0, gilt, 'gold', { nu: 10 });
+      F.box(sx, 0.1, 0, 0.04, 0.04, 0.54, 0, maroon, 'lacquer');
+    }
+    F.box(0, 0.1, 0.28, 0.56, 0.04, 0.04, 0, maroon, 'lacquer');
+    F.box(0, 0.38, 0, 0.64, 0.08, 0.62, 0, maroon, 'lacquer');
+    F.decal(0, 0.385, 0.313, 0.5, 0.07, 0, 'qb_council_chair_apron', (g, W, H) => {
+      g.fillStyle = F.css(maroon); g.fillRect(0, 0, W, H);
+      qbf_drawSoundGridPanel(g, W * 0.05, 0, W * 0.9, H, 7, 1, F.css(gilt), F.css(gilt), false);
+    }, 'lacquer');
+    F.pillow(0, 0.5, 0.02, 0.6, 0.08, 0.56, 0, spoke, 'cloth', { side: 0.4, puff: 0.6 });
+    /* the back panel and its spoke */
+    F.box(0, 0.5, -0.29, 0.56, 0.72, 0.03, 0, crim, 'lacquer');
+    F.decal(0, 0.53, -0.272, 0.5, 0.66, 0, 'qb_council_spoke_back_' + v, (g, W, H) => {
+      g.fillStyle = F.css(spoke); g.fillRect(0, 0, W, H);
+      g.strokeStyle = F.css(gilt); g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      /* the Order's eighth of the wheel: a wedge from the hub, the rim's arc across its top */
+      const cx = W * 0.5, cy = H * 0.62, R = W * 0.42;
+      g.fillStyle = F.css(gilt); g.beginPath(); g.moveTo(cx, cy);
+      g.arc(cx, cy, R, -Math.PI / 2 - Math.PI / 8, -Math.PI / 2 + Math.PI / 8); g.closePath(); g.fill();
+      g.fillStyle = F.css(spoke); g.beginPath(); g.moveTo(cx, cy - R * 0.2);
+      g.arc(cx, cy, R * 0.82, -Math.PI / 2 - Math.PI / 12, -Math.PI / 2 + Math.PI / 12); g.closePath(); g.fill();
+      g.fillStyle = F.css(gilt); g.beginPath(); g.arc(cx, cy, W * 0.07, 0, Math.PI * 2); g.fill();
+      qbf_drawSoundGridPanel(g, W * 0.12, H * 0.74, W * 0.76, H * 0.2, 3, 1, F.css(v === 7 || v === 1 || v === 2 ? F.col('lacquerMaroon') : F.col('silkIvory')), null, false);
+    }, 'cloth');
+    F.box(0, 1.22, -0.29, 0.7, 0.07, 0.07, 0, crim, 'lacquer');
+    qbf_ringXY(F, 0, 1.345, -0.29, 0.055, 0.009, gilt);
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 4;
+      F.rod(-Math.cos(a) * 0.052, 1.345 - Math.sin(a) * 0.052, -0.29, Math.cos(a) * 0.052, 1.345 + Math.sin(a) * 0.052, -0.29, 0.005, gilt, 'gold');
+    }
+    /* the scrolled arms */
+    for (const sx of [-0.3, 0.3]) {
+      F.tube([[sx, 0.76, -0.27], [sx * 1.03, 0.78, 0.0], [sx * 1.06, 0.74, 0.22], [sx, 0.62, 0.3], [sx, 0.47, 0.28]], 0.022, maroon, 'lacquer', { seg: 8 });
+      F.ball(sx * 1.06, 0.76, 0.23, 0.026, gilt, 'gold');
+    }
+  }
+});
+/* a ring in the chair's back plane (XY), gilt */
+function qbf_ringXY(F, cx, cy, cz, R, r, col) {
+  const pts = [];
+  for (let i = 0; i <= 20; i++) { const a = (i / 20) * F.TAU; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, cz]); }
+  F.tube(pts, r, col, 'gold', { seg: 6 });
+}

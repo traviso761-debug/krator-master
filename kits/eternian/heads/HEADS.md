@@ -22,7 +22,7 @@ kit's Deco-cubist brief) and the headdress seat, not the pipeline.
 | Triangles | 396 bare (372 without the neck), 432 with the stepped crown, 452 ring, 504 fan; a mask 250; a figure 624; a veil 832 |
 | Drawing | `src/43-et-statue.js`: `etEmitGeo` gives every triangle its face normal (flat), scales it into place and `emit`s it into the Scyvoi material bucket of its metal (`ET_METALS`: gold, silver, bronze, gunmetal, stone, terracotta, lead, titanium). Heads are merged geometry, not instances; each is noted on its building's REG record (`heads`: metal, eyes, veiled) for `verify.py --assert`'s `closed-eyes` (64 faces on the sheet, 3 open) |
 | Runtimes | three.js. Godot gets the heads baked into the export's buckets (`93e-et-export.js`, `godot/tests/export/eternian_test.gd`): Godot runs no generator of its own |
-| Readers | `kits/ancients` `podium` and `sanctum` targets read `42-et-head.js` in place (`kits/ancients/build.py`, `TARGET_READS`): a change to the generator reaches them |
+| Readers | `kits/ancients` `podium` and `sanctum` targets read `42-et-head.js` in place (`kits/ancients/build.py`, `TARGET_READS`), the `sanctum` target and `kits/forbidden-city` also `42b` and `43b`: a change to the generator or the casts reaches them |
 
 ## The prototype
 
@@ -206,8 +206,13 @@ sheet went from 494k to 658k triangles (+164k; heaviest building 69.5k to 87k), 
 
 ![The figures with their cast heads at 400](sheets/page-figures.jpg)
 
-Open (also in `KNOWN_ISSUES.md`): hair shells for the women; the Sanctum and the Podium on cast heads (one line in
-`kits/ancients/build.py` `TARGET_READS` each, then their rebuild and verify); the Godot export of the sheet not rerun.
+Open (also in `KNOWN_ISSUES.md`): hair shells for the women; the Podium on cast heads (one line in
+`kits/ancients/build.py` `TARGET_READS`, then its rebuild and verify); the Godot export of the sheet not rerun.
+
+Taken up since (2026-12-08): the Sanctum (`kits/ancients/targets/sanctum`, which now reads `42b` and `43b`: its podium
+heads, the gold faces on the star's six points and on the ministries, and the atria's ancestors are cast) and the
+Forbidden City (`kits/forbidden-city/src/54-fc-cast.js`: 397 heads and 24 statues drawn from `etHeadGeo` and
+`etFigureGeo` into its own buckets by rank metal).
 
 ## Rebuild
 

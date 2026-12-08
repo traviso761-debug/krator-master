@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 8 prompts** (+7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 9 prompts** (+1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -696,3 +696,37 @@ Flat, front-on stained glass panel, square, 2048x2048, filling the frame edge to
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: painted timber ceiling coffer seen from directly below: one square recessed panel 110 cm across framed by a moulded dark red timber border with a thin gold fillet, the panel painted with a large lotus roundel in gold, turquoise and white on a deep blue ground (#1e3f8a), small cloud scrolls in the four corners. Hand-painted, slightly worn, fine cracks along the timber joints.
 ```
+
+## 97. Black lacquer, the neutral lacquer set (Lizardmen, Xanadu, the Violet Storm; 2026-12-08)
+
+The library's only lacquers, `wood.lacquer` (#8a2f2a) and `wood.lacquer.crimson`, are red. Every other lacquer is drawn
+on their grain with the colour taken from a palette or a tint: the Lizardmen's black lacquer (#1c1817, LORE 6.20, kept
+apart from their oxblood #7a1e1c), Xanadu's and Qiblai's black, the Violet Storm's violet (#64387a), the Abyssal
+lacquer. Where a builder kept part of the red set's colour (the catalog's `lacquer` family at keep 0.25, the guild
+stations' `lacquer_violet` at keep 0.50), black read oxblood and violet magenta: both now keep none of it (2026-12-08),
+so the colour is right but the surface is the red set's grain, crazing and wear, greyed. A black set gives the real
+look: a near-black ground whose wear shows a red undercoat and bare wood, and which tints to violet or teal without a
+red cast. **1 prompt.**
+
+`wood.lacquer.black` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wooden panel finished in thick, hand-polished
+black lacquer (urushi), a deep neutral near-black (#1a1816) with no red or
+brown cast in the black itself; fine crazing in the lacquer, a few soft
+polishing swirls, and at a few worn edges and scuffs the black rubbed through
+to a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale
+bare wood. The wear covers less than a tenth of the surface. Keep colours
+natural but slightly muted and even, so the texture can be tinted to
+different palettes without looking stained.
+```
+
+When it is delivered: point the catalog's `lacquer` row (`kits/catalog/materials.json`), `kits/lizardmen`'s `lacq` and
+`f_lacquer`, and the station builders' black and violet lacquers (`godot/tools/build_xanadu_guild_stations.py`
+`lacquer_violet`, `godot/tools/build_rift_war_carts.py` `RiftCart_BlackLacquer`) at it, and delete this section.
+
