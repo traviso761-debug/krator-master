@@ -23,6 +23,14 @@ const XHERO_R := 110.0             # past this a hero tree draws as its mid prot
                                     # of leaves once the crowns were whole; the Oidong scenes keep theirs)
 const XMOVE := 50.0                 # the eye's move that recomputes the lattice (ov_flora's 220 m left the shadowed heroes behind)
 
+const XaMaquis := preload("res://xanadu/xa_maquis.gd")
+## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
+## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
+## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
+## in drifts, the tufts between them), so the ground reads as the station's garrigue, not bare tufts
+const MAQUIS := [["xa_lavender", 0.08], ["xa_broom", 0.08], ["xa_cistus", 0.08], ["xa_rosemary", 0.06]]
+var maquis_on := true
+
 var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
 var trail_bins := {}                # Vector2i (TRAIL_BIN cells, scene frame) -> true
@@ -37,6 +45,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	var m: Dictionary = ground.get("meta")
 	floor_m = LAKE
 	kit = "xanadu"
+	maquis_on = not OS.get_cmdline_user_args().has("--no-maquis")
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
@@ -70,6 +79,8 @@ func _adopt_lib() -> void:
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
 	_lib_helper.free()
+	if lib_ok and maquis_on:
+		_add_maquis()
 	_lib_helper = null
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
 	if _task != -1:
@@ -164,6 +175,34 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	Z["vale"] = maxf(float(Z["vale"]), HILL_VALE * hill)
 	Z["forest"] = maxf(float(Z["forest"]), HILL_WOOD * hill * smoothstep(0.35, 0.8, float(Z["grove"])))
 	return Z
+
+
+## the four shrubs' prototypes into the pools' species (main thread: the meshes are built here, a few ms)
+func _add_maquis() -> void:
+	var P: Dictionary = XaMaquis.protos()
+	for pkey: String in P.keys():
+		protos[pkey] = P[pkey]
+		var sp := pkey.get_slice("|", 1)
+		if not by_species.has(sp):
+			by_species[sp] = {"hero": [], "mid": [], "ug": []}
+		(by_species[sp]["ug"] as Array).append(pkey)
+
+
+## the dry zone's floor: the kit's plantDry shares, the maquis drifting with the patch field
+func _dry_cluster(x: float, z: float, u: float, u2: float, patch: float) -> String:
+	if not maquis_on or not by_species.has("xa_lavender"):
+		return super._dry_cluster(x, z, u, u2, patch)
+	var drift := 0.55 + 0.9 * smoothstep(0.35, 0.7, patch)
+	var acc := 0.0
+	for m: Array in MAQUIS:
+		acc += float(m[1]) * drift
+		if u < acc:
+			return str(m[0])
+	if u < acc + 0.22:
+		return "xa_garrigue"
+	if u < acc + 0.32:
+		return "xa_blood"
+	return "xa_boulder" if u > 0.975 else ""
 
 
 ## in a town's ring (outside its core, inside its footprint)
