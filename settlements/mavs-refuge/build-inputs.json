@@ -59,16 +59,16 @@
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-beast-rider.js": "72f7b740df7f240df88c7ab8662b419fb1463742f5558dc50b30a1b847e598a9",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "4ba942e28afb0f58681967e7e7e438880ec2ada1a0696e825f1412da8d7bd21b",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -76,7 +76,7 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "settlements/mavs-refuge/KNOWN_ISSUES.md": "9ee08a02651321a835627ba36d52750aafaa29294e9056b265ac737152ae0acf",
-    "settlements/mavs-refuge/PORT.md": "488f0e82befd834eef829ed53c76c238ac11846cfe06620d9f82f4023a628288",
+    "settlements/mavs-refuge/PORT.md": "98ab2c5cf31a5fbbcd120e7f44cb49676dab9b093bdb8231ab07ca3eec320802",
     "settlements/mavs-refuge/build.py": "34c32384a94bd60929c8756344bb9eded55ebc12210fa7ce29ebcaaffccd7eb7",
     "settlements/mavs-refuge/interiors-bake.json": "87110bf38440396e6ea8bb04c3a320b6b5825ae87e8d978d00ea689fa682a707",
     "settlements/mavs-refuge/region/site.json": "7a7352c9f48ff1f4606a9a5ddaf1827c6903fce2bef031545dd236f7f66cbef1",
@@ -179,12 +179,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mavs-refuge/build-manifest.json": "150d3c39fd25cf68bacbb5ff9be1022b7af4aac6120ceb12eda9b7a9c6ff6737",
-    "settlements/mavs-refuge/mavs-refuge.html": "bbf376b4dd49b8bb75f0f64625c0444b0d12eb1f7e01d05dd67a489d329861ab"
+    "settlements/mavs-refuge/build-manifest.json": "804090034ebf7ea5bb5cc88dc02a8653c16a5b6827c4776fb5022ad0a61347ea",
+    "settlements/mavs-refuge/mavs-refuge.html": "92100e70d97056fb0bb67547cb2e1fb450a9269a29c7f8c2ea3f0c56bef2cd8c"
    },
    "outputs_raw": {
-    "settlements/mavs-refuge/build-manifest.json": "5bc32303fa2caafb9e4abffcf32bab54830e04e851bf74ed4a9f80fdbd819054",
-    "settlements/mavs-refuge/mavs-refuge.html": "bbf376b4dd49b8bb75f0f64625c0444b0d12eb1f7e01d05dd67a489d329861ab"
+    "settlements/mavs-refuge/build-manifest.json": "aa4d02d91425e17aaeb0d414f492a9008b6822bfc7c7f3e906f8cc787f1955e3",
+    "settlements/mavs-refuge/mavs-refuge.html": "92100e70d97056fb0bb67547cb2e1fb450a9269a29c7f8c2ea3f0c56bef2cd8c"
    }
   }
  }

@@ -82,7 +82,7 @@
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/lz-tune.js": "b0064d8147707993829cdc832721cb203691855b84d86d2e464f28916b23cd95",
+    "core/region/data/lz-tune.js": "ca3ce5c86d0bc933394779ffacfb2860170d851e1c8a6e612834068531b2d1e3",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shader/07-core-kwarp.js": "b73f3511762ae1f45b4ad88f054baf11f76cf2c8f27726605758d9657f253e17",
@@ -103,7 +103,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "4ba942e28afb0f58681967e7e7e438880ec2ada1a0696e825f1412da8d7bd21b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/22-crop-material.js": "ca605d904209cbacbc2c8ddea102a3d9b695e7fda71f70eb598b4b8291f1307a",
@@ -341,15 +341,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/iguana/build-manifest.json": "79023ae961842b7ac6b16f31efd9be6003fd1024068bcbdc0682a900f54546de",
-    "settlements/iguana/dist/iguana.html": "32a1918e5327748f31d94fb8e74654b9bdcfa2323e042b41113780c1dcaa4a49",
+    "settlements/iguana/build-manifest.json": "4375f77b099fddd61b468fe0bea4dbd1a6601d1fb8d18401850a182e77f20def",
+    "settlements/iguana/dist/iguana.html": "efc8d9701628d9f3d19622d0fdfadaa8d5557ed4c4af70b6b300f4b72f6b959e",
     "settlements/iguana/dist/iguana.tex.iguana.js": "40a8f7a55d3ad76e72b594877d170dc5dcedb84a3077100714279157451aa8da",
     "settlements/iguana/dist/iguana.tex.lizardmen-2.js": "d38407f29333504fc0465d5e5bde6cbab80a26b37f32d385604a4015e80c2053",
     "settlements/iguana/dist/iguana.tex.lizardmen.js": "d29d6ae0f4a33d0c15c1d680eebf685088e574c8be1c65a82d74356025d14f79"
    },
    "outputs_raw": {
-    "settlements/iguana/build-manifest.json": "79023ae961842b7ac6b16f31efd9be6003fd1024068bcbdc0682a900f54546de",
-    "settlements/iguana/dist/iguana.html": "32a1918e5327748f31d94fb8e74654b9bdcfa2323e042b41113780c1dcaa4a49",
+    "settlements/iguana/build-manifest.json": "4375f77b099fddd61b468fe0bea4dbd1a6601d1fb8d18401850a182e77f20def",
+    "settlements/iguana/dist/iguana.html": "efc8d9701628d9f3d19622d0fdfadaa8d5557ed4c4af70b6b300f4b72f6b959e",
     "settlements/iguana/dist/iguana.tex.iguana.js": "40a8f7a55d3ad76e72b594877d170dc5dcedb84a3077100714279157451aa8da",
     "settlements/iguana/dist/iguana.tex.lizardmen-2.js": "d38407f29333504fc0465d5e5bde6cbab80a26b37f32d385604a4015e80c2053",
     "settlements/iguana/dist/iguana.tex.lizardmen.js": "d29d6ae0f4a33d0c15c1d680eebf685088e574c8be1c65a82d74356025d14f79"

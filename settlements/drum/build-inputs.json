@@ -99,7 +99,7 @@
     "core/simulation/77-sim-5r-routes.js": "1b9aa6be405b573d53d38a99be3c3117bd5b34f47fa53737d38cb388f6259e7f",
     "core/simulation/77-sim-6-build.js": "0465f6b5e20233c913672becce42edadd97ede8724ee28872ae7c1c4c8d268da",
     "core/simulation/77-sim-6-crime.js": "84d17c14a369af25144217c3993ec67966ecf8d43044f02f088e9cc5830e5781",
-    "core/simulation/77-sim-6-economy.js": "8cdd13a56234830109421cc0ede6ef8f56a77aeb390d96d8b3c8814a8f8c5055",
+    "core/simulation/77-sim-6-economy.js": "e8af0ab330d23191fd6068fe830246a53e22fb038cb59528390cb0f44e3cfa37",
     "core/simulation/77-sim-6-govern.js": "ac852b2df0dc57c5aad1c5830fb71d9a59f3ecc28d992be70ac30eb34ddcfe77",
     "core/simulation/77-sim-6-items.js": "1a585669cfc508b8c5ca8cf4e97f6b3b0bb4e694694b9a6f35cef6d474dd0182",
     "core/simulation/77-sim-6-money.js": "5ac2d43c9c49f9788852a153833d49f25df38ef50eb68e030929234f80574910",
@@ -107,7 +107,7 @@
     "core/simulation/77-sim-6-outlaws.js": "e3bdd3c8a5629c7762784b067bcb2c02fff7f7301ad15244a5fc8898f2f6929d",
     "core/simulation/77-sim-6-population.js": "2f0146a3328350874fcb36fbb7d5eb759296d2be1898d3039c7f59cbb0917a0f",
     "core/simulation/77-sim-6-season.js": "a734eb41802219dcc853a1dcfb6fe577cd3bb1f6ea287d842fd16187dfd3a6ce",
-    "core/simulation/77-sim-6-trade.js": "ced3841cbb3d739fe919885353de501947e4615206662ec36a1d006d501db674",
+    "core/simulation/77-sim-6-trade.js": "486dbfa6ce57b9582d6e0b023bb3e21c17dc6b9da3410743cad2741cab8d1ce6",
     "core/simulation/77-sim-6-transfer.js": "254fa32d81e0e9439978bc779ff550e744ce1b42d14ac0629e1a1f17432dcde1",
     "core/simulation/77-sim-6-unrest.js": "5186f7f23c04ecafbf2042968b5b1b048ed5392b5bcc2ad6c85fd37b65dd5809",
     "core/simulation/77-sim-6d-decrees.js": "6b996b20d597a28b5b419714316de4eb202343d6bc5ec4fc939e77a4ebb7d437",
@@ -184,9 +184,9 @@
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -260,7 +260,7 @@
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
-    "core/simulation": "91d575d1d9faa288b5c5644925ad41b89b073f0befcfa0ab871de5662d4349bf",
+    "core/simulation": "33f1481497abcf009affe1f62db393b900e4a99e3f179dc8ebf3d4256eb98991",
     "core/sockets": "6216ac29803c8319ef932a89b4c3913096098f5698307764f731bbd769c202f9",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
@@ -272,13 +272,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/drum/build-manifest.json": "8ed2866b3f818ec1c68e483db66bd0d9ae0891defacc333ac57eddcbc2d75167",
-    "settlements/drum/dist/drum.html": "dba254312db9e28ea29e47495361b812f9647fab23c02d815d20b3d108ae6403",
+    "settlements/drum/build-manifest.json": "2357b0863cde4ac6b0c3daecaf380e2b5671bd8d4a65e3a97b5f98eda5c161ec",
+    "settlements/drum/dist/drum.html": "1cef8f44751c9b5b0d808cbc6f97eef3aaf2f5f8b36ca26db78bfb2467062983",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    },
    "outputs_raw": {
-    "settlements/drum/build-manifest.json": "8ed2866b3f818ec1c68e483db66bd0d9ae0891defacc333ac57eddcbc2d75167",
-    "settlements/drum/dist/drum.html": "dba254312db9e28ea29e47495361b812f9647fab23c02d815d20b3d108ae6403",
+    "settlements/drum/build-manifest.json": "2357b0863cde4ac6b0c3daecaf380e2b5671bd8d4a65e3a97b5f98eda5c161ec",
+    "settlements/drum/dist/drum.html": "1cef8f44751c9b5b0d808cbc6f97eef3aaf2f5f8b36ca26db78bfb2467062983",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    }
   }

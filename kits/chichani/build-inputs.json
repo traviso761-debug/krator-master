@@ -150,7 +150,7 @@
     "kits/catalog/tex/horn.albedo.webp": "c23eb4c888923fbd2b823049f12bfc2d60f7e9b2ce2530450523a0e5edbf9766",
     "kits/catalog/tex/ivory.albedo.webp": "165cf20b95d6520d1c9d48a4a157f41c662e9674db872b81530e8a870f0398da",
     "kits/catalog/tex/jade.albedo.webp": "5a42fba0cfe8d176821fbace890128b86c535d75faafa5fc0f68581f9723ff3c",
-    "kits/catalog/tex/lacquer.albedo.webp": "c9ae88214d1604187f933e3bea51d226f4071a953e106f6ff1ab30234e999ab2",
+    "kits/catalog/tex/lacquer.albedo.webp": "ed64faea4be12d6551f7425a62ca78edd1a15f7d3bb76f3a08ff74114fa472af",
     "kits/catalog/tex/larch.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/catalog/tex/leafy.albedo.webp": "169fc590740c86a24a321187a755aef98c66fc49acdef37bf2ef06ee445aac72",
     "kits/catalog/tex/leather.albedo.webp": "a3f729e92eacb33d42ddd14518aa3a11707fb008211e95cecdf4e8533c8f2832",
@@ -162,7 +162,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
+    "kits/catalog/tex/pack.json": "e7d84f919ff766c528b3ff1dfe6517c5f90f24880b5786e3be3c9a3bdbf09750",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -229,9 +229,9 @@
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -360,15 +360,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/chichani/build-manifest.json": "a8b33e83f714df72697baba6a1247732397f6f5761e6b34d0d8f6fd15b97e835",
-    "kits/chichani/dist/chichani.html": "a7229cafcfb66c01d05f5423fb66beff0b9ebbbcb9a18b01e1773bfed88b11fa",
-    "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
+    "kits/chichani/build-manifest.json": "ef953ab57e9ad659e2511fca0fecbaf4bf973c04f919b9237eec89aca2927181",
+    "kits/chichani/dist/chichani.html": "74135df7f95ab73aa8a70568095b7768d48cde17aef3c0d274c0fc651b96bafa",
+    "kits/chichani/dist/chichani.tex.chichani-2.js": "ac176396b04e36ccdf5ab489255e1b2c0e9af28d3c3e5f89c0faa63a4515da60",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    },
    "outputs_raw": {
-    "kits/chichani/build-manifest.json": "a8b33e83f714df72697baba6a1247732397f6f5761e6b34d0d8f6fd15b97e835",
-    "kits/chichani/dist/chichani.html": "a7229cafcfb66c01d05f5423fb66beff0b9ebbbcb9a18b01e1773bfed88b11fa",
-    "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
+    "kits/chichani/build-manifest.json": "ef953ab57e9ad659e2511fca0fecbaf4bf973c04f919b9237eec89aca2927181",
+    "kits/chichani/dist/chichani.html": "74135df7f95ab73aa8a70568095b7768d48cde17aef3c0d274c0fc651b96bafa",
+    "kits/chichani/dist/chichani.tex.chichani-2.js": "ac176396b04e36ccdf5ab489255e1b2c0e9af28d3c3e5f89c0faa63a4515da60",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    }
   }

@@ -226,8 +226,8 @@
     "kits/xanadu/src/88g-xa-works.js": "59bcbc4b2fe36b6e24c091ced46e3c37863ecd1590a3b0a29dddbaa87d3362a0",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "6c6cc036398f7b15b91056339eaaf09fc4acc47df62081a191d7a1d1d71e634c",
-    "kits/xanadu/src/88l-xa-mine-works.js": "a569a6c9e644acdc7c175026ecd5c631420820db94ead22a8aadacd3c8fca898",
-    "kits/xanadu/src/88m-xa-beast-stable.js": "c5e16bdc6000ed01a59a8c19f7dea68c6be88772d96e23aa61b5646ddc13e432",
+    "kits/xanadu/src/88l-xa-mine-works.js": "e24e4f28cbd0ca7189328798cc94aae72163a8443e20eb6887bef2f760de7a95",
+    "kits/xanadu/src/88m-xa-beast-stable.js": "75190578830e9b91dc902ed7ad6be9cc47456c6d008f4609b9134be04f343d15",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/tex/cloth.albedo.webp": "5f30b44e60a910aa92157f3a8f748f59b3159057cb0978662e36410cca9be4bb",
     "kits/xanadu/tex/cloth.normal.webp": "7c171ef8f4f77e0951eb1423a5046ac42908f214235bce1447f9af909e2acfaa",
@@ -311,14 +311,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/construction/dist/construction.html": "221e646f2586d104abdea63508475d897f952b15473ed47b32ec024e6f1e5d52",
+    "kits/construction/dist/construction.html": "c40cd08dbd24bf13a13d14301b559d82756214249f10869d5c7193fcf8621d94",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",
     "kits/construction/dist/construction.tex.xanadu.js": "fe3d5f3dcbc361a25142439ed045723fe71c66f683b5f167bfd3d408ab0b11b1"
    },
    "outputs_raw": {
-    "kits/construction/dist/construction.html": "221e646f2586d104abdea63508475d897f952b15473ed47b32ec024e6f1e5d52",
+    "kits/construction/dist/construction.html": "c40cd08dbd24bf13a13d14301b559d82756214249f10869d5c7193fcf8621d94",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",

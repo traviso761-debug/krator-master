@@ -72,9 +72,9 @@
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -439,16 +439,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shell/build-manifest-kit.json": "fd9827403c320c16e5155025b3a23655e45030bd01c5fbd49ae300ae09507bcf",
+    "kits/shell/build-manifest-kit.json": "0cb9399b2c8ef0c0f97b410ece4b22da3bc38c7916fc5811c2ee1e9abe5c1362",
     "kits/shell/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/shell/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
-    "kits/shell/dist/shell.html": "c54d57c8da7c9c2fed9435263118ec2a7bc8211a76c23ce62ede7f684b3d53c4"
+    "kits/shell/dist/shell.html": "187456479b837d40a8cc28807827602eb74dbd966dea108be1d32aec9b714ed3"
    },
    "outputs_raw": {
-    "kits/shell/build-manifest-kit.json": "c57a941a6a04c86d59f32cfadd7482e757899703ec4b22ef9f098ae9d1ae9867",
+    "kits/shell/build-manifest-kit.json": "4e6ffcae3037a75901b147e75dddce46d00adb63368bff55845b6eee3c611042",
     "kits/shell/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/shell/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
-    "kits/shell/dist/shell.html": "c54d57c8da7c9c2fed9435263118ec2a7bc8211a76c23ce62ede7f684b3d53c4"
+    "kits/shell/dist/shell.html": "187456479b837d40a8cc28807827602eb74dbd966dea108be1d32aec9b714ed3"
    }
   }
  }

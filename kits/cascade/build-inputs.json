@@ -94,7 +94,7 @@
     "kits/ancients-interiors/src/37c-ai-kit-works.js": "76886865d1a882b3e847ec0588e1677c40d1800ba1183a05a693e0da8e1e21f1",
     "kits/ancients-interiors/src/38-ai-reception.js": "e9cab2cfd554f792fd488f6d40ed2f87b4d4a09b3a8d673518399bc49e9abc82",
     "kits/ancients-interiors/src/40-ai-audit.js": "76a5b594e455ad9d54a61f5adad6ac99ca0acbc9ba8547efdebc553cae8218d6",
-    "kits/cascade/PORT.md": "7419852032d50fadc1dee1544b2b60597bc72ed935817234990a57818f90892f",
+    "kits/cascade/PORT.md": "65aa7f86eace82ca790955ebfc03505523fc4d57780a29710dc9fd35d0ea2230",
     "kits/cascade/build.py": "a72ca8193c22f04b647edaa2de3d0cc7162bc5c7650d7bec297934a3a8439cab",
     "kits/cascade/src/00-head.html": "478e96745a8b56e90971653f992acc63d5422295f6d525e9d390836b31e26e00",
     "kits/cascade/src/40-av-records.js": "873cb71e1679ed4f43dd755d751e8de526201144e41a0369b1ff1ad54a658502",
@@ -219,7 +219,7 @@
     "kits/catalog/tex/horn.albedo.webp": "c23eb4c888923fbd2b823049f12bfc2d60f7e9b2ce2530450523a0e5edbf9766",
     "kits/catalog/tex/ivory.albedo.webp": "165cf20b95d6520d1c9d48a4a157f41c662e9674db872b81530e8a870f0398da",
     "kits/catalog/tex/jade.albedo.webp": "5a42fba0cfe8d176821fbace890128b86c535d75faafa5fc0f68581f9723ff3c",
-    "kits/catalog/tex/lacquer.albedo.webp": "c9ae88214d1604187f933e3bea51d226f4071a953e106f6ff1ab30234e999ab2",
+    "kits/catalog/tex/lacquer.albedo.webp": "ed64faea4be12d6551f7425a62ca78edd1a15f7d3bb76f3a08ff74114fa472af",
     "kits/catalog/tex/larch.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/catalog/tex/leafy.albedo.webp": "169fc590740c86a24a321187a755aef98c66fc49acdef37bf2ef06ee445aac72",
     "kits/catalog/tex/leather.albedo.webp": "a3f729e92eacb33d42ddd14518aa3a11707fb008211e95cecdf4e8533c8f2832",
@@ -231,7 +231,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
+    "kits/catalog/tex/pack.json": "e7d84f919ff766c528b3ff1dfe6517c5f90f24880b5786e3be3c9a3bdbf09750",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -288,9 +288,9 @@
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -312,11 +312,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/cascade/dist/cascade.html": "62feb6e148c90f7b599f275b91aab1128e3d10c9f3f76499088779768ab1d361",
+    "kits/cascade/dist/cascade.html": "09b332e25a96138a1fb05e369aa43220853f89085173c56a2098119f216e214b",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    },
    "outputs_raw": {
-    "kits/cascade/dist/cascade.html": "62feb6e148c90f7b599f275b91aab1128e3d10c9f3f76499088779768ab1d361",
+    "kits/cascade/dist/cascade.html": "09b332e25a96138a1fb05e369aa43220853f89085173c56a2098119f216e214b",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    }
   }

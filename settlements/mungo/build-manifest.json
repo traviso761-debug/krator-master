@@ -337,7 +337,7 @@
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "291693a538d8"
+  "38162bcdb7c3"
  ],
  "66-locus-furnish.js": [
   "locus",
@@ -461,7 +461,7 @@
  ],
  "77-sim-6-economy.js": [
   "core/simulation",
-  "1ef038eaafea"
+  "4ff41e18195f"
  ],
  "77-sim-6-govern.js": [
   "core/simulation",
@@ -493,7 +493,7 @@
  ],
  "77-sim-6-trade.js": [
   "core/simulation",
-  "62b6a89dd776"
+  "87d6dfed427f"
  ],
  "77-sim-6-transfer.js": [
   "core/simulation",

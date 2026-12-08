@@ -75,7 +75,7 @@
     "core/simulation/77-sim-4-nav.js": "6df968f7431980a4e8d9d84948765e61b6fb3888b94f499f00641041b1880d26",
     "core/simulation/77-sim-5-motion.js": "3d4fa00f7741695851926bb241a7f3593090d76721269aa31caea003d931c6ee",
     "core/simulation/77-sim-5r-routes.js": "1b9aa6be405b573d53d38a99be3c3117bd5b34f47fa53737d38cb388f6259e7f",
-    "core/simulation/77-sim-6-economy.js": "8cdd13a56234830109421cc0ede6ef8f56a77aeb390d96d8b3c8814a8f8c5055",
+    "core/simulation/77-sim-6-economy.js": "e8af0ab330d23191fd6068fe830246a53e22fb038cb59528390cb0f44e3cfa37",
     "core/simulation/77-sim-6-items.js": "1a585669cfc508b8c5ca8cf4e97f6b3b0bb4e694694b9a6f35cef6d474dd0182",
     "core/simulation/77-sim-6-needs.js": "14520bb1ccf451419b3661f5985fdd0bbc73092f6fc3bfb55c28ac52db412e01",
     "core/simulation/77-sim-7-stocks.js": "3ab7ea6dd2094b2df6883d241c40e7bd9fe8c9d8cdf7bb711e167a8146606cde",
@@ -145,9 +145,9 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
+    "kits/interiors/src/30-programs.js": "c76e2863358373c578312451aac5e5a8a50b6b512098a00573cca1d202f603dc",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
+    "kits/interiors/src/45-placer.js": "916c4164c353ee1b24c564d07cce69144a3f76c48eae49e22e036d27985bbc7d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -447,12 +447,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/voth/dist/voth-city.html": "617b10507e5fcea0618356b4d1840a84d2b897db19c82a9d692ca06896cf6625",
+    "settlements/voth/dist/voth-city.html": "039f18b475b1b0bdda670ae0a457fec7ff4748317c03b7f0a94dd4bb174a0f23",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "af4bb9d8b7d022e62fa739d4868ec029c110b58a34b62a96873f3b0ac7143b35"
    },
    "outputs_raw": {
-    "settlements/voth/dist/voth-city.html": "617b10507e5fcea0618356b4d1840a84d2b897db19c82a9d692ca06896cf6625",
+    "settlements/voth/dist/voth-city.html": "039f18b475b1b0bdda670ae0a457fec7ff4748317c03b7f0a94dd4bb174a0f23",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "af4bb9d8b7d022e62fa739d4868ec029c110b58a34b62a96873f3b0ac7143b35"
    }
