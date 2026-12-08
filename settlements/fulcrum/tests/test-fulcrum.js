@@ -32,13 +32,18 @@ T.ok('it holds seven combs and 259 lots', FU.combs.length === 7 && S.lots.filter
 T.ok('it has a landing on its water', FU.landings.length >= 1 && FU.landings.every(l => l.ward === FU.WARD), FU.landings.length);
 
 /* ---- the fill ---- */
-const lots = S.lots.filter(l => l.ward === FU.WARD), lotBy = {}; lots.forEach(l => { lotBy[l.id] = l; });
+/* the ward's lots: its combs' and its strips' (the rows, facing the water) */
+const built = new Set(F.strips.map(x => x.id));
+const lots = S.lots.filter(l => l.ward === FU.WARD).concat(S.rows.filter(r => r.ward === FU.WARD && built.has(r.strip))), lotBy = {}; lots.forEach(l => { lotBy[l.id] = l; });
 const taken = {}; let twice = 0;
 F.sites.forEach(s => s.lots.forEach(id => { if (taken[id]) twice++; taken[id] = 1; }));
 T.ok('every site stands on lots of this ward, none taken twice', twice === 0 && F.sites.every(s => s.ward === FU.WARD && s.lots.every(id => lotBy[id])), twice);
 T.ok('sites and yards account for every lot', Object.keys(taken).length + F.yards.length === lots.length && F.yards.every(y => lotBy[y] && !taken[y]),
   Object.keys(taken).length + ' + ' + F.yards.length + ' of ' + lots.length);
 const okFill = f => H.fillCheck(S, f, { dims }).length === 0;
+{ const rows = F.sites.filter(s => s.kind === 'row'), rowBy = {}; S.rows.forEach(r => { rowBy[r.id] = r; });
+  T.ok('the strips are built: shops and houses along the quay, every one facing the water', rows.length >= 20 && rows.every(s => s.strip && rowBy[s.lot] && Math.abs(s.ry - rowBy[s.lot].ry) < 1e-6) &&
+    rows.filter(s => rowBy[s.lot].on).length > rows.length / 2 && rows.some(s => s.key === 'et_shophouse'), rows.length + ' on ' + F.strips.length + ' strips'); }
 T.ok('the fill keeps the rules (KCITY.hex.fillCheck)', okFill(F), JSON.stringify(H.fillCheck(S, F, { dims }).slice(0, 3)));
 const gram = {}; Object.keys(FU.gmap).forEach(k => { gram[FU.gmap[k]] = (gram[FU.gmap[k]] || 0) + 1; });
 T.ok('one store comb, one market comb, one tower comb, one garden comb, two dense, the rest common', gram.store === 1 && gram.market === 1 && gram.tower === 1 && gram.garden === 1 && gram.dense === 2, JSON.stringify(gram));
@@ -50,7 +55,7 @@ const byKey = {}; F.sites.forEach(s => { byKey[s.key] = (byKey[s.key] || 0) + 1;
 T.ok('one suite tower on a flower, in the tower comb', byKey.et_tower_suite === 1 && F.sites.some(s => s.key === 'et_tower_suite' && s.kind === 'flower' && FU.gmap[s.comb] === 'tower'), byKey.et_tower_suite);
 T.ok('the granary stands in the comb nearest the landing, the market in the next', byKey.et_mod_granary === 1 && byKey.et_market_hall === 1 &&
   F.sites.some(s => s.key === 'et_mod_granary' && s.kind === 'flower' && FU.gmap[s.comb] === 'store') && F.sites.some(s => s.key === 'et_market_hall' && FU.gmap[s.comb] === 'market'));
-{ const L = FU.landings[0], g = F.sites.find(s => s.key === 'et_mod_granary'), d = F.sites.filter(s => s.kind !== 'lot').map(s => Math.hypot(s.x - L.x, s.z - L.z));
+{ const L = FU.landings[0], g = F.sites.find(s => s.key === 'et_mod_granary'), d = F.sites.filter(s => s.kind !== 'lot' && s.kind !== 'row').map(s => Math.hypot(s.x - L.x, s.z - L.z));
   T.ok('no other great building stands nearer the landing than the granary', Math.hypot(g.x - L.x, g.z - L.z) <= Math.min.apply(null, d) + 1e-6, Math.hypot(g.x - L.x, g.z - L.z).toFixed(0) + ' m');
   /* the granary's leg (its front, along [sin ry, cos ry]) and the market hall's front look to the landing, within half a step of their turns */
   const off = s => { const w = Math.atan2(L.x - s.x, L.z - s.z); return Math.abs(Math.atan2(Math.sin(w - s.ry), Math.cos(w - s.ry))); };
@@ -75,7 +80,7 @@ T.ok('the First Water and the ward canals are drawn', FU.reaches.some(r => r.gau
 T.ok('every bridge is over a water, every landing at one', FU.bridges.length >= 3 && FU.bridges.every(b => FU.edge(b.x, b.z) < 0.5) && FU.landings.every(l => Math.abs(FU.edge(l.x, l.z)) < 9),
   FU.bridges.length + ' bridges');
 const L0 = FU.landings[0], far = Math.max.apply(null, F.sites.map(s => Math.hypot(s.x - L0.x, s.z - L0.z)));
-T.ok('no building is more than 320 m from the landing (a porter with a barrow)', far < 320, far.toFixed(0) + ' m');
+T.ok('no building is more than 300 m from the landing (a porter with a barrow; PLAN.md section 12)', far <= 300, far.toFixed(0) + ' m');
 
 /* ---- faults the checks must catch ---- */
 T.neg('a site moved onto the water is caught', f => f.sites.every(s => FU.edge(s.x, s.z) > 6),

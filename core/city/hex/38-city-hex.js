@@ -29,7 +29,7 @@
            this is a strip, not a comb), lots (true: lot records; false: counts only)}
        S  {format, version, id, centre, lot, comb, ward, R (lot, comb and ward circumradii), gates, axes, core, waters,
            closes, squares, ways, trunks, inlets, harbours, watergates, reaches, forks, wards, combs, strips, lots,
-           streets, bridges, landings, count}
+           rows, streets, bridges, landings, count}
           gate      {id ('s' | 'sw' | 'nw' | 'n' | 'ne' | 'se'), th, dir}; axes: the six water axes the same way
           water     {id, k, r (its corners' radius), apothem, built, poly, len}
           close     {id, axis, poly, area, basin [x, z]}: the ground between the core and the first water, one a water axis
@@ -45,6 +45,9 @@
                     cell ([q, r]: its own KRAND cell), combs, lots}
           comb      {id, ward, a, b, c, lots, court (its centre lot's id, when it kept it), whole (all 37)}
           strip     {id, ward, of (the comb a corridor cut), lots}: ground beside a canal or a Way, for rows and quays
+          row       {id, strip, ward, slot, x, z, ry, on}: a lot of a strip (with lots: true), turned by sixths to face
+                    the nearest corridor that cut its comb (on: that corridor's id), or out from the comb's centre when
+                    none did (on: null)
           lot       {id, comb, ward, slot (0 the centre, then outwards), x, z, rim (on its comb's edge: it fronts a
                     street)}
           street    {id, ward, w, a, b}: a comb's edge, the serrated street between two combs
@@ -270,7 +273,7 @@
     var hexRing = function (m) { var out = []; for (var a = -m; a <= m; a++) for (var b = -m; b <= m; b++) if (Math.max(Math.abs(a), Math.abs(b), Math.abs(a + b)) <= m) out.push([a, b, Math.max(Math.abs(a), Math.abs(b), Math.abs(a + b))]); out.sort(function (x, y) { return x[2] - y[2] || x[0] - y[0] || x[1] - y[1]; }); return out; };
     var COMBS = hexRing(2), LOTS = hexRing(3);
     var samples = []; for (var si = 0; si < 6; si++) { samples.push(dir(60 * si).map(function (v) { return v * RL; })); samples.push(dir(60 * si + 30).map(function (v) { return v * L / 2; })); }
-    var wards = {}, wardList = [], combs = [], strips = [], lots = [], streets = [], streetSeen = {};
+    var wards = {}, wardList = [], combs = [], strips = [], lots = [], rows = [], streets = [], streetSeen = {};
     var kindOf = function (c, part) {
       if (part === 'close') return 'close';
       if (c.n === K1 || c.n === K2) return 'quay';
@@ -308,7 +311,23 @@
         });
         order.forEach(function (gk) {
           var g = groups[gk], w = wardOf(c, g.P), cid = id + ':c.' + sg(c.q) + '.' + sg(c.r) + '.' + sg(cb[0]) + '.' + sg(cb[1]) + (order.length > 1 ? '.' + g.P.part.charAt(0) + '.' + g.P.sector : '');
-          if (g.lots.length < minLots) { strips.push({ id: cid.replace(':c.', ':s.'), ward: w.id, of: cid, c: P3(cc), lots: g.lots.length }); return; }
+          if (g.lots.length < minLots) {
+            var sid = cid.replace(':c.', ':s.');
+            strips.push({ id: sid, ward: w.id, of: cid, c: P3(cc), lots: g.lots.length });
+            /* its lots face the water or the Way that cut them: the nearest corridor's edge, by sixths */
+            if (wantLots) g.lots.forEach(function (lt) {
+              var best = null, bd = Infinity;
+              cnear.forEach(function (k) { var d = segDist(lt.p, k.a, k.b) - k.hw; if (d < bd - EPS || (Math.abs(d - bd) <= EPS && best && k.id < best.id)) { bd = d; best = k; } });
+              var dx, dz;
+              if (best) { var vx = best.b[0] - best.a[0], vz = best.b[1] - best.a[1], L2 = vx * vx + vz * vz, t = L2 ? ((lt.p[0] - best.a[0]) * vx + (lt.p[1] - best.a[1]) * vz) / L2 : 0;
+                t = t < 0 ? 0 : t > 1 ? 1 : t; dx = best.a[0] + vx * t - lt.p[0]; dz = best.a[1] + vz * t - lt.p[1]; }
+              else { dx = lt.p[0] - cc[0]; dz = lt.p[1] - cc[1]; }
+              var ry = Math.abs(dx) + Math.abs(dz) < 1e-9 ? 0 : Math.round(Math.atan2(dx, dz) / (PI / 3)) * (PI / 3);
+              rows.push({ id: sid.replace(':s.', ':r.') + '.' + lt.slot, strip: sid, ward: w.id, slot: lt.slot, x: r3(lt.p[0]), z: r3(lt.p[1]),
+                ry: r3(ry), on: best ? best.id : null });
+            });
+            return;
+          }
           var comb = { id: cid, ward: w.id, a: cb[0], b: cb[1], c: P3(cc), lots: g.lots.length, court: null, whole: g.lots.length === LOTS.length };
           w.combs++; w.lots += g.lots.length; combs.push(comb);
           g.lots.forEach(function (lt) {
@@ -327,7 +346,7 @@
       });
     });
     wardList.sort(function (a, b) { return a.n - b.n || a.q - b.q || a.r - b.r || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
-    S.wards = wardList; S.combs = combs; S.strips = strips; S.lots = lots; S.streets = streets;
+    S.wards = wardList; S.combs = combs; S.strips = strips; S.lots = lots; S.rows = rows; S.streets = streets;
 
     /* ---- the reaches: every canal as edges between nodes ---- */
     var nodes = {}, reaches = [];
@@ -390,7 +409,7 @@
         S.landings.push({ id: id + ':landing.' + S.landings.length, ward: w.id, on: S.waters[0].id, x: r3(p2[0]), z: r3(p2[1]), ry: r3(Math.atan2(-g2[0], -g2[1])), berths: 2 });
       }
     });
-    S.count = { cells: cells.length, wards: wardList.length, combs: combs.length, strips: strips.length, lots: combs.reduce(function (s, c) { return s + c.lots; }, 0),
+    S.count = { cells: cells.length, wards: wardList.length, combs: combs.length, strips: strips.length, lots: combs.reduce(function (s, c) { return s + c.lots; }, 0), rows: rows.length,
       streets: streets.length, reaches: reaches.length, forks: S.forks.length, bridges: S.bridges.length, landings: S.landings.length };
     return S;
   };

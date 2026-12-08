@@ -134,6 +134,30 @@ T.ok('cellOf, norm and partOf agree with the records',
   X.partOf(S, 0, 0).part === 'core' && X.partOf(S, 0, 1000).part === 'close' && X.partOf(S, 0, 1260).sector === 's' && X.partOf(S, 0, 1700).part === 'outer');
 T.ok('a street is a comb\'s edge (48.5 m) and 7.8 m between lot points', S.streets.every(s => Math.abs(Math.hypot(s.a[0] - s.b[0], s.a[1] - s.b[1]) - S.R.comb) < 0.01 && Math.abs(s.w - 7.785) < 0.01), S.streets.length + ' streets');
 
+// ---------------------------------------------------------------- 9b. the strips' lots (rows)
+{ const corrBy = {}, stripBy = {};
+  S.strips.forEach(s => { stripBy[s.id] = s; });
+  const faces = (r, P) => { if (!r.on) { const st = P.strips.find(s => s.id === r.strip); const dx = r.x - st.c[0], dz = r.z - st.c[1];
+      return Math.sin(r.ry) * dx + Math.cos(r.ry) * dz > 0; }
+    return true; };
+  T.ok('every lot of a strip has a row record, and only those', S.rows.length === S.strips.reduce((n, s) => n + s.lots, 0) && S.count.rows === S.rows.length &&
+    S.rows.every(r => stripBy[r.strip] && stripBy[r.strip].ward === r.ward), S.rows.length + ' rows');
+  T.ok('row ids are unique and none is a comb lot\'s', new Set(S.rows.map(r => r.id)).size === S.rows.length && S.rows.every(r => /:r\./.test(r.id)) &&
+    !S.lots.some(l => S.rows.some(r => r.id === l.id)));
+  T.ok('a row turns by sixths', S.rows.every(r => { const k = r.ry / (Math.PI / 3); return Math.abs(k - Math.round(k)) < 1e-3; }));
+  T.ok('most rows face the water or the Way that cut their comb', S.rows.filter(r => r.on).length / S.rows.length > 0.9, S.rows.filter(r => r.on).length + ' of ' + S.rows.length);
+  /* a row that names its corridor faces it: the corridor's nearest point lies in front of the row */
+  const ways = {}; S.ways.forEach(w => { ways[w.id] = w; });
+  const front = r => { const w = S.waters.find(x => x.id === r.on); if (!w) return null;
+    let best = Infinity, pt = null; for (let i = 0; i < 6; i++) { const a = w.poly[i], b = w.poly[(i + 1) % 6], vx = b[0] - a[0], vz = b[1] - a[1], L = vx * vx + vz * vz;
+      let t = ((r.x - a[0]) * vx + (r.z - a[1]) * vz) / L; t = Math.max(0, Math.min(1, t)); const q = [a[0] + vx * t, a[1] + vz * t], d = Math.hypot(q[0] - r.x, q[1] - r.z);
+      if (d < best) { best = d; pt = q; } }
+    const want = Math.atan2(pt[0] - r.x, pt[1] - r.z); return Math.abs(Math.atan2(Math.sin(want - r.ry), Math.cos(want - r.ry))); };
+  const onWater = S.rows.filter(r => S.waters.some(w => w.id === r.on));
+  T.neg('a row on a ring water faces it, within half a sixth', P => P.every(r => front(r) <= Math.PI / 6 + 1e-6), onWater.map(r => Object.assign({}, r, { ry: r.ry + Math.PI })), onWater);
+  T.ok('a row with no corridor faces out from its comb', S.rows.filter(r => !r.on).every(r => faces(r, S)));
+  T.ok('no row without lots: true', X.plan({ id: 'fu', lots: false }).rows.length === 0); }
+
 // ---------------------------------------------------------------- 10. one plan, one hash
 { const h = fnv(JSON.stringify(S)), gf = path.join(__dirname, 'golden-hex.json');
   if (WRITE) fs.writeFileSync(gf, JSON.stringify({ hash: h, count: S.count }, null, 1) + '\n');

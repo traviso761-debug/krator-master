@@ -15,7 +15,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `26z-fu-kit.js` | <1 |  |
-| `40-fu-plan.js` | 8 |  |
+| `40-fu-plan.js` | 9 |  |
 | `89-rows.js` | 2 |  |
 | `90z-fu-world.js` | 14 |  |
 | `99-host-z-fu-api.js` | 5 |  |

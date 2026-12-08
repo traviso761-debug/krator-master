@@ -13,9 +13,11 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
 3. **The ground is a plain vertex-coloured heightfield** on a 1.5 m grid: flagged pads, grey streets, green yards, a
    cut canal bed. No texture from the library, no kerbs, no drains. `core/terrain` and `WORLD.H` are not taken: the ward
    stands on a flat datum, not on the scale model's ground at Fulcrum's site.
-4. **Streets are the gaps between combs.** The plan's strips (the lots along the avenues and the quays) have a count but
-   no lot records, so nothing stands on them: the quay side of the ward is open paving. `core/city/hex/README.md`, "Not
-   written yet".
+4. **Streets are the gaps between combs**, and the avenues' frontage is not laid. The strips (the lots a corridor cut off
+   a comb) have row records since 2026-12-08 (`KCITY.hex` `S.rows`, each turned to the water or the Way that cut it) and
+   the ward fills four of its five with the `quay` grammar: 31 buildings along the First Water. The fifth has a lot past
+   the landing's 300 m and stays open until a nearer landing is built. A row is one lot's piece: no terrace of joined
+   fronts, no arcade, no quay furniture (bollards, cranes, steps down) yet.
 5. **Two of the seven combs are dense.** A dense comb is three comb houses (`et_mod_comb`) round a court with single lots
    between: about 250 people, not the 320 `PLAN.md` first wrote for five comb houses a comb (five flowers do not fit in
    37 lots; three do). The other combs are single houses on single lots with yards between, which still reads as a

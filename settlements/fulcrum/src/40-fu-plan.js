@@ -72,6 +72,12 @@ var FU = (function () {
       rim:   [[P.shop, 40], [P.house, 45], [null, 15]],
       inner: [[null, 60], [P.hut, 25], [P.cell, 15]]
     },
+    /* the strips: the lots a canal or a Way cut off a comb, facing the water. Shops and houses along the quay with gaps
+       of open apron where a boat ties up; houses and cells behind */
+    quay: {
+      row:  [[P.shop, 40], [P.house, 25], [P.bake, 5], [null, 30]],
+      back: [[P.house, 50], [P.hut, 20], [P.cell, 15], [null, 15]]
+    },
     market: {
       flower: [[P.market, 1]],
       quota: [{ piece: P.smith, n: 1, ring: 'rim' }, { piece: P.tube, n: 1, ring: 'rim' }],
@@ -99,7 +105,12 @@ var FU = (function () {
   var grammarOf = function (w, c) { return gmap[c.id] || 'comb'; };
   /* the granary and the market hall face the landing: the granary's leg and the hall's front look to the quay */
   var faceOf = function (w, c) { var g = gmap[c.id]; return (g === 'store' || g === 'market') && landings[0] ? [landings[0].x, landings[0].z] : null; };
-  var F = H.infill(S, { world: WORLD, wards: [WARD], grammars: G, grammarOf: grammarOf, faceOf: faceOf });
+  /* a strip is built as a quay row only when every lot of it is within a porter's reach of the landing (PLAN.md section 12:
+     300 m); one past it stays open apron until a landing nearer it is built */
+  var REACH = 300, rowFar = {};
+  if (landings[0]) S.rows.forEach(function (r) { if (r.ward === WARD && Math.hypot(r.x - landings[0].x, r.z - landings[0].z) > REACH) rowFar[r.strip] = 1; });
+  var rowGrammarOf = function (w, st) { return landings[0] && !rowFar[st.id] ? 'quay' : null; };
+  var F = H.infill(S, { world: WORLD, wards: [WARD], grammars: G, grammarOf: grammarOf, faceOf: faceOf, rowGrammarOf: rowGrammarOf });
 
   /* the ground the page draws: the ward and 90 m round it */
   var xs = ward.poly.map(function (p) { return p[0]; }), zs = ward.poly.map(function (p) { return p[1]; });

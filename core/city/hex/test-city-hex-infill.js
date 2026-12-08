@@ -87,5 +87,17 @@ T.ok('a middle piece given a point faces it, within its half step', faces(FF) &&
 T.ok('a fill with faceOf keeps the rules and moves only the middle pieces\' turns', H.fillCheck(S, FF, { dims }).length === 0 &&
   JSON.stringify(FF.sites.map(s => s.kind === 'lot' ? s : Object.assign({}, s, { ry: 0 }))) === JSON.stringify(F.sites.map(s => s.kind === 'lot' ? s : Object.assign({}, s, { ry: 0 }))));
 T.neg('a middle piece left to the seed is caught facing away', faces, F, FF);
+/* the strips' rows: a quay grammar, one piece a row lot, turned as the row */
+const STALL = { key: 'stall', use: 'shop', people: 2, jobs: 2 }; DIMS.stall = { w: 9, d: 9 };
+const GQ = Object.assign({}, G, { quay: { row: [[STALL, 50], [P.house, 30], [null, 20]], back: [[P.house, 60], [null, 40]] } });
+const FQ = fill({ grammars: GQ, rowGrammarOf: () => 'quay' }), okQ = f => H.fillCheck(S, f, { dims }).length === 0;
+const rowSites = FQ.sites.filter(s => s.kind === 'row'), rowBy = {}; S.rows.forEach(r => { rowBy[r.id] = r; });
+T.ok('every row is a site or a yard', rowSites.length + FQ.yards.filter(y => rowBy[y]).length === S.rows.length && rowSites.length > S.rows.length / 2, rowSites.length + ' row sites');
+T.ok('the combs\' fill is the same with the rows filled', JSON.stringify(FQ.sites.filter(s => s.kind !== 'row')) === JSON.stringify(F.sites));
+T.ok('a filled fill keeps the rules, its counts add up', okQ(FQ) && FQ.count.strips === FQ.strips.length && FQ.count.people === FQ.sites.reduce((n, s) => n + s.people, 0), H.fillCheck(S, FQ, { dims }).slice(0, 2).join(' | '));
+T.ok('a row facing water takes the row list, one facing none the back list', rowSites.every(s => rowBy[s.lot].on ? s.key === 'stall' || s.key === 'house' : s.key === 'house') && rowSites.some(s => s.key === 'stall'));
+T.neg('a row piece turned off its row is caught', okQ, (() => { const f = clone(FQ); f.sites.find(x => x.kind === 'row').ry += Math.PI / 3; return f; })(), FQ);
+T.neg('a row piece wider than its lot is caught', f => H.fillCheck(S, f, { dims: k => k === 'stall' ? { w: 14, d: 10 } : DIMS[k] }).length === 0, FQ, fill({ grammars: Object.assign({}, G, { quay: { row: [[P.house, 1]], back: [[P.house, 1]] } }), rowGrammarOf: () => 'quay' }));
+T.neg('a strip left open has no row sites', f => !f.sites.some(s => s.kind === 'row'), FQ, F);
 T.neg('a grammar that is not given is refused', g => { try { H.infill(S, { world: 1, grammars: g, grammarOf: () => 'comb' }); return true; } catch (e) { return false; } }, { garden: G.garden }, G);
 T.done();

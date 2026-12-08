@@ -37,7 +37,8 @@ a Way runs out each gate axis from the core's ramp foot, a trunk canal out each 
   ward on a water.
 - A **lot is dropped** where it would touch a canal's right of way, a harbour, a Way, a gate square or the core, or
   straddle two parts. A comb left with fewer than `minLots` (19) is a **strip**: ground beside the water or the Way,
-  for rows and quays.
+  for rows and quays. Its lots are **rows** (`S.rows`, with `lots: true`): each turned by sixths to face the nearest
+  corridor that cut its comb (`on` names it), or out from the comb's centre when none did (`on: null`).
 - The **canals are a graph**: `reaches` between nodes, `forks` where three or more meet, a `bridge` at the middle of
   every ward canal, where a Way crosses a water, at each quay ward and each harbour; a `landing` for every belt ward
   on the trunk-gauge water it fronts (two for a Way ward, which fronts both).
@@ -79,11 +80,18 @@ piece) is to face: of the turns its kind allows (a flower's odd twelfths, a big 
 points nearest the point, in place of the seed's. Nothing else in the fill moves. Fulcrum turns its granary's leg and its
 market hall's front to the landing this way.
 
+`rowGrammarOf(ward, strip, S)` (an option of `infill`, 2026-12-08) names the grammar a strip's rows take, or null to
+leave the strip open (the default: every strip open, so a fill without it is what it was). The grammar's `row` list fills
+a row that faces a corridor (a quay, a Way's frontage), its `back` list a row that faces none; each piece is kind `row`,
+on its one lot, turned as the row record is, with `comb: null` and `strip` its strip's id. `F.strips` holds each filled
+strip's summary, and `F.count.people` and `jobs` count them. `fillCheck` holds a row's piece to its row, its turn and a
+lot's width. Fulcrum's quay rows are built this way.
+
 ## Not written yet
 
 The steps that stamp the plan on a bound `KCITY` instance's raster (the city host's three levels). Lanes between lots
-are the gaps between buildings and have no records. A strip (a comb a corridor cut below `minLots`) has a count and no lot
-records: its rows and quays are the city's to lay along the water. A comb other than 7 lots across, or a ward other than
+are the gaps between buildings and have no records. A strip's lots are rows, one piece each: no terrace of joined fronts
+along a quay yet. A comb other than 7 lots across, or a ward other than
 5 combs, throws.
 
 ## The test

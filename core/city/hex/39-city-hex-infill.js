@@ -9,8 +9,9 @@
            comb, S) -> a grammar's name; default 'comb'), faceOf (function (ward, comb, kind, S) -> [x, z] or null:
            a point a comb's flower or big piece is to face; it takes the turn of those its kind allows (a flower's odd
            twelfths, a big piece's sixths) whose front points nearest it, in place of the seed's)}
-          A strip (a comb a corridor cut below minLots) has no lot records: its rows and quays are the city's to lay
-          along the water, not this pass's
+          rowGrammarOf (function (ward, strip, S) -> a grammar's name, or null to leave the strip open; default: every
+          strip open): a strip's lots (S.rows, a plan made with lots: true) filled one piece a lot, kind 'row', turned
+          as the row record is (to the water or the Way that cut its comb)
        G  a grammar: what a comb of 37 lots holds
           {big:     P or null. One piece on the comb's middle nineteen lots (slots 0 to 18), when the comb kept them all
            blocks:  [[P or null, weight]]. Up to three pieces of seven lots each (kind 'block'), on alternate corners of
@@ -21,11 +22,14 @@
            quota:   [{piece: P, n, ring: 'rim' | 'inner' | 'any'}]. Placed first, on lots drawn by the seed: a comb's
                     bakehouse, its shrine
            rim:     [[P or null, weight]]. Every other lot on the comb's edge (it fronts a street); null leaves a yard
-           inner:   [[P or null, weight]]. Every other lot inside}
+           inner:   [[P or null, weight]]. Every other lot inside
+           row:     [[P or null, weight]]. A strip's lot that faces a corridor (a quay, a Way's frontage)
+           back:    [[P or null, weight]]. A strip's lot that faces none}
        P  a piece: {key, v (a variant, or a list to draw from), use, people, jobs, o (passed to the builder)}
-       F  {format, version, plan (S.id), world, sites, yards, combs, count}
+       F  {format, version, plan (S.id), world, sites, yards, combs, strips, count}
           site  {id, ward, comb, lot (the lot it stands on, or its middle lot), lots (every lot it takes), kind ('lot' |
-                'flower' | 'block' | 'big'), key, v, use, x, z, ry, people, jobs, o}
+                'flower' | 'block' | 'big' | 'row'), key, v, use, x, z, ry, people, jobs, o}; a row's site has comb
+                null and strip its strip's id
           yard  a lot id left open
           comb  {id, ward, grammar, sites, yards, people, jobs}
        A site's ry faces out, as a lot's does: its front looks along [sin ry, cos ry]. A lot's piece turns by sixths so
@@ -44,7 +48,7 @@
   var PI = Math.PI, dflt = function (x, d) { return x == null ? d : x; };
   var r3 = function (v) { var w = Math.round(v * 1000) / 1000; return w === 0 ? 0 : w; };
   H.FLOWER = 30; H.BIG = [30, 54];
-  var SALT = { grammar: 11, flower: 12, court: 13, quota: 14, lot: 15, v: 16, turn: 17, block: 18 };
+  var SALT = { grammar: 11, flower: 12, court: 13, quota: 14, lot: 15, v: 16, turn: 17, block: 18, row: 19 };
 
   /* a weighted draw from [[value, weight]] by a unit number */
   function pick(list, u) {
@@ -75,7 +79,7 @@
     for (i = 0; i < S.combs.length; i++) { groupBy[S.combs[i].id] = { rec: S.combs[i], lots: [] }; order.push(S.combs[i].id); }
     for (i = 0; i < S.lots.length; i++) { var g0 = groupBy[S.lots[i].comb]; if (g0) g0.lots.push(S.lots[i]); }
 
-    var F = { format: 'krator-hex-fill', version: 1, plan: S.id, world: world, sites: [], yards: [], combs: [], count: {} };
+    var F = { format: 'krator-hex-fill', version: 1, plan: S.id, world: world, sites: [], yards: [], combs: [], strips: [], count: {} };
     var uses = {}, keys = {};
     for (var oi = 0; oi < order.length; oi++) {
       var gr = groupBy[order[oi]], C = gr.rec, W = wardBy[C.ward];
@@ -156,18 +160,56 @@
         if (P) put(P, 'lot', lt, [lt], turn(lt)); else { F.yards.push(lt.id); summary.yards++; } }
       F.combs.push(summary);
     }
-    var people = 0, jobs = 0; for (i = 0; i < F.combs.length; i++) { people += F.combs[i].people; jobs += F.combs[i].jobs; }
-    F.count = { combs: F.combs.length, sites: F.sites.length, yards: F.yards.length, people: people, jobs: jobs, uses: uses, keys: keys };
+    /* the strips: a piece a row lot, by the strip's grammar, turned as its row is */
+    if (o.rowGrammarOf && S.rows) {
+      var rowsOf = {}; for (i = 0; i < S.rows.length; i++) (rowsOf[S.rows[i].strip] || (rowsOf[S.rows[i].strip] = [])).push(S.rows[i]);
+      for (var si = 0; si < S.strips.length; si++) {
+        var SP = S.strips[si], SW = wardBy[SP.ward], rl = rowsOf[SP.id];
+        if (!SW || (want && !want[SW.id]) || !rl) continue;
+        var rname = o.rowGrammarOf(SW, SP, S);
+        if (rname == null) continue;
+        var rg = G[rname];
+        if (!rg) throw new Error('KCITY.hex.infill: no grammar ' + rname + ' (strip ' + SP.id + ')');
+        var rseed = R.hash.apply(null, [world, SW.part === 'close' ? 1 : 2, dflt(SECT[SW.sector], 0), SALT.row].concat(idNums(SP.id)));
+        var ru = function (salt, slot) { return R.unit(R.hash(rseed, salt, slot)); };
+        var rs = { id: SP.id, ward: SW.id, grammar: rname, sites: 0, yards: 0, people: 0, jobs: 0 };
+        for (var ri = 0; ri < rl.length; ri++) {
+          var row = rl[ri], RP = pick(row.on ? (rg.row || rg.back) : (rg.back || rg.row), ru(SALT.lot, row.slot));
+          if (!RP) { F.yards.push(row.id); rs.yards++; continue; }
+          var rv = RP.v == null ? 0 : (RP.v instanceof Array ? RP.v[Math.floor(ru(SALT.v, row.slot) * RP.v.length)] : RP.v);
+          var rst = { id: row.id + ':s', ward: SW.id, comb: null, strip: SP.id, lot: row.id, lots: [row.id], kind: 'row', key: RP.key, v: rv,
+            use: RP.use || 'dwelling', x: row.x, z: row.z, ry: row.ry, people: dflt(RP.people, 0), jobs: dflt(RP.jobs, 0) };
+          if (RP.o) rst.o = RP.o;
+          F.sites.push(rst); rs.sites++; rs.people += rst.people; rs.jobs += rst.jobs;
+          uses[rst.use] = (uses[rst.use] || 0) + 1; keys[rst.key] = (keys[rst.key] || 0) + 1;
+        }
+        F.strips.push(rs);
+      }
+    }
+    var people = 0, jobs = 0, all = F.combs.concat(F.strips); for (i = 0; i < all.length; i++) { people += all[i].people; jobs += all[i].jobs; }
+    F.count = { combs: F.combs.length, strips: F.strips.length, sites: F.sites.length, yards: F.yards.length, people: people, jobs: jobs, uses: uses, keys: keys };
     return F;
   };
 
   H.fillCheck = function (S, F, o) {
     o = o || {};
-    var bad = [], lane = dflt(o.lane, 0), lotBy = {}, combBy = {}, used = {}, i, j;
+    var bad = [], lane = dflt(o.lane, 0), lotBy = {}, combBy = {}, rowBy = {}, used = {}, i, j;
     for (i = 0; i < S.lots.length; i++) lotBy[S.lots[i].id] = S.lots[i];
+    for (i = 0; i < (S.rows || []).length; i++) rowBy[S.rows[i].id] = S.rows[i];
     for (i = 0; i < S.combs.length; i++) combBy[S.combs[i].id] = S.combs[i];
     for (i = 0; i < F.sites.length; i++) {
       var st = F.sites[i], C = combBy[st.comb];
+      if (st.kind === 'row') {   /* a strip's lot: one piece, on its own row, turned as the row is, no wider than a lot */
+        var rw = rowBy[st.lot];
+        if (!rw || st.lots.length !== 1 || st.lots[0] !== st.lot) { bad.push(st.id + ': no row ' + st.lot); continue; }
+        if (rw.strip !== st.strip) bad.push(st.id + ': row ' + rw.id + ' is another strip\'s');
+        if (used[rw.id]) bad.push('row ' + rw.id + ' taken twice (' + used[rw.id] + ', ' + st.id + ')'); used[rw.id] = st.id;
+        if (Math.abs(Math.atan2(Math.sin(st.ry - rw.ry), Math.cos(st.ry - rw.ry))) > 1e-3) bad.push(st.id + ': turned ' + r3(st.ry * 180 / PI) + ' degrees, its row ' + r3(rw.ry * 180 / PI));
+        var rd = o.dims ? o.dims(st.key) : null;
+        if (o.dims && !rd) bad.push(st.id + ': the kit has no ' + st.key);
+        else if (rd && Math.max(rd.w, rd.d) > S.lot - lane + 1e-9) bad.push(st.id + ': ' + st.key + ' is ' + Math.max(rd.w, rd.d) + ' m wide on a row lot of ' + S.lot + ' m');
+        continue;
+      }
       if (!C) { bad.push(st.id + ': no comb ' + st.comb); continue; }
       if (st.lots.length !== (st.kind === 'big' ? 19 : st.kind === 'flower' || st.kind === 'block' ? 7 : 1)) bad.push(st.id + ': a ' + st.kind + ' on ' + st.lots.length + ' lots');
       for (j = 0; j < st.lots.length; j++) { var L = lotBy[st.lots[j]];
