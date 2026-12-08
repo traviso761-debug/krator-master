@@ -119,7 +119,7 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz'}
+TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01'}
 TAGS_CORE = INTERIOR_CORE[:4]
 _WATER_RUINS_READS = ([(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')]
                       + [(os.path.join(ROOT, 'core', 'atmos'), f) for f in ('89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js')]
@@ -247,6 +247,31 @@ TARGET_READS['theodiga-today'] = (TARGET_READS['theodiga']
 TH_CITY, TH_XAK, TH_XPACK, TH_QPACK = '8ay8-th-city.js', '8ay9-th-xak.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js'
 SEALED = {TH_CITY, TH_XAK}   # generated closures: the build rules' scans do not reach inside them
 SEALED |= {SB_CITY, SB_XAK, SB_AI}   # Strongbow today's sealed bodies (core/city with the town, the Xanadu kit, the interiors' plates)
+# HUB 01 (targets/hub01, 2026-12-07): the robot hamlets are core/hamlet villages (KHAMLET, read in place, with core/space and
+# the one core/city fragment it takes, 33: KCITY.prim, standalone); the machines' economy runs on core/simulation (every
+# 77-sim fragment); the mines dig kits/resources's ore deposits (42r: RES_ORE, resSource, [G data])
+HB_SIM_FILES = sorted(f for f in os.listdir(os.path.join(ROOT, 'core', 'simulation')) if re.match(r'77-sim-.*\.js$', f))
+TARGET_READS['hub01'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path.join(ROOT, 'core', 'city'), '33-city-strategies.js')]
+                         + [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')]
+                         + [(os.path.join(ROOT, 'core', 'simulation'), f) for f in HB_SIM_FILES]
+                         + [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')])
+# MECHS (kits/mechs): a target listed here gets the GENERATED 8ap9-mechs-bundle.js, the Mechs kit as one closure
+# (KratorMechs, mech_bundle.bundle(cultures)), built from the kit's files at build time. Hub 01 takes the Stalkers: its
+# hangar apron stands them in rows.
+MECH_TARGETS = {'hub01': ['stalker']}
+MECH_BUNDLE = '8ap9-mechs-bundle.js'
+# CHARACTERS (core/charactermodels, read in place as Longsong's page reads it): Hub 01's worker robot (tools/robot.py, a body
+# mod that replaces the body). The r128 GLTFLoader, KCHAR (10-rig), KCharFigure (50-figure) and KCharCrowd (60-crowd), and the
+# GENERATED data (tools/kchar_page.fragment: the man's body and the two robot frames); the pieces are sidecars beside the
+# page in dist/<target>-kchar/, each loaded the first time a figure needs it. The build stops if a piece is missing
+# (build core/charactermodels: python3 tools/robot.py, then its build.py).
+CM_DIR = os.path.join(ROOT, 'core', 'charactermodels')
+KCHAR_TARGETS = {'hub01': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub', 'mod_robot_hub_ruin'), 'bodies': ('mpfb_male',),
+                           'props': ('pickaxe', 'hammer'), 'clips': ('idle', 'quarry_pick_face', 'ual_repair')}}
+KCHAR_FILES = [('8ap4-kchar-gltf.js', ('tools', 'vendor', 'GLTFLoader.r128.js')), ('8ap5-kchar-rig.js', ('src', '10-rig.js')),
+               ('8ap6-kchar-figure.js', ('src', '50-figure.js')), ('8ap7-kchar-crowd.js', ('src', '60-crowd.js'))]
+KCHAR_DATA = '8ap8-kchar-data.js'
+SEALED |= {MECH_BUNDLE, KCHAR_DATA} | {f for f, _ in KCHAR_FILES}   # modules and generated data: no kit stream, no kit names
 
 
 def th_city_files():
@@ -376,6 +401,7 @@ TARGET_OUT = {
     'tethis': 'tethis.html',                   # the pelagic saucer arcology in the shallow sea (targets/tethis)
     'arcodiga': 'arcodiga.html',               # Soleri's Arcodiga dam arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arcodiga)
     'arckibuz': 'arckibuz.html',               # Soleri's Arckibuz desert arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arckibuz)
+    'hub01': 'hub01.html',                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
 }
 
 # Fragments with no builder in them: helpers, materials, the scene, the shell.
@@ -437,6 +463,10 @@ DETERMINISTIC = {
 DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
 DETERMINISTIC |= set(TH_SIM_FILES)   # core/simulation (its own seeded stream, SIM.rng)
 DETERMINISTIC |= set(PB_ATMOS) | set(PB_WATER)   # core/atmos and core/water, read by targets/parabola: nothing placed
+DETERMINISTIC |= {'8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # targets/hub01: core/hamlet records, KRAND-hashed, no rng()
+                  '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js',   # the machines' economy and the worker robots, no rng()
+                  '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
+                  '42r-res-ore.js'} | set(HB_SIM_FILES)   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
 
 # PARTS: a fragment cut at its section markers so it can be read (ROADMAP 3.4: none over 80 KB) -> the fragment it
 # continues. A part may open in the middle of a builder: the rules read it joined to the fragment it continues, as one
@@ -842,6 +872,22 @@ def build_one(target, do_checks, assert_origin):
         bodies[TH_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'xanadu'), 'xanadu', side=side)
         bodies[TH_QPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'qiblai'), 'qiblai', side=side)
         order = sorted(order + [TH_CITY, TH_XAK, TH_XPACK, TH_QPACK])
+    if target in MECH_TARGETS:   # the Mechs kit as one closure (MECHS above)
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'mechs'))
+        import mech_bundle
+        bodies[MECH_BUNDLE] = mech_bundle.bundle(MECH_TARGETS[target])
+        order = sorted(order + [MECH_BUNDLE])
+    if target in KCHAR_TARGETS:  # core/charactermodels read in place, its data cut, its pieces beside the page (CHARACTERS above)
+        K = KCHAR_TARGETS[target]
+        sys.path.insert(0, os.path.join(CM_DIR, 'tools'))
+        import kchar_page
+        for f, rel in KCHAR_FILES:
+            with open(os.path.join(CM_DIR, *rel), encoding='utf-8', newline='') as fh:
+                bodies[f] = fh.read()
+        bodies[KCHAR_DATA] = kchar_page.fragment(K['name'], peoples=(), items=[], mods=K['mods'], bodies=K['bodies'],
+                                                 props=K.get('props', ()), clips=K.get('clips'),
+                                                 out=os.path.join(DIST, target + '-kchar'))
+        order = sorted(order + [f for f, _ in KCHAR_FILES] + [KCHAR_DATA])
 
     if do_checks:
         errs = check(order, bodies)
