@@ -225,7 +225,7 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   const i0=Math.max(0,Math.floor((r.bb[0]-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((r.bb[1]-T.x0)/T.cs)),j0=Math.max(0,Math.floor((r.bb[2]-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((r.bb[3]-T.z0)/T.cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.stamp[i]===st)continue;T.stamp[i]=st;if(T.kind[i]!==KIND.arch)continue;
    const b=i*9,t=T.tri,cx=(t[b]+t[b+3]+t[b+6])/3,cy=(t[b+1]+t[b+4]+t[b+7])/3,cz=(t[b+2]+t[b+5]+t[b+8])/3;
-   if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;if(!r.circle&&(cx<r.bb[0]+.3||cx>r.bb[1]-.3||cz<r.bb[2]+.3||cz>r.bb[3]-.3))continue;
+   if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;if(!r.circle&&distOutline(r.P,cx,cz)<.3)continue;   /* inset on the outline, not the bounding box: a turned room's own walls (the Hill's sectors, 2026-12-08) */
    if(r.circle&&Math.hypot(cx-r.circle.x,cz-r.circle.z)>r.circle.r-.3)continue;
    if(STAIRS.length&&onStair(cx,cy,cz)){stairSkip++;continue;}
    const e1x=t[b+3]-t[b],e1y=t[b+4]-t[b+1],e1z=t[b+5]-t[b+2],e2x=t[b+6]-t[b],e2y=t[b+7]-t[b+1],e2z=t[b+8]-t[b+2];

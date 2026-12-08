@@ -53,7 +53,7 @@ function probe(S, opt) {
   delete globalThis.ASBUILT;
   globalThis.ASBUILT_ADAPTER = {
     name: 'fixture', units: () => [{id: 'u', rect: {x0: -2, x1: 6, z0: -2, z1: 6}, levels: [{y: 0, name: 'ground'}]}],
-    rooms: () => [{id: 'r', unit: 'u', y: 0, h: 3, box: [0, 4, 0, 4], drawn: true, area: 16, use: 'hall',
+    rooms: () => opt.rooms || [{id: 'r', unit: 'u', y: 0, h: 3, box: [0, 4, 0, 4], drawn: true, area: 16, use: 'hall',
       doors: [{id: 'r>out', x: 4, z: 2, w: 1, to: 'outside', out: true}]}],
     pieces: () => opt.pieces || [], shouldFurnish: () => false, snapKeep: () => true,
     classify: opt.classify || ((o, f) => f.isGround ? 'ground' : 'arch')};
@@ -102,6 +102,19 @@ T.neg('a named door leaf in its gap is a closed door, not a wall (K5)',
   const L = box(4, 4.08, 0, 2.2, 1.5, 2.5, ''), S = room({leaf: L});
   T.neg('the Ancients\' anLeaf mesh is a closed door (K5)',
     KIT => doorFindings(probe(S, {KIT})).length === 0, {meshes: {}}, {meshes: {anLeaf: L}});
+}
+
+/* 3b: "shell inside" insets a turned room on its outline, not its bounding box (the Hill's sectors, 2026-12-08: all 8,546 rooms
+   flagged by their own walls); a slab standing in the room is still caught */
+{
+  const turned = extra => { const S = new THREE.Scene(), G = new THREE.Group(), R = room();
+    R.children.slice().forEach(c => G.add(c)); if (extra) G.add(extra);
+    G.children.forEach(c => c.position.sub(new THREE.Vector3(2, 0, 2))); G.position.set(2, 0, 2); G.rotation.y = Math.PI / 4; S.add(G); return S; };
+  const c = Math.cos(Math.PI / 4), poly = [[0, 0], [4, 0], [4, 4], [0, 4]].map(([x, z]) => { const dx = x - 2, dz = z - 2; return [2 + dx * c + dz * c, 2 - dx * c + dz * c]; });
+  const rooms = [{id: 'r', unit: 'u', y: 0, h: 3, poly, drawn: true, area: 16, use: 'hall', doors: []}];
+  const shell = S => probe(S, {rooms}).findings.filter(f => f.sub === 'shell inside');
+  T.neg('a turned room\'s own walls are not "shell inside"; a slab across it is', S => shell(S).length === 0,
+    turned(box(.5, 3.5, 1.4, 1.6, .5, 3.5, 'slab')), turned());
 }
 
 /* 4a: a kbake kit's leaf item on the kit's shared unit box (Dalab's and the Highlands' Vernacular copies, 2026-12-08: every street
