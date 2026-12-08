@@ -230,13 +230,48 @@ func ground_ribbon(parent: Node3D, nm: String, pts: PackedVector3Array, width: f
 	return length
 
 
-## the stream: a flow ribbon (water_flow.gdshader, its current in CUSTOM0) from the tarn to the north edge
+## the stream: a flow ribbon (water_flow.gdshader, its current in CUSTOM0) from the tarn to the north edge. Cold, clear and
+## dark: the current runs calm (the shader's rapids threshold not reached) except at the drops (where the bed steps down
+## faster than the valley's own grade, the pad edges' weirs) and at riffles every few tens of metres; no white along the
+## banks (the bank channel past the edge-foam width)
 func stream(parent: Node3D, line: Array, width: float = 5.0) -> float:
+	var foam := PackedFloat32Array()
+	var widths := PackedFloat32Array()
+	var length := 0.0
+	for i in range(line.size()):
+		var p: Array = line[i]
+		var q: Array = line[mini(i + 1, line.size() - 1)]
+		var o: Array = line[maxi(i - 1, 0)]
+		var run := maxf(Vector2(float(q[0]) - float(o[0]), float(q[1]) - float(o[1])).length(), 1.0)
+		var grade := (float(o[2]) - float(q[2])) / run
+		if i > 0:
+			length += Vector2(float(p[0]) - float(o[0]), float(p[1]) - float(o[1])).length()
+		# calm water: under the shader's rapids threshold (0.012)
+		var f := 0.004
+		# a drop: the bed falling faster than the valley (0.14), foam in proportion
+		if grade > 0.2:
+			f = clampf(0.03 + (grade - 0.2) * 0.25, 0.03, 0.12)
+		# a riffle: one stretch of ~18 m in eight, broken water over the stones
+		elif grade > 0.05 and L.hash01(int(length / 18.0), 63) < 0.12:
+			f = 0.02 + 0.012 * L.hash01(int(length / 18.0), 64)
+		foam.append(f)
+		widths.append(width * (0.8 + 0.4 * L.hash01(i, 61)))
+	# soften each riffle's ends over one point either side (no hard band across the water)
+	var soft := foam.duplicate()
+	for i in range(1, foam.size() - 1):
+		soft[i] = maxf(foam[i], 0.5 * maxf(foam[i - 1], foam[i + 1]))
+	flow_ribbon(parent, "MeltStream", line, widths, soft)
+	stats["stream_m"] = length
+	return length
+
+
+## a flow ribbon over [x, z, level] points: per point its width and its foam (the shader's slope channel); the dark, clear
+## water of a snowmelt stream
+func flow_ribbon(parent: Node3D, nm: String, line: Array, widths: PackedFloat32Array, foam: PackedFloat32Array, speed := 1.4) -> MeshInstance3D:
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var CU := PackedFloat32Array()
 	var I := PackedInt32Array()
-	var length := 0.0
 	for i in range(line.size()):
 		var p: Array = line[i]
 		var q: Array = line[mini(i + 1, line.size() - 1)]
@@ -246,16 +281,12 @@ func stream(parent: Node3D, line: Array, width: float = 5.0) -> float:
 			dir = Vector2(0.0, -1.0)
 		dir = dir.normalized()
 		var nrm := Vector2(-dir.y, dir.x)
-		var run := maxf(Vector2(float(q[0]) - float(o[0]), float(q[1]) - float(o[1])).length(), 1.0)
-		# the shader's white water reads the slope: a melt stream at 8 degrees runs broken, not all foam
-		var slope := clampf((float(o[2]) - float(q[2])) / run, 0.0, 0.2) * 0.35
-		var w := width * (0.8 + 0.4 * L.hash01(i, 61))
+		var w := widths[i]
 		for s: float in [-1.0, 1.0]:
 			V.append(Vector3(float(p[0]) + nrm.x * w * 0.5 * s, float(p[2]), float(p[1]) + nrm.y * w * 0.5 * s))
 			N.append(Vector3.UP)
-			CU.append_array([dir.x * 1.4, dir.y * 1.4, slope, 1.0])
-		if i > 0:
-			length += Vector2(float(p[0]) - float(o[0]), float(p[1]) - float(o[1])).length()
+			# bank 2.0: past the shader's edge-foam width (1.6), so the banks run clear, not white
+			CU.append_array([dir.x * speed, dir.y * speed, foam[i], 2.0])
 	for i in range(line.size() - 1):
 		var a := i * 2
 		I.append_array([a, a + 2, a + 1, a + 1, a + 2, a + 3])
@@ -269,15 +300,124 @@ func stream(parent: Node3D, line: Array, width: float = 5.0) -> float:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
-	mat.set_shader_parameter("shallow", Vector3(0.14, 0.26, 0.26))
-	mat.set_shader_parameter("deep", Vector3(0.012, 0.045, 0.06))
+	# glacial-clear and cold: a dark blue-green body, the bed seen only where it is shallow
+	mat.set_shader_parameter("shallow", Vector3(0.030, 0.062, 0.070))
+	mat.set_shader_parameter("deep", Vector3(0.004, 0.016, 0.024))
+	# a little rough and not metallic: at a grazing view it takes the sky's mean (dark blue), not the pale haze line
+	mat.set_shader_parameter("roughness", 0.2)
+	mat.set_shader_parameter("metal", 0.0)
+	# opaque: the body's own dark colour, not the pale ground behind it refracted through a few decimetres (and the same on
+	# every renderer: the screen and depth reads differ between Forward+ and the compatibility renderer)
+	mat.set_shader_parameter("transparent", false)
 	var mi := MeshInstance3D.new()
-	mi.name = "MeltStream"
+	mi.name = nm
 	mi.mesh = m
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
-	return length
+	return mi
+
+
+## the stamp mill's launder (kl_layout.launder_line): a plank trough on trestles from the intake on the stream to the kit's
+## flume over the wheel, the water running in it; the headgate at the intake. Returns its record for the tests
+func launder(parent: Node3D, water_parent: Node3D, line: Array) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "MillLaunder"
+	parent.add_child(root)
+	var inner := 0.74
+	var wall := 0.08
+	var side_h := 0.4
+	var trestles: Array = []
+	var floor_t := 0.12
+	for i in range(line.size() - 1):
+		var a: Array = line[i]
+		var b: Array = line[i + 1]
+		var pa := Vector3(float(a[0]), float(a[2]), float(a[1]))
+		var pb := Vector3(float(b[0]), float(b[2]), float(b[1]))
+		var mid := (pa + pb) * 0.5
+		var dv := Vector2(pb.x - pa.x, pb.z - pa.z)
+		var ln := dv.length() + 0.08
+		var ry := atan2(dv.x, dv.y)
+		# the water's surface 0.2 over the trough's floor; the floor's top at level - 0.2
+		var fy := mid.y - 0.2
+		_box(root, "Floor%d" % i, Vector3(mid.x, fy - floor_t * 0.5, mid.z), Vector3(inner + 2.0 * wall, floor_t, ln), ry, "beam", false)
+		var b_ := Basis(Vector3.UP, ry)
+		for s: float in [-1.0, 1.0]:
+			_box(root, "Side%d_%d" % [i, int(s)], Vector3(mid.x, fy + side_h * 0.5, mid.z) + b_ * Vector3(s * (inner * 0.5 + wall * 0.5), 0.0, 0.0),
+				Vector3(wall, side_h, ln), ry, "beam", false)
+		# a trestle at each point (two posts and a cap across under the floor, a tie halfway on a tall one)
+		var bottom := fy - floor_t
+		for s: float in [-1.0, 1.0]:
+			var pp := Vector3(pa.x, 0.0, pa.z) + Basis(Vector3.UP, ry) * Vector3(s * 0.42, 0.0, 0.0)
+			var g := _h(pp.x, pp.z)
+			if bottom - g < 0.15:
+				continue
+			var ph := bottom - g + 0.3
+			_box(root, "Post%d_%d" % [i, int(s)], Vector3(pp.x, g - 0.3 + ph * 0.5, pp.z), Vector3(0.16, ph, 0.16), 0.0, "beam")
+			trestles.append(Vector3(pp.x, g, pp.z))
+		var gc := _h(pa.x, pa.z)
+		if bottom - gc > 0.15:
+			_box(root, "Cap%d" % i, Vector3(pa.x, bottom - 0.07, pa.z), Vector3(1.1, 0.14, 0.16), ry, "beam", false)
+			# a tall bent: ties across at its thirds and a diagonal brace between them, so it reads as a trestle, not a fence
+			if bottom - gc > 3.0:
+				var bb := Basis(Vector3.UP, ry)
+				var lo := gc + (bottom - gc) / 3.0
+				var hi := gc + (bottom - gc) * 2.0 / 3.0
+				for k: int in [0, 1]:
+					_box(root, "Tie%d_%d" % [i, k], Vector3(pa.x, [lo, hi][k], pa.z), Vector3(1.0, 0.12, 0.1), ry, "beam", false)
+				var a0 := Vector3(pa.x, gc + 0.1, pa.z) + bb * Vector3(-0.42, 0.0, 0.0)
+				var a1 := Vector3(pa.x, bottom - 0.2, pa.z) + bb * Vector3(0.42, 0.0, 0.0)
+				_strut(root, "Brace%d" % i, a0 + bb * Vector3(0.0, 0.0, 0.1), a1 + bb * Vector3(0.0, 0.0, 0.1), 0.1)
+	# the water in the trough: fast, smooth, a little broken where it starts at the gate
+	var widths := PackedFloat32Array()
+	var foam := PackedFloat32Array()
+	for i in range(line.size()):
+		widths.append(inner - 0.02)
+		foam.append(0.05 if i < 2 else 0.006)
+	flow_ribbon(water_parent, "LaunderWater", line, widths, foam, 2.2)
+	# the headgate at the intake: two posts on the bank and the gate board across the trough's mouth
+	var h0: Array = line[0]
+	var h1: Array = line[1]
+	var gd := Vector2(float(h1[0]) - float(h0[0]), float(h1[1]) - float(h0[1])).normalized()
+	var gry := atan2(gd.x, gd.y)
+	var gp := Vector3(float(h0[0]), 0.0, float(h0[1]))
+	var gg := _h(gp.x, gp.z)
+	for s: float in [-1.0, 1.0]:
+		var pp := gp + Basis(Vector3.UP, gry) * Vector3(s * 0.62, 0.0, 0.0)
+		var top := float(h0[2]) + 0.9
+		var g := _h(pp.x, pp.z)
+		_box(root, "GatePost%d" % int(s), Vector3(pp.x, (top + g - 0.4) * 0.5, pp.z), Vector3(0.2, top - g + 0.4, 0.2), gry, "beam")
+	_box(root, "GateBoard", Vector3(gp.x, float(h0[2]) + 0.35, gp.z), Vector3(1.1, 0.5, 0.06), gry, "beam", false)
+	_box(root, "GateBeam", Vector3(gp.x, float(h0[2]) + 0.95, gp.z), Vector3(1.5, 0.16, 0.18), gry, "beam", false)
+	return {"root": root, "trestles": trestles, "intake_ground": gg}
+
+
+## a strut between two points (a square timber, no collider)
+func _strut(parent: Node3D, nm: String, a: Vector3, b: Vector3, t: float) -> void:
+	var bm := BoxMesh.new()
+	bm.size = Vector3(t, t, a.distance_to(b))
+	var mi := _mi(parent, nm, bm, "beam")
+	var up := Vector3.UP if absf((b - a).normalized().dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+	mi.transform = Transform3D(Basis.looking_at(b - a, up), (a + b) * 0.5)
+
+
+## the mill's tail race: water at the drawn ground (never over it), falling only, down into the stream
+func tailrace(water_parent: Node3D, line: Array) -> Array:
+	var out: Array = []
+	var prev := INF
+	for p_v: Variant in line:
+		var p: Array = (p_v as Array).duplicate()
+		var g := _h(float(p[0]), float(p[1]))
+		p[2] = minf(minf(float(p[2]), g + 0.07), prev - 0.005)
+		prev = float(p[2])
+		out.append(p)
+	var widths := PackedFloat32Array()
+	var foam := PackedFloat32Array()
+	for i in range(out.size()):
+		widths.append(1.1 if i < 5 else 1.6)
+		foam.append(0.02 if i < 5 else 0.09)
+	flow_ribbon(water_parent, "TailRace", out, widths, foam, 1.6)
+	return out
 
 
 func tarn(parent: Node3D, c: Vector2, r: float, level: float) -> MeshInstance3D:

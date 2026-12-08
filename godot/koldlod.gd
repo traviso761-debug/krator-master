@@ -47,6 +47,9 @@ var stations: Dictionary = {}          # id -> Node3D (placed)
 var stations_missing: Array = []       # ids whose GLB or spec does not exist yet
 var hut_pieces := 0
 var drain_mouth := Vector3.ZERO
+var launder_pts: Array = []            # [x, z, level] intake to the wheel's flume
+var launder: Dictionary = {}
+var tailrace_pts: Array = []
 
 
 func _ready() -> void:
@@ -95,6 +98,10 @@ func _ready() -> void:
 func _build_water_and_roads() -> void:
 	var line: Array = layout.call("stream_line", 6.0)
 	stats["stream_m"] = float(props.call("stream", water_root, line, 5.0))
+	# the stamp mill's head race (a launder on trestles from upstream onto its overshot wheel) and its tail race back
+	launder_pts = layout.call("launder_line", line)
+	launder = props.call("launder", town_root, water_root, launder_pts)
+	tailrace_pts = props.call("tailrace", water_root, layout.call("tailrace_line", line))
 	var tc: Vector2 = KlLayout.tarn_centre()
 	var level := float(layout.call("raw_h", tc.x + 60.0, tc.y)) - 3.4
 	level = minf(level, height_at(tc.x, tc.y) + 3.2)
@@ -209,7 +216,9 @@ func _build_scatter() -> void:
 	for L_v: Variant in lots:
 		var Lr: Dictionary = L_v
 		if str(Lr["key"]) == "xa_mine_head":
-			props.call("snow_patch", sc, "AditFrost_" + str(Lr["role"]), float(Lr["x"]) - 2.0, float(Lr["z"]) - 12.5, 3.2, 950 + int(float(Lr["x"])), "drift")
+			# at the foot of the face beside the mouth (the kit's adit at local x -2, its face at local z -4), clear of the rails
+			var fp := Vector3(float(Lr["x"]), 0.0, float(Lr["z"])) + Basis(Vector3.UP, float(Lr["ry"])) * Vector3(-5.6, 0.0, -2.4)
+			props.call("snow_patch", sc, "AditFrost_" + str(Lr["role"]), fp.x, fp.z, 2.2, 950 + int(float(Lr["x"])), "drift")
 	# dung-cake stacks against the bunkhouses' and the cookhouses' gable ends
 	var nd := 0
 	for L_v: Variant in lots:

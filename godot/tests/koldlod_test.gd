@@ -129,6 +129,78 @@ func _static_checks() -> void:
 	ok("the stream runs from the tarn past both camps", float(st.get("stream_m", 0.0)) > 1500.0 and scene.find_child("Tarn", true, false) != null, "%.0f m" % float(st.get("stream_m", 0.0)))
 	ok("the ore road leaves the mill camp north (toward Strongwall)", float(st.get("road_m", 0.0)) > 1700.0, "%.0f m" % float(st.get("road_m", 0.0)))
 	ok("no trees above the tree line", int(st.get("trees", 0)) == 0)
+	# the stream reads as clear dark water: foam only at the drops and riffles, none along the banks, a dark body
+	var ms := scene.find_child("MeltStream", true, false) as MeshInstance3D
+	var cu: PackedFloat32Array = (ms.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]
+	var nfoam := 0
+	var nbank_foam := 0
+	for i in range(0, cu.size(), 4):
+		if cu[i + 2] >= 0.012:
+			nfoam += 1
+		if cu[i + 3] < 1.6:
+			nbank_foam += 1
+	var foam_frac := float(nfoam) / float(cu.size() / 4)
+	var sh: Vector3 = (ms.material_override as ShaderMaterial).get_shader_parameter("shallow")
+	ok("the stream runs dark and clear: white water only at drops and riffles", foam_frac > 0.02 and foam_frac < 0.35 and nbank_foam == 0 and sh.length() < 0.12,
+		"foam on %.0f%% of its length, %d bank-foam vertices, shallow %s" % [foam_frac * 100.0, nbank_foam, str(sh)])
+	# the adits are cut into the outcrop: behind each mine head's back the scarp rises past the kit's hill (7 m) within a few m
+	var worst_back := 0.0
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L["key"]) != "xa_mine_head":
+			continue
+		var b := Basis(Vector3.UP, float(L["ry"]))
+		var y0 := float(L["y"]) + 0.1
+		for lx: float in [-8.0, 0.0, 8.0]:
+			var gap := 99.0
+			for k in range(80):
+				var p := Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(lx, 0.0, -float(L["d"]) * 0.5 - 0.25 * float(k))
+				if float(scene.call("height_at", p.x, p.z)) >= y0 + 7.0:
+					gap = 0.25 * float(k)
+					break
+			worst_back = maxf(worst_back, gap)
+	ok("each adit's back against the scarp (the rock past the hill's top within 4 m)", worst_back < 4.0, "worst gap %.2f m" % worst_back)
+	# the stamp mill's wheel fed by its launder from upstream, and its tail race back to the stream
+	var lp: Array = scene.get("launder_pts")
+	var mill: Dictionary = {}
+	for L_v: Variant in lots:
+		if str((L_v as Dictionary)["key"]) == "xa_stamp_mill":
+			mill = L_v
+	var mb := Basis(Vector3.UP, float(mill["ry"]))
+	var mo := Vector3(float(mill["x"]), 0.0, float(mill["z"]))
+	var flume_head := mo + mb * Vector3(KlLayout.MILL_FLUME.x, 0.0, KlLayout.MILL_FLUME.z)
+	var wheel := mo + mb * Vector3(KlLayout.MILL_FLUME.x, 0.0, -3.55)
+	var lend: Array = lp[lp.size() - 1]
+	var gap_end := Vector2(float(lend[0]) - flume_head.x, float(lend[1]) - flume_head.z).length()
+	var flume_top := float(mill["y"]) + KlLayout.MILL_FLUME.y
+	var falls := true
+	for i in range(1, lp.size()):
+		if float((lp[i] as Array)[2]) > float((lp[i - 1] as Array)[2]) + 1e-4:
+			falls = false
+	var sline: Array = (scene.get("layout") as Object).call("stream_line", 6.0)
+	var l0: Array = lp[0]
+	var s_in := KlLayout.stream_level_at(sline, float(l0[1]))
+	var near_w := INF
+	for q_v: Variant in lp:
+		var q: Array = q_v
+		near_w = minf(near_w, Vector2(float(q[0]) - wheel.x, float(q[1]) - wheel.z).length())
+	ok("the launder carries the stream onto the mill's flume (gravity-fed, falling all the way)", gap_end < 0.4 and float(lend[2]) >= flume_top - 0.02
+		and falls and s_in >= float(l0[2]) and absf(float(l0[0]) - KlLayout.stream_x(float(l0[1]))) < 5.0,
+		"%d points, %.0f m, intake %.2f under the stream, end %.2f m from the flume's head, %.2f m over its water; wheel %.1f m from the launder" % [
+		lp.size(), absf(float(l0[1]) - float(lend[1])), s_in - float(l0[2]), gap_end, float(lend[2]) - flume_top, near_w])
+	var lr: Dictionary = scene.get("launder")
+	var worst_post := 0.0
+	for t: Vector3 in (lr["trestles"] as Array):
+		worst_post = maxf(worst_post, absf(t.y - float(scene.call("height_at", t.x, t.z))))
+	ok("the launder's trestles stand on the ground", (lr["trestles"] as Array).size() >= 20 and worst_post < 0.05, "%d posts" % (lr["trestles"] as Array).size())
+	var tr_pts: Array = scene.get("tailrace_pts")
+	var tl: Array = tr_pts[tr_pts.size() - 1]
+	var tr_float := 0.0
+	for q_v: Variant in tr_pts:
+		var q: Array = q_v
+		tr_float = maxf(tr_float, float(q[2]) - float(scene.call("height_at", float(q[0]), float(q[1]))))
+	ok("the tail race runs from the wheel's foot into the stream", absf(float(tl[0]) - KlLayout.stream_x(float(tl[1]))) < 2.5 and tr_float < 0.1,
+		"ends %.1f m from the stream's centre, worst %.2f m over the ground" % [absf(float(tl[0]) - KlLayout.stream_x(float(tl[1]))), tr_float])
 	# nothing floats: every heap's rim and every hut sit on the ground
 	var worst_heap := 0.0
 	for hp_v: Variant in (props.get("heaps") as Array):
