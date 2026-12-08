@@ -2045,16 +2045,16 @@
    "sha256": "25d75fa5a416c28ed078f08b38ae549f0677c6338f64c0bc8af709b55e6afa16"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14611043,
-   "sha256": "86455d5f2d998e1c389574945c344198247aa2f548c470f7a994f34947854f2a"
+   "bytes": 14615678,
+   "sha256": "213187243188947cf566e11695c5331eef16077fb035d4a5267023674b5987ce"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
-   "bytes": 9382141,
-   "sha256": "c497fc922d10ad4a4c561d2278f764b05ce004d9097d0ec5959ae316f15df373"
+   "bytes": 9383430,
+   "sha256": "6634417d8d5af3db28318b7be175886e8acb55ac22062325f8a8fd28665cc8e9"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
-   "bytes": 12698972,
-   "sha256": "be44286548cea1a9e98f60ee7ad09a2279dea70ea0d198ef58903605d3f189a8"
+   "bytes": 12698143,
+   "sha256": "cda7514cf5991a6827d85143bfaa98c86cf857dd73148ce979e9f73362ef5b2d"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
    "bytes": 6098948,
@@ -2226,7 +2226,7 @@
   },
   "settlements/lightwall/dist/lightwall.html": {
    "bytes": 7372885,
-   "sha256": "05bf5fd0f2764b5bee80b3fa07a7f9b8c515f4f39fb0ac1a4e62ffcf8c522d82"
+   "sha256": "b132b29b7288455a36af604bb4a8c184bb9f1092c57caa8c1db28b44d7da8885"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10819316,

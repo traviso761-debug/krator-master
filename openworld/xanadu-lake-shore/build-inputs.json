@@ -331,24 +331,25 @@
     "openworld/xanadu-lake-shore/PORT.md": "947bca7f8da05b15035e642096b6bbe5348c61294ebd42cbd13907fea785f8c3",
     "openworld/xanadu-lake-shore/build.py": "22e59a0d2172a334de31f0caced7ca599e6838653d365bad04139c958c1f4019",
     "openworld/xanadu-lake-shore/data/biome.png": "d04562598783eb7aa476947cf8c0b25f172eee992c0936dcd71c4029f4aa1162",
-    "openworld/xanadu-lake-shore/data/clim.png": "67c6c6e4ee433b4f6d3b74ff1a15cd26790ad3f30c3db9bd008a3436c84e9b9a",
-    "openworld/xanadu-lake-shore/data/elev.png": "6859a568d74cbe7b4494be564932defbacac6c1305248860758edcb59d808f7d",
+    "openworld/xanadu-lake-shore/data/clim.png": "aa169f23cb615d9e490367c400bc3f0973919ed1df3dcfbb3036c881cfa011b0",
+    "openworld/xanadu-lake-shore/data/elev.png": "99ee26a138cd3c0daaddb5eaa3e1f46b2f15e420859d1e9eb1b495486d40ad99",
     "openworld/xanadu-lake-shore/data/mask.png": "ef29f4c8c5721843f8336f65131a5c7b6450eda95715418cd67a60efe13eae32",
-    "openworld/xanadu-lake-shore/data/rain.png": "d67f5ca0d6f8000a58b849ef67d886d03461bb575e64689bdbb6ec0f516c586e",
-    "openworld/xanadu-lake-shore/data/region.json": "06f5c09d30b2b8db03903032e071f9d5289803b86f372c51bca2410e77822702",
-    "openworld/xanadu-lake-shore/data/scarpl.png": "adc669828667865f07ff999a71c7de3339c7b61cb250609d005d19c7aafd4a9f",
-    "openworld/xanadu-lake-shore/data/scarpu.png": "6ce7ec4c66576a7e3bbc8f5cce131b83b079073c1ef1f91367af126cfad25c86",
+    "openworld/xanadu-lake-shore/data/rain.png": "b10f055bbeecaf9a74167a6f1adb5443b0eb102d966e701099fb93d18e8beed6",
+    "openworld/xanadu-lake-shore/data/region.json": "5421d2230d7c9c1ddf41ba2462e5d2aa679ff28f3d3f045cf72558db2b40f6ae",
+    "openworld/xanadu-lake-shore/data/scarpl.png": "d29b1710dd2ab4d736fbccbd44d77d8f6837076bacc89f8e9a24b9f1fc309641",
+    "openworld/xanadu-lake-shore/data/scarpu.png": "43c0bd02dbb92988e12fd4767ea39f85f55e92745d2b3a55a8c985326e48b897",
     "openworld/xanadu-lake-shore/data/scarpw.png": "4eb3259fe27ddc612c1e66e09eaa279597f74074facff5b16845333afcab365a",
-    "openworld/xanadu-lake-shore/data/temp.png": "01d27b03e55eecfce86aba6890708bbcc46e9d1d793984883ed62be3a091181c",
-    "openworld/xanadu-lake-shore/data/wlev.png": "c1c77fc23ca44282523c7e087a3a07e9ac0dd9c34c38f4322a3988043c8339de",
-    "openworld/xanadu-lake-shore/plan/sites.json": "d65c99b3957250e64de0bf1de6d70349ecdb984f6620694adb1a6f269bb8cd30",
+    "openworld/xanadu-lake-shore/data/temp.png": "cc23572080f15766ff6b3bc047756526bb40de74e03eafd99fdadc61d0294e72",
+    "openworld/xanadu-lake-shore/data/wlev.png": "50797c7a78a9dbc7a306c383d3d2d1d276e3a3c7f06291dee28c8cd7d3520820",
+    "openworld/xanadu-lake-shore/plan/sites.json": "f3c06410a78f92474afcb35fcfabcae00180f8ad35d9d8e0c27975b15231cc5b",
     "openworld/xanadu-lake-shore/src/46-world-config.js": "1f535f39f9525cace5a2b37b64e2844546b5de70a5dbc8c131caffc5040a89c3",
     "openworld/xanadu-lake-shore/src/47-world-kits.js": "303969bccbdfb52d444a9d51c97095e0201085850c1e70c355705ef02e7cb214",
     "openworld/xanadu-lake-shore/src/48-world-site.js": "e8ffd1daaaa14c80b08645268e27fa4d93f3ce8ccb5478be255dc29753ee2493",
     "settlements/isle-demo/src/58-isle-protos.js": "d36369e7f45d2423e857278cbc2505604f5cd611ddc6ba4043e57f01a6d3d0fc",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -364,11 +365,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "86455d5f2d998e1c389574945c344198247aa2f548c470f7a994f34947854f2a",
+    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "213187243188947cf566e11695c5331eef16077fb035d4a5267023674b5987ce",
     "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.tex.xanadu.js": "d51a1c85480bcd9893f089edfb8e810c4274499e804875e2df00c7b39f5a1186"
    },
    "outputs_raw": {
-    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "86455d5f2d998e1c389574945c344198247aa2f548c470f7a994f34947854f2a",
+    "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": "213187243188947cf566e11695c5331eef16077fb035d4a5267023674b5987ce",
     "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.tex.xanadu.js": "d51a1c85480bcd9893f089edfb8e810c4274499e804875e2df00c7b39f5a1186"
    }
   }
