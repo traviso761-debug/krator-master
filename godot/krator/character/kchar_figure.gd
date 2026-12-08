@@ -715,6 +715,7 @@ func apply(rec: Dictionary) -> void:
 		if mi >= 0:
 			worn[mi] = true
 	var hide_parts := KChar.hidden_parts(rec, kit)
+	_no_mouth = KChar.replaces_body(rec, kit)       # Hub 01's robot: no mouth bag, teeth or tongue behind lips it has not got
 	var roles: Dictionary = kit.get("tint", {}).get("roles", {})
 	var gain: Dictionary = kit.get("tint", {}).get("gain", {})
 	four_arms = KChar.arms(rec, kit) >= 4          # a mod's second pair (core/charactermodels/tools/mods.py)
@@ -6164,6 +6165,8 @@ func _talk_strength() -> float:
 func _talk_jaw(dt: float) -> void:
 	if not _bag_done:
 		_mouth_bag()
+	if _bag != null:
+		_bag.get_parent().visible = not _no_mouth
 	var strength := _talk_strength()
 	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and expr_live.is_empty():
 		if _jaw_set:
@@ -6246,6 +6249,7 @@ func _talk_jaw(dt: float) -> void:
 # the tongue's red low down. Built once per figure with a mouth point and the talk shapes, kept on its head
 var _bag_done := false
 var _bag: MeshInstance3D = null
+var _no_mouth := false
 const BAG_SHADER_CODE := """
 shader_type spatial;
 render_mode cull_front, unshaded;

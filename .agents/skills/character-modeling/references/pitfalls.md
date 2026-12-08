@@ -578,6 +578,25 @@ area you are about to change.
 - **three r128 and data in COLOR_0 / TEXCOORD_1** → set `vertexColors` false and declare `attribute vec4 color;` and
   `attribute vec2 uv2;` yourself (r128 declares them only for vertex colours and light or AO maps).
 
+- **A machine body (a robot) on the shared skeleton** → a mod that replaces the whole body (`tools/robot.py`, kit item
+  `replaces_body`): `hide` every skin triangle, `hide_parts` every base material but the skin (read them from the base
+  GLB: the eyes, brows, lashes and teeth are meshes of their own, not in `mods.Body.prims`), and `fits` refusing every
+  slot while it is worn, in `10-rig.js` and `kchar.gd` both. The skeleton stays, so every clip, grip and the lower arms
+  work, and a cybernetic pair can hang below it. A second skeleton or a body of its own would have cost all of that.
+- **Rigid plates swelled with the weight slider** → a part whose `_VIDX` names a skin vertex takes that vertex's fat.
+  Give each vertex a joint's delta instead (`Recipe.add(0, 1.0, joint, 0, p, p)`; the deltas are `kit.morph.morph_joints`
+  per target, a `follow` joint copying its parent's): the bone's own joint, or the child joint for a segment's far half,
+  so it stretches with the limb under height and proportions and never swells. Size the trunk and head from the skin's
+  bands at build time instead, so the hands still land on the belly and face.
+- **A tool that edits a 18 MB `kit.json` in place rewrote the whole file** → its writers differ (`make_mpfb.write_kit`:
+  ASCII escapes, no closing newline; `tools/garments`: UTF-8 kept, a closing newline). Re-dump what you read both ways and
+  write the way that gives back the same bytes.
+- **The eyes' glow was gone in a baked crowd** → `KCharCrowd.bake` keeps texture times colour, not `emissive`: a page
+  baking glowing parts draws their light itself.
+- **A red ball under the robot's visor** → the figure's mouth (a ball behind the lips, the teeth and the tongue: `mouthBag`
+  in `50-figure.js`, `_mouth_bag` in `kchar_figure.gd`) is built on the head bone whatever is worn and never asked
+  `hide_parts`. A body that replaces the whole of the base hides that group too (`_noMouth`, `_no_mouth`).
+
 ## 10. Godot twin
 
 - `Vector3` is float32: compare with 1e-6 tolerance.

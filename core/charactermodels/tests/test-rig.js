@@ -150,6 +150,26 @@ peoples.forEach(function(P){
   }), b + ': four arm mods, each four-armed, a two-armed top left off (' + arms.map(function(m){ return m.id; }) + ')');
 });
 
+// ---- Hub 01's worker robot (tools/robot.py): a machine frame in place of the whole body. It hides every skin triangle
+// and every other base part, wears nothing over it (hair, clothes, headgear refused), and goes with a lower pair of arms ----
+['mpfb_male', 'mpfb_female', 'mpfb_giant'].forEach(function(b){
+  var f = path.join(HERE, 'data', b, 'kit.json');
+  if(!fs.existsSync(f)) return;
+  var k = JSON.parse(fs.readFileSync(f));
+  var bots = k.items.filter(function(it){ return it.replaces_body; });
+  var shirt = k.items.filter(function(it){ return it.slot === 'torso' && !it.arms; })[0];
+  var hair = k.items.filter(function(it){ return it.slot === 'hair'; })[0];
+  ok(bots.map(function(m){ return m.id; }).join() === 'mod_robot_hub,mod_robot_hub_ruin' && bots.every(function(m){
+    var r = KCHAR.blank(k); r.mods = [m.id, 'mod_arms_loader']; r.armour.torso = shirt.id; r.hair = hair.id;
+    var h = KCHAR.hidden(r, k).base, n = 0; for(var i = 0; i < h.length; i++) n += h[i];
+    var hp = KCHAR.hiddenParts(r, k), parts = KCHAR.parts(r, k);
+    return m.group === 'frame' && KCHAR.replacesBody(r, k) && n === k.base_tris && hp['Human.lips'] && !hp['Human.body'] &&
+           !KCHAR.fits(shirt, r, k) && !parts.some(function(p){ return p.slot === 'torso' || p.slot === 'hair'; }) &&
+           parts.filter(function(p){ return p.role === 'mod'; }).length === 2 && KCHAR.arms(r, k) === 4 &&
+           (r.mods = [], !KCHAR.replacesBody(r, k) && KCHAR.fits(shirt, r, k));
+  }), b + ': the worker robot hides the whole base, wears nothing, takes a lower pair of arms');
+});
+
 // ---- a Giant of Dalab (tools/giant.py): the lower pair's joints move with the morphs as the upper do, and the giants'
 // strangers come in their two tiers, four-armed temple guards and two-armed patrols ----
 if(fs.existsSync(path.join(HERE, 'data', 'mpfb_giant', 'kit.json'))) (function(){
@@ -160,7 +180,7 @@ if(fs.existsSync(path.join(HERE, 'data', 'mpfb_giant', 'kit.json'))) (function()
      gs.joints[J.Left2Arm].parent === J.Left2Shoulder && gs.joints[J.Left2Shoulder].parent === J.Spine2, 'giant: the lower pair hangs from Spine2');
   ok(gk.scale > 1.5 && gk.anims === 'mpfb_male' && gs.hands.L2 && gs.hands.R2, 'giant: scale, the man\'s clips, lower grips');
   var mods = gk.items.filter(function(it){ return it.slot === 'mods' && !it.test; }).map(function(it){ return it.id; }).sort();
-  ok(JSON.stringify(mods) === '["mod_arms_cyber","mod_arms_cyber_up","mod_arms_flesh","mod_arms_loader","mod_arms_loader_up","mod_arms_surgical","mod_arms_surgical_up","mod_gills","mod_legs_frog","mod_legs_lizard"]', 'mods: ' + mods);
+  ok(JSON.stringify(mods) === '["mod_arms_cyber","mod_arms_cyber_up","mod_arms_flesh","mod_arms_loader","mod_arms_loader_up","mod_arms_surgical","mod_arms_surgical_up","mod_gills","mod_legs_frog","mod_legs_lizard","mod_robot_hub","mod_robot_hub_ruin"]', 'mods: ' + mods);
   var rec = KCHAR.blank(gk), shirt = { id:'x', slot:'torso' }, shirt4 = { id:'y', slot:'torso', arms:4 };
   ok(KCHAR.arms(rec, gk) === 2 && KCHAR.fits(shirt, rec, gk) && !KCHAR.fits(shirt4, rec, gk), 'mods: no mod, two arms, two-armed tops');
   rec.mods = ['mod_arms_flesh', 'mod_arms_cyber', 'mod_gills'];

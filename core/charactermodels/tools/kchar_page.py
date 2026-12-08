@@ -10,7 +10,8 @@ tools/vendor/GLTFLoader.r128.js in place; this gives it the rest:
 
   - the data: sliders.json, posture.json, the peoples named (data/peoples.json) and, per body, its skeleton and its kit cut to
     `items` (ids of the peoples' clothes the page dresses in; None: all of the peoples' own), the hair their styles name and the
-    beards listed: `var <name>={...}; <name>.pieces=[...]`
+    beards listed, and the body mods named in `mods` (whoever wears them); `bodies` cuts the bodies (default: the man and
+    the woman): `var <name>={...}; <name>.pieces=[...]`
   - the pieces each kept item needs (and each body's base and anims) beside the page: <out>/<body>__<piece>.js, each one
     `KCHAR_SIDE(key, text)`, a page loading each the first time a figure needs it. A sidecar is made from
     dist/pieces/<body>/<piece>.txt (this build's output; not in Git) when that is here, else copied from the first `also` folder
@@ -31,26 +32,27 @@ def _j(*p):
         return json.load(fh)
 
 
-def _cut(peoples, items, beards):
-    """the peoples' records and each body's kit cut to what the page dresses in, and the pieces that needs"""
+def _cut(peoples, items, beards, mods=(), body_ids=BODIES):
+    """the peoples' records and each body's kit cut to what the page dresses in (and the body mods named in mods, whoever
+    wears them: Hub 01's worker robot, tools/robot.py, belongs to no people), and the pieces that needs"""
     ps = [p for p in _j('peoples.json')['peoples'] if p['id'] in peoples]
     bodies, need = {}, []
-    for b in BODIES:
+    for b in body_ids:
         kit = _j(b, 'kit.json')
         sty = {x for p in ps for x in p['styles'].get(b[5:], [])}
         keep = lambda it: ((it.get('culture') in peoples and (items is None or it['id'] in items)) or (it['slot'] == 'hair' and it['id'] in sty)
-                           or (it['slot'] == 'beard' and it['id'] in beards.get(b, ())))
+                           or (it['slot'] == 'beard' and it['id'] in beards.get(b, ())) or (it['slot'] == 'mods' and it['id'] in mods))
         kit['items'] = [it for it in kit['items'] if keep(it)]
         bodies[b] = {'skeleton': _j(b, 'skeleton.json'), 'kit': kit}
         need += [b + '/base', b + '/anims'] + [it['glb'][len('pieces/'):-len('.glb')] for it in kit['items']]
     return ps, bodies, need
 
 
-def sources(peoples, items=None, beards=None, also=()):
+def sources(peoples, items=None, beards=None, also=(), mods=(), bodies=BODIES):
     """the files fragment() reads, for build_sources' listing"""
-    _, _, need = _cut(peoples, items, beards or {})
+    _, _, need = _cut(peoples, items, beards or {}, mods, bodies)
     out = [os.path.join(CM, 'data', f) for f in ('peoples.json', 'sliders.json', 'posture.json')]
-    out += [os.path.join(CM, 'data', b, f) for b in BODIES for f in ('kit.json', 'skeleton.json')]
+    out += [os.path.join(CM, 'data', b, f) for b in bodies for f in ('kit.json', 'skeleton.json')]
     for k in need:
         src = os.path.join(CM, 'dist', 'pieces', k + '.txt')
         if os.path.exists(src):
@@ -60,9 +62,9 @@ def sources(peoples, items=None, beards=None, also=()):
     return out
 
 
-def fragment(name, peoples, items=None, beards=None, out=None, also=()):
+def fragment(name, peoples, items=None, beards=None, out=None, also=(), mods=(), bodies=BODIES):
     beards = beards or {}
-    ps, bodies, need = _cut(peoples, items, beards)
+    ps, bodies, need = _cut(peoples, items, beards, mods, bodies)
     os.makedirs(out, exist_ok=True)
     keep, missing, pointers = set(), [], []
     for k in need:
