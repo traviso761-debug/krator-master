@@ -195,7 +195,9 @@ void fragment() {
 		vec3 gn_face = FRONT_FACING ? gn_raw : -gn_raw;
 		vec3 N_world;
 		if (use_an) {
-			N_world = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
+			// Keep the clump's outward crown normal un-inverted on !FRONT_FACING so back-facing cards never flip upside-down
+			vec3 an_w = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
+			N_world = fol_safe_n(mix(gn_face, an_w, FRONT_FACING ? 0.78 : 0.62), an_w);
 		} else {
 			float up_k = FRONT_FACING ? 0.44 : 0.22;
 			N_world = fol_safe_n(mix(gn_face, vec3(0.0, 1.0, 0.0), up_k), vec3(0.0, 1.0, 0.0));
@@ -205,7 +207,7 @@ void fragment() {
 			}
 		}
 		float card_alpha = tx.a;
-		if (crown_b.w > 0.0 && has_tex) {
+		if ((crown_b.w > 0.0 || (use_an && dream_k > 0.0)) && has_tex) {
 			// Dissolve near-edge-on planar crown cards so flat intersecting quads never draw razor-straight line slashes
 			float edge_dot = abs(dot(gn_raw, V_dir));
 			card_alpha *= mix(1.0, smoothstep(0.14, 0.44, edge_dot), 1.0 - smoothstep(38.0, 115.0, v_depth));
@@ -257,7 +259,7 @@ void fragment() {
 		}
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
-		vec3 vn_safe = use_an ? fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0)) : fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
+		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.52, 0.72, dry_k);
 		SPECULAR = mix(0.22, 0.14, dry_k);
