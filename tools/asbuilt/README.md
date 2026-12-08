@@ -158,7 +158,7 @@ core/furnish places (`KFURN` `interior()`) go through `KratorInteriors.sets.furn
 | `qiblai-city` | `settlements/qiblai/dist/qiblai.html` (`--index-per-unit`) | `QC_LIX.lots` (every type built and placed) and the walk-in rooms of `QC_IX.buildAll()` |
 | `jimjam` | `settlements/jimjam/dist/jimjam.html` (`--index-per-unit`) | the palace's, temples' and landmarks' rooms from `furnishRoom` (90-jj-interiors), the storeys joined by core/walk's stairs; generic walls |
 | `dalab` | `settlements/dalab/dist/dalab-set.html` | the sets core/furnish places (`DAF.interior`); generic walls |
-| `highlands` | `kits/highlands/dist/highlands.html` | the sets core/furnish places (`HLF.interior`: the fortress, the hall and the rest); generic walls |
+| `highlands` | `kits/highlands/dist/highlands.html` (`?interiors=1`) | the sets core/furnish places (`HLF.interior`: the fortress, the hall and the rest); generic walls |
 
 ### Other pages
 
@@ -167,8 +167,9 @@ core/furnish places (`KFURN` `interior()`) go through `KratorInteriors.sets.furn
 | `iziz-palace` | `settlements/iziz/dist/iziz-palace.html` | `IZPAL_SITE.L.buildings[].storeys[].spaces`, each space's cell rects (`s.rects`); pieces from `core/tags` |
 | `voth` | `settlements/voth/dist/voth-city.html` | `VC.INT.cantons` (every canton's rooms, halls and tunnels, each storey furnished and drawn by the trigger) |
 | `strongbow` | `kits/ancients/dist/strongbow-today.html` | `sbRoomsPlan()` (13,800 rooms, no furniture); the trigger builds every bucket of `strongbow:rooms` and pins it shown |
-| `ancients` | `kits/ancients/dist/arckibuz.html`, `theodiga-today.html` | `AIK.sites[].plan` (and on Theodiga, the town's quarters: `S.town.buildings`, drawn by the trigger without their furniture) |
+| `ancients` | `kits/ancients/dist/arckibuz.html`, `theodiga-today.html`, `arcodiga.html`, `stonebow.html` (`--index-per-unit`) | `AIK.sites[].plan` (and on Theodiga, the town's quarters: `S.town.buildings`, drawn by the trigger without their furniture) |
 | `cascade` | `kits/cascade/dist/cascade.html` | `AV.IX.recordsByState[site].byDeck` (every deck drawn by the trigger) |
+| `hill` | `kits/ancients/dist/hill.html` (`--index-per-unit`) | `HILL_ROOMS[d]` (targets/hill 8ay0 `HILLROOMS.plan`, both sites at `HILL_SITE[d]`): the rooms behind the dwelling fronts as turned sectors, each bay's inner street a room, the facade door the way out; pieces from the drawing's probe points (`userData.probePoints` of `Stair rooms (walls)`), set on the deck (`HILLROOMS.floorY`). Its "shell inside" is mostly the deck crossing the room's flat band (the deck droops a metre and more across a deep room) |
 | `arcoforte` | `kits/arcoforte/dist/arcoforte.html` | `ARCOFORTE_HOST.built.units[].storeys[].rooms` (kits/ancients-interiors plates); the trigger opens every cutaway unit at its top storey so every storey's partitions (`af:storey:*`, probeSkip on the page) are drawn and read; pieces from `furnishRoom` |
 
 Dilihan (`settlements/dilihan`) keeps no room records: its landmarks (the governor's palace, `buildDlGovPalace`) are drawn

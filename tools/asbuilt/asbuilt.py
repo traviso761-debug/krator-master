@@ -183,6 +183,9 @@ async def run(a):
                 units = [u for u in info['units'] if (not a.units or u['id'] in a.units.split(','))
                          and not (a.skip_units and re.search(a.skip_units, u['id']))]
                 print('asbuilt: %s, %d units, %d rooms' % (info['name'], len(units), len(info['rooms'])), flush=True)
+                if not units or not info['rooms']:
+                    # nothing to read (the Highlands without ?interiors=1): the index's bounds would be empty, and it fails
+                    sys.exit('asbuilt: the adapter found no rooms; check the page query (// asbuilt-query) and its interiors switch')
                 snaps = {}
                 if not a.no_snap:   # with each storey's furniture: before the shells-only export build
                     for u in units:
