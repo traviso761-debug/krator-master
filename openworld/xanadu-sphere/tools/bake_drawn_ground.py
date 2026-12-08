@@ -604,6 +604,24 @@ class World(BC.Drawn):
         # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
         w = self.wet
         self.H[w] = np.minimum(self.H[w], self.L[w] - 0.5)
+        # the dry basins beside the lakes filled to a shore (dry_basins), before the shores, the beds and the trails
+        if w.any():
+            rm = np.zeros(w.shape, bool)
+            for r in getattr(self, 'rivers', []) or []:
+                p = np.array(r['pts'] if isinstance(r, dict) else r, float)
+                if p.ndim != 2 or len(p) < 2:
+                    continue
+                n_ = max(2, int(np.hypot(*(p[-1, :2] - p[0, :2])) / self.cell) * 2 + len(p) * 2)
+                t_ = np.linspace(0, len(p) - 1, n_)
+                ps = np.stack([np.interp(t_, np.arange(len(p)), p[:, 0]), np.interp(t_, np.arange(len(p)), p[:, 1])], 1)
+                jj = np.round((ps[:, 1] - self.t0) / self.cell).astype(int)
+                ii = np.round((ps[:, 0] - self.s0) / self.cell).astype(int)
+                k_ = (jj >= 0) & (jj < w.shape[0]) & (ii >= 0) & (ii < w.shape[1])
+                rm[jj[k_], ii[k_]] = True
+            up = dry_basins(self.H, w, self.L, self.cell, rm)
+            if up.any():
+                print('  the dry basins under a lake\'s level: %d cells lifted, up to %.1f m' % (int((up > 0.5).sum()), float(up.max())))
+                self.H += up
         if not self.defer_shores:
             self._shores()
         self._seat_beds()
@@ -1439,6 +1457,73 @@ def lay_trails(D, k):
             print('    cut or fill over 6 m: %s' % '; '.join('%.0f-%.0f m (%.0f m at %.0f, %.0f)' % (
                 arc[g[0]], arc[g[-1]], cut[g][np.argmax(np.abs(cut[g]))], P[g[0], 0], P[g[0], 1]) for g in parts[:12]), flush=True)
     return recs, paths
+
+
+DRY_REACH = 1200.0      # drawn metres from a lake's water: the lift fades out by here
+DRY_FULL = 400.0        # drawn metres: the lift whole this near the water
+DRY_RISE = 0.015        # the lifted ground's rise off the water (a shore plain, not a step)
+DRY_RIVER = 80.0        # drawn metres either side of a river's line kept as they are (the outlet's channel, cut again by the beds)
+DRY_MIN = 102400.0      # square metres: the smallest lake dry_basins holds in a bank (400 cells of 16 m; the ponds are POND_SPILL's)
+DRY_LIP = 3.0          # metres over a lake's level a lip may stand and the hollow behind it still count as the lake's (dry_reached)
+# THE ĀLPH BELOW THEODIGA'S DAM (scale model edit 52; side-session note xs01-edit-alph-theodiga.md): the half-scale ruin's axis
+# across the gorge, its foot (Erehwon's level less the Notch's 137 m sill), and Qiblai's lakeside lookout that sees it
+ALPH_AXIS = np.array([-231127.0, -63303.0])
+ALPH_FOOT = -657.0
+ALPH_LOOKOUT = (-230886.0, -59558.0)
+ALPH_FOOTING = 150.0     # metres round the lookout left out of its sightline: the ground the viewer stands on
+
+
+def dry_basins(H, wet, L, cell, river=None):
+    """the lift (metres, >= 0) that holds every lake in a shore (the owner, 2026-12-08: "the big rectangle that invaded Lake
+    Qiblai ... disrupted the lake's natural rounded shape"). The water follows the scale model's lake, whose edge on its
+    pixels can run straight for twenty of them; the drawn ground averaged from the real one went on falling past it, so south
+    of Lake Qiblai a 2.5 by 1 km stretch of bed lay dry 20-30 m under the water behind a lip one cell wide (the shore band),
+    a flat square bite out of the lake. Every land cell the lake would flood (dry_reached: under the level of its nearest
+    lake, L at the nearest wet cell, and joined to its water) is lifted to that level and DRY_RISE a metre off the water, whole within DRY_FULL of it and fading out by DRY_REACH, so the
+    lake stands in a bank and the ground beyond keeps its own fall. A river's line and DRY_RIVER either side keep their ground:
+    the lake's outlet (Lake Qiblai's west past Qiblai, Lake Erehwon's down the Theodiga cascades) leaves through a channel in
+    the bank, which the beds and the banks cut after this. Never on the water"""
+    out = np.zeros(H.shape)
+    pond = wet                  # every lake's water, the ponds' too: never lifted (a pond beside a bigger lake dried under it)
+    wet = dry_lakes(wet, cell)
+    if not wet.any():
+        return out
+    d, (nj, ni) = ndimage.distance_transform_edt(~wet, return_indices=True)
+    d = d * cell
+    lv = np.where(wet, L, L[nj, ni])
+    tgt = lv + 0.31 + DRY_RISE * d
+    u = np.clip((d - DRY_FULL) / (DRY_REACH - DRY_FULL), 0.0, 1.0)
+    fade = 1.0 - u * u * (3.0 - 2.0 * u)
+    lift = np.where(dry_reached(H, wet, lv, d, cell, river), np.maximum(tgt - H, 0.0) * fade, 0.0)
+    if river is not None and river.any():
+        dr = ndimage.distance_transform_edt(~river) * cell
+        v = np.clip((dr - DRY_RIVER) / DRY_RIVER, 0.0, 1.0)
+        lift = lift * (v * v * (3.0 - 2.0 * v))
+    return np.where(pond, 0.0, lift)
+
+
+def dry_lakes(wet, cell):
+    """the lakes dry_basins holds in banks: the wet field's 8-connected pieces of DRY_MIN square metres or more. A hillside pond (the
+    one-row model lakes on Erehwon's slopes, -201 to -412 m) stands over the slope below it, which no bank holds: with the
+    ponds in, the flood took those slopes for their basins and lifted them up to 386 m (the ponds are POND_SPILL's)"""
+    lab, n = ndimage.label(wet, np.ones((3, 3), bool))
+    if n == 0:
+        return wet
+    sz = ndimage.sum(np.ones(wet.shape), lab, np.arange(1, n + 1))
+    return np.isin(lab, np.flatnonzero(np.asarray(sz) * cell * cell >= DRY_MIN) + 1)
+
+
+def dry_reached(H, wet, lv, d, cell, river=None):
+    """the land a lake would flood: cells within DRY_REACH of the water, under its level and DRY_LIP, joined to the water
+    through such cells (8-connected), never across a river's channel (DRY_RIVER either side of its line). The first rule
+    lifted every cell under a lake's level within DRY_REACH (225,097 cells, up to 386 m): the falling slopes outside the
+    perched lakes (Abora's crater, the tarns), which their banks hold apart from the water, and a dam's gorge below its lake"""
+    cand = (~wet) & (d < DRY_REACH) & (H < lv + DRY_LIP)
+    if river is not None and river.any():
+        cand &= ndimage.distance_transform_edt(~river) * cell > DRY_RIVER
+    lab, _n = ndimage.label(cand | wet, np.ones((3, 3), bool))
+    hit = np.unique(lab[wet])
+    return cand & np.isin(lab, hit[hit > 0])
 
 
 def steep_shores(H, wet, cell, exempt=None):
@@ -2314,6 +2399,97 @@ def check():
     ok('no breached pond: every small lake holds its level within %.0f m of its lowest bank' % POND_COLUMN, n_br == 0,
        '(%d breached%s)' % (n_br, ' first at %.0f, %.0f' % at_br if at_br else ''))
     ok("negative: a pond's bank cut 30 m breaches it (the check catches it)", n_neg > n_br, '(%d)' % n_neg)
+    # 12f. every lake stands in a bank (dry_basins; the owner, 2026-12-08: "the big rectangle that invaded lake qiblai"):
+    # no land sample within DRY_FULL of a drawn lake's water (dry_lakes: the ponds are 12e's) that the lake would flood (dry_reached: joined to it under its
+    # level and DRY_LIP, off a river's channel) lies over 2 m under its level (before the fix 2.5 by 1 km south of Lake Qiblai
+    # lay 20-30 m under it behind a one-cell lip); the negative, a 20 m hollow dug from Lake Qiblai's shore 250 m out
+    rv16 = np.zeros(M.shape, bool)
+    for rv in idx['rivers']:
+        Pr = resample(np.array(rv['pts'], float)[:, :2])
+        a_, b_ = np.round((Pr[:, 0] - s0) / TCELL).astype(int), np.round((Pr[:, 1] - t0) / TCELL).astype(int)
+        k_ = (a_ >= 0) & (a_ < M.shape[1]) & (b_ >= 0) & (b_ < M.shape[0])
+        rv16[b_[k_], a_[k_]] = True
+    wbig = dry_lakes(wet16, TCELL)
+    dl, (nj_, ni_) = ndimage.distance_transform_edt(~wbig, return_indices=True)
+    dl *= TCELL
+    band = (~wet16) & (dl > TCELL * 1.5) & (dl < DRY_FULL)
+    if rv16.any():
+        band &= ndimage.distance_transform_edt(~rv16) * TCELL > 2.0 * DRY_RIVER     # the lift whole only past this (dry_basins)
+    levn = np.full(M.shape, -1e9)
+    for L in idx['lakes']:
+        b = L['box']
+        a0, a1 = max(0, int(math.ceil((b[0] - s0) / TCELL - 1e-6))), min(M.shape[1], int(math.floor((b[2] - s0) / TCELL + 1e-6)) + 1)
+        c0, c1 = max(0, int(math.ceil((b[1] - t0) / TCELL - 1e-6))), min(M.shape[0], int(math.floor((b[3] - t0) / TCELL + 1e-6)) + 1)
+        if a1 > a0 and c1 > c0:
+            levn[c0:c1, a0:a1] = np.maximum(levn[c0:c1, a0:a1], L['level'])
+    lvn = levn[nj_, ni_]
+
+    def sunk(G):
+        u = band & dry_reached(G, wbig, lvn, dl, TCELL, rv16) & (G < lvn - 2.0)
+        # patches of 4 samples or more (64 m): a drained pond's bed is one sample (5 m at -238.0, -77.1 km), reported apart
+        lab_, n_ = ndimage.label(u, np.ones((3, 3), bool))
+        if n_:
+            sz_ = np.asarray(ndimage.sum(u, lab_, np.arange(1, n_ + 1)))
+            u = np.isin(lab_, np.flatnonzero(sz_ >= 4) + 1)
+            sunk.pits = int((sz_ < 4).sum())
+        return int(u.sum()), float((lvn - G)[u].max()) if u.any() else 0.0
+    sunk.pits = 0
+    n_sk, d_sk = sunk(M)
+    pits = sunk.pits
+    qb = (int(round((-229800.0 - s0) / TCELL)), int(round((-59300.0 - t0) / TCELL)))
+    Mn = M.copy()
+    if 0 <= qb[1] < M.shape[0] and 0 <= qb[0] < M.shape[1]:
+        jj_, ii_ = np.ogrid[:M.shape[0], :M.shape[1]]
+        nearq = np.hypot(ii_ - qb[0], jj_ - qb[1]) * TCELL < 2500.0
+        pit = nearq & (~wet16) & (dl > TCELL * 1.5) & (dl < 250.0)
+        Mn[pit] = lvn[pit] - 20.0
+    n_skn = sunk(Mn)[0]
+    del Mn, levn, lvn, dl, nj_, ni_, band, rv16, wbig
+    ok('every lake stands in a bank: no land within %.0f m of the water (off the rivers) over 2 m under its level' % DRY_FULL,
+       n_sk == 0, '(%d samples in patches, worst %.1f m; %d one-sample pits)' % (n_sk, d_sk, pits))
+    ok("negative: a 20 m pit dug 200 m off Lake Qiblai's shore is sunk (the check catches it)", n_skn > n_sk, '(%d)' % n_skn)
+    # 12g. the Ālph's gorge below Theodiga's dam (scale model edit 52, 5.1e52; owner 2026-12-08, "the cascade ... near the
+    # original theodiga position but ... distant sightline from qiblai"): the dam's reach (the 700 m of the Ālph below its axis)
+    # floored at Erehwon's level less the half-scale ruin's 137 m (ALPH_FOOT, within 6 m), the arm above the axis still at the
+    # lake; the line from Qiblai's lookout (2 m over its ground) to the dam's mid-height clear of the ground by 30 m. Negatives:
+    # the reach's test on the arm above the axis fails it, and the same line swung 900 m west onto the gorge's wall is blocked
+    al = [r for r in idx['rivers'] if r.get('id') == 'xd.river.0']
+    if al:
+        P = np.array(al[0]['pts'], float)[:, :2]
+        bed = np.array(al[0]['bed'], float)
+        s_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        ax = int(np.argmin(np.hypot(P[:, 0] - ALPH_AXIS[0], P[:, 1] - ALPH_AXIS[1])))
+        ax_d = float(np.hypot(*(P[ax] - ALPH_AXIS)))
+        reach = (s_ > s_[ax] + 60.0) & (s_ < s_[ax] + 700.0)
+        arm = (s_ < s_[ax] - 300.0) & (s_ > s_[ax] - 1000.0)
+        gr = tiles_at(P[reach, 0], P[reach, 1])
+        ga = tiles_at(P[arm, 0], P[arm, 1])
+        r_med, a_med = float(np.nanmedian(gr)) if reach.any() else 0.0, float(np.nanmedian(ga)) if arm.any() else 0.0
+        ok("the Ālph's dam reach is floored at the ruin's foot (700 m below the axis, median ground within 6 m of %.0f)" % ALPH_FOOT,
+           ax_d < 300.0 and abs(r_med - ALPH_FOOT) < 6.0, '(%.1f m; the axis %.0f m off the river; bed %.1f to %.1f)' % (
+               r_med, ax_d, float(bed[reach].max()) if reach.any() else 0.0, float(bed[reach].min()) if reach.any() else 0.0))
+        ok('negative: the arm above the axis is not (the check catches it)', abs(a_med - ALPH_FOOT) > 60.0, '(%.1f m)' % a_med)
+        dam = (P[ax, 0], P[ax, 1], ALPH_FOOT + 100.0)
+
+        def clear(eye_xz, tgt):
+            e = (eye_xz[0], eye_xz[1], float(tiles_at(np.array([eye_xz[0]]), np.array([eye_xz[1]]))[0]) + 2.0)
+            n = int(math.hypot(tgt[0] - e[0], tgt[1] - e[1]) / 8.0)
+            t = np.linspace(0.0, 1.0, n)[1:-1]
+            xs_, zs_ = e[0] + (tgt[0] - e[0]) * t, e[1] + (tgt[1] - e[1]) * t
+            g = tiles_at(xs_, zs_)
+            # the last 150 m before the dam are its own canyon (the line meets the walls by the ruin, which stands in them), and the
+            # first ALPH_FOOTING the slope the viewer stands on (the lookout's ground falls into the gorge: 2 m under the eye at 4 m)
+            far = (np.hypot(xs_ - tgt[0], zs_ - tgt[1]) > 150.0) & (np.hypot(xs_ - e[0], zs_ - e[1]) > ALPH_FOOTING)
+            return float(np.nanmin((e[2] + (tgt[2] - e[2]) * t - g)[far]))
+        c_now = clear(ALPH_LOOKOUT, dam)
+        c_neg = clear(ALPH_LOOKOUT, (dam[0] - 900.0, dam[1], dam[2]))
+        ok("Qiblai's lookout sees Theodiga's dam: the line to its mid-height clears the ground by 30 m past the lookout's own %.0f m" % ALPH_FOOTING, c_now >= 30.0, '(%.1f m)' % c_now)
+        ok("negative: the line swung 900 m west onto the gorge's wall is blocked (the check catches it)", c_neg < 0.0, '(%.1f m)' % c_neg)
+        # Lake Erehwon at its level: the dam holds it, the gorge took none of it
+        ere = [L for L in idx['lakes'] if abs(L['level'] + 520.01) < 0.05]
+        ok("Lake Erehwon keeps its level (-520.01) in its rows", len(ere) >= 150, '(%d rows)' % len(ere))
+    else:
+        ok("the Ālph (xd.river.0) is in the bake for the gorge's checks", False)
     del dw, ring, wet16
     # 13. past the scale model's edge no profile is extruded: the real ground under the tiles' last band (z past 364 km), its
     # roughness along the edge (the second difference every 2 km of x, p95) 76 km past the edge under a fifth of the edge
