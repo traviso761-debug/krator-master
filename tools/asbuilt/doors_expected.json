@@ -44,6 +44,10 @@
   "tempest.html": {
    "_why": "69e6: 93 planned, 92 cut, 1 uncut: xa_tempest_outer's utse, on no hollow face (2026-12-07).",
    "vauto": 1
+  },
+  "qiblai.html": {
+   "_why": "the Qiblai cutter's own count: 6 planned, 5 cut, 1 uncut, 'a face of kit #28 crosses the doorway, not parallel to it': xa_poor_c's street door qiblai.type.xa_poor_c.2897968931.street.0 at (-66.2, -672.96). An old uncut door the check found on its first GPU verify (integration, claude/merge-1205 da89b6ea1, 2026-12-08).",
+   "qiblai": 1
   }
  }
 }
