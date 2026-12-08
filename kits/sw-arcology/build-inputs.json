@@ -68,7 +68,7 @@
     "kits/post-apoc/src/34-adds.js": "c8d71fa314340fa7a19aab3bd51a3d67ff5ccbe4a1d2941428b0af9748307d00",
     "kits/post-apoc/src/35-pa-open.js": "a15dd057ffb09b13e4fe325975bbb95b71ead5ab97de87932f2838af3a1ded7b",
     "kits/post-apoc/src/36-def.js": "5a5bcb9eea787681ab2a24e7de76641a254f2640a2857546e18f4ea745a1c0db",
-    "kits/post-apoc/src/40-dw-small.js": "20b63f80952d15775145e7aee8464eaab56c9329ca324b0e5f3c6e17bedd7d83",
+    "kits/post-apoc/src/40-dw-small.js": "c6d75e1219c86306be1eb7dda354b314462d5b5b64484daa08205bc4c5cdc6bb",
     "kits/post-apoc/src/90-scene.js": "94da699122c7ef7abd83d48be75ffefa93163b1f2659ff5720fcda7d3dcca5d1",
     "kits/post-apoc/src/91-pa-api.js": "fd1c725b5b634f57131619bcb9f0d8595a819bf272524f3d3d2b30459308a649",
     "kits/post-apoc/src/91f-furnish.js": "4437c82bddbefe57db2179ff826cc19c252b9cf54d9e5e783b0b121ea41282bf",
@@ -150,12 +150,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/sw-arcology/build-manifest.json": "400b63359560e084a3d9654453eedc29129574a42d2b2540e8327e8c9ec25ede",
-    "kits/sw-arcology/dist/sw-arcology.html": "178eeef9592bfae99c51703aa851f899c4f262c8d277f848c3553574d57d4f6a"
+    "kits/sw-arcology/build-manifest.json": "a3fbe65babe2e408b23cedafb41c57b040aa13a0c9a0c0f91b9a1283e44add8a",
+    "kits/sw-arcology/dist/sw-arcology.html": "c1cd1507b98d41e0874852f93bf5b033ffc6605ed054ca4c81585f0c6f289e93"
    },
    "outputs_raw": {
-    "kits/sw-arcology/build-manifest.json": "400b63359560e084a3d9654453eedc29129574a42d2b2540e8327e8c9ec25ede",
-    "kits/sw-arcology/dist/sw-arcology.html": "178eeef9592bfae99c51703aa851f899c4f262c8d277f848c3553574d57d4f6a"
+    "kits/sw-arcology/build-manifest.json": "a3fbe65babe2e408b23cedafb41c57b040aa13a0c9a0c0f91b9a1283e44add8a",
+    "kits/sw-arcology/dist/sw-arcology.html": "c1cd1507b98d41e0874852f93bf5b033ffc6605ed054ca4c81585f0c6f289e93"
    }
   }
  }

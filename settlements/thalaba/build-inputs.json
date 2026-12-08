@@ -82,7 +82,7 @@
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
@@ -500,19 +500,19 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/thalaba/build-manifest-pieces.json": "ab1591225551f76b9b2383dc715b9dc1b81b2fea1396bd30769d65e6b68d1cb2",
-    "settlements/thalaba/build-manifest-town.json": "ef311f43b3b88955ca19297613d794238dcd27c3487af8bfce3add16958f0f7f",
-    "settlements/thalaba/dist/thalaba-pieces.html": "94336c8c69fc3c775471e43fa6ba17dfd9493ba8986c43af1d81214d6cde32ed",
+    "settlements/thalaba/build-manifest-pieces.json": "43d1d37d49868c75571998f2d3d54b99a6a4a46342c5481ec238a63b2f86f2e4",
+    "settlements/thalaba/build-manifest-town.json": "1affd0db4a835142d63b7df8c6b3c3731476bd08ee050a731fc199c658c9a2d5",
+    "settlements/thalaba/dist/thalaba-pieces.html": "13fedd1670dcb0173959e2347d2627af36c8c1e38f02149f4d8837ce0db8bfe4",
     "settlements/thalaba/dist/thalaba-pieces.tex.xanadu.js": "538ec66338454e763bbce1d81a100d3ef19cf3fc442f0d5255fd04f53d5ae9a2",
-    "settlements/thalaba/dist/thalaba.html": "0b73e8c734957eb9c687026ac2d3305ac42f6febf8a189dd0c035f4737e4d2d8",
+    "settlements/thalaba/dist/thalaba.html": "4d5b0fa1d7596c79e5498f8c93ab7b17e0a936e1952820e6e32b1892f9ec3fc0",
     "settlements/thalaba/dist/thalaba.tex.xanadu.js": "81249b16c35610a5ff9c2bd773dd177c03f584c6c9a0fdc14e077ede2c1292e7"
    },
    "outputs_raw": {
-    "settlements/thalaba/build-manifest-pieces.json": "ab1591225551f76b9b2383dc715b9dc1b81b2fea1396bd30769d65e6b68d1cb2",
-    "settlements/thalaba/build-manifest-town.json": "ef311f43b3b88955ca19297613d794238dcd27c3487af8bfce3add16958f0f7f",
-    "settlements/thalaba/dist/thalaba-pieces.html": "94336c8c69fc3c775471e43fa6ba17dfd9493ba8986c43af1d81214d6cde32ed",
+    "settlements/thalaba/build-manifest-pieces.json": "43d1d37d49868c75571998f2d3d54b99a6a4a46342c5481ec238a63b2f86f2e4",
+    "settlements/thalaba/build-manifest-town.json": "1affd0db4a835142d63b7df8c6b3c3731476bd08ee050a731fc199c658c9a2d5",
+    "settlements/thalaba/dist/thalaba-pieces.html": "13fedd1670dcb0173959e2347d2627af36c8c1e38f02149f4d8837ce0db8bfe4",
     "settlements/thalaba/dist/thalaba-pieces.tex.xanadu.js": "538ec66338454e763bbce1d81a100d3ef19cf3fc442f0d5255fd04f53d5ae9a2",
-    "settlements/thalaba/dist/thalaba.html": "0b73e8c734957eb9c687026ac2d3305ac42f6febf8a189dd0c035f4737e4d2d8",
+    "settlements/thalaba/dist/thalaba.html": "4d5b0fa1d7596c79e5498f8c93ab7b17e0a936e1952820e6e32b1892f9ec3fc0",
     "settlements/thalaba/dist/thalaba.tex.xanadu.js": "81249b16c35610a5ff9c2bd773dd177c03f584c6c9a0fdc14e077ede2c1292e7"
    }
   }

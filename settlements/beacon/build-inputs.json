@@ -68,7 +68,7 @@
     "kits/ancients/pieces/89p-anc-beacon-lamp.js": "073a08d6142cedec13adb939734bc42fc4ee7352534661837403c1784f24238e",
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
@@ -499,14 +499,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/beacon/build-manifest-house.json": "677f9f52096815f19ff44d95348663b2a9ea58aa5e80cc9fe8896980a277ecf2",
-    "settlements/beacon/dist/beacon.html": "96f1bde1032edbce2a85c9bc04ce888b2f7ff45e6e22b748347052c0e95577da",
+    "settlements/beacon/build-manifest-house.json": "6dceec1c38294b71f70441f6f3b1529435e1338ef2983d1f8957085ce53777fe",
+    "settlements/beacon/dist/beacon.html": "03d411d53b7c424d57bd13106ca85c120f18a307284b72588327a7a3ad8cbffa",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "d1df5dd47c378f4d16ab75394ecafac81b226b07c140a1a255ee15d263c98650"
    },
    "outputs_raw": {
-    "settlements/beacon/build-manifest-house.json": "677f9f52096815f19ff44d95348663b2a9ea58aa5e80cc9fe8896980a277ecf2",
-    "settlements/beacon/dist/beacon.html": "96f1bde1032edbce2a85c9bc04ce888b2f7ff45e6e22b748347052c0e95577da",
+    "settlements/beacon/build-manifest-house.json": "6dceec1c38294b71f70441f6f3b1529435e1338ef2983d1f8957085ce53777fe",
+    "settlements/beacon/dist/beacon.html": "03d411d53b7c424d57bd13106ca85c120f18a307284b72588327a7a3ad8cbffa",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "d1df5dd47c378f4d16ab75394ecafac81b226b07c140a1a255ee15d263c98650"
    }

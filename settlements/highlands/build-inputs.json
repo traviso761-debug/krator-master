@@ -108,7 +108,7 @@
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-painted.js": "aed26b721928e894985c9c401715bfafa3d4440eca5f5e42da37bb0ab84c675b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
@@ -456,20 +456,20 @@
    "listed_by": "code",
    "outputs": {
     "settlements/highlands/VENDOR.json": "ce100c4dbdafaee2c20b8d24293211ce7c05a99b7d2dc3f774b0c2b964f08b6d",
-    "settlements/highlands/build-manifest-highlands.json": "d5197537fb3e72c5f6d53304c1bb9652ce14b95a71a28562e863c487045ec5a3",
-    "settlements/highlands/build-manifest-roketstad.json": "19942c4703b340c0c9582dd2717058f432709537b1f1b3116a8011621dbdafb5",
-    "settlements/highlands/dist/highlands.html": "30a2a5d30df710f91b0547f02a8561617f439ca105b78ed41fe1a01be286c013",
+    "settlements/highlands/build-manifest-highlands.json": "80f50197145057248d7bf6139b1ccfe0a5800b4ea04c9d236fe65215b5eb77ed",
+    "settlements/highlands/build-manifest-roketstad.json": "06a4dd41d1bfcd3773b498177202494efd7a75d42aa41e0075dcb4c0d40d8392",
+    "settlements/highlands/dist/highlands.html": "ee23aa3ca89ea5ddd73bee2ecc66bc0189df477c42b9e0dc269081ba813a06b0",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "f224dca6f130891bf104e08b2947ff4e85398531c8c5c8842f5dbb62d6e14d9d",
+    "settlements/highlands/dist/roketstad.html": "2cad460c62a306783ba4f9c323efb99efedc68c0e8844df1b2240f31ebecb19d",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "ce100c4dbdafaee2c20b8d24293211ce7c05a99b7d2dc3f774b0c2b964f08b6d",
-    "settlements/highlands/build-manifest-highlands.json": "2a2551776e078fac7f1bb73ec9a890d40f50549a53993fe5dfb16da9fc065e73",
-    "settlements/highlands/build-manifest-roketstad.json": "8d359a2365233e46bdc0da8c86c7227efc59580c515caffa1e2ec97c2b5ee47a",
-    "settlements/highlands/dist/highlands.html": "30a2a5d30df710f91b0547f02a8561617f439ca105b78ed41fe1a01be286c013",
+    "settlements/highlands/build-manifest-highlands.json": "59ba20cf3ec2b7320b09e59167e7702c8f7b8e9174257b505349948b42a52deb",
+    "settlements/highlands/build-manifest-roketstad.json": "0ad67fd531788f0fad93695c709c034b6aefa4721eff9dca9aea907774069264",
+    "settlements/highlands/dist/highlands.html": "ee23aa3ca89ea5ddd73bee2ecc66bc0189df477c42b9e0dc269081ba813a06b0",
     "settlements/highlands/dist/highlands.tex.highlands.js": "4b759de1df6bf5799cbaaac6b7d19b10ad07d9d7f258359f059af49863c82e05",
-    "settlements/highlands/dist/roketstad.html": "f224dca6f130891bf104e08b2947ff4e85398531c8c5c8842f5dbb62d6e14d9d",
+    "settlements/highlands/dist/roketstad.html": "2cad460c62a306783ba4f9c323efb99efedc68c0e8844df1b2240f31ebecb19d",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   },
@@ -580,7 +580,7 @@
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-painted.js": "aed26b721928e894985c9c401715bfafa3d4440eca5f5e42da37bb0ab84c675b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
@@ -928,14 +928,14 @@
    "listed_by": "code",
    "outputs": {
     "settlements/highlands/VENDOR.json": "ce100c4dbdafaee2c20b8d24293211ce7c05a99b7d2dc3f774b0c2b964f08b6d",
-    "settlements/highlands/build-manifest-roketstad.json": "19942c4703b340c0c9582dd2717058f432709537b1f1b3116a8011621dbdafb5",
-    "settlements/highlands/dist/roketstad.html": "f224dca6f130891bf104e08b2947ff4e85398531c8c5c8842f5dbb62d6e14d9d",
+    "settlements/highlands/build-manifest-roketstad.json": "06a4dd41d1bfcd3773b498177202494efd7a75d42aa41e0075dcb4c0d40d8392",
+    "settlements/highlands/dist/roketstad.html": "2cad460c62a306783ba4f9c323efb99efedc68c0e8844df1b2240f31ebecb19d",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    },
    "outputs_raw": {
     "settlements/highlands/VENDOR.json": "ce100c4dbdafaee2c20b8d24293211ce7c05a99b7d2dc3f774b0c2b964f08b6d",
-    "settlements/highlands/build-manifest-roketstad.json": "8d359a2365233e46bdc0da8c86c7227efc59580c515caffa1e2ec97c2b5ee47a",
-    "settlements/highlands/dist/roketstad.html": "f224dca6f130891bf104e08b2947ff4e85398531c8c5c8842f5dbb62d6e14d9d",
+    "settlements/highlands/build-manifest-roketstad.json": "0ad67fd531788f0fad93695c709c034b6aefa4721eff9dca9aea907774069264",
+    "settlements/highlands/dist/roketstad.html": "2cad460c62a306783ba4f9c323efb99efedc68c0e8844df1b2240f31ebecb19d",
     "settlements/highlands/dist/roketstad.tex.highlands.js": "f4c7ddcf5979e3ba077751af02bc8f0fe334077679f021191906f049bbade1fa"
    }
   }

@@ -578,7 +578,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "d6d5f7b320572c629014cc5aaeef2705f9bfa3b5605b20ce94fcd7ff1abbb9f4",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
@@ -1056,7 +1056,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "b28ea0d6586323452da988019d0eac2738128be06978f2c5b5266b367b347f57",
+    "settlements/isle-demo/dist/isle-city.html": "58e5cc59a2f5372bcf173a9cb208441974fa4cc1d64b5fd8bb84b2050c319a04",
     "settlements/isle-demo/dist/isle-city.plan.js": "ce2ee02e3b08efc04ce9e3dd8fbf6f862452cd4bd20b977ff3e8023a95b4def5",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
@@ -1069,7 +1069,7 @@
     "settlements/isle-demo/dist/isle-site.html": "3d2f1e51e428214a8251ba664064a478f3db7ec27542558683ecf878fa17e83f"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "b28ea0d6586323452da988019d0eac2738128be06978f2c5b5266b367b347f57",
+    "settlements/isle-demo/dist/isle-city.html": "58e5cc59a2f5372bcf173a9cb208441974fa4cc1d64b5fd8bb84b2050c319a04",
     "settlements/isle-demo/dist/isle-city.plan.js": "ce2ee02e3b08efc04ce9e3dd8fbf6f862452cd4bd20b977ff3e8023a95b4def5",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
@@ -1659,7 +1659,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "d6d5f7b320572c629014cc5aaeef2705f9bfa3b5605b20ce94fcd7ff1abbb9f4",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
@@ -2136,7 +2136,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "b28ea0d6586323452da988019d0eac2738128be06978f2c5b5266b367b347f57",
+    "settlements/isle-demo/dist/isle-city.html": "58e5cc59a2f5372bcf173a9cb208441974fa4cc1d64b5fd8bb84b2050c319a04",
     "settlements/isle-demo/dist/isle-city.plan.js": "ce2ee02e3b08efc04ce9e3dd8fbf6f862452cd4bd20b977ff3e8023a95b4def5",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
@@ -2150,7 +2150,7 @@
     "settlements/isle-demo/voth-sources.json": "4154c89cfbd4872012e90dedfa9f727c1c6d72c48f1f7b7191321b70d82e17e5"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "b28ea0d6586323452da988019d0eac2738128be06978f2c5b5266b367b347f57",
+    "settlements/isle-demo/dist/isle-city.html": "58e5cc59a2f5372bcf173a9cb208441974fa4cc1d64b5fd8bb84b2050c319a04",
     "settlements/isle-demo/dist/isle-city.plan.js": "ce2ee02e3b08efc04ce9e3dd8fbf6f862452cd4bd20b977ff3e8023a95b4def5",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",

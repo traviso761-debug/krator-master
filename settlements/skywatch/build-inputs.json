@@ -131,7 +131,7 @@
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-painted.js": "aed26b721928e894985c9c401715bfafa3d4440eca5f5e42da37bb0ab84c675b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
@@ -563,13 +563,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/skywatch/dist/skywatch.html": "b760246b908f092bff2d8c4c4f9b16d93120427b4076ce3ba43870ec7548fa91",
+    "settlements/skywatch/dist/skywatch.html": "a479c87fdd226c8d673f3e5dd360630a532c08baf999d122fef5832874ca5a92",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"
    },
    "outputs_raw": {
-    "settlements/skywatch/dist/skywatch.html": "b760246b908f092bff2d8c4c4f9b16d93120427b4076ce3ba43870ec7548fa91",
+    "settlements/skywatch/dist/skywatch.html": "a479c87fdd226c8d673f3e5dd360630a532c08baf999d122fef5832874ca5a92",
     "settlements/skywatch/dist/skywatch.tex.highlands-2.js": "8d9f37ce41039e0c7bb7cb4b23ec92c02ab01bc8640319154db0ba686bc963cc",
     "settlements/skywatch/dist/skywatch.tex.highlands.js": "221ce5d342ce59b6a3612faa617a47268b8045fb85319bec7575f3273b028115",
     "settlements/skywatch/dist/skywatch.tex.jimjam.js": "dbedcc264d2ebc504b5b579d207b27699b0cf92e9c3d0e440baefb5a0cb4c96b"

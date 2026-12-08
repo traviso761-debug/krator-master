@@ -61,7 +61,7 @@
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
@@ -104,7 +104,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "d6d5f7b320572c629014cc5aaeef2705f9bfa3b5605b20ce94fcd7ff1abbb9f4",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "settlements/iziz/PORT.md": "0fcfe0fa65ca06931149e32d0e69ba9a981d534f248ead5f37c2ab241cd318a4",
@@ -431,14 +431,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/iziz-ancient/build-manifest-kit.json": "d00139e521e638c9f531fd558930ab61a4551ff0d09815e3e0145f89074f9034",
-    "kits/iziz-ancient/dist/iziz-ancient.html": "a48e97dae90080cbd7b56ff7d7dde38a3ad5952b5793a8b5fb5c355a274746f2",
+    "kits/iziz-ancient/build-manifest-kit.json": "82d99a830ef89aa1548070a474c8b3b65acb6b1496e196e432a756f2f6378d93",
+    "kits/iziz-ancient/dist/iziz-ancient.html": "aa8049680009073812b6deb5008bc41fef6a3a4cee092e33a144d01e5ae11310",
     "kits/iziz-ancient/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/iziz-ancient/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23"
    },
    "outputs_raw": {
-    "kits/iziz-ancient/build-manifest-kit.json": "e303e60fcfdd1345cff52257929b5aef66268e44820a121c96eed3fedfe951ff",
-    "kits/iziz-ancient/dist/iziz-ancient.html": "a48e97dae90080cbd7b56ff7d7dde38a3ad5952b5793a8b5fb5c355a274746f2",
+    "kits/iziz-ancient/build-manifest-kit.json": "6c4f69a365140ba27db2658933719471421b363bbc54004662e2bb7831b7bb0a",
+    "kits/iziz-ancient/dist/iziz-ancient.html": "aa8049680009073812b6deb5008bc41fef6a3a4cee092e33a144d01e5ae11310",
     "kits/iziz-ancient/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/iziz-ancient/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23"
    }

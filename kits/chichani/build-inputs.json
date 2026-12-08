@@ -87,7 +87,7 @@
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
@@ -360,14 +360,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/chichani/build-manifest.json": "0a05b01c34447e06086a5e75e2f1b458f85f884e8b05718e5366a650ffebef53",
-    "kits/chichani/dist/chichani.html": "5b4d0b0e8a287fa0a87e1f07f978856a2db301e5928b92456190c8de7060a802",
+    "kits/chichani/build-manifest.json": "a8b33e83f714df72697baba6a1247732397f6f5761e6b34d0d8f6fd15b97e835",
+    "kits/chichani/dist/chichani.html": "a7229cafcfb66c01d05f5423fb66beff0b9ebbbcb9a18b01e1773bfed88b11fa",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    },
    "outputs_raw": {
-    "kits/chichani/build-manifest.json": "0a05b01c34447e06086a5e75e2f1b458f85f884e8b05718e5366a650ffebef53",
-    "kits/chichani/dist/chichani.html": "5b4d0b0e8a287fa0a87e1f07f978856a2db301e5928b92456190c8de7060a802",
+    "kits/chichani/build-manifest.json": "a8b33e83f714df72697baba6a1247732397f6f5761e6b34d0d8f6fd15b97e835",
+    "kits/chichani/dist/chichani.html": "a7229cafcfb66c01d05f5423fb66beff0b9ebbbcb9a18b01e1773bfed88b11fa",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    }

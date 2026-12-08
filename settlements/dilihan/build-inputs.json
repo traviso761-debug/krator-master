@@ -154,7 +154,7 @@
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-hykkousoi.js": "45088793492fce16275d92a0e95e5e3f05777d4ecc2eeba49df824987ed62f71",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
@@ -314,7 +314,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "d6d5f7b320572c629014cc5aaeef2705f9bfa3b5605b20ce94fcd7ff1abbb9f4",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/iziz-vernacular/tex/brick.albedo.webp": "21bfb1efb5d093db7acff968df3c9ce7191a7e78e87b07644a8c04aeb8591633",
     "kits/iziz-vernacular/tex/brick.cw.webp": "79a35509c4fba7282d246081bc07e80e91fd37608fd1bfc79b37cf6f5bc16f6e",
@@ -490,13 +490,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/dilihan/dist/dilihan.html": "7beb2152a374f0c170c603b98bfa5f9ed2cf27616f478c9b112f70c8630a8cca",
+    "settlements/dilihan/dist/dilihan.html": "07388d078c2694fc444ab92926cfda65d38d299da5b08cb2200450e76dacbe9e",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"
    },
    "outputs_raw": {
-    "settlements/dilihan/dist/dilihan.html": "7beb2152a374f0c170c603b98bfa5f9ed2cf27616f478c9b112f70c8630a8cca",
+    "settlements/dilihan/dist/dilihan.html": "07388d078c2694fc444ab92926cfda65d38d299da5b08cb2200450e76dacbe9e",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"

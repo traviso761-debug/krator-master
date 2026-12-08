@@ -172,7 +172,7 @@
     "kits/catalog/krator-master-furniture-fellgang.js": "211f47d7d67a007664c43be852c9ba9618f9223602727b5311ab5839c8412f52",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
@@ -715,8 +715,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/nulab/build-manifest-town.json": "9ee61691cbd02ab2aac71de11ed6d9d751bdba6021a2832276fd85d05ed15214",
-    "settlements/nulab/dist/nulab.html": "d2c8ccea94be4bdc0fad714c671fc14a9166a14b3b623ca4dca465037ce78413",
+    "settlements/nulab/build-manifest-town.json": "ae676d3cef767fa1b7baad9dc67f72d5ef94cbaa0145ba469c8536dacb89bd85",
+    "settlements/nulab/dist/nulab.html": "19bd68b1aab52d35c6c8103f862048dff52b3e3edc34d7671529a5fac5505161",
     "settlements/nulab/dist/nulab.tex.ancient-transit.js": "cd1a4f1a315fadf94b9ea3307527f14a6699286b029750007e4d6c902d585909",
     "settlements/nulab/dist/nulab.tex.dalab.js": "7a674ed1143e2f63132749d7025864d86a6d13efa057f1c2752674a3712f4168",
     "settlements/nulab/dist/nulab.tex.nulab.js": "99f837572c3d46e103e448e3e4f590414b02b8a9a14fb20b59f9dae64d5d68cb",
@@ -725,8 +725,8 @@
     "settlements/nulab/dist/nulab.tex.xanadu.js": "bd03e482dbcca5a75dd0206cb1b42c760492fe9f85f04bf169f7d233ea274a27"
    },
    "outputs_raw": {
-    "settlements/nulab/build-manifest-town.json": "9ee61691cbd02ab2aac71de11ed6d9d751bdba6021a2832276fd85d05ed15214",
-    "settlements/nulab/dist/nulab.html": "d2c8ccea94be4bdc0fad714c671fc14a9166a14b3b623ca4dca465037ce78413",
+    "settlements/nulab/build-manifest-town.json": "ae676d3cef767fa1b7baad9dc67f72d5ef94cbaa0145ba469c8536dacb89bd85",
+    "settlements/nulab/dist/nulab.html": "19bd68b1aab52d35c6c8103f862048dff52b3e3edc34d7671529a5fac5505161",
     "settlements/nulab/dist/nulab.tex.ancient-transit.js": "cd1a4f1a315fadf94b9ea3307527f14a6699286b029750007e4d6c902d585909",
     "settlements/nulab/dist/nulab.tex.dalab.js": "7a674ed1143e2f63132749d7025864d86a6d13efa057f1c2752674a3712f4168",
     "settlements/nulab/dist/nulab.tex.nulab.js": "99f837572c3d46e103e448e3e4f590414b02b8a9a14fb20b59f9dae64d5d68cb",

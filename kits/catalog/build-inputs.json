@@ -38,7 +38,7 @@
     "kits/catalog/krator-master-furniture-hookfleet.js": "c093138f5ba1bff267f4ad788e0f265b71b4296bca6b859e2a1d4ed462a1fc92",
     "kits/catalog/krator-master-furniture-hykkousoi.js": "45088793492fce16275d92a0e95e5e3f05777d4ecc2eeba49df824987ed62f71",
     "kits/catalog/krator-master-furniture-islander.js": "60b862e615a491111d20184869193c9761835b8436dd552538a39e8548472b34",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-izpalace-depot.js": "ff9ac025f884b078853cd26972a5951ba6363fb4737ae4f67c914327ed2188a6",
     "kits/catalog/krator-master-furniture-izpalace.js": "149fc75a4f7fc5450e22cc5da77c039adc05879d8687b1668a5e4aba61d73b7b",
     "kits/catalog/krator-master-furniture-jimjam.js": "07347867aa49c6e7bc917cad4e3febdafc128153291e52c2e9d4e2acdde417c9",
@@ -104,12 +104,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "c04a76599150847a47230b15eb175156ea5999d046c830a988e9538191e16889",
-    "kits/catalog/dist/catalog.html": "7f4709a63b9af9f7b6bfd72504f34bd76da84f2ff2ef6725be1f4cec7f668997"
+    "kits/catalog/build-manifest.json": "5f73d48c315ae0126babffdaed0e27b2a57699c910c84f5ed2eb3b2c8f2079b6",
+    "kits/catalog/dist/catalog.html": "f08c023d3d922eb18d2900fbd8f04bfc63fb365613694f2ab7155f7512498215"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "9de936d9128fd5cb0dbad0520d326e0fbf7fd71863863ef426448d68011bc910",
-    "kits/catalog/dist/catalog.html": "7f4709a63b9af9f7b6bfd72504f34bd76da84f2ff2ef6725be1f4cec7f668997"
+    "kits/catalog/build-manifest.json": "81553c67377836ba8acc8c79e3155ca890ff48eba08a7458b4e03ea0e0c61f26",
+    "kits/catalog/dist/catalog.html": "f08c023d3d922eb18d2900fbd8f04bfc63fb365613694f2ab7155f7512498215"
    }
   }
  }

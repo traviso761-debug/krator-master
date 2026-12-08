@@ -921,7 +921,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "d6d5f7b320572c629014cc5aaeef2705f9bfa3b5605b20ce94fcd7ff1abbb9f4",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "kits/resources/data/geology.json": "6c48a0936d2baa5b7fcb41308d78239d0edbda5cf082c2de8fc4a2cdae869ff6",
@@ -1500,8 +1500,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/isle-demo/dist/isle-demo.artifact.html": "1aceba2bd9f92a3ce45c08e2cd11aac0d114a3ca7c2a83cf5799f2994165e8dc",
-    "openworld/isle-demo/dist/isle-demo.html": "091e68abc1cd3085c03187987f8d27a392985e231cd1bdddfe811f11c35ac50e",
+    "openworld/isle-demo/dist/isle-demo.artifact.html": "21cd8db399d95c34218f8d76ea0b64de0591fec36545815882bfde95dc95d79b",
+    "openworld/isle-demo/dist/isle-demo.html": "2dc80e97802a7280988c8d9ea088aa5ab16b239677f24defb4a48a14cb5ec31d",
     "openworld/isle-demo/dist/isle-demo.tex.abyssal-savannah.js": "79af182ad2a0b31d9b242dce3a4ba40249324799ffb25b42301e6c43ae932205",
     "openworld/isle-demo/dist/isle-demo.tex.brtowns.js": "2eb5c136bd57139376043468141dddd302ea18ddc16a8219ae972c9dbedf4a71",
     "openworld/isle-demo/dist/isle-demo.tex.eastabyss.js": "8bb83b19723ea31f487511e0aae6c93d541d7f87c9f94a9471a9a8695eca7aaa",
@@ -1520,8 +1520,8 @@
     "openworld/isle-demo/dist/isle-demo.tex.ys.js": "e6efa558623b2fcf0bf9703025bc8547cc4d732ef30f81d54f4e3422aaef157c"
    },
    "outputs_raw": {
-    "openworld/isle-demo/dist/isle-demo.artifact.html": "1aceba2bd9f92a3ce45c08e2cd11aac0d114a3ca7c2a83cf5799f2994165e8dc",
-    "openworld/isle-demo/dist/isle-demo.html": "091e68abc1cd3085c03187987f8d27a392985e231cd1bdddfe811f11c35ac50e",
+    "openworld/isle-demo/dist/isle-demo.artifact.html": "21cd8db399d95c34218f8d76ea0b64de0591fec36545815882bfde95dc95d79b",
+    "openworld/isle-demo/dist/isle-demo.html": "2dc80e97802a7280988c8d9ea088aa5ab16b239677f24defb4a48a14cb5ec31d",
     "openworld/isle-demo/dist/isle-demo.tex.abyssal-savannah.js": "79af182ad2a0b31d9b242dce3a4ba40249324799ffb25b42301e6c43ae932205",
     "openworld/isle-demo/dist/isle-demo.tex.brtowns.js": "2eb5c136bd57139376043468141dddd302ea18ddc16a8219ae972c9dbedf4a71",
     "openworld/isle-demo/dist/isle-demo.tex.eastabyss.js": "8bb83b19723ea31f487511e0aae6c93d541d7f87c9f94a9471a9a8695eca7aaa",
