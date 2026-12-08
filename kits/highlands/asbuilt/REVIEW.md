@@ -10,22 +10,21 @@ The run: page ready in 24 s, no page errors (the `tex/` and `dist/highlands.tex.
 units, 829 rooms, every one furnished (6,196 pieces); the index read 290 meshes (2.88 M triangles) as architecture;
 3,295 findings; 133 s.
 
-## 0. Read first: street doors blocked just outside them (252 "into a wall"), so nearly nothing is reached
+## 0. Read first: the street doors are not cut in the drawn outer wall (252 "into a wall"), so nearly nothing is reached
 
 Reach: 19 of 829 rooms from 10 entrances; 810 cut off in 256 groups. 233 of the 252 "into a wall" doors are ways out,
 meeting mesh 0.15 to 0.82 m beyond their wall line (median 0.35 m): the poor izba's cottage (0.3), the houses, the inns,
 the fortress, the barracks, the Hall of the Republic (28). Two of them meet glass (`kglass:clear`): a glazed door leaf or
 a window pane standing in the doorway.
 
-This is the same pattern as Dalab, Qiblai and Jimjam (0.2 to 0.4 m outside nearly every street door), all read with the
-generic classify, and not seen in Strongwall's fort. Two readings, not settled:
-- **the tool's**: a step, a sill or a door leaf just outside the door is read as wall. The glass hits point this way for
-  some of them.
-- **the build's**: the door records stand on the inner face of walls the kit draws thicker, with the opening cut on
-  another line.
-
-Check one door (`hl_rep_house_poor_a:izba.cottage>out`, x -353.6, z -13.7) in the page. If it is a step or a leaf, mark
-it or widen the classify and rerun: the reach figures will change, the other sections will not.
+**This is the build's fault** (checked by the as-built checks session on `claude/asbuilt-checks-2` 80d7744ac, whose probe
+takes the kit's door leaves, `vDoor*`, as leaves by mesh: reach stays 19 of 829). Each street door meets the house's own
+wall face, uncut, about 0.3 m outside the record's door line: the izba's log face (`hLogB`, x -353.3) and the tenement's
+14 m plaster facade (`vPlaster`) among them: the izba's is one uncut quad along the whole 6.8 m wall at full height. The
+two glass hits are the build's too: a 1.9 by 2.1 m pane (`kglass:clear`) standing in the middle house A's doorway. The kit draws the building's outer wall a step outside the plan's, and cuts
+no opening in it where the plan's door is: the plan's doors open into the gap between the plan's wall and the drawn one.
+Fix in the Highlands sets: cut the street doors through the drawn face (or put the plan's outer wall on the drawn face).
+Dalab's same pattern was mostly the tool (closed leaves the probe missed); not the Highlands'.
 
 ## 1. Doors not cut (66 "not opened")
 

@@ -8,6 +8,11 @@ cloned to its lots; the trigger builds every type and places every lot) and the 
 The run: page ready in 33 s, no page errors; 1,099 units, 6,726 rooms, every one furnished (69,150 pieces, none of the
 rooms empty); 12,402 findings; 45 minutes on the arc lane.
 
+Rerun 2026-12-08 on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt (which reads closed door leaves by mesh: Dalab's
+blocked doors were mostly leaves): the same doors, reach (6,576 of 6,726 from 1,055 entrances; 150 cut off in 44 groups)
+and kinds of finding as below, 11,971 in all (106 of them the tool's new "sparse" check). What blocks the doors of section 1 is the kit's cut wall (`kit cut in chunk:*`) and the landmark's cube
+(`qCubeW98`), never a leaf: section 1 is the build's. Section 0 is not settled by the rerun.
+
 ## 0. Read first: 196 lots read as unbuilt, by building type (not yet explained)
 
 196 of the 1,099 lots carry nearly all of the "piece over a void" (7,221), "no ceiling" (1,221), "no floor" (360) and

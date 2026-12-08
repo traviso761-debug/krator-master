@@ -1,11 +1,11 @@
 # Jimjam (the city's palace, temples, landmarks and sample houses), as built: review (2026-12-07)
 
-`tools/asbuilt` (adapter `jimjam`, `--index-per-unit`) on `settlements/jimjam/dist/jimjam.html` (origin/main dfee8f43c): the
+`tools/asbuilt` (adapter `jimjam`, `--index-per-unit`) on `settlements/jimjam/dist/jimjam.html` (origin/main e28e98461): the
 rooms targets/city/90-jj-interiors.js furnishes (`ROOM()` through `KratorInteriors.furnishRoom`), the storeys joined by the
 stairs it registers in core/walk (`KWALK.strip`, tag `stair`). 12 units: nine landmarks (`lm.*`) and three sample houses
-(`lot.*`). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.png` are the sheets. Nothing in the build was changed.
+(`lot.*`). `FINDINGS.md` lists every finding; the sheets (47) are not committed. Nothing in the build was changed.
 
-The run: page ready in 104 s, no page errors; 35 rooms, every one furnished (5 to 17 pieces); 277 findings.
+The run (rerun 2026-12-08 on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt, which reads closed door leaves by mesh, to check this review against Dalab's leaf fault): page ready in 139 s, no page errors; 35 rooms, every one furnished (5 to 17 pieces); 303 findings (the first run's 277 and 26 of the tool's new "sparse" check: studies, bedrooms, the library, halls, below their kind's density). The doors and the reach are as the first run had them: what blocks each door below is one of the kit's wall boxes (`jj_box_brickYellow`, `jj_box_cream`, `jj_box_brickDeep`, `jj_box_marble`, `jj_box_brick`), never a leaf, so section 1 is the build's.
 
 ## 1. Doors that do not open, and the rooms behind them (7 rooms cut off)
 

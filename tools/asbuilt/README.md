@@ -129,6 +129,7 @@ core/furnish places (`KFURN` `interior()`) go through `KratorInteriors.sets.furn
 | `strongbow` | `kits/ancients/dist/strongbow-today.html` | `sbRoomsPlan()` (13,800 rooms, no furniture); the trigger builds every bucket of `strongbow:rooms` and pins it shown |
 | `ancients` | `kits/ancients/dist/arckibuz.html`, `theodiga-today.html`, `arcodiga.html`, `stonebow.html` (`--index-per-unit`) | `AIK.sites[].plan` (and on Theodiga, the town's quarters: `S.town.buildings`, drawn by the trigger without their furniture) |
 | `cascade` | `kits/cascade/dist/cascade.html` | `AV.IX.recordsByState[site].byDeck` (every deck drawn by the trigger) |
+| `hill` | `kits/ancients/dist/hill.html` (`--index-per-unit`) | `HILL_ROOMS[d]` (targets/hill 8ay0 `HILLROOMS.plan`, both sites at `HILL_SITE[d]`): the rooms behind the dwelling fronts as turned sectors, each bay's inner street a room, the facade door the way out; pieces from the drawing's probe points (`userData.probePoints` of `Stair rooms (walls)`), set on the deck (`HILLROOMS.floorY`). Its "shell inside" counts the rooms' own walls (the bounding-box inset): ignore it |
 | `arcoforte` | `kits/arcoforte/dist/arcoforte.html` | `ARCOFORTE_HOST.built.units[].storeys[].rooms` (kits/ancients-interiors plates); the trigger opens every cutaway unit at its top storey so every storey's partitions (`af:storey:*`, probeSkip on the page) are drawn and read; pieces from `furnishRoom` |
 
 Dilihan (`settlements/dilihan`) keeps no room records: its landmarks (the governor's palace, `buildDlGovPalace`) are drawn

@@ -5,33 +5,40 @@
 `sets.furnish`), the modular houses (`dalab_mod_*@<seed>`) included. `FINDINGS.md` lists every finding; the sheets (133)
 are not committed. Nothing in the build was changed.
 
-The run: page ready in 10 s, no page errors (the `dist/dalab-set.tex.*.js` bundles pulled from LFS first); 73 units, 227
-rooms; the index read 171 meshes, 1.08 M triangles, all as architecture; 842 findings; 36 s.
+The run (rerun on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt, which takes the kit's closed door leaves, `vDoorLeaf`,
+`vDoorGlass`, `vDoorHw`, as leaves by mesh): page ready in 9 s, no page errors (the `dist/dalab-set.tex.*.js` bundles pulled
+from LFS first); 73 units, 227 rooms; the index read 170 meshes, 1.08 M triangles, as architecture, and the leaves apart;
+635 findings; 28 s.
 
-## 0. Read first: every street door is blocked just outside it (84 "into a wall"), so nearly nothing is reached
+## 0. Read first: the first run's blocked street doors were the tool's; 24 doors are blocked in the build
 
-Reach: 6 of 227 rooms from 5 entrances; 221 cut off in 118 groups. All 84 "into a wall" doors are ways out (`>out`), and
-each meets mesh 0.15 to 1.09 m beyond its wall line (median 0.26 m): the huts (`dalab_hut_a`, `_b`), the compound's
-east and west huts, the halls (10), the priest compound, the palace mound, the embassies, the clinic, the giant household.
-One house after another, the same few tenths of a metre.
+The first run (the tool before 80d7744ac) read every closed door leaf as wall: the leaves share the kit's unit box, so the
+probe's geometry match for leaves missed them, and 84 street doors read "into a wall" with 221 of 227 rooms cut off. With
+the leaves read as leaves: reach 171 of 227 rooms from 101 entrances; 56 cut off in 24 groups. 38 ways out now come out in
+enclosed space no room claims (porches, courts and walled yards the plans do not record).
 
-Two readings, not settled by this run:
-- **the tool's**: something drawn just outside each door (a step, a sill, a threshold stone, a door leaf standing open,
-  the eaves' thatch skirt reaching the ground) is read as wall. The generic classify drops door leaves only by name or
-  userData; the index line shows no shell, so every mesh counted as architecture.
-- **the build's**: the door records stand on the inner face of walls drawn thicker than the opening, or the opening is cut
-  on another line.
+The 24 doors still "into a wall" are the build's: something of the kit stands across the doorway, 0.2 to 1.2 m outside it
+(each finding gives the triangle hit, `hitTri`):
+- relief panels (`dRelief`, `dReliefCh`, `dReliefTq`, `dReliefRd`): the halls' east and west cells (five dormitory doors
+  onto one 34 m panel), the noble house A's living room, the healers' ward, the tithe barn's counting house, the guildhall,
+  the temple's and the palace's and the high mound's sanctums (`dalab_prompt`); a mural (`dMural2`) on the priest compound's
+  chapel door;
+- earth walls (`dEarth`, `dEarthDrumB`): the shops' third shop, the warehouse's second store, the tithe barn's store, the
+  windmill's base;
+- stone and timber (`vStone`, `vWood`, `vPost`): the Voth embassy's audience hall (1.18 m out), the palace mound's middle
+  hall and upper living room, the scribes' prompt room;
+- a tank (`vTank`) before hut B's door, rust plate (`vRustB`) at the specimen house's guard room, a glazed tun (`dGlazeTun`)
+  at the giant hall's hormone dispensary.
 
-Check one hut (`dalab_hut_a`, door at x -22, z 2.83) in the page: what mesh lies 0.26 m out from the door. If it is a step
-or a leaf, mark it (name or `userData.kind`) or widen the adapter's classify and rerun; sections 1 to 4 stand either way.
+The cut-off rooms are the rooms behind these doors: the palace mound (10), the halls (7), the tithe barn (7), noble house A
+(6), the guildhall (6), the Voth embassy (4), the scribes, the specimen house, the healers. Move the panels and tanks off
+the doorways (or the doors off them) and these open.
 
-## 1. Doors not cut (45 "not opened")
+## 1. Doors not cut (9 "not opened"; the first run's 45 were mostly leaves)
 
-The rowhouse (`dalab_rowhouse`, 7: `terrace.cottage>out#1` 0.11 m off the line, and the door between the two cottages
-0.42 m off), the rich modular houses (3 each in `dalab_mod_rich@1857440384`, `@1425148530`, `@1020859086`,
-`@4148368609`), the chapterhouse, the halls, the palace mound, the poor and middle modular houses, the shops' first
-street door, the third hut's cottage door (0.03 m off): the drawn wall has no opening on the record's door line.
-
+The rowhouse's party walls (`dEarth`: both doors between cottage and cottage 2, and between 2 and 3, 0.04 to 0.42 m off),
+the halls' west third dormitory (`vStone`, on the line) and the great rotunda (`dRelief`), the palace mound's audience hall
+and library, the cryo sanctum's rotunda: the drawn wall has no opening on the record's door line.
 ## 2. The palace mound: every terrace's floor drawn over its records (38 pieces over a void)
 
 `dalab_palace_mound`'s three terraces stand 1.0 to 1.46 m over their rooms' records (lower terrace 4.59 against 3.2, mid
@@ -52,6 +59,8 @@ records. The smithy's metate and forge stand over no floor at all (2 pieces).
 
 ## 4. The rest
 
-- 210 "enclosed": volume no room claims, 77 of them in the halls (`dalab_halls`): the halls' inner courts and aisles.
-- 3 ways out onto unclaimed space: the smithy (2.28 m up), the weaver's loom hall, the biogel vat hall.
+- 214 "enclosed": volume no room claims, most in the halls (`dalab_halls`): the halls' inner courts and aisles.
+- 38 ways out onto unclaimed space (section 0): the smithy (2.28 m up), the weaver's loom hall, the biogel vat hall among them.
+- 16 rooms furnished more sparsely than their kind's target (the tool's new "sparse" check): the flesh clinic (3), two
+  studies, a living room, a bath, the library, the vat hall, the cryo room, the tholos ...
 - 1 overlap: the giant hall's kitchen and hormone dispensary share 5.4 m².
