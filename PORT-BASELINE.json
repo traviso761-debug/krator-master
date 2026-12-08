@@ -2290,7 +2290,7 @@
   },
   "settlements/pher/dist/pher.html": {
    "bytes": 5559095,
-   "sha256": "c2b14ef76cc74b180ff93fcbcd32ad72112c31a2e1d046537102181957808096"
+   "sha256": "79938f230db4d197e868d93381e64ca56c4bca95bc29f8285d4dfaf69778d49e"
   },
   "settlements/pinnacle-rock/dist/pinnacle-rock.html": {
    "bytes": 5695859,
@@ -2357,12 +2357,12 @@
    "sha256": "b197e9283350f89cb7c694ba313d307ba1f99de1d3765125976a3eb8a89d1d5d"
   },
   "settlements/thalaba/dist/thalaba-pieces.html": {
-   "bytes": 16148227,
-   "sha256": "0beafad4d743fb37dd2207f5354db34f8f1d2e3de00e6b8594abe67a15c075fe"
+   "bytes": 16148304,
+   "sha256": "db9647383820bdd6b28c5f00a65bd98e5f4496e0e26403cec7136c955c70c4d2"
   },
   "settlements/thalaba/dist/thalaba.html": {
-   "bytes": 16486491,
-   "sha256": "5e8712f90d40e94754921030b5ccca6451a499ee207467bfbae049db49706a84"
+   "bytes": 16486568,
+   "sha256": "34a98540cc31b128cee9b9b9e094ea951b7a0f58cb24a22407ea754903c87351"
   },
   "settlements/torus/dist/torus.html": {
    "bytes": 5486467,
