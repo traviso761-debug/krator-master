@@ -31,9 +31,9 @@ const LOTS := [
 	["xanadu", "xa_mine_head", -120.0, 590.0, PI, "adit", "adit_2"],
 	["xanadu", "xa_mine_head", -30.0, 590.0, PI, "adit", "adit_3"],
 	["xanadu", "xa_sorting_shed", -120.0, 535.0, 0.0, "adit", "ore_shed"],
-	["xanadu", "xa_poor_b", -215.0, 460.0, 0.0, "adit", "bunkhouse"],
-	["xanadu", "xa_poor_b", -175.0, 456.0, 0.0, "adit", "bunkhouse"],
-	["xanadu", "xa_poor_b", -135.0, 460.0, 0.0, "adit", "bunkhouse"],
+	["xanadu", "xa_mine_bunkhouse", -215.0, 460.0, 0.0, "adit", "bunkhouse"],
+	["xanadu", "xa_mine_bunkhouse", -175.0, 456.0, 0.0, "adit", "bunkhouse"],
+	["xanadu", "xa_mine_bunkhouse", -135.0, 460.0, 0.0, "adit", "bunkhouse"],
 	["xanadu", "xa_poor_a", -85.0, 458.0, 0.0, "adit", "cookhouse"],
 	["xanadu", "xa_wayside_shrine", -30.0, 470.0, 0.0, "adit", "miners_shrine"],
 	# the mill camp, either side of its lane (x 40): the stamp mill on the stream (its wheel east), the works and stores west
@@ -42,8 +42,8 @@ const LOTS := [
 	["xanadu", "xa_granary", 10.0, -400.0, PI * 0.5, "mill", "stores"],
 	["xanadu", "xa_workshop", 8.0, -440.0, PI * 0.5, "mill", "workshop"],
 	["xanadu", "xa_warehouse", 2.0, -492.0, PI * 0.5, "mill", "stores"],
-	["xanadu", "xa_poor_b", -45.0, -375.0, PI * 0.5, "mill", "bunkhouse"],
-	["xanadu", "xa_poor_b", -45.0, -420.0, PI * 0.5, "mill", "bunkhouse"],
+	["xanadu", "xa_mine_bunkhouse", -45.0, -375.0, PI * 0.5, "mill", "bunkhouse"],
+	["xanadu", "xa_mine_bunkhouse", -45.0, -420.0, PI * 0.5, "mill", "bunkhouse"],
 	["xanadu", "xa_poor_a", -45.0, -465.0, PI * 0.5, "mill", "cookhouse"],
 	["xanadu", "xa_rich_a", -62.0, -318.0, PI * 0.5, "mill", "overseer"],
 	["xanadu", "xa_wayside_shrine", 14.0, -318.0, PI * 0.5, "mill", "shrine"],
@@ -55,7 +55,7 @@ const LOTS := [
 
 ## the pack's footprints (godot/data/koldlod/kits/xanadu.glb.json; the citadel's from xanadu-marches)
 const DIMS := {
-	"xa_mine_head": Vector3(22.0, 9.0, 20.0), "xa_sorting_shed": Vector3(30.0, 5.5, 11.0), "xa_poor_b": Vector3(20.0, 10.5, 14.0),
+	"xa_mine_head": Vector3(22.0, 9.0, 20.0), "xa_sorting_shed": Vector3(30.0, 5.5, 11.0), "xa_mine_bunkhouse": Vector3(22.0, 5.0, 9.0),
 	"xa_poor_a": Vector3(18.0, 8.0, 16.0), "xa_wayside_shrine": Vector3(6.0, 4.0, 6.0), "xa_stamp_mill": Vector3(24.0, 13.0, 22.0),
 	"xa_smithy": Vector3(20.0, 8.0, 16.0), "xa_granary": Vector3(16.0, 8.0, 16.0), "xa_workshop": Vector3(22.0, 8.0, 18.0),
 	"xa_warehouse": Vector3(30.0, 11.0, 20.0), "xa_rich_a": Vector3(26.0, 19.0, 30.0), "xa_corral": Vector3(20.0, 1.4, 20.0),

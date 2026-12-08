@@ -95,7 +95,7 @@ func _static_checks() -> void:
 		keys[str(L["key"])] = int(keys.get(str(L["key"]), 0)) + 1
 		camps[str(L["camp"])] = int(camps[str(L["camp"])]) + 1
 	ok("both camps laid", int(camps["adit"]) >= 9 and int(camps["mill"]) >= 12, str(camps))
-	for k: String in ["xa_mine_head", "xa_sorting_shed", "xa_stamp_mill", "xa_placer_sluice", "xa_corral", "xa_smithy", "xa_fort_post", "xa_wayside_shrine", "xa_poor_b"]:
+	for k: String in ["xa_mine_head", "xa_sorting_shed", "xa_stamp_mill", "xa_placer_sluice", "xa_corral", "xa_smithy", "xa_fort_post", "xa_wayside_shrine", "xa_mine_bunkhouse"]:
 		ok("kit piece %s in the plan" % k, keys.has(k))
 	ok("every lot drawn from the packs (0 massing)", int(st.get("kit_lots", 0)) == lots.size() and int(st.get("massing_lots", 1)) == 0,
 		"kit %d of %d, massing %d" % [int(st.get("kit_lots", 0)), lots.size(), int(st.get("massing_lots", 0))])
