@@ -1143,6 +1143,10 @@ _ov44 = next(r_ for r_ in P.regions() if r_['name'] == 'Oidong Valley')
 _p44 = G.poly([tuple(q_) for q_ in _ov44['points']], 1.0, 1.0, E.shape)[_y0:_y1, _x0:_x1] > 0.5
 _w44 = _b44['wl'][..., 2] > 127
 _m44 = np.abs(_n44 - _e44) > 1
+if D.get('edit_552'):                           # edit 52's gorge (its changed cells' box) lies in this window, off the valley
+    _c52 = _json.load(open(os.path.join(TOOL, 'edit_552_alph_gorge.report.json'), encoding='utf-8'))['changed_box_px']
+    _k52 = np.zeros(E.shape, bool); _k52[_c52[1]:_c52[3] + 1, _c52[0]:_c52[2] + 1] = True
+    _m44 &= ~_k52[_y0:_y1, _x0:_x1]
 check("5.1e43 edit 44 has run, and the valley's notes say what it did", D.get('edit_544') == '5.1e43' and 'edit 44' in _ov44.get('notes', ''))
 check("5.1e43 only land inside the Oidong Valley's polygon moved (%d cells), no water cell" % int(_m44.sum()),
       int(_m44.sum()) > 12000 and not bool((_m44 & ~_p44).any()) and not bool((_m44 & _w44).any()))
@@ -1157,7 +1161,9 @@ _r44b = _b44['p'].astype(float) / 255 * 4000
 check("5.1e43 a walled valley's rain inside the polygon (median %.0f mm, was %.0f), the model's outside it"
       % (float(np.median(_r44[_p44 & ~_w44])), float(np.median(_r44b[_p44 & ~_w44]))),
       float(np.median(_r44[_p44 & ~_w44])) > 800 and float(np.median(_r44b[_p44 & ~_w44])) < 400
-      and float(np.abs(_r44 - _r44b)[~np.asarray(__import__('scipy.ndimage', fromlist=['x']).binary_dilation(_p44, iterations=4))].max()) < 20)
+      and float(np.abs(_r44 - _r44b)[~np.asarray(__import__('scipy.ndimage', fromlist=['x']).binary_dilation(_p44, iterations=4))
+                                      & ~(__import__('scipy.ndimage', fromlist=['x']).binary_dilation(_k52, iterations=6)[_y0:_y1, _x0:_x1]
+                                          if D.get('edit_552') else False)].max()) < 20)   # edit 52's reclimate round its gorge
 # ---- 34. 5.1 edit 43: the eastern highlands: Viejo in the cloud forest, its tube, the Guari's towns, the Hill Talei
 from matplotlib.path import Path as _Path43
 _vj = setts_w0.get('sguariviejo1'); _gu = setts_w0.get('s5p5j083tj')
@@ -1468,6 +1474,85 @@ if D.get('edit_551'):
         check('5.1e51 ' + _say51, _f51(E, whas, _R51))
         _Ef, _Wf, _Rf = _faults51[_n51](E.copy(), whas.copy(), dict(_R51))
         check('5.1e51 negative: the %s check fails on a faulted copy' % _n51, not _f51(_Ef, _Wf, _Rf))
+# ---- 43. 5.1 edit 52: the Ālph's gorge below Theodiga's broken dam, seen from Qiblai (the owner, 2026-12-08). The dam's reach
+#          at drawn -657 for 700 m drawn, a straight gorge onto the line from Qiblai's lookout to the dam, the notch through
+#          the ridge with the falls (drawn -670 to -712), the Ālph into Lake Qiblai's west end. Heights in xs01's drawn frame
+#          are version c (E52.drawn/real). Each check also runs on a faulted copy.
+if D.get('edit_552'):
+    import edit_552_alph_gorge as E552   # noqa: E402
+    _A52 = np.array(E551.drawn_to_px(*E552.DAM_AXIS)); _O52 = np.array(E551.drawn_to_px(*E552.LAKESIDE))
+    _dir52 = (_O52 - _A52) / np.hypot(*(_O52 - _A52))
+    _N52 = _A52 + _dir52 * float((np.array(E551.drawn_to_px(*E552.RIDGE)) - _A52) @ _dir52)     # the notch on the line
+    _MOUTH52 = [936.0, 1596.0]
+
+    def _run52(E_, W_, R_):
+        tr_ = E551.drainage(E_, W_, E552.BOX)
+        path_, wet_ = tr_(907.2, 1535.5)                      # from Theodiga's arm
+        x0_, y0_ = E552.BOX[:2]
+        return (wet_ and np.hypot(path_[-1][0] - _MOUTH52[0], path_[-1][1] - _MOUTH52[1]) < 3.0
+                and min(np.hypot(x_ - _N52[0], y_ - _N52[1]) for x_, y_ in path_) < 1.6
+                and not any(tr_.F[y_ - y0_, x_ - x0_] - tr_.H[y_ - y0_, x_ - x0_] > 0.5 for x_, y_ in path_))
+
+    def _reach52(E_, W_, R_):
+        fl_ = [E552.drawn(float(E_[int(round(_A52[1] + _dir52[1] * s_)), int(round(_A52[0] + _dir52[0] * s_))]))
+               for s_ in np.arange(0.5, E552.REACH_PX + 0.01, 0.5)]
+        return all(abs(f_ - E552.DAM_FOOT_D) <= 5.0 for f_ in fl_)
+
+    def _sight52(E_, W_, R_):
+        return E552.clear_min(E_, _O52, _A52, E552.SIGHT_EYE_D, E552.SIGHT_TARGET_D)[0] >= E552.CLEAR_MIN_D
+
+    def _records52(E_, W_, R_):
+        a_ = R_['alph']
+        b_ = np.array(a_['bed_m'], float)
+        return (a_['px'][-1] == _MOUTH52 and a_['bed_m'][-1] == -1685.0 and a_['to'].get('lake_m') == -1685
+                and bool((np.diff(b_) < 0).all()) and [903.5, 1529.5] in a_['px']
+                and min(np.hypot(p_[0] - _N52[0], p_[1] - _N52[1]) for p_ in a_['px']) < 1.0)
+
+    _held52 = {(908, 1535): -494.8, (908, 1536): -558.5, (909, 1535): -305.1, (909, 1536): -388.6, (922, 1595): -1860.2,
+               (922, 1596): -1836.2, (923, 1595): -1833.5, (923, 1596): -1816.4, (932, 1600): -1662.8, (932, 1601): -1662.8,
+               (933, 1600): -1665.0, (933, 1601): -1664.6}
+
+    def _held52f(E_, W_, R_):
+        return all(abs(float(E_[y_, x_]) - h_) < 0.6 for (x_, y_), h_ in _held52.items())
+
+    def _lakes52(E_, W_, R_):
+        ere_ = int((W_[1440:1560, 780:900] & (np.abs(np.nan_to_num(wlev[1440:1560, 780:900]) + 520.0) < 1.0)).sum())
+        qib_ = int((W_[1580:1640, 925:1000] & (np.abs(np.nan_to_num(wlev[1580:1640, 925:1000]) + 1685.0) < 1.0)).sum())
+        return ere_ == R_['ere'] and qib_ == R_['qib']
+
+    def _dam52(E_, W_, R_):
+        E_[int(_N52[1]) - 1:int(_N52[1]) + 2, int(_N52[0]) - 4:int(_N52[0]) + 5] += 1500.0   # the notch filled again
+        return E_, W_, R_
+
+    def _floor52(E_, W_, R_):
+        for s_ in np.arange(0.5, E552.REACH_PX + 0.01, 0.5):
+            E_[int(round(_A52[1] + _dir52[1] * s_)), int(round(_A52[0] + _dir52[0] * s_))] += 60.0   # 11 m drawn
+        return E_, W_, R_
+
+    def _old_mouth52(E_, W_, R_):
+        a_ = dict(R_['alph']); a_['px'] = a_['px'][:-1] + [[941.3, 1591.8]]
+        return E_, W_, dict(R_, alph=a_)
+
+    def _dry_cell52(E_, W_, R_):
+        y_, x_ = np.argwhere(W_[1580:1640, 925:1000] & (np.abs(np.nan_to_num(wlev[1580:1640, 925:1000]) + 1685.0) < 1.0))[0]
+        W_[y_ + 1580, x_ + 925] = False
+        return E_, W_, R_
+
+    _R52 = {'alph': next(r_ for r_ in D['rivers'] if r_['id'] == 'r070')}
+    _R52['qib'] = int((whas[1580:1640, 925:1000] & (np.abs(np.nan_to_num(wlev[1580:1640, 925:1000]) + 1685.0) < 1.0)).sum())
+    _R52['ere'] = int((whas[1440:1560, 780:900] & (np.abs(np.nan_to_num(wlev[1440:1560, 780:900]) + 520.0) < 1.0)).sum())
+    _faults52 = {'run': _dam52, 'reach': _floor52, 'sight': _dam52, 'records': _old_mouth52, 'lakes': _dry_cell52,
+                 'held': lambda E_, W_, R_: (E_.__setitem__((1535, 908), E_[1535, 908] - 30.0), (E_, W_, R_))[1]}
+    for _n52, _f52, _say52 in (
+            ('run', _run52, 'the water runs from Theodiga\'s arm through the notch to Lake Qiblai\'s west end, with no hollow on the way'),
+            ('reach', _reach52, 'the dam\'s reach floor lies within 5 m (drawn) of -657 for 700 m drawn below the axis'),
+            ('sight', _sight52, 'the line from Qiblai\'s lookout to the dam\'s mid-height clears the ground by 30 m drawn or more'),
+            ('records', _records52, 'the Ālph\'s record passes the notch and ends at the lake\'s west end at -1,685 m, its bed falling all the way'),
+            ('lakes', _lakes52, 'Lake Erehwon (-520) and Lake Qiblai (-1,685) keep every wet cell (%d and %d)' % (_R52['ere'], _R52['qib'])),
+            ('held', _held52f, 'Theodiga\'s, Qiblai\'s and the Landing\'s cells unchanged')):
+        check('5.1e52 ' + _say52, _f52(E, whas, _R52))
+        _Ef, _Wf, _Rf = _faults52[_n52](E.copy(), whas.copy(), dict(_R52))
+        check('5.1e52 negative: the %s check fails on a faulted copy' % _n52, not _f52(_Ef, _Wf, _Rf))
 print('%d checks passed' % ok)
 
 

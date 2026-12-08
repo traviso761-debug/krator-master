@@ -91,6 +91,47 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
   against the new polygon edge.
 
+**Marks, rivers and lakes (edit 51, 2026-12-07; `edit_551_erehwon_rivers.py`).**
+- **A mark on xs01's drawn map is in drawn metres** (`openworld/xanadu-sphere`): `world_map`'s forward map of real metres, a warp
+  round the town anchor, not a linear scale. To get model px, invert `W.forward` by Newton's method from the linear guess
+  `anchor + (d - anchor) * WM.K`, with a 5 m finite-difference Jacobian, to 1e-3 m; then `px = 960 + x/2000`, `py = 1540 + z/2000`
+  (`drawn_to_px()`). Check the result against a known feature (a river end, a town pin) before using it.
+- **A natural river: let the land choose.** Priority-flood with flow accumulation over a box; trace downhill from the source,
+  breach each hollow at its spill point and make it a silted lake whose surface is the outlet's bed; measure the cut as the real
+  lowering of the course's cells (`natural_river()`, `drainage()`).
+- **`T32.valley()` floors only the course points, not the cells under them**, so course cells can stay above the bed: stamp the
+  bed into every course cell after (`channel()`). Stamp with the bed of the course point nearest the cell's centre, not the
+  minimum bed per cell (that gave phantom over-cuts of about 100 m on steep reaches), and read the land bilinearly
+  (`map_coordinates(order=1)`), not as the minimum of a 3-point mean.
+- **A river re-routed into another's head** leaves the head cell under its new upstream bed (Swīt's head under Solṭ's 123 m bed),
+  and edit 50's ensemble check fails: set the receiving river's `bed_m[0] = min(old, upstream bed[-1])` and assert it stays above
+  `bed_m[1]`.
+- **Add a lake by setting `whas`, `wlev` and `W1` together** for its cells, then `T32.finish(...)` with those arrays; one of the
+  three alone leaves the water and the level out of step.
+- **Distances from px: one cell is 2 km.** Compute them; an eyeballed "about 4 km" was 11.8 km.
+- **Re-cut after a model edit:** `cut_site.py <region>` (it keeps the pinned `origin_px` from SITES.json), `core/world/bake_sites.py
+  <region>` and again with `--resources`, `tools/build.py openworld/<region>`, then every settlement that reads the region
+  (Lightwall reads `xanadu-lake-shore`). Commit the data apart from the pages, so a session baking from the data can start before
+  the GPU verifies finish. An edit's hand-off lists the regions to re-cut: xs01's X1 bake lays `xanadu-lake-shore`,
+  `xanadu-north-shore` (500 m) and `xanadu-oidong-highrift` (1 km) over the model, so an edit inside them is hidden by the old
+  rasters until they are re-cut.
+
+**Drawn heights and sightlines (edit 52, 2026-12-08; `edit_552_alph_gorge.py`).**
+- **xs01's heights are drawn too**: version c about Lake Erehwon, `drawn = -520 + (real + 520) / sqrt(30)`. A drawn request
+  (a floor at -657, a 30 m clearance) is about 5.5 times as much real height: the dam's foot at drawn -657 is real -1,270, a
+  30 m drawn clearance is 164 m real. Convert with `E552.real()` / `E552.drawn()`.
+- **Horizontally the drawn map is 1:K only roughly along a bearing**: the Theodiga-Qiblai line is 1:25.6 (77.9 drawn m a px), so
+  "700 m drawn" was 9 px (18 km real) and a "300 m" notch floor 3.8 px wide. Measure it on the line (`drawn_per_px_along_line`
+  in the report), don't take K.
+- **Both maps are affine over a short reach**, so a straight drawn sightline is a straight real one: check it on the model with
+  `E552.sightline()` (ground read bilinearly, eye at the drawn ground plus 2 m) before the drawn re-bake.
+- **The observer stands on a slope rising toward the target**: a gorge straightened onto the line is not enough; the ground
+  between the lookout and the gorge's bend also stood over the line (edit 52 cut a 9-cell terrace `SIGHT_MARGIN` under it).
+- **xs01's drawn ground averages real ground over 480 m** and holds a river's drawn bed at most 8 m under it: a one-cell-wide
+  gorge floor reads too high. Give a floor that must hold a drawn height a flat half-width of a cell or more (`FW`).
+- **A dam's face is a cut that stops at the axis**: lower only the cells downstream of it (`carve()`'s half-plane), so the arm
+  upstream keeps its bed and the step is the face.
+
 **Tests.**
 - Build the page first (`python tools/scale-model/model/build.py`), then run test_smodel: the tests read the built page.
 - test_smodel's output is buffered: an empty log is not a hang. Wait, or run `python -u`.
@@ -2016,6 +2057,47 @@ map, which reads the pins exactly. The owner chose each option the findings left
   - Phēr's plans (Swīṭ Siṭrīm's new flow);
   - Thalaba's plans (its river now runs past the town's west side to the south);
   - the regions that cover the lake (`xanadu-lake-shore`, `xanadu-north-shore`) are to be re-cut.
+
+## 5.1 edit 52 (2026-12-08, key 5.1e52): the Ālph's gorge below Theodiga's broken dam, seen from Qiblai
+
+The owner, in the xs01 session ("Send it"; "rework the alph with model work to make a suitable cascade", "near the current /
+original theodiga position but have distant sightline from qiblai"). xs01 draws Theodiga's ruin at half scale (200 m tall, 320 m
+span) 500 m below Theodiga's drawn point; it holds Lake Erehwon at its Notch's sill (-520). Before the edit a ridge and the
+gorge's meander spurs hid the dam from Qiblai's lookout by 184 m drawn (to the crest; 244 m to its mid-height).
+`edit_552_alph_gorge.py` takes xs01's drawn marks to px (edit 51's `drawn_to_px`) and its drawn heights to real ones
+(version c: x sqrt(30)); "Drawn heights and sightlines" above has the method.
+
+- **The dam's reach**: from the axis (912.54,1540.54, on the old course) the floor drops to real -1,270 (drawn -657) and
+  holds for 9 px (700 m drawn): read back at drawn -658.0 to -657.1. Its walls stand 380 m drawn over the foot at 3 px; the
+  canyon at the crest's height is about 309 m drawn wide. Nothing upstream of the axis is cut: the step is the dam's face.
+- **A straight gorge** from the axis on the line to Qiblai's lookout (923.58,1587.44) through the notch (920.21,1573.14),
+  33.5 px; it cuts through the old meander's spurs, whose bends are left as dry hanging valleys.
+- **The notch**: the floor 1.9 px either side of the line (300 m drawn), walls 1,200 m a px; cut 292 m drawn on the line
+  (2,274 m real at most).
+- **The cascade profile** (drawn): -657 to -658 along the dam's reach; a 5.4 m step (30 m real) at 19 px; -670 at the
+  notch's lip, then **the falls: 42 m drawn, 230 m real**, at the notch, where Qiblai sees them; an 8 m step (44 m real)
+  half way down the lower reach; the mouth 4.7 m over Lake Qiblai (-1,685 real, drawn -732.7).
+- **The lower reach** bends south-east under the lookout and enters Lake Qiblai at its west end (936,1596), 28.6 px below the
+  notch. The old lower course (south-east of 918.5,1566) is a dry valley; its own water still reaches the lake at 942,1594.
+- **The lookout**: the slope between it and the bend stood over the line; 9 cells cut to a terrace 300 m real (55 m drawn)
+  under the line to the dam's mid-height, 0.9 px round the lookout left as it was.
+- **The sightline** from the lookout's ground plus 2 m (drawn), on the model: clears by 55.0 m drawn to the dam's mid-height,
+  60.2 m to its crest, 30.4 m to 30 m over its foot (all were blocked: -244, -184, -302).
+- **The Ālph's record** (r070) keeps its 21 points to 911.5,1539.5 and takes 32 new ones from the axis; its bed falls all
+  the way (-522.8 to -1,685), its flow 412 to 520 m³/s, its mouth 936,1596 (was 941.3,1591.8), 130.6 km (was 138.3).
+- The water from Theodiga's arm runs through the notch to the lake's west end (a priority-flood, no hollow on the way); the
+  carve made no closed hollow. 293 cells lowered, none raised; Lake Erehwon (857 cells at -520) and Lake Qiblai (888 at
+  -1,685) untouched; Theodiga's, Qiblai's and the Landing's cells held. The rasters follow through edit 32's `finish`:
+  304 cells change climate class (the gorge's floor 1-2 km lower: Cfa, Aw and XV).
+- test_smodel section 43 runs six checks, each with a faulted-copy negative: the water's run, the dam's reach floor, the
+  sightline, the Ālph's record, the two lakes, the held cells. Section 34b (edit 44: "only land inside the Oidong Valley's
+  polygon moved", the rain outside it) compares against a base whose window holds the gorge: once `edit_552` has run it
+  leaves out edit 52's changed box (and that box 6 px wider for the rain). 478 checks pass.
+- Owed downstream:
+  - xs01 re-bakes the drawn ground and checks the sightline, the dam's reach, Erehwon and the downhill run on it, then takes
+    RTX shots;
+  - `openworld/xanadu-oidong-highrift` (its box 746-1636 x 1384-1714 holds the gorge) is re-cut with this edit;
+  - Theodiga's and Qiblai's plans (`settlements/theodiga/PLAN.md`: the town on the east rim; Qiblai's lookout and the falls).
 
 ## Cutting a region out for the open world
 
