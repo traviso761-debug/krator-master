@@ -525,6 +525,109 @@ FURN({
     F.pillow(1.12, 0.59, 0.18, 0.28, 0.06, 0.42, 0.08, F.col('clothCream'), 'cloth', { side: 0.4 });
   }
 });
+/* The governor's bath (2026-12-08, the owner: "yes, add Iziz bath pieces"): the 'bath' programme's tub, closet and basin, and a
+   bench, so an Iziz or vassal bath (Pylon's palace first) furnishes with its own pieces, not the court's pool */
+FURN({
+  key: 'iziz_vassal_bath_tub', name: 'Contact-marble bath tub on bronze feet', culture: 'iziz', tier: 'court', type: 'vessel', role: 'bathtub', setting: 'indoor',
+  rooms: ['bath'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 },
+  materials: ['stone', 'ceramic', 'glass', 'bronze', 'gold', 'cloth'], w: 1.9, d: 1.0, h: 0.9, variants: 1,
+  build: function (F) {
+    /* a marble plinth, four turned bronze feet, the tub's marble walls with a teal-tiled rim and a gilt band, the water, a
+       swan-neck bronze spout on the back rim, a teal-and-gilt chevron frieze on the front and a folded towel */
+    const mw = F.col('marbleWhite'), mv = F.col('marbleVein'), tl = F.col('ceramicTeal'), br = F.col('bronze'), gl = F.col('courtGilt');
+    F.box(0, 0, 0, 1.9, 0.06, 1.0, 0, mv, 'stone');
+    for (const sx of [-0.74, 0.74]) for (const sz of [-0.32, 0.32])
+      F.lathe(sx, 0.06, sz, [[0.09, 0], [0.055, 0.04], [0.05, 0.07], [0.085, 0.1]], 0, br, 'bronze', { nu: 12 });
+    F.box(0, 0.16, 0, 1.8, 0.08, 0.92, 0, mw, 'stone');
+    for (const sx of [-0.82, 0.82]) F.box(sx, 0.24, 0, 0.16, 0.46, 0.92, 0, mw, 'stone');
+    for (const sz of [-0.4, 0.4]) F.box(0, 0.24, sz, 1.48, 0.46, 0.12, 0, mw, 'stone');
+    for (const sx of [-0.82, 0.82]) F.box(sx, 0.7, 0, 0.2, 0.05, 0.96, 0, tl, 'ceramic');
+    for (const sz of [-0.42, 0.42]) F.box(0, 0.7, sz, 1.44, 0.05, 0.16, 0, tl, 'ceramic');
+    F.box(0, 0.62, 0.466, 1.8, 0.04, 0.012, 0, gl, 'gold');
+    F.box(0, 0.56, 0, 1.46, 0.04, 0.66, 0, F.col('poolWater'), 'glass');
+    F.lathe(0, 0.75, -0.42, [[0.06, 0], [0.04, 0.04], [0.035, 0.08]], 0, br, 'bronze', { nu: 12 });
+    F.tube([[0, 0.82, -0.42], [0, 0.88, -0.36], [0, 0.8, -0.28]], 0.02, br, 'bronze', { seg: 8 });
+    for (const sx of [-0.09, 0.09]) F.ball(sx, 0.81, -0.42, 0.025, gl, 'gold');
+    const t = F.css(tl), g2 = F.css(gl);
+    F.decal(0, 0.3, 0.467, 1.2, 0.26, 0, 'iziz-vassal-bath-tub-frieze', function (g, W, H) {
+      g.fillStyle = t; g.fillRect(0, 0, W, H);
+      g.strokeStyle = g2; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      g.beginPath(); for (let k = 0; k <= 12; k++) { const x = 12 + k * (W - 24) / 12; g.lineTo(x, k % 2 ? H * 0.3 : H * 0.7); } g.stroke();
+    }, 'ceramic');
+    F.pillow(0.8, 0.75, 0.2, 0.22, 0.05, 0.34, 0, F.col('clothCream'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'iziz_vassal_bath_closet', name: 'Marble water closet and bronze cistern', culture: 'iziz', tier: 'court', type: 'vessel', role: 'toilet', setting: 'indoor',
+  rooms: ['bath'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['stone', 'ceramic', 'bronze', 'gold', 'hyperMahogany'], w: 0.72, d: 0.74, h: 1.56, variants: 1,
+  build: function (F) {
+    /* a marble back plate flush to the wall, a teal tile band, a turned bronze cistern with its downpipe and pull chain, a
+       turned glazed pedestal with a mahogany seat ring, and a sun-ray panel in the plate */
+    const mw = F.col('marbleWhite'), tl = F.col('ceramicTeal'), br = F.col('bronze'), gl = F.col('courtGilt');
+    F.box(0, 0, -0.32, 0.7, 1.32, 0.1, 0, mw, 'stone');
+    F.box(0, 1.18, -0.255, 0.7, 0.06, 0.03, 0, tl, 'ceramic');
+    F.lathe(0, 1.24, -0.15, [[0, 0], [0.12, 0.02], [0.14, 0.12], [0.12, 0.28], [0, 0.3]], 0, br, 'bronze', { nu: 14 });
+    F.ball(0, 1.54, -0.15, 0.02, gl, 'gold');
+    F.rod(0, 1.24, -0.15, 0, 0.46, -0.15, 0.022, br, 'bronze');
+    F.rod(0.14, 1.3, -0.15, 0.14, 1.0, -0.15, 0.006, br, 'bronze');
+    F.ball(0.14, 0.98, -0.15, 0.025, gl, 'gold');
+    F.lathe(0, 0, 0.06, [[0.2, 0], [0.15, 0.08], [0.13, 0.28], [0.19, 0.38], [0.21, 0.42]], 0, F.col('ceramicCream'), 'ceramic', { nu: 16 });
+    const ring = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2; ring.push([Math.sin(a) * 0.17, 0.44, 0.06 + Math.cos(a) * 0.17]); }
+    F.tube(ring, 0.03, F.col('mahoganyRed'), 'mahogany', { seg: 6 });
+    const t = F.css(tl), g2 = F.css(gl);
+    F.decal(0, 0.66, -0.265, 0.4, 0.36, 0, 'iziz-vassal-bath-closet-sun', function (g, W, H) {
+      g.fillStyle = t; g.fillRect(0, 0, W, H);
+      g.strokeStyle = g2; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      g.fillStyle = g2; g.beginPath(); g.arc(W * 0.5, H * 0.5, H * 0.16, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(W * 0.5 + Math.cos(a) * H * 0.22, H * 0.5 + Math.sin(a) * H * 0.22); g.lineTo(W * 0.5 + Math.cos(a) * H * 0.38, H * 0.5 + Math.sin(a) * H * 0.38); g.stroke(); }
+    }, 'ceramic');
+  }
+});
+FURN({
+  key: 'iziz_vassal_bath_basin', name: 'Teal-glazed wash basin, bronze tap and gilt mirror', culture: 'iziz', tier: 'court', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['stone', 'ceramic', 'glass', 'bronze', 'gold', 'cloth'], w: 0.86, d: 0.62, h: 1.72, variants: 1,
+  build: function (F) {
+    /* a marble splash plate flush to the wall with a mosaic panel, a turned teal pedestal basin, the water, a bronze swan-neck
+       tap, a gilt-framed mirror with a sun finial, a towel on a bronze rail */
+    const mv = F.col('marbleVein'), tl = F.col('ceramicTeal'), br = F.col('bronze'), gl = F.col('courtGilt');
+    F.box(0, 0, -0.27, 0.84, 1.3, 0.08, 0, mv, 'stone');
+    F.lathe(0, 0, 0, [[0.17, 0], [0.12, 0.1], [0.09, 0.55], [0.14, 0.7], [0.28, 0.8], [0.3, 0.86], [0.25, 0.86], [0.2, 0.8], [0, 0.78]], 0, tl, 'ceramic', { nu: 18 });
+    F.cyl(0, 0.82, 0, 0.23, 0.02, 0, F.col('poolWater'), 'glass');
+    F.tube([[0, 0.98, -0.23], [0, 1.06, -0.12], [0, 0.96, -0.04]], 0.016, br, 'bronze', { seg: 8 });
+    F.rod(-0.07, 1.0, -0.22, 0.07, 1.0, -0.22, 0.009, br, 'bronze');
+    const t = F.css(tl), g2 = F.css(gl), c = F.css(F.col('ceramicCream'));
+    F.decal(0, 0.9, -0.225, 0.6, 0.3, 0, 'iziz-vassal-bath-basin-mosaic', function (g, W, H) {
+      g.fillStyle = c; g.fillRect(0, 0, W, H);
+      const n = 8, s = W / n; for (let i = 0; i < n; i++) for (let j = 0; j * s < H; j++) { g.fillStyle = (i + j) % 2 ? t : c; g.fillRect(i * s + 1, j * s + 1, s - 2, s - 2); }
+      g.strokeStyle = g2; g.lineWidth = 3; g.strokeRect(3, 3, W - 6, H - 6);
+    }, 'ceramic');
+    F.box(0, 1.14, -0.215, 0.38, 0.42, 0.02, 0, F.col('ancientPanel'), 'glass');
+    F.tube([[-0.21, 1.12, -0.2], [0.21, 1.12, -0.2], [0.21, 1.58, -0.2], [-0.21, 1.58, -0.2], [-0.21, 1.12, -0.2]], 0.018, gl, 'gold', { seg: 6 });
+    F.ball(0, 1.66, -0.2, 0.055, gl, 'gold');
+    F.rod(0.38, 0.72, -0.25, 0.38, 0.72, 0.1, 0.01, br, 'bronze');
+    F.box(0.38, 0.46, -0.06, 0.05, 0.26, 0.24, 0, F.col('clothCream'), 'cloth');
+  }
+});
+FURN({
+  key: 'iziz_vassal_bath_bench', name: 'Marble bath bench on turned legs', culture: 'iziz', tier: 'court', type: 'bench', setting: 'indoor',
+  rooms: ['bath', 'court', 'antechamber'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['stone', 'ceramic', 'gold', 'cloth'], w: 1.5, d: 0.5, h: 0.52, variants: 1,
+  build: function (F) {
+    /* a marble slab on two turned marble legs, a teal meander on its front edge, gilt studs, a cream cushion */
+    const mw = F.col('marbleWhite'), mv = F.col('marbleVein'), gl = F.col('courtGilt');
+    for (const sx of [-0.56, 0.56]) F.lathe(sx, 0, 0, [[0.12, 0], [0.08, 0.06], [0.06, 0.2], [0.09, 0.34], [0.11, 0.4]], 0, mv, 'stone', { nu: 14 });
+    F.box(0, 0.4, 0, 1.5, 0.08, 0.5, 0, mw, 'stone');
+    for (const sx of [-0.7, 0.7]) F.ball(sx, 0.44, 0.25, 0.02, gl, 'gold');
+    const t = F.css(F.col('ceramicTeal')), g2 = F.css(gl);
+    F.decal(0, 0.41, 0.255, 1.2, 0.06, 0, 'iziz-vassal-bath-bench-meander', function (g, W, H) {
+      g.fillStyle = t; g.fillRect(0, 0, W, H);
+      g.strokeStyle = g2; g.lineWidth = 2; g.beginPath(); for (let x = 4; x < W - 8; x += 16) { g.moveTo(x, H - 3); g.lineTo(x, 3); g.lineTo(x + 10, 3); g.lineTo(x + 10, H - 6); g.lineTo(x + 5, H - 6); } g.stroke();
+    }, 'ceramic');
+    F.pillow(0, 0.48, 0, 1.2, 0.04, 0.38, 0, F.col('clothCream'), 'cloth', { side: 0.4 });
+  }
+});
 FURN({
   key: 'iziz_vassal_heliograph', name: 'Lantern-dome bronze signal heliograph', culture: 'iziz', tier: 'court', type: 'tool', setting: 'both',
   rooms: ['study', 'rooftop', 'hall'], anchor: 'floor', clearance: { front: 0.8, back: 0.8 },

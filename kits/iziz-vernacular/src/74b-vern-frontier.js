@@ -51,8 +51,22 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // ---- the main block: battered podium, two stone storeys with stepped cornices, a copper hip roof
  const W=30,D=14,ZC=-7,P=1.4,Y0=P,H1=4.8,H2=4.2,YD=P+.23;   // YD: the floor, flush with the podium's cap band
  vnPlinth('vBatterS',0,0,ZC,(W+.8)/.86,P,(D+.8)/.86,0,stD);
- vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.45});const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
- vnBody('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03),{t:.45});const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
+ // hollow (the rooms of kits/interiors/sets/iziz.js on): the cornice between the storeys is a ring (ring, below), so the ground
+ // rooms' ceiling is the plan's upper floor (6.85), not the cornice's solid slab at 6.2; the front pavilion's bodies start at the
+ // block's face and the face between them is open, so no pavilion wall stands inside the T-plan's rooms (2026-12-08, the
+ // as-built review: the kitchen's and the study's doors ran into the pavilion's walls). Solid, the house is drawn as it was
+ const HOL=!!(VERN.cur&&VERN.cur.hollow);
+ // the cornice as a ring (vnCornice's steps and cap), its inner edge on the wall's inner face (t), with no side `skip` (0 +z, 1 -z)
+ // and an opening of `gap` metres across the middle of its +z side
+ const ring=(x,y,z,w,d,c,steps,t,skip,gap)=>{let yy=y;const lay=(o,h,cc)=>{const tt=o+t,ww=w+2*o,dd=d+2*o;
+   for(const s of[1,-1]){if(skip===(s>0?0:1))continue;const zz=z+s*(dd/2-tt/2);
+    if(s>0&&gap){const g=(ww-gap)/2;for(const e of[-1,1])vB('vStone',x+e*(ww/2-g/2),yy,zz,g,h,tt,0,cc);}else vB('vStone',x,yy,zz,ww,h,tt,0,cc);}
+   const z0=skip===1?z-d/2-o:z-dd/2+tt,z1=skip===0?z+d/2+o:z+dd/2-tt;
+   for(const s of[-1,1])vB('vStone',x+s*(ww/2-tt/2),yy,(z0+z1)/2,tt,h,z1-z0,0,cc);};
+  for(let k=0;k<steps;k++){lay(.18+.22*k,.32,c);yy+=.32;}lay(.05,.26,c&&c.clone().multiplyScalar(1.08));return yy+.26;};
+ const PW=11,PD=8,PZ=.4,PF=PZ+PD/2;
+ const B1=vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.45});const c1=HOL?ring(0,Y0+H1,ZC,W,D,st,2,.45,-1,PW-.9):vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
+ const B2=vnBody('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03),{t:.45});const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
  vnHipRoof('vHipCu',0,c2,ZC,W-.4,D-.4,3.4,0,cu,1.2);
  const FZ=ZC+D/2;   // front face of the main block (z = 0)
  for(const s of[-1,1]){for(const x of[7.4,10.4,13.3]){vnWin(s*x,Y0+1.2,FZ,0,1.3,2.3,'lit','vStone',st);vnWin(s*x,c1+.9,FZ-.2,0,1.2,2.0,'lit','vStone',st);}
@@ -63,10 +77,16 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // the east side door onto the service yard, steps down the podium
  vnDoor(W/2,YD,-10,Math.PI/2,1.4,2.8,'vStone',st,leaf,false);vfSteps(W/2+.5+1.19,0,-10,Math.PI/2,2.0,YD,7,'vStone',stD);
  // ---- the front pavilion: three storeys (each a touch taller than the block's, so the cornices never share a plane), a drum and a copper dome
- const PW=11,PD=8,PZ=.4,PF=PZ+PD/2;
  vnPlinth('vBatterS',0,0,1.79,(PW+.8)/.86,P,7,0,stD);
- vnBody('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st,{t:.45});const p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
- vnBody('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03),{t:.42});const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
+ let p1;
+ if(HOL){   // the two planned storeys of the pavilion from the block's face out, the faces between them open, its cornice a U
+  const P1=vnBody('vStone',0,Y0,PF/2,PW,H1+.08,PF,0,st,{t:.45});p1=ring(0,Y0+H1+.08,PF/2,PW,PF,st,2,.45,1,0);
+  const Z2=FZ-.2,F2=PF-.15,P2=vnBody('vStone',0,p1,(Z2+F2)/2,PW-.3,H2,F2-Z2,0,st.clone().multiplyScalar(1.03),{t:.42});
+  B1.ops.push({face:0,u:0,w:PW-.9,y0:0,y1:B1.h,door:true});P1.ops.push({face:1,u:0,w:PW-.9,y0:0,y1:P1.h,door:true});
+  B2.ops.push({face:0,u:0,w:PW-.3-.84,y0:0,y1:B2.h,door:true});P2.ops.push({face:1,u:0,w:PW-.3-.84,y0:0,y1:P2.h,door:true});}
+ else{vnBody('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st,{t:.45});p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
+  vnBody('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03),{t:.42});}
+ const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
  vnBody('vStone',0,p2,PZ,PW-.6,3.8,PD-.6,0,st.clone().multiplyScalar(1.06),{t:.4});const p3=vnCornice('vStone',0,p2+3.8,PZ,PW-.6,PD-.6,0,st,3);
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*((PW-.6)/2-.7),z=PZ+sz*((PD-.6)/2-.7);vB('vStone',x,p3,z,1.4,1.0,1.4,0,st);kput('vPyrCu',[x,p3+1.0,z],null,[1.7,1.2,1.7],cu);}
  vPst('vPostS',0,p3,PZ,3.0,1.7,st);vB('vStone',0,p3+1.7,PZ,6.6,.3,6.6,0,stD);for(let k=0;k<12;k++){const a=k/12*TAU;vnPlate(Math.cos(a)*3.0,p3+.5,PZ+Math.sin(a)*3.0,.5,.8,.2,-a+Math.PI/2);}

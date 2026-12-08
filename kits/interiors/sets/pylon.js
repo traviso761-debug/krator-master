@@ -175,7 +175,7 @@
       ['hall', 0, 'hall', 'Audience Hall (under the dome)', 3, 17, -7, 7, FULL],
       ['court-r', 0, 'antechamber', 'Light Court', 3, 8, -12, -7, FULL], ['court-l', 0, 'antechamber', 'Light Court', 3, 8, 7, 12, FULL],
       ['cabinet', 0, 'study', 'The Governor\'s Cabinet', 17, 24, -3, 3], ['secretary', 0, 'study', 'Secretary of the Person', 17, 24, 3, 8],
-      ['pstair', 0, 'antechamber', 'Private Stair', 17, 20, -6, -3], ['robing', 0, 'store', 'Cabinet Wardrobe', 20, 24, -6, -3],
+      ['pstair', 0, 'stair', 'Private Stair', 17, 20, -6, -3], ['robing', 0, 'store', 'Cabinet Wardrobe', 20, 24, -6, -3],
       ['assay', 0, 'shop', 'Assay Office (the salvage tithe)', -1.7, 8.5, -18, -12], ['clerk', 0, 'study', 'Chief Clerk', 8.5, 17, -18, -12],
       ['clerks-pass', 0, 'antechamber', 'Clerks\' passage', 8, 17, -12, -7],
       ['masters', 0, 'antechamber', 'Masters\' Anteroom', -1.7, 8.5, 12, 18], ['shrine-ante', 0, 'antechamber', 'Shrine Antechamber', 8.5, 17, 12, 18],
@@ -185,7 +185,7 @@
       ['landing', 1, 'antechamber', 'Petitioners\' Landing and Hall', -1.7, 8.5, -18, -12], ['chief-sec', 1, 'bedroom', 'Chief Secretary\'s Lodging', 8.5, 17, -18, -12],
       ['library', 1, 'library', 'Library of the Governor', -1.7, 8.5, 12, 18], ['maps', 1, 'library', 'Map Room', 8.5, 17, 12, 18],
       ['gpass-l', 1, 'antechamber', 'Gallery passage', 8, 17, 7, 12], ['gpass-r', 1, 'antechamber', 'Gallery passage', 8, 17, -12, -7],
-      ['pstair-up', 1, 'antechamber', 'Private Stair', 17, 20, -6, -3], ['gov-ante', 1, 'antechamber', 'The Governor\'s Antechamber', 17, 24, -3, 3],
+      ['pstair-up', 1, 'stair', 'Private Stair', 17, 20, -6, -3], ['gov-ante', 1, 'antechamber', 'The Governor\'s Antechamber', 17, 24, -3, 3],
       ['gov-robes', 1, 'store', 'Governor\'s Wardrobe', 20, 24, -6, -3], ['bath', 1, 'bath', 'Governor\'s Bath', 17, 24, -12, -6],
       ['children', 1, 'dormitory', 'Children\'s Rooms and Tutor', 17, 24, 3, 13]];
     /* the upper storey's open wells (the hall and the light courts rise through it): walls round them, no floor */
@@ -222,21 +222,25 @@
         if (c[9]) { if (u === -4) u = -4.6; }   /* the loggia's back wall */
         else if (Math.abs(u - c[4]) < 0.01 || Math.abs(u - c[5]) < 0.01) u = inset('u', u, Math.abs(u - c[4]) < 0.01 ? 1 : -1);
         else v = inset('v', v, Math.abs(v - c[6]) < 0.01 ? 1 : -1);
-        out.push({ at: XZ(u, v), w: d[3], to: other === 'street' || STAIR[other] ? 'street' : '.' + other, swing: 'none' });
+        out.push({ at: XZ(u, v), w: d[3], to: other === 'street' ? 'street' : '.' + other, swing: 'none' });
       });
       if (id === 'loggia') out.push({ at: XZ(-8.3, 0), w: 3.2, to: 'street', swing: 'none' });   /* the portal */
       return out;
     };
-    /* the private stair's square is the spiral's (the builder's), not a room: its doors are ways out of the rooms beside it */
+    /* the private stair's square is the spiral's (the builder's): a room of kind 'stair' on each storey (no slab over it, 74p), a
+       fixture over the whole of it so the furnisher stands nothing there. Until 2026-12-08 it was no room and its doors were ways
+       out of the rooms beside it, which the as-built review read as ways out into space no room claims. The bath is the 'bath'
+       programme, furnished from the Iziz court's bath pieces (kits/catalog krator-master-furniture-iziz.js, iziz_vassal_bath_*,
+       2026-12-08: Pylon's culture family had no tub, closet or basin and the room stood empty) */
     const STAIR = { pstair: 1, 'pstair-up': 1 };
     const PYL_PAL_KINDS = { hall: 'iz_vassal_hall', 'court-r': 'iz_vassal_court', 'court-l': 'iz_vassal_court', 'guard-r': 'iz_vassal_lockup', secretary: 'iz_vassal_signals', assay: 'pyl_assay', 'shrine-ante': 'shrine', maps: 'iz_vassal_map' };
     Object.keys(byId).forEach(function (id) {
-      if (STAIR[id]) return;
       const c = byId[id], lv = c[1];
       const u0 = c[9] ? c[4] : inset('u', c[4], 1), u1 = c[9] ? c[5] : inset('u', c[5], -1);
       const v0 = c[9] ? c[6] : inset('v', c[6], 1), v1 = c[9] ? c[7] : inset('v', c[7], -1);
       const r = { id: id, kind: PYL_PAL_KINDS[id] || c[2], name: c[3], level: lv, y: lv ? R1 : T, h: c[8] != null ? c[8] : (lv ? UH : GH),
         poly: rect(v1 - v0, u1 - u0, -(v0 + v1) / 2, 1 - (u0 + u1) / 2), doors: doorOf(id) };
+      if (STAIR[id]) r.fixtures = [{ id: 'well', kind: 'stairwell', x: -(v0 + v1) / 2, z: 1 - (u0 + u1) / 2, w: v1 - v0, d: u1 - u0, ry: 0, reach: false }];
       rooms.push(r);
     });
     return { rooms: rooms, plan: { T: T, R1: R1, R2: R2, cells: C, voids: VOIDS, doors: D, stair: [17, 20, -6, -3] } };

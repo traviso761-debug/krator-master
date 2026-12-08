@@ -265,11 +265,10 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 
 ## Ride along with the next all-builds rebuild
 
-- **Two baked box townsfolk left after the folk helpers came out** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks'
-  verify, 2026-12-07): `kits/xanadu/src/88m-xa-beast-stable.js:40` still calls `vnFolk(0,D/2+2.4,1,1)` in the caravan stable,
-  and `settlements/nulab/targets/town/90o-nl-build.js:32` calls `dnFolk`. Replace each with `xnSkipRng(n)` (n = the `rng()`
-  draws the helper made; `kits/xanadu/src/72-xa-helpers.js` says why) so every builder's stream stays as it was. 88m reaches
-  every page that takes kits/xanadu (about 213), so it goes in with this rebuild.
+- **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
+  2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
+  the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The
+  Xanadu caravan stable's `vnFolk` (88m) came out on 2026-12-08 (merge-1205): the helper was gone, so the call only threw.
 - **The haze sky's black band under the horizon** (2026-12-07; seen on `settlements/xanadu/dist/xanadu-modular.html`, where the
   3.2 km ground ends short of the horizon): the sky dome's fragment shader clamps `h` down to -0.05 and then takes `pow(h, .5)`
   or `pow(h, .6)`, and a negative base is NaN, drawn black. Make it `pow(max(h,0.),...)`, as `kits/ancients/src/90-scene.js` and
@@ -282,6 +281,27 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
   ground-floor doorway either, so making them hollow needs `xnDoorway`s under the arcade in `kits/xanadu/src/88c` (reaches
   217 pages) or the match widened in `kits/iziz-vernacular/src/69e6` (253 pages). Qiblai's `qb_gate_market`, `qb_hall_decree`
   and `qb_monastery` have rooms in solid blocks the same way. Re-export the packs and `tools/kit_rooms.py` after.
+- **The vassal palaces' interior sets** (2026-12-08, the as-built fixes on `claude/iziz-palaces-asbuilt-83a1b1`, the commit
+  "Iziz vassal palaces: the as-built review's faults fixed"): `kits/interiors/sets/talia.js`, `marr.js` and `pylon.js` changed
+  (the pavilion doors moved, the stairwells stair rooms, the stair top a `stair_landing`, Talia's loggia a room, Pylon's stair
+  doors and bath), and the kits/interiors bundle carries them into 107 builds (579 pages). Rebuilt and verified in that commit:
+  kits/interiors, kits/talia (with keepwell), kits/marr (with its halls page and settlements/marr's pages it writes),
+  kits/pylon, settlements/iziz, and the halls pages 74b reaches (kits/iziz-vernacular `--halls`, kits/dilihan `--halls`).
+  Every other page that bundles the sets is behind its sources until this rebuild (check_stale already lists those builds as
+  STALE). What proves the palace pages: `verify.py --assert` on each, the kits' node tests (`kits/{talia,marr,pylon,
+  iziz-vernacular}/tests/test-modular*.js`, `kits/interiors/tests/*`), `tools/asbuilt/asbuilt.py <page> --adapter
+  vassal-palace` (each `palace/asbuilt/REVIEW.md`), and Marr's hook `KBUILDCHECK['storey-y'].marr` (0 bad).
+  A second commit on the branch (the owner's answers, "Iziz bath pieces and double-height halls") adds four court bath pieces to
+  `kits/catalog/krator-master-furniture-iziz.js` (`iziz_vassal_bath_tub`, `_closet`, `_basin`, `_bench`) and makes Talia's and
+  Marr's audience halls double height in the sets: every page that bundles the catalog is behind its sources too until this
+  rebuild. Rebuilt and verified there: kits/catalog (`verify.py --assert`; its other failures are other cultures' pieces, as
+  before), kits/interiors and the same palace and halls pages as above. Godot: re-export `godot/data/vehicles/catalog-props.glb`
+  with this rebuild (`tools/vehicles_pack.py`). `tools/check_stale_baseline.json` records the five catalog-reach keys the
+  catalog change newly makes STALE (kits/ancients-interiors, kits/highlands `--halls`, kits/talovolci, kits/tents,
+  settlements/dalab): take them out once those builds are rebuilt. The same commit fixes kits/marr's `build.py`: every target
+  ran its post-pass on `dist/marr.html`, so `--target=halls` put the sim and Ring Sea bundle in a second time (7.76 MB, now
+  6.95 MB) and the two targets' records of the page disagreed.
+
 - **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
   warehouse with the least of its good and unloads all of its load there, however full the warehouse is
   (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:

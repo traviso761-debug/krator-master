@@ -509,18 +509,25 @@ function maHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
     if(Math.abs(wp[1]-r.p[1])<ry&&Math.abs(wp[0]-r.p[0])<rx&&Math.abs(wp[2]-r.p[2])<rx&&s[1]>1.1&&(s[0]>1.1||s[2]>1.1))return true;}}
   return false;};
  const ibs=(C.ixItem&&C.ixItem.bodies)||[];
+ /* a building whose item carries a storey plan (the governor's palace, kits/interiors/sets/marr.js `plan.LV`) draws its own
+    floors from it (74m marpInterior): no storey decks guessed from the body's height here. The as-built review (2026-12-07)
+    found two whole-block timber decks at 4.55 and 7.89 over the plan's one floor at 6.7. SL: every slab drawn in such a
+    building, for the storey-y check (KBUILDCHECK, published below) */
+ const PLV=C.ixItem&&C.ixItem.plan&&C.ixItem.plan.LV,SL=PLV?(C._slabs||[]):null;
  for(const B of H){
   vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);
+  if(SL)SL.push({id:'ceiling under the roof',x:B.x,z:B.z,under:B.y+B.h-.22});
   const ib=ibs.find(b=>{if(!b.poly||!b.poly.length)return false;
    const bx=b.poly.map(p=>p[0]),bz=b.poly.map(p=>p[1]),cx=(Math.min(...bx)+Math.max(...bx))/2,cz=(Math.min(...bz)+Math.max(...bz))/2;
    return Math.hypot(B.x-cx,B.z-cz)<1.2&&Math.abs((b.y||0)-B.y)<1.0;});
   const lvs=[];
   if(ib&&ib.levels&&ib.levels.length){let yy=B.y;for(const L of ib.levels){lvs.push({y:yy,h:L.h});yy+=L.h;}}
+  else if(PLV){for(const L of PLV)lvs.push({y:L.y,h:L.h});}
   else{
    if(B.y>y0+1)vB('vWood',B.x,B.y,B.z,B.w-2*B.t+.02,.16,B.d-2*B.t+.02,B.ry,woodC);
    const ns=B.h>=8.5?3:B.h>=5.5?2:1,sh=B.h/ns;
    for(let s=0;s<ns;s++){lvs.push({y:B.y+s*sh,h:sh});
-    if(s>0)vB('vWood',B.x,B.y+s*sh-.16,B.z,B.w-2*B.t+.02,.18,B.d-2*B.t+.02,B.ry,woodC);}}
+    if(s>0){vB('vWood',B.x,B.y+s*sh-.16,B.z,B.w-2*B.t+.02,.18,B.d-2*B.t+.02,B.ry,woodC);if(SL)SL.push({id:'storey deck',x:B.x,z:B.z,top:B.y+s*sh+.02,under:B.y+s*sh-.16});}}}
   if(C.D&&C.D.key==='mar_governor_palace')continue;
   for(let f=0;f<4;f++){const along=f<2,L=along?B.w:B.d;if(L<3.4||B.h<2.4)continue;
    const n=f===0?[0,1]:f===1?[0,-1]:f===2?[1,0]:[-1,0],fr=along?B.d/2:B.w/2;
@@ -537,7 +544,20 @@ function maHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
      if(H.some(B2=>B2!==B&&wy+wh/2>=B2.y-.2&&wy+wh/2<=B2.y+B2.h+.2&&(inB(B2,outP[0],outP[1],ww/2+.35)||inB(B2,wp[0],wp[1],ww/2+.2))))continue;
      if(hitSolid(outP[0],wy+wh/2,outP[1]))continue;
      if(li>0||lit)maArch(wp[0],wy,wp[1],ryF,ww,wh,{fill:lit?'L':'G',band:stC,shutters:woodC,bw:.12});
-     else maShutterWin(wp[0],wy,wp[1],ryF,ww,wh,false,stC,woodC,poor?null:ironC);}}}}}
+     else maShutterWin(wp[0],wy,wp[1],ryF,ww,wh,false,stC,woodC,poor?null:ironC);}}}}
+ if(SL)maStoreyCheck(C,PLV,SL);}
+/* the as-built N2 storey-y check (tools/asbuilt, asbuilt-N-hook-specs.md), from the builder's own numbers: every slab drawn in a
+   planned building (SL: {id, x, z in the placement's frame, top: a floor's top, under: a ceiling's underside, lv: its own levels
+   where they are not the block's, a pavilion's}) against the plan's
+   levels (LV: [{y, h}]): a floor's top more than 0.35 m off every level's y, or a ceiling's underside more than 0.35 m off every
+   level's top, is bad. Published as KBUILDCHECK['storey-y'].marr ({checked, bad, first}), summed over the page's buildings */
+function maStoreyCheck(C,LV,SL){const K=(globalThis.KBUILDCHECK=globalThis.KBUILDCHECK||{}),R=(K['storey-y']=K['storey-y']||{});
+ const M=R.marr||(R.marr={checked:0,bad:0,first:[]}),by=C.o.y||0,off=(v,ys)=>Math.min(...ys.map(y=>Math.abs(v-y)));
+ for(const S of SL){M.checked++;const why=[],L=S.lv||LV,ys=L.map(l=>l.y),tops=L.map(l=>l.y+l.h);
+  if(S.top!=null&&off(S.top,ys)>.35)why.push('floor top at '+(by+S.top).toFixed(2)+', '+off(S.top,ys).toFixed(2)+' m off the plan');
+  if(S.under!=null&&off(S.under,tops)>.35)why.push('ceiling at '+(by+S.under).toFixed(2)+', '+off(S.under,tops).toFixed(2)+' m off the plan');
+  if(!why.length)continue;M.bad++;
+  if(M.first.length<5){const w=loc(C.x,C.z,S.x,S.z,C.ry);M.first.push({id:C.D.key+' '+S.id,at:[+w[0].toFixed(2),+w[1].toFixed(2)],why:why.join('; ')});}}}
 
 function maWalkOn(){return typeof KWALK!=='undefined'&&typeof window!=='undefined'&&!!window.MARR_WALK;}
 function maWalkFloor(x,y,z,w,d,ry,name,tag){if(!maWalkOn()||!VERN.cur)return;
