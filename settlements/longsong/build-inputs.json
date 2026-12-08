@@ -816,7 +816,7 @@
     "openworld/oidong-highrift/plan/sites.json": "3b4e2c762ef0ba686f94d308f687833fc742aa9b4a7413b0b3622f5024458f57",
     "settlements/isle-demo/src/58-isle-protos.js": "d36369e7f45d2423e857278cbc2505604f5cd611ddc6ba4043e57f01a6d3d0fc",
     "settlements/longsong/KNOWN_ISSUES.md": "d9cce0c73e49fd68998aae30a62c7340c2cb41560a4f19d33dbd30067f7bc6b1",
-    "settlements/longsong/PORT.md": "b7837c6997a59f4c675296c8b30da55b0d355c7bef4d1ef3bfa804cbcd289409",
+    "settlements/longsong/PORT.md": "05788300d41f97ac9a476a0eb0787c8e608f188fc0b0da5d8c557bb868883989",
     "settlements/longsong/build.py": "1e677d9bb83aa7c1bcc87f1e2e56f50de6def3cf735e46238d89cc04599cc841",
     "settlements/longsong/dist/kchar/mpfb_female__anims.js": "69d2a0c347ce9279b4061c5e1c659d23dd684c277c0731c95b9bd9ee056ee6ad",
     "settlements/longsong/dist/kchar/mpfb_female__base.js": "69a3f9393fe949ebc8a0140b0379772a9ef11ea42fd9a3b96d4885a6cb073870",
@@ -1225,7 +1225,7 @@
     "settlements/longsong/dist/kchar/mpfb_male__xan_m_vizier_kavuk.js": "8a290477e059a5fc7c39f1c72bc3f071a6fa942fffa1cba8932f24dbd3b1cdee",
     "settlements/longsong/dist/kchar/mpfb_male__xan_m_vizier_robe.js": "5184d85af6e4e988e8279ec8fe401faa08db2f01924c53a1524b0ecc1e4b47fd",
     "settlements/longsong/dist/kchar/mpfb_male__xan_m_vizier_slippers.js": "91ac129581c980fb8d008a6dc68ddbda82e3365f350266834d1fd615a23a4b7f",
-    "settlements/longsong/interiors-bake.json": "40350f0f6149883f9b2e567e18896b64d8e016e6554470b5f5dc31659399237b",
+    "settlements/longsong/interiors-bake.json": "1d5189325b6d42c69352b44426f891db351dd0b91975a99345aeb3e4976037e8",
     "settlements/longsong/page-packs.json": "c7aa8ccc61cb8ae40f6ac233dac5774667ee643859962006cf2291cb0ec2f045",
     "settlements/longsong/region/data/biome.png": "c6cbf0a116b45a63fa6f46426da86fe7cda3ff65f473fb1822cf898f181d1d5a",
     "settlements/longsong/region/data/clim.png": "4b4ae68d2740381c0fa6b507eea7ef730bb819674dbcbd6ed16343ef4b412e88",
@@ -1384,7 +1384,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/longsong/dist/longsong.html": "ff7db18e4daa55d5026aa89b1aeededa77ba6fd1a1d630d9b8fa72342d34f8b1",
+    "settlements/longsong/dist/longsong.html": "eb59770da55fa75ebd37ed8b25f9b6972dd76c5db47e2d6fa3a218e4c6c01d5e",
     "settlements/longsong/dist/longsong.tex.catalog-furniture.js": "321ff12e2056b08835d8813d35db5012efb3d500beadfd4ffd6b18a8768dc0e2",
     "settlements/longsong/dist/longsong.tex.longsong-2.js": "81c204f5c6d5744d8a7d3c6be658aab37ac68088baccb1ac5bb39b7667deacd5",
     "settlements/longsong/dist/longsong.tex.longsong.js": "e5745daf1252a7f0d7b9533aac8204a0c2314988656987ad66fbe94054734ab6",
@@ -1392,7 +1392,7 @@
     "settlements/longsong/dist/longsong.tex.xanadu.js": "e4fef739f24b7477172c2316253ce08ec7e717f8ef939f4de6510cd11300730a"
    },
    "outputs_raw": {
-    "settlements/longsong/dist/longsong.html": "ff7db18e4daa55d5026aa89b1aeededa77ba6fd1a1d630d9b8fa72342d34f8b1",
+    "settlements/longsong/dist/longsong.html": "eb59770da55fa75ebd37ed8b25f9b6972dd76c5db47e2d6fa3a218e4c6c01d5e",
     "settlements/longsong/dist/longsong.tex.catalog-furniture.js": "321ff12e2056b08835d8813d35db5012efb3d500beadfd4ffd6b18a8768dc0e2",
     "settlements/longsong/dist/longsong.tex.longsong-2.js": "81c204f5c6d5744d8a7d3c6be658aab37ac68088baccb1ac5bb39b7667deacd5",
     "settlements/longsong/dist/longsong.tex.longsong.js": "e5745daf1252a7f0d7b9533aac8204a0c2314988656987ad66fbe94054734ab6",
