@@ -1241,7 +1241,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), modular=True)
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples'), temples=bool(spec.get('temples')))
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1251,7 +1251,7 @@ def _seal_xanadu(spec):
         'function _xDims() { var raw = _XAK.dims(), out = {}; Object.keys(raw).forEach(function (k) { if (!_KF || _KF.test(k)) out[k] = raw[k]; }); return out; }' + NL +
         # the pack cuts every doorway through and stands a room behind it, so a solid body's lock is dropped ({carved: true});
         # any other lock is the door's own and is written to the portal (KratorKitDoors honours it: the owner, 2026-12-05)
-        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, o || {})); }' + NL +
+        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, %s, o || {})); }' % json.dumps(spec.get('proto_opts') or {}) + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xDims, proto: _xProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(spec.get('pack')), json.dumps(trades, sort_keys=True))) +
         IIFE_CLOSE
@@ -1656,11 +1656,17 @@ KITS = [
 
     # Lineage 3: Xanadu + Qiblai
     {'id': 'xanadu', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
-     'pack': 'xanadu', 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
+     'mod_variants': 24},
     {'id': 'xanadu-scrap', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
-     'pack': 'qiblai', 'qiblai': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground'},
+     'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground'},
+    # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):
+    # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
+    # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
+    {'id': 'xanadu-temples', 'name': 'Xanadu Temples & the Grand Chapels of Qiblai', 'culture': 'xanadu', 'lineage': 'xanadu',
+     'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_(temple_(chapel|town|grand|hall|grand_hall)|order_house|order_house_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
     {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',
@@ -4005,7 +4011,7 @@ async function run() {
     for (const key of keys) {
       const pInfo = kitMeta && kitMeta.pieces ? kitMeta.pieces[key] : null;
       const isModPiece = /(?:^|[_-])mod(?:[_-]|$)|catacomb/i.test(key) || /modular/i.test(String((pInfo && pInfo.family) || ''));
-      const nv = isModPiece ? Math.max(variants, 6) : Math.min(variants, (pInfo && pInfo.variants) || 1);
+      const nv = isModPiece ? Math.max(variants, item.modVariants || 6) : Math.min(variants, (pInfo && pInfo.variants) || 1);
       for (let v = 0; v < nv; v++) {
         const g = api.proto(key, v);
         if (!g) continue;
@@ -4218,6 +4224,8 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'metaOut': os.path.join(out_dir, kid + '.glb.json'),
                 'noVoidSynth': bool(spec.get('no_void_synth')),
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
+                # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
+                'modVariants': int(spec.get('mod_variants') or 6),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
         runner_path = os.path.join(td, 'glb_runner.js')

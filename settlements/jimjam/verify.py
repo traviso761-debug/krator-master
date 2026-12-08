@@ -102,6 +102,12 @@ const R=[];
 return R;}"""
 
 
+# the Order's chapterhouse on the kit sheet (src/87hs-jj-halls.js, jj_hall_chapter): the halls' checks in their chapters-only mode
+# (kits/iziz-vernacular/hall_verify.py): every rule of the record, every room's things and lamps, the drum's seats, the sealed cell
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'kits', 'iziz-vernacular'))
+import hall_verify   # noqa: E402
+HALL_JS = hall_verify.hall_js('JJHALL', chapters=True)
+
 CITY_ASSERT_JS = r"""() => {
   const A = window._api;
   if (!A || !A.hostChecks) return [{name: 'hostChecks', ok: false, detail: 'missing _api.hostChecks'}];
@@ -214,7 +220,7 @@ async def run(a):
 
         if a.assert_:
             print("\n--- invariants ---")
-            for r in (await pg.evaluate(ASSERT_JS)) + [_voth_trades()]:
+            for r in (await pg.evaluate(ASSERT_JS)) + (await pg.evaluate(HALL_JS)) + [_voth_trades()]:
                 # Budget ceilings are a target to optimise toward on this
                 # showcase, not a gate: over-budget is reported loudly but
                 # only fails the run under --strict-budget. Correctness

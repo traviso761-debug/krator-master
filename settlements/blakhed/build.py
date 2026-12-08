@@ -15,6 +15,7 @@ Assembles:
 Usage:
   python3 tools/build.py settlements/blakhed
   python3 build.py [--no-checks] [--bake-model] [--inline-packs]
+  python3 build.py --chapter          # dist/blakhed-chapter.html: the Order's chapterhouse (core/hall, HM-18) on the Vernacular's kit sheet
   KRATOR_GL=gpu python3 verify.py --assert --all-views
 """
 import base64, hashlib, io, json, os, re, subprocess, sys
@@ -824,7 +825,56 @@ def sources():
     return paths, core
 
 
+def build_chapter():
+    """--chapter: dist/blakhed-chapter.html, the Order's chapterhouse at Blakhed (core/hall PLAN-CHAPTERHOUSES.md, HM-18;
+    2026-12-07) on the Vernacular's kit sheet (kits/iziz-vernacular/sheet.py), as Dilihan's halls page is: the Vernacular's
+    foundation read in place (the same files BK_VERN seals), core/hall (10..40, 60, 70) and core/modhouse under it, the helper
+    layer's hall and chapter drawers, views and furnishing pass (kits/iziz-vernacular/extra 87ha, 87hc, 91v, 94h) read in
+    place, Blakhed's record and dress (extra/87hr, 87hs) and targets/chapter/ (the rows, the stone's bind, the views). The
+    Vernacular's pack and its bind (targets/sheet/88y-vsheet-matlib.js, 91t-vsheet-tags.js) read in place; the Tungang pack's
+    old stone wall and basalt (the town's Fellgang stone) alone beside it. The page keeps its own manifest
+    (build-manifest-chapter.json): blakhed.html's build-manifest.json is left as it was."""
+    sys.path.insert(0, _B('kits', 'iziz-vernacular'))
+    import sheet as ksheet, vernacular as kvern
+    vex = _B('kits', 'iziz-vernacular', 'extra')
+    hall = _B('core', 'hall')
+    paths = kvern.paths(kvern.BASE)
+    paths['10-core-modhouse.js'] = _B('core', 'modhouse', '10-core-modhouse.js')
+    paths.update({'11-core-hall.js': os.path.join(hall, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(hall, '20-core-hall-plan.js'),
+                  '13-core-hall-layout.js': os.path.join(hall, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(hall, '40-core-hall-spec.js'),
+                  '15-core-hall-chapter.js': os.path.join(hall, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(hall, '70-core-hall-chapter-plan.js')})
+    paths.update({f: os.path.join(vex, f) for f in ('87ha-vnh-hall-draw.js', '87hc-vnc-chapter-draw.js', '91v-vnh-hall-views.js', '94h-vnh-hall-furnish.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('87hr-bk-hall-record.js', '87hs-bk-halls.js')})
+    paths.update({f: _B('kits', 'iziz-vernacular', 'targets', 'sheet', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js')})
+    sys.path.insert(0, _B('kits', 'catalog'))
+    sys.path.insert(0, _B('tools', 'textures'))
+    import furniture_bundle, matlib_pack
+    side = {}
+    with open(os.path.join(KTG_DIR, 'tex', 'pack.json'), encoding='utf-8') as fh:
+        tfams = json.load(fh).get('families', {})
+    virtual = {
+        ksheet.MATLIB_PACK: matlib_pack.fragment(_B('kits', 'iziz-vernacular'), 'iziz-vernacular', side=side),
+        '88x-matlib-pack-tungang.js': matlib_pack.fragment(KTG_DIR, 'tungang', exclude=[k for k in tfams if k not in ('stone', 'hewn')], side=side, own=True),
+        # the strongroom's chest is the town's (fellgang); the Order's furniture in the chapter (oidong: KHALL.ORDER_PIECES)
+        '69d-furniture-bundle.js': furniture_bundle.bundle(['fellgang', 'generic', 'oidong']),
+    }
+    S = ksheet.compose(HERE, paths, generative=['87hs-bk-halls.js'], pack=None, virtual=virtual, target='chapter')
+    S['side'] = side
+    BSRC.report()   # --list-sources: every file read above, then exit
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'blakhed-chapter.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # sheet.py writes build-manifest.json; this page's is build-manifest-chapter.json
+        with open(os.path.join(HERE, 'build-manifest-chapter.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+
+
 def main():
+    if '--chapter' in sys.argv:
+        return build_chapter()
     paths, core = sources()
     vb = virtual_bodies()
     BSRC.note(

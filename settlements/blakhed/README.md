@@ -16,7 +16,18 @@ python3 ../../tools/build.py settlements/blakhed            # dist/blakhed.html 
 node test-bk-town.js                                        # 4-ring town, tri-kit KMODHOUSE, 18 villages, Winterings & BK_SIM
 node test-bk-economy.js                                     # Blakhed's year, Dalab's stair toll, and the Great Caravan W3 join
 KRATOR_GL=gpu python3 verify.py --assert --all-views        # standalone GPU verification across all 19 views
+python3 ../../tools/build.py settlements/blakhed --chapter  # dist/blakhed-chapter.html: the Order's chapterhouse (HM-18)
+python3 verify.py dist/blakhed-chapter.html --assert       # the kit sheet's checks + hall-records, hall-layouts, chapterhouses
 ```
+
+**The Order's chapterhouse (HM-18, core/hall PLAN-CHAPTERHOUSES.md; 2026-12-07)** is a separate page on the Vernacular's kit sheet
+(`kits/iziz-vernacular/sheet.py`; `build.py --chapter`), not the town's: the record `extra/87hr-bk-hall-record.js` (`BKHALL`, a
+`KHALL.spec`: 45 monks, 18 lay brothers, the ice house), the dress `extra/87hs-bk-halls.js` (`bk_hall_chapter`, drawn by the
+Vernacular's chapter drawer `vncDraw`) and `targets/chapter/` (the rows, the bind, the views). The battered rim priory in the
+town's own stone (the Tungang pack's old stone wall and basalt): rubble on a talus, low basalt-slab hips, the drum in rubble
+under a cone laid in stone slabs (the plan's table, the one departure from the Order's terracotta here), the forecourt walled
+high as a wind break, a battered tower with a corbelled crown carrying the Order's bell and its aerial, and the ice store beside
+the forecourt. Solid, cut at the ground and at the upper storey. The town does not place it yet (core/city, step C5).
 
 ## Architecture & Fragments
 

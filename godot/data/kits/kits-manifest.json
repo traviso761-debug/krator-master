@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 85,
-  "totalPieces": 3283,
+  "kitCount": 88,
+  "totalPieces": 3428,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2670,7 +2670,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 102,
+      "pieceCount": 103,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2679,6 +2679,7 @@
         "et_sample_block",
         "et_sample_heads",
         "et_sample_figures",
+        "et_sample_statue_poses",
         "et_sample_masks",
         "et_canal_house",
         "et_reed_house",
@@ -2835,6 +2836,17 @@
         "et_sample_figures": {
           "name": "Statuary: figures in the four poses",
           "w": 18.0,
+          "d": 3.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [],
+          "cls": "feature"
+        },
+        "et_sample_statue_poses": {
+          "name": "Statuary: the cast statues, nine poses",
+          "w": 22.0,
           "d": 3.0,
           "h": 4.4,
           "variants": 2,
@@ -21935,6 +21947,2041 @@
         ]
       }
     },
+    "talovolci": {
+      "id": "talovolci",
+      "name": "Talovolci Gaulish-Izani & Spiral Dunon",
+      "culture": "talovolci",
+      "lineage": "core_engine",
+      "pack": "talovolci",
+      "defaultDoorH": 3.25,
+      "access": "ground",
+      "pieceCount": 51,
+      "tradeCount": 38,
+      "order": [
+        "tv_paramo_roundhouse",
+        "tv_forest_cot",
+        "tv_herder_bothy",
+        "tv_charcoal_hut",
+        "tv_clan_roundhouse",
+        "tv_godstep_courtyard",
+        "tv_artisan_shop_house",
+        "tv_veteran_rowhouse",
+        "tv_veteran_villa",
+        "tv_rix_townhouse",
+        "tv_chieftain_dun_hall",
+        "tv_mod_poor",
+        "tv_mod_middle",
+        "tv_mod_rich",
+        "tv_spiral_village",
+        "tv_fanum_temple",
+        "tv_nemeton_grove",
+        "tv_mirror_omen_shrine",
+        "tv_ogham_menhir",
+        "tv_barrow_tholos",
+        "tv_moot_basilica",
+        "tv_thermae_bath",
+        "tv_bardic_college",
+        "tv_hospitium_inn",
+        "tv_healer_apotheca",
+        "tv_envoy_mansio",
+        "tv_aqueduct_fountain",
+        "tv_murus_gate",
+        "tv_murus_wall",
+        "tv_dunon_watchtower",
+        "tv_legion_muster_hall",
+        "tv_lung_stair_guardhouse",
+        "tv_bloomery_smithy",
+        "tv_ship_timber_mill",
+        "tv_lung_ropewalk",
+        "tv_placer_tin_sluice",
+        "tv_godstep_salt_pans",
+        "tv_quarry_yard",
+        "tv_mine_adit",
+        "tv_forum_macellum",
+        "tv_plaid_dyeworks",
+        "tv_mead_brewhouse",
+        "tv_bakery",
+        "tv_butcher_smokehouse",
+        "tv_tannery",
+        "tv_lake_pass_jetty",
+        "tv_watermill_granary",
+        "tv_comb_press_house",
+        "tv_cattle_ring_byre",
+        "tv_swine_oak_pen",
+        "tv_fungus_lava_cellar"
+      ],
+      "pieces": {
+        "tv_paramo_roundhouse": {
+          "name": "Paramo thatch roundhouse",
+          "w": 12.6,
+          "d": 13.8,
+          "h": 10.4,
+          "variants": 2,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.59,
+          "fd": 12.7
+        },
+        "tv_forest_cot": {
+          "name": "Cloud-forest woodcutter cot",
+          "w": 10.8,
+          "d": 12.4,
+          "h": 9.2,
+          "variants": 2,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.94,
+          "fd": 11.41
+        },
+        "tv_herder_bothy": {
+          "name": "Upland turf herder bothy",
+          "w": 13.8,
+          "d": 12.8,
+          "h": 9.4,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "farm"
+          ],
+          "fw": 12.7,
+          "fd": 11.78
+        },
+        "tv_charcoal_hut": {
+          "name": "Cloud-oak colliers hut and clamp",
+          "w": 13.6,
+          "d": 12.6,
+          "h": 9.2,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ],
+          "fw": 12.51,
+          "fd": 11.59
+        },
+        "tv_clan_roundhouse": {
+          "name": "Clan sept great roundhouse",
+          "w": 16.8,
+          "d": 18.2,
+          "h": 12.6,
+          "variants": 2,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.46,
+          "fd": 16.74
+        },
+        "tv_godstep_courtyard": {
+          "name": "Godstep basalt courtyard steading",
+          "w": 18.4,
+          "d": 18.8,
+          "h": 10.8,
+          "variants": 2,
+          "family": "murus",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 16.93,
+          "fd": 17.3
+        },
+        "tv_artisan_shop_house": {
+          "name": "Magos street artisan shop-house",
+          "w": 13.6,
+          "d": 15.6,
+          "h": 12.8,
+          "variants": 2,
+          "family": "izani",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "dwelling-single"
+          ],
+          "fw": 12.51,
+          "fd": 14.35
+        },
+        "tv_veteran_rowhouse": {
+          "name": "Auxiliary veteran twin rowhouse",
+          "w": 17.6,
+          "d": 13.8,
+          "h": 10.6,
+          "variants": 1,
+          "family": "izani",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 16.19,
+          "fd": 12.7
+        },
+        "tv_veteran_villa": {
+          "name": "Legion-veteran Gallo-Izani villa",
+          "w": 22.4,
+          "d": 21.6,
+          "h": 12.4,
+          "variants": 2,
+          "family": "izani",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 20.61,
+          "fd": 19.87
+        },
+        "tv_rix_townhouse": {
+          "name": "Urban Gallo-Izani rix townhouse",
+          "w": 18.2,
+          "d": 17.8,
+          "h": 14.6,
+          "variants": 2,
+          "family": "izani",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 16.74,
+          "fd": 16.38
+        },
+        "tv_chieftain_dun_hall": {
+          "name": "Highland chieftain murus round-hall",
+          "w": 21.6,
+          "d": 22.8,
+          "h": 14.8,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "civic"
+          ],
+          "fw": 19.87,
+          "fd": 20.98
+        },
+        "tv_mod_poor": {
+          "name": "Modular Talovolci roundhouse cot (poor)",
+          "w": 13.6,
+          "d": 14.8,
+          "h": 10.8,
+          "variants": 3,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 12.51,
+          "fd": 13.62
+        },
+        "tv_mod_middle": {
+          "name": "Modular Talovolci clan steading (middle)",
+          "w": 16.8,
+          "d": 18.2,
+          "h": 12.6,
+          "variants": 3,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.46,
+          "fd": 16.74
+        },
+        "tv_mod_rich": {
+          "name": "Modular Gallo-Izani portico house (rich)",
+          "w": 19.6,
+          "d": 20.4,
+          "h": 13.8,
+          "variants": 3,
+          "family": "izani",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 18.03,
+          "fd": 18.77
+        },
+        "tv_spiral_village": {
+          "name": "Spirladunon rounded-spiral hamlet vignette",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 14.2,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 31.28,
+          "fd": 31.28
+        },
+        "tv_fanum_temple": {
+          "name": "Gallo-Izani concentric fanum temple",
+          "w": 19.6,
+          "d": 21.2,
+          "h": 15.6,
+          "variants": 2,
+          "family": "izani",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 18.03,
+          "fd": 19.5
+        },
+        "tv_nemeton_grove": {
+          "name": "Sacred nemeton oak-ring sanctuary",
+          "w": 18.6,
+          "d": 19.4,
+          "h": 12.4,
+          "variants": 1,
+          "family": "sacred",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 17.11,
+          "fd": 17.85
+        },
+        "tv_mirror_omen_shrine": {
+          "name": "Levtonemetos mirror-spiral omen marker",
+          "w": 7.4,
+          "d": 7.4,
+          "h": 6.8,
+          "variants": 1,
+          "family": "sacred",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 6.81,
+          "fd": 6.81
+        },
+        "tv_ogham_menhir": {
+          "name": "Ogham stave clan-charter menhir",
+          "w": 6.8,
+          "d": 6.8,
+          "h": 7.2,
+          "variants": 1,
+          "family": "sacred",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 6.26,
+          "fd": 6.26
+        },
+        "tv_barrow_tholos": {
+          "name": "Turf-capped chieftain barrow tholos",
+          "w": 16.4,
+          "d": 17.8,
+          "h": 10.6,
+          "variants": 1,
+          "family": "murus",
+          "wealth": 0.5,
+          "types": [
+            "funerary",
+            "religious"
+          ],
+          "fw": 15.09,
+          "fd": 16.38
+        },
+        "tv_moot_basilica": {
+          "name": "Gallo-Izani clan moot basilica",
+          "w": 24.4,
+          "d": 18.6,
+          "h": 14.8,
+          "variants": 2,
+          "family": "izani",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ],
+          "fw": 22.45,
+          "fd": 17.11
+        },
+        "tv_thermae_bath": {
+          "name": "Gallo-Izani hypocaust thermae bathhouse",
+          "w": 19.6,
+          "d": 18.4,
+          "h": 12.6,
+          "variants": 1,
+          "family": "izani",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 18.03,
+          "fd": 16.93
+        },
+        "tv_bardic_college": {
+          "name": "Bardic and Ogham lore hall",
+          "w": 17.2,
+          "d": 16.4,
+          "h": 12.2,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic"
+          ],
+          "fw": 15.82,
+          "fd": 15.09
+        },
+        "tv_hospitium_inn": {
+          "name": "Highland pass hospitium inn and tavern",
+          "w": 19.2,
+          "d": 17.2,
+          "h": 13.4,
+          "variants": 2,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "inn",
+            "tavern"
+          ],
+          "fw": 17.66,
+          "fd": 15.82
+        },
+        "tv_healer_apotheca": {
+          "name": "Cloud-herb healer apotheca",
+          "w": 14.6,
+          "d": 14.2,
+          "h": 10.4,
+          "variants": 1,
+          "family": "izani",
+          "wealth": "middle",
+          "types": [
+            "civic"
+          ],
+          "fw": 13.43,
+          "fd": 13.06
+        },
+        "tv_envoy_mansio": {
+          "name": "Treaty envoy Gallo-Izani mansio",
+          "w": 17.8,
+          "d": 16.6,
+          "h": 11.6,
+          "variants": 1,
+          "family": "izani",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "dwelling-single"
+          ],
+          "fw": 16.38,
+          "fd": 15.27
+        },
+        "tv_aqueduct_fountain": {
+          "name": "Gallo-Izani aqueduct spring nymphaeum",
+          "w": 12.6,
+          "d": 9.8,
+          "h": 7.8,
+          "variants": 1,
+          "family": "izani",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 11.59,
+          "fd": 9.02
+        },
+        "tv_murus_gate": {
+          "name": "Dunon murus gallicus twin-bastion gatehouse",
+          "w": 21.6,
+          "d": 14.2,
+          "h": 13.8,
+          "variants": 1,
+          "family": "murus",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 19.87,
+          "fd": 13.06
+        },
+        "tv_murus_wall": {
+          "name": "Murus gallicus timber-laced rampart wall",
+          "w": 16.8,
+          "d": 7.2,
+          "h": 7.6,
+          "variants": 1,
+          "family": "murus",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 15.46,
+          "fd": 6.62
+        },
+        "tv_dunon_watchtower": {
+          "name": "Highland murus beacon watchtower",
+          "w": 11.8,
+          "d": 12.8,
+          "h": 15.6,
+          "variants": 1,
+          "family": "murus",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 10.86,
+          "fd": 11.78
+        },
+        "tv_legion_muster_hall": {
+          "name": "Auxiliary comandaros muster barracks",
+          "w": 20.6,
+          "d": 15.8,
+          "h": 11.8,
+          "variants": 1,
+          "family": "izani",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 18.95,
+          "fd": 14.54
+        },
+        "tv_lung_stair_guardhouse": {
+          "name": "Cliff-lung stair capstan toll-house",
+          "w": 16.2,
+          "d": 14.6,
+          "h": 10.8,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 14.9,
+          "fd": 13.43
+        },
+        "tv_bloomery_smithy": {
+          "name": "Highland iron bloomery and bronze smithy",
+          "w": 16.8,
+          "d": 15.4,
+          "h": 11.6,
+          "variants": 2,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 15.46,
+          "fd": 14.17
+        },
+        "tv_ship_timber_mill": {
+          "name": "Cloud-oak ship-timber water sawmill",
+          "w": 19.6,
+          "d": 15.8,
+          "h": 11.8,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 18.03,
+          "fd": 14.54
+        },
+        "tv_lung_ropewalk": {
+          "name": "Cliff-lung skin ropewalk hall",
+          "w": 22.4,
+          "d": 11.6,
+          "h": 10.2,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.61,
+          "fd": 10.67
+        },
+        "tv_placer_tin_sluice": {
+          "name": "Daridel placer-tin sluice and assay house",
+          "w": 16.4,
+          "d": 13.8,
+          "h": 9.8,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.09,
+          "fd": 12.7
+        },
+        "tv_godstep_salt_pans": {
+          "name": "Godstep brine-pan salt works",
+          "w": 17.8,
+          "d": 14.6,
+          "h": 9.8,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 16.38,
+          "fd": 13.43
+        },
+        "tv_quarry_yard": {
+          "name": "Highland stonecutters and Ogham-mason yard",
+          "w": 16.8,
+          "d": 14.2,
+          "h": 9.8,
+          "variants": 1,
+          "family": "izani",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 13.06
+        },
+        "tv_mine_adit": {
+          "name": "Timbered highland copper and silver minehead",
+          "w": 15.8,
+          "d": 14.8,
+          "h": 10.4,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 14.54,
+          "fd": 13.62
+        },
+        "tv_forum_macellum": {
+          "name": "Gallo-Izani magos market hall",
+          "w": 21.2,
+          "d": 17.6,
+          "h": 12.6,
+          "variants": 1,
+          "family": "izani",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "shop"
+          ],
+          "fw": 19.5,
+          "fd": 16.19
+        },
+        "tv_plaid_dyeworks": {
+          "name": "Checked plaid loom and woad-madder dyeworks",
+          "w": 17.2,
+          "d": 14.8,
+          "h": 10.6,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 15.82,
+          "fd": 13.62
+        },
+        "tv_mead_brewhouse": {
+          "name": "Honey-mead and barley-ale brewhouse",
+          "w": 15.4,
+          "d": 16.4,
+          "h": 11.6,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "tavern"
+          ],
+          "fw": 14.17,
+          "fd": 15.09
+        },
+        "tv_bakery": {
+          "name": "Highland oat-and-barley bakehouse",
+          "w": 13.8,
+          "d": 14.2,
+          "h": 10.4,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 12.7,
+          "fd": 13.06
+        },
+        "tv_butcher_smokehouse": {
+          "name": "Boar butcher and peat-smoke curing hall",
+          "w": 15.8,
+          "d": 13.8,
+          "h": 10.4,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 14.54,
+          "fd": 12.7
+        },
+        "tv_tannery": {
+          "name": "Oak-bark hide and shield-leather tannery",
+          "w": 16.4,
+          "d": 13.8,
+          "h": 9.8,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.09,
+          "fd": 12.7
+        },
+        "tv_lake_pass_jetty": {
+          "name": "Highland lake-pass curragh quay and fish-shed",
+          "w": 16.8,
+          "d": 16.4,
+          "h": 9.8,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "infrastructure",
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 15.09
+        },
+        "tv_watermill_granary": {
+          "name": "Highland rotary watermill and clan granary",
+          "w": 17.8,
+          "d": 14.8,
+          "h": 11.4,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "farm"
+          ],
+          "fw": 16.38,
+          "fd": 13.62
+        },
+        "tv_comb_press_house": {
+          "name": "Cliff-lung combocacos and orchard press-house",
+          "w": 15.4,
+          "d": 14.6,
+          "h": 10.8,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 14.17,
+          "fd": 13.43
+        },
+        "tv_cattle_ring_byre": {
+          "name": "Highland cattle dairy roundhouse and kraal",
+          "w": 18.2,
+          "d": 16.2,
+          "h": 11.2,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "middle",
+          "types": [
+            "farm"
+          ],
+          "fw": 16.74,
+          "fd": 14.9
+        },
+        "tv_swine_oak_pen": {
+          "name": "Gaulish cloud-oak pannage swineherd stead",
+          "w": 15.8,
+          "d": 13.8,
+          "h": 9.4,
+          "variants": 1,
+          "family": "gaulish",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 14.54,
+          "fd": 12.7
+        },
+        "tv_fungus_lava_cellar": {
+          "name": "Godstep vesicular-basalt fungus cellar",
+          "w": 13.4,
+          "d": 13.8,
+          "h": 8.8,
+          "variants": 1,
+          "family": "murus",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 12.33,
+          "fd": 12.7
+        }
+      },
+      "trades": {
+        "bakers": [
+          "tv_bakery"
+        ],
+        "brewers": [
+          "tv_mead_brewhouse",
+          "tv_hospitium_inn"
+        ],
+        "butchers": [
+          "tv_butcher_smokehouse"
+        ],
+        "customs officers and clerks": [
+          "tv_lung_stair_guardhouse",
+          "tv_murus_gate"
+        ],
+        "dairymen": [
+          "tv_cattle_ring_byre",
+          "tv_herder_bothy"
+        ],
+        "envoys and embassy staff": [
+          "tv_envoy_mansio"
+        ],
+        "farmhands and ploughmen": [
+          "tv_comb_press_house",
+          "tv_paramo_roundhouse",
+          "tv_godstep_courtyard"
+        ],
+        "ferrymen": [
+          "tv_lake_pass_jetty",
+          "tv_lung_stair_guardhouse"
+        ],
+        "fishers": [
+          "tv_lake_pass_jetty"
+        ],
+        "granary keepers and millers": [
+          "tv_watermill_granary",
+          "tv_aqueduct_fountain"
+        ],
+        "guild officers and clerks": [
+          "tv_moot_basilica",
+          "tv_forum_macellum"
+        ],
+        "healers and nurses": [
+          "tv_healer_apotheca",
+          "tv_thermae_bath"
+        ],
+        "household service": [
+          "tv_veteran_villa",
+          "tv_rix_townhouse",
+          "tv_chieftain_dun_hall",
+          "tv_clan_roundhouse",
+          "tv_godstep_courtyard"
+        ],
+        "industrial workers": [
+          "tv_godstep_salt_pans",
+          "tv_charcoal_hut",
+          "tv_ship_timber_mill",
+          "tv_lung_ropewalk"
+        ],
+        "innkeepers and grooms": [
+          "tv_hospitium_inn"
+        ],
+        "innkeepers and servers": [
+          "tv_hospitium_inn",
+          "tv_mead_brewhouse"
+        ],
+        "market traders": [
+          "tv_forum_macellum",
+          "tv_artisan_shop_house"
+        ],
+        "miners": [
+          "tv_mine_adit",
+          "tv_placer_tin_sluice"
+        ],
+        "monks and lay brothers": [
+          "tv_bardic_college",
+          "tv_nemeton_grove"
+        ],
+        "mushroom growers": [
+          "tv_fungus_lava_cellar"
+        ],
+        "orchardmen": [
+          "tv_comb_press_house"
+        ],
+        "palace and canton staffs": [
+          "tv_chieftain_dun_hall",
+          "tv_moot_basilica",
+          "tv_veteran_villa"
+        ],
+        "porters and warehousemen": [
+          "tv_lung_stair_guardhouse",
+          "tv_forum_macellum",
+          "tv_watermill_granary"
+        ],
+        "power-house stokers and engineers": [
+          "tv_thermae_bath",
+          "tv_charcoal_hut",
+          "tv_watermill_granary"
+        ],
+        "priests and undertakers": [
+          "tv_barrow_tholos",
+          "tv_fanum_temple"
+        ],
+        "quarrymen and masons": [
+          "tv_quarry_yard"
+        ],
+        "river bargemen and quay hands": [
+          "tv_lake_pass_jetty",
+          "tv_ship_timber_mill"
+        ],
+        "shipwrights and boatbuilders": [
+          "tv_lake_pass_jetty",
+          "tv_ship_timber_mill"
+        ],
+        "shopkeepers and assistants": [
+          "tv_artisan_shop_house",
+          "tv_forum_macellum"
+        ],
+        "shrine keepers": [
+          "tv_nemeton_grove",
+          "tv_mirror_omen_shrine",
+          "tv_ogham_menhir"
+        ],
+        "smiths and craftsmen": [
+          "tv_bloomery_smithy",
+          "tv_lung_ropewalk",
+          "tv_ship_timber_mill"
+        ],
+        "soldiers": [
+          "tv_legion_muster_hall",
+          "tv_murus_gate",
+          "tv_dunon_watchtower"
+        ],
+        "swineherds and duck keepers": [
+          "tv_swine_oak_pen"
+        ],
+        "tanners": [
+          "tv_tannery"
+        ],
+        "teachers and scholars": [
+          "tv_bardic_college",
+          "tv_fanum_temple"
+        ],
+        "temple priests and servants": [
+          "tv_fanum_temple",
+          "tv_nemeton_grove"
+        ],
+        "town guard": [
+          "tv_murus_gate",
+          "tv_dunon_watchtower",
+          "tv_murus_wall"
+        ],
+        "weavers and dyers": [
+          "tv_plaid_dyeworks"
+        ]
+      }
+    },
+    "vrivolci": {
+      "id": "vrivolci",
+      "name": "Free Giants / Vrivolci Gaulish-over-Dalab/Shumari",
+      "culture": "vrivolci",
+      "lineage": "core_engine",
+      "pack": "vrivolci",
+      "defaultDoorH": 4.45,
+      "access": "ground",
+      "pieceCount": 57,
+      "tradeCount": 40,
+      "order": [
+        "vr_giant_drum_roundhouse",
+        "vr_runaway_freedman_cot",
+        "vr_charcoal_terrace_hut",
+        "vr_herder_ishigaki_cot",
+        "vr_dual_terrace_house",
+        "vr_hollow_way_shop_house",
+        "vr_freedman_court",
+        "vr_torc_captain_hall",
+        "vr_chieftain_trilithon_dun",
+        "vr_mod_poor",
+        "vr_mod_middle",
+        "vr_mod_rich",
+        "vr_nazari_freedman_bayt",
+        "vr_wingman_aerie_loft",
+        "vr_unchained_dalabi_cot",
+        "vr_tungang_mason_cell",
+        "vr_tallwalls_terrace_street",
+        "vr_unchained_hall",
+        "vr_spiral_trilithon_shrine",
+        "vr_defaced_eye_monument",
+        "vr_barrow_cairn",
+        "vr_council_of_torcs",
+        "vr_runaway_sanctuary_inn",
+        "vr_rille_plunge_bath",
+        "vr_caravan_truce_court",
+        "vr_lore_stave_school",
+        "vr_envoy_truce_lodge",
+        "vr_tallwalls_gate",
+        "vr_murus_ishigaki_wall",
+        "vr_gorge_catapult_bastion",
+        "vr_four_arm_barracks",
+        "vr_gatestep_toll_fort",
+        "vr_citadel_trilithon_gate",
+        "vr_great_clan_roundhall",
+        "vr_rille_arch_bridge",
+        "vr_cataract_stair_flight",
+        "vr_rille_water_forge",
+        "vr_madder_weld_dyeworks",
+        "vr_cork_timber_mill",
+        "vr_basalt_quarry_yard",
+        "vr_lava_tube_mine",
+        "vr_salt_seep_pans",
+        "vr_cavern_wheel_forge",
+        "vr_guano_saltpeter_works",
+        "vr_tube_wall_cell",
+        "vr_captured_biogel_sanctuary",
+        "vr_truce_bazaar_hall",
+        "vr_brewhouse_still",
+        "vr_bakery",
+        "vr_butcher_smokehouse",
+        "vr_tannery",
+        "vr_rille_barge_quay",
+        "vr_paddy_watermill_granary",
+        "vr_tube_millipede_barn",
+        "vr_terrace_orchard_press",
+        "vr_boar_fern_fold",
+        "vr_lava_mushroom_vault"
+      ],
+      "pieces": {
+        "vr_giant_drum_roundhouse": {
+          "name": "Battered-drum Giant fern-thatch roundhouse",
+          "w": 16.2,
+          "d": 17.8,
+          "h": 13.8,
+          "variants": 2,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 14.9,
+          "fd": 16.38
+        },
+        "vr_runaway_freedman_cot": {
+          "name": "Runaway freedman ishigaki and breacan cottage",
+          "w": 10.6,
+          "d": 11.8,
+          "h": 8.6,
+          "variants": 2,
+          "family": "freedman",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.75,
+          "fd": 10.86
+        },
+        "vr_charcoal_terrace_hut": {
+          "name": "Sprawl-oak colliers Giant hut and basalt clamp",
+          "w": 16.8,
+          "d": 15.2,
+          "h": 12.4,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 13.98
+        },
+        "vr_herder_ishigaki_cot": {
+          "name": "Mare-terrace herder ishigaki cot and fold",
+          "w": 18.6,
+          "d": 15.8,
+          "h": 12.6,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "farm"
+          ],
+          "fw": 17.11,
+          "fd": 14.54
+        },
+        "vr_dual_terrace_house": {
+          "name": "Dual-scale ablaq and thatch terrace house",
+          "w": 19.6,
+          "d": 18.6,
+          "h": 14.4,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 18.03,
+          "fd": 17.11
+        },
+        "vr_hollow_way_shop_house": {
+          "name": "Hollow-Way dual-scale artisan shop-house",
+          "w": 17.8,
+          "d": 17.6,
+          "h": 14.2,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "dwelling-multi"
+          ],
+          "fw": 16.38,
+          "fd": 16.19
+        },
+        "vr_freedman_court": {
+          "name": "Shared Giant and freedman sanctuary court",
+          "w": 21.4,
+          "d": 20.6,
+          "h": 13.8,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 19.69,
+          "fd": 18.95
+        },
+        "vr_torc_captain_hall": {
+          "name": "Torc-captain ablaq and Gaulish gable hall",
+          "w": 22.8,
+          "d": 20.8,
+          "h": 15.8,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 20.98,
+          "fd": 19.14
+        },
+        "vr_chieftain_trilithon_dun": {
+          "name": "Great Dalab-drum and Gaulish thatch chieftain dun",
+          "w": 23.8,
+          "d": 24.8,
+          "h": 17.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 21.9,
+          "fd": 22.82
+        },
+        "vr_mod_poor": {
+          "name": "Modular Vrivolci drum-and-thatch house (poor)",
+          "w": 16.2,
+          "d": 17.8,
+          "h": 13.8,
+          "variants": 3,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 14.9,
+          "fd": 16.38
+        },
+        "vr_mod_middle": {
+          "name": "Modular Vrivolci dual-scale terrace house (middle)",
+          "w": 20.4,
+          "d": 20.8,
+          "h": 15.2,
+          "variants": 3,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 18.77,
+          "fd": 19.14
+        },
+        "vr_mod_rich": {
+          "name": "Modular Vrivolci Torc-council compound (rich)",
+          "w": 23.6,
+          "d": 22.8,
+          "h": 16.8,
+          "variants": 3,
+          "family": "shumari-gaulish",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 21.71,
+          "fd": 20.98
+        },
+        "vr_nazari_freedman_bayt": {
+          "name": "Escaped Nazarite ablaq and breacan bayt",
+          "w": 11.8,
+          "d": 12.2,
+          "h": 8.6,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.86,
+          "fd": 11.22
+        },
+        "vr_wingman_aerie_loft": {
+          "name": "Wingman freedman fine-smith and scarp aerie loft",
+          "w": 10.8,
+          "d": 11.6,
+          "h": 12.6,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 9.94,
+          "fd": 10.67
+        },
+        "vr_unchained_dalabi_cot": {
+          "name": "Unchained Dalabi runaway battered-earth and thatch cot",
+          "w": 11.4,
+          "d": 11.8,
+          "h": 8.6,
+          "variants": 2,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.49,
+          "fd": 10.86
+        },
+        "vr_tungang_mason_cell": {
+          "name": "Tungang runaway tunnel-mason basalt and turf lodge",
+          "w": 10.8,
+          "d": 11.2,
+          "h": 7.8,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single",
+            "industry"
+          ],
+          "fw": 9.94,
+          "fd": 10.3
+        },
+        "vr_tallwalls_terrace_street": {
+          "name": "Tallwalls flood-basalt terrace and rille street",
+          "w": 32.0,
+          "d": 24.8,
+          "h": 15.4,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi",
+            "infrastructure"
+          ],
+          "fw": 29.44,
+          "fd": 22.82
+        },
+        "vr_unchained_hall": {
+          "name": "Hall of the Unchained sanctuary and torc-forge",
+          "w": 24.6,
+          "d": 22.4,
+          "h": 16.8,
+          "variants": 2,
+          "family": "dalab-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 22.63,
+          "fd": 20.61
+        },
+        "vr_spiral_trilithon_shrine": {
+          "name": "Spiral-recarved trilithon drum shrine",
+          "w": 18.8,
+          "d": 19.8,
+          "h": 14.8,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 17.3,
+          "fd": 18.22
+        },
+        "vr_defaced_eye_monument": {
+          "name": "Chiselled-Eye and Freedmans Torc oath monolith",
+          "w": 8.2,
+          "d": 8.2,
+          "h": 8.6,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 7.54,
+          "fd": 7.54
+        },
+        "vr_barrow_cairn": {
+          "name": "Unchained ancestor basalt and turf barrow",
+          "w": 18.2,
+          "d": 19.4,
+          "h": 13.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "funerary",
+            "religious"
+          ],
+          "fw": 16.74,
+          "fd": 17.85
+        },
+        "vr_council_of_torcs": {
+          "name": "Council of Torcs dual-scale moot hall",
+          "w": 25.4,
+          "d": 20.6,
+          "h": 16.8,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ],
+          "fw": 23.37,
+          "fd": 18.95
+        },
+        "vr_runaway_sanctuary_inn": {
+          "name": "Runaway sanctuary inn and breacan tavern",
+          "w": 21.2,
+          "d": 18.6,
+          "h": 14.8,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "inn",
+            "tavern"
+          ],
+          "fw": 19.5,
+          "fd": 17.11
+        },
+        "vr_rille_plunge_bath": {
+          "name": "Warm rille-fed ablaq bathhouse and infirmary",
+          "w": 20.6,
+          "d": 18.4,
+          "h": 14.2,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 18.95,
+          "fd": 16.93
+        },
+        "vr_caravan_truce_court": {
+          "name": "Gate-Step caravan truce court and customs house",
+          "w": 22.4,
+          "d": 19.4,
+          "h": 14.4,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "market"
+          ],
+          "fw": 20.61,
+          "fd": 17.85
+        },
+        "vr_lore_stave_school": {
+          "name": "Ogham-stave and freedman literacy hall",
+          "w": 18.2,
+          "d": 18.8,
+          "h": 14.4,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "civic"
+          ],
+          "fw": 16.74,
+          "fd": 17.3
+        },
+        "vr_envoy_truce_lodge": {
+          "name": "Talovolci-kin and truce envoy ablaq lodge",
+          "w": 19.6,
+          "d": 18.4,
+          "h": 14.6,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "dwelling-multi"
+          ],
+          "fw": 18.03,
+          "fd": 16.93
+        },
+        "vr_tallwalls_gate": {
+          "name": "Tallwalls twin-drum basalt and murus gatehouse",
+          "w": 24.8,
+          "d": 16.4,
+          "h": 16.2,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 22.82,
+          "fd": 15.09
+        },
+        "vr_murus_ishigaki_wall": {
+          "name": "Tallwalls flood-basalt and cedar murus rampart",
+          "w": 18.6,
+          "d": 8.2,
+          "h": 9.2,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 17.11,
+          "fd": 7.54
+        },
+        "vr_gorge_catapult_bastion": {
+          "name": "Gorge watchtower and four-arm torsion bastion",
+          "w": 15.8,
+          "d": 16.4,
+          "h": 16.8,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 14.54,
+          "fd": 15.09
+        },
+        "vr_four_arm_barracks": {
+          "name": "Four-arm champion and freedman muster barracks",
+          "w": 22.4,
+          "d": 17.8,
+          "h": 14.6,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 20.61,
+          "fd": 16.38
+        },
+        "vr_gatestep_toll_fort": {
+          "name": "Gate-Step escarpment capstan watch-fort",
+          "w": 18.4,
+          "d": 16.2,
+          "h": 13.6,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 16.93,
+          "fd": 14.9
+        },
+        "vr_citadel_trilithon_gate": {
+          "name": "Tallwalls megalithic trilithon and murus citadel gate",
+          "w": 28.4,
+          "d": 17.8,
+          "h": 19.4,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 26.13,
+          "fd": 16.38
+        },
+        "vr_great_clan_roundhall": {
+          "name": "Great Vrivolci and freedman feast round-hall",
+          "w": 28.2,
+          "d": 29.2,
+          "h": 18.6,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "dwelling-single"
+          ],
+          "fw": 25.94,
+          "fd": 26.86
+        },
+        "vr_rille_arch_bridge": {
+          "name": "Clodosriba columnar-basalt and ablaq gorge bridge",
+          "w": 27.6,
+          "d": 12.4,
+          "h": 13.2,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 25.39,
+          "fd": 11.41
+        },
+        "vr_cataract_stair_flight": {
+          "name": "Great Veil compound Giant-and-freedman cataract stair",
+          "w": 8.6,
+          "d": 17.6,
+          "h": 9.4,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 7.91,
+          "fd": 16.19
+        },
+        "vr_rille_water_forge": {
+          "name": "Hollow-Way four-arm waterwheel rille-forge",
+          "w": 21.4,
+          "d": 16.8,
+          "h": 14.6,
+          "variants": 2,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 19.69,
+          "fd": 15.46
+        },
+        "vr_madder_weld_dyeworks": {
+          "name": "Breacan warp-loom and basalt-vat dyeworks",
+          "w": 19.6,
+          "d": 16.2,
+          "h": 13.6,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 18.03,
+          "fd": 14.9
+        },
+        "vr_cork_timber_mill": {
+          "name": "Sprawl-oak cork and tier-cedar timber mill",
+          "w": 20.4,
+          "d": 16.2,
+          "h": 13.8,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 18.77,
+          "fd": 14.9
+        },
+        "vr_basalt_quarry_yard": {
+          "name": "Columnar flood-basalt and spiral-mason yard",
+          "w": 18.8,
+          "d": 15.6,
+          "h": 13.2,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.3,
+          "fd": 14.35
+        },
+        "vr_lava_tube_mine": {
+          "name": "Lava-tube iron and copper adit headhouse",
+          "w": 16.8,
+          "d": 15.8,
+          "h": 13.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 14.54
+        },
+        "vr_salt_seep_pans": {
+          "name": "Mineral-seep basalt brine pans and boiling hall",
+          "w": 18.8,
+          "d": 15.4,
+          "h": 13.0,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.3,
+          "fd": 14.17
+        },
+        "vr_cavern_wheel_forge": {
+          "name": "Undergate waterfall wheel and four-arm trip-hammer forge",
+          "w": 24.6,
+          "d": 17.4,
+          "h": 15.6,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 22.63,
+          "fd": 16.01
+        },
+        "vr_guano_saltpeter_works": {
+          "name": "Da-Holwey lava-tube guano and saltpeter leaching works",
+          "w": 21.6,
+          "d": 16.4,
+          "h": 10.8,
+          "variants": 1,
+          "family": "murus-basalt",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 19.87,
+          "fd": 15.09
+        },
+        "vr_tube_wall_cell": {
+          "name": "Undergate rock-cut basalt trilithon and ablaq gallery cell",
+          "w": 15.4,
+          "d": 11.8,
+          "h": 9.8,
+          "variants": 2,
+          "family": "murus-basalt",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 14.17,
+          "fd": 10.86
+        },
+        "vr_captured_biogel_sanctuary": {
+          "name": "Captured Dalab biogel vat and Genepriest hormone sanctuary",
+          "w": 22.8,
+          "d": 19.8,
+          "h": 15.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "industry"
+          ],
+          "fw": 20.98,
+          "fd": 18.22
+        },
+        "vr_truce_bazaar_hall": {
+          "name": "Tallwalls dual-scale market and breacan bazaar",
+          "w": 22.4,
+          "d": 18.4,
+          "h": 14.8,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "shop"
+          ],
+          "fw": 20.61,
+          "fd": 16.93
+        },
+        "vr_brewhouse_still": {
+          "name": "Terrace ale and copper-still brewhouse drum",
+          "w": 18.2,
+          "d": 19.2,
+          "h": 14.4,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "tavern"
+          ],
+          "fw": 16.74,
+          "fd": 17.66
+        },
+        "vr_bakery": {
+          "name": "Battered-basalt communal terrace bakehouse",
+          "w": 16.4,
+          "d": 16.6,
+          "h": 13.4,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 15.09,
+          "fd": 15.27
+        },
+        "vr_butcher_smokehouse": {
+          "name": "Giant butcher hall and basalt smokehouse",
+          "w": 18.4,
+          "d": 15.8,
+          "h": 13.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 16.93,
+          "fd": 14.54
+        },
+        "vr_tannery": {
+          "name": "Sprawl-oak bark and chitin-harness tannery",
+          "w": 18.6,
+          "d": 15.4,
+          "h": 13.0,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.11,
+          "fd": 14.17
+        },
+        "vr_rille_barge_quay": {
+          "name": "Clodosriba rille-barge quay and eel-fishery shed",
+          "w": 18.2,
+          "d": 18.6,
+          "h": 13.2,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "poor",
+          "types": [
+            "infrastructure",
+            "industry"
+          ],
+          "fw": 16.74,
+          "fd": 17.11
+        },
+        "vr_paddy_watermill_granary": {
+          "name": "Loamstep paddy watermill and ablaq granary",
+          "w": 19.8,
+          "d": 16.2,
+          "h": 13.8,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "farm"
+          ],
+          "fw": 18.22,
+          "fd": 14.9
+        },
+        "vr_tube_millipede_barn": {
+          "name": "Lava-tube giant-millipede stable and tack barn",
+          "w": 21.2,
+          "d": 16.8,
+          "h": 13.8,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "infrastructure"
+          ],
+          "fw": 19.5,
+          "fd": 15.46
+        },
+        "vr_terrace_orchard_press": {
+          "name": "Mare-terrace orchard and paddy farmstead",
+          "w": 17.8,
+          "d": 16.4,
+          "h": 13.4,
+          "variants": 1,
+          "family": "shumari-gaulish",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 16.38,
+          "fd": 15.09
+        },
+        "vr_boar_fern_fold": {
+          "name": "Greenstep dairy and fern-boar drum byre",
+          "w": 20.4,
+          "d": 17.8,
+          "h": 13.6,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "middle",
+          "types": [
+            "farm"
+          ],
+          "fw": 18.77,
+          "fd": 16.38
+        },
+        "vr_lava_mushroom_vault": {
+          "name": "Flood-basalt lava-tube fungus vault",
+          "w": 15.8,
+          "d": 16.2,
+          "h": 12.2,
+          "variants": 1,
+          "family": "dalab-gaulish",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 14.54,
+          "fd": 14.9
+        }
+      },
+      "trades": {
+        "bakers": [
+          "vr_bakery"
+        ],
+        "beetle herders": [
+          "vr_tube_millipede_barn"
+        ],
+        "brewers": [
+          "vr_brewhouse_still",
+          "vr_runaway_sanctuary_inn"
+        ],
+        "butchers": [
+          "vr_butcher_smokehouse"
+        ],
+        "customs officers and clerks": [
+          "vr_caravan_truce_court",
+          "vr_gatestep_toll_fort"
+        ],
+        "dairymen": [
+          "vr_boar_fern_fold",
+          "vr_herder_ishigaki_cot"
+        ],
+        "elephant bug handlers and station hands": [
+          "vr_tube_millipede_barn",
+          "vr_caravan_truce_court"
+        ],
+        "envoys and embassy staff": [
+          "vr_envoy_truce_lodge"
+        ],
+        "farmhands and ploughmen": [
+          "vr_terrace_orchard_press",
+          "vr_paddy_watermill_granary",
+          "vr_runaway_freedman_cot"
+        ],
+        "ferrymen": [
+          "vr_rille_barge_quay",
+          "vr_gatestep_toll_fort"
+        ],
+        "fishers": [
+          "vr_rille_barge_quay"
+        ],
+        "granary keepers and millers": [
+          "vr_paddy_watermill_granary"
+        ],
+        "guild officers and clerks": [
+          "vr_council_of_torcs",
+          "vr_caravan_truce_court"
+        ],
+        "healers and nurses": [
+          "vr_captured_biogel_sanctuary",
+          "vr_unchained_hall",
+          "vr_rille_plunge_bath"
+        ],
+        "household service": [
+          "vr_great_clan_roundhall",
+          "vr_torc_captain_hall",
+          "vr_chieftain_trilithon_dun",
+          "vr_dual_terrace_house",
+          "vr_freedman_court"
+        ],
+        "industrial workers": [
+          "vr_guano_saltpeter_works",
+          "vr_cavern_wheel_forge",
+          "vr_rille_water_forge",
+          "vr_salt_seep_pans",
+          "vr_charcoal_terrace_hut",
+          "vr_cork_timber_mill"
+        ],
+        "innkeepers and grooms": [
+          "vr_runaway_sanctuary_inn",
+          "vr_tube_millipede_barn"
+        ],
+        "innkeepers and servers": [
+          "vr_runaway_sanctuary_inn",
+          "vr_brewhouse_still"
+        ],
+        "market traders": [
+          "vr_truce_bazaar_hall",
+          "vr_hollow_way_shop_house"
+        ],
+        "miners": [
+          "vr_lava_tube_mine"
+        ],
+        "monks and lay brothers": [
+          "vr_unchained_hall",
+          "vr_lore_stave_school"
+        ],
+        "mushroom growers": [
+          "vr_lava_mushroom_vault"
+        ],
+        "orchardmen": [
+          "vr_terrace_orchard_press",
+          "vr_cork_timber_mill"
+        ],
+        "palace and canton staffs": [
+          "vr_council_of_torcs",
+          "vr_chieftain_trilithon_dun",
+          "vr_torc_captain_hall"
+        ],
+        "porters and warehousemen": [
+          "vr_gatestep_toll_fort",
+          "vr_caravan_truce_court",
+          "vr_paddy_watermill_granary"
+        ],
+        "power-house stokers and engineers": [
+          "vr_cavern_wheel_forge",
+          "vr_rille_water_forge",
+          "vr_rille_plunge_bath",
+          "vr_charcoal_terrace_hut"
+        ],
+        "priests and undertakers": [
+          "vr_barrow_cairn",
+          "vr_unchained_hall"
+        ],
+        "quarrymen and masons": [
+          "vr_basalt_quarry_yard",
+          "vr_tungang_mason_cell"
+        ],
+        "river bargemen and quay hands": [
+          "vr_rille_barge_quay"
+        ],
+        "shipwrights and boatbuilders": [
+          "vr_rille_barge_quay",
+          "vr_cork_timber_mill"
+        ],
+        "shopkeepers and assistants": [
+          "vr_hollow_way_shop_house",
+          "vr_truce_bazaar_hall",
+          "vr_wingman_aerie_loft"
+        ],
+        "shrine keepers": [
+          "vr_spiral_trilithon_shrine",
+          "vr_defaced_eye_monument"
+        ],
+        "smiths and craftsmen": [
+          "vr_cavern_wheel_forge",
+          "vr_rille_water_forge",
+          "vr_unchained_hall",
+          "vr_wingman_aerie_loft",
+          "vr_cork_timber_mill"
+        ],
+        "soldiers": [
+          "vr_four_arm_barracks",
+          "vr_tallwalls_gate",
+          "vr_gorge_catapult_bastion"
+        ],
+        "swineherds and duck keepers": [
+          "vr_boar_fern_fold"
+        ],
+        "tanners": [
+          "vr_tannery"
+        ],
+        "teachers and scholars": [
+          "vr_lore_stave_school",
+          "vr_council_of_torcs"
+        ],
+        "temple priests and servants": [
+          "vr_unchained_hall",
+          "vr_captured_biogel_sanctuary",
+          "vr_spiral_trilithon_shrine"
+        ],
+        "town guard": [
+          "vr_citadel_trilithon_gate",
+          "vr_tallwalls_gate",
+          "vr_gorge_catapult_bastion",
+          "vr_murus_ishigaki_wall"
+        ],
+        "weavers and dyers": [
+          "vr_madder_weld_dyeworks"
+        ]
+      }
+    },
     "dzagh-vardzi": {
       "id": "dzagh-vardzi",
       "name": "Dzagh-Vardzi Gorge Watchtower & Cliff-Cut",
@@ -35131,7 +37178,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 167,
+      "pieceCount": 168,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -35298,6 +37345,7 @@
         "xa_orchard_plot",
         "xa_stamp_mill",
         "xa_sorting_shed",
+        "xa_beast_stable",
         "xa_mod_poor",
         "xa_mod_middle",
         "xa_mod_rich"
@@ -37677,6 +39725,21 @@
           "fw": 28.0,
           "fd": 9.0
         },
+        "xa_beast_stable": {
+          "name": "Caravan stable",
+          "w": 20.0,
+          "d": 23.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Trade",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 15.2,
+          "fd": 17.4
+        },
         "xa_mod_poor": {
           "name": "Modular house",
           "w": 12.0,
@@ -39035,6 +41098,129 @@
           ],
           "fw": 13.0,
           "fd": 16.0
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-temples": {
+      "id": "xanadu-temples",
+      "name": "Xanadu Temples & the Grand Chapels of Qiblai",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 3.0,
+      "access": "ground",
+      "pieceCount": 7,
+      "tradeCount": 0,
+      "order": [
+        "xa_temple_chapel",
+        "xa_order_house",
+        "xa_temple_grand",
+        "xa_temple_town",
+        "xa_temple_grand_hall",
+        "xa_order_house_hall",
+        "xa_temple_hall"
+      ],
+      "pieces": {
+        "xa_temple_chapel": {
+          "name": "Modular chapel",
+          "w": 19.0,
+          "d": 38.0,
+          "h": 24.0,
+          "variants": 8,
+          "family": "Modular temples — chapel",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 18.0,
+          "fd": 37.0
+        },
+        "xa_order_house": {
+          "name": "House of the Order",
+          "w": 41.0,
+          "d": 74.0,
+          "h": 38.0,
+          "variants": 2,
+          "family": "Houses of the Order of Historians",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 40.0,
+          "fd": 73.0
+        },
+        "xa_temple_grand": {
+          "name": "Grand chapel",
+          "w": 39.0,
+          "d": 70.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — the grand chapels of Qiblai",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 38.0,
+          "fd": 69.0
+        },
+        "xa_temple_town": {
+          "name": "Modular temple",
+          "w": 29.0,
+          "d": 57.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — town",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 28.0,
+          "fd": 56.0
+        },
+        "xa_temple_grand_hall": {
+          "name": "Grand chapel hall",
+          "w": 24.0,
+          "d": 70.0,
+          "h": 16.0,
+          "variants": 8,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 23.0,
+          "fd": 69.0
+        },
+        "xa_order_house_hall": {
+          "name": "House of the Order, its hall",
+          "w": 24.0,
+          "d": 70.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Houses of the Order of Historians",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 23.0,
+          "fd": 69.0
+        },
+        "xa_temple_hall": {
+          "name": "Temple hall",
+          "w": 22.0,
+          "d": 44.0,
+          "h": 10.0,
+          "variants": 3,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 21.0,
+          "fd": 43.0
         }
       },
       "trades": {}
@@ -45638,8 +47824,8 @@
       "pack": "dalab",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 47,
-      "tradeCount": 23,
+      "pieceCount": 75,
+      "tradeCount": 32,
       "order": [
         "dalab_hut_a",
         "dalab_hut_b",
@@ -45687,7 +47873,35 @@
         "dalab_palace_mound",
         "dalab_priest_compound",
         "dalab_healers",
-        "dalab_ranch"
+        "dalab_ranch",
+        "dalab_biogel_vat",
+        "dalab_cryo_sanctum",
+        "dalab_gene_garden",
+        "dalab_seed_bank",
+        "dalab_specimen_house",
+        "dalab_reformation_clinic",
+        "dalab_giant_hall",
+        "dalab_giant_household",
+        "dalab_capstan_yard",
+        "dalab_caravan_yard",
+        "dalab_road_station",
+        "dalab_tithe_barn",
+        "dalab_causeway",
+        "dalab_bakehouse",
+        "dalab_butcher",
+        "dalab_brewhouse",
+        "dalab_tannery",
+        "dalab_boatyard",
+        "dalab_guildhall",
+        "dalab_funerary_court",
+        "dalab_fishdock",
+        "dalab_minehead",
+        "dalab_quarry",
+        "dalab_dairy",
+        "dalab_fowl_yard",
+        "dalab_mod_poor",
+        "dalab_mod_middle",
+        "dalab_mod_rich"
       ],
       "pieces": {
         "dalab_hut_a": {
@@ -46203,7 +48417,7 @@
           "name": "Ceremonial mound",
           "w": 76.0,
           "d": 90.0,
-          "h": 28.0,
+          "h": 30.0,
           "variants": 2,
           "family": "sacred",
           "wealth": "priest",
@@ -46216,7 +48430,7 @@
           "name": "High Priest's mound",
           "w": 160.0,
           "d": 170.0,
-          "h": 40.0,
+          "h": 46.0,
           "variants": 2,
           "family": "sacred",
           "wealth": "priest",
@@ -46275,33 +48489,415 @@
           "types": [
             "farm"
           ]
+        },
+        "dalab_biogel_vat": {
+          "name": "Crop-vat biogel hall",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "grown",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "civic"
+          ]
+        },
+        "dalab_cryo_sanctum": {
+          "name": "Cryo-sanctum",
+          "w": 30.0,
+          "d": 32.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "grown",
+          "wealth": "priest",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "dalab_gene_garden": {
+          "name": "Gene garden",
+          "w": 34.0,
+          "d": 28.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "grown",
+          "wealth": "priest",
+          "types": [
+            "farm",
+            "civic"
+          ]
+        },
+        "dalab_seed_bank": {
+          "name": "Seed and specimen bank",
+          "w": 18.0,
+          "d": 20.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "grown",
+          "wealth": "priest",
+          "types": [
+            "civic",
+            "farm",
+            "infrastructure"
+          ]
+        },
+        "dalab_specimen_house": {
+          "name": "Specimen and conditioning compound",
+          "w": 38.0,
+          "d": 34.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "grown",
+          "wealth": "priest",
+          "types": [
+            "military",
+            "civic"
+          ]
+        },
+        "dalab_reformation_clinic": {
+          "name": "Flesh-shaper's clinic",
+          "w": 36.0,
+          "d": 28.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "religious"
+          ]
+        },
+        "dalab_giant_hall": {
+          "name": "Giant clan longhouse",
+          "w": 36.0,
+          "d": 24.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "giants",
+          "wealth": "civic",
+          "types": [
+            "multi-family dwelling",
+            "military"
+          ]
+        },
+        "dalab_giant_household": {
+          "name": "Giant lineage compound",
+          "w": 38.0,
+          "d": 34.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "giants",
+          "wealth": "civic",
+          "types": [
+            "multi-family dwelling",
+            "military"
+          ]
+        },
+        "dalab_capstan_yard": {
+          "name": "Giant capstan yard",
+          "w": 32.0,
+          "d": 28.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "giants",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "civic"
+          ]
+        },
+        "dalab_caravan_yard": {
+          "name": "Great Caravan staging yard",
+          "w": 42.0,
+          "d": 36.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "logistics",
+          "wealth": "middle",
+          "types": [
+            "market/shop",
+            "infrastructure"
+          ]
+        },
+        "dalab_road_station": {
+          "name": "Road relay station",
+          "w": 30.0,
+          "d": 26.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "logistics",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "infrastructure"
+          ]
+        },
+        "dalab_tithe_barn": {
+          "name": "Realm tithe barn",
+          "w": 44.0,
+          "d": 24.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "logistics",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "industry"
+          ]
+        },
+        "dalab_causeway": {
+          "name": "Raised earth causeway",
+          "w": 16.0,
+          "d": 36.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "logistics",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "religious"
+          ]
+        },
+        "dalab_bakehouse": {
+          "name": "Bake house",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "trade",
+          "wealth": "peasant",
+          "types": [
+            "market/shop",
+            "industry"
+          ]
+        },
+        "dalab_butcher": {
+          "name": "Butcher's shop and yard",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "trade",
+          "wealth": "peasant",
+          "types": [
+            "market/shop",
+            "industry"
+          ]
+        },
+        "dalab_brewhouse": {
+          "name": "Brewhouse",
+          "w": 24.0,
+          "d": 18.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "trade",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "market/shop"
+          ]
+        },
+        "dalab_tannery": {
+          "name": "Tannery pit shed",
+          "w": 24.0,
+          "d": 20.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "peasant",
+          "types": [
+            "industry"
+          ]
+        },
+        "dalab_boatyard": {
+          "name": "River boatyard",
+          "w": 20.0,
+          "d": 26.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "dalab_guildhall": {
+          "name": "Traders' guild hall",
+          "w": 26.0,
+          "d": 20.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "market/shop"
+          ]
+        },
+        "dalab_funerary_court": {
+          "name": "Court of Return",
+          "w": 34.0,
+          "d": 32.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "sacred",
+          "wealth": "priest",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "dalab_fishdock": {
+          "name": "River fishing dock",
+          "w": 18.0,
+          "d": 24.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "peasant",
+          "types": [
+            "industry",
+            "farm"
+          ]
+        },
+        "dalab_minehead": {
+          "name": "Mine head",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "peasant",
+          "types": [
+            "industry"
+          ]
+        },
+        "dalab_quarry": {
+          "name": "Stone quarry",
+          "w": 28.0,
+          "d": 24.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "peasant",
+          "types": [
+            "industry"
+          ]
+        },
+        "dalab_dairy": {
+          "name": "Spring-house dairy",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "farm",
+          "wealth": "peasant",
+          "types": [
+            "farm",
+            "industry"
+          ]
+        },
+        "dalab_fowl_yard": {
+          "name": "Swine sty and duck yard",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "farm",
+          "wealth": "peasant",
+          "types": [
+            "farm"
+          ]
+        },
+        "dalab_mod_poor": {
+          "name": "Modular Dalab house (poor)",
+          "w": 13.0,
+          "d": 14.0,
+          "h": 8.0,
+          "variants": 8,
+          "family": "dalab",
+          "wealth": "peasant",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dalab_mod_middle": {
+          "name": "Modular Dalab house (middle)",
+          "w": 16.0,
+          "d": 18.0,
+          "h": 11.0,
+          "variants": 8,
+          "family": "dalab",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "dalab_mod_rich": {
+          "name": "Modular Dalab house (rich)",
+          "w": 22.0,
+          "d": 24.0,
+          "h": 14.0,
+          "variants": 8,
+          "family": "dalab",
+          "wealth": "noble",
+          "types": [
+            "dwelling-single"
+          ]
         }
       },
       "trades": {
+        "bakers": [
+          "dalab_bakehouse"
+        ],
+        "brewers": [
+          "dalab_brewhouse"
+        ],
+        "butchers": [
+          "dalab_butcher"
+        ],
+        "dairymen": [
+          "dalab_dairy"
+        ],
         "farmhands and ploughmen": [
-          "dalab_ranch"
+          "dalab_ranch",
+          "dalab_gene_garden"
+        ],
+        "fishers": [
+          "dalab_fishdock"
         ],
         "granary keepers and millers": [
           "dalab_granaries",
-          "dalab_windmill"
+          "dalab_windmill",
+          "dalab_tithe_barn",
+          "dalab_seed_bank"
         ],
         "guild officers and clerks": [
+          "dalab_guildhall",
           "dalab_scribes"
         ],
         "healers and nurses": [
+          "dalab_reformation_clinic",
           "dalab_healers"
         ],
         "household service": [
           "dalab_noble_a",
           "dalab_noble_b",
           "dalab_noble_c",
-          "dalab_compound"
+          "dalab_compound",
+          "dalab_mod_rich",
+          "dalab_giant_household"
         ],
         "industrial workers": [
-          "dalab_earthyard"
+          "dalab_earthyard",
+          "dalab_biogel_vat",
+          "dalab_capstan_yard"
         ],
         "innkeepers and grooms": [
-          "dalab_inn"
+          "dalab_inn",
+          "dalab_road_station"
         ],
         "innkeepers and servers": [
           "dalab_tavern"
@@ -46309,6 +48905,9 @@
         "market traders": [
           "dalab_market_small",
           "dalab_market_large"
+        ],
+        "miners": [
+          "dalab_minehead"
         ],
         "monks and lay brothers": [
           "dalab_chapterhouse"
@@ -46321,16 +48920,26 @@
           "dalab_halls"
         ],
         "porters and warehousemen": [
-          "dalab_warehouse"
+          "dalab_warehouse",
+          "dalab_caravan_yard",
+          "dalab_tithe_barn"
         ],
         "priests and undertakers": [
+          "dalab_funerary_court",
           "dalab_temple"
         ],
         "quarrymen and masons": [
-          "dalab_earthyard"
+          "dalab_quarry",
+          "dalab_earthyard",
+          "dalab_capstan_yard"
+        ],
+        "shipwrights and boatbuilders": [
+          "dalab_boatyard"
         ],
         "shopkeepers and assistants": [
-          "dalab_shops"
+          "dalab_shops",
+          "dalab_mod_poor",
+          "dalab_mod_middle"
         ],
         "shrine keepers": [
           "dalab_shrine"
@@ -46341,20 +48950,31 @@
           "dalab_potter"
         ],
         "soldiers": [
-          "dalab_barracks"
+          "dalab_barracks",
+          "dalab_giant_hall",
+          "dalab_specimen_house"
+        ],
+        "swineherds and duck keepers": [
+          "dalab_fowl_yard"
+        ],
+        "tanners": [
+          "dalab_tannery"
         ],
         "teachers and scholars": [
           "dalab_scribes",
-          "dalab_chapterhouse"
+          "dalab_chapterhouse",
+          "dalab_seed_bank"
         ],
         "temple priests and servants": [
           "dalab_temple",
           "dalab_priest_house",
-          "dalab_priest_compound"
+          "dalab_priest_compound",
+          "dalab_cryo_sanctum"
         ],
         "town guard": [
           "dalab_watchtower",
-          "dalab_barracks"
+          "dalab_barracks",
+          "dalab_giant_hall"
         ],
         "weavers and dyers": [
           "dalab_weaver",

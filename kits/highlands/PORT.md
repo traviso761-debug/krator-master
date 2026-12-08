@@ -44,6 +44,9 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/89-hl-trades.js` | 9.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table: plain data |
 | `src/89y-hl-furnish.js` | 7.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | the draw adapter onto core/furnish (2026-10-05): the placement pass is core/furnish/50-core-furnish.js. Kept here: the seed rule (place in the list), the VERN frame, the murals' keep-clear boxes, full detail outside, world-placed town furniture (Roketstad), the shader colour step at kbake |
 | `src/94-hl-anim.js` | 2.3 | [draw] | 4 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |  |
+| `extra/87hr-rep-hall-record.js` | 2.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | RHALL: the Iron Republic's spec on core/hall (KHALL.spec): emblems, the catalog's Republican pieces; builds new; no three.js, no DOM |
+| `extra/87hs-rep-halls.js` | 4.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Republic's dress for vnhDraw (kits/iziz-vernacular/extra/87ha, read in place) and the defs hl_rep_hall_* (lodge, town, great, company, bourse); the chapterhouse hl_rep_hall_chapter on vncDraw (87hc) |
+| `targets/halls/89z-rows.js` | 2.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the halls page's rows (SHEET): a row a guild, the Frikompanier, the Roketstad kontor's bourse |
 | `targets/sheet/88y-hlsheet-matlib.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-hlsheet-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
@@ -52,3 +55,4 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 
 Moved with the files from `settlements/highlands/PORT.md` on 2026-11-03 (MODULARITY-PLAN.md step 4); the tags and notes are Highlands'.
 The sheet's files (`targets/sheet/`) were added on 2026-11-09 for the kit's own sheet (README.md, "Its own sheet").
+The halls' files (`extra/87h*`, `targets/halls/`) were added on 2026-12-07 for `dist/highlands-halls.html` (`build.py --halls`; core/hall, H3).

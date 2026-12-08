@@ -5,8 +5,6 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -16,7 +14,6 @@
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
     "kits/catalog/PORT.md": "103db562f970842675b40a8ad61dfc855524a537ebfbaf5dcedfdf069958aa85",
     "kits/catalog/build.py": "ae18683478debc629b0d7f7a6876c3a92337bd555132fbea83f6d3f6fac0304e",
-    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-ashnomad.js": "a1de7072b49bd28778387bb1bb5d7a8fbd53679248133027d948a12723dbd47a",
     "kits/catalog/krator-master-furniture-beast-rider.js": "72f7b740df7f240df88c7ab8662b419fb1463742f5558dc50b30a1b847e598a9",
@@ -50,6 +47,7 @@
     "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
     "kits/catalog/krator-master-furniture-mantis-bowl.js": "91e7b2ed7d887180faafecfb6f0dc926bc4ea6bcf482a3e2400c323b9ec9530c",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
+    "kits/catalog/krator-master-furniture-oidong.js": "14bcc5e915539bb4c31808ff81faf2d1537509521ce8602fb5bb08078b979182",
     "kits/catalog/krator-master-furniture-painted.js": "aed26b721928e894985c9c401715bfafa3d4440eca5f5e42da37bb0ab84c675b",
     "kits/catalog/krator-master-furniture-pirates.js": "6e8756e3ae420c8c0cd4c6496f4104606d6ab657e4f05d33cb009e727f84e8a2",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
@@ -71,7 +69,7 @@
     "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
     "kits/catalog/krator-master-furniture-vrivolci.js": "6f9a9b436b18e6768ca3817df7799795bd8e4009bd1190b1217702cdd5a48fe3",
     "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
-    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
+    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
     "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
@@ -93,22 +91,20 @@
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-pleasure-dome.albedo.webp": "370548ef7e6048dfe6dbad28b5968c8a99fdb5e7760d93dd5a32e74c73c2d7dc",
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-sinuous-rills.albedo.webp": "8dd427679b505298dc9d35e5b0fe4b3a39698fc6903a604d8699f564071c744f",
     "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "eb1c3bb92b8d7883cade58d97373e0a730556f37edb0bec11ec36ee436490a39",
+    "kits/catalog": "31ec106c20b813188af0c0123c3364e5c8fdd6d927b9b8eece9d990099799a84",
     "kits/catalog/src": "7b25856ff7f3f488ee7348c0e2d05df7e2a5925a636a1919d057a19556b47bb2"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "69b480c87556da44b52de28594387256451a6a71b33f2a43038fe32a50fb278b",
-    "kits/catalog/dist/catalog.html": "3b120a88a15dc18fefbc7a712feb168f29b02c446cfbcb8cea50bd276562cfa8"
+    "kits/catalog/build-manifest.json": "7c7fa9fa3271d45cb6be816755ef235b1d4e7d9981d88986ba29560c53a58c7d",
+    "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "f7ea5cf9b597e8780dedae7c52a9b84191e9a4aec76cb975751f733ef4520d76",
-    "kits/catalog/dist/catalog.html": "3b120a88a15dc18fefbc7a712feb168f29b02c446cfbcb8cea50bd276562cfa8"
+    "kits/catalog/build-manifest.json": "7c7fa9fa3271d45cb6be816755ef235b1d4e7d9981d88986ba29560c53a58c7d",
+    "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
    }
   }
  }

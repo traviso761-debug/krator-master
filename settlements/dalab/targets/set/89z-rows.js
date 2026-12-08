@@ -50,3 +50,8 @@ REVAMP_ROWS.forEach(R=>{
  const ws=ks.map(k=>VERN.defs[k].w+10),total=ws.reduce((a,b)=>a+b,0);let x=-total/2;
  ks.forEach((k,i)=>{SITES.push({key:k,x:x+ws[i]/2,z:R.z,ry:0,o:{v:0}});x+=ws[i];});
 });
+// The Order's chapterhouse (core/hall PLAN-CHAPTERHOUSES.md, HM-17; 2026-12-07): the regional chapter whole, cut at the ground and
+// at the upper storey, south of the revamp rows so no existing row moves
+const CHAPTER_Z=-660;
+if(VERN.defs&&VERN.defs.dalab_hall_chapter){const w=VERN.defs.dalab_hall_chapter.w+14;
+ [null,'ground','upper'].forEach((cut,i)=>{const o={v:0};if(cut)o.cut=cut;SITES.push({key:'dalab_hall_chapter',x:(i-1)*w,z:CHAPTER_Z,ry:0,o});});}

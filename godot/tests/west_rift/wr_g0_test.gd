@@ -4,12 +4,15 @@
 #   1. `res://data/west-rift-sphere/west_rift_sites.json` schema, 77 sites across all 5 West Rift domains + Tungang seam,
 #      12 Blakhed WR_TUNE hamlets, 4 documented pin offsets, Kimr `metallic_cap == 0.0`, Dalab `min_door_h >= 4.2`,
 #      and Raider pueblo `min_door_h >= 4.0`.
-#   2. `KratorMultikitCity` full-texture load (`load_textures = true`) across all 5 West Rift building kits:
-#      `warden-cliff` (16 protos incl. `wd-octagon#0..#3`, 0 unmatched families, `butter_lamp` lighting),
-#      `kimr` (3 protos `km-house#0..#2`),
-#      `lizardmen` (87 protos incl. Gila `gl-well#0`, `gl-tank#0`, `gl-pans#0`, `gl-saltstore#0`, `lk-greathall#0`),
-#      `tungang` (73 protos incl. `fg-wc-greathouse#0`, `fg-bc-greathouse#0`),
-#      `dalab` (47 protos).
+#   2. `KratorMultikitCity` full-texture load (`load_textures = true`) across all 5 West Rift building kits, packed with
+#      `python tools/kit_pack.py --export-glb warden-cliff kimr lizardmen tungang dalab --variants 4 --out godot/data/kits`:
+#      every packed prototype loads (the pack's own `protoCount`: the modular pieces add six variants each), and each kit
+#      keeps at least its WR-G0 pieces:
+#      `warden-cliff` (>= 7 pieces incl. `wd-octagon#0..#3`, 0 unmatched families, `butter_lamp` lighting),
+#      `kimr` (>= 1 piece, `km-house#0..#2`),
+#      `lizardmen` (>= 83 pieces incl. Gila `gl-well#0`, `gl-tank#0`, `gl-pans#0`, `gl-saltstore#0`, `lk-greathall#0`),
+#      `tungang` (>= 73 pieces incl. `fg-wc-greathouse#0`, `fg-bc-greathouse#0`),
+#      `dalab` (>= 47 pieces).
 #   3. Native `KmArch` (`res://kimr/km_arch.gd`) + `KmMaterials` (`res://kimr/km_materials.gd`):
 #      builds `knob_plinth`, `round_kiva`, `tusk_pen`, and `great_house` with `keep_out` metadata,
 #      `0` `ConcavePolygonShape3D` trimesh colliders, and `metal == 0.0` across all Kimr architectural materials.
@@ -119,7 +122,7 @@ func _verify_sites_json() -> void:
 func _verify_kits() -> void:
 	var expected_kits := {
 		"warden-cliff": {
-			"count": 16,
+			"pieces": 7,
 			"style": "butter_lamp",
 			"zero_unmatched": true,
 			"must_protos": [
@@ -129,25 +132,25 @@ func _verify_kits() -> void:
 			],
 		},
 		"kimr": {
-			"count": 3,
+			"pieces": 1,
 			"style": "hearth_brazier",
 			"zero_unmatched": false,
 			"must_protos": ["km-house#0", "km-house#1", "km-house#2"],
 		},
 		"lizardmen": {
-			"count": 87,
+			"pieces": 83,
 			"style": "hearth_brazier",
 			"zero_unmatched": false,
 			"must_protos": ["gl-well#0", "gl-tank#0", "gl-pans#0", "gl-saltstore#0", "lk-greathall#0"],
 		},
 		"tungang": {
-			"count": 73,
+			"pieces": 73,
 			"style": "oil_lantern",
 			"zero_unmatched": false,
 			"must_protos": ["fg-wc-greathouse#0", "fg-bc-greathouse#0"],
 		},
 		"dalab": {
-			"count": 47,
+			"pieces": 47,
 			"style": "oil_lantern",
 			"zero_unmatched": false,
 			"must_protos": [],
@@ -165,7 +168,15 @@ func _verify_kits() -> void:
 
 		var linfo: Dictionary = builder.loaded_kits.get(kid, {})
 		var pcount := int(linfo.get("prototypes", 0))
-		check(pcount == int(spec["count"]), "%s: expected %d prototypes, got %d" % [kid, int(spec["count"]), pcount])
+		# every prototype the pack holds loads (its count rides the export's --variants: the modular pieces add six each)
+		var packed = KData.read_json("res://data/kits/%s.glb.json" % kid)
+		var want_n: int = int((packed as Dictionary).get("protoCount", -1)) if packed is Dictionary else -1
+		check(pcount == want_n, "%s: all %d packed prototypes loaded, got %d" % [kid, want_n, pcount])
+		var pieces := {}
+		for pkey_n: String in builder.protos.keys():
+			if pkey_n.begins_with(kid + ":"):
+				pieces[pkey_n.get_slice("#", 0)] = true
+		check(pieces.size() >= int(spec["pieces"]), "%s: at least %d pieces (WR-G0's), got %d" % [kid, int(spec["pieces"]), pieces.size()])
 
 		var kmat_rep: Dictionary = linfo.get("kmat", {})
 		check(int(kmat_rep.get("replaced", 0)) + int(kmat_rep.get("vertex_colored", 0)) > 0,

@@ -1,0 +1,48 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.868,
+    1.148
+   ],
+   "seam_before": [
+    1.739,
+    2.409
+   ],
+   "source_size": [
+    1254,
+    1254
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.3,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.15,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.55,
+   "rough_var": 0.25,
+   "seam_axes": "none",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "id": "stone.carved.spiral.circuit"
+ },
+ "source": {
+  "file": "spiral-circuit-relief.webp",
+  "sha1": "bfe4b19f8f7135ad828f0eb72156176eb191e322"
+ }
+}

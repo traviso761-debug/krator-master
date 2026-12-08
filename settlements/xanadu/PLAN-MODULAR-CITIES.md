@@ -273,12 +273,47 @@ window grids, every house with a shrine room, the spoke colour of its Order's qu
 
 **Kept:** the works (`88g`, `88l`), shrines, mills and fixed farm pieces.
 
+### 2.7 The Orders' temples in the towns (the owner, 2026-12-07)
+
+The modular temples (`XTEMPLE`, `kits/xanadu/PLAN-MODULAR-TEMPLES.md`; `XORDER.list`: `crimson` the Flashing Eye,
+`saffron` the History Monks, `gold` the Beacon, `green` Viridian Thought, `turquoise` the Iridescent Order, `blue` the Azure
+Dream, `violet` the Violet Storm, `white` the White Lily) come into the cities by the owner's rule:
+
+- **Erehwon has one modular temple of each Order: eight.** Each is drawn for its Order from the start (`XTEMPLE.temple({order})`),
+  so the Order's predisposition shapes it: about seven in ten are its first plan, the rest another plan in its dress. Tier
+  `temple`; the `great` tier stays for the Grand Temple's own landmarks. They stand on civic lots, one an Order, each in a
+  different district, and do not replace the fixed `xa_temple`, `xa_lhakhang` or the Grand Temple (landmarks, kept).
+- **Each lake has one temple of each Order between its towns, scattered round the shore, not in one town.**
+  The Orders' own monasteries do not count toward it, and a town that hosts a monastery may still take one of the lake's
+  temples: Grēṭ-Āil (the Azure Dream's head house, on the isle in Erehwon's lake), Sekriḍ's Red Monastery (the lower
+  lake) and the Iridescent Order's head house at the outlet of Lāitwāl's lake.
+  - **Erehwon's lake:** the 20 lake towns (`lk.*`), which do not include Erehwon itself, take eight temples, one a town at most.
+  - **The Lower Xanadu Lake:** its eight villages (`ll.*`, with the Landing) take eight, one each. A village under 1,000 takes the `chapel` tier.
+  - **Lāitwāl's lake:** Lāitwāl and its works villages across the lake take eight. Where there are fewer places than Orders, a place takes two, and no place takes three until every place has two.
+- **Where each one goes** is data, not hand placement: one pure function (proposed `XMODCITY.lakeTemples(towns, world)`,
+  in `88rc`) that:
+  - takes a lake's towns (key, bearing from the lake's centre, people);
+  - assigns the eight Orders, so that the temples are spread round the shore. It walks the towns by bearing and starts at a
+    seeded offset, so no two temples stand in neighbouring towns where a gap is possible;
+  - then swaps toward each Order's **affinity**, where one is on record: Viridian Thought to Ṭī-Ṭeras (tea), the Azure Dream
+    to a fishing town, the White Lily to Hoṭ-Bāṭh (the baths), the Iridescent Order toward the opal road. The affinities are
+    proposed: one line a lake, for the owner to strike or change;
+  - seeds each temple from its stable id `<lake>/<order>`, so it is the same build after build, and editing one town moves
+    only its temple.
+  
+  Each town takes its temple on a civic lot by its landmark. The tier is `temple` for a town of 2,000 or more, `chapel` below.
+- **In Godot** the temples go the way of the houses: a seed menu per Order and tier packed as protos with their rooms (MC9).
+  A town's laid json writes `key`, `order` and `v` per temple lot.
+
+**The lake's temples are one list, not twenty town decisions:** they live in the lake's records (`settlements/xanadu-lake`'s
+`XL`, the lower lake's hamlet rows), and the town pages read their own entry.
+
 ## 3. The shared layer: lot to house
 
 Every city above needs the same five pieces first. They are stage MC0.
 
 1. **The lot seed, in each town's code** (the owner, 2026-12-07; core/city is not changed). Each town's plan writes `seed = KRAND.hash(world, lot.id, 'mod')` and the menu entry `v` into every lot that draws a modular key, as Blakhed's `69bn-bk-town.js` does. Its house is then the same build after build, and a lot edit moves only that lot.
-   - The kit offers only what is the same for every town, in `kits/xanadu/extra/88v-xa-mod-city.js`: the lot boxes (`xmodDims`), the pick (items 3 and 4), and the seed-to-menu mapping. If `core/modhouse/PROPOSALS.md` P1 is taken, the pick becomes `KMODHOUSE.lotPick` and 88v keeps only Xanadu's tables.
+   - The kit offers only what is the same for every town, in `kits/xanadu/extra/88rc-xa-mod-city.js`: the lot boxes (`xmodDims`), the pick (items 3 and 4), and the seed-to-menu mapping. If `core/modhouse/PROPOSALS.md` P1 is taken, the pick becomes `KMODHOUSE.lotPick` and 88v keeps only Xanadu's tables.
    - **The menu.** A lot meant for Godot takes one of the menu's seeds (`v` in 0..N-1, MC9), so the page and Godot draw the same house. A page-only town may use the free seed.
 2. **The fit.** A modular lot box is the wealth's fixed lot (12/16/22 m; 10 m for the new small poor lot), so `kit.dims` stays one box per key. The record already keeps the house inside that lot and stands it back by `need.front`.
 3. **The pick: fixed or modular.**
@@ -288,7 +323,7 @@ Every city above needs the same five pieces first. They are stage MC0.
      - **high:** `xa_andean_*` (cholet paint, Andean massing), `xa_house_turk_*` (the Turkish timber house), the `_palopo` twins (painted), `xa_rich_d` (the haveli round its court), `xa_rich_a/b/c` (the hand-composed rich houses);
      - **low:** fixed houses that a modular frame imitates: `xa_mid_d` (a roof court with a rabsel), the `_badgir` twins (modular houses take the `badgir` top), and the plain blocks among `xa_poor_a/b/c` and `xa_mid_a/b/c`.
      
-     **As built (MC0, 2026-12-07): a hand table, `XMODCITY.DISTINCT` in `88v`,** not a measured one: the fixed defs draw from many builders and carry no signature to compare, so a measure would only restate this list. High (3): the Andean houses, the Turkish houses, the Palopó twins, `xa_rich_a`-`d`; plain (1): `xa_poor_a`-`d`, `xa_mid_a`-`c`; low (0.5): `xa_mid_d` and the `_badgir` twins. `test-modular-city.js` holds the order (a high def is drawn more often than a plain one, a plain one more than a low one). The owner looks at the table once.
+     **As built (MC0, 2026-12-07): a hand table, `XMODCITY.DISTINCT` in `88rc`,** not a measured one: the fixed defs draw from many builders and carry no signature to compare, so a measure would only restate this list. High (3): the Andean houses, the Turkish houses, the Palopó twins, `xa_rich_a`-`d`; plain (1): `xa_poor_a`-`d`, `xa_mid_a`-`c`; low (0.5): `xa_mid_d` and the `_badgir` twins. `test-modular-city.js` holds the order (a high def is drawn more often than a plain one, a plain one more than a low one). The owner looks at the table once.
 4. **The district mix** (the owner, 2026-12-07: each house draws its own style; a district may favour some mixes).
    - A district record `{id, wealth mix, frame weights, part weights, fixedShare, fixed weights}` passes through `E.house({..., mix})` to `frameOf`, `styleOf` and `fill`, which already receive `o`.
    - The weights multiply the menus' own weights, for example:
@@ -364,7 +399,7 @@ Every stage:
 | Stage | What | Pages meant to change | Done when (the checks) |
 |---|---|---|---|
 | **MC-1** | The owed M1b-M4 render: rebuild `xanadu-modular.html` and verify with interiors (held for the coordinator's go after the all-builds rebuild) | `settlements/xanadu/dist/xanadu-modular.html` | `verify.py dist/xanadu-modular.html --assert` and `?interiors=1` (furnished residence and reach audits) pass on a GPU lane; the owner looks at one row shot per wealth |
-| **MC0** | The shared layer (section 3): `88v-xa-mod-city.js` (dims, the 25 % fixed pick with `distinct` weights, the district mix, the seed-to-menu mapping), the mix weights in XMOD's `frameOf`/`styleOf`/`fill`, house and room ids | none (source and tests only) | `test-modhouse.js`, `test-modular.js` (digest unchanged without a mix), new `test-modular-city.js` with its `T.neg`s; the `distinct` list shown to the owner once |
+| **MC0** | The shared layer (section 3): `88rc-xa-mod-city.js` (dims, the 25 % fixed pick with `distinct` weights, the district mix, the seed-to-menu mapping), the mix weights in XMOD's `frameOf`/`styleOf`/`fill`, house and room ids | none (source and tests only) | `test-modhouse.js`, `test-modular.js` (digest unchanged without a mix), new `test-modular-city.js` with its `T.neg`s; the `distinct` list shown to the owner once |
 | **MC1** | New XMOD frames `terrace`, `rowend`, `hut`, and the 10 m small poor lot | `xanadu-modular.html`, the kit sheet | `test-modular*.js` over 10,000 seeds a wealth (rules, reach, residence); `test-modular-draw.js` headless; sheet `verify.py --assert` on a GPU lane; caps hold hollow |
 | **MC2** | The `yard` slot and its trade dress, with workshop rooms; the `stilt`/`ghat` and `arcade` frames | the same | as MC1, plus each yard's stock bounded by its containers (`cargo_amounts.json`); every trade in `XA_TRADES` that has a yard has its dress |
 | **MC3** | **Pilot: the lake towns, built small.** Modular keys in `XL.HOUSES`/`classes`, lot seeds and menu entries in the town's plan code, the trade as the `place` input, small lots and tight lanes (section 2.2) | the 20 `settlements/xanadu-lake` pages; the regions' town bakes via `core/world/bake_towns.py` | `node settlements/xanadu-lake/tests/test-xl-towns.js` and `test-xl-site.js`; `verify.py --assert` on three towns (one per size), then all 20 in the queue; the residence audit holds the town's population in beds; every lot inside the town's drawn radius (half the gap to the next town); `export_godot_lake_towns.js` writes `key` and `v` per lot |
@@ -377,11 +412,36 @@ Every stage:
 
 **Stages MC-1 to MC2, as built (2026-12-07, branch `claude/xanadu-modular-plan-982fd6`).**
 - **MC-1:** `xanadu-modular.html` rebuilt and verified with its interiors on the arc lane.
-- **MC0:** `kits/xanadu/extra/88v-xa-mod-city.js` (`XMODCITY`: `lotSeed`, `lotPick`, `dims`, `houseId`, `house`, `check`, `DISTINCT`) and `kits/xanadu/tests/test-modular-city.js` (the 30,000-record digest pinned, the 25 % share, the distinct order, a district's frame and part factors, the menu seeds, every option under the rules, three `T.neg`s). XMOD takes the town's options as `o.frame`, `o.mix` (`{frame, part}` factors), `o.trade` and `o.small`; a record with none is unchanged. 88v is read in place by the tests and goes on a page with the first town that uses it (MC3): the modular page carries no town.
+- **MC0:** `kits/xanadu/extra/88rc-xa-mod-city.js` (`XMODCITY`: `lotSeed`, `lotPick`, `dims`, `houseId`, `house`, `check`, `DISTINCT`) and `kits/xanadu/tests/test-modular-city.js` (the 30,000-record digest pinned, the 25 % share, the distinct order, a district's frame and part factors, the menu seeds, every option under the rules, three `T.neg`s). XMOD takes the town's options as `o.frame`, `o.mix` (`{frame, part}` factors), `o.trade` and `o.small`; a record with none is unchanged. 88rc is read in place by the tests and goes on a page with the first town that uses it (MC3): the modular page carries no town.
 - **MC1:** the frames `terrace` (a storey stepping back over the one below on each floor, depth only, so the stairs run up a shared side wall), `rowend` (a party wall to the west), `hut` (one storey, two bays), and the small poor lot (10 x 10, `o.small`).
 - **MC2:** the `yard` slots behind the house (`yard.<n>`, from the trade's table `XMOD.TRADES`: fisher, dyer, weaver, potter, beekeeper, farmer, herder, gardener, silk, devout), a back door `B.0.0` onto the yard (on a ground big enough to keep the planner's stair clear of it; a small house reaches its yard by the side passage), a workshop room on the ground for the trades that work indoors, a byre door in an ell's wing for farmers and herders; the frames `ghat` (a boat store under the home) and `arcade` (a shop row behind a pointed arcade). The sheet shows one row of each (`targets/modular/89z-rows.js`).
 - **Not done in MC2:** the yards hold no goods yet, so no `cargo_amounts.json` entries (the vats, hives and kiln are drawn empty: a town that stocks them declares them); the trades are XMOD's own table, not mapped from Xanadu's `XA_TRADES` (MC3 maps the lake towns' trades on to it).
 - **Found on the way:** `test-modular-draw.js` never measured the drawn triangles (it read the record off the wrong group). It does now, and the record's estimates run up to 1.4 x low against the drawn count (`kits/xanadu/KNOWN_ISSUES.md`, "Modular estimates").
+
+**MC9's first half, as built (2026-12-07, the same branch).**
+- **The pack:** `tools/kit_pack.py`'s `xanadu` kit takes `mod_variants: 24`, so `--export-glb xanadu` packs `xa_mod_<wealth>#0..23`
+  hollow beside the other pieces. The Erewhon pack (`godot/data/erewhon/kits/xanadu.glb`) is re-exported with its 70 keys plus the menu.
+- **The rooms:** `tools/kit_rooms.py --xa-mod 24` writes each entry's rooms and walk records under `xa_mod_<wealth>#<v>`, from
+  the record 88r draws for `(key, v)`. `XaRooms.item(key, v)` finds them, and `XaFurnish.wealth_of` already reads the wealth
+  from the key.
+- **The test:** `godot/tests/xa_furnish_test.gd` checks every entry is walkable, furnished and has beds.
+- **Still open, for MC3:** a menu entry is the default record: no context frame, trade or mix. A town lot that asks for
+  `frame`, `trade` or `small` draws a record the menu does not hold. Before MC3 writes such lots for Godot, the menu needs
+  entries keyed by option as well (`xa_mod_<wealth>~<frame|trade>#v`; the record's key hash already includes the trade and
+  `small`), or Godot takes the nearest default entry and says so.
+
+**The temples (section 2.7) ride with the stages:**
+- **MC3** adds `XMODCITY.lakeTemples` and its test:
+  - the eight Orders once a lake;
+  - none in neighbouring towns where the lake allows;
+  - the same assignment build after build;
+  - a `T.neg` for a lake with an Order missing or twice.
+
+  It also places Erehwon's lake's eight temples.
+- **MC5** places Lāitwāl's lake's eight.
+- **MC7** places the lower lake's eight (its villages are core/hamlet's).
+- **MC8** places Erehwon's eight, one an Order by district.
+- **MC9** packs the temple menu beside the houses'.
 
 MC3 needs only MC0. MC1 and MC2 can run in parallel with MC3 because the lake towns start on the existing frames. MC4 and MC5 can run side by side once MC3 lands. MC9 can start after MC3. MC8 needs MC9 and the grand-capital plan's E1-E2.
 
@@ -418,4 +478,4 @@ A native Godot drawer for every record (`KBuild`; it was MC10) is not planned: t
 
 ## 8. Questions
 
-The first draft's seven questions are answered (the owner, 2026-12-07; the top of this file). One is left, for the owner's look, not a decision now: the `distinct` table (section 3, item 3, as built in `88v`), which fixed defs get the low weight.
+The first draft's seven questions are answered (the owner, 2026-12-07; the top of this file). One is left, for the owner's look, not a decision now: the `distinct` table (section 3, item 3, as built in `88rc`), which fixed defs get the low weight.

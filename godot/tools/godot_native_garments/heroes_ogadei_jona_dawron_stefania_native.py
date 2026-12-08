@@ -1564,9 +1564,17 @@ def build_ogadei_for_sex(s: str) -> List[Dict[str, Any]]:
     brow_pt = a_s + up_u * (0.625 * h_ab) + fwd * (float(-Q_hb[2, 20, 1] + a_s[1]) + 0.004)
     med_sun = rosette(f"{px}_sun_med", brow_pt, fwd, rgt, 0.017, p_gold, n=16, thick=0.0075, rigid_joint="Head")
     h_parts: List[Part] = [hb_pt, med_sun]
+    # the studs sit on the band as the medallion does: at their azimuth, the band's mid row's reach that way + 4 mm (a
+    # fixed 11.5 cm radius put all four inside the forehead, 1.3-1.7 cm under the skin: the hero outfit audit, 2026-12-07)
+    band_mid = Q_hb[2] - a_s
+    band_mid = band_mid - np.outer(band_mid @ up_u, up_u)
     for sgn_h, tag_h in ((-1.0, "R"), (1.0, "L")):
         for idx_st, (az_st, rad_st) in enumerate(((0.14, 0.0095), (0.28, 0.0075))):
-            p_st = a_s + up_u * (0.625 * h_ab) + (fwd * math.cos(az_st) + rgt * (sgn_h * math.sin(az_st))) * 0.115
+            d_st = fwd * math.cos(az_st) + rgt * (sgn_h * math.sin(az_st))
+            d_st = d_st / np.linalg.norm(d_st)
+            reach = float((band_mid / np.linalg.norm(band_mid, axis=1, keepdims=True) @ d_st).argmax())
+            reach = float(band_mid[int(reach)] @ d_st)
+            p_st = a_s + up_u * (0.625 * h_ab) + d_st * (reach + 0.004)
             h_parts.append(rosette(f"{px}_stud_{tag_h}_{idx_st}", p_st, fwd, rgt, rad_st, p_gold, n=10, thick=0.0055, rigid_joint="Head"))
         occ = a_s + up_u * (0.58 * h_ab) - fwd * 0.118
         tail_pts = [

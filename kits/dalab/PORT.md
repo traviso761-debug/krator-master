@@ -22,6 +22,8 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 | `src/74f-dalab-census-trades.js` | 14.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Court of Return & all 12 Voth census trade buildings |
 | `src/77-dalab-trades.js` | 6.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Voth census table: plain data (0 gaps) |
 | `extra/75-dalab-lake-works.js` | 21.0 | [draw] | 4 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | Nulab lakefront & vat works |
+| `extra/87hr-dal-hall-record.js` | 1.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | DAHALL: the kit's spec on core/hall (KHALL.spec) for the Order's regional chapter (HM-17); no three.js, no DOM |
+| `extra/87hs-dal-halls.js` | 4.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Dalab's dress for vncDraw (kits/iziz-vernacular/extra/87hc, read in place) and the def dalab_hall_chapter |
 | `extra/88o-dalab-hollow-drum.js` | 4.2 | [draw] | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | dnDrumBody hollow N-gon drum shell |
 | `extra/88p-dalab-mod-record.js` | 16.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | DMOD spec on core/modhouse; no three.js, no DOM |
 | `extra/88q-dalab-mod-parts.js` | 8.5 | [draw] | 2 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | DMOD_DRAW part wrappers |

@@ -216,7 +216,25 @@ TAGS_FILES = {f: os.path.join(ROOT, 'core', d, f) for d in ('rand', 'tags')
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
 import host as khost                              # noqa: E402
 KIT_CORE_HOST = [f for f in khost.FULL if f != '40-core-edits.js'] + khost.KEYS
-SHARED_CORE = set(TAGS_FILES) | set(KIT_CORE_HOST)
+# The Order's chapterhouse on the kit sheet (core/hall PLAN-CHAPTERHOUSES.md, HM-13; 2026-12-07; src/87hr-jj-hall-record.js and
+# 87hs-jj-halls.js): core/modhouse and core/hall, the Iziz Vernacular's materials and helpers (with the Ancients' salvage materials and
+# the world-unit UVs they need) and its hall and chapter drawers and halls' furnishing pass, all read in place (the city page reads the
+# Vernacular too); the catalog's Jimjam and Oidong pieces bundled (KHALL.ORDER_PIECES: the Order's furniture in its rooms)
+_HALL = os.path.join(ROOT, 'core', 'hall')
+_VERN = os.path.join(ROOT, 'kits', 'iziz-vernacular')
+KIT_HALL_FILES = {
+    '10-core-modhouse.js': os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+    '11-core-hall.js': os.path.join(_HALL, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(_HALL, '20-core-hall-plan.js'),
+    '13-core-hall-layout.js': os.path.join(_HALL, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(_HALL, '40-core-hall-spec.js'),
+    '15-core-hall-chapter.js': os.path.join(_HALL, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(_HALL, '70-core-hall-chapter-plan.js'),
+    '69-mat-salvage.js': os.path.join(ROOT, 'kits', 'ancients', 'src', '69-mat-salvage.js'),
+    '69a-world-uv.js': os.path.join(CORE_MAT_DIR, 'opt', '69a-world-uv.js'),
+    '69b-vern-mat.js': os.path.join(_VERN, 'src', '69b-vern-mat.js'), '69c-vern-helpers.js': os.path.join(_VERN, 'src', '69c-vern-helpers.js'),
+    '87ha-vnh-hall-draw.js': os.path.join(_VERN, 'extra', '87ha-vnh-hall-draw.js'), '87hc-vnc-chapter-draw.js': os.path.join(_VERN, 'extra', '87hc-vnc-chapter-draw.js'),
+    '94h-vnh-hall-furnish.js': os.path.join(_VERN, 'extra', '94h-vnh-hall-furnish.js'),
+}
+KIT_FURN_BUNDLE = '69d1-furniture-bundle.js'
+SHARED_CORE = set(TAGS_FILES) | set(KIT_CORE_HOST) | set(KIT_HALL_FILES) | {KIT_FURN_BUNDLE}   # read in place or generated: not Jimjam's to lint
 MANIFEST_FILES = [
     '10-core.js', '12-stats.js', '30-kit.js', '32-surfaces.js', '34-kitdefs.js',
     '36-decor.js', '38-helpers2.js', '50-registry.js', '54-mat-concrete.js',
@@ -285,7 +303,10 @@ def kit_source_paths():
         if f not in files:
             files[f] = p
     khost.resolve(files, KIT_CORE_HOST)
+    for f, p in KIT_HALL_FILES.items():
+        files.setdefault(f, p)
     files[PACK_FRAGMENT] = None
+    files[KIT_FURN_BUNDLE] = None
     target_files = {f: os.path.join(KIT_TARGET, f) for f in os.listdir(KIT_TARGET) if f[:1].isdigit()}
     overlap = set(files) & set(target_files)
     if overlap:
@@ -311,6 +332,14 @@ def kit_matlib_pack():
         out.append(' %s: %s' % (json.dumps(fam), json.dumps(f, sort_keys=True)))
     return ("/* ============================== LIBRARY PACK (generated) ============================== */\n"
             "KMAT.pack('jimjam', {\n" + ',\n'.join(out) + '\n});\n')
+
+
+def kit_furn_bundle():
+    """The catalog pieces the sheet's Order chapterhouse sets down (its cuts' rooms: 94h-vnh-hall-furnish.js builds them)."""
+    for d in (('kits', 'catalog'), ('kits', 'interiors')):
+        sys.path.insert(0, os.path.join(ROOT, *d))
+    import furniture_bundle  # noqa: E402
+    return furniture_bundle.bundle(['jimjam', 'oidong'])
 
 
 def validate_kit(bodies):
@@ -341,7 +370,7 @@ def prepare_kit():
     bodies = {}
     for f, path in paths.items():
         if path is None:
-            bodies[f] = '' if BSRC.LISTING else kit_matlib_pack()
+            bodies[f] = '' if BSRC.LISTING else kit_furn_bundle() if f == KIT_FURN_BUNDLE else kit_matlib_pack()
             continue
         with io.open(path, encoding='utf-8', newline='') as src:
             bodies[f] = src.read()

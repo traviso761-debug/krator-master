@@ -106,7 +106,7 @@
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-scyvoi.js": "0a191e5787635fb652aac512b64c503ed8ce2e40d368b56cc53799689aa91e6e",
     "kits/catalog/krator-master-furniture-warcamp.js": "a265d5cdc2630a823392e9dd527b966ca5a77205b126803dbbd7e55a76b3abde",
-    "kits/catalog/krator-master-furniture-xanadu.js": "9c6aa2124a592bdb901440463f329a7a42ad15a5509580bb0bd9d7a05a1c1f0b",
+    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/tents.js": "74e6c3ba8174a5434495152af7c8ec550ccb646f5a9cbb593a1625f7e1ef566e",
@@ -423,14 +423,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tents/build-manifest.json": "d45cb6e8f3e0594e8f7bfdef6a46ff02ff8eca1c8caf8631693268a122c03436",
-    "kits/tents/dist/tents.html": "58b3b75953608121d47258f16a8868e4b7e8fed5c177c4c2111f2432889363cb",
+    "kits/tents/build-manifest.json": "ba53a969e1ea2f89f59e26847f1e6539405f666e72bb0d0bbb55f2637e83d85b",
+    "kits/tents/dist/tents.html": "3d78d124a89a606c91fcb966709821f02f45c5dc130622d3836c60b8052dd932",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    },
    "outputs_raw": {
-    "kits/tents/build-manifest.json": "d45cb6e8f3e0594e8f7bfdef6a46ff02ff8eca1c8caf8631693268a122c03436",
-    "kits/tents/dist/tents.html": "58b3b75953608121d47258f16a8868e4b7e8fed5c177c4c2111f2432889363cb",
+    "kits/tents/build-manifest.json": "ba53a969e1ea2f89f59e26847f1e6539405f666e72bb0d0bbb55f2637e83d85b",
+    "kits/tents/dist/tents.html": "3d78d124a89a606c91fcb966709821f02f45c5dc130622d3836c60b8052dd932",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    }

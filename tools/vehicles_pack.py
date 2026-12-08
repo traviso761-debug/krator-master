@@ -2579,12 +2579,19 @@ function loadCatalogPropsCollection(genTexDir) {
   const seen = new Set();
   const byCulture = {};
   const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin', 'islander', 'hookfleet', 'pirates']);
+  // --only names its pieces outright: any catalog key, not just the showcase's picks (the Xanadu sphere's interiors take
+  // 150 Xanadu pieces the showcase leaves out)
+  const onlyPick = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
+    if (onlyPick) {
+      if (onlyPick.has(A.key)) { seen.add(A.key); picked.push(A); }
+      continue;
+    }
     // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
     if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) && !/_training_/.test(A.key)) {
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_|oidong_)/.test(A.key) && !/_training_/.test(A.key)) {
       seen.add(A.key);
       picked.push(A);
       continue;

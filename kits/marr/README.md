@@ -16,5 +16,22 @@ Built on the **Iziz Vernacular contract** ([`settlements/iziz/VASSAL-KITS.md`](.
 ```bash
 python3 kits/marr/build.py
 python3 kits/marr/verify.py dist/marr-kit.html --assert --views "Overview,Mixed street — middle — eye level,Mixed street — docks — eye level"
+python3 tools/build.py kits/marr --target=halls
+python3 kits/marr/verify.py dist/marr-halls.html --assert --views "Opening,The court and the drum,The tower and the signal mast"
 python3 tools/check_trades.py kits/marr --src kits/iziz-vernacular/src --src settlements/iziz/src
 ```
+
+## The Order's Chapterhouse (`mar_hall_chapter`, HM-11b)
+
+The Order of Historians' chapter at Porta Marr (`core/hall/PLAN-CHAPTERHOUSES.md`, HM-11b: 40 monks, rank chapter; its own room
+the harbour log, the tide and ship registers) is `KHALL.chapter` set out in the Order's common form (`MRHALL`, a `KHALL.spec`:
+`extra/87hr-marr-hall-record.js`) and drawn by the Vernacular's chapter drawer (`vncDraw`, `kits/iziz-vernacular/extra/87hc`) in
+Marr's dress (`MRH_DRESS`, `extra/87hs-marr-halls.js`; seeds `38551-38599`): ochre lime wash on a cantera plinth, cantera quoins,
+cornice and storey band over an orange fascia, hipped barrel-tile roofs, shuttered casements with rejas, round-headed cantera
+doorways, cantera gate pylons, a New Orleans iron gallery along the street front, iron lacework on the court's upper gallery,
+azulejo urns of citrus, the pool a Korta de Plejar basin with a tiered fountain (its azulejo wall the Order's blue), and the tower
+a Cadiz-style torre-mirador: a rusticated socle over the sealed whisper cell, the harbour clock, an open arcaded belvedere with the
+harbour watch's glass, and the port's signal mast and yard, whose halyards hide the aerial. The Order's parts (the parabolic gate,
+the drum under its terracotta cone, the blue band, the bell) are the drawer's. Its page is the `halls` target
+(`dist/marr-halls.html`: whole, ground cut, upper cut; the Oidong culture bundled for the Order's furniture); `verify.py` adds the
+halls' checks (`hall-records`, `hall-layouts`, `chapterhouses`, chapters-only) on that page. Not placed in the city yet (C5).

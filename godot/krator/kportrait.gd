@@ -115,12 +115,38 @@ static func build_studio(at: Node3D) -> void:
 	qm.size = Vector2(4.0, 4.0)
 	back.mesh = qm
 	back.position = Vector3(0.0, 1.5, -1.1)
+	back.name = "Backdrop"
+	rim.name = "Rim"
 	var bsh := Shader.new()
-	bsh.code = "shader_type spatial;\nrender_mode unshaded;\nvoid fragment() {\n\tfloat d = distance(UV, vec2(0.5, 0.47));\n\tALBEDO = mix(vec3(0.060, 0.062, 0.075), vec3(0.010, 0.010, 0.013), smoothstep(0.0, 0.34, d));\n}\n"
+	bsh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec3 glow = vec3(0.060, 0.062, 0.075);\nvoid fragment() {\n\tfloat d = distance(UV, vec2(0.5, 0.47));\n\tALBEDO = mix(glow, vec3(0.010, 0.010, 0.013), smoothstep(0.0, 0.34, d));\n}\n"
 	var bm := ShaderMaterial.new()
 	bm.shader = bsh
 	back.material_override = bm
 	at.add_child(back)
+
+
+## the studio dressed for `p`: a preset may name its own light (its "portrait" light: a colour for the rim light and the
+## glow on the wall behind; the twins Kira and Kiri, the Sun-Dyad and the Moon-Dyad, have gold and silver-blue), else
+## the studio's own
+static func dress(at: Node3D, p: Dictionary) -> void:
+	var own := str(_hint(p, "light", "")) != ""
+	var tint := Color(str(_hint(p, "light", ""))) if own else Color(0.70, 0.84, 1.0)
+	var rim := at.get_node_or_null("Rim") as DirectionalLight3D
+	if rim != null:
+		rim.light_color = tint
+		rim.light_energy = 1.25 if own else 0.9
+	var back := at.get_node_or_null("Backdrop") as MeshInstance3D
+	if back != null and back.material_override is ShaderMaterial:
+		var g := Vector3(0.060, 0.062, 0.075)
+		if own:
+			g = Vector3(tint.r, tint.g, tint.b) * 0.16
+		(back.material_override as ShaderMaterial).set_shader_parameter("glow", g)
+
+
+## one of a preset's own portrait settings (its "portrait" dictionary: sanitize_preset keeps it), else `d`
+static func _hint(p: Dictionary, key: String, d: Variant) -> Variant:
+	var h: Variant = p.get("portrait", {})
+	return (h as Dictionary)[key] if h is Dictionary and (h as Dictionary).has(key) else d
 
 
 static func pick(id: String, n: int, salt: int) -> int:
@@ -163,8 +189,11 @@ static func face_dir(f: KCharFigure) -> Vector3:
 
 
 ## the figure turned so its FACE is at its angle to the viewer, as the pose has it now
+## (a preset may name its own: its "portrait" yaw in degrees, as the twins do, turned to show each one's own armoured
+## shoulder; else the angle is picked from its id)
 static func turn(f: KCharFigure, p: Dictionary) -> void:
-	var want := deg_to_rad(float(YAWS[pick(str(p.get("id", "")), YAWS.size(), 1)]))
+	var deg: float = float(_hint(p, "yaw", YAWS[pick(str(p.get("id", "")), YAWS.size(), 1)]))
+	var want := deg_to_rad(deg)
 	var face := face_dir(f)
 	f.rotation.y += wrapf(want - atan2(face.x, face.z), -PI, PI)
 
@@ -180,12 +209,14 @@ static func frame(f: KCharFigure, c: Camera3D, p: Dictionary) -> void:
 	if skull.size() >= 2 and float(skull[1]) > 0.0:
 		bare = (f.skeleton.global_transform * (skull[0] as Vector3)).y + float(skull[1]) * sc
 	var top := maxf(bare, crown(f, hp.y, 0.30 * sc, bare)) + 0.012 * sc
-	var bottom := hp.y - 0.27 * sc                 # the chest, under the shoulders
+	# the chest, under the shoulders (its "portrait" chest: metres under the head's joint, for one whose look is on her
+	# shoulders and arms rather than her face)
+	var bottom := hp.y - float(_hint(p, "chest", 0.27)) * sc
 	var span := top - bottom
 	var face := face_dir(f)
 	var mid := Vector3(hp.x + face.x * 0.05 * sc, (top + bottom) * 0.5, hp.z)
 	var dist := (span * 0.5) / tan(deg_to_rad(c.fov * 0.5))
-	var lift := float(LIFTS[pick(id, LIFTS.size(), 2)]) * sc
+	var lift: float = float(_hint(p, "lift", LIFTS[pick(id, LIFTS.size(), 2)])) * sc
 	c.look_at_from_position(mid + Vector3(0.0, lift, dist), mid, Vector3.UP)
 
 
@@ -204,6 +235,7 @@ func _spawn(p: Dictionary) -> bool:
 		fig._process(1.0 / 30.0)
 	turn(fig, p)
 	frame(fig, cam, p)
+	dress(stage, p)
 	return true
 
 

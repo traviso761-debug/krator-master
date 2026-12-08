@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 87,
-  "totalPieces": 3419,
+  "kitCount": 88,
+  "totalPieces": 3428,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2670,7 +2670,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 102,
+      "pieceCount": 103,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2679,6 +2679,7 @@
         "et_sample_block",
         "et_sample_heads",
         "et_sample_figures",
+        "et_sample_statue_poses",
         "et_sample_masks",
         "et_canal_house",
         "et_reed_house",
@@ -2835,6 +2836,17 @@
         "et_sample_figures": {
           "name": "Statuary: figures in the four poses",
           "w": 18.0,
+          "d": 3.0,
+          "h": 4.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": 0.5,
+          "types": [],
+          "cls": "feature"
+        },
+        "et_sample_statue_poses": {
+          "name": "Statuary: the cast statues, nine poses",
+          "w": 22.0,
           "d": 3.0,
           "h": 4.4,
           "variants": 2,
@@ -37166,7 +37178,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 167,
+      "pieceCount": 168,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -37333,6 +37345,7 @@
         "xa_orchard_plot",
         "xa_stamp_mill",
         "xa_sorting_shed",
+        "xa_beast_stable",
         "xa_mod_poor",
         "xa_mod_middle",
         "xa_mod_rich"
@@ -39712,6 +39725,21 @@
           "fw": 28.0,
           "fd": 9.0
         },
+        "xa_beast_stable": {
+          "name": "Caravan stable",
+          "w": 20.0,
+          "d": 23.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Trade",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 15.2,
+          "fd": 17.4
+        },
         "xa_mod_poor": {
           "name": "Modular house",
           "w": 12.0,
@@ -41070,6 +41098,129 @@
           ],
           "fw": 13.0,
           "fd": 16.0
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-temples": {
+      "id": "xanadu-temples",
+      "name": "Xanadu Temples & the Grand Chapels of Qiblai",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 3.0,
+      "access": "ground",
+      "pieceCount": 7,
+      "tradeCount": 0,
+      "order": [
+        "xa_temple_chapel",
+        "xa_order_house",
+        "xa_temple_grand",
+        "xa_temple_town",
+        "xa_temple_grand_hall",
+        "xa_order_house_hall",
+        "xa_temple_hall"
+      ],
+      "pieces": {
+        "xa_temple_chapel": {
+          "name": "Modular chapel",
+          "w": 19.0,
+          "d": 38.0,
+          "h": 24.0,
+          "variants": 8,
+          "family": "Modular temples — chapel",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 18.0,
+          "fd": 37.0
+        },
+        "xa_order_house": {
+          "name": "House of the Order",
+          "w": 41.0,
+          "d": 74.0,
+          "h": 38.0,
+          "variants": 2,
+          "family": "Houses of the Order of Historians",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 40.0,
+          "fd": 73.0
+        },
+        "xa_temple_grand": {
+          "name": "Grand chapel",
+          "w": 39.0,
+          "d": 70.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — the grand chapels of Qiblai",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 38.0,
+          "fd": 69.0
+        },
+        "xa_temple_town": {
+          "name": "Modular temple",
+          "w": 29.0,
+          "d": 57.0,
+          "h": 34.0,
+          "variants": 8,
+          "family": "Modular temples — town",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 28.0,
+          "fd": 56.0
+        },
+        "xa_temple_grand_hall": {
+          "name": "Grand chapel hall",
+          "w": 24.0,
+          "d": 70.0,
+          "h": 16.0,
+          "variants": 8,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 23.0,
+          "fd": 69.0
+        },
+        "xa_order_house_hall": {
+          "name": "House of the Order, its hall",
+          "w": 24.0,
+          "d": 70.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "Houses of the Order of Historians",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 23.0,
+          "fd": 69.0
+        },
+        "xa_temple_hall": {
+          "name": "Temple hall",
+          "w": 22.0,
+          "d": 44.0,
+          "h": 10.0,
+          "variants": 3,
+          "family": "Modular temples — halls",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 21.0,
+          "fd": 43.0
         }
       },
       "trades": {}

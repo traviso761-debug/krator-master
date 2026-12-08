@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* kits/xanadu/tests/test-modular-city.js: the modular houses on a town's lots (extra/88v XMODCITY; PLAN-MODULAR-CITIES.md MC0-MC2).
-   Headless, no bundle: the record (88p) and the lot layer (88v) are plain data.
+/* kits/xanadu/tests/test-modular-city.js: the modular houses on a town's lots (extra/88rc XMODCITY; PLAN-MODULAR-CITIES.md MC0-MC2).
+   Headless, no bundle: the record (88p) and the lot layer (88rc) are plain data.
      - the default records are unchanged by the town's options: the digest over 30,000 records (10,000 a wealth) is pinned;
      - a lot's seed is its id's (the same build after build; editing one lot moves only that lot's house);
      - the fixed share over 3,000 house lots is 25 % within 2 points, and a district may set its own;
@@ -19,7 +19,7 @@ require(path.join(ROOT, 'core', 'rand', '08-core-rand.js'));
 global.KRAND = globalThis.KRAND;
 const X = require(path.join(__dirname, '..', 'extra', '88p-xa-mod-record.js'));
 global.XMOD = X;
-const C = require(path.join(__dirname, '..', 'extra', '88v-xa-mod-city.js'));
+const C = require(path.join(__dirname, '..', 'extra', '88rc-xa-mod-city.js'));
 const KMH = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
 
 /* the default records: a town's options must not move a house that takes none */

@@ -107,7 +107,7 @@ async def _run(a, pack, foreign, census, extra=None):
                 print('eval:', json.dumps(await pg.evaluate(ev))[:4000])
         if a.cam:
             v = [float(t) for t in a.cam.split(',')]
-            await pg.evaluate("v=>setView(...v)", v)
+            await pg.evaluate("v=>KHOST.setView(...v)", v)   # core/host, as the views (the shell has no global setView)
             await pg.wait_for_timeout(1200)
             fn = os.path.join(a.out, a.shot or 'cam.png')
             await V.shot(fn, view='cam')

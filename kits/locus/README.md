@@ -39,3 +39,14 @@ verify; `KNOWN_ISSUES.md`). Walking: the footprints are blocks (none with `?inte
 
 Locus's `locus-kit.html` (`settlements/locus`, its `locus` target) still builds, byte for byte as before; it stays while Locus
 does (it is the same kit on Locus's whole page, with the town's sky and ground). Mungo's and Verge's pages are unchanged.
+
+## The Order's cell (2026-12-07)
+
+`python3 tools/build.py kits/locus --chapters` writes `dist/locus-chapters.html` (`verify.py dist/locus-chapters.html --assert`: the
+sheet's checks and the halls' in their chapters mode). The Order's cell at Locus, the Yuni desk (HM-08b; `core/hall/PLAN-CHAPTERHOUSES.md`,
+C3): core/hall's record at rank 'cell' (six monks, one storey, the drum their reading room, no whisper cell) drawn by core/hall's
+drawer through the fork's frame with the Yuni kit's adapter (`kits/yuni/extra/59w-yu-chapter-adapter.js`, read in place), in Locus's
+dress (`extra/59y-lc-chapter.js`): the whole on a deck on piles (the adapter's lift), the walls in the Abyss's blush limewash and the
+parapets in its other washes, the spire sheathed in tin, canvas shades over the court; the asset is in the sub-kit `locus-chapter`, so
+the kit's own sheet does not take it.
+

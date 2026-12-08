@@ -3,6 +3,7 @@
 tools/harness.py):
 
     python3 verify.py dist/highlands.html --assert [--views "Opening|Overview"] [--all-views] [--only key1,key2] [--out shots]
+    python3 verify.py dist/highlands-halls.html --assert           # the Republic's guild halls and mercenary halls
 
 The trades table (src/89-hl-trades.js, HL_TRADES) is checked against the Voth census by tools/check_trades.py, as Highlands'
 verify.py did, plus extra asserts on the Slavic procedural motifs and the 7 Hydropower defs and mechanisms."""
@@ -24,4 +25,8 @@ EXTRA_JS = r"""()=>{const R=[];
  return R;}"""
 
 if __name__ == '__main__':
-    sheet_verify.run('highlands', census=True, extra=EXTRA_JS)
+    if any(os.path.basename(a).startswith('highlands-halls') for a in sys.argv[1:]):   # build.py --halls (kits/iziz-vernacular/hall_verify.py)
+        import hall_verify
+        sheet_verify.run('highlands', extra=hall_verify.hall_js('RHALL'))
+    else:
+        sheet_verify.run('highlands', census=True, extra=EXTRA_JS)

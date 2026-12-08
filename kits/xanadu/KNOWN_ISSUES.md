@@ -148,3 +148,14 @@ against what `xmodDraw` makes: a middle house at seed 21 draws 12,170 against it
 `tests/test-modular-draw.js` never measured this before 2026-12-07 (it read the record off the wrong group), and now holds the
 drawn count under the cap plus 10 %. Raising the estimates would move every default record (the cap rule drops other parts), so
 it waits for a pass that is allowed to move the menu.
+
+## Modular houses in Godot (2026-12-07, MC9's first half)
+
+- **A few menu entries sleep no one in Godot.** `godot/xanadu/xa_furnish.gd`'s placer fits no bed in some small upper bedrooms
+  (about 3.8 x 3.9 m) where the stairwell's keep-out lands: `xa_mod_middle#8`, `#9`, `#19` and `xa_mod_rich#10`, `#23` of the 72
+  (`godot/tests/xa_furnish_test.gd` holds it to a tenth of the menu). The same limit leaves 42 of Erewhon's laid lots short of
+  beds. The fix is in the placer (a bed along the wall the flight does not reach), not in the record: the page's planner
+  furnishes the same rooms.
+- **The probe skips screens.** `tools/kit_rooms.py` no longer counts a jali or a pane (a material matching `jali|glass|glaze`)
+  as a crossing: a ray out through a jali window crossed one plane and called seven open houses solid. No earlier item's
+  result moved.
