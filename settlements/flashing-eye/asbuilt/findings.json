@@ -9,7 +9,7 @@
 "ground": 81596,
 "cells": 2430723,
 "items": 8280398,
-"ms": 740
+"ms": 211
 },
 "findings": [
 {
@@ -2406,19 +2406,6 @@
 "unit": "bath",
 "plane": 4.56,
 "code": "H4",
-"sheet": "bath/00-y4_56.svg"
-},
-{
-"kind": "unfurnished",
-"sub": "bath",
-"x": -77,
-"y": 4.56,
-"z": -51.35,
-"text": "furnished by the record (bath, 83.76 m²) but holds no piece",
-"room": "bath:1791305307.bath",
-"unit": "bath",
-"plane": 4.56,
-"code": "F1",
 "sheet": "bath/00-y4_56.svg"
 },
 {
@@ -8892,7 +8879,7 @@
 "bath:1791305307.bath": {
 "floor": 4.56,
 "ceiling": 7.15,
-"pieces": 0,
+"pieces": 9,
 "floorWhat": "mesh in interior:bath",
 "ceilWhat": "mesh in chunk:-1,-1",
 "floorTri": [
