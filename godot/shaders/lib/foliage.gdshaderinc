@@ -54,6 +54,15 @@ float fol_crown_ao(vec3 local_p) {
 	return clamp(0.46 + 0.34 * up + 0.24 * rad, 0.46, 1.0);
 }
 
+// a whole crown's inner shade (1 lit, toward 1 - b.w deep inside): p the card's point in the mesh's frame, c the crown's
+// centre, b (foot y, top y, radius, depth). The outer shell and the top keep the light; low and near the axis darkens most
+float fol_crown_shade(vec3 p, vec3 c, vec4 b) {
+	float h = clamp((p.y - b.x) / max(b.y - b.x, 1e-3), 0.0, 1.0);
+	float r = clamp(length(p.xz - c.xz) / max(b.z, 1e-3), 0.0, 1.0);
+	float open = clamp(0.62 * h + 0.78 * r * r, 0.0, 1.0);
+	return 1.0 - b.w * (1.0 - smoothstep(0.0, 0.95, open));
+}
+
 // M5 close-up midrib and lateral chevron vein relief (< 45 m, view space, derivative-free so alpha-scissor quads never shimmer)
 vec3 fol_vein_normal(vec3 view_n, vec2 uv, float depth) {
 	float fade = 1.0 - smoothstep(14.0, 45.0, depth);

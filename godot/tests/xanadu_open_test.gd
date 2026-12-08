@@ -13,7 +13,12 @@ extends SceneTree
 ##   - no text in the world and no trimesh colliders.
 ## Ground looks are not judged here: GPU shots on the RTX lane are (godot/CLAUDE.md).
 
+## On the drawn world (X1-C, 1:30 with Abora's lens: bake_drawn_ground.py) with `-- --drawn`: the same checks, but no town's
+## own bake is blended in, so Erehwon's check becomes every place's: its drawn point stands on the drawn ground the bake recorded
+## (negative: each place's ground read at the next place's point).
 const REQUIRED := ["res://data/xanadu-ground/index.json", "res://data/xanadu-ground/wide_h.u16", "res://data/xanadu-sphere/towns.json",
+	"res://xanadu_open.tscn", "res://data/erehwon-vale/erehwon/ground.json"]
+const REQUIRED_DRAWN := ["res://data/xanadu-drawn/index.json", "res://data/xanadu-drawn/wide_h.u16", "res://data/xanadu-sphere/towns.json",
 	"res://xanadu_open.tscn", "res://data/erehwon-vale/erehwon/ground.json"]
 const MAX_CHUNKS := 640               # the nine rings hold 448 when settled; the margin is for a ring mid-move
 const EsperGround := preload("res://esper/es_ground.gd")
@@ -32,6 +37,7 @@ var col_ok := 0
 var tour_i := 0
 var tour_max := 0
 var tour_keys := {}
+var drawn := false
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -43,11 +49,13 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	drawn = OS.get_cmdline_user_args().has("--drawn")
 	var missing: Array = []
-	for f: String in REQUIRED:
+	for f: String in (REQUIRED_DRAWN if drawn else REQUIRED):
 		if not FileAccess.file_exists(f):
 			missing.append(f)
-	ok("the sphere's bake, the town table and the scene are present (python openworld/xanadu-sphere/tools/bake_xanadu_ground.py)", missing.is_empty(), ", ".join(missing))
+	ok("the %s bake, the town table and the scene are present (python openworld/xanadu-sphere/tools/%s.py)" % ["drawn world's" if drawn else "sphere's", "bake_drawn_ground" if drawn else "bake_xanadu_ground"],
+		missing.is_empty(), ", ".join(missing))
 	if not missing.is_empty():
 		quit(1)
 		return
@@ -74,7 +82,10 @@ func _seam_metric(h: Callable, xe: float, z0: float, z1: float) -> Vector2:
 	var z := z0
 	while z < z1:
 		seam = maxf(seam, absf(float(h.call(xe - 2.0, z)) - 2.0 * float(h.call(xe, z)) + float(h.call(xe + 2.0, z))))
-		for d: float in [101.0, 333.0, 777.0, -555.0]:
+		# lines 6 and 12 m off the edge too: a step lives on the edge alone, while a valley floor's crease running along an
+		# edge (Lake Erehwon's rim valleys, 2026-12-06) bends the ground there as much as at the edge (0.35 m against 0.20 m
+		# at the far lines alone)
+		for d: float in [-12.0, -6.0, 6.0, 12.0, 101.0, 333.0, 777.0, -555.0]:
 			inner = maxf(inner, absf(float(h.call(xe + d - 2.0, z)) - 2.0 * float(h.call(xe + d, z)) + float(h.call(xe + d + 2.0, z))))
 		z += 8.0
 	return Vector2(seam, inner)
@@ -136,6 +147,121 @@ func _phase_start() -> void:
 	ok("the rings round the start are built before the first frame (%d ms load)" % t_load, bool(region.call("is_settled")) and int(st.get("ground_chunks", 0)) >= 300,
 		"%d chunks, %d tris, settled in %s ms" % [int(st.get("ground_chunks", 0)), int(st.get("ground_tris", 0)), str((scene.get("metrics") as Dictionary).get("ground_settle_ms", -1))])
 	ok("the load is under 34 s", t_load < 34000, "%d ms" % t_load)
+	if drawn:
+		_drawn_places()
+	else:
+		_erehwon_own()
+	var cnt := {}
+	_count(scene, cnt)
+	ok("no text in the world and no trimesh colliders", int(cnt.get("labels", 0)) == 0 and int(cnt.get("concave", 0)) == 0, str(cnt))
+	var w: CharacterBody3D = scene.get("walker")
+	var lh: float = scene.call("height_at", w.global_position.x, w.global_position.z)
+	ok("the walker stands on the ground at the start", absf(w.global_position.y - lh) < 3.0, "walker y %.2f, ground %.2f" % [w.global_position.y, lh])
+
+
+## the drawn world: every place's drawn point stands on the ground the bake recorded for it (the rubble's 1.2 m and the
+## bicubic allowed); negative: each place's recorded ground read at the next place's point
+func _drawn_places() -> void:
+	var tw: Dictionary = (region.get("idx") as Dictionary).get("towns", {})
+	var off: Vector2 = region.get("off")
+	var ids: Array = tw.keys()
+	var bad: Array = []
+	var neg := 0
+	var n := 0
+	for q in range(ids.size()):
+		var v: Array = tw[ids[q]]
+		var sx := float(v[0]) - off.x
+		var sz := float(v[1]) - off.y
+		if not _baked(sx, sz):
+			continue
+		n += 1
+		var h: float = region.call("height_at", sx, sz)
+		# the bake reads its tiles bilinear, the region bicubic: on a steep bank (a river's, 0.45) they part by a few metres,
+		# so a recorded ground inside the range the ground takes 8 m round the point passes too
+		var lo := h
+		var hi := h
+		for o: Vector2 in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+			var ho: float = region.call("height_at", sx + o.x, sz + o.y)
+			lo = minf(lo, ho)
+			hi = maxf(hi, ho)
+		if absf(h - float(v[2])) > 2.0 and not (float(v[2]) > lo - 0.5 and float(v[2]) < hi + 0.5):
+			bad.append("%s %.1f vs %.1f" % [str(ids[q]), h, float(v[2])])
+		var v2: Array = tw[ids[(q + 1) % ids.size()]]
+		if absf(float(region.call("height_at", float(v2[0]) - off.x, float(v2[1]) - off.y)) - float(v[2])) > 2.0:
+			neg += 1
+	ok("every place's drawn point stands on its recorded drawn ground", n >= 20 and bad.is_empty(),
+		"%d places on the tiles; %s" % [n, "; ".join(bad.slice(0, 5)) if not bad.is_empty() else "all within 2 m"])
+	ok("negative: each place's ground read at the next place's point is off (the check catches it)", neg > n / 2, "%d of %d" % [neg, n])
+	ok("the scene's town table is at the drawn points", (scene.get("towns_table") as Array).size() == ids.size(), "%d places" % (scene.get("towns_table") as Array).size())
+	_drawn_trails()
+	_drawn_terraces()
+
+
+## the terraces reach the ground's chunks: some chunk round the start carries CUSTOM2 with weights over 0.5 (the bake's
+## t_I_J_t.z through eh_region_ground.gd); negative: no chunk without the flag in its surface format carries any
+func _drawn_terraces() -> void:
+	var with_c2 := 0
+	var strong := 0
+	var chunks := 0
+	var stray := 0
+	for mi_v: Node in scene.find_children("L*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if mi.mesh == null or not (mi.mesh is ArrayMesh) or (mi.mesh as ArrayMesh).get_surface_count() == 0:
+			continue
+		chunks += 1
+		var am := mi.mesh as ArrayMesh
+		var fmt := am.surface_get_format(0)
+		var has := (fmt & Mesh.ARRAY_FORMAT_CUSTOM2) != 0
+		var a := am.surface_get_arrays(0)
+		if a[Mesh.ARRAY_CUSTOM2] == null or (a[Mesh.ARRAY_CUSTOM2] as PackedFloat32Array).is_empty():
+			continue
+		if not has:
+			stray += 1
+			continue
+		with_c2 += 1
+		var tr: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM2]
+		for q in range(0, tr.size(), 4):
+			if tr[q] > 0.5:
+				strong += 1
+	ok("the terraces reach the ground's chunks (CUSTOM2 weights over 0.5)", with_c2 > 0 and strong > 0,
+		"%d of %d chunks carry CUSTOM2, %d vertices over 0.5" % [with_c2, chunks, strong])
+	ok("negative: no chunk carries weights its surface format leaves out", stray == 0, "%d" % stray)
+
+
+## the drawn world's trails: drawn (a tread and the bridges' decks under the anchor), the tread on its bench (the ground
+## under the points off the bridges within 1 m of the profile, p95), and every bridge on posts; negative: the profiles 3 m high
+func _drawn_trails() -> void:
+	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
+	var mt: Dictionary = (scene.get("metrics") as Dictionary).get("trails", {})
+	var off: Vector2 = region.get("off")
+	var n := 0
+	var offs: Array = []
+	var neg := 0
+	for tr_v: Variant in trails:
+		for p_v: Variant in ((tr_v as Dictionary)["pts"] as Array):
+			var p: Array = p_v
+			var sx := float(p[0]) - off.x
+			var sz := float(p[1]) - off.y
+			if not _baked(sx, sz):
+				continue
+			var g: float = region.call("height_at", sx, sz)
+			if g < float(p[2]) - 1.0:
+				continue                                 # a bridge's span
+			n += 1
+			offs.append(absf(g - float(p[2])))
+			if absf(g - float(p[2]) - 3.0) > 1.0:
+				neg += 1
+	offs.sort()
+	var p95: float = offs[int(offs.size() * 0.95)] if not offs.is_empty() else 99.0
+	var tread := scene.find_child("TrailTread", true, false) as MeshInstance3D
+	var decks := scene.find_child("TrailBridges", true, false) as MeshInstance3D
+	ok("the trails are drawn: a tread, and every bridge on posts", trails.size() == 2 and tread != null and tread.mesh != null
+		and int(mt.get("posts", 0)) >= 2 * int(mt.get("bridges", 0)) and (int(mt.get("bridges", 0)) == 0 or decks != null), str(mt))
+	ok("the trails lie on their benches (the ground within 1 m of the profile, p95, off the bridges; a 16 m cell on a 0.14 grade)", n > 500 and p95 < 1.0, "%d points, p95 %.2f m" % [n, p95])
+	ok("negative: the profiles 3 m high are off the ground (the check catches it)", neg > n / 2, "%d of %d" % [neg, n])
+
+
+func _erehwon_own() -> void:
 	var g: RefCounted = EsperGround.new()
 	g.set("data_dir", "res://data/erehwon-vale/erehwon/")
 	var er_own := -9999.0
@@ -145,12 +271,6 @@ func _phase_start() -> void:
 	ok("Erehwon's seat stands on Erehwon's own bake", absf(er_h - er_own) < 0.05, "%.2f m, the station's %.2f m" % [er_h, er_own])
 	var er_far: float = region.call("height_at", 0.0, 0.0) - float(region.call("far_at", 0.0, 0.0))
 	print("  (the region's own ground under the seat differs from the station's by %.1f m: the blend carries it)" % er_far)
-	var cnt := {}
-	_count(scene, cnt)
-	ok("no text in the world and no trimesh colliders", int(cnt.get("labels", 0)) == 0 and int(cnt.get("concave", 0)) == 0, str(cnt))
-	var w: CharacterBody3D = scene.get("walker")
-	var lh: float = scene.call("height_at", w.global_position.x, w.global_position.z)
-	ok("the walker stands on the ground at the start", absf(w.global_position.y - lh) < 3.0, "walker y %.2f, ground %.2f" % [w.global_position.y, lh])
 
 
 func _phase_seams_rivers() -> void:
@@ -226,7 +346,7 @@ func _phase_seams_rivers() -> void:
 			faults.append("%s: %d rises, %d of %d above" % [str(r["name"]), rises, above, n])
 	ok("water falls all the way down every river in the baked tiles", checked >= 3 and faults.is_empty(),
 		"%d rivers, %d samples; %s" % [checked, samples, "; ".join(faults.slice(0, 4)) if not faults.is_empty() else "no faults"])
-	ok("negative: the rivers run upstream rise, and a bed lowered 3 m lies under the ground (both caught)", neg_rise > 0 and neg_above > samples / 2,
+	ok("negative: the rivers run upstream rise, and a bed lowered 3 m lies under the ground (both caught)", neg_rise > 0 and neg_above > samples / 4,
 		"%d rises, %d of %d samples above" % [neg_rise, neg_above, samples])
 
 

@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "garden",
- "name": "Gārdan",
+ "name": "Gārdans-Brāit",
  "site": "sxanlkgarden01",
  "pin_px": [
   836,
   1506.91
  ],
  "page": "settlements/xanadu-lake",
- "note": "Gārḍan's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('garden', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Gārdans-Brāit's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('garden', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

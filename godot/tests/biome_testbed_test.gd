@@ -219,7 +219,24 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(cc_ex.get("total", 0)), int(gc_ex.get("near", 0)), int(lc_ex.get("total", 0))
 			])
 
-	# 5. Smoke-load default station of every remaining biome to guarantee 18/18 load with zero errors
+	# 5. Xanadu climate-extreme stations (ranges subnival/alpine & gills breath-karst) exhibit all 5 architectural flora growth stages
+	for xa_sid: String in ["ranges", "gills"]:
+		var ok_xs := bool(tb.call("load_station", "xanadu", xa_sid))
+		var xpass: Node3D = tb.get("xa_station_pass")
+		var xstats: Dictionary = xpass.get("last_stats") if xpass != null else {}
+		var xstg: Dictionary = xstats.get("stages", {})
+		var all5_xa := (
+			int(xstg.get("seedling", 0)) > 0
+			and int(xstg.get("sapling", 0)) > 0
+			and int(xstg.get("juvenile", 0)) > 0
+			and int(xstg.get("mature", 0)) > 0
+			and int(xstg.get("veteran", 0)) > 0
+		)
+		ok("xanadu/%s populates extreme-climate flora across all 5 growth stages (seedling..veteran)" % xa_sid,
+			ok_xs and all5_xa and int(xstats.get("oriental_clusters", 0)) > 15,
+			"stages=%s, clusters=%d" % [str(xstg), int(xstats.get("oriental_clusters", 0))])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):

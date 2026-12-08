@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "boatyard",
- "name": "Bot-Yārd",
+ "name": "Sanles-Sī",
  "site": "sxanlkboatyard01",
  "pin_px": [
   846,
   1509.88
  ],
  "page": "settlements/xanadu-lake",
- "note": "Boṭ-Yārḍ's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('boatyard', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Sanles-Sī's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('boatyard', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

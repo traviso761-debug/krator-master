@@ -9,7 +9,7 @@ On map 5.1 with edit 7 re-run (5f659c054) and Phēr's polish (`tools/scale-model
 - **The cut** (`openworld/SITES.json`, region `xanadu-north-shore`; `tools/scale-model/cut_site.py`): px 808-884 by 1446-1514,
   500 m cells.
   - Phēr's square (16 km) stops a row short of the long isle.
-  - Māuṭh, Ōlḍ-Thalaba and Ḍāiyar are small squares joined by corridors along the shore, east to Ḍāiyar.
+  - Romāntik-Kāzam, Ansestral-Bhōis and Dalsimar are small squares joined by corridors along the shore, east to Dalsimar.
   - The Thalaba road's two halts, the Qol ford and the Qol head, carry its corridors up the Qol Siṭrīm's valley to Thalaba.
   - The long isle (Grēṭ-Āil) is held out of the cut: since edit 46 (Mount Abora, 111 cells) it reaches into Phēr's
     square, so the region row's `hold_out` takes the whole isle out (`extract_region.py --minus`, the dry cells joined to
@@ -20,7 +20,7 @@ On map 5.1 with edit 7 re-run (5f659c054) and Phēr's polish (`tools/scale-model
   `core/world/41l-world-landforms.js` from `region.json`'s `landforms`.
 - **The rivers:** the Qol Siṭrīm and the Swīṭ Siṭrīm (Phēr's stream, `r_pher_swit`), named rivers of the model.
 - **The towns' own ground** (`openworld/SITES.json`'s `towns`, `core/world/bake_towns.py`): Phēr's (`settlements/pher`, step P7)
-  and the lake towns' (`settlements/xanadu-lake`: Qōqō, Nēṭ, Malbari and Hāibh west of Phēr, Māuṭh, Ōlḍ-Thalaba and Ḍāiyar
+  and the lake towns' (`settlements/xanadu-lake`: Milk-Pāradāis, Wēning-Mūn, Phlōting-Hēr and Hani-Dyū west of Phēr, Romāntik-Kāzam, Ansestral-Bhōis and Dalsimar
   east of it) inside their footprints, the band easing back to the region's.
 - **The sites** (`src/48-world-site.js`, baked by `core/world/bake_sites.py` to `plan/sites.json`):
   - Phēr's ring: six farming villages on the rim plain, on core/hamlet's `xanadu` row, drawn with the Xanadu kit (XAK).

@@ -32,9 +32,9 @@ function xlPeople(T){const O={inited:false,problems:[],CELL:12},key=T.key,S=T.sp
  /* the crews (the tune's lakeTown, its rules read here: fishing unless the town lives by its landing; a half crew a trade) */
  const people=P.length,crew=Math.min(400,Math.round(people*.45)),fishing=['weaver','pottery','quarry','boatyard'].indexOf(key)<0;
  const goods=Object.keys(TU.make||{}).filter(g=>g!=='brocade'),stalls=T.place.filter(p=>p.kind==='stall');
- /* the works' hands: the tune's crews where it names the town's goods (half the crew a good; Wībhar's looms 300, its own
+ /* the works' hands: the tune's crews where it names the town's goods (half the crew a good; Thrāis-Wībh's looms 300, its own
     works record), and PROPOSED eight a works building the page lays that the tune has no good for (the plans' trades:
-    Māuṭh's, Nēṭ's nets and so on), at most three in ten of the town */
+    Romāntik-Kāzam's, Wēning-Mūn's nets and so on), at most three in ten of the town */
  const worksN=T.place.filter(p=>p.kind==='work'&&!/^xa_(boatshed|fish_racks|net_loft|quay|ghat)$/.test(p.key)).length;
  const hands=goods.length*Math.round(crew*.5)+(key==='weaver'?300:0)+(goods.length?0:worksN*8);
  const SHARE=[['fisher',fishing?Math.round(crew*.5):0],['porter',fishing?0:10],['worker',Math.min(Math.round(people*.3),hands)],

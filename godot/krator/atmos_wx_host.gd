@@ -45,6 +45,13 @@ var _res_f := PackedFloat32Array()
 var _res_t := 0.0                # the clock the map in flight was drawn at
 var _up_t := 0.0                 # the clock the uploaded map was drawn at
 var _up_box := Vector4(0, 0, 1, 0)
+## A FLOATING ORIGIN (xanadu_open.gd: the scene's frame re-seated every 4 km): the cells live in the world's frame, the camera
+## and the map's box in the local one. `frame_offset` is the local frame's origin in the world's (x, z); the scene sets it on
+## each rebase. The cells are sampled at local + offset, the box uploaded in local metres, so a rebase moves no cloud. Zero
+## (every scene without a floating origin) changes nothing
+var frame_offset := Vector2.ZERO
+var _res_off := Vector2.ZERO     # the offset the map in flight was drawn at
+var _up_off := Vector2.ZERO      # and the uploaded one's
 
 
 func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node) -> void:
@@ -83,7 +90,7 @@ func _process(dt: float) -> void:
 	if cam == null:
 		return
 	var tt := clock()
-	var p := cam.global_position
+	var p := cam.global_position + Vector3(frame_offset.x, 0.0, frame_offset.y)
 	live = C.call("weather_at", p.x, p.z, tt, S)
 	_feed()
 	_ride(tt)
@@ -107,6 +114,7 @@ func _process(dt: float) -> void:
 	_cz = cz
 	_res_box = Vector4(cx, cz, span, 1.0)
 	_res_t = tt
+	_res_off = frame_offset
 	_task = WorkerThreadPool.add_task(func() -> void:
 		var u0 := Time.get_ticks_usec()
 		_res = C.call("cover_map", S, tt, cx, cz, n, span)
@@ -127,7 +135,9 @@ static func _floats(res: PackedFloat64Array, n: int) -> PackedFloat32Array:
 func _ride(tt: float) -> void:
 	if _up_box.w < 0.5:
 		return
-	var b := Vector4(_up_box.x + float(S.get("vx", 0.0)) * (tt - _up_t), _up_box.y + float(S.get("vz", 0.0)) * (tt - _up_t), _up_box.z, 1.0)
+	# the box in the world's frame (as drawn) less the local frame's origin now: a rebase since the draw moves it with the frame
+	var b := Vector4(_up_box.x + _up_off.x - frame_offset.x + float(S.get("vx", 0.0)) * (tt - _up_t),
+		_up_box.y + _up_off.y - frame_offset.y + float(S.get("vz", 0.0)) * (tt - _up_t), _up_box.z, 1.0)
 	RenderingServer.global_shader_parameter_set("atm_wx_box", b)
 	var sm: ShaderMaterial = sky.get("mat") if sky != null else null
 	if sm != null:
@@ -135,8 +145,9 @@ func _ride(tt: float) -> void:
 	box = b
 
 
-## draw the map now, on this thread (the tests and the first frame)
+## draw the map now, on this thread (the tests and the first frame); x, z in the world's frame (local + frame_offset)
 func redraw_now(x: float, z: float) -> void:
+	_res_off = frame_offset
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -166,13 +177,22 @@ func _upload() -> void:
 	_tex.update(_img)
 	_up_t = _res_t
 	_up_box = _res_box
+	_up_off = _res_off
 	_ride(clock())
 	stats["map_draws"] = int(stats["map_draws"]) + 1
+
+
+## the Atmos autoload's own named weathers (atmos.gd weather_target): the host hands the eye's weather to them, the cells still
+## shaping the clouds, and the sky takes the cover each names. "live" and "clear" are as they were (Oidong, Guari)
+const NAMED_COVER := {"rain": 0.7, "storm": 0.9, "fog": 0.35, "auto": 0.0}
 
 
 ## the eye's weather into the Atmos autoload (mode live) and the sky
 func _feed() -> void:
 	var A := get_node_or_null("/root/Atmos")
+	if NAMED_COVER.has(mode):
+		_feed_named(A)
+		return
 	var w := live if mode == "live" else {"rain": 0.0, "fog": 0.0, "wet": 0.0, "wind": 1.0, "snow": 0.0, "ash": 0.0, "dust": 0.0, "storm": 0.0, "cover": 0.0, "dark": 0.0}
 	if A != null:
 		A.set("weather_on", true)
@@ -184,6 +204,18 @@ func _feed() -> void:
 		# the sky where the cells are, so the eye's own weather adds no cover
 		var grey := clampf(0.8 * float(w.get("rain", 0.0)) + 0.85 * float(w.get("snow", 0.0)) + 0.9 * float(w.get("ash", 0.0)) + 0.45 * float(w.get("fog", 0.0)), 0.0, 1.0)
 		sky.set("weather", {"cover": 0.0, "grey": grey, "wet": float(w.get("wet", 0.0))})
+
+
+## a named weather: the autoload steps toward it (its rain, fog, wet and wind eased in), the sky greys by the same law as live
+func _feed_named(A: Node) -> void:
+	var W: Dictionary = {}
+	if A != null:
+		A.set("weather_on", true)
+		W = A.get("W")
+		W["mode"] = mode
+	if sky != null:
+		var grey := clampf(0.8 * float(W.get("rain", 0.0)) + 0.45 * float(W.get("fog", 0.0)), 0.0, 1.0)
+		sky.set("weather", {"cover": float(NAMED_COVER[mode]), "grey": grey, "wet": float(W.get("wet", 0.0))})
 
 
 func _exit_tree() -> void:

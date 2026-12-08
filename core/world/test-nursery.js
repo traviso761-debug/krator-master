@@ -51,4 +51,33 @@ const soup = run(HARVEST, false);
 T.ok('a triangle-soup item (INDEX_ITEMS off) merges as before', soup.same && soup.n === 24, JSON.stringify(soup));
 T.neg('negative: the harvest reading the vertex list gives 12 corners for 8 triangles, not the drawn ones',
   src => run(src, true).same, OLD, HARVEST);
+// THE NURSERY'S KEEP-CLEAR LIST (45-world-host.js nursery/world). Every prototype grows at the stage's origin. A floor
+// patch's rocks were kept in the one list and blocked the next tree's boughs and crowns there (the Xanadu library's bare
+// and floating crowns, 2026-12-07). Each grow now starts on an empty list, and world() hands the world's own list back.
+{
+  const HS = fs.readFileSync(path.join(__dirname, '45-world-host.js'), 'utf8');
+  const i0 = HS.indexOf(' nursery(profile,origin){'), i1 = HS.indexOf(' fieldSource(', i0);
+  T.ok('45 holds the nursery and world() this test lifts', i0 >= 0 && i1 > i0, [i0, i1]);
+  const METHODS = HS.slice(i0, i1);
+  const host = fixed => {
+    const body = fixed ? METHODS : METHODS.replace(/\n\s*if\(!OBS\.held\)[^\n]*\},/, '},').replace(/\n\s*if\(OBS\.held\)[^\n]*\}\},/, '},');
+    const ctx = vm.createContext({ BIO: { host: { obstacles: [] } } });
+    vm.runInContext('var lx=0;const SRC={};const OBS={held:false,world:null};var H={' + body + '};', ctx);
+    return ctx;
+  };
+  // a floor patch drops a rock at the origin, then a tree asks there; then the world asks for its own list
+  const run = fixed => {
+    const ctx = host(fixed), B = ctx.BIO, worldList = B.host.obstacles;
+    worldList.push({ x: 900, z: 900, r: 4 });
+    vm.runInContext('H.nursery({},[0,0])', ctx); B.host.obstacles.push({ x: 0, z: 0, r: 3 }); vm.runInContext('H.world()', ctx);
+    vm.runInContext('H.nursery({},[0,0])', ctx);
+    const treeSees = B.host.obstacles.filter(q => Math.hypot(q.x, q.z) < 10).length;
+    vm.runInContext('H.world()', ctx);
+    return { treeSees, worldBack: B.host.obstacles === worldList, worldLen: worldList.length };
+  };
+  const good = run(true);
+  T.neg('a tree grows on an empty keep-clear list: the patch before it leaves no rock at the origin',
+    r => r.treeSees === 0, run(false), good);
+  T.ok('world() hands the world its own list back, untouched by the nursery', good.worldBack && good.worldLen === 1, JSON.stringify(good));
+}
 T.done();

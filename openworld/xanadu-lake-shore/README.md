@@ -11,8 +11,8 @@ On map 5.1 with edit 7 re-run (5f659c054), at 1:1 on `core/world`:
 - **The cut** (`openworld/SITES.json`, region `xanadu-lake-shore`; `tools/scale-model/cut_site.py`): box px 798-890 by
   1482-1542 (origin px 844,1512), 500 m cells (upsample 4).
   - Erehwon's square (30 km, its row in SITES.json, which xanadu-oidong-highrift also lists): px 826-856 by 1502-1532.
-  - The thirteen shore towns, Ālph-Hēḍ (876,1503) round the south and west shore to Siṭāq (812,1495): 6 km squares
-    joined in order by 10 km corridors along the shore; Erehwon joined to its two nearest, Gārḍan and Boṭ-Yārḍ.
+  - The thirteen shore towns, Sēkrid-Rībhar (876,1503) round the south and west shore to Chāph-Phlēl (812,1495): 6 km squares
+    joined in order by 10 km corridors along the shore; Erehwon joined to its two nearest, Gārdans-Brāit and Sanles-Sī.
   - The three small isles, Wesṭ-Āil (831,1499), Lāiṭ-Hāus (864,1503) and Bē-Āil (844.1,1511.5): 3 km squares.
   - The long isle (Grēṭ-Āil, 845,1500) is not a site here (its page is `settlements/azure-dream`), but Erehwon's square
     reaches its south half, so its ground is in the cut.
@@ -24,7 +24,7 @@ On map 5.1 with edit 7 re-run (5f659c054), at 1:1 on `core/world`:
   - Erehwon's ring: five farming villages and a ranch on core/hamlet's `xanadu` row, drawn with the Xanadu kit (XAK).
     The spec is xanadu-oidong-highrift's, copied (not moved), planned with that region's world seed.
   - The shore towns: sites with no hamlets; their towns' own ground is `settlements/xanadu-lake`'s (`SITES.json`'s `towns`,
-    `core/world/bake_towns.py`), Hoṭ-Bāṭh among them since 2026-11-23.
+    `core/world/bake_towns.py`), Māiti-Phāuntan among them since 2026-11-23.
   - The isles: Wesṭ-Āil, Lāiṭ-Hāus and Bē-Āil, each two fishing villages at its two ends (core/hamlet, the fishers' row).
   - **The countryside sample** (`core/world/48v-world-sample.js`, `88r-world-sample.js`; `WORLD_SAMPLE` in `src/48-world-site.js`;
     settlements/xanadu/HAMLETS-PLAN.md section 3, step H2): the province's bulk villages laid at load near nothing named, one at

@@ -149,7 +149,7 @@ west road climbs out of the caldera and a farm village on the rim plain below it
 100-300 m runs out about 40 km to foothills at 1,100-1,600 m and the western highlands (3,000-5,800 m) behind them. Both are
 P1 (Lēk-Shor), tithing to Erehwon through Phīsh-Mārkiṭ's market, and both can stand on `openworld/xanadu-lake-shore` now: two
 new sites (`model: false` rows in `openworld/SITES.json`) with corridors from Phīsh-Mārkiṭ, and the region's cut widened west
-(its frame's origin pinned, as the north shore's was for Hāibh, so the land already baked does not move). Records with their
+(its frame's origin pinned, as the north shore's was for Hani-Dyū, so the land already baked does not move). Records with their
 build.
 
 | Site (*proposed*) | Village (*proposed* name) | px | Ground (the model) | Focus | People |
@@ -158,7 +158,7 @@ build.
 | `sxanrimfarm01` | **Rim-Phārm** (Rim Farm): the plain's farm village | 795,1482 | 105 m, flat; the Barāiṭ Ḍrāi (a wadi, 4.9 m³/s) 1 km off | `farming` (grain on the rim plain, watered from the wadi in the wet season) | 240 |
 
 **Built (2026-11-23, step H6).** The two sites and the Lake Shore cut widened west to them are in (`openworld/SITES.json`,
-origin pinned; Siṭāq's and Phīsh-Mārkiṭ's fits redone on it), and both villages stand whole at their sites' points. The survey of
+origin pinned; Chāph-Phlēl's and Phīsh-Mārkiṭ's fits redone on it), and both villages stand whole at their sites' points. The survey of
 the 1:1 ground found it good over both 6 km squares (KSITES.groundOk at 40 m: nothing wet, nothing out, 3 and 4 steep points of
 22,801; slope 0.05 at the median, 0.11 at the 90th centile). The refusals were the village's frame, not the ground: a village set
 at its site's own point (`near: [0, 0]`) has its link (the site) on its own green, so core/hamlet's lanes had no direction and

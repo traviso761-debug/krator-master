@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "mulberry",
- "name": "Malbari",
+ "name": "Phlōting-Hēr",
  "site": "sxanlkmulberry01",
  "pin_px": [
   825,
   1488
  ],
  "page": "settlements/xanadu-lake",
- "note": "Malbari's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('mulberry', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Phlōting-Hēr's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('mulberry', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

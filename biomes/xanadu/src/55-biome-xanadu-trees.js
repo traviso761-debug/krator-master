@@ -150,7 +150,7 @@ B[1]=function(T,st,lv){const S=SP[1],H=T.H,rb=T.rb,ti=T.seed%3;
  const nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),cy=T.y0+H*.66,spots=[];
  for(let k=0;k<nB;k++){const u=lerp(.32,.85,(k+rr(0,.8))/nB),a=a0+k*GOLD,el=rr(.75,1.1),len=T.crownR*rr(.8,1.2)*(1.1-u*.5),r0=clamp(rAt(u)*.45,.12,.5);
   const pts=treeGrow({x:T.x,y:T.y0+H*u,z:T.z},dirOf(a,el),len,r0,.08,4,-.05,.08);if(!limbOk(pts))continue;
-  if(lv===2)limb(S,pts,st,{flutes:4,fluteA:.06,twist:.6});else rodsAlong(pts,4,r0,.08,rodCol(S,ti));
+  limb(S,pts,st,lv===2?{flutes:4,fluteA:.06,twist:.6}:{seg:4});
   for(let i=1;i<=4;i++)spots.push(pts[i]);}
  spots.push({x:T.x,y:T.y0+H*.96,z:T.z});
  const cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){const sz=rr(1.8,3)*Math.min(1.2,H/20);clumpAt('ginkgo',...near(p,rr(-1,1),0+rr(-.3,.8),rr(-1,1)),sz,.6,hc,T.x,cy,T.z,T.crownR,H*.35,c2||irid(S));st.clumps++;}});
@@ -256,7 +256,7 @@ B[5]=function(T,st,lv){const S=SP[5],H=T.H,rb=T.rb;
  const hB=H*rr(.35,.5),top=bole(T,S,hB,rAt,{fam:'xbark0',flutes:5,fluteA:.24,twist:rr(.9,1.6)*(rng()<.5?-1:1),buttress:.5,bh:.8,nb:4,vs:1.4,seg:lv===2?18:10,urep:1.2});
  const nL=ri(2,3),a0=rr(0,TAU),hc=vary(pick(S.leaf),.02,.05,.04),cy=T.y0+H*.8;
  for(let k=0;k<nL;k++){const a=a0+k/nL*TAU+rr(-.4,.4),pts=treeGrow({x:top.x,y:top.y-.4,z:top.z},dirOf(a,rr(.5,.9)),T.crownR*rr(.7,1.1),rAt(hB/H)*.55,.08,5,-.02,.25);
-  if(lv===2)limb(S,pts,st,{fam:'xbark0',seg:7,flutes:4,fluteA:.18,twist:1.2});else rodsAlong(pts,5,pts[0].r,.1,rodCol(S,k));
+  limb(S,pts,st,lv===2?{fam:'xbark0',seg:7,flutes:4,fluteA:.18,twist:1.2}:{fam:'xbark0',seg:4});
   for(let i=2;i<=5;i++){const p=pts[i];for(let c=0,m=lv===2?2:1;c<m;c++){clumpAt('olive',...near(p,rr(-1,1),0+rr(0,1),rr(-1,1)),rr(1.6,2.4),.55,hc,T.x,cy,T.z,T.crownR,H*.3,C(pick(PAL.irid.SG)));st.clumps++;}
    // the olives: striped like the bole, hanging in twos and threes under the silver leaves, near trees only (the kit's
    // hash h3, not the shared rng, so the trees built after this one keep their draws)
@@ -278,9 +278,13 @@ B[7]=function(T,st,lv){const S=SP[7],H=T.H,rb=T.rb,oa=T.outA!=null?T.outA:rr(0,T
  const top=bole(T,S,H*.7,rAt,{lean:[Math.cos(oa)*lk,Math.sin(oa)*lk],vs:6,buttress:.25,nb:4});
  const hc=vary(pick(S.leaf),.02,.06,.05),cx=top.x+Math.cos(oa)*T.crownR*.35,cz=top.z+Math.sin(oa)*T.crownR*.35,cy=T.y0+H*.82,nB=lv===2?ri(S.boughs[0],S.boughs[1]):3,spots=[];
  for(let k=0;k<nB;k++){const a=oa+(k/nB-.5)*2.6+rr(-.3,.3),pts=treeGrow({x:top.x,y:top.y-rr(0,H*.25),z:top.z},dirOf(a,rr(.45,.9)),T.crownR*rr(.7,1.1),rAt(.6)*.5,.08,4,-.05,.08);
-  if(!limbOk(pts))continue;if(lv===2)limb(S,pts,st,{seg:5});else rodsAlong(pts,pts.length-1,pts[0].r*.6,.06,rodCol(S,0));for(let i=2;i<=4;i++)spots.push(pts[i]);}
- if(T.inA!=null){const pts=treeGrow({x:top.x,y:top.y-2,z:top.z},dirOf(T.inA,.35),T.reachIn||T.crownR,rAt(.6)*.4,.08,4,.02,.05);if(limbOk(pts,1)){if(lv===2)limb(S,pts,st,{seg:5});else rodsAlong(pts,pts.length-1,pts[0].r*.6,.06,rodCol(S,0));for(let i=2;i<=4;i++)spots.push(pts[i]);}}
- spots.push({x:cx,y:T.y0+H*.97,z:cz});
+  /* bark tubes at the mid level too (2026-12-08): rods are a material of their own and read as a pale change of colour at the bole's top */
+  if(!limbOk(pts))continue;limb(S,pts,st,{seg:lv===2?5:4});for(let i=2;i<=4;i++)spots.push(pts[i]);}
+ if(T.inA!=null){const pts=treeGrow({x:top.x,y:top.y-2,z:top.z},dirOf(T.inA,.35),T.reachIn||T.crownR,rAt(.6)*.4,.08,4,.02,.05);if(limbOk(pts,1)){limb(S,pts,st,{seg:lv===2?5:4});for(let i=2;i<=4;i++)spots.push(pts[i]);}}
+ /* the crown's top (2026-12-07, 2026-12-08, as the oak's): the top clump once stood about 7 m over the bole's top (.7 H) with nothing under it, then
+    on one straight leader that read as a pole; now the bole forks into two scaffold limbs climbing steeply toward the crown's centre, clothed */
+ for(let k=0;k<2;k++){const a=oa+(k?.75:-.75),pts=treeGrow({x:top.x,y:top.y-.3,z:top.z},dirOf(a,1.05),H*.3,rAt(.7)*.6,.08,4,-.03,.08);
+  limb(S,pts,st,{seg:lv===2?5:4});for(let i=2;i<=4;i++)spots.push(pts[i]);}
  const cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){clumpAt('broad',...near(p,rr(-1.2,1.2),0+rr(-.3,1.2),rr(-1.2,1.2)),rr(3.8,5.4),.55,hc,cx,cy,cz,T.crownR,H*.22,rng()<.4?irid(S):null);st.clumps++;}});
  T.spread=T.crownR;reg(S,T);};
 // 8 the ARCH HORNBEAM: a fluted grey trunk that leans toward its partner across the alley; its main limbs arc over and lace with the partner's, the crowns meet in a vault
@@ -297,7 +301,7 @@ B[8]=function(T,st,lv){const S=SP[8],H=T.H,rb=T.rb,P=T.partner;
   const c=[mix(o.x,apex[0],.45)+(-uz)*off*.5,apex[1]+rr(1,3),mix(o.z,apex[2],.45)+ux*off*.5];
   const pts=arc([o.x,o.y,o.z],c,e,rb*.45,.1,6);limb(S,pts,st,{fam:'xbark2',seg:5,flutes:4,fluteA:.1,twist:.4});for(let i=2;i<=6;i++)spots.push(pts[i]);}
  // the outer side: a few boughs away from the alley
- for(let k=0,m=lv===2?2:1;k<m;k++){const a=Math.atan2(-uz,-ux)+rr(-.9,.9),pts=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.5,.9)),T.crownR*rr(.6,1),rb*.4,.08,4,-.05,.1);if(limbOk(pts)){if(lv===2)limb(S,pts,st,{fam:'xbark2',seg:5});else rodsAlong(pts,pts.length-1,pts[0].r*.6,.06,rodCol(S,0));for(let i=2;i<=4;i++)spots.push(pts[i]);}}
+ for(let k=0,m=lv===2?2:1;k<m;k++){const a=Math.atan2(-uz,-ux)+rr(-.9,.9),pts=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.5,.9)),T.crownR*rr(.6,1),rb*.4,.08,4,-.05,.1);if(limbOk(pts)){limb(S,pts,st,{fam:'xbark2',seg:lv===2?5:4});for(let i=2;i<=4;i++)spots.push(pts[i]);}}
  const cy=apex[1],cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){clumpAt('broad',...near(p,rr(-1,1),0+rr(0,1.4),rr(-1,1)),rr(3.4,5),.55,hc,apex[0],cy-2,apex[2],L*.7,H*.3,null);st.clumps++;}});
  T.spread=T.crownR;reg(S,T,L*.6);};
 // 9 the WISTERIA TREE: two stems wound round each other, an umbrella of low boughs, light leaves, and curtains of racemes in violet, blue and white
@@ -308,7 +312,7 @@ B[9]=function(T,st,lv){const S=SP[9],H=T.H,rb=T.rb,hT=H*rr(.45,.6),ph=rr(0,TAU),
  const o=tops[0],nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),hc=C(pick([0x8ac060,0x9ad068,0x7ab058])),cy=T.y0+H*.8,rc=vary(pick(S.leaf),.03,.08,.06);
  let white=rng()<.2;
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),pts=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.15,.5)),T.crownR*rr(.7,1.1),rb*.4,.08,5,-.08,.2);
-  if(!limbOk(pts))continue;if(lv===2)limb(S,pts,st,{fam:'xbark0',seg:5,flutes:3,fluteA:.1,twist:.8});else rodsAlong(pts,5,rb*.35,.08,rodCol(S,k));
+  if(!limbOk(pts))continue;limb(S,pts,st,lv===2?{fam:'xbark0',seg:5,flutes:3,fluteA:.1,twist:.8}:{fam:'xbark0',seg:4});
   for(let i=1;i<=5;i++){const p=pts[i];clumpAt('broad',...near(p,rr(-.8,.8),0+rr(.2,1),rr(-.8,.8)),rr(1.6,2.4),.45,hc,T.x,cy,T.z,T.crownR,H*.2,null);st.clumps++;
    const m=lv===2?ri(3,6):lv===1?2:1;for(let r=0;r<m;r++){const col=white?C(0xf4f0ff):vary(pick(S.leaf),.03,.08,.06);
     BIO.put('raceme',near(p,rr(-1.3,1.3),0+rr(-.2,.4),rr(-1.3,1.3),.15),qEuler(0,rr(0,TAU),0),[rr(.5,.8),rr(1.1,2.6),1],bright(col,1.2),{c2:bright(C(white?0xd8c8ff:pick(PAL.irid.WV)),1.1)});st.racemes=(st.racemes||0)+1;}}}
@@ -329,8 +333,15 @@ B[11]=function(T,st,lv){const S=SP[11],H=T.H,rb=T.rb;
  const hB=H*.5,top=bole(T,S,hB,rAt,{vs:6,buttress:.3,nb:5,flutes:6,fluteA:.03});
  const nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),hc=vary(pick(S.leaf),.02,.06,.05),cy=T.y0+H*.75,spots=[];
  for(let k=0;k<nB;k++){const u=rr(.35,.5),a=a0+k*GOLD,pts=treeGrow({x:T.x,y:T.y0+H*u,z:T.z},dirOf(a,rr(.45,.85)),T.crownR*rr(.8,1.1),rAt(u)*.45,.1,5,-.06,.12);
-  if(!limbOk(pts))continue;if(lv===2)limb(S,pts,st,{seg:6});else rodsAlong(pts,5,pts[0].r,.1,rodCol(S,k));for(let i=2;i<=5;i++)spots.push(pts[i]);}
- spots.push({x:T.x,y:T.y0+H*.95,z:T.z});
+  /* the mid level's boughs are bark tubes too (2026-12-08): as rods (an untextured material of their own) the trunk changed colour where they began */
+  if(!limbOk(pts))continue;limb(S,pts,st,{seg:lv===2?6:4});for(let i=2;i<=5;i++)spots.push(pts[i]);}
+ /* THE CROWN'S TOP (2026-12-07, 2026-12-08): the top clump was once put at .95 H over the axis with nothing under it (the bole stops at .5 H), so it
+    hung about 9 m in the air (the far forest's floating crowns); then one straight leader held it, which read as a bare pole. Now the bole forks into
+    three scaffold limbs climbing steeply into the dome (to about .9 H), bark like the bole and clothed along their length as the boughs are. The veil
+    oak (37) hangs its veils from these spots (T.boughSpots) */
+ for(let k=0;k<3;k++){const a=a0+.9+k*TAU/3,pts=treeGrow({x:top.x,y:top.y-.4,z:top.z},dirOf(a,1.12),H*.42,rAt(.5)*.55,.1,5,-.03,.1);
+  limb(S,pts,st,{seg:lv===2?6:4});for(let i=2;i<=5;i++)spots.push(pts[i]);}
+ T.boughSpots=spots;
  const cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){clumpAt('broad',...near(p,rr(-1.6,1.6),0+rr(-.5,1.5),rr(-1.6,1.6)),rr(5,7.5),.6,hc,T.x,cy,T.z,T.crownR,H*.28,null);st.clumps++;}});
  T.spread=T.crownR;if(lv===2)reg(S,T);};
 // 12 the CAUCASIAN WINGNUT: a leaning bole over the water, spreading boughs, and the catkins: long green chains of winged nuts hanging everywhere
@@ -339,7 +350,7 @@ B[12]=function(T,st,lv){const S=SP[12],H=T.H,rb=T.rb,la=rr(0,TAU),lk=rr(.04,.14)
  const top=bole(T,S,H*.45,rAt,{lean:[Math.cos(la)*lk,Math.sin(la)*lk],vs:6,flutes:5,fluteA:.05});
  const nB=lv===2?ri(S.boughs[0],S.boughs[1]):3,a0=rr(0,TAU),hc=vary(pick(S.leaf),.02,.06,.05),cy=T.y0+H*.72;
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),pts=treeGrow({x:top.x,y:top.y-rr(0,2),z:top.z},dirOf(a,rr(.35,.8)),T.crownR*rr(.8,1.15),rAt(.45)*.5,.1,5,-.1,.12);
-  if(!limbOk(pts))continue;if(lv===2)limb(S,pts,st,{seg:6});else rodsAlong(pts,5,pts[0].r,.1,rodCol(S,k));
+  if(!limbOk(pts))continue;limb(S,pts,st,{seg:lv===2?6:4});
   for(let i=2;i<=5;i++){const p=pts[i];clumpAt('broad',...near(p,rr(-1.2,1.2),0+rr(0,1.2),rr(-1.2,1.2)),rr(3.8,5.4),.5,hc,T.x,cy,T.z,T.crownR,H*.25,irid(S));st.clumps++;
    if(lv>=1)for(let c=0,m=lv===2?ri(2,4):1;c<m;c++)BIO.put('catkin',near(p,rr(-1.8,1.8),0-rr(0,.5),rr(-1.8,1.8),.15),qEuler(0,rr(0,TAU),0),[rr(.25,.4),rr(.9,1.8),1],bright(vary(0x9ac060,.03,.08,.06),1.1));}}
  T.spread=T.crownR;reg(S,T);};
@@ -392,7 +403,7 @@ B[18]=function(T,st,lv){const S=SP[18],H=T.H,rb=T.rb,la=rr(0,TAU);
  const pts=treeGrow({x:T.x,y:T.y0-.3,z:T.z},dirOf(la,rr(1.2,1.45)),H*.4,rb,rb*.6,5,-.1,.18);limb(S,pts,st,{fam:'xbark0',seg:lv===2?8:6,flutes:4,fluteA:.12,twist:.6});
  const o=pts[5],nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),violet=rng()<.15,base=violet?C(pick([0xe0d0fa,0xd4c0f6,0xe8dcff])):C(pick(S.leaf)),cy=T.y0+H*.8,spots=[];
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),p=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.25,.6)),T.crownR*rr(.8,1.1),rb*.5,.08,4,-.06,.2);
-  if(!limbOk(p))continue;if(lv===2)limb(S,p,st,{fam:'xbark0',seg:5,flutes:3,fluteA:.1,twist:.8});else rodsAlong(p,4,rb*.45,.08,rodCol(S,k));for(let i=1;i<=4;i++)spots.push(p[i]);}
+  if(!limbOk(p))continue;limb(S,p,st,lv===2?{fam:'xbark0',seg:5,flutes:3,fluteA:.1,twist:.8}:{fam:'xbark0',seg:4});for(let i=1;i<=4;i++)spots.push(p[i]);}
  /* the crown's top spot on a leader up from the trunk's head (Stage 8's verify, 2026-12-01: it hung 5 to 9 m over the trunk, on no wood). No draws */
  spots.push({x:o.x,y:T.y0+H*.95,z:o.z});BIO.beam('rod',[o.x,o.y,o.z],[o.x,T.y0+H*.95+.6,o.z],rb*.35,.06,rodCol(S,0));
  const cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){clumpAt('blossom',...near(p,rr(-1.3,1.3),0+rr(0,1.4),rr(-1.3,1.3)),rr(2.4,3.4),.55,vary(base,.01,.04,.03),o.x,cy,o.z,T.crownR,H*.25,bright(C(pick(PAL.irid.WGP)),1.12));st.clumps++;}});
@@ -404,7 +415,7 @@ B[19]=function(T,st,lv){const S=SP[19],H=T.H,rb=T.rb,la=rr(0,TAU),lk=rr(.02,.12)
  const top=bole(T,S,H*.45,rAt,{fam:'xbark0',lean:[Math.cos(la)*lk,Math.sin(la)*lk],flutes:5,fluteA:.14,twist:.5,vs:3});
  const nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),hc=vary(pick(S.leaf),.02,.05,.04),cy=T.y0+H*.8;
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),pts=treeGrow({x:top.x,y:top.y-rr(0,1.5),z:top.z},dirOf(a,rr(.7,1.1)),T.crownR*rr(.8,1.1),rAt(.45)*.45,.08,5,-.35,.1);
-  if(!limbOk(pts))continue;if(lv===2)limb(S,pts,st,{fam:'xbark0',seg:5});else rodsAlong(pts,5,pts[0].r,.08,rodCol(S,k));
+  if(!limbOk(pts))continue;limb(S,pts,st,{fam:'xbark0',seg:lv===2?5:4});
   for(let i=2;i<=5;i++){const p=pts[i],m=lv===2?ri(2,4):1;for(let r=0;r<m;r++){const drop=Math.max(1.5,Math.min(p.y-T.y0-rr(.3,1.5),rr(4,9)));
    BIO.put('willow',near(p,rr(-1,1),0+rr(0,.5),rr(-1,1)),qEuler(0,rr(0,TAU),0),[rr(1.2,2),drop,1],bright(vary(hc,.02,.04,.05),1.3),{c2:bright(C(pick(PAL.irid.SL)),1.1)});st.strands=(st.strands||0)+1;}}}
  T.spread=T.crownR;reg(S,T);};
@@ -551,7 +562,7 @@ B[32]=function(T,st,lv){const S=SP[32],H=T.H,rb=T.rb,la=rr(0,TAU);
  const pts=treeGrow({x:T.x,y:T.y0-.3,z:T.z},dirOf(la,rr(1.2,1.45)),H*.45,rb,rb*.6,5,-.05,.2);limb(S,pts,st,{fam:'xbark1',seg:lv===2?8:6,flutes:4,fluteA:.1,twist:.8,col:barkCol(S,T.seed)});
  const o=pts[5],nB=lv===2?ri(S.boughs[0],S.boughs[1]):3,a0=rr(0,TAU),hc=vary(pick(S.leaf),.02,.05,.04),cy=T.y0+H*.72,spots=[];
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),p=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.4,.8)),T.crownR*rr(.7,1),rb*.5,.08,4,-.05,.2);
-  if(!limbOk(p))continue;if(lv===2)limb(S,p,st,{fam:'xbark1',seg:5,col:barkCol(S,k)});else rodsAlong(p,4,rb*.45,.08,C(0xa05038));for(let i=2;i<=4;i++)spots.push(p[i]);}
+  if(!limbOk(p))continue;limb(S,p,st,{fam:'xbark1',seg:lv===2?5:4,col:barkCol(S,k)});for(let i=2;i<=4;i++)spots.push(p[i]);}
  spots.push({x:o.x,y:T.y0+H*.95,z:o.z});
  spots.forEach(p=>{clumpAt('broad',...near(p,rr(-.8,.8),0+rr(0,.8),rr(-.8,.8)),rr(2,2.8),.6,hc,o.x,cy,o.z,T.crownR,H*.3,null);st.clumps++;
   if(lv===2){for(let f=0,m=ri(3,7);f<m;f++)BIO.put('ball',near(p,rr(-1.2,1.2),0+rr(-.6,.6),rr(-1.2,1.2)),null,rr(.07,.11),bright(C(pick([0xe02a20,0xf05a20,0xf08a20,0xd01a28])),1.1));
@@ -610,7 +621,10 @@ B[35]=function(T,st,lv){const S=SP[35],H=T.H,gy=T.y0+.4,a0=rr(0,TAU),hc=vary(pic
 const variant=(k,after)=>function(T,st,lv){const S=SP[k],b=S.base,keep=SP[b];SP[b]=S;try{B[b](T,st,lv);if(after)after(T,st,lv,S);}finally{SP[b]=keep;}};
 B[36]=variant(36);
 // the veil oak: the oak's crown in violet, hung with long magenta moss veils from its boughs
-B[37]=variant(37,(T,st,lv,S)=>{if(lv<1)return;for(let k=0,m=lv===2?ri(30,40):12;k<m;k++){const a=rr(0,TAU),d=T.crownR*Math.sqrt(rr(.04,.9)),px=T.x+Math.cos(a)*d,pz=T.z+Math.sin(a)*d,py=T.y0+T.H*rr(.52,.66);
+/* each veil hangs from one of the oak's bough spots (2026-12-07; it was a random point in the crown's disc, mostly clear of any bough), picked by
+   the same draws, so nothing else in the tree moves */
+B[37]=variant(37,(T,st,lv,S)=>{if(lv<1)return;const BS=T.boughSpots||[];for(let k=0,m=lv===2?ri(30,40):12;k<m;k++){const a=rr(0,TAU),d=T.crownR*Math.sqrt(rr(.04,.9)),h=rr(.52,.66),q=BS.length?BS[Math.floor(a/TAU*BS.length)%BS.length]:null;
+ const px=q?q.x:T.x+Math.cos(a)*d,pz=q?q.z:T.z+Math.sin(a)*d,py=q?q.y-(q.r==null?.1:q.r):T.y0+T.H*h;
  BIO.put('beard',[px,py,pz],qEuler(0,rr(0,TAU),0),[rr(.8,1.4),Math.min(py-T.y0-1,rr(3,8)),1.2],bright(vary(C(pick(S.veil)),.02,.06,.05),1.15));st.moss++;}});
 
 // ---------------------------------------------------------------- impostors (the far canopy)

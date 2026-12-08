@@ -347,7 +347,7 @@ const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k
  if(!((h.made.grain||0)>0))bad.push('its terraces made no grain');
  const lc=land('road.er-eye',E+'>'+Fe.id),lt=land('road.eye-tea','lk.tea-terraces>'+Fe.id);
  if(!(lc>0))bad.push('nothing landed from the capital');
- if(!(lt>0))bad.push('no tea landed from Tī-Teras');
+ if(!(lt>0))bad.push('no tea landed from Sani-Grīnari');
  const starved=s=>(Bk[s].hungry.grain||0)>(Bk[s].eaten.grain||1)*.01;   /* the lake check's rule: short of a hundredth of its grain */
  if(starved(Fe.id))bad.push('the house went hungry');
  if((h.eaten.powder||0)>0||(h.eaten.arms||0)>0)bad.push('the monks took arms or powder');

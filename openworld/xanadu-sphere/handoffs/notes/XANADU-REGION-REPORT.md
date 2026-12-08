@@ -78,7 +78,7 @@ town (`kits/ancients/build.py` lines 136-185). If you change the bundle's API, r
 | 0ecf67011 | A site takes in the streams through its core (walled channels, culverts, a footbridge: `KSITES.coreOf` / `channelAt` in `core/world` 48s and 88s). The site check fails a stream the design hasn't taken in. Don't steer the tracer off sites |
 | 537ad86bb | `core/world` 41: no older terraces in a relief region. This was the vertical step round every lake. Lightwall's ground bake is at 8 m |
 | 644aaff01 | Lāiṭwāl's roads join a 1300 m ring, not 900 (owner) |
-| de3a8c7ca, 02254fe36, 7f0e5b13f | Lake towns moved apart and along the shore: Phish-Markit 2.6 km east of Sitaq, Pāṭari to the east end, Qōqō, Hāibh and Nēṭ onto gentle foreshore (owner) |
+| de3a8c7ca, 02254fe36, 7f0e5b13f | Lake towns moved apart and along the shore: Phish-Markit 2.6 km east of Sitaq, Plēzhar-Dōm to the east end, Milk-Pāradāis, Hani-Dyū and Wēning-Mūn onto gentle foreshore (owner) |
 | a6278f1c6 | `kits/xanadu`: the city gate's rear guard stair is a switchback on its lot (owner) |
 | 7feb31374 | `core/world` 42k: in a hall, the walker stands on the floor KCAVERN draws |
 | e51f091f4, 96c8d385f | A small stream leaves a named river's bed alone; overlapping towns; a tarn judged at its drawn basin |

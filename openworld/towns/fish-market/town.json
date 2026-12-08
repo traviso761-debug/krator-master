@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "fish-market",
- "name": "Phish-Mārkit",
+ "name": "Mingal-Mējar",
  "site": "sxanlkfish01",
  "pin_px": [
   816.3,
   1497.88
  ],
  "page": "settlements/xanadu-lake",
- "note": "Phish-Mārkiṭ's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('fish-market', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Mingal-Mējar's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('fish-market', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

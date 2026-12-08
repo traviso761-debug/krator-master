@@ -38,6 +38,7 @@ const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
+var terr_on := false                 # the bake wrote terrace weights (t_I_J_t.z), drawn as CUSTOM2.x
 var idx_dir := IDX_DIR               # the bake's folder (krator/xa_region_ground.gd points it at the Xanadu sphere's)
 var off := Vector2.ZERO              # the scene's origin in the region's metres
 var t_size := 16000.0
@@ -49,6 +50,8 @@ var t_per := 1000                    # 16 m samples a tile (t_size / t_cell)
 var tc_per := 500
 var h_lo := -3000.0
 var h_k := 10500.0 / 65535.0
+var w_lo := -3000.0              # the wide layer's own range (its h_range in the index's wide, else the tiles')
+var w_k := 10500.0 / 65535.0
 var _tiles := {}                     # key -> {"h": bytes, "c": bytes, "w": bytes} ({} when the tile is not baked)
 var _tmutex := Mutex.new()
 var wide_h := PackedByteArray()
@@ -224,10 +227,14 @@ func load_data() -> bool:
 	tc_n = int(T["clim_n"])
 	t_per = int(round(t_size / t_cell))
 	tc_per = int(round(t_size / tc_cell))
+	terr_on = bool(T.get("terraces", false))
 	var hr: Array = idx["h_range"]
 	h_lo = float(hr[0])
 	h_k = (float(hr[1]) - h_lo) / 65535.0
 	var W: Dictionary = idx["wide"]
+	var whr: Array = W.get("h_range", hr)
+	w_lo = float(whr[0])
+	w_k = (float(whr[1]) - w_lo) / 65535.0
 	var bx: Array = W["box"]
 	w_x0 = float(bx[0])
 	w_z0 = float(bx[1])
@@ -309,6 +316,10 @@ func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
 			var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
 			var w := FileAccess.get_file_as_bytes(base + "w.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
 			t = {"h": h, "c": c, "w": w} if h.size() == t_n * t_n * 2 else {}
+			if terr_on and not (t as Dictionary).is_empty() and FileAccess.file_exists(base + "t.z"):
+				var tw := FileAccess.get_file_as_bytes(base + "t.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
+				if tw.size() == tc_n * tc_n:
+					(t as Dictionary)["t"] = tw
 		else:
 			t = {}
 		_tiles[k] = t
@@ -345,7 +356,7 @@ func _wide(rx: float, rz: float) -> float:
 	var b := float(wide_h.decode_u16(o + 2))
 	var c := float(wide_h.decode_u16(o + w_nx * 2))
 	var d := float(wide_h.decode_u16(o + w_nx * 2 + 2))
-	return h_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * h_k
+	return w_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * w_k
 
 
 ## the 16 m tiles, bilinear (region frame); NAN where no tile is baked
@@ -487,7 +498,19 @@ func _site_mix(x: float, z: float, h: float, lv: int) -> float:
 ## the ground at a level (scene frame): what a chunk of that level draws
 func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = true) -> float:
 	var h := _region_h(x + off.x, z + off.y, lv, lt)
-	return _site_mix(x, z, h, lv) if use_sites else h
+	return _carve_h(x, z, _site_mix(x, z, h, lv) if use_sites else h, lv)
+
+
+## a subclass's own cuts in the ground (scene frame): the height at (x, z) on level lv, given the bake's. Every height the
+## ground gives (its chunks, its collision, height_at) passes through it, so whatever stands on the ground follows a cut.
+## Called on the chunk workers: keep it pure. The base cuts nothing
+func _carve_h(_x: float, _z: float, h: float, _lv: int) -> float:
+	return h
+
+
+## whether a box (scene frame) meets a cut: a chunk it does not reach skips the per-vertex call
+func _carve_box(_x0: float, _z0: float, _x1: float, _z1: float) -> bool:
+	return false
 
 
 ## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []
@@ -659,6 +682,11 @@ func _update_sites(cam_x: float, cam_z: float) -> void:
 		else:
 			s["state"] = 3
 		stats["sites_loaded"] = int(stats.get("sites_loaded", 0)) + (1 if int(s["state"]) == 2 else 0)
+
+
+## where a region's stream stops for a subclass's own water (xa_region_ground: Theodiga's canyon); none here
+func _stream_cut(_x: float, _z: float) -> bool:
+	return false
 
 
 func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
@@ -925,7 +953,10 @@ func _drain_results() -> void:
 		if old != null:
 			old.queue_free()
 		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, _custom_flags(true))
+		var fl: int = _custom_flags(true)
+		if arr[Mesh.ARRAY_CUSTOM2] != null:
+			fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
 		mi.mesh = m
@@ -1142,6 +1173,13 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 							if not is_nan(hsv):
 								H[ros + ii] = H[ros + ii] + (hsv - H[ros + ii]) * w
 						break
+	if not H.is_empty() and _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
+		# the fast and the core paths read the bake directly: the subclass's cuts here (level_h makes them on the slow path)
+		for jj in range(-1, nx + 1):
+			var zk := z0 + jj * cell
+			var rok := (jj + 1) * nb + 1
+			for ii in range(-1, nx + 1):
+				H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
 	if H.is_empty():
 		H.resize(nb * nb)
 		for jj in range(-1, nx + 1):
@@ -1157,6 +1195,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	var UV2 := PackedVector2Array()
 	var LC := PackedByteArray()
 	var BD := PackedFloat32Array()
+	var TR := PackedFloat32Array()        # CUSTOM2: x the terrace weight (es_ground.gdshader), only where the bake has terraces
 	V.resize(nv)
 	N.resize(nv)
 	C.resize(nv)
@@ -1164,6 +1203,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	UV2.resize(nv)
 	LC.resize(nv * 4)
 	BD.resize(nv * 4)
+	if terr_on:
+		TR.resize(nv * 4)
 	var ring_k := 0.0 if cell <= 8.0 else (0.5 if cell <= 32.0 else (0.7 if cell <= 128.0 else 1.0))
 	var two := 2.0 * cell
 	var has_wet := cell <= 64.0
@@ -1171,6 +1212,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	# every vertex costs an atomic per copy, and sixteen workers doing it fight over the same counters)
 	var cbuf := PackedByteArray()
 	var wbuf := PackedByteArray()
+	var tbuf := PackedByteArray()
 	var c_ti := -999999
 	var c_tj := -999999
 	var c_ok := false
@@ -1250,6 +1292,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				if c_ok:
 					cbuf = t["c"]
 					wbuf = t["w"]
+					tbuf = t.get("t", PackedByteArray())
 			var o: int
 			if c_ok:
 				# bilinear between the four 32 m cells round the vertex (a tile's cells reach its far edge, so all four are in it):
@@ -1268,6 +1311,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 				var o11 := c11 * 10
 				var wet := (wbuf[c00] * w00 + wbuf[c10] * w10 + wbuf[c01] * w01 + wbuf[c11] * w11) / 255.0
 				C[k] = Color(wet, sand, ring_k, 1.0)
+				if terr_on and not tbuf.is_empty():
+					TR[k4] = (tbuf[c00] * w00 + tbuf[c10] * w10 + tbuf[c01] * w01 + tbuf[c11] * w11) / 255.0
 				var rain := cbuf[o00] * w00 + cbuf[o10] * w10 + cbuf[o01] * w01 + cbuf[o11] * w11
 				var temp := cbuf[o00 + 1] * w00 + cbuf[o10 + 1] * w10 + cbuf[o01 + 1] * w01 + cbuf[o11 + 1] * w11
 				UV[k] = Vector2(rain * (16.0 / 4080.0), temp / (4.0 * 63.75))
@@ -1334,6 +1379,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	UV2.resize(nv + ne)
 	LC.resize((nv + ne) * 4)
 	BD.resize((nv + ne) * 4)
+	if terr_on:
+		TR.resize((nv + ne) * 4)
 	for ek in range(ne):
 		var e: int = edge[ek]
 		var dst := nv + ek
@@ -1345,6 +1392,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 		for q in range(4):
 			LC[dst * 4 + q] = LC[e * 4 + q]
 			BD[dst * 4 + q] = BD[e * 4 + q]
+		if terr_on:
+			TR[dst * 4] = TR[e * 4]
 	I.resize(iw + ne * 12)
 	var si := iw
 	for ek in range(ne):
@@ -1367,6 +1416,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	arr[Mesh.ARRAY_TEX_UV2] = UV2
 	arr[Mesh.ARRAY_CUSTOM0] = LC
 	arr[Mesh.ARRAY_CUSTOM1] = BD
+	if terr_on:
+		arr[Mesh.ARRAY_CUSTOM2] = TR
 	arr[Mesh.ARRAY_INDEX] = I
 	return arr
 
@@ -1516,7 +1567,7 @@ func _update_water(cam: Vector3) -> void:
 		var line: Array = []
 		for p_v: Variant in (S["pts"] as Array):
 			var p: Array = p_v
-			if not own and not _site_at(float(p[0]), float(p[1])).is_empty():
+			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
 				if line.size() >= 2:
 					runs.append(line)
 				line = []

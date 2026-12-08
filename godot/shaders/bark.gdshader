@@ -19,7 +19,19 @@ instance uniform float fire_skip = 0.0;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D data_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // the same map, undecoded (gloss)
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rough_tex : hint_roughness_g, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_tex = false;
+uniform bool has_normal = false;
+uniform bool has_rough = false;
+uniform float normal_scale = 1.0;
+uniform float rough_k = 1.0;
+uniform float rough_lift = 0.0;
+uniform vec3 crown_ao = vec3(0.0, 1.0, 0.0); // (crown foot y, crown mid y, strength; z=0 off)
+uniform float leaf_cup_k = 0.0;              // >0 on lotus-trumpet stems+cups: smooths green funnels off bark rings into backlit leaf skin
+uniform float dream_k = 0.0;                 // >0 on Xanadu dressed bark: mossy sward root-foot blend & soft far aerial opalescence
+uniform float desat_gain = 0.0;              // >0 normalises colour library maps (gillcoral, mosaic) to greyscale luma so vertex colours tint freely
+uniform float silk_back_k = 0.0;             // >0 on translucent painted-silk parasols & lantern bells: transmits warm vertex-tinted sunlight
 uniform vec3 colour = vec3(1.0);
 uniform vec2 uv_repeat = vec2(1.0);         // texture.repeat
 uniform vec2 uv_offset = vec2(0.0);         // texture.offset (a card that shows one cell of a library sheet)
@@ -127,14 +139,34 @@ void vertex() {
 }
 
 void fragment() {
+	if (IN_SHADOW_PASS) {
+		if (klod_drop(v_lod, FRAGCOORD.xy)) {
+			discard;
+		}
+		if (v_dist_alpha < 0.999 && klod_drop(1.0 - v_dist_alpha, FRAGCOORD.xy)) {
+			discard;
+		}
+		if (alpha_test > 0.0 && has_tex) {
+			vec2 tuv_s = UV * uv_repeat + uv_offset;
+			vec2 uv_s = vec2(tuv_s.x, flip_v ? 1.0 - tuv_s.y : tuv_s.y);
+			ALPHA = texture(albedo_tex, uv_s).a;
+			ALPHA_SCISSOR_THRESHOLD = alpha_test;
+		}
+	} else {
 	vec2 tuv = UV * uv_repeat + uv_offset;   // three's uv transform (repeat, then offset), then its flipY
 	vec2 uv = vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y);
 	vec4 tx = has_tex ? texture(albedo_tex, uv) : vec4(1.0);
 	vec3 tx_lin = k_tex(max(tx.rgb, vec3(0.0)));
 	float luma = dot(tx_lin, vec3(0.2126, 0.7152, 0.0722));
+	if (desat_gain > 0.0) {
+		luma = clamp(luma * desat_gain, 0.0, 1.35);
+		tx_lin = vec3(luma);
+	}
 	// GLSL ES 3.00: evaluate derivatives in uniform control flow BEFORE klod_drop's discard
 	vec3 dpdx = dFdx(v_wp);
 	vec3 dpdy = dFdy(v_wp);
+	vec2 dx_uv = dFdx(uv);
+	vec2 dy_uv = dFdy(uv);
 	float dlx = dFdx(luma);
 	float dly = dFdy(luma);
 	if (klod_drop(v_lod, FRAGCOORD.xy)) {
@@ -145,7 +177,18 @@ void fragment() {
 	}
 	vec3 col_raw = max(COLOR.rgb, vec3(0.0));
 	vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
-	vec3 c = tx_lin * vcol * colour;
+	float leaf_t = 0.0;
+	if (leaf_cup_k > 0.0) {
+		leaf_t = clamp(smoothstep(0.06, 0.34, (vcol.g - vcol.r) / max(vcol.g, 0.02)) * leaf_cup_k, 0.0, 1.0);
+	}
+	vec3 surf_lin = tx_lin * colour;
+	if (leaf_t > 0.001) {
+		// Smooth botanical leaf-pad skin on the lotus trumpet's flaring funnel & bowl (matches BARKMEAN[4] = 0.2273 linear)
+		float vein = 1.0 + 0.055 * sin(tuv.x * 18.849556);
+		surf_lin = mix(surf_lin, vec3(0.224, 0.236, 0.212) * vein, leaf_t);
+		luma = mix(luma, 0.232 * vein, leaf_t);
+	}
+	vec3 c = surf_lin * vcol;
 	vec3 to_cam = CAMERA_POSITION_WORLD - v_wp;
 	float depth = length(to_cam);
 	vec3 V = depth > 1e-4 ? (to_cam / depth) : vec3(0.0, 0.0, 1.0);
@@ -153,8 +196,45 @@ void fragment() {
 	// Guard interpolated v_wn against zero-crossings across thin cylindrical twigs & simplified LOD meshes (prevents NaN glow blooms!)
 	vec3 wn_safe = bark_safe_n(v_wn, vec3(0.0, 1.0, 0.0));
 	vec3 sdir_safe = bark_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0));
-	vec3 N = bark_safe_n(bark_furrow_normal(wn_safe, dpdx, dpdy, dlx, dly, depth, has_tex && !is_impostor && mode != 5), wn_safe);
+	float pbr_fade = (!is_impostor && mode != 5) ? (1.0 - smoothstep(22.0, 50.0, depth)) : 0.0;
+	vec3 N = wn_safe;
+	if (has_normal && pbr_fade > 0.001) {
+		float n_str = normal_scale * pbr_fade * (1.0 - 0.85 * leaf_t);
+		vec2 n_xy = (textureGrad(normal_tex, uv, dx_uv, dy_uv).rg * 2.0 - 1.0) * n_str;
+		vec3 n_ts = normalize(vec3(n_xy, sqrt(max(0.0, 1.0 - min(dot(n_xy, n_xy), 1.0)))));
+		vec3 q1perp = cross(dpdy, wn_safe);
+		vec3 q0perp = cross(wn_safe, dpdx);
+		vec3 T_ws = q1perp * dx_uv.x + q0perp * dy_uv.x;
+		vec3 B_ws = q1perp * dx_uv.y + q0perp * dy_uv.y;
+		float det_uv = max(dot(T_ws, T_ws), dot(B_ws, B_ws));
+		if (det_uv > 1e-10) {
+			float sc_uv = sign(dot(cross(dpdx, dpdy), wn_safe)) * inversesqrt(det_uv);
+			N = bark_safe_n(T_ws * (n_ts.x * sc_uv) - B_ws * (n_ts.y * sc_uv) + wn_safe * n_ts.z, wn_safe);
+		}
+	} else {
+		N = bark_safe_n(bark_furrow_normal(wn_safe, dpdx, dpdy, dlx, dly, depth, has_tex && !is_impostor && mode != 5 && leaf_t < 0.5), wn_safe);
+	}
 	vec3 bar = bark_ao_rough(luma, v_local_y, is_impostor || mode == 5);
+	if (has_rough && pbr_fade > 0.001) {
+		float r_map = clamp(textureGrad(rough_tex, uv, dx_uv, dy_uv).g * rough_k + rough_lift, 0.12, 1.0);
+		bar.y = mix(bar.y, r_map, pbr_fade);
+	}
+	if (leaf_t > 0.001) {
+		bar.y = mix(bar.y, 0.42, leaf_t * 0.85);
+	}
+	if (crown_ao.z > 0.0 && !is_impostor && mode != 5) {
+		float cao_t = smoothstep(crown_ao.x, max(crown_ao.y, crown_ao.x + 0.5), v_local_y);
+		bar.x *= 1.0 - crown_ao.z * cao_t;
+		bar.z *= 1.0 - (crown_ao.z * 0.36) * cao_t;
+	}
+	if (dream_k > 0.0 && !is_impostor && mode != 5) {
+		float moss_foot = (1.0 - smoothstep(0.04, 0.68, max(v_local_y, 0.0))) * (1.0 - smoothstep(35.0, 90.0, depth)) * dream_k * (1.0 - leaf_t);
+		if (moss_foot > 0.001) {
+			float moss_n = clamp(0.55 + 0.45 * wn_safe.y, 0.0, 1.0);
+			c = mix(c, vec3(0.075, 0.135, 0.038) * (0.75 + 0.55 * luma), moss_foot * 0.50 * moss_n);
+			bar.y = mix(bar.y, 0.88, moss_foot * 0.50);
+		}
+	}
 	vec3 em_out = vec3(0.0);
 	if (mode == 1) {
 		c *= bark_irid(N, V, v_wp, atm_time, irid_a, irid_b);
@@ -185,14 +265,33 @@ void fragment() {
 	}
 	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
 	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));
+	if (dream_k > 0.0) {
+		float air_b = smoothstep(75.0, 1180.0, depth) * dream_k;
+		if (air_b > 0.001) {
+			float sun_fb = smoothstep(-0.25, 0.85, dot(-V, sdir_safe));
+			float day_b = clamp(sdir_safe.y * 2.8 + 0.15, 0.0, 1.0);
+			vec3 haze_b = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fb * 0.68) * mix(0.22, 1.0, day_b);
+			c = mix(c, haze_b, air_b * 0.33);
+		}
+	}
 	ALBEDO = k_albedo(c);
 	NORMAL = bark_safe_n((VIEW_MATRIX * vec4(FRONT_FACING ? N : -N, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 	ROUGHNESS = clamp(bar.y, 0.08, 1.0);
-	SPECULAR = is_impostor ? 0.14 : 0.28;
+	SPECULAR = is_impostor ? 0.14 : mix(0.28, 0.36, leaf_t);
 	AO = clamp(bar.x, 0.1, 1.0);
-	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.52;
+	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
+	if (leaf_t > 0.001) {
+		vec3 nf_cup = FRONT_FACING ? N : -N;
+		float cup_gate = clamp(-dot(nf_cup, sdir_safe) * 0.65 + 0.35 * (1.0 - abs(dot(nf_cup, sdir_safe))), 0.0, 1.0);
+		BACKLIGHT = clamp(c, vec3(0.02), vec3(1.4)) * vec3(0.55, 0.88, 0.22) * (0.48 * leaf_t * cup_gate);
+	} else if (silk_back_k > 0.001) {
+		vec3 nf_silk = FRONT_FACING ? N : -N;
+		float silk_gate = clamp(-dot(nf_silk, sdir_safe) * 0.62 + 0.38 * (1.0 - abs(dot(nf_silk, sdir_safe))), 0.0, 1.0);
+		BACKLIGHT = clamp(c, vec3(0.02), vec3(1.8)) * vec3(1.18, 0.96, 0.82) * (silk_back_k * silk_gate);
+	}
 	if (alpha_test > 0.0) {
 		ALPHA = tx.a;
 		ALPHA_SCISSOR_THRESHOLD = alpha_test;
+	}
 	}
 }

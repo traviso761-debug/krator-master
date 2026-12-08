@@ -78,7 +78,7 @@ flowchart TD
 
 `BUILD-OUT.md` §1c lists 23 lake towns and isles holding **37,900 people** today. To make the ring dense:
 
-- **The ten nearest shore towns grow by 30–50%**, to roughly 50,000 for the whole ring. They are Āl-Hēḍ, Hoṭ-Bāṭh, Ṭī-Ṭeras, Pāṭari, Saphran, Wībhar, Boṭ-Yārḍ, Gārḍan, Qorī and Ōrcharḍ.
+- **The ten nearest shore towns grow by 30–50%**, to roughly 50,000 for the whole ring. They are Āl-Hēḍ, Māiti-Phāuntan, Ṭī-Ṭeras, Plēzhar-Dōm, Insens-Bēring, Thrāis-Wībh, Sanles-Sī, Gārdans-Brāit, Dānsing-Rāk and Sīdarn-Kabhar.
 - **Region total:** the city's 35,000 plus the ring makes about **85,000**.
 - **How they're drawn:** each town is laid with the same generator, at its own density, along the shore road and the ferry lanes.
   - From the city, the towns show as lit shorelines and boats.

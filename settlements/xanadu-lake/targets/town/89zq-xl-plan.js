@@ -24,7 +24,7 @@
 const xlDims=(key,v)=>{const D=(typeof VERN!=='undefined'&&VERN.defs&&VERN.defs[key])||(typeof XL_KIT_DIMS!=='undefined'&&XL_KIT_DIMS[key]);
  return D?{key,v:v==null?0:v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
 XL.SEED=20261122;
-XL.DENSITY=1/1100;   /* houses a square metre of a block's free ground (Māuṭh's blocks hold about one a 900-1,000 m2) */
+XL.DENSITY=1/1100;   /* houses a square metre of a block's free ground (Romāntik-Kāzam's blocks hold about one a 900-1,000 m2) */
 XL.MARGIN=1.4;      /* a quarter takes blocks until their room holds its share x this */
 XL.seed=key=>KRAND.child(XL.SEED,'xanadu-lake:'+key);
 // the wealth of a quarter by its role (a harbour's and a farm's poorer, a market's richer); the residential quarters take
@@ -44,7 +44,7 @@ function xlPools(S){const W=xlWealth(S),a=S.andean,P={};
   if(q.role==='market')XL.HOUSES.shops.forEach(k=>pool.push([k,.12]));
   P[q.id]=pool.map(([k,v])=>[k,+v.toFixed(4)]);}
  return P;}
-/* maxSlope: core/city's steepest lot, 0.3 unless the town's layout sets its own (layout.maxSlope: Saphran's steeper wall on the
+/* maxSlope: core/city's steepest lot, 0.3 unless the town's layout sets its own (layout.maxSlope: Insens-Bēring's steeper wall on the
    re-run's model, 2026-11-24) */
 const xlTune=(half,ms)=>({cell:2.5,rasterHalf:half,maxSlope:ms==null?.3:ms,exact:true,
  width:{avenue:10,main:8,side:5.5,alley:3,highway:10,lane:4.5},lot:{side:1.6,setback:1.4,rear:3,inset:1,step:3},
@@ -73,7 +73,7 @@ XL.WHY={xa_timber_yard:'a timber yard: the logs, the saw pit, the planks seasoni
  xa_shops:'the market\'s hall at the head of the square',xa_bridge:'the footbridge: the shore road over the stream',xa_fish_racks:'the fish racks: the catch drying',
  xa_boatshed:'a boat shed',xa_dye_works:'a dye works: the vats, the coppers, the cloth drying down to the beach',xa_granary:'the town\'s granary (the terraces\' grain and the hub\'s)',
  xa_smithy:'the smithy (the boats\' nails, the hoes)',xa_wayside_shrine:'a wayside shrine at a terrace stair\'s head',xa_serai_ruin:'the old caravan market, left empty when Thalaba moved up'};
-XL.WATER_KEYS={xa_boatshed:1,xa_slipway:1,xa_slip:1,xa_drydock:1};   /* the beach's pieces that stand out into the lake (the rest stand on the beach): the boat sheds, and the shipwrights' slipways, slips and dry dock (L3: Boṭ-Yārḍ, Ālph-Hēḍ's barge slips) */
+XL.WATER_KEYS={xa_boatshed:1,xa_slipway:1,xa_slip:1,xa_drydock:1};   /* the beach's pieces that stand out into the lake (the rest stand on the beach): the boat sheds, and the shipwrights' slipways, slips and dry dock (L3: Sanles-Sī, Sēkrid-Rībhar's barge slips) */
 // the main stair: the terrace stair nearest the landing
 const xlMain=Lay=>Lay.stairs.reduce((a,b)=>Math.abs(b)<Math.abs(a)?b:a,Lay.stairs[0]);
 // a beach piece fitted between the water and the shore road: the shore's turn across it, half that, then square-on, each set so
@@ -130,7 +130,7 @@ function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),ou
   const off=dd==='ghat'?-1.7:dd==='water'?-D.d/2+5:dd==='beach'?-D.d/2-5-Math.abs(Math.sin(rt))*D.w/2:-dd-(swing?Math.abs(Math.sin(rt))*D.w/2:0);   /* + toward the lake; a turned landmark above the road set back by its swing */
   const x1=x;let z=zs+off;
   /* a landmark above the shore road: its depth was measured at its middle's x, but on a bent shore (the re-run's model,
-     2026-11-24: Malbari's han) a corner stands where the shore lies nearer; stepped inland until every corner, measured at
+     2026-11-24: Phlōting-Hēr's han) a corner stands where the shore lies nearer; stepped inland until every corner, measured at
      its own x, clears the road's line by 5 m (the road's half width and a metre) */
   if(swing)for(let it=0;it<8;it++){const c=Math.cos(ry+rt),s=Math.sin(ry+rt);let dmin=1e9;
    for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const cx=x1+c*a*D.w/2+s*b*D.d/2,cz=z-s*a*D.w/2+c*b*D.d/2;dmin=Math.min(dmin,xlShoreZ(key,cx)-cz);}
@@ -178,7 +178,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
     T.civic=T.civic.concat(xlPlaceCivic(key,C,L,others.map((x,k)=>['xa_wayside_shrine',x+9,G.benches[0].d0+17,0,'the wayside shrine at a terrace stair\'s head',(k+1)%3])));}
    /* the bench's works behind the bench houses, and the orchards' plots over their fields */
    /* both turned fully with the bench (it follows the shore's line, as the contour rows do: xlPlaceCivic's inBlock), so on a
-      bent shore a work and the plot behind it stay apart (Malbari's west end on the re-run's model, 2026-11-24) */
+      bent shore a work and the plot behind it stay apart (Phlōting-Hēr's west end on the re-run's model, 2026-11-24) */
    T.civic=T.civic.concat(xlPlaceCivic(key,C,L,xlBenchWorks(key).map(([k,x,d])=>[k,x,d,0,XL.WHY[k]||'a work of the town\'s trade',0,false,true])));
    const FS=Lay.fields||{};if(FS.orchard)for(const F of T.fields)T.civic=T.civic.concat(xlPlaceCivic(key,C,L,(F.plots||[]).map(([x,d])=>['xa_orchard_plot',x,d,0,'the '+(F.crop||'orchard')+' plot on bench '+(F.bench+1),FS.plot|0,false,true])));}},
  {name:'the streets',run(C){const S_=K().SL,line=(d,x0,x1,st)=>{const P=[];for(let x=x0;x<=x1+.1;x+=st)P.push(L.P(x,xlShoreZ(key,x)-d));return P;};
@@ -242,7 +242,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
 function xlPolyC(P){let sx=0,sz=0;for(const p of P){sx+=p[0];sz+=p[1];}return[sx/P.length,sz/P.length];}
 
 // ---------------------------------------------------------------- the benches' fields (records): the bench behind its houses, cut at the stairs
-// a field's crop: from kits/crops (CROPS, sealed in gen/89zc-crops-bundle.js) when the spec names a bucket (Ḍāiyar's dye
+// a field's crop: from kits/crops (CROPS, sealed in gen/89zc-crops-bundle.js) when the spec names a bucket (Dalsimar's dye
 // plants: layout.fields.bucket 'dye'): a seeded pick among the bucket's field plants the Vale grows by rain, its colour the crop's; else
 // the terraces' grain (vale rice, a third amaranth). {crop, colour, bucket}
 XL.GRAIN_COLOUR={'vale-rice':'green','amaranth':'red'};
@@ -252,7 +252,7 @@ function xlCrop(key,bench,i){const F=XL.SPECS[key].layout.fields||{};
   const Q=CROPS.forBiome(F.biome||'xanadu').filter(r=>r.crop.bucket===F.bucket&&r.how==='rain'&&r.crop.form!=='tree'&&!/lichen/.test(r.crop.id))   /* a lichen is gathered off rock, not sown */.sort((a,b)=>a.crop.id<b.crop.id?-1:1);
   if(Q.length){const r=Q[KRAND.hash(XL.seed(key),bench,i)%Q.length];return{crop:r.crop.id,colour:r.crop.colour||'green',bucket:F.bucket};}}
  const c=KRAND.hash(XL.seed(key),bench,i)%3===0?'amaranth':'vale-rice';return{crop:c,colour:XL.GRAIN_COLOUR[c],bucket:'grain'};}
-// the bench's works (the spec's works at 'bench' but the wayside shrines: Hāibh's apiaries, Malbari's rearing houses): a row on
+// the bench's works (the spec's works at 'bench' but the wayside shrines: Hani-Dyū's apiaries, Phlōting-Hēr's rearing houses): a row on
 // each bench behind its houses, spread over the benches in turn, clear of the stairs; [key, x, d, bench]
 function xlBenchWorks(key){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,out=[],cur=G.benches.map(B=>B.x0+16);let bi=0;
  for(const w of S.works){if(w.at!=='bench'||w.key==='xa_wayside_shrine')continue;const D=xlDims(w.key,0);if(!D)continue;

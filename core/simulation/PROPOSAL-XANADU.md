@@ -135,28 +135,28 @@ bearing is measured from the lake's centre at 810,1499.5, 0° east, 90° south).
 
 | Bearing | px (shore cell) | Name (gloss) | People | Trade |
 |---|---|---|---|---|
-| 0° | 839,1499 | **Ālph-Hēḍ** (Alph-head) | 4,000 | The lake's outlet at the Ālph's head: the weir, the mills, the river barges to Theodiga. A holy place of the Decree |
-| 15° | 838,1507 | **Hoṭ-Bāṭh** (hot bath) | 1,800 | The east volcano's hot springs and bathhouses; sulfur and pumice |
+| 0° | 839,1499 | **Sēkrid-Rībhar** (Alph-head) | 4,000 | The lake's outlet at the Ālph's head: the weir, the mills, the river barges to Theodiga. A holy place of the Decree |
+| 15° | 838,1507 | **Māiti-Phāuntan** (hot bath) | 1,800 | The east volcano's hot springs and bathhouses; sulfur and pumice |
 | 30° | 834,1514 | **Ṭī-Ṭeras** (tea terraces) | 2,000 | Mist tea on the east volcano's flank |
-| 45° | 827,1517 | **Pāṭari** (pottery) | 1,500 | Clay and the lake's pottery |
-| 60° | 820,1517 | **Saphran** (saffron) | 1,800 | Vale saffron under the middle volcano |
-| 75° | 815,1517 | **Wībhar** (weaver) | 2,500 | Silk weaving, the lake's dyed cloth |
-| 90° | 810,1517 | **Boṭ-Yārḍ** (boatyard) | 2,000 | Erehwon's east suburb: the boatbuilders. Most of the lake's hulls are laid down here |
+| 45° | 827,1517 | **Plēzhar-Dōm** (pottery) | 1,500 | Clay and the lake's pottery |
+| 60° | 820,1517 | **Insens-Bēring** (saffron) | 1,800 | Vale saffron under the middle volcano |
+| 75° | 815,1517 | **Thrāis-Wībh** (weaver) | 2,500 | Silk weaving, the lake's dyed cloth |
+| 90° | 810,1517 | **Sanles-Sī** (boatyard) | 2,000 | Erehwon's east suburb: the boatbuilders. Most of the lake's hulls are laid down here |
 | 105° | 806,1516 | **Erehwon** | 25,000 | The capital and its quays: the lake's hub (section 3a) |
-| 120° | 801,1514 | **Gārḍan** (garden) | 1,800 | Erehwon's west suburb: market gardens and flowers for the city |
-| 135° | 797,1513 | **Qorī** (quarry) | 1,500 | The west volcano's basalt quarries; masons |
-| 150° | 793,1510 | **Ōrcharḍ** (orchard) | 1,600 | Vale apricot, strawberry-tree, pitaya |
-| 165° | 788,1505 | **Lōṭas** (lotus) | 1,500 | Giant lotus root, reeds, willow withies: mats and baskets |
-| 180° | 782,1499 | **Phish-Mārkiṭ** (fish market) | 4,000 | The west end's fishing town and the lake's great fish market |
-| 195° | 780,1491 | **Siṭāq** (stack) | 900 | The ferry to the west isle; the shrine on the west stack (`lf_west_stack`) |
-| 210° | 785,1485 | **Hāibh** (hive) | 1,200 | Hives and honey: the sacrament's honey for the temples |
-| 225° | 793,1483 | **Malbari** (mulberry) | 2,200 | Mulberry and silk reeling |
-| 240° | 800,1482 | **Nēṭ** (net) | 1,400 | Fishing |
-| 255° | 805,1482 | **Qōqō** (cocoa) | 1,800 | Cacao groves on the north shore |
+| 120° | 801,1514 | **Gārdans-Brāit** (garden) | 1,800 | Erehwon's west suburb: market gardens and flowers for the city |
+| 135° | 797,1513 | **Dānsing-Rāk** (quarry) | 1,500 | The west volcano's basalt quarries; masons |
+| 150° | 793,1510 | **Sīdarn-Kabhar** (orchard) | 1,600 | Vale apricot, strawberry-tree, pitaya |
+| 165° | 788,1505 | **Sinyuas-Rilz** (lotus) | 1,500 | Giant lotus root, reeds, willow withies: mats and baskets |
+| 180° | 782,1499 | **Mingal-Mējar** (fish market) | 4,000 | The west end's fishing town and the lake's great fish market |
+| 195° | 780,1491 | **Chāph-Phlēl** (stack) | 900 | The ferry to the west isle; the shrine on the west stack (`lf_west_stack`) |
+| 210° | 785,1485 | **Hani-Dyū** (hive) | 1,200 | Hives and honey: the sacrament's honey for the temples |
+| 225° | 793,1483 | **Phlōting-Hēr** (mulberry) | 2,200 | Mulberry and silk reeling |
+| 240° | 800,1482 | **Wēning-Mūn** (net) | 1,400 | Fishing |
+| 255° | 805,1482 | **Milk-Pāradāis** (cocoa) | 1,800 | Cacao groves on the north shore |
 | 270° | 810,1483 | **Phēr** (fair) | 6,000 | The north shore's market town, across the lake from Erehwon: the north's hub and P7's seat |
-| 300° | 818,1485 | **Māuṭh** (mouth) | 1,500 | Fishing at the mouths of the north-shore rivers |
-| 330° | 825,1488 | ~~**Thalaba** (3,000)~~ **Ōlḍ-Thalaba** | 600 | **Changed at X2 (the owner, 2026-11-16):** Thalaba moved up to the mouth of Godshearth (840,1463, a town of 2,400; section 7, X2); a fishing village keeps its shore |
-| 345° | 834,1493 | **Ḍāiyar** (dyer) | 1,400 | The dyers: saffron yellow, agate-wood maroon |
+| 300° | 818,1485 | **Romāntik-Kāzam** (mouth) | 1,500 | Fishing at the mouths of the north-shore rivers |
+| 330° | 825,1488 | ~~**Thalaba** (3,000)~~ **Ansestral-Bhōis** | 600 | **Changed at X2 (the owner, 2026-11-16):** Thalaba moved up to the mouth of Godshearth (840,1463, a town of 2,400; section 7, X2); a fishing village keeps its shore |
+| 345° | 834,1493 | **Dalsimar** (dyer) | 1,400 | The dyers: saffron yellow, agate-wood maroon |
 
 The islands:
 
@@ -178,18 +178,18 @@ hamlets are on the water; farming hamlets are on the terraces.
 | Craft | Number | What it does |
 |---|---|---|
 | Fishing dugouts (*cayucos*) | ~400: one to four fishing households | Out at dawn, back by noon, every day but the market's |
-| Cargo boats and lake barges | ~120: about one to 800 lake people | The goods between the towns, the Ālph-Hēḍ transfer to the river barges, the north shore's silk and cacao to Erehwon |
+| Cargo boats and lake barges | ~120: about one to 800 lake people | The goods between the towns, the Sēkrid-Rībhar transfer to the river barges, the north shore's silk and cacao to Erehwon |
 | Passenger launches | ~60 | Scheduled runs (below) |
 | The Sultan's barges and dragon boats | ~12 | The court's festival boats; the Dome's barge; the customs launch from Lāiṭ-Hāus |
 
 **The traffic.** Two hubs, Erehwon in the south and Phēr in the north:
 - Launches run hub-and-spoke from each hub to every town on its shore, and back, all day.
 - **The cross-lake run** (Erehwon to Phēr, about 34 km): a launch every two hours by day.
-- **The long runs** to Ālph-Hēḍ (about 74 km) and Phish-Mārkiṭ (about 50 km): one a day each way.
+- **The long runs** to Sēkrid-Rībhar (about 74 km) and Mingal-Mējar (about 50 km): one a day each way.
 - At 12 km/h (sail and oar; the court's barges are rowed) the cross-lake run takes about 3 hours, so on any daylight hour some 40-60 launches and cargo boats are under way, and the dugouts are out every morning.
 - **The market week:** each day of the lake's seven-day week is one town's market day. The boats converge on it, as Atitlán's do on Sololá's and Santiago's days.
   - Erehwon's great market and Phēr's fair take two days.
-  - Ālph-Hēḍ, Phish-Mārkiṭ, Thalaba, Wībhar and Malbari take one each.
+  - Sēkrid-Rībhar, Mingal-Mējar, Thalaba, Thrāis-Wībh and Phlōting-Hēr take one each.
   - The rest go to market at the nearest of these.
 
 **On the sim:**
@@ -385,7 +385,7 @@ Each step ends in a node test on the valley host, with a negative for each check
         - Their house at Thalaba sends the camp out. It works the vents in the expedition season; its sulfur, wax and rarities go home to that house, then down by Phēr and the lake to the capital and out with the Great Caravan (no longer by Yuni's caravans: they end at Qiblai).
         - ~~The Sultan's licence fee is 10 % of the rarities.~~ **The Sultan's share (the owner, 2026-11-16, `settlements/thalaba/PLAN.md`): "10% of the overall haul and 20% of the rarities", 20 % in all, "on dalab party too"**: `XAN_TUNE.haul`, cut where each Godshearth haul lands at Thalaba.
         - They also keep a factor in the capital.
-    - **Thalaba moved** (the owner: "we can move thalaba to the mouth of godshearth and put a new village on the lake in its place"). It moves from the lake's north shore (825,1488) to the bench where Godshearth's spillway gorge opens (840,1463, about 1,550 m), as a town of 2,400. It makes the vents' sulfur, and its terraces grow half its grain. It is 3-4 days up from Phēr and no longer a caravan terminus (see the Great Caravan, below). Ōlḍ-Thalaba, a fishing village of 600, takes its place on the shore and in the north-east market round. The map's pins are queued with the scale-model session.
+    - **Thalaba moved** (the owner: "we can move thalaba to the mouth of godshearth and put a new village on the lake in its place"). It moves from the lake's north shore (825,1488) to the bench where Godshearth's spillway gorge opens (840,1463, about 1,550 m), as a town of 2,400. It makes the vents' sulfur, and its terraces grow half its grain. It is 3-4 days up from Phēr and no longer a caravan terminus (see the Great Caravan, below). Ansestral-Bhōis, a fishing village of 600, takes its place on the shore and in the north-east market round. The map's pins are queued with the scale-model session.
     - **Thalaba's site plan** (`settlements/thalaba/PLAN.md`, the owner's answers 2026-11-16): its own small deposit makes **30 t of sulfur a year** (a steady works, the crew halved to 180), most of its sulfur by expedition; **a Dalab mission of about 30** (`dalab.thalaba`, faction `dalab`), whose genepriests run **their own expedition** to the Grove with hired locals (`exp.dalab`, 40, *proposed* make 40 kg of `hearthseed` and 8 t of wax), the seed home to Dalab with the Great Caravan. Phēr and the capital now ask for Thalaba's export goods on the way down (the roads' `expect`), so they reach the capital for the caravan. Test: `test-xan-economy.js` checks 18c (the Sultan's share) and 18d (Thalaba).
     - **The Great Caravan** (the owner: "the great caravan will leave in the spring from Xanadu every year, go to south Dalab for the summer visiting Blakhed, Nulab, and Shelf, then return in the fall, spending the winter in Xanadu visiting Erewhon, Theodiga, and Qiblai").
       - `caravan.great` is one carrier on a round of seven stops, about 52 days a leg: Shelf, then Erehwon (year day ~311), Theodiga (~3), Qiblai (~55), back to Erehwon in the spring (~107), Blakhed (~159), Nulab (~211) and Shelf again (~263).
@@ -405,7 +405,7 @@ Each step ends in a node test on the valley host, with a negative for each check
     - **The Order of the Azure Dream** (the owner: "Grēṭ-Āil will be the head monastery for qiblai's blue monastery, the Order of the Azure Dream"). Qiblai's blue monastery is this Order, and its head monastery is Grēṭ-Āil, the monastery isle in Erehwon's lake (`lk.great-isle`, 816.5,1501.5, 600 people, under Erehwon's hub). So two of the eight spokes now have head houses away from Qiblai: green on the scarp's tea, blue on the lake.
     - **The lake re-fit** (scale model 5.1 edit 7 re-run, 5f659c054 on claude/gemini-trade-reconcile, 2026-11-16: the lake
       narrower and in the valley's middle, 66 x 25 px round 845,1504, with the long isle).
-      - The sim follows it. Erehwon is at 841,1517, with the Citadel, the Dome (on the Pleasure Dome's landform, 840.9,1516.8) and the three houses' factor houses beside it. Phēr is at 843,1491. Every shore town is on the cell the model's run gives it, and Ōlḍ-Thalaba is at 860,1496.
+      - The sim follows it. Erehwon is at 841,1517, with the Citadel, the Dome (on the Pleasure Dome's landform, 840.9,1516.8) and the three houses' factor houses beside it. Phēr is at 843,1491. Every shore town is on the cell the model's run gives it, and Ansestral-Bhōis is at 860,1496.
       - The long isle is Grēṭ-Āil, and the small isles moved with the lake. The march forts and the provinces' centres moved with Erehwon.
       - Each point was checked against the re-run model's water mask: shore towns are dry with the lake beside them, isles dry with the lake round them.
       - The cross-lake run and the road up to Thalaba are now measured from the towns. The old 34 km was half the true crossing even on the first lake; the crossing is now about 57 km.
@@ -418,7 +418,7 @@ Each step ends in a node test on the valley host, with a negative for each check
       - **The Thalaba road goes up the Qol valley** ("up into the qol valley"): about 105 km traced on the re-run model (`T.thalaba.roadKm`).
       - **Phēr's seat is held by the Sultan's heir** (the owner's later answer, narrowing "a family member of the sultan holds the seat"). That is recorded in the Phēr plan; the tune needs nothing for it.
       - **Phēr's small stream is named the Swīṭ Siṭrīm** ("sweet stream"). It rises in springs at the scarp's foot; the Phēr session's map edit draws it.
-      - **The north-shore region** (`openworld/xanadu-north-shore`, Phēr and Thalaba, reaching east to Ḍāiyar, the long isle left out) is the Phēr session's. `T.pherRing` stands in until its core/hamlet ring is baked.
+      - **The north-shore region** (`openworld/xanadu-north-shore`, Phēr and Thalaba, reaching east to Dalsimar, the long isle left out) is the Phēr session's. `T.pherRing` stands in until its core/hamlet ring is baked.
     - **The White Lily and the Flashing Eye** (the owner, by way of the Qiblai kit's session, f5a10f8a4).
       - Qiblai's **white monastery is the Order of the White Lily**, a medicine and healing Order. Its complex in Qiblai is its head house (it has none elsewhere) and the city's hospital.
       - The **crimson monastery is the Order of the Flashing Eye**; no head house is given for it yet.
@@ -456,7 +456,7 @@ Each step ends in a node test on the valley host, with a negative for each check
 ## 8. What this does not do
 
 - It does not draw anything: the region's page draws its sites as it does now.
-- It does not move pins. The only map changes it relies on are already queued: Thalaba to 825,1488 (edit 7), and the 5.1e10 salt works, which the queue holds. **Superseded at X2:** Thalaba now goes to 840,1463, with Ōlḍ-Thalaba at 825,1488 and Lāiṭwāl at 1028,1653; all three are queued with the scale-model session.
+- It does not move pins. The only map changes it relies on are already queued: Thalaba to 825,1488 (edit 7), and the 5.1e10 salt works, which the queue holds. **Superseded at X2:** Thalaba now goes to 840,1463, with Ansestral-Bhōis at 825,1488 and Lāiṭwāl at 1028,1653; all three are queued with the scale-model session.
 - It does not touch core/simulation's contract. The changes are in core/region's valley host (X1) and the tunes.
 
 ## 9. Open questions for the owner
