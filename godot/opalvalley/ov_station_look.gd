@@ -291,6 +291,58 @@ static func _glacier_stream_meander(al: float, al_mouth: float = 16.0, is_primar
 	return (-11.5 * sin(d * 0.048) + 3.8 * sin(d * 0.118 + 0.8)) * smoothstep(0.0, 16.0, d)
 
 
+static func _glacier_true_ground_y(sampler: RefCounted, site: Dictionary, al: float, pp: float) -> float:
+	var flr := float(site["floor_y"]) - 0.35
+	var flr_c := float(site["floor_y"])
+	var al_mouth := float(site["al_mouth"])
+	var meander := _glacier_stream_meander(al, al_mouth, true)
+	var wp0 := _cave_to_world(site, al, pp, 0.0)
+	var ter_y := float(sampler.call("terrain_h", wp0.x, wp0.z))
+
+	# Exact corridor & snow-channel depression applied to core `Terrain` in `_configure_glacier_ground_and_corridor`
+	if al >= al_mouth - 52.0 and al <= al_mouth + 10.0:
+		var cor_hw := (17.5 if al < al_mouth + 1.0 else lerpf(15.5, 6.0, smoothstep(al_mouth + 1.0, al_mouth + 10.0, al))) * (float(site["R"]) / 16.0)
+		var d_lat := absf(pp - meander)
+		if d_lat < cor_hw:
+			var blend_w := (1.0 - smoothstep(cor_hw * 0.62, cor_hw, d_lat)) * (1.0 - smoothstep(al_mouth + 4.0, al_mouth + 10.0, al)) * smoothstep(al_mouth - 52.0, al_mouth - 44.0, al)
+			var target_y := flr_c - 0.72 - 0.015 * maxf(0.0, al - (al_mouth - 8.0))
+			if ter_y > target_y and blend_w > 0.01:
+				ter_y = lerpf(ter_y, target_y, blend_w)
+	if al > al_mouth + 0.5 and al < 134.0:
+		var str_hw := lerpf(2.3, 4.3, smoothstep(al_mouth + 1.0, 118.0, al)) + 0.45 * sin(al * 0.19)
+		var bank_hw := str_hw + 3.0
+		var d_s := absf(pp - meander)
+		if d_s < bank_hw:
+			ter_y -= 0.42 * (1.0 - smoothstep(0.0, bank_hw, d_s)) * smoothstep(al_mouth + 0.5, al_mouth + 7.5, al) * (1.0 - smoothstep(124.0, 134.0, al))
+
+	# Exact `SubglacialWetCobbleBed` surface height where active (`al <= al_mouth + 13.5`)
+	if al >= al_mouth - 46.5 and al <= al_mouth + 13.5:
+		var fan_taper := 1.0 - 0.68 * smoothstep(al_mouth + 0.5, al_mouth + 13.5, al)
+		var half_w := 10.6 * fan_taper
+		if absf(pp - meander) <= half_w:
+			var lat := clampf((pp - meander) / maxf(0.1, half_w), -1.0, 1.0)
+			var out_blend := smoothstep(al_mouth - 0.5, al_mouth + 6.5, al)
+			var cave_bed_y := (flr + 0.48) - 0.008 * maxf(0.0, al - (al_mouth - 46.5))
+			var gh_raw := float(sampler.call("terrain_h", wp0.x, wp0.z))
+			var gh_clamped := minf(flr + 0.55, gh_raw) if al < al_mouth + 11.0 else gh_raw
+			var ref_y := lerpf(cave_bed_y, gh_clamped + 0.14, out_blend)
+			var channel_dip := -0.22 * (1.0 - smoothstep(0.0, 0.42, absf(lat)))
+			var bar_swell := 0.14 * smoothstep(0.24, 0.60, absf(lat)) * (1.0 - smoothstep(0.74, 1.0, absf(lat)))
+			var snow_tuck := -0.46 * smoothstep(0.74, 1.0, absf(lat)) - 0.56 * smoothstep(al_mouth + 6.0, al_mouth + 13.5, al)
+			var bed_y := ref_y + channel_dip + bar_swell + snow_tuck
+			return bed_y if al < al_mouth + 0.5 else maxf(ter_y, bed_y)
+	return ter_y
+
+
+static func _glacier_min_footprint_y(sampler: RefCounted, site: Dictionary, al: float, pp: float, foot_r: float) -> float:
+	var y_min := _glacier_true_ground_y(sampler, site, al, pp)
+	y_min = minf(y_min, _glacier_true_ground_y(sampler, site, al + foot_r, pp))
+	y_min = minf(y_min, _glacier_true_ground_y(sampler, site, al - foot_r, pp))
+	y_min = minf(y_min, _glacier_true_ground_y(sampler, site, al, pp + foot_r))
+	y_min = minf(y_min, _glacier_true_ground_y(sampler, site, al, pp - foot_r))
+	return y_min
+
+
 func _configure_glacier_ground_and_corridor(station_id: String, world_root: Node3D, sampler: RefCounted) -> void:
 	var gzone := Vector4(-260.0, 322.0, 118.0, 1.0) if station_id == "glacier" else Vector4.ZERO
 	var core_ground_meshes: Array[MeshInstance3D] = []
@@ -1317,16 +1369,14 @@ func _build_single_glacier_cave(sampler: RefCounted, lib_dir: String, ice_mat: S
 		var off_r := lerpf(2.1, 6.8, r1) * (1.0 - 0.35 * smoothstep(al_mouth + 1.0, al_mouth + 9.0, al_r))
 		var pp_r := m_r + side_r * off_r
 		var wp_r0 := _cave_to_world(site, al_r, pp_r, 0.0)
-		var c_by := (flr + 0.48) - 0.008 * maxf(0.0, al_r - (al_mouth - 46.5))
-		var gh_r := minf(flr + 0.55, float(sampler.call("terrain_h", wp_r0.x, wp_r0.z)))
-		var gy_r := lerpf(c_by, gh_r + 0.08, smoothstep(al_mouth - 0.5, al_mouth + 6.5, al_r))
 		var r_sz := lerpf(0.32, 1.25, pow(r2, 1.6))
 		var r_dims := Vector3(r_sz * lerpf(0.85, 1.35, r3), r_sz * lerpf(0.42, 0.74, r1), r_sz * lerpf(0.80, 1.28, r0))
-		var r_ctr := Vector3(wp_r0.x, gy_r + r_dims.y * 0.24, wp_r0.z)
-		var r_rot := Vector3((r1 - 0.5) * 0.35, r3 * TAU, (r2 - 0.5) * 0.35)
+		var gy_r := _glacier_min_footprint_y(sampler, site, al_r, pp_r, maxf(r_dims.x, r_dims.z) * 0.42)
+		var r_ctr := Vector3(wp_r0.x, gy_r + r_dims.y * 0.14, wp_r0.z)
+		var r_rot := Vector3((r1 - 0.5) * 0.22, r3 * TAU, (r2 - 0.5) * 0.22)
 		_append_calved_ice_block(V_bed, UV_bed, UV2_bed, C_bed, IDX_bed, r_ctr, r_dims, r_rot, 0.0, 0.05, 0.0, 9600 + ri_b * 13)
 		var v_end := V_bed.size()
-		for vk: int in range(v_end - 29, v_end):
+		for vk: int in range(v_end - 30, v_end):
 			C_bed[vk] = Color(0.045, 0.052, 0.064, 1.0)
 
 	var bed_mesh := _commit_indexed_glacier_mesh(V_bed, UV_bed, UV2_bed, C_bed, IDX_bed, false)
@@ -1447,13 +1497,9 @@ func _build_single_glacier_cave(sampler: RefCounted, lib_dir: String, ice_mat: S
 		var sz := lerpf(0.36, 2.05, pow(h2, 1.48)) * (0.72 if al_b > al_mouth + 14.0 else 1.0)
 		var dims := Vector3(sz * lerpf(0.78, 1.34, h3), sz * lerpf(0.52, 0.94, h1), sz * lerpf(0.74, 1.28, h0))
 		var wp_b0 := _cave_to_world(site, al_b, pp_b, 0.0)
-		var cave_by := (flr + 0.48) - 0.008 * maxf(0.0, al_b - (al_mouth - 46.5))
-		var gh_b_raw := float(sampler.call("terrain_h", wp_b0.x, wp_b0.z))
-		var gh_b := minf(flr + 0.55, gh_b_raw) if al_b < al_mouth + 14.0 else gh_b_raw
-		var out_by := gh_b + (0.12 if al_b < al_mouth + 11.5 else -0.04)
-		var gy_b := lerpf(cave_by, out_by, smoothstep(al_mouth - 0.5, al_mouth + 7.0, al_b))
-		var ctr_b := Vector3(wp_b0.x, gy_b + dims.y * 0.30, wp_b0.z)
-		var rot_b := Vector3((h1 - 0.5) * 0.64, h3 * TAU, (h2 - 0.5) * 0.64)
+		var gy_b := _glacier_min_footprint_y(sampler, site, al_b, pp_b, maxf(dims.x, dims.z) * 0.44)
+		var ctr_b := Vector3(wp_b0.x, gy_b + dims.y * 0.14, wp_b0.z)
+		var rot_b := Vector3((h1 - 0.5) * 0.24, h3 * TAU, (h2 - 0.5) * 0.24)
 		var snow_cap := clampf(smoothstep(al_mouth - 1.0, al_mouth + 11.0, al_b) * lerpf(0.10, 0.48, h2), 0.0, 0.55)
 		var opt_b := lerpf(0.18, 0.74, h3)
 		var tr_b := lerpf(0.68, 0.94, 1.0 - opt_b * 0.5)
@@ -1471,12 +1517,12 @@ func _build_single_glacier_cave(sampler: RefCounted, lib_dir: String, ice_mat: S
 static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Array, UV2: PackedVector2Array,
 		C: PackedColorArray, IDX: PackedInt32Array, ctr: Vector3, dims: Vector3, eul: Vector3,
 		snow_top: float, opt_depth: float, sky_tr: float, seed_i: int) -> void:
-	# Faceted conchoidal-chipped polyhedral glacier ice block (3 rings x 7 sides + top/bottom caps)
+	# Watertight faceted conchoidal-chipped polyhedral glacier ice block with deep buried plinth (`-0.68 * dims.y`) so zero daylight ever shows underneath!
 	var bas := Basis.from_euler(eul)
 	var ns := 7
 	var b0 := V.size()
-	var ring_y := [-0.50, -0.06, 0.34, 0.52]
-	var ring_r := [0.94, 1.04, 0.84, 0.36]
+	var ring_y := [-0.68, -0.06, 0.34, 0.52]
+	var ring_r := [0.92, 1.04, 0.84, 0.36]
 	var nr_b := ring_y.size()
 	for ri: int in nr_b:
 		var ry := float(ring_y[ri])
@@ -1484,7 +1530,7 @@ static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Ar
 		for si: int in ns:
 			var ang := float(si) * TAU / float(ns) + float(ri) * 0.16
 			var j0 := 0.78 + 0.42 * SamplerScript.hash01(si + ri * 7, seed_i, 31)
-			var j1 := (SamplerScript.hash01(si * 3 + ri, seed_i, 47) - 0.5) * 0.14
+			var j1 := 0.0 if ri == 0 else (SamplerScript.hash01(si * 3 + ri, seed_i, 47) - 0.5) * 0.14
 			var lp := Vector3(cos(ang) * dims.x * 0.5 * rr_k * j0, (ry + j1) * dims.y, sin(ang) * dims.z * 0.5 * rr_k * j0)
 			var wp := ctr + bas * lp
 			V.append(wp)
@@ -1498,6 +1544,12 @@ static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Ar
 	UV0.append(Vector2(wp_top.x * 0.35, wp_top.z * 0.35))
 	UV2.append(Vector2(sky_tr, 0.10))
 	C.append(Color(snow_top, opt_depth * 0.75, 0.0, 1.0))
+	var bot_idx := V.size()
+	var wp_bot := ctr + bas * Vector3(0.0, -dims.y * 0.72, 0.0)
+	V.append(wp_bot)
+	UV0.append(Vector2(wp_bot.x * 0.35, wp_bot.z * 0.35))
+	UV2.append(Vector2(sky_tr, 0.10))
+	C.append(Color(0.0, opt_depth, 0.0, 1.0))
 
 	for ri: int in (nr_b - 1):
 		for si: int in ns:
@@ -1506,7 +1558,6 @@ static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Ar
 			var b := b0 + ri * ns + s_next
 			var c := b0 + (ri + 1) * ns + s_next
 			var d := b0 + (ri + 1) * ns + si
-			# Outward clockwise winding in Godot: `(V[i2] - V[i0]).cross(V[i1] - V[i0])` points away from `ctr`
 			IDX.append(a); IDX.append(b); IDX.append(d)
 			IDX.append(b); IDX.append(c); IDX.append(d)
 	var last_r := b0 + (nr_b - 1) * ns
@@ -1515,6 +1566,9 @@ static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Ar
 		IDX.append(last_r + si)
 		IDX.append(last_r + s_next)
 		IDX.append(top_idx)
+		IDX.append(b0 + s_next)
+		IDX.append(b0 + si)
+		IDX.append(bot_idx)
 
 
 # ==============================================================================

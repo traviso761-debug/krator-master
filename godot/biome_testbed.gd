@@ -939,7 +939,17 @@ func _soil_layer_for_biome(bid: String, stand: String) -> int:
 	return 0     # lush valley / coastal island grass
 
 
+func _strata_palette_for_station(bid: String, sid: String) -> int:
+	if bid in ["ebadlands", "rheolith"]:
+		return 1
+	if bid == "opalvalley":
+		return 3 if sid in ["lowerbed", "riftmouth"] else 2
+	return 0
+
+
 func _cliff_tint_for_biome(bid: String) -> Vector3:
+	if bid == "opalvalley":
+		return Vector3(1.00, 0.96, 0.92) # warm rhyolite / ironstone / fire-opal tuff beds
 	if bid == "throne":
 		return Vector3(0.76, 0.72, 0.70) # dark titanium-basalt & warm fumarole oxide rim
 	if bid == "rheolith":
@@ -1040,8 +1050,8 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 				))
 				pmat.set_shader_parameter("nc_dims", Vector2(float(sampler.get("c_nx")), float(sampler.get("c_nz"))))
 			pmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(bid, stand))
-			pmat.set_shader_parameter("strata_palette", 1 if bid in ["ebadlands", "rheolith"] else 0)
-			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
+			pmat.set_shader_parameter("strata_palette", _strata_palette_for_station(bid, current_station_id))
+			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
 			pmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(bid))
 			t_mi.material_override = pmat
 			_core_terrain_mat = pmat
@@ -1507,8 +1517,8 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("clamp_map_uv", _core_clamp_map_uv)
 			fmat.set_shader_parameter("use_vc", false)
 	fmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(current_biome_id, str(current_station_rec.get("stand_mode", "open"))))
-	fmat.set_shader_parameter("strata_palette", 1 if current_biome_id in ["ebadlands", "rheolith"] else 0)
-	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
+	fmat.set_shader_parameter("strata_palette", _strata_palette_for_station(current_biome_id, current_station_id))
+	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
 	fmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(current_biome_id))
 
 	var fmi := MeshInstance3D.new()

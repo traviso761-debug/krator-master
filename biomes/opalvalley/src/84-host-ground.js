@@ -66,11 +66,19 @@ MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};sh.unifor
   (STRATA_SH?'diffuseColor.rgb=mix(diffuseColor.rgb,strataColor(vSWP,vSWN),max(gSteep*0.9'+(GL?'*(1.0-vGL.y*0.96)':'')+',vWall*0.8));':'')+(USE_KG?'\n/*KGROUND*/\n':'')+
   'diffuseColor.rgb*=dt*dt2*1.85;'+   /* decoded, its mean ~0.71 a sample: the gain keeps the old brightness */
   (GL?'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.42,0.74,0.98),vGL.y*(0.18+0.82*gSteep));':'')+   /* the glacier's ice: blue where it is thick in the eye's line (its steep faces, the crevasses' walls) */
-  /* THE OPAL SHEEN: a thin film's colour by the angle (the eye from the view matrix: r128 gives Lambert no cameraPosition), broken by the detail map so it
-     reads as flecks and seams, not a coat; it multiplies the ground's colour (it never adds light) */
+  /* THE OPAL SEAMS & SHEEN: pinching-and-swelling paleo-water-table boulder-opal lenses in dark Liesegang ironstone selvages on steep rock faces
+     (never on glacier snow/ice), plus view-angle thin-film Bragg play-of-colour flecks on opaline sinter & dam rims */
   '{vec3 _oE=-(viewMatrix[3].xyz*mat3(viewMatrix));float _oF=1.0-abs(dot(normalize(vGWN),normalize(_oE-vGWP)));float _oP=_oF*2.6+dot(vGWP.xz,vec2(0.017,0.011))+dt.r*2.3+dt2.g*1.1;'+
   'vec3 _oC=0.5+0.5*cos(6.2831853*(_oP+vec3(0.0,0.33,0.67)));float _oK=uOpal*vOp*smoothstep(0.69,0.82,dt.g*0.75+dt2.r*0.35+_oF*0.2);'+
-  'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(0.8+0.45*_oC),_oK);}'+   /* flecks where the detail peaks, a soft swing (x0.8..1.25): reads as opal in the white, not paint */
+  'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(0.8+0.45*_oC),_oK);'+
+  'float _stRock=max(gSteep,vWall*0.65)'+(GL?'*(1.0-vGL.y)':'')+';'+
+  'if(_stRock>0.04){float _dY=vGWP.y+0.014*(0.56*vGWP.x-0.82*vGWP.z)+(dt2.r-0.5)*14.0+(dt.b-0.5)*2.2;'+
+  'float _cS=abs(fract(_dY*0.064+0.25)-0.5)*2.0;float _lE=smoothstep(0.46,0.78,0.5+0.32*sin(vGWP.x*0.017+floor(_dY*0.064+0.25)*3.7)+0.22*cos(vGWP.z*0.019-floor(_dY*0.064+0.25)*2.3)+(dt2.g-0.5)*0.45);'+
+  'float _rW=(1.0-smoothstep(0.11*_lE,0.26*_lE+0.02,_cS))*step(0.05,_lE)*_stRock;'+
+  'float _sW=(1.0-smoothstep(0.035*_lE,0.135*_lE+0.012,_cS))*step(0.05,_lE)*_stRock;'+
+  'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.055,0.035,0.028),_rW*0.72);'+
+  'vec3 _gO='+(SKEY==='lowerbed'||SKEY==='riftmouth'?'mix(vec3(0.04,0.82,0.72),vec3(0.96,0.42,0.08),0.5+0.5*sin(_oP*3.4))':'mix(vec3(0.03,0.78,0.96),mix(vec3(0.03,0.28,0.94),vec3(0.04,0.86,0.50),0.5+0.5*cos(_oP*2.9)),0.5+0.5*sin(_oP*3.7))')+';'+
+  'diffuseColor.rgb=mix(diffuseColor.rgb,_gO*(0.78+0.42*_oF),_sW*0.88);}}'+
   'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.6,0.56),vWet);}');};
 const LAYERS={
  glacier:[['ice.glacier','vGL.y',.85,'the glacier\'s ice'],['ice.debris','vGL.z',.85,'the moraines and the dirty ice'],['ground.tundra','vGL.w*0.8',.6,'tundra']],
