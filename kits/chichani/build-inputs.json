@@ -229,7 +229,7 @@
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -336,8 +336,7 @@
     "settlements/voth/tex/road_flag.rough.webp": "464810ed60d5b4c405681d0bcc5a26cd7928a7e1dfff470a62d1ca84876093b1",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -352,23 +351,23 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/chichani": "ae914a1e35fbfad66a4ef321b3fe8e4d8e495b27988a950863d59fd68353ff90",
     "kits/chichani/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/chichani/src": "db4ff46dc1cf092dd39a8edadad318acdf63c5bbef795e8ea117eb287df7438b",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/chichani/build-manifest.json": "000dd9faff34e2f35506183dc7433fc31d58d44c1c6790694610c3111ac9e645",
-    "kits/chichani/dist/chichani.html": "c70a9c98f56b01ed791bba17b0ab4799713c7f2a5639eb51e5d0833a14d5e17d",
+    "kits/chichani/build-manifest.json": "338c2e16a7505d1cd3711e21b927029915dc7f081490102e9e32555d4ed5269e",
+    "kits/chichani/dist/chichani.html": "8805c935d8e6859899b3b288bbd66867ae872015c11614b54e9d3741f3eb4780",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    },
    "outputs_raw": {
-    "kits/chichani/build-manifest.json": "000dd9faff34e2f35506183dc7433fc31d58d44c1c6790694610c3111ac9e645",
-    "kits/chichani/dist/chichani.html": "c70a9c98f56b01ed791bba17b0ab4799713c7f2a5639eb51e5d0833a14d5e17d",
+    "kits/chichani/build-manifest.json": "338c2e16a7505d1cd3711e21b927029915dc7f081490102e9e32555d4ed5269e",
+    "kits/chichani/dist/chichani.html": "8805c935d8e6859899b3b288bbd66867ae872015c11614b54e9d3741f3eb4780",
     "kits/chichani/dist/chichani.tex.chichani-2.js": "815b9b58bc10acab0df8ad58c7aaa0ee4efdb1d7fc7890361ab9d8e193b0a3d9",
     "kits/chichani/dist/chichani.tex.chichani.js": "4def9a2608f13c1641db52d801d5bed80f3af44f4d74d7c94c83f2f5e262113c"
    }

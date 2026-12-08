@@ -185,7 +185,7 @@
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "kits/tents/src/33-tn-table.js": "65328b56780f85252eb4623857f97b2fe39d741955f50b3a5bef35fde04adf78",
-    "kits/xanadu/kit_bundle.py": "c907413bf824bca8afda77cb2970aa22c5a86665c1ac17465ccc87f0f811bac4",
+    "kits/xanadu/kit_bundle.py": "927b1354676465188cc72b9b36bd79a4fad5ef630e914fad4cbb1720a8b269de",
     "kits/xanadu/src/70-xa-tex.js": "2efcc6922687bd9e374c03bdc8c3b75d5d2a1f06bf7da6656e4f95d0d32df02f",
     "kits/xanadu/src/71-xa-mat.js": "d08001da45495ca8d49b9df566d56c8c5b2567ee7d49b8e8b60c73deac436d41",
     "kits/xanadu/src/71c-xa-openings.js": "b018f238df3a253e4573734db17edf867545ecdb6978f8ef980b51c25abd8d1f",
@@ -287,7 +287,7 @@
     "kits/xanadu/tex/xWash.albedo.webp": "c88e3007ec09ff00a5c414a9d9a3007cd7d61aea093a68b001e679c915e0dea4",
     "kits/xanadu/tex/xWash.normal.webp": "57841d092925afa12258b073ca2acf360c9446d3889ed704cb95360cab61f56b",
     "kits/xanadu/tex/xWash.rough.webp": "f35064c19cfa76777eefc2a14a1a56420c5adffa9f9e1d69e951550674808ad7",
-    "kits/xanadu/xanadu.py": "54623684357a7d55e66b4a6305fb979b363034cea20b89519dbdc9bf111d7f8b",
+    "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "openworld/SITES.json": "809a0c944558f550c73b58fe6fd27c1e4ca48c15daa34bb56d4b4bbf07931e9a",
     "openworld/towns/alph-head/ground.png": "5645c9aed2dd8c17b0e509702e2f0701d91ec965a107a0fd6e5e467c4b29457b",
     "openworld/towns/alph-head/town.json": "5c5a958afca14b00b364dd3d81cee0b3eb230b579339a160c71eb63771e655a7",
@@ -348,8 +348,7 @@
     "settlements/isle-demo/src/58-isle-protos.js": "d36369e7f45d2423e857278cbc2505604f5cd611ddc6ba4043e57f01a6d3d0fc",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",

@@ -221,7 +221,6 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
-    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -353,7 +352,7 @@
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -517,19 +516,18 @@
     "settlements/pinnacle-rock/tools/world_data.py": "0268229b25c99140d7681c5e3c49e95b7e346a40ddb51e53acd41068b72a819e",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/pinnacle-rock/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "settlements/pinnacle-rock/src": "a07a53062d369a8a1519bc7dcddd31a357cd2d0d2df8481370522ec648940c8e"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "a817d41cee1dd5d24c679c207d00eb0fb44d3b142e8b79f88f6661451bc84847",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "b9284f2059bed418f772dcef445f92f85ee5eb7638c7a623f53b6a4da3eb66ab",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "1c05cb86e892336001e73233ab864afc8453424d5f31db5d94a6e81458f891f8",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "d37e29202d2809065b0e74dc9fb7e4c33bd1aef3e0998d7c667bdfdcaf213d3b",
@@ -538,7 +536,7 @@
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "efda3cf54395f7702b15c467291755ec2064b8a416f1e2cf35d85ca8fea4c8e0"
    },
    "outputs_raw": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "a817d41cee1dd5d24c679c207d00eb0fb44d3b142e8b79f88f6661451bc84847",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "b9284f2059bed418f772dcef445f92f85ee5eb7638c7a623f53b6a4da3eb66ab",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "1c05cb86e892336001e73233ab864afc8453424d5f31db5d94a6e81458f891f8",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "d37e29202d2809065b0e74dc9fb7e4c33bd1aef3e0998d7c667bdfdcaf213d3b",

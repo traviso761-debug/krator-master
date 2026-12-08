@@ -6,18 +6,22 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 18 (49%) | 0 (0%) | 0 (0%) | 20 (51%) | 0 (0%) |
+| KB | 30 (39%) | 0 (0%) | 0 (0%) | 40 (52%) | 6 (8%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `targets/town/89z-rows.js` | 0.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `targets/town/89zl-lw-site.js` | 16.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `targets/town/90l-lw-world.js` | 8.9 | [web] | 12 | 4 | 0 | 0 | 2 | 4 | 4 | 0 | 0 | 0 | 0 |  |
-| `targets/town/90m-lw-wall.js` | 7.2 | [web] | 6 | 0 | 0 | 0 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |  |
-| `targets/town/90r-lw-build.js` | 3.4 | [web] | 4 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |  |
-| `targets/town/91z-views.js` | 1.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/town/89zl-lw-site.js` | 23.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/town/90l-lw-world.js` | 13.7 | [web] | 11 | 4 | 0 | 0 | 2 | 3 | 4 | 0 | 0 | 0 | 0 |  |
+| `targets/town/90lw-lw-lake.js` | 2.4 | [draw] | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/town/90m-lw-wall.js` | 13.0 | [web] | 9 | 0 | 0 | 0 | 5 | 4 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/town/90n-lw-scree.js` | 4.1 | [draw] | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/town/90o-lw-opal.js` | 3.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/town/90r-lw-build.js` | 8.0 | [web] | 4 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/town/90s-lw-flora.js` | 5.2 | [web] | 1 | 0 | 0 | 0 | 3 | 9 | 0 | 0 | 0 | 0 | 0 |  |
+| `targets/town/91z-views.js` | 2.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 
 ## Notes
 

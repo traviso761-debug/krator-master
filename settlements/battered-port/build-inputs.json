@@ -247,7 +247,7 @@
     "kits/interiors/sets/eternian.js": "adff8d0f170ac144e3199d5b02c07b5437fc0e15f07be158e4cd3cf7cbdcbab1",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -318,19 +318,18 @@
     "settlements/voth/ringsea.py": "2844e2c31501fea2707af2a35cde294f40087737c889e4373c6a6a78f8adcb16",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/eternian/src": "23886d6fe68c68d4b01a2c05bd11ef1c6744d59346f4d5bbba5f00161d239a18",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "settlements/battered-port/src": "02be62190c593c7b8add97d9fedb4416fd5ec5ddf94174d71e880ae6bcdc645d"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "c9f1a042a7dbbe7cfcdc80589c3954659d6a540b4c17112190776d1b6c456057",
+    "settlements/battered-port/dist/battered-port.html": "de8f28bfe8d81f7a63bce94751b1d199f1e85955b8cd11af5c3c328c389fb55f",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",
@@ -338,7 +337,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "c9f1a042a7dbbe7cfcdc80589c3954659d6a540b4c17112190776d1b6c456057",
+    "settlements/battered-port/dist/battered-port.html": "de8f28bfe8d81f7a63bce94751b1d199f1e85955b8cd11af5c3c328c389fb55f",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",

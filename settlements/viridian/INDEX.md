@@ -15,7 +15,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `40-vt-estate.js` | 9 |  |
 | `89qv-vt-works.js` | 16 | the withering loft (24); the rolling and firing hall (51); the sorting and packing house (77); the tasting room (93); the herb drying house (110); the still-room and dispensary (128); the curing house (152) |
-| `89qw-vt-estate.js` | 13 | the shade house (24); the log yard (35); the spring house (49); the dry garden's grange (62); the pluckers' shelter (79); a cloud hermitage (91); a tea terrace (the sheet's sample) (102); the physic garden (115) |
+| `89qw-vt-estate.js` | 13 | the shade house (23); the log yard (34); the spring house (48); the dry garden's grange (61); the pluckers' shelter (78); a cloud hermitage (90); a tea terrace (the sheet's sample) (101); the physic garden (114) |
 
 ## targets/
 

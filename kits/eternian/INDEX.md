@@ -6,7 +6,7 @@ The Eternian kit (catalog culture eternian): the Eternal State of the north-west
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/eternian-modular.html`, `dist/eternian.html`
+Built output (never open it; edit `src/` and rebuild): `dist/eternian-chapters.html`, `dist/eternian-modular.html`, `dist/eternian.html`
 
 Build: `cd kits/eternian && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.

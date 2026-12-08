@@ -308,7 +308,6 @@
     "kits/beast-riders/tex/timber.albedo.webp": "912c7267cd27a04730f55e735b4af3f442a3513c742e9b0d48b8486de341edc0",
     "kits/beast-riders/tex/wood.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/beast-riders/tex/yard.albedo.webp": "b7d00b7e9b989094e4767da53477dfed1235820f5001ecbdd9573f086cabba40",
-    "kits/beast-riders/towns.py": "a087679ac6da1c42dbc87f0074db8d067d867a390f4f35f2f5ef46c4bdb15bf7",
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
@@ -440,7 +439,7 @@
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -808,13 +807,12 @@
     "settlements/pinnacle-rock/src/40-pr-layout.js": "ae262049ff0e506fe312cb2950af15794345dc708ba8ba35326672609119625f",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/beast-riders/src": "412f8a15ae820ba9e10cfed89956d42d93a8ebe49f6460674b51399764284bc8",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/iziz-vernacular/src": "020a8724908810ea05cdf7b6f122ea589825c815c5f8638226827aacd198f3d9",
     "openworld/pinnacle": "a4b3d8f13d8883a51f8faf5d72000330f67203068dc40d268e027cf16ceacc91",
@@ -823,7 +821,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/pinnacle/dist/pinnacle.html": "06c12a18af7a5061987cdd94d2bea57e643c451f1028b62685c6d3d2b627107b",
+    "openworld/pinnacle/dist/pinnacle.html": "5c7d74ac5487a852514078b98e7ca1f496527645d901b5b7d8a1331403c990ec",
     "openworld/pinnacle/dist/pinnacle.land.js": "17215409555564cd6c56c1ab7c9e778532e28648c2f3d4678974ac7c5f73f9c7",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",
@@ -834,7 +832,7 @@
     "openworld/pinnacle/dist/pinnacle.tex.kftex.js": "68764ad7ca964a2aa5cf7204b3c5451c6e3aaa3154f2f2f2064f6bfc3c03fed3"
    },
    "outputs_raw": {
-    "openworld/pinnacle/dist/pinnacle.html": "06c12a18af7a5061987cdd94d2bea57e643c451f1028b62685c6d3d2b627107b",
+    "openworld/pinnacle/dist/pinnacle.html": "5c7d74ac5487a852514078b98e7ca1f496527645d901b5b7d8a1331403c990ec",
     "openworld/pinnacle/dist/pinnacle.land.js": "17215409555564cd6c56c1ab7c9e778532e28648c2f3d4678974ac7c5f73f9c7",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",

@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 233 (45%) | 0 (0%) | 1 (0%) | 93 (18%) | 188 (37%) |
+| KB | 237 (46%) | 0 (0%) | 1 (0%) | 93 (18%) | 189 (36%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -15,25 +15,25 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/00-head.html` | 0.9 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `src/30-torus-arcology.js` | 16.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/31-torus-kits-data.js` | 22.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/32-torus-city-plan.js` | 37.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/32-torus-city-plan.js` | 41.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/32b-torus-hinterland.js` | 21.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/33-torus-rules.js` | 21.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/34-torus-stage4-arcology.js` | 18.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/35-torus-stage4-landmarks.js` | 35.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/35-torus-stage4-landmarks.js` | 35.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/36-torus-city-kcity.js` | 13.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/45-torus-stage.js` | 50.1 | [web] | 102 | 0 | 1 | 0 | 0 | 27 | 0 | 2 | 0 | 0 | 0 |  |
 | `src/78-torus-sim.js` | 67.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/88d-torus-trades.js` | 7.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/89z-torus-sky.js` | 0.7 | [G native] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/8bf-torus-arcology-3d.js` | 21.9 | [draw] | 53 | 0 | 0 | 0 | 0 | 32 | 0 | 4 | 0 | 0 | 0 |  |
+| `src/8bf-torus-arcology-3d.js` | 23.3 | [draw] | 53 | 0 | 0 | 0 | 0 | 32 | 0 | 4 | 0 | 0 | 0 |  |
 | `src/8bg-torus-landmarks.js` | 36.5 | [draw] | 18 | 0 | 0 | 0 | 0 | 218 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/8bh-torus-vernacular.js` | 7.1 | [web] | 5 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/8bh-torus-vernacular.js` | 7.2 | [web] | 5 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/8bi-torus-hinterland-3d.js` | 15.6 | [draw] | 26 | 0 | 0 | 0 | 0 | 11 | 0 | 2 | 0 | 0 | 0 |  |
 | `src/8bj-torus-furnish-doors.js` | 6.2 | [draw] | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/8bk-torus-life.js` | 12.2 | [draw] | 24 | 0 | 0 | 0 | 0 | 8 | 0 | 2 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/8bl-torus-flora.js` | 60.4 | [draw] | 57 | 0 | 0 | 0 | 0 | 10 | 1 | 1 | 0 | 0 | 0 |  |
 | `src/94-torus-export.js` | 8.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/99-main-torus.js` | 34.7 | [web] | 0 | 0 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | split: data inside host code |
+| `src/99-main-torus.js` | 35.0 | [web] | 0 | 0 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 
 ## Notes

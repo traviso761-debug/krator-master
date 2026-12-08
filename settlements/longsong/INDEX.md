@@ -4,7 +4,7 @@
 
 Longsong: the History Monks' monastery in the Oidong Valley, built in situ on the scale model (px 954,1296: the region cut in region/, the open world's fields read in place) on its own granite rock over the Longsong stream (PLAN.md): the plan as data (src/40-ls-plan.js: the rock, the ward, 30 buildings, the Vault, the sealed things, 162 people and their schedules), the Order's architecture in stone, lime and fired brick (Tibetan massing in the chapterhouses' neo-African forms: brick drums under terracotta cones, parabolic arcades, glyph panels, the mosaic course, the Archive's wavy roofs and louvre tower; no earth), the farms and gardens on the Crops kit (src/40b-ls-farms.js), the SCP-like register's dress, the forbidden depths with the Procrastinator, the Oidong kit read in place, the far land to 60 km. Verified: build.py, verify.py --assert. Read README.md
 
-Docs: `BLUEPRINT.md`, `FURNITURE.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`, `ROOMS.md`
+Docs: `BLUEPRINT.md`, `FURNISH-PLAN.md`, `FURNITURE.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`, `ROOMS.md`
 
 Built output (never open it; edit `src/` and rebuild): `dist/longsong.html`
 
@@ -19,9 +19,9 @@ From `core/terrain/` (shared; see `core/README.md`): `38-core-relief.js`
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `15-ls-tune.js` | 16 |  |
-| `40-ls-plan.js` | 51 **big** | the site (PLAN.md section 1) (22); the rock: Longsong's hill (62); the ward and the grounds (84); the ways (98); the buildings (BLUEPRINT.md L0, L1-L4, R1-R3, LR (136); the sacred furniture of the grounds (204); the planted ground (the kit grows only here insi (222); the Vault (BLUEPRINT.md LV; LORE.md 6.15) (235); the people (the life layer's scaffold; README.md (313); zones (the inspector's words, the kit's mask) (471) |
+| `40-ls-plan.js` | 52 **big** | the site (PLAN.md section 1) (22); the rock: Longsong's hill (62); the ward and the grounds (84); the ways (98); the buildings (BLUEPRINT.md L0, L1-L4, R1-R3, LR (139); the sacred furniture of the grounds (207); the planted ground (the kit grows only here insi (225); the Vault (BLUEPRINT.md LV; LORE.md 6.15) (238); the people (the life layer's scaffold; README.md (316); zones (the inspector's words, the kit's mask) (474) |
 | `40b-ls-farms.js` | 16 | what the house needs (BLUEPRINT.md's numbers) (20); the fields outside the wall (ROOMS.md 5.1) (33); the gardens inside the wall (ROOMS.md 5.2) (47); the farm's works and marks (62); the cells: which strip, terrace, pool, bed or tr (88); the year (2026-10-20): the fields through the se (142) |
-| `40c-ls-rooms.js` | 81 **big** | the shells (64-ls-monastery.js draws them; the r (72); L1: the base (two storeys under the rock top) an (84); L2: the School (storey 0, round the Debate Court (121); L3: the White Palace, lower (storey 1) (167); L4: the White Palace, upper (storey 2), the logg (194); R1: the Red Palace's first level (storeys 0-1) (221); R3: the Hall of Stillness, the Abbot, the Counci (266); the upper storeys (2026-10-20, the owner: the in (286); L0: the ward's buildings (ROOMS.md 2.2; 2026-10- (372); LR: the roof: the Hall of Hours, the Observatory (520) |
+| `40c-ls-rooms.js` | 83 **big** | the shells (64-ls-monastery.js draws them; the r (72); L1: the base (two storeys under the rock top) an (84); L2: the School (storey 0, round the Debate Court (121); L3: the White Palace, lower (storey 1) (167); L4: the White Palace, upper (storey 2), the logg (194); R1: the Red Palace's first level (storeys 0-1) (221); R3: the Hall of Stillness, the Abbot, the Counci (266); the upper storeys (2026-10-20, the owner: the in (286); L0: the ward's buildings (ROOMS.md 2.2; 2026-10- (389); LR: the roof: the Hall of Hours, the Observatory (537) |
 | `40d-ls-sim.js` | 27 |  |
 | `40e-ls-kchar.js` | 2 |  |
 | `40g-ls-roomlight.js` | <1 |  |
@@ -40,12 +40,12 @@ From `core/terrain/` (shared; see `core/README.md`): `38-core-relief.js`
 | `85-ls-farms.js` | 49 **big** | the farms' checks (verify.py --assert; 64's mona (423) |
 | `85h-ls-hamlets.js` | 14 |  |
 | `86-ls-far.js` | 2 |  |
-| `87-ls-interiors.js` | 42 **big** |  |
+| `87-ls-interiors.js` | 45 **big** |  |
 | `88-host-build.js` | 3 |  |
 | `89w-ls-water.js` | 7 | the water's checks (verify.py --assert; 64's mon (50) |
 | `89x-ls-night.js` | 11 |  |
 | `89y-ls-festival.js` | 11 |  |
 | `89z-ls-atmos.js` | 3 |  |
-| `94-ls-export.js` | 22 |  |
-| `99-host-take.js` | 16 | the inspector's words: the record under the hit  (54); the camera: above the ground, or inside the Vaul (76); the probe's budgets and the page's checks (verif (87); the page, handed to the host (111) |
+| `94-ls-export.js` | 23 |  |
+| `99-host-take.js` | 17 | the inspector's words: the record under the hit  (58); the camera: above the ground, or inside the Vaul (80); the probe's budgets and the page's checks (verif (91); the page, handed to the host (115) |
 | `99-tail.html` | <1 |  |

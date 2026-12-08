@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 188 (51%) | 0 (0%) | 0 (0%) | 24 (7%) | 153 (42%) |
+| KB | 191 (51%) | 0 (0%) | 0 (0%) | 26 (7%) | 155 (42%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -14,8 +14,8 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/00-head.html` | 1.2 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `src/14-pr-legs.js` | 2.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | GENERATED (tools/bake_legs.py): the planned far legs from the scale model (PR_LEGS) |
-| `src/15-pr-tune.js` | 19.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the Beast Riders' table (PR_TUNE): the beasts (S4), the valley spec and the bands' world for the sim (S7) |
-| `src/16-pr-sim.js` | 13.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the full sim's table (PR_SIM): the region host's kinds, jobs, needs, items, economy and unrest for the Beast Riders |
+| `src/15-pr-tune.js` | 22.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the Beast Riders' table (PR_TUNE): the beasts (S4), the valley spec and the bands' world for the sim (S7) |
+| `src/16-pr-sim.js` | 14.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the full sim's table (PR_SIM): the region host's kinds, jobs, needs, items, economy and unrest for the Beast Riders |
 | `src/40-pr-layout.js` | 18.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the settled plan as records and pure queries (PR) |
 | `src/42-pr-world.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/43-pr-roosts.js` | 44.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the roosts as records (PRR.plan on KSTACKS bodies): decks, Girder-shaped stalls and bridges, climbs, lifts, the Stair |
@@ -33,8 +33,8 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/58b-host-garden-plan.js` | 1.1 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | runs PRG's plan (58) on this page's Garden's mesa and Heart with the roost plan's ascents |
 | `src/86-pr-far.js` | 3.2 | [draw] | 3 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the far land: one ring mesh from WORLD.H (the scale model) |
 | `src/87-pr-talus.js` | 1.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the debris slope's fallen blocks: one biome item placed per 6 m cell (KRAND); the slope's height is LAND.talus (45) |
-| `src/88-host-build.js` | 2.1 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
-| `src/89-host-roosts.js` | 25.5 | [draw] | 10 | 0 | 0 | 0 | 0 | 4 | 0 | 1 | 0 | 0 | 0 | draws PRR's records (merged meshes by material, the Beast Riders kit's maps) and registers them; the lifts' cages move on a tick |
+| `src/88-host-build.js` | 4.3 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
+| `src/89-host-roosts.js` | 27.6 | [draw] | 13 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | 0 | 0 | 0 | draws PRR's records (merged meshes by material, the Beast Riders kit's maps) and registers them; the lifts' cages move on a tick |
 | `src/89c-host-town.js` | 6.6 | [draw] | 12 | 0 | 0 | 0 | 2 | 2 | 0 | 2 | 0 | 0 | 0 | draws TOWN's records: the streets as ribbons, the squares paved, each building built once (CAT.proto, isleProto) and instanced |
 | `src/89d-host-farms.js` | 11.1 | [draw] | 23 | 0 | 0 | 0 | 2 | 7 | 0 | 4 | 0 | 0 | 0 | draws FARMS' records: levelled field slabs, instanced crop rows, rice, beds, pens and orchard trees, the paddies' water, the palisade's stakes, the farmhouses and gates (CAT), the tracks and the road |
 | `src/89e-host-camps.js` | 5.6 | [draw] | 13 | 0 | 0 | 0 | 2 | 4 | 0 | 4 | 0 | 0 | 0 | draws CAMPS' records: tents and pens (CAT, instanced), the hedges' runs as a light band and their gates, the fences, banners, tracks |

@@ -177,7 +177,7 @@
     "kits/interiors/sets/locus.js": "474e52111809011fbfda92523466d858aa6cac37ec237949b916de3dd6047060",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -570,8 +570,7 @@
     "settlements/locus/tex/tinmirror.rough.webp": "9702d367cc4bcfd50ae07f76f3ce21660c59520b0044f52d30a83ea3cf4cbc04",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -586,9 +585,9 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/water": "467f37df8b9afafb275b618cb910ad2f0444a793d3ca72efce36d0fe96eb855a",
     "kits/abyss-salvage/src": "fcc9ecbed61a49c69078d3c7a6b90981c5c402503d565c317bcb6b45f2d14778",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/eastern-abyssal/src": "e9391cb31c0fa8eb98ec34023270a9b992c2830f94fc2ff95bec44eadd7663e4",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/locus/src": "8795515269e5f23e5418f30f422e7d1d66882ad23b81dce7d27e7c8a2379d813",
     "kits/motor-vehicles": "33c7770bc49e4831516d6e8a55e5c436d11be30bbbeb59e6bfa82dc9f616c234",
@@ -598,32 +597,32 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/locus/abyss-kit.html": "b694e1773c1dfaa968dab5a561105a0f9d332dce0caf07a8b235c98c710fac0d",
-    "settlements/locus/build-manifest.json": "b857f2c9e220220f5b0acf06e00450e55259238fd1208b0ad0a1e269c1b28a8f",
-    "settlements/locus/locus-kit.html": "a72c275e10a07e754a1d582e8b04a8b5080daf7fe5b89130c47be20fc26cd328",
-    "settlements/locus/locus-plants.html": "cbbd98da3f3398a8ccf27ff56f3091bb7c6e73fe634a8aa7d1dff76ad82dcffe",
-    "settlements/locus/locus.html": "03ed95ff83f89ad9402d0a3544e6bc379228a99705e0e4770b821650e815f0c1",
+    "settlements/locus/abyss-kit.html": "eeb64c6d64b0e4d6ec7ce0c8e26996bc122bb103889facb181f14a13bd8de906",
+    "settlements/locus/build-manifest.json": "872fa064bcd2b9b1f09ab225d33f711faa0f30a8cbaa7367e874d32ad0cd0866",
+    "settlements/locus/locus-kit.html": "c38ac476e898f5a099402ad88a041e9da45bcc1bb221c1e44ca10fc5809010e6",
+    "settlements/locus/locus-plants.html": "170ce88ca00700b4a8183f90ca415bae312c36a342902bad6c85ebedf3a742f5",
+    "settlements/locus/locus.html": "75a7c4790d03f2cf9a9d98b0a7fa45a3f9384353bd8baf6a9d6703b7632f6514",
     "settlements/locus/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82",
     "settlements/locus/locus.tex.tabisti-2.js": "450857ab712c7f7f69392162b9224c8cf646448422fc8577de3316f1fc241e93",
     "settlements/locus/locus.tex.tabisti.js": "4bd74db96de7ba505b9619506768e5ed1833537d2e5c76cc4b002745f7e54038",
-    "settlements/locus/publish/abyss-building-kit.html": "5ce730dac2a645f9b822461c576d32027b22c6f39fc785c7c1da357356d809e3",
-    "settlements/locus/publish/locus-building-kit.html": "a41c6469eb71baa629533205229e37e684da315374a3dc7d0591d186493e62a2",
-    "settlements/locus/publish/locus-plants.html": "9ed2f91e78aeeba5eef2f9210235a5ff5a815cfd5c1aecc304104023cd500782",
-    "settlements/locus/publish/locus.html": "c6b20044b5971140e183e46657ec7551ddfff0afb45cd3e052f038db2ebc333f"
+    "settlements/locus/publish/abyss-building-kit.html": "70f003db040633721fc630eb907aea508e287ccca1ce84ae862a624b30a1b053",
+    "settlements/locus/publish/locus-building-kit.html": "f0d60b5bc861f53ef88105092f962065ecc746f9c448c355b548ee43e8006535",
+    "settlements/locus/publish/locus-plants.html": "0898db1913a4f6f9eb6f549add0bab47cf06b329e3393349f3c1f980825d093c",
+    "settlements/locus/publish/locus.html": "d51a62c0526529b8dbf4d1af315ea470c1e469a8aec528e62aace87dc6b3eb97"
    },
    "outputs_raw": {
-    "settlements/locus/abyss-kit.html": "b694e1773c1dfaa968dab5a561105a0f9d332dce0caf07a8b235c98c710fac0d",
-    "settlements/locus/build-manifest.json": "b857f2c9e220220f5b0acf06e00450e55259238fd1208b0ad0a1e269c1b28a8f",
-    "settlements/locus/locus-kit.html": "a72c275e10a07e754a1d582e8b04a8b5080daf7fe5b89130c47be20fc26cd328",
-    "settlements/locus/locus-plants.html": "cbbd98da3f3398a8ccf27ff56f3091bb7c6e73fe634a8aa7d1dff76ad82dcffe",
-    "settlements/locus/locus.html": "03ed95ff83f89ad9402d0a3544e6bc379228a99705e0e4770b821650e815f0c1",
+    "settlements/locus/abyss-kit.html": "eeb64c6d64b0e4d6ec7ce0c8e26996bc122bb103889facb181f14a13bd8de906",
+    "settlements/locus/build-manifest.json": "872fa064bcd2b9b1f09ab225d33f711faa0f30a8cbaa7367e874d32ad0cd0866",
+    "settlements/locus/locus-kit.html": "c38ac476e898f5a099402ad88a041e9da45bcc1bb221c1e44ca10fc5809010e6",
+    "settlements/locus/locus-plants.html": "170ce88ca00700b4a8183f90ca415bae312c36a342902bad6c85ebedf3a742f5",
+    "settlements/locus/locus.html": "75a7c4790d03f2cf9a9d98b0a7fa45a3f9384353bd8baf6a9d6703b7632f6514",
     "settlements/locus/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82",
     "settlements/locus/locus.tex.tabisti-2.js": "450857ab712c7f7f69392162b9224c8cf646448422fc8577de3316f1fc241e93",
     "settlements/locus/locus.tex.tabisti.js": "4bd74db96de7ba505b9619506768e5ed1833537d2e5c76cc4b002745f7e54038",
-    "settlements/locus/publish/abyss-building-kit.html": "5ce730dac2a645f9b822461c576d32027b22c6f39fc785c7c1da357356d809e3",
-    "settlements/locus/publish/locus-building-kit.html": "a41c6469eb71baa629533205229e37e684da315374a3dc7d0591d186493e62a2",
-    "settlements/locus/publish/locus-plants.html": "9ed2f91e78aeeba5eef2f9210235a5ff5a815cfd5c1aecc304104023cd500782",
-    "settlements/locus/publish/locus.html": "c6b20044b5971140e183e46657ec7551ddfff0afb45cd3e052f038db2ebc333f"
+    "settlements/locus/publish/abyss-building-kit.html": "70f003db040633721fc630eb907aea508e287ccca1ce84ae862a624b30a1b053",
+    "settlements/locus/publish/locus-building-kit.html": "f0d60b5bc861f53ef88105092f962065ecc746f9c448c355b548ee43e8006535",
+    "settlements/locus/publish/locus-plants.html": "0898db1913a4f6f9eb6f549add0bab47cf06b329e3393349f3c1f980825d093c",
+    "settlements/locus/publish/locus.html": "d51a62c0526529b8dbf4d1af315ea470c1e469a8aec528e62aace87dc6b3eb97"
    }
   }
  }

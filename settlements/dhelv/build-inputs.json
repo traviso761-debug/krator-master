@@ -163,7 +163,7 @@
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
-    "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -361,8 +361,7 @@
     "settlements/dhelv/src/99-start.js": "1a56d17728b9896c3c340c4b8fa7f6311de7ba851298767b9276e5be14955db5",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -377,8 +376,8 @@
     "core/sockets": "6216ac29803c8319ef932a89b4c3913096098f5698307764f731bbd769c202f9",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/zeijani/src": "fa2a947fad725c737921a1c1bb2b798620b9e8df63728650e7400cd002a68090",
     "settlements/dhelv/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -386,16 +385,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/dhelv/build-manifest.json": "bc925e3f861dc3d9cdc80f627ec9de1ee6c09af1a7cd9346468af5c2f1b04eeb",
-    "settlements/dhelv/dist/dhelv.html": "936263b186161894c2083e8549f2dcd04abab93cc5534bc4140908675b232f50",
+    "settlements/dhelv/build-manifest.json": "11f73ca8855f9daa022cf9d18ee66ea2cdf16e89134a6b7d517630bf48a6600b",
+    "settlements/dhelv/dist/dhelv.html": "21b82e1f8805f88ca4e19b1f29e873164a2fe9e2e52d758958ae2a19c9491852",
     "settlements/dhelv/dist/dhelv.tex.hyperjungle.js": "d15deb52deafb7d5440b4c4bbe8b2b421e9aa08d4ed5449c28b9ec4d7787588e",
     "settlements/dhelv/dist/dhelv.tex.throne.js": "3d305a1647fc67015c41ff054245e3e1651f97a640457fe88f85e811710abbb4",
     "settlements/dhelv/dist/dhelv.tex.zeijani-2.js": "7ec6185f1844759f308fe9156e1f86d3d4b3dee9145856d55a3e611d51b94f6f",
     "settlements/dhelv/dist/dhelv.tex.zeijani.js": "5be9879bed8ac409f1b62d3bccc1f1d5271b5d2fe2458328f4a1eb9c04889e23"
    },
    "outputs_raw": {
-    "settlements/dhelv/build-manifest.json": "bc925e3f861dc3d9cdc80f627ec9de1ee6c09af1a7cd9346468af5c2f1b04eeb",
-    "settlements/dhelv/dist/dhelv.html": "936263b186161894c2083e8549f2dcd04abab93cc5534bc4140908675b232f50",
+    "settlements/dhelv/build-manifest.json": "11f73ca8855f9daa022cf9d18ee66ea2cdf16e89134a6b7d517630bf48a6600b",
+    "settlements/dhelv/dist/dhelv.html": "21b82e1f8805f88ca4e19b1f29e873164a2fe9e2e52d758958ae2a19c9491852",
     "settlements/dhelv/dist/dhelv.tex.hyperjungle.js": "d15deb52deafb7d5440b4c4bbe8b2b421e9aa08d4ed5449c28b9ec4d7787588e",
     "settlements/dhelv/dist/dhelv.tex.throne.js": "3d305a1647fc67015c41ff054245e3e1651f97a640457fe88f85e811710abbb4",
     "settlements/dhelv/dist/dhelv.tex.zeijani-2.js": "7ec6185f1844759f308fe9156e1f86d3d4b3dee9145856d55a3e611d51b94f6f",
